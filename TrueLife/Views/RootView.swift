@@ -6,6 +6,7 @@ enum Route: Hashable {
     case sector(String), partTime, military, special, programs, program(String), gigs, fight, social, fast, licenses, recruiter
     case finances, home, properties, garage, items, invest, shopping, store(String), crime, prison
     case person(String), lifestyle, conditions, relocate, factors(String), skills
+    case job, coworkers, hours, hr, vehicle, giftCar
 }
 
 struct RootView: View {

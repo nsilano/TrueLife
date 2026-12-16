@@ -315,8 +315,9 @@ extension Game {
     }
     func sellCar() -> Result {
         guard let car = c.car else { return NO("You don't have a car.") }
-        c.money += car.value; c.car = nil
-        return R("You sold your \(car.name.lowercased()) for \(Fmt.money(car.value)).")
+        let owed = car.loan ?? 0
+        c.money += car.value - owed; c.car = nil
+        return R("You sold your \(car.name.lowercased()) for \(Fmt.money(car.value))\(owed > 0 ? " and paid off the \(Fmt.money(owed)) loan" : "").")
     }
     func repairCar() -> Result {
         guard var car = c.car else { return NO("You don't have a car.") }
@@ -500,14 +501,15 @@ extension Game {
             return R(pickS(["You stayed late and impressed your boss.", "You took on an extra project at work.", "You were the first one in every morning."]))
         }
     }
-    func askPromotion() -> Result {
+    func askPromotion(bonus: Double = 0) -> Result {
         guard let j = c.job else { return NO("You don't have a job.") }
         if !canPromote(j) { return NO("You're already at the top here.") }
         if j.asked { return NO("You already asked this year.") }
         return act(0) {
             c.job!.asked = true
             let p = j.perf >= 60 ? 0.2 + Double(j.perf - 60) / 80 + Double(j.yal) * 0.05 : 0.04
-            if ch(p) {
+            let pr = p + bonus
+            if ch(pr) {
                 c.job!.level += 1; c.job!.yal = 0; c.job!.salary = Int(Double(j.salary) * 1.3); add("mood", 8); glow(3)
                 return R("You asked for a promotion and got it! You're now a \(jobTitle(c.job!).lowercased()).")
             }

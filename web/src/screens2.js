@@ -27,7 +27,8 @@ function listingScreen(arg){const[sid,lid]=split(arg),X=STORES[sid],L=X&&findL(s
  let h=card(X.kind==="home"?"Property":"Item",`<div class="big">${esc(L.name)}</div>${d}`+(L.cond!=null&&X.kind!=="jewel"&&X.kind!=="fake"?statRow("Condition",L.cond):""));
  if(stop)h+=card(null,`<div style="color:var(--yellow);font-weight:700">${esc(stop)}</div>`);
  else if(X.kind==="home")h+=`<button class="prim" style="margin:0 16px 10px;width:calc(100% - 32px)" data-a="buyl" data-x="${sid}|${lid}|mortgage">Apply for a mortgage</button><button class="prim alt" style="margin:0 16px;width:calc(100% - 32px)" data-a="buyl" data-x="${sid}|${lid}|cash">Buy it with cash</button>`;
- else h+=`<button class="prim" style="margin:0 16px;width:calc(100% - 32px)" data-a="buyl" data-x="${sid}|${lid}|cash"${c.money<L.price?" disabled":""}>${c.money<L.price?"Can't afford":"Buy it · "+money(L.price)}</button>`;
+ else{h+=`<button class="prim" style="margin:0 16px;width:calc(100% - 32px)" data-a="buyl" data-x="${sid}|${lid}|cash"${c.money<L.price?" disabled":""}>${c.money<L.price?"Can't afford":"Buy it · "+money(L.price)}</button>`;
+  if(X.kind==="car")h+=`<button class="prim alt" style="margin:10px 16px 0;width:calc(100% - 32px)" data-a="buyl" data-x="${sid}|${lid}|loan"${c.money<L.price*.2?" disabled":""}>Finance it · ${money(Math.round(L.price*.2))} down</button>`}
  return{title:X.kind==="home"?"Property":X.name,html:h}}
 // ----- Properties -----
 function propertiesScreen(){const c=C(),hi=homeInfo(),own=hi.kind==="own";
@@ -112,3 +113,68 @@ Object.assign(H,{
  buyl:x=>{const[s,l,m]=x.split("|");out(moneyAct(buyListing,s,l,m));if(!findL(s,l)&&top()&&top().id==="listing")ui.stack.pop();renderMain()},
  renov:x=>out(moneyAct(renovate,x)),sellprop:x=>out(moneyAct(sellProp,x)),usegar:x=>out(moneyAct(useGarage,x)),sellgar:x=>{out(moneyAct(sellGarage,x));if(top()&&top().id==="garage")ui.stack.pop();renderMain()},
  gig:x=>out(doGig(x)),recruit:()=>out(recruit()),emig:x=>out(emigrate(x)),trainf:()=>out(trainFight()),fightm:x=>out(fightMatch(+x)),soc:x=>out(socialAct(x)),fast:x=>{const[k,m]=split(x);out(fastTrack(k,m))}});
+// ----- Job menu, coworkers, vehicle menu -----
+const face=x=>`<circle cx="12" cy="12" r="9"/>${x}`;
+Object.assign(ICONS,{
+ people:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M16 6a3 3 0 0 1 0 6M18 14c2 1 3 3 3 6"/>',
+ handshake:'<path d="M3 12l4-4 4 2 3-2 4 3 3-1M7 8l5 7a2 2 0 0 0 3 0l4-5M9 17l2 2M12 18l2 2"/>',wink:face('<path d="M8 10h2M14 10l2 1M9 15c2 2 4 2 6 0"/>'),
+ shades:face('<path d="M6 10h5v2H6zM13 10h5v2h-5zM11 11h2M9 16c2 1 4 1 6 0"/>'),angry:face('<path d="M7 9l3 1.5M17 9l-3 1.5M8 16c2-2 6-2 8 0"/>'),
+ clown:face('<circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/><circle cx="12" cy="13" r="1.6"/><path d="M8 16c2 2 6 2 8 0"/>'),devil:'<path d="M5 4l3 4M19 4l-3 4"/>'+face('<path d="M8 10h2M14 10h2M8 15c2 1.5 6 1.5 8 0"/>'),
+ clock:face('<path d="M12 7v5l3 2"/>'),briefcase:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/>',
+ megaphone:'<path d="M4 10v4h3l8 4V6L7 10zM18 9c1.5 1 1.5 5 0 6"/>',wave:'<path d="M7 13l-2-3a1.5 1.5 0 0 1 2.5-1.5L9 11M9 10l-1-4a1.5 1.5 0 0 1 3-.5l1 3M12 8l1-3a1.5 1.5 0 0 1 3 .5l-.5 5M16 10l3 2c0 5-3 8-7 8s-6-3-6-6"/>',
+ flag:'<path d="M6 21V4M6 5h11l-2 3 2 3H6"/>',hourglass:'<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>',
+ muscle:'<path d="M6 17c0-6 3-9 6-9s4 2 4 4-2 2-2 4 2 3 2 3"/><path d="M6 17c2 3 8 3 11 0"/>',tire:face('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>'),
+ trash:'<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>',hammer:'<path d="M14 6l4 4M5 19l9-9M12 4l3-1 5 5-1 3-3-1z"/>',suv:'<path d="M3 15v-3l2-4h12l3 4v3zM3 15h18M7 18a1.5 1.5 0 1 0 0-.01M17 18a1.5 1.5 0 1 0 0-.01"/>'});
+const nameOf=p=>p.first+(p.last?" "+p.last:"");
+function jobScreen(){const c=C(),j=c.job;if(!j)return{title:"Job",html:card(null,`<div class="muted">You don't have a job right now.</div>`)};teamOf();
+ let h=li({a:"noop",icon:"briefcase",title:jobTitle(j),sub:"Performance",bar:j.perf,end:" "})
+  +card(null,il("Employer",j.emp||"—")+il("Salary",money(j.salary)+"/yr","var(--green)")+il("Years here",String(j.years))+il("Hours",HOURS[j.hours||"normal"].name))
+  +sec("Activities")
+  +li({a:"go",x:"coworkers",nav:true,icon:"people",title:"Co-Workers",sub:"Popularity",bar:popularity()})
+  +li({a:"go",x:"hours",nav:true,icon:"hourglass",title:"Hours",sub:"Adjust your hours"})
+  +li({a:"go",x:"hr",nav:true,icon:"megaphone",title:"Human Resources",sub:"Report someone to HR"})
+  +(confirmBox("quit","Resign from your job?","Resign")||li({a:"ask",x:"quit",icon:"wave",title:"Resign",sub:"Tender your resignation"}))
+  +li({a:"retire",icon:"flag",title:"Retire",sub:c.age>=55?"Pension: 40% of your salary":"Consider retirement (age 55+)",off:c.age<55})
+  +li({a:"harder",icon:"muscle",title:"Work Harder",sub:"Put in some extra effort",tag:energyTag(15)});
+ return{title:"Job",html:h}}
+function memberRow(p){return li({a:"go",x:"person|"+p.id,nav:true,icon:"people",title:`${nameOf(p)} (${p.occ||relLabel(p)})`,sub:"Relationship",bar:p.close})}
+function coworkersScreen(){const t=teamOf(),b=boss();
+ return{title:C().job?jobTitle(C().job):"Co-Workers",html:(b?memberRow(b):"")+sec("Team")+t.filter(p=>p.rel==="coworker").map(memberRow).join("")}}
+function hoursScreen(){const j=C().job;if(!j)return{title:"Hours",html:""};teamOf();
+ return{title:"Hours",html:card(null,`<div class="muted">More hours mean more pay, but also more stress. Your salary is ${money(j.salary)} a year.</div>`)+Object.entries(HOURS).map(([k,H])=>li({a:"hours",x:k,icon:"hourglass",title:H.name,sub:H.sub,off:j.hours===k,tag:j.hours===k?"Current":null})).join("")}}
+function hrScreen(){const j=C().job;if(!j)return{title:"Human Resources",html:""};
+ return{title:"Human Resources",html:card(null,`<div class="muted">Pick someone to report. Reporting a person you get along with could backfire.</div>`)+teamOf().map(p=>li({a:"hr",x:p.id,icon:"megaphone",title:nameOf(p),sub:p.rel==="boss"?"Supervisor":p.occ})).join("")}}
+function teamPersonScreen(p){
+ let h=card(null,`<div style="display:flex;gap:14px;align-items:center">${avatar(initials(p.first,p.last),60,relColor[p.rel]||"var(--div)")}<div><div class="big">${esc(nameOf(p))}</div><div class="muted">${esc(p.rel==="boss"?"Supervisor":p.occ||"Co-worker")} · Age ${p.age}</div></div></div>${statRow("Bond",p.close)}`)+sec("Activities");
+ for(const k of workActions(p)){const[t,s,ic]=WORK_ACTS[k],him=hisher(p);
+  h+=li({a:"interact",x:k,icon:ic,title:t,sub:s.replace("{h}",him),tag:k==="spend"?energyTag(10):null,tint:k==="insult"||k==="rumor"?"y":""})}
+ return{title:p.rel==="boss"?"Supervisor":p.first,html:h}}
+function vehicleScreen(){const c=C(),k=c.car;if(!k)return{title:"Vehicle",html:card(null,`<div class="muted">You don't have a car.</div>`)+li({a:"go",x:"buycar",nav:true,icon:"car",title:"Buy a car"})};
+ const K=carInfo(k),ag=carAge(k),body=(k.body||"car").toLowerCase();
+ let h=li({a:"noop",icon:"suv",title:K.name,sub:`View your ${ag?ag+"-year old":"brand-new"} ${body}`,end:" "})
+  +card(null,il("Value",money(k.value))+(k.loan?il("Loan balance",money(k.loan),"var(--coral)")+il("Payment",money(k.pay||0)+"/yr"):"")+statRow("Condition",k.cond??70)+il("Yearly costs",money(Math.round(k.value*.08)+1200)))
+  +sec("Activities")
+  +(confirmBox("abandon","Abandon your car?","Abandon")||li({a:"ask",x:"abandon",icon:"trash",title:"Abandon",sub:"Leave it somewhere"}))
+  +li({a:"drive",icon:"car",title:"Drive",sub:"Take it out for a spin",tag:energyTag(5)})
+  +li({a:"go",x:"shopping",nav:true,icon:"tire",title:"Garage",sub:"Browse specialty vehicles"})
+  +li({a:"go",x:"giftcar",nav:true,icon:"gift",title:"Gift",sub:"Give it to someone"})
+  +li({a:"maint",icon:"wrench",title:"Maintenance",sub:`${money(carMaintCost(k))} · schedule maintenance`})
+  +li({a:"payoffcar",icon:"coin",title:"Pay Off",sub:k.loan?`Pay off your loan (${money(k.loan)})`:"Pay off your loan",off:!k.loan})
+  +li({a:"repair",icon:"hammer",title:"Repair",sub:`${money(carRepairCost(k))} · back to top shape`})
+  +(confirmBox("sellcar","Sell your car?","Sell")||li({a:"ask",x:"sellcar",icon:"wave",title:"Sell",sub:`You'd get ${money(k.value-(k.loan||0))}`}))
+  +(confirmBox("scrap","Scrap your car?","Scrap")||li({a:"ask",x:"scrap",icon:"trash",title:"Scrap",sub:`Sell it for parts · ${money(Math.round(k.value*.1)+150)}`}));
+ return{title:"Vehicle",html:h}}
+function giftcarScreen(){const c=C();if(!c.car)return{title:"Gift",html:""};
+ const L=alive().filter(p=>p.rel!=="pet"&&p.age>=16);
+ return{title:"Gift",html:(L.length?L.map(p=>li({a:"giftcar",x:p.id,icon:"gift",title:nameOf(p),sub:relLabel(p)})).join(""):card(null,`<div class="muted">There's nobody old enough to drive your car.</div>`))}}
+Object.assign(SCREENS,{job:jobScreen,coworkers:coworkersScreen,hours:hoursScreen,hr:hrScreen,vehicle:vehicleScreen,giftcar:giftcarScreen});
+{const _ps=SCREENS.person;SCREENS.person=id=>{const p=person(id);return isTeam(p)?teamPersonScreen(p):_ps(id)}}
+Object.assign(H,{
+ hours:x=>out(setHours(x)),hr:x=>out(reportHR(x)),drive:()=>out(driveCar()),maint:()=>out(maintainCar()),payoffcar:()=>out(payOffCar()),
+ giftcar:x=>{out(giftCar(x));if(!C().car&&top()&&top().id==="giftcar")ui.stack.pop();renderMain()},
+ retire:()=>{out(retire());if(!C().job&&top()&&top().id==="job")ui.stack.pop();renderMain()}});
+{const _y=H.yes;H.yes=x=>{
+  if(x==="quit"){out(quit());if(!C().job&&top()&&["job","coworkers","hours","hr"].includes(top().id))ui.stack=ui.stack.filter(t=>!["job","coworkers","hours","hr"].includes(t.id));renderMain();return}
+  const gone=()=>{if(!C().car)ui.stack=ui.stack.filter(t=>!["vehicle","giftcar"].includes(t.id));renderMain()};
+  if(x==="sellcar"){out(moneyAct(sellCar));gone();return}if(x==="abandon"){out(abandonCar());gone();return}if(x==="scrap"){out(scrapCar());gone();return}
+  return _y(x)}}

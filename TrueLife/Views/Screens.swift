@@ -38,6 +38,12 @@ enum Screens {
         case .relocate: RelocateScreen()
         case .factors(let k): FactorsScreen(stat: k)
         case .skills: SkillsScreen()
+        case .job: JobScreen()
+        case .coworkers: CoworkersScreen()
+        case .hours: HoursScreen()
+        case .hr: HRScreen()
+        case .vehicle: VehicleScreen()
+        case .giftCar: GiftCarScreen()
         }
     }
 }

@@ -24,6 +24,7 @@ extension Game {
     public func interact(_ a: String, _ id: String) -> Result {
         let p = person(id); kick = p?.first
         defer { kick = nil }
+        if isTeam(p) { return workInteract(a, id) }
         return interact2(a, id)
     }
 

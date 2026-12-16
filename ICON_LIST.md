@@ -471,3 +471,9 @@ Not needed to start: we can use the field icons from section 11. If you want eve
 ## 26. Random-event prompt icons (placeholder = sparkle for now)
 Each event popup has a small icon beside its title (`data-icon="<event id>"`). Minimum set is one per category banner; per-event icons are optional later.
 Categories: Family, School, Health, Money, Home, Work, Love, Friends, Crime, Pets, Vehicle, Landlord, Neighbors, Peer Pressure, Fitness, Social, Prison, Hard Times, Life, Court, Love Interest, New Friend.
+
+## 27. Workplace and vehicle menu icons (placeholders for now)
+Job menu: briefcase (job header), co-workers, hourglass (hours), megaphone (HR), wave (resign), flag (retire), muscle (work harder).
+Co-worker activities: handshake (befriend), winking face (compliment), speech bubble (conversation), sunglasses face (deal), gift, angry face (insult), clown (prank), chart (promotion), money (raise), devil (rumor), heart (seduce), clock (spend time).
+Vehicle menu: SUV/car header, trash can (abandon), car (drive), tire (garage), gift, wrench (maintenance), money bag (pay off), hammer (repair), wave (sell), trash can (scrap).
+New-life screen: baby and ID-card icons for the Baby/Adult preview toggle, person, gender, globe, map pin and wallet field icons.

@@ -225,6 +225,26 @@ nav{background:linear-gradient(180deg,#152a47,#10203a);border-top:1px solid #2b4
 select{width:100%;background:transparent;color:var(--ink);border:0;font:600 17px "Baloo 2",system-ui,sans-serif;padding:8px 0;min-height:42px}
 select option{background:#13233A;color:#E6EDF7}select:disabled{opacity:.5}
 .seg.four{grid-template-columns:repeat(4,minmax(0,1fr))}.seg.four button{font-size:13px;padding:6px 2px}
+
+/* new-life screen */
+#cover:has(.nl){padding:0;overflow:hidden}#cover .cv.nl{max-width:480px;padding:0;gap:0;height:100%}
+.nlh{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 12px) 14px 12px;background:var(--panel);border-bottom:1px solid var(--div)}
+.nlh h1{font-size:24px;line-height:1.05}.nlh>div{flex:1;min-width:0}
+.nli{width:50px;height:50px;border-radius:12px;background:#0b1626;border:1px solid var(--div);display:grid;place-items:center;color:var(--coral)}.nli svg{width:30px;height:30px}
+.nlx{width:42px;height:42px;border-radius:8px;border:2px solid var(--div);font-weight:800;font-size:20px;color:var(--ink);background:var(--panel)}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.1em;color:#59A5FF}.eyebrow.mid{color:var(--mut);text-align:center;margin-top:6px}
+.nlbody{flex:1;overflow:auto;padding:14px 14px 8px;display:flex;flex-direction:column;gap:12px}
+.prevcard{background:linear-gradient(180deg,#14305a,#102542);border:1px solid #1d3d6b;border-radius:16px;padding:16px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.prevav{border-radius:50%;padding:4px;background:#12294a;border:3px solid #3b5a86}
+.vseg{display:flex;gap:8px}.vseg button{display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:8px;border:2px solid #3b5a86;color:var(--ink);font-weight:700;min-height:44px}
+.vseg button span svg{width:22px;height:22px}.vseg button.on{background:#0078D4;border-color:#2f8fe0}
+.nltag{color:#59A5FF;font-weight:700;font-size:17px}.nlname{font-size:26px;font-weight:800;line-height:1.1}.nlloc{color:var(--mut);font-size:17px}
+.nl .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.nl label{display:flex;flex-direction:column;gap:6px}.nl label>span{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px}.nl label>span svg{width:22px;height:22px;color:#59A5FF}
+.nl input,.nl select{background:#0b1626;border:2px solid var(--div);border-radius:10px;padding:0 14px;min-height:54px;font:600 19px "Baloo 2",system-ui,sans-serif;color:var(--ink);width:100%}
+.nl select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#9fb4d0 50%),linear-gradient(135deg,#9fb4d0 50%,transparent 50%);background-position:calc(100% - 22px) 24px,calc(100% - 16px) 24px;background-size:6px 6px;background-repeat:no-repeat;padding-right:40px}
+.nlfoot{padding:10px 14px calc(env(safe-area-inset-bottom) + 12px);display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--div);background:var(--bg)}
+.nlfoot .prim{background:#0078D4;border-radius:10px;box-shadow:0 4px 0 #0a4f8f;min-height:54px}.nlfoot .prim.alt{background:#0078D4}
 </style>
 </head>
 <body>
@@ -284,6 +304,8 @@ const COUNTRIES={
 "Nigeria":["Lagos","Abuja","Port Harcourt"],
 "Egypt":["Cairo","Alexandria","Luxor"],
 "Kenya":["Nairobi","Mombasa"]};
+const CODES={"United States":"US","Canada":"CA","United Kingdom":"GB","Ireland":"IE","Australia":"AU","New Zealand":"NZ","Germany":"DE","France":"FR","Spain":"ES","Italy":"IT","Netherlands":"NL","Sweden":"SE","Norway":"NO","Mexico":"MX","Brazil":"BR","Argentina":"AR","Japan":"JP","South Korea":"KR","China":"CN","India":"IN","Singapore":"SG","United Arab Emirates":"AE","South Africa":"ZA","Nigeria":"NG","Egypt":"EG","Kenya":"KE"};
+const flagOf=k=>CODES[k]?String.fromCodePoint(...[...CODES[k]].map(ch=>127397+ch.charCodeAt(0))):"🌍";
 const CITIES=Object.values(COUNTRIES).flat().concat(["Juniper Bay","Port Cassel","Brightwater","Ashford Hollow","New Harlow","Silvermere","Kestrel Point","Oakhaven","Lumen City","Fairhaven Heights","Stonebridge","Westmarch"]);
 const MAJORS=["Accounting","Biology","Business","Chemistry","Computer Science","Criminal Justice","Economics","Education","Engineering","Fine Arts","Journalism","Law & Policy","Nursing","Psychology"];
 const SCI=["Biology","Chemistry","Nursing"];
@@ -449,11 +471,11 @@ const inPrison=()=>!!C().prison;
 const isFamily=r=>["mother","father","sibling","child"].includes(r);
 const isRomantic=r=>r==="partner"||r==="spouse";
 function relLabel(p){const m=p.g==="male";if(p.rel==="pet")return cap(p.species);
- return{mother:"Mother",father:"Father",sibling:m?"Brother":"Sister",partner:m?"Boyfriend":"Girlfriend",spouse:m?"Husband":"Wife",friend:"Friend",child:m?"Son":"Daughter"}[p.rel]}
+ return{mother:"Mother",father:"Father",sibling:m?"Brother":"Sister",partner:m?"Boyfriend":"Girlfriend",spouse:m?"Husband":"Wife",friend:"Friend",boss:"Supervisor",coworker:"Coworker",child:m?"Son":"Daughter"}[p.rel]}
 const initials=(f,l)=>((f||"?")[0]+((l||"")[0]||"")).toUpperCase();
 function add(k,v){const c=C();if(k in c.st)c.st[k]=clamp(c.st[k]+v);else if(k==="fitness")c.fit=clamp(c.fit+v);else if(k==="stress")c.stress=clamp(c.stress+v);else if(k==="karma")c.karma=clamp(c.karma+v)}
-function closer(id,d){const p=C().people.find(x=>x.id===id);if(p)p.close=clamp(p.close+d)}
-const person=id=>C().people.find(p=>p.id===id);
+function closer(id,d){const p=person(id);if(p)p.close=clamp(p.close+d)}
+const person=id=>C().people.find(p=>p.id===id)||((C().job&&C().job.team)||[]).find(p=>p.id===id);
 const jobTitle=j=>j.titles[Math.min(j.level,j.titles.length-1)];
 const canPromote=j=>j.level<j.titles.length-1;
 const homeInfo=()=>HOMES[C().home.type];
@@ -465,7 +487,7 @@ const propsEquity=()=>(C().props||[]).reduce((s,p)=>s+Math.round(p.value-p.mortg
 const garageValue=()=>(C().garage||[]).reduce((s,g)=>s+g.value,0);
 const upkeepOf=p=>Math.round(p.value*.008+(100-(p.cond??60))*p.value*.0004);
 const rentOf=p=>p.rented===false?0:Math.round(p.value*.055*Math.sqrt(Math.max(5,p.cond)/100));
-const netWorth=()=>{const c=C();return Math.round(c.money+c.invest+homeEquity()+propsEquity()+garageValue()+(c.car?c.car.value:0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan)};
+const netWorth=()=>{const c=C();return Math.round(c.money+c.invest+homeEquity()+propsEquity()+garageValue()+(c.car?c.car.value-(c.car.loan||0):0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan)};
 const highestDegree=()=>C().ed.degrees.reduce((b,d)=>!b||d.level>=b.level?d:b,null);
 const degLabel=d=>["associate","bachelor","master"].includes(d.id)?`${d.name} in ${d.field}`:d.name;
 const eduLevel=()=>{const c=C(),t=highestDegree();return t?t.level:c.ed.diploma?1:0};
@@ -724,11 +746,12 @@ function finishProgram(){const c=C(),e=c.ed,P=PROGRAMS[e.program||"university"];
  if(P.degree==="md")write("Next step: a residency at a hospital. Look under Medical jobs.");
  if(P.degree==="rn")write("You can now work as a nurse.")}
 function yWork(){const c=C(),j=c.job;if(!j)return;
- j.years++;j.yal++;j.asked=false;
+ j.years++;j.yal++;j.asked=false;j.raised=false;tickTeam();
  if(j.sector)c.exp[j.sector]=(c.exp[j.sector]||0)+(j.partTime?.5:1);
  if(j.grants&&j.years>=j.grants.years&&!c.lic[j.grants.lic]){c.lic[j.grants.lic]=true;write(j.grants.text||"You earned a license!","+"+LICENSES[j.grants.lic].name)}
  if(j.danger&&ch(j.danger*6)){if(ch(.1)){die("injuries sustained in the line of duty");return}add("health",-ri(6,14));add("mood",-6);write(pick(["You were hurt during a training exercise.","A deployment left you with scars you can't see and a few you can.","You took a hard hit on duty and spent weeks recovering."]),"Health down")}
  let d=ri(-8,5)+tr((c.st.smarts-50)/15);if(c.st.mood<30)d-=4;if(c.st.energy<25)d-=4;if(c.addict.alcohol>60)d-=6;
+ if(j.hours==="heavy"){add("stress",4);d+=2}else if(j.hours==="light")add("stress",-2);
  j.perf=clamp(j.perf+d);j.salary=tr(j.salary*102/100);
  if(j.perf<20&&ch(.45)){c.job=null;add("mood",-12);write(`You were fired from your job as ${jobTitle(j).toLowerCase()}.`,MINUS+"12 Mood");return}
  if(j.perf>=75&&j.yal>=2&&canPromote(j)&&ch(j.promo??.35)){j.level++;j.yal=0;j.salary=tr(j.salary*(j.mult||1.3));add("mood",8);c.glow+=3;write(`You were promoted to ${jobTitle(j)}!`,`Salary ${money(j.salary)} · +8 Mood`)}
@@ -751,6 +774,7 @@ function yPeople(){const c=C(),notes=[];let hit=0;
  c.people=c.people.filter(p=>!leaving.has(p.id));add("mood",-hit);notes.forEach(n=>write(n))}
 
 function inherit(p,notes){const c=C();if(c.wealth==="poor")return;
+ if(c.age<18){notes.push(`${p.first}'s estate was left in the care of your family until you grow up.`);return}
  const otherParent=parents().length>0,sibs=ppl("sibling").length+1;
  let estate=c.wealth==="rich"?ri(400000,4000000):ri(20000,150000);
  if(otherParent)estate=tr(estate*.3);
@@ -824,6 +848,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  if(!c.prison&&home.kind==="none"&&a>=18)exp.push(["Food",1200]);
  else if(!c.prison&&home.kind!=="parents"&&a>=18)exp.push(["Food",DIETS[c.habits.diet].food]);
  else if(!c.prison&&a>=18&&home.kind==="parents")exp.push(["Chipping in at home",1500]);
+ if(c.car&&c.car.loan>0){const k=c.car;k.loan=Math.round(k.loan*1.06);const pay=Math.min(k.loan,k.pay||k.loan);exp.push(["Car payment",pay]);k.loan-=pay;if(k.loan<=0){k.loan=0;k.pay=0}}
  if(c.car){exp.push(["Car costs",Math.round(c.car.value*.08)+1200]);c.car.value=Math.round(c.car.value*.88);
   c.car.cond=Math.max(0,(c.car.cond??70)-ri(5,12));if(c.car.cond<25){exp.push(["Breakdown repairs",Math.round(c.car.value*.05)+400]);c.car.cond=50}}
  const kids=ppl("child").filter(k=>k.age<18).length;if(kids)exp.push(["Kids",kids*12000]);
@@ -854,7 +879,7 @@ function bankrupt(){const c=C();if(c.age<18||c.money>=0)return;
  const income=(c.job?c.job.salary:0)+(c.retired?c.pension:0);
  if(-c.money<Math.max(40000,income*1.5))return;
  // Assets go first, then whatever is left is discharged.
- c.money+=c.invest;c.invest=0;if(c.car){c.money+=c.car.value;c.car=null}
+ c.money+=c.invest;c.invest=0;if(c.car){c.money+=c.car.value-(c.car.loan||0);c.car=null}
  c.money+=propsEquity()+garageValue();c.props=[];c.garage=[];
  if(homeInfo().kind==="own"){c.money+=homeEquity();c.home={type:canGoHome()?"parents":"studio",value:0,mortgage:0,pay:0}}
  if(c.money<0){c.money=0;c.bankrupt=(c.bankrupt||0)+1;add("mood",-10);c.stress=clamp(c.stress+15);write("Buried in debt, you declared bankruptcy. Your debts were wiped out, along with your credit.",MINUS+"10 Mood · Assets sold")}}
@@ -1137,7 +1162,7 @@ function moveHome(){const c=C();if(c.age<18)return R("You live with your family.
 function buyCar(id){const c=C(),K=CARS[id];if(!K)return R("Pick a car.",false);if(c.age<16)return R("You're too young to own a car.",false);if(!c.license)return R("You need a driver's license first.",false);
  if(c.money<K.price)return R(`You need ${money(K.price)}.`,false);const trade=c.car?c.car.value:0;c.money-=K.price-trade;c.car={id,name:K.name,mood:K.mood,value:K.price,cond:id==="beater"?60:100};glow(4);
  return R(trade?`You traded in your old car and bought a ${K.name.toLowerCase()}.`:`You bought a ${K.name.toLowerCase()}!`)}
-function sellCar(){const c=C();if(!c.car)return R("You don't have a car.",false);const v=c.car.value,n=carInfo(c.car).name.toLowerCase();c.money+=v;c.car=null;return R(`You sold your ${n} for ${money(v)}.`)}
+function sellCar(){const c=C();if(!c.car)return R("You don't have a car.",false);const v=c.car.value,o=c.car.loan||0,n=carInfo(c.car).name.toLowerCase();c.money+=v-o;c.car=null;return R(`You sold your ${n} for ${money(v)}${o?` and paid off the ${money(o)} loan`:""}.`)}
 function drivingTest(){const c=C();if(c.age<16)return R("You must be 16.",false);if(c.license)return R("You already have a license.",false);if(c.money<50&&c.age>=18)return R("The test costs $50.",false);
  if(c.age>=18)c.money-=50;if(ch(.5+c.st.smarts/250)){c.license=true;glow(3);return R("You passed your driving test!")}
  add("mood",-3);return R(pick(["You failed your driving test. You rolled through a stop sign.","You failed your driving test after a disastrous parallel park."]))}
@@ -1204,8 +1229,8 @@ function exam(){const c=C();if(c.age<18||c.ed.diploma||inSchool())return R("You 
  return act(15,()=>{c.money-=200;if(ch(.25+c.st.smarts/120)){c.ed.diploma=true;add("mood",6);return R("You passed the high school equivalency exam!")}add("mood",-4);return R("You failed the high school equivalency exam.")})}
 function workHarder(){if(!C().job)return R("You don't have a job.",false);
  return act(15,()=>{C().job.perf=clamp(C().job.perf+ri(6,12));add("stress",5);return R(pick(["You stayed late and impressed your boss.","You took on an extra project at work.","You were the first one in every morning."]))})}
-function promo(){const j=C().job;if(!j)return R("You don't have a job.",false);if(!canPromote(j))return R("You're already at the top here.",false);if(j.asked)return R("You already asked this year.",false);
- return act(0,()=>{j.asked=true;const p=j.perf>=60?.2+(j.perf-60)/80+j.yal*.05:.04;
+function promo(bonus){const j=C().job;if(!j)return R("You don't have a job.",false);if(!canPromote(j))return R("You're already at the top here.",false);if(j.asked)return R("You already asked this year.",false);
+ return act(0,()=>{j.asked=true;const p=(j.perf>=60?.2+(j.perf-60)/80+j.yal*.05:.04)+(bonus||0);
   if(ch(p)){j.level++;j.yal=0;j.salary=tr(j.salary*130/100);add("mood",8);glow(3);return R(`You asked for a promotion and got it! You're now a ${jobTitle(j).toLowerCase()}.`)}
   j.perf=clamp(j.perf-3);add("mood",-4);return R(`You asked for a promotion. Your boss said "not this year."`)})}
 function quit(){const j=C().job;if(!j)return R("You don't have a job.",false);return act(0,()=>{C().job=null;calm(8);return R(`You quit your job as ${jobTitle(j).toLowerCase()}.`)})}
@@ -1225,7 +1250,7 @@ function personActions(p){const c=C();if(!p.alive)return[];
  if(p.rel==="partner"&&c.age>=18)l.push("propose");
  if(isRomantic(p.rel)&&c.age>=18&&c.age<=50&&p.age>=18)l.push("baby");if(isRomantic(p.rel))l.push("breakup");return l}
 const PA={spend:["Spend Time","Grow closer","cup"],talk:["Have a Deep Talk","Free, once a year","chat"],gift:["Give a Gift ($100)","A sure way to their heart","gift"],argue:["Argue","Hurts your bond","bolt"],ask:["Ask for Money","Once a year","coin"],movein:["Move In Together","Split the rent","home"],propose:["Propose","Better odds when you're close","ring"],baby:["Have a Baby","Once a year","baby"],breakup:["Break Up",null,"heartx"],play:["Play Together","Both of you get happier","paw"],vet:["Take to the Vet","$200","cross"]};
-function interact(a,id){const p=person(id);KICK=p?p.first:null;try{return interact2(a,id)}finally{KICK=null}}
+function interact(a,id){const p=person(id);if(isTeam(p)){KICK=p.first;try{return workInteract(a,id)}finally{KICK=null}}KICK=p?p.first:null;try{return interact2(a,id)}finally{KICK=null}}
 function interact2(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They're not around anymore.",false);if(!personActions(p).includes(a))return R("You can't do that.",false);
  const n=p.first,kid=c.age<13;
  switch(a){
@@ -1398,7 +1423,7 @@ function applyJob(id){const j=JOBS.find(x=>x.id===id);if(!j)return R("Pick a job
   if(homeInfo().kind==="none")p-=.15;if(c.addict.alcohol>60)p-=.1;if((c.yr.rec||[]).includes(j.id))p+=.2;p=Math.min(.95,Math.max(.03,p));
   if(!ch(p))return reject(rejectLine(j,null,emp));
   const old=c.job;c.job={id:j.id,titles:j.titles,partTime:j.partTime,level:0,salary:tr(j.salary*ri(92,108)/100),perf:55,years:0,yal:0,asked:false,emp,sector:j.sector,grants:j.grants||null,vol:!!j.vol,mult:j.mult||1.3,promo:j.promo??.35};
-  c.retired=false;S.jobsHeld++;add("mood",6);glow(3);
+  c.job.hours="normal";c.job.team=makeTeam(c.job);c.retired=false;S.jobsHeld++;add("mood",6);glow(3);
   const m=(old?`You left your job as ${jobTitle(old).toLowerCase()}. `:"")+`You got hired as ${aOrAn(title)} ${title.toLowerCase()} at ${emp}!`;
   return R(m,true,{title:"Hired!",tone:"yes",body:`${emp} offered you the position of ${title}.\n\nYour salary will be ${money(c.job.salary)} a year.`})})}
 
@@ -1674,7 +1699,7 @@ const nearest=(x,n)=>Math.round(x/n)*n;
 function makeStock(id){const X=STORES[id],out=[];const n=X.kind==="home"?ri(8,10):X.kind==="car"?ri(6,9):ri(5,8);
  for(let i=0;i<n;i++){const lid=id+"-"+i;let L;
   if(X.kind==="car"){const T=X.tier==="low"?CAR_LOW:X.tier==="high"?CAR_HIGH:CAR_SPORT,t=pick(T),age=X.tier==="low"?ri(2,17):ri(0,4),cond=X.tier==="low"?ri(30,88):ri(82,100);
-   const f=(1-.07*age)*(.65+cond/200)*(.92+rnd()*.16);L={name:`${pick(BRANDS)} ${t[0]}`,price:Math.max(1500,nearest(t[1]*f,X.tier==="low"?50:500)),age,cond,miles:Math.round((age*ri(7,14)+ri(0,5))*1000/100)*100,mood:t[2],tier:X.tier}}
+   const f=(1-.07*age)*(.65+cond/200)*(.92+rnd()*.16);L={name:`${pick(BRANDS)} ${t[0]}`,price:Math.max(1500,nearest(t[1]*f,X.tier==="low"?50:500)),age,cond,miles:Math.round((age*ri(7,14)+ri(0,5))*1000/100)*100,mood:t[2],tier:X.tier,body:t[0]}}
   else if(X.kind==="home"){const T=pick(X.tier==="std"?HOME_STD:HOME_LUX),cond=T[1]==="fixer"?ri(15,45):X.tier==="std"?ri(35,100):ri(70,100),age=T[1]==="fixer"?ri(40,110):X.tier==="std"?ri(0,90):ri(0,200);
    const base=T[2]+rnd()*(T[3]-T[2]);const price=nearest(base*(.72+cond/360),X.tier==="std"?1000:5000);
    L={type:T[1],name:T[0],addr:addrOf(),beds:ri(T[4][0],T[4][1]),baths:ri(T[5][0],T[5][1]),age,cond,price,mood:HMOOD[T[1]]}}
@@ -1698,11 +1723,13 @@ const deal=(title,body,tone)=>R(body,true,{kicker:"Purchase",title,tone:tone||"y
 const denied=(title,body)=>R(body,true,{kicker:"Denied",title,tone:"no",body,bars:[],money:0});
 function buyListing(sid,lid,mode){const X=STORES[sid],c=C();if(!X)return R("Unknown store.",false);const L=findL(sid,lid);if(!L)return R("That one just sold.",false);
  const stop=storeStop(X);if(stop)return R(stop,false);
- if(c.money<(mode==="mortgage"?Math.round(L.price*.2):L.price))return R(mode==="mortgage"?`You need ${money(Math.round(L.price*.2))} for the down payment.`:`You can't afford ${L.name} (${money(L.price)}).`,false);
+ if(c.money<(mode==="mortgage"||mode==="loan"?Math.round(L.price*.2):L.price))return R(mode==="mortgage"?`You need ${money(Math.round(L.price*.2))} for the down payment.`:`You can't afford ${L.name} (${money(L.price)}).`,false);
  return act(0,()=>{const price=L.price,it=C();
-  if(X.kind==="car"){const trade=it.car?it.car.value:0;it.money-=price-trade;
-   it.car={id:"x",name:L.name,mood:L.mood,value:price,cond:L.cond,tier:L.tier,bought:it.age};glow(4);soldOut(sid,lid);
-   return deal("Nice ride!",`You bought a ${L.name} for ${money(price)}${trade?` and traded in your old car for ${money(trade)}`:""}.`)}
+  if(X.kind==="car"){const trade=it.car?it.car.value-(it.car.loan||0):0,fin=mode==="loan";let loan=0,pay=0;
+   if(fin){const t=loanTerms(price);loan=t.loan;pay=Math.round(loan*.24);if(t.income<pay*2.5)return denied("Loan denied",pick([`The finance manager slid your application back across the desk. They'd want ${money(Math.round(pay*2.5))} a year in income for this one.`,`Declined. The lender wants to see about ${money(Math.round(pay*2.5))} a year in income before financing ${money(loan)}.`]))}
+   it.money-=(fin?price-loan:price)-trade;
+   it.car={id:"x",name:L.name,mood:L.mood,value:price,cond:L.cond,tier:L.tier,body:L.body,yrs0:L.age,bought:it.age,loan,pay};glow(4);soldOut(sid,lid);
+   return deal("Nice ride!",`You bought a ${L.name} for ${money(price)}${fin?` with a car loan (${money(pay)} a year)`:""}${trade?` and traded in your old car for ${money(trade)}`:""}.`)}
   if(X.kind==="home"){const t=loanTerms(price);
    if(mode==="mortgage"&&t.income<t.need)return denied("Mortgage denied",pick([`The loan officer looked at your income, then at the price tag, then at you. You need about ${money(t.need)} a year in income for this one.`,`The bank said no. They'd want to see ${money(t.need)} a year in income before lending ${money(t.loan)}.`]));
    it.money-=mode==="mortgage"?t.down:price;const rec={type:L.type,name:L.name,addr:L.addr,beds:L.beds,baths:L.baths,age:L.age,cond:L.cond,value:price,mortgage:mode==="mortgage"?t.loan:0,pay:mode==="mortgage"?t.pay:0,bought:it.age};
@@ -1787,6 +1814,103 @@ function ySocial(){const c=C(),s=c.social;if(!s)return;
   if(!s.yp&&c.age>=10)s.followers=Math.round(s.followers*.9)}
  s.yp=0}
 function socialIncome(){const c=C(),s=c.social;return s&&s.followers>=5000?Math.round(Math.min(s.followers*.015,400000)):0}
+
+// ----- Workplace: coworkers, supervisor, hours, HR · vehicle menu -----
+const WORK_ACTS={
+ befriend:["Befriend","Befriend {h}","handshake"],compliment:["Compliment","Pay {h} a compliment","wink"],convo:["Conversation","Have a conversation with {h}","chat"],
+ deal:["Deal","Sell something to {h}","shades"],gift:["Gift","Give {h} a gift ($100)","gift"],insult:["Insult","Insult {h}","angry"],prank:["Prank","Prank {h}","clown"],
+ promotion:["Promotion","Ask {h} for a promotion","chart"],raise:["Raise","Ask {h} for a raise","coin"],rumor:["Rumor","Start a rumor about {h}","devil"],
+ seduce:["Seduce","Try to seduce {h}","heart"],spend:["Spend Time","Spend time with {h}","clock"]};
+const HOURS={light:{name:"Reduced hours",sub:"Pay −25% · less stress",m:.75},normal:{name:"Standard hours",sub:"Regular pay and stress",m:1},heavy:{name:"Overtime",sub:"Pay +20% · more stress, better performance",m:1.2}};
+const hisher=p=>p.g==="male"?"him":"her";
+function mkTeamMember(j,boss){const c=C(),g=ch(.5)?"male":"female";
+ const p=mkPerson(boss?"boss":"coworker",g,boss?ri(30,58):ri(19,62),null,boss?ri(30,55):ri(25,62));
+ p.occ=boss?"Supervisor":j.titles[ri(0,Math.min(j.titles.length-1,(j.level||0)+1))];p.income=undefined;return p}
+function makeTeam(j){const n=j.partTime?ri(3,5):ri(5,8),t=[mkTeamMember(j,true)];for(let i=0;i<n;i++)t.push(mkTeamMember(j,false));return t}
+function teamOf(){const j=C().job;if(!j)return[];if(!j.team||!j.team.length)j.team=makeTeam(j);if(!j.hours)j.hours="normal";return j.team}
+const boss=()=>teamOf().find(p=>p.rel==="boss");
+const isTeam=p=>p&&(p.rel==="boss"||p.rel==="coworker");
+const popularity=()=>{const t=teamOf().filter(p=>p.rel==="coworker");return t.length?Math.round(t.reduce((s,p)=>s+p.close,0)/t.length):0};
+function dropMember(id,why){const j=C().job,t=teamOf(),i=t.findIndex(p=>p.id===id);if(i<0)return;const old=t[i];t.splice(i,1);t.push(mkTeamMember(j,old.rel==="boss"));return old}
+function tickTeam(){const j=C().job;if(!j)return;const t=teamOf();
+ for(const p of t.slice()){p.age++;p.close=clamp(p.close+ri(-4,2)+(p.close<40?1:0));if(ch(p.rel==="boss"?.06:.12))dropMember(p.id)}}
+function workActions(p){const c=C();if(c.prison||!isTeam(p))return[];
+ const l=["befriend","compliment","convo","deal","gift","insult","prank"];if(p.rel==="boss")l.push("promotion","raise");l.push("rumor");
+ if(c.age>=18&&p.age>=18)l.push("seduce");l.push("spend");return l}
+function attracted(p){const o=C().orient||"straight",c=C();return o==="bi"||(o==="gay"?p.g===c.g:p.g!==c.g)}
+function setHours(h){const c=C(),j=c.job;if(!j)return R("You don't have a job.",false);if(!HOURS[h])return R("Pick your hours.",false);teamOf();
+ if(j.hours===h)return R("You already work "+HOURS[h].name.toLowerCase()+".",false);
+ return act(0,()=>{j.salary=Math.round(j.salary*HOURS[h].m/HOURS[j.hours].m);const was=j.hours;j.hours=h;
+  return R(h==="heavy"?`You signed up for overtime. Your salary is now ${money(j.salary)} a year.`:h==="light"?`You cut back your hours. Your salary is now ${money(j.salary)} a year.`:`You went back to standard hours. Your salary is now ${money(j.salary)} a year.`)})}
+function reportHR(id){const c=C(),j=c.job,p=person(id);if(!j||!isTeam(p)||!teamOf().includes(p))return R("They're not around anymore.",false);
+ return act(0,()=>{const n=p.first;
+  if(p.close<40&&ch(.6)){dropMember(id);add("mood",4);j.perf=clamp(j.perf+2);return R(`You reported ${n} to HR. After an investigation, ${n} was let go.`)}
+  if(ch(.2)&&p.close<40){closer(id,-10);return R(`HR looked into it and issued ${n} a warning.`)}
+  closer(id,-15);j.perf=clamp(j.perf-ri(3,7));add("mood",-4);return R(`HR found nothing. ${n} knows it was you, and things are awkward now.`)})}
+function workInteract(a,id){const c=C(),j=c.job,p=person(id);
+ if(!j||!isTeam(p)||!teamOf().includes(p))return R("They're not around anymore.",false);if(!workActions(p).includes(a))return R("You can't do that.",false);
+ const n=p.first,b=p.rel==="boss",him=hisher(p),charm=c.st.charm;
+ switch(a){
+ case"spend":return act(10,()=>{closer(id,ri(4,9));add("mood",ri(1,3));return R(pick([`You had lunch with ${n}.`,`You and ${n} grabbed coffee and talked shop.`,`You and ${n} stayed late chatting after the office emptied.`]))});
+ case"convo":if(p.talked===c.age)return R(`You already had a real conversation with ${n} this year.`,false);
+  return act(0,()=>{p.talked=c.age;const good=ch(.55+(charm-50)/200+(p.close-50)/250);closer(id,good?ri(3,7):-ri(1,4));
+   return R(good?`You and ${n} had a great chat by the water cooler.`:`You tried to chat with ${n}, but ${him==="him"?"he":"she"} kept staring at ${him==="him"?"his":"her"} screen.`)});
+ case"compliment":return act(0,()=>{if(ch(.6+(charm-50)/250)){closer(id,ri(3,8));return R(`You complimented ${n}'s work and ${him==="him"?"he":"she"} beamed.`)}closer(id,-2);return R(`You complimented ${n}. It came out weird and ${him==="him"?"he":"she"} backed away slowly.`)});
+ case"befriend":return act(0,()=>{
+  if(!ch(.3+(charm-50)/200+p.close/250)){closer(id,-2);return R(`You tried to befriend ${n}. ${him==="him"?"He":"She"} was polite, but not interested.`)}
+  closer(id,ri(8,15));
+  if(!b&&p.close>=60){const t=teamOf(),i=t.findIndex(x=>x.id===id);t.splice(i,1);t.push(mkTeamMember(j,false));delete p.liveIn;p.rel="friend";p.met=c.age;C().people.push(p);S.friendsMade++;add("mood",6);
+   return R(`You and ${n} hit it off. You're real friends now!`)}
+  return R(`You and ${n} are getting along much better.`)});
+ case"deal":if(p.dealt===c.age)return R(`You already pitched ${n} this year.`,false);
+  return act(0,()=>{p.dealt=c.age;if(ch(.35+charm/250+p.close/300)){const amt=ri(40,400)*(b?2:1);c.money+=amt;closer(id,2);return R(pick([`You sold ${n} some old gadgets and made ${money(amt)}.`,`${n} bought your homemade merch for ${money(amt)}.`,`You flipped a "can't-miss deal" to ${n} and pocketed ${money(amt)}.`]))}
+   closer(id,-4);return R(`You tried to sell ${n} something. ${him==="him"?"He":"She"} wasn't buying it.`)});
+ case"gift":if(c.money<100)return R("A gift costs $100.",false);
+  return act(0,()=>{c.money-=100;closer(id,ri(6,12));if(b)j.perf=clamp(j.perf+3);return R(b?`You gave ${n} a gift. Suspiciously thoughtful, but it worked.`:`You gave ${n} a nice gift. ${him==="him"?"He":"She"} was touched.`)});
+ case"insult":return act(0,()=>{closer(id,-ri(10,20));
+  if(b&&ch(.3)&&j.perf<70){c.job=null;add("mood",-10);return R(`You insulted ${n}, your supervisor. You were fired on the spot.`)}
+  if(ch(.3)){j.perf=clamp(j.perf-ri(5,10));add("mood",-3);return R(`You insulted ${n}. HR got involved and it's going on your record.`)}
+  add("mood",2);return R(`You insulted ${n}. It felt good for about eleven seconds.`)});
+ case"prank":return act(0,()=>{if(ch(.5)){closer(id,ri(4,9));add("mood",4);return R(pick([`You hid ${n}'s stapler in a cup of gelatin. ${him==="him"?"He":"She"} laughed for a full minute.`,`You covered ${n}'s desk in sticky notes. It was a hit.`]))}
+   closer(id,-ri(6,14));j.perf=clamp(j.perf-ri(3,7));add("mood",-2);return R(`Your prank on ${n} fell flat. Someone mentioned it to management.`)});
+ case"promotion":return promo(Math.round((p.close-50)/3)/100);
+ case"raise":if(j.raised)return R("You already asked for a raise this year.",false);
+  return act(0,()=>{j.raised=true;const pr=j.perf>=60?.2+(j.perf-60)/120+(p.close-50)/300:.05;
+   if(ch(pr)){const k=ri(4,10);j.salary=Math.round(j.salary*(100+k)/100);add("mood",6);return R(`${n} approved a ${k}% raise! You now earn ${money(j.salary)} a year.`)}
+   j.perf=clamp(j.perf-2);add("mood",-3);return R(`You asked ${n} for a raise. "Budgets are tight," ${him==="him"?"he":"she"} said.`)});
+ case"rumor":return act(0,()=>{
+  if(ch(.45)){dropMember(id);add("mood",3);return R(b?`The rumor spread and ${n} was reassigned. You have a new supervisor.`:`The rumor about ${n} took off. ${him==="him"?"He":"She"} left the company soon after.`)}
+  closer(id,-ri(15,30));j.perf=clamp(j.perf-ri(4,10));add("mood",-4);
+  if(ch(.15)&&j.perf<60){c.job=null;return R(`Your rumor about ${n} traced back to you. You were fired.`)}
+  return R(`Your rumor about ${n} traced back to you. Everyone is giving you the cold shoulder.`)});
+ case"seduce":if(partner())return R("You're already in a relationship.",false);if(!attracted(p))return R(`${n} isn't who you're looking for.`,false);
+  return act(0,()=>{if(ch(.15+(charm-50)/150+(c.looks-50)/250+(p.close-50)/200)){const t=teamOf(),i=t.findIndex(x=>x.id===id);t.splice(i,1);t.push(mkTeamMember(j,b));
+    p.rel="partner";p.close=clamp(ri(55,70));p.income=ri(25,90)*1000;p.met=c.age;c.people.push(p);add("mood",10);glow(5);return R(`${n} said yes! You two are officially dating.`)}
+   closer(id,-ri(6,16));add("mood",-3);if(p.close<30){j.perf=clamp(j.perf-6);return R(`${n} reported you to HR for the advance. Awkward.`)}
+   return R(`You tried to seduce ${n}. ${him==="him"?"He":"She"} politely declined.`)})}
+ return R("Nothing happened.",false)}
+
+// ----- Vehicle -----
+const carAge=k=>(k.yrs0||0)+(C().age-(k.bought==null?C().age:k.bought));
+const carOwed=k=>k.loan||0;
+const carRepairCost=k=>Math.round(k.value*.08)+200,carMaintCost=k=>Math.round(k.value*.03)+120;
+function needCar(){const c=C();return c.car?null:R("You don't have a car.",false)}
+function driveCar(){const c=C(),e=needCar();if(e)return e;if(!c.license)return R("You need a driver's license.",false);if(c.prison)return R("You're in prison.",false);const k=c.car;
+ return act(5,()=>{const nm=carInfo(k).name;
+  if(k.cond<35&&ch(.3)){const fee=Math.round(k.value*.03)+80;c.money-=fee;add("mood",-3);return R(`Your ${nm} broke down on the highway. The tow cost ${money(fee)}.`)}
+  if(ch(.05+(100-k.cond)/1500+(c.habits.drink==="heavy"?.05:0))){k.cond=Math.max(5,k.cond-ri(20,40));k.value=Math.round(k.value*.85);add("health",-ri(4,12));add("mood",-6);return R(`You got into a fender bender in your ${nm}. You're shaken, and so is the car.`)}
+  if(ch(.08)){const f=ri(80,250);c.money-=f;add("mood",-2);return R(`You were pulled over in your ${nm} for speeding. The ticket was ${money(f)}.`)}
+  add("mood",ri(3,7));calm(6);add("stress",-5);return R(pick([`You took your ${nm} out on a long, open road.`,`You rolled the windows down and drove with the radio up.`,`You drove to the coast and back for no reason at all.`]))})}
+function maintainCar(){const c=C(),e=needCar();if(e)return e;const k=c.car,cost=carMaintCost(k);if(k.cond>=95)return R("It's running perfectly already.",false);if(c.money<cost)return R(`Scheduled maintenance costs ${money(cost)}.`,false);
+ return act(0,()=>{c.money-=cost;k.cond=Math.min(100,k.cond+ri(12,22));return R(`You paid ${money(cost)} for scheduled maintenance. It's running smoother.`)})}
+function payOffCar(){const c=C(),e=needCar();if(e)return e;const k=c.car;if(!k.loan)return R("You don't owe anything on it.",false);if(c.money<=0)return R("You don't have any cash.",false);
+ return act(0,()=>{const p=Math.min(k.loan,c.money);c.money-=p;k.loan-=p;if(k.loan<=0){k.loan=0;k.pay=0;return R(`You paid off your car loan: ${money(p)}.`)}return R(`You paid ${money(p)} toward your car loan. ${money(k.loan)} left.`)})}
+function abandonCar(){const c=C(),e=needCar();if(e)return e;const k=c.car;
+ return act(0,()=>{const nm=carInfo(k).name.toLowerCase();let m=`You left your ${nm} on a quiet street and walked away.`;if(k.loan){c.money-=k.loan;m+=` The bank still collected ${money(k.loan)} from you.`}add("karma",-3);c.car=null;return R(m)})}
+function scrapCar(){const c=C(),e=needCar();if(e)return e;const k=c.car;
+ return act(0,()=>{const nm=carInfo(k).name.toLowerCase(),pay=Math.round(k.value*.1)+150,net=pay-(k.loan||0);c.money+=net;c.car=null;return R(`You sent your ${nm} to the scrapyard for ${money(pay)}${k.loan?`, and the loan took ${money(k.loan)} of it`:""}.`)})}
+function giftCar(id){const c=C(),e=needCar();if(e)return e;const k=c.car,p=person(id);if(!p||!p.alive||p.rel==="pet"||p.age<16)return R("Pick someone who can drive.",false);if(k.loan)return R("Pay off the loan before you give it away.",false);
+ return act(0,()=>{const nm=carInfo(k).name.toLowerCase();c.car=null;closer(id,ri(25,40));add("mood",6);add("karma",3);return R(`You gave your ${nm} to ${p.first}. ${p.g==="male"?"He":"She"} was speechless.`)})}
 
 // ---------- Save ----------
 const SAVE_KEY="truelife.save.v2",OLD_KEY="truelife.save.v1";
@@ -1940,13 +2064,10 @@ function meScreen(){const c=C(),h=c.habits;
 function workScreen(){const c=C();let h="";
  if(c.prison){const p=c.prison;return{title:"Prison",html:card("Prison",`<div class="big">Inmate</div>`+il("Crime",p.crime)+il("Sentence",`${p.total} years`)+il("Served",`${p.served} years`)+il("Left",`${p.left} years`)+statRow("Behavior",p.behave)+`<div class="muted">Prison activities are in the Activities tab.</div>`)}}
  if(c.age<5)h+=card(null,`<div class="muted">You're too young for school or work. Enjoy naptime.</div>`);
- if(c.job){const j=c.job;
-  h+=card("Your job",`<div class="big">${esc(jobTitle(j))}</div>${j.emp?`<div class="muted">${esc(j.emp)}</div>`:""}${il("Salary",money(j.salary)+"/yr","var(--green)")}${il("Years here",String(j.years))}${statRow("Perform.",j.perf)}`)
-   +li({a:"harder",icon:"bolt",title:"Work Harder",sub:"Boost performance. Adds stress.",tag:energyTag(15)})
-   +li({a:"promo",icon:"up",title:"Ask for a Promotion",sub:canPromote(j)?"Once a year. Better odds with high performance.":"You're at the top of this ladder.",off:!canPromote(j)||j.asked})
-   +(confirmBox("quit","Quit your job?","Quit")||li({a:"ask",x:"quit",icon:"exit",title:"Quit",tint:"m"}))}
+ if(c.job){const j=c.job;teamOf();
+  h+=li({a:"go",x:"job",nav:true,icon:"briefcase",title:jobTitle(j),sub:`${j.emp||"Your job"} · ${money(j.salary)}/yr`,bar:j.perf})}
  else if(c.retired)h+=card("Retired",`<div>${c.pension?`Your pension pays ${money(c.pension)} a year.`:"You're enjoying retirement."}</div>`);
- if(c.age>=55&&!c.retired)h+=li({a:"retire",icon:"sun",title:"Retire",sub:c.job?"Pension: 40% of your salary":"Stop looking for work"});
+ if(c.age>=55&&!c.retired&&!c.job)h+=li({a:"retire",icon:"sun",title:"Retire",sub:c.job?"Pension: 40% of your salary":"Stop looking for work"});
  h+=workMenu();
  return{title:"Occupation",html:h}}
 function reqList(L){return`<div class="reqs">${L.map(r=>`<div class="rq ${r.ok?"ok":r.soft?"soft":"no"}"><i>${r.ok?"✓":r.soft?"~":"✗"}</i><span>${esc(r.t)}</span></div>`).join("")}</div>`}
@@ -2006,9 +2127,6 @@ function propertiesScreen(){const c=C(),hi=homeInfo();
  h+=sec("Buy")+Object.entries(HOMES).filter(([,H])=>H.kind==="own").map(([k,H])=>card(H.name+(c.home.type===k?" · yours":""),`<div class="muted">About ${money(H.price)} · 20% down ${money(H.price*.2)} · ${money(H.price*.8*.0726)}/yr payments</div><div class="chips"><button class="chip" data-a="buy" data-x="${k}|m">Mortgage</button><button class="chip" data-a="buy" data-x="${k}|c">Pay cash</button></div>`)).join("");
  h+=sec("Other")+(hi.kind==="own"?(confirmBox("sellhome","Sell your home?","Sell")||li({a:"ask",x:"sellhome",icon:"coin",title:"Sell Home",sub:`You'd get ${money(homeEquity())}`})):"")+(hi.kind==="rent"&&canGoHome()?li({a:"movehome",icon:"home",title:"Move Back with Family",sub:"Save on rent"}):"")+li({a:"go",x:"relocate",nav:true,icon:"globe",title:"Move to Another City",sub:"About $3,000"});
  return{title:"Properties",html:h}}
-function vehicleScreen(){const c=C();if(!c.car)return{title:"Vehicle",html:card(null,`<div class="muted">You don't have a car.</div>`)+li({a:"go",x:"buycar",nav:true,icon:"car",title:"Buy a car"})};
- const K=carInfo(c.car);return{title:K.name,html:card(null,il("Model",K.name)+il("Value",money(c.car.value))+statRow("Condition",c.car.cond??70)+`<div class="muted" style="font-size:13px">Cars lose value and wear down every year. A worn car costs more to keep running.</div>`)
-  +li({a:"repair",icon:"wrench",title:"Repair",sub:`${money(Math.round(c.car.value*.08)+200)} · back to top shape`})+li({a:"go",x:"buycar",nav:true,icon:"car",title:"Trade Up",sub:"Browse cars"})+li({a:"sellcar",icon:"coin",title:"Sell Car",sub:`You'd get ${money(c.car.value)}`})}}
 function buycarScreen(){const c=C();
  return{title:"Cars",html:(c.age<16?card(null,`<div class="muted">You must be 16.</div>`):!c.license?card(null,`<div class="muted">You need a driver's license first.</div>`)+li({a:"go",x:"licenses",nav:true,icon:"id",title:"Licenses"}):Object.entries(CARS).map(([k,K])=>li({a:"car",x:k,icon:"car",title:K.name,sub:money(K.price)+(c.car?` · trade-in ${money(c.car.value)}`:""),off:c.car&&c.car.id===k})).join(""))}}
 function belongingsScreen(){const c=C();
@@ -2109,16 +2227,21 @@ const SCREENS={me:meScreen,work:workScreen,assets:assetsScreen,people:peopleScre
 
 // ----- Cover (setup & death) -----
 function renderCover(){const cv=$("cover"),c=C();const show=ui.setup||!c.alive;cv.hidden=!show;if(!show)return;
- if(ui.setup){const g=ui.gender,canCancel=c.alive&&c.age>0;
-  cv.innerHTML=`<div class="cv">${canCancel?`<button class="ghost" style="align-self:flex-end" data-a="cancelSetup">Cancel</button>`:`<div style="height:24px"></div>`}
-   <div><h1>A New Life</h1><div class="muted" style="font-size:16px">Name your character, or leave it blank for a random one.</div></div>
-   <div class="card"><input id="fn" placeholder="First name (random)" maxlength="20" autocomplete="off"><hr><input id="ln" placeholder="Last name (random)" maxlength="20" autocomplete="off"></div>
-   <div class="card"><h4>Born in</h4><select id="cty"><option value="">Random country</option>${Object.keys(COUNTRIES).map(k=>`<option value="${esc(k)}"${ui.country===k?" selected":""}>${esc(k)}</option>`).join("")}</select><hr>
-    <select id="cit"${ui.country?"":" disabled"}><option value="">${ui.country?"Random city or town":"Pick a country first"}</option>${(COUNTRIES[ui.country]||[]).map(k=>`<option value="${esc(k)}"${ui.city===k?" selected":""}>${esc(k)}</option>`).join("")}</select></div>
-   <div class="card"><h4>Family background</h4><div class="seg four">${[["","Random"],["poor","Struggling"],["middle","Comfortable"],["rich","Wealthy"]].map(([v,l])=>`<button data-a="wealth" data-x="${v}" class="${(ui.wealth||"")===v?"on":""}">${l}</button>`).join("")}</div></div>
-   <div class="card"><h4>Born a</h4><div class="seg">${[["","Random"],["male","Boy"],["female","Girl"]].map(([v,l])=>`<button data-a="gender" data-x="${v}" class="${(g||"")===v?"on":""}">${l}</button>`).join("")}</div></div>
-   <div class="muted">Parents, siblings, looks and talents are always left to chance.</div>
-   <button class="prim" data-a="born">Be Born</button></div>`;return}
+ if(ui.setup){const F=ui.form||(ui.form=rollForm()),canCancel=c.alive&&c.age>0,nm=((F.first||"")+" "+(F.last||"")).trim()||"Unnamed";
+  const opt=(v,l,sel)=>`<option value="${esc(v)}"${sel?" selected":""}>${esc(l)}</option>`;
+  cv.innerHTML=`<div class="cv nl"><div class="nlh"><span class="nli">${svg("baby")}</span><div><div class="eyebrow">TRUELIFE</div><h1>Create a New Life</h1></div>${canCancel?`<button class="nlx" data-a="cancelSetup" aria-label="Close">X</button>`:""}</div>
+   <div class="nlbody"><div class="prevcard"><div class="prevav">${avatar(initials(F.first||"?",F.last||""),104,F.gender==="male"?"#BFE0F8":"#F8C9DA")}</div><div class="eyebrow mid">APPEARANCE PREVIEW</div>
+    <div class="vseg">${[["baby","Baby","baby"],["adult","Adult","id"]].map(([v,l,ic])=>`<button data-a="view" data-x="${v}" class="${F.view===v?"on":""}"><span>${svg(ic)}</span>${l}</button>`).join("")}</div>
+    <div class="nltag">New life</div><div class="nlname">${esc(nm)}</div><div class="nlloc">${flagOf(F.country)} ${esc(F.city)}, ${esc(F.country)}</div></div>
+   <div class="eyebrow">IDENTITY</div>
+   <div class="two"><label><span>${svg("people")}First name</span><input id="fn" value="${esc(F.first)}" maxlength="20" autocomplete="off"></label><label><span>${svg("people")}Last name</span><input id="ln" value="${esc(F.last)}" maxlength="20" autocomplete="off"></label></div>
+   <label class="sel"><span>${svg("heart")}Gender</span><select id="gen">${opt("male","♂  Male",F.gender==="male")}${opt("female","♀  Female",F.gender==="female")}</select></label>
+   <div class="eyebrow">BIRTHPLACE</div>
+   <label class="sel"><span>${svg("globe")}Birth country</span><select id="cty">${Object.keys(COUNTRIES).map(k=>opt(k,flagOf(k)+"  "+k,F.country===k)).join("")}</select></label>
+   <label class="sel"><span>${svg("home")}Birth city</span><select id="cit">${(COUNTRIES[F.country]||[]).map(k=>opt(k,k,F.city===k)).join("")}</select></label>
+   <label class="sel"><span>${svg("wallet")}Family background</span><select id="wlt">${[["","Random"],["poor","Struggling"],["middle","Comfortable"],["rich","Wealthy"]].map(([v,l])=>opt(v,l,(F.wealth||"")===v)).join("")}</select></label>
+   <div class="muted" style="font-size:13px">Parents, siblings, looks and talents are always left to chance.</div></div>
+   <div class="nlfoot"><button class="prim" data-a="born">Start Life</button><button class="prim alt" data-a="rerollform">Randomize Details</button></div></div>`;return}
  const tail=S.log[S.log.length-1].e.slice(-4);
  cv.innerHTML=`<div class="cv"><div class="hero">${avatar(initials(c.first,c.last),84,"var(--div)")}<div class="rip">Rest in peace</div><h1>${esc(c.first+" "+c.last)}</h1><div class="big" style="font-size:18px">Lived to ${c.age}</div>${c.cause?`<div class="muted" style="font-size:15px">Died of ${esc(c.cause)}.</div>`:""}</div>
   ${card("Life in numbers",il("Born in",c.born||c.city)+il("Final net worth",money(netWorth()),netWorth()<0?"var(--coral)":"var(--green)")+il("Peak net worth",money(S.peakNet))+il("Occupation",c.retired?"Retired":(c.job?jobTitle(c.job):"None"))+il("Education",eduSummary())+il("Children",String(c.people.filter(p=>p.rel==="child").length))+il("Friends made",String(S.friendsMade))+il("Jobs held",String(S.jobsHeld))+(c.record?il("Criminal record",String(c.record)):"")+(S.yearsInPrison?il("Years in prison",String(S.yearsInPrison)):""))}
@@ -2142,7 +2265,9 @@ async function doAnything(){const c=C(),inp=$("anyin"),text=(inp?inp.value:"").t
  const r=applyAnything(res,text);
  if(r.ok){add("energy",-10);ui.draft=""}
  out(r)}
-function keepNames(fn){const f=$("fn")?$("fn").value:"",l=$("ln")?$("ln").value:"";fn();renderMain();if($("fn")){$("fn").value=f;$("ln").value=l}}
+function rollForm(){const g=ch(.5)?"male":"female",k=pick(Object.keys(COUNTRIES));return{first:fname(g),last:pick(LAST),gender:g,country:k,city:pick(COUNTRIES[k]),wealth:"",view:"baby"}}
+function openSetup(){ui.setup=true;ui.form=rollForm();ui.stack=[];ui.confirm=null}
+function readForm(){const F=ui.form;if(!F||!$("fn"))return;F.first=$("fn").value;F.last=$("ln").value}
 const logCount=()=>S.log.reduce((n,y)=>n+y.e.length,0);
 function newLogText(n){const all=[];S.log.forEach(y=>y.e.forEach(e=>all.push(e[0])));return all.slice(n).join("\n")}
 const split=x=>{const i=String(x).indexOf("|");return i<0?[x,""]:[x.slice(0,i),x.slice(i+1)]};
@@ -2173,17 +2298,16 @@ const H={
  studyHard:()=>out(studyHard()),skip:()=>out(skipClass()),enroll:x=>{const[k,m]=split(x);out(enrollProgram(k,m))},exam:()=>out(exam()),
  harder:()=>out(workHarder()),promo:()=>out(promo()),retire:()=>out(retire()),apply:x=>out(applyJob(x)),
  ask:x=>{ui.confirm=x;renderMain()},cancel:()=>{ui.confirm=null;ui.menu=null;renderMain()},
- yes:x=>{if(x==="restart"){ui.confirm=null;ui.stack=[];ui.setup=true;ui.gender=null;renderMain();return}
+ yes:x=>{if(x==="restart"){ui.confirm=null;openSetup();renderMain();return}
   if(x==="quit")return out(quit());if(x==="dropout")return out(dropOut());if(x==="breakup")return out(interact("breakup",top().arg));if(x==="sellhome")return out(moneyAct(sellHome))},
  interact:x=>out(interact(x,top().arg)),
- wealth:x=>{keepNames(()=>{ui.wealth=x||null})},
- gender:x=>{const f=$("fn").value,l=$("ln").value;ui.gender=x||null;renderMain();$("fn").value=f;$("ln").value=l},
- born:()=>{newLife($("fn").value,$("ln").value,ui.gender,{country:ui.country,city:ui.city,wealth:ui.wealth});ui.setup=false;ui.stack=[];ui.out=null;ui.lastLogLen=-1;save();renderMain()},
- newlife:()=>{ui.setup=true;ui.gender=null;ui.country=null;ui.city=null;ui.wealth=null;renderMain()},
+ view:x=>{readForm();ui.form.view=x;renderMain()},rerollform:()=>{ui.form=rollForm();renderMain()},
+ born:()=>{readForm();const F=ui.form;newLife(F.first.trim(),F.last.trim(),F.gender,{country:F.country,city:F.city,wealth:F.wealth||null});ui.form=null;ui.setup=false;ui.stack=[];ui.out=null;ui.lastLogLen=-1;save();renderMain()},
+ newlife:()=>{openSetup();renderMain()},
  cancelSetup:()=>{ui.setup=false;renderMain()}};
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;const f=H[b.dataset.a];if(f)f(b.dataset.x)});
-document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="cty")keepNames(()=>{ui.country=t.value||null;ui.city=null});else if(t.id==="cit")ui.city=t.value||null});
-document.addEventListener("input",ev=>{if(ev.target.id==="anyin")ui.draft=ev.target.value});
+document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="cty"){readForm();ui.form.country=t.value;ui.form.city=pick(COUNTRIES[t.value]);renderMain()}else if(t.id==="cit")ui.form.city=t.value;else if(t.id==="gen"){readForm();ui.form.gender=t.value;renderMain()}else if(t.id==="wlt")ui.form.wealth=t.value;else if(t.id==="fn"||t.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
+document.addEventListener("input",ev=>{if(ev.target.id==="anyin")ui.draft=ev.target.value;else if(ev.target.id==="fn"||ev.target.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("keydown",ev=>{
  if(ev.key==="Escape"){if(ui.modal)H.okmodal();else if(ui.stack.length)H.back()}
  if((ev.key===" "||ev.key==="Enter")&&ev.target===document.body&&!ui.stack.length&&!ui.modal&&!S.pending&&!ui.setup&&!ui.busy&&C().alive){ev.preventDefault();H.age()}
@@ -2219,7 +2343,8 @@ function listingScreen(arg){const[sid,lid]=split(arg),X=STORES[sid],L=X&&findL(s
  let h=card(X.kind==="home"?"Property":"Item",`<div class="big">${esc(L.name)}</div>${d}`+(L.cond!=null&&X.kind!=="jewel"&&X.kind!=="fake"?statRow("Condition",L.cond):""));
  if(stop)h+=card(null,`<div style="color:var(--yellow);font-weight:700">${esc(stop)}</div>`);
  else if(X.kind==="home")h+=`<button class="prim" style="margin:0 16px 10px;width:calc(100% - 32px)" data-a="buyl" data-x="${sid}|${lid}|mortgage">Apply for a mortgage</button><button class="prim alt" style="margin:0 16px;width:calc(100% - 32px)" data-a="buyl" data-x="${sid}|${lid}|cash">Buy it with cash</button>`;
- else h+=`<button class="prim" style="margin:0 16px;width:calc(100% - 32px)" data-a="buyl" data-x="${sid}|${lid}|cash"${c.money<L.price?" disabled":""}>${c.money<L.price?"Can't afford":"Buy it · "+money(L.price)}</button>`;
+ else{h+=`<button class="prim" style="margin:0 16px;width:calc(100% - 32px)" data-a="buyl" data-x="${sid}|${lid}|cash"${c.money<L.price?" disabled":""}>${c.money<L.price?"Can't afford":"Buy it · "+money(L.price)}</button>`;
+  if(X.kind==="car")h+=`<button class="prim alt" style="margin:10px 16px 0;width:calc(100% - 32px)" data-a="buyl" data-x="${sid}|${lid}|loan"${c.money<L.price*.2?" disabled":""}>Finance it · ${money(Math.round(L.price*.2))} down</button>`}
  return{title:X.kind==="home"?"Property":X.name,html:h}}
 // ----- Properties -----
 function propertiesScreen(){const c=C(),hi=homeInfo(),own=hi.kind==="own";
@@ -2304,10 +2429,75 @@ Object.assign(H,{
  buyl:x=>{const[s,l,m]=x.split("|");out(moneyAct(buyListing,s,l,m));if(!findL(s,l)&&top()&&top().id==="listing")ui.stack.pop();renderMain()},
  renov:x=>out(moneyAct(renovate,x)),sellprop:x=>out(moneyAct(sellProp,x)),usegar:x=>out(moneyAct(useGarage,x)),sellgar:x=>{out(moneyAct(sellGarage,x));if(top()&&top().id==="garage")ui.stack.pop();renderMain()},
  gig:x=>out(doGig(x)),recruit:()=>out(recruit()),emig:x=>out(emigrate(x)),trainf:()=>out(trainFight()),fightm:x=>out(fightMatch(+x)),soc:x=>out(socialAct(x)),fast:x=>{const[k,m]=split(x);out(fastTrack(k,m))}});
+// ----- Job menu, coworkers, vehicle menu -----
+const face=x=>`<circle cx="12" cy="12" r="9"/>${x}`;
+Object.assign(ICONS,{
+ people:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M16 6a3 3 0 0 1 0 6M18 14c2 1 3 3 3 6"/>',
+ handshake:'<path d="M3 12l4-4 4 2 3-2 4 3 3-1M7 8l5 7a2 2 0 0 0 3 0l4-5M9 17l2 2M12 18l2 2"/>',wink:face('<path d="M8 10h2M14 10l2 1M9 15c2 2 4 2 6 0"/>'),
+ shades:face('<path d="M6 10h5v2H6zM13 10h5v2h-5zM11 11h2M9 16c2 1 4 1 6 0"/>'),angry:face('<path d="M7 9l3 1.5M17 9l-3 1.5M8 16c2-2 6-2 8 0"/>'),
+ clown:face('<circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/><circle cx="12" cy="13" r="1.6"/><path d="M8 16c2 2 6 2 8 0"/>'),devil:'<path d="M5 4l3 4M19 4l-3 4"/>'+face('<path d="M8 10h2M14 10h2M8 15c2 1.5 6 1.5 8 0"/>'),
+ clock:face('<path d="M12 7v5l3 2"/>'),briefcase:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/>',
+ megaphone:'<path d="M4 10v4h3l8 4V6L7 10zM18 9c1.5 1 1.5 5 0 6"/>',wave:'<path d="M7 13l-2-3a1.5 1.5 0 0 1 2.5-1.5L9 11M9 10l-1-4a1.5 1.5 0 0 1 3-.5l1 3M12 8l1-3a1.5 1.5 0 0 1 3 .5l-.5 5M16 10l3 2c0 5-3 8-7 8s-6-3-6-6"/>',
+ flag:'<path d="M6 21V4M6 5h11l-2 3 2 3H6"/>',hourglass:'<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>',
+ muscle:'<path d="M6 17c0-6 3-9 6-9s4 2 4 4-2 2-2 4 2 3 2 3"/><path d="M6 17c2 3 8 3 11 0"/>',tire:face('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>'),
+ trash:'<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>',hammer:'<path d="M14 6l4 4M5 19l9-9M12 4l3-1 5 5-1 3-3-1z"/>',suv:'<path d="M3 15v-3l2-4h12l3 4v3zM3 15h18M7 18a1.5 1.5 0 1 0 0-.01M17 18a1.5 1.5 0 1 0 0-.01"/>'});
+const nameOf=p=>p.first+(p.last?" "+p.last:"");
+function jobScreen(){const c=C(),j=c.job;if(!j)return{title:"Job",html:card(null,`<div class="muted">You don't have a job right now.</div>`)};teamOf();
+ let h=li({a:"noop",icon:"briefcase",title:jobTitle(j),sub:"Performance",bar:j.perf,end:" "})
+  +card(null,il("Employer",j.emp||"—")+il("Salary",money(j.salary)+"/yr","var(--green)")+il("Years here",String(j.years))+il("Hours",HOURS[j.hours||"normal"].name))
+  +sec("Activities")
+  +li({a:"go",x:"coworkers",nav:true,icon:"people",title:"Co-Workers",sub:"Popularity",bar:popularity()})
+  +li({a:"go",x:"hours",nav:true,icon:"hourglass",title:"Hours",sub:"Adjust your hours"})
+  +li({a:"go",x:"hr",nav:true,icon:"megaphone",title:"Human Resources",sub:"Report someone to HR"})
+  +(confirmBox("quit","Resign from your job?","Resign")||li({a:"ask",x:"quit",icon:"wave",title:"Resign",sub:"Tender your resignation"}))
+  +li({a:"retire",icon:"flag",title:"Retire",sub:c.age>=55?"Pension: 40% of your salary":"Consider retirement (age 55+)",off:c.age<55})
+  +li({a:"harder",icon:"muscle",title:"Work Harder",sub:"Put in some extra effort",tag:energyTag(15)});
+ return{title:"Job",html:h}}
+function memberRow(p){return li({a:"go",x:"person|"+p.id,nav:true,icon:"people",title:`${nameOf(p)} (${p.occ||relLabel(p)})`,sub:"Relationship",bar:p.close})}
+function coworkersScreen(){const t=teamOf(),b=boss();
+ return{title:C().job?jobTitle(C().job):"Co-Workers",html:(b?memberRow(b):"")+sec("Team")+t.filter(p=>p.rel==="coworker").map(memberRow).join("")}}
+function hoursScreen(){const j=C().job;if(!j)return{title:"Hours",html:""};teamOf();
+ return{title:"Hours",html:card(null,`<div class="muted">More hours mean more pay, but also more stress. Your salary is ${money(j.salary)} a year.</div>`)+Object.entries(HOURS).map(([k,H])=>li({a:"hours",x:k,icon:"hourglass",title:H.name,sub:H.sub,off:j.hours===k,tag:j.hours===k?"Current":null})).join("")}}
+function hrScreen(){const j=C().job;if(!j)return{title:"Human Resources",html:""};
+ return{title:"Human Resources",html:card(null,`<div class="muted">Pick someone to report. Reporting a person you get along with could backfire.</div>`)+teamOf().map(p=>li({a:"hr",x:p.id,icon:"megaphone",title:nameOf(p),sub:p.rel==="boss"?"Supervisor":p.occ})).join("")}}
+function teamPersonScreen(p){
+ let h=card(null,`<div style="display:flex;gap:14px;align-items:center">${avatar(initials(p.first,p.last),60,relColor[p.rel]||"var(--div)")}<div><div class="big">${esc(nameOf(p))}</div><div class="muted">${esc(p.rel==="boss"?"Supervisor":p.occ||"Co-worker")} · Age ${p.age}</div></div></div>${statRow("Bond",p.close)}`)+sec("Activities");
+ for(const k of workActions(p)){const[t,s,ic]=WORK_ACTS[k],him=hisher(p);
+  h+=li({a:"interact",x:k,icon:ic,title:t,sub:s.replace("{h}",him),tag:k==="spend"?energyTag(10):null,tint:k==="insult"||k==="rumor"?"y":""})}
+ return{title:p.rel==="boss"?"Supervisor":p.first,html:h}}
+function vehicleScreen(){const c=C(),k=c.car;if(!k)return{title:"Vehicle",html:card(null,`<div class="muted">You don't have a car.</div>`)+li({a:"go",x:"buycar",nav:true,icon:"car",title:"Buy a car"})};
+ const K=carInfo(k),ag=carAge(k),body=(k.body||"car").toLowerCase();
+ let h=li({a:"noop",icon:"suv",title:K.name,sub:`View your ${ag?ag+"-year old":"brand-new"} ${body}`,end:" "})
+  +card(null,il("Value",money(k.value))+(k.loan?il("Loan balance",money(k.loan),"var(--coral)")+il("Payment",money(k.pay||0)+"/yr"):"")+statRow("Condition",k.cond??70)+il("Yearly costs",money(Math.round(k.value*.08)+1200)))
+  +sec("Activities")
+  +(confirmBox("abandon","Abandon your car?","Abandon")||li({a:"ask",x:"abandon",icon:"trash",title:"Abandon",sub:"Leave it somewhere"}))
+  +li({a:"drive",icon:"car",title:"Drive",sub:"Take it out for a spin",tag:energyTag(5)})
+  +li({a:"go",x:"shopping",nav:true,icon:"tire",title:"Garage",sub:"Browse specialty vehicles"})
+  +li({a:"go",x:"giftcar",nav:true,icon:"gift",title:"Gift",sub:"Give it to someone"})
+  +li({a:"maint",icon:"wrench",title:"Maintenance",sub:`${money(carMaintCost(k))} · schedule maintenance`})
+  +li({a:"payoffcar",icon:"coin",title:"Pay Off",sub:k.loan?`Pay off your loan (${money(k.loan)})`:"Pay off your loan",off:!k.loan})
+  +li({a:"repair",icon:"hammer",title:"Repair",sub:`${money(carRepairCost(k))} · back to top shape`})
+  +(confirmBox("sellcar","Sell your car?","Sell")||li({a:"ask",x:"sellcar",icon:"wave",title:"Sell",sub:`You'd get ${money(k.value-(k.loan||0))}`}))
+  +(confirmBox("scrap","Scrap your car?","Scrap")||li({a:"ask",x:"scrap",icon:"trash",title:"Scrap",sub:`Sell it for parts · ${money(Math.round(k.value*.1)+150)}`}));
+ return{title:"Vehicle",html:h}}
+function giftcarScreen(){const c=C();if(!c.car)return{title:"Gift",html:""};
+ const L=alive().filter(p=>p.rel!=="pet"&&p.age>=16);
+ return{title:"Gift",html:(L.length?L.map(p=>li({a:"giftcar",x:p.id,icon:"gift",title:nameOf(p),sub:relLabel(p)})).join(""):card(null,`<div class="muted">There's nobody old enough to drive your car.</div>`))}}
+Object.assign(SCREENS,{job:jobScreen,coworkers:coworkersScreen,hours:hoursScreen,hr:hrScreen,vehicle:vehicleScreen,giftcar:giftcarScreen});
+{const _ps=SCREENS.person;SCREENS.person=id=>{const p=person(id);return isTeam(p)?teamPersonScreen(p):_ps(id)}}
+Object.assign(H,{
+ hours:x=>out(setHours(x)),hr:x=>out(reportHR(x)),drive:()=>out(driveCar()),maint:()=>out(maintainCar()),payoffcar:()=>out(payOffCar()),
+ giftcar:x=>{out(giftCar(x));if(!C().car&&top()&&top().id==="giftcar")ui.stack.pop();renderMain()},
+ retire:()=>{out(retire());if(!C().job&&top()&&top().id==="job")ui.stack.pop();renderMain()}});
+{const _y=H.yes;H.yes=x=>{
+  if(x==="quit"){out(quit());if(!C().job&&top()&&["job","coworkers","hours","hr"].includes(top().id))ui.stack=ui.stack.filter(t=>!["job","coworkers","hours","hr"].includes(t.id));renderMain();return}
+  const gone=()=>{if(!C().car)ui.stack=ui.stack.filter(t=>!["vehicle","giftcar"].includes(t.id));renderMain()};
+  if(x==="sellcar"){out(moneyAct(sellCar));gone();return}if(x==="abandon"){out(abandonCar());gone();return}if(x==="scrap"){out(scrapCar());gone();return}
+  return _y(x)}}
 
 try{
  S=load();
- if(!S){newLife();ui.setup=true}
+ if(!S){newLife();openSetup()}
  renderMain();
 }catch(err){const d=document.createElement("div");d.className="err";d.textContent="Something went wrong: "+err.message;$("app").appendChild(d);console.error(err)}
 (async()=>{try{const cl=window.claude;const s=cl&&cl.use?await cl.use("sample"):null;ui.sample=s||null}catch(e){ui.sample=null}

@@ -13,8 +13,10 @@ struct Row: View {
     var title: String
     var sub: String? = nil
     var tag: String? = nil
+    var bar: Int? = nil
     var nav = false
     var warn = false
+    var off = false
     var action: (() -> Void)? = nil
 
     var body: some View {
@@ -25,6 +27,14 @@ struct Row: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(title).font(Theme.font(16, .semibold)).foregroundStyle(Theme.text)
                 if let sub, !sub.isEmpty { Text(sub).font(Theme.font(12)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true) }
+                if let bar {
+                    GeometryReader { g in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Theme.divider)
+                            Capsule().fill(Theme.barColor(bar)).frame(width: g.size.width * CGFloat(max(0, min(100, bar))) / 100)
+                        }
+                    }.frame(height: 7).padding(.top, 3)
+                }
             }
             Spacer(minLength: 4)
             if let tag { Text(tag).font(Theme.font(11, .bold)).foregroundStyle(Theme.muted).padding(.horizontal, 8).padding(.vertical, 3).background(Theme.divider, in: Capsule()) }
@@ -33,7 +43,8 @@ struct Row: View {
         .padding(.horizontal, 14).padding(.vertical, 10)
         .background(Theme.panel, in: RoundedRectangle(cornerRadius: 14))
         .contentShape(Rectangle())
-        if let action { Button(action: action) { content }.buttonStyle(.plain) } else { content }
+        .opacity(off ? 0.4 : 1)
+        if let action, !off { Button(action: action) { content }.buttonStyle(.plain) } else { content }
     }
 
     /// Maps the web icon names to SF Symbols.
@@ -44,7 +55,10 @@ struct Row: View {
             "car": "car.fill", "scale": "scalemass.fill", "dice": "dice.fill", "paw": "pawprint.fill", "bag": "bag.fill", "home": "house.fill", "coin": "dollarsign.circle.fill",
             "ring": "circle.circle", "chat": "bubble.left.fill", "moon": "moon.fill", "spark": "sparkles", "scissors": "scissors", "wrench": "wrench.and.screwdriver.fill",
             "shield": "shield.fill", "star": "star.fill", "chart": "chart.line.uptrend.xyaxis", "cap": "graduationcap.fill", "school": "building.columns.fill", "columns": "building.columns.fill",
-            "tooth": "mouth.fill", "pill": "pills.fill", "cup": "cup.and.saucer.fill", "heartx": "heart.slash.fill", "vehicle": "sailboat.fill", "globe": "globe", "briefcase": "briefcase.fill", "x": "xmark.circle.fill"]
+            "tooth": "mouth.fill", "pill": "pills.fill", "cup": "cup.and.saucer.fill", "heartx": "heart.slash.fill", "vehicle": "sailboat.fill", "globe": "globe", "briefcase": "briefcase.fill", "x": "xmark.circle.fill",
+            "people": "person.2.fill", "handshake": "hands.sparkles.fill", "wink": "face.smiling", "shades": "sunglasses.fill", "angry": "flame.fill", "clown": "theatermasks.fill",
+            "devil": "flame", "clock": "clock.fill", "megaphone": "megaphone.fill", "wave": "hand.wave.fill", "flag": "flag.fill", "hourglass": "hourglass", "muscle": "dumbbell.fill",
+            "tire": "gearshape.2.fill", "trash": "trash.fill", "hammer": "hammer.fill", "suv": "car.side.fill", "wallet": "creditcard.fill", "id": "person.text.rectangle.fill"]
         return m[name] ?? "sparkle"
     }
 }

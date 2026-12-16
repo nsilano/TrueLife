@@ -150,13 +150,10 @@ function meScreen(){const c=C(),h=c.habits;
 function workScreen(){const c=C();let h="";
  if(c.prison){const p=c.prison;return{title:"Prison",html:card("Prison",`<div class="big">Inmate</div>`+il("Crime",p.crime)+il("Sentence",`${p.total} years`)+il("Served",`${p.served} years`)+il("Left",`${p.left} years`)+statRow("Behavior",p.behave)+`<div class="muted">Prison activities are in the Activities tab.</div>`)}}
  if(c.age<5)h+=card(null,`<div class="muted">You're too young for school or work. Enjoy naptime.</div>`);
- if(c.job){const j=c.job;
-  h+=card("Your job",`<div class="big">${esc(jobTitle(j))}</div>${j.emp?`<div class="muted">${esc(j.emp)}</div>`:""}${il("Salary",money(j.salary)+"/yr","var(--green)")}${il("Years here",String(j.years))}${statRow("Perform.",j.perf)}`)
-   +li({a:"harder",icon:"bolt",title:"Work Harder",sub:"Boost performance. Adds stress.",tag:energyTag(15)})
-   +li({a:"promo",icon:"up",title:"Ask for a Promotion",sub:canPromote(j)?"Once a year. Better odds with high performance.":"You're at the top of this ladder.",off:!canPromote(j)||j.asked})
-   +(confirmBox("quit","Quit your job?","Quit")||li({a:"ask",x:"quit",icon:"exit",title:"Quit",tint:"m"}))}
+ if(c.job){const j=c.job;teamOf();
+  h+=li({a:"go",x:"job",nav:true,icon:"briefcase",title:jobTitle(j),sub:`${j.emp||"Your job"} · ${money(j.salary)}/yr`,bar:j.perf})}
  else if(c.retired)h+=card("Retired",`<div>${c.pension?`Your pension pays ${money(c.pension)} a year.`:"You're enjoying retirement."}</div>`);
- if(c.age>=55&&!c.retired)h+=li({a:"retire",icon:"sun",title:"Retire",sub:c.job?"Pension: 40% of your salary":"Stop looking for work"});
+ if(c.age>=55&&!c.retired&&!c.job)h+=li({a:"retire",icon:"sun",title:"Retire",sub:c.job?"Pension: 40% of your salary":"Stop looking for work"});
  h+=workMenu();
  return{title:"Occupation",html:h}}
 function reqList(L){return`<div class="reqs">${L.map(r=>`<div class="rq ${r.ok?"ok":r.soft?"soft":"no"}"><i>${r.ok?"✓":r.soft?"~":"✗"}</i><span>${esc(r.t)}</span></div>`).join("")}</div>`}
@@ -216,9 +213,6 @@ function propertiesScreen(){const c=C(),hi=homeInfo();
  h+=sec("Buy")+Object.entries(HOMES).filter(([,H])=>H.kind==="own").map(([k,H])=>card(H.name+(c.home.type===k?" · yours":""),`<div class="muted">About ${money(H.price)} · 20% down ${money(H.price*.2)} · ${money(H.price*.8*.0726)}/yr payments</div><div class="chips"><button class="chip" data-a="buy" data-x="${k}|m">Mortgage</button><button class="chip" data-a="buy" data-x="${k}|c">Pay cash</button></div>`)).join("");
  h+=sec("Other")+(hi.kind==="own"?(confirmBox("sellhome","Sell your home?","Sell")||li({a:"ask",x:"sellhome",icon:"coin",title:"Sell Home",sub:`You'd get ${money(homeEquity())}`})):"")+(hi.kind==="rent"&&canGoHome()?li({a:"movehome",icon:"home",title:"Move Back with Family",sub:"Save on rent"}):"")+li({a:"go",x:"relocate",nav:true,icon:"globe",title:"Move to Another City",sub:"About $3,000"});
  return{title:"Properties",html:h}}
-function vehicleScreen(){const c=C();if(!c.car)return{title:"Vehicle",html:card(null,`<div class="muted">You don't have a car.</div>`)+li({a:"go",x:"buycar",nav:true,icon:"car",title:"Buy a car"})};
- const K=carInfo(c.car);return{title:K.name,html:card(null,il("Model",K.name)+il("Value",money(c.car.value))+statRow("Condition",c.car.cond??70)+`<div class="muted" style="font-size:13px">Cars lose value and wear down every year. A worn car costs more to keep running.</div>`)
-  +li({a:"repair",icon:"wrench",title:"Repair",sub:`${money(Math.round(c.car.value*.08)+200)} · back to top shape`})+li({a:"go",x:"buycar",nav:true,icon:"car",title:"Trade Up",sub:"Browse cars"})+li({a:"sellcar",icon:"coin",title:"Sell Car",sub:`You'd get ${money(c.car.value)}`})}}
 function buycarScreen(){const c=C();
  return{title:"Cars",html:(c.age<16?card(null,`<div class="muted">You must be 16.</div>`):!c.license?card(null,`<div class="muted">You need a driver's license first.</div>`)+li({a:"go",x:"licenses",nav:true,icon:"id",title:"Licenses"}):Object.entries(CARS).map(([k,K])=>li({a:"car",x:k,icon:"car",title:K.name,sub:money(K.price)+(c.car?` · trade-in ${money(c.car.value)}`:""),off:c.car&&c.car.id===k})).join(""))}}
 function belongingsScreen(){const c=C();
@@ -319,16 +313,21 @@ const SCREENS={me:meScreen,work:workScreen,assets:assetsScreen,people:peopleScre
 
 // ----- Cover (setup & death) -----
 function renderCover(){const cv=$("cover"),c=C();const show=ui.setup||!c.alive;cv.hidden=!show;if(!show)return;
- if(ui.setup){const g=ui.gender,canCancel=c.alive&&c.age>0;
-  cv.innerHTML=`<div class="cv">${canCancel?`<button class="ghost" style="align-self:flex-end" data-a="cancelSetup">Cancel</button>`:`<div style="height:24px"></div>`}
-   <div><h1>A New Life</h1><div class="muted" style="font-size:16px">Name your character, or leave it blank for a random one.</div></div>
-   <div class="card"><input id="fn" placeholder="First name (random)" maxlength="20" autocomplete="off"><hr><input id="ln" placeholder="Last name (random)" maxlength="20" autocomplete="off"></div>
-   <div class="card"><h4>Born in</h4><select id="cty"><option value="">Random country</option>${Object.keys(COUNTRIES).map(k=>`<option value="${esc(k)}"${ui.country===k?" selected":""}>${esc(k)}</option>`).join("")}</select><hr>
-    <select id="cit"${ui.country?"":" disabled"}><option value="">${ui.country?"Random city or town":"Pick a country first"}</option>${(COUNTRIES[ui.country]||[]).map(k=>`<option value="${esc(k)}"${ui.city===k?" selected":""}>${esc(k)}</option>`).join("")}</select></div>
-   <div class="card"><h4>Family background</h4><div class="seg four">${[["","Random"],["poor","Struggling"],["middle","Comfortable"],["rich","Wealthy"]].map(([v,l])=>`<button data-a="wealth" data-x="${v}" class="${(ui.wealth||"")===v?"on":""}">${l}</button>`).join("")}</div></div>
-   <div class="card"><h4>Born a</h4><div class="seg">${[["","Random"],["male","Boy"],["female","Girl"]].map(([v,l])=>`<button data-a="gender" data-x="${v}" class="${(g||"")===v?"on":""}">${l}</button>`).join("")}</div></div>
-   <div class="muted">Parents, siblings, looks and talents are always left to chance.</div>
-   <button class="prim" data-a="born">Be Born</button></div>`;return}
+ if(ui.setup){const F=ui.form||(ui.form=rollForm()),canCancel=c.alive&&c.age>0,nm=((F.first||"")+" "+(F.last||"")).trim()||"Unnamed";
+  const opt=(v,l,sel)=>`<option value="${esc(v)}"${sel?" selected":""}>${esc(l)}</option>`;
+  cv.innerHTML=`<div class="cv nl"><div class="nlh"><span class="nli">${svg("baby")}</span><div><div class="eyebrow">TRUELIFE</div><h1>Create a New Life</h1></div>${canCancel?`<button class="nlx" data-a="cancelSetup" aria-label="Close">X</button>`:""}</div>
+   <div class="nlbody"><div class="prevcard"><div class="prevav">${avatar(initials(F.first||"?",F.last||""),104,F.gender==="male"?"#BFE0F8":"#F8C9DA")}</div><div class="eyebrow mid">APPEARANCE PREVIEW</div>
+    <div class="vseg">${[["baby","Baby","baby"],["adult","Adult","id"]].map(([v,l,ic])=>`<button data-a="view" data-x="${v}" class="${F.view===v?"on":""}"><span>${svg(ic)}</span>${l}</button>`).join("")}</div>
+    <div class="nltag">New life</div><div class="nlname">${esc(nm)}</div><div class="nlloc">${flagOf(F.country)} ${esc(F.city)}, ${esc(F.country)}</div></div>
+   <div class="eyebrow">IDENTITY</div>
+   <div class="two"><label><span>${svg("people")}First name</span><input id="fn" value="${esc(F.first)}" maxlength="20" autocomplete="off"></label><label><span>${svg("people")}Last name</span><input id="ln" value="${esc(F.last)}" maxlength="20" autocomplete="off"></label></div>
+   <label class="sel"><span>${svg("heart")}Gender</span><select id="gen">${opt("male","♂  Male",F.gender==="male")}${opt("female","♀  Female",F.gender==="female")}</select></label>
+   <div class="eyebrow">BIRTHPLACE</div>
+   <label class="sel"><span>${svg("globe")}Birth country</span><select id="cty">${Object.keys(COUNTRIES).map(k=>opt(k,flagOf(k)+"  "+k,F.country===k)).join("")}</select></label>
+   <label class="sel"><span>${svg("home")}Birth city</span><select id="cit">${(COUNTRIES[F.country]||[]).map(k=>opt(k,k,F.city===k)).join("")}</select></label>
+   <label class="sel"><span>${svg("wallet")}Family background</span><select id="wlt">${[["","Random"],["poor","Struggling"],["middle","Comfortable"],["rich","Wealthy"]].map(([v,l])=>opt(v,l,(F.wealth||"")===v)).join("")}</select></label>
+   <div class="muted" style="font-size:13px">Parents, siblings, looks and talents are always left to chance.</div></div>
+   <div class="nlfoot"><button class="prim" data-a="born">Start Life</button><button class="prim alt" data-a="rerollform">Randomize Details</button></div></div>`;return}
  const tail=S.log[S.log.length-1].e.slice(-4);
  cv.innerHTML=`<div class="cv"><div class="hero">${avatar(initials(c.first,c.last),84,"var(--div)")}<div class="rip">Rest in peace</div><h1>${esc(c.first+" "+c.last)}</h1><div class="big" style="font-size:18px">Lived to ${c.age}</div>${c.cause?`<div class="muted" style="font-size:15px">Died of ${esc(c.cause)}.</div>`:""}</div>
   ${card("Life in numbers",il("Born in",c.born||c.city)+il("Final net worth",money(netWorth()),netWorth()<0?"var(--coral)":"var(--green)")+il("Peak net worth",money(S.peakNet))+il("Occupation",c.retired?"Retired":(c.job?jobTitle(c.job):"None"))+il("Education",eduSummary())+il("Children",String(c.people.filter(p=>p.rel==="child").length))+il("Friends made",String(S.friendsMade))+il("Jobs held",String(S.jobsHeld))+(c.record?il("Criminal record",String(c.record)):"")+(S.yearsInPrison?il("Years in prison",String(S.yearsInPrison)):""))}
@@ -352,7 +351,9 @@ async function doAnything(){const c=C(),inp=$("anyin"),text=(inp?inp.value:"").t
  const r=applyAnything(res,text);
  if(r.ok){add("energy",-10);ui.draft=""}
  out(r)}
-function keepNames(fn){const f=$("fn")?$("fn").value:"",l=$("ln")?$("ln").value:"";fn();renderMain();if($("fn")){$("fn").value=f;$("ln").value=l}}
+function rollForm(){const g=ch(.5)?"male":"female",k=pick(Object.keys(COUNTRIES));return{first:fname(g),last:pick(LAST),gender:g,country:k,city:pick(COUNTRIES[k]),wealth:"",view:"baby"}}
+function openSetup(){ui.setup=true;ui.form=rollForm();ui.stack=[];ui.confirm=null}
+function readForm(){const F=ui.form;if(!F||!$("fn"))return;F.first=$("fn").value;F.last=$("ln").value}
 const logCount=()=>S.log.reduce((n,y)=>n+y.e.length,0);
 function newLogText(n){const all=[];S.log.forEach(y=>y.e.forEach(e=>all.push(e[0])));return all.slice(n).join("\n")}
 const split=x=>{const i=String(x).indexOf("|");return i<0?[x,""]:[x.slice(0,i),x.slice(i+1)]};
@@ -383,17 +384,16 @@ const H={
  studyHard:()=>out(studyHard()),skip:()=>out(skipClass()),enroll:x=>{const[k,m]=split(x);out(enrollProgram(k,m))},exam:()=>out(exam()),
  harder:()=>out(workHarder()),promo:()=>out(promo()),retire:()=>out(retire()),apply:x=>out(applyJob(x)),
  ask:x=>{ui.confirm=x;renderMain()},cancel:()=>{ui.confirm=null;ui.menu=null;renderMain()},
- yes:x=>{if(x==="restart"){ui.confirm=null;ui.stack=[];ui.setup=true;ui.gender=null;renderMain();return}
+ yes:x=>{if(x==="restart"){ui.confirm=null;openSetup();renderMain();return}
   if(x==="quit")return out(quit());if(x==="dropout")return out(dropOut());if(x==="breakup")return out(interact("breakup",top().arg));if(x==="sellhome")return out(moneyAct(sellHome))},
  interact:x=>out(interact(x,top().arg)),
- wealth:x=>{keepNames(()=>{ui.wealth=x||null})},
- gender:x=>{const f=$("fn").value,l=$("ln").value;ui.gender=x||null;renderMain();$("fn").value=f;$("ln").value=l},
- born:()=>{newLife($("fn").value,$("ln").value,ui.gender,{country:ui.country,city:ui.city,wealth:ui.wealth});ui.setup=false;ui.stack=[];ui.out=null;ui.lastLogLen=-1;save();renderMain()},
- newlife:()=>{ui.setup=true;ui.gender=null;ui.country=null;ui.city=null;ui.wealth=null;renderMain()},
+ view:x=>{readForm();ui.form.view=x;renderMain()},rerollform:()=>{ui.form=rollForm();renderMain()},
+ born:()=>{readForm();const F=ui.form;newLife(F.first.trim(),F.last.trim(),F.gender,{country:F.country,city:F.city,wealth:F.wealth||null});ui.form=null;ui.setup=false;ui.stack=[];ui.out=null;ui.lastLogLen=-1;save();renderMain()},
+ newlife:()=>{openSetup();renderMain()},
  cancelSetup:()=>{ui.setup=false;renderMain()}};
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;const f=H[b.dataset.a];if(f)f(b.dataset.x)});
-document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="cty")keepNames(()=>{ui.country=t.value||null;ui.city=null});else if(t.id==="cit")ui.city=t.value||null});
-document.addEventListener("input",ev=>{if(ev.target.id==="anyin")ui.draft=ev.target.value});
+document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="cty"){readForm();ui.form.country=t.value;ui.form.city=pick(COUNTRIES[t.value]);renderMain()}else if(t.id==="cit")ui.form.city=t.value;else if(t.id==="gen"){readForm();ui.form.gender=t.value;renderMain()}else if(t.id==="wlt")ui.form.wealth=t.value;else if(t.id==="fn"||t.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
+document.addEventListener("input",ev=>{if(ev.target.id==="anyin")ui.draft=ev.target.value;else if(ev.target.id==="fn"||ev.target.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("keydown",ev=>{
  if(ev.key==="Escape"){if(ui.modal)H.okmodal();else if(ui.stack.length)H.back()}
  if((ev.key===" "||ev.key==="Enter")&&ev.target===document.body&&!ui.stack.length&&!ui.modal&&!S.pending&&!ui.setup&&!ui.busy&&C().alive){ev.preventDefault();H.age()}
@@ -403,7 +403,7 @@ document.addEventListener("keydown",ev=>{
 // ---- EXTRA_SCREENS ----
 try{
  S=load();
- if(!S){newLife();ui.setup=true}
+ if(!S){newLife();openSetup()}
  renderMain();
 }catch(err){const d=document.createElement("div");d.className="err";d.textContent="Something went wrong: "+err.message;$("app").appendChild(d);console.error(err)}
 (async()=>{try{const cl=window.claude;const s=cl&&cl.use?await cl.use("sample"):null;ui.sample=s||null}catch(e){ui.sample=null}

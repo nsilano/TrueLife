@@ -31,7 +31,7 @@ TrueLife/
     Aging.swift, Factors.swift   Yearly life: school, work, money, health, death, and why stats are what they are
     Events.swift, Content.swift  Random events (titles, categories, placeholders) and JSON loading
     Actions.swift, People.swift, Careers.swift, Market.swift, Meet.swift, Extras.swift, Menu.swift
-  Views/                   SwiftUI: RootView (popups), MainView, NewLifeView, full-page screens
+  Views/                   SwiftUI: RootView (popups), MainView, NewLifeView, full-page screens (incl. WorkplaceScreens)
   Theme/Theme.swift        Concept H "Midnight" colors and Baloo 2 font
   Resources/Content/       events_*.json, jobs.json, world.json (tables exported from the web source)
 web/                       The web version (published as an artifact); `python3 build.py` makes web/dist/index.html

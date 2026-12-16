@@ -10,13 +10,11 @@ struct AssetsScreen: View {
             link(.finances, "chart", "Finances", "Where your money came from and went")
             link(.home, "home", g.homeName, g.homeKind == "own" ? "Worth \(Fmt.money(c.home.value))" : "Where you live", show: true)
             if !c.props.isEmpty { link(.properties, "home", "Properties", "\(c.props.count) rental propert\(c.props.count == 1 ? "y" : "ies")") }
-            if let car = c.car { Row(icon: "car", title: car.name, sub: "Worth \(Fmt.money(car.value)) · \(condText(car.cond))") }
+            if let car = c.car { link(.vehicle, "car", car.name, "Worth \(Fmt.money(car.value)) · \(condText(car.cond))\((car.loan ?? 0) > 0 ? " · owe \(Fmt.money(car.loan ?? 0))" : "")") }
             if !c.garage.isEmpty { link(.garage, "plane", "Garage & Hangar", "\(c.garage.count) vehicle(s)") }
             if !c.items.isEmpty { link(.items, "gift", "Belongings", "\(c.items.count) item(s)") }
             if c.age >= 18 { link(.invest, "chart", "Investments", "Index fund · \(Fmt.money(c.invest))") }
             if c.age >= 13 { link(.shopping, "bag", "Shopping", "Cars, homes, jewelry, boats and more") }
-            if c.car != nil { Row(icon: "wrench", title: "Repair Your Car", sub: "Back to top shape") { store.run { store.game.moneyAct { store.game.repairCar() } } }
-                Row(icon: "coin", title: "Sell Your Car") { store.run { store.game.moneyAct { store.game.sellCar() } } } }
         }
     }
     func link(_ r: Route, _ icon: String, _ t: String, _ s: String, show: Bool = true) -> some View {
@@ -159,6 +157,9 @@ struct StoreScreen: View {
                             if X["kind"].string == "home" {
                                 small("Mortgage") { store.run { store.game.buyListing(id, L.id, mortgage: true) } }
                                 small("Pay cash") { store.run { store.game.buyListing(id, L.id, mortgage: false) } }
+                            } else if X["kind"].string == "car" {
+                                small("Finance") { store.run { store.game.buyListing(id, L.id, mortgage: false, finance: true) } }
+                                small("Buy") { store.run { store.game.buyListing(id, L.id, mortgage: false) } }
                             } else { small("Buy") { store.run { store.game.buyListing(id, L.id, mortgage: false) } } }
                         }
                     }.padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Theme.panel, in: RoundedRectangle(cornerRadius: 14))

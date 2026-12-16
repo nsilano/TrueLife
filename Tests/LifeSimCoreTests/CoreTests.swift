@@ -61,6 +61,78 @@ final class CoreTests: XCTestCase {
         XCTAssertNil(g.c.job)
     }
 
+
+    // MARK: Workplace and vehicle
+
+    func hired() throws -> Game {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        for _ in 0..<26 { g.s.pending = nil; g.ageUp(); g.c.st.health = 90 }
+        g.s.pending = nil; g.c.alive = true; g.c.money = 500_000; g.c.license = true; g.c.st.energy = 100
+        for l in g.listings(partTime: false) { for _ in 0..<25 where g.c.job == nil { g.c.yr.applied = []; _ = g.applyJob(l.id) }; if g.c.job != nil { break } }
+        return g
+    }
+
+    func testTeamAndSupervisor() throws {
+        let g = try hired()
+        try XCTSkipIf(g.c.job == nil, "no job found")
+        let team = g.teamOf()
+        XCTAssertTrue(team.contains { $0.rel == "boss" })
+        XCTAssertGreaterThanOrEqual(team.filter { $0.rel == "coworker" }.count, 3)
+        let boss = g.boss!, cw = team.first { $0.rel == "coworker" }!
+        XCTAssertTrue(g.workActions(boss).contains("raise") && g.workActions(boss).contains("promotion"))
+        XCTAssertFalse(g.workActions(cw).contains("raise"))
+        XCTAssertEqual(g.person(cw.id)?.first, cw.first)
+        // Hours change pay and are reversible.
+        let sal = g.c.job!.salary
+        XCTAssertTrue(g.setHours("heavy").ok)
+        XCTAssertEqual(g.c.job!.salary, jsRound(Double(sal) * 1.2))
+        _ = g.setHours("normal"); XCTAssertLessThanOrEqual(abs(g.c.job!.salary - sal), 1)
+        // Every action resolves with a message.
+        for a in ["spend", "compliment", "gift", "prank", "deal", "convo", "befriend", "insult", "raise", "rumor", "seduce", "promotion"] {
+            guard g.c.job != nil else { break }
+            g.c.st.energy = 100
+            let t = (a == "raise" || a == "promotion") ? g.boss : g.teamOf().first { $0.rel == "coworker" }
+            guard let t else { continue }
+            let r = g.interact(a, t.id)
+            XCTAssertFalse(r.m.isEmpty, a)
+        }
+        if g.c.job != nil, let w = g.teamOf().first(where: { $0.rel == "coworker" }) { XCTAssertFalse(g.reportHR(w.id).m.isEmpty) }
+        // Team survives a save round trip.
+        let data = try JSONEncoder().encode(g.s)
+        let back = try JSONDecoder().decode(State.self, from: data)
+        XCTAssertEqual(back.c.job?.team?.count, g.c.job?.team?.count)
+    }
+
+    func testSetupHelpers() throws {
+        let g = try makeGame()
+        let f = g.rollSetup()
+        XCTAssertFalse(f.first.isEmpty); XCTAssertTrue(g.countryNames.contains(f.country)); XCTAssertTrue(g.cities(in: f.country).contains(f.city))
+        XCTAssertEqual(g.flag("Ireland"), "🇮🇪")
+    }
+
+    func testVehicleMenu() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        for _ in 0..<30 { g.s.pending = nil; g.ageUp(); g.c.st.health = 90 }
+        g.s.pending = nil; g.c.alive = true; g.c.age = 30; g.c.money = 900_000; g.c.license = true; g.c.st.energy = 100
+        g.c.car = nil
+        g.c.job = Job(id: "x", titles: ["Tester"], partTime: false, salary: 200_000, emp: "Acme", sector: "office")
+        guard let L = g.stock("car_lo1").first else { return XCTFail("no stock") }
+        XCTAssertTrue(g.buyListing("car_lo1", L.id, mortgage: false, finance: true).ok)
+        let k = g.c.car!
+        XCTAssertGreaterThan(k.loan ?? 0, 0); XCTAssertEqual(g.carAge(k), L.age); XCTAssertNotNil(k.body)
+        XCTAssertFalse(g.driveCar().m.isEmpty); XCTAssertFalse(g.maintainCar().m.isEmpty)
+        XCTAssertTrue(g.payOffCar().ok); XCTAssertEqual(g.c.car?.loan, 0)
+        let kin = g.c.people.first { $0.age >= 16 && $0.rel != "pet" }
+        if let kin { XCTAssertTrue(g.giftCar(kin.id).ok); XCTAssertNil(g.c.car) }
+        g.c.car = nil
+        _ = g.buyListing("car_lo2", g.stock("car_lo2")[0].id, mortgage: false)
+        XCTAssertNotNil(g.c.car); XCTAssertTrue(g.scrapCar().ok); XCTAssertNil(g.c.car)
+        _ = g.buyListing("car_lo2", g.stock("car_lo2")[0].id, mortgage: false, finance: true)
+        XCTAssertTrue(g.abandonCar().ok); XCTAssertNil(g.c.car)
+    }
+
     /// Plays many lives with random actions and checks invariants hold.
     func testFuzzLives() throws {
         let g = try makeGame()

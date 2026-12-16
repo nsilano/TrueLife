@@ -41,7 +41,9 @@ struct PersonScreen: View {
     var body: some View {
         let _ = store.rev
         let g = store.game
-        if let p = g.person(id) {
+        if let p = g.person(id), g.isTeam(p) {
+            TeamPersonView(p: p)
+        } else if let p = g.person(id) {
             Page(title: "\(p.first) \(p.last)") {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("\(g.relLabel(p)) · Age \(p.age)\(p.occ.map { " · \($0)" } ?? "")").font(Theme.font(14)).foregroundStyle(Theme.muted)

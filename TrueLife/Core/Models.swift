@@ -22,6 +22,7 @@ public struct Person: Codable, Identifiable, Equatable {
     public var liveIn: Bool? = nil
     public var met: Int? = nil
     public var talked: Int? = nil
+    public var dealt: Int? = nil
 }
 
 // MARK: - Character parts
@@ -78,6 +79,9 @@ public struct Job: Codable, Equatable {
     public var mult = 1.3
     public var promo = 0.35
     public var danger: Double? = nil
+    public var hours: String? = nil
+    public var raised: Bool? = nil
+    public var team: [Person]? = nil
 }
 
 /// A home you live in or a rental property.
@@ -105,6 +109,10 @@ public struct Car: Codable, Equatable {
     public var cond: Int
     public var tier: String? = nil
     public var bought: Int? = nil
+    public var body: String? = nil
+    public var yrs0: Int? = nil
+    public var loan: Int? = nil
+    public var pay: Int? = nil
 }
 
 public struct GarageItem: Codable, Equatable {
@@ -301,6 +309,7 @@ public struct Listing: Codable, Equatable, Identifiable {
     public var beds: Int? = nil
     public var baths: Int? = nil
     public var cls: String? = nil
+    public var body: String? = nil
 }
 
 public struct Market: Codable, Equatable {

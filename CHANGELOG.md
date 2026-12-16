@@ -2,7 +2,33 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – Swift app brought up to date with the web game (first full Swift build)
+## [Unreleased] – Job menu, co-workers, vehicle menu and a new "Create a New Life" screen (web v7 + Swift)
+
+Built from the new reference screenshots (new-life screen, SUV, supervisor, team and job menus). Names, text and art are all original.
+
+### Both web and Swift
+- **"Create a New Life" screen rebuilt** to match the reference layout: header with app tile, "TRUELIFE" eyebrow, title and an X button (only when a life exists); an appearance-preview card (avatar, Baby/Adult toggle, "New life", full name, flag + city and country); Identity (first name, last name, gender menu); Birthplace (country menu with flags, city menu); a Family background menu; and fixed **Start Life** and **Randomize Details** buttons. The form opens pre-filled with a random identity and birthplace, and picking a country picks a new random city. Flag emoji come from a new `CODES` table.
+- **Job menu (new full page).** The Occupation page now shows your job as a row with a performance bar that opens the Job page: Co-Workers (popularity bar), Hours, Human Resources, Resign, Retire (greyed out until 55) and Work Harder. Resign asks for confirmation.
+- **Co-workers and supervisor.** Every job you get has a team: a supervisor and 3–8 co-workers with names, ages, titles and a relationship bar. The team changes over the years (people leave and are replaced). Your supervisor sits at the top of the Co-Workers page, the team below.
+- **Workplace activities** on any co-worker or supervisor: Befriend (a close co-worker becomes a real friend in your Relationships), Compliment, Conversation (once a year), Deal (sell something, once a year), Gift ($100), Insult (can get you written up, or fired by a supervisor), Prank (funny or backfires), Rumor (can get them let go, or backfire), Seduce (18+, respects orientation, can turn into a partner, can get you reported), Spend Time. Supervisors also have **Promotion** (odds improve with a good bond) and **Raise** (once a year).
+- **Hours.** Reduced hours (pay −25%, less stress), Standard, Overtime (pay +20%, more stress, better performance). Switching back restores your pay.
+- **Human Resources.** Report a team member: people you dislike may be let go; reporting someone you get on with backfires.
+- **Vehicle menu (new full page)** with a header like "View your 4-year old crossover" and a stats card (value, loan balance, payment, condition bar, yearly costs). Activities: Abandon, Drive (road trip, breakdown, fender bender or speeding ticket), Garage (opens specialty vehicle shopping), Gift (give it to a relative or friend), Maintenance, Pay Off (greyed out without a loan), Repair, Sell, Scrap. Abandon, Sell and Scrap ask for confirmation.
+- **Car loans.** Car listings now have a **Finance it** button (20% down, 24% of the loan per year, needs income to qualify, 6% interest). Payments show up in your yearly finances; loans reduce net worth, trade-in value, sale price and estate. Cars remember their age and body type (hatchback, SUV…).
+- **Kids no longer inherit.** A parent dying while you are under 18 now leaves their estate with the family instead of paying a toddler (found by the Swift fuzz test).
+- **Icons.** New placeholder icons for the new rows (handshake, wink, shades, angry, clown, devil, clock, megaphone, hourglass, flag, muscle, tire, trash, hammer, SUV, people). Added to `ICON_LIST.md` section 27.
+
+### Web artifact (v7, published)
+- New engine file `web/src/work.js`; new screens in `screens2.js`; new-life CSS in `shell.html`; `web/test/work.js` (35 checks: team, supervisor actions, hours, HR, befriend-to-friend, car loans, gift/scrap/abandon, 60-life fuzz) and `web/test/shot4.js` (screenshots).
+- `web/tools/export_world.js` also exports the new `CODES`, `HOURS` and `WORK_ACTS` tables to `world.json`.
+
+### Swift app
+- New `Core/Work.swift` (team, supervisor actions, hours, HR, vehicle actions, setup helpers); edits to `Models`, `Game`, `Aging`, `Actions`, `Careers`, `Market`, `People`.
+- New SwiftUI files `Views/WorkplaceScreens.swift` (Job, Co-Workers, Hours, HR, supervisor/co-worker page, Vehicle, Gift) and a rewritten `Views/NewLifeView.swift`; `Row` gained progress bars and a disabled state; new routes `job`, `coworkers`, `hours`, `hr`, `vehicle`, `giftCar`.
+- Three new unit tests (team and supervisor, vehicle menu, setup helpers); all 10 tests pass, fuzz average age 76.
+- **Still not compiled on a Mac.** The new SwiftUI files pass a syntax check only.
+
+## Swift app brought up to date with the web game (first full Swift build, pushed as 15a8511)
 
 ### Swift app (iOS)
 - **Core rewritten as a faithful port of the web engine.** Same rules, same RNG (mulberry32), same numbers, so the iPhone app and the artifact play alike. Static tables (names, 26 countries with real cities, conditions, homes, programs, stores, gigs, crimes…) load from `TrueLife/Resources/Content/world.json`, generated from the web source by `web/tools/export_world.js`.

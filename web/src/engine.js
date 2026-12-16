@@ -34,11 +34,11 @@ const inPrison=()=>!!C().prison;
 const isFamily=r=>["mother","father","sibling","child"].includes(r);
 const isRomantic=r=>r==="partner"||r==="spouse";
 function relLabel(p){const m=p.g==="male";if(p.rel==="pet")return cap(p.species);
- return{mother:"Mother",father:"Father",sibling:m?"Brother":"Sister",partner:m?"Boyfriend":"Girlfriend",spouse:m?"Husband":"Wife",friend:"Friend",child:m?"Son":"Daughter"}[p.rel]}
+ return{mother:"Mother",father:"Father",sibling:m?"Brother":"Sister",partner:m?"Boyfriend":"Girlfriend",spouse:m?"Husband":"Wife",friend:"Friend",boss:"Supervisor",coworker:"Coworker",child:m?"Son":"Daughter"}[p.rel]}
 const initials=(f,l)=>((f||"?")[0]+((l||"")[0]||"")).toUpperCase();
 function add(k,v){const c=C();if(k in c.st)c.st[k]=clamp(c.st[k]+v);else if(k==="fitness")c.fit=clamp(c.fit+v);else if(k==="stress")c.stress=clamp(c.stress+v);else if(k==="karma")c.karma=clamp(c.karma+v)}
-function closer(id,d){const p=C().people.find(x=>x.id===id);if(p)p.close=clamp(p.close+d)}
-const person=id=>C().people.find(p=>p.id===id);
+function closer(id,d){const p=person(id);if(p)p.close=clamp(p.close+d)}
+const person=id=>C().people.find(p=>p.id===id)||((C().job&&C().job.team)||[]).find(p=>p.id===id);
 const jobTitle=j=>j.titles[Math.min(j.level,j.titles.length-1)];
 const canPromote=j=>j.level<j.titles.length-1;
 const homeInfo=()=>HOMES[C().home.type];
@@ -50,7 +50,7 @@ const propsEquity=()=>(C().props||[]).reduce((s,p)=>s+Math.round(p.value-p.mortg
 const garageValue=()=>(C().garage||[]).reduce((s,g)=>s+g.value,0);
 const upkeepOf=p=>Math.round(p.value*.008+(100-(p.cond??60))*p.value*.0004);
 const rentOf=p=>p.rented===false?0:Math.round(p.value*.055*Math.sqrt(Math.max(5,p.cond)/100));
-const netWorth=()=>{const c=C();return Math.round(c.money+c.invest+homeEquity()+propsEquity()+garageValue()+(c.car?c.car.value:0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan)};
+const netWorth=()=>{const c=C();return Math.round(c.money+c.invest+homeEquity()+propsEquity()+garageValue()+(c.car?c.car.value-(c.car.loan||0):0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan)};
 const highestDegree=()=>C().ed.degrees.reduce((b,d)=>!b||d.level>=b.level?d:b,null);
 const degLabel=d=>["associate","bachelor","master"].includes(d.id)?`${d.name} in ${d.field}`:d.name;
 const eduLevel=()=>{const c=C(),t=highestDegree();return t?t.level:c.ed.diploma?1:0};
@@ -309,11 +309,12 @@ function finishProgram(){const c=C(),e=c.ed,P=PROGRAMS[e.program||"university"];
  if(P.degree==="md")write("Next step: a residency at a hospital. Look under Medical jobs.");
  if(P.degree==="rn")write("You can now work as a nurse.")}
 function yWork(){const c=C(),j=c.job;if(!j)return;
- j.years++;j.yal++;j.asked=false;
+ j.years++;j.yal++;j.asked=false;j.raised=false;tickTeam();
  if(j.sector)c.exp[j.sector]=(c.exp[j.sector]||0)+(j.partTime?.5:1);
  if(j.grants&&j.years>=j.grants.years&&!c.lic[j.grants.lic]){c.lic[j.grants.lic]=true;write(j.grants.text||"You earned a license!","+"+LICENSES[j.grants.lic].name)}
  if(j.danger&&ch(j.danger*6)){if(ch(.1)){die("injuries sustained in the line of duty");return}add("health",-ri(6,14));add("mood",-6);write(pick(["You were hurt during a training exercise.","A deployment left you with scars you can't see and a few you can.","You took a hard hit on duty and spent weeks recovering."]),"Health down")}
  let d=ri(-8,5)+tr((c.st.smarts-50)/15);if(c.st.mood<30)d-=4;if(c.st.energy<25)d-=4;if(c.addict.alcohol>60)d-=6;
+ if(j.hours==="heavy"){add("stress",4);d+=2}else if(j.hours==="light")add("stress",-2);
  j.perf=clamp(j.perf+d);j.salary=tr(j.salary*102/100);
  if(j.perf<20&&ch(.45)){c.job=null;add("mood",-12);write(`You were fired from your job as ${jobTitle(j).toLowerCase()}.`,MINUS+"12 Mood");return}
  if(j.perf>=75&&j.yal>=2&&canPromote(j)&&ch(j.promo??.35)){j.level++;j.yal=0;j.salary=tr(j.salary*(j.mult||1.3));add("mood",8);c.glow+=3;write(`You were promoted to ${jobTitle(j)}!`,`Salary ${money(j.salary)} · +8 Mood`)}
@@ -336,6 +337,7 @@ function yPeople(){const c=C(),notes=[];let hit=0;
  c.people=c.people.filter(p=>!leaving.has(p.id));add("mood",-hit);notes.forEach(n=>write(n))}
 
 function inherit(p,notes){const c=C();if(c.wealth==="poor")return;
+ if(c.age<18){notes.push(`${p.first}'s estate was left in the care of your family until you grow up.`);return}
  const otherParent=parents().length>0,sibs=ppl("sibling").length+1;
  let estate=c.wealth==="rich"?ri(400000,4000000):ri(20000,150000);
  if(otherParent)estate=tr(estate*.3);
@@ -409,6 +411,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  if(!c.prison&&home.kind==="none"&&a>=18)exp.push(["Food",1200]);
  else if(!c.prison&&home.kind!=="parents"&&a>=18)exp.push(["Food",DIETS[c.habits.diet].food]);
  else if(!c.prison&&a>=18&&home.kind==="parents")exp.push(["Chipping in at home",1500]);
+ if(c.car&&c.car.loan>0){const k=c.car;k.loan=Math.round(k.loan*1.06);const pay=Math.min(k.loan,k.pay||k.loan);exp.push(["Car payment",pay]);k.loan-=pay;if(k.loan<=0){k.loan=0;k.pay=0}}
  if(c.car){exp.push(["Car costs",Math.round(c.car.value*.08)+1200]);c.car.value=Math.round(c.car.value*.88);
   c.car.cond=Math.max(0,(c.car.cond??70)-ri(5,12));if(c.car.cond<25){exp.push(["Breakdown repairs",Math.round(c.car.value*.05)+400]);c.car.cond=50}}
  const kids=ppl("child").filter(k=>k.age<18).length;if(kids)exp.push(["Kids",kids*12000]);
@@ -439,7 +442,7 @@ function bankrupt(){const c=C();if(c.age<18||c.money>=0)return;
  const income=(c.job?c.job.salary:0)+(c.retired?c.pension:0);
  if(-c.money<Math.max(40000,income*1.5))return;
  // Assets go first, then whatever is left is discharged.
- c.money+=c.invest;c.invest=0;if(c.car){c.money+=c.car.value;c.car=null}
+ c.money+=c.invest;c.invest=0;if(c.car){c.money+=c.car.value-(c.car.loan||0);c.car=null}
  c.money+=propsEquity()+garageValue();c.props=[];c.garage=[];
  if(homeInfo().kind==="own"){c.money+=homeEquity();c.home={type:canGoHome()?"parents":"studio",value:0,mortgage:0,pay:0}}
  if(c.money<0){c.money=0;c.bankrupt=(c.bankrupt||0)+1;add("mood",-10);c.stress=clamp(c.stress+15);write("Buried in debt, you declared bankruptcy. Your debts were wiped out, along with your credit.",MINUS+"10 Mood · Assets sold")}}

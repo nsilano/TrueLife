@@ -91,8 +91,8 @@ extension Game {
     // MARK: Work
     func yWork() {
         guard var j = c.job else { return }
-        j.years += 1; j.yal += 1; j.asked = false
-        c.job = j
+        j.years += 1; j.yal += 1; j.asked = false; j.raised = false
+        c.job = j; tickTeam()
         c.exp[j.sector, default: 0] += j.partTime ? 0.5 : 1
         if let g = j.grants, j.years >= g.years, c.lic[g.lic] != true {
             c.lic[g.lic] = true
@@ -105,6 +105,7 @@ extension Game {
         }
         var d = ri(-8, 5) + (c.st.smarts - 50) / 15
         if c.st.mood < 30 { d -= 4 }; if c.st.energy < 25 { d -= 4 }; if c.addict.alcohol > 60 { d -= 6 }
+        if j.hours == "heavy" { add("stress", 4); d += 2 } else if j.hours == "light" { add("stress", -2) }
         j = c.job!
         j.perf = clamp(j.perf + d); j.salary = j.salary * 102 / 100
         c.job = j
@@ -152,6 +153,7 @@ extension Game {
 
     func inherit(_ p: Person, _ notes: inout [String]) {
         if c.wealth == "poor" { return }
+        if c.age < 18 { notes.append("\(p.first)'s estate was left in the care of your family until you grow up."); return }
         let otherParent = !parents.isEmpty, sibs = ppl("sibling").count + 1
         var estate = c.wealth == "rich" ? ri(400_000, 4_000_000) : ri(20_000, 150_000)
         if otherParent { estate = Int(Double(estate) * 0.3) }
@@ -291,6 +293,12 @@ extension Game {
         if c.prison == nil && kind == "none" && a >= 18 { exp.append(FinRow(name: "Food", amount: 1200)) }
         else if c.prison == nil && kind != "parents" && a >= 18 { exp.append(FinRow(name: "Food", amount: T("DIETS")[c.habits.diet]["food"].int)) }
         else if c.prison == nil && a >= 18 && kind == "parents" { exp.append(FinRow(name: "Chipping in at home", amount: 1500)) }
+        if var car = c.car, (car.loan ?? 0) > 0 {
+            var loan = jsRound(Double(car.loan ?? 0) * 1.06); let pay = min(loan, car.pay ?? loan)
+            exp.append(FinRow(name: "Car payment", amount: pay)); loan -= pay
+            car.loan = loan > 0 ? loan : 0; if loan <= 0 { car.pay = 0 }
+            c.car = car
+        }
         if var car = c.car {
             exp.append(FinRow(name: "Car costs", amount: jsRound(Double(car.value) * 0.08) + 1200))
             car.value = jsRound(Double(car.value) * 0.88)
@@ -356,7 +364,7 @@ extension Game {
         let income = (c.job?.salary ?? 0) + (c.retired ? c.pension : 0)
         if Double(-c.money) < max(40000, Double(income) * 1.5) { return }
         c.money += c.invest; c.invest = 0
-        if let car = c.car { c.money += car.value; c.car = nil }
+        if let car = c.car { c.money += car.value - (car.loan ?? 0); c.car = nil }
         c.money += propsEquity + garageValue; c.props = []; c.garage = []
         if homeKind == "own" { c.money += homeEquity; c.home = Home.simple(canGoHome ? "parents" : "studio") }
         if c.money < 0 {

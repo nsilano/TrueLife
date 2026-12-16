@@ -225,6 +225,26 @@ nav{background:linear-gradient(180deg,#152a47,#10203a);border-top:1px solid #2b4
 select{width:100%;background:transparent;color:var(--ink);border:0;font:600 17px "Baloo 2",system-ui,sans-serif;padding:8px 0;min-height:42px}
 select option{background:#13233A;color:#E6EDF7}select:disabled{opacity:.5}
 .seg.four{grid-template-columns:repeat(4,minmax(0,1fr))}.seg.four button{font-size:13px;padding:6px 2px}
+
+/* new-life screen */
+#cover:has(.nl){padding:0;overflow:hidden}#cover .cv.nl{max-width:480px;padding:0;gap:0;height:100%}
+.nlh{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 12px) 14px 12px;background:var(--panel);border-bottom:1px solid var(--div)}
+.nlh h1{font-size:24px;line-height:1.05}.nlh>div{flex:1;min-width:0}
+.nli{width:50px;height:50px;border-radius:12px;background:#0b1626;border:1px solid var(--div);display:grid;place-items:center;color:var(--coral)}.nli svg{width:30px;height:30px}
+.nlx{width:42px;height:42px;border-radius:8px;border:2px solid var(--div);font-weight:800;font-size:20px;color:var(--ink);background:var(--panel)}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.1em;color:#59A5FF}.eyebrow.mid{color:var(--mut);text-align:center;margin-top:6px}
+.nlbody{flex:1;overflow:auto;padding:14px 14px 8px;display:flex;flex-direction:column;gap:12px}
+.prevcard{background:linear-gradient(180deg,#14305a,#102542);border:1px solid #1d3d6b;border-radius:16px;padding:16px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.prevav{border-radius:50%;padding:4px;background:#12294a;border:3px solid #3b5a86}
+.vseg{display:flex;gap:8px}.vseg button{display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:8px;border:2px solid #3b5a86;color:var(--ink);font-weight:700;min-height:44px}
+.vseg button span svg{width:22px;height:22px}.vseg button.on{background:#0078D4;border-color:#2f8fe0}
+.nltag{color:#59A5FF;font-weight:700;font-size:17px}.nlname{font-size:26px;font-weight:800;line-height:1.1}.nlloc{color:var(--mut);font-size:17px}
+.nl .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.nl label{display:flex;flex-direction:column;gap:6px}.nl label>span{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px}.nl label>span svg{width:22px;height:22px;color:#59A5FF}
+.nl input,.nl select{background:#0b1626;border:2px solid var(--div);border-radius:10px;padding:0 14px;min-height:54px;font:600 19px "Baloo 2",system-ui,sans-serif;color:var(--ink);width:100%}
+.nl select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#9fb4d0 50%),linear-gradient(135deg,#9fb4d0 50%,transparent 50%);background-position:calc(100% - 22px) 24px,calc(100% - 16px) 24px;background-size:6px 6px;background-repeat:no-repeat;padding-right:40px}
+.nlfoot{padding:10px 14px calc(env(safe-area-inset-bottom) + 12px);display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--div);background:var(--bg)}
+.nlfoot .prim{background:#0078D4;border-radius:10px;box-shadow:0 4px 0 #0a4f8f;min-height:54px}.nlfoot .prim.alt{background:#0078D4}
 </style>
 </head>
 <body>

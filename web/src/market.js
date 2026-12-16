@@ -38,7 +38,7 @@ const nearest=(x,n)=>Math.round(x/n)*n;
 function makeStock(id){const X=STORES[id],out=[];const n=X.kind==="home"?ri(8,10):X.kind==="car"?ri(6,9):ri(5,8);
  for(let i=0;i<n;i++){const lid=id+"-"+i;let L;
   if(X.kind==="car"){const T=X.tier==="low"?CAR_LOW:X.tier==="high"?CAR_HIGH:CAR_SPORT,t=pick(T),age=X.tier==="low"?ri(2,17):ri(0,4),cond=X.tier==="low"?ri(30,88):ri(82,100);
-   const f=(1-.07*age)*(.65+cond/200)*(.92+rnd()*.16);L={name:`${pick(BRANDS)} ${t[0]}`,price:Math.max(1500,nearest(t[1]*f,X.tier==="low"?50:500)),age,cond,miles:Math.round((age*ri(7,14)+ri(0,5))*1000/100)*100,mood:t[2],tier:X.tier}}
+   const f=(1-.07*age)*(.65+cond/200)*(.92+rnd()*.16);L={name:`${pick(BRANDS)} ${t[0]}`,price:Math.max(1500,nearest(t[1]*f,X.tier==="low"?50:500)),age,cond,miles:Math.round((age*ri(7,14)+ri(0,5))*1000/100)*100,mood:t[2],tier:X.tier,body:t[0]}}
   else if(X.kind==="home"){const T=pick(X.tier==="std"?HOME_STD:HOME_LUX),cond=T[1]==="fixer"?ri(15,45):X.tier==="std"?ri(35,100):ri(70,100),age=T[1]==="fixer"?ri(40,110):X.tier==="std"?ri(0,90):ri(0,200);
    const base=T[2]+rnd()*(T[3]-T[2]);const price=nearest(base*(.72+cond/360),X.tier==="std"?1000:5000);
    L={type:T[1],name:T[0],addr:addrOf(),beds:ri(T[4][0],T[4][1]),baths:ri(T[5][0],T[5][1]),age,cond,price,mood:HMOOD[T[1]]}}
@@ -62,11 +62,13 @@ const deal=(title,body,tone)=>R(body,true,{kicker:"Purchase",title,tone:tone||"y
 const denied=(title,body)=>R(body,true,{kicker:"Denied",title,tone:"no",body,bars:[],money:0});
 function buyListing(sid,lid,mode){const X=STORES[sid],c=C();if(!X)return R("Unknown store.",false);const L=findL(sid,lid);if(!L)return R("That one just sold.",false);
  const stop=storeStop(X);if(stop)return R(stop,false);
- if(c.money<(mode==="mortgage"?Math.round(L.price*.2):L.price))return R(mode==="mortgage"?`You need ${money(Math.round(L.price*.2))} for the down payment.`:`You can't afford ${L.name} (${money(L.price)}).`,false);
+ if(c.money<(mode==="mortgage"||mode==="loan"?Math.round(L.price*.2):L.price))return R(mode==="mortgage"?`You need ${money(Math.round(L.price*.2))} for the down payment.`:`You can't afford ${L.name} (${money(L.price)}).`,false);
  return act(0,()=>{const price=L.price,it=C();
-  if(X.kind==="car"){const trade=it.car?it.car.value:0;it.money-=price-trade;
-   it.car={id:"x",name:L.name,mood:L.mood,value:price,cond:L.cond,tier:L.tier,bought:it.age};glow(4);soldOut(sid,lid);
-   return deal("Nice ride!",`You bought a ${L.name} for ${money(price)}${trade?` and traded in your old car for ${money(trade)}`:""}.`)}
+  if(X.kind==="car"){const trade=it.car?it.car.value-(it.car.loan||0):0,fin=mode==="loan";let loan=0,pay=0;
+   if(fin){const t=loanTerms(price);loan=t.loan;pay=Math.round(loan*.24);if(t.income<pay*2.5)return denied("Loan denied",pick([`The finance manager slid your application back across the desk. They'd want ${money(Math.round(pay*2.5))} a year in income for this one.`,`Declined. The lender wants to see about ${money(Math.round(pay*2.5))} a year in income before financing ${money(loan)}.`]))}
+   it.money-=(fin?price-loan:price)-trade;
+   it.car={id:"x",name:L.name,mood:L.mood,value:price,cond:L.cond,tier:L.tier,body:L.body,yrs0:L.age,bought:it.age,loan,pay};glow(4);soldOut(sid,lid);
+   return deal("Nice ride!",`You bought a ${L.name} for ${money(price)}${fin?` with a car loan (${money(pay)} a year)`:""}${trade?` and traded in your old car for ${money(trade)}`:""}.`)}
   if(X.kind==="home"){const t=loanTerms(price);
    if(mode==="mortgage"&&t.income<t.need)return denied("Mortgage denied",pick([`The loan officer looked at your income, then at the price tag, then at you. You need about ${money(t.need)} a year in income for this one.`,`The bank said no. They'd want to see ${money(t.need)} a year in income before lending ${money(t.loan)}.`]));
    it.money-=mode==="mortgage"?t.down:price;const rec={type:L.type,name:L.name,addr:L.addr,beds:L.beds,baths:L.baths,age:L.age,cond:L.cond,value:price,mortgage:mode==="mortgage"?t.loan:0,pay:mode==="mortgage"?t.pay:0,bought:it.age};

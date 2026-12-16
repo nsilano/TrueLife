@@ -29,6 +29,8 @@ const COUNTRIES={
 "Nigeria":["Lagos","Abuja","Port Harcourt"],
 "Egypt":["Cairo","Alexandria","Luxor"],
 "Kenya":["Nairobi","Mombasa"]};
+const CODES={"United States":"US","Canada":"CA","United Kingdom":"GB","Ireland":"IE","Australia":"AU","New Zealand":"NZ","Germany":"DE","France":"FR","Spain":"ES","Italy":"IT","Netherlands":"NL","Sweden":"SE","Norway":"NO","Mexico":"MX","Brazil":"BR","Argentina":"AR","Japan":"JP","South Korea":"KR","China":"CN","India":"IN","Singapore":"SG","United Arab Emirates":"AE","South Africa":"ZA","Nigeria":"NG","Egypt":"EG","Kenya":"KE"};
+const flagOf=k=>CODES[k]?String.fromCodePoint(...[...CODES[k]].map(ch=>127397+ch.charCodeAt(0))):"🌍";
 const CITIES=Object.values(COUNTRIES).flat().concat(["Juniper Bay","Port Cassel","Brightwater","Ashford Hollow","New Harlow","Silvermere","Kestrel Point","Oakhaven","Lumen City","Fairhaven Heights","Stonebridge","Westmarch"]);
 const MAJORS=["Accounting","Biology","Business","Chemistry","Computer Science","Criminal Justice","Economics","Education","Engineering","Fine Arts","Journalism","Law & Policy","Nursing","Psychology"];
 const SCI=["Biology","Chemistry","Nursing"];

@@ -15,9 +15,9 @@ final class GameStore {
     private let saveURL: URL
 
     // New-life setup choices
-    var setupCountry: String?
-    var setupCity: String?
-    var setupWealth: String?
+    var form = SetupForm()
+    /// True when there is a life to go back to (so the setup screen shows a close button).
+    var canCancelSetup: Bool { game.c.alive && game.c.age > 0 }
 
     init() {
         var error: String?
@@ -33,6 +33,7 @@ final class GameStore {
             g.s = st; needsSetup = false
         } else { needsSetup = true }
         game = g
+        form = g.rollSetup()
     }
 
     var c: Character { game.c }
@@ -60,13 +61,15 @@ final class GameStore {
         let ok = p.choices.filter { $0.ok }
         if let pick = ok.randomElement() { choose(pick.id) }
     }
-    func newLife(first: String, last: String, gender: String?) {
-        game.newLife(first, last, gender, country: setupCountry, city: setupCity, wealth: setupWealth)
+    func startLife() {
+        let f = form
+        game.newLife(f.first.trimmingCharacters(in: .whitespaces), f.last.trimmingCharacters(in: .whitespaces), f.gender,
+                     country: f.country, city: f.city, wealth: f.wealth.isEmpty ? nil : f.wealth)
         needsSetup = false; modal = nil; changed()
     }
-    func startOver() {
-        setupCountry = nil; setupCity = nil; setupWealth = nil; needsSetup = true; rev += 1
-    }
+    func randomizeForm() { let w = form.wealth, v = form.adultPreview; form = game.rollSetup(); form.wealth = w; form.adultPreview = v; rev += 1 }
+    func startOver() { form = game.rollSetup(); needsSetup = true; rev += 1 }
+    func cancelSetup() { needsSetup = false; rev += 1 }
     func changed() {
         rev += 1
         if let data = try? JSONEncoder().encode(game.s) { try? data.write(to: saveURL, options: .atomic) }

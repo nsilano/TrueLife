@@ -22,7 +22,7 @@ extension Game {
                 let age = tier == "low" ? ri(2, 17) : ri(0, 4), cond = tier == "low" ? ri(30, 88) : ri(82, 100)
                 let f = (1 - 0.07 * Double(age)) * (0.65 + Double(cond) / 200) * (0.92 + rnd() * 0.16)
                 L = Listing(id: lid, name: "\(pickS(T("BRANDS").strings)) \(t[0].string)", price: max(1500, nearest(Double(t[1].int) * f, tier == "low" ? 50 : 500)), cond: cond, age: age,
-                            miles: jsRound(Double(age * ri(7, 14) + ri(0, 5)) * 1000 / 100) * 100, mood: t[2].int, tier: tier)
+                            miles: jsRound(Double(age * ri(7, 14) + ri(0, 5)) * 1000 / 100) * 100, mood: t[2].int, tier: tier, body: t[0].string)
             case "home":
                 let t = pick((tier == "std" ? T("HOME_STD") : T("HOME_LUX")).array)!
                 let key = t[1].string
@@ -79,20 +79,29 @@ extension Game {
         R(body, modal: Modal(kicker: "Denied", title: title, body: body, tone: "no", bars: [], money: 0))
     }
 
-    public func buyListing(_ sid: String, _ lid: String, mortgage: Bool) -> Result {
+    public func buyListing(_ sid: String, _ lid: String, mortgage: Bool, finance: Bool = false) -> Result {
         let X = T("STORES")[sid]; if X.isNull { return NO("Unknown store.") }
         guard let L = findL(sid, lid) else { return NO("That one just sold.") }
         if let stop = storeStop(X) { return NO(stop) }
         let kind = X["kind"].string
-        if c.money < (mortgage ? jsRound(Double(L.price) * 0.2) : L.price) {
+        if c.money < (mortgage || finance ? jsRound(Double(L.price) * 0.2) : L.price) {
             return NO(mortgage ? "You need \(Fmt.money(jsRound(Double(L.price) * 0.2))) for the down payment." : "You can't afford \(L.name) (\(Fmt.money(L.price))).")
         }
         return act(0) {
             let price = L.price
             if kind == "car" {
-                let trade = c.car?.value ?? 0; c.money -= price - trade
-                c.car = Car(id: "x", name: L.name, mood: L.mood ?? 0, value: price, cond: L.cond, tier: L.tier, bought: c.age); glow(4); soldOut(sid, lid)
-                return deal("Nice ride!", "You bought a \(L.name) for \(Fmt.money(price))\(trade > 0 ? " and traded in your old car for \(Fmt.money(trade))" : "").")
+                let trade = c.car.map { $0.value - ($0.loan ?? 0) } ?? 0
+                var loan = 0, pay = 0
+                if finance {
+                    let t = loanTerms(price); loan = t.loan; pay = jsRound(Double(loan) * 0.24)
+                    let need = jsRound(Double(pay) * 2.5)
+                    if t.income < need {
+                        return denied("Loan denied", pickS(["The finance manager slid your application back across the desk. They'd want \(Fmt.money(need)) a year in income for this one.", "Declined. The lender wants to see about \(Fmt.money(need)) a year in income before financing \(Fmt.money(loan))."]))
+                    }
+                }
+                c.money -= (finance ? price - loan : price) - trade
+                c.car = Car(id: "x", name: L.name, mood: L.mood ?? 0, value: price, cond: L.cond, tier: L.tier, bought: c.age, body: L.body, yrs0: L.age, loan: loan, pay: pay); glow(4); soldOut(sid, lid)
+                return deal("Nice ride!", "You bought a \(L.name) for \(Fmt.money(price))\(finance ? " with a car loan (\(Fmt.money(pay)) a year)" : "")\(trade > 0 ? " and traded in your old car for \(Fmt.money(trade))" : "").")
             }
             if kind == "home" {
                 let t = loanTerms(price)

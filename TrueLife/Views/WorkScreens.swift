@@ -7,12 +7,9 @@ struct WorkScreen: View {
         let g = store.game, c = store.c
         Page(title: "Occupation") {
             if let j = c.job {
-                Note("\(g.jobTitle(j)) at \(j.emp)\nSalary \(Fmt.money(j.salary)) a year · Performance \(j.perf) · \(j.years) years here")
-                Row(icon: "bolt", title: "Work Harder", sub: "Boost performance", tag: energyTag(15)) { store.run { store.game.workHarder() } }
-                if g.canPromote(j) { Row(icon: "chart", title: "Ask for a Promotion", sub: j.asked ? "Already asked this year" : "Depends on performance") { store.run { store.game.askPromotion() } } }
-                Row(icon: "exit", title: "Quit Your Job", warn: true) { store.run { store.game.quitJob() } }
+                NavigationLink(value: Route.job) { Row(icon: "briefcase", title: g.jobTitle(j), sub: "\(j.emp) · \(Fmt.money(j.salary)) a year", bar: j.perf, nav: true) }.buttonStyle(.plain)
             } else if c.retired { Note("You're retired.") }
-            if c.age >= 55 && !c.retired { Row(icon: "sun", title: "Retire", sub: "Pension is 40% of your last salary") { store.run { store.game.retire() } } }
+            if c.age >= 55 && !c.retired && c.job == nil { Row(icon: "sun", title: "Retire", sub: "Pension is 40% of your last salary") { store.run { store.game.retire() } } }
 
             if c.age >= 6 && (g.inSchool || g.inCollege) {
                 SectionTitle("School · grades \(c.ed.grades)")
