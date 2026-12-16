@@ -1,0 +1,277 @@
+import Foundation
+
+public let MINUS = "−"
+
+// MARK: - Formatting
+
+public enum Fmt {
+    static func grp(_ n: Int) -> String {
+        let s = String(abs(n)); var out = ""; var cnt = 0
+        for ch in s.reversed() { if cnt > 0 && cnt % 3 == 0 { out.append(",") }; out.append(ch); cnt += 1 }
+        return String(out.reversed())
+    }
+    public static func money(_ v: Int) -> String { (v < 0 ? MINUS : "") + "$" + grp(v) }
+    public static func money(_ v: Double) -> String { money(jsRound(v)) }
+    public static func moneyShort(_ v: Int) -> String {
+        let a = Double(abs(v)), s = v < 0 ? MINUS : ""
+        func t(_ x: Double, _ p: Int) -> String {
+            let m = pow(10.0, Double(p)); let r = (x * m).rounded() / m
+            return r == r.rounded() ? String(Int(r)) : String(r)
+        }
+        if a >= 1e9 { return s + "$" + t(a / 1e9, 2) + "B" }
+        if a >= 1e6 { return s + "$" + t(a / 1e6, 2) + "M" }
+        if a >= 1e5 { return s + "$" + t(a / 1e3, 0) + "K" }
+        if a >= 1e4 { return s + "$" + t(a / 1e3, 1) + "K" }
+        return s + "$" + grp(Int(a.rounded()))
+    }
+    public static func signed(_ v: Int) -> String { v >= 0 ? "+\(v)" : MINUS + String(abs(v)) }
+    public static func signedMoney(_ v: Int) -> String { v >= 0 ? "+" + money(v) : money(v) }
+    public static func list(_ a: [String]) -> String {
+        a.count < 2 ? (a.first ?? "") : a.dropLast().joined(separator: ", ") + " and " + a.last!
+    }
+    public static func listOr(_ a: [String]) -> String {
+        a.count < 2 ? (a.first ?? "") : a.dropLast().joined(separator: ", ") + " or " + a.last!
+    }
+    public static func cap(_ s: String) -> String { s.isEmpty ? s : s.prefix(1).uppercased() + s.dropFirst() }
+    public static func aOrAn(_ w: String) -> String { "aeiouAEIOU".contains(w.first ?? "x") ? "an" : "a" }
+}
+
+/// JavaScript's Math.round (halves round up).
+@inline(__always) public func jsRound(_ v: Double) -> Int { Int(floor(v + 0.5)) }
+public func clamp(_ v: Double) -> Int { max(0, min(100, jsRound(v))) }
+public func clamp(_ v: Int) -> Int { max(0, min(100, v)) }
+
+// MARK: - The game
+
+/// All the rules of the simulation. One instance owns one life (`s`).
+/// Faithful port of the web version, so both play the same.
+public final class Game {
+    public var s: State
+    public let events: [LifeEvent]
+    public let jobs: [JobDef]
+    public let W: JSON
+
+    // Per-action presentation state (see act()).
+    var kick: String? = nil
+    var quiet = false
+
+    public init(catalog: Catalog, seed: UInt32? = nil) {
+        events = catalog.events; jobs = catalog.jobs; W = catalog.world
+        s = State(rng: Mulberry(seed: seed ?? UInt32.random(in: 1...UInt32.max)))
+        newLife(nil, nil, nil)
+    }
+
+    public var c: Character { get { s.c } set { s.c = newValue } }
+
+    // MARK: Random
+    func rnd() -> Double { s.rng.next() }
+    func ri(_ a: Int, _ b: Int) -> Int { a + Int(floor(rnd() * Double(b - a + 1))) }
+    func ch(_ p: Double) -> Bool { rnd() < p }
+    func pick<T>(_ a: [T]) -> T? { a.isEmpty ? nil : a[Int(floor(rnd() * Double(a.count)))] }
+    func pickS(_ a: [String]) -> String { pick(a) ?? "" }
+    func wpick<T>(_ a: [T], _ w: (T) -> Double) -> T? {
+        let tot = a.reduce(0.0) { $0 + max(0, w($1)) }
+        if tot <= 0 { return nil }
+        var r = rnd() * tot
+        for x in a { r -= max(0, w(x)); if r < 0 { return x } }
+        return a.last
+    }
+
+    // MARK: Table access
+    func T(_ name: String) -> JSON { W[name] }
+    var homeJSON: JSON { T("HOMES")[c.home.type] }
+    var homeKind: String { homeJSON["kind"].string }
+    var homeName: String { c.home.name ?? homeJSON["name"].string }
+    func lower(_ s: String) -> String { s.lowercased() }
+
+    // MARK: Character helpers
+    var alive: [Person] { c.people.filter { $0.alive } }
+    func ppl(_ rel: String) -> [Person] { alive.filter { $0.rel == rel } }
+    var partner: Person? { alive.first { $0.rel == "partner" || $0.rel == "spouse" } }
+    var parents: [Person] { alive.filter { $0.rel == "mother" || $0.rel == "father" } }
+    var pets: [Person] { ppl("pet") }
+    func hasCond(_ id: String) -> Bool { c.conds.contains(id) }
+    var inSchool: Bool { ["elementary", "middle", "high"].contains(c.ed.stage) }
+    var inCollege: Bool { c.ed.stage == "college" }
+    var inPrison: Bool { c.prison != nil }
+    func isFamily(_ r: String) -> Bool { ["mother", "father", "sibling", "child"].contains(r) }
+    func isRomantic(_ r: String) -> Bool { r == "partner" || r == "spouse" }
+    public func relLabel(_ p: Person) -> String {
+        let m = p.g == "male"
+        switch p.rel {
+        case "pet": return Fmt.cap(p.species ?? "pet")
+        case "mother": return "Mother"
+        case "father": return "Father"
+        case "sibling": return m ? "Brother" : "Sister"
+        case "partner": return m ? "Boyfriend" : "Girlfriend"
+        case "spouse": return m ? "Husband" : "Wife"
+        case "friend": return "Friend"
+        default: return m ? "Son" : "Daughter"
+        }
+    }
+    public func initials(_ f: String, _ l: String) -> String { (String(f.prefix(1)) + String(l.prefix(1))).uppercased() }
+
+    func add(_ k: String, _ v: Int) {
+        switch k {
+        case "health", "mood", "smarts", "charm", "energy": c.st[k] = clamp(c.st[k] + v)
+        case "fitness": c.fit = clamp(c.fit + v)
+        case "stress": c.stress = clamp(c.stress + v)
+        case "karma": c.karma = clamp(c.karma + v)
+        default: break
+        }
+    }
+    func closer(_ id: String, _ d: Int) {
+        if let i = c.people.firstIndex(where: { $0.id == id }) { c.people[i].close = clamp(c.people[i].close + d) }
+    }
+    public func person(_ id: String) -> Person? { c.people.first { $0.id == id } }
+    func glow(_ n: Int) { c.glow = min(15, c.glow + n) }
+    func calm(_ n: Int) { c.calm = min(25, c.calm + n) }
+    func learn(_ n: Double) { c.learn = min(40, c.learn + n) }
+
+    public func jobTitle(_ j: Job) -> String { j.titles[min(j.level, j.titles.count - 1)] }
+    func canPromote(_ j: Job) -> Bool { j.level < j.titles.count - 1 }
+    var homeEquity: Int { homeKind == "own" ? jsRound(Double(c.home.value - c.home.mortgage)) : 0 }
+    var propsEquity: Int { c.props.reduce(0) { $0 + $1.value - $1.mortgage } }
+    var garageValue: Int { c.garage.reduce(0) { $0 + $1.value } }
+    func upkeepOf(_ p: Home) -> Int { jsRound(Double(p.value) * 0.008 + Double(100 - (p.cond ?? 60)) * Double(p.value) * 0.0004) }
+    func rentOf(_ p: Home) -> Int { jsRound(Double(p.value) * 0.055 * (Double(max(5, p.cond ?? 60)) / 100).squareRoot()) }
+    public var netWorth: Int {
+        c.money + c.invest + homeEquity + propsEquity + garageValue + (c.car?.value ?? 0) + c.items.reduce(0) { $0 + itemValue($1) } - c.loan
+    }
+    var highestDegree: Degree? { c.ed.degrees.reduce(nil) { b, d in (b == nil || d.level >= b!.level) ? d : b } }
+    func degLabel(_ d: Degree) -> String { ["associate", "bachelor", "master"].contains(d.id) ? "\(d.name) in \(d.field)" : d.name }
+    var eduLevel: Int { highestDegree?.level ?? (c.ed.diploma ? 1 : 0) }
+    func hasDeg(_ id: String) -> Bool { c.ed.degrees.contains { $0.id == id } }
+    func hasLic(_ k: String) -> Bool { k == "driver" ? c.license : (c.lic[k] ?? false) }
+    var canGoHome: Bool { !parents.isEmpty && (parents.map { $0.close }.max() ?? 0) >= 35 }
+
+    public var wealthTier: String {
+        let n = netWorth
+        return n < 0 ? "In debt" : n < 2000 ? "Broke" : n < 25000 ? "Scraping by" : n < 150000 ? "Comfortable" : n < 750000 ? "Well off" : n < 5_000_000 ? "Wealthy" : n < 50_000_000 ? "Filthy rich" : "Mogul"
+    }
+    public var occupation: String {
+        if c.prison != nil { return "Inmate" }
+        if let j = c.job, !j.partTime || !inSchool { return jobTitle(j) }
+        if c.retired { return "Retired" }
+        if inSchool || inCollege { return "Student" }
+        if c.age < 5 { return c.age < 2 ? "Baby" : "Toddler" }
+        if let j = c.job { return jobTitle(j) }
+        return "Unemployed"
+    }
+    public static let stage: [String: String] = ["none": "Not in school", "elementary": "Elementary School", "middle": "Middle School", "high": "High School", "college": "College", "finished": "Done with school"]
+    public var eduSummary: String {
+        let e = c.ed
+        if e.stage == "college" {
+            let P = T("PROGRAMS")[e.program ?? "university"]
+            let f = P["field"].stringOpt ?? e.major
+            return P["name"].string + (f != nil ? " (\(f!))" : "")
+        }
+        if inSchool { return Game.stage[e.stage] ?? "" }
+        if let t = highestDegree { return degLabel(t) }
+        if e.diploma { return "High school diploma" }
+        if e.dropped { return "Dropped out" }
+        return c.age < 5 ? "Not in school yet" : "No diploma"
+    }
+
+    // MARK: Log
+    public func write(_ text: String, _ detail: String? = nil, age: Int? = nil) {
+        let a = age ?? c.age
+        if s.log.last?.age != a { s.log.append(LogYear(age: a)) }
+        s.log[s.log.count - 1].e.append(LogEntry(text: text, detail: detail))
+    }
+
+    func diff(_ a: Character, _ b: Character) -> String? {
+        var out: [String] = []
+        for k in ["health", "mood", "smarts", "charm", "energy"] {
+            let d = b.st[k] - a.st[k]; if d != 0 { out.append(Fmt.signed(d) + " " + Fmt.cap(k)) }
+        }
+        if b.fit != a.fit { out.append(Fmt.signed(b.fit - a.fit) + " Fitness") }
+        if b.stress != a.stress { out.append(Fmt.signed(b.stress - a.stress) + " Stress") }
+        let m = b.money - a.money; if m != 0 { out.append(Fmt.signedMoney(m)) }
+        var old: [String: Person] = [:]; for p in a.people { old[p.id] = p }
+        for p in b.people {
+            guard let o = old[p.id], p.alive else { continue }
+            let d = p.close - o.close; if d != 0 { out.append(p.first + " " + Fmt.signed(d)) }
+        }
+        for id in b.conds where !a.conds.contains(id) { out.append("Got " + T("CONDS")[id]["name"].string.lowercased()) }
+        for id in a.conds where !b.conds.contains(id) { out.append("Cured " + T("CONDS")[id]["name"].string.lowercased()) }
+        return out.isEmpty ? nil : out.joined(separator: " · ")
+    }
+
+    // MARK: People
+    func fname(_ g: String) -> String { pickS(g == "male" ? T("MALE").strings : T("FEMALE").strings) }
+    func mkPerson(_ rel: String, _ g: String?, _ age: Int, _ last: String?, _ close: Int) -> Person {
+        let gg = g ?? (ch(0.5) ? "male" : "female")
+        let id = "p\(s.nid)"; s.nid += 1
+        return Person(id: id, first: fname(gg), last: last ?? pickS(T("LAST").strings), g: gg, rel: rel, age: max(0, age), close: close,
+                      looks: ri(15, 95), smarts: ri(15, 95), wealth: ri(10, 90), crazy: ri(5, 95))
+    }
+    func mkPet(_ species: String) -> Person {
+        let P = T("PETS")[species]; let life = P["life"].ints
+        let id = "p\(s.nid)"; s.nid += 1
+        return Person(id: id, first: pickS(T("PET_NAMES").strings), last: "", g: ch(0.5) ? "male" : "female", rel: "pet", age: 0, close: ri(70, 90), species: species, life: ri(life[0], life[1]))
+    }
+    @discardableResult func addFriend() -> Person? {
+        if ppl("friend").count >= 8 { return nil }
+        let f = mkPerson("friend", nil, max(1, c.age + ri(-2, 2)), nil, ri(40, 65))
+        c.people.append(f); s.friendsMade += 1; return f
+    }
+    func mkPartner(_ g: String?) -> Person {
+        let gg = g ?? (ch(0.5) ? "male" : "female")
+        let lo = c.age < 18 ? max(13, c.age - 1) : max(18, c.age - 6)
+        let hi = c.age < 18 ? min(17, c.age + 1) : c.age + 6
+        var p = mkPerson("partner", gg, ri(lo, max(lo, hi)), nil, ri(50, 75))
+        if p.age >= 18 { p.income = ri(1, 10) <= 2 ? 0 : ri(18, 95) * 1000 }
+        return p
+    }
+
+    // MARK: Item values
+    func itemValue(_ i: Item) -> Int {
+        let y = Double(c.age - i.bought)
+        if i.fake == true { return jsRound(Double(i.cost) * 0.04) }
+        let hold = i.hold ?? T("SHOP")[i.id]["hold"].bool
+        if hold { return jsRound(Double(i.cost) * pow(1.03, y) * (i.fine == true ? 0.9 : 1)) }
+        return jsRound(Double(i.cost) * pow(i.dep ?? 0.6, y) * 0.7)
+    }
+
+    // MARK: New life
+    public func newLife(_ first: String?, _ last: String?, _ gender: String?, country: String? = nil, city: String? = nil, wealth: String? = nil) {
+        let fav = s.fav
+        s = State(rng: Mulberry(seed: UInt32.random(in: 1...UInt32.max)))
+        s.fav = fav
+        newLifeSeeded(first, last, gender, country: country, city: city, wealth: wealth)
+    }
+
+    func newLifeSeeded(_ first: String?, _ last: String?, _ gender: String?, country: String?, city: String?, wealth: String?) {
+        func clean(_ x: String?) -> String? { let t = String((x ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(20)); return t.isEmpty ? nil : t }
+        var c = Character()
+        c.g = gender ?? (ch(0.5) ? "male" : "female")
+        let r = rnd(); c.orient = r < 0.86 ? "straight" : r < 0.93 ? "gay" : "bi"
+        c.last = clean(last) ?? pickS(T("LAST").strings)
+        c.first = clean(first) ?? fname(c.g)
+        let countries = T("COUNTRIES")
+        let cn = (country != nil && countries.has(country!)) ? country! : pickS(countries.keys)
+        c.country = cn
+        let cities = countries[cn].strings
+        c.city = (city != nil && cities.contains(city!)) ? city! : pickS(cities)
+        c.born = c.city
+        c.iq = ri(20, 85); c.looks = ri(20, 90)
+        c.wealth = ["poor", "middle", "rich"].contains(wealth ?? "") ? wealth! : (wpick(["poor", "middle", "rich"]) { ["poor": 30.0, "middle": 55.0, "rich": 15.0][$0]! } ?? "middle")
+        c.st = Stats(health: ri(75, 100), mood: ri(60, 90), smarts: c.iq, charm: c.looks, energy: 100)
+        if ch(0.04) { c.conds.append("asthma") }
+        let momAge = ri(19, 40)
+        let mom = mkPerson("mother", "female", momAge, c.last, ri(65, 95))
+        let dad = mkPerson("father", "male", max(19, momAge + ri(-3, 7)), c.last, ri(55, 92))
+        c.people = [mom, dad]
+        let n = momAge < 22 ? 0 : (wpick([0, 1, 2]) { [45.0, 40.0, 15.0][$0] } ?? 0)
+        for _ in 0..<n { c.people.append(mkPerson("sibling", nil, ri(1, min(12, momAge - 19)), c.last, ri(45, 85))) }
+        s.c = c
+        s.log = [LogYear(age: 0)]
+        let Wd = ["poor": "a family that struggles to make rent", "middle": "a comfortable, middle-class family", "rich": "a wealthy family"][c.wealth]!
+        write("You were born a \(c.g == "male" ? "boy" : "girl") in \(c.city), \(c.country), into \(Wd).")
+        write("Your mother is \(mom.first) (\(mom.age)) and your father is \(dad.first) (\(dad.age)).")
+        let sibs = ppl("sibling").map { "\(relLabel($0).lowercased()) \($0.first) (\($0.age))" }
+        if !sibs.isEmpty { write("You have an older \(Fmt.list(sibs)).") }
+        if hasCond("asthma") { write("You were born with asthma.") }
+    }
+}

@@ -1,0 +1,180 @@
+import Foundation
+
+public struct LoanTerms { public var down: Int; public var loan: Int; public var pay: Int; public var need: Int; public var income: Int }
+
+extension Game {
+    func nearest(_ x: Double, _ n: Double) -> Int { jsRound(x / n) * Int(n) }
+    func addrOf() -> String { "\(ri(10, 9899)) \(pickS(T("STREETS").strings)) \(pickS(T("ROADS").strings))" }
+
+    public func storeJSON(_ id: String) -> JSON { T("STORES")[id] }
+    public func storesIn(_ cat: String) -> [(id: String, X: JSON)] { T("STORES").pairs.filter { $0.1["cat"].string == cat }.map { ($0.0, $0.1) } }
+
+    func makeStock(_ id: String) -> [Listing] {
+        let X = T("STORES")[id], kind = X["kind"].string, tier = X["tier"].string
+        let n = kind == "home" ? ri(8, 10) : kind == "car" ? ri(6, 9) : ri(5, 8)
+        var out: [Listing] = []
+        for i in 0..<n {
+            let lid = "\(id)-\(i)"; var L: Listing
+            switch kind {
+            case "car":
+                let tbl = tier == "low" ? T("CAR_LOW") : tier == "high" ? T("CAR_HIGH") : T("CAR_SPORT")
+                let t = pick(tbl.array)!
+                let age = tier == "low" ? ri(2, 17) : ri(0, 4), cond = tier == "low" ? ri(30, 88) : ri(82, 100)
+                let f = (1 - 0.07 * Double(age)) * (0.65 + Double(cond) / 200) * (0.92 + rnd() * 0.16)
+                L = Listing(id: lid, name: "\(pickS(T("BRANDS").strings)) \(t[0].string)", price: max(1500, nearest(Double(t[1].int) * f, tier == "low" ? 50 : 500)), cond: cond, age: age,
+                            miles: jsRound(Double(age * ri(7, 14) + ri(0, 5)) * 1000 / 100) * 100, mood: t[2].int, tier: tier)
+            case "home":
+                let t = pick((tier == "std" ? T("HOME_STD") : T("HOME_LUX")).array)!
+                let key = t[1].string
+                let cond = key == "fixer" ? ri(15, 45) : tier == "std" ? ri(35, 100) : ri(70, 100)
+                let age = key == "fixer" ? ri(40, 110) : tier == "std" ? ri(0, 90) : ri(0, 200)
+                let base = Double(t[2].int) + rnd() * Double(t[3].int - t[2].int)
+                let price = nearest(base * (0.72 + Double(cond) / 360), tier == "std" ? 1000 : 5000)
+                L = Listing(id: lid, name: t[0].string, price: price, cond: cond, age: age, mood: T("HMOOD")[key].int, type: key, addr: addrOf(), beds: ri(t[4][0].int, t[4][1].int), baths: ri(t[5][0].int, t[5][1].int))
+            case "bike", "jewel", "fake", "instr":
+                let tbl = kind == "bike" ? T("BIKES") : kind == "jewel" ? T("FINE") : kind == "fake" ? T("FAKE") : T("INSTR")
+                let t = pick(tbl.array)!
+                let span = Double(t[2].int - t[1].int) * (kind == "jewel" ? 0.4 : 1)
+                let step: Double = kind == "bike" || kind == "instr" ? 10 : kind == "jewel" ? 50 : 5
+                let cond = kind == "bike" ? ri(60, 100) : kind == "instr" ? ri(70, 100) : 100
+                L = Listing(id: lid, name: t[0].string, price: nearest(Double(t[1].int) + rnd() * span, step), cond: cond)
+            default:
+                let tbl = kind == "plane" ? T("PLANES") : kind == "heli" ? T("HELIS") : T("BOATS")
+                let t = pick(tbl.array)!
+                L = Listing(id: lid, name: t[0].string, price: nearest(Double(t[1].int) + rnd() * Double(t[2].int - t[1].int), 1000), cond: ri(60, 100), age: ri(0, 12), cls: t[3].string)
+            }
+            out.append(L)
+        }
+        return out.sorted { $0.price > $1.price }
+    }
+
+    /// Stock changes every year; the same shelf stays put within a year.
+    public func stock(_ id: String) -> [Listing] {
+        if s.market == nil || s.market!.yr != c.age { s.market = Market(yr: c.age) }
+        if s.market!.L[id] == nil { s.market!.L[id] = makeStock(id) }
+        return s.market!.L[id]!
+    }
+    public func findL(_ sid: String, _ lid: String) -> Listing? { stock(sid).first { $0.id == lid } }
+
+    public func storeStop(_ X: JSON) -> String? {
+        if c.prison != nil { return "You can't shop from prison." }
+        if c.age < X["min"].int {
+            return X["kind"].string == "car" ? "You must be 16 to buy a car." : (c.age < 18 && X["min"].int >= 18) ? "You must be 18 to shop here." : "You're too young to shop here."
+        }
+        if X["kind"].string == "car" && !c.license { return "You need a driver's license before you can buy a car." }
+        return nil
+    }
+
+    public func loanTerms(_ price: Int) -> LoanTerms {
+        let down = jsRound(Double(price) * 0.2), loan = price - down, pay = jsRound(Double(loan) * 0.0726)
+        let income = (c.job?.salary ?? 0) + jsRound(Double(ppl("spouse").first?.income ?? 0) * 0.5) + c.props.reduce(0) { $0 + rentOf($1) }
+        return LoanTerms(down: down, loan: loan, pay: pay, need: jsRound(Double(pay) * 2.5), income: income)
+    }
+    func soldOut(_ sid: String, _ lid: String) { s.market?.L[sid]?.removeAll { $0.id == lid } }
+
+    func deal(_ title: String, _ body: String, tone: String = "yes") -> Result {
+        R(body, modal: Modal(kicker: "Purchase", title: title, body: body, tone: tone, bars: [], money: 0))
+    }
+    func denied(_ title: String, _ body: String) -> Result {
+        R(body, modal: Modal(kicker: "Denied", title: title, body: body, tone: "no", bars: [], money: 0))
+    }
+
+    public func buyListing(_ sid: String, _ lid: String, mortgage: Bool) -> Result {
+        let X = T("STORES")[sid]; if X.isNull { return NO("Unknown store.") }
+        guard let L = findL(sid, lid) else { return NO("That one just sold.") }
+        if let stop = storeStop(X) { return NO(stop) }
+        let kind = X["kind"].string
+        if c.money < (mortgage ? jsRound(Double(L.price) * 0.2) : L.price) {
+            return NO(mortgage ? "You need \(Fmt.money(jsRound(Double(L.price) * 0.2))) for the down payment." : "You can't afford \(L.name) (\(Fmt.money(L.price))).")
+        }
+        return act(0) {
+            let price = L.price
+            if kind == "car" {
+                let trade = c.car?.value ?? 0; c.money -= price - trade
+                c.car = Car(id: "x", name: L.name, mood: L.mood ?? 0, value: price, cond: L.cond, tier: L.tier, bought: c.age); glow(4); soldOut(sid, lid)
+                return deal("Nice ride!", "You bought a \(L.name) for \(Fmt.money(price))\(trade > 0 ? " and traded in your old car for \(Fmt.money(trade))" : "").")
+            }
+            if kind == "home" {
+                let t = loanTerms(price)
+                if mortgage && t.income < t.need {
+                    return denied("Mortgage denied", pickS(["The loan officer looked at your income, then at the price tag, then at you. You need about \(Fmt.money(t.need)) a year in income for this one.", "The bank said no. They'd want to see \(Fmt.money(t.need)) a year in income before lending \(Fmt.money(t.loan))."]))
+                }
+                c.money -= mortgage ? t.down : price
+                let rec = Home(type: L.type ?? "condo", value: price, mortgage: mortgage ? t.loan : 0, pay: mortgage ? t.pay : 0, name: L.name, addr: L.addr, beds: L.beds, baths: L.baths, age: L.age, cond: L.cond, bought: c.age)
+                soldOut(sid, lid); glow(6)
+                if homeKind == "own" {
+                    c.props.append(rec)
+                    return deal("Property acquired!", "You bought \(Fmt.aOrAn(L.name)) \(L.name.lowercased()) at \(L.addr ?? "") as an investment. It should earn about \(Fmt.money(rentOf(rec))) a year in rent.")
+                }
+                c.home = rec
+                return deal("Welcome home!", "You bought \(Fmt.aOrAn(L.name)) \(L.name.lowercased()) at \(L.addr ?? "") for \(Fmt.money(price))\(mortgage ? " with a mortgage" : " in cash"). You moved in right away.")
+            }
+            if (kind == "plane" || kind == "heli") && c.lic["pilot"] != true {
+                return denied("Grounded", pickS(["The salesperson asked if you could point to the pilot's seat. You can't buy this without a pilot's license.", "You tried to kick the tires. The salesperson gently suggested flight school first.", "The dealer laughed, then realized you were serious, then stopped laughing. You need a pilot's license."]))
+            }
+            if c.garage.count >= 8 { return denied("Too many toys", "You've got no more room for vehicles. Sell something first.") }
+            if kind == "plane" || kind == "heli" || kind == "boat" {
+                c.money -= price
+                c.garage.append(GarageItem(kind: kind, name: L.name, cls: L.cls, cost: price, value: price, cond: L.cond, bought: c.age, up: kind == "boat" ? 0.05 : 0.035, fix: kind == "boat" ? 900 : kind == "heli" ? 8000 : 6000, dep: kind == "boat" ? 0.06 : 0.04))
+                glow(5); soldOut(sid, lid)
+                return deal(kind == "boat" ? "Anchors aweigh!" : "Cleared for takeoff!", "You bought a \(L.name) for \(Fmt.money(price)).")
+            }
+            if c.items.count >= 30 { return denied("Full house", "You've got too much stuff. Sell something first.") }
+            c.money -= price
+            var it = Item(id: kind, name: L.name, cost: price, bought: c.age)
+            switch kind {
+            case "jewel":
+                it.hold = true; it.fine = true; c.items.append(it); add("mood", 4); c.fresh = min(10, c.fresh + 4); add("charm", price >= 20000 ? 2 : 1); soldOut(sid, lid)
+                return deal("Something sparkly", "You bought a \(L.name.lowercased()) for \(Fmt.money(price)). It will hold its value.")
+            case "fake":
+                it.fake = true; c.items.append(it); add("mood", 2); c.fresh = min(10, c.fresh + 1); soldOut(sid, lid)
+                return ch(0.1) ? deal("Busted", "You bought a \(L.name.lowercased()) for \(Fmt.money(price)). A friend squinted at it and said \"that's cute. Is it real?\" You said yes.", tone: "no")
+                    : deal("Shiny", "You bought a \(L.name.lowercased()) for \(Fmt.money(price)). Nobody will know. It's worth almost nothing, but it looks great.")
+            case "instr":
+                it.instr = true; it.dep = 0.9; c.items.append(it); add("mood", 3); soldOut(sid, lid)
+                return deal("Music to your ears", "You bought \(Fmt.aOrAn(L.name)) \(L.name.lowercased()) for \(Fmt.money(price)). Your music practice will go a lot better now.")
+            case "bike":
+                it.bike = true; it.dep = 0.8; c.items.append(it); add("fitness", 2); add("mood", 3); soldOut(sid, lid)
+                return deal("Ready to ride", "You bought a \(L.name.lowercased()) for \(Fmt.money(price)).")
+            default:
+                return NO("Nothing happened.")
+            }
+        }
+    }
+
+    public func sellProp(_ i: Int) -> Result {
+        guard i >= 0, i < c.props.count else { return NO("Pick a property.") }
+        let p = c.props[i], eq = p.value - p.mortgage
+        return act(0) { c.money += eq; c.props.remove(at: i); return R("You sold the \((p.name ?? "property").lowercased()) at \(p.addr ?? "") and walked away with \(Fmt.money(eq)).") }
+    }
+    /// `which`: -1 = your home, otherwise an index into your rental properties.
+    public func renovate(_ which: Int) -> Result {
+        let p: Home? = which < 0 ? c.home : (which < c.props.count ? c.props[which] : nil)
+        guard let h = p, let cond = h.cond else { return NO("Nothing to renovate.") }
+        if which < 0 && homeKind != "own" { return NO("You don't own this place.") }
+        if cond >= 90 { return NO("It's in great shape already.") }
+        let cost = jsRound(Double(h.value) * 0.045 * Double(100 - cond) / 50) + 500
+        if c.money < cost { return NO("Renovations would cost \(Fmt.money(cost)).") }
+        return act(0) {
+            c.money -= cost
+            let nc = min(100, cond + ri(35, 55)), nv = jsRound(Double(h.value) * 1.04)
+            if which < 0 { c.home.cond = nc; c.home.value = nv } else { c.props[which].cond = nc; c.props[which].value = nv }
+            glow(2); return R("You paid \(Fmt.money(cost)) to renovate. The place looks new again.")
+        }
+    }
+    public func sellGarage(_ i: Int) -> Result {
+        guard i >= 0, i < c.garage.count else { return NO("Pick a vehicle.") }
+        let g = c.garage[i]
+        return act(0) { c.money += g.value; c.garage.remove(at: i); return R("You sold your \(g.name) for \(Fmt.money(g.value)).") }
+    }
+    public func useGarage(_ i: Int) -> Result {
+        guard i >= 0, i < c.garage.count else { return NO("Pick a vehicle.") }
+        let g = c.garage[i], fuel = max(50, jsRound(Double(g.value) * 0.002))
+        if c.money < fuel { return NO("The fuel alone would cost \(Fmt.money(fuel)).") }
+        return act(10) {
+            c.money -= fuel; add("mood", ri(5, 9)); calm(12); add("stress", -8); glow(2)
+            if g.cond < 30 && ch(0.3) { add("mood", -4); return R("Your \(g.name) broke down halfway. You spent the day waiting for help.") }
+            return R(pickS(g.kind == "boat" ? ["You spent the day on the water in your \(g.name).", "You cruised out at sunrise and watched the sea turn gold."] : ["You took your \(g.name) up for a spin and the world looked tiny.", "You flew somewhere just for lunch. Because you can."]))
+        }
+    }
+}

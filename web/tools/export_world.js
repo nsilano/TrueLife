@@ -1,0 +1,11 @@
+// Exports the static game tables (names, countries, jobs tables, stores...) to JSON for the Swift app.
+const fs=require("fs"),path=require("path"),vm=require("vm");
+const W=path.join(__dirname,"..");
+const src=["data.js","engine.js","actions.js","activities.js","meet.js","gigs.js","market.js","extras.js"].map(f=>fs.readFileSync(W+"/src/"+f,"utf8")).join("\n");
+const names="MALE FEMALE LAST COUNTRIES MAJORS SCI PET_NAMES CONDS HOMES CARS TRIPS HOBBIES DIETS EXERCISE SLEEP DRINK CRIMES PETS PROGRAMS LICENSES SECTORS EMP REJECT ADMIT_NO STORES STORE_CATS BRANDS CAR_LOW CAR_HIGH CAR_SPORT STREETS ROADS HOME_STD HOME_LUX HMOOD BIKES FINE FAKE INSTR PLANES HELIS BOATS SURGERIES GAMES SHOP GRPS GIGS GIG_NO RANKS PURSE WINS_FOR TIERS FAST JOBS_NPC SPOTS SCHOOL_FRIEND DENY PRISON_ACTS POS NEG".split(" ");
+const out=`const __o={};for(const n of ${JSON.stringify(names)}){try{__o[n]=eval(n)}catch(e){__o[n]="ERR "+e.message}}__o`;
+const ctx=vm.createContext({console,Math,JSON,Object,Array,Date});
+const o=vm.runInContext(src+"\n"+out,ctx);
+for(const k in o)if(typeof o[k]==="string"&&o[k].startsWith("ERR"))console.error(k,o[k]);
+fs.writeFileSync(process.argv[2],JSON.stringify(o,(k,v)=>typeof v==="function"?undefined:v));
+console.log("keys",Object.keys(o).length);

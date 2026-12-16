@@ -1,0 +1,280 @@
+import Foundation
+
+public struct ReqLine: Equatable {
+    public var kind: String
+    public var text: String
+    public var ok: Bool
+    public var hard = false
+    public var soft = false
+}
+
+extension Game {
+    func fill(_ t: String, _ emp: String) -> String { Fmt.cap(t.replacingOccurrences(of: "{emp}", with: emp)) }
+
+    // MARK: Qualifications
+    func qualOK(_ q: Qual) -> Bool {
+        if let sk = q.skill { return sk.allSatisfy { (c.skills[$0.key] ?? 0) >= $0.value } }
+        if let d = q.deg { return hasDeg(d) }
+        let need = T("EDU_LEVEL")[q.lvl ?? "none"].int
+        if need <= 1 { return eduLevel >= need }
+        return c.ed.degrees.contains { $0.level >= need && (q.fields == nil || q.fields!.contains($0.field)) }
+    }
+    func qualText(_ q: Qual) -> String {
+        if let sk = q.skill { return sk.keys.sorted().map { "\(T("HOBBIES")[$0]["name"].string) skill \(sk[$0]!)+" }.joined(separator: " and ") }
+        if let d = q.deg { return Fmt.cap(degText(d)) }
+        if q.lvl == "diploma" { return "High school diploma" }
+        let base = ["associate": "An associate degree or higher", "bachelor": "A bachelor's degree", "master": "A master's degree"][q.lvl ?? ""] ?? ""
+        if let f = q.fields {
+            return base.replacingOccurrences(of: "A bachelor's degree", with: "Bachelor's").replacingOccurrences(of: "An associate degree or higher", with: "Associate degree or higher") + " in " + Fmt.listOr(f)
+        }
+        return base
+    }
+
+    /// The checklist for a job. Hard requirements must all be met to be considered.
+    public func jobReqs(_ j: JobDef) -> [ReqLine] {
+        let r = j.req; var L: [ReqLine] = []
+        if j.minAge > 18 || j.minAge > c.age { L.append(ReqLine(kind: "age", text: "Age \(j.minAge)+", ok: c.age >= j.minAge)) }
+        if let q = r?.qual { L.append(ReqLine(kind: "qual", text: q.map(qualText).joined(separator: " or "), ok: q.contains(where: qualOK), hard: true)) }
+        if let l = r?.lic { L.append(ReqLine(kind: "lic", text: T("LICENSES")[l]["name"].string, ok: hasLic(l), hard: true)) }
+        if let e = r?.exp { L.append(ReqLine(kind: "exp", text: "\(e.years) years of \(T("SECTORS")[e.sector]["name"].string.lowercased()) experience", ok: (c.exp[e.sector] ?? 0) >= Double(e.years), hard: true)) }
+        if let x = r?.charm { L.append(ReqLine(kind: "charm", text: "Charm \(x)+", ok: c.st.charm >= x, hard: true)) }
+        if r?.clean == true { L.append(ReqLine(kind: "record", text: "Clean criminal record", ok: c.record == 0, hard: true)) }
+        if let x = r?.fit { L.append(ReqLine(kind: "fit", text: "Fitness \(x)+", ok: c.fit >= x, hard: true)) }
+        if j.minSmarts > 0 { L.append(ReqLine(kind: "smarts", text: "Smarts \(j.minSmarts)+", ok: c.st.smarts >= j.minSmarts, soft: true)) }
+        if j.minCharm > 0 { L.append(ReqLine(kind: "charm", text: "Charm \(j.minCharm)+", ok: c.st.charm >= j.minCharm, soft: true)) }
+        return L
+    }
+    func jobQualified(_ j: JobDef) -> Bool { jobReqs(j).allSatisfy { $0.ok || $0.soft } }
+
+    public func jobStop(_ j: JobDef) -> String? {
+        if c.prison != nil { return "You can't apply for jobs from prison." }
+        if c.age < j.minAge { return "You must be \(j.minAge) to apply." }
+        if c.retired { return "You're retired." }
+        if inSchool && !j.partTime { return "You can only take part-time jobs while you're in school." }
+        if inCollege {
+            let P = T("PROGRAMS")[c.ed.program ?? "university"]
+            if P["ft"].bool != false && !P["keepJob"].bool && !j.partTime { return "Full-time students can only take part-time jobs." }
+        }
+        if c.job?.id == j.id { return "You already have this job." }
+        if c.yr.applied.contains(j.id) { return "You already applied for this one this year." }
+        return nil
+    }
+
+    /// This year's job board (stable until your next birthday).
+    public func listings(partTime pt: Bool) -> [JobDef] {
+        if (pt ? c.yr.ptl : c.yr.list) == nil {
+            var open = jobs.filter { $0.minAge <= c.age && $0.id != c.job?.id && $0.partTime == pt && $0.sector != "military" && $0.sector != "special" }
+            if open.count > 1 { for i in stride(from: open.count - 1, to: 0, by: -1) { let k = ri(0, i); open.swapAt(i, k) } }
+            let ids = open.prefix(pt ? 12 : 10).sorted { $0.salary > $1.salary }.map { $0.id }
+            if pt { c.yr.ptl = ids } else { c.yr.list = ids }
+        }
+        return (pt ? c.yr.ptl! : c.yr.list!).compactMap { id in jobs.first { $0.id == id } }.filter { $0.id != c.job?.id }
+    }
+    public var milJobs: [JobDef] { jobs.filter { $0.sector == "military" } }
+    public func careersIn(_ sec: String) -> [JobDef] {
+        jobs.filter { $0.sector == sec && $0.minAge <= c.age + (c.age < 18 ? 0 : 100) && (c.age >= 18 || $0.partTime) }.sorted { $0.salary > $1.salary }
+    }
+
+    func rejectLine(_ j: JobDef, _ miss: [ReqLine]?, _ emp: String) -> String {
+        let k = miss?.first?.kind ?? "soft"; let RJ = T("REJECT")
+        if j.sector == "special" { return fill(pickS(RJ["audition"].strings), emp) }
+        let pool: [String]
+        if k == "record" { pool = RJ["record"].strings } else if k == "exp" { pool = RJ["exp"].strings }
+        else if k == "fit" || (k == "qual" && j.sector == "public") { pool = RJ["safety"].strings }
+        else if k == "soft" { pool = RJ["soft"].strings }
+        else if j.sector == "medical" && ch(0.7) { pool = RJ["medical"].strings }
+        else if j.sector == "legal" && ch(0.7) { pool = RJ["legal"].strings }
+        else if j.sector == "finance" && ch(0.5) { pool = RJ["finance"].strings }
+        else { pool = RJ["generic"].strings }
+        return fill(pickS(pool), emp)
+    }
+
+    public func applyJob(_ id: String) -> Result {
+        guard let j = jobs.first(where: { $0.id == id }) else { return NO("Pick a job.") }
+        if let stop = jobStop(j) { return NO(stop) }
+        return act(0) {
+            c.yr.applied.append(j.id)
+            let emp = pickS(T("EMP")[j.emp].strings.isEmpty ? ["the company"] : T("EMP")[j.emp].strings), title = j.titles[0]
+            let miss = jobReqs(j).filter { $0.hard && !$0.ok }
+            func reject(_ text: String, _ why: String?) -> Result {
+                add("mood", -3)
+                let m = "You applied to be \(Fmt.aOrAn(title)) \(title.lowercased()) at \(emp). \(text)"
+                return R(m, modal: Modal(kicker: nil, title: "Rejected", body: "You applied for the position of \(title).\n\n\(text)" + (why != nil ? "\n\nYou were missing: \(why!)." : ""), tone: "no", bars: [], money: 0))
+            }
+            if !miss.isEmpty { return reject(rejectLine(j, miss, emp), miss.map { $0.text }.joined(separator: "; ")) }
+            var p = 0.4 + Double(c.st.smarts - j.minSmarts) / 100 + Double(c.st.charm - j.minCharm) / 150
+            if c.st.smarts < j.minSmarts || c.st.charm < j.minCharm { p *= 0.3 }
+            if c.record > 0 { p -= 0.08 * Double(min(3, c.record)) }
+            if homeKind == "none" { p -= 0.15 }; if c.addict.alcohol > 60 { p -= 0.1 }; if (c.yr.rec ?? []).contains(j.id) { p += 0.2 }
+            p = min(0.95, max(0.03, p))
+            if !ch(p) { return reject(rejectLine(j, nil, emp), nil) }
+            let old = c.job
+            c.job = Job(id: j.id, titles: j.titles, partTime: j.partTime, salary: j.salary * ri(92, 108) / 100, emp: emp, sector: j.sector, grants: j.grants, vol: j.vol ?? false, mult: j.mult ?? 1.3, promo: j.promo ?? 0.35, danger: j.danger)
+            c.retired = false; s.jobsHeld += 1; add("mood", 6); glow(3)
+            let m = (old != nil ? "You left your job as \(jobTitle(old!).lowercased()). " : "") + "You got hired as \(Fmt.aOrAn(title)) \(title.lowercased()) at \(emp)!"
+            return R(m, modal: Modal(kicker: nil, title: "Hired!", body: "\(emp) offered you the position of \(title).\n\nYour salary will be \(Fmt.money(c.job!.salary)) a year.", tone: "yes"))
+        }
+    }
+
+    // MARK: School programs
+    func progNeedOK(_ P: JSON) -> Bool {
+        let n = P["needs"]
+        if n["lvl"].string == "diploma" { return eduLevel >= 1 }
+        return c.ed.degrees.contains { $0.level >= 3 && $0.id != "rn" && (!n.has("fields") || n["fields"].strings.contains($0.field)) }
+    }
+    public func progReqs(_ k: String) -> [ReqLine] {
+        let P = T("PROGRAMS")[k], n = P["needs"]
+        var L = [ReqLine(kind: "qual", text: n["lvl"].string == "diploma" ? "High school diploma" : n.has("fields") ? "Bachelor's in \(Fmt.listOr(n["fields"].strings))" : "A bachelor's degree", ok: progNeedOK(P), hard: true)]
+        if P["clean"].bool { L.append(ReqLine(kind: "record", text: "Clean criminal record", ok: c.record == 0, hard: true)) }
+        if let f = P["fit"].intOpt { L.append(ReqLine(kind: "fit", text: "Fitness \(f)+", ok: c.fit >= f, hard: true)) }
+        if let m = P["minSmarts"].intOpt, m > 0 { L.append(ReqLine(kind: "smarts", text: "Smarts \(m)+ for good admission odds", ok: c.st.smarts >= m, soft: true)) }
+        return L
+    }
+    public func progStop(_ k: String) -> String? {
+        let P = T("PROGRAMS")[k]
+        if c.prison != nil { return "You can't enroll from prison." }
+        if inSchool { return "Finish high school first." }
+        if inCollege { return "You're already enrolled somewhere." }
+        if c.age < 17 { return "You must be 17 to enroll." }
+        if c.ed.stage != "finished" { return "You can't enroll right now." }
+        if hasDeg(P["degree"].string) { return "You already have this degree." }
+        if k == "university" && c.ed.degrees.contains(where: { $0.level >= 3 }) { return "You already have a bachelor's degree." }
+        return nil
+    }
+    public func enrollProgram(_ k: String, major: String?) -> Result {
+        let P = T("PROGRAMS")[k]; if P.isNull { return NO("Pick a program.") }
+        if let stop = progStop(k) { return NO(stop) }
+        if P["major"].bool && !T("MAJORS").strings.contains(major ?? "") { return NO("Pick a major.") }
+        return act(0) {
+            let school = pickS(P["schools"].strings), title = P["name"].string
+            func reject(_ t: String, _ why: String?) -> Result {
+                add("mood", -4)
+                return R("You applied to \(school). \(t)", modal: Modal(kicker: nil, title: "Rejected", body: "You applied to \(school) for \(title.lowercased()).\n\n\(t)" + (why != nil ? "\n\nYou were missing: \(why!)." : ""), tone: "no", bars: [], money: 0))
+            }
+            let missP = progReqs(k).filter { $0.hard && !$0.ok }
+            if !progNeedOK(P) || !missP.isEmpty { return reject(fill(pickS(T("ADMIT_NO")["generic"].strings), school), missP.map { $0.text }.joined(separator: "; ")) }
+            let ms = P["minSmarts"].int
+            let p = ms > 0 ? min(0.95, max(0.04, 0.5 + Double(c.st.smarts - ms) / 70 + Double(c.ed.grades - 60) / 300)) : 1
+            if !ch(p) { return reject(fill(pickS(T("ADMIT_NO")["soft"].strings), school), nil) }
+            let top = highestDegree
+            c.ed.stage = "college"; c.ed.program = k; c.ed.school = school; c.ed.years = P["years"].int; c.ed.year = 0; c.ed.grades = max(50, c.ed.grades)
+            c.ed.major = P["field"].stringOpt ?? (P["sameField"].bool && top != nil ? top!.field : major)
+            var extra = ""
+            if !P["keepJob"].bool, let j = c.job, !j.partTime { extra = " You left your job as \(jobTitle(j).lowercased()) to study full-time."; c.job = nil }
+            let tui = Fmt.money(P["tuition"].int)
+            let cost = P["parents"].bool ? (c.wealth == "rich" ? "Your parents are covering tuition." : c.wealth == "middle" ? "Your parents are covering half of the tuition." : "Tuition is \(tui) a year.") : "Tuition is \(tui) a year. Student loans will fill any gap."
+            add("mood", 6); glow(3)
+            return R("You were accepted to \(school) and enrolled in \(P["name"].string.lowercased()).\(extra)", modal: Modal(kicker: nil, title: "Accepted!", body: "\(school) accepted you into \(P["name"].string.lowercased())\(c.ed.major != nil && P["major"].bool ? " (\(c.ed.major!))" : "").\n\n\(cost)", tone: "yes"))
+        }
+    }
+
+    // MARK: Licenses
+    func barExam() -> Result {
+        if !hasDeg("jd") { return NO("You need a law degree to sit for the bar exam.") }
+        if c.lic["law"] == true { return NO("You already passed the bar.") }
+        if c.yr.bar { return NO("You've already taken the exam this year.") }
+        if c.money < 1000 { return NO("The exam costs $1,000.") }
+        return act(20) {
+            c.yr.bar = true; c.money -= 1000
+            if ch(min(0.9, 0.4 + Double(c.st.smarts) / 200)) { c.lic["law"] = true; add("mood", 10); glow(5); return R("You passed the bar exam! You're officially a licensed attorney.") }
+            add("mood", -6); return R("You failed the bar exam. You can retake it next year.")
+        }
+    }
+    func pilotLicense() -> Result {
+        if c.age < 18 { return NO("You must be 18.") }
+        if c.lic["pilot"] == true { return NO("You already have your pilot's license.") }
+        if !c.ed.diploma && c.ed.degrees.isEmpty { return NO("You need a high school diploma first.") }
+        if c.yr.pilot { return NO("You've already tried this year.") }
+        if c.money < 12000 { return NO("Flight training costs $12,000.") }
+        return act(15) {
+            c.yr.pilot = true; c.money -= 12000
+            if ch(0.55 + Double(c.st.smarts) / 300) { c.lic["pilot"] = true; add("mood", 8); glow(4); return R("You passed your flight test and earned your pilot's license!") }
+            add("mood", -4); return R("You flunked your flight test. The instructor looked pale.")
+        }
+    }
+
+    // MARK: Misc activities
+    func salon(_ kind: String) -> Result {
+        let tbl: [String: (String, Int, Int, Int, Int, String)] = [
+            "cut": ("Haircut", 60, 3, 0, 2, "You got a fresh haircut and the mirror approved."), "facial": ("Facial", 120, 4, 5, 2, "You got a facial. Your skin has never been this happy."),
+            "massage": ("Massage", 150, 1, 14, 3, "You got a long massage and forgot your name."), "spa": ("Spa day", 500, 6, 20, 5, "You spent a whole day at the spa. You're a new person.")]
+        guard let S2 = tbl[kind] else { return NO("Pick a treatment.") }
+        let cost = c.age >= 18 ? S2.1 : 0
+        if c.money < cost { return NO("That costs \(Fmt.money(cost)).") }
+        c.money -= cost; c.fresh = min(10, c.fresh + S2.2); calm(S2.3); add("mood", S2.4); glow(1)
+        return R(S2.5)
+    }
+    func outdoor(_ kind: String) -> Result {
+        let tbl: [String: (String, Int, (Int, Int), Int, Int)] = [
+            "hike": ("You hiked a mountain trail and the view was worth every step.", 0, (2, 4), 8, 2),
+            "camp": ("You camped under the stars and cooked beans on a fire.", 150, (1, 3), 10, 4),
+            "fish": ("You sat by the lake and caught one fish. It was small. You were proud.", 40, (0, 1), 14, 3)]
+        guard let O = tbl[kind] else { return NO("Pick something.") }
+        if c.age >= 18 && c.money < O.1 { return NO("That costs \(Fmt.money(O.1)).") }
+        if c.age >= 18 { c.money -= O.1 }
+        add("fitness", ri(O.2.0, O.2.1)); calm(O.3); add("mood", O.4)
+        if kind == "hike" && ch(0.03) { add("health", -3); return R("You twisted your ankle on the way down, but it was a good hike.") }
+        return R(O.0)
+    }
+    func plastic(_ kind: String) -> Result {
+        let X = T("SURGERIES")[kind]; if X.isNull { return NO("Pick a procedure.") }
+        if c.age < 18 { return NO("You must be 18.") }
+        if c.money < X["cost"].int { return NO("\(X["name"].string) costs \(Fmt.money(X["cost"].int)).") }
+        c.money -= X["cost"].int
+        if ch(X["risk"].double) { c.surgery = max(0, c.surgery - 4); add("charm", -8); add("health", -5); return R("Your \(X["name"].string.lowercased()) went badly wrong. You look worse, and it hurt.") }
+        c.surgery += X["gain"].int; add("charm", X["gain"].int / 2); glow(3)
+        return R("You had \(X["name"].string.lowercased()). You love the results.")
+    }
+    func gamble(_ game: String, _ betIn: Int?) -> Result {
+        let G = T("GAMES")[game]; if G.isNull { return NO("Pick a game.") }
+        if c.age < 18 { return NO("You must be 18 to gamble.") }
+        let bet = betIn ?? max(0, c.money)
+        if bet <= 0 || c.money < bet { return NO("You don't have that much cash.") }
+        c.addict.gambling = clamp(c.addict.gambling + (Double(bet) >= Double(c.money) * 0.5 ? 12 : 6))
+        let win = ch(G["p"].double), prize = jsRound(Double(bet) * G["pay"].double)
+        c.money += win ? prize : -bet; add("mood", win ? 4 : -4); if c.addict.gambling > 60 { add("stress", 5) }
+        return R(win ? "You bet \(Fmt.money(bet)) \(G["verb"].string) and won \(Fmt.money(prize))!" : "You bet \(Fmt.money(bet)) \(G["verb"].string) and lost it all.")
+    }
+    func sweepstakes() -> Result {
+        if c.age < 18 { return NO("You must be 18.") }
+        if c.yr.sweeps { return NO("You already entered this year.") }
+        c.yr.sweeps = true
+        if ch(1.0 / 1500) { c.money += 25000; add("mood", 12); return R("You won the sweepstakes: \(Fmt.money(25000))!") }
+        return R("You entered a sweepstakes. No luck, but it was free.")
+    }
+    func shop(_ k: String) -> Result {
+        let X = T("SHOP")[k]; if X.isNull { return NO("Pick something.") }
+        if c.age < 13 { return NO("You're too young to shop alone.") }
+        let cost = c.age < 18 ? jsRound(Double(X["cost"].int) / 8) : X["cost"].int
+        if c.money < cost { return NO("That costs \(Fmt.money(cost)).") }
+        c.money -= cost; add("mood", X["mood"].int); glow(2)
+        if X["fresh"].int > 0 { c.fresh = min(10, c.fresh + X["fresh"].int) }
+        if c.items.count < 30 { c.items.append(Item(id: k, name: X["name"].string, cost: cost, bought: c.age)) }
+        return R("You bought \(X["name"].string.lowercased()) for \(Fmt.money(cost)).")
+    }
+    public func sellItem(_ i: Int) -> Result {
+        guard i >= 0, i < c.items.count else { return NO("Pick an item.") }
+        let it = c.items[i], v = itemValue(it); c.items.remove(at: i); c.money += v
+        return R("You sold your \(it.name.lowercased()) for \(Fmt.money(v)).")
+    }
+    func adoptChild() -> Result {
+        if c.age < 21 { return NO("You must be 21 to adopt.") }
+        if ppl("child").count >= 6 { return NO("Your house is full!") }
+        if c.money < 15000 { return NO("Adoption costs about $15,000.") }
+        if c.yr.baby { return NO("Give it a year.") }
+        c.yr.baby = true; c.money -= 15000
+        if !ch(0.65) { return R("Your adoption application is still pending. The agency said to check back.") }
+        let b = mkPerson("child", nil, ri(0, 5), c.last, ri(65, 90)); c.people.append(b); add("mood", 12); glow(8)
+        return R("You adopted \(b.first), a \(b.age)-year-old \(b.g == "male" ? "boy" : "girl")!")
+    }
+    func fertility() -> Result {
+        if c.age < 20 || c.age > 48 { return NO("The clinic can't help at your age.") }
+        if c.money < 8000 { return NO("A fertility treatment costs $8,000.") }
+        if c.yr.baby { return NO("Give it a year.") }
+        if ppl("child").count >= 6 { return NO("Your house is full!") }
+        c.yr.baby = true; c.money -= 8000
+        if !ch(max(0.15, 0.65 - Double(max(0, c.age - 33)) * 0.03)) { return R("The treatment didn't work this time. The doctors say to keep trying.") }
+        let b = mkPerson("child", nil, 0, c.last, ri(80, 100)); c.people.append(b); add("mood", 12); glow(8)
+        return R("The clinic's treatment worked. You welcomed a baby \(b.g == "male" ? "son" : "daughter"), \(b.first)!")
+    }
+}

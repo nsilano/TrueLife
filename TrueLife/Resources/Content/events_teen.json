@@ -10,7 +10,9 @@
      "mood": -4,
      "charm": -1
     }
-   }
+   },
+   "title": "Voice Crack",
+   "cat": "School"
   },
   {
    "id": "t_acne",
@@ -24,7 +26,9 @@
      "mood": -3,
      "charm": -2
     }
-   }
+   },
+   "title": "Breakout",
+   "cat": "Health"
   },
   {
    "id": "t_growth_spurt",
@@ -37,7 +41,9 @@
      "health": 3,
      "charm": 2
     }
-   }
+   },
+   "title": "Growth Spurt",
+   "cat": "Life"
   },
   {
    "id": "t_crush",
@@ -49,7 +55,9 @@
      "mood": 3,
      "energy": -5
     }
-   }
+   },
+   "title": "Big Crush",
+   "cat": "Love"
   },
   {
    "id": "t_school_dance",
@@ -88,7 +96,9 @@
       }
      }
     }
-   ]
+   ],
+   "title": "School Dance",
+   "cat": "Love"
   },
   {
    "id": "t_party",
@@ -125,7 +135,9 @@
       }
      }
     }
-   ]
+   ],
+   "title": "Parents Out of Town",
+   "cat": "Peer Pressure"
   },
   {
    "id": "t_learners_permit",
@@ -137,7 +149,9 @@
     "stats": {
      "mood": 4
     }
-   }
+   },
+   "title": "Learner's Permit",
+   "cat": "Vehicle"
   },
   {
    "id": "t_drivers_test",
@@ -152,7 +166,8 @@
      "effects": {
       "stats": {
        "mood": 8
-      }
+      },
+      "license": true
      },
      "chance": 0.7,
      "failResult": "You failed your driving test after a rough parallel park.",
@@ -171,7 +186,12 @@
       }
      }
     }
-   ]
+   ],
+   "requires": {
+    "license": false
+   },
+   "title": "Driving Test",
+   "cat": "Vehicle"
   },
   {
    "id": "t_sports_team",
@@ -205,7 +225,9 @@
      "text": "Not my thing",
      "result": "You passed on trying out for the team."
     }
-   ]
+   ],
+   "title": "Team Tryouts",
+   "cat": "School"
   },
   {
    "id": "t_band",
@@ -220,7 +242,9 @@
      "mood": 5,
      "charm": 2
     }
-   }
+   },
+   "title": "Garage Band",
+   "cat": "Friends"
   },
   {
    "id": "t_social_media",
@@ -232,7 +256,9 @@
      "charm": 3,
      "mood": 4
     }
-   }
+   },
+   "title": "Gone Viral",
+   "cat": "Social"
   },
   {
    "id": "t_embarrassing_photo",
@@ -246,7 +272,9 @@
     "stats": {
      "mood": -4
     }
-   }
+   },
+   "title": "Baby Photos",
+   "cat": "Family"
   },
   {
    "id": "t_curfew",
@@ -260,7 +288,9 @@
     "stats": {
      "mood": -4
     }
-   }
+   },
+   "title": "Grounded",
+   "cat": "Family"
   },
   {
    "id": "t_test_scores",
@@ -280,7 +310,9 @@
      "smarts": 3,
      "mood": 6
     }
-   }
+   },
+   "title": "Entrance Exam",
+   "cat": "School"
   },
   {
    "id": "t_failed_class",
@@ -298,7 +330,9 @@
     "stats": {
      "mood": -5
     }
-   }
+   },
+   "title": "Failed Class",
+   "cat": "School"
   },
   {
    "id": "t_vaping",
@@ -326,7 +360,9 @@
       }
      }
     }
-   ]
+   ],
+   "title": "Vape Offer",
+   "cat": "Peer Pressure"
   },
   {
    "id": "t_friend_drama",
@@ -340,7 +376,9 @@
     "stats": {
      "mood": -4
     }
-   }
+   },
+   "title": "Friend Drama",
+   "cat": "Friends"
   },
   {
    "id": "t_new_friend",
@@ -352,7 +390,9 @@
     "stats": {
      "mood": 5
     }
-   }
+   },
+   "title": "Club Friend",
+   "cat": "Friends"
   },
   {
    "id": "t_sibling_borrow",
@@ -366,7 +406,9 @@
     "stats": {
      "mood": -2
     }
-   }
+   },
+   "title": "Borrowed Hoodie",
+   "cat": "Family"
   },
   {
    "id": "t_mono",
@@ -380,7 +422,9 @@
      "health": -6,
      "energy": -20
     }
-   }
+   },
+   "title": "Mono",
+   "cat": "Health"
   },
   {
    "id": "t_debate",
@@ -400,7 +444,9 @@
      "charm": 3,
      "mood": 5
     }
-   }
+   },
+   "title": "Debate Champion",
+   "cat": "School"
   },
   {
    "id": "t_teacher_mentor",
@@ -416,7 +462,9 @@
      "mood": 5,
      "smarts": 2
     }
-   }
+   },
+   "title": "Teacher's Faith",
+   "cat": "School"
   },
   {
    "id": "t_cheat_exam",
@@ -461,7 +509,9 @@
       }
      }
     }
-   ]
+   ],
+   "title": "Exam Answers",
+   "cat": "School"
   },
   {
    "id": "t_lost_phone",
@@ -472,7 +522,9 @@
     "stats": {
      "mood": -4
     }
-   }
+   },
+   "title": "Lost Phone",
+   "cat": "Life"
   },
   {
    "id": "t_volunteer",
@@ -484,7 +536,9 @@
      "mood": 5,
      "charm": 2
     }
-   }
+   },
+   "title": "Animal Shelter",
+   "cat": "Life"
   },
   {
    "id": "t_sneak_out",
@@ -523,7 +577,9 @@
       }
      }
     }
-   ]
+   ],
+   "title": "Midnight Meteor",
+   "cat": "Peer Pressure"
   },
   {
    "id": "t_first_kiss",
@@ -536,7 +592,9 @@
      "mood": 8,
      "charm": 2
     }
-   }
+   },
+   "title": "First Kiss",
+   "cat": "Love"
   }
  ]
 }

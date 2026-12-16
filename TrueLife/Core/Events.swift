@@ -1,0 +1,216 @@
+import Foundation
+
+extension Game {
+    // MARK: Rolling events
+    func rollEvents() {
+        let count = wpick([1, 2, 3, 4]) { [30.0, 40.0, 20.0, 10.0][$0 - 1] } ?? 1
+        var pool = events.filter { eligible($0) }
+        for _ in 0..<count {
+            if !c.alive { return }
+            let e = wpick(pool.map { Optional($0) } + [nil]) { $0 != nil ? ($0!.weight ?? 1) : 3 } ?? nil
+            guard let ev = e else { continue }
+            pool.removeAll { $0.id == ev.id }
+            if let ch = ev.choices, !ch.isEmpty { if s.pending != nil { continue }; present(ev) } else { happen(ev) }
+        }
+    }
+
+    func eligible(_ e: LifeEvent) -> Bool {
+        if c.age < e.minAge || c.age > e.maxAge { return false }
+        if (e.prison ?? false) != (c.prison != nil) { return false }
+        if e.once == true && s.seen[e.id] == true { return false }
+        if let last = s.lastAge[e.id], c.age - last < (e.cooldown ?? 6) { return false }
+        if !meets(e.requires) { return false }
+        for t in tokensOf(e) where !canBind(t) { return false }
+        let fx = e.effects
+        if let ac = fx?.addCondition, hasCond(ac) { return false }
+        if fx?.addSibling == true {
+            guard let m = ppl("mother").first, m.age <= 44, !ppl("father").isEmpty else { return false }
+        }
+        if fx?.addFriend == true && ppl("friend").count >= 8 { return false }
+        return true
+    }
+
+    func meets(_ r: Requirements?) -> Bool {
+        guard let r = r else { return true }
+        func val(_ k: String) -> Int { k == "fitness" ? c.fit : k == "stress" ? c.stress : k == "karma" ? c.karma : c.st[k] }
+        for (k, v) in r.minStats ?? [:] where val(k) < v { return false }
+        for (k, v) in r.maxStats ?? [:] where val(k) > v { return false }
+        if let g = r.gender, g != c.g { return false }
+        func B(_ v: Bool?, _ x: Bool) -> Bool { v == nil || v! == x }
+        if !B(r.hasJob, c.job != nil) || !B(r.inSchool, inSchool) || !B(r.inCollege, inCollege) || !B(r.hasPartner, partner != nil) { return false }
+        if !B(r.married, partner?.rel == "spouse") || !B(r.hasDegree, c.ed.degree != nil) || !B(r.retired, c.retired) || !B(r.hasRecord, c.record > 0) { return false }
+        if !B(r.smokes, c.habits.smoke) || !B(r.heavyDrinker, c.habits.drink == "heavy") || !B(r.hasCar, c.car != nil) || !B(r.license, c.license) || !B(r.hasPet, !pets.isEmpty) { return false }
+        if let h = r.home, homeKind != h { return false }
+        if let w = r.wealth, c.wealth != w { return false }
+        if let m = r.minMoney, c.money < m { return false }
+        if let m = r.maxMoney, c.money > m { return false }
+        if let x = r.hasCondition, !hasCond(x) { return false }
+        if let x = r.lacksCondition, hasCond(x) { return false }
+        return true
+    }
+
+    // MARK: Placeholders: {name} {city} {mother} {father} {parent} {sibling} {friend} {partner} {child} {pet} {job} {car} {stranger}
+    func tokensIn(_ text: String) -> [String] {
+        var out: [String] = []; var cur: String? = nil
+        for ch in text {
+            if ch == "{" { cur = "" }
+            else if ch == "}" { if let t = cur, !t.isEmpty { out.append(t) }; cur = nil }
+            else if cur != nil { if ch.isLetter || ch.isNumber || ch == "_" { cur!.append(ch) } else { cur = nil } }
+        }
+        return out
+    }
+    func tokensOf(_ e: LifeEvent) -> Set<String> {
+        var t = [e.text]
+        for c in e.choices ?? [] { t.append(c.text); t.append(c.result); t.append(c.failResult ?? "") }
+        return Set(t.flatMap { tokensIn($0) })
+    }
+    static let personTok: Set<String> = ["mother", "father", "sibling", "friend", "child", "pet"]
+    func canBind(_ t: String) -> Bool {
+        switch t {
+        case "name", "city", "stranger": return true
+        case "job": return c.job != nil
+        case "partner": return partner != nil
+        case "parent": return !parents.isEmpty
+        case "car": return c.car != nil
+        default: return Game.personTok.contains(t) ? !ppl(t).isEmpty : false
+        }
+    }
+    func bind(_ tokens: Set<String>) -> (ids: [String: String], words: [String: String], roles: [String: String]) {
+        var ids: [String: String] = [:], words: [String: String] = [:], roles: [String: String] = [:]
+        for t in tokens.sorted() {
+            switch t {
+            case "name": words[t] = c.first
+            case "city": words[t] = c.city
+            case "job": words[t] = c.job.map { jobTitle($0).lowercased() } ?? "job"
+            case "car": words[t] = c.car?.name.lowercased() ?? "car"
+            case "stranger": words[t] = fname(ch(0.5) ? "male" : "female")
+            default:
+                let cand: [Person] = t == "partner" ? (partner.map { [$0] } ?? []) : t == "parent" ? parents : Game.personTok.contains(t) ? ppl(t) : []
+                if let p = pick(cand) {
+                    ids[t] = p.id; words[t] = p.first
+                    roles[t] = (p.rel == "pet" ? (p.species ?? "pet") : relLabel(p)).lowercased()
+                }
+            }
+        }
+        return (ids, words, roles)
+    }
+
+    /// Fills in placeholders. With `label`, the first mention of a person reads
+    /// "your mother Dana" so it's clear who they are.
+    func render(_ str: String, _ words: [String: String], _ roles: [String: String] = [:], label: Bool = false) -> String {
+        var out = "", orig = "", used = Set<String>()
+        let chars = Array(str); var i = 0
+        func prefixMatchesPossessive(_ pre: String) -> Bool {
+            let tail = String(pre.suffix(14)).lowercased()
+            for w in ["your", "my", "our"] where tail.contains(w) {
+                if let r = tail.range(of: w, options: .backwards) {
+                    let rest = tail[r.upperBound...]
+                    if rest.first == " " || rest.first == "\u{a0}" {
+                        let after = rest.drop(while: { $0 == " " })
+                        let word = after.prefix(while: { $0.isLetter || $0.isNumber })
+                        if after.dropFirst(word.count).allSatisfy({ $0 == " " }) { return true }
+                    }
+                }
+            }
+            return false
+        }
+        while i < chars.count {
+            if chars[i] == "{", let close = chars[(i + 1)...].firstIndex(of: "}") {
+                let key = String(chars[(i + 1)..<close])
+                if !key.isEmpty, key.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "_" }) {
+                    let lit = "{" + key + "}"
+                    if let n = words[key] {
+                        if label, let role = roles[key], !used.contains(key) {
+                            used.insert(key)
+                            if prefixMatchesPossessive(orig) { out += n }
+                            else {
+                                let start = orig.isEmpty || (orig.last == " " && orig.reversed().first(where: { $0 != " " }).map { ".!?".contains($0) } == true)
+                                let t = "your \(role) \(n)"
+                                out += start ? Fmt.cap(t) : t
+                            }
+                        } else { out += n }
+                    } else { out += lit }
+                    orig += lit; i = close + 1; continue
+                }
+            }
+            out.append(chars[i]); orig.append(chars[i]); i += 1
+        }
+        return out
+    }
+
+    // MARK: Happen / present / choose
+    func happen(_ e: LifeEvent) {
+        s.seen[e.id] = true; s.lastAge[e.id] = c.age
+        let b = bind(tokensOf(e)); let before = c
+        if let fx = e.effects { apply(fx, b.ids) }
+        write(render(e.text, b.words, b.roles, label: true), diff(before, c), age: before.age)
+        if let d = e.effects?.death { die(d) }
+    }
+
+    func present(_ e: LifeEvent) {
+        s.seen[e.id] = true; s.lastAge[e.id] = c.age
+        let b = bind(tokensOf(e))
+        let cs = (e.choices ?? []).enumerated().map { (i, x) in PChoice(id: i, text: render(x.text, b.words), ok: meets(x.requires)) }
+        s.pending = Pending(kind: "event", id: e.id, title: e.title ?? "Something happened", cat: e.cat ?? "Life",
+                            text: render(e.text, b.words, b.roles, label: true), choices: cs, ids: b.ids, words: b.words, roles: b.roles)
+    }
+
+    /// Answer the open popup.
+    public func choose(_ i: Int) {
+        guard let p = s.pending else { return }
+        s.pending = nil
+        if p.kind == "trial" { resolveTrial(p, i); return }
+        if p.kind == "meet" { resolveMeet(p, i); return }
+        guard let e = events.first(where: { $0.id == p.id }), let ch0 = e.choices, i < ch0.count, p.choices[i].ok else { return }
+        let x = ch0[i]
+        let worked = ch(x.chance ?? 1)
+        let fx = worked ? x.effects : x.failEffects
+        let text = worked ? x.result : (x.failResult ?? x.result)
+        let before = c
+        if let fx = fx { apply(fx, p.ids) }
+        write(render(text, p.words), diff(before, c))
+        if let d = fx?.death { die(d) }
+    }
+
+    func apply(_ fx: Effects, _ ids: [String: String]) {
+        for (k, v) in fx.stats ?? [:] { add(k, v) }
+        if let v = fx.stress { add("stress", v) }
+        if let v = fx.fitness { add("fitness", v) }
+        if let v = fx.karma { add("karma", v) }
+        if let v = fx.money { c.money += v }
+        for (t, d) in fx.relationship ?? [:] { for id in targets(t, ids) { closer(id, d) } }
+        if let a = fx.addCondition, !hasCond(a), T("CONDS").has(a) { c.conds.append(a) }
+        if let a = fx.cureCondition { c.conds.removeAll { $0 == a } }
+        if fx.addFriend == true { addFriend() }
+        if fx.addSibling == true { c.people.append(mkPerson("sibling", nil, 0, c.last, ri(55, 80))) }
+        if let g = fx.grades { c.ed.grades = clamp(c.ed.grades + g) }
+        if let p = fx.performance, c.job != nil { c.job!.perf = clamp(c.job!.perf + p) }
+        if fx.fired == true { c.job = nil }
+        if fx.breakUp == true, let p = partner { c.people.removeAll { $0.id == p.id } }
+        if fx.criminalRecord == true { c.record += 1 }
+        if fx.license == true { c.license = true }
+        if fx.wreckCar == true, c.car != nil { c.car = nil }
+        for (k, v) in fx.addict ?? [:] { c.addict[k] = clamp(c.addict[k] + v) }
+        if let l = fx.learn { learn(Double(l)) }
+        if let y = fx.prison { sendToPrison(y, fx.prisonFor ?? "your crimes") }
+        if let d = fx.prisonDelta, c.prison != nil { c.prison!.left = max(1, c.prison!.left + d); c.prison!.total += d }
+        if let b = fx.behave, c.prison != nil { c.prison!.behave = clamp(c.prison!.behave + b) }
+        if let bh = fx.buyHome, T("HOMES").has(bh.type), homeKind != "own" {
+            let pr = T("HOMES")[bh.type]["price"].int, loan = pr - bh.down
+            c.home = Home(type: bh.type, value: pr, mortgage: loan, pay: jsRound(Double(loan) * 0.0726))
+        }
+        if let ap = fx.addPet, T("PETS").has(ap), pets.count < 4 { c.people.append(mkPet(ap)) }
+        if fx.petDies == true, let id = ids["pet"], let i = c.people.firstIndex(where: { $0.id == id }), c.people[i].rel == "pet" { c.people[i].alive = false }
+    }
+
+    func targets(_ t: String, _ ids: [String: String]) -> [String] {
+        if let id = ids[t] { return [id] }
+        switch t {
+        case "parents": return parents.map { $0.id }
+        case "family": return alive.filter { isFamily($0.rel) || $0.rel == "spouse" }.map { $0.id }
+        case "partner": return partner.map { [$0.id] } ?? []
+        case "parent": return pick(parents).map { [$0.id] } ?? []
+        default: return pick(ppl(t)).map { [$0.id] } ?? []
+        }
+    }
+}

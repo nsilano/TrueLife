@@ -1,320 +1,360 @@
 import Foundation
 
-// MARK: - Stats
-
-public enum StatKind: String, Codable, CaseIterable, Identifiable {
-    case health, mood, smarts, charm, energy
-
-    public var id: String { rawValue }
-    public var label: String { rawValue.capitalized }
-}
-
-public struct Stats: Codable, Equatable {
-    public var health: Int
-    public var mood: Int
-    public var smarts: Int
-    public var charm: Int
-    public var energy: Int
-
-    public init(health: Int, mood: Int, smarts: Int, charm: Int, energy: Int) {
-        self.health = health
-        self.mood = mood
-        self.smarts = smarts
-        self.charm = charm
-        self.energy = energy
-    }
-
-    public subscript(kind: StatKind) -> Int {
-        get {
-            switch kind {
-            case .health: return health
-            case .mood: return mood
-            case .smarts: return smarts
-            case .charm: return charm
-            case .energy: return energy
-            }
-        }
-        set {
-            let v = min(100, max(0, newValue))
-            switch kind {
-            case .health: health = v
-            case .mood: mood = v
-            case .smarts: smarts = v
-            case .charm: charm = v
-            case .energy: energy = v
-            }
-        }
-    }
-}
-
 // MARK: - People
 
-public enum Gender: String, Codable, CaseIterable {
-    case male, female
-
-    public var childWord: String { self == .male ? "boy" : "girl" }
-}
-
-public enum Relation: String, Codable, CaseIterable {
-    case mother, father, sibling, partner, spouse, friend, child
-
-    public func label(for gender: Gender) -> String {
-        switch self {
-        case .mother: return "Mother"
-        case .father: return "Father"
-        case .sibling: return gender == .male ? "Brother" : "Sister"
-        case .partner: return gender == .male ? "Boyfriend" : "Girlfriend"
-        case .spouse: return gender == .male ? "Husband" : "Wife"
-        case .friend: return "Friend"
-        case .child: return gender == .male ? "Son" : "Daughter"
-        }
-    }
-
-    public var isFamily: Bool {
-        switch self {
-        case .mother, .father, .sibling, .child: return true
-        default: return false
-        }
-    }
-
-    public var isRomantic: Bool { self == .partner || self == .spouse }
-}
-
 public struct Person: Codable, Identifiable, Equatable {
-    public var id: UUID
-    public var firstName: String
-    public var lastName: String
-    public var gender: Gender
-    public var relation: Relation
+    public var id: String
+    public var first: String
+    public var last: String
+    public var g: String            // "male" | "female"
+    public var rel: String          // mother father sibling partner spouse friend child pet
     public var age: Int
-    /// 0...100 relationship meter.
-    public var closeness: Int
-    public var isAlive: Bool = true
-
-    public var fullName: String { "\(firstName) \(lastName)" }
-    public var relationLabel: String { relation.label(for: gender) }
+    public var close: Int
+    public var alive = true
+    public var looks: Int? = nil
+    public var smarts: Int? = nil
+    public var wealth: Int? = nil
+    public var crazy: Int? = nil
+    public var species: String? = nil
+    public var life: Int? = nil
+    public var occ: String? = nil
+    public var income: Int? = nil
+    public var liveIn: Bool? = nil
+    public var met: Int? = nil
+    public var talked: Int? = nil
 }
 
-// MARK: - Health conditions
+// MARK: - Character parts
 
-public struct Condition: Codable, Identifiable, Equatable {
+public struct Stats: Codable, Equatable {
+    public var health = 90, mood = 70, smarts = 50, charm = 50, energy = 100
+    public subscript(k: String) -> Int {
+        get { switch k { case "health": return health; case "mood": return mood; case "smarts": return smarts; case "charm": return charm; default: return energy } }
+        set { switch k { case "health": health = newValue; case "mood": mood = newValue; case "smarts": smarts = newValue; case "charm": charm = newValue; default: energy = newValue } }
+    }
+}
+
+public struct Degree: Codable, Equatable {
     public var id: String
     public var name: String
-    /// Health lost per year while you have it.
-    public var healthDrain: Int
-    public var moodDrain: Int
-    public var energyDrain: Int
-    /// Chance per year it goes away on its own.
-    public var naturalCure: Double
-    /// Chance a doctor visit clears it.
-    public var doctorCure: Double
-}
-
-// MARK: - Education
-
-public enum SchoolStage: String, Codable {
-    case none, elementary, middle, high, college, finished
-
-    public var label: String {
-        switch self {
-        case .none: return "Not in school"
-        case .elementary: return "Elementary School"
-        case .middle: return "Middle School"
-        case .high: return "High School"
-        case .college: return "College"
-        case .finished: return "Done with school"
-        }
-    }
+    public var field: String
+    public var level: Int
 }
 
 public struct Education: Codable, Equatable {
-    public var stage: SchoolStage = .none
-    /// 0...100 report-card meter.
-    public var grades: Int = 65
-    public var hasDiploma = false
+    public var stage = "none"
+    public var grades = 65
+    public var diploma = false
     public var degree: String? = nil
     public var major: String? = nil
-    public var collegeYear = 0
-    public var droppedOut = false
-
-    public var inSchool: Bool {
-        switch stage {
-        case .elementary, .middle, .high: return true
-        default: return false
-        }
-    }
+    public var year = 0
+    public var dropped = false
+    public var degrees: [Degree] = []
+    public var program: String? = nil
+    public var school: String? = nil
+    public var years = 4
 }
 
-// MARK: - Work
-
-public struct Job: Codable, Identifiable, Equatable {
-    public var id: String
-    /// Title ladder; promotions move one rung up.
-    public var titles: [String]
-    public var salary: Int
-    public var minAge: Int
-    public var minSmarts: Int
-    public var minCharm: Int
-    public var needsDiploma: Bool
-    public var needsDegree: Bool
-    /// If set, the degree must be in one of these majors.
-    public var majors: [String]?
-    public var partTime: Bool
-
-    public var title: String { titles.first ?? id }
-}
-
-public struct Employment: Codable, Equatable {
-    public var job: Job
-    public var level: Int
-    public var salary: Int
-    /// 0...100 performance meter.
-    public var performance: Int
+public struct Grant: Codable, Equatable {
+    public var lic: String
     public var years: Int
-    public var yearsAtLevel: Int
-    public var askedForPromotionThisYear = false
-
-    public var title: String { job.titles[min(level, job.titles.count - 1)] }
-    public var canPromote: Bool { level < job.titles.count - 1 }
+    public var text: String?
 }
 
-// MARK: - Log
-
-public struct LogEntry: Codable, Identifiable, Equatable {
-    public var id: UUID
-    public var text: String
-    /// Short muted summary of what changed, e.g. "+3 Smarts · −$50".
-    public var detail: String?
-
-    public init(text: String, detail: String? = nil) {
-        self.id = UUID()
-        self.text = text
-        self.detail = detail
-    }
+public struct Job: Codable, Equatable {
+    public var id: String
+    public var titles: [String]
+    public var partTime: Bool
+    public var level = 0
+    public var salary: Int
+    public var perf = 55
+    public var years = 0
+    public var yal = 0
+    public var asked = false
+    public var emp: String
+    public var sector: String
+    public var grants: Grant? = nil
+    public var vol = false
+    public var mult = 1.3
+    public var promo = 0.35
+    public var danger: Double? = nil
 }
 
-public struct LogYear: Codable, Identifiable, Equatable {
-    public var id: UUID
-    public var age: Int
-    public var entries: [LogEntry]
+/// A home you live in or a rental property.
+public struct Home: Codable, Equatable {
+    public var type: String
+    public var value = 0
+    public var mortgage = 0
+    public var pay = 0
+    public var name: String? = nil
+    public var addr: String? = nil
+    public var beds: Int? = nil
+    public var baths: Int? = nil
+    public var age: Int? = nil
+    public var cond: Int? = nil
+    public var bought: Int? = nil
+    public var liveIn = false
+    public static func simple(_ type: String) -> Home { Home(type: type) }
+}
 
-    public init(age: Int, entries: [LogEntry] = []) {
-        self.id = UUID()
-        self.age = age
-        self.entries = entries
+public struct Car: Codable, Equatable {
+    public var id: String
+    public var name: String
+    public var mood: Int
+    public var value: Int
+    public var cond: Int
+    public var tier: String? = nil
+    public var bought: Int? = nil
+}
+
+public struct GarageItem: Codable, Equatable {
+    public var kind: String
+    public var name: String
+    public var cls: String? = nil
+    public var cost: Int
+    public var value: Int
+    public var cond: Int
+    public var bought: Int
+    public var up: Double
+    public var fix: Int
+    public var dep: Double
+}
+
+public struct Item: Codable, Equatable {
+    public var id: String
+    public var name: String
+    public var cost: Int
+    public var bought: Int
+    public var hold: Bool? = nil
+    public var fine: Bool? = nil
+    public var fake: Bool? = nil
+    public var instr: Bool? = nil
+    public var bike: Bool? = nil
+    public var dep: Double? = nil
+}
+
+public struct Prison: Codable, Equatable {
+    public var total: Int
+    public var left: Int
+    public var served = 0
+    public var crime: String
+    public var behave = 50
+}
+
+public struct Habits: Codable, Equatable {
+    public var diet = "normal"
+    public var exercise = "none"
+    public var sleep = "normal"
+    public var smoke = false
+    public var drink = "none"
+}
+
+public struct Addictions: Codable, Equatable {
+    public var nicotine = 0, alcohol = 0, gambling = 0
+    public subscript(k: String) -> Int {
+        get { switch k { case "nicotine": return nicotine; case "alcohol": return alcohol; default: return gambling } }
+        set { switch k { case "nicotine": nicotine = newValue; case "alcohol": alcohol = newValue; default: gambling = newValue } }
     }
+    public static let keys = ["nicotine", "alcohol", "gambling"]
+}
+
+public struct FightRecord: Codable, Equatable { public var w = 0, l = 0, rank = 0, skill = 0, earn = 0 }
+public struct SocialStats: Codable, Equatable { public var followers = 0, posts = 0, yp = 0 }
+
+public struct FinRow: Codable, Equatable { public var name: String; public var amount: Int }
+public struct Finance: Codable, Equatable {
+    public var inc: [FinRow] = []
+    public var exp: [FinRow] = []
+    public var ret = 0, gross = 0, spent = 0
+}
+
+/// Things limited to once per year; reset every birthday.
+public struct YearFlags: Codable, Equatable {
+    public var applied: [String] = []
+    public var asked: [String] = []
+    public var baby = false
+    public var rested = false
+    public var lottery = 0
+    public var promo = false
+    public var sweeps = false
+    public var bar = false
+    public var pilot = false
+    public var gigs = 0
+    public var fights = 0
+    public var list: [String]? = nil
+    public var ptl: [String]? = nil
+    public var rec: [String]? = nil
 }
 
 // MARK: - Character
 
 public struct Character: Codable, Equatable {
-    public var firstName: String
-    public var lastName: String
-    public var gender: Gender
-    public var birthplace: String
-    public var age: Int
-    public var stats: Stats
-    public var money: Int
-    public var education = Education()
-    public var employment: Employment? = nil
+    public var first = ""
+    public var last = ""
+    public var g = "male"
+    public var orient = "straight"
+    public var city = ""
+    public var born = ""
+    public var country = "United States"
+    public var age = 0
+    public var st = Stats()
+    public var money = 0
+    public var ed = Education()
+    public var job: Job? = nil
     public var retired = false
     public var pension = 0
     public var people: [Person] = []
-    public var conditions: [Condition] = []
-    public var criminalRecord = 0
-    public var timesCaught = 0
-    public var isAlive = true
-    public var causeOfDeath: String? = nil
-    /// Per-year limits, cleared on every birthday.
-    public var thisYear = YearFlags()
-
-    public var fullName: String { "\(firstName) \(lastName)" }
-
-    public var initials: String {
-        "\(firstName.prefix(1))\(lastName.prefix(1))".uppercased()
-    }
-
-    /// Short occupation line for the header ("Student", "Barista", ...).
-    public var occupation: String {
-        if let e = employment, !e.job.partTime || !education.inSchool { return e.title }
-        if retired { return "Retired" }
-        switch education.stage {
-        case .elementary, .middle, .high, .college: return "Student"
-        default: break
-        }
-        if age < 5 { return age < 2 ? "Baby" : "Toddler" }
-        if let e = employment { return e.title }
-        return "Unemployed"
-    }
-
-    public var alivePeople: [Person] { people.filter { $0.isAlive } }
-
-    public func people(_ relation: Relation) -> [Person] {
-        alivePeople.filter { $0.relation == relation }
-    }
-
-    public var partner: Person? {
-        alivePeople.first { $0.relation.isRomantic }
-    }
-
-    public var parents: [Person] {
-        alivePeople.filter { $0.relation == .mother || $0.relation == .father }
-    }
-
-    public func has(condition id: String) -> Bool {
-        conditions.contains { $0.id == id }
-    }
+    public var conds: [String] = []
+    public var record = 0
+    public var caught = 0
+    public var alive = true
+    public var cause: String? = nil
+    public var yr = YearFlags()
+    public var fight = FightRecord()
+    public var social = SocialStats()
+    public var props: [Home] = []
+    public var garage: [GarageItem] = []
+    public var iq = 50
+    public var looks = 50
+    public var learn = 0.0
+    public var fit = 55
+    public var stress = 20
+    public var karma = 50
+    public var wealth = "middle"
+    public var surgery = 0
+    public var calm = 0
+    public var glow = 0
+    public var habits = Habits()
+    public var addict = Addictions()
+    public var smokeYears = 0
+    public var heavyYears = 0
+    public var home = Home.simple("parents")
+    public var car: Car? = nil
+    public var license = false
+    public var invest = 0
+    public var skills: [String: Int] = ["music": 0, "art": 0, "coding": 0, "cooking": 0, "sports": 0, "writing": 0]
+    public var prison: Prison? = nil
+    public var fugitive = false
+    public var finance: Finance? = nil
+    public var lic: [String: Bool] = [:]
+    public var exp: [String: Double] = [:]
+    public var loan = 0
+    public var fresh = 0
+    public var items: [Item] = []
+    public var bankrupt = 0
 }
 
-public struct YearFlags: Codable, Equatable {
-    public var appliedJobs: Set<String> = []
-    public var askedMoney: Set<UUID> = []
-    public var triedForBaby = false
-    public var triedDating = 0
-}
+// MARK: - Log
 
-// MARK: - Pending choice event
-
-public struct PendingChoice: Codable, Equatable, Identifiable {
-    public var id: UUID = UUID()
-    public var eventID: String
+public struct LogEntry: Codable, Equatable, Identifiable {
+    public var id = UUID()
     public var text: String
-    public var choices: [RenderedChoice]
-    /// Which person each placeholder ({friend}, {sibling}...) was bound to.
-    public var bindings: [String: UUID]
-    /// Text each placeholder was replaced with, so results read the same.
-    public var words: [String: String]
+    public var detail: String? = nil
+}
+public struct LogYear: Codable, Equatable, Identifiable {
+    public var id = UUID()
+    public var age: Int
+    public var e: [LogEntry] = []
 }
 
-public struct RenderedChoice: Codable, Equatable, Identifiable {
+// MARK: - Pending popups
+
+public struct PChoice: Codable, Equatable, Identifiable {
     public var id: Int
     public var text: String
-    public var enabled: Bool
+    public var ok = true
+    public var k: String? = nil
 }
 
-// MARK: - Whole save file
+public struct Pending: Codable, Equatable {
+    public var kind: String            // event | trial | meet
+    public var id: String? = nil
+    public var title: String = ""
+    public var cat: String = ""
+    public var text: String
+    public var choices: [PChoice]
+    public var ids: [String: String] = [:]
+    public var words: [String: String] = [:]
+    public var roles: [String: String] = [:]
+    // trial
+    public var crime: String? = nil
+    public var years: [Int]? = nil
+    public var lawyer: Int? = nil
+    // meet
+    public var type: String? = nil
+    public var person: Person? = nil
+}
 
-public struct GameState: Codable, Equatable {
-    public static let currentVersion = 1
+// MARK: - Market (shop stock, regenerated every year)
 
-    public var version = GameState.currentVersion
-    public var character: Character
+public struct Listing: Codable, Equatable, Identifiable {
+    public var id: String
+    public var name: String
+    public var price: Int
+    public var cond: Int
+    public var age: Int? = nil
+    public var miles: Int? = nil
+    public var mood: Int? = nil
+    public var tier: String? = nil
+    public var type: String? = nil
+    public var addr: String? = nil
+    public var beds: Int? = nil
+    public var baths: Int? = nil
+    public var cls: String? = nil
+}
+
+public struct Market: Codable, Equatable {
+    public var yr: Int
+    public var L: [String: [Listing]] = [:]
+}
+
+// MARK: - Whole save
+
+public struct State: Codable, Equatable {
+    public static let version = 3
+    public var v = State.version
+    public var fav: [String] = ["s:licenses", "g:mindbody", "g:pets", "g:salon", "g:vacation"]
+    public var rng: Mulberry
+    public var nid = 1
     public var log: [LogYear] = []
-    public var pending: PendingChoice? = nil
-    public var seenEvents: Set<String> = []
-    /// Age at which each event last happened, for repeat cooldowns.
-    public var lastSeenAge: [String: Int] = [:]
-    public var rng: SplitMix64
-    /// Seed this life started from.
-    public var seed: UInt64
-    /// Counters for the end-of-life summary.
+    public var pending: Pending? = nil
+    public var seen: [String: Bool] = [:]
+    public var lastAge: [String: Int] = [:]
     public var friendsMade = 0
     public var jobsHeld = 0
-    public var peakMoney = 0
+    public var peak = 0
+    public var peakNet = 0
+    public var yearsInPrison = 0
+    public var market: Market? = nil
+    public var c = Character()
+}
 
-    public init(character: Character, seed: UInt64) {
-        self.character = character
-        self.seed = seed
-        self.rng = SplitMix64(seed: seed)
-    }
+// MARK: - Action results
+
+public struct ModalBar: Equatable, Identifiable {
+    public var id: String { label }
+    public var label: String
+    public var value: Int
+    public var delta: Int
+    public var inverted = false
+}
+
+public struct Modal: Equatable {
+    public var kicker: String?
+    public var title: String
+    public var body: String
+    public var tone: String        // "yes" | "no" | ""
+    public var bars: [ModalBar] = []
+    public var money = 0
+}
+
+/// What an action returns. `ok == false` means nothing happened.
+public struct Result: Equatable {
+    public var m: String
+    public var ok = true
+    public var modal: Modal? = nil
+    public var title: String? = nil
+    public var tone: String? = nil
+    public var logged = false
+    public static func no(_ m: String) -> Result { Result(m: m, ok: false) }
 }

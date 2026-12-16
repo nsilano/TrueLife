@@ -7,9 +7,7 @@ import PackageDescription
 let package = Package(
     name: "LifeSimCore",
     platforms: [.macOS(.v14), .iOS(.v17)],
-    products: [
-        .library(name: "LifeSimCore", targets: ["LifeSimCore"]),
-    ],
+    products: [.library(name: "LifeSimCore", targets: ["LifeSimCore"])],
     targets: [
         .target(name: "LifeSimCore", path: "TrueLife/Core"),
         .testTarget(name: "LifeSimCoreTests", dependencies: ["LifeSimCore"], path: "Tests/LifeSimCoreTests"),

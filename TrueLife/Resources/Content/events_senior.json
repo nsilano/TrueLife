@@ -13,75 +13,9 @@
     "stats": {
      "mood": 10
     }
-   }
-  },
-  {
-   "id": "s_arthritis",
-   "text": "Your knees started predicting the weather.",
-   "minAge": 60,
-   "maxAge": 110,
-   "weight": 0.6,
-   "effects": {
-    "addCondition": "arthritis",
-    "stats": {
-     "health": -3,
-     "mood": -2
-    }
-   }
-  },
-  {
-   "id": "s_heart",
-   "text": "You had chest pains and the doctor found heart disease.",
-   "minAge": 60,
-   "maxAge": 110,
-   "weight": 0.12,
-   "effects": {
-    "addCondition": "heart_disease",
-    "stats": {
-     "health": -8,
-     "mood": -6
-    }
-   }
-  },
-  {
-   "id": "s_diabetes",
-   "text": "Your doctor diagnosed you with type 2 diabetes.",
-   "minAge": 55,
-   "maxAge": 110,
-   "weight": 0.15,
-   "effects": {
-    "addCondition": "diabetes",
-    "stats": {
-     "health": -4
-    }
-   }
-  },
-  {
-   "id": "s_cancer",
-   "text": "A routine scan found cancer.",
-   "minAge": 55,
-   "maxAge": 110,
-   "weight": 0.07,
-   "effects": {
-    "addCondition": "cancer",
-    "stats": {
-     "health": -10,
-     "mood": -12
-    }
-   }
-  },
-  {
-   "id": "s_pneumonia",
-   "text": "A bad cough turned into pneumonia.",
-   "minAge": 65,
-   "maxAge": 110,
-   "weight": 0.15,
-   "effects": {
-    "addCondition": "pneumonia",
-    "stats": {
-     "health": -8
-    }
-   }
+   },
+   "title": "Grandchild",
+   "cat": "Family"
   },
   {
    "id": "s_fall",
@@ -94,7 +28,9 @@
      "health": -7,
      "mood": -4
     }
-   }
+   },
+   "title": "Bathroom Fall",
+   "cat": "Health"
   },
   {
    "id": "s_book_club",
@@ -107,7 +43,9 @@
      "mood": 5,
      "smarts": 1
     }
-   }
+   },
+   "title": "Book Club",
+   "cat": "Friends"
   },
   {
    "id": "s_garden",
@@ -119,7 +57,9 @@
      "mood": 5,
      "health": 1
     }
-   }
+   },
+   "title": "Tomato Harvest",
+   "cat": "Life"
   },
   {
    "id": "s_scam_call",
@@ -150,7 +90,9 @@
       "minMoney": 2000
      }
     }
-   ]
+   ],
+   "title": "Bank Impersonator",
+   "cat": "Money"
   },
   {
    "id": "s_cruise",
@@ -176,7 +118,9 @@
      "text": "Stay home",
      "result": "You stayed home and watched travel shows instead."
     }
-   ]
+   ],
+   "title": "Cruise Pitch",
+   "cat": "Money"
   },
   {
    "id": "s_tech",
@@ -191,7 +135,9 @@
      "smarts": 1,
      "mood": 2
     }
-   }
+   },
+   "title": "Video Call Lesson",
+   "cat": "Family"
   },
   {
    "id": "s_memory",
@@ -203,7 +149,9 @@
      "smarts": -2,
      "mood": -2
     }
-   }
+   },
+   "title": "Forgetful",
+   "cat": "Health"
   },
   {
    "id": "s_old_friend",
@@ -214,7 +162,9 @@
     "stats": {
      "mood": 7
     }
-   }
+   },
+   "title": "Old Friend Calls",
+   "cat": "Friends"
   },
   {
    "id": "s_volunteer",
@@ -229,7 +179,9 @@
      "mood": 6,
      "smarts": 1
     }
-   }
+   },
+   "title": "Library Volunteer",
+   "cat": "Life"
   },
   {
    "id": "s_birthday",
@@ -243,7 +195,9 @@
     "stats": {
      "mood": 9
     }
-   }
+   },
+   "title": "Surprise Party",
+   "cat": "Family"
   },
   {
    "id": "s_will",
@@ -269,7 +223,9 @@
      "text": "Put it off",
      "result": "You decided you'll get to it later."
     }
-   ]
+   ],
+   "title": "Writing a Will",
+   "cat": "Money"
   },
   {
    "id": "s_centenarian",
@@ -281,7 +237,9 @@
     "stats": {
      "mood": 15
     }
-   }
+   },
+   "title": "100th Birthday",
+   "cat": "Life"
   }
  ]
 }

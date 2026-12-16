@@ -1,18 +1,6 @@
 {
  "events": [
   {
-   "id": "a_moved_out",
-   "text": "You moved into your first apartment. It has a suspicious smell.",
-   "minAge": 18,
-   "maxAge": 22,
-   "once": true,
-   "effects": {
-    "stats": {
-     "mood": 5
-    }
-   }
-  },
-  {
    "id": "a_roommate",
    "text": "Your roommate keeps eating your leftovers.",
    "minAge": 18,
@@ -21,7 +9,12 @@
     "stats": {
      "mood": -3
     }
-   }
+   },
+   "requires": {
+    "home": "rent"
+   },
+   "title": "Leftover Thief",
+   "cat": "Home"
   },
   {
    "id": "a_college_party",
@@ -37,7 +30,9 @@
      "charm": 2,
      "energy": -10
     }
-   }
+   },
+   "title": "Table Dancer",
+   "cat": "School"
   },
   {
    "id": "a_all_nighter",
@@ -53,7 +48,9 @@
      "energy": -20,
      "health": -2
     }
-   }
+   },
+   "title": "All-Nighter",
+   "cat": "School"
   },
   {
    "id": "a_study_abroad",
@@ -81,7 +78,9 @@
      "text": "Stay home",
      "result": "You skipped the semester abroad and saved your money."
     }
-   ]
+   ],
+   "title": "Study Abroad",
+   "cat": "School"
   },
   {
    "id": "a_coworker_friend",
@@ -96,7 +95,9 @@
     "stats": {
      "mood": 4
     }
-   }
+   },
+   "title": "Break-Room Buddy",
+   "cat": "Work"
   },
   {
    "id": "a_boss_praise",
@@ -111,7 +112,9 @@
     "stats": {
      "mood": 6
     }
-   }
+   },
+   "title": "Boss's Praise",
+   "cat": "Work"
   },
   {
    "id": "a_work_mistake",
@@ -126,7 +129,9 @@
     "stats": {
      "mood": -5
     }
-   }
+   },
+   "title": "Reply All",
+   "cat": "Work"
   },
   {
    "id": "a_layoffs",
@@ -166,7 +171,9 @@
       }
      }
     }
-   ]
+   ],
+   "title": "Layoffs",
+   "cat": "Work"
   },
   {
    "id": "a_side_hustle",
@@ -178,7 +185,9 @@
     "stats": {
      "mood": 3
     }
-   }
+   },
+   "title": "Side Hustle",
+   "cat": "Money"
   },
   {
    "id": "a_lottery",
@@ -206,7 +215,9 @@
      "text": "Save it for later",
      "result": "You saved the ticket for later and lost it in the laundry."
     }
-   ]
+   ],
+   "title": "Scratch-Off",
+   "cat": "Money"
   },
   {
    "id": "a_car_trouble",
@@ -214,14 +225,17 @@
    "minAge": 18,
    "maxAge": 59,
    "requires": {
-    "minMoney": 800
+    "minMoney": 800,
+    "hasCar": true
    },
    "effects": {
     "money": -800,
     "stats": {
      "mood": -4
     }
-   }
+   },
+   "title": "Car Trouble",
+   "cat": "Vehicle"
   },
   {
    "id": "a_speeding",
@@ -233,7 +247,12 @@
     "stats": {
      "mood": -3
     }
-   }
+   },
+   "requires": {
+    "hasCar": true
+   },
+   "title": "Speeding Ticket",
+   "cat": "Vehicle"
   },
   {
    "id": "a_wedding_guest",
@@ -248,7 +267,9 @@
     "stats": {
      "mood": 5
     }
-   }
+   },
+   "title": "Wedding Invitation",
+   "cat": "Friends"
   },
   {
    "id": "a_date_night",
@@ -262,7 +283,9 @@
     "stats": {
      "mood": 6
     }
-   }
+   },
+   "title": "Date Night",
+   "cat": "Love"
   },
   {
    "id": "a_partner_fight",
@@ -276,7 +299,9 @@
     "stats": {
      "mood": -4
     }
-   }
+   },
+   "title": "Chore War",
+   "cat": "Love"
   },
   {
    "id": "a_partner_cheat",
@@ -317,7 +342,9 @@
       }
      }
     }
-   ]
+   ],
+   "title": "Suspicious Messages",
+   "cat": "Love"
   },
   {
    "id": "a_meet_cute",
@@ -332,7 +359,9 @@
      "mood": 4,
      "charm": 1
     }
-   }
+   },
+   "title": "Meet-Cute",
+   "cat": "Love"
   },
   {
    "id": "a_parent_sick",
@@ -346,7 +375,9 @@
     "stats": {
      "mood": -6
     }
-   }
+   },
+   "title": "Parent in the Hospital",
+   "cat": "Family"
   },
   {
    "id": "a_parent_help",
@@ -376,7 +407,9 @@
       }
      }
     }
-   ]
+   ],
+   "title": "Moving Day",
+   "cat": "Family"
   },
   {
    "id": "a_sibling_loan",
@@ -414,7 +447,9 @@
       }
      }
     }
-   ]
+   ],
+   "title": "Sibling Loan",
+   "cat": "Family"
   },
   {
    "id": "a_child_school",
@@ -428,7 +463,9 @@
     "stats": {
      "mood": 5
     }
-   }
+   },
+   "title": "Report Card",
+   "cat": "Family"
   },
   {
    "id": "a_child_trouble",
@@ -442,7 +479,9 @@
     "stats": {
      "mood": -3
     }
-   }
+   },
+   "title": "Principal's Office",
+   "cat": "Family"
   },
   {
    "id": "a_child_milestone",
@@ -456,7 +495,9 @@
     "stats": {
      "mood": 8
     }
-   }
+   },
+   "title": "I Love You",
+   "cat": "Family"
   },
   {
    "id": "a_back_pain",
@@ -470,7 +511,9 @@
      "health": -3,
      "mood": -3
     }
-   }
+   },
+   "title": "Thrown Back",
+   "cat": "Health"
   },
   {
    "id": "a_insomnia",
@@ -483,7 +526,9 @@
     "stats": {
      "mood": -4
     }
-   }
+   },
+   "title": "Sleepless Nights",
+   "cat": "Health"
   },
   {
    "id": "a_burnout",
@@ -533,25 +578,9 @@
       "minMoney": 600
      }
     }
-   ]
-  },
-  {
-   "id": "a_depression",
-   "text": "A heavy fog settled over you this year.",
-   "minAge": 18,
-   "maxAge": 59,
-   "weight": 0.25,
-   "requires": {
-    "maxStats": {
-     "mood": 35
-    }
-   },
-   "effects": {
-    "addCondition": "depression",
-    "stats": {
-     "mood": -5
-    }
-   }
+   ],
+   "title": "Burnout",
+   "cat": "Health"
   },
   {
    "id": "a_marathon",
@@ -568,7 +597,9 @@
      "health": 5,
      "mood": 6
     }
-   }
+   },
+   "title": "Half Marathon",
+   "cat": "Fitness"
   },
   {
    "id": "a_cooking",
@@ -581,7 +612,9 @@
      "health": 2,
      "mood": 3
     }
-   }
+   },
+   "title": "Kitchen Skills",
+   "cat": "Life"
   },
   {
    "id": "a_investment",
@@ -619,7 +652,9 @@
       }
      }
     }
-   ]
+   ],
+   "title": "Can't-Lose Investment",
+   "cat": "Money"
   },
   {
    "id": "a_inheritance",
@@ -633,25 +668,32 @@
     "stats": {
      "mood": 4
     }
-   }
+   },
+   "title": "Surprise Inheritance",
+   "cat": "Money"
   },
   {
    "id": "a_house",
-   "text": "You found a cozy little house for sale.",
+   "text": "You found a cozy little starter home for sale.",
    "minAge": 25,
    "maxAge": 55,
    "once": true,
    "requires": {
-    "minMoney": 30000
+    "minMoney": 30000,
+    "home": "rent"
    },
    "choices": [
     {
      "text": "Buy it ($30,000 down)",
-     "result": "You bought your first home!",
+     "result": "You bought your first home! The mortgage is yours now too.",
      "effects": {
       "money": -30000,
       "stats": {
-       "mood": 12
+       "mood": 8
+      },
+      "buyHome": {
+       "type": "starter",
+       "down": 30000
       }
      }
     },
@@ -659,7 +701,9 @@
      "text": "Keep renting",
      "result": "You decided to keep renting for now."
     }
-   ]
+   ],
+   "title": "Starter Home",
+   "cat": "Home"
   },
   {
    "id": "a_reunion",
@@ -671,7 +715,9 @@
      "mood": 4,
      "charm": 1
     }
-   }
+   },
+   "title": "Reunion",
+   "cat": "Friends"
   },
   {
    "id": "a_road_rage",
@@ -683,20 +729,12 @@
      "mood": -3,
      "health": -1
     }
-   }
-  },
-  {
-   "id": "a_blood_pressure",
-   "text": "Your doctor said your blood pressure is too high.",
-   "minAge": 40,
-   "maxAge": 59,
-   "weight": 0.5,
-   "effects": {
-    "addCondition": "high_blood_pressure",
-    "stats": {
-     "health": -3
-    }
-   }
+   },
+   "requires": {
+    "hasCar": true
+   },
+   "title": "Road Rage",
+   "cat": "Vehicle"
   },
   {
    "id": "a_found_hobby",
@@ -708,7 +746,9 @@
      "mood": 5,
      "smarts": 1
     }
-   }
+   },
+   "title": "New Hobby",
+   "cat": "Life"
   },
   {
    "id": "a_neighbor_dispute",
@@ -755,7 +795,12 @@
      "text": "Ignore it",
      "result": "You let the parking thing go and found another spot."
     }
-   ]
+   ],
+   "requires": {
+    "hasCar": true
+   },
+   "title": "Parking War",
+   "cat": "Neighbors"
   },
   {
    "id": "a_accident",
@@ -769,7 +814,12 @@
      "health": -25,
      "mood": -8
     }
-   }
+   },
+   "requires": {
+    "hasCar": true
+   },
+   "title": "Serious Accident",
+   "cat": "Health"
   },
   {
    "id": "a_freak_accident",
@@ -783,7 +833,9 @@
      "mood": -3,
      "energy": -10
     }
-   }
+   },
+   "title": "Close Call",
+   "cat": "Life"
   }
  ]
 }
