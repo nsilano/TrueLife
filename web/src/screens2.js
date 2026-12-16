@@ -68,6 +68,8 @@ function workMenu(){const c=C();let h="";if(c.age<12)return h;
  if(c.age>=12)h+=li({a:"go",x:"gigs",nav:true,icon:"wrench",title:"Freelance Gigs",sub:"Make some quick money"});
  if(c.age>=18&&!c.retired)h+=li({a:"go",x:"recruiter",nav:true,icon:"id",title:"Job Recruiter",sub:c.yr.rec?"Your leads are in":`Pay ${money(RECRUIT_FEE)} for tailored leads`});
  if(c.age>=16&&!c.retired)h+=li({a:"go",x:"jobs",nav:true,icon:"wallet",title:"Jobs",sub:c.job&&!c.job.partTime?"Look for a different job":"Browse full-time job listings"});
+ if(c.age>=16&&!c.retired)h+=li({a:"go",x:"fight",nav:true,icon:"bolt",title:"Fight",sub:"Enter the fighter scene"});
+ if(c.age>=14&&!c.retired)h+=li({a:"go",x:"special",nav:true,icon:"star",title:"Special Careers",sub:"Find a special career",tint:"y"});
  if(c.age>=17&&!c.retired)h+=li({a:"go",x:"military",nav:true,icon:"shield",title:"Military",sub:"Join the military"});
  if(c.age>=14&&!c.retired)h+=li({a:"go",x:"ptjobs",nav:true,icon:"star",title:"Part-Time Jobs",sub:"Browse part-time listings"});
  if(c.age>=16&&!c.retired)h+=li({a:"go",x:"fields",nav:true,icon:"jobs",title:"Browse Careers",sub:"See every field and what it takes"});
@@ -84,8 +86,26 @@ function militaryScreen(){const c=C();return{title:"Military",html:milJobs().map
 function gigsScreen(){const c=C(),left=GIGS_PER_YEAR-(c.yr.gigs||0);
  return{title:"Freelance Gigs",html:card(null,`<div class="muted">Quick cash, no commitment. ${left>0?`${left} gig${left>1?"s":""} left this year.`:"You've done enough this year."}</div>`)
   +GIGS.filter(g=>c.age>=g.min).map(g=>li({a:"gig",x:g.id,icon:g.icon,title:g.name,sub:g.rate+(gigMiss(g).length?" · needs "+gigMiss(g)[0].toLowerCase():""),warn:gigMiss(g).length>0,tag:energyTag(8)})).join("")}}
-Object.assign(SCREENS,{shopping:shoppingScreen,store:storeScreen,listing:listingScreen,properties:propertiesScreen,buycar:buycarScreen,garage:garageScreen,assets:assetsScreen,fields:fieldsScreen,jobs:jobsScreen,ptjobs:ptjobsScreen,recruiter:recruiterScreen,military:militaryScreen,gigs:gigsScreen});
+function fightScreen(){const c=C(),f=fightF(),stop=fightStop(),nxt=f.rank<4?WINS_FOR[f.rank+1]:null;
+ let h=card("Fight record",`<div class="big">${RANKS[f.rank]}</div>`+il("Record",`${f.w} W · ${f.l} L`)+il("Career earnings",money(f.earn),"var(--green)")+(nxt?il("Next rank",`${Math.max(0,nxt-f.w)} more wins`):il("Status","Top of the sport"))+statRow("Fight skill",f.skill)+statRow("Health",c.st.health)+`<div class="muted" style="font-size:13px">${(c.yr.fights||0)}/3 fights this year</div>`);
+ if(stop)return{title:"Fight",html:h+card(null,`<div style="color:var(--yellow);font-weight:700">${esc(stop)}</div>`)};
+ h+=li({a:"trainf",icon:"run",title:"Train at the Gym",sub:`${c.age>=18?"$40 · ":""}Skill and fitness`,tag:energyTag(15)});
+ h+=sec("Take a match")+TIERS.map(([n],t)=>li({a:"fightm",x:String(t),icon:"bolt",title:n,sub:`${oddsWord(fightOdds(t))} · purse about ${money(Math.round(PURSE[f.rank]*(1+t*.6)*(c.age<18?.1:1)))}`,tag:energyTag(25),tint:t===2?"y":""})).join("");
+ return{title:"Fight",html:h+pageNote("Fights can injure you. Train, stay healthy and climb the ranks.")}}
+const SPEC_NAME={sp_actor:"Acting",sp_singer:"Music Career",sp_model:"Modeling",sp_basketball:"Pro Basketball",sp_soccer:"Pro Soccer",sp_tennis:"Pro Tennis",sp_racer:"Racing",sp_creator:"Content Creator",sp_comedian:"Comedy",sp_author:"Writing",sp_politician:"Politics",sp_astronaut:"Astronaut",sp_dj:"DJ"};
+function specialScreen(){const L=careersIn("special");
+ return{title:"Special Careers",html:L.map(j=>li({a:"go",x:"spec|"+j.id,nav:true,icon:"star",title:SPEC_NAME[j.id]||j.titles[0],sub:"Top: "+j.titles[j.titles.length-1],end:moneyShort(j.salary)+"+"})).join("")+pageNote("Special careers are long shots with huge payoffs. Pay can swing from year to year.")}}
+function specScreen(id){const j=JOBS.find(x=>x.id===id);if(!j)return{title:"Career",html:""};
+ return{title:SPEC_NAME[id]||j.titles[0],html:card("The ladder",j.titles.map((t,i)=>il(t,i===0?moneyShort(j.salary)+"/yr":"×"+(j.mult||1.3).toFixed(1)+" per step")).join(""))+(j.vol?pageNote("Income is unpredictable: some years boom, some bust."):"")+`<button class="prim" style="margin:0 16px;width:calc(100% - 32px)" data-a="apply" data-x="${id}">Try to break in</button>`}}
+function socialScreen(){const c=C(),s=c.social;
+ return{title:"Social Media",html:card(null,`<div class="big">${fmtK(s.followers)} followers</div>`+il("Posts",String(s.posts))+il("Sponsorship income",socialIncome()?money(socialIncome())+"/yr":"Needs 5K followers","var(--green)")+`<div class="muted" style="font-size:13px">Post regularly or your audience drifts away.</div>`)
+  +li({a:"soc",x:"post",icon:"chat",title:"Post Something",sub:"Free",tag:energyTag(5)})+li({a:"soc",x:"live",icon:"film",title:"Go Live",sub:"Bigger gains, bigger risks",tag:energyTag(10)})
+  +li({a:"soc",x:"promo",icon:"coin",title:"Buy a Promotion",sub:"$500 · quick follower boost"})+li({a:"soc",x:"collab",icon:"star",title:"Collab With a Creator",sub:"Needs 1K followers",tag:energyTag(10),off:s.followers<1000})}}
+function fastScreen(){let h=card(null,`<div class="big">Fast-Track Degree</div><div class="muted">Become an overnight expert in the field of your dreams. Not valid for medicine or law, but accepted almost everywhere else.</div>`);
+ for(const[k,F]of Object.entries(FAST))h+=card(`${F.name} · ${money(F.cost)}`,`<div class="chips">${MAJORS.map(m=>`<button class="chip" data-a="fast" data-x="${k}|${esc(m)}">${esc(m)}</button>`).join("")}</div>`);
+ return{title:"Fast-Track",html:h}}
+Object.assign(SCREENS,{fight:fightScreen,special:specialScreen,spec:specScreen,social:socialScreen,fast:fastScreen,shopping:shoppingScreen,store:storeScreen,listing:listingScreen,properties:propertiesScreen,buycar:buycarScreen,garage:garageScreen,assets:assetsScreen,fields:fieldsScreen,jobs:jobsScreen,ptjobs:ptjobsScreen,recruiter:recruiterScreen,military:militaryScreen,gigs:gigsScreen});
 Object.assign(H,{
  buyl:x=>{const[s,l,m]=x.split("|");out(moneyAct(buyListing,s,l,m));if(!findL(s,l)&&top()&&top().id==="listing")ui.stack.pop();renderMain()},
  renov:x=>out(moneyAct(renovate,x)),sellprop:x=>out(moneyAct(sellProp,x)),usegar:x=>out(moneyAct(useGarage,x)),sellgar:x=>{out(moneyAct(sellGarage,x));if(top()&&top().id==="garage")ui.stack.pop();renderMain()},
- gig:x=>out(doGig(x)),recruit:()=>out(recruit())});
+ gig:x=>out(doGig(x)),recruit:()=>out(recruit()),trainf:()=>out(trainFight()),fightm:x=>out(fightMatch(+x)),soc:x=>out(socialAct(x)),fast:x=>{const[k,m]=split(x);out(fastTrack(k,m))}});

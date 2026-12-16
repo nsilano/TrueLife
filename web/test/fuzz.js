@@ -4,7 +4,7 @@ const fs=require("fs"),path=require("path"),vm=require("vm");
 const W=path.join(__dirname,"..");
 const ev=[];for(const f of fs.readdirSync(W+"/content").filter(f=>f.startsWith("events_")).sort())ev.push(...JSON.parse(fs.readFileSync(W+"/content/"+f)).events);
 const jobs=JSON.parse(fs.readFileSync(W+"/content/jobs.json"));
-const src=["data.js","engine.js","actions.js","activities.js","meet.js","gigs.js","market.js"].map(f=>fs.readFileSync(W+"/src/"+f,"utf8")).join("\n");
+const src=["data.js","engine.js","actions.js","activities.js","meet.js","gigs.js","market.js","extras.js"].map(f=>fs.readFileSync(W+"/src/"+f,"utf8")).join("\n");
 const N=+process.argv[2]||300,MODE=process.argv[3]||"random";
 const harness=`
 const EVENTS=__ev, JOBS=Array.isArray(__jobs)?__jobs:__jobs.jobs;
@@ -29,6 +29,7 @@ function randomAction(){const c=C(),a=c.age;
   ()=>lifestyleAct(fp(["diet","exercise","sleep","drink","smoke"]),fp(["junk","normal","healthy","none","light","regular","intense","short","social","heavy","yes","no"])),
   ()=>moneyAct(fp([rentHome,buyHome,sellHome,moveHome,buyCar,sellCar,invest,withdraw,moveCity,repairCar,sellItem,payLoan]),fp([...Object.keys(HOMES),...Object.keys(CARS),"0","1000","10000","all",...CITIES]),fr()<.5),
   ()=>{const sid=fp(Object.keys(STORES));const L=stock(sid);return L.length?moneyAct(buyListing,sid,fp(L).id,fp(["cash","mortgage"])):R("",false)},
+  ()=>trainFight(),()=>fightMatch(fp([0,1,2,5])),()=>socialAct(fp(["post","live","promo","collab","x"])),()=>fastTrack(fp(["bachelor","master"]),fp(MAJORS)),()=>applyJob(fp(JOBS.filter(j=>j.sector==="special")).id),
   ()=>doGig(fp(GIGS).id),()=>recruit(),()=>moneyAct(renovate,fp(["home","0","1"])),()=>moneyAct(sellProp,fp(["0","1"])),()=>moneyAct(useGarage,fp(["0","1"])),()=>moneyAct(sellGarage,fp(["0"])),
   ()=>{const j=fp(milJobs());return applyJob(j.id)},()=>{const j=fp(listings(true));return j?applyJob(j.id):R("",false)},
   ()=>crimeAct(fp(CRIMES).id),

@@ -1,6 +1,6 @@
 // ---------- Player actions ----------
 // Every action returns {m: message, ok}. ok=false means nothing happened.
-const R=(m,ok=true,modal)=>({m,ok,modal});
+const R=(m,ok=true,modal,extra)=>Object.assign({m,ok,modal},extra||{});
 const TIRED="You're too tired. Age up to recharge your energy.";
 let KICK=null,QUIET=false;
 const POS=["Pure gains","Nice work!","That felt good","Time well spent","Feeling great"],NEG=["Ouch","That stung","Not your day","Rough one"];
@@ -18,7 +18,7 @@ function act(energy,fn){const c=C();
  if(energy&&c.st.energy<energy)return R(TIRED,false);
  const before=clone(c);const r=fn();
  if(r.ok){if(energy)add("energy",-energy);write(r.m,diff(before,C()));S.peak=Math.max(S.peak,C().money);
-  if(!r.modal&&!QUIET)r.modal=outcomeModal(r,before,KICK)}
+  if(!r.modal&&!QUIET){r.modal=outcomeModal(r,before,KICK);if(r.title)r.modal.title=r.title;if(r.tone!==undefined)r.modal.tone=r.tone}}
  return r}
 const glow=n=>{C().glow=Math.min(15,C().glow+n)};
 const calm=n=>{C().calm=Math.min(25,C().calm+n)};

@@ -96,7 +96,7 @@ const DEFAULT_FAV=["s:licenses","g:mindbody","g:pets","g:salon","g:vacation"];
 function freshState(){return{v:2,fav:DEFAULT_FAV.slice(),rng:(Math.random()*4294967296)|0,nid:1,log:[],pending:null,seen:{},lastAge:{},friendsMade:0,jobsHeld:0,peak:0,peakNet:0,yearsInPrison:0}}
 function blankCharacter(){return{first:"",last:"",g:"male",city:"",born:"",age:0,st:{health:90,mood:70,smarts:50,charm:50,energy:100},money:0,
  ed:{stage:"none",grades:65,diploma:false,degree:null,major:null,year:0,dropped:false,degrees:[],program:null,school:null,years:4},job:null,retired:false,pension:0,people:[],conds:[],record:0,caught:0,alive:true,cause:null,yr:newYear(),
- orient:"straight",props:[],garage:[],iq:50,looks:50,learn:0,fit:55,stress:20,karma:50,wealth:"middle",surgery:0,calm:0,glow:0,
+ orient:"straight",fight:{w:0,l:0,rank:0,skill:0,earn:0},social:{followers:0,posts:0},props:[],garage:[],iq:50,looks:50,learn:0,fit:55,stress:20,karma:50,wealth:"middle",surgery:0,calm:0,glow:0,
  habits:{diet:"normal",exercise:"none",sleep:"normal",smoke:false,drink:"none"},addict:{nicotine:0,alcohol:0,gambling:0},smokeYears:0,heavyYears:0,
  home:{type:"parents",value:0,mortgage:0,pay:0},car:null,license:false,invest:0,skills:{music:0,art:0,coding:0,cooking:0,sports:0,writing:0},
  prison:null,fugitive:false,finance:null,why:null,lic:{},exp:{},loan:0,fresh:0,items:[]}}
@@ -265,7 +265,7 @@ function ageUp(){const c=C();if(!c.alive||S.pending)return;
  if(c.prison)yPrison();else yFugitive();
  yPeople();
  if(!c.prison){ySchool();yWork()}
- yHabits();yDisease();yConditions();yMoney();yHome();
+ yHabits();yDisease();yConditions();yMoney();ySocial();yHome();
  yStats();
  if(!c.prison||ch(.5))rollEvents();
  if(c.alive&&!S.pending&&!c.prison)yearMeet(c.age<5?null:c.age<18?"school":c.job?"work":"town");
@@ -316,7 +316,7 @@ function yWork(){const c=C(),j=c.job;if(!j)return;
  let d=ri(-8,5)+tr((c.st.smarts-50)/15);if(c.st.mood<30)d-=4;if(c.st.energy<25)d-=4;if(c.addict.alcohol>60)d-=6;
  j.perf=clamp(j.perf+d);j.salary=tr(j.salary*102/100);
  if(j.perf<20&&ch(.45)){c.job=null;add("mood",-12);write(`You were fired from your job as ${jobTitle(j).toLowerCase()}.`,MINUS+"12 Mood");return}
- if(j.perf>=75&&j.yal>=2&&canPromote(j)&&ch(.35)){j.level++;j.yal=0;j.salary=tr(j.salary*130/100);add("mood",8);c.glow+=3;write(`You were promoted to ${jobTitle(j)}!`,`Salary ${money(j.salary)} · +8 Mood`)}
+ if(j.perf>=75&&j.yal>=2&&canPromote(j)&&ch(j.promo??.35)){j.level++;j.yal=0;j.salary=tr(j.salary*(j.mult||1.3));add("mood",8);c.glow+=3;write(`You were promoted to ${jobTitle(j)}!`,`Salary ${money(j.salary)} · +8 Mood`)}
 }
 
 function yPeople(){const c=C(),notes=[];let hit=0;
@@ -387,11 +387,12 @@ function yConditions(){const c=C(),h=c.habits;const cleared=[];
 // ---------- Money ----------
 function taxOn(x){let t=0;const b=[[12000,0],[50000,.15],[150000,.25],[Infinity,.35]];let prev=0;for(const[cap,r]of b){if(x>prev)t+=(Math.min(x,cap)-prev)*r;prev=cap}return Math.round(t)}
 function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
- if(c.job)inc.push([jobTitle(c.job),c.job.salary]);
+ if(c.job)inc.push([jobTitle(c.job),c.job.vol?Math.round(c.job.salary*(.35+rnd()*1.5)):c.job.salary]);
  if(c.retired&&c.pension)inc.push(["Pension",c.pension]);
  if(a>=65&&!c.prison)inc.push(["Senior benefits",14000]);
  else if(a>=18&&!c.job&&!c.retired&&!inCollege()&&!c.prison&&homeInfo().kind!=="parents")inc.push(["Unemployment assistance",7000]);
  const sp=ppl("spouse")[0];if(sp&&sp.age>=18&&sp.income)inc.push([sp.first+"'s income",tr(sp.income*.4)]);
+ if(socialIncome()>0)inc.push(["Sponsorships",Math.round(socialIncome()*(c.social.yp?1:.3))]);
  for(const k of ["art","music","writing"])if(c.skills[k]>=70){const v=ri(0,tr(c.skills[k]*60));if(v>0)inc.push([HOBBIES[k].name+" on the side",v])}
  if(a>=6&&a<18&&parents().length&&!c.prison){const best=Math.max(...parents().map(p=>p.close));
   const al=c.wealth==="rich"?ri(500,4000):c.wealth==="middle"?ri(50,600):ri(0,60);if(best>=45&&al>0)inc.push(["Allowance",al])}

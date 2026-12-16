@@ -3,7 +3,7 @@ const fs=require("fs"),path=require("path"),vm=require("vm");
 const W=path.join(__dirname,"..");
 const ev=[];for(const f of fs.readdirSync(W+"/content").filter(f=>f.startsWith("events_")))ev.push(...JSON.parse(fs.readFileSync(W+"/content/"+f)).events);
 const jobs=JSON.parse(fs.readFileSync(W+"/content/jobs.json"));
-const src=["data.js","engine.js","actions.js","activities.js","meet.js","gigs.js","market.js"].map(f=>fs.readFileSync(W+"/src/"+f,"utf8")).join("\n");
+const src=["data.js","engine.js","actions.js","activities.js","meet.js","gigs.js","market.js","extras.js"].map(f=>fs.readFileSync(W+"/src/"+f,"utf8")).join("\n");
 const t=`
 const EVENTS=[],JOBS=__jobs.jobs;const results=[];const ok=(name,cond,extra)=>results.push([cond?"PASS":"FAIL",name,extra||""]);
 newLife("Test","Doc","male");S.rng=99;const c=C();
@@ -64,5 +64,16 @@ const home2=stock("re_std")[1];b=buyListing("re_std",home2.id,"cash");console.lo
 e.lic.pilot=false;const pl=stock("air")[0];e.money=1e9;b=buyListing("air",pl.id,"cash");console.log("plane denied without license:",b.modal&&b.modal.title==="Grounded"&&C().garage.length===0);
 e.lic.pilot=true;b=buyListing("air",pl.id,"cash");console.log("plane bought with license:",C().garage.length===1);
 const car=stock("car_hi2")[0];b=buyListing("car_hi2",car.id,"cash");console.log("sports car:",C().car&&C().car.name===car.name);
+
+// ---- v6 ----
+newLife("S","Pe","female");const z=C();z.age=22;z.ed.stage="finished";z.ed.diploma=true;z.st.charm=40;z.st.smarts=90;z.fit=60;z.money=1e6;
+const q2=id=>jobQualified(JOBS.find(j=>j.id===id));
+console.log("model needs high charm:",!q2("sp_model"));z.st.charm=85;z.fit=60;console.log("model with charm:",q2("sp_model"));
+console.log("astronaut needs master+pilot:",!q2("sp_astronaut"));
+console.log("politician needs degree:",!q2("sp_politician"));z.skills.sports=50;z.fit=85;console.log("basketball with fit+skill:",q2("sp_basketball"));
+console.log("audition rejection:",(()=>{z.st.charm=10;z.yr.applied=[];const r=applyJob("sp_actor");return r.modal&&r.modal.title==="Rejected"})());
+let ft=fastTrack("bachelor","Business");console.log("fast-track bachelor:",ft.ok&&hasDeg("bachelor"));ft=fastTrack("master","Business");console.log("fast-track master:",ft.ok&&C().ed.degrees.some(d=>d.id==="master"));
+z.st.health=90;z.age=25;z.st.energy=100;const fm=fightMatch(1);console.log("fight resolves:",fm.ok&&(C().fight.w+C().fight.l)===1);
+z.st.energy=100;const sa=socialAct("post");console.log("social post:",sa.ok&&C().social.followers>0);
 `;
 vm.runInNewContext(src+"\n"+t,{__jobs:jobs,console,Math,JSON});

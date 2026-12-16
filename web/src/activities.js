@@ -23,6 +23,7 @@ function jobReqs(j){const c=C(),r=j.req||{},L=[];
  if(r.qual)L.push({kind:"qual",hard:true,t:r.qual.map(qualText).join(" or "),ok:r.qual.some(qualOK)});
  if(r.lic)L.push({kind:"lic",hard:true,t:LICENSES[r.lic].name,ok:hasLic(r.lic)});
  if(r.exp)L.push({kind:"exp",hard:true,t:`${r.exp.years} years of ${SECTORS[r.exp.sector].name.toLowerCase()} experience`,ok:(c.exp[r.exp.sector]||0)>=r.exp.years});
+ if(r.charm)L.push({kind:"charm",hard:true,t:`Charm ${r.charm}+`,ok:c.st.charm>=r.charm});
  if(r.clean)L.push({kind:"record",hard:true,t:"Clean criminal record",ok:c.record===0});
  if(r.fit)L.push({kind:"fit",hard:true,t:`Fitness ${r.fit}+`,ok:c.fit>=r.fit});
  if(j.minSmarts)L.push({kind:"smarts",t:`Smarts ${j.minSmarts}+`,ok:c.st.smarts>=j.minSmarts,soft:true});
@@ -36,7 +37,7 @@ function jobStop(j){const c=C();
  if(c.job&&c.job.id===j.id)return"You already have this job.";
  if(c.yr.applied.includes(j.id))return"You already applied for this one this year.";return null}
 function listings(pt){const c=C(),key=pt?"ptl":"list";if(!c.yr[key]){
-  const open=JOBS.filter(j=>j.minAge<=c.age&&j.id!==c.job?.id&&!!j.partTime===!!pt&&j.sector!=="military").slice();
+  const open=JOBS.filter(j=>j.minAge<=c.age&&j.id!==c.job?.id&&!!j.partTime===!!pt&&j.sector!=="military"&&j.sector!=="special").slice();
   for(let i=open.length-1;i>0;i--){const k=ri(0,i);[open[i],open[k]]=[open[k],open[i]]}
   c.yr[key]=open.slice(0,pt?12:10).sort((a,b)=>b.salary-a.salary).map(j=>j.id)}
  return c.yr[key].map(id=>JOBS.find(j=>j.id===id)).filter(j=>j&&j.id!==c.job?.id)}
@@ -44,6 +45,7 @@ const milJobs=()=>JOBS.filter(j=>j.sector==="military");
 const careersIn=sec=>JOBS.filter(j=>j.sector===sec&&j.minAge<=C().age+(C().age<18?0:100)&&(C().age>=18||j.partTime)).sort((a,b)=>b.salary-a.salary);
 function rejectLine(j,miss,emp){
  const k=miss&&miss[0]?miss[0].kind:"soft";let pool;
+ if(j.sector==="special")return fill(pick(REJECT.audition),emp);
  if(k==="record")pool=REJECT.record;else if(k==="exp")pool=REJECT.exp;
  else if(k==="fit"||(k==="qual"&&j.sector==="public"))pool=REJECT.safety;
  else if(k==="soft")pool=REJECT.soft;
@@ -59,7 +61,7 @@ function applyJob(id){const j=JOBS.find(x=>x.id===id);if(!j)return R("Pick a job
   if(c.st.smarts<j.minSmarts||c.st.charm<j.minCharm)p*=.3;if(c.record>0)p-=.08*Math.min(3,c.record);
   if(homeInfo().kind==="none")p-=.15;if(c.addict.alcohol>60)p-=.1;if((c.yr.rec||[]).includes(j.id))p+=.2;p=Math.min(.95,Math.max(.03,p));
   if(!ch(p))return reject(rejectLine(j,null,emp));
-  const old=c.job;c.job={id:j.id,titles:j.titles,partTime:j.partTime,level:0,salary:tr(j.salary*ri(92,108)/100),perf:55,years:0,yal:0,asked:false,emp,sector:j.sector,grants:j.grants||null};
+  const old=c.job;c.job={id:j.id,titles:j.titles,partTime:j.partTime,level:0,salary:tr(j.salary*ri(92,108)/100),perf:55,years:0,yal:0,asked:false,emp,sector:j.sector,grants:j.grants||null,vol:!!j.vol,mult:j.mult||1.3,promo:j.promo??.35};
   c.retired=false;S.jobsHeld++;add("mood",6);glow(3);
   const m=(old?`You left your job as ${jobTitle(old).toLowerCase()}. `:"")+`You got hired as ${aOrAn(title)} ${title.toLowerCase()} at ${emp}!`;
   return R(m,true,{title:"Hired!",tone:"yes",body:`${emp} offered you the position of ${title}.\n\nYour salary will be ${money(c.job.salary)} a year.`})})}
@@ -83,8 +85,9 @@ function progStop(k){const P=PROGRAMS[k],c=C();
 function enrollProgram(k,major){const P=PROGRAMS[k];if(!P)return R("Pick a program.",false);const stop=progStop(k);if(stop)return R(stop,false);
  if(P.major&&!MAJORS.includes(major))return R("Pick a major.",false);
  return act(0,()=>{const c=C(),e=c.ed,school=pick(P.schools),title=P.name;
-  const reject=(t)=>{add("mood",-4);return R(`You applied to ${school}. ${t}`,true,{title:"Rejected",tone:"no",body:`You applied to ${school} for ${title.toLowerCase()}.\n\n${t}`})};
-  if(!progNeedOK(P)||progReqs(k).some(r=>r.hard&&!r.ok))return reject(fill(pick(ADMIT_NO.generic),school));
+  const reject=(t,why)=>{add("mood",-4);return R(`You applied to ${school}. ${t}`,true,{title:"Rejected",tone:"no",body:`You applied to ${school} for ${title.toLowerCase()}.\n\n${t}`+(why?`\n\nYou were missing: ${why}.`:""),bars:[],money:0})};
+  const missP=progReqs(k).filter(r=>r.hard&&!r.ok);
+  if(!progNeedOK(P)||missP.length)return reject(fill(pick(ADMIT_NO.generic),school),missP.map(r=>r.t).join("; "));
   const p=P.minSmarts?Math.min(.95,Math.max(.04,.5+(c.st.smarts-P.minSmarts)/70+(e.grades-60)/300)):1;
   if(!ch(p))return reject(fill(pick(ADMIT_NO.soft),school));
   const top=highestDegree();

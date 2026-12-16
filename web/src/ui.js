@@ -73,7 +73,7 @@ function li(o){return`<button class="li" data-a="${o.a}" data-x="${esc(o.x??"")}
 const confirmBox=(key,q,yes)=>ui.confirm===key?`<div class="confirm"><b>${esc(q)}</b><div><button data-a="cancel">Cancel</button><button class="d" data-a="yes" data-x="${key}">${esc(yes)}</button></div></div>`:"";
 const STAT_LABEL={health:"Health",mood:"Mood",smarts:"Smarts",charm:"Charm",energy:"Energy",fitness:"Fitness",stress:"Stress"};
 const statVal=k=>k==="fitness"?C().fit:k==="stress"?C().stress:C().st[k];
-const EMP_LABEL={mil_army:"Army",mil_navy:"Navy",mil_air_force:"Air Force",mil_marines:"Marines",mil_coast_guard:"Coast Guard",hotel:"Hotel",club:"Nightclub",camp:"Summer Camp",pool:"Swimming Pool",golf:"Golf Course",theater:"Movie Theater",farm:"Farm",arcade:"Arcade",vetclinic:"Animal Clinic",hospital:"Hospital",clinic:"Clinic",lawfirm:"Law Firm",court:"Court",bank:"Bank",corporate:"Corporate",tech:"Tech Company",school:"School",campus:"University",police:"Police",fire:"Fire Dept.",restaurant:"Restaurant",store:"Store",shop:"Trade Shop",freight:"Freight",media:"Media",gov:"Government",airline:"Airline",office:"Office",home:"Neighborhood",realty:"Realty",military:"Military",gym:"Gym",studio:"Studio"};
+const EMP_LABEL={label:"Record Label",agency:"Agency",team:"Team",raceteam:"Race Team",network:"Streaming Network",publisher:"Publisher",campaign:"Campaign",space:"Space Agency",mil_army:"Army",mil_navy:"Navy",mil_air_force:"Air Force",mil_marines:"Marines",mil_coast_guard:"Coast Guard",hotel:"Hotel",club:"Nightclub",camp:"Summer Camp",pool:"Swimming Pool",golf:"Golf Course",theater:"Movie Theater",farm:"Farm",arcade:"Arcade",vetclinic:"Animal Clinic",hospital:"Hospital",clinic:"Clinic",lawfirm:"Law Firm",court:"Court",bank:"Bank",corporate:"Corporate",tech:"Tech Company",school:"School",campus:"University",police:"Police",fire:"Fire Dept.",restaurant:"Restaurant",store:"Store",shop:"Trade Shop",freight:"Freight",media:"Media",gov:"Government",airline:"Airline",office:"Office",home:"Neighborhood",realty:"Realty",military:"Military",gym:"Gym",studio:"Studio"};
 const money0=v=>money(Math.round(v));
 
 let ui={stack:[],confirm:null,out:null,menu:null,modal:null,favEdit:false,why:null,setup:false,gender:null,lastLogLen:-1,busy:false,sample:undefined,draft:""};
@@ -179,11 +179,10 @@ function educationScreen(){const c=C(),e=c.ed;let h="";
  if(!inSchool()&&!inCollege()){
   if(c.age<17||e.stage!=="finished"&&!e.diploma&&c.age<18)h+=card(null,`<div class="muted">College and other programs open up after high school.</div>`);
   else{h+=sec("Programs")+Object.entries(PROGRAMS).map(([k,P])=>{const stop=progStop(k),miss=progReqs(k).filter(r=>r.hard&&!r.ok);
-    return li({a:"go",x:"program|"+k,nav:true,icon:P.icon,title:P.name,sub:stop||(miss.length?"Needs: "+miss[0].t.toLowerCase():`${P.sub} · ${money(P.tuition)}/yr`),warn:!!(stop||miss.length)})}).join("")}}
+    return li({a:"go",x:"program|"+k,nav:true,icon:P.icon,title:P.name,sub:stop||`${P.sub} · ${money(P.tuition)}/yr`,warn:!!stop})}).join("")+li({a:"go",x:"fast",nav:true,icon:"spark",title:"Fast-Track Degree",sub:"Become an overnight expert in the field of your dreams",tint:"y"})}}
  return{title:"Education",html:h}}
 function programScreen(k){const P=PROGRAMS[k],stop=progStop(k);
  let h=card(null,`<div class="big">${esc(P.name)}</div><div class="muted">${esc(P.sub)}</div>${il("Length",`${P.years} year${P.years>1?"s":""}`)}${il("Tuition",money(P.tuition)+"/yr")}${il("You earn",P.degName)}`)
-  +card("Requirements",reqList(progReqs(k)))
   +card(null,`<div class="muted" style="font-size:13px">${P.parents?"Parents on good terms may cover some or all of your tuition. ":""}Whatever you can't pay becomes a student loan. ${P.keepJob?"You can keep working while you study.":"Full-time study means leaving full-time work."}</div>`);
  if(stop)h+=card(null,`<div style="color:var(--yellow);font-weight:700">${esc(stop)}</div>`);
  else if(P.major)h+=card("Pick a major to apply",`<div class="chips">${MAJORS.map(m=>`<button class="chip" data-a="enroll" data-x="${k}|${esc(m)}">${esc(m)}</button>`).join("")}</div>`);
@@ -234,6 +233,7 @@ function licensesScreen(){const c=C();
 const SCREEN_ITEMS=[
  {key:"s:licenses",t:"Licenses",s:"Manage your licenses",icon:"id",min:16,go:"licenses"},
  {key:"s:lifestyle",t:"Lifestyle",s:"Diet, exercise, sleep and habits",icon:"leaf",min:12,go:"lifestyle"},
+ {key:"s:social",t:"Social Media",s:"Build your following",icon:"chat",min:10,go:"social"},
  {key:"s:crime",t:"Crime",s:"Commit a crime",icon:"mask2",min:10,go:"crime"},
  {key:"s:relocate",t:"Relocate",s:"Move to another city",icon:"globe",min:18,go:"relocate"},
  {key:"s:anything",t:"Try Anything",s:"Type any action and see what happens",icon:"spark",min:3,go:"anything",needsSample:true}];

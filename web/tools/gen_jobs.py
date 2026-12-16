@@ -4,7 +4,7 @@ req keys: qual (list of alternatives, any one is enough), lic, exp{sector,years}
 qual alternative: {lvl, fields?} | {deg} | {skill:{name:n}}"""
 import json, sys
 J = []
-def job(id, titles, sector, emp, salary, minAge=18, pt=False, smarts=0, charm=0, qual=None, lic=None, exp=None, clean=False, fit=0, grants=None, req_age=None, danger=0):
+def job(id, titles, sector, emp, salary, minAge=18, pt=False, smarts=0, charm=0, qual=None, lic=None, exp=None, clean=False, fit=0, grants=None, req_age=None, danger=0, rcharm=0, vol=False, mult=0, promo=0):
     d = {"id": id, "titles": titles, "sector": sector, "emp": emp, "salary": salary, "minAge": minAge, "partTime": pt, "minSmarts": smarts, "minCharm": charm}
     r = {}
     if qual: r["qual"] = qual
@@ -12,9 +12,13 @@ def job(id, titles, sector, emp, salary, minAge=18, pt=False, smarts=0, charm=0,
     if exp: r["exp"] = exp
     if clean: r["clean"] = True
     if fit: r["fit"] = fit
+    if rcharm: r["charm"] = rcharm
     if r: d["req"] = r
     if grants: d["grants"] = grants
     if danger: d["danger"] = danger
+    if vol: d["vol"] = True
+    if mult: d["mult"] = mult
+    if promo: d["promo"] = promo
     J.append(d)
 HS = [{"lvl": "diploma"}]
 def BA(*fields): return [{"lvl": "bachelor", "fields": list(fields)}] if fields else [{"lvl": "bachelor"}]
@@ -107,14 +111,11 @@ job("police", ["Police Officer", "Detective", "Police Captain"], "public", "poli
 job("firefighter", ["Firefighter", "Fire Captain"], "public", "fire", 50000, smarts=40, qual=HS, clean=True, fit=55)
 job("park_ranger", ["Park Ranger", "Senior Ranger"], "public", "gov", 41000, qual=HS, fit=40)
 job("city_clerk", ["City Clerk", "City Administrator"], "public", "gov", 48000, qual=[{"lvl": "associate"}, {"lvl": "bachelor"}], smarts=50)
-job("councilor", ["City Councilor", "Mayor"], "public", "gov", 62000, 25, charm=65, smarts=55, qual=BA(), clean=True)
 # Arts & media
-job("street_musician", ["Street Musician", "Session Player", "Touring Musician"], "arts", "gov", 15000, 16, qual=[{"skill": {"music": 25}}], charm=35)
 job("writer", ["Freelance Writer", "Author"], "arts", "media", 28000, qual=[{"skill": {"writing": 30}}])
 job("reporter", ["Staff Reporter", "Senior Reporter", "Editor"], "arts", "media", 44000, smarts=55, charm=50, qual=BA("Journalism"))
 job("photographer", ["Photographer", "Studio Photographer"], "arts", "studio", 36000, qual=HS, charm=35)
 job("graphic_designer", ["Junior Designer", "Designer", "Art Director"], "arts", "studio", 48000, smarts=45, qual=[{"lvl": "bachelor", "fields": ["Fine Arts", "Computer Science"]}, {"skill": {"art": 50}}])
-job("actor", ["Extra", "Working Actor", "Lead Actor"], "arts", "studio", 24000, 16, charm=60)
 job("fitness", ["Fitness Instructor", "Personal Trainer", "Gym Manager"], "arts", "gym", 34000, charm=45, qual=HS, fit=55)
 job("pilot", ["First Officer", "Captain"], "trades", "airline", 95000, 23, smarts=72, qual=BA(), lic="pilot")
 
@@ -145,8 +146,24 @@ job("sous_chef_pro",["Sous Chef","Chef de Cuisine","Celebrity Chef"],"retail","r
 job("veterinarian",["Associate Veterinarian","Veterinarian","Clinic Owner"],"medical","vetclinic",118000,26,False,smarts=70,qual=[{"deg":"dvm"}])
 job("vet_tech",["Veterinary Assistant","Veterinary Technician"],"medical","vetclinic",33000,18,False,smarts=40,qual=HS)
 job("security_guard",["Security Guard","Security Supervisor"],"public","shop",30000,18,False,qual=HS,clean=True,fit=30)
+
+# ---- v6: Special careers (volatile pay, big jumps, slow climbs) ----
+SP=dict(vol=True,mult=3.2,promo=.16)
+job("sp_actor",["Extra","Supporting Actor","Lead Actor","Star","Screen Icon"],"special","studio",22000,16,False,rcharm=55,**SP)
+job("sp_singer",["Street Singer","Club Singer","Recording Artist","Touring Star","Chart-Topping Icon"],"special","label",16000,16,False,rcharm=45,qual=[{"skill":{"music":40}}],**SP)
+job("sp_model",["Catalog Model","Runway Model","Cover Model","Supermodel"],"special","agency",30000,16,False,rcharm=78,fit=45,**SP)
+job("sp_basketball",["Bench Player","Starter","All-Star","League MVP","Hall of Famer"],"special","team",60000,18,False,fit=80,qual=[{"skill":{"sports":40}}],**SP)
+job("sp_soccer",["Reserve Player","First-Team Starter","National Team Player","World-Class Star"],"special","team",45000,18,False,fit=78,qual=[{"skill":{"sports":35}}],**SP)
+job("sp_tennis",["Club Pro","Tour Qualifier","Top-50 Player","Grand Slam Champion"],"special","team",30000,16,False,fit=72,qual=[{"skill":{"sports":45}}],**SP)
+job("sp_racer",["Karting Racer","Amateur Racer","Pro Driver","Circuit Champion"],"special","raceteam",28000,18,False,fit=55,lic="driver",qual=[{"skill":{"sports":30}}],**SP)
+job("sp_creator",["Hobbyist Streamer","Rising Creator","Full-Time Creator","Mega Influencer"],"special","network",9000,14,False,rcharm=55,**SP)
+job("sp_comedian",["Open-Mic Comic","Club Comic","Headliner","Special Taping","Late-Night Legend"],"special","club",12000,16,False,rcharm=60,smarts=50,**SP)
+job("sp_author",["Aspiring Writer","Published Author","Bestselling Author","Literary Legend"],"special","publisher",14000,16,False,qual=[{"skill":{"writing":50}}],**SP)
+job("sp_politician",["Campaign Volunteer","City Councilor","Mayor","State Senator","Governor","President"],"special","campaign",38000,25,False,rcharm=60,qual=BA(),clean=True,vol=False,mult=1.9,promo=.14)
+job("sp_astronaut",["Astronaut Candidate","Mission Specialist","Flight Commander"],"special","space",95000,26,False,smarts=80,fit=70,qual=[{"lvl":"master","fields":["Engineering","Computer Science","Biology","Chemistry"]}],lic="pilot",clean=True,mult=1.5,promo=.2)
+job("sp_dj",["Wedding DJ","Club Resident","Festival Headliner","Global DJ Superstar"],"special","club",14000,18,False,rcharm=55,qual=[{"skill":{"music":30}}],**SP)
 ids = [j["id"] for j in J]; assert len(ids) == len(set(ids)), "duplicate job id"
 for j in J:
-    assert j["sector"] in ("starter","retail","trades","office","finance","tech","medical","legal","education","public","arts","military"), j
+    assert j["sector"] in ("starter","retail","trades","office","finance","tech","medical","legal","education","public","arts","military","special"), j
 json.dump({"jobs": J}, open(sys.argv[1] if len(sys.argv) > 1 else "content/jobs.json", "w"), indent=1, ensure_ascii=False)
 print(len(J), "jobs")

@@ -1638,52 +1638,6 @@
    }
   },
   {
-   "id": "councilor",
-   "titles": [
-    "City Councilor",
-    "Mayor"
-   ],
-   "sector": "public",
-   "emp": "gov",
-   "salary": 62000,
-   "minAge": 25,
-   "partTime": false,
-   "minSmarts": 55,
-   "minCharm": 65,
-   "req": {
-    "qual": [
-     {
-      "lvl": "bachelor"
-     }
-    ],
-    "clean": true
-   }
-  },
-  {
-   "id": "street_musician",
-   "titles": [
-    "Street Musician",
-    "Session Player",
-    "Touring Musician"
-   ],
-   "sector": "arts",
-   "emp": "gov",
-   "salary": 15000,
-   "minAge": 16,
-   "partTime": false,
-   "minSmarts": 0,
-   "minCharm": 35,
-   "req": {
-    "qual": [
-     {
-      "skill": {
-       "music": 25
-      }
-     }
-    ]
-   }
-  },
-  {
    "id": "writer",
    "titles": [
     "Freelance Writer",
@@ -1782,21 +1736,6 @@
      }
     ]
    }
-  },
-  {
-   "id": "actor",
-   "titles": [
-    "Extra",
-    "Working Actor",
-    "Lead Actor"
-   ],
-   "sector": "arts",
-   "emp": "studio",
-   "salary": 24000,
-   "minAge": 16,
-   "partTime": false,
-   "minSmarts": 0,
-   "minCharm": 60
   },
   {
    "id": "fitness",
@@ -2492,6 +2431,364 @@
     "clean": true,
     "fit": 30
    }
+  },
+  {
+   "id": "sp_actor",
+   "titles": [
+    "Extra",
+    "Supporting Actor",
+    "Lead Actor",
+    "Star",
+    "Screen Icon"
+   ],
+   "sector": "special",
+   "emp": "studio",
+   "salary": 22000,
+   "minAge": 16,
+   "partTime": false,
+   "minSmarts": 0,
+   "minCharm": 0,
+   "req": {
+    "charm": 55
+   },
+   "vol": true,
+   "mult": 3.2,
+   "promo": 0.16
+  },
+  {
+   "id": "sp_singer",
+   "titles": [
+    "Street Singer",
+    "Club Singer",
+    "Recording Artist",
+    "Touring Star",
+    "Chart-Topping Icon"
+   ],
+   "sector": "special",
+   "emp": "label",
+   "salary": 16000,
+   "minAge": 16,
+   "partTime": false,
+   "minSmarts": 0,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "skill": {
+       "music": 40
+      }
+     }
+    ],
+    "charm": 45
+   },
+   "vol": true,
+   "mult": 3.2,
+   "promo": 0.16
+  },
+  {
+   "id": "sp_model",
+   "titles": [
+    "Catalog Model",
+    "Runway Model",
+    "Cover Model",
+    "Supermodel"
+   ],
+   "sector": "special",
+   "emp": "agency",
+   "salary": 30000,
+   "minAge": 16,
+   "partTime": false,
+   "minSmarts": 0,
+   "minCharm": 0,
+   "req": {
+    "fit": 45,
+    "charm": 78
+   },
+   "vol": true,
+   "mult": 3.2,
+   "promo": 0.16
+  },
+  {
+   "id": "sp_basketball",
+   "titles": [
+    "Bench Player",
+    "Starter",
+    "All-Star",
+    "League MVP",
+    "Hall of Famer"
+   ],
+   "sector": "special",
+   "emp": "team",
+   "salary": 60000,
+   "minAge": 18,
+   "partTime": false,
+   "minSmarts": 0,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "skill": {
+       "sports": 40
+      }
+     }
+    ],
+    "fit": 80
+   },
+   "vol": true,
+   "mult": 3.2,
+   "promo": 0.16
+  },
+  {
+   "id": "sp_soccer",
+   "titles": [
+    "Reserve Player",
+    "First-Team Starter",
+    "National Team Player",
+    "World-Class Star"
+   ],
+   "sector": "special",
+   "emp": "team",
+   "salary": 45000,
+   "minAge": 18,
+   "partTime": false,
+   "minSmarts": 0,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "skill": {
+       "sports": 35
+      }
+     }
+    ],
+    "fit": 78
+   },
+   "vol": true,
+   "mult": 3.2,
+   "promo": 0.16
+  },
+  {
+   "id": "sp_tennis",
+   "titles": [
+    "Club Pro",
+    "Tour Qualifier",
+    "Top-50 Player",
+    "Grand Slam Champion"
+   ],
+   "sector": "special",
+   "emp": "team",
+   "salary": 30000,
+   "minAge": 16,
+   "partTime": false,
+   "minSmarts": 0,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "skill": {
+       "sports": 45
+      }
+     }
+    ],
+    "fit": 72
+   },
+   "vol": true,
+   "mult": 3.2,
+   "promo": 0.16
+  },
+  {
+   "id": "sp_racer",
+   "titles": [
+    "Karting Racer",
+    "Amateur Racer",
+    "Pro Driver",
+    "Circuit Champion"
+   ],
+   "sector": "special",
+   "emp": "raceteam",
+   "salary": 28000,
+   "minAge": 18,
+   "partTime": false,
+   "minSmarts": 0,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "skill": {
+       "sports": 30
+      }
+     }
+    ],
+    "lic": "driver",
+    "fit": 55
+   },
+   "vol": true,
+   "mult": 3.2,
+   "promo": 0.16
+  },
+  {
+   "id": "sp_creator",
+   "titles": [
+    "Hobbyist Streamer",
+    "Rising Creator",
+    "Full-Time Creator",
+    "Mega Influencer"
+   ],
+   "sector": "special",
+   "emp": "network",
+   "salary": 9000,
+   "minAge": 14,
+   "partTime": false,
+   "minSmarts": 0,
+   "minCharm": 0,
+   "req": {
+    "charm": 55
+   },
+   "vol": true,
+   "mult": 3.2,
+   "promo": 0.16
+  },
+  {
+   "id": "sp_comedian",
+   "titles": [
+    "Open-Mic Comic",
+    "Club Comic",
+    "Headliner",
+    "Special Taping",
+    "Late-Night Legend"
+   ],
+   "sector": "special",
+   "emp": "club",
+   "salary": 12000,
+   "minAge": 16,
+   "partTime": false,
+   "minSmarts": 50,
+   "minCharm": 0,
+   "req": {
+    "charm": 60
+   },
+   "vol": true,
+   "mult": 3.2,
+   "promo": 0.16
+  },
+  {
+   "id": "sp_author",
+   "titles": [
+    "Aspiring Writer",
+    "Published Author",
+    "Bestselling Author",
+    "Literary Legend"
+   ],
+   "sector": "special",
+   "emp": "publisher",
+   "salary": 14000,
+   "minAge": 16,
+   "partTime": false,
+   "minSmarts": 0,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "skill": {
+       "writing": 50
+      }
+     }
+    ]
+   },
+   "vol": true,
+   "mult": 3.2,
+   "promo": 0.16
+  },
+  {
+   "id": "sp_politician",
+   "titles": [
+    "Campaign Volunteer",
+    "City Councilor",
+    "Mayor",
+    "State Senator",
+    "Governor",
+    "President"
+   ],
+   "sector": "special",
+   "emp": "campaign",
+   "salary": 38000,
+   "minAge": 25,
+   "partTime": false,
+   "minSmarts": 0,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "lvl": "bachelor"
+     }
+    ],
+    "clean": true,
+    "charm": 60
+   },
+   "mult": 1.9,
+   "promo": 0.14
+  },
+  {
+   "id": "sp_astronaut",
+   "titles": [
+    "Astronaut Candidate",
+    "Mission Specialist",
+    "Flight Commander"
+   ],
+   "sector": "special",
+   "emp": "space",
+   "salary": 95000,
+   "minAge": 26,
+   "partTime": false,
+   "minSmarts": 80,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "lvl": "master",
+      "fields": [
+       "Engineering",
+       "Computer Science",
+       "Biology",
+       "Chemistry"
+      ]
+     }
+    ],
+    "lic": "pilot",
+    "clean": true,
+    "fit": 70
+   },
+   "mult": 1.5,
+   "promo": 0.2
+  },
+  {
+   "id": "sp_dj",
+   "titles": [
+    "Wedding DJ",
+    "Club Resident",
+    "Festival Headliner",
+    "Global DJ Superstar"
+   ],
+   "sector": "special",
+   "emp": "club",
+   "salary": 14000,
+   "minAge": 18,
+   "partTime": false,
+   "minSmarts": 0,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "skill": {
+       "music": 30
+      }
+     }
+    ],
+    "charm": 55
+   },
+   "vol": true,
+   "mult": 3.2,
+   "promo": 0.16
   }
  ]
 }
