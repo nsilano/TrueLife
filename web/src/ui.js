@@ -114,8 +114,10 @@ function personCard(p){traitsOf(p);const ic=p.g==="male"?"♂":"♀";
 function modalBars(m){let h="";
  if(m.bars&&m.bars.length)h+=`<div class="mbars">${m.bars.map(b=>{const good=b.inv?b.d<0:b.d>0;return`<div class="mb"><span>${esc(b.l)}</span><div class="bar"><i style="width:${b.v}%;background:${good?"linear-gradient(90deg,#2FB36B,#5EE6A8)":"linear-gradient(90deg,#D4503A,#FF8068)"}"></i></div><b class="${good?"up":"dn"}">${signed(b.d)}</b></div>`}).join("")}</div>`;
  if(m.money)h+=`<div class="mmoney ${m.money>0?"up":"dn"}">${signedMoney(m.money)}</div>`;return h}
-function renderModal(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null;
- if(!m&&!p){el.hidden=true;return}el.hidden=false;
+function renderModal(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null,b=!m&&!p?ui.buy:null;
+ if(!m&&!p&&!b){el.hidden=true;return}el.hidden=false;
+ if(b){$("mdl").className="mdl ev ask buy";
+  $("mdl").innerHTML=`<button class="pclose" data-a="closebuy" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>${esc(b.cat)}</span></div><div class="ttl"><span class="evi">${svg(b.icon)}</span><h2 id="mdt">${esc(b.title)}</h2></div><p id="mdb">${esc(b.desc)}</p><div class="ptab">${b.rows.map(([l,v])=>`<div><b>${esc(l)}:</b> ${esc(v)}</div>`).join("")}</div>${b.note?`<p class="pnote">${esc(b.note)}</p>`:""}<div class="opts">${b.buttons.map(([l,mode])=>`<button class="opt" data-a="buyl" data-x="${b.sid}|${b.lid}|${mode}"${b.note?" disabled":""}>${esc(l)}</button>`).join("")}</div>`;return}
  if(m){$("mdl").className="mdl "+(m.tone||"");
   $("mdl").innerHTML=`${m.kicker?`<div class="kick">${esc(m.kicker)}</div>`:""}<h2 id="mdt">${esc(m.title)}</h2><p id="mdb">${esc(m.body).replace(/\n/g,"<br>")}</p>${modalBars(m)}<button class="prim" data-a="okmodal">OK</button>`;return}
  const meet=p.kind==="meet",band=meet?(p.type==="love"?"Love Interest":"New Friend"):(p.kind==="trial"?"Court":p.cat||"Life"),
@@ -336,7 +338,7 @@ function renderCover(){const cv=$("cover"),c=C();const show=ui.setup||!c.alive;c
   <button class="prim" data-a="newlife">Start a New Life</button></div>`}
 
 // ----- Handlers -----
-function out(r){ui.out=r;ui.modal=r.modal||null;ui.confirm=null;if(r.ok)save();renderMain()}
+function out(r){ui.buy=null;ui.out=r;ui.modal=r.modal||null;ui.confirm=null;if(r.ok)save();renderMain()}
 async function doAnything(){const c=C(),inp=$("anyin"),text=(inp?inp.value:"").trim();ui.draft=text;
  if(!text){out(R("Type what you want to do first.",false));return}
  if(c.st.energy<10){out(R(TIRED,false));return}
@@ -395,7 +397,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(
 document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="cty"){readForm();ui.form.country=t.value;ui.form.city=pick(COUNTRIES[t.value]);renderMain()}else if(t.id==="cit")ui.form.city=t.value;else if(t.id==="gen"){readForm();ui.form.gender=t.value;renderMain()}else if(t.id==="wlt")ui.form.wealth=t.value;else if(t.id==="fn"||t.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("input",ev=>{if(ev.target.id==="anyin")ui.draft=ev.target.value;else if(ev.target.id==="fn"||ev.target.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("keydown",ev=>{
- if(ev.key==="Escape"){if(ui.modal)H.okmodal();else if(ui.stack.length)H.back()}
+ if(ev.key==="Escape"){if(ui.buy&&!ui.modal){ui.buy=null;renderMain()}else if(ui.modal)H.okmodal();else if(ui.stack.length)H.back()}
  if((ev.key===" "||ev.key==="Enter")&&ev.target===document.body&&!ui.stack.length&&!ui.modal&&!S.pending&&!ui.setup&&!ui.busy&&C().alive){ev.preventDefault();H.age()}
  if(ev.key==="Enter"&&ev.target.tagName==="INPUT")H.born();
  if(ev.key==="Enter"&&ev.target.id==="anyin"&&!ev.shiftKey){ev.preventDefault();doAnything()}});

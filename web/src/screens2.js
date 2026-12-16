@@ -14,7 +14,7 @@ function listingSub(X,L){const p=money(L.price);
  if(X.kind==="plane"||X.kind==="heli"||X.kind==="boat")return`${p} · ${L.cls}`;return p}
 function storeScreen(sid){const X=STORES[sid];if(!X)return{title:"Store",html:""};const c=C(),stop=storeStop(X);
  let h=stop?card(null,`<div style="color:var(--yellow);font-weight:700">${esc(stop)}</div><div class="muted" style="font-size:13px">You can still browse.</div>`):"";
- const L=stock(sid);h+=L.length?L.map(x=>li({a:"go",x:"listing|"+sid+"|"+x.id,nav:true,icon:X.icon,title:x.name+(x.addr?` (${x.addr})`:""),sub:listingSub(X,x)})).join(""):card(null,`<div class="muted">Everything here sold out. New stock arrives next year.</div>`);
+ const L=stock(sid);h+=L.length?L.map(x=>li({a:"shop",x:sid+"|"+x.id,nav:true,icon:X.icon,title:x.name+(x.addr?` (${x.addr})`:""),sub:listingSub(X,x)})).join(""):card(null,`<div class="muted">Everything here sold out. New stock arrives next year.</div>`);
  return{title:X.name,html:h+pageNote("Inventory changes every year.")}}
 function listingScreen(arg){const[sid,lid]=split(arg),X=STORES[sid],L=X&&findL(sid,lid),c=C();
  if(!L)return{title:"Sold",html:card(null,`<div class="muted">That one just sold.</div>`)};
@@ -110,7 +110,8 @@ function relocateScreen(){const c=C();if(c.age<18)return{title:"Relocate",html:c
   +sec("Emigrate")+Object.keys(COUNTRIES).filter(k=>k!==c.country).map(k=>li({a:"emig",x:k,icon:"globe",title:k,sub:"About $15,000 · start over abroad"})).join("")}}
 Object.assign(SCREENS,{relocate:relocateScreen,fight:fightScreen,special:specialScreen,spec:specScreen,social:socialScreen,fast:fastScreen,shopping:shoppingScreen,store:storeScreen,listing:listingScreen,properties:propertiesScreen,buycar:buycarScreen,garage:garageScreen,assets:assetsScreen,fields:fieldsScreen,jobs:jobsScreen,ptjobs:ptjobsScreen,recruiter:recruiterScreen,military:militaryScreen,gigs:gigsScreen});
 Object.assign(H,{
- buyl:x=>{const[s,l,m]=x.split("|");out(moneyAct(buyListing,s,l,m));if(!findL(s,l)&&top()&&top().id==="listing")ui.stack.pop();renderMain()},
+ shop:x=>{const[s,l]=x.split("|");ui.buy=purchaseInfo(s,l);renderMain()},closebuy:()=>{ui.buy=null;renderMain()},
+ buyl:x=>{const[s,l,m]=x.split("|");ui.buy=null;out(moneyAct(buyListing,s,l,m))},
  renov:x=>out(moneyAct(renovate,x)),sellprop:x=>out(moneyAct(sellProp,x)),usegar:x=>out(moneyAct(useGarage,x)),sellgar:x=>{out(moneyAct(sellGarage,x));if(top()&&top().id==="garage")ui.stack.pop();renderMain()},
  gig:x=>out(doGig(x)),recruit:()=>out(recruit()),emig:x=>out(emigrate(x)),trainf:()=>out(trainFight()),fightm:x=>out(fightMatch(+x)),soc:x=>out(socialAct(x)),fast:x=>{const[k,m]=split(x);out(fastTrack(k,m))}});
 // ----- Job menu, coworkers, vehicle menu -----

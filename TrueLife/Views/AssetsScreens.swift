@@ -148,21 +148,7 @@ struct StoreScreen: View {
             if let stop = g.storeStop(X) { Note(stop) }
             else {
                 ForEach(g.stock(id)) { L in
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(L.name).font(Theme.font(17, .bold)).foregroundStyle(Theme.text)
-                        Text(detail(L, X)).font(Theme.font(12)).foregroundStyle(Theme.muted)
-                        HStack {
-                            Text(Fmt.money(L.price)).font(Theme.font(18, .heavy)).foregroundStyle(Theme.green)
-                            Spacer()
-                            if X["kind"].string == "home" {
-                                small("Mortgage") { store.run { store.game.buyListing(id, L.id, mortgage: true) } }
-                                small("Pay cash") { store.run { store.game.buyListing(id, L.id, mortgage: false) } }
-                            } else if X["kind"].string == "car" {
-                                small("Finance") { store.run { store.game.buyListing(id, L.id, mortgage: false, finance: true) } }
-                                small("Buy") { store.run { store.game.buyListing(id, L.id, mortgage: false) } }
-                            } else { small("Buy") { store.run { store.game.buyListing(id, L.id, mortgage: false) } } }
-                        }
-                    }.padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Theme.panel, in: RoundedRectangle(cornerRadius: 14))
+                    Row(icon: X["icon"].string, title: L.name + (L.addr.map { " (\($0))" } ?? ""), sub: detail(L, X), tag: Fmt.money(L.price), nav: true) { store.buy = g.purchaseInfo(id, L.id) }
                 }
             }
         }

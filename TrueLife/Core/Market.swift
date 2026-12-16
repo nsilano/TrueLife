@@ -21,8 +21,8 @@ extension Game {
                 let t = pick(tbl.array)!
                 let age = tier == "low" ? ri(2, 17) : ri(0, 4), cond = tier == "low" ? ri(30, 88) : ri(82, 100)
                 let f = (1 - 0.07 * Double(age)) * (0.65 + Double(cond) / 200) * (0.92 + rnd() * 0.16)
-                L = Listing(id: lid, name: "\(pickS(T("BRANDS").strings)) \(t[0].string)", price: max(1500, nearest(Double(t[1].int) * f, tier == "low" ? 50 : 500)), cond: cond, age: age,
-                            miles: jsRound(Double(age * ri(7, 14) + ri(0, 5)) * 1000 / 100) * 100, mood: t[2].int, tier: tier, body: t[0].string)
+                L = Listing(id: lid, name: t[0].string, price: max(1500, nearest(Double(t[1].int) * f, tier == "low" ? 50 : 500)), cond: cond, age: age,
+                            miles: jsRound(Double(age * ri(7, 14) + ri(0, 5)) * 1000 / 100) * 100, mood: t[2].int, tier: tier, body: t[3].string)
             case "home":
                 let t = pick((tier == "std" ? T("HOME_STD") : T("HOME_LUX")).array)!
                 let key = t[1].string
@@ -185,5 +185,60 @@ extension Game {
             if g.cond < 30 && ch(0.3) { add("mood", -4); return R("Your \(g.name) broke down halfway. You spent the day waiting for help.") }
             return R(pickS(g.kind == "boat" ? ["You spent the day on the water in your \(g.name).", "You cruised out at sunrise and watched the sea turn gold."] : ["You took your \(g.name) up for a spin and the world looked tiny.", "You flew somewhere just for lunch. Because you can."]))
         }
+    }
+}
+
+// MARK: - Purchase prompt: everything you buy shows this popup first
+
+public struct PurchaseInfo: Equatable {
+    public var sid: String, lid: String, icon: String, title: String, cat: String, desc: String
+    public var rows: [(String, String)] = []
+    public var buttons: [(String, String)] = []   // (label, mode: cash | loan | mortgage)
+    public var note = ""
+    public static func == (a: PurchaseInfo, b: PurchaseInfo) -> Bool { a.sid == b.sid && a.lid == b.lid }
+}
+
+extension Game {
+    static let carColors = ["White", "Black", "Silver", "Gray", "Red", "Blue", "Green", "Yellow", "Orange", "Burgundy"]
+    public func condWord(_ v: Int) -> String { v >= 85 ? "Excellent" : v >= 65 ? "Good" : v >= 45 ? "Fair" : v >= 25 ? "Poor" : "Wrecked" }
+    func racingClass(_ m: Int) -> String { m <= 1 ? "D" : m <= 4 ? "C" : m == 5 ? "B" : m == 6 ? "A" : "S" }
+
+    public func purchaseInfo(_ sid: String, _ lid: String) -> PurchaseInfo? {
+        let X = T("STORES")[sid]
+        guard !X.isNull, let L = findL(sid, lid) else { return nil }
+        let kind = X["kind"].string
+        var o = PurchaseInfo(sid: sid, lid: lid, icon: X["icon"].string, title: L.name, cat: "Item", desc: "")
+        o.rows = [("Price", Fmt.money(L.price))]; o.buttons = [("Buy it", "cash")]; o.note = storeStop(X) ?? ""
+        switch kind {
+        case "car":
+            let age = L.age ?? 0, used = age > 0
+            o.cat = "Car"; o.desc = "Buy this \(used ? "\(age)-year old" : "brand new") \(L.name) today!"
+            let sum = lid.unicodeScalars.reduce(0) { $0 + Int($1.value) }
+            o.rows += [("Status", used ? "Used" : "New"), ("Color", Game.carColors[sum % Game.carColors.count]), ("Type", L.body ?? "Car"), ("Racing Class", racingClass(L.mood ?? 0))]
+            if used { o.rows.append(("Mileage", "\((L.miles ?? 0).formatted()) mi")) }
+            o.rows += [("Condition", condWord(L.cond)), ("Yearly Expense", Fmt.money(jsRound(Double(L.price) * 0.08) + 1200))]
+            if let car = c.car { o.rows.append(("Trade-in value", Fmt.money(car.value - (car.loan ?? 0)))) }
+            o.buttons = [("Apply for a car loan", "loan"), ("Buy it with cash", "cash")]
+        case "home":
+            let t = loanTerms(L.price), probe = Home(type: L.type ?? "", value: L.price, cond: L.cond)
+            o.cat = "Property"; o.desc = "This \(L.name.lowercased()) at \(L.addr ?? "") could be yours."
+            o.rows += [("Address", L.addr ?? ""), ("Size", "\(L.beds ?? 0) bed / \(L.baths ?? 0) bath"), ("Age", "\(L.age ?? 0) years"), ("Condition", condWord(L.cond)),
+                       ("Yearly Upkeep", Fmt.money(upkeepOf(probe))), ("Yearly Mortgage", Fmt.money(t.pay)), ("Down Payment", Fmt.money(t.down))]
+            if homeKind == "own" { o.rows.append(("Rents for", Fmt.money(rentOf(probe)) + "/yr")) }
+            o.buttons = [("Apply for a mortgage", "mortgage"), ("Buy it with cash", "cash")]
+        case "plane", "heli", "boat":
+            o.cat = kind == "boat" ? "Boat" : "Aircraft"; o.desc = "Take this \(L.name) home today!"
+            let up = jsRound(Double(L.price) * (kind == "boat" ? 0.05 : 0.035) + (kind == "boat" ? 900 : kind == "heli" ? 8000 : 6000))
+            o.rows += [("Type", L.cls ?? ""), ("Age", "\(L.age ?? 0) years"), ("Condition", condWord(L.cond)), ("Yearly Expense", Fmt.money(up))]
+            if kind != "boat" { o.rows.append(("Requires", "Pilot's license")) }
+            o.buttons = [("Buy it with cash", "cash")]
+        default:
+            o.cat = kind == "jewel" || kind == "fake" ? "Jewelry" : kind == "instr" ? "Instrument" : kind == "bike" ? "Bicycle" : "Item"
+            o.desc = "Add this \(L.name.lowercased()) to your collection."
+            if kind == "jewel" { o.rows.append(("Holds its value", "Yes")) }
+            if kind == "fake" { o.rows.append(("Resale value", "Next to nothing")) }
+            o.rows.append(("Condition", condWord(L.cond)))
+        }
+        return o
     }
 }

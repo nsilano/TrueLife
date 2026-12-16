@@ -111,6 +111,17 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(g.flag("Ireland"), "🇮🇪")
     }
 
+    func testPurchasePrompt() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        g.c.age = 30; g.c.money = 1_000_000; g.c.license = true
+        for sid in ["car_lo1", "car_hi1", "car_hi2", "re_std", "jew_fine", "air", "boat", "music"] {
+            guard let L = g.stock(sid).first, let p = g.purchaseInfo(sid, L.id) else { XCTFail("no prompt for \(sid)"); continue }
+            XCTAssertFalse(p.desc.isEmpty); XCTAssertGreaterThanOrEqual(p.rows.count, 2); XCTAssertFalse(p.buttons.isEmpty)
+            if sid.hasPrefix("car") { XCTAssertTrue(p.rows.contains { $0.0 == "Racing Class" }); XCTAssertEqual(p.buttons.first?.1, "loan"); XCTAssertTrue(L.name.contains(" ")) }
+        }
+    }
+
     func testVehicleMenu() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil)

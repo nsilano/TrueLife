@@ -15,9 +15,9 @@ const STORES={
  boat:{cat:"Specialty Vehicle Dealers",name:"Tidewater Marine",sub:"Shop for boats & more",icon:"vehicle",kind:"boat",min:16}};
 const STORE_CATS=["Bicycles","Car Dealers","Jewelers","Music Stores","Real Estate Brokers","Specialty Vehicle Dealers"];
 const BRANDS=["Corvane","Halden","Brisk","Altavera","Zephra","Nordhal","Kessler","Auria"];
-const CAR_LOW=[["Hatchback",14000,0],["Compact Sedan",17000,0],["Pickup Truck",26000,1],["Minivan",23000,0],["Station Wagon",19000,0],["Coupe",20000,1],["Crossover",24000,1],["Economy Sedan",13000,0]];
-const CAR_HIGH=[["Luxury Sedan",95000,5],["Luxury SUV",110000,5],["Grand Tourer",180000,6],["Convertible",130000,6],["Electric Flagship",140000,6]];
-const CAR_SPORT=[["Sports Coupe",85000,5],["Roadster",105000,6],["Track Special",175000,7],["Supercar",320000,8],["Hypercar",1400000,10]];
+const CAR_LOW=[["Toyota Corolla",21000,0,"Sedan"],["Honda Civic",24000,0,"Sedan"],["Ford F-150",38000,1,"Pickup Truck"],["Chrysler Pacifica",40000,0,"Minivan"],["Subaru Outback",29000,0,"Wagon"],["Ford Mustang",32000,1,"Coupe"],["Nissan Rogue",28000,1,"SUV"],["Hyundai Elantra",21000,0,"Sedan"],["Chevrolet Malibu",26000,0,"Sedan"],["Mazda CX-5",29000,1,"SUV"],["Kia Soul",20000,0,"Hatchback"],["Volkswagen Golf",24000,0,"Hatchback"]];
+const CAR_HIGH=[["Lincoln Continental",55000,5,"Sedan"],["Mercedes-Benz S-Class",115000,5,"Sedan"],["BMW 7 Series",100000,5,"Sedan"],["Cadillac Escalade",85000,5,"SUV"],["Range Rover",110000,5,"SUV"],["Bentley Continental GT",230000,6,"Coupe"],["Audi A8",95000,5,"Sedan"],["Tesla Model S",90000,5,"Sedan"],["Rolls-Royce Phantom",460000,6,"Sedan"],["Lexus LS",80000,5,"Sedan"]];
+const CAR_SPORT=[["Chevrolet Corvette",70000,5,"Coupe"],["Porsche 911",120000,6,"Coupe"],["Ferrari 488",280000,8,"Coupe"],["Lamborghini Huracán",250000,8,"Coupe"],["McLaren 720S",300000,8,"Coupe"],["Aston Martin DB11",215000,7,"Coupe"],["Nissan GT-R",115000,6,"Coupe"],["Ford GT",500000,8,"Coupe"],["Bugatti Chiron",3000000,10,"Hypercar"],["Koenigsegg Jesko",2800000,10,"Hypercar"]];
 const STREETS=["Maple","Cedar","Harbor","Willow","Birch","Summit","Lakeview","Orchard","Ridge","Meadow","Sunset","Foxglove","Heron","Juniper","Larkspur","Quarry"],ROADS=["St","Ave","Ln","Dr","Blvd","Way","Ct","Rd"];
 const addrOf=()=>`${ri(10,9899)} ${pick(STREETS)} ${pick(ROADS)}`;
 // [name, key, minPrice, maxPrice, beds range, baths range, mood]
@@ -38,7 +38,7 @@ const nearest=(x,n)=>Math.round(x/n)*n;
 function makeStock(id){const X=STORES[id],out=[];const n=X.kind==="home"?ri(8,10):X.kind==="car"?ri(6,9):ri(5,8);
  for(let i=0;i<n;i++){const lid=id+"-"+i;let L;
   if(X.kind==="car"){const T=X.tier==="low"?CAR_LOW:X.tier==="high"?CAR_HIGH:CAR_SPORT,t=pick(T),age=X.tier==="low"?ri(2,17):ri(0,4),cond=X.tier==="low"?ri(30,88):ri(82,100);
-   const f=(1-.07*age)*(.65+cond/200)*(.92+rnd()*.16);L={name:`${pick(BRANDS)} ${t[0]}`,price:Math.max(1500,nearest(t[1]*f,X.tier==="low"?50:500)),age,cond,miles:Math.round((age*ri(7,14)+ri(0,5))*1000/100)*100,mood:t[2],tier:X.tier,body:t[0]}}
+   const f=(1-.07*age)*(.65+cond/200)*(.92+rnd()*.16);L={name:t[0],price:Math.max(1500,nearest(t[1]*f,X.tier==="low"?50:500)),age,cond,miles:Math.round((age*ri(7,14)+ri(0,5))*1000/100)*100,mood:t[2],tier:X.tier,body:t[3]}}
   else if(X.kind==="home"){const T=pick(X.tier==="std"?HOME_STD:HOME_LUX),cond=T[1]==="fixer"?ri(15,45):X.tier==="std"?ri(35,100):ri(70,100),age=T[1]==="fixer"?ri(40,110):X.tier==="std"?ri(0,90):ri(0,200);
    const base=T[2]+rnd()*(T[3]-T[2]);const price=nearest(base*(.72+cond/360),X.tier==="std"?1000:5000);
    L={type:T[1],name:T[0],addr:addrOf(),beds:ri(T[4][0],T[4][1]),baths:ri(T[5][0],T[5][1]),age,cond,price,mood:HMOOD[T[1]]}}
@@ -98,3 +98,25 @@ function useGarage(i){const c=C(),g=c.garage[+i];if(!g)return R("Pick a vehicle.
   if(g.cond<30&&ch(.3)){add("mood",-4);return R(`Your ${g.name} broke down halfway. You spent the day waiting for help.`)}
   return R(pick(g.kind==="boat"?[`You spent the day on the water in your ${g.name}.`,`You cruised out at sunrise and watched the sea turn gold.`]:[`You took your ${g.name} up for a spin and the world looked tiny.`,`You flew somewhere just for lunch. Because you can.`]))})}
 const storesIn=cat=>Object.entries(STORES).filter(([,X])=>X.cat===cat);
+
+// ----- Purchase prompt: everything you buy shows this popup first -----
+const CAR_COLORS=["White","Black","Silver","Gray","Red","Blue","Green","Yellow","Orange","Burgundy"];
+const idSum=s=>[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0);
+const racingClass=m=>m<=1?"D":m<=4?"C":m===5?"B":m===6?"A":"S";
+function purchaseInfo(sid,lid){const X=STORES[sid],L=X&&findL(sid,lid),c=C();if(!L)return null;
+ const o={sid,lid,icon:X.icon,title:L.name,cat:"Item",desc:"",rows:[["Price",money(L.price)]],buttons:[["Buy it","cash"]],note:storeStop(X)||""};
+ const R=(l,v)=>o.rows.push([l,v]);
+ if(X.kind==="car"){const used=L.age>0;o.cat="Car";o.desc=`Buy this ${used?L.age+"-year old":"brand new"} ${L.name} today!`;
+  R("Status",used?"Used":"New");R("Color",CAR_COLORS[idSum(lid)%CAR_COLORS.length]);R("Type",L.body||"Car");R("Racing Class",racingClass(L.mood||0));
+  if(used)R("Mileage",L.miles.toLocaleString()+" mi");R("Condition",condWord(L.cond));R("Yearly Expense",money(Math.round(L.price*.08)+1200));if(c.car)R("Trade-in value",money(c.car.value-(c.car.loan||0)));
+  o.buttons=[["Apply for a car loan","loan"],["Buy it with cash","cash"]]}
+ else if(X.kind==="home"){const t=loanTerms(L.price),up=upkeepOf({value:L.price,cond:L.cond});o.cat="Property";o.desc=`This ${L.name.toLowerCase()} at ${L.addr} could be yours.`;
+  R("Address",L.addr);R("Size",`${L.beds} bed / ${L.baths} bath`);R("Age",L.age+" years");R("Condition",condWord(L.cond));R("Yearly Upkeep",money(up));R("Yearly Mortgage",money(t.pay));R("Down Payment",money(t.down));
+  if(homeInfo().kind==="own")R("Rents for",money(rentOf({value:L.price,cond:L.cond}))+"/yr");
+  o.buttons=[["Apply for a mortgage","mortgage"],["Buy it with cash","cash"]]}
+ else if(X.kind==="plane"||X.kind==="heli"||X.kind==="boat"){o.cat=X.kind==="boat"?"Boat":"Aircraft";o.desc=`Take this ${L.name} home today!`;R("Type",L.cls);R("Age",L.age+" years");R("Condition",condWord(L.cond));
+  R("Yearly Expense",money(Math.round(L.price*(X.kind==="boat"?.05:.035)+(X.kind==="boat"?900:X.kind==="heli"?8000:6000))));if(X.kind!=="boat")R("Requires","Pilot's license");o.buttons=[["Buy it with cash","cash"]]}
+ else{o.cat=X.kind==="jewel"||X.kind==="fake"?"Jewelry":X.kind==="instr"?"Instrument":X.kind==="bike"?"Bicycle":"Item";o.desc=`Add this ${L.name.toLowerCase()} to your collection.`;
+  if(X.kind==="jewel")R("Holds its value","Yes");if(X.kind==="fake")R("Resale value","Next to nothing");R("Condition",condWord(L.cond))}
+ return o}
+const condWord=v=>v>=85?"Excellent":v>=65?"Good":v>=45?"Fair":v>=25?"Poor":"Wrecked";

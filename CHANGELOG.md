@@ -2,7 +2,17 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – Job menu, co-workers, vehicle menu and a new "Create a New Life" screen (web v7 + Swift)
+## [Unreleased] – Purchase popups and real car names as placeholders (web v8 + Swift)
+
+- **Every purchase now shows a popup first** instead of a separate listing page, matching the reference: coloured category banner (Car, Property, Aircraft, Boat, Jewelry, Instrument, Bicycle), icon and title, "Buy this brand new … today!" line, a striped details table, blue buttons and a round close X (Esc and tapping outside also close it). Menus still use full pages for navigation; only the act of buying uses a popup.
+  - **Cars:** Price, Status (New/Used), Color, Type, Racing Class (D–S), Mileage (used), Condition, Yearly Expense, Trade-in value; buttons "Apply for a car loan" and "Buy it with cash".
+  - **Properties:** address, size, age, condition, yearly upkeep and mortgage, down payment, rent if you already own a home; "Apply for a mortgage" / "Buy it with cash".
+  - **Aircraft and boats, jewelry, instruments, bicycles** get their own rows; a store restriction (for example no license) shows as a yellow note with the buttons disabled.
+- **Real car makes and models as placeholders (temporary, by request):** 12 everyday cars (Toyota Corolla, Honda Civic, Ford F-150, Mazda CX-5…), 10 luxury (Mercedes-Benz S-Class, BMW 7 Series, Lincoln Continental…) and 10 sports/hyper cars (Chevrolet Corvette, Porsche 911, Ferrari 488, Bugatti Chiron…), each with a body type. These are to be replaced with original names before release; `CLAUDE.md` now says so.
+- Swift: `Game.purchaseInfo` builds the prompt (new `BuyPopup` view, `GameStore.buy`/`confirmBuy`); store pages are now plain tappable rows. New unit test `testPurchasePrompt` (11 tests pass). World tables re-exported to `world.json`.
+- Web: `purchaseInfo` in `market.js`, popup styling in `shell.html`; `web/test/shop.js` updated and now captures the car prompt.
+
+## Job menu, co-workers, vehicle menu and a new "Create a New Life" screen (web v7 + Swift)
 
 Built from the new reference screenshots (new-life screen, SUV, supervisor, team and job menus). Names, text and art are all original.
 

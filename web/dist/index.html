@@ -245,6 +245,13 @@ select option{background:#13233A;color:#E6EDF7}select:disabled{opacity:.5}
 .nl select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#9fb4d0 50%),linear-gradient(135deg,#9fb4d0 50%,transparent 50%);background-position:calc(100% - 22px) 24px,calc(100% - 16px) 24px;background-size:6px 6px;background-repeat:no-repeat;padding-right:40px}
 .nlfoot{padding:10px 14px calc(env(safe-area-inset-bottom) + 12px);display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--div);background:var(--bg)}
 .nlfoot .prim{background:#0078D4;border-radius:10px;box-shadow:0 4px 0 #0a4f8f;min-height:54px}.nlfoot .prim.alt{background:#0078D4}
+
+/* purchase popup */
+.mdl.buy{position:relative}
+.pclose{position:absolute;left:10px;top:10px;width:40px;height:40px;border-radius:50%;background:#fff;color:#E63312;display:grid;place-items:center;box-shadow:0 2px 6px #0006;z-index:2}.pclose svg{width:22px;height:22px}
+.ptab{background:#1a1c1e;margin-inline:18px;text-align:center}.ptab div{padding:9px 10px;font-size:18px;background:#1d1f21}.ptab div:nth-child(even){background:#26292b}.ptab b{font-weight:800}
+.pnote{color:var(--yellow);text-align:center;font-weight:700}
+.mdl.buy .opt{justify-content:center;text-align:center}
 </style>
 </head>
 <body>
@@ -1676,9 +1683,9 @@ const STORES={
  boat:{cat:"Specialty Vehicle Dealers",name:"Tidewater Marine",sub:"Shop for boats & more",icon:"vehicle",kind:"boat",min:16}};
 const STORE_CATS=["Bicycles","Car Dealers","Jewelers","Music Stores","Real Estate Brokers","Specialty Vehicle Dealers"];
 const BRANDS=["Corvane","Halden","Brisk","Altavera","Zephra","Nordhal","Kessler","Auria"];
-const CAR_LOW=[["Hatchback",14000,0],["Compact Sedan",17000,0],["Pickup Truck",26000,1],["Minivan",23000,0],["Station Wagon",19000,0],["Coupe",20000,1],["Crossover",24000,1],["Economy Sedan",13000,0]];
-const CAR_HIGH=[["Luxury Sedan",95000,5],["Luxury SUV",110000,5],["Grand Tourer",180000,6],["Convertible",130000,6],["Electric Flagship",140000,6]];
-const CAR_SPORT=[["Sports Coupe",85000,5],["Roadster",105000,6],["Track Special",175000,7],["Supercar",320000,8],["Hypercar",1400000,10]];
+const CAR_LOW=[["Toyota Corolla",21000,0,"Sedan"],["Honda Civic",24000,0,"Sedan"],["Ford F-150",38000,1,"Pickup Truck"],["Chrysler Pacifica",40000,0,"Minivan"],["Subaru Outback",29000,0,"Wagon"],["Ford Mustang",32000,1,"Coupe"],["Nissan Rogue",28000,1,"SUV"],["Hyundai Elantra",21000,0,"Sedan"],["Chevrolet Malibu",26000,0,"Sedan"],["Mazda CX-5",29000,1,"SUV"],["Kia Soul",20000,0,"Hatchback"],["Volkswagen Golf",24000,0,"Hatchback"]];
+const CAR_HIGH=[["Lincoln Continental",55000,5,"Sedan"],["Mercedes-Benz S-Class",115000,5,"Sedan"],["BMW 7 Series",100000,5,"Sedan"],["Cadillac Escalade",85000,5,"SUV"],["Range Rover",110000,5,"SUV"],["Bentley Continental GT",230000,6,"Coupe"],["Audi A8",95000,5,"Sedan"],["Tesla Model S",90000,5,"Sedan"],["Rolls-Royce Phantom",460000,6,"Sedan"],["Lexus LS",80000,5,"Sedan"]];
+const CAR_SPORT=[["Chevrolet Corvette",70000,5,"Coupe"],["Porsche 911",120000,6,"Coupe"],["Ferrari 488",280000,8,"Coupe"],["Lamborghini Huracán",250000,8,"Coupe"],["McLaren 720S",300000,8,"Coupe"],["Aston Martin DB11",215000,7,"Coupe"],["Nissan GT-R",115000,6,"Coupe"],["Ford GT",500000,8,"Coupe"],["Bugatti Chiron",3000000,10,"Hypercar"],["Koenigsegg Jesko",2800000,10,"Hypercar"]];
 const STREETS=["Maple","Cedar","Harbor","Willow","Birch","Summit","Lakeview","Orchard","Ridge","Meadow","Sunset","Foxglove","Heron","Juniper","Larkspur","Quarry"],ROADS=["St","Ave","Ln","Dr","Blvd","Way","Ct","Rd"];
 const addrOf=()=>`${ri(10,9899)} ${pick(STREETS)} ${pick(ROADS)}`;
 // [name, key, minPrice, maxPrice, beds range, baths range, mood]
@@ -1699,7 +1706,7 @@ const nearest=(x,n)=>Math.round(x/n)*n;
 function makeStock(id){const X=STORES[id],out=[];const n=X.kind==="home"?ri(8,10):X.kind==="car"?ri(6,9):ri(5,8);
  for(let i=0;i<n;i++){const lid=id+"-"+i;let L;
   if(X.kind==="car"){const T=X.tier==="low"?CAR_LOW:X.tier==="high"?CAR_HIGH:CAR_SPORT,t=pick(T),age=X.tier==="low"?ri(2,17):ri(0,4),cond=X.tier==="low"?ri(30,88):ri(82,100);
-   const f=(1-.07*age)*(.65+cond/200)*(.92+rnd()*.16);L={name:`${pick(BRANDS)} ${t[0]}`,price:Math.max(1500,nearest(t[1]*f,X.tier==="low"?50:500)),age,cond,miles:Math.round((age*ri(7,14)+ri(0,5))*1000/100)*100,mood:t[2],tier:X.tier,body:t[0]}}
+   const f=(1-.07*age)*(.65+cond/200)*(.92+rnd()*.16);L={name:t[0],price:Math.max(1500,nearest(t[1]*f,X.tier==="low"?50:500)),age,cond,miles:Math.round((age*ri(7,14)+ri(0,5))*1000/100)*100,mood:t[2],tier:X.tier,body:t[3]}}
   else if(X.kind==="home"){const T=pick(X.tier==="std"?HOME_STD:HOME_LUX),cond=T[1]==="fixer"?ri(15,45):X.tier==="std"?ri(35,100):ri(70,100),age=T[1]==="fixer"?ri(40,110):X.tier==="std"?ri(0,90):ri(0,200);
    const base=T[2]+rnd()*(T[3]-T[2]);const price=nearest(base*(.72+cond/360),X.tier==="std"?1000:5000);
    L={type:T[1],name:T[0],addr:addrOf(),beds:ri(T[4][0],T[4][1]),baths:ri(T[5][0],T[5][1]),age,cond,price,mood:HMOOD[T[1]]}}
@@ -1759,6 +1766,28 @@ function useGarage(i){const c=C(),g=c.garage[+i];if(!g)return R("Pick a vehicle.
   if(g.cond<30&&ch(.3)){add("mood",-4);return R(`Your ${g.name} broke down halfway. You spent the day waiting for help.`)}
   return R(pick(g.kind==="boat"?[`You spent the day on the water in your ${g.name}.`,`You cruised out at sunrise and watched the sea turn gold.`]:[`You took your ${g.name} up for a spin and the world looked tiny.`,`You flew somewhere just for lunch. Because you can.`]))})}
 const storesIn=cat=>Object.entries(STORES).filter(([,X])=>X.cat===cat);
+
+// ----- Purchase prompt: everything you buy shows this popup first -----
+const CAR_COLORS=["White","Black","Silver","Gray","Red","Blue","Green","Yellow","Orange","Burgundy"];
+const idSum=s=>[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0);
+const racingClass=m=>m<=1?"D":m<=4?"C":m===5?"B":m===6?"A":"S";
+function purchaseInfo(sid,lid){const X=STORES[sid],L=X&&findL(sid,lid),c=C();if(!L)return null;
+ const o={sid,lid,icon:X.icon,title:L.name,cat:"Item",desc:"",rows:[["Price",money(L.price)]],buttons:[["Buy it","cash"]],note:storeStop(X)||""};
+ const R=(l,v)=>o.rows.push([l,v]);
+ if(X.kind==="car"){const used=L.age>0;o.cat="Car";o.desc=`Buy this ${used?L.age+"-year old":"brand new"} ${L.name} today!`;
+  R("Status",used?"Used":"New");R("Color",CAR_COLORS[idSum(lid)%CAR_COLORS.length]);R("Type",L.body||"Car");R("Racing Class",racingClass(L.mood||0));
+  if(used)R("Mileage",L.miles.toLocaleString()+" mi");R("Condition",condWord(L.cond));R("Yearly Expense",money(Math.round(L.price*.08)+1200));if(c.car)R("Trade-in value",money(c.car.value-(c.car.loan||0)));
+  o.buttons=[["Apply for a car loan","loan"],["Buy it with cash","cash"]]}
+ else if(X.kind==="home"){const t=loanTerms(L.price),up=upkeepOf({value:L.price,cond:L.cond});o.cat="Property";o.desc=`This ${L.name.toLowerCase()} at ${L.addr} could be yours.`;
+  R("Address",L.addr);R("Size",`${L.beds} bed / ${L.baths} bath`);R("Age",L.age+" years");R("Condition",condWord(L.cond));R("Yearly Upkeep",money(up));R("Yearly Mortgage",money(t.pay));R("Down Payment",money(t.down));
+  if(homeInfo().kind==="own")R("Rents for",money(rentOf({value:L.price,cond:L.cond}))+"/yr");
+  o.buttons=[["Apply for a mortgage","mortgage"],["Buy it with cash","cash"]]}
+ else if(X.kind==="plane"||X.kind==="heli"||X.kind==="boat"){o.cat=X.kind==="boat"?"Boat":"Aircraft";o.desc=`Take this ${L.name} home today!`;R("Type",L.cls);R("Age",L.age+" years");R("Condition",condWord(L.cond));
+  R("Yearly Expense",money(Math.round(L.price*(X.kind==="boat"?.05:.035)+(X.kind==="boat"?900:X.kind==="heli"?8000:6000))));if(X.kind!=="boat")R("Requires","Pilot's license");o.buttons=[["Buy it with cash","cash"]]}
+ else{o.cat=X.kind==="jewel"||X.kind==="fake"?"Jewelry":X.kind==="instr"?"Instrument":X.kind==="bike"?"Bicycle":"Item";o.desc=`Add this ${L.name.toLowerCase()} to your collection.`;
+  if(X.kind==="jewel")R("Holds its value","Yes");if(X.kind==="fake")R("Resale value","Next to nothing");R("Condition",condWord(L.cond))}
+ return o}
+const condWord=v=>v>=85?"Excellent":v>=65?"Good":v>=45?"Fair":v>=25?"Poor":"Wrecked";
 
 // ---------- Fighting, fast-track degrees, social media ----------
 const RANKS=["Newcomer","Amateur","Regional Contender","National Contender","Champion"];
@@ -2028,8 +2057,10 @@ function personCard(p){traitsOf(p);const ic=p.g==="male"?"♂":"♀";
 function modalBars(m){let h="";
  if(m.bars&&m.bars.length)h+=`<div class="mbars">${m.bars.map(b=>{const good=b.inv?b.d<0:b.d>0;return`<div class="mb"><span>${esc(b.l)}</span><div class="bar"><i style="width:${b.v}%;background:${good?"linear-gradient(90deg,#2FB36B,#5EE6A8)":"linear-gradient(90deg,#D4503A,#FF8068)"}"></i></div><b class="${good?"up":"dn"}">${signed(b.d)}</b></div>`}).join("")}</div>`;
  if(m.money)h+=`<div class="mmoney ${m.money>0?"up":"dn"}">${signedMoney(m.money)}</div>`;return h}
-function renderModal(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null;
- if(!m&&!p){el.hidden=true;return}el.hidden=false;
+function renderModal(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null,b=!m&&!p?ui.buy:null;
+ if(!m&&!p&&!b){el.hidden=true;return}el.hidden=false;
+ if(b){$("mdl").className="mdl ev ask buy";
+  $("mdl").innerHTML=`<button class="pclose" data-a="closebuy" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>${esc(b.cat)}</span></div><div class="ttl"><span class="evi">${svg(b.icon)}</span><h2 id="mdt">${esc(b.title)}</h2></div><p id="mdb">${esc(b.desc)}</p><div class="ptab">${b.rows.map(([l,v])=>`<div><b>${esc(l)}:</b> ${esc(v)}</div>`).join("")}</div>${b.note?`<p class="pnote">${esc(b.note)}</p>`:""}<div class="opts">${b.buttons.map(([l,mode])=>`<button class="opt" data-a="buyl" data-x="${b.sid}|${b.lid}|${mode}"${b.note?" disabled":""}>${esc(l)}</button>`).join("")}</div>`;return}
  if(m){$("mdl").className="mdl "+(m.tone||"");
   $("mdl").innerHTML=`${m.kicker?`<div class="kick">${esc(m.kicker)}</div>`:""}<h2 id="mdt">${esc(m.title)}</h2><p id="mdb">${esc(m.body).replace(/\n/g,"<br>")}</p>${modalBars(m)}<button class="prim" data-a="okmodal">OK</button>`;return}
  const meet=p.kind==="meet",band=meet?(p.type==="love"?"Love Interest":"New Friend"):(p.kind==="trial"?"Court":p.cat||"Life"),
@@ -2250,7 +2281,7 @@ function renderCover(){const cv=$("cover"),c=C();const show=ui.setup||!c.alive;c
   <button class="prim" data-a="newlife">Start a New Life</button></div>`}
 
 // ----- Handlers -----
-function out(r){ui.out=r;ui.modal=r.modal||null;ui.confirm=null;if(r.ok)save();renderMain()}
+function out(r){ui.buy=null;ui.out=r;ui.modal=r.modal||null;ui.confirm=null;if(r.ok)save();renderMain()}
 async function doAnything(){const c=C(),inp=$("anyin"),text=(inp?inp.value:"").trim();ui.draft=text;
  if(!text){out(R("Type what you want to do first.",false));return}
  if(c.st.energy<10){out(R(TIRED,false));return}
@@ -2309,7 +2340,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(
 document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="cty"){readForm();ui.form.country=t.value;ui.form.city=pick(COUNTRIES[t.value]);renderMain()}else if(t.id==="cit")ui.form.city=t.value;else if(t.id==="gen"){readForm();ui.form.gender=t.value;renderMain()}else if(t.id==="wlt")ui.form.wealth=t.value;else if(t.id==="fn"||t.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("input",ev=>{if(ev.target.id==="anyin")ui.draft=ev.target.value;else if(ev.target.id==="fn"||ev.target.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("keydown",ev=>{
- if(ev.key==="Escape"){if(ui.modal)H.okmodal();else if(ui.stack.length)H.back()}
+ if(ev.key==="Escape"){if(ui.buy&&!ui.modal){ui.buy=null;renderMain()}else if(ui.modal)H.okmodal();else if(ui.stack.length)H.back()}
  if((ev.key===" "||ev.key==="Enter")&&ev.target===document.body&&!ui.stack.length&&!ui.modal&&!S.pending&&!ui.setup&&!ui.busy&&C().alive){ev.preventDefault();H.age()}
  if(ev.key==="Enter"&&ev.target.tagName==="INPUT")H.born();
  if(ev.key==="Enter"&&ev.target.id==="anyin"&&!ev.shiftKey){ev.preventDefault();doAnything()}});
@@ -2330,7 +2361,7 @@ function listingSub(X,L){const p=money(L.price);
  if(X.kind==="plane"||X.kind==="heli"||X.kind==="boat")return`${p} · ${L.cls}`;return p}
 function storeScreen(sid){const X=STORES[sid];if(!X)return{title:"Store",html:""};const c=C(),stop=storeStop(X);
  let h=stop?card(null,`<div style="color:var(--yellow);font-weight:700">${esc(stop)}</div><div class="muted" style="font-size:13px">You can still browse.</div>`):"";
- const L=stock(sid);h+=L.length?L.map(x=>li({a:"go",x:"listing|"+sid+"|"+x.id,nav:true,icon:X.icon,title:x.name+(x.addr?` (${x.addr})`:""),sub:listingSub(X,x)})).join(""):card(null,`<div class="muted">Everything here sold out. New stock arrives next year.</div>`);
+ const L=stock(sid);h+=L.length?L.map(x=>li({a:"shop",x:sid+"|"+x.id,nav:true,icon:X.icon,title:x.name+(x.addr?` (${x.addr})`:""),sub:listingSub(X,x)})).join(""):card(null,`<div class="muted">Everything here sold out. New stock arrives next year.</div>`);
  return{title:X.name,html:h+pageNote("Inventory changes every year.")}}
 function listingScreen(arg){const[sid,lid]=split(arg),X=STORES[sid],L=X&&findL(sid,lid),c=C();
  if(!L)return{title:"Sold",html:card(null,`<div class="muted">That one just sold.</div>`)};
@@ -2426,7 +2457,8 @@ function relocateScreen(){const c=C();if(c.age<18)return{title:"Relocate",html:c
   +sec("Emigrate")+Object.keys(COUNTRIES).filter(k=>k!==c.country).map(k=>li({a:"emig",x:k,icon:"globe",title:k,sub:"About $15,000 · start over abroad"})).join("")}}
 Object.assign(SCREENS,{relocate:relocateScreen,fight:fightScreen,special:specialScreen,spec:specScreen,social:socialScreen,fast:fastScreen,shopping:shoppingScreen,store:storeScreen,listing:listingScreen,properties:propertiesScreen,buycar:buycarScreen,garage:garageScreen,assets:assetsScreen,fields:fieldsScreen,jobs:jobsScreen,ptjobs:ptjobsScreen,recruiter:recruiterScreen,military:militaryScreen,gigs:gigsScreen});
 Object.assign(H,{
- buyl:x=>{const[s,l,m]=x.split("|");out(moneyAct(buyListing,s,l,m));if(!findL(s,l)&&top()&&top().id==="listing")ui.stack.pop();renderMain()},
+ shop:x=>{const[s,l]=x.split("|");ui.buy=purchaseInfo(s,l);renderMain()},closebuy:()=>{ui.buy=null;renderMain()},
+ buyl:x=>{const[s,l,m]=x.split("|");ui.buy=null;out(moneyAct(buyListing,s,l,m))},
  renov:x=>out(moneyAct(renovate,x)),sellprop:x=>out(moneyAct(sellProp,x)),usegar:x=>out(moneyAct(useGarage,x)),sellgar:x=>{out(moneyAct(sellGarage,x));if(top()&&top().id==="garage")ui.stack.pop();renderMain()},
  gig:x=>out(doGig(x)),recruit:()=>out(recruit()),emig:x=>out(emigrate(x)),trainf:()=>out(trainFight()),fightm:x=>out(fightMatch(+x)),soc:x=>out(socialAct(x)),fast:x=>{const[k,m]=split(x);out(fastTrack(k,m))}});
 // ----- Job menu, coworkers, vehicle menu -----

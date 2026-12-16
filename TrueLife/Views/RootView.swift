@@ -42,6 +42,9 @@ struct PopupHost: View {
             } else if let m = store.modal {
                 Color.black.opacity(0.6).ignoresSafeArea().onTapGesture { store.modal = nil }
                 ResultPopup(m: m)
+            } else if let b = store.buy {
+                Color.black.opacity(0.6).ignoresSafeArea().onTapGesture { store.buy = nil }
+                BuyPopup(info: b)
             }
         }
         .animation(.easeOut(duration: 0.2), value: store.rev)
@@ -115,6 +118,41 @@ struct ResultPopup: View {
                 if m.money != 0 { Text(Fmt.signedMoney(m.money)).font(Theme.font(20, .bold)).foregroundStyle(m.money > 0 ? Theme.green : Theme.coral) }
                 BlueButton(text: "OK") { store.modal = nil }.padding(.horizontal, 28)
             }
+        }
+    }
+}
+
+/// "Buy this brand new … today!" popup: details table plus blue buttons and a close X.
+struct BuyPopup: View {
+    @Environment(GameStore.self) private var store
+    var info: PurchaseInfo
+
+    var body: some View {
+        PopupBox(banner: info.cat, title: info.title, icon: info.icon) {
+            ScrollView {
+                VStack(spacing: 12) {
+                    Text(info.desc).font(Theme.font(16)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 18)
+                    VStack(spacing: 0) {
+                        ForEach(Array(info.rows.enumerated()), id: \.offset) { (i, r) in
+                            (Text("\(r.0): ").bold() + Text(r.1)).font(Theme.font(17)).foregroundStyle(Theme.text)
+                                .frame(maxWidth: .infinity).padding(.vertical, 9)
+                                .background(i % 2 == 0 ? Color(hex: 0x1D1F21) : Color(hex: 0x26292B))
+                        }
+                    }.padding(.horizontal, 18)
+                    if !info.note.isEmpty { Text(info.note).font(Theme.font(14, .bold)).foregroundStyle(Theme.yellow).multilineTextAlignment(.center).padding(.horizontal, 18) }
+                    VStack(spacing: 12) {
+                        ForEach(Array(info.buttons.enumerated()), id: \.offset) { (_, b) in
+                            BlueButton(text: b.0, enabled: info.note.isEmpty) { store.confirmBuy(b.1) }
+                        }
+                    }.padding(.horizontal, 28)
+                }
+            }.scrollBounceBehavior(.basedOnSize)
+        }
+        .overlay(alignment: .topLeading) {
+            Button { store.buy = nil } label: {
+                Image(systemName: "xmark").font(.system(size: 16, weight: .black)).foregroundStyle(Theme.ember)
+                    .frame(width: 40, height: 40).background(.white, in: Circle()).shadow(radius: 4)
+            }.buttonStyle(.plain).padding(.leading, 26).padding(.top, -6)
         }
     }
 }

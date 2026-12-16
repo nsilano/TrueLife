@@ -9,6 +9,8 @@ final class GameStore {
     /// Bumped after every change so views refresh (the engine itself is plain Foundation).
     private(set) var rev = 0
     var modal: Modal?
+    /// The purchase prompt shown before anything is bought.
+    var buy: PurchaseInfo?
     var toast: String?
     var needsSetup: Bool
     let contentError: String?
@@ -44,6 +46,11 @@ final class GameStore {
         let r = f()
         if r.ok { if let m = r.modal { modal = m } } else if !r.m.isEmpty { toast = r.m }
         changed()
+    }
+    func confirmBuy(_ mode: String) {
+        guard let b = buy else { return }
+        buy = nil
+        run { game.buyListing(b.sid, b.lid, mortgage: mode == "mortgage", finance: mode == "loan") }
     }
     func ageUp() { game.ageUp(); modal = nil; changed() }
     func choose(_ i: Int) {
