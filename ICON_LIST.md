@@ -467,3 +467,7 @@ Shown next to the name in the header.
 ## Individual jobs (optional, 124 jobs)
 
 Not needed to start: we can use the field icons from section 11. If you want every job to have its own art later, the full list is in `web/content/jobs.json` (the `titles[0]` of each entry is the job name).
+
+## 26. Random-event prompt icons (placeholder = sparkle for now)
+Each event popup has a small icon beside its title (`data-icon="<event id>"`). Minimum set is one per category banner; per-event icons are optional later.
+Categories: Family, School, Health, Money, Home, Work, Love, Friends, Crime, Pets, Vehicle, Landlord, Neighbors, Peer Pressure, Fitness, Social, Prison, Hard Times, Life, Court, Love Interest, New Friend.

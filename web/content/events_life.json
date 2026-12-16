@@ -35,7 +35,9 @@
       "money": -40
      }
     }
-   ]
+   ],
+   "title": "Drinks and Keys",
+   "cat": "Crime"
   },
   {
    "id": "l_dui_social",
@@ -71,7 +73,9 @@
       "money": -30
      }
     }
-   ]
+   ],
+   "title": "One Too Many",
+   "cat": "Crime"
   },
   {
    "id": "l_hangover",
@@ -87,7 +91,9 @@
      "health": -2,
      "mood": -3
     }
-   }
+   },
+   "title": "Hangover",
+   "cat": "Health"
   },
   {
    "id": "l_drink_friend",
@@ -120,7 +126,9 @@
       }
      }
     }
-   ]
+   ],
+   "title": "Friend's Concern",
+   "cat": "Friends"
   },
   {
    "id": "l_cough",
@@ -136,7 +144,9 @@
      "health": -3,
      "charm": -1
     }
-   }
+   },
+   "title": "Smoker's Cough",
+   "cat": "Health"
   },
   {
    "id": "l_offered_cig",
@@ -169,7 +179,9 @@
       }
      }
     }
-   ]
+   ],
+   "title": "Behind the School",
+   "cat": "Peer Pressure"
   },
   {
    "id": "l_offered_drink",
@@ -207,7 +219,9 @@
       "karma": 1
      }
     }
-   ]
+   ],
+   "title": "Underage Drink",
+   "cat": "Peer Pressure"
   },
   {
    "id": "l_gym_buddy",
@@ -225,7 +239,9 @@
     "stats": {
      "mood": 3
     }
-   }
+   },
+   "title": "Workout Partner",
+   "cat": "Fitness"
   },
   {
    "id": "l_marathon",
@@ -267,7 +283,9 @@
       }
      }
     }
-   ]
+   ],
+   "title": "Local Marathon",
+   "cat": "Fitness"
   },
   {
    "id": "l_out_of_breath",
@@ -284,7 +302,9 @@
     "stats": {
      "mood": -3
     }
-   }
+   },
+   "title": "Winded",
+   "cat": "Health"
   },
   {
    "id": "l_burnout",
@@ -318,7 +338,9 @@
       }
      }
     }
-   ]
+   ],
+   "title": "Running on Empty",
+   "cat": "Health"
   },
   {
    "id": "l_panic",
@@ -335,7 +357,9 @@
     "stats": {
      "mood": -6
     }
-   }
+   },
+   "title": "Panic Attack",
+   "cat": "Health"
   },
   {
    "id": "l_pet_sick",
@@ -377,7 +401,9 @@
       "petDies": true
      }
     }
-   ]
+   ],
+   "title": "Sick Pet",
+   "cat": "Pets"
   },
   {
    "id": "l_pet_chewed",
@@ -393,7 +419,9 @@
      "mood": -2
     },
     "money": -80
-   }
+   },
+   "title": "Chewed Shoes",
+   "cat": "Pets"
   },
   {
    "id": "l_pet_cuddle",
@@ -409,7 +437,9 @@
      "mood": 4
     },
     "stress": -5
-   }
+   },
+   "title": "Pet Cuddle",
+   "cat": "Pets"
   },
   {
    "id": "l_stray",
@@ -436,7 +466,9 @@
       "karma": 2
      }
     }
-   ]
+   ],
+   "title": "Stray Follower",
+   "cat": "Pets"
   },
   {
    "id": "l_landlord",
@@ -452,7 +484,9 @@
      "mood": -3
     },
     "stress": 5
-   }
+   },
+   "title": "Rent Increase",
+   "cat": "Landlord"
   },
   {
    "id": "l_bad_neighbor",
@@ -490,7 +524,9 @@
       }
      }
     }
-   ]
+   ],
+   "title": "Drumming Neighbor",
+   "cat": "Neighbors"
   },
   {
    "id": "l_roof",
@@ -504,7 +540,9 @@
    "effects": {
     "money": -6000,
     "stress": 6
-   }
+   },
+   "title": "Storm Damage",
+   "cat": "Home"
   },
   {
    "id": "l_water_heater",
@@ -520,7 +558,9 @@
     "stats": {
      "mood": -3
     }
-   }
+   },
+   "title": "Cold Shower",
+   "cat": "Home"
   },
   {
    "id": "l_housewarming",
@@ -536,7 +576,9 @@
      "mood": 6
     },
     "addFriend": true
-   }
+   },
+   "title": "Housewarming",
+   "cat": "Home"
   },
   {
    "id": "l_shelter",
@@ -552,7 +594,9 @@
      "health": -3,
      "mood": -4
     }
-   }
+   },
+   "title": "Shelter Night",
+   "cat": "Hard Times"
   },
   {
    "id": "l_street_kindness",
@@ -567,7 +611,9 @@
     "stats": {
      "mood": 5
     }
-   }
+   },
+   "title": "Stranger's Kindness",
+   "cat": "Hard Times"
   },
   {
    "id": "l_debt_collector",
@@ -583,7 +629,9 @@
     "stats": {
      "mood": -4
     }
-   }
+   },
+   "title": "Debt Collector",
+   "cat": "Money"
   },
   {
    "id": "l_found_cash",
@@ -597,7 +645,9 @@
     "stats": {
      "mood": 3
     }
-   }
+   },
+   "title": "Found Cash",
+   "cat": "Money"
   },
   {
    "id": "l_scam_call",
@@ -628,7 +678,9 @@
       }
      }
     }
-   ]
+   ],
+   "title": "Suspicious Call",
+   "cat": "Money"
   },
   {
    "id": "l_market_tip",
@@ -662,7 +714,9 @@
      "text": "Pass",
      "result": "You passed. You'll never know."
     }
-   ]
+   ],
+   "title": "Hot Stock Tip",
+   "cat": "Money"
   },
   {
    "id": "l_old_friend_heist",
@@ -697,7 +751,9 @@
       "karma": 3
      }
     }
-   ]
+   ],
+   "title": "One Easy Job",
+   "cat": "Crime"
   },
   {
    "id": "l_record_job",
@@ -712,7 +768,9 @@
     "stats": {
      "mood": -4
     }
-   }
+   },
+   "title": "Background Check",
+   "cat": "Work"
   },
   {
    "id": "p_cellmate",
@@ -739,7 +797,9 @@
       "stress": 5
      }
     }
-   ]
+   ],
+   "title": "New Cellmate",
+   "cat": "Prison"
   },
   {
    "id": "p_contraband",
@@ -777,7 +837,9 @@
       }
      }
     }
-   ]
+   ],
+   "title": "Contraband Offer",
+   "cat": "Prison"
   },
   {
    "id": "p_riot",
@@ -807,7 +869,9 @@
       }
      }
     }
-   ]
+   ],
+   "title": "Riot",
+   "cat": "Prison"
   },
   {
    "id": "p_visitor",
@@ -823,7 +887,9 @@
     "stats": {
      "mood": 5
     }
-   }
+   },
+   "title": "Visitor",
+   "cat": "Prison"
   },
   {
    "id": "p_job",
@@ -835,7 +901,9 @@
    "effects": {
     "money": 300,
     "behave": 5
-   }
+   },
+   "title": "Prison Job",
+   "cat": "Prison"
   },
   {
    "id": "p_lawyer_letter",
@@ -868,7 +936,9 @@
      "text": "Decline",
      "result": "You decided not to throw good money after bad."
     }
-   ]
+   ],
+   "title": "Appeal Offer",
+   "cat": "Prison"
   },
   {
    "id": "p_bully",
@@ -902,7 +972,9 @@
       "behave": -5
      }
     }
-   ]
+   ],
+   "title": "Protection Racket",
+   "cat": "Prison"
   },
   {
    "id": "l_partner_job",
@@ -920,7 +992,9 @@
     "relationship": {
      "partner": 4
     }
-   }
+   },
+   "title": "Partner's Promotion",
+   "cat": "Love"
   },
   {
    "id": "l_kid_pet",
@@ -955,7 +1029,9 @@
       }
      }
     }
-   ]
+   ],
+   "title": "Puppy Begging",
+   "cat": "Family"
   }
  ]
 }

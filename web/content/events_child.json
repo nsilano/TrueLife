@@ -13,7 +13,9 @@
     "stats": {
      "smarts": 2
     }
-   }
+   },
+   "title": "First Word",
+   "cat": "Family"
   },
   {
    "id": "c_first_steps",
@@ -26,7 +28,9 @@
      "health": 2,
      "mood": 3
     }
-   }
+   },
+   "title": "First Steps",
+   "cat": "Family"
   },
   {
    "id": "c_ate_crayon",
@@ -38,7 +42,9 @@
      "health": -1,
      "mood": 2
     }
-   }
+   },
+   "title": "Crayon Snack",
+   "cat": "Family"
   },
   {
    "id": "c_tantrum",
@@ -52,7 +58,9 @@
     "stats": {
      "mood": -2
     }
-   }
+   },
+   "title": "Cereal Aisle Tantrum",
+   "cat": "Family"
   },
   {
    "id": "c_imaginary_friend",
@@ -65,7 +73,9 @@
      "mood": 4,
      "smarts": 1
     }
-   }
+   },
+   "title": "Imaginary Friend",
+   "cat": "Family"
   },
   {
    "id": "c_lost_tooth",
@@ -78,7 +88,9 @@
     "stats": {
      "mood": 4
     }
-   }
+   },
+   "title": "Tooth Fairy",
+   "cat": "Family"
   },
   {
    "id": "c_new_sibling",
@@ -91,7 +103,9 @@
     "stats": {
      "mood": 3
     }
-   }
+   },
+   "title": "New Sibling",
+   "cat": "Family"
   },
   {
    "id": "c_sibling_fight",
@@ -105,7 +119,9 @@
     "stats": {
      "mood": -2
     }
-   }
+   },
+   "title": "Remote Control War",
+   "cat": "Family"
   },
   {
    "id": "c_sibling_fort",
@@ -119,7 +135,9 @@
     "stats": {
      "mood": 4
     }
-   }
+   },
+   "title": "Blanket Fort",
+   "cat": "Family"
   },
   {
    "id": "c_birthday_party",
@@ -133,7 +151,9 @@
     "stats": {
      "mood": 6
     }
-   }
+   },
+   "title": "Birthday Party",
+   "cat": "Family"
   },
   {
    "id": "c_chickenpox",
@@ -146,7 +166,9 @@
      "health": -4,
      "mood": -4
     }
-   }
+   },
+   "title": "Chickenpox",
+   "cat": "Health"
   },
   {
    "id": "c_spelling_bee",
@@ -162,7 +184,9 @@
      "smarts": 3,
      "mood": 3
     }
-   }
+   },
+   "title": "Spelling Bee",
+   "cat": "School"
   },
   {
    "id": "c_new_friend_school",
@@ -177,7 +201,9 @@
     "stats": {
      "mood": 4
     }
-   }
+   },
+   "title": "Lunchtime Trade",
+   "cat": "School"
   },
   {
    "id": "c_friend_sleepover",
@@ -192,7 +218,9 @@
      "mood": 5,
      "energy": -10
     }
-   }
+   },
+   "title": "Sleepover",
+   "cat": "Friends"
   },
   {
    "id": "c_broken_arm",
@@ -206,7 +234,9 @@
      "health": -6,
      "mood": -4
     }
-   }
+   },
+   "title": "Tree Fall",
+   "cat": "Health"
   },
   {
    "id": "c_asthma",
@@ -220,7 +250,9 @@
     "stats": {
      "health": -3
     }
-   }
+   },
+   "title": "Coughing Fit",
+   "cat": "Health"
   },
   {
    "id": "c_science_fair",
@@ -236,7 +268,9 @@
      "smarts": 4,
      "mood": 4
     }
-   }
+   },
+   "title": "Science Fair",
+   "cat": "School"
   },
   {
    "id": "c_bully",
@@ -283,7 +317,9 @@
       }
      }
     }
-   ]
+   ],
+   "title": "Lunch Tray Bully",
+   "cat": "School"
   },
   {
    "id": "c_found_wallet",
@@ -311,7 +347,9 @@
       }
      }
     }
-   ]
+   ],
+   "title": "Found Wallet",
+   "cat": "Life"
   },
   {
    "id": "c_pet_puppy",
@@ -349,7 +387,9 @@
       }
      }
     }
-   ]
+   ],
+   "title": "Free Puppies",
+   "cat": "Pets"
   },
   {
    "id": "c_piano",
@@ -378,7 +418,9 @@
       }
      }
     }
-   ]
+   ],
+   "title": "Piano Lessons",
+   "cat": "Family"
   },
   {
    "id": "c_detention",
@@ -396,7 +438,9 @@
     "stats": {
      "mood": -3
     }
-   }
+   },
+   "title": "Detention",
+   "cat": "School"
   },
   {
    "id": "c_family_trip",
@@ -410,7 +454,9 @@
     "stats": {
      "mood": 7
     }
-   }
+   },
+   "title": "Family Road Trip",
+   "cat": "Family"
   },
   {
    "id": "c_parents_argue",
@@ -421,7 +467,9 @@
     "stats": {
      "mood": -5
     }
-   }
+   },
+   "title": "Late-Night Argument",
+   "cat": "Family"
   },
   {
    "id": "c_stage_play",
@@ -436,7 +484,9 @@
      "charm": 3,
      "mood": 3
     }
-   }
+   },
+   "title": "School Play",
+   "cat": "School"
   },
   {
    "id": "c_honor_roll",
@@ -457,7 +507,9 @@
      "mood": 5,
      "smarts": 2
     }
-   }
+   },
+   "title": "Honor Roll",
+   "cat": "School"
   },
   {
    "id": "c_lemonade",
@@ -470,7 +522,9 @@
      "mood": 3,
      "charm": 1
     }
-   }
+   },
+   "title": "Lemonade Stand",
+   "cat": "Money"
   },
   {
    "id": "c_flu_school",
@@ -483,7 +537,9 @@
     "stats": {
      "health": -3
     }
-   }
+   },
+   "title": "Class Flu",
+   "cat": "Health"
   },
   {
    "id": "c_cheat_test",
@@ -525,7 +581,9 @@
       }
      }
     }
-   ]
+   ],
+   "title": "Peeking Neighbor",
+   "cat": "School"
   },
   {
    "id": "c_bike",
@@ -541,7 +599,9 @@
      "mood": 5,
      "health": 1
     }
-   }
+   },
+   "title": "Training Wheels Off",
+   "cat": "Family"
   }
  ]
 }

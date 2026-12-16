@@ -13,7 +13,9 @@
     "stats": {
      "mood": 10
     }
-   }
+   },
+   "title": "Grandchild",
+   "cat": "Family"
   },
   {
    "id": "s_fall",
@@ -26,7 +28,9 @@
      "health": -7,
      "mood": -4
     }
-   }
+   },
+   "title": "Bathroom Fall",
+   "cat": "Health"
   },
   {
    "id": "s_book_club",
@@ -39,7 +43,9 @@
      "mood": 5,
      "smarts": 1
     }
-   }
+   },
+   "title": "Book Club",
+   "cat": "Friends"
   },
   {
    "id": "s_garden",
@@ -51,7 +57,9 @@
      "mood": 5,
      "health": 1
     }
-   }
+   },
+   "title": "Tomato Harvest",
+   "cat": "Life"
   },
   {
    "id": "s_scam_call",
@@ -82,7 +90,9 @@
       "minMoney": 2000
      }
     }
-   ]
+   ],
+   "title": "Bank Impersonator",
+   "cat": "Money"
   },
   {
    "id": "s_cruise",
@@ -108,7 +118,9 @@
      "text": "Stay home",
      "result": "You stayed home and watched travel shows instead."
     }
-   ]
+   ],
+   "title": "Cruise Pitch",
+   "cat": "Money"
   },
   {
    "id": "s_tech",
@@ -123,7 +135,9 @@
      "smarts": 1,
      "mood": 2
     }
-   }
+   },
+   "title": "Video Call Lesson",
+   "cat": "Family"
   },
   {
    "id": "s_memory",
@@ -135,7 +149,9 @@
      "smarts": -2,
      "mood": -2
     }
-   }
+   },
+   "title": "Forgetful",
+   "cat": "Health"
   },
   {
    "id": "s_old_friend",
@@ -146,7 +162,9 @@
     "stats": {
      "mood": 7
     }
-   }
+   },
+   "title": "Old Friend Calls",
+   "cat": "Friends"
   },
   {
    "id": "s_volunteer",
@@ -161,7 +179,9 @@
      "mood": 6,
      "smarts": 1
     }
-   }
+   },
+   "title": "Library Volunteer",
+   "cat": "Life"
   },
   {
    "id": "s_birthday",
@@ -175,7 +195,9 @@
     "stats": {
      "mood": 9
     }
-   }
+   },
+   "title": "Surprise Party",
+   "cat": "Family"
   },
   {
    "id": "s_will",
@@ -201,7 +223,9 @@
      "text": "Put it off",
      "result": "You decided you'll get to it later."
     }
-   ]
+   ],
+   "title": "Writing a Will",
+   "cat": "Money"
   },
   {
    "id": "s_centenarian",
@@ -213,7 +237,9 @@
     "stats": {
      "mood": 15
     }
-   }
+   },
+   "title": "100th Birthday",
+   "cat": "Life"
   }
  ]
 }

@@ -2,7 +2,34 @@
 const MALE=["Aaron","Adrian","Ali","Andre","Ben","Caleb","Carlos","Dante","David","Diego","Eli","Elias","Ethan","Felix","Gabriel","Hassan","Henry","Hugo","Isaac","Jack","James","Jamal","Jonah","Jun","Kai","Kenji","Leo","Liam","Lucas","Marco","Mateo","Max","Miles","Milo","Nate","Noah","Omar","Oscar","Owen","Rafael","Ravi","Rory","Sam","Santiago","Theo","Tomas","Victor","Wes","Xavier","Zane"];
 const FEMALE=["Abby","Aisha","Alma","Amara","Ana","Bea","Chloe","Clara","Dana","Daria","Elena","Ella","Emma","Eva","Fatima","Gemma","Grace","Hana","Ivy","Jade","Julia","June","Kira","Layla","Lena","Lila","Lucia","Maya","Mei","Mia","Nadia","Nina","Nora","Olive","Paige","Priya","Quinn","Rosa","Ruby","Sara","Selin","Sofia","Tess","Uma","Vera","Wren","Yara","Yuki","Zara","Zoe"];
 const LAST=["Abbott","Alvarez","Ashby","Bauer","Bell","Brennan","Castillo","Chen","Cole","Dalton","Diaz","Ellison","Ferreira","Fischer","Flores","Garner","Grant","Hale","Hayes","Ito","Jensen","Kapoor","Kim","Larsen","Lowe","Marsh","Mendez","Moreau","Nakamura","Novak","Okafor","Ortiz","Park","Patel","Quinlan","Reyes","Rossi","Santos","Shaw","Silva","Sloane","Tanaka","Torres","Vance","Walsh","Webb","Whitlock","Yilmaz","Young","Zhou"];
-const CITIES=["Juniper Bay","Port Cassel","Brightwater","Ashford Hollow","New Harlow","Silvermere","Kestrel Point","Oakhaven","Lumen City","Fairhaven Heights","Stonebridge","Westmarch","Marigold Springs","Halcyon","Redfern","Willowmere","Copperton","North Elsby"];
+const COUNTRIES={
+"United States":["New York","Los Angeles","Chicago","Houston","Miami","Seattle","Austin","Boston","Denver","Atlanta","Salt Lake City","Boise","Asheville","Fairbanks"],
+"Canada":["Toronto","Vancouver","Montreal","Calgary","Ottawa","Halifax","Winnipeg","Whitehorse","St. John's"],
+"United Kingdom":["London","Manchester","Edinburgh","Cardiff","Belfast","Bristol","Liverpool","Inverness"],
+"Ireland":["Dublin","Cork","Galway","Limerick","Killarney"],
+"Australia":["Sydney","Melbourne","Brisbane","Perth","Adelaide","Hobart","Darwin","Alice Springs"],
+"New Zealand":["Auckland","Wellington","Christchurch","Queenstown"],
+"Germany":["Berlin","Munich","Hamburg","Cologne","Frankfurt","Leipzig"],
+"France":["Paris","Lyon","Marseille","Bordeaux","Nice","Strasbourg"],
+"Spain":["Madrid","Barcelona","Seville","Valencia","Bilbao"],
+"Italy":["Rome","Milan","Naples","Florence","Venice","Palermo"],
+"Netherlands":["Amsterdam","Rotterdam","Utrecht","The Hague"],
+"Sweden":["Stockholm","Gothenburg","Malmö","Uppsala"],
+"Norway":["Oslo","Bergen","Tromsø"],
+"Mexico":["Mexico City","Guadalajara","Monterrey","Cancún","Oaxaca"],
+"Brazil":["São Paulo","Rio de Janeiro","Brasília","Salvador","Recife"],
+"Argentina":["Buenos Aires","Córdoba","Mendoza"],
+"Japan":["Tokyo","Osaka","Kyoto","Sapporo","Fukuoka"],
+"South Korea":["Seoul","Busan","Incheon","Jeju"],
+"China":["Beijing","Shanghai","Shenzhen","Chengdu","Hong Kong"],
+"India":["Mumbai","Delhi","Bengaluru","Chennai","Kolkata","Jaipur"],
+"Singapore":["Singapore"],
+"United Arab Emirates":["Dubai","Abu Dhabi"],
+"South Africa":["Johannesburg","Cape Town","Durban","Pretoria"],
+"Nigeria":["Lagos","Abuja","Port Harcourt"],
+"Egypt":["Cairo","Alexandria","Luxor"],
+"Kenya":["Nairobi","Mombasa"]};
+const CITIES=Object.values(COUNTRIES).flat().concat(["Juniper Bay","Port Cassel","Brightwater","Ashford Hollow","New Harlow","Silvermere","Kestrel Point","Oakhaven","Lumen City","Fairhaven Heights","Stonebridge","Westmarch"]);
 const MAJORS=["Accounting","Biology","Business","Chemistry","Computer Science","Criminal Justice","Economics","Education","Engineering","Fine Arts","Journalism","Law & Policy","Nursing","Psychology"];
 const SCI=["Biology","Chemistry","Nursing"];
 const PET_NAMES=["Biscuit","Pepper","Mochi","Juniper","Waffles","Scout","Clover","Bean","Ziggy","Olive","Noodle","Pip","Maple","Ranger","Tofu","Luna","Pickle","Echo"];

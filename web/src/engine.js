@@ -96,18 +96,18 @@ const DEFAULT_FAV=["s:licenses","g:mindbody","g:pets","g:salon","g:vacation"];
 function freshState(){return{v:2,fav:DEFAULT_FAV.slice(),rng:(Math.random()*4294967296)|0,nid:1,log:[],pending:null,seen:{},lastAge:{},friendsMade:0,jobsHeld:0,peak:0,peakNet:0,yearsInPrison:0}}
 function blankCharacter(){return{first:"",last:"",g:"male",city:"",born:"",age:0,st:{health:90,mood:70,smarts:50,charm:50,energy:100},money:0,
  ed:{stage:"none",grades:65,diploma:false,degree:null,major:null,year:0,dropped:false,degrees:[],program:null,school:null,years:4},job:null,retired:false,pension:0,people:[],conds:[],record:0,caught:0,alive:true,cause:null,yr:newYear(),
- orient:"straight",fight:{w:0,l:0,rank:0,skill:0,earn:0},social:{followers:0,posts:0},props:[],garage:[],iq:50,looks:50,learn:0,fit:55,stress:20,karma:50,wealth:"middle",surgery:0,calm:0,glow:0,
+ orient:"straight",fight:{w:0,l:0,rank:0,skill:0,earn:0},social:{followers:0,posts:0},country:"United States",props:[],garage:[],iq:50,looks:50,learn:0,fit:55,stress:20,karma:50,wealth:"middle",surgery:0,calm:0,glow:0,
  habits:{diet:"normal",exercise:"none",sleep:"normal",smoke:false,drink:"none"},addict:{nicotine:0,alcohol:0,gambling:0},smokeYears:0,heavyYears:0,
  home:{type:"parents",value:0,mortgage:0,pay:0},car:null,license:false,invest:0,skills:{music:0,art:0,coding:0,cooking:0,sports:0,writing:0},
  prison:null,fugitive:false,finance:null,why:null,lic:{},exp:{},loan:0,fresh:0,items:[]}}
 
-function newLife(first,last,gender){
+function newLife(first,last,gender,opts){opts=opts||{};
  const keepFav=S&&S.fav;S=freshState();if(keepFav)S.fav=keepFav;
  const clean=s=>(s||"").trim().slice(0,20)||null;
  const c=S.c=blankCharacter();
  c.g=gender||(ch(.5)?"male":"female");c.orient=(()=>{const r=rnd();return r<.86?"straight":r<.93?"gay":"bi"})();
- c.last=clean(last)||pick(LAST);c.first=clean(first)||fname(c.g);c.city=c.born=pick(CITIES);
- c.iq=ri(20,85);c.looks=ri(20,90);c.wealth=wpick(["poor","middle","rich"],w=>({poor:30,middle:55,rich:15})[w]);
+ c.last=clean(last)||pick(LAST);c.first=clean(first)||fname(c.g);c.country=COUNTRIES[opts.country]?opts.country:pick(Object.keys(COUNTRIES));c.city=c.born=(COUNTRIES[c.country].includes(opts.city)?opts.city:pick(COUNTRIES[c.country]));
+ c.iq=ri(20,85);c.looks=ri(20,90);c.wealth=["poor","middle","rich"].includes(opts.wealth)?opts.wealth:wpick(["poor","middle","rich"],w=>({poor:30,middle:55,rich:15})[w]);
  c.st={health:ri(75,100),mood:ri(60,90),smarts:c.iq,charm:c.looks,energy:100};
  if(ch(.04)){c.conds.push("asthma")}
  const momAge=ri(19,40);
@@ -117,7 +117,7 @@ function newLife(first,last,gender){
  for(let i=0;i<n;i++)c.people.push(mkPerson("sibling",null,ri(1,Math.min(12,momAge-19)),c.last,ri(45,85)));
  S.log=[{age:0,e:[]}];
  const W={poor:"a family that struggles to make rent",middle:"a comfortable, middle-class family",rich:"a wealthy family"}[c.wealth];
- write(`You were born a ${c.g==="male"?"boy":"girl"} in ${c.city}, into ${W}.`);
+ write(`You were born a ${c.g==="male"?"boy":"girl"} in ${c.city}, ${c.country}, into ${W}.`);
  write(`Your mother is ${mom.first} (${mom.age}) and your father is ${dad.first} (${dad.age}).`);
  const sibs=ppl("sibling").map(p=>`${relLabel(p).toLowerCase()} ${p.first} (${p.age})`);
  if(sibs.length)write(`You have an older ${list(sibs)}.`);
@@ -126,7 +126,7 @@ function newLife(first,last,gender){
 }
 
 // Fill in any fields a saved game is missing (older versions).
-function normalize(s){const c=s.c,b=blankCharacter();
+function normalize(s){const c=s.c,b=blankCharacter();if(!c.country)c.country="United States";
  for(const k in b)if(!(k in c))c[k]=clone(b[k]);
  for(const k in b.ed)if(!(k in c.ed))c.ed[k]=clone(b.ed[k]);
  if(c.ed.degree&&!c.ed.degrees.length)c.ed.degrees.push({id:"bachelor",name:"Bachelor's degree",field:c.ed.degree,level:3});
@@ -393,9 +393,9 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  else if(a>=18&&!c.job&&!c.retired&&!inCollege()&&!c.prison&&homeInfo().kind!=="parents")inc.push(["Unemployment assistance",7000]);
  const sp=ppl("spouse")[0];if(sp&&sp.age>=18&&sp.income)inc.push([sp.first+"'s income",tr(sp.income*.4)]);
  if(socialIncome()>0)inc.push(["Sponsorships",Math.round(socialIncome()*(c.social.yp?1:.3))]);
- for(const k of ["art","music","writing"])if(c.skills[k]>=70){const v=ri(0,tr(c.skills[k]*60));if(v>0)inc.push([HOBBIES[k].name+" on the side",v])}
+ for(const k of ["art","music","writing"])if(a>=14&&c.skills[k]>=70){const v=ri(0,tr(c.skills[k]*60));if(v>0)inc.push([HOBBIES[k].name+" on the side",v])}
  if(a>=6&&a<18&&parents().length&&!c.prison){const best=Math.max(...parents().map(p=>p.close));
-  const al=c.wealth==="rich"?ri(500,4000):c.wealth==="middle"?ri(50,600):ri(0,60);if(best>=45&&al>0)inc.push(["Allowance",al])}
+  const al=Math.round(a*(c.wealth==="rich"?ri(40,160):c.wealth==="middle"?ri(8,35):ri(0,8)));if(best>=45&&al>0)inc.push(["Allowance from your parents",al])}
  for(const p of c.props){const rent=rentOf(p);if(rent)inc.push(["Rent: "+p.name,rent])}
  const gross=inc.reduce((s,x)=>s+x[1],0),taxable=(c.job?c.job.salary:0)+(c.retired?c.pension:0);
  const tax=taxOn(taxable);if(tax)exp.push(["Taxes",tax]);
@@ -431,7 +431,8 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  if(c.home.value){c.home.value=Math.round(c.home.value*(1.03+(c.home.cond!=null?(c.home.cond-60)/4000:0)+(rnd()-.5)*.1));if(c.home.cond!=null)c.home.cond=Math.max(5,c.home.cond-ri(1,4))}
  c.finance={inc,exp,ret,gross,spent};
  if(gross||spent){const top=exp.slice().sort((x,y)=>y[1]-x[1]).slice(0,3).map(x=>x[0]+" "+money(x[1]));
-  write(gross?`You brought in ${money(gross)} and spent ${money(spent)}.`:`Living costs came to ${money(spent)} this year.`,"Net "+signedMoney(gross-spent)+(top.length?" · "+top.join(", "):""))}
+  const src=inc.map(x=>x[0]+" "+money(x[1])).join(", ");
+  write(!gross?`Living costs came to ${money(spent)} this year.`:(a<18&&!c.job&&!spent)?`Your parents gave you ${money(gross)} in allowance this year.`:`You brought in ${money(gross)} and spent ${money(spent)}.`,(spent?"Net "+signedMoney(gross-spent):"")+(src&&(a>=18||spent)?(spent?" · ":"")+"From: "+src:"")+(top.length&&spent?" · Spent on: "+top.join(", "):""))}
  if(ret)write(ret>0?`Your investments grew by ${money(ret)}.`:`Your investments lost ${money(-ret)} in a rough market.`)
  bankrupt()}
 function bankrupt(){const c=C();if(c.age<18||c.money>=0)return;
@@ -474,6 +475,7 @@ function sendToPrison(years,crime){const c=C();
  if(homeInfo().kind==="rent")c.home={type:"parents",value:0,mortgage:0,pay:0};
  write(`You were sentenced to ${years} year${years>1?"s":""} in prison for ${crime}.`)}
 
+function deathCause(a){return pick(a<5?["a rare childhood illness","a sudden infection","a household accident"]:a<13?["a bicycle accident","a drowning accident","a rare illness","a playground accident"]:a<25?["a car accident","a freak accident","a sports injury","a sudden illness"]:a<40?["a car accident","an aneurysm","a freak accident","a sudden illness"]:["a sudden heart attack","a car accident","a stroke","an aneurysm"])}
 function checkDeath(){const c=C();if(!c.alive)return;
  const worst=c.conds.map(id=>CONDS[id]).sort((a,b)=>b.h-a.h)[0];
  if(c.st.health<=0){die(worst?"complications from "+worst.name.toLowerCase():"failing health");return}
@@ -485,7 +487,7 @@ function checkDeath(){const c=C();if(!c.alive)return;
  if(worst&&worst.h>=4&&c.st.health<45&&ch(.8))cause="complications from "+worst.name.toLowerCase();
  else if(c.age>=70)cause=pick(["natural causes","old age, peacefully in your sleep","heart failure"]);
  else if(c.habits.drink==="heavy"&&c.car&&ch(.5))cause="a drunk-driving crash";
- else cause=pick(["a sudden heart attack","a car accident","a stroke","an aneurysm"]);
+ else cause=deathCause(c.age);
  die(cause)}
 function die(cause){const c=C();if(!c.alive)return;c.alive=false;c.cause=cause;c.st.health=0;S.pending=null;write(`You died of ${cause} at age ${c.age}.`)}
 
@@ -530,13 +532,16 @@ function bind(tokens){const c=C(),ids={},words={};
   if(t==="name")words[t]=c.first;else if(t==="city")words[t]=c.city;else if(t==="job")words[t]=c.job?jobTitle(c.job).toLowerCase():"job";
   else if(t==="car")words[t]=c.car?carInfo(c.car).name.toLowerCase():"car";
   else if(t==="stranger")words[t]=fname(ch(.5)?"male":"female");
-  else{const cand=t==="partner"?(partner()?[partner()]:[]):t==="parent"?parents():PERSON_TOK[t]?ppl(PERSON_TOK[t]):[];const p=pick(cand);if(p){ids[t]=p.id;words[t]=p.first}}}
+  else{const cand=t==="partner"?(partner()?[partner()]:[]):t==="parent"?parents():PERSON_TOK[t]?ppl(PERSON_TOK[t]):[];const p=pick(cand);if(p){ids[t]=p.id;words[t]=p.first;(words.__role=words.__role||{})[t]=(p.rel==="pet"?p.species:relLabel(p)).toLowerCase()}}}
  return{ids,words}}
-const render=(s,w)=>s.replace(/\{(\w+)\}/g,(m,k)=>w[k]??m);
+const render=(s,w,label)=>{const used=new Set();return s.replace(/\{(\w+)\}/g,(m,k,off,str)=>{const n=w[k];if(n==null)return m;
+ const role=label&&w.__role&&w.__role[k];if(!role||used.has(k))return n;used.add(k);
+ if(/\b(your|my|our)\s+\w*\s*$/i.test(str.slice(Math.max(0,off-14),off)))return n;
+ const start=off===0||/[.!?]\s+$/.test(str.slice(0,off));const t="your "+role+" "+n;return start?cap(t):t})};
 function happen(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf(e)),before=clone(C());
- if(e.effects)apply(e.effects,b.ids);write(render(e.text,b.words),diff(before,C()),before.age);if(e.effects?.death)die(e.effects.death)}
+ if(e.effects)apply(e.effects,b.ids);write(render(e.text,b.words,true),diff(before,C()),before.age);if(e.effects?.death)die(e.effects.death)}
 function present(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf(e));
- S.pending={kind:"event",id:e.id,text:render(e.text,b.words),choices:e.choices.map((x,i)=>({i,text:render(x.text,b.words),ok:meets(x.requires)})),ids:b.ids,words:b.words}}
+ S.pending={kind:"event",id:e.id,title:e.title||"Something happened",cat:e.cat||"Life",text:render(e.text,b.words,true),choices:e.choices.map((x,i)=>({i,text:render(x.text,b.words),ok:meets(x.requires)})),ids:b.ids,words:b.words}}
 function choose(i){const p=S.pending;if(!p)return;S.pending=null;
  if(p.kind==="trial")return resolveTrial(p,i);
  if(p.kind==="meet")return resolveMeet(p,i);

@@ -118,9 +118,10 @@ function renderModal(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==f
  if(!m&&!p){el.hidden=true;return}el.hidden=false;
  if(m){$("mdl").className="mdl "+(m.tone||"");
   $("mdl").innerHTML=`${m.kicker?`<div class="kick">${esc(m.kicker)}</div>`:""}<h2 id="mdt">${esc(m.title)}</h2><p id="mdb">${esc(m.body).replace(/\n/g,"<br>")}</p>${modalBars(m)}<button class="prim" data-a="okmodal">OK</button>`;return}
- const meet=p.kind==="meet";
- $("mdl").className="mdl "+(meet?(p.type==="love"?"love":"friend"):"ask");
- $("mdl").innerHTML=`<div class="kick">${meet?(p.type==="love"?"Love interest":"New friend"):"Age "+C().age+(p.kind==="trial"?" · Court":"")}</div>${meet?"":`<h2 id="mdt" hidden></h2>`}${meet?`<h2 id="mdt">${p.type==="love"?"Someone caught your eye":"Meet someone new"}</h2>`:""}<p id="mdb">${esc(p.text)}</p>${meet?personCard(p.person):""}<div class="opts">${p.choices.map(o=>`<button class="${meet&&o.i===0?"prim":"opt"}" data-a="choose" data-x="${o.i}"${o.ok?"":" disabled"}>${esc(o.text)}${meet?"":`<span>${o.ok?"›":""}</span>`}</button>`).join("")}</div>`}
+ const meet=p.kind==="meet",band=meet?(p.type==="love"?"Love Interest":"New Friend"):(p.kind==="trial"?"Court":p.cat||"Life"),
+  title=meet?(p.type==="love"?"Someone Caught Your Eye":"Meet Someone New"):(p.kind==="trial"?"Your Day in Court":p.title||"Something Happened");
+ $("mdl").className="mdl ev "+(meet?(p.type==="love"?"love":"friend"):"ask");
+ $("mdl").innerHTML=`<div class="band"><span>${esc(band)}</span></div><div class="ttl"><span class="evi" data-icon="${esc(p.id||p.kind||"event")}">${svg("spark")}</span><h2 id="mdt">${esc(title)}</h2></div><p id="mdb">${esc(p.text)}</p>${meet?personCard(p.person):""}<p class="wd">What will you do?</p><div class="opts">${p.choices.map(o=>`<button class="opt" data-a="choose" data-x="${o.i}"${o.ok?"":" disabled"}>${esc(o.text)}</button>`).join("")}</div>${p.kind==="event"?`<button class="dice" data-a="surprise">${svg("dice")}<span>Surprise me!</span></button>`:""}`}
 
 // ----- Me -----
 function whyList(k){const c=C(),w=c.why||factors(),F=w.F[k]||[],T=w.T[k];
@@ -322,8 +323,11 @@ function renderCover(){const cv=$("cover"),c=C();const show=ui.setup||!c.alive;c
   cv.innerHTML=`<div class="cv">${canCancel?`<button class="ghost" style="align-self:flex-end" data-a="cancelSetup">Cancel</button>`:`<div style="height:24px"></div>`}
    <div><h1>A New Life</h1><div class="muted" style="font-size:16px">Name your character, or leave it blank for a random one.</div></div>
    <div class="card"><input id="fn" placeholder="First name (random)" maxlength="20" autocomplete="off"><hr><input id="ln" placeholder="Last name (random)" maxlength="20" autocomplete="off"></div>
+   <div class="card"><h4>Born in</h4><select id="cty"><option value="">Random country</option>${Object.keys(COUNTRIES).map(k=>`<option value="${esc(k)}"${ui.country===k?" selected":""}>${esc(k)}</option>`).join("")}</select><hr>
+    <select id="cit"${ui.country?"":" disabled"}><option value="">${ui.country?"Random city or town":"Pick a country first"}</option>${(COUNTRIES[ui.country]||[]).map(k=>`<option value="${esc(k)}"${ui.city===k?" selected":""}>${esc(k)}</option>`).join("")}</select></div>
+   <div class="card"><h4>Family background</h4><div class="seg four">${[["","Random"],["poor","Struggling"],["middle","Comfortable"],["rich","Wealthy"]].map(([v,l])=>`<button data-a="wealth" data-x="${v}" class="${(ui.wealth||"")===v?"on":""}">${l}</button>`).join("")}</div></div>
    <div class="card"><h4>Born a</h4><div class="seg">${[["","Random"],["male","Boy"],["female","Girl"]].map(([v,l])=>`<button data-a="gender" data-x="${v}" class="${(g||"")===v?"on":""}">${l}</button>`).join("")}</div></div>
-   <div class="muted">Your birthplace, family wealth, parents, siblings, looks and talents are left to chance.</div>
+   <div class="muted">Parents, siblings, looks and talents are always left to chance.</div>
    <button class="prim" data-a="born">Be Born</button></div>`;return}
  const tail=S.log[S.log.length-1].e.slice(-4);
  cv.innerHTML=`<div class="cv"><div class="hero">${avatar(initials(c.first,c.last),84,"var(--div)")}<div class="rip">Rest in peace</div><h1>${esc(c.first+" "+c.last)}</h1><div class="big" style="font-size:18px">Lived to ${c.age}</div>${c.cause?`<div class="muted" style="font-size:15px">Died of ${esc(c.cause)}.</div>`:""}</div>
@@ -348,11 +352,13 @@ async function doAnything(){const c=C(),inp=$("anyin"),text=(inp?inp.value:"").t
  const r=applyAnything(res,text);
  if(r.ok){add("energy",-10);ui.draft=""}
  out(r)}
+function keepNames(fn){const f=$("fn")?$("fn").value:"",l=$("ln")?$("ln").value:"";fn();renderMain();if($("fn")){$("fn").value=f;$("ln").value=l}}
 const logCount=()=>S.log.reduce((n,y)=>n+y.e.length,0);
 function newLogText(n){const all=[];S.log.forEach(y=>y.e.forEach(e=>all.push(e[0])));return all.slice(n).join("\n")}
 const split=x=>{const i=String(x).indexOf("|");return i<0?[x,""]:[x.slice(0,i),x.slice(i+1)]};
 const H={
  age:()=>{ageUp();ui.out=null;ui.why=null;save();renderMain()},
+ surprise:()=>{const p=S.pending;if(!p)return;const ok=p.choices.filter(x=>x.ok);if(ok.length)H.choose(String(ok[Math.floor(Math.random()*ok.length)].i))},
  choose:x=>{const b=clone(C()),n=logCount();choose(+x);const t=newLogText(n);
   if(t&&C().alive){const m=outcomeModal({m:t},b,"Age "+C().age);if(m.title==="Age "+C().age)m.title="Moving on";ui.modal=m}
   save();renderMain()},
@@ -380,11 +386,13 @@ const H={
  yes:x=>{if(x==="restart"){ui.confirm=null;ui.stack=[];ui.setup=true;ui.gender=null;renderMain();return}
   if(x==="quit")return out(quit());if(x==="dropout")return out(dropOut());if(x==="breakup")return out(interact("breakup",top().arg));if(x==="sellhome")return out(moneyAct(sellHome))},
  interact:x=>out(interact(x,top().arg)),
+ wealth:x=>{keepNames(()=>{ui.wealth=x||null})},
  gender:x=>{const f=$("fn").value,l=$("ln").value;ui.gender=x||null;renderMain();$("fn").value=f;$("ln").value=l},
- born:()=>{newLife($("fn").value,$("ln").value,ui.gender);ui.setup=false;ui.stack=[];ui.out=null;ui.lastLogLen=-1;save();renderMain()},
- newlife:()=>{ui.setup=true;ui.gender=null;renderMain()},
+ born:()=>{newLife($("fn").value,$("ln").value,ui.gender,{country:ui.country,city:ui.city,wealth:ui.wealth});ui.setup=false;ui.stack=[];ui.out=null;ui.lastLogLen=-1;save();renderMain()},
+ newlife:()=>{ui.setup=true;ui.gender=null;ui.country=null;ui.city=null;ui.wealth=null;renderMain()},
  cancelSetup:()=>{ui.setup=false;renderMain()}};
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;const f=H[b.dataset.a];if(f)f(b.dataset.x)});
+document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="cty")keepNames(()=>{ui.country=t.value||null;ui.city=null});else if(t.id==="cit")ui.city=t.value||null});
 document.addEventListener("input",ev=>{if(ev.target.id==="anyin")ui.draft=ev.target.value});
 document.addEventListener("keydown",ev=>{
  if(ev.key==="Escape"){if(ui.modal)H.okmodal();else if(ui.stack.length)H.back()}

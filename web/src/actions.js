@@ -146,7 +146,7 @@ function drivingTest(){const c=C();if(c.age<16)return R("You must be 16.",false)
 function invest(amt){const c=C();if(amt!=="all"&&!(+amt>0))return R("Pick an amount.",false);if(c.age<18)return R("You must be 18 to invest.",false);amt=amt==="all"?Math.max(0,c.money-2000):+amt;
  if(amt<=0||c.money<amt)return R("You don't have that much cash to invest.",false);c.money-=amt;c.invest+=amt;return R(`You put ${money(amt)} into an index fund.`)}
 function withdraw(){const c=C();if(c.invest<=0)return R("You have nothing invested.",false);const v=Math.round(c.invest);c.money+=v;c.invest=0;return R(`You cashed out ${money(v)} from your investments.`)}
-function moveCity(city){const c=C();if(!CITIES.includes(city))return R("Pick a city.",false);if(c.age<18)return R("You can't move on your own yet.",false);if(city===c.city)return R("You already live there.",false);if(c.money<3000)return R("Moving costs about $3,000.",false);
+function moveCity(city){const c=C();if(!(COUNTRIES[c.country]||CITIES).includes(city))return R("Pick a city.",false);if(c.age<18)return R("You can't move on your own yet.",false);if(city===c.city)return R("You already live there.",false);if(c.money<3000)return R("Moving costs about $3,000.",false);
  if(homeInfo().kind==="own")return R("Sell your home first.",false);
  c.money-=3000;c.city=city;for(const p of ppl("friend"))p.close=clamp(p.close-20);for(const p of parents())p.close=clamp(p.close-5);
  if(homeInfo().kind==="parents")c.home={type:"studio",value:0,mortgage:0,pay:0};
@@ -328,3 +328,10 @@ function applyAnything(res,action){const c=C(),before=clone(c);
  write(text+extra,diff(before,c));
  if(res.death&&c.age>0&&ch(.85))die(String(res.death).slice(0,60).toLowerCase());
  return{m:text+extra,ok:true,logged:true}}
+
+function emigrate(country){const c=C();if(!COUNTRIES[country])return R("Pick a country.",false);if(c.age<18)return R("You can't move abroad on your own yet.",false);if(country===c.country)return R("You already live there.",false);
+ if(c.prison)return R("Not from in here.",false);if(c.record>0&&ch(.4))return R("Immigration officials reviewed your record and politely declined your visa application.",false);
+ if(c.money<15000)return R("Emigrating costs about $15,000 for visas, flights and shipping.",false);if(homeInfo().kind==="own")return R("Sell your home first.",false);
+ return act(0,()=>{c.money-=15000;const city=pick(COUNTRIES[country]);c.country=country;c.city=city;for(const p of ppl("friend"))p.close=clamp(p.close-30);for(const p of parents())p.close=clamp(p.close-10);
+  c.home={type:"studio",value:0,mortgage:0,pay:0};c.props=[];add("mood",ri(-4,8));add("stress",8);glow(3);
+  return R(`You emigrated to ${country} and settled in ${city}.`,true,{kicker:"New country",title:"Fresh start!",tone:"yes",body:`You packed your life into a few suitcases and moved to ${city}, ${country}.\n\nVisas, flights and shipping cost $15,000. Old friendships will fade.`,bars:[],money:-15000})})}

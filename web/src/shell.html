@@ -199,6 +199,32 @@ nav{background:linear-gradient(180deg,#152a47,#10203a);border-top:1px solid #2b4
 .mdl{background:linear-gradient(170deg,#262a30,#1b1d20);box-shadow:0 20px 60px #000a,0 0 40px #1478d433}
 .mdl.love{box-shadow:0 20px 60px #000a,0 0 44px #ff5fa244}.mdl.yes{box-shadow:0 20px 60px #000a,0 0 44px #2fb36b44}
 .mdl .bar{height:14px}
+
+/* ---- v6: event prompt box (reference dimensions) ---- */
+.mdlwrap{padding:16px}
+.mdl{width:80%;min-width:300px;max-width:400px;border:5px solid #E63312;border-radius:24px;padding:26px 0 22px;gap:12px;align-items:stretch;position:relative}
+.mdl>:not(.band){margin-inline:18px}
+.mdl>.opts,.mdl>.prim{margin-inline:8%}
+.mdl.ev{padding-top:0}
+.band{margin:34px -5px 0 22%!important;height:36px;display:flex;align-items:center;justify-content:flex-end;padding-right:20px;background:linear-gradient(90deg,#e6331200 0%,#7a2010 45%,#E63312 100%)}
+.band span{font-style:italic;font-weight:800;font-size:20px;color:#fff}
+.ttl{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px!important}
+.mdl h2{font-size:22px;line-height:1.15;color:#59C2FF}
+.evi{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#ffffff14;color:#FFC857}.evi svg{width:19px;height:19px}
+.mdl p{font-size:16px;line-height:1.35}
+.mdl p.wd{margin-top:2px}
+.mdl .opts{gap:12px}
+.mdl .opt,.mdl .prim{background:#0078D4;border:0;border-radius:12px;min-height:46px;padding:10px 12px;font-size:17px;font-weight:500;color:#fff;justify-content:center;text-align:center;width:auto;box-shadow:0 3px 0 #00417a,0 6px 10px #0006}
+.mdl .opt:disabled{opacity:.4;box-shadow:none}
+.mdl .opt span{display:none}
+.mdl .opt:hover:not(:disabled){border:0;filter:brightness(1.1)}
+.dice{display:flex;gap:8px;align-items:center;justify-content:center;color:#59A9FF;text-decoration:underline;font-size:17px;font-weight:500;margin-top:2px;min-height:36px}
+.dice svg{width:24px;height:24px;color:#fff}
+.mdl.love{border-color:#FF5FA2}.mdl.friend{border-color:#FFC857}.mdl.love .band{background:linear-gradient(90deg,#ff5fa200,#7a1f45 45%,#FF5FA2)}.mdl.friend .band{background:linear-gradient(90deg,#ffc85700,#6b5214 45%,#D9A21E)}.mdl.friend .band span{color:#201a05}
+.mdl.yes{border-color:#2FB36B}.mdl.no{border-color:#E63312}
+select{width:100%;background:transparent;color:var(--ink);border:0;font:600 17px "Baloo 2",system-ui,sans-serif;padding:8px 0;min-height:42px}
+select option{background:#13233A;color:#E6EDF7}select:disabled{opacity:.5}
+.seg.four{grid-template-columns:repeat(4,minmax(0,1fr))}.seg.four button{font-size:13px;padding:6px 2px}
 </style>
 </head>
 <body>
