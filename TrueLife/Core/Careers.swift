@@ -170,28 +170,26 @@ extension Game {
     }
 
     // MARK: Licenses
-    func barExam() -> Result {
+    func barExam(_ arg: String? = nil) -> Result {
         if !hasDeg("jd") { return NO("You need a law degree to sit for the bar exam.") }
         if c.lic["law"] == true { return NO("You already passed the bar.") }
         if c.yr.bar { return NO("You've already taken the exam this year.") }
         if c.money < 1000 { return NO("The exam costs $1,000.") }
-        return act(20) {
-            c.yr.bar = true; c.money -= 1000
-            if ch(min(0.9, 0.4 + Double(c.st.smarts) / 200)) { c.lic["law"] = true; add("mood", 10); glow(5); return R("You passed the bar exam! You're officially a licensed attorney.") }
-            add("mood", -6); return R("You failed the bar exam. You can retake it next year.")
-        }
+        guard let arg = arg else { return examStart("law") }
+        let sc = examScore(arg); c.yr.bar = true; c.money -= 1000
+        if sc.r >= examNeed("law") { c.lic["law"] = true; add("mood", 10); glow(5); return passed("You passed the bar exam! You're officially a licensed attorney." + examTag(sc)) }
+        add("mood", -6); return failed("You failed the bar exam. You can retake it next year." + examTag(sc))
     }
-    func pilotLicense() -> Result {
+    func pilotLicense(_ arg: String? = nil) -> Result {
         if c.age < 18 { return NO("You must be 18.") }
         if c.lic["pilot"] == true { return NO("You already have your pilot's license.") }
         if !c.ed.diploma && c.ed.degrees.isEmpty { return NO("You need a high school diploma first.") }
         if c.yr.pilot { return NO("You've already tried this year.") }
         if c.money < 12000 { return NO("Flight training costs $12,000.") }
-        return act(15) {
-            c.yr.pilot = true; c.money -= 12000
-            if ch(0.55 + Double(c.st.smarts) / 300) { c.lic["pilot"] = true; add("mood", 8); glow(4); return R("You passed your flight test and earned your pilot's license!") }
-            add("mood", -4); return R("You flunked your flight test. The instructor looked pale.")
-        }
+        guard let arg = arg else { return examStart("pilot") }
+        let sc = examScore(arg); c.yr.pilot = true; c.money -= 12000
+        if sc.r >= examNeed("pilot") { c.lic["pilot"] = true; add("mood", 8); glow(4); return passed("You passed your flight test and earned your pilot's license!" + examTag(sc)) }
+        add("mood", -4); return failed("You flunked your flight test. The instructor looked pale." + examTag(sc))
     }
 
     // MARK: Misc activities

@@ -2,7 +2,14 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – Proposals need a ring and a venue (web v11 + Swift)
+## [Unreleased] – License exams (web v12 + Swift)
+
+- **Licenses now need a quiz.** Tapping Driving Test, Flight Test or Bar Exam opens a multiple-choice popup (like BitLife's Boating Test): one question at a time with shuffled answers, drawn from a bank of original questions. Driving and Boating are 3 questions (pass with 2), Flight 4 (pass with 3), Bar Exam 5 (pass with 4). The old random smarts roll is gone. Closing the popup mid-test costs nothing; money and energy are only spent when the test is finished, and the result popup says "You passed!" / "You failed" with your score.
+- **New Boating License** ($100, age 16+) in the Licenses menu and Activities. Buying a boat now requires it (the dealer turns you away otherwise); the boat purchase prompt lists "Requires: Boating license".
+- Fixed flight training charging energy twice on the web.
+- Web: `EXAMS` bank in `data.js`, `examStart`/`boatingTest` in `actions.js`, quiz popup in `ui.js`, `test/exam.js`. Swift: exam logic in `Actions.swift`/`Careers.swift`, `Exam` types in `Models.swift`, `ExamPopup` in `RootView.swift`, `EXAMS` exported to `world.json`, new `testLicenseExams` (15 tests pass).
+
+## v11 – Proposals need a ring and a venue (web v11 + Swift)
 
 - **Propose now opens a prompt** (it did nothing visible before). It has a **Ring dropdown** listing the jewelry you own (fine and costume), and a **Venue dropdown** with 11 places: hot-air balloon, beach at sunset, fancy restaurant, family dinner, park bench, home, stadium jumbotron, their workplace, fast-food drive-thru, public restroom and a funeral. If you own no jewelry the only choice is a funny **onion ring** and a note to visit a jeweler.
 - **Reactions depend on the venue and ring.** Romantic venues raise the odds of yes; bad ones lower them sharply and make a breakup more likely, each with its own funny yes/no text. A pricier ring helps, a non-ring piece (necklace etc.) hurts a little, a costume ring has a chance of being noticed ("Is this… plastic?"), and an onion ring is a big hit to your odds. A ring is used up when they say yes; venue costs are charged up front.

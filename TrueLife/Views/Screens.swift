@@ -139,9 +139,10 @@ struct LicensesScreen: View {
         let _ = store.rev
         let c = store.c, g = store.game
         Page(title: "Licenses") {
-            licRow("Driver's License", "Drive a car", c.license, "car", "license")
+            licRow("Driver's License", "Driving test · $50", c.license, "car", "license")
+            licRow("Boating License", "Boating test · $100", c.lic["boat"] == true, "vehicle", "boating")
             if g.hasDeg("jd") { licRow("Law License", "Pass the bar exam · $1,000", c.lic["law"] == true, "scale", "bar") }
-            licRow("Pilot's License", "Flight training · $12,000", c.lic["pilot"] == true, "plane", "pilot")
+            licRow("Pilot's License", "Flight test · $12,000", c.lic["pilot"] == true, "plane", "pilot")
             if c.lic["medical"] == true { Row(icon: "cross", title: "Medical License", sub: "Earned", tag: "Held") }
         }
     }

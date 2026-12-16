@@ -141,6 +141,31 @@ final class CoreTests: XCTestCase {
         XCTAssertGreaterThan(yes["balloon"] ?? 0, (yes["restroom"] ?? 0) + 40)
     }
 
+    func testLicenseExams() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        g.c.age = 30; g.c.money = 1_000_000_000; g.c.st.energy = 100; g.c.ed.diploma = true
+        // driving: opens a quiz, no energy used, then pass
+        var r = g.runActivity("license")
+        guard let e = r.exam else { return XCTFail("no exam") }
+        XCTAssertEqual(e.qs.count, 3); XCTAssertEqual(g.c.st.energy, 100); XCTAssertFalse(g.c.license)
+        r = g.runActivity("license", "3/3")
+        XCTAssertTrue(g.c.license); XCTAssertEqual(r.title, "You passed!")
+        // fail the pilot test
+        XCTAssertNotNil(g.runActivity("pilot").exam)
+        r = g.runActivity("pilot", "0/4")
+        XCTAssertNotEqual(g.c.lic["pilot"], true); XCTAssertEqual(r.title, "You failed")
+        // boats need a boating license
+        let L = g.stock("boat")[0]
+        let money0 = g.c.money; _ = g.buyListing("boat", L.id, mortgage: false)
+        XCTAssertEqual(g.c.money, money0); XCTAssertTrue(g.c.garage.isEmpty)
+        _ = g.runActivity("boating", "3/3"); XCTAssertEqual(g.c.lic["boat"], true)
+        _ = g.buyListing("boat", g.stock("boat")[0].id, mortgage: false)
+        XCTAssertEqual(g.c.garage.count, 1)
+        // the right answer index is valid for every exam
+        for k in ["driver", "boat", "pilot", "law"] { for q in g.examStart(k).exam!.qs { XCTAssertTrue(q.a < q.o.count) } }
+    }
+
     func testDevConsole() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil)

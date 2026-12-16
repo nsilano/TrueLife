@@ -58,6 +58,7 @@ extension Game {
             A("fertility", nil, { _ in "Fertility" }, { _ in "Visit a fertility clinic · $8,000" }, 10, 20, "heart"),
             A("license", nil, { _ in "Driving Test" }, { _ in "Get your license" }, 10, 16, "car", hidden: true),
             A("bar", nil, { _ in "Bar Exam" }, { _ in "$1,000" }, 20, 21, "scale", hidden: true),
+            A("boating", nil, { _ in "Boating Test" }, { _ in "$100" }, 10, 16, "vehicle", hidden: true),
             A("pilot", nil, { _ in "Flight Training" }, { _ in "$12,000" }, 15, 18, "plane", hidden: true),
         ]
     }
@@ -71,6 +72,13 @@ extension Game {
         if c.age < A.minAge { return NO("You're too young for that.") }
         kick = A.title(c.age) == id ? nil : A.title(c.age); defer { kick = nil }
         let a = arg ?? ""
+        // License exams open a quiz first (no energy used until it is finished).
+        if arg == nil && ["license", "bar", "pilot", "boating"].contains(id) {
+            if !c.alive { return NO("You're no longer with us.") }
+            if s.pending != nil { return NO("Decide on the event first.") }
+            if A.energy > 0 && c.st.energy < A.energy { return NO(TIRED) }
+            switch id { case "license": return drivingTest(nil); case "bar": return barExam(nil); case "pilot": return pilotLicense(nil); default: return boatingTest(nil) }
+        }
         let r = act(A.energy) { () -> Result in
             switch id {
             case "gym": return gym()
@@ -101,9 +109,10 @@ extension Game {
             case "sweepstakes": return sweepstakes()
             case "adopt": return adoptChild()
             case "fertility": return fertility()
-            case "license": return drivingTest()
-            case "bar": return barExam()
-            case "pilot": return pilotLicense()
+            case "license": return drivingTest(arg)
+            case "bar": return barExam(arg)
+            case "boating": return boatingTest(arg)
+            case "pilot": return pilotLicense(arg)
             default: return NO("Unknown activity.")
             }
         }

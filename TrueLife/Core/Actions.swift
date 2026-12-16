@@ -327,14 +327,49 @@ extension Game {
         c.money -= cost; car.cond = 100; c.car = car
         return R("You paid \(Fmt.money(cost)) to get your car back in top shape.")
     }
-    func drivingTest() -> Result {
+    // Licenses are earned by passing a short quiz: the first call (no score) opens the exam, the second ("right/total") applies the result.
+    func examStart(_ lic: String) -> Result {
+        let E = T("EXAMS")[lic]
+        var pool = E["qs"].array, qs: [ExamQ] = []
+        let n = E["n"].int
+        while qs.count < n && !pool.isEmpty {
+            let q = pool.remove(at: Int(floor(rnd() * Double(pool.count))))
+            var o = q["a"].strings.enumerated().map { ($0.offset, $0.element) }
+            if o.count > 1 { for i in stride(from: o.count - 1, to: 0, by: -1) { let j = Int(floor(rnd() * Double(i + 1))); o.swapAt(i, j) } }
+            qs.append(ExamQ(q: q["q"].string, o: o.map { $0.1 }, a: o.firstIndex { $0.0 == 0 } ?? 0))
+        }
+        var r = R("")
+        r.exam = Exam(lic: lic, title: E["title"].string, act: E["act"].string, qs: qs)
+        return r
+    }
+    func examScore(_ a: String) -> (r: Int, n: Int) {
+        let p = a.split(separator: "/").compactMap { Int($0) }
+        return (p.first ?? 0, p.count > 1 ? p[1] : 0)
+    }
+    func examTag(_ s: (r: Int, n: Int)) -> String { " You got \(s.r) of \(s.n) questions right." }
+    func examNeed(_ lic: String) -> Int { T("EXAMS")[lic]["need"].int }
+    func passed(_ m: String) -> Result { var r = R(m); r.title = "You passed!"; r.tone = "yes"; return r }
+    func failed(_ m: String) -> Result { var r = R(m); r.title = "You failed"; r.tone = "no"; return r }
+
+    func drivingTest(_ arg: String? = nil) -> Result {
         if c.age < 16 { return NO("You must be 16.") }
         if c.license { return NO("You already have a license.") }
         if c.money < 50 && c.age >= 18 { return NO("The test costs $50.") }
+        guard let arg = arg else { return examStart("driver") }
+        let sc = examScore(arg)
         if c.age >= 18 { c.money -= 50 }
-        if ch(0.5 + Double(c.st.smarts) / 250) { c.license = true; glow(3); return R("You passed your driving test!") }
+        if sc.r >= examNeed("driver") { c.license = true; glow(3); return passed("You passed your driving test!" + examTag(sc)) }
         add("mood", -3)
-        return R(pickS(["You failed your driving test. You rolled through a stop sign.", "You failed your driving test after a disastrous parallel park."]))
+        return failed(pickS(["You failed your driving test. You rolled through a stop sign.", "You failed your driving test after a disastrous parallel park."]) + examTag(sc))
+    }
+    func boatingTest(_ arg: String? = nil) -> Result {
+        if c.age < 16 { return NO("You must be 16.") }
+        if c.lic["boat"] == true { return NO("You already have a boating license.") }
+        if c.money < 100 { return NO("The test costs $100.") }
+        guard let arg = arg else { return examStart("boat") }
+        let sc = examScore(arg); c.money -= 100
+        if sc.r >= examNeed("boat") { c.lic["boat"] = true; add("mood", 4); glow(2); return passed("You passed your boating test! You can now buy a boat." + examTag(sc)) }
+        add("mood", -3); return failed("You failed the boating test. The examiner suggested a kayak." + examTag(sc))
     }
     func invest(_ amt: Int?) -> Result {
         if c.age < 18 { return NO("You must be 18 to invest.") }

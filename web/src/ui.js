@@ -115,7 +115,9 @@ function personCard(p){traitsOf(p);const ic=p.g==="male"?"♂":"♀";
 function modalBars(m){let h="";
  if(m.bars&&m.bars.length)h+=`<div class="mbars">${m.bars.map(b=>{const good=b.inv?b.d<0:b.d>0;return`<div class="mb"><span>${esc(b.l)}</span><div class="bar"><i style="width:${b.v}%;background:${good?"linear-gradient(90deg,#2FB36B,#5EE6A8)":"linear-gradient(90deg,#D4503A,#FF8068)"}"></i></div><b class="${good?"up":"dn"}">${signed(b.d)}</b></div>`}).join("")}</div>`;
  if(m.money)h+=`<div class="mmoney ${m.money>0?"up":"dn"}">${signedMoney(m.money)}</div>`;return h}
-function renderModal(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null,b=!m&&!p?ui.buy:null,pr=!m&&!p&&!b?ui.pro:null;
+function renderModal(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null,b=!m&&!p?ui.buy:null,pr=!m&&!p&&!b?ui.pro:null,ex=!m&&!p&&!b&&!pr?ui.exam:null;
+ if(ex){const q=ex.qs[ex.i],ic={driver:"car",boat:"vehicle",pilot:"plane",law:"scale"}[ex.lic];$("mdl").className="mdl ev ask buy";
+  $("mdl").innerHTML=`<button class="pclose" data-a="exclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>License</span></div><div class="ttl"><span class="evi">${svg(ic)}</span><h2 id="mdt">${esc(ex.title)}</h2></div><p class="pnote" style="color:#9fb4d0">Question ${ex.i+1} of ${ex.qs.length}</p><p id="mdb">${esc(q.q)}</p><div class="opts">${q.o.map((t,i)=>`<button class="opt" data-a="exans" data-x="${i}">${esc(t)}</button>`).join("")}</div>`;el.hidden=false;return}
  if(pr){const rs=proposalRings(),pp=person(pr.id);$("mdl").className="mdl ev ask buy";
   $("mdl").innerHTML=`<button class="pclose" data-a="closepro" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Proposal</span></div><div class="ttl"><span class="evi">${svg("ring")}</span><h2 id="mdt">Pop the Question</h2></div><p id="mdb">Choose a ring and a place to propose to ${esc(pp?pp.first:"them")}. Where you do it matters.</p><div class="pform"><label>Ring</label><select id="prg">${rs.map(r=>`<option value="${r.i}">${esc(r.name)}${r.cost?" · "+money(r.cost):""}${r.fake?" (costume)":""}</option>`).join("")}</select>${rs[0].onion?`<p class="pnote">You don't own any jewelry. Go to a jeweler and buy a ring first, or... improvise.</p>`:""}<label>Venue</label><select id="pvn">${VENUES.map(v=>`<option value="${v.id}">${esc(v.name)}${v.cost?" · "+money(v.cost):""}</option>`).join("")}</select></div><div class="opts"><button class="opt" data-a="doprop">Propose</button></div>`;el.hidden=false;return}
  if(!m&&!p&&!b){el.hidden=true;return}el.hidden=false;
@@ -224,11 +226,12 @@ function buycarScreen(){const c=C();
 function belongingsScreen(){const c=C();
  return{title:"Belongings",html:c.items.length?c.items.map((it,i)=>li({a:"sellitem",x:i,icon:"bag",title:it.name,sub:`Worth about ${money(itemValue(it))} · tap to sell`})).join(""):card(null,`<div class="muted">You don't own anything notable. Try some shopping.</div>`)+li({a:"go",x:"group|shopping",nav:true,icon:"bag",title:"Go Shopping"})}}
 function licensesScreen(){const c=C();
- const rowL=(k,owned,sub,act,label)=>li({a:owned?"noop":act?"do":"noop",x:act||"",icon:k==="pilot"?"plane":k==="law"?"scale":k==="medical"?"cross":"car",title:LICENSES[k].name,sub:owned?"You have this license":sub,tag:owned?"Owned":null,end:owned?"✓":"•••",off:!owned&&!act});
- return{title:"Licenses",html:rowL("driver",c.license,c.age<16?"You must be 16":"$50 · written and road test",c.age>=16?"license":null)
+ const rowL=(k,owned,sub,act,label)=>li({a:owned?"noop":act?"do":"noop",x:act||"",icon:k==="boat"?"vehicle":k==="pilot"?"plane":k==="law"?"scale":k==="medical"?"cross":"car",title:LICENSES[k].name,sub:owned?"You have this license":sub,tag:owned?"Owned":null,end:owned?"✓":"•••",off:!owned&&!act});
+ return{title:"Licenses",html:rowL("driver",c.license,c.age<16?"You must be 16":"$50 · driving test",c.age>=16?"license":null)
+  +rowL("boat",!!c.lic.boat,c.age<16?"You must be 16":"$100 · boating test",c.age>=16?"boating":null)
   +rowL("law",!!c.lic.law,hasDeg("jd")?"$1,000 · take the bar exam":"Needs a law degree first",hasDeg("jd")?"bar":null)
   +rowL("medical",!!c.lic.medical,hasDeg("md")?"Finish your hospital residency":"Needs a medical degree first",null)
-  +rowL("pilot",!!c.lic.pilot,c.age<18?"You must be 18":"$12,000 · flight training",c.age>=18?"pilot":null)}}
+  +rowL("pilot",!!c.lic.pilot,c.age<18?"You must be 18":"$12,000 · flight test",c.age>=18?"pilot":null)}}
 
 // ----- Activities -----
 const SCREEN_ITEMS=[
@@ -342,7 +345,7 @@ function renderCover(){const cv=$("cover"),c=C();const show=ui.setup||!c.alive;c
   <button class="prim" data-a="newlife">Start a New Life</button></div>`}
 
 // ----- Handlers -----
-function out(r){ui.buy=null;ui.pro=null;ui.out=r;ui.modal=r.modal||null;ui.confirm=null;if(r.ok)save();renderMain()}
+function out(r){if(r.exam){ui.exam=r.exam;ui.modal=null;ui.buy=null;ui.pro=null;renderMain();return}ui.exam=null;ui.buy=null;ui.pro=null;ui.out=r;ui.modal=r.modal||null;ui.confirm=null;if(r.ok)save();renderMain()}
 async function doAnything(){const c=C(),inp=$("anyin"),text=(inp?inp.value:"").trim();ui.draft=text;
  if(!text){out(R("Type what you want to do first.",false));return}
  if(c.st.energy<10){out(R(TIRED,false));return}
@@ -393,6 +396,8 @@ const H={
  yes:x=>{if(x==="restart"){ui.confirm=null;openSetup();renderMain();return}
   if(x==="quit")return out(quit());if(x==="dropout")return out(dropOut());if(x==="breakup")return out(interact("breakup",top().arg));if(x==="sellhome")return out(moneyAct(sellHome))},
  interact:x=>{if(x==="propose"){ui.pro={id:top().arg};renderMain();return}out(interact(x,top().arg))},
+ exclose:()=>{ui.exam=null;renderMain()},
+ exans:x=>{const e=ui.exam;if(+x===e.qs[e.i].a)e.right++;e.i++;if(e.i<e.qs.length){renderMain();return}const r=runAct(e.act,e.right+"/"+e.qs.length);ui.exam=null;out(r)},
  closepro:()=>{ui.pro=null;renderMain()},
  doprop:()=>{const id=ui.pro.id,r=+$("prg").value,v=$("pvn").value;const res=proposeTo(id,r,v);out(res)},
  view:x=>{readForm();ui.form.view=x;renderMain()},rerollform:()=>{ui.form=rollForm();renderMain()},
@@ -403,7 +408,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(
 document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="cty"){readForm();ui.form.country=t.value;ui.form.city=pick(COUNTRIES[t.value]);renderMain()}else if(t.id==="cit")ui.form.city=t.value;else if(t.id==="gen"){readForm();ui.form.gender=t.value;renderMain()}else if(t.id==="wlt")ui.form.wealth=t.value;else if(t.id==="fn"||t.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("input",ev=>{if(ev.target.id==="anyin")ui.draft=ev.target.value;else if(ev.target.id==="fn"||ev.target.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("keydown",ev=>{
- if(ev.key==="Escape"){if((ui.buy||ui.pro)&&!ui.modal){ui.buy=null;ui.pro=null;renderMain()}else if(ui.modal)H.okmodal();else if(ui.stack.length)H.back()}
+ if(ev.key==="Escape"){if((ui.buy||ui.pro||ui.exam)&&!ui.modal){ui.buy=null;ui.pro=null;ui.exam=null;renderMain()}else if(ui.modal)H.okmodal();else if(ui.stack.length)H.back()}
  if((ev.key===" "||ev.key==="Enter")&&ev.target===document.body&&!ui.stack.length&&!ui.modal&&!S.pending&&!ui.setup&&!ui.busy&&C().alive){ev.preventDefault();H.age()}
  if(ev.key==="Enter"&&ev.target.tagName==="INPUT")H.born();
  if(ev.key==="Enter"&&ev.target.id==="anyin"&&!ev.shiftKey){ev.preventDefault();doAnything()}});

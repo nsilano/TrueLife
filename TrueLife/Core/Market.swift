@@ -126,6 +126,9 @@ extension Game {
             if (kind == "plane" || kind == "heli") && c.lic["pilot"] != true {
                 return denied("Grounded", pickS(["The salesperson asked if you could point to the pilot's seat. You can't buy this without a pilot's license.", "You tried to kick the tires. The salesperson gently suggested flight school first.", "The dealer laughed, then realized you were serious, then stopped laughing. You need a pilot's license."]))
             }
+            if kind == "boat" && c.lic["boat"] != true {
+                return denied("Adrift", pickS(["The dockmaster asked to see your boating license. You showed him a library card.", "You asked how the boat steers. The salesperson asked how you plan to get a license. Come back with one.", "The salesperson said, kindly, that you can't buy a boat before passing the boating test."]))
+            }
             if c.garage.count >= 8 { return denied("Too many toys", "You've got no more room for vehicles. Sell something first.") }
             if kind == "plane" || kind == "heli" || kind == "boat" {
                 c.money -= price
@@ -235,7 +238,7 @@ extension Game {
             o.cat = kind == "boat" ? "Boat" : "Aircraft"; o.desc = "Take this \(L.name) home today!"
             let up = jsRound(Double(L.price) * (kind == "boat" ? 0.05 : 0.035) + (kind == "boat" ? 900 : kind == "heli" ? 8000 : 6000))
             o.rows += [("Type", L.cls ?? ""), ("Age", "\(L.age ?? 0) years"), ("Condition", condWord(L.cond)), ("Yearly Expense", Fmt.money(up))]
-            if kind != "boat" { o.rows.append(("Requires", "Pilot's license")) }
+            o.rows.append(("Requires", kind == "boat" ? "Boating license" : "Pilot's license"))
             o.buttons = [("Buy it with cash", "cash")]
         default:
             o.cat = kind == "jewel" || kind == "fake" ? "Jewelry" : kind == "instr" ? "Instrument" : kind == "bike" ? "Bicycle" : "Item"

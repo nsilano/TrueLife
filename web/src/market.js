@@ -76,6 +76,7 @@ function buyListing(sid,lid,mode){const X=STORES[sid],c=C();if(!X)return R("Unkn
    if(homeInfo().kind==="own"){it.props.push(rec);return deal("Property acquired!",`You bought ${aOrAn(L.name)} ${L.name.toLowerCase()} at ${L.addr} as an investment. It should earn about ${money(rentOf(rec))} a year in rent.`)}
    it.home=rec;return deal("Welcome home!",`You bought ${aOrAn(L.name)} ${L.name.toLowerCase()} at ${L.addr} for ${money(price)}${mode==="mortgage"?" with a mortgage":" in cash"}. You moved in right away.`)}
   if(X.kind==="plane"||X.kind==="heli"){if(!it.lic.pilot){return denied("Grounded",pick(["The salesperson asked if you could point to the pilot's seat. You can't buy this without a pilot's license.","You tried to kick the tires. The salesperson gently suggested flight school first.","The dealer laughed, then realized you were serious, then stopped laughing. You need a pilot's license."]))}}
+  if(X.kind==="boat"&&!it.lic.boat)return denied("Adrift",pick(["The dockmaster asked to see your boating license. You showed him a library card.","You asked how the boat steers. The salesperson asked how you plan to get a license. Come back with one.","The salesperson said, kindly, that you can't buy a boat before passing the boating test."]));
   if(it.garage.length>=8)return denied("Too many toys","You've got no more room for vehicles. Sell something first.");
   if(X.kind==="plane"||X.kind==="heli"||X.kind==="boat"){it.money-=price;it.garage.push({kind:X.kind,name:L.name,cls:L.cls,cost:price,value:price,cond:L.cond,bought:it.age,up:X.kind==="boat"?.05:.035,fix:X.kind==="boat"?900:X.kind==="heli"?8000:6000,dep:X.kind==="boat"?.06:.04});
    glow(5);soldOut(sid,lid);return deal(X.kind==="boat"?"Anchors aweigh!":"Cleared for takeoff!",`You bought a ${L.name} for ${money(price)}.`)}
@@ -115,7 +116,7 @@ function purchaseInfo(sid,lid){const X=STORES[sid],L=X&&findL(sid,lid),c=C();if(
   if(homeInfo().kind==="own")R("Rents for",money(rentOf({value:L.price,cond:L.cond}))+"/yr");
   o.buttons=[["Apply for a mortgage","mortgage"],["Buy it with cash","cash"]]}
  else if(X.kind==="plane"||X.kind==="heli"||X.kind==="boat"){o.cat=X.kind==="boat"?"Boat":"Aircraft";o.desc=`Take this ${L.name} home today!`;R("Type",L.cls);R("Age",L.age+" years");R("Condition",condWord(L.cond));
-  R("Yearly Expense",money(Math.round(L.price*(X.kind==="boat"?.05:.035)+(X.kind==="boat"?900:X.kind==="heli"?8000:6000))));if(X.kind!=="boat")R("Requires","Pilot's license");o.buttons=[["Buy it with cash","cash"]]}
+  R("Yearly Expense",money(Math.round(L.price*(X.kind==="boat"?.05:.035)+(X.kind==="boat"?900:X.kind==="heli"?8000:6000))));R("Requires",X.kind==="boat"?"Boating license":"Pilot's license");o.buttons=[["Buy it with cash","cash"]]}
  else{o.cat=X.kind==="jewel"||X.kind==="fake"?"Jewelry":X.kind==="instr"?"Instrument":X.kind==="bike"?"Bicycle":"Item";o.desc=`Add this ${L.name.toLowerCase()} to your collection.`;
   if(X.kind==="jewel")R("Holds its value","Yes");if(X.kind==="fake")R("Resale value","Next to nothing");R("Condition",condWord(L.cond))}
  return o}

@@ -414,7 +414,7 @@ const PROGRAMS={
  academy:{name:"Police Academy",sub:"Train to wear the badge",icon:"shield",years:1,tuition:0,level:1,degree:"academy",degName:"Police academy certificate",needs:{lvl:"diploma"},minSmarts:40,clean:true,fit:45,field:"Law enforcement",schools:["Metro Police Academy"]},
  pharmacy:{name:"Pharmacy School",sub:"Study to be a pharmacist",icon:"pill",years:4,tuition:28000,level:4,degree:"pharmd",degName:"Pharmacy degree",needs:{lvl:"bachelor",fields:SCI},minSmarts:70,field:"Pharmacy",schools:["Copperton College of Pharmacy"]}};
 
-const LICENSES={driver:{name:"Driver's License",sub:"Drive a car"},law:{name:"Law License",sub:"Pass the bar exam to practice law"},medical:{name:"Medical License",sub:"Earned by finishing a medical residency"},pilot:{name:"Pilot's License",sub:"Fly planes"}};
+const LICENSES={boat:{name:"Boating License",sub:"Operate a boat"},driver:{name:"Driver's License",sub:"Drive a car"},law:{name:"Law License",sub:"Pass the bar exam to practice law"},medical:{name:"Medical License",sub:"Earned by finishing a medical residency"},pilot:{name:"Pilot's License",sub:"Fly planes"}};
 const SECTORS={
  starter:{name:"Starter Jobs",sub:"Part-time and odd jobs",icon:"star"},
  retail:{name:"Food & Retail",sub:"Kitchens, shops and service",icon:"bag"},
@@ -455,6 +455,9 @@ const ADMIT_NO={
  soft:["{emp} said the other applicants were just a little stronger this year.","{emp} put you on the waitlist. It was a very long waitlist.","{emp} said maybe next year."]};
 
 const EMP_LABEL={label:"Record Label",agency:"Agency",team:"Team",raceteam:"Race Team",network:"Streaming Network",publisher:"Publisher",campaign:"Campaign",space:"Space Agency",mil_army:"Army",mil_navy:"Navy",mil_air_force:"Air Force",mil_marines:"Marines",mil_coast_guard:"Coast Guard",hotel:"Hotel",club:"Nightclub",camp:"Summer Camp",pool:"Swimming Pool",golf:"Golf Course",theater:"Movie Theater",farm:"Farm",arcade:"Arcade",vetclinic:"Animal Clinic",hospital:"Hospital",clinic:"Clinic",lawfirm:"Law Firm",court:"Court",bank:"Bank",corporate:"Corporate",tech:"Tech Company",school:"School",campus:"University",police:"Police",fire:"Fire Dept.",restaurant:"Restaurant",store:"Store",shop:"Trade Shop",freight:"Freight",media:"Media",gov:"Government",airline:"Airline",office:"Office",home:"Neighborhood",realty:"Realty",military:"Military",gym:"Gym",studio:"Studio"};
+
+// ----- License exams: the first answer in each list is correct (shuffled when the test starts) -----
+const EXAMS={"driver": {"act": "license", "title": "Driving Test", "n": 3, "need": 2, "qs": [{"q": "What should you do at a red traffic light?", "a": ["Stop completely and wait", "Slow down and roll through", "Honk and go", "Stop only if cars are coming"]}, {"q": "A school bus is stopped with its red lights flashing. You should…", "a": ["Stop and wait until it moves", "Pass it slowly", "Honk to hurry it", "Speed up to get past"]}, {"q": "What does a solid yellow light mean?", "a": ["Prepare to stop", "Speed up", "Stop and stay stopped", "Yield to nobody"]}, {"q": "What does an octagonal red sign mean?", "a": ["Stop", "Yield", "Slow down", "Do not enter"]}, {"q": "An ambulance with sirens approaches from behind. You should…", "a": ["Pull over and let it pass", "Speed up", "Ignore it", "Stop in the middle of the road"]}, {"q": "When is it safe to use your phone while driving?", "a": ["Only when parked safely", "At red lights only", "On empty roads", "Whenever it's a short text"]}, {"q": "You feel sleepy behind the wheel. What is the best choice?", "a": ["Pull over and rest", "Turn up the music", "Open the window and keep going", "Drink soda and drive faster"]}, {"q": "What does a triangular sign with a downward point mean?", "a": ["Yield", "Stop", "One way", "No parking"]}, {"q": "You are approaching a pedestrian crossing and someone is stepping onto it. You should…", "a": ["Stop and let them cross", "Honk", "Swerve around them", "Speed up to pass first"]}, {"q": "In heavy rain, you should…", "a": ["Slow down and leave more space", "Speed up to get out of it", "Use cruise control", "Follow the car ahead closely"]}, {"q": "What do you do before changing lanes?", "a": ["Signal and check your blind spot", "Just move over", "Honk twice", "Flash your high beams"]}, {"q": "Who must wear a seat belt?", "a": ["Everyone in the car", "Only the driver", "Only the front seat", "Only on highways"]}]}, "boat": {"act": "boating", "title": "Boating Test", "n": 3, "need": 2, "qs": [{"q": "Two powerboats approach head-on. What should each do?", "a": ["Both turn to the right (starboard)", "Both turn left", "Both speed up", "The faster one goes straight"]}, {"q": "Which side of the boat is 'starboard'?", "a": ["Right", "Left", "Front", "Back"]}, {"q": "What color is the navigation light on the port (left) side?", "a": ["Red", "Green", "White", "Blue"]}, {"q": "Who must carry a life jacket for each person on board?", "a": ["The boat's captain", "Only children", "Nobody on calm days", "Only the crew"]}, {"q": "A sailboat under sail meets a powerboat. Usually, who gives way?", "a": ["The powerboat", "The sailboat", "The bigger one", "Whoever honks first"]}, {"q": "What does a boat's 'wake' do near a dock?", "a": ["It can damage boats, so slow down", "Nothing", "Helps boats dock", "Only matters at night"]}, {"q": "If someone falls overboard, you should first…", "a": ["Stop and throw them a flotation device", "Keep going and call for help later", "Jump in after them with no gear", "Turn off the radio"]}, {"q": "Is it safe to drink alcohol while operating a boat?", "a": ["No, it's as dangerous as drinking and driving", "Yes, on open water", "Yes, if you're slow", "Only beer is fine"]}]}, "pilot": {"act": "pilot", "title": "Flight Test", "n": 4, "need": 3, "qs": [{"q": "What does a pilot do before every flight?", "a": ["A full pre-flight inspection", "Skip it if the plane flew yesterday", "Just check the fuel", "Wait for the passengers to check"]}, {"q": "When two aircraft approach head-on, each should…", "a": ["Turn to the right", "Turn left", "Climb", "Descend"]}, {"q": "What does ATC stand for?", "a": ["Air Traffic Control", "Altitude Takeoff Check", "Aircraft Tuning Console", "Airborne Transit Code"]}, {"q": "A plane takes off most efficiently…", "a": ["Into the wind", "With a tailwind", "Across the wind", "Wind makes no difference"]}, {"q": "What happens if a plane's airspeed gets too low?", "a": ["It can stall", "It goes faster", "It climbs", "Nothing at all"]}, {"q": "What should you do if the weather ahead looks dangerous?", "a": ["Turn back or land", "Fly straight into it", "Go faster", "Turn off the radio"]}, {"q": "Which instrument shows your height above sea level?", "a": ["Altimeter", "Airspeed indicator", "Compass", "Fuel gauge"]}, {"q": "Fuel planning should always include…", "a": ["A reserve for emergencies", "Just enough to arrive", "Only half the trip", "Whatever is in the tank"]}]}, "law": {"act": "bar", "title": "Bar Exam", "n": 5, "need": 4, "qs": [{"q": "What does 'innocent until proven guilty' mean?", "a": ["The prosecution must prove guilt", "The defendant must prove innocence", "The judge decides before trial", "Juries guess"]}, {"q": "A contract generally requires an offer, acceptance and…", "a": ["Consideration", "A notary", "Witnesses", "A lawyer"]}, {"q": "What is 'hearsay'?", "a": ["A statement made outside court offered as proof", "Any testimony from a witness", "A judge's ruling", "A lawyer's opening statement"]}, {"q": "Which standard applies in a criminal trial?", "a": ["Beyond a reasonable doubt", "Preponderance of the evidence", "Maybe", "Clear majority opinion"]}, {"q": "'Pro bono' work means…", "a": ["Done for the public good, without pay", "Done at double rate", "Done for family only", "Done without a license"]}, {"q": "What is a 'tort'?", "a": ["A civil wrong causing harm", "A type of contract", "A criminal sentence", "A courtroom rule"]}, {"q": "Attorney-client privilege protects…", "a": ["Confidential communications with your lawyer", "Your lawyer's notes from the public", "All court records", "Anything said in court"]}, {"q": "What does a 'plaintiff' do?", "a": ["Brings the lawsuit", "Defends the lawsuit", "Decides the verdict", "Records the trial"]}, {"q": "'Habeas corpus' protects against…", "a": ["Unlawful detention", "Tax fraud", "Bad contracts", "Slander"]}, {"q": "What is 'perjury'?", "a": ["Lying under oath", "Missing a court date", "Hiring a lawyer", "Appealing a verdict"]}]}};
 
 // ---------- State & RNG ----------
 let S=null;
@@ -1184,9 +1187,20 @@ function buyCar(id){const c=C(),K=CARS[id];if(!K)return R("Pick a car.",false);i
  if(c.money<K.price)return R(`You need ${money(K.price)}.`,false);const trade=c.car?c.car.value:0;c.money-=K.price-trade;c.car={id,name:K.name,mood:K.mood,value:K.price,cond:id==="beater"?60:100};glow(4);
  return R(trade?`You traded in your old car and bought a ${K.name.toLowerCase()}.`:`You bought a ${K.name.toLowerCase()}!`)}
 function sellCar(){const c=C();if(!c.car)return R("You don't have a car.",false);const v=c.car.value,o=c.car.loan||0,n=carInfo(c.car).name.toLowerCase();c.money+=v-o;c.car=null;return R(`You sold your ${n} for ${money(v)}${o?` and paid off the ${money(o)} loan`:""}.`)}
-function drivingTest(){const c=C();if(c.age<16)return R("You must be 16.",false);if(c.license)return R("You already have a license.",false);if(c.money<50&&c.age>=18)return R("The test costs $50.",false);
- if(c.age>=18)c.money-=50;if(ch(.5+c.st.smarts/250)){c.license=true;glow(3);return R("You passed your driving test!")}
- add("mood",-3);return R(pick(["You failed your driving test. You rolled through a stop sign.","You failed your driving test after a disastrous parallel park."]))}
+// Licenses are earned by passing a short quiz: the first call (no score) opens the exam, the second ("right/total") applies the result.
+function examStart(lic){const E=EXAMS[lic],pool=[...E.qs],qs=[];while(qs.length<E.n&&pool.length){const q=pool.splice(Math.floor(rnd()*pool.length),1)[0],o=q.a.map((t,i)=>({t,i}));
+  for(let i=o.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[o[i],o[j]]=[o[j],o[i]]}qs.push({q:q.q,o:o.map(x=>x.t),a:o.findIndex(x=>x.i===0)})}
+ return R("",true,null,{exam:{lic,title:E.title,act:E.act,qs,i:0,right:0}})}
+const examScore=arg=>{const [r,n]=String(arg).split("/").map(Number);return{r,n}};
+const examTag=(r,n)=>` You got ${r} of ${n} questions right.`;
+function drivingTest(arg){const c=C();if(c.age<16)return R("You must be 16.",false);if(c.license)return R("You already have a license.",false);if(c.money<50&&c.age>=18)return R("The test costs $50.",false);
+ if(arg===undefined)return examStart("driver");const {r,n}=examScore(arg);if(c.age>=18)c.money-=50;
+ if(r>=EXAMS.driver.need){c.license=true;glow(3);return R("You passed your driving test!"+examTag(r,n),true,null,{title:"You passed!",tone:"yes"})}
+ add("mood",-3);return R(pick(["You failed your driving test. You rolled through a stop sign.","You failed your driving test after a disastrous parallel park."])+examTag(r,n),true,null,{title:"You failed",tone:"no"})}
+function boatingTest(arg){const c=C();if(c.age<16)return R("You must be 16.",false);if(c.lic.boat)return R("You already have a boating license.",false);if(c.money<100)return R("The test costs $100.",false);
+ if(arg===undefined)return examStart("boat");const {r,n}=examScore(arg);c.money-=100;
+ if(r>=EXAMS.boat.need){c.lic.boat=true;add("mood",4);glow(2);return R("You passed your boating test! You can now buy a boat."+examTag(r,n),true,null,{title:"You passed!",tone:"yes"})}
+ add("mood",-3);return R("You failed the boating test. The examiner suggested a kayak."+examTag(r,n),true,null,{title:"You failed",tone:"no"})}
 function invest(amt){const c=C();if(amt!=="all"&&!(+amt>0))return R("Pick an amount.",false);if(c.age<18)return R("You must be 18 to invest.",false);amt=amt==="all"?Math.max(0,c.money-2000):+amt;
  if(amt<=0||c.money<amt)return R("You don't have that much cash to invest.",false);c.money-=amt;c.invest+=amt;return R(`You put ${money(amt)} into an index fund.`)}
 function withdraw(){const c=C();if(c.invest<=0)return R("You have nothing invested.",false);const v=Math.round(c.invest);c.money+=v;c.invest=0;return R(`You cashed out ${money(v)} from your investments.`)}
@@ -1342,7 +1356,7 @@ function interact2(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They
   return act(0,()=>{if(c.age>=18)c.money-=200;p.life+=ch(.5)?1:0;closer(id,2);return R(`You took ${n} to the vet. They're in good shape.`)});}}
 function runAct(id,arg){const A=ACTS.find(x=>x.id===id);if(!A)return R("Unknown activity.",false);const c=C();
  if(c.prison)return R("You can't do that from prison.",false);if(c.age<A.min)return R("You're too young for that.",false);
- KICK=A.t?A.t(c.age):null;try{const r=act(A.e,()=>A.fn(arg));if(r.ok)maybeMeet(A.id);return r}finally{KICK=null}}
+ KICK=A.t?A.t(c.age):null;try{if(A.exam&&arg===undefined){if(!c.alive)return R("You're no longer with us.",false);if(S.pending)return R("Decide on the event first.",false);if(A.e&&c.st.energy<A.e)return R(TIRED,false);return A.fn()}const r=act(A.e,()=>A.fn(arg));if(r.ok)maybeMeet(A.id);return r}finally{KICK=null}}
 function lifestyleAct(k,v){QUIET=true;try{return act(0,()=>setHabit(k,v))}finally{QUIET=false}}
 function moneyAct(fn,...args){return act(0,()=>fn(...args))}
 function crimeAct(id){const K=CRIMES.find(x=>x.id===id);return act(K&&K.years[1]>=4?20:10,()=>crime(id))}
@@ -1515,13 +1529,16 @@ function payLoan(x){const c=C();if(c.loan<=0)return R("You don't owe any student
  c.money-=amt;c.loan-=amt;return R(`You paid ${money(amt)} toward your student loans.`)}
 
 // ----- Licenses -----
-function barExam(){const c=C();if(!hasDeg("jd"))return R("You need a law degree to sit for the bar exam.",false);if(c.lic.law)return R("You already passed the bar.",false);
+function barExam(arg){const c=C();if(!hasDeg("jd"))return R("You need a law degree to sit for the bar exam.",false);if(c.lic.law)return R("You already passed the bar.",false);
  if(c.yr.bar)return R("You've already taken the exam this year.",false);if(c.money<1000)return R("The exam costs $1,000.",false);
- return act(20,()=>{c.yr.bar=true;c.money-=1000;if(ch(Math.min(.9,.4+c.st.smarts/200))){c.lic.law=true;add("mood",10);glow(5);return R("You passed the bar exam! You're officially a licensed attorney.")}
-  add("mood",-6);return R("You failed the bar exam. You can retake it next year.")})}
-function pilotLicense(){const c=C();if(c.age<18)return R("You must be 18.",false);if(c.lic.pilot)return R("You already have your pilot's license.",false);if(!c.ed.diploma&&!c.ed.degrees.length)return R("You need a high school diploma first.",false);
+ if(arg===undefined)return examStart("law");const {r,n}=examScore(arg);c.yr.bar=true;c.money-=1000;
+ if(r>=EXAMS.law.need){c.lic.law=true;add("mood",10);glow(5);return R("You passed the bar exam! You're officially a licensed attorney."+examTag(r,n),true,null,{title:"You passed!",tone:"yes"})}
+ add("mood",-6);return R("You failed the bar exam. You can retake it next year."+examTag(r,n),true,null,{title:"You failed",tone:"no"})}
+function pilotLicense(arg){const c=C();if(c.age<18)return R("You must be 18.",false);if(c.lic.pilot)return R("You already have your pilot's license.",false);if(!c.ed.diploma&&!c.ed.degrees.length)return R("You need a high school diploma first.",false);
  if(c.yr.pilot)return R("You've already tried this year.",false);if(c.money<12000)return R("Flight training costs $12,000.",false);
- return act(15,()=>{c.yr.pilot=true;c.money-=12000;if(ch(.55+c.st.smarts/300)){c.lic.pilot=true;add("mood",8);glow(4);return R("You passed your flight test and earned your pilot's license!")}add("mood",-4);return R("You flunked your flight test. The instructor looked pale.")})}
+ if(arg===undefined)return examStart("pilot");const {r,n}=examScore(arg);c.yr.pilot=true;c.money-=12000;
+ if(r>=EXAMS.pilot.need){c.lic.pilot=true;add("mood",8);glow(4);return R("You passed your flight test and earned your pilot's license!"+examTag(r,n),true,null,{title:"You passed!",tone:"yes"})}
+ add("mood",-4);return R("You flunked your flight test. The instructor looked pale."+examTag(r,n),true,null,{title:"You failed",tone:"no"})}
 
 // ----- Extra activities -----
 function martialArts(){const c=C();if(c.age>=18&&c.money<80)return R("Classes cost $80.",false);if(c.age>=18)c.money-=80;
@@ -1614,9 +1631,10 @@ const ACTS=[
  {id:"sweepstakes",grp:null,t:()=>"Sweepstakes",s:()=>"Free entry, once a year",e:0,min:18,icon:"gift",fn:sweepstakes},
  {id:"adopt",grp:null,t:()=>"Adoption",s:()=>"Adopt a child · $15,000",e:10,min:21,icon:"baby",fn:adoptChild},
  {id:"fertility",grp:null,t:()=>"Fertility",s:()=>"Visit a fertility clinic · $8,000",e:10,min:20,icon:"heart",fn:fertility},
- {id:"license",grp:null,hidden:true,t:()=>"Driving Test",s:()=>"Get your license",e:10,min:16,icon:"car",fn:drivingTest},
- {id:"bar",grp:null,hidden:true,t:()=>"Bar Exam",s:()=>"$1,000",e:20,min:21,icon:"scale",fn:barExam},
- {id:"pilot",grp:null,hidden:true,t:()=>"Flight Training",s:()=>"$12,000",e:15,min:18,icon:"plane",fn:pilotLicense}];
+ {id:"license",exam:1,grp:null,hidden:true,t:()=>"Driving Test",s:()=>"Get your license",e:10,min:16,icon:"car",fn:drivingTest},
+ {id:"bar",exam:1,grp:null,hidden:true,t:()=>"Bar Exam",s:()=>"$1,000",e:20,min:21,icon:"scale",fn:barExam},
+ {id:"boating",exam:1,grp:null,hidden:true,t:()=>"Boating Test",s:()=>"$100",e:10,min:16,icon:"vehicle",fn:boatingTest},
+ {id:"pilot",exam:1,grp:null,hidden:true,t:()=>"Flight Training",s:()=>"$12,000",e:15,min:18,icon:"plane",fn:pilotLicense}];
 
 // ---------- Organic meetings: love interests and new friends ----------
 const JOBS_NPC=["Barista","Nurse","Electrician","Teacher","Accountant","Software developer","Line cook","Paralegal","Personal trainer","Graphic designer","Mechanic","Sales rep","Photographer","Bartender","Civil engineer","Dental hygienist","Pilot","Journalist","Librarian","Carpenter","Pharmacist","Realtor","Paramedic","Florist"];
@@ -1789,6 +1807,7 @@ function buyListing(sid,lid,mode){const X=STORES[sid],c=C();if(!X)return R("Unkn
    if(homeInfo().kind==="own"){it.props.push(rec);return deal("Property acquired!",`You bought ${aOrAn(L.name)} ${L.name.toLowerCase()} at ${L.addr} as an investment. It should earn about ${money(rentOf(rec))} a year in rent.`)}
    it.home=rec;return deal("Welcome home!",`You bought ${aOrAn(L.name)} ${L.name.toLowerCase()} at ${L.addr} for ${money(price)}${mode==="mortgage"?" with a mortgage":" in cash"}. You moved in right away.`)}
   if(X.kind==="plane"||X.kind==="heli"){if(!it.lic.pilot){return denied("Grounded",pick(["The salesperson asked if you could point to the pilot's seat. You can't buy this without a pilot's license.","You tried to kick the tires. The salesperson gently suggested flight school first.","The dealer laughed, then realized you were serious, then stopped laughing. You need a pilot's license."]))}}
+  if(X.kind==="boat"&&!it.lic.boat)return denied("Adrift",pick(["The dockmaster asked to see your boating license. You showed him a library card.","You asked how the boat steers. The salesperson asked how you plan to get a license. Come back with one.","The salesperson said, kindly, that you can't buy a boat before passing the boating test."]));
   if(it.garage.length>=8)return denied("Too many toys","You've got no more room for vehicles. Sell something first.");
   if(X.kind==="plane"||X.kind==="heli"||X.kind==="boat"){it.money-=price;it.garage.push({kind:X.kind,name:L.name,cls:L.cls,cost:price,value:price,cond:L.cond,bought:it.age,up:X.kind==="boat"?.05:.035,fix:X.kind==="boat"?900:X.kind==="heli"?8000:6000,dep:X.kind==="boat"?.06:.04});
    glow(5);soldOut(sid,lid);return deal(X.kind==="boat"?"Anchors aweigh!":"Cleared for takeoff!",`You bought a ${L.name} for ${money(price)}.`)}
@@ -1828,7 +1847,7 @@ function purchaseInfo(sid,lid){const X=STORES[sid],L=X&&findL(sid,lid),c=C();if(
   if(homeInfo().kind==="own")R("Rents for",money(rentOf({value:L.price,cond:L.cond}))+"/yr");
   o.buttons=[["Apply for a mortgage","mortgage"],["Buy it with cash","cash"]]}
  else if(X.kind==="plane"||X.kind==="heli"||X.kind==="boat"){o.cat=X.kind==="boat"?"Boat":"Aircraft";o.desc=`Take this ${L.name} home today!`;R("Type",L.cls);R("Age",L.age+" years");R("Condition",condWord(L.cond));
-  R("Yearly Expense",money(Math.round(L.price*(X.kind==="boat"?.05:.035)+(X.kind==="boat"?900:X.kind==="heli"?8000:6000))));if(X.kind!=="boat")R("Requires","Pilot's license");o.buttons=[["Buy it with cash","cash"]]}
+  R("Yearly Expense",money(Math.round(L.price*(X.kind==="boat"?.05:.035)+(X.kind==="boat"?900:X.kind==="heli"?8000:6000))));R("Requires",X.kind==="boat"?"Boating license":"Pilot's license");o.buttons=[["Buy it with cash","cash"]]}
  else{o.cat=X.kind==="jewel"||X.kind==="fake"?"Jewelry":X.kind==="instr"?"Instrument":X.kind==="bike"?"Bicycle":"Item";o.desc=`Add this ${L.name.toLowerCase()} to your collection.`;
   if(X.kind==="jewel")R("Holds its value","Yes");if(X.kind==="fake")R("Resale value","Next to nothing");R("Condition",condWord(L.cond))}
  return o}
@@ -2121,7 +2140,9 @@ function personCard(p){traitsOf(p);const ic=p.g==="male"?"♂":"♀";
 function modalBars(m){let h="";
  if(m.bars&&m.bars.length)h+=`<div class="mbars">${m.bars.map(b=>{const good=b.inv?b.d<0:b.d>0;return`<div class="mb"><span>${esc(b.l)}</span><div class="bar"><i style="width:${b.v}%;background:${good?"linear-gradient(90deg,#2FB36B,#5EE6A8)":"linear-gradient(90deg,#D4503A,#FF8068)"}"></i></div><b class="${good?"up":"dn"}">${signed(b.d)}</b></div>`}).join("")}</div>`;
  if(m.money)h+=`<div class="mmoney ${m.money>0?"up":"dn"}">${signedMoney(m.money)}</div>`;return h}
-function renderModal(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null,b=!m&&!p?ui.buy:null,pr=!m&&!p&&!b?ui.pro:null;
+function renderModal(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null,b=!m&&!p?ui.buy:null,pr=!m&&!p&&!b?ui.pro:null,ex=!m&&!p&&!b&&!pr?ui.exam:null;
+ if(ex){const q=ex.qs[ex.i],ic={driver:"car",boat:"vehicle",pilot:"plane",law:"scale"}[ex.lic];$("mdl").className="mdl ev ask buy";
+  $("mdl").innerHTML=`<button class="pclose" data-a="exclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>License</span></div><div class="ttl"><span class="evi">${svg(ic)}</span><h2 id="mdt">${esc(ex.title)}</h2></div><p class="pnote" style="color:#9fb4d0">Question ${ex.i+1} of ${ex.qs.length}</p><p id="mdb">${esc(q.q)}</p><div class="opts">${q.o.map((t,i)=>`<button class="opt" data-a="exans" data-x="${i}">${esc(t)}</button>`).join("")}</div>`;el.hidden=false;return}
  if(pr){const rs=proposalRings(),pp=person(pr.id);$("mdl").className="mdl ev ask buy";
   $("mdl").innerHTML=`<button class="pclose" data-a="closepro" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Proposal</span></div><div class="ttl"><span class="evi">${svg("ring")}</span><h2 id="mdt">Pop the Question</h2></div><p id="mdb">Choose a ring and a place to propose to ${esc(pp?pp.first:"them")}. Where you do it matters.</p><div class="pform"><label>Ring</label><select id="prg">${rs.map(r=>`<option value="${r.i}">${esc(r.name)}${r.cost?" · "+money(r.cost):""}${r.fake?" (costume)":""}</option>`).join("")}</select>${rs[0].onion?`<p class="pnote">You don't own any jewelry. Go to a jeweler and buy a ring first, or... improvise.</p>`:""}<label>Venue</label><select id="pvn">${VENUES.map(v=>`<option value="${v.id}">${esc(v.name)}${v.cost?" · "+money(v.cost):""}</option>`).join("")}</select></div><div class="opts"><button class="opt" data-a="doprop">Propose</button></div>`;el.hidden=false;return}
  if(!m&&!p&&!b){el.hidden=true;return}el.hidden=false;
@@ -2230,11 +2251,12 @@ function buycarScreen(){const c=C();
 function belongingsScreen(){const c=C();
  return{title:"Belongings",html:c.items.length?c.items.map((it,i)=>li({a:"sellitem",x:i,icon:"bag",title:it.name,sub:`Worth about ${money(itemValue(it))} · tap to sell`})).join(""):card(null,`<div class="muted">You don't own anything notable. Try some shopping.</div>`)+li({a:"go",x:"group|shopping",nav:true,icon:"bag",title:"Go Shopping"})}}
 function licensesScreen(){const c=C();
- const rowL=(k,owned,sub,act,label)=>li({a:owned?"noop":act?"do":"noop",x:act||"",icon:k==="pilot"?"plane":k==="law"?"scale":k==="medical"?"cross":"car",title:LICENSES[k].name,sub:owned?"You have this license":sub,tag:owned?"Owned":null,end:owned?"✓":"•••",off:!owned&&!act});
- return{title:"Licenses",html:rowL("driver",c.license,c.age<16?"You must be 16":"$50 · written and road test",c.age>=16?"license":null)
+ const rowL=(k,owned,sub,act,label)=>li({a:owned?"noop":act?"do":"noop",x:act||"",icon:k==="boat"?"vehicle":k==="pilot"?"plane":k==="law"?"scale":k==="medical"?"cross":"car",title:LICENSES[k].name,sub:owned?"You have this license":sub,tag:owned?"Owned":null,end:owned?"✓":"•••",off:!owned&&!act});
+ return{title:"Licenses",html:rowL("driver",c.license,c.age<16?"You must be 16":"$50 · driving test",c.age>=16?"license":null)
+  +rowL("boat",!!c.lic.boat,c.age<16?"You must be 16":"$100 · boating test",c.age>=16?"boating":null)
   +rowL("law",!!c.lic.law,hasDeg("jd")?"$1,000 · take the bar exam":"Needs a law degree first",hasDeg("jd")?"bar":null)
   +rowL("medical",!!c.lic.medical,hasDeg("md")?"Finish your hospital residency":"Needs a medical degree first",null)
-  +rowL("pilot",!!c.lic.pilot,c.age<18?"You must be 18":"$12,000 · flight training",c.age>=18?"pilot":null)}}
+  +rowL("pilot",!!c.lic.pilot,c.age<18?"You must be 18":"$12,000 · flight test",c.age>=18?"pilot":null)}}
 
 // ----- Activities -----
 const SCREEN_ITEMS=[
@@ -2348,7 +2370,7 @@ function renderCover(){const cv=$("cover"),c=C();const show=ui.setup||!c.alive;c
   <button class="prim" data-a="newlife">Start a New Life</button></div>`}
 
 // ----- Handlers -----
-function out(r){ui.buy=null;ui.pro=null;ui.out=r;ui.modal=r.modal||null;ui.confirm=null;if(r.ok)save();renderMain()}
+function out(r){if(r.exam){ui.exam=r.exam;ui.modal=null;ui.buy=null;ui.pro=null;renderMain();return}ui.exam=null;ui.buy=null;ui.pro=null;ui.out=r;ui.modal=r.modal||null;ui.confirm=null;if(r.ok)save();renderMain()}
 async function doAnything(){const c=C(),inp=$("anyin"),text=(inp?inp.value:"").trim();ui.draft=text;
  if(!text){out(R("Type what you want to do first.",false));return}
  if(c.st.energy<10){out(R(TIRED,false));return}
@@ -2399,6 +2421,8 @@ const H={
  yes:x=>{if(x==="restart"){ui.confirm=null;openSetup();renderMain();return}
   if(x==="quit")return out(quit());if(x==="dropout")return out(dropOut());if(x==="breakup")return out(interact("breakup",top().arg));if(x==="sellhome")return out(moneyAct(sellHome))},
  interact:x=>{if(x==="propose"){ui.pro={id:top().arg};renderMain();return}out(interact(x,top().arg))},
+ exclose:()=>{ui.exam=null;renderMain()},
+ exans:x=>{const e=ui.exam;if(+x===e.qs[e.i].a)e.right++;e.i++;if(e.i<e.qs.length){renderMain();return}const r=runAct(e.act,e.right+"/"+e.qs.length);ui.exam=null;out(r)},
  closepro:()=>{ui.pro=null;renderMain()},
  doprop:()=>{const id=ui.pro.id,r=+$("prg").value,v=$("pvn").value;const res=proposeTo(id,r,v);out(res)},
  view:x=>{readForm();ui.form.view=x;renderMain()},rerollform:()=>{ui.form=rollForm();renderMain()},
@@ -2409,7 +2433,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(
 document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="cty"){readForm();ui.form.country=t.value;ui.form.city=pick(COUNTRIES[t.value]);renderMain()}else if(t.id==="cit")ui.form.city=t.value;else if(t.id==="gen"){readForm();ui.form.gender=t.value;renderMain()}else if(t.id==="wlt")ui.form.wealth=t.value;else if(t.id==="fn"||t.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("input",ev=>{if(ev.target.id==="anyin")ui.draft=ev.target.value;else if(ev.target.id==="fn"||ev.target.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("keydown",ev=>{
- if(ev.key==="Escape"){if((ui.buy||ui.pro)&&!ui.modal){ui.buy=null;ui.pro=null;renderMain()}else if(ui.modal)H.okmodal();else if(ui.stack.length)H.back()}
+ if(ev.key==="Escape"){if((ui.buy||ui.pro||ui.exam)&&!ui.modal){ui.buy=null;ui.pro=null;ui.exam=null;renderMain()}else if(ui.modal)H.okmodal();else if(ui.stack.length)H.back()}
  if((ev.key===" "||ev.key==="Enter")&&ev.target===document.body&&!ui.stack.length&&!ui.modal&&!S.pending&&!ui.setup&&!ui.busy&&C().alive){ev.preventDefault();H.age()}
  if(ev.key==="Enter"&&ev.target.tagName==="INPUT")H.born();
  if(ev.key==="Enter"&&ev.target.id==="anyin"&&!ev.shiftKey){ev.preventDefault();doAnything()}});

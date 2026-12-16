@@ -102,13 +102,16 @@ function payLoan(x){const c=C();if(c.loan<=0)return R("You don't owe any student
  c.money-=amt;c.loan-=amt;return R(`You paid ${money(amt)} toward your student loans.`)}
 
 // ----- Licenses -----
-function barExam(){const c=C();if(!hasDeg("jd"))return R("You need a law degree to sit for the bar exam.",false);if(c.lic.law)return R("You already passed the bar.",false);
+function barExam(arg){const c=C();if(!hasDeg("jd"))return R("You need a law degree to sit for the bar exam.",false);if(c.lic.law)return R("You already passed the bar.",false);
  if(c.yr.bar)return R("You've already taken the exam this year.",false);if(c.money<1000)return R("The exam costs $1,000.",false);
- return act(20,()=>{c.yr.bar=true;c.money-=1000;if(ch(Math.min(.9,.4+c.st.smarts/200))){c.lic.law=true;add("mood",10);glow(5);return R("You passed the bar exam! You're officially a licensed attorney.")}
-  add("mood",-6);return R("You failed the bar exam. You can retake it next year.")})}
-function pilotLicense(){const c=C();if(c.age<18)return R("You must be 18.",false);if(c.lic.pilot)return R("You already have your pilot's license.",false);if(!c.ed.diploma&&!c.ed.degrees.length)return R("You need a high school diploma first.",false);
+ if(arg===undefined)return examStart("law");const {r,n}=examScore(arg);c.yr.bar=true;c.money-=1000;
+ if(r>=EXAMS.law.need){c.lic.law=true;add("mood",10);glow(5);return R("You passed the bar exam! You're officially a licensed attorney."+examTag(r,n),true,null,{title:"You passed!",tone:"yes"})}
+ add("mood",-6);return R("You failed the bar exam. You can retake it next year."+examTag(r,n),true,null,{title:"You failed",tone:"no"})}
+function pilotLicense(arg){const c=C();if(c.age<18)return R("You must be 18.",false);if(c.lic.pilot)return R("You already have your pilot's license.",false);if(!c.ed.diploma&&!c.ed.degrees.length)return R("You need a high school diploma first.",false);
  if(c.yr.pilot)return R("You've already tried this year.",false);if(c.money<12000)return R("Flight training costs $12,000.",false);
- return act(15,()=>{c.yr.pilot=true;c.money-=12000;if(ch(.55+c.st.smarts/300)){c.lic.pilot=true;add("mood",8);glow(4);return R("You passed your flight test and earned your pilot's license!")}add("mood",-4);return R("You flunked your flight test. The instructor looked pale.")})}
+ if(arg===undefined)return examStart("pilot");const {r,n}=examScore(arg);c.yr.pilot=true;c.money-=12000;
+ if(r>=EXAMS.pilot.need){c.lic.pilot=true;add("mood",8);glow(4);return R("You passed your flight test and earned your pilot's license!"+examTag(r,n),true,null,{title:"You passed!",tone:"yes"})}
+ add("mood",-4);return R("You flunked your flight test. The instructor looked pale."+examTag(r,n),true,null,{title:"You failed",tone:"no"})}
 
 // ----- Extra activities -----
 function martialArts(){const c=C();if(c.age>=18&&c.money<80)return R("Classes cost $80.",false);if(c.age>=18)c.money-=80;
@@ -201,6 +204,7 @@ const ACTS=[
  {id:"sweepstakes",grp:null,t:()=>"Sweepstakes",s:()=>"Free entry, once a year",e:0,min:18,icon:"gift",fn:sweepstakes},
  {id:"adopt",grp:null,t:()=>"Adoption",s:()=>"Adopt a child · $15,000",e:10,min:21,icon:"baby",fn:adoptChild},
  {id:"fertility",grp:null,t:()=>"Fertility",s:()=>"Visit a fertility clinic · $8,000",e:10,min:20,icon:"heart",fn:fertility},
- {id:"license",grp:null,hidden:true,t:()=>"Driving Test",s:()=>"Get your license",e:10,min:16,icon:"car",fn:drivingTest},
- {id:"bar",grp:null,hidden:true,t:()=>"Bar Exam",s:()=>"$1,000",e:20,min:21,icon:"scale",fn:barExam},
- {id:"pilot",grp:null,hidden:true,t:()=>"Flight Training",s:()=>"$12,000",e:15,min:18,icon:"plane",fn:pilotLicense}];
+ {id:"license",exam:1,grp:null,hidden:true,t:()=>"Driving Test",s:()=>"Get your license",e:10,min:16,icon:"car",fn:drivingTest},
+ {id:"bar",exam:1,grp:null,hidden:true,t:()=>"Bar Exam",s:()=>"$1,000",e:20,min:21,icon:"scale",fn:barExam},
+ {id:"boating",exam:1,grp:null,hidden:true,t:()=>"Boating Test",s:()=>"$100",e:10,min:16,icon:"vehicle",fn:boatingTest},
+ {id:"pilot",exam:1,grp:null,hidden:true,t:()=>"Flight Training",s:()=>"$12,000",e:15,min:18,icon:"plane",fn:pilotLicense}];

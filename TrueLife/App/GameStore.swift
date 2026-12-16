@@ -13,6 +13,8 @@ final class GameStore {
     var buy: PurchaseInfo?
     /// Person id while the proposal prompt (ring + venue pickers) is open.
     var proposeFor: String?
+    /// A running license exam (quiz popup).
+    var exam: Exam?
     var toast: String?
     var needsSetup: Bool
     let contentError: String?
@@ -46,6 +48,7 @@ final class GameStore {
     /// Runs one player action, shows its popup or a short notice.
     func run(_ f: () -> Result) {
         let r = f()
+        if let e = r.exam { exam = e; modal = nil; changed(); return }
         if r.ok { if let m = r.modal { modal = m } } else if !r.m.isEmpty { toast = r.m }
         changed()
     }
@@ -54,6 +57,14 @@ final class GameStore {
         let r = game.proposeTo(id, ring: ring, venue: venue)
         if r.ok { proposeFor = nil }
         run { r }
+    }
+    func answerExam(_ i: Int) {
+        guard var e = exam else { return }
+        if i == e.qs[e.i].a { e.right += 1 }
+        e.i += 1
+        if e.i < e.qs.count { exam = e; rev += 1; return }
+        exam = nil
+        run { game.runActivity(e.act, "\(e.right)/\(e.qs.count)") }
     }
     func confirmBuy(_ mode: String) {
         guard let b = buy else { return }

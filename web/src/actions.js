@@ -140,9 +140,20 @@ function buyCar(id){const c=C(),K=CARS[id];if(!K)return R("Pick a car.",false);i
  if(c.money<K.price)return R(`You need ${money(K.price)}.`,false);const trade=c.car?c.car.value:0;c.money-=K.price-trade;c.car={id,name:K.name,mood:K.mood,value:K.price,cond:id==="beater"?60:100};glow(4);
  return R(trade?`You traded in your old car and bought a ${K.name.toLowerCase()}.`:`You bought a ${K.name.toLowerCase()}!`)}
 function sellCar(){const c=C();if(!c.car)return R("You don't have a car.",false);const v=c.car.value,o=c.car.loan||0,n=carInfo(c.car).name.toLowerCase();c.money+=v-o;c.car=null;return R(`You sold your ${n} for ${money(v)}${o?` and paid off the ${money(o)} loan`:""}.`)}
-function drivingTest(){const c=C();if(c.age<16)return R("You must be 16.",false);if(c.license)return R("You already have a license.",false);if(c.money<50&&c.age>=18)return R("The test costs $50.",false);
- if(c.age>=18)c.money-=50;if(ch(.5+c.st.smarts/250)){c.license=true;glow(3);return R("You passed your driving test!")}
- add("mood",-3);return R(pick(["You failed your driving test. You rolled through a stop sign.","You failed your driving test after a disastrous parallel park."]))}
+// Licenses are earned by passing a short quiz: the first call (no score) opens the exam, the second ("right/total") applies the result.
+function examStart(lic){const E=EXAMS[lic],pool=[...E.qs],qs=[];while(qs.length<E.n&&pool.length){const q=pool.splice(Math.floor(rnd()*pool.length),1)[0],o=q.a.map((t,i)=>({t,i}));
+  for(let i=o.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[o[i],o[j]]=[o[j],o[i]]}qs.push({q:q.q,o:o.map(x=>x.t),a:o.findIndex(x=>x.i===0)})}
+ return R("",true,null,{exam:{lic,title:E.title,act:E.act,qs,i:0,right:0}})}
+const examScore=arg=>{const [r,n]=String(arg).split("/").map(Number);return{r,n}};
+const examTag=(r,n)=>` You got ${r} of ${n} questions right.`;
+function drivingTest(arg){const c=C();if(c.age<16)return R("You must be 16.",false);if(c.license)return R("You already have a license.",false);if(c.money<50&&c.age>=18)return R("The test costs $50.",false);
+ if(arg===undefined)return examStart("driver");const {r,n}=examScore(arg);if(c.age>=18)c.money-=50;
+ if(r>=EXAMS.driver.need){c.license=true;glow(3);return R("You passed your driving test!"+examTag(r,n),true,null,{title:"You passed!",tone:"yes"})}
+ add("mood",-3);return R(pick(["You failed your driving test. You rolled through a stop sign.","You failed your driving test after a disastrous parallel park."])+examTag(r,n),true,null,{title:"You failed",tone:"no"})}
+function boatingTest(arg){const c=C();if(c.age<16)return R("You must be 16.",false);if(c.lic.boat)return R("You already have a boating license.",false);if(c.money<100)return R("The test costs $100.",false);
+ if(arg===undefined)return examStart("boat");const {r,n}=examScore(arg);c.money-=100;
+ if(r>=EXAMS.boat.need){c.lic.boat=true;add("mood",4);glow(2);return R("You passed your boating test! You can now buy a boat."+examTag(r,n),true,null,{title:"You passed!",tone:"yes"})}
+ add("mood",-3);return R("You failed the boating test. The examiner suggested a kayak."+examTag(r,n),true,null,{title:"You failed",tone:"no"})}
 function invest(amt){const c=C();if(amt!=="all"&&!(+amt>0))return R("Pick an amount.",false);if(c.age<18)return R("You must be 18 to invest.",false);amt=amt==="all"?Math.max(0,c.money-2000):+amt;
  if(amt<=0||c.money<amt)return R("You don't have that much cash to invest.",false);c.money-=amt;c.invest+=amt;return R(`You put ${money(amt)} into an index fund.`)}
 function withdraw(){const c=C();if(c.invest<=0)return R("You have nothing invested.",false);const v=Math.round(c.invest);c.money+=v;c.invest=0;return R(`You cashed out ${money(v)} from your investments.`)}
@@ -298,7 +309,7 @@ function interact2(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They
   return act(0,()=>{if(c.age>=18)c.money-=200;p.life+=ch(.5)?1:0;closer(id,2);return R(`You took ${n} to the vet. They're in good shape.`)});}}
 function runAct(id,arg){const A=ACTS.find(x=>x.id===id);if(!A)return R("Unknown activity.",false);const c=C();
  if(c.prison)return R("You can't do that from prison.",false);if(c.age<A.min)return R("You're too young for that.",false);
- KICK=A.t?A.t(c.age):null;try{const r=act(A.e,()=>A.fn(arg));if(r.ok)maybeMeet(A.id);return r}finally{KICK=null}}
+ KICK=A.t?A.t(c.age):null;try{if(A.exam&&arg===undefined){if(!c.alive)return R("You're no longer with us.",false);if(S.pending)return R("Decide on the event first.",false);if(A.e&&c.st.energy<A.e)return R(TIRED,false);return A.fn()}const r=act(A.e,()=>A.fn(arg));if(r.ok)maybeMeet(A.id);return r}finally{KICK=null}}
 function lifestyleAct(k,v){QUIET=true;try{return act(0,()=>setHabit(k,v))}finally{QUIET=false}}
 function moneyAct(fn,...args){return act(0,()=>fn(...args))}
 function crimeAct(id){const K=CRIMES.find(x=>x.id===id);return act(K&&K.years[1]>=4?20:10,()=>crime(id))}

@@ -45,6 +45,9 @@ struct PopupHost: View {
             } else if let b = store.buy {
                 Color.black.opacity(0.6).ignoresSafeArea().onTapGesture { store.buy = nil }
                 BuyPopup(info: b)
+            } else if let e = store.exam {
+                Color.black.opacity(0.6).ignoresSafeArea()
+                ExamPopup(exam: e)
             } else if let pid = store.proposeFor {
                 Color.black.opacity(0.6).ignoresSafeArea().onTapGesture { store.proposeFor = nil }
                 ProposePopup(personID: pid)
@@ -202,5 +205,33 @@ struct ProposePopup: View {
             }.buttonStyle(.plain).padding(.leading, 26).padding(.top, -6)
         }
         .onAppear { ring = g.proposalRings()[0].idx; venue = g.venues().first?.id ?? "" }
+    }
+}
+
+/// License exam: one multiple-choice question at a time.
+struct ExamPopup: View {
+    @Environment(GameStore.self) private var store
+    var exam: Exam
+
+    var body: some View {
+        let q = exam.qs[exam.i]
+        let icon = ["driver": "car", "boat": "vehicle", "pilot": "plane", "law": "scale"][exam.lic] ?? "car"
+        PopupBox(banner: "License", title: exam.title, icon: icon) {
+            ScrollView {
+                VStack(spacing: 14) {
+                    Text("Question \(exam.i + 1) of \(exam.qs.count)").font(Theme.font(14, .bold)).foregroundStyle(Theme.muted)
+                    Text(q.q).font(Theme.font(18)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 18)
+                    VStack(spacing: 12) {
+                        ForEach(Array(q.o.enumerated()), id: \.offset) { (i, t) in BlueButton(text: t) { store.answerExam(i) } }
+                    }.padding(.horizontal, 28)
+                }
+            }.scrollBounceBehavior(.basedOnSize)
+        }
+        .overlay(alignment: .topLeading) {
+            Button { store.exam = nil } label: {
+                Image(systemName: "xmark").font(.system(size: 16, weight: .black)).foregroundStyle(Theme.ember)
+                    .frame(width: 40, height: 40).background(.white, in: Circle()).shadow(radius: 4)
+            }.buttonStyle(.plain).padding(.leading, 26).padding(.top, -6)
+        }
     }
 }

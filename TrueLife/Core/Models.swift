@@ -365,5 +365,19 @@ public struct Result: Equatable {
     public var title: String? = nil
     public var tone: String? = nil
     public var logged = false
+    /// Set when the action opens a license exam instead of resolving.
+    public var exam: Exam? = nil
     public static func no(_ m: String) -> Result { Result(m: m, ok: false) }
+}
+
+/// One license-exam question; `a` is the index of the right answer in `o`.
+public struct ExamQ: Equatable { public var q: String; public var o: [String]; public var a: Int }
+/// A running license exam (driving, boating, flight, bar).
+public struct Exam: Equatable {
+    public var lic: String
+    public var title: String
+    public var act: String
+    public var qs: [ExamQ]
+    public var i = 0
+    public var right = 0
 }
