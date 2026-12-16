@@ -45,6 +45,9 @@ struct PopupHost: View {
             } else if let b = store.buy {
                 Color.black.opacity(0.6).ignoresSafeArea().onTapGesture { store.buy = nil }
                 BuyPopup(info: b)
+            } else if let pid = store.proposeFor {
+                Color.black.opacity(0.6).ignoresSafeArea().onTapGesture { store.proposeFor = nil }
+                ProposePopup(personID: pid)
             }
         }
         .animation(.easeOut(duration: 0.2), value: store.rev)
@@ -154,5 +157,50 @@ struct BuyPopup: View {
                     .frame(width: 40, height: 40).background(.white, in: Circle()).shadow(radius: 4)
             }.buttonStyle(.plain).padding(.leading, 26).padding(.top, -6)
         }
+    }
+}
+
+/// Pick a ring from what you own (or an onion ring) and a venue, then propose.
+struct ProposePopup: View {
+    @Environment(GameStore.self) private var store
+    var personID: String
+    @State private var ring = 0
+    @State private var venue = ""
+
+    var body: some View {
+        let g = store.game, rings = g.proposalRings(), venues = g.venues()
+        let name = g.person(personID)?.first ?? "them"
+        PopupBox(banner: "Proposal", title: "Pop the Question", icon: "ring") {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Choose a ring and a place to propose to \(name). Where you do it matters.")
+                        .font(Theme.font(16)).foregroundStyle(Theme.text).multilineTextAlignment(.center).frame(maxWidth: .infinity)
+                    Text("Ring").font(Theme.font(14, .bold)).foregroundStyle(Theme.muted)
+                    Picker("Ring", selection: $ring) {
+                        ForEach(Array(rings.enumerated()), id: \.offset) { (_, r) in
+                            Text(r.name + (r.cost > 0 ? " · \(Fmt.money(r.cost))" : "") + (r.fake ? " (costume)" : "")).tag(r.idx)
+                        }
+                    }.pickerStyle(.menu).tint(Theme.text).frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(8).background(Theme.divider, in: RoundedRectangle(cornerRadius: 10))
+                    if rings.first?.onion == true {
+                        Text("You don't own any jewelry. Go to a jeweler and buy a ring first, or... improvise.")
+                            .font(Theme.font(14, .bold)).foregroundStyle(Theme.yellow)
+                    }
+                    Text("Venue").font(Theme.font(14, .bold)).foregroundStyle(Theme.muted)
+                    Picker("Venue", selection: $venue) {
+                        ForEach(venues, id: \.id) { v in Text(v.name + (v.cost > 0 ? " · \(Fmt.money(v.cost))" : "")).tag(v.id) }
+                    }.pickerStyle(.menu).tint(Theme.text).frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(8).background(Theme.divider, in: RoundedRectangle(cornerRadius: 10))
+                    BlueButton(text: "Propose") { store.confirmPropose(ring: rings.contains { $0.idx == ring } ? ring : rings[0].idx, venue: venue.isEmpty ? venues[0].id : venue) }
+                }.padding(.horizontal, 22)
+            }.scrollBounceBehavior(.basedOnSize)
+        }
+        .overlay(alignment: .topLeading) {
+            Button { store.proposeFor = nil } label: {
+                Image(systemName: "xmark").font(.system(size: 16, weight: .black)).foregroundStyle(Theme.ember)
+                    .frame(width: 40, height: 40).background(.white, in: Circle()).shadow(radius: 4)
+            }.buttonStyle(.plain).padding(.leading, 26).padding(.top, -6)
+        }
+        .onAppear { ring = g.proposalRings()[0].idx; venue = g.venues().first?.id ?? "" }
     }
 }

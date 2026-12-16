@@ -226,6 +226,40 @@ function personActions(p){const c=C();if(!p.alive)return[];
  if(p.rel==="partner"&&c.age>=18&&!p.liveIn&&homeInfo().kind!=="parents"&&homeInfo().kind!=="none")l.push("movein");
  if(p.rel==="partner"&&c.age>=18)l.push("propose");
  if(isRomantic(p.rel)&&c.age>=18&&c.age<=50&&p.age>=18)l.push("baby");if(isRomantic(p.rel))l.push("breakup");return l}
+
+// ----- Proposals: needs a ring (or something funny) and a venue; the venue changes how they react -----
+const VENUES=[
+ {id:"balloon",name:"Hot-air balloon at sunrise",cost:800,mod:.15,yes:"Above the clouds, {n} gasped, cried, and said yes before you finished the question.",no:"{n} loved the view, but not the question. The ride down was very quiet."},
+ {id:"beach",name:"The beach at sunset",cost:0,mod:.12,yes:"With the waves rolling in and the sky on fire, {n} said yes through happy tears.",no:"It was a perfect sunset, and {n} still said no. The sunset felt a bit wasted."},
+ {id:"fancy",name:"A fancy restaurant",cost:300,mod:.1,yes:"The whole restaurant clapped when {n} said yes. The dessert was on the house.",no:"{n} said no, and the waiter pretended not to hear. The cheesecake arrived anyway."},
+ {id:"family",name:"Dinner with their family",cost:0,mod:.04,yes:"{n}'s family cheered, and somebody's grandma immediately started planning the wedding.",no:"{n} said no in front of the entire family. Somebody dropped a fork."},
+ {id:"park",name:"A quiet park bench",cost:0,mod:.03,yes:"{n} smiled, wiped away a tear, and said yes. A squirrel watched respectfully.",no:"{n} said they weren't ready. The squirrel looked away."},
+ {id:"home",name:"At home, on the couch",cost:0,mod:0,yes:"It wasn't fancy, but {n} said yes anyway and kissed you on the couch.",no:"{n} said no, gently. You both sat there with the TV on, not watching it."},
+ {id:"stadium",name:"On the stadium jumbotron",cost:150,mod:-.05,yes:"Thousands of strangers roared as {n} said yes. You will never get away from this clip.",no:"{n} said no. On the jumbotron. In front of 40,000 people. The crowd went \"ooooh\"."},
+ {id:"work",name:"At their workplace",cost:0,mod:-.1,yes:"{n}'s coworkers watched awkwardly, but {n} said yes. HR has questions.",no:"{n} was mortified. \"We're at WORK,\" they hissed, and then said no."},
+ {id:"drive",name:"A fast-food drive-thru",cost:15,mod:-.12,yes:"{n} laughed so hard they cried, then said yes. The cashier gave you free fries.",no:"{n} stared at you through the drive-thru window. \"You brought me to a drive-thru for THIS?\""},
+ {id:"restroom",name:"A public restroom",cost:0,mod:-.45,yes:"Somehow, against all odds, {n} said yes. Neither of you will ever mention where it happened.",no:"{n} left the restroom without a word. You stood there holding the ring next to a hand dryer."},
+ {id:"funeral",name:"At a funeral",cost:0,mod:-.5,yes:"Incredibly, {n} said yes. Everyone at the funeral is still talking about it.",no:"{n} gave you a look you will remember on your deathbed. The mourners gasped."}
+];
+const ONION={onion:true,name:"Onion ring (from the snack bar)"};
+function proposalRings(){const c=C(),l=[];c.items.forEach((it,i)=>{if(it.fine||it.fake)l.push({i,name:it.name,fake:!!it.fake,cost:it.cost})});
+ return l.length?l:[{...ONION,i:-1}]}
+function proposeTo(id,ringI,venueId){const c=C(),p=person(id),V=VENUES.find(v=>v.id===venueId);if(!p||!V)return R("Pick a ring and a place first.",false);
+ if(c.money<V.cost)return R(`You can't afford ${V.name.toLowerCase()} (${money(V.cost)}).`,false);
+ const it=ringI>=0?c.items[ringI]:null;if(ringI>=0&&!(it&&(it.fine||it.fake)))return R("Pick a ring first.",false);
+ const n=p.first;
+ return act(0,()=>{c.money-=V.cost;let rm=0,notes="",bad=false;
+  if(!it){rm=-.3;notes=` You presented an onion ring. ${n} stared at it for a long time.`;bad=true}
+  else{const ringy=/ring/i.test(it.name);
+   if(it.fake){rm=-.08;if(ch(.35)){rm-=.25;bad=true;notes=` ${n} held the ring up to the light. "Is this... plastic?"`}else notes=` ${n} didn't notice the ring was a fake. Yet.`}
+   else{rm=it.cost>=20000?.15:it.cost>=4000?.1:.05;notes=` The ${it.name.toLowerCase()} sparkled.`}
+   if(!ringy){rm-=.06;notes+=` It wasn't exactly a ring, though.`}}
+  const odds=p.close/100*1.1-.05+V.mod+rm;
+  if(ch(odds)){if(it)c.items.splice(ringI,1);p.rel="spouse";p.liveIn=true;p.close=clamp(p.close+15);add("mood",15);glow(8);
+   return R(V.yes.replace(/\{n\}/g,n)+notes+" You're engaged and married!")}
+  add("mood",-10);const leave=.25+(V.mod<-.1?.3:0)+(bad?.15:0);
+  if(ch(leave)){c.people=c.people.filter(x=>x.id!==id);return R(V.no.replace(/\{n\}/g,n)+notes+` ${n} ended things.`)}
+  closer(id,V.mod<0?-22:-12);return R(V.no.replace(/\{n\}/g,n)+notes)})}
 const PA={spend:["Spend Time","Grow closer","cup"],talk:["Have a Deep Talk","Free, once a year","chat"],gift:["Give a Gift ($100)","A sure way to their heart","gift"],argue:["Argue","Hurts your bond","bolt"],ask:["Ask for Money","Once a year","coin"],movein:["Move In Together","Split the rent","home"],propose:["Propose","Better odds when you're close","ring"],baby:["Have a Baby","Once a year","baby"],breakup:["Break Up",null,"heartx"],play:["Play Together","Both of you get happier","paw"],vet:["Take to the Vet","$200","cross"]};
 function interact(a,id){const p=person(id);if(isTeam(p)){KICK=p.first;try{return workInteract(a,id)}finally{KICK=null}}KICK=p?p.first:null;try{return interact2(a,id)}finally{KICK=null}}
 function interact2(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They're not around anymore.",false);if(!personActions(p).includes(a))return R("You can't do that.",false);
@@ -249,10 +283,7 @@ function interact2(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They
    const W={poor:.3,middle:1,rich:5}[c.wealth];
    const amt=Math.round((c.age<13?ri(5,40):c.age<18?ri(20,150):par?ri(200,2000):ri(20,250))*(par?W:1));c.money+=amt;closer(id,-3);return R(`You asked ${n} for money and got ${money(amt)}.`)});
  case"movein":return act(0,()=>{p.liveIn=true;closer(id,ri(4,8));glow(3);return R(`${n} moved in with you. You're splitting the rent now.`)});
- case"propose":return act(0,()=>{const ring=Math.min(Math.max(0,c.money),1500);c.money-=ring;
-  if(ch(p.close/100*1.1-.05)){p.rel="spouse";p.liveIn=true;p.close=clamp(p.close+15);add("mood",15);glow(8);return R(`You proposed to ${n} and they said yes! You're married.`)}
-  add("mood",-10);if(ch(.4)){c.people=c.people.filter(x=>x.id!==id);return R(`You proposed to ${n}. They said no and ended things.`)}
-  closer(id,-15);return R(`You proposed to ${n}. They said they weren't ready.`)});
+ case"propose":return R("Pick a ring and a place first.",false);
  case"baby":if(c.yr.baby)return R("Give it a year.",false);if(ppl("child").length>=6)return R("Your house is full!",false);
   return act(0,()=>{c.yr.baby=true;const adopt=p.g===c.g;
    const fert=adopt?.6:Math.max(.1,.6-Math.max(0,Math.min(c.age,p.age)-35)*.04);

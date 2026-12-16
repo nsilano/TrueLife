@@ -54,7 +54,9 @@ struct PersonScreen: View {
                 }.padding(14).background(Theme.panel, in: RoundedRectangle(cornerRadius: 14))
                 ForEach(g.personActions(p), id: \.self) { a in
                     let d = PERSON_ACTIONS[a]!
-                    Row(icon: d.icon, title: d.title, sub: d.sub, warn: a == "argue" || a == "breakup") { store.run { store.game.interact(a, id) } }
+                    Row(icon: d.icon, title: d.title, sub: d.sub, warn: a == "argue" || a == "breakup") {
+                        if a == "propose" { store.proposeFor = id } else { store.run { store.game.interact(a, id) } }
+                    }
                 }
             }
         } else { Page(title: "Relationships") { Note("They're not around anymore.") } }

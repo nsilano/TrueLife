@@ -81,16 +81,7 @@ extension Game {
         case "movein":
             return act(0) { setP { $0.liveIn = true }; closer(id, ri(4, 8)); glow(3); return R("\(n) moved in with you. You're splitting the rent now.") }
         case "propose":
-            return act(0) {
-                let ring = min(max(0, c.money), 1500); c.money -= ring
-                if ch(Double(p.close) / 100 * 1.1 - 0.05) {
-                    setP { $0.rel = "spouse"; $0.liveIn = true; $0.close = clamp($0.close + 15) }
-                    add("mood", 15); glow(8); return R("You proposed to \(n) and they said yes! You're married.")
-                }
-                add("mood", -10)
-                if ch(0.4) { c.people.removeAll { $0.id == id }; return R("You proposed to \(n). They said no and ended things.") }
-                closer(id, -15); return R("You proposed to \(n). They said they weren't ready.")
-            }
+            return NO("Pick a ring and a place first.")
         case "baby":
             if c.yr.baby { return NO("Give it a year.") }
             if ppl("child").count >= 6 { return NO("Your house is full!") }

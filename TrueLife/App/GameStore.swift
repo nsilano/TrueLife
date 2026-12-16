@@ -11,6 +11,8 @@ final class GameStore {
     var modal: Modal?
     /// The purchase prompt shown before anything is bought.
     var buy: PurchaseInfo?
+    /// Person id while the proposal prompt (ring + venue pickers) is open.
+    var proposeFor: String?
     var toast: String?
     var needsSetup: Bool
     let contentError: String?
@@ -46,6 +48,12 @@ final class GameStore {
         let r = f()
         if r.ok { if let m = r.modal { modal = m } } else if !r.m.isEmpty { toast = r.m }
         changed()
+    }
+    func confirmPropose(ring: Int, venue: String) {
+        guard let id = proposeFor else { return }
+        let r = game.proposeTo(id, ring: ring, venue: venue)
+        if r.ok { proposeFor = nil }
+        run { r }
     }
     func confirmBuy(_ mode: String) {
         guard let b = buy else { return }

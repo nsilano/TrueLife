@@ -2,7 +2,14 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – Developer console (web v10 + Swift)
+## [Unreleased] – Proposals need a ring and a venue (web v11 + Swift)
+
+- **Propose now opens a prompt** (it did nothing visible before). It has a **Ring dropdown** listing the jewelry you own (fine and costume), and a **Venue dropdown** with 11 places: hot-air balloon, beach at sunset, fancy restaurant, family dinner, park bench, home, stadium jumbotron, their workplace, fast-food drive-thru, public restroom and a funeral. If you own no jewelry the only choice is a funny **onion ring** and a note to visit a jeweler.
+- **Reactions depend on the venue and ring.** Romantic venues raise the odds of yes; bad ones lower them sharply and make a breakup more likely, each with its own funny yes/no text. A pricier ring helps, a non-ring piece (necklace etc.) hurts a little, a costume ring has a chance of being noticed ("Is this… plastic?"), and an onion ring is a big hit to your odds. A ring is used up when they say yes; venue costs are charged up front.
+- The fake jeweler (Glitterbox Gem Mart, cheap costume jewelry) is already in the Jewelers store list next to Aurelle Fine Jewelers, so cheap rings can be bought there.
+- Web: `proposeTo`, `proposalRings`, `VENUES` in `actions.js`, popup in `ui.js`, `test/propose.js`. Swift: `Core/Propose.swift`, `ProposePopup` in `RootView.swift`, `VENUES` exported to `world.json`, new `testProposalNeedsRingAndVenue` (14 tests pass).
+
+## v10 – Developer console (web v10 + Swift)
 
 - **Dev console side menu.** A small "DEV" tab on the left edge opens a drawer with testing cheats: add money (+$1K … +$100M, custom Add/Set, Zero it); jump ahead to an age (presets 5–80 or any age) with a "stay healthy on the way" option, answering events on the way with the first available choice; quick fixes (max stats, refill energy, driver's license, high-school diploma, clear criminal record, dismiss a pending event).
 - Web: new `web/src/dev.js` engine + drawer UI in `screens2.js`, CSS in `shell.html`, `test/dev.js`. Swift: `Core/Dev.swift`, `Views/DevConsole.swift` (drawer opened from `MainView`), new `testDevConsole` (13 tests pass).

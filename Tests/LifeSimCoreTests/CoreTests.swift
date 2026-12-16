@@ -118,6 +118,29 @@ final class CoreTests: XCTestCase {
         XCTAssertFalse(g.T("EMP_LABEL")["hospital"].string.isEmpty)
     }
 
+    func testProposalNeedsRingAndVenue() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        g.c.age = 28; g.c.money = 1_000_000
+        var p = g.mkPerson("partner", nil, 28, "X", 90); p.close = 90; g.c.people.append(p)
+        XCTAssertTrue(g.proposalRings()[0].onion)
+        XCTAssertFalse(g.interact("propose", p.id).ok)
+        XCTAssertFalse(g.proposeTo(p.id, ring: -1, venue: "nowhere").ok)
+        g.c.items = [Item(id: "jewel", name: "Diamond Ring", cost: 12000, bought: 20, hold: true, fine: true)]
+        XCTAssertEqual(g.proposalRings().count, 1); XCTAssertFalse(g.proposalRings()[0].onion)
+        var yes = [String: Int]()
+        for v in ["balloon", "restroom"] {
+            for _ in 0..<200 {
+                var q = g.mkPerson("partner", nil, 28, "X", 70); q.close = 70; g.c.people.append(q)
+                g.c.items = [Item(id: "jewel", name: "Diamond Ring", cost: 12000, bought: 20, hold: true, fine: true)]
+                g.c.money = 1_000_000; g.c.st.energy = 100
+                _ = g.proposeTo(q.id, ring: 0, venue: v)
+                if g.person(q.id)?.rel == "spouse" { yes[v, default: 0] += 1 }
+            }
+        }
+        XCTAssertGreaterThan(yes["balloon"] ?? 0, (yes["restroom"] ?? 0) + 40)
+    }
+
     func testDevConsole() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil)
