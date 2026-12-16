@@ -24,23 +24,18 @@ You can also run it in the iOS Simulator without signing anything.
 ```
 TrueLife.xcodeproj         Xcode project (folder-synced: files you add under TrueLife/ are picked up automatically)
 TrueLife/
-  App/                     App entry point and GameStore (@Observable state, auto-save)
-  Core/                    Game engine. Plain Swift with no UI, unit-tested.
-    Models.swift           Character, Stats, Person, Job, Employment, LogEntry, GameState…
-    Content.swift          LifeEvent, EventChoice, Effects, Requirements, Catalog (JSON loading)
-    GameEngine.swift       New life, aging, yearly drift, events, death
-    GameEngine+Actions.swift  Do / Work / People actions
-    WorldData.swift        Names, fictional cities, majors, health conditions
-    Random.swift           Seeded RNG (SplitMix64), so lives replay the same way in tests
-    SaveStore.swift        Codable → JSON in the app's Documents folder
-  Views/                   HeaderView, LifeLogView, AgeTabBar, StatsPanel, ChoiceSheet, DeathSummaryView, NewLifeView
-    Tabs/                  MeTab, WorkTab, PeopleTab, DoTab
+  App/                     App entry point and GameStore (@Observable wrapper, auto-save)
+  Core/                    Game engine. Plain Swift with no UI, unit-tested with `swift test`.
+    Game.swift             The Game class: state, helpers, formatting, new life (country/city/wealth)
+    Models.swift           State, Character, Person, Job, Home, Car, popups and results
+    Aging.swift, Factors.swift   Yearly life: school, work, money, health, death, and why stats are what they are
+    Events.swift, Content.swift  Random events (titles, categories, placeholders) and JSON loading
+    Actions.swift, People.swift, Careers.swift, Market.swift, Meet.swift, Extras.swift, Menu.swift
+  Views/                   SwiftUI: RootView (popups), MainView, NewLifeView, full-page screens
   Theme/Theme.swift        Concept H "Midnight" colors and Baloo 2 font
-  Resources/
-    Content/               events_child/teen/adult/senior.json, jobs.json
-    Fonts/                 Baloo 2 (SIL Open Font License, see Baloo2-OFL.txt)
-Package.swift              Builds Core on its own so `swift test` works
-Tests/LifeSimCoreTests/    Engine tests, including a 300-life fuzz test
+  Resources/Content/       events_*.json, jobs.json, world.json (tables exported from the web source)
+web/                       The web version (published as an artifact); `python3 build.py` makes web/dist/index.html
+CHANGELOG.md               Everything that has changed
 ```
 
 ## Adding content (no code changes needed)

@@ -1,0 +1,143 @@
+import SwiftUI
+
+extension Theme {
+    static let blue = Color(hex: 0x0078D4)
+    static let ember = Color(hex: 0xE63312)
+    static let sky = Color(hex: 0x59C2FF)
+    static let pink = Color(hex: 0xFF5FA2)
+}
+
+/// One tappable row: icon, title, subtitle and a trailing chevron or tag.
+struct Row: View {
+    var icon: String = "sparkle"
+    var title: String
+    var sub: String? = nil
+    var tag: String? = nil
+    var nav = false
+    var warn = false
+    var action: (() -> Void)? = nil
+
+    var body: some View {
+        let content = HStack(spacing: 12) {
+            Image(systemName: Row.symbol(icon)).font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(warn ? Theme.coral : Theme.yellow)
+                .frame(width: 34, height: 34).background(Theme.divider.opacity(0.7), in: RoundedRectangle(cornerRadius: 10))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(Theme.font(16, .semibold)).foregroundStyle(Theme.text)
+                if let sub, !sub.isEmpty { Text(sub).font(Theme.font(12)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true) }
+            }
+            Spacer(minLength: 4)
+            if let tag { Text(tag).font(Theme.font(11, .bold)).foregroundStyle(Theme.muted).padding(.horizontal, 8).padding(.vertical, 3).background(Theme.divider, in: Capsule()) }
+            if nav { Image(systemName: "chevron.right").font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.muted) }
+        }
+        .padding(.horizontal, 14).padding(.vertical, 10)
+        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 14))
+        .contentShape(Rectangle())
+        if let action { Button(action: action) { content }.buttonStyle(.plain) } else { content }
+    }
+
+    /// Maps the web icon names to SF Symbols.
+    static func symbol(_ name: String) -> String {
+        let m: [String: String] = ["run": "figure.run", "party": "party.popper", "book": "book.fill", "cross": "cross.case.fill", "mask": "theatermasks.fill",
+            "doc": "doc.text.fill", "sun": "sun.max.fill", "pencil": "pencil", "exit": "rectangle.portrait.and.arrow.right", "bolt": "bolt.fill", "leaf": "leaf.fill",
+            "plane": "airplane", "music": "music.note", "film": "film", "heart": "heart.fill", "gift": "gift.fill", "baby": "figure.and.child.holdinghands",
+            "car": "car.fill", "scale": "scalemass.fill", "dice": "dice.fill", "paw": "pawprint.fill", "bag": "bag.fill", "home": "house.fill", "coin": "dollarsign.circle.fill",
+            "ring": "circle.circle", "chat": "bubble.left.fill", "moon": "moon.fill", "spark": "sparkles", "scissors": "scissors", "wrench": "wrench.and.screwdriver.fill",
+            "shield": "shield.fill", "star": "star.fill", "chart": "chart.line.uptrend.xyaxis", "cap": "graduationcap.fill", "school": "building.columns.fill", "columns": "building.columns.fill",
+            "tooth": "mouth.fill", "pill": "pills.fill", "cup": "cup.and.saucer.fill", "heartx": "heart.slash.fill", "vehicle": "sailboat.fill", "globe": "globe", "briefcase": "briefcase.fill", "x": "xmark.circle.fill"]
+        return m[name] ?? "sparkle"
+    }
+}
+
+struct SectionTitle: View {
+    var text: String
+    init(_ t: String) { text = t }
+    var body: some View { Text(text.uppercased()).font(Theme.font(11, .bold)).foregroundStyle(Theme.muted).tracking(1).padding(.top, 10).frame(maxWidth: .infinity, alignment: .leading) }
+}
+
+struct Note: View {
+    var text: String
+    init(_ t: String) { text = t }
+    var body: some View { Text(text).font(Theme.font(13)).foregroundStyle(Theme.muted).padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Theme.panel, in: RoundedRectangle(cornerRadius: 14)) }
+}
+
+struct StatBarRow: View {
+    var label: String
+    var value: Int
+    var color: Color? = nil
+    var body: some View {
+        HStack {
+            Text(label).font(Theme.font(14, .semibold)).foregroundStyle(Theme.text).frame(width: 72, alignment: .leading)
+            GeometryReader { g in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Theme.divider)
+                    Capsule().fill(color ?? Theme.barColor(value)).frame(width: g.size.width * CGFloat(value) / 100)
+                }
+            }.frame(height: 10)
+            Text("\(value)").font(Theme.font(14, .bold)).foregroundStyle(Theme.text).frame(width: 34, alignment: .trailing)
+        }
+    }
+}
+
+/// A scrolling page of rows with a title, used by every sub-menu.
+struct Page<Content: View>: View {
+    var title: String
+    @ViewBuilder var content: () -> Content
+    var body: some View {
+        ScrollView {
+            LazyVStack(spacing: 8) { content() }.padding(.horizontal, 14).padding(.vertical, 10)
+        }
+        .background(Theme.background.ignoresSafeArea())
+        .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(Theme.panel, for: .navigationBar).toolbarBackground(.visible, for: .navigationBar)
+    }
+}
+
+// MARK: - Popup (matches the reference: orange border, banner, blue buttons)
+
+struct PopupBox<Inner: View>: View {
+    var border: Color = Theme.ember
+    var banner: String? = nil
+    var bannerColor: Color = Theme.ember
+    var title: String
+    var icon: String = "sparkles"
+    @ViewBuilder var content: () -> Inner
+
+    var body: some View {
+        VStack(spacing: 12) {
+            if let banner {
+                HStack { Spacer()
+                    Text(banner).font(Theme.font(20, .heavy)).italic().foregroundStyle(.white).padding(.trailing, 20).padding(.leading, 40).frame(height: 36)
+                        .background(LinearGradient(colors: [bannerColor.opacity(0), bannerColor.opacity(0.55), bannerColor], startPoint: .leading, endPoint: .trailing))
+                }.padding(.top, 34).padding(.leading, 70).padding(.trailing, -5)
+            }
+            HStack(spacing: 10) {
+                Image(systemName: Row.symbol(icon)).font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.yellow)
+                    .frame(width: 30, height: 30).background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 9))
+                Text(title).font(Theme.font(22, .bold)).foregroundStyle(Theme.sky).multilineTextAlignment(.center)
+            }.padding(.horizontal, 14).padding(.top, banner == nil ? 24 : 2)
+            content()
+        }
+        .padding(.bottom, 22)
+        .frame(maxWidth: 400)
+        .background(Color(hex: 0x202224), in: RoundedRectangle(cornerRadius: 24))
+        .overlay(RoundedRectangle(cornerRadius: 24).stroke(border, lineWidth: 5))
+        .clipShape(RoundedRectangle(cornerRadius: 24))
+        .padding(.horizontal, 36)
+        .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
+    }
+}
+
+struct BlueButton: View {
+    var text: String
+    var enabled = true
+    var action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Text(text).font(Theme.font(17, .medium)).foregroundStyle(.white).multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, minHeight: 46).padding(.horizontal, 10)
+                .background(Theme.blue, in: RoundedRectangle(cornerRadius: 12))
+                .shadow(color: Color(hex: 0x00417A), radius: 0, y: 3)
+        }.disabled(!enabled).opacity(enabled ? 1 : 0.4).buttonStyle(.plain)
+    }
+}

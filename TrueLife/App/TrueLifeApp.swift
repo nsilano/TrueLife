@@ -11,7 +11,7 @@ struct TrueLifeApp: App {
 
     var body: some Scene {
         WindowGroup {
-            MainView()
+            RootView()
                 .environment(store)
                 .preferredColorScheme(.dark)
         }

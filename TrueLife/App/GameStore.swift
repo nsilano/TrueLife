@@ -1,86 +1,74 @@
 import SwiftUI
 import Observation
 
-/// Holds the live game, runs engine calls, and auto-saves after every change.
+/// Holds the live game, runs engine calls, shows popups and auto-saves.
 @Observable
 @MainActor
 final class GameStore {
-    private(set) var state: GameState
-    let engine: GameEngine
-    /// Result of the last action, shown as a banner in the open tab.
-    var lastOutcome: ActionOutcome?
-    /// True on first launch (no save yet) or when the player chose to start over.
+    private(set) var game: Game
+    /// Bumped after every change so views refresh (the engine itself is plain Foundation).
+    private(set) var rev = 0
+    var modal: Modal?
+    var toast: String?
     var needsSetup: Bool
-    /// Set if the bundled JSON content failed to load.
     let contentError: String?
+    private let saveURL: URL
 
-    private let saveStore: SaveStore
+    // New-life setup choices
+    var setupCountry: String?
+    var setupCity: String?
+    var setupWealth: String?
 
-    init(saveStore: SaveStore = .standard) {
+    init() {
         var error: String?
         let catalog: Catalog
-        do {
-            catalog = try Catalog.load(bundle: .main)
-        } catch let e {
-            catalog = Catalog(events: [], jobs: [])
-            error = String(describing: e)
+        do { catalog = try Catalog.load(bundle: .main) }
+        catch let e { catalog = Catalog(events: [], jobs: [], world: .null); error = String(describing: e) }
+        contentError = error
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        saveURL = dir.appendingPathComponent("truelife-save-v3.json")
+        let g = Game(catalog: catalog)
+        if let data = try? Data(contentsOf: saveURL), let st = try? JSONDecoder().decode(State.self, from: data), st.v == State.version {
+            g.s = st; needsSetup = false
+        } else { needsSetup = true }
+        game = g
+    }
+
+    var c: Character { game.c }
+    var isDead: Bool { !game.c.alive }
+
+    /// Runs one player action, shows its popup or a short notice.
+    func run(_ f: () -> Result) {
+        let r = f()
+        if r.ok { if let m = r.modal { modal = m } } else if !r.m.isEmpty { toast = r.m }
+        changed()
+    }
+    func ageUp() { game.ageUp(); modal = nil; changed() }
+    func choose(_ i: Int) {
+        let before = game.s.log.last?.e.count ?? 0, beforeAge = game.s.log.count
+        game.choose(i)
+        // Show what happened as a result popup.
+        if let y = game.s.log.last, game.s.log.count == beforeAge, y.e.count > before {
+            let e = y.e[before...]
+            modal = Modal(kicker: nil, title: "Result", body: e.map { $0.text }.joined(separator: "\n\n"), tone: "", bars: [], money: 0)
         }
-        let engine = GameEngine(catalog: catalog)
-        self.engine = engine
-        self.contentError = error
-        self.saveStore = saveStore
-        if let saved = saveStore.load() {
-            state = saved
-            needsSetup = false
-        } else {
-            state = engine.newLife(seed: Self.freshSeed())
-            needsSetup = true
-        }
+        changed()
     }
-
-    static func freshSeed() -> UInt64 {
-        UInt64.random(in: 1...UInt64.max)
+    func surprise() {
+        guard let p = game.s.pending else { return }
+        let ok = p.choices.filter { $0.ok }
+        if let pick = ok.randomElement() { choose(pick.id) }
     }
-
-    var character: Character { state.character }
-    var isDead: Bool { !state.character.isAlive }
-    var canAgeUp: Bool { state.character.isAlive && state.pending == nil && !needsSetup }
-
-    // MARK: Actions
-
-    func ageUp() {
-        guard canAgeUp else { return }
-        engine.ageUp(&state)
-        lastOutcome = nil
-        save()
+    func newLife(first: String, last: String, gender: String?) {
+        game.newLife(first, last, gender, country: setupCountry, city: setupCity, wealth: setupWealth)
+        needsSetup = false; modal = nil; changed()
     }
-
-    func choose(_ option: Int) {
-        engine.choose(&state, option: option)
-        save()
+    func startOver() {
+        setupCountry = nil; setupCity = nil; setupWealth = nil; needsSetup = true; rev += 1
     }
-
-    /// Runs one player action through the engine.
-    @discardableResult
-    func run(_ action: (GameEngine, inout GameState) -> ActionOutcome) -> ActionOutcome {
-        let outcome = action(engine, &state)
-        lastOutcome = outcome
-        if outcome.ok { save() }
-        return outcome
-    }
-
-    func startNewLife(firstName: String?, lastName: String?, gender: Gender?) {
-        state = engine.newLife(seed: Self.freshSeed(), firstName: firstName, lastName: lastName, gender: gender)
-        needsSetup = false
-        lastOutcome = nil
-        save()
-    }
-
-    func save() {
-        do {
-            try saveStore.save(state)
-        } catch {
-            print("Save failed: \(error)")
-        }
+    func changed() {
+        rev += 1
+        if let data = try? JSONEncoder().encode(game.s) { try? data.write(to: saveURL, options: .atomic) }
     }
 }

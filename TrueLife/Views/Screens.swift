@@ -1,0 +1,207 @@
+import SwiftUI
+
+enum Screens {
+    @ViewBuilder static func destination(_ r: Route) -> some View {
+        switch r {
+        case .activities: ActivitiesScreen()
+        case .group(let id): GroupScreen(id: id)
+        case .options(let id): GroupScreen(id: id)
+        case .work: WorkScreen()
+        case .sector(let s): SectorScreen(sector: s)
+        case .partTime: JobBoardScreen(partTime: true)
+        case .military: SectorScreen(sector: "military")
+        case .special: SectorScreen(sector: "special")
+        case .programs: ProgramsScreen()
+        case .program(let k): ProgramScreen(key: k)
+        case .gigs: GigsScreen()
+        case .fight: FightScreen()
+        case .social: SocialScreen()
+        case .fast: FastScreen()
+        case .licenses: LicensesScreen()
+        case .recruiter: RecruiterScreen()
+        case .assets: AssetsScreen()
+        case .finances: FinancesScreen()
+        case .home: HomeScreen()
+        case .properties: PropertiesScreen()
+        case .garage: GarageScreen()
+        case .items: ItemsScreen()
+        case .invest: InvestScreen()
+        case .shopping: ShoppingScreen()
+        case .store(let id): StoreScreen(id: id)
+        case .crime: CrimeScreen()
+        case .prison: PrisonScreen()
+        case .people: PeopleScreen()
+        case .person(let id): PersonScreen(id: id)
+        case .me: MeScreen()
+        case .lifestyle: LifestyleScreen()
+        case .conditions: ConditionsScreen()
+        case .relocate: RelocateScreen()
+        case .factors(let k): FactorsScreen(stat: k)
+        case .skills: SkillsScreen()
+        }
+    }
+}
+
+func energyTag(_ e: Int) -> String? { e > 0 ? "⚡\(e)" : nil }
+
+// MARK: - Activities
+
+struct ActivitiesScreen: View {
+    @Environment(GameStore.self) private var store
+    var body: some View {
+        let _ = store.rev
+        let g = store.game, c = store.c
+        Page(title: "Activities") {
+            Note("Energy \(c.st.energy). Activities use energy. It refills when you age up.")
+            if c.prison != nil { PrisonSection() }
+            else {
+                let items = activityItems(g)
+                let favs = g.s.fav.compactMap { k in items.first { $0.key == k } }
+                if !favs.isEmpty { SectionTitle("Favorites"); ForEach(favs, id: \.key) { rowView($0) } }
+                SectionTitle("All")
+                ForEach(items.sorted { $0.title < $1.title }, id: \.key) { rowView($0) }
+            }
+        }
+    }
+
+    struct Item { var key: String; var title: String; var sub: String; var icon: String; var route: Route?; var act: String?; var energy: Int }
+
+    func activityItems(_ g: Game) -> [Item] {
+        let age = g.c.age; var L: [Item] = []
+        for (k, v) in g.groups.pairs where age >= v["min"].int { L.append(Item(key: "g:" + k, title: v["t"].string, sub: v["s"].string, icon: v["icon"].string, route: .group(k), act: nil, energy: 0)) }
+        for a in g.activities where a.grp == nil && !a.hidden && age >= a.minAge { L.append(Item(key: "a:" + a.id, title: a.title(age), sub: a.sub(age), icon: a.icon, route: nil, act: a.id, energy: a.energy)) }
+        let screens: [(String, String, String, String, Int, Route)] = [("s:licenses", "Licenses", "Manage your licenses", "doc", 16, .licenses), ("s:lifestyle", "Lifestyle", "Diet, exercise, sleep and habits", "leaf", 12, .lifestyle),
+            ("s:social", "Social Media", "Build your following", "chat", 10, .social), ("s:crime", "Crime", "Commit a crime", "mask", 10, .crime), ("s:relocate", "Relocate", "Move to another city or country", "globe", 18, .relocate)]
+        for s in screens where age >= s.4 { L.append(Item(key: s.0, title: s.1, sub: s.2, icon: s.3, route: s.5, act: nil, energy: 0)) }
+        return L
+    }
+
+    @ViewBuilder func rowView(_ it: Item) -> some View {
+        if let r = it.route { NavigationLink(value: r) { Row(icon: it.icon, title: it.title, sub: it.sub, nav: true) }.buttonStyle(.plain) }
+        else { Row(icon: it.icon, title: it.title, sub: it.sub, tag: energyTag(it.energy)) { store.run { store.game.runActivity(it.act!) } } }
+    }
+}
+
+struct PrisonSection: View {
+    @Environment(GameStore.self) private var store
+    var body: some View {
+        let p = store.c.prison!
+        Note("Serving time for \(p.crime). \(p.left) years left. Behavior \(p.behave). Good behavior can earn parole after half your sentence.")
+        ForEach([("yard", "Work out in the yard", "run"), ("library", "Read in the library", "book"), ("behave", "Keep your head down", "leaf"), ("ged", "Earn a diploma", "doc"), ("fight", "Pick a fight", "bolt"), ("escape", "Attempt escape", "exit")], id: \.0) { k in
+            Row(icon: k.2, title: k.1, tag: energyTag(k.0 == "behave" ? 0 : 10), warn: k.0 == "fight" || k.0 == "escape") { store.run { store.game.prisonAct(k.0) } }
+        }
+    }
+}
+struct PrisonScreen: View { var body: some View { Page(title: "Prison") { PrisonSection() } } }
+
+struct GroupScreen: View {
+    @Environment(GameStore.self) private var store
+    var id: String
+    @State private var game = ""
+    var body: some View {
+        let _ = store.rev
+        let g = store.game, age = store.c.age
+        Page(title: g.groups[id]["t"].stringOpt ?? "Activities") {
+            ForEach(g.activities.filter { $0.grp == id }, id: \.id) { A in
+                if A.rows != nil {
+                    ForEach(g.optionRows(A), id: \.key) { o in
+                        Row(icon: A.icon, title: o.title, sub: o.sub, tag: energyTag(A.energy), nav: A.bets) {
+                            if A.bets { game = o.key } else { store.run { store.game.runActivity(A.id, o.key) } }
+                        }
+                    }
+                } else if age >= A.minAge {
+                    Row(icon: A.icon, title: A.title(age), sub: A.sub(age), tag: energyTag(A.energy)) { store.run { store.game.runActivity(A.id) } }
+                }
+            }
+            if !game.isEmpty {
+                SectionTitle("Place a bet on \(g.T("GAMES")[game]["name"].string)")
+                ForEach([10, 100, 1000, 10000], id: \.self) { b in
+                    Row(icon: "coin", title: Fmt.money(b)) { store.run { store.game.runActivity("gamble", "\(game)|\(b)") } }
+                }
+                Row(icon: "dice", title: "All in", warn: true) { store.run { store.game.runActivity("gamble", "\(game)|all") } }
+            }
+        }
+    }
+}
+
+// MARK: - Licenses, lifestyle, crime
+
+struct LicensesScreen: View {
+    @Environment(GameStore.self) private var store
+    var body: some View {
+        let _ = store.rev
+        let c = store.c, g = store.game
+        Page(title: "Licenses") {
+            licRow("Driver's License", "Drive a car", c.license, "car", "license")
+            if g.hasDeg("jd") { licRow("Law License", "Pass the bar exam · $1,000", c.lic["law"] == true, "scale", "bar") }
+            licRow("Pilot's License", "Flight training · $12,000", c.lic["pilot"] == true, "plane", "pilot")
+            if c.lic["medical"] == true { Row(icon: "cross", title: "Medical License", sub: "Earned", tag: "Held") }
+        }
+    }
+    func licRow(_ t: String, _ s: String, _ held: Bool, _ icon: String, _ act: String) -> some View {
+        Row(icon: icon, title: t, sub: held ? "You have this" : s, tag: held ? "Held" : nil) { if !held { store.run { store.game.runActivity(act) } } }
+    }
+}
+
+struct LifestyleScreen: View {
+    @Environment(GameStore.self) private var store
+    var body: some View {
+        let _ = store.rev
+        let g = store.game, h = store.c.habits
+        Page(title: "Lifestyle") {
+            Note("What you do every day shapes your health, mood and looks over the years.")
+            block("Diet", "diet", "DIETS", h.diet)
+            block("Exercise", "exercise", "EXERCISE", h.exercise)
+            block("Sleep", "sleep", "SLEEP", h.sleep)
+            block("Drinking", "drink", "DRINK", h.drink)
+            SectionTitle("Smoking")
+            Row(icon: "bolt", title: h.smoke ? "Quit smoking" : "Start smoking", sub: h.smoke ? "Hard to do when you're hooked" : "Not a great idea", warn: !h.smoke) { store.run { store.game.lifestyle("smoke", h.smoke ? "no" : "yes") } }
+            let _ = g
+        }
+    }
+    @ViewBuilder func block(_ title: String, _ key: String, _ table: String, _ cur: String) -> some View {
+        SectionTitle(title)
+        ForEach(store.game.T(table).pairs, id: \.0) { (k, v) in
+            Row(icon: cur == k ? "star" : "spark", title: v["name"].string, tag: cur == k ? "Current" : nil) { store.run { store.game.lifestyle(key, k) } }
+        }
+    }
+}
+
+struct CrimeScreen: View {
+    @Environment(GameStore.self) private var store
+    var body: some View {
+        let _ = store.rev
+        let g = store.game, age = store.c.age
+        Page(title: "Crime") {
+            Note("Crime pays sometimes. Getting caught costs you your record, your relationships, and maybe your freedom.")
+            ForEach(Array(g.T("CRIMES").array.enumerated()), id: \.offset) { (_, K) in
+                Row(icon: "mask", title: K["name"].string, sub: age >= K["minAge"].int ? "Risky" : "Age \(K["minAge"].int)+", tag: energyTag((K["years"][1].int >= 4) ? 20 : 10), warn: true) { store.run { store.game.crimeAct(K["id"].string) } }
+            }
+            if store.c.fugitive { Row(icon: "exit", title: "Turn yourself in") { store.run { store.game.surrender() } } }
+        }
+    }
+}
+
+// MARK: - Relocate
+
+struct RelocateScreen: View {
+    @Environment(GameStore.self) private var store
+    var body: some View {
+        let _ = store.rev
+        let g = store.game, c = store.c
+        Page(title: "Relocate") {
+            if c.age < 18 { Note("You can't move on your own yet.") }
+            else {
+                Note("You live in \(c.city), \(c.country). Moving within the country costs about $3,000. Friends back home will drift.")
+                SectionTitle("Cities in \(c.country)")
+                ForEach(g.T("COUNTRIES")[c.country].strings.filter { $0 != c.city }, id: \.self) { city in
+                    Row(icon: "home", title: city, sub: "About $3,000") { store.run { store.game.moveCity(city) } }
+                }
+                SectionTitle("Emigrate")
+                ForEach(g.T("COUNTRIES").keys.filter { $0 != c.country }, id: \.self) { k in
+                    Row(icon: "globe", title: k, sub: "About $15,000 · start over abroad") { store.run { store.game.emigrate(k) } }
+                }
+            }
+        }
+    }
+}
