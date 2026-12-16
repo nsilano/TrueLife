@@ -62,6 +62,9 @@ struct PopupHost: View {
             } else if let d = store.loanDraft {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.loanDraft = nil }
                 LoanPopup(draft: d).transition(Theme.popupIn)
+            } else if let tk = store.tripKind {
+                Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.tripKind = nil }
+                TripPopup(kind: tk).transition(Theme.popupIn)
             } else if store.relocateOpen {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.relocateOpen = false }
                 RelocatePopup().transition(Theme.popupIn)

@@ -88,12 +88,14 @@ function hobby(k){const c=C(),H=HOBBIES[k];if(!H)return R("Pick a hobby.",false)
  let m=pick(H.lines);const s=c.skills[k];
  if(s>=80&&ch(.2))m+=` People say you're genuinely gifted at ${H.name.toLowerCase()}.`;
  return R(m+` (${H.name} skill ${s})`)}
-function vacation(k){const c=C(),T=TRIPS[k];if(!T)return R("Pick a trip.",false);if(c.age<18)return R("You'll need to be 18 to plan your own trips.",false);
- if(c.money<T.cost)return R(`This trip costs ${money(T.cost)}.`,false);c.money-=T.cost;
- add("mood",T.mood);calm(T.stress);glow(5);if(T.charm)add("charm",T.charm);if(T.learn)c.learn=Math.min(40,c.learn+T.learn);if(T.fitness)add("fitness",T.fitness);
- if(T.risk&&ch(T.risk)){const id=k==="ski"?"broken_leg":"flu";if(!hasCond(id))c.conds.push(id);return R(k==="ski"?"You went skiing and broke your leg on the first day.":"You went backpacking and came home with a nasty bug.")}
- if(!partner()&&ch(.1)){const p=mkPartner(null);c.people.push(p);return R(T.text+` You also met ${p.first} and started a long-distance romance.`)}
- return R(T.text)}
+const tripCost=(kind,opt,tier)=>{const K=TRIPS[kind],O=K&&K.opts[opt],T2=K&&K.tiers[tier];return O&&T2?Math.round(O.base*T2.mult/10)*10:0};
+function vacation(arg){const c=C(),[kind,opt,tier]=String(arg||"").split("|"),K=TRIPS[kind],O=K&&K.opts[opt],T2=K&&K.tiers[tier];if(!O||!T2)return R("Pick a trip.",false);
+ if(c.age<18)return R("You'll need to be 18 to plan your own trips.",false);const cost=tripCost(kind,opt,tier);
+ if(c.money<cost)return R(`This trip costs ${money(cost)}.`,false);{const L=yrLimit("trip",2,"gone on enough trips");if(L)return L}c.money-=cost;
+ add("mood",Math.round(O.mood*T2.q));calm(Math.round(O.stress*T2.q));glow(5);if(O.charm)add("charm",O.charm);if(O.learn)c.learn=Math.min(40,c.learn+O.learn);if(O.fitness)add("fitness",O.fitness);
+ if(O.risk&&ch(O.risk)){if(!hasCond(O.cond))c.conds.push(O.cond);return R(O.hurt)}
+ if(!partner()&&ch(.1)){const p=mkPartner(null);c.people.push(p);return R(O.text+` You also met ${p.first} and started a long-distance romance.`)}
+ return R(O.text)}
 function lottery(){const c=C();if(c.age<18)return R("You must be 18 to buy lottery tickets.",false);if(c.money<10)return R("A ticket costs $10.",false);if(c.yr.lottery>=5)return R("You've bought enough tickets this year.",false);
  c.yr.lottery++;c.money-=10;c.addict.gambling=clamp(c.addict.gambling+1);
  if(ch(1/500000)){const j=ri(5,60)*1e6;c.money+=j;add("mood",30);return R(`You won the lottery jackpot: ${money(j)}!`)}

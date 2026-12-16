@@ -1,0 +1,10 @@
+const {chromium}=require("playwright");const fs=require("fs");
+(async()=>{let h=fs.readFileSync(__dirname+"/../dist/index.html","utf8");const i=h.lastIndexOf("}");
+h=h.slice(0,i)+";window.__T={C,ui,push,tripCost};}"+h.slice(i+1);const P="/tmp/claude-0/s/982147823756/scratchpad/";fs.writeFileSync(P+"tr.html",h);
+const b=await chromium.launch(),pg=await b.newPage({viewport:{width:420,height:860}}),errs=[];pg.on("pageerror",e=>errs.push(e.message));
+await pg.goto("file://"+P+"tr.html");await pg.waitForTimeout(300);await pg.click('[data-a="born"]');await pg.waitForTimeout(200);
+await pg.evaluate(()=>{const c=__T.C();c.age=30;c.money=60000;__T.push("group","vacation")});await pg.waitForTimeout(500);await pg.screenshot({path:P+"tr1.png"});
+await pg.click('[data-a="tripopen"][data-x="cruise"]');await pg.waitForTimeout(400);
+await pg.click('#tp2 + .ddb');await pg.click('[data-x="tp2|suite"]');await pg.waitForTimeout(200);await pg.screenshot({path:P+"tr2.png"});
+const m0=await pg.evaluate(()=>__T.C().money);await pg.click('[data-a="tripgo"]');await pg.waitForTimeout(400);
+console.log(m0,"->",await pg.evaluate(()=>__T.C().money),errs);await b.close()})();

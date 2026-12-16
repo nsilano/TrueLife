@@ -65,3 +65,38 @@ struct RelocatePopup: View {
         .onAppear { if city.isEmpty { city = list.first ?? "" } }
     }
 }
+
+/// Trip planning: pick a destination and a class of travel, see the total, then book.
+struct TripPopup: View {
+    @Environment(GameStore.self) private var store
+    var kind: String
+    @State private var opt = ""
+    @State private var tier = ""
+
+    var body: some View {
+        let g = store.game, K = g.T("TRIPS")[kind]
+        let o1 = K["opts"].pairs.map { ($0.0, $0.1["name"].string) }, o2 = K["tiers"].pairs.map { ($0.0, $0.1["name"].string) }
+        let cost = g.tripCost(kind, opt, tier), afford = g.c.money >= cost
+        PopupBox(banner: "Travel", title: K["title"].string, icon: K["icon"].string) {
+            VStack(spacing: 12) {
+                Text("Plan a \(K["name"].string.lowercased()) today!").font(Theme.font(15)).foregroundStyle(Theme.text)
+                Text(K["pick1"].string).font(Theme.font(14, .bold)).foregroundStyle(Theme.blue).frame(maxWidth: .infinity, alignment: .leading)
+                Dropdown(selection: $opt, options: o1, boxed: true)
+                Text(K["pick2"].string).font(Theme.font(14, .bold)).foregroundStyle(Theme.blue).frame(maxWidth: .infinity, alignment: .leading)
+                Dropdown(selection: $tier, options: o2, boxed: true)
+                Text("Total: \(Fmt.money(cost))" + (afford ? "" : " · you can't afford this")).font(Theme.font(15, .bold)).foregroundStyle(afford ? Theme.yellow : Theme.coral)
+                BlueButton(text: "Book it") { let a = "\(kind)|\(opt)|\(tier)"; store.tripKind = nil; store.run { store.game.runActivity("vacation", a) } }
+            }.padding(.horizontal, 22)
+        }
+        .overlay(alignment: .topLeading) {
+            Button { store.tripKind = nil } label: {
+                Image(systemName: "xmark").font(.system(size: 16, weight: .black)).foregroundStyle(Theme.ember)
+                    .frame(width: 40, height: 40).background(.white, in: Circle()).shadow(radius: 4)
+            }.buttonStyle(.plain).padding(.leading, 26).padding(.top, -6)
+        }
+        .onAppear {
+            if opt.isEmpty { opt = o1.first?.0 ?? "" }
+            if tier.isEmpty { tier = o2.count > 1 ? o2[1].0 : (o2.first?.0 ?? "") }
+        }
+    }
+}

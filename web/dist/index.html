@@ -449,13 +449,29 @@ const CARS={
  sports:{name:"Sports car",price:95000,mood:4},
  luxury:{name:"Luxury car",price:170000,mood:5}};
 
+// Trips are planned in a popup: pick a destination (opts) and a class (tiers). Cost = base x tier mult; effects scale with tier quality q.
 const TRIPS={
- beach:{name:"Beach getaway",cost:1500,mood:10,stress:20,text:"You spent a week on the beach doing absolutely nothing."},
- city:{name:"City break",cost:2500,mood:8,stress:15,learn:2,text:"You explored museums and side streets in a big city."},
- backpack:{name:"Backpacking trip",cost:3000,mood:12,stress:20,charm:2,risk:.06,text:"You backpacked across the countryside with nothing but a map."},
- ski:{name:"Ski trip",cost:4000,mood:10,stress:20,fitness:3,risk:.08,text:"You hit the slopes for a week."},
- cruise:{name:"Luxury cruise",cost:12000,mood:15,stress:35,text:"You sailed in luxury, eating far too many desserts."},
- fantasy:{name:"Fantasy vacation",cost:40000,mood:25,stress:50,charm:3,text:"You lived out a storybook week: private islands, impossible sunsets and a butler named Edmund."}};
+ vacation:{name:"Vacation",title:"Vacation Planning",pick1:"Pick your destination",pick2:"Pick your class of travel",icon:"plane",
+  opts:{lisbon:{name:"Lisbon, Portugal",base:2200,mood:9,stress:18,learn:1,text:"You wandered Lisbon's hills, ate far too many pastries and rode a rattling yellow tram."},
+   bali:{name:"Bali, Indonesia",base:3000,mood:11,stress:24,text:"You spent a week among rice terraces and quiet beaches in Bali."},
+   cancun:{name:"Cancun, Mexico",base:1800,mood:9,stress:18,text:"You soaked up the sun on a Cancun beach and never once checked your phone."},
+   paris:{name:"Paris, France",base:3200,mood:10,stress:16,charm:1,learn:1,text:"You walked along the river in Paris and ate a croissant on every corner."},
+   tokyo:{name:"Tokyo, Japan",base:3800,mood:11,stress:16,learn:2,text:"You explored Tokyo's neon streets, tiny restaurants and quiet temples."},
+   alps:{name:"Swiss Alps (ski)",base:3600,mood:10,stress:20,fitness:3,risk:.08,cond:"broken_leg",hurt:"You went skiing and broke your leg on the first day.",text:"You hit the slopes for a week and warmed up with hot chocolate."},
+   patagonia:{name:"Patagonia (hiking)",base:2800,mood:11,stress:22,charm:1,fitness:2,risk:.06,cond:"flu",hurt:"You backpacked through Patagonia and came home with a nasty bug.",text:"You hiked under enormous skies with nothing but a map."}},
+  tiers:{budget:{name:"Budget",mult:.5,q:.6},economy:{name:"Economy",mult:1,q:1},business:{name:"Business",mult:2.2,q:1.3},first:{name:"First",mult:4,q:1.6}}},
+ cruise:{name:"Cruise",title:"Cruise Planning",pick1:"Pick your cruise",pick2:"Pick your cabin type",icon:"vehicle",
+  opts:{fjords:{name:"Northern Fjords Cruise",base:4500,mood:11,stress:24,text:"You sailed past glaciers and waterfalls and ate far too many desserts."},
+   med:{name:"Mediterranean Cruise",base:5200,mood:12,stress:26,learn:1,text:"You hopped between sunny ports and old harbor towns."},
+   islands:{name:"Island Hopper Cruise",base:3800,mood:11,stress:24,text:"You drifted between little islands and snorkeled every morning."}},
+  tiers:{interior:{name:"Interior",mult:.7,q:.8},oceanview:{name:"Ocean View",mult:1,q:1},balcony:{name:"Balcony",mult:1.6,q:1.25},suite:{name:"Suite",mult:3,q:1.6}}},
+ fantasy:{name:"Fantasy Vacation",title:"Fantasy Planning",pick1:"Pick your fantasy",pick2:"Pick your package",icon:"star",
+  opts:{island:{name:"Private Island Retreat",base:24000,mood:20,stress:45,charm:2,text:"You had a whole island to yourself, a private chef and a hammock with your name on it."},
+   safari:{name:"Grand Safari",base:28000,mood:20,stress:40,charm:2,learn:2,text:"You watched lions at sunrise from a luxury tent."},
+   polar:{name:"Polar Expedition",base:32000,mood:19,stress:40,fitness:2,text:"You crossed an ice field with a guide and woke up under the northern lights."},
+   castle:{name:"Castle Weekend",base:20000,mood:18,stress:38,charm:3,text:"You lived like royalty in a castle with a butler named Edmund."},
+   orbit:{name:"Edge of Space Flight",base:40000,mood:24,stress:45,charm:2,learn:2,text:"You floated weightless and watched the curve of the Earth."}},
+  tiers:{classic:{name:"Classic",mult:1,q:1},deluxe:{name:"Deluxe",mult:2,q:1.25},ultimate:{name:"Ultimate",mult:4,q:1.5}}}};
 
 const HOBBIES={
  music:{name:"Music",lines:["You practiced guitar until your fingers ached.","You learned a new song on the piano.","You jammed with some local musicians."],charm:1},
@@ -1239,12 +1255,14 @@ function hobby(k){const c=C(),H=HOBBIES[k];if(!H)return R("Pick a hobby.",false)
  let m=pick(H.lines);const s=c.skills[k];
  if(s>=80&&ch(.2))m+=` People say you're genuinely gifted at ${H.name.toLowerCase()}.`;
  return R(m+` (${H.name} skill ${s})`)}
-function vacation(k){const c=C(),T=TRIPS[k];if(!T)return R("Pick a trip.",false);if(c.age<18)return R("You'll need to be 18 to plan your own trips.",false);
- if(c.money<T.cost)return R(`This trip costs ${money(T.cost)}.`,false);c.money-=T.cost;
- add("mood",T.mood);calm(T.stress);glow(5);if(T.charm)add("charm",T.charm);if(T.learn)c.learn=Math.min(40,c.learn+T.learn);if(T.fitness)add("fitness",T.fitness);
- if(T.risk&&ch(T.risk)){const id=k==="ski"?"broken_leg":"flu";if(!hasCond(id))c.conds.push(id);return R(k==="ski"?"You went skiing and broke your leg on the first day.":"You went backpacking and came home with a nasty bug.")}
- if(!partner()&&ch(.1)){const p=mkPartner(null);c.people.push(p);return R(T.text+` You also met ${p.first} and started a long-distance romance.`)}
- return R(T.text)}
+const tripCost=(kind,opt,tier)=>{const K=TRIPS[kind],O=K&&K.opts[opt],T2=K&&K.tiers[tier];return O&&T2?Math.round(O.base*T2.mult/10)*10:0};
+function vacation(arg){const c=C(),[kind,opt,tier]=String(arg||"").split("|"),K=TRIPS[kind],O=K&&K.opts[opt],T2=K&&K.tiers[tier];if(!O||!T2)return R("Pick a trip.",false);
+ if(c.age<18)return R("You'll need to be 18 to plan your own trips.",false);const cost=tripCost(kind,opt,tier);
+ if(c.money<cost)return R(`This trip costs ${money(cost)}.`,false);{const L=yrLimit("trip",2,"gone on enough trips");if(L)return L}c.money-=cost;
+ add("mood",Math.round(O.mood*T2.q));calm(Math.round(O.stress*T2.q));glow(5);if(O.charm)add("charm",O.charm);if(O.learn)c.learn=Math.min(40,c.learn+O.learn);if(O.fitness)add("fitness",O.fitness);
+ if(O.risk&&ch(O.risk)){if(!hasCond(O.cond))c.conds.push(O.cond);return R(O.hurt)}
+ if(!partner()&&ch(.1)){const p=mkPartner(null);c.people.push(p);return R(O.text+` You also met ${p.first} and started a long-distance romance.`)}
+ return R(O.text)}
 function lottery(){const c=C();if(c.age<18)return R("You must be 18 to buy lottery tickets.",false);if(c.money<10)return R("A ticket costs $10.",false);if(c.yr.lottery>=5)return R("You've bought enough tickets this year.",false);
  c.yr.lottery++;c.money-=10;c.addict.gambling=clamp(c.addict.gambling+1);
  if(ch(1/500000)){const j=ri(5,60)*1e6;c.money+=j;add("mood",30);return R(`You won the lottery jackpot: ${money(j)}!`)}
@@ -1816,7 +1834,7 @@ const ACTS=[
  {id:"study",lim:2,grp:"mindbody",t:a=>a<13?"Read Books":"Study on Your Own",s:()=>"Smarts over time",e:15,min:4,icon:"book",fn:study},
  {id:"rest",grp:"mindbody",t:()=>"Take It Easy",s:()=>"Calm and mood, once a year",e:0,min:0,icon:"moon",fn:rest},
  {id:"salon",lim:1,grp:"salon",rows:()=>Object.entries(SALON).map(([k,x])=>[k,x.name,C().age>=18?`${money(x.cost)} · ${x.sub}`:"Free"]),e:5,min:13,icon:"spark",fn:salon},
- {id:"vacation",lim:1,grp:"vacation",rows:()=>Object.entries(TRIPS).map(([k,t])=>[k,t.name,money(t.cost)]),e:10,min:18,icon:"plane",fn:vacation},
+ {id:"vacation",trip:true,grp:"vacation",rows:()=>Object.entries(TRIPS).map(([k,t])=>[k,t.name,`Plan a ${t.name.toLowerCase()}`]).sort((a,b)=>a[1].localeCompare(b[1])),e:10,min:18,icon:"plane",fn:vacation},
  {id:"outdoor",lim:1,grp:"outdoor",rows:()=>[["hike","Go Hiking","Free · fitness and calm"],["camp","Go Camping","$150"],["fish","Go Fishing","$40 · peace and quiet"]],e:15,min:6,icon:"leaf",fn:outdoor},
  {id:"goOut",lim:2,grp:"night",t:a=>a<13?"Play with Friends":"Go Out",s:()=>"Mood, maybe a new friend",e:15,min:4,icon:"party",fn:goOut},
  {id:"party",lim:1,grp:"night",t:()=>"Party",s:()=>"Big fun, some risk",e:20,min:13,icon:"party",fn:party},
@@ -2588,6 +2606,8 @@ function modalBars(m){let h="";
  if(m.bars&&m.bars.length)h+=`<div class="mbars">${m.bars.map(b=>{const good=b.inv?b.d<0:b.d>0;return`<div class="mb"><span>${esc(b.l)}</span><div class="bar"><i style="width:${b.v}%;background:${good?"linear-gradient(90deg,#2FB36B,#5EE6A8)":"linear-gradient(90deg,#D4503A,#FF8068)"}"></i></div><b class="${good?"up":"dn"}">${signed(b.d)}</b></div>`}).join("")}</div>`;
  if(m.money)h+=`<div class="mmoney ${m.money>0?"up":"dn"}">${signedMoney(m.money)}</div>`;return h}
 function renderModal(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null,b=!m&&!p?ui.buy:null,pr=!m&&!p&&!b?ui.pro:null,ex=!m&&!p&&!b&&!pr?ui.exam:null,up=!m&&!p&&!b&&!pr&&!ex?ui.upg:null,ca=!m&&!p&&!b&&!pr&&!ex&&!up?ui.casino:null,ln=!m&&!p&&!b&&!pr&&!ex&&!up&&!ca?ui.loan:null,rc=!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln?ui.race:null;
+ if(ui.trip&&!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln&&!rc){const K=TRIPS[ui.trip.kind],o1=Object.entries(K.opts).map(([k,x])=>[k,x.name]),o2=Object.entries(K.tiers).map(([k,x])=>[k,x.name]);$("mdl").className="mdl ev ask buy";
+  $("mdl").innerHTML=`<button class="pclose" data-a="tripclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Travel</span></div><div class="ttl"><span class="evi">${svg(K.icon)}</span><h2 id="mdt">${esc(K.title)}</h2></div><p id="mdb">Plan a ${esc(K.name.toLowerCase())} today!</p><div class="pform"><label>${esc(K.pick1)}</label>${dd("tp1",o1,o1[0][0])}<label>${esc(K.pick2)}</label>${dd("tp2",o2,o2.length>1?o2[1][0]:o2[0][0])}</div><p class="pnote" id="tpcost"></p><div class="opts"><button class="opt" data-a="tripgo">Book it</button></div>`;el.hidden=false;tripCostLine();return}
  if(ui.rel&&!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln&&!rc){const cs=(COUNTRIES[C().country]||CITIES).filter(k=>k!==C().city);$("mdl").className="mdl ev ask buy";
   $("mdl").innerHTML=`<button class="pclose" data-a="reloclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Moving</span></div><div class="ttl"><span class="evi">${svg("home")}</span><h2 id="mdt">Relocate</h2></div><p id="mdb">You live in ${esc(C().city)}, ${esc(C().country)}. Moving costs about $3,000 and friends back home will drift.</p><div class="pform"><label>Pick your city</label>${dd("rlc",cs.map(k=>[k,k]),cs[0])}</div><div class="opts"><button class="opt" data-a="relogo">Move · $3,000</button></div>`;el.hidden=false;return}
  if(ui.emi&&!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln&&!rc){const cs=Object.keys(COUNTRIES).filter(k=>k!==C().country),rq=emigrateReqs();$("mdl").className="mdl ev ask buy";
@@ -2753,6 +2773,7 @@ function groupScreen(id){const c=C(),G=GRPS[id];if(!G)return{title:"Activities",
   if(A.rows){let rows=A.rows();if(id==="rehab")rows=rows.filter(r=>c.addict[r[0]]>=20);
    if(id==="rehab"&&!rows.length)h+=card(null,`<div class="muted">You're not struggling with any addiction right now. Good for you.</div>`);
    for(const[k,t,s]of rows){
+    if(A.trip){h+=li({a:"tripopen",x:k,icon:TRIPS[k].icon,title:t,sub:s,nav:true});continue}
     if(A.bets&&GAMES[k]&&GAMES[k].prem&&!ui._ph){ui._ph=1;h+=sec("Premium Casino Games")}
     if(A.bets&&k==="fights"){h+=li({a:"noop",off:true,icon:A.icon,title:t,sub:"Locked · coming later",end:"🔒"});continue}
     if(A.bets&&GAMES[k]&&GAMES[k].table){h+=li({a:"casino",x:k,icon:A.icon,title:t,sub:"Take a seat at the table",tag:energyTag(A.e),nav:true});continue}
@@ -2841,6 +2862,7 @@ function dd(id,opts,sel){const cur=opts.find(o=>String(o[0])===String(sel))||opt
 function ddToggle(id){const inp=document.getElementById(id);if(!inp)return;const box=inp.parentElement,l=box.querySelector(".ddl"),open=l.hidden;
  document.querySelectorAll(".ddl").forEach(x=>{x.hidden=true;x.parentElement.classList.remove("open")});l.hidden=!open;box.classList.toggle("open",open);
  if(open){const on=l.querySelector(".on");if(on)l.scrollTop=Math.max(0,on.offsetTop-l.offsetTop-40);l.scrollIntoView({block:"nearest",behavior:"smooth"})}}
+function tripCostLine(){const t=ui.trip,a=document.getElementById("tp1"),b=document.getElementById("tp2"),el=document.getElementById("tpcost");if(!t||!a||!b||!el)return;const cost=tripCost(t.kind,a.value,b.value);el.textContent=`Total: ${money(cost)}`+(C().money<cost?" · you can't afford this":"");el.style.color=C().money<cost?"var(--coral)":""}
 function ddPick(x){const i=x.indexOf("|"),id=x.slice(0,i),v=x.slice(i+1),inp=document.getElementById(id);if(!inp)return;const box=inp.parentElement;inp.value=v;
  box.querySelectorAll(".ddo").forEach(b=>{const on=b.dataset.x===x;b.classList.toggle("on",on);if(on)box.querySelector(".ddb span").textContent=b.textContent});
  box.querySelector(".ddl").hidden=true;box.classList.remove("open");inp.dispatchEvent(new Event("change",{bubbles:true}))}
@@ -3000,6 +3022,7 @@ const H={
  exclose:()=>{ui.exam=null;renderMain()},
  exans:x=>{const e=ui.exam;if(+x===e.qs[e.i].a)e.right++;e.i++;if(e.i<e.qs.length){renderMain();return}const r=runAct(e.act,e.right+"/"+e.qs.length);ui.exam=null;out(r)},
  closepro:()=>{ui.pro=null;renderMain()},
+ tripopen:x=>{ui.trip={kind:x};renderMain()},tripclose:()=>{ui.trip=null;renderMain()},tripgo:()=>{const k=ui.trip.kind,a=$("tp1").value,b=$("tp2").value;ui.trip=null;out(runAct("vacation",`${k}|${a}|${b}`));renderMain()},
  reloclose:()=>{ui.rel=null;renderMain()},reloopen:()=>{ui.rel={};renderMain()},relogo:()=>{const k=$("rlc")?$("rlc").value:null;ui.rel=null;out(moveCity(k));renderMain()},
  emiclose:()=>{ui.emi=null;renderMain()},emiopen:()=>{ui.emi={};renderMain()},emigo:()=>{const k=$("emc")?$("emc").value:null;ui.emi=null;out(emigrate(k));renderMain()},
  doprop:()=>{const id=ui.pro.id,r=+$("prg").value,v=$("pvn").value;const res=proposeTo(id,r,v);out(res)},
@@ -3009,7 +3032,7 @@ const H={
  cancelSetup:()=>{ui.setup=false;renderMain()}};
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;const f=H[b.dataset.a];if(f)f(b.dataset.x)});
 document.addEventListener("input",ev=>{const t=ev.target;if(t.id==="rbsl"&&ui.race){const v=betFromPos(t.value,+t.dataset.mn,+t.dataset.mx);ui.race.bet=v;$("rbamt").textContent=money(v);return}if(t.id==="betsl"&&ui.casino){const v=betFromPos(t.value,+t.dataset.mn,+t.dataset.mx);ui.caBet=v;$("bamt").textContent=money(v);$("bplace").textContent="Place bet · "+money(v)}});
-document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="rhorse"&&ui.race){ui.race.pick=+t.value;return}if(t.id==="lnamt"&&ui.loan){ui.loan.amt=+t.value;renderMain()}else if(t.id==="lnterm"&&ui.loan){ui.loan.yrs=+t.value;renderMain()}else if(t.id==="cty"){readForm();ui.form.country=t.value;ui.form.city=pick(COUNTRIES[t.value]);renderMain()}else if(t.id==="cit")ui.form.city=t.value;else if(t.id==="gen"){readForm();ui.form.gender=t.value;renderMain()}else if(t.id==="wlt")ui.form.wealth=t.value;else if(t.id==="fn"||t.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
+document.addEventListener("change",ev=>{const t=ev.target;if((t.id==="tp1"||t.id==="tp2")&&ui.trip){tripCostLine();return}if(t.id==="rhorse"&&ui.race){ui.race.pick=+t.value;return}if(t.id==="lnamt"&&ui.loan){ui.loan.amt=+t.value;renderMain()}else if(t.id==="lnterm"&&ui.loan){ui.loan.yrs=+t.value;renderMain()}else if(t.id==="cty"){readForm();ui.form.country=t.value;ui.form.city=pick(COUNTRIES[t.value]);renderMain()}else if(t.id==="cit")ui.form.city=t.value;else if(t.id==="gen"){readForm();ui.form.gender=t.value;renderMain()}else if(t.id==="wlt")ui.form.wealth=t.value;else if(t.id==="fn"||t.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("input",ev=>{if(ev.target.id==="anyin")ui.draft=ev.target.value;else if(ev.target.id==="fn"||ev.target.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("keydown",ev=>{
  if(ev.key==="Escape"){if(ui.loan&&!ui.modal){ui.loan=null;renderMain()}else if(ui.casino&&ui.casino.phase!=="play"&&ui.casino.phase!=="pick"&&!ui.modal){H.caleave()}else if((ui.buy||ui.pro||ui.exam||ui.upg)&&!ui.modal){ui.buy=null;ui.pro=null;ui.exam=null;ui.upg=null;renderMain()}else if(ui.modal)H.okmodal();else if(ui.stack.length)H.back()}

@@ -6,7 +6,7 @@ const b=await chromium.launch(),pg=await b.newPage({viewport:{width:420,height:8
 await pg.goto("file://"+P+"mn.html");await pg.waitForTimeout(300);await pg.click('[data-a="born"]');await pg.waitForTimeout(200);
 const r=await pg.evaluate(()=>{const T=__T,c=T.C(),o={fail:[]};c.age=35;c.g="male";c.money=5e6;c.job={id:"x",titles:["Analyst"],partTime:false,level:0,salary:60000,perf:55,years:1};
  const run=(id,a)=>{try{const r=T.runAct(id,a);if(!r||r.m==null)o.fail.push(id+"|"+a+" no result");return r}catch(e){o.fail.push(id+"|"+a+" "+e.message)}};
- for(const k in T.SALON)run("salon",k);for(const k in T.MOVIES)run("movies",k);for(const k in T.TRIPS){c.yr.uses={};run("vacation",k)}
+ for(const k in T.SALON)run("salon",k);for(const k in T.MOVIES)run("movies",k);for(const k in T.TRIPS)for(const o in T.TRIPS[k].opts)for(const t2 in T.TRIPS[k].tiers){c.yr.uses={};run("vacation",k+"|"+o+"|"+t2)}
  for(const k in T.SURGERIES){c.yr.uses={};c.g="male";run("plastic",k)}
  for(const k of["donate","ivf","surrogate","vasectomy","treat"]){c.yr.baby=false;c.yr.uses={};run("fertility",k)}
  o.sterile=c.sterile;

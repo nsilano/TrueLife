@@ -11,6 +11,8 @@ public struct ActivityDef {
     public var icon: String
     public var hidden = false
     public var bets = false
+    /// Rows open a trip-planning popup instead of running.
+    public var trip = false
     /// Yearly soft limit (nil = unlimited). Rows count per option.
     public var lim: Int? = nil
     /// Opens another (hidden) group instead of running.
@@ -28,8 +30,8 @@ extension Game {
         func A(_ id: String, _ grp: String?, _ t: @escaping (Int) -> String, _ s: @escaping (Int) -> String, _ e: Int, _ min: Int, _ icon: String, hidden: Bool = false, lim: Int? = nil, link: String? = nil, show: ((Game) -> Bool)? = nil) -> ActivityDef {
             ActivityDef(id: id, grp: grp, title: t, sub: s, energy: e, minAge: min, icon: icon, hidden: hidden, lim: lim, link: link, show: show)
         }
-        func rows(_ id: String, _ grp: String, _ e: Int, _ min: Int, _ icon: String, bets: Bool = false, lim: Int? = nil, _ r: @escaping (Game) -> [(key: String, title: String, sub: String)]) -> ActivityDef {
-            ActivityDef(id: id, grp: grp, title: { _ in id }, sub: { _ in "" }, energy: e, minAge: min, icon: icon, bets: bets, lim: lim, rows: r)
+        func rows(_ id: String, _ grp: String, _ e: Int, _ min: Int, _ icon: String, bets: Bool = false, trip: Bool = false, lim: Int? = nil, _ r: @escaping (Game) -> [(key: String, title: String, sub: String)]) -> ActivityDef {
+            ActivityDef(id: id, grp: grp, title: { _ in id }, sub: { _ in "" }, energy: e, minAge: min, icon: icon, bets: bets, trip: trip, lim: lim, rows: r)
         }
         let adult = { (g: Game) in g.c.age >= 18 }
         return [
@@ -41,7 +43,7 @@ extension Game {
             A("study", "mindbody", { $0 < 13 ? "Read Books" : "Study on Your Own" }, { _ in "Smarts over time" }, 15, 4, "book", lim: 2),
             A("rest", "mindbody", { _ in "Take It Easy" }, { _ in "Calm and mood, once a year" }, 0, 0, "moon"),
             rows("salon", "salon", 5, 13, "spark", lim: 1) { g in g.T("SALON").pairs.map { ($0.0, $0.1["name"].string, adult(g) ? "\(Fmt.money($0.1["cost"].int)) · \($0.1["sub"].string)" : "Free") } },
-            rows("vacation", "vacation", 10, 18, "plane", lim: 1) { g in g.T("TRIPS").pairs.map { ($0.0, $0.1["name"].string, Fmt.money($0.1["cost"].int)) } },
+            rows("vacation", "vacation", 10, 18, "plane", trip: true) { g in g.T("TRIPS").pairs.map { ($0.0, $0.1["name"].string, "Plan a \($0.1["name"].string.lowercased())") }.sorted { $0.1 < $1.1 } },
             rows("outdoor", "outdoor", 15, 6, "leaf", lim: 1) { _ in [("hike", "Go Hiking", "Free · fitness and calm"), ("camp", "Go Camping", "$150"), ("fish", "Go Fishing", "$40 · peace and quiet")] },
             A("goOut", "night", { $0 < 13 ? "Play with Friends" : "Go Out" }, { _ in "Mood, maybe a new friend" }, 15, 4, "party", lim: 2),
             A("party", "night", { _ in "Party" }, { _ in "Big fun, some risk" }, 20, 13, "party", lim: 1),

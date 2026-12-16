@@ -23,6 +23,8 @@ final class GameStore {
     var emigrateOpen = false
     /// True while the Relocate popup (city dropdown) is open.
     var relocateOpen = false
+    /// Trip kind ("vacation", "cruise", "fantasy") while the trip-planning popup is open.
+    var tripKind: String?
     var toast: String?
     var needsSetup: Bool
     let contentError: String?

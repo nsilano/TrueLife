@@ -214,25 +214,37 @@ extension Game {
         if sk >= 80 && ch(0.2) { m += " People say you're genuinely gifted at \(H["name"].string.lowercased())." }
         return R(m + " (\(H["name"].string) skill \(sk))")
     }
-    func vacation(_ k: String) -> Result {
-        let Tp = T("TRIPS")[k]; if Tp.isNull { return NO("Pick a trip.") }
+    func tripCost(_ kind: String, _ opt: String, _ tier: String) -> Int {
+        let K = T("TRIPS")[kind], O = K["opts"][opt], X = K["tiers"][tier]
+        if O.isNull || X.isNull { return 0 }
+        return jsRound(O["base"].double * X["mult"].double / 10) * 10
+    }
+    /// `arg` is "kind|option|tier", e.g. "cruise|med|suite".
+    func vacation(_ arg: String) -> Result {
+        let p = arg.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
+        guard p.count == 3 else { return NO("Pick a trip.") }
+        let K = T("TRIPS")[p[0]], O = K["opts"][p[1]], X = K["tiers"][p[2]]
+        if O.isNull || X.isNull { return NO("Pick a trip.") }
         if c.age < 18 { return NO("You'll need to be 18 to plan your own trips.") }
-        if c.money < Tp["cost"].int { return NO("This trip costs \(Fmt.money(Tp["cost"].int)).") }
-        c.money -= Tp["cost"].int
-        add("mood", Tp["mood"].int); calm(Tp["stress"].int); glow(5)
-        if Tp["charm"].int > 0 { add("charm", Tp["charm"].int) }
-        if Tp["learn"].int > 0 { learn(Double(Tp["learn"].int)) }
-        if Tp["fitness"].int > 0 { add("fitness", Tp["fitness"].int) }
-        if let risk = Tp["risk"].doubleOpt, ch(risk) {
-            let id = k == "ski" ? "broken_leg" : "flu"
+        let cost = tripCost(p[0], p[1], p[2])
+        if c.money < cost { return NO("This trip costs \(Fmt.money(cost)).") }
+        if let e = yrLimit("trip", 2, "gone on enough trips") { return e }
+        c.money -= cost
+        let q = X["q"].double
+        add("mood", jsRound(O["mood"].double * q)); calm(jsRound(O["stress"].double * q)); glow(5)
+        if O["charm"].int > 0 { add("charm", O["charm"].int) }
+        if O["learn"].int > 0 { learn(Double(O["learn"].int)) }
+        if O["fitness"].int > 0 { add("fitness", O["fitness"].int) }
+        if let risk = O["risk"].doubleOpt, ch(risk) {
+            let id = O["cond"].string
             if !hasCond(id) { c.conds.append(id) }
-            return R(k == "ski" ? "You went skiing and broke your leg on the first day." : "You went backpacking and came home with a nasty bug.")
+            return R(O["hurt"].string)
         }
         if partner == nil && ch(0.1) {
-            let p = mkPartner(nil); c.people.append(p)
-            return R(Tp["text"].string + " You also met \(p.first) and started a long-distance romance.")
+            let pp = mkPartner(nil); c.people.append(pp)
+            return R(O["text"].string + " You also met \(pp.first) and started a long-distance romance.")
         }
-        return R(Tp["text"].string)
+        return R(O["text"].string)
     }
     func lottery() -> Result {
         if c.age < 18 { return NO("You must be 18 to buy lottery tickets.") }

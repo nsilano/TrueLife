@@ -75,13 +75,29 @@ const CARS={
  sports:{name:"Sports car",price:95000,mood:4},
  luxury:{name:"Luxury car",price:170000,mood:5}};
 
+// Trips are planned in a popup: pick a destination (opts) and a class (tiers). Cost = base x tier mult; effects scale with tier quality q.
 const TRIPS={
- beach:{name:"Beach getaway",cost:1500,mood:10,stress:20,text:"You spent a week on the beach doing absolutely nothing."},
- city:{name:"City break",cost:2500,mood:8,stress:15,learn:2,text:"You explored museums and side streets in a big city."},
- backpack:{name:"Backpacking trip",cost:3000,mood:12,stress:20,charm:2,risk:.06,text:"You backpacked across the countryside with nothing but a map."},
- ski:{name:"Ski trip",cost:4000,mood:10,stress:20,fitness:3,risk:.08,text:"You hit the slopes for a week."},
- cruise:{name:"Luxury cruise",cost:12000,mood:15,stress:35,text:"You sailed in luxury, eating far too many desserts."},
- fantasy:{name:"Fantasy vacation",cost:40000,mood:25,stress:50,charm:3,text:"You lived out a storybook week: private islands, impossible sunsets and a butler named Edmund."}};
+ vacation:{name:"Vacation",title:"Vacation Planning",pick1:"Pick your destination",pick2:"Pick your class of travel",icon:"plane",
+  opts:{lisbon:{name:"Lisbon, Portugal",base:2200,mood:9,stress:18,learn:1,text:"You wandered Lisbon's hills, ate far too many pastries and rode a rattling yellow tram."},
+   bali:{name:"Bali, Indonesia",base:3000,mood:11,stress:24,text:"You spent a week among rice terraces and quiet beaches in Bali."},
+   cancun:{name:"Cancun, Mexico",base:1800,mood:9,stress:18,text:"You soaked up the sun on a Cancun beach and never once checked your phone."},
+   paris:{name:"Paris, France",base:3200,mood:10,stress:16,charm:1,learn:1,text:"You walked along the river in Paris and ate a croissant on every corner."},
+   tokyo:{name:"Tokyo, Japan",base:3800,mood:11,stress:16,learn:2,text:"You explored Tokyo's neon streets, tiny restaurants and quiet temples."},
+   alps:{name:"Swiss Alps (ski)",base:3600,mood:10,stress:20,fitness:3,risk:.08,cond:"broken_leg",hurt:"You went skiing and broke your leg on the first day.",text:"You hit the slopes for a week and warmed up with hot chocolate."},
+   patagonia:{name:"Patagonia (hiking)",base:2800,mood:11,stress:22,charm:1,fitness:2,risk:.06,cond:"flu",hurt:"You backpacked through Patagonia and came home with a nasty bug.",text:"You hiked under enormous skies with nothing but a map."}},
+  tiers:{budget:{name:"Budget",mult:.5,q:.6},economy:{name:"Economy",mult:1,q:1},business:{name:"Business",mult:2.2,q:1.3},first:{name:"First",mult:4,q:1.6}}},
+ cruise:{name:"Cruise",title:"Cruise Planning",pick1:"Pick your cruise",pick2:"Pick your cabin type",icon:"vehicle",
+  opts:{fjords:{name:"Northern Fjords Cruise",base:4500,mood:11,stress:24,text:"You sailed past glaciers and waterfalls and ate far too many desserts."},
+   med:{name:"Mediterranean Cruise",base:5200,mood:12,stress:26,learn:1,text:"You hopped between sunny ports and old harbor towns."},
+   islands:{name:"Island Hopper Cruise",base:3800,mood:11,stress:24,text:"You drifted between little islands and snorkeled every morning."}},
+  tiers:{interior:{name:"Interior",mult:.7,q:.8},oceanview:{name:"Ocean View",mult:1,q:1},balcony:{name:"Balcony",mult:1.6,q:1.25},suite:{name:"Suite",mult:3,q:1.6}}},
+ fantasy:{name:"Fantasy Vacation",title:"Fantasy Planning",pick1:"Pick your fantasy",pick2:"Pick your package",icon:"star",
+  opts:{island:{name:"Private Island Retreat",base:24000,mood:20,stress:45,charm:2,text:"You had a whole island to yourself, a private chef and a hammock with your name on it."},
+   safari:{name:"Grand Safari",base:28000,mood:20,stress:40,charm:2,learn:2,text:"You watched lions at sunrise from a luxury tent."},
+   polar:{name:"Polar Expedition",base:32000,mood:19,stress:40,fitness:2,text:"You crossed an ice field with a guide and woke up under the northern lights."},
+   castle:{name:"Castle Weekend",base:20000,mood:18,stress:38,charm:3,text:"You lived like royalty in a castle with a butler named Edmund."},
+   orbit:{name:"Edge of Space Flight",base:40000,mood:24,stress:45,charm:2,learn:2,text:"You floated weightless and watched the curve of the Earth."}},
+  tiers:{classic:{name:"Classic",mult:1,q:1},deluxe:{name:"Deluxe",mult:2,q:1.25},ultimate:{name:"Ultimate",mult:4,q:1.5}}}};
 
 const HOBBIES={
  music:{name:"Music",lines:["You practiced guitar until your fingers ached.","You learned a new song on the piano.","You jammed with some local musicians."],charm:1},
