@@ -2,7 +2,15 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – Locked menus instead of blank pages (web + Swift)
+## [Unreleased] – Martial arts, belts, moves and street fights (web + Swift)
+- **Martial Arts submenu** under Mind & Body (age 8+): Boxing, Jiu-Jitsu, Judo, Karate, Krav Maga, Kung Fu, Muay Thai, Taekwondo and Wrestling, each with a flag. Classes cost $80 at 18+ and can be taken 3 times a year per style.
+- **Ranks and moves:** every class earns XP toward 7 ranks (white to black belt for belt styles, own rank names for Boxing, Jiu-Jitsu, Krav Maga, Muay Thai and Wrestling). Each rank can unlock a new move (6 per style, with a master move at the top rank). A rank-up popup names the new belt and moves.
+- **Turn-based fights:** a fight popup with health bars and a dropdown of the moves you know (plus Punch, Shove and Guard up), with Strike and Run away buttons. Trained fighters hit more, get hit far less and take less damage, so a black belt barely gets touched. Fights never cause arrests or death, only bruises, lost mood and, against muggers, some stolen cash.
+- **Where fights start:** event choices can now carry a `fight` foe. Standing up to the schoolyard bully, and new events (mugger, bar trouble, dark street), start a fight; prison "Pick a fight" now uses the same fight popup. Winning a fight also trains your best style a little. Martial arts rank improves pro fight odds.
+- Dev console age jumps auto-resolve any fight.
+- Engine: new `web/src/martial.js` and `Core/Martial.swift`; `MARTIAL`, `MXP`, `FOES` exported through `export_world.js`; saved fields `mart` and `fight` are optional so old saves load. New Medal icon for the menu, test `web/test/martial.js` and Swift `testMartialArtsAndFights`.
+
+## v26 – Locked menus instead of blank pages (web + Swift)
 
 ### Changed
 - **Occupation is no longer blank for young characters.** Every option (Fast-Track Degree, Education, Fight, Freelance Gigs, Job Recruiter, Jobs, Military, Part-Time Jobs, Special Careers) is listed and greyed out with a lock and "Unlocks at age N". Retired characters see the job options locked with "Not while retired".

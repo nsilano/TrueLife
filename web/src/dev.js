@@ -5,6 +5,7 @@ function devJump(target,safe){const c=C();target=Math.min(120,Math.round(+target
  if(!c.alive)return R("This life is over.",false);if(!(target>c.age))return R("Pick an age above your current age.",false);
  let n=0;while(c.alive&&c.age<target&&n<130){
   if(S.pending){const p=S.pending,o=p.choices.find(x=>x.ok);choose(o?o.i:0);S.pending=null}
+  {let g=0;while(S.fight&&g++<80)fightMove(allMoves().sort((a,b)=>b.pow-a.pow)[0].key)}
   if(safe){c.st.health=Math.max(c.st.health,70)}
   ageUp();n++}
  S.pending=null;

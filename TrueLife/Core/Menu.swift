@@ -37,7 +37,8 @@ extension Game {
         return [
             A("gym", "mindbody", { $0 < 13 ? "Play Outside" : "Work Out" }, { _ in "Fitness and health" }, 20, 3, "run", lim: 2),
             A("run", "mindbody", { _ in "Go for a Run" }, { _ in "Fitness, less stress" }, 15, 10, "run", lim: 2),
-            A("martial", "mindbody", { _ in "Martial Arts" }, { $0 >= 18 ? "$80" : "Learn to fight smart" }, 15, 8, "bolt", lim: 2),
+            A("martiallink", "mindbody", { _ in "Martial Arts" }, { _ in "Belts, moves and self-defense" }, 0, 8, "bolt", link: "martial"),
+            rows("martial", "martial", 15, 8, "bolt", lim: 3) { g in g.martialRows() },
             A("meditate", "mindbody", { $0 < 13 ? "Quiet Time" : "Yoga & Meditation" }, { _ in "Lowers stress" }, 10, 6, "leaf", lim: 2),
             A("journal", "mindbody", { _ in "Write in a Journal" }, { _ in "Calm and writing skill" }, 5, 10, "pencil", lim: 2),
             A("study", "mindbody", { $0 < 13 ? "Read Books" : "Study on Your Own" }, { _ in "Smarts over time" }, 15, 4, "book", lim: 2),
@@ -124,7 +125,7 @@ extension Game {
             switch id {
             case "gym": return gym()
             case "run": return run()
-            case "martial": return martialArts()
+            case "martial": return martialClass(a)
             case "meditate": return meditate()
             case "journal": return journal()
             case "study": return study()

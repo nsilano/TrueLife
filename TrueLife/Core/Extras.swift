@@ -65,7 +65,7 @@ extension Game {
     }
     public func fightOdds(_ t: Int) -> Double {
         let f = c.fight, r = f.rank
-        return min(0.92, max(0.08, 0.5 + Double(c.fit - 50) / 160 + (Double(f.skill) - (Double(r) * 18 + Game.tiers[t].1 * 12 + 10)) / 110 + Double(c.st.health - 60) / 300 + Double(c.st.smarts - 50) / 400))
+        return min(0.92, max(0.08, 0.5 + Double(c.fit - 50) / 160 + (Double(f.skill) - (Double(r) * 18 + Game.tiers[t].1 * 12 + 10)) / 110 + Double(c.st.health - 60) / 300 + Double(c.st.smarts - 50) / 400 + Double(martialBest()) * 0.025))
     }
     public static func oddsWord(_ p: Double) -> String { p >= 0.72 ? "Heavy favorite" : p >= 0.57 ? "Favored" : p >= 0.43 ? "Even odds" : p >= 0.28 ? "Underdog" : "Long shot" }
     public func trainFight() -> Result {

@@ -1,8 +1,8 @@
 // Exports the static game tables (names, countries, jobs tables, stores...) to JSON for the Swift app.
 const fs=require("fs"),path=require("path"),vm=require("vm");
 const W=path.join(__dirname,"..");
-const src=["data.js","engine.js","actions.js","activities.js","meet.js","gigs.js","market.js","extras.js","work.js","casino.js","loans.js","races.js","dev.js"].map(f=>fs.readFileSync(W+"/src/"+f,"utf8")).join("\n");
-const names="MALE FEMALE LAST COUNTRIES MAJORS SCI PET_NAMES CONDS HOMES CARS TRIPS SALON MOVIES ACCS KENO_PAY HOBBIES DIETS EXERCISE SLEEP DRINK CRIMES PETS PROGRAMS LICENSES SECTORS EMP REJECT ADMIT_NO STORES STORE_CATS BRANDS CAR_LOW CAR_HIGH CAR_SPORT STREETS ROADS HOME_STD HOME_LUX HMOOD BIKES FINE FAKE INSTR PLANES HELIS BOATS SURGERIES GAMES SHOP GRPS GIGS GIG_NO RANKS PURSE WINS_FOR TIERS FAST JOBS_NPC SPOTS SCHOOL_FRIEND DENY PRISON_ACTS POS NEG EMP_LABEL CODES HOURS WORK_ACTS VENUES EXAMS AMEN PARTY DRIVE".split(" ");
+const src=["data.js","engine.js","actions.js","activities.js","meet.js","gigs.js","market.js","extras.js","work.js","casino.js","loans.js","martial.js","races.js","dev.js"].map(f=>fs.readFileSync(W+"/src/"+f,"utf8")).join("\n");
+const names="MXP MARTIAL FOES MALE FEMALE LAST COUNTRIES MAJORS SCI PET_NAMES CONDS HOMES CARS TRIPS SALON MOVIES ACCS KENO_PAY HOBBIES DIETS EXERCISE SLEEP DRINK CRIMES PETS PROGRAMS LICENSES SECTORS EMP REJECT ADMIT_NO STORES STORE_CATS BRANDS CAR_LOW CAR_HIGH CAR_SPORT STREETS ROADS HOME_STD HOME_LUX HMOOD BIKES FINE FAKE INSTR PLANES HELIS BOATS SURGERIES GAMES SHOP GRPS GIGS GIG_NO RANKS PURSE WINS_FOR TIERS FAST JOBS_NPC SPOTS SCHOOL_FRIEND DENY PRISON_ACTS POS NEG EMP_LABEL CODES HOURS WORK_ACTS VENUES EXAMS AMEN PARTY DRIVE".split(" ");
 const out=`const __o={};for(const n of ${JSON.stringify(names)}){try{__o[n]=eval(n)}catch(e){__o[n]="ERR "+e.message}}__o`;
 const ctx=vm.createContext({console,Math,JSON,Object,Array,Date});
 const o=vm.runInContext(src+"\n"+out,ctx);

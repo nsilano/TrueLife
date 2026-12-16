@@ -575,7 +575,8 @@ function choose(i){const p=S.pending;if(!p)return;S.pending=null;
  if(p.kind==="meet")return resolveMeet(p,i);
  const e=EVENTS.find(x=>x.id===p.id);
  if(!e||!e.choices[i]||!p.choices[i].ok)return;
- const x=e.choices[i],worked=ch(x.chance??1),fx=worked?x.effects:x.failEffects,text=worked?x.result:(x.failResult||x.result);
+ const x=e.choices[i];if(x.fight){startFight(x.fight);return}
+ const worked=ch(x.chance??1),fx=worked?x.effects:x.failEffects,text=worked?x.result:(x.failResult||x.result);
  const before=clone(C());if(fx)apply(fx,p.ids);write(render(text,p.words),diff(before,C()));if(fx?.death)die(fx.death)}
 function apply(fx,ids){const c=C();
  for(const k in fx.stats||{})add(k,fx.stats[k]);

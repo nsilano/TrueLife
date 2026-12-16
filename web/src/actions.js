@@ -204,9 +204,7 @@ const PRISON_ACTS={
  library:{name:"Read in the library",fn:()=>{const c=C();c.learn=Math.min(40,c.learn+2);add("smarts",1);calm(4);return R(pick(["You read a dusty history book cover to cover.","You studied law books in the prison library."]))}},
  behave:{name:"Keep your head down",fn:()=>{C().prison.behave=clamp(C().prison.behave+12);add("mood",-1);return R("You kept your head down and followed every rule.")}},
  ged:{name:"Earn a diploma",fn:()=>{const c=C();if(c.ed.diploma)return R("You already have a diploma.",false);if(ch(.3+c.st.smarts/150)){c.ed.diploma=true;c.prison.behave=clamp(c.prison.behave+10);return R("You earned your high school diploma in prison!")}return R("You studied for the diploma exam but failed it.")}},
- fight:{name:"Pick a fight",fn:()=>{const c=C();c.prison.behave=clamp(c.prison.behave-20);
-  if(ch(.3+c.fit/200)){add("mood",4);return R("You picked a fight in the yard and won. People leave you alone now.")}
-  add("health",-ri(10,25));if(ch(.03)){die("a prison fight");return R("You picked a fight you couldn't win.")}return R("You picked a fight and got beaten badly.")}},
+ fight:{name:"Pick a fight",fn:()=>{const c=C();c.prison.behave=clamp(c.prison.behave-20);startFight("inmate");return R("You squared up to someone in the yard.")}},
  escape:{name:"Attempt escape",fn:()=>{const c=C();{const L=yrLimit("escape",1,"tried to escape");if(L)return L}const tries=c.prison.tries||0;const p=Math.max(.02,.05+c.st.smarts/600+c.fit/600-.02*tries);
   if(ch(p)){const crimeName=c.prison.crime;c.esc={left:c.prison.left,crime:crimeName};c.prison=null;c.fugitive=true;c.home={type:"homeless",value:0,mortgage:0,pay:0};return R(`You escaped from prison! You're a fugitive now, wanted for ${crimeName}.`)}
   const extra=ri(2,4);c.prison.tries=tries+1;c.prison.left+=extra;c.prison.total+=extra;c.prison.behave=clamp(c.prison.behave-30);return R(`Your escape attempt failed. ${extra} years were added to your sentence.`)}}};

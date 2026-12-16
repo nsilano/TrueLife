@@ -67,6 +67,8 @@ public struct EventChoice: Codable, Equatable {
     public var failResult: String?
     public var failEffects: Effects?
     public var requires: Requirements?
+    /// When set, picking this choice starts a fight against this foe (see FOES) instead of resolving at once.
+    public var fight: String?
 }
 
 public struct LifeEvent: Codable, Equatable, Identifiable {

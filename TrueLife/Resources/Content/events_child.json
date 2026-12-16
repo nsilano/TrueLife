@@ -297,7 +297,8 @@
        "health": -4,
        "mood": -4
       }
-     }
+     },
+     "fight": "bully"
     },
     {
      "text": "Tell a teacher",

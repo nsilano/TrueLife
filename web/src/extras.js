@@ -5,7 +5,7 @@ const TIERS=[["Easier match",-1],["Even match",0],["Step up",1.2]];
 const fightF=()=>C().fight;
 function fightStop(){const c=C();if(c.prison)return"Prison fights don't pay.";if(c.age<16)return"You must be 16 to enter the scene.";if(c.age>46)return"Your fighting days are over.";if(c.st.health<40)return"You're too beaten up to fight. Rest and heal first.";return null}
 function fightOdds(t){const c=C(),f=fightF(),r=f.rank;
- return Math.min(.92,Math.max(.08,.5+(c.fit-50)/160+(f.skill-(r*18+TIERS[t][1]*12+10))/110+(c.st.health-60)/300+(c.st.smarts-50)/400))}
+ return Math.min(.92,Math.max(.08,.5+(c.fit-50)/160+(f.skill-(r*18+TIERS[t][1]*12+10))/110+(c.st.health-60)/300+(c.st.smarts-50)/400+martialBest()*.025))}
 const oddsWord=p=>p>=.72?"Heavy favorite":p>=.57?"Favored":p>=.43?"Even odds":p>=.28?"Underdog":"Long shot";
 function trainFight(){const c=C(),f=fightF();{const L=yrLimit("trainf",2);if(L)return L}const s=fightStop();if(s&&c.age>=16&&c.age<=46&&c.st.health>=40)return R(s,false);if(c.age<16)return R("You must be 16.",false);
  if(c.age>=18&&c.money<40)return R("A session at the fight gym costs $40.",false);

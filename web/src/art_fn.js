@@ -21,7 +21,7 @@ function listArt(X,L){if(X.kind==="car")return carArt(L);if(X.kind==="home")retu
 const STORE_ART={car_lo1:"car_blue",car_lo2:"car_red",car_hi1:"car_black",car_hi2:"sport_red",jew_fine:"ring",jew_fake:"necklace",music:"guitar_acoustic",re_std:"house_garage",re_lux:"mansion",air:"plane_prop",heli:"helicopter",boat:"sailboat"};
 // One picture per menu: no two menus share an icon (test/art.js checks it). Keys are "g:" group, "a:" activity, "s:" screen item,
 // "sec:" career sector, "prog:" school program, "trip:" trip type, "mil:" military branch, or a plain menu title.
-const MENU_ART={
+const MENU_ART={"g:martial":"medal",
  "g:mindbody":"heartbeat","a:gym":"dumbbell","a:run":"sneaker","a:study":"books","a:rest":"sleeping",
  "g:vacation":"beach_chair","trip:cruise":"cruise_ship","trip:fantasy":"island","trip:vacation":"plane_white",
  "g:outdoor":"mountains","g:night":"wine","a:goOut":"beer","a:party":"party_popper","a:concert":"microphone","g:hobbies":"guitar_folk",

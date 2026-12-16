@@ -436,6 +436,36 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(g.activities.first { $0.id == "surrender" }!.show!(g))
     }
 
+    func testMartialArtsAndFights() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        g.c.age = 25; g.c.money = 1_000_000; g.s.pending = nil; g.c.st.health = 80; g.c.fit = 60
+        func best() -> String { g.allMoves().max { $0.pow < $1.pow }!.key }
+        func sim(_ n: Int) -> Double {
+            var w = 0
+            for _ in 0..<n {
+                g.startFight("mugger")
+                var end: FightEnd? = nil, k = 0
+                while end == nil && k < 80 { end = g.fightMove(best()); k += 1 }
+                if end?.win == true { w += 1 }
+                g.c.st.health = 80; g.c.money = 1_000_000
+            }
+            return Double(w) / Double(n)
+        }
+        XCTAssertEqual(g.allMoves().count, 2)
+        let untrained = sim(200)
+        for _ in 0..<14 { g.c.yr = YearFlags(); for _ in 0..<3 { _ = g.runActivity("martial", "karate"); g.s.pending = nil } }
+        XCTAssertEqual(g.martialLevel("karate"), 6)
+        XCTAssertGreaterThan(g.allMoves().count, 6)
+        let trained = sim(200)
+        XCTAssertGreaterThan(trained, 0.95)
+        XCTAssertLessThan(untrained, trained)
+        // fights never kill or arrest
+        g.startFight("inmate"); XCTAssertNotNil(g.s.fight)
+        _ = g.fightFlee()
+        XCTAssertTrue(g.c.alive)
+    }
+
     func testOwningSeveralCars() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil)

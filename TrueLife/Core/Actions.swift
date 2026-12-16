@@ -149,12 +149,6 @@ extension Game {
         c.addict[k] = max(0, c.addict[k] - 15)
         return R("You went to rehab for \(name), but checked yourself out early.")
     }
-    func martialArts() -> Result {
-        if c.age >= 18 && c.money < 80 { return NO("Classes cost $80.") }
-        if c.age >= 18 { c.money -= 80 }
-        add("fitness", ri(2, 4)); calm(6); c.skills["sports"] = min(100, (c.skills["sports"] ?? 0) + 3); add("mood", 2)
-        return R(pickS(["You learned a new kick and almost hit the instructor.", "You sparred for an hour and earned some bruises.", "You practiced forms until they felt like second nature."]))
-    }
     func journal() -> Result {
         calm(8); add("mood", ri(1, 3)); c.skills["writing"] = min(100, (c.skills["writing"] ?? 0) + 3)
         return R(pickS(["You wrote in your journal until your hand cramped.", "You wrote down everything on your mind and felt lighter.", "You looked back at old entries and laughed at yourself."]))
@@ -535,10 +529,8 @@ extension Game {
             return self.R("You studied for the diploma exam but failed it.") }
         case "fight": fn = {
             self.c.prison!.behave = clamp(self.c.prison!.behave - 20)
-            if self.ch(0.3 + Double(self.c.fit) / 200) { self.add("mood", 4); return self.R("You picked a fight in the yard and won. People leave you alone now.") }
-            self.add("health", -self.ri(10, 25))
-            if self.ch(0.03) { self.die("a prison fight"); return self.R("You picked a fight you couldn't win.") }
-            return self.R("You picked a fight and got beaten badly.") }
+            self.startFight("inmate")
+            return self.R("You squared up to someone in the yard.") }
         case "escape": fn = {
             if let e = self.yrLimit("escape", 1, "tried to escape") { return e }
             self.yrBump("escape")

@@ -836,6 +836,94 @@
    },
    "title": "Close Call",
    "cat": "Life"
+  },
+  {
+   "id": "a_mugger",
+   "title": "Trouble",
+   "cat": "Life",
+   "text": "A stranger steps out of an alley and demands your wallet.",
+   "minAge": 16,
+   "maxAge": 70,
+   "weight": 0.5,
+   "cooldown": 8,
+   "choices": [
+    {
+     "text": "Fight back",
+     "result": "",
+     "fight": "mugger"
+    },
+    {
+     "text": "Hand it over",
+     "result": "You gave up some cash and walked away shaking.",
+     "effects": {
+      "money": -60,
+      "stats": {
+       "mood": -4
+      }
+     }
+    },
+    {
+     "text": "Run for it",
+     "result": "You sprinted into a bright shop and the stranger gave up.",
+     "chance": 0.55,
+     "failResult": "You ran but got shoved to the ground and robbed.",
+     "failEffects": {
+      "money": -80,
+      "stats": {
+       "mood": -5,
+       "health": -3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "a_brawl",
+   "title": "Bar Trouble",
+   "cat": "Life",
+   "text": "A drunk stranger shoves you and wants to fight.",
+   "minAge": 18,
+   "maxAge": 60,
+   "weight": 0.5,
+   "cooldown": 8,
+   "choices": [
+    {
+     "text": "Fight him",
+     "result": "",
+     "fight": "drunk"
+    },
+    {
+     "text": "Walk away",
+     "result": "You shrugged it off and left. He yelled after you.",
+     "effects": {
+      "stats": {
+       "mood": -1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "a_alley",
+   "title": "Dark Street",
+   "cat": "Life",
+   "text": "A rough-looking guy follows you down a dark street and starts mouthing off.",
+   "minAge": 16,
+   "maxAge": 55,
+   "weight": 0.4,
+   "cooldown": 10,
+   "choices": [
+    {
+     "text": "Stand your ground",
+     "result": "",
+     "fight": "thug"
+    },
+    {
+     "text": "Cross the street",
+     "result": "You crossed the street and kept walking until he lost interest.",
+     "effects": {}
+    }
+   ]
   }
  ]
 }

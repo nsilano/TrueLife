@@ -16,6 +16,8 @@ extension Game {
         var n = 0
         while c.alive && c.age < t && n < 130 {
             if let p = s.pending { choose(p.choices.first(where: { $0.ok })?.id ?? 0); s.pending = nil }
+            var g = 0
+            while s.fight != nil && g < 80 { _ = fightMove(allMoves().max { $0.pow < $1.pow }?.key ?? "basic|Punch"); g += 1 }
             if safe { c.st.health = max(c.st.health, 70) }
             ageUp(); n += 1
         }

@@ -47,6 +47,9 @@ struct PopupHost: View {
             } else if let cs = store.game.casino {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity)
                 CasinoPopup(cs: cs).transition(Theme.popupIn)
+            } else if let ft = store.game.s.fight {
+                Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity)
+                FightPopup(f: ft).transition(Theme.popupIn)
             } else if let m = store.modal {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.modal = nil }
                 ResultPopup(m: m).transition(Theme.popupIn)

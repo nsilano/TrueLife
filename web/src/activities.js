@@ -114,8 +114,6 @@ function pilotLicense(arg){const c=C();if(c.age<18)return R("You must be 18.",fa
  add("mood",-4);return R("You flunked your flight test. The instructor looked pale."+examTag(r,n),true,null,{title:"You failed",tone:"no"})}
 
 // ----- Extra activities -----
-function martialArts(){const c=C();if(c.age>=18&&c.money<80)return R("Classes cost $80.",false);if(c.age>=18)c.money-=80;
- add("fitness",ri(2,4));calm(6);c.skills.sports=Math.min(100,c.skills.sports+3);add("mood",2);return R(pick(["You learned a new kick and almost hit the instructor.","You sparred for an hour and earned some bruises.","You practiced forms until they felt like second nature."]))}
 function journal(){const c=C();calm(8);add("mood",ri(1,3));c.skills.writing=Math.min(100,c.skills.writing+3);return R(pick(["You wrote in your journal until your hand cramped.","You wrote down everything on your mind and felt lighter.","You looked back at old entries and laughed at yourself."]))}
 const SALON={
  cut:{name:"Barber",cost:60,fresh:3,calm:0,mood:2,sub:"fresh look",text:"You got a fresh cut and the mirror approved."},
@@ -247,6 +245,7 @@ const GRPS={
  vacation:{t:"Vacation",s:"Go on a vacation",icon:"plane",min:18},
  outdoor:{t:"Outdoor",s:"Spend time with nature",icon:"leaf",min:6},
  night:{t:"Night Out",s:"Go out and have fun",icon:"party",min:4},
+ martial:{t:"Martial Arts",s:"Train in a fighting style",icon:"bolt",min:8,hidden:true},
  hobbies:{t:"Hobbies",s:"Build a skill",icon:"music",min:6},
  doctor:{t:"Doctor",s:"Visit the doctor",icon:"cross",min:0},
  altdoc:{t:"Alternative Doctors",s:"Seek alternative medicine",icon:"leaf",min:18,hidden:true},
@@ -262,7 +261,8 @@ const GRPS={
 const ACTS=[
  {id:"gym",lim:2,grp:"mindbody",t:a=>a<13?"Play Outside":"Work Out",s:()=>"Fitness and health",e:20,min:3,icon:"run",fn:gym},
  {id:"run",lim:2,grp:"mindbody",t:()=>"Go for a Run",s:()=>"Fitness, less stress",e:15,min:10,icon:"run",fn:run},
- {id:"martial",lim:2,grp:"mindbody",t:()=>"Martial Arts",s:a=>a>=18?"$80":"Learn to fight smart",e:15,min:8,icon:"bolt",fn:martialArts},
+ {id:"martiallink",grp:"mindbody",link:"martial",t:()=>"Martial Arts",s:()=>"Belts, moves and self-defense",e:0,min:8,icon:"bolt"},
+ {id:"martial",lim:3,grp:"martial",rows:martialRows,e:15,min:8,icon:"bolt",fn:martialClass},
  {id:"meditate",lim:2,grp:"mindbody",t:a=>a<13?"Quiet Time":"Yoga & Meditation",s:()=>"Lowers stress",e:10,min:6,icon:"leaf",fn:meditate},
  {id:"journal",lim:2,grp:"mindbody",t:()=>"Write in a Journal",s:()=>"Calm and writing skill",e:5,min:10,icon:"pencil",fn:journal},
  {id:"study",lim:2,grp:"mindbody",t:a=>a<13?"Read Books":"Study on Your Own",s:()=>"Smarts over time",e:15,min:4,icon:"book",fn:study},

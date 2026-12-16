@@ -61,6 +61,7 @@ final class GameStore {
         if let e = r.exam { exam = e; modal = nil; changed(); return }
         if let a = r.ask { buy = a; modal = nil; changed(); return }
         if let l = r.loan { loanDraft = l; modal = nil; changed(); return }
+        if game.s.fight != nil { modal = nil; changed(); return }
         if r.ok { if let m = r.modal { modal = m } } else if !r.m.isEmpty { toast = r.m }
         changed()
     }
@@ -99,12 +100,19 @@ final class GameStore {
         let before = game.s.log.last?.e.count ?? 0, beforeAge = game.s.log.count
         let wasDrive = game.s.pending?.kind == "drive"
         game.choose(i)
+        if game.s.fight != nil { modal = nil; changed(); return }
         if wasDrive && i == 0 { modal = nil; run { game.runActivity("license") }; return }
         // Show what happened as a result popup.
         if let y = game.s.log.last, game.s.log.count == beforeAge, y.e.count > before {
             let e = y.e[before...]
             modal = Modal(kicker: nil, title: "Result", body: e.map { $0.text }.joined(separator: "\n\n"), tone: "", bars: [], money: 0)
         }
+        changed()
+    }
+    /// Plays one fight round; when the fight ends, shows the result popup.
+    func fightDo(_ f: () -> FightEnd?) {
+        let before = game.c
+        if let end = f() { modal = game.fightModal(end, before: before) }
         changed()
     }
     func surprise() {

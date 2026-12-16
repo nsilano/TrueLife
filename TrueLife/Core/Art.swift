@@ -88,6 +88,7 @@ public enum Art {
         "a:party": "party_popper",
         "a:concert": "microphone",
         "g:hobbies": "guitar_folk",
+        "g:martial": "medal",
         "g:doctor": "stethoscope",
         "a:doctor": "firstaid",
         "a:blood": "iv_drip",

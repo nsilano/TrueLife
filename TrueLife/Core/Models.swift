@@ -236,6 +236,8 @@ public struct Character: Codable, Equatable {
     public var cause: String? = nil
     public var yr = YearFlags()
     public var fight = FightRecord()
+    /// Martial arts experience per style (nil until the first class).
+    public var mart: [String: Int]? = nil
     public var social = SocialStats()
     public var props: [Home] = []
     public var garage: [GarageItem] = []
@@ -358,6 +360,8 @@ public struct State: Codable, Equatable {
     public var nid = 1
     public var log: [LogYear] = []
     public var pending: Pending? = nil
+    /// A street fight in progress (nil when not fighting).
+    public var fight: FightState? = nil
     public var seen: [String: Bool] = [:]
     public var lastAge: [String: Int] = [:]
     public var friendsMade = 0
@@ -417,4 +421,30 @@ public struct Exam: Equatable {
     public var qs: [ExamQ]
     public var i = 0
     public var right = 0
+}
+
+/// A turn-based fight started by an event, a prison action or a street encounter.
+public struct FightState: Codable, Equatable {
+    public var key: String
+    public var foe: String
+    public var fmax: Int
+    public var fhp: Int
+    public var pmax: Int
+    public var php: Int
+    public var round = 1
+    public var log: [String] = []
+}
+
+public struct FightMove: Equatable, Identifiable {
+    public var key: String
+    public var name: String
+    public var pow: Int
+    public var acc: Double
+    public var id: String { key }
+}
+
+public struct FightEnd: Equatable {
+    public var win: Bool
+    public var fled: Bool
+    public var text: String
 }
