@@ -316,9 +316,23 @@ function yWork(){const c=C(),j=c.job;if(!j)return;
  if(j.danger&&ch(j.danger*6)){if(ch(.1)){die("injuries sustained in the line of duty");return}add("health",-ri(6,14));add("mood",-6);write(pick(["You were hurt during a training exercise.","A deployment left you with scars you can't see and a few you can.","You took a hard hit on duty and spent weeks recovering."]),"Health down")}
  let d=ri(-8,5)+tr((c.st.smarts-50)/15);if(c.st.mood<30)d-=4;if(c.st.energy<25)d-=4;if(c.addict.alcohol>60)d-=6;
  if(j.hours==="heavy"){add("stress",4);d+=2}else if(j.hours==="light")add("stress",-2);
- j.perf=clamp(j.perf+d);j.salary=tr(j.salary*102/100);
- if(j.perf<20&&ch(.45)){c.job=null;add("mood",-12);write(`You were fired from your job as ${jobTitle(j).toLowerCase()}.`,MINUS+"12 Mood");return}
- if(j.perf>=75&&j.yal>=2&&canPromote(j)&&ch(j.promo??.35)){const ot=jobTitle(j),os=j.salary;j.level++;j.yal=0;j.salary=tr(j.salary*(j.mult||1.3));NOTICES.push(payModal("promo",j,ot,os));add("mood",8);c.glow+=3;write(`You were promoted to ${jobTitle(j)}!`,`Salary ${money(j.salary)} · +8 Mood`)}
+ j.perf=clamp(j.perf+d);
+ // Pay follows performance: strong years earn real raises, average years only keep up with living costs, bad years earn nothing.
+ {const pr=j.perf>=80?ri(4,6):j.perf>=65?3:j.perf>=45?2:j.perf>=30?ri(0,1):0;
+  if(pr>0){j.salary=tr(j.salary*(100+pr)/100);if(pr>=3)write(j.perf>=80?`Your boss was thrilled with your work. You got a ${pr}% raise and now earn ${money(j.salary)} a year.`:`Solid reviews earned you a ${pr}% raise. You now earn ${money(j.salary)} a year.`)}
+  else if(j.perf<30)write("Your pay didn't change this year. Your reviews were poor.")}
+ // Poor performance has consequences: a warning first, then discipline (military, because you're under contract) or the sack (civilian jobs).
+ if(j.perf<35){j.low=(j.low||0)+1;const mil=j.sector==="military";
+  if(mil){
+   if(j.low===1){add("stress",8);add("mood",-6);j.perf=clamp(j.perf+8);write("Your commanding officer gave you extra duty for poor performance.","Stress up · -6 Mood")}
+   else if(j.low===2){j.salary=tr(j.salary*92/100);add("mood",-8);write(`You were disciplined and lost part of your pay. You now earn ${money(j.salary)} a year.`,MINUS+"8 Mood")}
+   else if(j.level>0){j.level--;j.salary=tr(j.salary/(j.mult||1.3));j.low=1;add("mood",-12);write(`You were demoted to ${jobTitle(j)} for repeated poor performance.`,MINUS+"12 Mood")}
+   else{c.job=null;add("mood",-15);write("Your contract was ended with an administrative discharge for poor performance.",MINUS+"15 Mood");return}
+  }else if(j.low===1&&j.perf>=15){add("stress",6);write(`Your boss gave you a written warning about your performance. Improve or risk losing your job as ${jobTitle(j).toLowerCase()}.`,"Stress up")}
+  else if(ch(Math.min(.85,.12+(35-j.perf)/50+.2*(j.low-1)))){c.job=null;add("mood",-12);write(`You were fired from your job as ${jobTitle(j).toLowerCase()} for poor performance.`,MINUS+"12 Mood");return}
+  else write("Your boss is watching your performance closely. Your job is on the line.")
+ }else j.low=0;
+ if(j.perf>=75&&j.yal>=2&&canPromote(j)&&ch(Math.min(.9,(j.promo??.35)*(j.perf>=90?1.4:1)))){const ot=jobTitle(j),os=j.salary;j.level++;j.yal=0;j.salary=tr(j.salary*(j.mult||1.3));NOTICES.push(payModal("promo",j,ot,os));add("mood",8);c.glow+=3;write(`You were promoted to ${jobTitle(j)}!`,`Salary ${money(j.salary)} · +8 Mood`)}
 }
 
 function yPeople(){const c=C(),notes=[];let hit=0;

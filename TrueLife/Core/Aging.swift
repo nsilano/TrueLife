@@ -108,13 +108,29 @@ extension Game {
         if c.st.mood < 30 { d -= 4 }; if c.st.energy < 25 { d -= 4 }; if c.addict.alcohol > 60 { d -= 6 }
         if j.hours == "heavy" { add("stress", 4); d += 2 } else if j.hours == "light" { add("stress", -2) }
         j = c.job!
-        j.perf = clamp(j.perf + d); j.salary = j.salary * 102 / 100
+        j.perf = clamp(j.perf + d)
+        // Pay follows performance: strong years earn real raises, average years only keep up with living costs, bad years earn nothing.
+        let pr = j.perf >= 80 ? ri(4, 6) : j.perf >= 65 ? 3 : j.perf >= 45 ? 2 : j.perf >= 30 ? ri(0, 1) : 0
+        if pr > 0 {
+            j.salary = j.salary * (100 + pr) / 100; c.job = j
+            if pr >= 3 { write(j.perf >= 80 ? "Your boss was thrilled with your work. You got a \(pr)% raise and now earn \(Fmt.money(j.salary)) a year." : "Solid reviews earned you a \(pr)% raise. You now earn \(Fmt.money(j.salary)) a year.") }
+        } else if j.perf < 30 { c.job = j; write("Your pay didn't change this year. Your reviews were poor.") }
         c.job = j
-        if j.perf < 20 && ch(0.45) {
-            c.job = nil; add("mood", -12)
-            write("You were fired from your job as \(jobTitle(j).lowercased()).", MINUS + "12 Mood"); return
-        }
-        if j.perf >= 75 && j.yal >= 2 && canPromote(j) && ch(j.promo) {
+        // Poor performance has consequences: a warning first, then discipline (military, because you're under contract) or the sack.
+        if j.perf < 35 {
+            j.low = (j.low ?? 0) + 1; let low = j.low!, mil = j.sector == "military"
+            if mil {
+                if low == 1 { add("stress", 8); add("mood", -6); j.perf = clamp(j.perf + 8); c.job = j; write("Your commanding officer gave you extra duty for poor performance.", "Stress up · " + MINUS + "6 Mood") }
+                else if low == 2 { j.salary = j.salary * 92 / 100; c.job = j; add("mood", -8); write("You were disciplined and lost part of your pay. You now earn \(Fmt.money(j.salary)) a year.", MINUS + "8 Mood") }
+                else if j.level > 0 { j.level -= 1; j.salary = Int(Double(j.salary) / j.mult); j.low = 1; c.job = j; add("mood", -12); write("You were demoted to \(jobTitle(j)) for repeated poor performance.", MINUS + "12 Mood") }
+                else { c.job = nil; add("mood", -15); write("Your contract was ended with an administrative discharge for poor performance.", MINUS + "15 Mood"); return }
+            } else if low == 1 && j.perf >= 15 {
+                c.job = j; add("stress", 6); write("Your boss gave you a written warning about your performance. Improve or risk losing your job as \(jobTitle(j).lowercased()).", "Stress up")
+            } else if ch(min(0.85, 0.12 + Double(35 - j.perf) / 50 + 0.2 * Double(low - 1))) {
+                c.job = nil; add("mood", -12); write("You were fired from your job as \(jobTitle(j).lowercased()) for poor performance.", MINUS + "12 Mood"); return
+            } else { c.job = j; write("Your boss is watching your performance closely. Your job is on the line.") }
+        } else { j.low = 0; c.job = j }
+        if j.perf >= 75 && j.yal >= 2 && canPromote(j) && ch(min(0.9, j.promo * (j.perf >= 90 ? 1.4 : 1))) {
             let ot = jobTitle(j), os = j.salary
             j.level += 1; j.yal = 0; j.salary = Int(Double(j.salary) * j.mult); c.job = j
             notices.append(payModal("promo", j, ot, os))

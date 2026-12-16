@@ -469,4 +469,20 @@ final class CoreTests: XCTestCase {
         g.resolveTrial(p, 2)
         XCTAssertGreaterThanOrEqual(g.c.money, 0, "can't be charged for a lawyer you can't afford")
     }
+
+    func testPerformanceDrivesPromotionFiringAndDiscipline() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        g.c.age = 30
+        func mk(_ perf: Int, _ sector: String) { g.s.pending = nil; g.c.alive = true; var j = Job(id: "x", titles: ["A", "B", "C"], partTime: false, salary: 60000, emp: "Acme", sector: sector); j.level = 1; j.perf = perf; j.yal = 3; g.c.job = j }
+        var fired = 0, raised = 0, promoted = 0, demoted = 0, discharged = 0
+        for _ in 0..<200 {
+            mk(20, "office"); g.yWork(); if g.c.job == nil { fired += 1 }
+            mk(92, "office"); let s0 = g.c.job!.salary; g.c.job!.perf = 92; g.yWork(); if let j = g.c.job, j.salary > s0 { raised += 1; if j.level > 1 { promoted += 1 } }
+            mk(20, "military"); g.c.job!.low = 2; g.yWork(); if let j = g.c.job, j.level < 1 { demoted += 1 }
+            mk(20, "military"); g.c.job!.level = 0; g.c.job!.low = 2; g.yWork(); if g.c.job == nil { discharged += 1 }
+        }
+        XCTAssertGreaterThan(fired, 10); XCTAssertEqual(raised, 200); XCTAssertGreaterThan(promoted, 20)
+        XCTAssertEqual(demoted, 200); XCTAssertEqual(discharged, 200)
+    }
 }

@@ -17,6 +17,11 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 - A vasectomy only blocks fathering while you are male (gender affirmation surgery no longer leaves a leftover block).
 - New `web/test/audit.js` plays 120 random lives and checks that tied-together things stay tied together (prison vs job, retired vs job, home type, city vs country, loans, one partner, emigration blockers). It found no violations. Swift test extended with the emigration blockers and injury block.
 
+**Job performance drives raises, promotions, warnings and firing**
+- Yearly pay now follows your performance review instead of a flat 2%: 80+ earns a 4-6% raise, 65+ earns 3%, 45+ keeps up with living costs (2%), 30-44 earns 0-1%, below that nothing. Raises of 3% or more show up as a line in the main life log, with no popup. Promotions still get their popup.
+- Great performance (90+) makes a promotion more likely. Poor performance (under 35) has consequences: the first bad year is a written warning, later years carry a growing chance of being fired. Military jobs (you're under contract) never fire you: you get extra duty, then docked pay, then a demotion, and only a repeat offender at the lowest rank is administratively discharged.
+- Web `test/perf.js` and Swift `testPerformanceDrivesPromotionFiringAndDiscipline` check each path (26 Swift tests pass).
+
 **Arrests, lawyers and random crime**
 - Removed the random "getaway driver for an old friend" event that could send you to prison for armed robbery. No random event sends you straight to prison any more. Anything that does lead to an arrest (a crime you commit, or a risky choice you make in an event) now goes to court.
 - Every arrest now prompts you to choose a defense: Public defender (free, 12% base chance of getting off, full sentence plus a little), Cheap lawyer (about 2% of your cash, $3,000 to $25,000, 30% chance, normal sentence) or Expensive lawyer (about 10% of your cash, $25,000 to $1,000,000, 55% chance, sentence cut to 60%). Dismissals, probation and lighter sentences all depend on what you pay; options you can't afford are greyed out. The old "plead guilty" option is gone.

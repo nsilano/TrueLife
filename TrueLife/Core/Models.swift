@@ -83,6 +83,8 @@ public struct Job: Codable, Equatable {
     public var danger: Double? = nil
     public var hours: String? = nil
     public var raised: Bool? = nil
+    /// Consecutive years of poor reviews (warnings, then firing or military discipline).
+    public var low: Int? = nil
     public var team: [Person]? = nil
 }
 
