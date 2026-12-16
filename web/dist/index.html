@@ -890,7 +890,7 @@ function yWork(){const c=C(),j=c.job;if(!j)return;
  if(j.hours==="heavy"){add("stress",4);d+=2}else if(j.hours==="light")add("stress",-2);
  j.perf=clamp(j.perf+d);j.salary=tr(j.salary*102/100);
  if(j.perf<20&&ch(.45)){c.job=null;add("mood",-12);write(`You were fired from your job as ${jobTitle(j).toLowerCase()}.`,MINUS+"12 Mood");return}
- if(j.perf>=75&&j.yal>=2&&canPromote(j)&&ch(j.promo??.35)){j.level++;j.yal=0;j.salary=tr(j.salary*(j.mult||1.3));add("mood",8);c.glow+=3;write(`You were promoted to ${jobTitle(j)}!`,`Salary ${money(j.salary)} · +8 Mood`)}
+ if(j.perf>=75&&j.yal>=2&&canPromote(j)&&ch(j.promo??.35)){const ot=jobTitle(j),os=j.salary;j.level++;j.yal=0;j.salary=tr(j.salary*(j.mult||1.3));NOTICES.push(payModal("promo",j,ot,os));add("mood",8);c.glow+=3;write(`You were promoted to ${jobTitle(j)}!`,`Salary ${money(j.salary)} · +8 Mood`)}
 }
 
 function yPeople(){const c=C(),notes=[];let hit=0;
@@ -1393,9 +1393,14 @@ function exam(){const c=C();if(c.age<18||c.ed.diploma||inSchool())return R("You 
  return act(15,()=>{c.money-=200;if(ch(.25+c.st.smarts/120)){c.ed.diploma=true;add("mood",6);return R("You passed the high school equivalency exam!")}add("mood",-4);return R("You failed the high school equivalency exam.")})}
 function workHarder(){{const L=yrLimit("harder",2);if(L)return L}if(!C().job)return R("You don't have a job.",false);
  return act(15,()=>{C().job.perf=clamp(C().job.perf+ri(6,12));add("stress",5);return R(pick(["You stayed late and impressed your boss.","You took on an extra project at work.","You were the first one in every morning."]))})}
+// Promotions and raises get their own prompt: new title, old and new salary, and the percentage raise.
+const NOTICES=[];
+function payModal(kind,j,oldTitle,oldSalary){const pct=Math.round((j.salary/oldSalary-1)*100);
+ return kind==="raise"?{kicker:"Raise",title:"Raise approved!",tone:"yes",bars:[],body:`Your title: ${jobTitle(j)}\n\nSalary: ${money(oldSalary)} → ${money(j.salary)} a year\nRaise: +${pct}%`}
+ :{kicker:"Promotion",title:"You were promoted!",tone:"yes",bars:[],body:`New title: ${jobTitle(j)}\nPrevious title: ${oldTitle}\nEmployer: ${j.emp||"your company"}\n\nSalary: ${money(oldSalary)} → ${money(j.salary)} a year\nRaise: +${pct}%`}}
 function promo(bonus){const j=C().job;if(!j)return R("You don't have a job.",false);if(!canPromote(j))return R("You're already at the top here.",false);if(j.asked)return R("You already asked this year.",false);
  return act(0,()=>{j.asked=true;const p=(j.perf>=60?.2+(j.perf-60)/80+j.yal*.05:.04)+(bonus||0);
-  if(ch(p)){j.level++;j.yal=0;j.salary=tr(j.salary*130/100);add("mood",8);glow(3);return R(`You asked for a promotion and got it! You're now a ${jobTitle(j).toLowerCase()}.`)}
+  if(ch(p)){const ot=jobTitle(j),os=j.salary;j.level++;j.yal=0;j.salary=tr(j.salary*130/100);add("mood",8);glow(3);return R(`You asked for a promotion and got it! You're now a ${jobTitle(j).toLowerCase()}.`,true,payModal("promo",j,ot,os))}
   j.perf=clamp(j.perf-3);add("mood",-4);return R(`You asked for a promotion. Your boss said "not this year."`)})}
 function quit(){const j=C().job;if(!j)return R("You don't have a job.",false);return act(0,()=>{C().job=null;calm(8);return R(`You quit your job as ${jobTitle(j).toLowerCase()}.`)})}
 function retire(){const c=C();if(c.age<55)return R("You can retire at 55.",false);if(c.retired)return R("You're already retired.",false);
@@ -2205,7 +2210,7 @@ function workInteract(a,id){const c=C(),j=c.job,p=person(id);
  case"promotion":return promo(Math.round((p.close-50)/3)/100);
  case"raise":if(j.raised)return R("You already asked for a raise this year.",false);
   return act(0,()=>{j.raised=true;const pr=j.perf>=60?.2+(j.perf-60)/120+(p.close-50)/300:.05;
-   if(ch(pr)){const k=ri(4,10);j.salary=Math.round(j.salary*(100+k)/100);add("mood",6);return R(`${n} approved a ${k}% raise! You now earn ${money(j.salary)} a year.`)}
+   if(ch(pr)){const k=ri(4,10),os=j.salary;j.salary=Math.round(j.salary*(100+k)/100);add("mood",6);return R(`${n} approved a ${k}% raise! You now earn ${money(j.salary)} a year.`,true,payModal("raise",j,jobTitle(j),os))}
    j.perf=clamp(j.perf-2);add("mood",-3);return R(`You asked ${n} for a raise. "Budgets are tight," ${him==="him"?"he":"she"} said.`)});
  case"rumor":return act(0,()=>{
   if(ch(.45)){dropMember(id);add("mood",3);return R(b?`The rumor spread and ${n} was reassigned. You have a new supervisor.`:`The rumor about ${n} took off. ${him==="him"?"He":"She"} left the company soon after.`)}
@@ -2977,7 +2982,7 @@ const logCount=()=>S.log.reduce((n,y)=>n+y.e.length,0);
 function newLogText(n){const all=[];S.log.forEach(y=>y.e.forEach(e=>all.push(e[0])));return all.slice(n).join("\n")}
 const split=x=>{const i=String(x).indexOf("|");return i<0?[x,""]:[x.slice(0,i),x.slice(i+1)]};
 const H={
- age:()=>{ageUp();ui.out=null;ui.why=null;save();renderMain()},
+ age:()=>{NOTICES.length=0;ageUp();ui.out=null;ui.why=null;if(NOTICES.length&&C().alive)ui.modal=NOTICES.shift();save();renderMain()},
  surprise:()=>{const p=S.pending;if(!p)return;const ok=p.choices.filter(x=>x.ok);if(ok.length)H.choose(String(ok[Math.floor(Math.random()*ok.length)].i))},
  choose:x=>{const dr=S.pending&&S.pending.kind==="drive"&&+x===0;if(dr){S.pending=null;ui.modal=null;save();out(runAct("license"));return}const b=clone(C()),n=logCount();choose(+x);const t=newLogText(n);
   if(t&&C().alive){const m=outcomeModal({m:t},b,"Age "+C().age);if(m.title==="Age "+C().age)m.title="Moving on";ui.modal=m}

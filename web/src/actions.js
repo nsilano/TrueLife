@@ -226,9 +226,14 @@ function exam(){const c=C();if(c.age<18||c.ed.diploma||inSchool())return R("You 
  return act(15,()=>{c.money-=200;if(ch(.25+c.st.smarts/120)){c.ed.diploma=true;add("mood",6);return R("You passed the high school equivalency exam!")}add("mood",-4);return R("You failed the high school equivalency exam.")})}
 function workHarder(){{const L=yrLimit("harder",2);if(L)return L}if(!C().job)return R("You don't have a job.",false);
  return act(15,()=>{C().job.perf=clamp(C().job.perf+ri(6,12));add("stress",5);return R(pick(["You stayed late and impressed your boss.","You took on an extra project at work.","You were the first one in every morning."]))})}
+// Promotions and raises get their own prompt: new title, old and new salary, and the percentage raise.
+const NOTICES=[];
+function payModal(kind,j,oldTitle,oldSalary){const pct=Math.round((j.salary/oldSalary-1)*100);
+ return kind==="raise"?{kicker:"Raise",title:"Raise approved!",tone:"yes",bars:[],body:`Your title: ${jobTitle(j)}\n\nSalary: ${money(oldSalary)} → ${money(j.salary)} a year\nRaise: +${pct}%`}
+ :{kicker:"Promotion",title:"You were promoted!",tone:"yes",bars:[],body:`New title: ${jobTitle(j)}\nPrevious title: ${oldTitle}\nEmployer: ${j.emp||"your company"}\n\nSalary: ${money(oldSalary)} → ${money(j.salary)} a year\nRaise: +${pct}%`}}
 function promo(bonus){const j=C().job;if(!j)return R("You don't have a job.",false);if(!canPromote(j))return R("You're already at the top here.",false);if(j.asked)return R("You already asked this year.",false);
  return act(0,()=>{j.asked=true;const p=(j.perf>=60?.2+(j.perf-60)/80+j.yal*.05:.04)+(bonus||0);
-  if(ch(p)){j.level++;j.yal=0;j.salary=tr(j.salary*130/100);add("mood",8);glow(3);return R(`You asked for a promotion and got it! You're now a ${jobTitle(j).toLowerCase()}.`)}
+  if(ch(p)){const ot=jobTitle(j),os=j.salary;j.level++;j.yal=0;j.salary=tr(j.salary*130/100);add("mood",8);glow(3);return R(`You asked for a promotion and got it! You're now a ${jobTitle(j).toLowerCase()}.`,true,payModal("promo",j,ot,os))}
   j.perf=clamp(j.perf-3);add("mood",-4);return R(`You asked for a promotion. Your boss said "not this year."`)})}
 function quit(){const j=C().job;if(!j)return R("You don't have a job.",false);return act(0,()=>{C().job=null;calm(8);return R(`You quit your job as ${jobTitle(j).toLowerCase()}.`)})}
 function retire(){const c=C();if(c.age<55)return R("You can retire at 55.",false);if(c.retired)return R("You're already retired.",false);

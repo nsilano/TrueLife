@@ -44,6 +44,14 @@ extension Game {
     }
 
     // MARK: Yearly soft limits
+    /// Promotions and raises get their own prompt: new title, old and new salary, and the percentage raise.
+    func payModal(_ kind: String, _ j: Job, _ oldTitle: String, _ oldSalary: Int) -> Modal {
+        let pct = jsRound((Double(j.salary) / Double(oldSalary) - 1) * 100)
+        if kind == "raise" {
+            return Modal(kicker: "Raise", title: "Raise approved!", body: "Your title: \(jobTitle(j))\n\nSalary: \(Fmt.money(oldSalary)) → \(Fmt.money(j.salary)) a year\nRaise: +\(pct)%", tone: "yes", bars: [], money: 0)
+        }
+        return Modal(kicker: "Promotion", title: "You were promoted!", body: "New title: \(jobTitle(j))\nPrevious title: \(oldTitle)\nEmployer: \(j.emp)\n\nSalary: \(Fmt.money(oldSalary)) → \(Fmt.money(j.salary)) a year\nRaise: +\(pct)%", tone: "yes", bars: [], money: 0)
+    }
     func yrCount(_ k: String) -> Int { c.yr.uses?[k] ?? 0 }
     func yrBump(_ k: String) { var u = c.yr.uses ?? [:]; u[k, default: 0] += 1; c.yr.uses = u }
     func yrLimit(_ k: String, _ max: Int, _ what: String) -> Result? {
@@ -586,8 +594,9 @@ extension Game {
             let p = j.perf >= 60 ? 0.2 + Double(j.perf - 60) / 80 + Double(j.yal) * 0.05 : 0.04
             let pr = p + bonus
             if ch(pr) {
+                let ot = jobTitle(j), os = j.salary
                 c.job!.level += 1; c.job!.yal = 0; c.job!.salary = Int(Double(j.salary) * 1.3); add("mood", 8); glow(3)
-                return R("You asked for a promotion and got it! You're now a \(jobTitle(c.job!).lowercased()).")
+                return R("You asked for a promotion and got it! You're now a \(jobTitle(c.job!).lowercased()).", modal: payModal("promo", c.job!, ot, os))
             }
             c.job!.perf = clamp(j.perf - 3); add("mood", -4)
             return R("You asked for a promotion. Your boss said \"not this year.\"")

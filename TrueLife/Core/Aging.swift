@@ -115,7 +115,9 @@ extension Game {
             write("You were fired from your job as \(jobTitle(j).lowercased()).", MINUS + "12 Mood"); return
         }
         if j.perf >= 75 && j.yal >= 2 && canPromote(j) && ch(j.promo) {
+            let ot = jobTitle(j), os = j.salary
             j.level += 1; j.yal = 0; j.salary = Int(Double(j.salary) * j.mult); c.job = j
+            notices.append(payModal("promo", j, ot, os))
             add("mood", 8); c.glow += 3
             write("You were promoted to \(jobTitle(j))!", "Salary \(Fmt.money(j.salary)) · +8 Mood")
         }

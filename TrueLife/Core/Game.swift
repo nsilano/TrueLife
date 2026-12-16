@@ -53,6 +53,8 @@ public final class Game {
 
     // Per-action presentation state (see act()).
     var kick: String? = nil
+    /// Prompts queued by the yearly update (for example a promotion); the store shows the first one after aging.
+    public var notices: [Modal] = []
     var quiet = false
     /// The casino table you're sitting at (not saved).
     public var casino: CasinoSession?

@@ -54,7 +54,7 @@ final class CoreTests: XCTestCase {
         let g = try makeGame()
         g.newLife(nil, nil, nil)
         for _ in 0..<20 { g.s.pending = nil; g.ageUp() }
-        g.s.pending = nil; g.c.alive = true
+        g.s.pending = nil; g.c.alive = true; g.c.prison = nil; g.c.fugitive = false; g.c.retired = false
         let r = g.applyJob("surgeon")
         XCTAssertTrue(r.ok)
         XCTAssertEqual(r.modal?.title, "Rejected")
@@ -433,5 +433,19 @@ final class CoreTests: XCTestCase {
         if let p { XCTAssertTrue(g.setWill(p.id).ok); XCTAssertEqual(g.c.heir, p.id) }
         g.c.fugitive = true
         XCTAssertTrue(g.activities.first { $0.id == "surrender" }!.show!(g))
+    }
+
+    func testPromotionPrompt() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        g.c.age = 30; g.s.pending = nil
+        g.c.job = Job(id: "x", titles: ["Analyst", "Senior Analyst", "Lead"], partTime: false, salary: 60000, emp: "Acme", sector: "office")
+        g.c.job!.perf = 99; g.c.job!.yal = 5; g.c.job!.promo = 1
+        let m = g.payModal("promo", g.c.job!, "Analyst", 50000)
+        XCTAssertEqual(m.kicker, "Promotion")
+        XCTAssertTrue(m.body.contains("+20%") && m.body.contains("Previous title: Analyst"))
+        g.notices = []
+        for _ in 0..<6 where g.notices.isEmpty { g.s.pending = nil; g.c.job?.perf = 99; g.c.job?.yal = 5; g.c.job?.promo = 1; g.ageUp() }
+        XCTAssertFalse(g.notices.isEmpty, "yearly promotion should queue a prompt")
     }
 }

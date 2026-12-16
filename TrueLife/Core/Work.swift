@@ -156,8 +156,8 @@ extension Game {
                 c.job!.raised = true
                 let pr = c.job!.perf >= 60 ? 0.2 + Double(c.job!.perf - 60) / 120 + Double(p.close - 50) / 300 : 0.05
                 if ch(pr) {
-                    let k = ri(4, 10); c.job!.salary = jsRound(Double(c.job!.salary) * Double(100 + k) / 100); add("mood", 6)
-                    return R("\(n) approved a \(k)% raise! You now earn \(Fmt.money(c.job!.salary)) a year.")
+                    let k = ri(4, 10), os = c.job!.salary; c.job!.salary = jsRound(Double(c.job!.salary) * Double(100 + k) / 100); add("mood", 6)
+                    return R("\(n) approved a \(k)% raise! You now earn \(Fmt.money(c.job!.salary)) a year.", modal: payModal("raise", c.job!, jobTitle(c.job!), os))
                 }
                 c.job!.perf = clamp(c.job!.perf - 2); add("mood", -3)
                 return R("You asked \(n) for a raise. \"Budgets are tight,\" \(he(p).lowercased()) said.")

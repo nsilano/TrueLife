@@ -17,6 +17,10 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 - A vasectomy only blocks fathering while you are male (gender affirmation surgery no longer leaves a leftover block).
 - New `web/test/audit.js` plays 120 random lives and checks that tied-together things stay tied together (prison vs job, retired vs job, home type, city vs country, loans, one partner, emigration blockers). It found no violations. Swift test extended with the emigration blockers and injury block.
 
+**Promotion and raise prompts**
+- Promotions no longer happen quietly in the background. Whether it comes at year end or you ask your boss, a popup shows your new title, previous title, employer, old and new salary, and the percentage raise. Approved raises get the same kind of prompt (title, old and new salary, percent). Web and Swift (`payModal`; the Swift store shows the prompt right after aging).
+- New `web/test/promo.js` and Swift `testPromotionPrompt`; stabilised a flaky Swift test that sometimes started with a dead or jailed character.
+
 **Simpler Vacation menu**
 - Vacation is now three rows (Cruise, Fantasy Vacation, Vacation). Each opens a planning popup with two dropdowns and a live total: Vacation = destination + class of travel (Budget, Economy, Business, First); Cruise = cruise + cabin (Interior, Ocean View, Balcony, Suite); Fantasy = fantasy + package (Classic, Deluxe, Ultimate). Higher classes cost more and give bigger mood and calm gains. Skiing and hiking destinations keep their injury risk. Up to two trips a year. Web and Swift (`TripPopup`).
 - Tests: Swift covers every destination and class combination; fixed two flaky Swift tests (random pending events and Keno's rare huge payouts).

@@ -318,7 +318,7 @@ function yWork(){const c=C(),j=c.job;if(!j)return;
  if(j.hours==="heavy"){add("stress",4);d+=2}else if(j.hours==="light")add("stress",-2);
  j.perf=clamp(j.perf+d);j.salary=tr(j.salary*102/100);
  if(j.perf<20&&ch(.45)){c.job=null;add("mood",-12);write(`You were fired from your job as ${jobTitle(j).toLowerCase()}.`,MINUS+"12 Mood");return}
- if(j.perf>=75&&j.yal>=2&&canPromote(j)&&ch(j.promo??.35)){j.level++;j.yal=0;j.salary=tr(j.salary*(j.mult||1.3));add("mood",8);c.glow+=3;write(`You were promoted to ${jobTitle(j)}!`,`Salary ${money(j.salary)} · +8 Mood`)}
+ if(j.perf>=75&&j.yal>=2&&canPromote(j)&&ch(j.promo??.35)){const ot=jobTitle(j),os=j.salary;j.level++;j.yal=0;j.salary=tr(j.salary*(j.mult||1.3));NOTICES.push(payModal("promo",j,ot,os));add("mood",8);c.glow+=3;write(`You were promoted to ${jobTitle(j)}!`,`Salary ${money(j.salary)} · +8 Mood`)}
 }
 
 function yPeople(){const c=C(),notes=[];let hit=0;

@@ -59,7 +59,7 @@ function workInteract(a,id){const c=C(),j=c.job,p=person(id);
  case"promotion":return promo(Math.round((p.close-50)/3)/100);
  case"raise":if(j.raised)return R("You already asked for a raise this year.",false);
   return act(0,()=>{j.raised=true;const pr=j.perf>=60?.2+(j.perf-60)/120+(p.close-50)/300:.05;
-   if(ch(pr)){const k=ri(4,10);j.salary=Math.round(j.salary*(100+k)/100);add("mood",6);return R(`${n} approved a ${k}% raise! You now earn ${money(j.salary)} a year.`)}
+   if(ch(pr)){const k=ri(4,10),os=j.salary;j.salary=Math.round(j.salary*(100+k)/100);add("mood",6);return R(`${n} approved a ${k}% raise! You now earn ${money(j.salary)} a year.`,true,payModal("raise",j,jobTitle(j),os))}
    j.perf=clamp(j.perf-2);add("mood",-3);return R(`You asked ${n} for a raise. "Budgets are tight," ${him==="him"?"he":"she"} said.`)});
  case"rumor":return act(0,()=>{
   if(ch(.45)){dropMember(id);add("mood",3);return R(b?`The rumor spread and ${n} was reassigned. You have a new supervisor.`:`The rumor about ${n} took off. ${him==="him"?"He":"She"} left the company soon after.`)}
