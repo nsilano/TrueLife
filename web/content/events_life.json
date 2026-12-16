@@ -1,0 +1,961 @@
+{
+ "events": [
+  {
+   "id": "l_dui",
+   "text": "You had a few drinks at a party and need to get home. Your {car} is parked outside.",
+   "minAge": 18,
+   "maxAge": 80,
+   "requires": {
+    "hasCar": true,
+    "heavyDrinker": true
+   },
+   "cooldown": 5,
+   "choices": [
+    {
+     "text": "Drive home",
+     "result": "You made it home, heart pounding the whole way.",
+     "effects": {
+      "karma": -3
+     },
+     "chance": 0.75,
+     "failResult": "You were pulled over and arrested for drunk driving.",
+     "failEffects": {
+      "stats": {
+       "mood": -12
+      },
+      "money": -3000,
+      "criminalRecord": true,
+      "stress": 15
+     }
+    },
+    {
+     "text": "Call a ride",
+     "result": "You called a ride and picked up your car the next morning.",
+     "effects": {
+      "money": -40
+     }
+    }
+   ]
+  },
+  {
+   "id": "l_dui_social",
+   "text": "You've had a couple of drinks and your {car} is parked outside the bar.",
+   "minAge": 18,
+   "maxAge": 80,
+   "requires": {
+    "hasCar": true
+   },
+   "cooldown": 8,
+   "weight": 0.5,
+   "choices": [
+    {
+     "text": "Drive home anyway",
+     "result": "You got home safe, but you knew it was a stupid risk.",
+     "effects": {
+      "karma": -2
+     },
+     "chance": 0.88,
+     "failResult": "A police checkpoint caught you. You were charged with drunk driving.",
+     "failEffects": {
+      "stats": {
+       "mood": -10
+      },
+      "money": -2500,
+      "criminalRecord": true
+     }
+    },
+    {
+     "text": "Leave the car",
+     "result": "You took a cab home. Responsible.",
+     "effects": {
+      "money": -30
+     }
+    }
+   ]
+  },
+  {
+   "id": "l_hangover",
+   "text": "You woke up with a brutal hangover and missed half the day.",
+   "minAge": 18,
+   "maxAge": 80,
+   "requires": {
+    "heavyDrinker": true
+   },
+   "cooldown": 2,
+   "effects": {
+    "stats": {
+     "health": -2,
+     "mood": -3
+    }
+   }
+  },
+  {
+   "id": "l_drink_friend",
+   "text": "Your friend {friend} pulled you aside and said they're worried about your drinking.",
+   "minAge": 18,
+   "maxAge": 80,
+   "requires": {
+    "heavyDrinker": true
+   },
+   "cooldown": 6,
+   "choices": [
+    {
+     "text": "Admit you have a problem",
+     "result": "You promised {friend} you'd cut back. It felt good to say it out loud.",
+     "effects": {
+      "relationship": {
+       "friend": 8
+      },
+      "addict": {
+       "alcohol": -10
+      }
+     }
+    },
+    {
+     "text": "Tell them to mind their business",
+     "result": "{friend} looked hurt and walked away.",
+     "effects": {
+      "relationship": {
+       "friend": -15
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "l_cough",
+   "text": "You've developed a smoker's cough that won't go away.",
+   "minAge": 25,
+   "maxAge": 90,
+   "requires": {
+    "smokes": true
+   },
+   "cooldown": 6,
+   "effects": {
+    "stats": {
+     "health": -3,
+     "charm": -1
+    }
+   }
+  },
+  {
+   "id": "l_offered_cig",
+   "text": "A friend offered you a cigarette behind the school.",
+   "minAge": 13,
+   "maxAge": 17,
+   "requires": {
+    "smokes": false
+   },
+   "cooldown": 4,
+   "choices": [
+    {
+     "text": "Try one",
+     "result": "You coughed through it, but you looked cool. Probably.",
+     "effects": {
+      "addict": {
+       "nicotine": 15
+      },
+      "stats": {
+       "mood": 2
+      }
+     }
+    },
+    {
+     "text": "Say no thanks",
+     "result": "You passed. Your lungs say thanks.",
+     "effects": {
+      "stats": {
+       "mood": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "l_offered_drink",
+   "text": "Someone handed you a drink at a party. You're underage.",
+   "minAge": 14,
+   "maxAge": 17,
+   "cooldown": 4,
+   "choices": [
+    {
+     "text": "Drink it",
+     "result": "You got tipsy and had a great night.",
+     "effects": {
+      "stats": {
+       "mood": 4
+      },
+      "addict": {
+       "alcohol": 5
+      }
+     },
+     "chance": 0.8,
+     "failResult": "You got sick in the host's bathroom and your parents found out.",
+     "failEffects": {
+      "stats": {
+       "mood": -6
+      },
+      "relationship": {
+       "parents": -8
+      }
+     }
+    },
+    {
+     "text": "Stick to soda",
+     "result": "You stayed sober and drove everyone home in your head.",
+     "effects": {
+      "karma": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "l_gym_buddy",
+   "text": "Someone at the gym asked if you wanted to be workout partners.",
+   "minAge": 18,
+   "maxAge": 65,
+   "requires": {
+    "minStats": {
+     "fitness": 60
+    }
+   },
+   "cooldown": 8,
+   "effects": {
+    "addFriend": true,
+    "stats": {
+     "mood": 3
+    }
+   }
+  },
+  {
+   "id": "l_marathon",
+   "text": "A local marathon is coming up. You're in good enough shape to try it.",
+   "minAge": 18,
+   "maxAge": 65,
+   "requires": {
+    "minStats": {
+     "fitness": 70
+    }
+   },
+   "cooldown": 6,
+   "choices": [
+    {
+     "text": "Run it",
+     "result": "You crossed the finish line with tears in your eyes!",
+     "effects": {
+      "stats": {
+       "mood": 10,
+       "charm": 2
+      },
+      "fitness": 3
+     },
+     "chance": 0.85,
+     "failResult": "You hit the wall at mile 20 and had to walk off the course.",
+     "failEffects": {
+      "stats": {
+       "mood": -4,
+       "health": -3
+      }
+     }
+    },
+    {
+     "text": "Watch from the sidelines",
+     "result": "You cheered on the runners with a coffee in hand.",
+     "effects": {
+      "stats": {
+       "mood": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "l_out_of_breath",
+   "text": "You got winded climbing a single flight of stairs.",
+   "minAge": 25,
+   "maxAge": 80,
+   "requires": {
+    "maxStats": {
+     "fitness": 25
+    }
+   },
+   "cooldown": 5,
+   "effects": {
+    "stats": {
+     "mood": -3
+    }
+   }
+  },
+  {
+   "id": "l_burnout",
+   "text": "You've been running on empty. One morning you just couldn't get out of bed.",
+   "minAge": 18,
+   "maxAge": 70,
+   "requires": {
+    "minStats": {
+     "stress": 75
+    }
+   },
+   "cooldown": 4,
+   "choices": [
+    {
+     "text": "Take a mental health week",
+     "result": "You took a week off and slept. You feel human again.",
+     "effects": {
+      "stress": -15,
+      "stats": {
+       "mood": 4
+      }
+     }
+    },
+    {
+     "text": "Push through",
+     "result": "You dragged yourself to work. Your body is keeping score.",
+     "effects": {
+      "stress": 5,
+      "stats": {
+       "health": -4
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "l_panic",
+   "text": "You had a panic attack in the grocery store.",
+   "minAge": 15,
+   "maxAge": 80,
+   "requires": {
+    "minStats": {
+     "stress": 70
+    }
+   },
+   "cooldown": 5,
+   "effects": {
+    "stats": {
+     "mood": -6
+    }
+   }
+  },
+  {
+   "id": "l_pet_sick",
+   "text": "{pet} got sick and the vet says surgery costs $1,500.",
+   "minAge": 5,
+   "maxAge": 99,
+   "requires": {
+    "hasPet": true
+   },
+   "cooldown": 6,
+   "choices": [
+    {
+     "text": "Pay for surgery",
+     "result": "The surgery went well. {pet} is back to normal.",
+     "effects": {
+      "money": -1500,
+      "relationship": {
+       "pet": 10
+      }
+     },
+     "requires": {
+      "minMoney": 1500
+     }
+    },
+    {
+     "text": "Hope for the best",
+     "result": "{pet} pulled through on their own, barely.",
+     "effects": {
+      "relationship": {
+       "pet": -5
+      }
+     },
+     "chance": 0.6,
+     "failResult": "{pet} didn't make it. The house feels empty.",
+     "failEffects": {
+      "stats": {
+       "mood": -10
+      },
+      "petDies": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "l_pet_chewed",
+   "text": "{pet} chewed up your favorite shoes.",
+   "minAge": 3,
+   "maxAge": 99,
+   "requires": {
+    "hasPet": true
+   },
+   "cooldown": 5,
+   "effects": {
+    "stats": {
+     "mood": -2
+    },
+    "money": -80
+   }
+  },
+  {
+   "id": "l_pet_cuddle",
+   "text": "{pet} curled up next to you on a bad day. It helped more than you expected.",
+   "minAge": 3,
+   "maxAge": 99,
+   "requires": {
+    "hasPet": true
+   },
+   "cooldown": 4,
+   "effects": {
+    "stats": {
+     "mood": 4
+    },
+    "stress": -5
+   }
+  },
+  {
+   "id": "l_stray",
+   "text": "A scruffy stray kept following you home.",
+   "minAge": 8,
+   "maxAge": 90,
+   "cooldown": 10,
+   "weight": 0.5,
+   "choices": [
+    {
+     "text": "Take it to a shelter",
+     "result": "You dropped the stray at a shelter. They'll find it a home.",
+     "effects": {
+      "karma": 3
+     }
+    },
+    {
+     "text": "Feed it",
+     "result": "You gave the stray some food. It looked at you like you hung the moon.",
+     "effects": {
+      "stats": {
+       "mood": 3
+      },
+      "karma": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "l_landlord",
+   "text": "Your landlord announced a big rent increase.",
+   "minAge": 18,
+   "maxAge": 90,
+   "requires": {
+    "home": "rent"
+   },
+   "cooldown": 6,
+   "effects": {
+    "stats": {
+     "mood": -3
+    },
+    "stress": 5
+   }
+  },
+  {
+   "id": "l_bad_neighbor",
+   "text": "Your upstairs neighbor plays drums at 2 AM.",
+   "minAge": 18,
+   "maxAge": 90,
+   "requires": {
+    "home": "rent"
+   },
+   "cooldown": 6,
+   "choices": [
+    {
+     "text": "Complain to them",
+     "result": "They apologized and bought a practice pad.",
+     "effects": {
+      "stats": {
+       "mood": 3
+      }
+     },
+     "chance": 0.6,
+     "failResult": "They told you to get earplugs. The drumming got louder.",
+     "failEffects": {
+      "stats": {
+       "mood": -3
+      },
+      "stress": 5
+     }
+    },
+    {
+     "text": "Bang on the ceiling",
+     "result": "The drumming stopped. Briefly.",
+     "effects": {
+      "stats": {
+       "mood": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "l_roof",
+   "text": "A storm tore shingles off your roof. Repairs cost $6,000.",
+   "minAge": 25,
+   "maxAge": 99,
+   "requires": {
+    "home": "own"
+   },
+   "cooldown": 8,
+   "effects": {
+    "money": -6000,
+    "stress": 6
+   }
+  },
+  {
+   "id": "l_water_heater",
+   "text": "Your water heater died in the middle of winter.",
+   "minAge": 25,
+   "maxAge": 99,
+   "requires": {
+    "home": "own"
+   },
+   "cooldown": 6,
+   "effects": {
+    "money": -1400,
+    "stats": {
+     "mood": -3
+    }
+   }
+  },
+  {
+   "id": "l_housewarming",
+   "text": "You threw a housewarming party. Everyone loved the place.",
+   "minAge": 18,
+   "maxAge": 80,
+   "requires": {
+    "home": "own"
+   },
+   "once": true,
+   "effects": {
+    "stats": {
+     "mood": 6
+    },
+    "addFriend": true
+   }
+  },
+  {
+   "id": "l_shelter",
+   "text": "You spent the night in a crowded shelter. Someone stole your shoes.",
+   "minAge": 18,
+   "maxAge": 99,
+   "requires": {
+    "home": "none"
+   },
+   "cooldown": 2,
+   "effects": {
+    "stats": {
+     "health": -3,
+     "mood": -4
+    }
+   }
+  },
+  {
+   "id": "l_street_kindness",
+   "text": "A stranger bought you a hot meal and asked how you were doing.",
+   "minAge": 18,
+   "maxAge": 99,
+   "requires": {
+    "home": "none"
+   },
+   "cooldown": 3,
+   "effects": {
+    "stats": {
+     "mood": 5
+    }
+   }
+  },
+  {
+   "id": "l_debt_collector",
+   "text": "A debt collector keeps calling you at all hours.",
+   "minAge": 18,
+   "maxAge": 99,
+   "requires": {
+    "maxMoney": -5000
+   },
+   "cooldown": 3,
+   "effects": {
+    "stress": 10,
+    "stats": {
+     "mood": -4
+    }
+   }
+  },
+  {
+   "id": "l_found_cash",
+   "text": "You found $50 on the sidewalk.",
+   "minAge": 6,
+   "maxAge": 99,
+   "cooldown": 12,
+   "weight": 0.5,
+   "effects": {
+    "money": 50,
+    "stats": {
+     "mood": 3
+    }
+   }
+  },
+  {
+   "id": "l_scam_call",
+   "text": "Someone called saying your bank account was compromised and asked for your password.",
+   "minAge": 30,
+   "maxAge": 99,
+   "cooldown": 8,
+   "choices": [
+    {
+     "text": "Give them the info",
+     "result": "It was a scam. They drained some of your account.",
+     "effects": {
+      "money": -2500,
+      "stats": {
+       "mood": -8
+      }
+     },
+     "requires": {
+      "minMoney": 2500
+     }
+    },
+    {
+     "text": "Hang up",
+     "result": "You hung up. Your bank later confirmed it was a scam.",
+     "effects": {
+      "stats": {
+       "smarts": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "l_market_tip",
+   "text": "A coworker swears a tiny company's stock is about to explode.",
+   "minAge": 22,
+   "maxAge": 75,
+   "requires": {
+    "minMoney": 2000
+   },
+   "cooldown": 8,
+   "choices": [
+    {
+     "text": "Put $2,000 in",
+     "result": "The stock tripled! You cashed out $6,000.",
+     "effects": {
+      "money": 4000,
+      "stats": {
+       "mood": 6
+      }
+     },
+     "chance": 0.25,
+     "failResult": "The company went bankrupt. Your $2,000 is gone.",
+     "failEffects": {
+      "money": -2000,
+      "stats": {
+       "mood": -5
+      }
+     }
+    },
+    {
+     "text": "Pass",
+     "result": "You passed. You'll never know."
+    }
+   ]
+  },
+  {
+   "id": "l_old_friend_heist",
+   "text": "An old friend asked you to be the getaway driver for 'one easy job.'",
+   "minAge": 18,
+   "maxAge": 50,
+   "requires": {
+    "hasCar": true
+   },
+   "cooldown": 12,
+   "weight": 0.5,
+   "choices": [
+    {
+     "text": "Do it",
+     "result": "The job went smoothly. Your cut was $12,000.",
+     "effects": {
+      "money": 12000,
+      "karma": -10
+     },
+     "chance": 0.55,
+     "failResult": "The police were waiting. You were arrested on the spot.",
+     "failEffects": {
+      "prison": 3,
+      "prisonFor": "armed robbery",
+      "criminalRecord": true
+     }
+    },
+    {
+     "text": "Refuse",
+     "result": "You told them you're out. They didn't call again.",
+     "effects": {
+      "karma": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "l_record_job",
+   "text": "A job interviewer asked about your criminal record. The room went quiet.",
+   "minAge": 18,
+   "maxAge": 70,
+   "requires": {
+    "hasRecord": true
+   },
+   "cooldown": 6,
+   "effects": {
+    "stats": {
+     "mood": -4
+    }
+   }
+  },
+  {
+   "id": "p_cellmate",
+   "text": "Your new cellmate, {stranger}, won't stop talking about their innocence.",
+   "minAge": 13,
+   "maxAge": 99,
+   "cooldown": 4,
+   "prison": true,
+   "choices": [
+    {
+     "text": "Listen",
+     "result": "You and {stranger} became unlikely friends.",
+     "effects": {
+      "stats": {
+       "mood": 3
+      },
+      "behave": 3
+     }
+    },
+    {
+     "text": "Tell them to shut up",
+     "result": "{stranger} stopped talking to you. Things are tense.",
+     "effects": {
+      "stress": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "p_contraband",
+   "text": "Someone offered to sell you a contraband phone for $300.",
+   "minAge": 13,
+   "maxAge": 99,
+   "cooldown": 4,
+   "prison": true,
+   "choices": [
+    {
+     "text": "Buy it",
+     "result": "You called home for the first time in months.",
+     "effects": {
+      "money": -300,
+      "stats": {
+       "mood": 6
+      },
+      "behave": -5
+     },
+     "chance": 0.7,
+     "failResult": "A guard found the phone. You lost privileges and got time added.",
+     "failEffects": {
+      "money": -300,
+      "prisonDelta": 1,
+      "behave": -20
+     }
+    },
+    {
+     "text": "Report it",
+     "result": "The guards appreciated the tip. Some inmates did not.",
+     "effects": {
+      "behave": 10,
+      "stats": {
+       "health": -4
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "p_riot",
+   "text": "A riot broke out in your block.",
+   "minAge": 13,
+   "maxAge": 99,
+   "cooldown": 6,
+   "weight": 0.6,
+   "prison": true,
+   "choices": [
+    {
+     "text": "Stay in your cell",
+     "result": "You barricaded yourself in and waited it out.",
+     "effects": {
+      "behave": 5,
+      "stress": 10
+     }
+    },
+    {
+     "text": "Join in",
+     "result": "You threw a chair and felt alive for a minute. Then the guards came.",
+     "effects": {
+      "behave": -25,
+      "prisonDelta": 1,
+      "stats": {
+       "health": -6
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "p_visitor",
+   "text": "{parent} came to visit you. They cried a little.",
+   "minAge": 13,
+   "maxAge": 99,
+   "cooldown": 3,
+   "prison": true,
+   "effects": {
+    "relationship": {
+     "parent": 5
+    },
+    "stats": {
+     "mood": 5
+    }
+   }
+  },
+  {
+   "id": "p_job",
+   "text": "You were assigned to the prison laundry. It pays 40 cents an hour.",
+   "minAge": 13,
+   "maxAge": 99,
+   "once": true,
+   "prison": true,
+   "effects": {
+    "money": 300,
+    "behave": 5
+   }
+  },
+  {
+   "id": "p_lawyer_letter",
+   "text": "A lawyer wrote offering to appeal your case for $8,000.",
+   "minAge": 18,
+   "maxAge": 99,
+   "cooldown": 10,
+   "prison": true,
+   "choices": [
+    {
+     "text": "Pay for the appeal",
+     "result": "The appeal worked! Your sentence was cut short.",
+     "effects": {
+      "money": -8000,
+      "prisonDelta": -3
+     },
+     "chance": 0.35,
+     "failResult": "The appeal was denied. That money is gone.",
+     "failEffects": {
+      "money": -8000,
+      "stats": {
+       "mood": -6
+      }
+     },
+     "requires": {
+      "minMoney": 8000
+     }
+    },
+    {
+     "text": "Decline",
+     "result": "You decided not to throw good money after bad."
+    }
+   ]
+  },
+  {
+   "id": "p_bully",
+   "text": "A gang leader demanded you pay protection.",
+   "minAge": 13,
+   "maxAge": 99,
+   "cooldown": 5,
+   "prison": true,
+   "choices": [
+    {
+     "text": "Pay up",
+     "result": "You paid $500. They leave you alone, for now.",
+     "effects": {
+      "money": -500
+     }
+    },
+    {
+     "text": "Stand your ground",
+     "result": "You held your ground. They respect you now.",
+     "effects": {
+      "stats": {
+       "mood": 4
+      }
+     },
+     "chance": 0.5,
+     "failResult": "They jumped you in the shower block.",
+     "failEffects": {
+      "stats": {
+       "health": -15
+      },
+      "behave": -5
+     }
+    }
+   ]
+  },
+  {
+   "id": "l_partner_job",
+   "text": "{partner} got a big raise at work and wants to celebrate.",
+   "minAge": 18,
+   "maxAge": 70,
+   "requires": {
+    "hasPartner": true
+   },
+   "cooldown": 6,
+   "effects": {
+    "stats": {
+     "mood": 4
+    },
+    "relationship": {
+     "partner": 4
+    }
+   }
+  },
+  {
+   "id": "l_kid_pet",
+   "text": "Your kid {child} is begging for a puppy.",
+   "minAge": 30,
+   "maxAge": 65,
+   "requires": {
+    "hasPet": false
+   },
+   "cooldown": 8,
+   "choices": [
+    {
+     "text": "Get a puppy",
+     "result": "You came home with a puppy. {child} screamed with joy.",
+     "effects": {
+      "money": -400,
+      "relationship": {
+       "child": 12
+      },
+      "stats": {
+       "mood": 5
+      },
+      "addPet": "dog"
+     }
+    },
+    {
+     "text": "Say no",
+     "result": "{child} sulked for a week.",
+     "effects": {
+      "relationship": {
+       "child": -6
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,547 @@
+{
+ "events": [
+  {
+   "id": "c_first_word",
+   "text": "You said your first word: \"no.\" Your parents were thrilled anyway.",
+   "minAge": 1,
+   "maxAge": 2,
+   "once": true,
+   "effects": {
+    "relationship": {
+     "parents": 3
+    },
+    "stats": {
+     "smarts": 2
+    }
+   }
+  },
+  {
+   "id": "c_first_steps",
+   "text": "You took your first wobbly steps across the living room.",
+   "minAge": 1,
+   "maxAge": 1,
+   "once": true,
+   "effects": {
+    "stats": {
+     "health": 2,
+     "mood": 3
+    }
+   }
+  },
+  {
+   "id": "c_ate_crayon",
+   "text": "You ate a blue crayon. Your tongue was blue for a day.",
+   "minAge": 1,
+   "maxAge": 4,
+   "effects": {
+    "stats": {
+     "health": -1,
+     "mood": 2
+    }
+   }
+  },
+  {
+   "id": "c_tantrum",
+   "text": "You threw an epic tantrum in the cereal aisle.",
+   "minAge": 2,
+   "maxAge": 5,
+   "effects": {
+    "relationship": {
+     "parent": -3
+    },
+    "stats": {
+     "mood": -2
+    }
+   }
+  },
+  {
+   "id": "c_imaginary_friend",
+   "text": "You invented an imaginary friend named Captain Pickles.",
+   "minAge": 3,
+   "maxAge": 6,
+   "once": true,
+   "effects": {
+    "stats": {
+     "mood": 4,
+     "smarts": 1
+    }
+   }
+  },
+  {
+   "id": "c_lost_tooth",
+   "text": "You lost your first tooth and found a coin under your pillow.",
+   "minAge": 5,
+   "maxAge": 7,
+   "once": true,
+   "effects": {
+    "money": 1,
+    "stats": {
+     "mood": 4
+    }
+   }
+  },
+  {
+   "id": "c_new_sibling",
+   "text": "Your mom {mother} had a baby! You have a new little sibling.",
+   "minAge": 2,
+   "maxAge": 12,
+   "weight": 0.35,
+   "effects": {
+    "addSibling": true,
+    "stats": {
+     "mood": 3
+    }
+   }
+  },
+  {
+   "id": "c_sibling_fight",
+   "text": "You and {sibling} fought over the TV remote.",
+   "minAge": 3,
+   "maxAge": 12,
+   "effects": {
+    "relationship": {
+     "sibling": -5
+    },
+    "stats": {
+     "mood": -2
+    }
+   }
+  },
+  {
+   "id": "c_sibling_fort",
+   "text": "You and {sibling} built a blanket fort that took over the living room.",
+   "minAge": 3,
+   "maxAge": 12,
+   "effects": {
+    "relationship": {
+     "sibling": 6
+    },
+    "stats": {
+     "mood": 4
+    }
+   }
+  },
+  {
+   "id": "c_birthday_party",
+   "text": "{parent} threw you a birthday party with a giant dinosaur cake.",
+   "minAge": 3,
+   "maxAge": 10,
+   "effects": {
+    "relationship": {
+     "parent": 4
+    },
+    "stats": {
+     "mood": 6
+    }
+   }
+  },
+  {
+   "id": "c_chickenpox",
+   "text": "You broke out in itchy spots. Chickenpox!",
+   "minAge": 2,
+   "maxAge": 10,
+   "once": true,
+   "effects": {
+    "stats": {
+     "health": -4,
+     "mood": -4
+    }
+   }
+  },
+  {
+   "id": "c_spelling_bee",
+   "text": "You made it to the final round of the class spelling bee.",
+   "minAge": 7,
+   "maxAge": 12,
+   "requires": {
+    "inSchool": true
+   },
+   "effects": {
+    "grades": 4,
+    "stats": {
+     "smarts": 3,
+     "mood": 3
+    }
+   }
+  },
+  {
+   "id": "c_new_friend_school",
+   "text": "You traded snacks at lunch with a classmate and became friends.",
+   "minAge": 5,
+   "maxAge": 12,
+   "requires": {
+    "inSchool": true
+   },
+   "effects": {
+    "addFriend": true,
+    "stats": {
+     "mood": 4
+    }
+   }
+  },
+  {
+   "id": "c_friend_sleepover",
+   "text": "You had a sleepover at {friend}'s house and stayed up past midnight.",
+   "minAge": 6,
+   "maxAge": 12,
+   "effects": {
+    "relationship": {
+     "friend": 7
+    },
+    "stats": {
+     "mood": 5,
+     "energy": -10
+    }
+   }
+  },
+  {
+   "id": "c_broken_arm",
+   "text": "You fell out of a tree and broke your arm.",
+   "minAge": 4,
+   "maxAge": 12,
+   "weight": 0.6,
+   "effects": {
+    "addCondition": "broken_arm",
+    "stats": {
+     "health": -6,
+     "mood": -4
+    }
+   }
+  },
+  {
+   "id": "c_asthma",
+   "text": "You were diagnosed with asthma after a coughing fit at recess.",
+   "minAge": 3,
+   "maxAge": 12,
+   "weight": 0.3,
+   "once": true,
+   "effects": {
+    "addCondition": "asthma",
+    "stats": {
+     "health": -3
+    }
+   }
+  },
+  {
+   "id": "c_science_fair",
+   "text": "Your baking-soda volcano won second place at the science fair.",
+   "minAge": 8,
+   "maxAge": 12,
+   "requires": {
+    "inSchool": true
+   },
+   "effects": {
+    "grades": 5,
+    "stats": {
+     "smarts": 4,
+     "mood": 4
+    }
+   }
+  },
+  {
+   "id": "c_bully",
+   "text": "A kid at school keeps knocking your lunch tray over.",
+   "minAge": 7,
+   "maxAge": 12,
+   "requires": {
+    "inSchool": true
+   },
+   "choices": [
+    {
+     "text": "Stand up to them",
+     "result": "You stood up to the bully. They backed off.",
+     "effects": {
+      "stats": {
+       "mood": 6,
+       "charm": 2
+      }
+     },
+     "chance": 0.6,
+     "failResult": "You stood up to the bully and got a black eye.",
+     "failEffects": {
+      "stats": {
+       "health": -4,
+       "mood": -4
+      }
+     }
+    },
+    {
+     "text": "Tell a teacher",
+     "result": "You told a teacher, and the bully got detention.",
+     "effects": {
+      "stats": {
+       "mood": 2
+      }
+     }
+    },
+    {
+     "text": "Avoid them",
+     "result": "You started taking the long way home to avoid the bully.",
+     "effects": {
+      "stats": {
+       "mood": -4
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_found_wallet",
+   "text": "You found a wallet on the sidewalk with $40 inside.",
+   "minAge": 6,
+   "maxAge": 12,
+   "choices": [
+    {
+     "text": "Turn it in",
+     "result": "You turned in the wallet. The owner sent you a thank-you card and $20.",
+     "effects": {
+      "money": 20,
+      "stats": {
+       "mood": 5
+      }
+     }
+    },
+    {
+     "text": "Keep the cash",
+     "result": "You kept the $40. It didn't feel great.",
+     "effects": {
+      "money": 40,
+      "stats": {
+       "mood": -2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_pet_puppy",
+   "text": "A neighbor's dog had puppies and they're giving them away.",
+   "minAge": 5,
+   "maxAge": 12,
+   "once": true,
+   "choices": [
+    {
+     "text": "Beg for a puppy",
+     "result": "You begged until your parents caved. You have a puppy!",
+     "effects": {
+      "relationship": {
+       "parents": 2
+      },
+      "stats": {
+       "mood": 10
+      },
+      "addPet": "dog"
+     },
+     "chance": 0.5,
+     "failResult": "Your parents said no puppy. You sulked for a week.",
+     "failEffects": {
+      "stats": {
+       "mood": -5
+      }
+     }
+    },
+    {
+     "text": "Ask for a goldfish instead",
+     "result": "You got a goldfish named Admiral Bubbles.",
+     "effects": {
+      "stats": {
+       "mood": 4
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_piano",
+   "text": "{parent} wants to sign you up for piano lessons.",
+   "minAge": 6,
+   "maxAge": 11,
+   "once": true,
+   "choices": [
+    {
+     "text": "Take lessons",
+     "result": "You started piano lessons and learned three whole songs.",
+     "effects": {
+      "stats": {
+       "smarts": 3,
+       "charm": 2,
+       "energy": -10
+      }
+     }
+    },
+    {
+     "text": "No thanks",
+     "result": "You skipped music lessons. More time for cartoons.",
+     "effects": {
+      "stats": {
+       "mood": 2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_detention",
+   "text": "You got detention for passing notes in class.",
+   "minAge": 7,
+   "maxAge": 12,
+   "requires": {
+    "inSchool": true
+   },
+   "effects": {
+    "grades": -2,
+    "relationship": {
+     "parents": -2
+    },
+    "stats": {
+     "mood": -3
+    }
+   }
+  },
+  {
+   "id": "c_family_trip",
+   "text": "Your family took a road trip to the coast.",
+   "minAge": 3,
+   "maxAge": 12,
+   "effects": {
+    "relationship": {
+     "family": 4
+    },
+    "stats": {
+     "mood": 7
+    }
+   }
+  },
+  {
+   "id": "c_parents_argue",
+   "text": "You heard {mother} and {father} arguing late at night.",
+   "minAge": 4,
+   "maxAge": 12,
+   "effects": {
+    "stats": {
+     "mood": -5
+    }
+   }
+  },
+  {
+   "id": "c_stage_play",
+   "text": "You played a tree in the school play. You were a very convincing tree.",
+   "minAge": 6,
+   "maxAge": 11,
+   "requires": {
+    "inSchool": true
+   },
+   "effects": {
+    "stats": {
+     "charm": 3,
+     "mood": 3
+    }
+   }
+  },
+  {
+   "id": "c_honor_roll",
+   "text": "You made the honor roll.",
+   "minAge": 8,
+   "maxAge": 12,
+   "requires": {
+    "inSchool": true,
+    "minStats": {
+     "smarts": 65
+    }
+   },
+   "effects": {
+    "relationship": {
+     "parents": 4
+    },
+    "stats": {
+     "mood": 5,
+     "smarts": 2
+    }
+   }
+  },
+  {
+   "id": "c_lemonade",
+   "text": "You ran a lemonade stand and cleared a tidy profit.",
+   "minAge": 6,
+   "maxAge": 12,
+   "effects": {
+    "money": 15,
+    "stats": {
+     "mood": 3,
+     "charm": 1
+    }
+   }
+  },
+  {
+   "id": "c_flu_school",
+   "text": "Half your class got the flu, and so did you.",
+   "minAge": 5,
+   "maxAge": 12,
+   "weight": 0.5,
+   "effects": {
+    "addCondition": "flu",
+    "stats": {
+     "health": -3
+    }
+   }
+  },
+  {
+   "id": "c_cheat_test",
+   "text": "The kid next to you has the answers to today's test.",
+   "minAge": 9,
+   "maxAge": 12,
+   "requires": {
+    "inSchool": true
+   },
+   "choices": [
+    {
+     "text": "Copy their answers",
+     "result": "You copied off your neighbor and got an A.",
+     "effects": {
+      "grades": 5,
+      "stats": {
+       "mood": 2
+      }
+     },
+     "chance": 0.65,
+     "failResult": "The teacher caught you copying. Zero on the test.",
+     "failEffects": {
+      "grades": -8,
+      "relationship": {
+       "parents": -6
+      },
+      "stats": {
+       "mood": -5
+      }
+     }
+    },
+    {
+     "text": "Do your best",
+     "result": "You did your best on the test on your own.",
+     "effects": {
+      "grades": 2,
+      "stats": {
+       "smarts": 2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_bike",
+   "text": "{father} taught you to ride a bike without training wheels.",
+   "minAge": 4,
+   "maxAge": 8,
+   "once": true,
+   "effects": {
+    "relationship": {
+     "father": 5
+    },
+    "stats": {
+     "mood": 5,
+     "health": 1
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,546 @@
+{
+ "events": [
+  {
+   "id": "t_voice_crack",
+   "text": "Your voice cracked during a class presentation. Everyone noticed.",
+   "minAge": 13,
+   "maxAge": 15,
+   "effects": {
+    "stats": {
+     "mood": -4,
+     "charm": -1
+    }
+   }
+  },
+  {
+   "id": "t_acne",
+   "text": "You woke up with a constellation of pimples.",
+   "minAge": 13,
+   "maxAge": 17,
+   "weight": 0.6,
+   "effects": {
+    "addCondition": "acne",
+    "stats": {
+     "mood": -3,
+     "charm": -2
+    }
+   }
+  },
+  {
+   "id": "t_growth_spurt",
+   "text": "You shot up four inches this year. None of your pants fit.",
+   "minAge": 13,
+   "maxAge": 15,
+   "once": true,
+   "effects": {
+    "stats": {
+     "health": 3,
+     "charm": 2
+    }
+   }
+  },
+  {
+   "id": "t_crush",
+   "text": "You developed a massive crush on someone in your history class.",
+   "minAge": 13,
+   "maxAge": 17,
+   "effects": {
+    "stats": {
+     "mood": 3,
+     "energy": -5
+    }
+   }
+  },
+  {
+   "id": "t_school_dance",
+   "text": "A classmate asked you to the school dance.",
+   "minAge": 14,
+   "maxAge": 17,
+   "requires": {
+    "inSchool": true
+   },
+   "choices": [
+    {
+     "text": "Say yes",
+     "result": "You went to the dance and had a great time.",
+     "effects": {
+      "stats": {
+       "mood": 7,
+       "charm": 3
+      }
+     }
+    },
+    {
+     "text": "Go with friends instead",
+     "result": "You went to the dance with your friends and danced badly on purpose.",
+     "effects": {
+      "stats": {
+       "mood": 5
+      }
+     }
+    },
+    {
+     "text": "Skip it",
+     "result": "You skipped the dance and played video games.",
+     "effects": {
+      "stats": {
+       "mood": -1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "t_party",
+   "text": "You got invited to a party while {parent} is out of town.",
+   "minAge": 15,
+   "maxAge": 17,
+   "choices": [
+    {
+     "text": "Go to the party",
+     "result": "You went to the party and had a blast.",
+     "effects": {
+      "stats": {
+       "mood": 8,
+       "charm": 2
+      }
+     },
+     "chance": 0.7,
+     "failResult": "The party got busted and {parent} found out.",
+     "failEffects": {
+      "relationship": {
+       "parents": -10
+      },
+      "stats": {
+       "mood": -6
+      }
+     }
+    },
+    {
+     "text": "Stay home",
+     "result": "You skipped the party and stayed home. Probably smart.",
+     "effects": {
+      "stats": {
+       "smarts": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "t_learners_permit",
+   "text": "You got your learner's permit and nearly hit a mailbox.",
+   "minAge": 15,
+   "maxAge": 16,
+   "once": true,
+   "effects": {
+    "stats": {
+     "mood": 4
+    }
+   }
+  },
+  {
+   "id": "t_drivers_test",
+   "text": "It's the day of your driving test.",
+   "minAge": 16,
+   "maxAge": 17,
+   "once": true,
+   "choices": [
+    {
+     "text": "Take the test",
+     "result": "You passed your driving test!",
+     "effects": {
+      "stats": {
+       "mood": 8
+      },
+      "license": true
+     },
+     "chance": 0.7,
+     "failResult": "You failed your driving test after a rough parallel park.",
+     "failEffects": {
+      "stats": {
+       "mood": -5
+      }
+     }
+    },
+    {
+     "text": "Wait another year",
+     "result": "You decided you're not ready to drive yet.",
+     "effects": {
+      "stats": {
+       "mood": -1
+      }
+     }
+    }
+   ],
+   "requires": {
+    "license": false
+   }
+  },
+  {
+   "id": "t_sports_team",
+   "text": "The coach asked if you want to try out for the team.",
+   "minAge": 13,
+   "maxAge": 17,
+   "requires": {
+    "inSchool": true
+   },
+   "choices": [
+    {
+     "text": "Try out",
+     "result": "You tried out and made the team!",
+     "effects": {
+      "stats": {
+       "health": 5,
+       "charm": 3,
+       "mood": 6,
+       "energy": -10
+      }
+     },
+     "chance": 0.6,
+     "failResult": "You tried out but got cut from the team.",
+     "failEffects": {
+      "stats": {
+       "mood": -5
+      }
+     }
+    },
+    {
+     "text": "Not my thing",
+     "result": "You passed on trying out for the team."
+    }
+   ]
+  },
+  {
+   "id": "t_band",
+   "text": "You and {friend} started a garage band. It's mostly noise.",
+   "minAge": 13,
+   "maxAge": 17,
+   "effects": {
+    "relationship": {
+     "friend": 6
+    },
+    "stats": {
+     "mood": 5,
+     "charm": 2
+    }
+   }
+  },
+  {
+   "id": "t_social_media",
+   "text": "A post of yours went viral at school.",
+   "minAge": 13,
+   "maxAge": 17,
+   "effects": {
+    "stats": {
+     "charm": 3,
+     "mood": 4
+    }
+   }
+  },
+  {
+   "id": "t_embarrassing_photo",
+   "text": "{parent} showed your baby photos to your friends.",
+   "minAge": 13,
+   "maxAge": 17,
+   "effects": {
+    "relationship": {
+     "parent": -4
+    },
+    "stats": {
+     "mood": -4
+    }
+   }
+  },
+  {
+   "id": "t_curfew",
+   "text": "{parent} grounded you for breaking curfew.",
+   "minAge": 13,
+   "maxAge": 17,
+   "effects": {
+    "relationship": {
+     "parent": -5
+    },
+    "stats": {
+     "mood": -4
+    }
+   }
+  },
+  {
+   "id": "t_test_scores",
+   "text": "You crushed your college entrance exam.",
+   "minAge": 16,
+   "maxAge": 17,
+   "once": true,
+   "requires": {
+    "inSchool": true,
+    "minStats": {
+     "smarts": 70
+    }
+   },
+   "effects": {
+    "grades": 5,
+    "stats": {
+     "smarts": 3,
+     "mood": 6
+    }
+   }
+  },
+  {
+   "id": "t_failed_class",
+   "text": "You failed algebra and have to take summer school.",
+   "minAge": 13,
+   "maxAge": 17,
+   "requires": {
+    "inSchool": true,
+    "maxStats": {
+     "smarts": 45
+    }
+   },
+   "effects": {
+    "grades": -6,
+    "stats": {
+     "mood": -5
+    }
+   }
+  },
+  {
+   "id": "t_vaping",
+   "text": "Some kids behind the gym offered you a vape.",
+   "minAge": 13,
+   "maxAge": 17,
+   "choices": [
+    {
+     "text": "Try it",
+     "result": "You tried it, coughed a lot, and felt sick.",
+     "effects": {
+      "stats": {
+       "health": -3,
+       "mood": -1
+      }
+     }
+    },
+    {
+     "text": "Say no",
+     "result": "You said no and walked away.",
+     "effects": {
+      "stats": {
+       "health": 1,
+       "charm": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "t_friend_drama",
+   "text": "You and {friend} stopped talking over a misunderstanding.",
+   "minAge": 13,
+   "maxAge": 17,
+   "effects": {
+    "relationship": {
+     "friend": -15
+    },
+    "stats": {
+     "mood": -4
+    }
+   }
+  },
+  {
+   "id": "t_new_friend",
+   "text": "You joined a club and met someone who shares your weird sense of humor.",
+   "minAge": 13,
+   "maxAge": 17,
+   "effects": {
+    "addFriend": true,
+    "stats": {
+     "mood": 5
+    }
+   }
+  },
+  {
+   "id": "t_sibling_borrow",
+   "text": "{sibling} borrowed your favorite hoodie without asking.",
+   "minAge": 13,
+   "maxAge": 17,
+   "effects": {
+    "relationship": {
+     "sibling": -4
+    },
+    "stats": {
+     "mood": -2
+    }
+   }
+  },
+  {
+   "id": "t_mono",
+   "text": "You caught mono and missed two weeks of school.",
+   "minAge": 14,
+   "maxAge": 17,
+   "weight": 0.4,
+   "effects": {
+    "grades": -5,
+    "stats": {
+     "health": -6,
+     "energy": -20
+    }
+   }
+  },
+  {
+   "id": "t_debate",
+   "text": "You won the regional debate tournament.",
+   "minAge": 14,
+   "maxAge": 17,
+   "requires": {
+    "inSchool": true,
+    "minStats": {
+     "smarts": 60
+    }
+   },
+   "effects": {
+    "grades": 3,
+    "stats": {
+     "smarts": 3,
+     "charm": 3,
+     "mood": 5
+    }
+   }
+  },
+  {
+   "id": "t_teacher_mentor",
+   "text": "A teacher told you that you have real potential.",
+   "minAge": 13,
+   "maxAge": 17,
+   "requires": {
+    "inSchool": true
+   },
+   "effects": {
+    "grades": 3,
+    "stats": {
+     "mood": 5,
+     "smarts": 2
+    }
+   }
+  },
+  {
+   "id": "t_cheat_exam",
+   "text": "Someone is selling the answers to the final exam.",
+   "minAge": 14,
+   "maxAge": 17,
+   "requires": {
+    "inSchool": true,
+    "minMoney": 20
+   },
+   "choices": [
+    {
+     "text": "Buy them ($20)",
+     "result": "You bought the answers and aced the final.",
+     "effects": {
+      "grades": 8,
+      "money": -20,
+      "stats": {
+       "mood": 2
+      }
+     },
+     "chance": 0.7,
+     "failResult": "The answers were fake, and you were caught with them.",
+     "failEffects": {
+      "grades": -10,
+      "money": -20,
+      "relationship": {
+       "parents": -8
+      },
+      "stats": {
+       "mood": -6
+      }
+     }
+    },
+    {
+     "text": "Study instead",
+     "result": "You studied the old-fashioned way.",
+     "effects": {
+      "grades": 3,
+      "stats": {
+       "smarts": 2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "t_lost_phone",
+   "text": "You left your phone on the bus. Gone forever.",
+   "minAge": 13,
+   "maxAge": 17,
+   "effects": {
+    "stats": {
+     "mood": -4
+    }
+   }
+  },
+  {
+   "id": "t_volunteer",
+   "text": "You volunteered at an animal shelter on weekends.",
+   "minAge": 13,
+   "maxAge": 17,
+   "effects": {
+    "stats": {
+     "mood": 5,
+     "charm": 2
+    }
+   }
+  },
+  {
+   "id": "t_sneak_out",
+   "text": "{friend} wants you to sneak out at midnight to see the meteor shower.",
+   "minAge": 13,
+   "maxAge": 17,
+   "choices": [
+    {
+     "text": "Sneak out",
+     "result": "You watched shooting stars with {friend}. Totally worth it.",
+     "effects": {
+      "relationship": {
+       "friend": 8
+      },
+      "stats": {
+       "mood": 8
+      }
+     },
+     "chance": 0.75,
+     "failResult": "{parent} caught you climbing back in the window.",
+     "failEffects": {
+      "relationship": {
+       "parents": -8
+      },
+      "stats": {
+       "mood": -4
+      }
+     }
+    },
+    {
+     "text": "Stay in bed",
+     "result": "You told {friend} you'd see the photos tomorrow.",
+     "effects": {
+      "relationship": {
+       "friend": -3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "t_first_kiss",
+   "text": "You had your first kiss behind the bleachers.",
+   "minAge": 13,
+   "maxAge": 17,
+   "once": true,
+   "effects": {
+    "stats": {
+     "mood": 8,
+     "charm": 2
+    }
+   }
+  }
+ ]
+}

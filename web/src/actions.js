@@ -1,0 +1,388 @@
+// ---------- Player actions ----------
+// Every action returns {m: message, ok}. ok=false means nothing happened.
+const R=(m,ok=true)=>({m,ok});
+const TIRED="You're too tired. Age up to recharge your energy.";
+function act(energy,fn){const c=C();
+ if(!c.alive)return R("You're no longer with us.",false);
+ if(S.pending)return R("Decide on the event first.",false);
+ if(energy&&c.st.energy<energy)return R(TIRED,false);
+ const before=clone(c);const r=fn();
+ if(r.ok){if(energy)add("energy",-energy);write(r.m,diff(before,C()));S.peak=Math.max(S.peak,C().money)}
+ return r}
+const glow=n=>{C().glow=Math.min(15,C().glow+n)};
+const calm=n=>{C().calm=Math.min(25,C().calm+n)};
+
+// ----- Body & mind -----
+function gym(){const c=C(),a=c.age;
+ const risk=.02+(a>50?.03:0)+(c.fit<30?.02:0);
+ if(ch(risk)){const id=a<40?pick(["broken_arm","broken_leg"]):"back_pain";if(!hasCond(id)){c.conds.push(id);add("health",-4);return R(a<13?"You fell off the monkey bars and got hurt.":"You pushed too hard working out and hurt yourself.")}}
+ const gain=c.fit<40?ri(3,6):c.fit<70?ri(2,4):ri(1,2);
+ add("fitness",gain);add("health",ri(1,3));glow(2);calm(4);
+ return R(pick(a<13?["You ran around outside until the streetlights came on.","You climbed every tree in the park.","You raced the neighborhood kids on your bike."]:a<60?["You crushed a workout at the gym.","You lifted weights and felt strong.","You tried a spin class and survived."]:["You took a brisk walk around the block.","You went to a gentle aqua aerobics class."]))}
+function run(){const c=C();if(c.st.health<30)return R("You're not well enough to go running.",false);
+ add("fitness",ri(2,4));calm(6);glow(1);if(c.habits.smoke&&ch(.5)){add("health",-1);return R("You went for a run and spent half of it coughing. The cigarettes aren't helping.")}
+ return R(pick(["You went for a long run at sunrise.","You ran five miles without stopping.","You jogged around the park listening to podcasts."]))}
+function meditate(){calm(ri(10,16));glow(2);add("mood",ri(1,3));return R(pick(["You meditated for an hour and felt your shoulders drop.","You went to a yoga class and stretched out the stress.","You sat quietly by the water and cleared your head."]))}
+function rest(){const c=C();if(c.yr.rested)return R("You've already taken it easy this year.",false);c.yr.rested=true;
+ add("energy",15);calm(6);return R("You took a lazy weekend off. No plans, no alarms.")}
+function doctor(){const c=C();
+ if(c.age>=18){const cost=ri(150,300);if(c.money<cost)return R("You can't afford a doctor visit (about $300).",false);c.money-=cost}
+ add("health",ri(2,5));const cured=[],still=[];
+ c.conds=c.conds.filter(id=>{const k=CONDS[id];if(ch(k.dc)){cured.push(k.name.toLowerCase());return false}still.push(k.name.toLowerCase());return true});
+ let m=c.age<18?"You went to the doctor.":"You saw a doctor.";
+ if(cured.length)m+=` They treated your ${list(cured)}.`;if(still.length)m+=` Your ${list(still)} didn't respond to treatment.`;
+ if(!cured.length&&!still.length){const R2=diseaseRisks(),warn=[];
+  if(c.habits.smoke)warn.push("quit smoking");if(c.habits.diet==="junk")warn.push("eat better");if(c.habits.exercise==="none"&&c.age>=18)warn.push("exercise more");if(c.habits.drink==="heavy")warn.push("cut back on drinking");if(c.stress>60)warn.push("reduce your stress");
+  m+=warn.length?` Clean bill of health for now, but they told you to ${list(warn)}.`:" Clean bill of health!"}
+ return R(m)}
+function therapy(){const c=C(),cost=c.age<18?0:150;if(c.money<cost)return R("A therapy session costs $150.",false);c.money-=cost;
+ calm(12);add("mood",ri(3,7));let m=c.age<18?"You talked things through with the school counselor.":"You spent an hour with a therapist.";
+ for(const id of ["depression","anxiety"])if(hasCond(id)&&ch(.25)){c.conds=c.conds.filter(x=>x!==id);m+=` Your ${CONDS[id].name.toLowerCase()} is finally lifting.`}
+ if(c.addict.alcohol>40||c.addict.gambling>40)m+=" You talked about your habits.";
+ return R(m)}
+function surgery(){const c=C();if(c.age<18)return R("You must be 18.",false);if(c.money<8000)return R("Cosmetic surgery costs $8,000.",false);
+ c.money-=8000;if(ch(.08)){c.surgery=Math.max(0,c.surgery-6);add("charm",-8);add("health",-5);return R("Your cosmetic surgery went badly wrong. You look worse, and it hurt.")}
+ const g=ri(6,14);c.surgery+=g;add("charm",tr(g/2));glow(3);return R("You had cosmetic surgery. You love the results.")}
+function rehab(){const c=C(),ad=c.addict;const worst=Object.entries(ad).sort((x,y)=>y[1]-x[1])[0];
+ if(worst[1]<30)return R("You don't need rehab.",false);if(c.money<6000&&c.age>=18)return R("Rehab costs $6,000.",false);
+ if(c.age>=18)c.money-=6000;
+ const p=.75-worst[1]/300;const name={nicotine:"smoking",alcohol:"drinking",gambling:"gambling"}[worst[0]];
+ if(ch(p)){ad[worst[0]]=10;if(worst[0]==="nicotine")c.habits.smoke=false;if(worst[0]==="alcohol")c.habits.drink="none";add("health",5);glow(5);return R(`You completed rehab for ${name}. You feel like a new person.`)}
+ ad[worst[0]]=Math.max(0,ad[worst[0]]-15);return R(`You went to rehab for ${name}, but checked yourself out early.`)}
+
+// ----- Fun -----
+function goOut(){const c=C(),a=c.age;
+ if(a>=18){const cost=ri(40,120);if(c.money<cost)return R("You can't afford a night out right now.",false);c.money-=cost}
+ add("mood",ri(3,6));glow(2);calm(3);
+ if(ch(.25)){const f=addFriend();if(f)return R(a<13?`You played tag at the park and made a new friend, ${f.first}.`:`You went out and hit it off with ${f.first}. New friend!`)}
+ return R(pick(a<13?["You built a pillow fort with the kids next door.","You had a water balloon fight."]:a<18?["You hung out at the mall with friends.","You went to a movie with friends."]:["You went out dancing.","You tried a new restaurant downtown.","You went to a trivia night and lost spectacularly."]))}
+function party(){const c=C(),a=c.age;
+ if(a>=18){if(c.money<60)return R("You can't afford to party right now.",false);c.money-=ri(30,60)}
+ add("mood",ri(5,9));glow(3);
+ const drinks=c.habits.drink!=="none"||a>=15&&ch(.5);
+ if(drinks&&a>=13)c.addict.alcohol=clamp(c.addict.alcohol+3);
+ if(a<18&&drinks&&ch(.12)){parents().forEach(p=>closer(p.id,-10));return R("You went to a wild party and got caught drinking underage. Your parents were furious.")}
+ if(drinks&&ch(.1)){add("health",-3);return R("You partied way too hard. The hangover lasted two days.")}
+ if(!partner()&&a>=15&&ch(.12+c.st.charm/400)){const p=mkPartner(null);c.people.push(p);return R(`You met ${p.first} at a party and started dating!`)}
+ return R(pick(["You partied until sunrise.","You danced on a table at a house party.","You went to a rooftop party and watched the city lights."]))}
+function movies(){const c=C();if(c.age>=18&&c.money<20)return R("You can't afford a movie ticket.",false);if(c.age>=18)c.money-=15;
+ add("mood",ri(2,4));calm(3);return R(pick(["You saw a blockbuster and loved every explosion.","You watched an indie film and pretended to understand it.","You cried at a romantic comedy."]))}
+function concert(){const c=C();if(c.money<80)return R("Concert tickets cost $80.",false);c.money-=80;add("mood",ri(5,8));glow(3);calm(5);
+ return R(pick(["You screamed every lyric at a sold-out concert.","You saw your favorite band live and lost your voice.","You went to an outdoor music festival."]))}
+function volunteer(){const c=C();add("karma",ri(4,8));add("mood",ri(2,4));glow(2);if(ch(.3))add("charm",1);
+ return R(pick(["You volunteered at a soup kitchen.","You spent a weekend cleaning up the beach.","You helped build a house for a family in need.","You read to kids at the library."]))}
+function hobby(k){const c=C(),H=HOBBIES[k];if(!H)return R("Pick a hobby.",false);
+ const talent=k==="coding"||k==="writing"?c.st.smarts:k==="sports"?c.fit:k==="music"?(c.st.smarts+c.st.charm)/2:60;
+ const gain=Math.max(2,Math.round(4+talent/15-c.skills[k]/20+ri(-1,2)));c.skills[k]=Math.min(100,c.skills[k]+gain);
+ add("mood",H.mood||1);calm(5);if(H.charm&&ch(.4))add("charm",H.charm);if(H.learn)c.learn=Math.min(40,c.learn+H.learn);if(H.fitness)add("fitness",H.fitness);if(H.health)add("health",H.health);
+ let m=pick(H.lines);const s=c.skills[k];
+ if(s>=80&&ch(.2))m+=` People say you're genuinely gifted at ${H.name.toLowerCase()}.`;
+ return R(m+` (${H.name} skill ${s})`)}
+function vacation(k){const c=C(),T=TRIPS[k];if(!T)return R("Pick a trip.",false);if(c.age<18)return R("You'll need to be 18 to plan your own trips.",false);
+ if(c.money<T.cost)return R(`This trip costs ${money(T.cost)}.`,false);c.money-=T.cost;
+ add("mood",T.mood);calm(T.stress);glow(5);if(T.charm)add("charm",T.charm);if(T.learn)c.learn=Math.min(40,c.learn+T.learn);if(T.fitness)add("fitness",T.fitness);
+ if(T.risk&&ch(T.risk)){const id=k==="ski"?"broken_leg":"flu";if(!hasCond(id))c.conds.push(id);return R(k==="ski"?"You went skiing and broke your leg on the first day.":"You went backpacking and came home with a nasty bug.")}
+ if(!partner()&&ch(.1)){const p=mkPartner(null);c.people.push(p);return R(T.text+` You also met ${p.first} and started a long-distance romance.`)}
+ return R(T.text)}
+function casino(bet){const c=C();if(bet!=="all"&&!(+bet>0))return R("Pick a bet.",false);if(c.age<18)return R("You must be 18 to gamble.",false);bet=bet==="all"?Math.max(0,c.money):+bet;
+ if(!bet||c.money<bet)return R("You don't have that much cash.",false);
+ c.addict.gambling=clamp(c.addict.gambling+(bet>=c.money*.5?12:6));
+ const win=ch(.46);c.money+=win?bet:-bet;add("mood",win?4:-4);
+ if(c.addict.gambling>60)add("stress",5);
+ return R(win?`You bet ${money(bet)} at blackjack and won!`:`You bet ${money(bet)} at blackjack and lost it all.`)}
+function lottery(){const c=C();if(c.age<18)return R("You must be 18 to buy lottery tickets.",false);if(c.money<10)return R("A ticket costs $10.",false);if(c.yr.lottery>=5)return R("You've bought enough tickets this year.",false);
+ c.yr.lottery++;c.money-=10;c.addict.gambling=clamp(c.addict.gambling+1);
+ if(ch(1/500000)){const j=ri(5,60)*1e6;c.money+=j;add("mood",30);return R(`You won the lottery jackpot: ${money(j)}!`)}
+ if(ch(1/60)){const w=ri(20,800);c.money+=w;add("mood",4);return R(`Your lottery ticket won ${money(w)}.`)}
+ return R("You bought a lottery ticket. Not a winner.")}
+function adoptPet(sp){const c=C(),P=PETS[sp];if(!P)return R("Pick a pet.",false);if(pets().length>=4)return R("You have enough pets.",false);
+ if(c.age<18){const par=parents();const best=par.length?Math.max(...par.map(p=>p.close)):0;if(!ch(best/130)){par.forEach(p=>closer(p.id,-2));return R(`You begged for a ${sp}. Your parents said no.`)}}
+ else{if(c.money<P.cost)return R(`Adopting a ${sp} costs ${money(P.cost)}.`,false);c.money-=P.cost}
+ const p=mkPet(sp);c.people.push(p);glow(4);return R(`You adopted a ${sp} and named ${p.g==="male"?"him":"her"} ${p.first}!`)}
+function shopping(){const c=C();if(c.age<13)return R("You're too young to go shopping alone.",false);const cost=c.age<18?50:500;if(c.money<cost)return R(`You need ${money(cost)} for a shopping trip.`,false);
+ c.money-=cost;add("mood",ri(3,6));glow(2);return R(pick(["You went on a shopping spree and bought things you don't need.","You treated yourself to a whole new wardrobe.","You bought a gadget you'd been eyeing for months."]))}
+
+// ----- Lifestyle -----
+function setHabit(k,v){const c=C(),h=c.habits;const OK={diet:DIETS,exercise:EXERCISE,sleep:SLEEP,drink:DRINK,smoke:{yes:1,no:1}};if(!OK[k]||!(v in OK[k]))return R("Pick an option.",false);if(c.age<12)return R("Your parents decide that for now.",false);
+ if(k==="smoke"){if(v==="yes"){if(h.smoke)return R("You already smoke.",false);if(c.age<13)return R("You're too young.",false);h.smoke=true;c.addict.nicotine=clamp(c.addict.nicotine+10);return R("You started smoking.")}
+  if(!h.smoke)return R("You don't smoke.",false);
+  const p=Math.max(.08,1-c.addict.nicotine/110);
+  if(ch(p)){h.smoke=false;return R(c.addict.nicotine>50?"You quit smoking cold turkey. The cravings are brutal, but you did it.":"You quit smoking.")}
+  add("mood",-3);return R("You tried to quit smoking but caved within a week.")}
+ if(k==="drink"){if(v===h.drink)return R("That's already your habit.",false);if(c.age<15&&v!=="none")return R("You're too young to drink.",false);
+  if(h.drink==="heavy"&&v!=="heavy"&&c.addict.alcohol>40&&!ch(1-c.addict.alcohol/120)){add("mood",-3);return R("You tried to cut back on drinking but couldn't stick with it.")}
+  h.drink=v;return R({none:"You stopped drinking.",social:"You decided to drink only socially.",heavy:"You started drinking heavily."}[v])}
+ if(k==="diet"){if(v===h.diet)return R("That's already your diet.",false);h.diet=v;return R({junk:"You switched to fast food and frozen pizza.",normal:"You went back to eating normally.",healthy:"You started eating healthy: vegetables, whole grains, fewer snacks."}[v])}
+ if(k==="exercise"){if(v===h.exercise)return R("That's already your routine.",false);h.exercise=v;return R({none:"You stopped exercising.",light:"You started a light exercise routine.",regular:"You committed to working out a few times a week.",intense:"You started training intensely almost every day."}[v])}
+ if(k==="sleep"){if(v===h.sleep)return R("That's already how you sleep.",false);h.sleep=v;return R(v==="short"?"You started cutting sleep to get more done.":"You started getting a full night's sleep.")}
+ return R("Unknown habit.",false)}
+
+// ----- Money & stuff -----
+function rentHome(type){const c=C(),H=HOMES[type];if(!H)return R("Pick a place.",false);if(c.age<18)return R("You need to be 18 to rent a place.",false);if(H.kind!=="rent")return R("That's not for rent.",false);
+ if(c.home.type===type)return R("You already live there.",false);const deposit=Math.round(H.rent/6);if(c.money<deposit)return R(`You need ${money(deposit)} for the deposit.`,false);
+ if(homeInfo().kind==="own")return R("Sell your home first.",false);
+ c.money-=deposit;c.home={type,value:0,mortgage:0,pay:0};glow(3);return R(`You moved into a ${H.name.toLowerCase()} (${money(H.rent)} a year).`)}
+function buyHome(type,cash){const c=C(),H=HOMES[type];if(!H)return R("Pick a home.",false);if(c.age<18)return R("You need to be 18 to buy a home.",false);if(H.kind!=="own")return R("That's not for sale.",false);
+ if(homeInfo().kind==="own")return R("Sell your current home first.",false);
+ const price=Math.round(H.price*(.9+rnd()*.2));
+ if(cash){if(c.money<price)return R(`You need ${money(price)} in cash.`,false);c.money-=price;c.home={type,value:price,mortgage:0,pay:0};glow(6);return R(`You bought a ${H.name.toLowerCase()} outright for ${money(price)}.`)}
+ const down=Math.round(price*.2),loan=price-down,pay=Math.round(loan*.0726);
+ const income=(c.job?c.job.salary:0)+(ppl("spouse")[0]?.income||0)*.5;
+ if(c.money<down)return R(`You need ${money(down)} for the down payment.`,false);
+ if(income<pay*2.5)return R(`The bank wants an income of at least ${money(pay*2.5)} to approve this mortgage.`,false);
+ c.money-=down;c.home={type,value:price,mortgage:loan,pay};glow(6);return R(`You bought a ${H.name.toLowerCase()} for ${money(price)} with a mortgage. Payments are ${money(pay)} a year.`)}
+function sellHome(){const c=C();if(homeInfo().kind!=="own")return R("You don't own a home.",false);const eq=homeEquity(),name=homeInfo().name.toLowerCase();
+ c.money+=eq;c.home={type:canGoHome()?"parents":"studio",value:0,mortgage:0,pay:0};return R(`You sold your ${name} and walked away with ${money(eq)}. You moved into a ${homeInfo().name.toLowerCase()} for now.`)}
+function moveHome(){const c=C();if(c.age<18)return R("You live with your family.",false);if(homeInfo().kind==="parents")return R("You already live with family.",false);
+ if(!canGoHome())return R("Your family won't take you in right now.",false);if(homeInfo().kind==="own")return R("Sell your home first.",false);
+ c.home={type:"parents",value:0,mortgage:0,pay:0};return R("You moved back in with family to save money.")}
+function buyCar(id){const c=C(),K=CARS[id];if(!K)return R("Pick a car.",false);if(c.age<16)return R("You're too young to own a car.",false);if(!c.license)return R("You need a driver's license first.",false);
+ if(c.money<K.price)return R(`You need ${money(K.price)}.`,false);const trade=c.car?c.car.value:0;c.money-=K.price-trade;c.car={id,value:K.price};glow(4);
+ return R(trade?`You traded in your old car and bought a ${K.name.toLowerCase()}.`:`You bought a ${K.name.toLowerCase()}!`)}
+function sellCar(){const c=C();if(!c.car)return R("You don't have a car.",false);const v=c.car.value,n=CARS[c.car.id].name.toLowerCase();c.money+=v;c.car=null;return R(`You sold your ${n} for ${money(v)}.`)}
+function drivingTest(){const c=C();if(c.age<16)return R("You must be 16.",false);if(c.license)return R("You already have a license.",false);if(c.money<50&&c.age>=18)return R("The test costs $50.",false);
+ if(c.age>=18)c.money-=50;if(ch(.5+c.st.smarts/250)){c.license=true;glow(3);return R("You passed your driving test!")}
+ add("mood",-3);return R(pick(["You failed your driving test. You rolled through a stop sign.","You failed your driving test after a disastrous parallel park."]))}
+function invest(amt){const c=C();if(amt!=="all"&&!(+amt>0))return R("Pick an amount.",false);if(c.age<18)return R("You must be 18 to invest.",false);amt=amt==="all"?Math.max(0,c.money-2000):+amt;
+ if(amt<=0||c.money<amt)return R("You don't have that much cash to invest.",false);c.money-=amt;c.invest+=amt;return R(`You put ${money(amt)} into an index fund.`)}
+function withdraw(){const c=C();if(c.invest<=0)return R("You have nothing invested.",false);const v=Math.round(c.invest);c.money+=v;c.invest=0;return R(`You cashed out ${money(v)} from your investments.`)}
+function moveCity(city){const c=C();if(!CITIES.includes(city))return R("Pick a city.",false);if(c.age<18)return R("You can't move on your own yet.",false);if(city===c.city)return R("You already live there.",false);if(c.money<3000)return R("Moving costs about $3,000.",false);
+ if(homeInfo().kind==="own")return R("Sell your home first.",false);
+ c.money-=3000;c.city=city;for(const p of ppl("friend"))p.close=clamp(p.close-20);for(const p of parents())p.close=clamp(p.close-5);
+ if(homeInfo().kind==="parents")c.home={type:"studio",value:0,mortgage:0,pay:0};
+ glow(3);return R(`You packed up and moved to ${city}. Your friends back home will miss you.`)}
+
+// ----- Crime & justice -----
+function crime(id){const c=C(),K=CRIMES.find(x=>x.id===id);if(!K)return R("Pick a crime.",false);if(c.age<K.minAge)return R("You're too young for that.",false);
+ let pc=K.catch-(c.st.smarts-50)/(K.smartsHelps?250:500)+.04*c.record-(c.fit-50)/800;pc=Math.min(.85,Math.max(.08,pc));
+ const verb=pick(K.verbs);add("karma",-6);
+ if(ch(pc)){c.caught++;add("mood",-ri(5,10));add("stress",15);
+  if(c.age<13){parents().forEach(p=>closer(p.id,-12));return R(`You tried to ${verb} and got caught. Your parents had to come get you.`)}
+  if(c.age<18){c.record++;parents().forEach(p=>closer(p.id,-15));
+   if(K.years[1]>=2&&ch(.6)){const y=ri(1,2);sendToPrison(y,"juvenile "+K.charge);return R(`You tried to ${verb} and got caught. The judge sent you to juvenile detention.`)}
+   return R(`You tried to ${verb} and got caught. You got probation and community service.`)}
+  c.record++;
+  if(K.years[1]===0||(K.years[0]===0&&c.record<=1)){const fine=ri(200,1500);c.money-=fine;return R(`You tried to ${verb} and got caught. You were fined ${money(fine)}.`)}
+  startTrial(K.charge,K.years,`You tried to ${verb} and got arrested.`);return R(`You tried to ${verb} and got arrested.`)}
+ const take=ri(K.take[0],K.take[1]);c.money+=take;add("mood",ri(0,3));
+ return R(`You managed to ${verb} and got away with ${money(take)}.`)}
+function startTrial(crimeName,years,text){const c=C(),lawyer=Math.max(15000,tr(c.money*.1));
+ S.pending={kind:"trial",text:text+" Your case is going to court. How do you plead?",crime:crimeName,years,lawyer,
+  choices:[{i:0,text:"Plead guilty for a lighter sentence",ok:true},{i:1,text:"Fight it with a public defender",ok:true},{i:2,text:`Hire a top lawyer (${money(lawyer)})`,ok:c.money>=lawyer}]}}
+function resolveTrial(p,i){const c=C(),[lo,hi]=p.years;const base=ri(Math.max(1,lo),Math.max(1,hi));
+ if(i===0){const y=Math.max(lo?1:0,Math.round(base*.6));write("You pleaded guilty.");sendToPrison(y,p.crime);return}
+ let chance=(i===2?.45:.15)+(c.st.smarts-50)/400+(c.st.charm-50)/600-.05*Math.min(4,c.record-1);
+ if(i===2)c.money-=p.lawyer;
+ if(ch(Math.max(.03,chance))){write(i===2?"Your lawyer tore the prosecution apart. Not guilty!":"Against the odds, the jury found you not guilty!");add("mood",10);c.record=Math.max(0,c.record-1);return}
+ write("The jury found you guilty.");sendToPrison(Math.round(base*1.2),p.crime)}
+const PRISON_ACTS={
+ yard:{name:"Work out in the yard",fn:()=>{add("fitness",ri(3,6));add("health",ri(1,3));return R("You did push-ups in the yard until your arms gave out.")}},
+ library:{name:"Read in the library",fn:()=>{const c=C();c.learn=Math.min(40,c.learn+2);add("smarts",1);calm(4);return R(pick(["You read a dusty history book cover to cover.","You studied law books in the prison library."]))}},
+ behave:{name:"Keep your head down",fn:()=>{C().prison.behave=clamp(C().prison.behave+12);add("mood",-1);return R("You kept your head down and followed every rule.")}},
+ ged:{name:"Earn a diploma",fn:()=>{const c=C();if(c.ed.diploma)return R("You already have a diploma.",false);if(ch(.3+c.st.smarts/150)){c.ed.diploma=true;c.prison.behave=clamp(c.prison.behave+10);return R("You earned your high school diploma in prison!")}return R("You studied for the diploma exam but failed it.")}},
+ fight:{name:"Pick a fight",fn:()=>{const c=C();c.prison.behave=clamp(c.prison.behave-20);
+  if(ch(.3+c.fit/200)){add("mood",4);return R("You picked a fight in the yard and won. People leave you alone now.")}
+  add("health",-ri(10,25));if(ch(.03)){die("a prison fight");return R("You picked a fight you couldn't win.")}return R("You picked a fight and got beaten badly.")}},
+ escape:{name:"Attempt escape",fn:()=>{const c=C();const p=.05+c.st.smarts/600+c.fit/600;
+  if(ch(p)){const crimeName=c.prison.crime;c.prison=null;c.fugitive=true;c.home={type:"homeless",value:0,mortgage:0,pay:0};return R(`You escaped from prison! You're a fugitive now, wanted for ${crimeName}.`)}
+  const extra=ri(2,4);c.prison.left+=extra;c.prison.total+=extra;c.prison.behave=clamp(c.prison.behave-30);return R(`Your escape attempt failed. ${extra} years were added to your sentence.`)}}};
+function prisonAct(k){const c=C();if(!c.prison)return R("You're not in prison.",false);const P=PRISON_ACTS[k];if(!P)return R("Can't do that here.",false);
+ return act(k==="behave"?0:10,P.fn)}
+function surrender(){const c=C();if(!c.fugitive)return R("You're not on the run.",false);c.fugitive=false;sendToPrison(ri(3,6),"escaping prison");return R("You turned yourself in.")}
+
+// ----- School & work -----
+function studyHard(){if(!inSchool()&&!inCollege())return R("You're not in school.",false);
+ return act(15,()=>{C().ed.grades=clamp(C().ed.grades+ri(6,12));C().learn=Math.min(40,C().learn+1);add("stress",4);return R(pick(["You studied hard and aced a test.","You turned in every assignment on time.","You stayed after class for extra help."]))})}
+function study(){const c=C(),a=c.age;c.learn=Math.min(40,c.learn+ri(1,2));add("smarts",ri(0,2));const sch=inSchool()||inCollege();if(sch)c.ed.grades=clamp(c.ed.grades+ri(2,6));
+ return R(pick(a<13?["You read a whole chapter book by yourself.","You practiced your times tables.","You read about dinosaurs for hours."]:sch?["You hit the books hard.","You studied at the library until closing.","You made flashcards for everything."]:["You took an online course.","You read a thick book on history.","You learned some basics of a new language."]))}
+function skipClass(){if(!inSchool()&&!inCollege())return R("You're not in school.",false);
+ return act(0,()=>{C().ed.grades=clamp(C().ed.grades-ri(4,8));add("mood",ri(2,4));calm(4);
+  if(inSchool()&&ch(.3)){parents().forEach(p=>closer(p.id,-8));return R("You skipped class and the school called your parents.")}
+  return R("You skipped class and spent the day goofing off.")})}
+function dropOut(){const e=C().ed;if(e.stage==="high"&&C().age<16)return R("You have to be 16 to drop out.",false);
+ if(e.stage!=="high"&&e.stage!=="college")return R("There's nothing to drop out of.",false);
+ return act(0,()=>{const col=e.stage==="college";e.stage="finished";e.dropped=true;return R(col?"You dropped out of college.":"You dropped out of high school.")})}
+const canEnroll=()=>{const c=C();return c.age>=17&&c.ed.diploma&&c.ed.stage==="finished"&&!c.ed.degree&&!c.prison};
+function enroll(major){if(!canEnroll())return R(C().ed.diploma?"You can't enroll right now.":"You need a high school diploma first.",false);
+ return act(0,()=>{const c=C();c.ed.stage="college";c.ed.major=major;c.ed.year=0;c.ed.grades=Math.max(50,c.ed.grades);if(c.job&&!c.job.partTime)c.job=null;
+  const pays=c.wealth==="rich"?"Your parents are covering tuition.":c.wealth==="middle"?"Your parents are covering half of the tuition.":"You'll pay $9,000 a year in tuition.";
+  return R(`You enrolled in college to study ${major}. ${pays}`)})}
+function exam(){const c=C();if(c.age<18||c.ed.diploma||inSchool())return R("You can't take the exam right now.",false);if(c.money<200)return R("The exam costs $200.",false);
+ return act(15,()=>{c.money-=200;if(ch(.25+c.st.smarts/120)){c.ed.diploma=true;add("mood",6);return R("You passed the high school equivalency exam!")}add("mood",-4);return R("You failed the high school equivalency exam.")})}
+function listings(){const c=C();if(!c.yr.list){
+  const open=JOBS.filter(j=>j.minAge<=c.age&&j.id!==c.job?.id&&(c.age<18?j.partTime:true)).slice();
+  for(let i=open.length-1;i>0;i--){const k=ri(0,i);[open[i],open[k]]=[open[k],open[i]]}
+  c.yr.list=open.slice(0,8).sort((a,b)=>a.salary-b.salary).map(j=>j.id)}
+ return c.yr.list.map(id=>JOBS.find(j=>j.id===id)).filter(j=>j&&j.id!==c.job?.id)}
+function blocker(j){const c=C();
+ if(c.prison)return"You're in prison";if(c.age<j.minAge)return`Must be ${j.minAge}+`;if(c.retired)return"You're retired";
+ if(j.needsDegree&&!c.ed.degree)return"Needs a college degree";
+ if(j.majors&&!j.majors.includes(c.ed.degree||""))return"Needs a degree in "+j.majors.join(" or ");
+ if(j.needsDiploma&&!c.ed.diploma)return"Needs a high school diploma";
+ if(inSchool()&&!j.partTime)return"Part-time only while in school";
+ if(j.id==="police"&&c.record>0)return"Requires a clean record";
+ if(c.yr.applied.includes(j.id))return"Already applied this year";return null}
+function applyJob(id){const j=JOBS.find(x=>x.id===id),b=blocker(j);if(b)return R(b,false);
+ return act(0,()=>{const c=C();c.yr.applied.push(j.id);
+  let p=.4+(c.st.smarts-j.minSmarts)/100+(c.st.charm-j.minCharm)/150;
+  if(c.st.smarts<j.minSmarts||c.st.charm<j.minCharm)p*=.3;if(c.record>0)p-=.1*Math.min(3,c.record);
+  if(homeInfo().kind==="none")p-=.15;if(c.addict.alcohol>60)p-=.1;p=Math.min(.95,Math.max(.03,p));
+  if(!ch(p)){add("mood",-2);return R(`You applied to be a ${j.titles[0].toLowerCase()}, but they went with someone else.`)}
+  const old=c.job;c.job={id:j.id,titles:j.titles,partTime:j.partTime,level:0,salary:tr(j.salary*ri(92,108)/100),perf:55,years:0,yal:0,asked:false};
+  c.retired=false;S.jobsHeld++;add("mood",6);glow(3);
+  return R((old?`You left your job as ${jobTitle(old).toLowerCase()}. `:"")+`You got hired as a ${j.titles[0].toLowerCase()}!`)})}
+function workHarder(){if(!C().job)return R("You don't have a job.",false);
+ return act(15,()=>{C().job.perf=clamp(C().job.perf+ri(6,12));add("stress",5);return R(pick(["You stayed late and impressed your boss.","You took on an extra project at work.","You were the first one in every morning."]))})}
+function promo(){const j=C().job;if(!j)return R("You don't have a job.",false);if(!canPromote(j))return R("You're already at the top here.",false);if(j.asked)return R("You already asked this year.",false);
+ return act(0,()=>{j.asked=true;const p=j.perf>=60?.2+(j.perf-60)/80+j.yal*.05:.04;
+  if(ch(p)){j.level++;j.yal=0;j.salary=tr(j.salary*130/100);add("mood",8);glow(3);return R(`You asked for a promotion and got it! You're now a ${jobTitle(j).toLowerCase()}.`)}
+  j.perf=clamp(j.perf-3);add("mood",-4);return R(`You asked for a promotion. Your boss said "not this year."`)})}
+function quit(){const j=C().job;if(!j)return R("You don't have a job.",false);return act(0,()=>{C().job=null;calm(8);return R(`You quit your job as ${jobTitle(j).toLowerCase()}.`)})}
+function retire(){const c=C();if(c.age<55)return R("You can retire at 55.",false);if(c.retired)return R("You're already retired.",false);
+ return act(0,()=>{const sal=c.job?c.job.salary:0;c.pension=tr(sal*40/100);c.job=null;c.retired=true;add("mood",10);
+  return R(sal>0?`You retired! Your pension pays ${money(c.pension)} a year.`:"You retired. No pension, but plenty of free time.")})}
+
+// ----- People -----
+function mkPartner(g){const c=C(),gg=g||(ch(.5)?"male":"female");const lo=c.age<18?Math.max(13,c.age-1):Math.max(18,c.age-6),hi=c.age<18?Math.min(17,c.age+1):c.age+6;
+ const p=mkPerson("partner",gg,ri(lo,Math.max(lo,hi)),null,ri(50,75));if(p.age>=18)p.income=ri(1,10)<=2?0:ri(18,95)*1000;return p}
+function personActions(p){const c=C();if(!p.alive)return[];
+ if(p.rel==="pet")return["play","vet"];
+ if(c.prison)return p.rel==="friend"?["spend"]:["spend","argue"];
+ const l=["spend","talk","gift","argue"];
+ if(c.age>=3&&p.age>=10)l.push("ask");
+ if(p.rel==="partner"&&c.age>=18&&!p.liveIn&&homeInfo().kind!=="parents"&&homeInfo().kind!=="none")l.push("movein");
+ if(p.rel==="partner"&&c.age>=18)l.push("propose");
+ if(isRomantic(p.rel)&&c.age>=18&&c.age<=50&&p.age>=18)l.push("baby");if(isRomantic(p.rel))l.push("breakup");return l}
+const PA={spend:["Spend Time","Grow closer","cup"],talk:["Have a Deep Talk","Free, once a year","chat"],gift:["Give a Gift ($100)","A sure way to their heart","gift"],argue:["Argue","Hurts your bond","bolt"],ask:["Ask for Money","Once a year","coin"],movein:["Move In Together","Split the rent","home"],propose:["Propose","Better odds when you're close","ring"],baby:["Have a Baby","Once a year","baby"],breakup:["Break Up",null,"heartx"],play:["Play Together","Both of you get happier","paw"],vet:["Take to the Vet","$200","cross"]};
+function interact(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They're not around anymore.",false);if(!personActions(p).includes(a))return R("You can't do that.",false);
+ const n=p.first,kid=c.age<13;
+ switch(a){
+ case"spend":return act(10,()=>{closer(id,ri(4,10));add("mood",ri(1,3));calm(3);
+  if(c.prison)return R(`${n} came to visit you in prison.`);
+  const L=(p.rel==="mother"||p.rel==="father")?(kid?[`You baked cookies with ${n}.`,`${n} read you a bedtime story.`,`You went to the zoo with ${n}.`]:[`You had a long dinner with ${n}.`,`You helped ${n} with chores around the house.`,`You watched an old movie with ${n}.`])
+   :isRomantic(p.rel)?[`You and ${n} went on a picnic.`,`You had a cozy movie night with ${n}.`,`You and ${n} took a weekend trip.`]
+   :p.rel==="child"?(p.age<13?[`You took ${n} to the playground.`,`You helped ${n} with homework.`]:[`You took ${n} out to lunch.`,`You and ${n} went to a ball game.`])
+   :[`You hung out with ${n}.`,`You and ${n} played video games all afternoon.`,`You grabbed food with ${n}.`];return R(pick(L))});
+ case"talk":if(p.talked===c.age)return R(`You already had a heart-to-heart with ${n} this year.`,false);
+  return act(0,()=>{p.talked=c.age;const good=ch(.5+(c.st.charm-50)/200+(p.close-50)/200);closer(id,good?ri(3,7):-ri(1,4));if(good)calm(3);
+   return R(good?`You and ${n} talked for hours about everything that matters.`:`You tried to have a deep talk with ${n}, but it got awkward.`)});
+ case"gift":if(!kid&&c.money<100)return R("A gift costs $100.",false);
+  return act(0,()=>{if(!kid)c.money-=100;closer(id,ri(6,12));return R(kid?`You made ${n} a card with way too much glitter.`:`You gave ${n} a thoughtful gift.`)});
+ case"argue":return act(0,()=>{closer(id,-ri(6,15));add("stress",4);if(ch(.5)){add("mood",2);return R(`You argued with ${n} and won.`)}add("mood",-4);return R(`You got into a heated argument with ${n}.`)});
+ case"ask":if(c.yr.asked.includes(id))return R(`You already asked ${n} this year.`,false);
+  return act(0,()=>{c.yr.asked.push(id);const par=p.rel==="mother"||p.rel==="father";
+   if(!ch(p.close/(par?130:260))){closer(id,-8);return R(`You asked ${n} for money. They said no.`)}
+   const W={poor:.3,middle:1,rich:5}[c.wealth];
+   const amt=Math.round((c.age<13?ri(5,40):c.age<18?ri(20,150):par?ri(200,2000):ri(20,250))*(par?W:1));c.money+=amt;closer(id,-3);return R(`You asked ${n} for money and got ${money(amt)}.`)});
+ case"movein":return act(0,()=>{p.liveIn=true;closer(id,ri(4,8));glow(3);return R(`${n} moved in with you. You're splitting the rent now.`)});
+ case"propose":return act(0,()=>{const ring=Math.min(Math.max(0,c.money),1500);c.money-=ring;
+  if(ch(p.close/100*1.1-.05)){p.rel="spouse";p.liveIn=true;p.close=clamp(p.close+15);add("mood",15);glow(8);return R(`You proposed to ${n} and they said yes! You're married.`)}
+  add("mood",-10);if(ch(.4)){c.people=c.people.filter(x=>x.id!==id);return R(`You proposed to ${n}. They said no and ended things.`)}
+  closer(id,-15);return R(`You proposed to ${n}. They said they weren't ready.`)});
+ case"baby":if(c.yr.baby)return R("Give it a year.",false);if(ppl("child").length>=6)return R("Your house is full!",false);
+  return act(0,()=>{c.yr.baby=true;const adopt=p.g===c.g;
+   const fert=adopt?.6:Math.max(.1,.6-Math.max(0,Math.min(c.age,p.age)-35)*.04);
+   if(!ch(fert))return R(adopt?`You and ${n} applied to adopt. Still waiting to be matched.`:`You and ${n} tried for a baby. No luck yet.`);
+   const b=mkPerson("child",null,0,c.last,ri(80,100));c.people.push(b);add("mood",12);glow(8);const w=b.g==="male"?"son":"daughter";
+   return R(adopt?`You and ${n} adopted a baby ${w}, ${b.first}!`:`You and ${n} welcomed a baby ${w}, ${b.first}!`)});
+ case"breakup":return act(0,()=>{c.people=c.people.filter(x=>x.id!==id);add("mood",p.rel==="spouse"?-12:-6);add("stress",10);
+  if(p.rel==="spouse"){const half=Math.max(0,tr((c.money+c.invest)/2));const fromInv=Math.min(c.invest,half);c.invest-=fromInv;c.money-=half-fromInv;return R(`You divorced ${n}.`+(half>0?` They got ${money(half)} in the settlement.`:""))}
+  return R(`You broke up with ${n}.`)});
+ case"play":return act(5,()=>{closer(id,ri(5,10));add("mood",ri(2,4));calm(5);return R(pick([`You played fetch with ${n} for an hour.`,`${n} curled up on your lap.`,`You took ${n} on a long walk.`]))});
+ case"vet":if(c.age>=18&&c.money<200)return R("A vet visit costs $200.",false);
+  return act(0,()=>{if(c.age>=18)c.money-=200;p.life+=ch(.5)?1:0;closer(id,2);return R(`You took ${n} to the vet. They're in good shape.`)});}}
+function findDate(g){const c=C();if(c.age<15)return R("You're too young to date.",false);if(partner())return R("You're already seeing someone.",false);if(c.yr.dating>=3)return R("Take a break from dating until next year.",false);if(c.prison)return R("Not from in here.",false);
+ return act(10,()=>{c.yr.dating++;
+  let p=.2+c.st.charm/150+(c.st.mood-50)/300;if(homeInfo().kind==="none")p-=.15;if(c.job||c.age<22)p+=.05;
+  if(!ch(Math.min(.9,Math.max(.05,p)))){add("mood",-3);return R(pick(["You went on a date. There was no spark.","Your date spent the whole time on their phone.","You got stood up."]))}
+  const np=mkPartner(g);c.people.push(np);add("mood",8);glow(4);return R(`You met ${np.first} and started dating!`)})}
+function makeFriend(){if(C().age<4)return R("You're a little young for that.",false);if(ppl("friend").length>=8)return R("You've got plenty of friends already.",false);if(C().prison)return R("Friendships are complicated in here.",false);
+ return act(10,()=>{if(!ch(.35+C().st.charm/200))return R("You tried to make a new friend, but it was awkward.");const f=addFriend();return R(`You made a new friend, ${f.first}.`)})}
+
+// ----- Activities registry for the Do tab -----
+// cat, title(age), sub(age), energy cost, min age, icon, run(arg)
+const ACTS=[
+ {id:"gym",cat:"body",t:a=>a<13?"Play Outside":"Work Out",s:()=>"+Fitness, +Health",e:20,min:3,icon:"run",fn:gym},
+ {id:"run",cat:"body",t:()=>"Go for a Run",s:()=>"+Fitness, less stress",e:15,min:10,icon:"run",fn:run},
+ {id:"meditate",cat:"body",t:a=>a<13?"Quiet Time":"Yoga & Meditation",s:()=>"Lowers stress",e:10,min:6,icon:"leaf",fn:meditate},
+ {id:"rest",cat:"body",t:()=>"Take It Easy",s:()=>"+15 energy, once a year",e:0,min:0,icon:"moon",fn:rest},
+ {id:"doctor",cat:"body",t:()=>"Doctor",s:a=>a>=18?"Treat conditions · $150–$300":"Treat conditions",e:5,min:0,icon:"cross",fn:doctor},
+ {id:"therapy",cat:"body",t:a=>a<18?"School Counselor":"Therapist",s:a=>a<18?"Talk it out":"Mood, stress, depression · $150",e:5,min:8,icon:"chat",fn:therapy},
+ {id:"surgery",cat:"body",t:()=>"Cosmetic Surgery",s:()=>"+Charm, some risk · $8,000",e:10,min:18,icon:"star",fn:surgery},
+ {id:"rehab",cat:"body",t:()=>"Rehab",s:()=>"Beat an addiction · $6,000",e:20,min:13,icon:"leaf",fn:rehab,show:()=>Math.max(...Object.values(C().addict))>=30},
+ {id:"study",cat:"mind",t:a=>a<13?"Read Books":"Study",s:()=>"+Smarts over time",e:15,min:4,icon:"book",fn:study},
+ {id:"hobby",cat:"mind",t:()=>"Practice a Hobby",s:()=>"Build a skill",e:15,min:6,icon:"music",pick:Object.entries(HOBBIES).map(([k,h])=>[k,h.name]),fn:hobby},
+ {id:"volunteer",cat:"mind",t:()=>"Volunteer",s:()=>"Do some good",e:15,min:10,icon:"heart",fn:volunteer},
+ {id:"goOut",cat:"fun",t:a=>a<13?"Play with Friends":"Go Out",s:a=>a>=18?"+Mood, maybe a new friend":"+Mood, maybe a new friend",e:15,min:4,icon:"party",fn:goOut},
+ {id:"party",cat:"fun",t:()=>"Party",s:()=>"Big fun, some risk",e:20,min:13,icon:"party",fn:party},
+ {id:"movies",cat:"fun",t:()=>"Movies",s:()=>"Cheap and cheerful",e:5,min:6,icon:"film",fn:movies},
+ {id:"concert",cat:"fun",t:()=>"Concert",s:()=>"$80",e:10,min:13,icon:"music",fn:concert},
+ {id:"shopping",cat:"fun",t:()=>"Shopping Spree",s:a=>a<18?"$50":"$500",e:10,min:13,icon:"bag",fn:shopping},
+ {id:"vacation",cat:"fun",t:()=>"Vacation",s:()=>"Big mood and stress relief",e:10,min:18,icon:"plane",pick:Object.entries(TRIPS).map(([k,t])=>[k,`${t.name} · ${money(t.cost)}`]),fn:vacation},
+ {id:"pet",cat:"fun",t:a=>a<18?"Ask for a Pet":"Adopt a Pet",s:()=>"A friend for life",e:5,min:5,icon:"paw",pick:Object.keys(PETS).map(k=>[k,cap(k)]),fn:adoptPet},
+ {id:"casino",cat:"fun",t:()=>"Casino",s:()=>"Blackjack. The house usually wins.",e:10,min:18,icon:"dice",pick:[["100","Bet $100"],["1000","Bet $1,000"],["10000","Bet $10,000"],["all","Bet everything"]],fn:casino},
+ {id:"lottery",cat:"fun",t:()=>"Lottery Ticket",s:()=>"$10. Long odds.",e:0,min:18,icon:"dice",fn:lottery},
+ {id:"license",cat:"money",t:()=>"Driving Test",s:()=>"Get your license",e:10,min:16,icon:"car",fn:drivingTest,show:()=>!C().license}];
+function runAct(id,arg){const A=ACTS.find(x=>x.id===id);if(!A)return R("Unknown activity.",false);const c=C();
+ if(c.prison)return R("You can't do that from prison.",false);if(c.age<A.min)return R("You're too young for that.",false);
+ return act(A.e,()=>A.fn(arg))}
+function lifestyleAct(k,v){return act(0,()=>setHabit(k,v))}
+function moneyAct(fn,...args){return act(0,()=>fn(...args))}
+function crimeAct(id){const K=CRIMES.find(x=>x.id===id);return act(K&&K.years[1]>=4?20:10,()=>crime(id))}
+
+// ----- Fugitive life -----
+function yFugitive(){const c=C();if(!c.fugitive||c.prison)return;
+ if(ch(.25)){const y=ri(3,6);write("The police finally tracked you down.");c.fugitive=false;sendToPrison(y,"escaping prison")}}
+
+// ----- "Try anything": Claude judges a free-form action, the engine clamps it -----
+function anythingContext(){const c=C(),p=partner();
+ return{name:c.first+" "+c.last,age:c.age,gender:c.g,city:c.city,occupation:occupation(),education:eduSummary(),money:Math.round(c.money),netWorth:netWorth(),
+  stats:{health:c.st.health,mood:c.st.mood,smarts:c.st.smarts,charm:c.st.charm,fitness:c.fit,stress:c.stress,karma:c.karma},
+  home:homeInfo().name,car:c.car?CARS[c.car.id].name:null,license:c.license,inPrison:!!c.prison,fugitive:c.fugitive,criminalRecord:c.record,
+  habits:c.habits,conditions:c.conds.map(id=>CONDS[id].name),skills:c.skills,
+  people:alive().slice(0,14).map(x=>({name:x.first,relation:relLabel(x),age:x.age,closeness:x.close})),partner:p?p.first:null}}
+const ANY_SCHEMA={type:"object",properties:{
+ possible:{type:"boolean"},reason:{type:"string"},text:{type:"string"},
+ stats:{type:"object",properties:{health:{type:"integer"},mood:{type:"integer"},smarts:{type:"integer"},charm:{type:"integer"},fitness:{type:"integer"},stress:{type:"integer"},karma:{type:"integer"}}},
+ money:{type:"integer"},
+ closeness:{type:"array",items:{type:"object",properties:{name:{type:"string"},delta:{type:"integer"}},required:["name","delta"]}},
+ condition:{type:["string","null"]},
+ crime:{type:["object","null"],properties:{name:{type:"string"},severity:{type:"string",enum:["minor","serious","major"]},caught:{type:"boolean"}}},
+ death:{type:["string","null"]}},required:["possible","text"]};
+function anythingPrompt(action){
+ return `You are the game master of a realistic text life simulator. The player typed an action. Judge it like real life: what would plausibly happen to THIS person right now, given their age, money, health, situation and relationships? Be fair, specific and a little witty. Toddlers can't drive; people in prison can't go to the beach; you can't spend money you don't have.
+
+Reply with JSON:
+- possible: false if the action is physically impossible for them right now (then give a short reason and a one-line text).
+- text: one or two sentences, second person ("You..."), past tense, describing what happened. No markdown.
+- stats: changes this year, each between -20 and 20 (health, mood, smarts, charm, fitness, stress, karma). Omit unchanged ones.
+- money: cash change in dollars (negative for spending). It must be realistic and affordable.
+- closeness: relationship changes, using names from the people list, each between -30 and 30.
+- condition: one of ${Object.keys(CONDS).join(", ")}, or null.
+- crime: if the action is illegal, {name, severity: minor|serious|major, caught}. caught should reflect how risky it was. Otherwise null.
+- death: a short cause of death only if the action is extremely dangerous and goes fatally wrong. Usually null.
+
+Player: ${JSON.stringify(anythingContext())}
+Action: ${JSON.stringify(String(action).slice(0,200))}`}
+function applyAnything(res,action){const c=C(),before=clone(c);
+ if(!res||typeof res!=="object"||typeof res.text!=="string")return R("Nothing much came of it.",false);
+ const text=res.text.replace(/\s+/g," ").trim().slice(0,320)||"Nothing much came of it.";
+ if(res.possible===false){return R(text+(res.reason?` (${String(res.reason).slice(0,140)})`:""),false)}
+ const n=v=>Number.isFinite(+v)?Math.round(+v):0,lim=(v,m)=>Math.max(-m,Math.min(m,n(v)));
+ const st=res.stats||{};for(const k of ["health","mood","smarts","charm","fitness","stress","karma"])if(st[k])add(k,lim(st[k],20));
+ // Money: losses are capped at what you could realistically lose, gains at a sane amount for your situation.
+ let m=n(res.money);const gainCap=Math.max(2000,(c.job?c.job.salary*.5:0),netWorth()*.05);
+ m=Math.max(-Math.max(5000,Math.abs(c.money)+c.invest+50000),Math.min(gainCap,m));c.money+=m;
+ for(const x of Array.isArray(res.closeness)?res.closeness.slice(0,6):[]){const p=alive().find(q=>q.first.toLowerCase()===String(x.name||"").toLowerCase());if(p)closer(p.id,lim(x.delta,30))}
+ if(res.condition&&CONDS[res.condition]&&!hasCond(res.condition)&&res.condition!=="dementia")c.conds.push(res.condition);
+ let extra="";
+ if(res.crime&&typeof res.crime==="object"&&!c.prison){add("karma",-5);
+  const sev=["minor","serious","major"].includes(res.crime.severity)?res.crime.severity:"minor";
+  const cname=String(res.crime.name||"a crime").slice(0,40).toLowerCase();
+  if(res.crime.caught){c.caught++;
+   if(c.age<13){parents().forEach(p=>closer(p.id,-10));extra=" Your parents had to deal with the fallout."}
+   else if(sev==="minor"||c.age<18){c.record+=c.age>=13?1:0;const fine=c.age<18?0:ri(150,1200);c.money-=fine;extra=fine?` You were fined ${money(fine)}.`:" You got probation."}
+   else{c.record++;startTrial(cname,sev==="serious"?[1,4]:[5,15],"You were arrested.");extra=" You were arrested and charged."}}}
+ write(text+extra,diff(before,c));
+ if(res.death&&c.age>0&&ch(.85))die(String(res.death).slice(0,60).toLowerCase());
+ return{m:text+extra,ok:true,logged:true}}
