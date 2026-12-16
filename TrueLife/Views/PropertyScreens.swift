@@ -105,10 +105,7 @@ struct UpgradePopup: View {
                             }
                         }
                         Text("Pick your project:").font(Theme.font(14, .bold)).foregroundStyle(Theme.blue)
-                        Picker("Project", selection: $pick) {
-                            ForEach(q.list, id: \.id) { a in Text("\(a.name) · \(Fmt.money(a.cost))").tag(a.id) }
-                        }.pickerStyle(.menu).tint(Theme.text).frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(8).background(Theme.divider, in: RoundedRectangle(cornerRadius: 10))
+                        Dropdown(selection: $pick, options: q.list.map { ($0.id, "\($0.name) · \(Fmt.money($0.cost))") }, boxed: true)
                         BlueButton(text: "Start the project") {
                             let id = pick.isEmpty ? (q.list.first?.id ?? "") : pick
                             let r = g.buildAmen(ref, id)

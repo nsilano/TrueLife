@@ -2,7 +2,12 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – Playable casino tables (web v14 + Swift)
+## [Unreleased] – In-game dropdown menus (web v15 + Swift)
+
+- **No more Apple/browser dropdowns.** Every dropdown is now drawn by the game in its own style: a header row with a chevron that expands into a scrollable list right inside the screen or popup (selected item highlighted, scrolls to it when opened). Used on the New Life screen (gender, country, city, family background), the proposal popup (ring, venue) and the Home Improvement popup (project).
+- Web: reusable `dd()` component in `ui.js` (hidden input keeps the value, so form code is unchanged) plus CSS; Swift: reusable `Dropdown` view in `Components.swift` replacing every `Picker`. Tests updated to click the new lists.
+
+## v14 – Playable casino tables (web v14 + Swift)
 
 - **Casino games are real minigames now.** Gamble → pick a table and sit down (10 energy once per sitting). Money moves hand by hand and the session total is tracked. Leaving logs a summary and nudges your mood.
   - **Blackjack:** two cards each, hole card hidden; Hit, Stand, Double down; blackjack pays 3:2; dealer stands on 17; push on ties.

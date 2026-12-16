@@ -162,3 +162,48 @@ struct BlueButton: View {
 func lockedRow(_ icon: String, _ title: String) -> some View {
     Row(icon: icon, title: title, sub: "Locked · coming later", tag: "🔒", off: true)
 }
+
+/// In-game dropdown (replaces the system menu Picker): a header row that expands into a scrollable list inline.
+struct Dropdown: View {
+    @Binding var selection: String
+    var options: [(value: String, label: String)]
+    /// Draw its own box (use in popups); the new-life form already wraps fields in one.
+    var boxed = false
+    @State private var open = false
+
+    private var current: String { options.first { $0.value == selection }?.label ?? options.first?.label ?? "" }
+
+    var body: some View {
+        let inner = VStack(spacing: 0) {
+            Button { withAnimation(.easeOut(duration: 0.15)) { open.toggle() } } label: {
+                HStack(spacing: 8) {
+                    Text(current).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "chevron.down").font(.system(size: 14, weight: .bold)).foregroundStyle(Theme.muted)
+                        .rotationEffect(.degrees(open ? 180 : 0))
+                }.frame(minHeight: 46).contentShape(Rectangle())
+            }.buttonStyle(.plain)
+            if open {
+                Divider().overlay(Theme.divider)
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: 0) {
+                            ForEach(options, id: \.value) { o in
+                                Button { selection = o.value; withAnimation(.easeOut(duration: 0.15)) { open = false } } label: {
+                                    Text(o.label).font(Theme.font(16, .semibold)).foregroundStyle(o.value == selection ? Color(hex: 0x9FD0FF) : Theme.text)
+                                        .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 11).padding(.horizontal, 6)
+                                        .background(o.value == selection ? Color(hex: 0x12355F) : Color.clear).contentShape(Rectangle())
+                                }.buttonStyle(.plain).id(o.value)
+                                Divider().overlay(Theme.divider.opacity(0.6))
+                            }
+                        }
+                    }.frame(maxHeight: 220).onAppear { proxy.scrollTo(selection, anchor: .center) }
+                }
+            }
+        }
+        if boxed {
+            inner.font(Theme.font(16, .semibold)).foregroundStyle(Theme.text).padding(.horizontal, 12)
+                .background(Color(hex: 0x0B1626), in: RoundedRectangle(cornerRadius: 10))
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(open ? Theme.sky : Theme.divider, lineWidth: 2))
+        } else { inner }
+    }
+}

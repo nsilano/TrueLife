@@ -186,21 +186,14 @@ struct ProposePopup: View {
                     Text("Choose a ring and a place to propose to \(name). Where you do it matters.")
                         .font(Theme.font(16)).foregroundStyle(Theme.text).multilineTextAlignment(.center).frame(maxWidth: .infinity)
                     Text("Ring").font(Theme.font(14, .bold)).foregroundStyle(Theme.muted)
-                    Picker("Ring", selection: $ring) {
-                        ForEach(Array(rings.enumerated()), id: \.offset) { (_, r) in
-                            Text(r.name + (r.cost > 0 ? " · \(Fmt.money(r.cost))" : "") + (r.fake ? " (costume)" : "")).tag(r.idx)
-                        }
-                    }.pickerStyle(.menu).tint(Theme.text).frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(8).background(Theme.divider, in: RoundedRectangle(cornerRadius: 10))
+                    Dropdown(selection: Binding(get: { String(ring) }, set: { ring = Int($0) ?? ring }),
+                             options: rings.map { (String($0.idx), $0.name + ($0.cost > 0 ? " · \(Fmt.money($0.cost))" : "") + ($0.fake ? " (costume)" : "")) }, boxed: true)
                     if rings.first?.onion == true {
                         Text("You don't own any jewelry. Go to a jeweler and buy a ring first, or... improvise.")
                             .font(Theme.font(14, .bold)).foregroundStyle(Theme.yellow)
                     }
                     Text("Venue").font(Theme.font(14, .bold)).foregroundStyle(Theme.muted)
-                    Picker("Venue", selection: $venue) {
-                        ForEach(venues, id: \.id) { v in Text(v.name + (v.cost > 0 ? " · \(Fmt.money(v.cost))" : "")).tag(v.id) }
-                    }.pickerStyle(.menu).tint(Theme.text).frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(8).background(Theme.divider, in: RoundedRectangle(cornerRadius: 10))
+                    Dropdown(selection: $venue, options: venues.map { ($0.id, $0.name + ($0.cost > 0 ? " · \(Fmt.money($0.cost))" : "")) }, boxed: true)
                     BlueButton(text: "Propose") { store.confirmPropose(ring: rings.contains { $0.idx == ring } ? ring : rings[0].idx, venue: venue.isEmpty ? venues[0].id : venue) }
                 }.padding(.horizontal, 22)
             }.scrollBounceBehavior(.basedOnSize)

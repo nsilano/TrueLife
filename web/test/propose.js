@@ -18,5 +18,5 @@ const r=await pg.evaluate(()=>{const T=__T,c=T.C();c.age=28;c.money=100000;const
  c.items=[{id:"jewel",name:"Diamond Ring",cost:12000,fine:true}];c.money=1e6;T.ui.pro={id:p.id};T.renderMain();return o});
 console.log(JSON.stringify(r));
 await pg.waitForTimeout(700);await pg.screenshot({path:"/tmp/claude-0/s/982147823756/scratchpad/s_prop.png"});
-await pg.selectOption("#pvn","drive");await pg.click('[data-a="doprop"]');await pg.waitForTimeout(300);
+await pg.click('[data-a="ddt"][data-x="pvn"]');await pg.click('[data-x="pvn|drive"]');await pg.click('[data-a="doprop"]');await pg.waitForTimeout(300);
 console.log((await pg.textContent("#mdb")).slice(0,200),errs);await b.close()})();

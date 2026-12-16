@@ -18,26 +18,18 @@ struct NewLifeView: View {
                         field("Last name", icon: "person.2.fill") { TextField("", text: $s.form.last).textInputAutocapitalization(.words).autocorrectionDisabled() }
                     }
                     field("Gender", icon: "figure.stand") {
-                        Picker("Gender", selection: $s.form.gender) {
-                            Text("♂  Male").tag("male"); Text("♀  Female").tag("female")
-                        }.pickerStyle(.menu).labelsHidden().tint(Theme.text).frame(maxWidth: .infinity, alignment: .leading)
+                        Dropdown(selection: $s.form.gender, options: [("male", "♂  Male"), ("female", "♀  Female")])
                     }
                     eyebrow("BIRTHPLACE")
                     field("Birth country", icon: "globe") {
-                        Picker("Country", selection: $s.form.country) {
-                            ForEach(g.countryNames, id: \.self) { Text("\(g.flag($0))  \($0)").tag($0) }
-                        }.pickerStyle(.menu).labelsHidden().tint(Theme.text).frame(maxWidth: .infinity, alignment: .leading)
+                        Dropdown(selection: $s.form.country, options: g.countryNames.map { ($0, "\(g.flag($0))  \($0)") })
                         .onChange(of: s.form.country) { _, c in s.form.city = g.cities(in: c).randomElement() ?? "" }
                     }
                     field("Birth city", icon: "mappin.and.ellipse") {
-                        Picker("City", selection: $s.form.city) {
-                            ForEach(g.cities(in: s.form.country), id: \.self) { Text($0).tag($0) }
-                        }.pickerStyle(.menu).labelsHidden().tint(Theme.text).frame(maxWidth: .infinity, alignment: .leading)
+                        Dropdown(selection: $s.form.city, options: g.cities(in: s.form.country).map { ($0, $0) })
                     }
                     field("Family background", icon: "creditcard.fill") {
-                        Picker("Wealth", selection: $s.form.wealth) {
-                            Text("Random").tag(""); Text("Struggling").tag("poor"); Text("Comfortable").tag("middle"); Text("Wealthy").tag("rich")
-                        }.pickerStyle(.menu).labelsHidden().tint(Theme.text).frame(maxWidth: .infinity, alignment: .leading)
+                        Dropdown(selection: $s.form.wealth, options: [("", "Random"), ("poor", "Struggling"), ("middle", "Comfortable"), ("rich", "Wealthy")])
                     }
                     Text("Parents, siblings, looks and talents are always left to chance.").font(Theme.font(13)).foregroundStyle(Theme.muted)
                 }.padding(14)
