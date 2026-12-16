@@ -96,11 +96,11 @@ struct ActivitiesScreen: View {
     }
 
     @ViewBuilder func rowView(_ it: Item) -> some View {
-        if it.key == "s:social" { lockedRow(it.icon, it.title) }
-        else if it.key == "s:relocate" { Row(icon: it.icon, title: it.title, sub: it.sub) { store.relocateOpen = true } }
-        else if it.key == "s:emigrate" { Row(icon: it.icon, title: it.title, sub: it.sub) { store.emigrateOpen = true } }
-        else if let r = it.route { NavigationLink(value: r) { Row(icon: it.icon, art: Art.activity[it.key], title: it.title, sub: it.sub, nav: true) }.buttonStyle(.plain) }
-        else { Row(icon: it.icon, art: Art.activity[it.key], title: it.title, sub: it.sub, tag: energyTag(it.energy)) { store.run { store.game.runActivity(it.act!) } } }
+        if it.key == "s:social" { lockedRow(it.icon, it.title, key: it.key) }
+        else if it.key == "s:relocate" { Row(icon: it.icon, key: it.key, title: it.title, sub: it.sub) { store.relocateOpen = true } }
+        else if it.key == "s:emigrate" { Row(icon: it.icon, key: it.key, title: it.title, sub: it.sub) { store.emigrateOpen = true } }
+        else if let r = it.route { NavigationLink(value: r) { Row(icon: it.icon, key: it.key, title: it.title, sub: it.sub, nav: true) }.buttonStyle(.plain) }
+        else { Row(icon: it.icon, key: it.key, title: it.title, sub: it.sub, tag: energyTag(it.energy)) { store.run { store.game.runActivity(it.act!) } } }
     }
 }
 
@@ -126,18 +126,18 @@ struct GroupScreen: View {
         Page(title: g.groups[id]["t"].stringOpt ?? "Activities") {
             ForEach(g.activities.filter { $0.grp == id }, id: \.id) { A in
                 if let l = A.link {
-                    if age >= A.minAge { NavigationLink(value: Route.group(l)) { Row(icon: A.icon, title: A.title(age), sub: A.sub(age), nav: true) }.buttonStyle(.plain) }
+                    if age >= A.minAge { NavigationLink(value: Route.group(l)) { Row(icon: A.icon, key: "g:" + l, title: A.title(age), sub: A.sub(age), nav: true) }.buttonStyle(.plain) }
                 } else if A.rows != nil {
                     ForEach(g.optionRows(A), id: \.key) { o in
-                        if A.trip { Row(icon: g.T("TRIPS")[o.key]["icon"].string, title: o.title, sub: o.sub, nav: true) { store.tripKind = o.key } } else
+                        if A.trip { Row(icon: g.T("TRIPS")[o.key]["icon"].string, key: "trip:" + o.key, title: o.title, sub: o.sub, nav: true) { store.tripKind = o.key } } else
                         if A.bets && g.T("GAMES")[o.key]["prem"].int == 1 && g.optionRows(A).first(where: { g.T("GAMES")[$0.key]["prem"].int == 1 })?.key == o.key { SectionTitle("Premium Casino Games") }
                         if A.bets && o.key == "fights" { lockedRow(A.icon, o.title) } else
-                        { Row(icon: A.icon, title: o.title, sub: o.sub, tag: energyTag(A.energy), nav: A.bets) {
+                        { Row(icon: A.icon, key: "-", title: o.title, sub: o.sub, tag: energyTag(A.energy), nav: A.bets) {
                             if A.bets && g.T("GAMES")[o.key]["table"].int == 1 { store.casinoOpen(o.key) } else if A.bets { game = o.key } else { store.run { store.game.runActivity(A.id, o.key) } }
                         } }
                     }
                 } else if age >= A.minAge {
-                    Row(icon: A.icon, title: A.title(age), sub: A.sub(age), tag: energyTag(A.energy)) { store.run { store.game.runActivity(A.id) } }
+                    Row(icon: A.icon, key: "a:" + A.id, title: A.title(age), sub: A.sub(age), tag: energyTag(A.energy)) { store.run { store.game.runActivity(A.id) } }
                 }
             }
             if !game.isEmpty {

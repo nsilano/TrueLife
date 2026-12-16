@@ -28,7 +28,7 @@ struct WorkScreen: View {
                 NavigationLink(value: Route.gigs) { Row(icon: "wrench", title: "Freelance Gigs", sub: "Make some quick money", nav: true) }.buttonStyle(.plain)
                 if c.age >= 18 && !c.retired { NavigationLink(value: Route.recruiter) { Row(icon: "id", title: "Job Recruiter", sub: "Visit the job recruiter", nav: true) }.buttonStyle(.plain) }
                 if c.age >= 16 && !c.retired { NavigationLink(value: Route.sector("board")) { Row(icon: "wallet", title: "Jobs", sub: c.job != nil && c.job?.partTime == false ? "Look for a different job" : "Browse full-time job listings", nav: true) }.buttonStyle(.plain) }
-                if c.age >= 17 && !c.retired { NavigationLink(value: Route.military) { Row(icon: "shield", art: "helmet", title: "Military", sub: "Join the military", nav: true) }.buttonStyle(.plain) }
+                if c.age >= 17 && !c.retired { NavigationLink(value: Route.military) { Row(icon: "shield", title: "Military", sub: "Join the military", nav: true) }.buttonStyle(.plain) }
                 if c.age >= 14 && !c.retired { NavigationLink(value: Route.partTime) { Row(icon: "clock", title: "Part-Time Jobs", sub: "Browse hourly job listings", nav: true) }.buttonStyle(.plain) }
                 if c.age >= 14 && !c.retired { lockedRow("star", "Special Careers") }
             }
@@ -97,7 +97,7 @@ struct ProgramsScreen: View {
         Page(title: "Education") {
             Note("You're: \(g.eduSummary). Programs need the right degrees first, just like real life.")
             ForEach(g.T("PROGRAMS").pairs, id: \.0) { (k, P) in
-                NavigationLink(value: Route.program(k)) { Row(icon: P["icon"].string, title: P["name"].string, sub: "\(P["sub"].string) · \(P["years"].int) yr · \(Fmt.money(P["tuition"].int))/yr", nav: true) }.buttonStyle(.plain)
+                NavigationLink(value: Route.program(k)) { Row(icon: P["icon"].string, key: "prog:" + k, title: P["name"].string, sub: "\(P["sub"].string) · \(P["years"].int) yr · \(Fmt.money(P["tuition"].int))/yr", nav: true) }.buttonStyle(.plain)
             }
         }
     }

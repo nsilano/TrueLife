@@ -2,7 +2,18 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – Garage, Dock and Hangar submenus (web + Swift)
+## [Unreleased] – Second icon batch: one picture per menu (web + Swift)
+
+### Added
+- **About 160 more icons** from four new sprite sheets (pets, crime, health, school, jobs, sports, travel, money and more) saved in `web/assets/icons/` (unused ones stay there for later; only icons the code names are embedded in the page, about 540 KB, and bundled in the app).
+- **Every menu has its own icon, and no two menus share one.** A single table (`MENU_ART` in `web/src/art_fn.js`, `Art.menu` in Swift) maps each menu to its picture: Activities groups and activities (Doctor stethoscope, Emergency Room siren, Donate Blood drip, Psychiatrist brain, Night Out wine, Go Out beer, Hobbies guitar, Pets dog, Movie Theater popcorn, Gamble slot machine, Race Tracks horse, Will contract, Plastic Surgery bandage, Rehab pills, Fertility baby, Adoption parent and child, Vacation beach chair, Cruise ship, Fantasy island, Outdoor mountains and more), Occupation (Education, Jobs, Part-Time, Gigs headset, Recruiter résumé, Military helmet, Special Careers star), every career field, every school program, every military branch, Licenses, Lifestyle, Social Media, Crime, Loans, Relocate map, Emigrate passport, and Assets (Finances wallet, Investments chart, Properties house, Belongings suitcase).
+- Tests: web `test/art_unique.js` fails if two menus share an icon or a file is missing; Swift `testArtIconsMatchTheThing` checks the same.
+
+### Changed
+- **Removed the old catch-all icon defaults** that gave the same house, car or bag to many different menus. Menus without a unique picture keep their line icon. Pictures of actual things (a car, boat or house in a listing, your garage) still use the matching vehicle or home art.
+- Option rows inside submenus (casino games, salon treatments, hobbies) keep line icons so they do not repeat one picture; "Buy a car" rows no longer reuse the blue car.
+
+## v24 – Garage, Dock and Hangar submenus (web + Swift)
 
 ### Changed
 - **Assets no longer lists every vehicle.** With two or more cars you get one **Garage** row (count and combined value) that opens a screen with the total value, loans owed, yearly costs, your daily driver and every parked car. Boats collect under **Dock** and planes/helicopters under **Hangar**, each showing how many you own, their combined value and yearly upkeep. With only one of something it still shows directly.

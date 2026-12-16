@@ -27,7 +27,7 @@ struct IconTile: View {
     var size: CGFloat = 34
     var warn = false
     var body: some View {
-        if let k = art ?? Art.icon[icon], let ui = ArtImage.image(k) {
+        if let k = art, let ui = ArtImage.image(k) {
             Image(uiImage: ui).resizable().scaledToFit().padding(3).frame(width: size, height: size)
                 .background(Theme.divider.opacity(0.7), in: RoundedRectangle(cornerRadius: 10)).shadow(color: .black.opacity(0.25), radius: 1.5, y: 1)
         } else {
@@ -41,6 +41,7 @@ struct IconTile: View {
 struct Row: View {
     var icon: String = "sparkle"
     var art: String? = nil
+    var key: String? = nil
     var title: String
     var title2: String? = nil
     var sub: String? = nil
@@ -53,7 +54,7 @@ struct Row: View {
 
     var body: some View {
         let content = HStack(spacing: 12) {
-            IconTile(icon: icon, art: art, warn: warn)
+            IconTile(icon: icon, art: art ?? Art.menu[key ?? title], warn: warn)
             VStack(alignment: .leading, spacing: 1) {
                 (Text(title).font(Theme.font(16, .semibold)) + Text(title2.map { " \($0)" } ?? "").font(Theme.font(14)))
                     .foregroundStyle(Theme.text)
@@ -194,8 +195,8 @@ struct BlueButton: View {
 }
 
 /// A feature that exists but is switched off for now.
-func lockedRow(_ icon: String, _ title: String) -> some View {
-    Row(icon: icon, title: title, sub: "Locked · coming later", tag: "🔒", off: true)
+func lockedRow(_ icon: String, _ title: String, key: String? = nil) -> some View {
+    Row(icon: icon, key: key, title: title, sub: "Locked · coming later", tag: "🔒", off: true)
 }
 
 /// In-game dropdown (replaces the system menu Picker): a header row that expands into a scrollable list inline.

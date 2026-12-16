@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Embed web/assets/icons/*.png as data URIs in web/src/art.js (palette-quantised to keep the single file small)."""
-import base64, io, pathlib
+import base64, io, pathlib, re
 from PIL import Image
 W = pathlib.Path(__file__).parent.parent
 out = {}
+# only icons the code names are embedded; the rest stay in assets/icons for later
+src = "".join(p.read_text() for p in (W / "src").glob("*.js") if p.name != "art.js")
 for f in sorted((W / "assets" / "icons").glob("*.png")):
+    if not re.search(r"[\"']" + re.escape(f.stem) + r"[\"']", src): continue
     im = Image.open(f).convert("RGBA")
     s = 88 / max(im.size)
     if s < 1: im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)

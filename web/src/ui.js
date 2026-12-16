@@ -55,7 +55,7 @@ const ICONS={
  id:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-2 5.5-2 6 0M14 10h4M14 13h3"/>',
  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]||ICONS.spark}</svg>`;
-const icoHtml=o=>{const k=o.art||(ICON_ART[o.icon]&&!o.noart?ICON_ART[o.icon]:null);return k&&ART[k]?{cls:" art",html:artImg(k)}:{cls:"",html:svg(o.icon)}};
+const icoHtml=o=>{const k=o.noart?null:menuArt(o);return k&&ART[k]?{cls:" art",html:artImg(k)}:{cls:"",html:svg(o.icon)}};
 const barColor=v=>v>=50?"var(--green)":v>=25?"var(--yellow)":"var(--coral)";
 const barColorInv=v=>v<=40?"var(--green)":v<=65?"var(--yellow)":"var(--coral)";
 const HUE={Health:"#FF5C7A",Mood:"#FFC857",Smarts:"#59C2FF",Charm:"#FF7AB6",Fitness:"#4FE0A0",Energy:"#B48CFF",Karma:"#9AA9FF",Bond:"#FF7AB6"};
@@ -187,7 +187,7 @@ function jobRow(j){return li({a:"apply",x:j.id,icon:j.partTime?"clock":SECTORS[j
 const bySalary=L=>L.slice().sort((a,b)=>b.salary-a.salary);
 function jobsScreen(){const js=listings();
  return{title:"Jobs",html:sec("Open positions")+(js.length?js.map(jobRow).join(""):card(null,`<div class="muted">No openings right now. Check back next year.</div>`))
-  +sec("Browse careers")+Object.entries(SECTORS).filter(([k])=>careersIn(k).length).map(([k,v])=>li({a:"go",x:"sector|"+k,nav:true,icon:v.icon,title:v.name,sub:v.sub})).join("")
+  +sec("Browse careers")+Object.entries(SECTORS).filter(([k])=>careersIn(k).length).map(([k,v])=>li({a:"go",x:"sector|"+k,nav:true,key:"sec:"+k,icon:v.icon,title:v.name,sub:v.sub})).join("")
   +card(null,`<div class="muted" style="font-size:13px">Tap any job to apply. If you're missing something, they'll tell you.</div>`)}}
 function sectorScreen(k){return{title:SECTORS[k].name,html:bySalary(careersIn(k)).map(jobRow).join("")+card(null,`<div class="muted" style="font-size:13px">Tap a job to apply.</div>`)}}
 function studyActions(){return li({a:"studyHard",icon:"pencil",title:"Study Hard",sub:"Raise your grades. Adds some stress.",tag:energyTag(15)})+li({a:"skip",icon:"exit",title:"Skip Class",sub:"Fun now, worse grades later",tint:"y"})}
@@ -204,7 +204,7 @@ function educationScreen(){const c=C(),e=c.ed;let h="";
  if(!inSchool()&&!inCollege()){
   if(c.age<17||e.stage!=="finished"&&!e.diploma&&c.age<18)h+=card(null,`<div class="muted">College and other programs open up after high school.</div>`);
   else{h+=sec("Programs")+Object.entries(PROGRAMS).map(([k,P])=>{const stop=progStop(k),miss=progReqs(k).filter(r=>r.hard&&!r.ok);
-    return li({a:"go",x:"program|"+k,nav:true,icon:P.icon,title:P.name,sub:stop||`${P.sub} · ${money(P.tuition)}/yr`,warn:!!stop})}).join("")+li({a:"go",x:"fast",nav:true,icon:"spark",title:"Fast-Track Degree",sub:"Become an overnight expert in the field of your dreams",tint:"y"})}}
+    return li({a:"go",x:"program|"+k,nav:true,key:"prog:"+k,icon:P.icon,title:P.name,sub:stop||`${P.sub} · ${money(P.tuition)}/yr`,warn:!!stop})}).join("")+li({a:"go",x:"fast",nav:true,icon:"spark",title:"Fast-Track Degree",sub:"Become an overnight expert in the field of your dreams",tint:"y"})}}
  return{title:"Education",html:h}}
 function programScreen(k){const P=PROGRAMS[k],stop=progStop(k);
  let h=card(null,`<div class="big">${esc(P.name)}</div><div class="muted">${esc(P.sub)}</div>${il("Length",`${P.years} year${P.years>1?"s":""}`)}${il("Tuition",money(P.tuition)+"/yr")}${il("You earn",P.degName)}`)
@@ -267,11 +267,10 @@ function activityItems(){const c=C(),L=[];
  for(const A of ACTS)if(A.grp===null&&!A.hidden&&c.age>=A.min&&(!A.show||A.show()))L.push({key:"a:"+A.id,t:A.t(c.age),s:A.s(c.age),icon:A.icon,act:A.id,e:A.e});
  for(const s of SCREEN_ITEMS)if(c.age>=s.min&&!(s.needsSample&&ui.sample===null))L.push({key:s.key,t:s.t,s:s.s,icon:s.icon,go:s.go,pop:s.pop,nav:!s.pop});
  return L}
-const ACT_ART={"a:gym":"dumbbell","s:crime":"handcuffs","s:loans":"card","g:shopping":"cart","g:accessories":"watch_gold","g:vacation":"plane_jet"};
-function activityRow(it){it=ACT_ART[it.key]&&!it.art?{...it,art:ACT_ART[it.key]}:it;const fav=S.fav.includes(it.key);
+function activityRow(it){const fav=S.fav.includes(it.key);
  if(ui.favEdit)return`<button class="li" data-a="fav" data-x="${esc(it.key)}"><span class="ic${icoHtml(it).cls}">${icoHtml(it).html}</span><span class="tx"><b>${esc(it.t)}</b><span>${esc(it.s)}</span></span><span class="star${fav?" on":""}">${fav?"★":"☆"}</span></button>`;
- if(it.pop)return li({a:it.pop,icon:it.icon,title:it.t,sub:it.s});
- return it.nav?li({a:"go",x:it.go,nav:true,icon:it.icon,title:it.t,sub:it.s}):li({a:"do",x:it.act,icon:it.icon,title:it.t,sub:it.s,tag:energyTag(it.e)})}
+ if(it.pop)return li({a:it.pop,key:it.key,icon:it.icon,title:it.t,sub:it.s});
+ return it.nav?li({a:"go",x:it.go,nav:true,key:it.key,icon:it.icon,title:it.t,sub:it.s}):li({a:"do",x:it.act,key:it.key,icon:it.icon,title:it.t,sub:it.s,tag:energyTag(it.e)})}
 function activitiesScreen(){const c=C();
  const right=c.prison?"":`<button class="edit" data-a="favedit">${ui.favEdit?"Done":"Edit"}</button>`;
  let h="";
@@ -287,18 +286,18 @@ function activitiesScreen(){const c=C();
  return{title:"Activities",html:h,right}}
 function groupScreen(id){const c=C(),G=GRPS[id];if(!G)return{title:"Activities",html:""};let h="";ui._ph=0;
  for(const A of ACTS.filter(a=>a.grp===id)){
-  if(A.link){if(c.age>=A.min)h+=li({a:"go",x:"group|"+A.link,nav:true,icon:A.icon,title:A.t(c.age),sub:A.s(c.age)});continue}
+  if(A.link){if(c.age>=A.min)h+=li({a:"go",x:"group|"+A.link,nav:true,key:"g:"+A.link,icon:A.icon,title:A.t(c.age),sub:A.s(c.age)});continue}
   if(A.rows){let rows=A.rows();if(id==="rehab")rows=rows.filter(r=>c.addict[r[0]]>=20);
    if(id==="rehab"&&!rows.length)h+=card(null,`<div class="muted">You're not struggling with any addiction right now. Good for you.</div>`);
    for(const[k,t,s]of rows){
-    if(A.trip){h+=li({a:"tripopen",x:k,icon:TRIPS[k].icon,title:t,sub:s,nav:true});continue}
+    if(A.trip){h+=li({a:"tripopen",x:k,key:"trip:"+k,icon:TRIPS[k].icon,title:t,sub:s,nav:true});continue}
     if(A.bets&&GAMES[k]&&GAMES[k].prem&&!ui._ph){ui._ph=1;h+=sec("Premium Casino Games")}
     if(A.bets&&k==="fights"){h+=li({a:"noop",off:true,icon:A.icon,title:t,sub:"Locked · coming later",end:"🔒"});continue}
     if(A.bets&&GAMES[k]&&GAMES[k].table){h+=li({a:"casino",x:k,icon:A.icon,title:t,sub:"Take a seat at the table",tag:energyTag(A.e),nav:true});continue}
     if(A.bets){h+=li({a:"menu",x:k,icon:A.icon,title:t,sub:s,tag:energyTag(A.e)});if(ui.menu===k)h+=card(null,chips([["100","$100"],["1000","$1,000"],["10000","$10,000"],["all","Everything"]].map(([v,l])=>[`${A.id}|${k}|${v}`,l]),"bet")+ghost("cancel",null,"Cancel"));continue}
     const bar=id==="hobbies"?c.skills[k]:null;
-    h+=li({a:"do",x:`${A.id}|${k}`,icon:A.icon,title:t,sub:bar!=null?"Tap to practice":s,bar,tag:energyTag(A.e),off:c.age<A.min})}}
-  else h+=li({a:"do",x:A.id,icon:A.icon,title:A.t(c.age),sub:c.age<A.min?`Age ${A.min}+`:A.s(c.age),tag:energyTag(A.e),off:c.age<A.min})}
+    h+=li({a:"do",x:`${A.id}|${k}`,noart:1,icon:A.icon,title:t,sub:bar!=null?"Tap to practice":s,bar,tag:energyTag(A.e),off:c.age<A.min})}}
+  else h+=li({a:"do",x:A.id,key:"a:"+A.id,icon:A.icon,title:A.t(c.age),sub:c.age<A.min?`Age ${A.min}+`:A.s(c.age),tag:energyTag(A.e),off:c.age<A.min})}
  return{title:G.t,html:h}}
 function lifestyleScreen(){const c=C(),h=c.habits;
  if(c.age<12)return{title:"Lifestyle",html:card(null,`<div class="muted">Your parents decide what you eat and when you sleep. You'll get a say at 12.</div>`)};

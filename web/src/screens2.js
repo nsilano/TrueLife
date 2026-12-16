@@ -37,7 +37,7 @@ function propertiesScreen(){const c=C(),hi=homeInfo(),own=hi.kind==="own";
  if(c.age<18)return{title:"Properties",html:h+card(null,`<div class="muted">You live with your family until you're 18.</div>`)};
  if(own)h=sec("Your home")+li({a:"go",x:"property|home",nav:true,icon:"home",art:homeArt(c.home.type),title:c.home.addr||homeName(),sub:`View your ${c.home.beds?c.home.beds+"br/"+c.home.baths+"ba ":""}${homeName().toLowerCase()}`})+h;
  if(c.props.length){h+=sec("Investment properties")+c.props.map((p,i)=>li({a:"go",x:"property|"+i,nav:true,icon:"home",art:homeArt(p.type),title:p.addr,sub:`${p.name} · ${p.rented===false?"Vacant":money(rentOf(p))+"/yr rent"}`})).join("")}
- h+=sec("Buy")+li({a:"go",x:"store|re_std",nav:true,icon:"home",art:"house",title:"Harborview Realty",sub:"Browse homes for sale"})+li({a:"go",x:"store|re_lux",nav:true,icon:"home",art:"mansion",title:"Summit & Crown Estates",sub:"Browse luxury properties"});
+ h+=sec("Buy")+li({a:"go",x:"store|re_std",nav:true,icon:"home",art:STORE_ART.re_std,title:"Harborview Realty",sub:"Browse homes for sale"})+li({a:"go",x:"store|re_lux",nav:true,icon:"home",art:STORE_ART.re_lux,title:"Summit & Crown Estates",sub:"Browse luxury properties"});
  h+=sec("Rent")+Object.entries(HOMES).filter(([,H])=>H.kind==="rent").map(([k,H])=>li({a:"rent",x:k,icon:"home",art:homeArt(k),title:H.name,sub:`${money(H.rent)}/yr · ${money(Math.round(H.rent/6))} deposit`,off:c.home.type===k,tag:c.home.type===k?"Home":null})).join("");
  h+=sec("Other")+(own?(confirmBox("sellhome","Sell your home?","Sell")||li({a:"ask",x:"sellhome",icon:"coin",art:"sign_sale",title:"Sell Home",sub:`You'd get ${money(homeEquity())}`})):"")+(hi.kind==="rent"&&canGoHome()?li({a:"movehome",icon:"home",title:"Move Back In With Family",sub:"Free, but less independence"}):"");
  return{title:"Properties",html:h}}
@@ -61,15 +61,15 @@ function vehiclesBlock(){const c=C();let h=sec("Vehicles");const cars=allCars();
  const boats=c.garage.map((g,i)=>[g,i]).filter(([g])=>isBoat(g)),air=c.garage.map((g,i)=>[g,i]).filter(([g])=>isAir(g));
  if(boats.length>=2){const t=boats.map(x=>x[0]);h+=li({a:"go",x:"dock",nav:true,icon:"vehicle",art:rideArt("boat",t.sort((x,y)=>y.value-x.value)[0].name,t[0].cls),title:"Dock",sub:`${boats.length} boats · ${moneyShort(sumV(boats.map(x=>x[0])))}`})}else boats.forEach(([g,i])=>h+=row(g,i));
  if(air.length>=2){const t=air.map(x=>x[0]).sort((x,y)=>y.value-x.value)[0];h+=li({a:"go",x:"hangar",nav:true,icon:"plane",art:rideArt(t.kind,t.name,t.cls),title:"Hangar",sub:`${air.length} aircraft · ${moneyShort(sumV(air.map(x=>x[0])))}`})}else air.forEach(([g,i])=>h+=row(g,i));
- if(!c.car||c.age>=driveAge()&&c.license)h+=li({a:"go",x:"buycar",nav:true,icon:"car",art:"car_blue",title:c.car?"Buy another car":c.age<driveAge()?"No vehicle":"Buy a car",sub:c.age<driveAge()?"You must be "+driveAge():c.license?"Browse dealers":"You'll need a license first",off:c.age<driveAge()});
+ if(!c.car||c.age>=driveAge()&&c.license)h+=li({a:"go",x:"buycar",nav:true,icon:"car",title:c.car?"Buy another car":c.age<driveAge()?"No vehicle":"Buy a car",sub:c.age<driveAge()?"You must be "+driveAge():c.license?"Browse dealers":"You'll need a license first",off:c.age<driveAge()});
  return h}
 function fleetCarsScreen(){const c=C(),cars=allCars();
- if(!cars.length)return{title:"Garage",html:card(null,`<div class="muted">You don't own a car.</div>`)+li({a:"go",x:"buycar",nav:true,icon:"car",art:"car_blue",title:"Buy a car"})};
+ if(!cars.length)return{title:"Garage",html:card(null,`<div class="muted">You don't own a car.</div>`)+li({a:"go",x:"buycar",nav:true,icon:"car",title:"Buy a car"})};
  const owed=cars.reduce((t,k)=>t+(k.loan||0),0);
  let h=card("Your garage",il("Cars",String(cars.length))+il("Total value",money(sumV(cars)),"var(--green)")+(owed?il("Loans owed",MINUS+money(owed),"var(--coral)"):"")+il("Yearly costs",money(cars.reduce((t,k)=>t+Math.round(k.value*.08)+1200,0))));
  if(c.car)h+=sec("Daily driver")+li({a:"go",x:"vehicle",nav:true,icon:"car",art:carArt(c.car),title:carInfo(c.car).name,bar:c.car.cond??70,sub:moneyShort(c.car.value)});
  if((c.cars||[]).length)h+=sec("Parked")+c.cars.map((k,i)=>li({a:"go",x:"pcar|"+i,nav:true,icon:"car",art:carArt(k),title:carInfo(k).name,bar:k.cond??70,sub:moneyShort(k.value)})).join("");
- h+=li({a:"go",x:"buycar",nav:true,icon:"car",art:"car_blue",title:"Buy another car",sub:"Browse dealers"});
+ h+=li({a:"go",x:"buycar",nav:true,icon:"car",title:"Buy another car",sub:"Browse dealers"});
  return{title:"Garage",html:h}}
 function fleetScreen(title,test,none,shopSub){const c=C(),L=c.garage.map((g,i)=>[g,i]).filter(([g])=>test(g));
  if(!L.length)return{title,html:card(null,`<div class="muted">${none}</div>`)};
@@ -101,7 +101,7 @@ function workMenu(){const c=C();let h="";if(c.age<12)return h;
  if(c.age>=14&&on)h+=li({a:"go",x:"ptjobs",nav:true,icon:"clock",title:"Part-Time Jobs",sub:"Browse hourly job listings"});
  if(c.age>=14&&on)h+=li({a:"go",x:"special",nav:true,icon:"star",title:"Special Careers",sub:"Find a special career"});
  return h}
-function fieldsScreen(){return{title:"Careers",html:Object.entries(SECTORS).filter(([k])=>careersIn(k).length&&k!=="military").map(([k,v])=>li({a:"go",x:"sector|"+k,nav:true,icon:v.icon,title:v.name,sub:v.sub})).join("")+pageNote("Tap any job to apply. If you're missing something, they'll tell you.")}}
+function fieldsScreen(){return{title:"Careers",html:Object.entries(SECTORS).filter(([k])=>careersIn(k).length&&k!=="military").map(([k,v])=>li({a:"go",x:"sector|"+k,nav:true,key:"sec:"+k,icon:v.icon,title:v.name,sub:v.sub})).join("")+pageNote("Tap any job to apply. If you're missing something, they'll tell you.")}}
 function jobsScreen(){const js=listings(false);return{title:"Jobs",html:sec("Full-time openings")+(js.length?bySalary(js).map(jobRow).join(""):card(null,`<div class="muted">No openings right now. Check back next year.</div>`))+pageNote("Tap any job to apply. Applying is free. Rejection is free too.")}}
 function ptjobsScreen(){const js=listings(true);return{title:"Part-Time Jobs",html:(js.length?bySalary(js).map(jobRow).join(""):card(null,`<div class="muted">Nothing hiring right now. Check back next year.</div>`))+pageNote("Part-time jobs pay less but fit around school and other work.")}}
 function recruiterScreen(){const c=C();let h="";
@@ -109,7 +109,7 @@ function recruiterScreen(){const c=C();let h="";
  const L=c.yr.rec.map(id=>JOBS.find(j=>j.id===id)).filter(j=>j&&j.id!==c.job?.id);
  return{title:"Job Recruiter",html:sec("Your leads")+(L.length?L.map(jobRow).join(""):card(null,`<div class="muted">Nothing matches yet. Study up and come back next year.</div>`))+pageNote("Your recruiter puts in a good word, so your odds are better on these.")}}
 const BRANCH={army:["Army","Defend the land","shield"],navy:["Navy","Defend the sea","vehicle"],air_force:["Air Force","Defend the air","plane"],marines:["Marines","Attack the beach","bolt"],coast_guard:["Coast Guard","Defend the homeland","vehicle"],officer:["Officer Commission","Lead from the front (needs a degree)","star"]};
-function militaryScreen(){const c=C();return{title:"Military",html:milJobs().map(j=>{const B=BRANCH[j.id]||[j.titles[0],"Serve","shield"];return li({a:"apply",x:j.id,icon:B[2],art:j.id==="officer"?"medal":"helmet",title:B[0],sub:B[1],end:moneyShort(j.salary)+"/yr"})}).join("")+pageNote("Service requires a diploma, a clean record and good fitness. Pay rises with rank. It can be dangerous work.")}}
+function militaryScreen(){const c=C();return{title:"Military",html:milJobs().map(j=>{const B=BRANCH[j.id]||[j.titles[0],"Serve","shield"];return li({a:"apply",x:j.id,key:"mil:"+j.id,icon:B[2],title:B[0],sub:B[1],end:moneyShort(j.salary)+"/yr"})}).join("")+pageNote("Service requires a diploma, a clean record and good fitness. Pay rises with rank. It can be dangerous work.")}}
 function gigsScreen(){const c=C(),left=GIGS_PER_YEAR-(c.yr.gigs||0);
  return{title:"Freelance Gigs",html:card(null,`<div class="muted">Quick cash, no commitment. ${left>0?`${left} gig${left>1?"s":""} left this year.`:"You've done enough this year."}</div>`)
   +GIGS.filter(g=>c.age>=g.min).map(g=>li({a:"gig",x:g.id,icon:g.icon,title:g.name,sub:g.rate+(gigMiss(g).length?" · needs "+gigMiss(g)[0].toLowerCase():""),warn:gigMiss(g).length>0,tag:energyTag(8)})).join("")}}

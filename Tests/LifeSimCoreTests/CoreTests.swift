@@ -458,7 +458,9 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(Art.item("jewel", "Royal Tiara"), "crown"); XCTAssertNil(Art.item("instr", "Drum Kit"))
         let fm = FileManager.default
         let dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("TrueLife/Resources/Icons")
-        var names = Set(Art.store.values).union(Art.icon.values).union(Art.activity.values)
+        var names = Set(Art.store.values).union(Art.menu.values)
+        var seen = [String: String]()
+        for (k, v) in Art.menu { XCTAssertNil(seen[v], "icon \(v) shared by \(k) and \(seen[v] ?? "")"); seen[v] = k }
         names.formUnion(["castle", "house_fixer", "blimp", "yacht", "crown", "medal", "cash", "sign_sold", "sign_sale", "gavel"])
         for n in names { XCTAssertTrue(fm.fileExists(atPath: dir.appendingPathComponent(n + ".png").path), "missing icon \(n)") }
         let g = try makeGame(); g.newLife(nil, nil, nil)

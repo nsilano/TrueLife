@@ -18,6 +18,24 @@ function itemArt(kind,name){const n=String(name||"");
  if(kind==="instr"){return/electric guitar/i.test(n)?"guitar_electric":/guitar|ukulele/i.test(n)?pickBy(n,["guitar_acoustic","guitar3"]):/piano|keyboard/i.test(n)?pickBy(n,["piano","piano2"]):null}
  return null}
 function listArt(X,L){if(X.kind==="car")return carArt(L);if(X.kind==="home")return homeArt(L.type);if(["plane","heli","boat"].includes(X.kind))return rideArt(X.kind,L.name,L.cls);return itemArt(X.kind,L.name)}
-const STORE_ART={car_lo1:"car_blue",car_lo2:"car_red",car_hi1:"car_black",car_hi2:"sport_red",jew_fine:"ring",jew_fake:"necklace",music:"guitar_acoustic",re_std:"house",re_lux:"mansion",air:"plane_prop",heli:"helicopter",boat:"sailboat"};
-// default art for plain icon names, so menus that already say "home" or "paw" get the picture automatically
-const ICON_ART={home:"house",paw:"paw",gift:"gift",star:"star",heart:"heart",coin:"coins",wallet:"cash",bag:"bag_pink",cap:"gradcap",school:"gradcap",columns:"university",briefcase:"briefcase",plane:"plane_jet",ring:"ring",suv:"suv_white",car:"car_blue",vehicle:"sailboat"};
+const STORE_ART={car_lo1:"car_blue",car_lo2:"car_red",car_hi1:"car_black",car_hi2:"sport_red",jew_fine:"ring",jew_fake:"necklace",music:"guitar_acoustic",re_std:"house_garage",re_lux:"mansion",air:"plane_prop",heli:"helicopter",boat:"sailboat"};
+// One picture per menu: no two menus share an icon (test/art.js checks it). Keys are "g:" group, "a:" activity, "s:" screen item,
+// "sec:" career sector, "prog:" school program, "trip:" trip type, "mil:" military branch, or a plain menu title.
+const MENU_ART={
+ "g:mindbody":"heartbeat","a:gym":"dumbbell","a:run":"sneaker","a:study":"books","a:rest":"sleeping",
+ "g:vacation":"beach_chair","trip:cruise":"cruise_ship","trip:fantasy":"island","trip:vacation":"plane_white",
+ "g:outdoor":"mountains","g:night":"wine","a:goOut":"beer","a:party":"party_popper","a:concert":"microphone","g:hobbies":"guitar_folk",
+ "g:doctor":"stethoscope","a:doctor":"firstaid","a:blood":"iv_drip","a:plasma":"syringe","a:er":"siren","a:optom":"eye","a:therapy":"brain","a:specialist":"dna","a:witch":"skull",
+ "g:altdoc":"sprout","g:fertility":"baby","a:adopt":"parent_child","g:movies":"popcorn","g:accessories":"watch_gold","g:will":"contract",
+ "g:surgery":"bandage","g:rehab":"pills","g:gamble":"slot_machine","a:lottery":"dice","a:track":"horse","g:pets":"dog","g:shopping":"cart",
+ "a:surrender":"handcuffs","a:volunteer":"heart_red","a:sweepstakes":"gift_wrapped",
+ "s:licenses":"id_card","s:lifestyle":"groceries","s:social":"phone","s:crime":"balaclava","s:loans":"credit_card","s:relocate":"map_pin","s:emigrate":"passport",
+ "Fast-Track Degree":"certificate","Education":"gradcap_black","Freelance Gigs":"headset","Job Recruiter":"resume","Jobs":"briefcase","Part-Time Jobs":"clock","Military":"helmet",
+ "Special Careers":"star","Retire":"palm","Co-Workers":"friends","Hours":"calendar","Human Resources":"warning",
+ "sec:starter":"box","sec:retail":"shop","sec:trades":"hardhat","sec:office":"clipboard","sec:finance":"growth_green","sec:tech":"laptop_code","sec:medical":"medic_badge",
+ "sec:legal":"scales","sec:education":"chalkboard","sec:public":"police_shield","sec:arts":"palette",
+ "prog:community":"school","prog:university":"university_hall","prog:grad":"diploma_scroll","prog:business":"chart_arrow","prog:med":"microscope","prog:dental":"tooth","prog:law":"gavel",
+ "prog:nursing":"hospital_bed","prog:vet":"paw_brown","prog:trade":"gear","prog:bootcamp":"laptop","prog:culinary":"chef_hat","prog:academy":"police_car","prog:pharmacy":"flask",
+ "mil:army":"tank","mil:navy":"warship","mil:air_force":"jet_fighter","mil:marines":"marines_helmet","mil:officer":"medal_gold",
+ "Finances":"wallet","Investments":"stocks_up","Properties":"house_red_roof","Belongings":"suitcase","Westgate Mall":"mall","Go Shopping":"bag_pink"};
+const menuArt=o=>o.art||MENU_ART[o.key||""]||MENU_ART[o.title]||null;
