@@ -10,11 +10,19 @@ struct AssetsScreen: View {
             link(.finances, "chart", "Finances", "Where your money came from and went")
             link(.home, "home", g.homeName, g.homeKind == "own" ? "Worth \(Fmt.money(c.home.value))" : "Where you live", show: true)
             if !c.props.isEmpty { link(.properties, "home", "Properties", "\(c.props.count) rental propert\(c.props.count == 1 ? "y" : "ies")") }
-            if let car = c.car { link(.vehicle, "car", car.name, "Worth \(Fmt.money(car.value)) · \(condText(car.cond))\((car.loan ?? 0) > 0 ? " · owe \(Fmt.money(car.loan ?? 0))" : "")", art: Art.car(car)) }
-            ForEach(Array((c.parked ?? []).enumerated()), id: \.offset) { (i, k) in
-                link(.parked(i), "car", k.name, "Parked · Worth \(Fmt.money(k.value)) · \(condText(k.cond))", art: Art.car(k))
+            let cars = g.allCars
+            if cars.count >= 2, let best = cars.max(by: { $0.value < $1.value }) {
+                link(.fleetCars, "car", "Garage", "\(cars.count) cars · \(Fmt.moneyShort(cars.reduce(0) { $0 + $1.value }))", art: Art.car(best))
+            } else if let car = c.car {
+                link(.vehicle, "car", car.name, "Worth \(Fmt.money(car.value)) · \(condText(car.cond))\((car.loan ?? 0) > 0 ? " · owe \(Fmt.money(car.loan ?? 0))" : "")", art: Art.car(car))
             }
-            if !c.garage.isEmpty { link(.garage, "plane", "Garage & Hangar", "\(c.garage.count) vehicle(s)", art: c.garage.first.map { Art.ride($0.kind, $0.name, $0.cls) }) }
+            let boats = c.garage.filter { $0.kind == "boat" }, air = c.garage.filter { $0.kind != "boat" }
+            if !boats.isEmpty, let b = boats.max(by: { $0.value < $1.value }) {
+                link(.dock, "vehicle", boats.count >= 2 ? "Dock" : b.name, "\(boats.count) boat\(boats.count == 1 ? "" : "s") · \(Fmt.moneyShort(boats.reduce(0) { $0 + $1.value }))", art: Art.ride(b.kind, b.name, b.cls))
+            }
+            if !air.isEmpty, let a = air.max(by: { $0.value < $1.value }) {
+                link(.hangar, "plane", air.count >= 2 ? "Hangar" : a.name, "\(air.count) aircraft · \(Fmt.moneyShort(air.reduce(0) { $0 + $1.value }))", art: Art.ride(a.kind, a.name, a.cls))
+            }
             if !c.items.isEmpty { link(.items, "gift", "Belongings", "\(c.items.count) item(s)") }
             if c.age >= 18 { lockedRow("chart", "Investments") }
             if c.age >= 13 { link(.shopping, "bag", "Shopping", "Cars, homes, jewelry, boats and more") }
@@ -99,15 +107,48 @@ struct ParkedCarScreen: View {
     }
 }
 
+/// Dock (boats) and Hangar (aircraft). `boats` picks which; indexes stay those of `c.garage`.
 struct GarageScreen: View {
+    @Environment(GameStore.self) private var store
+    var boats: Bool
+    var body: some View {
+        let _ = store.rev
+        let list = Array(store.c.garage.enumerated()).filter { ($0.element.kind == "boat") == boats }
+        let total = list.reduce(0) { $0 + $1.element.value }
+        Page(title: boats ? "Dock" : "Hangar") {
+            if list.isEmpty { Note(boats ? "You don't own any boats." : "You don't own any aircraft.") }
+            else {
+                Note("\(list.count) · Total value \(Fmt.money(total))")
+                ForEach(list, id: \.offset) { (i, v) in
+                    Note("\(v.name)\(v.cls.map { " · \($0)" } ?? "") · \(condText(v.cond)) · Worth \(Fmt.money(v.value))")
+                    Row(icon: v.kind == "boat" ? "vehicle" : "plane", art: Art.ride(v.kind, v.name, v.cls), title: "Take it out", tag: energyTag(10)) { store.run { store.game.useGarage(i) } }
+                    Row(icon: "coin", title: "Sell") { store.run { store.game.sellGarage(i) } }
+                }
+            }
+        }
+    }
+}
+
+/// Every car you own with the combined value.
+struct FleetCarsScreen: View {
     @Environment(GameStore.self) private var store
     var body: some View {
         let _ = store.rev
-        Page(title: "Garage & Hangar") {
-            ForEach(Array(store.c.garage.enumerated()), id: \.offset) { (i, v) in
-                Note("\(v.name)\(v.cls.map { " · \($0)" } ?? "") · \(condText(v.cond)) · Worth \(Fmt.money(v.value))")
-                Row(icon: v.kind == "boat" ? "vehicle" : "plane", art: Art.ride(v.kind, v.name, v.cls), title: "Take it out", tag: energyTag(10)) { store.run { store.game.useGarage(i) } }
-                Row(icon: "coin", title: "Sell") { store.run { store.game.sellGarage(i) } }
+        let g = store.game, c = store.c, cars = g.allCars
+        let owed = cars.reduce(0) { $0 + ($1.loan ?? 0) }
+        Page(title: "Garage") {
+            if cars.isEmpty { Note("You don't own a car.") }
+            else {
+                Note("\(cars.count) cars · Total value \(Fmt.money(cars.reduce(0) { $0 + $1.value }))\(owed > 0 ? " · Loans owed \(Fmt.money(owed))" : "")")
+                if let car = c.car {
+                    SectionTitle("Daily driver")
+                    NavigationLink(value: Route.vehicle) { Row(icon: "car", art: Art.car(car), title: car.name, sub: "Worth \(Fmt.money(car.value)) · \(condText(car.cond))", bar: car.cond, nav: true) }.buttonStyle(.plain)
+                }
+                if !(c.parked ?? []).isEmpty { SectionTitle("Parked") }
+                ForEach(Array((c.parked ?? []).enumerated()), id: \.offset) { (i, k) in
+                    NavigationLink(value: Route.parked(i)) { Row(icon: "car", art: Art.car(k), title: k.name, sub: "Worth \(Fmt.money(k.value)) · \(condText(k.cond))", bar: k.cond, nav: true) }.buttonStyle(.plain)
+                }
+                NavigationLink(value: Route.shopping) { Row(icon: "car", art: "car_blue", title: "Buy another car", sub: "Browse dealers", nav: true) }.buttonStyle(.plain)
             }
         }
     }

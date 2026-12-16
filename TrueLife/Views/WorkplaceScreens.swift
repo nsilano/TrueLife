@@ -148,7 +148,7 @@ struct VehicleScreen: View {
                 SectionTitle("Activities")
                 Row(icon: "trash", title: "Abandon", sub: "Leave it somewhere") { ask = .abandon }
                 Row(icon: "car", title: "Drive", sub: "Take it out for a spin", tag: energyTag(5)) { store.run { store.game.driveCar() } }
-                NavigationLink(value: Route.shopping) { Row(icon: "tire", title: "Garage", sub: "Browse specialty vehicles", nav: true) }.buttonStyle(.plain)
+                NavigationLink(value: Route.shopping) { Row(icon: "tire", title: "Dealers", sub: "Browse specialty vehicles", nav: true) }.buttonStyle(.plain)
                 NavigationLink(value: Route.giftCar) { Row(icon: "gift", title: "Gift", sub: "Give it to someone", nav: true) }.buttonStyle(.plain)
                 Row(icon: "wrench", title: "Maintenance", sub: "\(Fmt.money(g.carMaintCost(k))) · schedule maintenance") { store.run { store.game.maintainCar() } }
                 Row(icon: "coin", title: "Pay Off", sub: (k.loan ?? 0) > 0 ? "Pay off your loan (\(Fmt.money(k.loan ?? 0)))" : "Pay off your loan", off: (k.loan ?? 0) <= 0) { store.run { store.game.payOffCar() } }
