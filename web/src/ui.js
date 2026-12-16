@@ -57,7 +57,9 @@ const ICONS={
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]||ICONS.spark}</svg>`;
 const barColor=v=>v>=50?"var(--green)":v>=25?"var(--yellow)":"var(--coral)";
 const barColorInv=v=>v<=40?"var(--green)":v<=65?"var(--yellow)":"var(--coral)";
-const statRow=(l,v,o={})=>`<${o.a?`button data-a="${o.a}" data-x="${esc(o.x)}"`:"div"} class="sr${o.a?" tap":""}"><span>${esc(l)}</span><div class="bar"><i style="width:${v}%;background:${(o.inv?barColorInv:barColor)(v)}"></i></div><b>${v}</b></${o.a?"button":"div"}>`;
+const HUE={Health:"#FF5C7A",Mood:"#FFC857",Smarts:"#59C2FF",Charm:"#FF7AB6",Fitness:"#4FE0A0",Energy:"#B48CFF",Karma:"#9AA9FF",Bond:"#FF7AB6"};
+const fillFor=(l,v,inv)=>HUE[l]&&!inv?`linear-gradient(90deg,${HUE[l]}88,${HUE[l]});box-shadow:0 0 8px ${HUE[l]}66`:(inv?barColorInv:barColor)(v);
+const statRow=(l,v,o={})=>`<${o.a?`button data-a="${o.a}" data-x="${esc(o.x)}"`:"div"} class="sr${o.a?" tap":""}"><span>${esc(l)}</span><div class="bar"><i style="width:${v}%;background:${fillFor(l,v,o.inv)}"></i></div><b>${v}</b></${o.a?"button":"div"}>`;
 const avatar=(ini,size,color)=>`<div class="av" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.38)}px;background:${color||"var(--coral)"}">${esc(ini)}</div>`;
 const relColor={mother:"#6C8CFF",father:"#6C8CFF",sibling:"#4FB5C8",partner:"#FF6FA5",spouse:"#FF6FA5",child:"#FFC857",friend:"#58C98B",pet:"#B48CFF"};
 const il=(l,v,col)=>`<div class="il"><span>${esc(l)}</span><b${col?` style="color:${col}"`:""}>${esc(v)}</b></div>`;
@@ -84,12 +86,11 @@ function renderMain(){const c=C();
  $("hdr").innerHTML=headerHtml();
  const L=S.log.length+S.log.reduce((s,y)=>s+y.e.length,0);
  if(L!==ui.lastLogLen){
-  $("log").innerHTML=S.log.map(y=>`<div class="yr"><h3>Age ${y.age}</h3>${y.e.map(e=>`<p class="en">${esc(e[0])}${e[1]?`<small>${esc(e[1])}</small>`:""}</p>`).join("")}</div>`).join("");
+  $("log").innerHTML=S.log.map(y=>`<div class="yr"><h3>Age ${y.age}</h3>${y.e.map(e=>`<p class="en ${logTone(e[1])}">${esc(e[0])}${e[1]?`<small>${esc(e[1])}</small>`:""}</p>`).join("")}</div>`).join("");
   ui.lastLogLen=L;requestAnimationFrame(()=>{$("log").scrollTop=$("log").scrollHeight})}
  $("stats").innerHTML=["health","mood","smarts","charm","fitness","energy"].map(k=>statRow(STAT_LABEL[k],statVal(k),{a:"whyopen",x:k})).join("");
  $("age").disabled=!c.alive||!!S.pending||ui.setup||ui.busy;
- const p=S.pending;$("choice").hidden=!p;
- if(p)$("chb").innerHTML=`<div class="ag">Age ${c.age}${p.kind==="trial"?" · Court":""}</div><p>${esc(p.text)}</p>${p.choices.map(o=>`<button class="opt" data-a="choose" data-x="${o.i}"${o.ok?"":" disabled"}>${esc(o.text)}<span>${o.ok?"›":""}</span></button>`).join("")}`;
+ $("choice").hidden=true;
  renderPage();renderModal();renderCover()}
 
 // ---------- Pages (full-screen menus) ----------
@@ -102,10 +103,24 @@ function renderPage(){const pg=$("page");const t=top();if(!t){pg.hidden=true;ret
  $("pgb").innerHTML=root?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
  $("pgb").setAttribute("aria-label",root?"Close":"Back");
  $("pgtitle").textContent=r.title;$("pgr").innerHTML=r.right||"";
- const banner=ui.out?`<div class="banner ${ui.out.ok?"":"no"}"><i></i><span>${esc(ui.out.m)}</span></div>`:"";
+ const banner=ui.out&&!ui.out.modal?`<div class="banner ${ui.out.ok?"":"no"}"><i></i><span>${esc(ui.out.m)}</span></div>`:"";
  const keep=$("pgbody").scrollTop;$("pgbody").innerHTML=banner+r.html;$("pgbody").scrollTop=keep}
-function renderModal(){const m=ui.modal,el=$("modal");el.hidden=!m;if(!m)return;
- $("mdl").className="mdl "+(m.tone||"");$("mdt").textContent=m.title;$("mdb").innerHTML=esc(m.body).replace(/\n/g,"<br>")}
+function logTone(d){if(!d)return"";const m=/\$/.test(d);const neg=/(^|, )-/.test(d.split(",")[0])&&!m?"":"";
+ if(/Got |-\d+ (Health|Mood)/.test(d))return"bad";if(m)return/-\$/.test(d)?"bad":"good";if(/\+\d/.test(d))return"good";return""}
+const traitBar=(l,v,col)=>`<div class="tb"><span>${l}</span><div class="bar"><i style="width:${v}%;background:${col}"></i></div></div>`;
+function personCard(p){traitsOf(p);const ic=p.g==="male"?"♂":"♀";
+ return`<div class="mp">${avatar(initials(p.first,p.last),64,relColor[p.rel])}<div class="mpn"><b>${esc(p.first+" "+p.last)}</b><span>${ic} · Age ${p.age}</span><span>${esc(p.occ||"")}</span></div></div>
+ <div class="tbs">${traitBar("Looks",p.looks,"#FF7AB6")}${traitBar("Smarts",p.smarts,"#59C2FF")}${traitBar("Money",p.wealth,"#5EE6A8")}${traitBar("Wild",p.crazy,"#FFC857")}</div>`}
+function modalBars(m){let h="";
+ if(m.bars&&m.bars.length)h+=`<div class="mbars">${m.bars.map(b=>{const good=b.inv?b.d<0:b.d>0;return`<div class="mb"><span>${esc(b.l)}</span><div class="bar"><i style="width:${b.v}%;background:${good?"linear-gradient(90deg,#2FB36B,#5EE6A8)":"linear-gradient(90deg,#D4503A,#FF8068)"}"></i></div><b class="${good?"up":"dn"}">${signed(b.d)}</b></div>`}).join("")}</div>`;
+ if(m.money)h+=`<div class="mmoney ${m.money>0?"up":"dn"}">${signedMoney(m.money)}</div>`;return h}
+function renderModal(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null;
+ if(!m&&!p){el.hidden=true;return}el.hidden=false;
+ if(m){$("mdl").className="mdl "+(m.tone||"");
+  $("mdl").innerHTML=`${m.kicker?`<div class="kick">${esc(m.kicker)}</div>`:""}<h2 id="mdt">${esc(m.title)}</h2><p id="mdb">${esc(m.body).replace(/\n/g,"<br>")}</p>${modalBars(m)}<button class="prim" data-a="okmodal">OK</button>`;return}
+ const meet=p.kind==="meet";
+ $("mdl").className="mdl "+(meet?(p.type==="love"?"love":"friend"):"ask");
+ $("mdl").innerHTML=`<div class="kick">${meet?(p.type==="love"?"Love interest":"New friend"):"Age "+C().age+(p.kind==="trial"?" · Court":"")}</div>${meet?"":`<h2 id="mdt" hidden></h2>`}${meet?`<h2 id="mdt">${p.type==="love"?"Someone caught your eye":"Meet someone new"}</h2>`:""}<p id="mdb">${esc(p.text)}</p>${meet?personCard(p.person):""}<div class="opts">${p.choices.map(o=>`<button class="${meet&&o.i===0?"prim":"opt"}" data-a="choose" data-x="${o.i}"${o.ok?"":" disabled"}>${esc(o.text)}${meet?"":`<span>${o.ok?"›":""}</span>`}</button>`).join("")}</div>`}
 
 // ----- Me -----
 function whyList(k){const c=C(),w=c.why||factors(),F=w.F[k]||[],T=w.T[k];
@@ -281,8 +296,7 @@ function group(t,ps){return ps.length?sec(t)+`<div class="plist">${ps.map(person
 function peopleScreen(){const c=C(),a=alive();let h="";
  if(c.prison)h+=card(null,`<div class="muted">You're in prison. Family can visit, but relationships fade faster while you're inside.</div>`);
  else if(c.age>=4){
-  if(ui.menu==="date")h+=card("Find a date",`<div class="chips"><button class="chip" data-a="date" data-x="male">Men</button><button class="chip" data-a="date" data-x="female">Women</button><button class="chip" data-a="date" data-x="">Anyone</button><button class="chip" data-a="cancel">Cancel</button></div><div class="muted">${energyTag(10)}</div>`);
-  else h+=`<div style="display:flex;gap:10px;padding:12px 16px 0">${c.age>=15&&!partner()?`<button class="pill" data-a="datemenu">Find a Date</button>`:""}<button class="pill" data-a="friend">Make a Friend</button></div>`}
+  h+=card(null,`<div class="muted">You can't go looking for people here. Friends and romance find you: at school, work, the gym, parties, on trips. Get out there.</div>`)}
  const love=a.filter(p=>isRomantic(p.rel));
  h+=group("Family",a.filter(p=>["mother","father","sibling"].includes(p.rel)))+group(love[0]?.rel==="spouse"?"Married":"Dating",love)+group("Children",a.filter(p=>p.rel==="child"))+group("Pets",a.filter(p=>p.rel==="pet"))+group("Friends",a.filter(p=>p.rel==="friend"));
  const gone=c.people.filter(p=>!p.alive&&p.rel!=="friend");
@@ -291,7 +305,7 @@ function peopleScreen(){const c=C(),a=alive();let h="";
  return{title:"Relationships",html:h}}
 function personScreen(id){const p=person(id),c=C();
  if(!p||!p.alive)return{title:"People",html:card(null,`<div class="muted">They're no longer in your life.</div>`)};
- let h=card(null,`<div style="display:flex;gap:14px;align-items:center">${avatar(p.rel==="pet"?p.first[0]:initials(p.first,p.last),60,relColor[p.rel])}<div><div class="big">${esc(p.first+(p.last?" "+p.last:""))}</div><div class="muted">${esc(relLabel(p))} · Age ${p.age}${p.liveIn&&p.rel==="partner"?" · Lives with you":""}</div>${p.income&&isRomantic(p.rel)?`<div class="muted">Earns about ${moneyShort(p.income)}/yr</div>`:""}</div></div>${statRow("Bond",p.close)}`);
+ let h=card(null,`<div style="display:flex;gap:14px;align-items:center">${avatar(p.rel==="pet"?p.first[0]:initials(p.first,p.last),60,relColor[p.rel])}<div><div class="big">${esc(p.first+(p.last?" "+p.last:""))}</div><div class="muted">${esc(relLabel(p))} · Age ${p.age}${p.liveIn&&p.rel==="partner"?" · Lives with you":""}</div>${p.occ&&p.rel!=="pet"?`<div class="muted">${esc(p.occ)}</div>`:""}${p.income&&isRomantic(p.rel)?`<div class="muted">Earns about ${moneyShort(p.income)}/yr</div>`:""}</div></div>${statRow("Bond",p.close)}${p.rel==="pet"||p.age<10?"":`<div class="tbs">${(traitsOf(p),"")}${traitBar("Looks",p.looks,"#FF7AB6")}${traitBar("Smarts",p.smarts,"#59C2FF")}${traitBar("Money",p.wealth,"#5EE6A8")}${traitBar("Wild",p.crazy,"#FFC857")}</div>`}`);
  for(const k of personActions(p)){let[t,s,ic]=PA[k];
   if(k==="gift"&&c.age<13)t="Make a Card";if(k==="breakup"&&p.rel==="spouse")t="Divorce";if(k==="spend"&&c.prison)t="Ask for a Visit";
   if(k==="breakup"){h+=confirmBox("breakup",`Are you sure you want to ${p.rel==="spouse"?"divorce":"break up with"} ${p.first}?`,"Yes, end it")||li({a:"ask",x:"breakup",icon:ic,title:t,sub:p.rel==="spouse"?"They take half of your cash and investments":null,tint:"y"});continue}
@@ -335,10 +349,14 @@ async function doAnything(){const c=C(),inp=$("anyin"),text=(inp?inp.value:"").t
  const r=applyAnything(res,text);
  if(r.ok){add("energy",-10);ui.draft=""}
  out(r)}
+const logCount=()=>S.log.reduce((n,y)=>n+y.e.length,0);
+function newLogText(n){const all=[];S.log.forEach(y=>y.e.forEach(e=>all.push(e[0])));return all.slice(n).join("\n")}
 const split=x=>{const i=String(x).indexOf("|");return i<0?[x,""]:[x.slice(0,i),x.slice(i+1)]};
 const H={
  age:()=>{ageUp();ui.out=null;ui.why=null;save();renderMain()},
- choose:x=>{choose(+x);save();renderMain()},
+ choose:x=>{const b=clone(C()),n=logCount();choose(+x);const t=newLogText(n);
+  if(t&&C().alive){const m=outcomeModal({m:t},b,"Age "+C().age);if(m.title==="Age "+C().age)m.title="Moving on";ui.modal=m}
+  save();renderMain()},
  tab:x=>{ui.stack=[{id:x}];ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain();$("pgbody").scrollTop=0},
  go:x=>{const[id,arg]=split(x);push(id,arg||undefined)},
  back:()=>{ui.stack.pop();ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain()},
@@ -363,7 +381,6 @@ const H={
  yes:x=>{if(x==="restart"){ui.confirm=null;ui.stack=[];ui.setup=true;ui.gender=null;renderMain();return}
   if(x==="quit")return out(quit());if(x==="dropout")return out(dropOut());if(x==="breakup")return out(interact("breakup",top().arg));if(x==="sellhome")return out(moneyAct(sellHome))},
  interact:x=>out(interact(x,top().arg)),
- datemenu:()=>{ui.menu="date";renderMain()},date:x=>out(findDate(x||null)),friend:()=>out(makeFriend()),
  gender:x=>{const f=$("fn").value,l=$("ln").value;ui.gender=x||null;renderMain();$("fn").value=f;$("ln").value=l},
  born:()=>{newLife($("fn").value,$("ln").value,ui.gender);ui.setup=false;ui.stack=[];ui.out=null;ui.lastLogLen=-1;save();renderMain()},
  newlife:()=>{ui.setup=true;ui.gender=null;renderMain()},

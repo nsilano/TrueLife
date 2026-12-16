@@ -80,7 +80,8 @@ function diff(a,b){const out=[];
  return out.length?out.join(" · "):null}
 
 function fname(g){return pick(g==="male"?MALE:FEMALE)}
-function mkPerson(rel,g,age,last,close){g=g||(ch(.5)?"male":"female");return{id:"p"+(S.nid++),first:fname(g),last:last||pick(LAST),g,rel,age:Math.max(0,age),close,alive:true}}
+function mkPerson(rel,g,age,last,close){g=g||(ch(.5)?"male":"female");return{id:"p"+(S.nid++),first:fname(g),last:last||pick(LAST),g,rel,age:Math.max(0,age),close,alive:true,looks:ri(15,95),smarts:ri(15,95),wealth:ri(10,90),crazy:ri(5,95)}}
+function traitsOf(p){if(p.looks==null){p.looks=ri(20,90);p.smarts=ri(20,90);p.wealth=ri(10,80);p.crazy=ri(5,90)}return p}
 function mkPet(species){const P=PETS[species];return{id:"p"+(S.nid++),first:pick(PET_NAMES),last:"",g:ch(.5)?"male":"female",rel:"pet",species,age:0,life:ri(P.life[0],P.life[1]),close:ri(70,90),alive:true}}
 const newYear=()=>({applied:[],asked:[],baby:false,dating:0,list:null,rested:false,lottery:0,promo:false});
 
@@ -89,7 +90,7 @@ const DEFAULT_FAV=["s:licenses","g:mindbody","g:pets","g:salon","g:vacation"];
 function freshState(){return{v:2,fav:DEFAULT_FAV.slice(),rng:(Math.random()*4294967296)|0,nid:1,log:[],pending:null,seen:{},lastAge:{},friendsMade:0,jobsHeld:0,peak:0,peakNet:0,yearsInPrison:0}}
 function blankCharacter(){return{first:"",last:"",g:"male",city:"",born:"",age:0,st:{health:90,mood:70,smarts:50,charm:50,energy:100},money:0,
  ed:{stage:"none",grades:65,diploma:false,degree:null,major:null,year:0,dropped:false,degrees:[],program:null,school:null,years:4},job:null,retired:false,pension:0,people:[],conds:[],record:0,caught:0,alive:true,cause:null,yr:newYear(),
- iq:50,looks:50,learn:0,fit:55,stress:20,karma:50,wealth:"middle",surgery:0,calm:0,glow:0,
+ orient:"straight",iq:50,looks:50,learn:0,fit:55,stress:20,karma:50,wealth:"middle",surgery:0,calm:0,glow:0,
  habits:{diet:"normal",exercise:"none",sleep:"normal",smoke:false,drink:"none"},addict:{nicotine:0,alcohol:0,gambling:0},smokeYears:0,heavyYears:0,
  home:{type:"parents",value:0,mortgage:0,pay:0},car:null,license:false,invest:0,skills:{music:0,art:0,coding:0,cooking:0,sports:0,writing:0},
  prison:null,fugitive:false,finance:null,why:null,lic:{},exp:{},loan:0,fresh:0,items:[]}}
@@ -98,7 +99,7 @@ function newLife(first,last,gender){
  const keepFav=S&&S.fav;S=freshState();if(keepFav)S.fav=keepFav;
  const clean=s=>(s||"").trim().slice(0,20)||null;
  const c=S.c=blankCharacter();
- c.g=gender||(ch(.5)?"male":"female");
+ c.g=gender||(ch(.5)?"male":"female");c.orient=(()=>{const r=rnd();return r<.86?"straight":r<.93?"gay":"bi"})();
  c.last=clean(last)||pick(LAST);c.first=clean(first)||fname(c.g);c.city=c.born=pick(CITIES);
  c.iq=ri(20,85);c.looks=ri(20,90);c.wealth=wpick(["poor","middle","rich"],w=>({poor:30,middle:55,rich:15})[w]);
  c.st={health:ri(75,100),mood:ri(60,90),smarts:c.iq,charm:c.looks,energy:100};
@@ -260,6 +261,7 @@ function ageUp(){const c=C();if(!c.alive||S.pending)return;
  yHabits();yDisease();yConditions();yMoney();yHome();
  yStats();
  if(!c.prison||ch(.5))rollEvents();
+ if(c.alive&&!S.pending&&!c.prison)yearMeet(c.age<5?null:c.age<18?"school":c.job?"work":"town");
  checkDeath();
  S.peak=Math.max(S.peak,c.money);S.peakNet=Math.max(S.peakNet,netWorth());
  if(c.alive)c.why=factors()}
@@ -522,6 +524,7 @@ function present(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf
  S.pending={kind:"event",id:e.id,text:render(e.text,b.words),choices:e.choices.map((x,i)=>({i,text:render(x.text,b.words),ok:meets(x.requires)})),ids:b.ids,words:b.words}}
 function choose(i){const p=S.pending;if(!p)return;S.pending=null;
  if(p.kind==="trial")return resolveTrial(p,i);
+ if(p.kind==="meet")return resolveMeet(p,i);
  const e=EVENTS.find(x=>x.id===p.id);
  if(!e||!e.choices[i]||!p.choices[i].ok)return;
  const x=e.choices[i],worked=ch(x.chance??1),fx=worked?x.effects:x.failEffects,text=worked?x.result:(x.failResult||x.result);

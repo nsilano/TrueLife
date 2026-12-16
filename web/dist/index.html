@@ -165,8 +165,39 @@ nav .tab{font-size:11px}
 .mdl.no{border-color:#D4503A}.mdl.yes{border-color:#2FB36B}
 .mdl h2{margin:0;font-size:30px;font-weight:800;color:#59C2FF}
 .mdl.no h2{color:#FF8068}.mdl.yes h2{color:var(--green)}
+.kick{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.mdl.love{border-color:#FF5FA2}.mdl.love h2,.mdl.love .kick{color:#FF8CC0}.mdl.friend{border-color:#FFC857}.mdl.friend h2,.mdl.friend .kick{color:var(--yellow)}.mdl.ask{border-color:var(--coral)}.mdl.ask .kick{color:var(--coral)}
+.mdl .opts{display:flex;flex-direction:column;gap:10px}.mdl .opt{background:#2a2d30;text-align:left}
+.mp{display:flex;align-items:center;gap:14px;text-align:left;background:#ffffff0d;border-radius:16px;padding:12px}.mpn{display:flex;flex-direction:column}.mpn b{font-size:20px;font-weight:800}.mpn span{font-size:14px;color:var(--mut)}
+.tbs,.mbars{display:flex;flex-direction:column;gap:8px;text-align:left}.tb,.mb{display:grid;grid-template-columns:62px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:14px;font-weight:700}.tb{grid-template-columns:62px minmax(0,1fr)}
+.tb span,.mb span{color:var(--mut)}.mb b{text-align:right}.mb b.up,.mmoney.up{color:var(--green)}.mb b.dn,.mmoney.dn{color:var(--coral)}.mmoney{font-weight:800;font-size:20px}
 .mdl p{margin:0;font-size:18px;line-height:1.35;font-weight:500}
 @keyframes pop{from{transform:scale(.9);opacity:0}}
+
+/* ---- v4 polish ---- */
+body{background:radial-gradient(circle at 50% -10%,#16294a,#070d17 60%)}
+#app{background:linear-gradient(180deg,#0f1d33 0%,#0b1626 100%)}
+header{background:linear-gradient(135deg,#1a3157 0%,#13233A 60%,#2a1d3f 100%);border-bottom:1px solid #2b4a7a}
+.av{box-shadow:0 0 0 3px #ffffff1a,0 4px 12px #0006;background-image:linear-gradient(145deg,#ffffff30,#0000)}
+.bank b{text-shadow:0 0 14px #5ee6a855}
+.yr h3{display:inline-block;background:linear-gradient(90deg,#FF7A59,#FF5FA2);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:18px}
+.en{padding-left:10px;border-left:3px solid #2b4a7a;border-radius:2px}
+.en.good{border-left-color:var(--green)}.en.bad{border-left-color:var(--coral)}
+.en small{color:#9db7d9}
+.bar{background:#0a1626;box-shadow:inset 0 1px 3px #0008}.bar i{border-radius:9px;transition:width .5s cubic-bezier(.2,.9,.3,1)}
+#age{background:linear-gradient(145deg,#FF9A5C,#FF5C7A);animation:pulse 2.4s ease-in-out infinite}
+#age:disabled{animation:none;filter:grayscale(.6) brightness(.7)}
+@keyframes pulse{0%,100%{box-shadow:0 6px 16px #0007,0 0 0 0 #ff7a5966}50%{box-shadow:0 6px 16px #0007,0 0 0 12px #ff7a5900}}
+nav{background:linear-gradient(180deg,#152a47,#10203a);border-top:1px solid #2b4a7a}
+.card{background:linear-gradient(160deg,#16294a,#122238);border:1px solid #1f3554;box-shadow:0 4px 14px #0004}
+.li,.row{background:linear-gradient(160deg,#16294a,#122238);border:1px solid #1f3554;transition:transform .12s,border-color .12s}
+.li:active,.row:active{transform:scale(.985)}.li:hover,.row:hover{border-color:#3a5f96}
+.li:nth-child(5n+1) .ic{background:#ff7a5928;color:#FF8F70}.li:nth-child(5n+2) .ic{background:#59c2ff26;color:#6FCBFF}
+.li:nth-child(5n+3) .ic{background:#5ee6a826;color:#5EE6A8}.li:nth-child(5n+4) .ic{background:#b48cff26;color:#BF9DFF}.li:nth-child(5n+5) .ic{background:#ff7ab626;color:#FF8DC2}
+.pgbody h4,.sec{letter-spacing:.08em}
+.mdl{background:linear-gradient(170deg,#262a30,#1b1d20);box-shadow:0 20px 60px #000a,0 0 40px #1478d433}
+.mdl.love{box-shadow:0 20px 60px #000a,0 0 44px #ff5fa244}.mdl.yes{box-shadow:0 20px 60px #000a,0 0 44px #2fb36b44}
+.mdl .bar{height:14px}
 </style>
 </head>
 <body>
@@ -402,7 +433,8 @@ function diff(a,b){const out=[];
  return out.length?out.join(" · "):null}
 
 function fname(g){return pick(g==="male"?MALE:FEMALE)}
-function mkPerson(rel,g,age,last,close){g=g||(ch(.5)?"male":"female");return{id:"p"+(S.nid++),first:fname(g),last:last||pick(LAST),g,rel,age:Math.max(0,age),close,alive:true}}
+function mkPerson(rel,g,age,last,close){g=g||(ch(.5)?"male":"female");return{id:"p"+(S.nid++),first:fname(g),last:last||pick(LAST),g,rel,age:Math.max(0,age),close,alive:true,looks:ri(15,95),smarts:ri(15,95),wealth:ri(10,90),crazy:ri(5,95)}}
+function traitsOf(p){if(p.looks==null){p.looks=ri(20,90);p.smarts=ri(20,90);p.wealth=ri(10,80);p.crazy=ri(5,90)}return p}
 function mkPet(species){const P=PETS[species];return{id:"p"+(S.nid++),first:pick(PET_NAMES),last:"",g:ch(.5)?"male":"female",rel:"pet",species,age:0,life:ri(P.life[0],P.life[1]),close:ri(70,90),alive:true}}
 const newYear=()=>({applied:[],asked:[],baby:false,dating:0,list:null,rested:false,lottery:0,promo:false});
 
@@ -411,7 +443,7 @@ const DEFAULT_FAV=["s:licenses","g:mindbody","g:pets","g:salon","g:vacation"];
 function freshState(){return{v:2,fav:DEFAULT_FAV.slice(),rng:(Math.random()*4294967296)|0,nid:1,log:[],pending:null,seen:{},lastAge:{},friendsMade:0,jobsHeld:0,peak:0,peakNet:0,yearsInPrison:0}}
 function blankCharacter(){return{first:"",last:"",g:"male",city:"",born:"",age:0,st:{health:90,mood:70,smarts:50,charm:50,energy:100},money:0,
  ed:{stage:"none",grades:65,diploma:false,degree:null,major:null,year:0,dropped:false,degrees:[],program:null,school:null,years:4},job:null,retired:false,pension:0,people:[],conds:[],record:0,caught:0,alive:true,cause:null,yr:newYear(),
- iq:50,looks:50,learn:0,fit:55,stress:20,karma:50,wealth:"middle",surgery:0,calm:0,glow:0,
+ orient:"straight",iq:50,looks:50,learn:0,fit:55,stress:20,karma:50,wealth:"middle",surgery:0,calm:0,glow:0,
  habits:{diet:"normal",exercise:"none",sleep:"normal",smoke:false,drink:"none"},addict:{nicotine:0,alcohol:0,gambling:0},smokeYears:0,heavyYears:0,
  home:{type:"parents",value:0,mortgage:0,pay:0},car:null,license:false,invest:0,skills:{music:0,art:0,coding:0,cooking:0,sports:0,writing:0},
  prison:null,fugitive:false,finance:null,why:null,lic:{},exp:{},loan:0,fresh:0,items:[]}}
@@ -420,7 +452,7 @@ function newLife(first,last,gender){
  const keepFav=S&&S.fav;S=freshState();if(keepFav)S.fav=keepFav;
  const clean=s=>(s||"").trim().slice(0,20)||null;
  const c=S.c=blankCharacter();
- c.g=gender||(ch(.5)?"male":"female");
+ c.g=gender||(ch(.5)?"male":"female");c.orient=(()=>{const r=rnd();return r<.86?"straight":r<.93?"gay":"bi"})();
  c.last=clean(last)||pick(LAST);c.first=clean(first)||fname(c.g);c.city=c.born=pick(CITIES);
  c.iq=ri(20,85);c.looks=ri(20,90);c.wealth=wpick(["poor","middle","rich"],w=>({poor:30,middle:55,rich:15})[w]);
  c.st={health:ri(75,100),mood:ri(60,90),smarts:c.iq,charm:c.looks,energy:100};
@@ -582,6 +614,7 @@ function ageUp(){const c=C();if(!c.alive||S.pending)return;
  yHabits();yDisease();yConditions();yMoney();yHome();
  yStats();
  if(!c.prison||ch(.5))rollEvents();
+ if(c.alive&&!S.pending&&!c.prison)yearMeet(c.age<5?null:c.age<18?"school":c.job?"work":"town");
  checkDeath();
  S.peak=Math.max(S.peak,c.money);S.peakNet=Math.max(S.peakNet,netWorth());
  if(c.alive)c.why=factors()}
@@ -844,6 +877,7 @@ function present(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf
  S.pending={kind:"event",id:e.id,text:render(e.text,b.words),choices:e.choices.map((x,i)=>({i,text:render(x.text,b.words),ok:meets(x.requires)})),ids:b.ids,words:b.words}}
 function choose(i){const p=S.pending;if(!p)return;S.pending=null;
  if(p.kind==="trial")return resolveTrial(p,i);
+ if(p.kind==="meet")return resolveMeet(p,i);
  const e=EVENTS.find(x=>x.id===p.id);
  if(!e||!e.choices[i]||!p.choices[i].ok)return;
  const x=e.choices[i],worked=ch(x.chance??1),fx=worked?x.effects:x.failEffects,text=worked?x.result:(x.failResult||x.result);
@@ -884,12 +918,23 @@ function addFriend(){if(ppl("friend").length>=8)return null;const f=mkPerson("fr
 // Every action returns {m: message, ok}. ok=false means nothing happened.
 const R=(m,ok=true,modal)=>({m,ok,modal});
 const TIRED="You're too tired. Age up to recharge your energy.";
+let KICK=null,QUIET=false;
+const POS=["Pure gains","Nice work!","That felt good","Time well spent","Feeling great"],NEG=["Ouch","That stung","Not your day","Rough one"];
+function outcomeModal(r,before,kick){const a=C(),L=[];
+ for(const k of["health","mood","smarts","charm"]){const d=a.st[k]-before.st[k];if(d)L.push({l:cap(k),v:a.st[k],d})}
+ if(a.fit!==before.fit)L.push({l:"Fitness",v:a.fit,d:a.fit-before.fit});
+ if(a.stress!==before.stress)L.push({l:"Stress",v:a.stress,d:a.stress-before.stress,inv:true});
+ L.sort((x,y)=>Math.abs(y.d)-Math.abs(x.d));
+ const score=L.reduce((s,x)=>s+(x.inv?-x.d:x.d),0),m=Math.round(a.money-before.money);
+ const tone=score>1?"yes":score<-1?"no":"";
+ return{kicker:kick||null,title:tone==="yes"?pick(POS):tone==="no"?pick(NEG):(kick||"Done"),body:r.m,tone,bars:L.slice(0,3),money:m||0}}
 function act(energy,fn){const c=C();
  if(!c.alive)return R("You're no longer with us.",false);
  if(S.pending)return R("Decide on the event first.",false);
  if(energy&&c.st.energy<energy)return R(TIRED,false);
  const before=clone(c);const r=fn();
- if(r.ok){if(energy)add("energy",-energy);write(r.m,diff(before,C()));S.peak=Math.max(S.peak,C().money)}
+ if(r.ok){if(energy)add("energy",-energy);write(r.m,diff(before,C()));S.peak=Math.max(S.peak,C().money);
+  if(!r.modal&&!QUIET)r.modal=outcomeModal(r,before,KICK)}
  return r}
 const glow=n=>{C().glow=Math.min(15,C().glow+n)};
 const calm=n=>{C().calm=Math.min(25,C().calm+n)};
@@ -1097,7 +1142,8 @@ function personActions(p){const c=C();if(!p.alive)return[];
  if(p.rel==="partner"&&c.age>=18)l.push("propose");
  if(isRomantic(p.rel)&&c.age>=18&&c.age<=50&&p.age>=18)l.push("baby");if(isRomantic(p.rel))l.push("breakup");return l}
 const PA={spend:["Spend Time","Grow closer","cup"],talk:["Have a Deep Talk","Free, once a year","chat"],gift:["Give a Gift ($100)","A sure way to their heart","gift"],argue:["Argue","Hurts your bond","bolt"],ask:["Ask for Money","Once a year","coin"],movein:["Move In Together","Split the rent","home"],propose:["Propose","Better odds when you're close","ring"],baby:["Have a Baby","Once a year","baby"],breakup:["Break Up",null,"heartx"],play:["Play Together","Both of you get happier","paw"],vet:["Take to the Vet","$200","cross"]};
-function interact(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They're not around anymore.",false);if(!personActions(p).includes(a))return R("You can't do that.",false);
+function interact(a,id){const p=person(id);KICK=p?p.first:null;try{return interact2(a,id)}finally{KICK=null}}
+function interact2(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They're not around anymore.",false);if(!personActions(p).includes(a))return R("You can't do that.",false);
  const n=p.first,kid=c.age<13;
  switch(a){
  case"spend":return act(10,()=>{closer(id,ri(4,10));add("mood",ri(1,3));calm(3);
@@ -1134,18 +1180,10 @@ function interact(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They'
  case"play":return act(5,()=>{closer(id,ri(5,10));add("mood",ri(2,4));calm(5);return R(pick([`You played fetch with ${n} for an hour.`,`${n} curled up on your lap.`,`You took ${n} on a long walk.`]))});
  case"vet":if(c.age>=18&&c.money<200)return R("A vet visit costs $200.",false);
   return act(0,()=>{if(c.age>=18)c.money-=200;p.life+=ch(.5)?1:0;closer(id,2);return R(`You took ${n} to the vet. They're in good shape.`)});}}
-function findDate(g){const c=C();if(c.age<15)return R("You're too young to date.",false);if(partner())return R("You're already seeing someone.",false);if(c.yr.dating>=3)return R("Take a break from dating until next year.",false);if(c.prison)return R("Not from in here.",false);
- return act(10,()=>{c.yr.dating++;
-  let p=.2+c.st.charm/150+(c.st.mood-50)/300;if(homeInfo().kind==="none")p-=.15;if(c.job||c.age<22)p+=.05;
-  if(!ch(Math.min(.9,Math.max(.05,p)))){add("mood",-3);return R(pick(["You went on a date. There was no spark.","Your date spent the whole time on their phone.","You got stood up."]))}
-  const np=mkPartner(g);c.people.push(np);add("mood",8);glow(4);return R(`You met ${np.first} and started dating!`)})}
-function makeFriend(){if(C().age<4)return R("You're a little young for that.",false);if(ppl("friend").length>=8)return R("You've got plenty of friends already.",false);if(C().prison)return R("Friendships are complicated in here.",false);
- return act(10,()=>{if(!ch(.35+C().st.charm/200))return R("You tried to make a new friend, but it was awkward.");const f=addFriend();return R(`You made a new friend, ${f.first}.`)})}
-
 function runAct(id,arg){const A=ACTS.find(x=>x.id===id);if(!A)return R("Unknown activity.",false);const c=C();
  if(c.prison)return R("You can't do that from prison.",false);if(c.age<A.min)return R("You're too young for that.",false);
- return act(A.e,()=>A.fn(arg))}
-function lifestyleAct(k,v){return act(0,()=>setHabit(k,v))}
+ KICK=A.t?A.t(c.age):null;try{const r=act(A.e,()=>A.fn(arg));if(r.ok)maybeMeet(A.id);return r}finally{KICK=null}}
+function lifestyleAct(k,v){QUIET=true;try{return act(0,()=>setHabit(k,v))}finally{QUIET=false}}
 function moneyAct(fn,...args){return act(0,()=>fn(...args))}
 function crimeAct(id){const K=CRIMES.find(x=>x.id===id);return act(K&&K.years[1]>=4?20:10,()=>crime(id))}
 
@@ -1407,6 +1445,54 @@ const ACTS=[
  {id:"bar",grp:null,hidden:true,t:()=>"Bar Exam",s:()=>"$1,000",e:20,min:21,icon:"scale",fn:barExam},
  {id:"pilot",grp:null,hidden:true,t:()=>"Flight Training",s:()=>"$12,000",e:15,min:18,icon:"plane",fn:pilotLicense}];
 
+// ---------- Organic meetings: love interests and new friends ----------
+const JOBS_NPC=["Barista","Nurse","Electrician","Teacher","Accountant","Software developer","Line cook","Paralegal","Personal trainer","Graphic designer","Mechanic","Sales rep","Photographer","Bartender","Civil engineer","Dental hygienist","Pilot","Journalist","Librarian","Carpenter","Pharmacist","Realtor","Paramedic","Florist"];
+// where you are -> chance of bumping into someone. [love, friend]
+const SPOTS={
+ gym:{love:.12,friend:.07,at:"at the gym",kind:"fitness"},run:{love:.05,friend:.06,at:"on your run"},martial:{love:.04,friend:.1,at:"at the dojo"},
+ meditate:{love:.05,friend:.06,at:"in class"},goOut:{love:.2,friend:.12,at:"while you were out"},party:{love:.22,friend:.14,at:"at the party"},
+ concert:{love:.14,friend:.1,at:"at the show"},movies:{love:.06,friend:.04,at:"at the movies"},volunteer:{love:.12,friend:.14,at:"while volunteering"},
+ hobby:{love:.07,friend:.14,at:"at your hobby group"},vacation:{love:.18,friend:.08,at:"on your trip"},outdoor:{love:.08,friend:.1,at:"on the trail"},
+ salon:{love:.04,friend:.04,at:"at the salon"},pets:{love:.08,friend:.1,at:"at the animal shelter"},shop:{love:.05,friend:.04,at:"at the shops"}};
+const SCHOOL_FRIEND=["a classmate","someone in your homeroom","a kid from your bus"];
+function orientation(){return C().orient||"straight"}
+function loveGender(){const c=C(),o=orientation();return o==="gay"?c.g:o==="bi"?(ch(.5)?"male":"female"):(c.g==="male"?"female":"male")}
+function npcOcc(age){if(age<5)return"Toddler";if(age<18)return"Student";if(age>=68)return"Retired";return ch(.08)?"Between jobs":pick(JOBS_NPC)}
+function loveAge(){const c=C();if(c.age<18)return Math.max(13,Math.min(17,c.age+ri(-1,1)));return Math.max(18,c.age+ri(-6,6))}
+function newcomer(rel,g,age){const p=mkPerson(rel,g,age,null,0);p.occ=npcOcc(age);
+ if(age>=18&&p.occ!=="Retired"){const inc=ri(20,150)*1000;p.income=p.occ==="Between jobs"?0:inc;p.wealth=Math.max(5,Math.min(98,Math.round(inc/1600+ri(-10,10))))}
+ return p}
+function canMeetLove(){const c=C();return c.age>=14&&!partner()&&!c.prison&&c.alive}
+function canMeetFriend(){const c=C();return c.age>=4&&!c.prison&&ppl("friend").length<9}
+function offerMeet(type,where,scene){const c=C();
+ const p=type==="love"?newcomer("partner",loveGender(),loveAge()):newcomer("friend",null,c.age<18?Math.max(4,c.age+ri(-1,1)):Math.max(18,c.age+ri(-8,8)));
+ const he=p.g==="male"?"he":"she",
+  text=type==="love"?(scene||`You noticed someone ${where}. ${cap(he)} noticed you right back.`):(scene||`You got to talking with someone ${where}.`);
+ S.pending={kind:"meet",type,person:p,text,
+  choices:type==="love"?[{i:0,text:`Ask ${p.g==="male"?"him":"her"} on a date`,ok:true},{i:1,text:"No, not my type",ok:true}]:[{i:0,text:"Become friends",ok:true},{i:1,text:"Maybe later",ok:true}]}}
+// called after an activity succeeds
+function maybeMeet(id){const c=C(),X=SPOTS[id];if(!X||S.pending||c.prison||!c.alive)return;
+ const wantLove=canMeetLove(),wantFriend=canMeetFriend();
+ if(wantLove&&ch(X.love))return offerMeet("love",X.at);
+ if(wantFriend&&ch(X.friend))offerMeet("friend",X.at)}
+// called once a year at the end of age-up
+function yearMeet(ctx){const c=C();if(!ctx||S.pending)return;
+ const place={school:"at school",work:"at work",town:"around town"}[ctx];
+ if(canMeetFriend()&&ch(ctx==="school"?(ppl("friend").length<4?.5:.22):.1))return offerMeet("friend",place,ctx==="school"?`${cap(pick(SCHOOL_FRIEND))} started sitting with you at lunch.`:ctx==="work"?"A coworker keeps stopping by your desk to chat.":null);
+ if(canMeetLove()&&ch(c.age<18?.1:.12))offerMeet("love",place,ctx==="work"?"Someone from the office keeps finding excuses to talk to you.":ctx==="school"?"Someone in your class keeps stealing glances at you.":null)}
+const DENY=["said they were flattered, but they're not looking right now.","laughed nervously and said they had to be somewhere.","said they only see you as a friend.","said they were already seeing someone.","gave you a polite smile and walked away."];
+function resolveMeet(p,i){const c=C(),x=p.person;
+ if(i===1){write(p.type==="love"?`You decided ${x.first} wasn't your type.`:`You told ${x.first} maybe another time.`);return}
+ if(p.type==="love"){
+  if(partner()){write(`You were already seeing someone, so you kept your distance from ${x.first}.`);return}
+  const odds=Math.min(.88,Math.max(.12,.42+(c.st.charm-x.looks)/220+(c.st.mood-50)/300+(c.job||c.age<22?.04:0)-(homeInfo().kind==="none"?.12:0)+(c.age>=18&&x.income>c.money/4?-.03:0)));
+  if(!ch(odds)){add("mood",-4);add("charm",-1);write(`You asked ${x.first} out. ${x.g==="male"?"He":"She"} ${pick(DENY)}`);return}
+  x.close=ri(50,70);x.met=c.age;c.people.push(x);add("mood",ri(6,10));glow(4);
+  write(`You asked ${x.first} on a date and ${x.g==="male"?"he":"she"} said yes! You're officially dating.`);return}
+ if(!ch(.8+(c.st.charm-50)/300)){write(`You tried to befriend ${x.first}, but it never really clicked.`);return}
+ x.close=ri(45,65);x.met=c.age;c.people.push(x);S.friendsMade++;add("mood",ri(2,4));
+ write(`You and ${x.first} hit it off. You're friends now.`)}
+
 // ---------- Save ----------
 const SAVE_KEY="truelife.save.v2",OLD_KEY="truelife.save.v1";
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
@@ -1466,7 +1552,9 @@ const ICONS={
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]||ICONS.spark}</svg>`;
 const barColor=v=>v>=50?"var(--green)":v>=25?"var(--yellow)":"var(--coral)";
 const barColorInv=v=>v<=40?"var(--green)":v<=65?"var(--yellow)":"var(--coral)";
-const statRow=(l,v,o={})=>`<${o.a?`button data-a="${o.a}" data-x="${esc(o.x)}"`:"div"} class="sr${o.a?" tap":""}"><span>${esc(l)}</span><div class="bar"><i style="width:${v}%;background:${(o.inv?barColorInv:barColor)(v)}"></i></div><b>${v}</b></${o.a?"button":"div"}>`;
+const HUE={Health:"#FF5C7A",Mood:"#FFC857",Smarts:"#59C2FF",Charm:"#FF7AB6",Fitness:"#4FE0A0",Energy:"#B48CFF",Karma:"#9AA9FF",Bond:"#FF7AB6"};
+const fillFor=(l,v,inv)=>HUE[l]&&!inv?`linear-gradient(90deg,${HUE[l]}88,${HUE[l]});box-shadow:0 0 8px ${HUE[l]}66`:(inv?barColorInv:barColor)(v);
+const statRow=(l,v,o={})=>`<${o.a?`button data-a="${o.a}" data-x="${esc(o.x)}"`:"div"} class="sr${o.a?" tap":""}"><span>${esc(l)}</span><div class="bar"><i style="width:${v}%;background:${fillFor(l,v,o.inv)}"></i></div><b>${v}</b></${o.a?"button":"div"}>`;
 const avatar=(ini,size,color)=>`<div class="av" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.38)}px;background:${color||"var(--coral)"}">${esc(ini)}</div>`;
 const relColor={mother:"#6C8CFF",father:"#6C8CFF",sibling:"#4FB5C8",partner:"#FF6FA5",spouse:"#FF6FA5",child:"#FFC857",friend:"#58C98B",pet:"#B48CFF"};
 const il=(l,v,col)=>`<div class="il"><span>${esc(l)}</span><b${col?` style="color:${col}"`:""}>${esc(v)}</b></div>`;
@@ -1493,12 +1581,11 @@ function renderMain(){const c=C();
  $("hdr").innerHTML=headerHtml();
  const L=S.log.length+S.log.reduce((s,y)=>s+y.e.length,0);
  if(L!==ui.lastLogLen){
-  $("log").innerHTML=S.log.map(y=>`<div class="yr"><h3>Age ${y.age}</h3>${y.e.map(e=>`<p class="en">${esc(e[0])}${e[1]?`<small>${esc(e[1])}</small>`:""}</p>`).join("")}</div>`).join("");
+  $("log").innerHTML=S.log.map(y=>`<div class="yr"><h3>Age ${y.age}</h3>${y.e.map(e=>`<p class="en ${logTone(e[1])}">${esc(e[0])}${e[1]?`<small>${esc(e[1])}</small>`:""}</p>`).join("")}</div>`).join("");
   ui.lastLogLen=L;requestAnimationFrame(()=>{$("log").scrollTop=$("log").scrollHeight})}
  $("stats").innerHTML=["health","mood","smarts","charm","fitness","energy"].map(k=>statRow(STAT_LABEL[k],statVal(k),{a:"whyopen",x:k})).join("");
  $("age").disabled=!c.alive||!!S.pending||ui.setup||ui.busy;
- const p=S.pending;$("choice").hidden=!p;
- if(p)$("chb").innerHTML=`<div class="ag">Age ${c.age}${p.kind==="trial"?" · Court":""}</div><p>${esc(p.text)}</p>${p.choices.map(o=>`<button class="opt" data-a="choose" data-x="${o.i}"${o.ok?"":" disabled"}>${esc(o.text)}<span>${o.ok?"›":""}</span></button>`).join("")}`;
+ $("choice").hidden=true;
  renderPage();renderModal();renderCover()}
 
 // ---------- Pages (full-screen menus) ----------
@@ -1511,10 +1598,24 @@ function renderPage(){const pg=$("page");const t=top();if(!t){pg.hidden=true;ret
  $("pgb").innerHTML=root?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
  $("pgb").setAttribute("aria-label",root?"Close":"Back");
  $("pgtitle").textContent=r.title;$("pgr").innerHTML=r.right||"";
- const banner=ui.out?`<div class="banner ${ui.out.ok?"":"no"}"><i></i><span>${esc(ui.out.m)}</span></div>`:"";
+ const banner=ui.out&&!ui.out.modal?`<div class="banner ${ui.out.ok?"":"no"}"><i></i><span>${esc(ui.out.m)}</span></div>`:"";
  const keep=$("pgbody").scrollTop;$("pgbody").innerHTML=banner+r.html;$("pgbody").scrollTop=keep}
-function renderModal(){const m=ui.modal,el=$("modal");el.hidden=!m;if(!m)return;
- $("mdl").className="mdl "+(m.tone||"");$("mdt").textContent=m.title;$("mdb").innerHTML=esc(m.body).replace(/\n/g,"<br>")}
+function logTone(d){if(!d)return"";const m=/\$/.test(d);const neg=/(^|, )-/.test(d.split(",")[0])&&!m?"":"";
+ if(/Got |-\d+ (Health|Mood)/.test(d))return"bad";if(m)return/-\$/.test(d)?"bad":"good";if(/\+\d/.test(d))return"good";return""}
+const traitBar=(l,v,col)=>`<div class="tb"><span>${l}</span><div class="bar"><i style="width:${v}%;background:${col}"></i></div></div>`;
+function personCard(p){traitsOf(p);const ic=p.g==="male"?"♂":"♀";
+ return`<div class="mp">${avatar(initials(p.first,p.last),64,relColor[p.rel])}<div class="mpn"><b>${esc(p.first+" "+p.last)}</b><span>${ic} · Age ${p.age}</span><span>${esc(p.occ||"")}</span></div></div>
+ <div class="tbs">${traitBar("Looks",p.looks,"#FF7AB6")}${traitBar("Smarts",p.smarts,"#59C2FF")}${traitBar("Money",p.wealth,"#5EE6A8")}${traitBar("Wild",p.crazy,"#FFC857")}</div>`}
+function modalBars(m){let h="";
+ if(m.bars&&m.bars.length)h+=`<div class="mbars">${m.bars.map(b=>{const good=b.inv?b.d<0:b.d>0;return`<div class="mb"><span>${esc(b.l)}</span><div class="bar"><i style="width:${b.v}%;background:${good?"linear-gradient(90deg,#2FB36B,#5EE6A8)":"linear-gradient(90deg,#D4503A,#FF8068)"}"></i></div><b class="${good?"up":"dn"}">${signed(b.d)}</b></div>`}).join("")}</div>`;
+ if(m.money)h+=`<div class="mmoney ${m.money>0?"up":"dn"}">${signedMoney(m.money)}</div>`;return h}
+function renderModal(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null;
+ if(!m&&!p){el.hidden=true;return}el.hidden=false;
+ if(m){$("mdl").className="mdl "+(m.tone||"");
+  $("mdl").innerHTML=`${m.kicker?`<div class="kick">${esc(m.kicker)}</div>`:""}<h2 id="mdt">${esc(m.title)}</h2><p id="mdb">${esc(m.body).replace(/\n/g,"<br>")}</p>${modalBars(m)}<button class="prim" data-a="okmodal">OK</button>`;return}
+ const meet=p.kind==="meet";
+ $("mdl").className="mdl "+(meet?(p.type==="love"?"love":"friend"):"ask");
+ $("mdl").innerHTML=`<div class="kick">${meet?(p.type==="love"?"Love interest":"New friend"):"Age "+C().age+(p.kind==="trial"?" · Court":"")}</div>${meet?"":`<h2 id="mdt" hidden></h2>`}${meet?`<h2 id="mdt">${p.type==="love"?"Someone caught your eye":"Meet someone new"}</h2>`:""}<p id="mdb">${esc(p.text)}</p>${meet?personCard(p.person):""}<div class="opts">${p.choices.map(o=>`<button class="${meet&&o.i===0?"prim":"opt"}" data-a="choose" data-x="${o.i}"${o.ok?"":" disabled"}>${esc(o.text)}${meet?"":`<span>${o.ok?"›":""}</span>`}</button>`).join("")}</div>`}
 
 // ----- Me -----
 function whyList(k){const c=C(),w=c.why||factors(),F=w.F[k]||[],T=w.T[k];
@@ -1690,8 +1791,7 @@ function group(t,ps){return ps.length?sec(t)+`<div class="plist">${ps.map(person
 function peopleScreen(){const c=C(),a=alive();let h="";
  if(c.prison)h+=card(null,`<div class="muted">You're in prison. Family can visit, but relationships fade faster while you're inside.</div>`);
  else if(c.age>=4){
-  if(ui.menu==="date")h+=card("Find a date",`<div class="chips"><button class="chip" data-a="date" data-x="male">Men</button><button class="chip" data-a="date" data-x="female">Women</button><button class="chip" data-a="date" data-x="">Anyone</button><button class="chip" data-a="cancel">Cancel</button></div><div class="muted">${energyTag(10)}</div>`);
-  else h+=`<div style="display:flex;gap:10px;padding:12px 16px 0">${c.age>=15&&!partner()?`<button class="pill" data-a="datemenu">Find a Date</button>`:""}<button class="pill" data-a="friend">Make a Friend</button></div>`}
+  h+=card(null,`<div class="muted">You can't go looking for people here. Friends and romance find you: at school, work, the gym, parties, on trips. Get out there.</div>`)}
  const love=a.filter(p=>isRomantic(p.rel));
  h+=group("Family",a.filter(p=>["mother","father","sibling"].includes(p.rel)))+group(love[0]?.rel==="spouse"?"Married":"Dating",love)+group("Children",a.filter(p=>p.rel==="child"))+group("Pets",a.filter(p=>p.rel==="pet"))+group("Friends",a.filter(p=>p.rel==="friend"));
  const gone=c.people.filter(p=>!p.alive&&p.rel!=="friend");
@@ -1700,7 +1800,7 @@ function peopleScreen(){const c=C(),a=alive();let h="";
  return{title:"Relationships",html:h}}
 function personScreen(id){const p=person(id),c=C();
  if(!p||!p.alive)return{title:"People",html:card(null,`<div class="muted">They're no longer in your life.</div>`)};
- let h=card(null,`<div style="display:flex;gap:14px;align-items:center">${avatar(p.rel==="pet"?p.first[0]:initials(p.first,p.last),60,relColor[p.rel])}<div><div class="big">${esc(p.first+(p.last?" "+p.last:""))}</div><div class="muted">${esc(relLabel(p))} · Age ${p.age}${p.liveIn&&p.rel==="partner"?" · Lives with you":""}</div>${p.income&&isRomantic(p.rel)?`<div class="muted">Earns about ${moneyShort(p.income)}/yr</div>`:""}</div></div>${statRow("Bond",p.close)}`);
+ let h=card(null,`<div style="display:flex;gap:14px;align-items:center">${avatar(p.rel==="pet"?p.first[0]:initials(p.first,p.last),60,relColor[p.rel])}<div><div class="big">${esc(p.first+(p.last?" "+p.last:""))}</div><div class="muted">${esc(relLabel(p))} · Age ${p.age}${p.liveIn&&p.rel==="partner"?" · Lives with you":""}</div>${p.occ&&p.rel!=="pet"?`<div class="muted">${esc(p.occ)}</div>`:""}${p.income&&isRomantic(p.rel)?`<div class="muted">Earns about ${moneyShort(p.income)}/yr</div>`:""}</div></div>${statRow("Bond",p.close)}${p.rel==="pet"||p.age<10?"":`<div class="tbs">${(traitsOf(p),"")}${traitBar("Looks",p.looks,"#FF7AB6")}${traitBar("Smarts",p.smarts,"#59C2FF")}${traitBar("Money",p.wealth,"#5EE6A8")}${traitBar("Wild",p.crazy,"#FFC857")}</div>`}`);
  for(const k of personActions(p)){let[t,s,ic]=PA[k];
   if(k==="gift"&&c.age<13)t="Make a Card";if(k==="breakup"&&p.rel==="spouse")t="Divorce";if(k==="spend"&&c.prison)t="Ask for a Visit";
   if(k==="breakup"){h+=confirmBox("breakup",`Are you sure you want to ${p.rel==="spouse"?"divorce":"break up with"} ${p.first}?`,"Yes, end it")||li({a:"ask",x:"breakup",icon:ic,title:t,sub:p.rel==="spouse"?"They take half of your cash and investments":null,tint:"y"});continue}
@@ -1744,10 +1844,14 @@ async function doAnything(){const c=C(),inp=$("anyin"),text=(inp?inp.value:"").t
  const r=applyAnything(res,text);
  if(r.ok){add("energy",-10);ui.draft=""}
  out(r)}
+const logCount=()=>S.log.reduce((n,y)=>n+y.e.length,0);
+function newLogText(n){const all=[];S.log.forEach(y=>y.e.forEach(e=>all.push(e[0])));return all.slice(n).join("\n")}
 const split=x=>{const i=String(x).indexOf("|");return i<0?[x,""]:[x.slice(0,i),x.slice(i+1)]};
 const H={
  age:()=>{ageUp();ui.out=null;ui.why=null;save();renderMain()},
- choose:x=>{choose(+x);save();renderMain()},
+ choose:x=>{const b=clone(C()),n=logCount();choose(+x);const t=newLogText(n);
+  if(t&&C().alive){const m=outcomeModal({m:t},b,"Age "+C().age);if(m.title==="Age "+C().age)m.title="Moving on";ui.modal=m}
+  save();renderMain()},
  tab:x=>{ui.stack=[{id:x}];ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain();$("pgbody").scrollTop=0},
  go:x=>{const[id,arg]=split(x);push(id,arg||undefined)},
  back:()=>{ui.stack.pop();ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain()},
@@ -1772,7 +1876,6 @@ const H={
  yes:x=>{if(x==="restart"){ui.confirm=null;ui.stack=[];ui.setup=true;ui.gender=null;renderMain();return}
   if(x==="quit")return out(quit());if(x==="dropout")return out(dropOut());if(x==="breakup")return out(interact("breakup",top().arg));if(x==="sellhome")return out(moneyAct(sellHome))},
  interact:x=>out(interact(x,top().arg)),
- datemenu:()=>{ui.menu="date";renderMain()},date:x=>out(findDate(x||null)),friend:()=>out(makeFriend()),
  gender:x=>{const f=$("fn").value,l=$("ln").value;ui.gender=x||null;renderMain();$("fn").value=f;$("ln").value=l},
  born:()=>{newLife($("fn").value,$("ln").value,ui.gender);ui.setup=false;ui.stack=[];ui.out=null;ui.lastLogLen=-1;save();renderMain()},
  newlife:()=>{ui.setup=true;ui.gender=null;renderMain()},

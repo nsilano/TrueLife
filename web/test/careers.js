@@ -3,12 +3,12 @@ const fs=require("fs"),path=require("path"),vm=require("vm");
 const W=path.join(__dirname,"..");
 const ev=[];for(const f of fs.readdirSync(W+"/content").filter(f=>f.startsWith("events_")))ev.push(...JSON.parse(fs.readFileSync(W+"/content/"+f)).events);
 const jobs=JSON.parse(fs.readFileSync(W+"/content/jobs.json"));
-const src=["data.js","engine.js","actions.js","activities.js"].map(f=>fs.readFileSync(W+"/src/"+f,"utf8")).join("\n");
+const src=["data.js","engine.js","actions.js","activities.js","meet.js"].map(f=>fs.readFileSync(W+"/src/"+f,"utf8")).join("\n");
 const t=`
 const EVENTS=[],JOBS=__jobs.jobs;const results=[];const ok=(name,cond,extra)=>results.push([cond?"PASS":"FAIL",name,extra||""]);
 newLife("Test","Doc","male");S.rng=99;const c=C();
 // Skip to 18 with a diploma and great stats; no random events.
-function jump(n){for(let i=0;i<n;i++){const pend=S.pending;S.pending=null;ageUp();c.st.health=90;c.st.smarts=95;c.st.energy=100;c.money=Math.max(c.money,50000);if(!c.alive)throw new Error("died")}}
+function jump(n){for(let i=0;i<n;i++){const pend=S.pending;S.pending=null;ageUp();S.pending=null;c.st.health=90;c.st.smarts=95;c.st.energy=100;c.money=Math.max(c.money,50000);if(!c.alive)throw new Error("died")}}
 jump(18);c.ed.diploma=true;c.ed.stage="finished";c.st.smarts=95;c.money=100000;
 const tryJob=id=>{c.yr.applied=[];const r=applyJob(id);return r};
 let r=tryJob("family_doc");ok("Unlicensed person can't be a physician",!c.job&&r.modal&&r.modal.title==="Rejected",r.modal&&r.modal.body.replace(/\\n/g," "));

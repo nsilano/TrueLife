@@ -4,7 +4,7 @@ const fs=require("fs"),path=require("path"),vm=require("vm");
 const W=path.join(__dirname,"..");
 const ev=[];for(const f of fs.readdirSync(W+"/content").filter(f=>f.startsWith("events_")).sort())ev.push(...JSON.parse(fs.readFileSync(W+"/content/"+f)).events);
 const jobs=JSON.parse(fs.readFileSync(W+"/content/jobs.json"));
-const src=["data.js","engine.js","actions.js","activities.js"].map(f=>fs.readFileSync(W+"/src/"+f,"utf8")).join("\n");
+const src=["data.js","engine.js","actions.js","activities.js","meet.js"].map(f=>fs.readFileSync(W+"/src/"+f,"utf8")).join("\n");
 const N=+process.argv[2]||300,MODE=process.argv[3]||"random";
 const harness=`
 const EVENTS=__ev, JOBS=Array.isArray(__jobs)?__jobs:__jobs.jobs;
@@ -31,7 +31,6 @@ function randomAction(){const c=C(),a=c.age;
   ()=>crimeAct(fp(CRIMES).id),
   ()=>prisonAct(fp(Object.keys(PRISON_ACTS))),
   ()=>{const p=fp(alive());return p?interact(fp(personActions(p).length?personActions(p):["spend"]),p.id):R("",false)},
-  ()=>findDate(null),()=>makeFriend(),
   ()=>{const j=fp(listings());return j?applyJob(j.id):R("",false)},()=>applyJob(fp(JOBS).id),()=>enrollProgram(fp(Object.keys(PROGRAMS)),fp(MAJORS)),
   ()=>fp([studyHard,skipClass,workHarder,promo,exam,retire,surrender])(),
   

@@ -2,12 +2,23 @@
 // Every action returns {m: message, ok}. ok=false means nothing happened.
 const R=(m,ok=true,modal)=>({m,ok,modal});
 const TIRED="You're too tired. Age up to recharge your energy.";
+let KICK=null,QUIET=false;
+const POS=["Pure gains","Nice work!","That felt good","Time well spent","Feeling great"],NEG=["Ouch","That stung","Not your day","Rough one"];
+function outcomeModal(r,before,kick){const a=C(),L=[];
+ for(const k of["health","mood","smarts","charm"]){const d=a.st[k]-before.st[k];if(d)L.push({l:cap(k),v:a.st[k],d})}
+ if(a.fit!==before.fit)L.push({l:"Fitness",v:a.fit,d:a.fit-before.fit});
+ if(a.stress!==before.stress)L.push({l:"Stress",v:a.stress,d:a.stress-before.stress,inv:true});
+ L.sort((x,y)=>Math.abs(y.d)-Math.abs(x.d));
+ const score=L.reduce((s,x)=>s+(x.inv?-x.d:x.d),0),m=Math.round(a.money-before.money);
+ const tone=score>1?"yes":score<-1?"no":"";
+ return{kicker:kick||null,title:tone==="yes"?pick(POS):tone==="no"?pick(NEG):(kick||"Done"),body:r.m,tone,bars:L.slice(0,3),money:m||0}}
 function act(energy,fn){const c=C();
  if(!c.alive)return R("You're no longer with us.",false);
  if(S.pending)return R("Decide on the event first.",false);
  if(energy&&c.st.energy<energy)return R(TIRED,false);
  const before=clone(c);const r=fn();
- if(r.ok){if(energy)add("energy",-energy);write(r.m,diff(before,C()));S.peak=Math.max(S.peak,C().money)}
+ if(r.ok){if(energy)add("energy",-energy);write(r.m,diff(before,C()));S.peak=Math.max(S.peak,C().money);
+  if(!r.modal&&!QUIET)r.modal=outcomeModal(r,before,KICK)}
  return r}
 const glow=n=>{C().glow=Math.min(15,C().glow+n)};
 const calm=n=>{C().calm=Math.min(25,C().calm+n)};
@@ -215,7 +226,8 @@ function personActions(p){const c=C();if(!p.alive)return[];
  if(p.rel==="partner"&&c.age>=18)l.push("propose");
  if(isRomantic(p.rel)&&c.age>=18&&c.age<=50&&p.age>=18)l.push("baby");if(isRomantic(p.rel))l.push("breakup");return l}
 const PA={spend:["Spend Time","Grow closer","cup"],talk:["Have a Deep Talk","Free, once a year","chat"],gift:["Give a Gift ($100)","A sure way to their heart","gift"],argue:["Argue","Hurts your bond","bolt"],ask:["Ask for Money","Once a year","coin"],movein:["Move In Together","Split the rent","home"],propose:["Propose","Better odds when you're close","ring"],baby:["Have a Baby","Once a year","baby"],breakup:["Break Up",null,"heartx"],play:["Play Together","Both of you get happier","paw"],vet:["Take to the Vet","$200","cross"]};
-function interact(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They're not around anymore.",false);if(!personActions(p).includes(a))return R("You can't do that.",false);
+function interact(a,id){const p=person(id);KICK=p?p.first:null;try{return interact2(a,id)}finally{KICK=null}}
+function interact2(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They're not around anymore.",false);if(!personActions(p).includes(a))return R("You can't do that.",false);
  const n=p.first,kid=c.age<13;
  switch(a){
  case"spend":return act(10,()=>{closer(id,ri(4,10));add("mood",ri(1,3));calm(3);
@@ -252,18 +264,10 @@ function interact(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They'
  case"play":return act(5,()=>{closer(id,ri(5,10));add("mood",ri(2,4));calm(5);return R(pick([`You played fetch with ${n} for an hour.`,`${n} curled up on your lap.`,`You took ${n} on a long walk.`]))});
  case"vet":if(c.age>=18&&c.money<200)return R("A vet visit costs $200.",false);
   return act(0,()=>{if(c.age>=18)c.money-=200;p.life+=ch(.5)?1:0;closer(id,2);return R(`You took ${n} to the vet. They're in good shape.`)});}}
-function findDate(g){const c=C();if(c.age<15)return R("You're too young to date.",false);if(partner())return R("You're already seeing someone.",false);if(c.yr.dating>=3)return R("Take a break from dating until next year.",false);if(c.prison)return R("Not from in here.",false);
- return act(10,()=>{c.yr.dating++;
-  let p=.2+c.st.charm/150+(c.st.mood-50)/300;if(homeInfo().kind==="none")p-=.15;if(c.job||c.age<22)p+=.05;
-  if(!ch(Math.min(.9,Math.max(.05,p)))){add("mood",-3);return R(pick(["You went on a date. There was no spark.","Your date spent the whole time on their phone.","You got stood up."]))}
-  const np=mkPartner(g);c.people.push(np);add("mood",8);glow(4);return R(`You met ${np.first} and started dating!`)})}
-function makeFriend(){if(C().age<4)return R("You're a little young for that.",false);if(ppl("friend").length>=8)return R("You've got plenty of friends already.",false);if(C().prison)return R("Friendships are complicated in here.",false);
- return act(10,()=>{if(!ch(.35+C().st.charm/200))return R("You tried to make a new friend, but it was awkward.");const f=addFriend();return R(`You made a new friend, ${f.first}.`)})}
-
 function runAct(id,arg){const A=ACTS.find(x=>x.id===id);if(!A)return R("Unknown activity.",false);const c=C();
  if(c.prison)return R("You can't do that from prison.",false);if(c.age<A.min)return R("You're too young for that.",false);
- return act(A.e,()=>A.fn(arg))}
-function lifestyleAct(k,v){return act(0,()=>setHabit(k,v))}
+ KICK=A.t?A.t(c.age):null;try{const r=act(A.e,()=>A.fn(arg));if(r.ok)maybeMeet(A.id);return r}finally{KICK=null}}
+function lifestyleAct(k,v){QUIET=true;try{return act(0,()=>setHabit(k,v))}finally{QUIET=false}}
 function moneyAct(fn,...args){return act(0,()=>fn(...args))}
 function crimeAct(id){const K=CRIMES.find(x=>x.id===id);return act(K&&K.years[1]>=4?20:10,()=>crime(id))}
 
