@@ -15,7 +15,7 @@ console.log("edge per $ bet",JSON.stringify(r));
 // UI flow
 await pg.evaluate(()=>{const c=__T.C();c.money=100000;c.st.energy=100;__T.out(__T.casinoOpen("blackjack"))});await pg.waitForTimeout(400);
 await pg.screenshot({path:P+"s_ca0.png"});
-await pg.click('#mdl [data-a="cabet"][data-x="100"]');await pg.waitForTimeout(300);await pg.screenshot({path:P+"s_ca1.png"});
+await pg.click('#mdl #bplace');await pg.waitForTimeout(300);await pg.screenshot({path:P+"s_ca1.png"});
 console.log("phase",await pg.evaluate(()=>__T.ui.casino.phase));
 await pg.evaluate(()=>{__T.ui.casino.phase!=="done"&&__T.casinoAct(__T.ui.casino,"stand");__T.renderMain()});await pg.waitForTimeout(300);await pg.screenshot({path:P+"s_ca2.png"});
 await pg.click('#mdl [data-a="caleave"]');await pg.waitForTimeout(200);
