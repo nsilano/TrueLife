@@ -166,6 +166,37 @@ final class CoreTests: XCTestCase {
         for k in ["driver", "boat", "pilot", "law"] { for q in g.examStart(k).exam!.qs { XCTAssertTrue(q.a < q.o.count) } }
     }
 
+    func testPropertyOwnership() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        g.c.age = 40; g.c.money = 500_000_000; g.c.st.energy = 100
+        let L = g.stock("re_lux")[0]
+        _ = g.buyListing("re_lux", L.id, mortgage: false)
+        XCTAssertEqual(g.homeKind, "own")
+        // upgrade
+        let q = g.upgradeQuote("home")!
+        XCTAssertGreaterThan(q.left, 0); XCTAssertFalse(q.list.isEmpty)
+        let v0 = g.c.home.value
+        XCTAssertTrue(g.buildAmen("home", "sauna").ok); XCTAssertGreaterThan(g.c.home.value, v0)
+        XCTAssertFalse(g.buildAmen("home", "sauna").ok)
+        XCTAssertTrue(g.useAmen("home", "sauna").ok); XCTAssertFalse(g.useAmen("home", "sauna").ok)
+        // prompts before spending
+        XCTAssertNotNil(g.propAsk("party", "home").ask); XCTAssertNotNil(g.propAsk("sell", "home").ask)
+        // renting a room and inspecting
+        XCTAssertFalse(g.inspectProp("home").ok)
+        XCTAssertTrue(g.propAct("rent|home").ok); XCTAssertEqual(g.c.home.roomer, true)
+        XCTAssertTrue(g.inspectProp("home").ok)
+        // party raises a choice popup, and it resolves
+        _ = g.propAct("party|home")
+        guard let pd = g.s.pending else { return XCTFail("no party event") }
+        XCTAssertEqual(pd.kind, "party"); XCTAssertFalse(pd.choices.isEmpty)
+        g.choose(0); XCTAssertNil(g.s.pending)
+        XCTAssertFalse(g.propAsk("party", "home").ok)   // once a year
+        // gifting the home
+        var p = g.mkPerson("partner", nil, 35, "X", 70); p.close = 70; g.c.people.append(p)
+        XCTAssertTrue(g.giftProp("home", p.id).ok); XCTAssertNotEqual(g.homeKind, "own")
+    }
+
     func testDevConsole() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil)

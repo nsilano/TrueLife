@@ -1,0 +1,130 @@
+import SwiftUI
+
+/// Page for one owned property (your home, or an investment property): management and activities.
+struct PropertyScreen: View {
+    @Environment(GameStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    var ref: String
+    var body: some View {
+        let _ = store.rev
+        let g = store.game
+        if let p = g.propOf(ref) {
+            let have = (p.amen ?? []).count, ten = g.hasTenant(ref, p)
+            Page(title: (p.name ?? g.homeName).capitalized) {
+                NavigationLink(value: Route.propInfo(ref)) {
+                    Row(icon: "home", title: p.addr ?? g.homeName, sub: "View your \(p.beds.map { "\($0)br/\(p.baths ?? 1)ba " } ?? "")\(g.propWord(p))", nav: true)
+                }.buttonStyle(.plain)
+                SectionTitle("Property Management")
+                if have > 0 {
+                    NavigationLink(value: Route.amenities(ref)) { Row(icon: "star", title: "Amenities", sub: "Enjoy your home's luxury add-ons", nav: true) }.buttonStyle(.plain)
+                } else { Row(icon: "star", title: "Amenities", sub: "Enjoy your home's luxury add-ons", off: true) }
+                Row(icon: "id", title: "Inspect", sub: "Drop in on your tenant", off: !ten) { store.run { g.inspectProp(ref) } }
+                Row(icon: "doc", title: ref == "home" ? (p.roomer == true ? "End Lease" : "Rent a Room") : (ten ? "Evict Tenant" : "Rent"),
+                    sub: ref == "home" ? "Rent out a spare room" : "Rent out this property", nav: true) { store.run { g.propAsk("rent", ref) } }
+                Row(icon: "wrench", title: "Upgrade", sub: "Add amenities to your home", nav: true) {
+                    if g.upgradeQuote(ref)?.left ?? 0 > 0 { store.upgradeFor = ref } else { store.toast = "You're out of room for amenities." }
+                }
+                SectionTitle("Activities")
+                NavigationLink(value: Route.giftProp(ref)) { Row(icon: "gift", title: "Gift", sub: "Give it to someone", nav: true) }.buttonStyle(.plain)
+                Row(icon: "party", title: "Party", sub: "Throw a house party", nav: true) { store.run { g.propAsk("party", ref) } }
+                Row(icon: "wrench", title: "Renovate", sub: "Undertake a renovation project", nav: true) { store.run { g.propAsk("renov", ref) } }
+                Row(icon: "wave", title: "Sell", sub: "Put it on the market", nav: true) { store.run { g.propAsk("sell", ref) } }
+            }
+        } else {
+            Page(title: "Property") { Note("You don't own this anymore.") }.onAppear { dismiss() }
+        }
+    }
+}
+
+struct PropInfoScreen: View {
+    @Environment(GameStore.self) private var store
+    var ref: String
+    var body: some View {
+        let _ = store.rev
+        let g = store.game
+        Page(title: "Details") {
+            if let p = g.propOf(ref) {
+                Note("\(p.addr ?? g.homeName)\nType: \(p.name ?? g.homeName)\(p.beds.map { "\nSize: \($0)bd/\(p.baths ?? 1)ba" } ?? "")\nValue: \(Fmt.money(p.value)) · Mortgage: \(Fmt.money(p.mortgage)) · Equity: \(Fmt.money(p.value - p.mortgage))\nUpkeep: \(Fmt.money(g.upkeepOf(p)))/yr\(p.cond.map { "\nCondition: \(condText($0))" } ?? "")\(p.tenant.map { "\nTenant: \($0)" } ?? "")\nAmenities: \((p.amen ?? []).count) of \(g.propCap(p))")
+            }
+        }
+    }
+}
+
+struct AmenitiesScreen: View {
+    @Environment(GameStore.self) private var store
+    var ref: String
+    var body: some View {
+        let _ = store.rev
+        let g = store.game
+        Page(title: "Amenities") {
+            if let p = g.propOf(ref) {
+                if (p.amen ?? []).isEmpty { Note("No amenities yet. Try Upgrade.") }
+                ForEach(p.amen ?? [], id: \.self) { id in
+                    let used = p.used?[id] == store.c.age
+                    Row(icon: "star", title: g.amenName(id), sub: used ? "Enjoyed this year" : "Enjoy it", tag: used ? nil : energyTag(5), off: used) { store.run { g.useAmen(ref, id) } }
+                }
+            }
+        }
+    }
+}
+
+struct GiftPropScreen: View {
+    @Environment(GameStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    var ref: String
+    var body: some View {
+        let _ = store.rev
+        let g = store.game
+        Page(title: "Gift") {
+            let list = g.alive.filter { $0.rel != "pet" && $0.age >= 18 }
+            if list.isEmpty { Note("There's nobody old enough to give it to.") }
+            ForEach(list) { p in Row(icon: "gift", title: "\(p.first) \(p.last)", sub: g.relLabel(p)) { store.run { g.giftProp(ref, p.id) } } }
+        }
+        .onChange(of: store.rev) { _, _ in if g.propOf(ref) == nil { dismiss() } }
+    }
+}
+
+/// "Home Improvement" prompt: pick an amenity from a dropdown, then start the project.
+struct UpgradePopup: View {
+    @Environment(GameStore.self) private var store
+    var ref: String
+    @State private var pick = ""
+    var body: some View {
+        let g = store.game
+        if let q = g.upgradeQuote(ref) {
+            PopupBox(banner: "Property", title: "Home Improvement", icon: "wrench") {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Get a quote for a home improvement project for your \(g.propWord(q.p))\(q.p.addr.map { " at " + $0 } ?? "") today!")
+                            .font(Theme.font(16)).foregroundStyle(Theme.text).multilineTextAlignment(.center).frame(maxWidth: .infinity)
+                        VStack(spacing: 0) {
+                            ForEach(Array(g.propRows(q.p).enumerated()), id: \.offset) { (i, r) in
+                                (Text("\(r.0): ").bold() + Text(r.1)).font(Theme.font(17)).foregroundStyle(Theme.text)
+                                    .frame(maxWidth: .infinity).padding(.vertical, 9)
+                                    .background(i % 2 == 0 ? Color(hex: 0x1D1F21) : Color(hex: 0x26292B))
+                            }
+                        }
+                        Text("Pick your project:").font(Theme.font(14, .bold)).foregroundStyle(Theme.blue)
+                        Picker("Project", selection: $pick) {
+                            ForEach(q.list, id: \.id) { a in Text("\(a.name) · \(Fmt.money(a.cost))").tag(a.id) }
+                        }.pickerStyle(.menu).tint(Theme.text).frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(8).background(Theme.divider, in: RoundedRectangle(cornerRadius: 10))
+                        BlueButton(text: "Start the project") {
+                            let id = pick.isEmpty ? (q.list.first?.id ?? "") : pick
+                            let r = g.buildAmen(ref, id)
+                            if r.ok { store.upgradeFor = nil }
+                            store.run { r }
+                        }
+                    }.padding(.horizontal, 22)
+                }.scrollBounceBehavior(.basedOnSize)
+            }
+            .overlay(alignment: .topLeading) {
+                Button { store.upgradeFor = nil } label: {
+                    Image(systemName: "xmark").font(.system(size: 16, weight: .black)).foregroundStyle(Theme.ember)
+                        .frame(width: 40, height: 40).background(.white, in: Circle()).shadow(radius: 4)
+                }.buttonStyle(.plain).padding(.leading, 26).padding(.top, -6)
+            }
+            .onAppear { pick = q.list.first?.id ?? "" }
+        }
+    }
+}

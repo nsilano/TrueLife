@@ -159,6 +159,7 @@ extension Game {
     public func choose(_ i: Int) {
         guard let p = s.pending else { return }
         s.pending = nil
+        if p.kind == "party" { resolveParty(p, i); return }
         if p.kind == "trial" { resolveTrial(p, i); return }
         if p.kind == "meet" { resolveMeet(p, i); return }
         guard let e = events.first(where: { $0.id == p.id }), let ch0 = e.choices, i < ch0.count, p.choices[i].ok else { return }

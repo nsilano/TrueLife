@@ -35,9 +35,8 @@ function propertiesScreen(){const c=C(),hi=homeInfo(),own=hi.kind==="own";
  let h=card("Where you live",il("Home",homeName())+(c.home.addr?il("Address",c.home.addr)+il("Size",`${c.home.beds}bd/${c.home.baths}ba`):"")+(hi.kind==="rent"?il("Rent",money(hi.rent)+"/yr"):"")
   +(own?il("Value",money(c.home.value))+il("Mortgage",money(c.home.mortgage))+il("Equity",money(homeEquity()),"var(--green)")+il("Upkeep",money(c.home.cond!=null?upkeepOf(c.home):Math.round(c.home.value*.01))+"/yr")+(c.home.cond!=null?statRow("Condition",c.home.cond):""):"")+il("City",c.city));
  if(c.age<18)return{title:"Properties",html:h+card(null,`<div class="muted">You live with your family until you're 18.</div>`)};
- if(own&&c.home.cond!=null&&c.home.cond<90)h+=li({a:"renov",x:"home",icon:"wrench",title:"Renovate",sub:`${money(Math.round(c.home.value*.045*(100-c.home.cond)/50)+500)} · restore its condition`});
- if(c.props.length){h+=sec("Investment properties");c.props.forEach((p,i)=>{h+=card(p.name+" · "+p.addr,il("Value",money(p.value))+il("Rent",money(rentOf(p))+"/yr","var(--green)")+il("Mortgage",money(p.mortgage))+statRow("Condition",p.cond))
-  +(p.cond<90?li({a:"renov",x:String(i),icon:"wrench",title:"Renovate",sub:`${money(Math.round(p.value*.045*(100-p.cond)/50)+500)}`}):"")+li({a:"sellprop",x:String(i),icon:"coin",title:"Sell Property",sub:`You'd get ${money(Math.round(p.value-p.mortgage))}`,tint:"y"})})}
+ if(own)h=sec("Your home")+li({a:"go",x:"property|home",nav:true,icon:"home",title:c.home.addr||homeName(),sub:`View your ${c.home.beds?c.home.beds+"br/"+c.home.baths+"ba ":""}${homeName().toLowerCase()}`})+h;
+ if(c.props.length){h+=sec("Investment properties")+c.props.map((p,i)=>li({a:"go",x:"property|"+i,nav:true,icon:"home",title:p.addr,sub:`${p.name} · ${p.rented===false?"Vacant":money(rentOf(p))+"/yr rent"}`})).join("")}
  h+=sec("Buy")+li({a:"go",x:"store|re_std",nav:true,icon:"home",title:"Harborview Realty",sub:"Browse homes for sale"})+li({a:"go",x:"store|re_lux",nav:true,icon:"home",title:"Summit & Crown Estates",sub:"Browse luxury properties"});
  h+=sec("Rent")+Object.entries(HOMES).filter(([,H])=>H.kind==="rent").map(([k,H])=>li({a:"rent",x:k,icon:"home",title:H.name,sub:`${money(H.rent)}/yr · ${money(Math.round(H.rent/6))} deposit`,off:c.home.type===k,tag:c.home.type===k?"Home":null})).join("");
  h+=sec("Other")+(own?(confirmBox("sellhome","Sell your home?","Sell")||li({a:"ask",x:"sellhome",icon:"coin",title:"Sell Home",sub:`You'd get ${money(homeEquity())}`})):"")+(hi.kind==="rent"&&canGoHome()?li({a:"movehome",icon:"home",title:"Move Back In With Family",sub:"Free, but less independence"}):"");
@@ -109,6 +108,29 @@ function fastScreen(){let h=card(null,`<div class="big">Fast-Track Degree</div><
 function relocateScreen(){const c=C();if(c.age<18)return{title:"Relocate",html:card(null,`<div class="muted">You can't move on your own yet.</div>`)};
  return{title:"Relocate",html:card(null,`<div class="muted">You live in ${esc(c.city)}, ${esc(c.country)}. Moving within the country costs about $3,000. Friends back home will drift.</div>`+chips((COUNTRIES[c.country]||[]).filter(x=>x!==c.city).map(x=>[x,x]),"city"))
   +sec("Emigrate")+Object.keys(COUNTRIES).filter(k=>k!==c.country).map(k=>li({a:"emig",x:k,icon:"globe",title:k,sub:"About $15,000 · start over abroad"})).join("")}}
+// ----- Property page (owned home or investment property) -----
+function propertyScreen(ref){const c=C(),p=propOf(ref);if(!p)return{title:"Property",html:card(null,`<div class="muted">You don't own this anymore.</div>`)};
+ const have=(p.amen||[]).length,ten=hasTenant(ref,p);
+ let h=li({a:"go",x:"propinfo|"+ref,nav:true,icon:"home",title:p.addr||homeName(),sub:`View your ${p.beds?p.beds+"br/"+p.baths+"ba ":""}${propWord(p)}`});
+ h+=sec("Property Management")
+  +li({a:"go",x:"amenities|"+ref,nav:have>0,icon:"star",title:"Amenities",sub:"Enjoy your home's luxury add-ons",off:!have})
+  +li({a:"propinspect",x:ref,icon:"id",title:"Inspect",sub:"Drop in on your tenant",off:!ten})
+  +li({a:"proprent",x:ref,nav:true,icon:"doc",title:ref==="home"?(p.roomer?"End Lease":"Rent a Room"):(ten?"Evict Tenant":"Rent"),sub:ref==="home"?"Rent out a spare room":"Rent out this property"})
+  +li({a:"propupg",x:ref,nav:true,icon:"wrench",title:"Upgrade",sub:"Add amenities to your home"})
+  +sec("Activities")
+  +li({a:"go",x:"giftprop|"+ref,nav:true,icon:"gift",title:"Gift",sub:"Give it to someone"})
+  +li({a:"propparty",x:ref,nav:true,icon:"party",title:"Party",sub:"Throw a house party"})
+  +li({a:"proprenov",x:ref,nav:true,icon:"wrench",title:"Renovate",sub:"Undertake a renovation project"})
+  +li({a:"propsell",x:ref,nav:true,icon:"wave",title:"Sell",sub:"Put it on the market"});
+ return{title:(p.name||homeName()).replace(/\b\w/g,m=>m.toUpperCase()),html:h}}
+function propinfoScreen(ref){const p=propOf(ref);if(!p)return{title:"Property",html:""};
+ return{title:"Details",html:card(p.addr||homeName(),il("Type",p.name||homeName())+(p.beds?il("Size",`${p.beds}bd/${p.baths}ba`):"")+il("Value",money(p.value))+il("Mortgage",money(p.mortgage))+il("Equity",money(Math.round(p.value-p.mortgage)),"var(--green)")
+  +il("Upkeep",money(upkeepOf({value:p.value,cond:p.cond??60}))+"/yr")+(p.cond!=null?statRow("Condition",p.cond):"")+(p.tenant?il("Tenant",p.tenant):"")+il("Amenities",String((p.amen||[]).length)+" of "+propCap(p)))}}
+function amenitiesScreen(ref){const p=propOf(ref);if(!p)return{title:"Amenities",html:""};
+ return{title:"Amenities",html:(p.amen||[]).map(id=>{const a=AMEN.find(x=>x.id===id),used=p.used&&p.used[id]===C().age;return li({a:"useamen",x:ref+"|"+id,icon:"star",title:a.name,sub:used?"Enjoyed this year":"Enjoy it",tag:used?null:energyTag(5),off:used})}).join("")||card(null,`<div class="muted">No amenities yet. Try Upgrade.</div>`)}}
+function giftpropScreen(ref){const p=propOf(ref);if(!p)return{title:"Gift",html:""};const L=alive().filter(q=>q.rel!=="pet"&&q.age>=18);
+ return{title:"Gift",html:L.length?L.map(q=>li({a:"giftprop",x:ref+"|"+q.id,icon:"gift",title:nameOf(q),sub:relLabel(q)})).join(""):card(null,`<div class="muted">There's nobody old enough to give it to.</div>`)}}
+Object.assign(SCREENS,{property:propertyScreen,propinfo:propinfoScreen,amenities:amenitiesScreen,giftprop:giftpropScreen});
 Object.assign(SCREENS,{relocate:relocateScreen,fight:fightScreen,special:specialScreen,spec:specScreen,social:socialScreen,fast:fastScreen,shopping:shoppingScreen,store:storeScreen,listing:listingScreen,properties:propertiesScreen,buycar:buycarScreen,garage:garageScreen,assets:assetsScreen,fields:fieldsScreen,jobs:jobsScreen,ptjobs:ptjobsScreen,recruiter:recruiterScreen,military:militaryScreen,gigs:gigsScreen});
 Object.assign(H,{
  shop:x=>{const[s,l]=x.split("|");ui.buy=purchaseInfo(s,l);renderMain()},closebuy:()=>{ui.buy=null;renderMain()},
@@ -194,6 +216,14 @@ function giftcarScreen(){const c=C();if(!c.car)return{title:"Gift",html:""};
  return{title:"Gift",html:(L.length?L.map(p=>li({a:"giftcar",x:p.id,icon:"gift",title:nameOf(p),sub:relLabel(p)})).join(""):card(null,`<div class="muted">There's nobody old enough to drive your car.</div>`))}}
 Object.assign(SCREENS,{job:jobScreen,coworkers:coworkersScreen,hours:hoursScreen,hr:hrScreen,vehicle:vehicleScreen,giftcar:giftcarScreen});
 {const _ps=SCREENS.person;SCREENS.person=id=>{const p=person(id);return isTeam(p)?teamPersonScreen(p):_ps(id)}}
+Object.assign(H,{
+ propinspect:x=>out(inspectProp(x)),useamen:x=>{const[r,id]=split(x);out(useAmen(r,id))},
+ giftprop:x=>{const[r,id]=split(x);const res=giftProp(r,id);out(res);if(res.ok&&ui.stack.length)ui.stack=ui.stack.filter(e=>!/^(property|propinfo|amenities|giftprop)$/.test(e.id));renderMain()},
+ proprent:x=>out(propAsk("rent",x)),propparty:x=>out(propAsk("party",x)),proprenov:x=>out(propAsk("renov",x)),propsell:x=>out(propAsk("sell",x)),
+ propact:x=>{const res=propAct(x);ui.buy=null;out(res);if(res.ok&&x.startsWith("sell"))ui.stack=ui.stack.filter(e=>!/^(property|propinfo|amenities|giftprop)$/.test(e.id));renderMain()},
+ propupg:x=>{const q=upgradeQuote(x);if(!q){return}if(!q.left)return out(R("You're out of room for amenities.",false));ui.upg={ref:x};renderMain()},
+ upgclose:()=>{ui.upg=null;renderMain()},
+ upgdo:()=>{const ref=ui.upg.ref,id=$("upgsel").value;const res=buildAmen(ref,id);if(res.ok)ui.upg=null;out(res)}});
 Object.assign(H,{
  hours:x=>out(setHours(x)),hr:x=>out(reportHR(x)),drive:()=>out(driveCar()),maint:()=>out(maintainCar()),payoffcar:()=>out(payOffCar()),
  giftcar:x=>{out(giftCar(x));if(!C().car&&top()&&top().id==="giftcar")ui.stack.pop();renderMain()},

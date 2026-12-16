@@ -139,7 +139,7 @@ public final class Game {
     var propsEquity: Int { c.props.reduce(0) { $0 + $1.value - $1.mortgage } }
     var garageValue: Int { c.garage.reduce(0) { $0 + $1.value } }
     func upkeepOf(_ p: Home) -> Int { jsRound(Double(p.value) * 0.008 + Double(100 - (p.cond ?? 60)) * Double(p.value) * 0.0004) }
-    func rentOf(_ p: Home) -> Int { jsRound(Double(p.value) * 0.055 * (Double(max(5, p.cond ?? 60)) / 100).squareRoot()) }
+    func rentOf(_ p: Home) -> Int { p.rented == false ? 0 : jsRound(Double(p.value) * 0.055 * (Double(max(5, p.cond ?? 60)) / 100).squareRoot()) }
     public var netWorth: Int {
         c.money + c.invest + homeEquity + propsEquity + garageValue + ((c.car?.value ?? 0) - (c.car?.loan ?? 0)) + c.items.reduce(0) { $0 + itemValue($1) } - c.loan
     }

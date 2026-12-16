@@ -399,6 +399,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  if(a>=6&&a<18&&parents().length&&!c.prison){const best=Math.max(...parents().map(p=>p.close));
   const al=Math.round(a*(c.wealth==="rich"?ri(40,160):c.wealth==="middle"?ri(8,35):ri(0,8)));if(best>=45&&al>0)inc.push(["Allowance from your parents",al])}
  for(const p of c.props){const rent=rentOf(p);if(rent)inc.push(["Rent: "+p.name,rent])}
+ if(c.home.roomer&&home.kind==="own")inc.push(["Rent: spare room",roomRent(c.home)])
  const gross=inc.reduce((s,x)=>s+x[1],0),taxable=(c.job?c.job.salary:0)+(c.retired?c.pension:0);
  const tax=taxOn(taxable);if(tax)exp.push(["Taxes",tax]);
  const home=homeInfo();
@@ -546,6 +547,7 @@ function happen(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf(
 function present(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf(e));
  S.pending={kind:"event",id:e.id,title:e.title||"Something happened",cat:e.cat||"Life",text:render(e.text,b.words,true),choices:e.choices.map((x,i)=>({i,text:render(x.text,b.words),ok:meets(x.requires)})),ids:b.ids,words:b.words}}
 function choose(i){const p=S.pending;if(!p)return;S.pending=null;
+ if(p.kind==="party")return resolveParty(p,i);
  if(p.kind==="trial")return resolveTrial(p,i);
  if(p.kind==="meet")return resolveMeet(p,i);
  const e=EVENTS.find(x=>x.id===p.id);

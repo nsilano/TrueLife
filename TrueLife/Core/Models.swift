@@ -98,6 +98,14 @@ public struct Home: Codable, Equatable {
     public var cond: Int? = nil
     public var bought: Int? = nil
     public var liveIn = false
+    // Ownership extras (all optional so older saves still load)
+    public var amen: [String]? = nil
+    public var used: [String: Int]? = nil
+    public var tenant: String? = nil
+    public var rented: Bool? = nil
+    public var roomer: Bool? = nil
+    public var partyYr: Int? = nil
+    public var insp: Int? = nil
     public static func simple(_ type: String) -> Home { Home(type: type) }
 }
 
@@ -286,6 +294,8 @@ public struct Pending: Codable, Equatable {
     public var roles: [String: String] = [:]
     // trial
     public var crime: String? = nil
+    public var ref: String? = nil     // party: which property
+    public var eid: Int? = nil        // party: which incident
     public var years: [Int]? = nil
     public var lawyer: Int? = nil
     // meet
@@ -367,6 +377,8 @@ public struct Result: Equatable {
     public var logged = false
     /// Set when the action opens a license exam instead of resolving.
     public var exam: Exam? = nil
+    /// Set when the action wants a confirmation prompt first (costs money / a choice).
+    public var ask: PurchaseInfo? = nil
     public static func no(_ m: String) -> Result { Result(m: m, ok: false) }
 }
 

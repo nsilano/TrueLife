@@ -2,7 +2,17 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – License exams (web v12 + Swift)
+## [Unreleased] – Property ownership menu (web v13 + Swift)
+
+- **Every owned property (your home or an investment property) now has its own page** with the options from the BitLife reference: a header row with the address ("View your 5br/7ba villa" → details), **Property Management** (Amenities, Inspect, Rent, Upgrade) and **Activities** (Gift, Party, Renovate, Sell). Properties → tap your home or an investment property to open it.
+- **Upgrade** opens a "Home Improvement" prompt with Property Value, Remaining Capacity (grows with bedrooms) and a "Pick your project" dropdown of 15 amenities (sauna, cocktail bar, tennis court, smokehouse, tetherball court, pool, home theater, gym, hot tub, library, game room, wine cellar, greenhouse, bowling alley, spa room). Prices scale with the property's value; each build adds to the property's value.
+- **Amenities** lists what you built; each can be enjoyed once a year for mood/health/fitness/stress effects. Greyed out until you own one.
+- **Rent / Inspect.** Investment properties can be rented out or the tenant evicted (rent only counts while rented); your own home can rent a spare room for a smaller income. Inspect (greyed unless there's a tenant) is a once-a-year surprise: spotless, damage, late rent or an unapproved iguana.
+- **Party** shows a prompt with the cost, then a "House Party" event (guests came to the party at your villa…) with a random incident and choices (overdose, fight, police at the door, drunk driver, thief, influencer crashes it, and more), each with its own outcome, plus Surprise me. Once a year per property.
+- **Gift** gives the property to someone (you move out if it was your home); **Renovate** and **Sell** now show a confirmation prompt with the cost or what you'd get.
+- Web: property engine in `work.js`, screens in `screens2.js`, prompts in `ui.js`, `test/prop.js`. Swift: `Core/Property.swift`, `Views/PropertyScreens.swift`, new `Home` fields (all optional), `AMEN`/`PARTY` exported to `world.json`, `testPropertyOwnership` (16 tests pass).
+
+## v12 – License exams (web v12 + Swift)
 
 - **Licenses now need a quiz.** Tapping Driving Test, Flight Test or Bar Exam opens a multiple-choice popup (like BitLife's Boating Test): one question at a time with shuffled answers, drawn from a bank of original questions. Driving and Boating are 3 questions (pass with 2), Flight 4 (pass with 3), Bar Exam 5 (pass with 4). The old random smarts roll is gone. Closing the popup mid-test costs nothing; money and energy are only spent when the test is finished, and the result popup says "You passed!" / "You failed" with your score.
 - **New Boating License** ($100, age 16+) in the Licenses menu and Activities. Buying a boat now requires it (the dealer turns you away otherwise); the boat purchase prompt lists "Requires: Boating license".

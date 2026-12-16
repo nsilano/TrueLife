@@ -15,6 +15,8 @@ final class GameStore {
     var proposeFor: String?
     /// A running license exam (quiz popup).
     var exam: Exam?
+    /// Property ref while the Home Improvement prompt is open.
+    var upgradeFor: String?
     var toast: String?
     var needsSetup: Bool
     let contentError: String?
@@ -49,6 +51,7 @@ final class GameStore {
     func run(_ f: () -> Result) {
         let r = f()
         if let e = r.exam { exam = e; modal = nil; changed(); return }
+        if let a = r.ask { buy = a; modal = nil; changed(); return }
         if r.ok { if let m = r.modal { modal = m } } else if !r.m.isEmpty { toast = r.m }
         changed()
     }
@@ -69,6 +72,7 @@ final class GameStore {
     func confirmBuy(_ mode: String) {
         guard let b = buy else { return }
         buy = nil
+        if b.act != nil { run { game.propAct(mode) }; return }
         run { game.buyListing(b.sid, b.lid, mortgage: mode == "mortgage", finance: mode == "loan") }
     }
     func ageUp() { game.ageUp(); modal = nil; changed() }

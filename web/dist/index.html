@@ -860,6 +860,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  if(a>=6&&a<18&&parents().length&&!c.prison){const best=Math.max(...parents().map(p=>p.close));
   const al=Math.round(a*(c.wealth==="rich"?ri(40,160):c.wealth==="middle"?ri(8,35):ri(0,8)));if(best>=45&&al>0)inc.push(["Allowance from your parents",al])}
  for(const p of c.props){const rent=rentOf(p);if(rent)inc.push(["Rent: "+p.name,rent])}
+ if(c.home.roomer&&home.kind==="own")inc.push(["Rent: spare room",roomRent(c.home)])
  const gross=inc.reduce((s,x)=>s+x[1],0),taxable=(c.job?c.job.salary:0)+(c.retired?c.pension:0);
  const tax=taxOn(taxable);if(tax)exp.push(["Taxes",tax]);
  const home=homeInfo();
@@ -1007,6 +1008,7 @@ function happen(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf(
 function present(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf(e));
  S.pending={kind:"event",id:e.id,title:e.title||"Something happened",cat:e.cat||"Life",text:render(e.text,b.words,true),choices:e.choices.map((x,i)=>({i,text:render(x.text,b.words),ok:meets(x.requires)})),ids:b.ids,words:b.words}}
 function choose(i){const p=S.pending;if(!p)return;S.pending=null;
+ if(p.kind==="party")return resolveParty(p,i);
  if(p.kind==="trial")return resolveTrial(p,i);
  if(p.kind==="meet")return resolveMeet(p,i);
  const e=EVENTS.find(x=>x.id===p.id);
@@ -2005,6 +2007,111 @@ function scrapCar(){const c=C(),e=needCar();if(e)return e;const k=c.car;
 function giftCar(id){const c=C(),e=needCar();if(e)return e;const k=c.car,p=person(id);if(!p||!p.alive||p.rel==="pet"||p.age<16)return R("Pick someone who can drive.",false);if(k.loan)return R("Pay off the loan before you give it away.",false);
  return act(0,()=>{const nm=carInfo(k).name.toLowerCase();c.car=null;closer(id,ri(25,40));add("mood",6);add("karma",3);return R(`You gave your ${nm} to ${p.first}. ${p.g==="male"?"He":"She"} was speechless.`)})}
 
+// ----- Property ownership: amenities, tenants, parties, gifting (a "ref" is "home" or an index into c.props) -----
+const AMEN=[
+ {id:"sauna",name:"Sauna",base:18000,use:{health:3,stress:-8},say:"You sweated out the week's stress in your sauna."},
+ {id:"bar",name:"Cocktail bar",base:12000,use:{mood:5},say:"You mixed a round of cocktails at your home bar."},
+ {id:"tennis",name:"Tennis court",base:45000,use:{fit:4,mood:3},say:"You played a few sets on your tennis court."},
+ {id:"smoke",name:"Smokehouse",base:9000,use:{mood:3},say:"You smoked a rack of ribs in your smokehouse. The neighbors noticed."},
+ {id:"tether",name:"Tetherball court",base:2000,use:{mood:2,fit:1},say:"You played tetherball until you got dizzy."},
+ {id:"pool",name:"Swimming pool",base:40000,use:{fit:2,stress:-4,mood:4},say:"You swam laps in your own pool."},
+ {id:"theater",name:"Home theater",base:35000,use:{mood:6},say:"You watched a movie in your private theater."},
+ {id:"gym",name:"Home gym",base:15000,use:{fit:4,health:1},say:"You worked out in your home gym with no one watching."},
+ {id:"hottub",name:"Hot tub",base:9000,use:{stress:-7,mood:3},say:"You soaked in the hot tub under the stars."},
+ {id:"library",name:"Library",base:14000,use:{smarts:3,stress:-3},say:"You curled up in your library with a good book."},
+ {id:"game",name:"Game room",base:11000,use:{mood:5},say:"You spent the evening in your game room."},
+ {id:"cellar",name:"Wine cellar",base:25000,use:{mood:4},say:"You opened something very old and very expensive."},
+ {id:"green",name:"Greenhouse",base:8000,use:{health:1,mood:2,stress:-3},say:"You pottered around your greenhouse."},
+ {id:"bowling",name:"Bowling alley",base:60000,use:{mood:6,fit:1},say:"You bowled a few frames in your private alley."},
+ {id:"spa",name:"Spa room",base:30000,use:{stress:-10,health:2},say:"You booked yourself a full spa day, at home."}];
+// Party incidents. fx keys: mood health smarts charm stress fit karma money record cond. chance/failFx/failR make a choice risky.
+const PARTY=[
+ {t:"One of your guests has overdosed.",c:[
+  {t:"Take them to the hospital",fx:{karma:4,mood:-2,money:-400},r:"You rushed them to the hospital. They'll be okay, and you were a hero."},
+  {t:"Kick them out",chance:.6,fx:{karma:-6,mood:-2},r:"You shoved them out the door. They were picked up by a friend.",failFx:{karma:-12,mood:-12,stress:12},failR:"You kicked them out and they collapsed on the lawn. Someone called an ambulance. You feel terrible."}]},
+ {t:"Two guests are about to throw punches in your living room.",c:[
+  {t:"Break it up",chance:.65,fx:{mood:3,karma:2},r:"You stepped between them and talked them down. Everyone clapped.",failFx:{health:-7,mood:-3},failR:"You stepped between them and took an elbow to the face."},
+  {t:"Let them fight",fx:{mood:2,cond:-5},r:"They wrecked a coffee table and made up an hour later."},
+  {t:"Join in",chance:.8,fx:{health:-8,mood:4,stress:-4},r:"You threw a punch for fun. It was a great night, and you have a black eye.",failFx:{health:-12,record:1,mood:-4},failR:"The police arrived mid-swing. You were cited for disorderly conduct."}]},
+ {t:"Your neighbors called the police about the noise.",c:[
+  {t:"Apologize and shut it down",fx:{mood:-3},r:"You apologized and sent everyone home. The party died, but the officer smiled."},
+  {t:"Ignore them",chance:.5,fx:{mood:2},r:"The officers left after a warning. The party carried on.",failFx:{money:-600,mood:-3},failR:"The police came back and wrote you a $600 noise fine."},
+  {t:"Offer the officer a bribe",chance:.4,fx:{money:-1000,mood:2},r:"The officer pocketed the cash and left. The party carried on.",failFx:{record:1,money:-1000,mood:-8},failR:"The officer was NOT amused. You were arrested for attempted bribery."}]},
+ {t:"A guest spilled red wine on your carpet and shattered a lamp.",c:[
+  {t:"Make them pay",chance:.6,fx:{money:600,mood:-1},r:"They grumbled and Venmo'd you for the damage.",failFx:{mood:-4,cond:-3},failR:"They refused, an argument followed and the party fizzled."},
+  {t:"Let it slide",fx:{karma:2,cond:-3},r:"You waved it off. The carpet will never be the same."}]},
+ {t:"A very drunk guest is about to drive home.",c:[
+  {t:"Take their keys",fx:{karma:5,mood:1},r:"You took their keys and ordered them a ride. They thanked you in the morning."},
+  {t:"Let them drive",chance:.5,fx:{karma:-3},r:"They swerved down the road and somehow made it home.",failFx:{karma:-10,mood:-10,stress:10},failR:"They crashed into a mailbox. Nobody was hurt, but you feel responsible."}]},
+ {t:"A famous influencer crashed your party.",c:[
+  {t:"Take selfies",fx:{charm:3,mood:5},r:"Your party went viral. You're briefly internet famous."},
+  {t:"Ask them to leave",fx:{mood:-1,karma:1},r:"You asked them to leave. They did. Nobody believed you."}]},
+ {t:"You noticed a guest slipping your jewelry into their pocket.",c:[
+  {t:"Confront them",chance:.6,fx:{mood:2,karma:2},r:"You made them empty their pockets. Everyone saw.",failFx:{money:-1500,mood:-5},failR:"They denied it and left. Your jewelry box is a little lighter."},
+  {t:"Ignore it",fx:{money:-800,mood:-3},r:"You pretended not to see. It stings."}]},
+ {t:"You found two guests locked in your bedroom.",c:[
+  {t:"Kick them out",fx:{mood:1},r:"You kicked them out of your bed. Awkward."},
+  {t:"Pretend you didn't see",fx:{mood:-1},r:"You quietly closed the door and went to find a snack."},
+  {t:"Ask them to change the sheets",fx:{mood:3,charm:1},r:"They did. Nobody has ever laughed so hard."}]},
+ {t:"The party is a huge hit and a guest asks you to say a few words.",c:[
+  {t:"Give a toast",chance:.7,fx:{charm:2,mood:5},r:"Your toast got a standing ovation.",failFx:{mood:-4},failR:"You forgot your own words halfway through. Crickets."},
+  {t:"Let the music play",fx:{mood:2},r:"You turned the music up and everyone danced."}]}];
+const GUEST_SIZE=[8,30];
+function propOf(ref){const c=C();if(ref==="home")return homeInfo().kind==="own"?c.home:null;return c.props[+ref]||null}
+const propWord=p=>(p.name||homeName()||"home").toLowerCase();
+const propCap=p=>Math.max(3,(p.beds||2)+3);
+const propRentable=ref=>ref!=="home";
+const hasTenant=(ref,p)=>ref==="home"?!!p.roomer:p.rented!==false;
+const amenCost=(p,id)=>{const a=AMEN.find(x=>x.id===id);return Math.round(a.base*Math.min(3.5,Math.max(.6,p.value/600000))/500)*500};
+const partyCost=p=>Math.max(300,Math.round(p.value*.0004/50)*50);
+const roomRent=p=>Math.round(rentOf({value:p.value,cond:p.cond??70})*.3);
+function propRows(p){return[["Property Value",money(p.value)],["Remaining Capacity",String(propCap(p)-(p.amen||[]).length)]]}
+function propAsk(kind,ref){const c=C(),p=propOf(ref);if(!p)return R("You don't own that.",false);const w=propWord(p);
+ const ask=o=>R("",true,null,{ask:{cat:"Property",icon:o.icon,title:o.title,desc:o.desc,rows:o.rows||[],buttons:[[o.btn,kind+"|"+ref]],a:"propact"}});
+ if(kind==="party"){if(p.partyYr===c.age)return R("You already threw a party here this year.",false);const cost=partyCost(p);if(c.money<cost)return R(`A party would cost ${money(cost)}.`,false);
+  return ask({icon:"party",title:"House Party",desc:`Throw a house party at your ${w}!`,rows:[["Cost",money(cost)],["Expected Guests",GUEST_SIZE[0]+"–"+GUEST_SIZE[1]]],btn:"Throw the party"})}
+ if(kind==="renov"){if(p.cond==null)return R("Nothing to renovate.",false);if(p.cond>=90)return R("It's in great shape already.",false);const cost=renovCost(p);if(c.money<cost)return R(`Renovations would cost ${money(cost)}.`,false);
+  return ask({icon:"wrench",title:"Renovation",desc:`Get a quote for a renovation of your ${w}.`,rows:[["Condition",condWord(p.cond)],["Cost",money(cost)]],btn:"Start the project"})}
+ if(kind==="rent"){if(ref==="home"){const on=!!p.roomer;return ask({icon:"home",title:on?"End Lease":"Rent Out a Room",desc:on?"Ask your roommate to move out?":`Rent a spare room in your ${w} to a tenant.`,rows:[["Income",money(roomRent(p))+"/yr"]],btn:on?"End the lease":"Find a tenant"})}
+  const on=p.rented!==false;return ask({icon:"home",title:on?"Evict Tenant":"Rent It Out",desc:on?`Stop renting out your ${w}?`:`Rent out your ${w} to a new tenant.`,rows:[["Rent",money(rentOf({value:p.value,cond:p.cond??60}))+"/yr"]],btn:on?"Evict the tenant":"Find a tenant"})}
+ if(kind==="sell"){const eq=Math.round(p.value-p.mortgage);return ask({icon:"coin",title:"Sell Property",desc:`Put your ${w}${p.addr?" at "+p.addr:""} on the market.`,rows:[["Value",money(p.value)],["Mortgage",money(p.mortgage)],["You'd Get",money(eq)]],btn:"Sell it"})}
+ return R("Unknown.",false)}
+const renovCost=p=>Math.round(p.value*.045*(100-p.cond)/50)+500;
+function propAct(token){const [k,ref]=String(token).split("|");
+ if(k==="party")return throwParty(ref);if(k==="renov")return renovate(ref);if(k==="sell")return ref==="home"?sellHome():sellProp(ref);if(k==="rent")return toggleRent(ref);return R("Unknown.",false)}
+function toggleRent(ref){const c=C(),p=propOf(ref);if(!p)return R("You don't own that.",false);
+ return act(0,()=>{if(ref==="home"){if(p.roomer){p.roomer=false;delete p.tenant;return R("Your roommate moved out. You have the place to yourself again.")}
+   p.roomer=true;p.tenant=pick([...MALE,...FEMALE])+" "+pick(LAST);add("stress",3);return R(`${p.tenant} moved into your spare room and will pay ${money(roomRent(p))} a year.`)}
+  if(p.rented!==false){p.rented=false;delete p.tenant;add("mood",-2);add("karma",-1);return R(`You evicted your tenant at ${p.addr}. The place is empty now.`)}
+  p.rented=true;p.tenant=pick([...MALE,...FEMALE])+" "+pick(LAST);return R(`${p.tenant} signed a lease for your ${propWord(p)} at ${p.addr}.`)})}
+function inspectProp(ref){const c=C(),p=propOf(ref);if(!p)return R("You don't own that.",false);if(!hasTenant(ref,p))return R("Nobody is renting this place.",false);
+ if(p.insp===c.age)return R("You already inspected this year.",false);
+ return act(0,()=>{p.insp=c.age;if(!p.tenant)p.tenant=pick([...MALE,...FEMALE])+" "+pick(LAST);const t=p.tenant,x=rnd();
+  if(x<.5){add("mood",1);return R(`You dropped in on ${t}. The place was spotless and the rent is always on time.`)}
+  if(x<.75){const d=ri(5,15);if(p.cond!=null)p.cond=Math.max(5,p.cond-d);return R(`You dropped in on ${t} and found a hole in the wall the size of a basketball. The condition dropped.`)}
+  if(x<.9){const a=ri(200,900);c.money+=a;add("stress",2);return R(`${t} was behind on rent. After a firm chat, you collected ${money(a)}.`)}
+  add("mood",-1);return R(`You dropped in on ${t} and discovered an unapproved iguana. It seems happy.`)})}
+function upgradeQuote(ref){const p=propOf(ref);if(!p)return null;const have=p.amen||[];return{p,left:propCap(p)-have.length,list:AMEN.filter(a=>!have.includes(a.id)).map(a=>({id:a.id,name:a.name,cost:amenCost(p,a.id)}))}}
+function buildAmen(ref,id){const c=C(),p=propOf(ref),a=AMEN.find(x=>x.id===id);if(!p||!a)return R("Pick a project.",false);p.amen=p.amen||[];
+ if(p.amen.includes(id))return R("You already have that.",false);if(p.amen.length>=propCap(p))return R("You're out of room for amenities.",false);
+ const cost=amenCost(p,id);if(c.money<cost)return R(`That would cost ${money(cost)}.`,false);
+ return act(0,()=>{c.money-=cost;p.amen.push(id);p.value=Math.round(p.value+cost*.5);add("mood",3);glow(2);return R(`You built a ${a.name.toLowerCase()} at your ${propWord(p)} for ${money(cost)}.`)})}
+function useAmen(ref,id){const c=C(),p=propOf(ref),a=AMEN.find(x=>x.id===id);if(!p||!a||!(p.amen||[]).includes(id))return R("You don't have that.",false);
+ p.used=p.used||{};if(p.used[id]===c.age)return R("You've already enjoyed that this year.",false);
+ return act(5,()=>{p.used[id]=c.age;applyFx(a.use);return R(a.say)})}
+function applyFx(fx,p){if(!fx)return;for(const k of["mood","health","smarts","charm"])if(fx[k])add(k,fx[k]);if(fx.stress)add("stress",fx.stress);if(fx.fit)add("fitness",fx.fit);if(fx.karma)add("karma",fx.karma);
+ if(fx.money)C().money+=fx.money;if(fx.record)C().record+=fx.record;if(fx.cond&&p&&p.cond!=null)p.cond=Math.max(5,Math.min(100,p.cond+fx.cond))}
+function throwParty(ref){const c=C(),p=propOf(ref);if(!p)return R("You don't own that.",false);const cost=partyCost(p);
+ if(p.partyYr===c.age)return R("You already threw a party here this year.",false);if(c.money<cost)return R(`A party would cost ${money(cost)}.`,false);
+ return act(0,()=>{c.money-=cost;p.partyYr=c.age;const g=ri(GUEST_SIZE[0],GUEST_SIZE[1]),E=pick(PARTY);add("mood",ri(5,10));add("stress",-4);add("charm",1);
+  S.pending={kind:"party",id:"party",title:"House Party",cat:"Property",ref,eid:PARTY.indexOf(E),text:`${g} guests came to the party at your ${propWord(p)}.\n\n${E.t}`,
+   choices:E.c.map((x,i)=>({i,text:x.t,ok:true}))};return R(`You threw a house party at your ${propWord(p)}.`)})}
+function resolveParty(pd,i){const c=C(),p=propOf(pd.ref),x=PARTY[pd.eid].c[i];if(!x)return;const worked=ch(x.chance??1),fx=worked?x.fx:(x.failFx||x.fx);
+ const before=clone(c);applyFx(fx,p);write(worked?x.r:(x.failR||x.r),diff(before,C()))}
+function giftProp(ref,pid){const c=C(),p=propOf(ref),q=person(pid);if(!p)return R("You don't own that.",false);if(!q||!q.alive||q.rel==="pet"||q.age<18)return R("Pick an adult.",false);
+ const w=propWord(p);return act(0,()=>{if(ref==="home")c.home={type:canGoHome()?"parents":"studio",value:0,mortgage:0,pay:0};else c.props.splice(+ref,1);
+  closer(pid,ri(25,40));add("mood",6);add("karma",3);return R(`You gave your ${w} to ${q.first}. ${q.g==="male"?"He":"She"} was speechless.${ref==="home"?" You moved into a rental for now.":""}`)})}
+
 // ----- Developer console (side menu): cheats for testing. Not part of normal play. -----
 function devMoney(n){const c=C();n=Math.round(+n||0);c.money+=n;return R(`${n<0?"Removed":"Added"} ${money(Math.abs(n))}. Cash is now ${money(c.money)}.`)}
 function devSetMoney(n){const c=C();c.money=Math.round(+n||0);return R(`Cash set to ${money(c.money)}.`)}
@@ -2140,14 +2247,16 @@ function personCard(p){traitsOf(p);const ic=p.g==="male"?"♂":"♀";
 function modalBars(m){let h="";
  if(m.bars&&m.bars.length)h+=`<div class="mbars">${m.bars.map(b=>{const good=b.inv?b.d<0:b.d>0;return`<div class="mb"><span>${esc(b.l)}</span><div class="bar"><i style="width:${b.v}%;background:${good?"linear-gradient(90deg,#2FB36B,#5EE6A8)":"linear-gradient(90deg,#D4503A,#FF8068)"}"></i></div><b class="${good?"up":"dn"}">${signed(b.d)}</b></div>`}).join("")}</div>`;
  if(m.money)h+=`<div class="mmoney ${m.money>0?"up":"dn"}">${signedMoney(m.money)}</div>`;return h}
-function renderModal(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null,b=!m&&!p?ui.buy:null,pr=!m&&!p&&!b?ui.pro:null,ex=!m&&!p&&!b&&!pr?ui.exam:null;
+function renderModal(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null,b=!m&&!p?ui.buy:null,pr=!m&&!p&&!b?ui.pro:null,ex=!m&&!p&&!b&&!pr?ui.exam:null,up=!m&&!p&&!b&&!pr&&!ex?ui.upg:null;
+ if(up){const q=upgradeQuote(up.ref);$("mdl").className="mdl ev ask buy";
+  $("mdl").innerHTML=`<button class="pclose" data-a="upgclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Property</span></div><div class="ttl"><span class="evi">${svg("wrench")}</span><h2 id="mdt">Home Improvement</h2></div><p id="mdb">Get a quote for a home improvement project for your ${esc(propWord(q.p))}${q.p.addr?" at "+esc(q.p.addr):""} today!</p><div class="ptab">${propRows(q.p).map(([l,v])=>`<div><b>${esc(l)}:</b> ${esc(v)}</div>`).join("")}</div><div class="pform"><label>Pick your project:</label><select id="upgsel">${q.list.map(a=>`<option value="${a.id}">${esc(a.name)} · ${money(a.cost)}</option>`).join("")}</select></div><div class="opts"><button class="opt" data-a="upgdo">Start the project</button></div>`;el.hidden=false;return}
  if(ex){const q=ex.qs[ex.i],ic={driver:"car",boat:"vehicle",pilot:"plane",law:"scale"}[ex.lic];$("mdl").className="mdl ev ask buy";
   $("mdl").innerHTML=`<button class="pclose" data-a="exclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>License</span></div><div class="ttl"><span class="evi">${svg(ic)}</span><h2 id="mdt">${esc(ex.title)}</h2></div><p class="pnote" style="color:#9fb4d0">Question ${ex.i+1} of ${ex.qs.length}</p><p id="mdb">${esc(q.q)}</p><div class="opts">${q.o.map((t,i)=>`<button class="opt" data-a="exans" data-x="${i}">${esc(t)}</button>`).join("")}</div>`;el.hidden=false;return}
  if(pr){const rs=proposalRings(),pp=person(pr.id);$("mdl").className="mdl ev ask buy";
   $("mdl").innerHTML=`<button class="pclose" data-a="closepro" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Proposal</span></div><div class="ttl"><span class="evi">${svg("ring")}</span><h2 id="mdt">Pop the Question</h2></div><p id="mdb">Choose a ring and a place to propose to ${esc(pp?pp.first:"them")}. Where you do it matters.</p><div class="pform"><label>Ring</label><select id="prg">${rs.map(r=>`<option value="${r.i}">${esc(r.name)}${r.cost?" · "+money(r.cost):""}${r.fake?" (costume)":""}</option>`).join("")}</select>${rs[0].onion?`<p class="pnote">You don't own any jewelry. Go to a jeweler and buy a ring first, or... improvise.</p>`:""}<label>Venue</label><select id="pvn">${VENUES.map(v=>`<option value="${v.id}">${esc(v.name)}${v.cost?" · "+money(v.cost):""}</option>`).join("")}</select></div><div class="opts"><button class="opt" data-a="doprop">Propose</button></div>`;el.hidden=false;return}
  if(!m&&!p&&!b){el.hidden=true;return}el.hidden=false;
  if(b){$("mdl").className="mdl ev ask buy";
-  $("mdl").innerHTML=`<button class="pclose" data-a="closebuy" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>${esc(b.cat)}</span></div><div class="ttl"><span class="evi">${svg(b.icon)}</span><h2 id="mdt">${esc(b.title)}</h2></div><p id="mdb">${esc(b.desc)}</p><div class="ptab">${b.rows.map(([l,v])=>`<div><b>${esc(l)}:</b> ${esc(v)}</div>`).join("")}</div>${b.note?`<p class="pnote">${esc(b.note)}</p>`:""}<div class="opts">${b.buttons.map(([l,mode])=>`<button class="opt" data-a="buyl" data-x="${b.sid}|${b.lid}|${mode}"${b.note?" disabled":""}>${esc(l)}</button>`).join("")}</div>`;return}
+  $("mdl").innerHTML=`<button class="pclose" data-a="closebuy" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>${esc(b.cat)}</span></div><div class="ttl"><span class="evi">${svg(b.icon)}</span><h2 id="mdt">${esc(b.title)}</h2></div><p id="mdb">${esc(b.desc)}</p><div class="ptab">${b.rows.map(([l,v])=>`<div><b>${esc(l)}:</b> ${esc(v)}</div>`).join("")}</div>${b.note?`<p class="pnote">${esc(b.note)}</p>`:""}<div class="opts">${b.buttons.map(([l,mode])=>`<button class="opt" data-a="${b.a||"buyl"}" data-x="${b.a?mode:b.sid+"|"+b.lid+"|"+mode}"${b.note?" disabled":""}>${esc(l)}</button>`).join("")}</div>`;return}
  if(m){$("mdl").className="mdl "+(m.tone||"");
   $("mdl").innerHTML=`${m.kicker?`<div class="kick">${esc(m.kicker)}</div>`:""}<h2 id="mdt">${esc(m.title)}</h2><p id="mdb">${esc(m.body).replace(/\n/g,"<br>")}</p>${modalBars(m)}<button class="prim" data-a="okmodal">OK</button>`;return}
  const meet=p.kind==="meet",band=meet?(p.type==="love"?"Love Interest":"New Friend"):(p.kind==="trial"?"Court":p.cat||"Life"),
@@ -2370,7 +2479,7 @@ function renderCover(){const cv=$("cover"),c=C();const show=ui.setup||!c.alive;c
   <button class="prim" data-a="newlife">Start a New Life</button></div>`}
 
 // ----- Handlers -----
-function out(r){if(r.exam){ui.exam=r.exam;ui.modal=null;ui.buy=null;ui.pro=null;renderMain();return}ui.exam=null;ui.buy=null;ui.pro=null;ui.out=r;ui.modal=r.modal||null;ui.confirm=null;if(r.ok)save();renderMain()}
+function out(r){if(r.ask){ui.buy=r.ask;ui.modal=null;renderMain();return}if(r.exam){ui.exam=r.exam;ui.modal=null;ui.buy=null;ui.pro=null;renderMain();return}ui.exam=null;ui.upg=null;ui.buy=null;ui.pro=null;ui.out=r;ui.modal=r.modal||null;ui.confirm=null;if(r.ok)save();renderMain()}
 async function doAnything(){const c=C(),inp=$("anyin"),text=(inp?inp.value:"").trim();ui.draft=text;
  if(!text){out(R("Type what you want to do first.",false));return}
  if(c.st.energy<10){out(R(TIRED,false));return}
@@ -2433,7 +2542,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(
 document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="cty"){readForm();ui.form.country=t.value;ui.form.city=pick(COUNTRIES[t.value]);renderMain()}else if(t.id==="cit")ui.form.city=t.value;else if(t.id==="gen"){readForm();ui.form.gender=t.value;renderMain()}else if(t.id==="wlt")ui.form.wealth=t.value;else if(t.id==="fn"||t.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("input",ev=>{if(ev.target.id==="anyin")ui.draft=ev.target.value;else if(ev.target.id==="fn"||ev.target.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("keydown",ev=>{
- if(ev.key==="Escape"){if((ui.buy||ui.pro||ui.exam)&&!ui.modal){ui.buy=null;ui.pro=null;ui.exam=null;renderMain()}else if(ui.modal)H.okmodal();else if(ui.stack.length)H.back()}
+ if(ev.key==="Escape"){if((ui.buy||ui.pro||ui.exam||ui.upg)&&!ui.modal){ui.buy=null;ui.pro=null;ui.exam=null;ui.upg=null;renderMain()}else if(ui.modal)H.okmodal();else if(ui.stack.length)H.back()}
  if((ev.key===" "||ev.key==="Enter")&&ev.target===document.body&&!ui.stack.length&&!ui.modal&&!S.pending&&!ui.setup&&!ui.busy&&C().alive){ev.preventDefault();H.age()}
  if(ev.key==="Enter"&&ev.target.tagName==="INPUT")H.born();
  if(ev.key==="Enter"&&ev.target.id==="anyin"&&!ev.shiftKey){ev.preventDefault();doAnything()}});
@@ -2475,9 +2584,8 @@ function propertiesScreen(){const c=C(),hi=homeInfo(),own=hi.kind==="own";
  let h=card("Where you live",il("Home",homeName())+(c.home.addr?il("Address",c.home.addr)+il("Size",`${c.home.beds}bd/${c.home.baths}ba`):"")+(hi.kind==="rent"?il("Rent",money(hi.rent)+"/yr"):"")
   +(own?il("Value",money(c.home.value))+il("Mortgage",money(c.home.mortgage))+il("Equity",money(homeEquity()),"var(--green)")+il("Upkeep",money(c.home.cond!=null?upkeepOf(c.home):Math.round(c.home.value*.01))+"/yr")+(c.home.cond!=null?statRow("Condition",c.home.cond):""):"")+il("City",c.city));
  if(c.age<18)return{title:"Properties",html:h+card(null,`<div class="muted">You live with your family until you're 18.</div>`)};
- if(own&&c.home.cond!=null&&c.home.cond<90)h+=li({a:"renov",x:"home",icon:"wrench",title:"Renovate",sub:`${money(Math.round(c.home.value*.045*(100-c.home.cond)/50)+500)} · restore its condition`});
- if(c.props.length){h+=sec("Investment properties");c.props.forEach((p,i)=>{h+=card(p.name+" · "+p.addr,il("Value",money(p.value))+il("Rent",money(rentOf(p))+"/yr","var(--green)")+il("Mortgage",money(p.mortgage))+statRow("Condition",p.cond))
-  +(p.cond<90?li({a:"renov",x:String(i),icon:"wrench",title:"Renovate",sub:`${money(Math.round(p.value*.045*(100-p.cond)/50)+500)}`}):"")+li({a:"sellprop",x:String(i),icon:"coin",title:"Sell Property",sub:`You'd get ${money(Math.round(p.value-p.mortgage))}`,tint:"y"})})}
+ if(own)h=sec("Your home")+li({a:"go",x:"property|home",nav:true,icon:"home",title:c.home.addr||homeName(),sub:`View your ${c.home.beds?c.home.beds+"br/"+c.home.baths+"ba ":""}${homeName().toLowerCase()}`})+h;
+ if(c.props.length){h+=sec("Investment properties")+c.props.map((p,i)=>li({a:"go",x:"property|"+i,nav:true,icon:"home",title:p.addr,sub:`${p.name} · ${p.rented===false?"Vacant":money(rentOf(p))+"/yr rent"}`})).join("")}
  h+=sec("Buy")+li({a:"go",x:"store|re_std",nav:true,icon:"home",title:"Harborview Realty",sub:"Browse homes for sale"})+li({a:"go",x:"store|re_lux",nav:true,icon:"home",title:"Summit & Crown Estates",sub:"Browse luxury properties"});
  h+=sec("Rent")+Object.entries(HOMES).filter(([,H])=>H.kind==="rent").map(([k,H])=>li({a:"rent",x:k,icon:"home",title:H.name,sub:`${money(H.rent)}/yr · ${money(Math.round(H.rent/6))} deposit`,off:c.home.type===k,tag:c.home.type===k?"Home":null})).join("");
  h+=sec("Other")+(own?(confirmBox("sellhome","Sell your home?","Sell")||li({a:"ask",x:"sellhome",icon:"coin",title:"Sell Home",sub:`You'd get ${money(homeEquity())}`})):"")+(hi.kind==="rent"&&canGoHome()?li({a:"movehome",icon:"home",title:"Move Back In With Family",sub:"Free, but less independence"}):"");
@@ -2549,6 +2657,29 @@ function fastScreen(){let h=card(null,`<div class="big">Fast-Track Degree</div><
 function relocateScreen(){const c=C();if(c.age<18)return{title:"Relocate",html:card(null,`<div class="muted">You can't move on your own yet.</div>`)};
  return{title:"Relocate",html:card(null,`<div class="muted">You live in ${esc(c.city)}, ${esc(c.country)}. Moving within the country costs about $3,000. Friends back home will drift.</div>`+chips((COUNTRIES[c.country]||[]).filter(x=>x!==c.city).map(x=>[x,x]),"city"))
   +sec("Emigrate")+Object.keys(COUNTRIES).filter(k=>k!==c.country).map(k=>li({a:"emig",x:k,icon:"globe",title:k,sub:"About $15,000 · start over abroad"})).join("")}}
+// ----- Property page (owned home or investment property) -----
+function propertyScreen(ref){const c=C(),p=propOf(ref);if(!p)return{title:"Property",html:card(null,`<div class="muted">You don't own this anymore.</div>`)};
+ const have=(p.amen||[]).length,ten=hasTenant(ref,p);
+ let h=li({a:"go",x:"propinfo|"+ref,nav:true,icon:"home",title:p.addr||homeName(),sub:`View your ${p.beds?p.beds+"br/"+p.baths+"ba ":""}${propWord(p)}`});
+ h+=sec("Property Management")
+  +li({a:"go",x:"amenities|"+ref,nav:have>0,icon:"star",title:"Amenities",sub:"Enjoy your home's luxury add-ons",off:!have})
+  +li({a:"propinspect",x:ref,icon:"id",title:"Inspect",sub:"Drop in on your tenant",off:!ten})
+  +li({a:"proprent",x:ref,nav:true,icon:"doc",title:ref==="home"?(p.roomer?"End Lease":"Rent a Room"):(ten?"Evict Tenant":"Rent"),sub:ref==="home"?"Rent out a spare room":"Rent out this property"})
+  +li({a:"propupg",x:ref,nav:true,icon:"wrench",title:"Upgrade",sub:"Add amenities to your home"})
+  +sec("Activities")
+  +li({a:"go",x:"giftprop|"+ref,nav:true,icon:"gift",title:"Gift",sub:"Give it to someone"})
+  +li({a:"propparty",x:ref,nav:true,icon:"party",title:"Party",sub:"Throw a house party"})
+  +li({a:"proprenov",x:ref,nav:true,icon:"wrench",title:"Renovate",sub:"Undertake a renovation project"})
+  +li({a:"propsell",x:ref,nav:true,icon:"wave",title:"Sell",sub:"Put it on the market"});
+ return{title:(p.name||homeName()).replace(/\b\w/g,m=>m.toUpperCase()),html:h}}
+function propinfoScreen(ref){const p=propOf(ref);if(!p)return{title:"Property",html:""};
+ return{title:"Details",html:card(p.addr||homeName(),il("Type",p.name||homeName())+(p.beds?il("Size",`${p.beds}bd/${p.baths}ba`):"")+il("Value",money(p.value))+il("Mortgage",money(p.mortgage))+il("Equity",money(Math.round(p.value-p.mortgage)),"var(--green)")
+  +il("Upkeep",money(upkeepOf({value:p.value,cond:p.cond??60}))+"/yr")+(p.cond!=null?statRow("Condition",p.cond):"")+(p.tenant?il("Tenant",p.tenant):"")+il("Amenities",String((p.amen||[]).length)+" of "+propCap(p)))}}
+function amenitiesScreen(ref){const p=propOf(ref);if(!p)return{title:"Amenities",html:""};
+ return{title:"Amenities",html:(p.amen||[]).map(id=>{const a=AMEN.find(x=>x.id===id),used=p.used&&p.used[id]===C().age;return li({a:"useamen",x:ref+"|"+id,icon:"star",title:a.name,sub:used?"Enjoyed this year":"Enjoy it",tag:used?null:energyTag(5),off:used})}).join("")||card(null,`<div class="muted">No amenities yet. Try Upgrade.</div>`)}}
+function giftpropScreen(ref){const p=propOf(ref);if(!p)return{title:"Gift",html:""};const L=alive().filter(q=>q.rel!=="pet"&&q.age>=18);
+ return{title:"Gift",html:L.length?L.map(q=>li({a:"giftprop",x:ref+"|"+q.id,icon:"gift",title:nameOf(q),sub:relLabel(q)})).join(""):card(null,`<div class="muted">There's nobody old enough to give it to.</div>`)}}
+Object.assign(SCREENS,{property:propertyScreen,propinfo:propinfoScreen,amenities:amenitiesScreen,giftprop:giftpropScreen});
 Object.assign(SCREENS,{relocate:relocateScreen,fight:fightScreen,special:specialScreen,spec:specScreen,social:socialScreen,fast:fastScreen,shopping:shoppingScreen,store:storeScreen,listing:listingScreen,properties:propertiesScreen,buycar:buycarScreen,garage:garageScreen,assets:assetsScreen,fields:fieldsScreen,jobs:jobsScreen,ptjobs:ptjobsScreen,recruiter:recruiterScreen,military:militaryScreen,gigs:gigsScreen});
 Object.assign(H,{
  shop:x=>{const[s,l]=x.split("|");ui.buy=purchaseInfo(s,l);renderMain()},closebuy:()=>{ui.buy=null;renderMain()},
@@ -2634,6 +2765,14 @@ function giftcarScreen(){const c=C();if(!c.car)return{title:"Gift",html:""};
  return{title:"Gift",html:(L.length?L.map(p=>li({a:"giftcar",x:p.id,icon:"gift",title:nameOf(p),sub:relLabel(p)})).join(""):card(null,`<div class="muted">There's nobody old enough to drive your car.</div>`))}}
 Object.assign(SCREENS,{job:jobScreen,coworkers:coworkersScreen,hours:hoursScreen,hr:hrScreen,vehicle:vehicleScreen,giftcar:giftcarScreen});
 {const _ps=SCREENS.person;SCREENS.person=id=>{const p=person(id);return isTeam(p)?teamPersonScreen(p):_ps(id)}}
+Object.assign(H,{
+ propinspect:x=>out(inspectProp(x)),useamen:x=>{const[r,id]=split(x);out(useAmen(r,id))},
+ giftprop:x=>{const[r,id]=split(x);const res=giftProp(r,id);out(res);if(res.ok&&ui.stack.length)ui.stack=ui.stack.filter(e=>!/^(property|propinfo|amenities|giftprop)$/.test(e.id));renderMain()},
+ proprent:x=>out(propAsk("rent",x)),propparty:x=>out(propAsk("party",x)),proprenov:x=>out(propAsk("renov",x)),propsell:x=>out(propAsk("sell",x)),
+ propact:x=>{const res=propAct(x);ui.buy=null;out(res);if(res.ok&&x.startsWith("sell"))ui.stack=ui.stack.filter(e=>!/^(property|propinfo|amenities|giftprop)$/.test(e.id));renderMain()},
+ propupg:x=>{const q=upgradeQuote(x);if(!q){return}if(!q.left)return out(R("You're out of room for amenities.",false));ui.upg={ref:x};renderMain()},
+ upgclose:()=>{ui.upg=null;renderMain()},
+ upgdo:()=>{const ref=ui.upg.ref,id=$("upgsel").value;const res=buildAmen(ref,id);if(res.ok)ui.upg=null;out(res)}});
 Object.assign(H,{
  hours:x=>out(setHours(x)),hr:x=>out(reportHR(x)),drive:()=>out(driveCar()),maint:()=>out(maintainCar()),payoffcar:()=>out(payOffCar()),
  giftcar:x=>{out(giftCar(x));if(!C().car&&top()&&top().id==="giftcar")ui.stack.pop();renderMain()},

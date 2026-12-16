@@ -94,3 +94,108 @@ function scrapCar(){const c=C(),e=needCar();if(e)return e;const k=c.car;
  return act(0,()=>{const nm=carInfo(k).name.toLowerCase(),pay=Math.round(k.value*.1)+150,net=pay-(k.loan||0);c.money+=net;c.car=null;return R(`You sent your ${nm} to the scrapyard for ${money(pay)}${k.loan?`, and the loan took ${money(k.loan)} of it`:""}.`)})}
 function giftCar(id){const c=C(),e=needCar();if(e)return e;const k=c.car,p=person(id);if(!p||!p.alive||p.rel==="pet"||p.age<16)return R("Pick someone who can drive.",false);if(k.loan)return R("Pay off the loan before you give it away.",false);
  return act(0,()=>{const nm=carInfo(k).name.toLowerCase();c.car=null;closer(id,ri(25,40));add("mood",6);add("karma",3);return R(`You gave your ${nm} to ${p.first}. ${p.g==="male"?"He":"She"} was speechless.`)})}
+
+// ----- Property ownership: amenities, tenants, parties, gifting (a "ref" is "home" or an index into c.props) -----
+const AMEN=[
+ {id:"sauna",name:"Sauna",base:18000,use:{health:3,stress:-8},say:"You sweated out the week's stress in your sauna."},
+ {id:"bar",name:"Cocktail bar",base:12000,use:{mood:5},say:"You mixed a round of cocktails at your home bar."},
+ {id:"tennis",name:"Tennis court",base:45000,use:{fit:4,mood:3},say:"You played a few sets on your tennis court."},
+ {id:"smoke",name:"Smokehouse",base:9000,use:{mood:3},say:"You smoked a rack of ribs in your smokehouse. The neighbors noticed."},
+ {id:"tether",name:"Tetherball court",base:2000,use:{mood:2,fit:1},say:"You played tetherball until you got dizzy."},
+ {id:"pool",name:"Swimming pool",base:40000,use:{fit:2,stress:-4,mood:4},say:"You swam laps in your own pool."},
+ {id:"theater",name:"Home theater",base:35000,use:{mood:6},say:"You watched a movie in your private theater."},
+ {id:"gym",name:"Home gym",base:15000,use:{fit:4,health:1},say:"You worked out in your home gym with no one watching."},
+ {id:"hottub",name:"Hot tub",base:9000,use:{stress:-7,mood:3},say:"You soaked in the hot tub under the stars."},
+ {id:"library",name:"Library",base:14000,use:{smarts:3,stress:-3},say:"You curled up in your library with a good book."},
+ {id:"game",name:"Game room",base:11000,use:{mood:5},say:"You spent the evening in your game room."},
+ {id:"cellar",name:"Wine cellar",base:25000,use:{mood:4},say:"You opened something very old and very expensive."},
+ {id:"green",name:"Greenhouse",base:8000,use:{health:1,mood:2,stress:-3},say:"You pottered around your greenhouse."},
+ {id:"bowling",name:"Bowling alley",base:60000,use:{mood:6,fit:1},say:"You bowled a few frames in your private alley."},
+ {id:"spa",name:"Spa room",base:30000,use:{stress:-10,health:2},say:"You booked yourself a full spa day, at home."}];
+// Party incidents. fx keys: mood health smarts charm stress fit karma money record cond. chance/failFx/failR make a choice risky.
+const PARTY=[
+ {t:"One of your guests has overdosed.",c:[
+  {t:"Take them to the hospital",fx:{karma:4,mood:-2,money:-400},r:"You rushed them to the hospital. They'll be okay, and you were a hero."},
+  {t:"Kick them out",chance:.6,fx:{karma:-6,mood:-2},r:"You shoved them out the door. They were picked up by a friend.",failFx:{karma:-12,mood:-12,stress:12},failR:"You kicked them out and they collapsed on the lawn. Someone called an ambulance. You feel terrible."}]},
+ {t:"Two guests are about to throw punches in your living room.",c:[
+  {t:"Break it up",chance:.65,fx:{mood:3,karma:2},r:"You stepped between them and talked them down. Everyone clapped.",failFx:{health:-7,mood:-3},failR:"You stepped between them and took an elbow to the face."},
+  {t:"Let them fight",fx:{mood:2,cond:-5},r:"They wrecked a coffee table and made up an hour later."},
+  {t:"Join in",chance:.8,fx:{health:-8,mood:4,stress:-4},r:"You threw a punch for fun. It was a great night, and you have a black eye.",failFx:{health:-12,record:1,mood:-4},failR:"The police arrived mid-swing. You were cited for disorderly conduct."}]},
+ {t:"Your neighbors called the police about the noise.",c:[
+  {t:"Apologize and shut it down",fx:{mood:-3},r:"You apologized and sent everyone home. The party died, but the officer smiled."},
+  {t:"Ignore them",chance:.5,fx:{mood:2},r:"The officers left after a warning. The party carried on.",failFx:{money:-600,mood:-3},failR:"The police came back and wrote you a $600 noise fine."},
+  {t:"Offer the officer a bribe",chance:.4,fx:{money:-1000,mood:2},r:"The officer pocketed the cash and left. The party carried on.",failFx:{record:1,money:-1000,mood:-8},failR:"The officer was NOT amused. You were arrested for attempted bribery."}]},
+ {t:"A guest spilled red wine on your carpet and shattered a lamp.",c:[
+  {t:"Make them pay",chance:.6,fx:{money:600,mood:-1},r:"They grumbled and Venmo'd you for the damage.",failFx:{mood:-4,cond:-3},failR:"They refused, an argument followed and the party fizzled."},
+  {t:"Let it slide",fx:{karma:2,cond:-3},r:"You waved it off. The carpet will never be the same."}]},
+ {t:"A very drunk guest is about to drive home.",c:[
+  {t:"Take their keys",fx:{karma:5,mood:1},r:"You took their keys and ordered them a ride. They thanked you in the morning."},
+  {t:"Let them drive",chance:.5,fx:{karma:-3},r:"They swerved down the road and somehow made it home.",failFx:{karma:-10,mood:-10,stress:10},failR:"They crashed into a mailbox. Nobody was hurt, but you feel responsible."}]},
+ {t:"A famous influencer crashed your party.",c:[
+  {t:"Take selfies",fx:{charm:3,mood:5},r:"Your party went viral. You're briefly internet famous."},
+  {t:"Ask them to leave",fx:{mood:-1,karma:1},r:"You asked them to leave. They did. Nobody believed you."}]},
+ {t:"You noticed a guest slipping your jewelry into their pocket.",c:[
+  {t:"Confront them",chance:.6,fx:{mood:2,karma:2},r:"You made them empty their pockets. Everyone saw.",failFx:{money:-1500,mood:-5},failR:"They denied it and left. Your jewelry box is a little lighter."},
+  {t:"Ignore it",fx:{money:-800,mood:-3},r:"You pretended not to see. It stings."}]},
+ {t:"You found two guests locked in your bedroom.",c:[
+  {t:"Kick them out",fx:{mood:1},r:"You kicked them out of your bed. Awkward."},
+  {t:"Pretend you didn't see",fx:{mood:-1},r:"You quietly closed the door and went to find a snack."},
+  {t:"Ask them to change the sheets",fx:{mood:3,charm:1},r:"They did. Nobody has ever laughed so hard."}]},
+ {t:"The party is a huge hit and a guest asks you to say a few words.",c:[
+  {t:"Give a toast",chance:.7,fx:{charm:2,mood:5},r:"Your toast got a standing ovation.",failFx:{mood:-4},failR:"You forgot your own words halfway through. Crickets."},
+  {t:"Let the music play",fx:{mood:2},r:"You turned the music up and everyone danced."}]}];
+const GUEST_SIZE=[8,30];
+function propOf(ref){const c=C();if(ref==="home")return homeInfo().kind==="own"?c.home:null;return c.props[+ref]||null}
+const propWord=p=>(p.name||homeName()||"home").toLowerCase();
+const propCap=p=>Math.max(3,(p.beds||2)+3);
+const propRentable=ref=>ref!=="home";
+const hasTenant=(ref,p)=>ref==="home"?!!p.roomer:p.rented!==false;
+const amenCost=(p,id)=>{const a=AMEN.find(x=>x.id===id);return Math.round(a.base*Math.min(3.5,Math.max(.6,p.value/600000))/500)*500};
+const partyCost=p=>Math.max(300,Math.round(p.value*.0004/50)*50);
+const roomRent=p=>Math.round(rentOf({value:p.value,cond:p.cond??70})*.3);
+function propRows(p){return[["Property Value",money(p.value)],["Remaining Capacity",String(propCap(p)-(p.amen||[]).length)]]}
+function propAsk(kind,ref){const c=C(),p=propOf(ref);if(!p)return R("You don't own that.",false);const w=propWord(p);
+ const ask=o=>R("",true,null,{ask:{cat:"Property",icon:o.icon,title:o.title,desc:o.desc,rows:o.rows||[],buttons:[[o.btn,kind+"|"+ref]],a:"propact"}});
+ if(kind==="party"){if(p.partyYr===c.age)return R("You already threw a party here this year.",false);const cost=partyCost(p);if(c.money<cost)return R(`A party would cost ${money(cost)}.`,false);
+  return ask({icon:"party",title:"House Party",desc:`Throw a house party at your ${w}!`,rows:[["Cost",money(cost)],["Expected Guests",GUEST_SIZE[0]+"–"+GUEST_SIZE[1]]],btn:"Throw the party"})}
+ if(kind==="renov"){if(p.cond==null)return R("Nothing to renovate.",false);if(p.cond>=90)return R("It's in great shape already.",false);const cost=renovCost(p);if(c.money<cost)return R(`Renovations would cost ${money(cost)}.`,false);
+  return ask({icon:"wrench",title:"Renovation",desc:`Get a quote for a renovation of your ${w}.`,rows:[["Condition",condWord(p.cond)],["Cost",money(cost)]],btn:"Start the project"})}
+ if(kind==="rent"){if(ref==="home"){const on=!!p.roomer;return ask({icon:"home",title:on?"End Lease":"Rent Out a Room",desc:on?"Ask your roommate to move out?":`Rent a spare room in your ${w} to a tenant.`,rows:[["Income",money(roomRent(p))+"/yr"]],btn:on?"End the lease":"Find a tenant"})}
+  const on=p.rented!==false;return ask({icon:"home",title:on?"Evict Tenant":"Rent It Out",desc:on?`Stop renting out your ${w}?`:`Rent out your ${w} to a new tenant.`,rows:[["Rent",money(rentOf({value:p.value,cond:p.cond??60}))+"/yr"]],btn:on?"Evict the tenant":"Find a tenant"})}
+ if(kind==="sell"){const eq=Math.round(p.value-p.mortgage);return ask({icon:"coin",title:"Sell Property",desc:`Put your ${w}${p.addr?" at "+p.addr:""} on the market.`,rows:[["Value",money(p.value)],["Mortgage",money(p.mortgage)],["You'd Get",money(eq)]],btn:"Sell it"})}
+ return R("Unknown.",false)}
+const renovCost=p=>Math.round(p.value*.045*(100-p.cond)/50)+500;
+function propAct(token){const [k,ref]=String(token).split("|");
+ if(k==="party")return throwParty(ref);if(k==="renov")return renovate(ref);if(k==="sell")return ref==="home"?sellHome():sellProp(ref);if(k==="rent")return toggleRent(ref);return R("Unknown.",false)}
+function toggleRent(ref){const c=C(),p=propOf(ref);if(!p)return R("You don't own that.",false);
+ return act(0,()=>{if(ref==="home"){if(p.roomer){p.roomer=false;delete p.tenant;return R("Your roommate moved out. You have the place to yourself again.")}
+   p.roomer=true;p.tenant=pick([...MALE,...FEMALE])+" "+pick(LAST);add("stress",3);return R(`${p.tenant} moved into your spare room and will pay ${money(roomRent(p))} a year.`)}
+  if(p.rented!==false){p.rented=false;delete p.tenant;add("mood",-2);add("karma",-1);return R(`You evicted your tenant at ${p.addr}. The place is empty now.`)}
+  p.rented=true;p.tenant=pick([...MALE,...FEMALE])+" "+pick(LAST);return R(`${p.tenant} signed a lease for your ${propWord(p)} at ${p.addr}.`)})}
+function inspectProp(ref){const c=C(),p=propOf(ref);if(!p)return R("You don't own that.",false);if(!hasTenant(ref,p))return R("Nobody is renting this place.",false);
+ if(p.insp===c.age)return R("You already inspected this year.",false);
+ return act(0,()=>{p.insp=c.age;if(!p.tenant)p.tenant=pick([...MALE,...FEMALE])+" "+pick(LAST);const t=p.tenant,x=rnd();
+  if(x<.5){add("mood",1);return R(`You dropped in on ${t}. The place was spotless and the rent is always on time.`)}
+  if(x<.75){const d=ri(5,15);if(p.cond!=null)p.cond=Math.max(5,p.cond-d);return R(`You dropped in on ${t} and found a hole in the wall the size of a basketball. The condition dropped.`)}
+  if(x<.9){const a=ri(200,900);c.money+=a;add("stress",2);return R(`${t} was behind on rent. After a firm chat, you collected ${money(a)}.`)}
+  add("mood",-1);return R(`You dropped in on ${t} and discovered an unapproved iguana. It seems happy.`)})}
+function upgradeQuote(ref){const p=propOf(ref);if(!p)return null;const have=p.amen||[];return{p,left:propCap(p)-have.length,list:AMEN.filter(a=>!have.includes(a.id)).map(a=>({id:a.id,name:a.name,cost:amenCost(p,a.id)}))}}
+function buildAmen(ref,id){const c=C(),p=propOf(ref),a=AMEN.find(x=>x.id===id);if(!p||!a)return R("Pick a project.",false);p.amen=p.amen||[];
+ if(p.amen.includes(id))return R("You already have that.",false);if(p.amen.length>=propCap(p))return R("You're out of room for amenities.",false);
+ const cost=amenCost(p,id);if(c.money<cost)return R(`That would cost ${money(cost)}.`,false);
+ return act(0,()=>{c.money-=cost;p.amen.push(id);p.value=Math.round(p.value+cost*.5);add("mood",3);glow(2);return R(`You built a ${a.name.toLowerCase()} at your ${propWord(p)} for ${money(cost)}.`)})}
+function useAmen(ref,id){const c=C(),p=propOf(ref),a=AMEN.find(x=>x.id===id);if(!p||!a||!(p.amen||[]).includes(id))return R("You don't have that.",false);
+ p.used=p.used||{};if(p.used[id]===c.age)return R("You've already enjoyed that this year.",false);
+ return act(5,()=>{p.used[id]=c.age;applyFx(a.use);return R(a.say)})}
+function applyFx(fx,p){if(!fx)return;for(const k of["mood","health","smarts","charm"])if(fx[k])add(k,fx[k]);if(fx.stress)add("stress",fx.stress);if(fx.fit)add("fitness",fx.fit);if(fx.karma)add("karma",fx.karma);
+ if(fx.money)C().money+=fx.money;if(fx.record)C().record+=fx.record;if(fx.cond&&p&&p.cond!=null)p.cond=Math.max(5,Math.min(100,p.cond+fx.cond))}
+function throwParty(ref){const c=C(),p=propOf(ref);if(!p)return R("You don't own that.",false);const cost=partyCost(p);
+ if(p.partyYr===c.age)return R("You already threw a party here this year.",false);if(c.money<cost)return R(`A party would cost ${money(cost)}.`,false);
+ return act(0,()=>{c.money-=cost;p.partyYr=c.age;const g=ri(GUEST_SIZE[0],GUEST_SIZE[1]),E=pick(PARTY);add("mood",ri(5,10));add("stress",-4);add("charm",1);
+  S.pending={kind:"party",id:"party",title:"House Party",cat:"Property",ref,eid:PARTY.indexOf(E),text:`${g} guests came to the party at your ${propWord(p)}.\n\n${E.t}`,
+   choices:E.c.map((x,i)=>({i,text:x.t,ok:true}))};return R(`You threw a house party at your ${propWord(p)}.`)})}
+function resolveParty(pd,i){const c=C(),p=propOf(pd.ref),x=PARTY[pd.eid].c[i];if(!x)return;const worked=ch(x.chance??1),fx=worked?x.fx:(x.failFx||x.fx);
+ const before=clone(c);applyFx(fx,p);write(worked?x.r:(x.failR||x.r),diff(before,C()))}
+function giftProp(ref,pid){const c=C(),p=propOf(ref),q=person(pid);if(!p)return R("You don't own that.",false);if(!q||!q.alive||q.rel==="pet"||q.age<18)return R("Pick an adult.",false);
+ const w=propWord(p);return act(0,()=>{if(ref==="home")c.home={type:canGoHome()?"parents":"studio",value:0,mortgage:0,pay:0};else c.props.splice(+ref,1);
+  closer(pid,ri(25,40));add("mood",6);add("karma",3);return R(`You gave your ${w} to ${q.first}. ${q.g==="male"?"He":"She"} was speechless.${ref==="home"?" You moved into a rental for now.":""}`)})}

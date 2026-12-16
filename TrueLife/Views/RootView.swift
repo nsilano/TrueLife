@@ -7,6 +7,7 @@ enum Route: Hashable {
     case finances, home, properties, garage, items, invest, shopping, store(String), crime, prison
     case person(String), lifestyle, conditions, relocate, factors(String), skills
     case job, coworkers, hours, hr, vehicle, giftCar
+    case property(String), propInfo(String), amenities(String), giftProp(String)
 }
 
 struct RootView: View {
@@ -48,6 +49,9 @@ struct PopupHost: View {
             } else if let e = store.exam {
                 Color.black.opacity(0.6).ignoresSafeArea()
                 ExamPopup(exam: e)
+            } else if let ref = store.upgradeFor {
+                Color.black.opacity(0.6).ignoresSafeArea().onTapGesture { store.upgradeFor = nil }
+                UpgradePopup(ref: ref)
             } else if let pid = store.proposeFor {
                 Color.black.opacity(0.6).ignoresSafeArea().onTapGesture { store.proposeFor = nil }
                 ProposePopup(personID: pid)

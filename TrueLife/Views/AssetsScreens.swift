@@ -49,8 +49,7 @@ struct HomeScreen: View {
         Page(title: "Home") {
             Note("You live in: \(g.homeName)" + (g.homeKind == "own" ? "\n\(c.home.addr ?? "") · \(c.home.beds ?? 0) bed · \(c.home.baths ?? 0) bath · condition \(condText(c.home.cond ?? 60))\nValue \(Fmt.money(c.home.value)) · Mortgage \(Fmt.money(c.home.mortgage)) · Equity \(Fmt.money(g.homeEquity))" : ""))
             if g.homeKind == "own" {
-                Row(icon: "wrench", title: "Renovate", sub: "Restore condition and value") { store.run { store.game.renovate(-1) } }
-                Row(icon: "coin", title: "Sell Your Home") { store.run { store.game.moneyAct { store.game.sellHome() } } }
+                NavigationLink(value: Route.property("home")) { Row(icon: "home", title: c.home.addr ?? g.homeName, sub: "Manage your \(g.homeName.lowercased())", nav: true) }.buttonStyle(.plain)
             }
             if c.age >= 18 {
                 SectionTitle("Rent a place")
@@ -71,9 +70,9 @@ struct PropertiesScreen: View {
         let g = store.game
         Page(title: "Properties") {
             ForEach(Array(store.c.props.enumerated()), id: \.offset) { (i, p) in
-                Note("\(p.name ?? "Property") · \(p.addr ?? "")\n\(p.beds ?? 0) bed \(p.baths ?? 0) bath · \(condText(p.cond ?? 60)) · Value \(Fmt.money(p.value)) · Mortgage \(Fmt.money(p.mortgage))\nRent \(Fmt.money(g.rentOf(p)))/yr · Upkeep \(Fmt.money(g.upkeepOf(p)))/yr")
-                Row(icon: "wrench", title: "Renovate") { store.run { store.game.renovate(i) } }
-                Row(icon: "coin", title: "Sell", sub: "Equity \(Fmt.money(p.value - p.mortgage))") { store.run { store.game.sellProp(i) } }
+                NavigationLink(value: Route.property("\(i)")) {
+                    Row(icon: "home", title: p.addr ?? "Property", sub: "\(p.name ?? "Property") · \(p.rented == false ? "Vacant" : Fmt.money(g.rentOf(p)) + "/yr rent")", nav: true)
+                }.buttonStyle(.plain)
             }
         }
     }
