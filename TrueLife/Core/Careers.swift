@@ -226,6 +226,7 @@ extension Game {
     }
     func gamble(_ game: String, _ betIn: Int?) -> Result {
         let G = T("GAMES")[game]; if G.isNull { return NO("Pick a game.") }
+        if G["table"].int == 1 { return casinoOpen(game) }
         if c.age < 18 { return NO("You must be 18 to gamble.") }
         let bet = betIn ?? max(0, c.money)
         if bet <= 0 || c.money < bet { return NO("You don't have that much cash.") }

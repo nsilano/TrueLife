@@ -54,6 +54,8 @@ public final class Game {
     // Per-action presentation state (see act()).
     var kick: String? = nil
     var quiet = false
+    /// The casino table you're sitting at (not saved).
+    public var casino: CasinoSession?
 
     public init(catalog: Catalog, seed: UInt32? = nil) {
         events = catalog.events; jobs = catalog.jobs; W = catalog.world

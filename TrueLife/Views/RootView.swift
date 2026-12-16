@@ -40,6 +40,9 @@ struct PopupHost: View {
             if let p = store.game.s.pending {
                 Color.black.opacity(0.6).ignoresSafeArea()
                 EventPopup(p: p)
+            } else if let cs = store.game.casino {
+                Color.black.opacity(0.6).ignoresSafeArea()
+                CasinoPopup(cs: cs)
             } else if let m = store.modal {
                 Color.black.opacity(0.6).ignoresSafeArea().onTapGesture { store.modal = nil }
                 ResultPopup(m: m)
@@ -238,4 +241,107 @@ struct ExamPopup: View {
             }.buttonStyle(.plain).padding(.leading, 26).padding(.top, -6)
         }
     }
+}
+
+/// Casino table: blackjack, craps, roulette and slots played hand by hand.
+struct CasinoPopup: View {
+    @Environment(GameStore.self) private var store
+    var cs: CasinoSession
+
+    private func cardView(_ r: Int, _ i: Int, hidden: Bool = false) -> some View {
+        let suits = ["♠", "♥", "♦", "♣"], suit = suits[(r + i) % 4], red = suit == "♥" || suit == "♦"
+        return ZStack {
+            RoundedRectangle(cornerRadius: 7).fill(hidden ? Color(hex: 0x1B4F9C) : Color(hex: 0xF4F1EA))
+            if !hidden {
+                VStack(spacing: 0) { Text(Game.cardText(r)).font(Theme.font(19, .bold)); Text(suit).font(Theme.font(17)) }
+                    .foregroundStyle(red ? Color(hex: 0xD4261C) : .black)
+            }
+        }.frame(width: 46, height: 64).shadow(radius: 3)
+    }
+    private func hand(_ h: [Int], hideSecond: Bool) -> some View {
+        HStack(spacing: 6) { ForEach(Array(h.enumerated()), id: \.offset) { (i, r) in cardView(r, i, hidden: hideSecond && i == 1) } }
+    }
+    private func label(_ t: String) -> some View { Text(t).font(Theme.font(13, .bold)).foregroundStyle(Theme.muted) }
+
+    var body: some View {
+        let g = store.game, c = store.c, playing = cs.phase == "play" || cs.phase == "pick"
+        PopupBox(banner: "Casino", title: cs.name, icon: "dice") {
+            ScrollView {
+                VStack(spacing: 12) {
+                    (Text("Cash ") + Text(Fmt.money(c.money)).bold() + Text(" · Session ") + Text((cs.net >= 0 ? "+" : "−") + Fmt.money(abs(cs.net))).bold().foregroundColor(cs.net >= 0 ? Theme.green : Theme.coral))
+                        .font(Theme.font(14)).foregroundStyle(Theme.muted)
+                    table
+                    if !cs.msg.isEmpty {
+                        Text(cs.msg).font(Theme.font(16, .bold)).multilineTextAlignment(.center).padding(.horizontal, 16)
+                            .foregroundStyle(cs.phase == "done" ? (cs.last > 0 ? Theme.green : cs.last < 0 ? Theme.coral : Theme.text) : Theme.text)
+                    }
+                    VStack(spacing: 10) { buttons(g, c.money) }.padding(.horizontal, 24)
+                }
+            }.scrollBounceBehavior(.basedOnSize)
+        }
+        .overlay(alignment: .topLeading) {
+            if !playing {
+                Button { store.casinoDo { g.casinoLeave() } } label: {
+                    Image(systemName: "xmark").font(.system(size: 16, weight: .black)).foregroundStyle(Theme.ember)
+                        .frame(width: 40, height: 40).background(.white, in: Circle()).shadow(radius: 4)
+                }.buttonStyle(.plain).padding(.leading, 26).padding(.top, -6)
+            }
+        }
+    }
+
+    @ViewBuilder private var table: some View {
+        if cs.phase == "bet" {
+            if cs.game == "craps" {
+                HStack(spacing: 8) {
+                    BlueButton(text: "Pass line") { store.casinoDo { store.game.casinoSetPass(true) } }.opacity(cs.pass ? 1 : 0.55)
+                    BlueButton(text: "Don't pass") { store.casinoDo { store.game.casinoSetPass(false) } }.opacity(cs.pass ? 0.55 : 1)
+                }.padding(.horizontal, 24)
+            }
+            Text("Place your bet.").font(Theme.font(16, .bold)).foregroundStyle(Theme.text)
+        } else if cs.game == "blackjack" {
+            let hide = cs.phase == "play"
+            label("Dealer" + (hide ? "" : " · \(Game.handTotal(cs.d))")); hand(cs.d, hideSecond: hide)
+            label("You · \(Game.handTotal(cs.p)) · bet \(Fmt.money(cs.bet))"); hand(cs.p, hideSecond: false)
+        } else if cs.game == "craps" {
+            label("\(cs.pass ? "Pass line" : "Don't pass") · bet \(Fmt.money(cs.bet))")
+            Text(cs.dice.isEmpty ? "🎲 🎲" : cs.dice.map { String(["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"][$0 - 1]) }.joined(separator: " ")).font(.system(size: 52))
+            Text(cs.point.map { "Point: \($0)" } ?? "Come-out roll").font(Theme.font(15, .bold)).padding(.horizontal, 14).padding(.vertical, 2).background(.white, in: Capsule()).foregroundStyle(.black)
+        } else if cs.game == "roulette" {
+            if let n = cs.spin {
+                let red = Game.redNums.contains(n)
+                Text("\(n)").font(Theme.font(32, .bold)).foregroundStyle(.white).frame(width: 84, height: 84)
+                    .background(n == 0 ? Color(hex: 0x1F8A4C) : red ? Color(hex: 0xC9302C) : Color(hex: 0x1A1A1A), in: Circle()).overlay(Circle().stroke(Color(hex: 0xF4F1EA), lineWidth: 4))
+            } else { label("Bet \(Fmt.money(cs.bet)) on…") }
+        } else {
+            Text(cs.reels.joined(separator: " ")).font(.system(size: 52)).padding(.horizontal, 12).background(Color(hex: 0x0B1626), in: RoundedRectangle(cornerRadius: 12))
+            label("Bet \(Fmt.money(cs.bet))")
+        }
+    }
+
+    @ViewBuilder private func buttons(_ g: Game, _ money: Int) -> some View {
+        if cs.phase == "bet" {
+            ForEach(Game.casinoChips.filter { $0 <= money }, id: \.self) { v in BlueButton(text: Fmt.money(v)) { bet(v) } }
+            BlueButton(text: "All in · \(Fmt.money(money))") { bet(nil) }
+        } else if cs.phase == "play" && cs.game == "blackjack" {
+            BlueButton(text: "Hit") { act("hit") }
+            BlueButton(text: "Stand") { act("stand") }
+            if cs.p.count == 2 && money >= cs.bet * 2 { BlueButton(text: "Double down") { act("double") } }
+        } else if cs.phase == "play" && cs.game == "craps" {
+            BlueButton(text: "Roll the dice") { act("roll") }
+        } else if cs.phase == "pick" {
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+                ForEach(Game.rouletteBets, id: \.key) { b in BlueButton(text: b.label) { act("pick", b.key) } }
+            }
+            HStack { TextField("0–36", text: $number).keyboardType(.numberPad).textFieldStyle(.roundedBorder).frame(width: 90)
+                BlueButton(text: "Single number (35:1)") { if let n = Int(number), (0...36).contains(n) { act("pick", "n\(n)") } } }
+        } else if cs.phase == "done" {
+            if money >= 1 && money >= cs.bet { BlueButton(text: "\(cs.game == "slots" ? "Spin again" : "Play again") · \(Fmt.money(cs.bet))") { store.casinoDo { g.casinoAgain() } } }
+            BlueButton(text: "Change bet") { store.casinoDo { g.casinoChangeBet() } }
+            Button("Leave the table") { store.casinoDo { g.casinoLeave() } }.font(Theme.font(16, .semibold)).foregroundStyle(Theme.muted).padding(.top, 4)
+        }
+        if cs.phase == "bet" { Button("Leave the table") { store.casinoDo { g.casinoLeave() } }.font(Theme.font(16, .semibold)).foregroundStyle(Theme.muted).padding(.top, 4) }
+    }
+    @State private var number = ""
+    private func bet(_ v: Int?) { store.casinoDo { if let e = store.game.casinoBet(v) { store.game.casino?.msg = e } } }
+    private func act(_ a: String, _ arg: String = "") { store.casinoDo { if let e = store.game.casinoAct(a, arg) { store.game.casino?.msg = e } } }
 }

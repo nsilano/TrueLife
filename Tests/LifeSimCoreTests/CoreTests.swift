@@ -197,6 +197,34 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(g.giftProp("home", p.id).ok); XCTAssertNotEqual(g.homeKind, "own")
     }
 
+    func testCasinoTables() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        g.c.age = 30; g.c.money = 1_000_000; g.c.st.energy = 100
+        for game in ["blackjack", "craps", "roulette", "slots"] {
+            XCTAssertTrue(g.casinoOpen(game).ok); XCTAssertNotNil(g.casino)
+            XCTAssertNil(g.casinoBet(100))
+            var guardN = 0
+            while g.casino?.phase != "done" && guardN < 80 {
+                guardN += 1
+                switch game {
+                case "blackjack": g.casinoAct(Game.handTotal(g.casino!.p) < 17 ? "hit" : "stand")
+                case "craps": g.casinoAct("roll")
+                default: g.casinoAct("pick", "red")
+                }
+            }
+            XCTAssertEqual(g.casino?.phase, "done", game)
+            XCTAssertEqual(g.casino?.hands, 1)
+            g.casinoLeave(); XCTAssertNil(g.casino)
+        }
+        XCTAssertEqual(g.c.st.energy, 60)   // 10 per sitting
+        XCTAssertEqual(Game.handTotal([1, 13]), 21); XCTAssertEqual(Game.handTotal([1, 1, 9]), 21); XCTAssertEqual(Game.handTotal([10, 6, 9]), 25)
+        g.c.money = 5
+        XCTAssertFalse(g.casinoOpen("blackjack").ok)
+        g.c.age = 16; g.c.money = 1000
+        XCTAssertFalse(g.casinoOpen("blackjack").ok)
+    }
+
     func testDevConsole() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil)

@@ -3,7 +3,7 @@ const fs=require("fs"),path=require("path"),vm=require("vm");
 const W=path.join(__dirname,"..");
 const ev=[];for(const f of fs.readdirSync(W+"/content").filter(f=>f.startsWith("events_")))ev.push(...JSON.parse(fs.readFileSync(W+"/content/"+f)).events);
 const jobs=JSON.parse(fs.readFileSync(W+"/content/jobs.json"));
-const src=["data.js","engine.js","actions.js","activities.js","meet.js","gigs.js","market.js","extras.js","work.js","dev.js"].map(f=>fs.readFileSync(W+"/src/"+f,"utf8")).join("\n");
+const src=["data.js","engine.js","actions.js","activities.js","meet.js","gigs.js","market.js","extras.js","work.js","casino.js","dev.js"].map(f=>fs.readFileSync(W+"/src/"+f,"utf8")).join("\n");
 const t=`
 const EVENTS=[],JOBS=__jobs.jobs;const results=[];const ok=(name,cond,extra)=>results.push([cond?"PASS":"FAIL",name,extra||""]);
 newLife("Test","Doc","male");S.rng=99;const c=C();

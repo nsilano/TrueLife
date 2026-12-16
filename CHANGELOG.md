@@ -2,7 +2,17 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – Property ownership menu (web v13 + Swift)
+## [Unreleased] – Playable casino tables (web v14 + Swift)
+
+- **Casino games are real minigames now.** Gamble → pick a table and sit down (10 energy once per sitting). Money moves hand by hand and the session total is tracked. Leaving logs a summary and nudges your mood.
+  - **Blackjack:** two cards each, hole card hidden; Hit, Stand, Double down; blackjack pays 3:2; dealer stands on 17; push on ties.
+  - **Craps:** Pass line or Don't pass, with a come-out roll, a point and "seven out", rolled with dice faces.
+  - **Roulette:** pick Red/Black, Even/Odd, 1–18/19–36, a dozen (2:1) or a single number 0–36 (35:1) and watch where the ball lands (0 is green).
+  - **Slots:** spin three reels (cherries to 💎 jackpot), with a house edge.
+  - You can't walk out of a hand in progress, so no quitting to dodge a loss. Gambling addiction and stress still build with play. Horse Races and Fight Betting stay as quick bets.
+- Web: `casino.js`, table UI in `ui.js`, `test/casino.js` (house edge checked over thousands of hands). Swift: `Core/Casino.swift`, `CasinoPopup` in `RootView.swift`, `testCasinoTables` (17 tests pass).
+
+## v13 – Property ownership menu (web v13 + Swift)
 
 - **Every owned property (your home or an investment property) now has its own page** with the options from the BitLife reference: a header row with the address ("View your 5br/7ba villa" → details), **Property Management** (Amenities, Inspect, Rent, Upgrade) and **Activities** (Gift, Party, Renovate, Sell). Properties → tap your home or an investment property to open it.
 - **Upgrade** opens a "Home Improvement" prompt with Property Value, Remaining Capacity (grows with bedrooms) and a "Pick your project" dropdown of 15 amenities (sauna, cocktail bar, tennis court, smokehouse, tetherball court, pool, home theater, gym, hot tub, library, game room, wine cellar, greenhouse, bowling alley, spa room). Prices scale with the property's value; each build adds to the property's value.

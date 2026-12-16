@@ -75,6 +75,9 @@ final class GameStore {
         if b.act != nil { run { game.propAct(mode) }; return }
         run { game.buyListing(b.sid, b.lid, mortgage: mode == "mortgage", finance: mode == "loan") }
     }
+    func casinoOpen(_ g: String) { run { game.casinoOpen(g) } }
+    /// Runs a casino table move, then refreshes and saves.
+    func casinoDo(_ f: () -> Void) { f(); changed() }
     func ageUp() { game.ageUp(); modal = nil; changed() }
     func choose(_ i: Int) {
         let before = game.s.log.last?.e.count ?? 0, beforeAge = game.s.log.count

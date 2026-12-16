@@ -117,7 +117,7 @@ struct GroupScreen: View {
                 if A.rows != nil {
                     ForEach(g.optionRows(A), id: \.key) { o in
                         Row(icon: A.icon, title: o.title, sub: o.sub, tag: energyTag(A.energy), nav: A.bets) {
-                            if A.bets { game = o.key } else { store.run { store.game.runActivity(A.id, o.key) } }
+                            if A.bets && g.T("GAMES")[o.key]["table"].int == 1 { store.casinoOpen(o.key) } else if A.bets { game = o.key } else { store.run { store.game.runActivity(A.id, o.key) } }
                         }
                     }
                 } else if age >= A.minAge {

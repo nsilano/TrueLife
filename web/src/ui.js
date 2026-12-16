@@ -115,7 +115,8 @@ function personCard(p){traitsOf(p);const ic=p.g==="male"?"♂":"♀";
 function modalBars(m){let h="";
  if(m.bars&&m.bars.length)h+=`<div class="mbars">${m.bars.map(b=>{const good=b.inv?b.d<0:b.d>0;return`<div class="mb"><span>${esc(b.l)}</span><div class="bar"><i style="width:${b.v}%;background:${good?"linear-gradient(90deg,#2FB36B,#5EE6A8)":"linear-gradient(90deg,#D4503A,#FF8068)"}"></i></div><b class="${good?"up":"dn"}">${signed(b.d)}</b></div>`}).join("")}</div>`;
  if(m.money)h+=`<div class="mmoney ${m.money>0?"up":"dn"}">${signedMoney(m.money)}</div>`;return h}
-function renderModal(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null,b=!m&&!p?ui.buy:null,pr=!m&&!p&&!b?ui.pro:null,ex=!m&&!p&&!b&&!pr?ui.exam:null,up=!m&&!p&&!b&&!pr&&!ex?ui.upg:null;
+function renderModal(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null,b=!m&&!p?ui.buy:null,pr=!m&&!p&&!b?ui.pro:null,ex=!m&&!p&&!b&&!pr?ui.exam:null,up=!m&&!p&&!b&&!pr&&!ex?ui.upg:null,ca=!m&&!p&&!b&&!pr&&!ex&&!up?ui.casino:null;
+ if(ca){$("mdl").className="mdl ev ask buy casino";$("mdl").innerHTML=casinoHtml(ca);el.hidden=false;return}
  if(up){const q=upgradeQuote(up.ref);$("mdl").className="mdl ev ask buy";
   $("mdl").innerHTML=`<button class="pclose" data-a="upgclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Property</span></div><div class="ttl"><span class="evi">${svg("wrench")}</span><h2 id="mdt">Home Improvement</h2></div><p id="mdb">Get a quote for a home improvement project for your ${esc(propWord(q.p))}${q.p.addr?" at "+esc(q.p.addr):""} today!</p><div class="ptab">${propRows(q.p).map(([l,v])=>`<div><b>${esc(l)}:</b> ${esc(v)}</div>`).join("")}</div><div class="pform"><label>Pick your project:</label><select id="upgsel">${q.list.map(a=>`<option value="${a.id}">${esc(a.name)} · ${money(a.cost)}</option>`).join("")}</select></div><div class="opts"><button class="opt" data-a="upgdo">Start the project</button></div>`;el.hidden=false;return}
  if(ex){const q=ex.qs[ex.i],ic={driver:"car",boat:"vehicle",pilot:"plane",law:"scale"}[ex.lic];$("mdl").className="mdl ev ask buy";
@@ -268,6 +269,7 @@ function groupScreen(id){const c=C(),G=GRPS[id];if(!G)return{title:"Activities",
   if(A.rows){let rows=A.rows();if(id==="rehab")rows=rows.filter(r=>c.addict[r[0]]>=20);
    if(id==="rehab"&&!rows.length)h+=card(null,`<div class="muted">You're not struggling with any addiction right now. Good for you.</div>`);
    for(const[k,t,s]of rows){
+    if(A.bets&&GAMES[k]&&GAMES[k].table){h+=li({a:"casino",x:k,icon:A.icon,title:t,sub:"Take a seat at the table",tag:energyTag(A.e),nav:true});continue}
     if(A.bets){h+=li({a:"menu",x:k,icon:A.icon,title:t,sub:s,tag:energyTag(A.e)});if(ui.menu===k)h+=card(null,chips([["100","$100"],["1000","$1,000"],["10000","$10,000"],["all","Everything"]].map(([v,l])=>[`${A.id}|${k}|${v}`,l]),"bet")+ghost("cancel",null,"Cancel"));continue}
     const bar=id==="hobbies"?c.skills[k]:null;
     h+=li({a:"do",x:`${A.id}|${k}`,icon:A.icon,title:t,sub:bar!=null?"Tap to practice":s,bar,tag:energyTag(A.e),off:c.age<A.min})}}
@@ -347,7 +349,25 @@ function renderCover(){const cv=$("cover"),c=C();const show=ui.setup||!c.alive;c
   <button class="prim" data-a="newlife">Start a New Life</button></div>`}
 
 // ----- Handlers -----
-function out(r){if(r.ask){ui.buy=r.ask;ui.modal=null;renderMain();return}if(r.exam){ui.exam=r.exam;ui.modal=null;ui.buy=null;ui.pro=null;renderMain();return}ui.exam=null;ui.upg=null;ui.buy=null;ui.pro=null;ui.out=r;ui.modal=r.modal||null;ui.confirm=null;if(r.ok)save();renderMain()}
+function casinoHtml(cs){const c=C(),card=(r,i)=>`<span class="pc ${"♥♦".includes(CARD_SUITS[(r+i)%4])?"red":""}">${cardText(r)}<i>${CARD_SUITS[(r+i)%4]}</i></span>`,back='<span class="pc back"></span>';
+ const hand=(h,hide)=>`<div class="hand">${h.map((r,i)=>hide&&i===1?back:card(r,i)).join("")}</div>`;
+ const bal=`<div class="cbal">Cash <b>${money(c.money)}</b> · Session <b class="${cs.net>=0?"up":"dn"}">${cs.net>=0?"+":"−"}${money(Math.abs(cs.net))}</b></div>`;
+ let body="",btns="";const play=cs.phase==="play"||cs.phase==="pick";
+ if(cs.phase==="bet"){body=`<p class="cmsg">Place your bet.</p>`+(cs.game==="craps"?`<div class="copts"><button class="opt ${cs.pick!=="dont"?"sel":""}" data-a="caact" data-x="line|pass">Pass line</button><button class="opt ${cs.pick==="dont"?"sel":""}" data-a="caact" data-x="line|dont">Don't pass</button></div>`:"");
+  btns=CASINO_CHIPS.filter(v=>v<=c.money).map(v=>`<button class="opt" data-a="cabet" data-x="${v}">${money(v)}</button>`).join("")+`<button class="opt" data-a="cabet" data-x="all">All in · ${money(c.money)}</button>`}
+ else if(cs.game==="blackjack"){const hide=cs.phase==="play";body=`<div class="lbl">Dealer${hide?"":" · "+handTotal(cs.d)}</div>${hand(cs.d,hide)}<div class="lbl">You · ${handTotal(cs.p)} · bet ${money(cs.bet)}</div>${hand(cs.p,false)}`;
+  if(cs.phase==="play")btns=`<button class="opt" data-a="caact" data-x="hit">Hit</button><button class="opt" data-a="caact" data-x="stand">Stand</button>`+(cs.p.length===2&&c.money>=cs.bet*2?`<button class="opt" data-a="caact" data-x="double">Double down</button>`:"")}
+ else if(cs.game==="craps"){const D="⚀⚁⚂⚃⚄⚅";body=`<div class="lbl">${cs.pick==="dont"?"Don't pass":"Pass line"} · bet ${money(cs.bet)}</div><div class="dice">${cs.dice?cs.dice.map(d=>`<span>${D[d-1]}</span>`).join(""):"<span>🎲</span><span>🎲</span>"}</div><div class="puck">${cs.point?"Point: "+cs.point:"Come-out roll"}</div>`;
+  if(cs.phase==="play")btns=`<button class="opt" data-a="caact" data-x="roll">Roll the dice</button>`}
+ else if(cs.game==="roulette"){body=cs.spin?`<div class="wheel ${cs.spin.col}">${cs.spin.n}</div>`:`<div class="lbl">Bet ${money(cs.bet)} on…</div>`;
+  if(cs.phase==="pick")btns=Object.entries(ROUL_BETS).map(([k,v])=>`<button class="opt sm" data-a="caact" data-x="pick|${k}">${v[0]}</button>`).join("")+`<div class="numpick"><input id="rnum" type="number" min="0" max="36" placeholder="0–36"><button class="opt sm" data-a="caact" data-x="pick|num">Single number (35:1)</button></div>`}
+ else if(cs.game==="slots"){body=`<div class="reels">${cs.reels.map(r=>`<span>${r}</span>`).join("")}</div><div class="lbl">Bet ${money(cs.bet)}</div>`}
+ const msg=cs.msg?`<p class="cmsg ${cs.phase==="done"?(cs.last>0?"win":cs.last<0?"lose":""):""}">${esc(cs.msg)}</p>`:"";
+ if(cs.phase==="done")btns=(c.money>=1&&c.money>=cs.bet?`<button class="opt" data-a="caagain">${cs.game==="slots"?"Spin again":"Play again"} · ${money(cs.bet)}</button>`:"")+`<button class="opt" data-a="cachange">Change bet</button>`;
+ const x=play?"":`<button class="pclose" data-a="caleave" aria-label="Leave table"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+ return`${x}<div class="band"><span>Casino</span></div><div class="ttl"><span class="evi">${svg("dice")}</span><h2 id="mdt">${esc(cs.name)}</h2></div>${bal}<div class="cbody">${body}</div>${msg}<div class="opts">${btns}${cs.phase==="done"||cs.phase==="bet"?`<button class="opt ghost" data-a="caleave">Leave the table</button>`:""}</div>`}
+const CARD_SUITS=["♠","♥","♦","♣"];
+function out(r){if(r.casino){ui.casino=r.casino;ui.modal=null;ui.buy=null;renderMain();return}if(r.ask){ui.buy=r.ask;ui.modal=null;renderMain();return}if(r.exam){ui.exam=r.exam;ui.modal=null;ui.buy=null;ui.pro=null;renderMain();return}ui.exam=null;ui.upg=null;ui.buy=null;ui.pro=null;ui.out=r;ui.modal=r.modal||null;ui.confirm=null;if(r.ok)save();renderMain()}
 async function doAnything(){const c=C(),inp=$("anyin"),text=(inp?inp.value:"").trim();ui.draft=text;
  if(!text){out(R("Type what you want to do first.",false));return}
  if(c.st.energy<10){out(R(TIRED,false));return}
@@ -398,6 +418,12 @@ const H={
  yes:x=>{if(x==="restart"){ui.confirm=null;openSetup();renderMain();return}
   if(x==="quit")return out(quit());if(x==="dropout")return out(dropOut());if(x==="breakup")return out(interact("breakup",top().arg));if(x==="sellhome")return out(moneyAct(sellHome))},
  interact:x=>{if(x==="propose"){ui.pro={id:top().arg};renderMain();return}out(interact(x,top().arg))},
+ casino:x=>out(casinoOpen(x)),
+ cabet:x=>{const e=casinoBet(ui.casino,x);if(e)ui.casino.msg=e;save();renderMain()},
+ caact:x=>{const cs=ui.casino,[a,arg]=split(x);let e=null;if(a==="line"){cs.pick=arg}else if(a==="pick"&&arg==="num"){const v=document.getElementById("rnum"),n=Math.round(+(v&&v.value));if(!v||v.value===""||!(n>=0&&n<=36))e="Type a number from 0 to 36 first.";else e=casinoAct(cs,"pick","n"+n)}else e=casinoAct(cs,a,arg);if(e)ui.casino.msg=e;save();renderMain()},
+ caagain:()=>{casinoAgain(ui.casino);save();renderMain()},
+ cachange:()=>{ui.casino.phase="bet";renderMain()},
+ caleave:()=>{casinoLeave(ui.casino);ui.casino=null;save();renderMain()},
  exclose:()=>{ui.exam=null;renderMain()},
  exans:x=>{const e=ui.exam;if(+x===e.qs[e.i].a)e.right++;e.i++;if(e.i<e.qs.length){renderMain();return}const r=runAct(e.act,e.right+"/"+e.qs.length);ui.exam=null;out(r)},
  closepro:()=>{ui.pro=null;renderMain()},
@@ -410,7 +436,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(
 document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="cty"){readForm();ui.form.country=t.value;ui.form.city=pick(COUNTRIES[t.value]);renderMain()}else if(t.id==="cit")ui.form.city=t.value;else if(t.id==="gen"){readForm();ui.form.gender=t.value;renderMain()}else if(t.id==="wlt")ui.form.wealth=t.value;else if(t.id==="fn"||t.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("input",ev=>{if(ev.target.id==="anyin")ui.draft=ev.target.value;else if(ev.target.id==="fn"||ev.target.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("keydown",ev=>{
- if(ev.key==="Escape"){if((ui.buy||ui.pro||ui.exam||ui.upg)&&!ui.modal){ui.buy=null;ui.pro=null;ui.exam=null;ui.upg=null;renderMain()}else if(ui.modal)H.okmodal();else if(ui.stack.length)H.back()}
+ if(ev.key==="Escape"){if(ui.casino&&ui.casino.phase!=="play"&&ui.casino.phase!=="pick"&&!ui.modal){H.caleave()}else if((ui.buy||ui.pro||ui.exam||ui.upg)&&!ui.modal){ui.buy=null;ui.pro=null;ui.exam=null;ui.upg=null;renderMain()}else if(ui.modal)H.okmodal();else if(ui.stack.length)H.back()}
  if((ev.key===" "||ev.key==="Enter")&&ev.target===document.body&&!ui.stack.length&&!ui.modal&&!S.pending&&!ui.setup&&!ui.busy&&C().alive){ev.preventDefault();H.age()}
  if(ev.key==="Enter"&&ev.target.tagName==="INPUT")H.born();
  if(ev.key==="Enter"&&ev.target.id==="anyin"&&!ev.shiftKey){ev.preventDefault();doAnything()}});

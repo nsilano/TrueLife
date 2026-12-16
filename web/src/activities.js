@@ -138,8 +138,8 @@ function rehabFor(k){const c=C(),ad=c.addict;if(!(k in ad)||ad[k]<20)return R("Y
  if(c.age>=18)c.money-=6000;const name={nicotine:"smoking",alcohol:"drinking",gambling:"gambling"}[k];
  if(ch(.78-ad[k]/300)){ad[k]=10;if(k==="nicotine")c.habits.smoke=false;if(k==="alcohol")c.habits.drink="none";add("health",5);glow(5);return R(`You completed rehab for ${name}. You feel like a new person.`)}
  ad[k]=Math.max(0,ad[k]-15);return R(`You went to rehab for ${name}, but checked yourself out early.`)}
-const GAMES={blackjack:{name:"Blackjack",p:.46,pay:1,verb:"at blackjack"},slots:{name:"Slot Machines",p:.28,pay:2.5,verb:"on the slots"},roulette:{name:"Roulette",p:.47,pay:1,verb:"on red at roulette"},horses:{name:"Horse Races",p:.15,pay:5.5,verb:"on a long-shot horse"},fights:{name:"Fight Betting",p:.45,pay:1.1,verb:"on a prize fight"}};
-function gamble(game,bet){const c=C(),G=GAMES[game];if(!G)return R("Pick a game.",false);if(c.age<18)return R("You must be 18 to gamble.",false);
+const GAMES={blackjack:{name:"Blackjack",table:true,p:.46,pay:1,verb:"at blackjack"},craps:{name:"Craps",table:true,p:.49,pay:1,verb:"at craps"},roulette:{name:"Roulette",table:true,p:.47,pay:1,verb:"on red at roulette"},slots:{name:"Slot Machines",table:true,p:.28,pay:2.5,verb:"on the slots"},horses:{name:"Horse Races",p:.15,pay:5.5,verb:"on a long-shot horse"},fights:{name:"Fight Betting",p:.45,pay:1.1,verb:"on a prize fight"}};
+function gamble(game,bet){const c=C(),G=GAMES[game];if(!G)return R("Pick a game.",false);if(G.table)return casinoOpen(game);if(c.age<18)return R("You must be 18 to gamble.",false);
  bet=bet==="all"?Math.max(0,c.money):+bet;if(!(bet>0)||c.money<bet)return R("You don't have that much cash.",false);
  c.addict.gambling=clamp(c.addict.gambling+(bet>=c.money*.5?12:6));const win=ch(G.p);const prize=Math.round(bet*G.pay);c.money+=win?prize:-bet;add("mood",win?4:-4);if(c.addict.gambling>60)add("stress",5);
  return R(win?`You bet ${money(bet)} ${G.verb} and won ${money(prize)}!`:`You bet ${money(bet)} ${G.verb} and lost it all.`)}
