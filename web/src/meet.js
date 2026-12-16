@@ -21,8 +21,10 @@ function offerMeet(type,where,scene){const c=C();
  const p=type==="love"?newcomer("partner",loveGender(),loveAge()):newcomer("friend",null,c.age<18?Math.max(4,c.age+ri(-1,1)):Math.max(18,c.age+ri(-8,8)));
  const he=p.g==="male"?"he":"she",
   text=type==="love"?(scene||`You noticed someone ${where}. ${cap(he)} noticed you right back.`):(scene||`You got to talking with someone ${where}.`);
- S.pending={kind:"meet",type,person:p,text,
-  choices:type==="love"?[{i:0,text:`Ask ${p.g==="male"?"him":"her"} on a date`,ok:true},{i:1,text:"No, not my type",ok:true}]:[{i:0,text:"Become friends",ok:true},{i:1,text:"Maybe later",ok:true}]}}
+ const him=p.g==="male"?"him":"her",kid=c.age<18,cash=kid||c.money>=15;
+ const L=type==="love"?[["date",`Ask ${him} on a date`],["chat","Strike up a friendly chat"],["treat",kid?"Share your snacks":"Buy them a coffee ($15)",cash],["show","Try to impress them"],["pass","No, not my type"]]
+  :[["friend","Become friends"],["hang",kid?"Invite them to hang out":"Invite them out ($15)",cash],["nums","Swap numbers"],["pass","Maybe later"]];
+ S.pending={kind:"meet",type,person:p,text,choices:L.map((x,i)=>({i,k:x[0],text:x[1],ok:x[2]!==false}))}}
 // called after an activity succeeds
 function maybeMeet(id){const c=C(),X=SPOTS[id];if(!X||S.pending||c.prison||!c.alive)return;
  const wantLove=canMeetLove(),wantFriend=canMeetFriend();
@@ -34,14 +36,21 @@ function yearMeet(ctx){const c=C();if(!ctx||S.pending)return;
  if(canMeetFriend()&&ch(ctx==="school"?(ppl("friend").length<4?.5:.22):.1))return offerMeet("friend",place,ctx==="school"?`${cap(pick(SCHOOL_FRIEND))} started sitting with you at lunch.`:ctx==="work"?"A coworker keeps stopping by your desk to chat.":null);
  if(canMeetLove()&&ch(c.age<18?.1:.12))offerMeet("love",place,ctx==="work"?"Someone from the office keeps finding excuses to talk to you.":ctx==="school"?"Someone in your class keeps stealing glances at you.":null)}
 const DENY=["said they were flattered, but they're not looking right now.","laughed nervously and said they had to be somewhere.","said they only see you as a friend.","said they were already seeing someone.","gave you a polite smile and walked away."];
-function resolveMeet(p,i){const c=C(),x=p.person;
- if(i===1){write(p.type==="love"?`You decided ${x.first} wasn't your type.`:`You told ${x.first} maybe another time.`);return}
+function resolveMeet(p,i){const c=C(),x=p.person,k=(p.choices[i]||{}).k,he=x.g==="male"?"He":"She",kid=c.age<18;
+ const pay=()=>{if(!kid)c.money-=15};
+ const join=(rel,close)=>{x.rel=rel;x.close=close;x.met=c.age;c.people.push(x)};
+ if(k==="pass"){write(p.type==="love"?`You decided ${x.first} wasn't your type.`:`You told ${x.first} maybe another time.`);return}
  if(p.type==="love"){
   if(partner()){write(`You were already seeing someone, so you kept your distance from ${x.first}.`);return}
-  const odds=Math.min(.88,Math.max(.12,.42+(c.st.charm-x.looks)/220+(c.st.mood-50)/300+(c.job||c.age<22?.04:0)-(homeInfo().kind==="none"?.12:0)+(c.age>=18&&x.income>c.money/4?-.03:0)));
-  if(!ch(odds)){add("mood",-4);add("charm",-1);write(`You asked ${x.first} out. ${x.g==="male"?"He":"She"} ${pick(DENY)}`);return}
-  x.close=ri(50,70);x.met=c.age;c.people.push(x);add("mood",ri(6,10));glow(4);
-  write(`You asked ${x.first} on a date and ${x.g==="male"?"he":"she"} said yes! You're officially dating.`);return}
+  const base=.42+(c.st.charm-x.looks)/220+(c.st.mood-50)/300+(c.job||c.age<22?.04:0)-(homeInfo().kind==="none"?.12:0);
+  const date=(odds,how)=>{if(!ch(Math.min(.9,Math.max(.1,odds)))){add("mood",-4);add("charm",-1);write(`${how} ${he} ${pick(DENY)}`);return}
+   join("partner",ri(50,70));add("mood",ri(6,10));glow(4);write(`${how} ${he} said yes! You're officially dating ${x.first}.`)};
+  if(k==="date")return date(base,`You asked ${x.first} out.`);
+  if(k==="treat"){pay();return date(base+.14,`You bought ${x.first} ${kid?"a snack":"a coffee"} and asked about their day.`)}
+  if(k==="show"){const bold=c.st.charm>=60||c.fit>=70;if(!bold){add("mood",-8);add("charm",-2);write(`You tried to impress ${x.first} and it fell flat. Everyone saw.`);return}return date(base+.2,`You pulled out all the stops to impress ${x.first}.`)}
+  if(k==="chat"){if(ch(.85)){join("friend",ri(40,58));S.friendsMade++;add("mood",2);write(`You and ${x.first} chatted for a while and swapped numbers. Who knows where it goes.`)}else write(`You chatted with ${x.first}, but the conversation fizzled out.`);return}
+  return}
+ if(k==="hang"){pay();if(ch(.92)){join("friend",ri(58,74));S.friendsMade++;add("mood",ri(3,5));write(`You and ${x.first} spent the afternoon together and clicked. You're friends now.`)}else write(`${x.first} was busy, so the hangout never happened.`);return}
+ if(k==="nums"){if(ch(.95)){join("friend",ri(35,50));S.friendsMade++;write(`You and ${x.first} swapped numbers. It's a start.`)}else write(`You and ${x.first} never got around to swapping numbers.`);return}
  if(!ch(.8+(c.st.charm-50)/300)){write(`You tried to befriend ${x.first}, but it never really clicked.`);return}
- x.close=ri(45,65);x.met=c.age;c.people.push(x);S.friendsMade++;add("mood",ri(2,4));
- write(`You and ${x.first} hit it off. You're friends now.`)}
+ join("friend",ri(45,65));S.friendsMade++;add("mood",ri(2,4));write(`You and ${x.first} hit it off. You're friends now.`)}
