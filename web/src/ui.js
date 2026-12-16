@@ -122,6 +122,8 @@ function modalBars(m){let h="";
  if(m.bars&&m.bars.length)h+=`<div class="mbars">${m.bars.map(b=>{const good=b.inv?b.d<0:b.d>0;return`<div class="mb"><span>${esc(b.l)}</span><div class="bar"><i style="width:${b.v}%;background:${good?"linear-gradient(90deg,#2FB36B,#5EE6A8)":"linear-gradient(90deg,#D4503A,#FF8068)"}"></i></div><b class="${good?"up":"dn"}">${signed(b.d)}</b></div>`}).join("")}</div>`;
  if(m.money)h+=`<div class="mmoney ${m.money>0?"up":"dn"}">${signedMoney(m.money)}</div>`;return h}
 function renderModal(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null,b=!m&&!p?ui.buy:null,pr=!m&&!p&&!b?ui.pro:null,ex=!m&&!p&&!b&&!pr?ui.exam:null,up=!m&&!p&&!b&&!pr&&!ex?ui.upg:null,ca=!m&&!p&&!b&&!pr&&!ex&&!up?ui.casino:null,ln=!m&&!p&&!b&&!pr&&!ex&&!up&&!ca?ui.loan:null,rc=!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln?ui.race:null;
+ if(ui.rel&&!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln&&!rc){const cs=(COUNTRIES[C().country]||CITIES).filter(k=>k!==C().city);$("mdl").className="mdl ev ask buy";
+  $("mdl").innerHTML=`<button class="pclose" data-a="reloclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Moving</span></div><div class="ttl"><span class="evi">${svg("home")}</span><h2 id="mdt">Relocate</h2></div><p id="mdb">You live in ${esc(C().city)}, ${esc(C().country)}. Moving costs about $3,000 and friends back home will drift.</p><div class="pform"><label>Pick your city</label>${dd("rlc",cs.map(k=>[k,k]),cs[0])}</div><div class="opts"><button class="opt" data-a="relogo">Move · $3,000</button></div>`;el.hidden=false;return}
  if(ui.emi&&!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln&&!rc){const cs=Object.keys(COUNTRIES).filter(k=>k!==C().country);$("mdl").className="mdl ev ask buy";
   $("mdl").innerHTML=`<button class="pclose" data-a="emiclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Travel</span></div><div class="ttl"><span class="evi">${svg("globe")}</span><h2 id="mdt">Emigrate</h2></div><p id="mdb">Move to another country today! Approval is not guaranteed. A golden passport skips the line.</p><div class="pform"><label>Pick your country</label>${dd("emc",cs.map(k=>[k,k]),ui.emi.country||cs[0])}</div><div class="opts"><button class="opt" data-a="emigo" data-x="gold">Golden Passport · $250,000</button><button class="opt" data-a="emigo" data-x="ask">Request Approval · $15,000</button></div>`;el.hidden=false;return}
  if(ln){const L=ln,am=loanAmounts();if(!am.includes(L.amt))L.amt=am[am.length-1]||500;const q=loanQuote(L.amt,L.yrs),sc=creditScore();$("mdl").className="mdl ev ask buy";
@@ -254,15 +256,17 @@ const SCREEN_ITEMS=[
  {key:"s:social",t:"Social Media",s:"Build your following",icon:"chat",min:10,go:"social"},
  {key:"s:crime",t:"Crime",s:"Commit a crime",icon:"mask2",min:10,go:"crime"},
  {key:"s:loans",t:"Loans",s:"Borrow money and build credit",icon:"wallet",min:18,go:"loans"},
- {key:"s:relocate",t:"Relocate",s:"Move to another city",icon:"globe",min:18,go:"relocate"},
+ {key:"s:relocate",t:"Relocate",s:"Move to another city",icon:"home",min:18,pop:"reloopen"},
+ {key:"s:emigrate",t:"Emigrate",s:"Move to another country",icon:"globe",min:18,pop:"emiopen"},
  {key:"s:anything",t:"Try Anything",s:"Type any action and see what happens",icon:"spark",min:3,go:"anything",needsSample:true}];
 function activityItems(){const c=C(),L=[];
  for(const[k,g]of Object.entries(GRPS))if(c.age>=g.min&&!g.hidden)L.push({key:"g:"+k,t:g.t,s:g.s,icon:g.icon,go:"group|"+k,nav:true});
  for(const A of ACTS)if(A.grp===null&&!A.hidden&&c.age>=A.min&&(!A.show||A.show()))L.push({key:"a:"+A.id,t:A.t(c.age),s:A.s(c.age),icon:A.icon,act:A.id,e:A.e});
- for(const s of SCREEN_ITEMS)if(c.age>=s.min&&!(s.needsSample&&ui.sample===null))L.push({key:s.key,t:s.t,s:s.s,icon:s.icon,go:s.go,nav:true});
+ for(const s of SCREEN_ITEMS)if(c.age>=s.min&&!(s.needsSample&&ui.sample===null))L.push({key:s.key,t:s.t,s:s.s,icon:s.icon,go:s.go,pop:s.pop,nav:!s.pop});
  return L}
 function activityRow(it){const fav=S.fav.includes(it.key);
  if(ui.favEdit)return`<button class="li" data-a="fav" data-x="${esc(it.key)}"><span class="ic">${svg(it.icon)}</span><span class="tx"><b>${esc(it.t)}</b><span>${esc(it.s)}</span></span><span class="star${fav?" on":""}">${fav?"★":"☆"}</span></button>`;
+ if(it.pop)return li({a:it.pop,icon:it.icon,title:it.t,sub:it.s});
  return it.nav?li({a:"go",x:it.go,nav:true,icon:it.icon,title:it.t,sub:it.s}):li({a:"do",x:it.act,icon:it.icon,title:it.t,sub:it.s,tag:energyTag(it.e)})}
 function activitiesScreen(){const c=C();
  const right=c.prison?"":`<button class="edit" data-a="favedit">${ui.favEdit?"Done":"Edit"}</button>`;
@@ -529,6 +533,7 @@ const H={
  exclose:()=>{ui.exam=null;renderMain()},
  exans:x=>{const e=ui.exam;if(+x===e.qs[e.i].a)e.right++;e.i++;if(e.i<e.qs.length){renderMain();return}const r=runAct(e.act,e.right+"/"+e.qs.length);ui.exam=null;out(r)},
  closepro:()=>{ui.pro=null;renderMain()},
+ reloclose:()=>{ui.rel=null;renderMain()},reloopen:()=>{ui.rel={};renderMain()},relogo:()=>{const k=$("rlc")?$("rlc").value:null;ui.rel=null;out(moveCity(k));renderMain()},
  emiclose:()=>{ui.emi=null;renderMain()},emiopen:()=>{ui.emi={};renderMain()},emigo:x=>{const k=$("emc")?$("emc").value:null;ui.emi=null;out(emigrate(k,x==="gold"?"gold":"ask"));renderMain()},
  doprop:()=>{const id=ui.pro.id,r=+$("prg").value,v=$("pvn").value;const res=proposeTo(id,r,v);out(res)},
  view:x=>{readForm();ui.form.view=x;renderMain()},rerollform:()=>{ui.form=rollForm();renderMain()},

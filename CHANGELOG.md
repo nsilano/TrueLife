@@ -9,6 +9,9 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 - Web: screens now ease in instead of snapping. Opening a menu rises up, going deeper slides in from the right, going back slides in from the left, and rows fade and rise in a quick stagger. Popups spring in with a small overshoot. Respects reduced-motion.
 - Swift: screens fade and rise in (`Page`), popups spring up from slightly smaller with a fading backdrop (`Theme.popupIn`, spring on the popup host).
 
+**Prompts instead of menus**
+- Relocate and Emigrate are now popups opened straight from the Activities list (city or country dropdown plus a button), not a Relocate page with a list inside. Web and Swift. Anything that is just "pick one option and confirm" should be a prompt like this, not a menu.
+
 **New submenus and options (built from the reference screenshots, original names)**
 - Salon & Spa: Barber, Dye Job, Facial, Massage, Nail Salon, Shave, Tanning Salon (small sunburn risk), Waxing Salon, Spa Day. Now table-driven (`SALON`).
 - Movie Theater is its own submenu with genres (Comedy, Documentary, Drama, Horror, Romance, Action, Sci-Fi), each with its own effects (`MOVIES`). Removed from Night Out.

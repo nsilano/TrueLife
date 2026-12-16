@@ -82,13 +82,19 @@ struct ActivitiesScreen: View {
         for (k, v) in g.groups.pairs where age >= v["min"].int && !v["hidden"].bool { L.append(Item(key: "g:" + k, title: v["t"].string, sub: v["s"].string, icon: v["icon"].string, route: .group(k), act: nil, energy: 0)) }
         for a in g.activities where a.grp == nil && !a.hidden && age >= a.minAge && (a.show?(g) ?? true) { L.append(Item(key: "a:" + a.id, title: a.title(age), sub: a.sub(age), icon: a.icon, route: nil, act: a.id, energy: a.energy)) }
         let screens: [(String, String, String, String, Int, Route)] = [("s:licenses", "Licenses", "Manage your licenses", "doc", 16, .licenses), ("s:lifestyle", "Lifestyle", "Diet, exercise, sleep and habits", "leaf", 12, .lifestyle),
-            ("s:social", "Social Media", "Build your following", "chat", 10, .social), ("s:crime", "Crime", "Commit a crime", "mask", 10, .crime), ("s:relocate", "Relocate", "Move to another city or country", "globe", 18, .relocate), ("s:loans", "Loans", "Borrow money and build credit", "wallet", 18, .loans)]
+            ("s:social", "Social Media", "Build your following", "chat", 10, .social), ("s:crime", "Crime", "Commit a crime", "mask", 10, .crime), ("s:loans", "Loans", "Borrow money and build credit", "wallet", 18, .loans)]
         for s in screens where age >= s.4 { L.append(Item(key: s.0, title: s.1, sub: s.2, icon: s.3, route: s.5, act: nil, energy: 0)) }
+        if age >= 18 {
+            L.append(Item(key: "s:relocate", title: "Relocate", sub: "Move to another city", icon: "home", route: nil, act: nil, energy: 0))
+            L.append(Item(key: "s:emigrate", title: "Emigrate", sub: "Move to another country", icon: "globe", route: nil, act: nil, energy: 0))
+        }
         return L
     }
 
     @ViewBuilder func rowView(_ it: Item) -> some View {
         if it.key == "s:social" { lockedRow(it.icon, it.title) }
+        else if it.key == "s:relocate" { Row(icon: it.icon, title: it.title, sub: it.sub) { store.relocateOpen = true } }
+        else if it.key == "s:emigrate" { Row(icon: it.icon, title: it.title, sub: it.sub) { store.emigrateOpen = true } }
         else if let r = it.route { NavigationLink(value: r) { Row(icon: it.icon, title: it.title, sub: it.sub, nav: true) }.buttonStyle(.plain) }
         else { Row(icon: it.icon, title: it.title, sub: it.sub, tag: energyTag(it.energy)) { store.run { store.game.runActivity(it.act!) } } }
     }

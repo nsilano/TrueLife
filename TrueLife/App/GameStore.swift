@@ -21,6 +21,8 @@ final class GameStore {
     var loanDraft: LoanDraft?
     /// True while the Emigrate popup (country dropdown, passport and approval buttons) is open.
     var emigrateOpen = false
+    /// True while the Relocate popup (city dropdown) is open.
+    var relocateOpen = false
     var toast: String?
     var needsSetup: Bool
     let contentError: String?
