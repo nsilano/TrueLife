@@ -119,9 +119,10 @@ struct GroupScreen: View {
                     if age >= A.minAge { NavigationLink(value: Route.group(l)) { Row(icon: A.icon, title: A.title(age), sub: A.sub(age), nav: true) }.buttonStyle(.plain) }
                 } else if A.rows != nil {
                     ForEach(g.optionRows(A), id: \.key) { o in
-                        Row(icon: A.icon, title: o.title, sub: o.sub, tag: energyTag(A.energy), nav: A.bets) {
+                        if A.bets && o.key == "fights" { lockedRow(A.icon, o.title) } else
+                        { Row(icon: A.icon, title: o.title, sub: o.sub, tag: energyTag(A.energy), nav: A.bets) {
                             if A.bets && g.T("GAMES")[o.key]["table"].int == 1 { store.casinoOpen(o.key) } else if A.bets { game = o.key } else { store.run { store.game.runActivity(A.id, o.key) } }
-                        }
+                        } }
                     }
                 } else if age >= A.minAge {
                     Row(icon: A.icon, title: A.title(age), sub: A.sub(age), tag: energyTag(A.energy)) { store.run { store.game.runActivity(A.id) } }
@@ -146,7 +147,7 @@ struct LicensesScreen: View {
         let _ = store.rev
         let c = store.c, g = store.game
         Page(title: "Licenses") {
-            licRow("Driver's License", "Driving test · $50", c.license, "car", "license")
+            licRow("Driver's License", c.age < g.driveAge ? "You must be \(g.driveAge) in \(c.country)" : "Driving test · $50", c.license, "car", "license")
             licRow("Boating License", "Boating test · $100", c.lic["boat"] == true, "vehicle", "boating")
             if g.hasDeg("jd") { licRow("Law License", "Pass the bar exam · $1,000", c.lic["law"] == true, "scale", "bar") }
             licRow("Pilot's License", "Flight test · $12,000", c.lic["pilot"] == true, "plane", "pilot")

@@ -293,6 +293,7 @@ struct CasinoPopup: View {
                 VStack(spacing: 12) {
                     (Text("Cash ") + Text(Fmt.money(c.money)).bold() + Text(" · Session ") + Text((cs.net >= 0 ? "+" : "−") + Fmt.money(abs(cs.net))).bold().foregroundColor(cs.net >= 0 ? Theme.green : Theme.coral))
                         .font(Theme.font(14)).foregroundStyle(Theme.muted)
+                    Text(Game.casinoHelp(cs.game)).font(Theme.font(12)).foregroundStyle(Color(hex: 0x8FA6C4)).multilineTextAlignment(.center).padding(.horizontal, 16)
                     table
                     if !cs.msg.isEmpty {
                         Text(cs.msg).font(Theme.font(16, .bold)).multilineTextAlignment(.center).padding(.horizontal, 16)
@@ -321,23 +322,15 @@ struct CasinoPopup: View {
 
     @ViewBuilder private var table: some View {
         if cs.phase == "bet" {
-            if cs.game == "craps" {
-                HStack(spacing: 8) {
-                    BlueButton(text: "Pass line") { store.casinoDo { store.game.casinoSetPass(true) } }.opacity(cs.pass ? 1 : 0.55)
-                    BlueButton(text: "Don't pass") { store.casinoDo { store.game.casinoSetPass(false) } }.opacity(cs.pass ? 0.55 : 1)
-                }.padding(.horizontal, 24)
-            }
+            if cs.game == "craps" { crapsTable; label("Tap the Pass line or Don't pass bar, then set your bet") }
             betSlider
         } else if cs.game == "blackjack" {
             let hide = cs.phase == "play"
             label("Dealer" + (hide ? "" : " · \(Game.handTotal(cs.d))")); hand(cs.d, hideSecond: hide, who: "d")
             label("You · \(Game.handTotal(cs.p)) · bet \(Fmt.money(cs.bet))"); hand(cs.p, hideSecond: false, who: "p")
         } else if cs.game == "craps" {
-            label("\(cs.pass ? "Pass line" : "Don't pass") · bet \(Fmt.money(cs.bet))")
-            let faces = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"]
-            if cs.dice.isEmpty { Text("🎲 🎲").font(.system(size: 52)) }
-            else { HStack(spacing: 14) { ForEach(Array(cs.dice.enumerated()), id: \.offset) { (i, d) in Tumble(final: faces[d - 1], pool: faces, dur: 0.9, key: "\(cs.round)-\(cs.rolls)-\(i)", size: 54, rotates: true) } } }
-            Text(cs.point.map { "Point: \($0)" } ?? "Come-out roll").font(Theme.font(15, .bold)).padding(.horizontal, 14).padding(.vertical, 2).background(.white, in: Capsule()).foregroundStyle(.black)
+            crapsTable
+            label("\(cs.pass ? "Pass line" : "Don't pass") · bet \(Fmt.money(cs.bet)) · \(cs.point.map { "Point is \($0)" } ?? "Come-out roll")")
         } else if cs.game == "roulette" {
             let spinNow: RouletteSpin? = cs.phase == "pick" ? nil : rSpin
             RouletteWheel(spin: spinNow).frame(width: 230, height: 230)
@@ -370,6 +363,48 @@ struct CasinoPopup: View {
         if cs.phase == "bet" { Button("Leave the table") { store.casinoDo { g.casinoLeave() } }.font(Theme.font(16, .semibold)).foregroundStyle(Theme.muted).padding(.top, 4) }
     }
     @State private var number = ""
+    private var crapsTable: some View {
+        let pt = cs.point, bet = cs.phase == "bet", gold = Color(hex: 0xD9B86A), cream = Color(hex: 0xF4F1EA)
+        func puck(_ t: String, _ on: Bool) -> some View {
+            Text(t).font(Theme.font(10, .bold)).foregroundStyle(on ? .black : .white).frame(width: 26, height: 26)
+                .background(on ? Color.white : Color.black, in: Circle()).overlay(Circle().stroke(.white, lineWidth: 2)).shadow(radius: 2)
+        }
+        func band(_ t: String, _ selected: Bool, _ fill: Color, _ r: CGFloat, _ action: @escaping () -> Void) -> some View {
+            Button { if bet { action() } } label: {
+                Text(t).font(Theme.font(13, .bold)).tracking(1).foregroundStyle(cream).frame(maxWidth: .infinity).padding(.vertical, 10)
+                    .background(fill, in: RoundedRectangle(cornerRadius: r))
+                    .overlay(RoundedRectangle(cornerRadius: r).stroke(selected ? Color(hex: 0xFFC857) : gold, lineWidth: selected ? 3 : 2))
+                    .overlay(alignment: .trailing) {
+                        if selected { Text(bet ? "●" : Fmt.money(cs.bet)).font(Theme.font(10, .bold)).foregroundStyle(Color(hex: 0x3A2A00)).padding(5).frame(minWidth: 28, minHeight: 28)
+                            .background(Color(hex: 0xFFD54F), in: Circle()).overlay(Circle().stroke(.white, style: StrokeStyle(lineWidth: 2, dash: [3]))).padding(.trailing, 8) }
+                    }
+            }.buttonStyle(.plain)
+        }
+        return VStack(spacing: 5) {
+            HStack(spacing: 3) {
+                ForEach([4, 5, 6, 8, 9, 10], id: \.self) { n in
+                    Text(n == 6 ? "SIX" : n == 9 ? "NINE" : "\(n)").font(Theme.font(15, .bold)).foregroundStyle(cream).frame(maxWidth: .infinity, minHeight: 44)
+                        .background(pt == n ? Color.white.opacity(0.1) : .clear, in: RoundedRectangle(cornerRadius: 4))
+                        .overlay(RoundedRectangle(cornerRadius: 4).stroke(gold, lineWidth: 1.5))
+                        .overlay(alignment: .bottom) { if pt == n { puck("ON", true).offset(y: 6) } }
+                }
+            }
+            HStack(spacing: 4) {
+                VStack(spacing: 0) { Text("FIELD").font(Theme.font(12, .bold)); Text("2 · 3 · 4 · 9 · 10 · 11 · 12").font(Theme.font(10)).foregroundStyle(Color(hex: 0xCFE6D7)) }
+                    .foregroundStyle(cream).frame(maxWidth: .infinity).padding(.vertical, 6).overlay(RoundedRectangle(cornerRadius: 4).stroke(gold, lineWidth: 1.5)).layoutPriority(2)
+                Text("COME").font(Theme.font(12, .bold)).foregroundStyle(cream).frame(maxWidth: .infinity).padding(.vertical, 14).overlay(RoundedRectangle(cornerRadius: 4).stroke(gold, lineWidth: 1.5))
+            }
+            band("DON'T PASS BAR", !cs.pass, Color(hex: 0x0B3F25), 6) { store.casinoDo { store.game.casinoSetPass(false) } }
+            band("PASS LINE", cs.pass, Color(hex: 0x17703F), 14) { store.casinoDo { store.game.casinoSetPass(true) } }
+            HStack(spacing: 14) {
+                if cs.dice.isEmpty { DieView(v: 1); DieView(v: 6) }
+                else { ForEach(Array(cs.dice.enumerated()), id: \.offset) { (i, d) in RollingDie(final: d, key: "\(cs.round)-\(cs.rolls)-\(i)") } }
+                if pt == nil { puck("OFF", false) }
+            }.frame(maxWidth: .infinity, minHeight: 74).background(Color(hex: 0x0B3F25), in: RoundedRectangle(cornerRadius: 12))
+        }.padding(8)
+        .background(RadialGradient(colors: [Color(hex: 0x1F7A47), Color(hex: 0x0F5D36)], center: .top, startRadius: 0, endRadius: 260), in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color(hex: 0x6B4423), lineWidth: 6))
+    }
     @State private var pos: Double = -1
     @State private var pick: String? = nil
     @State private var rSpin: RouletteSpin? = nil
@@ -558,5 +593,38 @@ struct RouletteWheel: View {
                 bl.fill(Path(ellipseIn: CGRect(x: -4.2, y: cy - 4.2, width: 8.4, height: 8.4)), with: .color(.white))
             }
         }
+    }
+}
+
+/// A die face with real pips.
+struct DieView: View {
+    var v: Int
+    static let pips: [Int: Set<Int>] = [1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8]]
+    var body: some View {
+        let on = DieView.pips[max(1, min(6, v))] ?? []
+        VStack(spacing: 2) {
+            ForEach(0..<3, id: \.self) { r in
+                HStack(spacing: 2) { ForEach(0..<3, id: \.self) { c in Circle().fill(Color(hex: 0xB3201A)).opacity(on.contains(r * 3 + c) ? 1 : 0).frame(width: 8, height: 8) } }
+            }
+        }.padding(6).frame(width: 44, height: 44)
+        .background(Color(hex: 0xF7F3EA), in: RoundedRectangle(cornerRadius: 9)).shadow(color: .black.opacity(0.5), radius: 3, y: 2)
+    }
+}
+
+/// A die that tumbles through faces before landing on the real roll.
+struct RollingDie: View {
+    var final: Int, key: String
+    @State private var shown: Int? = nil
+    @State private var rot = 0.0
+    @State private var lift: CGFloat = -50
+    var body: some View {
+        DieView(v: shown ?? Int.random(in: 1...6)).rotationEffect(.degrees(rot)).offset(y: lift)
+            .task(id: key) {
+                lift = -50
+                withAnimation(.easeOut(duration: 0.9)) { rot += 720; lift = 0 }
+                let end = Date().addingTimeInterval(0.9)
+                while Date() < end { shown = Int.random(in: 1...6); try? await Task.sleep(nanoseconds: 80_000_000); if Task.isCancelled { return } }
+                shown = final
+            }
     }
 }

@@ -42,6 +42,15 @@ extension Game {
     public static func betPos(_ b: Int, _ mn: Int, _ mx: Int) -> Double {
         mx <= mn ? 0 : max(0, min(1, (log(Double(max(b, mn))) - log(Double(mn))) / (log(Double(mx)) - log(Double(mn)))))
     }
+    /// Short "how to play" text shown on each table.
+    public static func casinoHelp(_ g: String) -> String {
+        switch g {
+        case "blackjack": return "Get closer to 21 than the dealer without going over. Face cards count 10 and an Ace is 1 or 11. Hit takes a card, Stand holds, Double down doubles your bet for one more card. Blackjack pays 3 to 2."
+        case "craps": return "First roll: Pass line wins on 7 or 11 and loses on 2, 3 or 12. Any other number becomes the point; keep rolling and you win if the point comes up again before a 7. Don't pass is the opposite."
+        case "roulette": return "Put a chip on a number (pays 35 to 1) or an outside bet like red, odd or a dozen, then lock in your bet and watch the ball. Zero is green and loses every outside bet."
+        default: return "Spin three reels. Three matching symbols win big (a 💎 jackpot pays 100 times your bet); cherries give part of your bet back."
+        }
+    }
     static let slotSyms: [(String, Int, Int)] = [("🍒", 6, 5), ("🍋", 5, 8), ("🔔", 4, 12), ("⭐", 3, 20), ("7️⃣", 2, 50), ("💎", 1, 100)]
 
     public static func cardText(_ r: Int) -> String { ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"][r - 1] }

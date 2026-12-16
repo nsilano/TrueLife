@@ -267,6 +267,7 @@ function ageUp(){const c=C();if(!c.alive||S.pending)return;
  if(!c.prison){ySchool();yWork()}
  yHabits();yDisease();yConditions();yMoney();ySocial();yHome();
  yStats();
+ drivePrompt();
  if(!c.prison||ch(.5))rollEvents();
  if(c.alive&&!S.pending&&!c.prison)yearMeet(c.age<5?null:c.age<18?"school":c.job?"work":"town");
  checkDeath();
@@ -498,6 +499,9 @@ function checkDeath(){const c=C();if(!c.alive)return;
 function die(cause){const c=C();if(!c.alive)return;c.alive=false;c.cause=cause;c.st.health=0;S.pending=null;write(`You died of ${cause} at age ${c.age}.`)}
 
 // ---------- Events ----------
+// Auto-prompt for the driving test the year a player reaches the driving age of their country.
+function drivePrompt(){const c=C();if(c.license||c.drvAsked||c.prison||c.age<driveAge()||S.pending)return;c.drvAsked=true;const D=DRIVE[c.country]||[18,""];
+ S.pending={kind:"drive",id:"drive",title:"Time to Drive?",cat:"Driving",text:`You're ${c.age}, old enough to get a driver's license in ${c.country}. ${D[1]} Ready to take the driving test?`,choices:[{i:0,text:"Take the driving test",ok:true},{i:1,text:"Maybe later",ok:true}]}}
 function rollEvents(){const count=wpick([1,2,3,4],n=>[30,40,20,10][n-1]);let pool=EVENTS.filter(eligible);
  for(let i=0;i<count;i++){if(!C().alive)return;
   const e=wpick([...pool,null],x=>x?(x.weight??1):3);if(!e)continue;
@@ -549,6 +553,7 @@ function happen(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf(
 function present(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf(e));
  S.pending={kind:"event",id:e.id,title:e.title||"Something happened",cat:e.cat||"Life",text:render(e.text,b.words,true),choices:e.choices.map((x,i)=>({i,text:render(x.text,b.words),ok:meets(x.requires)})),ids:b.ids,words:b.words}}
 function choose(i){const p=S.pending;if(!p)return;S.pending=null;
+ if(p.kind==="drive"){if(i===1)write("You put off the driving test for now. You can take it any time from Licenses.");return}
  if(p.kind==="party")return resolveParty(p,i);
  if(p.kind==="trial")return resolveTrial(p,i);
  if(p.kind==="meet")return resolveMeet(p,i);

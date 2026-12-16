@@ -312,6 +312,19 @@ select option{background:#13233A;color:#E6EDF7}select:disabled{opacity:.5}
 .rtab .rc.sel{outline:3px solid #ffc857;z-index:1}.rtab .rc.sel:after{content:"";position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;background:radial-gradient(#ffe48a,#e0a800);border:1.5px solid #fff}
 .rtab.off .rc{cursor:default;opacity:.85}.rtab .rc.rwin{animation:rwinp .5s ease-out both;outline:3px solid #5EE6A8}
 @keyframes rwinp{from{outline-color:transparent;filter:none}to{filter:brightness(1.4)}}
+
+/* craps table + help */
+.casino .chelp{margin:0 18px 8px;color:#8fa6c4;font-size:12px;line-height:1.35;text-align:center}
+.ctab{display:grid;gap:5px;background:radial-gradient(ellipse at 50% 0,#1f7a47,#0f5d36 75%);border:6px solid #6b4423;border-radius:16px;padding:8px;margin:2px 0;box-shadow:inset 0 0 22px #0009,0 3px 8px #0008;font:800 12px "Baloo 2",system-ui;color:#f4f1ea}
+.ctab .cnr{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}.ctab .cn{position:relative;height:44px;border:1.5px solid #d9b86a;border-radius:4px;display:grid;place-items:center;font-size:15px;letter-spacing:.04em}.ctab .cn.pt{background:#ffffff14}
+.ctab .cmid{display:grid;grid-template-columns:2fr 1fr;gap:4px}.ctab .cfield,.ctab .ccome{border:1.5px solid #d9b86a;border-radius:4px;padding:6px 2px;text-align:center;letter-spacing:.05em}.ctab .cfield small{display:block;font-size:10px;color:#cfe6d7;letter-spacing:.1em}
+.ctab .cband{position:relative;border:2px solid #d9b86a;border-radius:6px;color:#f4f1ea;padding:9px 4px;font:inherit;font-size:13px;letter-spacing:.08em;cursor:pointer}.ctab .cband.dp{background:#0b3f25}.ctab .cband.pl{background:#17703f;border-radius:6px 6px 22px 22px;padding:13px 4px}
+.ctab .cband.sel{outline:3px solid #ffc857;box-shadow:0 0 12px #ffc85788}.ctab .cband:disabled{cursor:default}.cchip{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:#ffd54f;color:#3a2a00;border:2px dashed #fff;border-radius:50%;min-width:28px;height:28px;padding:0 4px;display:grid;place-items:center;font-size:10px}
+.cpk{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 4px #0008}.cpk.on{background:#fff;color:#111}.cpk.off{background:#111;color:#fff;position:static;transform:none;margin:0 0 0 8px}
+.ctab .cdz{display:flex;align-items:center;justify-content:center;min-height:74px;background:#0b3f25;border-radius:12px;box-shadow:inset 0 0 14px #000a}.dice2{display:flex;gap:16px}
+.die{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:44px;height:44px;padding:6px;gap:1px;background:#f7f3ea;border-radius:9px;box-shadow:0 3px 6px #0009,inset 0 -3px 0 #d6cfbf}.die i{border-radius:50%;background:#b3201a;opacity:0;transform:scale(.8)}
+.die[data-v="1"] i:nth-child(5),.die[data-v="2"] i:nth-child(1),.die[data-v="2"] i:nth-child(9),.die[data-v="3"] i:nth-child(1),.die[data-v="3"] i:nth-child(5),.die[data-v="3"] i:nth-child(9),.die[data-v="4"] i:nth-child(1),.die[data-v="4"] i:nth-child(3),.die[data-v="4"] i:nth-child(7),.die[data-v="4"] i:nth-child(9),.die[data-v="5"] i:nth-child(1),.die[data-v="5"] i:nth-child(3),.die[data-v="5"] i:nth-child(5),.die[data-v="5"] i:nth-child(7),.die[data-v="5"] i:nth-child(9),.die[data-v="6"] i:nth-child(1),.die[data-v="6"] i:nth-child(3),.die[data-v="6"] i:nth-child(4),.die[data-v="6"] i:nth-child(6),.die[data-v="6"] i:nth-child(7),.die[data-v="6"] i:nth-child(9){opacity:1}
+.die[data-v="1"] i:nth-child(5){background:#b3201a}.die.roll{animation:tumble .9s ease-out both}.die.roll.land{animation:none}
 </style>
 </head>
 <body>

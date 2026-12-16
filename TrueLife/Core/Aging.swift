@@ -12,6 +12,7 @@ extension Game {
         if c.prison == nil { ySchool(); yWork() }
         yHabits(); yDisease(); yConditions(); yMoney(); ySocial(); yHome()
         yStats()
+        drivePrompt()
         if c.prison == nil || ch(0.5) { rollEvents() }
         if c.alive && s.pending == nil && c.prison == nil { yearMeet(c.age < 5 ? nil : c.age < 18 ? "school" : c.job != nil ? "work" : "town") }
         checkDeath()

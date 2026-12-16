@@ -312,6 +312,19 @@ select option{background:#13233A;color:#E6EDF7}select:disabled{opacity:.5}
 .rtab .rc.sel{outline:3px solid #ffc857;z-index:1}.rtab .rc.sel:after{content:"";position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;background:radial-gradient(#ffe48a,#e0a800);border:1.5px solid #fff}
 .rtab.off .rc{cursor:default;opacity:.85}.rtab .rc.rwin{animation:rwinp .5s ease-out both;outline:3px solid #5EE6A8}
 @keyframes rwinp{from{outline-color:transparent;filter:none}to{filter:brightness(1.4)}}
+
+/* craps table + help */
+.casino .chelp{margin:0 18px 8px;color:#8fa6c4;font-size:12px;line-height:1.35;text-align:center}
+.ctab{display:grid;gap:5px;background:radial-gradient(ellipse at 50% 0,#1f7a47,#0f5d36 75%);border:6px solid #6b4423;border-radius:16px;padding:8px;margin:2px 0;box-shadow:inset 0 0 22px #0009,0 3px 8px #0008;font:800 12px "Baloo 2",system-ui;color:#f4f1ea}
+.ctab .cnr{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}.ctab .cn{position:relative;height:44px;border:1.5px solid #d9b86a;border-radius:4px;display:grid;place-items:center;font-size:15px;letter-spacing:.04em}.ctab .cn.pt{background:#ffffff14}
+.ctab .cmid{display:grid;grid-template-columns:2fr 1fr;gap:4px}.ctab .cfield,.ctab .ccome{border:1.5px solid #d9b86a;border-radius:4px;padding:6px 2px;text-align:center;letter-spacing:.05em}.ctab .cfield small{display:block;font-size:10px;color:#cfe6d7;letter-spacing:.1em}
+.ctab .cband{position:relative;border:2px solid #d9b86a;border-radius:6px;color:#f4f1ea;padding:9px 4px;font:inherit;font-size:13px;letter-spacing:.08em;cursor:pointer}.ctab .cband.dp{background:#0b3f25}.ctab .cband.pl{background:#17703f;border-radius:6px 6px 22px 22px;padding:13px 4px}
+.ctab .cband.sel{outline:3px solid #ffc857;box-shadow:0 0 12px #ffc85788}.ctab .cband:disabled{cursor:default}.cchip{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:#ffd54f;color:#3a2a00;border:2px dashed #fff;border-radius:50%;min-width:28px;height:28px;padding:0 4px;display:grid;place-items:center;font-size:10px}
+.cpk{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 4px #0008}.cpk.on{background:#fff;color:#111}.cpk.off{background:#111;color:#fff;position:static;transform:none;margin:0 0 0 8px}
+.ctab .cdz{display:flex;align-items:center;justify-content:center;min-height:74px;background:#0b3f25;border-radius:12px;box-shadow:inset 0 0 14px #000a}.dice2{display:flex;gap:16px}
+.die{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:44px;height:44px;padding:6px;gap:1px;background:#f7f3ea;border-radius:9px;box-shadow:0 3px 6px #0009,inset 0 -3px 0 #d6cfbf}.die i{border-radius:50%;background:#b3201a;opacity:0;transform:scale(.8)}
+.die[data-v="1"] i:nth-child(5),.die[data-v="2"] i:nth-child(1),.die[data-v="2"] i:nth-child(9),.die[data-v="3"] i:nth-child(1),.die[data-v="3"] i:nth-child(5),.die[data-v="3"] i:nth-child(9),.die[data-v="4"] i:nth-child(1),.die[data-v="4"] i:nth-child(3),.die[data-v="4"] i:nth-child(7),.die[data-v="4"] i:nth-child(9),.die[data-v="5"] i:nth-child(1),.die[data-v="5"] i:nth-child(3),.die[data-v="5"] i:nth-child(5),.die[data-v="5"] i:nth-child(7),.die[data-v="5"] i:nth-child(9),.die[data-v="6"] i:nth-child(1),.die[data-v="6"] i:nth-child(3),.die[data-v="6"] i:nth-child(4),.die[data-v="6"] i:nth-child(6),.die[data-v="6"] i:nth-child(7),.die[data-v="6"] i:nth-child(9){opacity:1}
+.die[data-v="1"] i:nth-child(5){background:#b3201a}.die.roll{animation:tumble .9s ease-out both}.die.roll.land{animation:none}
 </style>
 </head>
 <body>
@@ -344,6 +357,14 @@ const EVENTS = CONTENT.events, JOBS = CONTENT.jobs;
 const MALE=["Aaron","Adrian","Ali","Andre","Ben","Caleb","Carlos","Dante","David","Diego","Eli","Elias","Ethan","Felix","Gabriel","Hassan","Henry","Hugo","Isaac","Jack","James","Jamal","Jonah","Jun","Kai","Kenji","Leo","Liam","Lucas","Marco","Mateo","Max","Miles","Milo","Nate","Noah","Omar","Oscar","Owen","Rafael","Ravi","Rory","Sam","Santiago","Theo","Tomas","Victor","Wes","Xavier","Zane"];
 const FEMALE=["Abby","Aisha","Alma","Amara","Ana","Bea","Chloe","Clara","Dana","Daria","Elena","Ella","Emma","Eva","Fatima","Gemma","Grace","Hana","Ivy","Jade","Julia","June","Kira","Layla","Lena","Lila","Lucia","Maya","Mei","Mia","Nadia","Nina","Nora","Olive","Paige","Priya","Quinn","Rosa","Ruby","Sara","Selin","Sofia","Tess","Uma","Vera","Wren","Yara","Yuki","Zara","Zoe"];
 const LAST=["Abbott","Alvarez","Ashby","Bauer","Bell","Brennan","Castillo","Chen","Cole","Dalton","Diaz","Ellison","Ferreira","Fischer","Flores","Garner","Grant","Hale","Hayes","Ito","Jensen","Kapoor","Kim","Larsen","Lowe","Marsh","Mendez","Moreau","Nakamura","Novak","Okafor","Ortiz","Park","Patel","Quinlan","Reyes","Rossi","Santos","Shaw","Silva","Sloane","Tanaka","Torres","Vance","Walsh","Webb","Whitlock","Yilmaz","Young","Zhou"];
+// Minimum age to get a driver's license by country (and a flavor note shown when the prompt appears).
+const DRIVE={"United States":[16,"Most states let you test at 16."],"Canada":[16,"Provinces run graduated licensing."],"United Kingdom":[17,"You can drive from 17, on the left side of the road."],"Ireland":[17,"You'll need your learner permit and a lot of lessons."],
+"Australia":[17,"Provisional licenses start around 17, and you'll log supervised hours."],"New Zealand":[16,"Your restricted license opens up at 16."],"Germany":[18,"Driving school there is thorough and pricey."],"France":[18,"Expect a long theory course and a strict exam."],
+"Spain":[18,"You'll go through an autoescuela first."],"Italy":[18,"Theory and practical tests at 18."],"Netherlands":[18,"Lessons are pricey, but biking is free."],"Sweden":[18,"Driving school and a risk-awareness course."],"Norway":[18,"A long course including a skid-pan day."],
+"Mexico":[18,"Test rules vary by state."],"Brazil":[18,"A medical exam and driving school come first."],"Argentina":[17,"Younger drivers can start at 17."],"Japan":[18,"Driving school is almost mandatory and expensive."],"South Korea":[18,"Written and road tests at 18."],
+"China":[18,"The written test is famously long."],"India":[18,"Learner's permit first, then the road test."],"Singapore":[18,"Lessons and a strict test."],"United Arab Emirates":[18,"A driving institute is part of the process."],"South Africa":[18,"Learner's license first, then the road test."],
+"Nigeria":[18,"Expect a busy testing center."],"Egypt":[18,"Expect a lot of paperwork."],"Kenya":[18,"Driving school and a road test."]};
+const driveAge=()=>(DRIVE[C().country]||[18])[0];
 const COUNTRIES={
 "United States":["New York","Los Angeles","Chicago","Houston","Miami","Seattle","Austin","Boston","Denver","Atlanta","Salt Lake City","Boise","Asheville","Fairbanks"],
 "Canada":["Toronto","Vancouver","Montreal","Calgary","Ottawa","Halifax","Winnipeg","Whitehorse","St. John's"],
@@ -776,6 +797,7 @@ function ageUp(){const c=C();if(!c.alive||S.pending)return;
  if(!c.prison){ySchool();yWork()}
  yHabits();yDisease();yConditions();yMoney();ySocial();yHome();
  yStats();
+ drivePrompt();
  if(!c.prison||ch(.5))rollEvents();
  if(c.alive&&!S.pending&&!c.prison)yearMeet(c.age<5?null:c.age<18?"school":c.job?"work":"town");
  checkDeath();
@@ -1007,6 +1029,9 @@ function checkDeath(){const c=C();if(!c.alive)return;
 function die(cause){const c=C();if(!c.alive)return;c.alive=false;c.cause=cause;c.st.health=0;S.pending=null;write(`You died of ${cause} at age ${c.age}.`)}
 
 // ---------- Events ----------
+// Auto-prompt for the driving test the year a player reaches the driving age of their country.
+function drivePrompt(){const c=C();if(c.license||c.drvAsked||c.prison||c.age<driveAge()||S.pending)return;c.drvAsked=true;const D=DRIVE[c.country]||[18,""];
+ S.pending={kind:"drive",id:"drive",title:"Time to Drive?",cat:"Driving",text:`You're ${c.age}, old enough to get a driver's license in ${c.country}. ${D[1]} Ready to take the driving test?`,choices:[{i:0,text:"Take the driving test",ok:true},{i:1,text:"Maybe later",ok:true}]}}
 function rollEvents(){const count=wpick([1,2,3,4],n=>[30,40,20,10][n-1]);let pool=EVENTS.filter(eligible);
  for(let i=0;i<count;i++){if(!C().alive)return;
   const e=wpick([...pool,null],x=>x?(x.weight??1):3);if(!e)continue;
@@ -1058,6 +1083,7 @@ function happen(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf(
 function present(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf(e));
  S.pending={kind:"event",id:e.id,title:e.title||"Something happened",cat:e.cat||"Life",text:render(e.text,b.words,true),choices:e.choices.map((x,i)=>({i,text:render(x.text,b.words),ok:meets(x.requires)})),ids:b.ids,words:b.words}}
 function choose(i){const p=S.pending;if(!p)return;S.pending=null;
+ if(p.kind==="drive"){if(i===1)write("You put off the driving test for now. You can take it any time from Licenses.");return}
  if(p.kind==="party")return resolveParty(p,i);
  if(p.kind==="trial")return resolveTrial(p,i);
  if(p.kind==="meet")return resolveMeet(p,i);
@@ -1248,7 +1274,7 @@ function examStart(lic){const E=EXAMS[lic],pool=[...E.qs],qs=[];while(qs.length<
  return R("",true,null,{exam:{lic,title:E.title,act:E.act,qs,i:0,right:0}})}
 const examScore=arg=>{const [r,n]=String(arg).split("/").map(Number);return{r,n}};
 const examTag=(r,n)=>` You got ${r} of ${n} questions right.`;
-function drivingTest(arg){const c=C();if(c.age<16)return R("You must be 16.",false);if(c.license)return R("You already have a license.",false);if(c.money<50&&c.age>=18)return R("The test costs $50.",false);
+function drivingTest(arg){const c=C();if(c.age<driveAge())return R(`You must be ${driveAge()} to drive in ${c.country}.`,false);if(c.license)return R("You already have a license.",false);if(c.money<50&&c.age>=18)return R("The test costs $50.",false);
  if(arg===undefined)return examStart("driver");const {r,n}=examScore(arg);if(c.age>=18)c.money-=50;
  if(r>=EXAMS.driver.need){c.license=true;glow(3);return R("You passed your driving test!"+examTag(r,n),true,null,{title:"You passed!",tone:"yes"})}
  add("mood",-3);return R(pick(["You failed your driving test. You rolled through a stop sign.","You failed your driving test after a disastrous parallel park."])+examTag(r,n),true,null,{title:"You failed",tone:"no"})}
@@ -1647,7 +1673,7 @@ function rehabFor(k){const c=C(),ad=c.addict;if(!(k in ad)||ad[k]<20)return R("Y
  if(ch(.78-ad[k]/300)){ad[k]=10;if(k==="nicotine")c.habits.smoke=false;if(k==="alcohol")c.habits.drink="none";add("health",5);glow(5);return R(`You completed rehab for ${name}. You feel like a new person.`)}
  ad[k]=Math.max(0,ad[k]-15);return R(`You went to rehab for ${name}, but checked yourself out early.`)}
 const GAMES={blackjack:{name:"Blackjack",table:true,p:.46,pay:1,verb:"at blackjack"},craps:{name:"Craps",table:true,p:.49,pay:1,verb:"at craps"},roulette:{name:"Roulette",table:true,p:.47,pay:1,verb:"on red at roulette"},slots:{name:"Slot Machines",table:true,p:.28,pay:2.5,verb:"on the slots"},horses:{name:"Horse Races",p:.15,pay:5.5,verb:"on a long-shot horse"},fights:{name:"Fight Betting",p:.45,pay:1.1,verb:"on a prize fight"}};
-function gamble(game,bet){const c=C(),G=GAMES[game];if(!G)return R("Pick a game.",false);if(G.table)return casinoOpen(game);if(c.age<18)return R("You must be 18 to gamble.",false);
+function gamble(game,bet){const c=C(),G=GAMES[game];if(!G)return R("Pick a game.",false);if(game==="fights")return R("Fight betting is locked for now. It is coming later.",false);if(G.table)return casinoOpen(game);if(c.age<18)return R("You must be 18 to gamble.",false);
  bet=bet==="all"?Math.max(0,c.money):+bet;if(!(bet>0)||c.money<bet)return R("You don't have that much cash.",false);
  c.addict.gambling=clamp(c.addict.gambling+(bet>=c.money*.5?12:6));const win=ch(G.p);const prize=Math.round(bet*G.pay);c.money+=win?prize:-bet;add("mood",win?4:-4);if(c.addict.gambling>60)add("stress",5);
  return R(win?`You bet ${money(bet)} ${G.verb} and won ${money(prize)}!`:`You bet ${money(bet)} ${G.verb} and lost it all.`)}
@@ -2515,7 +2541,7 @@ function assetsScreen(){const c=C(),hi=homeInfo();let h=sec("Finances")
  +li({a:"go",x:"finances",nav:true,icon:"wallet",title:"Finances",sub:`Net worth ${moneyShort(netWorth())}`})
  +(c.age>=18?li({a:"go",x:"investments",nav:true,icon:"chart",title:"Investments",sub:c.invest?`${moneyShort(c.invest)} invested`:"Grow your money"}):"")
  +sec("Real Estate")+li({a:"go",x:"properties",nav:true,icon:"home",title:"Properties",sub:hi.name+(hi.kind==="own"?` · ${moneyShort(c.home.value)}`:hi.kind==="rent"?` · ${moneyShort(hi.rent)}/yr`:"")})
- +sec("Vehicles")+(c.car?li({a:"go",x:"vehicle",nav:true,icon:"car",title:carInfo(c.car).name,bar:c.car.cond??70,sub:"Condition"}):li({a:"go",x:"buycar",nav:true,icon:"car",title:c.age<16?"No vehicle":"Buy a car",sub:c.age<16?"You must be 16":c.license?"Browse cars":"You'll need a license first",off:c.age<16}))
+ +sec("Vehicles")+(c.car?li({a:"go",x:"vehicle",nav:true,icon:"car",title:carInfo(c.car).name,bar:c.car.cond??70,sub:"Condition"}):li({a:"go",x:"buycar",nav:true,icon:"car",title:c.age<driveAge()?"No vehicle":"Buy a car",sub:c.age<driveAge()?"You must be "+driveAge():c.license?"Browse cars":"You'll need a license first",off:c.age<driveAge()}))
  +sec("Collectibles")+li({a:"go",x:"belongings",nav:true,icon:"bag",title:"Belongings",sub:c.items.length?`${c.items.length} item${c.items.length>1?"s":""}`:"View your possessions"})
  +sec("Misc.")+li({a:"go",x:"licenses",nav:true,icon:"id",title:"Licenses",sub:"Manage your licenses"})
  +`<div style="padding:16px"><button class="shopbtn" data-a="go" data-x="group|shopping">${svg("bag")}<span>Go Shopping…</span></button></div>`;
@@ -2537,12 +2563,12 @@ function propertiesScreen(){const c=C(),hi=homeInfo();
  h+=sec("Other")+(hi.kind==="own"?(confirmBox("sellhome","Sell your home?","Sell")||li({a:"ask",x:"sellhome",icon:"coin",title:"Sell Home",sub:`You'd get ${money(homeEquity())}`})):"")+(hi.kind==="rent"&&canGoHome()?li({a:"movehome",icon:"home",title:"Move Back with Family",sub:"Save on rent"}):"")+li({a:"go",x:"relocate",nav:true,icon:"globe",title:"Move to Another City",sub:"About $3,000"});
  return{title:"Properties",html:h}}
 function buycarScreen(){const c=C();
- return{title:"Cars",html:(c.age<16?card(null,`<div class="muted">You must be 16.</div>`):!c.license?card(null,`<div class="muted">You need a driver's license first.</div>`)+li({a:"go",x:"licenses",nav:true,icon:"id",title:"Licenses"}):Object.entries(CARS).map(([k,K])=>li({a:"car",x:k,icon:"car",title:K.name,sub:money(K.price)+(c.car?` · trade-in ${money(c.car.value)}`:""),off:c.car&&c.car.id===k})).join(""))}}
+ return{title:"Cars",html:(c.age<driveAge()?card(null,`<div class="muted">You must be ${driveAge()} to drive in ${c.country}.</div>`):!c.license?card(null,`<div class="muted">You need a driver's license first.</div>`)+li({a:"go",x:"licenses",nav:true,icon:"id",title:"Licenses"}):Object.entries(CARS).map(([k,K])=>li({a:"car",x:k,icon:"car",title:K.name,sub:money(K.price)+(c.car?` · trade-in ${money(c.car.value)}`:""),off:c.car&&c.car.id===k})).join(""))}}
 function belongingsScreen(){const c=C();
  return{title:"Belongings",html:c.items.length?c.items.map((it,i)=>li({a:"sellitem",x:i,icon:"bag",title:it.name,sub:`Worth about ${money(itemValue(it))} · tap to sell`})).join(""):card(null,`<div class="muted">You don't own anything notable. Try some shopping.</div>`)+li({a:"go",x:"group|shopping",nav:true,icon:"bag",title:"Go Shopping"})}}
 function licensesScreen(){const c=C();
  const rowL=(k,owned,sub,act,label)=>li({a:owned?"noop":act?"do":"noop",x:act||"",icon:k==="boat"?"vehicle":k==="pilot"?"plane":k==="law"?"scale":k==="medical"?"cross":"car",title:LICENSES[k].name,sub:owned?"You have this license":sub,tag:owned?"Owned":null,end:owned?"✓":"•••",off:!owned&&!act});
- return{title:"Licenses",html:rowL("driver",c.license,c.age<16?"You must be 16":"$50 · driving test",c.age>=16?"license":null)
+ return{title:"Licenses",html:rowL("driver",c.license,c.age<driveAge()?`You must be ${driveAge()} in ${c.country}`:"$50 · driving test",c.age>=driveAge()?"license":null)
   +rowL("boat",!!c.lic.boat,c.age<16?"You must be 16":"$100 · boating test",c.age>=16?"boating":null)
   +rowL("law",!!c.lic.law,hasDeg("jd")?"$1,000 · take the bar exam":"Needs a law degree first",hasDeg("jd")?"bar":null)
   +rowL("medical",!!c.lic.medical,hasDeg("md")?"Finish your hospital residency":"Needs a medical degree first",null)
@@ -2583,6 +2609,7 @@ function groupScreen(id){const c=C(),G=GRPS[id];if(!G)return{title:"Activities",
   if(A.rows){let rows=A.rows();if(id==="rehab")rows=rows.filter(r=>c.addict[r[0]]>=20);
    if(id==="rehab"&&!rows.length)h+=card(null,`<div class="muted">You're not struggling with any addiction right now. Good for you.</div>`);
    for(const[k,t,s]of rows){
+    if(A.bets&&k==="fights"){h+=li({a:"noop",off:true,icon:A.icon,title:t,sub:"Locked · coming later",end:"🔒"});continue}
     if(A.bets&&GAMES[k]&&GAMES[k].table){h+=li({a:"casino",x:k,icon:A.icon,title:t,sub:"Take a seat at the table",tag:energyTag(A.e),nav:true});continue}
     if(A.bets){h+=li({a:"menu",x:k,icon:A.icon,title:t,sub:s,tag:energyTag(A.e)});if(ui.menu===k)h+=card(null,chips([["100","$100"],["1000","$1,000"],["10000","$10,000"],["all","Everything"]].map(([v,l])=>[`${A.id}|${k}|${v}`,l]),"bet")+ghost("cancel",null,"Cancel"));continue}
     const bar=id==="hobbies"?c.skills[k]:null;
@@ -2695,8 +2722,22 @@ function roulAnim(){if(ui.caRaf)return;const loop=()=>{const rw=document.getElem
   if(fin){ui.caRaf=0;return}ui.caRaf=requestAnimationFrame(loop)};ui.caRaf=requestAnimationFrame(loop)}
 function roulStart(n){const t0=performance.now(),w0=t0*.04,b0=-t0*.33,ak=ROUL_ORDER.indexOf(n)*360/37;
  ui.caR={t0,dur:3400,w0,w1:Math.ceil(w0/360)*360+720,b0,b1:b0-(((b0-ak)%360+360)%360+1440)}}
-function rollFaces(){if(ui.casino&&ui.casino.game==="roulette")roulAnim();document.querySelectorAll("#mdl [data-roll]").forEach(el=>{const end=Date.now()+ +el.dataset.roll,pool=JSON.parse(el.dataset.pool),fin=el.dataset.final;
-  const iv=setInterval(()=>{if(!el.isConnected){clearInterval(iv);return}if(Date.now()>=end){clearInterval(iv);el.textContent=fin;el.classList.add("land");return}el.textContent=pool[Math.floor(Math.random()*pool.length)]},80)})}
+const dieHtml=(v,roll)=>`<span class="die${roll?" roll":""}" data-v="${v}" ${roll?`data-roll="900" data-pool='["1","2","3","4","5","6"]' data-final="${v}"`:""}>${"<i></i>".repeat(9)}</span>`;
+function crapsTable(cs,fresh,bump){const pt=cs.point,bet=cs.phase==="bet",sel=cs.pick==="dont"?"dont":"pass",W={6:"SIX",9:"NINE"};
+ let dice="";if(cs.dice){const rk=cs.round+"-"+cs.rolls;dice=cs.dice.map(d=>{const f=fresh(rk+"d");if(f)bump(1.1);return dieHtml(f?1+Math.floor(Math.random()*6):d,f).replace(/data-final="\d"/,f?`data-final="${d}"`:"")}).join("")}
+ else dice=dieHtml(1,false)+dieHtml(1,false).replace('data-v="1"','data-v="6"');
+ const chip=k=>sel===k&&!bet?`<b class="cchip">${money(cs.bet)}</b>`:sel===k?'<b class="cchip">●</b>':"";
+ return`<div class="ctab"><div class="cnr">${[4,5,6,8,9,10].map(n=>`<div class="cn${pt===n?" pt":""}"><span>${W[n]||n}</span>${pt===n?'<i class="cpk on">ON</i>':""}</div>`).join("")}</div>
+ <div class="cmid"><div class="cfield">FIELD<small>2 · 3 · 4 · 9 · 10 · 11 · 12</small></div><div class="ccome">COME</div></div>
+ <button class="cband dp${sel==="dont"?" sel":""}" ${bet?'data-a="caact" data-x="line|dont"':"disabled"}>DON'T PASS BAR${chip("dont")}</button>
+ <button class="cband pl${sel==="pass"?" sel":""}" ${bet?'data-a="caact" data-x="line|pass"':"disabled"}>PASS LINE${chip("pass")}</button>
+ <div class="cdz"><div class="dice2">${dice}</div>${pt?"":'<i class="cpk off">OFF</i>'}</div></div>`}
+const CASINO_HELP={blackjack:"Get closer to 21 than the dealer without going over. Face cards count 10 and an Ace is 1 or 11. Hit takes a card, Stand holds, Double down doubles your bet for one more card. Blackjack pays 3 to 2.",
+ craps:"First roll: Pass line wins on 7 or 11 and loses on 2, 3 or 12. Any other number becomes the point; keep rolling and you win if the point comes up again before a 7. Don't pass is the opposite.",
+ roulette:"Put a chip on a number (pays 35 to 1) or an outside bet like red, odd or a dozen, then lock in your bet and watch the ball. Zero is green and loses every outside bet.",
+ slots:"Spin three reels. Three matching symbols win big (a 💎 jackpot pays 100 times your bet); cherries give part of your bet back."};
+function rollFaces(){if(ui.casino&&ui.casino.game==="roulette")roulAnim();document.querySelectorAll("#mdl [data-roll]").forEach(el=>{const end=Date.now()+ +el.dataset.roll,pool=JSON.parse(el.dataset.pool),fin=el.dataset.final,die=el.classList.contains("die"),setv=v=>{if(die)el.dataset.v=v;else el.textContent=v};
+  const iv=setInterval(()=>{if(!el.isConnected){clearInterval(iv);return}if(Date.now()>=end){clearInterval(iv);setv(fin);el.classList.add("land");return}setv(pool[Math.floor(Math.random()*pool.length)])},80)})}
 function casinoHtml(cs){const c=C(),seen=ui.caSeen||(ui.caSeen=new Set()),mark=[];let T=0;
  const fresh=k=>{if(seen.has(k))return false;mark.push(k);return true};
  // Deal order: you, dealer, you, dealer... each card flies in from the shoe; the hole card flips over when revealed.
@@ -2711,12 +2752,12 @@ function casinoHtml(cs){const c=C(),seen=ui.caSeen||(ui.caSeen=new Set()),mark=[
  const bal=`<div class="cbal">Cash <b>${money(c.money)}</b> · Session <b class="${cs.net>=0?"up":"dn"}">${cs.net>=0?"+":"−"}${money(Math.abs(cs.net))}</b></div>`;
  let body="",btns="";const play=cs.phase==="play"||cs.phase==="pick";
  if(cs.phase==="bet"){const mx=c.money,mn=Math.min(10,mx);if(!(ui.caBet>=mn&&ui.caBet<=mx))ui.caBet=Math.max(mn,Math.min(mx,cs.bet||100));
-  body=`<p class="cmsg">How much do you want to bet?</p>`+(cs.game==="craps"?`<div class="copts"><button class="opt ${cs.pick!=="dont"?"sel":""}" data-a="caact" data-x="line|pass">Pass line</button><button class="opt ${cs.pick==="dont"?"sel":""}" data-a="caact" data-x="line|dont">Don't pass</button></div>`:"")
+  body=`<p class="cmsg">How much do you want to bet?</p>`+(cs.game==="craps"?crapsTable(cs,fresh,()=>{})+`<div class="lbl">Tap the Pass line or Don't pass bar, then set your bet</div>`:"")
    +`<div class="bets"><div class="bamt" id="bamt">${money(ui.caBet)}</div><input type="range" id="betsl" min="0" max="1000" value="${betPos(ui.caBet,mn,mx)}" data-mn="${mn}" data-mx="${mx}"><div class="brange"><span>${money(mn)}</span><span>${money(mx)}</span></div><div class="bq"><button data-a="caq" data-x="min">Min</button><button data-a="caq" data-x="quarter">¼</button><button data-a="caq" data-x="half">½</button><button data-a="caq" data-x="max">All in</button></div></div>`;
   btns=`<button class="opt" id="bplace" data-a="cabetsl">Place bet · ${money(ui.caBet)}</button>`}
  else if(cs.game==="blackjack"){const hide=cs.phase==="play";body=`<div class="lbl">Dealer${hide?"":" · "+handTotal(cs.d)}</div>${hand(cs.d,hide,"d")}<div class="lbl">You · ${handTotal(cs.p)} · bet ${money(cs.bet)}</div>${hand(cs.p,false,"p")}`;
   if(cs.phase==="play")btns=`<button class="opt" data-a="caact" data-x="hit">Hit</button><button class="opt" data-a="caact" data-x="stand">Stand</button>`+(cs.p.length===2&&c.money>=cs.bet*2?`<button class="opt" data-a="caact" data-x="double">Double down</button>`:"")}
- else if(cs.game==="craps"){const D="⚀⚁⚂⚃⚄⚅";body=`<div class="lbl">${cs.pick==="dont"?"Don't pass":"Pass line"} · bet ${money(cs.bet)}</div><div class="dice">${cs.dice?cs.dice.map(d=>{const rk=cs.round+"-"+cs.rolls,f=fresh(rk+"d");if(f)T=Math.max(T,1.1);return`<span ${f?`class="roll" data-roll="900" data-pool='${JSON.stringify([...D])}' data-final="${D[d-1]}"`:""}>${f?"🎲":D[d-1]}</span>`}).join(""):"<span>🎲</span><span>🎲</span>"}</div><div class="puck">${cs.point?"Point: "+cs.point:"Come-out roll"}</div>`;
+ else if(cs.game==="craps"){body=crapsTable(cs,fresh,t=>{T=Math.max(T,t)})+(cs.phase==="bet"?"":`<div class="lbl">${cs.pick==="dont"?"Don't pass":"Pass line"} · bet ${money(cs.bet)} · ${cs.point?"Point is "+cs.point:"Come-out roll"}</div>`);
   if(cs.phase==="play")btns=`<button class="opt" data-a="caact" data-x="roll">Roll the dice</button>`}
  else if(cs.game==="roulette"){const sel=ui.caPick,ro=cs.phase==="pick";if(ro)ui.caR=null;
   if(cs.spin&&fresh(cs.round+"s"))T=3.7;
@@ -2727,7 +2768,7 @@ function casinoHtml(cs){const c=C(),seen=ui.caSeen||(ui.caSeen=new Set()),mark=[
  const msg=cs.msg?`<p${dl} class="cmsg${dc} ${cs.phase==="done"?(cs.last>0?"win":cs.last<0?"lose":""):""}">${esc(cs.msg)}</p>`:"";
  if(cs.phase==="done")btns=(c.money>=1&&c.money>=cs.bet?`<button class="opt" data-a="caagain">${cs.game==="slots"?"Spin again":"Play again"} · ${money(cs.bet)}</button>`:"")+`<button class="opt" data-a="cachange">Change bet</button>`;
  const x=play?"":`<button class="pclose" data-a="caleave" aria-label="Leave table"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
- return`${x}<div class="band"><span>Casino</span></div><div class="ttl"><span class="evi">${svg("dice")}</span><h2 id="mdt">${esc(cs.name)}</h2></div>${bal}<div class="cbody">${body}</div>${msg}<div class="opts${dc}"${dl}>${btns}${cs.phase==="done"||cs.phase==="bet"?`<button class="opt ghost" data-a="caleave">Leave the table</button>`:""}</div>`}
+ return`${x}<div class="band"><span>Casino</span></div><div class="ttl"><span class="evi">${svg("dice")}</span><h2 id="mdt">${esc(cs.name)}</h2></div>${bal}<p class="chelp">${CASINO_HELP[cs.game]||""}</p><div class="cbody">${body}</div>${msg}<div class="opts${dc}"${dl}>${btns}${cs.phase==="done"||cs.phase==="bet"?`<button class="opt ghost" data-a="caleave">Leave the table</button>`:""}</div>`}
 const CARD_SUITS=["♠","♥","♦","♣"];
 function out(r){if(r.loan){ui.loan=r.loan;ui.modal=null;ui.buy=null;renderMain();return}if(r.casino){ui.casino=r.casino;ui.modal=null;ui.buy=null;renderMain();return}if(r.ask){ui.buy=r.ask;ui.modal=null;renderMain();return}if(r.exam){ui.exam=r.exam;ui.modal=null;ui.buy=null;ui.pro=null;renderMain();return}ui.exam=null;ui.upg=null;ui.buy=null;ui.pro=null;ui.out=r;ui.modal=r.modal||null;ui.confirm=null;if(r.ok)save();renderMain()}
 async function doAnything(){const c=C(),inp=$("anyin"),text=(inp?inp.value:"").trim();ui.draft=text;
@@ -2752,7 +2793,7 @@ const split=x=>{const i=String(x).indexOf("|");return i<0?[x,""]:[x.slice(0,i),x
 const H={
  age:()=>{ageUp();ui.out=null;ui.why=null;save();renderMain()},
  surprise:()=>{const p=S.pending;if(!p)return;const ok=p.choices.filter(x=>x.ok);if(ok.length)H.choose(String(ok[Math.floor(Math.random()*ok.length)].i))},
- choose:x=>{const b=clone(C()),n=logCount();choose(+x);const t=newLogText(n);
+ choose:x=>{const dr=S.pending&&S.pending.kind==="drive"&&+x===0;if(dr){S.pending=null;ui.modal=null;save();out(runAct("license"));return}const b=clone(C()),n=logCount();choose(+x);const t=newLogText(n);
   if(t&&C().alive){const m=outcomeModal({m:t},b,"Age "+C().age);if(m.title==="Age "+C().age)m.title="Moving on";ui.modal=m}
   save();renderMain()},
  tab:x=>{ui.stack=[{id:x}];ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain();$("pgbody").scrollTop=0},
@@ -2853,7 +2894,7 @@ function propertiesScreen(){const c=C(),hi=homeInfo(),own=hi.kind==="own";
  h+=sec("Other")+(own?(confirmBox("sellhome","Sell your home?","Sell")||li({a:"ask",x:"sellhome",icon:"coin",title:"Sell Home",sub:`You'd get ${money(homeEquity())}`})):"")+(hi.kind==="rent"&&canGoHome()?li({a:"movehome",icon:"home",title:"Move Back In With Family",sub:"Free, but less independence"}):"");
  return{title:"Properties",html:h}}
 // ----- Vehicles -----
-function buycarScreen(){const c=C();if(c.age<16)return{title:"Cars",html:card(null,`<div class="muted">You must be 16.</div>`)};
+function buycarScreen(){const c=C();if(c.age<driveAge())return{title:"Cars",html:card(null,`<div class="muted">You must be ${driveAge()} to drive in ${c.country}.</div>`)};
  return{title:"Cars",html:(!c.license?card(null,`<div class="muted">You need a driver's license first.</div>`)+li({a:"go",x:"licenses",nav:true,icon:"id",title:"Licenses"}):"")+storesIn("Car Dealers").map(([id,X])=>li({a:"go",x:"store|"+id,nav:true,icon:X.icon,title:X.name,sub:X.sub})).join("")}}
 function garageScreen(i){const c=C(),g=c.garage[+i];if(!g)return{title:"Garage",html:card(null,`<div class="muted">It's gone.</div>`)};
  return{title:g.name,html:card(null,il("Type",g.cls||cap(g.kind))+il("Value",money(g.value))+il("Yearly upkeep",money(Math.round(g.value*g.up+g.fix)))+statRow("Condition",g.cond))
@@ -2861,7 +2902,7 @@ function garageScreen(i){const c=C(),g=c.garage[+i];if(!g)return{title:"Garage",
 function vehiclesBlock(){const c=C();let h=sec("Vehicles");
  h+=c.car?li({a:"go",x:"vehicle",nav:true,icon:"car",title:carInfo(c.car).name,bar:c.car.cond??70,sub:"Condition"}):"";
  c.garage.forEach((g,i)=>{h+=li({a:"go",x:"garage|"+i,nav:true,icon:g.kind==="boat"?"vehicle":"plane",title:g.name,bar:g.cond,sub:moneyShort(g.value)})});
- if(!c.car)h+=li({a:"go",x:"buycar",nav:true,icon:"car",title:c.age<16?"No vehicle":"Buy a car",sub:c.age<16?"You must be 16":c.license?"Browse dealers":"You'll need a license first",off:c.age<16});
+ if(!c.car)h+=li({a:"go",x:"buycar",nav:true,icon:"car",title:c.age<driveAge()?"No vehicle":"Buy a car",sub:c.age<driveAge()?"You must be "+driveAge():c.license?"Browse dealers":"You'll need a license first",off:c.age<driveAge()});
  return h}
 function assetsScreen(){const c=C(),hi=homeInfo();
  let h=sec("Finances")+li({a:"go",x:"finances",nav:true,icon:"wallet",title:"Finances",sub:`Net worth ${moneyShort(netWorth())}`})

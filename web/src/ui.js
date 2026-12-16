@@ -205,7 +205,7 @@ function assetsScreen(){const c=C(),hi=homeInfo();let h=sec("Finances")
  +li({a:"go",x:"finances",nav:true,icon:"wallet",title:"Finances",sub:`Net worth ${moneyShort(netWorth())}`})
  +(c.age>=18?li({a:"go",x:"investments",nav:true,icon:"chart",title:"Investments",sub:c.invest?`${moneyShort(c.invest)} invested`:"Grow your money"}):"")
  +sec("Real Estate")+li({a:"go",x:"properties",nav:true,icon:"home",title:"Properties",sub:hi.name+(hi.kind==="own"?` · ${moneyShort(c.home.value)}`:hi.kind==="rent"?` · ${moneyShort(hi.rent)}/yr`:"")})
- +sec("Vehicles")+(c.car?li({a:"go",x:"vehicle",nav:true,icon:"car",title:carInfo(c.car).name,bar:c.car.cond??70,sub:"Condition"}):li({a:"go",x:"buycar",nav:true,icon:"car",title:c.age<16?"No vehicle":"Buy a car",sub:c.age<16?"You must be 16":c.license?"Browse cars":"You'll need a license first",off:c.age<16}))
+ +sec("Vehicles")+(c.car?li({a:"go",x:"vehicle",nav:true,icon:"car",title:carInfo(c.car).name,bar:c.car.cond??70,sub:"Condition"}):li({a:"go",x:"buycar",nav:true,icon:"car",title:c.age<driveAge()?"No vehicle":"Buy a car",sub:c.age<driveAge()?"You must be "+driveAge():c.license?"Browse cars":"You'll need a license first",off:c.age<driveAge()}))
  +sec("Collectibles")+li({a:"go",x:"belongings",nav:true,icon:"bag",title:"Belongings",sub:c.items.length?`${c.items.length} item${c.items.length>1?"s":""}`:"View your possessions"})
  +sec("Misc.")+li({a:"go",x:"licenses",nav:true,icon:"id",title:"Licenses",sub:"Manage your licenses"})
  +`<div style="padding:16px"><button class="shopbtn" data-a="go" data-x="group|shopping">${svg("bag")}<span>Go Shopping…</span></button></div>`;
@@ -227,12 +227,12 @@ function propertiesScreen(){const c=C(),hi=homeInfo();
  h+=sec("Other")+(hi.kind==="own"?(confirmBox("sellhome","Sell your home?","Sell")||li({a:"ask",x:"sellhome",icon:"coin",title:"Sell Home",sub:`You'd get ${money(homeEquity())}`})):"")+(hi.kind==="rent"&&canGoHome()?li({a:"movehome",icon:"home",title:"Move Back with Family",sub:"Save on rent"}):"")+li({a:"go",x:"relocate",nav:true,icon:"globe",title:"Move to Another City",sub:"About $3,000"});
  return{title:"Properties",html:h}}
 function buycarScreen(){const c=C();
- return{title:"Cars",html:(c.age<16?card(null,`<div class="muted">You must be 16.</div>`):!c.license?card(null,`<div class="muted">You need a driver's license first.</div>`)+li({a:"go",x:"licenses",nav:true,icon:"id",title:"Licenses"}):Object.entries(CARS).map(([k,K])=>li({a:"car",x:k,icon:"car",title:K.name,sub:money(K.price)+(c.car?` · trade-in ${money(c.car.value)}`:""),off:c.car&&c.car.id===k})).join(""))}}
+ return{title:"Cars",html:(c.age<driveAge()?card(null,`<div class="muted">You must be ${driveAge()} to drive in ${c.country}.</div>`):!c.license?card(null,`<div class="muted">You need a driver's license first.</div>`)+li({a:"go",x:"licenses",nav:true,icon:"id",title:"Licenses"}):Object.entries(CARS).map(([k,K])=>li({a:"car",x:k,icon:"car",title:K.name,sub:money(K.price)+(c.car?` · trade-in ${money(c.car.value)}`:""),off:c.car&&c.car.id===k})).join(""))}}
 function belongingsScreen(){const c=C();
  return{title:"Belongings",html:c.items.length?c.items.map((it,i)=>li({a:"sellitem",x:i,icon:"bag",title:it.name,sub:`Worth about ${money(itemValue(it))} · tap to sell`})).join(""):card(null,`<div class="muted">You don't own anything notable. Try some shopping.</div>`)+li({a:"go",x:"group|shopping",nav:true,icon:"bag",title:"Go Shopping"})}}
 function licensesScreen(){const c=C();
  const rowL=(k,owned,sub,act,label)=>li({a:owned?"noop":act?"do":"noop",x:act||"",icon:k==="boat"?"vehicle":k==="pilot"?"plane":k==="law"?"scale":k==="medical"?"cross":"car",title:LICENSES[k].name,sub:owned?"You have this license":sub,tag:owned?"Owned":null,end:owned?"✓":"•••",off:!owned&&!act});
- return{title:"Licenses",html:rowL("driver",c.license,c.age<16?"You must be 16":"$50 · driving test",c.age>=16?"license":null)
+ return{title:"Licenses",html:rowL("driver",c.license,c.age<driveAge()?`You must be ${driveAge()} in ${c.country}`:"$50 · driving test",c.age>=driveAge()?"license":null)
   +rowL("boat",!!c.lic.boat,c.age<16?"You must be 16":"$100 · boating test",c.age>=16?"boating":null)
   +rowL("law",!!c.lic.law,hasDeg("jd")?"$1,000 · take the bar exam":"Needs a law degree first",hasDeg("jd")?"bar":null)
   +rowL("medical",!!c.lic.medical,hasDeg("md")?"Finish your hospital residency":"Needs a medical degree first",null)
@@ -273,6 +273,7 @@ function groupScreen(id){const c=C(),G=GRPS[id];if(!G)return{title:"Activities",
   if(A.rows){let rows=A.rows();if(id==="rehab")rows=rows.filter(r=>c.addict[r[0]]>=20);
    if(id==="rehab"&&!rows.length)h+=card(null,`<div class="muted">You're not struggling with any addiction right now. Good for you.</div>`);
    for(const[k,t,s]of rows){
+    if(A.bets&&k==="fights"){h+=li({a:"noop",off:true,icon:A.icon,title:t,sub:"Locked · coming later",end:"🔒"});continue}
     if(A.bets&&GAMES[k]&&GAMES[k].table){h+=li({a:"casino",x:k,icon:A.icon,title:t,sub:"Take a seat at the table",tag:energyTag(A.e),nav:true});continue}
     if(A.bets){h+=li({a:"menu",x:k,icon:A.icon,title:t,sub:s,tag:energyTag(A.e)});if(ui.menu===k)h+=card(null,chips([["100","$100"],["1000","$1,000"],["10000","$10,000"],["all","Everything"]].map(([v,l])=>[`${A.id}|${k}|${v}`,l]),"bet")+ghost("cancel",null,"Cancel"));continue}
     const bar=id==="hobbies"?c.skills[k]:null;
@@ -385,8 +386,22 @@ function roulAnim(){if(ui.caRaf)return;const loop=()=>{const rw=document.getElem
   if(fin){ui.caRaf=0;return}ui.caRaf=requestAnimationFrame(loop)};ui.caRaf=requestAnimationFrame(loop)}
 function roulStart(n){const t0=performance.now(),w0=t0*.04,b0=-t0*.33,ak=ROUL_ORDER.indexOf(n)*360/37;
  ui.caR={t0,dur:3400,w0,w1:Math.ceil(w0/360)*360+720,b0,b1:b0-(((b0-ak)%360+360)%360+1440)}}
-function rollFaces(){if(ui.casino&&ui.casino.game==="roulette")roulAnim();document.querySelectorAll("#mdl [data-roll]").forEach(el=>{const end=Date.now()+ +el.dataset.roll,pool=JSON.parse(el.dataset.pool),fin=el.dataset.final;
-  const iv=setInterval(()=>{if(!el.isConnected){clearInterval(iv);return}if(Date.now()>=end){clearInterval(iv);el.textContent=fin;el.classList.add("land");return}el.textContent=pool[Math.floor(Math.random()*pool.length)]},80)})}
+const dieHtml=(v,roll)=>`<span class="die${roll?" roll":""}" data-v="${v}" ${roll?`data-roll="900" data-pool='["1","2","3","4","5","6"]' data-final="${v}"`:""}>${"<i></i>".repeat(9)}</span>`;
+function crapsTable(cs,fresh,bump){const pt=cs.point,bet=cs.phase==="bet",sel=cs.pick==="dont"?"dont":"pass",W={6:"SIX",9:"NINE"};
+ let dice="";if(cs.dice){const rk=cs.round+"-"+cs.rolls;dice=cs.dice.map(d=>{const f=fresh(rk+"d");if(f)bump(1.1);return dieHtml(f?1+Math.floor(Math.random()*6):d,f).replace(/data-final="\d"/,f?`data-final="${d}"`:"")}).join("")}
+ else dice=dieHtml(1,false)+dieHtml(1,false).replace('data-v="1"','data-v="6"');
+ const chip=k=>sel===k&&!bet?`<b class="cchip">${money(cs.bet)}</b>`:sel===k?'<b class="cchip">●</b>':"";
+ return`<div class="ctab"><div class="cnr">${[4,5,6,8,9,10].map(n=>`<div class="cn${pt===n?" pt":""}"><span>${W[n]||n}</span>${pt===n?'<i class="cpk on">ON</i>':""}</div>`).join("")}</div>
+ <div class="cmid"><div class="cfield">FIELD<small>2 · 3 · 4 · 9 · 10 · 11 · 12</small></div><div class="ccome">COME</div></div>
+ <button class="cband dp${sel==="dont"?" sel":""}" ${bet?'data-a="caact" data-x="line|dont"':"disabled"}>DON'T PASS BAR${chip("dont")}</button>
+ <button class="cband pl${sel==="pass"?" sel":""}" ${bet?'data-a="caact" data-x="line|pass"':"disabled"}>PASS LINE${chip("pass")}</button>
+ <div class="cdz"><div class="dice2">${dice}</div>${pt?"":'<i class="cpk off">OFF</i>'}</div></div>`}
+const CASINO_HELP={blackjack:"Get closer to 21 than the dealer without going over. Face cards count 10 and an Ace is 1 or 11. Hit takes a card, Stand holds, Double down doubles your bet for one more card. Blackjack pays 3 to 2.",
+ craps:"First roll: Pass line wins on 7 or 11 and loses on 2, 3 or 12. Any other number becomes the point; keep rolling and you win if the point comes up again before a 7. Don't pass is the opposite.",
+ roulette:"Put a chip on a number (pays 35 to 1) or an outside bet like red, odd or a dozen, then lock in your bet and watch the ball. Zero is green and loses every outside bet.",
+ slots:"Spin three reels. Three matching symbols win big (a 💎 jackpot pays 100 times your bet); cherries give part of your bet back."};
+function rollFaces(){if(ui.casino&&ui.casino.game==="roulette")roulAnim();document.querySelectorAll("#mdl [data-roll]").forEach(el=>{const end=Date.now()+ +el.dataset.roll,pool=JSON.parse(el.dataset.pool),fin=el.dataset.final,die=el.classList.contains("die"),setv=v=>{if(die)el.dataset.v=v;else el.textContent=v};
+  const iv=setInterval(()=>{if(!el.isConnected){clearInterval(iv);return}if(Date.now()>=end){clearInterval(iv);setv(fin);el.classList.add("land");return}setv(pool[Math.floor(Math.random()*pool.length)])},80)})}
 function casinoHtml(cs){const c=C(),seen=ui.caSeen||(ui.caSeen=new Set()),mark=[];let T=0;
  const fresh=k=>{if(seen.has(k))return false;mark.push(k);return true};
  // Deal order: you, dealer, you, dealer... each card flies in from the shoe; the hole card flips over when revealed.
@@ -401,12 +416,12 @@ function casinoHtml(cs){const c=C(),seen=ui.caSeen||(ui.caSeen=new Set()),mark=[
  const bal=`<div class="cbal">Cash <b>${money(c.money)}</b> · Session <b class="${cs.net>=0?"up":"dn"}">${cs.net>=0?"+":"−"}${money(Math.abs(cs.net))}</b></div>`;
  let body="",btns="";const play=cs.phase==="play"||cs.phase==="pick";
  if(cs.phase==="bet"){const mx=c.money,mn=Math.min(10,mx);if(!(ui.caBet>=mn&&ui.caBet<=mx))ui.caBet=Math.max(mn,Math.min(mx,cs.bet||100));
-  body=`<p class="cmsg">How much do you want to bet?</p>`+(cs.game==="craps"?`<div class="copts"><button class="opt ${cs.pick!=="dont"?"sel":""}" data-a="caact" data-x="line|pass">Pass line</button><button class="opt ${cs.pick==="dont"?"sel":""}" data-a="caact" data-x="line|dont">Don't pass</button></div>`:"")
+  body=`<p class="cmsg">How much do you want to bet?</p>`+(cs.game==="craps"?crapsTable(cs,fresh,()=>{})+`<div class="lbl">Tap the Pass line or Don't pass bar, then set your bet</div>`:"")
    +`<div class="bets"><div class="bamt" id="bamt">${money(ui.caBet)}</div><input type="range" id="betsl" min="0" max="1000" value="${betPos(ui.caBet,mn,mx)}" data-mn="${mn}" data-mx="${mx}"><div class="brange"><span>${money(mn)}</span><span>${money(mx)}</span></div><div class="bq"><button data-a="caq" data-x="min">Min</button><button data-a="caq" data-x="quarter">¼</button><button data-a="caq" data-x="half">½</button><button data-a="caq" data-x="max">All in</button></div></div>`;
   btns=`<button class="opt" id="bplace" data-a="cabetsl">Place bet · ${money(ui.caBet)}</button>`}
  else if(cs.game==="blackjack"){const hide=cs.phase==="play";body=`<div class="lbl">Dealer${hide?"":" · "+handTotal(cs.d)}</div>${hand(cs.d,hide,"d")}<div class="lbl">You · ${handTotal(cs.p)} · bet ${money(cs.bet)}</div>${hand(cs.p,false,"p")}`;
   if(cs.phase==="play")btns=`<button class="opt" data-a="caact" data-x="hit">Hit</button><button class="opt" data-a="caact" data-x="stand">Stand</button>`+(cs.p.length===2&&c.money>=cs.bet*2?`<button class="opt" data-a="caact" data-x="double">Double down</button>`:"")}
- else if(cs.game==="craps"){const D="⚀⚁⚂⚃⚄⚅";body=`<div class="lbl">${cs.pick==="dont"?"Don't pass":"Pass line"} · bet ${money(cs.bet)}</div><div class="dice">${cs.dice?cs.dice.map(d=>{const rk=cs.round+"-"+cs.rolls,f=fresh(rk+"d");if(f)T=Math.max(T,1.1);return`<span ${f?`class="roll" data-roll="900" data-pool='${JSON.stringify([...D])}' data-final="${D[d-1]}"`:""}>${f?"🎲":D[d-1]}</span>`}).join(""):"<span>🎲</span><span>🎲</span>"}</div><div class="puck">${cs.point?"Point: "+cs.point:"Come-out roll"}</div>`;
+ else if(cs.game==="craps"){body=crapsTable(cs,fresh,t=>{T=Math.max(T,t)})+(cs.phase==="bet"?"":`<div class="lbl">${cs.pick==="dont"?"Don't pass":"Pass line"} · bet ${money(cs.bet)} · ${cs.point?"Point is "+cs.point:"Come-out roll"}</div>`);
   if(cs.phase==="play")btns=`<button class="opt" data-a="caact" data-x="roll">Roll the dice</button>`}
  else if(cs.game==="roulette"){const sel=ui.caPick,ro=cs.phase==="pick";if(ro)ui.caR=null;
   if(cs.spin&&fresh(cs.round+"s"))T=3.7;
@@ -417,7 +432,7 @@ function casinoHtml(cs){const c=C(),seen=ui.caSeen||(ui.caSeen=new Set()),mark=[
  const msg=cs.msg?`<p${dl} class="cmsg${dc} ${cs.phase==="done"?(cs.last>0?"win":cs.last<0?"lose":""):""}">${esc(cs.msg)}</p>`:"";
  if(cs.phase==="done")btns=(c.money>=1&&c.money>=cs.bet?`<button class="opt" data-a="caagain">${cs.game==="slots"?"Spin again":"Play again"} · ${money(cs.bet)}</button>`:"")+`<button class="opt" data-a="cachange">Change bet</button>`;
  const x=play?"":`<button class="pclose" data-a="caleave" aria-label="Leave table"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
- return`${x}<div class="band"><span>Casino</span></div><div class="ttl"><span class="evi">${svg("dice")}</span><h2 id="mdt">${esc(cs.name)}</h2></div>${bal}<div class="cbody">${body}</div>${msg}<div class="opts${dc}"${dl}>${btns}${cs.phase==="done"||cs.phase==="bet"?`<button class="opt ghost" data-a="caleave">Leave the table</button>`:""}</div>`}
+ return`${x}<div class="band"><span>Casino</span></div><div class="ttl"><span class="evi">${svg("dice")}</span><h2 id="mdt">${esc(cs.name)}</h2></div>${bal}<p class="chelp">${CASINO_HELP[cs.game]||""}</p><div class="cbody">${body}</div>${msg}<div class="opts${dc}"${dl}>${btns}${cs.phase==="done"||cs.phase==="bet"?`<button class="opt ghost" data-a="caleave">Leave the table</button>`:""}</div>`}
 const CARD_SUITS=["♠","♥","♦","♣"];
 function out(r){if(r.loan){ui.loan=r.loan;ui.modal=null;ui.buy=null;renderMain();return}if(r.casino){ui.casino=r.casino;ui.modal=null;ui.buy=null;renderMain();return}if(r.ask){ui.buy=r.ask;ui.modal=null;renderMain();return}if(r.exam){ui.exam=r.exam;ui.modal=null;ui.buy=null;ui.pro=null;renderMain();return}ui.exam=null;ui.upg=null;ui.buy=null;ui.pro=null;ui.out=r;ui.modal=r.modal||null;ui.confirm=null;if(r.ok)save();renderMain()}
 async function doAnything(){const c=C(),inp=$("anyin"),text=(inp?inp.value:"").trim();ui.draft=text;
@@ -442,7 +457,7 @@ const split=x=>{const i=String(x).indexOf("|");return i<0?[x,""]:[x.slice(0,i),x
 const H={
  age:()=>{ageUp();ui.out=null;ui.why=null;save();renderMain()},
  surprise:()=>{const p=S.pending;if(!p)return;const ok=p.choices.filter(x=>x.ok);if(ok.length)H.choose(String(ok[Math.floor(Math.random()*ok.length)].i))},
- choose:x=>{const b=clone(C()),n=logCount();choose(+x);const t=newLogText(n);
+ choose:x=>{const dr=S.pending&&S.pending.kind==="drive"&&+x===0;if(dr){S.pending=null;ui.modal=null;save();out(runAct("license"));return}const b=clone(C()),n=logCount();choose(+x);const t=newLogText(n);
   if(t&&C().alive){const m=outcomeModal({m:t},b,"Age "+C().age);if(m.title==="Age "+C().age)m.title="Moving on";ui.modal=m}
   save();renderMain()},
  tab:x=>{ui.stack=[{id:x}];ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain();$("pgbody").scrollTop=0},

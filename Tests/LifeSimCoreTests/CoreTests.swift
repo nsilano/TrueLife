@@ -354,4 +354,20 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(abs(Game.betPos(Game.betFromPos(0.5, 10, 58283), 10, 58283) - 0.5) < 0.02)
         XCTAssertEqual(Game.rouletteOrder.count, 37); XCTAssertEqual(Set(Game.rouletteOrder).count, 37)
     }
+
+    func testDriveAgeAndFightLock() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        g.c.country = "Germany"; XCTAssertEqual(g.driveAge, 18)
+        g.c.country = "United States"; XCTAssertEqual(g.driveAge, 16)
+        g.c.license = false; g.c.drvAsked = nil; g.c.age = 16; g.s.pending = nil
+        g.drivePrompt()
+        XCTAssertEqual(g.s.pending?.kind, "drive")
+        g.choose(1); XCTAssertNil(g.s.pending)
+        g.drivePrompt(); XCTAssertNil(g.s.pending)   // asked only once
+        g.c.country = "United Kingdom"; g.c.age = 16; XCTAssertFalse(g.runActivity("license").ok)
+        g.c.age = 17; XCTAssertTrue(g.runActivity("license").exam != nil)
+        g.c.age = 30; g.c.money = 1000
+        XCTAssertFalse(g.gamble("fights", 100).ok)
+    }
 }

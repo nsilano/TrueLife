@@ -42,7 +42,7 @@ function propertiesScreen(){const c=C(),hi=homeInfo(),own=hi.kind==="own";
  h+=sec("Other")+(own?(confirmBox("sellhome","Sell your home?","Sell")||li({a:"ask",x:"sellhome",icon:"coin",title:"Sell Home",sub:`You'd get ${money(homeEquity())}`})):"")+(hi.kind==="rent"&&canGoHome()?li({a:"movehome",icon:"home",title:"Move Back In With Family",sub:"Free, but less independence"}):"");
  return{title:"Properties",html:h}}
 // ----- Vehicles -----
-function buycarScreen(){const c=C();if(c.age<16)return{title:"Cars",html:card(null,`<div class="muted">You must be 16.</div>`)};
+function buycarScreen(){const c=C();if(c.age<driveAge())return{title:"Cars",html:card(null,`<div class="muted">You must be ${driveAge()} to drive in ${c.country}.</div>`)};
  return{title:"Cars",html:(!c.license?card(null,`<div class="muted">You need a driver's license first.</div>`)+li({a:"go",x:"licenses",nav:true,icon:"id",title:"Licenses"}):"")+storesIn("Car Dealers").map(([id,X])=>li({a:"go",x:"store|"+id,nav:true,icon:X.icon,title:X.name,sub:X.sub})).join("")}}
 function garageScreen(i){const c=C(),g=c.garage[+i];if(!g)return{title:"Garage",html:card(null,`<div class="muted">It's gone.</div>`)};
  return{title:g.name,html:card(null,il("Type",g.cls||cap(g.kind))+il("Value",money(g.value))+il("Yearly upkeep",money(Math.round(g.value*g.up+g.fix)))+statRow("Condition",g.cond))
@@ -50,7 +50,7 @@ function garageScreen(i){const c=C(),g=c.garage[+i];if(!g)return{title:"Garage",
 function vehiclesBlock(){const c=C();let h=sec("Vehicles");
  h+=c.car?li({a:"go",x:"vehicle",nav:true,icon:"car",title:carInfo(c.car).name,bar:c.car.cond??70,sub:"Condition"}):"";
  c.garage.forEach((g,i)=>{h+=li({a:"go",x:"garage|"+i,nav:true,icon:g.kind==="boat"?"vehicle":"plane",title:g.name,bar:g.cond,sub:moneyShort(g.value)})});
- if(!c.car)h+=li({a:"go",x:"buycar",nav:true,icon:"car",title:c.age<16?"No vehicle":"Buy a car",sub:c.age<16?"You must be 16":c.license?"Browse dealers":"You'll need a license first",off:c.age<16});
+ if(!c.car)h+=li({a:"go",x:"buycar",nav:true,icon:"car",title:c.age<driveAge()?"No vehicle":"Buy a car",sub:c.age<driveAge()?"You must be "+driveAge():c.license?"Browse dealers":"You'll need a license first",off:c.age<driveAge()});
  return h}
 function assetsScreen(){const c=C(),hi=homeInfo();
  let h=sec("Finances")+li({a:"go",x:"finances",nav:true,icon:"wallet",title:"Finances",sub:`Net worth ${moneyShort(netWorth())}`})

@@ -357,7 +357,7 @@ extension Game {
     func failed(_ m: String) -> Result { var r = R(m); r.title = "You failed"; r.tone = "no"; return r }
 
     func drivingTest(_ arg: String? = nil) -> Result {
-        if c.age < 16 { return NO("You must be 16.") }
+        if c.age < driveAge { return NO("You must be \(driveAge) to drive in \(c.country).") }
         if c.license { return NO("You already have a license.") }
         if c.money < 50 && c.age >= 18 { return NO("The test costs $50.") }
         guard let arg = arg else { return examStart("driver") }

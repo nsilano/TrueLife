@@ -54,7 +54,16 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 - **Occupation menu laid out like the reference.** Your current job (with performance bar) at the top, then the locked Fast-Track Degree, an "All" section, then alphabetical rows: Education, Fight (locked), Freelance Gigs, Job Recruiter, Jobs, Military, Part-Time Jobs, Special Careers (locked). The old per-field career rows and Job Board are no longer on this page.
 - Swift: new `title2` on `Row`, `JobRow` and `WorkScreen` rewritten to match; Core `makeStock` removes duplicates; new test `testStoresHaveNoDuplicateListings` (12 tests pass).
 
-## [Unreleased] – Bet slider and a real roulette table (web v18 + Swift)
+## [Unreleased] – Driving age prompt, craps table, how-to-play, fight betting locked (web v19 + Swift)
+
+- **Driving license prompt by country.** Every country now has its own minimum driving age (US/Canada/NZ 16, UK/Ireland/Australia/Argentina 17, most others 18) with a flavor note. The year you reach it without a license, the game asks "Time to Drive?" with Take the driving test / Maybe later (asked once; the test stays available in Licenses). The driving test, Licenses screen and Cars screens all use the country's age instead of a flat 16.
+- **Craps is a real table.** A felt layout with a wooden rail: the 4 5 SIX 8 NINE 10 boxes (an ON puck marks the point), Field, Come, Don't Pass Bar and Pass Line (tap one to choose your side; your chip sits on it), a dice tray with an OFF puck on the come-out roll, and white dice with real pips that tumble when rolled.
+- **How to play.** Each casino table shows a short plain-English explanation (blackjack, craps, roulette, slots) under its title.
+- **Fight Betting is locked** ("Locked · coming later") until it's built properly; the engine refuses it too.
+- No new menus were added: everything above lives inside existing screens and popups.
+- Web: `DRIVE` table + `drivePrompt` (`data.js`, `engine.js`), `crapsTable`/`dieHtml` (`ui.js`), `test/drive.js`. Swift: `Core/Driving.swift`, `DRIVE` in `world.json`, `RollingDie`/`DieView`/craps table in `RootView.swift`, `testDriveAgeAndFightLock` (21 tests pass). The SwiftUI layer still has not been compiled in Xcode.
+
+## v18 – Bet slider and a real roulette table (web v18 + Swift)
 
 - **Betting is a slider.** Instead of fixed chip buttons you drag a slider from the table minimum ($10) to all your cash, with a big live amount, Min / ¼ / ½ / All in shortcuts and a "Place bet" button. The slider is logarithmic so small bets stay easy to pick and amounts round to tidy numbers. Used by every table game.
 - **Roulette is a real wheel and table.** A proper European wheel (37 numbered pockets in the real order, red/black/green) with a ball that keeps circling the rim while you choose. The felt layout has 0, the 36 numbers in three rows, 1st/2nd/3rd 12 and 1–18, Even, red, black, Odd, 19–36; tap to place your chip, then press "Lock in bet". The wheel spins up, the ball slows down and drops into the winning pocket; the winning number lights up on the table when the result appears.

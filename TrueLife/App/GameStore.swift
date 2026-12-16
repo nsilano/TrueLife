@@ -91,7 +91,9 @@ final class GameStore {
     func ageUp() { game.ageUp(); modal = nil; changed() }
     func choose(_ i: Int) {
         let before = game.s.log.last?.e.count ?? 0, beforeAge = game.s.log.count
+        let wasDrive = game.s.pending?.kind == "drive"
         game.choose(i)
+        if wasDrive && i == 0 { modal = nil; run { game.runActivity("license") }; return }
         // Show what happened as a result popup.
         if let y = game.s.log.last, game.s.log.count == beforeAge, y.e.count > before {
             let e = y.e[before...]

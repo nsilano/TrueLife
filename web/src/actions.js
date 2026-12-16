@@ -149,7 +149,7 @@ function examStart(lic){const E=EXAMS[lic],pool=[...E.qs],qs=[];while(qs.length<
  return R("",true,null,{exam:{lic,title:E.title,act:E.act,qs,i:0,right:0}})}
 const examScore=arg=>{const [r,n]=String(arg).split("/").map(Number);return{r,n}};
 const examTag=(r,n)=>` You got ${r} of ${n} questions right.`;
-function drivingTest(arg){const c=C();if(c.age<16)return R("You must be 16.",false);if(c.license)return R("You already have a license.",false);if(c.money<50&&c.age>=18)return R("The test costs $50.",false);
+function drivingTest(arg){const c=C();if(c.age<driveAge())return R(`You must be ${driveAge()} to drive in ${c.country}.`,false);if(c.license)return R("You already have a license.",false);if(c.money<50&&c.age>=18)return R("The test costs $50.",false);
  if(arg===undefined)return examStart("driver");const {r,n}=examScore(arg);if(c.age>=18)c.money-=50;
  if(r>=EXAMS.driver.need){c.license=true;glow(3);return R("You passed your driving test!"+examTag(r,n),true,null,{title:"You passed!",tone:"yes"})}
  add("mood",-3);return R(pick(["You failed your driving test. You rolled through a stop sign.","You failed your driving test after a disastrous parallel park."])+examTag(r,n),true,null,{title:"You failed",tone:"no"})}

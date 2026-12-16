@@ -265,6 +265,8 @@ public struct Character: Codable, Equatable {
     public var bankrupt = 0
     public var loans: [Loan]? = nil
     public var cred: Cred? = nil
+    /// True once the "time to drive?" prompt has been shown.
+    public var drvAsked: Bool? = nil
 }
 
 // MARK: - Log
