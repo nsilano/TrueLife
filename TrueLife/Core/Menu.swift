@@ -59,11 +59,12 @@ extension Game {
             rows("altdoc", "altdoc", 0, 18, "leaf", lim: 1) { _ in [("acu", "Acupuncturist", "Get acupuncture · $120"), ("chiro", "Chiropractor", "Seek musculoskeletal relief · $90"), ("colon", "Colon Hydrotherapy", "Get your colon cleansed · $200"), ("homeo", "Homeopathic Doctor", "Seek homeopathic medicine · $80")] },
             rows("plastic", "surgery", 10, 18, "scissors") { g in g.T("SURGERIES").pairs.map { ($0.0, $0.1["name"].string, "\(Fmt.money($0.1["cost"].int)) · \(jsRound($0.1["risk"].double * 100))% risk") } },
             rows("rehab", "rehab", 20, 13, "sun") { g in Addictions.keys.map { ($0, ["nicotine": "Quit Smoking", "alcohol": "Quit Drinking", "gambling": "Stop Gambling"][$0]!, "Addiction \(g.c.addict[$0]) · $6,000") } },
-            rows("gamble", "gamble", 10, 18, "dice", bets: true) { g in g.T("GAMES").pairs.map { ($0.0, $0.1["name"].string, "Pick a bet") } },
+            rows("gamble", "gamble", 10, 18, "dice", bets: true) { g in g.T("GAMES").pairs.filter { $0.0 != "horses" }.map { ($0.0, $0.1["name"].string, "Pick a bet") } },
             A("lottery", "gamble", { _ in "Lottery Ticket" }, { _ in "$10. Long odds." }, 0, 18, "dice"),
             rows("pets", "pets", 5, 5, "paw") { g in g.T("PETS").pairs.map { ($0.0, Fmt.cap($0.0), g.c.age < 18 ? "Ask your parents" : Fmt.money($0.1["cost"].int)) } },
             rows("shop", "shopping", 10, 13, "bag") { g in g.T("SHOP").pairs.map { ($0.0, $0.1["name"].string, Fmt.money(g.c.age < 18 ? jsRound(Double($0.1["cost"].int) / 8) : $0.1["cost"].int)) } },
             A("volunteer", nil, { _ in "Volunteer" }, { _ in "Do some good" }, 15, 10, "heart", lim: 1),
+            A("track", nil, { _ in "Race Tracks" }, { _ in "Go to a race track" }, 0, 18, "dice"),
             A("sweepstakes", nil, { _ in "Sweepstakes" }, { _ in "Free entry, once a year" }, 0, 18, "gift"),
             A("adopt", nil, { _ in "Adoption" }, { _ in "Adopt a child · $15,000" }, 10, 21, "baby"),
             A("fertility", nil, { _ in "Fertility" }, { _ in "Visit a fertility clinic · $8,000" }, 10, 20, "heart"),
@@ -83,6 +84,7 @@ extension Game {
         if c.age < A.minAge { return NO("You're too young for that.") }
         kick = A.title(c.age) == id ? nil : A.title(c.age); defer { kick = nil }
         let a = arg ?? ""
+        if id == "track" { return raceOpen() }
         if A.link != nil { return NO("Open it from the menu.") }
         let lk = A.id + (A.rows != nil && arg != nil ? "|" + a : "")
         if let m = A.lim, yrCount(lk) >= m { return NO(m == 1 ? "You've already done that this year. Try again next year." : "You've done that enough this year. Try again next year.") }

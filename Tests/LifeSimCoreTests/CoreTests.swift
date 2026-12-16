@@ -370,4 +370,24 @@ final class CoreTests: XCTestCase {
         g.c.age = 30; g.c.money = 1000
         XCTAssertFalse(g.gamble("fights", 100).ok)
     }
+
+    func testHorseRaces() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        g.c.age = 30; g.c.money = 10000; g.s.pending = nil
+        XCTAssertTrue(g.runActivity("track").ok); XCTAssertEqual(g.race?.stage, "gate")
+        XCTAssertNil(g.raceGo()); XCTAssertEqual(g.race?.horses.count, 5); XCTAssertEqual(g.c.money, 9990)
+        XCTAssertNotNil(g.raceBet(0, 999_999))
+        XCTAssertNil(g.raceBet(1, 500)); XCTAssertEqual(g.race?.stage, "run"); XCTAssertEqual(g.c.money, 9490)
+        let rc = g.race!
+        for i in 0..<5 { XCTAssertEqual(rc.pos(i, 100_000), 1); XCTAssertEqual(rc.pos(i, 0), 0) }
+        // the winner always crosses first
+        XCTAssertEqual(rc.times.firstIndex(of: rc.times.min()!), rc.order[0])
+        g.raceFinish(); XCTAssertEqual(g.race?.stage, "done")
+        if g.race!.won { XCTAssertTrue(g.c.money > 9490) } else { XCTAssertEqual(g.c.money, 9490) }
+        g.raceLeave(); XCTAssertNil(g.race)
+        // yearly limit: two visits a year
+        XCTAssertTrue(g.runActivity("track").ok); g.raceLeave()
+        g.raceGo(); g.raceLeave()
+    }
 }

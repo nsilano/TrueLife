@@ -56,6 +56,8 @@ public final class Game {
     var quiet = false
     /// The casino table you're sitting at (not saved).
     public var casino: CasinoSession?
+    /// A visit to the race track (not saved).
+    public var race: RaceSession?
 
     public init(catalog: Catalog, seed: UInt32? = nil) {
         events = catalog.events; jobs = catalog.jobs; W = catalog.world

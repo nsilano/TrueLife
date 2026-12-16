@@ -54,7 +54,13 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 - **Occupation menu laid out like the reference.** Your current job (with performance bar) at the top, then the locked Fast-Track Degree, an "All" section, then alphabetical rows: Education, Fight (locked), Freelance Gigs, Job Recruiter, Jobs, Military, Part-Time Jobs, Special Careers (locked). The old per-field career rows and Job Board are no longer on this page.
 - Swift: new `title2` on `Row`, `JobRow` and `WorkScreen` rewritten to match; Core `makeStock` removes duplicates; new test `testStoresHaveNoDuplicateListings` (12 tests pass).
 
-## [Unreleased] – Driving age prompt, craps table, how-to-play, fight betting locked (web v19 + Swift)
+## [Unreleased] – Horse races at the race track (web v20 + Swift)
+
+- **Race Tracks** is now its own Activities item (18+, twice a year) instead of a quick bet inside Gamble. It follows the reference screenshots: a gate popup ("Go to the horse races today!", $10 admission, Let's go!), a "Track" betting popup (Bank Balance, Pick your horse dropdown with odds, a Bet slider, "Place a bet!" or "I just want to watch"), then an animated race: five colored lanes from START to FINISH, little jockeys racing along while colored trails grow behind them, your horse marked with a 💵, and "You have $X riding on <horse> to win." Results list every horse's finishing place (🏆 for the winner) and "You Won!" / "You Lost!" with Continue.
+- The track is named after your city ("<city> Downs"). Five original horse names are drawn each visit with their own odds (the payout is about 86% fair, so the house keeps an edge). The winner is picked from those odds and the race is animated to match; each horse speeds up and slows down along the way. Winnings, mood and gambling addiction update when the race ends and a log line is written.
+- Web: `races.js`, `raceHtml`/`raceAnim` in `ui.js`, `test/race.js`. Swift: `Core/Races.swift`, `Views/RaceViews.swift` (TimelineView animation), `testHorseRaces` (22 tests pass). The SwiftUI layer still has not been compiled in Xcode.
+
+## v19 – Driving age prompt, craps table, how-to-play, fight betting locked (web v19 + Swift)
 
 - **Driving license prompt by country.** Every country now has its own minimum driving age (US/Canada/NZ 16, UK/Ireland/Australia/Argentina 17, most others 18) with a flavor note. The year you reach it without a license, the game asks "Time to Drive?" with Take the driving test / Maybe later (asked once; the test stays available in Licenses). The driving test, Licenses screen and Cars screens all use the country's age instead of a flat 16.
 - **Craps is a real table.** A felt layout with a wooden rail: the 4 5 SIX 8 NINE 10 boxes (an ON puck marks the point), Field, Come, Don't Pass Bar and Pass Line (tap one to choose your side; your chip sits on it), a dice tray with an OFF puck on the come-out roll, and white dice with real pips that tumble when rolled.

@@ -41,6 +41,9 @@ struct PopupHost: View {
             if let p = store.game.s.pending {
                 Color.black.opacity(0.6).ignoresSafeArea()
                 EventPopup(p: p)
+            } else if let rc = store.game.race {
+                Color.black.opacity(0.6).ignoresSafeArea()
+                RacePopup(rc: rc)
             } else if let cs = store.game.casino {
                 Color.black.opacity(0.6).ignoresSafeArea()
                 CasinoPopup(cs: cs)
