@@ -56,7 +56,6 @@ struct DevConsole: View {
                 head("Quick fixes")
                 FlowRow {
                     chip("Max stats") { go { g.devMaxStats() } }
-                    chip("Refill energy") { go { g.devEnergy() } }
                     chip("Get license") { go { g.devLicense() } }
                     chip("Diploma") { go { g.devDiploma() } }
                     chip("Clear record") { go { g.devClearRecord() } }

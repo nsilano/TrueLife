@@ -2,7 +2,7 @@
 const fs=require("fs"),path=require("path"),vm=require("vm");
 const W=path.join(__dirname,"..");
 const jobs=JSON.parse(fs.readFileSync(W+"/content/jobs.json"));
-const src=["data.js","engine.js","actions.js","activities.js","meet.js","gigs.js","market.js","extras.js","work.js","casino.js","dev.js"].map(f=>fs.readFileSync(W+"/src/"+f,"utf8")).join("\n");
+const src=["data.js","engine.js","actions.js","activities.js","meet.js","gigs.js","market.js","extras.js","work.js","casino.js","loans.js","dev.js"].map(f=>fs.readFileSync(W+"/src/"+f,"utf8")).join("\n");
 const t=`
 const EVENTS=[],JOBS=__jobs.jobs;const res=[];const ok=(n,c,x)=>res.push([c?"PASS":"FAIL",n,x||""]);
 newLife("Test","Worker","male");S.rng=7;const c=C();c.age=25;c.ed.diploma=true;c.ed.stage="finished";c.st.smarts=90;c.st.charm=90;c.money=500000;c.st.energy=100;c.license=true;

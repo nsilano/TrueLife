@@ -125,6 +125,32 @@ function outdoor(kind){const c=C();const O={hike:["You hiked a mountain trail an
  add("fitness",ri(O[2][0],O[2][1]));calm(O[3]);add("mood",O[4]);
  if(kind==="hike"&&ch(.03)){add("health",-3);return R("You twisted your ankle on the way down, but it was a good hike.")}
  return R(O[0])}
+// ----- Doctor visits (BitLife-style list). Each is limited per year instead of costing energy. -----
+const payFor=(cost,what)=>{const c=C();if(c.age<18)return null;if(c.money<cost)return R(`${what} costs ${money(cost)}.`,false);c.money-=cost;return null};
+function er(){const c=C(),cost=ri(1500,6000);const e=payFor(cost,"The emergency room");if(e)return e;add("health",ri(8,15));add("stress",4);
+ const cured=[];c.conds=c.conds.filter(id=>{const k=CONDS[id];if(ch(Math.min(.9,k.dc+.35))){cured.push(k.name.toLowerCase());return false}return true});
+ return R((c.age<18?"You spent hours in the emergency room.":`You spent hours in the waiting room and were billed ${money(cost)}.`)+(cured.length?` They treated your ${list(cured)}.`:" They patched you up and sent you home."))}
+function optometrist(){const c=C();const e=payFor(120,"An eye exam");if(e)return e;add("mood",2);
+ return R(ch(.3)?"Your eyes were slightly worse than last time. You picked out a stylish new pair of glasses.":pick(["The optometrist said your eyes are in great shape. Better than 20/20, even.","You read the little letters, looked at the puff of air, and left with a free pamphlet."]))}
+function donateBlood(){const c=C();if(c.age<16)return R("You must be 16 to donate.",false);add("health",-1);add("karma",4);add("mood",3);return R(pick(["You donated blood and got a free cookie and a sticker.","You gave blood. A nurse said you saved up to three lives.","You rolled up your sleeve, looked away and donated a pint of blood."]))}
+function donatePlasma(){const c=C();if(c.age<18)return R("You must be 18 to donate plasma.",false);const pay=ri(40,70);c.money+=pay;add("health",-2);add("karma",2);return R(`You sat in a donation chair for two hours and were paid ${money(pay)}.`)}
+function psychiatrist(){const c=C(),cost=c.age<18?0:250;const e=payFor(cost,"A psychiatrist visit");if(e)return e;calm(14);add("mood",ri(3,8));
+ let m=c.age<18?"You talked things through with the school counselor.":"You laid on a couch and talked about your childhood for an hour.";
+ for(const id of["depression","anxiety"])if(hasCond(id)&&ch(.35)){c.conds=c.conds.filter(x=>x!==id);m+=` Your ${CONDS[id].name.toLowerCase()} is finally lifting.`}
+ if(c.addict.alcohol>40||c.addict.gambling>40)m+=" You talked about your habits.";return R(m)}
+function witchDoctor(){const c=C();const e=payFor(400,"The witch doctor");if(e)return e;const x=rnd();
+ if(x<.25&&c.conds.length){const id=pick(c.conds);c.conds=c.conds.filter(y=>y!==id);add("mood",4);return R(`The witch doctor shook some bones, chanted for ten minutes and declared your ${CONDS[id].name.toLowerCase()} gone. It actually worked!`)}
+ if(x<.5){add("mood",6);return R("You drank something green and bubbling. You feel strangely lighter. You will never know why.")}
+ if(x<.75)return R("The witch doctor kept your money and handed you a jar of mystery sludge. Nothing happened.");
+ if(x<.9){add("health",-6);return R("The sludge was not for drinking. You spent the night regretting it.")}
+ add("mood",-3);return R("The witch doctor looked at your palm, gasped, and refused to tell you what he saw.")}
+function altDoc(kind){const c=C(),A={acu:["Acupuncturist",120],chiro:["Chiropractor",90],colon:["Colon hydrotherapy",200],homeo:["Homeopathic doctor",80]}[kind];if(!A)return R("Pick a treatment.",false);
+ if(c.age<18)return R("You must be 18.",false);const e=payFor(A[1],A[0]);if(e)return e;
+ if(kind==="acu"){calm(10);if(ch(.08)){add("health",-3);return R("The acupuncturist hit a nerve. You left feeling worse than when you came in.")}add("health",ri(1,3));return R("You lay still while tiny needles did their thing. You feel oddly relaxed.")}
+ if(kind==="chiro"){if(ch(.06)){add("health",-5);return R("The chiropractor cracked something that was not supposed to crack. Ouch.")}add("health",ri(2,4));return R("CRACK. Your back feels amazing.")}
+ if(kind==="colon"){const m=ri(-3,4);add("mood",m);add("health",ri(-2,2));return R(m>=0?"You got your colon cleansed. You feel lighter. Mostly emotionally.":"You got your colon cleansed. You will never speak of it again.")}
+ add("mood",2);if(c.conds.length&&ch(.03)){const id=pick(c.conds);c.conds=c.conds.filter(y=>y!==id);return R(`The homeopath handed you a vial of water. Your ${CONDS[id].name.toLowerCase()} cleared up, which is statistically absurd.`)}
+ return R("The homeopath gave you a tiny vial of what is, scientifically, water. It was very expensive water.")}
 function checkupDoctor(){return doctor()}
 function specialist(){const c=C();const cost=1200;if(c.age>=18&&c.money<cost)return R("A specialist visit costs $1,200.",false);if(c.age>=18)c.money-=cost;
  add("health",ri(3,6));const cured=[],still=[];
@@ -170,37 +196,45 @@ const GRPS={
  night:{t:"Night Out",s:"Go out and have fun",icon:"party",min:4},
  hobbies:{t:"Hobbies",s:"Build a skill",icon:"music",min:6},
  doctor:{t:"Doctor",s:"Visit the doctor",icon:"cross",min:0},
+ altdoc:{t:"Alternative Doctors",s:"Seek alternative medicine",icon:"leaf",min:18,hidden:true},
  surgery:{t:"Plastic Surgery",s:"Change your look",icon:"scissors",min:18},
  rehab:{t:"Rehab",s:"Battle your addictions",icon:"sun",min:13},
  gamble:{t:"Gamble",s:"Visit a local casino",icon:"dice",min:18},
  pets:{t:"Pets",s:"Get a pet",icon:"paw",min:5},
  shopping:{t:"Shopping",s:"Go shopping",icon:"bag",min:13}};
 const ACTS=[
- {id:"gym",grp:"mindbody",t:a=>a<13?"Play Outside":"Work Out",s:()=>"Fitness and health",e:20,min:3,icon:"run",fn:gym},
- {id:"run",grp:"mindbody",t:()=>"Go for a Run",s:()=>"Fitness, less stress",e:15,min:10,icon:"run",fn:run},
- {id:"martial",grp:"mindbody",t:()=>"Martial Arts",s:a=>a>=18?"$80":"Learn to fight smart",e:15,min:8,icon:"bolt",fn:martialArts},
- {id:"meditate",grp:"mindbody",t:a=>a<13?"Quiet Time":"Yoga & Meditation",s:()=>"Lowers stress",e:10,min:6,icon:"leaf",fn:meditate},
- {id:"journal",grp:"mindbody",t:()=>"Write in a Journal",s:()=>"Calm and writing skill",e:5,min:10,icon:"pencil",fn:journal},
- {id:"study",grp:"mindbody",t:a=>a<13?"Read Books":"Study on Your Own",s:()=>"Smarts over time",e:15,min:4,icon:"book",fn:study},
- {id:"rest",grp:"mindbody",t:()=>"Take It Easy",s:()=>"+15 energy, once a year",e:0,min:0,icon:"moon",fn:rest},
- {id:"salon",grp:"salon",rows:()=>[["cut","Haircut",`${C().age>=18?"$60":"Free"} · fresh look`],["facial","Facial",C().age>=18?"$120 · fresh look, calm":"Free"],["massage","Massage",C().age>=18?"$150 · deep relaxation":"Free"],["spa","Spa Day",C().age>=18?"$500 · the works":"Free"]],e:5,min:13,icon:"spark",fn:salon},
- {id:"vacation",grp:"vacation",rows:()=>Object.entries(TRIPS).map(([k,t])=>[k,t.name,money(t.cost)]),e:10,min:18,icon:"plane",fn:vacation},
- {id:"outdoor",grp:"outdoor",rows:()=>[["hike","Go Hiking","Free · fitness and calm"],["camp","Go Camping","$150"],["fish","Go Fishing","$40 · peace and quiet"]],e:15,min:6,icon:"leaf",fn:outdoor},
- {id:"goOut",grp:"night",t:a=>a<13?"Play with Friends":"Go Out",s:()=>"Mood, maybe a new friend",e:15,min:4,icon:"party",fn:goOut},
- {id:"party",grp:"night",t:()=>"Party",s:()=>"Big fun, some risk",e:20,min:13,icon:"party",fn:party},
- {id:"movies",grp:"night",t:()=>"Movies",s:()=>"Cheap and cheerful",e:5,min:6,icon:"film",fn:movies},
- {id:"concert",grp:"night",t:()=>"Concert",s:()=>"$80",e:10,min:13,icon:"music",fn:concert},
- {id:"hobby",grp:"hobbies",rows:()=>Object.entries(HOBBIES).map(([k,h])=>[k,h.name,`Skill ${C().skills[k]}`]),e:15,min:6,icon:"music",fn:hobby},
- {id:"doctor",grp:"doctor",t:()=>"Checkup",s:a=>a>=18?"$150–$300 · treat common conditions":"Treat common conditions",e:5,min:0,icon:"cross",fn:doctor},
- {id:"specialist",grp:"doctor",t:()=>"Specialist",s:()=>"$1,200 · better odds on serious conditions",e:5,min:18,icon:"cross",fn:specialist},
- {id:"therapy",grp:"doctor",t:a=>a<18?"School Counselor":"Mental Health Clinic",s:a=>a<18?"Talk it out":"$150 · mood and stress",e:5,min:8,icon:"chat",fn:therapy},
+ {id:"gym",lim:2,grp:"mindbody",t:a=>a<13?"Play Outside":"Work Out",s:()=>"Fitness and health",e:20,min:3,icon:"run",fn:gym},
+ {id:"run",lim:2,grp:"mindbody",t:()=>"Go for a Run",s:()=>"Fitness, less stress",e:15,min:10,icon:"run",fn:run},
+ {id:"martial",lim:2,grp:"mindbody",t:()=>"Martial Arts",s:a=>a>=18?"$80":"Learn to fight smart",e:15,min:8,icon:"bolt",fn:martialArts},
+ {id:"meditate",lim:2,grp:"mindbody",t:a=>a<13?"Quiet Time":"Yoga & Meditation",s:()=>"Lowers stress",e:10,min:6,icon:"leaf",fn:meditate},
+ {id:"journal",lim:2,grp:"mindbody",t:()=>"Write in a Journal",s:()=>"Calm and writing skill",e:5,min:10,icon:"pencil",fn:journal},
+ {id:"study",lim:2,grp:"mindbody",t:a=>a<13?"Read Books":"Study on Your Own",s:()=>"Smarts over time",e:15,min:4,icon:"book",fn:study},
+ {id:"rest",grp:"mindbody",t:()=>"Take It Easy",s:()=>"Calm and mood, once a year",e:0,min:0,icon:"moon",fn:rest},
+ {id:"salon",lim:1,grp:"salon",rows:()=>[["cut","Haircut",`${C().age>=18?"$60":"Free"} · fresh look`],["facial","Facial",C().age>=18?"$120 · fresh look, calm":"Free"],["massage","Massage",C().age>=18?"$150 · deep relaxation":"Free"],["spa","Spa Day",C().age>=18?"$500 · the works":"Free"]],e:5,min:13,icon:"spark",fn:salon},
+ {id:"vacation",lim:1,grp:"vacation",rows:()=>Object.entries(TRIPS).map(([k,t])=>[k,t.name,money(t.cost)]),e:10,min:18,icon:"plane",fn:vacation},
+ {id:"outdoor",lim:1,grp:"outdoor",rows:()=>[["hike","Go Hiking","Free · fitness and calm"],["camp","Go Camping","$150"],["fish","Go Fishing","$40 · peace and quiet"]],e:15,min:6,icon:"leaf",fn:outdoor},
+ {id:"goOut",lim:2,grp:"night",t:a=>a<13?"Play with Friends":"Go Out",s:()=>"Mood, maybe a new friend",e:15,min:4,icon:"party",fn:goOut},
+ {id:"party",lim:1,grp:"night",t:()=>"Party",s:()=>"Big fun, some risk",e:20,min:13,icon:"party",fn:party},
+ {id:"movies",lim:2,grp:"night",t:()=>"Movies",s:()=>"Cheap and cheerful",e:5,min:6,icon:"film",fn:movies},
+ {id:"concert",lim:1,grp:"night",t:()=>"Concert",s:()=>"$80",e:10,min:13,icon:"music",fn:concert},
+ {id:"hobby",lim:2,grp:"hobbies",rows:()=>Object.entries(HOBBIES).map(([k,h])=>[k,h.name,`Skill ${C().skills[k]}`]),e:15,min:6,icon:"music",fn:hobby},
+  {id:"altlink",grp:"doctor",link:"altdoc",t:()=>"Alternative Doctor",s:()=>"Seek alternative medicine",e:0,min:18,icon:"leaf"},
+ {id:"doctor",lim:1,grp:"doctor",t:()=>"Doctor",s:a=>a>=18?"Seek western medicine · $150–$300":"Seek western medicine",e:0,min:0,icon:"cross",fn:doctor},
+ {id:"blood",lim:2,grp:"doctor",t:()=>"Donate Blood",s:()=>"Make a blood donation",e:0,min:16,icon:"cross",fn:donateBlood},
+ {id:"plasma",lim:3,grp:"doctor",t:()=>"Donate Plasma",s:()=>"Make a plasma donation",e:0,min:18,icon:"coin",fn:donatePlasma},
+ {id:"er",lim:2,grp:"doctor",t:()=>"Emergency Room",s:a=>a>=18?"Visit the emergency room · $1,500+":"Visit the emergency room",e:0,min:0,icon:"cross",fn:er},
+ {id:"optom",lim:1,grp:"doctor",t:()=>"Optometrist",s:()=>"Visit the optometrist",e:0,min:5,icon:"id",fn:optometrist},
+ {id:"therapy",lim:2,grp:"doctor",t:a=>a<18?"School Counselor":"Psychiatrist",s:a=>a<18?"Talk it out":"Visit a shrink · $250",e:0,min:8,icon:"chat",fn:psychiatrist},
+ {id:"specialist",lim:1,grp:"doctor",t:()=>"Specialist",s:()=>"$1,200 · better odds on serious conditions",e:0,min:18,icon:"cross",fn:specialist},
+ {id:"witch",lim:1,grp:"doctor",t:()=>"Witch Doctor",s:()=>"Seek the last resort · $400",e:0,min:18,icon:"mask",fn:witchDoctor},
+ {id:"altdoc",lim:1,grp:"altdoc",rows:()=>[["acu","Acupuncturist","Get acupuncture · $120"],["chiro","Chiropractor","Seek musculoskeletal relief · $90"],["colon","Colon Hydrotherapy","Get your colon cleansed · $200"],["homeo","Homeopathic Doctor","Seek homeopathic medicine · $80"]],e:0,min:18,icon:"leaf",fn:altDoc},
  {id:"plastic",grp:"surgery",rows:()=>Object.entries(SURGERIES).map(([k,x])=>[k,x.name,`${money(x.cost)} · ${Math.round(x.risk*100)}% risk`]),e:10,min:18,icon:"scissors",fn:plastic},
  {id:"rehab",grp:"rehab",rows:()=>Object.entries(C().addict).map(([k,v])=>[k,{nicotine:"Quit Smoking",alcohol:"Quit Drinking",gambling:"Stop Gambling"}[k],`Addiction ${v} · $6,000`]),e:20,min:13,icon:"sun",fn:rehabFor},
  {id:"gamble",grp:"gamble",rows:()=>Object.entries(GAMES).map(([k,g])=>[k,g.name,"Pick a bet"]),bets:true,e:10,min:18,icon:"dice",fn:a=>{const[g,b]=String(a).split("|");return gamble(g,b)}},
  {id:"lottery",grp:"gamble",t:()=>"Lottery Ticket",s:()=>"$10. Long odds.",e:0,min:18,icon:"dice",fn:lottery},
  {id:"pets",grp:"pets",rows:()=>Object.entries(PETS).map(([k,p])=>[k,cap(k),C().age<18?"Ask your parents":money(p.cost)]),e:5,min:5,icon:"paw",fn:adoptPet},
  {id:"shop",grp:"shopping",rows:()=>Object.entries(SHOP).map(([k,x])=>[k,x.name,money(C().age<18?Math.round(x.cost/8):x.cost)]),e:10,min:13,icon:"bag",fn:shop},
- {id:"volunteer",grp:null,t:()=>"Volunteer",s:()=>"Do some good",e:15,min:10,icon:"heart",fn:volunteer},
+ {id:"volunteer",lim:1,grp:null,t:()=>"Volunteer",s:()=>"Do some good",e:15,min:10,icon:"heart",fn:volunteer},
  {id:"sweepstakes",grp:null,t:()=>"Sweepstakes",s:()=>"Free entry, once a year",e:0,min:18,icon:"gift",fn:sweepstakes},
  {id:"adopt",grp:null,t:()=>"Adoption",s:()=>"Adopt a child · $15,000",e:10,min:21,icon:"baby",fn:adoptChild},
  {id:"fertility",grp:null,t:()=>"Fertility",s:()=>"Visit a fertility clinic · $8,000",e:10,min:20,icon:"heart",fn:fertility},

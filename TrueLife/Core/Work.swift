@@ -90,7 +90,8 @@ extension Game {
         let n = p.first, b = p.rel == "boss", charm = c.st.charm
         switch a {
         case "spend":
-            return act(10) { closer(id, ri(4, 9)); add("mood", ri(1, 3)); return R(pickS(["You had lunch with \(n).", "You and \(n) grabbed coffee and talked shop.", "You and \(n) stayed late chatting after the office emptied."])) }
+            if p.spent == c.age { return NO("You already spent time with \(n) this year.") }
+            return act(10) { mutate(id) { $0.spent = c.age }; closer(id, ri(4, 9)); add("mood", ri(1, 3)); return R(pickS(["You had lunch with \(n).", "You and \(n) grabbed coffee and talked shop.", "You and \(n) stayed late chatting after the office emptied."])) }
         case "convo":
             if p.talked == c.age { return NO("You already had a real conversation with \(n) this year.") }
             return act(0) {
@@ -198,7 +199,9 @@ extension Game {
         guard let k = c.car else { return NO("You don't have a car.") }
         if !c.license { return NO("You need a driver's license.") }
         if c.prison != nil { return NO("You're in prison.") }
+        if let e = yrLimit("drive", 2, "gone for drives") { return e }
         return act(5) {
+            yrBump("drive")
             let nm = k.name
             if k.cond < 35 && ch(0.3) {
                 let fee = jsRound(Double(k.value) * 0.03) + 80; c.money -= fee; add("mood", -3)

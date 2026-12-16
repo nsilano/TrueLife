@@ -50,7 +50,7 @@ const propsEquity=()=>(C().props||[]).reduce((s,p)=>s+Math.round(p.value-p.mortg
 const garageValue=()=>(C().garage||[]).reduce((s,g)=>s+g.value,0);
 const upkeepOf=p=>Math.round(p.value*.008+(100-(p.cond??60))*p.value*.0004);
 const rentOf=p=>p.rented===false?0:Math.round(p.value*.055*Math.sqrt(Math.max(5,p.cond)/100));
-const netWorth=()=>{const c=C();return Math.round(c.money+c.invest+homeEquity()+propsEquity()+garageValue()+(c.car?c.car.value-(c.car.loan||0):0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan)};
+const netWorth=()=>{const c=C();return Math.round(c.money+c.invest+homeEquity()+propsEquity()+garageValue()+(c.car?c.car.value-(c.car.loan||0):0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0))};
 const highestDegree=()=>C().ed.degrees.reduce((b,d)=>!b||d.level>=b.level?d:b,null);
 const degLabel=d=>["associate","bachelor","master"].includes(d.id)?`${d.name} in ${d.field}`:d.name;
 const eduLevel=()=>{const c=C(),t=highestDegree();return t?t.level:c.ed.diploma?1:0};
@@ -99,7 +99,7 @@ function blankCharacter(){return{first:"",last:"",g:"male",city:"",born:"",age:0
  orient:"straight",fight:{w:0,l:0,rank:0,skill:0,earn:0},social:{followers:0,posts:0},country:"United States",props:[],garage:[],iq:50,looks:50,learn:0,fit:55,stress:20,karma:50,wealth:"middle",surgery:0,calm:0,glow:0,
  habits:{diet:"normal",exercise:"none",sleep:"normal",smoke:false,drink:"none"},addict:{nicotine:0,alcohol:0,gambling:0},smokeYears:0,heavyYears:0,
  home:{type:"parents",value:0,mortgage:0,pay:0},car:null,license:false,invest:0,skills:{music:0,art:0,coding:0,cooking:0,sports:0,writing:0},
- prison:null,fugitive:false,finance:null,why:null,lic:{},exp:{},loan:0,fresh:0,items:[]}}
+ prison:null,fugitive:false,finance:null,why:null,lic:{},exp:{},loan:0,loans:[],cred:{ok:0,miss:0},fresh:0,items:[]}}
 
 function newLife(first,last,gender,opts){opts=opts||{};
  const keepFav=S&&S.fav;S=freshState();if(keepFav)S.fav=keepFav;
@@ -426,9 +426,11 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
   tuition=Math.round(P.tuition*share);if(tuition)exp.push(["Tuition",tuition])}
  if(c.loan>0){c.loan=Math.round(c.loan*1.05);
   if(!inCollege()&&!c.prison&&a>=18){const pay=Math.min(c.loan,Math.max(1500,Math.round(c.loan*.1)));exp.push(["Student loan payment",pay]);c.loan-=pay}}
+ loanYear(exp);
  if(c.money<0&&a>=18)exp.push(["Debt interest",Math.round(-c.money*.12)]);
  const spent=exp.reduce((s,x)=>s+x[1],0);
  c.money=Math.round(c.money+gross-spent);
+ loanAfterYear();
  if(tuition&&c.money<0){const b=Math.min(-c.money,tuition);c.loan+=b;c.money+=b;write(`You took out a ${money(b)} student loan to cover tuition.`)}
  // Investments
  let ret=0;if(c.invest>0){const r=.07+(rnd()+rnd()+rnd()-1.5)*.28;ret=Math.round(c.invest*r);c.invest=Math.max(0,c.invest+ret)}

@@ -11,6 +11,10 @@ public struct ActivityDef {
     public var icon: String
     public var hidden = false
     public var bets = false
+    /// Yearly soft limit (nil = unlimited). Rows count per option.
+    public var lim: Int? = nil
+    /// Opens another (hidden) group instead of running.
+    public var link: String? = nil
     public var rows: ((Game) -> [(key: String, title: String, sub: String)])? = nil
 }
 
@@ -20,39 +24,46 @@ extension Game {
     public var groups: JSON { T("GRPS") }
 
     public var activities: [ActivityDef] {
-        func A(_ id: String, _ grp: String?, _ t: @escaping (Int) -> String, _ s: @escaping (Int) -> String, _ e: Int, _ min: Int, _ icon: String, hidden: Bool = false) -> ActivityDef {
-            ActivityDef(id: id, grp: grp, title: t, sub: s, energy: e, minAge: min, icon: icon, hidden: hidden)
+        func A(_ id: String, _ grp: String?, _ t: @escaping (Int) -> String, _ s: @escaping (Int) -> String, _ e: Int, _ min: Int, _ icon: String, hidden: Bool = false, lim: Int? = nil, link: String? = nil) -> ActivityDef {
+            ActivityDef(id: id, grp: grp, title: t, sub: s, energy: e, minAge: min, icon: icon, hidden: hidden, lim: lim, link: link)
         }
-        func rows(_ id: String, _ grp: String, _ e: Int, _ min: Int, _ icon: String, bets: Bool = false, _ r: @escaping (Game) -> [(key: String, title: String, sub: String)]) -> ActivityDef {
-            ActivityDef(id: id, grp: grp, title: { _ in id }, sub: { _ in "" }, energy: e, minAge: min, icon: icon, bets: bets, rows: r)
+        func rows(_ id: String, _ grp: String, _ e: Int, _ min: Int, _ icon: String, bets: Bool = false, lim: Int? = nil, _ r: @escaping (Game) -> [(key: String, title: String, sub: String)]) -> ActivityDef {
+            ActivityDef(id: id, grp: grp, title: { _ in id }, sub: { _ in "" }, energy: e, minAge: min, icon: icon, bets: bets, lim: lim, rows: r)
         }
         let adult = { (g: Game) in g.c.age >= 18 }
         return [
-            A("gym", "mindbody", { $0 < 13 ? "Play Outside" : "Work Out" }, { _ in "Fitness and health" }, 20, 3, "run"),
-            A("run", "mindbody", { _ in "Go for a Run" }, { _ in "Fitness, less stress" }, 15, 10, "run"),
-            A("martial", "mindbody", { _ in "Martial Arts" }, { $0 >= 18 ? "$80" : "Learn to fight smart" }, 15, 8, "bolt"),
-            A("meditate", "mindbody", { $0 < 13 ? "Quiet Time" : "Yoga & Meditation" }, { _ in "Lowers stress" }, 10, 6, "leaf"),
-            A("journal", "mindbody", { _ in "Write in a Journal" }, { _ in "Calm and writing skill" }, 5, 10, "pencil"),
-            A("study", "mindbody", { $0 < 13 ? "Read Books" : "Study on Your Own" }, { _ in "Smarts over time" }, 15, 4, "book"),
-            A("rest", "mindbody", { _ in "Take It Easy" }, { _ in "+15 energy, once a year" }, 0, 0, "moon"),
-            rows("salon", "salon", 5, 13, "spark") { g in [("cut", "Haircut", "\(adult(g) ? "$60" : "Free") · fresh look"), ("facial", "Facial", adult(g) ? "$120 · fresh look, calm" : "Free"), ("massage", "Massage", adult(g) ? "$150 · deep relaxation" : "Free"), ("spa", "Spa Day", adult(g) ? "$500 · the works" : "Free")] },
-            rows("vacation", "vacation", 10, 18, "plane") { g in g.T("TRIPS").pairs.map { ($0.0, $0.1["name"].string, Fmt.money($0.1["cost"].int)) } },
-            rows("outdoor", "outdoor", 15, 6, "leaf") { _ in [("hike", "Go Hiking", "Free · fitness and calm"), ("camp", "Go Camping", "$150"), ("fish", "Go Fishing", "$40 · peace and quiet")] },
-            A("goOut", "night", { $0 < 13 ? "Play with Friends" : "Go Out" }, { _ in "Mood, maybe a new friend" }, 15, 4, "party"),
-            A("party", "night", { _ in "Party" }, { _ in "Big fun, some risk" }, 20, 13, "party"),
-            A("movies", "night", { _ in "Movies" }, { _ in "Cheap and cheerful" }, 5, 6, "film"),
-            A("concert", "night", { _ in "Concert" }, { _ in "$80" }, 10, 13, "music"),
-            rows("hobby", "hobbies", 15, 6, "music") { g in g.T("HOBBIES").pairs.map { ($0.0, $0.1["name"].string, "Skill \(g.c.skills[$0.0] ?? 0)") } },
-            A("doctor", "doctor", { _ in "Checkup" }, { $0 >= 18 ? "$150–$300 · treat common conditions" : "Treat common conditions" }, 5, 0, "cross"),
-            A("specialist", "doctor", { _ in "Specialist" }, { _ in "$1,200 · better odds on serious conditions" }, 5, 18, "cross"),
-            A("therapy", "doctor", { $0 < 18 ? "School Counselor" : "Mental Health Clinic" }, { $0 < 18 ? "Talk it out" : "$150 · mood and stress" }, 5, 8, "chat"),
+            A("gym", "mindbody", { $0 < 13 ? "Play Outside" : "Work Out" }, { _ in "Fitness and health" }, 20, 3, "run", lim: 2),
+            A("run", "mindbody", { _ in "Go for a Run" }, { _ in "Fitness, less stress" }, 15, 10, "run", lim: 2),
+            A("martial", "mindbody", { _ in "Martial Arts" }, { $0 >= 18 ? "$80" : "Learn to fight smart" }, 15, 8, "bolt", lim: 2),
+            A("meditate", "mindbody", { $0 < 13 ? "Quiet Time" : "Yoga & Meditation" }, { _ in "Lowers stress" }, 10, 6, "leaf", lim: 2),
+            A("journal", "mindbody", { _ in "Write in a Journal" }, { _ in "Calm and writing skill" }, 5, 10, "pencil", lim: 2),
+            A("study", "mindbody", { $0 < 13 ? "Read Books" : "Study on Your Own" }, { _ in "Smarts over time" }, 15, 4, "book", lim: 2),
+            A("rest", "mindbody", { _ in "Take It Easy" }, { _ in "Calm and mood, once a year" }, 0, 0, "moon"),
+            rows("salon", "salon", 5, 13, "spark", lim: 1) { g in [("cut", "Haircut", "\(adult(g) ? "$60" : "Free") · fresh look"), ("facial", "Facial", adult(g) ? "$120 · fresh look, calm" : "Free"), ("massage", "Massage", adult(g) ? "$150 · deep relaxation" : "Free"), ("spa", "Spa Day", adult(g) ? "$500 · the works" : "Free")] },
+            rows("vacation", "vacation", 10, 18, "plane", lim: 1) { g in g.T("TRIPS").pairs.map { ($0.0, $0.1["name"].string, Fmt.money($0.1["cost"].int)) } },
+            rows("outdoor", "outdoor", 15, 6, "leaf", lim: 1) { _ in [("hike", "Go Hiking", "Free · fitness and calm"), ("camp", "Go Camping", "$150"), ("fish", "Go Fishing", "$40 · peace and quiet")] },
+            A("goOut", "night", { $0 < 13 ? "Play with Friends" : "Go Out" }, { _ in "Mood, maybe a new friend" }, 15, 4, "party", lim: 2),
+            A("party", "night", { _ in "Party" }, { _ in "Big fun, some risk" }, 20, 13, "party", lim: 1),
+            A("movies", "night", { _ in "Movies" }, { _ in "Cheap and cheerful" }, 5, 6, "film", lim: 2),
+            A("concert", "night", { _ in "Concert" }, { _ in "$80" }, 10, 13, "music", lim: 1),
+            rows("hobby", "hobbies", 15, 6, "music", lim: 2) { g in g.T("HOBBIES").pairs.map { ($0.0, $0.1["name"].string, "Skill \(g.c.skills[$0.0] ?? 0)") } },
+            A("altlink", "doctor", { _ in "Alternative Doctor" }, { _ in "Seek alternative medicine" }, 0, 18, "leaf", link: "altdoc"),
+            A("doctor", "doctor", { _ in "Doctor" }, { $0 >= 18 ? "Seek western medicine · $150–$300" : "Seek western medicine" }, 0, 0, "cross", lim: 1),
+            A("blood", "doctor", { _ in "Donate Blood" }, { _ in "Make a blood donation" }, 0, 16, "cross", lim: 2),
+            A("plasma", "doctor", { _ in "Donate Plasma" }, { _ in "Make a plasma donation" }, 0, 18, "coin", lim: 3),
+            A("er", "doctor", { _ in "Emergency Room" }, { $0 >= 18 ? "Visit the emergency room · $1,500+" : "Visit the emergency room" }, 0, 0, "cross", lim: 2),
+            A("optom", "doctor", { _ in "Optometrist" }, { _ in "Visit the optometrist" }, 0, 5, "id", lim: 1),
+            A("therapy", "doctor", { $0 < 18 ? "School Counselor" : "Psychiatrist" }, { $0 < 18 ? "Talk it out" : "Visit a shrink · $250" }, 0, 8, "chat", lim: 2),
+            A("specialist", "doctor", { _ in "Specialist" }, { _ in "$1,200 · better odds on serious conditions" }, 0, 18, "cross", lim: 1),
+            A("witch", "doctor", { _ in "Witch Doctor" }, { _ in "Seek the last resort · $400" }, 0, 18, "mask", lim: 1),
+            rows("altdoc", "altdoc", 0, 18, "leaf", lim: 1) { _ in [("acu", "Acupuncturist", "Get acupuncture · $120"), ("chiro", "Chiropractor", "Seek musculoskeletal relief · $90"), ("colon", "Colon Hydrotherapy", "Get your colon cleansed · $200"), ("homeo", "Homeopathic Doctor", "Seek homeopathic medicine · $80")] },
             rows("plastic", "surgery", 10, 18, "scissors") { g in g.T("SURGERIES").pairs.map { ($0.0, $0.1["name"].string, "\(Fmt.money($0.1["cost"].int)) · \(jsRound($0.1["risk"].double * 100))% risk") } },
             rows("rehab", "rehab", 20, 13, "sun") { g in Addictions.keys.map { ($0, ["nicotine": "Quit Smoking", "alcohol": "Quit Drinking", "gambling": "Stop Gambling"][$0]!, "Addiction \(g.c.addict[$0]) · $6,000") } },
             rows("gamble", "gamble", 10, 18, "dice", bets: true) { g in g.T("GAMES").pairs.map { ($0.0, $0.1["name"].string, "Pick a bet") } },
             A("lottery", "gamble", { _ in "Lottery Ticket" }, { _ in "$10. Long odds." }, 0, 18, "dice"),
             rows("pets", "pets", 5, 5, "paw") { g in g.T("PETS").pairs.map { ($0.0, Fmt.cap($0.0), g.c.age < 18 ? "Ask your parents" : Fmt.money($0.1["cost"].int)) } },
             rows("shop", "shopping", 10, 13, "bag") { g in g.T("SHOP").pairs.map { ($0.0, $0.1["name"].string, Fmt.money(g.c.age < 18 ? jsRound(Double($0.1["cost"].int) / 8) : $0.1["cost"].int)) } },
-            A("volunteer", nil, { _ in "Volunteer" }, { _ in "Do some good" }, 15, 10, "heart"),
+            A("volunteer", nil, { _ in "Volunteer" }, { _ in "Do some good" }, 15, 10, "heart", lim: 1),
             A("sweepstakes", nil, { _ in "Sweepstakes" }, { _ in "Free entry, once a year" }, 0, 18, "gift"),
             A("adopt", nil, { _ in "Adoption" }, { _ in "Adopt a child · $15,000" }, 10, 21, "baby"),
             A("fertility", nil, { _ in "Fertility" }, { _ in "Visit a fertility clinic · $8,000" }, 10, 20, "heart"),
@@ -72,11 +83,13 @@ extension Game {
         if c.age < A.minAge { return NO("You're too young for that.") }
         kick = A.title(c.age) == id ? nil : A.title(c.age); defer { kick = nil }
         let a = arg ?? ""
-        // License exams open a quiz first (no energy used until it is finished).
+        if A.link != nil { return NO("Open it from the menu.") }
+        let lk = A.id + (A.rows != nil && arg != nil ? "|" + a : "")
+        if let m = A.lim, yrCount(lk) >= m { return NO(m == 1 ? "You've already done that this year. Try again next year." : "You've done that enough this year. Try again next year.") }
+        // License exams open a quiz first.
         if arg == nil && ["license", "bar", "pilot", "boating"].contains(id) {
             if !c.alive { return NO("You're no longer with us.") }
             if s.pending != nil { return NO("Decide on the event first.") }
-            if A.energy > 0 && c.st.energy < A.energy { return NO(TIRED) }
             switch id { case "license": return drivingTest(nil); case "bar": return barExam(nil); case "pilot": return pilotLicense(nil); default: return boatingTest(nil) }
         }
         let r = act(A.energy) { () -> Result in
@@ -98,7 +111,13 @@ extension Game {
             case "hobby": return hobby(a)
             case "doctor": return doctor()
             case "specialist": return specialist()
-            case "therapy": return therapy()
+            case "therapy": return psychiatrist()
+            case "blood": return donateBlood()
+            case "plasma": return donatePlasma()
+            case "er": return er()
+            case "optom": return optometrist()
+            case "witch": return witchDoctor()
+            case "altdoc": return altDoc(a)
             case "plastic": return plastic(a)
             case "rehab": return rehabFor(a)
             case "gamble": let p = a.split(separator: "|").map(String.init); return gamble(p.first ?? "", p.count > 1 ? (p[1] == "all" ? nil : Int(p[1])) : nil)
@@ -116,7 +135,7 @@ extension Game {
             default: return NO("Unknown activity.")
             }
         }
-        if r.ok { maybeMeet(id) }
+        if r.ok { if A.lim != nil { yrBump(lk) }; maybeMeet(id) }
         return r
     }
 

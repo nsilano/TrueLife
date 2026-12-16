@@ -46,7 +46,6 @@ extension Game {
         if c.prison != nil { return NO("Not from in here.") }
         if s.pending != nil { return NO("Decide on the event first.") }
         if c.money < 10 { return NO("You need at least $10 to sit down.") }
-        if c.st.energy < 10 { return NO(TIRED) }
         casino = CasinoSession(game: game, name: G["name"].string)
         return R("")
     }
@@ -67,7 +66,7 @@ extension Game {
         guard var cs = casino else { return "Take a seat first." }
         let bet = amount ?? c.money
         if bet < 1 || bet > c.money { return "You don't have that much cash." }
-        if !cs.seated { if c.st.energy < 10 { return TIRED }; add("energy", -10); cs.seated = true }
+        cs.seated = true
         cs.bet = bet; cs.msg = ""; cs.last = 0
         switch cs.game {
         case "blackjack":

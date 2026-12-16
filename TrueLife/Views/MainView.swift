@@ -112,7 +112,6 @@ struct StatsPanel: View {
             StatBarRow(label: "Smarts", value: c.st.smarts)
             StatBarRow(label: "Charm", value: c.st.charm)
             StatBarRow(label: "Fitness", value: c.fit)
-            StatBarRow(label: "Energy", value: c.st.energy, color: Color(hex: 0xA78BFA))
         }.padding(.horizontal, 16).padding(.vertical, 10).background(Theme.statsBackground)
     }
 }

@@ -23,6 +23,8 @@ public struct Person: Codable, Identifiable, Equatable {
     public var met: Int? = nil
     public var talked: Int? = nil
     public var dealt: Int? = nil
+    public var spent: Int? = nil
+    public var played: Int? = nil
 }
 
 // MARK: - Character parts
@@ -134,6 +136,7 @@ public struct GarageItem: Codable, Equatable {
     public var up: Double
     public var fix: Int
     public var dep: Double
+    public var used: Int? = nil
 }
 
 public struct Item: Codable, Equatable {
@@ -190,6 +193,8 @@ public struct YearFlags: Codable, Equatable {
     public var asked: [String] = []
     public var baby = false
     public var rested = false
+    /// Per-activity use counts this year (soft limits instead of energy).
+    public var uses: [String: Int]? = nil
     public var lottery = 0
     public var promo = false
     public var sweeps = false
@@ -258,6 +263,8 @@ public struct Character: Codable, Equatable {
     public var fresh = 0
     public var items: [Item] = []
     public var bankrupt = 0
+    public var loans: [Loan]? = nil
+    public var cred: Cred? = nil
 }
 
 // MARK: - Log
@@ -340,6 +347,7 @@ public struct State: Codable, Equatable {
     public var seen: [String: Bool] = [:]
     public var lastAge: [String: Int] = [:]
     public var friendsMade = 0
+    public var nextLoan: Int? = nil
     public var jobsHeld = 0
     public var peak = 0
     public var peakNet = 0
@@ -379,6 +387,8 @@ public struct Result: Equatable {
     public var exam: Exam? = nil
     /// Set when the action wants a confirmation prompt first (costs money / a choice).
     public var ask: PurchaseInfo? = nil
+    /// Set when the bank is ready to quote a loan (opens the borrow popup).
+    public var loan: LoanDraft? = nil
     public static func no(_ m: String) -> Result { Result(m: m, ok: false) }
 }
 

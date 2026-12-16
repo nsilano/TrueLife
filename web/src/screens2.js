@@ -130,6 +130,15 @@ function amenitiesScreen(ref){const p=propOf(ref);if(!p)return{title:"Amenities"
  return{title:"Amenities",html:(p.amen||[]).map(id=>{const a=AMEN.find(x=>x.id===id),used=p.used&&p.used[id]===C().age;return li({a:"useamen",x:ref+"|"+id,icon:"star",title:a.name,sub:used?"Enjoyed this year":"Enjoy it",tag:used?null:energyTag(5),off:used})}).join("")||card(null,`<div class="muted">No amenities yet. Try Upgrade.</div>`)}}
 function giftpropScreen(ref){const p=propOf(ref);if(!p)return{title:"Gift",html:""};const L=alive().filter(q=>q.rel!=="pet"&&q.age>=18);
  return{title:"Gift",html:L.length?L.map(q=>li({a:"giftprop",x:ref+"|"+q.id,icon:"gift",title:nameOf(q),sub:relLabel(q)})).join(""):card(null,`<div class="muted">There's nobody old enough to give it to.</div>`)}}
+function loansScreen(){const c=C(),sc=creditScore(),L=loanList();
+ let h=card("Credit score",`<div style="display:flex;align-items:baseline;gap:10px"><span style="font:800 40px 'Baloo 2'">${sc}</span><span class="muted">${creditWord(sc)}</span></div>`+statRow("Score",Math.round((sc-300)/5.5))
+  +`<div class="muted" style="font-size:13px">Built from your age, net worth, debts and payment history. Missed payments and a criminal record hurt it.</div>`)
+  +card("Borrowing power",il("Limit",money(loanLimit()))+il("Borrowed",money(loanTotal()),loanTotal()?"var(--coral)":"")+il("Available",money(loanAvail()),"var(--green)")+`<div class="muted" style="font-size:13px">Your limit grows with your income and net worth and a better credit score.</div>`);
+ h+=li({a:"loansopen",icon:"coin",title:"Borrow Money",sub:c.age<18?"You must be 18":sc<560?"Credit too low right now":"Apply for a loan",off:c.age<18,nav:true});
+ if(L.length)h+=sec("Your loans")+L.map((l,i)=>li({a:"loanpay",x:i,nav:true,icon:"wallet",title:l.name,sub:`${money(l.bal)} left · ${(l.rate*100).toFixed(1)}% · ${money(l.pay)}/yr · ${l.left} yr left`})).join("");
+ if(c.loan>0)h+=sec("Student loans")+li({a:"go",x:"finances",nav:true,icon:"cap",title:"Student loans",sub:`${money(c.loan)} · manage in Finances`});
+ return{title:"Loans",html:h}}
+Object.assign(SCREENS,{loans:loansScreen});
 Object.assign(SCREENS,{property:propertyScreen,propinfo:propinfoScreen,amenities:amenitiesScreen,giftprop:giftpropScreen});
 Object.assign(SCREENS,{relocate:relocateScreen,fight:fightScreen,special:specialScreen,spec:specScreen,social:socialScreen,fast:fastScreen,shopping:shoppingScreen,store:storeScreen,listing:listingScreen,properties:propertiesScreen,buycar:buycarScreen,garage:garageScreen,assets:assetsScreen,fields:fieldsScreen,jobs:jobsScreen,ptjobs:ptjobsScreen,recruiter:recruiterScreen,military:militaryScreen,gigs:gigsScreen});
 Object.assign(H,{
@@ -152,12 +161,12 @@ function renderDev(){let el=document.getElementById("dev");const app=$("app");
   <div class="dvr"><input id="devage" type="number" inputmode="numeric" placeholder="Age" min="1" max="120"><button class="dv" data-a="dev" data-x="agein">Go</button></div>
   <label class="dvc"><input type="checkbox" id="devsafe" ${dev.safe?"checked":""}> Stay healthy on the way (no dying)</label>
   <div class="dvm">Events on the way are auto-answered with the first available choice.</div>
-  <h5>Quick fixes</h5><div class="dvg">${btn("dev","stats","Max stats")}${btn("dev","energy","Refill energy")}${btn("dev","license","Get license")}${btn("dev","diploma","Diploma")}${btn("dev","record","Clear record")}${btn("dev","event","Dismiss event")}</div>`}
+  <h5>Quick fixes</h5><div class="dvg">${btn("dev","stats","Max stats")}${btn("dev","license","Get license")}${btn("dev","diploma","Diploma")}${btn("dev","record","Clear record")}${btn("dev","event","Dismiss event")}</div>`}
 Object.assign(H,{devtoggle:()=>{dev.open=!dev.open;renderDev()},
  dev:x=>{const[k,v]=split(x);let r;const cb=document.getElementById("devsafe");if(cb)dev.safe=cb.checked;
   if(k==="money")r=devMoney(+v);else if(k==="moneyin")r=devMoney(+document.getElementById("devmoney").value);else if(k==="setmoney")r=devSetMoney(document.getElementById("devmoney").value);
   else if(k==="age")r=devJump(+v,dev.safe);else if(k==="agein")r=devJump(+document.getElementById("devage").value,dev.safe);
-  else if(k==="stats")r=devMaxStats();else if(k==="energy")r=devEnergy();else if(k==="license")r=devLicense();else if(k==="diploma")r=devDiploma();else if(k==="record")r=devClearRecord();else if(k==="event")r=devClearEvent();
+  else if(k==="stats")r=devMaxStats();else if(k==="license")r=devLicense();else if(k==="diploma")r=devDiploma();else if(k==="record")r=devClearRecord();else if(k==="event")r=devClearEvent();
   if(!r)return;ui.out=null;ui.modal=null;save();renderMain();renderDev();const s=document.querySelector("#dev .dvs");if(s){const m=document.createElement("div");m.className="dvm "+(r.ok?"ok":"no");m.textContent=r.m;s.after(m)}}});
 {const _rm=renderMain;renderMain=function(){_rm.apply(this,arguments);renderDev()}}
 // ----- Job menu, coworkers, vehicle menu -----

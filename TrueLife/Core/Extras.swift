@@ -19,7 +19,6 @@ extension Game {
         if c.prison != nil { return NO("Not from in here.") }
         if c.age < g["min"].int { return NO("You're too young for that gig.") }
         if c.yr.gigs >= GIGS_PER_YEAR { return NO("You've done enough gigs this year. Time to rest.") }
-        if c.st.energy < 8 { return NO(TIRED) }
         kick = g["name"].string; defer { kick = nil }
         return act(8) {
             c.yr.gigs += 1
@@ -73,7 +72,9 @@ extension Game {
         if let s = fightStop(), c.age >= 16, c.age <= 46, c.st.health >= 40 { return NO(s) }
         if c.age < 16 { return NO("You must be 16.") }
         if c.age >= 18 && c.money < 40 { return NO("A session at the fight gym costs $40.") }
+        if let e = yrLimit("trainf", 2, "trained") { return e }
         return act(15) {
+            yrBump("trainf")
             if c.age >= 18 { c.money -= 40 }
             c.fight.skill = min(100, c.fight.skill + ri(3, 6)); add("fitness", ri(1, 3)); calm(3)
             if ch(0.04) { add("health", -4); return R("You rolled your ankle sparring. Training continues, but slower.") }
@@ -85,7 +86,6 @@ extension Game {
         if t < 0 || t >= Game.tiers.count { return NO("Pick a match.") }
         if c.yr.fights >= 3 { return NO("You've fought enough this year. Let your body heal.") }
         let p = fightOdds(t)
-        if c.st.energy < 25 { return NO(TIRED) }
         return act(25) {
             c.yr.fights += 1
             let g = ch(0.9) ? "male" : "female"

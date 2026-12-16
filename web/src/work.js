@@ -34,7 +34,7 @@ function workInteract(a,id){const c=C(),j=c.job,p=person(id);
  if(!j||!isTeam(p)||!teamOf().includes(p))return R("They're not around anymore.",false);if(!workActions(p).includes(a))return R("You can't do that.",false);
  const n=p.first,b=p.rel==="boss",him=hisher(p),charm=c.st.charm;
  switch(a){
- case"spend":return act(10,()=>{closer(id,ri(4,9));add("mood",ri(1,3));return R(pick([`You had lunch with ${n}.`,`You and ${n} grabbed coffee and talked shop.`,`You and ${n} stayed late chatting after the office emptied.`]))});
+ case"spend":if(p.spent===c.age)return R(`You already spent time with ${n} this year.`,false);return act(10,()=>{p.spent=c.age;closer(id,ri(4,9));add("mood",ri(1,3));return R(pick([`You had lunch with ${n}.`,`You and ${n} grabbed coffee and talked shop.`,`You and ${n} stayed late chatting after the office emptied.`]))});
  case"convo":if(p.talked===c.age)return R(`You already had a real conversation with ${n} this year.`,false);
   return act(0,()=>{p.talked=c.age;const good=ch(.55+(charm-50)/200+(p.close-50)/250);closer(id,good?ri(3,7):-ri(1,4));
    return R(good?`You and ${n} had a great chat by the water cooler.`:`You tried to chat with ${n}, but ${him==="him"?"he":"she"} kept staring at ${him==="him"?"his":"her"} screen.`)});
@@ -78,7 +78,7 @@ const carAge=k=>(k.yrs0||0)+(C().age-(k.bought==null?C().age:k.bought));
 const carOwed=k=>k.loan||0;
 const carRepairCost=k=>Math.round(k.value*.08)+200,carMaintCost=k=>Math.round(k.value*.03)+120;
 function needCar(){const c=C();return c.car?null:R("You don't have a car.",false)}
-function driveCar(){const c=C(),e=needCar();if(e)return e;if(!c.license)return R("You need a driver's license.",false);if(c.prison)return R("You're in prison.",false);const k=c.car;
+function driveCar(){const c=C(),e=needCar();if(e)return e;{const L=yrLimit("drive",2,"gone for a long drive");if(L)return L}if(!c.license)return R("You need a driver's license.",false);if(c.prison)return R("You're in prison.",false);const k=c.car;
  return act(5,()=>{const nm=carInfo(k).name;
   if(k.cond<35&&ch(.3)){const fee=Math.round(k.value*.03)+80;c.money-=fee;add("mood",-3);return R(`Your ${nm} broke down on the highway. The tow cost ${money(fee)}.`)}
   if(ch(.05+(100-k.cond)/1500+(c.habits.drink==="heavy"?.05:0))){k.cond=Math.max(5,k.cond-ri(20,40));k.value=Math.round(k.value*.85);add("health",-ri(4,12));add("mood",-6);return R(`You got into a fender bender in your ${nm}. You're shaken, and so is the car.`)}

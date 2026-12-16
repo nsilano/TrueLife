@@ -35,7 +35,9 @@ extension Game {
         func setP(_ f: (inout Person) -> Void) { if let i = c.people.firstIndex(where: { $0.id == id }) { f(&c.people[i]) } }
         switch a {
         case "spend":
+            if p.spent == c.age { return NO("You already spent time with \(n) this year.") }
             return act(10) {
+                setP { $0.spent = c.age }
                 closer(id, ri(4, 10)); add("mood", ri(1, 3)); calm(3)
                 if c.prison != nil { return R("\(n) came to visit you in prison.") }
                 let L: [String]
@@ -103,7 +105,8 @@ extension Game {
                 return R("You broke up with \(n).")
             }
         case "play":
-            return act(5) { closer(id, ri(5, 10)); add("mood", ri(2, 4)); calm(5); return R(pickS(["You played fetch with \(n) for an hour.", "\(n) curled up on your lap.", "You took \(n) on a long walk."])) }
+            if p.played == c.age { return NO("You already played with \(n) this year.") }
+            return act(5) { setP { $0.played = c.age }; closer(id, ri(5, 10)); add("mood", ri(2, 4)); calm(5); return R(pickS(["You played fetch with \(n) for an hour.", "\(n) curled up on your lap.", "You took \(n) on a long walk."])) }
         default: // vet
             if c.age >= 18 && c.money < 200 { return NO("A vet visit costs $200.") }
             return act(0) {

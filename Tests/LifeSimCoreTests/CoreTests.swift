@@ -217,7 +217,6 @@ final class CoreTests: XCTestCase {
             XCTAssertEqual(g.casino?.hands, 1)
             g.casinoLeave(); XCTAssertNil(g.casino)
         }
-        XCTAssertEqual(g.c.st.energy, 60)   // 10 per sitting
         XCTAssertEqual(Game.handTotal([1, 13]), 21); XCTAssertEqual(Game.handTotal([1, 1, 9]), 21); XCTAssertEqual(Game.handTotal([10, 6, 9]), 25)
         g.c.money = 5
         XCTAssertFalse(g.casinoOpen("blackjack").ok)
@@ -307,5 +306,43 @@ final class CoreTests: XCTestCase {
         let avg = total / 150
         print("fuzz average age", avg)
         XCTAssertGreaterThan(avg, 55)
+    }
+
+    func testLoansAndCredit() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        g.c.age = 35; g.c.money = 20000; g.s.pending = nil
+        g.c.job = Job(id: "t", titles: ["Analyst"], partTime: false, salary: 60000, emp: "Acme", sector: "office")
+        let sc = g.creditScore
+        XCTAssertTrue(sc >= 560 && sc <= 850)
+        let lim = g.loanLimit
+        XCTAssertTrue(lim > 5000 && lim < 60000, "limit \(lim)")
+        XCTAssertTrue(g.loanQuote(5000, 3).rate >= 0.06)
+        XCTAssertFalse(g.takeLoan(lim + 1000, 3).ok)
+        let m0 = g.c.money, nw0 = g.netWorth
+        XCTAssertTrue(g.takeLoan(5000, 3).ok)
+        XCTAssertEqual(g.c.money, m0 + 5000); XCTAssertEqual(g.netWorth, nw0)
+        XCTAssertTrue(g.loanAvail < lim)
+        let bal = g.loanList[0].bal
+        XCTAssertTrue(g.loanPayoffAsk(0).ask != nil)
+        XCTAssertTrue(g.loanPayoff("half|0").ok); XCTAssertTrue(g.loanList[0].bal < bal)
+        XCTAssertTrue(g.loanPayoff("all|0").ok); XCTAssertTrue(g.loanList.isEmpty)
+        g.c.age = 17; XCTAssertFalse(g.loanAsk().ok)
+        g.c.age = 35; g.c.record = 4; g.c.cred = Cred(ok: 0, miss: 3); g.c.money = -50000
+        XCTAssertFalse(g.loanAsk().ok)
+    }
+
+    func testDoctorsAndYearlyLimits() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        g.c.age = 30; g.c.money = 100000; g.s.pending = nil; g.c.st.energy = 0
+        XCTAssertTrue(g.runActivity("blood").ok); XCTAssertTrue(g.runActivity("blood").ok)
+        XCTAssertFalse(g.runActivity("blood").ok)
+        XCTAssertTrue(g.runActivity("altdoc", "acu").ok); XCTAssertFalse(g.runActivity("altdoc", "acu").ok)
+        XCTAssertTrue(g.runActivity("altdoc", "chiro").ok)
+        XCTAssertTrue(g.runActivity("er").ok); XCTAssertTrue(g.runActivity("witch").ok); XCTAssertTrue(g.runActivity("optom").ok)
+        XCTAssertTrue(g.runActivity("gym").ok); XCTAssertTrue(g.runActivity("gym").ok); XCTAssertFalse(g.runActivity("gym").ok)
+        g.ageUp(); g.s.pending = nil; g.c.money = 100000
+        XCTAssertTrue(g.runActivity("blood").ok)   // limits reset each year
     }
 }

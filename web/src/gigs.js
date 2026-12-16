@@ -21,7 +21,7 @@ function gigMiss(g){const c=C();const m=[];
  if(g.skill&&c.skills[g.skill[0]]<g.skill[1])m.push(`${HOBBIES[g.skill[0]].name} skill ${g.skill[1]}+`);if(g.car&&!c.car)m.push("A car");return m}
 const GIGS_PER_YEAR=8;
 function doGig(id){const g=GIGS.find(x=>x.id===id),c=C();if(!g)return R("Pick a gig.",false);if(c.prison)return R("Not from in here.",false);if(c.age<g.min)return R("You're too young for that gig.",false);
- if((c.yr.gigs||0)>=GIGS_PER_YEAR)return R("You've done enough gigs this year. Time to rest.",false);if(c.st.energy<8)return R(TIRED,false);
+ if((c.yr.gigs||0)>=GIGS_PER_YEAR)return R("You've done enough gigs this year. Time to rest.",false);
  KICK=g.name;try{return act(8,()=>{c.yr.gigs=(c.yr.gigs||0)+1;
   const miss=gigMiss(g);if(miss.length){add("mood",-2);return R(pick(GIG_NO),true,{kicker:g.name,title:"No luck",tone:"no",body:pick(GIG_NO)+`\n\nYou were missing: ${miss.join(", ")}.`,bars:[],money:0})}
   const stat=g.smarts?c.st.smarts:g.charm?c.st.charm:g.fit?c.fit:g.skill?c.skills[g.skill[0]]:50;

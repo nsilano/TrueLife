@@ -523,7 +523,7 @@ const propsEquity=()=>(C().props||[]).reduce((s,p)=>s+Math.round(p.value-p.mortg
 const garageValue=()=>(C().garage||[]).reduce((s,g)=>s+g.value,0);
 const upkeepOf=p=>Math.round(p.value*.008+(100-(p.cond??60))*p.value*.0004);
 const rentOf=p=>p.rented===false?0:Math.round(p.value*.055*Math.sqrt(Math.max(5,p.cond)/100));
-const netWorth=()=>{const c=C();return Math.round(c.money+c.invest+homeEquity()+propsEquity()+garageValue()+(c.car?c.car.value-(c.car.loan||0):0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan)};
+const netWorth=()=>{const c=C();return Math.round(c.money+c.invest+homeEquity()+propsEquity()+garageValue()+(c.car?c.car.value-(c.car.loan||0):0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0))};
 const highestDegree=()=>C().ed.degrees.reduce((b,d)=>!b||d.level>=b.level?d:b,null);
 const degLabel=d=>["associate","bachelor","master"].includes(d.id)?`${d.name} in ${d.field}`:d.name;
 const eduLevel=()=>{const c=C(),t=highestDegree();return t?t.level:c.ed.diploma?1:0};
@@ -572,7 +572,7 @@ function blankCharacter(){return{first:"",last:"",g:"male",city:"",born:"",age:0
  orient:"straight",fight:{w:0,l:0,rank:0,skill:0,earn:0},social:{followers:0,posts:0},country:"United States",props:[],garage:[],iq:50,looks:50,learn:0,fit:55,stress:20,karma:50,wealth:"middle",surgery:0,calm:0,glow:0,
  habits:{diet:"normal",exercise:"none",sleep:"normal",smoke:false,drink:"none"},addict:{nicotine:0,alcohol:0,gambling:0},smokeYears:0,heavyYears:0,
  home:{type:"parents",value:0,mortgage:0,pay:0},car:null,license:false,invest:0,skills:{music:0,art:0,coding:0,cooking:0,sports:0,writing:0},
- prison:null,fugitive:false,finance:null,why:null,lic:{},exp:{},loan:0,fresh:0,items:[]}}
+ prison:null,fugitive:false,finance:null,why:null,lic:{},exp:{},loan:0,loans:[],cred:{ok:0,miss:0},fresh:0,items:[]}}
 
 function newLife(first,last,gender,opts){opts=opts||{};
  const keepFav=S&&S.fav;S=freshState();if(keepFav)S.fav=keepFav;
@@ -899,9 +899,11 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
   tuition=Math.round(P.tuition*share);if(tuition)exp.push(["Tuition",tuition])}
  if(c.loan>0){c.loan=Math.round(c.loan*1.05);
   if(!inCollege()&&!c.prison&&a>=18){const pay=Math.min(c.loan,Math.max(1500,Math.round(c.loan*.1)));exp.push(["Student loan payment",pay]);c.loan-=pay}}
+ loanYear(exp);
  if(c.money<0&&a>=18)exp.push(["Debt interest",Math.round(-c.money*.12)]);
  const spent=exp.reduce((s,x)=>s+x[1],0);
  c.money=Math.round(c.money+gross-spent);
+ loanAfterYear();
  if(tuition&&c.money<0){const b=Math.min(-c.money,tuition);c.loan+=b;c.money+=b;write(`You took out a ${money(b)} student loan to cover tuition.`)}
  // Investments
  let ret=0;if(c.invest>0){const r=.07+(rnd()+rnd()+rnd()-1.5)*.28;ret=Math.round(c.invest*r);c.invest=Math.max(0,c.invest+ret)}
@@ -1073,12 +1075,15 @@ function outcomeModal(r,before,kick){const a=C(),L=[];
  const score=L.reduce((s,x)=>s+(x.inv?-x.d:x.d),0),m=Math.round(a.money-before.money);
  const tone=score>1?"yes":score<-1?"no":"";
  return{kicker:kick||null,title:tone==="yes"?pick(POS):tone==="no"?pick(NEG):(kick||"Done"),body:r.m,tone,bars:L.slice(0,3),money:m||0}}
+// Yearly soft limits ("you've done enough of that this year"): replaces the old energy system.
+function yrCount(key){const c=C();return((c.yr.uses=c.yr.uses||{})[key])||0}
+function yrBump(key){const c=C();c.yr.uses=c.yr.uses||{};c.yr.uses[key]=(c.yr.uses[key]||0)+1}
+function yrLimit(key,max,what){if(yrCount(key)>=max)return R(max===1?`You've already ${what||"done that"} this year. Try again next year.`:`You've done that enough this year. Try again next year.`,false);yrBump(key);return null}
 function act(energy,fn){const c=C();
  if(!c.alive)return R("You're no longer with us.",false);
  if(S.pending)return R("Decide on the event first.",false);
- if(energy&&c.st.energy<energy)return R(TIRED,false);
  const before=clone(c);const r=fn();
- if(r.ok){if(energy)add("energy",-energy);write(r.m,diff(before,C()));S.peak=Math.max(S.peak,C().money);
+ if(r.ok){write(r.m,diff(before,C()));S.peak=Math.max(S.peak,C().money);
   if(!r.modal&&!QUIET){r.modal=outcomeModal(r,before,KICK);if(r.title)r.modal.title=r.title;if(r.tone!==undefined)r.modal.tone=r.tone}}
  return r}
 const glow=n=>{C().glow=Math.min(15,C().glow+n)};
@@ -1096,7 +1101,7 @@ function run(){const c=C();if(c.st.health<30)return R("You're not well enough to
  return R(pick(["You went for a long run at sunrise.","You ran five miles without stopping.","You jogged around the park listening to podcasts."]))}
 function meditate(){calm(ri(10,16));glow(2);add("mood",ri(1,3));return R(pick(["You meditated for an hour and felt your shoulders drop.","You went to a yoga class and stretched out the stress.","You sat quietly by the water and cleared your head."]))}
 function rest(){const c=C();if(c.yr.rested)return R("You've already taken it easy this year.",false);c.yr.rested=true;
- add("energy",15);calm(6);return R("You took a lazy weekend off. No plans, no alarms.")}
+ calm(6);add("mood",ri(1,3));return R("You took a lazy weekend off. No plans, no alarms.")}
 function doctor(){const c=C();
  if(c.age>=18){const cost=ri(150,300);if(c.money<cost)return R("You can't afford a doctor visit (about $300).",false);c.money-=cost}
  add("health",ri(2,5));const cured=[],still=[];
@@ -1263,7 +1268,7 @@ function prisonAct(k){const c=C();if(!c.prison)return R("You're not in prison.",
 function surrender(){const c=C();if(!c.fugitive)return R("You're not on the run.",false);c.fugitive=false;sendToPrison(ri(3,6),"escaping prison");return R("You turned yourself in.")}
 
 // ----- School & work -----
-function studyHard(){if(!inSchool()&&!inCollege())return R("You're not in school.",false);
+function studyHard(){if(!inSchool()&&!inCollege())return R("You're not in school.",false);{const L=yrLimit("studyHard",2);if(L)return L}
  return act(15,()=>{C().ed.grades=clamp(C().ed.grades+ri(6,12));C().learn=Math.min(40,C().learn+1);add("stress",4);return R(pick(["You studied hard and aced a test.","You turned in every assignment on time.","You stayed after class for extra help."]))})}
 function study(){const c=C(),a=c.age;c.learn=Math.min(40,c.learn+ri(1,2));add("smarts",ri(0,2));const sch=inSchool()||inCollege();if(sch)c.ed.grades=clamp(c.ed.grades+ri(2,6));
  return R(pick(a<13?["You read a whole chapter book by yourself.","You practiced your times tables.","You read about dinosaurs for hours."]:sch?["You hit the books hard.","You studied at the library until closing.","You made flashcards for everything."]:["You took an online course.","You read a thick book on history.","You learned some basics of a new language."]))}
@@ -1276,7 +1281,7 @@ function dropOut(){const e=C().ed;if(e.stage==="high"&&C().age<16)return R("You 
  return act(0,()=>{const col=e.stage==="college";e.stage="finished";e.program=null;e.dropped=true;return R(col?"You dropped out of college.":"You dropped out of high school.")})}
 function exam(){const c=C();if(c.age<18||c.ed.diploma||inSchool())return R("You can't take the exam right now.",false);if(c.money<200)return R("The exam costs $200.",false);
  return act(15,()=>{c.money-=200;if(ch(.25+c.st.smarts/120)){c.ed.diploma=true;add("mood",6);return R("You passed the high school equivalency exam!")}add("mood",-4);return R("You failed the high school equivalency exam.")})}
-function workHarder(){if(!C().job)return R("You don't have a job.",false);
+function workHarder(){{const L=yrLimit("harder",2);if(L)return L}if(!C().job)return R("You don't have a job.",false);
  return act(15,()=>{C().job.perf=clamp(C().job.perf+ri(6,12));add("stress",5);return R(pick(["You stayed late and impressed your boss.","You took on an extra project at work.","You were the first one in every morning."]))})}
 function promo(bonus){const j=C().job;if(!j)return R("You don't have a job.",false);if(!canPromote(j))return R("You're already at the top here.",false);if(j.asked)return R("You already asked this year.",false);
  return act(0,()=>{j.asked=true;const p=(j.perf>=60?.2+(j.perf-60)/80+j.yal*.05:.04)+(bonus||0);
@@ -1337,7 +1342,7 @@ function interact(a,id){const p=person(id);if(isTeam(p)){KICK=p.first;try{return
 function interact2(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They're not around anymore.",false);if(!personActions(p).includes(a))return R("You can't do that.",false);
  const n=p.first,kid=c.age<13;
  switch(a){
- case"spend":return act(10,()=>{closer(id,ri(4,10));add("mood",ri(1,3));calm(3);
+ case"spend":if(p.spent===c.age)return R(`You already spent time with ${n} this year.`,false);return act(10,()=>{p.spent=c.age;closer(id,ri(4,10));add("mood",ri(1,3));calm(3);
   if(c.prison)return R(`${n} came to visit you in prison.`);
   const L=(p.rel==="mother"||p.rel==="father")?(kid?[`You baked cookies with ${n}.`,`${n} read you a bedtime story.`,`You went to the zoo with ${n}.`]:[`You had a long dinner with ${n}.`,`You helped ${n} with chores around the house.`,`You watched an old movie with ${n}.`])
    :isRomantic(p.rel)?[`You and ${n} went on a picnic.`,`You had a cozy movie night with ${n}.`,`You and ${n} took a weekend trip.`]
@@ -1365,12 +1370,12 @@ function interact2(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They
  case"breakup":return act(0,()=>{c.people=c.people.filter(x=>x.id!==id);add("mood",p.rel==="spouse"?-12:-6);add("stress",10);
   if(p.rel==="spouse"){const half=Math.max(0,tr((c.money+c.invest)/2));const fromInv=Math.min(c.invest,half);c.invest-=fromInv;c.money-=half-fromInv;return R(`You divorced ${n}.`+(half>0?` They got ${money(half)} in the settlement.`:""))}
   return R(`You broke up with ${n}.`)});
- case"play":return act(5,()=>{closer(id,ri(5,10));add("mood",ri(2,4));calm(5);return R(pick([`You played fetch with ${n} for an hour.`,`${n} curled up on your lap.`,`You took ${n} on a long walk.`]))});
+ case"play":if(p.played===c.age)return R(`You already played with ${n} this year.`,false);return act(5,()=>{p.played=c.age;closer(id,ri(5,10));add("mood",ri(2,4));calm(5);return R(pick([`You played fetch with ${n} for an hour.`,`${n} curled up on your lap.`,`You took ${n} on a long walk.`]))});
  case"vet":if(c.age>=18&&c.money<200)return R("A vet visit costs $200.",false);
   return act(0,()=>{if(c.age>=18)c.money-=200;p.life+=ch(.5)?1:0;closer(id,2);return R(`You took ${n} to the vet. They're in good shape.`)});}}
-function runAct(id,arg){const A=ACTS.find(x=>x.id===id);if(!A)return R("Unknown activity.",false);const c=C();
+function runAct(id,arg){const A=ACTS.find(x=>x.id===id);if(!A||!A.fn)return R("Unknown activity.",false);const c=C();
  if(c.prison)return R("You can't do that from prison.",false);if(c.age<A.min)return R("You're too young for that.",false);
- KICK=A.t?A.t(c.age):null;try{if(A.exam&&arg===undefined){if(!c.alive)return R("You're no longer with us.",false);if(S.pending)return R("Decide on the event first.",false);if(A.e&&c.st.energy<A.e)return R(TIRED,false);return A.fn()}const r=act(A.e,()=>A.fn(arg));if(r.ok)maybeMeet(A.id);return r}finally{KICK=null}}
+ KICK=A.t?A.t(c.age):null;const lk=A.id+(arg&&A.rows?"|"+arg:"");try{if(A.lim&&yrCount(lk)>=A.lim)return R(A.lim===1?"You've already done that this year. Try again next year.":"You've done that enough this year. Try again next year.",false);if(A.exam&&arg===undefined){if(!c.alive)return R("You're no longer with us.",false);if(S.pending)return R("Decide on the event first.",false);return A.fn()}const r=act(A.e,()=>A.fn(arg));if(r.ok){maybeMeet(A.id);if(A.lim)yrBump(lk)}return r}finally{KICK=null}}
 function lifestyleAct(k,v){QUIET=true;try{return act(0,()=>setHabit(k,v))}finally{QUIET=false}}
 function moneyAct(fn,...args){return act(0,()=>fn(...args))}
 function crimeAct(id){const K=CRIMES.find(x=>x.id===id);return act(K&&K.years[1]>=4?20:10,()=>crime(id))}
@@ -1566,6 +1571,32 @@ function outdoor(kind){const c=C();const O={hike:["You hiked a mountain trail an
  add("fitness",ri(O[2][0],O[2][1]));calm(O[3]);add("mood",O[4]);
  if(kind==="hike"&&ch(.03)){add("health",-3);return R("You twisted your ankle on the way down, but it was a good hike.")}
  return R(O[0])}
+// ----- Doctor visits (BitLife-style list). Each is limited per year instead of costing energy. -----
+const payFor=(cost,what)=>{const c=C();if(c.age<18)return null;if(c.money<cost)return R(`${what} costs ${money(cost)}.`,false);c.money-=cost;return null};
+function er(){const c=C(),cost=ri(1500,6000);const e=payFor(cost,"The emergency room");if(e)return e;add("health",ri(8,15));add("stress",4);
+ const cured=[];c.conds=c.conds.filter(id=>{const k=CONDS[id];if(ch(Math.min(.9,k.dc+.35))){cured.push(k.name.toLowerCase());return false}return true});
+ return R((c.age<18?"You spent hours in the emergency room.":`You spent hours in the waiting room and were billed ${money(cost)}.`)+(cured.length?` They treated your ${list(cured)}.`:" They patched you up and sent you home."))}
+function optometrist(){const c=C();const e=payFor(120,"An eye exam");if(e)return e;add("mood",2);
+ return R(ch(.3)?"Your eyes were slightly worse than last time. You picked out a stylish new pair of glasses.":pick(["The optometrist said your eyes are in great shape. Better than 20/20, even.","You read the little letters, looked at the puff of air, and left with a free pamphlet."]))}
+function donateBlood(){const c=C();if(c.age<16)return R("You must be 16 to donate.",false);add("health",-1);add("karma",4);add("mood",3);return R(pick(["You donated blood and got a free cookie and a sticker.","You gave blood. A nurse said you saved up to three lives.","You rolled up your sleeve, looked away and donated a pint of blood."]))}
+function donatePlasma(){const c=C();if(c.age<18)return R("You must be 18 to donate plasma.",false);const pay=ri(40,70);c.money+=pay;add("health",-2);add("karma",2);return R(`You sat in a donation chair for two hours and were paid ${money(pay)}.`)}
+function psychiatrist(){const c=C(),cost=c.age<18?0:250;const e=payFor(cost,"A psychiatrist visit");if(e)return e;calm(14);add("mood",ri(3,8));
+ let m=c.age<18?"You talked things through with the school counselor.":"You laid on a couch and talked about your childhood for an hour.";
+ for(const id of["depression","anxiety"])if(hasCond(id)&&ch(.35)){c.conds=c.conds.filter(x=>x!==id);m+=` Your ${CONDS[id].name.toLowerCase()} is finally lifting.`}
+ if(c.addict.alcohol>40||c.addict.gambling>40)m+=" You talked about your habits.";return R(m)}
+function witchDoctor(){const c=C();const e=payFor(400,"The witch doctor");if(e)return e;const x=rnd();
+ if(x<.25&&c.conds.length){const id=pick(c.conds);c.conds=c.conds.filter(y=>y!==id);add("mood",4);return R(`The witch doctor shook some bones, chanted for ten minutes and declared your ${CONDS[id].name.toLowerCase()} gone. It actually worked!`)}
+ if(x<.5){add("mood",6);return R("You drank something green and bubbling. You feel strangely lighter. You will never know why.")}
+ if(x<.75)return R("The witch doctor kept your money and handed you a jar of mystery sludge. Nothing happened.");
+ if(x<.9){add("health",-6);return R("The sludge was not for drinking. You spent the night regretting it.")}
+ add("mood",-3);return R("The witch doctor looked at your palm, gasped, and refused to tell you what he saw.")}
+function altDoc(kind){const c=C(),A={acu:["Acupuncturist",120],chiro:["Chiropractor",90],colon:["Colon hydrotherapy",200],homeo:["Homeopathic doctor",80]}[kind];if(!A)return R("Pick a treatment.",false);
+ if(c.age<18)return R("You must be 18.",false);const e=payFor(A[1],A[0]);if(e)return e;
+ if(kind==="acu"){calm(10);if(ch(.08)){add("health",-3);return R("The acupuncturist hit a nerve. You left feeling worse than when you came in.")}add("health",ri(1,3));return R("You lay still while tiny needles did their thing. You feel oddly relaxed.")}
+ if(kind==="chiro"){if(ch(.06)){add("health",-5);return R("The chiropractor cracked something that was not supposed to crack. Ouch.")}add("health",ri(2,4));return R("CRACK. Your back feels amazing.")}
+ if(kind==="colon"){const m=ri(-3,4);add("mood",m);add("health",ri(-2,2));return R(m>=0?"You got your colon cleansed. You feel lighter. Mostly emotionally.":"You got your colon cleansed. You will never speak of it again.")}
+ add("mood",2);if(c.conds.length&&ch(.03)){const id=pick(c.conds);c.conds=c.conds.filter(y=>y!==id);return R(`The homeopath handed you a vial of water. Your ${CONDS[id].name.toLowerCase()} cleared up, which is statistically absurd.`)}
+ return R("The homeopath gave you a tiny vial of what is, scientifically, water. It was very expensive water.")}
 function checkupDoctor(){return doctor()}
 function specialist(){const c=C();const cost=1200;if(c.age>=18&&c.money<cost)return R("A specialist visit costs $1,200.",false);if(c.age>=18)c.money-=cost;
  add("health",ri(3,6));const cured=[],still=[];
@@ -1611,37 +1642,45 @@ const GRPS={
  night:{t:"Night Out",s:"Go out and have fun",icon:"party",min:4},
  hobbies:{t:"Hobbies",s:"Build a skill",icon:"music",min:6},
  doctor:{t:"Doctor",s:"Visit the doctor",icon:"cross",min:0},
+ altdoc:{t:"Alternative Doctors",s:"Seek alternative medicine",icon:"leaf",min:18,hidden:true},
  surgery:{t:"Plastic Surgery",s:"Change your look",icon:"scissors",min:18},
  rehab:{t:"Rehab",s:"Battle your addictions",icon:"sun",min:13},
  gamble:{t:"Gamble",s:"Visit a local casino",icon:"dice",min:18},
  pets:{t:"Pets",s:"Get a pet",icon:"paw",min:5},
  shopping:{t:"Shopping",s:"Go shopping",icon:"bag",min:13}};
 const ACTS=[
- {id:"gym",grp:"mindbody",t:a=>a<13?"Play Outside":"Work Out",s:()=>"Fitness and health",e:20,min:3,icon:"run",fn:gym},
- {id:"run",grp:"mindbody",t:()=>"Go for a Run",s:()=>"Fitness, less stress",e:15,min:10,icon:"run",fn:run},
- {id:"martial",grp:"mindbody",t:()=>"Martial Arts",s:a=>a>=18?"$80":"Learn to fight smart",e:15,min:8,icon:"bolt",fn:martialArts},
- {id:"meditate",grp:"mindbody",t:a=>a<13?"Quiet Time":"Yoga & Meditation",s:()=>"Lowers stress",e:10,min:6,icon:"leaf",fn:meditate},
- {id:"journal",grp:"mindbody",t:()=>"Write in a Journal",s:()=>"Calm and writing skill",e:5,min:10,icon:"pencil",fn:journal},
- {id:"study",grp:"mindbody",t:a=>a<13?"Read Books":"Study on Your Own",s:()=>"Smarts over time",e:15,min:4,icon:"book",fn:study},
- {id:"rest",grp:"mindbody",t:()=>"Take It Easy",s:()=>"+15 energy, once a year",e:0,min:0,icon:"moon",fn:rest},
- {id:"salon",grp:"salon",rows:()=>[["cut","Haircut",`${C().age>=18?"$60":"Free"} · fresh look`],["facial","Facial",C().age>=18?"$120 · fresh look, calm":"Free"],["massage","Massage",C().age>=18?"$150 · deep relaxation":"Free"],["spa","Spa Day",C().age>=18?"$500 · the works":"Free"]],e:5,min:13,icon:"spark",fn:salon},
- {id:"vacation",grp:"vacation",rows:()=>Object.entries(TRIPS).map(([k,t])=>[k,t.name,money(t.cost)]),e:10,min:18,icon:"plane",fn:vacation},
- {id:"outdoor",grp:"outdoor",rows:()=>[["hike","Go Hiking","Free · fitness and calm"],["camp","Go Camping","$150"],["fish","Go Fishing","$40 · peace and quiet"]],e:15,min:6,icon:"leaf",fn:outdoor},
- {id:"goOut",grp:"night",t:a=>a<13?"Play with Friends":"Go Out",s:()=>"Mood, maybe a new friend",e:15,min:4,icon:"party",fn:goOut},
- {id:"party",grp:"night",t:()=>"Party",s:()=>"Big fun, some risk",e:20,min:13,icon:"party",fn:party},
- {id:"movies",grp:"night",t:()=>"Movies",s:()=>"Cheap and cheerful",e:5,min:6,icon:"film",fn:movies},
- {id:"concert",grp:"night",t:()=>"Concert",s:()=>"$80",e:10,min:13,icon:"music",fn:concert},
- {id:"hobby",grp:"hobbies",rows:()=>Object.entries(HOBBIES).map(([k,h])=>[k,h.name,`Skill ${C().skills[k]}`]),e:15,min:6,icon:"music",fn:hobby},
- {id:"doctor",grp:"doctor",t:()=>"Checkup",s:a=>a>=18?"$150–$300 · treat common conditions":"Treat common conditions",e:5,min:0,icon:"cross",fn:doctor},
- {id:"specialist",grp:"doctor",t:()=>"Specialist",s:()=>"$1,200 · better odds on serious conditions",e:5,min:18,icon:"cross",fn:specialist},
- {id:"therapy",grp:"doctor",t:a=>a<18?"School Counselor":"Mental Health Clinic",s:a=>a<18?"Talk it out":"$150 · mood and stress",e:5,min:8,icon:"chat",fn:therapy},
+ {id:"gym",lim:2,grp:"mindbody",t:a=>a<13?"Play Outside":"Work Out",s:()=>"Fitness and health",e:20,min:3,icon:"run",fn:gym},
+ {id:"run",lim:2,grp:"mindbody",t:()=>"Go for a Run",s:()=>"Fitness, less stress",e:15,min:10,icon:"run",fn:run},
+ {id:"martial",lim:2,grp:"mindbody",t:()=>"Martial Arts",s:a=>a>=18?"$80":"Learn to fight smart",e:15,min:8,icon:"bolt",fn:martialArts},
+ {id:"meditate",lim:2,grp:"mindbody",t:a=>a<13?"Quiet Time":"Yoga & Meditation",s:()=>"Lowers stress",e:10,min:6,icon:"leaf",fn:meditate},
+ {id:"journal",lim:2,grp:"mindbody",t:()=>"Write in a Journal",s:()=>"Calm and writing skill",e:5,min:10,icon:"pencil",fn:journal},
+ {id:"study",lim:2,grp:"mindbody",t:a=>a<13?"Read Books":"Study on Your Own",s:()=>"Smarts over time",e:15,min:4,icon:"book",fn:study},
+ {id:"rest",grp:"mindbody",t:()=>"Take It Easy",s:()=>"Calm and mood, once a year",e:0,min:0,icon:"moon",fn:rest},
+ {id:"salon",lim:1,grp:"salon",rows:()=>[["cut","Haircut",`${C().age>=18?"$60":"Free"} · fresh look`],["facial","Facial",C().age>=18?"$120 · fresh look, calm":"Free"],["massage","Massage",C().age>=18?"$150 · deep relaxation":"Free"],["spa","Spa Day",C().age>=18?"$500 · the works":"Free"]],e:5,min:13,icon:"spark",fn:salon},
+ {id:"vacation",lim:1,grp:"vacation",rows:()=>Object.entries(TRIPS).map(([k,t])=>[k,t.name,money(t.cost)]),e:10,min:18,icon:"plane",fn:vacation},
+ {id:"outdoor",lim:1,grp:"outdoor",rows:()=>[["hike","Go Hiking","Free · fitness and calm"],["camp","Go Camping","$150"],["fish","Go Fishing","$40 · peace and quiet"]],e:15,min:6,icon:"leaf",fn:outdoor},
+ {id:"goOut",lim:2,grp:"night",t:a=>a<13?"Play with Friends":"Go Out",s:()=>"Mood, maybe a new friend",e:15,min:4,icon:"party",fn:goOut},
+ {id:"party",lim:1,grp:"night",t:()=>"Party",s:()=>"Big fun, some risk",e:20,min:13,icon:"party",fn:party},
+ {id:"movies",lim:2,grp:"night",t:()=>"Movies",s:()=>"Cheap and cheerful",e:5,min:6,icon:"film",fn:movies},
+ {id:"concert",lim:1,grp:"night",t:()=>"Concert",s:()=>"$80",e:10,min:13,icon:"music",fn:concert},
+ {id:"hobby",lim:2,grp:"hobbies",rows:()=>Object.entries(HOBBIES).map(([k,h])=>[k,h.name,`Skill ${C().skills[k]}`]),e:15,min:6,icon:"music",fn:hobby},
+  {id:"altlink",grp:"doctor",link:"altdoc",t:()=>"Alternative Doctor",s:()=>"Seek alternative medicine",e:0,min:18,icon:"leaf"},
+ {id:"doctor",lim:1,grp:"doctor",t:()=>"Doctor",s:a=>a>=18?"Seek western medicine · $150–$300":"Seek western medicine",e:0,min:0,icon:"cross",fn:doctor},
+ {id:"blood",lim:2,grp:"doctor",t:()=>"Donate Blood",s:()=>"Make a blood donation",e:0,min:16,icon:"cross",fn:donateBlood},
+ {id:"plasma",lim:3,grp:"doctor",t:()=>"Donate Plasma",s:()=>"Make a plasma donation",e:0,min:18,icon:"coin",fn:donatePlasma},
+ {id:"er",lim:2,grp:"doctor",t:()=>"Emergency Room",s:a=>a>=18?"Visit the emergency room · $1,500+":"Visit the emergency room",e:0,min:0,icon:"cross",fn:er},
+ {id:"optom",lim:1,grp:"doctor",t:()=>"Optometrist",s:()=>"Visit the optometrist",e:0,min:5,icon:"id",fn:optometrist},
+ {id:"therapy",lim:2,grp:"doctor",t:a=>a<18?"School Counselor":"Psychiatrist",s:a=>a<18?"Talk it out":"Visit a shrink · $250",e:0,min:8,icon:"chat",fn:psychiatrist},
+ {id:"specialist",lim:1,grp:"doctor",t:()=>"Specialist",s:()=>"$1,200 · better odds on serious conditions",e:0,min:18,icon:"cross",fn:specialist},
+ {id:"witch",lim:1,grp:"doctor",t:()=>"Witch Doctor",s:()=>"Seek the last resort · $400",e:0,min:18,icon:"mask",fn:witchDoctor},
+ {id:"altdoc",lim:1,grp:"altdoc",rows:()=>[["acu","Acupuncturist","Get acupuncture · $120"],["chiro","Chiropractor","Seek musculoskeletal relief · $90"],["colon","Colon Hydrotherapy","Get your colon cleansed · $200"],["homeo","Homeopathic Doctor","Seek homeopathic medicine · $80"]],e:0,min:18,icon:"leaf",fn:altDoc},
  {id:"plastic",grp:"surgery",rows:()=>Object.entries(SURGERIES).map(([k,x])=>[k,x.name,`${money(x.cost)} · ${Math.round(x.risk*100)}% risk`]),e:10,min:18,icon:"scissors",fn:plastic},
  {id:"rehab",grp:"rehab",rows:()=>Object.entries(C().addict).map(([k,v])=>[k,{nicotine:"Quit Smoking",alcohol:"Quit Drinking",gambling:"Stop Gambling"}[k],`Addiction ${v} · $6,000`]),e:20,min:13,icon:"sun",fn:rehabFor},
  {id:"gamble",grp:"gamble",rows:()=>Object.entries(GAMES).map(([k,g])=>[k,g.name,"Pick a bet"]),bets:true,e:10,min:18,icon:"dice",fn:a=>{const[g,b]=String(a).split("|");return gamble(g,b)}},
  {id:"lottery",grp:"gamble",t:()=>"Lottery Ticket",s:()=>"$10. Long odds.",e:0,min:18,icon:"dice",fn:lottery},
  {id:"pets",grp:"pets",rows:()=>Object.entries(PETS).map(([k,p])=>[k,cap(k),C().age<18?"Ask your parents":money(p.cost)]),e:5,min:5,icon:"paw",fn:adoptPet},
  {id:"shop",grp:"shopping",rows:()=>Object.entries(SHOP).map(([k,x])=>[k,x.name,money(C().age<18?Math.round(x.cost/8):x.cost)]),e:10,min:13,icon:"bag",fn:shop},
- {id:"volunteer",grp:null,t:()=>"Volunteer",s:()=>"Do some good",e:15,min:10,icon:"heart",fn:volunteer},
+ {id:"volunteer",lim:1,grp:null,t:()=>"Volunteer",s:()=>"Do some good",e:15,min:10,icon:"heart",fn:volunteer},
  {id:"sweepstakes",grp:null,t:()=>"Sweepstakes",s:()=>"Free entry, once a year",e:0,min:18,icon:"gift",fn:sweepstakes},
  {id:"adopt",grp:null,t:()=>"Adoption",s:()=>"Adopt a child · $15,000",e:10,min:21,icon:"baby",fn:adoptChild},
  {id:"fertility",grp:null,t:()=>"Fertility",s:()=>"Visit a fertility clinic · $8,000",e:10,min:20,icon:"heart",fn:fertility},
@@ -1730,7 +1769,7 @@ function gigMiss(g){const c=C();const m=[];
  if(g.skill&&c.skills[g.skill[0]]<g.skill[1])m.push(`${HOBBIES[g.skill[0]].name} skill ${g.skill[1]}+`);if(g.car&&!c.car)m.push("A car");return m}
 const GIGS_PER_YEAR=8;
 function doGig(id){const g=GIGS.find(x=>x.id===id),c=C();if(!g)return R("Pick a gig.",false);if(c.prison)return R("Not from in here.",false);if(c.age<g.min)return R("You're too young for that gig.",false);
- if((c.yr.gigs||0)>=GIGS_PER_YEAR)return R("You've done enough gigs this year. Time to rest.",false);if(c.st.energy<8)return R(TIRED,false);
+ if((c.yr.gigs||0)>=GIGS_PER_YEAR)return R("You've done enough gigs this year. Time to rest.",false);
  KICK=g.name;try{return act(8,()=>{c.yr.gigs=(c.yr.gigs||0)+1;
   const miss=gigMiss(g);if(miss.length){add("mood",-2);return R(pick(GIG_NO),true,{kicker:g.name,title:"No luck",tone:"no",body:pick(GIG_NO)+`\n\nYou were missing: ${miss.join(", ")}.`,bars:[],money:0})}
   const stat=g.smarts?c.st.smarts:g.charm?c.st.charm:g.fit?c.fit:g.skill?c.skills[g.skill[0]]:50;
@@ -1839,8 +1878,8 @@ function renovate(which){const c=C(),p=which==="home"?c.home:c.props[+which];if(
  if(p.cond>=90)return R("It's in great shape already.",false);const cost=Math.round(p.value*.045*(100-p.cond)/50)+500;if(c.money<cost)return R(`Renovations would cost ${money(cost)}.`,false);
  return act(0,()=>{c.money-=cost;p.cond=Math.min(100,p.cond+ri(35,55));p.value=Math.round(p.value*1.04);glow(2);return R(`You paid ${money(cost)} to renovate. The place looks new again.`)})}
 function sellGarage(i){const c=C(),g=c.garage[+i];if(!g)return R("Pick a vehicle.",false);return act(0,()=>{c.money+=g.value;c.garage.splice(+i,1);return R(`You sold your ${g.name} for ${money(g.value)}.`)})}
-function useGarage(i){const c=C(),g=c.garage[+i];if(!g)return R("Pick a vehicle.",false);const fuel=Math.max(50,Math.round(g.value*.002));if(c.money<fuel)return R(`The fuel alone would cost ${money(fuel)}.`,false);
- return act(10,()=>{c.money-=fuel;add("mood",ri(5,9));calm(12);add("stress",-8);glow(2);
+function useGarage(i){const c=C(),g=c.garage[+i];if(!g)return R("Pick a vehicle.",false);if(g.used===c.age)return R("You already took it out this year.",false);const fuel=Math.max(50,Math.round(g.value*.002));if(c.money<fuel)return R(`The fuel alone would cost ${money(fuel)}.`,false);
+ return act(10,()=>{g.used=c.age;c.money-=fuel;add("mood",ri(5,9));calm(12);add("stress",-8);glow(2);
   if(g.cond<30&&ch(.3)){add("mood",-4);return R(`Your ${g.name} broke down halfway. You spent the day waiting for help.`)}
   return R(pick(g.kind==="boat"?[`You spent the day on the water in your ${g.name}.`,`You cruised out at sunrise and watched the sea turn gold.`]:[`You took your ${g.name} up for a spin and the world looked tiny.`,`You flew somewhere just for lunch. Because you can.`]))})}
 const storesIn=cat=>Object.entries(STORES).filter(([,X])=>X.cat===cat);
@@ -1876,13 +1915,13 @@ function fightStop(){const c=C();if(c.prison)return"Prison fights don't pay.";if
 function fightOdds(t){const c=C(),f=fightF(),r=f.rank;
  return Math.min(.92,Math.max(.08,.5+(c.fit-50)/160+(f.skill-(r*18+TIERS[t][1]*12+10))/110+(c.st.health-60)/300+(c.st.smarts-50)/400))}
 const oddsWord=p=>p>=.72?"Heavy favorite":p>=.57?"Favored":p>=.43?"Even odds":p>=.28?"Underdog":"Long shot";
-function trainFight(){const c=C(),f=fightF();const s=fightStop();if(s&&c.age>=16&&c.age<=46&&c.st.health>=40)return R(s,false);if(c.age<16)return R("You must be 16.",false);
+function trainFight(){const c=C(),f=fightF();{const L=yrLimit("trainf",2);if(L)return L}const s=fightStop();if(s&&c.age>=16&&c.age<=46&&c.st.health>=40)return R(s,false);if(c.age<16)return R("You must be 16.",false);
  if(c.age>=18&&c.money<40)return R("A session at the fight gym costs $40.",false);
  return act(15,()=>{if(c.age>=18)c.money-=40;f.skill=Math.min(100,f.skill+ri(3,6));add("fitness",ri(1,3));calm(3);
   if(ch(.04)){add("health",-4);return R("You rolled your ankle sparring. Training continues, but slower.")}
   return R(pick(["You hit the heavy bag until your knuckles went numb.","You drilled footwork with an old coach who yells a lot.","You sparred six rounds and learned something new each time."]))})}
 function fightMatch(t){const c=C(),f=fightF(),s=fightStop();if(s)return R(s,false);if(!TIERS[t])return R("Pick a match.",false);if((c.yr.fights||0)>=3)return R("You've fought enough this year. Let your body heal.",false);
- const p=fightOdds(t);if(c.st.energy<25)return R(TIRED,false);
+ const p=fightOdds(t);
  return act(25,()=>{c.yr.fights=(c.yr.fights||0)+1;const g=ch(.9)?"male":"female",opp=fname(g)+" \""+pick(["The Wall","Hammer","Ghost","Mad Dog","Slick","Lightning","Tank","Cobra"])+"\" "+pick(LAST);
   if(ch(p)){let purse=Math.round(PURSE[f.rank]*(1+t*.6)*ri(8,12)/10);if(c.age<18)purse=Math.round(purse/10);c.money+=purse;f.w++;f.earn+=purse;f.skill=Math.min(100,f.skill+2);add("mood",6);glow(2);add("health",-ri(0,4));
    let m=`You beat ${opp} ${pick(["by knockout in the second round.","on a split decision.","with a vicious body shot in round four.","after a slugfest that had the crowd on its feet."])}`;
@@ -1958,7 +1997,7 @@ function workInteract(a,id){const c=C(),j=c.job,p=person(id);
  if(!j||!isTeam(p)||!teamOf().includes(p))return R("They're not around anymore.",false);if(!workActions(p).includes(a))return R("You can't do that.",false);
  const n=p.first,b=p.rel==="boss",him=hisher(p),charm=c.st.charm;
  switch(a){
- case"spend":return act(10,()=>{closer(id,ri(4,9));add("mood",ri(1,3));return R(pick([`You had lunch with ${n}.`,`You and ${n} grabbed coffee and talked shop.`,`You and ${n} stayed late chatting after the office emptied.`]))});
+ case"spend":if(p.spent===c.age)return R(`You already spent time with ${n} this year.`,false);return act(10,()=>{p.spent=c.age;closer(id,ri(4,9));add("mood",ri(1,3));return R(pick([`You had lunch with ${n}.`,`You and ${n} grabbed coffee and talked shop.`,`You and ${n} stayed late chatting after the office emptied.`]))});
  case"convo":if(p.talked===c.age)return R(`You already had a real conversation with ${n} this year.`,false);
   return act(0,()=>{p.talked=c.age;const good=ch(.55+(charm-50)/200+(p.close-50)/250);closer(id,good?ri(3,7):-ri(1,4));
    return R(good?`You and ${n} had a great chat by the water cooler.`:`You tried to chat with ${n}, but ${him==="him"?"he":"she"} kept staring at ${him==="him"?"his":"her"} screen.`)});
@@ -2002,7 +2041,7 @@ const carAge=k=>(k.yrs0||0)+(C().age-(k.bought==null?C().age:k.bought));
 const carOwed=k=>k.loan||0;
 const carRepairCost=k=>Math.round(k.value*.08)+200,carMaintCost=k=>Math.round(k.value*.03)+120;
 function needCar(){const c=C();return c.car?null:R("You don't have a car.",false)}
-function driveCar(){const c=C(),e=needCar();if(e)return e;if(!c.license)return R("You need a driver's license.",false);if(c.prison)return R("You're in prison.",false);const k=c.car;
+function driveCar(){const c=C(),e=needCar();if(e)return e;{const L=yrLimit("drive",2,"gone for a long drive");if(L)return L}if(!c.license)return R("You need a driver's license.",false);if(c.prison)return R("You're in prison.",false);const k=c.car;
  return act(5,()=>{const nm=carInfo(k).name;
   if(k.cond<35&&ch(.3)){const fee=Math.round(k.value*.03)+80;c.money-=fee;add("mood",-3);return R(`Your ${nm} broke down on the highway. The tow cost ${money(fee)}.`)}
   if(ch(.05+(100-k.cond)/1500+(c.habits.drink==="heavy"?.05:0))){k.cond=Math.max(5,k.cond-ri(20,40));k.value=Math.round(k.value*.85);add("health",-ri(4,12));add("mood",-6);return R(`You got into a fender bender in your ${nm}. You're shaken, and so is the car.`)}
@@ -2135,11 +2174,11 @@ function handTotal(h){let t=0,a=0;for(const r of h){if(r===1){a++;t+=11}else t+=
 const isBJ=h=>h.length===2&&handTotal(h)===21;
 function casinoOpen(game){const c=C(),G=GAMES[game];if(!G||!G.table)return R("Pick a game.",false);if(c.age<18)return R("You must be 18 to gamble.",false);
  if(c.prison)return R("Not from in here.",false);if(S.pending)return R("Decide on the event first.",false);if(c.money<10)return R("You need at least $10 to sit down.",false);
- if(c.st.energy<10)return R(TIRED,false);return R("",true,null,{casino:{game,name:G.name,bet:0,phase:"bet",net:0,hands:0,seated:false,msg:"",last:0}})}
+ return R("",true,null,{casino:{game,name:G.name,bet:0,phase:"bet",net:0,hands:0,seated:false,msg:"",last:0}})}
 function casinoSettle(cs,profit,text){const c=C(),heavy=cs.bet>=(c.money-profit)*.5;c.money+=profit;cs.net+=profit;cs.hands++;cs.last=profit;cs.msg=text;cs.phase="done";
  c.addict.gambling=clamp(c.addict.gambling+(heavy?5:2));add("mood",profit>0?1:profit<0?-1:0);if(c.addict.gambling>60)add("stress",1);S.peak=Math.max(S.peak,c.money)}
 function casinoBet(cs,bet){const c=C();bet=bet==="all"?c.money:Math.round(+bet);if(!(bet>=1)||bet>c.money)return"You don't have that much cash.";
- if(!cs.seated){if(c.st.energy<10)return TIRED;add("energy",-10);cs.seated=true}
+ cs.seated=true
  cs.bet=bet;cs.msg="";cs.last=0;
  if(cs.game==="blackjack"){cs.p=[drawCard(),drawCard()];cs.d=[drawCard(),drawCard()];cs.phase="play";cs.dbl=false;
   const pb=isBJ(cs.p),db=isBJ(cs.d);
@@ -2173,6 +2212,49 @@ function casinoAct(cs,a,arg){const c=C();
 function casinoAgain(cs){const c=C();if(c.money<1||c.money<cs.bet){cs.phase="bet";return}const b=cs.bet,sd=cs.seated;cs.phase="bet";casinoBet(cs,b)}
 function casinoLeave(cs){const c=C();if(cs.hands>0){const n=cs.net;write(`You spent some time at the ${cs.name.toLowerCase()} table and ${n>0?"walked away "+money(n)+" up":n<0?"walked away "+money(-n)+" down":"broke even"} after ${cs.hands} ${cs.hands===1?"hand":"hands"}.`);add("mood",n>0?3:n<0?-3:0)}}
 
+// ----- Loans & credit: score from history, net worth and debts; borrowing power scales with income and net worth -----
+const LOAN_TERMS=[1,3,5,10];
+const loanList=()=>C().loans||(C().loans=[]);
+const loanTotal=()=>loanList().reduce((s,l)=>s+l.bal,0)+(C().loan||0);
+const incomeNow=()=>{const c=C();return(c.job?c.job.salary:0)+(c.retired?c.pension:0)+(c.props||[]).reduce((s,p)=>s+rentOf(p),0)};
+const netBeforeLoans=()=>netWorth()+loanList().reduce((s,l)=>s+l.bal,0);
+function creditScore(){const c=C(),cr=c.cred||(c.cred={ok:0,miss:0}),nw=netWorth(),inc=Math.max(incomeNow(),1);
+ let s=540+Math.min(60,Math.max(0,c.age-18)*3)+Math.min(60,cr.ok*8);
+ const w=netBeforeLoans();s+=Math.max(0,Math.min(150,(Math.log10(Math.max(1,w))-3)*38));
+ s-=Math.min(90,loanTotal()/inc*35);s-=cr.miss*40;s-=(c.record||0)*25;if(nw<0)s-=60;
+ return Math.round(Math.max(300,Math.min(850,s)))}
+const creditWord=s=>s>=800?"Exceptional":s>=740?"Very good":s>=670?"Good":s>=580?"Fair":"Poor";
+function loanLimit(){const c=C();if(c.age<18)return 0;const sc=creditScore(),base=incomeNow()*.8+Math.max(0,netBeforeLoans())*.3,mult=Math.min(1.2,Math.max(0,(sc-540)/250));
+ return Math.round(base*mult/100)*100}
+const loanAvail=()=>Math.max(0,loanLimit()-loanTotal());
+const loanRate=(sc,yrs)=>Math.round(Math.max(.06,Math.min(.35,.30-(sc-540)/310*.22+(yrs>5?.01:0)))*1000)/1000;
+const loanPay=(P,r,n)=>Math.round(P*r/(1-Math.pow(1+r,-n)));
+function loanQuote(amt,yrs){const sc=creditScore(),r=loanRate(sc,yrs),pay=loanPay(amt,r,yrs);return{rate:r,pay,total:pay*yrs,interest:pay*yrs-amt}}
+function loanAmounts(){const av=loanAvail(),L=[500,1000,2500,5000,10000,25000,50000,100000,250000,500000,1000000,2500000,5000000,10000000,50000000].filter(x=>x<=av);
+ if(av>=500&&(!L.length||L[L.length-1]<av))L.push(Math.floor(av/100)*100);return L}
+function loanAsk(){const c=C();if(c.age<18)return R("You must be 18 to borrow money.",false);if(c.prison)return R("Not from in here.",false);
+ const sc=creditScore();if(sc<560)return R(`The bank turned you down. Your credit score is ${sc} (${creditWord(sc)}). Pay down debts and keep your record clean.`,false);
+ const av=loanAvail();if(av<500)return R(`The bank says you've borrowed all you can for now. Your limit is ${money(loanLimit())}.`,false);
+ const am=loanAmounts();return R("",true,null,{loan:{amt:am[Math.min(am.length-1,2)],yrs:3}})}
+function takeLoan(amt,yrs){const c=C();amt=Math.round(+amt);yrs=+yrs;if(c.age<18)return R("You must be 18.",false);
+ if(!LOAN_TERMS.includes(yrs))return R("Pick a term.",false);if(!(amt>=500)||amt>loanAvail())return R(`The most you can borrow right now is ${money(loanAvail())}.`,false);
+ const q=loanQuote(amt,yrs);
+ return act(0,()=>{c.money+=amt;loanList().push({id:"L"+(S.nextLoan=(S.nextLoan||0)+1),name:(amt>=100000?"Large":amt>=10000?"Personal":"Small")+" loan",orig:amt,bal:amt,rate:q.rate,pay:q.pay,left:yrs,taken:c.age});
+  add("mood",3);return R(`The bank approved your ${money(amt)} loan at ${(q.rate*100).toFixed(1)}% over ${yrs} ${yrs===1?"year":"years"}. You'll pay ${money(q.pay)} a year.`,true,null,{title:"Approved!",tone:"yes"})})}
+function loanPayoffAsk(i){const l=loanList()[+i];if(!l)return R("That loan is gone.",false);
+ return R("",true,null,{ask:{cat:"Loan",icon:"wallet",title:l.name,desc:`You owe ${money(l.bal)} at ${(l.rate*100).toFixed(1)}% interest.`,rows:[["Balance",money(l.bal)],["Yearly Payment",money(l.pay)],["Years Left",String(l.left)],["Your Cash",money(C().money)]],
+  buttons:[["Pay it off · "+money(l.bal),"all|"+i],["Pay half · "+money(Math.round(l.bal/2)),"half|"+i]],a:"loanact"}})}
+function loanPayoff(kind,i){const c=C(),l=loanList()[+i];if(!l)return R("That loan is gone.",false);const amt=kind==="all"?l.bal:Math.round(l.bal/2);
+ if(c.money<amt)return R(`You need ${money(amt)} in cash.`,false);
+ return act(0,()=>{c.money-=amt;l.bal-=amt;if(l.bal<=0){loanList().splice(+i,1);c.cred.ok++;add("mood",5);return R(`You paid off your loan. Your credit score will thank you.`,true,null,{title:"Debt free!",tone:"yes"})}
+  l.pay=loanPay(l.bal,l.rate,Math.max(1,l.left));return R(`You paid ${money(amt)} toward your loan. ${money(l.bal)} to go.`)})}
+// Called once a year from the finance step: interest, scheduled payments, credit history. Returns expense rows.
+function loanYear(exp){const c=C(),rows=loanList(),cr=c.cred||(c.cred={ok:0,miss:0});
+ for(let i=rows.length-1;i>=0;i--){const l=rows[i];l.bal=Math.round(l.bal*(1+l.rate));const pay=Math.min(l.pay,l.bal);exp.push(["Loan payment: "+l.name,pay]);l.bal-=pay;l.left--;
+  if(l.bal<=0){rows.splice(i,1);cr.ok++;write(`You made the final payment on your ${l.name.toLowerCase()}.`)}else if(l.left<=0){l.left=2;l.pay=loanPay(l.bal,l.rate,2)}}}
+function loanAfterYear(){const c=C(),cr=c.cred||(c.cred={ok:0,miss:0});if(!loanList().length)return;
+ if(c.money<0){cr.miss++;write("You fell behind on your loan payments. Your credit score took a hit.")}else cr.ok=Math.min(20,cr.ok+1)}
+
 // ----- Developer console (side menu): cheats for testing. Not part of normal play. -----
 function devMoney(n){const c=C();n=Math.round(+n||0);c.money+=n;return R(`${n<0?"Removed":"Added"} ${money(Math.abs(n))}. Cash is now ${money(c.money)}.`)}
 function devSetMoney(n){const c=C();c.money=Math.round(+n||0);return R(`Cash set to ${money(c.money)}.`)}
@@ -2180,12 +2262,11 @@ function devJump(target,safe){const c=C();target=Math.min(120,Math.round(+target
  if(!c.alive)return R("This life is over.",false);if(!(target>c.age))return R("Pick an age above your current age.",false);
  let n=0;while(c.alive&&c.age<target&&n<130){
   if(S.pending){const p=S.pending,o=p.choices.find(x=>x.ok);choose(o?o.i:0);S.pending=null}
-  if(safe){c.st.health=Math.max(c.st.health,70);c.st.energy=100}
+  if(safe){c.st.health=Math.max(c.st.health,70)}
   ageUp();n++}
- S.pending=null;c.st.energy=Math.max(c.st.energy,60);
+ S.pending=null;
  return R(c.alive?`Jumped ahead to age ${c.age}.`:`You died at ${c.age} on the way.`)}
 function devMaxStats(){const c=C();for(const k of["health","mood","smarts","charm","energy"])c.st[k]=100;c.fit=100;c.stress=0;return R("Stats maxed out.")}
-function devEnergy(){C().st.energy=100;return R("Energy refilled.")}
 function devLicense(){const c=C();c.license=true;return R("You now have a driver's license.")}
 function devClearRecord(){const c=C();c.record=0;c.fugitive=false;return R("Criminal record cleared.")}
 function devDiploma(){const c=C();c.ed.diploma=true;if(c.ed.stage!=="college")c.ed.stage="finished";return R("High school diploma granted.")}
@@ -2257,7 +2338,7 @@ const avatar=(ini,size,color)=>`<div class="av" style="width:${size}px;height:${
 const relColor={mother:"#6C8CFF",father:"#6C8CFF",sibling:"#4FB5C8",partner:"#FF6FA5",spouse:"#FF6FA5",child:"#FFC857",friend:"#58C98B",pet:"#B48CFF"};
 const il=(l,v,col)=>`<div class="il"><span>${esc(l)}</span><b${col?` style="color:${col}"`:""}>${esc(v)}</b></div>`;
 const card=(title,inner)=>`<div class="card">${title?`<h4>${esc(title)}</h4>`:""}${inner}</div>`;
-const energyTag=n=>n?`${MINUS}${n} energy`:null;
+const energyTag=()=>null;
 const chips=(items,a,on)=>`<div class="chips">${items.map(([v,l])=>`<button class="chip${on===v?" on":""}" data-a="${a}" data-x="${esc(v)}">${esc(l)}</button>`).join("")}</div>`;
 const ghost=(a,x,t)=>`<button class="ghost" style="align-self:flex-start;padding-left:0" data-a="${a}"${x!=null?` data-x="${esc(x)}"`:""}>${esc(t)}</button>`;
 const sec=t=>`<div class="sec">${esc(t)}</div>`;
@@ -2282,7 +2363,7 @@ function renderMain(){const c=C();
  if(L!==ui.lastLogLen){
   $("log").innerHTML=S.log.map(y=>`<div class="yr"><h3>Age ${y.age}</h3>${y.e.map(e=>`<p class="en ${logTone(e[1])}">${esc(e[0])}${e[1]?`<small>${esc(e[1])}</small>`:""}</p>`).join("")}</div>`).join("");
   ui.lastLogLen=L;requestAnimationFrame(()=>{$("log").scrollTop=$("log").scrollHeight})}
- $("stats").innerHTML=["health","mood","smarts","charm","fitness","energy"].map(k=>statRow(STAT_LABEL[k],statVal(k),{a:"whyopen",x:k})).join("");
+ $("stats").innerHTML=["health","mood","smarts","charm","fitness"].map(k=>statRow(STAT_LABEL[k],statVal(k),{a:"whyopen",x:k})).join("");
  $("age").disabled=!c.alive||!!S.pending||ui.setup||ui.busy;
  $("choice").hidden=true;
  renderPage();renderModal();renderCover()}
@@ -2308,7 +2389,9 @@ function personCard(p){traitsOf(p);const ic=p.g==="male"?"♂":"♀";
 function modalBars(m){let h="";
  if(m.bars&&m.bars.length)h+=`<div class="mbars">${m.bars.map(b=>{const good=b.inv?b.d<0:b.d>0;return`<div class="mb"><span>${esc(b.l)}</span><div class="bar"><i style="width:${b.v}%;background:${good?"linear-gradient(90deg,#2FB36B,#5EE6A8)":"linear-gradient(90deg,#D4503A,#FF8068)"}"></i></div><b class="${good?"up":"dn"}">${signed(b.d)}</b></div>`}).join("")}</div>`;
  if(m.money)h+=`<div class="mmoney ${m.money>0?"up":"dn"}">${signedMoney(m.money)}</div>`;return h}
-function renderModal(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null,b=!m&&!p?ui.buy:null,pr=!m&&!p&&!b?ui.pro:null,ex=!m&&!p&&!b&&!pr?ui.exam:null,up=!m&&!p&&!b&&!pr&&!ex?ui.upg:null,ca=!m&&!p&&!b&&!pr&&!ex&&!up?ui.casino:null;
+function renderModal(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null,b=!m&&!p?ui.buy:null,pr=!m&&!p&&!b?ui.pro:null,ex=!m&&!p&&!b&&!pr?ui.exam:null,up=!m&&!p&&!b&&!pr&&!ex?ui.upg:null,ca=!m&&!p&&!b&&!pr&&!ex&&!up?ui.casino:null,ln=!m&&!p&&!b&&!pr&&!ex&&!up&&!ca?ui.loan:null;
+ if(ln){const L=ln,am=loanAmounts();if(!am.includes(L.amt))L.amt=am[am.length-1]||500;const q=loanQuote(L.amt,L.yrs),sc=creditScore();$("mdl").className="mdl ev ask buy";
+  $("mdl").innerHTML=`<button class="pclose" data-a="loanclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Bank</span></div><div class="ttl"><span class="evi">${svg("wallet")}</span><h2 id="mdt">Apply for a Loan</h2></div><p id="mdb">Credit score ${sc} (${creditWord(sc)}). You can borrow up to ${money(loanAvail())} right now.</p><div class="pform"><label>How much?</label>${dd("lnamt",am.map(x=>[x,money(x)]),L.amt)}<label>Repay over</label>${dd("lnterm",LOAN_TERMS.map(y=>[y,y+(y===1?" year":" years")]),L.yrs)}</div><div class="ptab"><div><b>Interest rate:</b> ${(q.rate*100).toFixed(1)}%</div><div><b>Yearly payment:</b> ${money(q.pay)}</div><div><b>Total repaid:</b> ${money(q.total)}</div></div><div class="opts"><button class="opt" data-a="loando">Take the loan</button></div>`;el.hidden=false;return}
  if(ca){$("mdl").className="mdl ev ask buy casino";$("mdl").innerHTML=casinoHtml(ca);el.hidden=false;return}
  if(up){const q=upgradeQuote(up.ref);$("mdl").className="mdl ev ask buy";
   $("mdl").innerHTML=`<button class="pclose" data-a="upgclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Property</span></div><div class="ttl"><span class="evi">${svg("wrench")}</span><h2 id="mdt">Home Improvement</h2></div><p id="mdb">Get a quote for a home improvement project for your ${esc(propWord(q.p))}${q.p.addr?" at "+esc(q.p.addr):""} today!</p><div class="ptab">${propRows(q.p).map(([l,v])=>`<div><b>${esc(l)}:</b> ${esc(v)}</div>`).join("")}</div><div class="pform"><label>Pick your project:</label>${dd("upgsel",q.list.map(a=>[a.id,a.name+" · "+money(a.cost)]),q.list[0].id)}</div><div class="opts"><button class="opt" data-a="upgdo">Start the project</button></div>`;el.hidden=false;return}
@@ -2331,9 +2414,9 @@ function whyList(k){const c=C(),w=c.why||factors(),F=w.F[k]||[],T=w.T[k];
  const now=statVal(k),inv=k==="stress";const dir=now<T-2?"rising":now>T+2?"falling":"steady";
  return`<div class="why">${F.map(([l,v],i)=>`<div class="il"><span>${esc(l)}</span><b style="color:${v===0?"var(--mut)":(v>0)!==inv?"var(--green)":"var(--coral)"}">${i===0?v:signed(v)}</b></div>`).join("")}
  <div class="il" style="border-top:1px solid var(--div);padding-top:4px"><span>Heading toward</span><b>${T}</b></div>
- <div class="muted" style="font-size:13px">${k==="energy"?"Energy resets to this each birthday. It's what you can spend on activities.":`Now ${now}, ${dir}. Each year your ${STAT_LABEL[k].toLowerCase()} moves partway toward this number, so change the causes to change the stat.`}</div></div>`}
+ <div class="muted" style="font-size:13px">Now ${now}, ${dir}. Each year your ${STAT_LABEL[k].toLowerCase()} moves partway toward this number, so change the causes to change the stat.</div></div>`}
 function meScreen(){const c=C(),h=c.habits;
- const statsCard=card("Stats · tap for the why",["health","mood","smarts","charm","energy","fitness","stress"].map(k=>statRow(STAT_LABEL[k],statVal(k),{a:"why",x:k,inv:k==="stress"})+(ui.why===k?whyList(k):"")).join("")+statRow("Karma",c.karma));
+ const statsCard=card("Stats · tap for the why",["health","mood","smarts","charm","fitness","stress"].map(k=>statRow(STAT_LABEL[k],statVal(k),{a:"why",x:k,inv:k==="stress"})+(ui.why===k?whyList(k):"")).join("")+statRow("Karma",c.karma));
  const lic=[c.license&&"Driver's",c.lic.law&&"Law",c.lic.medical&&"Medical",c.lic.pilot&&"Pilot's"].filter(Boolean);
  const life=card("Life",il("Occupation",occupation())+(c.job?il("Employer",c.job.emp||"—")+il("Salary",money(c.job.salary)+"/yr"):"")+(c.retired&&c.pension?il("Pension",money(c.pension)+"/yr"):"")
    +il("Education",eduSummary())+(lic.length?il("Licenses",lic.join(", ")):"")+il("Relationship",partner()?`${relLabel(partner())}: ${partner().first}`:"Single")+il("Home",homeInfo().name)+il("City",c.city)
@@ -2435,10 +2518,11 @@ const SCREEN_ITEMS=[
  {key:"s:lifestyle",t:"Lifestyle",s:"Diet, exercise, sleep and habits",icon:"leaf",min:12,go:"lifestyle"},
  {key:"s:social",t:"Social Media",s:"Build your following",icon:"chat",min:10,go:"social"},
  {key:"s:crime",t:"Crime",s:"Commit a crime",icon:"mask2",min:10,go:"crime"},
+ {key:"s:loans",t:"Loans",s:"Borrow money and build credit",icon:"wallet",min:18,go:"loans"},
  {key:"s:relocate",t:"Relocate",s:"Move to another city",icon:"globe",min:18,go:"relocate"},
  {key:"s:anything",t:"Try Anything",s:"Type any action and see what happens",icon:"spark",min:3,go:"anything",needsSample:true}];
 function activityItems(){const c=C(),L=[];
- for(const[k,g]of Object.entries(GRPS))if(c.age>=g.min)L.push({key:"g:"+k,t:g.t,s:g.s,icon:g.icon,go:"group|"+k,nav:true});
+ for(const[k,g]of Object.entries(GRPS))if(c.age>=g.min&&!g.hidden)L.push({key:"g:"+k,t:g.t,s:g.s,icon:g.icon,go:"group|"+k,nav:true});
  for(const A of ACTS)if(A.grp===null&&!A.hidden&&c.age>=A.min)L.push({key:"a:"+A.id,t:A.t(c.age),s:A.s(c.age),icon:A.icon,act:A.id,e:A.e});
  for(const s of SCREEN_ITEMS)if(c.age>=s.min&&!(s.needsSample&&ui.sample===null))L.push({key:s.key,t:s.t,s:s.s,icon:s.icon,go:s.go,nav:true});
  return L}
@@ -2447,7 +2531,7 @@ function activityRow(it){const fav=S.fav.includes(it.key);
  return it.nav?li({a:"go",x:it.go,nav:true,icon:it.icon,title:it.t,sub:it.s}):li({a:"do",x:it.act,icon:it.icon,title:it.t,sub:it.s,tag:energyTag(it.e)})}
 function activitiesScreen(){const c=C();
  const right=c.prison?"":`<button class="edit" data-a="favedit">${ui.favEdit?"Done":"Edit"}</button>`;
- let h=card(null,statRow("Energy",c.st.energy)+`<div class="muted">Activities use energy. It refills when you age up.</div>`);
+ let h="";
  if(c.prison){h+=card("Prison",il("Serving",c.prison.crime)+il("Years left",String(c.prison.left))+statRow("Behavior",c.prison.behave)+`<div class="muted" style="font-size:13px">Good behavior can earn parole after half your sentence.</div>`)
   +Object.entries(PRISON_ACTS).map(([k,P])=>li({a:"prison",x:k,icon:{yard:"run",library:"book",behave:"leaf",ged:"doc",fight:"bolt",escape:"exit"}[k],title:P.name,tag:energyTag(k==="behave"?0:10),tint:k==="fight"||k==="escape"?"y":""})).join("");
   return{title:"Activities",html:h+anythingBlock()}}
@@ -2459,6 +2543,7 @@ function activitiesScreen(){const c=C();
  return{title:"Activities",html:h,right}}
 function groupScreen(id){const c=C(),G=GRPS[id];if(!G)return{title:"Activities",html:""};let h="";
  for(const A of ACTS.filter(a=>a.grp===id)){
+  if(A.link){if(c.age>=A.min)h+=li({a:"go",x:"group|"+A.link,nav:true,icon:A.icon,title:A.t(c.age),sub:A.s(c.age)});continue}
   if(A.rows){let rows=A.rows();if(id==="rehab")rows=rows.filter(r=>c.addict[r[0]]>=20);
    if(id==="rehab"&&!rows.length)h+=card(null,`<div class="muted">You're not struggling with any addiction right now. Good for you.</div>`);
    for(const[k,t,s]of rows){
@@ -2472,7 +2557,7 @@ function lifestyleScreen(){const c=C(),h=c.habits;
  if(c.age<12)return{title:"Lifestyle",html:card(null,`<div class="muted">Your parents decide what you eat and when you sleep. You'll get a say at 12.</div>`)};
  let s=card("Diet",chips(Object.entries(DIETS).map(([k,d])=>[k,d.name]),"habit_diet",h.diet)+`<div class="muted" style="font-size:13px">Affects health, fitness, charm and disease risk. Healthy food costs more.</div>`)
   +card("Exercise",chips(Object.entries(EXERCISE).map(([k,d])=>[k,d.name]),"habit_exercise",h.exercise)+`<div class="muted" style="font-size:13px">Sets where your fitness heads. Fitness feeds health, energy and charm.</div>`)
-  +card("Sleep",chips(Object.entries(SLEEP).map(([k,d])=>[k,d.name]),"habit_sleep",h.sleep)+`<div class="muted" style="font-size:13px">Less sleep gives you more energy to spend, but costs health and mood.</div>`);
+  +card("Sleep",chips(Object.entries(SLEEP).map(([k,d])=>[k,d.name]),"habit_sleep",h.sleep)+`<div class="muted" style="font-size:13px">Less sleep saves time, but costs health and mood.</div>`);
  if(c.age>=13)s+=card("Smoking",`<div>${h.smoke?"You smoke.":"You don't smoke."}${c.addict.nicotine>=15?` Nicotine addiction: ${c.addict.nicotine}.`:""}</div>`+li({a:"habit_smoke",x:h.smoke?"no":"yes",icon:h.smoke?"leaf":"x",title:h.smoke?"Try to Quit":"Start Smoking",sub:h.smoke?"Harder the more addicted you are":"Cheap thrills, expensive later",tint:h.smoke?"":"y"}));
  if(c.age>=15)s+=card("Drinking",chips(Object.entries(DRINK).map(([k,d])=>[k,d.name]),"habit_drink",h.drink)+`<div class="muted" style="font-size:13px">Heavy drinking hurts health, smarts, work and relationships. Cutting back gets harder with addiction.</div>`);
  return{title:"Lifestyle",html:s}}
@@ -2487,7 +2572,7 @@ function anythingBlock(){if(ui.sample===null)return"";if(LOCKED.has("anything"))
  if(ui.sample===undefined)return card("Try anything",`<div class="muted">Connecting to the storyteller…</div>`);
  return card("Try anything",`<div class="muted" style="font-size:14px">Type anything you want to do. Claude decides what realistically happens to you, and the game applies it. Costs 10 energy.</div>
  <textarea id="anyin" maxlength="200" rows="2" placeholder="${c.age<6?"Try to climb the bookshelf":c.age<18?"Sneak out to a concert in another city":"Open a food truck selling tacos"}"${ui.busy?" disabled":""}>${esc(ui.draft)}</textarea>
- <button class="prim" data-a="anything"${ui.busy||c.st.energy<10||!c.alive?" disabled":""}>${ui.busy?"Living it out…":c.st.energy<10?"Too tired this year":"Do it"}</button>`)}
+ <button class="prim" data-a="anything"${ui.busy||!c.alive?" disabled":""}>${ui.busy?"Living it out…":"Do it"}</button>`)}
 const anythingScreen=()=>({title:"Try Anything",html:anythingBlock()||card(null,`<div class="muted">This feature isn't available right now.</div>`)});
 
 // ----- People -----
@@ -2569,10 +2654,9 @@ function casinoHtml(cs){const c=C(),card=(r,i)=>`<span class="pc ${"♥♦".incl
  const x=play?"":`<button class="pclose" data-a="caleave" aria-label="Leave table"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
  return`${x}<div class="band"><span>Casino</span></div><div class="ttl"><span class="evi">${svg("dice")}</span><h2 id="mdt">${esc(cs.name)}</h2></div>${bal}<div class="cbody">${body}</div>${msg}<div class="opts">${btns}${cs.phase==="done"||cs.phase==="bet"?`<button class="opt ghost" data-a="caleave">Leave the table</button>`:""}</div>`}
 const CARD_SUITS=["♠","♥","♦","♣"];
-function out(r){if(r.casino){ui.casino=r.casino;ui.modal=null;ui.buy=null;renderMain();return}if(r.ask){ui.buy=r.ask;ui.modal=null;renderMain();return}if(r.exam){ui.exam=r.exam;ui.modal=null;ui.buy=null;ui.pro=null;renderMain();return}ui.exam=null;ui.upg=null;ui.buy=null;ui.pro=null;ui.out=r;ui.modal=r.modal||null;ui.confirm=null;if(r.ok)save();renderMain()}
+function out(r){if(r.loan){ui.loan=r.loan;ui.modal=null;ui.buy=null;renderMain();return}if(r.casino){ui.casino=r.casino;ui.modal=null;ui.buy=null;renderMain();return}if(r.ask){ui.buy=r.ask;ui.modal=null;renderMain();return}if(r.exam){ui.exam=r.exam;ui.modal=null;ui.buy=null;ui.pro=null;renderMain();return}ui.exam=null;ui.upg=null;ui.buy=null;ui.pro=null;ui.out=r;ui.modal=r.modal||null;ui.confirm=null;if(r.ok)save();renderMain()}
 async function doAnything(){const c=C(),inp=$("anyin"),text=(inp?inp.value:"").trim();ui.draft=text;
  if(!text){out(R("Type what you want to do first.",false));return}
- if(c.st.energy<10){out(R(TIRED,false));return}
  if(S.pending){out(R("Decide on the event first.",false));return}
  ui.busy=true;ui.out=null;renderMain();const lifeAt=c.age,who=c;
  let res=null,err=null;
@@ -2582,7 +2666,7 @@ async function doAnything(){const c=C(),inp=$("anyin"),text=(inp?inp.value:"").t
  if(err){if(err.code==="not_granted"){ui.sample=null;ui.stack=ui.stack.filter(x=>x.id!=="anything")}
   out(R(err.code==="rate_limited"?"The storyteller needs a breather. Try again in a bit.":err.code==="not_granted"?"Free-form actions need permission to ask Claude.":"That didn't work. Try again.",false));return}
  const r=applyAnything(res,text);
- if(r.ok){add("energy",-10);ui.draft=""}
+ if(r.ok){ui.draft=""}
  out(r)}
 function rollForm(){const g=ch(.5)?"male":"female",k=pick(Object.keys(COUNTRIES));return{first:fname(g),last:pick(LAST),gender:g,country:k,city:pick(COUNTRIES[k]),wealth:"",view:"baby"}}
 function openSetup(){ui.setup=true;ui.form=rollForm();ui.stack=[];ui.confirm=null}
@@ -2620,6 +2704,7 @@ const H={
  yes:x=>{if(x==="restart"){ui.confirm=null;openSetup();renderMain();return}
   if(x==="quit")return out(quit());if(x==="dropout")return out(dropOut());if(x==="breakup")return out(interact("breakup",top().arg));if(x==="sellhome")return out(moneyAct(sellHome))},
  interact:x=>{if(x==="propose"){ui.pro={id:top().arg};renderMain();return}out(interact(x,top().arg))},
+ loansopen:()=>out(loanAsk()),loanclose:()=>{ui.loan=null;renderMain()},loando:()=>{const L=ui.loan,r=takeLoan(L.amt,L.yrs);if(r.ok)ui.loan=null;out(r)},loanpay:x=>out(loanPayoffAsk(x)),loanact:x=>{const[k,i]=split(x);ui.buy=null;out(loanPayoff(k,i))},
  ddt:x=>ddToggle(x),ddp:x=>ddPick(x),
  casino:x=>out(casinoOpen(x)),
  cabet:x=>{const e=casinoBet(ui.casino,x);if(e)ui.casino.msg=e;save();renderMain()},
@@ -2636,10 +2721,10 @@ const H={
  newlife:()=>{openSetup();renderMain()},
  cancelSetup:()=>{ui.setup=false;renderMain()}};
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;const f=H[b.dataset.a];if(f)f(b.dataset.x)});
-document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="cty"){readForm();ui.form.country=t.value;ui.form.city=pick(COUNTRIES[t.value]);renderMain()}else if(t.id==="cit")ui.form.city=t.value;else if(t.id==="gen"){readForm();ui.form.gender=t.value;renderMain()}else if(t.id==="wlt")ui.form.wealth=t.value;else if(t.id==="fn"||t.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
+document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="lnamt"&&ui.loan){ui.loan.amt=+t.value;renderMain()}else if(t.id==="lnterm"&&ui.loan){ui.loan.yrs=+t.value;renderMain()}else if(t.id==="cty"){readForm();ui.form.country=t.value;ui.form.city=pick(COUNTRIES[t.value]);renderMain()}else if(t.id==="cit")ui.form.city=t.value;else if(t.id==="gen"){readForm();ui.form.gender=t.value;renderMain()}else if(t.id==="wlt")ui.form.wealth=t.value;else if(t.id==="fn"||t.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("input",ev=>{if(ev.target.id==="anyin")ui.draft=ev.target.value;else if(ev.target.id==="fn"||ev.target.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("keydown",ev=>{
- if(ev.key==="Escape"){if(ui.casino&&ui.casino.phase!=="play"&&ui.casino.phase!=="pick"&&!ui.modal){H.caleave()}else if((ui.buy||ui.pro||ui.exam||ui.upg)&&!ui.modal){ui.buy=null;ui.pro=null;ui.exam=null;ui.upg=null;renderMain()}else if(ui.modal)H.okmodal();else if(ui.stack.length)H.back()}
+ if(ev.key==="Escape"){if(ui.loan&&!ui.modal){ui.loan=null;renderMain()}else if(ui.casino&&ui.casino.phase!=="play"&&ui.casino.phase!=="pick"&&!ui.modal){H.caleave()}else if((ui.buy||ui.pro||ui.exam||ui.upg)&&!ui.modal){ui.buy=null;ui.pro=null;ui.exam=null;ui.upg=null;renderMain()}else if(ui.modal)H.okmodal();else if(ui.stack.length)H.back()}
  if((ev.key===" "||ev.key==="Enter")&&ev.target===document.body&&!ui.stack.length&&!ui.modal&&!S.pending&&!ui.setup&&!ui.busy&&C().alive){ev.preventDefault();H.age()}
  if(ev.key==="Enter"&&ev.target.tagName==="INPUT")H.born();
  if(ev.key==="Enter"&&ev.target.id==="anyin"&&!ev.shiftKey){ev.preventDefault();doAnything()}});
@@ -2776,6 +2861,15 @@ function amenitiesScreen(ref){const p=propOf(ref);if(!p)return{title:"Amenities"
  return{title:"Amenities",html:(p.amen||[]).map(id=>{const a=AMEN.find(x=>x.id===id),used=p.used&&p.used[id]===C().age;return li({a:"useamen",x:ref+"|"+id,icon:"star",title:a.name,sub:used?"Enjoyed this year":"Enjoy it",tag:used?null:energyTag(5),off:used})}).join("")||card(null,`<div class="muted">No amenities yet. Try Upgrade.</div>`)}}
 function giftpropScreen(ref){const p=propOf(ref);if(!p)return{title:"Gift",html:""};const L=alive().filter(q=>q.rel!=="pet"&&q.age>=18);
  return{title:"Gift",html:L.length?L.map(q=>li({a:"giftprop",x:ref+"|"+q.id,icon:"gift",title:nameOf(q),sub:relLabel(q)})).join(""):card(null,`<div class="muted">There's nobody old enough to give it to.</div>`)}}
+function loansScreen(){const c=C(),sc=creditScore(),L=loanList();
+ let h=card("Credit score",`<div style="display:flex;align-items:baseline;gap:10px"><span style="font:800 40px 'Baloo 2'">${sc}</span><span class="muted">${creditWord(sc)}</span></div>`+statRow("Score",Math.round((sc-300)/5.5))
+  +`<div class="muted" style="font-size:13px">Built from your age, net worth, debts and payment history. Missed payments and a criminal record hurt it.</div>`)
+  +card("Borrowing power",il("Limit",money(loanLimit()))+il("Borrowed",money(loanTotal()),loanTotal()?"var(--coral)":"")+il("Available",money(loanAvail()),"var(--green)")+`<div class="muted" style="font-size:13px">Your limit grows with your income and net worth and a better credit score.</div>`);
+ h+=li({a:"loansopen",icon:"coin",title:"Borrow Money",sub:c.age<18?"You must be 18":sc<560?"Credit too low right now":"Apply for a loan",off:c.age<18,nav:true});
+ if(L.length)h+=sec("Your loans")+L.map((l,i)=>li({a:"loanpay",x:i,nav:true,icon:"wallet",title:l.name,sub:`${money(l.bal)} left · ${(l.rate*100).toFixed(1)}% · ${money(l.pay)}/yr · ${l.left} yr left`})).join("");
+ if(c.loan>0)h+=sec("Student loans")+li({a:"go",x:"finances",nav:true,icon:"cap",title:"Student loans",sub:`${money(c.loan)} · manage in Finances`});
+ return{title:"Loans",html:h}}
+Object.assign(SCREENS,{loans:loansScreen});
 Object.assign(SCREENS,{property:propertyScreen,propinfo:propinfoScreen,amenities:amenitiesScreen,giftprop:giftpropScreen});
 Object.assign(SCREENS,{relocate:relocateScreen,fight:fightScreen,special:specialScreen,spec:specScreen,social:socialScreen,fast:fastScreen,shopping:shoppingScreen,store:storeScreen,listing:listingScreen,properties:propertiesScreen,buycar:buycarScreen,garage:garageScreen,assets:assetsScreen,fields:fieldsScreen,jobs:jobsScreen,ptjobs:ptjobsScreen,recruiter:recruiterScreen,military:militaryScreen,gigs:gigsScreen});
 Object.assign(H,{
@@ -2798,12 +2892,12 @@ function renderDev(){let el=document.getElementById("dev");const app=$("app");
   <div class="dvr"><input id="devage" type="number" inputmode="numeric" placeholder="Age" min="1" max="120"><button class="dv" data-a="dev" data-x="agein">Go</button></div>
   <label class="dvc"><input type="checkbox" id="devsafe" ${dev.safe?"checked":""}> Stay healthy on the way (no dying)</label>
   <div class="dvm">Events on the way are auto-answered with the first available choice.</div>
-  <h5>Quick fixes</h5><div class="dvg">${btn("dev","stats","Max stats")}${btn("dev","energy","Refill energy")}${btn("dev","license","Get license")}${btn("dev","diploma","Diploma")}${btn("dev","record","Clear record")}${btn("dev","event","Dismiss event")}</div>`}
+  <h5>Quick fixes</h5><div class="dvg">${btn("dev","stats","Max stats")}${btn("dev","license","Get license")}${btn("dev","diploma","Diploma")}${btn("dev","record","Clear record")}${btn("dev","event","Dismiss event")}</div>`}
 Object.assign(H,{devtoggle:()=>{dev.open=!dev.open;renderDev()},
  dev:x=>{const[k,v]=split(x);let r;const cb=document.getElementById("devsafe");if(cb)dev.safe=cb.checked;
   if(k==="money")r=devMoney(+v);else if(k==="moneyin")r=devMoney(+document.getElementById("devmoney").value);else if(k==="setmoney")r=devSetMoney(document.getElementById("devmoney").value);
   else if(k==="age")r=devJump(+v,dev.safe);else if(k==="agein")r=devJump(+document.getElementById("devage").value,dev.safe);
-  else if(k==="stats")r=devMaxStats();else if(k==="energy")r=devEnergy();else if(k==="license")r=devLicense();else if(k==="diploma")r=devDiploma();else if(k==="record")r=devClearRecord();else if(k==="event")r=devClearEvent();
+  else if(k==="stats")r=devMaxStats();else if(k==="license")r=devLicense();else if(k==="diploma")r=devDiploma();else if(k==="record")r=devClearRecord();else if(k==="event")r=devClearEvent();
   if(!r)return;ui.out=null;ui.modal=null;save();renderMain();renderDev();const s=document.querySelector("#dev .dvs");if(s){const m=document.createElement("div");m.className="dvm "+(r.ok?"ok":"no");m.textContent=r.m;s.after(m)}}});
 {const _rm=renderMain;renderMain=function(){_rm.apply(this,arguments);renderDev()}}
 // ----- Job menu, coworkers, vehicle menu -----

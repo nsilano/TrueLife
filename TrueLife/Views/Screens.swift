@@ -48,11 +48,13 @@ enum Screens {
         case .hr: HRScreen()
         case .vehicle: VehicleScreen()
         case .giftCar: GiftCarScreen()
+        case .loans: LoansScreen()
         }
     }
 }
 
-func energyTag(_ e: Int) -> String? { e > 0 ? "⚡\(e)" : nil }
+/// Energy is gone (yearly limits instead); kept so call sites stay simple.
+func energyTag(_ e: Int) -> String? { nil }
 
 // MARK: - Activities
 
@@ -62,7 +64,6 @@ struct ActivitiesScreen: View {
         let _ = store.rev
         let g = store.game, c = store.c
         Page(title: "Activities") {
-            Note("Energy \(c.st.energy). Activities use energy. It refills when you age up.")
             if c.prison != nil { PrisonSection() }
             else {
                 let items = activityItems(g)
@@ -78,10 +79,10 @@ struct ActivitiesScreen: View {
 
     func activityItems(_ g: Game) -> [Item] {
         let age = g.c.age; var L: [Item] = []
-        for (k, v) in g.groups.pairs where age >= v["min"].int { L.append(Item(key: "g:" + k, title: v["t"].string, sub: v["s"].string, icon: v["icon"].string, route: .group(k), act: nil, energy: 0)) }
+        for (k, v) in g.groups.pairs where age >= v["min"].int && !v["hidden"].bool { L.append(Item(key: "g:" + k, title: v["t"].string, sub: v["s"].string, icon: v["icon"].string, route: .group(k), act: nil, energy: 0)) }
         for a in g.activities where a.grp == nil && !a.hidden && age >= a.minAge { L.append(Item(key: "a:" + a.id, title: a.title(age), sub: a.sub(age), icon: a.icon, route: nil, act: a.id, energy: a.energy)) }
         let screens: [(String, String, String, String, Int, Route)] = [("s:licenses", "Licenses", "Manage your licenses", "doc", 16, .licenses), ("s:lifestyle", "Lifestyle", "Diet, exercise, sleep and habits", "leaf", 12, .lifestyle),
-            ("s:social", "Social Media", "Build your following", "chat", 10, .social), ("s:crime", "Crime", "Commit a crime", "mask", 10, .crime), ("s:relocate", "Relocate", "Move to another city or country", "globe", 18, .relocate)]
+            ("s:social", "Social Media", "Build your following", "chat", 10, .social), ("s:crime", "Crime", "Commit a crime", "mask", 10, .crime), ("s:relocate", "Relocate", "Move to another city or country", "globe", 18, .relocate), ("s:loans", "Loans", "Borrow money and build credit", "wallet", 18, .loans)]
         for s in screens where age >= s.4 { L.append(Item(key: s.0, title: s.1, sub: s.2, icon: s.3, route: s.5, act: nil, energy: 0)) }
         return L
     }
@@ -114,7 +115,9 @@ struct GroupScreen: View {
         let g = store.game, age = store.c.age
         Page(title: g.groups[id]["t"].stringOpt ?? "Activities") {
             ForEach(g.activities.filter { $0.grp == id }, id: \.id) { A in
-                if A.rows != nil {
+                if let l = A.link {
+                    if age >= A.minAge { NavigationLink(value: Route.group(l)) { Row(icon: A.icon, title: A.title(age), sub: A.sub(age), nav: true) }.buttonStyle(.plain) }
+                } else if A.rows != nil {
                     ForEach(g.optionRows(A), id: \.key) { o in
                         Row(icon: A.icon, title: o.title, sub: o.sub, tag: energyTag(A.energy), nav: A.bets) {
                             if A.bets && g.T("GAMES")[o.key]["table"].int == 1 { store.casinoOpen(o.key) } else if A.bets { game = o.key } else { store.run { store.game.runActivity(A.id, o.key) } }

@@ -17,6 +17,8 @@ final class GameStore {
     var exam: Exam?
     /// Property ref while the Home Improvement prompt is open.
     var upgradeFor: String?
+    /// Borrow popup state (amount and term) while the bank quote is open.
+    var loanDraft: LoanDraft?
     var toast: String?
     var needsSetup: Bool
     let contentError: String?
@@ -52,6 +54,7 @@ final class GameStore {
         let r = f()
         if let e = r.exam { exam = e; modal = nil; changed(); return }
         if let a = r.ask { buy = a; modal = nil; changed(); return }
+        if let l = r.loan { loanDraft = l; modal = nil; changed(); return }
         if r.ok { if let m = r.modal { modal = m } } else if !r.m.isEmpty { toast = r.m }
         changed()
     }
@@ -72,8 +75,15 @@ final class GameStore {
     func confirmBuy(_ mode: String) {
         guard let b = buy else { return }
         buy = nil
+        if b.act == "loan" { run { game.loanPayoff(mode) }; return }
         if b.act != nil { run { game.propAct(mode) }; return }
         run { game.buyListing(b.sid, b.lid, mortgage: mode == "mortgage", finance: mode == "loan") }
+    }
+    func confirmLoan() {
+        guard let d = loanDraft else { return }
+        let r = game.takeLoan(d.amt, d.yrs)
+        if r.ok { loanDraft = nil }
+        run { r }
     }
     func casinoOpen(_ g: String) { run { game.casinoOpen(g) } }
     /// Runs a casino table move, then refreshes and saves.

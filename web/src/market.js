@@ -94,8 +94,8 @@ function renovate(which){const c=C(),p=which==="home"?c.home:c.props[+which];if(
  if(p.cond>=90)return R("It's in great shape already.",false);const cost=Math.round(p.value*.045*(100-p.cond)/50)+500;if(c.money<cost)return R(`Renovations would cost ${money(cost)}.`,false);
  return act(0,()=>{c.money-=cost;p.cond=Math.min(100,p.cond+ri(35,55));p.value=Math.round(p.value*1.04);glow(2);return R(`You paid ${money(cost)} to renovate. The place looks new again.`)})}
 function sellGarage(i){const c=C(),g=c.garage[+i];if(!g)return R("Pick a vehicle.",false);return act(0,()=>{c.money+=g.value;c.garage.splice(+i,1);return R(`You sold your ${g.name} for ${money(g.value)}.`)})}
-function useGarage(i){const c=C(),g=c.garage[+i];if(!g)return R("Pick a vehicle.",false);const fuel=Math.max(50,Math.round(g.value*.002));if(c.money<fuel)return R(`The fuel alone would cost ${money(fuel)}.`,false);
- return act(10,()=>{c.money-=fuel;add("mood",ri(5,9));calm(12);add("stress",-8);glow(2);
+function useGarage(i){const c=C(),g=c.garage[+i];if(!g)return R("Pick a vehicle.",false);if(g.used===c.age)return R("You already took it out this year.",false);const fuel=Math.max(50,Math.round(g.value*.002));if(c.money<fuel)return R(`The fuel alone would cost ${money(fuel)}.`,false);
+ return act(10,()=>{g.used=c.age;c.money-=fuel;add("mood",ri(5,9));calm(12);add("stress",-8);glow(2);
   if(g.cond<30&&ch(.3)){add("mood",-4);return R(`Your ${g.name} broke down halfway. You spent the day waiting for help.`)}
   return R(pick(g.kind==="boat"?[`You spent the day on the water in your ${g.name}.`,`You cruised out at sunrise and watched the sea turn gold.`]:[`You took your ${g.name} up for a spin and the world looked tiny.`,`You flew somewhere just for lunch. Because you can.`]))})}
 const storesIn=cat=>Object.entries(STORES).filter(([,X])=>X.cat===cat);

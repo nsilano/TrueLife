@@ -2,7 +2,7 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – In-game dropdown menus (web v15 + Swift)
+## v15 – In-game dropdown menus (web v15 + Swift)
 
 - **No more Apple/browser dropdowns.** Every dropdown is now drawn by the game in its own style: a header row with a chevron that expands into a scrollable list right inside the screen or popup (selected item highlighted, scrolls to it when opened). Used on the New Life screen (gender, country, city, family background), the proposal popup (ring, venue) and the Home Improvement popup (project).
 - Web: reusable `dd()` component in `ui.js` (hidden input keeps the value, so form code is unchanged) plus CSS; Swift: reusable `Dropdown` view in `Components.swift` replacing every `Picker`. Tests updated to click the new lists.
@@ -53,6 +53,14 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 - **Job listings laid out like the reference.** Each row is an icon, a bold job title with the employer type in lighter text, e.g. "Web Designer (Studio)", the full salary underneath, and the "•••" on the right. Lists are sorted from highest to lowest salary (Jobs, Part-Time Jobs, career fields, recruiter). Part-time jobs use a clock icon. New `EMP_LABEL` table (moved into `data.js`, exported to `world.json`).
 - **Occupation menu laid out like the reference.** Your current job (with performance bar) at the top, then the locked Fast-Track Degree, an "All" section, then alphabetical rows: Education, Fight (locked), Freelance Gigs, Job Recruiter, Jobs, Military, Part-Time Jobs, Special Careers (locked). The old per-field career rows and Job Board are no longer on this page.
 - Swift: new `title2` on `Row`, `JobRow` and `WorkScreen` rewritten to match; Core `makeStock` removes duplicates; new test `testStoresHaveNoDuplicateListings` (12 tests pass).
+
+## [Unreleased] – Doctors menu, no energy, yearly limits, loans & credit (web v16 + Swift)
+
+- **Energy is gone.** You can do whatever you want, whenever you want. The energy bar, the Energy factor, the energy costs/tags, the "too tired" blocks and the dev "Refill energy" button are removed. "Take It Easy" now gives calm and a little mood (once a year).
+- **Yearly soft limits instead.** Because a year is one turn, activities now cap how often they can be done per year so nothing can be spammed: workouts, runs, martial arts, meditation, journaling and studying 2×; goOut, movies 2×; party, concert, salon, vacation, outdoor trips, volunteering 1×; hobbies 2×; fight training 2×; Study Harder and Work Harder 2×; driving 2×; each pet/person "Spend time"/"Play" once per person per year; each vehicle outing once a year. The limits reset on your birthday.
+- **Bigger Doctors menu** (modelled on the reference screenshots): Alternative Doctor (opens a submenu: Acupuncturist $120, Chiropractor $90, Colon Hydrotherapy $200, Homeopathic Doctor $80, each with its own funny/risky outcomes), Doctor, Donate Blood (16+, free, karma), Donate Plasma (18+, pays $40–70), Emergency Room ($1,500–$6,000, big health boost), Optometrist ($120), Psychiatrist ($250; "School Counselor" under 18), Specialist and Witch Doctor ($400, wild random outcomes). Each has a yearly limit.
+- **Loans & credit** (Activities → Loans, 18+). A credit score (300–850) built from age, on-time payment history, net worth, current debt vs. income, criminal record and missed payments. You can only borrow up to a limit that scales with income and net worth, multiplied by your credit score; under 560 the bank turns you down. Pick an amount and a term (1, 3, 5 or 10 years) from in-game dropdowns with a live quote (rate from ~6% for great credit to 35%, yearly payment, total repaid). Interest compounds and the yearly payment comes out of your finances; skip them (going broke) and you get a missed payment and lower credit. Pay a loan down half or in full any time from the Loans screen. Loans count against your net worth.
+- Web: new `loans.js`, Loans screen and borrow popup, `test/loan.js`. Swift: new `Core/Loans.swift` and `Core/Doctors.swift`, `LoansScreens.swift` (screen and borrow popup), optional new save fields (`loans`, `cred`, `yr.uses`, person `spent`/`played`, garage `used`) so older saves still load, `altdoc` group exported to `world.json`, new tests `testLoansAndCredit` and `testDoctorsAndYearlyLimits` (19 tests pass). The SwiftUI layer still has not been compiled in Xcode.
 
 ## [Unreleased] – Purchase popups and real car names as placeholders (web v8 + Swift)
 

@@ -329,9 +329,11 @@ extension Game {
                 exp.append(FinRow(name: "Student loan payment", amount: pay)); c.loan -= pay
             }
         }
+        loanYear(&exp)
         if c.money < 0 && a >= 18 { exp.append(FinRow(name: "Debt interest", amount: jsRound(Double(-c.money) * 0.12))) }
         let spent = exp.reduce(0) { $0 + $1.amount }
         c.money = c.money + gross - spent
+        loanAfterYear()
         if tuition > 0 && c.money < 0 {
             let b = min(-c.money, tuition); c.loan += b; c.money += b
             write("You took out a \(Fmt.money(b)) student loan to cover tuition.")

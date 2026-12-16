@@ -25,15 +25,13 @@ extension Game {
         return Modal(kicker: kicker, title: tone == "yes" ? pickS(pos) : tone == "no" ? pickS(neg) : (kicker ?? "Done"), body: r.m, tone: tone, bars: Array(L.prefix(3)), money: m)
     }
 
-    /// Runs one player action: checks energy, logs the result and builds its popup.
+    /// Runs one player action (energy is gone; yearly soft limits live in `yrLimit`): logs the result and builds its popup.
     public func act(_ energy: Int, _ fn: () -> Result) -> Result {
         if !c.alive { return NO("You're no longer with us.") }
         if s.pending != nil { return NO("Decide on the event first.") }
-        if energy > 0 && c.st.energy < energy { return NO(TIRED) }
         let before = c
         var r = fn()
         if r.ok {
-            if energy > 0 { add("energy", -energy) }
             write(r.m, diff(before, c)); s.peak = max(s.peak, c.money)
             if r.modal == nil && !quiet {
                 var m = outcomeModal(r, before, kick)
@@ -43,6 +41,13 @@ extension Game {
             }
         }
         return r
+    }
+
+    // MARK: Yearly soft limits
+    func yrCount(_ k: String) -> Int { c.yr.uses?[k] ?? 0 }
+    func yrBump(_ k: String) { var u = c.yr.uses ?? [:]; u[k, default: 0] += 1; c.yr.uses = u }
+    func yrLimit(_ k: String, _ max: Int, _ what: String) -> Result? {
+        yrCount(k) >= max ? NO(max == 1 ? "You've already \(what) this year. Try again next year." : "You've \(what) enough this year. Try again next year.") : nil
     }
 
     // MARK: Body & mind
@@ -69,7 +74,7 @@ extension Game {
     }
     func rest() -> Result {
         if c.yr.rested { return NO("You've already taken it easy this year.") }
-        c.yr.rested = true; add("energy", 15); calm(6)
+        c.yr.rested = true; calm(6); add("mood", ri(1, 3))
         return R("You took a lazy weekend off. No plans, no alarms.")
     }
     func doctor() -> Result {
@@ -498,7 +503,9 @@ extension Game {
     // MARK: School & work
     func studyHard() -> Result {
         if !inSchool && !inCollege { return NO("You're not in school.") }
+        if let e = yrLimit("studyHard", 2, "studied hard") { return e }
         return act(15) {
+            yrBump("studyHard")
             c.ed.grades = clamp(c.ed.grades + ri(6, 12)); learn(1); add("stress", 4)
             return R(pickS(["You studied hard and aced a test.", "You turned in every assignment on time.", "You stayed after class for extra help."]))
         }
@@ -531,7 +538,9 @@ extension Game {
     }
     func workHarder() -> Result {
         if c.job == nil { return NO("You don't have a job.") }
+        if let e = yrLimit("harder", 2, "worked harder") { return e }
         return act(15) {
+            yrBump("harder")
             c.job!.perf = clamp(c.job!.perf + ri(6, 12)); add("stress", 5)
             return R(pickS(["You stayed late and impressed your boss.", "You took on an extra project at work.", "You were the first one in every morning."]))
         }

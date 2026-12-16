@@ -16,11 +16,10 @@ extension Game {
         var n = 0
         while c.alive && c.age < t && n < 130 {
             if let p = s.pending { choose(p.choices.first(where: { $0.ok })?.id ?? 0); s.pending = nil }
-            if safe { c.st.health = max(c.st.health, 70); c.st.energy = 100 }
+            if safe { c.st.health = max(c.st.health, 70) }
             ageUp(); n += 1
         }
         s.pending = nil
-        c.st.energy = max(c.st.energy, 60)
         return R(c.alive ? "Jumped ahead to age \(c.age)." : "You died at \(c.age) on the way.")
     }
     public func devMaxStats() -> Result {
@@ -28,7 +27,6 @@ extension Game {
         c.fit = 100; c.stress = 0
         return R("Stats maxed out.")
     }
-    public func devEnergy() -> Result { c.st.energy = 100; return R("Energy refilled.") }
     public func devLicense() -> Result { c.license = true; return R("You now have a driver's license.") }
     public func devClearRecord() -> Result { c.record = 0; c.fugitive = false; return R("Criminal record cleared.") }
     public func devDiploma() -> Result {

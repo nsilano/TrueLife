@@ -188,7 +188,9 @@ extension Game {
         guard i >= 0, i < c.garage.count else { return NO("Pick a vehicle.") }
         let g = c.garage[i], fuel = max(50, jsRound(Double(g.value) * 0.002))
         if c.money < fuel { return NO("The fuel alone would cost \(Fmt.money(fuel)).") }
+        if (g.used ?? 0) == c.age && c.age > 0 { return NO("You already took your \(g.name) out this year.") }
         return act(10) {
+            c.garage[i].used = c.age
             c.money -= fuel; add("mood", ri(5, 9)); calm(12); add("stress", -8); glow(2)
             if g.cond < 30 && ch(0.3) { add("mood", -4); return R("Your \(g.name) broke down halfway. You spent the day waiting for help.") }
             return R(pickS(g.kind == "boat" ? ["You spent the day on the water in your \(g.name).", "You cruised out at sunrise and watched the sea turn gold."] : ["You took your \(g.name) up for a spin and the world looked tiny.", "You flew somewhere just for lunch. Because you can."]))
