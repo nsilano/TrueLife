@@ -449,7 +449,7 @@ extension Game {
     func yFugitive() {
         if !c.fugitive || c.prison != nil { return }
         if ch(0.25) {
-            let y = ri(3, 6); write("The police finally tracked you down."); c.fugitive = false; sendToPrison(y, "escaping prison")
+            write("The police finally tracked you down."); _ = recapture(ri(2, 4))
         }
     }
 

@@ -400,6 +400,7 @@ final class CoreTests: XCTestCase {
         for (k, K) in g.T("TRIPS").pairs { for (o, _) in K["opts"].pairs { for (t, _) in K["tiers"].pairs { g.c.yr.uses = [:]; g.s.pending = nil; XCTAssertTrue(g.vacation("\(k)|\(o)|\(t)").m.count > 0) } } }
         g.c.yr.uses = [:]; g.c.age = 35; g.c.money = 100_000
         let before = g.c.money; XCTAssertTrue(g.vacation("cruise|med|suite").ok); XCTAssertEqual(before - g.c.money, g.tripCost("cruise", "med", "suite"))
+        XCTAssertTrue(g.vacation("cruise|med|suite").ok); XCTAssertFalse(g.vacation("cruise|med|suite").ok, "two trips a year")
         g.c.money = 5_000_000
         for k in g.T("SURGERIES").keys { g.c.g = "male"; XCTAssertTrue(g.plastic(k).m.count > 0, k) }
         for k in ["donate", "ivf", "surrogate", "vasectomy", "treat"] { g.c.yr.baby = false; g.c.g = "male"; XCTAssertTrue(g.fertility(k).m.count > 0, k) }
@@ -421,7 +422,7 @@ final class CoreTests: XCTestCase {
         XCTAssertFalse(g.emigrateReqs().allSatisfy { $0.1 })
         g.c.record = 0; g.c.money = 300_000; g.c.fugitive = false
         var moved = false
-        for _ in 0..<60 where !moved { g.s.pending = nil; g.c.money = 300_000; moved = g.emigrate("Canada").ok }
+        for _ in 0..<60 where !moved { g.s.pending = nil; g.c.prison = nil; g.c.fugitive = false; g.c.alive = true; g.c.job = nil; g.c.money = 300_000; moved = g.emigrate("Canada").ok }
         XCTAssertTrue(moved)
         XCTAssertEqual(g.c.country, "Canada")
         g.c.money = 100
@@ -484,5 +485,23 @@ final class CoreTests: XCTestCase {
         }
         XCTAssertGreaterThan(fired, 10); XCTAssertEqual(raised, 200); XCTAssertGreaterThan(promoted, 20)
         XCTAssertEqual(demoted, 200); XCTAssertEqual(discharged, 200)
+    }
+
+    func testEscapeLimitsAndRecaptureKeepsSentence() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        g.c.age = 30; g.s.pending = nil
+        g.sendToPrison(6, "burglary")
+        // Only one escape attempt per year.
+        var tried = 0
+        for _ in 0..<5 { if g.c.prison != nil { let r = g.prisonAct("escape"); if r.ok { tried += 1 } } }
+        XCTAssertLessThanOrEqual(tried, 1)
+        // After escaping, giving yourself up resumes the old sentence plus extra time.
+        g.c.prison = Prison(total: 9, left: 7, served: 2, crime: "burglary"); g.c.escLeft = 7; g.c.escCrime = "burglary"
+        g.c.prison = nil; g.c.fugitive = true
+        _ = g.surrender()
+        let p = try XCTUnwrap(g.c.prison)
+        XCTAssertGreaterThanOrEqual(p.total, 8, "should serve the 7 remaining years plus extra")
+        XCTAssertTrue(p.crime.contains("burglary"))
     }
 }

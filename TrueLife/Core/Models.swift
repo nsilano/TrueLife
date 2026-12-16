@@ -160,6 +160,8 @@ public struct Prison: Codable, Equatable {
     public var served = 0
     public var crime: String
     public var behave = 50
+    /// Failed escape attempts so far (each makes the next one harder).
+    public var tries: Int? = nil
 }
 
 public struct Habits: Codable, Equatable {
@@ -246,6 +248,9 @@ public struct Character: Codable, Equatable {
     public var wealth = "middle"
     public var surgery = 0
     public var sterile: Bool? = nil
+    /// What was left of your sentence (and the crime) when you escaped, so recapture resumes it plus extra time.
+    public var escLeft: Int? = nil
+    public var escCrime: String? = nil
     public var heir: String? = nil
     public var calm = 0
     public var glow = 0

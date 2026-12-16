@@ -17,6 +17,11 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 - A vasectomy only blocks fathering while you are male (gender affirmation surgery no longer leaves a leftover block).
 - New `web/test/audit.js` plays 120 random lives and checks that tied-together things stay tied together (prison vs job, retired vs job, home type, city vs country, loans, one partner, emigration blockers). It found no violations. Swift test extended with the emigration blockers and injury block.
 
+**Prison escapes fixed**
+- You can only attempt one escape per year (it was unlimited), and each failed attempt makes the next one harder. Failed attempts still add years to your sentence.
+- If you escape and then turn yourself in (or get caught), you now serve what was left of your old sentence plus extra time for the escape, instead of being given a fresh random 3-6 years. The crime on your record becomes "<crime> and escaping prison". Web and Swift.
+- Also fixed in Swift: the new two-trips-a-year vacation limit and the escape limit never actually counted (the Swift limit helper doesn't count by itself); both now do. Tests added: web `test/escape.js`, Swift `testEscapeLimitsAndRecaptureKeepsSentence`, and trip limit checks. Stabilised another flaky Swift test (a leftover prison state).
+
 **Job performance drives raises, promotions, warnings and firing**
 - Yearly pay now follows your performance review instead of a flat 2%: 80+ earns a 4-6% raise, 65+ earns 3%, 45+ keeps up with living costs (2%), 30-44 earns 0-1%, below that nothing. Raises of 3% or more show up as a line in the main life log, with no popup. Promotions still get their popup.
 - Great performance (90+) makes a promotion more likely. Poor performance (under 35) has consequences: the first bad year is a written warning, later years carry a growing chance of being fired. Military jobs (you're under contract) never fire you: you get extra duty, then docked pay, then a demotion, and only a repeat offender at the lowest rank is administratively discharged.

@@ -237,6 +237,7 @@ extension Game {
         let cost = tripCost(p[0], p[1], p[2])
         if c.money < cost { return NO("This trip costs \(Fmt.money(cost)).") }
         if let e = yrLimit("trip", 2, "gone on enough trips") { return e }
+        yrBump("trip")
         c.money -= cost
         let q = X["q"].double
         add("mood", jsRound(O["mood"].double * q)); calm(jsRound(O["stress"].double * q)); glow(5)
@@ -539,18 +540,30 @@ extension Game {
             if self.ch(0.03) { self.die("a prison fight"); return self.R("You picked a fight you couldn't win.") }
             return self.R("You picked a fight and got beaten badly.") }
         case "escape": fn = {
-            let p = 0.05 + Double(self.c.st.smarts) / 600 + Double(self.c.fit) / 600
-            if self.ch(p) { let cn = self.c.prison!.crime; self.c.prison = nil; self.c.fugitive = true; self.c.home = Home.simple("homeless"); return self.R("You escaped from prison! You're a fugitive now, wanted for \(cn).") }
-            let extra = self.ri(2, 4); self.c.prison!.left += extra; self.c.prison!.total += extra; self.c.prison!.behave = clamp(self.c.prison!.behave - 30)
+            if let e = self.yrLimit("escape", 1, "tried to escape") { return e }
+            self.yrBump("escape")
+            let tries = self.c.prison!.tries ?? 0
+            let p = max(0.02, 0.05 + Double(self.c.st.smarts) / 600 + Double(self.c.fit) / 600 - 0.02 * Double(tries))
+            if self.ch(p) { let cn = self.c.prison!.crime; self.c.escLeft = self.c.prison!.left; self.c.escCrime = cn; self.c.prison = nil; self.c.fugitive = true; self.c.home = Home.simple("homeless"); return self.R("You escaped from prison! You're a fugitive now, wanted for \(cn).") }
+            let extra = self.ri(2, 4); self.c.prison!.tries = tries + 1; self.c.prison!.left += extra; self.c.prison!.total += extra; self.c.prison!.behave = clamp(self.c.prison!.behave - 30)
             return self.R("Your escape attempt failed. \(extra) years were added to your sentence.") }
         default: fn = nil
         }
         guard let f = fn else { return NO("Can't do that here.") }
         return act(k == "behave" ? 0 : 10, f)
     }
+    /// Getting caught after an escape: you serve what was left of the old sentence plus extra time for the escape.
+    func recapture(_ extra: Int) -> Int {
+        let left = max(1, c.escLeft ?? 0), crime = c.escCrime ?? "escaping prison"
+        c.fugitive = false; c.escLeft = nil; c.escCrime = nil
+        let y = left + extra
+        sendToPrison(y, crime + " and escaping prison")
+        return y
+    }
     func surrender() -> Result {
         if !c.fugitive { return NO("You're not on the run.") }
-        c.fugitive = false; sendToPrison(ri(3, 6), "escaping prison"); return R("You turned yourself in.")
+        let y = recapture(ri(1, 2))
+        return R("You turned yourself in. You'll serve the rest of your old sentence plus extra time for escaping: \(y) years in all.")
     }
 
     // MARK: School & work

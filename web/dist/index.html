@@ -1388,12 +1388,14 @@ const PRISON_ACTS={
  fight:{name:"Pick a fight",fn:()=>{const c=C();c.prison.behave=clamp(c.prison.behave-20);
   if(ch(.3+c.fit/200)){add("mood",4);return R("You picked a fight in the yard and won. People leave you alone now.")}
   add("health",-ri(10,25));if(ch(.03)){die("a prison fight");return R("You picked a fight you couldn't win.")}return R("You picked a fight and got beaten badly.")}},
- escape:{name:"Attempt escape",fn:()=>{const c=C();const p=.05+c.st.smarts/600+c.fit/600;
-  if(ch(p)){const crimeName=c.prison.crime;c.prison=null;c.fugitive=true;c.home={type:"homeless",value:0,mortgage:0,pay:0};return R(`You escaped from prison! You're a fugitive now, wanted for ${crimeName}.`)}
-  const extra=ri(2,4);c.prison.left+=extra;c.prison.total+=extra;c.prison.behave=clamp(c.prison.behave-30);return R(`Your escape attempt failed. ${extra} years were added to your sentence.`)}}};
+ escape:{name:"Attempt escape",fn:()=>{const c=C();{const L=yrLimit("escape",1,"tried to escape");if(L)return L}const tries=c.prison.tries||0;const p=Math.max(.02,.05+c.st.smarts/600+c.fit/600-.02*tries);
+  if(ch(p)){const crimeName=c.prison.crime;c.esc={left:c.prison.left,crime:crimeName};c.prison=null;c.fugitive=true;c.home={type:"homeless",value:0,mortgage:0,pay:0};return R(`You escaped from prison! You're a fugitive now, wanted for ${crimeName}.`)}
+  const extra=ri(2,4);c.prison.tries=tries+1;c.prison.left+=extra;c.prison.total+=extra;c.prison.behave=clamp(c.prison.behave-30);return R(`Your escape attempt failed. ${extra} years were added to your sentence.`)}}};
 function prisonAct(k){const c=C();if(!c.prison)return R("You're not in prison.",false);const P=PRISON_ACTS[k];if(!P)return R("Can't do that here.",false);
  return act(k==="behave"?0:10,P.fn)}
-function surrender(){const c=C();if(!c.fugitive)return R("You're not on the run.",false);c.fugitive=false;sendToPrison(ri(3,6),"escaping prison");return R("You turned yourself in.")}
+// Getting caught after an escape: you serve what was left of the old sentence plus extra time for the escape.
+function recapture(extra){const c=C(),e=c.esc||{left:0,crime:"escaping prison"};c.fugitive=false;c.esc=null;const y=Math.max(1,e.left)+extra;sendToPrison(y,e.crime+" and escaping prison");return y}
+function surrender(){const c=C();if(!c.fugitive)return R("You're not on the run.",false);const y=recapture(ri(1,2));return R(`You turned yourself in. You'll serve the rest of your old sentence plus extra time for escaping: ${y} years in all.`)}
 
 // ----- School & work -----
 function studyHard(){if(!inSchool()&&!inCollege())return R("You're not in school.",false);{const L=yrLimit("studyHard",2);if(L)return L}
@@ -1523,7 +1525,7 @@ function crimeAct(id){const K=CRIMES.find(x=>x.id===id);return act(K&&K.years[1]
 
 // ----- Fugitive life -----
 function yFugitive(){const c=C();if(!c.fugitive||c.prison)return;
- if(ch(.25)){const y=ri(3,6);write("The police finally tracked you down.");c.fugitive=false;sendToPrison(y,"escaping prison")}}
+ if(ch(.25)){write("The police finally tracked you down.");recapture(ri(2,4))}}
 
 // ----- "Try anything": Claude judges a free-form action, the engine clamps it -----
 function anythingContext(){const c=C(),p=partner();
