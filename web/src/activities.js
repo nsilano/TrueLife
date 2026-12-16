@@ -52,8 +52,8 @@ function rejectLine(j,miss,emp){
 function applyJob(id){const j=JOBS.find(x=>x.id===id);if(!j)return R("Pick a job.",false);const stop=jobStop(j);if(stop)return R(stop,false);
  return act(0,()=>{const c=C();c.yr.applied.push(j.id);
   const emp=pick(EMP[j.emp]||["the company"]),title=j.titles[0],miss=jobReqs(j).filter(r=>r.hard&&!r.ok);
-  const reject=(text)=>{add("mood",-3);const m=`You applied to be ${aOrAn(title)} ${title.toLowerCase()} at ${emp}. ${text}`;return R(m,true,{title:"Rejected",tone:"no",body:`You applied for the position of ${title}.\n\n${text}`})};
-  if(miss.length)return reject(rejectLine(j,miss,emp));
+  const reject=(text,why)=>{add("mood",-3);const m=`You applied to be ${aOrAn(title)} ${title.toLowerCase()} at ${emp}. ${text}`;return R(m,true,{title:"Rejected",tone:"no",body:`You applied for the position of ${title}.\n\n${text}`+(why?`\n\nYou were missing: ${why}.`:"")})};
+  if(miss.length)return reject(rejectLine(j,miss,emp),miss.map(r=>r.t).join("; "));
   let p=.4+(c.st.smarts-j.minSmarts)/100+(c.st.charm-j.minCharm)/150;
   if(c.st.smarts<j.minSmarts||c.st.charm<j.minCharm)p*=.3;if(c.record>0)p-=.08*Math.min(3,c.record);
   if(homeInfo().kind==="none")p-=.15;if(c.addict.alcohol>60)p-=.1;p=Math.min(.95,Math.max(.03,p));

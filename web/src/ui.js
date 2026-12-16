@@ -145,14 +145,12 @@ function workScreen(){const c=C();let h="";
  h+=li({a:"go",x:"education",nav:true,icon:"cap",title:"Education",sub:eduSummary()});
  return{title:"Occupation",html:h}}
 function reqList(L){return`<div class="reqs">${L.map(r=>`<div class="rq ${r.ok?"ok":r.soft?"soft":"no"}"><i>${r.ok?"✓":r.soft?"~":"✗"}</i><span>${esc(r.t)}</span></div>`).join("")}</div>`}
-function jobRow(j){const L=jobReqs(j),miss=L.filter(r=>r.hard&&!r.ok),stop=jobStop(j);
- const sub=stop||(miss.length?"Needs: "+miss.map(r=>r.t.toLowerCase()).join(", "):L.some(r=>!r.ok)?"Long shot: "+L.filter(r=>!r.ok).map(r=>r.t).join(", "):"You qualify");
- return li({a:"apply",x:j.id,icon:j.partTime?"star":SECTORS[j.sector].icon,title:j.titles[0],sub:`${EMP_LABEL[j.emp]||"Company"} · ${sub}`,warn:!!(stop||miss.length),end:moneyShort(j.salary)+(j.partTime?"/yr":"/yr"),tint:miss.length||stop?"m":""})}
+function jobRow(j){return li({a:"apply",x:j.id,icon:j.partTime?"star":SECTORS[j.sector].icon,title:j.titles[0],sub:EMP_LABEL[j.emp]||"Company",end:moneyShort(j.salary)+"/yr"})}
 function jobsScreen(){const js=listings();
  return{title:"Jobs",html:sec("Open positions")+(js.length?js.map(jobRow).join(""):card(null,`<div class="muted">No openings right now. Check back next year.</div>`))
   +sec("Browse careers")+Object.entries(SECTORS).filter(([k])=>careersIn(k).length).map(([k,v])=>li({a:"go",x:"sector|"+k,nav:true,icon:v.icon,title:v.name,sub:v.sub})).join("")
-  +card(null,`<div class="muted" style="font-size:13px">Tap any job to apply. Some need degrees, licenses or experience. You can apply anyway, but expect to be laughed at. A record, homelessness or heavy drinking also hurt your chances.</div>`)}}
-function sectorScreen(k){return{title:SECTORS[k].name,html:careersIn(k).map(jobRow).join("")+card(null,`<div class="muted" style="font-size:13px">Better jobs in this field start with the right education. Check Education from the Occupation screen.</div>`)}}
+  +card(null,`<div class="muted" style="font-size:13px">Tap any job to apply. If you're missing something, they'll tell you.</div>`)}}
+function sectorScreen(k){return{title:SECTORS[k].name,html:careersIn(k).map(jobRow).join("")+card(null,`<div class="muted" style="font-size:13px">Tap a job to apply.</div>`)}}
 function studyActions(){return li({a:"studyHard",icon:"pencil",title:"Study Hard",sub:"Raise your grades. Adds some stress.",tag:energyTag(15)})+li({a:"skip",icon:"exit",title:"Skip Class",sub:"Fun now, worse grades later",tint:"y"})}
 function educationScreen(){const c=C(),e=c.ed;let h="";
  if(inSchool()){h+=card("School",`<div class="big">${STAGE[e.stage]}</div>${statRow("Grades",e.grades)}`)+studyActions();
