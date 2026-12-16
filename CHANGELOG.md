@@ -5,6 +5,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 ## [Unreleased] – New Activities submenus and smooth menu animations (web v21 + Swift)
 
 **Menu animations**
+- Fix (jitter): the page used to replay a fade at the end of every open, and rows restarted their animation whenever the screen re-rendered in the first second. Each screen now animates exactly once (the whole list rises as one block, no per-row restarts), the slide distances are smaller, and Swift popups use a plain ease-out instead of a bouncy spring so casino and race animations are no longer disturbed. `web/test/anim.js` checks each animation fires once.
 - Web: screens now ease in instead of snapping. Opening a menu rises up, going deeper slides in from the right, going back slides in from the left, and rows fade and rise in a quick stagger. Popups spring in with a small overshoot. Respects reduced-motion.
 - Swift: screens fade and rise in (`Page`), popups spring up from slightly smaller with a fading backdrop (`Theme.popupIn`, spring on the popup host).
 

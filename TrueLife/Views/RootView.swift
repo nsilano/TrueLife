@@ -70,7 +70,7 @@ struct PopupHost: View {
                 ProposePopup(personID: pid).transition(Theme.popupIn)
             }
         }
-        .animation(.spring(response: 0.38, dampingFraction: 0.82), value: store.rev)
+        .animation(.easeOut(duration: 0.28), value: store.rev)
     }
 }
 
