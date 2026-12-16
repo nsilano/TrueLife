@@ -118,6 +118,19 @@ final class CoreTests: XCTestCase {
         XCTAssertFalse(g.T("EMP_LABEL")["hospital"].string.isEmpty)
     }
 
+    func testDevConsole() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        let m0 = g.c.money
+        XCTAssertTrue(g.devMoney(5_000).ok); XCTAssertEqual(g.c.money, m0 + 5_000)
+        _ = g.devSetMoney(0); XCTAssertEqual(g.c.money, 0)
+        XCTAssertTrue(g.devJump(30, safe: true).ok)
+        XCTAssertTrue(g.c.alive); XCTAssertEqual(g.c.age, 30); XCTAssertNil(g.s.pending)
+        XCTAssertFalse(g.devJump(10, safe: true).ok)
+        _ = g.devLicense(); XCTAssertTrue(g.c.license)
+        _ = g.devMaxStats(); XCTAssertEqual(g.c.st.health, 100)
+    }
+
     func testSetupHelpers() throws {
         let g = try makeGame()
         let f = g.rollSetup()

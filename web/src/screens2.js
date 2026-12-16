@@ -115,6 +115,29 @@ Object.assign(H,{
  buyl:x=>{const[s,l,m]=x.split("|");ui.buy=null;out(moneyAct(buyListing,s,l,m))},
  renov:x=>out(moneyAct(renovate,x)),sellprop:x=>out(moneyAct(sellProp,x)),usegar:x=>out(moneyAct(useGarage,x)),sellgar:x=>{out(moneyAct(sellGarage,x));if(top()&&top().id==="garage")ui.stack.pop();renderMain()},
  gig:x=>out(doGig(x)),recruit:()=>out(recruit()),emig:x=>out(emigrate(x)),trainf:()=>out(trainFight()),fightm:x=>out(fightMatch(+x)),soc:x=>out(socialAct(x)),fast:x=>{const[k,m]=split(x);out(fastTrack(k,m))}});
+// ----- Dev console drawer -----
+const dev={open:false,safe:true};
+function renderDev(){let el=document.getElementById("dev");const app=$("app");
+ if(!document.getElementById("devtab")){const b=document.createElement("button");b.id="devtab";b.dataset.a="devtoggle";b.setAttribute("aria-label","Developer console");b.textContent="DEV";app.appendChild(b)}
+ if(!el){el=document.createElement("aside");el.id="dev";app.appendChild(el)}
+ el.className=dev.open?"on":"";const c=C();
+ const btn=(a,x,l)=>`<button class="dv" data-a="${a}" data-x="${esc(x)}">${esc(l)}</button>`;
+ el.innerHTML=`<div class="dvh"><b>Developer console</b><button class="dvx" data-a="devtoggle" aria-label="Close">×</button></div>
+  <div class="dvs">${esc(c.first+" "+c.last)} · age ${c.age} · ${money(c.money)}${c.alive?"":" · deceased"}</div>
+  <h5>Money</h5><div class="dvg">${[1e3,1e4,1e5,1e6,1e8].map(n=>btn("dev","money|"+n,"+"+moneyShort(n))).join("")}${btn("dev","money|-"+Math.max(0,c.money),"Zero it")}</div>
+  <div class="dvr"><input id="devmoney" type="number" inputmode="numeric" placeholder="Amount"><button class="dv" data-a="dev" data-x="moneyin">Add</button><button class="dv" data-a="dev" data-x="setmoney">Set</button></div>
+  <h5>Jump to age</h5><div class="dvg">${[5,13,16,18,22,30,45,55,65,80].map(n=>btn("dev","age|"+n,String(n))).join("")}</div>
+  <div class="dvr"><input id="devage" type="number" inputmode="numeric" placeholder="Age" min="1" max="120"><button class="dv" data-a="dev" data-x="agein">Go</button></div>
+  <label class="dvc"><input type="checkbox" id="devsafe" ${dev.safe?"checked":""}> Stay healthy on the way (no dying)</label>
+  <div class="dvm">Events on the way are auto-answered with the first available choice.</div>
+  <h5>Quick fixes</h5><div class="dvg">${btn("dev","stats","Max stats")}${btn("dev","energy","Refill energy")}${btn("dev","license","Get license")}${btn("dev","diploma","Diploma")}${btn("dev","record","Clear record")}${btn("dev","event","Dismiss event")}</div>`}
+Object.assign(H,{devtoggle:()=>{dev.open=!dev.open;renderDev()},
+ dev:x=>{const[k,v]=split(x);let r;const cb=document.getElementById("devsafe");if(cb)dev.safe=cb.checked;
+  if(k==="money")r=devMoney(+v);else if(k==="moneyin")r=devMoney(+document.getElementById("devmoney").value);else if(k==="setmoney")r=devSetMoney(document.getElementById("devmoney").value);
+  else if(k==="age")r=devJump(+v,dev.safe);else if(k==="agein")r=devJump(+document.getElementById("devage").value,dev.safe);
+  else if(k==="stats")r=devMaxStats();else if(k==="energy")r=devEnergy();else if(k==="license")r=devLicense();else if(k==="diploma")r=devDiploma();else if(k==="record")r=devClearRecord();else if(k==="event")r=devClearEvent();
+  if(!r)return;ui.out=null;ui.modal=null;save();renderMain();renderDev();const s=document.querySelector("#dev .dvs");if(s){const m=document.createElement("div");m.className="dvm "+(r.ok?"ok":"no");m.textContent=r.m;s.after(m)}}});
+{const _rm=renderMain;renderMain=function(){_rm.apply(this,arguments);renderDev()}}
 // ----- Job menu, coworkers, vehicle menu -----
 const face=x=>`<circle cx="12" cy="12" r="9"/>${x}`;
 Object.assign(ICONS,{

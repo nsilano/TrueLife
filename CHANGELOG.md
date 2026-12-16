@@ -2,7 +2,12 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – Locked special features, BitLife-style job listings and Occupation menu, no duplicate stock (web v9 + Swift)
+## [Unreleased] – Developer console (web v10 + Swift)
+
+- **Dev console side menu.** A small "DEV" tab on the left edge opens a drawer with testing cheats: add money (+$1K … +$100M, custom Add/Set, Zero it); jump ahead to an age (presets 5–80 or any age) with a "stay healthy on the way" option, answering events on the way with the first available choice; quick fixes (max stats, refill energy, driver's license, high-school diploma, clear criminal record, dismiss a pending event).
+- Web: new `web/src/dev.js` engine + drawer UI in `screens2.js`, CSS in `shell.html`, `test/dev.js`. Swift: `Core/Dev.swift`, `Views/DevConsole.swift` (drawer opened from `MainView`), new `testDevConsole` (13 tests pass).
+
+## v9 – Locked special features, BitLife-style job listings and Occupation menu, no duplicate stock (web v9 + Swift)
 
 - **Duplicate listings fixed.** Stores no longer stock the same car (or jewel, bike, home address…) twice; small catalogs (helicopters, costume jewelry, bikes) simply stock fewer items instead of repeating.
 - **Special features locked, not removed.** Special Careers, Fight, Investments, Social Media, Fast-Track Degree and (web) Try Anything now show greyed out with a padlock and "Locked · coming later" and cannot be tapped. All their code and screens are still in place. Web: one `LOCKED` list in `ui.js` (rows and navigation both honour it); Swift: `lockedRow` helper.

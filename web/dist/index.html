@@ -253,6 +253,17 @@ select option{background:#13233A;color:#E6EDF7}select:disabled{opacity:.5}
 .pnote{color:var(--yellow);text-align:center;font-weight:700}
 .mdl.buy .opt{justify-content:center;text-align:center}
 .li b .t2{font-weight:400;color:var(--ink)}.li[disabled]{opacity:.55}
+
+/* dev console */
+#devtab{position:absolute;left:0;top:46%;z-index:30;transform:rotate(-90deg);transform-origin:left top;margin-top:44px;background:#2a1d3f;color:#c9b6ff;font:800 11px system-ui,sans-serif;letter-spacing:.14em;padding:4px 10px;border-radius:0 0 8px 8px;opacity:.75}
+#dev{position:absolute;inset:0 auto 0 0;width:min(320px,86%);z-index:40;background:#0b1626;border-right:1px solid #2b4a7a;transform:translateX(-102%);transition:transform .22s;overflow-y:auto;padding:14px;box-shadow:8px 0 30px #0009}
+#dev.on{transform:none}
+#dev .dvh{display:flex;justify-content:space-between;align-items:center;font-size:18px}.dvx{font-size:28px;line-height:1;color:var(--mut)}
+#dev h5{margin:16px 0 6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#59A5FF}
+.dvs{color:var(--mut);font-size:13px;margin:6px 0}.dvm{color:var(--mut);font-size:12px;margin:6px 0}.dvm.ok{color:var(--green)}.dvm.no{color:var(--yellow)}
+.dvg{display:flex;flex-wrap:wrap;gap:6px}.dv{background:#13233A;border:1px solid #2b4a7a;border-radius:8px;padding:8px 11px;font-weight:700;font-size:14px;min-height:38px}.dv:active{background:#1d3a66}
+.dvr{display:flex;gap:6px;margin-top:8px}.dvr input{flex:1;min-width:0;background:#13233A;border:1px solid #2b4a7a;border-radius:8px;padding:0 10px;min-height:38px;font-size:15px}
+.dvc{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px}.dvc input{width:auto;min-height:0}
 </style>
 </head>
 <body>
@@ -1944,6 +1955,24 @@ function scrapCar(){const c=C(),e=needCar();if(e)return e;const k=c.car;
 function giftCar(id){const c=C(),e=needCar();if(e)return e;const k=c.car,p=person(id);if(!p||!p.alive||p.rel==="pet"||p.age<16)return R("Pick someone who can drive.",false);if(k.loan)return R("Pay off the loan before you give it away.",false);
  return act(0,()=>{const nm=carInfo(k).name.toLowerCase();c.car=null;closer(id,ri(25,40));add("mood",6);add("karma",3);return R(`You gave your ${nm} to ${p.first}. ${p.g==="male"?"He":"She"} was speechless.`)})}
 
+// ----- Developer console (side menu): cheats for testing. Not part of normal play. -----
+function devMoney(n){const c=C();n=Math.round(+n||0);c.money+=n;return R(`${n<0?"Removed":"Added"} ${money(Math.abs(n))}. Cash is now ${money(c.money)}.`)}
+function devSetMoney(n){const c=C();c.money=Math.round(+n||0);return R(`Cash set to ${money(c.money)}.`)}
+function devJump(target,safe){const c=C();target=Math.min(120,Math.round(+target||0));
+ if(!c.alive)return R("This life is over.",false);if(!(target>c.age))return R("Pick an age above your current age.",false);
+ let n=0;while(c.alive&&c.age<target&&n<130){
+  if(S.pending){const p=S.pending,o=p.choices.find(x=>x.ok);choose(o?o.i:0);S.pending=null}
+  if(safe){c.st.health=Math.max(c.st.health,70);c.st.energy=100}
+  ageUp();n++}
+ S.pending=null;c.st.energy=Math.max(c.st.energy,60);
+ return R(c.alive?`Jumped ahead to age ${c.age}.`:`You died at ${c.age} on the way.`)}
+function devMaxStats(){const c=C();for(const k of["health","mood","smarts","charm","energy"])c.st[k]=100;c.fit=100;c.stress=0;return R("Stats maxed out.")}
+function devEnergy(){C().st.energy=100;return R("Energy refilled.")}
+function devLicense(){const c=C();c.license=true;return R("You now have a driver's license.")}
+function devClearRecord(){const c=C();c.record=0;c.fugitive=false;return R("Criminal record cleared.")}
+function devDiploma(){const c=C();c.ed.diploma=true;if(c.ed.stage!=="college")c.ed.stage="finished";return R("High school diploma granted.")}
+function devClearEvent(){if(!S.pending)return R("No event is waiting.",false);S.pending=null;return R("Event dismissed.")}
+
 // ---------- Save ----------
 const SAVE_KEY="truelife.save.v2",OLD_KEY="truelife.save.v1";
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
@@ -2467,6 +2496,29 @@ Object.assign(H,{
  buyl:x=>{const[s,l,m]=x.split("|");ui.buy=null;out(moneyAct(buyListing,s,l,m))},
  renov:x=>out(moneyAct(renovate,x)),sellprop:x=>out(moneyAct(sellProp,x)),usegar:x=>out(moneyAct(useGarage,x)),sellgar:x=>{out(moneyAct(sellGarage,x));if(top()&&top().id==="garage")ui.stack.pop();renderMain()},
  gig:x=>out(doGig(x)),recruit:()=>out(recruit()),emig:x=>out(emigrate(x)),trainf:()=>out(trainFight()),fightm:x=>out(fightMatch(+x)),soc:x=>out(socialAct(x)),fast:x=>{const[k,m]=split(x);out(fastTrack(k,m))}});
+// ----- Dev console drawer -----
+const dev={open:false,safe:true};
+function renderDev(){let el=document.getElementById("dev");const app=$("app");
+ if(!document.getElementById("devtab")){const b=document.createElement("button");b.id="devtab";b.dataset.a="devtoggle";b.setAttribute("aria-label","Developer console");b.textContent="DEV";app.appendChild(b)}
+ if(!el){el=document.createElement("aside");el.id="dev";app.appendChild(el)}
+ el.className=dev.open?"on":"";const c=C();
+ const btn=(a,x,l)=>`<button class="dv" data-a="${a}" data-x="${esc(x)}">${esc(l)}</button>`;
+ el.innerHTML=`<div class="dvh"><b>Developer console</b><button class="dvx" data-a="devtoggle" aria-label="Close">×</button></div>
+  <div class="dvs">${esc(c.first+" "+c.last)} · age ${c.age} · ${money(c.money)}${c.alive?"":" · deceased"}</div>
+  <h5>Money</h5><div class="dvg">${[1e3,1e4,1e5,1e6,1e8].map(n=>btn("dev","money|"+n,"+"+moneyShort(n))).join("")}${btn("dev","money|-"+Math.max(0,c.money),"Zero it")}</div>
+  <div class="dvr"><input id="devmoney" type="number" inputmode="numeric" placeholder="Amount"><button class="dv" data-a="dev" data-x="moneyin">Add</button><button class="dv" data-a="dev" data-x="setmoney">Set</button></div>
+  <h5>Jump to age</h5><div class="dvg">${[5,13,16,18,22,30,45,55,65,80].map(n=>btn("dev","age|"+n,String(n))).join("")}</div>
+  <div class="dvr"><input id="devage" type="number" inputmode="numeric" placeholder="Age" min="1" max="120"><button class="dv" data-a="dev" data-x="agein">Go</button></div>
+  <label class="dvc"><input type="checkbox" id="devsafe" ${dev.safe?"checked":""}> Stay healthy on the way (no dying)</label>
+  <div class="dvm">Events on the way are auto-answered with the first available choice.</div>
+  <h5>Quick fixes</h5><div class="dvg">${btn("dev","stats","Max stats")}${btn("dev","energy","Refill energy")}${btn("dev","license","Get license")}${btn("dev","diploma","Diploma")}${btn("dev","record","Clear record")}${btn("dev","event","Dismiss event")}</div>`}
+Object.assign(H,{devtoggle:()=>{dev.open=!dev.open;renderDev()},
+ dev:x=>{const[k,v]=split(x);let r;const cb=document.getElementById("devsafe");if(cb)dev.safe=cb.checked;
+  if(k==="money")r=devMoney(+v);else if(k==="moneyin")r=devMoney(+document.getElementById("devmoney").value);else if(k==="setmoney")r=devSetMoney(document.getElementById("devmoney").value);
+  else if(k==="age")r=devJump(+v,dev.safe);else if(k==="agein")r=devJump(+document.getElementById("devage").value,dev.safe);
+  else if(k==="stats")r=devMaxStats();else if(k==="energy")r=devEnergy();else if(k==="license")r=devLicense();else if(k==="diploma")r=devDiploma();else if(k==="record")r=devClearRecord();else if(k==="event")r=devClearEvent();
+  if(!r)return;ui.out=null;ui.modal=null;save();renderMain();renderDev();const s=document.querySelector("#dev .dvs");if(s){const m=document.createElement("div");m.className="dvm "+(r.ok?"ok":"no");m.textContent=r.m;s.after(m)}}});
+{const _rm=renderMain;renderMain=function(){_rm.apply(this,arguments);renderDev()}}
 // ----- Job menu, coworkers, vehicle menu -----
 const face=x=>`<circle cx="12" cy="12" r="9"/>${x}`;
 Object.assign(ICONS,{
