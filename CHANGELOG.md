@@ -17,6 +17,11 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 - A vasectomy only blocks fathering while you are male (gender affirmation surgery no longer leaves a leftover block).
 - New `web/test/audit.js` plays 120 random lives and checks that tied-together things stay tied together (prison vs job, retired vs job, home type, city vs country, loans, one partner, emigration blockers). It found no violations. Swift test extended with the emigration blockers and injury block.
 
+**Arrests, lawyers and random crime**
+- Removed the random "getaway driver for an old friend" event that could send you to prison for armed robbery. No random event sends you straight to prison any more. Anything that does lead to an arrest (a crime you commit, or a risky choice you make in an event) now goes to court.
+- Every arrest now prompts you to choose a defense: Public defender (free, 12% base chance of getting off, full sentence plus a little), Cheap lawyer (about 2% of your cash, $3,000 to $25,000, 30% chance, normal sentence) or Expensive lawyer (about 10% of your cash, $25,000 to $1,000,000, 55% chance, sentence cut to 60%). Dismissals, probation and lighter sentences all depend on what you pay; options you can't afford are greyed out. The old "plead guilty" option is gone.
+- Web `test/trial.js` and Swift `testArrestPromptsForLawyer` check the better-lawyer-means-shorter-sentence ordering (web average sentence 6.1 / 3.8 / 1.5 years across the three).
+
 **Promotion and raise prompts**
 - Promotions no longer happen quietly in the background. Whether it comes at year end or you ask your boss, a popup shows your new title, previous title, employer, old and new salary, and the percentage raise. Approved raises get the same kind of prompt (title, old and new salary, percent). Web and Swift (`payModal`; the Swift store shows the prompt right after aging).
 - New `web/test/promo.js` and Swift `testPromotionPrompt`; stabilised a flaky Swift test that sometimes started with a dead or jailed character.

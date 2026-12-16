@@ -186,15 +186,19 @@ function crime(id){const c=C(),K=CRIMES.find(x=>x.id===id);if(!K)return R("Pick 
  if(!K.take[1]){add("mood",ri(1,4));return R(K.guilt?`You managed to ${verb}. Nobody has connected it to you. Yet.`:`You managed to ${verb} and got away with it.`)}
  const take=ri(K.take[0],K.take[1]);c.money+=take;add("mood",ri(0,3));
  return R(`You managed to ${verb} and got away with ${money(take)}.`)}
-function startTrial(crimeName,years,text){const c=C(),lawyer=Math.max(15000,tr(c.money*.1));
- S.pending={kind:"trial",text:text+" Your case is going to court. How do you plead?",crime:crimeName,years,lawyer,
-  choices:[{i:0,text:"Plead guilty for a lighter sentence",ok:true},{i:1,text:"Fight it with a public defender",ok:true},{i:2,text:`Hire a top lawyer (${money(lawyer)})`,ok:c.money>=lawyer}]}}
-function resolveTrial(p,i){const c=C(),[lo,hi]=p.years;const base=ri(Math.max(1,lo),Math.max(1,hi));
- if(i===0){const y=Math.max(lo?1:0,Math.round(base*.6));write("You pleaded guilty.");sendToPrison(y,p.crime);return}
- let chance=(i===2?.45:.15)+(c.st.smarts-50)/400+(c.st.charm-50)/600-.05*Math.min(4,c.record-1);
- if(i===2)c.money-=p.lawyer;
- if(ch(Math.max(.03,chance))){write(i===2?"Your lawyer tore the prosecution apart. Not guilty!":"Against the odds, the jury found you not guilty!");add("mood",10);c.record=Math.max(0,c.record-1);return}
- write("The jury found you guilty.");sendToPrison(Math.round(base*1.2),p.crime)}
+// Every arrest goes to court. You choose your defense: the more you pay, the better your odds of a dismissal and the lighter the sentence.
+const TRIAL_DEF=[{name:"Public defender",chance:.12,sent:1.2},{name:"Cheap lawyer",chance:.3,sent:1},{name:"Expensive lawyer",chance:.55,sent:.6}];
+function lawyerFees(){const m=Math.max(0,C().money);return[0,Math.min(25000,Math.max(3000,tr(m*.02))),Math.min(1000000,Math.max(25000,tr(m*.1)))]}
+function startTrial(crimeName,years,text){const c=C(),f=lawyerFees();
+ S.pending={kind:"trial",text:text+` Your case is going to court. Choose your defense: a public defender is free but overworked, a cheap lawyer costs ${money(f[1])}, and an expensive lawyer costs ${money(f[2])} and gives you the best shot at a dismissal or a lighter sentence.`,crime:crimeName,years,fees:f,
+  choices:[{i:0,text:"Public defender (free)",ok:true},{i:1,text:`Cheap lawyer (${money(f[1])})`,ok:c.money>=f[1]},{i:2,text:`Expensive lawyer (${money(f[2])})`,ok:c.money>=f[2]}]}}
+function resolveTrial(p,i){const c=C(),[lo,hi]=p.years,D=TRIAL_DEF[i]||TRIAL_DEF[0],fee=(p.fees||lawyerFees())[i]||0;const base=ri(Math.max(1,lo),Math.max(1,hi));
+ if(fee){if(c.money<fee)return resolveTrial(p,0);c.money-=fee;write(`You hired a ${D.name.toLowerCase()} for ${money(fee)}.`)}else write("You were assigned a public defender.");
+ const chance=D.chance+(c.st.smarts-50)/400+(c.st.charm-50)/600-.05*Math.min(4,c.record-1);
+ if(ch(Math.max(.03,chance))){write(i===2?"Your lawyer tore the prosecution apart. The charges were dismissed!":i===1?"Your lawyer found a hole in the case. The charges were dropped.":"Against the odds, the jury found you not guilty!");add("mood",10);c.record=Math.max(0,c.record-1);return}
+ const y=Math.max(lo>0?1:0,Math.round(base*D.sent));
+ if(y<=0){write("You were found guilty but got probation.");return}
+ write(i===0?"The jury found you guilty.":"You were found guilty, but your lawyer negotiated a better sentence.");sendToPrison(y,p.crime)}
 const PRISON_ACTS={
  yard:{name:"Work out in the yard",fn:()=>{add("fitness",ri(3,6));add("health",ri(1,3));return R("You did push-ups in the yard until your arms gave out.")}},
  library:{name:"Read in the library",fn:()=>{const c=C();c.learn=Math.min(40,c.learn+2);add("smarts",1);calm(4);return R(pick(["You read a dusty history book cover to cover.","You studied law books in the prison library."]))}},

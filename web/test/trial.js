@@ -1,0 +1,10 @@
+const {chromium}=require("playwright");const fs=require("fs");
+(async()=>{let h=fs.readFileSync(__dirname+"/../dist/index.html","utf8");const i=h.lastIndexOf("}");
+h=h.slice(0,i)+";window.__T={C,S:()=>S,startTrial,resolveTrial,EVENTS,renderMain};}"+h.slice(i+1);const P="/tmp/claude-0/s/982147823756/scratchpad/";fs.writeFileSync(P+"tl.html",h);
+const b=await chromium.launch(),pg=await b.newPage({viewport:{width:420,height:860}}),errs=[];pg.on("pageerror",e=>errs.push(e.message));
+await pg.goto("file://"+P+"tl.html");await pg.waitForTimeout(300);await pg.click('[data-a="born"]');await pg.waitForTimeout(200);
+const r=await pg.evaluate(()=>{const T=__T,c=T.C(),o={};c.age=30;c.money=400000;T.S().pending=null;
+ o.heist=T.EVENTS.some(e=>e.id==="l_old_friend_heist");
+ const avg=i=>{let t=0,N=400;for(let n=0;n<N;n++){c.prison=null;c.money=400000;T.S().pending=null;T.startTrial("burglary",[4,8],"x");const p=T.S().pending;T.S().pending=null;T.resolveTrial(p,i);t+=c.prison?c.prison.total:0}return +(t/N).toFixed(2)};
+ o.avg=[avg(0),avg(1),avg(2)];c.prison=null;c.money=400000;T.S().pending=null;T.startTrial("burglary",[4,8],"You were arrested.");T.renderMain();return o});
+console.log(r);await pg.waitForTimeout(500);await pg.screenshot({path:P+"tl.png"});console.log(errs);await b.close()})();

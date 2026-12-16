@@ -490,23 +490,36 @@ extension Game {
         let t = ri(take[0], take[1]); c.money += t; add("mood", ri(0, 3))
         return R("You managed to \(verb) and got away with \(Fmt.money(t)).")
     }
-    func startTrial(_ crimeName: String, _ years: [Int], _ text: String) {
-        let lawyer = max(15000, Int(Double(c.money) * 0.1))
-        s.pending = Pending(kind: "trial", title: "Your Day in Court", cat: "Court", text: text + " Your case is going to court. How do you plead?",
-                            choices: [PChoice(id: 0, text: "Plead guilty for a lighter sentence"), PChoice(id: 1, text: "Fight it with a public defender"), PChoice(id: 2, text: "Hire a top lawyer (\(Fmt.money(lawyer)))", ok: c.money >= lawyer)],
-                            crime: crimeName, years: years, lawyer: lawyer)
+    /// Every arrest goes to court. The more you pay your lawyer, the better your odds of a dismissal and the lighter the sentence.
+    static let trialDef: [(name: String, chance: Double, sent: Double)] = [("Public defender", 0.12, 1.2), ("Cheap lawyer", 0.3, 1.0), ("Expensive lawyer", 0.55, 0.6)]
+    func lawyerFees() -> [Int] {
+        let m = max(0, c.money)
+        return [0, min(25000, max(3000, Int(Double(m) * 0.02))), min(1_000_000, max(25000, Int(Double(m) * 0.1)))]
     }
-    func resolveTrial(_ p: Pending, _ i: Int) {
+    func startTrial(_ crimeName: String, _ years: [Int], _ text: String) {
+        let f = lawyerFees()
+        s.pending = Pending(kind: "trial", title: "Your Day in Court", cat: "Court",
+                            text: text + " Your case is going to court. Choose your defense: a public defender is free but overworked, a cheap lawyer costs \(Fmt.money(f[1])), and an expensive lawyer costs \(Fmt.money(f[2])) and gives you the best shot at a dismissal or a lighter sentence.",
+                            choices: [PChoice(id: 0, text: "Public defender (free)"), PChoice(id: 1, text: "Cheap lawyer (\(Fmt.money(f[1])))", ok: c.money >= f[1]), PChoice(id: 2, text: "Expensive lawyer (\(Fmt.money(f[2])))", ok: c.money >= f[2])],
+                            crime: crimeName, years: years, fees: f)
+    }
+    func resolveTrial(_ p: Pending, _ iIn: Int) {
         let yrs = p.years ?? [1, 2], lo = yrs[0], hi = yrs[1]
-        let base = ri(max(1, lo), max(1, hi)); let crimeName = p.crime ?? "your crimes"
-        if i == 0 { let y = max(lo > 0 ? 1 : 0, jsRound(Double(base) * 0.6)); write("You pleaded guilty."); sendToPrison(y, crimeName); return }
-        let chance = (i == 2 ? 0.45 : 0.15) + Double(c.st.smarts - 50) / 400 + Double(c.st.charm - 50) / 600 - 0.05 * Double(min(4, c.record - 1))
-        if i == 2 { c.money -= p.lawyer ?? 0 }
+        let fees = p.fees ?? lawyerFees()
+        var i = min(max(iIn, 0), 2)
+        if fees[i] > c.money { i = 0 }
+        let D = Game.trialDef[i], fee = fees[i], crimeName = p.crime ?? "your crimes"
+        let base = ri(max(1, lo), max(1, hi))
+        if fee > 0 { c.money -= fee; write("You hired a \(D.name.lowercased()) for \(Fmt.money(fee)).") } else { write("You were assigned a public defender.") }
+        let chance = D.chance + Double(c.st.smarts - 50) / 400 + Double(c.st.charm - 50) / 600 - 0.05 * Double(min(4, c.record - 1))
         if ch(max(0.03, chance)) {
-            write(i == 2 ? "Your lawyer tore the prosecution apart. Not guilty!" : "Against the odds, the jury found you not guilty!")
+            write(i == 2 ? "Your lawyer tore the prosecution apart. The charges were dismissed!" : i == 1 ? "Your lawyer found a hole in the case. The charges were dropped." : "Against the odds, the jury found you not guilty!")
             add("mood", 10); c.record = max(0, c.record - 1); return
         }
-        write("The jury found you guilty."); sendToPrison(jsRound(Double(base) * 1.2), crimeName)
+        let y = max(lo > 0 ? 1 : 0, jsRound(Double(base) * D.sent))
+        if y <= 0 { write("You were found guilty but got probation."); return }
+        write(i == 0 ? "The jury found you guilty." : "You were found guilty, but your lawyer negotiated a better sentence.")
+        sendToPrison(y, crimeName)
     }
     func prisonAct(_ k: String) -> Result {
         if c.prison == nil { return NO("You're not in prison.") }

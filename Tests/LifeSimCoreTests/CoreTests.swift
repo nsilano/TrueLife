@@ -448,4 +448,25 @@ final class CoreTests: XCTestCase {
         for _ in 0..<6 where g.notices.isEmpty { g.s.pending = nil; g.c.job?.perf = 99; g.c.job?.yal = 5; g.c.job?.promo = 1; g.ageUp() }
         XCTAssertFalse(g.notices.isEmpty, "yearly promotion should queue a prompt")
     }
+
+    func testArrestPromptsForLawyer() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        g.c.age = 30; g.c.money = 400_000; g.s.pending = nil
+        g.startTrial("burglary", [4, 8], "You were arrested.")
+        let p = try XCTUnwrap(g.s.pending)
+        XCTAssertEqual(p.kind, "trial"); XCTAssertEqual(p.choices.count, 3)
+        let fees = try XCTUnwrap(p.fees); XCTAssertEqual(fees[0], 0); XCTAssertTrue(fees[1] < fees[2])
+        // The better the lawyer, the lighter the outcome on average.
+        func avgYears(_ i: Int) -> Double {
+            var total = 0
+            for _ in 0..<400 { g.c.prison = nil; g.c.money = 400_000; g.c.job = nil; g.resolveTrial(p, i); total += g.c.prison?.total ?? 0 }
+            return Double(total) / 400
+        }
+        let a = avgYears(0), b = avgYears(1), c2 = avgYears(2)
+        XCTAssertGreaterThan(a, b); XCTAssertGreaterThan(b, c2)
+        g.c.money = 100; g.c.prison = nil
+        g.resolveTrial(p, 2)
+        XCTAssertGreaterThanOrEqual(g.c.money, 0, "can't be charged for a lawyer you can't afford")
+    }
 }

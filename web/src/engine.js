@@ -579,7 +579,7 @@ function apply(fx,ids){const c=C();
  if(fx.wreckCar&&c.car){c.car=null}
  if(fx.addict)for(const k in fx.addict)c.addict[k]=clamp(c.addict[k]+fx.addict[k]);
  if(fx.learn)c.learn=Math.min(40,c.learn+fx.learn);
- if(fx.prison)sendToPrison(fx.prison,fx.prisonFor||"your crimes");
+ if(fx.prison)startTrial(fx.prisonFor||"your crimes",[1,fx.prison],"You were arrested.");
  if(fx.prisonDelta&&c.prison){c.prison.left=Math.max(1,c.prison.left+fx.prisonDelta);c.prison.total+=fx.prisonDelta}
  if(fx.behave&&c.prison)c.prison.behave=clamp(c.prison.behave+fx.behave)
  if(fx.buyHome&&HOMES[fx.buyHome.type]&&homeInfo().kind!=="own"){const pr=HOMES[fx.buyHome.type].price,loan=pr-fx.buyHome.down;c.home={type:fx.buyHome.type,value:pr,mortgage:loan,pay:Math.round(loan*.0726)}}

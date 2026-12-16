@@ -309,6 +309,8 @@ public struct Pending: Codable, Equatable {
     public var eid: Int? = nil        // party: which incident
     public var years: [Int]? = nil
     public var lawyer: Int? = nil
+    /// Lawyer fees for the three defenses (public defender, cheap, expensive).
+    public var fees: [Int]? = nil
     // meet
     public var type: String? = nil
     public var person: Person? = nil

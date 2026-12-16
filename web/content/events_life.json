@@ -719,43 +719,6 @@
    "cat": "Money"
   },
   {
-   "id": "l_old_friend_heist",
-   "text": "An old friend asked you to be the getaway driver for 'one easy job.'",
-   "minAge": 18,
-   "maxAge": 50,
-   "requires": {
-    "hasCar": true
-   },
-   "cooldown": 12,
-   "weight": 0.5,
-   "choices": [
-    {
-     "text": "Do it",
-     "result": "The job went smoothly. Your cut was $12,000.",
-     "effects": {
-      "money": 12000,
-      "karma": -10
-     },
-     "chance": 0.55,
-     "failResult": "The police were waiting. You were arrested on the spot.",
-     "failEffects": {
-      "prison": 3,
-      "prisonFor": "armed robbery",
-      "criminalRecord": true
-     }
-    },
-    {
-     "text": "Refuse",
-     "result": "You told them you're out. They didn't call again.",
-     "effects": {
-      "karma": 3
-     }
-    }
-   ],
-   "title": "One Easy Job",
-   "cat": "Crime"
-  },
-  {
    "id": "l_record_job",
    "text": "A job interviewer asked about your criminal record. The room went quiet.",
    "minAge": 18,

@@ -194,7 +194,7 @@ extension Game {
         if fx.wreckCar == true, c.car != nil { c.car = nil }
         for (k, v) in fx.addict ?? [:] { c.addict[k] = clamp(c.addict[k] + v) }
         if let l = fx.learn { learn(Double(l)) }
-        if let y = fx.prison { sendToPrison(y, fx.prisonFor ?? "your crimes") }
+        if let y = fx.prison { startTrial(fx.prisonFor ?? "your crimes", [1, y], "You were arrested.") }
         if let d = fx.prisonDelta, c.prison != nil { c.prison!.left = max(1, c.prison!.left + d); c.prison!.total += d }
         if let b = fx.behave, c.prison != nil { c.prison!.behave = clamp(c.prison!.behave + b) }
         if let bh = fx.buyHome, T("HOMES").has(bh.type), homeKind != "own" {
