@@ -1,0 +1,789 @@
+{
+ "events": [
+  {
+   "id": "a_moved_out",
+   "text": "You moved into your first apartment. It has a suspicious smell.",
+   "minAge": 18,
+   "maxAge": 22,
+   "once": true,
+   "effects": {
+    "stats": {
+     "mood": 5
+    }
+   }
+  },
+  {
+   "id": "a_roommate",
+   "text": "Your roommate keeps eating your leftovers.",
+   "minAge": 18,
+   "maxAge": 28,
+   "effects": {
+    "stats": {
+     "mood": -3
+    }
+   }
+  },
+  {
+   "id": "a_college_party",
+   "text": "You went to a college party and danced on a table.",
+   "minAge": 18,
+   "maxAge": 24,
+   "requires": {
+    "inCollege": true
+   },
+   "effects": {
+    "stats": {
+     "mood": 6,
+     "charm": 2,
+     "energy": -10
+    }
+   }
+  },
+  {
+   "id": "a_all_nighter",
+   "text": "You pulled an all-nighter before finals.",
+   "minAge": 18,
+   "maxAge": 26,
+   "requires": {
+    "inCollege": true
+   },
+   "effects": {
+    "grades": 4,
+    "stats": {
+     "energy": -20,
+     "health": -2
+    }
+   }
+  },
+  {
+   "id": "a_study_abroad",
+   "text": "Your college is offering a semester abroad.",
+   "minAge": 19,
+   "maxAge": 25,
+   "requires": {
+    "inCollege": true,
+    "minMoney": 2000
+   },
+   "choices": [
+    {
+     "text": "Go ($2,000)",
+     "result": "You spent a semester abroad and came back a little changed.",
+     "effects": {
+      "money": -2000,
+      "stats": {
+       "mood": 10,
+       "smarts": 3,
+       "charm": 4
+      }
+     }
+    },
+    {
+     "text": "Stay home",
+     "result": "You skipped the semester abroad and saved your money."
+    }
+   ]
+  },
+  {
+   "id": "a_coworker_friend",
+   "text": "You became friends with a coworker over terrible break-room coffee.",
+   "minAge": 18,
+   "maxAge": 59,
+   "requires": {
+    "hasJob": true
+   },
+   "effects": {
+    "addFriend": true,
+    "stats": {
+     "mood": 4
+    }
+   }
+  },
+  {
+   "id": "a_boss_praise",
+   "text": "Your boss praised your work in front of the whole team.",
+   "minAge": 18,
+   "maxAge": 59,
+   "requires": {
+    "hasJob": true
+   },
+   "effects": {
+    "performance": 8,
+    "stats": {
+     "mood": 6
+    }
+   }
+  },
+  {
+   "id": "a_work_mistake",
+   "text": "You hit Reply All on an email meant for one person.",
+   "minAge": 18,
+   "maxAge": 59,
+   "requires": {
+    "hasJob": true
+   },
+   "effects": {
+    "performance": -6,
+    "stats": {
+     "mood": -5
+    }
+   }
+  },
+  {
+   "id": "a_layoffs",
+   "text": "Your company announced layoffs.",
+   "minAge": 20,
+   "maxAge": 59,
+   "weight": 0.5,
+   "requires": {
+    "hasJob": true
+   },
+   "choices": [
+    {
+     "text": "Keep your head down",
+     "result": "You kept your head down and survived the layoffs.",
+     "effects": {
+      "stats": {
+       "mood": -2
+      }
+     },
+     "chance": 0.7,
+     "failResult": "You were laid off.",
+     "failEffects": {
+      "fired": true,
+      "stats": {
+       "mood": -10
+      }
+     }
+    },
+    {
+     "text": "Take the buyout",
+     "result": "You took the buyout and walked away with some cash.",
+     "effects": {
+      "money": 8000,
+      "fired": true,
+      "stats": {
+       "mood": 2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "a_side_hustle",
+   "text": "You started selling handmade candles online.",
+   "minAge": 20,
+   "maxAge": 59,
+   "effects": {
+    "money": 1200,
+    "stats": {
+     "mood": 3
+    }
+   }
+  },
+  {
+   "id": "a_lottery",
+   "text": "You bought a scratch-off ticket on a whim.",
+   "minAge": 18,
+   "maxAge": 59,
+   "weight": 0.5,
+   "choices": [
+    {
+     "text": "Scratch it",
+     "result": "You scratched off three cherries and won $500!",
+     "effects": {
+      "money": 495,
+      "stats": {
+       "mood": 8
+      }
+     },
+     "chance": 0.15,
+     "failResult": "Your scratch-off ticket was a dud. There goes $5.",
+     "failEffects": {
+      "money": -5
+     }
+    },
+    {
+     "text": "Save it for later",
+     "result": "You saved the ticket for later and lost it in the laundry."
+    }
+   ]
+  },
+  {
+   "id": "a_car_trouble",
+   "text": "Your car broke down on the highway.",
+   "minAge": 18,
+   "maxAge": 59,
+   "requires": {
+    "minMoney": 800
+   },
+   "effects": {
+    "money": -800,
+    "stats": {
+     "mood": -4
+    }
+   }
+  },
+  {
+   "id": "a_speeding",
+   "text": "You got a speeding ticket.",
+   "minAge": 18,
+   "maxAge": 59,
+   "effects": {
+    "money": -150,
+    "stats": {
+     "mood": -3
+    }
+   }
+  },
+  {
+   "id": "a_wedding_guest",
+   "text": "{friend} invited you to their wedding. You cried during the vows.",
+   "minAge": 22,
+   "maxAge": 50,
+   "effects": {
+    "money": -150,
+    "relationship": {
+     "friend": 6
+    },
+    "stats": {
+     "mood": 5
+    }
+   }
+  },
+  {
+   "id": "a_date_night",
+   "text": "You and {partner} had a perfect date night.",
+   "minAge": 18,
+   "maxAge": 59,
+   "effects": {
+    "relationship": {
+     "partner": 6
+    },
+    "stats": {
+     "mood": 6
+    }
+   }
+  },
+  {
+   "id": "a_partner_fight",
+   "text": "You and {partner} had a big fight about whose turn it was to do the dishes.",
+   "minAge": 18,
+   "maxAge": 59,
+   "effects": {
+    "relationship": {
+     "partner": -8
+    },
+    "stats": {
+     "mood": -4
+    }
+   }
+  },
+  {
+   "id": "a_partner_cheat",
+   "text": "You found suspicious messages on {partner}'s phone.",
+   "minAge": 20,
+   "maxAge": 59,
+   "weight": 0.4,
+   "choices": [
+    {
+     "text": "Confront them",
+     "result": "You confronted {partner}, who admitted everything. You ended it.",
+     "effects": {
+      "breakUp": true,
+      "stats": {
+       "mood": -10
+      }
+     },
+     "chance": 0.6,
+     "failResult": "You confronted {partner}. It was a misunderstanding: they were planning your surprise party.",
+     "failEffects": {
+      "relationship": {
+       "partner": -5
+      },
+      "stats": {
+       "mood": 4
+      }
+     }
+    },
+    {
+     "text": "Let it go",
+     "result": "You let the suspicious messages go, but it nagged at you.",
+     "effects": {
+      "relationship": {
+       "partner": -6
+      },
+      "stats": {
+       "mood": -6
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "a_meet_cute",
+   "text": "You bumped into {stranger} at a bookstore and spilled their coffee. They laughed it off.",
+   "minAge": 18,
+   "maxAge": 45,
+   "requires": {
+    "hasPartner": false
+   },
+   "effects": {
+    "stats": {
+     "mood": 4,
+     "charm": 1
+    }
+   }
+  },
+  {
+   "id": "a_parent_sick",
+   "text": "{parent} has been in and out of the hospital.",
+   "minAge": 30,
+   "maxAge": 59,
+   "effects": {
+    "relationship": {
+     "parent": 5
+    },
+    "stats": {
+     "mood": -6
+    }
+   }
+  },
+  {
+   "id": "a_parent_help",
+   "text": "{parent} asked you for help moving into a smaller place.",
+   "minAge": 30,
+   "maxAge": 59,
+   "cooldown": 15,
+   "choices": [
+    {
+     "text": "Help out",
+     "result": "You spent a weekend packing boxes for {parent}.",
+     "effects": {
+      "relationship": {
+       "parent": 10
+      },
+      "stats": {
+       "energy": -15
+      }
+     }
+    },
+    {
+     "text": "Make an excuse",
+     "result": "You said you were busy. {parent} was hurt.",
+     "effects": {
+      "relationship": {
+       "parent": -10
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "a_sibling_loan",
+   "text": "{sibling} asked to borrow $1,000.",
+   "minAge": 20,
+   "maxAge": 59,
+   "requires": {
+    "minMoney": 1000
+   },
+   "choices": [
+    {
+     "text": "Lend it",
+     "result": "You lent {sibling} the money.",
+     "effects": {
+      "money": -1000,
+      "relationship": {
+       "sibling": 10
+      }
+     },
+     "chance": 0.5,
+     "failResult": "You lent {sibling} the money. You never saw it again.",
+     "failEffects": {
+      "money": -1000,
+      "relationship": {
+       "sibling": 2
+      }
+     }
+    },
+    {
+     "text": "Say no",
+     "result": "You told {sibling} you wouldn't lend them money. Things got chilly.",
+     "effects": {
+      "relationship": {
+       "sibling": -10
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "a_child_school",
+   "text": "{child} brought home a glowing report card.",
+   "minAge": 20,
+   "maxAge": 59,
+   "effects": {
+    "relationship": {
+     "child": 4
+    },
+    "stats": {
+     "mood": 5
+    }
+   }
+  },
+  {
+   "id": "a_child_trouble",
+   "text": "{child} got sent to the principal's office.",
+   "minAge": 20,
+   "maxAge": 59,
+   "effects": {
+    "relationship": {
+     "child": -2
+    },
+    "stats": {
+     "mood": -3
+    }
+   }
+  },
+  {
+   "id": "a_child_milestone",
+   "text": "{child} said \"I love you\" out of nowhere.",
+   "minAge": 20,
+   "maxAge": 59,
+   "effects": {
+    "relationship": {
+     "child": 6
+    },
+    "stats": {
+     "mood": 8
+    }
+   }
+  },
+  {
+   "id": "a_back_pain",
+   "text": "You threw your back out picking up a sock.",
+   "minAge": 30,
+   "maxAge": 59,
+   "weight": 0.6,
+   "effects": {
+    "addCondition": "back_pain",
+    "stats": {
+     "health": -3,
+     "mood": -3
+    }
+   }
+  },
+  {
+   "id": "a_insomnia",
+   "text": "You've been lying awake every night staring at the ceiling.",
+   "minAge": 22,
+   "maxAge": 59,
+   "weight": 0.4,
+   "effects": {
+    "addCondition": "insomnia",
+    "stats": {
+     "mood": -4
+    }
+   }
+  },
+  {
+   "id": "a_burnout",
+   "text": "You're running on empty. Work has worn you down.",
+   "minAge": 22,
+   "maxAge": 59,
+   "weight": 0.6,
+   "requires": {
+    "hasJob": true
+   },
+   "choices": [
+    {
+     "text": "Take a vacation",
+     "result": "You took a week off and came back recharged.",
+     "effects": {
+      "money": -1200,
+      "stats": {
+       "mood": 8,
+       "health": 2
+      }
+     },
+     "requires": {
+      "minMoney": 1200
+     }
+    },
+    {
+     "text": "Push through",
+     "result": "You pushed through. It took a toll.",
+     "effects": {
+      "performance": 4,
+      "stats": {
+       "mood": -6,
+       "health": -3
+      }
+     }
+    },
+    {
+     "text": "Talk to a therapist",
+     "result": "You started seeing a therapist. It helped.",
+     "effects": {
+      "money": -600,
+      "stats": {
+       "mood": 6
+      }
+     },
+     "requires": {
+      "minMoney": 600
+     }
+    }
+   ]
+  },
+  {
+   "id": "a_depression",
+   "text": "A heavy fog settled over you this year.",
+   "minAge": 18,
+   "maxAge": 59,
+   "weight": 0.25,
+   "requires": {
+    "maxStats": {
+     "mood": 35
+    }
+   },
+   "effects": {
+    "addCondition": "depression",
+    "stats": {
+     "mood": -5
+    }
+   }
+  },
+  {
+   "id": "a_marathon",
+   "text": "You trained for and finished a half marathon.",
+   "minAge": 20,
+   "maxAge": 55,
+   "requires": {
+    "minStats": {
+     "health": 60
+    }
+   },
+   "effects": {
+    "stats": {
+     "health": 5,
+     "mood": 6
+    }
+   }
+  },
+  {
+   "id": "a_cooking",
+   "text": "You finally learned to cook something besides pasta.",
+   "minAge": 18,
+   "maxAge": 59,
+   "once": true,
+   "effects": {
+    "stats": {
+     "health": 2,
+     "mood": 3
+    }
+   }
+  },
+  {
+   "id": "a_investment",
+   "text": "A friend of a friend pitched you a \"can't-lose\" investment.",
+   "minAge": 22,
+   "maxAge": 59,
+   "requires": {
+    "minMoney": 5000
+   },
+   "choices": [
+    {
+     "text": "Invest $5,000",
+     "result": "Against all odds, it paid off. You doubled your money.",
+     "effects": {
+      "money": 5000,
+      "stats": {
+       "mood": 8
+      }
+     },
+     "chance": 0.35,
+     "failResult": "It was a scam. Your $5,000 is gone.",
+     "failEffects": {
+      "money": -5000,
+      "stats": {
+       "mood": -8
+      }
+     }
+    },
+    {
+     "text": "Pass",
+     "result": "You passed on the investment. Later you heard it was a scam.",
+     "effects": {
+      "stats": {
+       "smarts": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "a_inheritance",
+   "text": "A great-aunt you barely remember left you some money.",
+   "minAge": 25,
+   "maxAge": 59,
+   "weight": 0.3,
+   "once": true,
+   "effects": {
+    "money": 12000,
+    "stats": {
+     "mood": 4
+    }
+   }
+  },
+  {
+   "id": "a_house",
+   "text": "You found a cozy little house for sale.",
+   "minAge": 25,
+   "maxAge": 55,
+   "once": true,
+   "requires": {
+    "minMoney": 30000
+   },
+   "choices": [
+    {
+     "text": "Buy it ($30,000 down)",
+     "result": "You bought your first home!",
+     "effects": {
+      "money": -30000,
+      "stats": {
+       "mood": 12
+      }
+     }
+    },
+    {
+     "text": "Keep renting",
+     "result": "You decided to keep renting for now."
+    }
+   ]
+  },
+  {
+   "id": "a_reunion",
+   "text": "You went to your high school reunion. Everyone looked older except you.",
+   "minAge": 28,
+   "maxAge": 50,
+   "effects": {
+    "stats": {
+     "mood": 4,
+     "charm": 1
+    }
+   }
+  },
+  {
+   "id": "a_road_rage",
+   "text": "Someone cut you off in traffic and you lost your temper.",
+   "minAge": 18,
+   "maxAge": 59,
+   "effects": {
+    "stats": {
+     "mood": -3,
+     "health": -1
+    }
+   }
+  },
+  {
+   "id": "a_blood_pressure",
+   "text": "Your doctor said your blood pressure is too high.",
+   "minAge": 40,
+   "maxAge": 59,
+   "weight": 0.5,
+   "effects": {
+    "addCondition": "high_blood_pressure",
+    "stats": {
+     "health": -3
+    }
+   }
+  },
+  {
+   "id": "a_found_hobby",
+   "text": "You took up pottery. Your bowls are lopsided but yours.",
+   "minAge": 18,
+   "maxAge": 59,
+   "effects": {
+    "stats": {
+     "mood": 5,
+     "smarts": 1
+    }
+   }
+  },
+  {
+   "id": "a_neighbor_dispute",
+   "text": "Your neighbor keeps parking in your spot.",
+   "minAge": 20,
+   "maxAge": 59,
+   "cooldown": 12,
+   "choices": [
+    {
+     "text": "Leave a polite note",
+     "result": "You left your neighbor a polite note. They stopped taking your spot.",
+     "effects": {
+      "stats": {
+       "mood": 2
+      }
+     },
+     "chance": 0.6,
+     "failResult": "You left your neighbor a polite note. They parked there harder.",
+     "failEffects": {
+      "stats": {
+       "mood": -3
+      }
+     }
+    },
+    {
+     "text": "Key their car",
+     "result": "You keyed your neighbor's car. Someone saw, and you paid for the damage.",
+     "effects": {
+      "money": -600,
+      "criminalRecord": true,
+      "stats": {
+       "mood": -4
+      }
+     },
+     "chance": 0.3,
+     "failResult": "You keyed your neighbor's car and got away with it, but felt rotten.",
+     "failEffects": {
+      "stats": {
+       "mood": -2
+      }
+     }
+    },
+    {
+     "text": "Ignore it",
+     "result": "You let the parking thing go and found another spot."
+    }
+   ]
+  },
+  {
+   "id": "a_accident",
+   "text": "You were in a serious car accident.",
+   "minAge": 18,
+   "maxAge": 59,
+   "weight": 0.15,
+   "effects": {
+    "addCondition": "back_pain",
+    "stats": {
+     "health": -25,
+     "mood": -8
+    }
+   }
+  },
+  {
+   "id": "a_freak_accident",
+   "text": "A falling piano missed you by inches.",
+   "minAge": 18,
+   "maxAge": 59,
+   "weight": 0.1,
+   "once": true,
+   "effects": {
+    "stats": {
+     "mood": -3,
+     "energy": -10
+    }
+   }
+  }
+ ]
+}

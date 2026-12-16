@@ -1,0 +1,287 @@
+{
+ "events": [
+  {
+   "id": "s_grandkid",
+   "text": "{child} had a baby. You're a grandparent!",
+   "minAge": 50,
+   "maxAge": 90,
+   "weight": 0.6,
+   "effects": {
+    "relationship": {
+     "child": 6
+    },
+    "stats": {
+     "mood": 10
+    }
+   }
+  },
+  {
+   "id": "s_arthritis",
+   "text": "Your knees started predicting the weather.",
+   "minAge": 60,
+   "maxAge": 110,
+   "weight": 0.6,
+   "effects": {
+    "addCondition": "arthritis",
+    "stats": {
+     "health": -3,
+     "mood": -2
+    }
+   }
+  },
+  {
+   "id": "s_heart",
+   "text": "You had chest pains and the doctor found heart disease.",
+   "minAge": 60,
+   "maxAge": 110,
+   "weight": 0.12,
+   "effects": {
+    "addCondition": "heart_disease",
+    "stats": {
+     "health": -8,
+     "mood": -6
+    }
+   }
+  },
+  {
+   "id": "s_diabetes",
+   "text": "Your doctor diagnosed you with type 2 diabetes.",
+   "minAge": 55,
+   "maxAge": 110,
+   "weight": 0.15,
+   "effects": {
+    "addCondition": "diabetes",
+    "stats": {
+     "health": -4
+    }
+   }
+  },
+  {
+   "id": "s_cancer",
+   "text": "A routine scan found cancer.",
+   "minAge": 55,
+   "maxAge": 110,
+   "weight": 0.07,
+   "effects": {
+    "addCondition": "cancer",
+    "stats": {
+     "health": -10,
+     "mood": -12
+    }
+   }
+  },
+  {
+   "id": "s_pneumonia",
+   "text": "A bad cough turned into pneumonia.",
+   "minAge": 65,
+   "maxAge": 110,
+   "weight": 0.15,
+   "effects": {
+    "addCondition": "pneumonia",
+    "stats": {
+     "health": -8
+    }
+   }
+  },
+  {
+   "id": "s_fall",
+   "text": "You slipped on the bathroom tile and took a hard fall.",
+   "minAge": 65,
+   "maxAge": 110,
+   "weight": 0.6,
+   "effects": {
+    "stats": {
+     "health": -7,
+     "mood": -4
+    }
+   }
+  },
+  {
+   "id": "s_book_club",
+   "text": "You joined a book club. Mostly it's wine and gossip.",
+   "minAge": 60,
+   "maxAge": 95,
+   "effects": {
+    "addFriend": true,
+    "stats": {
+     "mood": 5,
+     "smarts": 1
+    }
+   }
+  },
+  {
+   "id": "s_garden",
+   "text": "Your tomato garden produced a record harvest.",
+   "minAge": 60,
+   "maxAge": 100,
+   "effects": {
+    "stats": {
+     "mood": 5,
+     "health": 1
+    }
+   }
+  },
+  {
+   "id": "s_scam_call",
+   "text": "Someone called claiming to be from \"the bank\" and asked for your account number.",
+   "minAge": 62,
+   "maxAge": 110,
+   "choices": [
+    {
+     "text": "Hang up",
+     "result": "You hung up. Nice try, scammers.",
+     "effects": {
+      "stats": {
+       "smarts": 1,
+       "mood": 2
+      }
+     }
+    },
+    {
+     "text": "Give them the number",
+     "result": "You gave them your number. They drained $2,000.",
+     "effects": {
+      "money": -2000,
+      "stats": {
+       "mood": -10
+      }
+     },
+     "requires": {
+      "minMoney": 2000
+     }
+    }
+   ]
+  },
+  {
+   "id": "s_cruise",
+   "text": "A travel agent is pitching you a cruise.",
+   "minAge": 60,
+   "maxAge": 90,
+   "requires": {
+    "minMoney": 4000
+   },
+   "choices": [
+    {
+     "text": "Book it ($4,000)",
+     "result": "You went on a cruise and won the shuffleboard tournament.",
+     "effects": {
+      "money": -4000,
+      "stats": {
+       "mood": 12,
+       "health": 2
+      }
+     }
+    },
+    {
+     "text": "Stay home",
+     "result": "You stayed home and watched travel shows instead."
+    }
+   ]
+  },
+  {
+   "id": "s_tech",
+   "text": "{child} tried to teach you how to video call. It went okay.",
+   "minAge": 60,
+   "maxAge": 100,
+   "effects": {
+    "relationship": {
+     "child": 4
+    },
+    "stats": {
+     "smarts": 1,
+     "mood": 2
+    }
+   }
+  },
+  {
+   "id": "s_memory",
+   "text": "You walked into a room and forgot why. Third time today.",
+   "minAge": 70,
+   "maxAge": 110,
+   "effects": {
+    "stats": {
+     "smarts": -2,
+     "mood": -2
+    }
+   }
+  },
+  {
+   "id": "s_old_friend",
+   "text": "An old friend called out of the blue and you talked for hours.",
+   "minAge": 60,
+   "maxAge": 105,
+   "effects": {
+    "stats": {
+     "mood": 7
+    }
+   }
+  },
+  {
+   "id": "s_volunteer",
+   "text": "You started volunteering at the library.",
+   "minAge": 60,
+   "maxAge": 90,
+   "requires": {
+    "retired": true
+   },
+   "effects": {
+    "stats": {
+     "mood": 6,
+     "smarts": 1
+    }
+   }
+  },
+  {
+   "id": "s_birthday",
+   "text": "{child} threw you a surprise birthday party.",
+   "minAge": 60,
+   "maxAge": 110,
+   "effects": {
+    "relationship": {
+     "child": 5
+    },
+    "stats": {
+     "mood": 9
+    }
+   }
+  },
+  {
+   "id": "s_will",
+   "text": "It's time to think about writing a will.",
+   "minAge": 65,
+   "maxAge": 100,
+   "once": true,
+   "choices": [
+    {
+     "text": "Write it now",
+     "result": "You wrote your will. A weight off your shoulders.",
+     "effects": {
+      "money": -500,
+      "stats": {
+       "mood": 3
+      }
+     },
+     "requires": {
+      "minMoney": 500
+     }
+    },
+    {
+     "text": "Put it off",
+     "result": "You decided you'll get to it later."
+    }
+   ]
+  },
+  {
+   "id": "s_centenarian",
+   "text": "You turned 100! The mayor sent a letter.",
+   "minAge": 100,
+   "maxAge": 100,
+   "once": true,
+   "effects": {
+    "stats": {
+     "mood": 15
+    }
+   }
+  }
+ ]
+}

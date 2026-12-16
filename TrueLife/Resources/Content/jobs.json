@@ -1,0 +1,522 @@
+{
+ "jobs": [
+  {
+   "id": "dog_walker",
+   "titles": [
+    "Dog Walker",
+    "Lead Dog Walker"
+   ],
+   "salary": 3200,
+   "minAge": 13,
+   "minSmarts": 0,
+   "minCharm": 0,
+   "needsDiploma": false,
+   "needsDegree": false,
+   "partTime": true
+  },
+  {
+   "id": "babysitter",
+   "titles": [
+    "Babysitter",
+    "Head Nanny"
+   ],
+   "salary": 3800,
+   "minAge": 14,
+   "minSmarts": 0,
+   "minCharm": 30,
+   "needsDiploma": false,
+   "needsDegree": false,
+   "partTime": true
+  },
+  {
+   "id": "lifeguard",
+   "titles": [
+    "Lifeguard",
+    "Senior Lifeguard"
+   ],
+   "salary": 5200,
+   "minAge": 15,
+   "minSmarts": 25,
+   "minCharm": 0,
+   "needsDiploma": false,
+   "needsDegree": false,
+   "partTime": true
+  },
+  {
+   "id": "cafe_helper",
+   "titles": [
+    "Café Helper",
+    "Barista",
+    "Shift Lead"
+   ],
+   "salary": 5800,
+   "minAge": 15,
+   "minSmarts": 0,
+   "minCharm": 25,
+   "needsDiploma": false,
+   "needsDegree": false,
+   "partTime": true
+  },
+  {
+   "id": "grocery_bagger",
+   "titles": [
+    "Grocery Bagger",
+    "Cashier"
+   ],
+   "salary": 4900,
+   "minAge": 14,
+   "minSmarts": 0,
+   "minCharm": 0,
+   "needsDiploma": false,
+   "needsDegree": false,
+   "partTime": true
+  },
+  {
+   "id": "library_page",
+   "titles": [
+    "Library Assistant",
+    "Library Aide"
+   ],
+   "salary": 4500,
+   "minAge": 14,
+   "minSmarts": 45,
+   "minCharm": 0,
+   "needsDiploma": false,
+   "needsDegree": false,
+   "partTime": true
+  },
+  {
+   "id": "dishwasher",
+   "titles": [
+    "Dishwasher",
+    "Prep Cook",
+    "Kitchen Lead"
+   ],
+   "salary": 22000,
+   "minAge": 18,
+   "minSmarts": 0,
+   "minCharm": 0,
+   "needsDiploma": false,
+   "needsDegree": false,
+   "partTime": false
+  },
+  {
+   "id": "warehouse",
+   "titles": [
+    "Warehouse Worker",
+    "Forklift Operator",
+    "Shift Supervisor",
+    "Warehouse Manager"
+   ],
+   "salary": 29000,
+   "minAge": 18,
+   "minSmarts": 0,
+   "minCharm": 0,
+   "needsDiploma": false,
+   "needsDegree": false,
+   "partTime": false
+  },
+  {
+   "id": "delivery",
+   "titles": [
+    "Delivery Driver",
+    "Senior Driver",
+    "Route Manager"
+   ],
+   "salary": 31000,
+   "minAge": 18,
+   "minSmarts": 0,
+   "minCharm": 0,
+   "needsDiploma": false,
+   "needsDegree": false,
+   "partTime": false
+  },
+  {
+   "id": "landscaper",
+   "titles": [
+    "Landscaper",
+    "Crew Lead",
+    "Landscaping Foreman"
+   ],
+   "salary": 27000,
+   "minAge": 18,
+   "minSmarts": 0,
+   "minCharm": 0,
+   "needsDiploma": false,
+   "needsDegree": false,
+   "partTime": false
+  },
+  {
+   "id": "retail",
+   "titles": [
+    "Retail Associate",
+    "Key Holder",
+    "Assistant Manager",
+    "Store Manager"
+   ],
+   "salary": 25000,
+   "minAge": 18,
+   "minSmarts": 0,
+   "minCharm": 30,
+   "needsDiploma": false,
+   "needsDegree": false,
+   "partTime": false
+  },
+  {
+   "id": "line_cook",
+   "titles": [
+    "Line Cook",
+    "Sous Chef",
+    "Head Chef"
+   ],
+   "salary": 30000,
+   "minAge": 18,
+   "minSmarts": 30,
+   "minCharm": 0,
+   "needsDiploma": true,
+   "needsDegree": false,
+   "partTime": false
+  },
+  {
+   "id": "receptionist",
+   "titles": [
+    "Receptionist",
+    "Office Coordinator",
+    "Office Manager"
+   ],
+   "salary": 33000,
+   "minAge": 18,
+   "minSmarts": 0,
+   "minCharm": 45,
+   "needsDiploma": true,
+   "needsDegree": false,
+   "partTime": false
+  },
+  {
+   "id": "bank_teller",
+   "titles": [
+    "Bank Teller",
+    "Head Teller",
+    "Branch Manager"
+   ],
+   "salary": 36000,
+   "minAge": 18,
+   "minSmarts": 45,
+   "minCharm": 40,
+   "needsDiploma": true,
+   "needsDegree": false,
+   "partTime": false
+  },
+  {
+   "id": "electrician",
+   "titles": [
+    "Apprentice Electrician",
+    "Electrician",
+    "Master Electrician"
+   ],
+   "salary": 41000,
+   "minAge": 18,
+   "minSmarts": 50,
+   "minCharm": 0,
+   "needsDiploma": true,
+   "needsDegree": false,
+   "partTime": false
+  },
+  {
+   "id": "mail_carrier",
+   "titles": [
+    "Mail Carrier",
+    "Senior Carrier",
+    "Postmaster"
+   ],
+   "salary": 42000,
+   "minAge": 18,
+   "minSmarts": 0,
+   "minCharm": 0,
+   "needsDiploma": true,
+   "needsDegree": false,
+   "partTime": false
+  },
+  {
+   "id": "police",
+   "titles": [
+    "Police Officer",
+    "Detective",
+    "Sergeant",
+    "Police Chief"
+   ],
+   "salary": 52000,
+   "minAge": 18,
+   "minSmarts": 45,
+   "minCharm": 0,
+   "needsDiploma": true,
+   "needsDegree": false,
+   "partTime": false
+  },
+  {
+   "id": "firefighter",
+   "titles": [
+    "Firefighter",
+    "Engineer",
+    "Fire Captain",
+    "Fire Chief"
+   ],
+   "salary": 50000,
+   "minAge": 18,
+   "minSmarts": 40,
+   "minCharm": 0,
+   "needsDiploma": true,
+   "needsDegree": false,
+   "partTime": false
+  },
+  {
+   "id": "real_estate",
+   "titles": [
+    "Real Estate Agent",
+    "Senior Agent",
+    "Broker"
+   ],
+   "salary": 45000,
+   "minAge": 18,
+   "minSmarts": 0,
+   "minCharm": 60,
+   "needsDiploma": true,
+   "needsDegree": false,
+   "partTime": false
+  },
+  {
+   "id": "fitness",
+   "titles": [
+    "Fitness Instructor",
+    "Personal Trainer",
+    "Gym Manager"
+   ],
+   "salary": 34000,
+   "minAge": 18,
+   "minSmarts": 0,
+   "minCharm": 45,
+   "needsDiploma": true,
+   "needsDegree": false,
+   "partTime": false
+  },
+  {
+   "id": "marketing",
+   "titles": [
+    "Marketing Associate",
+    "Marketing Manager",
+    "Marketing Director",
+    "Chief Marketing Officer"
+   ],
+   "salary": 52000,
+   "minAge": 18,
+   "minSmarts": 50,
+   "minCharm": 55,
+   "needsDiploma": false,
+   "needsDegree": true,
+   "partTime": false
+  },
+  {
+   "id": "graphic_designer",
+   "titles": [
+    "Junior Designer",
+    "Graphic Designer",
+    "Art Director"
+   ],
+   "salary": 48000,
+   "minAge": 18,
+   "minSmarts": 45,
+   "minCharm": 0,
+   "needsDiploma": false,
+   "needsDegree": true,
+   "partTime": false,
+   "majors": [
+    "Fine Arts",
+    "Computer Science"
+   ]
+  },
+  {
+   "id": "accountant",
+   "titles": [
+    "Junior Accountant",
+    "Accountant",
+    "Senior Accountant",
+    "Finance Director"
+   ],
+   "salary": 58000,
+   "minAge": 18,
+   "minSmarts": 60,
+   "minCharm": 0,
+   "needsDiploma": false,
+   "needsDegree": true,
+   "partTime": false,
+   "majors": [
+    "Business"
+   ]
+  },
+  {
+   "id": "teacher",
+   "titles": [
+    "Student Teacher",
+    "Teacher",
+    "Department Head",
+    "Principal"
+   ],
+   "salary": 46000,
+   "minAge": 18,
+   "minSmarts": 55,
+   "minCharm": 45,
+   "needsDiploma": false,
+   "needsDegree": true,
+   "partTime": false,
+   "majors": [
+    "Education"
+   ]
+  },
+  {
+   "id": "nurse",
+   "titles": [
+    "Nurse",
+    "Charge Nurse",
+    "Nurse Manager"
+   ],
+   "salary": 68000,
+   "minAge": 18,
+   "minSmarts": 60,
+   "minCharm": 0,
+   "needsDiploma": false,
+   "needsDegree": true,
+   "partTime": false,
+   "majors": [
+    "Nursing",
+    "Biology"
+   ]
+  },
+  {
+   "id": "software_dev",
+   "titles": [
+    "Junior Developer",
+    "Software Developer",
+    "Senior Developer",
+    "Engineering Director"
+   ],
+   "salary": 82000,
+   "minAge": 18,
+   "minSmarts": 70,
+   "minCharm": 0,
+   "needsDiploma": false,
+   "needsDegree": true,
+   "partTime": false,
+   "majors": [
+    "Computer Science",
+    "Engineering"
+   ]
+  },
+  {
+   "id": "civil_engineer",
+   "titles": [
+    "Junior Engineer",
+    "Civil Engineer",
+    "Senior Engineer",
+    "Chief Engineer"
+   ],
+   "salary": 74000,
+   "minAge": 18,
+   "minSmarts": 70,
+   "minCharm": 0,
+   "needsDiploma": false,
+   "needsDegree": true,
+   "partTime": false,
+   "majors": [
+    "Engineering"
+   ]
+  },
+  {
+   "id": "lab_tech",
+   "titles": [
+    "Lab Technician",
+    "Research Associate",
+    "Lab Director"
+   ],
+   "salary": 50000,
+   "minAge": 18,
+   "minSmarts": 60,
+   "minCharm": 0,
+   "needsDiploma": false,
+   "needsDegree": true,
+   "partTime": false,
+   "majors": [
+    "Biology"
+   ]
+  },
+  {
+   "id": "reporter",
+   "titles": [
+    "Staff Reporter",
+    "Senior Reporter",
+    "Editor",
+    "Editor-in-Chief"
+   ],
+   "salary": 44000,
+   "minAge": 18,
+   "minSmarts": 55,
+   "minCharm": 50,
+   "needsDiploma": false,
+   "needsDegree": true,
+   "partTime": false,
+   "majors": [
+    "Journalism"
+   ]
+  },
+  {
+   "id": "paralegal",
+   "titles": [
+    "Paralegal",
+    "Associate Attorney",
+    "Partner"
+   ],
+   "salary": 52000,
+   "minAge": 18,
+   "minSmarts": 70,
+   "minCharm": 50,
+   "needsDiploma": false,
+   "needsDegree": true,
+   "partTime": false,
+   "majors": [
+    "Law & Policy"
+   ]
+  },
+  {
+   "id": "physician",
+   "titles": [
+    "Resident Physician",
+    "Physician",
+    "Chief of Medicine"
+   ],
+   "salary": 120000,
+   "minAge": 18,
+   "minSmarts": 85,
+   "minCharm": 0,
+   "needsDiploma": false,
+   "needsDegree": true,
+   "partTime": false,
+   "majors": [
+    "Biology"
+   ]
+  },
+  {
+   "id": "pilot",
+   "titles": [
+    "First Officer",
+    "Captain",
+    "Chief Pilot"
+   ],
+   "salary": 90000,
+   "minAge": 18,
+   "minSmarts": 72,
+   "minCharm": 0,
+   "needsDiploma": false,
+   "needsDegree": true,
+   "partTime": false
+  }
+ ]
+}
