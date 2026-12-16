@@ -71,7 +71,7 @@ const ghost=(a,x,t)=>`<button class="ghost" style="align-self:flex-start;padding
 const sec=t=>`<div class="sec">${esc(t)}</div>`;
 // Menu row. nav rows open another screen (›); action rows do something right away (•••).
 const LOCKED=new Set(["fight","special","investments","social","fast","anything"]);
-function li(o){if(o.a==="go"&&LOCKED.has(String(o.x||"").split("|")[0]))o={...o,a:"noop",off:true,nav:false,end:"🔒",sub:"Locked · coming later",warn:false,bar:null};
+function li(o){if(o.a==="go"&&LOCKED.has(String(o.x||"").split("|")[0]))o={...o,a:"noop",off:true,nav:false,end:"🔒",sub:"Locked · coming soon",warn:false,bar:null};
  return`<button class="li" data-a="${o.a}" data-x="${esc(o.x??"")}"${o.off?" disabled":""}><span class="ic ${o.tint||""}${icoHtml(o).cls}">${icoHtml(o).html}</span><span class="tx"><b>${esc(o.title)}${o.t2?` <span class="t2">${esc(o.t2)}</span>`:""}</b>${o.sub?`<span class="${o.warn?"w":""}">${esc(o.sub)}</span>`:""}${o.bar!=null?`<span class="mb"><i style="width:${o.bar}%;background:${barColor(o.bar)}"></i></span>`:""}</span>${o.tag?`<span class="tag">${esc(o.tag)}</span>`:""}<span class="end${o.nav?"":" dots"}">${esc(o.end??(o.nav?"›":"•••"))}</span></button>`}
 const confirmBox=(key,q,yes)=>ui.confirm===key?`<div class="confirm"><b>${esc(q)}</b><div><button data-a="cancel">Cancel</button><button class="d" data-a="yes" data-x="${key}">${esc(yes)}</button></div></div>`:"";
 const STAT_LABEL={health:"Health",mood:"Mood",smarts:"Smarts",charm:"Charm",energy:"Energy",fitness:"Fitness",stress:"Stress"};
@@ -263,12 +263,13 @@ const SCREEN_ITEMS=[
  {key:"s:emigrate",t:"Emigrate",s:"Move to another country",icon:"globe",min:18,pop:"emiopen"},
  {key:"s:anything",t:"Try Anything",s:"Type any action and see what happens",icon:"spark",min:3,go:"anything",needsSample:true}];
 function activityItems(){const c=C(),L=[];
- for(const[k,g]of Object.entries(GRPS))if(c.age>=g.min&&!g.hidden)L.push({key:"g:"+k,t:g.t,s:g.s,icon:g.icon,go:"group|"+k,nav:true});
- for(const A of ACTS)if(A.grp===null&&!A.hidden&&c.age>=A.min&&(!A.show||A.show()))L.push({key:"a:"+A.id,t:A.t(c.age),s:A.s(c.age),icon:A.icon,act:A.id,e:A.e});
- for(const s of SCREEN_ITEMS)if(c.age>=s.min&&!(s.needsSample&&ui.sample===null))L.push({key:s.key,t:s.t,s:s.s,icon:s.icon,go:s.go,pop:s.pop,nav:!s.pop});
+ for(const[k,g]of Object.entries(GRPS))if(!g.hidden)L.push({key:"g:"+k,t:g.t,s:g.s,icon:g.icon,go:"group|"+k,nav:true,lock:g.min});
+ for(const A of ACTS)if(A.grp===null&&!A.hidden&&(!A.show||A.show()))L.push({key:"a:"+A.id,t:A.t(c.age),s:A.s(c.age),icon:A.icon,act:A.id,e:A.e,lock:A.min});
+ for(const s of SCREEN_ITEMS)if(!(s.needsSample&&ui.sample===null))L.push({key:s.key,t:s.t,s:s.s,icon:s.icon,go:s.go,pop:s.pop,nav:!s.pop,lock:s.min});
  return L}
 function activityRow(it){const fav=S.fav.includes(it.key);
  if(ui.favEdit)return`<button class="li" data-a="fav" data-x="${esc(it.key)}"><span class="ic${icoHtml(it).cls}">${icoHtml(it).html}</span><span class="tx"><b>${esc(it.t)}</b><span>${esc(it.s)}</span></span><span class="star${fav?" on":""}">${fav?"★":"☆"}</span></button>`;
+if(it.lock>C().age)return li({a:"noop",off:true,key:it.key,icon:it.icon,title:it.t,sub:`Unlocks at age ${it.lock}`,end:"🔒"});
  if(it.pop)return li({a:it.pop,key:it.key,icon:it.icon,title:it.t,sub:it.s});
  return it.nav?li({a:"go",x:it.go,nav:true,key:it.key,icon:it.icon,title:it.t,sub:it.s}):li({a:"do",x:it.act,key:it.key,icon:it.icon,title:it.t,sub:it.s,tag:energyTag(it.e)})}
 function activitiesScreen(){const c=C();
@@ -292,7 +293,7 @@ function groupScreen(id){const c=C(),G=GRPS[id];if(!G)return{title:"Activities",
    for(const[k,t,s]of rows){
     if(A.trip){h+=li({a:"tripopen",x:k,key:"trip:"+k,icon:TRIPS[k].icon,title:t,sub:s,nav:true});continue}
     if(A.bets&&GAMES[k]&&GAMES[k].prem&&!ui._ph){ui._ph=1;h+=sec("Premium Casino Games")}
-    if(A.bets&&k==="fights"){h+=li({a:"noop",off:true,icon:A.icon,title:t,sub:"Locked · coming later",end:"🔒"});continue}
+    if(A.bets&&k==="fights"){h+=li({a:"noop",off:true,icon:A.icon,title:t,sub:"Locked · coming soon",end:"🔒"});continue}
     if(A.bets&&GAMES[k]&&GAMES[k].table){h+=li({a:"casino",x:k,icon:A.icon,title:t,sub:"Take a seat at the table",tag:energyTag(A.e),nav:true});continue}
     if(A.bets){h+=li({a:"menu",x:k,icon:A.icon,title:t,sub:s,tag:energyTag(A.e)});if(ui.menu===k)h+=card(null,chips([["100","$100"],["1000","$1,000"],["10000","$10,000"],["all","Everything"]].map(([v,l])=>[`${A.id}|${k}|${v}`,l]),"bet")+ghost("cancel",null,"Cancel"));continue}
     const bar=id==="hobbies"?c.skills[k]:null;
@@ -314,7 +315,7 @@ function crimeScreen(){const c=C();let s="";
  return{title:"Crime",html:s}}
 function relocateScreen(){const c=C();
  return{title:"Relocate",html:c.age<18?card(null,`<div class="muted">You can't move on your own yet.</div>`):card(null,`<div class="muted">Moving costs about $3,000. Friends back home will drift.</div>`+chips(CITIES.filter(x=>x!==c.city).map(x=>[x,x]),"city"))}}
-function anythingBlock(){if(ui.sample===null)return"";if(LOCKED.has("anything"))return li({a:"noop",off:true,icon:"spark",title:"Try Anything",sub:"Locked · coming later",end:"🔒"});const c=C();
+function anythingBlock(){if(ui.sample===null)return"";if(LOCKED.has("anything"))return li({a:"noop",off:true,icon:"spark",title:"Try Anything",sub:"Locked · coming soon",end:"🔒"});const c=C();
  if(ui.sample===undefined)return card("Try anything",`<div class="muted">Connecting to the storyteller…</div>`);
  return card("Try anything",`<div class="muted" style="font-size:14px">Type anything you want to do. Claude decides what realistically happens to you, and the game applies it. Costs 10 energy.</div>
  <textarea id="anyin" maxlength="200" rows="2" placeholder="${c.age<6?"Try to climb the bookshelf":c.age<18?"Sneak out to a concert in another city":"Open a food truck selling tacos"}"${ui.busy?" disabled":""}>${esc(ui.draft)}</textarea>

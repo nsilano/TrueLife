@@ -201,7 +201,7 @@ function quickRound(game,bet){
   const t=`Your ${CARD_N(mine[0][0])} and ${CARD_N(mine[1][0])} made ${HAND_N[a[0]].toLowerCase()}; the dealer had ${HAND_N[b[0]].toLowerCase()}.`;
   return cm>0?{net:bet,text:t+" You win."}:cm<0?{net:-bet,text:t+" The dealer wins."}:{net:0,text:t+" It's a split pot."}}
  return{net:-bet,text:""}}
-function gamble(game,bet){const c=C(),G=GAMES[game];if(!G)return R("Pick a game.",false);if(game==="fights")return R("Fight betting is locked for now. It is coming later.",false);if(G.table)return casinoOpen(game);if(c.age<18)return R("You must be 18 to gamble.",false);
+function gamble(game,bet){const c=C(),G=GAMES[game];if(!G)return R("Pick a game.",false);if(game==="fights")return R("Fight betting is locked for now. It is coming soon.",false);if(G.table)return casinoOpen(game);if(c.age<18)return R("You must be 18 to gamble.",false);
  bet=bet==="all"?Math.max(0,c.money):+bet;if(!(bet>0)||c.money<bet)return R("You don't have that much cash.",false);
  c.addict.gambling=clamp(c.addict.gambling+(bet>=c.money*.5?12:6));
  if(G.quick){const q=quickRound(game,bet);c.money+=q.net;add("mood",q.net>0?4:q.net<0?-4:0);if(c.addict.gambling>60)add("stress",5);

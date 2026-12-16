@@ -195,8 +195,8 @@ struct BlueButton: View {
 }
 
 /// A feature that exists but is switched off for now.
-func lockedRow(_ icon: String, _ title: String, key: String? = nil) -> some View {
-    Row(icon: icon, key: key, title: title, sub: "Locked · coming later", tag: "🔒", off: true)
+func lockedRow(_ icon: String, _ title: String, key: String? = nil, sub: String = "Locked · coming soon") -> some View {
+    Row(icon: icon, key: key, title: title, sub: sub, tag: "🔒", off: true)
 }
 
 /// In-game dropdown (replaces the system menu Picker): a header row that expands into a scrollable list inline.

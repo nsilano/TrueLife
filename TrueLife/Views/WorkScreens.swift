@@ -20,19 +20,25 @@ struct WorkScreen: View {
             if c.age >= 18 && !c.ed.diploma && !g.inSchool { Row(icon: "doc", title: "Equivalency Exam", sub: "$200 · get a diploma", tag: energyTag(15)) { store.run { store.game.exam() } } }
             if c.loan > 0 { Row(icon: "coin", title: "Student Loans: \(Fmt.money(c.loan))", sub: "Pay it all off", tag: "Pay") { store.run { store.game.payLoan(nil) } } }
 
-            if c.age >= 12 {
-                lockedRow("cap", "Fast-Track Degree")
-                SectionTitle("All")
-                NavigationLink(value: Route.programs) { Row(icon: "cap", title: "Education", sub: c.age >= 17 ? "Go back to school" : g.eduSummary, nav: true) }.buttonStyle(.plain)
-                if c.age >= 16 && !c.retired { lockedRow("bolt", "Fight") }
-                NavigationLink(value: Route.gigs) { Row(icon: "wrench", title: "Freelance Gigs", sub: "Make some quick money", nav: true) }.buttonStyle(.plain)
-                if c.age >= 18 && !c.retired { NavigationLink(value: Route.recruiter) { Row(icon: "id", title: "Job Recruiter", sub: "Visit the job recruiter", nav: true) }.buttonStyle(.plain) }
-                if c.age >= 16 && !c.retired { NavigationLink(value: Route.sector("board")) { Row(icon: "wallet", title: "Jobs", sub: c.job != nil && c.job?.partTime == false ? "Look for a different job" : "Browse full-time job listings", nav: true) }.buttonStyle(.plain) }
-                if c.age >= 17 && !c.retired { NavigationLink(value: Route.military) { Row(icon: "shield", title: "Military", sub: "Join the military", nav: true) }.buttonStyle(.plain) }
-                if c.age >= 14 && !c.retired { NavigationLink(value: Route.partTime) { Row(icon: "clock", title: "Part-Time Jobs", sub: "Browse hourly job listings", nav: true) }.buttonStyle(.plain) }
-                if c.age >= 14 && !c.retired { lockedRow("star", "Special Careers") }
-            }
+            // every option is listed; ones you are too young for (or retired from) are greyed out with the reason
+            let soon = "Locked · coming soon"
+            if c.age < 12 { lockedRow("cap", "Fast-Track Degree", sub: "Unlocks at age 12") } else { lockedRow("cap", "Fast-Track Degree", sub: soon) }
+            SectionTitle("All")
+            gate(c, 12, "cap", "Education") { AnyView(NavigationLink(value: Route.programs) { Row(icon: "cap", title: "Education", sub: c.age >= 17 ? "Go back to school" : g.eduSummary, nav: true) }.buttonStyle(.plain)) }
+            gate(c, 16, "bolt", "Fight", retired: true) { AnyView(lockedRow("bolt", "Fight", sub: soon)) }
+            gate(c, 12, "wrench", "Freelance Gigs") { AnyView(NavigationLink(value: Route.gigs) { Row(icon: "wrench", title: "Freelance Gigs", sub: "Make some quick money", nav: true) }.buttonStyle(.plain)) }
+            gate(c, 18, "id", "Job Recruiter", retired: true) { AnyView(NavigationLink(value: Route.recruiter) { Row(icon: "id", title: "Job Recruiter", sub: "Visit the job recruiter", nav: true) }.buttonStyle(.plain)) }
+            gate(c, 16, "wallet", "Jobs", retired: true) { AnyView(NavigationLink(value: Route.sector("board")) { Row(icon: "wallet", title: "Jobs", sub: c.job != nil && c.job?.partTime == false ? "Look for a different job" : "Browse full-time job listings", nav: true) }.buttonStyle(.plain)) }
+            gate(c, 17, "shield", "Military", retired: true) { AnyView(NavigationLink(value: Route.military) { Row(icon: "shield", title: "Military", sub: "Join the military", nav: true) }.buttonStyle(.plain)) }
+            gate(c, 14, "clock", "Part-Time Jobs", retired: true) { AnyView(NavigationLink(value: Route.partTime) { Row(icon: "clock", title: "Part-Time Jobs", sub: "Browse hourly job listings", nav: true) }.buttonStyle(.plain)) }
+            gate(c, 14, "star", "Special Careers", retired: true) { AnyView(lockedRow("star", "Special Careers", sub: soon)) }
         }
+    }
+    /// A menu row that is locked until `min` age (or while retired) and otherwise shows what `open` builds.
+    func gate(_ c: Character, _ min: Int, _ icon: String, _ title: String, retired: Bool = false, _ open: () -> AnyView) -> AnyView {
+        if c.age < min { return AnyView(lockedRow(icon, title, sub: "Unlocks at age \(min)")) }
+        if retired && c.retired { return AnyView(lockedRow(icon, title, sub: "Not while retired")) }
+        return open()
     }
 }
 

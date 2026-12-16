@@ -2,7 +2,14 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – Second icon batch: one picture per menu (web + Swift)
+## [Unreleased] – Locked menus instead of blank pages (web + Swift)
+
+### Changed
+- **Occupation is no longer blank for young characters.** Every option (Fast-Track Degree, Education, Fight, Freelance Gigs, Job Recruiter, Jobs, Military, Part-Time Jobs, Special Careers) is listed and greyed out with a lock and "Unlocks at age N". Retired characters see the job options locked with "Not while retired".
+- **Activities does the same:** every group, activity and screen (Licenses, Crime, Loans, Relocate, Emigrate and so on) is listed, locked until the age it opens.
+- **"Coming later" is now "Coming soon"** on every feature that is still being built (Social Media, Fast-Track Degree, Fight, Special Careers, fight betting, Investments). Web test `test/young.js`.
+
+## v25 – Second icon batch: one picture per menu (web + Swift)
 
 ### Added
 - **About 160 more icons** from four new sprite sheets (pets, crime, health, school, jobs, sports, travel, money and more) saved in `web/assets/icons/` (unused ones stay there for later; only icons the code names are embedded in the page, about 540 KB, and bundled in the app).
