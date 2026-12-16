@@ -8,14 +8,19 @@ struct EmigratePopup: View {
     var body: some View {
         let g = store.game
         let list = g.T("COUNTRIES").keys.filter { $0 != g.c.country }
+        let rq = g.emigrateReqs(), ok = rq.allSatisfy { $0.1 }
         PopupBox(banner: "Travel", title: "Emigrate", icon: "globe") {
             VStack(spacing: 12) {
-                Text("Move to another country today! Approval is not guaranteed. A golden passport skips the line.")
+                Text("Immigration only approves people who meet every requirement below. Even then, approval is not guaranteed.")
                     .font(Theme.font(15)).foregroundStyle(Theme.text).multilineTextAlignment(.center)
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(Array(rq.enumerated()), id: \.offset) { (_, r) in
+                        Text("\(r.1 ? "✓" : "✗") \(r.0)").font(Theme.font(15)).foregroundStyle(r.1 ? Theme.text : Theme.coral)
+                    }
+                }.frame(maxWidth: .infinity, alignment: .leading)
                 Text("Pick your country").font(Theme.font(14, .bold)).foregroundStyle(Theme.blue).frame(maxWidth: .infinity, alignment: .leading)
                 Dropdown(selection: $country, options: list.map { ($0, $0) }, boxed: true)
-                BlueButton(text: "Golden Passport · $250,000") { go("gold") }
-                BlueButton(text: "Request Approval · $15,000") { go("ask") }
+                BlueButton(text: "Apply · $15,000", enabled: ok) { go() }
             }.padding(.horizontal, 22)
         }
         .overlay(alignment: .topLeading) {
@@ -27,10 +32,10 @@ struct EmigratePopup: View {
         .onAppear { if country.isEmpty { country = list.first ?? "" } }
     }
 
-    private func go(_ mode: String) {
+    private func go() {
         let k = country
         store.emigrateOpen = false
-        store.run { store.game.emigrate(k, mode) }
+        store.run { store.game.emigrate(k) }
     }
 }
 

@@ -18,7 +18,7 @@ const loanPay=(P,r,n)=>Math.round(P*r/(1-Math.pow(1+r,-n)));
 function loanQuote(amt,yrs){const sc=creditScore(),r=loanRate(sc,yrs),pay=loanPay(amt,r,yrs);return{rate:r,pay,total:pay*yrs,interest:pay*yrs-amt}}
 function loanAmounts(){const av=loanAvail(),L=[500,1000,2500,5000,10000,25000,50000,100000,250000,500000,1000000,2500000,5000000,10000000,50000000].filter(x=>x<=av);
  if(av>=500&&(!L.length||L[L.length-1]<av))L.push(Math.floor(av/100)*100);return L}
-function loanAsk(){const c=C();if(c.age<18)return R("You must be 18 to borrow money.",false);if(c.prison)return R("Not from in here.",false);
+function loanAsk(){const c=C();if(c.age<18)return R("You must be 18 to borrow money.",false);if(c.prison)return R("Not from in here.",false);if(c.fugitive)return R("No bank will lend to someone on the run.",false);
  const sc=creditScore();if(sc<560)return R(`The bank turned you down. Your credit score is ${sc} (${creditWord(sc)}). Pay down debts and keep your record clean.`,false);
  const av=loanAvail();if(av<500)return R(`The bank says you've borrowed all you can for now. Your limit is ${money(loanLimit())}.`,false);
  const am=loanAmounts();return R("",true,null,{loan:{amt:am[Math.min(am.length-1,2)],yrs:3}})}

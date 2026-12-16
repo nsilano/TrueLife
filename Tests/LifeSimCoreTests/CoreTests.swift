@@ -409,8 +409,19 @@ final class CoreTests: XCTestCase {
             XCTAssertLessThan(Double(net) / Double(n) / 100, 0.1, game)
         }
         g.s.pending = nil; g.c.money = 300_000; g.c.age = 30; g.c.home = Home.simple("studio")
-        XCTAssertTrue(g.emigrate("Canada", "gold").ok)
+        g.c.record = 1; g.c.props = []
+        XCTAssertFalse(g.emigrate("Canada").ok, "a criminal record blocks emigration")
+        XCTAssertFalse(g.emigrateReqs().allSatisfy { $0.1 })
+        g.c.record = 0; g.c.money = 300_000; g.c.fugitive = false
+        var moved = false
+        for _ in 0..<60 where !moved { g.s.pending = nil; g.c.money = 300_000; moved = g.emigrate("Canada").ok }
+        XCTAssertTrue(moved)
         XCTAssertEqual(g.c.country, "Canada")
+        g.c.money = 100
+        XCTAssertFalse(g.emigrate("Mexico").ok, "can't afford it")
+        g.c.money = 50_000; g.c.conds.append("broken_leg")
+        XCTAssertNotNil(g.blockedByLife("gym", nil))
+        g.c.conds.removeAll()
         let p = g.c.people.first { $0.alive }
         if let p { XCTAssertTrue(g.setWill(p.id).ok); XCTAssertEqual(g.c.heir, p.id) }
         g.c.fugitive = true

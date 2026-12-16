@@ -158,11 +158,14 @@ function boatingTest(arg){const c=C();if(c.age<16)return R("You must be 16.",fal
 function invest(amt){const c=C();if(amt!=="all"&&!(+amt>0))return R("Pick an amount.",false);if(c.age<18)return R("You must be 18 to invest.",false);amt=amt==="all"?Math.max(0,c.money-2000):+amt;
  if(amt<=0||c.money<amt)return R("You don't have that much cash to invest.",false);c.money-=amt;c.invest+=amt;return R(`You put ${money(amt)} into an index fund.`)}
 function withdraw(){const c=C();if(c.invest<=0)return R("You have nothing invested.",false);const v=Math.round(c.invest);c.money+=v;c.invest=0;return R(`You cashed out ${money(v)} from your investments.`)}
-function moveCity(city){const c=C();if(!(COUNTRIES[c.country]||CITIES).includes(city))return R("Pick a city.",false);if(c.age<18)return R("You can't move on your own yet.",false);if(city===c.city)return R("You already live there.",false);if(c.money<3000)return R("Moving costs about $3,000.",false);
+function leaveJobForMove(){const c=C();if(!c.job)return"";const t=jobTitle(c.job).toLowerCase();c.job=null;return` You left your job as ${t} to move.`}
+function moveCity(city){const c=C();if(c.prison)return R("Not from in here.",false);if(!(COUNTRIES[c.country]||CITIES).includes(city))return R("Pick a city.",false);if(c.age<18)return R("You can't move on your own yet.",false);if(city===c.city)return R("You already live there.",false);if(c.money<3000)return R("Moving costs about $3,000.",false);
  if(homeInfo().kind==="own")return R("Sell your home first.",false);
  c.money-=3000;c.city=city;for(const p of ppl("friend"))p.close=clamp(p.close-20);for(const p of parents())p.close=clamp(p.close-5);
  if(homeInfo().kind==="parents")c.home={type:"studio",value:0,mortgage:0,pay:0};
- glow(3);return R(`You packed up and moved to ${city}. Your friends back home will miss you.`)}
+ const j=leaveJobForMove();glow(3);return R(`You packed up and moved to ${city}. Your friends back home will miss you.${j}`)}
+// Everything that has to be true before you may emigrate. Returns [[label, ok]] in display order.
+function emigrateReqs(){const c=C(),home=homeInfo();return[["Age 18 or older",c.age>=18],["Clean criminal record",!(c.record>0)],["Not on the run or in prison",!c.fugitive&&!c.prison],["$15,000 for visas, flights and shipping",c.money>=15000],["No home or property to sell first",home.kind!=="own"&&!(c.props||[]).length],["No outstanding loans",!loanTotal()]]}
 
 // ----- Crime & justice -----
 function crime(id){const c=C(),K=CRIMES.find(x=>x.id===id);if(!K)return R("Pick a crime.",false);if(c.age<K.minAge)return R("You're too young for that.",false);if(K.needJob&&!c.job)return R("You need a job to steal from.",false);
@@ -173,7 +176,7 @@ function crime(id){const c=C(),K=CRIMES.find(x=>x.id===id);if(!K)return R("Pick 
   if(c.age<18){c.record++;parents().forEach(p=>closer(p.id,-15));
    if(K.years[1]>=2&&ch(.6)){const y=ri(1,2);sendToPrison(y,"juvenile "+K.charge);return R(`You tried to ${verb} and got caught. The judge sent you to juvenile detention.`)}
    return R(`You tried to ${verb} and got caught. You got probation and community service.`)}
-  c.record++;
+  c.record++;if(K.needJob&&c.job){const t=jobTitle(c.job).toLowerCase();c.job=null;write(`You were fired from your job as ${t}.`)}
   if(K.years[1]===0||(K.years[0]===0&&c.record<=1)){const fine=ri(200,1500);c.money-=fine;return R(`You tried to ${verb} and got caught. You were fined ${money(fine)}.`)}
   startTrial(K.charge,K.years,`You tried to ${verb} and got arrested.`);return R(`You tried to ${verb} and got arrested.`)}
  if(K.guilt){add("karma",-K.guilt);add("mood",-ri(10,20));add("stress",20)}
@@ -311,8 +314,16 @@ function interact2(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They
  case"play":if(p.played===c.age)return R(`You already played with ${n} this year.`,false);return act(5,()=>{p.played=c.age;closer(id,ri(5,10));add("mood",ri(2,4));calm(5);return R(pick([`You played fetch with ${n} for an hour.`,`${n} curled up on your lap.`,`You took ${n} on a long walk.`]))});
  case"vet":if(c.age>=18&&c.money<200)return R("A vet visit costs $200.",false);
   return act(0,()=>{if(c.age>=18)c.money-=200;p.life+=ch(.5)?1:0;closer(id,2);return R(`You took ${n} to the vet. They're in good shape.`)});}}
+// Things that only make sense in certain life situations (injuries, on the run, no home).
+function blockedByLife(id,arg){const c=C();
+ const hurt=hasCond("broken_leg")?"broken leg":hasCond("broken_arm")?"broken arm":hasCond("concussion")?"concussion":null;
+ if(hurt&&(["gym","run","martial","outdoor"].includes(id)||(id==="hobby"&&arg==="sports")))return`With a ${hurt} you can't do that. Let it heal first.`;
+ if(c.fugitive&&(id==="vacation"||id==="track"))return"You can't risk it while you're on the run.";
+ if(id==="pets"&&homeInfo().kind==="none")return"You can't keep a pet with nowhere to live.";
+ return null}
 function runAct(id,arg){const A=ACTS.find(x=>x.id===id);if(!A||!A.fn)return R("Unknown activity.",false);const c=C();
  if(c.prison)return R("You can't do that from prison.",false);if(c.age<A.min)return R("You're too young for that.",false);
+ const blk=blockedByLife(id,arg);if(blk)return R(blk,false);
  KICK=A.t?A.t(c.age):null;const lk=A.id+(arg&&A.rows?"|"+arg:"");try{if(A.lim&&yrCount(lk)>=A.lim)return R(A.lim===1?"You've already done that this year. Try again next year.":"You've done that enough this year. Try again next year.",false);if(A.exam&&arg===undefined){if(!c.alive)return R("You're no longer with us.",false);if(S.pending)return R("Decide on the event first.",false);return A.fn()}const r=act(A.e,()=>A.fn(arg));if(r.ok){maybeMeet(A.id);if(A.lim)yrBump(lk)}return r}finally{KICK=null}}
 function lifestyleAct(k,v){QUIET=true;try{return act(0,()=>setHabit(k,v))}finally{QUIET=false}}
 function moneyAct(fn,...args){return act(0,()=>fn(...args))}
@@ -375,10 +386,11 @@ function applyAnything(res,action){const c=C(),before=clone(c);
  if(res.death&&c.age>0&&ch(.85))die(String(res.death).slice(0,60).toLowerCase());
  return{m:text+extra,ok:true,logged:true}}
 
-function emigrate(country,mode){const c=C();const gold=mode==="gold",fee=gold?250000:15000;if(!COUNTRIES[country])return R("Pick a country.",false);if(c.age<18)return R("You can't move abroad on your own yet.",false);if(country===c.country)return R("You already live there.",false);
- if(c.prison)return R("Not from in here.",false);if(homeInfo().kind==="own")return R("Sell your home first.",false);
- if(c.money<fee)return R(gold?"A golden passport costs $250,000.":"Emigrating costs about $15,000 for visas, flights and shipping.",false);
- if(!gold&&ch((c.record>0?.4:.1)-Math.min(.1,netWorth()/1e7)))return R("Immigration officials reviewed your application and politely declined it.",false);
- return act(0,()=>{c.money-=fee;const city=pick(COUNTRIES[country]);c.country=country;c.city=city;for(const p of ppl("friend"))p.close=clamp(p.close-30);for(const p of parents())p.close=clamp(p.close-10);
-  c.home={type:"studio",value:0,mortgage:0,pay:0};c.props=[];add("mood",ri(-4,8));add("stress",8);glow(3);
-  return R(`You emigrated to ${country} and settled in ${city}.`,true,{kicker:"New country",title:"Fresh start!",tone:"yes",body:`You packed your life into a few suitcases and moved to ${city}, ${country}.\n\n${gold?"Your golden passport cost $250,000 and skipped the paperwork.":"Visas, flights and shipping cost $15,000."} Old friendships will fade.`,bars:[],money:-fee})})}
+function emigrate(country){const c=C(),fee=15000;if(!COUNTRIES[country])return R("Pick a country.",false);if(country===c.country)return R("You already live there.",false);
+ const bad=emigrateReqs().find(r=>!r[1]);if(bad)return R(`You can't emigrate yet. Requirement: ${bad[0].toLowerCase()}.`,false);
+ const edu=c.ed.degrees&&c.ed.degrees.length?.12:0,job=c.job?.08:0;
+ if(ch(.3-edu-job-Math.min(.1,netWorth()/1e7)))return R("Immigration officials reviewed your application and politely declined it.",false);
+ return act(0,()=>{c.money-=fee;const city=pick(COUNTRIES[country]);c.country=country;c.city=city;const j=leaveJobForMove();for(const p of ppl("friend"))p.close=clamp(p.close-30);for(const p of parents())p.close=clamp(p.close-10);
+  const dp=ppl("partner")[0];if(dp)dp.close=clamp(dp.close-25);
+  c.home={type:"studio",value:0,mortgage:0,pay:0};add("mood",ri(-4,8));add("stress",8);glow(3);
+  return R(`You emigrated to ${country} and settled in ${city}.${j}`,true,{kicker:"New country",title:"Fresh start!",tone:"yes",body:`You packed your life into a few suitcases and moved to ${city}, ${country}.\n\nVisas, flights and shipping cost $15,000. Old friendships will fade.${j}`,bars:[],money:-fee})})}

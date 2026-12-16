@@ -17,7 +17,7 @@ const r=await pg.evaluate(()=>{const T=__T,c=T.C(),o={fail:[]};c.age=35;c.g="mal
  c.fugitive=false;c.yr.uses={};run("pray");run("zoo");run("timem");
  const fr=c.people.find(p=>p.alive);if(fr)run("will",fr.id);o.heir=!!c.heir;
  c.money=3e5;c.age=30;c.home={type:"rent",value:0,mortgage:0,pay:0};
- c.home={type:"studio",value:0,mortgage:0,pay:0};T.S().pending=null;o.em=T.emigrate("Canada","gold").m;
+ c.home={type:"studio",value:0,mortgage:0,pay:0};T.S().pending=null;c.record=0;c.fugitive=false;o.em=null;for(let n=0;n<60&&!o.em;n++){T.S().pending=null;c.money=3e5;const r=T.emigrate("Canada");if(r.ok)o.em=r.m}
  return o});
 console.log(JSON.stringify(r,null,1));
 // screens + animation

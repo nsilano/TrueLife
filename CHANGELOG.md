@@ -9,6 +9,14 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 - Web: screens now ease in instead of snapping. Opening a menu rises up, going deeper slides in from the right, going back slides in from the left, and rows fade and rise in a quick stagger. Popups spring in with a small overshoot. Respects reduced-motion.
 - Swift: screens fade and rise in (`Page`), popups spring up from slightly smaller with a fading backdrop (`Theme.popupIn`, spring on the popup host).
 
+**Emigration rules and a cross-menu audit**
+- Golden Passport removed. Emigrating now has real requirements, shown as a checklist in the popup and enforced by the engine: 18+, clean criminal record, not on the run or in prison, $15,000 on hand, no owned home or investment property (sell first: it used to silently wipe your properties), and no outstanding loans. The Apply button is disabled until all are met, and approval is still not guaranteed (education, a job and net worth help). Moving abroad costs you your job, and a dating partner drifts.
+- Moving city now ends your local job (and its coworkers) and is blocked in prison.
+- On the run: no job applications, no school enrollment, no bank loans, no vacations or race track. Embezzle: getting caught also gets you fired.
+- Injuries now matter: a broken leg, broken arm or concussion blocks workouts, runs, martial arts, outdoor trips and the sports hobby until healed. No pets without a home.
+- A vasectomy only blocks fathering while you are male (gender affirmation surgery no longer leaves a leftover block).
+- New `web/test/audit.js` plays 120 random lives and checks that tied-together things stay tied together (prison vs job, retired vs job, home type, city vs country, loans, one partner, emigration blockers). It found no violations. Swift test extended with the emigration blockers and injury block.
+
 **Prompts instead of menus**
 - Relocate and Emigrate are now popups opened straight from the Activities list (city or country dropdown plus a button), not a Relocate page with a list inside. Web and Swift. Anything that is just "pick one option and confirm" should be a prompt like this, not a menu.
 

@@ -398,7 +398,13 @@ extension Game {
         c.money -= amt; c.loan -= amt
         return R("You paid \(Fmt.money(amt)) toward your student loans.")
     }
+    func leaveJobForMove() -> String {
+        guard let j = c.job else { return "" }
+        c.job = nil
+        return " You left your job as \(jobTitle(j).lowercased()) to move."
+    }
     func moveCity(_ city: String) -> Result {
+        if c.prison != nil { return NO("Not from in here.") }
         if !T("COUNTRIES")[c.country].strings.contains(city) { return NO("Pick a city.") }
         if c.age < 18 { return NO("You can't move on your own yet.") }
         if city == c.city { return NO("You already live there.") }
@@ -408,25 +414,30 @@ extension Game {
         for i in c.people.indices where c.people[i].alive && c.people[i].rel == "friend" { c.people[i].close = clamp(c.people[i].close - 20) }
         for i in c.people.indices where c.people[i].alive && (c.people[i].rel == "mother" || c.people[i].rel == "father") { c.people[i].close = clamp(c.people[i].close - 5) }
         if homeKind == "parents" { c.home = Home.simple("studio") }
+        let jl = leaveJobForMove()
         glow(3)
-        return R("You packed up and moved to \(city). Your friends back home will miss you.")
+        return R("You packed up and moved to \(city). Your friends back home will miss you.\(jl)")
     }
-    func emigrate(_ country: String, _ mode: String = "ask") -> Result {
-        let gold = mode == "gold", fee = gold ? 250000 : 15000
-        let cs = T("COUNTRIES")
+    /// Everything that has to be true before you may emigrate, in display order.
+    public func emigrateReqs() -> [(String, Bool)] {
+        [("Age 18 or older", c.age >= 18), ("Clean criminal record", !(c.record > 0)), ("Not on the run or in prison", !c.fugitive && c.prison == nil),
+         ("$15,000 for visas, flights and shipping", c.money >= 15000), ("No home or property to sell first", homeKind != "own" && c.props.isEmpty), ("No outstanding loans", loanTotal == 0)]
+    }
+    func emigrate(_ country: String) -> Result {
+        let cs = T("COUNTRIES"), fee = 15000
         if !cs.has(country) { return NO("Pick a country.") }
-        if c.age < 18 { return NO("You can't move abroad on your own yet.") }
         if country == c.country { return NO("You already live there.") }
-        if c.prison != nil { return NO("Not from in here.") }
-        if homeKind == "own" { return NO("Sell your home first.") }
-        if c.money < fee { return NO(gold ? "A golden passport costs $250,000." : "Emigrating costs about $15,000 for visas, flights and shipping.") }
-        if !gold && ch((c.record > 0 ? 0.4 : 0.1) - min(0.1, Double(netWorth) / 1e7)) { return NO("Immigration officials reviewed your application and politely declined it.") }
+        if let bad = emigrateReqs().first(where: { !$0.1 }) { return NO("You can't emigrate yet. Requirement: \(bad.0.lowercased()).") }
+        let edu = c.ed.degrees.isEmpty ? 0.0 : 0.12, jb = c.job != nil ? 0.08 : 0.0
+        if ch(0.3 - edu - jb - min(0.1, Double(netWorth) / 1e7)) { return NO("Immigration officials reviewed your application and politely declined it.") }
         return act(0) {
             c.money -= fee; let city = pickS(cs[country].strings); c.country = country; c.city = city
+            let jl = leaveJobForMove()
             for i in c.people.indices where c.people[i].alive && c.people[i].rel == "friend" { c.people[i].close = clamp(c.people[i].close - 30) }
             for i in c.people.indices where c.people[i].alive && (c.people[i].rel == "mother" || c.people[i].rel == "father") { c.people[i].close = clamp(c.people[i].close - 10) }
-            c.home = Home.simple("studio"); c.props = []; add("mood", ri(-4, 8)); add("stress", 8); glow(3)
-            return R("You emigrated to \(country) and settled in \(city).", modal: Modal(kicker: "New country", title: "Fresh start!", body: "You packed your life into a few suitcases and moved to \(city), \(country).\n\n\(gold ? "Your golden passport cost $250,000 and skipped the paperwork." : "Visas, flights and shipping cost $15,000.") Old friendships will fade.", tone: "yes", bars: [], money: -fee))
+            if let k = c.people.firstIndex(where: { $0.alive && $0.rel == "partner" }) { c.people[k].close = clamp(c.people[k].close - 25) }
+            c.home = Home.simple("studio"); add("mood", ri(-4, 8)); add("stress", 8); glow(3)
+            return R("You emigrated to \(country) and settled in \(city).\(jl)", modal: Modal(kicker: "New country", title: "Fresh start!", body: "You packed your life into a few suitcases and moved to \(city), \(country).\n\nVisas, flights and shipping cost $15,000. Old friendships will fade.\(jl)", tone: "yes", bars: [], money: -fee))
         }
     }
 
@@ -448,6 +459,7 @@ extension Game {
                 return R("You tried to \(verb) and got caught. You got probation and community service.")
             }
             c.record += 1
+            if K["needJob"].bool, let j = c.job { c.job = nil; write("You were fired from your job as \(jobTitle(j).lowercased()).") }
             if yrs[1] == 0 || (yrs[0] == 0 && c.record <= 1) { let fine = ri(200, 1500); c.money -= fine; return R("You tried to \(verb) and got caught. You were fined \(Fmt.money(fine)).") }
             startTrial(K["charge"].string, yrs, "You tried to \(verb) and got arrested.")
             return R("You tried to \(verb) and got arrested.")

@@ -64,6 +64,7 @@ extension Game {
     public func loanAsk() -> Result {
         if c.age < 18 { return NO("You must be 18 to borrow money.") }
         if c.prison != nil { return NO("Not from in here.") }
+        if c.fugitive { return NO("No bank will lend to someone on the run.") }
         let sc = creditScore
         if sc < 560 { return NO("The bank turned you down. Your credit score is \(sc) (\(Game.creditWord(sc))). Pay down debts and keep your record clean.") }
         if loanAvail < 500 { return NO("The bank says you've borrowed all you can for now. Your limit is \(Fmt.money(loanLimit)).") }

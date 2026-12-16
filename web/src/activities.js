@@ -31,7 +31,7 @@ function jobReqs(j){const c=C(),r=j.req||{},L=[];
  return L}
 const jobQualified=j=>jobReqs(j).every(r=>r.ok||r.soft);
 function jobStop(j){const c=C();
- if(c.prison)return"You can't apply for jobs from prison.";if(c.age<j.minAge)return`You must be ${j.minAge} to apply.`;if(c.retired)return"You're retired.";
+ if(c.prison)return"You can't apply for jobs from prison.";if(c.fugitive)return"No employer will hire someone who is on the run.";if(c.age<j.minAge)return`You must be ${j.minAge} to apply.`;if(c.retired)return"You're retired.";
  if(inSchool()&&!j.partTime)return"You can only take part-time jobs while you're in school.";
  if(inCollege()&&PROGRAMS[c.ed.program||"university"].ft!==false&&!PROGRAMS[c.ed.program||"university"].keepJob&&!j.partTime)return"Full-time students can only take part-time jobs.";
  if(c.job&&c.job.id===j.id)return"You already have this job.";
@@ -77,7 +77,7 @@ function progReqs(k){const P=PROGRAMS[k],c=C();const n=P.needs;
  if(P.minSmarts)L.push({t:`Smarts ${P.minSmarts}+ for good admission odds`,ok:c.st.smarts>=P.minSmarts,soft:true});
  return L}
 function progStop(k){const P=PROGRAMS[k],c=C();
- if(c.prison)return"You can't enroll from prison.";if(inSchool())return"Finish high school first.";if(inCollege())return"You're already enrolled somewhere.";
+ if(c.prison)return"You can't enroll from prison.";if(c.fugitive)return"You can't enroll while you're on the run.";if(inSchool())return"Finish high school first.";if(inCollege())return"You're already enrolled somewhere.";
  if(c.age<17)return"You must be 17 to enroll.";if(c.ed.stage!=="finished")return"You can't enroll right now.";
  if(hasDeg(P.degree))return"You already have this degree.";
  if(k==="university"&&c.ed.degrees.some(d=>d.level>=3))return"You already have a bachelor's degree.";
@@ -231,7 +231,7 @@ function fertility(kind){const c=C();kind=kind||"treat";
  if(kind==="vasectomy"){if(c.g!=="male")return R("This one isn't available to you.",false);if(c.age<20)return R("You must be 20.",false);if(c.sterile)return R("You've already had the procedure.",false);if(c.money<500)return R("The procedure costs $500.",false);c.money-=500;c.sterile=true;add("mood",1);return R("You had a vasectomy. The doctor says you are all set. For good.")}
  if(c.age<20||c.age>(kind==="surrogate"?60:kind==="ivf"?50:48))return R("The clinic can't help at your age.",false);
  const cost={treat:8000,ivf:15000,surrogate:50000}[kind];if(!cost)return R("Pick a service.",false);if(c.money<cost)return R(`That costs ${money(cost)}.`,false);const bad=babyOk();if(bad)return bad;
- if(c.sterile&&kind!=="surrogate")return R("The procedure you had makes this impossible.",false);
+ if(c.sterile&&c.g==="male"&&kind!=="surrogate")return R("The procedure you had makes this impossible.",false);
  c.yr.baby=true;c.money-=cost;const p=kind==="surrogate"?.92:kind==="ivf"?Math.max(.25,.8-Math.max(0,c.age-33)*.03):Math.max(.15,.65-Math.max(0,c.age-33)*.03);
  if(!ch(p))return R(kind==="ivf"?"The IVF cycle didn't take this time. The doctors say to try again.":"The treatment didn't work this time. The doctors say to keep trying.");
  return birth(c,kind==="surrogate"?"A surrogate carried your child to term.":kind==="ivf"?"The IVF cycle worked.":"The clinic's treatment worked.",kind==="ivf")}

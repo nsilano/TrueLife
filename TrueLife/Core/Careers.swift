@@ -48,6 +48,7 @@ extension Game {
 
     public func jobStop(_ j: JobDef) -> String? {
         if c.prison != nil { return "You can't apply for jobs from prison." }
+        if c.fugitive { return "No employer will hire someone who is on the run." }
         if c.age < j.minAge { return "You must be \(j.minAge) to apply." }
         if c.retired { return "You're retired." }
         if inSchool && !j.partTime { return "You can only take part-time jobs while you're in school." }
@@ -134,6 +135,7 @@ extension Game {
     public func progStop(_ k: String) -> String? {
         let P = T("PROGRAMS")[k]
         if c.prison != nil { return "You can't enroll from prison." }
+        if c.fugitive { return "You can't enroll while you're on the run." }
         if inSchool { return "Finish high school first." }
         if inCollege { return "You're already enrolled somewhere." }
         if c.age < 17 { return "You must be 17 to enroll." }
@@ -307,7 +309,7 @@ extension Game {
         guard let cost = ["treat": 8000, "ivf": 15000, "surrogate": 50000][kind] else { return NO("Pick a service.") }
         if c.money < cost { return NO("That costs \(Fmt.money(cost)).") }
         if let b = babyBlocked() { return b }
-        if c.sterile == true && kind != "surrogate" { return NO("The procedure you had makes this impossible.") }
+        if c.sterile == true && c.g == "male" && kind != "surrogate" { return NO("The procedure you had makes this impossible.") }
         c.yr.baby = true; c.money -= cost
         let over = Double(max(0, c.age - 33))
         let p = kind == "surrogate" ? 0.92 : kind == "ivf" ? max(0.25, 0.8 - over * 0.03) : max(0.15, 0.65 - over * 0.03)

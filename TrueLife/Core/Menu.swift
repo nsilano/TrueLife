@@ -90,6 +90,15 @@ extension Game {
         ]
     }
 
+    /// Things that only make sense in certain life situations (injuries, on the run, no home).
+    func blockedByLife(_ id: String, _ arg: String?) -> String? {
+        let hurt = hasCond("broken_leg") ? "broken leg" : hasCond("broken_arm") ? "broken arm" : hasCond("concussion") ? "concussion" : nil
+        if let h = hurt, ["gym", "run", "martial", "outdoor"].contains(id) || (id == "hobby" && arg == "sports") { return "With a \(h) you can't do that. Let it heal first." }
+        if c.fugitive && (id == "vacation" || id == "track") { return "You can't risk it while you're on the run." }
+        if id == "pets" && homeKind == "none" { return "You can't keep a pet with nowhere to live." }
+        return nil
+    }
+
     public func optionRows(_ A: ActivityDef) -> [OptionRow] { (A.rows?(self) ?? []).map { OptionRow(key: $0.key, title: $0.title, sub: $0.sub) } }
 
     /// Runs an Activities-menu item. `arg` is the option key (or "game|bet" for gambling).
@@ -99,6 +108,7 @@ extension Game {
         if c.age < A.minAge { return NO("You're too young for that.") }
         kick = A.title(c.age) == id ? nil : A.title(c.age); defer { kick = nil }
         let a = arg ?? ""
+        if let why = blockedByLife(id, arg) { return NO(why) }
         if id == "track" { return raceOpen() }
         if A.link != nil { return NO("Open it from the menu.") }
         let lk = A.id + (A.rows != nil && arg != nil ? "|" + a : "")
