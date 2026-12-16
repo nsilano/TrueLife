@@ -345,4 +345,13 @@ final class CoreTests: XCTestCase {
         g.ageUp(); g.s.pending = nil; g.c.money = 100000
         XCTAssertTrue(g.runActivity("blood").ok)   // limits reset each year
     }
+
+    func testBetSliderAndWheel() {
+        XCTAssertEqual(Game.betFromPos(0, 10, 58283), 10)
+        XCTAssertEqual(Game.betFromPos(1, 10, 58283), 58283)
+        var last = 0
+        for i in 0...100 { let v = Game.betFromPos(Double(i) / 100, 10, 58283); XCTAssertTrue(v >= last); last = v }
+        XCTAssertTrue(abs(Game.betPos(Game.betFromPos(0.5, 10, 58283), 10, 58283) - 0.5) < 0.02)
+        XCTAssertEqual(Game.rouletteOrder.count, 37); XCTAssertEqual(Set(Game.rouletteOrder).count, 37)
+    }
 }

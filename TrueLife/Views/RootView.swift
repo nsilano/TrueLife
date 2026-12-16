@@ -277,7 +277,7 @@ struct CasinoPopup: View {
         switch cs.game {
         case "blackjack": return cs.phase == "bet" ? 0 : cs.phase == "done" ? 1.0 + Double(max(0, cs.d.count - 2)) * 0.35 : cs.p.count == 2 ? 1.4 : 0.6
         case "craps": return cs.dice.isEmpty ? 0 : 1.1
-        case "roulette": return cs.spin == nil ? 0 : 2.1
+        case "roulette": return cs.spin == nil ? 0 : 3.7
         default: return cs.phase == "bet" ? 0 : 2.0
         }
     }
@@ -327,7 +327,7 @@ struct CasinoPopup: View {
                     BlueButton(text: "Don't pass") { store.casinoDo { store.game.casinoSetPass(false) } }.opacity(cs.pass ? 0.55 : 1)
                 }.padding(.horizontal, 24)
             }
-            Text("Place your bet.").font(Theme.font(16, .bold)).foregroundStyle(Theme.text)
+            betSlider
         } else if cs.game == "blackjack" {
             let hide = cs.phase == "play"
             label("Dealer" + (hide ? "" : " · \(Game.handTotal(cs.d))")); hand(cs.d, hideSecond: hide, who: "d")
@@ -339,7 +339,10 @@ struct CasinoPopup: View {
             else { HStack(spacing: 14) { ForEach(Array(cs.dice.enumerated()), id: \.offset) { (i, d) in Tumble(final: faces[d - 1], pool: faces, dur: 0.9, key: "\(cs.round)-\(cs.rolls)-\(i)", size: 54, rotates: true) } } }
             Text(cs.point.map { "Point: \($0)" } ?? "Come-out roll").font(Theme.font(15, .bold)).padding(.horizontal, 14).padding(.vertical, 2).background(.white, in: Capsule()).foregroundStyle(.black)
         } else if cs.game == "roulette" {
-            if let n = cs.spin { RouletteWheel(n: n, red: Game.redNums.contains(n), key: "\(cs.round)") } else { label("Bet \(Fmt.money(cs.bet)) on…") }
+            let spinNow: RouletteSpin? = cs.phase == "pick" ? nil : rSpin
+            RouletteWheel(spin: spinNow).frame(width: 230, height: 230)
+            label(cs.phase == "pick" ? (pick == nil ? "Tap the table to place your bet" : "Bet \(Fmt.money(cs.bet)) on \(rLabel(pick!))") : "Bet \(Fmt.money(cs.bet)) on \(rLabel(pick ?? ""))")
+            rouletteTable(live: cs.phase == "pick", win: ready ? cs.spin : nil)
         } else {
             HStack(spacing: 10) {
                 ForEach(Array(cs.reels.enumerated()), id: \.offset) { (i, r) in Tumble(final: r, pool: ["🍒", "🍋", "🔔", "⭐", "7️⃣", "💎"], dur: 0.9 + Double(i) * 0.45, key: "\(cs.round)-\(i)", size: 52, rotates: false) }
@@ -350,8 +353,7 @@ struct CasinoPopup: View {
 
     @ViewBuilder private func buttons(_ g: Game, _ money: Int) -> some View {
         if cs.phase == "bet" {
-            ForEach(Game.casinoChips.filter { $0 <= money }, id: \.self) { v in BlueButton(text: Fmt.money(v)) { bet(v) } }
-            BlueButton(text: "All in · \(Fmt.money(money))") { bet(nil) }
+            BlueButton(text: "Place bet · \(Fmt.money(curBet))") { bet(curBet == money ? nil : curBet) }
         } else if cs.phase == "play" && cs.game == "blackjack" {
             BlueButton(text: "Hit") { act("hit") }
             BlueButton(text: "Stand") { act("stand") }
@@ -359,11 +361,7 @@ struct CasinoPopup: View {
         } else if cs.phase == "play" && cs.game == "craps" {
             BlueButton(text: "Roll the dice") { act("roll") }
         } else if cs.phase == "pick" {
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
-                ForEach(Game.rouletteBets, id: \.key) { b in BlueButton(text: b.label) { act("pick", b.key) } }
-            }
-            HStack { TextField("0–36", text: $number).keyboardType(.numberPad).textFieldStyle(.roundedBorder).frame(width: 90)
-                BlueButton(text: "Single number (35:1)") { if let n = Int(number), (0...36).contains(n) { act("pick", "n\(n)") } } }
+            if let k = pick { BlueButton(text: "Lock in bet · pays \(rPays(k)):1") { lock(k) } }
         } else if cs.phase == "done" {
             if money >= 1 && money >= cs.bet { BlueButton(text: "\(cs.game == "slots" ? "Spin again" : "Play again") · \(Fmt.money(cs.bet))") { store.casinoDo { g.casinoAgain() } } }
             BlueButton(text: "Change bet") { store.casinoDo { g.casinoChangeBet() } }
@@ -372,6 +370,72 @@ struct CasinoPopup: View {
         if cs.phase == "bet" { Button("Leave the table") { store.casinoDo { g.casinoLeave() } }.font(Theme.font(16, .semibold)).foregroundStyle(Theme.muted).padding(.top, 4) }
     }
     @State private var number = ""
+    @State private var pos: Double = -1
+    @State private var pick: String? = nil
+    @State private var rSpin: RouletteSpin? = nil
+    private func rLabel(_ k: String) -> String {
+        if k.isEmpty { return "…" }
+        if k.hasPrefix("n") { return "number " + k.dropFirst() }
+        return (Game.rouletteBets.first { $0.key == k }?.label ?? k).lowercased()
+    }
+    private func rPays(_ k: String) -> Int { k.hasPrefix("n") ? 35 : (Game.rouletteBets.first { $0.key == k }?.mult ?? 1) }
+    private func lock(_ k: String) {
+        store.casinoDo { if let e = store.game.casinoAct("pick", k) { store.game.casino?.msg = e } }
+        if let n = store.game.casino?.spin { rSpin = RouletteSpin.start(n) }
+    }
+    private var minBet: Int { min(10, store.c.money) }
+    private var curBet: Int {
+        let mx = store.c.money
+        let p = pos >= 0 ? pos : Game.betPos(max(minBet, min(mx, cs.bet > 0 ? cs.bet : 100)), minBet, mx)
+        return Game.betFromPos(p, minBet, mx)
+    }
+    private var betSlider: some View {
+        let mx = store.c.money
+        return VStack(spacing: 6) {
+            Text("How much do you want to bet?").font(Theme.font(16, .bold)).foregroundStyle(Theme.text)
+            Text(Fmt.money(curBet)).font(Theme.font(32, .bold)).foregroundStyle(Color(hex: 0xFFD96A))
+            Slider(value: Binding(get: { pos >= 0 ? pos : Game.betPos(max(minBet, min(mx, cs.bet > 0 ? cs.bet : 100)), minBet, mx) }, set: { pos = $0 }), in: 0...1).tint(Color(hex: 0xFFC857))
+            HStack { Text(Fmt.money(minBet)); Spacer(); Text(Fmt.money(mx)) }.font(Theme.font(12, .bold)).foregroundStyle(Theme.muted)
+            HStack(spacing: 6) {
+                ForEach([("Min", 0.0), ("¼", 0.25), ("½", 0.5), ("All in", 1.0)], id: \.0) { q in
+                    Button(q.0) {
+                        let v = q.1 == 0 ? minBet : q.1 == 1 ? mx : max(minBet, Int(Double(mx) * q.1))
+                        pos = Game.betPos(v, minBet, mx)
+                    }.font(Theme.font(14, .bold)).foregroundStyle(Theme.text).frame(maxWidth: .infinity).padding(.vertical, 7)
+                        .background(Color(hex: 0x0B1626), in: RoundedRectangle(cornerRadius: 10)).overlay(RoundedRectangle(cornerRadius: 10).stroke(Color(hex: 0x3B5780), lineWidth: 2))
+                }
+            }
+        }.padding(.horizontal, 20)
+    }
+    /// The felt layout: 0, three rows of numbers, dozens, and the outside bets.
+    @ViewBuilder private func rouletteTable(live: Bool, win: Int?) -> some View {
+        let reds = Game.redNums
+        func fill(_ n: Int) -> Color { n == 0 ? Color(hex: 0x1F8A4C) : reds.contains(n) ? Color(hex: 0xC9302C) : Color(hex: 0x1A1A1A) }
+        func cell(_ key: String, _ text: String, _ bg: Color, h: CGFloat = 30) -> some View {
+            Button { if live { pick = key } } label: {
+                Text(text).font(Theme.font(12, .bold)).foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: h)
+                    .background(bg, in: RoundedRectangle(cornerRadius: 3))
+                    .overlay(RoundedRectangle(cornerRadius: 3).stroke(win == Int(key.dropFirst()) && key.hasPrefix("n") ? Color(hex: 0x5EE6A8) : Color(hex: 0xD9B86A), lineWidth: win == Int(key.dropFirst()) && key.hasPrefix("n") ? 3 : 1.2))
+                    .overlay(alignment: .topTrailing) { if pick == key { Circle().fill(Color(hex: 0xFFD54F)).frame(width: 11, height: 11).overlay(Circle().stroke(.white, lineWidth: 1.5)).offset(x: 3, y: -3) } }
+                    .overlay { if pick == key { RoundedRectangle(cornerRadius: 3).stroke(Color(hex: 0xFFC857), lineWidth: 3) } }
+            }.buttonStyle(.plain)
+        }
+        let felt = Color(hex: 0x14633A)
+        VStack(spacing: 2) {
+            HStack(alignment: .top, spacing: 2) {
+                cell("n0", "0", fill(0), h: 94).frame(width: 28)
+                VStack(spacing: 2) {
+                    ForEach(0..<3, id: \.self) { r in
+                        HStack(spacing: 2) { ForEach(0..<12, id: \.self) { c in let n = c * 3 + (3 - r); cell("n\(n)", "\(n)", fill(n)) } }
+                    }
+                }
+            }
+            HStack(spacing: 2) { cell("d1", "1st 12", felt); cell("d2", "2nd 12", felt); cell("d3", "3rd 12", felt) }
+            HStack(spacing: 2) {
+                cell("low", "1–18", felt); cell("even", "Even", felt); cell("red", "◆", Color(hex: 0xC9302C)); cell("black", "◆", Color(hex: 0x1A1A1A)); cell("odd", "Odd", felt); cell("high", "19–36", felt)
+            }
+        }.opacity(live ? 1 : 0.85).allowsHitTesting(live)
+    }
     private func bet(_ v: Int?) { store.casinoDo { if let e = store.game.casinoBet(v) { store.game.casino?.msg = e } } }
     private func act(_ a: String, _ arg: String = "") { store.casinoDo { if let e = store.game.casinoAct(a, arg) { store.game.casino?.msg = e } } }
 }
@@ -437,6 +501,62 @@ struct RouletteWheel: View {
             withAnimation(.timingCurve(0.12, 0.7, 0.2, 1, duration: 1.9)) { rot = 1260 }
             try? await Task.sleep(nanoseconds: 1_800_000_000)
             if !Task.isCancelled { withAnimation(.easeOut(duration: 0.35)) { show = true } }
+        }
+    }
+}
+
+/// Where the wheel and ball are headed once a bet is locked in (all angles in degrees, times in ms).
+struct RouletteSpin: Equatable {
+    var t0: Double, dur: Double, w0: Double, w1: Double, b0: Double, b1: Double
+    static func nowMs() -> Double { Date().timeIntervalSinceReferenceDate * 1000 }
+    static func start(_ n: Int) -> RouletteSpin {
+        let t0 = nowMs(), w0 = t0 * 0.04, b0 = -t0 * 0.33
+        let ak = Double(Game.rouletteOrder.firstIndex(of: n) ?? 0) * 360 / 37
+        var d = (b0 - ak).truncatingRemainder(dividingBy: 360); if d < 0 { d += 360 }
+        return RouletteSpin(t0: t0, dur: 3400, w0: w0, w1: (w0 / 360).rounded(.up) * 360 + 720, b0: b0, b1: b0 - (d + 1440))
+    }
+}
+
+/// A real roulette wheel: 37 numbered pockets, the ball circling the rim until a bet is locked in, then dropping into the winning pocket.
+struct RouletteWheel: View {
+    var spin: RouletteSpin?
+    var body: some View {
+        TimelineView(.animation) { tl in
+            Canvas { ctx, size in
+                let t = tl.date.timeIntervalSinceReferenceDate * 1000
+                var wa = t * 0.04, ba = -t * 0.33, cy = -101.0
+                if let s = spin {
+                    let p = min(1, max(0, (t - s.t0) / s.dur)), e = 1 - pow(1 - p, 3)
+                    wa = s.w0 + (s.w1 - s.w0) * e; ba = s.b0 + (s.b1 - s.b0) * e
+                    let q = max(0, (p - 0.72) / 0.28); cy = -101 + 19 * q * q * (3 - 2 * q)
+                }
+                var c = ctx
+                let k = min(size.width, size.height) / 224
+                c.translateBy(x: size.width / 2, y: size.height / 2); c.scaleBy(x: k, y: k)
+                c.fill(Path(ellipseIn: CGRect(x: -110, y: -110, width: 220, height: 220)), with: .color(Color(hex: 0x5A3A1A)))
+                c.fill(Path(ellipseIn: CGRect(x: -104, y: -104, width: 208, height: 208)), with: .color(Color(hex: 0x2B1B0B)))
+                c.stroke(Path(ellipseIn: CGRect(x: -104, y: -104, width: 208, height: 208)), with: .color(Color(hex: 0xD9B86A)), lineWidth: 1.5)
+                var w = c; w.rotate(by: .degrees(wa))
+                let W = 360.0 / 37
+                func pt(_ r: Double, _ a: Double) -> CGPoint { CGPoint(x: r * sin(a * .pi / 180), y: -r * cos(a * .pi / 180)) }
+                for (i, n) in Game.rouletteOrder.enumerated() {
+                    let a0 = (Double(i) - 0.5) * W, a1 = (Double(i) + 0.5) * W
+                    var p = Path(); p.move(to: pt(98, a0))
+                    for s in 1...4 { p.addLine(to: pt(98, a0 + (a1 - a0) * Double(s) / 4)) }
+                    for s in 0...4 { p.addLine(to: pt(66, a1 - (a1 - a0) * Double(s) / 4)) }
+                    p.closeSubpath()
+                    let col = n == 0 ? Color(hex: 0x1F8A4C) : Game.redNums.contains(n) ? Color(hex: 0xC9302C) : Color(hex: 0x1A1A1A)
+                    w.fill(p, with: .color(col)); w.stroke(p, with: .color(Color(hex: 0xD9B86A)), lineWidth: 0.8)
+                    var tc = w; tc.rotate(by: .degrees(Double(i) * W)); tc.translateBy(x: 0, y: -82)
+                    tc.draw(Text("\(n)").font(.system(size: 9, weight: .heavy)).foregroundColor(.white), at: .zero)
+                }
+                w.fill(Path(ellipseIn: CGRect(x: -64, y: -64, width: 128, height: 128)), with: .color(Color(hex: 0x0E3B25)))
+                w.stroke(Path(ellipseIn: CGRect(x: -64, y: -64, width: 128, height: 128)), with: .color(Color(hex: 0xD9B86A)), lineWidth: 1.5)
+                w.fill(Path(ellipseIn: CGRect(x: -26, y: -26, width: 52, height: 52)), with: .color(Color(hex: 0xD9B86A)))
+                w.fill(Path(ellipseIn: CGRect(x: -8, y: -8, width: 16, height: 16)), with: .color(Color(hex: 0x5A3A1A)))
+                var bl = c; bl.rotate(by: .degrees(ba))
+                bl.fill(Path(ellipseIn: CGRect(x: -4.2, y: cy - 4.2, width: 8.4, height: 8.4)), with: .color(.white))
+            }
         }
     }
 }

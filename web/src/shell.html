@@ -299,6 +299,19 @@ select option{background:#13233A;color:#E6EDF7}select:disabled{opacity:.5}
 @keyframes fadein{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
 .casino .lock{animation:unlock .01s both}
 @keyframes unlock{from{opacity:0;pointer-events:none}to{opacity:1;pointer-events:auto}}
+
+/* bet slider + roulette */
+.casino .bets{margin:8px 6px 0;color:#e6edf7}.casino .bamt{font:800 30px "Baloo 2",system-ui;color:#ffd96a;text-shadow:0 2px 6px #0008}
+.casino .bets input[type=range]{width:100%;margin:6px 0 0;accent-color:#ffc857;height:30px}.casino .brange{display:flex;justify-content:space-between;color:#cfe6d7;font-size:12px;font-weight:700}
+.casino .bq{display:flex;gap:6px;margin-top:8px}.casino .bq button{flex:1;background:#0b1626;color:#e6edf7;border:2px solid #3b5780;border-radius:10px;font:700 14px "Baloo 2";padding:6px 0}
+.casino .rsvg{width:230px;height:230px;display:block;margin:2px auto 4px;filter:drop-shadow(0 6px 10px #0009)}
+.rtab{display:grid;grid-template-columns:30px repeat(12,1fr);gap:2px;margin:4px 0 0;font:800 12px "Baloo 2",system-ui}
+.rtab .rc{position:relative;background:#14633a;border:1.5px solid #d9b86a;color:#fff;padding:0;min-height:30px;border-radius:3px;font:inherit;cursor:pointer}
+.rtab .rc.red{background:#c9302c}.rtab .rc.blk{background:#1a1a1a}.rtab .rc.grn{background:#1f8a4c}.rtab .zero{grid-row:1/4;grid-column:1}
+.rtab .dz{grid-column:span 4;min-height:30px}.rtab .out{grid-column:span 2;min-height:30px}.rtab .out.red,.rtab .out.blk{font-size:16px}
+.rtab .rc.sel{outline:3px solid #ffc857;z-index:1}.rtab .rc.sel:after{content:"";position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;background:radial-gradient(#ffe48a,#e0a800);border:1.5px solid #fff}
+.rtab.off .rc{cursor:default;opacity:.85}.rtab .rc.rwin{animation:rwinp .5s ease-out both;outline:3px solid #5EE6A8}
+@keyframes rwinp{from{outline-color:transparent;filter:none}to{filter:brightness(1.4)}}
 </style>
 </head>
 <body>

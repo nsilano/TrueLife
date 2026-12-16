@@ -54,7 +54,13 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 - **Occupation menu laid out like the reference.** Your current job (with performance bar) at the top, then the locked Fast-Track Degree, an "All" section, then alphabetical rows: Education, Fight (locked), Freelance Gigs, Job Recruiter, Jobs, Military, Part-Time Jobs, Special Careers (locked). The old per-field career rows and Job Board are no longer on this page.
 - Swift: new `title2` on `Row`, `JobRow` and `WorkScreen` rewritten to match; Core `makeStock` removes duplicates; new test `testStoresHaveNoDuplicateListings` (12 tests pass).
 
-## [Unreleased] – Casino animations (web v17 + Swift)
+## [Unreleased] – Bet slider and a real roulette table (web v18 + Swift)
+
+- **Betting is a slider.** Instead of fixed chip buttons you drag a slider from the table minimum ($10) to all your cash, with a big live amount, Min / ¼ / ½ / All in shortcuts and a "Place bet" button. The slider is logarithmic so small bets stay easy to pick and amounts round to tidy numbers. Used by every table game.
+- **Roulette is a real wheel and table.** A proper European wheel (37 numbered pockets in the real order, red/black/green) with a ball that keeps circling the rim while you choose. The felt layout has 0, the 36 numbers in three rows, 1st/2nd/3rd 12 and 1–18, Even, red, black, Odd, 19–36; tap to place your chip, then press "Lock in bet". The wheel spins up, the ball slows down and drops into the winning pocket; the winning number lights up on the table when the result appears.
+- Web: `wheelSvg`/`rTable`/`roulAnim` in `ui.js` (requestAnimationFrame drives the wheel and ball), `test/roul.js`. Swift: `RouletteWheel` (Canvas + TimelineView), `RouletteSpin`, slider and table in `CasinoPopup`, `Game.betFromPos`/`rouletteOrder`, new test (20 tests pass). The SwiftUI layer still has not been compiled in Xcode.
+
+## v17 – Casino animations (web v17 + Swift)
 
 - **Casino tables are animated like a real table.** Blackjack cards fly in from the shoe one by one (you, dealer, you, dealer), hits and double-downs deal a new card, and the dealer's hole card flips over before the dealer draws. Craps dice tumble through faces before landing; roulette spins a wheel with a ball and reveals the number as it stops; slot reels spin and stop one after another. The table sits on green felt. The result message and buttons appear only after the animation ends so nothing is spoiled or double-clicked.
 - Web: card/dice/reel/wheel CSS animations in `shell.html`, `casinoHtml` tracks which cards are new (`round` counter), `test/caanim.js` captures mid-animation frames. Swift: `CasinoPopup` uses insertion transitions (`DealFX`, `FlipFX`) plus `Tumble` and `RouletteWheel` views; `CasinoSession` gains `round`/`rolls`. The SwiftUI layer still has not been compiled in Xcode.
