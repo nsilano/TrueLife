@@ -80,7 +80,7 @@ struct ActivitiesScreen: View {
     func activityItems(_ g: Game) -> [Item] {
         let age = g.c.age; var L: [Item] = []
         for (k, v) in g.groups.pairs where age >= v["min"].int && !v["hidden"].bool { L.append(Item(key: "g:" + k, title: v["t"].string, sub: v["s"].string, icon: v["icon"].string, route: .group(k), act: nil, energy: 0)) }
-        for a in g.activities where a.grp == nil && !a.hidden && age >= a.minAge { L.append(Item(key: "a:" + a.id, title: a.title(age), sub: a.sub(age), icon: a.icon, route: nil, act: a.id, energy: a.energy)) }
+        for a in g.activities where a.grp == nil && !a.hidden && age >= a.minAge && (a.show?(g) ?? true) { L.append(Item(key: "a:" + a.id, title: a.title(age), sub: a.sub(age), icon: a.icon, route: nil, act: a.id, energy: a.energy)) }
         let screens: [(String, String, String, String, Int, Route)] = [("s:licenses", "Licenses", "Manage your licenses", "doc", 16, .licenses), ("s:lifestyle", "Lifestyle", "Diet, exercise, sleep and habits", "leaf", 12, .lifestyle),
             ("s:social", "Social Media", "Build your following", "chat", 10, .social), ("s:crime", "Crime", "Commit a crime", "mask", 10, .crime), ("s:relocate", "Relocate", "Move to another city or country", "globe", 18, .relocate), ("s:loans", "Loans", "Borrow money and build credit", "wallet", 18, .loans)]
         for s in screens where age >= s.4 { L.append(Item(key: s.0, title: s.1, sub: s.2, icon: s.3, route: s.5, act: nil, energy: 0)) }
@@ -119,6 +119,7 @@ struct GroupScreen: View {
                     if age >= A.minAge { NavigationLink(value: Route.group(l)) { Row(icon: A.icon, title: A.title(age), sub: A.sub(age), nav: true) }.buttonStyle(.plain) }
                 } else if A.rows != nil {
                     ForEach(g.optionRows(A), id: \.key) { o in
+                        if A.bets && g.T("GAMES")[o.key]["prem"].int == 1 && g.optionRows(A).first(where: { g.T("GAMES")[$0.key]["prem"].int == 1 })?.key == o.key { SectionTitle("Premium Casino Games") }
                         if A.bets && o.key == "fights" { lockedRow(A.icon, o.title) } else
                         { Row(icon: A.icon, title: o.title, sub: o.sub, tag: energyTag(A.energy), nav: A.bets) {
                             if A.bets && g.T("GAMES")[o.key]["table"].int == 1 { store.casinoOpen(o.key) } else if A.bets { game = o.key } else { store.run { store.game.runActivity(A.id, o.key) } }
@@ -190,8 +191,11 @@ struct CrimeScreen: View {
         let g = store.game, age = store.c.age
         Page(title: "Crime") {
             Note("Crime pays sometimes. Getting caught costs you your record, your relationships, and maybe your freedom.")
-            ForEach(Array(g.T("CRIMES").array.enumerated()), id: \.offset) { (_, K) in
-                Row(icon: "mask", title: K["name"].string, sub: age >= K["minAge"].int ? "Risky" : "Age \(K["minAge"].int)+", tag: energyTag((K["years"][1].int >= 4) ? 20 : 10), warn: true) { store.run { store.game.crimeAct(K["id"].string) } }
+            ForEach(Array(g.T("CRIMES").array.sorted { $0["name"].string < $1["name"].string }.enumerated()), id: \.offset) { (_, K) in
+                let young = age < K["minAge"].int, nojob = K["needJob"].bool && store.c.job == nil
+                let take = K["take"].ints, yrs = K["years"].ints
+                let sub = young ? "Age \(K["minAge"].int)+" : nojob ? "You need a job" : K["needJob"].bool ? "Steal from your employer" : take[1] > 0 ? "Take \(Fmt.money(take[0]))–\(Fmt.money(take[1]))" + (yrs[1] > 0 ? " · up to \(yrs[1]) yrs" : " · fines") : yrs[1] > 0 ? "Up to \(yrs[1]) yrs" : "Harmless fun, mostly"
+                Row(icon: "mask", title: K["name"].string, sub: sub, tag: energyTag(yrs[1] >= 4 ? 20 : 10), warn: true, off: young || nojob) { store.run { store.game.crimeAct(K["id"].string) } }
             }
             if store.c.fugitive { Row(icon: "exit", title: "Turn yourself in") { store.run { store.game.surrender() } } }
         }
@@ -214,9 +218,7 @@ struct RelocateScreen: View {
                     Row(icon: "home", title: city, sub: "About $3,000") { store.run { store.game.moveCity(city) } }
                 }
                 SectionTitle("Emigrate")
-                ForEach(g.T("COUNTRIES").keys.filter { $0 != c.country }, id: \.self) { k in
-                    Row(icon: "globe", title: k, sub: "About $15,000 · start over abroad") { store.run { store.game.emigrate(k) } }
-                }
+                Row(icon: "globe", title: "Emigrate", sub: "Move to another country", nav: true) { store.emigrateOpen = true }
             }
         }
     }

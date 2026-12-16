@@ -25,7 +25,7 @@ function check(where){const c=C(),bad=[];
 const counts={};const bump=k=>counts[k]=(counts[k]||0)+1;
 function randomAction(){const c=C(),a=c.age;
  const opts=[
-  ()=>{const A=fp(ACTS);const row=A.rows?fp(A.rows())[0]:undefined;return runAct(A.id,A.bets?row+"|"+fp(["100","1000","all"]):row)},
+  ()=>{const A=fp(ACTS);const rr=A.rows?A.rows():null;if(rr&&!rr.length)return{m:'',ok:false};const row=rr?fp(rr)[0]:undefined;return runAct(A.id,A.bets?row+"|"+fp(["100","1000","all"]):row)},
   ()=>lifestyleAct(fp(["diet","exercise","sleep","drink","smoke"]),fp(["junk","normal","healthy","none","light","regular","intense","short","social","heavy","yes","no"])),
   ()=>moneyAct(fp([rentHome,buyHome,sellHome,moveHome,buyCar,sellCar,invest,withdraw,moveCity,repairCar,sellItem,payLoan]),fp([...Object.keys(HOMES),...Object.keys(CARS),"0","1000","10000","all",...CITIES]),fr()<.5),
   ()=>{const sid=fp(Object.keys(STORES));const L=stock(sid);return L.length?moneyAct(buyListing,sid,fp(L).id,fp(["cash","mortgage"])):R("",false)},

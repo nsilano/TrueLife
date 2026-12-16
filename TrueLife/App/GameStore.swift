@@ -19,6 +19,8 @@ final class GameStore {
     var upgradeFor: String?
     /// Borrow popup state (amount and term) while the bank quote is open.
     var loanDraft: LoanDraft?
+    /// True while the Emigrate popup (country dropdown, passport and approval buttons) is open.
+    var emigrateOpen = false
     var toast: String?
     var needsSetup: Bool
     let contentError: String?

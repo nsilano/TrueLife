@@ -194,14 +194,14 @@ extension Game {
 
     // MARK: Misc activities
     func salon(_ kind: String) -> Result {
-        let tbl: [String: (String, Int, Int, Int, Int, String)] = [
-            "cut": ("Haircut", 60, 3, 0, 2, "You got a fresh haircut and the mirror approved."), "facial": ("Facial", 120, 4, 5, 2, "You got a facial. Your skin has never been this happy."),
-            "massage": ("Massage", 150, 1, 14, 3, "You got a long massage and forgot your name."), "spa": ("Spa day", 500, 6, 20, 5, "You spent a whole day at the spa. You're a new person.")]
-        guard let S2 = tbl[kind] else { return NO("Pick a treatment.") }
-        let cost = c.age >= 18 ? S2.1 : 0
+        let S2 = T("SALON")[kind]; if S2.isNull { return NO("Pick a treatment.") }
+        let cost = c.age >= 18 ? S2["cost"].int : 0
         if c.money < cost { return NO("That costs \(Fmt.money(cost)).") }
-        c.money -= cost; c.fresh = min(10, c.fresh + S2.2); calm(S2.3); add("mood", S2.4); glow(1)
-        return R(S2.5)
+        c.money -= cost; c.fresh = min(10, c.fresh + S2["fresh"].int); calm(S2["calm"].int); add("mood", S2["mood"].int)
+        if S2["charm"].int > 0 { add("charm", S2["charm"].int) }
+        glow(1)
+        if S2["risk"].double > 0 && ch(S2["risk"].double) { add("health", -3); return R(S2["text"].string + " You also got a nasty sunburn.") }
+        return R(S2["text"].string)
     }
     func outdoor(_ kind: String) -> Result {
         let tbl: [String: (String, Int, (Int, Int), Int, Int)] = [
@@ -218,10 +218,12 @@ extension Game {
     func plastic(_ kind: String) -> Result {
         let X = T("SURGERIES")[kind]; if X.isNull { return NO("Pick a procedure.") }
         if c.age < 18 { return NO("You must be 18.") }
+        if let o = X["only"].stringOpt, c.g != o { return NO("That procedure isn't available to you.") }
         if c.money < X["cost"].int { return NO("\(X["name"].string) costs \(Fmt.money(X["cost"].int)).") }
         c.money -= X["cost"].int
         if ch(X["risk"].double) { c.surgery = max(0, c.surgery - 4); add("charm", -8); add("health", -5); return R("Your \(X["name"].string.lowercased()) went badly wrong. You look worse, and it hurt.") }
         c.surgery += X["gain"].int; add("charm", X["gain"].int / 2); glow(3)
+        if X["special"].stringOpt == "gender" { c.g = c.g == "male" ? "female" : "male"; return R("You had gender affirmation surgery. You feel more like yourself than ever.") }
         return R("You had \(X["name"].string.lowercased()). You love the results.")
     }
     func gamble(_ game: String, _ betIn: Int?) -> Result {
@@ -232,6 +234,10 @@ extension Game {
         let bet = betIn ?? max(0, c.money)
         if bet <= 0 || c.money < bet { return NO("You don't have that much cash.") }
         c.addict.gambling = clamp(c.addict.gambling + (Double(bet) >= Double(c.money) * 0.5 ? 12 : 6))
+        if G["quick"].int == 1 {
+            let q = quickRound(game, bet); c.money += q.net; add("mood", q.net > 0 ? 4 : q.net < 0 ? -4 : 0); if c.addict.gambling > 60 { add("stress", 5) }
+            return R(q.net > 0 ? "\(q.text) You bet \(Fmt.money(bet)) and won \(Fmt.money(q.net))!" : q.net < 0 ? "\(q.text) You bet \(Fmt.money(bet)) and lost \(Fmt.money(-q.net))." : "\(q.text) You got your \(Fmt.money(bet)) back.")
+        }
         let win = ch(G["p"].double), prize = jsRound(Double(bet) * G["pay"].double)
         c.money += win ? prize : -bet; add("mood", win ? 4 : -4); if c.addict.gambling > 60 { add("stress", 5) }
         return R(win ? "You bet \(Fmt.money(bet)) \(G["verb"].string) and won \(Fmt.money(prize))!" : "You bet \(Fmt.money(bet)) \(G["verb"].string) and lost it all.")
@@ -244,13 +250,14 @@ extension Game {
         return R("You entered a sweepstakes. No luck, but it was free.")
     }
     func shop(_ k: String) -> Result {
-        let X = T("SHOP")[k]; if X.isNull { return NO("Pick something.") }
+        let X = T("SHOP")[k].isNull ? T("ACCS")[k] : T("SHOP")[k]; if X.isNull { return NO("Pick something.") }
         if c.age < 13 { return NO("You're too young to shop alone.") }
         let cost = c.age < 18 ? jsRound(Double(X["cost"].int) / 8) : X["cost"].int
         if c.money < cost { return NO("That costs \(Fmt.money(cost)).") }
         c.money -= cost; add("mood", X["mood"].int); glow(2)
         if X["fresh"].int > 0 { c.fresh = min(10, c.fresh + X["fresh"].int) }
-        if c.items.count < 30 { c.items.append(Item(id: k, name: X["name"].string, cost: cost, bought: c.age)) }
+        if X["charm"].int > 0 { add("charm", X["charm"].int) }
+        if c.items.count < 30 { c.items.append(Item(id: k, name: X["name"].string, cost: cost, bought: c.age, hold: X["hold"].bool)) }
         return R("You bought \(X["name"].string.lowercased()) for \(Fmt.money(cost)).")
     }
     public func sellItem(_ i: Int) -> Result {
@@ -268,14 +275,63 @@ extension Game {
         let b = mkPerson("child", nil, ri(0, 5), c.last, ri(65, 90)); c.people.append(b); add("mood", 12); glow(8)
         return R("You adopted \(b.first), a \(b.age)-year-old \(b.g == "male" ? "boy" : "girl")!")
     }
-    func fertility() -> Result {
-        if c.age < 20 || c.age > 48 { return NO("The clinic can't help at your age.") }
-        if c.money < 8000 { return NO("A fertility treatment costs $8,000.") }
+    func babyBlocked() -> Result? {
         if c.yr.baby { return NO("Give it a year.") }
         if ppl("child").count >= 6 { return NO("Your house is full!") }
-        c.yr.baby = true; c.money -= 8000
-        if !ch(max(0.15, 0.65 - Double(max(0, c.age - 33)) * 0.03)) { return R("The treatment didn't work this time. The doctors say to keep trying.") }
-        let b = mkPerson("child", nil, 0, c.last, ri(80, 100)); c.people.append(b); add("mood", 12); glow(8)
-        return R("The clinic's treatment worked. You welcomed a baby \(b.g == "male" ? "son" : "daughter"), \(b.first)!")
+        return nil
+    }
+    func birth(_ text: String, twins: Bool) -> Result {
+        let b = mkPerson("child", nil, 0, c.last, ri(80, 100)); c.people.append(b)
+        var t = "\(text) You welcomed a baby \(b.g == "male" ? "son" : "daughter"), \(b.first)!"
+        if twins && ch(0.12) && ppl("child").count < 6 { let b2 = mkPerson("child", nil, 0, c.last, ri(80, 100)); c.people.append(b2); t += " And a surprise: twins! Meet \(b2.first), your \(b2.g == "male" ? "son" : "daughter")." }
+        add("mood", 12); glow(8)
+        return R(t)
+    }
+    func fertility(_ kindIn: String = "treat") -> Result {
+        let kind = kindIn.isEmpty ? "treat" : kindIn
+        if kind == "donate" {
+            if c.g != "male" { return NO("This one isn't available to you.") }
+            if c.age < 18 { return NO("You must be 18.") }
+            let pay = ri(150, 500); c.money += pay; add("mood", 2); add("karma", 2)
+            return R("You made a donation at the clinic and earned \(Fmt.money(pay)). Someone's family will be grateful.")
+        }
+        if kind == "vasectomy" {
+            if c.g != "male" { return NO("This one isn't available to you.") }
+            if c.age < 20 { return NO("You must be 20.") }
+            if c.sterile == true { return NO("You've already had the procedure.") }
+            if c.money < 500 { return NO("The procedure costs $500.") }
+            c.money -= 500; c.sterile = true; add("mood", 1)
+            return R("You had a vasectomy. The doctor says you are all set. For good.")
+        }
+        if c.age < 20 || c.age > (kind == "surrogate" ? 60 : kind == "ivf" ? 50 : 48) { return NO("The clinic can't help at your age.") }
+        guard let cost = ["treat": 8000, "ivf": 15000, "surrogate": 50000][kind] else { return NO("Pick a service.") }
+        if c.money < cost { return NO("That costs \(Fmt.money(cost)).") }
+        if let b = babyBlocked() { return b }
+        if c.sterile == true && kind != "surrogate" { return NO("The procedure you had makes this impossible.") }
+        c.yr.baby = true; c.money -= cost
+        let over = Double(max(0, c.age - 33))
+        let p = kind == "surrogate" ? 0.92 : kind == "ivf" ? max(0.25, 0.8 - over * 0.03) : max(0.15, 0.65 - over * 0.03)
+        if !ch(p) { return R(kind == "ivf" ? "The IVF cycle didn't take this time. The doctors say to try again." : "The treatment didn't work this time. The doctors say to keep trying.") }
+        return birth(kind == "surrogate" ? "A surrogate carried your child to term." : kind == "ivf" ? "The IVF cycle worked." : "The clinic's treatment worked.", twins: kind == "ivf")
+    }
+    func pray() -> Result {
+        add("mood", ri(2, 4)); calm(6); add("karma", 2)
+        return R(ch(0.05) ? "You prayed, and for a moment felt certain someone was listening." : pickS(["You said a quiet prayer and felt lighter.", "You sat in silence and asked for guidance.", "You prayed for the people you love."]))
+    }
+    func zoo() -> Result {
+        let cost = c.age >= 18 ? 40 : 0
+        if c.money < cost { return NO("Tickets cost $40.") }
+        c.money -= cost; add("mood", ri(4, 7)); calm(4); if c.age < 12 { learn(1) }
+        return R(pickS(["You watched the penguins waddle around for an hour.", "You fed a giraffe. It was enormous and delighted.", "A monkey stole a stranger's hat. Best day ever."]))
+    }
+    func timeMachine() -> Result {
+        if c.age >= 18 { if c.money < 250 { return NO("The ride costs $250.") }; c.money -= 250 }
+        add("mood", ri(5, 9)); calm(8); glow(2)
+        return R(pickS(["You stepped into a time machine ride and relived a summer from your childhood.", "You tried a time machine simulator and visited the future. It had flying skateboards.", "You traveled back to your favorite year, just for an afternoon."]))
+    }
+    func setWill(_ id: String) -> Result {
+        guard let p = c.people.first(where: { $0.id == id }) else { return NO("Pick someone.") }
+        c.heir = id
+        return R("You wrote a will and left everything to \(p.first) \(p.last).")
     }
 }

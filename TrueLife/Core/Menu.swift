@@ -15,6 +15,7 @@ public struct ActivityDef {
     public var lim: Int? = nil
     /// Opens another (hidden) group instead of running.
     public var link: String? = nil
+    public var show: ((Game) -> Bool)? = nil
     public var rows: ((Game) -> [(key: String, title: String, sub: String)])? = nil
 }
 
@@ -24,8 +25,8 @@ extension Game {
     public var groups: JSON { T("GRPS") }
 
     public var activities: [ActivityDef] {
-        func A(_ id: String, _ grp: String?, _ t: @escaping (Int) -> String, _ s: @escaping (Int) -> String, _ e: Int, _ min: Int, _ icon: String, hidden: Bool = false, lim: Int? = nil, link: String? = nil) -> ActivityDef {
-            ActivityDef(id: id, grp: grp, title: t, sub: s, energy: e, minAge: min, icon: icon, hidden: hidden, lim: lim, link: link)
+        func A(_ id: String, _ grp: String?, _ t: @escaping (Int) -> String, _ s: @escaping (Int) -> String, _ e: Int, _ min: Int, _ icon: String, hidden: Bool = false, lim: Int? = nil, link: String? = nil, show: ((Game) -> Bool)? = nil) -> ActivityDef {
+            ActivityDef(id: id, grp: grp, title: t, sub: s, energy: e, minAge: min, icon: icon, hidden: hidden, lim: lim, link: link, show: show)
         }
         func rows(_ id: String, _ grp: String, _ e: Int, _ min: Int, _ icon: String, bets: Bool = false, lim: Int? = nil, _ r: @escaping (Game) -> [(key: String, title: String, sub: String)]) -> ActivityDef {
             ActivityDef(id: id, grp: grp, title: { _ in id }, sub: { _ in "" }, energy: e, minAge: min, icon: icon, bets: bets, lim: lim, rows: r)
@@ -39,12 +40,12 @@ extension Game {
             A("journal", "mindbody", { _ in "Write in a Journal" }, { _ in "Calm and writing skill" }, 5, 10, "pencil", lim: 2),
             A("study", "mindbody", { $0 < 13 ? "Read Books" : "Study on Your Own" }, { _ in "Smarts over time" }, 15, 4, "book", lim: 2),
             A("rest", "mindbody", { _ in "Take It Easy" }, { _ in "Calm and mood, once a year" }, 0, 0, "moon"),
-            rows("salon", "salon", 5, 13, "spark", lim: 1) { g in [("cut", "Haircut", "\(adult(g) ? "$60" : "Free") · fresh look"), ("facial", "Facial", adult(g) ? "$120 · fresh look, calm" : "Free"), ("massage", "Massage", adult(g) ? "$150 · deep relaxation" : "Free"), ("spa", "Spa Day", adult(g) ? "$500 · the works" : "Free")] },
+            rows("salon", "salon", 5, 13, "spark", lim: 1) { g in g.T("SALON").pairs.map { ($0.0, $0.1["name"].string, adult(g) ? "\(Fmt.money($0.1["cost"].int)) · \($0.1["sub"].string)" : "Free") } },
             rows("vacation", "vacation", 10, 18, "plane", lim: 1) { g in g.T("TRIPS").pairs.map { ($0.0, $0.1["name"].string, Fmt.money($0.1["cost"].int)) } },
             rows("outdoor", "outdoor", 15, 6, "leaf", lim: 1) { _ in [("hike", "Go Hiking", "Free · fitness and calm"), ("camp", "Go Camping", "$150"), ("fish", "Go Fishing", "$40 · peace and quiet")] },
             A("goOut", "night", { $0 < 13 ? "Play with Friends" : "Go Out" }, { _ in "Mood, maybe a new friend" }, 15, 4, "party", lim: 2),
             A("party", "night", { _ in "Party" }, { _ in "Big fun, some risk" }, 20, 13, "party", lim: 1),
-            A("movies", "night", { _ in "Movies" }, { _ in "Cheap and cheerful" }, 5, 6, "film", lim: 2),
+            rows("movies", "movies", 5, 6, "film", lim: 2) { g in g.T("MOVIES").pairs.map { ($0.0, $0.1["name"].string, adult(g) ? "$15" : "Free") } },
             A("concert", "night", { _ in "Concert" }, { _ in "$80" }, 10, 13, "music", lim: 1),
             rows("hobby", "hobbies", 15, 6, "music", lim: 2) { g in g.T("HOBBIES").pairs.map { ($0.0, $0.1["name"].string, "Skill \(g.c.skills[$0.0] ?? 0)") } },
             A("altlink", "doctor", { _ in "Alternative Doctor" }, { _ in "Seek alternative medicine" }, 0, 18, "leaf", link: "altdoc"),
@@ -59,7 +60,11 @@ extension Game {
             rows("altdoc", "altdoc", 0, 18, "leaf", lim: 1) { _ in [("acu", "Acupuncturist", "Get acupuncture · $120"), ("chiro", "Chiropractor", "Seek musculoskeletal relief · $90"), ("colon", "Colon Hydrotherapy", "Get your colon cleansed · $200"), ("homeo", "Homeopathic Doctor", "Seek homeopathic medicine · $80")] },
             rows("plastic", "surgery", 10, 18, "scissors") { g in g.T("SURGERIES").pairs.map { ($0.0, $0.1["name"].string, "\(Fmt.money($0.1["cost"].int)) · \(jsRound($0.1["risk"].double * 100))% risk") } },
             rows("rehab", "rehab", 20, 13, "sun") { g in Addictions.keys.map { ($0, ["nicotine": "Quit Smoking", "alcohol": "Quit Drinking", "gambling": "Stop Gambling"][$0]!, "Addiction \(g.c.addict[$0]) · $6,000") } },
-            rows("gamble", "gamble", 10, 18, "dice", bets: true) { g in g.T("GAMES").pairs.filter { $0.0 != "horses" }.map { ($0.0, $0.1["name"].string, "Pick a bet") } },
+            rows("gamble", "gamble", 10, 18, "dice", bets: true) { g in
+                g.T("GAMES").pairs.filter { $0.0 != "horses" }
+                    .sorted { ($0.1["prem"].int, $0.1["name"].string) < ($1.1["prem"].int, $1.1["name"].string) }
+                    .map { ($0.0, $0.1["name"].string, $0.1["table"].int == 1 ? "Take a seat at the table" : "Pick a bet") }
+            },
             A("lottery", "gamble", { _ in "Lottery Ticket" }, { _ in "$10. Long odds." }, 0, 18, "dice"),
             rows("pets", "pets", 5, 5, "paw") { g in g.T("PETS").pairs.map { ($0.0, Fmt.cap($0.0), g.c.age < 18 ? "Ask your parents" : Fmt.money($0.1["cost"].int)) } },
             rows("shop", "shopping", 10, 13, "bag") { g in g.T("SHOP").pairs.map { ($0.0, $0.1["name"].string, Fmt.money(g.c.age < 18 ? jsRound(Double($0.1["cost"].int) / 8) : $0.1["cost"].int)) } },
@@ -67,7 +72,17 @@ extension Game {
             A("track", nil, { _ in "Race Tracks" }, { _ in "Go to a race track" }, 0, 18, "dice"),
             A("sweepstakes", nil, { _ in "Sweepstakes" }, { _ in "Free entry, once a year" }, 0, 18, "gift"),
             A("adopt", nil, { _ in "Adoption" }, { _ in "Adopt a child · $15,000" }, 10, 21, "baby"),
-            A("fertility", nil, { _ in "Fertility" }, { _ in "Visit a fertility clinic · $8,000" }, 10, 20, "heart"),
+            rows("fertility", "fertility", 10, 18, "heart", lim: 2) { g in
+                var r = [("donate", "Donate Sperm", "Earn a little cash"), ("ivf", "IVF", "$15,000 · better odds, maybe twins"), ("surrogate", "Surrogate", "$50,000 · a surrogate carries your baby"), ("vasectomy", "Vasectomy", "$500 · permanent"), ("treat", "Fertility Treatment", "$8,000 · the standard clinic")]
+                if g.c.g != "male" { r = r.filter { $0.0 != "donate" && $0.0 != "vasectomy" } }
+                return r
+            },
+            rows("accs", "accessories", 5, 10, "bag", lim: 4) { g in g.T("ACCS").pairs.map { ($0.0, $0.1["name"].string, Fmt.money(g.c.age < 18 ? jsRound(Double($0.1["cost"].int) / 8) : $0.1["cost"].int)) } },
+            rows("will", "will", 0, 18, "doc") { g in g.c.people.filter { $0.alive }.map { ($0.id, "\($0.first) \($0.last)", (g.c.heir == $0.id ? "Current heir · " : "") + Fmt.cap($0.rel)) } },
+            A("pray", nil, { _ in "Pray" }, { _ in "Seek peace and guidance" }, 0, 6, "leaf", lim: 3),
+            A("zoo", nil, { _ in "Zoo Trip" }, { $0 >= 18 ? "$40 · see the animals" : "See the animals" }, 10, 3, "paw", lim: 2),
+            A("timem", nil, { _ in "Time Machine" }, { $0 >= 18 ? "$250 · a trip through time" : "A trip through time" }, 5, 10, "spark", lim: 1),
+            A("surrender", nil, { _ in "Surrender…" }, { _ in "Turn yourself in" }, 0, 0, "lock", show: { $0.c.fugitive }),
             A("license", nil, { _ in "Driving Test" }, { _ in "Get your license" }, 10, 16, "car", hidden: true),
             A("bar", nil, { _ in "Bar Exam" }, { _ in "$1,000" }, 20, 21, "scale", hidden: true),
             A("boating", nil, { _ in "Boating Test" }, { _ in "$100" }, 10, 16, "vehicle", hidden: true),
@@ -108,7 +123,7 @@ extension Game {
             case "outdoor": return outdoor(a)
             case "goOut": return goOut()
             case "party": return party()
-            case "movies": return movies()
+            case "movies": return movies(a)
             case "concert": return concert()
             case "hobby": return hobby(a)
             case "doctor": return doctor()
@@ -129,7 +144,13 @@ extension Game {
             case "volunteer": return volunteer()
             case "sweepstakes": return sweepstakes()
             case "adopt": return adoptChild()
-            case "fertility": return fertility()
+            case "fertility": return fertility(a)
+            case "accs": return shop(a)
+            case "will": return setWill(a)
+            case "pray": return pray()
+            case "zoo": return zoo()
+            case "timem": return timeMachine()
+            case "surrender": return surrender()
             case "license": return drivingTest(arg)
             case "bar": return barExam(arg)
             case "boating": return boatingTest(arg)

@@ -107,7 +107,7 @@ function fastScreen(){let h=card(null,`<div class="big">Fast-Track Degree</div><
  return{title:"Fast-Track",html:h}}
 function relocateScreen(){const c=C();if(c.age<18)return{title:"Relocate",html:card(null,`<div class="muted">You can't move on your own yet.</div>`)};
  return{title:"Relocate",html:card(null,`<div class="muted">You live in ${esc(c.city)}, ${esc(c.country)}. Moving within the country costs about $3,000. Friends back home will drift.</div>`+chips((COUNTRIES[c.country]||[]).filter(x=>x!==c.city).map(x=>[x,x]),"city"))
-  +sec("Emigrate")+Object.keys(COUNTRIES).filter(k=>k!==c.country).map(k=>li({a:"emig",x:k,icon:"globe",title:k,sub:"About $15,000 · start over abroad"})).join("")}}
+  +li({a:"emiopen",icon:"globe",title:"Emigrate",sub:"Move to another country",nav:true})}}
 // ----- Property page (owned home or investment property) -----
 function propertyScreen(ref){const c=C(),p=propOf(ref);if(!p)return{title:"Property",html:card(null,`<div class="muted">You don't own this anymore.</div>`)};
  const have=(p.amen||[]).length,ten=hasTenant(ref,p);

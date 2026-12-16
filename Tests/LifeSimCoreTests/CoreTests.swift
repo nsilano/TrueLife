@@ -390,4 +390,30 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(g.runActivity("track").ok); g.raceLeave()
         g.raceGo(); g.raceLeave()
     }
+
+    func testNewMenusAndQuickGames() throws {
+        let g = try makeGame()
+        g.c.age = 35; g.c.g = "male"; g.c.money = 5_000_000
+        for k in g.T("SALON").keys { g.c.yr.uses = [:]; XCTAssertTrue(g.salon(k).ok, k) }
+        for k in g.T("MOVIES").keys { XCTAssertTrue(g.movies(k).ok, k) }
+        for k in g.T("SURGERIES").keys { g.c.g = "male"; XCTAssertTrue(g.plastic(k).m.count > 0, k) }
+        for k in ["donate", "ivf", "surrogate", "vasectomy", "treat"] { g.c.yr.baby = false; g.c.g = "male"; XCTAssertTrue(g.fertility(k).m.count > 0, k) }
+        XCTAssertEqual(g.c.sterile, true)
+        g.c.g = "male"; g.c.age = 40
+        g.c.job = Job(id: "x", titles: ["Analyst"], partTime: false, salary: 60000, emp: "Acme", sector: "office")
+        for K in g.T("CRIMES").array { for _ in 0..<6 { g.s.pending = nil; g.c.prison = nil; g.c.alive = true; XCTAssertTrue(g.crime(K["id"].string).m.count > 0) } }
+        for game in ["highlow", "holdem", "keno", "shuffle", "sports"] {
+            var net = 0; let n = 3000
+            for _ in 0..<n { net += g.quickRound(game, 100).net }
+            XCTAssertGreaterThan(Double(net) / Double(n) / 100, -0.2, game)
+            XCTAssertLessThan(Double(net) / Double(n) / 100, 0.1, game)
+        }
+        g.s.pending = nil; g.c.money = 300_000; g.c.age = 30; g.c.home = Home.simple("studio")
+        XCTAssertTrue(g.emigrate("Canada", "gold").ok)
+        XCTAssertEqual(g.c.country, "Canada")
+        let p = g.c.people.first { $0.alive }
+        if let p { XCTAssertTrue(g.setWill(p.id).ok); XCTAssertEqual(g.c.heir, p.id) }
+        g.c.fugitive = true
+        XCTAssertTrue(g.activities.first { $0.id == "surrender" }!.show!(g))
+    }
 }

@@ -39,35 +39,38 @@ struct PopupHost: View {
         let _ = store.rev
         ZStack {
             if let p = store.game.s.pending {
-                Color.black.opacity(0.6).ignoresSafeArea()
-                EventPopup(p: p)
+                Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity)
+                EventPopup(p: p).transition(Theme.popupIn)
             } else if let rc = store.game.race {
-                Color.black.opacity(0.6).ignoresSafeArea()
-                RacePopup(rc: rc)
+                Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity)
+                RacePopup(rc: rc).transition(Theme.popupIn)
             } else if let cs = store.game.casino {
-                Color.black.opacity(0.6).ignoresSafeArea()
-                CasinoPopup(cs: cs)
+                Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity)
+                CasinoPopup(cs: cs).transition(Theme.popupIn)
             } else if let m = store.modal {
-                Color.black.opacity(0.6).ignoresSafeArea().onTapGesture { store.modal = nil }
-                ResultPopup(m: m)
+                Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.modal = nil }
+                ResultPopup(m: m).transition(Theme.popupIn)
             } else if let b = store.buy {
-                Color.black.opacity(0.6).ignoresSafeArea().onTapGesture { store.buy = nil }
-                BuyPopup(info: b)
+                Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.buy = nil }
+                BuyPopup(info: b).transition(Theme.popupIn)
             } else if let e = store.exam {
-                Color.black.opacity(0.6).ignoresSafeArea()
-                ExamPopup(exam: e)
+                Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity)
+                ExamPopup(exam: e).transition(Theme.popupIn)
             } else if let ref = store.upgradeFor {
-                Color.black.opacity(0.6).ignoresSafeArea().onTapGesture { store.upgradeFor = nil }
-                UpgradePopup(ref: ref)
+                Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.upgradeFor = nil }
+                UpgradePopup(ref: ref).transition(Theme.popupIn)
             } else if let d = store.loanDraft {
-                Color.black.opacity(0.6).ignoresSafeArea().onTapGesture { store.loanDraft = nil }
-                LoanPopup(draft: d)
+                Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.loanDraft = nil }
+                LoanPopup(draft: d).transition(Theme.popupIn)
+            } else if store.emigrateOpen {
+                Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.emigrateOpen = false }
+                EmigratePopup().transition(Theme.popupIn)
             } else if let pid = store.proposeFor {
-                Color.black.opacity(0.6).ignoresSafeArea().onTapGesture { store.proposeFor = nil }
-                ProposePopup(personID: pid)
+                Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.proposeFor = nil }
+                ProposePopup(personID: pid).transition(Theme.popupIn)
             }
         }
-        .animation(.easeOut(duration: 0.2), value: store.rev)
+        .animation(.spring(response: 0.38, dampingFraction: 0.82), value: store.rev)
     }
 }
 

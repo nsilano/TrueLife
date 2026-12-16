@@ -180,11 +180,14 @@ extension Game {
         }
         return R(pickS(["You partied until sunrise.", "You danced on a table at a house party.", "You went to a rooftop party and watched the city lights."]))
     }
-    func movies() -> Result {
+    func movies(_ kindIn: String = "") -> Result {
+        let M = T("MOVIES")[kindIn.isEmpty ? "comedy" : kindIn]; if M.isNull { return NO("Pick a movie.") }
         if c.age >= 18 && c.money < 20 { return NO("You can't afford a movie ticket.") }
         if c.age >= 18 { c.money -= 15 }
-        add("mood", ri(2, 4)); calm(3)
-        return R(pickS(["You saw a blockbuster and loved every explosion.", "You watched an indie film and pretended to understand it.", "You cried at a romantic comedy."]))
+        add("mood", M["mood"].int); calm(M["calm"].int)
+        if M["charm"].int > 0 { add("charm", M["charm"].int) }
+        if M["learn"].int > 0 { learn(Double(M["learn"].int)) }
+        return R(M["text"].string)
     }
     func concert() -> Result {
         if c.money < 80 { return NO("Concert tickets cost $80.") }
@@ -408,21 +411,22 @@ extension Game {
         glow(3)
         return R("You packed up and moved to \(city). Your friends back home will miss you.")
     }
-    func emigrate(_ country: String) -> Result {
+    func emigrate(_ country: String, _ mode: String = "ask") -> Result {
+        let gold = mode == "gold", fee = gold ? 250000 : 15000
         let cs = T("COUNTRIES")
         if !cs.has(country) { return NO("Pick a country.") }
         if c.age < 18 { return NO("You can't move abroad on your own yet.") }
         if country == c.country { return NO("You already live there.") }
         if c.prison != nil { return NO("Not from in here.") }
-        if c.record > 0 && ch(0.4) { return NO("Immigration officials reviewed your record and politely declined your visa application.") }
-        if c.money < 15000 { return NO("Emigrating costs about $15,000 for visas, flights and shipping.") }
         if homeKind == "own" { return NO("Sell your home first.") }
+        if c.money < fee { return NO(gold ? "A golden passport costs $250,000." : "Emigrating costs about $15,000 for visas, flights and shipping.") }
+        if !gold && ch((c.record > 0 ? 0.4 : 0.1) - min(0.1, Double(netWorth) / 1e7)) { return NO("Immigration officials reviewed your application and politely declined it.") }
         return act(0) {
-            c.money -= 15000; let city = pickS(cs[country].strings); c.country = country; c.city = city
+            c.money -= fee; let city = pickS(cs[country].strings); c.country = country; c.city = city
             for i in c.people.indices where c.people[i].alive && c.people[i].rel == "friend" { c.people[i].close = clamp(c.people[i].close - 30) }
             for i in c.people.indices where c.people[i].alive && (c.people[i].rel == "mother" || c.people[i].rel == "father") { c.people[i].close = clamp(c.people[i].close - 10) }
             c.home = Home.simple("studio"); c.props = []; add("mood", ri(-4, 8)); add("stress", 8); glow(3)
-            return R("You emigrated to \(country) and settled in \(city).", modal: Modal(kicker: "New country", title: "Fresh start!", body: "You packed your life into a few suitcases and moved to \(city), \(country).\n\nVisas, flights and shipping cost $15,000. Old friendships will fade.", tone: "yes", bars: [], money: -15000))
+            return R("You emigrated to \(country) and settled in \(city).", modal: Modal(kicker: "New country", title: "Fresh start!", body: "You packed your life into a few suitcases and moved to \(city), \(country).\n\n\(gold ? "Your golden passport cost $250,000 and skipped the paperwork." : "Visas, flights and shipping cost $15,000.") Old friendships will fade.", tone: "yes", bars: [], money: -fee))
         }
     }
 
@@ -430,6 +434,7 @@ extension Game {
     func crime(_ id: String) -> Result {
         guard let K = T("CRIMES").array.first(where: { $0["id"].string == id }) else { return NO("Pick a crime.") }
         if c.age < K["minAge"].int { return NO("You're too young for that.") }
+        if K["needJob"].bool && c.job == nil { return NO("You need a job to steal from.") }
         let yrs = K["years"].ints, take = K["take"].ints
         var pc = K["catch"].double - Double(c.st.smarts - 50) / (K["smartsHelps"].bool ? 250 : 500) + 0.04 * Double(c.record) - Double(c.fit - 50) / 800
         pc = min(0.85, max(0.08, pc))
@@ -447,6 +452,9 @@ extension Game {
             startTrial(K["charge"].string, yrs, "You tried to \(verb) and got arrested.")
             return R("You tried to \(verb) and got arrested.")
         }
+        if K["guilt"].int > 0 { add("karma", -K["guilt"].int); add("mood", -ri(10, 20)); add("stress", 20) }
+        if K["needJob"].bool, let j = c.job { let t2 = ri(jsRound(Double(j.salary) * 0.08), jsRound(Double(j.salary) * 0.6)); c.money += t2; add("mood", ri(0, 3)); return R("You managed to \(verb) and got away with \(Fmt.money(t2)).") }
+        if take[1] == 0 { add("mood", ri(1, 4)); return R(K["guilt"].int > 0 ? "You managed to \(verb). Nobody has connected it to you. Yet." : "You managed to \(verb) and got away with it.") }
         let t = ri(take[0], take[1]); c.money += t; add("mood", ri(0, 3))
         return R("You managed to \(verb) and got away with \(Fmt.money(t)).")
     }

@@ -117,9 +117,22 @@ function pilotLicense(arg){const c=C();if(c.age<18)return R("You must be 18.",fa
 function martialArts(){const c=C();if(c.age>=18&&c.money<80)return R("Classes cost $80.",false);if(c.age>=18)c.money-=80;
  add("fitness",ri(2,4));calm(6);c.skills.sports=Math.min(100,c.skills.sports+3);add("mood",2);return R(pick(["You learned a new kick and almost hit the instructor.","You sparred for an hour and earned some bruises.","You practiced forms until they felt like second nature."]))}
 function journal(){const c=C();calm(8);add("mood",ri(1,3));c.skills.writing=Math.min(100,c.skills.writing+3);return R(pick(["You wrote in your journal until your hand cramped.","You wrote down everything on your mind and felt lighter.","You looked back at old entries and laughed at yourself."]))}
-function salon(kind){const S2={cut:["Haircut",60,3,0,2,"You got a fresh haircut and the mirror approved."],facial:["Facial",120,4,5,2,"You got a facial. Your skin has never been this happy."],massage:["Massage",150,1,14,3,"You got a long massage and forgot your name."],spa:["Spa day",500,6,20,5,"You spent a whole day at the spa. You're a new person."]}[kind];
- if(!S2)return R("Pick a treatment.",false);const c=C(),cost=c.age>=18?S2[1]:0;if(c.money<cost)return R(`That costs ${money(cost)}.`,false);c.money-=cost;
- c.fresh=Math.min(10,c.fresh+S2[2]);calm(S2[3]);add("mood",S2[4]);glow(1);return R(S2[5])}
+const SALON={
+ cut:{name:"Barber",cost:60,fresh:3,calm:0,mood:2,sub:"fresh look",text:"You got a fresh cut and the mirror approved."},
+ dye:{name:"Dye Job",cost:140,fresh:4,calm:0,mood:3,charm:1,sub:"try a new color",text:"You walked out with a brand new color. Heads turned."},
+ facial:{name:"Facial",cost:120,fresh:4,calm:5,mood:2,sub:"fresh look, calm",text:"You got a facial. Your skin has never been this happy."},
+ massage:{name:"Massage",cost:150,fresh:1,calm:14,mood:3,sub:"deep relaxation",text:"You got a long massage and forgot your name."},
+ nails:{name:"Nail Salon",cost:70,fresh:3,calm:3,mood:2,sub:"polished nails",text:"You got your nails done. They look unreal."},
+ shave:{name:"Shave",cost:35,fresh:2,calm:3,mood:1,sub:"hot towel shave",text:"You got a hot towel shave and felt ten years younger."},
+ tan:{name:"Tanning Salon",cost:50,fresh:2,calm:2,mood:3,charm:1,risk:.04,sub:"a quick glow",text:"You spent a while in the tanning bed and came out glowing."},
+ wax:{name:"Waxing Salon",cost:90,fresh:3,calm:-2,mood:1,sub:"smooth and sore",text:"You got waxed. It stung, but you feel smooth."},
+ spa:{name:"Spa Day",cost:500,fresh:6,calm:20,mood:5,sub:"the works",text:"You spent a whole day at the spa. You're a new person."}};
+function salon(kind){const S2=SALON[kind];if(!S2)return R("Pick a treatment.",false);const c=C(),cost=c.age>=18?S2.cost:0;if(c.money<cost)return R(`That costs ${money(cost)}.`,false);c.money-=cost;
+ c.fresh=Math.min(10,c.fresh+S2.fresh);calm(S2.calm);add("mood",S2.mood);if(S2.charm)add("charm",S2.charm);glow(1);
+ if(S2.risk&&ch(S2.risk)){add("health",-3);return R(S2.text+" You also got a nasty sunburn.")}return R(S2.text)}
+const MOVIES={comedy:{name:"Comedy",mood:5,calm:5,text:"You laughed so hard you got shushed."},documentary:{name:"Documentary",mood:2,calm:2,learn:2,text:"You watched a documentary about deep sea fish and learned too much."},drama:{name:"Drama",mood:3,calm:3,text:"You watched a heavy drama and sat through the whole credits."},horror:{name:"Horror",mood:3,calm:-4,text:"You watched a horror film and checked behind the shower curtain for a week."},romance:{name:"Romance",mood:4,calm:4,charm:1,text:"You cried at a romantic movie and bought popcorn to cope."},action:{name:"Action",mood:5,calm:2,text:"You watched a movie where everything exploded. It was great."},scifi:{name:"Sci-Fi",mood:4,calm:2,learn:1,text:"You watched a space epic and argued about the ending afterward."}};
+function movies(kind){const c=C(),M=MOVIES[kind||"comedy"];if(!M)return R("Pick a movie.",false);if(c.age>=18&&c.money<20)return R("You can't afford a movie ticket.",false);if(c.age>=18)c.money-=15;
+ add("mood",M.mood);calm(M.calm);if(M.charm)add("charm",M.charm);if(M.learn)c.learn=Math.min(40,c.learn+M.learn);return R(M.text)}
 function outdoor(kind){const c=C();const O={hike:["You hiked a mountain trail and the view was worth every step.",0,[2,4],8,2],camp:["You camped under the stars and cooked beans on a fire.",150,[1,3],10,4],fish:["You sat by the lake and caught one fish. It was small. You were proud.",40,[0,1],14,3]}[kind];
  if(!O)return R("Pick something.",false);if(c.age>=18&&c.money<O[1])return R(`That costs ${money(O[1])}.`,false);if(c.age>=18)c.money-=O[1];
  add("fitness",ri(O[2][0],O[2][1]));calm(O[3]);add("mood",O[4]);
@@ -156,36 +169,77 @@ function specialist(){const c=C();const cost=1200;if(c.age>=18&&c.money<cost)ret
  add("health",ri(3,6));const cured=[],still=[];
  c.conds=c.conds.filter(id=>{const k=CONDS[id];if(ch(Math.min(.95,k.dc+.3))&&k.dc>0||ch(k.dc)){cured.push(k.name.toLowerCase());return false}still.push(k.name.toLowerCase());return true});
  let m="You saw a specialist.";if(cured.length)m+=` They treated your ${list(cured)}.`;if(still.length)m+=` Your ${list(still)} is beyond what anyone can fix right now.`;if(!cured.length&&!still.length)m+=" They found nothing wrong.";return R(m)}
-const SURGERIES={nose:{name:"Nose job",cost:6000,gain:5,risk:.05},face:{name:"Facial rejuvenation",cost:12000,gain:9,risk:.08},body:{name:"Body contouring",cost:15000,gain:8,risk:.1},hair:{name:"Hair restoration",cost:7000,gain:4,risk:.03},teeth:{name:"Veneers",cost:4000,gain:4,risk:.02}};
-function plastic(kind){const c=C(),X=SURGERIES[kind];if(!X)return R("Pick a procedure.",false);if(c.age<18)return R("You must be 18.",false);if(c.money<X.cost)return R(`${X.name} costs ${money(X.cost)}.`,false);
+const SURGERIES={nose:{name:"Nose Job",cost:6000,gain:5,risk:.05},face:{name:"Face Lift",cost:12000,gain:9,risk:.08},wrinkle:{name:"Wrinkle Injections",cost:1500,gain:2,risk:.02},eyelid:{name:"Eyelid Surgery",cost:4500,gain:3,risk:.04},lipo:{name:"Liposuction",cost:9000,gain:6,risk:.07},tuck:{name:"Tummy Tuck",cost:11000,gain:7,risk:.08},body:{name:"Body Contouring",cost:15000,gain:8,risk:.1},hair:{name:"Hair Restoration",cost:7000,gain:4,risk:.03},teeth:{name:"Veneers",cost:4000,gain:4,risk:.02},enhance:{name:"Enhancement Surgery",cost:8000,gain:3,risk:.06,only:"male"},affirm:{name:"Gender Affirmation Surgery",cost:40000,gain:2,risk:.08,special:"gender"}};
+function plastic(kind){const c=C(),X=SURGERIES[kind];if(!X)return R("Pick a procedure.",false);if(c.age<18)return R("You must be 18.",false);if(X.only&&c.g!==X.only)return R("That procedure isn't available to you.",false);if(c.money<X.cost)return R(`${X.name} costs ${money(X.cost)}.`,false);
  c.money-=X.cost;if(ch(X.risk)){c.surgery=Math.max(0,c.surgery-4);add("charm",-8);add("health",-5);return R(`Your ${X.name.toLowerCase()} went badly wrong. You look worse, and it hurt.`)}
- c.surgery+=X.gain;add("charm",tr(X.gain/2));glow(3);return R(`You had ${X.name.toLowerCase()}. You love the results.`)}
+ c.surgery+=X.gain;add("charm",tr(X.gain/2));glow(3);if(X.special==="gender"){c.g=c.g==="male"?"female":"male";return R(`You had gender affirmation surgery. You feel more like yourself than ever.`)}return R(`You had ${X.name.toLowerCase()}. You love the results.`)}
 function rehabFor(k){const c=C(),ad=c.addict;if(!(k in ad)||ad[k]<20)return R("You don't need rehab for that.",false);if(c.age>=18&&c.money<6000)return R("Rehab costs $6,000.",false);
  if(c.age>=18)c.money-=6000;const name={nicotine:"smoking",alcohol:"drinking",gambling:"gambling"}[k];
  if(ch(.78-ad[k]/300)){ad[k]=10;if(k==="nicotine")c.habits.smoke=false;if(k==="alcohol")c.habits.drink="none";add("health",5);glow(5);return R(`You completed rehab for ${name}. You feel like a new person.`)}
  ad[k]=Math.max(0,ad[k]-15);return R(`You went to rehab for ${name}, but checked yourself out early.`)}
-const GAMES={blackjack:{name:"Blackjack",table:true,p:.46,pay:1,verb:"at blackjack"},craps:{name:"Craps",table:true,p:.49,pay:1,verb:"at craps"},roulette:{name:"Roulette",table:true,p:.47,pay:1,verb:"on red at roulette"},slots:{name:"Slot Machines",table:true,p:.28,pay:2.5,verb:"on the slots"},horses:{name:"Horse Races",p:.15,pay:5.5,verb:"on a long-shot horse"},fights:{name:"Fight Betting",p:.45,pay:1.1,verb:"on a prize fight"}};
+const GAMES={blackjack:{name:"Blackjack",table:true,p:.46,pay:1,verb:"at blackjack"},craps:{name:"Craps",table:true,prem:1,p:.49,pay:1,verb:"at craps"},fights:{name:"Fight Betting",prem:1,p:.45,pay:1.1,verb:"on a prize fight"},highlow:{name:"High-Low",quick:1,prem:1,p:.49,pay:1,verb:"at high-low"},holdem:{name:"Texas Hold'em",quick:1,prem:1,p:.46,pay:1,verb:"at hold'em"},keno:{name:"Keno",quick:1,prem:1,p:.2,pay:1,verb:"at keno"},roulette:{name:"Roulette",table:true,prem:1,p:.47,pay:1,verb:"on red at roulette"},shuffle:{name:"Three-Card Shuffle",quick:1,prem:1,p:.33,pay:1.85,verb:"at three-card shuffle"},slots:{name:"Slot Machines",table:true,prem:1,p:.28,pay:2.5,verb:"on the slots"},sports:{name:"Sports Betting",quick:1,prem:1,p:.48,pay:1,verb:"on a game"},horses:{name:"Horse Races",p:.15,pay:5.5,verb:"on a long-shot horse"}};
+const KENO_PAY=[2,-.5,-.5,-.2,.1,.7,4,20,100,600,4000];
+const CARD_N=r=>({11:"Jack",12:"Queen",13:"King",14:"Ace"})[r]||String(r);
+const HAND_N=["High card","Pair","Two pair","Three of a kind","Straight","Flush","Full house","Four of a kind","Straight flush"];
+function score5(cs){const r=cs.map(x=>x[0]).sort((a,b)=>b-a),fl=cs.every(x=>x[1]===cs[0][1]),cnt={};r.forEach(v=>cnt[v]=(cnt[v]||0)+1);
+ let st=new Set(r).size===5&&r[0]-r[4]===4?r[0]:0;if(!st&&new Set(r).size===5&&r.join()==="14,5,4,3,2")st=5;
+ const g=Object.entries(cnt).map(([v,n])=>[n,+v]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]),k=g.map(x=>x[1]);
+ let cat=0;if(st&&fl)cat=8;else if(g[0][0]===4)cat=7;else if(g[0][0]===3&&g[1][0]===2)cat=6;else if(fl)cat=5;else if(st)cat=4;else if(g[0][0]===3)cat=3;else if(g[0][0]===2&&g[1][0]===2)cat=2;else if(g[0][0]===2)cat=1;
+ return[cat,...(st?[st]:k)]}
+function best7(cs){let b=null;for(let i=0;i<7;i++)for(let j=i+1;j<7;j++){const h=cs.filter((_,x)=>x!==i&&x!==j),sc=score5(h);if(!b||cmpS(sc,b)>0)b=sc}return b}
+function cmpS(a,b){for(let i=0;i<Math.max(a.length,b.length);i++){const d=(a[i]||0)-(b[i]||0);if(d)return d}return 0}
+function quickRound(game,bet){
+ if(game==="highlow"){let a=ri(2,14),b=ri(2,14);const hi=a<=8,pw=hi?(14-a)/13:(a-2)/13,win=hi?b>a:b<a,mult=.94*(1-pw)/pw;
+  return{net:win?Math.max(1,Math.round(bet*mult)):-bet,text:`The card was a ${CARD_N(a)}. You called ${hi?"higher":"lower"} and the next card was a ${CARD_N(b)}.`}}
+ if(game==="shuffle"){const pick1=ri(0,2),q=ri(0,2),win=pick1===q;return{net:win?Math.round(bet*1.85):-bet,text:win?"The dealer shuffled the cards at a blur. You tracked the queen and pointed right at her.":"The dealer shuffled the cards at a blur. You pointed at the wrong card."}}
+ if(game==="sports"){const me=ri(10,35),them=ri(10,35),fav=ch(.5),w=fav?ch(.57):ch(.39),a=w?Math.max(me,them)+ri(1,6):Math.min(me,them),b=w?Math.min(me,them):Math.max(me,them)+ri(1,6),pay=fav?.75:1.3;
+  return{net:w?Math.round(bet*pay):-bet,text:`You backed the ${fav?"favorites":"underdogs"}. They ${w?"won":"lost"} ${w?a:b}-${w?b:a}.`}}
+ if(game==="keno"){const pool=[...Array(80).keys()],draw=new Set();while(draw.size<20)draw.add(pool[ri(0,79)]);const mine=new Set();while(mine.size<10)mine.add(pool[ri(0,79)]);
+  let hit=0;mine.forEach(x=>{if(draw.has(x))hit++});const m=KENO_PAY[hit];return{net:Math.round(bet*m),text:`You marked 10 numbers and hit ${hit}.`}}
+ if(game==="holdem"){const deck=[];for(let r=2;r<=14;r++)for(let s2=0;s2<4;s2++)deck.push([r,s2]);const d=[];while(d.length<9){const x=deck.splice(ri(0,deck.length-1),1)[0];d.push(x)}
+  const mine=d.slice(0,2),opp=d.slice(2,4),board=d.slice(4,9),a=best7([...mine,...board]),b=best7([...opp,...board]),cm=cmpS(a,b);
+  const t=`Your ${CARD_N(mine[0][0])} and ${CARD_N(mine[1][0])} made ${HAND_N[a[0]].toLowerCase()}; the dealer had ${HAND_N[b[0]].toLowerCase()}.`;
+  return cm>0?{net:bet,text:t+" You win."}:cm<0?{net:-bet,text:t+" The dealer wins."}:{net:0,text:t+" It's a split pot."}}
+ return{net:-bet,text:""}}
 function gamble(game,bet){const c=C(),G=GAMES[game];if(!G)return R("Pick a game.",false);if(game==="fights")return R("Fight betting is locked for now. It is coming later.",false);if(G.table)return casinoOpen(game);if(c.age<18)return R("You must be 18 to gamble.",false);
  bet=bet==="all"?Math.max(0,c.money):+bet;if(!(bet>0)||c.money<bet)return R("You don't have that much cash.",false);
- c.addict.gambling=clamp(c.addict.gambling+(bet>=c.money*.5?12:6));const win=ch(G.p);const prize=Math.round(bet*G.pay);c.money+=win?prize:-bet;add("mood",win?4:-4);if(c.addict.gambling>60)add("stress",5);
+ c.addict.gambling=clamp(c.addict.gambling+(bet>=c.money*.5?12:6));
+ if(G.quick){const q=quickRound(game,bet);c.money+=q.net;add("mood",q.net>0?4:q.net<0?-4:0);if(c.addict.gambling>60)add("stress",5);
+  return R(q.net>0?`${q.text} You bet ${money(bet)} and won ${money(q.net)}!`:q.net<0?`${q.text} You bet ${money(bet)} and lost ${money(-q.net)}.`:`${q.text} You got your ${money(bet)} back.`)}
+ const win=ch(G.p);const prize=Math.round(bet*G.pay);c.money+=win?prize:-bet;add("mood",win?4:-4);if(c.addict.gambling>60)add("stress",5);
  return R(win?`You bet ${money(bet)} ${G.verb} and won ${money(prize)}!`:`You bet ${money(bet)} ${G.verb} and lost it all.`)}
 function sweepstakes(){const c=C();if(c.age<18)return R("You must be 18.",false);if(c.yr.sweeps)return R("You already entered this year.",false);c.yr.sweeps=true;
  if(ch(1/1500)){const w=25000;c.money+=w;add("mood",12);return R(`You won the sweepstakes: ${money(w)}!`)}return R("You entered a sweepstakes. No luck, but it was free.")}
 const SHOP={clothes:{name:"New wardrobe",cost:400,mood:3,fresh:3},tech:{name:"Latest gadget",cost:900,mood:4},jewelry:{name:"Fine jewelry",cost:3500,mood:5,fresh:4,hold:true},furniture:{name:"Furniture set",cost:2500,mood:3},art:{name:"Original artwork",cost:6000,mood:4,hold:true}};
-const itemValue=i=>{const y=C().age-i.bought;if(i.fake)return Math.round(i.cost*.04);const hold=i.hold??(SHOP[i.id]&&SHOP[i.id].hold);return Math.round(hold?i.cost*1.03**y*(i.fine?.9:1):i.cost*(i.dep||.6)**y*.7)}
-function shop(k){const c=C(),X=SHOP[k];if(!X)return R("Pick something.",false);if(c.age<13)return R("You're too young to shop alone.",false);const cost=c.age<18?Math.round(X.cost/8):X.cost;
- if(c.money<cost)return R(`That costs ${money(cost)}.`,false);c.money-=cost;add("mood",X.mood);glow(2);if(X.fresh)c.fresh=Math.min(10,c.fresh+X.fresh);
- if(c.items.length<30)c.items.push({id:k,name:X.name,cost,bought:c.age});return R(`You bought ${X.name.toLowerCase()} for ${money(cost)}.`)}
+const itemValue=i=>{const y=C().age-i.bought;if(i.fake)return Math.round(i.cost*.04);const hold=i.hold??((SHOP[i.id]||ACCS[i.id]||{}).hold);return Math.round(hold?i.cost*1.03**y*(i.fine?.9:1):i.cost*(i.dep||.6)**y*.7)}
+const ACCS={watch:{name:"Wristwatch",cost:900,mood:3,charm:2},shades:{name:"Sunglasses",cost:180,mood:2,charm:1},bag:{name:"Designer handbag",cost:1800,mood:4,charm:2},hat:{name:"Stylish hat",cost:60,mood:1,charm:1},chain:{name:"Gold chain",cost:2600,mood:4,charm:3,hold:true}};
+function shop(k){const c=C(),X=SHOP[k]||ACCS[k];if(!X)return R("Pick something.",false);if(c.age<13)return R("You're too young to shop alone.",false);const cost=c.age<18?Math.round(X.cost/8):X.cost;
+ if(c.money<cost)return R(`That costs ${money(cost)}.`,false);c.money-=cost;add("mood",X.mood);glow(2);if(X.fresh)c.fresh=Math.min(10,c.fresh+X.fresh);if(X.charm)add("charm",X.charm);
+ if(c.items.length<30)c.items.push({id:k,name:X.name,cost,bought:c.age,hold:!!X.hold});return R(`You bought ${X.name.toLowerCase()} for ${money(cost)}.`)}
 function sellItem(i){const c=C(),it=c.items[+i];if(!it)return R("Pick an item.",false);const v=itemValue(it);c.items.splice(+i,1);c.money+=v;return R(`You sold your ${it.name.toLowerCase()} for ${money(v)}.`)}
 function repairCar(){const c=C();if(!c.car)return R("You don't have a car.",false);const cost=Math.round(c.car.value*.08)+200;if(c.car.cond>=90)return R("Your car is in great shape already.",false);if(c.money<cost)return R(`The repair costs ${money(cost)}.`,false);
  c.money-=cost;c.car.cond=100;return R(`You paid ${money(cost)} to get your car back in top shape.`)}
 function adoptChild(){const c=C();if(c.age<21)return R("You must be 21 to adopt.",false);if(ppl("child").length>=6)return R("Your house is full!",false);if(c.money<15000)return R("Adoption costs about $15,000.",false);if(c.yr.baby)return R("Give it a year.",false);
  c.yr.baby=true;c.money-=15000;if(!ch(.65))return R("Your adoption application is still pending. The agency said to check back.");
  const b=mkPerson("child",null,ri(0,5),c.last,ri(65,90));c.people.push(b);add("mood",12);glow(8);return R(`You adopted ${b.first}, a ${b.age}-year-old ${b.g==="male"?"boy":"girl"}!`)}
-function fertility(){const c=C();if(c.age<20||c.age>48)return R("The clinic can't help at your age.",false);if(c.money<8000)return R("A fertility treatment costs $8,000.",false);if(c.yr.baby)return R("Give it a year.",false);if(ppl("child").length>=6)return R("Your house is full!",false);
- c.yr.baby=true;c.money-=8000;if(!ch(Math.max(.15,.65-Math.max(0,c.age-33)*.03)))return R("The treatment didn't work this time. The doctors say to keep trying.");
- const b=mkPerson("child",null,0,c.last,ri(80,100));c.people.push(b);add("mood",12);glow(8);return R(`The clinic's treatment worked. You welcomed a baby ${b.g==="male"?"son":"daughter"}, ${b.first}!`)}
+function babyOk(){const c=C();if(c.yr.baby)return R("Give it a year.",false);if(ppl("child").length>=6)return R("Your house is full!",false);return null}
+function birth(c,text,twins){const b=mkPerson("child",null,0,c.last,ri(80,100));c.people.push(b);let t=`${text} You welcomed a baby ${b.g==="male"?"son":"daughter"}, ${b.first}!`;
+ if(twins&&ch(.12)&&ppl("child").length<6){const b2=mkPerson("child",null,0,c.last,ri(80,100));c.people.push(b2);t+=` And a surprise: twins! Meet ${b2.first}, your ${b2.g==="male"?"son":"daughter"}.`}
+ add("mood",12);glow(8);return R(t)}
+function fertility(kind){const c=C();kind=kind||"treat";
+ if(kind==="donate"){if(c.g!=="male")return R("This one isn't available to you.",false);if(c.age<18)return R("You must be 18.",false);const pay=ri(150,500);c.money+=pay;add("mood",2);add("karma",2);return R(`You made a donation at the clinic and earned ${money(pay)}. Someone's family will be grateful.`)}
+ if(kind==="vasectomy"){if(c.g!=="male")return R("This one isn't available to you.",false);if(c.age<20)return R("You must be 20.",false);if(c.sterile)return R("You've already had the procedure.",false);if(c.money<500)return R("The procedure costs $500.",false);c.money-=500;c.sterile=true;add("mood",1);return R("You had a vasectomy. The doctor says you are all set. For good.")}
+ if(c.age<20||c.age>(kind==="surrogate"?60:kind==="ivf"?50:48))return R("The clinic can't help at your age.",false);
+ const cost={treat:8000,ivf:15000,surrogate:50000}[kind];if(!cost)return R("Pick a service.",false);if(c.money<cost)return R(`That costs ${money(cost)}.`,false);const bad=babyOk();if(bad)return bad;
+ if(c.sterile&&kind!=="surrogate")return R("The procedure you had makes this impossible.",false);
+ c.yr.baby=true;c.money-=cost;const p=kind==="surrogate"?.92:kind==="ivf"?Math.max(.25,.8-Math.max(0,c.age-33)*.03):Math.max(.15,.65-Math.max(0,c.age-33)*.03);
+ if(!ch(p))return R(kind==="ivf"?"The IVF cycle didn't take this time. The doctors say to try again.":"The treatment didn't work this time. The doctors say to keep trying.");
+ return birth(c,kind==="surrogate"?"A surrogate carried your child to term.":kind==="ivf"?"The IVF cycle worked.":"The clinic's treatment worked.",kind==="ivf")}
 
+function pray(){const c=C();add("mood",ri(2,4));calm(6);add("karma",2);return R(ch(.05)?"You prayed, and for a moment felt certain someone was listening.":pick(["You said a quiet prayer and felt lighter.","You sat in silence and asked for guidance.","You prayed for the people you love."]))}
+function zoo(){const c=C();const cost=c.age>=18?40:0;if(c.money<cost)return R("Tickets cost $40.",false);c.money-=cost;add("mood",ri(4,7));calm(4);if(c.age<12)c.learn=Math.min(40,c.learn+1);return R(pick(["You watched the penguins waddle around for an hour.","You fed a giraffe. It was enormous and delighted.","A monkey stole a stranger's hat. Best day ever."]))}
+function timeMachine(){const c=C();if(c.age>=18){if(c.money<250)return R("The ride costs $250.",false);c.money-=250}add("mood",ri(5,9));calm(8);glow(2);return R(pick(["You stepped into a time machine ride and relived a summer from your childhood.","You tried a time machine simulator and visited the future. It had flying skateboards.","You traveled back to your favorite year, just for an afternoon."]))}
+function setWill(id){const c=C(),p=c.people.find(x=>x.id===id);if(!p)return R("Pick someone.",false);c.heir=id;return R(`You wrote a will and left everything to ${p.first} ${p.last}.`)}
 // ----- Activities registry -----
 // grp: submenu it belongs to (null = top level). rows: expands into one row per option, called with the option key.
 const GRPS={
@@ -197,6 +251,10 @@ const GRPS={
  hobbies:{t:"Hobbies",s:"Build a skill",icon:"music",min:6},
  doctor:{t:"Doctor",s:"Visit the doctor",icon:"cross",min:0},
  altdoc:{t:"Alternative Doctors",s:"Seek alternative medicine",icon:"leaf",min:18,hidden:true},
+ fertility:{t:"Fertility",s:"Visit a fertility clinic",icon:"heart",min:18},
+ movies:{t:"Movie Theater",s:"Catch a movie",icon:"film",min:6},
+ accessories:{t:"Accessories",s:"Add some style",icon:"bag",min:10},
+ will:{t:"Will & Testament",s:"Choose who inherits",icon:"doc",min:18},
  surgery:{t:"Plastic Surgery",s:"Change your look",icon:"scissors",min:18},
  rehab:{t:"Rehab",s:"Battle your addictions",icon:"sun",min:13},
  gamble:{t:"Gamble",s:"Visit a local casino",icon:"dice",min:18},
@@ -210,12 +268,12 @@ const ACTS=[
  {id:"journal",lim:2,grp:"mindbody",t:()=>"Write in a Journal",s:()=>"Calm and writing skill",e:5,min:10,icon:"pencil",fn:journal},
  {id:"study",lim:2,grp:"mindbody",t:a=>a<13?"Read Books":"Study on Your Own",s:()=>"Smarts over time",e:15,min:4,icon:"book",fn:study},
  {id:"rest",grp:"mindbody",t:()=>"Take It Easy",s:()=>"Calm and mood, once a year",e:0,min:0,icon:"moon",fn:rest},
- {id:"salon",lim:1,grp:"salon",rows:()=>[["cut","Haircut",`${C().age>=18?"$60":"Free"} · fresh look`],["facial","Facial",C().age>=18?"$120 · fresh look, calm":"Free"],["massage","Massage",C().age>=18?"$150 · deep relaxation":"Free"],["spa","Spa Day",C().age>=18?"$500 · the works":"Free"]],e:5,min:13,icon:"spark",fn:salon},
+ {id:"salon",lim:1,grp:"salon",rows:()=>Object.entries(SALON).map(([k,x])=>[k,x.name,C().age>=18?`${money(x.cost)} · ${x.sub}`:"Free"]),e:5,min:13,icon:"spark",fn:salon},
  {id:"vacation",lim:1,grp:"vacation",rows:()=>Object.entries(TRIPS).map(([k,t])=>[k,t.name,money(t.cost)]),e:10,min:18,icon:"plane",fn:vacation},
  {id:"outdoor",lim:1,grp:"outdoor",rows:()=>[["hike","Go Hiking","Free · fitness and calm"],["camp","Go Camping","$150"],["fish","Go Fishing","$40 · peace and quiet"]],e:15,min:6,icon:"leaf",fn:outdoor},
  {id:"goOut",lim:2,grp:"night",t:a=>a<13?"Play with Friends":"Go Out",s:()=>"Mood, maybe a new friend",e:15,min:4,icon:"party",fn:goOut},
  {id:"party",lim:1,grp:"night",t:()=>"Party",s:()=>"Big fun, some risk",e:20,min:13,icon:"party",fn:party},
- {id:"movies",lim:2,grp:"night",t:()=>"Movies",s:()=>"Cheap and cheerful",e:5,min:6,icon:"film",fn:movies},
+ {id:"movies",lim:2,grp:"movies",rows:()=>Object.entries(MOVIES).map(([k,x])=>[k,x.name,C().age>=18?"$15":"Free"]),e:5,min:6,icon:"film",fn:movies},
  {id:"concert",lim:1,grp:"night",t:()=>"Concert",s:()=>"$80",e:10,min:13,icon:"music",fn:concert},
  {id:"hobby",lim:2,grp:"hobbies",rows:()=>Object.entries(HOBBIES).map(([k,h])=>[k,h.name,`Skill ${C().skills[k]}`]),e:15,min:6,icon:"music",fn:hobby},
   {id:"altlink",grp:"doctor",link:"altdoc",t:()=>"Alternative Doctor",s:()=>"Seek alternative medicine",e:0,min:18,icon:"leaf"},
@@ -228,17 +286,23 @@ const ACTS=[
  {id:"specialist",lim:1,grp:"doctor",t:()=>"Specialist",s:()=>"$1,200 · better odds on serious conditions",e:0,min:18,icon:"cross",fn:specialist},
  {id:"witch",lim:1,grp:"doctor",t:()=>"Witch Doctor",s:()=>"Seek the last resort · $400",e:0,min:18,icon:"mask",fn:witchDoctor},
  {id:"altdoc",lim:1,grp:"altdoc",rows:()=>[["acu","Acupuncturist","Get acupuncture · $120"],["chiro","Chiropractor","Seek musculoskeletal relief · $90"],["colon","Colon Hydrotherapy","Get your colon cleansed · $200"],["homeo","Homeopathic Doctor","Seek homeopathic medicine · $80"]],e:0,min:18,icon:"leaf",fn:altDoc},
- {id:"plastic",grp:"surgery",rows:()=>Object.entries(SURGERIES).map(([k,x])=>[k,x.name,`${money(x.cost)} · ${Math.round(x.risk*100)}% risk`]),e:10,min:18,icon:"scissors",fn:plastic},
+ {id:"plastic",grp:"surgery",rows:()=>Object.entries(SURGERIES).filter(([k,x])=>!x.only||x.only===C().g).map(([k,x])=>[k,x.name,`${money(x.cost)} · ${Math.round(x.risk*100)}% risk`]),e:10,min:18,icon:"scissors",fn:plastic},
  {id:"rehab",grp:"rehab",rows:()=>Object.entries(C().addict).map(([k,v])=>[k,{nicotine:"Quit Smoking",alcohol:"Quit Drinking",gambling:"Stop Gambling"}[k],`Addiction ${v} · $6,000`]),e:20,min:13,icon:"sun",fn:rehabFor},
- {id:"gamble",grp:"gamble",rows:()=>Object.entries(GAMES).filter(([k])=>k!=="horses").map(([k,g])=>[k,g.name,"Pick a bet"]),bets:true,e:10,min:18,icon:"dice",fn:a=>{const[g,b]=String(a).split("|");return gamble(g,b)}},
+ {id:"gamble",grp:"gamble",rows:()=>Object.entries(GAMES).filter(([k])=>k!=="horses").sort((a,b)=>(a[1].prem|0)-(b[1].prem|0)||a[1].name.localeCompare(b[1].name)).map(([k,g])=>[k,g.name,g.table?"Take a seat at the table":"Pick a bet"]),bets:true,e:10,min:18,icon:"dice",fn:a=>{const[g,b]=String(a).split("|");return gamble(g,b)}},
  {id:"lottery",grp:"gamble",t:()=>"Lottery Ticket",s:()=>"$10. Long odds.",e:0,min:18,icon:"dice",fn:lottery},
  {id:"pets",grp:"pets",rows:()=>Object.entries(PETS).map(([k,p])=>[k,cap(k),C().age<18?"Ask your parents":money(p.cost)]),e:5,min:5,icon:"paw",fn:adoptPet},
  {id:"shop",grp:"shopping",rows:()=>Object.entries(SHOP).map(([k,x])=>[k,x.name,money(C().age<18?Math.round(x.cost/8):x.cost)]),e:10,min:13,icon:"bag",fn:shop},
+ {id:"accs",lim:4,grp:"accessories",rows:()=>Object.entries(ACCS).map(([k,x])=>[k,x.name,money(C().age<18?Math.round(x.cost/8):x.cost)]),e:5,min:10,icon:"bag",fn:shop},
+ {id:"will",grp:"will",rows:()=>C().people.filter(p=>p.alive).map(p=>[p.id,`${p.first} ${p.last}`,(C().heir===p.id?"Current heir · ":"")+cap(p.rel)]),e:0,min:18,icon:"doc",fn:setWill},
+ {id:"pray",lim:3,grp:null,t:()=>"Pray",s:()=>"Seek peace and guidance",e:0,min:6,icon:"leaf",fn:pray},
+ {id:"zoo",lim:2,grp:null,t:()=>"Zoo Trip",s:a=>a>=18?"$40 · see the animals":"See the animals",e:10,min:3,icon:"paw",fn:zoo},
+ {id:"timem",lim:1,grp:null,t:()=>"Time Machine",s:a=>a>=18?"$250 · a trip through time":"A trip through time",e:5,min:10,icon:"spark",fn:timeMachine},
+ {id:"surrender",grp:null,show:()=>!!C().fugitive,t:()=>"Surrender…",s:()=>"Turn yourself in",e:0,min:0,icon:"lock",fn:surrender},
  {id:"volunteer",lim:1,grp:null,t:()=>"Volunteer",s:()=>"Do some good",e:15,min:10,icon:"heart",fn:volunteer},
  {id:"track",exam:1,grp:null,t:()=>"Race Tracks",s:()=>"Go to a race track",e:0,min:18,icon:"dice",fn:raceOpen},
  {id:"sweepstakes",grp:null,t:()=>"Sweepstakes",s:()=>"Free entry, once a year",e:0,min:18,icon:"gift",fn:sweepstakes},
  {id:"adopt",grp:null,t:()=>"Adoption",s:()=>"Adopt a child · $15,000",e:10,min:21,icon:"baby",fn:adoptChild},
- {id:"fertility",grp:null,t:()=>"Fertility",s:()=>"Visit a fertility clinic · $8,000",e:10,min:20,icon:"heart",fn:fertility},
+ {id:"fertility",grp:"fertility",lim:2,rows:()=>[["donate","Donate Sperm","Earn a little cash"],["ivf","IVF","$15,000 · better odds, maybe twins"],["surrogate","Surrogate","$50,000 · a surrogate carries your baby"],["vasectomy","Vasectomy","$500 · permanent"],["treat","Fertility Treatment","$8,000 · the standard clinic"]].filter(r=>C().g==="male"||!["donate","vasectomy"].includes(r[0])),e:10,min:18,icon:"heart",fn:fertility},
  {id:"license",exam:1,grp:null,hidden:true,t:()=>"Driving Test",s:()=>"Get your license",e:10,min:16,icon:"car",fn:drivingTest},
  {id:"bar",exam:1,grp:null,hidden:true,t:()=>"Bar Exam",s:()=>"$1,000",e:20,min:21,icon:"scale",fn:barExam},
  {id:"boating",exam:1,grp:null,hidden:true,t:()=>"Boating Test",s:()=>"$100",e:10,min:16,icon:"vehicle",fn:boatingTest},

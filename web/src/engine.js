@@ -496,7 +496,7 @@ function checkDeath(){const c=C();if(!c.alive)return;
  else if(c.habits.drink==="heavy"&&c.car&&ch(.5))cause="a drunk-driving crash";
  else cause=deathCause(c.age);
  die(cause)}
-function die(cause){const c=C();if(!c.alive)return;c.alive=false;c.cause=cause;c.st.health=0;S.pending=null;write(`You died of ${cause} at age ${c.age}.`)}
+function die(cause){const c=C();if(!c.alive)return;c.alive=false;c.cause=cause;c.st.health=0;S.pending=null;write(`You died of ${cause} at age ${c.age}.`);const hr=c.heir&&c.people.find(x=>x.id===c.heir&&x.alive);if(hr&&c.money>0)write(`Your will left ${money(Math.round(c.money*.8))} to ${hr.first} ${hr.last}.`)}
 
 // ---------- Events ----------
 // Auto-prompt for the driving test the year a player reaches the driving age of their country.

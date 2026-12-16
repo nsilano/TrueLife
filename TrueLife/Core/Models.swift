@@ -243,6 +243,8 @@ public struct Character: Codable, Equatable {
     public var karma = 50
     public var wealth = "middle"
     public var surgery = 0
+    public var sterile: Bool? = nil
+    public var heir: String? = nil
     public var calm = 0
     public var glow = 0
     public var habits = Habits()

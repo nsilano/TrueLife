@@ -2,6 +2,64 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
+## [Unreleased] – New Activities submenus and smooth menu animations (web v21 + Swift)
+
+**Menu animations**
+- Web: screens now ease in instead of snapping. Opening a menu rises up, going deeper slides in from the right, going back slides in from the left, and rows fade and rise in a quick stagger. Popups spring in with a small overshoot. Respects reduced-motion.
+- Swift: screens fade and rise in (`Page`), popups spring up from slightly smaller with a fading backdrop (`Theme.popupIn`, spring on the popup host).
+
+**New submenus and options (built from the reference screenshots, original names)**
+- Salon & Spa: Barber, Dye Job, Facial, Massage, Nail Salon, Shave, Tanning Salon (small sunburn risk), Waxing Salon, Spa Day. Now table-driven (`SALON`).
+- Movie Theater is its own submenu with genres (Comedy, Documentary, Drama, Horror, Romance, Action, Sci-Fi), each with its own effects (`MOVIES`). Removed from Night Out.
+- Vacation: added Fantasy vacation ($40,000) alongside the cruise and other trips.
+- Fertility is now a submenu: Donate Sperm, IVF (better odds, twins possible), Surrogate, Vasectomy (permanent, blocks fathering with a partner), and the standard treatment. Options are filtered by gender.
+- Plastic Surgery: added Wrinkle Injections, Eyelid Surgery, Liposuction, Tummy Tuck, Enhancement Surgery (male only) and Gender Affirmation Surgery. "Face lift" and "Nose job" renamed to match.
+- Crime: added Porch Pirate, Mischief, Hack, Embezzle (needs a job, greyed out otherwise), Hitman and Murder (heavy karma and mood cost). Steal a car is now Grand Theft Auto, Rob a bank is Bank Robbery. The list is alphabetical and shows what each crime pays.
+- Casino Games: Blackjack first, then a "Premium Casino Games" section with Craps, Fight Betting (still locked), High-Low, Keno, Roulette, Slot Machines, Sports Betting, Texas Hold'em and Three-Card Shuffle. The five new games resolve instantly with a short result line; each has a small house edge (checked in tests). Hold'em uses a real hand evaluator.
+- Emigrate is now a popup: pick a country from the dropdown, then Request Approval ($15,000, may be refused) or Golden Passport ($250,000, always approved).
+- More Activities rows: Accessories (watch, shades, handbag, hat, gold chain), Pray, Zoo Trip, Time Machine, Will & Testament (choose an heir, mentioned in the log at death) and Surrender… (only while on the run).
+- Social Media stays locked, as before.
+
+**Engine, tooling and tests**
+- New tables exported to `world.json`: `SALON`, `MOVIES`, `ACCS`, `KENO_PAY`; `GRPS`, `SURGERIES`, `TRIPS`, `CRIMES`, `GAMES` extended. New `Quick.swift` mirrors the quick casino games; `EmigrateViews.swift` is the new popup.
+- New saved fields are optional (`sterile`, `heir`) so older saves still load.
+- Web: `test/menus.js` exercises every new option, the games' house edge and screenshots the new screens; `test/fuzz.js` now skips option groups that are empty.
+- Swift: `testNewMenusAndQuickGames` (23 tests pass). The SwiftUI layer still has not been compiled in Xcode.
+
+## v20 – Horse races at the race track (web v20 + Swift)
+
+- **Race Tracks** is now its own Activities item (18+, twice a year) instead of a quick bet inside Gamble. It follows the reference screenshots: a gate popup ("Go to the horse races today!", $10 admission, Let's go!), a "Track" betting popup (Bank Balance, Pick your horse dropdown with odds, a Bet slider, "Place a bet!" or "I just want to watch"), then an animated race: five colored lanes from START to FINISH, little jockeys racing along while colored trails grow behind them, your horse marked with a 💵, and "You have $X riding on <horse> to win." Results list every horse's finishing place (🏆 for the winner) and "You Won!" / "You Lost!" with Continue.
+- The track is named after your city ("<city> Downs"). Five original horse names are drawn each visit with their own odds (the payout is about 86% fair, so the house keeps an edge). The winner is picked from those odds and the race is animated to match; each horse speeds up and slows down along the way. Winnings, mood and gambling addiction update when the race ends and a log line is written.
+- Web: `races.js`, `raceHtml`/`raceAnim` in `ui.js`, `test/race.js`. Swift: `Core/Races.swift`, `Views/RaceViews.swift` (TimelineView animation), `testHorseRaces` (22 tests pass). The SwiftUI layer still has not been compiled in Xcode.
+
+## v19 – Driving age prompt, craps table, how-to-play, fight betting locked (web v19 + Swift)
+
+- **Driving license prompt by country.** Every country now has its own minimum driving age (US/Canada/NZ 16, UK/Ireland/Australia/Argentina 17, most others 18) with a flavor note. The year you reach it without a license, the game asks "Time to Drive?" with Take the driving test / Maybe later (asked once; the test stays available in Licenses). The driving test, Licenses screen and Cars screens all use the country's age instead of a flat 16.
+- **Craps is a real table.** A felt layout with a wooden rail: the 4 5 SIX 8 NINE 10 boxes (an ON puck marks the point), Field, Come, Don't Pass Bar and Pass Line (tap one to choose your side; your chip sits on it), a dice tray with an OFF puck on the come-out roll, and white dice with real pips that tumble when rolled.
+- **How to play.** Each casino table shows a short plain-English explanation (blackjack, craps, roulette, slots) under its title.
+- **Fight Betting is locked** ("Locked · coming later") until it's built properly; the engine refuses it too.
+- No new menus were added: everything above lives inside existing screens and popups.
+- Web: `DRIVE` table + `drivePrompt` (`data.js`, `engine.js`), `crapsTable`/`dieHtml` (`ui.js`), `test/drive.js`. Swift: `Core/Driving.swift`, `DRIVE` in `world.json`, `RollingDie`/`DieView`/craps table in `RootView.swift`, `testDriveAgeAndFightLock` (21 tests pass). The SwiftUI layer still has not been compiled in Xcode.
+
+## v18 – Bet slider and a real roulette table (web v18 + Swift)
+
+- **Betting is a slider.** Instead of fixed chip buttons you drag a slider from the table minimum ($10) to all your cash, with a big live amount, Min / ¼ / ½ / All in shortcuts and a "Place bet" button. The slider is logarithmic so small bets stay easy to pick and amounts round to tidy numbers. Used by every table game.
+- **Roulette is a real wheel and table.** A proper European wheel (37 numbered pockets in the real order, red/black/green) with a ball that keeps circling the rim while you choose. The felt layout has 0, the 36 numbers in three rows, 1st/2nd/3rd 12 and 1–18, Even, red, black, Odd, 19–36; tap to place your chip, then press "Lock in bet". The wheel spins up, the ball slows down and drops into the winning pocket; the winning number lights up on the table when the result appears.
+- Web: `wheelSvg`/`rTable`/`roulAnim` in `ui.js` (requestAnimationFrame drives the wheel and ball), `test/roul.js`. Swift: `RouletteWheel` (Canvas + TimelineView), `RouletteSpin`, slider and table in `CasinoPopup`, `Game.betFromPos`/`rouletteOrder`, new test (20 tests pass). The SwiftUI layer still has not been compiled in Xcode.
+
+## v17 – Casino animations (web v17 + Swift)
+
+- **Casino tables are animated like a real table.** Blackjack cards fly in from the shoe one by one (you, dealer, you, dealer), hits and double-downs deal a new card, and the dealer's hole card flips over before the dealer draws. Craps dice tumble through faces before landing; roulette spins a wheel with a ball and reveals the number as it stops; slot reels spin and stop one after another. The table sits on green felt. The result message and buttons appear only after the animation ends so nothing is spoiled or double-clicked.
+- Web: card/dice/reel/wheel CSS animations in `shell.html`, `casinoHtml` tracks which cards are new (`round` counter), `test/caanim.js` captures mid-animation frames. Swift: `CasinoPopup` uses insertion transitions (`DealFX`, `FlipFX`) plus `Tumble` and `RouletteWheel` views; `CasinoSession` gains `round`/`rolls`. The SwiftUI layer still has not been compiled in Xcode.
+
+## v16 – Doctors menu, no energy, yearly limits, loans & credit (web v16 + Swift)
+
+- **Energy is gone.** You can do whatever you want, whenever you want. The energy bar, the Energy factor, the energy costs/tags, the "too tired" blocks and the dev "Refill energy" button are removed. "Take It Easy" now gives calm and a little mood (once a year).
+- **Yearly soft limits instead.** Because a year is one turn, activities now cap how often they can be done per year so nothing can be spammed: workouts, runs, martial arts, meditation, journaling and studying 2×; goOut, movies 2×; party, concert, salon, vacation, outdoor trips, volunteering 1×; hobbies 2×; fight training 2×; Study Harder and Work Harder 2×; driving 2×; each pet/person "Spend time"/"Play" once per person per year; each vehicle outing once a year. The limits reset on your birthday.
+- **Bigger Doctors menu** (modelled on the reference screenshots): Alternative Doctor (opens a submenu: Acupuncturist $120, Chiropractor $90, Colon Hydrotherapy $200, Homeopathic Doctor $80, each with its own funny/risky outcomes), Doctor, Donate Blood (16+, free, karma), Donate Plasma (18+, pays $40–70), Emergency Room ($1,500–$6,000, big health boost), Optometrist ($120), Psychiatrist ($250; "School Counselor" under 18), Specialist and Witch Doctor ($400, wild random outcomes). Each has a yearly limit.
+- **Loans & credit** (Activities → Loans, 18+). A credit score (300–850) built from age, on-time payment history, net worth, current debt vs. income, criminal record and missed payments. You can only borrow up to a limit that scales with income and net worth, multiplied by your credit score; under 560 the bank turns you down. Pick an amount and a term (1, 3, 5 or 10 years) from in-game dropdowns with a live quote (rate from ~6% for great credit to 35%, yearly payment, total repaid). Interest compounds and the yearly payment comes out of your finances; skip them (going broke) and you get a missed payment and lower credit. Pay a loan down half or in full any time from the Loans screen. Loans count against your net worth.
+- Web: new `loans.js`, Loans screen and borrow popup, `test/loan.js`. Swift: new `Core/Loans.swift` and `Core/Doctors.swift`, `LoansScreens.swift` (screen and borrow popup), optional new save fields (`loans`, `cred`, `yr.uses`, person `spent`/`played`, garage `used`) so older saves still load, `altdoc` group exported to `world.json`, new tests `testLoansAndCredit` and `testDoctorsAndYearlyLimits` (19 tests pass). The SwiftUI layer still has not been compiled in Xcode.
+
 ## v15 – In-game dropdown menus (web v15 + Swift)
 
 - **No more Apple/browser dropdowns.** Every dropdown is now drawn by the game in its own style: a header row with a chevron that expands into a scrollable list right inside the screen or popup (selected item highlighted, scrolls to it when opened). Used on the New Life screen (gender, country, city, family background), the proposal popup (ring, venue) and the Home Improvement popup (project).
@@ -53,40 +111,6 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 - **Job listings laid out like the reference.** Each row is an icon, a bold job title with the employer type in lighter text, e.g. "Web Designer (Studio)", the full salary underneath, and the "•••" on the right. Lists are sorted from highest to lowest salary (Jobs, Part-Time Jobs, career fields, recruiter). Part-time jobs use a clock icon. New `EMP_LABEL` table (moved into `data.js`, exported to `world.json`).
 - **Occupation menu laid out like the reference.** Your current job (with performance bar) at the top, then the locked Fast-Track Degree, an "All" section, then alphabetical rows: Education, Fight (locked), Freelance Gigs, Job Recruiter, Jobs, Military, Part-Time Jobs, Special Careers (locked). The old per-field career rows and Job Board are no longer on this page.
 - Swift: new `title2` on `Row`, `JobRow` and `WorkScreen` rewritten to match; Core `makeStock` removes duplicates; new test `testStoresHaveNoDuplicateListings` (12 tests pass).
-
-## [Unreleased] – Horse races at the race track (web v20 + Swift)
-
-- **Race Tracks** is now its own Activities item (18+, twice a year) instead of a quick bet inside Gamble. It follows the reference screenshots: a gate popup ("Go to the horse races today!", $10 admission, Let's go!), a "Track" betting popup (Bank Balance, Pick your horse dropdown with odds, a Bet slider, "Place a bet!" or "I just want to watch"), then an animated race: five colored lanes from START to FINISH, little jockeys racing along while colored trails grow behind them, your horse marked with a 💵, and "You have $X riding on <horse> to win." Results list every horse's finishing place (🏆 for the winner) and "You Won!" / "You Lost!" with Continue.
-- The track is named after your city ("<city> Downs"). Five original horse names are drawn each visit with their own odds (the payout is about 86% fair, so the house keeps an edge). The winner is picked from those odds and the race is animated to match; each horse speeds up and slows down along the way. Winnings, mood and gambling addiction update when the race ends and a log line is written.
-- Web: `races.js`, `raceHtml`/`raceAnim` in `ui.js`, `test/race.js`. Swift: `Core/Races.swift`, `Views/RaceViews.swift` (TimelineView animation), `testHorseRaces` (22 tests pass). The SwiftUI layer still has not been compiled in Xcode.
-
-## v19 – Driving age prompt, craps table, how-to-play, fight betting locked (web v19 + Swift)
-
-- **Driving license prompt by country.** Every country now has its own minimum driving age (US/Canada/NZ 16, UK/Ireland/Australia/Argentina 17, most others 18) with a flavor note. The year you reach it without a license, the game asks "Time to Drive?" with Take the driving test / Maybe later (asked once; the test stays available in Licenses). The driving test, Licenses screen and Cars screens all use the country's age instead of a flat 16.
-- **Craps is a real table.** A felt layout with a wooden rail: the 4 5 SIX 8 NINE 10 boxes (an ON puck marks the point), Field, Come, Don't Pass Bar and Pass Line (tap one to choose your side; your chip sits on it), a dice tray with an OFF puck on the come-out roll, and white dice with real pips that tumble when rolled.
-- **How to play.** Each casino table shows a short plain-English explanation (blackjack, craps, roulette, slots) under its title.
-- **Fight Betting is locked** ("Locked · coming later") until it's built properly; the engine refuses it too.
-- No new menus were added: everything above lives inside existing screens and popups.
-- Web: `DRIVE` table + `drivePrompt` (`data.js`, `engine.js`), `crapsTable`/`dieHtml` (`ui.js`), `test/drive.js`. Swift: `Core/Driving.swift`, `DRIVE` in `world.json`, `RollingDie`/`DieView`/craps table in `RootView.swift`, `testDriveAgeAndFightLock` (21 tests pass). The SwiftUI layer still has not been compiled in Xcode.
-
-## v18 – Bet slider and a real roulette table (web v18 + Swift)
-
-- **Betting is a slider.** Instead of fixed chip buttons you drag a slider from the table minimum ($10) to all your cash, with a big live amount, Min / ¼ / ½ / All in shortcuts and a "Place bet" button. The slider is logarithmic so small bets stay easy to pick and amounts round to tidy numbers. Used by every table game.
-- **Roulette is a real wheel and table.** A proper European wheel (37 numbered pockets in the real order, red/black/green) with a ball that keeps circling the rim while you choose. The felt layout has 0, the 36 numbers in three rows, 1st/2nd/3rd 12 and 1–18, Even, red, black, Odd, 19–36; tap to place your chip, then press "Lock in bet". The wheel spins up, the ball slows down and drops into the winning pocket; the winning number lights up on the table when the result appears.
-- Web: `wheelSvg`/`rTable`/`roulAnim` in `ui.js` (requestAnimationFrame drives the wheel and ball), `test/roul.js`. Swift: `RouletteWheel` (Canvas + TimelineView), `RouletteSpin`, slider and table in `CasinoPopup`, `Game.betFromPos`/`rouletteOrder`, new test (20 tests pass). The SwiftUI layer still has not been compiled in Xcode.
-
-## v17 – Casino animations (web v17 + Swift)
-
-- **Casino tables are animated like a real table.** Blackjack cards fly in from the shoe one by one (you, dealer, you, dealer), hits and double-downs deal a new card, and the dealer's hole card flips over before the dealer draws. Craps dice tumble through faces before landing; roulette spins a wheel with a ball and reveals the number as it stops; slot reels spin and stop one after another. The table sits on green felt. The result message and buttons appear only after the animation ends so nothing is spoiled or double-clicked.
-- Web: card/dice/reel/wheel CSS animations in `shell.html`, `casinoHtml` tracks which cards are new (`round` counter), `test/caanim.js` captures mid-animation frames. Swift: `CasinoPopup` uses insertion transitions (`DealFX`, `FlipFX`) plus `Tumble` and `RouletteWheel` views; `CasinoSession` gains `round`/`rolls`. The SwiftUI layer still has not been compiled in Xcode.
-
-## v16 – Doctors menu, no energy, yearly limits, loans & credit (web v16 + Swift)
-
-- **Energy is gone.** You can do whatever you want, whenever you want. The energy bar, the Energy factor, the energy costs/tags, the "too tired" blocks and the dev "Refill energy" button are removed. "Take It Easy" now gives calm and a little mood (once a year).
-- **Yearly soft limits instead.** Because a year is one turn, activities now cap how often they can be done per year so nothing can be spammed: workouts, runs, martial arts, meditation, journaling and studying 2×; goOut, movies 2×; party, concert, salon, vacation, outdoor trips, volunteering 1×; hobbies 2×; fight training 2×; Study Harder and Work Harder 2×; driving 2×; each pet/person "Spend time"/"Play" once per person per year; each vehicle outing once a year. The limits reset on your birthday.
-- **Bigger Doctors menu** (modelled on the reference screenshots): Alternative Doctor (opens a submenu: Acupuncturist $120, Chiropractor $90, Colon Hydrotherapy $200, Homeopathic Doctor $80, each with its own funny/risky outcomes), Doctor, Donate Blood (16+, free, karma), Donate Plasma (18+, pays $40–70), Emergency Room ($1,500–$6,000, big health boost), Optometrist ($120), Psychiatrist ($250; "School Counselor" under 18), Specialist and Witch Doctor ($400, wild random outcomes). Each has a yearly limit.
-- **Loans & credit** (Activities → Loans, 18+). A credit score (300–850) built from age, on-time payment history, net worth, current debt vs. income, criminal record and missed payments. You can only borrow up to a limit that scales with income and net worth, multiplied by your credit score; under 560 the bank turns you down. Pick an amount and a term (1, 3, 5 or 10 years) from in-game dropdowns with a live quote (rate from ~6% for great credit to 35%, yearly payment, total repaid). Interest compounds and the yearly payment comes out of your finances; skip them (going broke) and you get a missed payment and lower credit. Pay a loan down half or in full any time from the Loans screen. Loans count against your net worth.
-- Web: new `loans.js`, Loans screen and borrow popup, `test/loan.js`. Swift: new `Core/Loans.swift` and `Core/Doctors.swift`, `LoansScreens.swift` (screen and borrow popup), optional new save fields (`loans`, `cred`, `yr.uses`, person `spent`/`played`, garage `used`) so older saves still load, `altdoc` group exported to `world.json`, new tests `testLoansAndCredit` and `testDoctorsAndYearlyLimits` (19 tests pass). The SwiftUI layer still has not been compiled in Xcode.
 
 ## [Unreleased] – Purchase popups and real car names as placeholders (web v8 + Swift)
 

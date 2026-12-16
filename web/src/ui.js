@@ -97,7 +97,13 @@ function renderMain(){const c=C();
 // ---------- Pages (full-screen menus) ----------
 const top=()=>ui.stack[ui.stack.length-1];
 function push(id,arg){if(LOCKED.has(id))return;ui.stack.push({id,arg});ui.out=null;ui.confirm=null;ui.menu=null;ui.why=null;renderMain();$("pgbody").scrollTop=0}
-function renderPage(){const pg=$("page");const t=top();if(!t){pg.hidden=true;return}pg.hidden=false;
+function pageAnim(pg,t){const key=t.id+"|"+(t.arg==null?"":t.arg),len=ui.stack.length,pk=ui.pgKey,pl=ui.pgLen||0;ui.pgKey=key;ui.pgLen=len;
+ if(pk===key&&pl===len)return;
+ const kind=!pl?"rise":len>pl?"fwd":len<pl?"back":"fwd";
+ pg.classList.remove("a-rise","a-fwd","a-back");void pg.offsetWidth;pg.classList.add("a-"+kind);
+ const b=$("pgbody");b.classList.remove("stg");void b.offsetWidth;b.classList.add("stg");
+ clearTimeout(ui.pgT);ui.pgT=setTimeout(()=>{pg.classList.remove("a-rise","a-fwd","a-back");b.classList.remove("stg")},900)}
+function renderPage(){const pg=$("page");const t=top();if(!t){pg.hidden=true;ui.pgKey=null;ui.pgLen=0;return}pg.hidden=false;pageAnim(pg,t);
  const S2=SCREENS[t.id];if(!S2){ui.stack=[];pg.hidden=true;return}
  const r=S2(t.arg);const root=ui.stack.length===1;
  $("pgh").innerHTML=headerHtml();
@@ -116,6 +122,8 @@ function modalBars(m){let h="";
  if(m.bars&&m.bars.length)h+=`<div class="mbars">${m.bars.map(b=>{const good=b.inv?b.d<0:b.d>0;return`<div class="mb"><span>${esc(b.l)}</span><div class="bar"><i style="width:${b.v}%;background:${good?"linear-gradient(90deg,#2FB36B,#5EE6A8)":"linear-gradient(90deg,#D4503A,#FF8068)"}"></i></div><b class="${good?"up":"dn"}">${signed(b.d)}</b></div>`}).join("")}</div>`;
  if(m.money)h+=`<div class="mmoney ${m.money>0?"up":"dn"}">${signedMoney(m.money)}</div>`;return h}
 function renderModal(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null,b=!m&&!p?ui.buy:null,pr=!m&&!p&&!b?ui.pro:null,ex=!m&&!p&&!b&&!pr?ui.exam:null,up=!m&&!p&&!b&&!pr&&!ex?ui.upg:null,ca=!m&&!p&&!b&&!pr&&!ex&&!up?ui.casino:null,ln=!m&&!p&&!b&&!pr&&!ex&&!up&&!ca?ui.loan:null,rc=!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln?ui.race:null;
+ if(ui.emi&&!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln&&!rc){const cs=Object.keys(COUNTRIES).filter(k=>k!==C().country);$("mdl").className="mdl ev ask buy";
+  $("mdl").innerHTML=`<button class="pclose" data-a="emiclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Travel</span></div><div class="ttl"><span class="evi">${svg("globe")}</span><h2 id="mdt">Emigrate</h2></div><p id="mdb">Move to another country today! Approval is not guaranteed. A golden passport skips the line.</p><div class="pform"><label>Pick your country</label>${dd("emc",cs.map(k=>[k,k]),ui.emi.country||cs[0])}</div><div class="opts"><button class="opt" data-a="emigo" data-x="gold">Golden Passport · $250,000</button><button class="opt" data-a="emigo" data-x="ask">Request Approval · $15,000</button></div>`;el.hidden=false;return}
  if(ln){const L=ln,am=loanAmounts();if(!am.includes(L.amt))L.amt=am[am.length-1]||500;const q=loanQuote(L.amt,L.yrs),sc=creditScore();$("mdl").className="mdl ev ask buy";
   $("mdl").innerHTML=`<button class="pclose" data-a="loanclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Bank</span></div><div class="ttl"><span class="evi">${svg("wallet")}</span><h2 id="mdt">Apply for a Loan</h2></div><p id="mdb">Credit score ${sc} (${creditWord(sc)}). You can borrow up to ${money(loanAvail())} right now.</p><div class="pform"><label>How much?</label>${dd("lnamt",am.map(x=>[x,money(x)]),L.amt)}<label>Repay over</label>${dd("lnterm",LOAN_TERMS.map(y=>[y,y+(y===1?" year":" years")]),L.yrs)}</div><div class="ptab"><div><b>Interest rate:</b> ${(q.rate*100).toFixed(1)}%</div><div><b>Yearly payment:</b> ${money(q.pay)}</div><div><b>Total repaid:</b> ${money(q.total)}</div></div><div class="opts"><button class="opt" data-a="loando">Take the loan</button></div>`;el.hidden=false;return}
  if(rc){$("mdl").className="mdl ev ask buy race";$("mdl").innerHTML=raceHtml(rc);el.hidden=false;raceAnim();return}
@@ -250,7 +258,7 @@ const SCREEN_ITEMS=[
  {key:"s:anything",t:"Try Anything",s:"Type any action and see what happens",icon:"spark",min:3,go:"anything",needsSample:true}];
 function activityItems(){const c=C(),L=[];
  for(const[k,g]of Object.entries(GRPS))if(c.age>=g.min&&!g.hidden)L.push({key:"g:"+k,t:g.t,s:g.s,icon:g.icon,go:"group|"+k,nav:true});
- for(const A of ACTS)if(A.grp===null&&!A.hidden&&c.age>=A.min)L.push({key:"a:"+A.id,t:A.t(c.age),s:A.s(c.age),icon:A.icon,act:A.id,e:A.e});
+ for(const A of ACTS)if(A.grp===null&&!A.hidden&&c.age>=A.min&&(!A.show||A.show()))L.push({key:"a:"+A.id,t:A.t(c.age),s:A.s(c.age),icon:A.icon,act:A.id,e:A.e});
  for(const s of SCREEN_ITEMS)if(c.age>=s.min&&!(s.needsSample&&ui.sample===null))L.push({key:s.key,t:s.t,s:s.s,icon:s.icon,go:s.go,nav:true});
  return L}
 function activityRow(it){const fav=S.fav.includes(it.key);
@@ -268,12 +276,13 @@ function activitiesScreen(){const c=C();
  if(favs.length)h+=sec("Favorites")+favs.map(activityRow).join("");
  h+=sec("All")+items.slice().sort((a,b)=>a.t.localeCompare(b.t)).map(activityRow).join("");
  return{title:"Activities",html:h,right}}
-function groupScreen(id){const c=C(),G=GRPS[id];if(!G)return{title:"Activities",html:""};let h="";
+function groupScreen(id){const c=C(),G=GRPS[id];if(!G)return{title:"Activities",html:""};let h="";ui._ph=0;
  for(const A of ACTS.filter(a=>a.grp===id)){
   if(A.link){if(c.age>=A.min)h+=li({a:"go",x:"group|"+A.link,nav:true,icon:A.icon,title:A.t(c.age),sub:A.s(c.age)});continue}
   if(A.rows){let rows=A.rows();if(id==="rehab")rows=rows.filter(r=>c.addict[r[0]]>=20);
    if(id==="rehab"&&!rows.length)h+=card(null,`<div class="muted">You're not struggling with any addiction right now. Good for you.</div>`);
    for(const[k,t,s]of rows){
+    if(A.bets&&GAMES[k]&&GAMES[k].prem&&!ui._ph){ui._ph=1;h+=sec("Premium Casino Games")}
     if(A.bets&&k==="fights"){h+=li({a:"noop",off:true,icon:A.icon,title:t,sub:"Locked · coming later",end:"🔒"});continue}
     if(A.bets&&GAMES[k]&&GAMES[k].table){h+=li({a:"casino",x:k,icon:A.icon,title:t,sub:"Take a seat at the table",tag:energyTag(A.e),nav:true});continue}
     if(A.bets){h+=li({a:"menu",x:k,icon:A.icon,title:t,sub:s,tag:energyTag(A.e)});if(ui.menu===k)h+=card(null,chips([["100","$100"],["1000","$1,000"],["10000","$10,000"],["all","Everything"]].map(([v,l])=>[`${A.id}|${k}|${v}`,l]),"bet")+ghost("cancel",null,"Cancel"));continue}
@@ -292,7 +301,7 @@ function lifestyleScreen(){const c=C(),h=c.habits;
 function crimeScreen(){const c=C();let s="";
  if(c.fugitive)s+=li({a:"surrender",icon:"lock",title:"Turn Yourself In",sub:"Stop running. You'll serve a shorter sentence.",tint:"y"});
  s+=card(null,`<div class="muted">Crime pays until it doesn't. Smarts help you avoid getting caught; a record makes the police look harder. Getting caught can mean fines, a trial and prison.</div>`);
- s+=CRIMES.map(K=>{const young=c.age<K.minAge;return li({a:"crime",x:K.id,icon:"mask2",title:K.name,sub:young?`Age ${K.minAge}+`:`Take ${money(K.take[0])}–${money(K.take[1])}`+(K.years[1]?` · up to ${K.years[1]} yrs`:" · fines"),tag:energyTag(K.years[1]>=4?20:10),tint:"y",off:young})}).join("");
+ s+=CRIMES.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(K=>{const young=c.age<K.minAge,nojob=K.needJob&&!c.job;return li({a:"crime",x:K.id,icon:"mask2",title:K.name,sub:young?`Age ${K.minAge}+`:nojob?"You need a job":K.needJob?"Steal from your employer":K.take[1]?`Take ${money(K.take[0])}–${money(K.take[1])}`+(K.years[1]?` · up to ${K.years[1]} yrs`:" · fines"):K.years[1]?`Up to ${K.years[1]} yrs`:"Harmless fun, mostly",tag:energyTag(K.years[1]>=4?20:10),tint:"y",off:young||nojob})}).join("");
  return{title:"Crime",html:s}}
 function relocateScreen(){const c=C();
  return{title:"Relocate",html:c.age<18?card(null,`<div class="muted">You can't move on your own yet.</div>`):card(null,`<div class="muted">Moving costs about $3,000. Friends back home will drift.</div>`+chips(CITIES.filter(x=>x!==c.city).map(x=>[x,x]),"city"))}}
@@ -520,6 +529,7 @@ const H={
  exclose:()=>{ui.exam=null;renderMain()},
  exans:x=>{const e=ui.exam;if(+x===e.qs[e.i].a)e.right++;e.i++;if(e.i<e.qs.length){renderMain();return}const r=runAct(e.act,e.right+"/"+e.qs.length);ui.exam=null;out(r)},
  closepro:()=>{ui.pro=null;renderMain()},
+ emiclose:()=>{ui.emi=null;renderMain()},emiopen:()=>{ui.emi={};renderMain()},emigo:x=>{const k=$("emc")?$("emc").value:null;ui.emi=null;out(emigrate(k,x==="gold"?"gold":"ask"));renderMain()},
  doprop:()=>{const id=ui.pro.id,r=+$("prg").value,v=$("pvn").value;const res=proposeTo(id,r,v);out(res)},
  view:x=>{readForm();ui.form.view=x;renderMain()},rerollform:()=>{ui.form=rollForm();renderMain()},
  born:()=>{readForm();const F=ui.form;newLife(F.first.trim(),F.last.trim(),F.gender,{country:F.country,city:F.city,wealth:F.wealth||null});ui.form=null;ui.setup=false;ui.stack=[];ui.out=null;ui.lastLogLen=-1;save();renderMain()},

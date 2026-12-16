@@ -80,7 +80,8 @@ const TRIPS={
  city:{name:"City break",cost:2500,mood:8,stress:15,learn:2,text:"You explored museums and side streets in a big city."},
  backpack:{name:"Backpacking trip",cost:3000,mood:12,stress:20,charm:2,risk:.06,text:"You backpacked across the countryside with nothing but a map."},
  ski:{name:"Ski trip",cost:4000,mood:10,stress:20,fitness:3,risk:.08,text:"You hit the slopes for a week."},
- cruise:{name:"Luxury cruise",cost:12000,mood:15,stress:35,text:"You sailed in luxury, eating far too many desserts."}};
+ cruise:{name:"Luxury cruise",cost:12000,mood:15,stress:35,text:"You sailed in luxury, eating far too many desserts."},
+ fantasy:{name:"Fantasy vacation",cost:40000,mood:25,stress:50,charm:3,text:"You lived out a storybook week: private islands, impossible sunsets and a butler named Edmund."}};
 
 const HOBBIES={
  music:{name:"Music",lines:["You practiced guitar until your fingers ached.","You learned a new song on the piano.","You jammed with some local musicians."],charm:1},
@@ -101,9 +102,15 @@ const CRIMES=[
  {id:"shoplift",charge:"shoplifting",name:"Shoplift",minAge:10,take:[10,300],catch:.25,years:[0,0],verbs:["shoplift headphones","pocket a bottle of perfume","swipe candy from the corner store"]},
  {id:"pickpocket",charge:"pickpocketing",name:"Pickpocket",minAge:12,take:[30,800],catch:.3,years:[0,1],verbs:["pickpocket a tourist","lift a wallet on the subway"]},
  {id:"burglary",charge:"burglary",name:"Burglary",minAge:14,take:[400,9000],catch:.35,years:[1,4],verbs:["break into a house","burglarize an empty office"]},
- {id:"cartheft",charge:"car theft",name:"Steal a car",minAge:16,take:[2000,18000],catch:.4,years:[2,5],verbs:["steal a parked car","hotwire a convertible"]},
+ {id:"cartheft",charge:"car theft",name:"Grand Theft Auto",minAge:16,take:[2000,18000],catch:.4,years:[2,5],verbs:["steal a parked car","hotwire a convertible"]},
  {id:"scam",charge:"fraud",name:"Run a scam",minAge:18,take:[1000,40000],catch:.3,years:[2,6],smartsHelps:true,verbs:["run a phone scam","sell fake investment shares"]},
- {id:"bank",charge:"bank robbery",name:"Rob a bank",minAge:18,take:[20000,300000],catch:.65,years:[8,20],verbs:["rob a bank"]}];
+ {id:"bank",charge:"bank robbery",name:"Bank Robbery",minAge:18,take:[20000,300000],catch:.65,years:[8,20],verbs:["rob a bank"]},
+ {id:"porch",charge:"mail theft",name:"Porch Pirate",minAge:12,take:[20,500],catch:.2,years:[0,0],verbs:["grab a package off a doorstep","swipe a delivery from a porch"]},
+ {id:"mischief",charge:"vandalism",name:"Mischief",minAge:6,take:[0,0],catch:.2,years:[0,0],verbs:["toilet-paper a neighbor's tree","spray paint a wall","prank call the whole street"]},
+ {id:"hack",charge:"computer crime",name:"Hack",minAge:14,take:[2000,90000],catch:.3,years:[2,8],smartsHelps:true,verbs:["break into a company's servers","hack a stranger's online account"]},
+ {id:"embezzle",charge:"embezzlement",name:"Embezzle",minAge:18,take:[0,0],catch:.3,years:[3,12],smartsHelps:true,needJob:true,verbs:["skim money from your employer's accounts"]},
+ {id:"hitman",charge:"contract killing",name:"Hitman",minAge:18,take:[30000,150000],catch:.5,years:[12,30],guilt:20,verbs:["take a contract job"]},
+ {id:"murder",charge:"murder",name:"Murder",minAge:16,take:[0,0],catch:.6,years:[15,40],guilt:40,verbs:["do something unforgivable"]}];
 
 const PETS={dog:{life:[10,15],cost:400},cat:{life:[12,18],cost:250},rabbit:{life:[7,11],cost:120},parrot:{life:[20,40],cost:600},hamster:{life:[2,3],cost:40}};
 

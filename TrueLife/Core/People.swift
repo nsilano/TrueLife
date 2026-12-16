@@ -86,6 +86,7 @@ extension Game {
             return NO("Pick a ring and a place first.")
         case "baby":
             if c.yr.baby { return NO("Give it a year.") }
+            if c.sterile == true && c.g == "male" && p.g != c.g { return NO("Your procedure means no kids with a partner.") }
             if ppl("child").count >= 6 { return NO("Your house is full!") }
             return act(0) {
                 c.yr.baby = true; let adopt = p.g == c.g

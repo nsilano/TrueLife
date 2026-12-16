@@ -1,6 +1,8 @@
 import SwiftUI
 
 extension Theme {
+    /// Popups spring up from slightly smaller instead of appearing instantly.
+    static let popupIn = AnyTransition.scale(scale: 0.9).combined(with: .opacity)
     static let blue = Color(hex: 0x0078D4)
     static let ember = Color(hex: 0xE63312)
     static let sky = Color(hex: 0x59C2FF)
@@ -99,10 +101,14 @@ struct StatBarRow: View {
 struct Page<Content: View>: View {
     var title: String
     @ViewBuilder var content: () -> Content
+    /// Rows ease in (fade and rise) when a screen opens instead of snapping into place.
+    @State private var shown = false
     var body: some View {
         ScrollView {
             LazyVStack(spacing: 8) { content() }.padding(.horizontal, 14).padding(.vertical, 10)
+                .opacity(shown ? 1 : 0).offset(y: shown ? 0 : 18)
         }
+        .onAppear { withAnimation(.easeOut(duration: 0.38)) { shown = true } }
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(Theme.panel, for: .navigationBar).toolbarBackground(.visible, for: .navigationBar)

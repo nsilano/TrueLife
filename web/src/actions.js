@@ -76,8 +76,6 @@ function party(){const c=C(),a=c.age;
  if(drinks&&ch(.1)){add("health",-3);return R("You partied way too hard. The hangover lasted two days.")}
  if(!partner()&&a>=15&&ch(.12+c.st.charm/400)){const p=mkPartner(null);c.people.push(p);return R(`You met ${p.first} at a party and started dating!`)}
  return R(pick(["You partied until sunrise.","You danced on a table at a house party.","You went to a rooftop party and watched the city lights."]))}
-function movies(){const c=C();if(c.age>=18&&c.money<20)return R("You can't afford a movie ticket.",false);if(c.age>=18)c.money-=15;
- add("mood",ri(2,4));calm(3);return R(pick(["You saw a blockbuster and loved every explosion.","You watched an indie film and pretended to understand it.","You cried at a romantic comedy."]))}
 function concert(){const c=C();if(c.money<80)return R("Concert tickets cost $80.",false);c.money-=80;add("mood",ri(5,8));glow(3);calm(5);
  return R(pick(["You screamed every lyric at a sold-out concert.","You saw your favorite band live and lost your voice.","You went to an outdoor music festival."]))}
 function volunteer(){const c=C();add("karma",ri(4,8));add("mood",ri(2,4));glow(2);if(ch(.3))add("charm",1);
@@ -167,7 +165,7 @@ function moveCity(city){const c=C();if(!(COUNTRIES[c.country]||CITIES).includes(
  glow(3);return R(`You packed up and moved to ${city}. Your friends back home will miss you.`)}
 
 // ----- Crime & justice -----
-function crime(id){const c=C(),K=CRIMES.find(x=>x.id===id);if(!K)return R("Pick a crime.",false);if(c.age<K.minAge)return R("You're too young for that.",false);
+function crime(id){const c=C(),K=CRIMES.find(x=>x.id===id);if(!K)return R("Pick a crime.",false);if(c.age<K.minAge)return R("You're too young for that.",false);if(K.needJob&&!c.job)return R("You need a job to steal from.",false);
  let pc=K.catch-(c.st.smarts-50)/(K.smartsHelps?250:500)+.04*c.record-(c.fit-50)/800;pc=Math.min(.85,Math.max(.08,pc));
  const verb=pick(K.verbs);add("karma",-6);
  if(ch(pc)){c.caught++;add("mood",-ri(5,10));add("stress",15);
@@ -178,6 +176,9 @@ function crime(id){const c=C(),K=CRIMES.find(x=>x.id===id);if(!K)return R("Pick 
   c.record++;
   if(K.years[1]===0||(K.years[0]===0&&c.record<=1)){const fine=ri(200,1500);c.money-=fine;return R(`You tried to ${verb} and got caught. You were fined ${money(fine)}.`)}
   startTrial(K.charge,K.years,`You tried to ${verb} and got arrested.`);return R(`You tried to ${verb} and got arrested.`)}
+ if(K.guilt){add("karma",-K.guilt);add("mood",-ri(10,20));add("stress",20)}
+ if(K.needJob){const t2=ri(Math.round(c.job.salary*.08),Math.round(c.job.salary*.6));c.money+=t2;add("mood",ri(0,3));return R(`You managed to ${verb} and got away with ${money(t2)}.`)}
+ if(!K.take[1]){add("mood",ri(1,4));return R(K.guilt?`You managed to ${verb}. Nobody has connected it to you. Yet.`:`You managed to ${verb} and got away with it.`)}
  const take=ri(K.take[0],K.take[1]);c.money+=take;add("mood",ri(0,3));
  return R(`You managed to ${verb} and got away with ${money(take)}.`)}
 function startTrial(crimeName,years,text){const c=C(),lawyer=Math.max(15000,tr(c.money*.1));
@@ -298,7 +299,7 @@ function interact2(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They
    const amt=Math.round((c.age<13?ri(5,40):c.age<18?ri(20,150):par?ri(200,2000):ri(20,250))*(par?W:1));c.money+=amt;closer(id,-3);return R(`You asked ${n} for money and got ${money(amt)}.`)});
  case"movein":return act(0,()=>{p.liveIn=true;closer(id,ri(4,8));glow(3);return R(`${n} moved in with you. You're splitting the rent now.`)});
  case"propose":return R("Pick a ring and a place first.",false);
- case"baby":if(c.yr.baby)return R("Give it a year.",false);if(ppl("child").length>=6)return R("Your house is full!",false);
+ case"baby":if(c.yr.baby)return R("Give it a year.",false);if(c.sterile&&c.g==="male"&&p.g!==c.g)return R("Your procedure means no kids with a partner.",false);if(ppl("child").length>=6)return R("Your house is full!",false);
   return act(0,()=>{c.yr.baby=true;const adopt=p.g===c.g;
    const fert=adopt?.6:Math.max(.1,.6-Math.max(0,Math.min(c.age,p.age)-35)*.04);
    if(!ch(fert))return R(adopt?`You and ${n} applied to adopt. Still waiting to be matched.`:`You and ${n} tried for a baby. No luck yet.`);
@@ -374,9 +375,10 @@ function applyAnything(res,action){const c=C(),before=clone(c);
  if(res.death&&c.age>0&&ch(.85))die(String(res.death).slice(0,60).toLowerCase());
  return{m:text+extra,ok:true,logged:true}}
 
-function emigrate(country){const c=C();if(!COUNTRIES[country])return R("Pick a country.",false);if(c.age<18)return R("You can't move abroad on your own yet.",false);if(country===c.country)return R("You already live there.",false);
- if(c.prison)return R("Not from in here.",false);if(c.record>0&&ch(.4))return R("Immigration officials reviewed your record and politely declined your visa application.",false);
- if(c.money<15000)return R("Emigrating costs about $15,000 for visas, flights and shipping.",false);if(homeInfo().kind==="own")return R("Sell your home first.",false);
- return act(0,()=>{c.money-=15000;const city=pick(COUNTRIES[country]);c.country=country;c.city=city;for(const p of ppl("friend"))p.close=clamp(p.close-30);for(const p of parents())p.close=clamp(p.close-10);
+function emigrate(country,mode){const c=C();const gold=mode==="gold",fee=gold?250000:15000;if(!COUNTRIES[country])return R("Pick a country.",false);if(c.age<18)return R("You can't move abroad on your own yet.",false);if(country===c.country)return R("You already live there.",false);
+ if(c.prison)return R("Not from in here.",false);if(homeInfo().kind==="own")return R("Sell your home first.",false);
+ if(c.money<fee)return R(gold?"A golden passport costs $250,000.":"Emigrating costs about $15,000 for visas, flights and shipping.",false);
+ if(!gold&&ch((c.record>0?.4:.1)-Math.min(.1,netWorth()/1e7)))return R("Immigration officials reviewed your application and politely declined it.",false);
+ return act(0,()=>{c.money-=fee;const city=pick(COUNTRIES[country]);c.country=country;c.city=city;for(const p of ppl("friend"))p.close=clamp(p.close-30);for(const p of parents())p.close=clamp(p.close-10);
   c.home={type:"studio",value:0,mortgage:0,pay:0};c.props=[];add("mood",ri(-4,8));add("stress",8);glow(3);
-  return R(`You emigrated to ${country} and settled in ${city}.`,true,{kicker:"New country",title:"Fresh start!",tone:"yes",body:`You packed your life into a few suitcases and moved to ${city}, ${country}.\n\nVisas, flights and shipping cost $15,000. Old friendships will fade.`,bars:[],money:-15000})})}
+  return R(`You emigrated to ${country} and settled in ${city}.`,true,{kicker:"New country",title:"Fresh start!",tone:"yes",body:`You packed your life into a few suitcases and moved to ${city}, ${country}.\n\n${gold?"Your golden passport cost $250,000 and skipped the paperwork.":"Visas, flights and shipping cost $15,000."} Old friendships will fade.`,bars:[],money:-fee})})}
