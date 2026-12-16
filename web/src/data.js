@@ -3,7 +3,8 @@ const MALE=["Aaron","Adrian","Ali","Andre","Ben","Caleb","Carlos","Dante","David
 const FEMALE=["Abby","Aisha","Alma","Amara","Ana","Bea","Chloe","Clara","Dana","Daria","Elena","Ella","Emma","Eva","Fatima","Gemma","Grace","Hana","Ivy","Jade","Julia","June","Kira","Layla","Lena","Lila","Lucia","Maya","Mei","Mia","Nadia","Nina","Nora","Olive","Paige","Priya","Quinn","Rosa","Ruby","Sara","Selin","Sofia","Tess","Uma","Vera","Wren","Yara","Yuki","Zara","Zoe"];
 const LAST=["Abbott","Alvarez","Ashby","Bauer","Bell","Brennan","Castillo","Chen","Cole","Dalton","Diaz","Ellison","Ferreira","Fischer","Flores","Garner","Grant","Hale","Hayes","Ito","Jensen","Kapoor","Kim","Larsen","Lowe","Marsh","Mendez","Moreau","Nakamura","Novak","Okafor","Ortiz","Park","Patel","Quinlan","Reyes","Rossi","Santos","Shaw","Silva","Sloane","Tanaka","Torres","Vance","Walsh","Webb","Whitlock","Yilmaz","Young","Zhou"];
 const CITIES=["Juniper Bay","Port Cassel","Brightwater","Ashford Hollow","New Harlow","Silvermere","Kestrel Point","Oakhaven","Lumen City","Fairhaven Heights","Stonebridge","Westmarch","Marigold Springs","Halcyon","Redfern","Willowmere","Copperton","North Elsby"];
-const MAJORS=["Business","Computer Science","Nursing","Education","Fine Arts","Engineering","Biology","Journalism","Law & Policy"];
+const MAJORS=["Accounting","Biology","Business","Chemistry","Computer Science","Criminal Justice","Economics","Education","Engineering","Fine Arts","Journalism","Law & Policy","Nursing","Psychology"];
+const SCI=["Biology","Chemistry","Nursing"];
 const PET_NAMES=["Biscuit","Pepper","Mochi","Juniper","Waffles","Scout","Clover","Bean","Ziggy","Olive","Noodle","Pip","Maple","Ranger","Tofu","Luna","Pickle","Echo"];
 const STATS=["health","mood","smarts","charm","energy"];
 const MINUS="−";
@@ -68,3 +69,56 @@ const CRIMES=[
  {id:"bank",charge:"bank robbery",name:"Rob a bank",minAge:18,take:[20000,300000],catch:.65,years:[8,20],verbs:["rob a bank"]}];
 
 const PETS={dog:{life:[10,15],cost:400},cat:{life:[12,18],cost:250},rabbit:{life:[7,11],cost:120},parrot:{life:[20,40],cost:600},hamster:{life:[2,3],cost:40}};
+
+
+// ---------- Education ----------
+const EDU_LEVEL={none:0,diploma:1,associate:2,bachelor:3,master:4};
+const EDU_NAME={none:"No diploma",diploma:"High school diploma",associate:"an associate degree",bachelor:"a bachelor's degree",master:"a master's degree"};
+// needs: {lvl, fields?}. level 4 = graduate or professional.
+const PROGRAMS={
+ community:{name:"Community College",sub:"Take some local classes",icon:"school",years:2,tuition:3500,level:2,degree:"associate",degName:"Associate degree",needs:{lvl:"diploma"},major:true,keepJob:true,minSmarts:0,schools:["Riverbend Community College","Northgate Community College","Lakeshore Community College"]},
+ university:{name:"University",sub:"Get a college degree",icon:"columns",years:4,tuition:9000,level:3,degree:"bachelor",degName:"Bachelor's degree",needs:{lvl:"diploma"},major:true,parents:true,minSmarts:35,schools:["Halloran University","Eastmere State University","Brightwater Institute"]},
+ grad:{name:"Graduate School",sub:"Go deeper in your field",icon:"cap",years:2,tuition:15000,level:4,degree:"master",degName:"Master's degree",needs:{lvl:"bachelor"},sameField:true,minSmarts:55,schools:["Halloran Graduate College","Eastmere Graduate School"]},
+ business:{name:"Business School",sub:"Study to be a business leader",icon:"chart",years:2,tuition:22000,level:4,degree:"mba",degName:"MBA",needs:{lvl:"bachelor"},minSmarts:60,keepJob:true,field:"Business",schools:["Whitlock School of Business","Kestrel Business Academy"]},
+ med:{name:"Medical School",sub:"Study to be a doctor",icon:"cross",years:4,tuition:32000,level:4,degree:"md",degName:"Medical degree",needs:{lvl:"bachelor",fields:SCI},minSmarts:78,field:"Medicine",schools:["Kestrel Medical College","Oakhaven School of Medicine"]},
+ dental:{name:"Dental School",sub:"Study to be a dentist",icon:"tooth",years:4,tuition:30000,level:4,degree:"dds",degName:"Dental degree",needs:{lvl:"bachelor",fields:SCI},minSmarts:72,field:"Dentistry",schools:["Westmarch Dental College"]},
+ law:{name:"Law School",sub:"Study to be a lawyer",icon:"scale",years:3,tuition:26000,level:4,degree:"jd",degName:"Law degree",needs:{lvl:"bachelor"},minSmarts:68,field:"Law",schools:["Stonebridge Law School","Halloran School of Law"]},
+ nursing:{name:"Nursing School",sub:"Study to be a nurse",icon:"heart",years:2,tuition:8000,level:2,degree:"rn",degName:"Nursing diploma",needs:{lvl:"diploma"},minSmarts:45,field:"Nursing",schools:["Mercy Valley Nursing College","Riverbend School of Nursing"]},
+ pharmacy:{name:"Pharmacy School",sub:"Study to be a pharmacist",icon:"pill",years:4,tuition:28000,level:4,degree:"pharmd",degName:"Pharmacy degree",needs:{lvl:"bachelor",fields:SCI},minSmarts:70,field:"Pharmacy",schools:["Copperton College of Pharmacy"]}};
+
+const LICENSES={driver:{name:"Driver's License",sub:"Drive a car"},law:{name:"Law License",sub:"Pass the bar exam to practice law"},medical:{name:"Medical License",sub:"Earned by finishing a medical residency"},pilot:{name:"Pilot's License",sub:"Fly planes"}};
+const SECTORS={
+ starter:{name:"Starter Jobs",sub:"Part-time and odd jobs",icon:"star"},
+ retail:{name:"Food & Retail",sub:"Kitchens, shops and service",icon:"bag"},
+ trades:{name:"Trades & Transport",sub:"Hands-on work",icon:"wrench"},
+ office:{name:"Office & Sales",sub:"Desks, phones and deals",icon:"doc"},
+ finance:{name:"Finance",sub:"Banks, books and markets",icon:"chart"},
+ tech:{name:"Technology",sub:"Code, networks and data",icon:"bolt"},
+ medical:{name:"Medical",sub:"Hospitals and clinics",icon:"cross"},
+ legal:{name:"Legal",sub:"Law firms and courts",icon:"scale"},
+ education:{name:"Education",sub:"Schools and campuses",icon:"book"},
+ public:{name:"Public Service",sub:"Protect and serve",icon:"shield"},
+ arts:{name:"Arts & Media",sub:"Create, perform, report",icon:"music"}};
+const EMP={
+ hospital:["Apex Hospital","Mercy Valley Medical Center","St. Linden Hospital"],clinic:["Brightwater Family Clinic","Willowmere Health Center"],
+ lawfirm:["Dalton & Shaw LLP","Marsh Lowe Attorneys","Quinlan Legal Group"],court:["County Courthouse","District Court"],
+ bank:["First Harbor Bank","Silvermere Savings","Copperton Trust"],corporate:["Novak Industries","Brennan & Cole","Larsen Global"],
+ tech:["Lumen Labs","Kestrel Software","Halcyon Systems"],school:["Oakhaven Public Schools","Stonebridge Academy","Redfern Elementary"],
+ campus:["Halloran University","Eastmere State"],police:["City Police Department","County Sheriff"],fire:["City Fire Department"],
+ restaurant:["Marigold Diner","The Copper Spoon","Juniper Grill","Fairhaven Bistro"],store:["Corner Mart","Ashford Outfitters","Westmarch Market"],
+ shop:["Hale Auto Works","Silva Plumbing","Nakamura Electric","Reyes Construction"],freight:["Port Cassel Freight","North Elsby Logistics"],
+ media:["The Evening Courier","Lumen City Gazette","Brightwater Studios"],gov:["City Hall","County Services","State Parks Office"],
+ airline:["Skyward Air","Meridian Airlines"],office:["Vance & Ito Partners","Moreau Group","Patel Associates"],home:["a local family","a neighbor"],
+ realty:["Larkspur Realty","Stonebridge Homes"],military:["the Armed Forces"],gym:["Pulse Fitness","IronWorks Gym"],studio:["Kinetic Design Studio","Pixel & Pine"]};
+const REJECT={
+ generic:["{emp} read your résumé twice, asked if it was a prank, and called in coworkers to see.","{emp} sent your application back with a sticky note that just said \"Cute.\"","Someone at {emp} used your résumé to prop up a wobbly table.","The recruiter at {emp} looked at your qualifications, looked at the job, and slowly closed the door.","{emp} said they'd keep your résumé on file. By \"file,\" they meant the shredder."],
+ medical:["The staff at {emp} asked security to walk you out and politely stop pretending to be a doctor.","{emp} got a good laugh. Then they asked you not to touch anything.","The head of the department at {emp} asked if you'd ever seen a textbook, or just a TV show."],
+ legal:["The partners at {emp} laughed so hard they had to take a recess.","{emp} told you that practicing law without a degree is called a crime, and they'd rather not be witnesses.","A clerk at {emp} slid your résumé across the table and said, \"Objection. Sustained.\""],
+ finance:["{emp}'s hiring panel asked you to explain compound interest, then asked you to leave.","{emp} said your résumé had fewer assets than a lemonade stand."],
+ safety:["{emp} watched you try the entry test and quietly stopped timing.","The captain at {emp} told you to come back after a few more miles of running."],
+ exp:["{emp} said they wanted someone with actual experience. You could hear them chuckling through the door.","The manager at {emp} asked how many years you'd done this. You said none. They said, \"Exactly.\""],
+ record:["The background check at {emp} came back, and a guard stood in the doorway to make sure you left.","{emp}'s HR office read your record out loud. It took a while."],
+ soft:["{emp} went with someone else.","{emp} liked you, but they liked another candidate more.","{emp} said they'd call you. They didn't.","You made it to the final round at {emp} and then they ghosted you."]};
+const ADMIT_NO={
+ generic:["The admissions office at {emp} read your application aloud at a staff party.","{emp} sent a rejection letter that was somehow longer than your application.","A dean at {emp} used your application as a coaster."],
+ soft:["{emp} said the other applicants were just a little stronger this year.","{emp} put you on the waitlist. It was a very long waitlist.","{emp} said maybe next year."]};

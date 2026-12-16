@@ -1,10 +1,10 @@
 // ---------- Save ----------
 const SAVE_KEY="truelife.save.v2",OLD_KEY="truelife.save.v1";
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.c&&s.v===2){S=s;S.c.why=S.c.why||factors();return s}}catch(e){}
+function load(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.c&&s.v===2){S=s;normalize(s);S.c.why=S.c.why||factors();return s}}catch(e){}
  try{const s=JSON.parse(localStorage.getItem(OLD_KEY));if(s&&s.c)return migrate(s)}catch(e){}return null}
 
-// ---------- UI ----------
+// ---------- Icons & small components ----------
 const $=id=>document.getElementById(id);
 const ICONS={
  run:'<circle cx="14" cy="4.5" r="2"/><path d="M8 21l3-6 3 2v5M6 12l3-4 4 1 2 4 3 1M11 15l-1-4"/>',
@@ -40,7 +40,20 @@ const ICONS={
  home:'<path d="M3 11l9-7 9 7v9H3z"/><path d="M10 20v-6h4v6"/>',
  mask2:'<path d="M3 9c3-2 15-2 18 0-1 5-4 7-6 7-1.5 0-2-1-3-1s-1.5 1-3 1c-2 0-5-2-6-7z"/><path d="M7 11h3M14 11h3"/>',
  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
- spark:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>'};
+ spark:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>',
+ school:'<path d="M3 10l9-5 9 5M5 10v8h14v-8M9 18v-5h6v5"/>',
+ columns:'<path d="M3 9l9-5 9 5zM6 10v8M10 10v8M14 10v8M18 10v8M3 20h18"/>',
+ cap:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ tooth:'<path d="M7 4c-3 0-4 3-3 6s1 6 2 9c.5 1.5 2 1 2.5-1l1-4c.3-1 1.7-1 2 0l1 4c.5 2 2 2.5 2.5 1 1-3 1-6 2-9s0-6-3-6c-2 0-2.5 1-5 1s-3-1-5-1z"/>',
+ scale:'<path d="M12 4v16M6 20h12M4 8h16M6 8l-3 7a3 3 0 0 0 6 0zM18 8l-3 7a3 3 0 0 0 6 0z"/>',
+ pill:'<rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-35 12 12)"/><path d="M9 8l6 8"/>',
+ wrench:'<path d="M14 6a4 4 0 0 0 5 5l-9 9a2.5 2.5 0 0 1-3.5-3.5l9-9a4 4 0 0 0-1.5-1.5z"/>',
+ shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+ scissors:'<circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5L20 18M8 15.5L20 6"/>',
+ wallet:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14h2"/>',
+ id:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-2 5.5-2 6 0M14 10h4M14 13h3"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]||ICONS.spark}</svg>`;
 const barColor=v=>v>=50?"var(--green)":v>=25?"var(--yellow)":"var(--coral)";
 const barColorInv=v=>v<=40?"var(--green)":v<=65?"var(--yellow)":"var(--coral)";
@@ -48,17 +61,27 @@ const statRow=(l,v,o={})=>`<${o.a?`button data-a="${o.a}" data-x="${esc(o.x)}"`:
 const avatar=(ini,size,color)=>`<div class="av" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.38)}px;background:${color||"var(--coral)"}">${esc(ini)}</div>`;
 const relColor={mother:"#6C8CFF",father:"#6C8CFF",sibling:"#4FB5C8",partner:"#FF6FA5",spouse:"#FF6FA5",child:"#FFC857",friend:"#58C98B",pet:"#B48CFF"};
 const il=(l,v,col)=>`<div class="il"><span>${esc(l)}</span><b${col?` style="color:${col}"`:""}>${esc(v)}</b></div>`;
-function row(o){return`<button class="row" data-a="${o.a}"${o.x!=null?` data-x="${esc(o.x)}"`:""}${o.off?" disabled":""}><span class="ic ${o.tint||""}">${svg(o.icon)}</span><span class="tx"><b>${esc(o.title)}</b>${o.sub?`<span>${esc(o.sub)}</span>`:""}</span>${o.tag?`<span class="tag">${esc(o.tag)}</span>`:""}</button>`}
 const card=(title,inner)=>`<div class="card">${title?`<h4>${esc(title)}</h4>`:""}${inner}</div>`;
 const energyTag=n=>n?`${MINUS}${n} energy`:null;
 const chips=(items,a,on)=>`<div class="chips">${items.map(([v,l])=>`<button class="chip${on===v?" on":""}" data-a="${a}" data-x="${esc(v)}">${esc(l)}</button>`).join("")}</div>`;
+const ghost=(a,x,t)=>`<button class="ghost" style="align-self:flex-start;padding-left:0" data-a="${a}"${x!=null?` data-x="${esc(x)}"`:""}>${esc(t)}</button>`;
+const sec=t=>`<div class="sec">${esc(t)}</div>`;
+// Menu row. nav rows open another screen (›); action rows do something right away (•••).
+function li(o){return`<button class="li" data-a="${o.a}" data-x="${esc(o.x??"")}"${o.off?" disabled":""}><span class="ic ${o.tint||""}">${svg(o.icon)}</span><span class="tx"><b>${esc(o.title)}</b>${o.sub?`<span class="${o.warn?"w":""}">${esc(o.sub)}</span>`:""}${o.bar!=null?`<span class="mb"><i style="width:${o.bar}%;background:${barColor(o.bar)}"></i></span>`:""}</span>${o.tag?`<span class="tag">${esc(o.tag)}</span>`:""}<span class="end${o.nav?"":" dots"}">${esc(o.end??(o.nav?"›":"•••"))}</span></button>`}
+const confirmBox=(key,q,yes)=>ui.confirm===key?`<div class="confirm"><b>${esc(q)}</b><div><button data-a="cancel">Cancel</button><button class="d" data-a="yes" data-x="${key}">${esc(yes)}</button></div></div>`:"";
 const STAT_LABEL={health:"Health",mood:"Mood",smarts:"Smarts",charm:"Charm",energy:"Energy",fitness:"Fitness",stress:"Stress"};
 const statVal=k=>k==="fitness"?C().fit:k==="stress"?C().stress:C().st[k];
+const EMP_LABEL={hospital:"Hospital",clinic:"Clinic",lawfirm:"Law Firm",court:"Court",bank:"Bank",corporate:"Corporate",tech:"Tech Company",school:"School",campus:"University",police:"Police",fire:"Fire Dept.",restaurant:"Restaurant",store:"Store",shop:"Trade Shop",freight:"Freight",media:"Media",gov:"Government",airline:"Airline",office:"Office",home:"Neighborhood",realty:"Realty",military:"Military",gym:"Gym",studio:"Studio"};
+const money0=v=>money(Math.round(v));
 
-let ui={tab:null,person:null,confirm:null,out:null,menu:null,cat:"body",why:null,setup:false,gender:null,lastLogLen:-1,busy:false,sample:undefined,draft:""};
+let ui={stack:[],confirm:null,out:null,menu:null,modal:null,favEdit:false,why:null,setup:false,gender:null,lastLogLen:-1,busy:false,sample:undefined,draft:""};
 
+// ---------- Main screen ----------
+function headerHtml(clickable){const c=C();
+ return`${avatar(initials(c.first,c.last),54)}<div class="hn"><b>${esc(c.first+" "+c.last)}</b><span>Age ${c.age} · ${esc(occupation())}${c.fugitive?" · Wanted":""}</span></div><div class="bank"><b class="${c.money<0?"neg":""}">${moneyShort(c.money)}</b><span>${esc(wealthTier())}</span></div>`}
 function renderMain(){const c=C();
- $("hdr").innerHTML=`${avatar(initials(c.first,c.last),54)}<div class="hn"><b>${esc(c.first+" "+c.last)}</b><span>${esc(occupation())} · Age ${c.age}${c.fugitive?" · Wanted":""}</span></div><div class="bank"><b class="${c.money<0?"neg":""}">${moneyShort(c.money)}</b><span>Bank</span></div>`;
+ if(c.prison&&top()&&["crime","jobs","sector","group","relocate","lifestyle","properties"].includes(top().id))ui.stack=[];
+ $("hdr").innerHTML=headerHtml();
  const L=S.log.length+S.log.reduce((s,y)=>s+y.e.length,0);
  if(L!==ui.lastLogLen){
   $("log").innerHTML=S.log.map(y=>`<div class="yr"><h3>Age ${y.age}</h3>${y.e.map(e=>`<p class="en">${esc(e[0])}${e[1]?`<small>${esc(e[1])}</small>`:""}</p>`).join("")}</div>`).join("");
@@ -67,150 +90,220 @@ function renderMain(){const c=C();
  $("age").disabled=!c.alive||!!S.pending||ui.setup||ui.busy;
  const p=S.pending;$("choice").hidden=!p;
  if(p)$("chb").innerHTML=`<div class="ag">Age ${c.age}${p.kind==="trial"?" · Court":""}</div><p>${esc(p.text)}</p>${p.choices.map(o=>`<button class="opt" data-a="choose" data-x="${o.i}"${o.ok?"":" disabled"}>${esc(o.text)}<span>${o.ok?"›":""}</span></button>`).join("")}`;
- renderSheet();renderCover()}
+ renderPage();renderModal();renderCover()}
 
-function renderSheet(){const sh=$("sheet");if(!ui.tab){sh.hidden=true;return}sh.hidden=false;
- const names={me:"Me",work:C().prison?"Prison":"Work",people:"People",do:"Do"};
- let title=names[ui.tab];if(ui.tab==="people"&&ui.person){const p=person(ui.person);title=p?p.first:"People"}
- $("sht").textContent=title;
+// ---------- Pages (full-screen menus) ----------
+const top=()=>ui.stack[ui.stack.length-1];
+function push(id,arg){ui.stack.push({id,arg});ui.out=null;ui.confirm=null;ui.menu=null;ui.why=null;renderMain();$("pgbody").scrollTop=0}
+function renderPage(){const pg=$("page");const t=top();if(!t){pg.hidden=true;return}pg.hidden=false;
+ const S2=SCREENS[t.id];if(!S2){ui.stack=[];pg.hidden=true;return}
+ const r=S2(t.arg);const root=ui.stack.length===1;
+ $("pgh").innerHTML=headerHtml();
+ $("pgb").innerHTML=root?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+ $("pgb").setAttribute("aria-label",root?"Close":"Back");
+ $("pgtitle").textContent=r.title;$("pgr").innerHTML=r.right||"";
  const banner=ui.out?`<div class="banner ${ui.out.ok?"":"no"}"><i></i><span>${esc(ui.out.m)}</span></div>`:"";
- $("shb").innerHTML=banner+({me:meTab,work:workTab,people:ui.person?personView:peopleTab,do:doTab})[ui.tab]()}
-function confirmBox(key,q,yes){return ui.confirm===key?`<div class="confirm"><b>${esc(q)}</b><div><button data-a="cancel">Cancel</button><button class="d" data-a="yes" data-x="${key}">${esc(yes)}</button></div></div>`:""}
+ const keep=$("pgbody").scrollTop;$("pgbody").innerHTML=banner+r.html;$("pgbody").scrollTop=keep}
+function renderModal(){const m=ui.modal,el=$("modal");el.hidden=!m;if(!m)return;
+ $("mdl").className="mdl "+(m.tone||"");$("mdt").textContent=m.title;$("mdb").innerHTML=esc(m.body).replace(/\n/g,"<br>")}
 
 // ----- Me -----
 function whyList(k){const c=C(),w=c.why||factors(),F=w.F[k]||[],T=w.T[k];
- const now=statVal(k),inv=k==="stress";
- const dir=now<T-2?(inv?"rising":"rising"):now>T+2?"falling":"steady";
- return`<div class="why">${F.map(([l,v])=>`<div class="il"><span>${esc(l)}</span><b style="color:${v===0?"var(--mut)":(v>0)!==inv?"var(--green)":"var(--coral)"}">${k==="energy"||F[0][0]===l?v:signed(v)}</b></div>`).join("")}
+ const now=statVal(k),inv=k==="stress";const dir=now<T-2?"rising":now>T+2?"falling":"steady";
+ return`<div class="why">${F.map(([l,v],i)=>`<div class="il"><span>${esc(l)}</span><b style="color:${v===0?"var(--mut)":(v>0)!==inv?"var(--green)":"var(--coral)"}">${i===0?v:signed(v)}</b></div>`).join("")}
  <div class="il" style="border-top:1px solid var(--div);padding-top:4px"><span>Heading toward</span><b>${T}</b></div>
  <div class="muted" style="font-size:13px">${k==="energy"?"Energy resets to this each birthday. It's what you can spend on activities.":`Now ${now}, ${dir}. Each year your ${STAT_LABEL[k].toLowerCase()} moves partway toward this number, so change the causes to change the stat.`}</div></div>`}
-function meTab(){const c=C(),h=c.habits;
- const statsCard=card("Stats · tap for the why",["health","mood","smarts","charm","energy","fitness","stress"].map(k=>statRow(STAT_LABEL[k],statVal(k),{a:"why",x:k,inv:k==="stress"})+(ui.why===k?whyList(k):"")).join("")
-  +statRow("Karma",c.karma));
- const life=card("Life",il("Occupation",occupation())+(c.job?il("Salary",money(c.job.salary)+"/yr"):"")+(c.retired&&c.pension?il("Pension",money(c.pension)+"/yr"):"")
-   +il("Education",eduSummary())+il("Relationship",partner()?`${relLabel(partner())}: ${partner().first}`:"Single")+il("Home",homeInfo().name+(c.home.type!=="parents"&&c.home.type!=="homeless"?"":""))+il("City",c.city)
+function meScreen(){const c=C(),h=c.habits;
+ const statsCard=card("Stats · tap for the why",["health","mood","smarts","charm","energy","fitness","stress"].map(k=>statRow(STAT_LABEL[k],statVal(k),{a:"why",x:k,inv:k==="stress"})+(ui.why===k?whyList(k):"")).join("")+statRow("Karma",c.karma));
+ const lic=[c.license&&"Driver's",c.lic.law&&"Law",c.lic.medical&&"Medical",c.lic.pilot&&"Pilot's"].filter(Boolean);
+ const life=card("Life",il("Occupation",occupation())+(c.job?il("Employer",c.job.emp||"—")+il("Salary",money(c.job.salary)+"/yr"):"")+(c.retired&&c.pension?il("Pension",money(c.pension)+"/yr"):"")
+   +il("Education",eduSummary())+(lic.length?il("Licenses",lic.join(", ")):"")+il("Relationship",partner()?`${relLabel(partner())}: ${partner().first}`:"Single")+il("Home",homeInfo().name)+il("City",c.city)
    +il("Family background",{poor:"Poor",middle:"Middle class",rich:"Wealthy"}[c.wealth])
    +(c.record?il("Criminal record",`${c.record} offense${c.record===1?"":"s"}`,"var(--coral)"):"")+(c.fugitive?il("Status","Fugitive","var(--coral)"):""));
- const f=c.finance;
- const assets=card("Money",il("Cash",money(c.money),c.money<0?"var(--coral)":"var(--green)")+(c.invest?il("Investments",money(c.invest)):"")
-   +(homeInfo().kind==="own"?il(homeInfo().name,money(c.home.value))+(c.home.mortgage?il("Mortgage owed",MINUS+money(c.home.mortgage),"var(--coral)"):""):"")
-   +(c.car?il(CARS[c.car.id].name,money(c.car.value)):"")+`<hr>`+il("Net worth",money(netWorth()),netWorth()<0?"var(--coral)":"var(--green)")
-   +(f&&(f.inc.length||f.exp.length)?`<details><summary class="muted">Last year: ${signedMoney(f.gross-f.spent)}</summary><div class="why">${f.inc.map(([l,v])=>il(l,"+"+money(v),"var(--green)")).join("")}${f.exp.map(([l,v])=>il(l,MINUS+money(v),"var(--coral)")).join("")}${f.ret?il("Investment returns",signedMoney(f.ret)):""}</div></details>`:""));
- const lifestyle=c.age>=12?card("Lifestyle",il("Diet",DIETS[h.diet].name)+il("Exercise",EXERCISE[h.exercise].name)+il("Sleep",SLEEP[h.sleep].name)+il("Smoking",h.smoke?"Smoker":c.smokeYears?"Quit":"Never",h.smoke?"var(--coral)":null)+il("Drinking",DRINK[h.drink].name,h.drink==="heavy"?"var(--coral)":null)+`<button class="ghost" style="align-self:flex-start;padding-left:0" data-a="goLifestyle">Change lifestyle ›</button>`):"";
- const add=Object.entries(c.addict).filter(([,v])=>v>=15);
- const addict=add.length?card("Addictions",add.map(([k,v])=>statRow({nicotine:"Nicotine",alcohol:"Alcohol",gambling:"Gambling"}[k],v,{inv:true})).join("")+`<div class="muted" style="font-size:13px">High addiction makes quitting harder and can pull you back in.</div>`):"";
+ const lifestyle=c.age>=12?card("Lifestyle",il("Diet",DIETS[h.diet].name)+il("Exercise",EXERCISE[h.exercise].name)+il("Sleep",SLEEP[h.sleep].name)+il("Smoking",h.smoke?"Smoker":c.smokeYears?"Quit":"Never",h.smoke?"var(--coral)":null)+il("Drinking",DRINK[h.drink].name,h.drink==="heavy"?"var(--coral)":null)+ghost("go","lifestyle","Change lifestyle ›")):"";
+ const ad=Object.entries(c.addict).filter(([,v])=>v>=15);
+ const addict=ad.length?card("Addictions",ad.map(([k,v])=>statRow({nicotine:"Nicotine",alcohol:"Alcohol",gambling:"Gambling"}[k],v,{inv:true})).join("")+`<div class="muted" style="font-size:13px">High addiction makes quitting harder and can pull you back in.</div>`):"";
  const sk=Object.entries(c.skills).filter(([,v])=>v>0);
  const skills=sk.length?card("Skills",sk.map(([k,v])=>statRow(HOBBIES[k].name,v)).join("")):"";
  const health=card("Health",c.conds.length?c.conds.map(id=>{const k=CONDS[id];return`<div class="il"><b style="color:${k.h>=5?"var(--coral)":"var(--yellow)"}">${esc(k.name)}</b><span>${k.h?`${MINUS}${k.h*4} health target`:"mood"}</span></div>`}).join("")+`<div class="muted">A doctor can treat some conditions. Lifestyle changes help others.</div>`:`<div class="muted">No health conditions.</div>`);
- return card(null,`<div style="display:flex;gap:14px;align-items:center">${avatar(initials(c.first,c.last),64)}<div><div class="big">${esc(c.first+" "+c.last)}</div><div class="muted">${c.g==="male"?"Male":"Female"} · Age ${c.age}</div><div class="muted">Born in ${esc(c.born||c.city)}</div></div></div>`)
-  +statsCard+life+assets+lifestyle+health+addict+skills
-  +(confirmBox("restart","Abandon this life and start over?","Start over")||`<button class="ghost" data-a="ask" data-x="restart">Start a New Life</button>`)}
+ return{title:"Me",html:card(null,`<div style="display:flex;gap:14px;align-items:center">${avatar(initials(c.first,c.last),64)}<div><div class="big">${esc(c.first+" "+c.last)}</div><div class="muted">${c.g==="male"?"Male":"Female"} · Age ${c.age}</div><div class="muted">Born in ${esc(c.born||c.city)}</div></div></div>`)
+  +statsCard+life+lifestyle+health+addict+skills
+  +(confirmBox("restart","Abandon this life and start over?","Start over")||`<button class="ghost" data-a="ask" data-x="restart">Start a New Life</button>`)}}
 
-// ----- Do -----
-const CATS=[["body","Body"],["mind","Mind"],["fun","Fun"],["life","Lifestyle"],["money","Money"],["crime","Crime"],["any","Anything"]];
-function doTab(){const c=C();
+// ----- Work -----
+function workScreen(){const c=C();let h="";
+ if(c.prison){const p=c.prison;return{title:"Prison",html:card("Prison",`<div class="big">Inmate</div>`+il("Crime",p.crime)+il("Sentence",`${p.total} years`)+il("Served",`${p.served} years`)+il("Left",`${p.left} years`)+statRow("Behavior",p.behave)+`<div class="muted">Prison activities are in the Activities tab.</div>`)}}
+ if(c.age<5)h+=card(null,`<div class="muted">You're too young for school or work. Enjoy naptime.</div>`);
+ if(c.job){const j=c.job;
+  h+=card("Your job",`<div class="big">${esc(jobTitle(j))}</div>${j.emp?`<div class="muted">${esc(j.emp)}</div>`:""}${il("Salary",money(j.salary)+"/yr","var(--green)")}${il("Years here",String(j.years))}${statRow("Perform.",j.perf)}`)
+   +li({a:"harder",icon:"bolt",title:"Work Harder",sub:"Boost performance. Adds stress.",tag:energyTag(15)})
+   +li({a:"promo",icon:"up",title:"Ask for a Promotion",sub:canPromote(j)?"Once a year. Better odds with high performance.":"You're at the top of this ladder.",off:!canPromote(j)||j.asked})
+   +(confirmBox("quit","Quit your job?","Quit")||li({a:"ask",x:"quit",icon:"exit",title:"Quit",tint:"m"}))}
+ else if(c.retired)h+=card("Retired",`<div>${c.pension?`Your pension pays ${money(c.pension)} a year.`:"You're enjoying retirement."}</div>`);
+ if(c.age>=55&&!c.retired)h+=li({a:"retire",icon:"sun",title:"Retire",sub:c.job?"Pension: 40% of your salary":"Stop looking for work"});
+ if(c.age>=13&&!c.retired)h+=li({a:"go",x:"jobs",nav:true,icon:"wallet",title:"Jobs",sub:c.job?"Look for a different job":"Find work"});
+ h+=li({a:"go",x:"education",nav:true,icon:"cap",title:"Education",sub:eduSummary()});
+ return{title:"Occupation",html:h}}
+function reqList(L){return`<div class="reqs">${L.map(r=>`<div class="rq ${r.ok?"ok":r.soft?"soft":"no"}"><i>${r.ok?"✓":r.soft?"~":"✗"}</i><span>${esc(r.t)}</span></div>`).join("")}</div>`}
+function jobRow(j){const L=jobReqs(j),miss=L.filter(r=>r.hard&&!r.ok),stop=jobStop(j);
+ const sub=stop||(miss.length?"Needs: "+miss.map(r=>r.t.toLowerCase()).join(", "):L.some(r=>!r.ok)?"Long shot: "+L.filter(r=>!r.ok).map(r=>r.t).join(", "):"You qualify");
+ return li({a:"apply",x:j.id,icon:j.partTime?"star":SECTORS[j.sector].icon,title:j.titles[0],sub:`${EMP_LABEL[j.emp]||"Company"} · ${sub}`,warn:!!(stop||miss.length),end:moneyShort(j.salary)+(j.partTime?"/yr":"/yr"),tint:miss.length||stop?"m":""})}
+function jobsScreen(){const js=listings();
+ return{title:"Jobs",html:sec("Open positions")+(js.length?js.map(jobRow).join(""):card(null,`<div class="muted">No openings right now. Check back next year.</div>`))
+  +sec("Browse careers")+Object.entries(SECTORS).filter(([k])=>careersIn(k).length).map(([k,v])=>li({a:"go",x:"sector|"+k,nav:true,icon:v.icon,title:v.name,sub:v.sub})).join("")
+  +card(null,`<div class="muted" style="font-size:13px">Tap any job to apply. Some need degrees, licenses or experience. You can apply anyway, but expect to be laughed at. A record, homelessness or heavy drinking also hurt your chances.</div>`)}}
+function sectorScreen(k){return{title:SECTORS[k].name,html:careersIn(k).map(jobRow).join("")+card(null,`<div class="muted" style="font-size:13px">Better jobs in this field start with the right education. Check Education from the Occupation screen.</div>`)}}
+function studyActions(){return li({a:"studyHard",icon:"pencil",title:"Study Hard",sub:"Raise your grades. Adds some stress.",tag:energyTag(15)})+li({a:"skip",icon:"exit",title:"Skip Class",sub:"Fun now, worse grades later",tint:"y"})}
+function educationScreen(){const c=C(),e=c.ed;let h="";
+ if(inSchool()){h+=card("School",`<div class="big">${STAGE[e.stage]}</div>${statRow("Grades",e.grades)}`)+studyActions();
+  if(c.age>=16)h+=confirmBox("dropout","Drop out of school?","Drop out")||li({a:"ask",x:"dropout",icon:"x",title:"Drop Out",sub:"Leave high school without a diploma",tint:"m"})}
+ if(inCollege()){const P=PROGRAMS[e.program||"university"];
+  h+=card("Enrolled",`<div class="big">${esc(P.name)}</div><div class="muted">${esc(e.school||"")}${e.major?" · "+esc(e.major):""}</div>${il("Progress",`Year ${e.year+1} of ${e.years||4}`)}${il("Tuition",money(P.tuition)+"/yr")}${statRow("Grades",e.grades)}`)+studyActions()
+   +(confirmBox("dropout","Drop out of school?","Drop out")||li({a:"ask",x:"dropout",icon:"x",title:"Drop Out",sub:"Leave without a degree",tint:"m"}))}
+ const cred=[...e.degrees.map(degLabel)];if(e.diploma)cred.unshift("High school diploma");
+ h+=card("Your education",cred.length?cred.map(x=>`<div>${esc(x)}</div>`).join(""):`<div class="muted">${c.age<5?"Not in school yet.":"No diplomas or degrees yet."}</div>`)
+  +(c.loan>0?card("Student loans",il("Balance",money(c.loan),"var(--coral)")+ghost("go","finances","Manage in Finances ›")):"");
+ if(c.age>=18&&!e.diploma&&!inSchool())h+=li({a:"exam",icon:"doc",title:"Equivalency Exam",sub:"Earn a high school diploma · $200",tag:energyTag(15)});
+ if(!inSchool()&&!inCollege()){
+  if(c.age<17||e.stage!=="finished"&&!e.diploma&&c.age<18)h+=card(null,`<div class="muted">College and other programs open up after high school.</div>`);
+  else{h+=sec("Programs")+Object.entries(PROGRAMS).map(([k,P])=>{const stop=progStop(k),miss=progReqs(k).filter(r=>r.hard&&!r.ok);
+    return li({a:"go",x:"program|"+k,nav:true,icon:P.icon,title:P.name,sub:stop||(miss.length?"Needs: "+miss[0].t.toLowerCase():`${P.sub} · ${money(P.tuition)}/yr`),warn:!!(stop||miss.length)})}).join("")}}
+ return{title:"Education",html:h}}
+function programScreen(k){const P=PROGRAMS[k],stop=progStop(k);
+ let h=card(null,`<div class="big">${esc(P.name)}</div><div class="muted">${esc(P.sub)}</div>${il("Length",`${P.years} year${P.years>1?"s":""}`)}${il("Tuition",money(P.tuition)+"/yr")}${il("You earn",P.degName)}`)
+  +card("Requirements",reqList(progReqs(k)))
+  +card(null,`<div class="muted" style="font-size:13px">${P.parents?"Parents on good terms may cover some or all of your tuition. ":""}Whatever you can't pay becomes a student loan. ${P.keepJob?"You can keep working while you study.":"Full-time study means leaving full-time work."}</div>`);
+ if(stop)h+=card(null,`<div style="color:var(--yellow);font-weight:700">${esc(stop)}</div>`);
+ else if(P.major)h+=card("Pick a major to apply",`<div class="chips">${MAJORS.map(m=>`<button class="chip" data-a="enroll" data-x="${k}|${esc(m)}">${esc(m)}</button>`).join("")}</div>`);
+ else h+=`<button class="prim" data-a="enroll" data-x="${k}|">Apply</button>`;
+ return{title:P.name,html:h}}
+
+// ----- Assets -----
+function assetsScreen(){const c=C(),hi=homeInfo();let h=sec("Finances")
+ +li({a:"go",x:"finances",nav:true,icon:"wallet",title:"Finances",sub:`Net worth ${moneyShort(netWorth())}`})
+ +(c.age>=18?li({a:"go",x:"investments",nav:true,icon:"chart",title:"Investments",sub:c.invest?`${moneyShort(c.invest)} invested`:"Grow your money"}):"")
+ +sec("Real Estate")+li({a:"go",x:"properties",nav:true,icon:"home",title:"Properties",sub:hi.name+(hi.kind==="own"?` · ${moneyShort(c.home.value)}`:hi.kind==="rent"?` · ${moneyShort(hi.rent)}/yr`:"")})
+ +sec("Vehicles")+(c.car?li({a:"go",x:"vehicle",nav:true,icon:"car",title:CARS[c.car.id].name,bar:c.car.cond??70,sub:"Condition"}):li({a:"go",x:"buycar",nav:true,icon:"car",title:c.age<16?"No vehicle":"Buy a car",sub:c.age<16?"You must be 16":c.license?"Browse cars":"You'll need a license first",off:c.age<16}))
+ +sec("Collectibles")+li({a:"go",x:"belongings",nav:true,icon:"bag",title:"Belongings",sub:c.items.length?`${c.items.length} item${c.items.length>1?"s":""}`:"View your possessions"})
+ +sec("Misc.")+li({a:"go",x:"licenses",nav:true,icon:"id",title:"Licenses",sub:"Manage your licenses"})
+ +`<div style="padding:16px"><button class="shopbtn" data-a="go" data-x="group|shopping">${svg("bag")}<span>Go Shopping…</span></button></div>`;
+ return{title:"Assets",html:h}}
+function financesScreen(){const c=C(),f=c.finance;
+ let h=card(null,il("Cash",money(c.money),c.money<0?"var(--coral)":"var(--green)")+(c.invest?il("Investments",money(c.invest)):"")+(homeInfo().kind==="own"?il("Home equity",money(homeEquity())):"")+(c.car?il("Vehicle",money(c.car.value)):"")
+  +(c.loan?il("Student loans",MINUS+money(c.loan),"var(--coral)"):"")+`<hr>`+il("Net worth",money(netWorth()),netWorth()<0?"var(--coral)":"var(--green)")+il("Wealth",wealthTier()));
+ if(f&&(f.inc.length||f.exp.length))h+=card("Last year",f.inc.map(([l,v])=>il(l,"+"+money(v),"var(--green)")).join("")+f.exp.map(([l,v])=>il(l,MINUS+money(v),"var(--coral)")).join("")+(f.ret?il("Investment returns",signedMoney(f.ret)):"")+`<hr>`+il("Net",signedMoney(f.gross-f.spent)));
+ if(c.loan>0)h+=card("Pay off student loans",`<div class="muted" style="font-size:13px">Loans grow 5% a year until paid.</div><div class="chips">${[["1000","$1K"],["5000","$5K"],["all","As much as I can"]].map(([v,l])=>`<button class="chip" data-a="payloan" data-x="${v}">${l}</button>`).join("")}</div>`);
+ if(homeInfo().kind==="own"&&c.home.mortgage)h+=card("Mortgage",il("Owed",money(c.home.mortgage))+il("Payment",money(c.home.pay)+"/yr"));
+ return{title:"Finances",html:h}}
+function investmentsScreen(){const c=C();
+ return{title:"Investments",html:card(null,il("Invested",money(c.invest))+`<div class="muted" style="font-size:13px">An index fund averages about 7% a year, but some years it drops.</div><div class="chips">${[["1000","$1K"],["10000","$10K"],["100000","$100K"],["all","All but $2K"]].map(([v,l])=>`<button class="chip" data-a="invest" data-x="${v}">${l}</button>`).join("")}${c.invest>0?`<button class="chip" data-a="withdraw">Cash out</button>`:""}</div>`)}}
+function propertiesScreen(){const c=C(),hi=homeInfo();
+ let h=card("Where you live",il("Home",hi.name)+(hi.kind==="rent"?il("Rent",money(hi.rent)+"/yr"):"")+(hi.kind==="own"?il("Value",money(c.home.value))+il("Mortgage",money(c.home.mortgage))+il("Equity",money(homeEquity()),"var(--green)"):"")+il("City",c.city));
+ if(c.age<18)return{title:"Properties",html:h+card(null,`<div class="muted">You live with your family until you're 18.</div>`)};
+ h+=sec("Rent")+Object.entries(HOMES).filter(([,H])=>H.kind==="rent").map(([k,H])=>li({a:"rent",x:k,icon:"home",title:H.name,sub:`${money(H.rent)}/yr · ${money(Math.round(H.rent/6))} deposit`,off:c.home.type===k,tag:c.home.type===k?"Home":null})).join("");
+ h+=sec("Buy")+Object.entries(HOMES).filter(([,H])=>H.kind==="own").map(([k,H])=>card(H.name+(c.home.type===k?" · yours":""),`<div class="muted">About ${money(H.price)} · 20% down ${money(H.price*.2)} · ${money(H.price*.8*.0726)}/yr payments</div><div class="chips"><button class="chip" data-a="buy" data-x="${k}|m">Mortgage</button><button class="chip" data-a="buy" data-x="${k}|c">Pay cash</button></div>`)).join("");
+ h+=sec("Other")+(hi.kind==="own"?(confirmBox("sellhome","Sell your home?","Sell")||li({a:"ask",x:"sellhome",icon:"coin",title:"Sell Home",sub:`You'd get ${money(homeEquity())}`})):"")+(hi.kind==="rent"&&canGoHome()?li({a:"movehome",icon:"home",title:"Move Back with Family",sub:"Save on rent"}):"")+li({a:"go",x:"relocate",nav:true,icon:"globe",title:"Move to Another City",sub:"About $3,000"});
+ return{title:"Properties",html:h}}
+function vehicleScreen(){const c=C();if(!c.car)return{title:"Vehicle",html:card(null,`<div class="muted">You don't have a car.</div>`)+li({a:"go",x:"buycar",nav:true,icon:"car",title:"Buy a car"})};
+ const K=CARS[c.car.id];return{title:K.name,html:card(null,il("Model",K.name)+il("Value",money(c.car.value))+statRow("Condition",c.car.cond??70)+`<div class="muted" style="font-size:13px">Cars lose value and wear down every year. A worn car costs more to keep running.</div>`)
+  +li({a:"repair",icon:"wrench",title:"Repair",sub:`${money(Math.round(c.car.value*.08)+200)} · back to top shape`})+li({a:"go",x:"buycar",nav:true,icon:"car",title:"Trade Up",sub:"Browse cars"})+li({a:"sellcar",icon:"coin",title:"Sell Car",sub:`You'd get ${money(c.car.value)}`})}}
+function buycarScreen(){const c=C();
+ return{title:"Cars",html:(c.age<16?card(null,`<div class="muted">You must be 16.</div>`):!c.license?card(null,`<div class="muted">You need a driver's license first.</div>`)+li({a:"go",x:"licenses",nav:true,icon:"id",title:"Licenses"}):Object.entries(CARS).map(([k,K])=>li({a:"car",x:k,icon:"car",title:K.name,sub:money(K.price)+(c.car?` · trade-in ${money(c.car.value)}`:""),off:c.car&&c.car.id===k})).join(""))}}
+function belongingsScreen(){const c=C();
+ return{title:"Belongings",html:c.items.length?c.items.map((it,i)=>li({a:"sellitem",x:i,icon:"bag",title:it.name,sub:`Worth about ${money(itemValue(it))} · tap to sell`})).join(""):card(null,`<div class="muted">You don't own anything notable. Try some shopping.</div>`)+li({a:"go",x:"group|shopping",nav:true,icon:"bag",title:"Go Shopping"})}}
+function licensesScreen(){const c=C();
+ const rowL=(k,owned,sub,act,label)=>li({a:owned?"noop":act?"do":"noop",x:act||"",icon:k==="pilot"?"plane":k==="law"?"scale":k==="medical"?"cross":"car",title:LICENSES[k].name,sub:owned?"You have this license":sub,tag:owned?"Owned":null,end:owned?"✓":"•••",off:!owned&&!act});
+ return{title:"Licenses",html:rowL("driver",c.license,c.age<16?"You must be 16":"$50 · written and road test",c.age>=16?"license":null)
+  +rowL("law",!!c.lic.law,hasDeg("jd")?"$1,000 · take the bar exam":"Needs a law degree first",hasDeg("jd")?"bar":null)
+  +rowL("medical",!!c.lic.medical,hasDeg("md")?"Finish your hospital residency":"Needs a medical degree first",null)
+  +rowL("pilot",!!c.lic.pilot,c.age<18?"You must be 18":"$12,000 · flight training",c.age>=18?"pilot":null)}}
+
+// ----- Activities -----
+const SCREEN_ITEMS=[
+ {key:"s:licenses",t:"Licenses",s:"Manage your licenses",icon:"id",min:16,go:"licenses"},
+ {key:"s:lifestyle",t:"Lifestyle",s:"Diet, exercise, sleep and habits",icon:"leaf",min:12,go:"lifestyle"},
+ {key:"s:crime",t:"Crime",s:"Commit a crime",icon:"mask2",min:10,go:"crime"},
+ {key:"s:relocate",t:"Relocate",s:"Move to another city",icon:"globe",min:18,go:"relocate"},
+ {key:"s:anything",t:"Try Anything",s:"Type any action and see what happens",icon:"spark",min:3,go:"anything",needsSample:true}];
+function activityItems(){const c=C(),L=[];
+ for(const[k,g]of Object.entries(GRPS))if(c.age>=g.min)L.push({key:"g:"+k,t:g.t,s:g.s,icon:g.icon,go:"group|"+k,nav:true});
+ for(const A of ACTS)if(A.grp===null&&!A.hidden&&c.age>=A.min)L.push({key:"a:"+A.id,t:A.t(c.age),s:A.s(c.age),icon:A.icon,act:A.id,e:A.e});
+ for(const s of SCREEN_ITEMS)if(c.age>=s.min&&!(s.needsSample&&ui.sample===null))L.push({key:s.key,t:s.t,s:s.s,icon:s.icon,go:s.go,nav:true});
+ return L}
+function activityRow(it){const fav=S.fav.includes(it.key);
+ if(ui.favEdit)return`<button class="li" data-a="fav" data-x="${esc(it.key)}"><span class="ic">${svg(it.icon)}</span><span class="tx"><b>${esc(it.t)}</b><span>${esc(it.s)}</span></span><span class="star${fav?" on":""}">${fav?"★":"☆"}</span></button>`;
+ return it.nav?li({a:"go",x:it.go,nav:true,icon:it.icon,title:it.t,sub:it.s}):li({a:"do",x:it.act,icon:it.icon,title:it.t,sub:it.s,tag:energyTag(it.e)})}
+function activitiesScreen(){const c=C();
+ const right=c.prison?"":`<button class="edit" data-a="favedit">${ui.favEdit?"Done":"Edit"}</button>`;
  let h=card(null,statRow("Energy",c.st.energy)+`<div class="muted">Activities use energy. It refills when you age up.</div>`);
- if(c.prison){h+=card("Prison",il("Serving",c.prison.crime)+il("Years left",String(c.prison.left))+statRow("Behavior",c.prison.behave)+`<div class="muted" style="font-size:13px">Good behavior can earn parole after half your sentence.</div>`);
-  h+=Object.entries(PRISON_ACTS).map(([k,P])=>row({a:"prison",x:k,icon:{yard:"run",library:"book",behave:"leaf",ged:"doc",fight:"bolt",escape:"exit"}[k],title:P.name,tag:energyTag(k==="behave"?0:10),tint:k==="fight"||k==="escape"?"y":""})).join("");
-  return h+anythingCard()}
- h+=chips(CATS.filter(([k])=>k!=="any"||ui.sample!==null),"cat",ui.cat);
- const cat=ui.cat;
- if(["body","mind","fun"].includes(cat)){
-  h+=ACTS.filter(A=>A.cat===cat&&(!A.show||A.show())).map(A=>{const young=c.age<A.min;
-   let r=row({a:A.pick?"menu":"do",x:A.id,icon:A.icon,title:A.t(c.age),sub:young?`Age ${A.min}+`:A.s(c.age),tag:energyTag(A.e),off:young||!c.alive});
-   if(ui.menu===A.id)r+=card(null,chips(A.pick,"dopick")+`<button class="ghost" style="align-self:flex-start;padding-left:0" data-a="cancel">Cancel</button>`);return r}).join("")}
- if(cat==="life")h+=lifestyleView();
- if(cat==="money")h+=moneyView();
- if(cat==="crime")h+=crimeView();
- if(cat==="any")h+=anythingCard();
- return h}
-function lifestyleView(){const c=C(),h=c.habits;
- if(c.age<12)return card(null,`<div class="muted">Your parents decide what you eat and when you sleep. You'll get a say at 12.</div>`);
+ if(c.prison){h+=card("Prison",il("Serving",c.prison.crime)+il("Years left",String(c.prison.left))+statRow("Behavior",c.prison.behave)+`<div class="muted" style="font-size:13px">Good behavior can earn parole after half your sentence.</div>`)
+  +Object.entries(PRISON_ACTS).map(([k,P])=>li({a:"prison",x:k,icon:{yard:"run",library:"book",behave:"leaf",ged:"doc",fight:"bolt",escape:"exit"}[k],title:P.name,tag:energyTag(k==="behave"?0:10),tint:k==="fight"||k==="escape"?"y":""})).join("");
+  return{title:"Activities",html:h+anythingBlock()}}
+ const items=activityItems(),byKey=Object.fromEntries(items.map(i=>[i.key,i]));
+ const favs=S.fav.map(k=>byKey[k]).filter(Boolean);
+ if(ui.favEdit)h+=card(null,`<div class="muted" style="font-size:14px">Tap the star next to anything to pin it to Favorites.</div>`);
+ if(favs.length)h+=sec("Favorites")+favs.map(activityRow).join("");
+ h+=sec("All")+items.slice().sort((a,b)=>a.t.localeCompare(b.t)).map(activityRow).join("");
+ return{title:"Activities",html:h,right}}
+function groupScreen(id){const c=C(),G=GRPS[id];if(!G)return{title:"Activities",html:""};let h="";
+ for(const A of ACTS.filter(a=>a.grp===id)){
+  if(A.rows){let rows=A.rows();if(id==="rehab")rows=rows.filter(r=>c.addict[r[0]]>=20);
+   if(id==="rehab"&&!rows.length)h+=card(null,`<div class="muted">You're not struggling with any addiction right now. Good for you.</div>`);
+   for(const[k,t,s]of rows){
+    if(A.bets){h+=li({a:"menu",x:k,icon:A.icon,title:t,sub:s,tag:energyTag(A.e)});if(ui.menu===k)h+=card(null,chips([["100","$100"],["1000","$1,000"],["10000","$10,000"],["all","Everything"]].map(([v,l])=>[`${A.id}|${k}|${v}`,l]),"bet")+ghost("cancel",null,"Cancel"));continue}
+    const bar=id==="hobbies"?c.skills[k]:null;
+    h+=li({a:"do",x:`${A.id}|${k}`,icon:A.icon,title:t,sub:bar!=null?"Tap to practice":s,bar,tag:energyTag(A.e),off:c.age<A.min})}}
+  else h+=li({a:"do",x:A.id,icon:A.icon,title:A.t(c.age),sub:c.age<A.min?`Age ${A.min}+`:A.s(c.age),tag:energyTag(A.e),off:c.age<A.min})}
+ return{title:G.t,html:h}}
+function lifestyleScreen(){const c=C(),h=c.habits;
+ if(c.age<12)return{title:"Lifestyle",html:card(null,`<div class="muted">Your parents decide what you eat and when you sleep. You'll get a say at 12.</div>`)};
  let s=card("Diet",chips(Object.entries(DIETS).map(([k,d])=>[k,d.name]),"habit_diet",h.diet)+`<div class="muted" style="font-size:13px">Affects health, fitness, charm and disease risk. Healthy food costs more.</div>`)
   +card("Exercise",chips(Object.entries(EXERCISE).map(([k,d])=>[k,d.name]),"habit_exercise",h.exercise)+`<div class="muted" style="font-size:13px">Sets where your fitness heads. Fitness feeds health, energy and charm.</div>`)
   +card("Sleep",chips(Object.entries(SLEEP).map(([k,d])=>[k,d.name]),"habit_sleep",h.sleep)+`<div class="muted" style="font-size:13px">Less sleep gives you more energy to spend, but costs health and mood.</div>`);
- if(c.age>=13)s+=card("Smoking",`<div>${h.smoke?"You smoke.":"You don't smoke."}${c.addict.nicotine>=15?` Nicotine addiction: ${c.addict.nicotine}.`:""}</div>`+row({a:"habit_smoke",x:h.smoke?"no":"yes",icon:h.smoke?"leaf":"x",title:h.smoke?"Try to Quit":"Start Smoking",sub:h.smoke?"Harder the more addicted you are":"Cheap thrills, expensive later",tint:h.smoke?"":"y"}));
+ if(c.age>=13)s+=card("Smoking",`<div>${h.smoke?"You smoke.":"You don't smoke."}${c.addict.nicotine>=15?` Nicotine addiction: ${c.addict.nicotine}.`:""}</div>`+li({a:"habit_smoke",x:h.smoke?"no":"yes",icon:h.smoke?"leaf":"x",title:h.smoke?"Try to Quit":"Start Smoking",sub:h.smoke?"Harder the more addicted you are":"Cheap thrills, expensive later",tint:h.smoke?"":"y"}));
  if(c.age>=15)s+=card("Drinking",chips(Object.entries(DRINK).map(([k,d])=>[k,d.name]),"habit_drink",h.drink)+`<div class="muted" style="font-size:13px">Heavy drinking hurts health, smarts, work and relationships. Cutting back gets harder with addiction.</div>`);
- return s}
-function moneyView(){const c=C(),hi=homeInfo();let s="";
- if(c.age<16)return card(null,`<div class="muted">You can manage money, cars and homes once you're older. For now, save your allowance.</div>`);
- // Housing
- let hh=il("You live in",hi.name)+(hi.kind==="rent"?il("Rent",money(hi.rent)+"/yr"):"")+(hi.kind==="own"?il("Value",money(c.home.value))+il("Mortgage",money(c.home.mortgage))+il("Equity",money(homeEquity()),"var(--green)"):"");
- if(c.age>=18){
-  if(ui.menu==="rent")hh+=Object.entries(HOMES).filter(([,H])=>H.kind==="rent").map(([k,H])=>row({a:"rent",x:k,icon:"home",title:H.name,sub:`${money(H.rent)}/yr · ${money(Math.round(H.rent/6))} deposit`,off:c.home.type===k})).join("");
-  else if(ui.menu==="buy")hh+=Object.entries(HOMES).filter(([,H])=>H.kind==="own").map(([k,H])=>card(H.name,`<div class="muted">About ${money(H.price)} · 20% down ${money(H.price*.2)} · ${money(H.price*.8*.0726)}/yr payments</div><div class="chips"><button class="chip" data-a="buy" data-x="${k}|m">Mortgage</button><button class="chip" data-a="buy" data-x="${k}|c">Pay cash</button></div>`)).join("");
-  else hh+=`<div class="chips">${hi.kind!=="own"?`<button class="chip" data-a="menu" data-x="rent">Rent a place</button><button class="chip" data-a="menu" data-x="buy">Buy a home</button>`:""}${hi.kind==="own"?(confirmBox("sellhome","Sell your home?","Sell")||`<button class="chip" data-a="ask" data-x="sellhome">Sell home</button>`):""}${hi.kind==="rent"&&canGoHome()?`<button class="chip" data-a="movehome">Move back with family</button>`:""}</div>`;
-  if(ui.menu==="rent"||ui.menu==="buy")hh+=`<button class="ghost" style="align-self:flex-start;padding-left:0" data-a="cancel">Cancel</button>`}
- s+=card("Home",hh);
- // Car
- let ch2=c.car?il("You drive",CARS[c.car.id].name)+il("Value",money(c.car.value)):`<div class="muted">${c.license?"You have a license but no car.":"No license yet."}</div>`;
- if(!c.license)ch2+=row({a:"do",x:"license",icon:"car",title:"Take the Driving Test",sub:c.age>=18?"$50":"Free with driver's ed",tag:energyTag(10)});
- else if(ui.menu==="car")ch2+=Object.entries(CARS).map(([k,K])=>row({a:"car",x:k,icon:"car",title:K.name,sub:money(K.price)+(c.car?" (trade-in "+money(c.car.value)+")":""),off:c.car&&c.car.id===k})).join("")+`<button class="ghost" style="align-self:flex-start;padding-left:0" data-a="cancel">Cancel</button>`;
- else ch2+=`<div class="chips"><button class="chip" data-a="menu" data-x="car">${c.car?"Trade up":"Buy a car"}</button>${c.car?`<button class="chip" data-a="sellcar">Sell car</button>`:""}</div>`;
- s+=card("Car",ch2);
- if(c.age>=18){
-  s+=card("Investing",il("Invested",money(c.invest))+`<div class="muted" style="font-size:13px">An index fund averages about 7% a year, but some years it drops.</div><div class="chips">${[["1000","$1K"],["10000","$10K"],["100000","$100K"],["all","All but $2K"]].map(([v,l])=>`<button class="chip" data-a="invest" data-x="${v}">${l}</button>`).join("")}${c.invest>0?`<button class="chip" data-a="withdraw">Cash out</button>`:""}</div>`);
-  s+=card("Move to a new city",ui.menu==="city"?chips(CITIES.filter(x=>x!==c.city).map(x=>[x,x]),"city")+`<button class="ghost" style="align-self:flex-start;padding-left:0" data-a="cancel">Cancel</button>`:`<div class="muted">About $3,000. Friends back home will drift.</div><div class="chips"><button class="chip" data-a="menu" data-x="city">Pick a city</button></div>`)}
- return s}
-function crimeView(){const c=C();let s="";
- if(c.fugitive)s+=row({a:"surrender",icon:"lock",title:"Turn Yourself In",sub:"Stop running. You'll serve a shorter sentence.",tint:"y"});
+ return{title:"Lifestyle",html:s}}
+function crimeScreen(){const c=C();let s="";
+ if(c.fugitive)s+=li({a:"surrender",icon:"lock",title:"Turn Yourself In",sub:"Stop running. You'll serve a shorter sentence.",tint:"y"});
  s+=card(null,`<div class="muted">Crime pays until it doesn't. Smarts help you avoid getting caught; a record makes the police look harder. Getting caught can mean fines, a trial and prison.</div>`);
- s+=CRIMES.map(K=>{const young=c.age<K.minAge;return row({a:"crime",x:K.id,icon:"mask2",title:K.name,sub:young?`Age ${K.minAge}+`:`Take ${money(K.take[0])}–${money(K.take[1])}`+(K.years[1]?` · up to ${K.years[1]} yrs`:" · fines"),tag:energyTag(K.years[1]>=4?20:10),tint:"y",off:young})}).join("");
- return s}
-function anythingCard(){if(ui.sample===null)return"";const c=C();
+ s+=CRIMES.map(K=>{const young=c.age<K.minAge;return li({a:"crime",x:K.id,icon:"mask2",title:K.name,sub:young?`Age ${K.minAge}+`:`Take ${money(K.take[0])}–${money(K.take[1])}`+(K.years[1]?` · up to ${K.years[1]} yrs`:" · fines"),tag:energyTag(K.years[1]>=4?20:10),tint:"y",off:young})}).join("");
+ return{title:"Crime",html:s}}
+function relocateScreen(){const c=C();
+ return{title:"Relocate",html:c.age<18?card(null,`<div class="muted">You can't move on your own yet.</div>`):card(null,`<div class="muted">Moving costs about $3,000. Friends back home will drift.</div>`+chips(CITIES.filter(x=>x!==c.city).map(x=>[x,x]),"city"))}}
+function anythingBlock(){if(ui.sample===null)return"";const c=C();
  if(ui.sample===undefined)return card("Try anything",`<div class="muted">Connecting to the storyteller…</div>`);
  return card("Try anything",`<div class="muted" style="font-size:14px">Type anything you want to do. Claude decides what realistically happens to you, and the game applies it. Costs 10 energy.</div>
  <textarea id="anyin" maxlength="200" rows="2" placeholder="${c.age<6?"Try to climb the bookshelf":c.age<18?"Sneak out to a concert in another city":"Open a food truck selling tacos"}"${ui.busy?" disabled":""}>${esc(ui.draft)}</textarea>
  <button class="prim" data-a="anything"${ui.busy||c.st.energy<10||!c.alive?" disabled":""}>${ui.busy?"Living it out…":c.st.energy<10?"Too tired this year":"Do it"}</button>`)}
-
-// ----- Work -----
-function workTab(){const c=C(),e=c.ed;let h="";
- if(c.prison){const p=c.prison;return card("Prison",`<div class="big">Inmate</div>`+il("Crime",p.crime)+il("Sentence",`${p.total} years`)+il("Served",`${p.served} years`)+il("Left",`${p.left} years`)+statRow("Behavior",p.behave)+`<div class="muted">Prison activities are on the Do tab.</div>`)}
- if(c.age<5)h+=card(null,`<div class="muted">You're too young for school or work. Enjoy naptime.</div>`);
- if(inSchool()||inCollege()){
-  h+=card("School",`<div class="big">${e.stage==="college"?`College · Year ${e.year+1} of 4`:STAGE[e.stage]}</div>${e.stage==="college"&&e.major?`<div class="muted">Major: ${esc(e.major)}</div>`:""}${statRow("Grades",e.grades)}`)
-   +row({a:"studyHard",icon:"pencil",title:"Study Hard",sub:"Raise your grades. Adds some stress.",tag:energyTag(15)})
-   +row({a:"skip",icon:"exit",title:"Skip Class",sub:"Fun now, worse grades later",tint:"y"});
-  if(e.stage==="college"||c.age>=16)h+=confirmBox("dropout","Drop out of school?","Drop out")||row({a:"ask",x:"dropout",icon:"x",title:"Drop Out",sub:e.stage==="college"?"Leave college without a degree":"Leave high school without a diploma",tint:"m"})}
- if(canEnroll())h+=card("College",`<div class="muted">Four years, $9,000 a year. ${c.wealth==="rich"?"Your parents can cover it if you're on good terms.":c.wealth==="middle"?"Your parents can cover half if you're on good terms.":"You'll likely pay yourself, and may go into debt."} Pick a major:</div><div class="chips">${MAJORS.map(m=>`<button class="chip" data-a="enroll" data-x="${esc(m)}">${esc(m)}</button>`).join("")}</div>`);
- if(c.age>=18&&!e.diploma&&!inSchool())h+=row({a:"exam",icon:"doc",title:"Equivalency Exam",sub:"Earn a high school diploma · $200",tag:energyTag(15)});
- if(c.job){const j=c.job;
-  h+=card("Your job",`<div class="big">${esc(jobTitle(j))}</div>${il("Salary",money(j.salary)+"/yr","var(--green)")}${il("Years here",String(j.years))}${statRow("Perform.",j.perf)}`)
-   +row({a:"harder",icon:"bolt",title:"Work Harder",sub:"Boost performance. Adds stress.",tag:energyTag(15)})
-   +row({a:"promo",icon:"up",title:"Ask for a Promotion",sub:canPromote(j)?"Once a year. Better odds with high performance.":"You're at the top of this ladder.",off:!canPromote(j)||j.asked})
-   +(confirmBox("quit","Quit your job?","Quit")||row({a:"ask",x:"quit",icon:"exit",title:"Quit",tint:"m"}))}
- else if(c.retired)h+=card("Retired",`<div>${c.pension?`Your pension pays ${money(c.pension)} a year.`:"You're enjoying retirement."}</div>`);
- if(c.age>=55&&!c.retired)h+=row({a:"retire",icon:"sun",title:"Retire",sub:c.job?"Pension: 40% of your salary":"Stop looking for work"});
- if(c.age>=13&&!c.retired){const js=listings();
-  h+=card(c.age<18?"Part-time openings":"Job openings",(js.length?js.map((j,i)=>{const b=blocker(j);
-   const req=[j.partTime&&"Part-time",j.minSmarts&&`Smarts ${j.minSmarts}+`,j.minCharm&&`Charm ${j.minCharm}+`].filter(Boolean).join(" · ")||"No experience needed";
-   return(i?"<hr>":"")+`<button class="job" data-a="apply" data-x="${j.id}"${b?" disabled":""}><span class="tx"><b>${esc(j.titles[0])}</b><span class="${b?"w":""}">${esc(b||req)}</span></span><b>${moneyShort(j.salary)}/yr</b></button>`}).join(""):`<div class="muted">No openings right now. Check back next year.</div>`)
-   +`<div class="muted" style="font-size:13px">A record, homelessness or heavy drinking hurts your chances.</div>`)}
- return h}
+const anythingScreen=()=>({title:"Try Anything",html:anythingBlock()||card(null,`<div class="muted">This feature isn't available right now.</div>`)});
 
 // ----- People -----
-function personRow(p){return`<button class="pr" data-a="person" data-x="${p.id}">${avatar(p.rel==="pet"?p.first[0]:initials(p.first,p.last),40,relColor[p.rel])}<span class="tx"><span class="top"><b>${esc(p.first+(p.last?" "+p.last:""))}</b><span>${esc(relLabel(p))} · ${p.age}</span></span><span class="bar" style="display:block"><i style="width:${p.close}%;background:${barColor(p.close)}"></i></span></span><span style="color:var(--mut)">›</span></button>`}
-function group(t,ps){return ps.length?card(t,ps.map(personRow).join("<hr>")):""}
-function peopleTab(){const c=C(),a=alive();let h="";
+function personRow(p){return`<button class="pr" data-a="go" data-x="person|${p.id}">${avatar(p.rel==="pet"?p.first[0]:initials(p.first,p.last),40,relColor[p.rel])}<span class="tx"><span class="top"><b>${esc(p.first+(p.last?" "+p.last:""))}</b><span>${esc(relLabel(p))} · ${p.age}</span></span><span class="bar" style="display:block"><i style="width:${p.close}%;background:${barColor(p.close)}"></i></span></span><span style="color:var(--mut)">›</span></button>`}
+function group(t,ps){return ps.length?sec(t)+`<div class="plist">${ps.map(personRow).join("")}</div>`:""}
+function peopleScreen(){const c=C(),a=alive();let h="";
  if(c.prison)h+=card(null,`<div class="muted">You're in prison. Family can visit, but relationships fade faster while you're inside.</div>`);
  else if(c.age>=4){
   if(ui.menu==="date")h+=card("Find a date",`<div class="chips"><button class="chip" data-a="date" data-x="male">Men</button><button class="chip" data-a="date" data-x="female">Women</button><button class="chip" data-a="date" data-x="">Anyone</button><button class="chip" data-a="cancel">Cancel</button></div><div class="muted">${energyTag(10)}</div>`);
-  else h+=`<div style="display:flex;gap:10px">${c.age>=15&&!partner()?`<button class="pill" data-a="datemenu">Find a Date</button>`:""}<button class="pill" data-a="friend">Make a Friend</button></div>`}
+  else h+=`<div style="display:flex;gap:10px;padding:12px 16px 0">${c.age>=15&&!partner()?`<button class="pill" data-a="datemenu">Find a Date</button>`:""}<button class="pill" data-a="friend">Make a Friend</button></div>`}
  const love=a.filter(p=>isRomantic(p.rel));
  h+=group("Family",a.filter(p=>["mother","father","sibling"].includes(p.rel)))+group(love[0]?.rel==="spouse"?"Married":"Dating",love)+group("Children",a.filter(p=>p.rel==="child"))+group("Pets",a.filter(p=>p.rel==="pet"))+group("Friends",a.filter(p=>p.rel==="friend"));
  const gone=c.people.filter(p=>!p.alive&&p.rel!=="friend");
- if(gone.length)h+=card("In memory",gone.map(p=>`<div class="muted">${esc(p.first+(p.last?" "+p.last:""))} · ${esc(relLabel(p))} · died at ${p.age}</div>`).join(""));
+ if(gone.length)h+=sec("In memory")+card(null,gone.map(p=>`<div class="muted">${esc(p.first+(p.last?" "+p.last:""))} · ${esc(relLabel(p))} · died at ${p.age}</div>`).join(""));
  if(!a.length)h+=card(null,`<div class="muted">No one in your life right now.</div>`);
- return h}
-function personView(){const p=person(ui.person),c=C();
- let h=`<button class="ghost" style="align-self:flex-start;padding-left:0" data-a="back">‹ People</button>`;
- if(!p||!p.alive)return h+card(null,`<div class="muted">They're no longer in your life.</div>`);
- h+=card(null,`<div style="display:flex;gap:14px;align-items:center">${avatar(p.rel==="pet"?p.first[0]:initials(p.first,p.last),60,relColor[p.rel])}<div><div class="big">${esc(p.first+(p.last?" "+p.last:""))}</div><div class="muted">${esc(relLabel(p))} · Age ${p.age}${p.liveIn&&p.rel==="partner"?" · Lives with you":""}</div>${p.income&&isRomantic(p.rel)?`<div class="muted">Earns about ${moneyShort(p.income)}/yr</div>`:""}</div></div>${statRow("Bond",p.close)}`);
+ return{title:"Relationships",html:h}}
+function personScreen(id){const p=person(id),c=C();
+ if(!p||!p.alive)return{title:"People",html:card(null,`<div class="muted">They're no longer in your life.</div>`)};
+ let h=card(null,`<div style="display:flex;gap:14px;align-items:center">${avatar(p.rel==="pet"?p.first[0]:initials(p.first,p.last),60,relColor[p.rel])}<div><div class="big">${esc(p.first+(p.last?" "+p.last:""))}</div><div class="muted">${esc(relLabel(p))} · Age ${p.age}${p.liveIn&&p.rel==="partner"?" · Lives with you":""}</div>${p.income&&isRomantic(p.rel)?`<div class="muted">Earns about ${moneyShort(p.income)}/yr</div>`:""}</div></div>${statRow("Bond",p.close)}`);
  for(const k of personActions(p)){let[t,s,ic]=PA[k];
   if(k==="gift"&&c.age<13)t="Make a Card";if(k==="breakup"&&p.rel==="spouse")t="Divorce";if(k==="spend"&&c.prison)t="Ask for a Visit";
-  if(k==="breakup"){h+=confirmBox("breakup",`Are you sure you want to ${p.rel==="spouse"?"divorce":"break up with"} ${p.first}?`,"Yes, end it")||row({a:"ask",x:"breakup",icon:ic,title:t,sub:p.rel==="spouse"?"They take half of your cash and investments":null,tint:"y"});continue}
-  h+=row({a:"interact",x:k,icon:ic,title:t,sub:s,tag:k==="spend"?energyTag(10):k==="play"?energyTag(5):null,tint:k==="argue"?"y":""})}
- return h}
+  if(k==="breakup"){h+=confirmBox("breakup",`Are you sure you want to ${p.rel==="spouse"?"divorce":"break up with"} ${p.first}?`,"Yes, end it")||li({a:"ask",x:"breakup",icon:ic,title:t,sub:p.rel==="spouse"?"They take half of your cash and investments":null,tint:"y"});continue}
+  h+=li({a:"interact",x:k,icon:ic,title:t,sub:s,tag:k==="spend"?energyTag(10):k==="play"?energyTag(5):null,tint:k==="argue"?"y":""})}
+ return{title:p.first,html:h}}
+
+const SCREENS={me:meScreen,work:workScreen,assets:assetsScreen,people:peopleScreen,activities:activitiesScreen,
+ jobs:jobsScreen,sector:sectorScreen,education:educationScreen,program:programScreen,finances:financesScreen,investments:investmentsScreen,properties:propertiesScreen,
+ vehicle:vehicleScreen,buycar:buycarScreen,belongings:belongingsScreen,licenses:licensesScreen,group:groupScreen,lifestyle:lifestyleScreen,crime:crimeScreen,relocate:relocateScreen,
+ anything:anythingScreen,person:personScreen};
 
 // ----- Cover (setup & death) -----
 function renderCover(){const cv=$("cover"),c=C();const show=ui.setup||!c.alive;cv.hidden=!show;if(!show)return;
@@ -229,7 +322,7 @@ function renderCover(){const cv=$("cover"),c=C();const show=ui.setup||!c.alive;c
   <button class="prim" data-a="newlife">Start a New Life</button></div>`}
 
 // ----- Handlers -----
-function out(r){ui.out=r;ui.confirm=null;ui.menu=null;if(r.ok)save();renderMain()}
+function out(r){ui.out=r;ui.modal=r.modal||null;ui.confirm=null;if(r.ok)save();renderMain()}
 async function doAnything(){const c=C(),inp=$("anyin"),text=(inp?inp.value:"").trim();ui.draft=text;
  if(!text){out(R("Type what you want to do first.",false));return}
  if(c.st.energy<10){out(R(TIRED,false));return}
@@ -239,47 +332,49 @@ async function doAnything(){const c=C(),inp=$("anyin"),text=(inp?inp.value:"").t
  try{res=await ui.sample.json(anythingPrompt(text),{modelTier:"quick"})}catch(e){err=e}
  ui.busy=false;
  if(C()!==who||C().age!==lifeAt||!C().alive){renderMain();return}
- if(err){if(err.code==="not_granted"){ui.sample=null;if(ui.cat==="any")ui.cat="body"}
+ if(err){if(err.code==="not_granted"){ui.sample=null;ui.stack=ui.stack.filter(x=>x.id!=="anything")}
   out(R(err.code==="rate_limited"?"The storyteller needs a breather. Try again in a bit.":err.code==="not_granted"?"Free-form actions need permission to ask Claude.":"That didn't work. Try again.",false));return}
  const r=applyAnything(res,text);
  if(r.ok){add("energy",-10);ui.draft=""}
  out(r)}
+const split=x=>{const i=String(x).indexOf("|");return i<0?[x,""]:[x.slice(0,i),x.slice(i+1)]};
 const H={
  age:()=>{ageUp();ui.out=null;ui.why=null;save();renderMain()},
  choose:x=>{choose(+x);save();renderMain()},
- tab:x=>{ui.tab=x;ui.person=null;ui.out=null;ui.confirm=null;ui.menu=null;renderMain();$("shb").scrollTop=0},
- close:()=>{ui.tab=null;renderMain()},
- whyopen:x=>{ui.tab="me";ui.person=null;ui.out=null;ui.why=x;renderMain()},
+ tab:x=>{ui.stack=[{id:x}];ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain();$("pgbody").scrollTop=0},
+ go:x=>{const[id,arg]=split(x);push(id,arg||undefined)},
+ back:()=>{ui.stack.pop();ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain()},
+ whyopen:x=>{ui.stack=[{id:"me"}];ui.out=null;ui.why=x;renderMain()},
  why:x=>{ui.why=ui.why===x?null:x;renderMain()},
- goLifestyle:()=>{ui.tab="do";ui.cat="life";ui.out=null;renderMain();$("shb").scrollTop=0},
- cat:x=>{ui.cat=x;ui.menu=null;ui.out=null;renderMain()},
- menu:x=>{ui.menu=x;ui.out=null;renderMain()},
- do:x=>out(runAct(x)),
- dopick:x=>{const id=ui.menu;out(runAct(id,x))},
+ okmodal:()=>{ui.modal=null;renderMain()},
+ noop:()=>{},
+ favedit:()=>{ui.favEdit=!ui.favEdit;renderMain()},
+ fav:x=>{const i=S.fav.indexOf(x);if(i>=0)S.fav.splice(i,1);else if(S.fav.length<8)S.fav.push(x);save();renderMain()},
+ menu:x=>{ui.menu=ui.menu===x?null:x;ui.out=null;renderMain()},
+ do:x=>{const[id,arg]=split(x);out(runAct(id,arg||undefined))},
+ bet:x=>{const[id,rest]=split(x);out(runAct(id,rest))},
  habit_diet:x=>out(lifestyleAct("diet",x)),habit_exercise:x=>out(lifestyleAct("exercise",x)),habit_sleep:x=>out(lifestyleAct("sleep",x)),habit_drink:x=>out(lifestyleAct("drink",x)),habit_smoke:x=>out(lifestyleAct("smoke",x)),
  rent:x=>out(moneyAct(rentHome,x)),buy:x=>{const[k,m]=x.split("|");out(moneyAct(buyHome,k,m==="c"))},movehome:()=>out(moneyAct(moveHome)),
- car:x=>out(moneyAct(buyCar,x)),sellcar:()=>out(moneyAct(sellCar)),invest:x=>out(moneyAct(invest,x)),withdraw:()=>out(moneyAct(withdraw)),city:x=>out(moneyAct(moveCity,x)),
+ car:x=>out(moneyAct(buyCar,x)),sellcar:()=>out(moneyAct(sellCar)),repair:()=>out(moneyAct(repairCar)),sellitem:x=>out(moneyAct(sellItem,x)),
+ invest:x=>out(moneyAct(invest,x)),withdraw:()=>out(moneyAct(withdraw)),payloan:x=>out(moneyAct(payLoan,x)),city:x=>out(moneyAct(moveCity,x)),
  crime:x=>out(crimeAct(x)),surrender:()=>out(moneyAct(surrender)),prison:x=>out(prisonAct(x)),
  anything:()=>{doAnything()},
- studyHard:()=>out(studyHard()),skip:()=>out(skipClass()),enroll:x=>out(enroll(x)),exam:()=>out(exam()),
+ studyHard:()=>out(studyHard()),skip:()=>out(skipClass()),enroll:x=>{const[k,m]=split(x);out(enrollProgram(k,m))},exam:()=>out(exam()),
  harder:()=>out(workHarder()),promo:()=>out(promo()),retire:()=>out(retire()),apply:x=>out(applyJob(x)),
  ask:x=>{ui.confirm=x;renderMain()},cancel:()=>{ui.confirm=null;ui.menu=null;renderMain()},
- yes:x=>{if(x==="restart"){ui.confirm=null;ui.tab=null;ui.setup=true;ui.gender=null;renderMain();return}
-  if(x==="quit")return out(quit());if(x==="dropout")return out(dropOut());if(x==="breakup")return out(interact("breakup",ui.person));if(x==="sellhome")return out(moneyAct(sellHome))},
- person:x=>{ui.person=x;ui.out=null;ui.confirm=null;renderMain();$("shb").scrollTop=0},
- back:()=>{ui.person=null;ui.out=null;ui.confirm=null;renderMain()},
- interact:x=>out(interact(x,ui.person)),
+ yes:x=>{if(x==="restart"){ui.confirm=null;ui.stack=[];ui.setup=true;ui.gender=null;renderMain();return}
+  if(x==="quit")return out(quit());if(x==="dropout")return out(dropOut());if(x==="breakup")return out(interact("breakup",top().arg));if(x==="sellhome")return out(moneyAct(sellHome))},
+ interact:x=>out(interact(x,top().arg)),
  datemenu:()=>{ui.menu="date";renderMain()},date:x=>out(findDate(x||null)),friend:()=>out(makeFriend()),
  gender:x=>{const f=$("fn").value,l=$("ln").value;ui.gender=x||null;renderMain();$("fn").value=f;$("ln").value=l},
- born:()=>{newLife($("fn").value,$("ln").value,ui.gender);ui.setup=false;ui.tab=null;ui.out=null;ui.lastLogLen=-1;save();renderMain()},
+ born:()=>{newLife($("fn").value,$("ln").value,ui.gender);ui.setup=false;ui.stack=[];ui.out=null;ui.lastLogLen=-1;save();renderMain()},
  newlife:()=>{ui.setup=true;ui.gender=null;renderMain()},
  cancelSetup:()=>{ui.setup=false;renderMain()}};
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;const f=H[b.dataset.a];if(f)f(b.dataset.x)});
 document.addEventListener("input",ev=>{if(ev.target.id==="anyin")ui.draft=ev.target.value});
-$("sheet").addEventListener("click",ev=>{if(ev.target===$("sheet"))H.close()});
 document.addEventListener("keydown",ev=>{
- if(ev.key==="Escape"&&ui.tab)H.close();
- if((ev.key===" "||ev.key==="Enter")&&ev.target===document.body&&!ui.tab&&!S.pending&&!ui.setup&&!ui.busy&&C().alive){ev.preventDefault();H.age()}
+ if(ev.key==="Escape"){if(ui.modal)H.okmodal();else if(ui.stack.length)H.back()}
+ if((ev.key===" "||ev.key==="Enter")&&ev.target===document.body&&!ui.stack.length&&!ui.modal&&!S.pending&&!ui.setup&&!ui.busy&&C().alive){ev.preventDefault();H.age()}
  if(ev.key==="Enter"&&ev.target.tagName==="INPUT")H.born();
  if(ev.key==="Enter"&&ev.target.id==="anyin"&&!ev.shiftKey){ev.preventDefault();doAnything()}});
 
@@ -289,4 +384,4 @@ try{
  renderMain();
 }catch(err){const d=document.createElement("div");d.className="err";d.textContent="Something went wrong: "+err.message;$("app").appendChild(d);console.error(err)}
 (async()=>{try{const cl=window.claude;const s=cl&&cl.use?await cl.use("sample"):null;ui.sample=s||null}catch(e){ui.sample=null}
- if(ui.sample===null&&ui.cat==="any")ui.cat="body";if(ui.tab==="do")renderMain()})();
+ if(ui.sample===null&&top()&&top().id==="anything")ui.stack.pop();renderMain()})();

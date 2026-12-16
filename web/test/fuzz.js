@@ -4,7 +4,7 @@ const fs=require("fs"),path=require("path"),vm=require("vm");
 const W=path.join(__dirname,"..");
 const ev=[];for(const f of fs.readdirSync(W+"/content").filter(f=>f.startsWith("events_")).sort())ev.push(...JSON.parse(fs.readFileSync(W+"/content/"+f)).events);
 const jobs=JSON.parse(fs.readFileSync(W+"/content/jobs.json"));
-const src=["data.js","engine.js","actions.js"].map(f=>fs.readFileSync(W+"/src/"+f,"utf8")).join("\n");
+const src=["data.js","engine.js","actions.js","activities.js"].map(f=>fs.readFileSync(W+"/src/"+f,"utf8")).join("\n");
 const N=+process.argv[2]||300,MODE=process.argv[3]||"random";
 const harness=`
 const EVENTS=__ev, JOBS=Array.isArray(__jobs)?__jobs:__jobs.jobs;
@@ -17,28 +17,30 @@ function check(where){const c=C(),bad=[];
  if(!HOMES[c.home.type])bad.push("home "+c.home.type);
  const ids=c.people.map(p=>p.id);if(new Set(ids).size!==ids.length)bad.push("dup ids");
  if(c.prison&&(c.prison.left<0))bad.push("prison left<0");
+ if(c.loan<0)bad.push("loan<0");if(c.ed.stage==="college"&&!PROGRAMS[c.ed.program])bad.push("bad program");
+ if(c.job&&c.job.id&&JOBS.find(j=>j.id===c.job.id)){const j=JOBS.find(j=>j.id===c.job.id);}
  if(c.age<18&&c.home.type!=="parents"&&!c.prison)bad.push("kid not at home");
  for(const y of S.log)for(const e of y.e)if(typeof e[0]!=="string"||/undefined|NaN|\\{\\w+\\}/.test(e.join(" ")))bad.push("log: "+e.join(" | "));
  if(bad.length)throw new Error(where+" age "+c.age+": "+bad.slice(0,5).join("; "))}
 const counts={};const bump=k=>counts[k]=(counts[k]||0)+1;
 function randomAction(){const c=C(),a=c.age;
  const opts=[
-  ()=>{const A=fp(ACTS);return runAct(A.id,A.pick?fp(A.pick)[0]:undefined)},
+  ()=>{const A=fp(ACTS);const row=A.rows?fp(A.rows())[0]:undefined;return runAct(A.id,A.bets?row+"|"+fp(["100","1000","all"]):row)},
   ()=>lifestyleAct(fp(["diet","exercise","sleep","drink","smoke"]),fp(["junk","normal","healthy","none","light","regular","intense","short","social","heavy","yes","no"])),
-  ()=>moneyAct(fp([rentHome,buyHome,sellHome,moveHome,buyCar,sellCar,invest,withdraw,moveCity]),fp([...Object.keys(HOMES),...Object.keys(CARS),"1000","10000","all",...CITIES]),fr()<.5),
+  ()=>moneyAct(fp([rentHome,buyHome,sellHome,moveHome,buyCar,sellCar,invest,withdraw,moveCity,repairCar,sellItem,payLoan]),fp([...Object.keys(HOMES),...Object.keys(CARS),"0","1000","10000","all",...CITIES]),fr()<.5),
   ()=>crimeAct(fp(CRIMES).id),
   ()=>prisonAct(fp(Object.keys(PRISON_ACTS))),
   ()=>{const p=fp(alive());return p?interact(fp(personActions(p).length?personActions(p):["spend"]),p.id):R("",false)},
   ()=>findDate(null),()=>makeFriend(),
-  ()=>{const j=fp(listings());return j?applyJob(j.id):R("",false)},
+  ()=>{const j=fp(listings());return j?applyJob(j.id):R("",false)},()=>applyJob(fp(JOBS).id),()=>enrollProgram(fp(Object.keys(PROGRAMS)),fp(MAJORS)),
   ()=>fp([studyHard,skipClass,workHarder,promo,exam,retire,surrender])(),
-  ()=>canEnroll()?enroll(fp(MAJORS)):R("",false),
+  
   ()=>applyAnything(fp([{possible:true,text:"You did a thing.",stats:{mood:50,health:-99,fitness:"x"},money:1e12,closeness:[{name:(alive()[0]||{}).first,delta:500}],condition:"flu"},
     {possible:true,text:"You robbed a jewelry store.",money:50000,crime:{name:"robbery",severity:fp(["minor","serious","major"]),caught:fr()<.5}},
     {possible:false,text:"You can't.",reason:"Too young"},null,{text:5},fr()<.03?{possible:true,text:"You jumped off a cliff.",death:"a cliff dive"}:null]))];
  return fp(opts)()}
 function healthyAction(){const c=C();if(c.age>=12){setHabit("diet","healthy");setHabit("exercise","regular")}
- if(c.age>=18&&!c.job){const j=listings().find(j=>!blocker(j));if(j)applyJob(j.id)}
+ if(c.age>=18&&!c.job){const j=JOBS.find(j=>jobQualified(j)&&!jobStop(j));if(j)applyJob(j.id)}
  if(c.st.energy>=15)runAct("doctor");return runAct("meditate")}
 function wildAction(){const c=C();if(c.age>=13)setHabit("smoke","yes");if(c.age>=15)setHabit("drink","heavy");if(c.age>=12){setHabit("diet","junk");setHabit("exercise","none")}
  if(c.age>=14&&fr()<.3)crimeAct(fp(CRIMES.filter(k=>k.minAge<=c.age)).id);return runAct("party")}

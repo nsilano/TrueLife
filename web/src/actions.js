@@ -1,6 +1,6 @@
 // ---------- Player actions ----------
 // Every action returns {m: message, ok}. ok=false means nothing happened.
-const R=(m,ok=true)=>({m,ok});
+const R=(m,ok=true,modal)=>({m,ok,modal});
 const TIRED="You're too tired. Age up to recharge your energy.";
 function act(energy,fn){const c=C();
  if(!c.alive)return R("You're no longer with us.",false);
@@ -40,9 +40,6 @@ function therapy(){const c=C(),cost=c.age<18?0:150;if(c.money<cost)return R("A t
  for(const id of ["depression","anxiety"])if(hasCond(id)&&ch(.25)){c.conds=c.conds.filter(x=>x!==id);m+=` Your ${CONDS[id].name.toLowerCase()} is finally lifting.`}
  if(c.addict.alcohol>40||c.addict.gambling>40)m+=" You talked about your habits.";
  return R(m)}
-function surgery(){const c=C();if(c.age<18)return R("You must be 18.",false);if(c.money<8000)return R("Cosmetic surgery costs $8,000.",false);
- c.money-=8000;if(ch(.08)){c.surgery=Math.max(0,c.surgery-6);add("charm",-8);add("health",-5);return R("Your cosmetic surgery went badly wrong. You look worse, and it hurt.")}
- const g=ri(6,14);c.surgery+=g;add("charm",tr(g/2));glow(3);return R("You had cosmetic surgery. You love the results.")}
 function rehab(){const c=C(),ad=c.addict;const worst=Object.entries(ad).sort((x,y)=>y[1]-x[1])[0];
  if(worst[1]<30)return R("You don't need rehab.",false);if(c.money<6000&&c.age>=18)return R("Rehab costs $6,000.",false);
  if(c.age>=18)c.money-=6000;
@@ -84,12 +81,6 @@ function vacation(k){const c=C(),T=TRIPS[k];if(!T)return R("Pick a trip.",false)
  if(T.risk&&ch(T.risk)){const id=k==="ski"?"broken_leg":"flu";if(!hasCond(id))c.conds.push(id);return R(k==="ski"?"You went skiing and broke your leg on the first day.":"You went backpacking and came home with a nasty bug.")}
  if(!partner()&&ch(.1)){const p=mkPartner(null);c.people.push(p);return R(T.text+` You also met ${p.first} and started a long-distance romance.`)}
  return R(T.text)}
-function casino(bet){const c=C();if(bet!=="all"&&!(+bet>0))return R("Pick a bet.",false);if(c.age<18)return R("You must be 18 to gamble.",false);bet=bet==="all"?Math.max(0,c.money):+bet;
- if(!bet||c.money<bet)return R("You don't have that much cash.",false);
- c.addict.gambling=clamp(c.addict.gambling+(bet>=c.money*.5?12:6));
- const win=ch(.46);c.money+=win?bet:-bet;add("mood",win?4:-4);
- if(c.addict.gambling>60)add("stress",5);
- return R(win?`You bet ${money(bet)} at blackjack and won!`:`You bet ${money(bet)} at blackjack and lost it all.`)}
 function lottery(){const c=C();if(c.age<18)return R("You must be 18 to buy lottery tickets.",false);if(c.money<10)return R("A ticket costs $10.",false);if(c.yr.lottery>=5)return R("You've bought enough tickets this year.",false);
  c.yr.lottery++;c.money-=10;c.addict.gambling=clamp(c.addict.gambling+1);
  if(ch(1/500000)){const j=ri(5,60)*1e6;c.money+=j;add("mood",30);return R(`You won the lottery jackpot: ${money(j)}!`)}
@@ -99,9 +90,6 @@ function adoptPet(sp){const c=C(),P=PETS[sp];if(!P)return R("Pick a pet.",false)
  if(c.age<18){const par=parents();const best=par.length?Math.max(...par.map(p=>p.close)):0;if(!ch(best/130)){par.forEach(p=>closer(p.id,-2));return R(`You begged for a ${sp}. Your parents said no.`)}}
  else{if(c.money<P.cost)return R(`Adopting a ${sp} costs ${money(P.cost)}.`,false);c.money-=P.cost}
  const p=mkPet(sp);c.people.push(p);glow(4);return R(`You adopted a ${sp} and named ${p.g==="male"?"him":"her"} ${p.first}!`)}
-function shopping(){const c=C();if(c.age<13)return R("You're too young to go shopping alone.",false);const cost=c.age<18?50:500;if(c.money<cost)return R(`You need ${money(cost)} for a shopping trip.`,false);
- c.money-=cost;add("mood",ri(3,6));glow(2);return R(pick(["You went on a shopping spree and bought things you don't need.","You treated yourself to a whole new wardrobe.","You bought a gadget you'd been eyeing for months."]))}
-
 // ----- Lifestyle -----
 function setHabit(k,v){const c=C(),h=c.habits;const OK={diet:DIETS,exercise:EXERCISE,sleep:SLEEP,drink:DRINK,smoke:{yes:1,no:1}};if(!OK[k]||!(v in OK[k]))return R("Pick an option.",false);if(c.age<12)return R("Your parents decide that for now.",false);
  if(k==="smoke"){if(v==="yes"){if(h.smoke)return R("You already smoke.",false);if(c.age<13)return R("You're too young.",false);h.smoke=true;c.addict.nicotine=clamp(c.addict.nicotine+10);return R("You started smoking.")}
@@ -137,7 +125,7 @@ function moveHome(){const c=C();if(c.age<18)return R("You live with your family.
  if(!canGoHome())return R("Your family won't take you in right now.",false);if(homeInfo().kind==="own")return R("Sell your home first.",false);
  c.home={type:"parents",value:0,mortgage:0,pay:0};return R("You moved back in with family to save money.")}
 function buyCar(id){const c=C(),K=CARS[id];if(!K)return R("Pick a car.",false);if(c.age<16)return R("You're too young to own a car.",false);if(!c.license)return R("You need a driver's license first.",false);
- if(c.money<K.price)return R(`You need ${money(K.price)}.`,false);const trade=c.car?c.car.value:0;c.money-=K.price-trade;c.car={id,value:K.price};glow(4);
+ if(c.money<K.price)return R(`You need ${money(K.price)}.`,false);const trade=c.car?c.car.value:0;c.money-=K.price-trade;c.car={id,value:K.price,cond:id==="beater"?60:100};glow(4);
  return R(trade?`You traded in your old car and bought a ${K.name.toLowerCase()}.`:`You bought a ${K.name.toLowerCase()}!`)}
 function sellCar(){const c=C();if(!c.car)return R("You don't have a car.",false);const v=c.car.value,n=CARS[c.car.id].name.toLowerCase();c.money+=v;c.car=null;return R(`You sold your ${n} for ${money(v)}.`)}
 function drivingTest(){const c=C();if(c.age<16)return R("You must be 16.",false);if(c.license)return R("You already have a license.",false);if(c.money<50&&c.age>=18)return R("The test costs $50.",false);
@@ -201,36 +189,9 @@ function skipClass(){if(!inSchool()&&!inCollege())return R("You're not in school
   return R("You skipped class and spent the day goofing off.")})}
 function dropOut(){const e=C().ed;if(e.stage==="high"&&C().age<16)return R("You have to be 16 to drop out.",false);
  if(e.stage!=="high"&&e.stage!=="college")return R("There's nothing to drop out of.",false);
- return act(0,()=>{const col=e.stage==="college";e.stage="finished";e.dropped=true;return R(col?"You dropped out of college.":"You dropped out of high school.")})}
-const canEnroll=()=>{const c=C();return c.age>=17&&c.ed.diploma&&c.ed.stage==="finished"&&!c.ed.degree&&!c.prison};
-function enroll(major){if(!canEnroll())return R(C().ed.diploma?"You can't enroll right now.":"You need a high school diploma first.",false);
- return act(0,()=>{const c=C();c.ed.stage="college";c.ed.major=major;c.ed.year=0;c.ed.grades=Math.max(50,c.ed.grades);if(c.job&&!c.job.partTime)c.job=null;
-  const pays=c.wealth==="rich"?"Your parents are covering tuition.":c.wealth==="middle"?"Your parents are covering half of the tuition.":"You'll pay $9,000 a year in tuition.";
-  return R(`You enrolled in college to study ${major}. ${pays}`)})}
+ return act(0,()=>{const col=e.stage==="college";e.stage="finished";e.program=null;e.dropped=true;return R(col?"You dropped out of college.":"You dropped out of high school.")})}
 function exam(){const c=C();if(c.age<18||c.ed.diploma||inSchool())return R("You can't take the exam right now.",false);if(c.money<200)return R("The exam costs $200.",false);
  return act(15,()=>{c.money-=200;if(ch(.25+c.st.smarts/120)){c.ed.diploma=true;add("mood",6);return R("You passed the high school equivalency exam!")}add("mood",-4);return R("You failed the high school equivalency exam.")})}
-function listings(){const c=C();if(!c.yr.list){
-  const open=JOBS.filter(j=>j.minAge<=c.age&&j.id!==c.job?.id&&(c.age<18?j.partTime:true)).slice();
-  for(let i=open.length-1;i>0;i--){const k=ri(0,i);[open[i],open[k]]=[open[k],open[i]]}
-  c.yr.list=open.slice(0,8).sort((a,b)=>a.salary-b.salary).map(j=>j.id)}
- return c.yr.list.map(id=>JOBS.find(j=>j.id===id)).filter(j=>j&&j.id!==c.job?.id)}
-function blocker(j){const c=C();
- if(c.prison)return"You're in prison";if(c.age<j.minAge)return`Must be ${j.minAge}+`;if(c.retired)return"You're retired";
- if(j.needsDegree&&!c.ed.degree)return"Needs a college degree";
- if(j.majors&&!j.majors.includes(c.ed.degree||""))return"Needs a degree in "+j.majors.join(" or ");
- if(j.needsDiploma&&!c.ed.diploma)return"Needs a high school diploma";
- if(inSchool()&&!j.partTime)return"Part-time only while in school";
- if(j.id==="police"&&c.record>0)return"Requires a clean record";
- if(c.yr.applied.includes(j.id))return"Already applied this year";return null}
-function applyJob(id){const j=JOBS.find(x=>x.id===id),b=blocker(j);if(b)return R(b,false);
- return act(0,()=>{const c=C();c.yr.applied.push(j.id);
-  let p=.4+(c.st.smarts-j.minSmarts)/100+(c.st.charm-j.minCharm)/150;
-  if(c.st.smarts<j.minSmarts||c.st.charm<j.minCharm)p*=.3;if(c.record>0)p-=.1*Math.min(3,c.record);
-  if(homeInfo().kind==="none")p-=.15;if(c.addict.alcohol>60)p-=.1;p=Math.min(.95,Math.max(.03,p));
-  if(!ch(p)){add("mood",-2);return R(`You applied to be a ${j.titles[0].toLowerCase()}, but they went with someone else.`)}
-  const old=c.job;c.job={id:j.id,titles:j.titles,partTime:j.partTime,level:0,salary:tr(j.salary*ri(92,108)/100),perf:55,years:0,yal:0,asked:false};
-  c.retired=false;S.jobsHeld++;add("mood",6);glow(3);
-  return R((old?`You left your job as ${jobTitle(old).toLowerCase()}. `:"")+`You got hired as a ${j.titles[0].toLowerCase()}!`)})}
 function workHarder(){if(!C().job)return R("You don't have a job.",false);
  return act(15,()=>{C().job.perf=clamp(C().job.perf+ri(6,12));add("stress",5);return R(pick(["You stayed late and impressed your boss.","You took on an extra project at work.","You were the first one in every morning."]))})}
 function promo(){const j=C().job;if(!j)return R("You don't have a job.",false);if(!canPromote(j))return R("You're already at the top here.",false);if(j.asked)return R("You already asked this year.",false);
@@ -299,30 +260,6 @@ function findDate(g){const c=C();if(c.age<15)return R("You're too young to date.
 function makeFriend(){if(C().age<4)return R("You're a little young for that.",false);if(ppl("friend").length>=8)return R("You've got plenty of friends already.",false);if(C().prison)return R("Friendships are complicated in here.",false);
  return act(10,()=>{if(!ch(.35+C().st.charm/200))return R("You tried to make a new friend, but it was awkward.");const f=addFriend();return R(`You made a new friend, ${f.first}.`)})}
 
-// ----- Activities registry for the Do tab -----
-// cat, title(age), sub(age), energy cost, min age, icon, run(arg)
-const ACTS=[
- {id:"gym",cat:"body",t:a=>a<13?"Play Outside":"Work Out",s:()=>"+Fitness, +Health",e:20,min:3,icon:"run",fn:gym},
- {id:"run",cat:"body",t:()=>"Go for a Run",s:()=>"+Fitness, less stress",e:15,min:10,icon:"run",fn:run},
- {id:"meditate",cat:"body",t:a=>a<13?"Quiet Time":"Yoga & Meditation",s:()=>"Lowers stress",e:10,min:6,icon:"leaf",fn:meditate},
- {id:"rest",cat:"body",t:()=>"Take It Easy",s:()=>"+15 energy, once a year",e:0,min:0,icon:"moon",fn:rest},
- {id:"doctor",cat:"body",t:()=>"Doctor",s:a=>a>=18?"Treat conditions · $150–$300":"Treat conditions",e:5,min:0,icon:"cross",fn:doctor},
- {id:"therapy",cat:"body",t:a=>a<18?"School Counselor":"Therapist",s:a=>a<18?"Talk it out":"Mood, stress, depression · $150",e:5,min:8,icon:"chat",fn:therapy},
- {id:"surgery",cat:"body",t:()=>"Cosmetic Surgery",s:()=>"+Charm, some risk · $8,000",e:10,min:18,icon:"star",fn:surgery},
- {id:"rehab",cat:"body",t:()=>"Rehab",s:()=>"Beat an addiction · $6,000",e:20,min:13,icon:"leaf",fn:rehab,show:()=>Math.max(...Object.values(C().addict))>=30},
- {id:"study",cat:"mind",t:a=>a<13?"Read Books":"Study",s:()=>"+Smarts over time",e:15,min:4,icon:"book",fn:study},
- {id:"hobby",cat:"mind",t:()=>"Practice a Hobby",s:()=>"Build a skill",e:15,min:6,icon:"music",pick:Object.entries(HOBBIES).map(([k,h])=>[k,h.name]),fn:hobby},
- {id:"volunteer",cat:"mind",t:()=>"Volunteer",s:()=>"Do some good",e:15,min:10,icon:"heart",fn:volunteer},
- {id:"goOut",cat:"fun",t:a=>a<13?"Play with Friends":"Go Out",s:a=>a>=18?"+Mood, maybe a new friend":"+Mood, maybe a new friend",e:15,min:4,icon:"party",fn:goOut},
- {id:"party",cat:"fun",t:()=>"Party",s:()=>"Big fun, some risk",e:20,min:13,icon:"party",fn:party},
- {id:"movies",cat:"fun",t:()=>"Movies",s:()=>"Cheap and cheerful",e:5,min:6,icon:"film",fn:movies},
- {id:"concert",cat:"fun",t:()=>"Concert",s:()=>"$80",e:10,min:13,icon:"music",fn:concert},
- {id:"shopping",cat:"fun",t:()=>"Shopping Spree",s:a=>a<18?"$50":"$500",e:10,min:13,icon:"bag",fn:shopping},
- {id:"vacation",cat:"fun",t:()=>"Vacation",s:()=>"Big mood and stress relief",e:10,min:18,icon:"plane",pick:Object.entries(TRIPS).map(([k,t])=>[k,`${t.name} · ${money(t.cost)}`]),fn:vacation},
- {id:"pet",cat:"fun",t:a=>a<18?"Ask for a Pet":"Adopt a Pet",s:()=>"A friend for life",e:5,min:5,icon:"paw",pick:Object.keys(PETS).map(k=>[k,cap(k)]),fn:adoptPet},
- {id:"casino",cat:"fun",t:()=>"Casino",s:()=>"Blackjack. The house usually wins.",e:10,min:18,icon:"dice",pick:[["100","Bet $100"],["1000","Bet $1,000"],["10000","Bet $10,000"],["all","Bet everything"]],fn:casino},
- {id:"lottery",cat:"fun",t:()=>"Lottery Ticket",s:()=>"$10. Long odds.",e:0,min:18,icon:"dice",fn:lottery},
- {id:"license",cat:"money",t:()=>"Driving Test",s:()=>"Get your license",e:10,min:16,icon:"car",fn:drivingTest,show:()=>!C().license}];
 function runAct(id,arg){const A=ACTS.find(x=>x.id===id);if(!A)return R("Unknown activity.",false);const c=C();
  if(c.prison)return R("You can't do that from prison.",false);if(c.age<A.min)return R("You're too young for that.",false);
  return act(A.e,()=>A.fn(arg))}
