@@ -87,7 +87,7 @@ final class GameStore {
     }
     func casinoOpen(_ g: String) { run { game.casinoOpen(g) } }
     /// Runs a casino table move, then refreshes and saves.
-    func casinoDo(_ f: () -> Void) { f(); changed() }
+    func casinoDo(_ f: () -> Void) { withAnimation(.easeOut(duration: 0.2)) { f(); changed() } }
     func ageUp() { game.ageUp(); modal = nil; changed() }
     func choose(_ i: Int) {
         let before = game.s.log.last?.e.count ?? 0, beforeAge = game.s.log.count

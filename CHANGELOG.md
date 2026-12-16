@@ -54,7 +54,12 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 - **Occupation menu laid out like the reference.** Your current job (with performance bar) at the top, then the locked Fast-Track Degree, an "All" section, then alphabetical rows: Education, Fight (locked), Freelance Gigs, Job Recruiter, Jobs, Military, Part-Time Jobs, Special Careers (locked). The old per-field career rows and Job Board are no longer on this page.
 - Swift: new `title2` on `Row`, `JobRow` and `WorkScreen` rewritten to match; Core `makeStock` removes duplicates; new test `testStoresHaveNoDuplicateListings` (12 tests pass).
 
-## [Unreleased] – Doctors menu, no energy, yearly limits, loans & credit (web v16 + Swift)
+## [Unreleased] – Casino animations (web v17 + Swift)
+
+- **Casino tables are animated like a real table.** Blackjack cards fly in from the shoe one by one (you, dealer, you, dealer), hits and double-downs deal a new card, and the dealer's hole card flips over before the dealer draws. Craps dice tumble through faces before landing; roulette spins a wheel with a ball and reveals the number as it stops; slot reels spin and stop one after another. The table sits on green felt. The result message and buttons appear only after the animation ends so nothing is spoiled or double-clicked.
+- Web: card/dice/reel/wheel CSS animations in `shell.html`, `casinoHtml` tracks which cards are new (`round` counter), `test/caanim.js` captures mid-animation frames. Swift: `CasinoPopup` uses insertion transitions (`DealFX`, `FlipFX`) plus `Tumble` and `RouletteWheel` views; `CasinoSession` gains `round`/`rolls`. The SwiftUI layer still has not been compiled in Xcode.
+
+## v16 – Doctors menu, no energy, yearly limits, loans & credit (web v16 + Swift)
 
 - **Energy is gone.** You can do whatever you want, whenever you want. The energy bar, the Energy factor, the energy costs/tags, the "too tired" blocks and the dev "Refill energy" button are removed. "Take It Easy" now gives calm and a little mood (once a year).
 - **Yearly soft limits instead.** Because a year is one turn, activities now cap how often they can be done per year so nothing can be spammed: workouts, runs, martial arts, meditation, journaling and studying 2×; goOut, movies 2×; party, concert, salon, vacation, outdoor trips, volunteering 1×; hobbies 2×; fight training 2×; Study Harder and Work Harder 2×; driving 2×; each pet/person "Spend time"/"Play" once per person per year; each vehicle outing once a year. The limits reset on your birthday.

@@ -13,7 +13,7 @@ function casinoOpen(game){const c=C(),G=GAMES[game];if(!G||!G.table)return R("Pi
 function casinoSettle(cs,profit,text){const c=C(),heavy=cs.bet>=(c.money-profit)*.5;c.money+=profit;cs.net+=profit;cs.hands++;cs.last=profit;cs.msg=text;cs.phase="done";
  c.addict.gambling=clamp(c.addict.gambling+(heavy?5:2));add("mood",profit>0?1:profit<0?-1:0);if(c.addict.gambling>60)add("stress",1);S.peak=Math.max(S.peak,c.money)}
 function casinoBet(cs,bet){const c=C();bet=bet==="all"?c.money:Math.round(+bet);if(!(bet>=1)||bet>c.money)return"You don't have that much cash.";
- cs.seated=true
+ cs.seated=true;cs.round=(cs.round||0)+1
  cs.bet=bet;cs.msg="";cs.last=0;
  if(cs.game==="blackjack"){cs.p=[drawCard(),drawCard()];cs.d=[drawCard(),drawCard()];cs.phase="play";cs.dbl=false;
   const pb=isBJ(cs.p),db=isBJ(cs.d);

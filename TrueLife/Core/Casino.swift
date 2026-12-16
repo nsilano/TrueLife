@@ -8,6 +8,9 @@ public struct CasinoSession: Equatable {
     public var phase = "bet"          // bet | play | pick (roulette) | done
     public var net = 0
     public var hands = 0
+    /// Bumped on every deal / roll so the views know which cards and dice are new (for animations).
+    public var round = 0
+    public var rolls = 0
     public var seated = false
     public var msg = ""
     public var last = 0
@@ -67,7 +70,7 @@ extension Game {
         let bet = amount ?? c.money
         if bet < 1 || bet > c.money { return "You don't have that much cash." }
         cs.seated = true
-        cs.bet = bet; cs.msg = ""; cs.last = 0
+        cs.bet = bet; cs.msg = ""; cs.last = 0; cs.round += 1
         switch cs.game {
         case "blackjack":
             cs.p = [drawCard(), drawCard()]; cs.d = [drawCard(), drawCard()]; cs.phase = "play"; casino = cs
@@ -126,7 +129,7 @@ extension Game {
             }
         } else if cs.game == "craps" && cs.phase == "play" && a == "roll" {
             let d1 = ri(1, 6), d2 = ri(1, 6), sum = d1 + d2, dp = !cs.pass
-            cs.dice = [d1, d2]; casino = cs
+            cs.dice = [d1, d2]; cs.rolls += 1; casino = cs
             if cs.point == nil {
                 if !dp {
                     if sum == 7 || sum == 11 { casinoSettle(cs.bet, "\(sum)! A natural. Pass line wins.") }

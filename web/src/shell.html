@@ -276,6 +276,29 @@ select option{background:#13233A;color:#E6EDF7}select:disabled{opacity:.5}
 .dvg{display:flex;flex-wrap:wrap;gap:6px}.dv{background:#13233A;border:1px solid #2b4a7a;border-radius:8px;padding:8px 11px;font-weight:700;font-size:14px;min-height:38px}.dv:active{background:#1d3a66}
 .dvr{display:flex;gap:6px;margin-top:8px}.dvr input{flex:1;min-width:0;background:#13233A;border:1px solid #2b4a7a;border-radius:8px;padding:0 10px;min-height:38px;font-size:15px}
 .dvc{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px}.dvc input{width:auto;min-height:0}
+
+/* casino animations */
+.casino .cbody{background:radial-gradient(ellipse at 50% 30%,#1f6a3f,#134a2b 70%);border-radius:16px;margin:0 14px 6px;padding:8px 10px 12px;box-shadow:inset 0 0 28px #0008,0 0 0 3px #3b2a14}
+.casino .lbl{color:#cfe6d7}.casino .hand{perspective:600px;min-height:66px}
+.pc.deal{animation:dealIn .5s cubic-bezier(.18,.8,.3,1) both}
+.pc.flip{animation:flipIn .55s ease-out both}
+@keyframes dealIn{0%{transform:translate(120px,-170px) rotate(50deg) scale(.5);opacity:0}25%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes flipIn{0%{transform:rotateY(90deg) scale(1.1)}100%{transform:none}}
+.casino .dice .roll{animation:tumble .9s ease-out both}
+@keyframes tumble{0%{transform:translateY(-60px) rotate(0)}35%{transform:translateY(0) rotate(240deg)}55%{transform:translateY(-22px) rotate(420deg)}75%{transform:translateY(0) rotate(600deg)}88%{transform:translateY(-6px) rotate(690deg)}100%{transform:translateY(0) rotate(720deg)}}
+.casino .reels .roll{display:inline-block;animation:reelshake .12s linear infinite;filter:blur(1.5px)}
+.casino .reels .roll.land,.casino .dice .roll.land{animation:land .3s ease-out;filter:none}
+.casino .dice .roll.land{animation:none}
+@keyframes reelshake{0%{transform:translateY(-6px)}50%{transform:translateY(6px)}100%{transform:translateY(-6px)}}
+@keyframes land{0%{transform:translateY(-12px) scale(1.2)}60%{transform:translateY(3px)}100%{transform:none}}
+.casino .wheelwrap{position:relative;width:92px;height:92px;margin:12px auto}.casino .wheelwrap .wheel{position:absolute;inset:0;margin:0}
+.wheel.spinning{background:conic-gradient(#c9302c 0 8%,#1a1a1a 0 16%,#c9302c 0 24%,#1a1a1a 0 32%,#1f8a4c 0 36%,#c9302c 0 44%,#1a1a1a 0 52%,#c9302c 0 60%,#1a1a1a 0 68%,#c9302c 0 76%,#1a1a1a 0 84%,#c9302c 0 92%,#1a1a1a 0);animation:wspin 1.9s cubic-bezier(.12,.7,.2,1) both;font-size:0}
+.wheel.spinning:after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:#fff;top:4px;left:calc(50% - 6px);box-shadow:0 0 6px #fff}
+.wheel.wres{animation:fadein .35s ease-out 1.8s both}
+@keyframes wspin{from{transform:rotate(0)}to{transform:rotate(1260deg)}}
+@keyframes fadein{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+.casino .lock{animation:unlock .01s both}
+@keyframes unlock{from{opacity:0;pointer-events:none}to{opacity:1;pointer-events:auto}}
 </style>
 </head>
 <body>

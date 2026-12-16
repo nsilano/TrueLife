@@ -249,15 +249,41 @@ struct CasinoPopup: View {
         let suits = ["♠", "♥", "♦", "♣"], suit = suits[(r + i) % 4], red = suit == "♥" || suit == "♦"
         return ZStack {
             RoundedRectangle(cornerRadius: 7).fill(hidden ? Color(hex: 0x1B4F9C) : Color(hex: 0xF4F1EA))
-            if !hidden {
+            if hidden { RoundedRectangle(cornerRadius: 5).stroke(Color(hex: 0xF4F1EA), lineWidth: 3).padding(2) }
+            else {
                 VStack(spacing: 0) { Text(Game.cardText(r)).font(Theme.font(19, .bold)); Text(suit).font(Theme.font(17)) }
                     .foregroundStyle(red ? Color(hex: 0xD4261C) : .black)
             }
         }.frame(width: 46, height: 64).shadow(radius: 3)
     }
-    private func hand(_ h: [Int], hideSecond: Bool) -> some View {
-        HStack(spacing: 6) { ForEach(Array(h.enumerated()), id: \.offset) { (i, r) in cardView(r, i, hidden: hideSecond && i == 1) } }
+    /// Seconds before this card is dealt: you, dealer, you, dealer; hits are instant; the dealer draws after the hole card flips.
+    private func dealDelay(_ who: String, _ i: Int) -> Double {
+        if i < 2 { return Double(i * 2 + (who == "d" ? 1 : 0)) * 0.3 }
+        return who == "d" && cs.phase == "done" ? 0.65 + Double(i - 2) * 0.35 : 0
     }
+    private func hand(_ h: [Int], hideSecond: Bool, who: String) -> some View {
+        HStack(spacing: 6) {
+            ForEach(h.indices.map { CardSlot(id: "\(cs.round)\(who)\($0)\(hideSecond && $0 == 1 ? "b" : "f")", i: $0, r: h[$0]) }, id: \.id) { slot in
+                let i = slot.i, hidden = hideSecond && i == 1
+                cardView(slot.r, i, hidden: hidden)
+                    .transition(.asymmetric(
+                        insertion: (who == "d" && i == 1 && !hidden && cs.phase == "done" ? AnyTransition.modifier(active: FlipFX(on: true), identity: FlipFX(on: false)).animation(.easeOut(duration: 0.5)) : AnyTransition.modifier(active: DealFX(on: true), identity: DealFX(on: false)).animation(.timingCurve(0.18, 0.8, 0.3, 1, duration: 0.5).delay(dealDelay(who, i)))),
+                        removal: .opacity))
+            }
+        }.frame(minHeight: 66)
+    }
+    /// Time the table animation takes, so the result and buttons appear only afterwards.
+    private var animTime: Double {
+        switch cs.game {
+        case "blackjack": return cs.phase == "bet" ? 0 : cs.phase == "done" ? 1.0 + Double(max(0, cs.d.count - 2)) * 0.35 : cs.p.count == 2 ? 1.4 : 0.6
+        case "craps": return cs.dice.isEmpty ? 0 : 1.1
+        case "roulette": return cs.spin == nil ? 0 : 2.1
+        default: return cs.phase == "bet" ? 0 : 2.0
+        }
+    }
+    private var animKey: String { "\(cs.round)|\(cs.phase)|\(cs.p.count)|\(cs.d.count)|\(cs.rolls)|\(cs.spin ?? -1)" }
+    @State private var settledKey = ""
+    private var ready: Bool { animTime == 0 || settledKey == animKey }
     private func label(_ t: String) -> some View { Text(t).font(Theme.font(13, .bold)).foregroundStyle(Theme.muted) }
 
     var body: some View {
@@ -270,9 +296,16 @@ struct CasinoPopup: View {
                     table
                     if !cs.msg.isEmpty {
                         Text(cs.msg).font(Theme.font(16, .bold)).multilineTextAlignment(.center).padding(.horizontal, 16)
+                            .opacity(ready ? 1 : 0).animation(.easeIn(duration: 0.25), value: ready)
                             .foregroundStyle(cs.phase == "done" ? (cs.last > 0 ? Theme.green : cs.last < 0 ? Theme.coral : Theme.text) : Theme.text)
                     }
                     VStack(spacing: 10) { buttons(g, c.money) }.padding(.horizontal, 24)
+                        .opacity(ready ? 1 : 0).allowsHitTesting(ready).animation(.easeIn(duration: 0.25), value: ready)
+                }
+                .task(id: animKey) {
+                    let key = animKey, t = animTime
+                    if t > 0 { try? await Task.sleep(nanoseconds: UInt64(t * 1_000_000_000)) }
+                    if !Task.isCancelled { settledKey = key }
                 }
             }.scrollBounceBehavior(.basedOnSize)
         }
@@ -297,20 +330,20 @@ struct CasinoPopup: View {
             Text("Place your bet.").font(Theme.font(16, .bold)).foregroundStyle(Theme.text)
         } else if cs.game == "blackjack" {
             let hide = cs.phase == "play"
-            label("Dealer" + (hide ? "" : " · \(Game.handTotal(cs.d))")); hand(cs.d, hideSecond: hide)
-            label("You · \(Game.handTotal(cs.p)) · bet \(Fmt.money(cs.bet))"); hand(cs.p, hideSecond: false)
+            label("Dealer" + (hide ? "" : " · \(Game.handTotal(cs.d))")); hand(cs.d, hideSecond: hide, who: "d")
+            label("You · \(Game.handTotal(cs.p)) · bet \(Fmt.money(cs.bet))"); hand(cs.p, hideSecond: false, who: "p")
         } else if cs.game == "craps" {
             label("\(cs.pass ? "Pass line" : "Don't pass") · bet \(Fmt.money(cs.bet))")
-            Text(cs.dice.isEmpty ? "🎲 🎲" : cs.dice.map { String(["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"][$0 - 1]) }.joined(separator: " ")).font(.system(size: 52))
+            let faces = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"]
+            if cs.dice.isEmpty { Text("🎲 🎲").font(.system(size: 52)) }
+            else { HStack(spacing: 14) { ForEach(Array(cs.dice.enumerated()), id: \.offset) { (i, d) in Tumble(final: faces[d - 1], pool: faces, dur: 0.9, key: "\(cs.round)-\(cs.rolls)-\(i)", size: 54, rotates: true) } } }
             Text(cs.point.map { "Point: \($0)" } ?? "Come-out roll").font(Theme.font(15, .bold)).padding(.horizontal, 14).padding(.vertical, 2).background(.white, in: Capsule()).foregroundStyle(.black)
         } else if cs.game == "roulette" {
-            if let n = cs.spin {
-                let red = Game.redNums.contains(n)
-                Text("\(n)").font(Theme.font(32, .bold)).foregroundStyle(.white).frame(width: 84, height: 84)
-                    .background(n == 0 ? Color(hex: 0x1F8A4C) : red ? Color(hex: 0xC9302C) : Color(hex: 0x1A1A1A), in: Circle()).overlay(Circle().stroke(Color(hex: 0xF4F1EA), lineWidth: 4))
-            } else { label("Bet \(Fmt.money(cs.bet)) on…") }
+            if let n = cs.spin { RouletteWheel(n: n, red: Game.redNums.contains(n), key: "\(cs.round)") } else { label("Bet \(Fmt.money(cs.bet)) on…") }
         } else {
-            Text(cs.reels.joined(separator: " ")).font(.system(size: 52)).padding(.horizontal, 12).background(Color(hex: 0x0B1626), in: RoundedRectangle(cornerRadius: 12))
+            HStack(spacing: 10) {
+                ForEach(Array(cs.reels.enumerated()), id: \.offset) { (i, r) in Tumble(final: r, pool: ["🍒", "🍋", "🔔", "⭐", "7️⃣", "💎"], dur: 0.9 + Double(i) * 0.45, key: "\(cs.round)-\(i)", size: 52, rotates: false) }
+            }.padding(.horizontal, 12).background(Color(hex: 0x0B1626), in: RoundedRectangle(cornerRadius: 12))
             label("Bet \(Fmt.money(cs.bet))")
         }
     }
@@ -341,4 +374,69 @@ struct CasinoPopup: View {
     @State private var number = ""
     private func bet(_ v: Int?) { store.casinoDo { if let e = store.game.casinoBet(v) { store.game.casino?.msg = e } } }
     private func act(_ a: String, _ arg: String = "") { store.casinoDo { if let e = store.game.casinoAct(a, arg) { store.game.casino?.msg = e } } }
+}
+
+// MARK: - Casino animation helpers
+
+private struct CardSlot { var id: String; var i: Int; var r: Int }
+
+/// A card flying in from the shoe (top right), spinning slightly as it lands.
+private struct DealFX: ViewModifier {
+    var on: Bool
+    func body(content: Content) -> some View {
+        content.offset(x: on ? 130 : 0, y: on ? -170 : 0).rotationEffect(.degrees(on ? 45 : 0)).scaleEffect(on ? 0.5 : 1).opacity(on ? 0 : 1)
+    }
+}
+/// The dealer's hole card turning over.
+private struct FlipFX: ViewModifier {
+    var on: Bool
+    func body(content: Content) -> some View { content.rotation3DEffect(.degrees(on ? 90 : 0), axis: (x: 0, y: 1, z: 0)) }
+}
+
+/// Dice / slot reel: cycles through random faces, then lands on the real result.
+struct Tumble: View {
+    var final: String, pool: [String], dur: Double, key: String, size: CGFloat, rotates: Bool
+    @State private var shown: String? = nil
+    @State private var rot = 0.0
+    @State private var spinning = true
+    @State private var wobble: CGFloat = 0
+    var body: some View {
+        Text(shown ?? pool.randomElement() ?? final).font(.system(size: size))
+            .rotationEffect(.degrees(rot)).blur(radius: spinning ? 1.2 : 0)
+            .offset(y: spinning && !rotates ? wobble : 0)
+            .task(id: key) {
+                spinning = true
+                if rotates { withAnimation(.easeOut(duration: dur)) { rot += 720 } }
+                let end = Date().addingTimeInterval(dur)
+                while Date() < end { shown = pool.randomElement(); wobble = wobble > 0 ? -5 : 5; try? await Task.sleep(nanoseconds: 80_000_000); if Task.isCancelled { return } }
+                shown = final
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.45)) { spinning = false }
+            }
+    }
+}
+
+/// Spinning roulette wheel with a ball; the winning number fades in as it stops.
+struct RouletteWheel: View {
+    var n: Int, red: Bool, key: String
+    @State private var rot = 0.0
+    @State private var show = false
+    var body: some View {
+        ZStack {
+            Circle().fill(AngularGradient(colors: [Color(hex: 0xC9302C), Color(hex: 0x1A1A1A), Color(hex: 0xC9302C), Color(hex: 0x1A1A1A), Color(hex: 0x1F8A4C), Color(hex: 0xC9302C), Color(hex: 0x1A1A1A), Color(hex: 0xC9302C)], center: .center))
+                .overlay(Circle().stroke(Color(hex: 0xF4F1EA), lineWidth: 4))
+                .overlay(alignment: .top) { Circle().fill(.white).frame(width: 12, height: 12).padding(.top, 5) }
+                .rotationEffect(.degrees(rot))
+                .opacity(show ? 0 : 1)
+            Text("\(n)").font(Theme.font(32, .bold)).foregroundStyle(.white).frame(width: 84, height: 84)
+                .background(n == 0 ? Color(hex: 0x1F8A4C) : red ? Color(hex: 0xC9302C) : Color(hex: 0x1A1A1A), in: Circle()).overlay(Circle().stroke(Color(hex: 0xF4F1EA), lineWidth: 4))
+                .scaleEffect(show ? 1 : 0.8).opacity(show ? 1 : 0)
+        }.frame(width: 84, height: 84)
+        .task(id: key) {
+            show = false; rot = 0
+            try? await Task.sleep(nanoseconds: 50_000_000)
+            withAnimation(.timingCurve(0.12, 0.7, 0.2, 1, duration: 1.9)) { rot = 1260 }
+            try? await Task.sleep(nanoseconds: 1_800_000_000)
+            if !Task.isCancelled { withAnimation(.easeOut(duration: 0.35)) { show = true } }
+        }
+    }
 }
