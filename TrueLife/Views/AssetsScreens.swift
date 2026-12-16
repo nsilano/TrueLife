@@ -10,18 +10,18 @@ struct AssetsScreen: View {
             link(.finances, "chart", "Finances", "Where your money came from and went")
             link(.home, "home", g.homeName, g.homeKind == "own" ? "Worth \(Fmt.money(c.home.value))" : "Where you live", show: true)
             if !c.props.isEmpty { link(.properties, "home", "Properties", "\(c.props.count) rental propert\(c.props.count == 1 ? "y" : "ies")") }
-            if let car = c.car { link(.vehicle, "car", car.name, "Worth \(Fmt.money(car.value)) · \(condText(car.cond))\((car.loan ?? 0) > 0 ? " · owe \(Fmt.money(car.loan ?? 0))" : "")") }
+            if let car = c.car { link(.vehicle, "car", car.name, "Worth \(Fmt.money(car.value)) · \(condText(car.cond))\((car.loan ?? 0) > 0 ? " · owe \(Fmt.money(car.loan ?? 0))" : "")", art: Art.car(car)) }
             ForEach(Array((c.parked ?? []).enumerated()), id: \.offset) { (i, k) in
-                link(.parked(i), "car", k.name, "Parked · Worth \(Fmt.money(k.value)) · \(condText(k.cond))")
+                link(.parked(i), "car", k.name, "Parked · Worth \(Fmt.money(k.value)) · \(condText(k.cond))", art: Art.car(k))
             }
-            if !c.garage.isEmpty { link(.garage, "plane", "Garage & Hangar", "\(c.garage.count) vehicle(s)") }
+            if !c.garage.isEmpty { link(.garage, "plane", "Garage & Hangar", "\(c.garage.count) vehicle(s)", art: c.garage.first.map { Art.ride($0.kind, $0.name, $0.cls) }) }
             if !c.items.isEmpty { link(.items, "gift", "Belongings", "\(c.items.count) item(s)") }
             if c.age >= 18 { lockedRow("chart", "Investments") }
             if c.age >= 13 { link(.shopping, "bag", "Shopping", "Cars, homes, jewelry, boats and more") }
         }
     }
-    func link(_ r: Route, _ icon: String, _ t: String, _ s: String, show: Bool = true) -> some View {
-        NavigationLink(value: r) { Row(icon: icon, title: t, sub: s, nav: true) }.buttonStyle(.plain)
+    func link(_ r: Route, _ icon: String, _ t: String, _ s: String, show: Bool = true, art: String? = nil) -> some View {
+        NavigationLink(value: r) { Row(icon: icon, art: art, title: t, sub: s, nav: true) }.buttonStyle(.plain)
     }
 }
 
@@ -37,7 +37,7 @@ struct FinancesScreen: View {
                 SectionTitle("Income last year · \(Fmt.money(f.gross))")
                 ForEach(Array(f.inc.enumerated()), id: \.offset) { (_, r) in Row(icon: "coin", title: r.name, tag: Fmt.money(r.amount)) }
                 SectionTitle("Spending · \(Fmt.money(f.spent))")
-                ForEach(Array(f.exp.enumerated()), id: \.offset) { (_, r) in Row(icon: "bag", title: r.name, tag: Fmt.money(r.amount)) }
+                ForEach(Array(f.exp.enumerated()), id: \.offset) { (_, r) in Row(icon: "coin", title: r.name, tag: Fmt.money(r.amount)) }
                 if f.ret != 0 { Row(icon: "chart", title: "Investment return", tag: Fmt.signedMoney(f.ret)) }
             } else { Note("Nothing yet. Age up to see a year of money.") }
         }
@@ -52,12 +52,12 @@ struct HomeScreen: View {
         Page(title: "Home") {
             Note("You live in: \(g.homeName)" + (g.homeKind == "own" ? "\n\(c.home.addr ?? "") · \(c.home.beds ?? 0) bed · \(c.home.baths ?? 0) bath · condition \(condText(c.home.cond ?? 60))\nValue \(Fmt.money(c.home.value)) · Mortgage \(Fmt.money(c.home.mortgage)) · Equity \(Fmt.money(g.homeEquity))" : ""))
             if g.homeKind == "own" {
-                NavigationLink(value: Route.property("home")) { Row(icon: "home", title: c.home.addr ?? g.homeName, sub: "Manage your \(g.homeName.lowercased())", nav: true) }.buttonStyle(.plain)
+                NavigationLink(value: Route.property("home")) { Row(icon: "home", art: Art.home(c.home.type), title: c.home.addr ?? g.homeName, sub: "Manage your \(g.homeName.lowercased())", nav: true) }.buttonStyle(.plain)
             }
             if c.age >= 18 {
                 SectionTitle("Rent a place")
                 ForEach(g.T("HOMES").pairs.filter { $0.1["kind"].string == "rent" }, id: \.0) { (k, H) in
-                    Row(icon: "home", title: H["name"].string, sub: "\(Fmt.money(H["rent"].int)) a year", tag: c.home.type == k ? "Current" : nil) { store.run { store.game.moneyAct { store.game.rentHome(k) } } }
+                    Row(icon: "home", art: Art.home(k), title: H["name"].string, sub: "\(Fmt.money(H["rent"].int)) a year", tag: c.home.type == k ? "Current" : nil) { store.run { store.game.moneyAct { store.game.rentHome(k) } } }
                 }
                 Row(icon: "heart", title: "Move Back In With Family", sub: "Save money") { store.run { store.game.moneyAct { store.game.moveHome() } } }
                 NavigationLink(value: Route.shopping) { Row(icon: "bag", title: "Buy a Home", sub: "Browse real estate brokers", nav: true) }.buttonStyle(.plain)
@@ -74,7 +74,7 @@ struct PropertiesScreen: View {
         Page(title: "Properties") {
             ForEach(Array(store.c.props.enumerated()), id: \.offset) { (i, p) in
                 NavigationLink(value: Route.property("\(i)")) {
-                    Row(icon: "home", title: p.addr ?? "Property", sub: "\(p.name ?? "Property") · \(p.rented == false ? "Vacant" : Fmt.money(g.rentOf(p)) + "/yr rent")", nav: true)
+                    Row(icon: "home", art: Art.home(p.type), title: p.addr ?? "Property", sub: "\(p.name ?? "Property") · \(p.rented == false ? "Vacant" : Fmt.money(g.rentOf(p)) + "/yr rent")", nav: true)
                 }.buttonStyle(.plain)
             }
         }
@@ -92,7 +92,7 @@ struct ParkedCarScreen: View {
             if i < list.count {
                 let k = list[i]
                 Note("Worth \(Fmt.money(k.value)) · \(condText(k.cond))\((k.loan ?? 0) > 0 ? " · owe \(Fmt.money(k.loan ?? 0))" : "")")
-                Row(icon: "car", title: "Make daily driver", sub: "Swap it with the car you drive now") { store.run { store.game.useParked(i) }; dismiss() }
+                Row(icon: "car", art: Art.car(k), title: "Make daily driver", sub: "Swap it with the car you drive now") { store.run { store.game.useParked(i) }; dismiss() }
                 Row(icon: "coin", title: "Sell", sub: "You'd get \(Fmt.money(k.value - (k.loan ?? 0)))") { store.run { store.game.sellParked(i) }; dismiss() }
             }
         }
@@ -106,7 +106,7 @@ struct GarageScreen: View {
         Page(title: "Garage & Hangar") {
             ForEach(Array(store.c.garage.enumerated()), id: \.offset) { (i, v) in
                 Note("\(v.name)\(v.cls.map { " · \($0)" } ?? "") · \(condText(v.cond)) · Worth \(Fmt.money(v.value))")
-                Row(icon: v.kind == "boat" ? "vehicle" : "plane", title: "Take it out", tag: energyTag(10)) { store.run { store.game.useGarage(i) } }
+                Row(icon: v.kind == "boat" ? "vehicle" : "plane", art: Art.ride(v.kind, v.name, v.cls), title: "Take it out", tag: energyTag(10)) { store.run { store.game.useGarage(i) } }
                 Row(icon: "coin", title: "Sell") { store.run { store.game.sellGarage(i) } }
             }
         }
@@ -151,7 +151,7 @@ struct ShoppingScreen: View {
             ForEach(g.T("STORE_CATS").strings, id: \.self) { cat in
                 SectionTitle(cat)
                 ForEach(g.storesIn(cat), id: \.id) { s in
-                    NavigationLink(value: Route.store(s.id)) { Row(icon: s.X["icon"].string, title: s.X["name"].string, sub: s.X["sub"].string, nav: true) }.buttonStyle(.plain)
+                    NavigationLink(value: Route.store(s.id)) { Row(icon: s.X["icon"].string, art: Art.store[s.id], title: s.X["name"].string, sub: s.X["sub"].string, nav: true) }.buttonStyle(.plain)
                 }
             }
         }
@@ -168,7 +168,7 @@ struct StoreScreen: View {
             if let stop = g.storeStop(X) { Note(stop) }
             else {
                 ForEach(g.stock(id)) { L in
-                    Row(icon: X["icon"].string, title: L.name + (L.addr.map { " (\($0))" } ?? ""), sub: detail(L, X), tag: Fmt.money(L.price), nav: true) { store.buy = g.purchaseInfo(id, L.id) }
+                    Row(icon: X["icon"].string, art: Art.listing(X["kind"].string, L) ?? Art.store[id], title: L.name + (L.addr.map { " (\($0))" } ?? ""), sub: detail(L, X), tag: Fmt.money(L.price), nav: true) { store.buy = g.purchaseInfo(id, L.id) }
                 }
             }
         }

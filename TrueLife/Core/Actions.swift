@@ -48,9 +48,9 @@ extension Game {
     func payModal(_ kind: String, _ j: Job, _ oldTitle: String, _ oldSalary: Int) -> Modal {
         let pct = jsRound((Double(j.salary) / Double(oldSalary) - 1) * 100)
         if kind == "raise" {
-            return Modal(kicker: "Raise", title: "Raise approved!", body: "Your title: \(jobTitle(j))\n\nSalary: \(Fmt.money(oldSalary)) → \(Fmt.money(j.salary)) a year\nRaise: +\(pct)%", tone: "yes", bars: [], money: 0)
+            return Modal(kicker: "Raise", title: "Raise approved!", body: "Your title: \(jobTitle(j))\n\nSalary: \(Fmt.money(oldSalary)) → \(Fmt.money(j.salary)) a year\nRaise: +\(pct)%", tone: "yes", bars: [], money: 0, art: "cash")
         }
-        return Modal(kicker: "Promotion", title: "You were promoted!", body: "New title: \(jobTitle(j))\nPrevious title: \(oldTitle)\nEmployer: \(j.emp)\n\nSalary: \(Fmt.money(oldSalary)) → \(Fmt.money(j.salary)) a year\nRaise: +\(pct)%", tone: "yes", bars: [], money: 0)
+        return Modal(kicker: "Promotion", title: "You were promoted!", body: "New title: \(jobTitle(j))\nPrevious title: \(oldTitle)\nEmployer: \(j.emp)\n\nSalary: \(Fmt.money(oldSalary)) → \(Fmt.money(j.salary)) a year\nRaise: +\(pct)%", tone: "yes", bars: [], money: 0, art: "medal")
     }
     func yrCount(_ k: String) -> Int { c.yr.uses?[k] ?? 0 }
     func yrBump(_ k: String) { var u = c.yr.uses ?? [:]; u[k, default: 0] += 1; c.yr.uses = u }

@@ -1,0 +1,10 @@
+const {chromium}=require("playwright");const fs=require("fs");
+(async()=>{let h=fs.readFileSync(__dirname+"/../dist/index.html","utf8");const i=h.lastIndexOf("}");
+h=h.slice(0,i)+";window.__T={C,ui,push,stock,buyListing,payModal,renderMain,out,R};}"+h.slice(i+1);const P="/tmp/claude-0/s/982147823756/scratchpad/";fs.writeFileSync(P+"art2.html",h);
+const b=await chromium.launch(),pg=await b.newPage({viewport:{width:420,height:860},deviceScaleFactor:2}),errs=[];pg.on("pageerror",e=>errs.push(e.message));
+await pg.goto("file://"+P+"art2.html");await pg.waitForTimeout(300);await pg.click('[data-a="born"]');await pg.waitForTimeout(200);
+await pg.evaluate(()=>{const c=__T.C();c.age=35;c.license=true;c.money=1e9;c.pending=null;const L=__T.stock("car_hi1")[0];__T.out(__T.buyListing("car_hi1",L.id,"cash"))});
+await pg.waitForTimeout(500);await pg.screenshot({path:P+"art_deal.png"});
+await pg.evaluate(()=>{document.querySelector('[data-a="okmodal"]')&&document.querySelector('[data-a="okmodal"]').click()});await pg.waitForTimeout(300);
+await pg.evaluate(()=>{const c=__T.C();c.job={id:"x",titles:["Analyst","Lead"],partTime:false,salary:70000,emp:"Acme",sector:"office",perf:80,yal:2,promo:0};__T.out({modal:__T.payModal("promo",c.job,"Analyst",60000)})});
+await pg.waitForTimeout(500);await pg.screenshot({path:P+"art_promo.png"});console.log(errs);await b.close()})();

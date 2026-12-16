@@ -387,6 +387,7 @@ public struct Modal: Equatable {
     public var tone: String        // "yes" | "no" | ""
     public var bars: [ModalBar] = []
     public var money = 0
+    public var art: String? = nil
 }
 
 /// What an action returns. `ok == false` means nothing happened.

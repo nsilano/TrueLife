@@ -55,6 +55,7 @@ public final class Game {
     var kick: String? = nil
     /// Prompts queued by the yearly update (for example a promotion); the store shows the first one after aging.
     public var notices: [Modal] = []
+    var dealArt: String? = nil
     var quiet = false
     /// The casino table you're sitting at (not saved).
     public var casino: CasinoSession?

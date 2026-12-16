@@ -135,7 +135,7 @@ struct ResultPopup: View {
 
     var body: some View {
         let border = m.tone == "yes" ? Color(hex: 0x2FB36B) : m.tone == "no" ? Theme.ember : Theme.ember
-        PopupBox(border: border, banner: m.kicker, bannerColor: border, title: m.title, icon: m.tone == "no" ? "x" : "spark") {
+        PopupBox(border: border, banner: m.kicker, bannerColor: border, title: m.title, icon: m.tone == "no" ? "x" : "spark", art: m.art) {
             VStack(spacing: 12) {
                 Text(m.body).font(Theme.font(16)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 18)
                 ForEach(m.bars) { b in
@@ -157,7 +157,7 @@ struct BuyPopup: View {
     var info: PurchaseInfo
 
     var body: some View {
-        PopupBox(banner: info.cat, title: info.title, icon: info.icon) {
+        PopupBox(banner: info.cat, title: info.title, icon: info.icon, art: info.art) {
             ScrollView {
                 VStack(spacing: 12) {
                     Text(info.desc).font(Theme.font(16)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 18)

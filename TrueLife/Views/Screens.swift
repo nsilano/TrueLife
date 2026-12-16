@@ -97,8 +97,8 @@ struct ActivitiesScreen: View {
         if it.key == "s:social" { lockedRow(it.icon, it.title) }
         else if it.key == "s:relocate" { Row(icon: it.icon, title: it.title, sub: it.sub) { store.relocateOpen = true } }
         else if it.key == "s:emigrate" { Row(icon: it.icon, title: it.title, sub: it.sub) { store.emigrateOpen = true } }
-        else if let r = it.route { NavigationLink(value: r) { Row(icon: it.icon, title: it.title, sub: it.sub, nav: true) }.buttonStyle(.plain) }
-        else { Row(icon: it.icon, title: it.title, sub: it.sub, tag: energyTag(it.energy)) { store.run { store.game.runActivity(it.act!) } } }
+        else if let r = it.route { NavigationLink(value: r) { Row(icon: it.icon, art: Art.activity[it.key], title: it.title, sub: it.sub, nav: true) }.buttonStyle(.plain) }
+        else { Row(icon: it.icon, art: Art.activity[it.key], title: it.title, sub: it.sub, tag: energyTag(it.energy)) { store.run { store.game.runActivity(it.act!) } } }
     }
 }
 

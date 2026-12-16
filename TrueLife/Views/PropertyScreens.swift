@@ -12,7 +12,7 @@ struct PropertyScreen: View {
             let have = (p.amen ?? []).count, ten = g.hasTenant(ref, p)
             Page(title: (p.name ?? g.homeName).capitalized) {
                 NavigationLink(value: Route.propInfo(ref)) {
-                    Row(icon: "home", title: p.addr ?? g.homeName, sub: "View your \(p.beds.map { "\($0)br/\(p.baths ?? 1)ba " } ?? "")\(g.propWord(p))", nav: true)
+                    Row(icon: "home", art: Art.home(p.type), title: p.addr ?? g.homeName, sub: "View your \(p.beds.map { "\($0)br/\(p.baths ?? 1)ba " } ?? "")\(g.propWord(p))", nav: true)
                 }.buttonStyle(.plain)
                 SectionTitle("Property Management")
                 if have > 0 {

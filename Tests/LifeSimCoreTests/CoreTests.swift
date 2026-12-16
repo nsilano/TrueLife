@@ -449,6 +449,25 @@ final class CoreTests: XCTestCase {
         _ = g.sellParked(0); XCTAssertEqual(g.allCars.count, 4)
         g.dropCar(); XCTAssertEqual(g.allCars.count, 3); XCTAssertNotNil(g.c.car)
     }
+    func testArtIconsMatchTheThing() throws {
+        XCTAssertEqual(Art.car(id: nil, name: "Ferrari 488", body: "Coupe", tier: "sport").hasPrefix("sport"), true)
+        XCTAssertEqual(Art.car(id: nil, name: "Ford F-150", body: "Pickup Truck", tier: "low").hasPrefix("pickup"), true)
+        XCTAssertTrue(["car_black", "car_black2"].contains(Art.car(id: nil, name: "Audi A8", body: "Sedan", tier: "high")))
+        XCTAssertEqual(Art.home("castle"), "castle"); XCTAssertEqual(Art.home("fixer"), "house_fixer")
+        XCTAssertEqual(Art.ride("plane", "Promo Blimp", "Blimp"), "blimp"); XCTAssertEqual(Art.ride("boat", "Yacht", "Yacht"), "yacht")
+        XCTAssertEqual(Art.item("jewel", "Royal Tiara"), "crown"); XCTAssertNil(Art.item("instr", "Drum Kit"))
+        let fm = FileManager.default
+        let dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("TrueLife/Resources/Icons")
+        var names = Set(Art.store.values).union(Art.icon.values).union(Art.activity.values)
+        names.formUnion(["castle", "house_fixer", "blimp", "yacht", "crown", "medal", "cash", "sign_sold", "sign_sale", "gavel"])
+        for n in names { XCTAssertTrue(fm.fileExists(atPath: dir.appendingPathComponent(n + ".png").path), "missing icon \(n)") }
+        let g = try makeGame(); g.newLife(nil, nil, nil)
+        g.c.age = 30; g.c.license = true; g.c.money = 10_000_000; g.s.pending = nil
+        let L = g.stock("car_hi2")[0]; let p = g.purchaseInfo("car_hi2", L.id)
+        XCTAssertTrue((p?.art ?? "").hasPrefix("sport"))
+        let r = g.buyListing("car_hi2", L.id, mortgage: false)
+        XCTAssertTrue((r.modal?.art ?? "").hasPrefix("sport"))
+    }
     func testPromotionPrompt() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil)

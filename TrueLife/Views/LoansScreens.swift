@@ -23,7 +23,7 @@ struct LoansScreen: View {
             }.padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Theme.panel, in: RoundedRectangle(cornerRadius: 14))
             SectionTitle("Borrowing power")
             Row(icon: "coin", title: "Limit", tag: Fmt.money(g.loanLimit))
-            Row(icon: "bag", title: "Borrowed", tag: Fmt.money(g.loanTotal))
+            Row(icon: "coin", title: "Borrowed", tag: Fmt.money(g.loanTotal))
             Row(icon: "wallet", title: "Available", tag: Fmt.money(g.loanAvail))
             Note("Your limit grows with your income, net worth and credit score. Paying on time builds credit; falling behind or a criminal record hurts it.")
             Row(icon: "wallet", title: "Borrow Money", sub: "Take out a loan") { store.run { store.game.loanAsk() } }

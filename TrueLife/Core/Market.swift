@@ -78,7 +78,7 @@ extension Game {
     func soldOut(_ sid: String, _ lid: String) { s.market?.L[sid]?.removeAll { $0.id == lid } }
 
     func deal(_ title: String, _ body: String, tone: String = "yes") -> Result {
-        R(body, modal: Modal(kicker: "Purchase", title: title, body: body, tone: tone, bars: [], money: 0))
+        R(body, modal: Modal(kicker: "Purchase", title: title, body: body, tone: tone, bars: [], money: 0, art: dealArt))
     }
     func denied(_ title: String, _ body: String) -> Result {
         R(body, modal: Modal(kicker: "Denied", title: title, body: body, tone: "no", bars: [], money: 0))
@@ -94,6 +94,7 @@ extension Game {
         }
         return act(0) {
             let price = L.price
+            dealArt = Art.listing(kind, L) ?? Art.store[sid]
             if kind == "car" {
                 let trade = 0
                 var loan = 0, pay = 0
@@ -219,6 +220,7 @@ public struct PurchaseInfo: Equatable {
     public var rows: [(String, String)] = []
     public var buttons: [(String, String)] = []   // (label, mode: cash | loan | mortgage)
     public var note = ""
+    public var art: String? = nil
     /// Non-nil for property prompts: confirming runs `propAct(mode)` instead of buying a listing.
     public var act: String? = nil
     public static func == (a: PurchaseInfo, b: PurchaseInfo) -> Bool { a.sid == b.sid && a.lid == b.lid && a.title == b.title }
@@ -234,6 +236,7 @@ extension Game {
         guard !X.isNull, let L = findL(sid, lid) else { return nil }
         let kind = X["kind"].string
         var o = PurchaseInfo(sid: sid, lid: lid, icon: X["icon"].string, title: L.name, cat: "Item", desc: "")
+        o.art = Art.listing(kind, L) ?? Art.store[sid]
         o.rows = [("Price", Fmt.money(L.price))]; o.buttons = [("Buy it", "cash")]; o.note = storeStop(X) ?? ""
         switch kind {
         case "car":

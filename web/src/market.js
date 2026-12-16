@@ -58,12 +58,13 @@ function loanTerms(price){const c=C(),down=Math.round(price*.2),loan=price-down,
  const income=(c.job?c.job.salary:0)+(ppl("spouse")[0]?.income||0)*.5+(c.props||[]).reduce((s,p)=>s+rentOf(p),0);
  return{down,loan,pay,need:Math.round(pay*2.5),income}}
 function soldOut(sid,lid){const a=stock(sid);const i=a.findIndex(x=>x.id===lid);if(i>=0)a.splice(i,1)}
-const deal=(title,body,tone)=>R(body,true,{kicker:"Purchase",title,tone:tone||"yes",body,bars:[],money:0});
+let _art=null;
+const deal=(title,body,tone)=>R(body,true,{kicker:"Purchase",art:_art,title,tone:tone||"yes",body,bars:[],money:0});
 const denied=(title,body)=>R(body,true,{kicker:"Denied",title,tone:"no",body,bars:[],money:0});
 function buyListing(sid,lid,mode){const X=STORES[sid],c=C();if(!X)return R("Unknown store.",false);const L=findL(sid,lid);if(!L)return R("That one just sold.",false);
  const stop=storeStop(X);if(stop)return R(stop,false);
  if(c.money<(mode==="mortgage"||mode==="loan"?Math.round(L.price*.2):L.price))return R(mode==="mortgage"?`You need ${money(Math.round(L.price*.2))} for the down payment.`:`You can't afford ${L.name} (${money(L.price)}).`,false);
- return act(0,()=>{const price=L.price,it=C();
+ return act(0,()=>{const price=L.price,it=C();_art=listArt(X,L)||STORE_ART[sid]||null;
   if(X.kind==="car"){const trade=0,fin=mode==="loan";let loan=0,pay=0;
    if(fin){const t=loanTerms(price);loan=t.loan;pay=Math.round(loan*.24);if(t.income<pay*2.5)return denied("Loan denied",pick([`The finance manager slid your application back across the desk. They'd want ${money(Math.round(pay*2.5))} a year in income for this one.`,`Declined. The lender wants to see about ${money(Math.round(pay*2.5))} a year in income before financing ${money(loan)}.`]))}
    if(allCars().length>=6)return denied("No parking left","You can't keep more than 6 cars. Sell one first.");
@@ -107,7 +108,7 @@ const CAR_COLORS=["White","Black","Silver","Gray","Red","Blue","Green","Yellow",
 const idSum=s=>[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0);
 const racingClass=m=>m<=1?"D":m<=4?"C":m===5?"B":m===6?"A":"S";
 function purchaseInfo(sid,lid){const X=STORES[sid],L=X&&findL(sid,lid),c=C();if(!L)return null;
- const o={sid,lid,icon:X.icon,title:L.name,cat:"Item",desc:"",rows:[["Price",money(L.price)]],buttons:[["Buy it","cash"]],note:storeStop(X)||""};
+ const o={sid,lid,icon:X.icon,art:listArt(X,L)||STORE_ART[sid],title:L.name,cat:"Item",desc:"",rows:[["Price",money(L.price)]],buttons:[["Buy it","cash"]],note:storeStop(X)||""};
  const R=(l,v)=>o.rows.push([l,v]);
  if(X.kind==="car"){const used=L.age>0;o.cat="Car";o.desc=`Buy this ${used?L.age+"-year old":"brand new"} ${L.name} today!`;
   R("Status",used?"Used":"New");R("Color",CAR_COLORS[idSum(lid)%CAR_COLORS.length]);R("Type",L.body||"Car");R("Racing Class",racingClass(L.mood||0));

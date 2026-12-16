@@ -9,9 +9,38 @@ extension Theme {
     static let pink = Color(hex: 0xFF5FA2)
 }
 
+/// A sprite-sheet picture from Resources/Icons (nil if the file is missing).
+enum ArtImage {
+    private static var cache: [String: UIImage] = [:]
+    static func image(_ name: String) -> UIImage? {
+        if let i = cache[name] { return i }
+        let path = Bundle.main.path(forResource: name, ofType: "png", inDirectory: "Icons") ?? Bundle.main.path(forResource: name, ofType: "png")
+        guard let path, let i = UIImage(contentsOfFile: path) else { return nil }
+        cache[name] = i; return i
+    }
+}
+
+/// The picture for a row or popup header: the art icon when there is one, otherwise the SF Symbol.
+struct IconTile: View {
+    var icon: String
+    var art: String? = nil
+    var size: CGFloat = 34
+    var warn = false
+    var body: some View {
+        if let k = art ?? Art.icon[icon], let ui = ArtImage.image(k) {
+            Image(uiImage: ui).resizable().scaledToFit().padding(3).frame(width: size, height: size)
+                .background(Theme.divider.opacity(0.7), in: RoundedRectangle(cornerRadius: 10)).shadow(color: .black.opacity(0.25), radius: 1.5, y: 1)
+        } else {
+            Image(systemName: Row.symbol(icon)).font(.system(size: size * 0.5, weight: .semibold)).foregroundStyle(warn ? Theme.coral : Theme.yellow)
+                .frame(width: size, height: size).background(Theme.divider.opacity(0.7), in: RoundedRectangle(cornerRadius: 10))
+        }
+    }
+}
+
 /// One tappable row: icon, title, subtitle and a trailing chevron or tag.
 struct Row: View {
     var icon: String = "sparkle"
+    var art: String? = nil
     var title: String
     var title2: String? = nil
     var sub: String? = nil
@@ -24,9 +53,7 @@ struct Row: View {
 
     var body: some View {
         let content = HStack(spacing: 12) {
-            Image(systemName: Row.symbol(icon)).font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(warn ? Theme.coral : Theme.yellow)
-                .frame(width: 34, height: 34).background(Theme.divider.opacity(0.7), in: RoundedRectangle(cornerRadius: 10))
+            IconTile(icon: icon, art: art, warn: warn)
             VStack(alignment: .leading, spacing: 1) {
                 (Text(title).font(Theme.font(16, .semibold)) + Text(title2.map { " \($0)" } ?? "").font(Theme.font(14)))
                     .foregroundStyle(Theme.text)
@@ -123,6 +150,7 @@ struct PopupBox<Inner: View>: View {
     var bannerColor: Color = Theme.ember
     var title: String
     var icon: String = "sparkles"
+    var art: String? = nil
     @ViewBuilder var content: () -> Inner
 
     var body: some View {
@@ -134,8 +162,9 @@ struct PopupBox<Inner: View>: View {
                 }.padding(.top, 34).padding(.leading, 70).padding(.trailing, -5)
             }
             HStack(spacing: 10) {
+                if art != nil { IconTile(icon: icon, art: art, size: 44) } else {
                 Image(systemName: Row.symbol(icon)).font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.yellow)
-                    .frame(width: 30, height: 30).background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 9))
+                    .frame(width: 30, height: 30).background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 9)) }
                 Text(title).font(Theme.font(22, .bold)).foregroundStyle(Theme.sky).multilineTextAlignment(.center)
             }.padding(.horizontal, 14).padding(.top, banner == nil ? 24 : 2)
             content()
