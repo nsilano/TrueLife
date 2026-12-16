@@ -326,11 +326,6 @@ extension Game {
         c.money -= cost; add("mood", ri(4, 7)); calm(4); if c.age < 12 { learn(1) }
         return R(pickS(["You watched the penguins waddle around for an hour.", "You fed a giraffe. It was enormous and delighted.", "A monkey stole a stranger's hat. Best day ever."]))
     }
-    func timeMachine() -> Result {
-        if c.age >= 18 { if c.money < 250 { return NO("The ride costs $250.") }; c.money -= 250 }
-        add("mood", ri(5, 9)); calm(8); glow(2)
-        return R(pickS(["You stepped into a time machine ride and relived a summer from your childhood.", "You tried a time machine simulator and visited the future. It had flying skateboards.", "You traveled back to your favorite year, just for an afternoon."]))
-    }
     func setWill(_ id: String) -> Result {
         guard let p = c.people.first(where: { $0.id == id }) else { return NO("Pick someone.") }
         c.heir = id

@@ -17,6 +17,9 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 - A vasectomy only blocks fathering while you are male (gender affirmation surgery no longer leaves a leftover block).
 - New `web/test/audit.js` plays 120 random lives and checks that tied-together things stay tied together (prison vs job, retired vs job, home type, city vs country, loans, one partner, emigration blockers). It found no violations. Swift test extended with the emigration blockers and injury block.
 
+**Removed**
+- Time Machine activity removed (web and Swift).
+
 **Prompts instead of menus**
 - Relocate and Emigrate are now popups opened straight from the Activities list (city or country dropdown plus a button), not a Relocate page with a list inside. Web and Swift. Anything that is just "pick one option and confirm" should be a prompt like this, not a menu.
 
@@ -29,7 +32,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 - Crime: added Porch Pirate, Mischief, Hack, Embezzle (needs a job, greyed out otherwise), Hitman and Murder (heavy karma and mood cost). Steal a car is now Grand Theft Auto, Rob a bank is Bank Robbery. The list is alphabetical and shows what each crime pays.
 - Casino Games: Blackjack first, then a "Premium Casino Games" section with Craps, Fight Betting (still locked), High-Low, Keno, Roulette, Slot Machines, Sports Betting, Texas Hold'em and Three-Card Shuffle. The five new games resolve instantly with a short result line; each has a small house edge (checked in tests). Hold'em uses a real hand evaluator.
 - Emigrate is now a popup: pick a country from the dropdown, then Request Approval ($15,000, may be refused) or Golden Passport ($250,000, always approved).
-- More Activities rows: Accessories (watch, shades, handbag, hat, gold chain), Pray, Zoo Trip, Time Machine, Will & Testament (choose an heir, mentioned in the log at death) and Surrender… (only while on the run).
+- More Activities rows: Accessories (watch, shades, handbag, hat, gold chain), Pray, Zoo Trip, Will & Testament (choose an heir, mentioned in the log at death) and Surrender… (only while on the run).
 - Social Media stays locked, as before.
 
 **Engine, tooling and tests**

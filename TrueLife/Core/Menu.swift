@@ -81,7 +81,6 @@ extension Game {
             rows("will", "will", 0, 18, "doc") { g in g.c.people.filter { $0.alive }.map { ($0.id, "\($0.first) \($0.last)", (g.c.heir == $0.id ? "Current heir · " : "") + Fmt.cap($0.rel)) } },
             A("pray", nil, { _ in "Pray" }, { _ in "Seek peace and guidance" }, 0, 6, "leaf", lim: 3),
             A("zoo", nil, { _ in "Zoo Trip" }, { $0 >= 18 ? "$40 · see the animals" : "See the animals" }, 10, 3, "paw", lim: 2),
-            A("timem", nil, { _ in "Time Machine" }, { $0 >= 18 ? "$250 · a trip through time" : "A trip through time" }, 5, 10, "spark", lim: 1),
             A("surrender", nil, { _ in "Surrender…" }, { _ in "Turn yourself in" }, 0, 0, "lock", show: { $0.c.fugitive }),
             A("license", nil, { _ in "Driving Test" }, { _ in "Get your license" }, 10, 16, "car", hidden: true),
             A("bar", nil, { _ in "Bar Exam" }, { _ in "$1,000" }, 20, 21, "scale", hidden: true),
@@ -159,7 +158,6 @@ extension Game {
             case "will": return setWill(a)
             case "pray": return pray()
             case "zoo": return zoo()
-            case "timem": return timeMachine()
             case "surrender": return surrender()
             case "license": return drivingTest(arg)
             case "bar": return barExam(arg)

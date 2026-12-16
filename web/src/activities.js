@@ -238,7 +238,6 @@ function fertility(kind){const c=C();kind=kind||"treat";
 
 function pray(){const c=C();add("mood",ri(2,4));calm(6);add("karma",2);return R(ch(.05)?"You prayed, and for a moment felt certain someone was listening.":pick(["You said a quiet prayer and felt lighter.","You sat in silence and asked for guidance.","You prayed for the people you love."]))}
 function zoo(){const c=C();const cost=c.age>=18?40:0;if(c.money<cost)return R("Tickets cost $40.",false);c.money-=cost;add("mood",ri(4,7));calm(4);if(c.age<12)c.learn=Math.min(40,c.learn+1);return R(pick(["You watched the penguins waddle around for an hour.","You fed a giraffe. It was enormous and delighted.","A monkey stole a stranger's hat. Best day ever."]))}
-function timeMachine(){const c=C();if(c.age>=18){if(c.money<250)return R("The ride costs $250.",false);c.money-=250}add("mood",ri(5,9));calm(8);glow(2);return R(pick(["You stepped into a time machine ride and relived a summer from your childhood.","You tried a time machine simulator and visited the future. It had flying skateboards.","You traveled back to your favorite year, just for an afternoon."]))}
 function setWill(id){const c=C(),p=c.people.find(x=>x.id===id);if(!p)return R("Pick someone.",false);c.heir=id;return R(`You wrote a will and left everything to ${p.first} ${p.last}.`)}
 // ----- Activities registry -----
 // grp: submenu it belongs to (null = top level). rows: expands into one row per option, called with the option key.
@@ -296,7 +295,6 @@ const ACTS=[
  {id:"will",grp:"will",rows:()=>C().people.filter(p=>p.alive).map(p=>[p.id,`${p.first} ${p.last}`,(C().heir===p.id?"Current heir · ":"")+cap(p.rel)]),e:0,min:18,icon:"doc",fn:setWill},
  {id:"pray",lim:3,grp:null,t:()=>"Pray",s:()=>"Seek peace and guidance",e:0,min:6,icon:"leaf",fn:pray},
  {id:"zoo",lim:2,grp:null,t:()=>"Zoo Trip",s:a=>a>=18?"$40 · see the animals":"See the animals",e:10,min:3,icon:"paw",fn:zoo},
- {id:"timem",lim:1,grp:null,t:()=>"Time Machine",s:a=>a>=18?"$250 · a trip through time":"A trip through time",e:5,min:10,icon:"spark",fn:timeMachine},
  {id:"surrender",grp:null,show:()=>!!C().fugitive,t:()=>"Surrender…",s:()=>"Turn yourself in",e:0,min:0,icon:"lock",fn:surrender},
  {id:"volunteer",lim:1,grp:null,t:()=>"Volunteer",s:()=>"Do some good",e:15,min:10,icon:"heart",fn:volunteer},
  {id:"track",exam:1,grp:null,t:()=>"Race Tracks",s:()=>"Go to a race track",e:0,min:18,icon:"dice",fn:raceOpen},
