@@ -252,6 +252,7 @@ select option{background:#13233A;color:#E6EDF7}select:disabled{opacity:.5}
 .ptab{background:#1a1c1e;margin-inline:18px;text-align:center}.ptab div{padding:9px 10px;font-size:18px;background:#1d1f21}.ptab div:nth-child(even){background:#26292b}.ptab b{font-weight:800}
 .pnote{color:var(--yellow);text-align:center;font-weight:700}
 .mdl.buy .opt{justify-content:center;text-align:center}
+.li b .t2{font-weight:400;color:var(--ink)}.li[disabled]{opacity:.55}
 </style>
 </head>
 <body>
@@ -441,6 +442,8 @@ const REJECT={
 const ADMIT_NO={
  generic:["The admissions office at {emp} read your application aloud at a staff party.","{emp} sent a rejection letter that was somehow longer than your application.","A dean at {emp} used your application as a coaster."],
  soft:["{emp} said the other applicants were just a little stronger this year.","{emp} put you on the waitlist. It was a very long waitlist.","{emp} said maybe next year."]};
+
+const EMP_LABEL={label:"Record Label",agency:"Agency",team:"Team",raceteam:"Race Team",network:"Streaming Network",publisher:"Publisher",campaign:"Campaign",space:"Space Agency",mil_army:"Army",mil_navy:"Navy",mil_air_force:"Air Force",mil_marines:"Marines",mil_coast_guard:"Coast Guard",hotel:"Hotel",club:"Nightclub",camp:"Summer Camp",pool:"Swimming Pool",golf:"Golf Course",theater:"Movie Theater",farm:"Farm",arcade:"Arcade",vetclinic:"Animal Clinic",hospital:"Hospital",clinic:"Clinic",lawfirm:"Law Firm",court:"Court",bank:"Bank",corporate:"Corporate",tech:"Tech Company",school:"School",campus:"University",police:"Police",fire:"Fire Dept.",restaurant:"Restaurant",store:"Store",shop:"Trade Shop",freight:"Freight",media:"Media",gov:"Government",airline:"Airline",office:"Office",home:"Neighborhood",realty:"Realty",military:"Military",gym:"Gym",studio:"Studio"};
 
 // ---------- State & RNG ----------
 let S=null;
@@ -1704,7 +1707,7 @@ const HELIS=[["Robin Light Helicopter",300000,700000,"Helicopter"],["Gryphon Exe
 const BOATS=[["Jet Ski",7000,16000,"Watercraft"],["Dinghy",1500,6000,"Boat"],["Fishing Boat",25000,70000,"Boat"],["Speedboat",60000,160000,"Boat"],["Sailboat",80000,320000,"Boat"],["Cabin Cruiser",300000,900000,"Boat"],["Yacht",1500000,9000000,"Yacht"],["Superyacht",25000000,180000000,"Yacht"]];
 const nearest=(x,n)=>Math.round(x/n)*n;
 function makeStock(id){const X=STORES[id],out=[];const n=X.kind==="home"?ri(8,10):X.kind==="car"?ri(6,9):ri(5,8);
- for(let i=0;i<n;i++){const lid=id+"-"+i;let L;
+ const seen=new Set();for(let i=0;i<n;i++){const lid=id+"-"+i;let L,tries=0;do{L=null;
   if(X.kind==="car"){const T=X.tier==="low"?CAR_LOW:X.tier==="high"?CAR_HIGH:CAR_SPORT,t=pick(T),age=X.tier==="low"?ri(2,17):ri(0,4),cond=X.tier==="low"?ri(30,88):ri(82,100);
    const f=(1-.07*age)*(.65+cond/200)*(.92+rnd()*.16);L={name:t[0],price:Math.max(1500,nearest(t[1]*f,X.tier==="low"?50:500)),age,cond,miles:Math.round((age*ri(7,14)+ri(0,5))*1000/100)*100,mood:t[2],tier:X.tier,body:t[3]}}
   else if(X.kind==="home"){const T=pick(X.tier==="std"?HOME_STD:HOME_LUX),cond=T[1]==="fixer"?ri(15,45):X.tier==="std"?ri(35,100):ri(70,100),age=T[1]==="fixer"?ri(40,110):X.tier==="std"?ri(0,90):ri(0,200);
@@ -1715,7 +1718,7 @@ function makeStock(id){const X=STORES[id],out=[];const n=X.kind==="home"?ri(8,10
   else if(X.kind==="fake"){const t=pick(FAKE);L={name:t[0],price:nearest(t[1]+rnd()*(t[2]-t[1]),5),cond:100}}
   else if(X.kind==="instr"){const t=pick(INSTR);L={name:t[0],price:nearest(t[1]+rnd()*(t[2]-t[1]),10),cond:ri(70,100)}}
   else{const T=X.kind==="plane"?PLANES:X.kind==="heli"?HELIS:BOATS,t=pick(T);L={name:t[0],price:nearest(t[1]+rnd()*(t[2]-t[1]),1000),cond:ri(60,100),cls:t[3],age:ri(0,12)}}
-  L.id=lid;out.push(L)}
+  }while(L&&seen.has(L.name+(L.addr||""))&&++tries<25);if(seen.has(L.name+(L.addr||"")))continue;seen.add(L.name+(L.addr||""));L.id=lid;out.push(L)}
  return out.sort((a,b)=>b.price-a.price)}
 function stock(id){if(!S.market||S.market.yr!==C().age)S.market={yr:C().age,L:{}};
  if(!S.market.L[id])S.market.L[id]=makeStock(id);return S.market.L[id]}
@@ -2012,11 +2015,12 @@ const chips=(items,a,on)=>`<div class="chips">${items.map(([v,l])=>`<button clas
 const ghost=(a,x,t)=>`<button class="ghost" style="align-self:flex-start;padding-left:0" data-a="${a}"${x!=null?` data-x="${esc(x)}"`:""}>${esc(t)}</button>`;
 const sec=t=>`<div class="sec">${esc(t)}</div>`;
 // Menu row. nav rows open another screen (›); action rows do something right away (•••).
-function li(o){return`<button class="li" data-a="${o.a}" data-x="${esc(o.x??"")}"${o.off?" disabled":""}><span class="ic ${o.tint||""}">${svg(o.icon)}</span><span class="tx"><b>${esc(o.title)}</b>${o.sub?`<span class="${o.warn?"w":""}">${esc(o.sub)}</span>`:""}${o.bar!=null?`<span class="mb"><i style="width:${o.bar}%;background:${barColor(o.bar)}"></i></span>`:""}</span>${o.tag?`<span class="tag">${esc(o.tag)}</span>`:""}<span class="end${o.nav?"":" dots"}">${esc(o.end??(o.nav?"›":"•••"))}</span></button>`}
+const LOCKED=new Set(["fight","special","investments","social","fast","anything"]);
+function li(o){if(o.a==="go"&&LOCKED.has(String(o.x||"").split("|")[0]))o={...o,a:"noop",off:true,nav:false,end:"🔒",sub:"Locked · coming later",warn:false,bar:null};
+ return`<button class="li" data-a="${o.a}" data-x="${esc(o.x??"")}"${o.off?" disabled":""}><span class="ic ${o.tint||""}">${svg(o.icon)}</span><span class="tx"><b>${esc(o.title)}${o.t2?` <span class="t2">${esc(o.t2)}</span>`:""}</b>${o.sub?`<span class="${o.warn?"w":""}">${esc(o.sub)}</span>`:""}${o.bar!=null?`<span class="mb"><i style="width:${o.bar}%;background:${barColor(o.bar)}"></i></span>`:""}</span>${o.tag?`<span class="tag">${esc(o.tag)}</span>`:""}<span class="end${o.nav?"":" dots"}">${esc(o.end??(o.nav?"›":"•••"))}</span></button>`}
 const confirmBox=(key,q,yes)=>ui.confirm===key?`<div class="confirm"><b>${esc(q)}</b><div><button data-a="cancel">Cancel</button><button class="d" data-a="yes" data-x="${key}">${esc(yes)}</button></div></div>`:"";
 const STAT_LABEL={health:"Health",mood:"Mood",smarts:"Smarts",charm:"Charm",energy:"Energy",fitness:"Fitness",stress:"Stress"};
 const statVal=k=>k==="fitness"?C().fit:k==="stress"?C().stress:C().st[k];
-const EMP_LABEL={label:"Record Label",agency:"Agency",team:"Team",raceteam:"Race Team",network:"Streaming Network",publisher:"Publisher",campaign:"Campaign",space:"Space Agency",mil_army:"Army",mil_navy:"Navy",mil_air_force:"Air Force",mil_marines:"Marines",mil_coast_guard:"Coast Guard",hotel:"Hotel",club:"Nightclub",camp:"Summer Camp",pool:"Swimming Pool",golf:"Golf Course",theater:"Movie Theater",farm:"Farm",arcade:"Arcade",vetclinic:"Animal Clinic",hospital:"Hospital",clinic:"Clinic",lawfirm:"Law Firm",court:"Court",bank:"Bank",corporate:"Corporate",tech:"Tech Company",school:"School",campus:"University",police:"Police",fire:"Fire Dept.",restaurant:"Restaurant",store:"Store",shop:"Trade Shop",freight:"Freight",media:"Media",gov:"Government",airline:"Airline",office:"Office",home:"Neighborhood",realty:"Realty",military:"Military",gym:"Gym",studio:"Studio"};
 const money0=v=>money(Math.round(v));
 
 let ui={stack:[],confirm:null,out:null,menu:null,modal:null,favEdit:false,why:null,setup:false,gender:null,lastLogLen:-1,busy:false,sample:undefined,draft:""};
@@ -2038,7 +2042,7 @@ function renderMain(){const c=C();
 
 // ---------- Pages (full-screen menus) ----------
 const top=()=>ui.stack[ui.stack.length-1];
-function push(id,arg){ui.stack.push({id,arg});ui.out=null;ui.confirm=null;ui.menu=null;ui.why=null;renderMain();$("pgbody").scrollTop=0}
+function push(id,arg){if(LOCKED.has(id))return;ui.stack.push({id,arg});ui.out=null;ui.confirm=null;ui.menu=null;ui.why=null;renderMain();$("pgbody").scrollTop=0}
 function renderPage(){const pg=$("page");const t=top();if(!t){pg.hidden=true;return}pg.hidden=false;
  const S2=SCREENS[t.id];if(!S2){ui.stack=[];pg.hidden=true;return}
  const r=S2(t.arg);const root=ui.stack.length===1;
@@ -2102,12 +2106,13 @@ function workScreen(){const c=C();let h="";
  h+=workMenu();
  return{title:"Occupation",html:h}}
 function reqList(L){return`<div class="reqs">${L.map(r=>`<div class="rq ${r.ok?"ok":r.soft?"soft":"no"}"><i>${r.ok?"✓":r.soft?"~":"✗"}</i><span>${esc(r.t)}</span></div>`).join("")}</div>`}
-function jobRow(j){return li({a:"apply",x:j.id,icon:j.partTime?"star":SECTORS[j.sector].icon,title:j.titles[0],sub:EMP_LABEL[j.emp]||"Company",end:moneyShort(j.salary)+"/yr"})}
+function jobRow(j){return li({a:"apply",x:j.id,icon:j.partTime?"clock":SECTORS[j.sector].icon,title:j.titles[0],t2:`(${EMP_LABEL[j.emp]||"Company"})`,sub:money(j.salary)})}
+const bySalary=L=>L.slice().sort((a,b)=>b.salary-a.salary);
 function jobsScreen(){const js=listings();
  return{title:"Jobs",html:sec("Open positions")+(js.length?js.map(jobRow).join(""):card(null,`<div class="muted">No openings right now. Check back next year.</div>`))
   +sec("Browse careers")+Object.entries(SECTORS).filter(([k])=>careersIn(k).length).map(([k,v])=>li({a:"go",x:"sector|"+k,nav:true,icon:v.icon,title:v.name,sub:v.sub})).join("")
   +card(null,`<div class="muted" style="font-size:13px">Tap any job to apply. If you're missing something, they'll tell you.</div>`)}}
-function sectorScreen(k){return{title:SECTORS[k].name,html:careersIn(k).map(jobRow).join("")+card(null,`<div class="muted" style="font-size:13px">Tap a job to apply.</div>`)}}
+function sectorScreen(k){return{title:SECTORS[k].name,html:bySalary(careersIn(k)).map(jobRow).join("")+card(null,`<div class="muted" style="font-size:13px">Tap a job to apply.</div>`)}}
 function studyActions(){return li({a:"studyHard",icon:"pencil",title:"Study Hard",sub:"Raise your grades. Adds some stress.",tag:energyTag(15)})+li({a:"skip",icon:"exit",title:"Skip Class",sub:"Fun now, worse grades later",tint:"y"})}
 function educationScreen(){const c=C(),e=c.ed;let h="";
  if(inSchool()){h+=card("School",`<div class="big">${STAGE[e.stage]}</div>${statRow("Grades",e.grades)}`)+studyActions();
@@ -2222,7 +2227,7 @@ function crimeScreen(){const c=C();let s="";
  return{title:"Crime",html:s}}
 function relocateScreen(){const c=C();
  return{title:"Relocate",html:c.age<18?card(null,`<div class="muted">You can't move on your own yet.</div>`):card(null,`<div class="muted">Moving costs about $3,000. Friends back home will drift.</div>`+chips(CITIES.filter(x=>x!==c.city).map(x=>[x,x]),"city"))}}
-function anythingBlock(){if(ui.sample===null)return"";const c=C();
+function anythingBlock(){if(ui.sample===null)return"";if(LOCKED.has("anything"))return li({a:"noop",off:true,icon:"spark",title:"Try Anything",sub:"Locked · coming later",end:"🔒"});const c=C();
  if(ui.sample===undefined)return card("Try anything",`<div class="muted">Connecting to the storyteller…</div>`);
  return card("Try anything",`<div class="muted" style="font-size:14px">Type anything you want to do. Claude decides what realistically happens to you, and the game applies it. Costs 10 energy.</div>
  <textarea id="anyin" maxlength="200" rows="2" placeholder="${c.age<6?"Try to climb the bookshelf":c.age<18?"Sneak out to a concert in another city":"Open a food truck selling tacos"}"${ui.busy?" disabled":""}>${esc(ui.draft)}</textarea>
@@ -2411,20 +2416,21 @@ function assetsScreen(){const c=C(),hi=homeInfo();
  return{title:"Assets",html:h}}
 // ----- Occupation -----
 function workMenu(){const c=C();let h="";if(c.age<12)return h;
- if(c.age>=17&&!c.retired)h+="";
- h+=li({a:"go",x:"education",nav:true,icon:"cap",title:"Education",sub:eduSummary()});
+ h+=li({a:"go",x:"fast",nav:true,icon:"cap",title:"Fast-Track Degree",sub:"Become an overnight expert in the field of your dreams!"});
+ h+=sec("All");
+ const on=!c.retired;
+ h+=li({a:"go",x:"education",nav:true,icon:"cap",title:"Education",sub:c.age>=17?"Go back to school":eduSummary()});
+ if(c.age>=16&&on)h+=li({a:"go",x:"fight",nav:true,icon:"bolt",title:"Fight",sub:"Enter the fighter scene"});
  if(c.age>=12)h+=li({a:"go",x:"gigs",nav:true,icon:"wrench",title:"Freelance Gigs",sub:"Make some quick money"});
- if(c.age>=18&&!c.retired)h+=li({a:"go",x:"recruiter",nav:true,icon:"id",title:"Job Recruiter",sub:c.yr.rec?"Your leads are in":`Pay ${money(RECRUIT_FEE)} for tailored leads`});
- if(c.age>=16&&!c.retired)h+=li({a:"go",x:"jobs",nav:true,icon:"wallet",title:"Jobs",sub:c.job&&!c.job.partTime?"Look for a different job":"Browse full-time job listings"});
- if(c.age>=16&&!c.retired)h+=li({a:"go",x:"fight",nav:true,icon:"bolt",title:"Fight",sub:"Enter the fighter scene"});
- if(c.age>=14&&!c.retired)h+=li({a:"go",x:"special",nav:true,icon:"star",title:"Special Careers",sub:"Find a special career",tint:"y"});
- if(c.age>=17&&!c.retired)h+=li({a:"go",x:"military",nav:true,icon:"shield",title:"Military",sub:"Join the military"});
- if(c.age>=14&&!c.retired)h+=li({a:"go",x:"ptjobs",nav:true,icon:"star",title:"Part-Time Jobs",sub:"Browse part-time listings"});
- if(c.age>=16&&!c.retired)h+=li({a:"go",x:"fields",nav:true,icon:"jobs",title:"Browse Careers",sub:"See every field and what it takes"});
+ if(c.age>=18&&on)h+=li({a:"go",x:"recruiter",nav:true,icon:"id",title:"Job Recruiter",sub:c.yr.rec?"Your leads are in":"Visit the job recruiter"});
+ if(c.age>=16&&on)h+=li({a:"go",x:"jobs",nav:true,icon:"wallet",title:"Jobs",sub:c.job&&!c.job.partTime?"Look for a different job":"Browse full-time job listings"});
+ if(c.age>=17&&on)h+=li({a:"go",x:"military",nav:true,icon:"shield",title:"Military",sub:"Join the military"});
+ if(c.age>=14&&on)h+=li({a:"go",x:"ptjobs",nav:true,icon:"clock",title:"Part-Time Jobs",sub:"Browse hourly job listings"});
+ if(c.age>=14&&on)h+=li({a:"go",x:"special",nav:true,icon:"star",title:"Special Careers",sub:"Find a special career"});
  return h}
 function fieldsScreen(){return{title:"Careers",html:Object.entries(SECTORS).filter(([k])=>careersIn(k).length&&k!=="military").map(([k,v])=>li({a:"go",x:"sector|"+k,nav:true,icon:v.icon,title:v.name,sub:v.sub})).join("")+pageNote("Tap any job to apply. If you're missing something, they'll tell you.")}}
-function jobsScreen(){const js=listings(false);return{title:"Jobs",html:sec("Full-time openings")+(js.length?js.map(jobRow).join(""):card(null,`<div class="muted">No openings right now. Check back next year.</div>`))+pageNote("Tap any job to apply. Applying is free. Rejection is free too.")}}
-function ptjobsScreen(){const js=listings(true);return{title:"Part-Time Jobs",html:(js.length?js.map(jobRow).join(""):card(null,`<div class="muted">Nothing hiring right now. Check back next year.</div>`))+pageNote("Part-time jobs pay less but fit around school and other work.")}}
+function jobsScreen(){const js=listings(false);return{title:"Jobs",html:sec("Full-time openings")+(js.length?bySalary(js).map(jobRow).join(""):card(null,`<div class="muted">No openings right now. Check back next year.</div>`))+pageNote("Tap any job to apply. Applying is free. Rejection is free too.")}}
+function ptjobsScreen(){const js=listings(true);return{title:"Part-Time Jobs",html:(js.length?bySalary(js).map(jobRow).join(""):card(null,`<div class="muted">Nothing hiring right now. Check back next year.</div>`))+pageNote("Part-time jobs pay less but fit around school and other work.")}}
 function recruiterScreen(){const c=C();let h="";
  if(!c.yr.rec)return{title:"Job Recruiter",html:card(null,`<div class="big">Let someone else do the searching</div><div class="muted">A recruiter reviews your résumé and finds up to six openings you're actually qualified for, then vouches for you. Fee: ${money(RECRUIT_FEE)} once a year.</div>`)+`<button class="prim" style="margin:0 16px;width:calc(100% - 32px)" data-a="recruit"${c.money<RECRUIT_FEE?" disabled":""}>Hire a recruiter · ${money(RECRUIT_FEE)}</button>`};
  const L=c.yr.rec.map(id=>JOBS.find(j=>j.id===id)).filter(j=>j&&j.id!==c.job?.id);

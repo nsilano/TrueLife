@@ -2,6 +2,14 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
+## [Unreleased] – Locked special features, BitLife-style job listings and Occupation menu, no duplicate stock (web v9 + Swift)
+
+- **Duplicate listings fixed.** Stores no longer stock the same car (or jewel, bike, home address…) twice; small catalogs (helicopters, costume jewelry, bikes) simply stock fewer items instead of repeating.
+- **Special features locked, not removed.** Special Careers, Fight, Investments, Social Media, Fast-Track Degree and (web) Try Anything now show greyed out with a padlock and "Locked · coming later" and cannot be tapped. All their code and screens are still in place. Web: one `LOCKED` list in `ui.js` (rows and navigation both honour it); Swift: `lockedRow` helper.
+- **Job listings laid out like the reference.** Each row is an icon, a bold job title with the employer type in lighter text, e.g. "Web Designer (Studio)", the full salary underneath, and the "•••" on the right. Lists are sorted from highest to lowest salary (Jobs, Part-Time Jobs, career fields, recruiter). Part-time jobs use a clock icon. New `EMP_LABEL` table (moved into `data.js`, exported to `world.json`).
+- **Occupation menu laid out like the reference.** Your current job (with performance bar) at the top, then the locked Fast-Track Degree, an "All" section, then alphabetical rows: Education, Fight (locked), Freelance Gigs, Job Recruiter, Jobs, Military, Part-Time Jobs, Special Careers (locked). The old per-field career rows and Job Board are no longer on this page.
+- Swift: new `title2` on `Row`, `JobRow` and `WorkScreen` rewritten to match; Core `makeStock` removes duplicates; new test `testStoresHaveNoDuplicateListings` (12 tests pass).
+
 ## [Unreleased] – Purchase popups and real car names as placeholders (web v8 + Swift)
 
 - **Every purchase now shows a popup first** instead of a separate listing page, matching the reference: coloured category banner (Car, Property, Aircraft, Boat, Jewelry, Instrument, Bicycle), icon and title, "Buy this brand new … today!" line, a striped details table, blue buttons and a round close X (Esc and tapping outside also close it). Menus still use full pages for navigation; only the act of buying uses a popup.

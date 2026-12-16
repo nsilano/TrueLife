@@ -36,7 +36,7 @@ const HELIS=[["Robin Light Helicopter",300000,700000,"Helicopter"],["Gryphon Exe
 const BOATS=[["Jet Ski",7000,16000,"Watercraft"],["Dinghy",1500,6000,"Boat"],["Fishing Boat",25000,70000,"Boat"],["Speedboat",60000,160000,"Boat"],["Sailboat",80000,320000,"Boat"],["Cabin Cruiser",300000,900000,"Boat"],["Yacht",1500000,9000000,"Yacht"],["Superyacht",25000000,180000000,"Yacht"]];
 const nearest=(x,n)=>Math.round(x/n)*n;
 function makeStock(id){const X=STORES[id],out=[];const n=X.kind==="home"?ri(8,10):X.kind==="car"?ri(6,9):ri(5,8);
- for(let i=0;i<n;i++){const lid=id+"-"+i;let L;
+ const seen=new Set();for(let i=0;i<n;i++){const lid=id+"-"+i;let L,tries=0;do{L=null;
   if(X.kind==="car"){const T=X.tier==="low"?CAR_LOW:X.tier==="high"?CAR_HIGH:CAR_SPORT,t=pick(T),age=X.tier==="low"?ri(2,17):ri(0,4),cond=X.tier==="low"?ri(30,88):ri(82,100);
    const f=(1-.07*age)*(.65+cond/200)*(.92+rnd()*.16);L={name:t[0],price:Math.max(1500,nearest(t[1]*f,X.tier==="low"?50:500)),age,cond,miles:Math.round((age*ri(7,14)+ri(0,5))*1000/100)*100,mood:t[2],tier:X.tier,body:t[3]}}
   else if(X.kind==="home"){const T=pick(X.tier==="std"?HOME_STD:HOME_LUX),cond=T[1]==="fixer"?ri(15,45):X.tier==="std"?ri(35,100):ri(70,100),age=T[1]==="fixer"?ri(40,110):X.tier==="std"?ri(0,90):ri(0,200);
@@ -47,7 +47,7 @@ function makeStock(id){const X=STORES[id],out=[];const n=X.kind==="home"?ri(8,10
   else if(X.kind==="fake"){const t=pick(FAKE);L={name:t[0],price:nearest(t[1]+rnd()*(t[2]-t[1]),5),cond:100}}
   else if(X.kind==="instr"){const t=pick(INSTR);L={name:t[0],price:nearest(t[1]+rnd()*(t[2]-t[1]),10),cond:ri(70,100)}}
   else{const T=X.kind==="plane"?PLANES:X.kind==="heli"?HELIS:BOATS,t=pick(T);L={name:t[0],price:nearest(t[1]+rnd()*(t[2]-t[1]),1000),cond:ri(60,100),cls:t[3],age:ri(0,12)}}
-  L.id=lid;out.push(L)}
+  }while(L&&seen.has(L.name+(L.addr||""))&&++tries<25);if(seen.has(L.name+(L.addr||"")))continue;seen.add(L.name+(L.addr||""));L.id=lid;out.push(L)}
  return out.sort((a,b)=>b.price-a.price)}
 function stock(id){if(!S.market||S.market.yr!==C().age)S.market={yr:C().age,L:{}};
  if(!S.market.L[id])S.market.L[id]=makeStock(id);return S.market.L[id]}

@@ -11,6 +11,7 @@ extension Theme {
 struct Row: View {
     var icon: String = "sparkle"
     var title: String
+    var title2: String? = nil
     var sub: String? = nil
     var tag: String? = nil
     var bar: Int? = nil
@@ -25,7 +26,8 @@ struct Row: View {
                 .foregroundStyle(warn ? Theme.coral : Theme.yellow)
                 .frame(width: 34, height: 34).background(Theme.divider.opacity(0.7), in: RoundedRectangle(cornerRadius: 10))
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(Theme.font(16, .semibold)).foregroundStyle(Theme.text)
+                (Text(title).font(Theme.font(16, .semibold)) + Text(title2.map { " \($0)" } ?? "").font(Theme.font(14)))
+                    .foregroundStyle(Theme.text)
                 if let sub, !sub.isEmpty { Text(sub).font(Theme.font(12)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true) }
                 if let bar {
                     GeometryReader { g in
@@ -154,4 +156,9 @@ struct BlueButton: View {
                 .shadow(color: Color(hex: 0x00417A), radius: 0, y: 3)
         }.disabled(!enabled).opacity(enabled ? 1 : 0.4).buttonStyle(.plain)
     }
+}
+
+/// A feature that exists but is switched off for now.
+func lockedRow(_ icon: String, _ title: String) -> some View {
+    Row(icon: icon, title: title, sub: "Locked · coming later", tag: "🔒", off: true)
 }

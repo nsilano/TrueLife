@@ -9,9 +9,9 @@ const {chromium}=require("playwright");const path=require("path");
  await pg.evaluate(()=>{const{C,applyJob,listings,buyListing,stock,save,renderMain}=__T;const c=C();c.age=26;c.money=400000;c.license=true;c.ed.diploma=true;c.ed.stage="finished";__T.S.pending=null;
   for(const L of listings(false)){for(let i=0;i<20&&!c.job;i++){c.yr.applied=[];applyJob(L.id)}if(c.job)break}
   c.car=null;buyListing("car_lo1",stock("car_lo1")[0].id,"loan");save();renderMain()});
- await pg.click('nav [data-tab="work"], nav button:nth-child(2)');await pg.waitForTimeout(200);
+ await pg.click("nav button:nth-child(2)");await pg.waitForTimeout(200);
  const shot=async n=>{await pg.waitForTimeout(150);await pg.screenshot({path:`/tmp/claude-0/s/982147823756/scratchpad/s_${n}.png`})};
- await shot("work");
+ await pg.evaluate(()=>{__T.ui.stack=[];__T.push("work")});await shot("work");await pg.evaluate(()=>__T.push("jobs"));await shot("jobs");
  await pg.evaluate(()=>__T.push("job"));await shot("job");
  await pg.evaluate(()=>__T.push("coworkers"));await shot("cowork");
  await pg.evaluate(()=>__T.push("person",__T.boss().id));await shot("boss");

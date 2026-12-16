@@ -17,26 +17,21 @@ struct WorkScreen: View {
                 Row(icon: "x", title: "Skip Class", warn: true) { store.run { store.game.skipClass() } }
                 Row(icon: "exit", title: "Drop Out", warn: true) { store.run { store.game.dropOut() } }
             }
-            if c.age >= 17 { SectionTitle("Education"); NavigationLink(value: Route.programs) { Row(icon: "cap", title: "Education", sub: g.eduSummary, nav: true) }.buttonStyle(.plain) }
             if c.age >= 18 && !c.ed.diploma && !g.inSchool { Row(icon: "doc", title: "Equivalency Exam", sub: "$200 · get a diploma", tag: energyTag(15)) { store.run { store.game.exam() } } }
             if c.loan > 0 { Row(icon: "coin", title: "Student Loans: \(Fmt.money(c.loan))", sub: "Pay it all off", tag: "Pay") { store.run { store.game.payLoan(nil) } } }
 
-            if c.age >= 13 {
-                SectionTitle("Find Work")
-                NavigationLink(value: Route.partTime) { Row(icon: "star", title: "Part-Time Jobs", sub: "Odd jobs and shifts", nav: true) }.buttonStyle(.plain)
-                NavigationLink(value: Route.gigs) { Row(icon: "bolt", title: "Freelance Gigs", sub: "A small money boost, no commitment", nav: true) }.buttonStyle(.plain)
+            if c.age >= 12 {
+                lockedRow("cap", "Fast-Track Degree")
+                SectionTitle("All")
+                NavigationLink(value: Route.programs) { Row(icon: "cap", title: "Education", sub: c.age >= 17 ? "Go back to school" : g.eduSummary, nav: true) }.buttonStyle(.plain)
+                if c.age >= 16 && !c.retired { lockedRow("bolt", "Fight") }
+                NavigationLink(value: Route.gigs) { Row(icon: "wrench", title: "Freelance Gigs", sub: "Make some quick money", nav: true) }.buttonStyle(.plain)
+                if c.age >= 18 && !c.retired { NavigationLink(value: Route.recruiter) { Row(icon: "id", title: "Job Recruiter", sub: "Visit the job recruiter", nav: true) }.buttonStyle(.plain) }
+                if c.age >= 16 && !c.retired { NavigationLink(value: Route.sector("board")) { Row(icon: "wallet", title: "Jobs", sub: c.job != nil && c.job?.partTime == false ? "Look for a different job" : "Browse full-time job listings", nav: true) }.buttonStyle(.plain) }
+                if c.age >= 17 && !c.retired { NavigationLink(value: Route.military) { Row(icon: "shield", title: "Military", sub: "Join the military", nav: true) }.buttonStyle(.plain) }
+                if c.age >= 14 && !c.retired { NavigationLink(value: Route.partTime) { Row(icon: "clock", title: "Part-Time Jobs", sub: "Browse hourly job listings", nav: true) }.buttonStyle(.plain) }
+                if c.age >= 14 && !c.retired { lockedRow("star", "Special Careers") }
             }
-            if c.age >= 18 {
-                NavigationLink(value: Route.sector("board")) { Row(icon: "doc", title: "Job Board", sub: "This year's openings", nav: true) }.buttonStyle(.plain)
-                ForEach(g.T("SECTORS").pairs.filter { !["starter", "military", "special"].contains($0.0) }, id: \.0) { (k, v) in
-                    NavigationLink(value: Route.sector(k)) { Row(icon: v["icon"].string, title: v["name"].string, sub: v["sub"].string, nav: true) }.buttonStyle(.plain)
-                }
-                NavigationLink(value: Route.military) { Row(icon: "shield", title: "Military", sub: "Serve your country", nav: true) }.buttonStyle(.plain)
-                NavigationLink(value: Route.special) { Row(icon: "star", title: "Special Careers", sub: "Fame, glory and long odds", nav: true) }.buttonStyle(.plain)
-                NavigationLink(value: Route.recruiter) { Row(icon: "chat", title: "Job Recruiter", sub: "\(Fmt.money(RECRUIT_FEE)) · leads that match you", nav: true) }.buttonStyle(.plain)
-                NavigationLink(value: Route.fast) { Row(icon: "cap", title: "Fast-Track Degree", sub: "Overnight expert", nav: true) }.buttonStyle(.plain)
-            }
-            if c.age >= 16 { NavigationLink(value: Route.fight) { Row(icon: "bolt", title: "Fight Scene", sub: "Train and fight for prize money", nav: true) }.buttonStyle(.plain) }
         }
     }
 }
@@ -46,8 +41,8 @@ struct JobRow: View {
     var j: JobDef
     var body: some View {
         let g = store.game
-        let stop = g.jobStop(j)
-        Row(icon: "briefcase", title: j.titles[0], sub: "\(Fmt.money(j.salary)) a year" + (stop != nil ? " · \(stop!)" : ""), tag: j.partTime ? "Part-time" : nil, nav: false, warn: stop != nil) {
+        let icon = j.partTime ? "clock" : g.T("SECTORS")[j.sector]["icon"].string
+        Row(icon: icon, title: j.titles[0], title2: "(\(g.T("EMP_LABEL")[j.emp].stringOpt ?? "Company"))", sub: Fmt.money(j.salary)) {
             store.run { store.game.applyJob(j.id) }
         }
     }
@@ -59,7 +54,7 @@ struct JobBoardScreen: View {
     var body: some View {
         let _ = store.rev
         Page(title: partTime ? "Part-Time Jobs" : "Job Board") {
-            ForEach(store.game.listings(partTime: partTime), id: \.id) { JobRow(j: $0) }
+            ForEach(store.game.listings(partTime: partTime).sorted { $0.salary > $1.salary }, id: \.id) { JobRow(j: $0) }
         }
     }
 }
@@ -72,9 +67,9 @@ struct SectorScreen: View {
         let g = store.game
         let title = sector == "board" ? "Job Board" : g.T("SECTORS")[sector]["name"].string
         Page(title: title) {
-            if sector == "board" { ForEach(g.listings(partTime: false), id: \.id) { JobRow(j: $0) } }
+            if sector == "board" { ForEach(g.listings(partTime: false).sorted { $0.salary > $1.salary }, id: \.id) { JobRow(j: $0) } }
             else if sector == "military" { ForEach(g.milJobs, id: \.id) { JobRow(j: $0) } }
-            else { ForEach(g.careersIn(sector), id: \.id) { JobRow(j: $0) } }
+            else { ForEach(g.careersIn(sector).sorted { $0.salary > $1.salary }, id: \.id) { JobRow(j: $0) } }
         }
     }
 }

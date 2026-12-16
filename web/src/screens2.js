@@ -64,20 +64,21 @@ function assetsScreen(){const c=C(),hi=homeInfo();
  return{title:"Assets",html:h}}
 // ----- Occupation -----
 function workMenu(){const c=C();let h="";if(c.age<12)return h;
- if(c.age>=17&&!c.retired)h+="";
- h+=li({a:"go",x:"education",nav:true,icon:"cap",title:"Education",sub:eduSummary()});
+ h+=li({a:"go",x:"fast",nav:true,icon:"cap",title:"Fast-Track Degree",sub:"Become an overnight expert in the field of your dreams!"});
+ h+=sec("All");
+ const on=!c.retired;
+ h+=li({a:"go",x:"education",nav:true,icon:"cap",title:"Education",sub:c.age>=17?"Go back to school":eduSummary()});
+ if(c.age>=16&&on)h+=li({a:"go",x:"fight",nav:true,icon:"bolt",title:"Fight",sub:"Enter the fighter scene"});
  if(c.age>=12)h+=li({a:"go",x:"gigs",nav:true,icon:"wrench",title:"Freelance Gigs",sub:"Make some quick money"});
- if(c.age>=18&&!c.retired)h+=li({a:"go",x:"recruiter",nav:true,icon:"id",title:"Job Recruiter",sub:c.yr.rec?"Your leads are in":`Pay ${money(RECRUIT_FEE)} for tailored leads`});
- if(c.age>=16&&!c.retired)h+=li({a:"go",x:"jobs",nav:true,icon:"wallet",title:"Jobs",sub:c.job&&!c.job.partTime?"Look for a different job":"Browse full-time job listings"});
- if(c.age>=16&&!c.retired)h+=li({a:"go",x:"fight",nav:true,icon:"bolt",title:"Fight",sub:"Enter the fighter scene"});
- if(c.age>=14&&!c.retired)h+=li({a:"go",x:"special",nav:true,icon:"star",title:"Special Careers",sub:"Find a special career",tint:"y"});
- if(c.age>=17&&!c.retired)h+=li({a:"go",x:"military",nav:true,icon:"shield",title:"Military",sub:"Join the military"});
- if(c.age>=14&&!c.retired)h+=li({a:"go",x:"ptjobs",nav:true,icon:"star",title:"Part-Time Jobs",sub:"Browse part-time listings"});
- if(c.age>=16&&!c.retired)h+=li({a:"go",x:"fields",nav:true,icon:"jobs",title:"Browse Careers",sub:"See every field and what it takes"});
+ if(c.age>=18&&on)h+=li({a:"go",x:"recruiter",nav:true,icon:"id",title:"Job Recruiter",sub:c.yr.rec?"Your leads are in":"Visit the job recruiter"});
+ if(c.age>=16&&on)h+=li({a:"go",x:"jobs",nav:true,icon:"wallet",title:"Jobs",sub:c.job&&!c.job.partTime?"Look for a different job":"Browse full-time job listings"});
+ if(c.age>=17&&on)h+=li({a:"go",x:"military",nav:true,icon:"shield",title:"Military",sub:"Join the military"});
+ if(c.age>=14&&on)h+=li({a:"go",x:"ptjobs",nav:true,icon:"clock",title:"Part-Time Jobs",sub:"Browse hourly job listings"});
+ if(c.age>=14&&on)h+=li({a:"go",x:"special",nav:true,icon:"star",title:"Special Careers",sub:"Find a special career"});
  return h}
 function fieldsScreen(){return{title:"Careers",html:Object.entries(SECTORS).filter(([k])=>careersIn(k).length&&k!=="military").map(([k,v])=>li({a:"go",x:"sector|"+k,nav:true,icon:v.icon,title:v.name,sub:v.sub})).join("")+pageNote("Tap any job to apply. If you're missing something, they'll tell you.")}}
-function jobsScreen(){const js=listings(false);return{title:"Jobs",html:sec("Full-time openings")+(js.length?js.map(jobRow).join(""):card(null,`<div class="muted">No openings right now. Check back next year.</div>`))+pageNote("Tap any job to apply. Applying is free. Rejection is free too.")}}
-function ptjobsScreen(){const js=listings(true);return{title:"Part-Time Jobs",html:(js.length?js.map(jobRow).join(""):card(null,`<div class="muted">Nothing hiring right now. Check back next year.</div>`))+pageNote("Part-time jobs pay less but fit around school and other work.")}}
+function jobsScreen(){const js=listings(false);return{title:"Jobs",html:sec("Full-time openings")+(js.length?bySalary(js).map(jobRow).join(""):card(null,`<div class="muted">No openings right now. Check back next year.</div>`))+pageNote("Tap any job to apply. Applying is free. Rejection is free too.")}}
+function ptjobsScreen(){const js=listings(true);return{title:"Part-Time Jobs",html:(js.length?bySalary(js).map(jobRow).join(""):card(null,`<div class="muted">Nothing hiring right now. Check back next year.</div>`))+pageNote("Part-time jobs pay less but fit around school and other work.")}}
 function recruiterScreen(){const c=C();let h="";
  if(!c.yr.rec)return{title:"Job Recruiter",html:card(null,`<div class="big">Let someone else do the searching</div><div class="muted">A recruiter reviews your résumé and finds up to six openings you're actually qualified for, then vouches for you. Fee: ${money(RECRUIT_FEE)} once a year.</div>`)+`<button class="prim" style="margin:0 16px;width:calc(100% - 32px)" data-a="recruit"${c.money<RECRUIT_FEE?" disabled":""}>Hire a recruiter · ${money(RECRUIT_FEE)}</button>`};
  const L=c.yr.rec.map(id=>JOBS.find(j=>j.id===id)).filter(j=>j&&j.id!==c.job?.id);

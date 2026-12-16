@@ -83,7 +83,8 @@ struct ActivitiesScreen: View {
     }
 
     @ViewBuilder func rowView(_ it: Item) -> some View {
-        if let r = it.route { NavigationLink(value: r) { Row(icon: it.icon, title: it.title, sub: it.sub, nav: true) }.buttonStyle(.plain) }
+        if it.key == "s:social" { lockedRow(it.icon, it.title) }
+        else if let r = it.route { NavigationLink(value: r) { Row(icon: it.icon, title: it.title, sub: it.sub, nav: true) }.buttonStyle(.plain) }
         else { Row(icon: it.icon, title: it.title, sub: it.sub, tag: energyTag(it.energy)) { store.run { store.game.runActivity(it.act!) } } }
     }
 }

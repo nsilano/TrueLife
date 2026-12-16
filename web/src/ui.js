@@ -69,11 +69,12 @@ const chips=(items,a,on)=>`<div class="chips">${items.map(([v,l])=>`<button clas
 const ghost=(a,x,t)=>`<button class="ghost" style="align-self:flex-start;padding-left:0" data-a="${a}"${x!=null?` data-x="${esc(x)}"`:""}>${esc(t)}</button>`;
 const sec=t=>`<div class="sec">${esc(t)}</div>`;
 // Menu row. nav rows open another screen (›); action rows do something right away (•••).
-function li(o){return`<button class="li" data-a="${o.a}" data-x="${esc(o.x??"")}"${o.off?" disabled":""}><span class="ic ${o.tint||""}">${svg(o.icon)}</span><span class="tx"><b>${esc(o.title)}</b>${o.sub?`<span class="${o.warn?"w":""}">${esc(o.sub)}</span>`:""}${o.bar!=null?`<span class="mb"><i style="width:${o.bar}%;background:${barColor(o.bar)}"></i></span>`:""}</span>${o.tag?`<span class="tag">${esc(o.tag)}</span>`:""}<span class="end${o.nav?"":" dots"}">${esc(o.end??(o.nav?"›":"•••"))}</span></button>`}
+const LOCKED=new Set(["fight","special","investments","social","fast","anything"]);
+function li(o){if(o.a==="go"&&LOCKED.has(String(o.x||"").split("|")[0]))o={...o,a:"noop",off:true,nav:false,end:"🔒",sub:"Locked · coming later",warn:false,bar:null};
+ return`<button class="li" data-a="${o.a}" data-x="${esc(o.x??"")}"${o.off?" disabled":""}><span class="ic ${o.tint||""}">${svg(o.icon)}</span><span class="tx"><b>${esc(o.title)}${o.t2?` <span class="t2">${esc(o.t2)}</span>`:""}</b>${o.sub?`<span class="${o.warn?"w":""}">${esc(o.sub)}</span>`:""}${o.bar!=null?`<span class="mb"><i style="width:${o.bar}%;background:${barColor(o.bar)}"></i></span>`:""}</span>${o.tag?`<span class="tag">${esc(o.tag)}</span>`:""}<span class="end${o.nav?"":" dots"}">${esc(o.end??(o.nav?"›":"•••"))}</span></button>`}
 const confirmBox=(key,q,yes)=>ui.confirm===key?`<div class="confirm"><b>${esc(q)}</b><div><button data-a="cancel">Cancel</button><button class="d" data-a="yes" data-x="${key}">${esc(yes)}</button></div></div>`:"";
 const STAT_LABEL={health:"Health",mood:"Mood",smarts:"Smarts",charm:"Charm",energy:"Energy",fitness:"Fitness",stress:"Stress"};
 const statVal=k=>k==="fitness"?C().fit:k==="stress"?C().stress:C().st[k];
-const EMP_LABEL={label:"Record Label",agency:"Agency",team:"Team",raceteam:"Race Team",network:"Streaming Network",publisher:"Publisher",campaign:"Campaign",space:"Space Agency",mil_army:"Army",mil_navy:"Navy",mil_air_force:"Air Force",mil_marines:"Marines",mil_coast_guard:"Coast Guard",hotel:"Hotel",club:"Nightclub",camp:"Summer Camp",pool:"Swimming Pool",golf:"Golf Course",theater:"Movie Theater",farm:"Farm",arcade:"Arcade",vetclinic:"Animal Clinic",hospital:"Hospital",clinic:"Clinic",lawfirm:"Law Firm",court:"Court",bank:"Bank",corporate:"Corporate",tech:"Tech Company",school:"School",campus:"University",police:"Police",fire:"Fire Dept.",restaurant:"Restaurant",store:"Store",shop:"Trade Shop",freight:"Freight",media:"Media",gov:"Government",airline:"Airline",office:"Office",home:"Neighborhood",realty:"Realty",military:"Military",gym:"Gym",studio:"Studio"};
 const money0=v=>money(Math.round(v));
 
 let ui={stack:[],confirm:null,out:null,menu:null,modal:null,favEdit:false,why:null,setup:false,gender:null,lastLogLen:-1,busy:false,sample:undefined,draft:""};
@@ -95,7 +96,7 @@ function renderMain(){const c=C();
 
 // ---------- Pages (full-screen menus) ----------
 const top=()=>ui.stack[ui.stack.length-1];
-function push(id,arg){ui.stack.push({id,arg});ui.out=null;ui.confirm=null;ui.menu=null;ui.why=null;renderMain();$("pgbody").scrollTop=0}
+function push(id,arg){if(LOCKED.has(id))return;ui.stack.push({id,arg});ui.out=null;ui.confirm=null;ui.menu=null;ui.why=null;renderMain();$("pgbody").scrollTop=0}
 function renderPage(){const pg=$("page");const t=top();if(!t){pg.hidden=true;return}pg.hidden=false;
  const S2=SCREENS[t.id];if(!S2){ui.stack=[];pg.hidden=true;return}
  const r=S2(t.arg);const root=ui.stack.length===1;
@@ -159,12 +160,13 @@ function workScreen(){const c=C();let h="";
  h+=workMenu();
  return{title:"Occupation",html:h}}
 function reqList(L){return`<div class="reqs">${L.map(r=>`<div class="rq ${r.ok?"ok":r.soft?"soft":"no"}"><i>${r.ok?"✓":r.soft?"~":"✗"}</i><span>${esc(r.t)}</span></div>`).join("")}</div>`}
-function jobRow(j){return li({a:"apply",x:j.id,icon:j.partTime?"star":SECTORS[j.sector].icon,title:j.titles[0],sub:EMP_LABEL[j.emp]||"Company",end:moneyShort(j.salary)+"/yr"})}
+function jobRow(j){return li({a:"apply",x:j.id,icon:j.partTime?"clock":SECTORS[j.sector].icon,title:j.titles[0],t2:`(${EMP_LABEL[j.emp]||"Company"})`,sub:money(j.salary)})}
+const bySalary=L=>L.slice().sort((a,b)=>b.salary-a.salary);
 function jobsScreen(){const js=listings();
  return{title:"Jobs",html:sec("Open positions")+(js.length?js.map(jobRow).join(""):card(null,`<div class="muted">No openings right now. Check back next year.</div>`))
   +sec("Browse careers")+Object.entries(SECTORS).filter(([k])=>careersIn(k).length).map(([k,v])=>li({a:"go",x:"sector|"+k,nav:true,icon:v.icon,title:v.name,sub:v.sub})).join("")
   +card(null,`<div class="muted" style="font-size:13px">Tap any job to apply. If you're missing something, they'll tell you.</div>`)}}
-function sectorScreen(k){return{title:SECTORS[k].name,html:careersIn(k).map(jobRow).join("")+card(null,`<div class="muted" style="font-size:13px">Tap a job to apply.</div>`)}}
+function sectorScreen(k){return{title:SECTORS[k].name,html:bySalary(careersIn(k)).map(jobRow).join("")+card(null,`<div class="muted" style="font-size:13px">Tap a job to apply.</div>`)}}
 function studyActions(){return li({a:"studyHard",icon:"pencil",title:"Study Hard",sub:"Raise your grades. Adds some stress.",tag:energyTag(15)})+li({a:"skip",icon:"exit",title:"Skip Class",sub:"Fun now, worse grades later",tint:"y"})}
 function educationScreen(){const c=C(),e=c.ed;let h="";
  if(inSchool()){h+=card("School",`<div class="big">${STAGE[e.stage]}</div>${statRow("Grades",e.grades)}`)+studyActions();
@@ -279,7 +281,7 @@ function crimeScreen(){const c=C();let s="";
  return{title:"Crime",html:s}}
 function relocateScreen(){const c=C();
  return{title:"Relocate",html:c.age<18?card(null,`<div class="muted">You can't move on your own yet.</div>`):card(null,`<div class="muted">Moving costs about $3,000. Friends back home will drift.</div>`+chips(CITIES.filter(x=>x!==c.city).map(x=>[x,x]),"city"))}}
-function anythingBlock(){if(ui.sample===null)return"";const c=C();
+function anythingBlock(){if(ui.sample===null)return"";if(LOCKED.has("anything"))return li({a:"noop",off:true,icon:"spark",title:"Try Anything",sub:"Locked · coming later",end:"🔒"});const c=C();
  if(ui.sample===undefined)return card("Try anything",`<div class="muted">Connecting to the storyteller…</div>`);
  return card("Try anything",`<div class="muted" style="font-size:14px">Type anything you want to do. Claude decides what realistically happens to you, and the game applies it. Costs 10 energy.</div>
  <textarea id="anyin" maxlength="200" rows="2" placeholder="${c.age<6?"Try to climb the bookshelf":c.age<18?"Sneak out to a concert in another city":"Open a food truck selling tacos"}"${ui.busy?" disabled":""}>${esc(ui.draft)}</textarea>

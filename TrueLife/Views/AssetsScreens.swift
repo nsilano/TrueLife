@@ -13,7 +13,7 @@ struct AssetsScreen: View {
             if let car = c.car { link(.vehicle, "car", car.name, "Worth \(Fmt.money(car.value)) · \(condText(car.cond))\((car.loan ?? 0) > 0 ? " · owe \(Fmt.money(car.loan ?? 0))" : "")") }
             if !c.garage.isEmpty { link(.garage, "plane", "Garage & Hangar", "\(c.garage.count) vehicle(s)") }
             if !c.items.isEmpty { link(.items, "gift", "Belongings", "\(c.items.count) item(s)") }
-            if c.age >= 18 { link(.invest, "chart", "Investments", "Index fund · \(Fmt.money(c.invest))") }
+            if c.age >= 18 { lockedRow("chart", "Investments") }
             if c.age >= 13 { link(.shopping, "bag", "Shopping", "Cars, homes, jewelry, boats and more") }
         }
     }

@@ -104,6 +104,20 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(back.c.job?.team?.count, g.c.job?.team?.count)
     }
 
+    func testStoresHaveNoDuplicateListings() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil); g.c.age = 30
+        for _ in 0..<30 {
+            g.s.market = nil
+            for sid in g.T("STORES").keys {
+                let names = g.stock(sid).map { $0.name + ($0.addr ?? "") }
+                XCTAssertEqual(names.count, Set(names).count, "duplicate listing in \(sid)")
+            }
+            g.c.age += 1
+        }
+        XCTAssertFalse(g.T("EMP_LABEL")["hospital"].string.isEmpty)
+    }
+
     func testSetupHelpers() throws {
         let g = try makeGame()
         let f = g.rollSetup()

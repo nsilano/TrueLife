@@ -13,8 +13,10 @@ extension Game {
         let X = T("STORES")[id], kind = X["kind"].string, tier = X["tier"].string
         let n = kind == "home" ? ri(8, 10) : kind == "car" ? ri(6, 9) : ri(5, 8)
         var out: [Listing] = []
+        var seen = Set<String>()
         for i in 0..<n {
-            let lid = "\(id)-\(i)"; var L: Listing
+            let lid = "\(id)-\(i)"; var L: Listing; var tries = 0
+            repeat {
             switch kind {
             case "car":
                 let tbl = tier == "low" ? T("CAR_LOW") : tier == "high" ? T("CAR_HIGH") : T("CAR_SPORT")
@@ -43,6 +45,9 @@ extension Game {
                 let t = pick(tbl.array)!
                 L = Listing(id: lid, name: t[0].string, price: nearest(Double(t[1].int) + rnd() * Double(t[2].int - t[1].int), 1000), cond: ri(60, 100), age: ri(0, 12), cls: t[3].string)
             }
+            tries += 1
+            } while seen.contains(L.name + (L.addr ?? "")) && tries < 25
+            if !seen.insert(L.name + (L.addr ?? "")).inserted { continue }
             out.append(L)
         }
         return out.sorted { $0.price > $1.price }
