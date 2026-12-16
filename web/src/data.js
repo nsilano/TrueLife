@@ -84,6 +84,11 @@ const PROGRAMS={
  dental:{name:"Dental School",sub:"Study to be a dentist",icon:"tooth",years:4,tuition:30000,level:4,degree:"dds",degName:"Dental degree",needs:{lvl:"bachelor",fields:SCI},minSmarts:72,field:"Dentistry",schools:["Westmarch Dental College"]},
  law:{name:"Law School",sub:"Study to be a lawyer",icon:"scale",years:3,tuition:26000,level:4,degree:"jd",degName:"Law degree",needs:{lvl:"bachelor"},minSmarts:68,field:"Law",schools:["Stonebridge Law School","Halloran School of Law"]},
  nursing:{name:"Nursing School",sub:"Study to be a nurse",icon:"heart",years:2,tuition:8000,level:2,degree:"rn",degName:"Nursing diploma",needs:{lvl:"diploma"},minSmarts:45,field:"Nursing",schools:["Mercy Valley Nursing College","Riverbend School of Nursing"]},
+ vet:{name:"Veterinary School",sub:"Study to be a veterinarian",icon:"paw",years:4,tuition:30000,level:4,degree:"dvm",degName:"Veterinary degree",needs:{lvl:"bachelor",fields:SCI},minSmarts:72,field:"Veterinary medicine",schools:["Pinecrest College of Veterinary Medicine"]},
+ trade:{name:"Trade School",sub:"Learn a skilled trade",icon:"wrench",years:1,tuition:7000,level:1,degree:"trade",degName:"Trade certificate",needs:{lvl:"diploma"},minSmarts:25,keepJob:true,field:"Skilled trades",schools:["Ironbridge Technical Institute","Cobalt Valley Trade School"]},
+ bootcamp:{name:"Coding Bootcamp",sub:"Learn to code, fast",icon:"bolt",years:1,tuition:12000,level:1,degree:"bootcamp",degName:"Coding certificate",needs:{lvl:"diploma"},minSmarts:50,keepJob:true,field:"Software",schools:["Lantern Code Academy","Nimbus Bootcamp"]},
+ culinary:{name:"Culinary School",sub:"Train to be a chef",icon:"cup",years:2,tuition:18000,level:2,degree:"culinary",degName:"Culinary diploma",needs:{lvl:"diploma"},minSmarts:30,field:"Culinary arts",schools:["Marigold Culinary Institute","Le Fournier Cooking School"]},
+ academy:{name:"Police Academy",sub:"Train to wear the badge",icon:"shield",years:1,tuition:0,level:1,degree:"academy",degName:"Police academy certificate",needs:{lvl:"diploma"},minSmarts:40,clean:true,fit:45,field:"Law enforcement",schools:["Metro Police Academy"]},
  pharmacy:{name:"Pharmacy School",sub:"Study to be a pharmacist",icon:"pill",years:4,tuition:28000,level:4,degree:"pharmd",degName:"Pharmacy degree",needs:{lvl:"bachelor",fields:SCI},minSmarts:70,field:"Pharmacy",schools:["Copperton College of Pharmacy"]}};
 
 const LICENSES={driver:{name:"Driver's License",sub:"Drive a car"},law:{name:"Law License",sub:"Pass the bar exam to practice law"},medical:{name:"Medical License",sub:"Earned by finishing a medical residency"},pilot:{name:"Pilot's License",sub:"Fly planes"}};
@@ -98,6 +103,7 @@ const SECTORS={
  legal:{name:"Legal",sub:"Law firms and courts",icon:"scale"},
  education:{name:"Education",sub:"Schools and campuses",icon:"book"},
  public:{name:"Public Service",sub:"Protect and serve",icon:"shield"},
+ military:{name:"Military",sub:"Serve your country",icon:"shield"},
  arts:{name:"Arts & Media",sub:"Create, perform, report",icon:"music"}};
 const EMP={
  hospital:["Apex Hospital","Mercy Valley Medical Center","St. Linden Hospital"],clinic:["Brightwater Family Clinic","Willowmere Health Center"],
@@ -109,7 +115,7 @@ const EMP={
  shop:["Hale Auto Works","Silva Plumbing","Nakamura Electric","Reyes Construction"],freight:["Port Cassel Freight","North Elsby Logistics"],
  media:["The Evening Courier","Lumen City Gazette","Brightwater Studios"],gov:["City Hall","County Services","State Parks Office"],
  airline:["Skyward Air","Meridian Airlines"],office:["Vance & Ito Partners","Moreau Group","Patel Associates"],home:["a local family","a neighbor"],
- realty:["Larkspur Realty","Stonebridge Homes"],military:["the Armed Forces"],gym:["Pulse Fitness","IronWorks Gym"],studio:["Kinetic Design Studio","Pixel & Pine"]};
+ realty:["Larkspur Realty","Stonebridge Homes"],military:["the Armed Forces"],mil_army:["the Army"],mil_navy:["the Navy"],mil_air_force:["the Air Force"],mil_marines:["the Marines"],mil_coast_guard:["the Coast Guard"],hotel:["Grand Linden Hotel","The Harborview Inn","Aster Suites"],club:["Velvet Room","Club Neon","The Basement"],camp:["Lake Wenona Camp","Pine Ridge Summer Camp"],pool:["Riverside Pool","Aqua Park Community Pool"],golf:["Fairway Hills Golf Club","Eagle Ridge Links"],theater:["Starlight Cinemas","Bijou Theater"],farm:["Hollis Family Farm","Green Acres Farm"],arcade:["Pixel Palace","Tilt Arcade"],vetclinic:["Paws & Claws Veterinary","Happy Tails Animal Hospital"],gym:["Pulse Fitness","IronWorks Gym"],studio:["Kinetic Design Studio","Pixel & Pine"]};
 const REJECT={
  generic:["{emp} read your résumé twice, asked if it was a prank, and called in coworkers to see.","{emp} sent your application back with a sticky note that just said \"Cute.\"","Someone at {emp} used your résumé to prop up a wobbly table.","The recruiter at {emp} looked at your qualifications, looked at the job, and slowly closed the door.","{emp} said they'd keep your résumé on file. By \"file,\" they meant the shredder."],
  medical:["The staff at {emp} asked security to walk you out and politely stop pretending to be a doctor.","{emp} got a good laugh. Then they asked you not to touch anything.","The head of the department at {emp} asked if you'd ever seen a textbook, or just a TV show."],

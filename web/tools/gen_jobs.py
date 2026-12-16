@@ -4,7 +4,7 @@ req keys: qual (list of alternatives, any one is enough), lic, exp{sector,years}
 qual alternative: {lvl, fields?} | {deg} | {skill:{name:n}}"""
 import json, sys
 J = []
-def job(id, titles, sector, emp, salary, minAge=18, pt=False, smarts=0, charm=0, qual=None, lic=None, exp=None, clean=False, fit=0, grants=None, req_age=None):
+def job(id, titles, sector, emp, salary, minAge=18, pt=False, smarts=0, charm=0, qual=None, lic=None, exp=None, clean=False, fit=0, grants=None, req_age=None, danger=0):
     d = {"id": id, "titles": titles, "sector": sector, "emp": emp, "salary": salary, "minAge": minAge, "partTime": pt, "minSmarts": smarts, "minCharm": charm}
     r = {}
     if qual: r["qual"] = qual
@@ -14,6 +14,7 @@ def job(id, titles, sector, emp, salary, minAge=18, pt=False, smarts=0, charm=0,
     if fit: r["fit"] = fit
     if r: d["req"] = r
     if grants: d["grants"] = grants
+    if danger: d["danger"] = danger
     J.append(d)
 HS = [{"lvl": "diploma"}]
 def BA(*fields): return [{"lvl": "bachelor", "fields": list(fields)}] if fields else [{"lvl": "bachelor"}]
@@ -69,7 +70,7 @@ job("banker", ["Loan Officer", "Banker", "Branch Manager"], "finance", "bank", 5
 job("exec", ["Business Manager", "Director", "Vice President", "Executive"], "finance", "corporate", 110000, 25, smarts=65, charm=60, qual=[{"deg": "mba"}], exp=EXP("finance", 3))
 # Technology
 job("it_support", ["IT Support", "Systems Admin"], "tech", "tech", 45000, smarts=50, qual=[{"lvl": "associate"}, {"skill": {"coding": 30}}])
-job("software_dev", ["Junior Developer", "Developer", "Senior Developer", "Staff Engineer"], "tech", "tech", 82000, smarts=68, qual=[{"lvl": "bachelor", "fields": ["Computer Science", "Engineering"]}, {"skill": {"coding": 65}}])
+job("software_dev", ["Junior Developer", "Developer", "Senior Developer", "Staff Engineer"], "tech", "tech", 82000, smarts=68, qual=[{"lvl": "bachelor", "fields": ["Computer Science", "Engineering"]}, {"deg": "bootcamp"}, {"skill": {"coding": 65}}])
 job("data_analyst", ["Data Analyst", "Senior Analyst"], "tech", "tech", 70000, smarts=65, qual=BA("Computer Science", "Economics", "Engineering", "Accounting"))
 job("security_eng", ["Security Analyst", "Security Engineer"], "tech", "tech", 90000, smarts=72, qual=BA("Computer Science"))
 job("civil_engineer", ["Junior Engineer", "Engineer", "Senior Engineer"], "tech", "corporate", 74000, smarts=68, qual=BA("Engineering"))
@@ -102,9 +103,8 @@ job("teacher", ["Student Teacher", "Teacher", "Lead Teacher"], "education", "sch
 job("professor", ["Lecturer", "Professor", "Department Chair"], "education", "campus", 88000, 26, smarts=75, qual=[{"lvl": "master"}])
 job("principal", ["Vice Principal", "Principal"], "education", "school", 82000, 28, smarts=60, charm=55, qual=[{"lvl": "master"}], exp=EXP("education", 6))
 # Public service
-job("police", ["Police Officer", "Detective", "Police Captain"], "public", "police", 52000, 21, smarts=45, qual=HS, clean=True, fit=40)
+job("police", ["Police Officer", "Detective", "Police Captain"], "public", "police", 52000, 21, smarts=45, qual=[{"deg": "academy"}], clean=True, fit=40)
 job("firefighter", ["Firefighter", "Fire Captain"], "public", "fire", 50000, smarts=40, qual=HS, clean=True, fit=55)
-job("soldier", ["Soldier", "Sergeant", "Officer"], "public", "military", 36000, smarts=35, qual=HS, fit=50)
 job("park_ranger", ["Park Ranger", "Senior Ranger"], "public", "gov", 41000, qual=HS, fit=40)
 job("city_clerk", ["City Clerk", "City Administrator"], "public", "gov", 48000, qual=[{"lvl": "associate"}, {"lvl": "bachelor"}], smarts=50)
 job("councilor", ["City Councilor", "Mayor"], "public", "gov", 62000, 25, charm=65, smarts=55, qual=BA(), clean=True)
@@ -117,8 +117,36 @@ job("graphic_designer", ["Junior Designer", "Designer", "Art Director"], "arts",
 job("actor", ["Extra", "Working Actor", "Lead Actor"], "arts", "studio", 24000, 16, charm=60)
 job("fitness", ["Fitness Instructor", "Personal Trainer", "Gym Manager"], "arts", "gym", 34000, charm=45, qual=HS, fit=55)
 job("pilot", ["First Officer", "Captain"], "trades", "airline", 95000, 23, smarts=72, qual=BA(), lic="pilot")
+
+# ---- v5: more part-time jobs (annual pay while part-time) ----
+PT=[("bellhop",["Bellhop"],"hotel",8000,16,0,25),("camp_counselor",["Camp Counselor"],"camp",6500,16,0,35),("doorman",["Doorman"],"club",8500,21,0,30),
+("swim_instructor",["Swim Instructor"],"pool",7000,16,25,30),("caterer",["Caterer"],"restaurant",7500,16,0,35),("mystery_shopper",["Mystery Shopper"],"corporate",5500,18,0,0),
+("golf_shop",["Golf Shop Assistant"],"golf",6500,16,0,25),("pool_cleaner",["Pool Cleaner"],"pool",6000,16,0,0),("concessions",["Concessions Attendant"],"theater",5500,15,0,20),
+("front_desk",["Hotel Front Desk Clerk"],"hotel",7800,18,35,40),("usher",["Movie Usher"],"theater",5200,15,0,15),("stocker",["Stock Clerk"],"store",6000,16,0,0),
+("car_wash",["Car Wash Attendant"],"shop",5400,15,0,0),("farmhand",["Farmhand"],"farm",5600,14,0,0),("ice_cream",["Ice Cream Scooper"],"restaurant",5000,14,0,20),
+("caddie",["Golf Caddie"],"golf",6800,14,0,25),("arcade",["Arcade Attendant"],"arcade",5200,15,0,15),("rec_aide",["Rec Center Aide"],"gov",5600,16,0,30),
+("tailor_asst",["Tailor's Assistant"],"shop",5900,16,30,0),("pizza_delivery",["Pizza Delivery Driver"],"restaurant",7400,18,0,0),("dance_instr",["Dance Instructor"],"studio",7200,18,0,45),
+("bike_courier",["Bike Courier"],"freight",6600,16,0,0),("yard_crew",["Yard Crew Member"],"shop",5800,15,0,0),("lemonade",["Fair Booth Worker"],"gov",4800,14,0,15)]
+for id_,t,e,sal,ma,sm,chm in PT:
+    job(id_,t,"starter",e,sal,ma,True,smarts=sm,charm=chm,lic="driver" if id_=="pizza_delivery" else None)
+# ---- Military ----
+ARM=[("army",["Private","Specialist","Sergeant","Staff Sergeant","Sergeant Major"],"Army",34000,50,.004),("navy",["Seaman","Petty Officer","Chief Petty Officer","Senior Chief"],"Navy",33000,48,.003),
+("air_force",["Airman","Senior Airman","Technical Sergeant","Master Sergeant"],"Air Force",35000,45,.002),("marines",["Private","Lance Corporal","Sergeant","Gunnery Sergeant"],"Marines",33000,60,.006),
+("coast_guard",["Seaman Recruit","Petty Officer","Chief Petty Officer"],"Coast Guard",32000,45,.002)]
+for id_,t,nm,sal,fit,dg in ARM:
+    job(id_,t,"military","mil_"+id_,sal,17,False,smarts=30,qual=HS,clean=True,fit=fit,danger=dg)
+job("officer",["Second Lieutenant","Captain","Major","Colonel","General"],"military","military",52000,21,False,smarts=60,qual=BA(),clean=True,fit=50,danger=.003)
+# ---- Trades & careers unlocked by new programs ----
+job("hvac",["HVAC Apprentice","HVAC Technician","HVAC Contractor"],"trades","shop",44000,18,False,smarts=45,qual=[{"deg":"trade"}])
+job("elevator_tech",["Elevator Mechanic","Lead Mechanic"],"trades","shop",62000,18,False,smarts=55,qual=[{"deg":"trade"}])
+job("junior_web_dev",["Web Developer","Senior Web Developer"],"tech","tech",62000,18,False,smarts=55,qual=[{"deg":"bootcamp"}])
+job("pastry_chef",["Pastry Cook","Pastry Chef","Executive Pastry Chef"],"retail","restaurant",42000,18,False,smarts=40,charm=35,qual=[{"deg":"culinary"}])
+job("sous_chef_pro",["Sous Chef","Chef de Cuisine","Celebrity Chef"],"retail","restaurant",52000,20,False,smarts=45,charm=45,qual=[{"deg":"culinary"}],exp=EXP("retail",2))
+job("veterinarian",["Associate Veterinarian","Veterinarian","Clinic Owner"],"medical","vetclinic",118000,26,False,smarts=70,qual=[{"deg":"dvm"}])
+job("vet_tech",["Veterinary Assistant","Veterinary Technician"],"medical","vetclinic",33000,18,False,smarts=40,qual=HS)
+job("security_guard",["Security Guard","Security Supervisor"],"public","shop",30000,18,False,qual=HS,clean=True,fit=30)
 ids = [j["id"] for j in J]; assert len(ids) == len(set(ids)), "duplicate job id"
 for j in J:
-    assert j["sector"] in ("starter","retail","trades","office","finance","tech","medical","legal","education","public","arts"), j
+    assert j["sector"] in ("starter","retail","trades","office","finance","tech","medical","legal","education","public","arts","military"), j
 json.dump({"jobs": J}, open(sys.argv[1] if len(sys.argv) > 1 else "content/jobs.json", "w"), indent=1, ensure_ascii=False)
 print(len(J), "jobs")

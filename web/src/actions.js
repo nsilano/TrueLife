@@ -82,6 +82,7 @@ function volunteer(){const c=C();add("karma",ri(4,8));add("mood",ri(2,4));glow(2
 function hobby(k){const c=C(),H=HOBBIES[k];if(!H)return R("Pick a hobby.",false);
  const talent=k==="coding"||k==="writing"?c.st.smarts:k==="sports"?c.fit:k==="music"?(c.st.smarts+c.st.charm)/2:60;
  const gain=Math.max(2,Math.round(4+talent/15-c.skills[k]/20+ri(-1,2)));c.skills[k]=Math.min(100,c.skills[k]+gain);
+ if(k==="music"&&c.items.some(i=>i.instr))c.skills.music=Math.min(100,c.skills.music+2);
  add("mood",H.mood||1);calm(5);if(H.charm&&ch(.4))add("charm",H.charm);if(H.learn)c.learn=Math.min(40,c.learn+H.learn);if(H.fitness)add("fitness",H.fitness);if(H.health)add("health",H.health);
  let m=pick(H.lines);const s=c.skills[k];
  if(s>=80&&ch(.2))m+=` People say you're genuinely gifted at ${H.name.toLowerCase()}.`;
@@ -136,9 +137,9 @@ function moveHome(){const c=C();if(c.age<18)return R("You live with your family.
  if(!canGoHome())return R("Your family won't take you in right now.",false);if(homeInfo().kind==="own")return R("Sell your home first.",false);
  c.home={type:"parents",value:0,mortgage:0,pay:0};return R("You moved back in with family to save money.")}
 function buyCar(id){const c=C(),K=CARS[id];if(!K)return R("Pick a car.",false);if(c.age<16)return R("You're too young to own a car.",false);if(!c.license)return R("You need a driver's license first.",false);
- if(c.money<K.price)return R(`You need ${money(K.price)}.`,false);const trade=c.car?c.car.value:0;c.money-=K.price-trade;c.car={id,value:K.price,cond:id==="beater"?60:100};glow(4);
+ if(c.money<K.price)return R(`You need ${money(K.price)}.`,false);const trade=c.car?c.car.value:0;c.money-=K.price-trade;c.car={id,name:K.name,mood:K.mood,value:K.price,cond:id==="beater"?60:100};glow(4);
  return R(trade?`You traded in your old car and bought a ${K.name.toLowerCase()}.`:`You bought a ${K.name.toLowerCase()}!`)}
-function sellCar(){const c=C();if(!c.car)return R("You don't have a car.",false);const v=c.car.value,n=CARS[c.car.id].name.toLowerCase();c.money+=v;c.car=null;return R(`You sold your ${n} for ${money(v)}.`)}
+function sellCar(){const c=C();if(!c.car)return R("You don't have a car.",false);const v=c.car.value,n=carInfo(c.car).name.toLowerCase();c.money+=v;c.car=null;return R(`You sold your ${n} for ${money(v)}.`)}
 function drivingTest(){const c=C();if(c.age<16)return R("You must be 16.",false);if(c.license)return R("You already have a license.",false);if(c.money<50&&c.age>=18)return R("The test costs $50.",false);
  if(c.age>=18)c.money-=50;if(ch(.5+c.st.smarts/250)){c.license=true;glow(3);return R("You passed your driving test!")}
  add("mood",-3);return R(pick(["You failed your driving test. You rolled through a stop sign.","You failed your driving test after a disastrous parallel park."]))}
@@ -279,7 +280,7 @@ function yFugitive(){const c=C();if(!c.fugitive||c.prison)return;
 function anythingContext(){const c=C(),p=partner();
  return{name:c.first+" "+c.last,age:c.age,gender:c.g,city:c.city,occupation:occupation(),education:eduSummary(),money:Math.round(c.money),netWorth:netWorth(),
   stats:{health:c.st.health,mood:c.st.mood,smarts:c.st.smarts,charm:c.st.charm,fitness:c.fit,stress:c.stress,karma:c.karma},
-  home:homeInfo().name,car:c.car?CARS[c.car.id].name:null,license:c.license,inPrison:!!c.prison,fugitive:c.fugitive,criminalRecord:c.record,
+  home:homeInfo().name,car:c.car?carInfo(c.car).name:null,license:c.license,inPrison:!!c.prison,fugitive:c.fugitive,criminalRecord:c.record,
   habits:c.habits,conditions:c.conds.map(id=>CONDS[id].name),skills:c.skills,
   people:alive().slice(0,14).map(x=>({name:x.first,relation:relLabel(x),age:x.age,closeness:x.close})),partner:p?p.first:null}}
 const ANY_SCHEMA={type:"object",properties:{

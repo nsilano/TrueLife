@@ -35,11 +35,12 @@ function jobStop(j){const c=C();
  if(inCollege()&&PROGRAMS[c.ed.program||"university"].ft!==false&&!PROGRAMS[c.ed.program||"university"].keepJob&&!j.partTime)return"Full-time students can only take part-time jobs.";
  if(c.job&&c.job.id===j.id)return"You already have this job.";
  if(c.yr.applied.includes(j.id))return"You already applied for this one this year.";return null}
-function listings(){const c=C();if(!c.yr.list){
-  const open=JOBS.filter(j=>j.minAge<=c.age&&j.id!==c.job?.id&&(c.age<18?j.partTime:true)).slice();
+function listings(pt){const c=C(),key=pt?"ptl":"list";if(!c.yr[key]){
+  const open=JOBS.filter(j=>j.minAge<=c.age&&j.id!==c.job?.id&&!!j.partTime===!!pt&&j.sector!=="military").slice();
   for(let i=open.length-1;i>0;i--){const k=ri(0,i);[open[i],open[k]]=[open[k],open[i]]}
-  c.yr.list=open.slice(0,10).sort((a,b)=>b.salary-a.salary).map(j=>j.id)}
- return c.yr.list.map(id=>JOBS.find(j=>j.id===id)).filter(j=>j&&j.id!==c.job?.id)}
+  c.yr[key]=open.slice(0,pt?12:10).sort((a,b)=>b.salary-a.salary).map(j=>j.id)}
+ return c.yr[key].map(id=>JOBS.find(j=>j.id===id)).filter(j=>j&&j.id!==c.job?.id)}
+const milJobs=()=>JOBS.filter(j=>j.sector==="military");
 const careersIn=sec=>JOBS.filter(j=>j.sector===sec&&j.minAge<=C().age+(C().age<18?0:100)&&(C().age>=18||j.partTime)).sort((a,b)=>b.salary-a.salary);
 function rejectLine(j,miss,emp){
  const k=miss&&miss[0]?miss[0].kind:"soft";let pool;
@@ -56,7 +57,7 @@ function applyJob(id){const j=JOBS.find(x=>x.id===id);if(!j)return R("Pick a job
   if(miss.length)return reject(rejectLine(j,miss,emp),miss.map(r=>r.t).join("; "));
   let p=.4+(c.st.smarts-j.minSmarts)/100+(c.st.charm-j.minCharm)/150;
   if(c.st.smarts<j.minSmarts||c.st.charm<j.minCharm)p*=.3;if(c.record>0)p-=.08*Math.min(3,c.record);
-  if(homeInfo().kind==="none")p-=.15;if(c.addict.alcohol>60)p-=.1;p=Math.min(.95,Math.max(.03,p));
+  if(homeInfo().kind==="none")p-=.15;if(c.addict.alcohol>60)p-=.1;if((c.yr.rec||[]).includes(j.id))p+=.2;p=Math.min(.95,Math.max(.03,p));
   if(!ch(p))return reject(rejectLine(j,null,emp));
   const old=c.job;c.job={id:j.id,titles:j.titles,partTime:j.partTime,level:0,salary:tr(j.salary*ri(92,108)/100),perf:55,years:0,yal:0,asked:false,emp,sector:j.sector,grants:j.grants||null};
   c.retired=false;S.jobsHeld++;add("mood",6);glow(3);
@@ -69,6 +70,8 @@ function progNeedOK(P){const c=C();const n=P.needs;
  return c.ed.degrees.some(d=>d.level>=3&&d.id!=="rn"&&(!n.fields||n.fields.includes(d.field)))}
 function progReqs(k){const P=PROGRAMS[k],c=C();const n=P.needs;
  const L=[{hard:true,kind:"qual",t:n.lvl==="diploma"?"High school diploma":n.fields?`Bachelor's in ${listOr(n.fields)}`:"A bachelor's degree",ok:progNeedOK(P)}];
+ if(P.clean)L.push({hard:true,kind:"record",t:"Clean criminal record",ok:c.record===0});
+ if(P.fit)L.push({hard:true,kind:"fit",t:`Fitness ${P.fit}+`,ok:c.fit>=P.fit});
  if(P.minSmarts)L.push({t:`Smarts ${P.minSmarts}+ for good admission odds`,ok:c.st.smarts>=P.minSmarts,soft:true});
  return L}
 function progStop(k){const P=PROGRAMS[k],c=C();
@@ -81,7 +84,7 @@ function enrollProgram(k,major){const P=PROGRAMS[k];if(!P)return R("Pick a progr
  if(P.major&&!MAJORS.includes(major))return R("Pick a major.",false);
  return act(0,()=>{const c=C(),e=c.ed,school=pick(P.schools),title=P.name;
   const reject=(t)=>{add("mood",-4);return R(`You applied to ${school}. ${t}`,true,{title:"Rejected",tone:"no",body:`You applied to ${school} for ${title.toLowerCase()}.\n\n${t}`})};
-  if(!progNeedOK(P))return reject(fill(pick(ADMIT_NO.generic),school));
+  if(!progNeedOK(P)||progReqs(k).some(r=>r.hard&&!r.ok))return reject(fill(pick(ADMIT_NO.generic),school));
   const p=P.minSmarts?Math.min(.95,Math.max(.04,.5+(c.st.smarts-P.minSmarts)/70+(e.grades-60)/300)):1;
   if(!ch(p))return reject(fill(pick(ADMIT_NO.soft),school));
   const top=highestDegree();
@@ -137,7 +140,7 @@ function gamble(game,bet){const c=C(),G=GAMES[game];if(!G)return R("Pick a game.
 function sweepstakes(){const c=C();if(c.age<18)return R("You must be 18.",false);if(c.yr.sweeps)return R("You already entered this year.",false);c.yr.sweeps=true;
  if(ch(1/1500)){const w=25000;c.money+=w;add("mood",12);return R(`You won the sweepstakes: ${money(w)}!`)}return R("You entered a sweepstakes. No luck, but it was free.")}
 const SHOP={clothes:{name:"New wardrobe",cost:400,mood:3,fresh:3},tech:{name:"Latest gadget",cost:900,mood:4},jewelry:{name:"Fine jewelry",cost:3500,mood:5,fresh:4,hold:true},furniture:{name:"Furniture set",cost:2500,mood:3},art:{name:"Original artwork",cost:6000,mood:4,hold:true}};
-const itemValue=i=>Math.round(i.cost*(SHOP[i.id].hold?1.03**(C().age-i.bought):.6**(C().age-i.bought)*.7));
+const itemValue=i=>{const y=C().age-i.bought;if(i.fake)return Math.round(i.cost*.04);const hold=i.hold??(SHOP[i.id]&&SHOP[i.id].hold);return Math.round(hold?i.cost*1.03**y*(i.fine?.9:1):i.cost*(i.dep||.6)**y*.7)}
 function shop(k){const c=C(),X=SHOP[k];if(!X)return R("Pick something.",false);if(c.age<13)return R("You're too young to shop alone.",false);const cost=c.age<18?Math.round(X.cost/8):X.cost;
  if(c.money<cost)return R(`That costs ${money(cost)}.`,false);c.money-=cost;add("mood",X.mood);glow(2);if(X.fresh)c.fresh=Math.min(10,c.fresh+X.fresh);
  if(c.items.length<30)c.items.push({id:k,name:X.name,cost,bought:c.age});return R(`You bought ${X.name.toLowerCase()} for ${money(cost)}.`)}

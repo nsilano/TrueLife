@@ -44,7 +44,13 @@ const canPromote=j=>j.level<j.titles.length-1;
 const homeInfo=()=>HOMES[C().home.type];
 const fullTime=()=>C().job&&!C().job.partTime;
 const homeEquity=()=>{const h=C().home;return homeInfo().kind==="own"?Math.round(h.value-h.mortgage):0};
-const netWorth=()=>{const c=C();return Math.round(c.money+c.invest+homeEquity()+(c.car?c.car.value:0)-c.loan)};
+const homeName=()=>C().home.name||homeInfo().name;
+const carInfo=k=>k.name?k:CARS[k.id];
+const propsEquity=()=>(C().props||[]).reduce((s,p)=>s+Math.round(p.value-p.mortgage),0);
+const garageValue=()=>(C().garage||[]).reduce((s,g)=>s+g.value,0);
+const upkeepOf=p=>Math.round(p.value*.008+(100-(p.cond??60))*p.value*.0004);
+const rentOf=p=>p.rented===false?0:Math.round(p.value*.055*Math.sqrt(Math.max(5,p.cond)/100));
+const netWorth=()=>{const c=C();return Math.round(c.money+c.invest+homeEquity()+propsEquity()+garageValue()+(c.car?c.car.value:0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan)};
 const highestDegree=()=>C().ed.degrees.reduce((b,d)=>!b||d.level>=b.level?d:b,null);
 const degLabel=d=>["associate","bachelor","master"].includes(d.id)?`${d.name} in ${d.field}`:d.name;
 const eduLevel=()=>{const c=C(),t=highestDegree();return t?t.level:c.ed.diploma?1:0};
@@ -90,7 +96,7 @@ const DEFAULT_FAV=["s:licenses","g:mindbody","g:pets","g:salon","g:vacation"];
 function freshState(){return{v:2,fav:DEFAULT_FAV.slice(),rng:(Math.random()*4294967296)|0,nid:1,log:[],pending:null,seen:{},lastAge:{},friendsMade:0,jobsHeld:0,peak:0,peakNet:0,yearsInPrison:0}}
 function blankCharacter(){return{first:"",last:"",g:"male",city:"",born:"",age:0,st:{health:90,mood:70,smarts:50,charm:50,energy:100},money:0,
  ed:{stage:"none",grades:65,diploma:false,degree:null,major:null,year:0,dropped:false,degrees:[],program:null,school:null,years:4},job:null,retired:false,pension:0,people:[],conds:[],record:0,caught:0,alive:true,cause:null,yr:newYear(),
- orient:"straight",iq:50,looks:50,learn:0,fit:55,stress:20,karma:50,wealth:"middle",surgery:0,calm:0,glow:0,
+ orient:"straight",props:[],garage:[],iq:50,looks:50,learn:0,fit:55,stress:20,karma:50,wealth:"middle",surgery:0,calm:0,glow:0,
  habits:{diet:"normal",exercise:"none",sleep:"normal",smoke:false,drink:"none"},addict:{nicotine:0,alcohol:0,gambling:0},smokeYears:0,heavyYears:0,
  home:{type:"parents",value:0,mortgage:0,pay:0},car:null,license:false,invest:0,skills:{music:0,art:0,coding:0,cooking:0,sports:0,writing:0},
  prison:null,fugitive:false,finance:null,why:null,lic:{},exp:{},loan:0,fresh:0,items:[]}}
@@ -205,8 +211,9 @@ function factors(){
  if(c.job&&!c.job.partTime)mo.push(["Job",c.job.perf>=70?4:c.job.perf<35?-5:1]);
  if(c.st.health<45)mo.push(["Poor health",-Math.round((45-c.st.health)/3)]);
  for(const id of c.conds){const k=CONDS[id];if(k.m)mo.push([k.name,-k.m])}
- if(adult||home.kind!=="parents")mo.push(["Home: "+home.name,home.mood+(home.kind==="parents"&&a>=25?-4:0)]);
- if(c.car&&CARS[c.car.id].mood)mo.push([CARS[c.car.id].name,CARS[c.car.id].mood]);
+ if(adult||home.kind!=="parents")mo.push(["Home: "+homeName(),home.mood+(home.kind==="parents"&&a>=25?-4:0)+(c.home.cond!=null&&home.kind==="own"?Math.round((c.home.cond-60)/25):0)]);
+ if(c.car&&carInfo(c.car).mood)mo.push([carInfo(c.car).name,carInfo(c.car).mood]);
+ if(c.garage&&c.garage.length)mo.push(["Toys: "+c.garage.length,Math.min(6,c.garage.length*2)]);
  if(a>=12){if(h.exercise==="regular"||h.exercise==="intense")mo.push(["Exercise",4]);if(h.sleep==="short")mo.push(["Too little sleep",-5]);if(heavy)mo.push(["Heavy drinking",-4])}
  if(c.addict.nicotine>60&&!h.smoke)mo.push(["Cravings",-4]);
  if(c.stress>40)mo.push(["Stress",-Math.round((c.stress-40)/4)]);
@@ -305,6 +312,7 @@ function yWork(){const c=C(),j=c.job;if(!j)return;
  j.years++;j.yal++;j.asked=false;
  if(j.sector)c.exp[j.sector]=(c.exp[j.sector]||0)+(j.partTime?.5:1);
  if(j.grants&&j.years>=j.grants.years&&!c.lic[j.grants.lic]){c.lic[j.grants.lic]=true;write(j.grants.text||"You earned a license!","+"+LICENSES[j.grants.lic].name)}
+ if(j.danger&&ch(j.danger*6)){if(ch(.1)){die("injuries sustained in the line of duty");return}add("health",-ri(6,14));add("mood",-6);write(pick(["You were hurt during a training exercise.","A deployment left you with scars you can't see and a few you can.","You took a hard hit on duty and spent weeks recovering."]),"Health down")}
  let d=ri(-8,5)+tr((c.st.smarts-50)/15);if(c.st.mood<30)d-=4;if(c.st.energy<25)d-=4;if(c.addict.alcohol>60)d-=6;
  j.perf=clamp(j.perf+d);j.salary=tr(j.salary*102/100);
  if(j.perf<20&&ch(.45)){c.job=null;add("mood",-12);write(`You were fired from your job as ${jobTitle(j).toLowerCase()}.`,MINUS+"12 Mood");return}
@@ -387,11 +395,16 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  for(const k of ["art","music","writing"])if(c.skills[k]>=70){const v=ri(0,tr(c.skills[k]*60));if(v>0)inc.push([HOBBIES[k].name+" on the side",v])}
  if(a>=6&&a<18&&parents().length&&!c.prison){const best=Math.max(...parents().map(p=>p.close));
   const al=c.wealth==="rich"?ri(500,4000):c.wealth==="middle"?ri(50,600):ri(0,60);if(best>=45&&al>0)inc.push(["Allowance",al])}
+ for(const p of c.props){const rent=rentOf(p);if(rent)inc.push(["Rent: "+p.name,rent])}
  const gross=inc.reduce((s,x)=>s+x[1],0),taxable=(c.job?c.job.salary:0)+(c.retired?c.pension:0);
  const tax=taxOn(taxable);if(tax)exp.push(["Taxes",tax]);
  const home=homeInfo();
  if(home.kind==="rent")exp.push(["Rent",home.rent*(ppl("spouse").length||ppl("partner").some(p=>p.liveIn)?.5:1)]);
- if(home.kind==="own"){if(c.home.mortgage>0){const pay=Math.min(c.home.pay,Math.round(c.home.mortgage*1.06));exp.push(["Mortgage",pay]);c.home.mortgage=Math.max(0,Math.round(c.home.mortgage*1.06-pay))}exp.push(["Home upkeep",Math.round(c.home.value*.01)])}
+ if(home.kind==="own"){if(c.home.mortgage>0){const pay=Math.min(c.home.pay,Math.round(c.home.mortgage*1.06));exp.push(["Mortgage",pay]);c.home.mortgage=Math.max(0,Math.round(c.home.mortgage*1.06-pay))}exp.push(["Home upkeep",c.home.cond!=null?upkeepOf(c.home):Math.round(c.home.value*.01)])}
+ for(const p of c.props){if(p.mortgage>0){const pay=Math.min(p.pay,Math.round(p.mortgage*1.06));exp.push(["Mortgage: "+p.name,pay]);p.mortgage=Math.max(0,Math.round(p.mortgage*1.06-pay))}
+  exp.push(["Upkeep: "+p.name,upkeepOf(p)]);
+  p.cond=Math.max(5,p.cond-ri(1,5));p.value=Math.round(p.value*(1.025+(p.cond-60)/4000+(rnd()-.5)*.08))}
+ for(const g of c.garage){exp.push(["Upkeep: "+g.name,Math.round(g.value*g.up+g.fix)]);g.value=Math.round(g.value*(1-g.dep));g.cond=Math.max(5,g.cond-ri(2,6))}
  if(!c.prison&&home.kind==="none"&&a>=18)exp.push(["Food",1200]);
  else if(!c.prison&&home.kind!=="parents"&&a>=18)exp.push(["Food",DIETS[c.habits.diet].food]);
  else if(!c.prison&&a>=18&&home.kind==="parents")exp.push(["Chipping in at home",1500]);
@@ -414,7 +427,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  if(tuition&&c.money<0){const b=Math.min(-c.money,tuition);c.loan+=b;c.money+=b;write(`You took out a ${money(b)} student loan to cover tuition.`)}
  // Investments
  let ret=0;if(c.invest>0){const r=.07+(rnd()+rnd()+rnd()-1.5)*.28;ret=Math.round(c.invest*r);c.invest=Math.max(0,c.invest+ret)}
- if(c.home.value)c.home.value=Math.round(c.home.value*(1.03+(rnd()-.5)*.1));
+ if(c.home.value){c.home.value=Math.round(c.home.value*(1.03+(c.home.cond!=null?(c.home.cond-60)/4000:0)+(rnd()-.5)*.1));if(c.home.cond!=null)c.home.cond=Math.max(5,c.home.cond-ri(1,4))}
  c.finance={inc,exp,ret,gross,spent};
  if(gross||spent){const top=exp.slice().sort((x,y)=>y[1]-x[1]).slice(0,3).map(x=>x[0]+" "+money(x[1]));
   write(gross?`You brought in ${money(gross)} and spent ${money(spent)}.`:`Living costs came to ${money(spent)} this year.`,"Net "+signedMoney(gross-spent)+(top.length?" · "+top.join(", "):""))}
@@ -425,6 +438,7 @@ function bankrupt(){const c=C();if(c.age<18||c.money>=0)return;
  if(-c.money<Math.max(40000,income*1.5))return;
  // Assets go first, then whatever is left is discharged.
  c.money+=c.invest;c.invest=0;if(c.car){c.money+=c.car.value;c.car=null}
+ c.money+=propsEquity()+garageValue();c.props=[];c.garage=[];
  if(homeInfo().kind==="own"){c.money+=homeEquity();c.home={type:canGoHome()?"parents":"studio",value:0,mortgage:0,pay:0}}
  if(c.money<0){c.money=0;c.bankrupt=(c.bankrupt||0)+1;add("mood",-10);c.stress=clamp(c.stress+15);write("Buried in debt, you declared bankruptcy. Your debts were wiped out, along with your credit.",MINUS+"10 Mood · Assets sold")}}
 
@@ -513,7 +527,7 @@ function canBind(t){switch(t){case"name":case"city":case"stranger":return true;c
 function bind(tokens){const c=C(),ids={},words={};
  for(const t of [...tokens].sort()){
   if(t==="name")words[t]=c.first;else if(t==="city")words[t]=c.city;else if(t==="job")words[t]=c.job?jobTitle(c.job).toLowerCase():"job";
-  else if(t==="car")words[t]=c.car?CARS[c.car.id].name.toLowerCase():"car";
+  else if(t==="car")words[t]=c.car?carInfo(c.car).name.toLowerCase():"car";
   else if(t==="stranger")words[t]=fname(ch(.5)?"male":"female");
   else{const cand=t==="partner"?(partner()?[partner()]:[]):t==="parent"?parents():PERSON_TOK[t]?ppl(PERSON_TOK[t]):[];const p=pick(cand);if(p){ids[t]=p.id;words[t]=p.first}}}
  return{ids,words}}

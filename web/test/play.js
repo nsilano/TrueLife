@@ -29,7 +29,7 @@ const {chromium}=require("playwright");const path=require("path");
  await click(".pgt .edit");await shot("favedit");await click(".pgt .edit");
  await click("#pgb");
  // Jobs: browse Medical, apply as an unqualified person -> funny rejection modal
- await click('nav [data-a="tab"][data-x="work"]');await click('#pgbody [data-a="go"][data-x="jobs"]');await shot("jobs");
+ await click('nav [data-a="tab"][data-x="work"]');await click('#pgbody [data-a="go"][data-x="fields"]');await shot("jobs");
  await click('#pgbody [data-a="go"][data-x="sector|medical"]');await shot("medical");
  await click('#pgbody [data-a="apply"][data-x="family_doc"]');R.modalTitle=await pg.textContent("#mdt");R.modalBody=(await pg.textContent("#mdb")).trim();await shot("rejected");await click('[data-a="okmodal"]');
  await click("#pgb");await click("#pgb");

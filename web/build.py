@@ -3,7 +3,7 @@
 Concatenates src/*.js into src/shell.html and embeds the event/job JSON."""
 import json, pathlib
 W = pathlib.Path(__file__).parent
-ENGINE = ["data.js", "engine.js", "actions.js", "activities.js","meet.js"]
+ENGINE = ["data.js", "engine.js", "actions.js", "activities.js","meet.js", "gigs.js", "market.js"]
 
 def content():
     events = []
@@ -21,7 +21,8 @@ def engine_js():
 
 if __name__ == "__main__":
     data = json.dumps(content(), ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-    js = engine_js() + "\n" + (W / "src" / "ui.js").read_text()
+    ui = (W / "src" / "ui.js").read_text().replace("// ---- EXTRA_SCREENS ----", (W / "src" / "screens2.js").read_text(), 1)
+    js = engine_js() + "\n" + ui
     shell = (W / "src" / "shell.html").read_text()
     out = shell.replace("/*CONTENT*/", data, 1).replace("/*JS*/", js, 1)
     (W / "dist").mkdir(exist_ok=True)

@@ -73,7 +73,7 @@ function li(o){return`<button class="li" data-a="${o.a}" data-x="${esc(o.x??"")}
 const confirmBox=(key,q,yes)=>ui.confirm===key?`<div class="confirm"><b>${esc(q)}</b><div><button data-a="cancel">Cancel</button><button class="d" data-a="yes" data-x="${key}">${esc(yes)}</button></div></div>`:"";
 const STAT_LABEL={health:"Health",mood:"Mood",smarts:"Smarts",charm:"Charm",energy:"Energy",fitness:"Fitness",stress:"Stress"};
 const statVal=k=>k==="fitness"?C().fit:k==="stress"?C().stress:C().st[k];
-const EMP_LABEL={hospital:"Hospital",clinic:"Clinic",lawfirm:"Law Firm",court:"Court",bank:"Bank",corporate:"Corporate",tech:"Tech Company",school:"School",campus:"University",police:"Police",fire:"Fire Dept.",restaurant:"Restaurant",store:"Store",shop:"Trade Shop",freight:"Freight",media:"Media",gov:"Government",airline:"Airline",office:"Office",home:"Neighborhood",realty:"Realty",military:"Military",gym:"Gym",studio:"Studio"};
+const EMP_LABEL={mil_army:"Army",mil_navy:"Navy",mil_air_force:"Air Force",mil_marines:"Marines",mil_coast_guard:"Coast Guard",hotel:"Hotel",club:"Nightclub",camp:"Summer Camp",pool:"Swimming Pool",golf:"Golf Course",theater:"Movie Theater",farm:"Farm",arcade:"Arcade",vetclinic:"Animal Clinic",hospital:"Hospital",clinic:"Clinic",lawfirm:"Law Firm",court:"Court",bank:"Bank",corporate:"Corporate",tech:"Tech Company",school:"School",campus:"University",police:"Police",fire:"Fire Dept.",restaurant:"Restaurant",store:"Store",shop:"Trade Shop",freight:"Freight",media:"Media",gov:"Government",airline:"Airline",office:"Office",home:"Neighborhood",realty:"Realty",military:"Military",gym:"Gym",studio:"Studio"};
 const money0=v=>money(Math.round(v));
 
 let ui={stack:[],confirm:null,out:null,menu:null,modal:null,favEdit:false,why:null,setup:false,gender:null,lastLogLen:-1,busy:false,sample:undefined,draft:""};
@@ -156,8 +156,7 @@ function workScreen(){const c=C();let h="";
    +(confirmBox("quit","Quit your job?","Quit")||li({a:"ask",x:"quit",icon:"exit",title:"Quit",tint:"m"}))}
  else if(c.retired)h+=card("Retired",`<div>${c.pension?`Your pension pays ${money(c.pension)} a year.`:"You're enjoying retirement."}</div>`);
  if(c.age>=55&&!c.retired)h+=li({a:"retire",icon:"sun",title:"Retire",sub:c.job?"Pension: 40% of your salary":"Stop looking for work"});
- if(c.age>=13&&!c.retired)h+=li({a:"go",x:"jobs",nav:true,icon:"wallet",title:"Jobs",sub:c.job?"Look for a different job":"Find work"});
- h+=li({a:"go",x:"education",nav:true,icon:"cap",title:"Education",sub:eduSummary()});
+ h+=workMenu();
  return{title:"Occupation",html:h}}
 function reqList(L){return`<div class="reqs">${L.map(r=>`<div class="rq ${r.ok?"ok":r.soft?"soft":"no"}"><i>${r.ok?"✓":r.soft?"~":"✗"}</i><span>${esc(r.t)}</span></div>`).join("")}</div>`}
 function jobRow(j){return li({a:"apply",x:j.id,icon:j.partTime?"star":SECTORS[j.sector].icon,title:j.titles[0],sub:EMP_LABEL[j.emp]||"Company",end:moneyShort(j.salary)+"/yr"})}
@@ -196,7 +195,7 @@ function assetsScreen(){const c=C(),hi=homeInfo();let h=sec("Finances")
  +li({a:"go",x:"finances",nav:true,icon:"wallet",title:"Finances",sub:`Net worth ${moneyShort(netWorth())}`})
  +(c.age>=18?li({a:"go",x:"investments",nav:true,icon:"chart",title:"Investments",sub:c.invest?`${moneyShort(c.invest)} invested`:"Grow your money"}):"")
  +sec("Real Estate")+li({a:"go",x:"properties",nav:true,icon:"home",title:"Properties",sub:hi.name+(hi.kind==="own"?` · ${moneyShort(c.home.value)}`:hi.kind==="rent"?` · ${moneyShort(hi.rent)}/yr`:"")})
- +sec("Vehicles")+(c.car?li({a:"go",x:"vehicle",nav:true,icon:"car",title:CARS[c.car.id].name,bar:c.car.cond??70,sub:"Condition"}):li({a:"go",x:"buycar",nav:true,icon:"car",title:c.age<16?"No vehicle":"Buy a car",sub:c.age<16?"You must be 16":c.license?"Browse cars":"You'll need a license first",off:c.age<16}))
+ +sec("Vehicles")+(c.car?li({a:"go",x:"vehicle",nav:true,icon:"car",title:carInfo(c.car).name,bar:c.car.cond??70,sub:"Condition"}):li({a:"go",x:"buycar",nav:true,icon:"car",title:c.age<16?"No vehicle":"Buy a car",sub:c.age<16?"You must be 16":c.license?"Browse cars":"You'll need a license first",off:c.age<16}))
  +sec("Collectibles")+li({a:"go",x:"belongings",nav:true,icon:"bag",title:"Belongings",sub:c.items.length?`${c.items.length} item${c.items.length>1?"s":""}`:"View your possessions"})
  +sec("Misc.")+li({a:"go",x:"licenses",nav:true,icon:"id",title:"Licenses",sub:"Manage your licenses"})
  +`<div style="padding:16px"><button class="shopbtn" data-a="go" data-x="group|shopping">${svg("bag")}<span>Go Shopping…</span></button></div>`;
@@ -218,7 +217,7 @@ function propertiesScreen(){const c=C(),hi=homeInfo();
  h+=sec("Other")+(hi.kind==="own"?(confirmBox("sellhome","Sell your home?","Sell")||li({a:"ask",x:"sellhome",icon:"coin",title:"Sell Home",sub:`You'd get ${money(homeEquity())}`})):"")+(hi.kind==="rent"&&canGoHome()?li({a:"movehome",icon:"home",title:"Move Back with Family",sub:"Save on rent"}):"")+li({a:"go",x:"relocate",nav:true,icon:"globe",title:"Move to Another City",sub:"About $3,000"});
  return{title:"Properties",html:h}}
 function vehicleScreen(){const c=C();if(!c.car)return{title:"Vehicle",html:card(null,`<div class="muted">You don't have a car.</div>`)+li({a:"go",x:"buycar",nav:true,icon:"car",title:"Buy a car"})};
- const K=CARS[c.car.id];return{title:K.name,html:card(null,il("Model",K.name)+il("Value",money(c.car.value))+statRow("Condition",c.car.cond??70)+`<div class="muted" style="font-size:13px">Cars lose value and wear down every year. A worn car costs more to keep running.</div>`)
+ const K=carInfo(c.car);return{title:K.name,html:card(null,il("Model",K.name)+il("Value",money(c.car.value))+statRow("Condition",c.car.cond??70)+`<div class="muted" style="font-size:13px">Cars lose value and wear down every year. A worn car costs more to keep running.</div>`)
   +li({a:"repair",icon:"wrench",title:"Repair",sub:`${money(Math.round(c.car.value*.08)+200)} · back to top shape`})+li({a:"go",x:"buycar",nav:true,icon:"car",title:"Trade Up",sub:"Browse cars"})+li({a:"sellcar",icon:"coin",title:"Sell Car",sub:`You'd get ${money(c.car.value)}`})}}
 function buycarScreen(){const c=C();
  return{title:"Cars",html:(c.age<16?card(null,`<div class="muted">You must be 16.</div>`):!c.license?card(null,`<div class="muted">You need a driver's license first.</div>`)+li({a:"go",x:"licenses",nav:true,icon:"id",title:"Licenses"}):Object.entries(CARS).map(([k,K])=>li({a:"car",x:k,icon:"car",title:K.name,sub:money(K.price)+(c.car?` · trade-in ${money(c.car.value)}`:""),off:c.car&&c.car.id===k})).join(""))}}
@@ -393,6 +392,7 @@ document.addEventListener("keydown",ev=>{
  if(ev.key==="Enter"&&ev.target.tagName==="INPUT")H.born();
  if(ev.key==="Enter"&&ev.target.id==="anyin"&&!ev.shiftKey){ev.preventDefault();doAnything()}});
 
+// ---- EXTRA_SCREENS ----
 try{
  S=load();
  if(!S){newLife();ui.setup=true}

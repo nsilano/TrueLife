@@ -3,7 +3,7 @@ const fs=require("fs"),path=require("path"),vm=require("vm");
 const W=path.join(__dirname,"..");
 const ev=[];for(const f of fs.readdirSync(W+"/content").filter(f=>f.startsWith("events_")))ev.push(...JSON.parse(fs.readFileSync(W+"/content/"+f)).events);
 const jobs=JSON.parse(fs.readFileSync(W+"/content/jobs.json"));
-const src=["data.js","engine.js","actions.js","activities.js","meet.js"].map(f=>fs.readFileSync(W+"/src/"+f,"utf8")).join("\n");
+const src=["data.js","engine.js","actions.js","activities.js","meet.js","gigs.js","market.js"].map(f=>fs.readFileSync(W+"/src/"+f,"utf8")).join("\n");
 const t=`
 const EVENTS=[],JOBS=__jobs.jobs;const results=[];const ok=(name,cond,extra)=>results.push([cond?"PASS":"FAIL",name,extra||""]);
 newLife("Test","Doc","male");S.rng=99;const c=C();
@@ -46,5 +46,23 @@ d.ed.degrees.push({id:"jd",name:"Law degree",field:"Law",level:4});
 console.log("attorney blocked before bar:",!jobQualified(JOBS.find(j=>j.id==="attorney")));d.lic.law=true;console.log("attorney after bar:",jobQualified(JOBS.find(j=>j.id==="attorney")));
 // Police need clean record; firefighter needs fitness
 d.record=1;console.log("police blocked by record:",!jobQualified(JOBS.find(j=>j.id==="police")));
+
+// ---- v5: new programs, military, gigs, shopping ----
+newLife("N","Ew","male");const e=C();e.age=25;e.ed.stage="finished";e.ed.diploma=true;e.st.smarts=90;e.fit=70;e.money=2e6;e.license=true;
+const q=id=>jobQualified(JOBS.find(j=>j.id===id));
+console.log("police needs academy:",!q("police"));
+let rr=enrollProgram("academy");console.log("academy enrolled:",e.ed.stage==="college");e.ed.program&&finishProgram();console.log("police after academy:",q("police"));
+e.record=1;console.log("police still blocked by record:",!q("police"));e.record=0;
+console.log("army open to fit diploma holder:",q("army"),"| officer needs degree:",!q("officer"));e.fit=20;console.log("army blocked by low fitness:",!q("army"));e.fit=70;
+console.log("hvac needs trade cert:",!q("hvac"));e.ed.degrees.push({id:"trade",name:"Trade certificate",field:"Skilled trades",level:1});console.log("hvac after trade school:",q("hvac"));
+console.log("vet needs dvm:",!q("veterinarian"));
+e.age=14;e.job=null;console.log("teen part-time listings:",listings(true).length>0);e.age=25;
+let g=doGig("handy");console.log("gig pays:",g.ok);e.yr.gigs=0;e.car=null;g=doGig("ride");console.log("rideshare needs car:",g.modal&&g.modal.title==="No luck");
+for(const sid of Object.keys(STORES)){const n=stock(sid).length;if(!n)console.log("EMPTY STORE",sid)}
+const home=stock("re_std")[0];e.job={salary:90000,titles:["x"],level:0};let b=buyListing("re_std",home.id,"cash");console.log("bought a home:",b.ok&&C().home.addr===home.addr);
+const home2=stock("re_std")[1];b=buyListing("re_std",home2.id,"cash");console.log("second home becomes rental:",C().props.length===1);
+e.lic.pilot=false;const pl=stock("air")[0];e.money=1e9;b=buyListing("air",pl.id,"cash");console.log("plane denied without license:",b.modal&&b.modal.title==="Grounded"&&C().garage.length===0);
+e.lic.pilot=true;b=buyListing("air",pl.id,"cash");console.log("plane bought with license:",C().garage.length===1);
+const car=stock("car_hi2")[0];b=buyListing("car_hi2",car.id,"cash");console.log("sports car:",C().car&&C().car.name===car.name);
 `;
 vm.runInNewContext(src+"\n"+t,{__jobs:jobs,console,Math,JSON});

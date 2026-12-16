@@ -889,6 +889,9 @@
       ]
      },
      {
+      "deg": "bootcamp"
+     },
+     {
       "skill": {
        "coding": 65
       }
@@ -1558,7 +1561,7 @@
    "req": {
     "qual": [
      {
-      "lvl": "diploma"
+      "deg": "academy"
      }
     ],
     "clean": true,
@@ -1586,29 +1589,6 @@
     ],
     "clean": true,
     "fit": 55
-   }
-  },
-  {
-   "id": "soldier",
-   "titles": [
-    "Soldier",
-    "Sergeant",
-    "Officer"
-   ],
-   "sector": "public",
-   "emp": "military",
-   "salary": 36000,
-   "minAge": 18,
-   "partTime": false,
-   "minSmarts": 35,
-   "minCharm": 0,
-   "req": {
-    "qual": [
-     {
-      "lvl": "diploma"
-     }
-    ],
-    "fit": 50
    }
   },
   {
@@ -1861,6 +1841,656 @@
      }
     ],
     "lic": "pilot"
+   }
+  },
+  {
+   "id": "bellhop",
+   "titles": [
+    "Bellhop"
+   ],
+   "sector": "starter",
+   "emp": "hotel",
+   "salary": 8000,
+   "minAge": 16,
+   "partTime": true,
+   "minSmarts": 0,
+   "minCharm": 25
+  },
+  {
+   "id": "camp_counselor",
+   "titles": [
+    "Camp Counselor"
+   ],
+   "sector": "starter",
+   "emp": "camp",
+   "salary": 6500,
+   "minAge": 16,
+   "partTime": true,
+   "minSmarts": 0,
+   "minCharm": 35
+  },
+  {
+   "id": "doorman",
+   "titles": [
+    "Doorman"
+   ],
+   "sector": "starter",
+   "emp": "club",
+   "salary": 8500,
+   "minAge": 21,
+   "partTime": true,
+   "minSmarts": 0,
+   "minCharm": 30
+  },
+  {
+   "id": "swim_instructor",
+   "titles": [
+    "Swim Instructor"
+   ],
+   "sector": "starter",
+   "emp": "pool",
+   "salary": 7000,
+   "minAge": 16,
+   "partTime": true,
+   "minSmarts": 25,
+   "minCharm": 30
+  },
+  {
+   "id": "caterer",
+   "titles": [
+    "Caterer"
+   ],
+   "sector": "starter",
+   "emp": "restaurant",
+   "salary": 7500,
+   "minAge": 16,
+   "partTime": true,
+   "minSmarts": 0,
+   "minCharm": 35
+  },
+  {
+   "id": "mystery_shopper",
+   "titles": [
+    "Mystery Shopper"
+   ],
+   "sector": "starter",
+   "emp": "corporate",
+   "salary": 5500,
+   "minAge": 18,
+   "partTime": true,
+   "minSmarts": 0,
+   "minCharm": 0
+  },
+  {
+   "id": "golf_shop",
+   "titles": [
+    "Golf Shop Assistant"
+   ],
+   "sector": "starter",
+   "emp": "golf",
+   "salary": 6500,
+   "minAge": 16,
+   "partTime": true,
+   "minSmarts": 0,
+   "minCharm": 25
+  },
+  {
+   "id": "pool_cleaner",
+   "titles": [
+    "Pool Cleaner"
+   ],
+   "sector": "starter",
+   "emp": "pool",
+   "salary": 6000,
+   "minAge": 16,
+   "partTime": true,
+   "minSmarts": 0,
+   "minCharm": 0
+  },
+  {
+   "id": "concessions",
+   "titles": [
+    "Concessions Attendant"
+   ],
+   "sector": "starter",
+   "emp": "theater",
+   "salary": 5500,
+   "minAge": 15,
+   "partTime": true,
+   "minSmarts": 0,
+   "minCharm": 20
+  },
+  {
+   "id": "front_desk",
+   "titles": [
+    "Hotel Front Desk Clerk"
+   ],
+   "sector": "starter",
+   "emp": "hotel",
+   "salary": 7800,
+   "minAge": 18,
+   "partTime": true,
+   "minSmarts": 35,
+   "minCharm": 40
+  },
+  {
+   "id": "usher",
+   "titles": [
+    "Movie Usher"
+   ],
+   "sector": "starter",
+   "emp": "theater",
+   "salary": 5200,
+   "minAge": 15,
+   "partTime": true,
+   "minSmarts": 0,
+   "minCharm": 15
+  },
+  {
+   "id": "stocker",
+   "titles": [
+    "Stock Clerk"
+   ],
+   "sector": "starter",
+   "emp": "store",
+   "salary": 6000,
+   "minAge": 16,
+   "partTime": true,
+   "minSmarts": 0,
+   "minCharm": 0
+  },
+  {
+   "id": "car_wash",
+   "titles": [
+    "Car Wash Attendant"
+   ],
+   "sector": "starter",
+   "emp": "shop",
+   "salary": 5400,
+   "minAge": 15,
+   "partTime": true,
+   "minSmarts": 0,
+   "minCharm": 0
+  },
+  {
+   "id": "farmhand",
+   "titles": [
+    "Farmhand"
+   ],
+   "sector": "starter",
+   "emp": "farm",
+   "salary": 5600,
+   "minAge": 14,
+   "partTime": true,
+   "minSmarts": 0,
+   "minCharm": 0
+  },
+  {
+   "id": "ice_cream",
+   "titles": [
+    "Ice Cream Scooper"
+   ],
+   "sector": "starter",
+   "emp": "restaurant",
+   "salary": 5000,
+   "minAge": 14,
+   "partTime": true,
+   "minSmarts": 0,
+   "minCharm": 20
+  },
+  {
+   "id": "caddie",
+   "titles": [
+    "Golf Caddie"
+   ],
+   "sector": "starter",
+   "emp": "golf",
+   "salary": 6800,
+   "minAge": 14,
+   "partTime": true,
+   "minSmarts": 0,
+   "minCharm": 25
+  },
+  {
+   "id": "arcade",
+   "titles": [
+    "Arcade Attendant"
+   ],
+   "sector": "starter",
+   "emp": "arcade",
+   "salary": 5200,
+   "minAge": 15,
+   "partTime": true,
+   "minSmarts": 0,
+   "minCharm": 15
+  },
+  {
+   "id": "rec_aide",
+   "titles": [
+    "Rec Center Aide"
+   ],
+   "sector": "starter",
+   "emp": "gov",
+   "salary": 5600,
+   "minAge": 16,
+   "partTime": true,
+   "minSmarts": 0,
+   "minCharm": 30
+  },
+  {
+   "id": "tailor_asst",
+   "titles": [
+    "Tailor's Assistant"
+   ],
+   "sector": "starter",
+   "emp": "shop",
+   "salary": 5900,
+   "minAge": 16,
+   "partTime": true,
+   "minSmarts": 30,
+   "minCharm": 0
+  },
+  {
+   "id": "pizza_delivery",
+   "titles": [
+    "Pizza Delivery Driver"
+   ],
+   "sector": "starter",
+   "emp": "restaurant",
+   "salary": 7400,
+   "minAge": 18,
+   "partTime": true,
+   "minSmarts": 0,
+   "minCharm": 0,
+   "req": {
+    "lic": "driver"
+   }
+  },
+  {
+   "id": "dance_instr",
+   "titles": [
+    "Dance Instructor"
+   ],
+   "sector": "starter",
+   "emp": "studio",
+   "salary": 7200,
+   "minAge": 18,
+   "partTime": true,
+   "minSmarts": 0,
+   "minCharm": 45
+  },
+  {
+   "id": "bike_courier",
+   "titles": [
+    "Bike Courier"
+   ],
+   "sector": "starter",
+   "emp": "freight",
+   "salary": 6600,
+   "minAge": 16,
+   "partTime": true,
+   "minSmarts": 0,
+   "minCharm": 0
+  },
+  {
+   "id": "yard_crew",
+   "titles": [
+    "Yard Crew Member"
+   ],
+   "sector": "starter",
+   "emp": "shop",
+   "salary": 5800,
+   "minAge": 15,
+   "partTime": true,
+   "minSmarts": 0,
+   "minCharm": 0
+  },
+  {
+   "id": "lemonade",
+   "titles": [
+    "Fair Booth Worker"
+   ],
+   "sector": "starter",
+   "emp": "gov",
+   "salary": 4800,
+   "minAge": 14,
+   "partTime": true,
+   "minSmarts": 0,
+   "minCharm": 15
+  },
+  {
+   "id": "army",
+   "titles": [
+    "Private",
+    "Specialist",
+    "Sergeant",
+    "Staff Sergeant",
+    "Sergeant Major"
+   ],
+   "sector": "military",
+   "emp": "mil_army",
+   "salary": 34000,
+   "minAge": 17,
+   "partTime": false,
+   "minSmarts": 30,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "lvl": "diploma"
+     }
+    ],
+    "clean": true,
+    "fit": 50
+   },
+   "danger": 0.004
+  },
+  {
+   "id": "navy",
+   "titles": [
+    "Seaman",
+    "Petty Officer",
+    "Chief Petty Officer",
+    "Senior Chief"
+   ],
+   "sector": "military",
+   "emp": "mil_navy",
+   "salary": 33000,
+   "minAge": 17,
+   "partTime": false,
+   "minSmarts": 30,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "lvl": "diploma"
+     }
+    ],
+    "clean": true,
+    "fit": 48
+   },
+   "danger": 0.003
+  },
+  {
+   "id": "air_force",
+   "titles": [
+    "Airman",
+    "Senior Airman",
+    "Technical Sergeant",
+    "Master Sergeant"
+   ],
+   "sector": "military",
+   "emp": "mil_air_force",
+   "salary": 35000,
+   "minAge": 17,
+   "partTime": false,
+   "minSmarts": 30,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "lvl": "diploma"
+     }
+    ],
+    "clean": true,
+    "fit": 45
+   },
+   "danger": 0.002
+  },
+  {
+   "id": "marines",
+   "titles": [
+    "Private",
+    "Lance Corporal",
+    "Sergeant",
+    "Gunnery Sergeant"
+   ],
+   "sector": "military",
+   "emp": "mil_marines",
+   "salary": 33000,
+   "minAge": 17,
+   "partTime": false,
+   "minSmarts": 30,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "lvl": "diploma"
+     }
+    ],
+    "clean": true,
+    "fit": 60
+   },
+   "danger": 0.006
+  },
+  {
+   "id": "coast_guard",
+   "titles": [
+    "Seaman Recruit",
+    "Petty Officer",
+    "Chief Petty Officer"
+   ],
+   "sector": "military",
+   "emp": "mil_coast_guard",
+   "salary": 32000,
+   "minAge": 17,
+   "partTime": false,
+   "minSmarts": 30,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "lvl": "diploma"
+     }
+    ],
+    "clean": true,
+    "fit": 45
+   },
+   "danger": 0.002
+  },
+  {
+   "id": "officer",
+   "titles": [
+    "Second Lieutenant",
+    "Captain",
+    "Major",
+    "Colonel",
+    "General"
+   ],
+   "sector": "military",
+   "emp": "military",
+   "salary": 52000,
+   "minAge": 21,
+   "partTime": false,
+   "minSmarts": 60,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "lvl": "bachelor"
+     }
+    ],
+    "clean": true,
+    "fit": 50
+   },
+   "danger": 0.003
+  },
+  {
+   "id": "hvac",
+   "titles": [
+    "HVAC Apprentice",
+    "HVAC Technician",
+    "HVAC Contractor"
+   ],
+   "sector": "trades",
+   "emp": "shop",
+   "salary": 44000,
+   "minAge": 18,
+   "partTime": false,
+   "minSmarts": 45,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "deg": "trade"
+     }
+    ]
+   }
+  },
+  {
+   "id": "elevator_tech",
+   "titles": [
+    "Elevator Mechanic",
+    "Lead Mechanic"
+   ],
+   "sector": "trades",
+   "emp": "shop",
+   "salary": 62000,
+   "minAge": 18,
+   "partTime": false,
+   "minSmarts": 55,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "deg": "trade"
+     }
+    ]
+   }
+  },
+  {
+   "id": "junior_web_dev",
+   "titles": [
+    "Web Developer",
+    "Senior Web Developer"
+   ],
+   "sector": "tech",
+   "emp": "tech",
+   "salary": 62000,
+   "minAge": 18,
+   "partTime": false,
+   "minSmarts": 55,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "deg": "bootcamp"
+     }
+    ]
+   }
+  },
+  {
+   "id": "pastry_chef",
+   "titles": [
+    "Pastry Cook",
+    "Pastry Chef",
+    "Executive Pastry Chef"
+   ],
+   "sector": "retail",
+   "emp": "restaurant",
+   "salary": 42000,
+   "minAge": 18,
+   "partTime": false,
+   "minSmarts": 40,
+   "minCharm": 35,
+   "req": {
+    "qual": [
+     {
+      "deg": "culinary"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sous_chef_pro",
+   "titles": [
+    "Sous Chef",
+    "Chef de Cuisine",
+    "Celebrity Chef"
+   ],
+   "sector": "retail",
+   "emp": "restaurant",
+   "salary": 52000,
+   "minAge": 20,
+   "partTime": false,
+   "minSmarts": 45,
+   "minCharm": 45,
+   "req": {
+    "qual": [
+     {
+      "deg": "culinary"
+     }
+    ],
+    "exp": {
+     "sector": "retail",
+     "years": 2
+    }
+   }
+  },
+  {
+   "id": "veterinarian",
+   "titles": [
+    "Associate Veterinarian",
+    "Veterinarian",
+    "Clinic Owner"
+   ],
+   "sector": "medical",
+   "emp": "vetclinic",
+   "salary": 118000,
+   "minAge": 26,
+   "partTime": false,
+   "minSmarts": 70,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "deg": "dvm"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vet_tech",
+   "titles": [
+    "Veterinary Assistant",
+    "Veterinary Technician"
+   ],
+   "sector": "medical",
+   "emp": "vetclinic",
+   "salary": 33000,
+   "minAge": 18,
+   "partTime": false,
+   "minSmarts": 40,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "lvl": "diploma"
+     }
+    ]
+   }
+  },
+  {
+   "id": "security_guard",
+   "titles": [
+    "Security Guard",
+    "Security Supervisor"
+   ],
+   "sector": "public",
+   "emp": "shop",
+   "salary": 30000,
+   "minAge": 18,
+   "partTime": false,
+   "minSmarts": 0,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "lvl": "diploma"
+     }
+    ],
+    "clean": true,
+    "fit": 30
    }
   }
  ]
