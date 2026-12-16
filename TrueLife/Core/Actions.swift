@@ -345,7 +345,7 @@ extension Game {
     func sellCar() -> Result {
         guard let car = c.car else { return NO("You don't have a car.") }
         let owed = car.loan ?? 0
-        c.money += car.value - owed; c.car = nil
+        c.money += car.value - owed; dropCar()
         return R("You sold your \(car.name.lowercased()) for \(Fmt.money(car.value))\(owed > 0 ? " and paid off the \(Fmt.money(owed)) loan" : "").")
     }
     func repairCar() -> Result {

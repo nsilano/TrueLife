@@ -64,9 +64,11 @@ function buyListing(sid,lid,mode){const X=STORES[sid],c=C();if(!X)return R("Unkn
  const stop=storeStop(X);if(stop)return R(stop,false);
  if(c.money<(mode==="mortgage"||mode==="loan"?Math.round(L.price*.2):L.price))return R(mode==="mortgage"?`You need ${money(Math.round(L.price*.2))} for the down payment.`:`You can't afford ${L.name} (${money(L.price)}).`,false);
  return act(0,()=>{const price=L.price,it=C();
-  if(X.kind==="car"){const trade=it.car?it.car.value-(it.car.loan||0):0,fin=mode==="loan";let loan=0,pay=0;
+  if(X.kind==="car"){const trade=0,fin=mode==="loan";let loan=0,pay=0;
    if(fin){const t=loanTerms(price);loan=t.loan;pay=Math.round(loan*.24);if(t.income<pay*2.5)return denied("Loan denied",pick([`The finance manager slid your application back across the desk. They'd want ${money(Math.round(pay*2.5))} a year in income for this one.`,`Declined. The lender wants to see about ${money(Math.round(pay*2.5))} a year in income before financing ${money(loan)}.`]))}
+   if(allCars().length>=6)return denied("No parking left","You can't keep more than 6 cars. Sell one first.");
    it.money-=(fin?price-loan:price)-trade;
+   if(it.car)it.cars.push(it.car);
    it.car={id:"x",name:L.name,mood:L.mood,value:price,cond:L.cond,tier:L.tier,body:L.body,yrs0:L.age,bought:it.age,loan,pay};glow(4);soldOut(sid,lid);
    return deal("Nice ride!",`You bought a ${L.name} for ${money(price)}${fin?` with a car loan (${money(pay)} a year)`:""}${trade?` and traded in your old car for ${money(trade)}`:""}.`)}
   if(X.kind==="home"){const t=loanTerms(price);
@@ -109,7 +111,7 @@ function purchaseInfo(sid,lid){const X=STORES[sid],L=X&&findL(sid,lid),c=C();if(
  const R=(l,v)=>o.rows.push([l,v]);
  if(X.kind==="car"){const used=L.age>0;o.cat="Car";o.desc=`Buy this ${used?L.age+"-year old":"brand new"} ${L.name} today!`;
   R("Status",used?"Used":"New");R("Color",CAR_COLORS[idSum(lid)%CAR_COLORS.length]);R("Type",L.body||"Car");R("Racing Class",racingClass(L.mood||0));
-  if(used)R("Mileage",L.miles.toLocaleString()+" mi");R("Condition",condWord(L.cond));R("Yearly Expense",money(Math.round(L.price*.08)+1200));if(c.car)R("Trade-in value",money(c.car.value-(c.car.loan||0)));
+  if(used)R("Mileage",L.miles.toLocaleString()+" mi");R("Condition",condWord(L.cond));R("Yearly Expense",money(Math.round(L.price*.08)+1200));
   o.buttons=[["Apply for a car loan","loan"],["Buy it with cash","cash"]]}
  else if(X.kind==="home"){const t=loanTerms(L.price),up=upkeepOf({value:L.price,cond:L.cond});o.cat="Property";o.desc=`This ${L.name.toLowerCase()} at ${L.addr} could be yours.`;
   R("Address",L.addr);R("Size",`${L.beds} bed / ${L.baths} bath`);R("Age",L.age+" years");R("Condition",condWord(L.cond));R("Yearly Upkeep",money(up));R("Yearly Mortgage",money(t.pay));R("Down Payment",money(t.down));

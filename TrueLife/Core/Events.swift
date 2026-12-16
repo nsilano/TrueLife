@@ -191,7 +191,7 @@ extension Game {
         if fx.breakUp == true, let p = partner { c.people.removeAll { $0.id == p.id } }
         if fx.criminalRecord == true { c.record += 1 }
         if fx.license == true { c.license = true }
-        if fx.wreckCar == true, c.car != nil { c.car = nil }
+        if fx.wreckCar == true, c.car != nil { dropCar() }
         for (k, v) in fx.addict ?? [:] { c.addict[k] = clamp(c.addict[k] + v) }
         if let l = fx.learn { learn(Double(l)) }
         if let y = fx.prison { startTrial(fx.prisonFor ?? "your crimes", [1, y], "You were arrested.") }

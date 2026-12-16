@@ -11,6 +11,9 @@ struct AssetsScreen: View {
             link(.home, "home", g.homeName, g.homeKind == "own" ? "Worth \(Fmt.money(c.home.value))" : "Where you live", show: true)
             if !c.props.isEmpty { link(.properties, "home", "Properties", "\(c.props.count) rental propert\(c.props.count == 1 ? "y" : "ies")") }
             if let car = c.car { link(.vehicle, "car", car.name, "Worth \(Fmt.money(car.value)) · \(condText(car.cond))\((car.loan ?? 0) > 0 ? " · owe \(Fmt.money(car.loan ?? 0))" : "")") }
+            ForEach(Array((c.parked ?? []).enumerated()), id: \.offset) { (i, k) in
+                link(.parked(i), "car", k.name, "Parked · Worth \(Fmt.money(k.value)) · \(condText(k.cond))")
+            }
             if !c.garage.isEmpty { link(.garage, "plane", "Garage & Hangar", "\(c.garage.count) vehicle(s)") }
             if !c.items.isEmpty { link(.items, "gift", "Belongings", "\(c.items.count) item(s)") }
             if c.age >= 18 { lockedRow("chart", "Investments") }
@@ -73,6 +76,24 @@ struct PropertiesScreen: View {
                 NavigationLink(value: Route.property("\(i)")) {
                     Row(icon: "home", title: p.addr ?? "Property", sub: "\(p.name ?? "Property") · \(p.rented == false ? "Vacant" : Fmt.money(g.rentOf(p)) + "/yr rent")", nav: true)
                 }.buttonStyle(.plain)
+            }
+        }
+    }
+}
+
+struct ParkedCarScreen: View {
+    @Environment(GameStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let i: Int
+    var body: some View {
+        let _ = store.rev
+        let list = store.c.parked ?? []
+        Page(title: i < list.count ? list[i].name : "Vehicle") {
+            if i < list.count {
+                let k = list[i]
+                Note("Worth \(Fmt.money(k.value)) · \(condText(k.cond))\((k.loan ?? 0) > 0 ? " · owe \(Fmt.money(k.loan ?? 0))" : "")")
+                Row(icon: "car", title: "Make daily driver", sub: "Swap it with the car you drive now") { store.run { store.game.useParked(i) }; dismiss() }
+                Row(icon: "coin", title: "Sell", sub: "You'd get \(Fmt.money(k.value - (k.loan ?? 0)))") { store.run { store.game.sellParked(i) }; dismiss() }
             }
         }
     }

@@ -28,6 +28,7 @@ enum Screens {
         case .giftProp(let r): GiftPropScreen(ref: r)
         case .properties: PropertiesScreen()
         case .garage: GarageScreen()
+        case .parked(let i): ParkedCarScreen(i: i)
         case .items: ItemsScreen()
         case .invest: InvestScreen()
         case .shopping: ShoppingScreen()

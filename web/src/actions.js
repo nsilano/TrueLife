@@ -142,7 +142,7 @@ function moveHome(){const c=C();if(c.age<18)return R("You live with your family.
 function buyCar(id){const c=C(),K=CARS[id];if(!K)return R("Pick a car.",false);if(c.age<16)return R("You're too young to own a car.",false);if(!c.license)return R("You need a driver's license first.",false);
  if(c.money<K.price)return R(`You need ${money(K.price)}.`,false);const trade=c.car?c.car.value:0;c.money-=K.price-trade;c.car={id,name:K.name,mood:K.mood,value:K.price,cond:id==="beater"?60:100};glow(4);
  return R(trade?`You traded in your old car and bought a ${K.name.toLowerCase()}.`:`You bought a ${K.name.toLowerCase()}!`)}
-function sellCar(){const c=C();if(!c.car)return R("You don't have a car.",false);const v=c.car.value,o=c.car.loan||0,n=carInfo(c.car).name.toLowerCase();c.money+=v-o;c.car=null;return R(`You sold your ${n} for ${money(v)}${o?` and paid off the ${money(o)} loan`:""}.`)}
+function sellCar(){const c=C();if(!c.car)return R("You don't have a car.",false);const v=c.car.value,o=c.car.loan||0,n=carInfo(c.car).name.toLowerCase();c.money+=v-o;dropCar();return R(`You sold your ${n} for ${money(v)}${o?` and paid off the ${money(o)} loan`:""}.`)}
 // Licenses are earned by passing a short quiz: the first call (no score) opens the exam, the second ("right/total") applies the result.
 function examStart(lic){const E=EXAMS[lic],pool=[...E.qs],qs=[];while(qs.length<E.n&&pool.length){const q=pool.splice(Math.floor(rnd()*pool.length),1)[0],o=q.a.map((t,i)=>({t,i}));
   for(let i=o.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[o[i],o[j]]=[o[j],o[i]]}qs.push({q:q.q,o:o.map(x=>x.t),a:o.findIndex(x=>x.i===0)})}

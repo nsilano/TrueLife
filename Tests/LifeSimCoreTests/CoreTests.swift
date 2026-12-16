@@ -436,6 +436,19 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(g.activities.first { $0.id == "surrender" }!.show!(g))
     }
 
+    func testOwningSeveralCars() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        g.c.age = 30; g.c.license = true; g.c.money = 100_000_000; g.s.pending = nil
+        for _ in 0..<5 { let L = g.stock("car_lo1")[0]; _ = g.buyListing("car_lo1", L.id, mortgage: false) }
+        XCTAssertEqual(g.allCars.count, 5); XCTAssertEqual(g.c.parked?.count, 4)
+        let v = g.netWorth
+        g.c.age = 31; g.c.parked![0].loan = 1000
+        XCTAssertLessThan(g.netWorth, v)
+        _ = g.useParked(0); XCTAssertEqual(g.allCars.count, 5)
+        _ = g.sellParked(0); XCTAssertEqual(g.allCars.count, 4)
+        g.dropCar(); XCTAssertEqual(g.allCars.count, 3); XCTAssertNotNil(g.c.car)
+    }
     func testPromotionPrompt() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil)

@@ -2,7 +2,14 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – New Activities submenus and smooth menu animations (web v21 + Swift)
+## [Unreleased] – Own several cars (web + Swift)
+
+### Fixed
+- **You can now own more than one car.** Buying a car used to replace (trade in) the one you had, so five purchases left only the last in Assets. Your old car now stays parked at home (up to 6 cars). Assets lists every car; tap a parked one to make it your daily driver or sell it. "Buy another car" appears under Vehicles.
+- Every car costs money each year (loan payment, upkeep, depreciation, breakdowns), counts toward net worth, and is cashed out if you go bankrupt. Selling, scrapping, abandoning, gifting or wrecking your daily driver moves the next parked car into its place. The automatic trade-in line was removed from listings.
+- Tests: web `test/cars.js`, Swift `testOwningSeveralCars` (28 tests pass).
+
+## v21 – New Activities submenus and smooth menu animations (web + Swift)
 
 **Menu animations**
 - Fix (jitter): the page used to replay a fade at the end of every open, and rows restarted their animation whenever the screen re-rendered in the first second. Each screen now animates exactly once (the whole list rises as one block, no per-row restarts), the slide distances are smaller, and Swift popups use a plain ease-out instead of a bouncy spring so casino and race animations are no longer disturbed. `web/test/anim.js` checks each animation fires once.

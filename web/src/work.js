@@ -89,11 +89,11 @@ function maintainCar(){const c=C(),e=needCar();if(e)return e;const k=c.car,cost=
 function payOffCar(){const c=C(),e=needCar();if(e)return e;const k=c.car;if(!k.loan)return R("You don't owe anything on it.",false);if(c.money<=0)return R("You don't have any cash.",false);
  return act(0,()=>{const p=Math.min(k.loan,c.money);c.money-=p;k.loan-=p;if(k.loan<=0){k.loan=0;k.pay=0;return R(`You paid off your car loan: ${money(p)}.`)}return R(`You paid ${money(p)} toward your car loan. ${money(k.loan)} left.`)})}
 function abandonCar(){const c=C(),e=needCar();if(e)return e;const k=c.car;
- return act(0,()=>{const nm=carInfo(k).name.toLowerCase();let m=`You left your ${nm} on a quiet street and walked away.`;if(k.loan){c.money-=k.loan;m+=` The bank still collected ${money(k.loan)} from you.`}add("karma",-3);c.car=null;return R(m)})}
+ return act(0,()=>{const nm=carInfo(k).name.toLowerCase();let m=`You left your ${nm} on a quiet street and walked away.`;if(k.loan){c.money-=k.loan;m+=` The bank still collected ${money(k.loan)} from you.`}add("karma",-3);dropCar();return R(m)})}
 function scrapCar(){const c=C(),e=needCar();if(e)return e;const k=c.car;
- return act(0,()=>{const nm=carInfo(k).name.toLowerCase(),pay=Math.round(k.value*.1)+150,net=pay-(k.loan||0);c.money+=net;c.car=null;return R(`You sent your ${nm} to the scrapyard for ${money(pay)}${k.loan?`, and the loan took ${money(k.loan)} of it`:""}.`)})}
+ return act(0,()=>{const nm=carInfo(k).name.toLowerCase(),pay=Math.round(k.value*.1)+150,net=pay-(k.loan||0);c.money+=net;dropCar();return R(`You sent your ${nm} to the scrapyard for ${money(pay)}${k.loan?`, and the loan took ${money(k.loan)} of it`:""}.`)})}
 function giftCar(id){const c=C(),e=needCar();if(e)return e;const k=c.car,p=person(id);if(!p||!p.alive||p.rel==="pet"||p.age<16)return R("Pick someone who can drive.",false);if(k.loan)return R("Pay off the loan before you give it away.",false);
- return act(0,()=>{const nm=carInfo(k).name.toLowerCase();c.car=null;closer(id,ri(25,40));add("mood",6);add("karma",3);return R(`You gave your ${nm} to ${p.first}. ${p.g==="male"?"He":"She"} was speechless.`)})}
+ return act(0,()=>{const nm=carInfo(k).name.toLowerCase();dropCar();closer(id,ri(25,40));add("mood",6);add("karma",3);return R(`You gave your ${nm} to ${p.first}. ${p.g==="male"?"He":"She"} was speechless.`)})}
 
 // ----- Property ownership: amenities, tenants, parties, gifting (a "ref" is "home" or an index into c.props) -----
 const AMEN=[

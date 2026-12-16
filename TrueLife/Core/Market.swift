@@ -95,7 +95,7 @@ extension Game {
         return act(0) {
             let price = L.price
             if kind == "car" {
-                let trade = c.car.map { $0.value - ($0.loan ?? 0) } ?? 0
+                let trade = 0
                 var loan = 0, pay = 0
                 if finance {
                     let t = loanTerms(price); loan = t.loan; pay = jsRound(Double(loan) * 0.24)
@@ -104,7 +104,9 @@ extension Game {
                         return denied("Loan denied", pickS(["The finance manager slid your application back across the desk. They'd want \(Fmt.money(need)) a year in income for this one.", "Declined. The lender wants to see about \(Fmt.money(need)) a year in income before financing \(Fmt.money(loan))."]))
                     }
                 }
+                if allCars.count >= 6 { return denied("No parking left", "You can't keep more than 6 cars. Sell one first.") }
                 c.money -= (finance ? price - loan : price) - trade
+                if let old = c.car { c.parked = (c.parked ?? []) + [old] }
                 c.car = Car(id: "x", name: L.name, mood: L.mood ?? 0, value: price, cond: L.cond, tier: L.tier, bought: c.age, body: L.body, yrs0: L.age, loan: loan, pay: pay); glow(4); soldOut(sid, lid)
                 return deal("Nice ride!", "You bought a \(L.name) for \(Fmt.money(price))\(finance ? " with a car loan (\(Fmt.money(pay)) a year)" : "")\(trade > 0 ? " and traded in your old car for \(Fmt.money(trade))" : "").")
             }
@@ -179,6 +181,18 @@ extension Game {
             glow(2); return R("You paid \(Fmt.money(cost)) to renovate. The place looks new again.")
         }
     }
+    public func sellParked(_ i: Int) -> Result {
+        guard var p = c.parked, i >= 0, i < p.count else { return NO("Pick a car.") }
+        let k = p[i], v = k.value - (k.loan ?? 0)
+        p.remove(at: i); c.parked = p; c.money += v
+        return R("You sold your \(k.name.lowercased()) for \(Fmt.money(v)).")
+    }
+    public func useParked(_ i: Int) -> Result {
+        guard var p = c.parked, i >= 0, i < p.count else { return NO("Pick a car.") }
+        let k = p[i]; if let old = c.car { p[i] = old } else { p.remove(at: i) }
+        c.parked = p; c.car = k
+        return R("Now driving your \(k.name.lowercased()).")
+    }
     public func sellGarage(_ i: Int) -> Result {
         guard i >= 0, i < c.garage.count else { return NO("Pick a vehicle.") }
         let g = c.garage[i]
@@ -229,7 +243,6 @@ extension Game {
             o.rows += [("Status", used ? "Used" : "New"), ("Color", Game.carColors[sum % Game.carColors.count]), ("Type", L.body ?? "Car"), ("Racing Class", racingClass(L.mood ?? 0))]
             if used { o.rows.append(("Mileage", "\((L.miles ?? 0).formatted()) mi")) }
             o.rows += [("Condition", condWord(L.cond)), ("Yearly Expense", Fmt.money(jsRound(Double(L.price) * 0.08) + 1200))]
-            if let car = c.car { o.rows.append(("Trade-in value", Fmt.money(car.value - (car.loan ?? 0)))) }
             o.buttons = [("Apply for a car loan", "loan"), ("Buy it with cash", "cash")]
         case "home":
             let t = loanTerms(L.price), probe = Home(type: L.type ?? "", value: L.price, cond: L.cond)

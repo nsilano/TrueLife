@@ -239,14 +239,14 @@ extension Game {
         return act(0) {
             var m = "You left your \(k.name.lowercased()) on a quiet street and walked away."
             if let o = k.loan, o > 0 { c.money -= o; m += " The bank still collected \(Fmt.money(o)) from you." }
-            add("karma", -3); c.car = nil; return R(m)
+            add("karma", -3); dropCar(); return R(m)
         }
     }
     public func scrapCar() -> Result {
         guard let k = c.car else { return NO("You don't have a car.") }
         return act(0) {
             let pay = jsRound(Double(k.value) * 0.1) + 150, owed = k.loan ?? 0
-            c.money += pay - owed; c.car = nil
+            c.money += pay - owed; dropCar()
             return R("You sent your \(k.name.lowercased()) to the scrapyard for \(Fmt.money(pay))\(owed > 0 ? ", and the loan took \(Fmt.money(owed)) of it" : "").")
         }
     }
@@ -255,7 +255,7 @@ extension Game {
         guard let p = c.people.first(where: { $0.id == id }), p.alive, p.rel != "pet", p.age >= 16 else { return NO("Pick someone who can drive.") }
         if (k.loan ?? 0) > 0 { return NO("Pay off the loan before you give it away.") }
         return act(0) {
-            c.car = nil; closer(id, ri(25, 40)); add("mood", 6); add("karma", 3)
+            dropCar(); closer(id, ri(25, 40)); add("mood", 6); add("karma", 3)
             return R("You gave your \(k.name.lowercased()) to \(p.first). \(he(p)) was speechless.")
         }
     }

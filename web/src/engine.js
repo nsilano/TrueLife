@@ -46,11 +46,13 @@ const fullTime=()=>C().job&&!C().job.partTime;
 const homeEquity=()=>{const h=C().home;return homeInfo().kind==="own"?Math.round(h.value-h.mortgage):0};
 const homeName=()=>C().home.name||homeInfo().name;
 const carInfo=k=>k.name?k:CARS[k.id];
+const dropCar=()=>{const c=C();c.car=(c.cars&&c.cars.shift())||null};
+const allCars=()=>{const c=C();return[...(c.car?[c.car]:[]),...(c.cars||[])]};
 const propsEquity=()=>(C().props||[]).reduce((s,p)=>s+Math.round(p.value-p.mortgage),0);
 const garageValue=()=>(C().garage||[]).reduce((s,g)=>s+g.value,0);
 const upkeepOf=p=>Math.round(p.value*.008+(100-(p.cond??60))*p.value*.0004);
 const rentOf=p=>p.rented===false?0:Math.round(p.value*.055*Math.sqrt(Math.max(5,p.cond)/100));
-const netWorth=()=>{const c=C();return Math.round(c.money+c.invest+homeEquity()+propsEquity()+garageValue()+(c.car?c.car.value-(c.car.loan||0):0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0))};
+const netWorth=()=>{const c=C();return Math.round(c.money+c.invest+homeEquity()+propsEquity()+garageValue()+allCars().reduce((s,k)=>s+k.value-(k.loan||0),0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0))};
 const highestDegree=()=>C().ed.degrees.reduce((b,d)=>!b||d.level>=b.level?d:b,null);
 const degLabel=d=>["associate","bachelor","master"].includes(d.id)?`${d.name} in ${d.field}`:d.name;
 const eduLevel=()=>{const c=C(),t=highestDegree();return t?t.level:c.ed.diploma?1:0};
@@ -96,7 +98,7 @@ const DEFAULT_FAV=["s:licenses","g:mindbody","g:pets","g:salon","g:vacation"];
 function freshState(){return{v:2,fav:DEFAULT_FAV.slice(),rng:(Math.random()*4294967296)|0,nid:1,log:[],pending:null,seen:{},lastAge:{},friendsMade:0,jobsHeld:0,peak:0,peakNet:0,yearsInPrison:0}}
 function blankCharacter(){return{first:"",last:"",g:"male",city:"",born:"",age:0,st:{health:90,mood:70,smarts:50,charm:50,energy:100},money:0,
  ed:{stage:"none",grades:65,diploma:false,degree:null,major:null,year:0,dropped:false,degrees:[],program:null,school:null,years:4},job:null,retired:false,pension:0,people:[],conds:[],record:0,caught:0,alive:true,cause:null,yr:newYear(),
- orient:"straight",fight:{w:0,l:0,rank:0,skill:0,earn:0},social:{followers:0,posts:0},country:"United States",props:[],garage:[],iq:50,looks:50,learn:0,fit:55,stress:20,karma:50,wealth:"middle",surgery:0,calm:0,glow:0,
+ orient:"straight",fight:{w:0,l:0,rank:0,skill:0,earn:0},social:{followers:0,posts:0},country:"United States",props:[],garage:[],cars:[],iq:50,looks:50,learn:0,fit:55,stress:20,karma:50,wealth:"middle",surgery:0,calm:0,glow:0,
  habits:{diet:"normal",exercise:"none",sleep:"normal",smoke:false,drink:"none"},addict:{nicotine:0,alcohol:0,gambling:0},smokeYears:0,heavyYears:0,
  home:{type:"parents",value:0,mortgage:0,pay:0},car:null,license:false,invest:0,skills:{music:0,art:0,coding:0,cooking:0,sports:0,writing:0},
  prison:null,fugitive:false,finance:null,why:null,lic:{},exp:{},loan:0,loans:[],cred:{ok:0,miss:0},fresh:0,items:[]}}
@@ -131,7 +133,7 @@ function normalize(s){const c=s.c,b=blankCharacter();if(!c.country)c.country="Un
  for(const k in b.ed)if(!(k in c.ed))c.ed[k]=clone(b.ed[k]);
  if(c.ed.degree&&!c.ed.degrees.length)c.ed.degrees.push({id:"bachelor",name:"Bachelor's degree",field:c.ed.degree,level:3});
  if(c.ed.stage==="college"&&!c.ed.program){c.ed.program="university";c.ed.years=4}
- if(c.car&&c.car.cond==null)c.car.cond=70;
+ if(c.car&&c.car.cond==null)c.car.cond=70;if(!c.cars)c.cars=[];
  if(!s.fav)s.fav=DEFAULT_FAV.slice();
  return s}
 // Old saves (v1) get the new fields with sensible defaults.
@@ -427,9 +429,9 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  if(!c.prison&&home.kind==="none"&&a>=18)exp.push(["Food",1200]);
  else if(!c.prison&&home.kind!=="parents"&&a>=18)exp.push(["Food",DIETS[c.habits.diet].food]);
  else if(!c.prison&&a>=18&&home.kind==="parents")exp.push(["Chipping in at home",1500]);
- if(c.car&&c.car.loan>0){const k=c.car;k.loan=Math.round(k.loan*1.06);const pay=Math.min(k.loan,k.pay||k.loan);exp.push(["Car payment",pay]);k.loan-=pay;if(k.loan<=0){k.loan=0;k.pay=0}}
- if(c.car){exp.push(["Car costs",Math.round(c.car.value*.08)+1200]);c.car.value=Math.round(c.car.value*.88);
-  c.car.cond=Math.max(0,(c.car.cond??70)-ri(5,12));if(c.car.cond<25){exp.push(["Breakdown repairs",Math.round(c.car.value*.05)+400]);c.car.cond=50}}
+ for(const k of allCars()){if(k.loan>0){k.loan=Math.round(k.loan*1.06);const pay=Math.min(k.loan,k.pay||k.loan);exp.push(["Car payment",pay]);k.loan-=pay;if(k.loan<=0){k.loan=0;k.pay=0}}
+  exp.push(["Car costs",Math.round(k.value*.08)+1200]);k.value=Math.round(k.value*.88);
+  k.cond=Math.max(0,(k.cond??70)-ri(5,12));if(k.cond<25){exp.push(["Breakdown repairs",Math.round(k.value*.05)+400]);k.cond=50}}
  const kids=ppl("child").filter(k=>k.age<18).length;if(kids)exp.push(["Kids",kids*12000]);
  if(pets().length)exp.push(["Pets",pets().length*800]);
  if(c.habits.smoke&&a>=13)exp.push(["Cigarettes",2500]);
@@ -460,7 +462,7 @@ function bankrupt(){const c=C();if(c.age<18||c.money>=0)return;
  const income=(c.job?c.job.salary:0)+(c.retired?c.pension:0);
  if(-c.money<Math.max(40000,income*1.5))return;
  // Assets go first, then whatever is left is discharged.
- c.money+=c.invest;c.invest=0;if(c.car){c.money+=c.car.value-(c.car.loan||0);c.car=null}
+ c.money+=c.invest;c.invest=0;for(const k of allCars())c.money+=k.value-(k.loan||0);c.car=null;c.cars=[]
  c.money+=propsEquity()+garageValue();c.props=[];c.garage=[];
  if(homeInfo().kind==="own"){c.money+=homeEquity();c.home={type:canGoHome()?"parents":"studio",value:0,mortgage:0,pay:0}}
  if(c.money<0){c.money=0;c.bankrupt=(c.bankrupt||0)+1;add("mood",-10);c.stress=clamp(c.stress+15);write("Buried in debt, you declared bankruptcy. Your debts were wiped out, along with your credit.",MINUS+"10 Mood · Assets sold")}}
@@ -590,7 +592,7 @@ function apply(fx,ids){const c=C();
  if(fx.breakUp&&partner()){const id=partner().id;c.people=c.people.filter(p=>p.id!==id)}
  if(fx.criminalRecord)c.record++;
  if(fx.license)c.license=true;
- if(fx.wreckCar&&c.car){c.car=null}
+ if(fx.wreckCar&&c.car){dropCar()}
  if(fx.addict)for(const k in fx.addict)c.addict[k]=clamp(c.addict[k]+fx.addict[k]);
  if(fx.learn)c.learn=Math.min(40,c.learn+fx.learn);
  if(fx.prison)startTrial(fx.prisonFor||"your crimes",[1,fx.prison],"You were arrested.");

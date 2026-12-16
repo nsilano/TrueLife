@@ -260,6 +260,7 @@ public struct Character: Codable, Equatable {
     public var heavyYears = 0
     public var home = Home.simple("parents")
     public var car: Car? = nil
+    public var parked: [Car]? = nil
     public var license = false
     public var invest = 0
     public var skills: [String: Int] = ["music": 0, "art": 0, "coding": 0, "cooking": 0, "sports": 0, "writing": 0]

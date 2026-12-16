@@ -313,19 +313,19 @@ extension Game {
         if c.prison == nil && kind == "none" && a >= 18 { exp.append(FinRow(name: "Food", amount: 1200)) }
         else if c.prison == nil && kind != "parents" && a >= 18 { exp.append(FinRow(name: "Food", amount: T("DIETS")[c.habits.diet]["food"].int)) }
         else if c.prison == nil && a >= 18 && kind == "parents" { exp.append(FinRow(name: "Chipping in at home", amount: 1500)) }
-        if var car = c.car, (car.loan ?? 0) > 0 {
-            var loan = jsRound(Double(car.loan ?? 0) * 1.06); let pay = min(loan, car.pay ?? loan)
-            exp.append(FinRow(name: "Car payment", amount: pay)); loan -= pay
-            car.loan = loan > 0 ? loan : 0; if loan <= 0 { car.pay = 0 }
-            c.car = car
-        }
-        if var car = c.car {
+        func carYear(_ car: inout Car) {
+            if (car.loan ?? 0) > 0 {
+                var loan = jsRound(Double(car.loan ?? 0) * 1.06); let pay = min(loan, car.pay ?? loan)
+                exp.append(FinRow(name: "Car payment", amount: pay)); loan -= pay
+                car.loan = loan > 0 ? loan : 0; if loan <= 0 { car.pay = 0 }
+            }
             exp.append(FinRow(name: "Car costs", amount: jsRound(Double(car.value) * 0.08) + 1200))
             car.value = jsRound(Double(car.value) * 0.88)
             car.cond = max(0, car.cond - ri(5, 12))
             if car.cond < 25 { exp.append(FinRow(name: "Breakdown repairs", amount: jsRound(Double(car.value) * 0.05) + 400)); car.cond = 50 }
-            c.car = car
         }
+        if var car = c.car { carYear(&car); c.car = car }
+        if var p = c.parked { for i in p.indices { carYear(&p[i]) }; c.parked = p }
         let kids = ppl("child").filter { $0.age < 18 }.count; if kids > 0 { exp.append(FinRow(name: "Kids", amount: kids * 12000)) }
         if !pets.isEmpty { exp.append(FinRow(name: "Pets", amount: pets.count * 800)) }
         if c.habits.smoke && a >= 13 { exp.append(FinRow(name: "Cigarettes", amount: 2500)) }
@@ -386,7 +386,7 @@ extension Game {
         let income = (c.job?.salary ?? 0) + (c.retired ? c.pension : 0)
         if Double(-c.money) < max(40000, Double(income) * 1.5) { return }
         c.money += c.invest; c.invest = 0
-        if let car = c.car { c.money += car.value - (car.loan ?? 0); c.car = nil }
+        for car in allCars { c.money += car.value - (car.loan ?? 0) }; c.car = nil; c.parked = nil
         c.money += propsEquity + garageValue; c.props = []; c.garage = []
         if homeKind == "own" { c.money += homeEquity; c.home = Home.simple(canGoHome ? "parents" : "studio") }
         if c.money < 0 {

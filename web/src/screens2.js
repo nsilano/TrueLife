@@ -19,7 +19,7 @@ function storeScreen(sid){const X=STORES[sid];if(!X)return{title:"Store",html:""
 function listingScreen(arg){const[sid,lid]=split(arg),X=STORES[sid],L=X&&findL(sid,lid),c=C();
  if(!L)return{title:"Sold",html:card(null,`<div class="muted">That one just sold.</div>`)};
  const stop=storeStop(X);let d="";
- if(X.kind==="car")d=il("Price",money(L.price))+il("Age",L.age?L.age+" years":"Brand new")+il("Mileage",L.miles.toLocaleString()+" mi")+il("Yearly costs",money(Math.round(L.price*.08)+1200))+(c.car?il("Trade-in value",money(c.car.value)):"");
+ if(X.kind==="car")d=il("Price",money(L.price))+il("Age",L.age?L.age+" years":"Brand new")+il("Mileage",L.miles.toLocaleString()+" mi")+il("Yearly costs",money(Math.round(L.price*.08)+1200));
  else if(X.kind==="home"){const t=loanTerms(L.price),up=upkeepOf({value:L.price,cond:L.cond});
   d=il("Price",money(L.price))+il("Address",L.addr)+il("Size",`${L.beds}bd/${L.baths}ba`)+il("Age",L.age+" years")+il("Yearly upkeep",money(up))+il("Yearly mortgage",money(t.pay))+il("Down payment (20%)",money(t.down))+(homeInfo().kind==="own"?il("Rents for",money(rentOf({value:L.price,cond:L.cond}))+"/yr","var(--green)"):"")}
  else if(X.kind==="plane"||X.kind==="heli"||X.kind==="boat")d=il("Price",money(L.price))+il("Type",L.cls)+il("Age",L.age+" years")+il("Yearly upkeep",money(Math.round(L.price*(X.kind==="boat"?.05:.035)+(X.kind==="boat"?900:X.kind==="heli"?8000:6000))))+(X.kind!=="boat"?il("Requires","Pilot's license",c.lic.pilot?"var(--green)":"var(--coral)"):"");
@@ -47,10 +47,16 @@ function buycarScreen(){const c=C();if(c.age<driveAge())return{title:"Cars",html
 function garageScreen(i){const c=C(),g=c.garage[+i];if(!g)return{title:"Garage",html:card(null,`<div class="muted">It's gone.</div>`)};
  return{title:g.name,html:card(null,il("Type",g.cls||cap(g.kind))+il("Value",money(g.value))+il("Yearly upkeep",money(Math.round(g.value*g.up+g.fix)))+statRow("Condition",g.cond))
   +li({a:"usegar",x:i,icon:g.kind==="boat"?"vehicle":"plane",title:g.kind==="boat"?"Take It Out":"Take It Up",sub:"Relax and unwind",tag:energyTag(10)})+li({a:"sellgar",x:i,icon:"coin",title:"Sell",sub:`You'd get ${money(g.value)}`,tint:"y"})}}
+function pcarScreen(i){const c=C(),k=(c.cars||[])[+i];if(!k)return{title:"Vehicle",html:card(null,`<div class="muted">It's gone.</div>`)};
+ const K=carInfo(k);
+ return{title:K.name,html:card(null,il("Value",money(k.value))+(k.loan?il("Loan balance",money(k.loan),"var(--coral)")+il("Payment",money(k.pay||0)+"/yr"):"")+statRow("Condition",k.cond??70)+il("Yearly costs",money(Math.round(k.value*.08)+1200)))
+  +li({a:"usepcar",x:i,icon:"car",title:"Make daily driver",sub:"Swap it with the car you drive now"})
+  +li({a:"sellpcar",x:i,icon:"coin",title:"Sell",sub:`You'd get ${money(k.value-(k.loan||0))}`,tint:"y"})}}
 function vehiclesBlock(){const c=C();let h=sec("Vehicles");
  h+=c.car?li({a:"go",x:"vehicle",nav:true,icon:"car",title:carInfo(c.car).name,bar:c.car.cond??70,sub:"Condition"}):"";
+ (c.cars||[]).forEach((k,i)=>{h+=li({a:"go",x:"pcar|"+i,nav:true,icon:"car",title:carInfo(k).name,bar:k.cond??70,sub:"Parked · "+moneyShort(k.value)})});
  c.garage.forEach((g,i)=>{h+=li({a:"go",x:"garage|"+i,nav:true,icon:g.kind==="boat"?"vehicle":"plane",title:g.name,bar:g.cond,sub:moneyShort(g.value)})});
- if(!c.car)h+=li({a:"go",x:"buycar",nav:true,icon:"car",title:c.age<driveAge()?"No vehicle":"Buy a car",sub:c.age<driveAge()?"You must be "+driveAge():c.license?"Browse dealers":"You'll need a license first",off:c.age<driveAge()});
+ if(!c.car||c.age>=driveAge()&&c.license)h+=li({a:"go",x:"buycar",nav:true,icon:"car",title:c.car?"Buy another car":c.age<driveAge()?"No vehicle":"Buy a car",sub:c.age<driveAge()?"You must be "+driveAge():c.license?"Browse dealers":"You'll need a license first",off:c.age<driveAge()});
  return h}
 function assetsScreen(){const c=C(),hi=homeInfo();
  let h=sec("Finances")+li({a:"go",x:"finances",nav:true,icon:"wallet",title:"Finances",sub:`Net worth ${moneyShort(netWorth())}`})
@@ -140,11 +146,11 @@ function loansScreen(){const c=C(),sc=creditScore(),L=loanList();
  return{title:"Loans",html:h}}
 Object.assign(SCREENS,{loans:loansScreen});
 Object.assign(SCREENS,{property:propertyScreen,propinfo:propinfoScreen,amenities:amenitiesScreen,giftprop:giftpropScreen});
-Object.assign(SCREENS,{relocate:relocateScreen,fight:fightScreen,special:specialScreen,spec:specScreen,social:socialScreen,fast:fastScreen,shopping:shoppingScreen,store:storeScreen,listing:listingScreen,properties:propertiesScreen,buycar:buycarScreen,garage:garageScreen,assets:assetsScreen,fields:fieldsScreen,jobs:jobsScreen,ptjobs:ptjobsScreen,recruiter:recruiterScreen,military:militaryScreen,gigs:gigsScreen});
+Object.assign(SCREENS,{pcar:pcarScreen,relocate:relocateScreen,fight:fightScreen,special:specialScreen,spec:specScreen,social:socialScreen,fast:fastScreen,shopping:shoppingScreen,store:storeScreen,listing:listingScreen,properties:propertiesScreen,buycar:buycarScreen,garage:garageScreen,assets:assetsScreen,fields:fieldsScreen,jobs:jobsScreen,ptjobs:ptjobsScreen,recruiter:recruiterScreen,military:militaryScreen,gigs:gigsScreen});
 Object.assign(H,{
  shop:x=>{const[s,l]=x.split("|");ui.buy=purchaseInfo(s,l);renderMain()},closebuy:()=>{ui.buy=null;renderMain()},
  buyl:x=>{const[s,l,m]=x.split("|");ui.buy=null;out(moneyAct(buyListing,s,l,m))},
- renov:x=>out(moneyAct(renovate,x)),sellprop:x=>out(moneyAct(sellProp,x)),usegar:x=>out(moneyAct(useGarage,x)),sellgar:x=>{out(moneyAct(sellGarage,x));if(top()&&top().id==="garage")ui.stack.pop();renderMain()},
+ renov:x=>out(moneyAct(renovate,x)),sellprop:x=>out(moneyAct(sellProp,x)),usepcar:x=>{const c=C(),i=+x,k=c.cars[i];if(k){c.cars[i]=c.car;c.car=k;out(R("Now driving your "+carInfo(k).name.toLowerCase()+"."))}if(top()&&top().id==="pcar")ui.stack.pop();renderMain()},sellpcar:x=>{const c=C(),i=+x,k=c.cars[i];if(k){const v=k.value-(k.loan||0);c.money+=v;c.cars.splice(i,1);out(R("You sold your "+carInfo(k).name.toLowerCase()+" for "+money(v)+"."))}if(top()&&top().id==="pcar")ui.stack.pop();renderMain()},usegar:x=>out(moneyAct(useGarage,x)),sellgar:x=>{out(moneyAct(sellGarage,x));if(top()&&top().id==="garage")ui.stack.pop();renderMain()},
  gig:x=>out(doGig(x)),recruit:()=>out(recruit()),emig:x=>out(emigrate(x)),trainf:()=>out(trainFight()),fightm:x=>out(fightMatch(+x)),soc:x=>out(socialAct(x)),fast:x=>{const[k,m]=split(x);out(fastTrack(k,m))}});
 // ----- Dev console drawer -----
 const dev={open:false,safe:true};
