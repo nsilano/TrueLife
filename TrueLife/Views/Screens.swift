@@ -69,8 +69,9 @@ struct ActivitiesScreen: View {
                 let items = activityItems(g)
                 let favs = g.s.fav.compactMap { k in items.first { $0.key == k } }
                 if !favs.isEmpty { SectionTitle("Favorites"); ForEach(favs, id: \.key) { rowView($0) } }
-                SectionTitle("All")
-                ForEach(items.sorted { $0.title < $1.title }, id: \.key) { rowView($0) }
+                let rest = items.filter { i in !g.s.fav.contains(i.key) }.sorted { $0.title < $1.title }
+                if !rest.isEmpty { SectionTitle(favs.isEmpty ? "All" : "More") }
+                ForEach(rest, id: \.key) { rowView($0) }
             }
         }
     }

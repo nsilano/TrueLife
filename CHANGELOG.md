@@ -17,6 +17,9 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 - A vasectomy only blocks fathering while you are male (gender affirmation surgery no longer leaves a leftover block).
 - New `web/test/audit.js` plays 120 random lives and checks that tied-together things stay tied together (prison vs job, retired vs job, home type, city vs country, loans, one partner, emigration blockers). It found no violations. Swift test extended with the emigration blockers and injury block.
 
+**Favorites**
+- A favorited activity now moves up into Favorites and is removed from the list below it (the lower list is titled "More" when you have favorites), instead of appearing twice. In edit mode every row still shows so you can un-star things. Web and Swift.
+
 **Removed**
 - Time Machine activity removed (web and Swift).
 

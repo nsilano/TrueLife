@@ -278,7 +278,8 @@ function activitiesScreen(){const c=C();
  const favs=S.fav.map(k=>byKey[k]).filter(Boolean);
  if(ui.favEdit)h+=card(null,`<div class="muted" style="font-size:14px">Tap the star next to anything to pin it to Favorites.</div>`);
  if(favs.length)h+=sec("Favorites")+favs.map(activityRow).join("");
- h+=sec("All")+items.slice().sort((a,b)=>a.t.localeCompare(b.t)).map(activityRow).join("");
+ const rest=ui.favEdit?items:items.filter(i=>!S.fav.includes(i.key));
+ if(rest.length)h+=sec(favs.length?"More":"All")+rest.slice().sort((a,b)=>a.t.localeCompare(b.t)).map(activityRow).join("");
  return{title:"Activities",html:h,right}}
 function groupScreen(id){const c=C(),G=GRPS[id];if(!G)return{title:"Activities",html:""};let h="";ui._ph=0;
  for(const A of ACTS.filter(a=>a.grp===id)){
