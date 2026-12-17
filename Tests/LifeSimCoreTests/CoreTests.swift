@@ -1082,4 +1082,34 @@ final class CoreTests: XCTestCase {
         g.choose(0); XCTAssertNotNil(g.s.pending); g.choose(0); XCTAssertNil(g.s.pending)
         XCTAssertGreaterThanOrEqual(g.T("TEN_EVENTS").array.count, 25)
     }
+
+    func testLawsuitOddsFavorFairClaims() throws {
+        XCTAssertEqual(Game.suitOdds(1000, 1000), 0.95, accuracy: 1e-9)
+        XCTAssertGreaterThan(Game.suitOdds(500, 1000), 0.95)
+        XCTAssertEqual(Game.suitOdds(1500, 1000), 0.8, accuracy: 1e-9)
+        XCTAssertEqual(Game.suitOdds(3000, 1000), 0.3, accuracy: 1e-9)
+        XCTAssertLessThanOrEqual(Game.suitOdds(10000, 1000), 0.03)
+        XCTAssertEqual(Game.clampClaim(1_000_000, 1000), 10_000)
+        // a wrecked unit offers a custom lawsuit, and the claim the player picks is what's at stake
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States"); g.c.age = 40; g.s.pending = nil
+        var found = false
+        for _ in 0..<200 {
+            g.s.pending = nil; g.s.pq = nil
+            var p = Home(type: "family"); p.value = 400_000; p.addr = "9 Test St"; p.cond = 80; p.rented = true
+            g.c.props = [p]; var t = g.mkTenant(p, ListingForm(ref: "0")); t.sat = 10; t.depHeld = 2000; t.crim = 3
+            g.c.props[0].tn = t; g.c.money = 1_000_000
+            g.vacate(0, "evict")
+            guard let pd = g.s.pending, let mo = pd.mo, mo.lvl == "wrecked" else { continue }
+            XCTAssertEqual(pd.choices[1].custom, true)
+            XCTAssertTrue(pd.choices.allSatisfy { $0.sub != nil })
+            XCTAssertTrue(pd.choices[0].sub!.hasPrefix("95% chance to win"))
+            g.s.pending?.mo?.claim = mo.dmg * 2
+            let m = g.c.money; g.choose(1)
+            let won = g.c.money == m + mo.dmg, lost = g.c.money == m - mo.dmg - 2000 - Game.suitFee(mo.dmg * 2)
+            XCTAssertTrue(won || lost, "unexpected result \(g.c.money - m)")
+            found = true; break
+        }
+        XCTAssertTrue(found)
+    }
 }

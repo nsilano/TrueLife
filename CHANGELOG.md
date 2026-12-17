@@ -4,6 +4,12 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Pets: six places to get one, listings, and a Pets section in Relationships (web + Swift)
 
+### Changed (move-out prompt: flat option list and fairer lawsuits)
+- **New layout (concept B).** The move-out prompt is now a flat list: each choice is a row with a radio dot and a one-line note saying what it does ("95% chance to win. Lose and you pay $1,440 in fees and return the deposit."), with one Confirm button at the bottom. Used for all three move-out cases (perfect, a few things broken, wrecked).
+- **Custom lawsuit amount.** On a wrecked unit, "Sue for repairs plus three months' rent" is replaced by **Sue for a custom amount**. Picking it opens a claim box: type an amount (in your local currency) or drag the slider, and the odds update live, colored green, yellow or red. Claims run from 10% to 10× the repair cost.
+- **Lawsuits favor fair claims.** Odds used to be a flat 50% (repairs) or 25% (bigger claim). They now depend on how much you ask for compared with the repair cost: at or below the repair cost about 95–97%, 1.25× 90%, 1.5× 80%, 2× 60%, 3× 30%, 5× 8%, and 8× or more 3%. Legal fees on a loss are still 12% of the claim, so absurd claims also cost more when they fail.
+- Web (`suitOdds`, `moveOutChoices`, `moveOutHtml`) and Swift (`Game.suitOdds`, `moveOutChoices`, `MoveOutPopup`; `PChoice.sub`/`custom`, `MoveOut.claim`). Tests: `web/test/moveout.js` (odds and custom claims), `web/test/moveout_shot.js` (now also opens the claim box and writes screenshots to `$SHOT_DIR` or the system temp folder), Swift `testLawsuitOddsFavorFairClaims`.
+
 ### Added (landlord: tenant move-outs and more tenant events)
 - **Move-out prompt.** When a tenant leaves (lease ends, unhappy, an event, or you evict them) the game now asks what to do, in the same popup style as the other landlord prompts. The tenant leaves the place one of three ways, more likely wrecked when they were unhappy, have a record, or were evicted:
   - **Perfect:** return the full deposit, or keep it anyway (against the law, so they sue you and win: you repay the deposit plus a penalty and legal fees). No lawsuit option, since there's nothing to sue over.

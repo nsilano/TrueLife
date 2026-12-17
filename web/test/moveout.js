@@ -30,6 +30,16 @@ p=setup(20,2000,0);vacate(p,"left");m=c.money;const D3=S.pending.mo.dmg;rnd=()=>
 p=setup(20,2000,0);vacate(p,"left");m=c.money;const D4=S.pending.mo.dmg;choose(3);ok("wrecked: let it go",c.money===m-2000-D4);
 ok("repairs restore the condition",p.cond>=70,p.cond);
 p=setup(20,2000,0);vacate(p,"left");m=c.money;const D5=S.pending.mo.dmg;choose(2);ok("wrecked: keep deposit, cover the rest",c.money===m-Math.max(D5,2000),c.money-m);
+// lawsuit odds favor fair claims
+ok("fair claim wins about 95%",Math.abs(suitOdds(1000,1000)-.95)<1e-9);
+ok("asking less is even safer",suitOdds(500,1000)>.95);
+ok("odds fall as the claim grows",suitOdds(1500,1000)<suitOdds(1000,1000)&&suitOdds(3000,1000)<suitOdds(1500,1000)&&suitOdds(10000,1000)<=.03,[suitOdds(1500,1000),suitOdds(3000,1000),suitOdds(10000,1000)]);
+p=setup(20,2000,0);vacate(p,"left");pd=S.pending;
+ok("wrecked rows have a consequence line",pd.choices.every(x=>x.sub)&&/95% chance to win/.test(pd.choices[0].sub),pd.choices[0].sub);
+ok("second option is a custom claim",pd.choices[1].custom===true);
+const D6=pd.mo.dmg;pd.mo.claim=D6*2;m=c.money;rnd=()=>.55;choose(1);ok("custom claim at 2x wins below 60%",c.money-m===-D6+D6*2,c.money-m);
+p=setup(20,2000,0);vacate(p,"left");const D7=S.pending.mo.dmg;S.pending.mo.claim=D7*2;m=c.money;rnd=()=>.65;choose(1);ok("custom claim at 2x loses above 60%",c.money===m-D7-2000-suitFee(D7*2),c.money-m);
+p=setup(20,2000,0);vacate(p,"left");const D8=S.pending.mo.dmg;S.pending.mo.claim=D8*1000;m=c.money;rnd=()=>.02;choose(1);ok("absurd claims are capped at 10x",c.money-m===-D8+D8*10,c.money-m);
 // queue
 p=setup(90,0,.9);const p2=JSON.parse(JSON.stringify(p));p2.addr="10 Test St";c.props.push(p2);vacate(c.props[0],"left");vacate(c.props[1],"left");
 ok("second move-out waits in the queue",S.pending&&S.pq.length===1);choose(0);ok("queue advances",S.pending&&S.pending.mo.addr==="10 Test St"&&S.pq.length===0);choose(0);ok("queue empties",!S.pending);

@@ -78,6 +78,41 @@ extension Game {
         let x = rnd()
         return x < pWreck ? "wrecked" : x < pWreck + (t.sat >= 70 ? 0.2 : 0.4) ? "minor" : "clean"
     }
+    // Lawsuit odds: claim what the repairs cost and you almost always win. Ask for a bit more and the odds dip a little; ask for an absurd amount and you'll probably lose.
+    static let suitPts: [(Double, Double)] = [(0, 0.97), (1, 0.95), (1.25, 0.9), (1.5, 0.8), (2, 0.6), (3, 0.3), (5, 0.08), (8, 0.03)]
+    public static func suitOdds(_ claim: Int, _ dmg: Int) -> Double {
+        let r = dmg > 0 ? Double(claim) / Double(dmg) : 99
+        for i in 1..<suitPts.count {
+            let (a, pa) = suitPts[i - 1], (b, pb) = suitPts[i]
+            if r <= b { return pa + (pb - pa) * (r - a) / (b - a) }
+        }
+        return suitPts[suitPts.count - 1].1
+    }
+    public static func suitFee(_ x: Int) -> Int { max(Pr.px(500), jsRound(Double(x) * 0.12)) }
+    public static func suitRange(_ dmg: Int) -> (lo: Int, hi: Int) { (max(Pr.px(100), jsRound(Double(dmg) * 0.1)), dmg * 10) }
+    public static func clampClaim(_ v: Int, _ dmg: Int) -> Int { let r = suitRange(dmg); return max(r.lo, min(r.hi, v)) }
+    public static func suitLine(_ claim: Int, _ dmg: Int, _ dep: Int) -> String {
+        "\(jsRound(suitOdds(claim, dmg) * 100))% chance to win. Lose and you pay \(Fmt.money(suitFee(claim))) in fees\(dep > 0 ? " and return the deposit" : "")."
+    }
+    func moveOutChoices(_ m: MoveOut) -> [PChoice] {
+        let dmg = m.dmg, dep = m.dep, n = m.first
+        var L: [(String, String, Bool)] = []
+        if m.lvl == "clean" {
+            L = dep > 0 ? [("Return the full deposit", "\(n) gets back all \(Fmt.money(dep)). Good for karma.", false), ("Keep the deposit anyway", "Against the law. They will almost certainly sue you, and win.", false)]
+                : [("Wish them well", "Nothing is owed either way.", false)]
+        } else if m.lvl == "minor" {
+            L = dep > 0 ? [("Charge the repairs to the deposit", dmg >= dep ? "You keep the whole \(Fmt.money(dep)) and pay the other \(Fmt.money(dmg - dep)) yourself." : "You keep \(Fmt.money(dmg)) and return the other \(Fmt.money(dep - dmg)).", false),
+                           ("Return the full deposit and pay for repairs", "You pay \(Fmt.money(dep + dmg)) in total. Good for karma.", false),
+                           ("Keep the whole deposit", "Half the time they let it go. Otherwise they sue and you pay legal fees.", false)]
+                : [("Pay for the repairs yourself", "You pay \(Fmt.money(dmg)).", false), ("Bill \(n) for the repairs", "They might pay. If they refuse, you cover it.", false)]
+        } else {
+            L = [("Sue for \(Fmt.money(dmg)) (repairs)", Game.suitLine(dmg, dmg, dep), false),
+                 ("Sue for a custom amount", "You pick the amount. Bigger claims have lower odds.", true),
+                 (dep > 0 ? "Keep the deposit and cover the rest" : "Pay the repairs yourself", dep > 0 ? (dmg > dep ? "You keep the deposit and pay \(Fmt.money(dmg - dep)) more." : "You keep \(Fmt.money(dmg)) and return \(Fmt.money(dep - dmg)).") : "You pay \(Fmt.money(dmg)).", false),
+                 ("Let it go and pay for the damages", "You return the deposit and pay \(Fmt.money(dmg)). Good karma.", false)]
+        }
+        return L.enumerated().map { var c = PChoice(id: $0.offset, text: $0.element.0, ok: true); c.sub = $0.element.1; if $0.element.2 { c.custom = true }; return c }
+    }
     func vacate(_ i: Int, _ why: String) {
         guard i < c.props.count, let t = c.props[i].tn else { return }
         let p = c.props[i], lvl = moveOutLevel(t, why), pre = p.cond ?? 60, dep = t.depHeld
@@ -97,21 +132,18 @@ extension Game {
             : lvl == "minor" ? "\(head)\n\nThey left a few things broken: \(joinList(items)). Repairs will cost about \(Fmt.money(dmg))."
             : "\(head)\n\nThe place is wrecked and unlivable. The repairs will cost about \(Fmt.money(dmg))."
         var rows = [["Security Deposit", dep > 0 ? Fmt.money(dep) : "None"]]; if dmg > 0 { rows.append(["Repair Cost", Fmt.money(dmg)]) }
-        var cs: [String] = []
         let n = t.p.first
-        if lvl == "clean" { cs = dep > 0 ? ["Return the full deposit", "Keep the deposit anyway"] : ["Wish them well"] }
-        else if lvl == "minor" { cs = dep > 0 ? ["Charge the repairs to the deposit", "Return the full deposit and pay for repairs", "Keep the whole deposit"] : ["Pay for the repairs yourself", "Bill \(n) for the repairs"] }
-        else { cs = ["Sue for \(Fmt.money(dmg)) (repairs)", "Sue for \(Fmt.money(dmg + t.rent * 3)) (plus rent)", dep > 0 ? "Keep the deposit and cover the rest" : "Pay the repairs yourself", "Let it go and pay for the damages"] }
-        var pd = Pending(kind: "moveout", id: "moveout", title: "Tenant Moved Out", cat: "Landlord", text: text, choices: cs.enumerated().map { PChoice(id: $0.offset, text: $0.element, ok: true) })
+        let mo = MoveOut(lvl: lvl, dmg: dmg, dep: dep, pre: pre, rent: t.rent, first: n, addr: addr, items: items)
+        var pd = Pending(kind: "moveout", id: "moveout", title: "Tenant Moved Out", cat: "Landlord", text: text, choices: moveOutChoices(mo))
         pd.rows = rows; pd.who = full; pd.whoRel = "Tenant"
-        pd.mo = MoveOut(lvl: lvl, dmg: dmg, dep: dep, pre: pre, rent: t.rent, first: n, addr: addr, items: items)
+        pd.mo = mo
         if s.pending != nil { s.pq = (s.pq ?? []) + [pd] } else { s.pending = pd }
     }
     func resolveMoveOut(_ pd: Pending, _ k: Int) {
         guard let m = pd.mo else { return }
-        let pi = c.props.firstIndex { $0.addr == m.addr }, n = m.first, dmg = m.dmg, dep = m.dep, rent = m.rent, before = c
+        let pi = c.props.firstIndex { $0.addr == m.addr }, n = m.first, dmg = m.dmg, dep = m.dep, before = c
         func repair() { if let pi, let cd = c.props[pi].cond { c.props[pi].cond = max(cd, min(100, m.pre - ri(0, 4))) } }
-        func fee(_ x: Int) -> Int { max(Pr.px(500), jsRound(Double(x) * 0.12)) }
+        func fee(_ x: Int) -> Int { Game.suitFee(x) }
         var t = ""
         if m.lvl == "clean" {
             if dep == 0 || k == 0 {
@@ -148,7 +180,7 @@ extension Game {
             }
         } else {
             if k == 0 || k == 1 {
-                let claim = k == 0 ? dmg : dmg + rent * 3, win = ch(k == 0 ? 0.5 : 0.25)
+                let claim = k == 0 ? dmg : Game.clampClaim(m.claim ?? dmg, dmg), win = ch(Game.suitOdds(claim, dmg))
                 repair(); c.money -= dmg
                 if win { c.money += claim; add("mood", 4); t = "You sued \(n) for \(Fmt.money(claim)) and won. You kept the \(Fmt.money(dep)) deposit too, and the repairs cost you \(Fmt.money(dmg))." }
                 else {
