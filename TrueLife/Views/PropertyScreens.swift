@@ -126,12 +126,7 @@ struct UpgradePopup: View {
                     }.padding(.horizontal, 22)
                 }.scrollBounceBehavior(.basedOnSize)
             }
-            .overlay(alignment: .topLeading) {
-                Button { store.upgradeFor = nil } label: {
-                    Image(systemName: "xmark").font(.system(size: 16, weight: .black)).foregroundStyle(Theme.ember)
-                        .frame(width: 40, height: 40).background(.white, in: Circle()).shadow(radius: 4)
-                }.buttonStyle(.plain).padding(.leading, 26).padding(.top, -6)
-            }
+            .environment(\.popupClose, { store.upgradeFor = nil })
             .onAppear { pick = q.list.first?.id ?? "" }
         }
     }

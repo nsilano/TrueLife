@@ -73,12 +73,7 @@ struct LoanPopup: View {
                 }.padding(.horizontal, 22)
             }.scrollBounceBehavior(.basedOnSize)
         }
-        .overlay(alignment: .topLeading) {
-            Button { store.loanDraft = nil } label: {
-                Image(systemName: "xmark").font(.system(size: 16, weight: .black)).foregroundStyle(Theme.ember)
-                    .frame(width: 40, height: 40).background(.white, in: Circle()).shadow(radius: 4)
-            }.buttonStyle(.plain).padding(.leading, 26).padding(.top, -6)
-        }
+        .environment(\.popupClose, { store.loanDraft = nil })
         .onAppear { amt = String(draft.amt); yrs = String(draft.yrs) }
     }
 }

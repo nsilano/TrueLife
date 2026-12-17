@@ -145,7 +145,17 @@ struct Page<Content: View>: View {
 
 // MARK: - Popup (matches the reference: orange border, banner, blue buttons)
 
+private struct PopupCloseKey: EnvironmentKey { static let defaultValue: (() -> Void)? = nil }
+private struct PopupCloseLabelKey: EnvironmentKey { static let defaultValue = "Never mind" }
+extension EnvironmentValues {
+    /// Popups have no website-style X: when set, PopupBox shows this as a "Never mind" button at the bottom.
+    var popupClose: (() -> Void)? { get { self[PopupCloseKey.self] } set { self[PopupCloseKey.self] = newValue } }
+    var popupCloseLabel: String { get { self[PopupCloseLabelKey.self] } set { self[PopupCloseLabelKey.self] = newValue } }
+}
+
 struct PopupBox<Inner: View>: View {
+    @Environment(\.popupClose) private var popupClose
+    @Environment(\.popupCloseLabel) private var popupCloseLabel
     var border: Color = Theme.ember
     var banner: String? = nil
     var bannerName: String? = nil
@@ -170,6 +180,7 @@ struct PopupBox<Inner: View>: View {
                 Text(title).font(Theme.font(18, .bold)).foregroundStyle(Theme.sky).multilineTextAlignment(.center)
             }.padding(.horizontal, 14).padding(.top, banner == nil ? 24 : 2)
             content()
+            if let popupClose { BlueButton(text: popupCloseLabel, action: popupClose).padding(.horizontal, 28) }
         }
         .padding(.bottom, 16)
         .frame(maxWidth: 320)

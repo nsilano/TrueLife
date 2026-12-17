@@ -30,14 +30,8 @@ struct RacePopup: View {
                 }.padding(.horizontal, 22)
             }.scrollBounceBehavior(.basedOnSize)
         }
-        .overlay(alignment: .topLeading) {
-            if rc.stage == "gate" || rc.stage == "bet" {
-                Button { store.casinoDo { store.game.raceLeave() } } label: {
-                    Image(systemName: "xmark").font(.system(size: 16, weight: .black)).foregroundStyle(Theme.ember)
-                        .frame(width: 40, height: 40).background(.white, in: Circle()).shadow(radius: 4)
-                }.buttonStyle(.plain).padding(.leading, 26).padding(.top, -6)
-            }
-        }
+        .environment(\.popupClose, (rc.stage == "gate" || rc.stage == "bet") ? Optional<() -> Void>({ store.casinoDo { store.game.raceLeave() } }) : nil)
+        .environment(\.popupCloseLabel, "Leave")
     }
 
     private func infoRow(_ k: String, _ v: String) -> some View {

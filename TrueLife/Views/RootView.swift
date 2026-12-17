@@ -208,12 +208,7 @@ struct BuyPopup: View {
                 }
             }.scrollBounceBehavior(.basedOnSize)
         }
-        .overlay(alignment: .topLeading) {
-            if !info.noClose { Button { store.buy = nil } label: {
-                Image(systemName: "xmark").font(.system(size: 16, weight: .black)).foregroundStyle(Theme.ember)
-                    .frame(width: 40, height: 40).background(.white, in: Circle()).shadow(radius: 4)
-            }.buttonStyle(.plain).padding(.leading, 44).padding(.top, 6) }
-        }
+        .environment(\.popupClose, (!info.noClose) ? Optional<() -> Void>({ store.buy = nil }) : nil)
     }
 }
 
@@ -245,12 +240,7 @@ struct ProposePopup: View {
                 }.padding(.horizontal, 22)
             }.scrollBounceBehavior(.basedOnSize)
         }
-        .overlay(alignment: .topLeading) {
-            Button { store.proposeFor = nil } label: {
-                Image(systemName: "xmark").font(.system(size: 16, weight: .black)).foregroundStyle(Theme.ember)
-                    .frame(width: 40, height: 40).background(.white, in: Circle()).shadow(radius: 4)
-            }.buttonStyle(.plain).padding(.leading, 44).padding(.top, 6)
-        }
+        .environment(\.popupClose, { store.proposeFor = nil })
         .onAppear { ring = g.proposalRings()[0].idx; venue = g.venues().first?.id ?? "" }
     }
 }
@@ -274,13 +264,7 @@ struct ExamPopup: View {
                 }
             }.scrollBounceBehavior(.basedOnSize)
         }
-        .overlay(alignment: .topLeading) {
-            Button { store.exam = nil } label: {
-                Image(systemName: "xmark").font(.system(size: 16, weight: .black)).foregroundStyle(Theme.ember)
-                    .frame(width: 40, height: 40).background(.white, in: Circle()).shadow(radius: 4)
-            }.buttonStyle(.plain).padding(.leading, 44).padding(.top, 6)
-        }
-    }
+        .environment(\.popupClose, { store.exam = nil })
 }
 
 /// Casino table: blackjack, craps, roulette and slots played hand by hand.
@@ -353,14 +337,8 @@ struct CasinoPopup: View {
                 }
             }.scrollBounceBehavior(.basedOnSize)
         }
-        .overlay(alignment: .topLeading) {
-            if !playing {
-                Button { store.casinoDo { g.casinoLeave() } } label: {
-                    Image(systemName: "xmark").font(.system(size: 16, weight: .black)).foregroundStyle(Theme.ember)
-                        .frame(width: 40, height: 40).background(.white, in: Circle()).shadow(radius: 4)
-                }.buttonStyle(.plain).padding(.leading, 44).padding(.top, 6)
-            }
-        }
+        .environment(\.popupClose, (!playing) ? Optional<() -> Void>({ store.casinoDo { g.casinoLeave() } }) : nil)
+        .environment(\.popupCloseLabel, "Leave")
     }
 
     @ViewBuilder private var table: some View {

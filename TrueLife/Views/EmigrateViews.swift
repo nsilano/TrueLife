@@ -23,12 +23,7 @@ struct EmigratePopup: View {
                 BlueButton(text: "Apply · $15,000", enabled: ok) { go() }
             }.padding(.horizontal, 22)
         }
-        .overlay(alignment: .topLeading) {
-            Button { store.emigrateOpen = false } label: {
-                Image(systemName: "xmark").font(.system(size: 16, weight: .black)).foregroundStyle(Theme.ember)
-                    .frame(width: 40, height: 40).background(.white, in: Circle()).shadow(radius: 4)
-            }.buttonStyle(.plain).padding(.leading, 26).padding(.top, -6)
-        }
+        .environment(\.popupClose, { store.emigrateOpen = false })
         .onAppear { if country.isEmpty { country = list.first ?? "" } }
     }
 
@@ -56,12 +51,7 @@ struct RelocatePopup: View {
                 BlueButton(text: "Move · $3,000") { let k = city; store.relocateOpen = false; store.run { store.game.moveCity(k) } }
             }.padding(.horizontal, 22)
         }
-        .overlay(alignment: .topLeading) {
-            Button { store.relocateOpen = false } label: {
-                Image(systemName: "xmark").font(.system(size: 16, weight: .black)).foregroundStyle(Theme.ember)
-                    .frame(width: 40, height: 40).background(.white, in: Circle()).shadow(radius: 4)
-            }.buttonStyle(.plain).padding(.leading, 26).padding(.top, -6)
-        }
+        .environment(\.popupClose, { store.relocateOpen = false })
         .onAppear { if city.isEmpty { city = list.first ?? "" } }
     }
 }
@@ -88,12 +78,7 @@ struct TripPopup: View {
                 BlueButton(text: "Book it") { let a = "\(kind)|\(opt)|\(tier)"; store.tripKind = nil; store.run { store.game.runActivity("vacation", a) } }
             }.padding(.horizontal, 22)
         }
-        .overlay(alignment: .topLeading) {
-            Button { store.tripKind = nil } label: {
-                Image(systemName: "xmark").font(.system(size: 16, weight: .black)).foregroundStyle(Theme.ember)
-                    .frame(width: 40, height: 40).background(.white, in: Circle()).shadow(radius: 4)
-            }.buttonStyle(.plain).padding(.leading, 26).padding(.top, -6)
-        }
+        .environment(\.popupClose, { store.tripKind = nil })
         .onAppear {
             if opt.isEmpty { opt = o1.first?.0 ?? "" }
             if tier.isEmpty { tier = o2.count > 1 ? o2[1].0 : (o2.first?.0 ?? "") }
