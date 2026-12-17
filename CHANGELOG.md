@@ -2,7 +2,11 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – Assets "Go Shopping…" opens the real shopping screen (web)
+## [Unreleased] – 99 new icons placed across the menus (web + Swift)
+- **New art:** all 99 icons from the supplied sprite sheets were sliced, cleaned and added (`web/assets/icons`, `TrueLife/Resources/Icons`).
+- **Where they went:** top-level menus (Salon & Spa, Martial Arts, Pray, Zoo Trip, Licenses, Buy a car, Fight, Coast Guard); each license (driver, boat, law, medical, pilot); all 12 crimes; the 9 martial arts styles; the 9 salon services; hobbies, movie genres, alternative doctors, fertility, all plastic surgeries, casino games, pets, accessories and shopping rows; and the 10 job listings (surgeon, judge, data analyst, elevator mechanic, loan officer, student teacher, sales rep, reporter, administrative assistant, receptionist). New per-row tables `ROW_ART`, `CRIME_ART`, `LIC_ART`, `JOB_ART` in `art_fn.js`, mirrored in `Art.swift`; the Swift rows pass them through. `art_unique` test still passes (no two menus share an icon). `ICONS_NEEDED.md` updated.
+
+## v48 – Assets "Go Shopping…" opens the real shopping screen (web)
 - The **Go Shopping…** button on the Assets screen opened the old general "Westgate Mall" item list (new wardrobe, gadget, etc.). It now opens the main Shopping screen with the car dealers, jewelers, music stores, real estate brokers and more. The mall is still reachable from inside Shopping under General Stores. Swift already routed to the main screen.
 
 ## v47 – Culturally matched random names, one-screen New Life menu (web + Swift)

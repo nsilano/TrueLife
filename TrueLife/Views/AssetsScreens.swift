@@ -158,7 +158,7 @@ struct FleetCarsScreen: View {
                 ForEach(Array((c.parked ?? []).enumerated()), id: \.offset) { (i, k) in
                     NavigationLink(value: Route.parked(i)) { Row(icon: "car", art: Art.car(k), title: k.name, sub: "Worth \(Fmt.money(k.value)) · \(condText(k.cond))", bar: k.cond, nav: true) }.buttonStyle(.plain)
                 }
-                NavigationLink(value: Route.shopping) { Row(icon: "car", art: "car_blue", title: "Buy another car", sub: "Browse dealers", nav: true) }.buttonStyle(.plain)
+                NavigationLink(value: Route.shopping) { Row(icon: "car", art: "car_key", title: "Buy another car", sub: "Browse dealers", nav: true) }.buttonStyle(.plain)
             }
         }
     }

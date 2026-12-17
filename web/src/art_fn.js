@@ -21,7 +21,7 @@ function listArt(X,L){if(X.kind==="car")return carArt(L);if(X.kind==="home")retu
 const STORE_ART={car_lo1:"car_blue",car_lo2:"car_red",car_hi1:"car_black",car_hi2:"sport_red",jew_fine:"ring",jew_fake:"necklace",music:"guitar_acoustic",re_std:"house_garage",re_lux:"mansion",air:"plane_prop",heli:"helicopter",boat:"sailboat"};
 // One picture per menu: no two menus share an icon (test/art.js checks it). Keys are "g:" group, "a:" activity, "s:" screen item,
 // "sec:" career sector, "prog:" school program, "trip:" trip type, "mil:" military branch, or a plain menu title.
-const MENU_ART={"g:martial":"medal",
+const MENU_ART={"g:martial":"martial_arts","g:salon":"salon_spa","a:pray":"praying_hands","a:zoo":"zoo_elephant","s:buycar":"car_key","Fight":"boxing_gloves","mil:coast_guard":"coast_guard",
  "g:mindbody":"heartbeat","a:gym":"dumbbell","a:run":"sneaker","a:study":"books","a:rest":"sleeping",
  "g:vacation":"beach_chair","trip:cruise":"cruise_ship","trip:fantasy":"island","trip:vacation":"plane_white",
  "g:outdoor":"mountains","g:night":"wine","a:goOut":"beer","a:party":"party_popper","a:concert":"microphone","g:hobbies":"guitar_folk",
@@ -29,7 +29,7 @@ const MENU_ART={"g:martial":"medal",
  "g:altdoc":"sprout","g:fertility":"baby","a:adopt":"parent_child","g:movies":"popcorn","g:accessories":"watch_gold","g:will":"contract",
  "g:surgery":"bandage","g:rehab":"pills","g:gamble":"slot_machine","a:lottery":"dice","a:track":"horse","g:pets":"dog","g:shopping":"cart",
  "a:surrender":"handcuffs","a:volunteer":"heart_red","a:sweepstakes":"gift_wrapped",
- "s:licenses":"id_card","s:lifestyle":"groceries","s:social":"phone","s:crime":"balaclava","s:loans":"credit_card","s:relocate":"map_pin","s:emigrate":"passport",
+ "s:licenses":"license_card","s:lifestyle":"groceries","s:social":"phone","s:crime":"balaclava","s:loans":"credit_card","s:relocate":"map_pin","s:emigrate":"passport",
  "Fast-Track Degree":"certificate","Education":"gradcap_black","Freelance Gigs":"headset","Job Recruiter":"resume","Jobs":"briefcase","Part-Time Jobs":"clock","Military":"helmet",
  "Special Careers":"star","Retire":"palm","Co-Workers":"friends","Hours":"calendar","Human Resources":"warning",
  "sec:starter":"box","sec:retail":"shop","sec:trades":"hardhat","sec:office":"clipboard","sec:finance":"growth_green","sec:tech":"laptop_code","sec:medical":"medic_badge",
@@ -38,4 +38,21 @@ const MENU_ART={"g:martial":"medal",
  "prog:nursing":"hospital_bed","prog:vet":"paw_brown","prog:trade":"gear","prog:bootcamp":"laptop","prog:culinary":"chef_hat","prog:academy":"police_car","prog:pharmacy":"flask",
  "mil:army":"tank","mil:navy":"warship","mil:air_force":"jet_fighter","mil:marines":"marines_helmet","mil:officer":"medal_gold",
  "Finances":"wallet","Investments":"stocks_up","Properties":"house_red_roof","Belongings":"suitcase","Westgate Mall":"mall","Go Shopping":"bag_pink"};
+// Per-row pictures inside a submenu: key is "<activity id>|<row key>". Every row has its own icon.
+const ROW_ART={
+ "martial|boxing":"ma_boxing","martial|jiujitsu":"ma_jiu_jitsu","martial|judo":"ma_judo","martial|karate":"ma_karate","martial|kravmaga":"ma_krav_maga","martial|kungfu":"ma_kung_fu","martial|muaythai":"ma_muay_thai","martial|taekwondo":"ma_taekwondo","martial|wrestling":"ma_wrestling",
+ "salon|cut":"salon_barber","salon|dye":"salon_dye","salon|facial":"salon_facial","salon|massage":"salon_massage","salon|nails":"salon_nails","salon|shave":"salon_shave","salon|tan":"salon_tanning","salon|wax":"salon_waxing","salon|spa":"salon_spa_day",
+ "movies|comedy":"movie_comedy","movies|documentary":"movie_documentary","movies|drama":"movie_drama","movies|horror":"movie_horror","movies|romance":"movie_romance","movies|action":"movie_action","movies|scifi":"movie_scifi",
+ "hobby|music":"hobby_music","hobby|art":"hobby_painting","hobby|coding":"hobby_coding","hobby|cooking":"hobby_cooking","hobby|sports":"hobby_sports","hobby|writing":"hobby_writing",
+ "altdoc|acu":"alt_acupuncture","altdoc|chiro":"alt_chiropractor","altdoc|colon":"alt_colon","altdoc|homeo":"alt_homeopathy",
+ "fertility|ivf":"fert_ivf","fertility|surrogate":"fert_surrogate","fertility|treat":"fert_treatment",
+ "plastic|nose":"surg_nose","plastic|face":"surg_facelift","plastic|wrinkle":"surg_wrinkle","plastic|eyelid":"surg_eyelid","plastic|lipo":"surg_lipo","plastic|tuck":"surg_tummy","plastic|body":"surg_body","plastic|hair":"surg_hair","plastic|teeth":"surg_veneers","plastic|affirm":"surg_affirmation",
+ "gamble|blackjack":"game_blackjack","gamble|craps":"dice","gamble|fights":"game_fight_bet","gamble|highlow":"game_high_low","gamble|keno":"game_keno","gamble|roulette":"game_roulette","gamble|slots":"slot_machine","gamble|sports":"game_sports_bet","gamble|holdem":"playing_cards","gamble|shuffle":"game_shuffle",
+ "pets|dog":"dog","pets|cat":"cat","pets|rabbit":"pet_rabbit","pets|parrot":"pet_parrot","pets|hamster":"hamster",
+ "accs|watch":"watch_black","accs|shades":"acc_sunglasses","accs|bag":"bag_red","accs|hat":"acc_hat","accs|chain":"chain",
+ "shop|clothes":"shop_wardrobe","shop|tech":"shop_gadget","shop|jewelry":"necklace","shop|furniture":"shop_furniture","shop|art":"shop_artwork",
+ "outdoor|hike":"hiking_boot","outdoor|camp":"tent","outdoor|fish":"fishing_rod","rehab|nicotine":"cigarette"};
+const CRIME_ART={shoplift:"shoplift",pickpocket:"pickpocket",burglary:"burglar",cartheft:"car_theft",scam:"scam",bank:"bank_robbery",porch:"porch_pirate",mischief:"mischief",hack:"hack",embezzle:"embezzle",hitman:"hitman",murder:"murder"};
+const LIC_ART={driver:"license_driver",boat:"license_boat",law:"license_law",medical:"license_medical",pilot:"license_pilot"};
+const JOB_ART={surgeon:"job_surgeon",judge:"job_judge",data_analyst:"job_data_analyst",elevator_tech:"job_elevator_mech",banker:"job_loan_officer",teacher:"job_student_teacher",sales_rep:"job_sales_rep",reporter:"job_reporter",admin:"job_admin_assistant",receptionist:"job_receptionist"};
 const menuArt=o=>o.art||MENU_ART[o.key||""]||MENU_ART[o.title]||null;

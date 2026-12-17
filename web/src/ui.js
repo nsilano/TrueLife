@@ -209,7 +209,7 @@ function workScreen(){const c=C();let h="";
  h+=workMenu();
  return{title:"Occupation",html:h}}
 function reqList(L){return`<div class="reqs">${L.map(r=>`<div class="rq ${r.ok?"ok":r.soft?"soft":"no"}"><i>${r.ok?"✓":r.soft?"~":"✗"}</i><span>${esc(r.t)}</span></div>`).join("")}</div>`}
-function jobRow(j){return li({a:"apply",x:j.id,icon:j.partTime?"clock":SECTORS[j.sector].icon,title:j.titles[0],t2:`(${EMP_LABEL[j.emp]||"Company"})`,sub:money(j.salary)})}
+function jobRow(j){return li({a:"apply",x:j.id,art:JOB_ART[j.id],icon:j.partTime?"clock":SECTORS[j.sector].icon,title:j.titles[0],t2:`(${EMP_LABEL[j.emp]||"Company"})`,sub:money(j.salary)})}
 const bySalary=L=>L.slice().sort((a,b)=>b.salary-a.salary);
 function jobsScreen(){const js=listings();
  return{title:"Jobs",html:sec("Open positions")+(js.length?js.map(jobRow).join(""):card(null,`<div class="muted">No openings right now. Check back next year.</div>`))
@@ -274,7 +274,7 @@ function buycarScreen(){const c=C();
 function belongingsScreen(){const c=C();
  return{title:"Belongings",html:c.items.length?c.items.map((it,i)=>li({a:"sellitem",x:i,icon:"bag",art:/wardrobe|cloth/i.test(it.name)?"shirt_blue":/gadget|tech|laptop|phone/i.test(it.name)?"laptop":/jewel|ring|watch|chain|necklace|tiara/i.test(it.name)?itemArt("jewel",it.name):/guitar|piano|keyboard|ukulele/i.test(it.name)?itemArt("instr",it.name):null,title:it.name,sub:`Worth about ${money(itemValue(it))} · tap to sell`})).join(""):card(null,`<div class="muted">You don't own anything notable. Try some shopping.</div>`)+li({a:"go",x:"shopping",nav:true,icon:"bag",title:"Go Shopping"})}}
 function licensesScreen(){const c=C();
- const rowL=(k,owned,sub,act,label)=>li({a:owned?"noop":act?"do":"noop",x:act||"",icon:k==="boat"?"vehicle":k==="pilot"?"plane":k==="law"?"scale":k==="medical"?"cross":"car",title:LICENSES[k].name,sub:owned?"You have this license":sub,tag:owned?"Owned":null,end:owned?"✓":"•••",off:!owned&&!act});
+ const rowL=(k,owned,sub,act,label)=>li({a:owned?"noop":act?"do":"noop",x:act||"",art:LIC_ART[k],icon:k==="boat"?"vehicle":k==="pilot"?"plane":k==="law"?"scale":k==="medical"?"cross":"car",title:LICENSES[k].name,sub:owned?"You have this license":sub,tag:owned?"Owned":null,end:owned?"✓":"•••",off:!owned&&!act});
  return{title:"Licenses",html:rowL("driver",c.license,c.age<driveAge()?`You must be ${driveAge()} in ${c.country}`:"$50 · driving test",c.age>=driveAge()?"license":null)
   +rowL("boat",!!c.lic.boat,c.age<16?"You must be 16":"$100 · boating test",c.age>=16?"boating":null)
   +rowL("law",!!c.lic.law,hasDeg("jd")?"$1,000 · take the bar exam":"Needs a law degree first",hasDeg("jd")?"bar":null)
@@ -324,11 +324,11 @@ function groupScreen(id){const c=C(),G=GRPS[id];if(!G)return{title:"Activities",
    for(const[k,t,s]of rows){
     if(A.trip){h+=li({a:"tripopen",x:k,key:"trip:"+k,icon:TRIPS[k].icon,title:t,sub:s,nav:true});continue}
     if(A.bets&&GAMES[k]&&GAMES[k].prem&&!ui._ph){ui._ph=1;h+=sec("Premium Casino Games")}
-    if(A.bets&&k==="fights"){h+=li({a:"noop",off:true,icon:A.icon,title:t,sub:"Locked · coming soon",end:"🔒"});continue}
-    if(A.bets&&GAMES[k]&&GAMES[k].table){h+=li({a:"casino",x:k,icon:A.icon,title:t,sub:"Take a seat at the table",tag:energyTag(A.e),nav:true});continue}
-    if(A.bets){h+=li({a:"menu",x:k,icon:A.icon,title:t,sub:s,tag:energyTag(A.e)});if(ui.menu===k)h+=card(null,chips([["100","$100"],["1000","$1,000"],["10000","$10,000"],["all","Everything"]].map(([v,l])=>[`${A.id}|${k}|${v}`,l]),"bet")+ghost("cancel",null,"Cancel"));continue}
+    if(A.bets&&k==="fights"){h+=li({a:"noop",off:true,art:ROW_ART["gamble|fights"],icon:A.icon,title:t,sub:"Locked · coming soon",end:"🔒"});continue}
+    if(A.bets&&GAMES[k]&&GAMES[k].table){h+=li({a:"casino",x:k,art:ROW_ART["gamble|"+k],icon:A.icon,title:t,sub:"Take a seat at the table",tag:energyTag(A.e),nav:true});continue}
+    if(A.bets){h+=li({a:"menu",x:k,art:ROW_ART["gamble|"+k],icon:A.icon,title:t,sub:s,tag:energyTag(A.e)});if(ui.menu===k)h+=card(null,chips([["100","$100"],["1000","$1,000"],["10000","$10,000"],["all","Everything"]].map(([v,l])=>[`${A.id}|${k}|${v}`,l]),"bet")+ghost("cancel",null,"Cancel"));continue}
     const bar=id==="hobbies"?c.skills[k]:null;
-    h+=li({a:"do",x:`${A.id}|${k}`,noart:1,icon:A.icon,title:t,sub:bar!=null?"Tap to practice":s,bar,tag:energyTag(A.e),off:c.age<A.min})}}
+    const ra=ROW_ART[A.id+"|"+k];h+=li({a:"do",x:`${A.id}|${k}`,art:ra,noart:ra?0:1,icon:A.icon,title:t,sub:bar!=null?"Tap to practice":s,bar,tag:energyTag(A.e),off:c.age<A.min})}}
   else h+=li({a:"do",x:A.id,key:"a:"+A.id,icon:A.icon,title:A.t(c.age),sub:c.age<A.min?`Age ${A.min}+`:A.s(c.age),tag:energyTag(A.e),off:c.age<A.min})}
  return{title:G.t,html:h}}
 function lifestyleScreen(){const c=C(),h=c.habits;
@@ -342,7 +342,7 @@ function lifestyleScreen(){const c=C(),h=c.habits;
 function crimeScreen(){const c=C();let s="";
  if(c.fugitive)s+=li({a:"surrender",icon:"lock",title:"Turn Yourself In",sub:"Stop running. You'll serve a shorter sentence.",tint:"y"});
  s+=card(null,`<div class="muted">Crime pays until it doesn't. Smarts help you avoid getting caught; a record makes the police look harder. Getting caught can mean fines, a trial and prison.</div>`);
- s+=CRIMES.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(K=>{const young=c.age<K.minAge,nojob=K.needJob&&!c.job;return li({a:"crime",x:K.id,icon:"mask2",title:K.name,sub:young?`Age ${K.minAge}+`:nojob?"You need a job":K.needJob?"Steal from your employer":K.take[1]?`Take ${money(K.take[0])}–${money(K.take[1])}`+(K.years[1]?` · up to ${K.years[1]} yrs`:" · fines"):K.years[1]?`Up to ${K.years[1]} yrs`:"Harmless fun, mostly",tag:energyTag(K.years[1]>=4?20:10),tint:"y",off:young||nojob})}).join("");
+ s+=CRIMES.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(K=>{const young=c.age<K.minAge,nojob=K.needJob&&!c.job;return li({a:"crime",x:K.id,art:CRIME_ART[K.id],icon:"mask2",title:K.name,sub:young?`Age ${K.minAge}+`:nojob?"You need a job":K.needJob?"Steal from your employer":K.take[1]?`Take ${money(K.take[0])}–${money(K.take[1])}`+(K.years[1]?` · up to ${K.years[1]} yrs`:" · fines"):K.years[1]?`Up to ${K.years[1]} yrs`:"Harmless fun, mostly",tag:energyTag(K.years[1]>=4?20:10),tint:"y",off:young||nojob})}).join("");
  return{title:"Crime",html:s}}
 function relocateScreen(){const c=C();
  return{title:"Relocate",html:c.age<18?card(null,`<div class="muted">You can't move on your own yet.</div>`):card(null,`<div class="muted">Moving costs about $3,000. Friends back home will drift.</div>`+chips(CITIES.filter(x=>x!==c.city).map(x=>[x,x]),"city"))}}

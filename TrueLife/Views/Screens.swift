@@ -132,8 +132,8 @@ struct GroupScreen: View {
                     ForEach(g.optionRows(A), id: \.key) { o in
                         if A.trip { Row(icon: g.T("TRIPS")[o.key]["icon"].string, key: "trip:" + o.key, title: o.title, sub: o.sub, nav: true) { store.tripKind = o.key } } else
                         if A.bets && g.T("GAMES")[o.key]["prem"].int == 1 && g.optionRows(A).first(where: { g.T("GAMES")[$0.key]["prem"].int == 1 })?.key == o.key { SectionTitle("Premium Casino Games") }
-                        if A.bets && o.key == "fights" { lockedRow(A.icon, o.title) } else
-                        { Row(icon: A.icon, key: "-", title: o.title, sub: o.sub, tag: energyTag(A.energy), nav: A.bets) {
+                        if A.bets && o.key == "fights" { lockedRow(A.icon, o.title, art: Art.row["gamble|fights"]) } else
+                        { Row(icon: A.icon, art: Art.row[A.id + "|" + o.key], key: "-", title: o.title, sub: o.sub, tag: energyTag(A.energy), nav: A.bets) {
                             if A.bets && g.T("GAMES")[o.key]["table"].int == 1 { store.casinoOpen(o.key) } else if A.bets { game = o.key } else { store.run { store.game.runActivity(A.id, o.key) } }
                         } }
                     }
@@ -160,15 +160,15 @@ struct LicensesScreen: View {
         let _ = store.rev
         let c = store.c, g = store.game
         Page(title: "Licenses") {
-            licRow("Driver's License", c.age < g.driveAge ? "You must be \(g.driveAge) in \(c.country)" : "Driving test · $50", c.license, "car", "license")
-            licRow("Boating License", "Boating test · $100", c.lic["boat"] == true, "vehicle", "boating")
-            if g.hasDeg("jd") { licRow("Law License", "Pass the bar exam · $1,000", c.lic["law"] == true, "scale", "bar") }
-            licRow("Pilot's License", "Flight test · $12,000", c.lic["pilot"] == true, "plane", "pilot")
-            if c.lic["medical"] == true { Row(icon: "cross", title: "Medical License", sub: "Earned", tag: "Held") }
+            licRow("Driver's License", c.age < g.driveAge ? "You must be \(g.driveAge) in \(c.country)" : "Driving test · $50", c.license, "car", "license", "driver")
+            licRow("Boating License", "Boating test · $100", c.lic["boat"] == true, "vehicle", "boating", "boat")
+            if g.hasDeg("jd") { licRow("Law License", "Pass the bar exam · $1,000", c.lic["law"] == true, "scale", "bar", "law") }
+            licRow("Pilot's License", "Flight test · $12,000", c.lic["pilot"] == true, "plane", "pilot", "pilot")
+            if c.lic["medical"] == true { Row(icon: "cross", art: Art.license["medical"], title: "Medical License", sub: "Earned", tag: "Held") }
         }
     }
-    func licRow(_ t: String, _ s: String, _ held: Bool, _ icon: String, _ act: String) -> some View {
-        Row(icon: icon, title: t, sub: held ? "You have this" : s, tag: held ? "Held" : nil) { if !held { store.run { store.game.runActivity(act) } } }
+    func licRow(_ t: String, _ s: String, _ held: Bool, _ icon: String, _ act: String, _ lic: String) -> some View {
+        Row(icon: icon, art: Art.license[lic], title: t, sub: held ? "You have this" : s, tag: held ? "Held" : nil) { if !held { store.run { store.game.runActivity(act) } } }
     }
 }
 
@@ -207,7 +207,7 @@ struct CrimeScreen: View {
                 let young = age < K["minAge"].int, nojob = K["needJob"].bool && store.c.job == nil
                 let take = K["take"].ints, yrs = K["years"].ints
                 let sub = young ? "Age \(K["minAge"].int)+" : nojob ? "You need a job" : K["needJob"].bool ? "Steal from your employer" : take[1] > 0 ? "Take \(Fmt.money(take[0]))–\(Fmt.money(take[1]))" + (yrs[1] > 0 ? " · up to \(yrs[1]) yrs" : " · fines") : yrs[1] > 0 ? "Up to \(yrs[1]) yrs" : "Harmless fun, mostly"
-                Row(icon: "mask", title: K["name"].string, sub: sub, tag: energyTag(yrs[1] >= 4 ? 20 : 10), warn: true, off: young || nojob) { store.run { store.game.crimeAct(K["id"].string) } }
+                Row(icon: "mask", art: Art.crime[K["id"].string], title: K["name"].string, sub: sub, tag: energyTag(yrs[1] >= 4 ? 20 : 10), warn: true, off: young || nojob) { store.run { store.game.crimeAct(K["id"].string) } }
             }
             if store.c.fugitive { Row(icon: "exit", title: "Turn yourself in") { store.run { store.game.surrender() } } }
         }

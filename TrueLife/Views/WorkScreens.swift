@@ -46,7 +46,7 @@ struct JobRow: View {
     var body: some View {
         let g = store.game
         let icon = j.partTime ? "clock" : g.T("SECTORS")[j.sector]["icon"].string
-        Row(icon: icon, title: j.titles[0], title2: "(\(g.T("EMP_LABEL")[j.emp].stringOpt ?? "Company"))", sub: Fmt.money(j.salary)) {
+        Row(icon: icon, art: Art.job[j.id] ?? (j.sector == "military" ? Art.menu["mil:" + j.id] : nil), title: j.titles[0], title2: "(\(g.T("EMP_LABEL")[j.emp].stringOpt ?? "Company"))", sub: Fmt.money(j.salary)) {
             store.run { store.game.applyJob(j.id) }
         }
     }
