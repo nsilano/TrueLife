@@ -104,15 +104,15 @@ function workMenu(){const c=C(),on=!c.retired;
  h+=row(14,{a:"go",x:"ptjobs",nav:true,icon:"clock",title:"Part-Time Jobs",sub:"Browse hourly job listings"},1);
  h+=row(14,{a:"go",x:"special",nav:true,icon:"star",title:"Special Careers",sub:"Fighter and more"},1);
  return h}
-function fieldsScreen(){return{title:"Careers",html:Object.entries(SECTORS).filter(([k])=>careersIn(k).length&&k!=="military").map(([k,v])=>li({a:"go",x:"sector|"+k,nav:true,key:"sec:"+k,icon:v.icon,title:v.name,sub:v.sub})).join("")+pageNote("Tap any job to apply. If you're missing something, they'll tell you.")}}
-function jobsScreen(){const js=listings(false);return{title:"Jobs",html:sec("Full-time openings")+(js.length?bySalary(js).map(jobRow).join(""):card(null,`<div class="muted">No openings right now. Check back next year.</div>`))+pageNote("Tap any job to apply. Applying is free. Rejection is free too.")}}
-function ptjobsScreen(){const js=listings(true);return{title:"Part-Time Jobs",html:(js.length?bySalary(js).map(jobRow).join(""):card(null,`<div class="muted">Nothing hiring right now. Check back next year.</div>`))+pageNote("Part-time jobs pay less but fit around school and other work.")}}
+function fieldsScreen(){return{title:"Careers",html:Object.entries(SECTORS).filter(([k])=>careersIn(k).length&&k!=="military").map(([k,v])=>li({a:"go",x:"sector|"+k,nav:true,key:"sec:"+k,icon:v.icon,title:v.name,sub:v.sub})).join("")}}
+function jobsScreen(){const js=listings(false);return{title:"Jobs",html:sec("Full-time openings")+(js.length?bySalary(js).map(jobRow).join(""):card(null,`<div class="muted">No openings right now. Check back next year.</div>`))}}
+function ptjobsScreen(){const js=listings(true);return{title:"Part-Time Jobs",html:(js.length?bySalary(js).map(jobRow).join(""):card(null,`<div class="muted">Nothing hiring right now. Check back next year.</div>`))}}
 function recruiterScreen(){const c=C();let h="";
  if(!c.yr.rec)return{title:"Job Recruiter",html:card(null,`<div class="big">Let someone else do the searching</div><div class="muted">A recruiter reviews your résumé and finds up to six openings you're actually qualified for, then vouches for you. Fee: ${money(RECRUIT_FEE)} once a year.</div>`)+`<button class="prim" style="margin:0 16px;width:calc(100% - 32px)" data-a="recruit"${c.money<RECRUIT_FEE?" disabled":""}>Hire a recruiter · ${money(RECRUIT_FEE)}</button>`};
  const L=c.yr.rec.map(id=>JOBS.find(j=>j.id===id)).filter(j=>j&&j.id!==c.job?.id);
- return{title:"Job Recruiter",html:sec("Your leads")+(L.length?L.map(jobRow).join(""):card(null,`<div class="muted">Nothing matches yet. Study up and come back next year.</div>`))+pageNote("Your recruiter puts in a good word, so your odds are better on these.")}}
+ return{title:"Job Recruiter",html:sec("Your leads")+(L.length?L.map(jobRow).join(""):card(null,`<div class="muted">Nothing matches yet. Study up and come back next year.</div>`))}}
 const BRANCH={army:["Army","Defend the land","shield"],navy:["Navy","Defend the sea","vehicle"],air_force:["Air Force","Defend the air","plane"],marines:["Marines","Attack the beach","bolt"],coast_guard:["Coast Guard","Defend the homeland","vehicle"],officer:["Officer Commission","Lead from the front (needs a degree)","star"]};
-function militaryScreen(){const c=C();return{title:"Military",html:milJobs().map(j=>{const B=BRANCH[j.id]||[j.titles[0],"Serve","shield"];return li({a:"apply",x:j.id,key:"mil:"+j.id,icon:B[2],title:B[0],sub:B[1],end:moneyShort(j.salary)+"/yr"})}).join("")+pageNote("Service requires a diploma, a clean record and good fitness. Pay rises with rank. It can be dangerous work.")}}
+function militaryScreen(){const c=C();return{title:"Military",html:milJobs().map(j=>{const B=BRANCH[j.id]||[j.titles[0],"Serve","shield"];return li({a:"apply",x:j.id,key:"mil:"+j.id,icon:B[2],title:B[0],sub:B[1],end:moneyShort(j.salary)+"/yr"})}).join("")}}
 function gigsScreen(){const c=C(),left=GIGS_PER_YEAR-(c.yr.gigs||0);
  return{title:"Freelance Gigs",html:card(null,`<div class="muted">Quick cash, no commitment. ${left>0?`${left} gig${left>1?"s":""} left this year.`:"You've done enough this year."}</div>`)
   +GIGS.filter(g=>c.age>=g.min).map(g=>li({a:"gig",x:g.id,icon:g.icon,title:g.name,sub:g.rate+(gigMiss(g).length?" · needs "+gigMiss(g)[0].toLowerCase():""),warn:gigMiss(g).length>0,tag:energyTag(8)})).join("")}}
@@ -121,12 +121,12 @@ function fightScreen(){const c=C(),f=fightF(),stop=fightStop(),nxt=f.rank<4?WINS
  if(stop)return{title:"Fight",html:h+card(null,`<div style="color:var(--yellow);font-weight:700">${esc(stop)}</div>`)};
  h+=li({a:"trainf",icon:"run",title:"Train at the Gym",sub:`${c.age>=18?"$40 · ":""}Skill and fitness`,tag:energyTag(15)});
  h+=sec("Take a match")+TIERS.map(([n],t)=>li({a:"fightm",x:String(t),icon:"bolt",title:n,sub:`${oddsWord(fightOdds(t))} · purse about ${money(Math.round(PURSE[f.rank]*(1+t*.6)*(c.age<18?.1:1)))}`,tag:energyTag(25),tint:t===2?"y":""})).join("");
- return{title:"Fight",html:h+pageNote("Fights can injure you. Train, stay healthy and climb the ranks.")}}
+ return{title:"Fight",html:h}}
 const SPEC_NAME={sp_actor:"Acting",sp_singer:"Music Career",sp_model:"Modeling",sp_basketball:"Pro Basketball",sp_soccer:"Pro Soccer",sp_tennis:"Pro Tennis",sp_racer:"Racing",sp_creator:"Content Creator",sp_comedian:"Comedy",sp_author:"Writing",sp_politician:"Politics",sp_astronaut:"Astronaut",sp_dj:"DJ"};
 function specialScreen(){const L=careersIn("special");
- return{title:"Special Careers",html:L.map(j=>li({a:"go",x:"spec|"+j.id,nav:true,icon:"star",title:SPEC_NAME[j.id]||j.titles[0],sub:"Top: "+j.titles[j.titles.length-1],end:moneyShort(j.salary)+"+"})).join("")+pageNote("Special careers are long shots with huge payoffs. Pay can swing from year to year.")}}
+ return{title:"Special Careers",html:L.map(j=>li({a:"go",x:"spec|"+j.id,nav:true,icon:"star",title:SPEC_NAME[j.id]||j.titles[0],sub:"Top: "+j.titles[j.titles.length-1],end:moneyShort(j.salary)+"+"})).join("")}}
 function specScreen(id){const j=JOBS.find(x=>x.id===id);if(!j)return{title:"Career",html:""};
- return{title:SPEC_NAME[id]||j.titles[0],html:card("The ladder",j.titles.map((t,i)=>il(t,i===0?moneyShort(j.salary)+"/yr":"×"+(j.mult||1.3).toFixed(1)+" per step")).join(""))+(j.vol?pageNote("Income is unpredictable: some years boom, some bust."):"")+`<button class="prim" style="margin:0 16px;width:calc(100% - 32px)" data-a="apply" data-x="${id}">Try to break in</button>`}}
+ return{title:SPEC_NAME[id]||j.titles[0],html:card("The ladder",j.titles.map((t,i)=>il(t,i===0?moneyShort(j.salary)+"/yr":"×"+(j.mult||1.3).toFixed(1)+" per step")).join(""))+`<button class="prim" style="margin:0 16px;width:calc(100% - 32px)" data-a="apply" data-x="${id}">Try to break in</button>`}}
 function socialScreen(){const c=C(),s=c.social;
  return{title:"Social Media",html:card(null,`<div class="big">${fmtK(s.followers)} followers</div>`+il("Posts",String(s.posts))+il("Sponsorship income",socialIncome()?money(socialIncome())+"/yr":"Needs 5K followers","var(--green)")+`<div class="muted" style="font-size:13px">Post regularly or your audience drifts away.</div>`)
   +li({a:"soc",x:"post",icon:"chat",title:"Post Something",sub:"Free",tag:energyTag(5)})+li({a:"soc",x:"live",icon:"film",title:"Go Live",sub:"Bigger gains, bigger risks",tag:energyTag(10)})

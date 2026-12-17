@@ -62,11 +62,32 @@ extension Game {
     }
 
     /// This year's job board (stable until your next birthday).
+    /// Jobs that fit what the player studied (or is studying).
+    func studyFits(_ j: JobDef) -> Bool {
+        let qs = j.req?.qual ?? []
+        if qs.isEmpty { return false }
+        var fields = Set(c.ed.degrees.map { $0.field }), ids = Set(c.ed.degrees.map { $0.id })
+        if c.ed.stage == "college" {
+            let P = T("PROGRAMS")[c.ed.program ?? "university"]
+            ids.insert(P["degree"].string)
+            if let m = c.ed.major { fields.insert(m) }
+            if let f = P["field"].stringOpt { fields.insert(f) }
+        }
+        if let d = c.ed.degree { fields.insert(d) }
+        return qs.contains { q in
+            if let d = q.deg { return ids.contains(d) }
+            return (q.fields ?? []).contains { fields.contains($0) }
+        }
+    }
     public func listings(partTime pt: Bool) -> [JobDef] {
         if (pt ? c.yr.ptl : c.yr.list) == nil {
             var open = jobs.filter { $0.minAge <= c.age && $0.id != c.job?.id && $0.partTime == pt && $0.sector != "military" && $0.sector != "special" }
             if open.count > 1 { for i in stride(from: open.count - 1, to: 0, by: -1) { let k = ri(0, i); open.swapAt(i, k) } }
-            let ids = open.prefix(pt ? 12 : 10).sorted { $0.salary > $1.salary }.map { $0.id }
+            let n = pt ? 12 : 10
+            let fit = open.filter { studyFits($0) }.sorted { (jobQualified($0) ? 1 : 0) > (jobQualified($1) ? 1 : 0) }
+            let rest = open.filter { !studyFits($0) }
+            let picked = Array(fit.prefix(Int((Double(n) * 0.7).rounded(.up))) + rest)
+            let ids = picked.prefix(n).sorted { $0.salary > $1.salary }.map { $0.id }
             if pt { c.yr.ptl = ids } else { c.yr.list = ids }
         }
         return (pt ? c.yr.ptl! : c.yr.list!).compactMap { id in jobs.first { $0.id == id } }.filter { $0.id != c.job?.id }

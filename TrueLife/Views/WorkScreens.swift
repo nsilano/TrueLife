@@ -84,7 +84,6 @@ struct RecruiterScreen: View {
         let _ = store.rev
         let g = store.game
         Page(title: "Job Recruiter") {
-            Note("A recruiter finds openings that match your résumé and puts in a good word. Fee \(Fmt.money(RECRUIT_FEE)).")
             Row(icon: "chat", title: "Hire a Recruiter", sub: Fmt.money(RECRUIT_FEE)) { store.run { store.game.recruit() } }
             ForEach((store.c.yr.rec ?? []).compactMap { id in g.jobs.first { $0.id == id } }, id: \.id) { JobRow(j: $0) }
         }
@@ -114,7 +113,6 @@ struct ProgramsScreen: View {
                 Row(icon: "exit", title: "Skip School", sub: "Skip class and do something else", warn: true) { store.run { store.game.skipClass() } }
                 Row(icon: "pencil", title: "Study Harder", sub: "Put in some extra effort", tag: energyTag(15)) { store.run { store.game.studyHard() } }
             }
-            Note("You're: \(g.eduSummary). Programs need the right degrees first, just like real life.")
             ForEach(g.T("PROGRAMS").pairs, id: \.0) { (k, P) in
                 NavigationLink(value: Route.program(k)) { Row(icon: P["icon"].string, key: "prog:" + k, title: P["name"].string, sub: "\(P["sub"].string) · \(P["years"].int) yr · \(Fmt.money(P["tuition"].int))/yr", nav: true) }.buttonStyle(.plain)
             }

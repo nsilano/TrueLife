@@ -46,7 +46,7 @@ extension Game {
         if c.money < RECRUIT_FEE { return NO("The recruiter's fee is \(Fmt.money(RECRUIT_FEE)).") }
         return act(0) {
             c.money -= RECRUIT_FEE
-            let ok = jobs.filter { $0.sector != "military" && $0.sector != "special" && jobStop($0) == nil && jobReqs($0).allSatisfy { $0.ok || $0.soft } }.sorted { $0.salary > $1.salary }.prefix(6)
+            let ok = jobs.filter { $0.sector != "military" && $0.sector != "special" && jobStop($0) == nil && jobReqs($0).allSatisfy { $0.ok || $0.soft } }.sorted { (studyFits($0) ? 1 : 0) != (studyFits($1) ? 1 : 0) ? studyFits($0) : $0.salary > $1.salary }.prefix(6)
             c.yr.rec = ok.map { $0.id }
             return R(ok.isEmpty ? "The recruiter looked at your résumé and sighed. Nothing matches yet." : "The recruiter found \(ok.count) openings that match your résumé. They'll also put in a good word.")
         }

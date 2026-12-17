@@ -4,6 +4,13 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Pets: six places to get one, listings, and a Pets section in Relationships (web + Swift)
 
+### Added (study-based jobs)
+- **Jobs now follow your degree** (web + Swift): the Jobs tab fills about 70% of the full-time openings with roles that fit what you studied (or are studying), preferring ones you already qualify for, and mixes in other jobs. The Job Recruiter ranks study-matched leads first.
+- **13 new careers** so every major leads somewhere with a ladder to climb: Investigator, Probation Officer, Federal Agent (Criminal Justice), Counselor (Psychology), Policy Analyst (Law & Policy), Research Scientist (Biology/Chemistry), Chemist, Management Trainee (Business), Economist, Art Director (Fine Arts), PR Specialist (Journalism), School Counselor (Education), Mechanical Engineer (Engineering). A Criminal Justice bachelor's now also qualifies for Police Officer. Lawyer-track jobs still need a law degree.
+
+### Changed (notes removed)
+- Removed the small advice notes on the job screens ("Tap any job to apply…", part-time, recruiter, careers, military, fight, special careers) and the Education note on Swift.
+
 ### Added (resume, school info, criminal history)
 - **Resume on the Me screen** (web + Swift): Work history (current job plus every past job with employer and ages), Education (current school with tuition, degrees with school, previous schools, high school status) and Criminal history (each offense with age and outcome: fined, probation, dismissed, years in prison). Past jobs and crimes are now stored (`jobHist`, `crimeLog`; old saves just start empty).
 - **School information screen**: the current school row in the Education tab is now tappable and opens the school's details (program, major, year, tuition, degree you earn, student loans, grades, popularity).

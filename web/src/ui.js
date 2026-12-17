@@ -247,8 +247,7 @@ function jobRow(j){return li({a:"apply",x:j.id,art:JOB_ART[j.id],icon:j.partTime
 const bySalary=L=>L.slice().sort((a,b)=>b.salary-a.salary);
 function jobsScreen(){const js=listings();
  return{title:"Jobs",html:sec("Open positions")+(js.length?js.map(jobRow).join(""):card(null,`<div class="muted">No openings right now. Check back next year.</div>`))
-  +sec("Browse careers")+Object.entries(SECTORS).filter(([k])=>careersIn(k).length).map(([k,v])=>li({a:"go",x:"sector|"+k,nav:true,key:"sec:"+k,icon:v.icon,title:v.name,sub:v.sub})).join("")
-  +card(null,`<div class="muted" style="font-size:13px">Tap any job to apply. If you're missing something, they'll tell you.</div>`)}}
+  +sec("Browse careers")+Object.entries(SECTORS).filter(([k])=>careersIn(k).length).map(([k,v])=>li({a:"go",x:"sector|"+k,nav:true,key:"sec:"+k,icon:v.icon,title:v.name,sub:v.sub})).join("")}}
 function sectorScreen(k){return{title:SECTORS[k].name,html:bySalary(careersIn(k)).map(jobRow).join("")+card(null,`<div class="muted" style="font-size:13px">Tap a job to apply.</div>`)}}
 function studyActions(){return li({a:"studyHard",icon:"pencil",title:"Study Harder",sub:"Put in some extra effort",tag:energyTag(15)})}
 function educationScreen(){const c=C(),e=c.ed;let h="";

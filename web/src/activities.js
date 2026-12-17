@@ -36,10 +36,18 @@ function jobStop(j){const c=C();
  if(inCollege()&&PROGRAMS[c.ed.program||"university"].ft!==false&&!PROGRAMS[c.ed.program||"university"].keepJob&&!j.partTime)return"Full-time students can only take part-time jobs.";
  if(c.job&&c.job.id===j.id)return"You already have this job.";
  if(c.yr.applied.includes(j.id))return"You already applied for this one this year.";return null}
+// Jobs that fit what the player studied (or is studying): a field-specific degree requirement they hold, or a program they are in.
+function studyFits(j){const c=C(),e=c.ed,qs=(j.req&&j.req.qual)||[];if(!qs.length)return false;
+ const fields=new Set(e.degrees.map(d=>d.field));const ids=new Set(e.degrees.map(d=>d.id));
+ if(e.stage==="college"){const P=PROGRAMS[e.program||"university"];if(P){ids.add(P.degree);if(e.major)fields.add(e.major);if(P.field)fields.add(P.field)}}
+ if(e.degree)fields.add(e.degree);
+ return qs.some(q=>q.deg?ids.has(q.deg):(q.fields&&q.fields.some(f=>fields.has(f))))}
 function listings(pt){const c=C(),key=pt?"ptl":"list";if(!c.yr[key]){
   const open=JOBS.filter(j=>j.minAge<=c.age&&j.id!==c.job?.id&&!!j.partTime===!!pt&&j.sector!=="military"&&j.sector!=="special").slice();
   for(let i=open.length-1;i>0;i--){const k=ri(0,i);[open[i],open[k]]=[open[k],open[i]]}
-  c.yr[key]=open.slice(0,pt?12:10).sort((a,b)=>b.salary-a.salary).map(j=>j.id)}
+  const n=pt?12:10,fit=open.filter(studyFits).sort((a,b)=>jobQualified(b)-jobQualified(a)),rest=open.filter(j=>!studyFits(j));
+  const pick6=fit.slice(0,Math.min(fit.length,Math.ceil(n*.7)));
+  c.yr[key]=pick6.concat(rest).slice(0,n).sort((a,b)=>b.salary-a.salary).map(j=>j.id)}
  return c.yr[key].map(id=>JOBS.find(j=>j.id===id)).filter(j=>j&&j.id!==c.job?.id)}
 const milJobs=()=>JOBS.filter(j=>j.sector==="military");
 const careersIn=sec=>JOBS.filter(j=>j.sector===sec&&j.minAge<=C().age+(C().age<18?0:100)&&(C().age>=18||j.partTime)).sort((a,b)=>b.salary-a.salary);

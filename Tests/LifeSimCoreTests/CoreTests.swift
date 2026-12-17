@@ -867,6 +867,17 @@ final class CoreTests: XCTestCase {
         for _ in 0..<80 { g.c.yr.uses = [:]; g.c.st.energy = 100; g.s.pending = nil; _ = g.driveCar(); if g.s.pending?.kind == "trial" { arrested = true; break } }
         XCTAssertTrue(arrested)
     }
+    func testJobsFavorWhatYouStudied() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States")
+        g.c.age = 26; g.c.ed.stage = "finished"; g.c.ed.diploma = true
+        g.c.ed.degrees = [Degree(id: "bachelor", name: "Bachelor's degree", field: "Criminal Justice", level: 3)]; g.c.ed.degree = "Criminal Justice"
+        g.c.yr.list = nil
+        let L = g.listings(partTime: false)
+        let fits = L.filter { g.studyFits($0) }
+        XCTAssertGreaterThanOrEqual(fits.count, 4)
+        XCTAssertTrue(L.contains { $0.id == "investigator" })
+    }
     func testTeenPaysOrAsksParents() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil, country: "United States")

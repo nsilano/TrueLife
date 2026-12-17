@@ -1562,6 +1562,12 @@
     "qual": [
      {
       "deg": "academy"
+     },
+     {
+      "lvl": "bachelor",
+      "fields": [
+       "Criminal Justice"
+      ]
      }
     ],
     "clean": true,
@@ -2789,6 +2795,342 @@
    "vol": true,
    "mult": 3.2,
    "promo": 0.16
+  },
+  {
+   "id": "investigator",
+   "titles": [
+    "Investigator",
+    "Detective",
+    "Chief Inspector"
+   ],
+   "sector": "public",
+   "emp": "police",
+   "salary": 58000,
+   "minAge": 21,
+   "partTime": false,
+   "minSmarts": 55,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "lvl": "bachelor",
+      "fields": [
+       "Criminal Justice",
+       "Psychology"
+      ]
+     }
+    ],
+    "clean": true
+   }
+  },
+  {
+   "id": "probation_officer",
+   "titles": [
+    "Probation Officer",
+    "Senior Probation Officer",
+    "Chief Probation Officer"
+   ],
+   "sector": "public",
+   "emp": "court",
+   "salary": 46000,
+   "minAge": 21,
+   "partTime": false,
+   "minSmarts": 45,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "lvl": "bachelor",
+      "fields": [
+       "Criminal Justice",
+       "Psychology"
+      ]
+     }
+    ],
+    "clean": true
+   }
+  },
+  {
+   "id": "federal_agent",
+   "titles": [
+    "Agent",
+    "Special Agent",
+    "Special Agent in Charge"
+   ],
+   "sector": "public",
+   "emp": "gov",
+   "salary": 78000,
+   "minAge": 23,
+   "partTime": false,
+   "minSmarts": 65,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "lvl": "bachelor",
+      "fields": [
+       "Criminal Justice",
+       "Law & Policy"
+      ]
+     }
+    ],
+    "clean": true,
+    "fit": 40
+   }
+  },
+  {
+   "id": "counselor",
+   "titles": [
+    "Counselor",
+    "Therapist",
+    "Clinical Director"
+   ],
+   "sector": "medical",
+   "emp": "clinic",
+   "salary": 52000,
+   "minAge": 22,
+   "partTime": false,
+   "minSmarts": 58,
+   "minCharm": 45,
+   "req": {
+    "qual": [
+     {
+      "lvl": "bachelor",
+      "fields": [
+       "Psychology"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "policy_analyst",
+   "titles": [
+    "Policy Analyst",
+    "Senior Analyst",
+    "Policy Director"
+   ],
+   "sector": "public",
+   "emp": "gov",
+   "salary": 62000,
+   "minAge": 21,
+   "partTime": false,
+   "minSmarts": 60,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "lvl": "bachelor",
+      "fields": [
+       "Law & Policy",
+       "Economics"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "research_scientist",
+   "titles": [
+    "Research Assistant",
+    "Research Scientist",
+    "Lead Scientist"
+   ],
+   "sector": "medical",
+   "emp": "hospital",
+   "salary": 64000,
+   "minAge": 21,
+   "partTime": false,
+   "minSmarts": 65,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "lvl": "bachelor",
+      "fields": [
+       "Biology",
+       "Chemistry"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "chemist",
+   "titles": [
+    "Chemist",
+    "Senior Chemist",
+    "Research Director"
+   ],
+   "sector": "tech",
+   "emp": "corporate",
+   "salary": 66000,
+   "minAge": 21,
+   "partTime": false,
+   "minSmarts": 65,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "lvl": "bachelor",
+      "fields": [
+       "Chemistry"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "management_trainee",
+   "titles": [
+    "Management Trainee",
+    "Manager",
+    "Director of Operations"
+   ],
+   "sector": "office",
+   "emp": "corporate",
+   "salary": 56000,
+   "minAge": 21,
+   "partTime": false,
+   "minSmarts": 0,
+   "minCharm": 40,
+   "req": {
+    "qual": [
+     {
+      "lvl": "bachelor",
+      "fields": [
+       "Business"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "economist",
+   "titles": [
+    "Junior Economist",
+    "Economist",
+    "Chief Economist"
+   ],
+   "sector": "finance",
+   "emp": "bank",
+   "salary": 72000,
+   "minAge": 21,
+   "partTime": false,
+   "minSmarts": 65,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "lvl": "bachelor",
+      "fields": [
+       "Economics"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "art_director",
+   "titles": [
+    "Illustrator",
+    "Art Director",
+    "Creative Director"
+   ],
+   "sector": "arts",
+   "emp": "studio",
+   "salary": 54000,
+   "minAge": 21,
+   "partTime": false,
+   "minSmarts": 0,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "lvl": "bachelor",
+      "fields": [
+       "Fine Arts"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "pr_specialist",
+   "titles": [
+    "PR Assistant",
+    "PR Manager",
+    "PR Director"
+   ],
+   "sector": "arts",
+   "emp": "media",
+   "salary": 50000,
+   "minAge": 21,
+   "partTime": false,
+   "minSmarts": 0,
+   "minCharm": 50,
+   "req": {
+    "qual": [
+     {
+      "lvl": "bachelor",
+      "fields": [
+       "Journalism",
+       "Business"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "school_counselor",
+   "titles": [
+    "Counselor",
+    "Senior Counselor",
+    "Head of Guidance"
+   ],
+   "sector": "education",
+   "emp": "school",
+   "salary": 52000,
+   "minAge": 22,
+   "partTime": false,
+   "minSmarts": 55,
+   "minCharm": 45,
+   "req": {
+    "qual": [
+     {
+      "lvl": "bachelor",
+      "fields": [
+       "Education",
+       "Psychology"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "mech_engineer",
+   "titles": [
+    "Design Engineer",
+    "Mechanical Engineer",
+    "Lead Engineer"
+   ],
+   "sector": "tech",
+   "emp": "corporate",
+   "salary": 80000,
+   "minAge": 21,
+   "partTime": false,
+   "minSmarts": 68,
+   "minCharm": 0,
+   "req": {
+    "qual": [
+     {
+      "lvl": "bachelor",
+      "fields": [
+       "Engineering"
+      ]
+     }
+    ]
+   }
   }
  ]
 }

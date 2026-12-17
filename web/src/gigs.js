@@ -31,5 +31,5 @@ function doGig(id){const g=GIGS.find(x=>x.id===id),c=C();if(!g)return R("Pick a 
 // ---------- Job recruiter ----------
 const RECRUIT_FEE=250;
 function recruit(){const c=C();if(c.age<18)return R("Recruiters only work with adults.",false);if(c.prison)return R("Not from in here.",false);if(c.yr.rec)return R("Your recruiter already sent you leads this year.",false);if(c.money<RECRUIT_FEE)return R(`The recruiter's fee is ${money(RECRUIT_FEE)}.`,false);
- return act(0,()=>{c.money-=RECRUIT_FEE;const ok=JOBS.filter(j=>j.sector!=="military"&&j.sector!=="special"&&!jobStop(j)&&jobReqs(j).every(r=>r.ok||r.soft)).sort((a,b)=>b.salary-a.salary).slice(0,6);
+ return act(0,()=>{c.money-=RECRUIT_FEE;const ok=JOBS.filter(j=>j.sector!=="military"&&j.sector!=="special"&&!jobStop(j)&&jobReqs(j).every(r=>r.ok||r.soft)).sort((a,b)=>(studyFits(b)-studyFits(a))||(b.salary-a.salary)).slice(0,6);
   c.yr.rec=ok.map(j=>j.id);return R(ok.length?`The recruiter found ${ok.length} openings that match your résumé. They'll also put in a good word.`:"The recruiter looked at your résumé and sighed. Nothing matches yet.")})}
