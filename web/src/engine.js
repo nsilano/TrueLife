@@ -426,7 +426,13 @@ function finSummary(){const c=C(),sp=ppl("spouse")[0],f=c.finance;
  const hers=sp&&sp.age>=18&&sp.income?Math.round(sp.income*.4):0;
  const liab=c.loan+(c.loans||[]).reduce((s,l)=>s+l.bal,0)+(homeInfo().kind==="own"?Math.round(c.home.mortgage):0)+(c.props||[]).reduce((s,p)=>s+Math.round(p.mortgage),0)+allCars().reduce((s,k)=>s+(k.loan||0),0)+Math.max(0,-c.money);
  const nw=netWorth();
- return{spouse:sp||null,cash:c.money,invest:c.invest,mine,hers,combined:mine+hers,tax:mine>0?Math.round(taxOn(mine)/mine*1000)/10:0,
+ const homeV=homeInfo().kind==="own"?Math.round(c.home.value):0,propV=(c.props||[]).reduce((s,p)=>s+Math.round(p.value),0),rentY=(c.props||[]).reduce((s,p)=>s+(p.tn||p.rented!==false?rentOf(p):0),0);
+ const mort=(homeInfo().kind==="own"?Math.round(c.home.mortgage):0)+(c.props||[]).reduce((s,p)=>s+Math.round(p.mortgage),0),carL=allCars().reduce((s,k)=>s+(k.loan||0),0),bank=(c.loans||[]).reduce((s,l)=>s+l.bal,0),veh=allCars().reduce((s,k)=>s+k.value,0)+garageValue();
+ const owned=[],debts=[];
+ if(homeV+propV)owned.push(["Real Estate",money(homeV+propV)]);if(rentY)owned.push(["Rental Income",money(rentY)+"/yr"]);if(veh)owned.push(["Vehicles",money(veh)]);
+ if(mort)debts.push(["Mortgages",money(mort)]);if(bank)debts.push(["Bank Loans",money(bank)]);if(c.loan>0)debts.push(["Student Loans",money(c.loan)]);if(carL)debts.push(["Car Loans",money(carL)]);
+ const credit=c.age>=18?creditScore()+" ("+creditWord(creditScore())+")":null;
+ return{owned,debts,credit,spouse:sp||null,cash:c.money,invest:c.invest,mine,hers,combined:mine+hers,tax:mine>0?Math.round(taxOn(mine)/mine*1000)/10:0,
   outflow:f?Math.round(f.spent/12):Math.round(((homeInfo().kind==="rent"?homeInfo().rent:homeInfo().kind==="own"?(c.home.pay||0):0)+taxOn(mine))/12),assets:nw+liab,liab,net:nw}}
 function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  if(c.job)inc.push([jobTitle(c.job),c.job.vol?Math.round(c.job.salary*(.35+rnd()*1.5)):c.job.salary]);

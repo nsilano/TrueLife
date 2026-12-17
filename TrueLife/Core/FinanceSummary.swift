@@ -6,6 +6,10 @@ public struct FinSummary: Equatable {
     public var cash: Int, invest: Int, mine: Int, hers: Int, combined: Int
     public var tax: Double
     public var outflow: Int, assets: Int, liab: Int, net: Int
+    public var credit: String? = nil
+    public var owned: [(String, String)] = []
+    public var debts: [(String, String)] = []
+    public static func == (a: FinSummary, b: FinSummary) -> Bool { a.cash == b.cash && a.net == b.net && a.liab == b.liab }
 }
 
 extension Game {
@@ -24,6 +28,24 @@ extension Game {
             outflow = jsRound(Double(housing + taxOn(mine)) / 12)
         }
         let tax = mine > 0 ? (Double(taxOn(mine)) / Double(mine) * 1000).rounded() / 10 : 0
-        return FinSummary(spouse: sp, cash: c.money, invest: c.invest, mine: mine, hers: hers, combined: mine + hers, tax: tax, outflow: outflow, assets: nw + liab, liab: liab, net: nw)
+        let homeV = homeKind == "own" ? c.home.value : 0
+        let propV = c.props.reduce(0) { $0 + $1.value }
+        var rentY = 0
+        for p in c.props where p.tn != nil || p.rented != false { rentY += rentOf(p) }
+        let veh = allCars.reduce(0) { $0 + $1.value } + c.garage.reduce(0) { $0 + $1.value }
+        var owned: [(String, String)] = []
+        if homeV + propV > 0 { owned.append(("Real Estate", Fmt.money(homeV + propV))) }
+        if rentY > 0 { owned.append(("Rental Income", Fmt.money(rentY) + "/yr")) }
+        if veh > 0 { owned.append(("Vehicles", Fmt.money(veh))) }
+        var debts: [(String, String)] = []
+        let bank = (c.loans ?? []).reduce(0) { $0 + $1.bal }
+        if mort > 0 { debts.append(("Mortgages", Fmt.money(mort))) }
+        if bank > 0 { debts.append(("Bank Loans", Fmt.money(bank))) }
+        if c.loan > 0 { debts.append(("Student Loans", Fmt.money(c.loan))) }
+        if carLoans > 0 { debts.append(("Car Loans", Fmt.money(carLoans))) }
+        var fs = FinSummary(spouse: sp, cash: c.money, invest: c.invest, mine: mine, hers: hers, combined: mine + hers, tax: tax, outflow: outflow, assets: nw + liab, liab: liab, net: nw)
+        fs.owned = owned; fs.debts = debts
+        if c.age >= 18 { fs.credit = "\(creditScore) (\(Game.creditWord(creditScore)))" }
+        return fs
     }
 }

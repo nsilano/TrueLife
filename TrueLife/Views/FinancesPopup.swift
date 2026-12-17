@@ -14,16 +14,19 @@ struct FinancesPopup: View {
         rows.append(("Your Income", Fmt.money(F.mine)))
         if let sp = F.spouse { rows.append((sp.g == "male" ? "His Income" : "Her Income", Fmt.money(F.hers))) }
         rows.append(("Tax Rate", "\(F.tax)%"))
+        if let cr = F.credit { rows.append(("Credit Score", cr)) }
         rows.append(("Monthly Outflow", Fmt.money(F.outflow)))
+        rows += F.owned
         rows.append(("Assets", Fmt.money(F.assets)))
+        rows += F.debts
         rows.append(("Liabilities", Fmt.money(F.liab)))
         rows.append(("Net Worth", Fmt.money(F.net)))
         return PopupBox(banner: "You", title: "Finances", icon: "wallet") {
             ScrollView {
                 VStack(spacing: 0) {
                     ForEach(Array(rows.enumerated()), id: \.offset) { (i, r) in
-                        (Text("\(r.0): ").bold() + Text(r.1)).font(Theme.font(17)).foregroundStyle(Theme.text)
-                            .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 14).padding(.vertical, 10)
+                        (Text("\(r.0): ").bold() + Text(r.1)).font(Theme.font(15)).foregroundStyle(Theme.text)
+                            .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 14).padding(.vertical, 6)
                             .background(i % 2 == 0 ? Color.white.opacity(0.04) : Color.clear)
                     }
                 }.padding(.horizontal, 22)

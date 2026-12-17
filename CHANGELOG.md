@@ -17,6 +17,9 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 - The random "ask for a goldfish instead" choice now actually gives you a fish, and both pet events point you to Relationships.
 - The old flat "adopt a dog/cat/rabbit…" list is gone.
 
+### Added (Finances popup)
+- The Finances popup now shows everything financial you have: **Credit Score** (with its rating, from 18), **Real Estate** value, **Rental Income**, **Vehicles** value, and a debt breakdown (Mortgages, Bank Loans, Student Loans, Car Loans) before the Liabilities total. Lines only appear when they apply, and rows are compact so the popup still never scrolls.
+
 ### Changed (no X on prompts)
 - Popups no longer have a website-style X. Every prompt that used one (pet listing, finances, relocate, emigrate, travel, property listing, home improvement, proposal, loan, license exam, buy prompts) now has a **Never mind** button at the bottom instead (the info-only Finances popup keeps its X, **Leave** at the casino table and race track). Forced prompts (teen pay prompt, events) still have no way out except their choices. Web: `renderModal` swaps the X for a button; Swift: `PopupBox` shows it from the `popupClose` environment value.
 
