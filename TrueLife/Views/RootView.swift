@@ -101,13 +101,13 @@ struct EventPopup: View {
 
     var body: some View {
         let isLove = p.type == "love", isMeet = p.kind == "meet"
-        let border = isMeet ? (isLove ? Theme.pink : Theme.yellow) : Theme.ember
-        PopupBox(border: border, banner: p.cat.isEmpty ? "Life" : p.cat, bannerColor: border, title: p.title.isEmpty ? "Something happened" : p.title, icon: isMeet ? (isLove ? "heart" : "chat") : "spark") {
-            ScrollView {
-                VStack(spacing: 12) {
-                    Text(p.text).font(Theme.font(16)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 18)
+        let border = isMeet ? (isLove ? Theme.pink : Theme.yellow) : (p.tone == "yes" ? Color(hex: 0x2FB36B) : Theme.ember)
+        PopupBox(border: border, banner: p.who != nil ? (p.whoRel ?? "") : (p.cat.isEmpty ? "Life" : p.cat), bannerName: p.who, bannerColor: border, title: p.title.isEmpty ? "Something happened" : p.title, icon: isMeet ? (isLove ? "heart" : "chat") : "spark") {
+            VStack(spacing: 9) {
+                    Text(p.text).font(Theme.font(14)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 14)
+                    if let rows = p.rows { PopupRows(rows: rows) }
                     if let person = p.person { PersonCard(person: person) }
-                    Text("What will you do?").font(Theme.font(16)).foregroundStyle(Theme.text)
+                    if p.choices.count > 1 { Text("What will you do?").font(Theme.font(14)).foregroundStyle(Theme.text) }
                     VStack(spacing: 12) {
                         ForEach(p.choices) { c in BlueButton(text: c.text, enabled: c.ok) { store.choose(c.id) } }
                     }.padding(.horizontal, 28)
@@ -117,9 +117,22 @@ struct EventPopup: View {
                                 .font(Theme.font(17, .medium)).foregroundStyle(Color(hex: 0x59A9FF))
                         }.padding(.top, 2)
                     }
-                }
-            }.frame(maxHeight: 560).fixedSize(horizontal: false, vertical: true)
+            }
         }
+    }
+}
+
+/// Dark striped "Label: value" table used inside popups.
+struct PopupRows: View {
+    var rows: [[String]]
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(rows.enumerated()), id: \.offset) { i, r in
+                Text("\(r[0]): \(r.count > 1 ? r[1] : "")").font(Theme.font(13, .bold)).foregroundStyle(Theme.text)
+                    .frame(maxWidth: .infinity).padding(.vertical, 5)
+                    .background(i % 2 == 0 ? Color(hex: 0x1B1D1F) : Color(hex: 0x26292B))
+            }
+        }.padding(.horizontal, 14)
     }
 }
 
@@ -150,7 +163,7 @@ struct ResultPopup: View {
 
     var body: some View {
         let border = m.tone == "yes" ? Color(hex: 0x2FB36B) : m.tone == "no" ? Theme.ember : Theme.ember
-        PopupBox(border: border, banner: m.kicker, bannerColor: border, title: m.title, icon: m.tone == "no" ? "x" : "spark", art: m.art) {
+        PopupBox(border: border, banner: m.kicker, bannerColor: border, title: m.title, icon: m.icon ?? (m.tone == "no" ? "x" : "spark"), art: m.art) {
             VStack(spacing: 12) {
                 Text(m.body).font(Theme.font(16)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 18)
                 ForEach(m.bars) { b in
@@ -160,6 +173,8 @@ struct ResultPopup: View {
                     }.padding(.horizontal, 18)
                 }
                 if m.money != 0 { Text(Fmt.signedMoney(m.money)).font(Theme.font(20, .bold)).foregroundStyle(m.money > 0 ? Theme.green : Theme.coral) }
+                if !m.rows.isEmpty { PopupRows(rows: m.rows) }
+                ForEach(m.meters) { x in StatBarRow(label: x.label, value: x.value).padding(.horizontal, 14) }
                 BlueButton(text: "OK") { store.modal = nil }.padding(.horizontal, 28)
             }
         }

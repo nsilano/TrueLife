@@ -8,7 +8,8 @@ final class GameStore {
     private(set) var game: Game
     /// Bumped after every change so views refresh (the engine itself is plain Foundation).
     private(set) var rev = 0
-    var modal: Modal?
+    var modal: Modal? { didSet { if modal == nil && oldValue != nil && !modalQueue.isEmpty { modal = modalQueue.removeFirst() } } }
+    var modalQueue: [Modal] = []
     /// The Finances summary popup.
     var financesOpen = false
     var adoptOpen = false
@@ -111,7 +112,9 @@ final class GameStore {
     func casinoDo(_ f: () -> Void) { withAnimation(.easeOut(duration: 0.2)) { f(); changed() } }
     func ageUp() {
         if game.s.pending == nil && game.c.alive, let d = try? JSONEncoder().encode(game.s) { pushUndo(d) }
-        game.notices = []; game.ageUp(); modal = game.c.alive ? game.notices.first : nil; game.notices = []; changed()
+        game.notices = []; game.ageUp()
+        modalQueue = game.c.alive ? Array(game.notices.dropFirst()) : []
+        modal = game.c.alive ? game.notices.first : nil; game.notices = []; changed()
     }
     private func saveUndo() {
         if undoStack.isEmpty { try? FileManager.default.removeItem(at: undoURL) }

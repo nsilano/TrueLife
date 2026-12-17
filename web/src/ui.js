@@ -167,12 +167,13 @@ function renderModal(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==f
  if(!m&&!p&&!b){el.hidden=true;return}el.hidden=false;
  if(b){$("mdl").className="mdl ev ask buy";
   $("mdl").innerHTML=`<button class="pclose" data-a="closebuy" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>${esc(b.cat)}</span></div><div class="ttl"><span class="evi${b.art?" art":""}">${b.art&&ART[b.art]?artImg(b.art):svg(b.icon)}</span><h2 id="mdt">${esc(b.title)}</h2></div><p id="mdb">${esc(b.desc)}</p><div class="ptab">${b.rows.map(([l,v])=>`<div><b>${esc(l)}:</b> ${esc(v)}</div>`).join("")}</div>${b.note?`<p class="pnote">${esc(b.note)}</p>`:""}<div class="opts">${b.buttons.map(([l,mode])=>`<button class="opt" data-a="${b.a||"buyl"}" data-x="${b.a?mode:b.sid+"|"+b.lid+"|"+mode}"${b.note?" disabled":""}>${esc(l)}</button>`).join("")}</div>`;return}
+ if(m&&(m.rows||m.meters)){$("mdl").className="mdl ev "+(m.tone||"");$("mdl").innerHTML=`<div class="band"><span>${esc(m.kicker||"")}</span></div><div class="ttl"><span class="evi">${svg(m.icon||"spark")}</span><h2 id="mdt">${esc(m.title)}</h2></div><p id="mdb">${esc(m.body).replace(/\n/g,"<br>")}</p><div class="frs" style="text-align:center">${(m.rows||[]).map(r=>`<div class="fr"><b>${esc(r[0])}:</b> ${esc(r[1])}</div>`).join("")}</div>${(m.meters||[]).map(x=>`<div class="rbar"><span>${esc(x[0])}</span><i><u style="width:${Math.max(3,x[1])}%;background:${barColor(x[1])}"></u></i></div>`).join("")}<button class="prim" data-a="okmodal">OK</button>`;return}
  if(m){$("mdl").className="mdl "+(m.tone||"");
   $("mdl").innerHTML=`${m.art&&ART[m.art]?`<div class="hero">${artImg(m.art)}</div>`:""}${m.kicker?`<div class="kick">${esc(m.kicker)}</div>`:""}<h2 id="mdt">${esc(m.title)}</h2><p id="mdb">${esc(m.body).replace(/\n/g,"<br>")}</p>${modalBars(m)}<button class="prim" data-a="okmodal">OK</button>`;return}
  const meet=p.kind==="meet",band=meet?(p.type==="love"?"Love Interest":"New Friend"):(p.kind==="trial"?"Court":p.cat||"Life"),
   title=meet?(p.type==="love"?"Someone Caught Your Eye":"Meet Someone New"):(p.kind==="trial"?"Your Day in Court":p.title||"Something Happened");
- $("mdl").className="mdl ev "+(meet?(p.type==="love"?"love":"friend"):"ask");
- $("mdl").innerHTML=`<div class="band"><span>${esc(band)}</span></div><div class="ttl"><span class="evi${p.kind==="trial"||meet&&p.type==="love"?" art":""}" data-icon="${esc(p.id||p.kind||"event")}">${p.kind==="trial"?artImg("gavel"):meet&&p.type==="love"?artImg("heart"):svg("spark")}</span><h2 id="mdt">${esc(title)}</h2></div><p id="mdb">${esc(p.text)}</p>${meet?personCard(p.person):""}<p class="wd">What will you do?</p><div class="opts">${p.choices.map(o=>`<button class="opt" data-a="choose" data-x="${o.i}"${o.ok?"":" disabled"}>${esc(o.text)}</button>`).join("")}</div>${p.kind==="event"?`<button class="dice" data-a="surprise">${svg("dice")}<span>Surprise me!</span></button>`:""}`}
+ $("mdl").className="mdl ev "+(meet?(p.type==="love"?"love":"friend"):(p.tone||"ask"));
+ $("mdl").innerHTML=`${p.who?`<div class="band" style="justify-content:space-between;margin-left:60px!important"><b style="color:#fff;font-weight:700;font-size:15px;padding-left:16px">${esc(p.who.name)}</b><span>${esc(p.who.rel)}</span></div>`:`<div class="band"><span>${esc(band)}</span></div>`}<div class="ttl"><span class="evi${p.kind==="trial"||meet&&p.type==="love"?" art":""}" data-icon="${esc(p.id||p.kind||"event")}">${p.kind==="trial"?artImg("gavel"):meet&&p.type==="love"?artImg("heart"):svg("spark")}</span><h2 id="mdt">${esc(title)}</h2></div><p id="mdb">${esc(p.text).replace(/\n/g,"<br>")}</p>${p.rows?`<div class="frs" style="text-align:center">${p.rows.map(r=>`<div class="fr"><b>${esc(r[0])}:</b> ${esc(r[1])}</div>`).join("")}</div>`:""}${meet?personCard(p.person):""}${p.choices.length>1?'<p class="wd">What will you do?</p>':""}<div class="opts">${p.choices.map(o=>`<button class="opt" data-a="choose" data-x="${o.i}"${o.ok?"":" disabled"}>${esc(o.text)}</button>`).join("")}</div>${p.kind==="event"?`<button class="dice" data-a="surprise">${svg("dice")}<span>Surprise me!</span></button>`:""}`}
 
 // ----- Me -----
 function whyList(k){const c=C(),w=c.why||factors(),F=w.F[k]||[],T=w.T[k];
@@ -527,7 +528,7 @@ const logCount=()=>S.log.reduce((n,y)=>n+y.e.length,0);
 function newLogText(n){const all=[];S.log.forEach(y=>y.e.forEach(e=>all.push(e[0])));return all.slice(n).join("\n")}
 const split=x=>{const i=String(x).indexOf("|");return i<0?[x,""]:[x.slice(0,i),x.slice(i+1)]};
 const H={
- age:()=>{if(!S.pending&&C().alive)undoPush(JSON.stringify(S));NOTICES.length=0;ageUp();ui.out=null;ui.why=null;if(NOTICES.length&&C().alive)ui.modal=NOTICES.shift();save();renderMain()},
+ age:()=>{if(!S.pending&&C().alive)undoPush(JSON.stringify(S));NOTICES.length=0;ageUp();ui.out=null;ui.why=null;ui.mq=C().alive?NOTICES.splice(0):[];ui.modal=ui.mq.shift()||null;save();renderMain()},
  surprise:()=>{const p=S.pending;if(!p)return;const ok=p.choices.filter(x=>x.ok);if(ok.length)H.choose(String(ok[Math.floor(Math.random()*ok.length)].i))},
  choose:x=>{if(S.pending&&S.pending.kind==="grad"){const to=(S.pending.id==="gradc"?["education","jobs",null]:["education","jobs","military",null])[+x];choose(+x);ui.modal=null;save();renderMain();if(to)push(to);return}
   const dr=S.pending&&S.pending.kind==="drive"&&+x===0;if(dr){S.pending=null;ui.modal=null;save();out(runAct("license"));return}const b=clone(C()),n=logCount();choose(+x);const t=newLogText(n);
@@ -538,7 +539,7 @@ const H={
  back:()=>{ui.stack.pop();ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain()},
  whyopen:x=>{ui.stack=[{id:"me"}];ui.out=null;ui.why=x;renderMain()},
  why:x=>{ui.why=ui.why===x?null:x;renderMain()},
- okmodal:()=>{ui.modal=null;renderMain()},
+ okmodal:()=>{ui.modal=(ui.mq&&ui.mq.shift())||null;renderMain()},
  noop:()=>{},
  favedit:()=>{ui.favEdit=!ui.favEdit;renderMain()},
  fav:x=>{const i=S.fav.indexOf(x);if(i>=0)S.fav.splice(i,1);else if(S.fav.length<8)S.fav.push(x);save();renderMain()},

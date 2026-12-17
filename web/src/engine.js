@@ -279,7 +279,7 @@ function ageUp(){const c=C();if(!c.alive||S.pending)return;
  yStats();
  drivePrompt();
  if(!c.prison||ch(.5))rollEvents();
- rollTenantEvent();
+ rollTenantEvent();rollKidEvent();
  if(c.alive&&!S.pending&&!c.prison)yearMeet(c.age<5?null:c.age<18?"school":c.job?"work":"town");
  checkDeath();
  S.peak=Math.max(S.peak,c.money);S.peakNet=Math.max(S.peakNet,netWorth());
@@ -434,7 +434,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  for(const k of ["art","music","writing"])if(a>=14&&c.skills[k]>=70){const v=ri(0,tr(c.skills[k]*60));if(v>0)inc.push([HOBBIES[k].name+" on the side",v])}
  if(a>=6&&a<18&&parents().length&&!c.prison){const best=Math.max(...parents().map(p=>p.close));
   const al=Math.round(a*(c.wealth==="rich"?ri(40,160):c.wealth==="middle"?ri(8,35):ri(0,8)));if(best>=45&&al>0)inc.push(["Allowance from your parents",al])}
- for(const p of c.props){tickRental(p);const rent=Math.round(rentOf(p)*(p.tn&&p.tn.late?.5:1));if(rent)inc.push(["Rent: "+p.name,rent])}
+ let pRev=0;for(const p of c.props){tickRental(p);const rent=Math.round(rentOf(p)*(p.tn&&p.tn.late?.5:1));if(rent){inc.push(["Rent: "+p.name,rent]);pRev+=rent}}
  if(c.home.roomer&&home.kind==="own")inc.push(["Rent: spare room",roomRent(c.home)])
  const gross=inc.reduce((s,x)=>s+x[1],0),taxable=(c.job?c.job.salary:0)+(c.retired?c.pension:0);
  const tax=taxOn(taxable);if(tax)exp.push(["Taxes",tax]);
@@ -442,7 +442,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  if(home.kind==="rent")exp.push(["Rent",home.rent*(ppl("spouse").length||ppl("partner").some(p=>p.liveIn)?.5:1)]);
  if(home.kind==="own"){if(c.home.mortgage>0){const pay=Math.min(c.home.pay,Math.round(c.home.mortgage*1.06));exp.push(["Mortgage",pay]);c.home.mortgage=Math.max(0,Math.round(c.home.mortgage*1.06-pay))}exp.push(["Home upkeep",c.home.cond!=null?upkeepOf(c.home):Math.round(c.home.value*.01)])}
  for(const p of c.props){if(p.mortgage>0){const pay=Math.min(p.pay,Math.round(p.mortgage*1.06));exp.push(["Mortgage: "+p.name,pay]);p.mortgage=Math.max(0,Math.round(p.mortgage*1.06-pay))}
-  exp.push(["Upkeep: "+p.name,upkeepOf(p)]);
+  exp.push(["Upkeep: "+p.name,upkeepOf(p)]);exp.push(["Property tax: "+p.name,Math.round(p.value*.008)]);
   p.cond=Math.max(5,p.cond-ri(1,5));p.value=Math.round(p.value*(1.025+(p.cond-60)/4000+(rnd()-.5)*.08))}
  for(const g of c.garage){exp.push(["Upkeep: "+g.name,Math.round(g.value*g.up+g.fix)]);g.value=Math.round(g.value*(1-g.dep));g.cond=Math.max(5,g.cond-ri(2,6))}
  if(!c.prison&&home.kind==="none"&&a>=18)exp.push(["Food",1200]);
@@ -466,6 +466,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  if(c.money<0&&a>=18)exp.push(["Debt interest",Math.round(-c.money*.12)]);
  const spent=exp.reduce((s,x)=>s+x[1],0);
  c.money=Math.round(c.money+gross-spent);
+ if(c.props.length&&!c.prison)NOTICES.push(portfolioReport(pRev,exp));
  loanAfterYear();
  if(tuition&&c.money<0){const b=Math.min(-c.money,tuition);c.loan+=b;c.money+=b;write(`You took out a ${money(b)} student loan to cover tuition.`)}
  // Investments
@@ -592,7 +593,7 @@ function present(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf
 function choose(i){const p=S.pending;if(!p)return;S.pending=null;
  if(p.kind==="drive"){if(i===1)write("You put off the driving test for now. You can take it any time from Licenses.");return}
  if(p.kind==="grad"){if(p.id==="gradc"){write(["You decided to keep studying.","You started looking for a job in your field.","You decided to take some time off and enjoy it."][i]||"You took a breath.");if(i===2)add("mood",3);return}write(["You decided to go to college.","You decided to join the workforce and start earning.","You decided to join the military.","You decided to take some time off and figure things out."][i]||"You took a breath.");if(i===3)add("mood",3);return}
- if(p.kind==="party")return resolveParty(p,i);if(p.kind==="tenant")return resolveTenant(p,i);if(p.kind==="cargift")return resolveCarGift(p,i);
+ if(p.kind==="party")return resolveParty(p,i);if(p.kind==="tenant")return resolveTenant(p,i);if(p.kind==="cargift")return resolveCarGift(p,i);if(p.kind==="kid")return resolveKid(p,i);
  if(p.kind==="trial")return resolveTrial(p,i);
  if(p.kind==="meet")return resolveMeet(p,i);
  const e=EVENTS.find(x=>x.id===p.id);

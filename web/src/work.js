@@ -382,6 +382,10 @@ const TEN_EVENTS=[
   {t:"Replace it",fx:{mr:-.4,sat:8},r:"You bought a new dishwasher. {n} said it's the nicest one on the street."},
   {t:"Try a cheap repair",chance:.5,fx:{mr:-.1,sat:2},r:"A quick repair got it working again.",failFx:{mr:-.25,sat:-5},failR:"The repair didn't hold and you ended up replacing it anyway."},
   {t:"Their problem",fx:{sat:-10,close:-4},r:"You told {n} that appliances are not your concern. Not your finest moment."}]},
+ {late:1,t:"late",c:[
+  {t:"Demand payment",chance:.6,fx:{owed:1,sat:-4,close:-2},r:"You demanded payment and {n} paid every cent owed.",failFx:{owed:.3,sat:-9,close:-5},failR:"{n} could only scrape together part of what was owed."},
+  {t:"Come back later",fx:{sat:2},r:"You told {n} you'd come back later. Nothing was paid."},
+  {t:"Evict {him}",fx:{vacate:"evict",karma:-2,mood:-2},r:"You started eviction proceedings. {n} was out within weeks."}]},
  {t:"{n}'s rent payment bounced.",c:[
   {t:"Give a grace period",chance:.8,fx:{sat:5,close:3},r:"You gave {n} a week. The payment came through.",failFx:{mr:-.5,sat:2},failR:"{n} never really paid. You ate the cost this time."},
   {t:"Charge a late fee",fx:{mr:.1,sat:-6},r:"You charged a late fee. {n} paid it, annoyed."},
@@ -416,16 +420,80 @@ const TEN_EVENTS=[
   {t:"Replace the system",fx:{mr:-.8,cond:8,sat:10,value:1},r:"You replaced the heating system. {n} is thrilled."},
   {t:"Call someone to patch it",chance:.6,fx:{mr:-.2,sat:4},r:"A technician patched it. {n} is warm again.",failFx:{mr:-.3,sat:-6},failR:"The patch failed. You called someone a second time."},
   {t:"Tell them to wear a sweater",fx:{sat:-14,close:-8},r:"You told {n} to wear a sweater. {n} is not a fan of yours."}]}];
-function applyTenFx(fx,p,t){const c=C();if(!fx)return;
+function applyTenFx(fx,p,t,pd){const c=C();if(!fx)return;
+ if(fx.owed&&pd&&pd.owed)c.money+=Math.round(pd.owed*fx.owed);
  if(fx.sat)t.sat=clamp(t.sat+fx.sat);if(fx.close)t.close=clamp(t.close+fx.close);
  if(fx.cond&&p.cond!=null)p.cond=Math.max(5,Math.min(100,p.cond+fx.cond));if(fx.value)p.value=Math.round(p.value*(1+fx.value/100));
  if(fx.mr)c.money+=Math.round(fx.mr*t.rent);if(fx.money)c.money+=fx.money;
  for(const k of["mood","karma","stress"])if(fx[k])add(k,fx[k]);
  if(fx.rentPct)t.rent=Math.max(10,Math.round(t.rent*(1+fx.rentPct/100)));if(fx.term)t.term=Math.max(1,t.term+fx.term)}
 function landlordProps(){const c=C();(c.props||[]).forEach(ensureTenant);return(c.props||[]).map((p,i)=>[p,i]).filter(([p])=>p.tn)}
+const pname=p=>p.first+" "+p.last;
+const MWORD=["","one","two","three","four","five"];
 function rollTenantEvent(){const c=C();if(S.pending||c.prison||c.age<18||!c.alive)return;const L=landlordProps();if(!L.length||!ch(.3))return;
- const[p,i]=pick(L),t=p.tn,eid=ri(0,TEN_EVENTS.length-1),E=TEN_EVENTS[eid],fill=s=>s.replace(/\{n\}/g,t.first).replace(/\{a\}/g,p.addr);
- S.pending={kind:"tenant",id:"tenant",title:"Tenant",cat:"Landlord",ref:String(i),eid,text:fill(E.t),choices:E.c.map((x,k)=>({i:k,text:fill(x.t),ok:true}))}}
+ const[p,i]=pick(L),t=p.tn,eid=ri(0,TEN_EVENTS.length-1),E=TEN_EVENTS[eid],he=t.g==="male"?"he":"she",him=t.g==="male"?"him":"her",fill=s=>s.replace(/\{n\}/g,t.first).replace(/\{a\}/g,p.addr).replace(/\{him\}/g,him).replace(/\{he\}/g,he);
+ const pd={kind:"tenant",id:"tenant",title:"Tenant",cat:"Landlord",ref:String(i),eid,text:fill(E.t),who:{name:pname(t),rel:"Tenant"},choices:E.c.map((x,k)=>({i:k,text:fill(x.t),ok:true}))};
+ if(E.late){const m=ri(2,4);pd.owed=t.rent*m;pd.title="Late Rent";pd.text=`Your tenant, ${pname(t)}, is ${MWORD[m]} months behind on rent!\n\n${cap(he)} says it's because ${he} just couldn't afford it.`;pd.rows=[["Rent",money(t.rent)+" per Month"],["Amount Owed",money(pd.owed)]]}
+ S.pending=pd}
+// ---------- Kid events ----------
+const KID_EVENTS=[
+ {n:"Mumps",a:[3,17],ill:1,t:"Your {rel}, {n}, is suffering from mumps.",cost:[150,600]},
+ {n:"Chickenpox",a:[2,17],ill:1,t:"Your {rel}, {n}, caught chickenpox.",cost:[100,400]},
+ {n:"The Flu",a:[1,17],ill:1,t:"Your {rel}, {n}, has a bad case of the flu.",cost:[80,300]},
+ {n:"Ear Infection",a:[1,10],ill:1,t:"Your {rel}, {n}, has an ear infection.",cost:[100,350]},
+ {n:"Strep Throat",a:[4,17],ill:1,t:"Your {rel}, {n}, has strep throat.",cost:[100,300]},
+ {n:"Broken Arm",a:[5,17],ill:1,t:"Your {rel}, {n}, broke an arm falling off a bike.",cost:[400,1800]},
+ {a:[1,2],good:1,t:"Your {rel}, {n}, took their first steps today!",mood:6,close:3},
+ {a:[1,2],good:1,t:"Your {rel}, {n}, said their first word. It was \"mama\" or maybe \"dada\".",mood:6,close:3},
+ {a:[6,17],good:1,t:"Your {rel}, {n}, scored the winning goal at their game!",mood:5,close:3},
+ {a:[6,17],t:"Your {rel}, {n}, brought home an excellent report card.",c:[
+  {t:"Throw a celebration dinner",fx:{money:-120,mood:5,close:6},r:"You took {n} out to celebrate. They beamed all night."},
+  {t:"Give a big hug and some praise",fx:{mood:3,close:4},r:"You told {n} how proud you are."},
+  {t:"Say keep it up",fx:{close:1},r:"You told {n} to keep it up."}]},
+ {a:[7,17],t:"{n} got into a scuffle at school and the principal called you in.",c:[
+  {t:"Talk it through calmly",fx:{close:4,mood:-1},r:"You talked with {n} about handling anger. It helped."},
+  {t:"Ground {n}",fx:{close:-3},r:"You grounded {n} for a week."},
+  {t:"Stand up for {n}",fx:{close:6,karma:-1},r:"You defended {n} to the principal."}]},
+ {a:[7,16],t:"{n} is being bullied at school.",c:[
+  {t:"Talk to the school",fx:{close:5,mood:-1},r:"You met with the school. The bullying calmed down."},
+  {t:"Teach {n} to stand up for themselves",fx:{close:3},r:"You gave {n} some advice on standing tall."},
+  {t:"Tell {n} to toughen up",fx:{close:-6,karma:-1},r:"You told {n} to toughen up. {n} did not feel supported."}]},
+ {a:[6,13],t:"{n} asks for help with a school project.",c:[
+  {t:"Help {n} out",fx:{close:5,mood:2},r:"You spent the evening on the project with {n}."},
+  {t:"Hire a tutor",fx:{money:-200,close:2},r:"You hired a tutor for {n}."},
+  {t:"Say you're too busy",fx:{close:-4},r:"You told {n} you were too busy."}]},
+ {a:[4,14],t:"{n} really wants a new bike.",c:[
+  {t:"Buy it",fx:{money:-250,close:5,mood:2},r:"You bought {n} a bike. {n} rides it everywhere."},
+  {t:"Make {n} earn it",fx:{close:1,karma:1},r:"You set {n} some chores to earn it."},
+  {t:"Say no",fx:{close:-4},r:"You said no. {n} sulked all week."}]},
+ {a:[7,13],t:"{n} asks to go to a sleepover.",c:[
+  {t:"Say yes",fx:{close:3},r:"{n} had a great time at the sleepover."},
+  {t:"Meet the other parents first",fx:{close:1},r:"You met the other parents. Everyone was fine."},
+  {t:"Say no",fx:{close:-3},r:"You said no sleepovers. {n} was upset."}]},
+ {a:[8,17],t:"{n} was caught lying about their homework.",c:[
+  {t:"Have a serious talk",fx:{close:2,karma:1},r:"You talked about honesty. {n} promised to do better."},
+  {t:"Take away their phone",fx:{close:-4},r:"You took away {n}'s phone for a week."},
+  {t:"Let it slide",fx:{close:1},r:"You let it slide this time."}]},
+ {a:[14,17],t:"{n} says they want to start dating.",c:[
+  {t:"Allow it with ground rules",fx:{close:3},r:"You set some ground rules. {n} agreed."},
+  {t:"Say yes, no questions",fx:{close:5},r:"You said yes. {n} was thrilled."},
+  {t:"Forbid it",fx:{close:-6},r:"You forbade it. {n} is furious."}]},
+ {a:[8,17],t:"{n} asks for money for a school trip.",c:[
+  {t:"Pay for the whole trip",fx:{money:-500,close:5},r:"You paid for the trip. {n} was ecstatic."},
+  {t:"Pay half, {n} earns the rest",fx:{money:-250,close:3,karma:1},r:"You split the cost with {n}."},
+  {t:"Refuse",fx:{close:-4},r:"You said no. {n} stayed home."}]}];
+function rollKidEvent(){const c=C();if(S.pending||c.prison||!c.alive||!ch(.4))return;
+ const kids=ppl("child").filter(k=>k.age>=1&&k.age<18);if(!kids.length)return;
+ const k=pick(kids),pool=KID_EVENTS.map((e,i)=>[e,i]).filter(([e])=>k.age>=e.a[0]&&k.age<=e.a[1]);if(!pool.length)return;
+ const[E,eid]=pick(pool),rel=relLabel(k).toLowerCase(),fill=s=>s.replace(/\{n\}/g,k.first).replace(/\{rel\}/g,rel);
+ S.pending={kind:"kid",id:"kid",title:E.ill?E.n:E.good?"Proud Moment":"Parenting",cat:relLabel(k),cid:k.id,eid,
+  text:fill(E.t),who:{name:pname(k),rel:relLabel(k)},tone:E.ill||E.good?"yes":"",choices:E.c?E.c.map((x,i)=>({i,text:fill(x.t),ok:true})):[{i:0,text:"OK",ok:true}]}}
+function resolveKid(pd,i){const c=C(),k=person(pd.cid),E=KID_EVENTS[pd.eid];if(!k||!E)return;const fill=s=>s.replace(/\{n\}/g,k.first).replace(/\{rel\}/g,relLabel(k).toLowerCase());
+ let fx,r;if(E.c){const x=E.c[i];if(!x)return;fx=x.fx;r=x.r}
+ else if(E.ill){const m=ri(E.cost[0],E.cost[1]);fx={money:-m,mood:-2,close:2};r=`${k.first} recovered after a visit to the doctor. It cost ${money(m)}.`}
+ else{fx={mood:E.mood,close:E.close};r="You couldn't have been prouder."}
+ const before=clone(c);if(fx.money)c.money+=fx.money;for(const q of["mood","karma"])if(fx[q])add(q,fx[q]);if(fx.close)closer(k.id,fx.close);
+ write(fill(r),diff(before,c))}
 function resolveTenant(pd,i){const c=C(),p=propOf(pd.ref),E=TEN_EVENTS[pd.eid],x=E&&E.c[i];if(!p||!p.tn||!x)return;const t=p.tn,fill=s=>s.replace(/\{n\}/g,t.first).replace(/\{a\}/g,p.addr);
- const worked=ch(x.chance??1),fx=worked?x.fx:(x.failFx||x.fx),before=clone(c);applyTenFx(fx,p,t);
+ const worked=ch(x.chance??1),fx=worked?x.fx:(x.failFx||x.fx),before=clone(c);applyTenFx(fx,p,t,pd);
  write(fill(worked?x.r:(x.failR||x.r)),diff(before,c));if(fx&&fx.vacate)vacate(p,fx.vacate)}

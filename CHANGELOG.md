@@ -2,7 +2,13 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – Smaller prompt boxes (web + Swift)
+## [Unreleased] – Yearly Real Estate Portfolio report, Late Rent event, kid events (web + Swift)
+- **Real Estate Portfolio report every year:** while you own any investment property you get an annual popup (from your BitLife-style reference): properties rented, total revenue, net earnings after mortgage/upkeep/property tax, plus Property Condition and Tenant Satisfaction bars and a one-line tenant mood summary. New **property tax** (0.8% of value per year) is now charged per investment property. Several end-of-year popups (e.g. promotion + portfolio report) now queue and show one after another instead of only the first.
+- **Late Rent tenant event:** "Your tenant is N months behind on rent!" with Rent and Amount Owed rows; choices Demand payment (may recover what is owed), Come back later, Evict. All landlord events now show the tenant's name and "Tenant" in the banner.
+- **Kid events:** random yearly events for your children under 18 with a banner showing their name and relation (Son/Daughter): illnesses (Mumps, Chickenpox, Flu, Ear Infection, Strep Throat, Broken Arm; OK-only with a doctor bill), proud moments (first steps/word, winning goal) and age-appropriate choices (report card, school scuffle, bullying, homework help, bike, sleepover, dating, school trip) that change how close you are to the child.
+- Popups with only one option hide "What will you do?"; good-news popups use a green border/button. Swift: new `Core/Family.swift`, `KID_EVENTS` table in `world.json`, `Pending.who/rows/tone/owed`, `Modal.rows/meters`, popups no longer scroll; test `testPortfolioReportKidEventsAndLateRent`.
+
+## v45 – Smaller prompt boxes (web + Swift)
 - **Prompt boxes never scroll:** dropdowns, text, table rows, slider and buttons inside popups are smaller so even the tallest ones (property listing, background check) fit fully on screen with no scrolling; dropdown option lists now open as an overlay instead of stretching the box. Swift `Dropdown`, listing/applicant/adoption popups match.
 - Event/prompt popups are now smaller and sit in the middle of the screen: narrower (about 72% width, max 320pt instead of 400), smaller title, text and buttons, tighter padding, and they scroll if a long one would overflow. Swift `PopupBox` matches.
 

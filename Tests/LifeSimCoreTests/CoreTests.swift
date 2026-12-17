@@ -741,6 +741,37 @@ final class CoreTests: XCTestCase {
         XCTAssertGreaterThan(fired, 20)
     }
 
+    func testPortfolioReportKidEventsAndLateRent() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        g.s.pending = nil; g.c.age = 35; g.c.money = 5_000_000
+        g.c.props = [Home(type: "ranch", value: 300000, name: "Ranch", addr: "7 Old Rd", beds: 3, baths: 2, cond: 60)]
+        g.ensureTenantPublic(0)
+        g.notices = []; g.s.pending = nil; g.ageUp()
+        let rep = g.notices.first { $0.title == "Real Estate Portfolio" }
+        XCTAssertNotNil(rep, "every year a landlord gets the portfolio report")
+        XCTAssertEqual(rep?.rows.count, 3)
+        XCTAssertGreaterThanOrEqual(rep?.meters.count ?? 0, 1)
+        var k = g.mkPerson("child", nil, 9, "X", 60); k.close = 60; g.c.people.append(k)
+        var kidFired = 0, mumps = false
+        for _ in 0..<400 {
+            g.s.pending = nil; g.rollKidEvent()
+            if let p = g.s.pending, p.kind == "kid" {
+                kidFired += 1; XCTAssertNotNil(p.who)
+                if p.title == "Mumps" { mumps = true }
+                g.choose(0)
+            }
+        }
+        XCTAssertGreaterThan(kidFired, 60); XCTAssertTrue(mumps)
+        var late = 0
+        for _ in 0..<600 {
+            g.s.pending = nil; if g.c.props[0].tn == nil { g.c.props[0].rented = nil; g.ensureTenantPublic(0) }
+            g.rollTenantEvent()
+            if let p = g.s.pending, p.owed != nil { late += 1; XCTAssertEqual(p.rows?.count, 2); XCTAssertEqual(p.title, "Late Rent") }
+        }
+        XCTAssertGreaterThan(late, 0)
+    }
+
     func testParentsRewardNewDriversByWealth() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil)

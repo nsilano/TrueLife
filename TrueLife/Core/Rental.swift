@@ -277,13 +277,23 @@ extension Game {
         if list.isEmpty { return }
         let eid = ri(0, list.count - 1), E = list[eid]
         func fill(_ x: String) -> String { x.replacingOccurrences(of: "{n}", with: t.p.first).replacingOccurrences(of: "{a}", with: c.props[i].addr ?? "the property") }
-        let cs = E["c"].array.enumerated().map { PChoice(id: $0.offset, text: fill($0.element["t"].string), ok: true) }
-        var pd = Pending(kind: "tenant", id: "tenant", title: "Tenant", cat: "Landlord", text: fill(E["t"].string), choices: cs)
+        let male = t.p.g == "male", he = male ? "he" : "she", him = male ? "him" : "her"
+        func fill2(_ x: String) -> String { fill(x).replacingOccurrences(of: "{him}", with: him).replacingOccurrences(of: "{he}", with: he) }
+        let cs = E["c"].array.enumerated().map { PChoice(id: $0.offset, text: fill2($0.element["t"].string), ok: true) }
+        var pd = Pending(kind: "tenant", id: "tenant", title: "Tenant", cat: "Landlord", text: fill2(E["t"].string), choices: cs)
         pd.ref = String(i); pd.eid = eid
+        pd.who = "\(t.p.first) \(t.p.last)"; pd.whoRel = "Tenant"
+        if E["late"].intOpt != nil {
+            let m = ri(2, 4), words = ["", "one", "two", "three", "four", "five"]
+            pd.owed = t.rent * m; pd.title = "Late Rent"
+            pd.text = "Your tenant, \(t.p.first) \(t.p.last), is \(words[m]) months behind on rent!\n\n\(Fmt.cap(he)) says it's because \(he) just couldn't afford it."
+            pd.rows = [["Rent", Fmt.money(t.rent) + " per Month"], ["Amount Owed", Fmt.money(t.rent * m)]]
+        }
         s.pending = pd
     }
-    func applyTenFx(_ fx: JSON, _ i: Int) {
+    func applyTenFx(_ fx: JSON, _ i: Int, owed: Int = 0) {
         guard i < c.props.count, c.props[i].tn != nil else { return }
+        if let v = fx["owed"].doubleOpt, owed > 0 { c.money += jsRound(v * Double(owed)) }
         if let v = fx["sat"].intOpt { c.props[i].tn!.sat = clamp(c.props[i].tn!.sat + v) }
         if let v = fx["close"].intOpt { c.props[i].tn!.p.close = clamp(c.props[i].tn!.p.close + v) }
         if let v = fx["cond"].intOpt, let cd = c.props[i].cond { c.props[i].cond = max(5, min(100, cd + v)) }
@@ -303,9 +313,9 @@ extension Game {
         let x = xs[k], worked = ch(x["chance"].doubleOpt ?? 1)
         let fx = worked ? x["fx"] : (x["failFx"].isNull ? x["fx"] : x["failFx"])
         let before = c
-        applyTenFx(fx, i)
+        applyTenFx(fx, i, owed: pd.owed ?? 0)
         let raw = worked ? x["r"].string : (x["failR"].isNull ? x["r"].string : x["failR"].string)
-        write(raw.replacingOccurrences(of: "{n}", with: t.p.first).replacingOccurrences(of: "{a}", with: c.props[i].addr ?? "the property"), diff(before, c))
+        write(raw.replacingOccurrences(of: "{n}", with: t.p.first).replacingOccurrences(of: "{him}", with: t.p.g == "male" ? "him" : "her").replacingOccurrences(of: "{a}", with: c.props[i].addr ?? "the property"), diff(before, c))
         if let v = fx["vacate"].stringOpt { vacate(i, v) }
     }
 }

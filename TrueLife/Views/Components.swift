@@ -148,6 +148,7 @@ struct Page<Content: View>: View {
 struct PopupBox<Inner: View>: View {
     var border: Color = Theme.ember
     var banner: String? = nil
+    var bannerName: String? = nil
     var bannerColor: Color = Theme.ember
     var title: String
     var icon: String = "sparkles"
@@ -157,7 +158,7 @@ struct PopupBox<Inner: View>: View {
     var body: some View {
         VStack(spacing: 12) {
             if let banner {
-                HStack { Spacer()
+                HStack { if let bn = bannerName { Text(bn).font(Theme.font(15, .bold)).foregroundStyle(.white).padding(.leading, 40) }; Spacer()
                     Text(banner).font(Theme.font(20, .heavy)).italic().foregroundStyle(.white).padding(.trailing, 20).padding(.leading, 40).frame(height: 36)
                         .background(LinearGradient(colors: [bannerColor.opacity(0), bannerColor.opacity(0.55), bannerColor], startPoint: .leading, endPoint: .trailing))
                 }.padding(.top, 34).padding(.leading, 70).padding(.trailing, -5)

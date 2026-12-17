@@ -303,6 +303,8 @@ select option{background:#13233A;color:#E6EDF7}select:disabled{opacity:.5}
 .mdl .evi{width:24px;height:24px}.mdl .evi svg{width:15px;height:15px}
 .mdl .opt span{display:none}
 
+.mdl.yes .band{background:linear-gradient(90deg,#2a9d4400,#14502a 45%,#2A9D44)}
+.mdl.yes .opt,.mdl.yes .prim{background:#2A9D44;box-shadow:0 2px 0 #176b2d,0 4px 8px #0006}
 /* dev console */
 #devtab{position:absolute;left:0;top:46%;z-index:30;transform:rotate(-90deg);transform-origin:left top;margin-top:44px;background:#2a1d3f;color:#c9b6ff;font:800 11px system-ui,sans-serif;letter-spacing:.14em;padding:4px 10px;border-radius:0 0 8px 8px;opacity:.75}
 #dev{position:absolute;inset:0 auto 0 0;width:min(320px,86%);z-index:40;background:#0b1626;border-right:1px solid #2b4a7a;transform:translateX(-102%);transition:transform .22s;overflow-y:auto;padding:14px;box-shadow:8px 0 30px #0009}
@@ -1083,7 +1085,7 @@ function ageUp(){const c=C();if(!c.alive||S.pending)return;
  yStats();
  drivePrompt();
  if(!c.prison||ch(.5))rollEvents();
- rollTenantEvent();
+ rollTenantEvent();rollKidEvent();
  if(c.alive&&!S.pending&&!c.prison)yearMeet(c.age<5?null:c.age<18?"school":c.job?"work":"town");
  checkDeath();
  S.peak=Math.max(S.peak,c.money);S.peakNet=Math.max(S.peakNet,netWorth());
@@ -1238,7 +1240,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  for(const k of ["art","music","writing"])if(a>=14&&c.skills[k]>=70){const v=ri(0,tr(c.skills[k]*60));if(v>0)inc.push([HOBBIES[k].name+" on the side",v])}
  if(a>=6&&a<18&&parents().length&&!c.prison){const best=Math.max(...parents().map(p=>p.close));
   const al=Math.round(a*(c.wealth==="rich"?ri(40,160):c.wealth==="middle"?ri(8,35):ri(0,8)));if(best>=45&&al>0)inc.push(["Allowance from your parents",al])}
- for(const p of c.props){tickRental(p);const rent=Math.round(rentOf(p)*(p.tn&&p.tn.late?.5:1));if(rent)inc.push(["Rent: "+p.name,rent])}
+ let pRev=0;for(const p of c.props){tickRental(p);const rent=Math.round(rentOf(p)*(p.tn&&p.tn.late?.5:1));if(rent){inc.push(["Rent: "+p.name,rent]);pRev+=rent}}
  if(c.home.roomer&&home.kind==="own")inc.push(["Rent: spare room",roomRent(c.home)])
  const gross=inc.reduce((s,x)=>s+x[1],0),taxable=(c.job?c.job.salary:0)+(c.retired?c.pension:0);
  const tax=taxOn(taxable);if(tax)exp.push(["Taxes",tax]);
@@ -1246,7 +1248,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  if(home.kind==="rent")exp.push(["Rent",home.rent*(ppl("spouse").length||ppl("partner").some(p=>p.liveIn)?.5:1)]);
  if(home.kind==="own"){if(c.home.mortgage>0){const pay=Math.min(c.home.pay,Math.round(c.home.mortgage*1.06));exp.push(["Mortgage",pay]);c.home.mortgage=Math.max(0,Math.round(c.home.mortgage*1.06-pay))}exp.push(["Home upkeep",c.home.cond!=null?upkeepOf(c.home):Math.round(c.home.value*.01)])}
  for(const p of c.props){if(p.mortgage>0){const pay=Math.min(p.pay,Math.round(p.mortgage*1.06));exp.push(["Mortgage: "+p.name,pay]);p.mortgage=Math.max(0,Math.round(p.mortgage*1.06-pay))}
-  exp.push(["Upkeep: "+p.name,upkeepOf(p)]);
+  exp.push(["Upkeep: "+p.name,upkeepOf(p)]);exp.push(["Property tax: "+p.name,Math.round(p.value*.008)]);
   p.cond=Math.max(5,p.cond-ri(1,5));p.value=Math.round(p.value*(1.025+(p.cond-60)/4000+(rnd()-.5)*.08))}
  for(const g of c.garage){exp.push(["Upkeep: "+g.name,Math.round(g.value*g.up+g.fix)]);g.value=Math.round(g.value*(1-g.dep));g.cond=Math.max(5,g.cond-ri(2,6))}
  if(!c.prison&&home.kind==="none"&&a>=18)exp.push(["Food",1200]);
@@ -1270,6 +1272,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  if(c.money<0&&a>=18)exp.push(["Debt interest",Math.round(-c.money*.12)]);
  const spent=exp.reduce((s,x)=>s+x[1],0);
  c.money=Math.round(c.money+gross-spent);
+ if(c.props.length&&!c.prison)NOTICES.push(portfolioReport(pRev,exp));
  loanAfterYear();
  if(tuition&&c.money<0){const b=Math.min(-c.money,tuition);c.loan+=b;c.money+=b;write(`You took out a ${money(b)} student loan to cover tuition.`)}
  // Investments
@@ -1396,7 +1399,7 @@ function present(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf
 function choose(i){const p=S.pending;if(!p)return;S.pending=null;
  if(p.kind==="drive"){if(i===1)write("You put off the driving test for now. You can take it any time from Licenses.");return}
  if(p.kind==="grad"){if(p.id==="gradc"){write(["You decided to keep studying.","You started looking for a job in your field.","You decided to take some time off and enjoy it."][i]||"You took a breath.");if(i===2)add("mood",3);return}write(["You decided to go to college.","You decided to join the workforce and start earning.","You decided to join the military.","You decided to take some time off and figure things out."][i]||"You took a breath.");if(i===3)add("mood",3);return}
- if(p.kind==="party")return resolveParty(p,i);if(p.kind==="tenant")return resolveTenant(p,i);if(p.kind==="cargift")return resolveCarGift(p,i);
+ if(p.kind==="party")return resolveParty(p,i);if(p.kind==="tenant")return resolveTenant(p,i);if(p.kind==="cargift")return resolveCarGift(p,i);if(p.kind==="kid")return resolveKid(p,i);
  if(p.kind==="trial")return resolveTrial(p,i);
  if(p.kind==="meet")return resolveMeet(p,i);
  const e=EVENTS.find(x=>x.id===p.id);
@@ -1686,6 +1689,12 @@ function workHarder(){{const L=yrLimit("harder",2);if(L)return L}if(!C().job)ret
  return act(15,()=>{C().job.perf=clamp(C().job.perf+ri(6,12));add("stress",5);return R(pick(["You stayed late and impressed your boss.","You took on an extra project at work.","You were the first one in every morning."]))})}
 // Promotions and raises get their own prompt: new title, old and new salary, and the percentage raise.
 const NOTICES=[];
+function portfolioReport(rev,exp){const c=C(),P=c.props,rented=P.filter(p=>p.tn),bills=exp.filter(x=>P.some(p=>x[0].endsWith(": "+p.name))).reduce((s,x)=>s+x[1],0);
+ const cond=Math.round(P.reduce((s,p)=>s+(p.cond??70),0)/P.length),sat=rented.length?Math.round(rented.reduce((s,p)=>s+p.tn.sat,0)/rented.length):0;
+ return{kicker:"Property",icon:"home",title:"Real Estate Portfolio",tone:"",
+  body:"The annual report for your real estate portfolio is now available!"+(rented.length?"\n\n"+(sat>=65?"Your tenants are generally pleased with their living conditions.":sat>=40?"Your tenants are mostly content, though some have complaints.":"Your tenants are unhappy with their living conditions."):"\n\nNone of your properties are rented out right now."),
+  rows:[["Properties Rented",rented.length+" of "+P.length],["Total Revenue",money(rev)],["Net Earnings",money(rev-bills)]],
+  meters:[["Property Condition",cond]].concat(rented.length?[["Tenant Satisfaction",sat]]:[])}}
 function payModal(kind,j,oldTitle,oldSalary){const pct=Math.round((j.salary/oldSalary-1)*100);
  return kind==="raise"?{kicker:"Raise",art:"cash",title:"Raise approved!",tone:"yes",bars:[],body:`Your title: ${jobTitle(j)}\n\nSalary: ${money(oldSalary)} → ${money(j.salary)} a year\nRaise: +${pct}%`}
  :{kicker:"Promotion",art:"medal",title:"You were promoted!",tone:"yes",bars:[],body:`New title: ${jobTitle(j)}\nPrevious title: ${oldTitle}\nEmployer: ${j.emp||"your company"}\n\nSalary: ${money(oldSalary)} → ${money(j.salary)} a year\nRaise: +${pct}%`}}
@@ -2831,6 +2840,10 @@ const TEN_EVENTS=[
   {t:"Replace it",fx:{mr:-.4,sat:8},r:"You bought a new dishwasher. {n} said it's the nicest one on the street."},
   {t:"Try a cheap repair",chance:.5,fx:{mr:-.1,sat:2},r:"A quick repair got it working again.",failFx:{mr:-.25,sat:-5},failR:"The repair didn't hold and you ended up replacing it anyway."},
   {t:"Their problem",fx:{sat:-10,close:-4},r:"You told {n} that appliances are not your concern. Not your finest moment."}]},
+ {late:1,t:"late",c:[
+  {t:"Demand payment",chance:.6,fx:{owed:1,sat:-4,close:-2},r:"You demanded payment and {n} paid every cent owed.",failFx:{owed:.3,sat:-9,close:-5},failR:"{n} could only scrape together part of what was owed."},
+  {t:"Come back later",fx:{sat:2},r:"You told {n} you'd come back later. Nothing was paid."},
+  {t:"Evict {him}",fx:{vacate:"evict",karma:-2,mood:-2},r:"You started eviction proceedings. {n} was out within weeks."}]},
  {t:"{n}'s rent payment bounced.",c:[
   {t:"Give a grace period",chance:.8,fx:{sat:5,close:3},r:"You gave {n} a week. The payment came through.",failFx:{mr:-.5,sat:2},failR:"{n} never really paid. You ate the cost this time."},
   {t:"Charge a late fee",fx:{mr:.1,sat:-6},r:"You charged a late fee. {n} paid it, annoyed."},
@@ -2865,18 +2878,82 @@ const TEN_EVENTS=[
   {t:"Replace the system",fx:{mr:-.8,cond:8,sat:10,value:1},r:"You replaced the heating system. {n} is thrilled."},
   {t:"Call someone to patch it",chance:.6,fx:{mr:-.2,sat:4},r:"A technician patched it. {n} is warm again.",failFx:{mr:-.3,sat:-6},failR:"The patch failed. You called someone a second time."},
   {t:"Tell them to wear a sweater",fx:{sat:-14,close:-8},r:"You told {n} to wear a sweater. {n} is not a fan of yours."}]}];
-function applyTenFx(fx,p,t){const c=C();if(!fx)return;
+function applyTenFx(fx,p,t,pd){const c=C();if(!fx)return;
+ if(fx.owed&&pd&&pd.owed)c.money+=Math.round(pd.owed*fx.owed);
  if(fx.sat)t.sat=clamp(t.sat+fx.sat);if(fx.close)t.close=clamp(t.close+fx.close);
  if(fx.cond&&p.cond!=null)p.cond=Math.max(5,Math.min(100,p.cond+fx.cond));if(fx.value)p.value=Math.round(p.value*(1+fx.value/100));
  if(fx.mr)c.money+=Math.round(fx.mr*t.rent);if(fx.money)c.money+=fx.money;
  for(const k of["mood","karma","stress"])if(fx[k])add(k,fx[k]);
  if(fx.rentPct)t.rent=Math.max(10,Math.round(t.rent*(1+fx.rentPct/100)));if(fx.term)t.term=Math.max(1,t.term+fx.term)}
 function landlordProps(){const c=C();(c.props||[]).forEach(ensureTenant);return(c.props||[]).map((p,i)=>[p,i]).filter(([p])=>p.tn)}
+const pname=p=>p.first+" "+p.last;
+const MWORD=["","one","two","three","four","five"];
 function rollTenantEvent(){const c=C();if(S.pending||c.prison||c.age<18||!c.alive)return;const L=landlordProps();if(!L.length||!ch(.3))return;
- const[p,i]=pick(L),t=p.tn,eid=ri(0,TEN_EVENTS.length-1),E=TEN_EVENTS[eid],fill=s=>s.replace(/\{n\}/g,t.first).replace(/\{a\}/g,p.addr);
- S.pending={kind:"tenant",id:"tenant",title:"Tenant",cat:"Landlord",ref:String(i),eid,text:fill(E.t),choices:E.c.map((x,k)=>({i:k,text:fill(x.t),ok:true}))}}
+ const[p,i]=pick(L),t=p.tn,eid=ri(0,TEN_EVENTS.length-1),E=TEN_EVENTS[eid],he=t.g==="male"?"he":"she",him=t.g==="male"?"him":"her",fill=s=>s.replace(/\{n\}/g,t.first).replace(/\{a\}/g,p.addr).replace(/\{him\}/g,him).replace(/\{he\}/g,he);
+ const pd={kind:"tenant",id:"tenant",title:"Tenant",cat:"Landlord",ref:String(i),eid,text:fill(E.t),who:{name:pname(t),rel:"Tenant"},choices:E.c.map((x,k)=>({i:k,text:fill(x.t),ok:true}))};
+ if(E.late){const m=ri(2,4);pd.owed=t.rent*m;pd.title="Late Rent";pd.text=`Your tenant, ${pname(t)}, is ${MWORD[m]} months behind on rent!\n\n${cap(he)} says it's because ${he} just couldn't afford it.`;pd.rows=[["Rent",money(t.rent)+" per Month"],["Amount Owed",money(pd.owed)]]}
+ S.pending=pd}
+// ---------- Kid events ----------
+const KID_EVENTS=[
+ {n:"Mumps",a:[3,17],ill:1,t:"Your {rel}, {n}, is suffering from mumps.",cost:[150,600]},
+ {n:"Chickenpox",a:[2,17],ill:1,t:"Your {rel}, {n}, caught chickenpox.",cost:[100,400]},
+ {n:"The Flu",a:[1,17],ill:1,t:"Your {rel}, {n}, has a bad case of the flu.",cost:[80,300]},
+ {n:"Ear Infection",a:[1,10],ill:1,t:"Your {rel}, {n}, has an ear infection.",cost:[100,350]},
+ {n:"Strep Throat",a:[4,17],ill:1,t:"Your {rel}, {n}, has strep throat.",cost:[100,300]},
+ {n:"Broken Arm",a:[5,17],ill:1,t:"Your {rel}, {n}, broke an arm falling off a bike.",cost:[400,1800]},
+ {a:[1,2],good:1,t:"Your {rel}, {n}, took their first steps today!",mood:6,close:3},
+ {a:[1,2],good:1,t:"Your {rel}, {n}, said their first word. It was \"mama\" or maybe \"dada\".",mood:6,close:3},
+ {a:[6,17],good:1,t:"Your {rel}, {n}, scored the winning goal at their game!",mood:5,close:3},
+ {a:[6,17],t:"Your {rel}, {n}, brought home an excellent report card.",c:[
+  {t:"Throw a celebration dinner",fx:{money:-120,mood:5,close:6},r:"You took {n} out to celebrate. They beamed all night."},
+  {t:"Give a big hug and some praise",fx:{mood:3,close:4},r:"You told {n} how proud you are."},
+  {t:"Say keep it up",fx:{close:1},r:"You told {n} to keep it up."}]},
+ {a:[7,17],t:"{n} got into a scuffle at school and the principal called you in.",c:[
+  {t:"Talk it through calmly",fx:{close:4,mood:-1},r:"You talked with {n} about handling anger. It helped."},
+  {t:"Ground {n}",fx:{close:-3},r:"You grounded {n} for a week."},
+  {t:"Stand up for {n}",fx:{close:6,karma:-1},r:"You defended {n} to the principal."}]},
+ {a:[7,16],t:"{n} is being bullied at school.",c:[
+  {t:"Talk to the school",fx:{close:5,mood:-1},r:"You met with the school. The bullying calmed down."},
+  {t:"Teach {n} to stand up for themselves",fx:{close:3},r:"You gave {n} some advice on standing tall."},
+  {t:"Tell {n} to toughen up",fx:{close:-6,karma:-1},r:"You told {n} to toughen up. {n} did not feel supported."}]},
+ {a:[6,13],t:"{n} asks for help with a school project.",c:[
+  {t:"Help {n} out",fx:{close:5,mood:2},r:"You spent the evening on the project with {n}."},
+  {t:"Hire a tutor",fx:{money:-200,close:2},r:"You hired a tutor for {n}."},
+  {t:"Say you're too busy",fx:{close:-4},r:"You told {n} you were too busy."}]},
+ {a:[4,14],t:"{n} really wants a new bike.",c:[
+  {t:"Buy it",fx:{money:-250,close:5,mood:2},r:"You bought {n} a bike. {n} rides it everywhere."},
+  {t:"Make {n} earn it",fx:{close:1,karma:1},r:"You set {n} some chores to earn it."},
+  {t:"Say no",fx:{close:-4},r:"You said no. {n} sulked all week."}]},
+ {a:[7,13],t:"{n} asks to go to a sleepover.",c:[
+  {t:"Say yes",fx:{close:3},r:"{n} had a great time at the sleepover."},
+  {t:"Meet the other parents first",fx:{close:1},r:"You met the other parents. Everyone was fine."},
+  {t:"Say no",fx:{close:-3},r:"You said no sleepovers. {n} was upset."}]},
+ {a:[8,17],t:"{n} was caught lying about their homework.",c:[
+  {t:"Have a serious talk",fx:{close:2,karma:1},r:"You talked about honesty. {n} promised to do better."},
+  {t:"Take away their phone",fx:{close:-4},r:"You took away {n}'s phone for a week."},
+  {t:"Let it slide",fx:{close:1},r:"You let it slide this time."}]},
+ {a:[14,17],t:"{n} says they want to start dating.",c:[
+  {t:"Allow it with ground rules",fx:{close:3},r:"You set some ground rules. {n} agreed."},
+  {t:"Say yes, no questions",fx:{close:5},r:"You said yes. {n} was thrilled."},
+  {t:"Forbid it",fx:{close:-6},r:"You forbade it. {n} is furious."}]},
+ {a:[8,17],t:"{n} asks for money for a school trip.",c:[
+  {t:"Pay for the whole trip",fx:{money:-500,close:5},r:"You paid for the trip. {n} was ecstatic."},
+  {t:"Pay half, {n} earns the rest",fx:{money:-250,close:3,karma:1},r:"You split the cost with {n}."},
+  {t:"Refuse",fx:{close:-4},r:"You said no. {n} stayed home."}]}];
+function rollKidEvent(){const c=C();if(S.pending||c.prison||!c.alive||!ch(.4))return;
+ const kids=ppl("child").filter(k=>k.age>=1&&k.age<18);if(!kids.length)return;
+ const k=pick(kids),pool=KID_EVENTS.map((e,i)=>[e,i]).filter(([e])=>k.age>=e.a[0]&&k.age<=e.a[1]);if(!pool.length)return;
+ const[E,eid]=pick(pool),rel=relLabel(k).toLowerCase(),fill=s=>s.replace(/\{n\}/g,k.first).replace(/\{rel\}/g,rel);
+ S.pending={kind:"kid",id:"kid",title:E.ill?E.n:E.good?"Proud Moment":"Parenting",cat:relLabel(k),cid:k.id,eid,
+  text:fill(E.t),who:{name:pname(k),rel:relLabel(k)},tone:E.ill||E.good?"yes":"",choices:E.c?E.c.map((x,i)=>({i,text:fill(x.t),ok:true})):[{i:0,text:"OK",ok:true}]}}
+function resolveKid(pd,i){const c=C(),k=person(pd.cid),E=KID_EVENTS[pd.eid];if(!k||!E)return;const fill=s=>s.replace(/\{n\}/g,k.first).replace(/\{rel\}/g,relLabel(k).toLowerCase());
+ let fx,r;if(E.c){const x=E.c[i];if(!x)return;fx=x.fx;r=x.r}
+ else if(E.ill){const m=ri(E.cost[0],E.cost[1]);fx={money:-m,mood:-2,close:2};r=`${k.first} recovered after a visit to the doctor. It cost ${money(m)}.`}
+ else{fx={mood:E.mood,close:E.close};r="You couldn't have been prouder."}
+ const before=clone(c);if(fx.money)c.money+=fx.money;for(const q of["mood","karma"])if(fx[q])add(q,fx[q]);if(fx.close)closer(k.id,fx.close);
+ write(fill(r),diff(before,c))}
 function resolveTenant(pd,i){const c=C(),p=propOf(pd.ref),E=TEN_EVENTS[pd.eid],x=E&&E.c[i];if(!p||!p.tn||!x)return;const t=p.tn,fill=s=>s.replace(/\{n\}/g,t.first).replace(/\{a\}/g,p.addr);
- const worked=ch(x.chance??1),fx=worked?x.fx:(x.failFx||x.fx),before=clone(c);applyTenFx(fx,p,t);
+ const worked=ch(x.chance??1),fx=worked?x.fx:(x.failFx||x.fx),before=clone(c);applyTenFx(fx,p,t,pd);
  write(fill(worked?x.r:(x.failR||x.r)),diff(before,c));if(fx&&fx.vacate)vacate(p,fx.vacate)}
 
 // ----- Casino tables: real blackjack, craps, roulette and slots. A session (cs) lives in ui.casino and is not saved. -----
@@ -3245,12 +3322,13 @@ function renderModal(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==f
  if(!m&&!p&&!b){el.hidden=true;return}el.hidden=false;
  if(b){$("mdl").className="mdl ev ask buy";
   $("mdl").innerHTML=`<button class="pclose" data-a="closebuy" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>${esc(b.cat)}</span></div><div class="ttl"><span class="evi${b.art?" art":""}">${b.art&&ART[b.art]?artImg(b.art):svg(b.icon)}</span><h2 id="mdt">${esc(b.title)}</h2></div><p id="mdb">${esc(b.desc)}</p><div class="ptab">${b.rows.map(([l,v])=>`<div><b>${esc(l)}:</b> ${esc(v)}</div>`).join("")}</div>${b.note?`<p class="pnote">${esc(b.note)}</p>`:""}<div class="opts">${b.buttons.map(([l,mode])=>`<button class="opt" data-a="${b.a||"buyl"}" data-x="${b.a?mode:b.sid+"|"+b.lid+"|"+mode}"${b.note?" disabled":""}>${esc(l)}</button>`).join("")}</div>`;return}
+ if(m&&(m.rows||m.meters)){$("mdl").className="mdl ev "+(m.tone||"");$("mdl").innerHTML=`<div class="band"><span>${esc(m.kicker||"")}</span></div><div class="ttl"><span class="evi">${svg(m.icon||"spark")}</span><h2 id="mdt">${esc(m.title)}</h2></div><p id="mdb">${esc(m.body).replace(/\n/g,"<br>")}</p><div class="frs" style="text-align:center">${(m.rows||[]).map(r=>`<div class="fr"><b>${esc(r[0])}:</b> ${esc(r[1])}</div>`).join("")}</div>${(m.meters||[]).map(x=>`<div class="rbar"><span>${esc(x[0])}</span><i><u style="width:${Math.max(3,x[1])}%;background:${barColor(x[1])}"></u></i></div>`).join("")}<button class="prim" data-a="okmodal">OK</button>`;return}
  if(m){$("mdl").className="mdl "+(m.tone||"");
   $("mdl").innerHTML=`${m.art&&ART[m.art]?`<div class="hero">${artImg(m.art)}</div>`:""}${m.kicker?`<div class="kick">${esc(m.kicker)}</div>`:""}<h2 id="mdt">${esc(m.title)}</h2><p id="mdb">${esc(m.body).replace(/\n/g,"<br>")}</p>${modalBars(m)}<button class="prim" data-a="okmodal">OK</button>`;return}
  const meet=p.kind==="meet",band=meet?(p.type==="love"?"Love Interest":"New Friend"):(p.kind==="trial"?"Court":p.cat||"Life"),
   title=meet?(p.type==="love"?"Someone Caught Your Eye":"Meet Someone New"):(p.kind==="trial"?"Your Day in Court":p.title||"Something Happened");
- $("mdl").className="mdl ev "+(meet?(p.type==="love"?"love":"friend"):"ask");
- $("mdl").innerHTML=`<div class="band"><span>${esc(band)}</span></div><div class="ttl"><span class="evi${p.kind==="trial"||meet&&p.type==="love"?" art":""}" data-icon="${esc(p.id||p.kind||"event")}">${p.kind==="trial"?artImg("gavel"):meet&&p.type==="love"?artImg("heart"):svg("spark")}</span><h2 id="mdt">${esc(title)}</h2></div><p id="mdb">${esc(p.text)}</p>${meet?personCard(p.person):""}<p class="wd">What will you do?</p><div class="opts">${p.choices.map(o=>`<button class="opt" data-a="choose" data-x="${o.i}"${o.ok?"":" disabled"}>${esc(o.text)}</button>`).join("")}</div>${p.kind==="event"?`<button class="dice" data-a="surprise">${svg("dice")}<span>Surprise me!</span></button>`:""}`}
+ $("mdl").className="mdl ev "+(meet?(p.type==="love"?"love":"friend"):(p.tone||"ask"));
+ $("mdl").innerHTML=`${p.who?`<div class="band" style="justify-content:space-between;margin-left:60px!important"><b style="color:#fff;font-weight:700;font-size:15px;padding-left:16px">${esc(p.who.name)}</b><span>${esc(p.who.rel)}</span></div>`:`<div class="band"><span>${esc(band)}</span></div>`}<div class="ttl"><span class="evi${p.kind==="trial"||meet&&p.type==="love"?" art":""}" data-icon="${esc(p.id||p.kind||"event")}">${p.kind==="trial"?artImg("gavel"):meet&&p.type==="love"?artImg("heart"):svg("spark")}</span><h2 id="mdt">${esc(title)}</h2></div><p id="mdb">${esc(p.text).replace(/\n/g,"<br>")}</p>${p.rows?`<div class="frs" style="text-align:center">${p.rows.map(r=>`<div class="fr"><b>${esc(r[0])}:</b> ${esc(r[1])}</div>`).join("")}</div>`:""}${meet?personCard(p.person):""}${p.choices.length>1?'<p class="wd">What will you do?</p>':""}<div class="opts">${p.choices.map(o=>`<button class="opt" data-a="choose" data-x="${o.i}"${o.ok?"":" disabled"}>${esc(o.text)}</button>`).join("")}</div>${p.kind==="event"?`<button class="dice" data-a="surprise">${svg("dice")}<span>Surprise me!</span></button>`:""}`}
 
 // ----- Me -----
 function whyList(k){const c=C(),w=c.why||factors(),F=w.F[k]||[],T=w.T[k];
@@ -3605,7 +3683,7 @@ const logCount=()=>S.log.reduce((n,y)=>n+y.e.length,0);
 function newLogText(n){const all=[];S.log.forEach(y=>y.e.forEach(e=>all.push(e[0])));return all.slice(n).join("\n")}
 const split=x=>{const i=String(x).indexOf("|");return i<0?[x,""]:[x.slice(0,i),x.slice(i+1)]};
 const H={
- age:()=>{if(!S.pending&&C().alive)undoPush(JSON.stringify(S));NOTICES.length=0;ageUp();ui.out=null;ui.why=null;if(NOTICES.length&&C().alive)ui.modal=NOTICES.shift();save();renderMain()},
+ age:()=>{if(!S.pending&&C().alive)undoPush(JSON.stringify(S));NOTICES.length=0;ageUp();ui.out=null;ui.why=null;ui.mq=C().alive?NOTICES.splice(0):[];ui.modal=ui.mq.shift()||null;save();renderMain()},
  surprise:()=>{const p=S.pending;if(!p)return;const ok=p.choices.filter(x=>x.ok);if(ok.length)H.choose(String(ok[Math.floor(Math.random()*ok.length)].i))},
  choose:x=>{if(S.pending&&S.pending.kind==="grad"){const to=(S.pending.id==="gradc"?["education","jobs",null]:["education","jobs","military",null])[+x];choose(+x);ui.modal=null;save();renderMain();if(to)push(to);return}
   const dr=S.pending&&S.pending.kind==="drive"&&+x===0;if(dr){S.pending=null;ui.modal=null;save();out(runAct("license"));return}const b=clone(C()),n=logCount();choose(+x);const t=newLogText(n);
@@ -3616,7 +3694,7 @@ const H={
  back:()=>{ui.stack.pop();ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain()},
  whyopen:x=>{ui.stack=[{id:"me"}];ui.out=null;ui.why=x;renderMain()},
  why:x=>{ui.why=ui.why===x?null:x;renderMain()},
- okmodal:()=>{ui.modal=null;renderMain()},
+ okmodal:()=>{ui.modal=(ui.mq&&ui.mq.shift())||null;renderMain()},
  noop:()=>{},
  favedit:()=>{ui.favEdit=!ui.favEdit;renderMain()},
  fav:x=>{const i=S.fav.indexOf(x);if(i>=0)S.fav.splice(i,1);else if(S.fav.length<8)S.fav.push(x);save();renderMain()},

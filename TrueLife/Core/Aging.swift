@@ -14,7 +14,7 @@ extension Game {
         yStats()
         drivePrompt()
         if c.prison == nil || ch(0.5) { rollEvents() }
-        rollTenantEvent()
+        rollTenantEvent(); rollKidEvent()
         if c.alive && s.pending == nil && c.prison == nil { yearMeet(c.age < 5 ? nil : c.age < 18 ? "school" : c.job != nil ? "work" : "town") }
         checkDeath()
         s.peak = max(s.peak, c.money); s.peakNet = max(s.peakNet, netWorth)
@@ -288,7 +288,8 @@ extension Game {
             if best >= 45 && al > 0 { inc.append(FinRow(name: "Allowance from your parents", amount: al)) }
         }
         for i in c.props.indices { tickRental(i) }
-        for p in c.props { let r = jsRound(Double(rentOf(p)) * ((p.tn?.late ?? false) ? 0.5 : 1)); if r > 0 { inc.append(FinRow(name: "Rent: " + (p.name ?? "property"), amount: r)) } }
+        var pRev = 0
+        for p in c.props { let r = jsRound(Double(rentOf(p)) * ((p.tn?.late ?? false) ? 0.5 : 1)); if r > 0 { inc.append(FinRow(name: "Rent: " + (p.name ?? "property"), amount: r)); pRev += r } }
         if c.home.roomer == true && homeKind == "own" { inc.append(FinRow(name: "Rent: spare room", amount: roomRent(c.home))) }
         let gross = inc.reduce(0) { $0 + $1.amount }
         let taxable = (c.job?.salary ?? 0) + (c.retired ? c.pension : 0)
@@ -314,6 +315,7 @@ extension Game {
                 c.props[i].mortgage = max(0, jsRound(Double(p.mortgage) * 1.06 - Double(pay)))
             }
             exp.append(FinRow(name: "Upkeep: " + nm, amount: upkeepOf(p)))
+            exp.append(FinRow(name: "Property tax: " + nm, amount: jsRound(Double(p.value) * 0.008)))
             c.props[i].cond = max(5, (p.cond ?? 60) - ri(1, 5))
             c.props[i].value = jsRound(Double(p.value) * (1.025 + Double((c.props[i].cond ?? 60) - 60) / 4000 + (rnd() - 0.5) * 0.08))
         }
@@ -365,6 +367,7 @@ extension Game {
         if c.money < 0 && a >= 18 { exp.append(FinRow(name: "Debt interest", amount: jsRound(Double(-c.money) * 0.12))) }
         let spent = exp.reduce(0) { $0 + $1.amount }
         c.money = c.money + gross - spent
+        if !c.props.isEmpty && c.prison == nil { notices.append(portfolioReport(pRev, exp)) }
         loanAfterYear()
         if tuition > 0 && c.money < 0 {
             let b = min(-c.money, tuition); c.loan += b; c.money += b

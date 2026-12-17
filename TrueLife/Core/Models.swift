@@ -331,6 +331,12 @@ public struct Pending: Codable, Equatable {
     public var ref: String? = nil     // party: which property
     public var eid: Int? = nil        // party: which incident
     public var gift: Car? = nil       // cargift: the car on offer
+    public var who: String? = nil     // banner: person's name
+    public var whoRel: String? = nil  // banner: relationship
+    public var rows: [[String]]? = nil
+    public var tone: String? = nil
+    public var owed: Int? = nil       // late rent owed
+    public var cid: String? = nil     // kid event: which child
     public var years: [Int]? = nil
     public var lawyer: Int? = nil
     /// Lawyer fees for the three defenses (public defender, cheap, expensive).
@@ -407,6 +413,15 @@ public struct Modal: Equatable {
     public var bars: [ModalBar] = []
     public var money = 0
     public var art: String? = nil
+    public var rows: [[String]] = []
+    public var meters: [ModalMeter] = []
+    public var icon: String? = nil
+}
+
+public struct ModalMeter: Equatable, Identifiable {
+    public var id: String { label }
+    public var label: String
+    public var value: Int
 }
 
 /// What an action returns. `ok == false` means nothing happened.
