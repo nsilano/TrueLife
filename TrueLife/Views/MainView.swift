@@ -136,10 +136,14 @@ struct BottomBar: View {
             .overlay(alignment: .topLeading) {
                 if store.canUndo && store.c.alive {
                     Button { store.undo() } label: {
-                        Image(systemName: "minus").font(.system(size: 18, weight: .heavy)).foregroundStyle(Theme.muted)
-                            .frame(width: 40, height: 40).background(Theme.panel, in: Circle()).overlay(Circle().stroke(Theme.background, lineWidth: 3))
-                            .shadow(color: .black.opacity(0.35), radius: 4)
-                    }.buttonStyle(.plain).accessibilityLabel("Undo last year").offset(x: -58, y: -34)
+                        VStack(spacing: -1) {
+                            Image(systemName: "minus").font(.system(size: 15, weight: .heavy))
+                            Text("Age").font(Theme.font(10, .heavy))
+                        }.foregroundStyle(.white).frame(width: 40, height: 40)
+                            .background(Color(hex: 0xD62F3A), in: Circle())
+                            .overlay(Circle().stroke(Theme.panel, lineWidth: 3))
+                            .shadow(color: .black.opacity(0.4), radius: 4)
+                    }.buttonStyle(.plain).accessibilityLabel("Undo last year").offset(x: 44, y: 32)
                 }
             }
             tab("Relationships", "heart.fill", .people)

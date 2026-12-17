@@ -4,6 +4,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Undo last year (minus button) (web + Swift)
 - **De-age / undo button:** a small round "−" button next to AGE. Every time you age up, the game snapshots the entire state (all stats, money, people, log, assets, traits…). Tapping "−" reverts everything back to just before that age-up, including anything you did afterwards, and re-rolls the dice so the year can go differently. It disappears once used, and also appears on the death screen ("Undo last year") so a bad death can be undone. Starting a new life clears it.
+- The "−" is now a small red circle with a minus and "Age" under it, tucked onto the lower-right edge of the big AGE button (web and Swift).
 - The snapshot is saved to disk (web localStorage, Swift file) so undo survives closing the app. Web test `test/undo.js`, Swift test `testUndoRestoresEverythingBeforeAgeUp`.
 
 ## v31 – Graduation prompt (web + Swift)
