@@ -2,7 +2,12 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – Random landlord (tenant) events (web + Swift)
+## [Unreleased] – Parents sometimes gift a car for passing the driving test (web + Swift)
+- **New family event:** after you pass your driving test (age 25 or younger), your parents may surprise you with a car. It depends on the family: about a 10% chance if poor, 30% if middle class, 55% if rich (scaled by how close you are to them), so most lives don't get one.
+- **The car scales with wealth:** poor families give a cheap, beat-up used car (a few thousand dollars); middle-class families a decent used car; rich families a nearly new luxury car, and about 1 in 5 rich families go for a sports car, with the occasional supercar. You choose how to react: hug them (+12 mood, bigger bond), play it cool, or politely decline and earn your own (karma).
+- Web `parentCarGift`/`resolveCarGift`, Swift `Core/CarGift.swift`; tests `test/cargift.js` and `testParentsRewardNewDriversByWealth`.
+
+## v43 – Random landlord (tenant) events (web + Swift)
 - **20 new tenant events with choices**, e.g. a tenant wants to do repairs (Sure, go ahead / You break it, you buy it / No), a burst pipe, a tenant who lost their job asking for lower rent, a pet request, noise complaints, an early lease renewal, an unapproved roommate, bugs or mold, a bounced rent check (grace period, late fee, or start eviction), a break-in, solar panels, a wrecked party, short-term rental requests, early move-outs and more. Choices change tenant satisfaction and relationship, the property's condition or value, rent, lease length and your cash (scaled to that property's rent).
 - **Only landlords see them:** events fire only when at least one of your properties has a tenant (about a 30% chance per year, one at a time). Owning vacant property, or only your own home, never triggers them.
 - Table `TEN_EVENTS` (exported to `world.json` for Swift); tests `test/tenantev.js` and `testTenantEventsOnlyForLandlords`.

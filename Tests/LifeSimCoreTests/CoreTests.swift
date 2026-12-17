@@ -740,4 +740,26 @@ final class CoreTests: XCTestCase {
         }
         XCTAssertGreaterThan(fired, 20)
     }
+
+    func testParentsRewardNewDriversByWealth() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        var results: [String: [Int]] = [:]
+        for w in ["poor", "middle", "rich"] {
+            var vals: [Int] = []
+            for _ in 0..<300 {
+                g.c.wealth = w; g.c.age = 17; g.c.car = nil; g.c.parked = nil; g.s.pending = nil
+                for k in g.c.people.indices where g.c.people[k].rel == "mother" || g.c.people[k].rel == "father" { g.c.people[k].alive = true; g.c.people[k].close = 70 }
+                g.parentCarGift()
+                if let p = g.s.pending, p.kind == "cargift", let car = p.gift { vals.append(car.value); g.choose(0); XCTAssertNotNil(g.c.car) }
+            }
+            results[w] = vals
+        }
+        let avg: ([Int]) -> Double = { $0.isEmpty ? 0 : Double($0.reduce(0, +)) / Double($0.count) }
+        XCTAssertLessThan(results["poor"]!.count, results["rich"]!.count)
+        XCTAssertLessThan(avg(results["poor"]!), avg(results["middle"]!))
+        XCTAssertLessThan(avg(results["middle"]!), avg(results["rich"]!))
+        XCTAssertLessThan(results["poor"]!.count, 150, "not every life gets a car")
+        g.c.wealth = "rich"; g.c.age = 30; g.s.pending = nil; g.parentCarGift(); XCTAssertNil(g.s.pending, "only young drivers")
+    }
 }

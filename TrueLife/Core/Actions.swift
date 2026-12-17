@@ -381,7 +381,7 @@ extension Game {
         guard let arg = arg else { return examStart("driver") }
         let sc = examScore(arg)
         if c.age >= 18 { c.money -= 50 }
-        if sc.r >= examNeed("driver") { c.license = true; glow(3); return passed("You passed your driving test!" + examTag(sc)) }
+        if sc.r >= examNeed("driver") { c.license = true; glow(3); parentCarGift(); return passed("You passed your driving test!" + examTag(sc)) }
         add("mood", -3)
         return failed(pickS(["You failed your driving test. You rolled through a stop sign.", "You failed your driving test after a disastrous parallel park."]) + examTag(sc))
     }
