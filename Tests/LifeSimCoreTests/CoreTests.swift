@@ -720,4 +720,24 @@ final class CoreTests: XCTestCase {
         for _ in 0..<6 { g.s.pending = nil; g.c.st.energy = 100; g.c.money = max(g.c.money, 1_000_000); g.ageUp() }
         XCTAssertTrue(g.c.alive)
     }
+
+    func testTenantEventsOnlyForLandlords() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        g.s.pending = nil; g.c.age = 35; g.c.money = 5_000_000
+        g.c.props = [Home(type: "ranch", value: 300000, name: "Ranch", addr: "7 Old Rd", beds: 3, baths: 2, cond: 60, rented: false)]
+        for _ in 0..<300 { g.s.pending = nil; g.rollTenantEvent(); XCTAssertNil(g.s.pending, "no tenant, no landlord events") }
+        g.c.props = [Home(type: "ranch", value: 300000, name: "Ranch", addr: "7 Old Rd", beds: 3, baths: 2, cond: 60)]
+        g.ensureTenantPublic(0)
+        var fired = 0
+        for _ in 0..<200 {
+            g.s.pending = nil; g.rollTenantEvent()
+            if let p = g.s.pending, p.kind == "tenant" {
+                fired += 1; XCTAssertGreaterThanOrEqual(p.choices.count, 2)
+                g.choose(0)
+                if g.c.props[0].tn == nil { g.c.props[0].rented = nil; g.ensureTenantPublic(0) }
+            }
+        }
+        XCTAssertGreaterThan(fired, 20)
+    }
 }

@@ -14,6 +14,7 @@ extension Game {
         yStats()
         drivePrompt()
         if c.prison == nil || ch(0.5) { rollEvents() }
+        rollTenantEvent()
         if c.alive && s.pending == nil && c.prison == nil { yearMeet(c.age < 5 ? nil : c.age < 18 ? "school" : c.job != nil ? "work" : "town") }
         checkDeath()
         s.peak = max(s.peak, c.money); s.peakNet = max(s.peakNet, netWorth)

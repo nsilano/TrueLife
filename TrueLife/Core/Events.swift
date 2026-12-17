@@ -177,6 +177,7 @@ extension Game {
             return
         }
         if p.kind == "party" { resolveParty(p, i); return }
+        if p.kind == "tenant" { resolveTenant(p, i); return }
         if p.kind == "trial" { resolveTrial(p, i); return }
         if p.kind == "meet" { resolveMeet(p, i); return }
         guard let e = events.first(where: { $0.id == p.id }), let ch0 = e.choices, i < ch0.count, p.choices[i].ok else { return }

@@ -259,3 +259,53 @@ extension Game {
 extension Array where Element == Int {
     func randomElementUsing(_ g: Game) -> Int { g.pick(self) ?? 700 }
 }
+
+// MARK: - Landlord events (only when at least one property has a tenant)
+
+extension Game {
+    func landlordProps() -> [Int] {
+        for i in c.props.indices { ensureTenant(i) }
+        return c.props.indices.filter { c.props[$0].tn != nil }
+    }
+    func rollTenantEvent() {
+        if s.pending != nil || c.prison != nil || c.age < 18 || !c.alive { return }
+        let L = landlordProps()
+        if L.isEmpty || !ch(0.3) { return }
+        let i = pick(L) ?? L[0]
+        guard let t = c.props[i].tn else { return }
+        let list = T("TEN_EVENTS").array
+        if list.isEmpty { return }
+        let eid = ri(0, list.count - 1), E = list[eid]
+        func fill(_ x: String) -> String { x.replacingOccurrences(of: "{n}", with: t.p.first).replacingOccurrences(of: "{a}", with: c.props[i].addr ?? "the property") }
+        let cs = E["c"].array.enumerated().map { PChoice(id: $0.offset, text: fill($0.element["t"].string), ok: true) }
+        var pd = Pending(kind: "tenant", id: "tenant", title: "Tenant", cat: "Landlord", text: fill(E["t"].string), choices: cs)
+        pd.ref = String(i); pd.eid = eid
+        s.pending = pd
+    }
+    func applyTenFx(_ fx: JSON, _ i: Int) {
+        guard i < c.props.count, c.props[i].tn != nil else { return }
+        if let v = fx["sat"].intOpt { c.props[i].tn!.sat = clamp(c.props[i].tn!.sat + v) }
+        if let v = fx["close"].intOpt { c.props[i].tn!.p.close = clamp(c.props[i].tn!.p.close + v) }
+        if let v = fx["cond"].intOpt, let cd = c.props[i].cond { c.props[i].cond = max(5, min(100, cd + v)) }
+        if let v = fx["value"].doubleOpt { c.props[i].value = jsRound(Double(c.props[i].value) * (1 + v / 100)) }
+        if let v = fx["mr"].doubleOpt { c.money += jsRound(v * Double(c.props[i].tn!.rent)) }
+        if let v = fx["money"].intOpt { c.money += v }
+        for k in ["mood", "karma", "stress"] { if let v = fx[k].intOpt { add(k, v) } }
+        if let v = fx["rentPct"].doubleOpt { c.props[i].tn!.rent = max(10, jsRound(Double(c.props[i].tn!.rent) * (1 + v / 100))) }
+        if let v = fx["term"].intOpt { c.props[i].tn!.term = max(1, c.props[i].tn!.term + v) }
+    }
+    func resolveTenant(_ pd: Pending, _ k: Int) {
+        guard let ref = pd.ref, let i = Int(ref), let ei = pd.eid, i < c.props.count, let t = c.props[i].tn else { return }
+        let list = T("TEN_EVENTS").array
+        guard ei < list.count else { return }
+        let xs = list[ei]["c"].array
+        guard k < xs.count else { return }
+        let x = xs[k], worked = ch(x["chance"].doubleOpt ?? 1)
+        let fx = worked ? x["fx"] : (x["failFx"].isNull ? x["fx"] : x["failFx"])
+        let before = c
+        applyTenFx(fx, i)
+        let raw = worked ? x["r"].string : (x["failR"].isNull ? x["r"].string : x["failR"].string)
+        write(raw.replacingOccurrences(of: "{n}", with: t.p.first).replacingOccurrences(of: "{a}", with: c.props[i].addr ?? "the property"), diff(before, c))
+        if let v = fx["vacate"].stringOpt { vacate(i, v) }
+    }
+}

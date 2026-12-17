@@ -1066,6 +1066,7 @@ function ageUp(){const c=C();if(!c.alive||S.pending)return;
  yStats();
  drivePrompt();
  if(!c.prison||ch(.5))rollEvents();
+ rollTenantEvent();
  if(c.alive&&!S.pending&&!c.prison)yearMeet(c.age<5?null:c.age<18?"school":c.job?"work":"town");
  checkDeath();
  S.peak=Math.max(S.peak,c.money);S.peakNet=Math.max(S.peakNet,netWorth());
@@ -1378,7 +1379,7 @@ function present(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf
 function choose(i){const p=S.pending;if(!p)return;S.pending=null;
  if(p.kind==="drive"){if(i===1)write("You put off the driving test for now. You can take it any time from Licenses.");return}
  if(p.kind==="grad"){if(p.id==="gradc"){write(["You decided to keep studying.","You started looking for a job in your field.","You decided to take some time off and enjoy it."][i]||"You took a breath.");if(i===2)add("mood",3);return}write(["You decided to go to college.","You decided to join the workforce and start earning.","You decided to join the military.","You decided to take some time off and figure things out."][i]||"You took a breath.");if(i===3)add("mood",3);return}
- if(p.kind==="party")return resolveParty(p,i);
+ if(p.kind==="party")return resolveParty(p,i);if(p.kind==="tenant")return resolveTenant(p,i);
  if(p.kind==="trial")return resolveTrial(p,i);
  if(p.kind==="meet")return resolveMeet(p,i);
  const e=EVENTS.find(x=>x.id===p.id);
@@ -2751,6 +2752,100 @@ function tenantInteract(a,id){const c=C(),p=person(id),q=tenantProp(id);if(!p||!
  case"hookup":return act(0,()=>{if(ch(.2+(charm-50)/150+(p.close-40)/200)){p.close=clamp(p.close+ri(6,12));add("mood",5);return R(`You and ${n} spent the evening together. It stayed between you two.`)}
    p.close=clamp(p.close-ri(5,10));p.sat=clamp(p.sat-5);add("mood",-3);return R(`${n} wasn't interested and left it at that.`)})}
  return R("Nothing happened.",false)}
+
+// ----- Landlord events: only fire when you actually rent out at least one property -----
+// fx keys: sat close (tenant) · cond value% (property) · mr (months of rent as money) money mood karma stress · rentPct term · vacate:"left"|"evict"
+const TEN_EVENTS=[
+ {t:"{n} wants to do some repairs around {a} and is asking for your permission.",c:[
+  {t:"Sure, go ahead",chance:.75,fx:{cond:7,sat:6,close:4},r:"{n} did a great job fixing the place up. It looks better than before.",failFx:{cond:-6,sat:-2},failR:"{n} meant well, but the repairs made things worse."},
+  {t:"You break it, you buy it",chance:.6,fx:{sat:-2,cond:3},r:"{n} agreed to cover any damage and went ahead with the fixes. It went fine.",failFx:{sat:-8,close:-4},failR:"{n} didn't like those terms and decided not to bother. The problem remains."},
+  {t:"No",fx:{sat:-8,close:-3},r:"You told {n} to leave the repairs to you. {n} wasn't thrilled."}]},
+ {t:"A pipe burst at {a} and {n} is standing in an inch of water.",c:[
+  {t:"Hire a plumber right away",fx:{mr:-.5,cond:6,sat:8},r:"You had it fixed within hours. {n} was very grateful."},
+  {t:"Send a cheap handyman",chance:.55,fx:{mr:-.15,sat:2},r:"The handyman patched it up on the cheap. It held.",failFx:{mr:-.4,cond:-6,sat:-8},failR:"The cheap fix failed and flooded the kitchen. You paid twice."},
+  {t:"Tell {n} to deal with it",fx:{sat:-14,cond:-6,close:-6},r:"You told {n} it was their problem. The damage got worse."}]},
+ {t:"{n} lost a job and is asking if you could lower the rent for a while.",c:[
+  {t:"Lower the rent",fx:{rentPct:-10,sat:10,close:5,karma:3},r:"You cut {n}'s rent by 10%. {n} nearly cried with relief."},
+  {t:"Let them skip a month",fx:{mr:-1,sat:8,close:4,karma:2},r:"You let {n} skip a month's rent. {n} promised to make it up."},
+  {t:"Tough luck",chance:.7,fx:{sat:-8,close:-4},r:"You said the rent is the rent. {n} stayed, but things are cold.",failFx:{sat:-16,vacate:"left"},failR:"{n} gave notice and moved out."}]},
+ {t:"{n} wants to adopt a dog and asks if that's alright.",c:[
+  {t:"Sure, go ahead",chance:.75,fx:{sat:8,close:4},r:"{n} adopted a puppy. It chewed one cabinet, but the lease is safe.",failFx:{sat:6,cond:-5},failR:"{n} adopted a puppy. It chewed through a door frame."},
+  {t:"Only with a pet deposit",fx:{mr:.5,sat:2},r:"{n} agreed to a pet deposit and paid up."},
+  {t:"No pets",fx:{sat:-6,close:-2},r:"You said no pets. {n} sighed and dropped it."}]},
+ {t:"{n} asks if they can paint the walls at {a}.",c:[
+  {t:"Sure, pick a color",chance:.7,fx:{cond:4,sat:5},r:"{n} picked a lovely color. The place looks fresher.",failFx:{cond:-2,sat:2},failR:"{n} chose a very bold color. You'll have to paint it back."},
+  {t:"Only if you paint it back",fx:{sat:-1},r:"{n} agreed to repaint it before moving out."},
+  {t:"No",fx:{sat:-5},r:"You told {n} the walls stay as they are."}]},
+ {t:"A neighbor complained that {n} has been making a lot of noise.",c:[
+  {t:"Have a friendly word",chance:.7,fx:{sat:-2,close:2},r:"You had a friendly chat. {n} promised to keep it down.",failFx:{sat:-6},failR:"{n} got defensive about it, but the noise stopped."},
+  {t:"Send a formal warning",fx:{sat:-10,close:-4},r:"You sent {n} a formal notice. The noise stopped, along with the goodwill."},
+  {t:"Ignore it",fx:{mood:-1,karma:-1},r:"You ignored it. The neighbor is still annoyed."}]},
+ {t:"{n} wants to renew the lease early.",c:[
+  {t:"Renew at the same rent",fx:{term:2,sat:5},r:"You renewed {n}'s lease for two more years."},
+  {t:"Renew with a 5% raise",chance:.6,fx:{term:2,rentPct:5,sat:-3},r:"{n} grumbled but signed at a slightly higher rent.",failFx:{sat:-8,vacate:"left"},failR:"{n} refused the raise and decided to move out."},
+  {t:"Not now",fx:{sat:-3},r:"You told {n} you'd think about it. {n} looked a bit worried."}]},
+ {t:"You found out {n} has someone staying at {a} who isn't on the lease.",c:[
+  {t:"Allow it, add a fee",chance:.7,fx:{mr:.3,sat:-2},r:"{n} agreed to pay a monthly fee for the extra person.",failFx:{sat:-8},failR:"{n} refused to pay and had words with you."},
+  {t:"Demand they leave",fx:{sat:-9,close:-5},r:"You insisted. The guest left, and {n} is not happy."},
+  {t:"Ignore it",fx:{cond:-3},r:"You looked the other way. The place saw a bit more wear."}]},
+ {t:"{n} reports bugs in the kitchen at {a}.",c:[
+  {t:"Pay for an exterminator",fx:{mr:-.3,sat:6,cond:3},r:"The exterminator cleared the bugs out. {n} was relieved."},
+  {t:"Blame their housekeeping",chance:.4,fx:{sat:-2},r:"{n} accepted the blame and started cleaning more.",failFx:{sat:-12,close:-6},failR:"{n} was furious and said they've never seen a bug before moving in."},
+  {t:"Ignore it",fx:{sat:-9,cond:-4},r:"You ignored it. The bugs did not."}]},
+ {t:"{n} invites you over for dinner at {a}.",c:[
+  {t:"Accept",fx:{close:8,mood:3,sat:3},r:"You had a lovely dinner with {n}. You may have a friend for life."},
+  {t:"Politely decline",fx:{close:-1},r:"You politely declined. Keeping things professional."}]},
+ {t:"The dishwasher at {a} stopped working and {n} wants a replacement.",c:[
+  {t:"Replace it",fx:{mr:-.4,sat:8},r:"You bought a new dishwasher. {n} said it's the nicest one on the street."},
+  {t:"Try a cheap repair",chance:.5,fx:{mr:-.1,sat:2},r:"A quick repair got it working again.",failFx:{mr:-.25,sat:-5},failR:"The repair didn't hold and you ended up replacing it anyway."},
+  {t:"Their problem",fx:{sat:-10,close:-4},r:"You told {n} that appliances are not your concern. Not your finest moment."}]},
+ {t:"{n}'s rent payment bounced.",c:[
+  {t:"Give a grace period",chance:.8,fx:{sat:5,close:3},r:"You gave {n} a week. The payment came through.",failFx:{mr:-.5,sat:2},failR:"{n} never really paid. You ate the cost this time."},
+  {t:"Charge a late fee",fx:{mr:.1,sat:-6},r:"You charged a late fee. {n} paid it, annoyed."},
+  {t:"Start the eviction process",fx:{vacate:"evict",karma:-2,mood:-2},r:"You started eviction proceedings. {n} was out within weeks."}]},
+ {t:"Someone tried to break into {a} while {n} was out.",c:[
+  {t:"Install new locks",fx:{mr:-.15,sat:6},r:"You installed new locks the same day. {n} feels safer."},
+  {t:"Offer to install a security system",fx:{mr:-.4,sat:9,value:1},r:"You installed a full security system. {n} was thrilled and the place is worth a bit more."},
+  {t:"Ignore it",fx:{sat:-12,cond:-3},r:"You did nothing. {n} no longer feels safe."}]},
+ {t:"{n} asks to install solar panels on the roof of {a}.",c:[
+  {t:"Sure, they pay for it",chance:.8,fx:{value:2,sat:5},r:"{n} paid for the panels. The property's value went up.",failFx:{sat:-2,cond:-4},failR:"The install damaged a few roof tiles."},
+  {t:"Refuse",fx:{sat:-3},r:"You said no. {n} shrugged."}]},
+ {t:"{n} held a big party at {a} and some things got broken.",c:[
+  {t:"Charge them for the damage",chance:.65,fx:{mr:.4,sat:-5,close:-3},r:"{n} paid for the damage.",failFx:{sat:-10,close:-6,cond:-4},failR:"{n} refused to pay and the damage stayed."},
+  {t:"Let it slide",fx:{cond:-4,sat:4},r:"You let it slide. {n} promised never to do it again."},
+  {t:"Give a strict warning",fx:{sat:-6,close:-2},r:"You gave {n} a stern warning in writing."}]},
+ {t:"{n} asks if they can list a room at {a} on a short-term rental site.",c:[
+  {t:"Allow it for a cut",chance:.65,fx:{mr:.6,sat:4},r:"{n} agreed to give you a cut of the income. It was lucrative.",failFx:{mr:.2,cond:-8,sat:-3},failR:"A string of guests trashed the place, though the cut was nice."},
+  {t:"Refuse",fx:{sat:-4},r:"You said no short-term rentals."}]},
+ {t:"{n} reports mold in the bathroom of {a}.",c:[
+  {t:"Pay for remediation",fx:{mr:-.6,cond:8,sat:7},r:"You had the mold professionally removed. The bathroom looks great."},
+  {t:"Wipe it with bleach",chance:.5,fx:{mr:-.05,sat:1},r:"A good scrub did the trick.",failFx:{cond:-8,sat:-8},failR:"The mold came right back, worse than before."},
+  {t:"Deny it's a problem",fx:{cond:-6,sat:-12,close:-6},r:"You denied it. {n} is now taking photos."}]},
+ {t:"{n} says they need to move out early.",c:[
+  {t:"Let them go, return the deposit",fx:{vacate:"left",karma:2},r:"You let {n} go. It was a clean break."},
+  {t:"Hold them to the lease",chance:.55,fx:{sat:-8,close:-5},r:"{n} grumbled and stayed on.",failFx:{vacate:"left",sat:-10},failR:"{n} left anyway, and you're stuck with an empty place."},
+  {t:"Offer to help them find a replacement",fx:{close:5,sat:3,term:-1},r:"You helped find a replacement. {n} was grateful."}]},
+ {t:"{n} offers to do landscaping at {a} in exchange for a little help.",c:[
+  {t:"Sure, go ahead",chance:.85,fx:{cond:5,value:1,sat:6},r:"{n} transformed the yard. The place has real curb appeal now.",failFx:{cond:-2,sat:1},failR:"The landscaping turned into a swamp, but nobody got hurt."},
+  {t:"Pay them for it",fx:{mr:-.2,cond:6,sat:7,close:4},r:"You paid {n} for the work. The yard looks fantastic."},
+  {t:"No thanks",fx:{},r:"You said no thanks. {n} shrugged."}]},
+ {t:"{n} left a note: the heating at {a} has been unreliable all winter.",c:[
+  {t:"Replace the system",fx:{mr:-.8,cond:8,sat:10,value:1},r:"You replaced the heating system. {n} is thrilled."},
+  {t:"Call someone to patch it",chance:.6,fx:{mr:-.2,sat:4},r:"A technician patched it. {n} is warm again.",failFx:{mr:-.3,sat:-6},failR:"The patch failed. You called someone a second time."},
+  {t:"Tell them to wear a sweater",fx:{sat:-14,close:-8},r:"You told {n} to wear a sweater. {n} is not a fan of yours."}]}];
+function applyTenFx(fx,p,t){const c=C();if(!fx)return;
+ if(fx.sat)t.sat=clamp(t.sat+fx.sat);if(fx.close)t.close=clamp(t.close+fx.close);
+ if(fx.cond&&p.cond!=null)p.cond=Math.max(5,Math.min(100,p.cond+fx.cond));if(fx.value)p.value=Math.round(p.value*(1+fx.value/100));
+ if(fx.mr)c.money+=Math.round(fx.mr*t.rent);if(fx.money)c.money+=fx.money;
+ for(const k of["mood","karma","stress"])if(fx[k])add(k,fx[k]);
+ if(fx.rentPct)t.rent=Math.max(10,Math.round(t.rent*(1+fx.rentPct/100)));if(fx.term)t.term=Math.max(1,t.term+fx.term)}
+function landlordProps(){const c=C();(c.props||[]).forEach(ensureTenant);return(c.props||[]).map((p,i)=>[p,i]).filter(([p])=>p.tn)}
+function rollTenantEvent(){const c=C();if(S.pending||c.prison||c.age<18||!c.alive)return;const L=landlordProps();if(!L.length||!ch(.3))return;
+ const[p,i]=pick(L),t=p.tn,eid=ri(0,TEN_EVENTS.length-1),E=TEN_EVENTS[eid],fill=s=>s.replace(/\{n\}/g,t.first).replace(/\{a\}/g,p.addr);
+ S.pending={kind:"tenant",id:"tenant",title:"Tenant",cat:"Landlord",ref:String(i),eid,text:fill(E.t),choices:E.c.map((x,k)=>({i:k,text:fill(x.t),ok:true}))}}
+function resolveTenant(pd,i){const c=C(),p=propOf(pd.ref),E=TEN_EVENTS[pd.eid],x=E&&E.c[i];if(!p||!p.tn||!x)return;const t=p.tn,fill=s=>s.replace(/\{n\}/g,t.first).replace(/\{a\}/g,p.addr);
+ const worked=ch(x.chance??1),fx=worked?x.fx:(x.failFx||x.fx),before=clone(c);applyTenFx(fx,p,t);
+ write(fill(worked?x.r:(x.failR||x.r)),diff(before,c));if(fx&&fx.vacate)vacate(p,fx.vacate)}
 
 // ----- Casino tables: real blackjack, craps, roulette and slots. A session (cs) lives in ui.casino and is not saved. -----
 const CASINO_CHIPS=[10,100,1000,10000];
