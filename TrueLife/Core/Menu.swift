@@ -68,7 +68,7 @@ extension Game {
                     .sorted { ($0.1["prem"].int, $0.1["name"].string) < ($1.1["prem"].int, $1.1["name"].string) }
                     .map { ($0.0, $0.1["name"].string, $0.1["table"].int == 1 ? "Take a seat at the table" : "Pick a bet") }
             },
-            A("lottery", "gamble", { _ in "Lottery Ticket" }, { _ in "\(Fmt.money(Pr.px(10))). Long odds." }, 0, 18, "dice"),
+            A("lottery", nil, { _ in "Lottery" }, { _ in "Once a year · \(Fmt.money(Pr.px(10))) a ticket" }, 0, 18, "dice"),
             rows("shop", "shopping", 10, 13, "bag") { g in g.T("SHOP").pairs.map { ($0.0, $0.1["name"].string, Fmt.money(g.c.age < 18 ? jsRound(Double($0.1["cost"].int) / 8) : $0.1["cost"].int)) } },
             A("volunteer", nil, { _ in "Volunteer" }, { _ in "Do some good" }, 15, 10, "heart", lim: 1),
             A("track", nil, { _ in "Race Tracks" }, { _ in "Go to a race track" }, 0, 18, "dice"),

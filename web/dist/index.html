@@ -1926,11 +1926,19 @@ function vacation(arg){const c=C(),[kind,opt,tier]=String(arg||"").split("|"),K=
 // Gambling law by country: casino age and lottery age (null = illegal). Hong Kong allows both at 18.
 function gambleStop(lot){const c=C(),I=CI(),hk=c.city==="Hong Kong",age=hk?18:(lot?I.lotto:I.gamble);
  if(age==null)return`${lot?"Lotteries are":"Gambling is"} illegal in ${c.country}.`;if(c.age<age)return`You must be ${age} to ${lot?"buy lottery tickets":"gamble"} in ${c.country}.`;return null}
-function lottery(){const c=C();{const g=gambleStop(true);if(g)return R(g,false)}if(c.money<px(10))return R(`A ticket costs ${money(px(10))}.`,false);if(c.yr.lottery>=5)return R("You've bought enough tickets this year.",false);
- c.yr.lottery++;c.money-=px(10);c.addict.gambling=clamp(c.addict.gambling+1);
- if(ch(1/500000)){const j=ri(5,60)*1e6;c.money+=j;add("mood",30);return R(`You won the lottery jackpot: ${money(j)}!`)}
- if(ch(1/60)){const w=ri(20,800);c.money+=w;add("mood",4);return R(`Your lottery ticket won ${money(w)}.`)}
- return R("You bought a lottery ticket. Not a winner.")}
+/** Lottery: one play a year. Opens a prompt to buy 1 ticket or 10. */
+function lottery(){const c=C();{const g=gambleStop(true);if(g)return R(g,false)}if(c.yr.lottery>=1)return R("You already played the lottery this year.",false);
+ const t=px(10);if(c.money<t)return R(`A ticket costs ${money(t)}.`,false);
+ return R("",true,null,{ask:{cat:"Lottery",title:"Lottery Tickets",icon:"dice",a:"lotbuy",noclose:true,desc:`You can play once a year. One ticket costs ${money(t)}. Ten tickets give you more chances.`,rows:[["Ticket",money(t)],["Your money",money(c.money)]],
+  buttons:[[`Buy 1 ticket · ${money(t)}`,"1"],...(c.money>=t*10?[[`Buy 10 tickets · ${money(t*10)}`,"10"]]:[]),["Never mind","0"]]}})}
+function lotteryBuy(n){const c=C();n=+n;if(!(n===1||n===10))return R("",false);{const g=gambleStop(true);if(g)return R(g,false)}if(c.yr.lottery>=1)return R("You already played the lottery this year.",false);
+ const t=px(10),cost=t*n;if(c.money<cost)return R(`${n} tickets cost ${money(cost)}.`,false);
+ c.yr.lottery=1;c.money-=cost;c.addict.gambling=clamp(c.addict.gambling+(n>1?2:1));let won=0,jack=0,hits=0;
+ for(let i=0;i<n;i++){if(ch(1/500000)){jack+=ri(5,60)*1e6}else if(ch(1/60)){won+=px(ri(20,800));hits++}}
+ c.money+=won+jack;
+ if(jack){add("mood",30);return R(`You won the lottery jackpot: ${money(jack)}!`)}
+ if(won){add("mood",4);return R(`You bought ${n} ticket${n>1?"s":""} for ${money(cost)}. ${hits>1?hits+" of them won":"One won"}, for ${money(won)} in all.`)}
+ return R(`You bought ${n} ticket${n>1?"s":""} for ${money(cost)}. No winners this year.`)}
 // ----- Lifestyle -----
 function setHabit(k,v){const c=C(),h=c.habits;const OK={diet:DIETS,exercise:EXERCISE,sleep:SLEEP,drink:DRINK,smoke:{yes:1,no:1}};if(!OK[k]||!(v in OK[k]))return R("Pick an option.",false);if(c.age<12)return R("Your parents decide that for now.",false);
  if(k==="smoke"){if(v==="yes"){if(h.smoke)return R("You already smoke.",false);if(c.age<13)return R("You're too young.",false);h.smoke=true;c.addict.nicotine=clamp(c.addict.nicotine+10);return R("You started smoking."+(c.age<CI().smoke?` It's illegal under ${CI().smoke} in ${c.country}.`:""))}
@@ -2612,7 +2620,7 @@ const ACTS=[
  {id:"plastic",grp:"surgery",rows:()=>Object.entries(SURGERIES).filter(([k,x])=>!x.only||x.only===C().g).map(([k,x])=>[k,x.name,`${money(x.cost)} · ${Math.round(x.risk*100)}% risk`]),e:10,min:18,icon:"scissors",fn:plastic},
  {id:"rehab",grp:"rehab",rows:()=>Object.entries(C().addict).map(([k,v])=>[k,{nicotine:"Quit Smoking",alcohol:"Quit Drinking",gambling:"Stop Gambling"}[k],`Addiction ${v} · ${money(hx(6000))}`]),e:20,min:13,icon:"sun",fn:rehabFor},
  {id:"gamble",grp:"gamble",rows:()=>Object.entries(GAMES).filter(([k])=>k!=="horses").sort((a,b)=>(a[1].prem|0)-(b[1].prem|0)||a[1].name.localeCompare(b[1].name)).map(([k,g])=>[k,g.name,g.table?"Take a seat at the table":"Pick a bet"]),bets:true,e:10,min:18,icon:"dice",fn:a=>{const[g,b]=String(a).split("|");return gamble(g,b)}},
- {id:"lottery",grp:"gamble",t:()=>"Lottery Ticket",s:()=>`${money(px(10))}. Long odds.`,e:0,min:18,icon:"dice",fn:lottery},
+ {id:"lottery",grp:null,t:()=>"Lottery",s:()=>`Once a year · ${money(px(10))} a ticket`,e:0,min:18,icon:"dice",fn:lottery},
  {id:"shop",grp:"shopping",rows:()=>Object.entries(SHOP).map(([k,x])=>[k,x.name,money(C().age<18?Math.round(x.cost/8):x.cost)]),e:10,min:13,icon:"bag",fn:shop},
  {id:"accs",lim:4,grp:"accessories",rows:()=>Object.entries(ACCS).map(([k,x])=>[k,x.name,money(C().age<18?Math.round(x.cost/8):x.cost)]),e:5,min:10,icon:"bag",fn:shop},
  {id:"will",grp:"will",rows:()=>C().people.filter(p=>p.alive).map(p=>[p.id,`${p.first} ${p.last}`,(C().heir===p.id?"Current heir · ":"")+cap(p.rel)]),e:0,min:18,icon:"doc",fn:setWill},
@@ -4365,6 +4373,7 @@ const H={
  kq:()=>{const s=[];while(s.length<10){const n=ri(1,80);if(!s.includes(n))s.push(n)}ui.caKeno=s.sort((a,b)=>a-b);renderMain()},
  kc:()=>{ui.caKeno=[];renderMain()},
  caact:x=>{const cs=ui.casino,[a,arg]=split(x);let e=null;if(cs.game==="shuffle"&&ui.caBusy)return;if(a==="line"){cs.pick=arg}else if(a==="pick"&&arg==="num"){const v=document.getElementById("rnum"),n=Math.round(+(v&&v.value));if(!v||v.value===""||!(n>=0&&n<=36))e="Type a number from 0 to 36 first.";else e=casinoAct(cs,"pick","n"+n)}else e=casinoAct(cs,a,arg);if(e)ui.casino.msg=e;save();renderMain()},
+ lotbuy:x=>{ui.buy=null;if(x==="0"){renderMain();return}out(lotteryBuy(x))},
  caagain:()=>{casinoAgain(ui.casino);save();renderMain()},
  cachange:()=>{ui.casino.phase="bet";renderMain()},
  caleave:()=>{casinoLeave(ui.casino);ui.casino=null;ui.caSeen=null;ui.caPick=null;ui.caR=null;ui.caKeno=null;ui.caShufRound=0;ui.caBusy=false;save();renderMain()},

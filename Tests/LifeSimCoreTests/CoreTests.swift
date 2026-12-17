@@ -970,4 +970,17 @@ final class CoreTests: XCTestCase {
         g.casinoLeave()
         XCTAssertEqual(g.casinoOpen("fights").ok, true)
     }
+
+    func testLotteryOncePerYear() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States"); g.c.age = 30; g.c.money = 1000; g.s.pending = nil
+        let r = g.lottery()
+        XCTAssertEqual(r.ask?.buttons.map { $0.1 }, ["1", "10", "cancel"])
+        g.c.money = 50; XCTAssertEqual(g.lottery().ask?.buttons.map { $0.1 }, ["1", "cancel"])
+        g.c.money = 1000
+        let before = g.c.money; XCTAssertTrue(g.lotteryBuy(10).ok); XCTAssertGreaterThanOrEqual(before - g.c.money, 90)
+        XCTAssertFalse(g.lottery().ok); XCTAssertFalse(g.lotteryBuy(1).ok)
+        XCTAssertFalse(g.lotteryBuy(5).ok)
+        g.c.yr = YearFlags(); g.c.country = "Egypt"; XCTAssertFalse(g.lottery().ok)
+    }
 }

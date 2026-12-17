@@ -249,14 +249,35 @@ extension Game {
         }
         return R(O["text"].string)
     }
+    /// Lottery: one play a year. Opens a prompt to buy 1 ticket or 10.
     func lottery() -> Result {
         if let g = gambleStop(true) { return NO(g) }
-        if c.money < Pr.px(10) { return NO("A ticket costs \(Fmt.money(Pr.px(10))).") }
-        if c.yr.lottery >= 5 { return NO("You've bought enough tickets this year.") }
-        c.yr.lottery += 1; c.money -= Pr.px(10); c.addict.gambling = clamp(c.addict.gambling + 1)
-        if ch(1.0 / 500000) { let j = ri(5, 60) * 1_000_000; c.money += j; add("mood", 30); return R("You won the lottery jackpot: \(Fmt.money(j))!") }
-        if ch(1.0 / 60) { let w = ri(20, 800); c.money += w; add("mood", 4); return R("Your lottery ticket won \(Fmt.money(w)).") }
-        return R("You bought a lottery ticket. Not a winner.")
+        if c.yr.lottery >= 1 { return NO("You already played the lottery this year.") }
+        let t = Pr.px(10)
+        if c.money < t { return NO("A ticket costs \(Fmt.money(t)).") }
+        var info = PurchaseInfo(sid: "lotto", lid: "", icon: "dice", title: "Lottery Tickets", cat: "Lottery",
+                                desc: "You can play once a year. One ticket costs \(Fmt.money(t)). Ten tickets give you more chances.")
+        info.noClose = true
+        info.rows = [("Ticket", Fmt.money(t)), ("Your money", Fmt.money(c.money))]
+        info.buttons = [("Buy 1 ticket · \(Fmt.money(t))", "1")]
+        if c.money >= t * 10 { info.buttons.append(("Buy 10 tickets · \(Fmt.money(t * 10))", "10")) }
+        info.buttons.append(("Never mind", "cancel"))
+        var r = Result(m: ""); r.ask = info
+        return r
+    }
+    func lotteryBuy(_ n: Int) -> Result {
+        guard n == 1 || n == 10 else { return NO("Pick 1 or 10 tickets.") }
+        if let g = gambleStop(true) { return NO(g) }
+        if c.yr.lottery >= 1 { return NO("You already played the lottery this year.") }
+        let t = Pr.px(10), cost = t * n
+        if c.money < cost { return NO("\(n) tickets cost \(Fmt.money(cost)).") }
+        c.yr.lottery = 1; c.money -= cost; c.addict.gambling = clamp(c.addict.gambling + (n > 1 ? 2 : 1))
+        var won = 0, jack = 0, hits = 0
+        for _ in 0..<n { if ch(1.0 / 500000) { jack += ri(5, 60) * 1_000_000 } else if ch(1.0 / 60) { won += Pr.px(ri(20, 800)); hits += 1 } }
+        c.money += won + jack
+        if jack > 0 { add("mood", 30); return R("You won the lottery jackpot: \(Fmt.money(jack))!") }
+        if won > 0 { add("mood", 4); return R("You bought \(n) ticket\(n > 1 ? "s" : "") for \(Fmt.money(cost)). \(hits > 1 ? "\(hits) of them won" : "One won"), for \(Fmt.money(won)) in all.") }
+        return R("You bought \(n) ticket\(n > 1 ? "s" : "") for \(Fmt.money(cost)). No winners this year.")
     }
     // MARK: Lifestyle
     func setHabit(_ k: String, _ v: String) -> Result {

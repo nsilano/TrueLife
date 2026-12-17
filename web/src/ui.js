@@ -637,6 +637,7 @@ const H={
  kq:()=>{const s=[];while(s.length<10){const n=ri(1,80);if(!s.includes(n))s.push(n)}ui.caKeno=s.sort((a,b)=>a-b);renderMain()},
  kc:()=>{ui.caKeno=[];renderMain()},
  caact:x=>{const cs=ui.casino,[a,arg]=split(x);let e=null;if(cs.game==="shuffle"&&ui.caBusy)return;if(a==="line"){cs.pick=arg}else if(a==="pick"&&arg==="num"){const v=document.getElementById("rnum"),n=Math.round(+(v&&v.value));if(!v||v.value===""||!(n>=0&&n<=36))e="Type a number from 0 to 36 first.";else e=casinoAct(cs,"pick","n"+n)}else e=casinoAct(cs,a,arg);if(e)ui.casino.msg=e;save();renderMain()},
+ lotbuy:x=>{ui.buy=null;if(x==="0"){renderMain();return}out(lotteryBuy(x))},
  caagain:()=>{casinoAgain(ui.casino);save();renderMain()},
  cachange:()=>{ui.casino.phase="bet";renderMain()},
  caleave:()=>{casinoLeave(ui.casino);ui.casino=null;ui.caSeen=null;ui.caPick=null;ui.caR=null;ui.caKeno=null;ui.caShufRound=0;ui.caBusy=false;save();renderMain()},

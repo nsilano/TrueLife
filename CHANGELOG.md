@@ -4,6 +4,11 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Pets: six places to get one, listings, and a Pets section in Relationships (web + Swift)
 
+### Changed (lottery)
+- **Lottery moved out of the Casino menu** into the main Activities list (web + Swift), next to Race Tracks.
+- **One play per year.** Tapping it opens a prompt: **Buy 1 ticket** or **Buy 10 tickets** (the 10 option only shows if you can afford it), with a "Never mind" button instead of an X. Ten tickets give ten chances at the same odds; the result summarises every winner. Still follows each country's lottery age and legality, and prizes scale with local prices.
+- Tests: web `lottery.js`, Swift `testLotteryOncePerYear`.
+
 ### Added (casino animations)
 - **Cards are dealt, not just shown** (web + Swift). Hold'em deals you, dealer, you, dealer from the shoe with a flying, rotating motion; the flop drops in one card after another, then the turn and river; the dealer's cards flip over at the showdown. High-Low's first card is dealt and every next card flips over. Result text and buttons wait until the motion finishes.
 - Slot machine now has a lever that pulls down as the reels spin.
