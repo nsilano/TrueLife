@@ -34,7 +34,7 @@ await pg.evaluate(()=>{__T.ui.casino=null});await open("shuffle");await pg.waitF
 // slots lever
 await open("slots");console.log("slots ready",await pg.evaluate(()=>__T.ui.casino.phase));await pg.click('[data-x="pull"]');await pg.waitForTimeout(300);console.log("slots after pull",await pg.evaluate(()=>__T.ui.casino.phase));
 // high-low buttons
-await open("highlow");await pg.click('[data-x="higher"],[data-x="lower"]');await pg.waitForTimeout(200);console.log("highlow",await pg.evaluate(()=>[__T.ui.casino.phase,__T.ui.casino.streak]));
+await open("highlow");await pg.click('[data-x="higher"]:not([disabled]),[data-x="lower"]:not([disabled])');await pg.waitForTimeout(200);console.log("highlow",await pg.evaluate(()=>[__T.ui.casino.phase,__T.ui.casino.streak]));
 // holdem showdown flow
 await open("holdem");for(let k=0;k<4;k++){const d=await pg.evaluate(()=>__T.ui.casino.phase==="done");if(d)break;await pg.click('[data-x="call"]');await pg.waitForTimeout(150)}
 console.log("holdem done",await pg.evaluate(()=>[__T.ui.casino.phase,__T.ui.casino.msg]));

@@ -4,6 +4,10 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Pets: six places to get one, listings, and a Pets section in Relationships (web + Swift)
 
+### Added (casino animations)
+- **Cards are dealt, not just shown** (web + Swift). Hold'em deals you, dealer, you, dealer from the shoe with a flying, rotating motion; the flop drops in one card after another, then the turn and river; the dealer's cards flip over at the showdown. High-Low's first card is dealt and every next card flips over. Result text and buttons wait until the motion finishes.
+- Slot machine now has a lever that pulls down as the reels spin.
+
 ### Added (casino mini games)
 - **Every casino game is now a real mini game** (web + Swift), not a one-tap result:
   - **Slot Machines**: place a bet, then pull the lever yourself and watch the reels spin.

@@ -434,6 +434,14 @@ select option{background:#13233A;color:#E6EDF7}select:disabled{opacity:.5}
 .rv{opacity:0;animation:rvin .3s both}@keyframes rvin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .sbd .tot{color:#ffd96a;font-size:15px}.fr p{margin:3px 0;font-size:13px;color:#f4f1ea;font-weight:700}
 #bplace,.casino .opts .opt[data-x^="draw"]{grid-column:1/-1}
+.casino .pc{backface-visibility:hidden}
+.reels-wrap{display:flex;align-items:flex-end;justify-content:center;gap:8px}
+.lever{position:relative;width:16px;height:60px;margin-bottom:6px}
+.lever i{position:absolute;left:6px;bottom:0;width:5px;height:46px;background:linear-gradient(#e3e8ef,#8b95a5);border-radius:3px;transform-origin:50% 100%}
+.lever i::after{content:"";position:absolute;left:-5px;top:-12px;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8d7a,#c9302c 70%);box-shadow:0 2px 4px #0008}
+.lever.pull i{animation:leverPull .7s ease-in-out both}
+@keyframes leverPull{0%{transform:scaleY(1)}35%{transform:scaleY(.3)}100%{transform:scaleY(1)}}
+.pc.big.deal,.pc.big.flip{box-shadow:0 6px 14px #000a}
 </style>
 </head>
 <body>

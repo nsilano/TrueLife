@@ -306,13 +306,15 @@ struct CasinoPopup: View {
         case "craps": return cs.dice.isEmpty ? 0 : 1.1
         case "roulette": return cs.spin == nil ? 0 : 3.7
         case "slots": return cs.phase == "done" ? 2.0 : 0
+        case "highlow": return cs.phase == "bet" ? 0 : 0.9
+        case "holdem": return cs.phase == "bet" ? 0 : cs.phase == "done" ? 1.0 : cs.stage == 0 ? 1.5 : cs.stage == 1 ? 1.2 : 0.8
         case "keno": return cs.phase == "done" ? Double(cs.draw.count) * 0.09 + 0.6 : 0
         case "sports": return cs.phase == "done" ? 2.4 : 0
         case "fights": return cs.phase == "done" ? Double(cs.res?.rounds ?? 3) * 0.7 + 0.5 : 0
         default: return 0
         }
     }
-    private var animKey: String { "\(cs.round)|\(cs.phase)|\(cs.p.count)|\(cs.d.count)|\(cs.rolls)|\(cs.spin ?? -1)|\(cs.streak)" }
+    private var animKey: String { "\(cs.round)|\(cs.phase)|\(cs.p.count)|\(cs.d.count)|\(cs.rolls)|\(cs.spin ?? -1)|\(cs.streak)|\(cs.stage)|\(cs.reveal)" }
     @State private var settledKey = ""
     private var ready: Bool { animTime == 0 || settledKey == animKey }
     private func label(_ t: String) -> some View { Text(t).font(Theme.font(13, .bold)).foregroundStyle(Theme.muted) }
@@ -366,12 +368,13 @@ struct CasinoPopup: View {
                 if cs.reels.isEmpty { ForEach(0..<3, id: \.self) { _ in Text("❔").font(.system(size: 52)) } }
                 else { ForEach(Array(cs.reels.enumerated()), id: \.offset) { (i, r) in Tumble(final: r, pool: ["🍒", "🍋", "🔔", "⭐", "7️⃣", "💎"], dur: 0.9 + Double(i) * 0.45, key: "\(cs.round)-\(i)", size: 52, rotates: false) } }
             }.padding(.horizontal, 12).background(Color(hex: 0x0B1626), in: RoundedRectangle(cornerRadius: 12))
+                .overlay(alignment: .trailing) { SlotLever(pulled: !cs.reels.isEmpty).id("lv\(cs.round)").offset(x: 26) }
             label("Bet \(Fmt.money(cs.bet))")
         } else if cs.game == "highlow" {
             label("Bet \(Fmt.money(cs.bet)) · streak \(cs.streak)" + (cs.streak > 0 ? " · pays \(String(format: "%.2f", cs.mult))×" : ""))
             HStack(spacing: 6) {
-                ForEach(Array(cs.hist.suffix(2).enumerated()), id: \.offset) { (i, r) in faceCard(r, r * 3 % 4).opacity(0.45).scaleEffect(0.82) }
-                faceCard(cs.cur, cs.cur * 3 % 4).scaleEffect(1.25).padding(.vertical, 10).padding(.horizontal, 6)
+                ForEach(Array(cs.hist.suffix(2).enumerated()), id: \.offset) { (i, r) in faceCard(r, r * 3 % 4, id: "h\(cs.round)-\(cs.hist.count - 2 + i)").opacity(0.45).scaleEffect(0.82) }
+                faceCard(cs.cur, cs.cur * 3 % 4, deal: cs.hist.isEmpty ? 0 : nil, flip: cs.hist.isEmpty ? nil : 0, id: "h\(cs.round)-\(cs.hist.count)").scaleEffect(1.25).padding(.vertical, 10).padding(.horizontal, 6)
             }
         } else if cs.game == "shuffle" {
             ShuffleTable(cs: cs) { slot in act("pick", "\(slot)") }
@@ -379,22 +382,28 @@ struct CasinoPopup: View {
             kenoTable
         } else if cs.game == "holdem" {
             let vis = cs.reveal ? 5 : [0, 3, 4, 5][min(cs.stage, 3)]
+            let prev = cs.reveal ? [0, 3, 4, 5][min(cs.stage, 3)] : [0, 0, 3, 4][min(cs.stage, 3)]
+            let r = "w\(cs.round)"
             label("Dealer")
-            HStack(spacing: 6) { ForEach(0..<2, id: \.self) { i in cs.reveal ? faceCard(cs.opp[i][0], cs.opp[i][1]) : faceCard(0, 0, hidden: true) } }
+            // Deal order: you, dealer, you, dealer; community cards drop in one after another; the dealer's cards flip at the showdown.
+            HStack(spacing: 6) { ForEach(0..<2, id: \.self) { i in
+                if cs.reveal { faceCard(cs.opp[i][0], cs.opp[i][1], flip: 0.25, id: "\(r)or\(i)") }
+                else { faceCard(0, 0, hidden: true, deal: Double(i * 2 + 1) * 0.3, id: "\(r)ob\(i)") }
+            } }
             label("Board")
             HStack(spacing: 4) { ForEach(0..<5, id: \.self) { i in
-                if i < vis { faceCard(cs.board[i][0], cs.board[i][1]) }
+                if i < vis { faceCard(cs.board[i][0], cs.board[i][1], deal: Double(max(0, i - prev)) * 0.3, id: "\(r)b\(i)") }
                 else { RoundedRectangle(cornerRadius: 7).strokeBorder(Color.white.opacity(0.3), style: StrokeStyle(lineWidth: 2, dash: [4])).frame(width: 46, height: 64) }
             } }
             label("You · stake \(Fmt.money(Int(Double(cs.bet) * cs.mult)))")
-            HStack(spacing: 6) { ForEach(0..<2, id: \.self) { i in faceCard(cs.me[i][0], cs.me[i][1]) } }
+            HStack(spacing: 6) { ForEach(0..<2, id: \.self) { i in faceCard(cs.me[i][0], cs.me[i][1], deal: Double(i * 2) * 0.3, id: "\(r)m\(i)") } }
         } else if cs.game == "sports" || cs.game == "fights" {
             matchTable
         }
     }
 
     /// A playing card from a rank 2...14 and a suit 0...3.
-    private func faceCard(_ r: Int, _ s: Int, hidden: Bool = false) -> some View {
+    private func faceCard(_ r: Int, _ s: Int, hidden: Bool = false, deal: Double? = nil, flip: Double? = nil, id: String = "") -> some View {
         let suits = ["♠", "♥", "♦", "♣"], red = s == 1 || s == 2
         let rank = [11: "J", 12: "Q", 13: "K", 14: "A"][r] ?? String(r)
         return ZStack {
@@ -402,6 +411,7 @@ struct CasinoPopup: View {
             if hidden { RoundedRectangle(cornerRadius: 5).stroke(Color(hex: 0xF4F1EA), lineWidth: 3).padding(2) }
             else { VStack(spacing: 0) { Text(rank).font(Theme.font(19, .bold)); Text(suits[s]).font(Theme.font(17)) }.foregroundStyle(red ? Color(hex: 0xD4261C) : .black) }
         }.frame(width: 46, height: 64).shadow(radius: 3)
+            .modifier(CardMotion(deal: deal, flip: flip)).id(id)
     }
 
     @State private var kSel: [Int] = []
@@ -838,5 +848,35 @@ struct ShuffleTable: View {
             }
             busy = false; label = "Where's the queen? Tap a card."
         }
+    }
+}
+
+/// Cards fly in from the shoe (`deal`) or turn over (`flip`) after a delay in seconds.
+struct CardMotion: ViewModifier {
+    var deal: Double?
+    var flip: Double?
+    @State private var on = false
+    func body(content: Content) -> some View {
+        if let d = deal {
+            content.offset(x: on ? 0 : 120, y: on ? 0 : -170).rotationEffect(.degrees(on ? 0 : 50)).scaleEffect(on ? 1 : 0.5).opacity(on ? 1 : 0)
+                .animation(.timingCurve(0.18, 0.8, 0.3, 1, duration: 0.5).delay(d), value: on).onAppear { on = true }
+        } else if let d = flip {
+            content.rotation3DEffect(.degrees(on ? 0 : 90), axis: (x: 0, y: 1, z: 0)).scaleEffect(on ? 1 : 1.1)
+                .animation(.easeOut(duration: 0.55).delay(d), value: on).onAppear { on = true }
+        } else { content }
+    }
+}
+
+/// The slot machine's lever: pulls down when the reels start to spin.
+struct SlotLever: View {
+    var pulled: Bool
+    @State private var down = false
+    var body: some View {
+        VStack(spacing: 0) {
+            Circle().fill(RadialGradient(colors: [Color(hex: 0xFF8D7A), Color(hex: 0xC9302C)], center: .topLeading, startRadius: 1, endRadius: 14)).frame(width: 15, height: 15)
+            RoundedRectangle(cornerRadius: 2).fill(LinearGradient(colors: [Color(hex: 0xE3E8EF), Color(hex: 0x8B95A5)], startPoint: .top, endPoint: .bottom)).frame(width: 5, height: 46)
+        }
+        .scaleEffect(y: down ? 0.35 : 1, anchor: .bottom)
+        .onAppear { if pulled { withAnimation(.easeIn(duration: 0.25)) { down = true }; DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { withAnimation(.easeOut(duration: 0.35)) { down = false } } } }
     }
 }
