@@ -50,6 +50,7 @@ public struct Degree: Codable, Equatable {
     public var name: String
     public var field: String
     public var level: Int
+    public var school: String? = nil
 }
 
 public struct Education: Codable, Equatable {
@@ -97,7 +98,13 @@ public struct Job: Codable, Equatable {
     /// Consecutive years of poor reviews (warnings, then firing or military discipline).
     public var low: Int? = nil
     public var team: [Person]? = nil
+    public var since: Int? = nil
 }
+
+/// One line of the resume: a job the player used to hold.
+public struct JobStint: Codable, Equatable { public var t: String; public var emp: String; public var from: Int; public var to: Int }
+/// One entry of the criminal history.
+public struct CrimeEntry: Codable, Equatable { public var n: String; public var age: Int; public var res: String }
 
 /// A home you live in or a rental property.
 public struct Home: Codable, Equatable {
@@ -247,6 +254,8 @@ public struct Character: Codable, Equatable {
     public var people: [Person] = []
     public var conds: [String] = []
     public var record = 0
+    public var jobHist: [JobStint]? = nil
+    public var crimeLog: [CrimeEntry]? = nil
     public var caught = 0
     public var alive = true
     public var cause: String? = nil

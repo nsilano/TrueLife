@@ -66,7 +66,6 @@ extension Game {
         if c.age < X["min"].int {
             return X["kind"].string == "car" ? "You must be 16 to buy a car." : (c.age < 18 && X["min"].int >= 18) ? "You must be 18 to shop here." : "You're too young to shop here."
         }
-        if X["kind"].string == "car" && !c.license { return "You need a driver's license before you can buy a car." }
         return nil
     }
 
@@ -239,7 +238,7 @@ extension Game {
         let kind = X["kind"].string
         var o = PurchaseInfo(sid: sid, lid: lid, icon: X["icon"].string, title: L.name, cat: "Item", desc: "")
         o.art = Art.listing(kind, L) ?? Art.store[sid]
-        o.rows = [("Price", Fmt.money(L.price))]; o.buttons = [("Buy it", "cash")]; o.note = storeStop(X) ?? ""
+        o.rows = [("Price", Fmt.money(L.price))]; o.buttons = [("Buy it", "cash")]; o.note = storeStop(X) ?? (X["kind"].string == "car" && !c.license ? "Careful: you don't have a driver's license. If you get pulled over, you could be arrested." : "")
         switch kind {
         case "car":
             let age = L.age ?? 0, used = age > 0

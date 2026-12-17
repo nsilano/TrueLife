@@ -67,7 +67,7 @@ const barColor=v=>v>=50?"var(--green)":v>=25?"var(--yellow)":"var(--coral)";
 const barColorInv=v=>v<=40?"var(--green)":v<=65?"var(--yellow)":"var(--coral)";
 const HUE={Health:"#FF5C7A",Mood:"#FFC857",Smarts:"#59C2FF",Charm:"#FF7AB6",Fitness:"#4FE0A0",Energy:"#B48CFF",Karma:"#9AA9FF",Bond:"#FF7AB6"};
 const fillFor=(l,v,inv)=>HUE[l]&&!inv?`linear-gradient(90deg,${HUE[l]}88,${HUE[l]});box-shadow:0 0 8px ${HUE[l]}66`:(inv?barColorInv:barColor)(v);
-const statRow=(l,v,o={})=>`<${o.a?`button data-a="${o.a}" data-x="${esc(o.x)}"`:"div"} class="sr${o.a?" tap":""}"><span>${esc(l)}</span><div class="bar"><i style="width:${v}%;background:${fillFor(l,v,o.inv)}"></i></div><b>${v}</b></${o.a?"button":"div"}>`;
+const statRow=(l,v,o={})=>`<${o.a?`button data-a="${o.a}" data-x="${esc(o.x)}"`:"div"} class="sr${o.a?" tap":""}${String(l).length>8?" wide":""}"><span>${esc(l)}</span><div class="bar"><i style="width:${v}%;background:${fillFor(l,v,o.inv)}"></i></div><b>${v}</b></${o.a?"button":"div"}>`;
 const avatar=(ini,size,color)=>`<div class="av" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.38)}px;background:${color||"var(--coral)"}">${esc(ini)}</div>`;
 const relColor={mother:"#6C8CFF",father:"#6C8CFF",sibling:"#4FB5C8",partner:"#FF6FA5",spouse:"#FF6FA5",child:"#FFC857",friend:"#58C98B",pet:"#B48CFF"};
 const petAv=(p,size)=>{const k=petArt(p.species,p.breed);return`<div class="av" style="width:${size}px;height:${size}px;background:${relColor.pet}">${ART[k]?`<img src="${ART[k]}" alt="" style="width:${Math.round(size*.72)}px;height:${Math.round(size*.72)}px;object-fit:contain">`:esc(p.first[0])}</div>`};
@@ -189,13 +189,39 @@ function whyList(k){const c=C(),w=c.why||factors(),F=w.F[k]||[],T=w.T[k];
  return`<div class="why">${F.map(([l,v],i)=>`<div class="il"><span>${esc(l)}</span><b style="color:${v===0?"var(--mut)":(v>0)!==inv?"var(--green)":"var(--coral)"}">${i===0?v:signed(v)}</b></div>`).join("")}
  <div class="il" style="border-top:1px solid var(--div);padding-top:4px"><span>Heading toward</span><b>${T}</b></div>
  <div class="muted" style="font-size:13px">Now ${now}, ${dir}. Each year your ${STAT_LABEL[k].toLowerCase()} moves partway toward this number, so change the causes to change the stat.</div></div>`}
+function pastSchools(){const c=C(),e=c.ed,city=c.born||c.city,out=[];if(c.age<5||e.stage==="none")return out;
+ if(c.age>=11)out.push([`${city} Elementary School`,"Ages 5–10"]);
+ if(c.age>=14)out.push([`${city} Middle School`,"Ages 11–13"]);
+ if(e.stage==="finished"||e.stage==="college"||e.dropped)out.push([`${city} High School`,e.diploma?"Graduated":e.dropped?"Dropped out":"Did not graduate"]);
+ else if(e.diploma)out.push([`${city} High School`,"Equivalency diploma"]);
+ return out}
+function resumeCards(){const c=C(),e=c.ed;let h="";
+ const jobs=[];if(c.job)jobs.push([jobTitle(c.job),`${c.job.emp||"—"} · Age ${c.job.since??"?"}–now`]);
+ (c.jobHist||[]).slice().reverse().forEach(j=>jobs.push([j.t,`${j.emp||"—"} · Age ${j.from}–${j.to}`]));
+ if(c.age>=14||jobs.length)h+=card("Work history",jobs.length?jobs.map(([a,b])=>il(a,b)).join(""):`<div class="muted">No jobs yet.</div>`);
+ const ed=[];
+ if(inSchool()||inCollege()){const col=inCollege(),P=col?PROGRAMS[e.program||"university"]:null;
+  ed.push([col?(e.school||P.name):STAGE[e.stage],col?`Current · ${P.name}${e.major?", "+e.major:""} · ${money(P.tuition)}/yr tuition`:"Current · Free public school"])}
+ e.degrees.slice().reverse().forEach(d=>ed.push([degLabel(d),d.school||"Graduated"]));
+ pastSchools().reverse().forEach(x=>ed.push(x));
+ if(ed.length)h+=card("Education",ed.map(([a,b])=>il(a,b)).join(""));
+ const cr=c.crimeLog||[];
+ if(cr.length||c.record)h+=card("Criminal history",cr.length?cr.slice().reverse().map(x=>il(cap(x.n),`Age ${x.age}${x.res?" · "+x.res:""}`,"var(--coral)")).join(""):il("Offenses",`${c.record}`,"var(--coral)"))+(c.fugitive?il("Status","Fugitive","var(--coral)"):"");
+ return h}
+function schoolInfoScreen(){const c=C(),e=c.ed;
+ if(!inSchool()&&!inCollege())return{title:"School",html:card(null,`<div class="muted">You're not in school right now.</div>`)};
+ const col=inCollege(),P=col?PROGRAMS[e.program||"university"]:null;
+ let d=il("School",col?(e.school||P.name):`${c.born||c.city} ${STAGE[e.stage]}`);
+ if(col)d+=il("Program",P.name)+(e.major?il("Major",e.major):"")+il("Year",`${e.year+1} of ${e.years||4}`)+il("Tuition",money(P.tuition)+"/yr")+il("You earn",P.degName)+(c.loan>0?il("Student loans",money(c.loan),"var(--coral)"):"");
+ else d+=il("Level",STAGE[e.stage])+il("Tuition","Free · public school");
+ return{title:"School",html:card(null,d+statRow("Grades",e.grades)+statRow("Popularity",schoolPop()))+(col?card(null,`<div class="muted" style="font-size:13px">${P.parents?"Parents on good terms may cover some or all of your tuition. ":""}${P.keepJob?"You can keep working while you study.":"Full-time study means leaving full-time work."}</div>`):"")}}
 function meScreen(){const c=C(),h=c.habits;
  const statsCard=card("Stats · tap for the why",["health","mood","smarts","charm","fitness","stress"].map(k=>statRow(STAT_LABEL[k],statVal(k),{a:"why",x:k,inv:k==="stress"})+(ui.why===k?whyList(k):"")).join("")+statRow("Karma",c.karma));
  const lic=[c.license&&"Driver's",c.lic.law&&"Law",c.lic.medical&&"Medical",c.lic.pilot&&"Pilot's"].filter(Boolean);
  const life=card("Life",il("Occupation",occupation())+(c.job?il("Employer",c.job.emp||"—")+il("Salary",money(c.job.salary)+"/yr"):"")+(c.retired&&c.pension?il("Pension",money(c.pension)+"/yr"):"")
    +il("Education",eduSummary())+(lic.length?il("Licenses",lic.join(", ")):"")+il("Relationship",partner()?`${relLabel(partner())}: ${partner().first}`:"Single")+il("Home",homeInfo().name)+il("City",c.city)
    +il("Family background",{poor:"Poor",middle:"Middle class",rich:"Wealthy"}[c.wealth])
-   +(c.record?il("Criminal record",`${c.record} offense${c.record===1?"":"s"}`,"var(--coral)"):"")+(c.fugitive?il("Status","Fugitive","var(--coral)"):""));
+   +"");
  const lifestyle=c.age>=12?card("Lifestyle",il("Diet",DIETS[h.diet].name)+il("Exercise",EXERCISE[h.exercise].name)+il("Sleep",SLEEP[h.sleep].name)+il("Smoking",h.smoke?"Smoker":c.smokeYears?"Quit":"Never",h.smoke?"var(--coral)":null)+il("Drinking",DRINK[h.drink].name,h.drink==="heavy"?"var(--coral)":null)+ghost("go","lifestyle","Change lifestyle ›")):"";
  const ad=Object.entries(c.addict).filter(([,v])=>v>=15);
  const addict=ad.length?card("Addictions",ad.map(([k,v])=>statRow({nicotine:"Nicotine",alcohol:"Alcohol",gambling:"Gambling"}[k],v,{inv:true})).join("")+`<div class="muted" style="font-size:13px">High addiction makes quitting harder and can pull you back in.</div>`):"";
@@ -203,7 +229,7 @@ function meScreen(){const c=C(),h=c.habits;
  const skills=sk.length?card("Skills",sk.map(([k,v])=>statRow(HOBBIES[k].name,v)).join("")):"";
  const health=card("Health",c.conds.length?c.conds.map(id=>{const k=CONDS[id];return`<div class="il"><b style="color:${k.h>=5?"var(--coral)":"var(--yellow)"}">${esc(k.name)}</b><span>${k.h?`${MINUS}${k.h*4} health target`:"mood"}</span></div>`}).join("")+`<div class="muted">A doctor can treat some conditions. Lifestyle changes help others.</div>`:`<div class="muted">No health conditions.</div>`);
  return{title:"Me",html:card(null,`<div style="display:flex;gap:14px;align-items:center">${avatar(initials(c.first,c.last),64)}<div><div class="big">${esc(c.first+" "+c.last)}</div><div class="muted">${c.g==="male"?"Male":"Female"} · Age ${c.age}</div><div class="muted">Born in ${esc(c.born||c.city)}</div></div></div>`)
-  +statsCard+personalityCard()+life+lifestyle+health+addict+skills
+  +statsCard+personalityCard()+life+resumeCards()+lifestyle+health+addict+skills
   +(confirmBox("restart","Abandon this life and start over?","Start over")||`<button class="ghost" data-a="ask" data-x="restart">Start a New Life</button>`)}}
 
 // ----- Work -----
@@ -227,16 +253,14 @@ function sectorScreen(k){return{title:SECTORS[k].name,html:bySalary(careersIn(k)
 function studyActions(){return li({a:"studyHard",icon:"pencil",title:"Study Harder",sub:"Put in some extra effort",tag:energyTag(15)})}
 function educationScreen(){const c=C(),e=c.ed;let h="";
  if(inSchool()||inCollege()){const col=inCollege(),P=col?PROGRAMS[e.program||"university"]:null;schoolPeople();
-  h+=li({a:"noop",icon:col?(P.icon||"columns"):"school",title:col?(e.school||P.name):STAGE[e.stage],sub:col?`${P.name}${e.major?" · "+e.major:""} · Year ${e.year+1} of ${e.years||4}`:"Grades",bar:e.grades,end:" "})
-   +(col?card(null,il("Tuition",money(P.tuition)+"/yr")):"")+sec("Activities")
+  h+=li({a:"go",x:"schoolinfo",nav:true,icon:col?(P.icon||"columns"):"school",title:col?(e.school||P.name):STAGE[e.stage],sub:col?`${P.name}${e.major?" · "+e.major:""} · Year ${e.year+1} of ${e.years||4}`:"Grades",bar:e.grades})
+   +sec("Activities")
    +li({a:"go",x:"classmates",nav:true,key:"edu:class",icon:"people",title:"Class",sub:"Popularity",bar:schoolPop()})
    +(inSchool()&&c.age<16?li({a:"noop",icon:"x",title:"Drop Out",sub:"Locked · you must be 16",off:true}):(confirmBox("dropout","Drop out of school?","Drop out")||li({a:"ask",x:"dropout",icon:"x",title:"Drop Out",sub:col?"Drop out of university":"Leave school without a diploma",tint:"m"})))
    +li({a:"go",x:"faculty",nav:true,key:"edu:faculty",icon:"cap",title:"Faculty",sub:col?"Dean and professors":"Principal and teachers"})
    +li({a:"skip",icon:"exit",title:"Skip School",sub:"Skip class and do something else",tint:"y"})
    +studyActions()}
- const cred=[...e.degrees.map(degLabel)];if(e.diploma)cred.unshift("High school diploma");
- h+=card("Your education",cred.length?cred.map(x=>`<div>${esc(x)}</div>`).join(""):`<div class="muted">${c.age<5?"Not in school yet.":"No diplomas or degrees yet."}</div>`)
-  +(c.loan>0?card("Student loans",il("Balance",money(c.loan),"var(--coral)")+ghost("go","finances","Manage in Finances ›")):"");
+ h+=(c.loan>0?card("Student loans",il("Balance",money(c.loan),"var(--coral)")+ghost("go","finances","Manage in Finances ›")):"");
  if(c.age>=18&&!e.diploma&&!inSchool())h+=li({a:"exam",icon:"doc",title:"Equivalency Exam",sub:"Earn a high school diploma · $200",tag:energyTag(15)});
  if(!inSchool()&&!inCollege()){
   if(c.age<17||e.stage!=="finished"&&!e.diploma&&c.age<18)h+=card(null,`<div class="muted">College and other programs open up after high school.</div>`);
@@ -384,7 +408,7 @@ function personScreen(id){const p=person(id),c=C();
   h+=li({a:"interact",x:k,icon:ic,title:t,sub:s,tag:k==="spend"?energyTag(10):k==="play"?energyTag(5):null,tint:k==="argue"?"y":""})}
  return{title:p.first,html:h}}
 
-const SCREENS={me:meScreen,work:workScreen,assets:assetsScreen,people:peopleScreen,activities:activitiesScreen,
+const SCREENS={schoolinfo:schoolInfoScreen,me:meScreen,work:workScreen,assets:assetsScreen,people:peopleScreen,activities:activitiesScreen,
  jobs:jobsScreen,sector:sectorScreen,education:educationScreen,program:programScreen,finances:financesScreen,investments:investmentsScreen,properties:propertiesScreen,
  vehicle:vehicleScreen,buycar:buycarScreen,belongings:belongingsScreen,licenses:licensesScreen,group:groupScreen,lifestyle:lifestyleScreen,crime:crimeScreen,relocate:relocateScreen,
  anything:anythingScreen,person:personScreen,petshop:petShopScreen};

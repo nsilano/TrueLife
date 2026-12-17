@@ -135,7 +135,7 @@ extension Game {
         case "insult":
             return act(0) {
                 closer(id, -ri(10, 20))
-                if b && ch(0.3) && c.job!.perf < 70 { c.job = nil; add("mood", -10); return R("You insulted \(n), your supervisor. You were fired on the spot.") }
+                if b && ch(0.3) && c.job!.perf < 70 { endJob(); add("mood", -10); return R("You insulted \(n), your supervisor. You were fired on the spot.") }
                 if ch(0.3) { c.job!.perf = clamp(c.job!.perf - ri(5, 10)); add("mood", -3); return R("You insulted \(n). HR got involved and it's going on your record.") }
                 add("mood", 2); return R("You insulted \(n). It felt good for about eleven seconds.")
             }
@@ -169,7 +169,7 @@ extension Game {
                     return R(b ? "The rumor spread and \(n) was reassigned. You have a new supervisor." : "The rumor about \(n) took off. \(he(p)) left the company soon after.")
                 }
                 closer(id, -ri(15, 30)); c.job!.perf = clamp(c.job!.perf - ri(4, 10)); add("mood", -4)
-                if ch(0.15) && c.job!.perf < 60 { c.job = nil; return R("Your rumor about \(n) traced back to you. You were fired.") }
+                if ch(0.15) && c.job!.perf < 60 { endJob(); return R("Your rumor about \(n) traced back to you. You were fired.") }
                 return R("Your rumor about \(n) traced back to you. Everyone is giving you the cold shoulder.")
             }
         default: // seduce
@@ -197,12 +197,16 @@ extension Game {
 
     public func driveCar() -> Result {
         guard let k = c.car else { return NO("You don't have a car.") }
-        if !c.license { return NO("You need a driver's license.") }
         if c.prison != nil { return NO("You're in prison.") }
         if let e = yrLimit("drive", 2, "gone for drives") { return e }
         return act(5) {
             yrBump("drive")
             let nm = k.name
+            if !c.license && ch(0.18) {
+                c.record += 1; add("mood", -6); add("stress", 12)
+                startTrial("driving without a license", [0, 1], "You were pulled over in your \(nm). You had no driver's license, so you were arrested.")
+                return R("You were pulled over in your \(nm) and arrested for driving without a license.")
+            }
             if k.cond < 35 && ch(0.3) {
                 let fee = jsRound(Double(k.value) * 0.03) + 80; c.money -= fee; add("mood", -3)
                 return R("Your \(nm) broke down on the highway. The tow cost \(Fmt.money(fee)).")

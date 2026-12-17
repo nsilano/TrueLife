@@ -401,7 +401,7 @@ extension Game {
     }
     func leaveJobForMove() -> String {
         guard let j = c.job else { return "" }
-        c.job = nil
+        endJob()
         return " You left your job as \(jobTitle(j).lowercased()) to move."
     }
     func moveCity(_ city: String) -> Result {
@@ -455,13 +455,13 @@ extension Game {
             c.caught += 1; add("mood", -ri(5, 10)); add("stress", 15)
             if c.age < 13 { parents.forEach { closer($0.id, -12) }; return R("You tried to \(verb) and got caught. Your parents had to come get you.") }
             if c.age < 18 {
-                c.record += 1; parents.forEach { closer($0.id, -15) }
-                if yrs[1] >= 2 && ch(0.6) { let y = ri(1, 2); sendToPrison(y, "juvenile " + K["charge"].string); return R("You tried to \(verb) and got caught. The judge sent you to juvenile detention.") }
-                return R("You tried to \(verb) and got caught. You got probation and community service.")
+                c.record += 1; logCrime("juvenile " + K["charge"].string); parents.forEach { closer($0.id, -15) }
+                if yrs[1] >= 2 && ch(0.6) { let y = ri(1, 2); crimeResult("\(y) year\(y > 1 ? "s" : "") juvenile detention"); sendToPrison(y, "juvenile " + K["charge"].string); return R("You tried to \(verb) and got caught. The judge sent you to juvenile detention.") }
+                crimeResult("Probation"); return R("You tried to \(verb) and got caught. You got probation and community service.")
             }
             c.record += 1
-            if K["needJob"].bool, let j = c.job { c.job = nil; write("You were fired from your job as \(jobTitle(j).lowercased()).") }
-            if yrs[1] == 0 || (yrs[0] == 0 && c.record <= 1) { let fine = ri(200, 1500); c.money -= fine; return R("You tried to \(verb) and got caught. You were fined \(Fmt.money(fine)).") }
+            if K["needJob"].bool, let j = c.job { endJob(); write("You were fired from your job as \(jobTitle(j).lowercased()).") }
+            if yrs[1] == 0 || (yrs[0] == 0 && c.record <= 1) { let fine = ri(200, 1500); c.money -= fine; logCrime(K["charge"].string); crimeResult("Fined " + Fmt.money(fine)); return R("You tried to \(verb) and got caught. You were fined \(Fmt.money(fine)).") }
             startTrial(K["charge"].string, yrs, "You tried to \(verb) and got arrested.")
             return R("You tried to \(verb) and got arrested.")
         }
@@ -478,7 +478,7 @@ extension Game {
         return [0, min(25000, max(3000, Int(Double(m) * 0.02))), min(1_000_000, max(25000, Int(Double(m) * 0.1)))]
     }
     func startTrial(_ crimeName: String, _ years: [Int], _ text: String) {
-        let f = lawyerFees()
+        let f = lawyerFees(); logCrime(crimeName)
         s.pending = Pending(kind: "trial", title: "Your Day in Court", cat: "Court",
                             text: text + " Your case is going to court. Choose your defense: a public defender is free but overworked, a cheap lawyer costs \(Fmt.money(f[1])), and an expensive lawyer costs \(Fmt.money(f[2])) and gives you the best shot at a dismissal or a lighter sentence.",
                             choices: [PChoice(id: 0, text: "Public defender (free)"), PChoice(id: 1, text: "Cheap lawyer (\(Fmt.money(f[1])))", ok: c.money >= f[1]), PChoice(id: 2, text: "Expensive lawyer (\(Fmt.money(f[2])))", ok: c.money >= f[2])],
@@ -495,12 +495,12 @@ extension Game {
         let chance = D.chance + Double(c.st.smarts - 50) / 400 + Double(c.st.charm - 50) / 600 - 0.05 * Double(min(4, c.record - 1))
         if ch(max(0.03, chance)) {
             write(i == 2 ? "Your lawyer tore the prosecution apart. The charges were dismissed!" : i == 1 ? "Your lawyer found a hole in the case. The charges were dropped." : "Against the odds, the jury found you not guilty!")
-            add("mood", 10); c.record = max(0, c.record - 1); return
+            add("mood", 10); c.record = max(0, c.record - 1); crimeResult("Charges dismissed"); return
         }
         let y = max(lo > 0 ? 1 : 0, jsRound(Double(base) * D.sent))
-        if y <= 0 { write("You were found guilty but got probation."); return }
+        if y <= 0 { crimeResult("Probation"); write("You were found guilty but got probation."); return }
         write(i == 0 ? "The jury found you guilty." : "You were found guilty, but your lawyer negotiated a better sentence.")
-        sendToPrison(y, crimeName)
+        crimeResult("\(y) year\(y > 1 ? "s" : "") in prison"); sendToPrison(y, crimeName)
     }
     func prisonAct(_ k: String) -> Result {
         if c.prison == nil { return NO("You're not in prison.") }
@@ -608,13 +608,13 @@ extension Game {
     }
     func quitJob() -> Result {
         guard let j = c.job else { return NO("You don't have a job.") }
-        return act(0) { c.job = nil; calm(8); return R("You quit your job as \(jobTitle(j).lowercased()).") }
+        return act(0) { endJob(); calm(8); return R("You quit your job as \(jobTitle(j).lowercased()).") }
     }
     func retire() -> Result {
         if c.age < 55 { return NO("You can retire at 55.") }
         if c.retired { return NO("You're already retired.") }
         return act(0) {
-            let sal = c.job?.salary ?? 0; c.pension = sal * 40 / 100; c.job = nil; c.retired = true; add("mood", 10)
+            let sal = c.job?.salary ?? 0; c.pension = sal * 40 / 100; endJob(); c.retired = true; add("mood", 10)
             return R(sal > 0 ? "You retired! Your pension pays \(Fmt.money(c.pension)) a year." : "You retired. No pension, but plenty of free time.")
         }
     }

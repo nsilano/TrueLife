@@ -150,6 +150,15 @@ public final class Game {
     func learn(_ n: Double) { c.learn = min(40, c.learn + n) }
 
     public func jobTitle(_ j: Job) -> String { j.titles[min(j.level, j.titles.count - 1)] }
+    func recordJob(_ j: Job) {
+        var h = c.jobHist ?? []; h.append(JobStint(t: jobTitle(j), emp: j.emp, from: j.since ?? c.age, to: c.age))
+        if h.count > 40 { h.removeFirst() }; c.jobHist = h
+    }
+    func endJob() { if let j = c.job { recordJob(j) }; c.job = nil }
+    func logCrime(_ n: String) {
+        var l = c.crimeLog ?? []; l.append(CrimeEntry(n: n, age: c.age, res: "")); if l.count > 40 { l.removeFirst() }; c.crimeLog = l
+    }
+    func crimeResult(_ r: String) { if var l = c.crimeLog, !l.isEmpty { l[l.count - 1].res = r; c.crimeLog = l } }
     func canPromote(_ j: Job) -> Bool { j.level < j.titles.count - 1 }
     var homeEquity: Int { homeKind == "own" ? jsRound(Double(c.home.value - c.home.mortgage)) : 0 }
     var propsEquity: Int { c.props.reduce(0) { $0 + $1.value - $1.mortgage } }

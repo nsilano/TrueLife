@@ -113,7 +113,7 @@ struct StatBarRow: View {
     var color: Color? = nil
     var body: some View {
         HStack {
-            Text(label).font(Theme.font(14, .semibold)).foregroundStyle(Theme.text).frame(width: 72, alignment: .leading)
+            Text(label).font(Theme.font(14, .semibold)).foregroundStyle(Theme.text).lineLimit(1).minimumScaleFactor(0.8).frame(width: label.count > 8 ? 100 : 72, alignment: .leading)
             GeometryReader { g in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Theme.divider)

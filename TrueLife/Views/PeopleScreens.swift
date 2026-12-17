@@ -98,7 +98,10 @@ struct MeScreen: View {
             NavigationLink(value: Route.conditions) { Row(icon: "cross", title: "Health Conditions", sub: c.conds.isEmpty ? "None" : "\(c.conds.count) active", nav: true) }.buttonStyle(.plain)
             NavigationLink(value: Route.skills) { Row(icon: "music", title: "Skills", sub: "Hobbies and talents", nav: true) }.buttonStyle(.plain)
             NavigationLink(value: Route.lifestyle) { Row(icon: "leaf", title: "Lifestyle", sub: "Diet, exercise, sleep", nav: true) }.buttonStyle(.plain)
-            if c.record > 0 { Note("Criminal record: \(c.record) conviction(s) · Caught \(c.caught) time(s)") }
+            let rs = g.resume
+            if c.age >= 14 || !rs.work.isEmpty { SectionTitle("Work history"); if rs.work.isEmpty { Note("No jobs yet.") } else { ForEach(Array(rs.work.enumerated()), id: \.offset) { _, x in Row(icon: "briefcase", title: x.0, sub: x.1) } } }
+            if !rs.education.isEmpty { SectionTitle("Education"); ForEach(Array(rs.education.enumerated()), id: \.offset) { _, x in Row(icon: "cap", title: x.0, sub: x.1) } }
+            if !rs.crime.isEmpty { SectionTitle("Criminal history"); ForEach(Array(rs.crime.enumerated()), id: \.offset) { _, x in Row(icon: "scale", title: x.0, sub: x.1, warn: true) } }
             SectionTitle("Game")
             Row(icon: "exit", title: "Start a New Life", sub: "Your current life will be lost", warn: true) { store.startOver() }
         }

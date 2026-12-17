@@ -51,7 +51,7 @@ function workInteract(a,id){const c=C(),j=c.job,p=person(id);
  case"gift":if(c.money<100)return R("A gift costs $100.",false);
   return act(0,()=>{c.money-=100;closer(id,ri(6,12));if(b)j.perf=clamp(j.perf+3);return R(b?`You gave ${n} a gift. Suspiciously thoughtful, but it worked.`:`You gave ${n} a nice gift. ${him==="him"?"He":"She"} was touched.`)});
  case"insult":return act(0,()=>{closer(id,-ri(10,20));
-  if(b&&ch(.3)&&j.perf<70){c.job=null;add("mood",-10);return R(`You insulted ${n}, your supervisor. You were fired on the spot.`)}
+  if(b&&ch(.3)&&j.perf<70){endJob();add("mood",-10);return R(`You insulted ${n}, your supervisor. You were fired on the spot.`)}
   if(ch(.3)){j.perf=clamp(j.perf-ri(5,10));add("mood",-3);return R(`You insulted ${n}. HR got involved and it's going on your record.`)}
   add("mood",2);return R(`You insulted ${n}. It felt good for about eleven seconds.`)});
  case"prank":return act(0,()=>{if(ch(.5)){closer(id,ri(4,9));add("mood",4);return R(pick([`You hid ${n}'s stapler in a cup of gelatin. ${him==="him"?"He":"She"} laughed for a full minute.`,`You covered ${n}'s desk in sticky notes. It was a hit.`]))}
@@ -64,7 +64,7 @@ function workInteract(a,id){const c=C(),j=c.job,p=person(id);
  case"rumor":return act(0,()=>{
   if(ch(.45)){dropMember(id);add("mood",3);return R(b?`The rumor spread and ${n} was reassigned. You have a new supervisor.`:`The rumor about ${n} took off. ${him==="him"?"He":"She"} left the company soon after.`)}
   closer(id,-ri(15,30));j.perf=clamp(j.perf-ri(4,10));add("mood",-4);
-  if(ch(.15)&&j.perf<60){c.job=null;return R(`Your rumor about ${n} traced back to you. You were fired.`)}
+  if(ch(.15)&&j.perf<60){endJob();return R(`Your rumor about ${n} traced back to you. You were fired.`)}
   return R(`Your rumor about ${n} traced back to you. Everyone is giving you the cold shoulder.`)});
  case"seduce":if(partner())return R("You're already in a relationship.",false);if(!attracted(p))return R(`${n} isn't who you're looking for.`,false);
   return act(0,()=>{if(ch(.15+(charm-50)/150+(c.looks-50)/250+(p.close-50)/200)){const t=teamOf(),i=t.findIndex(x=>x.id===id);t.splice(i,1);t.push(mkTeamMember(j,b));
@@ -78,8 +78,9 @@ const carAge=k=>(k.yrs0||0)+(C().age-(k.bought==null?C().age:k.bought));
 const carOwed=k=>k.loan||0;
 const carRepairCost=k=>Math.round(k.value*.08)+200,carMaintCost=k=>Math.round(k.value*.03)+120;
 function needCar(){const c=C();return c.car?null:R("You don't have a car.",false)}
-function driveCar(){const c=C(),e=needCar();if(e)return e;{const L=yrLimit("drive",2,"gone for a long drive");if(L)return L}if(!c.license)return R("You need a driver's license.",false);if(c.prison)return R("You're in prison.",false);const k=c.car;
+function driveCar(){const c=C(),e=needCar();if(e)return e;{const L=yrLimit("drive",2,"gone for a long drive");if(L)return L}if(c.prison)return R("You're in prison.",false);const k=c.car;
  return act(5,()=>{const nm=carInfo(k).name;
+  if(!c.license&&ch(.18)){c.record++;add("mood",-6);add("stress",12);startTrial("driving without a license",[0,1],`You were pulled over in your ${nm}. You had no driver's license, so you were arrested.`);return R(`You were pulled over in your ${nm} and arrested for driving without a license.`)}
   if(k.cond<35&&ch(.3)){const fee=Math.round(k.value*.03)+80;c.money-=fee;add("mood",-3);return R(`Your ${nm} broke down on the highway. The tow cost ${money(fee)}.`)}
   if(ch(.05+(100-k.cond)/1500+(c.habits.drink==="heavy"?.05:0))){k.cond=Math.max(5,k.cond-ri(20,40));k.value=Math.round(k.value*.85);add("health",-ri(4,12));add("mood",-6);return R(`You got into a fender bender in your ${nm}. You're shaken, and so is the car.`)}
   if(ch(.08)){const f=ri(80,250);c.money-=f;add("mood",-2);return R(`You were pulled over in your ${nm} for speeding. The ticket was ${money(f)}.`)}

@@ -109,9 +109,9 @@ extension Game {
             if homeKind == "none" { p -= 0.15 }; if c.addict.alcohol > 60 { p -= 0.1 }; if (c.yr.rec ?? []).contains(j.id) { p += 0.2 }
             p = min(0.95, max(0.03, p))
             if !ch(p) { return reject(rejectLine(j, nil, emp), nil) }
-            let old = c.job
+            let old = c.job; if let o = old { recordJob(o) }
             c.job = Job(id: j.id, titles: j.titles, partTime: j.partTime, salary: j.salary * ri(92, 108) / 100, emp: emp, sector: j.sector, grants: j.grants, vol: j.vol ?? false, mult: j.mult ?? 1.3, promo: j.promo ?? 0.35, danger: j.danger)
-            c.job!.hours = "normal"; c.job!.team = makeTeam(c.job!)
+            c.job!.hours = "normal"; c.job!.since = c.age; c.job!.team = makeTeam(c.job!)
             c.retired = false; s.jobsHeld += 1; add("mood", 6); glow(3)
             let m = (old != nil ? "You left your job as \(jobTitle(old!).lowercased()). " : "") + "You got hired as \(Fmt.aOrAn(title)) \(title.lowercased()) at \(emp)!"
             return R(m, modal: Modal(kicker: nil, title: "Hired!", body: "\(emp) offered you the position of \(title).\n\nYour salary will be \(Fmt.money(c.job!.salary)) a year.", tone: "yes"))

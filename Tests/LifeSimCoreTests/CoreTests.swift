@@ -848,6 +848,25 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(g.pets.reduce(0) { $0 + ($1.mo ?? 65) * 12 }, (450 + 6) * 12)
     }
 
+    func testResumeHistoryAndUnlicensedDriving() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States")
+        g.c.age = 30; g.c.ed.stage = "finished"; g.c.ed.diploma = true
+        g.c.job = Job(id: "x", titles: ["Clerk"], partTime: false, salary: 30000, emp: "Acme", sector: "office")
+        g.c.job!.since = 22; g.endJob()
+        g.c.job = Job(id: "y", titles: ["Barista"], partTime: false, salary: 20000, emp: "Beans", sector: "food")
+        g.c.job!.since = 25
+        g.logCrime("shoplifting"); g.crimeResult("Probation")
+        let r = g.resume
+        XCTAssertEqual(r.work.count, 2); XCTAssertEqual(r.work[1].0, "Clerk")
+        XCTAssertEqual(r.crime.first?.0, "Shoplifting"); XCTAssertTrue(r.crime.first?.1.contains("Probation") ?? false)
+        XCTAssertFalse(r.education.isEmpty)
+        g.c.license = false; g.c.money = 50000; g.c.car = nil
+        g.c.car = Car(id: "beater", name: "Beater", mood: 1, value: 3000, cond: 80)
+        var arrested = false
+        for _ in 0..<80 { g.c.yr.uses = [:]; g.c.st.energy = 100; g.s.pending = nil; _ = g.driveCar(); if g.s.pending?.kind == "trial" { arrested = true; break } }
+        XCTAssertTrue(arrested)
+    }
     func testTeenPaysOrAsksParents() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil, country: "United States")

@@ -67,6 +67,10 @@ function occupation(){const c=C();
  if(c.age<5)return c.age<2?"Baby":"Toddler";
  if(c.job)return jobTitle(c.job);
  return"Unemployed"}
+function recordJob(j){const c=C();if(!j)return;(c.jobHist=c.jobHist||[]).push({t:jobTitle(j),emp:j.emp||"",from:j.since??c.age,to:c.age});if(c.jobHist.length>40)c.jobHist.shift()}
+function endJob(){const c=C();recordJob(c.job);c.job=null}
+function logCrime(n){const c=C();(c.crimeLog=c.crimeLog||[]).push({n,age:c.age,res:""});if(c.crimeLog.length>40)c.crimeLog.shift()}
+function crimeResult(r){const l=(C().crimeLog||[]);if(l.length)l[l.length-1].res=r}
 function eduSummary(){const e=C().ed;
  if(e.stage==="college"){const P=PROGRAMS[e.program||"university"];return`${P.name}${e.major||P.field?" ("+(P.field||e.major)+")":""}`}
  if(inSchool())return STAGE[e.stage];
@@ -319,7 +323,7 @@ function ySchool(){const c=C(),a=c.age,e=c.ed;
 }
 function finishProgram(){const c=C(),e=c.ed,P=PROGRAMS[e.program||"university"];
  const field=P.field||e.major||"General Studies";
- e.degrees.push({id:P.degree,name:P.degName,field,level:P.level});e.degree=field;e.stage="finished";e.program=null;
+ e.degrees.push({id:P.degree,name:P.degName,field,level:P.level,school:e.school||""});e.degree=field;e.stage="finished";e.program=null;
  add("mood",10);c.glow+=5;
  write(`You graduated from ${e.school||"school"} with ${DEG_TEXT[P.degree]}${["associate","bachelor","master"].includes(P.degree)?" in "+field:""}!`,"+10 Mood");
  if(!c.prison)S.pending={kind:"grad",id:"gradc",title:"You Graduated!",cat:"School",text:`You graduated from ${e.school||"school"} and earned ${DEG_TEXT[P.degree]}${["associate","bachelor","master"].includes(P.degree)?" in "+field:""}! What's next for you?`,choices:[{i:0,text:"Study even more",ok:true},{i:1,text:"Start job hunting",ok:true},{i:2,text:"Take some time off",ok:true}]};
@@ -344,9 +348,9 @@ function yWork(){const c=C(),j=c.job;if(!j)return;
    if(j.low===1){add("stress",8);add("mood",-6);j.perf=clamp(j.perf+8);write("Your commanding officer gave you extra duty for poor performance.","Stress up · -6 Mood")}
    else if(j.low===2){j.salary=tr(j.salary*92/100);add("mood",-8);write(`You were disciplined and lost part of your pay. You now earn ${money(j.salary)} a year.`,MINUS+"8 Mood")}
    else if(j.level>0){j.level--;j.salary=tr(j.salary/(j.mult||1.3));j.low=1;add("mood",-12);write(`You were demoted to ${jobTitle(j)} for repeated poor performance.`,MINUS+"12 Mood")}
-   else{c.job=null;add("mood",-15);write("Your contract was ended with an administrative discharge for poor performance.",MINUS+"15 Mood");return}
+   else{endJob();add("mood",-15);write("Your contract was ended with an administrative discharge for poor performance.",MINUS+"15 Mood");return}
   }else if(j.low===1&&j.perf>=15){add("stress",6);write(`Your boss gave you a written warning about your performance. Improve or risk losing your job as ${jobTitle(j).toLowerCase()}.`,"Stress up")}
-  else if(ch(Math.min(.85,.12+(35-j.perf)/50+.2*(j.low-1)))){c.job=null;add("mood",-12);write(`You were fired from your job as ${jobTitle(j).toLowerCase()} for poor performance.`,MINUS+"12 Mood");return}
+  else if(ch(Math.min(.85,.12+(35-j.perf)/50+.2*(j.low-1)))){endJob();add("mood",-12);write(`You were fired from your job as ${jobTitle(j).toLowerCase()} for poor performance.`,MINUS+"12 Mood");return}
   else write("Your boss is watching your performance closely. Your job is on the line.")
  }else j.low=0;
  if(j.perf>=75&&j.yal>=2&&canPromote(j)&&ch(Math.min(.9,(j.promo??.35)*(j.perf>=90?1.4:1)))){const ot=jobTitle(j),os=j.salary;j.level++;j.yal=0;j.salary=tr(j.salary*(j.mult||1.3));NOTICES.push(payModal("promo",j,ot,os));add("mood",8);c.glow+=3;write(`You were promoted to ${jobTitle(j)}!`,`Salary ${money(j.salary)} · +8 Mood`)}
@@ -523,7 +527,7 @@ function yPrison(){const c=C(),pr=c.prison;pr.served++;pr.left--;S.yearsInPrison
 function sendToPrison(years,crime){const c=C();
  if(years<=0){write("You got probation instead of prison time.");return}
  c.prison={total:years,left:years,served:0,crime,behave:50};c.fugitive=false;
- if(c.job){write(`You lost your job as ${jobTitle(c.job).toLowerCase()}.`);c.job=null}
+ if(c.job){write(`You lost your job as ${jobTitle(c.job).toLowerCase()}.`);endJob()}
  if(inSchool()||inCollege()){c.ed.stage="finished";c.ed.dropped=true}
  if(homeInfo().kind==="rent")c.home={type:"parents",value:0,mortgage:0,pay:0};
  write(`You were sentenced to ${years} year${years>1?"s":""} in prison for ${crime}.`)}
@@ -623,9 +627,9 @@ function apply(fx,ids){const c=C();
  if(fx.addSibling)c.people.push(mkPerson("sibling",null,0,c.last,ri(55,80)));
  if(fx.grades)c.ed.grades=clamp(c.ed.grades+fx.grades);
  if(fx.performance&&c.job)c.job.perf=clamp(c.job.perf+fx.performance);
- if(fx.fired)c.job=null;
+ if(fx.fired)endJob();
  if(fx.breakUp&&partner()){const id=partner().id;c.people=c.people.filter(p=>p.id!==id)}
- if(fx.criminalRecord)c.record++;
+ if(fx.criminalRecord){c.record++;logCrime("an offense")}
  if(fx.license)c.license=true;
  if(fx.wreckCar&&c.car){dropCar()}
  if(fx.addict)for(const k in fx.addict)c.addict[k]=clamp(c.addict[k]+fx.addict[k]);

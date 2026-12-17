@@ -3,7 +3,7 @@ import SwiftUI
 enum Route: Hashable {
     case work, assets, people, activities, me
     case group(String), options(String), petshop(String)
-    case sector(String), partTime, military, special, programs, program(String), gigs, fight, social, fast, licenses, recruiter
+    case schoolinfo, sector(String), partTime, military, special, programs, program(String), gigs, fight, social, fast, licenses, recruiter
     case parked(Int), fleetCars, dock, hangar, finances, home, properties, items, invest, shopping, store(String), crime, prison
     case person(String), lifestyle, conditions, relocate, factors(String), skills
     case job, coworkers, hours, hr, vehicle, giftCar, classmates, faculty

@@ -135,8 +135,7 @@ function sellHome(){const c=C();if(homeInfo().kind!=="own")return R("You don't o
 function moveHome(){const c=C();if(c.age<18)return R("You live with your family.",false);if(homeInfo().kind==="parents")return R("You already live with family.",false);
  if(!canGoHome())return R("Your family won't take you in right now.",false);if(homeInfo().kind==="own")return R("Sell your home first.",false);
  c.home={type:"parents",value:0,mortgage:0,pay:0};return R("You moved back in with family to save money.")}
-function buyCar(id){const c=C(),K=CARS[id];if(!K)return R("Pick a car.",false);if(c.age<16)return R("You're too young to own a car.",false);if(!c.license)return R("You need a driver's license first.",false);
- if(c.money<K.price)return R(`You need ${money(K.price)}.`,false);const trade=c.car?c.car.value:0;c.money-=K.price-trade;c.car={id,name:K.name,mood:K.mood,value:K.price,cond:id==="beater"?60:100};glow(4);
+function buyCar(id){const c=C(),K=CARS[id];if(!K)return R("Pick a car.",false);if(c.age<16)return R("You're too young to own a car.",false);if(c.money<K.price)return R(`You need ${money(K.price)}.`,false);const trade=c.car?c.car.value:0;c.money-=K.price-trade;c.car={id,name:K.name,mood:K.mood,value:K.price,cond:id==="beater"?60:100};glow(4);
  return R(trade?`You traded in your old car and bought a ${K.name.toLowerCase()}.`:`You bought a ${K.name.toLowerCase()}!`)}
 function sellCar(){const c=C();if(!c.car)return R("You don't have a car.",false);const v=c.car.value,o=c.car.loan||0,n=carInfo(c.car).name.toLowerCase();c.money+=v-o;dropCar();return R(`You sold your ${n} for ${money(v)}${o?` and paid off the ${money(o)} loan`:""}.`)}
 // Licenses are earned by passing a short quiz: the first call (no score) opens the exam, the second ("right/total") applies the result.
@@ -171,7 +170,7 @@ function boatingTest(arg){const c=C();if(c.age<16)return R("You must be 16.",fal
 function invest(amt){const c=C();if(amt!=="all"&&!(+amt>0))return R("Pick an amount.",false);if(c.age<18)return R("You must be 18 to invest.",false);amt=amt==="all"?Math.max(0,c.money-2000):+amt;
  if(amt<=0||c.money<amt)return R("You don't have that much cash to invest.",false);c.money-=amt;c.invest+=amt;return R(`You put ${money(amt)} into an index fund.`)}
 function withdraw(){const c=C();if(c.invest<=0)return R("You have nothing invested.",false);const v=Math.round(c.invest);c.money+=v;c.invest=0;return R(`You cashed out ${money(v)} from your investments.`)}
-function leaveJobForMove(){const c=C();if(!c.job)return"";const t=jobTitle(c.job).toLowerCase();c.job=null;return` You left your job as ${t} to move.`}
+function leaveJobForMove(){const c=C();if(!c.job)return"";const t=jobTitle(c.job).toLowerCase();endJob();return` You left your job as ${t} to move.`}
 function moveCity(city){const c=C();if(c.prison)return R("Not from in here.",false);if(!(COUNTRIES[c.country]||CITIES).includes(city))return R("Pick a city.",false);if(c.age<18)return R("You can't move on your own yet.",false);if(city===c.city)return R("You already live there.",false);if(c.money<3000)return R("Moving costs about $3,000.",false);
  if(homeInfo().kind==="own")return R("Sell your home first.",false);
  c.money-=3000;c.city=city;for(const p of ppl("friend"))p.close=clamp(p.close-20);for(const p of parents())p.close=clamp(p.close-5);
@@ -186,11 +185,11 @@ function crime(id){const c=C(),K=CRIMES.find(x=>x.id===id);if(!K)return R("Pick 
  const verb=pick(K.verbs);add("karma",-6);
  if(ch(pc)){c.caught++;add("mood",-ri(5,10));add("stress",15);
   if(c.age<13){parents().forEach(p=>closer(p.id,-12));return R(`You tried to ${verb} and got caught. Your parents had to come get you.`)}
-  if(c.age<18){c.record++;parents().forEach(p=>closer(p.id,-15));
-   if(K.years[1]>=2&&ch(.6)){const y=ri(1,2);sendToPrison(y,"juvenile "+K.charge);return R(`You tried to ${verb} and got caught. The judge sent you to juvenile detention.`)}
-   return R(`You tried to ${verb} and got caught. You got probation and community service.`)}
-  c.record++;if(K.needJob&&c.job){const t=jobTitle(c.job).toLowerCase();c.job=null;write(`You were fired from your job as ${t}.`)}
-  if(K.years[1]===0||(K.years[0]===0&&c.record<=1)){const fine=ri(200,1500);c.money-=fine;return R(`You tried to ${verb} and got caught. You were fined ${money(fine)}.`)}
+  if(c.age<18){c.record++;logCrime("juvenile "+K.charge);parents().forEach(p=>closer(p.id,-15));
+   if(K.years[1]>=2&&ch(.6)){const y=ri(1,2);crimeResult(`${y} year${y>1?"s":""} juvenile detention`);sendToPrison(y,"juvenile "+K.charge);return R(`You tried to ${verb} and got caught. The judge sent you to juvenile detention.`)}
+   crimeResult("Probation");return R(`You tried to ${verb} and got caught. You got probation and community service.`)}
+  c.record++;if(K.needJob&&c.job){const t=jobTitle(c.job).toLowerCase();endJob();write(`You were fired from your job as ${t}.`)}
+  if(K.years[1]===0||(K.years[0]===0&&c.record<=1)){const fine=ri(200,1500);c.money-=fine;logCrime(K.charge);crimeResult("Fined "+money(fine));return R(`You tried to ${verb} and got caught. You were fined ${money(fine)}.`)}
   startTrial(K.charge,K.years,`You tried to ${verb} and got arrested.`);return R(`You tried to ${verb} and got arrested.`)}
  if(K.guilt){add("karma",-K.guilt);add("mood",-ri(10,20));add("stress",20)}
  if(K.needJob){const t2=ri(Math.round(c.job.salary*.08),Math.round(c.job.salary*.6));c.money+=t2;add("mood",ri(0,3));return R(`You managed to ${verb} and got away with ${money(t2)}.`)}
@@ -200,16 +199,16 @@ function crime(id){const c=C(),K=CRIMES.find(x=>x.id===id);if(!K)return R("Pick 
 // Every arrest goes to court. You choose your defense: the more you pay, the better your odds of a dismissal and the lighter the sentence.
 const TRIAL_DEF=[{name:"Public defender",chance:.12,sent:1.2},{name:"Cheap lawyer",chance:.3,sent:1},{name:"Expensive lawyer",chance:.55,sent:.6}];
 function lawyerFees(){const m=Math.max(0,C().money);return[0,Math.min(25000,Math.max(3000,tr(m*.02))),Math.min(1000000,Math.max(25000,tr(m*.1)))]}
-function startTrial(crimeName,years,text){const c=C(),f=lawyerFees();
+function startTrial(crimeName,years,text){const c=C(),f=lawyerFees();logCrime(crimeName);
  S.pending={kind:"trial",text:text+` Your case is going to court. Choose your defense: a public defender is free but overworked, a cheap lawyer costs ${money(f[1])}, and an expensive lawyer costs ${money(f[2])} and gives you the best shot at a dismissal or a lighter sentence.`,crime:crimeName,years,fees:f,
   choices:[{i:0,text:"Public defender (free)",ok:true},{i:1,text:`Cheap lawyer (${money(f[1])})`,ok:c.money>=f[1]},{i:2,text:`Expensive lawyer (${money(f[2])})`,ok:c.money>=f[2]}]}}
 function resolveTrial(p,i){const c=C(),[lo,hi]=p.years,D=TRIAL_DEF[i]||TRIAL_DEF[0],fee=(p.fees||lawyerFees())[i]||0;const base=ri(Math.max(1,lo),Math.max(1,hi));
  if(fee){if(c.money<fee)return resolveTrial(p,0);c.money-=fee;write(`You hired a ${D.name.toLowerCase()} for ${money(fee)}.`)}else write("You were assigned a public defender.");
  const chance=D.chance+(c.st.smarts-50)/400+(c.st.charm-50)/600-.05*Math.min(4,c.record-1);
- if(ch(Math.max(.03,chance))){write(i===2?"Your lawyer tore the prosecution apart. The charges were dismissed!":i===1?"Your lawyer found a hole in the case. The charges were dropped.":"Against the odds, the jury found you not guilty!");add("mood",10);c.record=Math.max(0,c.record-1);return}
+ if(ch(Math.max(.03,chance))){write(i===2?"Your lawyer tore the prosecution apart. The charges were dismissed!":i===1?"Your lawyer found a hole in the case. The charges were dropped.":"Against the odds, the jury found you not guilty!");add("mood",10);c.record=Math.max(0,c.record-1);crimeResult("Charges dismissed");return}
  const y=Math.max(lo>0?1:0,Math.round(base*D.sent));
- if(y<=0){write("You were found guilty but got probation.");return}
- write(i===0?"The jury found you guilty.":"You were found guilty, but your lawyer negotiated a better sentence.");sendToPrison(y,p.crime)}
+ if(y<=0){crimeResult("Probation");write("You were found guilty but got probation.");return}
+ write(i===0?"The jury found you guilty.":"You were found guilty, but your lawyer negotiated a better sentence.");crimeResult(`${y} year${y>1?"s":""} in prison`);sendToPrison(y,p.crime)}
 const PRISON_ACTS={
  yard:{name:"Work out in the yard",fn:()=>{add("fitness",ri(3,6));add("health",ri(1,3));return R("You did push-ups in the yard until your arms gave out.")}},
  library:{name:"Read in the library",fn:()=>{const c=C();c.learn=Math.min(40,c.learn+2);add("smarts",1);calm(4);return R(pick(["You read a dusty history book cover to cover.","You studied law books in the prison library."]))}},
@@ -256,9 +255,9 @@ function promo(bonus){const j=C().job;if(!j)return R("You don't have a job.",fal
  return act(0,()=>{j.asked=true;const p=(j.perf>=60?.2+(j.perf-60)/80+j.yal*.05:.04)+(bonus||0);
   if(ch(p)){const ot=jobTitle(j),os=j.salary;j.level++;j.yal=0;j.salary=tr(j.salary*130/100);add("mood",8);glow(3);return R(`You asked for a promotion and got it! You're now a ${jobTitle(j).toLowerCase()}.`,true,payModal("promo",j,ot,os))}
   j.perf=clamp(j.perf-3);add("mood",-4);return R(`You asked for a promotion. Your boss said "not this year."`)})}
-function quit(){const j=C().job;if(!j)return R("You don't have a job.",false);return act(0,()=>{C().job=null;calm(8);return R(`You quit your job as ${jobTitle(j).toLowerCase()}.`)})}
+function quit(){const j=C().job;if(!j)return R("You don't have a job.",false);return act(0,()=>{endJob();calm(8);return R(`You quit your job as ${jobTitle(j).toLowerCase()}.`)})}
 function retire(){const c=C();if(c.age<55)return R("You can retire at 55.",false);if(c.retired)return R("You're already retired.",false);
- return act(0,()=>{const sal=c.job?c.job.salary:0;c.pension=tr(sal*40/100);c.job=null;c.retired=true;add("mood",10);
+ return act(0,()=>{const sal=c.job?c.job.salary:0;c.pension=tr(sal*40/100);endJob();c.retired=true;add("mood",10);
   return R(sal>0?`You retired! Your pension pays ${money(c.pension)} a year.`:"You retired. No pension, but plenty of free time.")})}
 
 // ----- People -----
@@ -433,7 +432,7 @@ function applyAnything(res,action){const c=C(),before=clone(c);
   const cname=String(res.crime.name||"a crime").slice(0,40).toLowerCase();
   if(res.crime.caught){c.caught++;
    if(c.age<13){parents().forEach(p=>closer(p.id,-10));extra=" Your parents had to deal with the fallout."}
-   else if(sev==="minor"||c.age<18){c.record+=c.age>=13?1:0;const fine=c.age<18?0:ri(150,1200);c.money-=fine;extra=fine?` You were fined ${money(fine)}.`:" You got probation."}
+   else if(sev==="minor"||c.age<18){c.record+=c.age>=13?1:0;const fine=c.age<18?0:ri(150,1200);c.money-=fine;logCrime(cname);crimeResult(fine?"Fined "+money(fine):"Probation");extra=fine?` You were fined ${money(fine)}.`:" You got probation."}
    else{c.record++;startTrial(cname,sev==="serious"?[1,4]:[5,15],"You were arrested.");extra=" You were arrested and charged."}}}
  write(text+extra,diff(before,c));
  if(res.death&&c.age>0&&ch(.85))die(String(res.death).slice(0,60).toLowerCase());

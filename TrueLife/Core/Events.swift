@@ -209,9 +209,9 @@ extension Game {
         if fx.addSibling == true { c.people.append(mkPerson("sibling", nil, 0, c.last, ri(55, 80))) }
         if let g = fx.grades { c.ed.grades = clamp(c.ed.grades + g) }
         if let p = fx.performance, c.job != nil { c.job!.perf = clamp(c.job!.perf + p) }
-        if fx.fired == true { c.job = nil }
+        if fx.fired == true { endJob() }
         if fx.breakUp == true, let p = partner { c.people.removeAll { $0.id == p.id } }
-        if fx.criminalRecord == true { c.record += 1 }
+        if fx.criminalRecord == true { c.record += 1; logCrime("an offense") }
         if fx.license == true { c.license = true }
         if fx.wreckCar == true, c.car != nil { dropCar() }
         for (k, v) in fx.addict ?? [:] { c.addict[k] = clamp(c.addict[k] + v) }

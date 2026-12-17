@@ -61,7 +61,7 @@ function applyJob(id){const j=JOBS.find(x=>x.id===id);if(!j)return R("Pick a job
   if(c.st.smarts<j.minSmarts||c.st.charm<j.minCharm)p*=.3;if(c.record>0)p-=.08*Math.min(3,c.record);
   if(homeInfo().kind==="none")p-=.15;if(c.addict.alcohol>60)p-=.1;if((c.yr.rec||[]).includes(j.id))p+=.2;p=Math.min(.95,Math.max(.03,p));
   if(!ch(p))return reject(rejectLine(j,null,emp));
-  const old=c.job;c.job={id:j.id,titles:j.titles,partTime:j.partTime,level:0,salary:tr(j.salary*ri(92,108)/100),perf:55,years:0,yal:0,asked:false,emp,sector:j.sector,grants:j.grants||null,vol:!!j.vol,mult:j.mult||1.3,promo:j.promo??.35};
+  const old=c.job;recordJob(old);c.job={since:c.age,id:j.id,titles:j.titles,partTime:j.partTime,level:0,salary:tr(j.salary*ri(92,108)/100),perf:55,years:0,yal:0,asked:false,emp,sector:j.sector,grants:j.grants||null,vol:!!j.vol,mult:j.mult||1.3,promo:j.promo??.35};
   c.job.hours="normal";c.job.team=makeTeam(c.job);c.retired=false;S.jobsHeld++;add("mood",6);glow(3);
   const m=(old?`You left your job as ${jobTitle(old).toLowerCase()}. `:"")+`You got hired as ${aOrAn(title)} ${title.toLowerCase()} at ${emp}!`;
   return R(m,true,{title:"Hired!",tone:"yes",body:`${emp} offered you the position of ${title}.\n\nYour salary will be ${money(c.job.salary)} a year.`})})}
@@ -93,7 +93,7 @@ function enrollProgram(k,major){const P=PROGRAMS[k];if(!P)return R("Pick a progr
   const top=highestDegree();
   e.stage="college";e.program=k;e.school=school;e.years=P.years;e.year=0;e.grades=Math.max(50,e.grades);
   e.major=P.field||(P.sameField&&top?top.field:major);
-  let extra="";if(!P.keepJob&&c.job&&!c.job.partTime){extra=` You left your job as ${jobTitle(c.job).toLowerCase()} to study full-time.`;c.job=null}
+  let extra="";if(!P.keepJob&&c.job&&!c.job.partTime){extra=` You left your job as ${jobTitle(c.job).toLowerCase()} to study full-time.`;endJob()}
   const cost=P.parents?(c.wealth==="rich"?"Your parents are covering tuition.":c.wealth==="middle"?"Your parents are covering half of the tuition.":`Tuition is ${money(P.tuition)} a year.`):`Tuition is ${money(P.tuition)} a year. Student loans will fill any gap.`;
   add("mood",6);glow(3);
   return R(`You were accepted to ${school} and enrolled in ${P.name.toLowerCase()}.${extra}`,true,{title:"Accepted!",tone:"yes",body:`${school} accepted you into ${P.name.toLowerCase()}${e.major&&P.major?` (${e.major})`:""}.\n\n${cost}`})})}

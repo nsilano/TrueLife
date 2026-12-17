@@ -48,7 +48,8 @@ nav{position:relative;z-index:2;height:74px;display:grid;grid-template-columns:r
 #age span{font-size:18px;font-weight:800;line-height:1;margin-top:-2px}
 #stats{background:var(--sbg);padding:12px 18px calc(10px + env(safe-area-inset-bottom))}
 .sr{display:grid;grid-template-columns:64px minmax(0,1fr) 32px;align-items:center;gap:10px;margin:0 0 6px}
-.sr>span{font-size:14px;font-weight:600;color:var(--mut)}
+.sr.wide{grid-template-columns:92px minmax(0,1fr) 32px}
+.sr>span{font-size:14px;font-weight:600;color:var(--mut);white-space:nowrap}
 .sr>b{font-size:14px;text-align:right}
 .bar{height:12px;border-radius:9px;background:var(--div);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:9px;transition:width .35s}
@@ -1132,6 +1133,10 @@ function occupation(){const c=C();
  if(c.age<5)return c.age<2?"Baby":"Toddler";
  if(c.job)return jobTitle(c.job);
  return"Unemployed"}
+function recordJob(j){const c=C();if(!j)return;(c.jobHist=c.jobHist||[]).push({t:jobTitle(j),emp:j.emp||"",from:j.since??c.age,to:c.age});if(c.jobHist.length>40)c.jobHist.shift()}
+function endJob(){const c=C();recordJob(c.job);c.job=null}
+function logCrime(n){const c=C();(c.crimeLog=c.crimeLog||[]).push({n,age:c.age,res:""});if(c.crimeLog.length>40)c.crimeLog.shift()}
+function crimeResult(r){const l=(C().crimeLog||[]);if(l.length)l[l.length-1].res=r}
 function eduSummary(){const e=C().ed;
  if(e.stage==="college"){const P=PROGRAMS[e.program||"university"];return`${P.name}${e.major||P.field?" ("+(P.field||e.major)+")":""}`}
  if(inSchool())return STAGE[e.stage];
@@ -1384,7 +1389,7 @@ function ySchool(){const c=C(),a=c.age,e=c.ed;
 }
 function finishProgram(){const c=C(),e=c.ed,P=PROGRAMS[e.program||"university"];
  const field=P.field||e.major||"General Studies";
- e.degrees.push({id:P.degree,name:P.degName,field,level:P.level});e.degree=field;e.stage="finished";e.program=null;
+ e.degrees.push({id:P.degree,name:P.degName,field,level:P.level,school:e.school||""});e.degree=field;e.stage="finished";e.program=null;
  add("mood",10);c.glow+=5;
  write(`You graduated from ${e.school||"school"} with ${DEG_TEXT[P.degree]}${["associate","bachelor","master"].includes(P.degree)?" in "+field:""}!`,"+10 Mood");
  if(!c.prison)S.pending={kind:"grad",id:"gradc",title:"You Graduated!",cat:"School",text:`You graduated from ${e.school||"school"} and earned ${DEG_TEXT[P.degree]}${["associate","bachelor","master"].includes(P.degree)?" in "+field:""}! What's next for you?`,choices:[{i:0,text:"Study even more",ok:true},{i:1,text:"Start job hunting",ok:true},{i:2,text:"Take some time off",ok:true}]};
@@ -1409,9 +1414,9 @@ function yWork(){const c=C(),j=c.job;if(!j)return;
    if(j.low===1){add("stress",8);add("mood",-6);j.perf=clamp(j.perf+8);write("Your commanding officer gave you extra duty for poor performance.","Stress up · -6 Mood")}
    else if(j.low===2){j.salary=tr(j.salary*92/100);add("mood",-8);write(`You were disciplined and lost part of your pay. You now earn ${money(j.salary)} a year.`,MINUS+"8 Mood")}
    else if(j.level>0){j.level--;j.salary=tr(j.salary/(j.mult||1.3));j.low=1;add("mood",-12);write(`You were demoted to ${jobTitle(j)} for repeated poor performance.`,MINUS+"12 Mood")}
-   else{c.job=null;add("mood",-15);write("Your contract was ended with an administrative discharge for poor performance.",MINUS+"15 Mood");return}
+   else{endJob();add("mood",-15);write("Your contract was ended with an administrative discharge for poor performance.",MINUS+"15 Mood");return}
   }else if(j.low===1&&j.perf>=15){add("stress",6);write(`Your boss gave you a written warning about your performance. Improve or risk losing your job as ${jobTitle(j).toLowerCase()}.`,"Stress up")}
-  else if(ch(Math.min(.85,.12+(35-j.perf)/50+.2*(j.low-1)))){c.job=null;add("mood",-12);write(`You were fired from your job as ${jobTitle(j).toLowerCase()} for poor performance.`,MINUS+"12 Mood");return}
+  else if(ch(Math.min(.85,.12+(35-j.perf)/50+.2*(j.low-1)))){endJob();add("mood",-12);write(`You were fired from your job as ${jobTitle(j).toLowerCase()} for poor performance.`,MINUS+"12 Mood");return}
   else write("Your boss is watching your performance closely. Your job is on the line.")
  }else j.low=0;
  if(j.perf>=75&&j.yal>=2&&canPromote(j)&&ch(Math.min(.9,(j.promo??.35)*(j.perf>=90?1.4:1)))){const ot=jobTitle(j),os=j.salary;j.level++;j.yal=0;j.salary=tr(j.salary*(j.mult||1.3));NOTICES.push(payModal("promo",j,ot,os));add("mood",8);c.glow+=3;write(`You were promoted to ${jobTitle(j)}!`,`Salary ${money(j.salary)} · +8 Mood`)}
@@ -1588,7 +1593,7 @@ function yPrison(){const c=C(),pr=c.prison;pr.served++;pr.left--;S.yearsInPrison
 function sendToPrison(years,crime){const c=C();
  if(years<=0){write("You got probation instead of prison time.");return}
  c.prison={total:years,left:years,served:0,crime,behave:50};c.fugitive=false;
- if(c.job){write(`You lost your job as ${jobTitle(c.job).toLowerCase()}.`);c.job=null}
+ if(c.job){write(`You lost your job as ${jobTitle(c.job).toLowerCase()}.`);endJob()}
  if(inSchool()||inCollege()){c.ed.stage="finished";c.ed.dropped=true}
  if(homeInfo().kind==="rent")c.home={type:"parents",value:0,mortgage:0,pay:0};
  write(`You were sentenced to ${years} year${years>1?"s":""} in prison for ${crime}.`)}
@@ -1688,9 +1693,9 @@ function apply(fx,ids){const c=C();
  if(fx.addSibling)c.people.push(mkPerson("sibling",null,0,c.last,ri(55,80)));
  if(fx.grades)c.ed.grades=clamp(c.ed.grades+fx.grades);
  if(fx.performance&&c.job)c.job.perf=clamp(c.job.perf+fx.performance);
- if(fx.fired)c.job=null;
+ if(fx.fired)endJob();
  if(fx.breakUp&&partner()){const id=partner().id;c.people=c.people.filter(p=>p.id!==id)}
- if(fx.criminalRecord)c.record++;
+ if(fx.criminalRecord){c.record++;logCrime("an offense")}
  if(fx.license)c.license=true;
  if(fx.wreckCar&&c.car){dropCar()}
  if(fx.addict)for(const k in fx.addict)c.addict[k]=clamp(c.addict[k]+fx.addict[k]);
@@ -1846,8 +1851,7 @@ function sellHome(){const c=C();if(homeInfo().kind!=="own")return R("You don't o
 function moveHome(){const c=C();if(c.age<18)return R("You live with your family.",false);if(homeInfo().kind==="parents")return R("You already live with family.",false);
  if(!canGoHome())return R("Your family won't take you in right now.",false);if(homeInfo().kind==="own")return R("Sell your home first.",false);
  c.home={type:"parents",value:0,mortgage:0,pay:0};return R("You moved back in with family to save money.")}
-function buyCar(id){const c=C(),K=CARS[id];if(!K)return R("Pick a car.",false);if(c.age<16)return R("You're too young to own a car.",false);if(!c.license)return R("You need a driver's license first.",false);
- if(c.money<K.price)return R(`You need ${money(K.price)}.`,false);const trade=c.car?c.car.value:0;c.money-=K.price-trade;c.car={id,name:K.name,mood:K.mood,value:K.price,cond:id==="beater"?60:100};glow(4);
+function buyCar(id){const c=C(),K=CARS[id];if(!K)return R("Pick a car.",false);if(c.age<16)return R("You're too young to own a car.",false);if(c.money<K.price)return R(`You need ${money(K.price)}.`,false);const trade=c.car?c.car.value:0;c.money-=K.price-trade;c.car={id,name:K.name,mood:K.mood,value:K.price,cond:id==="beater"?60:100};glow(4);
  return R(trade?`You traded in your old car and bought a ${K.name.toLowerCase()}.`:`You bought a ${K.name.toLowerCase()}!`)}
 function sellCar(){const c=C();if(!c.car)return R("You don't have a car.",false);const v=c.car.value,o=c.car.loan||0,n=carInfo(c.car).name.toLowerCase();c.money+=v-o;dropCar();return R(`You sold your ${n} for ${money(v)}${o?` and paid off the ${money(o)} loan`:""}.`)}
 // Licenses are earned by passing a short quiz: the first call (no score) opens the exam, the second ("right/total") applies the result.
@@ -1882,7 +1886,7 @@ function boatingTest(arg){const c=C();if(c.age<16)return R("You must be 16.",fal
 function invest(amt){const c=C();if(amt!=="all"&&!(+amt>0))return R("Pick an amount.",false);if(c.age<18)return R("You must be 18 to invest.",false);amt=amt==="all"?Math.max(0,c.money-2000):+amt;
  if(amt<=0||c.money<amt)return R("You don't have that much cash to invest.",false);c.money-=amt;c.invest+=amt;return R(`You put ${money(amt)} into an index fund.`)}
 function withdraw(){const c=C();if(c.invest<=0)return R("You have nothing invested.",false);const v=Math.round(c.invest);c.money+=v;c.invest=0;return R(`You cashed out ${money(v)} from your investments.`)}
-function leaveJobForMove(){const c=C();if(!c.job)return"";const t=jobTitle(c.job).toLowerCase();c.job=null;return` You left your job as ${t} to move.`}
+function leaveJobForMove(){const c=C();if(!c.job)return"";const t=jobTitle(c.job).toLowerCase();endJob();return` You left your job as ${t} to move.`}
 function moveCity(city){const c=C();if(c.prison)return R("Not from in here.",false);if(!(COUNTRIES[c.country]||CITIES).includes(city))return R("Pick a city.",false);if(c.age<18)return R("You can't move on your own yet.",false);if(city===c.city)return R("You already live there.",false);if(c.money<3000)return R("Moving costs about $3,000.",false);
  if(homeInfo().kind==="own")return R("Sell your home first.",false);
  c.money-=3000;c.city=city;for(const p of ppl("friend"))p.close=clamp(p.close-20);for(const p of parents())p.close=clamp(p.close-5);
@@ -1897,11 +1901,11 @@ function crime(id){const c=C(),K=CRIMES.find(x=>x.id===id);if(!K)return R("Pick 
  const verb=pick(K.verbs);add("karma",-6);
  if(ch(pc)){c.caught++;add("mood",-ri(5,10));add("stress",15);
   if(c.age<13){parents().forEach(p=>closer(p.id,-12));return R(`You tried to ${verb} and got caught. Your parents had to come get you.`)}
-  if(c.age<18){c.record++;parents().forEach(p=>closer(p.id,-15));
-   if(K.years[1]>=2&&ch(.6)){const y=ri(1,2);sendToPrison(y,"juvenile "+K.charge);return R(`You tried to ${verb} and got caught. The judge sent you to juvenile detention.`)}
-   return R(`You tried to ${verb} and got caught. You got probation and community service.`)}
-  c.record++;if(K.needJob&&c.job){const t=jobTitle(c.job).toLowerCase();c.job=null;write(`You were fired from your job as ${t}.`)}
-  if(K.years[1]===0||(K.years[0]===0&&c.record<=1)){const fine=ri(200,1500);c.money-=fine;return R(`You tried to ${verb} and got caught. You were fined ${money(fine)}.`)}
+  if(c.age<18){c.record++;logCrime("juvenile "+K.charge);parents().forEach(p=>closer(p.id,-15));
+   if(K.years[1]>=2&&ch(.6)){const y=ri(1,2);crimeResult(`${y} year${y>1?"s":""} juvenile detention`);sendToPrison(y,"juvenile "+K.charge);return R(`You tried to ${verb} and got caught. The judge sent you to juvenile detention.`)}
+   crimeResult("Probation");return R(`You tried to ${verb} and got caught. You got probation and community service.`)}
+  c.record++;if(K.needJob&&c.job){const t=jobTitle(c.job).toLowerCase();endJob();write(`You were fired from your job as ${t}.`)}
+  if(K.years[1]===0||(K.years[0]===0&&c.record<=1)){const fine=ri(200,1500);c.money-=fine;logCrime(K.charge);crimeResult("Fined "+money(fine));return R(`You tried to ${verb} and got caught. You were fined ${money(fine)}.`)}
   startTrial(K.charge,K.years,`You tried to ${verb} and got arrested.`);return R(`You tried to ${verb} and got arrested.`)}
  if(K.guilt){add("karma",-K.guilt);add("mood",-ri(10,20));add("stress",20)}
  if(K.needJob){const t2=ri(Math.round(c.job.salary*.08),Math.round(c.job.salary*.6));c.money+=t2;add("mood",ri(0,3));return R(`You managed to ${verb} and got away with ${money(t2)}.`)}
@@ -1911,16 +1915,16 @@ function crime(id){const c=C(),K=CRIMES.find(x=>x.id===id);if(!K)return R("Pick 
 // Every arrest goes to court. You choose your defense: the more you pay, the better your odds of a dismissal and the lighter the sentence.
 const TRIAL_DEF=[{name:"Public defender",chance:.12,sent:1.2},{name:"Cheap lawyer",chance:.3,sent:1},{name:"Expensive lawyer",chance:.55,sent:.6}];
 function lawyerFees(){const m=Math.max(0,C().money);return[0,Math.min(25000,Math.max(3000,tr(m*.02))),Math.min(1000000,Math.max(25000,tr(m*.1)))]}
-function startTrial(crimeName,years,text){const c=C(),f=lawyerFees();
+function startTrial(crimeName,years,text){const c=C(),f=lawyerFees();logCrime(crimeName);
  S.pending={kind:"trial",text:text+` Your case is going to court. Choose your defense: a public defender is free but overworked, a cheap lawyer costs ${money(f[1])}, and an expensive lawyer costs ${money(f[2])} and gives you the best shot at a dismissal or a lighter sentence.`,crime:crimeName,years,fees:f,
   choices:[{i:0,text:"Public defender (free)",ok:true},{i:1,text:`Cheap lawyer (${money(f[1])})`,ok:c.money>=f[1]},{i:2,text:`Expensive lawyer (${money(f[2])})`,ok:c.money>=f[2]}]}}
 function resolveTrial(p,i){const c=C(),[lo,hi]=p.years,D=TRIAL_DEF[i]||TRIAL_DEF[0],fee=(p.fees||lawyerFees())[i]||0;const base=ri(Math.max(1,lo),Math.max(1,hi));
  if(fee){if(c.money<fee)return resolveTrial(p,0);c.money-=fee;write(`You hired a ${D.name.toLowerCase()} for ${money(fee)}.`)}else write("You were assigned a public defender.");
  const chance=D.chance+(c.st.smarts-50)/400+(c.st.charm-50)/600-.05*Math.min(4,c.record-1);
- if(ch(Math.max(.03,chance))){write(i===2?"Your lawyer tore the prosecution apart. The charges were dismissed!":i===1?"Your lawyer found a hole in the case. The charges were dropped.":"Against the odds, the jury found you not guilty!");add("mood",10);c.record=Math.max(0,c.record-1);return}
+ if(ch(Math.max(.03,chance))){write(i===2?"Your lawyer tore the prosecution apart. The charges were dismissed!":i===1?"Your lawyer found a hole in the case. The charges were dropped.":"Against the odds, the jury found you not guilty!");add("mood",10);c.record=Math.max(0,c.record-1);crimeResult("Charges dismissed");return}
  const y=Math.max(lo>0?1:0,Math.round(base*D.sent));
- if(y<=0){write("You were found guilty but got probation.");return}
- write(i===0?"The jury found you guilty.":"You were found guilty, but your lawyer negotiated a better sentence.");sendToPrison(y,p.crime)}
+ if(y<=0){crimeResult("Probation");write("You were found guilty but got probation.");return}
+ write(i===0?"The jury found you guilty.":"You were found guilty, but your lawyer negotiated a better sentence.");crimeResult(`${y} year${y>1?"s":""} in prison`);sendToPrison(y,p.crime)}
 const PRISON_ACTS={
  yard:{name:"Work out in the yard",fn:()=>{add("fitness",ri(3,6));add("health",ri(1,3));return R("You did push-ups in the yard until your arms gave out.")}},
  library:{name:"Read in the library",fn:()=>{const c=C();c.learn=Math.min(40,c.learn+2);add("smarts",1);calm(4);return R(pick(["You read a dusty history book cover to cover.","You studied law books in the prison library."]))}},
@@ -1967,9 +1971,9 @@ function promo(bonus){const j=C().job;if(!j)return R("You don't have a job.",fal
  return act(0,()=>{j.asked=true;const p=(j.perf>=60?.2+(j.perf-60)/80+j.yal*.05:.04)+(bonus||0);
   if(ch(p)){const ot=jobTitle(j),os=j.salary;j.level++;j.yal=0;j.salary=tr(j.salary*130/100);add("mood",8);glow(3);return R(`You asked for a promotion and got it! You're now a ${jobTitle(j).toLowerCase()}.`,true,payModal("promo",j,ot,os))}
   j.perf=clamp(j.perf-3);add("mood",-4);return R(`You asked for a promotion. Your boss said "not this year."`)})}
-function quit(){const j=C().job;if(!j)return R("You don't have a job.",false);return act(0,()=>{C().job=null;calm(8);return R(`You quit your job as ${jobTitle(j).toLowerCase()}.`)})}
+function quit(){const j=C().job;if(!j)return R("You don't have a job.",false);return act(0,()=>{endJob();calm(8);return R(`You quit your job as ${jobTitle(j).toLowerCase()}.`)})}
 function retire(){const c=C();if(c.age<55)return R("You can retire at 55.",false);if(c.retired)return R("You're already retired.",false);
- return act(0,()=>{const sal=c.job?c.job.salary:0;c.pension=tr(sal*40/100);c.job=null;c.retired=true;add("mood",10);
+ return act(0,()=>{const sal=c.job?c.job.salary:0;c.pension=tr(sal*40/100);endJob();c.retired=true;add("mood",10);
   return R(sal>0?`You retired! Your pension pays ${money(c.pension)} a year.`:"You retired. No pension, but plenty of free time.")})}
 
 // ----- People -----
@@ -2144,7 +2148,7 @@ function applyAnything(res,action){const c=C(),before=clone(c);
   const cname=String(res.crime.name||"a crime").slice(0,40).toLowerCase();
   if(res.crime.caught){c.caught++;
    if(c.age<13){parents().forEach(p=>closer(p.id,-10));extra=" Your parents had to deal with the fallout."}
-   else if(sev==="minor"||c.age<18){c.record+=c.age>=13?1:0;const fine=c.age<18?0:ri(150,1200);c.money-=fine;extra=fine?` You were fined ${money(fine)}.`:" You got probation."}
+   else if(sev==="minor"||c.age<18){c.record+=c.age>=13?1:0;const fine=c.age<18?0:ri(150,1200);c.money-=fine;logCrime(cname);crimeResult(fine?"Fined "+money(fine):"Probation");extra=fine?` You were fined ${money(fine)}.`:" You got probation."}
    else{c.record++;startTrial(cname,sev==="serious"?[1,4]:[5,15],"You were arrested.");extra=" You were arrested and charged."}}}
  write(text+extra,diff(before,c));
  if(res.death&&c.age>0&&ch(.85))die(String(res.death).slice(0,60).toLowerCase());
@@ -2222,7 +2226,7 @@ function applyJob(id){const j=JOBS.find(x=>x.id===id);if(!j)return R("Pick a job
   if(c.st.smarts<j.minSmarts||c.st.charm<j.minCharm)p*=.3;if(c.record>0)p-=.08*Math.min(3,c.record);
   if(homeInfo().kind==="none")p-=.15;if(c.addict.alcohol>60)p-=.1;if((c.yr.rec||[]).includes(j.id))p+=.2;p=Math.min(.95,Math.max(.03,p));
   if(!ch(p))return reject(rejectLine(j,null,emp));
-  const old=c.job;c.job={id:j.id,titles:j.titles,partTime:j.partTime,level:0,salary:tr(j.salary*ri(92,108)/100),perf:55,years:0,yal:0,asked:false,emp,sector:j.sector,grants:j.grants||null,vol:!!j.vol,mult:j.mult||1.3,promo:j.promo??.35};
+  const old=c.job;recordJob(old);c.job={since:c.age,id:j.id,titles:j.titles,partTime:j.partTime,level:0,salary:tr(j.salary*ri(92,108)/100),perf:55,years:0,yal:0,asked:false,emp,sector:j.sector,grants:j.grants||null,vol:!!j.vol,mult:j.mult||1.3,promo:j.promo??.35};
   c.job.hours="normal";c.job.team=makeTeam(c.job);c.retired=false;S.jobsHeld++;add("mood",6);glow(3);
   const m=(old?`You left your job as ${jobTitle(old).toLowerCase()}. `:"")+`You got hired as ${aOrAn(title)} ${title.toLowerCase()} at ${emp}!`;
   return R(m,true,{title:"Hired!",tone:"yes",body:`${emp} offered you the position of ${title}.\n\nYour salary will be ${money(c.job.salary)} a year.`})})}
@@ -2254,7 +2258,7 @@ function enrollProgram(k,major){const P=PROGRAMS[k];if(!P)return R("Pick a progr
   const top=highestDegree();
   e.stage="college";e.program=k;e.school=school;e.years=P.years;e.year=0;e.grades=Math.max(50,e.grades);
   e.major=P.field||(P.sameField&&top?top.field:major);
-  let extra="";if(!P.keepJob&&c.job&&!c.job.partTime){extra=` You left your job as ${jobTitle(c.job).toLowerCase()} to study full-time.`;c.job=null}
+  let extra="";if(!P.keepJob&&c.job&&!c.job.partTime){extra=` You left your job as ${jobTitle(c.job).toLowerCase()} to study full-time.`;endJob()}
   const cost=P.parents?(c.wealth==="rich"?"Your parents are covering tuition.":c.wealth==="middle"?"Your parents are covering half of the tuition.":`Tuition is ${money(P.tuition)} a year.`):`Tuition is ${money(P.tuition)} a year. Student loans will fill any gap.`;
   add("mood",6);glow(3);
   return R(`You were accepted to ${school} and enrolled in ${P.name.toLowerCase()}.${extra}`,true,{title:"Accepted!",tone:"yes",body:`${school} accepted you into ${P.name.toLowerCase()}${e.major&&P.major?` (${e.major})`:""}.\n\n${cost}`})})}
@@ -2618,7 +2622,7 @@ function stock(id){if(!S.market||S.market.yr!==C().age)S.market={yr:C().age,L:{}
  if(!S.market.L[id])S.market.L[id]=makeStock(id);return S.market.L[id]}
 const findL=(sid,lid)=>stock(sid).find(x=>x.id===lid);
 function storeStop(X){const c=C();if(c.prison)return"You can't shop from prison.";if(c.age<X.min)return X.kind==="car"?"You must be 16 to buy a car.":c.age<18&&X.min>=18?"You must be 18 to shop here.":"You're too young to shop here.";
- if(X.kind==="car"&&!c.license)return"You need a driver's license before you can buy a car.";return null}
+ return null}
 function loanTerms(price){const c=C(),down=Math.round(price*.2),loan=price-down,pay=Math.round(loan*.0726);
  const income=(c.job?c.job.salary:0)+(ppl("spouse")[0]?.income||0)*.5+(c.props||[]).reduce((s,p)=>s+rentOf(p),0);
  return{down,loan,pay,need:Math.round(pay*2.5),income}}
@@ -2673,7 +2677,7 @@ const CAR_COLORS=["White","Black","Silver","Gray","Red","Blue","Green","Yellow",
 const idSum=s=>[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0);
 const racingClass=m=>m<=1?"D":m<=4?"C":m===5?"B":m===6?"A":"S";
 function purchaseInfo(sid,lid){const X=STORES[sid],L=X&&findL(sid,lid),c=C();if(!L)return null;
- const o={sid,lid,icon:X.icon,art:listArt(X,L)||STORE_ART[sid],title:L.name,cat:"Item",desc:"",rows:[["Price",money(L.price)]],buttons:[["Buy it","cash"]],note:storeStop(X)||""};
+ const o={sid,lid,icon:X.icon,art:listArt(X,L)||STORE_ART[sid],title:L.name,cat:"Item",desc:"",rows:[["Price",money(L.price)]],buttons:[["Buy it","cash"]],note:storeStop(X)||(X.kind==="car"&&!c.license?"Careful: you don't have a driver's license. If you get pulled over, you could be arrested.":"")};
  const R=(l,v)=>o.rows.push([l,v]);
  if(X.kind==="car"){const used=L.age>0;o.cat="Car";o.desc=`Buy this ${used?L.age+"-year old":"brand new"} ${L.name} today!`;
   R("Status",used?"Used":"New");R("Color",CAR_COLORS[idSum(lid)%CAR_COLORS.length]);R("Type",L.body||"Car");R("Racing Class",racingClass(L.mood||0));
@@ -2798,7 +2802,7 @@ function workInteract(a,id){const c=C(),j=c.job,p=person(id);
  case"gift":if(c.money<100)return R("A gift costs $100.",false);
   return act(0,()=>{c.money-=100;closer(id,ri(6,12));if(b)j.perf=clamp(j.perf+3);return R(b?`You gave ${n} a gift. Suspiciously thoughtful, but it worked.`:`You gave ${n} a nice gift. ${him==="him"?"He":"She"} was touched.`)});
  case"insult":return act(0,()=>{closer(id,-ri(10,20));
-  if(b&&ch(.3)&&j.perf<70){c.job=null;add("mood",-10);return R(`You insulted ${n}, your supervisor. You were fired on the spot.`)}
+  if(b&&ch(.3)&&j.perf<70){endJob();add("mood",-10);return R(`You insulted ${n}, your supervisor. You were fired on the spot.`)}
   if(ch(.3)){j.perf=clamp(j.perf-ri(5,10));add("mood",-3);return R(`You insulted ${n}. HR got involved and it's going on your record.`)}
   add("mood",2);return R(`You insulted ${n}. It felt good for about eleven seconds.`)});
  case"prank":return act(0,()=>{if(ch(.5)){closer(id,ri(4,9));add("mood",4);return R(pick([`You hid ${n}'s stapler in a cup of gelatin. ${him==="him"?"He":"She"} laughed for a full minute.`,`You covered ${n}'s desk in sticky notes. It was a hit.`]))}
@@ -2811,7 +2815,7 @@ function workInteract(a,id){const c=C(),j=c.job,p=person(id);
  case"rumor":return act(0,()=>{
   if(ch(.45)){dropMember(id);add("mood",3);return R(b?`The rumor spread and ${n} was reassigned. You have a new supervisor.`:`The rumor about ${n} took off. ${him==="him"?"He":"She"} left the company soon after.`)}
   closer(id,-ri(15,30));j.perf=clamp(j.perf-ri(4,10));add("mood",-4);
-  if(ch(.15)&&j.perf<60){c.job=null;return R(`Your rumor about ${n} traced back to you. You were fired.`)}
+  if(ch(.15)&&j.perf<60){endJob();return R(`Your rumor about ${n} traced back to you. You were fired.`)}
   return R(`Your rumor about ${n} traced back to you. Everyone is giving you the cold shoulder.`)});
  case"seduce":if(partner())return R("You're already in a relationship.",false);if(!attracted(p))return R(`${n} isn't who you're looking for.`,false);
   return act(0,()=>{if(ch(.15+(charm-50)/150+(c.looks-50)/250+(p.close-50)/200)){const t=teamOf(),i=t.findIndex(x=>x.id===id);t.splice(i,1);t.push(mkTeamMember(j,b));
@@ -2825,8 +2829,9 @@ const carAge=k=>(k.yrs0||0)+(C().age-(k.bought==null?C().age:k.bought));
 const carOwed=k=>k.loan||0;
 const carRepairCost=k=>Math.round(k.value*.08)+200,carMaintCost=k=>Math.round(k.value*.03)+120;
 function needCar(){const c=C();return c.car?null:R("You don't have a car.",false)}
-function driveCar(){const c=C(),e=needCar();if(e)return e;{const L=yrLimit("drive",2,"gone for a long drive");if(L)return L}if(!c.license)return R("You need a driver's license.",false);if(c.prison)return R("You're in prison.",false);const k=c.car;
+function driveCar(){const c=C(),e=needCar();if(e)return e;{const L=yrLimit("drive",2,"gone for a long drive");if(L)return L}if(c.prison)return R("You're in prison.",false);const k=c.car;
  return act(5,()=>{const nm=carInfo(k).name;
+  if(!c.license&&ch(.18)){c.record++;add("mood",-6);add("stress",12);startTrial("driving without a license",[0,1],`You were pulled over in your ${nm}. You had no driver's license, so you were arrested.`);return R(`You were pulled over in your ${nm} and arrested for driving without a license.`)}
   if(k.cond<35&&ch(.3)){const fee=Math.round(k.value*.03)+80;c.money-=fee;add("mood",-3);return R(`Your ${nm} broke down on the highway. The tow cost ${money(fee)}.`)}
   if(ch(.05+(100-k.cond)/1500+(c.habits.drink==="heavy"?.05:0))){k.cond=Math.max(5,k.cond-ri(20,40));k.value=Math.round(k.value*.85);add("health",-ri(4,12));add("mood",-6);return R(`You got into a fender bender in your ${nm}. You're shaken, and so is the car.`)}
   if(ch(.08)){const f=ri(80,250);c.money-=f;add("mood",-2);return R(`You were pulled over in your ${nm} for speeding. The ticket was ${money(f)}.`)}
@@ -3594,7 +3599,7 @@ const barColor=v=>v>=50?"var(--green)":v>=25?"var(--yellow)":"var(--coral)";
 const barColorInv=v=>v<=40?"var(--green)":v<=65?"var(--yellow)":"var(--coral)";
 const HUE={Health:"#FF5C7A",Mood:"#FFC857",Smarts:"#59C2FF",Charm:"#FF7AB6",Fitness:"#4FE0A0",Energy:"#B48CFF",Karma:"#9AA9FF",Bond:"#FF7AB6"};
 const fillFor=(l,v,inv)=>HUE[l]&&!inv?`linear-gradient(90deg,${HUE[l]}88,${HUE[l]});box-shadow:0 0 8px ${HUE[l]}66`:(inv?barColorInv:barColor)(v);
-const statRow=(l,v,o={})=>`<${o.a?`button data-a="${o.a}" data-x="${esc(o.x)}"`:"div"} class="sr${o.a?" tap":""}"><span>${esc(l)}</span><div class="bar"><i style="width:${v}%;background:${fillFor(l,v,o.inv)}"></i></div><b>${v}</b></${o.a?"button":"div"}>`;
+const statRow=(l,v,o={})=>`<${o.a?`button data-a="${o.a}" data-x="${esc(o.x)}"`:"div"} class="sr${o.a?" tap":""}${String(l).length>8?" wide":""}"><span>${esc(l)}</span><div class="bar"><i style="width:${v}%;background:${fillFor(l,v,o.inv)}"></i></div><b>${v}</b></${o.a?"button":"div"}>`;
 const avatar=(ini,size,color)=>`<div class="av" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.38)}px;background:${color||"var(--coral)"}">${esc(ini)}</div>`;
 const relColor={mother:"#6C8CFF",father:"#6C8CFF",sibling:"#4FB5C8",partner:"#FF6FA5",spouse:"#FF6FA5",child:"#FFC857",friend:"#58C98B",pet:"#B48CFF"};
 const petAv=(p,size)=>{const k=petArt(p.species,p.breed);return`<div class="av" style="width:${size}px;height:${size}px;background:${relColor.pet}">${ART[k]?`<img src="${ART[k]}" alt="" style="width:${Math.round(size*.72)}px;height:${Math.round(size*.72)}px;object-fit:contain">`:esc(p.first[0])}</div>`};
@@ -3716,13 +3721,39 @@ function whyList(k){const c=C(),w=c.why||factors(),F=w.F[k]||[],T=w.T[k];
  return`<div class="why">${F.map(([l,v],i)=>`<div class="il"><span>${esc(l)}</span><b style="color:${v===0?"var(--mut)":(v>0)!==inv?"var(--green)":"var(--coral)"}">${i===0?v:signed(v)}</b></div>`).join("")}
  <div class="il" style="border-top:1px solid var(--div);padding-top:4px"><span>Heading toward</span><b>${T}</b></div>
  <div class="muted" style="font-size:13px">Now ${now}, ${dir}. Each year your ${STAT_LABEL[k].toLowerCase()} moves partway toward this number, so change the causes to change the stat.</div></div>`}
+function pastSchools(){const c=C(),e=c.ed,city=c.born||c.city,out=[];if(c.age<5||e.stage==="none")return out;
+ if(c.age>=11)out.push([`${city} Elementary School`,"Ages 5–10"]);
+ if(c.age>=14)out.push([`${city} Middle School`,"Ages 11–13"]);
+ if(e.stage==="finished"||e.stage==="college"||e.dropped)out.push([`${city} High School`,e.diploma?"Graduated":e.dropped?"Dropped out":"Did not graduate"]);
+ else if(e.diploma)out.push([`${city} High School`,"Equivalency diploma"]);
+ return out}
+function resumeCards(){const c=C(),e=c.ed;let h="";
+ const jobs=[];if(c.job)jobs.push([jobTitle(c.job),`${c.job.emp||"—"} · Age ${c.job.since??"?"}–now`]);
+ (c.jobHist||[]).slice().reverse().forEach(j=>jobs.push([j.t,`${j.emp||"—"} · Age ${j.from}–${j.to}`]));
+ if(c.age>=14||jobs.length)h+=card("Work history",jobs.length?jobs.map(([a,b])=>il(a,b)).join(""):`<div class="muted">No jobs yet.</div>`);
+ const ed=[];
+ if(inSchool()||inCollege()){const col=inCollege(),P=col?PROGRAMS[e.program||"university"]:null;
+  ed.push([col?(e.school||P.name):STAGE[e.stage],col?`Current · ${P.name}${e.major?", "+e.major:""} · ${money(P.tuition)}/yr tuition`:"Current · Free public school"])}
+ e.degrees.slice().reverse().forEach(d=>ed.push([degLabel(d),d.school||"Graduated"]));
+ pastSchools().reverse().forEach(x=>ed.push(x));
+ if(ed.length)h+=card("Education",ed.map(([a,b])=>il(a,b)).join(""));
+ const cr=c.crimeLog||[];
+ if(cr.length||c.record)h+=card("Criminal history",cr.length?cr.slice().reverse().map(x=>il(cap(x.n),`Age ${x.age}${x.res?" · "+x.res:""}`,"var(--coral)")).join(""):il("Offenses",`${c.record}`,"var(--coral)"))+(c.fugitive?il("Status","Fugitive","var(--coral)"):"");
+ return h}
+function schoolInfoScreen(){const c=C(),e=c.ed;
+ if(!inSchool()&&!inCollege())return{title:"School",html:card(null,`<div class="muted">You're not in school right now.</div>`)};
+ const col=inCollege(),P=col?PROGRAMS[e.program||"university"]:null;
+ let d=il("School",col?(e.school||P.name):`${c.born||c.city} ${STAGE[e.stage]}`);
+ if(col)d+=il("Program",P.name)+(e.major?il("Major",e.major):"")+il("Year",`${e.year+1} of ${e.years||4}`)+il("Tuition",money(P.tuition)+"/yr")+il("You earn",P.degName)+(c.loan>0?il("Student loans",money(c.loan),"var(--coral)"):"");
+ else d+=il("Level",STAGE[e.stage])+il("Tuition","Free · public school");
+ return{title:"School",html:card(null,d+statRow("Grades",e.grades)+statRow("Popularity",schoolPop()))+(col?card(null,`<div class="muted" style="font-size:13px">${P.parents?"Parents on good terms may cover some or all of your tuition. ":""}${P.keepJob?"You can keep working while you study.":"Full-time study means leaving full-time work."}</div>`):"")}}
 function meScreen(){const c=C(),h=c.habits;
  const statsCard=card("Stats · tap for the why",["health","mood","smarts","charm","fitness","stress"].map(k=>statRow(STAT_LABEL[k],statVal(k),{a:"why",x:k,inv:k==="stress"})+(ui.why===k?whyList(k):"")).join("")+statRow("Karma",c.karma));
  const lic=[c.license&&"Driver's",c.lic.law&&"Law",c.lic.medical&&"Medical",c.lic.pilot&&"Pilot's"].filter(Boolean);
  const life=card("Life",il("Occupation",occupation())+(c.job?il("Employer",c.job.emp||"—")+il("Salary",money(c.job.salary)+"/yr"):"")+(c.retired&&c.pension?il("Pension",money(c.pension)+"/yr"):"")
    +il("Education",eduSummary())+(lic.length?il("Licenses",lic.join(", ")):"")+il("Relationship",partner()?`${relLabel(partner())}: ${partner().first}`:"Single")+il("Home",homeInfo().name)+il("City",c.city)
    +il("Family background",{poor:"Poor",middle:"Middle class",rich:"Wealthy"}[c.wealth])
-   +(c.record?il("Criminal record",`${c.record} offense${c.record===1?"":"s"}`,"var(--coral)"):"")+(c.fugitive?il("Status","Fugitive","var(--coral)"):""));
+   +"");
  const lifestyle=c.age>=12?card("Lifestyle",il("Diet",DIETS[h.diet].name)+il("Exercise",EXERCISE[h.exercise].name)+il("Sleep",SLEEP[h.sleep].name)+il("Smoking",h.smoke?"Smoker":c.smokeYears?"Quit":"Never",h.smoke?"var(--coral)":null)+il("Drinking",DRINK[h.drink].name,h.drink==="heavy"?"var(--coral)":null)+ghost("go","lifestyle","Change lifestyle ›")):"";
  const ad=Object.entries(c.addict).filter(([,v])=>v>=15);
  const addict=ad.length?card("Addictions",ad.map(([k,v])=>statRow({nicotine:"Nicotine",alcohol:"Alcohol",gambling:"Gambling"}[k],v,{inv:true})).join("")+`<div class="muted" style="font-size:13px">High addiction makes quitting harder and can pull you back in.</div>`):"";
@@ -3730,7 +3761,7 @@ function meScreen(){const c=C(),h=c.habits;
  const skills=sk.length?card("Skills",sk.map(([k,v])=>statRow(HOBBIES[k].name,v)).join("")):"";
  const health=card("Health",c.conds.length?c.conds.map(id=>{const k=CONDS[id];return`<div class="il"><b style="color:${k.h>=5?"var(--coral)":"var(--yellow)"}">${esc(k.name)}</b><span>${k.h?`${MINUS}${k.h*4} health target`:"mood"}</span></div>`}).join("")+`<div class="muted">A doctor can treat some conditions. Lifestyle changes help others.</div>`:`<div class="muted">No health conditions.</div>`);
  return{title:"Me",html:card(null,`<div style="display:flex;gap:14px;align-items:center">${avatar(initials(c.first,c.last),64)}<div><div class="big">${esc(c.first+" "+c.last)}</div><div class="muted">${c.g==="male"?"Male":"Female"} · Age ${c.age}</div><div class="muted">Born in ${esc(c.born||c.city)}</div></div></div>`)
-  +statsCard+personalityCard()+life+lifestyle+health+addict+skills
+  +statsCard+personalityCard()+life+resumeCards()+lifestyle+health+addict+skills
   +(confirmBox("restart","Abandon this life and start over?","Start over")||`<button class="ghost" data-a="ask" data-x="restart">Start a New Life</button>`)}}
 
 // ----- Work -----
@@ -3754,16 +3785,14 @@ function sectorScreen(k){return{title:SECTORS[k].name,html:bySalary(careersIn(k)
 function studyActions(){return li({a:"studyHard",icon:"pencil",title:"Study Harder",sub:"Put in some extra effort",tag:energyTag(15)})}
 function educationScreen(){const c=C(),e=c.ed;let h="";
  if(inSchool()||inCollege()){const col=inCollege(),P=col?PROGRAMS[e.program||"university"]:null;schoolPeople();
-  h+=li({a:"noop",icon:col?(P.icon||"columns"):"school",title:col?(e.school||P.name):STAGE[e.stage],sub:col?`${P.name}${e.major?" · "+e.major:""} · Year ${e.year+1} of ${e.years||4}`:"Grades",bar:e.grades,end:" "})
-   +(col?card(null,il("Tuition",money(P.tuition)+"/yr")):"")+sec("Activities")
+  h+=li({a:"go",x:"schoolinfo",nav:true,icon:col?(P.icon||"columns"):"school",title:col?(e.school||P.name):STAGE[e.stage],sub:col?`${P.name}${e.major?" · "+e.major:""} · Year ${e.year+1} of ${e.years||4}`:"Grades",bar:e.grades})
+   +sec("Activities")
    +li({a:"go",x:"classmates",nav:true,key:"edu:class",icon:"people",title:"Class",sub:"Popularity",bar:schoolPop()})
    +(inSchool()&&c.age<16?li({a:"noop",icon:"x",title:"Drop Out",sub:"Locked · you must be 16",off:true}):(confirmBox("dropout","Drop out of school?","Drop out")||li({a:"ask",x:"dropout",icon:"x",title:"Drop Out",sub:col?"Drop out of university":"Leave school without a diploma",tint:"m"})))
    +li({a:"go",x:"faculty",nav:true,key:"edu:faculty",icon:"cap",title:"Faculty",sub:col?"Dean and professors":"Principal and teachers"})
    +li({a:"skip",icon:"exit",title:"Skip School",sub:"Skip class and do something else",tint:"y"})
    +studyActions()}
- const cred=[...e.degrees.map(degLabel)];if(e.diploma)cred.unshift("High school diploma");
- h+=card("Your education",cred.length?cred.map(x=>`<div>${esc(x)}</div>`).join(""):`<div class="muted">${c.age<5?"Not in school yet.":"No diplomas or degrees yet."}</div>`)
-  +(c.loan>0?card("Student loans",il("Balance",money(c.loan),"var(--coral)")+ghost("go","finances","Manage in Finances ›")):"");
+ h+=(c.loan>0?card("Student loans",il("Balance",money(c.loan),"var(--coral)")+ghost("go","finances","Manage in Finances ›")):"");
  if(c.age>=18&&!e.diploma&&!inSchool())h+=li({a:"exam",icon:"doc",title:"Equivalency Exam",sub:"Earn a high school diploma · $200",tag:energyTag(15)});
  if(!inSchool()&&!inCollege()){
   if(c.age<17||e.stage!=="finished"&&!e.diploma&&c.age<18)h+=card(null,`<div class="muted">College and other programs open up after high school.</div>`);
@@ -3911,7 +3940,7 @@ function personScreen(id){const p=person(id),c=C();
   h+=li({a:"interact",x:k,icon:ic,title:t,sub:s,tag:k==="spend"?energyTag(10):k==="play"?energyTag(5):null,tint:k==="argue"?"y":""})}
  return{title:p.first,html:h}}
 
-const SCREENS={me:meScreen,work:workScreen,assets:assetsScreen,people:peopleScreen,activities:activitiesScreen,
+const SCREENS={schoolinfo:schoolInfoScreen,me:meScreen,work:workScreen,assets:assetsScreen,people:peopleScreen,activities:activitiesScreen,
  jobs:jobsScreen,sector:sectorScreen,education:educationScreen,program:programScreen,finances:financesScreen,investments:investmentsScreen,properties:propertiesScreen,
  vehicle:vehicleScreen,buycar:buycarScreen,belongings:belongingsScreen,licenses:licensesScreen,group:groupScreen,lifestyle:lifestyleScreen,crime:crimeScreen,relocate:relocateScreen,
  anything:anythingScreen,person:personScreen,petshop:petShopScreen};
@@ -4150,7 +4179,7 @@ function listingSub(X,L){const p=money(L.price);
 function storeScreen(sid){const X=STORES[sid];if(!X)return{title:"Store",html:""};const c=C(),stop=storeStop(X);
  let h=stop?card(null,`<div style="color:var(--yellow);font-weight:700">${esc(stop)}</div><div class="muted" style="font-size:13px">You can still browse.</div>`):"";
  const L=stock(sid);h+=L.length?L.map(x=>li({a:"shop",x:sid+"|"+x.id,nav:true,icon:X.icon,art:listArt(X,x)||STORE_ART[sid],title:x.name+(x.addr?` (${x.addr})`:""),sub:listingSub(X,x)})).join(""):card(null,`<div class="muted">Everything here sold out. New stock arrives next year.</div>`);
- return{title:X.name,html:h+pageNote("Inventory changes every year.")}}
+ return{title:X.name,html:h}}
 function listingScreen(arg){const[sid,lid]=split(arg),X=STORES[sid],L=X&&findL(sid,lid),c=C();
  if(!L)return{title:"Sold",html:card(null,`<div class="hero">${artImg("sign_sold")}</div><div class="muted" style="text-align:center">That one just sold.</div>`)};
  const stop=storeStop(X);let d="";
@@ -4181,7 +4210,7 @@ function propertiesScreen(){const c=C(),hi=homeInfo(),own=hi.kind==="own";
  return{title:"Properties",html:h}}
 // ----- Vehicles -----
 function buycarScreen(){const c=C();if(c.age<driveAge())return{title:"Cars",html:card(null,`<div class="muted">You must be ${driveAge()} to drive in ${c.country}.</div>`)};
- return{title:"Cars",html:(!c.license?card(null,`<div class="muted">You need a driver's license first.</div>`)+li({a:"go",x:"licenses",nav:true,icon:"id",title:"Licenses"}):"")+storesIn("Car Dealers").map(([id,X])=>li({a:"go",x:"store|"+id,nav:true,icon:X.icon,art:STORE_ART[id],title:X.name,sub:X.sub})).join("")}}
+ return{title:"Cars",html:storesIn("Car Dealers").map(([id,X])=>li({a:"go",x:"store|"+id,nav:true,icon:X.icon,art:STORE_ART[id],title:X.name,sub:X.sub})).join("")}}
 function garageScreen(i){const c=C(),g=c.garage[+i];if(!g)return{title:"Garage",html:card(null,`<div class="muted">It's gone.</div>`)};
  return{title:g.name,html:`<div class="hero">${artImg(rideArt(g.kind,g.name,g.cls))}</div>`+card(null,il("Type",g.cls||cap(g.kind))+il("Value",money(g.value))+il("Yearly upkeep",money(Math.round(g.value*g.up+g.fix)))+statRow("Condition",g.cond))
   +li({a:"usegar",x:i,icon:g.kind==="boat"?"vehicle":"plane",title:g.kind==="boat"?"Take It Out":"Take It Up",sub:"Relax and unwind",tag:energyTag(10)})+li({a:"sellgar",x:i,icon:"coin",title:"Sell",sub:`You'd get ${money(g.value)}`,tint:"y"})}}
@@ -4199,7 +4228,7 @@ function vehiclesBlock(){const c=C();let h=sec("Vehicles");const cars=allCars();
  const boats=c.garage.map((g,i)=>[g,i]).filter(([g])=>isBoat(g)),air=c.garage.map((g,i)=>[g,i]).filter(([g])=>isAir(g));
  if(boats.length>=2){const t=boats.map(x=>x[0]);h+=li({a:"go",x:"dock",nav:true,icon:"vehicle",art:rideArt("boat",t.sort((x,y)=>y.value-x.value)[0].name,t[0].cls),title:"Dock",sub:`${boats.length} boats · ${moneyShort(sumV(boats.map(x=>x[0])))}`})}else boats.forEach(([g,i])=>h+=row(g,i));
  if(air.length>=2){const t=air.map(x=>x[0]).sort((x,y)=>y.value-x.value)[0];h+=li({a:"go",x:"hangar",nav:true,icon:"plane",art:rideArt(t.kind,t.name,t.cls),title:"Hangar",sub:`${air.length} aircraft · ${moneyShort(sumV(air.map(x=>x[0])))}`})}else air.forEach(([g,i])=>h+=row(g,i));
- if(!c.car||c.age>=driveAge()&&c.license)h+=li({a:"go",x:"buycar",key:"s:buycar",nav:true,icon:"car",title:c.car?"Buy another car":c.age<driveAge()?"No vehicle":"Buy a car",sub:c.age<driveAge()?"You must be "+driveAge():c.license?"Browse dealers":"You'll need a license first",off:c.age<driveAge()});
+ if(!c.car||c.age>=driveAge())h+=li({a:"go",x:"buycar",key:"s:buycar",nav:true,icon:"car",title:c.car?"Buy another car":c.age<driveAge()?"No vehicle":"Buy a car",sub:c.age<driveAge()?"You must be "+driveAge():"Browse dealers",off:c.age<driveAge()});
  return h}
 function fleetCarsScreen(){const c=C(),cars=allCars();
  if(!cars.length)return{title:"Garage",html:card(null,`<div class="muted">You don't own a car.</div>`)+li({a:"go",x:"buycar",key:"s:buycar",nav:true,icon:"car",title:"Buy a car"})};

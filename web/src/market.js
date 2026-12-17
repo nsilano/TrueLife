@@ -53,7 +53,7 @@ function stock(id){if(!S.market||S.market.yr!==C().age)S.market={yr:C().age,L:{}
  if(!S.market.L[id])S.market.L[id]=makeStock(id);return S.market.L[id]}
 const findL=(sid,lid)=>stock(sid).find(x=>x.id===lid);
 function storeStop(X){const c=C();if(c.prison)return"You can't shop from prison.";if(c.age<X.min)return X.kind==="car"?"You must be 16 to buy a car.":c.age<18&&X.min>=18?"You must be 18 to shop here.":"You're too young to shop here.";
- if(X.kind==="car"&&!c.license)return"You need a driver's license before you can buy a car.";return null}
+ return null}
 function loanTerms(price){const c=C(),down=Math.round(price*.2),loan=price-down,pay=Math.round(loan*.0726);
  const income=(c.job?c.job.salary:0)+(ppl("spouse")[0]?.income||0)*.5+(c.props||[]).reduce((s,p)=>s+rentOf(p),0);
  return{down,loan,pay,need:Math.round(pay*2.5),income}}
@@ -108,7 +108,7 @@ const CAR_COLORS=["White","Black","Silver","Gray","Red","Blue","Green","Yellow",
 const idSum=s=>[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0);
 const racingClass=m=>m<=1?"D":m<=4?"C":m===5?"B":m===6?"A":"S";
 function purchaseInfo(sid,lid){const X=STORES[sid],L=X&&findL(sid,lid),c=C();if(!L)return null;
- const o={sid,lid,icon:X.icon,art:listArt(X,L)||STORE_ART[sid],title:L.name,cat:"Item",desc:"",rows:[["Price",money(L.price)]],buttons:[["Buy it","cash"]],note:storeStop(X)||""};
+ const o={sid,lid,icon:X.icon,art:listArt(X,L)||STORE_ART[sid],title:L.name,cat:"Item",desc:"",rows:[["Price",money(L.price)]],buttons:[["Buy it","cash"]],note:storeStop(X)||(X.kind==="car"&&!c.license?"Careful: you don't have a driver's license. If you get pulled over, you could be arrested.":"")};
  const R=(l,v)=>o.rows.push([l,v]);
  if(X.kind==="car"){const used=L.age>0;o.cat="Car";o.desc=`Buy this ${used?L.age+"-year old":"brand new"} ${L.name} today!`;
   R("Status",used?"Used":"New");R("Color",CAR_COLORS[idSum(lid)%CAR_COLORS.length]);R("Type",L.body||"Car");R("Racing Class",racingClass(L.mood||0));

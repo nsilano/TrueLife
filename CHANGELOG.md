@@ -4,6 +4,19 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Pets: six places to get one, listings, and a Pets section in Relationships (web + Swift)
 
+### Added (resume, school info, criminal history)
+- **Resume on the Me screen** (web + Swift): Work history (current job plus every past job with employer and ages), Education (current school with tuition, degrees with school, previous schools, high school status) and Criminal history (each offense with age and outcome: fined, probation, dismissed, years in prison). Past jobs and crimes are now stored (`jobHist`, `crimeLog`; old saves just start empty).
+- **School information screen**: the current school row in the Education tab is now tappable and opens the school's details (program, major, year, tuition, degree you earn, student loans, grades, popularity).
+- Buying a car without a license is allowed. The buy popup warns that being pulled over without a license could get you arrested, and driving unlicensed has a risk of arrest and a court case.
+
+### Changed
+- Education tab no longer shows the tuition card or the "Your education" list (moved to the resume).
+- Removed the "Inventory changes every year" note from shops and the license note and Licenses row from the Cars page (Licenses stays under Assets).
+- Removed the old one-line "Criminal record" entry from Life (now in Criminal history).
+
+### Fixed
+- "Relationship"/"Satisfaction" labels overlapped their bars on classmate and tenant screens; long labels now get a wider column (web + Swift).
+
 ### Added
 - **Pets menu** now matches the reference screenshots: Animal Shelter, Cat Breeders, Dog Breeders, Exotic Pet Dealer, Horse Ranch and Pet Store. Horse Ranch and Exotic Pet Dealer are locked under 18 (shown as locked, not hidden).
 - **Listings**: each venue has a fresh stock every birthday. Cat and dog breeders list breeds first (10 cats, 12 dogs each year), then 2–4 animals of that breed. Shelter animals are cheap, the store sells small pets plus puppies and kittens, the ranch sells horses, and the dealer has one exotic animal a year (tiger, lion, monkey, python, fennec fox and more).

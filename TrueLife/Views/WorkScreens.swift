@@ -102,8 +102,10 @@ struct ProgramsScreen: View {
             if g.isEnrolled {
                 let c = store.c, col = c.ed.stage == "college", P = g.T("PROGRAMS")[c.ed.program ?? "university"]
                 let _ = g.schoolPeople()
-                Row(icon: col ? (P["icon"].stringOpt ?? "columns") : "school", title: col ? (c.ed.school ?? P["name"].string) : (Game.stage[c.ed.stage] ?? "School"),
-                    sub: col ? "\(P["name"].string)\(c.ed.major.map { " · \($0)" } ?? "") · Year \(c.ed.year + 1) of \(c.ed.years)" : "Grades", bar: c.ed.grades)
+                NavigationLink(value: Route.schoolinfo) {
+                    Row(icon: col ? (P["icon"].stringOpt ?? "columns") : "school", title: col ? (c.ed.school ?? P["name"].string) : (Game.stage[c.ed.stage] ?? "School"),
+                        sub: col ? "\(P["name"].string)\(c.ed.major.map { " · \($0)" } ?? "") · Year \(c.ed.year + 1) of \(c.ed.years)" : "Grades", bar: c.ed.grades, nav: true)
+                }.buttonStyle(.plain)
                 SectionTitle("Activities")
                 NavigationLink(value: Route.classmates) { Row(icon: "people", key: "edu:class", title: "Class", sub: "Popularity", bar: g.schoolPopularity, nav: true) }.buttonStyle(.plain)
                 if !col && c.age < 16 { Row(icon: "x", title: "Drop Out", sub: "Locked · you must be 16", off: true) }
@@ -201,6 +203,28 @@ struct FastScreen: View {
 }
 
 // MARK: - School people
+
+struct SchoolInfoScreen: View {
+    @Environment(GameStore.self) private var store
+    var body: some View {
+        let _ = store.rev
+        let g = store.game, c = store.c, col = c.ed.stage == "college", P = g.T("PROGRAMS")[c.ed.program ?? "university"]
+        Page(title: "School") {
+            if !g.isEnrolled { Note("You're not in school right now.") } else {
+                Row(icon: col ? (P["icon"].stringOpt ?? "columns") : "school", title: col ? (c.ed.school ?? P["name"].string) : "\(c.born) \(Game.stage[c.ed.stage] ?? "School")", sub: col ? P["name"].string : "Public school")
+                if col {
+                    if let m = c.ed.major { Row(icon: "pencil", title: "Major", sub: m) }
+                    Row(icon: "pencil", title: "Year", sub: "\(c.ed.year + 1) of \(c.ed.years)")
+                    Row(icon: "coin", title: "Tuition", sub: "\(Fmt.money(P["tuition"].int))/yr")
+                    Row(icon: "cap", title: "You earn", sub: P["degName"].string)
+                    if c.loan > 0 { Row(icon: "wallet", title: "Student loans", sub: Fmt.money(c.loan), warn: true) }
+                } else { Row(icon: "coin", title: "Tuition", sub: "Free · public school") }
+                StatBarRow(label: "Grades", value: c.ed.grades)
+                StatBarRow(label: "Popularity", value: g.schoolPopularity)
+            }
+        }
+    }
+}
 
 struct SchoolPeopleScreen: View {
     @Environment(GameStore.self) private var store

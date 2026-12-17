@@ -86,7 +86,7 @@ extension Game {
         let P = T("PROGRAMS")[c.ed.program ?? "university"]
         let field = P["field"].stringOpt ?? c.ed.major ?? "General Studies"
         let deg = P["degree"].string
-        c.ed.degrees.append(Degree(id: deg, name: P["degName"].string, field: field, level: P["level"].int))
+        c.ed.degrees.append(Degree(id: deg, name: P["degName"].string, field: field, level: P["level"].int, school: c.ed.school))
         c.ed.degree = field; c.ed.stage = "finished"; c.ed.program = nil
         add("mood", 10); c.glow += 5
         let degLine = "\(degText(deg))\(["associate", "bachelor", "master"].contains(deg) ? " in " + field : "")"
@@ -135,11 +135,11 @@ extension Game {
                 if low == 1 { add("stress", 8); add("mood", -6); j.perf = clamp(j.perf + 8); c.job = j; write("Your commanding officer gave you extra duty for poor performance.", "Stress up · " + MINUS + "6 Mood") }
                 else if low == 2 { j.salary = j.salary * 92 / 100; c.job = j; add("mood", -8); write("You were disciplined and lost part of your pay. You now earn \(Fmt.money(j.salary)) a year.", MINUS + "8 Mood") }
                 else if j.level > 0 { j.level -= 1; j.salary = Int(Double(j.salary) / j.mult); j.low = 1; c.job = j; add("mood", -12); write("You were demoted to \(jobTitle(j)) for repeated poor performance.", MINUS + "12 Mood") }
-                else { c.job = nil; add("mood", -15); write("Your contract was ended with an administrative discharge for poor performance.", MINUS + "15 Mood"); return }
+                else { endJob(); add("mood", -15); write("Your contract was ended with an administrative discharge for poor performance.", MINUS + "15 Mood"); return }
             } else if low == 1 && j.perf >= 15 {
                 c.job = j; add("stress", 6); write("Your boss gave you a written warning about your performance. Improve or risk losing your job as \(jobTitle(j).lowercased()).", "Stress up")
             } else if ch(min(0.85, 0.12 + Double(35 - j.perf) / 50 + 0.2 * Double(low - 1))) {
-                c.job = nil; add("mood", -12); write("You were fired from your job as \(jobTitle(j).lowercased()) for poor performance.", MINUS + "12 Mood"); return
+                endJob(); add("mood", -12); write("You were fired from your job as \(jobTitle(j).lowercased()) for poor performance.", MINUS + "12 Mood"); return
             } else { c.job = j; write("Your boss is watching your performance closely. Your job is on the line.") }
         } else { j.low = 0; c.job = j }
         if j.perf >= 75 && j.yal >= 2 && canPromote(j) && ch(min(0.9, j.promo * (j.perf >= 90 ? 1.4 : 1))) {
@@ -456,7 +456,7 @@ extension Game {
     func sendToPrison(_ years: Int, _ crime: String) {
         if years <= 0 { write("You got probation instead of prison time."); return }
         c.prison = Prison(total: years, left: years, served: 0, crime: crime, behave: 50); c.fugitive = false
-        if let j = c.job { write("You lost your job as \(jobTitle(j).lowercased())."); c.job = nil }
+        if let j = c.job { write("You lost your job as \(jobTitle(j).lowercased())."); endJob() }
         if inSchool || inCollege { c.ed.stage = "finished"; c.ed.dropped = true }
         if homeKind == "rent" { c.home = Home.simple("parents") }
         write("You were sentenced to \(years) year\(years > 1 ? "s" : "") in prison for \(crime).")
