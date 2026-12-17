@@ -173,7 +173,7 @@ function meScreen(){const c=C(),h=c.habits;
  const skills=sk.length?card("Skills",sk.map(([k,v])=>statRow(HOBBIES[k].name,v)).join("")):"";
  const health=card("Health",c.conds.length?c.conds.map(id=>{const k=CONDS[id];return`<div class="il"><b style="color:${k.h>=5?"var(--coral)":"var(--yellow)"}">${esc(k.name)}</b><span>${k.h?`${MINUS}${k.h*4} health target`:"mood"}</span></div>`}).join("")+`<div class="muted">A doctor can treat some conditions. Lifestyle changes help others.</div>`:`<div class="muted">No health conditions.</div>`);
  return{title:"Me",html:card(null,`<div style="display:flex;gap:14px;align-items:center">${avatar(initials(c.first,c.last),64)}<div><div class="big">${esc(c.first+" "+c.last)}</div><div class="muted">${c.g==="male"?"Male":"Female"} · Age ${c.age}</div><div class="muted">Born in ${esc(c.born||c.city)}</div></div></div>`)
-  +statsCard+life+lifestyle+health+addict+skills
+  +statsCard+personalityCard()+life+lifestyle+health+addict+skills
   +(confirmBox("restart","Abandon this life and start over?","Start over")||`<button class="ghost" data-a="ask" data-x="restart">Start a New Life</button>`)}}
 
 // ----- Work -----
@@ -289,6 +289,8 @@ function activitiesScreen(){const c=C();
  const rest=ui.favEdit?items:items.filter(i=>!S.fav.includes(i.key));
  if(rest.length)h+=sec(favs.length?"More":"All")+rest.slice().sort((a,b)=>a.t.localeCompare(b.t)).map(activityRow).join("");
  return{title:"Activities",html:h,right}}
+function personalityCard(){const c=C();if(c.age<3)return"";const bits=Object.keys(TRAITS).map(k=>{const v=trait(k);return statRow(TRAITS[k],v,{inv:k==="temper"})}).join("");const words=Object.keys(TRAITS).map(k=>traitWord(k,trait(k))).join(" · ");
+ return card("Personality",bits+`<div class="muted" style="font-size:14px;margin-top:6px"><b>${esc(words)}</b></div><div class="muted" style="font-size:13px">Shaped by how you react to what life throws at you. It follows you for good.</div>`)}
 function groupScreen(id){const c=C(),G=GRPS[id];if(!G)return{title:"Activities",html:""};let h="";ui._ph=0;
  for(const A of ACTS.filter(a=>a.grp===id)){
   if(A.link){if(c.age>=A.min)h+=li({a:"go",x:"group|"+A.link,nav:true,key:"g:"+A.link,icon:A.icon,title:A.t(c.age),sub:A.s(c.age)});continue}

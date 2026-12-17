@@ -463,6 +463,26 @@ final class CoreTests: XCTestCase {
         XCTAssertNil(g.s.fight); XCTAssertTrue(g.c.alive)
     }
 
+    func testChildhoodChoicesShapePersonality() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        g.c.age = 4; g.s.pending = nil
+        guard let e = g.events.first(where: { $0.id == "c_shots" }) else { return XCTFail("no c_shots event") }
+        XCTAssertEqual(e.choices?.count, 5)
+        g.present(e)
+        XCTAssertEqual(g.s.pending?.choices.count, 5)
+        g.choose(3) // bite the doctor
+        XCTAssertLessThan(g.trait("calm"), 50); XCTAssertGreaterThan(g.trait("temper"), 50)
+        XCTAssertEqual(g.c.mem?["bit_doctor"], true)
+        g.c.age = 30; g.s.pending = nil
+        let flu = g.events.first { $0.id == "a_doctor_bite_story" }!
+        XCTAssertTrue(g.eligible(flu))
+        let tempE = g.events.first { $0.id == "a_temper_flare" }!
+        XCTAssertFalse(g.eligible(tempE))
+        g.c.traits?["temper"] = 80
+        XCTAssertTrue(g.eligible(tempE))
+    }
+
     func testOwningSeveralCars() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil)

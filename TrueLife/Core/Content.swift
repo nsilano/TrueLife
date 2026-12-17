@@ -25,6 +25,10 @@ public struct Requirements: Codable, Equatable {
     public var maxMoney: Int?
     public var hasCondition: String?
     public var lacksCondition: String?
+    public var minTraits: [String: Int]?
+    public var maxTraits: [String: Int]?
+    public var mem: String?
+    public var noMem: String?
 }
 
 public struct BuyHome: Codable, Equatable { public var type: String; public var down: Int }
@@ -57,6 +61,8 @@ public struct Effects: Codable, Equatable {
     public var addPet: String?
     public var petDies: Bool?
     public var death: String?
+    public var traits: [String: Int]?
+    public var mem: String?
 }
 
 public struct EventChoice: Codable, Equatable {

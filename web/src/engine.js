@@ -76,7 +76,14 @@ function eduSummary(){const e=C().ed;
 const STAGE={none:"Not in school",elementary:"Elementary School",middle:"Middle School",high:"High School",college:"College",finished:"Done with school"};
 
 function write(text,detail,age){const a=age??C().age;let y=S.log[S.log.length-1];if(!y||y.age!==a){y={age:a,e:[]};S.log.push(y)}y.e.push(detail?[text,detail]:[text])}
+// ----- Personality: traits shaped by how you react in prompts, and memories that echo later -----
+const TRAITS={calm:"Calm",temper:"Temper",bravery:"Bravery",kindness:"Kindness",honesty:"Honesty"};
+const TRAIT_WORDS={calm:["Hot-wired","Jumpy","Steady","Calm","Zen"],temper:["Placid","Easygoing","Average","Short fuse","Explosive"],bravery:["Timid","Cautious","Average","Bold","Fearless"],kindness:["Selfish","Reserved","Average","Kind","Generous"],honesty:["Fibber","Bends the truth","Average","Honest","Painfully honest"]};
+const trait=k=>((C().traits||{})[k])??50;
+const traitWord=(k,v)=>TRAIT_WORDS[k][v<25?0:v<45?1:v<=55?2:v<75?3:4];
+function addTrait(k,v){const c=C();if(!TRAITS[k])return;const t=c.traits||(c.traits={});t[k]=clamp((t[k]??50)+v)}
 function diff(a,b){const out=[];
+ for(const k in TRAITS){const d=((b.traits||{})[k]??50)-((a.traits||{})[k]??50);if(d)out.push(signed(d)+" "+TRAITS[k])}
  for(const k of STATS){const d=b.st[k]-a.st[k];if(d)out.push(signed(d)+" "+cap(k))}
  if(b.fit!==a.fit)out.push(signed(b.fit-a.fit)+" Fitness");
  if(b.stress!==a.stress)out.push(signed(b.stress-a.stress)+" Stress");
@@ -221,6 +228,7 @@ function factors(){
  if(c.stress>40)mo.push(["Stress",-Math.round((c.stress-40)/4)]);
  if(c.prison)mo.push(["Prison",-20]);
  if(c.karma>=75)mo.push(["Good deeds",3]);
+ if(trait("calm")>=65)mo.push(["Calm nature",2]);if(trait("temper")>=70)mo.push(["Short temper",-2]);
  if(c.glow)mo.push(["Recent good times",c.glow]);
  F.mood=mo;
  // Charm
@@ -540,6 +548,8 @@ function meets(r){if(!r)return true;const c=C();
  for(const k in r.minStats||{})if(val(k)<r.minStats[k])return false;
  for(const k in r.maxStats||{})if(val(k)>r.maxStats[k])return false;
  if(r.gender&&r.gender!==c.g)return false;
+ for(const k in r.minTraits||{})if(trait(k)<r.minTraits[k])return false;for(const k in r.maxTraits||{})if(trait(k)>r.maxTraits[k])return false;
+ if(r.mem&&!(c.mem&&c.mem[r.mem]))return false;if(r.noMem&&c.mem&&c.mem[r.noMem])return false;
  const B=(v,x)=>v==null||v===x;
  if(!B(r.hasJob,!!c.job)||!B(r.inSchool,inSchool())||!B(r.inCollege,inCollege())||!B(r.hasPartner,!!partner()))return false;
  if(!B(r.married,partner()?.rel==="spouse")||!B(r.hasDegree,!!c.ed.degree)||!B(r.retired,c.retired)||!B(r.hasRecord,c.record>0))return false;
@@ -575,11 +585,12 @@ function choose(i){const p=S.pending;if(!p)return;S.pending=null;
  if(p.kind==="meet")return resolveMeet(p,i);
  const e=EVENTS.find(x=>x.id===p.id);
  if(!e||!e.choices[i]||!p.choices[i].ok)return;
- const x=e.choices[i];if(x.fight){startFight(x.fight);return}
+ const x=e.choices[i];if(x.fight){startFight(x.fight);for(const k in x.effects?.traits||{})addTrait(k,x.effects.traits[k]);return}
  const worked=ch(x.chance??1),fx=worked?x.effects:x.failEffects,text=worked?x.result:(x.failResult||x.result);
  const before=clone(C());if(fx)apply(fx,p.ids);write(render(text,p.words),diff(before,C()));if(fx?.death)die(fx.death)}
 function apply(fx,ids){const c=C();
  for(const k in fx.stats||{})add(k,fx.stats[k]);
+ for(const k in fx.traits||{})addTrait(k,fx.traits[k]);if(fx.mem){const c2=C();(c2.mem||(c2.mem={}))[fx.mem]=true}
  if(fx.stress)add("stress",fx.stress);if(fx.fitness)add("fitness",fx.fitness);if(fx.karma)add("karma",fx.karma);
  if(fx.money)c.money+=fx.money;
  for(const t in fx.relationship||{})for(const id of targets(t,ids))closer(id,fx.relationship[t]);

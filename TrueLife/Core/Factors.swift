@@ -102,6 +102,8 @@ extension Game {
         if c.stress > 40 { mo.append(("Stress", -rr(Double(c.stress - 40) / 4))) }
         if c.prison != nil { mo.append(("Prison", -20)) }
         if c.karma >= 75 { mo.append(("Good deeds", 3)) }
+        if trait("calm") >= 65 { mo.append(("Calm nature", 2)) }
+        if trait("temper") >= 70 { mo.append(("Short temper", -2)) }
         if c.glow != 0 { mo.append(("Recent good times", c.glow)) }
         F["mood"] = mo
 

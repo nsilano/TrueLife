@@ -196,6 +196,7 @@ public final class Game {
 
     func diff(_ a: Character, _ b: Character) -> String? {
         var out: [String] = []
+        for (k, _) in Game.traitNames { let d = (b.traits?[k] ?? 50) - (a.traits?[k] ?? 50); if d != 0 { out.append(Fmt.signed(d) + " " + (Game.traitNames.first { $0.0 == k }?.1 ?? k)) } }
         for k in ["health", "mood", "smarts", "charm", "energy"] {
             let d = b.st[k] - a.st[k]; if d != 0 { out.append(Fmt.signed(d) + " " + Fmt.cap(k)) }
         }

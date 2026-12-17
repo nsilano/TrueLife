@@ -364,7 +364,7 @@
   {
    "id": "l_pet_sick",
    "text": "{pet} got sick and the vet says surgery costs $1,500.",
-   "minAge": 5,
+   "minAge": 18,
    "maxAge": 99,
    "requires": {
     "hasPet": true
@@ -2141,6 +2141,207 @@
    ],
    "title": "Old Friend Message",
    "cat": "Friends"
+  },
+  {
+   "id": "a_flu_shot",
+   "text": "A nurse is offering flu shots at work. Your childhood fear of needles comes rushing back.",
+   "minAge": 18,
+   "maxAge": 70,
+   "cooldown": 5,
+   "choices": [
+    {
+     "text": "Stay calm and take it",
+     "result": "You breathed slowly and finished it in two seconds.",
+     "effects": {
+      "stats": {
+       "mood": 2,
+       "health": 1
+      },
+      "traits": {
+       "calm": 3,
+       "bravery": 3
+      }
+     }
+    },
+    {
+     "text": "Make a fuss",
+     "result": "You made such a fuss everyone in the office looked over.",
+     "effects": {
+      "stats": {
+       "mood": -3
+      },
+      "traits": {
+       "calm": -2
+      }
+     }
+    },
+    {
+     "text": "Skip it",
+     "result": "You skipped it and caught the flu a month later.",
+     "effects": {
+      "stats": {
+       "mood": -1,
+       "health": -3
+      }
+     }
+    }
+   ],
+   "title": "Flu Shot",
+   "cat": "Health",
+   "requires": {
+    "mem": "needle_fit"
+   }
+  },
+  {
+   "id": "a_doctor_bite_story",
+   "text": "At a family dinner, someone brings up the time you bit the doctor when you were little.",
+   "minAge": 18,
+   "maxAge": 60,
+   "cooldown": 12,
+   "choices": [
+    {
+     "text": "Laugh along",
+     "result": "You laughed so hard you almost cried. Family stories are the best.",
+     "effects": {
+      "stats": {
+       "mood": 6
+      },
+      "relationship": {
+       "parents": 2
+      },
+      "traits": {
+       "calm": 2
+      }
+     }
+    },
+    {
+     "text": "Get embarrassed",
+     "result": "You turned red and begged them to stop.",
+     "effects": {
+      "stats": {
+       "mood": -3
+      },
+      "traits": {
+       "calm": -1
+      }
+     }
+    }
+   ],
+   "title": "The Doctor Story",
+   "cat": "Family",
+   "requires": {
+    "mem": "bit_doctor"
+   },
+   "weight": 1.5
+  },
+  {
+   "id": "a_temper_flare",
+   "text": "Someone cuts in front of you in line and your temper starts to boil.",
+   "minAge": 18,
+   "maxAge": 60,
+   "cooldown": 5,
+   "choices": [
+    {
+     "text": "Take a breath",
+     "result": "You counted to ten and let it go.",
+     "effects": {
+      "stats": {
+       "mood": 2
+      },
+      "traits": {
+       "calm": 4,
+       "temper": -3
+      }
+     }
+    },
+    {
+     "text": "Snap at them",
+     "result": "You raised your voice. People stared and the person apologized, a little scared.",
+     "effects": {
+      "stats": {
+       "mood": -3
+      },
+      "karma": -1,
+      "traits": {
+       "temper": 3,
+       "calm": -2
+      }
+     }
+    },
+    {
+     "text": "Walk away",
+     "result": "You walked off and stewed for the rest of the day.",
+     "effects": {
+      "stats": {
+       "mood": -2
+      },
+      "stress": 3
+     }
+    }
+   ],
+   "title": "Short Fuse",
+   "cat": "Life",
+   "requires": {
+    "minTraits": {
+     "temper": 65
+    }
+   },
+   "weight": 1.6
+  },
+  {
+   "id": "a_nerves_interview",
+   "text": "You're nervous about a big conversation and your hands start shaking.",
+   "minAge": 18,
+   "maxAge": 60,
+   "cooldown": 6,
+   "choices": [
+    {
+     "text": "Push through",
+     "result": "You walked in and did it anyway. It went fine.",
+     "effects": {
+      "stats": {
+       "mood": 4
+      },
+      "traits": {
+       "bravery": 4,
+       "calm": 2
+      }
+     }
+    },
+    {
+     "text": "Rehearse in the mirror",
+     "result": "You practiced until it felt natural.",
+     "effects": {
+      "stats": {
+       "mood": 2,
+       "smarts": 1
+      },
+      "traits": {
+       "calm": 3
+      }
+     }
+    },
+    {
+     "text": "Back out",
+     "result": "You called and cancelled. The relief didn't last.",
+     "effects": {
+      "stats": {
+       "mood": -4
+      },
+      "traits": {
+       "bravery": -4
+      }
+     }
+    }
+   ],
+   "title": "Nerves",
+   "cat": "Life",
+   "requires": {
+    "maxTraits": {
+     "bravery": 40
+    }
+   },
+   "weight": 1.6
   }
  ]
 }

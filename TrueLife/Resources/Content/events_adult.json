@@ -1512,6 +1512,152 @@
    },
    "title": "Wrong Number",
    "cat": "Life"
+  },
+  {
+   "id": "a_calm_head",
+   "text": "Your calm approach defused a tense meeting before it exploded.",
+   "minAge": 20,
+   "maxAge": 65,
+   "effects": {
+    "stats": {
+     "mood": 4
+    },
+    "performance": 4
+   },
+   "title": "Cool Head",
+   "cat": "Work",
+   "requires": {
+    "hasJob": true,
+    "minTraits": {
+     "calm": 65
+    }
+   },
+   "weight": 1.6
+  },
+  {
+   "id": "a_brave_stand",
+   "text": "You spoke up when no one else would. People remembered it.",
+   "minAge": 18,
+   "maxAge": 70,
+   "effects": {
+    "stats": {
+     "mood": 4
+    },
+    "karma": 2
+   },
+   "title": "Speaking Up",
+   "cat": "Life",
+   "requires": {
+    "minTraits": {
+     "bravery": 65
+    }
+   },
+   "weight": 1.6
+  },
+  {
+   "id": "a_shy_call",
+   "text": "You put off an awkward phone call for days and it hung over your head.",
+   "minAge": 18,
+   "maxAge": 70,
+   "effects": {
+    "stats": {
+     "mood": -3
+    },
+    "stress": 4
+   },
+   "title": "Dreaded Call",
+   "cat": "Life",
+   "requires": {
+    "maxTraits": {
+     "bravery": 35
+    }
+   },
+   "weight": 1.6
+  },
+  {
+   "id": "a_kind_rep",
+   "text": "Everyone around you describes you as 'the kind one.' It shows.",
+   "minAge": 18,
+   "maxAge": 80,
+   "effects": {
+    "stats": {
+     "mood": 4,
+     "charm": 2
+    }
+   },
+   "title": "Known for Kindness",
+   "cat": "Friends",
+   "requires": {
+    "minTraits": {
+     "kindness": 65
+    }
+   },
+   "weight": 1.6
+  },
+  {
+   "id": "a_selfish_call",
+   "text": "A friend said you only call when you need something. It stung.",
+   "minAge": 18,
+   "maxAge": 70,
+   "effects": {
+    "stats": {
+     "mood": -4
+    },
+    "relationship": {
+     "friend": -3
+    }
+   },
+   "title": "Fair Point",
+   "cat": "Friends",
+   "requires": {
+    "maxTraits": {
+     "kindness": 30
+    }
+   },
+   "weight": 1.6
+  },
+  {
+   "id": "a_honest_boss",
+   "text": "Your boss trusts you with the important stuff because you've always been straight with them.",
+   "minAge": 20,
+   "maxAge": 65,
+   "effects": {
+    "stats": {
+     "mood": 3
+    },
+    "performance": 3
+   },
+   "title": "Straight Shooter",
+   "cat": "Work",
+   "requires": {
+    "hasJob": true,
+    "minTraits": {
+     "honesty": 65
+    }
+   },
+   "weight": 1.6
+  },
+  {
+   "id": "a_fib_caught",
+   "text": "A fib you told caught up with you at work.",
+   "minAge": 20,
+   "maxAge": 65,
+   "effects": {
+    "stats": {
+     "mood": -5
+    },
+    "stress": 4,
+    "performance": -4
+   },
+   "title": "Caught in a Fib",
+   "cat": "Work",
+   "requires": {
+    "hasJob": true,
+    "maxTraits": {
+     "honesty": 35
+    }
+   },
+   "weight": 1.6
   }
  ]
 }

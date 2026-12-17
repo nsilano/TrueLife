@@ -70,12 +70,16 @@ extension Game {
         let mv = allMoves().first { $0.key == key } ?? Game.basicMoves[1]
         s.fight = nil
         var t: String, win = false, draw = false
-        if ch(min(0.95, max(0.2, 0.58 + l * 0.07 + mv.acc * 0.5 - f["skill"].double / 400))) {
+        let brave: Double = Double(trait("bravery") - 50) / 500
+        let base: Double = 0.58 + l * 0.07 + mv.acc * 0.5
+        let hitP: Double = min(0.95, max(0.2, base - f["skill"].double / 400 + brave))
+        if ch(hitP) {
             let r = Double(mv.pow) * (1 + l * 0.12) * (0.85 + rnd() * 0.3) / f["hp"].double
-            win = true; add("mood", f["wmood"].int)
+            win = true; addTrait("bravery", 3); addTrait("temper", 2); add("mood", f["wmood"].int)
             t = "You hit \(F.foe) with \(mv.name). " + (r < 0.3 ? "It landed clean and they backed off." : r < 0.65 ? "They crumpled and had to be helped away." : r < 1 ? "They went down hard and didn't get up for a while." : "They were knocked out cold.")
             if let bk = martialMap.max(by: { $0.value < $1.value })?.key { var mp = martialMap; mp[bk, default: 0] += 4; c.mart = mp }
         } else if ch(max(0.06, 0.55 - l * 0.085)) {
+            addTrait("bravery", -1)
             let d = max(1, jsRound(f["atk"].double * max(0.35, 1 - l * 0.09) * (0.7 + rnd() * 0.6)))
             add("health", -min(d, max(0, c.st.health - 5))); add("mood", f["lmood"].int)
             t = "Your \(mv.name) missed and \(F.foe) hit you back."
@@ -95,5 +99,22 @@ extension Game {
         m.title = end.draw ? "It fizzled out" : end.win ? "You won!" : "You lost"
         m.tone = end.draw ? "" : end.win ? "yes" : "no"
         return m
+    }
+}
+
+extension Game {
+    static let traitNames: [(String, String)] = [("calm", "Calm"), ("temper", "Temper"), ("bravery", "Bravery"), ("kindness", "Kindness"), ("honesty", "Honesty")]
+    static let traitWords: [String: [String]] = [
+        "calm": ["Hot-wired", "Jumpy", "Steady", "Calm", "Zen"], "temper": ["Placid", "Easygoing", "Average", "Short fuse", "Explosive"],
+        "bravery": ["Timid", "Cautious", "Average", "Bold", "Fearless"], "kindness": ["Selfish", "Reserved", "Average", "Kind", "Generous"],
+        "honesty": ["Fibber", "Bends the truth", "Average", "Honest", "Painfully honest"]]
+    public func trait(_ k: String) -> Int { c.traits?[k] ?? 50 }
+    public func addTrait(_ k: String, _ v: Int) {
+        guard Game.traitNames.contains(where: { $0.0 == k }) else { return }
+        var t = c.traits ?? [:]; t[k] = clamp((t[k] ?? 50) + v); c.traits = t
+    }
+    public func traitWord(_ k: String) -> String {
+        let v = trait(k), i = v < 25 ? 0 : v < 45 ? 1 : v <= 55 ? 2 : v < 75 ? 3 : 4
+        return Game.traitWords[k]?[i] ?? ""
     }
 }

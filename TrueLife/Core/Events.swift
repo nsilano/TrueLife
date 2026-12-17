@@ -35,6 +35,10 @@ extension Game {
         func val(_ k: String) -> Int { k == "fitness" ? c.fit : k == "stress" ? c.stress : k == "karma" ? c.karma : c.st[k] }
         for (k, v) in r.minStats ?? [:] where val(k) < v { return false }
         for (k, v) in r.maxStats ?? [:] where val(k) > v { return false }
+        for (k, v) in r.minTraits ?? [:] where trait(k) < v { return false }
+        for (k, v) in r.maxTraits ?? [:] where trait(k) > v { return false }
+        if let m = r.mem, c.mem?[m] != true { return false }
+        if let m = r.noMem, c.mem?[m] == true { return false }
         if let g = r.gender, g != c.g { return false }
         func B(_ v: Bool?, _ x: Bool) -> Bool { v == nil || v! == x }
         if !B(r.hasJob, c.job != nil) || !B(r.inSchool, inSchool) || !B(r.inCollege, inCollege) || !B(r.hasPartner, partner != nil) { return false }
@@ -165,7 +169,7 @@ extension Game {
         if p.kind == "meet" { resolveMeet(p, i); return }
         guard let e = events.first(where: { $0.id == p.id }), let ch0 = e.choices, i < ch0.count, p.choices[i].ok else { return }
         let x = ch0[i]
-        if let f = x.fight { startFight(f); return }
+        if let f = x.fight { startFight(f); for (k, v) in x.effects?.traits ?? [:] { addTrait(k, v) }; return }
         let worked = ch(x.chance ?? 1)
         let fx = worked ? x.effects : x.failEffects
         let text = worked ? x.result : (x.failResult ?? x.result)
@@ -177,6 +181,8 @@ extension Game {
 
     func apply(_ fx: Effects, _ ids: [String: String]) {
         for (k, v) in fx.stats ?? [:] { add(k, v) }
+        for (k, v) in fx.traits ?? [:] { addTrait(k, v) }
+        if let m = fx.mem { var mm = c.mem ?? [:]; mm[m] = true; c.mem = mm }
         if let v = fx.stress { add("stress", v) }
         if let v = fx.fitness { add("fitness", v) }
         if let v = fx.karma { add("karma", v) }

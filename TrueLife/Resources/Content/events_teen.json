@@ -951,6 +951,360 @@
    },
    "title": "The Playlist",
    "cat": "Friends"
+  },
+  {
+   "id": "t_group_project",
+   "text": "Your group project is due tomorrow and one teammate hasn't done anything.",
+   "minAge": 13,
+   "maxAge": 18,
+   "cooldown": 6,
+   "choices": [
+    {
+     "text": "Do their part yourself",
+     "result": "You stayed up late and finished it all. You got a good grade.",
+     "effects": {
+      "stats": {
+       "mood": -1,
+       "energy": -12
+      },
+      "grades": 2,
+      "traits": {
+       "kindness": 3,
+       "calm": -1
+      }
+     }
+    },
+    {
+     "text": "Call them out",
+     "result": "You told them off. They finally started working.",
+     "effects": {
+      "stats": {
+       "mood": -1
+      },
+      "grades": 1,
+      "traits": {
+       "temper": 2,
+       "bravery": 3
+      }
+     }
+    },
+    {
+     "text": "Tell the teacher",
+     "result": "You told the teacher. The teammate got a lower grade.",
+     "effects": {
+      "traits": {
+       "honesty": 3,
+       "kindness": -2
+      }
+     }
+    },
+    {
+     "text": "Let it slide",
+     "result": "You turned in your half and left the rest.",
+     "effects": {
+      "stats": {
+       "mood": -2
+      },
+      "grades": -2,
+      "traits": {
+       "bravery": -2
+      }
+     }
+    }
+   ],
+   "title": "Group Project",
+   "cat": "School",
+   "requires": {
+    "inSchool": true
+   }
+  },
+  {
+   "id": "t_scary_movie",
+   "text": "Friends dare you to watch a really scary movie at a sleepover.",
+   "minAge": 13,
+   "maxAge": 17,
+   "cooldown": 6,
+   "choices": [
+    {
+     "text": "Watch the whole thing",
+     "result": "You watched it all and barely jumped. Barely.",
+     "effects": {
+      "stats": {
+       "mood": 5,
+       "energy": -5
+      },
+      "traits": {
+       "bravery": 5
+      }
+     }
+    },
+    {
+     "text": "Watch through your fingers",
+     "result": "You covered your eyes for half of it. Everyone laughed.",
+     "effects": {
+      "stats": {
+       "mood": 2
+      },
+      "traits": {
+       "bravery": -1
+      }
+     }
+    },
+    {
+     "text": "Pretend you're sick",
+     "result": "You went to the bathroom for the scary part.",
+     "effects": {
+      "stats": {
+       "mood": -2
+      },
+      "traits": {
+       "bravery": -4,
+       "honesty": -3
+      }
+     }
+    }
+   ],
+   "title": "Scary Movie",
+   "cat": "Friends"
+  },
+  {
+   "id": "t_window",
+   "text": "A ball you kicked shattered your neighbor's window.",
+   "minAge": 13,
+   "maxAge": 17,
+   "cooldown": 6,
+   "choices": [
+    {
+     "text": "Knock and apologize",
+     "result": "You knocked and told them it was you. They were kind about it.",
+     "effects": {
+      "stats": {
+       "mood": -2
+      },
+      "money": -30,
+      "karma": 3,
+      "traits": {
+       "honesty": 6,
+       "bravery": 4
+      }
+     }
+    },
+    {
+     "text": "Run away",
+     "result": "You ran home and hoped no one saw.",
+     "effects": {
+      "stats": {
+       "mood": -3
+      },
+      "karma": -4,
+      "traits": {
+       "honesty": -6,
+       "bravery": -3
+      }
+     }
+    },
+    {
+     "text": "Blame someone else",
+     "result": "You told your friends it was another kid. It got back to them.",
+     "effects": {
+      "stats": {
+       "mood": -5
+      },
+      "relationship": {
+       "friend": -3
+      },
+      "karma": -4,
+      "traits": {
+       "honesty": -7,
+       "kindness": -4
+      }
+     }
+    }
+   ],
+   "title": "Broken Window",
+   "cat": "Neighbors"
+  },
+  {
+   "id": "t_curfew_fight",
+   "text": "You and your parent are arguing about a curfew and voices are rising.",
+   "minAge": 13,
+   "maxAge": 17,
+   "cooldown": 6,
+   "choices": [
+    {
+     "text": "Stay calm and explain",
+     "result": "You calmly made your case. They agreed to a later curfew.",
+     "effects": {
+      "stats": {
+       "mood": 3
+      },
+      "relationship": {
+       "parents": 3
+      },
+      "traits": {
+       "calm": 6
+      }
+     }
+    },
+    {
+     "text": "Yell back",
+     "result": "You yelled and stormed off to your room.",
+     "effects": {
+      "stats": {
+       "mood": -4
+      },
+      "relationship": {
+       "parents": -4
+      },
+      "traits": {
+       "temper": 6,
+       "calm": -5
+      }
+     }
+    },
+    {
+     "text": "Slam the door",
+     "result": "The whole house shook. Nothing got solved.",
+     "effects": {
+      "stats": {
+       "mood": -3
+      },
+      "relationship": {
+       "parents": -3
+      },
+      "traits": {
+       "temper": 5
+      }
+     }
+    },
+    {
+     "text": "Give in quietly",
+     "result": "You gave in and went to your room.",
+     "effects": {
+      "stats": {
+       "mood": -2
+      },
+      "traits": {
+       "bravery": -2
+      }
+     }
+    }
+   ],
+   "title": "Curfew Fight",
+   "cat": "Family"
+  },
+  {
+   "id": "t_friend_secret",
+   "text": "A friend tells you a big secret, and another friend asks what's going on.",
+   "minAge": 13,
+   "maxAge": 18,
+   "cooldown": 6,
+   "choices": [
+    {
+     "text": "Keep it to yourself",
+     "result": "You said nothing. Your friend trusted you even more after.",
+     "effects": {
+      "stats": {
+       "mood": 2
+      },
+      "relationship": {
+       "friend": 4
+      },
+      "traits": {
+       "honesty": 3,
+       "kindness": 3
+      }
+     }
+    },
+    {
+     "text": "Spill it",
+     "result": "You blurted it out and it spread through the school.",
+     "effects": {
+      "stats": {
+       "mood": -4
+      },
+      "relationship": {
+       "friend": -8
+      },
+      "karma": -3,
+      "traits": {
+       "honesty": -4,
+       "kindness": -6
+      }
+     }
+    },
+    {
+     "text": "Say you can't talk about it",
+     "result": "You said it wasn't yours to share.",
+     "effects": {
+      "stats": {
+       "mood": 1
+      },
+      "relationship": {
+       "friend": 3
+      },
+      "traits": {
+       "honesty": 4,
+       "bravery": 2
+      }
+     }
+    }
+   ],
+   "title": "Secret Keeper",
+   "cat": "Friends"
+  },
+  {
+   "id": "t_speech",
+   "text": "You have to give a speech in front of the whole school assembly.",
+   "minAge": 14,
+   "maxAge": 18,
+   "cooldown": 6,
+   "choices": [
+    {
+     "text": "Own the stage",
+     "result": "You grinned and delivered it. People clapped.",
+     "effects": {
+      "stats": {
+       "mood": 7,
+       "charm": 2
+      },
+      "traits": {
+       "bravery": 6,
+       "calm": 3
+      }
+     }
+    },
+    {
+     "text": "Read straight off the paper",
+     "result": "You didn't look up once, but you finished it.",
+     "effects": {
+      "stats": {
+       "mood": 1
+      },
+      "traits": {
+       "calm": 1
+      }
+     }
+    },
+    {
+     "text": "Fake a stomachache",
+     "result": "You avoided it by visiting the nurse.",
+     "effects": {
+      "stats": {
+       "mood": -3
+      },
+      "traits": {
+       "bravery": -5,
+       "honesty": -3
+      }
+     }
+    }
+   ],
+   "title": "Assembly Speech",
+   "cat": "School",
+   "requires": {
+    "inSchool": true
+   }
   }
  ]
 }

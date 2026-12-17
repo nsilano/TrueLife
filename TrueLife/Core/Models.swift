@@ -238,6 +238,10 @@ public struct Character: Codable, Equatable {
     public var fight = FightRecord()
     /// Martial arts experience per style (nil until the first class).
     public var mart: [String: Int]? = nil
+    /// Personality traits (calm, temper, bravery, kindness, honesty), 0-100 with 50 as the default. Shaped by event choices.
+    public var traits: [String: Int]? = nil
+    /// Memories left by childhood choices, e.g. "bit_doctor", that later events can echo.
+    public var mem: [String: Bool]? = nil
     public var social = SocialStats()
     public var props: [Home] = []
     public var garage: [GarageItem] = []
