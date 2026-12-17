@@ -69,7 +69,7 @@ struct Header: View {
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 0) {
-                    Text(Fmt.moneyShort(c.money)).font(Theme.font(22, .heavy)).foregroundStyle(c.money < 0 ? Theme.coral : Theme.green)
+                    Text(Fmt.money(c.money)).font(Theme.font(abs(c.money) >= 10_000_000 ? 18 : 22, .heavy)).minimumScaleFactor(0.6).lineLimit(1).foregroundStyle(c.money < 0 ? Theme.coral : Theme.green)
                     Text(g.wealthTier).font(Theme.font(12)).foregroundStyle(Theme.muted)
                 }
             }.padding(.horizontal, 16).padding(.vertical, 10).background(Theme.panel)

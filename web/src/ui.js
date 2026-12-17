@@ -84,7 +84,7 @@ let ui={stack:[],confirm:null,out:null,menu:null,modal:null,favEdit:false,why:nu
 
 // ---------- Main screen ----------
 function headerHtml(clickable){const c=C();
- return`${avatar(initials(c.first,c.last),54)}<div class="hn"><b>${flagOf(c.country)} ${esc(c.first+" "+c.last)}</b><span>Age ${c.age} · ${esc(occupation())}${c.fugitive?" · Wanted":""}</span></div><div class="bank"><b class="${c.money<0?"neg":""}">${moneyShort(c.money)}</b><span>${esc(wealthTier())}</span></div>`}
+ return`${avatar(initials(c.first,c.last),54)}<div class="hn"><b>${flagOf(c.country)} ${esc(c.first+" "+c.last)}</b><span>Age ${c.age} · ${esc(occupation())}${c.fugitive?" · Wanted":""}</span></div><div class="bank"><b class="${c.money<0?"neg":""}${Math.abs(c.money)>=1e7?" lg":""}">${money(c.money)}</b><span>${esc(wealthTier())}</span></div>`}
 function renderMain(){const c=C();
  if(c.prison&&top()&&["crime","jobs","sector","group","relocate","lifestyle","properties"].includes(top().id))ui.stack=[];
  $("hdr").innerHTML=headerHtml();
@@ -210,7 +210,7 @@ function educationScreen(){const c=C(),e=c.ed;let h="";
  if(!inSchool()&&!inCollege()){
   if(c.age<17||e.stage!=="finished"&&!e.diploma&&c.age<18)h+=card(null,`<div class="muted">College and other programs open up after high school.</div>`);
   else{h+=sec("Programs")+Object.entries(PROGRAMS).map(([k,P])=>{const stop=progStop(k),miss=progReqs(k).filter(r=>r.hard&&!r.ok);
-    return li({a:"go",x:"program|"+k,nav:true,key:"prog:"+k,icon:P.icon,title:P.name,sub:stop||`${P.sub} · ${money(P.tuition)}/yr`,warn:!!stop})}).join("")+li({a:"go",x:"fast",nav:true,icon:"spark",title:"Fast-Track Degree",sub:"Become an overnight expert in the field of your dreams",tint:"y"})}}
+    return li({a:"go",x:"program|"+k,nav:true,key:"prog:"+k,icon:P.icon,title:P.name,sub:stop||`${P.sub} · ${money(P.tuition)}/yr`,warn:!!stop})}).join("")}}
  return{title:"Education",html:h}}
 function programScreen(k){const P=PROGRAMS[k],stop=progStop(k);
  let h=card(null,`<div class="big">${esc(P.name)}</div><div class="muted">${esc(P.sub)}</div>${il("Length",`${P.years} year${P.years>1?"s":""}`)}${il("Tuition",money(P.tuition)+"/yr")}${il("You earn",P.degName)}`)

@@ -22,7 +22,6 @@ struct WorkScreen: View {
 
             // every option is listed; ones you are too young for (or retired from) are greyed out with the reason
             let soon = "Locked · coming soon"
-            if c.age < 12 { lockedRow("cap", "Fast-Track Degree", sub: "Unlocks at age 12") } else { lockedRow("cap", "Fast-Track Degree", sub: soon) }
             SectionTitle("All")
             gate(c, 12, "cap", "Education") { AnyView(NavigationLink(value: Route.programs) { Row(icon: "cap", title: "Education", sub: c.age >= 17 ? "Go back to school" : g.eduSummary, nav: true) }.buttonStyle(.plain)) }
             gate(c, 16, "bolt", "Fight", retired: true) { AnyView(lockedRow("bolt", "Fight", sub: soon)) }

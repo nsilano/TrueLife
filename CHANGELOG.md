@@ -2,7 +2,11 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – Icon wish list
+## [Unreleased] – Fast-Track Degree removed, full cash amount in the header
+- **Removed the Fast-Track Degree option** from the Occupation menu and from the Education page (web), and its locked row in Swift. The underlying engine function is kept for the dev console and tests.
+- **Header cash shows the full amount to the dollar** (e.g. $144,880,123 instead of $144.88M) on web and Swift; the text shrinks slightly for 8-digit amounts so it fits.
+
+## v33 – Icon wish list
 - Added `ICONS_NEEDED.md`: every menu row that still has no custom icon, grouped by priority, with suggested file names and notes on which ones already have a fitting unused icon in `web/assets/icons`.
 
 ## v32 – Undo last year (minus button) (web + Swift)

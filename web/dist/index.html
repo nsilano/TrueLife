@@ -25,6 +25,7 @@ header{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var
 .bank{text-align:right}
 .bank b{display:block;font-size:24px;font-weight:800;line-height:1.1;color:var(--green)}
 .bank b.neg{color:var(--coral)}
+.bank b.lg{font-size:19px}
 .bank span{font-size:12px}
 #log{flex:1;overflow-y:auto;padding:8px 18px 46px;scrollbar-width:none}
 #log::-webkit-scrollbar{display:none}
@@ -2882,7 +2883,7 @@ let ui={stack:[],confirm:null,out:null,menu:null,modal:null,favEdit:false,why:nu
 
 // ---------- Main screen ----------
 function headerHtml(clickable){const c=C();
- return`${avatar(initials(c.first,c.last),54)}<div class="hn"><b>${flagOf(c.country)} ${esc(c.first+" "+c.last)}</b><span>Age ${c.age} · ${esc(occupation())}${c.fugitive?" · Wanted":""}</span></div><div class="bank"><b class="${c.money<0?"neg":""}">${moneyShort(c.money)}</b><span>${esc(wealthTier())}</span></div>`}
+ return`${avatar(initials(c.first,c.last),54)}<div class="hn"><b>${flagOf(c.country)} ${esc(c.first+" "+c.last)}</b><span>Age ${c.age} · ${esc(occupation())}${c.fugitive?" · Wanted":""}</span></div><div class="bank"><b class="${c.money<0?"neg":""}${Math.abs(c.money)>=1e7?" lg":""}">${money(c.money)}</b><span>${esc(wealthTier())}</span></div>`}
 function renderMain(){const c=C();
  if(c.prison&&top()&&["crime","jobs","sector","group","relocate","lifestyle","properties"].includes(top().id))ui.stack=[];
  $("hdr").innerHTML=headerHtml();
@@ -3008,7 +3009,7 @@ function educationScreen(){const c=C(),e=c.ed;let h="";
  if(!inSchool()&&!inCollege()){
   if(c.age<17||e.stage!=="finished"&&!e.diploma&&c.age<18)h+=card(null,`<div class="muted">College and other programs open up after high school.</div>`);
   else{h+=sec("Programs")+Object.entries(PROGRAMS).map(([k,P])=>{const stop=progStop(k),miss=progReqs(k).filter(r=>r.hard&&!r.ok);
-    return li({a:"go",x:"program|"+k,nav:true,key:"prog:"+k,icon:P.icon,title:P.name,sub:stop||`${P.sub} · ${money(P.tuition)}/yr`,warn:!!stop})}).join("")+li({a:"go",x:"fast",nav:true,icon:"spark",title:"Fast-Track Degree",sub:"Become an overnight expert in the field of your dreams",tint:"y"})}}
+    return li({a:"go",x:"program|"+k,nav:true,key:"prog:"+k,icon:P.icon,title:P.name,sub:stop||`${P.sub} · ${money(P.tuition)}/yr`,warn:!!stop})}).join("")}}
  return{title:"Education",html:h}}
 function programScreen(k){const P=PROGRAMS[k],stop=progStop(k);
  let h=card(null,`<div class="big">${esc(P.name)}</div><div class="muted">${esc(P.sub)}</div>${il("Length",`${P.years} year${P.years>1?"s":""}`)}${il("Tuition",money(P.tuition)+"/yr")}${il("You earn",P.degName)}`)
@@ -3462,7 +3463,7 @@ function assetsScreen(){const c=C(),hi=homeInfo();
 function workMenu(){const c=C(),on=!c.retired;
  // every option is listed; ones you are too young for (or retired from) are greyed out with the reason
  const row=(min,o,retiredBlocks)=>c.age<min?li({...o,a:"noop",nav:false,off:true,end:"🔒",sub:`Unlocks at age ${min}`,warn:false,bar:null}):retiredBlocks&&!on?li({...o,a:"noop",nav:false,off:true,end:"🔒",sub:"Not while retired"}):li(o);
- let h=row(12,{a:"go",x:"fast",nav:true,icon:"cap",title:"Fast-Track Degree",sub:"Become an overnight expert in the field of your dreams!"});
+ let h="";
  h+=sec("All");
  h+=row(12,{a:"go",x:"education",nav:true,icon:"cap",title:"Education",sub:c.age>=17?"Go back to school":eduSummary()});
  h+=row(16,{a:"go",x:"fight",nav:true,icon:"bolt",title:"Fight",sub:"Enter the fighter scene"},1);

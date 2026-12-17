@@ -91,7 +91,7 @@ function assetsScreen(){const c=C(),hi=homeInfo();
 function workMenu(){const c=C(),on=!c.retired;
  // every option is listed; ones you are too young for (or retired from) are greyed out with the reason
  const row=(min,o,retiredBlocks)=>c.age<min?li({...o,a:"noop",nav:false,off:true,end:"🔒",sub:`Unlocks at age ${min}`,warn:false,bar:null}):retiredBlocks&&!on?li({...o,a:"noop",nav:false,off:true,end:"🔒",sub:"Not while retired"}):li(o);
- let h=row(12,{a:"go",x:"fast",nav:true,icon:"cap",title:"Fast-Track Degree",sub:"Become an overnight expert in the field of your dreams!"});
+ let h="";
  h+=sec("All");
  h+=row(12,{a:"go",x:"education",nav:true,icon:"cap",title:"Education",sub:c.age>=17?"Go back to school":eduSummary()});
  h+=row(16,{a:"go",x:"fight",nav:true,icon:"bolt",title:"Fight",sub:"Enter the fighter scene"},1);
