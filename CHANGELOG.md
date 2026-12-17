@@ -2,7 +2,11 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – Finances popup (web + Swift)
+## [Unreleased] – Undo goes back up to 10 years (web + Swift)
+- **The "−" undo button now steps back more than one year.** Every age-up pushes a full snapshot onto a stack of up to 10 (oldest dropped); each tap restores the most recent one and the button stays until the stack is empty. The death screen button shows how many years you can still undo. The stack is saved to disk (web localStorage, falling back to fewer snapshots if storage is full; Swift file) and cleared when you start a new life.
+- Web test `test/undo.js` (five years forward, three back, survives reload) and Swift `testSeveralSnapshotsCanBeRestoredInOrder`.
+
+## v35 – Finances popup (web + Swift)
 - **Finances is now a summary popup** like BitLife's: Marriage (names), Bank Balance, Investment Portfolio, Combined Income, Your Income, Her/His Income, Tax Rate, Monthly Outflow, Assets, Liabilities and Net Worth (spouse lines only when married). Assets minus Liabilities always equals Net Worth; liabilities include student and other loans, mortgages and car loans. The Assets tab's Finances row opens it; the Student loans row still opens the old page with payoff chips and last year's breakdown.
 - There is no prenuptial agreement in the game yet, so that line is left out.
 - New `finSummary()` in the web engine and `Core/FinanceSummary.swift`; Swift `FinancesPopup`; tests `test/fin.js` and `testFinancesSummaryBalances`.

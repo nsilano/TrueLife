@@ -170,7 +170,7 @@ struct DeathView: View {
                     Text("\(c.first) \(c.last)").font(Theme.font(28, .bold)).foregroundStyle(Theme.text)
                     Text("Died at \(c.age) of \(c.cause ?? "unknown causes")").font(Theme.font(16)).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
                     Note("Born in \(c.born), \(c.country). Final occupation: \(g.occupation).\nNet worth \(Fmt.money(g.netWorth)) · Peak net worth \(Fmt.money(g.s.peakNet))\nFriends made \(g.s.friendsMade) · Jobs held \(g.s.jobsHeld) · Years in prison \(g.s.yearsInPrison)")
-                    if store.canUndo { BlueButton(text: "Undo last year") { store.undo() } }
+                    if store.canUndo { BlueButton(text: store.undoCount > 1 ? "Undo last year (\(store.undoCount))" : "Undo last year") { store.undo() } }
                     BlueButton(text: "Start a new life") { store.startOver() }
                 }.padding(24)
             }

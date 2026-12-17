@@ -516,6 +516,18 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(F.cash, 250_000)
     }
 
+    func testSeveralSnapshotsCanBeRestoredInOrder() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        g.c.age = 30; g.s.pending = nil
+        var snaps: [Data] = [], ages: [Int] = []
+        for _ in 0..<4 { snaps.append(try JSONEncoder().encode(g.s)); ages.append(g.c.age); g.s.pending = nil; g.ageUp() }
+        for i in stride(from: 3, through: 0, by: -1) {
+            g.s = try JSONDecoder().decode(State.self, from: snaps[i])
+            XCTAssertEqual(g.c.age, ages[i])
+        }
+    }
+
     func testOwningSeveralCars() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil)
