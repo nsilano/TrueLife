@@ -1018,4 +1018,17 @@ final class CoreTests: XCTestCase {
         g.c.age = 10; let p2 = g.c.people.first { $0.rel == "mother" }!
         XCTAssertFalse(g.personActions(p2).contains("givemoney"))
     }
+
+    func testMakePropertyMyHome() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States"); g.c.age = 40; g.c.money = 100_000_000; g.s.pending = nil
+        var a = Home(type: "family"); a.value = 300_000; a.addr = "1 Old Rd"; a.name = "Cottage"; a.beds = 3; a.baths = 2; a.cond = 80
+        var b = a; b.addr = "2 Castle Ct"; b.rented = false
+        g.c.home = a; g.c.props = [b]
+        XCTAssertNotNil(g.propAsk("live", "0").ask)
+        XCTAssertFalse(g.propAsk("live", "home").ok)
+        let r = g.propAct("live|0")
+        XCTAssertTrue(r.ok); XCTAssertEqual(g.c.home.addr, "2 Castle Ct")
+        XCTAssertEqual(g.c.props.count, 1); XCTAssertEqual(g.c.props[0].addr, "1 Old Rd"); XCTAssertEqual(g.c.props[0].rented, false)
+    }
 }

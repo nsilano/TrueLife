@@ -165,11 +165,19 @@ function propAsk(kind,ref){const c=C(),p=propOf(ref);if(!p)return R("You don't o
   const on=p.rented!==false;return ask({icon:"home",title:on?"Evict Tenant":"Rent It Out",desc:on?`Stop renting out your ${w}?`:`Rent out your ${w} to a new tenant.`,rows:[["Rent",money(rentOf({value:p.value,cond:p.cond??60}))+"/yr"]],btn:on?"Evict the tenant":"Find a tenant"})}
  if(kind==="maint"){if(p.cond==null)return R("Nothing to maintain.",false);if(p.maint===c.age)return R("You already had maintenance done this year.",false);const cost=maintCost(p);if(c.money<cost)return R(`Maintenance would cost ${money(cost)}.`,false);
   return ask({icon:"wrench",title:"Maintenance",desc:`Schedule maintenance on your ${w}.`,rows:[["Condition",condWord(p.cond)],["Cost",money(cost)]],btn:"Do the maintenance"})}
+ if(kind==="live"){if(ref==="home")return R("You already live here.",false);if(c.age<18)return R("You live with your family.",false);
+  const cur=homeInfo();return ask({icon:"home",title:"Make This My Home",desc:`Move into your ${w}${p.addr?" at "+p.addr:""}? ${cur.kind==="own"?`Your current home goes back to being a property you can rent out whole.`:cur.kind==="rent"?"You'll give up your rental.":"You'll move out of your family's home."}${p.tn?` Your tenant, ${p.tn.first||"the tenant"}, will have to move out.`:""}`,rows:[["Value",money(p.value)],["Mortgage",money(p.mortgage)]],btn:"Move in"})}
  if(kind==="sell"){const eq=Math.round(p.value-p.mortgage);return ask({icon:"coin",title:"Sell Property",desc:`Put your ${w}${p.addr?" at "+p.addr:""} on the market.`,rows:[["Value",money(p.value)],["Mortgage",money(p.mortgage)],["You'd Get",money(eq)]],btn:"Sell it"})}
  return R("Unknown.",false)}
 const renovCost=p=>Math.round(p.value*.045*(100-p.cond)/50)+500;
 function propAct(token){const [k,ref]=String(token).split("|");
- if(k==="party")return throwParty(ref);if(k==="renov")return renovate(ref);if(k==="sell")return ref==="home"?sellHome():sellProp(ref);if(k==="rent")return toggleRent(ref);if(k==="maint")return maintain(ref);return R("Unknown.",false)}
+ if(k==="party")return throwParty(ref);if(k==="renov")return renovate(ref);if(k==="sell")return ref==="home"?sellHome():sellProp(ref);if(k==="rent")return toggleRent(ref);if(k==="maint")return maintain(ref);if(k==="live")return liveHere(ref);return R("Unknown.",false)}
+function liveHere(ref){const c=C(),i=+ref,p=c.props[i];if(ref==="home"||!p)return R("You can't move in there.",false);if(c.age<18)return R("You live with your family.",false);
+ return act(0,()=>{const old=c.home,own=homeInfo().kind==="own",evicted=p.tn;
+  c.props.splice(i,1);delete p.tn;delete p.tenant;p.rented=false;
+  if(own){old.roomer=false;delete old.tenant;old.rented=false;c.props.push(old)}
+  c.home=p;add("mood",3);glow(3);
+  return R(`You moved into your ${p.name.toLowerCase()} at ${p.addr}.`+(own?` Your old place at ${old.addr||"your old address"} is now a property you can rent out.`:"")+(evicted?` Your tenant had to move out.`:""))})}
 function toggleRent(ref){const c=C(),p=propOf(ref);if(!p)return R("You don't own that.",false);
  return act(0,()=>{if(ref==="home"){if(p.roomer){p.roomer=false;delete p.tenant;return R("Your roommate moved out. You have the place to yourself again.")}
    p.roomer=true;p.tenant=fname(ch(.5)?"male":"female")+" "+lname();add("stress",3);return R(`${p.tenant} moved into your spare room and will pay ${money(roomRent(p))} a year.`)}

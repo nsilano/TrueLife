@@ -54,6 +54,13 @@ extension Game {
             if p.maint == c.age { return NO("You already had maintenance done this year.") }
             let cost = maintCost(p); if c.money < cost { return NO("Maintenance would cost \(Fmt.money(cost)).") }
             return ask("wrench", "Maintenance", "Schedule maintenance on your \(w).", [("Condition", condWord(cond)), ("Cost", Fmt.money(cost))], "Do the maintenance")
+        case "live":
+            if ref == "home" { return NO("You already live here.") }
+            if c.age < 18 { return NO("You live with your family.") }
+            let own = homeKind == "own"
+            let what = own ? "Your current home goes back to being a property you can rent out whole." : homeKind == "rent" ? "You'll give up your rental." : "You'll move out of your family's home."
+            let ten = p.tn.map { " Your tenant, \($0.p.first), will have to move out." } ?? ""
+            return ask("home", "Make This My Home", "Move into your \(w)\(p.addr.map { " at " + $0 } ?? "")? \(what)\(ten)", [("Value", Fmt.money(p.value)), ("Mortgage", Fmt.money(p.mortgage))], "Move in")
         case "sell":
             let eq = p.value - p.mortgage
             return ask("coin", "Sell Property", "Put your \(w)\(p.addr.map { " at " + $0 } ?? "") on the market.", [("Value", Fmt.money(p.value)), ("Mortgage", Fmt.money(p.mortgage)), ("You'd Get", Fmt.money(eq))], "Sell it")
@@ -70,7 +77,24 @@ extension Game {
         case "sell": return ref == "home" ? sellHome() : sellProp(Int(ref) ?? 0)
         case "rent": return toggleRent(ref)
         case "maint": return maintain(ref)
+        case "live": return liveHere(ref)
         default: return NO("Unknown.")
+        }
+    }
+
+    /// Make an owned property your main residence. The old home (if you owned it) becomes a property you can rent out whole.
+    public func liveHere(_ ref: String) -> Result {
+        guard ref != "home", let i = Int(ref), i >= 0, i < c.props.count else { return NO("You can't move in there.") }
+        if c.age < 18 { return NO("You live with your family.") }
+        return act(0) {
+            let own = homeKind == "own"
+            var p = c.props.remove(at: i)
+            let evicted = p.tn != nil
+            p.tn = nil; p.tenant = nil; p.rented = false
+            var oldAddr = "your old address"
+            if own { var old = c.home; oldAddr = old.addr ?? oldAddr; old.roomer = false; old.tenant = nil; old.rented = false; c.props.append(old) }
+            c.home = p; add("mood", 3); glow(3)
+            return R("You moved into your \(p.name?.lowercased() ?? "home") at \(p.addr ?? "the new place")." + (own ? " Your old place at \(oldAddr) is now a property you can rent out." : "") + (evicted ? " Your tenant had to move out." : ""))
         }
     }
 

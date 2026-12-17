@@ -31,6 +31,7 @@ struct PropertyScreen: View {
                         if let s = g.listingStop(ref) { store.toast = s } else { store.listing = g.listingState(ref) }
                     }
                 }
+                if ref != "home" { Row(icon: "home", title: "Make This My Home", sub: "Move in and live here", nav: true) { store.run { g.propAsk("live", ref) } } }
                 Row(icon: "hammer", art: "maintenance_wrench", title: "Maintenance", sub: "Perform maintenance on your property", nav: true) { store.run { g.propAsk("maint", ref) } }
                 Row(icon: "wrench", title: "Upgrade", sub: "Add amenities to your home", nav: true) {
                     if g.upgradeQuote(ref)?.left ?? 0 > 0 { store.upgradeFor = ref } else { store.toast = "You're out of room for amenities." }

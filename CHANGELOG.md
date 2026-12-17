@@ -4,6 +4,11 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Pets: six places to get one, listings, and a Pets section in Relationships (web + Swift)
 
+### Changed (properties: choose where you live)
+- New "Make This My Home" on any other property you own. It asks first, then moves you in. Your old home (if you owned it) goes back to being a property you can rent out whole, any tenant in the new home has to move out, and a rental or family home is given up. Web (`liveHere`, `propAsk("live")`) and Swift (`liveHere`).
+- Web: the "Where you live" stat card no longer sits in the middle of the Properties list when you own your home. The same details are on the home's own Details page (with the city added). Renters and people living with family still see the card.
+- Tests: `web/test/livehere.js`, `web/test/livehere_shot.js`, Swift `testMakePropertyMyHome`.
+
 ### Fixed (popup meter labels)
 - Long meter labels in popups (for example two double-barreled doctor names) wrap onto a second line instead of running into the bar.
 
