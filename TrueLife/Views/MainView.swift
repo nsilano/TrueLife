@@ -83,11 +83,11 @@ struct LifeLog: View {
                 LazyVStack(alignment: .leading, spacing: 6) {
                     ForEach(log) { y in
                         if !y.e.isEmpty {
-                            Text("Age \(y.age)").font(Theme.font(18, .heavy)).foregroundStyle(Theme.coral).padding(.top, 8)
+                            Text("Age \(y.age)").font(Theme.font(16, .heavy)).foregroundStyle(Theme.coral).padding(.top, 8)
                             ForEach(y.e) { e in
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(e.text).font(Theme.font(16)).foregroundStyle(Theme.text)
-                                    if let d = e.detail, !d.isEmpty { Text(d).font(Theme.font(12)).foregroundStyle(Theme.muted) }
+                                    Text(e.text).font(Theme.font(14)).foregroundStyle(Theme.text)
+                                    if let d = e.detail, !d.isEmpty { Text(d).font(Theme.font(11)).foregroundStyle(Theme.muted) }
                                 }
                                 .padding(.leading, 10).overlay(alignment: .leading) { Rectangle().fill(Theme.divider).frame(width: 3) }
                             }

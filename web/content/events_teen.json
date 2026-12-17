@@ -595,6 +595,362 @@
    },
    "title": "First Kiss",
    "cat": "Love"
+  },
+  {
+   "id": "t_new_haircut",
+   "text": "You tried a new haircut. The first mirror check was a gamble.",
+   "minAge": 13,
+   "maxAge": 17,
+   "effects": {
+    "stats": {
+     "mood": 3,
+     "charm": 2
+    }
+   },
+   "title": "New Look",
+   "cat": "Friends"
+  },
+  {
+   "id": "t_group_chat",
+   "text": "Your group chat went off at 2 a.m. about absolutely nothing.",
+   "minAge": 13,
+   "maxAge": 17,
+   "effects": {
+    "stats": {
+     "mood": 3,
+     "energy": -6
+    }
+   },
+   "title": "Group Chat",
+   "cat": "Friends"
+  },
+  {
+   "id": "t_embarrass_parent",
+   "text": "Your {mother} embarrassed you in front of your friends. You wanted to vanish.",
+   "minAge": 13,
+   "maxAge": 17,
+   "effects": {
+    "stats": {
+     "mood": -4
+    },
+    "relationship": {
+     "mother": 1
+    }
+   },
+   "title": "Mortifying",
+   "cat": "Family"
+  },
+  {
+   "id": "t_pop_quiz",
+   "text": "A surprise pop quiz landed on a day you didn't study.",
+   "minAge": 13,
+   "maxAge": 18,
+   "effects": {
+    "stats": {
+     "mood": -3
+    },
+    "grades": -1
+   },
+   "title": "Pop Quiz",
+   "cat": "School",
+   "requires": {
+    "inSchool": true
+   }
+  },
+  {
+   "id": "t_acing_test",
+   "text": "You aced a test you were sure you'd bombed.",
+   "minAge": 13,
+   "maxAge": 18,
+   "effects": {
+    "stats": {
+     "mood": 6,
+     "smarts": 1
+    },
+    "grades": 2
+   },
+   "title": "Surprise A",
+   "cat": "School",
+   "requires": {
+    "inSchool": true
+   }
+  },
+  {
+   "id": "t_concert_friends",
+   "text": "You went to a concert with friends and lost your voice singing.",
+   "minAge": 14,
+   "maxAge": 18,
+   "effects": {
+    "stats": {
+     "mood": 8,
+     "energy": -8
+    },
+    "money": -20
+   },
+   "title": "Concert Night",
+   "cat": "Friends"
+  },
+  {
+   "id": "t_phone_lost",
+   "text": "You lost your phone for a whole afternoon and found it in your coat.",
+   "minAge": 13,
+   "maxAge": 18,
+   "effects": {
+    "stats": {
+     "mood": -2
+    },
+    "stress": 4
+   },
+   "title": "Lost Phone",
+   "cat": "Family"
+  },
+  {
+   "id": "t_first_job_idea",
+   "text": "You started thinking about what you want to do after school.",
+   "minAge": 14,
+   "maxAge": 18,
+   "effects": {
+    "stats": {
+     "mood": 1,
+     "smarts": 1
+    }
+   },
+   "title": "Big Question",
+   "cat": "School"
+  },
+  {
+   "id": "t_yearbook",
+   "text": "You were voted funniest in your grade for the yearbook.",
+   "minAge": 15,
+   "maxAge": 18,
+   "effects": {
+    "stats": {
+     "mood": 7,
+     "charm": 2
+    }
+   },
+   "title": "Yearbook Superlative",
+   "cat": "School",
+   "requires": {
+    "inSchool": true
+   }
+  },
+  {
+   "id": "t_study_group",
+   "text": "A study group saved your grade before finals.",
+   "minAge": 14,
+   "maxAge": 18,
+   "effects": {
+    "stats": {
+     "mood": 3,
+     "smarts": 2
+    },
+    "grades": 3
+   },
+   "title": "Study Group",
+   "cat": "School",
+   "requires": {
+    "inSchool": true
+   }
+  },
+  {
+   "id": "t_gym_class",
+   "text": "You ran the mile in gym class faster than you ever have.",
+   "minAge": 13,
+   "maxAge": 18,
+   "effects": {
+    "stats": {
+     "mood": 4,
+     "health": 1
+    },
+    "fitness": 1
+   },
+   "title": "Personal Best",
+   "cat": "School",
+   "requires": {
+    "inSchool": true
+   }
+  },
+  {
+   "id": "t_bad_acne",
+   "text": "Your skin broke out right before picture day.",
+   "minAge": 13,
+   "maxAge": 17,
+   "effects": {
+    "stats": {
+     "mood": -5,
+     "charm": -1
+    }
+   },
+   "title": "Picture Day",
+   "cat": "Health"
+  },
+  {
+   "id": "t_diner_late",
+   "text": "You and your friends sat at a diner until it closed, laughing at nothing.",
+   "minAge": 15,
+   "maxAge": 18,
+   "effects": {
+    "stats": {
+     "mood": 7
+    },
+    "money": -12
+   },
+   "title": "Late Night Diner",
+   "cat": "Friends"
+  },
+  {
+   "id": "t_awkward_text",
+   "text": "You sent a text to the wrong person. It was about them.",
+   "minAge": 14,
+   "maxAge": 18,
+   "effects": {
+    "stats": {
+     "mood": -4
+    },
+    "stress": 3
+   },
+   "title": "Wrong Chat",
+   "cat": "Friends"
+  },
+  {
+   "id": "t_new_hobby",
+   "text": "You picked up a new hobby and talked about it nonstop for a week.",
+   "minAge": 13,
+   "maxAge": 17,
+   "effects": {
+    "stats": {
+     "mood": 4,
+     "smarts": 1
+    }
+   },
+   "title": "New Obsession",
+   "cat": "Life"
+  },
+  {
+   "id": "t_babysit",
+   "text": "You babysat a neighbor's kids and earned some pocket money.",
+   "minAge": 13,
+   "maxAge": 17,
+   "effects": {
+    "stats": {
+     "mood": 2,
+     "energy": -5
+    },
+    "money": 35
+   },
+   "title": "Babysitting Gig",
+   "cat": "Money"
+  },
+  {
+   "id": "t_lost_wallet_found",
+   "text": "You found a wallet on the sidewalk and turned it in. The owner was very grateful.",
+   "minAge": 14,
+   "maxAge": 18,
+   "effects": {
+    "stats": {
+     "mood": 5
+    },
+    "money": 10,
+    "karma": 4
+   },
+   "title": "Found Wallet",
+   "cat": "Life"
+  },
+  {
+   "id": "t_overslept",
+   "text": "You overslept on exam day and sprinted to school.",
+   "minAge": 14,
+   "maxAge": 18,
+   "effects": {
+    "stats": {
+     "mood": -3
+    },
+    "stress": 6
+   },
+   "title": "Overslept",
+   "cat": "School",
+   "requires": {
+    "inSchool": true
+   }
+  },
+  {
+   "id": "t_first_prom_ask",
+   "text": "Someone asked you to the school prom in a very elaborate way.",
+   "minAge": 16,
+   "maxAge": 18,
+   "effects": {
+    "stats": {
+     "mood": 8,
+     "charm": 2
+    }
+   },
+   "title": "Promposal",
+   "cat": "Love",
+   "requires": {
+    "inSchool": true
+   },
+   "once": true
+  },
+  {
+   "id": "t_parent_curfew",
+   "text": "Your {father} moved your curfew an hour earlier. You were not happy.",
+   "minAge": 14,
+   "maxAge": 17,
+   "effects": {
+    "stats": {
+     "mood": -4
+    },
+    "relationship": {
+     "father": -1
+    }
+   },
+   "title": "New Curfew",
+   "cat": "Family"
+  },
+  {
+   "id": "t_road_trip_friends",
+   "text": "You took a day trip with friends. The snacks lasted twenty minutes.",
+   "minAge": 15,
+   "maxAge": 18,
+   "effects": {
+    "stats": {
+     "mood": 7
+    },
+    "money": -15
+   },
+   "title": "Day Trip",
+   "cat": "Friends"
+  },
+  {
+   "id": "t_nap_in_class",
+   "text": "You fell asleep in class. The teacher let it slide this time.",
+   "minAge": 13,
+   "maxAge": 18,
+   "effects": {
+    "stats": {
+     "mood": 1,
+     "energy": 6
+    }
+   },
+   "title": "Class Nap",
+   "cat": "School",
+   "requires": {
+    "inSchool": true
+   }
+  },
+  {
+   "id": "t_mixtape",
+   "text": "A friend made you a playlist that perfectly matched your mood.",
+   "minAge": 13,
+   "maxAge": 18,
+   "effects": {
+    "stats": {
+     "mood": 5
+    }
+   },
+   "title": "The Playlist",
+   "cat": "Friends"
   }
  ]
 }

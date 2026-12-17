@@ -632,6 +632,378 @@
      }
     }
    ]
+  },
+  {
+   "id": "c_puddle",
+   "text": "You jumped in every puddle on the way home and got soaked.",
+   "minAge": 2,
+   "maxAge": 9,
+   "effects": {
+    "stats": {
+     "mood": 4,
+     "health": -1
+    }
+   },
+   "title": "Puddle Jumper",
+   "cat": "Family"
+  },
+  {
+   "id": "c_tooth",
+   "text": "You lost a baby tooth and left it under the pillow. A coin showed up overnight.",
+   "minAge": 5,
+   "maxAge": 9,
+   "effects": {
+    "stats": {
+     "mood": 5
+    },
+    "money": 5
+   },
+   "title": "Tooth Fairy",
+   "cat": "Family"
+  },
+  {
+   "id": "c_pillow_fort",
+   "text": "You built a giant blanket fort and refused to come out for dinner.",
+   "minAge": 3,
+   "maxAge": 10,
+   "effects": {
+    "stats": {
+     "mood": 5,
+     "smarts": 1
+    }
+   },
+   "title": "Fort Builder",
+   "cat": "Family"
+  },
+  {
+   "id": "c_show_tell",
+   "text": "You brought a weird rock to show and tell. It was a hit.",
+   "minAge": 5,
+   "maxAge": 9,
+   "effects": {
+    "stats": {
+     "mood": 4,
+     "charm": 1
+    }
+   },
+   "title": "Show and Tell",
+   "cat": "School"
+  },
+  {
+   "id": "c_spelling",
+   "text": "You won the class spelling bee by one word.",
+   "minAge": 7,
+   "maxAge": 12,
+   "effects": {
+    "stats": {
+     "mood": 6,
+     "smarts": 2
+    },
+    "grades": 2
+   },
+   "title": "Spelling Bee",
+   "cat": "School",
+   "requires": {
+    "inSchool": true
+   }
+  },
+  {
+   "id": "c_lost_mitten",
+   "text": "You lost a mitten for the third time this winter.",
+   "minAge": 3,
+   "maxAge": 10,
+   "effects": {
+    "stats": {
+     "mood": -2
+    }
+   },
+   "title": "Lost Mitten",
+   "cat": "Family"
+  },
+  {
+   "id": "c_swim",
+   "text": "You passed your swimming level and got a little badge.",
+   "minAge": 5,
+   "maxAge": 11,
+   "effects": {
+    "stats": {
+     "mood": 5,
+     "health": 1
+    },
+    "fitness": 1
+   },
+   "title": "Swim Badge",
+   "cat": "Health"
+  },
+  {
+   "id": "c_nightmare",
+   "text": "You woke up from a nightmare and slept in your parents' room.",
+   "minAge": 3,
+   "maxAge": 8,
+   "effects": {
+    "stats": {
+     "mood": -2,
+     "energy": -5
+    },
+    "relationship": {
+     "parents": 2
+    }
+   },
+   "title": "Bad Dream",
+   "cat": "Family"
+  },
+  {
+   "id": "c_bug_collection",
+   "text": "You started a bug collection. Your {mother} asked you to keep it outside.",
+   "minAge": 5,
+   "maxAge": 11,
+   "effects": {
+    "stats": {
+     "mood": 3,
+     "smarts": 2
+    }
+   },
+   "title": "Bug Collector",
+   "cat": "Family"
+  },
+  {
+   "id": "c_school_play",
+   "text": "You were a tree in the school play and took it very seriously.",
+   "minAge": 5,
+   "maxAge": 10,
+   "effects": {
+    "stats": {
+     "mood": 4,
+     "charm": 2
+    }
+   },
+   "title": "Tree in the Play",
+   "cat": "School",
+   "requires": {
+    "inSchool": true
+   }
+  },
+  {
+   "id": "c_field_trip",
+   "text": "The class went on a field trip and you got to sit next to your best friend.",
+   "minAge": 6,
+   "maxAge": 12,
+   "effects": {
+    "stats": {
+     "mood": 5,
+     "smarts": 1
+    }
+   },
+   "title": "Field Trip",
+   "cat": "School",
+   "requires": {
+    "inSchool": true
+   }
+  },
+  {
+   "id": "c_cartoon",
+   "text": "You watched your favorite cartoon so much you could recite it.",
+   "minAge": 3,
+   "maxAge": 10,
+   "effects": {
+    "stats": {
+     "mood": 4,
+     "energy": -3
+    }
+   },
+   "title": "Cartoon Marathon",
+   "cat": "Family"
+  },
+  {
+   "id": "c_sleepover",
+   "text": "You had your first sleepover and stayed up way too late.",
+   "minAge": 6,
+   "maxAge": 12,
+   "effects": {
+    "stats": {
+     "mood": 7,
+     "energy": -8
+    }
+   },
+   "title": "First Sleepover",
+   "cat": "Friends",
+   "requires": {
+    "inSchool": true
+   }
+  },
+  {
+   "id": "c_scraped_knee",
+   "text": "You fell off the swing and scraped both knees. Brave face, though.",
+   "minAge": 3,
+   "maxAge": 10,
+   "effects": {
+    "stats": {
+     "mood": -2,
+     "health": -2
+    }
+   },
+   "title": "Scraped Knees",
+   "cat": "Health"
+  },
+  {
+   "id": "c_birthday_cake",
+   "text": "Your birthday cake had too many candles and a lot of frosting on your face.",
+   "minAge": 3,
+   "maxAge": 12,
+   "effects": {
+    "stats": {
+     "mood": 7
+    }
+   },
+   "title": "Cake Face",
+   "cat": "Family"
+  },
+  {
+   "id": "c_pet_rock",
+   "text": "You adopted a pet rock and gave it a name.",
+   "minAge": 4,
+   "maxAge": 9,
+   "effects": {
+    "stats": {
+     "mood": 3
+    }
+   },
+   "title": "Pet Rock",
+   "cat": "Family"
+  },
+  {
+   "id": "c_recess_game",
+   "text": "You invented a recess game that the whole class started playing.",
+   "minAge": 6,
+   "maxAge": 12,
+   "effects": {
+    "stats": {
+     "mood": 6,
+     "charm": 2
+    }
+   },
+   "title": "Recess Inventor",
+   "cat": "School",
+   "requires": {
+    "inSchool": true
+   }
+  },
+  {
+   "id": "c_broken_vase",
+   "text": "You broke a vase and hid the pieces. Nobody has noticed yet.",
+   "minAge": 4,
+   "maxAge": 10,
+   "effects": {
+    "stats": {
+     "mood": -2
+    },
+    "karma": -1
+   },
+   "title": "Broken Vase",
+   "cat": "Family"
+  },
+  {
+   "id": "c_library_card",
+   "text": "You got your own library card and checked out five books at once.",
+   "minAge": 5,
+   "maxAge": 11,
+   "effects": {
+    "stats": {
+     "mood": 4,
+     "smarts": 3
+    }
+   },
+   "title": "Library Card",
+   "cat": "School"
+  },
+  {
+   "id": "c_snow_day",
+   "text": "School was cancelled for a snow day. You built a snowman the size of your dad.",
+   "minAge": 5,
+   "maxAge": 12,
+   "effects": {
+    "stats": {
+     "mood": 8
+    },
+    "fitness": 1
+   },
+   "title": "Snow Day",
+   "cat": "Family"
+  },
+  {
+   "id": "c_grandparent_cookies",
+   "text": "Your grandparent baked you a whole tray of cookies. You shared maybe two.",
+   "minAge": 3,
+   "maxAge": 12,
+   "effects": {
+    "stats": {
+     "mood": 6
+    }
+   },
+   "title": "Cookie Day",
+   "cat": "Family"
+  },
+  {
+   "id": "c_talent_show",
+   "text": "You joined the school talent show. Your act was loud and mostly on time.",
+   "minAge": 7,
+   "maxAge": 12,
+   "effects": {
+    "stats": {
+     "mood": 5,
+     "charm": 2
+    }
+   },
+   "title": "Talent Show",
+   "cat": "School",
+   "requires": {
+    "inSchool": true
+   }
+  },
+  {
+   "id": "c_lost_in_store",
+   "text": "You got lost in the grocery store for ten minutes. A friendly cashier helped you find your family.",
+   "minAge": 3,
+   "maxAge": 8,
+   "effects": {
+    "stats": {
+     "mood": -3
+    },
+    "stress": 3
+   },
+   "title": "Lost in the Store",
+   "cat": "Family"
+  },
+  {
+   "id": "c_gold_star",
+   "text": "Your teacher gave you a gold star for being helpful.",
+   "minAge": 5,
+   "maxAge": 10,
+   "effects": {
+    "stats": {
+     "mood": 5
+    },
+    "grades": 1
+   },
+   "title": "Gold Star",
+   "cat": "School",
+   "requires": {
+    "inSchool": true
+   }
+  },
+  {
+   "id": "c_dentist",
+   "text": "The dentist said your teeth look great and gave you a tiny toy.",
+   "minAge": 4,
+   "maxAge": 12,
+   "effects": {
+    "stats": {
+     "mood": 3,
+     "health": 1
+    }
+   },
+   "title": "Dentist Visit",
+   "cat": "Health"
   }
  ]
 }

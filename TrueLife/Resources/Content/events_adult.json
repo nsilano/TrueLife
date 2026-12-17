@@ -950,6 +950,568 @@
      }
     }
    ]
+  },
+  {
+   "id": "a_coffee_spill",
+   "text": "You spilled coffee all over your shirt right before an important meeting.",
+   "minAge": 18,
+   "maxAge": 59,
+   "effects": {
+    "stats": {
+     "mood": -4
+    },
+    "stress": 4
+   },
+   "title": "Coffee Disaster",
+   "cat": "Work",
+   "requires": {
+    "hasJob": true
+   }
+  },
+  {
+   "id": "a_new_mattress",
+   "text": "You finally bought a good mattress and slept like a baby.",
+   "minAge": 20,
+   "maxAge": 59,
+   "effects": {
+    "stats": {
+     "mood": 4,
+     "health": 2,
+     "energy": 10
+    },
+    "money": -120
+   },
+   "title": "Great Mattress",
+   "cat": "Home"
+  },
+  {
+   "id": "a_traffic",
+   "text": "You sat in traffic for two hours. You learned the radio's whole playlist.",
+   "minAge": 18,
+   "maxAge": 59,
+   "effects": {
+    "stats": {
+     "mood": -4
+    },
+    "stress": 5
+   },
+   "title": "Gridlock",
+   "cat": "Life",
+   "requires": {
+    "hasCar": true
+   }
+  },
+  {
+   "id": "a_neighbor_cookies",
+   "text": "A neighbor left cookies at your door with a thank-you note.",
+   "minAge": 18,
+   "maxAge": 70,
+   "effects": {
+    "stats": {
+     "mood": 5
+    }
+   },
+   "title": "Neighborly",
+   "cat": "Home"
+  },
+  {
+   "id": "a_friend_dinner",
+   "text": "A friend cooked you a surprisingly great dinner.",
+   "minAge": 18,
+   "maxAge": 59,
+   "effects": {
+    "stats": {
+     "mood": 6,
+     "health": 1
+    }
+   },
+   "title": "Dinner Guest",
+   "cat": "Friends"
+  },
+  {
+   "id": "a_free_coffee",
+   "text": "The barista gave you a free coffee for no reason. Your day got better.",
+   "minAge": 18,
+   "maxAge": 70,
+   "effects": {
+    "stats": {
+     "mood": 3
+    }
+   },
+   "title": "Free Coffee",
+   "cat": "Life"
+  },
+  {
+   "id": "a_gym_streak",
+   "text": "You kept a steady gym streak for a whole month.",
+   "minAge": 18,
+   "maxAge": 55,
+   "effects": {
+    "stats": {
+     "mood": 4,
+     "health": 2,
+     "energy": -5
+    },
+    "fitness": 2
+   },
+   "title": "Gym Streak",
+   "cat": "Fitness"
+  },
+  {
+   "id": "a_lottery_small",
+   "text": "You won a small prize on a scratch card.",
+   "minAge": 18,
+   "maxAge": 80,
+   "effects": {
+    "stats": {
+     "mood": 5
+    },
+    "money": 75
+   },
+   "title": "Small Win",
+   "cat": "Money",
+   "weight": 0.7
+  },
+  {
+   "id": "a_bad_haircut",
+   "text": "You tried a new barber and regretted it for six weeks.",
+   "minAge": 18,
+   "maxAge": 59,
+   "effects": {
+    "stats": {
+     "mood": -4,
+     "charm": -1
+    }
+   },
+   "title": "Bad Haircut",
+   "cat": "Life"
+  },
+  {
+   "id": "a_work_lunch",
+   "text": "Your coworkers organized a team lunch and you actually enjoyed it.",
+   "minAge": 20,
+   "maxAge": 59,
+   "effects": {
+    "stats": {
+     "mood": 4
+    },
+    "performance": 2
+   },
+   "title": "Team Lunch",
+   "cat": "Work",
+   "requires": {
+    "hasJob": true
+   }
+  },
+  {
+   "id": "a_phone_screen",
+   "text": "You dropped your phone and cracked the screen. Typical.",
+   "minAge": 18,
+   "maxAge": 70,
+   "effects": {
+    "stats": {
+     "mood": -4
+    },
+    "money": -60
+   },
+   "title": "Cracked Screen",
+   "cat": "Life"
+  },
+  {
+   "id": "a_weekend_hike",
+   "text": "You spent a weekend hiking and came back sore and happy.",
+   "minAge": 18,
+   "maxAge": 59,
+   "effects": {
+    "stats": {
+     "mood": 6,
+     "health": 2,
+     "energy": -8
+    },
+    "fitness": 1
+   },
+   "title": "Weekend Hike",
+   "cat": "Fitness"
+  },
+  {
+   "id": "a_old_friend",
+   "text": "You ran into an old friend you hadn't seen in years.",
+   "minAge": 20,
+   "maxAge": 70,
+   "effects": {
+    "stats": {
+     "mood": 7
+    }
+   },
+   "title": "Old Friend",
+   "cat": "Friends"
+  },
+  {
+   "id": "a_burnt_dinner",
+   "text": "You burned dinner and ordered takeout instead.",
+   "minAge": 18,
+   "maxAge": 59,
+   "effects": {
+    "stats": {
+     "mood": -2
+    },
+    "money": -25
+   },
+   "title": "Burnt Dinner",
+   "cat": "Home"
+  },
+  {
+   "id": "a_savings_bump",
+   "text": "You checked your savings and realized you're doing better than you thought.",
+   "minAge": 22,
+   "maxAge": 60,
+   "effects": {
+    "stats": {
+     "mood": 5
+    },
+    "stress": -3
+   },
+   "title": "Good Numbers",
+   "cat": "Money",
+   "requires": {
+    "minMoney": 2000
+   }
+  },
+  {
+   "id": "a_late_bill",
+   "text": "A surprise bill showed up in the mail.",
+   "minAge": 20,
+   "maxAge": 70,
+   "effects": {
+    "stats": {
+     "mood": -4
+    },
+    "money": -90,
+    "stress": 4
+   },
+   "title": "Surprise Bill",
+   "cat": "Money"
+  },
+  {
+   "id": "a_job_stress",
+   "text": "Work piled up and you felt the weight of it for a week.",
+   "minAge": 20,
+   "maxAge": 59,
+   "effects": {
+    "stats": {
+     "mood": -4
+    },
+    "stress": 7,
+    "performance": -2
+   },
+   "title": "Pile of Work",
+   "cat": "Work",
+   "requires": {
+    "hasJob": true
+   }
+  },
+  {
+   "id": "a_good_review",
+   "text": "Your manager gave you a glowing performance review.",
+   "minAge": 20,
+   "maxAge": 59,
+   "effects": {
+    "stats": {
+     "mood": 6
+    },
+    "performance": 5
+   },
+   "title": "Great Review",
+   "cat": "Work",
+   "requires": {
+    "hasJob": true
+   }
+  },
+  {
+   "id": "a_partner_surprise",
+   "text": "{partner} surprised you with a thoughtful little gift.",
+   "minAge": 18,
+   "maxAge": 80,
+   "effects": {
+    "stats": {
+     "mood": 7
+    },
+    "relationship": {
+     "partner": 5
+    }
+   },
+   "title": "Sweet Surprise",
+   "cat": "Love",
+   "requires": {
+    "hasPartner": true
+   }
+  },
+  {
+   "id": "a_partner_cook",
+   "text": "{partner} cooked dinner and the kitchen survived.",
+   "minAge": 18,
+   "maxAge": 80,
+   "effects": {
+    "stats": {
+     "mood": 5
+    },
+    "relationship": {
+     "partner": 3
+    }
+   },
+   "title": "Home Cooked",
+   "cat": "Love",
+   "requires": {
+    "hasPartner": true
+   }
+  },
+  {
+   "id": "a_forgot_anniv",
+   "text": "You forgot a little date that mattered to {partner}.",
+   "minAge": 18,
+   "maxAge": 70,
+   "effects": {
+    "stats": {
+     "mood": -4
+    },
+    "relationship": {
+     "partner": -4
+    }
+   },
+   "title": "Forgot the Date",
+   "cat": "Love",
+   "requires": {
+    "hasPartner": true
+   }
+  },
+  {
+   "id": "a_sibling_call",
+   "text": "Your {sibling} called just to chat for an hour.",
+   "minAge": 18,
+   "maxAge": 80,
+   "effects": {
+    "stats": {
+     "mood": 5
+    },
+    "relationship": {
+     "sibling": 3
+    }
+   },
+   "title": "Sibling Catch-Up",
+   "cat": "Family"
+  },
+  {
+   "id": "a_parent_visit",
+   "text": "You visited your {mother} for the weekend and ate way too much.",
+   "minAge": 18,
+   "maxAge": 60,
+   "effects": {
+    "stats": {
+     "mood": 6
+    },
+    "relationship": {
+     "mother": 3
+    }
+   },
+   "title": "Family Weekend",
+   "cat": "Family"
+  },
+  {
+   "id": "a_pet_cuddle",
+   "text": "Your {pet} curled up on your lap all evening.",
+   "minAge": 18,
+   "maxAge": 80,
+   "effects": {
+    "stats": {
+     "mood": 6
+    },
+    "relationship": {
+     "pet": 3
+    },
+    "stress": -4
+   },
+   "title": "Cozy Pet",
+   "cat": "Pets",
+   "requires": {
+    "hasPet": true
+   }
+  },
+  {
+   "id": "a_pet_mess",
+   "text": "Your {pet} destroyed something you liked. You can't stay mad.",
+   "minAge": 18,
+   "maxAge": 80,
+   "effects": {
+    "stats": {
+     "mood": -1
+    },
+    "money": -25,
+    "relationship": {
+     "pet": 1
+    }
+   },
+   "title": "Pet Chaos",
+   "cat": "Pets",
+   "requires": {
+    "hasPet": true
+   }
+  },
+  {
+   "id": "a_car_wash",
+   "text": "You washed your {car} and it looks brand new.",
+   "minAge": 18,
+   "maxAge": 70,
+   "effects": {
+    "stats": {
+     "mood": 3
+    }
+   },
+   "title": "Fresh Wash",
+   "cat": "Vehicle",
+   "requires": {
+    "hasCar": true
+   }
+  },
+  {
+   "id": "a_flat_tire",
+   "text": "You got a flat tire on the way to work.",
+   "minAge": 18,
+   "maxAge": 70,
+   "effects": {
+    "stats": {
+     "mood": -4
+    },
+    "money": -80,
+    "stress": 4
+   },
+   "title": "Flat Tire",
+   "cat": "Vehicle",
+   "requires": {
+    "hasCar": true
+   }
+  },
+  {
+   "id": "a_rent_hike",
+   "text": "Your landlord raised the rent by a little.",
+   "minAge": 20,
+   "maxAge": 59,
+   "effects": {
+    "stats": {
+     "mood": -4
+    },
+    "stress": 5
+   },
+   "title": "Rent Hike",
+   "cat": "Home",
+   "requires": {
+    "home": "rent"
+   }
+  },
+  {
+   "id": "a_good_sleep",
+   "text": "You slept eight full hours and woke up feeling unstoppable.",
+   "minAge": 18,
+   "maxAge": 60,
+   "effects": {
+    "stats": {
+     "mood": 5,
+     "health": 2,
+     "energy": 12
+    }
+   },
+   "title": "Great Sleep",
+   "cat": "Health"
+  },
+  {
+   "id": "a_cold",
+   "text": "You came down with a nasty cold and spent a week sniffling.",
+   "minAge": 18,
+   "maxAge": 70,
+   "effects": {
+    "stats": {
+     "mood": -4,
+     "health": -3,
+     "energy": -10
+    }
+   },
+   "title": "Common Cold",
+   "cat": "Health"
+  },
+  {
+   "id": "a_bookstore",
+   "text": "You lost an afternoon in a bookstore and left with a stack.",
+   "minAge": 18,
+   "maxAge": 70,
+   "effects": {
+    "stats": {
+     "mood": 4,
+     "smarts": 2
+    },
+    "money": -30
+   },
+   "title": "Bookstore Trip",
+   "cat": "Life"
+  },
+  {
+   "id": "a_charity_run",
+   "text": "You joined a charity run and finished with a big smile.",
+   "minAge": 18,
+   "maxAge": 55,
+   "effects": {
+    "stats": {
+     "mood": 6
+    },
+    "fitness": 1,
+    "karma": 3
+   },
+   "title": "Charity Run",
+   "cat": "Fitness"
+  },
+  {
+   "id": "a_dinner_party",
+   "text": "You hosted a dinner party and everyone stayed way too late.",
+   "minAge": 22,
+   "maxAge": 65,
+   "effects": {
+    "stats": {
+     "mood": 7,
+     "charm": 1
+    },
+    "money": -60
+   },
+   "title": "Dinner Party",
+   "cat": "Friends"
+  },
+  {
+   "id": "a_taxes_refund",
+   "text": "Your tax refund came in earlier than you expected.",
+   "minAge": 20,
+   "maxAge": 70,
+   "effects": {
+    "stats": {
+     "mood": 6
+    },
+    "money": 300
+   },
+   "title": "Tax Refund",
+   "cat": "Money",
+   "requires": {
+    "hasJob": true
+   }
+  },
+  {
+   "id": "a_wrong_number",
+   "text": "A wrong number turned into a surprisingly nice conversation.",
+   "minAge": 18,
+   "maxAge": 70,
+   "effects": {
+    "stats": {
+     "mood": 3,
+     "charm": 1
+    }
+   },
+   "title": "Wrong Number",
+   "cat": "Life"
   }
  ]
 }

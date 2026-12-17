@@ -240,6 +240,143 @@
    },
    "title": "100th Birthday",
    "cat": "Life"
+  },
+  {
+   "id": "s_crossword",
+   "text": "You finished the hardest crossword of the week without help.",
+   "minAge": 60,
+   "maxAge": 95,
+   "effects": {
+    "stats": {
+     "mood": 5,
+     "smarts": 2
+    }
+   },
+   "title": "Crossword Champion",
+   "cat": "Life"
+  },
+  {
+   "id": "s_old_photos",
+   "text": "You went through old photo albums and smiled at every page.",
+   "minAge": 60,
+   "maxAge": 95,
+   "effects": {
+    "stats": {
+     "mood": 6
+    }
+   },
+   "title": "Old Photos",
+   "cat": "Family"
+  },
+  {
+   "id": "s_bad_knee",
+   "text": "Your knee acted up and stairs became an adventure.",
+   "minAge": 60,
+   "maxAge": 95,
+   "effects": {
+    "stats": {
+     "mood": -4,
+     "health": -2
+    }
+   },
+   "title": "Creaky Knee",
+   "cat": "Health"
+  },
+  {
+   "id": "s_grandkid_visit",
+   "text": "Your grandchildren visited and the house was full of noise and joy.",
+   "minAge": 60,
+   "maxAge": 95,
+   "effects": {
+    "stats": {
+     "mood": 9,
+     "energy": -8
+    }
+   },
+   "title": "Grandkid Weekend",
+   "cat": "Family"
+  },
+  {
+   "id": "s_park_bench",
+   "text": "You spent an afternoon on a park bench, watching the world go by.",
+   "minAge": 60,
+   "maxAge": 95,
+   "effects": {
+    "stats": {
+     "mood": 4
+    },
+    "stress": -5
+   },
+   "title": "Park Bench",
+   "cat": "Life"
+  },
+  {
+   "id": "s_new_friend_class",
+   "text": "You joined a community class and met someone fun.",
+   "minAge": 60,
+   "maxAge": 95,
+   "effects": {
+    "stats": {
+     "mood": 6,
+     "charm": 1
+    }
+   },
+   "title": "Community Class",
+   "cat": "Friends"
+  },
+  {
+   "id": "s_afternoon_nap",
+   "text": "A long afternoon nap fixed everything.",
+   "minAge": 62,
+   "maxAge": 95,
+   "effects": {
+    "stats": {
+     "mood": 3,
+     "energy": 10
+    }
+   },
+   "title": "Perfect Nap",
+   "cat": "Health"
+  },
+  {
+   "id": "s_memory_slip",
+   "text": "You forgot why you walked into the kitchen. Again.",
+   "minAge": 62,
+   "maxAge": 95,
+   "effects": {
+    "stats": {
+     "mood": -2
+    }
+   },
+   "title": "Senior Moment",
+   "cat": "Health"
+  },
+  {
+   "id": "s_old_song",
+   "text": "An old song came on the radio and took you back fifty years.",
+   "minAge": 60,
+   "maxAge": 95,
+   "effects": {
+    "stats": {
+     "mood": 6
+    }
+   },
+   "title": "Old Song",
+   "cat": "Life"
+  },
+  {
+   "id": "s_dr_checkup",
+   "text": "Your checkup went well. The doctor said to keep doing what you're doing.",
+   "minAge": 60,
+   "maxAge": 95,
+   "effects": {
+    "stats": {
+     "mood": 5,
+     "health": 2
+    }
+   },
+   "title": "Clean Checkup",
+   "cat": "Health"
   }
  ]
 }
