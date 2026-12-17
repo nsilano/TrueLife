@@ -6,7 +6,7 @@ const src=["data.js","art.js","art_fn.js","engine.js","actions.js","activities.j
 const t=`
 const EVENTS=[],JOBS=__jobs.jobs;const res=[];const ok=(n,c,x)=>res.push([c?"PASS":"FAIL",n,x||""]);
 newLife("Test","Worker","male");S.rng=7;const c=C();c.age=25;c.ed.diploma=true;c.ed.stage="finished";c.st.smarts=90;c.st.charm=90;c.money=500000;c.st.energy=100;c.license=true;
-const j0=JOBS.find(j=>!j.partTime&&!(j.reqs&&j.reqs.length)&&listings(false).some(l=>l.id===j.id))||listings(false)[0];
+const j0=JOBS.find(j=>!j.partTime&&!(j.reqs&&j.reqs.length)&&listings(false).some(l=>l.id===j.id))||listings(false).find(jobQualified)||JOBS.find(j=>j.id==="admin");
 c.yr.applied=[];let r;for(let i=0;i<30&&!c.job;i++){c.yr.applied=[];r=applyJob(j0.id)}
 ok("got a job",!!c.job);const j=c.job;
 ok("job has a team with a boss",Array.isArray(j.team)&&j.team.some(p=>p.rel==="boss")&&j.team.filter(p=>p.rel==="coworker").length>=3,j.team.length+" people");
