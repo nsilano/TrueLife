@@ -199,6 +199,7 @@ struct BuyPopup: View {
                         }
                     }.padding(.horizontal, 18)
                     PopupMeters(items: info.meters.map { ($0.0, $0.1) })
+                    if !info.warn.isEmpty { Text(info.warn).font(Theme.font(14, .bold)).foregroundStyle(Theme.yellow).multilineTextAlignment(.center).padding(.horizontal, 18) }
                     if !info.note.isEmpty { Text(info.note).font(Theme.font(14, .bold)).foregroundStyle(Theme.yellow).multilineTextAlignment(.center).padding(.horizontal, 18) }
                     VStack(spacing: 12) {
                         ForEach(Array(info.buttons.enumerated()), id: \.offset) { (_, b) in

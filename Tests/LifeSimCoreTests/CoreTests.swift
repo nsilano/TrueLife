@@ -983,4 +983,17 @@ final class CoreTests: XCTestCase {
         XCTAssertFalse(g.lotteryBuy(5).ok)
         g.c.yr = YearFlags(); g.c.country = "Egypt"; XCTAssertFalse(g.lottery().ok)
     }
+
+    func testPregnancyTakesAYear() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States"); g.c.age = 30; g.c.money = 1_000_000; g.s.pending = nil; g.c.sterile = false
+        let kids = g.ppl("child").count
+        var r = g.fertility("surrogate")
+        var tries = 0
+        while g.c.preg == nil && tries < 20 { g.c.yr.baby = false; r = g.fertility("surrogate"); tries += 1 }
+        XCTAssertNotNil(g.c.preg); XCTAssertEqual(g.ppl("child").count, kids)
+        g.c.yr.baby = false; XCTAssertFalse(g.fertility("ivf").ok)
+        g.ageUp()
+        XCTAssertNil(g.c.preg); XCTAssertGreaterThan(g.ppl("child").count, kids)
+    }
 }

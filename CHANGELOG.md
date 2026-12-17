@@ -4,6 +4,11 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Pets: six places to get one, listings, and a Pets section in Relationships (web + Swift)
 
+### Fixed (pregnancy, unlicensed car buying)
+- Surrogates, IVF, clinic treatment and "Have a Baby" with a partner no longer deliver instantly. The baby is due in about nine months and arrives at your next birthday (`c.preg`, `yBirth`). You can't start another attempt while one is under way. Web and Swift.
+- Buying a car without a driver's license works again. The license caution is now a separate non-blocking `warn` line (yellow) in the purchase popup; `note` still blocks for real reasons. Web and Swift.
+- Tests: `web/test/preg.js`, Swift `testPregnancyTakesAYear`.
+
 ### Changed (lottery)
 - **Lottery moved out of the Casino menu** into the main Activities list (web + Swift), next to Race Tracks.
 - **One play per year.** Tapping it opens a prompt: **Buy 1 ticket** or **Buy 10 tickets** (the 10 option only shows if you can afford it), with a "Never mind" button instead of an X. Ten tickets give ten chances at the same odds; the result summarises every winner. Still follows each country's lottery age and legality, and prizes scale with local prices.

@@ -306,6 +306,7 @@ extension Game {
         return R("You adopted \(b.first), a \(b.age > 0 ? "\(b.age)-year-old" : "baby") \(b.g == "male" ? "boy" : "girl")!")
     }
     func babyBlocked() -> Result? {
+        if c.preg != nil { return NO("A baby is already on the way.") }
         if c.yr.baby { return NO("Give it a year.") }
         if ppl("child").count >= 6 { return NO("Your house is full!") }
         return nil
@@ -316,6 +317,12 @@ extension Game {
         if twins && ch(0.12) && ppl("child").count < 6 { let b2 = mkPerson("child", nil, 0, c.last, ri(80, 100)); c.people.append(b2); t += " And a surprise: twins! Meet \(b2.first), your \(b2.g == "male" ? "son" : "daughter")." }
         add("mood", 12); glow(8)
         return R(t)
+    }
+    /// Births happen at the next birthday: conception takes the rest of this year.
+    func yBirth() {
+        guard let p = c.preg, c.alive else { return }
+        c.preg = nil; c.yr.baby = true
+        write(birth(p.text, twins: p.twins).m)
     }
     func fertility(_ kindIn: String = "treat") -> Result {
         let kind = kindIn.isEmpty ? "treat" : kindIn
@@ -342,7 +349,8 @@ extension Game {
         let over = Double(max(0, c.age - 33))
         let p = kind == "surrogate" ? 0.92 : kind == "ivf" ? max(0.25, 0.8 - over * 0.03) : max(0.15, 0.65 - over * 0.03)
         if !ch(p) { return R(kind == "ivf" ? "The IVF cycle didn't take this time. The doctors say to try again." : "The treatment didn't work this time. The doctors say to keep trying.") }
-        return birth(kind == "surrogate" ? "A surrogate carried your child to term." : kind == "ivf" ? "The IVF cycle worked." : "The clinic's treatment worked.", twins: kind == "ivf")
+        c.preg = Pregnancy(text: kind == "surrogate" ? "A surrogate carried your child to term." : kind == "ivf" ? "The IVF cycle worked." : "The clinic's treatment worked.", twins: kind == "ivf")
+        return R(kind == "surrogate" ? "A surrogate is carrying your child. The baby is due in about nine months." : kind == "ivf" ? "The IVF cycle worked! The baby is due in about nine months." : "The treatment worked! The baby is due in about nine months.")
     }
     func pray() -> Result {
         add("mood", ri(2, 4)); calm(6); add("karma", 2)

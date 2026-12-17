@@ -381,12 +381,13 @@ function interact2(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They
    const amt=Math.round((c.age<13?ri(5,40):c.age<18?ri(20,150):par?ri(200,2000):ri(20,250))*(par?W:1));c.money+=amt;closer(id,-3);return R(`You asked ${n} for money and got ${money(amt)}.`)});
  case"movein":return act(0,()=>{p.liveIn=true;closer(id,ri(4,8));glow(3);return R(`${n} moved in with you. You're splitting the rent now.`)});
  case"propose":return R("Pick a ring and a place first.",false);
- case"baby":if(c.yr.baby)return R("Give it a year.",false);if(c.sterile&&c.g==="male"&&p.g!==c.g)return R("Your procedure means no kids with a partner.",false);if(ppl("child").length>=6)return R("Your house is full!",false);
+ case"baby":if(c.preg)return R("A baby is already on the way.",false);if(c.yr.baby)return R("Give it a year.",false);if(c.sterile&&c.g==="male"&&p.g!==c.g)return R("Your procedure means no kids with a partner.",false);if(ppl("child").length>=6)return R("Your house is full!",false);
   return act(0,()=>{c.yr.baby=true;const adopt=p.g===c.g;
    const fert=adopt?.6:Math.max(.1,.6-Math.max(0,Math.min(c.age,p.age)-35)*.04);
    if(!ch(fert))return R(adopt?`You and ${n} applied to adopt. Still waiting to be matched.`:`You and ${n} tried for a baby. No luck yet.`);
-   const b=mkPerson("child",null,0,c.last,ri(80,100));c.people.push(b);add("mood",12);glow(8);const w=b.g==="male"?"son":"daughter";
-   return R(adopt?`You and ${n} adopted a baby ${w}, ${b.first}!`:`You and ${n} welcomed a baby ${w}, ${b.first}!`)});
+   if(adopt){const b=mkPerson("child",null,0,c.last,ri(80,100));c.people.push(b);add("mood",12);glow(8);const w=b.g==="male"?"son":"daughter";return R(`You and ${n} adopted a baby ${w}, ${b.first}!`)}
+   c.preg={text:`The baby you and ${n} were expecting arrived.`,twins:false};
+   return R(`You and ${n} are expecting a baby! The baby is due in about nine months.`)});
  case"breakup":return act(0,()=>{c.people=c.people.filter(x=>x.id!==id);add("mood",p.rel==="spouse"?-12:-6);add("stress",10);
   if(p.rel==="spouse"){const half=Math.max(0,tr((c.money+c.invest)/2));const fromInv=Math.min(c.invest,half);c.invest-=fromInv;c.money-=half-fromInv;return R(`You divorced ${n}.`+(half>0?` They got ${money(half)} in the settlement.`:""))}
   return R(`You broke up with ${n}.`)});

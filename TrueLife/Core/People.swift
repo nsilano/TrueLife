@@ -87,6 +87,7 @@ extension Game {
         case "propose":
             return NO("Pick a ring and a place first.")
         case "baby":
+            if c.preg != nil { return NO("A baby is already on the way.") }
             if c.yr.baby { return NO("Give it a year.") }
             if c.sterile == true && c.g == "male" && p.g != c.g { return NO("Your procedure means no kids with a partner.") }
             if ppl("child").count >= 6 { return NO("Your house is full!") }
@@ -94,9 +95,10 @@ extension Game {
                 c.yr.baby = true; let adopt = p.g == c.g
                 let fert = adopt ? 0.6 : max(0.1, 0.6 - Double(max(0, min(c.age, p.age) - 35)) * 0.04)
                 if !ch(fert) { return R(adopt ? "You and \(n) applied to adopt. Still waiting to be matched." : "You and \(n) tried for a baby. No luck yet.") }
+                if !adopt { c.preg = Pregnancy(text: "The baby you and \(n) were expecting arrived.", twins: false); return R("You and \(n) are expecting a baby! The baby is due in about nine months.") }
                 let b = mkPerson("child", nil, 0, c.last, ri(80, 100)); c.people.append(b); add("mood", 12); glow(8)
                 let w = b.g == "male" ? "son" : "daughter"
-                return R(adopt ? "You and \(n) adopted a baby \(w), \(b.first)!" : "You and \(n) welcomed a baby \(w), \(b.first)!")
+                return R("You and \(n) adopted a baby \(w), \(b.first)!")
             }
         case "breakup":
             return act(0) {

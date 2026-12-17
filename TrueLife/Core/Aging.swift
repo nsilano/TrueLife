@@ -8,7 +8,7 @@ extension Game {
         guard c.alive, s.pending == nil else { return }
         c.age += 1; c.yr = YearFlags(); s.log.append(LogYear(age: c.age))
         if c.prison != nil { yPrison() } else { yFugitive() }
-        yPeople()
+        yPeople(); yBirth()
         if c.prison == nil { ySchool(); yWork() }
         yHabits(); yDisease(); yConditions(); yMoney(); ySocial(); yHome()
         yStats()

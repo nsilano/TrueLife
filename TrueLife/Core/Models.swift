@@ -256,6 +256,8 @@ public struct Character: Codable, Equatable {
     public var record = 0
     public var cit: [String]? = nil
     public var visa: Visa? = nil
+    /// A pregnancy in progress: the baby arrives at the next birthday.
+    public var preg: Pregnancy? = nil
     public var jobHist: [JobStint]? = nil
     public var crimeLog: [CrimeEntry]? = nil
     public var caught = 0
@@ -457,6 +459,8 @@ public struct ModalMeter: Equatable, Identifiable {
 }
 
 /// What an action returns. `ok == false` means nothing happened.
+public struct Pregnancy: Codable, Equatable { public var text: String; public var twins: Bool }
+
 public struct Result: Equatable {
     public var m: String
     public var ok = true

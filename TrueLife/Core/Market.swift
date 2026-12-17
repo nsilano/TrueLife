@@ -220,6 +220,8 @@ public struct PurchaseInfo: Equatable {
     public var rows: [(String, String)] = []
     public var buttons: [(String, String)] = []   // (label, mode: cash | loan | mortgage)
     public var note = ""
+    /// A caution that doesn't stop the purchase.
+    public var warn = ""
     public var art: String? = nil
     public var meters: [(String, Int)] = []
     public var noClose = false
@@ -239,7 +241,7 @@ extension Game {
         let kind = X["kind"].string
         var o = PurchaseInfo(sid: sid, lid: lid, icon: X["icon"].string, title: L.name, cat: "Item", desc: "")
         o.art = Art.listing(kind, L) ?? Art.store[sid]
-        o.rows = [("Price", Fmt.money(L.price))]; o.buttons = [("Buy it", "cash")]; o.note = storeStop(X) ?? (X["kind"].string == "car" && !c.license ? "Careful: you don't have a driver's license. If you get pulled over, you could be arrested." : "")
+        o.rows = [("Price", Fmt.money(L.price))]; o.buttons = [("Buy it", "cash")]; o.note = storeStop(X) ?? ""; o.warn = X["kind"].string == "car" && !c.license ? "Careful: you don't have a driver's license. If you get pulled over, you could be arrested." : ""
         switch kind {
         case "car":
             let age = L.age ?? 0, used = age > 0
