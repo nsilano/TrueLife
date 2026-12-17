@@ -385,17 +385,16 @@ function renderCover(){const cv=$("cover"),c=C();const show=ui.setup||!c.alive;c
  if(ui.setup){const F=ui.form||(ui.form=rollForm()),canCancel=c.alive&&c.age>0,nm=((F.first||"")+" "+(F.last||"")).trim()||"Unnamed";
   const opt=(v,l,sel)=>`<option value="${esc(v)}"${sel?" selected":""}>${esc(l)}</option>`;
   cv.innerHTML=`<div class="cv nl"><div class="nlh"><span class="nli">${svg("baby")}</span><div><div class="eyebrow">TRUELIFE</div><h1>Create a New Life</h1></div>${canCancel?`<button class="nlx" data-a="cancelSetup" aria-label="Close">X</button>`:""}</div>
-   <div class="nlbody"><div class="prevcard"><div class="prevav">${avatar(initials(F.first||"?",F.last||""),104,F.gender==="male"?"#BFE0F8":"#F8C9DA")}</div><div class="eyebrow mid">APPEARANCE PREVIEW</div>
-    <div class="vseg">${[["baby","Baby","baby"],["adult","Adult","id"]].map(([v,l,ic])=>`<button data-a="view" data-x="${v}" class="${F.view===v?"on":""}"><span>${svg(ic)}</span>${l}</button>`).join("")}</div>
-    <div class="nltag">New life</div><div class="nlname">${esc(nm)}</div><div class="nlloc">${flagOf(F.country)} ${esc(F.city)}, ${esc(F.country)}</div></div>
+   <div class="nlbody"><div class="prevcard"><div class="prevav">${avatar(initials(F.first||"?",F.last||""),84,F.gender==="male"?"#BFE0F8":"#F8C9DA")}</div><div class="prevtxt"><div class="nltag">New life</div><div class="nlname">${esc(nm)}</div><div class="nlloc">${flagOf(F.country)} ${esc(F.city)}, ${esc(F.country)}</div>
+    <div class="vseg">${[["baby","Baby","baby"],["adult","Adult","id"]].map(([v,l,ic])=>`<button data-a="view" data-x="${v}" class="${F.view===v?"on":""}"><span>${svg(ic)}</span>${l}</button>`).join("")}</div></div></div>
    <div class="eyebrow">IDENTITY</div>
    <div class="two"><label><span>${svg("people")}First name</span><input id="fn" value="${esc(F.first)}" maxlength="20" autocomplete="off"></label><label><span>${svg("people")}Last name</span><input id="ln" value="${esc(F.last)}" maxlength="20" autocomplete="off"></label></div>
-   <div class="sel"><span>${svg("heart")}Gender</span>${dd("gen",[["male","♂  Male"],["female","♀  Female"]],F.gender)}</div>
+   <div class="two"><div class="sel"><span>${svg("heart")}Gender</span>${dd("gen",[["male","♂  Male"],["female","♀  Female"]],F.gender)}</div>
+   <div class="sel"><span>${svg("wallet")}Family</span>${dd("wlt",[["","Random"],["poor","Struggling"],["middle","Comfortable"],["rich","Wealthy"]],F.wealth||"")}</div></div>
    <div class="eyebrow">BIRTHPLACE</div>
-   <div class="sel"><span>${svg("globe")}Birth country</span>${dd("cty",Object.keys(COUNTRIES).map(k=>[k,flagOf(k)+"  "+k]),F.country)}</div>
-   <div class="sel"><span>${svg("home")}Birth city</span>${dd("cit",(COUNTRIES[F.country]||[]).map(k=>[k,k]),F.city)}</div>
-   <div class="sel"><span>${svg("wallet")}Family background</span>${dd("wlt",[["","Random"],["poor","Struggling"],["middle","Comfortable"],["rich","Wealthy"]],F.wealth||"")}</div>
-   <div class="muted" style="font-size:13px">Parents, siblings, looks and talents are always left to chance.</div></div>
+   <div class="two"><div class="sel"><span>${svg("globe")}Country</span>${dd("cty",Object.keys(COUNTRIES).map(k=>[k,flagOf(k)+"  "+k]),F.country)}</div>
+   <div class="sel"><span>${svg("home")}City</span>${dd("cit",(COUNTRIES[F.country]||[]).map(k=>[k,k]),F.city)}</div></div>
+   <div class="muted nlhint">Parents, siblings, looks and talents are always left to chance.</div></div>
    <div class="nlfoot"><button class="prim" data-a="born">Start Life</button><button class="prim alt" data-a="rerollform">Randomize Details</button></div></div>`;return}
  const tail=S.log[S.log.length-1].e.slice(-4);
  cv.innerHTML=`<div class="cv"><div class="hero">${avatar(initials(c.first,c.last),84,"var(--div)")}<div class="rip">Rest in peace</div><h1>${esc(c.first+" "+c.last)}</h1><div class="big" style="font-size:18px">Lived to ${c.age}</div>${c.cause?`<div class="muted" style="font-size:15px">Died of ${esc(c.cause)}.</div>`:""}</div>
@@ -521,9 +520,9 @@ async function doAnything(){const c=C(),inp=$("anyin"),text=(inp?inp.value:"").t
  const r=applyAnything(res,text);
  if(r.ok){ui.draft=""}
  out(r)}
-function rollForm(){const g=ch(.5)?"male":"female",k=pick(Object.keys(COUNTRIES));return{first:fname(g),last:pick(LAST),gender:g,country:k,city:pick(COUNTRIES[k]),wealth:"",view:"baby"}}
+function rollForm(){const g=ch(.5)?"male":"female",k=pick(Object.keys(COUNTRIES));return{first:fname(g,k),last:lname(k),gender:g,country:k,city:pick(COUNTRIES[k]),wealth:"",view:"baby",auto:true}}
 function openSetup(){ui.setup=true;ui.form=rollForm();ui.stack=[];ui.confirm=null}
-function readForm(){const F=ui.form;if(!F||!$("fn"))return;F.first=$("fn").value;F.last=$("ln").value}
+function readForm(){const F=ui.form;if(!F||!$("fn"))return;if($("fn").value!==F.first||$("ln").value!==F.last)F.auto=false;F.first=$("fn").value;F.last=$("ln").value}
 const logCount=()=>S.log.reduce((n,y)=>n+y.e.length,0);
 function newLogText(n){const all=[];S.log.forEach(y=>y.e.forEach(e=>all.push(e[0])));return all.slice(n).join("\n")}
 const split=x=>{const i=String(x).indexOf("|");return i<0?[x,""]:[x.slice(0,i),x.slice(i+1)]};
@@ -588,7 +587,7 @@ const H={
  cancelSetup:()=>{ui.setup=false;renderMain()}};
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;const f=H[b.dataset.a];if(f)f(b.dataset.x)});
 document.addEventListener("input",ev=>{const t=ev.target;if(t.id==="lsrent"&&ui.ls){ui.ls.rent=+t.value;$("lsamt").textContent=money(ui.ls.rent);lsNote();return}if(t.id==="rbsl"&&ui.race){const v=betFromPos(t.value,+t.dataset.mn,+t.dataset.mx);ui.race.bet=v;$("rbamt").textContent=money(v);return}if(t.id==="betsl"&&ui.casino){const v=betFromPos(t.value,+t.dataset.mn,+t.dataset.mx);ui.caBet=v;$("bamt").textContent=money(v);$("bplace").textContent="Place bet · "+money(v)}});
-document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="fmv"){ui.fmv=t.value;return}if(ui.ls&&/^ls(feat|loc|pet|dep)$/.test(t.id)){ui.ls[t.id.slice(2)]=t.value;lsNote();return}if((t.id==="tp1"||t.id==="tp2")&&ui.trip){tripCostLine();return}if(t.id==="rhorse"&&ui.race){ui.race.pick=+t.value;return}if(t.id==="lnamt"&&ui.loan){ui.loan.amt=+t.value;renderMain()}else if(t.id==="lnterm"&&ui.loan){ui.loan.yrs=+t.value;renderMain()}else if(t.id==="cty"){readForm();ui.form.country=t.value;ui.form.city=pick(COUNTRIES[t.value]);renderMain()}else if(t.id==="cit")ui.form.city=t.value;else if(t.id==="gen"){readForm();ui.form.gender=t.value;renderMain()}else if(t.id==="wlt")ui.form.wealth=t.value;else if(t.id==="fn"||t.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
+document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="fmv"){ui.fmv=t.value;return}if(ui.ls&&/^ls(feat|loc|pet|dep)$/.test(t.id)){ui.ls[t.id.slice(2)]=t.value;lsNote();return}if((t.id==="tp1"||t.id==="tp2")&&ui.trip){tripCostLine();return}if(t.id==="rhorse"&&ui.race){ui.race.pick=+t.value;return}if(t.id==="lnamt"&&ui.loan){ui.loan.amt=+t.value;renderMain()}else if(t.id==="lnterm"&&ui.loan){ui.loan.yrs=+t.value;renderMain()}else if(t.id==="cty"){readForm();ui.form.country=t.value;ui.form.city=pick(COUNTRIES[t.value]);if(ui.form.auto){ui.form.first=fname(ui.form.gender,t.value);ui.form.last=lname(t.value)}renderMain()}else if(t.id==="cit")ui.form.city=t.value;else if(t.id==="gen"){readForm();ui.form.gender=t.value;if(ui.form.auto)ui.form.first=fname(t.value,ui.form.country);renderMain()}else if(t.id==="wlt")ui.form.wealth=t.value;else if(t.id==="fn"||t.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("input",ev=>{if(ev.target.id==="anyin")ui.draft=ev.target.value;else if(ev.target.id==="fn"||ev.target.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("keydown",ev=>{
  if(ev.key==="Escape"){if(ui.loan&&!ui.modal){ui.loan=null;renderMain()}else if(ui.casino&&ui.casino.phase!=="play"&&ui.casino.phase!=="pick"&&!ui.modal){H.caleave()}else if((ui.buy||ui.pro||ui.exam||ui.upg)&&!ui.modal){ui.buy=null;ui.pro=null;ui.exam=null;ui.upg=null;renderMain()}else if(ui.modal)H.okmodal();else if(ui.stack.length)H.back()}

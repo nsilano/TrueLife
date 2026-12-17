@@ -22,7 +22,7 @@ extension Game {
     func renovCost(_ p: Home) -> Int { jsRound(Double(p.value) * 0.045 * Double(100 - (p.cond ?? 60)) / 50) + 500 }
     public func propRows(_ p: Home) -> [(String, String)] { [("Property Value", Fmt.money(p.value)), ("Remaining Capacity", "\(propCap(p) - (p.amen ?? []).count)")] }
     func amenName(_ id: String) -> String { T("AMEN").array.first { $0["id"].string == id }?["name"].string ?? id }
-    func newTenant() -> String { fname(rnd() < 0.5 ? "male" : "female") + " " + pickS(T("LAST").strings) }
+    func newTenant() -> String { fname(rnd() < 0.5 ? "male" : "female") + " " + lname() }
 
     /// Builds the confirmation prompt for a money-spending property action (or explains why it can't be done).
     public func propAsk(_ kind: String, _ ref: String) -> Result {

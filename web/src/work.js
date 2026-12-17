@@ -171,11 +171,11 @@ function propAct(token){const [k,ref]=String(token).split("|");
  if(k==="party")return throwParty(ref);if(k==="renov")return renovate(ref);if(k==="sell")return ref==="home"?sellHome():sellProp(ref);if(k==="rent")return toggleRent(ref);if(k==="maint")return maintain(ref);return R("Unknown.",false)}
 function toggleRent(ref){const c=C(),p=propOf(ref);if(!p)return R("You don't own that.",false);
  return act(0,()=>{if(ref==="home"){if(p.roomer){p.roomer=false;delete p.tenant;return R("Your roommate moved out. You have the place to yourself again.")}
-   p.roomer=true;p.tenant=pick([...MALE,...FEMALE])+" "+pick(LAST);add("stress",3);return R(`${p.tenant} moved into your spare room and will pay ${money(roomRent(p))} a year.`)}
+   p.roomer=true;p.tenant=fname(ch(.5)?"male":"female")+" "+lname();add("stress",3);return R(`${p.tenant} moved into your spare room and will pay ${money(roomRent(p))} a year.`)}
   return R("Use the listing to rent this property.",false)})}
 function inspectProp(ref){const c=C(),p=propOf(ref);if(!p)return R("You don't own that.",false);if(ref!=="home")ensureTenant(p);if(!hasTenant(ref,p))return R("Nobody is renting this place.",false);
  if(p.insp===c.age)return R("You already inspected this year.",false);
- return act(0,()=>{p.insp=c.age;const tn=ref==="home"?null:p.tn;if(ref==="home"&&!p.tenant)p.tenant=pick([...MALE,...FEMALE])+" "+pick(LAST);const t=tn?tn.first+" "+tn.last:p.tenant,x=rnd();
+ return act(0,()=>{p.insp=c.age;const tn=ref==="home"?null:p.tn;if(ref==="home"&&!p.tenant)p.tenant=fname(ch(.5)?"male":"female")+" "+lname();const t=tn?tn.first+" "+tn.last:p.tenant,x=rnd();
   if(tn)tn.close=clamp(tn.close+2);
   if(x<.5){add("mood",1);if(tn)tn.sat=clamp(tn.sat+3);return R(`You dropped in on ${t}. The place was spotless and the rent is always on time.`)}
   if(x<.75){const d=ri(5,15);if(p.cond!=null)p.cond=Math.max(5,p.cond-d);return R(`You dropped in on ${t} and found a hole in the wall the size of a basketball. The condition dropped.`)}

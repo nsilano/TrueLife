@@ -89,7 +89,7 @@ extension Game {
         return act(25) {
             c.yr.fights += 1
             let g = ch(0.9) ? "male" : "female"
-            let opp = fname(g) + " \"" + pickS(["The Wall", "Hammer", "Ghost", "Mad Dog", "Slick", "Lightning", "Tank", "Cobra"]) + "\" " + pickS(T("LAST").strings)
+            let opp = fname(g) + " \"" + pickS(["The Wall", "Hammer", "Ghost", "Mad Dog", "Slick", "Lightning", "Tank", "Cobra"]) + "\" " + lname()
             if ch(p) {
                 var purse = jsRound(Double(Game.purse[c.fight.rank]) * (1 + Double(t) * 0.6) * Double(ri(8, 12)) / 10)
                 if c.age < 18 { purse = jsRound(Double(purse) / 10) }

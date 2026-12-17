@@ -10,29 +10,32 @@ struct NewLifeView: View {
         VStack(spacing: 0) {
             header
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 10) {
                     preview(g)
                     eyebrow("IDENTITY")
-                    HStack(alignment: .top, spacing: 12) {
+                    HStack(alignment: .top, spacing: 10) {
                         field("First name", icon: "person.fill") { TextField("", text: $s.form.first).textInputAutocapitalization(.words).autocorrectionDisabled() }
                         field("Last name", icon: "person.2.fill") { TextField("", text: $s.form.last).textInputAutocapitalization(.words).autocorrectionDisabled() }
                     }
-                    field("Gender", icon: "figure.stand") {
-                        Dropdown(selection: $s.form.gender, options: [("male", "♂  Male"), ("female", "♀  Female")])
+                    HStack(alignment: .top, spacing: 10) {
+                        field("Gender", icon: "figure.stand") {
+                            Dropdown(selection: $s.form.gender, options: [("male", "♂  Male"), ("female", "♀  Female")])
+                                .onChange(of: s.form.gender) { _, _ in g.rematchNames(&s.form) }
+                        }
+                        field("Family", icon: "creditcard.fill") {
+                            Dropdown(selection: $s.form.wealth, options: [("", "Random"), ("poor", "Struggling"), ("middle", "Comfortable"), ("rich", "Wealthy")])
+                        }
                     }
                     eyebrow("BIRTHPLACE")
-                    field("Birth country", icon: "globe") {
+                    field("Country", icon: "globe") {
                         Dropdown(selection: $s.form.country, options: g.countryNames.map { ($0, "\(g.flag($0))  \($0)") })
-                        .onChange(of: s.form.country) { _, c in s.form.city = g.cities(in: c).randomElement() ?? "" }
+                        .onChange(of: s.form.country) { _, c in s.form.city = g.cities(in: c).randomElement() ?? ""; g.rematchNames(&s.form) }
                     }
-                    field("Birth city", icon: "mappin.and.ellipse") {
+                    field("City", icon: "mappin.and.ellipse") {
                         Dropdown(selection: $s.form.city, options: g.cities(in: s.form.country).map { ($0, $0) })
                     }
-                    field("Family background", icon: "creditcard.fill") {
-                        Dropdown(selection: $s.form.wealth, options: [("", "Random"), ("poor", "Struggling"), ("middle", "Comfortable"), ("rich", "Wealthy")])
-                    }
-                    Text("Parents, siblings, looks and talents are always left to chance.").font(Theme.font(13)).foregroundStyle(Theme.muted)
-                }.padding(14)
+                    Text("Parents, siblings, looks and talents are always left to chance.").font(Theme.font(12)).foregroundStyle(Theme.muted).frame(maxWidth: .infinity)
+                }.padding(.horizontal, 14).padding(.vertical, 10)
             }.scrollDismissesKeyboard(.interactively)
             footer
         }.background(Theme.background.ignoresSafeArea())
@@ -41,11 +44,11 @@ struct NewLifeView: View {
     var header: some View {
         HStack(spacing: 12) {
             Image(systemName: "figure.and.child.holdinghands").font(.system(size: 24, weight: .semibold)).foregroundStyle(Theme.coral)
-                .frame(width: 50, height: 50).background(Color(hex: 0x0B1626), in: RoundedRectangle(cornerRadius: 12))
+                .frame(width: 42, height: 42).background(Color(hex: 0x0B1626), in: RoundedRectangle(cornerRadius: 12))
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.divider))
             VStack(alignment: .leading, spacing: 0) {
                 Text("TRUELIFE").font(Theme.font(12, .heavy)).tracking(1.5).foregroundStyle(Theme.sky)
-                Text("Create a New Life").font(Theme.font(24, .heavy)).foregroundStyle(Theme.text)
+                Text("Create a New Life").font(Theme.font(21, .heavy)).foregroundStyle(Theme.text)
             }
             Spacer()
             if store.canCancelSetup {
@@ -55,54 +58,56 @@ struct NewLifeView: View {
                 }.buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 14).padding(.vertical, 10).background(Theme.panel)
+        .padding(.horizontal, 14).padding(.vertical, 8).background(Theme.panel)
         .overlay(alignment: .bottom) { Rectangle().fill(Theme.divider).frame(height: 1) }
     }
 
     func preview(_ g: Game) -> some View {
         let f = store.form
         let name = "\(f.first) \(f.last)".trimmingCharacters(in: .whitespaces)
-        return VStack(spacing: 8) {
+        return HStack(spacing: 14) {
             Text(String((f.first.first.map(String.init) ?? "?") + (f.last.first.map(String.init) ?? "")).uppercased())
-                .font(Theme.font(38, .heavy)).foregroundStyle(Color(hex: 0x0E1A2B))
-                .frame(width: 104, height: 104).background(f.gender == "male" ? Color(hex: 0xBFE0F8) : Color(hex: 0xF8C9DA), in: Circle())
+                .font(Theme.font(30, .heavy)).foregroundStyle(Color(hex: 0x0E1A2B))
+                .frame(width: 84, height: 84).background(f.gender == "male" ? Color(hex: 0xBFE0F8) : Color(hex: 0xF8C9DA), in: Circle())
                 .padding(4).background(Color(hex: 0x12294A), in: Circle()).overlay(Circle().stroke(Color(hex: 0x3B5A86), lineWidth: 3))
-            Text("APPEARANCE PREVIEW").font(Theme.font(12, .heavy)).tracking(1.5).foregroundStyle(Theme.muted).padding(.top, 4)
-            HStack(spacing: 8) {
-                toggle("Baby", icon: "figure.and.child.holdinghands", on: !f.adultPreview) { store.form.adultPreview = false }
-                toggle("Adult", icon: "person.text.rectangle.fill", on: f.adultPreview) { store.form.adultPreview = true }
+            VStack(alignment: .leading, spacing: 2) {
+                Text("New life").font(Theme.font(13, .bold)).foregroundStyle(Theme.sky)
+                Text(name.isEmpty ? "Unnamed" : name).font(Theme.font(22, .heavy)).foregroundStyle(Theme.text).lineLimit(1).minimumScaleFactor(0.7)
+                Text("\(g.flag(f.country)) \(f.city), \(f.country)").font(Theme.font(14)).foregroundStyle(Theme.muted).lineLimit(1).minimumScaleFactor(0.7)
+                HStack(spacing: 8) {
+                    toggle("Baby", icon: "figure.and.child.holdinghands", on: !f.adultPreview) { store.form.adultPreview = false }
+                    toggle("Adult", icon: "person.text.rectangle.fill", on: f.adultPreview) { store.form.adultPreview = true }
+                }.padding(.top, 4)
             }
-            Text("New life").font(Theme.font(17, .bold)).foregroundStyle(Theme.sky)
-            Text(name.isEmpty ? "Unnamed" : name).font(Theme.font(26, .heavy)).foregroundStyle(Theme.text).multilineTextAlignment(.center)
-            Text("\(g.flag(f.country)) \(f.city), \(f.country)").font(Theme.font(17)).foregroundStyle(Theme.muted)
+            Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity).padding(.vertical, 16).padding(.horizontal, 12)
+        .padding(12)
         .background(LinearGradient(colors: [Color(hex: 0x14305A), Color(hex: 0x102542)], startPoint: .top, endPoint: .bottom), in: RoundedRectangle(cornerRadius: 16))
         .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color(hex: 0x1D3D6B)))
     }
 
     func toggle(_ t: String, icon: String, on: Bool, _ a: @escaping () -> Void) -> some View {
         Button(action: a) {
-            HStack(spacing: 8) { Image(systemName: icon); Text(t).font(Theme.font(16, .bold)) }
-                .foregroundStyle(Theme.text).padding(.horizontal, 16).frame(minHeight: 44)
+            HStack(spacing: 6) { Image(systemName: icon); Text(t).font(Theme.font(14, .bold)) }
+                .foregroundStyle(Theme.text).padding(.horizontal, 12).frame(minHeight: 34)
                 .background(on ? Theme.blue : .clear, in: RoundedRectangle(cornerRadius: 8))
                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(on ? Color(hex: 0x2F8FE0) : Color(hex: 0x3B5A86), lineWidth: 2))
         }.buttonStyle(.plain)
     }
 
     var footer: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 8) {
             bigButton("Start Life", systemImage: "play.circle.fill") { store.startLife() }
             bigButton("Randomize Details", systemImage: "dice.fill") { store.randomizeForm() }
         }
-        .padding(.horizontal, 14).padding(.top, 10).padding(.bottom, 8)
+        .padding(.horizontal, 14).padding(.top, 8).padding(.bottom, 6)
         .background(Theme.background).overlay(alignment: .top) { Rectangle().fill(Theme.divider).frame(height: 1) }
     }
 
     func bigButton(_ t: String, systemImage: String, _ a: @escaping () -> Void) -> some View {
         Button(action: a) {
             HStack(spacing: 8) { Image(systemName: systemImage); Text(t).font(Theme.font(18, .heavy)) }
-                .foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 54)
+                .foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 46)
                 .background(Theme.blue, in: RoundedRectangle(cornerRadius: 10))
                 .shadow(color: Color(hex: 0x0A4F8F), radius: 0, y: 4)
         }.buttonStyle(.plain)
@@ -111,10 +116,10 @@ struct NewLifeView: View {
     func eyebrow(_ t: String) -> some View { Text(t).font(Theme.font(12, .heavy)).tracking(1.5).foregroundStyle(Theme.sky).padding(.top, 4) }
 
     func field<C: View>(_ title: String, icon: String, @ViewBuilder _ content: () -> C) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) { Image(systemName: icon).foregroundStyle(Theme.sky).frame(width: 22); Text(title).font(Theme.font(16, .bold)).foregroundStyle(Theme.text) }
-            content().font(Theme.font(19, .semibold)).foregroundStyle(Theme.text)
-                .padding(.horizontal, 14).frame(minHeight: 54, alignment: .leading).frame(maxWidth: .infinity)
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 6) { Image(systemName: icon).font(.system(size: 13)).foregroundStyle(Theme.sky).frame(width: 18); Text(title).font(Theme.font(14, .bold)).foregroundStyle(Theme.text) }
+            content().font(Theme.font(16, .semibold)).foregroundStyle(Theme.text)
+                .padding(.horizontal, 12).frame(minHeight: 46, alignment: .leading).frame(maxWidth: .infinity)
                 .background(Color(hex: 0x0B1626), in: RoundedRectangle(cornerRadius: 10))
                 .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.divider, lineWidth: 2))
         }

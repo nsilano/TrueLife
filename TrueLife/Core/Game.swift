@@ -55,6 +55,8 @@ public final class Game {
     var kick: String? = nil
     /// Prompts queued by the yearly update (for example a promotion); the store shows the first one after aging.
     public var notices: [Modal] = []
+    /// Country whose names random people get (set while a new life is being built).
+    var nameKey: String? = nil
     var dealArt: String? = nil
     var quiet = false
     /// The casino table you're sitting at (not saved).
@@ -220,11 +222,24 @@ public final class Game {
     }
 
     // MARK: People
-    func fname(_ g: String) -> String { pickS(g == "male" ? T("MALE").strings : T("FEMALE").strings) }
+    func nameTable(_ key: String? = nil) -> JSON? {
+        let k = key ?? nameKey ?? c.country
+        let n = T("NAMES")
+        return n.has(k) ? n[k] : nil
+    }
+    /// Random first name that fits the country (falls back to the general list).
+    func fname(_ g: String, _ key: String? = nil) -> String {
+        if let N = nameTable(key) { return pickS(g == "male" ? N["m"].strings : N["f"].strings) }
+        return pickS(g == "male" ? T("MALE").strings : T("FEMALE").strings)
+    }
+    func lname(_ key: String? = nil) -> String {
+        if let N = nameTable(key) { return pickS(N["l"].strings) }
+        return pickS(T("LAST").strings)
+    }
     func mkPerson(_ rel: String, _ g: String?, _ age: Int, _ last: String?, _ close: Int) -> Person {
         let gg = g ?? (ch(0.5) ? "male" : "female")
         let id = "p\(s.nid)"; s.nid += 1
-        return Person(id: id, first: fname(gg), last: last ?? pickS(T("LAST").strings), g: gg, rel: rel, age: max(0, age), close: close,
+        return Person(id: id, first: fname(gg), last: last ?? lname(), g: gg, rel: rel, age: max(0, age), close: close,
                       looks: ri(15, 95), smarts: ri(15, 95), wealth: ri(10, 90), crazy: ri(5, 95))
     }
     func mkPet(_ species: String) -> Person {
@@ -268,11 +283,12 @@ public final class Game {
         var c = Character()
         c.g = gender ?? (ch(0.5) ? "male" : "female")
         let r = rnd(); c.orient = r < 0.86 ? "straight" : r < 0.93 ? "gay" : "bi"
-        c.last = clean(last) ?? pickS(T("LAST").strings)
-        c.first = clean(first) ?? fname(c.g)
         let countries = T("COUNTRIES")
         let cn = (country != nil && countries.has(country!)) ? country! : pickS(countries.keys)
         c.country = cn
+        nameKey = cn
+        c.last = clean(last) ?? lname(cn)
+        c.first = clean(first) ?? fname(c.g, cn)
         let cities = countries[cn].strings
         c.city = (city != nil && cities.contains(city!)) ? city! : pickS(cities)
         c.born = c.city
@@ -287,6 +303,7 @@ public final class Game {
         let n = momAge < 22 ? 0 : (wpick([0, 1, 2]) { [45.0, 40.0, 15.0][$0] } ?? 0)
         for _ in 0..<n { c.people.append(mkPerson("sibling", nil, ri(1, min(12, momAge - 19)), c.last, ri(45, 85))) }
         s.c = c
+        nameKey = nil
         s.log = [LogYear(age: 0)]
         let Wd = ["poor": "a family that struggles to make rent", "middle": "a comfortable, middle-class family", "rich": "a wealthy family"][c.wealth]!
         write("You were born a \(c.g == "male" ? "boy" : "girl") in \(c.city), \(c.country), into \(Wd).")

@@ -266,6 +266,8 @@ extension Game {
 public struct SetupForm: Equatable {
     public var first = "", last = "", gender = "male", country = "United States", city = "New York", wealth = ""
     public var adultPreview = false
+    /// The names the game rolled; while they are untouched, changing country/gender re-rolls them to match.
+    public var autoFirst = "", autoLast = ""
 }
 
 extension Game {
@@ -273,9 +275,15 @@ extension Game {
     public func rollSetup() -> SetupForm {
         var f = SetupForm()
         f.gender = ch(0.5) ? "male" : "female"
-        f.first = fname(f.gender); f.last = pickS(T("LAST").strings)
         f.country = pickS(T("COUNTRIES").keys); f.city = pickS(T("COUNTRIES")[f.country].strings)
+        f.first = fname(f.gender, f.country); f.last = lname(f.country)
+        f.autoFirst = f.first; f.autoLast = f.last
         return f
+    }
+    /// Called when the setup screen's country or gender changes: untouched random names are re-rolled to fit.
+    public func rematchNames(_ f: inout SetupForm) {
+        if f.first == f.autoFirst { f.first = fname(f.gender, f.country); f.autoFirst = f.first }
+        if f.last == f.autoLast { f.last = lname(f.country); f.autoLast = f.last }
     }
     public var countryNames: [String] { T("COUNTRIES").keys }
     public func cities(in country: String) -> [String] { T("COUNTRIES")[country].strings }

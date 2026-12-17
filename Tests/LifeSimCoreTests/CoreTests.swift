@@ -741,6 +741,24 @@ final class CoreTests: XCTestCase {
         XCTAssertGreaterThan(fired, 20)
     }
 
+    func testRandomNamesMatchCountry() throws {
+        let g = try makeGame()
+        let names = g.T("NAMES")
+        for country in ["Japan", "Mexico", "Nigeria", "Germany", "South Korea"] {
+            for _ in 0..<15 {
+                g.newLife(nil, nil, nil, country: country)
+                let N = names[country]
+                XCTAssertTrue(N["l"].strings.contains(g.c.last), "\(country) surname \(g.c.last)")
+                XCTAssertTrue((N["m"].strings + N["f"].strings).contains(g.c.first), "\(country) first \(g.c.first)")
+                for p in g.c.people { XCTAssertTrue((N["m"].strings + N["f"].strings).contains(p.first), "\(country) relative \(p.first)") }
+            }
+        }
+        var f = g.rollSetup(); f.country = "Japan"; f.gender = "female"; g.rematchNames(&f)
+        XCTAssertTrue((names["Japan"]["f"].strings).contains(f.first))
+        f.first = "Zed"; f.country = "Mexico"; g.rematchNames(&f)
+        XCTAssertEqual(f.first, "Zed", "a name the player typed is never replaced")
+    }
+
     func testPortfolioReportKidEventsAndLateRent() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil)

@@ -94,8 +94,11 @@ function diff(a,b){const out=[];
  for(const c of a.conds)if(!b.conds.includes(c))out.push("Cured "+CONDS[c].name.toLowerCase());
  return out.length?out.join(" · "):null}
 
-function fname(g){return pick(g==="male"?MALE:FEMALE)}
-function mkPerson(rel,g,age,last,close){g=g||(ch(.5)?"male":"female");return{id:"p"+(S.nid++),first:fname(g),last:last||pick(LAST),g,rel,age:Math.max(0,age),close,alive:true,looks:ri(15,95),smarts:ri(15,95),wealth:ri(10,90),crazy:ri(5,95)}}
+let NK=null;
+const nameKey=k=>k||NK||(S&&S.c&&S.c.country)||null;
+function fname(g,k){const N=NAMES[nameKey(k)];return N?pick(g==="male"?N.m:N.f):pick(g==="male"?MALE:FEMALE)}
+function lname(k){const N=NAMES[nameKey(k)];return N?pick(N.l):pick(LAST)}
+function mkPerson(rel,g,age,last,close){g=g||(ch(.5)?"male":"female");return{id:"p"+(S.nid++),first:fname(g),last:last||lname(),g,rel,age:Math.max(0,age),close,alive:true,looks:ri(15,95),smarts:ri(15,95),wealth:ri(10,90),crazy:ri(5,95)}}
 function traitsOf(p){if(p.looks==null){p.looks=ri(20,90);p.smarts=ri(20,90);p.wealth=ri(10,80);p.crazy=ri(5,90)}return p}
 function mkPet(species){const P=PETS[species];return{id:"p"+(S.nid++),first:pick(PET_NAMES),last:"",g:ch(.5)?"male":"female",rel:"pet",species,age:0,life:ri(P.life[0],P.life[1]),close:ri(70,90),alive:true}}
 const newYear=()=>({applied:[],asked:[],baby:false,dating:0,list:null,rested:false,lottery:0,promo:false});
@@ -115,7 +118,7 @@ function newLife(first,last,gender,opts){opts=opts||{};
  const clean=s=>(s||"").trim().slice(0,20)||null;
  const c=S.c=blankCharacter();
  c.g=gender||(ch(.5)?"male":"female");c.orient=(()=>{const r=rnd();return r<.86?"straight":r<.93?"gay":"bi"})();
- c.last=clean(last)||pick(LAST);c.first=clean(first)||fname(c.g);c.country=COUNTRIES[opts.country]?opts.country:pick(Object.keys(COUNTRIES));c.city=c.born=(COUNTRIES[c.country].includes(opts.city)?opts.city:pick(COUNTRIES[c.country]));
+ c.country=COUNTRIES[opts.country]?opts.country:pick(Object.keys(COUNTRIES));NK=c.country;c.last=clean(last)||lname(c.country);c.first=clean(first)||fname(c.g,c.country);c.city=c.born=(COUNTRIES[c.country].includes(opts.city)?opts.city:pick(COUNTRIES[c.country]));
  c.iq=ri(20,85);c.looks=ri(20,90);c.wealth=["poor","middle","rich"].includes(opts.wealth)?opts.wealth:wpick(["poor","middle","rich"],w=>({poor:30,middle:55,rich:15})[w]);
  c.st={health:ri(75,100),mood:ri(60,90),smarts:c.iq,charm:c.looks,energy:100};
  if(ch(.04)){c.conds.push("asthma")}
@@ -131,7 +134,7 @@ function newLife(first,last,gender,opts){opts=opts||{};
  const sibs=ppl("sibling").map(p=>`${relLabel(p).toLowerCase()} ${p.first} (${p.age})`);
  if(sibs.length)write(`You have an older ${list(sibs)}.`);
  if(hasCond("asthma"))write("You were born with asthma.");
- c.why=factors();
+ c.why=factors();NK=null;
 }
 
 // Fill in any fields a saved game is missing (older versions).
