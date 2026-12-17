@@ -17,6 +17,9 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 - The random "ask for a goldfish instead" choice now actually gives you a fish, and both pet events point you to Relationships.
 - The old flat "adopt a dog/cat/rabbit…" list is gone.
 
+### Docs
+- `ICONS_NEEDED.md` rewritten: 79 icons wanted (13 cat breeds, 25 dog breeds, 6 horse breeds, 5 small pets, 12 exotics, 7 pet venue/menu icons, 11 other screens).
+
 ### Added (teen spending prompts)
 - Under 18, paid outings (movie, concert, zoo, camping, fishing, salon and spa, shopping, accessories) now open a prompt: **Pay $X** (only if you have the money) or **Ask your parents**. If you're broke the prompt says "You're broke" and the only choice is to ask. Asking is a 50/50: yes means your parents pay and your wallet doesn't move; no costs a little closeness. Every prompt also has a **Never mind** button, and it has no X because it's a forced choice. Adults just pay. Web `kidPayGate` in `actions.js`, Swift `Core/KidPay.swift`; new web test `kidpay.js`, Swift test `testTeenPaysOrAsksParents` (45 tests).
 
