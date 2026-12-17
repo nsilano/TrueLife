@@ -25,7 +25,6 @@ struct LoansScreen: View {
             Row(icon: "coin", title: "Limit", tag: Fmt.money(g.loanLimit))
             Row(icon: "coin", title: "Borrowed", tag: Fmt.money(g.loanTotal))
             Row(icon: "wallet", title: "Available", tag: Fmt.money(g.loanAvail))
-            Note("Your limit grows with your income, net worth and credit score. Paying on time builds credit; falling behind or a criminal record hurts it.")
             Row(icon: "wallet", title: "Borrow Money", sub: "Take out a loan") { store.run { store.game.loanAsk() } }
             if !g.loanList.isEmpty {
                 SectionTitle("Your loans")

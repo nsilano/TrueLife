@@ -31,7 +31,6 @@ struct PeopleScreen: View {
                 }
             }
             if g.alive.isEmpty { Note("You're on your own. Friends and partners find you as you live your life.") }
-            Note("New friends and love interests find you naturally, through the things you do.")
         }
     }
 }
@@ -94,7 +93,6 @@ struct MeScreen: View {
             if c.age >= 3 {
                 SectionTitle("Personality")
                 ForEach(Game.traitNames, id: \.0) { (k, t) in Row(icon: "spark", title: t, sub: g.traitWord(k), tag: "\(g.trait(k))") }
-                Note("Shaped by how you react to what life throws at you. It follows you for good.")
             }
             SectionTitle("Life")
             NavigationLink(value: Route.conditions) { Row(icon: "cross", title: "Health Conditions", sub: c.conds.isEmpty ? "None" : "\(c.conds.count) active", nav: true) }.buttonStyle(.plain)

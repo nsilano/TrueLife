@@ -183,7 +183,7 @@ struct InvestScreen: View {
         let _ = store.rev
         let c = store.c
         Page(title: "Investments") {
-            Note("Index fund: \(Fmt.money(c.invest)). Returns average about 7% a year but swing a lot.")
+            Note("Invested: \(Fmt.money(c.invest))")
             ForEach([1000, 10000, 100000], id: \.self) { a in Row(icon: "chart", title: "Invest \(Fmt.money(a))") { store.run { store.game.moneyAct { store.game.invest(a) } } } }
             Row(icon: "chart", title: "Invest Almost Everything", sub: "Keeps $2,000 in cash") { store.run { store.game.moneyAct { store.game.invest(nil) } } }
             Row(icon: "coin", title: "Cash Out", sub: Fmt.money(c.invest)) { store.run { store.game.moneyAct { store.game.withdraw() } } }

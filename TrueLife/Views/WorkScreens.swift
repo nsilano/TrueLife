@@ -191,7 +191,6 @@ struct FastScreen: View {
     var body: some View {
         let g = store.game
         Page(title: "Fast-Track") {
-            Note("Become an overnight expert in the field of your dreams. Not valid for medicine or law, but accepted almost everywhere else.")
             ForEach(g.T("FAST").pairs, id: \.0) { (k, F) in
                 SectionTitle("\(F["name"].string) · \(Fmt.money(F["cost"].int))")
                 ForEach(g.T("MAJORS").strings, id: \.self) { m in Row(icon: "cap", title: m) { store.run { store.game.fastTrack(k, m) } } }

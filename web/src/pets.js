@@ -64,7 +64,7 @@ function petBuy(id){const c=C(),L=allListings().find(x=>x.id===id);
 function petStats(p){if(p.hl==null){p.hl=ri(55,95);p.hp=ri(55,95);p.sm=ri(20,90);p.cz=ri(10,80)}
  return`<div class="tbs">${traitBar("Health",p.hl,"#5EE6A8")}${traitBar("Happiness",p.hp,"#FFC857")}${traitBar("Smarts",p.sm,"#59C2FF")}${traitBar("Craziness",p.cz,"#FF7AB6")}</div>`+
   `<div class="muted" style="margin-top:8px">${esc(p.g==="male"?"Male":"Female")}${p.color?" · "+esc(p.color):""} · ${money(p.mo||65)}/month${p.pk?" · "+esc(p.pk):""}</div>`}
-function petsMenu(){const c=C(),M=petMarket();let h=card(null,`<div class="muted">${c.age<18?"You'll need to beg your parents to get a pet.":"Pets cost money every month, but they love you back."} Pets you get show up under Relationships.</div>`);
+function petsMenu(){const c=C(),M=petMarket();let h="";
  for(const[k,t,s,min,art]of PET_VENUES){
   if(c.age<min){h+=li({a:"noop",off:true,art,icon:"paw",title:t,sub:`Age ${min}+`,end:"🔒"});continue}
   if(k==="exotic"){h+=M.exotic?li({a:"petopen",x:M.exotic.id,art,icon:"paw",title:t,sub:s}):li({a:"noop",off:true,art,icon:"paw",title:t,sub:"Nothing in stock this year"});continue}

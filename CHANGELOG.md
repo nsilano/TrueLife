@@ -4,6 +4,9 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Pets: six places to get one, listings, and a Pets section in Relationships (web + Swift)
 
+### Removed (explanatory side notes)
+- Took out the little tip and help notes that sat on screens: the Relationships "You can't go looking for people here…" and prison notes, Crime, Favorites edit, Personality, Lifestyle (diet, exercise, sleep, drinking), Addictions, Pets, Hours, Human Resources, Loans, Investments, Student loans, Social Media, School and college tuition, "Tap a job to apply", prison parole, and the Swift equivalents. Empty-state and "you can't do that yet" messages, and notes that carry real numbers, stay.
+
 ### Changed (yearly money summary is readable)
 - The small text under "You brought in X and spent Y." used to be one long run-on line. It's now a short list: "Net …", "Money in:" with up to four bullets, and "Biggest costs:" with the top three bullets. Property lines read naturally ("Rent from Chateau", "Chateau upkeep", "Chateau property tax", "Chateau mortgage"). Web and Swift.
 

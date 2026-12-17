@@ -76,7 +76,6 @@ struct HoursScreen: View {
         let g = store.game
         Page(title: "Hours") {
             if let j = store.c.job {
-                Note("More hours mean more pay, but also more stress. Your salary is \(Fmt.money(j.salary)) a year.")
                 ForEach(["light", "normal", "heavy"], id: \.self) { k in
                     let H = g.T("HOURS")[k]
                     Row(icon: "hourglass", title: H["name"].string, sub: H["sub"].string, tag: (j.hours ?? "normal") == k ? "Current" : nil, off: (j.hours ?? "normal") == k) { store.run { store.game.setHours(k) } }
@@ -94,7 +93,6 @@ struct HRScreen: View {
         let _ = store.rev
         let g = store.game
         Page(title: "Human Resources") {
-            Note("Pick someone to report. Reporting a person you get along with could backfire.")
             ForEach(g.teamOf()) { p in
                 Row(icon: "megaphone", title: "\(p.first) \(p.last)", sub: p.rel == "boss" ? "Supervisor" : p.occ) { store.run { store.game.reportHR(p.id) } }
             }

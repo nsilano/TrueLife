@@ -111,7 +111,7 @@ struct PrisonSection: View {
     @Environment(GameStore.self) private var store
     var body: some View {
         let p = store.c.prison!
-        Note("Serving time for \(p.crime). \(p.left) years left. Behavior \(p.behave). Good behavior can earn parole after half your sentence.")
+        Note("Serving time for \(p.crime). \(p.left) years left. Behavior \(p.behave).")
         ForEach([("yard", "Work out in the yard", "run"), ("library", "Read in the library", "book"), ("behave", "Keep your head down", "leaf"), ("ged", "Earn a diploma", "doc"), ("fight", "Pick a fight", "bolt"), ("escape", "Attempt escape", "exit")], id: \.0) { k in
             Row(icon: k.2, title: k.1, tag: energyTag(k.0 == "behave" ? 0 : 10), warn: k.0 == "fight" || k.0 == "escape") { store.run { store.game.prisonAct(k.0) } }
         }
@@ -180,7 +180,6 @@ struct LifestyleScreen: View {
         let _ = store.rev
         let g = store.game, h = store.c.habits
         Page(title: "Lifestyle") {
-            Note("What you do every day shapes your health, mood and looks over the years.")
             block("Diet", "diet", "DIETS", h.diet)
             block("Exercise", "exercise", "EXERCISE", h.exercise)
             block("Sleep", "sleep", "SLEEP", h.sleep)
@@ -204,7 +203,6 @@ struct CrimeScreen: View {
         let _ = store.rev
         let g = store.game, age = store.c.age
         Page(title: "Crime") {
-            Note("Crime pays sometimes. Getting caught costs you your record, your relationships, and maybe your freedom.")
             ForEach(Array(g.T("CRIMES").array.sorted { $0["name"].string < $1["name"].string }.enumerated()), id: \.offset) { (_, K) in
                 let young = age < K["minAge"].int, nojob = K["needJob"].bool && store.c.job == nil
                 let take = K["take"].ints, yrs = K["years"].ints

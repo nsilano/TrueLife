@@ -20,7 +20,6 @@ struct PetsMenu: View {
         let _ = store.rev
         let g = store.game, age = store.c.age
         let M = g.petMarket()
-        Note(age < 18 ? "You'll need to beg your parents to get a pet. Pets you get show up under Relationships." : "Pets cost money every month, but they love you back. Pets you get show up under Relationships.")
         ForEach(Game.petVenues, id: \.key) { v in
             if age < v.minAge {
                 lockedRow("paw", v.title, art: v.art, sub: "Age \(v.minAge)+")

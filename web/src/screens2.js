@@ -13,7 +13,7 @@ function listingSub(X,L){const p=money(L.price);
  if(X.kind==="home")return`${p} · ${L.beds}bd/${L.baths}ba · ${carCondTxt(L.cond)}`;
  if(X.kind==="plane"||X.kind==="heli"||X.kind==="boat")return`${p} · ${L.cls}`;return p}
 function storeScreen(sid){const X=STORES[sid];if(!X)return{title:"Store",html:""};const c=C(),stop=storeStop(X);
- let h=stop?card(null,`<div style="color:var(--yellow);font-weight:700">${esc(stop)}</div><div class="muted" style="font-size:13px">You can still browse.</div>`):"";
+ let h=stop?card(null,`<div style="color:var(--yellow);font-weight:700">${esc(stop)}</div>`):"";
  const L=stock(sid);h+=L.length?L.map(x=>li({a:"shop",x:sid+"|"+x.id,nav:true,icon:X.icon,art:listArt(X,x)||STORE_ART[sid],title:x.name+(x.addr?` (${x.addr})`:""),sub:listingSub(X,x)})).join(""):card(null,`<div class="muted">Everything here sold out. New stock arrives next year.</div>`);
  return{title:X.name,html:h}}
 function listingScreen(arg){const[sid,lid]=split(arg),X=STORES[sid],L=X&&findL(sid,lid),c=C();
@@ -128,7 +128,7 @@ function specialScreen(){const L=careersIn("special");
 function specScreen(id){const j=JOBS.find(x=>x.id===id);if(!j)return{title:"Career",html:""};
  return{title:SPEC_NAME[id]||j.titles[0],html:card("The ladder",j.titles.map((t,i)=>il(t,i===0?moneyShort(j.salary)+"/yr":"×"+(j.mult||1.3).toFixed(1)+" per step")).join(""))+`<button class="prim" style="margin:0 16px;width:calc(100% - 32px)" data-a="apply" data-x="${id}">Try to break in</button>`}}
 function socialScreen(){const c=C(),s=c.social;
- return{title:"Social Media",html:card(null,`<div class="big">${fmtK(s.followers)} followers</div>`+il("Posts",String(s.posts))+il("Sponsorship income",socialIncome()?money(socialIncome())+"/yr":"Needs 5K followers","var(--green)")+`<div class="muted" style="font-size:13px">Post regularly or your audience drifts away.</div>`)
+ return{title:"Social Media",html:card(null,`<div class="big">${fmtK(s.followers)} followers</div>`+il("Posts",String(s.posts))+il("Sponsorship income",socialIncome()?money(socialIncome())+"/yr":"Needs 5K followers","var(--green)") )
   +li({a:"soc",x:"post",icon:"chat",title:"Post Something",sub:"Free",tag:energyTag(5)})+li({a:"soc",x:"live",icon:"film",title:"Go Live",sub:"Bigger gains, bigger risks",tag:energyTag(10)})
   +li({a:"soc",x:"promo",icon:"coin",title:"Buy a Promotion",sub:`${money(px(500))} · quick follower boost`})+li({a:"soc",x:"collab",icon:"star",title:"Collab With a Creator",sub:"Needs 1K followers",tag:energyTag(10),off:s.followers<1000})}}
 function fastScreen(){let h=card(null,`<div class="big">Fast-Track Degree</div><div class="muted">Become an overnight expert in the field of your dreams. Not valid for medicine or law, but accepted almost everywhere else.</div>`);
@@ -165,8 +165,8 @@ function giftpropScreen(ref){const p=propOf(ref);if(!p)return{title:"Gift",html:
  return{title:"Gift",html:L.length?L.map(q=>li({a:"giftprop",x:ref+"|"+q.id,icon:"gift",title:nameOf(q),sub:relLabel(q)})).join(""):card(null,`<div class="muted">There's nobody old enough to give it to.</div>`)}}
 function loansScreen(){const c=C(),sc=creditScore(),L=loanList();
  let h=card("Credit score",`<div style="display:flex;align-items:baseline;gap:10px"><span style="font:800 40px 'Baloo 2'">${sc}</span><span class="muted">${creditWord(sc)}</span></div>`+statRow("Score",Math.round((sc-300)/5.5))
-  +`<div class="muted" style="font-size:13px">Built from your age, net worth, debts and payment history. Missed payments and a criminal record hurt it.</div>`)
-  +card("Borrowing power",il("Limit",money(loanLimit()))+il("Borrowed",money(loanTotal()),loanTotal()?"var(--coral)":"")+il("Available",money(loanAvail()),"var(--green)")+`<div class="muted" style="font-size:13px">Your limit grows with your income and net worth and a better credit score.</div>`);
+   )
+  +card("Borrowing power",il("Limit",money(loanLimit()))+il("Borrowed",money(loanTotal()),loanTotal()?"var(--coral)":"")+il("Available",money(loanAvail()),"var(--green)") );
  h+=li({a:"loansopen",icon:"coin",title:"Borrow Money",sub:c.age<18?"You must be 18":sc<560?"Credit too low right now":"Apply for a loan",off:c.age<18,nav:true});
  if(L.length)h+=sec("Your loans")+L.map((l,i)=>li({a:"loanpay",x:i,nav:true,icon:"wallet",title:l.name,sub:`${money(l.bal)} left · ${(l.rate*100).toFixed(1)}% · ${money(l.pay)}/yr · ${l.left} yr left`})).join("");
  if(c.loan>0)h+=sec("Student loans")+li({a:"go",x:"finances",nav:true,icon:"cap",title:"Student loans",sub:`${money(c.loan)} · manage in Finances`});
@@ -230,9 +230,9 @@ function memberRow(p){return li({a:"go",x:"person|"+p.id,nav:true,icon:"people",
 function coworkersScreen(){const t=teamOf(),b=boss();
  return{title:C().job?jobTitle(C().job):"Co-Workers",html:(b?memberRow(b):"")+sec("Team")+t.filter(p=>p.rel==="coworker").map(memberRow).join("")}}
 function hoursScreen(){const j=C().job;if(!j)return{title:"Hours",html:""};teamOf();
- return{title:"Hours",html:card(null,`<div class="muted">More hours mean more pay, but also more stress. Your salary is ${money(j.salary)} a year.</div>`)+Object.entries(HOURS).map(([k,H])=>li({a:"hours",x:k,icon:"hourglass",title:H.name,sub:H.sub,off:j.hours===k,tag:j.hours===k?"Current":null})).join("")}}
+ return{title:"Hours",html:Object.entries(HOURS).map(([k,H])=>li({a:"hours",x:k,icon:"hourglass",title:H.name,sub:H.sub,off:j.hours===k,tag:j.hours===k?"Current":null})).join("")}}
 function hrScreen(){const j=C().job;if(!j)return{title:"Human Resources",html:""};
- return{title:"Human Resources",html:card(null,`<div class="muted">Pick someone to report. Reporting a person you get along with could backfire.</div>`)+teamOf().map(p=>li({a:"hr",x:p.id,icon:"megaphone",title:nameOf(p),sub:p.rel==="boss"?"Supervisor":p.occ})).join("")}}
+ return{title:"Human Resources",html:teamOf().map(p=>li({a:"hr",x:p.id,icon:"megaphone",title:nameOf(p),sub:p.rel==="boss"?"Supervisor":p.occ})).join("")}}
 function teamPersonScreen(p){
  let h=card(null,`<div style="display:flex;gap:14px;align-items:center">${avatar(initials(p.first,p.last),60,relColor[p.rel]||"var(--div)")}<div><div class="big">${esc(nameOf(p))}</div><div class="muted">${esc(p.rel==="boss"?"Supervisor":p.occ||"Co-worker")} · Age ${p.age}</div></div></div>${statRow("Bond",p.close)}`)+sec("Activities");
  for(const k of workActions(p)){const[t,s,ic]=WORK_ACTS[k],him=hisher(p);
