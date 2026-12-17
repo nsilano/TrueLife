@@ -203,13 +203,16 @@ function jobsScreen(){const js=listings();
   +sec("Browse careers")+Object.entries(SECTORS).filter(([k])=>careersIn(k).length).map(([k,v])=>li({a:"go",x:"sector|"+k,nav:true,key:"sec:"+k,icon:v.icon,title:v.name,sub:v.sub})).join("")
   +card(null,`<div class="muted" style="font-size:13px">Tap any job to apply. If you're missing something, they'll tell you.</div>`)}}
 function sectorScreen(k){return{title:SECTORS[k].name,html:bySalary(careersIn(k)).map(jobRow).join("")+card(null,`<div class="muted" style="font-size:13px">Tap a job to apply.</div>`)}}
-function studyActions(){return li({a:"studyHard",icon:"pencil",title:"Study Hard",sub:"Raise your grades. Adds some stress.",tag:energyTag(15)})+li({a:"skip",icon:"exit",title:"Skip Class",sub:"Fun now, worse grades later",tint:"y"})}
+function studyActions(){return li({a:"studyHard",icon:"pencil",title:"Study Harder",sub:"Put in some extra effort",tag:energyTag(15)})}
 function educationScreen(){const c=C(),e=c.ed;let h="";
- if(inSchool()){h+=card("School",`<div class="big">${STAGE[e.stage]}</div>${statRow("Grades",e.grades)}`)+studyActions();
-  if(c.age>=16)h+=confirmBox("dropout","Drop out of school?","Drop out")||li({a:"ask",x:"dropout",icon:"x",title:"Drop Out",sub:"Leave high school without a diploma",tint:"m"})}
- if(inCollege()){const P=PROGRAMS[e.program||"university"];
-  h+=card("Enrolled",`<div class="big">${esc(P.name)}</div><div class="muted">${esc(e.school||"")}${e.major?" · "+esc(e.major):""}</div>${il("Progress",`Year ${e.year+1} of ${e.years||4}`)}${il("Tuition",money(P.tuition)+"/yr")}${statRow("Grades",e.grades)}`)+studyActions()
-   +(confirmBox("dropout","Drop out of school?","Drop out")||li({a:"ask",x:"dropout",icon:"x",title:"Drop Out",sub:"Leave without a degree",tint:"m"}))}
+ if(inSchool()||inCollege()){const col=inCollege(),P=col?PROGRAMS[e.program||"university"]:null;schoolPeople();
+  h+=li({a:"noop",icon:col?(P.icon||"columns"):"school",title:col?(e.school||P.name):STAGE[e.stage],sub:col?`${P.name}${e.major?" · "+e.major:""} · Year ${e.year+1} of ${e.years||4}`:"Grades",bar:e.grades,end:" "})
+   +(col?card(null,il("Tuition",money(P.tuition)+"/yr")):"")+sec("Activities")
+   +li({a:"go",x:"classmates",nav:true,key:"edu:class",icon:"people",title:"Class",sub:"Popularity",bar:schoolPop()})
+   +(inSchool()&&c.age<16?li({a:"noop",icon:"x",title:"Drop Out",sub:"Locked · you must be 16",off:true}):(confirmBox("dropout","Drop out of school?","Drop out")||li({a:"ask",x:"dropout",icon:"x",title:"Drop Out",sub:col?"Drop out of university":"Leave school without a diploma",tint:"m"})))
+   +li({a:"go",x:"faculty",nav:true,key:"edu:faculty",icon:"cap",title:"Faculty",sub:col?"Dean and professors":"Principal and teachers"})
+   +li({a:"skip",icon:"exit",title:"Skip School",sub:"Skip class and do something else",tint:"y"})
+   +studyActions()}
  const cred=[...e.degrees.map(degLabel)];if(e.diploma)cred.unshift("High school diploma");
  h+=card("Your education",cred.length?cred.map(x=>`<div>${esc(x)}</div>`).join(""):`<div class="muted">${c.age<5?"Not in school yet.":"No diplomas or degrees yet."}</div>`)
   +(c.loan>0?card("Student loans",il("Balance",money(c.loan),"var(--coral)")+ghost("go","finances","Manage in Finances ›")):"");

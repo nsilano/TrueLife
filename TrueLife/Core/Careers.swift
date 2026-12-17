@@ -129,7 +129,7 @@ extension Game {
         var L = [ReqLine(kind: "qual", text: n["lvl"].string == "diploma" ? "High school diploma" : n.has("fields") ? "Bachelor's in \(Fmt.listOr(n["fields"].strings))" : "A bachelor's degree", ok: progNeedOK(P), hard: true)]
         if P["clean"].bool { L.append(ReqLine(kind: "record", text: "Clean criminal record", ok: c.record == 0, hard: true)) }
         if let f = P["fit"].intOpt { L.append(ReqLine(kind: "fit", text: "Fitness \(f)+", ok: c.fit >= f, hard: true)) }
-        if let m = P["minSmarts"].intOpt, m > 0 { L.append(ReqLine(kind: "smarts", text: "Smarts \(m)+ for good admission odds", ok: c.st.smarts >= m, soft: true)) }
+        if let m = P["minSmarts"].intOpt, m > 0 { L.append(ReqLine(kind: "smarts", text: "Smarts \(m)+ to improve your odds", ok: c.st.smarts >= m, soft: true)) }
         return L
     }
     public func progStop(_ k: String) -> String? {
@@ -157,7 +157,7 @@ extension Game {
             let missP = progReqs(k).filter { $0.hard && !$0.ok }
             if !progNeedOK(P) || !missP.isEmpty { return reject(fill(pickS(T("ADMIT_NO")["generic"].strings), school), missP.map { $0.text }.joined(separator: "; ")) }
             let ms = P["minSmarts"].int
-            let p = ms > 0 ? min(0.95, max(0.04, 0.5 + Double(c.st.smarts - ms) / 70 + Double(c.ed.grades - 60) / 300)) : 1
+            let p = ms > 0 ? min(0.98, max(0.35, 0.8 + Double(c.st.smarts - ms) / 90 + Double(c.ed.grades - 60) / 250)) : 1
             if !ch(p) { return reject(fill(pickS(T("ADMIT_NO")["soft"].strings), school), nil) }
             let top = highestDegree
             c.ed.stage = "college"; c.ed.program = k; c.ed.school = school; c.ed.years = P["years"].int; c.ed.year = 0; c.ed.grades = max(50, c.ed.grades)

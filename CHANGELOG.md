@@ -2,7 +2,13 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – Undo goes back up to 10 years (web + Swift)
+## [Unreleased] – School screen with classmates and faculty; easier college admission (web + Swift)
+- **Easier to get into college.** Admission odds are much higher: roughly 80% at the entry requirement, never below 35% or above 98% (was 50%, 4%–95%). Hard requirements (degrees, clean record, fitness) still apply. The soft requirement now reads "Smarts N+ to improve your odds".
+- **Education tab rebuilt to match BitLife's School screen.** When enrolled, it shows the school with a Grades bar and an **Activities** list: Class (Popularity bar), Drop Out, Faculty, Skip School, Study Harder. Drop Out is shown locked under 16 instead of hidden. No fast-track row. Credentials, student loans, equivalency exam and the programs list are kept.
+- **Classmates and faculty are real people.** 8 classmates plus a Dean and 3 professors (college) or a Principal and 3 teachers (school), generated per school, aged each year, with a Relationship bar each. Tap anyone for their page: Befriend, Compliment, Disrespect, Flirt (classmates 16+), Gift ($20), Insult, and Report a Classmate / Report a Teacher. Classmates can become friends or partners; reports and insults affect grades and relationships but never cause arrests.
+- Swift: new `Core/School.swift`, optional `mates/staff/pkey` on `Education` (old saves still load), new `classmates`/`faculty` routes and school person page, `SCHOOL_ACTS` in `world.json`, test `testSchoolClassmatesFacultyAndEasierAdmission`. Web test `test/school.js`.
+
+## v36 – Undo goes back up to 10 years (web + Swift)
 - **The "−" undo button now steps back more than one year.** Every age-up pushes a full snapshot onto a stack of up to 10 (oldest dropped); each tap restores the most recent one and the button stays until the stack is empty. The death screen button shows how many years you can still undo. The stack is saved to disk (web localStorage, falling back to fewer snapshots if storage is full; Swift file) and cleared when you start a new life.
 - Web test `test/undo.js` (five years forward, three back, survives reload) and Swift `testSeveralSnapshotsCanBeRestoredInOrder`.
 

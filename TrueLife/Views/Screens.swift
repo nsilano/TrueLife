@@ -47,6 +47,8 @@ enum Screens {
         case .skills: SkillsScreen()
         case .job: JobScreen()
         case .coworkers: CoworkersScreen()
+        case .classmates: SchoolPeopleScreen(staff: false)
+        case .faculty: SchoolPeopleScreen(staff: true)
         case .hours: HoursScreen()
         case .hr: HRScreen()
         case .vehicle: VehicleScreen()

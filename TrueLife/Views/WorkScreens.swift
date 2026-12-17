@@ -100,6 +100,19 @@ struct ProgramsScreen: View {
         let _ = store.rev
         let g = store.game
         Page(title: "Education") {
+            if g.isEnrolled {
+                let c = store.c, col = c.ed.stage == "college", P = g.T("PROGRAMS")[c.ed.program ?? "university"]
+                let _ = g.schoolPeople()
+                Row(icon: col ? (P["icon"].stringOpt ?? "columns") : "school", title: col ? (c.ed.school ?? P["name"].string) : (Game.stage[c.ed.stage] ?? "School"),
+                    sub: col ? "\(P["name"].string)\(c.ed.major.map { " · \($0)" } ?? "") · Year \(c.ed.year + 1) of \(c.ed.years)" : "Grades", bar: c.ed.grades)
+                SectionTitle("Activities")
+                NavigationLink(value: Route.classmates) { Row(icon: "people", title: "Class", sub: "Popularity", bar: g.schoolPopularity, nav: true) }.buttonStyle(.plain)
+                if !col && c.age < 16 { Row(icon: "x", title: "Drop Out", sub: "Locked · you must be 16", off: true) }
+                else { Row(icon: "x", title: "Drop Out", sub: col ? "Drop out of university" : "Leave school without a diploma", warn: true) { store.run { store.game.dropOut() } } }
+                NavigationLink(value: Route.faculty) { Row(icon: "cap", title: "Faculty", sub: col ? "Dean and professors" : "Principal and teachers", nav: true) }.buttonStyle(.plain)
+                Row(icon: "exit", title: "Skip School", sub: "Skip class and do something else", warn: true) { store.run { store.game.skipClass() } }
+                Row(icon: "pencil", title: "Study Harder", sub: "Put in some extra effort", tag: energyTag(15)) { store.run { store.game.studyHard() } }
+            }
             Note("You're: \(g.eduSummary). Programs need the right degrees first, just like real life.")
             ForEach(g.T("PROGRAMS").pairs, id: \.0) { (k, P) in
                 NavigationLink(value: Route.program(k)) { Row(icon: P["icon"].string, key: "prog:" + k, title: P["name"].string, sub: "\(P["sub"].string) · \(P["years"].int) yr · \(Fmt.money(P["tuition"].int))/yr", nav: true) }.buttonStyle(.plain)
@@ -183,6 +196,48 @@ struct FastScreen: View {
             ForEach(g.T("FAST").pairs, id: \.0) { (k, F) in
                 SectionTitle("\(F["name"].string) · \(Fmt.money(F["cost"].int))")
                 ForEach(g.T("MAJORS").strings, id: \.self) { m in Row(icon: "cap", title: m) { store.run { store.game.fastTrack(k, m) } } }
+            }
+        }
+    }
+}
+
+// MARK: - School people
+
+struct SchoolPeopleScreen: View {
+    @Environment(GameStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    var staff: Bool
+    var body: some View {
+        let _ = store.rev
+        let sp = store.game.schoolPeople()
+        Page(title: staff ? "Faculty" : "Class") {
+            let L = staff ? sp.staff : sp.mates
+            if L.isEmpty { Note("You're not in school.") }
+            ForEach(L) { p in
+                NavigationLink(value: Route.person(p.id)) {
+                    Row(icon: "people", title: "\(p.first) \(p.last)\(staff ? " (\(p.occ ?? "Teacher"))" : "")", sub: "Relationship", bar: p.close, nav: true)
+                }.buttonStyle(.plain)
+            }
+        }
+        .onChange(of: store.rev) { _, _ in if !store.game.isEnrolled { dismiss() } }
+    }
+}
+
+struct SchoolPersonView: View {
+    @Environment(GameStore.self) private var store
+    var p: Person
+    var body: some View {
+        let g = store.game
+        Page(title: p.first) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("\(p.first) \(p.last)").font(Theme.font(22, .heavy)).foregroundStyle(Theme.text)
+                Text("\(p.occ ?? "Classmate") · Age \(p.age)").font(Theme.font(14)).foregroundStyle(Theme.muted)
+                StatBarRow(label: "Relationship", value: p.close)
+            }.padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Theme.panel, in: RoundedRectangle(cornerRadius: 14))
+            SectionTitle("Activities")
+            ForEach(g.schoolActions(p), id: \.self) { a in
+                let d = g.T("SCHOOL_ACTS")[a]
+                Row(icon: d[2].string, title: d[0].string, sub: d[1].string.replacingOccurrences(of: "{h}", with: g.him(p)), warn: a == "insult" || a == "disrespect") { store.run { store.game.interact(a, p.id) } }
             }
         }
     }

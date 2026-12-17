@@ -34,11 +34,11 @@ const inPrison=()=>!!C().prison;
 const isFamily=r=>["mother","father","sibling","child"].includes(r);
 const isRomantic=r=>r==="partner"||r==="spouse";
 function relLabel(p){const m=p.g==="male";if(p.rel==="pet")return cap(p.species);
- return{mother:"Mother",father:"Father",sibling:m?"Brother":"Sister",partner:m?"Boyfriend":"Girlfriend",spouse:m?"Husband":"Wife",friend:"Friend",boss:"Supervisor",coworker:"Coworker",child:m?"Son":"Daughter"}[p.rel]}
+ return{mother:"Mother",father:"Father",sibling:m?"Brother":"Sister",partner:m?"Boyfriend":"Girlfriend",spouse:m?"Husband":"Wife",friend:"Friend",boss:"Supervisor",coworker:"Coworker",classmate:"Classmate",teacher:p.occ||"Teacher",child:m?"Son":"Daughter"}[p.rel]}
 const initials=(f,l)=>((f||"?")[0]+((l||"")[0]||"")).toUpperCase();
 function add(k,v){const c=C();if(k in c.st)c.st[k]=clamp(c.st[k]+v);else if(k==="fitness")c.fit=clamp(c.fit+v);else if(k==="stress")c.stress=clamp(c.stress+v);else if(k==="karma")c.karma=clamp(c.karma+v)}
 function closer(id,d){const p=person(id);if(p)p.close=clamp(p.close+d)}
-const person=id=>C().people.find(p=>p.id===id)||((C().job&&C().job.team)||[]).find(p=>p.id===id);
+const person=id=>C().people.find(p=>p.id===id)||((C().job&&C().job.team)||[]).find(p=>p.id===id)||(C().ed.mates||[]).find(p=>p.id===id)||(C().ed.staff||[]).find(p=>p.id===id);
 const jobTitle=j=>j.titles[Math.min(j.level,j.titles.length-1)];
 const canPromote=j=>j.level<j.titles.length-1;
 const homeInfo=()=>HOMES[C().home.type];
@@ -307,6 +307,7 @@ function ySchool(){const c=C(),a=c.age,e=c.ed;
  if(inSchool()||inCollege()){const t=Math.min(95,c.st.smarts+6);e.grades=clamp(e.grades+tr((t-e.grades)/4)+ri(-5,5)-(c.st.energy<25?4:0)-(c.habits.drink==="heavy"?6:0));
   c.learn=Math.min(40,c.learn+(e.grades>=50?3:1.5));
   if(e.grades<25&&ch(.4))write("Your report card was rough this year.")}
+ tickSchool();
  if(e.stage==="college"){e.year++;
   if(e.grades<12&&ch(.5)){e.stage="finished";e.program=null;write("You were kicked out of school for failing grades.")}
   else if(e.year>=(e.years||4))finishProgram()}

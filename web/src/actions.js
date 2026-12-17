@@ -290,7 +290,7 @@ function proposeTo(id,ringI,venueId){const c=C(),p=person(id),V=VENUES.find(v=>v
   if(ch(leave)){c.people=c.people.filter(x=>x.id!==id);return R(V.no.replace(/\{n\}/g,n)+notes+` ${n} ended things.`)}
   closer(id,V.mod<0?-22:-12);return R(V.no.replace(/\{n\}/g,n)+notes)})}
 const PA={spend:["Spend Time","Grow closer","cup"],talk:["Have a Deep Talk","Free, once a year","chat"],gift:["Give a Gift ($100)","A sure way to their heart","gift"],argue:["Argue","Hurts your bond","bolt"],ask:["Ask for Money","Once a year","coin"],movein:["Move In Together","Split the rent","home"],propose:["Propose","Better odds when you're close","ring"],baby:["Have a Baby","Once a year","baby"],breakup:["Break Up",null,"heartx"],play:["Play Together","Both of you get happier","paw"],vet:["Take to the Vet","$200","cross"]};
-function interact(a,id){const p=person(id);if(isTeam(p)){KICK=p.first;try{return workInteract(a,id)}finally{KICK=null}}KICK=p?p.first:null;try{return interact2(a,id)}finally{KICK=null}}
+function interact(a,id){const p=person(id);if(isSchoolPerson(p)){KICK=p.first;try{return schoolInteract(a,id)}finally{KICK=null}}if(isTeam(p)){KICK=p.first;try{return workInteract(a,id)}finally{KICK=null}}KICK=p?p.first:null;try{return interact2(a,id)}finally{KICK=null}}
 function interact2(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They're not around anymore.",false);if(!personActions(p).includes(a))return R("You can't do that.",false);
  const n=p.first,kid=c.age<13;
  switch(a){

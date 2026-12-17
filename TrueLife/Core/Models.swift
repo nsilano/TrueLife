@@ -56,6 +56,9 @@ public struct Education: Codable, Equatable {
     public var program: String? = nil
     public var school: String? = nil
     public var years = 4
+    public var mates: [Person]? = nil
+    public var staff: [Person]? = nil
+    public var pkey: String? = nil
 }
 
 public struct Grant: Codable, Equatable {

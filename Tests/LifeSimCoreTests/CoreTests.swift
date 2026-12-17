@@ -630,4 +630,24 @@ final class CoreTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(p.total, 8, "should serve the 7 remaining years plus extra")
         XCTAssertTrue(p.crime.contains("burglary"))
     }
+
+    func testSchoolClassmatesFacultyAndEasierAdmission() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        g.s.pending = nil; g.c.age = 18; g.c.ed.stage = "finished"; g.c.ed.diploma = true; g.c.st.smarts = 40; g.c.ed.grades = 60
+        var accepted = 0
+        for _ in 0..<20 { g.c.ed.stage = "finished"; g.c.ed.program = nil; g.c.job = nil; g.s.pending = nil; _ = g.enrollProgram("university", major: "Business"); if g.c.ed.stage == "college" { accepted += 1 } }
+        XCTAssertGreaterThan(accepted, 8, "a 40-smarts applicant should usually get in")
+        g.c.ed.stage = "college"; g.c.ed.program = "university"; g.c.ed.school = "Test U"; g.c.ed.mates = nil; g.c.ed.staff = nil
+        let sp = g.schoolPeople()
+        XCTAssertEqual(sp.mates.count, 8)
+        XCTAssertEqual(sp.staff.first?.occ, "Dean")
+        let dean = try XCTUnwrap(sp.staff.first)
+        XCTAssertTrue(g.schoolActions(dean).contains("reportteacher"))
+        XCTAssertFalse(g.schoolActions(dean).contains("flirt"))
+        g.c.st.energy = 100; g.s.pending = nil
+        XCTAssertTrue(g.interact("compliment", dean.id).ok)
+        for _ in 0..<3 { g.s.pending = nil; g.c.st.energy = 100; g.ageUp() }
+        XCTAssertTrue(g.c.alive)
+    }
 }

@@ -250,8 +250,16 @@ function vehicleScreen(){const c=C(),k=c.car;if(!k)return{title:"Vehicle",html:c
 function giftcarScreen(){const c=C();if(!c.car)return{title:"Gift",html:""};
  const L=alive().filter(p=>p.rel!=="pet"&&p.age>=16);
  return{title:"Gift",html:(L.length?L.map(p=>li({a:"giftcar",x:p.id,icon:"gift",title:nameOf(p),sub:relLabel(p)})).join(""):card(null,`<div class="muted">There's nobody old enough to drive your car.</div>`))}}
-Object.assign(SCREENS,{job:jobScreen,coworkers:coworkersScreen,hours:hoursScreen,hr:hrScreen,vehicle:vehicleScreen,giftcar:giftcarScreen});
-{const _ps=SCREENS.person;SCREENS.person=id=>{const p=person(id);return isTeam(p)?teamPersonScreen(p):_ps(id)}}
+function schoolRow(p){return li({a:"go",x:"person|"+p.id,nav:true,icon:"people",title:`${nameOf(p)}${p.rel==="teacher"?` (${p.occ})`:""}`,sub:"Relationship",bar:p.close})}
+function classmatesScreen(){const m=schoolPeople().mates;return{title:"Class",html:m.length?m.map(schoolRow).join(""):card(null,`<div class="muted">You're not in school.</div>`)}}
+function facultyScreen(){const m=schoolPeople().staff;return{title:"Faculty",html:m.length?m.map(schoolRow).join(""):card(null,`<div class="muted">You're not in school.</div>`)}}
+function schoolPersonScreen(p){
+ let h=card(null,`<div style="display:flex;gap:14px;align-items:center">${avatar(initials(p.first,p.last),60,"var(--div)")}<div><div class="big">${esc(nameOf(p))}</div><div class="muted">${esc(p.occ||"Classmate")} · Age ${p.age}</div></div></div>${statRow("Relationship",p.close)}`)+sec("Activities");
+ for(const k of schoolActions(p)){const[t,s,ic]=SCHOOL_ACTS[k],him=hisher(p);
+  h+=li({a:"interact",x:k,icon:ic,title:t,sub:s.replace("{h}",him),tint:k==="insult"||k==="disrespect"?"y":""})}
+ return{title:p.first,html:h}}
+Object.assign(SCREENS,{classmates:classmatesScreen,faculty:facultyScreen,job:jobScreen,coworkers:coworkersScreen,hours:hoursScreen,hr:hrScreen,vehicle:vehicleScreen,giftcar:giftcarScreen});
+{const _ps=SCREENS.person;SCREENS.person=id=>{const p=person(id);return isSchoolPerson(p)?schoolPersonScreen(p):isTeam(p)?teamPersonScreen(p):_ps(id)}}
 Object.assign(H,{
  propinspect:x=>out(inspectProp(x)),useamen:x=>{const[r,id]=split(x);out(useAmen(r,id))},
  giftprop:x=>{const[r,id]=split(x);const res=giftProp(r,id);out(res);if(res.ok&&ui.stack.length)ui.stack=ui.stack.filter(e=>!/^(property|propinfo|amenities|giftprop)$/.test(e.id));renderMain()},

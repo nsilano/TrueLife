@@ -199,3 +199,52 @@ function resolveParty(pd,i){const c=C(),p=propOf(pd.ref),x=PARTY[pd.eid].c[i];if
 function giftProp(ref,pid){const c=C(),p=propOf(ref),q=person(pid);if(!p)return R("You don't own that.",false);if(!q||!q.alive||q.rel==="pet"||q.age<18)return R("Pick an adult.",false);
  const w=propWord(p);return act(0,()=>{if(ref==="home")c.home={type:canGoHome()?"parents":"studio",value:0,mortgage:0,pay:0};else c.props.splice(+ref,1);
   closer(pid,ri(25,40));add("mood",6);add("karma",3);return R(`You gave your ${w} to ${q.first}. ${q.g==="male"?"He":"She"} was speechless.${ref==="home"?" You moved into a rental for now.":""}`)})}
+
+// ----- School: classmates & faculty -----
+const SCHOOL_ACTS={befriend:["Befriend","Befriend {h}","handshake"],compliment:["Compliment","Pay {h} a compliment","wink"],disrespect:["Disrespect","Show {h} no respect","bolt"],
+ flirt:["Flirt","Flirt with {h}","heart"],gift:["Gift","Give {h} a gift ($20)","gift"],insult:["Insult","Insult {h}","angry"],
+ reportmate:["Report a Classmate","Tell the faculty about {h}","megaphone"],reportteacher:["Report a Teacher","Complain about {h}","megaphone"]};
+const isSchoolPerson=p=>p&&(p.rel==="classmate"||p.rel==="teacher");
+const schoolKey=()=>{const e=C().ed;return e.stage+"|"+(e.program||"")+"|"+(e.school||"")};
+function mkMate(){const c=C(),e=c.ed,col=e.stage==="college",a=col?ri(18,25):Math.max(5,c.age+ri(-1,1));
+ const p=mkPerson("classmate",null,a,null,ri(5,35));p.occ="Classmate";return p}
+function mkStaff(role){const p=mkPerson("teacher",null,ri(30,66),null,ri(10,40));p.occ=role;return p}
+function staffRoles(){return C().ed.stage==="college"?["Dean","Professor","Professor","Professor"]:["Principal","Teacher","Teacher","Teacher"]}
+function schoolPeople(){const c=C(),e=c.ed;if(!inSchool()&&!inCollege())return{mates:[],staff:[]};
+ if(!e.mates||!e.staff||e.pkey!==schoolKey()){e.pkey=schoolKey();e.mates=[];e.staff=[];for(let i=0;i<8;i++)e.mates.push(mkMate());staffRoles().forEach(r=>e.staff.push(mkStaff(r)))}
+ return{mates:e.mates,staff:e.staff}}
+function schoolPop(){const m=schoolPeople().mates;return m.length?Math.round(m.reduce((s,p)=>s+p.close,0)/m.length):0}
+function tickSchool(){const e=C().ed;if(!inSchool()&&!inCollege()){if(e.mates||e.staff){e.mates=null;e.staff=null;e.pkey=null}return}
+ if(!e.mates)return;for(const p of e.mates){p.age++;p.close=clamp(p.close+ri(-4,2)+(p.close<40?1:0))}
+ for(const p of e.staff){p.age++;p.close=clamp(p.close+ri(-3,2))}}
+function replaceSchoolPerson(p){const e=C().ed;const L=p.rel==="teacher"?e.staff:e.mates,i=L.indexOf(p);if(i<0)return;L.splice(i,1);L.push(p.rel==="teacher"?mkStaff(p.occ):mkMate())}
+function schoolActions(p){const c=C();if(c.prison||!isSchoolPerson(p))return[];
+ const l=["befriend","compliment","disrespect"];if(p.rel==="classmate"&&c.age>=16&&p.age>=16&&attracted(p))l.push("flirt");
+ l.push("gift","insult");l.push(p.rel==="classmate"?"reportmate":"reportteacher");return l}
+function schoolInteract(a,id){const c=C(),e=c.ed,p=person(id);
+ if(!p||!isSchoolPerson(p)||!(e.mates||[]).concat(e.staff||[]).includes(p))return R("They're not around anymore.",false);
+ if(!schoolActions(p).includes(a))return R("You can't do that.",false);
+ const n=p.first,t=p.rel==="teacher",he=p.g==="male"?"he":"she",He=he[0].toUpperCase()+he.slice(1),charm=c.st.charm,who=t?`${p.occ.toLowerCase()} ${p.last}`:n;
+ switch(a){
+ case"befriend":return act(0,()=>{
+  if(!ch(.35+(charm-50)/200+p.close/250)){closer(id,-2);return R(`You tried to befriend ${who}. ${He} wasn't interested.`)}
+  closer(id,ri(8,15));
+  if(!t&&p.close>=60){replaceSchoolPerson(p);p.rel="friend";p.met=c.age;c.people.push(p);S.friendsMade++;add("mood",6);return R(`You and ${n} hit it off. You're real friends now!`)}
+  return R(t?`${who} took a liking to you.`:`You and ${n} are getting along much better.`)});
+ case"compliment":return act(0,()=>{if(ch(.6+(charm-50)/250)){closer(id,ri(3,8));return R(`You complimented ${who} and ${he} smiled.`)}closer(id,-2);return R(`You complimented ${who}. It came out weird.`)});
+ case"disrespect":return act(0,()=>{closer(id,-ri(8,16));if(t){e.grades=clamp(e.grades-ri(2,5));return R(`You were rude to ${who}. Your grades will probably feel it.`)}
+   add("mood",1);return R(`You ignored ${n} and rolled your eyes. ${He} noticed.`)});
+ case"gift":if(c.money<20)return R("A gift costs $20.",false);return act(0,()=>{c.money-=20;closer(id,ri(5,11));if(t)e.grades=clamp(e.grades+ri(0,2));return R(t?`You gave ${who} a small gift. ${He} seemed pleased.`:`You gave ${n} a gift. ${He} was touched.`)});
+ case"insult":return act(0,()=>{closer(id,-ri(10,20));if(t){e.grades=clamp(e.grades-ri(3,7));add("mood",-2);if(inSchool()&&ch(.3)){parents().forEach(q=>closer(q.id,-6));return R(`You insulted ${who}. The school called your parents.`)}return R(`You insulted ${who}. That's going to hurt your grades.`)}
+   add("mood",2);return R(pick([`You insulted ${n}. It felt good for about eleven seconds.`,`You told ${n} exactly what you think. Everyone heard.`]))});
+ case"flirt":if(partner())return R("You're already in a relationship.",false);return act(0,()=>{
+  if(ch(.2+(charm-50)/150+(c.looks-50)/250+(p.close-50)/200)){if(p.close>=45){replaceSchoolPerson(p);p.rel="partner";p.close=clamp(ri(55,70));p.income=0;p.met=c.age;c.people.push(p);add("mood",10);glow(4);return R(`${n} said yes! You two are officially dating.`)}
+   closer(id,ri(8,14));return R(`${n} blushed and giggled. Things are warming up.`)}
+  closer(id,-ri(4,10));add("mood",-2);return R(`You flirted with ${n}. ${He} laughed and walked away.`)});
+ case"reportmate":return act(0,()=>{closer(id,-15);
+  if(p.close<50&&ch(.5)){replaceSchoolPerson(p);add("mood",3);return R(`You reported ${n}. ${He} got detention and transferred soon after.`)}
+  return R(`You reported ${n}, but nothing came of it. Now ${he} knows it was you.`)});
+ case"reportteacher":return act(0,()=>{
+  if(p.close<40&&ch(.5)){replaceSchoolPerson(p);add("mood",3);return R(`You reported ${who}. After a review, ${he} was moved to another school.`)}
+  closer(id,-12);e.grades=clamp(e.grades-ri(1,4));add("mood",-3);return R(`Nothing happened to ${who}, who now knows it was you. Things are awkward.`)})}
+ return R("Nothing happened.",false)}

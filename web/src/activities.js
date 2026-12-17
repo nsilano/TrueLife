@@ -74,7 +74,7 @@ function progReqs(k){const P=PROGRAMS[k],c=C();const n=P.needs;
  const L=[{hard:true,kind:"qual",t:n.lvl==="diploma"?"High school diploma":n.fields?`Bachelor's in ${listOr(n.fields)}`:"A bachelor's degree",ok:progNeedOK(P)}];
  if(P.clean)L.push({hard:true,kind:"record",t:"Clean criminal record",ok:c.record===0});
  if(P.fit)L.push({hard:true,kind:"fit",t:`Fitness ${P.fit}+`,ok:c.fit>=P.fit});
- if(P.minSmarts)L.push({t:`Smarts ${P.minSmarts}+ for good admission odds`,ok:c.st.smarts>=P.minSmarts,soft:true});
+ if(P.minSmarts)L.push({t:`Smarts ${P.minSmarts}+ to improve your odds`,ok:c.st.smarts>=P.minSmarts,soft:true});
  return L}
 function progStop(k){const P=PROGRAMS[k],c=C();
  if(c.prison)return"You can't enroll from prison.";if(c.fugitive)return"You can't enroll while you're on the run.";if(inSchool())return"Finish high school first.";if(inCollege())return"You're already enrolled somewhere.";
@@ -88,7 +88,7 @@ function enrollProgram(k,major){const P=PROGRAMS[k];if(!P)return R("Pick a progr
   const reject=(t,why)=>{add("mood",-4);return R(`You applied to ${school}. ${t}`,true,{title:"Rejected",tone:"no",body:`You applied to ${school} for ${title.toLowerCase()}.\n\n${t}`+(why?`\n\nYou were missing: ${why}.`:""),bars:[],money:0})};
   const missP=progReqs(k).filter(r=>r.hard&&!r.ok);
   if(!progNeedOK(P)||missP.length)return reject(fill(pick(ADMIT_NO.generic),school),missP.map(r=>r.t).join("; "));
-  const p=P.minSmarts?Math.min(.95,Math.max(.04,.5+(c.st.smarts-P.minSmarts)/70+(e.grades-60)/300)):1;
+  const p=P.minSmarts?Math.min(.98,Math.max(.35,.8+(c.st.smarts-P.minSmarts)/90+(e.grades-60)/250)):1;
   if(!ch(p))return reject(fill(pick(ADMIT_NO.soft),school));
   const top=highestDegree();
   e.stage="college";e.program=k;e.school=school;e.years=P.years;e.year=0;e.grades=Math.max(50,e.grades);

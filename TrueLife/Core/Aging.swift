@@ -64,6 +64,7 @@ extension Game {
             learn(c.ed.grades >= 50 ? 3 : 1.5)
             if c.ed.grades < 25 && ch(0.4) { write("Your report card was rough this year.") }
         }
+        tickSchool()
         if c.ed.stage == "college" {
             c.ed.year += 1
             if c.ed.grades < 12 && ch(0.5) { c.ed.stage = "finished"; c.ed.program = nil; write("You were kicked out of school for failing grades.") }

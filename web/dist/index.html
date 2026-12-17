@@ -820,11 +820,11 @@ const inPrison=()=>!!C().prison;
 const isFamily=r=>["mother","father","sibling","child"].includes(r);
 const isRomantic=r=>r==="partner"||r==="spouse";
 function relLabel(p){const m=p.g==="male";if(p.rel==="pet")return cap(p.species);
- return{mother:"Mother",father:"Father",sibling:m?"Brother":"Sister",partner:m?"Boyfriend":"Girlfriend",spouse:m?"Husband":"Wife",friend:"Friend",boss:"Supervisor",coworker:"Coworker",child:m?"Son":"Daughter"}[p.rel]}
+ return{mother:"Mother",father:"Father",sibling:m?"Brother":"Sister",partner:m?"Boyfriend":"Girlfriend",spouse:m?"Husband":"Wife",friend:"Friend",boss:"Supervisor",coworker:"Coworker",classmate:"Classmate",teacher:p.occ||"Teacher",child:m?"Son":"Daughter"}[p.rel]}
 const initials=(f,l)=>((f||"?")[0]+((l||"")[0]||"")).toUpperCase();
 function add(k,v){const c=C();if(k in c.st)c.st[k]=clamp(c.st[k]+v);else if(k==="fitness")c.fit=clamp(c.fit+v);else if(k==="stress")c.stress=clamp(c.stress+v);else if(k==="karma")c.karma=clamp(c.karma+v)}
 function closer(id,d){const p=person(id);if(p)p.close=clamp(p.close+d)}
-const person=id=>C().people.find(p=>p.id===id)||((C().job&&C().job.team)||[]).find(p=>p.id===id);
+const person=id=>C().people.find(p=>p.id===id)||((C().job&&C().job.team)||[]).find(p=>p.id===id)||(C().ed.mates||[]).find(p=>p.id===id)||(C().ed.staff||[]).find(p=>p.id===id);
 const jobTitle=j=>j.titles[Math.min(j.level,j.titles.length-1)];
 const canPromote=j=>j.level<j.titles.length-1;
 const homeInfo=()=>HOMES[C().home.type];
@@ -1093,6 +1093,7 @@ function ySchool(){const c=C(),a=c.age,e=c.ed;
  if(inSchool()||inCollege()){const t=Math.min(95,c.st.smarts+6);e.grades=clamp(e.grades+tr((t-e.grades)/4)+ri(-5,5)-(c.st.energy<25?4:0)-(c.habits.drink==="heavy"?6:0));
   c.learn=Math.min(40,c.learn+(e.grades>=50?3:1.5));
   if(e.grades<25&&ch(.4))write("Your report card was rough this year.")}
+ tickSchool();
  if(e.stage==="college"){e.year++;
   if(e.grades<12&&ch(.5)){e.stage="finished";e.program=null;write("You were kicked out of school for failing grades.")}
   else if(e.year>=(e.years||4))finishProgram()}
@@ -1708,7 +1709,7 @@ function proposeTo(id,ringI,venueId){const c=C(),p=person(id),V=VENUES.find(v=>v
   if(ch(leave)){c.people=c.people.filter(x=>x.id!==id);return R(V.no.replace(/\{n\}/g,n)+notes+` ${n} ended things.`)}
   closer(id,V.mod<0?-22:-12);return R(V.no.replace(/\{n\}/g,n)+notes)})}
 const PA={spend:["Spend Time","Grow closer","cup"],talk:["Have a Deep Talk","Free, once a year","chat"],gift:["Give a Gift ($100)","A sure way to their heart","gift"],argue:["Argue","Hurts your bond","bolt"],ask:["Ask for Money","Once a year","coin"],movein:["Move In Together","Split the rent","home"],propose:["Propose","Better odds when you're close","ring"],baby:["Have a Baby","Once a year","baby"],breakup:["Break Up",null,"heartx"],play:["Play Together","Both of you get happier","paw"],vet:["Take to the Vet","$200","cross"]};
-function interact(a,id){const p=person(id);if(isTeam(p)){KICK=p.first;try{return workInteract(a,id)}finally{KICK=null}}KICK=p?p.first:null;try{return interact2(a,id)}finally{KICK=null}}
+function interact(a,id){const p=person(id);if(isSchoolPerson(p)){KICK=p.first;try{return schoolInteract(a,id)}finally{KICK=null}}if(isTeam(p)){KICK=p.first;try{return workInteract(a,id)}finally{KICK=null}}KICK=p?p.first:null;try{return interact2(a,id)}finally{KICK=null}}
 function interact2(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They're not around anymore.",false);if(!personActions(p).includes(a))return R("You can't do that.",false);
  const n=p.first,kid=c.age<13;
  switch(a){
@@ -1900,7 +1901,7 @@ function progReqs(k){const P=PROGRAMS[k],c=C();const n=P.needs;
  const L=[{hard:true,kind:"qual",t:n.lvl==="diploma"?"High school diploma":n.fields?`Bachelor's in ${listOr(n.fields)}`:"A bachelor's degree",ok:progNeedOK(P)}];
  if(P.clean)L.push({hard:true,kind:"record",t:"Clean criminal record",ok:c.record===0});
  if(P.fit)L.push({hard:true,kind:"fit",t:`Fitness ${P.fit}+`,ok:c.fit>=P.fit});
- if(P.minSmarts)L.push({t:`Smarts ${P.minSmarts}+ for good admission odds`,ok:c.st.smarts>=P.minSmarts,soft:true});
+ if(P.minSmarts)L.push({t:`Smarts ${P.minSmarts}+ to improve your odds`,ok:c.st.smarts>=P.minSmarts,soft:true});
  return L}
 function progStop(k){const P=PROGRAMS[k],c=C();
  if(c.prison)return"You can't enroll from prison.";if(c.fugitive)return"You can't enroll while you're on the run.";if(inSchool())return"Finish high school first.";if(inCollege())return"You're already enrolled somewhere.";
@@ -1914,7 +1915,7 @@ function enrollProgram(k,major){const P=PROGRAMS[k];if(!P)return R("Pick a progr
   const reject=(t,why)=>{add("mood",-4);return R(`You applied to ${school}. ${t}`,true,{title:"Rejected",tone:"no",body:`You applied to ${school} for ${title.toLowerCase()}.\n\n${t}`+(why?`\n\nYou were missing: ${why}.`:""),bars:[],money:0})};
   const missP=progReqs(k).filter(r=>r.hard&&!r.ok);
   if(!progNeedOK(P)||missP.length)return reject(fill(pick(ADMIT_NO.generic),school),missP.map(r=>r.t).join("; "));
-  const p=P.minSmarts?Math.min(.95,Math.max(.04,.5+(c.st.smarts-P.minSmarts)/70+(e.grades-60)/300)):1;
+  const p=P.minSmarts?Math.min(.98,Math.max(.35,.8+(c.st.smarts-P.minSmarts)/90+(e.grades-60)/250)):1;
   if(!ch(p))return reject(fill(pick(ADMIT_NO.soft),school));
   const top=highestDegree();
   e.stage="college";e.program=k;e.school=school;e.years=P.years;e.year=0;e.grades=Math.max(50,e.grades);
@@ -2609,6 +2610,55 @@ function giftProp(ref,pid){const c=C(),p=propOf(ref),q=person(pid);if(!p)return 
  const w=propWord(p);return act(0,()=>{if(ref==="home")c.home={type:canGoHome()?"parents":"studio",value:0,mortgage:0,pay:0};else c.props.splice(+ref,1);
   closer(pid,ri(25,40));add("mood",6);add("karma",3);return R(`You gave your ${w} to ${q.first}. ${q.g==="male"?"He":"She"} was speechless.${ref==="home"?" You moved into a rental for now.":""}`)})}
 
+// ----- School: classmates & faculty -----
+const SCHOOL_ACTS={befriend:["Befriend","Befriend {h}","handshake"],compliment:["Compliment","Pay {h} a compliment","wink"],disrespect:["Disrespect","Show {h} no respect","bolt"],
+ flirt:["Flirt","Flirt with {h}","heart"],gift:["Gift","Give {h} a gift ($20)","gift"],insult:["Insult","Insult {h}","angry"],
+ reportmate:["Report a Classmate","Tell the faculty about {h}","megaphone"],reportteacher:["Report a Teacher","Complain about {h}","megaphone"]};
+const isSchoolPerson=p=>p&&(p.rel==="classmate"||p.rel==="teacher");
+const schoolKey=()=>{const e=C().ed;return e.stage+"|"+(e.program||"")+"|"+(e.school||"")};
+function mkMate(){const c=C(),e=c.ed,col=e.stage==="college",a=col?ri(18,25):Math.max(5,c.age+ri(-1,1));
+ const p=mkPerson("classmate",null,a,null,ri(5,35));p.occ="Classmate";return p}
+function mkStaff(role){const p=mkPerson("teacher",null,ri(30,66),null,ri(10,40));p.occ=role;return p}
+function staffRoles(){return C().ed.stage==="college"?["Dean","Professor","Professor","Professor"]:["Principal","Teacher","Teacher","Teacher"]}
+function schoolPeople(){const c=C(),e=c.ed;if(!inSchool()&&!inCollege())return{mates:[],staff:[]};
+ if(!e.mates||!e.staff||e.pkey!==schoolKey()){e.pkey=schoolKey();e.mates=[];e.staff=[];for(let i=0;i<8;i++)e.mates.push(mkMate());staffRoles().forEach(r=>e.staff.push(mkStaff(r)))}
+ return{mates:e.mates,staff:e.staff}}
+function schoolPop(){const m=schoolPeople().mates;return m.length?Math.round(m.reduce((s,p)=>s+p.close,0)/m.length):0}
+function tickSchool(){const e=C().ed;if(!inSchool()&&!inCollege()){if(e.mates||e.staff){e.mates=null;e.staff=null;e.pkey=null}return}
+ if(!e.mates)return;for(const p of e.mates){p.age++;p.close=clamp(p.close+ri(-4,2)+(p.close<40?1:0))}
+ for(const p of e.staff){p.age++;p.close=clamp(p.close+ri(-3,2))}}
+function replaceSchoolPerson(p){const e=C().ed;const L=p.rel==="teacher"?e.staff:e.mates,i=L.indexOf(p);if(i<0)return;L.splice(i,1);L.push(p.rel==="teacher"?mkStaff(p.occ):mkMate())}
+function schoolActions(p){const c=C();if(c.prison||!isSchoolPerson(p))return[];
+ const l=["befriend","compliment","disrespect"];if(p.rel==="classmate"&&c.age>=16&&p.age>=16&&attracted(p))l.push("flirt");
+ l.push("gift","insult");l.push(p.rel==="classmate"?"reportmate":"reportteacher");return l}
+function schoolInteract(a,id){const c=C(),e=c.ed,p=person(id);
+ if(!p||!isSchoolPerson(p)||!(e.mates||[]).concat(e.staff||[]).includes(p))return R("They're not around anymore.",false);
+ if(!schoolActions(p).includes(a))return R("You can't do that.",false);
+ const n=p.first,t=p.rel==="teacher",he=p.g==="male"?"he":"she",He=he[0].toUpperCase()+he.slice(1),charm=c.st.charm,who=t?`${p.occ.toLowerCase()} ${p.last}`:n;
+ switch(a){
+ case"befriend":return act(0,()=>{
+  if(!ch(.35+(charm-50)/200+p.close/250)){closer(id,-2);return R(`You tried to befriend ${who}. ${He} wasn't interested.`)}
+  closer(id,ri(8,15));
+  if(!t&&p.close>=60){replaceSchoolPerson(p);p.rel="friend";p.met=c.age;c.people.push(p);S.friendsMade++;add("mood",6);return R(`You and ${n} hit it off. You're real friends now!`)}
+  return R(t?`${who} took a liking to you.`:`You and ${n} are getting along much better.`)});
+ case"compliment":return act(0,()=>{if(ch(.6+(charm-50)/250)){closer(id,ri(3,8));return R(`You complimented ${who} and ${he} smiled.`)}closer(id,-2);return R(`You complimented ${who}. It came out weird.`)});
+ case"disrespect":return act(0,()=>{closer(id,-ri(8,16));if(t){e.grades=clamp(e.grades-ri(2,5));return R(`You were rude to ${who}. Your grades will probably feel it.`)}
+   add("mood",1);return R(`You ignored ${n} and rolled your eyes. ${He} noticed.`)});
+ case"gift":if(c.money<20)return R("A gift costs $20.",false);return act(0,()=>{c.money-=20;closer(id,ri(5,11));if(t)e.grades=clamp(e.grades+ri(0,2));return R(t?`You gave ${who} a small gift. ${He} seemed pleased.`:`You gave ${n} a gift. ${He} was touched.`)});
+ case"insult":return act(0,()=>{closer(id,-ri(10,20));if(t){e.grades=clamp(e.grades-ri(3,7));add("mood",-2);if(inSchool()&&ch(.3)){parents().forEach(q=>closer(q.id,-6));return R(`You insulted ${who}. The school called your parents.`)}return R(`You insulted ${who}. That's going to hurt your grades.`)}
+   add("mood",2);return R(pick([`You insulted ${n}. It felt good for about eleven seconds.`,`You told ${n} exactly what you think. Everyone heard.`]))});
+ case"flirt":if(partner())return R("You're already in a relationship.",false);return act(0,()=>{
+  if(ch(.2+(charm-50)/150+(c.looks-50)/250+(p.close-50)/200)){if(p.close>=45){replaceSchoolPerson(p);p.rel="partner";p.close=clamp(ri(55,70));p.income=0;p.met=c.age;c.people.push(p);add("mood",10);glow(4);return R(`${n} said yes! You two are officially dating.`)}
+   closer(id,ri(8,14));return R(`${n} blushed and giggled. Things are warming up.`)}
+  closer(id,-ri(4,10));add("mood",-2);return R(`You flirted with ${n}. ${He} laughed and walked away.`)});
+ case"reportmate":return act(0,()=>{closer(id,-15);
+  if(p.close<50&&ch(.5)){replaceSchoolPerson(p);add("mood",3);return R(`You reported ${n}. ${He} got detention and transferred soon after.`)}
+  return R(`You reported ${n}, but nothing came of it. Now ${he} knows it was you.`)});
+ case"reportteacher":return act(0,()=>{
+  if(p.close<40&&ch(.5)){replaceSchoolPerson(p);add("mood",3);return R(`You reported ${who}. After a review, ${he} was moved to another school.`)}
+  closer(id,-12);e.grades=clamp(e.grades-ri(1,4));add("mood",-3);return R(`Nothing happened to ${who}, who now knows it was you. Things are awkward.`)})}
+ return R("Nothing happened.",false)}
+
 // ----- Casino tables: real blackjack, craps, roulette and slots. A session (cs) lives in ui.casino and is not saved. -----
 const CASINO_CHIPS=[10,100,1000,10000];
 const RED_NUMS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
@@ -3011,13 +3061,16 @@ function jobsScreen(){const js=listings();
   +sec("Browse careers")+Object.entries(SECTORS).filter(([k])=>careersIn(k).length).map(([k,v])=>li({a:"go",x:"sector|"+k,nav:true,key:"sec:"+k,icon:v.icon,title:v.name,sub:v.sub})).join("")
   +card(null,`<div class="muted" style="font-size:13px">Tap any job to apply. If you're missing something, they'll tell you.</div>`)}}
 function sectorScreen(k){return{title:SECTORS[k].name,html:bySalary(careersIn(k)).map(jobRow).join("")+card(null,`<div class="muted" style="font-size:13px">Tap a job to apply.</div>`)}}
-function studyActions(){return li({a:"studyHard",icon:"pencil",title:"Study Hard",sub:"Raise your grades. Adds some stress.",tag:energyTag(15)})+li({a:"skip",icon:"exit",title:"Skip Class",sub:"Fun now, worse grades later",tint:"y"})}
+function studyActions(){return li({a:"studyHard",icon:"pencil",title:"Study Harder",sub:"Put in some extra effort",tag:energyTag(15)})}
 function educationScreen(){const c=C(),e=c.ed;let h="";
- if(inSchool()){h+=card("School",`<div class="big">${STAGE[e.stage]}</div>${statRow("Grades",e.grades)}`)+studyActions();
-  if(c.age>=16)h+=confirmBox("dropout","Drop out of school?","Drop out")||li({a:"ask",x:"dropout",icon:"x",title:"Drop Out",sub:"Leave high school without a diploma",tint:"m"})}
- if(inCollege()){const P=PROGRAMS[e.program||"university"];
-  h+=card("Enrolled",`<div class="big">${esc(P.name)}</div><div class="muted">${esc(e.school||"")}${e.major?" · "+esc(e.major):""}</div>${il("Progress",`Year ${e.year+1} of ${e.years||4}`)}${il("Tuition",money(P.tuition)+"/yr")}${statRow("Grades",e.grades)}`)+studyActions()
-   +(confirmBox("dropout","Drop out of school?","Drop out")||li({a:"ask",x:"dropout",icon:"x",title:"Drop Out",sub:"Leave without a degree",tint:"m"}))}
+ if(inSchool()||inCollege()){const col=inCollege(),P=col?PROGRAMS[e.program||"university"]:null;schoolPeople();
+  h+=li({a:"noop",icon:col?(P.icon||"columns"):"school",title:col?(e.school||P.name):STAGE[e.stage],sub:col?`${P.name}${e.major?" · "+e.major:""} · Year ${e.year+1} of ${e.years||4}`:"Grades",bar:e.grades,end:" "})
+   +(col?card(null,il("Tuition",money(P.tuition)+"/yr")):"")+sec("Activities")
+   +li({a:"go",x:"classmates",nav:true,key:"edu:class",icon:"people",title:"Class",sub:"Popularity",bar:schoolPop()})
+   +(inSchool()&&c.age<16?li({a:"noop",icon:"x",title:"Drop Out",sub:"Locked · you must be 16",off:true}):(confirmBox("dropout","Drop out of school?","Drop out")||li({a:"ask",x:"dropout",icon:"x",title:"Drop Out",sub:col?"Drop out of university":"Leave school without a diploma",tint:"m"})))
+   +li({a:"go",x:"faculty",nav:true,key:"edu:faculty",icon:"cap",title:"Faculty",sub:col?"Dean and professors":"Principal and teachers"})
+   +li({a:"skip",icon:"exit",title:"Skip School",sub:"Skip class and do something else",tint:"y"})
+   +studyActions()}
  const cred=[...e.degrees.map(degLabel)];if(e.diploma)cred.unshift("High school diploma");
  h+=card("Your education",cred.length?cred.map(x=>`<div>${esc(x)}</div>`).join(""):`<div class="muted">${c.age<5?"Not in school yet.":"No diplomas or degrees yet."}</div>`)
   +(c.loan>0?card("Student loans",il("Balance",money(c.loan),"var(--coral)")+ghost("go","finances","Manage in Finances ›")):"");
@@ -3638,8 +3691,16 @@ function vehicleScreen(){const c=C(),k=c.car;if(!k)return{title:"Vehicle",html:c
 function giftcarScreen(){const c=C();if(!c.car)return{title:"Gift",html:""};
  const L=alive().filter(p=>p.rel!=="pet"&&p.age>=16);
  return{title:"Gift",html:(L.length?L.map(p=>li({a:"giftcar",x:p.id,icon:"gift",title:nameOf(p),sub:relLabel(p)})).join(""):card(null,`<div class="muted">There's nobody old enough to drive your car.</div>`))}}
-Object.assign(SCREENS,{job:jobScreen,coworkers:coworkersScreen,hours:hoursScreen,hr:hrScreen,vehicle:vehicleScreen,giftcar:giftcarScreen});
-{const _ps=SCREENS.person;SCREENS.person=id=>{const p=person(id);return isTeam(p)?teamPersonScreen(p):_ps(id)}}
+function schoolRow(p){return li({a:"go",x:"person|"+p.id,nav:true,icon:"people",title:`${nameOf(p)}${p.rel==="teacher"?` (${p.occ})`:""}`,sub:"Relationship",bar:p.close})}
+function classmatesScreen(){const m=schoolPeople().mates;return{title:"Class",html:m.length?m.map(schoolRow).join(""):card(null,`<div class="muted">You're not in school.</div>`)}}
+function facultyScreen(){const m=schoolPeople().staff;return{title:"Faculty",html:m.length?m.map(schoolRow).join(""):card(null,`<div class="muted">You're not in school.</div>`)}}
+function schoolPersonScreen(p){
+ let h=card(null,`<div style="display:flex;gap:14px;align-items:center">${avatar(initials(p.first,p.last),60,"var(--div)")}<div><div class="big">${esc(nameOf(p))}</div><div class="muted">${esc(p.occ||"Classmate")} · Age ${p.age}</div></div></div>${statRow("Relationship",p.close)}`)+sec("Activities");
+ for(const k of schoolActions(p)){const[t,s,ic]=SCHOOL_ACTS[k],him=hisher(p);
+  h+=li({a:"interact",x:k,icon:ic,title:t,sub:s.replace("{h}",him),tint:k==="insult"||k==="disrespect"?"y":""})}
+ return{title:p.first,html:h}}
+Object.assign(SCREENS,{classmates:classmatesScreen,faculty:facultyScreen,job:jobScreen,coworkers:coworkersScreen,hours:hoursScreen,hr:hrScreen,vehicle:vehicleScreen,giftcar:giftcarScreen});
+{const _ps=SCREENS.person;SCREENS.person=id=>{const p=person(id);return isSchoolPerson(p)?schoolPersonScreen(p):isTeam(p)?teamPersonScreen(p):_ps(id)}}
 Object.assign(H,{
  propinspect:x=>out(inspectProp(x)),useamen:x=>{const[r,id]=split(x);out(useAmen(r,id))},
  giftprop:x=>{const[r,id]=split(x);const res=giftProp(r,id);out(res);if(res.ok&&ui.stack.length)ui.stack=ui.stack.filter(e=>!/^(property|propinfo|amenities|giftprop)$/.test(e.id));renderMain()},

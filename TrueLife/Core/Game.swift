@@ -98,6 +98,7 @@ public final class Game {
     var parents: [Person] { alive.filter { $0.rel == "mother" || $0.rel == "father" } }
     var pets: [Person] { ppl("pet") }
     func hasCond(_ id: String) -> Bool { c.conds.contains(id) }
+    public var isEnrolled: Bool { inSchool || inCollege }
     var inSchool: Bool { ["elementary", "middle", "high"].contains(c.ed.stage) }
     var inCollege: Bool { c.ed.stage == "college" }
     var inPrison: Bool { c.prison != nil }
@@ -115,6 +116,8 @@ public final class Game {
         case "friend": return "Friend"
         case "boss": return "Supervisor"
         case "coworker": return "Coworker"
+        case "classmate": return "Classmate"
+        case "teacher": return p.occ ?? "Teacher"
         default: return m ? "Son" : "Daughter"
         }
     }
@@ -132,10 +135,12 @@ public final class Game {
     /// Edits a person wherever they are: in your life, or on your job's team.
     func mutate(_ id: String, _ f: (inout Person) -> Void) {
         if let i = c.people.firstIndex(where: { $0.id == id }) { f(&c.people[i]); return }
-        if let i = c.job?.team?.firstIndex(where: { $0.id == id }) { f(&c.job!.team![i]) }
+        if let i = c.job?.team?.firstIndex(where: { $0.id == id }) { f(&c.job!.team![i]); return }
+        if let i = c.ed.mates?.firstIndex(where: { $0.id == id }) { f(&c.ed.mates![i]); return }
+        if let i = c.ed.staff?.firstIndex(where: { $0.id == id }) { f(&c.ed.staff![i]) }
     }
     func closer(_ id: String, _ d: Int) { mutate(id) { $0.close = clamp($0.close + d) } }
-    public func person(_ id: String) -> Person? { c.people.first { $0.id == id } ?? c.job?.team?.first { $0.id == id } }
+    public func person(_ id: String) -> Person? { c.people.first { $0.id == id } ?? c.job?.team?.first { $0.id == id } ?? c.ed.mates?.first { $0.id == id } ?? c.ed.staff?.first { $0.id == id } }
     func glow(_ n: Int) { c.glow = min(15, c.glow + n) }
     func calm(_ n: Int) { c.calm = min(25, c.calm + n) }
     func learn(_ n: Double) { c.learn = min(40, c.learn + n) }
