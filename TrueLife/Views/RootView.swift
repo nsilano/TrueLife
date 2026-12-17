@@ -50,6 +50,9 @@ struct PopupHost: View {
             } else if let ft = store.game.s.fight {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity)
                 FightPopup(f: ft).transition(Theme.popupIn)
+            } else if store.adoptOpen, let pool = store.c.adoptPool {
+                Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.adoptOpen = false }
+                AdoptPopup(pool: pool).transition(Theme.popupIn)
             } else if store.financesOpen {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.financesOpen = false }
                 FinancesPopup().transition(Theme.popupIn)

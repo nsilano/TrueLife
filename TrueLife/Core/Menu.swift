@@ -155,7 +155,7 @@ extension Game {
             case "shop": return shop(a)
             case "volunteer": return volunteer()
             case "sweepstakes": return sweepstakes()
-            case "adopt": return adoptChild()
+            case "adopt": return adoptChild(a)
             case "fertility": return fertility(a)
             case "accs": return shop(a)
             case "will": return setWill(a)

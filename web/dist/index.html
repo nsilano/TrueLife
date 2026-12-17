@@ -2044,9 +2044,13 @@ function shop(k){const c=C(),X=SHOP[k]||ACCS[k];if(!X)return R("Pick something."
 function sellItem(i){const c=C(),it=c.items[+i];if(!it)return R("Pick an item.",false);const v=itemValue(it);c.items.splice(+i,1);c.money+=v;return R(`You sold your ${it.name.toLowerCase()} for ${money(v)}.`)}
 function repairCar(){const c=C();if(!c.car)return R("You don't have a car.",false);const cost=Math.round(c.car.value*.08)+200;if(c.car.cond>=90)return R("Your car is in great shape already.",false);if(c.money<cost)return R(`The repair costs ${money(cost)}.`,false);
  c.money-=cost;c.car.cond=100;return R(`You paid ${money(cost)} to get your car back in top shape.`)}
-function adoptChild(){const c=C();if(c.age<21)return R("You must be 21 to adopt.",false);if(ppl("child").length>=6)return R("Your house is full!",false);if(c.money<15000)return R("Adoption costs about $15,000.",false);if(c.yr.baby)return R("Give it a year.",false);
- c.yr.baby=true;c.money-=15000;if(!ch(.65))return R("Your adoption application is still pending. The agency said to check back.");
- const b=mkPerson("child",null,ri(0,5),c.last,ri(65,90));c.people.push(b);add("mood",12);glow(8);return R(`You adopted ${b.first}, a ${b.age}-year-old ${b.g==="male"?"boy":"girl"}!`)}
+function adoptStop(){const c=C();if(c.age<21)return"You must be 21 to adopt.";if(ppl("child").length>=6)return"Your house is full!";if(c.money<15000)return"Adoption costs about $15,000.";if(c.yr.baby)return"Give it a year.";return null}
+function adoptOffers(){const c=C(),n=ri(4,5),L=[];for(let i=0;i<n;i++){const g=ch(.5)?"male":"female";L.push({first:fname(g),g,age:ri(0,12),close:ri(60,90)})}
+ L.sort((a,b)=>a.age-b.age);c.adoptPool=L;return L}
+const adoptLabel=x=>`${x.first} · ${x.age?x.age+"-year-old":"baby"} ${x.g==="male"?"boy":"girl"}`;
+function adoptChild(i){const c=C(),stop=adoptStop();if(stop)return R(stop,false);const x=(c.adoptPool||[])[+i];if(!x)return R("Pick a child to adopt.",false);
+ c.yr.baby=true;c.money-=15000;c.adoptPool=null;if(!ch(.65))return R("Your adoption application is still pending. The agency said to check back.");
+ const b=mkPerson("child",x.g,x.age,c.last,x.close);b.first=x.first;c.people.push(b);add("mood",12);glow(8);return R(`You adopted ${b.first}, a ${b.age?b.age+"-year-old":"baby"} ${b.g==="male"?"boy":"girl"}!`)}
 function babyOk(){const c=C();if(c.yr.baby)return R("Give it a year.",false);if(ppl("child").length>=6)return R("Your house is full!",false);return null}
 function birth(c,text,twins){const b=mkPerson("child",null,0,c.last,ri(80,100));c.people.push(b);let t=`${text} You welcomed a baby ${b.g==="male"?"son":"daughter"}, ${b.first}!`;
  if(twins&&ch(.12)&&ppl("child").length<6){const b2=mkPerson("child",null,0,c.last,ri(80,100));c.people.push(b2);t+=` And a surprise: twins! Meet ${b2.first}, your ${b2.g==="male"?"son":"daughter"}.`}
@@ -2996,6 +3000,8 @@ function renderModal(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==f
   $("mdl").innerHTML=`<button class="pclose" data-a="reloclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Moving</span></div><div class="ttl"><span class="evi">${svg("home")}</span><h2 id="mdt">Relocate</h2></div><p id="mdb">You live in ${esc(C().city)}, ${esc(C().country)}. Moving costs about $3,000 and friends back home will drift.</p><div class="pform"><label>Pick your city</label>${dd("rlc",cs.map(k=>[k,k]),cs[0])}</div><div class="opts"><button class="opt" data-a="relogo">Move · $3,000</button></div>`;el.hidden=false;return}
  if(ui.emi&&!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln&&!rc){const cs=Object.keys(COUNTRIES).filter(k=>k!==C().country),rq=emigrateReqs();$("mdl").className="mdl ev ask buy";
   $("mdl").innerHTML=`<button class="pclose" data-a="emiclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Travel</span></div><div class="ttl"><span class="evi">${svg("globe")}</span><h2 id="mdt">Emigrate</h2></div><p id="mdb">Immigration only approves people who meet every requirement below. Even then, approval is not guaranteed.</p><div class="ptab">${rq.map(([l,ok])=>`<div><b>${ok?"✓":"✗"}</b> ${esc(l)}</div>`).join("")}</div><div class="pform"><label>Pick your country</label>${dd("emc",cs.map(k=>[k,k]),ui.emi.country||cs[0])}</div><div class="opts"><button class="opt" data-a="emigo"${rq.every(r=>r[1])?"":" disabled"}>Apply · $15,000</button></div>`;el.hidden=false;return}
+ if(ui.adopt&&!m&&!p&&!ca&&!ln&&!rc&&C().adoptPool){const L=C().adoptPool;if(!$("adsel")||true){$("mdl").className="mdl ev ask buy";
+  $("mdl").innerHTML=`<button class="pclose" data-a="adoptclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Adoption</span></div><div class="ttl"><span class="evi">${svg("baby")}</span><h2 id="mdt">Choose a Child</h2></div><p id="mdb">The agency introduced you to ${L.length} children. Adoption costs $15,000.</p><div class="pform"><label>Which child?</label>${dd("adsel",L.map((x,i)=>[i,adoptLabel(x)]),ui.adsel&&L[ui.adsel]?ui.adsel:0)}</div><div class="opts"><button class="opt" data-a="adoptgo">Adopt</button></div>`;el.hidden=false;return}}
  if(S.fight&&!m&&!p&&!ca&&!ln&&!rc){const F=S.fight,mv=allMoves().map(x=>[x.key,x.name]);if(!mv.some(o=>o[0]===ui.fmv))ui.fmv=mv[0][0];
   $("mdl").className="mdl ev ask buy fight";$("mdl").innerHTML=`<div class="band"><span>Fight!</span></div><div class="ttl"><span class="evi">${svg("bolt")}</span><h2 id="mdt">Throw down</h2></div>
   <p id="mdb">You're in a fight with ${esc(F.foe)}. Pick your move.</p><div class="pform"><label>Your move</label>${dd("fmv",mv,ui.fmv)}</div>
@@ -3388,7 +3394,8 @@ const H={
  favedit:()=>{ui.favEdit=!ui.favEdit;renderMain()},
  fav:x=>{const i=S.fav.indexOf(x);if(i>=0)S.fav.splice(i,1);else if(S.fav.length<8)S.fav.push(x);save();renderMain()},
  menu:x=>{ui.menu=ui.menu===x?null:x;ui.out=null;renderMain()},
- do:x=>{const[id,arg]=split(x);out(runAct(id,arg||undefined))},
+ do:x=>{const[id,arg]=split(x);if(id==='adopt'&&!arg){const st=adoptStop();if(st)return out(R(st,false));adoptOffers();ui.adopt=true;renderMain();return}out(runAct(id,arg||undefined))},
+ adoptgo:()=>{const v=$('adsel').value;ui.adopt=false;out(runAct('adopt',v))},adoptclose:()=>{ui.adopt=false;renderMain()},
  bet:x=>{const[id,rest]=split(x);out(runAct(id,rest))},
  habit_diet:x=>out(lifestyleAct("diet",x)),habit_exercise:x=>out(lifestyleAct("exercise",x)),habit_sleep:x=>out(lifestyleAct("sleep",x)),habit_drink:x=>out(lifestyleAct("drink",x)),habit_smoke:x=>out(lifestyleAct("smoke",x)),
  rent:x=>out(moneyAct(rentHome,x)),buy:x=>{const[k,m]=x.split("|");out(moneyAct(buyHome,k,m==="c"))},movehome:()=>out(moneyAct(moveHome)),
@@ -3535,13 +3542,12 @@ function workMenu(){const c=C(),on=!c.retired;
  let h="";
  h+=sec("All");
  h+=row(12,{a:"go",x:"education",nav:true,icon:"cap",title:"Education",sub:c.age>=17?"Go back to school":eduSummary()});
- h+=row(16,{a:"go",x:"fight",nav:true,icon:"bolt",title:"Fight",sub:"Enter the fighter scene"},1);
  h+=row(12,{a:"go",x:"gigs",nav:true,icon:"wrench",title:"Freelance Gigs",sub:"Make some quick money"});
  h+=row(18,{a:"go",x:"recruiter",nav:true,icon:"id",title:"Job Recruiter",sub:c.yr.rec?"Your leads are in":"Visit the job recruiter"},1);
  h+=row(16,{a:"go",x:"jobs",nav:true,icon:"wallet",title:"Jobs",sub:c.job&&!c.job.partTime?"Look for a different job":"Browse full-time job listings"},1);
  h+=row(17,{a:"go",x:"military",nav:true,icon:"shield",title:"Military",sub:"Join the military"},1);
  h+=row(14,{a:"go",x:"ptjobs",nav:true,icon:"clock",title:"Part-Time Jobs",sub:"Browse hourly job listings"},1);
- h+=row(14,{a:"go",x:"special",nav:true,icon:"star",title:"Special Careers",sub:"Find a special career"},1);
+ h+=row(14,{a:"go",x:"special",nav:true,icon:"star",title:"Special Careers",sub:"Fighter and more"},1);
  return h}
 function fieldsScreen(){return{title:"Careers",html:Object.entries(SECTORS).filter(([k])=>careersIn(k).length&&k!=="military").map(([k,v])=>li({a:"go",x:"sector|"+k,nav:true,key:"sec:"+k,icon:v.icon,title:v.name,sub:v.sub})).join("")+pageNote("Tap any job to apply. If you're missing something, they'll tell you.")}}
 function jobsScreen(){const js=listings(false);return{title:"Jobs",html:sec("Full-time openings")+(js.length?bySalary(js).map(jobRow).join(""):card(null,`<div class="muted">No openings right now. Check back next year.</div>`))+pageNote("Tap any job to apply. Applying is free. Rejection is free too.")}}

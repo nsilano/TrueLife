@@ -94,13 +94,12 @@ function workMenu(){const c=C(),on=!c.retired;
  let h="";
  h+=sec("All");
  h+=row(12,{a:"go",x:"education",nav:true,icon:"cap",title:"Education",sub:c.age>=17?"Go back to school":eduSummary()});
- h+=row(16,{a:"go",x:"fight",nav:true,icon:"bolt",title:"Fight",sub:"Enter the fighter scene"},1);
  h+=row(12,{a:"go",x:"gigs",nav:true,icon:"wrench",title:"Freelance Gigs",sub:"Make some quick money"});
  h+=row(18,{a:"go",x:"recruiter",nav:true,icon:"id",title:"Job Recruiter",sub:c.yr.rec?"Your leads are in":"Visit the job recruiter"},1);
  h+=row(16,{a:"go",x:"jobs",nav:true,icon:"wallet",title:"Jobs",sub:c.job&&!c.job.partTime?"Look for a different job":"Browse full-time job listings"},1);
  h+=row(17,{a:"go",x:"military",nav:true,icon:"shield",title:"Military",sub:"Join the military"},1);
  h+=row(14,{a:"go",x:"ptjobs",nav:true,icon:"clock",title:"Part-Time Jobs",sub:"Browse hourly job listings"},1);
- h+=row(14,{a:"go",x:"special",nav:true,icon:"star",title:"Special Careers",sub:"Find a special career"},1);
+ h+=row(14,{a:"go",x:"special",nav:true,icon:"star",title:"Special Careers",sub:"Fighter and more"},1);
  return h}
 function fieldsScreen(){return{title:"Careers",html:Object.entries(SECTORS).filter(([k])=>careersIn(k).length&&k!=="military").map(([k,v])=>li({a:"go",x:"sector|"+k,nav:true,key:"sec:"+k,icon:v.icon,title:v.name,sub:v.sub})).join("")+pageNote("Tap any job to apply. If you're missing something, they'll tell you.")}}
 function jobsScreen(){const js=listings(false);return{title:"Jobs",html:sec("Full-time openings")+(js.length?bySalary(js).map(jobRow).join(""):card(null,`<div class="muted">No openings right now. Check back next year.</div>`))+pageNote("Tap any job to apply. Applying is free. Rejection is free too.")}}

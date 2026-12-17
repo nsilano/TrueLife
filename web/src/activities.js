@@ -217,9 +217,13 @@ function shop(k){const c=C(),X=SHOP[k]||ACCS[k];if(!X)return R("Pick something."
 function sellItem(i){const c=C(),it=c.items[+i];if(!it)return R("Pick an item.",false);const v=itemValue(it);c.items.splice(+i,1);c.money+=v;return R(`You sold your ${it.name.toLowerCase()} for ${money(v)}.`)}
 function repairCar(){const c=C();if(!c.car)return R("You don't have a car.",false);const cost=Math.round(c.car.value*.08)+200;if(c.car.cond>=90)return R("Your car is in great shape already.",false);if(c.money<cost)return R(`The repair costs ${money(cost)}.`,false);
  c.money-=cost;c.car.cond=100;return R(`You paid ${money(cost)} to get your car back in top shape.`)}
-function adoptChild(){const c=C();if(c.age<21)return R("You must be 21 to adopt.",false);if(ppl("child").length>=6)return R("Your house is full!",false);if(c.money<15000)return R("Adoption costs about $15,000.",false);if(c.yr.baby)return R("Give it a year.",false);
- c.yr.baby=true;c.money-=15000;if(!ch(.65))return R("Your adoption application is still pending. The agency said to check back.");
- const b=mkPerson("child",null,ri(0,5),c.last,ri(65,90));c.people.push(b);add("mood",12);glow(8);return R(`You adopted ${b.first}, a ${b.age}-year-old ${b.g==="male"?"boy":"girl"}!`)}
+function adoptStop(){const c=C();if(c.age<21)return"You must be 21 to adopt.";if(ppl("child").length>=6)return"Your house is full!";if(c.money<15000)return"Adoption costs about $15,000.";if(c.yr.baby)return"Give it a year.";return null}
+function adoptOffers(){const c=C(),n=ri(4,5),L=[];for(let i=0;i<n;i++){const g=ch(.5)?"male":"female";L.push({first:fname(g),g,age:ri(0,12),close:ri(60,90)})}
+ L.sort((a,b)=>a.age-b.age);c.adoptPool=L;return L}
+const adoptLabel=x=>`${x.first} · ${x.age?x.age+"-year-old":"baby"} ${x.g==="male"?"boy":"girl"}`;
+function adoptChild(i){const c=C(),stop=adoptStop();if(stop)return R(stop,false);const x=(c.adoptPool||[])[+i];if(!x)return R("Pick a child to adopt.",false);
+ c.yr.baby=true;c.money-=15000;c.adoptPool=null;if(!ch(.65))return R("Your adoption application is still pending. The agency said to check back.");
+ const b=mkPerson("child",x.g,x.age,c.last,x.close);b.first=x.first;c.people.push(b);add("mood",12);glow(8);return R(`You adopted ${b.first}, a ${b.age?b.age+"-year-old":"baby"} ${b.g==="male"?"boy":"girl"}!`)}
 function babyOk(){const c=C();if(c.yr.baby)return R("Give it a year.",false);if(ppl("child").length>=6)return R("Your house is full!",false);return null}
 function birth(c,text,twins){const b=mkPerson("child",null,0,c.last,ri(80,100));c.people.push(b);let t=`${text} You welcomed a baby ${b.g==="male"?"son":"daughter"}, ${b.first}!`;
  if(twins&&ch(.12)&&ppl("child").length<6){const b2=mkPerson("child",null,0,c.last,ri(80,100));c.people.push(b2);t+=` And a surprise: twins! Meet ${b2.first}, your ${b2.g==="male"?"son":"daughter"}.`}

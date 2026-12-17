@@ -239,6 +239,7 @@ public struct Character: Codable, Equatable {
     public var cause: String? = nil
     public var yr = YearFlags()
     public var fight = FightRecord()
+    public var adoptPool: [AdoptKid]? = nil
     /// Martial arts experience per style (nil until the first class).
     public var mart: [String: Int]? = nil
     /// Personality traits (calm, temper, bravery, kindness, honesty), 0-100 with 50 as the default. Shaped by event choices.
@@ -448,4 +449,14 @@ public struct FightEnd: Equatable {
     public var win: Bool
     public var draw: Bool
     public var text: String
+}
+
+/// A child the adoption agency has introduced you to.
+public struct AdoptKid: Codable, Equatable, Identifiable {
+    public var id: Int
+    public var first: String
+    public var g: String
+    public var age: Int
+    public var close: Int
+    public var label: String { "\(first) · \(age > 0 ? "\(age)-year-old" : "baby") \(g == "male" ? "boy" : "girl")" }
 }

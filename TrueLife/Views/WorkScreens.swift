@@ -24,7 +24,6 @@ struct WorkScreen: View {
             let soon = "Locked · coming soon"
             SectionTitle("All")
             gate(c, 12, "cap", "Education") { AnyView(NavigationLink(value: Route.programs) { Row(icon: "cap", title: "Education", sub: c.age >= 17 ? "Go back to school" : g.eduSummary, nav: true) }.buttonStyle(.plain)) }
-            gate(c, 16, "bolt", "Fight", retired: true) { AnyView(lockedRow("bolt", "Fight", sub: soon)) }
             gate(c, 12, "wrench", "Freelance Gigs") { AnyView(NavigationLink(value: Route.gigs) { Row(icon: "wrench", title: "Freelance Gigs", sub: "Make some quick money", nav: true) }.buttonStyle(.plain)) }
             gate(c, 18, "id", "Job Recruiter", retired: true) { AnyView(NavigationLink(value: Route.recruiter) { Row(icon: "id", title: "Job Recruiter", sub: "Visit the job recruiter", nav: true) }.buttonStyle(.plain)) }
             gate(c, 16, "wallet", "Jobs", retired: true) { AnyView(NavigationLink(value: Route.sector("board")) { Row(icon: "wallet", title: "Jobs", sub: c.job != nil && c.job?.partTime == false ? "Look for a different job" : "Browse full-time job listings", nav: true) }.buttonStyle(.plain)) }

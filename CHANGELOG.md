@@ -2,7 +2,11 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – School screen with classmates and faculty; easier college admission (web + Swift)
+## [Unreleased] – Choose which child to adopt; Fighter moved behind Special Careers (web + Swift)
+- **Adoption now lets you choose.** Tapping Adoption opens a popup where the agency introduces 4–5 children (name, age from baby to 12, boy or girl) in a dropdown; you pick one and Adopt ($15,000, still not guaranteed to be matched). The adopted child keeps the chosen name, age and gender. Web `adoptOffers()`/`adoptChild(i)`, Swift `AdoptKid`, `adoptOffers()`, `AdoptPopup`; tests `test/adopt.js` and `testAdoptionLetsYouPickTheChild`.
+- **Fighter removed from the main Occupation list.** The standalone "Fight" row is gone; it will live under the (still locked) Special Careers, which now says "Fighter and more".
+
+## v37 – School screen with classmates and faculty; easier college admission (web + Swift)
 - **Easier to get into college.** Admission odds are much higher: roughly 80% at the entry requirement, never below 35% or above 98% (was 50%, 4%–95%). Hard requirements (degrees, clean record, fitness) still apply. The soft requirement now reads "Smarts N+ to improve your odds".
 - **Education tab rebuilt to match BitLife's School screen.** When enrolled, it shows the school with a Grades bar and an **Activities** list: Class (Popularity bar), Drop Out, Faculty, Skip School, Study Harder. Drop Out is shown locked under 16 instead of hidden. No fast-track row. Credentials, student loans, equivalency exam and the programs list are kept.
 - **Classmates and faculty are real people.** 8 classmates plus a Dean and 3 professors (college) or a Principal and 3 teachers (school), generated per school, aged each year, with a Relationship bar each. Tap anyone for their page: Befriend, Compliment, Disrespect, Flirt (classmates 16+), Gift ($20), Insult, and Report a Classmate / Report a Teacher. Classmates can become friends or partners; reports and insults affect grades and relationships but never cause arrests.

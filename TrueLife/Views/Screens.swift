@@ -138,7 +138,7 @@ struct GroupScreen: View {
                         } }
                     }
                 } else if age >= A.minAge {
-                    Row(icon: A.icon, key: "a:" + A.id, title: A.title(age), sub: A.sub(age), tag: energyTag(A.energy)) { store.run { store.game.runActivity(A.id) } }
+                    Row(icon: A.icon, key: "a:" + A.id, title: A.title(age), sub: A.sub(age), tag: energyTag(A.energy)) { if A.id == "adopt" { if let s = store.game.adoptStop() { store.run { .no(s) } } else { store.game.adoptOffers(); store.adoptOpen = true } } else { store.run { store.game.runActivity(A.id) } } }
                 }
             }
             if !game.isEmpty {

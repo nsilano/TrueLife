@@ -650,4 +650,22 @@ final class CoreTests: XCTestCase {
         for _ in 0..<3 { g.s.pending = nil; g.c.st.energy = 100; g.ageUp() }
         XCTAssertTrue(g.c.alive)
     }
+
+    func testAdoptionLetsYouPickTheChild() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        g.s.pending = nil; g.c.age = 30; g.c.money = 100000; g.c.st.energy = 100
+        XCTAssertNil(g.adoptStop())
+        let offers = g.adoptOffers()
+        XCTAssertGreaterThanOrEqual(offers.count, 4)
+        XCTAssertTrue(g.runActivity("adopt", "99").ok == false, "must pick a listed child")
+        var got: Person?
+        for _ in 0..<12 where got == nil {
+            g.c.yr.baby = false; g.c.money = 100000; g.s.pending = nil; g.c.st.energy = 100
+            let o = g.adoptOffers(); let pick = o[1]
+            _ = g.runActivity("adopt", "1")
+            got = g.c.people.first { $0.rel == "child" && $0.first == pick.first && $0.age == pick.age }
+        }
+        XCTAssertNotNil(got, "the chosen child should join the family")
+    }
 }

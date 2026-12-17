@@ -267,15 +267,27 @@ extension Game {
         let it = c.items[i], v = itemValue(it); c.items.remove(at: i); c.money += v
         return R("You sold your \(it.name.lowercased()) for \(Fmt.money(v)).")
     }
-    func adoptChild() -> Result {
-        if c.age < 21 { return NO("You must be 21 to adopt.") }
-        if ppl("child").count >= 6 { return NO("Your house is full!") }
-        if c.money < 15000 { return NO("Adoption costs about $15,000.") }
-        if c.yr.baby { return NO("Give it a year.") }
-        c.yr.baby = true; c.money -= 15000
+    public func adoptStop() -> String? {
+        if c.age < 21 { return "You must be 21 to adopt." }
+        if ppl("child").count >= 6 { return "Your house is full!" }
+        if c.money < 15000 { return "Adoption costs about $15,000." }
+        if c.yr.baby { return "Give it a year." }
+        return nil
+    }
+    @discardableResult public func adoptOffers() -> [AdoptKid] {
+        var L: [AdoptKid] = []
+        for _ in 0..<ri(4, 5) { let g = ch(0.5) ? "male" : "female"; L.append(AdoptKid(id: 0, first: fname(g), g: g, age: ri(0, 12), close: ri(60, 90))) }
+        L.sort { $0.age < $1.age }
+        for i in L.indices { L[i].id = i }
+        c.adoptPool = L; return L
+    }
+    func adoptChild(_ arg: String) -> Result {
+        if let s = adoptStop() { return NO(s) }
+        guard let i = Int(arg), let x = c.adoptPool?.first(where: { $0.id == i }) else { return NO("Pick a child to adopt.") }
+        c.yr.baby = true; c.money -= 15000; c.adoptPool = nil
         if !ch(0.65) { return R("Your adoption application is still pending. The agency said to check back.") }
-        let b = mkPerson("child", nil, ri(0, 5), c.last, ri(65, 90)); c.people.append(b); add("mood", 12); glow(8)
-        return R("You adopted \(b.first), a \(b.age)-year-old \(b.g == "male" ? "boy" : "girl")!")
+        var b = mkPerson("child", x.g, x.age, c.last, x.close); b.first = x.first; c.people.append(b); add("mood", 12); glow(8)
+        return R("You adopted \(b.first), a \(b.age > 0 ? "\(b.age)-year-old" : "baby") \(b.g == "male" ? "boy" : "girl")!")
     }
     func babyBlocked() -> Result? {
         if c.yr.baby { return NO("Give it a year.") }
