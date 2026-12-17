@@ -214,9 +214,9 @@ struct Dropdown: View {
             Button { withAnimation(.easeOut(duration: 0.15)) { open.toggle() } } label: {
                 HStack(spacing: 8) {
                     Text(current).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
-                    Image(systemName: "chevron.down").font(.system(size: 14, weight: .bold)).foregroundStyle(Theme.muted)
+                    Image(systemName: "chevron.down").font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.muted)
                         .rotationEffect(.degrees(open ? 180 : 0))
-                }.frame(minHeight: 46).contentShape(Rectangle())
+                }.frame(minHeight: 36).contentShape(Rectangle())
             }.buttonStyle(.plain)
             if open {
                 Divider().overlay(Theme.divider)
@@ -225,19 +225,19 @@ struct Dropdown: View {
                         LazyVStack(alignment: .leading, spacing: 0) {
                             ForEach(options, id: \.value) { o in
                                 Button { selection = o.value; withAnimation(.easeOut(duration: 0.15)) { open = false } } label: {
-                                    Text(o.label).font(Theme.font(16, .semibold)).foregroundStyle(o.value == selection ? Color(hex: 0x9FD0FF) : Theme.text)
-                                        .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 11).padding(.horizontal, 6)
+                                    Text(o.label).font(Theme.font(14, .semibold)).foregroundStyle(o.value == selection ? Color(hex: 0x9FD0FF) : Theme.text)
+                                        .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 7).padding(.horizontal, 6)
                                         .background(o.value == selection ? Color(hex: 0x12355F) : Color.clear).contentShape(Rectangle())
                                 }.buttonStyle(.plain).id(o.value)
                                 Divider().overlay(Theme.divider.opacity(0.6))
                             }
                         }
-                    }.frame(maxHeight: 220).onAppear { proxy.scrollTo(selection, anchor: .center) }
+                    }.frame(maxHeight: 150).onAppear { proxy.scrollTo(selection, anchor: .center) }
                 }
             }
         }
         if boxed {
-            inner.font(Theme.font(16, .semibold)).foregroundStyle(Theme.text).padding(.horizontal, 12)
+            inner.font(Theme.font(14, .semibold)).foregroundStyle(Theme.text).padding(.horizontal, 12)
                 .background(Color(hex: 0x0B1626), in: RoundedRectangle(cornerRadius: 10))
                 .overlay(RoundedRectangle(cornerRadius: 10).stroke(open ? Theme.sky : Theme.divider, lineWidth: 2))
         } else { inner }

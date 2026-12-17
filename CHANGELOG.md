@@ -3,6 +3,7 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## [Unreleased] – Smaller prompt boxes (web + Swift)
+- **Prompt boxes never scroll:** dropdowns, text, table rows, slider and buttons inside popups are smaller so even the tallest ones (property listing, background check) fit fully on screen with no scrolling; dropdown option lists now open as an overlay instead of stretching the box. Swift `Dropdown`, listing/applicant/adoption popups match.
 - Event/prompt popups are now smaller and sit in the middle of the screen: narrower (about 72% width, max 320pt instead of 400), smaller title, text and buttons, tighter padding, and they scroll if a long one would overflow. Swift `PopupBox` matches.
 
 ## v44 – Parents sometimes gift a car for passing the driving test (web + Swift)

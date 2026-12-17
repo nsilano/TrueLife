@@ -10,8 +10,8 @@ struct AdoptPopup: View {
         let opts = pool.map { (String($0.id), $0.label) }
         PopupBox(banner: "Adoption", title: "Choose a Child", icon: "baby") {
             VStack(spacing: 12) {
-                Text("The agency introduced you to \(pool.count) children. Adoption costs $15,000.").font(Theme.font(15)).foregroundStyle(Theme.text).multilineTextAlignment(.center)
-                Text("Which child?").font(Theme.font(14, .bold)).foregroundStyle(Theme.blue).frame(maxWidth: .infinity, alignment: .leading)
+                Text("The agency introduced you to \(pool.count) children. Adoption costs $15,000.").font(Theme.font(13)).foregroundStyle(Theme.text).multilineTextAlignment(.center)
+                Text("Which child?").font(Theme.font(12, .bold)).foregroundStyle(Theme.blue).frame(maxWidth: .infinity, alignment: .leading)
                 Dropdown(selection: $pick, options: opts, boxed: true)
                 BlueButton(text: "Adopt") { let v = pick.isEmpty ? (opts.first?.0 ?? "0") : pick; store.adoptOpen = false; store.run { store.game.runActivity("adopt", v) } }
             }.padding(.horizontal, 22)
