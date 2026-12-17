@@ -113,6 +113,11 @@ public struct Home: Codable, Equatable {
     public var roomer: Bool? = nil
     public var partyYr: Int? = nil
     public var insp: Int? = nil
+    public var tn: Tenant? = nil
+    public var loc: String? = nil
+    public var maint: Int? = nil
+    public var listYr: Int? = nil
+    public var listN: Int? = nil
     public static func simple(_ type: String) -> Home { Home(type: type) }
 }
 
@@ -459,4 +464,21 @@ public struct AdoptKid: Codable, Equatable, Identifiable {
     public var age: Int
     public var close: Int
     public var label: String { "\(first) · \(age > 0 ? "\(age)-year-old" : "baby") \(g == "male" ? "boy" : "girl")" }
+}
+
+/// Someone renting one of your investment properties. `p` is the person; the rest is the lease.
+public struct Tenant: Codable, Equatable {
+    public var p: Person
+    public var rent = 0          // per month
+    public var feat = "none"
+    public var loc = "quiet"
+    public var pet = "cats"
+    public var dep = "1"
+    public var ap = 0.0
+    public var since = 0
+    public var term = 1
+    public var yrs = 0
+    public var late = false
+    public var depHeld = 0
+    public var sat = 60
 }

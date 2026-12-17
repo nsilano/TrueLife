@@ -14,13 +14,24 @@ struct PropertyScreen: View {
                 NavigationLink(value: Route.propInfo(ref)) {
                     Row(icon: "home", art: Art.home(p.type), title: p.addr ?? g.homeName, sub: "View your \(p.beds.map { "\($0)br/\(p.baths ?? 1)ba " } ?? "")\(g.propWord(p))", nav: true)
                 }.buttonStyle(.plain)
+                if ref != "home", let t = p.tn {
+                    NavigationLink(value: Route.person(t.p.id)) { Row(icon: "people", title: "\(t.p.first) \(t.p.last)", title2: "(Tenant)", sub: "Satisfaction", bar: t.sat, nav: true) }.buttonStyle(.plain)
+                }
                 SectionTitle("Property Management")
                 if have > 0 {
                     NavigationLink(value: Route.amenities(ref)) { Row(icon: "star", title: "Amenities", sub: "Enjoy your home's luxury add-ons", nav: true) }.buttonStyle(.plain)
                 } else { Row(icon: "star", title: "Amenities", sub: "Enjoy your home's luxury add-ons", off: true) }
                 Row(icon: "id", title: "Inspect", sub: "Drop in on your tenant", off: !ten) { store.run { g.inspectProp(ref) } }
-                Row(icon: "doc", title: ref == "home" ? (p.roomer == true ? "End Lease" : "Rent a Room") : (ten ? "Evict Tenant" : "Rent"),
-                    sub: ref == "home" ? "Rent out a spare room" : "Rent out this property", nav: true) { store.run { g.propAsk("rent", ref) } }
+                if ref == "home" {
+                    Row(icon: "doc", title: p.roomer == true ? "End Lease" : "Rent a Room", sub: "Rent out a spare room", nav: true) { store.run { g.propAsk("rent", ref) } }
+                } else if ten {
+                    Row(icon: "doc", title: "Lease", sub: "View your lease agreement") { store.run { g.leaseInfo(ref) } }
+                } else {
+                    Row(icon: "doc", title: "Rent", sub: "Put it on the rental market", nav: true) {
+                        if let s = g.listingStop(ref) { store.toast = s } else { store.listing = g.listingState(ref) }
+                    }
+                }
+                Row(icon: "hammer", title: "Maintenance", sub: "Perform maintenance on your property", nav: true) { store.run { g.propAsk("maint", ref) } }
                 Row(icon: "wrench", title: "Upgrade", sub: "Add amenities to your home", nav: true) {
                     if g.upgradeQuote(ref)?.left ?? 0 > 0 { store.upgradeFor = ref } else { store.toast = "You're out of room for amenities." }
                 }

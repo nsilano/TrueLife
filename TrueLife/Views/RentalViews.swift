@@ -1,0 +1,70 @@
+import SwiftUI
+
+/// "Property Listing" popup: choose the listing details and the monthly rent, then post it.
+struct ListingPopup: View {
+    @Environment(GameStore.self) private var store
+    @State var form: ListingForm
+    @State private var rent: Double = 0
+
+    var body: some View {
+        let g = store.game
+        if let p = g.propOf(form.ref) {
+            let r = g.rentRange(p)
+            let cur = Int(rent.rounded()) / r.s * r.s
+            var f = form
+            let _ = { f.rent = cur }()
+            let chance = Int((g.listingChance(p, f) * 100).rounded())
+            PopupBox(banner: "Property", title: "Property Listing", icon: "home") {
+                VStack(spacing: 10) {
+                    Text("Create a property listing for your \(p.beds.map { "\($0)br/\(p.baths ?? 1)ba " } ?? "")\(g.propWord(p)) at \(p.addr ?? "") today!").font(Theme.font(15)).foregroundStyle(Theme.text).multilineTextAlignment(.center)
+                    VStack(spacing: 4) {
+                        Text("Property Value: \(Fmt.money(p.value))").font(Theme.font(15, .bold))
+                        Text("Monthly Expenses: \(Fmt.money(g.propMonthly(p)))").font(Theme.font(15, .bold))
+                        Text("Market Rent: \(Fmt.money(r.m))/mo").font(Theme.font(15, .bold))
+                    }.foregroundStyle(Theme.text).frame(maxWidth: .infinity).padding(8).background(Theme.panel, in: RoundedRectangle(cornerRadius: 8))
+                    field("Key Feature:", Game.lsFeat.map { ($0.0, $0.1) }, $form.feat)
+                    field("Location:", Game.lsLoc.map { ($0.0, $0.1) }, $form.loc)
+                    field("Pet Policy:", Game.lsPet.map { ($0.0, $0.1) }, $form.pet)
+                    field("Deposit:", Game.lsDep.map { ($0.0, $0.1) }, $form.dep)
+                    HStack { Text("Rent Per Month").font(Theme.font(14, .bold)).foregroundStyle(Theme.blue); Spacer(); Text(Fmt.money(cur)).font(Theme.font(15, .bold)).foregroundStyle(Theme.text) }
+                    Slider(value: $rent, in: Double(r.lo)...Double(r.hi), step: Double(r.s)).tint(Theme.blue)
+                    Text((cur > Int(Double(r.m) * 1.15) ? "Priced above the market. " : cur < Int(Double(r.m) * 0.85) ? "A bargain for tenants. " : "Fair market price. ") + "Chance of finding a tenant: about \(chance)%.").font(Theme.font(13)).foregroundStyle(Theme.yellow).multilineTextAlignment(.center)
+                    BlueButton(text: "Post") {
+                        var post = form; post.rent = cur; store.listing = nil
+                        store.run { store.game.postListing(post) }
+                    }
+                }.padding(.horizontal, 22)
+            }
+            .onAppear { if rent == 0 { rent = Double(form.rent == 0 ? r.m : form.rent) } }
+        }
+    }
+    private func field(_ label: String, _ opts: [(String, String)], _ sel: Binding<String>) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label).font(Theme.font(14, .bold)).foregroundStyle(Theme.blue)
+            Dropdown(selection: sel, options: opts, boxed: true)
+        }
+    }
+}
+
+/// A tenant's page: relationship and satisfaction plus things to do with them.
+struct TenantPersonView: View {
+    @Environment(GameStore.self) private var store
+    var p: Person
+    var body: some View {
+        let g = store.game
+        let sat = g.c.props.compactMap { $0.tn }.first { $0.p.id == p.id }?.sat ?? 0
+        Page(title: "Tenant") {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("\(p.first) \(p.last)").font(Theme.font(22, .heavy)).foregroundStyle(Theme.text)
+                Text("Tenant · Age \(p.age)").font(Theme.font(14)).foregroundStyle(Theme.muted)
+                StatBarRow(label: "Relationship", value: p.close)
+                StatBarRow(label: "Satisfaction", value: sat)
+            }.padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Theme.panel, in: RoundedRectangle(cornerRadius: 14))
+            SectionTitle("Activities")
+            ForEach(g.tenantActions(p), id: \.self) { a in
+                let d = Game.tenActs.first { $0.0 == a }!
+                Row(icon: d.3, title: d.1, sub: d.2.replacingOccurrences(of: "{h}", with: g.him(p)), warn: a == "evict") { store.run { store.game.interact(a, p.id) } }
+            }
+        }
+    }
+}

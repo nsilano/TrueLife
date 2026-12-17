@@ -74,9 +74,9 @@ function buyListing(sid,lid,mode){const X=STORES[sid],c=C();if(!X)return R("Unkn
    return deal("Nice ride!",`You bought a ${L.name} for ${money(price)}${fin?` with a car loan (${money(pay)} a year)`:""}${trade?` and traded in your old car for ${money(trade)}`:""}.`)}
   if(X.kind==="home"){const t=loanTerms(price);
    if(mode==="mortgage"&&t.income<t.need)return denied("Mortgage denied",pick([`The loan officer looked at your income, then at the price tag, then at you. You need about ${money(t.need)} a year in income for this one.`,`The bank said no. They'd want to see ${money(t.need)} a year in income before lending ${money(t.loan)}.`]));
-   it.money-=mode==="mortgage"?t.down:price;const rec={type:L.type,name:L.name,addr:L.addr,beds:L.beds,baths:L.baths,age:L.age,cond:L.cond,value:price,mortgage:mode==="mortgage"?t.loan:0,pay:mode==="mortgage"?t.pay:0,bought:it.age};
+   it.money-=mode==="mortgage"?t.down:price;const rec={type:L.type,name:L.name,addr:L.addr,beds:L.beds,baths:L.baths,age:L.age,cond:L.cond,value:price,mortgage:mode==="mortgage"?t.loan:0,pay:mode==="mortgage"?t.pay:0,bought:it.age,rented:false};
    soldOut(sid,lid);glow(6);
-   if(homeInfo().kind==="own"){it.props.push(rec);return deal("Property acquired!",`You bought ${aOrAn(L.name)} ${L.name.toLowerCase()} at ${L.addr} as an investment. It should earn about ${money(rentOf(rec))} a year in rent.`)}
+   if(homeInfo().kind==="own"){it.props.push(rec);return deal("Property acquired!",`You bought ${aOrAn(L.name)} ${L.name.toLowerCase()} at ${L.addr} as an investment. List it for rent from its property page to start earning about ${money(marketRent(rec))} a month.`)}
    it.home=rec;return deal("Welcome home!",`You bought ${aOrAn(L.name)} ${L.name.toLowerCase()} at ${L.addr} for ${money(price)}${mode==="mortgage"?" with a mortgage":" in cash"}. You moved in right away.`)}
   if(X.kind==="plane"||X.kind==="heli"){if(!it.lic.pilot){return denied("Grounded",pick(["The salesperson asked if you could point to the pilot's seat. You can't buy this without a pilot's license.","You tried to kick the tires. The salesperson gently suggested flight school first.","The dealer laughed, then realized you were serious, then stopped laughing. You need a pilot's license."]))}}
   if(X.kind==="boat"&&!it.lic.boat)return denied("Adrift",pick(["The dockmaster asked to see your boating license. You showed him a library card.","You asked how the boat steers. The salesperson asked how you plan to get a license. Come back with one.","The salesperson said, kindly, that you can't buy a boat before passing the boating test."]));
@@ -116,7 +116,7 @@ function purchaseInfo(sid,lid){const X=STORES[sid],L=X&&findL(sid,lid),c=C();if(
   o.buttons=[["Apply for a car loan","loan"],["Buy it with cash","cash"]]}
  else if(X.kind==="home"){const t=loanTerms(L.price),up=upkeepOf({value:L.price,cond:L.cond});o.cat="Property";o.desc=`This ${L.name.toLowerCase()} at ${L.addr} could be yours.`;
   R("Address",L.addr);R("Size",`${L.beds} bed / ${L.baths} bath`);R("Age",L.age+" years");R("Condition",condWord(L.cond));R("Yearly Upkeep",money(up));R("Yearly Mortgage",money(t.pay));R("Down Payment",money(t.down));
-  if(homeInfo().kind==="own")R("Rents for",money(rentOf({value:L.price,cond:L.cond}))+"/yr");
+  if(homeInfo().kind==="own")R("Rents for",money(marketRent({value:L.price,cond:L.cond}))+"/mo");
   o.buttons=[["Apply for a mortgage","mortgage"],["Buy it with cash","cash"]]}
  else if(X.kind==="plane"||X.kind==="heli"||X.kind==="boat"){o.cat=X.kind==="boat"?"Boat":"Aircraft";o.desc=`Take this ${L.name} home today!`;R("Type",L.cls);R("Age",L.age+" years");R("Condition",condWord(L.cond));
   R("Yearly Expense",money(Math.round(L.price*(X.kind==="boat"?.05:.035)+(X.kind==="boat"?900:X.kind==="heli"?8000:6000))));R("Requires",X.kind==="boat"?"Boating license":"Pilot's license");o.buttons=[["Buy it with cash","cash"]]}

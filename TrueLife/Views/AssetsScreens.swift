@@ -80,9 +80,19 @@ struct PropertiesScreen: View {
         let _ = store.rev
         let g = store.game
         Page(title: "Properties") {
-            ForEach(Array(store.c.props.enumerated()), id: \.offset) { (i, p) in
+            let _ = store.c.props.indices.forEach { g.ensureTenantPublic($0) }
+            let all = Array(store.c.props.enumerated())
+            let vacant = all.filter { $0.element.tn == nil }, rented = all.filter { $0.element.tn != nil }
+            if !vacant.isEmpty { SectionTitle("Owned") }
+            ForEach(vacant, id: \.offset) { (i, p) in
                 NavigationLink(value: Route.property("\(i)")) {
-                    Row(icon: "home", art: Art.home(p.type), title: p.addr ?? "Property", sub: "\(p.name ?? "Property") · \(p.rented == false ? "Vacant" : Fmt.money(g.rentOf(p)) + "/yr rent")", nav: true)
+                    Row(icon: "home", art: Art.home(p.type), title: p.addr ?? "Property", title2: "(\(p.name ?? "Property"))", sub: "Condition", bar: p.cond ?? 60, nav: true)
+                }.buttonStyle(.plain)
+            }
+            if !rented.isEmpty { SectionTitle("Rented out") }
+            ForEach(rented, id: \.offset) { (i, p) in
+                NavigationLink(value: Route.property("\(i)")) {
+                    Row(icon: "home", art: Art.home(p.type), title: p.addr ?? "Property", title2: "(\(p.name ?? "Property"))", sub: "Satisfaction · \(Fmt.money(p.tn?.rent ?? 0))/mo", bar: p.tn?.sat ?? 0, nav: true)
                 }.buttonStyle(.plain)
             }
         }

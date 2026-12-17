@@ -12,7 +12,7 @@ extension Game {
     }
     public func propWord(_ p: Home) -> String { (p.name ?? homeName).lowercased() }
     public func propCap(_ p: Home) -> Int { max(3, (p.beds ?? 2) + 3) }
-    public func hasTenant(_ ref: String, _ p: Home) -> Bool { ref == "home" ? p.roomer == true : p.rented != false }
+    public func hasTenant(_ ref: String, _ p: Home) -> Bool { if ref == "home" { return p.roomer == true }; if let i = Int(ref), i < c.props.count { ensureTenant(i) }; return propOf(ref)?.tn != nil }
     public func amenCost(_ p: Home, _ id: String) -> Int {
         guard let a = T("AMEN").array.first(where: { $0["id"].string == id }) else { return 0 }
         return Int((a["base"].double * min(3.5, max(0.6, Double(p.value) / 600000)) / 500).rounded()) * 500
@@ -48,9 +48,12 @@ extension Game {
                 let on = p.roomer == true
                 return ask("home", on ? "End Lease" : "Rent Out a Room", on ? "Ask your roommate to move out?" : "Rent a spare room in your \(w) to a tenant.", [("Income", Fmt.money(roomRent(p)) + "/yr")], on ? "End the lease" : "Find a tenant")
             }
-            let on = p.rented != false
-            var probe = p; probe.rented = nil
-            return ask("home", on ? "Evict Tenant" : "Rent It Out", on ? "Stop renting out your \(w)?" : "Rent out your \(w) to a new tenant.", [("Rent", Fmt.money(rentOf(probe)) + "/yr")], on ? "Evict the tenant" : "Find a tenant")
+            return NO("Use the listing to rent this property.")
+        case "maint":
+            guard let cond = p.cond else { return NO("Nothing to maintain.") }
+            if p.maint == c.age { return NO("You already had maintenance done this year.") }
+            let cost = maintCost(p); if c.money < cost { return NO("Maintenance would cost \(Fmt.money(cost)).") }
+            return ask("wrench", "Maintenance", "Schedule maintenance on your \(w).", [("Condition", condWord(cond)), ("Cost", Fmt.money(cost))], "Do the maintenance")
         case "sell":
             let eq = p.value - p.mortgage
             return ask("coin", "Sell Property", "Put your \(w)\(p.addr.map { " at " + $0 } ?? "") on the market.", [("Value", Fmt.money(p.value)), ("Mortgage", Fmt.money(p.mortgage)), ("You'd Get", Fmt.money(eq))], "Sell it")
@@ -66,6 +69,7 @@ extension Game {
         case "renov": return renovate(ref == "home" ? -1 : (Int(ref) ?? 0))
         case "sell": return ref == "home" ? sellHome() : sellProp(Int(ref) ?? 0)
         case "rent": return toggleRent(ref)
+        case "maint": return maintain(ref)
         default: return NO("Unknown.")
         }
     }
@@ -78,9 +82,7 @@ extension Game {
                 let t = newTenant(); setProp(ref) { $0.roomer = true; $0.tenant = t }; add("stress", 3)
                 return R("\(t) moved into your spare room and will pay \(Fmt.money(roomRent(p))) a year.")
             }
-            if p.rented != false { setProp(ref) { $0.rented = false; $0.tenant = nil }; add("mood", -2); add("karma", -1); return R("You evicted your tenant at \(p.addr ?? "the property"). The place is empty now.") }
-            let t = newTenant(); setProp(ref) { $0.rented = true; $0.tenant = t }
-            return R("\(t) signed a lease for your \(propWord(p)) at \(p.addr ?? "the property").")
+            return NO("Use the listing to rent this property.")
         }
     }
 
@@ -89,16 +91,19 @@ extension Game {
         if !hasTenant(ref, p) { return NO("Nobody is renting this place.") }
         if p.insp == c.age { return NO("You already inspected this year.") }
         return act(0) {
-            let t = p.tenant ?? newTenant(); setProp(ref) { $0.insp = c.age; $0.tenant = t }
+            let tn = ref == "home" ? nil : propOf(ref)?.tn
+            var name = p.tenant ?? ""
+            if ref == "home" && name.isEmpty { name = newTenant() }
+            if let tn { name = tn.p.first + " " + tn.p.last }
+            setProp(ref) { $0.insp = c.age; if ref == "home" { $0.tenant = name }; if $0.tn != nil { $0.tn!.p.close = clamp($0.tn!.p.close + 2) } }
             let x = rnd()
-            if x < 0.5 { add("mood", 1); return R("You dropped in on \(t). The place was spotless and the rent is always on time.") }
-            if x < 0.75 { let d = ri(5, 15); setProp(ref) { if let cd = $0.cond { $0.cond = max(5, cd - d) } }; return R("You dropped in on \(t) and found a hole in the wall the size of a basketball. The condition dropped.") }
-            if x < 0.9 { let a = ri(200, 900); c.money += a; add("stress", 2); return R("\(t) was behind on rent. After a firm chat, you collected \(Fmt.money(a)).") }
-            add("mood", -1); return R("You dropped in on \(t) and discovered an unapproved iguana. It seems happy.")
+            if x < 0.5 { add("mood", 1); setProp(ref) { if $0.tn != nil { $0.tn!.sat = clamp($0.tn!.sat + 3) } }; return R("You dropped in on \(name). The place was spotless and the rent is always on time.") }
+            if x < 0.75 { let d = ri(5, 15); setProp(ref) { if let cd = $0.cond { $0.cond = max(5, cd - d) } }; return R("You dropped in on \(name) and found a hole in the wall the size of a basketball. The condition dropped.") }
+            if x < 0.9 { let a = ri(max(200, jsRound(Double(p.value) * 0.0004)), max(900, jsRound(Double(p.value) * 0.002))); c.money += a; add("stress", 2); setProp(ref) { if $0.tn != nil { $0.tn!.sat = clamp($0.tn!.sat - 3) } }; return R("\(name) was behind on rent. After a firm chat, you collected \(Fmt.money(a)).") }
+            add("mood", -1); return R("You dropped in on \(name) and discovered an unapproved iguana. It seems happy.")
         }
     }
 
-    /// Amenities you can still build, with prices, and how much room is left.
     public func upgradeQuote(_ ref: String) -> (p: Home, left: Int, list: [(id: String, name: String, cost: Int)])? {
         guard let p = propOf(ref) else { return nil }
         let have = p.amen ?? []

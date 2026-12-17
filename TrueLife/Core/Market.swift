@@ -117,11 +117,11 @@ extension Game {
                     return denied("Mortgage denied", pickS(["The loan officer looked at your income, then at the price tag, then at you. You need about \(Fmt.money(t.need)) a year in income for this one.", "The bank said no. They'd want to see \(Fmt.money(t.need)) a year in income before lending \(Fmt.money(t.loan))."]))
                 }
                 c.money -= mortgage ? t.down : price
-                let rec = Home(type: L.type ?? "condo", value: price, mortgage: mortgage ? t.loan : 0, pay: mortgage ? t.pay : 0, name: L.name, addr: L.addr, beds: L.beds, baths: L.baths, age: L.age, cond: L.cond, bought: c.age)
+                let rec = Home(type: L.type ?? "condo", value: price, mortgage: mortgage ? t.loan : 0, pay: mortgage ? t.pay : 0, name: L.name, addr: L.addr, beds: L.beds, baths: L.baths, age: L.age, cond: L.cond, bought: c.age, rented: false)
                 soldOut(sid, lid); glow(6)
                 if homeKind == "own" {
                     c.props.append(rec)
-                    return deal("Property acquired!", "You bought \(Fmt.aOrAn(L.name)) \(L.name.lowercased()) at \(L.addr ?? "") as an investment. It should earn about \(Fmt.money(rentOf(rec))) a year in rent.")
+                    return deal("Property acquired!", "You bought \(Fmt.aOrAn(L.name)) \(L.name.lowercased()) at \(L.addr ?? "") as an investment. List it for rent from its property page to start earning about \(Fmt.money(marketRent(rec))) a month.")
                 }
                 c.home = rec
                 return deal("Welcome home!", "You bought \(Fmt.aOrAn(L.name)) \(L.name.lowercased()) at \(L.addr ?? "") for \(Fmt.money(price))\(mortgage ? " with a mortgage" : " in cash"). You moved in right away.")
@@ -252,7 +252,7 @@ extension Game {
             o.cat = "Property"; o.desc = "This \(L.name.lowercased()) at \(L.addr ?? "") could be yours."
             o.rows += [("Address", L.addr ?? ""), ("Size", "\(L.beds ?? 0) bed / \(L.baths ?? 0) bath"), ("Age", "\(L.age ?? 0) years"), ("Condition", condWord(L.cond)),
                        ("Yearly Upkeep", Fmt.money(upkeepOf(probe))), ("Yearly Mortgage", Fmt.money(t.pay)), ("Down Payment", Fmt.money(t.down))]
-            if homeKind == "own" { o.rows.append(("Rents for", Fmt.money(rentOf(probe)) + "/yr")) }
+            if homeKind == "own" { o.rows.append(("Rents for", Fmt.money(marketRent(probe)) + "/mo")) }
             o.buttons = [("Apply for a mortgage", "mortgage"), ("Buy it with cash", "cash")]
         case "plane", "heli", "boat":
             o.cat = kind == "boat" ? "Boat" : "Aircraft"; o.desc = "Take this \(L.name) home today!"

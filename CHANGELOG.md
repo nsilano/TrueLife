@@ -2,7 +2,16 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – College graduation prompt (web + Swift)
+## [Unreleased] – Rental property management (web + Swift)
+- **Investment properties no longer rent themselves.** New purchases start vacant; open the property and tap **Rent** to post a listing. Existing saves keep their income: old properties that were "rented" get a real tenant at market rent the first time you look.
+- **Property Listing popup** (BitLife-style): Key Feature, Location, Pet Policy and Deposit dropdowns plus a Rent Per Month slider, with Property Value, Monthly Expenses and Market Rent shown. A live line shows your chance of finding a tenant. You can post up to 3 times a year per property.
+- **Rent scales with value and condition**: market rent is about 6.5% of the property's value a year (adjusted for condition), shown per month; the slider runs from 50% to 160% of market. Overpriced or unappealing listings can get no applicants; good features, locations, pet-friendly and low-deposit policies raise your odds.
+- **Tenants are real people** with a Satisfaction bar (driven by rent vs market, condition, recent maintenance, listing quality and your relationship). Each year they age, may fall behind on rent (half-year rent), pets can damage the place, they renew the lease or move out, and unhappy tenants leave early. Security deposit is collected up front and returned (or kept after an eviction or damage).
+- **Properties page** is split into **Owned** (vacant, with a Condition bar) and **Rented out** (tenant, Satisfaction bar, rent/month). **Property page** shows the tenant row, then Amenities, Inspect, **Lease** (view the lease agreement), **Maintenance** (pay to restore condition and keep the tenant happy), Upgrade, then Gift, Party, Renovate, Sell.
+- **Tenant page**: Relationship and Satisfaction bars with Ask Out, Befriend, Compliment, Conversation, Evict, Gift and Hook Up.
+- Swift: new `Core/Rental.swift`, `Tenant` on `Home` (optional, old saves load), `ListingPopup`/`TenantPersonView`, store flag `listing`; tests `test/rental.js` and `testRentalListingsTenantsAndMaintenance`.
+
+## v40 – College graduation prompt (web + Swift)
 - **Finishing any school program now pops up a graduation prompt** that names your school and the degree you earned (e.g. "You graduated from Test U and earned a bachelor's degree in Business!"). Choices: Study even more (opens Education), Start job hunting (opens Jobs), Take some time off. Works for every program (associate, master's, medical, trade, etc.). Not shown in prison. Web `finishProgram()` and Swift `finishProgram()`; test in `test/grad.js` and `testCollegeGraduationPromptsWithDegree`.
 
 ## v39 – Country name next to the character (web + Swift)

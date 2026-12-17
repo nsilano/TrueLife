@@ -34,11 +34,11 @@ const inPrison=()=>!!C().prison;
 const isFamily=r=>["mother","father","sibling","child"].includes(r);
 const isRomantic=r=>r==="partner"||r==="spouse";
 function relLabel(p){const m=p.g==="male";if(p.rel==="pet")return cap(p.species);
- return{mother:"Mother",father:"Father",sibling:m?"Brother":"Sister",partner:m?"Boyfriend":"Girlfriend",spouse:m?"Husband":"Wife",friend:"Friend",boss:"Supervisor",coworker:"Coworker",classmate:"Classmate",teacher:p.occ||"Teacher",child:m?"Son":"Daughter"}[p.rel]}
+ return{mother:"Mother",father:"Father",sibling:m?"Brother":"Sister",partner:m?"Boyfriend":"Girlfriend",spouse:m?"Husband":"Wife",friend:"Friend",boss:"Supervisor",coworker:"Coworker",classmate:"Classmate",tenant:"Tenant",teacher:p.occ||"Teacher",child:m?"Son":"Daughter"}[p.rel]}
 const initials=(f,l)=>((f||"?")[0]+((l||"")[0]||"")).toUpperCase();
 function add(k,v){const c=C();if(k in c.st)c.st[k]=clamp(c.st[k]+v);else if(k==="fitness")c.fit=clamp(c.fit+v);else if(k==="stress")c.stress=clamp(c.stress+v);else if(k==="karma")c.karma=clamp(c.karma+v)}
 function closer(id,d){const p=person(id);if(p)p.close=clamp(p.close+d)}
-const person=id=>C().people.find(p=>p.id===id)||((C().job&&C().job.team)||[]).find(p=>p.id===id)||(C().ed.mates||[]).find(p=>p.id===id)||(C().ed.staff||[]).find(p=>p.id===id);
+const person=id=>C().people.find(p=>p.id===id)||((C().job&&C().job.team)||[]).find(p=>p.id===id)||(C().ed.mates||[]).find(p=>p.id===id)||(C().ed.staff||[]).find(p=>p.id===id)||((C().props||[]).map(q=>q.tn).find(t=>t&&t.id===id));
 const jobTitle=j=>j.titles[Math.min(j.level,j.titles.length-1)];
 const canPromote=j=>j.level<j.titles.length-1;
 const homeInfo=()=>HOMES[C().home.type];
@@ -51,7 +51,7 @@ const allCars=()=>{const c=C();return[...(c.car?[c.car]:[]),...(c.cars||[])]};
 const propsEquity=()=>(C().props||[]).reduce((s,p)=>s+Math.round(p.value-p.mortgage),0);
 const garageValue=()=>(C().garage||[]).reduce((s,g)=>s+g.value,0);
 const upkeepOf=p=>Math.round(p.value*.008+(100-(p.cond??60))*p.value*.0004);
-const rentOf=p=>p.rented===false?0:Math.round(p.value*.055*Math.sqrt(Math.max(5,p.cond)/100));
+const rentOf=p=>p.tn?p.tn.rent*12:(p.rented===false?0:Math.round(p.value*.055*Math.sqrt(Math.max(5,p.cond)/100)));
 const netWorth=()=>{const c=C();return Math.round(c.money+c.invest+homeEquity()+propsEquity()+garageValue()+allCars().reduce((s,k)=>s+k.value-(k.loan||0),0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0))};
 const highestDegree=()=>C().ed.degrees.reduce((b,d)=>!b||d.level>=b.level?d:b,null);
 const degLabel=d=>["associate","bachelor","master"].includes(d.id)?`${d.name} in ${d.field}`:d.name;
@@ -433,7 +433,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  for(const k of ["art","music","writing"])if(a>=14&&c.skills[k]>=70){const v=ri(0,tr(c.skills[k]*60));if(v>0)inc.push([HOBBIES[k].name+" on the side",v])}
  if(a>=6&&a<18&&parents().length&&!c.prison){const best=Math.max(...parents().map(p=>p.close));
   const al=Math.round(a*(c.wealth==="rich"?ri(40,160):c.wealth==="middle"?ri(8,35):ri(0,8)));if(best>=45&&al>0)inc.push(["Allowance from your parents",al])}
- for(const p of c.props){const rent=rentOf(p);if(rent)inc.push(["Rent: "+p.name,rent])}
+ for(const p of c.props){tickRental(p);const rent=Math.round(rentOf(p)*(p.tn&&p.tn.late?.5:1));if(rent)inc.push(["Rent: "+p.name,rent])}
  if(c.home.roomer&&home.kind==="own")inc.push(["Rent: spare room",roomRent(c.home)])
  const gross=inc.reduce((s,x)=>s+x[1],0),taxable=(c.job?c.job.salary:0)+(c.retired?c.pension:0);
  const tax=taxOn(taxable);if(tax)exp.push(["Taxes",tax]);

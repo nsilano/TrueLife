@@ -41,7 +41,9 @@ struct PersonScreen: View {
     var body: some View {
         let _ = store.rev
         let g = store.game
-        if let p = g.person(id), g.isSchoolPerson(p) {
+        if let p = g.person(id), p.rel == "tenant" {
+            TenantPersonView(p: p)
+        } else if let p = g.person(id), g.isSchoolPerson(p) {
             SchoolPersonView(p: p)
         } else if let p = g.person(id), g.isTeam(p) {
             TeamPersonView(p: p)

@@ -12,6 +12,7 @@ final class GameStore {
     /// The Finances summary popup.
     var financesOpen = false
     var adoptOpen = false
+    var listing: ListingForm? = nil
     /// A screen to open after a popup choice (e.g. graduation); the main view consumes it.
     var navRequest: Route?
     /// The purchase prompt shown before anything is bought.

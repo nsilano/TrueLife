@@ -682,4 +682,33 @@ final class CoreTests: XCTestCase {
         g.choose(1)
         XCTAssertNil(g.s.pending)
     }
+
+    func testRentalListingsTenantsAndMaintenance() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        g.s.pending = nil; g.c.age = 35; g.c.money = 5_000_000; g.c.st.energy = 100
+        g.c.home = Home(type: "colonial", value: 400000, name: "Colonial", addr: "1 Home St", beds: 3, baths: 2, cond: 80)
+        g.c.props = [Home(type: "villa", value: 12_979_000, name: "Villa", addr: "4646 E Castle Rd", beds: 5, baths: 7, cond: 70, rented: false),
+                     Home(type: "ranch", value: 300000, name: "Ranch", addr: "7 Old Rd", beds: 3, baths: 2, cond: 60)]
+        XCTAssertGreaterThan(g.marketRent(g.c.props[0]), g.marketRent(g.c.props[1]) * 20)
+        g.ensureTenantPublic(1); XCTAssertNotNil(g.c.props[1].tn); XCTAssertEqual(g.rentOf(g.c.props[1]), g.c.props[1].tn!.rent * 12)
+        XCTAssertNil(g.listingStop("0"))
+        var L = g.listingState("0"); L.dep = "2"
+        XCTAssertGreaterThan(g.listingChance(g.c.props[0], L), 0.5)
+        var tries = 0
+        while g.c.props[0].tn == nil && tries < 10 { g.s.pending = nil; g.c.st.energy = 100; g.c.props[0].listN = 0; _ = g.postListing(L); tries += 1 }
+        let t = try XCTUnwrap(g.c.props[0].tn)
+        XCTAssertEqual(t.depHeld, 2 * L.rent)
+        XCTAssertEqual(g.rentOf(g.c.props[0]), L.rent * 12)
+        XCTAssertNotNil(g.listingStop("0"), "already rented")
+        XCTAssertTrue(g.leaseInfo("0").ok)
+        g.s.pending = nil; g.c.st.energy = 100
+        XCTAssertTrue(g.maintain("0").ok)
+        XCTAssertTrue(g.interact("compliment", t.p.id).ok)
+        g.s.pending = nil; g.c.st.energy = 100
+        _ = g.interact("evict", t.p.id)
+        XCTAssertNil(g.c.props[0].tn); XCTAssertEqual(g.rentOf(g.c.props[0]), 0)
+        for _ in 0..<6 { g.s.pending = nil; g.c.st.energy = 100; g.c.money = max(g.c.money, 1_000_000); g.ageUp() }
+        XCTAssertTrue(g.c.alive)
+    }
 }

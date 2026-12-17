@@ -286,7 +286,8 @@ extension Game {
             let al = jsRound(Double(a) * Double(c.wealth == "rich" ? ri(40, 160) : c.wealth == "middle" ? ri(8, 35) : ri(0, 8)))
             if best >= 45 && al > 0 { inc.append(FinRow(name: "Allowance from your parents", amount: al)) }
         }
-        for p in c.props { let r = rentOf(p); if r > 0 { inc.append(FinRow(name: "Rent: " + (p.name ?? "property"), amount: r)) } }
+        for i in c.props.indices { tickRental(i) }
+        for p in c.props { let r = jsRound(Double(rentOf(p)) * ((p.tn?.late ?? false) ? 0.5 : 1)); if r > 0 { inc.append(FinRow(name: "Rent: " + (p.name ?? "property"), amount: r)) } }
         if c.home.roomer == true && homeKind == "own" { inc.append(FinRow(name: "Rent: spare room", amount: roomRent(c.home))) }
         let gross = inc.reduce(0) { $0 + $1.amount }
         let taxable = (c.job?.salary ?? 0) + (c.retired ? c.pension : 0)

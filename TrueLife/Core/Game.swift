@@ -117,6 +117,7 @@ public final class Game {
         case "boss": return "Supervisor"
         case "coworker": return "Coworker"
         case "classmate": return "Classmate"
+        case "tenant": return "Tenant"
         case "teacher": return p.occ ?? "Teacher"
         default: return m ? "Son" : "Daughter"
         }
@@ -140,7 +141,7 @@ public final class Game {
         if let i = c.ed.staff?.firstIndex(where: { $0.id == id }) { f(&c.ed.staff![i]) }
     }
     func closer(_ id: String, _ d: Int) { mutate(id) { $0.close = clamp($0.close + d) } }
-    public func person(_ id: String) -> Person? { c.people.first { $0.id == id } ?? c.job?.team?.first { $0.id == id } ?? c.ed.mates?.first { $0.id == id } ?? c.ed.staff?.first { $0.id == id } }
+    public func person(_ id: String) -> Person? { c.people.first { $0.id == id } ?? c.job?.team?.first { $0.id == id } ?? c.props.compactMap { $0.tn?.p }.first { $0.id == id } ?? c.ed.mates?.first { $0.id == id } ?? c.ed.staff?.first { $0.id == id } }
     func glow(_ n: Int) { c.glow = min(15, c.glow + n) }
     func calm(_ n: Int) { c.calm = min(25, c.calm + n) }
     func learn(_ n: Double) { c.learn = min(40, c.learn + n) }
@@ -153,7 +154,7 @@ public final class Game {
     func dropCar() { if let p = c.parked, !p.isEmpty { c.car = p[0]; c.parked = Array(p.dropFirst()) } else { c.car = nil } }
     var garageValue: Int { c.garage.reduce(0) { $0 + $1.value } }
     func upkeepOf(_ p: Home) -> Int { jsRound(Double(p.value) * 0.008 + Double(100 - (p.cond ?? 60)) * Double(p.value) * 0.0004) }
-    func rentOf(_ p: Home) -> Int { p.rented == false ? 0 : jsRound(Double(p.value) * 0.055 * (Double(max(5, p.cond ?? 60)) / 100).squareRoot()) }
+    func rentOf(_ p: Home) -> Int { if let t = p.tn { return t.rent * 12 }; return p.rented == false ? 0 : jsRound(Double(p.value) * 0.055 * (Double(max(5, p.cond ?? 60)) / 100).squareRoot()) }
     public var netWorth: Int {
         c.money + c.invest + homeEquity + propsEquity + garageValue + allCars.reduce(0) { $0 + $1.value - ($1.loan ?? 0) } + c.items.reduce(0) { $0 + itemValue($1) } - c.loan - loanBalances
     }

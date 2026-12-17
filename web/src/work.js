@@ -149,7 +149,7 @@ function propOf(ref){const c=C();if(ref==="home")return homeInfo().kind==="own"?
 const propWord=p=>(p.name||homeName()||"home").toLowerCase();
 const propCap=p=>Math.max(3,(p.beds||2)+3);
 const propRentable=ref=>ref!=="home";
-const hasTenant=(ref,p)=>ref==="home"?!!p.roomer:p.rented!==false;
+const hasTenant=(ref,p)=>ref==="home"?!!p.roomer:(ensureTenant(p),!!p.tn);
 const amenCost=(p,id)=>{const a=AMEN.find(x=>x.id===id);return Math.round(a.base*Math.min(3.5,Math.max(.6,p.value/600000))/500)*500};
 const partyCost=p=>Math.max(300,Math.round(p.value*.0004/50)*50);
 const roomRent=p=>Math.round(rentOf({value:p.value,cond:p.cond??70})*.3);
@@ -162,22 +162,24 @@ function propAsk(kind,ref){const c=C(),p=propOf(ref);if(!p)return R("You don't o
   return ask({icon:"wrench",title:"Renovation",desc:`Get a quote for a renovation of your ${w}.`,rows:[["Condition",condWord(p.cond)],["Cost",money(cost)]],btn:"Start the project"})}
  if(kind==="rent"){if(ref==="home"){const on=!!p.roomer;return ask({icon:"home",title:on?"End Lease":"Rent Out a Room",desc:on?"Ask your roommate to move out?":`Rent a spare room in your ${w} to a tenant.`,rows:[["Income",money(roomRent(p))+"/yr"]],btn:on?"End the lease":"Find a tenant"})}
   const on=p.rented!==false;return ask({icon:"home",title:on?"Evict Tenant":"Rent It Out",desc:on?`Stop renting out your ${w}?`:`Rent out your ${w} to a new tenant.`,rows:[["Rent",money(rentOf({value:p.value,cond:p.cond??60}))+"/yr"]],btn:on?"Evict the tenant":"Find a tenant"})}
+ if(kind==="maint"){if(p.cond==null)return R("Nothing to maintain.",false);if(p.maint===c.age)return R("You already had maintenance done this year.",false);const cost=maintCost(p);if(c.money<cost)return R(`Maintenance would cost ${money(cost)}.`,false);
+  return ask({icon:"wrench",title:"Maintenance",desc:`Schedule maintenance on your ${w}.`,rows:[["Condition",condWord(p.cond)],["Cost",money(cost)]],btn:"Do the maintenance"})}
  if(kind==="sell"){const eq=Math.round(p.value-p.mortgage);return ask({icon:"coin",title:"Sell Property",desc:`Put your ${w}${p.addr?" at "+p.addr:""} on the market.`,rows:[["Value",money(p.value)],["Mortgage",money(p.mortgage)],["You'd Get",money(eq)]],btn:"Sell it"})}
  return R("Unknown.",false)}
 const renovCost=p=>Math.round(p.value*.045*(100-p.cond)/50)+500;
 function propAct(token){const [k,ref]=String(token).split("|");
- if(k==="party")return throwParty(ref);if(k==="renov")return renovate(ref);if(k==="sell")return ref==="home"?sellHome():sellProp(ref);if(k==="rent")return toggleRent(ref);return R("Unknown.",false)}
+ if(k==="party")return throwParty(ref);if(k==="renov")return renovate(ref);if(k==="sell")return ref==="home"?sellHome():sellProp(ref);if(k==="rent")return toggleRent(ref);if(k==="maint")return maintain(ref);return R("Unknown.",false)}
 function toggleRent(ref){const c=C(),p=propOf(ref);if(!p)return R("You don't own that.",false);
  return act(0,()=>{if(ref==="home"){if(p.roomer){p.roomer=false;delete p.tenant;return R("Your roommate moved out. You have the place to yourself again.")}
    p.roomer=true;p.tenant=pick([...MALE,...FEMALE])+" "+pick(LAST);add("stress",3);return R(`${p.tenant} moved into your spare room and will pay ${money(roomRent(p))} a year.`)}
-  if(p.rented!==false){p.rented=false;delete p.tenant;add("mood",-2);add("karma",-1);return R(`You evicted your tenant at ${p.addr}. The place is empty now.`)}
-  p.rented=true;p.tenant=pick([...MALE,...FEMALE])+" "+pick(LAST);return R(`${p.tenant} signed a lease for your ${propWord(p)} at ${p.addr}.`)})}
-function inspectProp(ref){const c=C(),p=propOf(ref);if(!p)return R("You don't own that.",false);if(!hasTenant(ref,p))return R("Nobody is renting this place.",false);
+  return R("Use the listing to rent this property.",false)})}
+function inspectProp(ref){const c=C(),p=propOf(ref);if(!p)return R("You don't own that.",false);if(ref!=="home")ensureTenant(p);if(!hasTenant(ref,p))return R("Nobody is renting this place.",false);
  if(p.insp===c.age)return R("You already inspected this year.",false);
- return act(0,()=>{p.insp=c.age;if(!p.tenant)p.tenant=pick([...MALE,...FEMALE])+" "+pick(LAST);const t=p.tenant,x=rnd();
-  if(x<.5){add("mood",1);return R(`You dropped in on ${t}. The place was spotless and the rent is always on time.`)}
+ return act(0,()=>{p.insp=c.age;const tn=ref==="home"?null:p.tn;if(ref==="home"&&!p.tenant)p.tenant=pick([...MALE,...FEMALE])+" "+pick(LAST);const t=tn?tn.first+" "+tn.last:p.tenant,x=rnd();
+  if(tn)tn.close=clamp(tn.close+2);
+  if(x<.5){add("mood",1);if(tn)tn.sat=clamp(tn.sat+3);return R(`You dropped in on ${t}. The place was spotless and the rent is always on time.`)}
   if(x<.75){const d=ri(5,15);if(p.cond!=null)p.cond=Math.max(5,p.cond-d);return R(`You dropped in on ${t} and found a hole in the wall the size of a basketball. The condition dropped.`)}
-  if(x<.9){const a=ri(200,900);c.money+=a;add("stress",2);return R(`${t} was behind on rent. After a firm chat, you collected ${money(a)}.`)}
+  if(x<.9){const a=ri(Math.max(200,Math.round(p.value*.0004)),Math.max(900,Math.round(p.value*.002)));c.money+=a;add("stress",2);if(tn)tn.sat=clamp(tn.sat-3);return R(`${t} was behind on rent. After a firm chat, you collected ${money(a)}.`)}
   add("mood",-1);return R(`You dropped in on ${t} and discovered an unapproved iguana. It seems happy.`)})}
 function upgradeQuote(ref){const p=propOf(ref);if(!p)return null;const have=p.amen||[];return{p,left:propCap(p)-have.length,list:AMEN.filter(a=>!have.includes(a.id)).map(a=>({id:a.id,name:a.name,cost:amenCost(p,a.id)}))}}
 function buildAmen(ref,id){const c=C(),p=propOf(ref),a=AMEN.find(x=>x.id===id);if(!p||!a)return R("Pick a project.",false);p.amen=p.amen||[];
@@ -247,4 +249,70 @@ function schoolInteract(a,id){const c=C(),e=c.ed,p=person(id);
  case"reportteacher":return act(0,()=>{
   if(p.close<40&&ch(.5)){replaceSchoolPerson(p);add("mood",3);return R(`You reported ${who}. After a review, ${he} was moved to another school.`)}
   closer(id,-12);e.grades=clamp(e.grades-ri(1,4));add("mood",-3);return R(`Nothing happened to ${who}, who now knows it was you. Things are awkward.`)})}
+ return R("Nothing happened.",false)}
+
+// ----- Rental management: listings, tenants, leases, maintenance -----
+const LS_FEAT=[["none","No standout feature",0],["ceil","High ceilings",.03],["kitchen","Updated kitchen",.05],["floors","Hardwood floors",.03],["yard","Big backyard",.04],["light","Lots of natural light",.03],["smart","Smart-home wiring",.04],["park","Private parking",.04],["view","Great view",.05]];
+const LS_LOC=[["hwy","Near busy highway",-.08],["quiet","Quiet street",.05],["down","Walkable downtown",.07],["school","Near good schools",.06],["train","Near a train station",.04],["club","Next to a nightclub",-.06],["indus","Next to a factory",-.09]];
+const LS_PET=[["none","No pets",-.03,0],["cats","Cats only",0,.02],["small","Small pets",.01,.04],["all","All pets allowed",.04,.1]];
+const LS_DEP=[["0","No deposit",.04],["1","One month's rent",0],["2","Two months' rent",-.02],["3","Three months' rent",-.04]];
+const lsGet=(L,k)=>L.find(x=>x[0]===k)||L[0];
+const rentStep=v=>v<1500?10:v<6000?50:v<30000?250:1000;
+function marketRent(p){const raw=p.value*.065/12*Math.sqrt(Math.max(5,p.cond??60)/100),s=rentStep(raw);return Math.max(s,Math.round(raw/s)*s)}
+function rentRange(p){const m=marketRent(p),s=rentStep(m);return{m,s,lo:Math.max(s,Math.round(m*.5/s)*s),hi:Math.max(s*2,Math.round(m*1.6/s)*s)}}
+const propMonthly=p=>Math.round((upkeepOf({value:p.value,cond:p.cond??60})+(p.mortgage>0?Math.min(p.pay||0,Math.round(p.mortgage*1.06)):0))/12);
+const listAppeal=L=>lsGet(LS_FEAT,L.feat)[2]+lsGet(LS_LOC,L.loc)[2]+lsGet(LS_PET,L.pet)[2]+lsGet(LS_DEP,L.dep)[2];
+function mkTenant(p,L){const t=mkPerson("tenant",null,ri(21,68),null,ri(20,45));t.occ="Tenant";
+ Object.assign(t,{rent:L.rent,feat:L.feat,loc:L.loc,pet:L.pet,dep:L.dep,ap:listAppeal(L),since:C().age,term:ri(1,3),yrs:0,late:false,depHeld:0});t.sat=Math.round(Math.max(30,Math.min(90,tenTarget(p,t))));return t}
+function tenTarget(p,t){const m=marketRent(p);return Math.max(5,Math.min(98,62+t.ap*60-(t.rent/m-1)*70+((p.cond??60)-60)/2.5+(p.maint!=null&&C().age-p.maint<=1?8:0)+(t.close-30)/6))}
+function ensureTenant(p){if(p.tn||p.rented===false||!p.addr||!p.value)return;const L={rent:marketRent(p),feat:"none",loc:p.loc||"quiet",pet:"cats",dep:"1"};p.tn=mkTenant(p,L);p.rented=true}
+const tenantOf=p=>{ensureTenant(p);return p.tn||null};
+function vacate(p,why){const t=p.tn;if(!t)return;let extra="";
+ if(t.depHeld){if(t.sat>=40&&(p.cond??60)>=30&&why!=="evict"){C().money-=t.depHeld;extra=` You returned the ${money(t.depHeld)} deposit.`}else extra=` You kept the ${money(t.depHeld)} deposit.`}
+ delete p.tn;p.rented=false;write(`${t.first} ${t.last} ${why==="evict"?"was evicted from":why==="left"?"moved out of":"is no longer renting"} ${p.addr}.${extra}`)}
+function tickRental(p){const c=C();const t=tenantOf(p);if(!t){if(p.cond!=null)p.cond=Math.min(100,p.cond+0);return}
+ t.age++;t.yrs++;t.late=false;t.close=clamp(t.close+ri(-4,3));t.sat=clamp(t.sat+Math.round((tenTarget(p,t)-t.sat)/2)+ri(-5,5));
+ const pet=lsGet(LS_PET,t.pet);
+ if(ch(pet[3])){const d=ri(4,10);if(p.cond!=null)p.cond=Math.max(5,p.cond-d);write(`${t.first}'s pets chewed up part of ${p.addr}.`)}
+ if(t.sat<35&&ch(.4)){t.late=true;write(`${t.first} ${t.last} fell behind on the rent at ${p.addr}.`)}
+ if(t.sat<20&&ch(.5)){vacate(p,"left");return}
+ t.term--;if(t.term<=0){if(t.sat>=45&&ch(.75)){t.term=ri(1,3);write(`${t.first} ${t.last} renewed the lease at ${p.addr}.`)}else vacate(p,"left")}}
+function listingStop(ref){const c=C(),p=propOf(ref);if(!p||ref==="home")return"You can only list investment properties.";if(c.prison)return"You can't do that from prison.";ensureTenant(p);if(p.tn)return"This property already has a tenant.";return null}
+function listingState(ref){const p=propOf(ref),r=rentRange(p);if(!p.loc)p.loc=pick(LS_LOC)[0];return{ref,feat:"none",loc:p.loc,pet:"cats",dep:"1",rent:r.m}}
+function listingChance(p,L){const r=L.rent/marketRent(p);return Math.max(.05,Math.min(.97,.95-(r-1)*1.6+listAppeal(L)))}
+function postListing(L){const c=C(),p=propOf(L.ref),stop=listingStop(L.ref);if(stop)return R(stop,false);
+ const r=rentRange(p);L={...L,rent:Math.max(r.lo,Math.min(r.hi,+L.rent||r.m))};
+ if(p.listYr!==c.age){p.listYr=c.age;p.listN=0}if((p.listN||0)>=3)return R("The market is quiet. Try again next year.",false);
+ return act(0,()=>{p.listN=(p.listN||0)+1;p.loc=L.loc;const chance=listingChance(p,L);
+  if(!ch(chance)){return R(`Nobody applied for ${p.addr} at ${money(L.rent)} a month. Try a lower rent or a more appealing listing.`,true,{kicker:"Property",title:"No Applicants",tone:"no",body:`Your listing for ${p.addr} at ${money(L.rent)} a month didn't get any serious applicants.\n\nTry a lower rent, a better feature, or a friendlier pet or deposit policy.`,bars:[],money:0})}
+  const t=mkTenant(p,L);const mo=+L.dep,dep=mo*L.rent;t.depHeld=dep;c.money+=dep;p.tn=t;p.rented=true;p.insp=null;
+  return R(`${t.first} ${t.last} signed a lease for ${p.addr} at ${money(L.rent)} a month.`,true,{kicker:"Property",title:"Tenant Found",tone:"yes",body:`${t.first} ${t.last} will rent ${p.addr} for ${money(L.rent)} a month (${money(L.rent*12)} a year).${dep?`\n\nYou collected a ${money(dep)} security deposit.`:""}`,bars:[],money:0})})}
+function leaseInfo(ref){const p=propOf(ref),t=p&&tenantOf(p);if(!t)return R("Nobody is renting this place.",false);
+ const body=`Tenant: ${t.first} ${t.last}\nRent: ${money(t.rent)} a month (${money(t.rent*12)} a year)\nMarket rent: ${money(marketRent(p))} a month\nDeposit held: ${t.depHeld?money(t.depHeld):"none"}\nPets: ${lsGet(LS_PET,t.pet)[1]}\nLease started: age ${t.since}\nYears left on lease: ${Math.max(1,t.term)}\nSatisfaction: ${t.sat}%`;
+ return R("",true,{kicker:"Property",title:"Lease Agreement",tone:"",body,bars:[],money:0})}
+const maintCost=p=>Math.round(p.value*.004)+200;
+function maintain(ref){const c=C(),p=propOf(ref);if(!p||p.cond==null)return R("Nothing to maintain.",false);if(p.maint===c.age)return R("You already had maintenance done this year.",false);
+ const cost=maintCost(p);if(c.money<cost)return R(`Maintenance would cost ${money(cost)}.`,false);
+ return act(0,()=>{c.money-=cost;p.maint=c.age;p.cond=Math.min(100,p.cond+ri(6,12));const t=ref==="home"?null:p.tn;if(t)t.sat=clamp(t.sat+ri(4,9));
+  return R(`You paid ${money(cost)} for maintenance at your ${propWord(p)}${t?`. ${t.first} noticed and is happier`:""}.`)})}
+const TEN_ACTS={askout:["Ask Out","Ask {h} out","heart"],befriend:["Befriend","Befriend {h}","handshake"],compliment:["Compliment","Pay {h} a compliment","wink"],convo:["Conversation","Have a conversation with {h}","chat"],
+ evict:["Evict","Evict {h}","boot"],gift:["Gift","Give {h} a gift ($100)","gift"],hookup:["Hook Up","Hook up with {h}","heart"]};
+const isTenant=p=>p&&p.rel==="tenant";
+function tenantProp(id){return(C().props||[]).find(q=>q.tn&&q.tn.id===id)}
+function tenantActions(p){const c=C(),l=["askout","befriend","compliment","convo","evict","gift"];if(c.prison)return[];
+ if(c.age>=18&&p.age>=18&&attracted(p))l.push("hookup");if(!(c.age>=18&&p.age>=18&&attracted(p)))l.splice(0,1);return l}
+function tenantInteract(a,id){const c=C(),p=person(id),q=tenantProp(id);if(!p||!q)return R("They're not your tenant anymore.",false);
+ if(!tenantActions(p).includes(a))return R("You can't do that.",false);const n=p.first,he=p.g==="male"?"he":"she",He=he[0].toUpperCase()+he.slice(1),charm=c.st.charm;
+ switch(a){
+ case"befriend":return act(0,()=>{if(ch(.4+(charm-50)/200+p.close/300)){p.close=clamp(p.close+ri(8,14));p.sat=clamp(p.sat+3);return R(`You and ${n} are getting along better. Maybe being friends with your landlord isn't so bad.`)}p.close=clamp(p.close-2);return R(`${n} kept things professional.`)});
+ case"compliment":return act(0,()=>{if(ch(.6+(charm-50)/250)){p.close=clamp(p.close+ri(3,8));p.sat=clamp(p.sat+2);return R(`You complimented ${n}'s taste in decorating and ${he} beamed.`)}p.close=clamp(p.close-2);return R(`You complimented ${n}. It came out strangely.`)});
+ case"convo":if(p.talked===c.age)return R(`You already had a real conversation with ${n} this year.`,false);return act(0,()=>{p.talked=c.age;const good=ch(.55+(charm-50)/200);p.close=clamp(p.close+(good?ri(3,7):-ri(1,4)));if(good)p.sat=clamp(p.sat+2);return R(good?`You and ${n} chatted for an hour about the neighborhood.`:`You tried to chat with ${n}, but ${he} was in a hurry.`)});
+ case"gift":if(c.money<100)return R("A gift costs $100.",false);return act(0,()=>{c.money-=100;p.close=clamp(p.close+ri(6,12));p.sat=clamp(p.sat+ri(3,7));return R(`You gave ${n} a gift. ${He} was thrilled.`)});
+ case"evict":return act(0,()=>{add("mood",-2);add("karma",-1);vacate(q,"evict");return R(`You evicted ${n} from ${q.addr}. The place is empty now.`)});
+ case"askout":if(partner())return R("You're already in a relationship.",false);return act(0,()=>{
+  if(ch(.15+(charm-50)/150+(c.looks-50)/250+(p.close-50)/200)){const t=q.tn;delete q.tn;q.rented=false;t.rel="partner";t.close=clamp(ri(55,70));t.income=ri(20,80)*1000;t.met=c.age;["rent","feat","loc","pet","dep","ap","since","term","yrs","late","depHeld","sat"].forEach(k=>delete t[k]);c.people.push(t);add("mood",10);glow(4);
+   return R(`${n} said yes! ${He} moved out of ${q.addr} to be with you.`)}
+  p.close=clamp(p.close-ri(5,12));add("mood",-3);return R(`${n} turned you down. Things are a little awkward at ${q.addr}.`)});
+ case"hookup":return act(0,()=>{if(ch(.2+(charm-50)/150+(p.close-40)/200)){p.close=clamp(p.close+ri(6,12));add("mood",5);return R(`You and ${n} spent the evening together. It stayed between you two.`)}
+   p.close=clamp(p.close-ri(5,10));p.sat=clamp(p.sat-5);add("mood",-3);return R(`${n} wasn't interested and left it at that.`)})}
  return R("Nothing happened.",false)}
