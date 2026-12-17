@@ -25,7 +25,7 @@ extension Game {
         }
         return out
     }
-    static let basicMoves = [FightMove(key: "basic|Punch", name: "Punch", pow: 5, acc: 0), FightMove(key: "basic|Shove", name: "Shove", pow: 3, acc: 0.1)]
+    static let basicMoves = [FightMove(key: "basic|Jab", name: "Jab", pow: 4, acc: 0.1), FightMove(key: "basic|Punch", name: "Punch", pow: 6, acc: 0), FightMove(key: "basic|Kick", name: "Kick", pow: 7, acc: -0.06)]
     public func allMoves() -> [FightMove] { Game.basicMoves + martialKnown() }
 
     func martialRows() -> [(key: String, title: String, sub: String)] {
@@ -58,81 +58,42 @@ extension Game {
         return R(line + (now < 6 ? " (\(martialXp(k))/\(nx) to the next rank)" : ""))
     }
 
-    // MARK: The fight
+    // MARK: The fight: one move, and your training decides how it goes
     public func startFight(_ key: String) {
-        let f = T("FOES")[key].isNull ? T("FOES")["thug"] : T("FOES")[key]
-        let pmax = jsRound(40 + Double(c.st.health) * 0.3 + Double(c.fit) * 0.3)
-        s.fight = FightState(key: T("FOES")[key].isNull ? "thug" : key, foe: f["name"].string, fmax: f["hp"].int, fhp: f["hp"].int, pmax: pmax, php: pmax, round: 1, log: ["It's a fight. Pick your move."])
+        let k = T("FOES")[key].isNull ? "thug" : key
+        s.fight = FightState(key: k, foe: T("FOES")[k]["name"].string)
     }
-    /// Hit chance for you, chance they hit you, and how much of their damage lands. Trained fighters barely get touched.
-    func fightRates(_ f: JSON) -> (hit: Double, theirHit: Double, dmgMul: Double) {
-        let l = Double(martialBest()), sk = f["skill"].double
-        return (min(0.97, max(0.2, 0.62 + l * 0.05 - sk / 300)), max(0.06, 0.62 - l * 0.085 - (sk < 20 ? 0.05 : 0)), max(0.35, 1 - l * 0.09))
-    }
-    func fightFinish(win: Bool, fled: Bool) -> FightEnd {
-        guard let F = s.fight else { return FightEnd(win: win, fled: fled, text: "") }
-        let f = T("FOES")[F.key]
+    @discardableResult
+    public func fightMove(_ key: String) -> FightEnd? {
+        guard let F = s.fight else { return nil }
+        let f = T("FOES")[F.key], l = Double(martialBest())
+        let mv = allMoves().first { $0.key == key } ?? Game.basicMoves[1]
         s.fight = nil
-        let dmg = min(jsRound(Double(F.pmax - F.php) * 0.2), max(0, c.st.health - 5))
-        if dmg > 0 { add("health", -dmg) }
-        var t: String
-        if fled { t = f["flee"].string }
-        else if win {
-            t = f["win"].string; add("mood", f["wmood"].int)
-            if let bk = martialMap.max(by: { $0.value < $1.value })?.key { var mp = martialMap; mp[bk, default: 0] += 6; c.mart = mp }
-        } else {
-            t = f["lose"].string; add("mood", f["lmood"].int)
+        var t: String, win = false, draw = false
+        if ch(min(0.95, max(0.2, 0.58 + l * 0.07 + mv.acc * 0.5 - f["skill"].double / 400))) {
+            let r = Double(mv.pow) * (1 + l * 0.12) * (0.85 + rnd() * 0.3) / f["hp"].double
+            win = true; add("mood", f["wmood"].int)
+            t = "You hit \(F.foe) with \(mv.name). " + (r < 0.3 ? "It landed clean and they backed off." : r < 0.65 ? "They crumpled and had to be helped away." : r < 1 ? "They went down hard and didn't get up for a while." : "They were knocked out cold.")
+            if let bk = martialMap.max(by: { $0.value < $1.value })?.key { var mp = martialMap; mp[bk, default: 0] += 4; c.mart = mp }
+        } else if ch(max(0.06, 0.55 - l * 0.085)) {
+            let d = max(1, jsRound(f["atk"].double * max(0.35, 1 - l * 0.09) * (0.7 + rnd() * 0.6)))
+            add("health", -min(d, max(0, c.st.health - 5))); add("mood", f["lmood"].int)
+            t = "Your \(mv.name) missed and \(F.foe) hit you back."
             if let st = f["steal"].doubleOpt {
                 let loss = min(jsRound(Double(c.money) * st), 400)
                 if loss > 0 { c.money -= loss; t += " You lost \(Fmt.money(loss))." }
             }
+        } else {
+            draw = true; add("mood", -1); t = "Your \(mv.name) missed. Nobody landed much and it broke up."
         }
         write(t)
-        return FightEnd(win: win, fled: fled, text: t)
+        return FightEnd(win: win, draw: draw, text: t)
     }
-    /// One round. Returns the ending when the fight is over, nil while it goes on.
-    @discardableResult
-    public func fightMove(_ key: String) -> FightEnd? {
-        guard var F = s.fight else { return nil }
-        let f = T("FOES")[F.key], r = fightRates(f)
-        let mv = key == "guard" ? nil : (allMoves().first { $0.key == key } ?? Game.basicMoves[0])
-        var L: [String] = [], guardUp = false
-        if let mv = mv {
-            if ch(min(0.97, max(0.1, r.hit + mv.acc))) {
-                let d = max(1, jsRound(Double(mv.pow) * (1 + Double(martialBest()) * 0.1) * (0.85 + rnd() * 0.3)))
-                F.fhp = max(0, F.fhp - d); L.append("You land \(mv.name) (-\(d)).")
-            } else { L.append("\(mv.name) missed.") }
-        } else { guardUp = true; L.append("You raise your guard and brace.") }
-        s.fight = F
-        if F.fhp <= 0 { return fightFinish(win: true, fled: false) }
-        let foe = F.foe.prefix(1).uppercased() + F.foe.dropFirst()
-        if ch(r.theirHit) {
-            var d = max(1, jsRound(f["atk"].double * r.dmgMul * (0.8 + rnd() * 0.4)))
-            if guardUp { d = jsRound(Double(d) * 0.3) }
-            F.php = max(0, F.php - d); L.append("\(foe) hits you (-\(d)).")
-        } else { L.append(guardUp ? "You blocked the attack." : "You avoid \(F.foe)'s swing.") }
-        s.fight = F
-        if F.php <= 0 { return fightFinish(win: false, fled: false) }
-        F.round += 1; F.log = L; s.fight = F
-        return nil
-    }
-    @discardableResult
-    public func fightFlee() -> FightEnd? {
-        guard var F = s.fight else { return nil }
-        let f = T("FOES")[F.key]
-        if ch(0.45 + Double(martialBest()) * 0.08) { return fightFinish(win: true, fled: true) }
-        let r = fightRates(f), d = max(1, jsRound(f["atk"].double * r.dmgMul))
-        F.php = max(0, F.php - d); F.log = ["You tried to run but got caught (-\(d))."]; s.fight = F
-        if F.php <= 0 { return fightFinish(win: false, fled: false) }
-        F.round += 1; s.fight = F
-        return nil
-    }
-
     /// The result popup shown when a fight ends.
     public func fightModal(_ end: FightEnd, before: Character) -> Modal {
         var m = outcomeModal(Result(m: end.text), before, "Fight")
-        m.title = end.fled ? "You got away" : end.win ? "You won!" : "You lost"
-        m.tone = end.win ? "yes" : "no"
+        m.title = end.draw ? "It fizzled out" : end.win ? "You won!" : "You lost"
+        m.tone = end.draw ? "" : end.win ? "yes" : "no"
         return m
     }
 }

@@ -603,6 +603,35 @@
    },
    "title": "Training Wheels Off",
    "cat": "Family"
+  },
+  {
+   "id": "c_hallway",
+   "title": "Hallway Trouble",
+   "cat": "School",
+   "text": "Someone shoves you in the school hallway and everyone gathers to watch.",
+   "minAge": 9,
+   "maxAge": 18,
+   "weight": 0.5,
+   "cooldown": 6,
+   "requires": {
+    "inSchool": true
+   },
+   "choices": [
+    {
+     "text": "Fight back",
+     "result": "",
+     "fight": "classmate"
+    },
+    {
+     "text": "Walk away",
+     "result": "You walked away. A few kids laughed.",
+     "effects": {
+      "stats": {
+       "mood": -3
+      }
+     }
+    }
+   ]
   }
  ]
 }

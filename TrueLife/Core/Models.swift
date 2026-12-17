@@ -427,12 +427,6 @@ public struct Exam: Equatable {
 public struct FightState: Codable, Equatable {
     public var key: String
     public var foe: String
-    public var fmax: Int
-    public var fhp: Int
-    public var pmax: Int
-    public var php: Int
-    public var round = 1
-    public var log: [String] = []
 }
 
 public struct FightMove: Equatable, Identifiable {
@@ -445,6 +439,6 @@ public struct FightMove: Equatable, Identifiable {
 
 public struct FightEnd: Equatable {
     public var win: Bool
-    public var fled: Bool
+    public var draw: Bool
     public var text: String
 }

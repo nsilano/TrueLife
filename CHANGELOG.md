@@ -2,7 +2,12 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – Martial arts, belts, moves and street fights (web + Swift)
+## [Unreleased] – Simpler one-move fights, country flag by your name (web + Swift)
+- **Fights are now one move, no health bars:** the fight popup is just a dropdown of moves and a Strike button. Everyone has Jab, Punch and Kick; trained fighters also get the moves learned in their classes. Your training decides how it goes: a lucky or skilled hit can badly hurt or knock out the other person, a miss can get you hit back or just fizzle out. Removed the rounds, health bars, Guard and Run away.
+- New fight events: a hallway shove at school and a homeless man swinging at you (alongside the bully, mugger, bar and dark-street events).
+- **Header:** the character's country flag now sits next to their name at the top of the main screen (web and Swift).
+
+## v27 – Martial arts, belts, moves and street fights (web + Swift)
 - **Martial Arts submenu** under Mind & Body (age 8+): Boxing, Jiu-Jitsu, Judo, Karate, Krav Maga, Kung Fu, Muay Thai, Taekwondo and Wrestling, each with a flag. Classes cost $80 at 18+ and can be taken 3 times a year per style.
 - **Ranks and moves:** every class earns XP toward 7 ranks (white to black belt for belt styles, own rank names for Boxing, Jiu-Jitsu, Krav Maga, Muay Thai and Wrestling). Each rank can unlock a new move (6 per style, with a master move at the top rank). A rank-up popup names the new belt and moves.
 - **Turn-based fights:** a fight popup with health bars and a dropdown of the moves you know (plus Punch, Shove and Guard up), with Strike and Run away buttons. Trained fighters hit more, get hit far less and take less damage, so a black belt barely gets touched. Fights never cause arrests or death, only bruises, lost mood and, against muggers, some stolen cash.

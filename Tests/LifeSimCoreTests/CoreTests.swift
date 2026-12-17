@@ -445,25 +445,22 @@ final class CoreTests: XCTestCase {
             var w = 0
             for _ in 0..<n {
                 g.startFight("mugger")
-                var end: FightEnd? = nil, k = 0
-                while end == nil && k < 80 { end = g.fightMove(best()); k += 1 }
-                if end?.win == true { w += 1 }
+                if g.fightMove(best())?.win == true { w += 1 }
                 g.c.st.health = 80; g.c.money = 1_000_000
             }
             return Double(w) / Double(n)
         }
-        XCTAssertEqual(g.allMoves().count, 2)
-        let untrained = sim(200)
+        XCTAssertEqual(g.allMoves().count, 3)
+        let untrained = sim(300)
         for _ in 0..<14 { g.c.yr = YearFlags(); for _ in 0..<3 { _ = g.runActivity("martial", "karate"); g.s.pending = nil } }
         XCTAssertEqual(g.martialLevel("karate"), 6)
         XCTAssertGreaterThan(g.allMoves().count, 6)
-        let trained = sim(200)
-        XCTAssertGreaterThan(trained, 0.95)
+        let trained = sim(300)
+        XCTAssertGreaterThan(trained, 0.8)
         XCTAssertLessThan(untrained, trained)
-        // fights never kill or arrest
         g.startFight("inmate"); XCTAssertNotNil(g.s.fight)
-        _ = g.fightFlee()
-        XCTAssertTrue(g.c.alive)
+        _ = g.fightMove(best())
+        XCTAssertNil(g.s.fight); XCTAssertTrue(g.c.alive)
     }
 
     func testOwningSeveralCars() throws {

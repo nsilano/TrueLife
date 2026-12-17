@@ -924,6 +924,32 @@
      "effects": {}
     }
    ]
+  },
+  {
+   "id": "a_homeless",
+   "title": "Rough Night",
+   "cat": "Life",
+   "text": "A homeless man on the street starts shouting at you and swings at you.",
+   "minAge": 16,
+   "maxAge": 70,
+   "weight": 0.4,
+   "cooldown": 10,
+   "choices": [
+    {
+     "text": "Fight back",
+     "result": "",
+     "fight": "homeless"
+    },
+    {
+     "text": "Walk away",
+     "result": "You kept walking and he shouted after you.",
+     "effects": {
+      "stats": {
+       "mood": -1
+      }
+     }
+    }
+   ]
   }
  ]
 }
