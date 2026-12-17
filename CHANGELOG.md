@@ -4,6 +4,15 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Pets: six places to get one, listings, and a Pets section in Relationships (web + Swift)
 
+### Added (landlord: tenant move-outs and more tenant events)
+- **Move-out prompt.** When a tenant leaves (lease ends, unhappy, an event, or you evict them) the game now asks what to do, in the same popup style as the other landlord prompts. The tenant leaves the place one of three ways, more likely wrecked when they were unhappy, have a record, or were evicted:
+  - **Perfect:** return the full deposit, or keep it anyway (against the law, so they sue you and win: you repay the deposit plus a penalty and legal fees). No lawsuit option, since there's nothing to sue over.
+  - **A few things broken** (for example a broken toilet, burst pipes, a hole in the wall): charge the repairs to the deposit and return the rest, return everything and pay yourself, or keep the whole deposit (they may sue and win). With no deposit you pay the repairs yourself or bill them.
+  - **Wrecked and unlivable:** sue for the repair cost, sue for repairs plus three months' rent (a bigger claim with worse odds), keep the deposit and cover the rest, or let it go and pay the damages yourself. Damage scales with the property value, and a win or loss changes your money and mood. Repairs restore the property's condition.
+  - If two tenants leave in the same year the prompts queue up (`S.pq`).
+- **12 new landlord events** (32 in all): a tenant invites you to dinner or a housewarming party, wants to repaint, adopt a dog, get a rent reduction, add a fiancé to the lease, sends a baby photo, a noise complaint, a surprise inspection, a lease extension request, and an offer to buy the property from you (accepting sells it and pays off the mortgage).
+- Web and Swift (`vacate`, `resolveMoveOut`, `TEN_EVENTS` data via `export_world.js`). Tests: `web/test/moveout.js`, `web/test/moveout_shot.js`, Swift `testTenantMoveOutPrompts`.
+
 ### Removed (explanatory side notes)
 - Took out the little tip and help notes that sat on screens: the Relationships "You can't go looking for people here…" and prison notes, Crime, Favorites edit, Personality, Lifestyle (diet, exercise, sleep, drinking), Addictions, Pets, Hours, Human Resources, Loans, Investments, Student loans, Social Media, School and college tuition, "Tap a job to apply", prison parole, and the Swift equivalents. Empty-state and "you can't do that yet" messages, and notes that carry real numbers, stay.
 

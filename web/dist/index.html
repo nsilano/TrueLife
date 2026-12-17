@@ -1788,10 +1788,11 @@ function happen(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf(
  if(e.effects)apply(e.effects,b.ids);write(render(e.text,b.words,true),diff(before,C()),before.age);if(e.effects?.death)die(e.effects.death)}
 function present(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf(e));
  S.pending={kind:"event",id:e.id,title:e.title||"Something happened",cat:e.cat||"Life",text:render(e.text,b.words,true),choices:e.choices.map((x,i)=>({i,text:render(x.text,b.words),ok:meets(x.requires)})),ids:b.ids,words:b.words}}
-function choose(i){const p=S.pending;if(!p)return;S.pending=null;
+function choose(i){choose0(i);if(!S.pending&&S.pq&&S.pq.length)S.pending=S.pq.shift()}
+function choose0(i){const p=S.pending;if(!p)return;S.pending=null;
  if(p.kind==="drive"){if(i===1)write("You put off the driving test for now. You can take it any time from Licenses.");return}
  if(p.kind==="grad"){if(p.id==="gradc"){write(["You decided to keep studying.","You started looking for a job in your field.","You decided to take some time off and enjoy it."][i]||"You took a breath.");if(i===2)add("mood",3);return}write(["You decided to go to college.","You decided to join the workforce and start earning.","You decided to join the military.","You decided to take some time off and figure things out."][i]||"You took a breath.");if(i===3)add("mood",3);return}
- if(p.kind==="party")return resolveParty(p,i);if(p.kind==="tenant")return resolveTenant(p,i);if(p.kind==="cargift")return resolveCarGift(p,i);if(p.kind==="kid")return resolveKid(p,i);
+ if(p.kind==="party")return resolveParty(p,i);if(p.kind==="tenant")return resolveTenant(p,i);if(p.kind==="moveout")return resolveMoveOut(p,i);if(p.kind==="cargift")return resolveCarGift(p,i);if(p.kind==="kid")return resolveKid(p,i);
  if(p.kind==="trial")return resolveTrial(p,i);
  if(p.kind==="visa")return resolveVisa(p,i);
  if(p.kind==="meet")return resolveMeet(p,i);
@@ -3251,9 +3252,48 @@ function mkTenant(p,L){const t=mkPerson("tenant",null,ri(21,68),null,ri(20,45));
 function tenTarget(p,t){const m=marketRent(p);return Math.max(5,Math.min(98,62+t.ap*60-(t.rent/m-1)*70+((p.cond??60)-60)/2.5+(p.maint!=null&&C().age-p.maint<=1?8:0)+(t.close-30)/6))}
 function ensureTenant(p){if(p.tn||p.rented===false||!p.addr||!p.value)return;const L={rent:marketRent(p),feat:"none",loc:p.loc||"quiet",pet:"cats",dep:"1"};p.tn=mkTenant(p,L);p.rented=true}
 const tenantOf=p=>{ensureTenant(p);return p.tn||null};
-function vacate(p,why){const t=p.tn;if(!t)return;let extra="";
- if(t.depHeld){if(t.sat>=40&&(p.cond??60)>=30&&why!=="evict"){C().money-=t.depHeld;extra=` You returned the ${money(t.depHeld)} deposit.`}else extra=` You kept the ${money(t.depHeld)} deposit.`}
- delete p.tn;p.rented=false;write(`${t.first} ${t.last} ${why==="evict"?"was evicted from":why==="left"?"moved out of":"is no longer renting"} ${p.addr}.${extra}`)}
+// ----- Moving out: the tenant leaves the place perfect, a bit broken, or wrecked. You decide what happens to the deposit. -----
+const BREAKS=[["a broken toilet",.003],["a leaking sink",.0015],["burst pipes",.005],["a hole in the wall",.002],["a cracked window",.001],["stained carpet",.002],["a broken oven",.0025],["a smashed door",.002]];
+const joinList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+function moveOutLevel(p,t,why){const pWreck=Math.max(.02,Math.min(.6,.04+(60-t.sat)/200+(t.crim||0)*.06+(why==="evict"?.25:0)+(t.late?.05:0))),x=rnd();
+ return x<pWreck?"wrecked":x<pWreck+(t.sat>=70?.2:.4)?"minor":"clean"}
+function vacate(p,why){const t=p.tn;if(!t)return;const c=C(),i=c.props.indexOf(p),lvl=moveOutLevel(p,t,why),pre=p.cond??60,dep=t.depHeld||0;
+ let dmg=0,items=[];
+ if(lvl==="wrecked"){dmg=Math.max(px(2000),Math.round(p.value*ri(30,90)/1000));if(p.cond!=null)p.cond=Math.max(5,p.cond-ri(30,50))}
+ else if(lvl==="minor"){const k=ri(2,3),pool=BREAKS.slice().sort(()=>rnd()-.5).slice(0,k);items=pool.map(x=>x[0]);dmg=Math.max(px(300),Math.round(p.value*pool.reduce((s,x)=>s+x[1],0)));if(p.cond!=null)p.cond=Math.max(5,p.cond-ri(4,10))}
+ const n=t.first,full=`${t.first} ${t.last}`,verb=why==="evict"?"was evicted from":"moved out of",rent=t.rent;
+ delete p.tn;p.rented=false;
+ const mo={ref:String(i),lvl,dmg,dep,pre,rent,tn:full,first:n,addr:p.addr,items};
+ const head=`${full} ${verb} ${p.addr}.`;
+ const text=lvl==="clean"?`${head}\n\nThe place is in perfect shape, exactly as you handed it over.`
+  :lvl==="minor"?`${head}\n\nThey left a few things broken: ${joinList(items)}. Repairs will cost about ${money(dmg)}.`
+  :`${head}\n\nThe place is wrecked and unlivable. The repairs will cost about ${money(dmg)}.`;
+ const rows=[["Security Deposit",dep?money(dep):"None"]].concat(dmg?[["Repair Cost",money(dmg)]]:[]);
+ const ch_=[];
+ if(lvl==="clean"){if(dep){ch_.push("Return the full deposit","Keep the deposit anyway")}else ch_.push("Wish them well")}
+ else if(lvl==="minor"){if(dep)ch_.push("Charge the repairs to the deposit","Return the full deposit and pay for repairs","Keep the whole deposit");else ch_.push("Pay for the repairs yourself","Bill "+n+" for the repairs")}
+ else{ch_.push(`Sue for ${money(dmg)} (repairs)`,`Sue for ${money(dmg+rent*3)} (plus rent)`,dep?"Keep the deposit and cover the rest":"Pay the repairs yourself","Let it go and pay for the damages")}
+ const pd={kind:"moveout",id:"moveout",title:"Tenant Moved Out",cat:"Landlord",text,rows,who:{name:full,rel:"Tenant"},mo,choices:ch_.map((x,k)=>({i:k,text:x,ok:true}))};
+ if(S.pending){(S.pq||(S.pq=[])).push(pd)}else S.pending=pd}
+function resolveMoveOut(pd,k){const c=C(),m=pd.mo,p=c.props.find(q=>q.addr===m.addr)||null,n=m.first,{lvl,dmg,dep,rent}=m,before=clone(c);let t="";
+ const repair=()=>{if(p&&p.cond!=null)p.cond=Math.max(p.cond,Math.min(100,m.pre-ri(0,4)))},fee=x=>Math.max(px(500),Math.round(x*.12));
+ if(lvl==="clean"){
+  if(!dep||k===0){if(dep){c.money-=dep;add("karma",1)}add("mood",2);t=dep?`You returned the full ${money(dep)} deposit. ${n} thanked you and left a nice review.`:`You wished ${n} well.`}
+  else{const back=Math.round(dep*1.5),f=fee(dep*2);c.money-=back+f;add("karma",-3);add("mood",-5);add("stress",5);t=`You kept the deposit anyway, which is against the law. ${n} sued and won. You paid back the ${money(dep)} deposit plus a penalty and ${money(f)} in legal fees.`}}
+ else if(lvl==="minor"){
+  if(!dep){if(k===0){c.money-=dmg;repair();t=`You paid ${money(dmg)} for the repairs yourself.`}
+   else{repair();if(ch(.6)){c.money+=dmg;c.money-=dmg;t=`${n} agreed to pay for the repairs, and you had them fixed. It cost you nothing in the end.`;add("karma",0)}else{c.money-=dmg;add("stress",2);t=`${n} refused to pay. You covered the ${money(dmg)} yourself.`}}}
+  else if(k===0){const used=Math.min(dep,dmg),back=dep-used,rest=dmg-used;c.money-=back+dmg;repair();t=`You used ${money(used)} of the deposit for the repairs and returned the other ${money(back)}.`+(rest>0?` The repairs ran over by ${money(rest)}, which you covered.`:"")}
+  else if(k===1){c.money-=dep+dmg;repair();add("karma",1);add("mood",1);t=`You returned the full ${money(dep)} deposit and paid ${money(dmg)} for repairs yourself. ${n} was grateful.`}
+  else{repair();if(ch(.5)){c.money-=dmg;add("karma",-2);t=`You kept the whole deposit. ${n} grumbled but let it go. You paid ${money(dmg)} for the repairs.`}
+   else{const back=Math.max(0,dep-dmg),f=fee(dep);c.money-=back+dmg+f;add("karma",-3);add("stress",4);t=`You kept the whole deposit. ${n} took you to court and won. You had to return ${money(back)}, plus ${money(f)} in legal fees, and pay ${money(dmg)} for the repairs.`}}}
+ else{
+  if(k===0||k===1){const claim=k===0?dmg:dmg+rent*3,win=ch(k===0?.5:.25);repair();c.money-=dmg;
+   if(win){c.money+=claim;add("mood",4);t=`You sued ${n} for ${money(claim)} and won. You kept the ${money(dep)} deposit too, and the repairs cost you ${money(dmg)}.`}
+   else{const f=fee(claim);c.money-=dep+f;add("mood",-4);add("stress",5);t=`You sued ${n} for ${money(claim)} and lost. You had to return the ${money(dep)} deposit, pay ${money(f)} in legal fees, and cover the ${money(dmg)} repairs.`}}
+  else if(k===2){const rest=dmg-dep;repair();c.money-=Math.max(dmg,dep);t=dep?(rest>0?`You kept the ${money(dep)} deposit toward the repairs and covered the remaining ${money(rest)}.`:`You kept ${money(dmg)} of the deposit for the repairs and returned the other ${money(-rest)}.`):`You paid ${money(dmg)} to fix the place yourself.`}
+  else{c.money-=dep+dmg;repair();add("karma",2);add("mood",-1);t=`You let it go. You returned the ${money(dep)} deposit and paid ${money(dmg)} for the repairs yourself.`}}
+ write(t,diff(before,c))}
 function tickRental(p){const c=C();const t=tenantOf(p);if(!t){if(p.cond!=null)p.cond=Math.min(100,p.cond+0);return}
  t.age++;t.yrs++;t.late=false;t.close=clamp(t.close+ri(-4,3));t.sat=clamp(t.sat+Math.round((tenTarget(p,t)-t.sat)/2)+ri(-5,5));
  const pet=lsGet(LS_PET,t.pet);
@@ -3403,7 +3443,50 @@ const TEN_EVENTS=[
  {t:"{n} left a note: the heating at {a} has been unreliable all winter.",c:[
   {t:"Replace the system",fx:{mr:-.8,cond:8,sat:10,value:1},r:"You replaced the heating system. {n} is thrilled."},
   {t:"Call someone to patch it",chance:.6,fx:{mr:-.2,sat:4},r:"A technician patched it. {n} is warm again.",failFx:{mr:-.3,sat:-6},failR:"The patch failed. You called someone a second time."},
-  {t:"Tell them to wear a sweater",fx:{sat:-14,close:-8},r:"You told {n} to wear a sweater. {n} is not a fan of yours."}]}];
+  {t:"Tell them to wear a sweater",fx:{sat:-14,close:-8},r:"You told {n} to wear a sweater. {n} is not a fan of yours."}]},
+ {t:"{n} invited you over for dinner at {a}.",c:[
+  {t:"Gladly accept",chance:.85,fx:{mood:4,close:8,sat:5},r:"You had a lovely dinner at {a} with {n}. {n} even sent you home with leftovers.",failFx:{mood:-3,close:2,sat:1},failR:"Dinner was awkward. {n} asked about the rent twice."},
+  {t:"Bring a bottle of wine",fx:{money:-40,mood:5,close:10,sat:6},r:"You brought wine and stayed late. {n} now thinks of you as more than a landlord."},
+  {t:"Politely decline",fx:{sat:-2},r:"You said you were busy. {n} understood."}]},
+ {t:"{n} is throwing a housewarming party at {a} and invited you.",c:[
+  {t:"Go and mingle",chance:.8,fx:{mood:5,close:6,sat:4},r:"You had a great time. {n}'s friends were a riot.",failFx:{mood:-4,stress:3,close:1},failR:"The party was loud and somebody spilled punch on you."},
+  {t:"Drop by briefly with a gift",fx:{money:-30,mood:2,close:4,sat:3},r:"You stopped in with a small gift. {n} was touched."},
+  {t:"Stay home",fx:{},r:"You stayed home. {n} didn't mind."}]},
+ {t:"{n} wants to repaint the walls at {a} a bolder color.",c:[
+  {t:"Allow it",chance:.8,fx:{cond:3,sat:5},r:"{n} picked a color that actually looks great.",failFx:{cond:-3,sat:1},failR:"The color was... a choice. You'll need to repaint later."},
+  {t:"Allow it if they repaint when they leave",fx:{sat:2,close:2},r:"{n} agreed to repaint before moving out."},
+  {t:"Refuse",fx:{sat:-4},r:"You said the walls stay as they are."}]},
+ {t:"{n} asks if they can adopt a dog.",c:[
+  {t:"Allow it for a pet deposit",chance:.75,fx:{mr:.5,sat:7,close:3},r:"You collected a pet deposit and {n} got a very happy dog.",failFx:{mr:.5,sat:2,cond:-4},failR:"You collected a pet deposit, but the dog chewed up the carpet."},
+  {t:"Allow it, no extra charge",fx:{sat:9,close:5,cond:-2},r:"{n} adopted the dog and could not stop thanking you."},
+  {t:"Refuse",fx:{sat:-7},r:"You said no pets. {n} wasn't happy."}]},
+ {t:"{n} asks for a rent reduction because money is tight.",c:[
+  {t:"Cut the rent by 10%",fx:{rentPct:-10,sat:9,close:5,karma:1},r:"You lowered the rent. {n} was relieved."},
+  {t:"Offer a payment plan",chance:.7,fx:{sat:4,close:2},r:"{n} accepted a payment plan and has kept up with it.",failFx:{sat:-4,mr:-.3},failR:"{n} fell behind on the plan, and you lost some rent."},
+  {t:"Refuse",fx:{sat:-9,close:-3},r:"You said the rent stays the same. {n} looked stressed."}]},
+ {t:"{n} just got engaged and asks if their fiancé can move into {a}.",c:[
+  {t:"Allow it, raise the rent 10%",fx:{rentPct:10,sat:2,close:2},r:"{n}'s fiancé moved in. The rent went up and neither of them minded."},
+  {t:"Allow it, same rent",fx:{sat:8,close:4},r:"You allowed it at the same rent. {n} was delighted."},
+  {t:"Refuse",fx:{sat:-8,close:-4},r:"You said only {n} is on the lease. {n} was upset."}]},
+ {t:"{n} had a baby and sends you a photo.",c:[
+  {t:"Send a gift",fx:{money:-100,close:8,sat:5,mood:3},r:"You sent a gift basket. {n} was so touched."},
+  {t:"Send your congratulations",fx:{close:3,sat:2},r:"You sent a warm message. {n} thanked you."},
+  {t:"Ignore it",fx:{sat:-2},r:"You didn't reply."}]},
+ {t:"A neighbor complained that {n} has been playing loud music at {a}.",c:[
+  {t:"Talk to {n} politely",chance:.8,fx:{sat:1,close:3},r:"{n} apologized and turned it down.",failFx:{sat:-3,close:-2},failR:"{n} brushed you off. The complaints may continue."},
+  {t:"Send a formal warning",fx:{sat:-5,close:-3},r:"You sent a written warning. {n} turned the music down, resentfully."},
+  {t:"Do nothing",fx:{cond:-1},r:"You did nothing. The neighbors are still unhappy."}]},
+ {t:"{n} offers to buy {a} from you.",c:[
+  {t:"Accept the offer (8% over value)",fx:{sell:1.08},r:"You sold {a} to {n} for 8% over its value. Congratulations."},
+  {t:"Counter for 20% over value",chance:.4,fx:{sell:1.2},r:"{n} accepted your counteroffer. You sold {a} at a nice profit.",failFx:{sat:-6,close:-3},failR:"{n} said that was too much and withdrew the offer."},
+  {t:"Decline",fx:{sat:-2},r:"You said {a} isn't for sale."}]},
+ {t:"A city inspector is visiting {a} next week.",c:[
+  {t:"Pay for a pre-inspection touch-up",chance:.9,fx:{mr:-.3,cond:4},r:"The place passed with flying colors.",failFx:{mr:-.3,money:-300},failR:"You paid for the touch-up and the inspector still found a small violation."},
+  {t:"Hope for the best",chance:.6,fx:{},r:"The inspector didn't find anything.",failFx:{money:-1500,cond:-2},failR:"The inspector found violations and fined you."}]},
+ {t:"{n} asks to extend the lease for three more years at the same rent.",c:[
+  {t:"Accept",fx:{term:3,sat:6,close:2},r:"You signed a three-year extension. {n} is staying put."},
+  {t:"Counter with a 5% raise",chance:.6,fx:{term:3,rentPct:5,sat:-2},r:"{n} agreed to a small raise and signed for three more years.",failFx:{sat:-6},failR:"{n} said the raise was too much and kept their current lease."},
+  {t:"Decline",fx:{sat:-5},r:"You said you'd rather keep your options open."}]}];
 function applyTenFx(fx,p,t,pd){const c=C();if(!fx)return;
  if(fx.owed&&pd&&pd.owed)c.money+=Math.round(pd.owed*fx.owed);
  if(fx.sat)t.sat=clamp(t.sat+fx.sat);if(fx.close)t.close=clamp(t.close+fx.close);
@@ -3480,7 +3563,9 @@ function resolveKid(pd,i){const c=C(),k=person(pd.cid),E=KID_EVENTS[pd.eid];if(!
  write(fill(r),diff(before,c))}
 function resolveTenant(pd,i){const c=C(),p=propOf(pd.ref),E=TEN_EVENTS[pd.eid],x=E&&E.c[i];if(!p||!p.tn||!x)return;const t=p.tn,fill=s=>s.replace(/\{n\}/g,t.first).replace(/\{a\}/g,p.addr);
  const worked=ch(x.chance??1),fx=worked?x.fx:(x.failFx||x.fx),before=clone(c);applyTenFx(fx,p,t,pd);
- write(fill(worked?x.r:(x.failR||x.r)),diff(before,c));if(fx&&fx.vacate)vacate(p,fx.vacate)}
+ write(fill(worked?x.r:(x.failR||x.r)),diff(before,c));
+ if(fx&&fx.sell){const eq=Math.round(p.value*fx.sell-p.mortgage),k=c.props.indexOf(p);if(k>=0){c.money+=eq;c.props.splice(k,1);write(`You netted ${money(eq)} after paying off the mortgage.`);return}}
+ if(fx&&fx.vacate)vacate(p,fx.vacate)}
 
 // ----- Casino tables: real blackjack, craps, roulette and slots. A session (cs) lives in ui.casino and is not saved. -----
 const CASINO_CHIPS=[10,100,1000,10000];

@@ -355,6 +355,14 @@ public struct Visa: Codable, Equatable {
     public var asked = false
 }
 
+/// A tenant who has just left: how they left the place and what is at stake.
+public struct MoveOut: Codable, Equatable {
+    public var lvl: String            // clean | minor | wrecked
+    public var dmg: Int, dep: Int, pre: Int, rent: Int
+    public var first: String, addr: String
+    public var items: [String]
+}
+
 public struct Pending: Codable, Equatable {
     public var kind: String            // event | trial | meet
     public var id: String? = nil
@@ -383,6 +391,8 @@ public struct Pending: Codable, Equatable {
     // meet
     public var type: String? = nil
     public var person: Person? = nil
+    // moveout
+    public var mo: MoveOut? = nil
 }
 
 // MARK: - Market (shop stock, regenerated every year)
@@ -419,6 +429,8 @@ public struct State: Codable, Equatable {
     public var nid = 1
     public var log: [LogYear] = []
     public var pending: Pending? = nil
+    /// Prompts waiting for the current one to be answered (for example two tenants leaving in one year).
+    public var pq: [Pending]? = nil
     /// A street fight in progress (nil when not fighting).
     public var fight: FightState? = nil
     public var rent: RentState? = nil

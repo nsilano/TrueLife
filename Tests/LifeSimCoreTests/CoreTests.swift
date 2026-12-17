@@ -1046,4 +1046,40 @@ final class CoreTests: XCTestCase {
         XCTAssertLessThan(g.c.home.value, hv); XCTAssertGreaterThan(g.c.props[0].value, pv)
         XCTAssertNotNil(g.c.home.trend)
     }
+
+    func testTenantMoveOutPrompts() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States"); g.c.age = 40; g.c.money = 1_000_000; g.s.pending = nil
+        func setup(_ sat: Int, _ dep: Int) -> Int {
+            g.s.pending = nil; g.s.pq = nil
+            var p = Home(type: "family"); p.value = 400_000; p.addr = "9 Test St"; p.name = "Cottage"; p.cond = 80; p.rented = true
+            var L = ListingForm(ref: "0"); L.rent = 2000
+            g.c.props = [p]; var t = g.mkTenant(p, L); t.sat = sat; t.depHeld = dep; t.crim = 0
+            g.c.props[0].tn = t; g.c.money = 1_000_000
+            return 0
+        }
+        // wrecked tenants get a lawsuit option, clean ones never do
+        var wrecked = 0, clean = 0
+        for _ in 0..<60 {
+            _ = setup(15, 2000); g.vacate(0, "evict")
+            if let pd = g.s.pending, pd.kind == "moveout", pd.mo?.lvl == "wrecked" { wrecked += 1; XCTAssertEqual(pd.choices.count, 4); XCTAssertTrue(pd.choices[0].text.hasPrefix("Sue")) }
+            _ = setup(95, 2000); g.vacate(0, "left")
+            if let pd = g.s.pending, pd.mo?.lvl == "clean" { clean += 1; XCTAssertEqual(pd.choices.count, 2); XCTAssertFalse(pd.choices.contains { $0.text.contains("Sue") }) }
+        }
+        XCTAssertGreaterThan(wrecked, 0); XCTAssertGreaterThan(clean, 0)
+        // returning a clean deposit costs exactly the deposit
+        var tried = 0
+        while tried < 100 {
+            tried += 1; _ = setup(95, 2000); g.vacate(0, "left")
+            if g.s.pending?.mo?.lvl == "clean" { let m = g.c.money; g.choose(0); XCTAssertEqual(g.c.money, m - 2000); break }
+        }
+        // the queue holds a second move-out
+        var p2 = g.c.props[0]; p2.addr = "10 Test St"; g.c.props.append(p2)
+        g.s.pending = nil; g.s.pq = nil
+        for k in 0..<2 { var t = g.mkTenant(g.c.props[k], ListingForm(ref: "\(k)")); t.sat = 90; g.c.props[k].tn = t; g.c.props[k].rented = true }
+        g.vacate(0, "left"); g.vacate(1, "left")
+        XCTAssertNotNil(g.s.pending); XCTAssertEqual(g.s.pq?.count, 1)
+        g.choose(0); XCTAssertNotNil(g.s.pending); g.choose(0); XCTAssertNil(g.s.pending)
+        XCTAssertGreaterThanOrEqual(g.T("TEN_EVENTS").array.count, 25)
+    }
 }

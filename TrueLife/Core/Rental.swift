@@ -70,15 +70,100 @@ extension Game {
         var L = ListingForm(ref: "\(i)"); L.rent = marketRent(p); L.loc = p.loc ?? "quiet"
         c.props[i].tn = mkTenant(p, L); c.props[i].rented = true
     }
+    // MARK: Moving out: perfect, a few things broken, or wrecked. You decide what happens to the deposit.
+    static let breaks: [(String, Double)] = [("a broken toilet", 0.003), ("a leaking sink", 0.0015), ("burst pipes", 0.005), ("a hole in the wall", 0.002), ("a cracked window", 0.001), ("stained carpet", 0.002), ("a broken oven", 0.0025), ("a smashed door", 0.002)]
+    func joinList(_ a: [String]) -> String { a.count < 2 ? a.joined() : a.dropLast().joined(separator: ", ") + " and " + a[a.count - 1] }
+    func moveOutLevel(_ t: Tenant, _ why: String) -> String {
+        let pWreck = max(0.02, min(0.6, 0.04 + Double(60 - t.sat) / 200 + Double(t.crim) * 0.06 + (why == "evict" ? 0.25 : 0) + (t.late ? 0.05 : 0)))
+        let x = rnd()
+        return x < pWreck ? "wrecked" : x < pWreck + (t.sat >= 70 ? 0.2 : 0.4) ? "minor" : "clean"
+    }
     func vacate(_ i: Int, _ why: String) {
         guard i < c.props.count, let t = c.props[i].tn else { return }
-        let p = c.props[i]; var extra = ""
-        if t.depHeld > 0 {
-            if t.sat >= 40 && (p.cond ?? 60) >= 30 && why != "evict" { c.money -= t.depHeld; extra = " You returned the \(Fmt.money(t.depHeld)) deposit." }
-            else { extra = " You kept the \(Fmt.money(t.depHeld)) deposit." }
+        let p = c.props[i], lvl = moveOutLevel(t, why), pre = p.cond ?? 60, dep = t.depHeld
+        var dmg = 0, items: [String] = []
+        if lvl == "wrecked" {
+            dmg = max(Pr.px(2000), jsRound(Double(p.value) * Double(ri(30, 90)) / 1000))
+            if let cd = p.cond { c.props[i].cond = max(5, cd - ri(30, 50)) }
+        } else if lvl == "minor" {
+            let k = ri(2, 3), pool = Array(Game.breaks.map { ($0, rnd()) }.sorted { $0.1 < $1.1 }.map { $0.0 }.prefix(k))
+            items = pool.map { $0.0 }; dmg = max(Pr.px(300), jsRound(Double(p.value) * pool.reduce(0) { $0 + $1.1 }))
+            if let cd = p.cond { c.props[i].cond = max(5, cd - ri(4, 10)) }
         }
+        let full = "\(t.p.first) \(t.p.last)", addr = p.addr ?? "the property", verb = why == "evict" ? "was evicted from" : "moved out of"
         c.props[i].tn = nil; c.props[i].rented = false
-        write("\(t.p.first) \(t.p.last) \(why == "evict" ? "was evicted from" : why == "left" ? "moved out of" : "is no longer renting") \(p.addr ?? "the property").\(extra)")
+        let head = "\(full) \(verb) \(addr)."
+        let text = lvl == "clean" ? "\(head)\n\nThe place is in perfect shape, exactly as you handed it over."
+            : lvl == "minor" ? "\(head)\n\nThey left a few things broken: \(joinList(items)). Repairs will cost about \(Fmt.money(dmg))."
+            : "\(head)\n\nThe place is wrecked and unlivable. The repairs will cost about \(Fmt.money(dmg))."
+        var rows = [["Security Deposit", dep > 0 ? Fmt.money(dep) : "None"]]; if dmg > 0 { rows.append(["Repair Cost", Fmt.money(dmg)]) }
+        var cs: [String] = []
+        let n = t.p.first
+        if lvl == "clean" { cs = dep > 0 ? ["Return the full deposit", "Keep the deposit anyway"] : ["Wish them well"] }
+        else if lvl == "minor" { cs = dep > 0 ? ["Charge the repairs to the deposit", "Return the full deposit and pay for repairs", "Keep the whole deposit"] : ["Pay for the repairs yourself", "Bill \(n) for the repairs"] }
+        else { cs = ["Sue for \(Fmt.money(dmg)) (repairs)", "Sue for \(Fmt.money(dmg + t.rent * 3)) (plus rent)", dep > 0 ? "Keep the deposit and cover the rest" : "Pay the repairs yourself", "Let it go and pay for the damages"] }
+        var pd = Pending(kind: "moveout", id: "moveout", title: "Tenant Moved Out", cat: "Landlord", text: text, choices: cs.enumerated().map { PChoice(id: $0.offset, text: $0.element, ok: true) })
+        pd.rows = rows; pd.who = full; pd.whoRel = "Tenant"
+        pd.mo = MoveOut(lvl: lvl, dmg: dmg, dep: dep, pre: pre, rent: t.rent, first: n, addr: addr, items: items)
+        if s.pending != nil { s.pq = (s.pq ?? []) + [pd] } else { s.pending = pd }
+    }
+    func resolveMoveOut(_ pd: Pending, _ k: Int) {
+        guard let m = pd.mo else { return }
+        let pi = c.props.firstIndex { $0.addr == m.addr }, n = m.first, dmg = m.dmg, dep = m.dep, rent = m.rent, before = c
+        func repair() { if let pi, let cd = c.props[pi].cond { c.props[pi].cond = max(cd, min(100, m.pre - ri(0, 4))) } }
+        func fee(_ x: Int) -> Int { max(Pr.px(500), jsRound(Double(x) * 0.12)) }
+        var t = ""
+        if m.lvl == "clean" {
+            if dep == 0 || k == 0 {
+                if dep > 0 { c.money -= dep; add("karma", 1) }
+                add("mood", 2)
+                t = dep > 0 ? "You returned the full \(Fmt.money(dep)) deposit. \(n) thanked you and left a nice review." : "You wished \(n) well."
+            } else {
+                let back = jsRound(Double(dep) * 1.5), f = fee(dep * 2); c.money -= back + f
+                add("karma", -3); add("mood", -5); add("stress", 5)
+                t = "You kept the deposit anyway, which is against the law. \(n) sued and won. You paid back the \(Fmt.money(dep)) deposit plus a penalty and \(Fmt.money(f)) in legal fees."
+            }
+        } else if m.lvl == "minor" {
+            if dep == 0 {
+                if k == 0 { c.money -= dmg; repair(); t = "You paid \(Fmt.money(dmg)) for the repairs yourself." }
+                else {
+                    repair()
+                    if ch(0.6) { t = "\(n) agreed to pay for the repairs, and you had them fixed. It cost you nothing in the end." }
+                    else { c.money -= dmg; add("stress", 2); t = "\(n) refused to pay. You covered the \(Fmt.money(dmg)) yourself." }
+                }
+            } else if k == 0 {
+                let used = min(dep, dmg), back = dep - used, rest = dmg - used
+                c.money -= back + dmg; repair()
+                t = "You used \(Fmt.money(used)) of the deposit for the repairs and returned the other \(Fmt.money(back))." + (rest > 0 ? " The repairs ran over by \(Fmt.money(rest)), which you covered." : "")
+            } else if k == 1 {
+                c.money -= dep + dmg; repair(); add("karma", 1); add("mood", 1)
+                t = "You returned the full \(Fmt.money(dep)) deposit and paid \(Fmt.money(dmg)) for repairs yourself. \(n) was grateful."
+            } else {
+                repair()
+                if ch(0.5) { c.money -= dmg; add("karma", -2); t = "You kept the whole deposit. \(n) grumbled but let it go. You paid \(Fmt.money(dmg)) for the repairs." }
+                else {
+                    let back = max(0, dep - dmg), f = fee(dep); c.money -= back + dmg + f; add("karma", -3); add("stress", 4)
+                    t = "You kept the whole deposit. \(n) took you to court and won. You had to return \(Fmt.money(back)), plus \(Fmt.money(f)) in legal fees, and pay \(Fmt.money(dmg)) for the repairs."
+                }
+            }
+        } else {
+            if k == 0 || k == 1 {
+                let claim = k == 0 ? dmg : dmg + rent * 3, win = ch(k == 0 ? 0.5 : 0.25)
+                repair(); c.money -= dmg
+                if win { c.money += claim; add("mood", 4); t = "You sued \(n) for \(Fmt.money(claim)) and won. You kept the \(Fmt.money(dep)) deposit too, and the repairs cost you \(Fmt.money(dmg))." }
+                else {
+                    let f = fee(claim); c.money -= dep + f; add("mood", -4); add("stress", 5)
+                    t = "You sued \(n) for \(Fmt.money(claim)) and lost. You had to return the \(Fmt.money(dep)) deposit, pay \(Fmt.money(f)) in legal fees, and cover the \(Fmt.money(dmg)) repairs."
+                }
+            } else if k == 2 {
+                let rest = dmg - dep; repair(); c.money -= max(dmg, dep)
+                t = dep > 0 ? (rest > 0 ? "You kept the \(Fmt.money(dep)) deposit toward the repairs and covered the remaining \(Fmt.money(rest))." : "You kept \(Fmt.money(dmg)) of the deposit for the repairs and returned the other \(Fmt.money(-rest)).") : "You paid \(Fmt.money(dmg)) to fix the place yourself."
+            } else {
+                c.money -= dep + dmg; repair(); add("karma", 2); add("mood", -1)
+                t = "You let it go. You returned the \(Fmt.money(dep)) deposit and paid \(Fmt.money(dmg)) for the repairs yourself."
+            }
+        }
+        write(t, diff(before, c))
     }
     func tickRental(_ i: Int) {
         ensureTenant(i)
@@ -316,6 +401,11 @@ extension Game {
         applyTenFx(fx, i, owed: pd.owed ?? 0)
         let raw = worked ? x["r"].string : (x["failR"].isNull ? x["r"].string : x["failR"].string)
         write(raw.replacingOccurrences(of: "{n}", with: t.p.first).replacingOccurrences(of: "{him}", with: t.p.g == "male" ? "him" : "her").replacingOccurrences(of: "{a}", with: c.props[i].addr ?? "the property"), diff(before, c))
+        if let v = fx["sell"].doubleOpt {
+            let eq = jsRound(Double(c.props[i].value) * v) - c.props[i].mortgage
+            c.money += eq; c.props.remove(at: i)
+            write("You netted \(Fmt.money(eq)) after paying off the mortgage."); return
+        }
         if let v = fx["vacate"].stringOpt { vacate(i, v) }
     }
 }

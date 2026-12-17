@@ -161,6 +161,10 @@ extension Game {
 
     /// Answer the open popup.
     public func choose(_ i: Int) {
+        choose0(i)
+        if s.pending == nil, var q = s.pq, !q.isEmpty { s.pending = q.removeFirst(); s.pq = q.isEmpty ? nil : q }
+    }
+    func choose0(_ i: Int) {
         guard let p = s.pending else { return }
         s.pending = nil
         if p.kind == "visa" { resolveVisa(p, i); return }
@@ -179,6 +183,7 @@ extension Game {
         }
         if p.kind == "party" { resolveParty(p, i); return }
         if p.kind == "tenant" { resolveTenant(p, i); return }
+        if p.kind == "moveout" { resolveMoveOut(p, i); return }
         if p.kind == "cargift" { resolveCarGift(p, i); return }
         if p.kind == "kid" { resolveKid(p, i); return }
         if p.kind == "trial" { resolveTrial(p, i); return }
