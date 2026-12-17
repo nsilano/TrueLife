@@ -1031,4 +1031,19 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(r.ok); XCTAssertEqual(g.c.home.addr, "2 Castle Ct")
         XCTAssertEqual(g.c.props.count, 1); XCTAssertEqual(g.c.props[0].addr, "1 Old Rd"); XCTAssertEqual(g.c.props[0].rented, false)
     }
+
+    func testPropertyValueFollowsUpkeep() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States"); g.c.age = 40; g.c.money = 100_000_000; g.s.pending = nil; g.c.job = nil
+        var kept = Home(type: "family"); kept.value = 300_000; kept.cond = 95; kept.rented = false; kept.addr = "2 Rd"; kept.name = "Cottage"
+        var worn = kept; worn.cond = 15; worn.addr = "1 Old Rd"
+        g.c.home = worn; g.c.props = [kept]
+        var a = Home(type: "family"); a.value = 100_000; a.cond = 95
+        var b = a; b.cond = 20
+        XCTAssertGreaterThan(g.appreciate(&a, 0), 0.04); XCTAssertLessThan(g.appreciate(&b, 0), 0.0)
+        let hv = g.c.home.value, pv = g.c.props[0].value
+        g.yMoney()
+        XCTAssertLessThan(g.c.home.value, hv); XCTAssertGreaterThan(g.c.props[0].value, pv)
+        XCTAssertNotNil(g.c.home.trend)
+    }
 }

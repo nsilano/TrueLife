@@ -134,6 +134,8 @@ public struct Home: Codable, Equatable {
     public var tn: Tenant? = nil
     public var loc: String? = nil
     public var maint: Int? = nil
+    /// Last year's change in value, in percent.
+    public var trend: Double? = nil
     public var listYr: Int? = nil
     public var listN: Int? = nil
     public static func simple(_ type: String) -> Home { Home(type: type) }

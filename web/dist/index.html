@@ -1631,9 +1631,10 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  const home=homeInfo();
  if(home.kind==="rent")exp.push(["Rent",home.rent*(ppl("spouse").length||ppl("partner").some(p=>p.liveIn)?.5:1)]);
  if(home.kind==="own"){if(c.home.mortgage>0){const pay=Math.min(c.home.pay,Math.round(c.home.mortgage*1.06));exp.push(["Mortgage",pay]);c.home.mortgage=Math.max(0,Math.round(c.home.mortgage*1.06-pay))}exp.push(["Home upkeep",c.home.cond!=null?upkeepOf(c.home):Math.round(c.home.value*.01)])}
+ const hmkt=(rnd()-.5)*.05;// the housing market: booms and busts that hit every property alike
  for(const p of c.props){if(p.mortgage>0){const pay=Math.min(p.pay,Math.round(p.mortgage*1.06));exp.push(["Mortgage: "+p.name,pay]);p.mortgage=Math.max(0,Math.round(p.mortgage*1.06-pay))}
   exp.push(["Upkeep: "+p.name,upkeepOf(p)]);exp.push(["Property tax: "+p.name,Math.round(p.value*CI().ptax)]);
-  p.cond=Math.max(5,p.cond-ri(1,5));p.value=Math.round(p.value*(1.025+(p.cond-60)/4000+(rnd()-.5)*.08))}
+  p.cond=Math.max(5,p.cond-ri(1,5));appreciate(p,hmkt)}
  for(const g of c.garage){exp.push(["Upkeep: "+g.name,Math.round(g.value*g.up+g.fix)]);g.value=Math.round(g.value*(1-g.dep));g.cond=Math.max(5,g.cond-ri(2,6))}
  if(!c.prison&&home.kind==="none"&&a>=18)exp.push(["Food",px(1200)]);
  else if(!c.prison&&home.kind!=="parents"&&a>=18)exp.push(["Food",DIETS[c.habits.diet].food]);
@@ -1661,7 +1662,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  if(tuition&&c.money<0){const b=Math.min(-c.money,tuition);c.loan+=b;c.money+=b;write(`You took out a ${money(b)} student loan to cover tuition.`)}
  // Investments
  let ret=0;if(c.invest>0){const r=.07+(rnd()+rnd()+rnd()-1.5)*.28;ret=Math.round(c.invest*r);c.invest=Math.max(0,c.invest+ret)}
- if(c.home.value){c.home.value=Math.round(c.home.value*(1.03+(c.home.cond!=null?(c.home.cond-60)/4000:0)+(rnd()-.5)*.1));if(c.home.cond!=null)c.home.cond=Math.max(5,c.home.cond-ri(1,4))}
+ if(c.home.value){if(c.home.cond!=null)c.home.cond=Math.max(5,c.home.cond-ri(1,4));appreciate(c.home,hmkt)}
  c.finance={inc,exp,ret,gross,spent};
  if(gross||spent){const top=exp.slice().sort((x,y)=>y[1]-x[1]).slice(0,3).map(x=>x[0]+" "+money(x[1]));
   const src=inc.map(x=>x[0]+" "+money(x[1])).join(", ");
@@ -1677,6 +1678,9 @@ function bankrupt(){const c=C();if(c.age<18||c.money>=0)return;
  if(homeInfo().kind==="own"){c.money+=homeEquity();c.home={type:canGoHome()?"parents":"studio",value:0,mortgage:0,pay:0}}
  if(c.money<0){c.money=0;c.bankrupt=(c.bankrupt||0)+1;add("mood",-10);c.stress=clamp(c.stress+15);write("Buried in debt, you declared bankruptcy. Your debts were wiped out, along with your credit.",MINUS+"10 Mood · Assets sold")}}
 
+/** Yearly value change: about 3% a year, plus or minus the housing market. A well-kept place gains more; a neglected one slides. */
+function appreciate(p,mkt){const cd=p.cond!=null?p.cond:60,g=.03+(cd-60)/1000+(cd<40?(cd-40)/500:0)+(mkt||0)+(rnd()-.5)*.05;
+ p.value=Math.max(1,Math.round(p.value*(1+g)));p.trend=Math.round(g*1000)/10;return g}
 function yHome(){const c=C(),a=c.age,home=homeInfo();
  if(c.prison)return;
  // Kids live with family; if parents are gone they stay with relatives.
@@ -4632,7 +4636,7 @@ function propertyScreen(ref){const c=C(),p=propOf(ref);if(!p)return{title:"Prope
  return{title:(p.name||homeName()).replace(/\b\w/g,m=>m.toUpperCase()),html:h}}
 function propinfoScreen(ref){const p=propOf(ref);if(!p)return{title:"Property",html:""};
  return{title:"Details",html:card(p.addr||homeName(),il("Type",p.name||homeName())+(ref==="home"?il("City",C().city):"")+(p.beds?il("Size",`${p.beds}bd/${p.baths}ba`):"")+il("Value",money(p.value))+il("Mortgage",money(p.mortgage))+il("Equity",money(Math.round(p.value-p.mortgage)),"var(--green)")
-  +il("Upkeep",money(upkeepOf({value:p.value,cond:p.cond??60}))+"/yr")+(p.cond!=null?statRow("Condition",p.cond):"")+(p.tn?il("Tenant",nameOf(p.tn))+il("Rent",money(p.tn.rent)+"/mo"):p.tenant?il("Tenant",p.tenant):"")+(p.cond!=null?il("Monthly expenses",money(propMonthly(p))):"")+(ref!=="home"&&!p.tn?il("Market rent",money(marketRent(p))+"/mo"):"")+il("Amenities",String((p.amen||[]).length)+" of "+propCap(p)))}}
+  +il("Upkeep",money(upkeepOf({value:p.value,cond:p.cond??60}))+"/yr")+(p.cond!=null?statRow("Condition",p.cond):"")+(p.tn?il("Tenant",nameOf(p.tn))+il("Rent",money(p.tn.rent)+"/mo"):p.tenant?il("Tenant",p.tenant):"")+(p.trend!=null?il("Value last year",(p.trend>=0?"+":"")+p.trend+"%",p.trend>=0?"var(--green)":"var(--coral)"):"")+(p.cond!=null&&p.cond<40?il("Warning","Neglect is lowering its value","var(--coral)"):"")+(p.cond!=null?il("Monthly expenses",money(propMonthly(p))):"")+(ref!=="home"&&!p.tn?il("Market rent",money(marketRent(p))+"/mo"):"")+il("Amenities",String((p.amen||[]).length)+" of "+propCap(p)))}}
 function amenitiesScreen(ref){const p=propOf(ref);if(!p)return{title:"Amenities",html:""};
  return{title:"Amenities",html:(p.amen||[]).map(id=>{const a=AMEN.find(x=>x.id===id),used=p.used&&p.used[id]===C().age;return li({a:"useamen",x:ref+"|"+id,icon:"star",title:a.name,sub:used?"Enjoyed this year":"Enjoy it",tag:used?null:energyTag(5),off:used})}).join("")||card(null,`<div class="muted">No amenities yet. Try Upgrade.</div>`)}}
 function giftpropScreen(ref){const p=propOf(ref);if(!p)return{title:"Gift",html:""};const L=alive().filter(q=>q.rel!=="pet"&&q.age>=18);

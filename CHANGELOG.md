@@ -4,6 +4,11 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Pets: six places to get one, listings, and a Pets section in Relationships (web + Swift)
 
+### Changed (property values follow upkeep)
+- Homes and rental properties now gain or lose value every year like a real housing market: about 3% a year, plus or minus a market swing that hits every property alike. A well-kept place (high condition) gains more, around 5 to 7%. A neglected one (below about 40 condition) slides, down to roughly minus 5% or worse. Condition drops a little each year, so maintenance and renovation are what keep the value growing.
+- The property Details page shows "Value last year" (green or red) and a warning when neglect is lowering the value. Web and Swift (`appreciate`).
+- Tests: `web/test/homevalue.js`, Swift `testPropertyValueFollowsUpkeep`.
+
 ### Changed (properties: choose where you live)
 - New "Make This My Home" on any other property you own. It asks first, then moves you in. Your old home (if you owned it) goes back to being a property you can rent out whole, any tenant in the new home has to move out, and a rental or family home is given up. Web (`liveHere`, `propAsk("live")`) and Swift (`liveHere`).
 - Web: the "Where you live" stat card no longer sits in the middle of the Properties list when you own your home. The same details are on the home's own Details page (with the city added). Renters and people living with family still see the card.

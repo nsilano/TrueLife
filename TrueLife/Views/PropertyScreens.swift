@@ -56,7 +56,7 @@ struct PropInfoScreen: View {
         let g = store.game
         Page(title: "Details") {
             if let p = g.propOf(ref) {
-                Note("\(p.addr ?? g.homeName)\nType: \(p.name ?? g.homeName)\(p.beds.map { "\nSize: \($0)bd/\(p.baths ?? 1)ba" } ?? "")\nValue: \(Fmt.money(p.value)) · Mortgage: \(Fmt.money(p.mortgage)) · Equity: \(Fmt.money(p.value - p.mortgage))\nUpkeep: \(Fmt.money(g.upkeepOf(p)))/yr\(p.cond.map { "\nCondition: \(condText($0))" } ?? "")\(p.tenant.map { "\nTenant: \($0)" } ?? "")\nAmenities: \((p.amen ?? []).count) of \(g.propCap(p))")
+                Note("\(p.addr ?? g.homeName)\nType: \(p.name ?? g.homeName)\(p.beds.map { "\nSize: \($0)bd/\(p.baths ?? 1)ba" } ?? "")\nValue: \(Fmt.money(p.value)) · Mortgage: \(Fmt.money(p.mortgage)) · Equity: \(Fmt.money(p.value - p.mortgage))\nUpkeep: \(Fmt.money(g.upkeepOf(p)))/yr\(p.trend.map { "\nValue last year: \($0 >= 0 ? "+" : "")\($0)%" } ?? "")\((p.cond ?? 60) < 40 ? "\nNeglect is lowering its value" : "")\(p.cond.map { "\nCondition: \(condText($0))" } ?? "")\(p.tenant.map { "\nTenant: \($0)" } ?? "")\nAmenities: \((p.amen ?? []).count) of \(g.propCap(p))")
             }
         }
     }

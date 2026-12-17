@@ -261,6 +261,14 @@ extension Game {
     }
 
     // MARK: Money
+    /// Yearly value change: about 3% a year, plus or minus the housing market. A well-kept place gains more; a neglected one slides.
+    @discardableResult
+    func appreciate(_ p: inout Home, _ mkt: Double) -> Double {
+        let cd = Double(p.cond ?? 60)
+        let g = 0.03 + (cd - 60) / 1000 + (cd < 40 ? (cd - 40) / 500 : 0) + mkt + (rnd() - 0.5) * 0.05
+        p.value = max(1, jsRound(Double(p.value) * (1 + g))); p.trend = (g * 1000).rounded() / 10
+        return g
+    }
     func yMoney() {
         let a = c.age
         var inc: [FinRow] = [], exp: [FinRow] = []
@@ -301,6 +309,7 @@ extension Game {
             }
             exp.append(FinRow(name: "Home upkeep", amount: c.home.cond != nil ? upkeepOf(c.home) : jsRound(Double(c.home.value) * 0.01)))
         }
+        let hmkt = (rnd() - 0.5) * 0.05   // the housing market: booms and busts that hit every property alike
         for i in c.props.indices {
             let p = c.props[i], nm = p.name ?? "property"
             if p.mortgage > 0 {
@@ -311,7 +320,7 @@ extension Game {
             exp.append(FinRow(name: "Upkeep: " + nm, amount: upkeepOf(p)))
             exp.append(FinRow(name: "Property tax: " + nm, amount: jsRound(Double(p.value) * ci["ptax"].double)))
             c.props[i].cond = max(5, (p.cond ?? 60) - ri(1, 5))
-            c.props[i].value = jsRound(Double(p.value) * (1.025 + Double((c.props[i].cond ?? 60) - 60) / 4000 + (rnd() - 0.5) * 0.08))
+            appreciate(&c.props[i], hmkt)
         }
         for i in c.garage.indices {
             let g = c.garage[i]
@@ -373,9 +382,8 @@ extension Game {
             ret = jsRound(Double(c.invest) * r); c.invest = max(0, c.invest + ret)
         }
         if c.home.value > 0 {
-            let adj = c.home.cond != nil ? Double(c.home.cond! - 60) / 4000 : 0
-            c.home.value = jsRound(Double(c.home.value) * (1.03 + adj + (rnd() - 0.5) * 0.1))
             if c.home.cond != nil { c.home.cond = max(5, c.home.cond! - ri(1, 4)) }
+            appreciate(&c.home, hmkt)
         }
         c.finance = Finance(inc: inc, exp: exp, ret: ret, gross: gross, spent: spent)
         if gross > 0 || spent > 0 {
