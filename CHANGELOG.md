@@ -4,6 +4,9 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Pets: six places to get one, listings, and a Pets section in Relationships (web + Swift)
 
+### Fixed (popup meter labels)
+- Long meter labels in popups (for example two double-barreled doctor names) wrap onto a second line instead of running into the bar.
+
 ### Changed (relationships: person options)
 - The option list for a family member, friend or partner now follows the BitLife reference screenshots, in original wording: Ask for Money, Compliment, Conversation, Doctor, Deal, Gift, Give Money, Insult, Movie Theater, Spend Time (plus Move In, Propose, Have a Baby and Break Up where they apply). "Argue" became "Insult". Recruit and Spy are left out on purpose (no cult or spy expansion yet).
 - Compliment, Conversation and Insult show a result popup with a meter (Their Appreciation / Agreement). Compliment and Conversation are once a year per person.
