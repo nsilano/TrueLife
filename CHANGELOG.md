@@ -2,7 +2,10 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – Country name next to the character (web + Swift)
+## [Unreleased] – College graduation prompt (web + Swift)
+- **Finishing any school program now pops up a graduation prompt** that names your school and the degree you earned (e.g. "You graduated from Test U and earned a bachelor's degree in Business!"). Choices: Study even more (opens Education), Start job hunting (opens Jobs), Take some time off. Works for every program (associate, master's, medical, trade, etc.). Not shown in prison. Web `finishProgram()` and Swift `finishProgram()`; test in `test/grad.js` and `testCollegeGraduationPromptsWithDegree`.
+
+## v39 – Country name next to the character (web + Swift)
 - The header now shows the country the character lives in (it already had the flag) on the line under the name: "🇸🇪 Name / Sweden · Age 30 · Job". It follows relocation.
 
 ## v38 – Choose which child to adopt; Fighter moved behind Special Careers (web + Swift)

@@ -317,6 +317,7 @@ function finishProgram(){const c=C(),e=c.ed,P=PROGRAMS[e.program||"university"];
  e.degrees.push({id:P.degree,name:P.degName,field,level:P.level});e.degree=field;e.stage="finished";e.program=null;
  add("mood",10);c.glow+=5;
  write(`You graduated from ${e.school||"school"} with ${DEG_TEXT[P.degree]}${["associate","bachelor","master"].includes(P.degree)?" in "+field:""}!`,"+10 Mood");
+ if(!c.prison)S.pending={kind:"grad",id:"gradc",title:"You Graduated!",cat:"School",text:`You graduated from ${e.school||"school"} and earned ${DEG_TEXT[P.degree]}${["associate","bachelor","master"].includes(P.degree)?" in "+field:""}! What's next for you?`,choices:[{i:0,text:"Study even more",ok:true},{i:1,text:"Start job hunting",ok:true},{i:2,text:"Take some time off",ok:true}]};
  if(P.degree==="jd")write("To practice law you still need to pass the bar exam. You'll find it under Licenses in Activities.");
  if(P.degree==="md")write("Next step: a residency at a hospital. Look under Medical jobs.");
  if(P.degree==="rn")write("You can now work as a nurse.")}
@@ -589,7 +590,7 @@ function present(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf
  S.pending={kind:"event",id:e.id,title:e.title||"Something happened",cat:e.cat||"Life",text:render(e.text,b.words,true),choices:e.choices.map((x,i)=>({i,text:render(x.text,b.words),ok:meets(x.requires)})),ids:b.ids,words:b.words}}
 function choose(i){const p=S.pending;if(!p)return;S.pending=null;
  if(p.kind==="drive"){if(i===1)write("You put off the driving test for now. You can take it any time from Licenses.");return}
- if(p.kind==="grad"){write(["You decided to go to college.","You decided to join the workforce and start earning.","You decided to join the military.","You decided to take some time off and figure things out."][i]||"You took a breath.");if(i===3)add("mood",3);return}
+ if(p.kind==="grad"){if(p.id==="gradc"){write(["You decided to keep studying.","You started looking for a job in your field.","You decided to take some time off and enjoy it."][i]||"You took a breath.");if(i===2)add("mood",3);return}write(["You decided to go to college.","You decided to join the workforce and start earning.","You decided to join the military.","You decided to take some time off and figure things out."][i]||"You took a breath.");if(i===3)add("mood",3);return}
  if(p.kind==="party")return resolveParty(p,i);
  if(p.kind==="trial")return resolveTrial(p,i);
  if(p.kind==="meet")return resolveMeet(p,i);

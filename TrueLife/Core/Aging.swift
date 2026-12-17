@@ -88,7 +88,13 @@ extension Game {
         c.ed.degrees.append(Degree(id: deg, name: P["degName"].string, field: field, level: P["level"].int))
         c.ed.degree = field; c.ed.stage = "finished"; c.ed.program = nil
         add("mood", 10); c.glow += 5
-        write("You graduated from \(c.ed.school ?? "school") with \(degText(deg))\(["associate", "bachelor", "master"].contains(deg) ? " in " + field : "")!", "+10 Mood")
+        let degLine = "\(degText(deg))\(["associate", "bachelor", "master"].contains(deg) ? " in " + field : "")"
+        write("You graduated from \(c.ed.school ?? "school") with \(degLine)!", "+10 Mood")
+        if c.prison == nil {
+            s.pending = Pending(kind: "grad", id: "gradc", title: "You Graduated!", cat: "School",
+                text: "You graduated from \(c.ed.school ?? "school") and earned \(degLine)! What's next for you?",
+                choices: [PChoice(id: 0, text: "Study even more"), PChoice(id: 1, text: "Start job hunting"), PChoice(id: 2, text: "Take some time off")])
+        }
         if deg == "jd" { write("To practice law you still need to pass the bar exam. You'll find it under Licenses in Activities.") }
         if deg == "md" { write("Next step: a residency at a hospital. Look under Medical jobs.") }
         if deg == "rn" { write("You can now work as a nurse.") }

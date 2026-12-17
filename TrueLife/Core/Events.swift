@@ -165,6 +165,12 @@ extension Game {
         s.pending = nil
         if p.kind == "drive" { if i == 1 { write("You put off the driving test for now. You can take it any time from Licenses.") }; return }
         if p.kind == "grad" {
+            if p.id == "gradc" {
+                let t = ["You decided to keep studying.", "You started looking for a job in your field.", "You decided to take some time off and enjoy it."]
+                write(i >= 0 && i < t.count ? t[i] : "You took a breath.")
+                if i == 2 { add("mood", 3) }
+                return
+            }
             let t = ["You decided to go to college.", "You decided to join the workforce and start earning.", "You decided to join the military.", "You decided to take some time off and figure things out."]
             write(i >= 0 && i < t.count ? t[i] : "You took a breath.")
             if i == 3 { add("mood", 3) }

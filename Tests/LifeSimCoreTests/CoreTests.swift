@@ -268,7 +268,7 @@ final class CoreTests: XCTestCase {
         XCTAssertGreaterThan(k.loan ?? 0, 0); XCTAssertEqual(g.carAge(k), L.age); XCTAssertNotNil(k.body)
         XCTAssertFalse(g.driveCar().m.isEmpty); XCTAssertFalse(g.maintainCar().m.isEmpty)
         XCTAssertTrue(g.payOffCar().ok); XCTAssertEqual(g.c.car?.loan, 0)
-        let kin = g.c.people.first { $0.age >= 16 && $0.rel != "pet" }
+        let kin = g.c.people.first { $0.alive && $0.age >= 16 && $0.rel != "pet" }
         if let kin { XCTAssertTrue(g.giftCar(kin.id).ok); XCTAssertNil(g.c.car) }
         g.c.car = nil
         _ = g.buyListing("car_lo2", g.stock("car_lo2")[0].id, mortgage: false)
@@ -667,5 +667,19 @@ final class CoreTests: XCTestCase {
             got = g.c.people.first { $0.rel == "child" && $0.first == pick.first && $0.age == pick.age }
         }
         XCTAssertNotNil(got, "the chosen child should join the family")
+    }
+
+    func testCollegeGraduationPromptsWithDegree() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        g.c.age = 21; g.c.ed.diploma = true; g.c.ed.stage = "college"; g.c.ed.program = "university"; g.c.ed.school = "Test U"; g.c.ed.major = "Business"
+        g.c.ed.years = 4; g.c.ed.year = 3; g.c.ed.grades = 80; g.s.pending = nil
+        g.finishProgram()
+        let p = try XCTUnwrap(g.s.pending)
+        XCTAssertEqual(p.id, "gradc")
+        XCTAssertTrue(p.text.contains("Business"))
+        XCTAssertEqual(p.choices.count, 3)
+        g.choose(1)
+        XCTAssertNil(g.s.pending)
     }
 }

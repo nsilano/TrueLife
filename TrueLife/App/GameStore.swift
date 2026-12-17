@@ -130,11 +130,11 @@ final class GameStore {
     func choose(_ i: Int) {
         let before = game.s.log.last?.e.count ?? 0, beforeAge = game.s.log.count
         let wasDrive = game.s.pending?.kind == "drive"
-        let wasGrad = game.s.pending?.kind == "grad"
+        let wasGrad = game.s.pending?.kind == "grad", gradC = game.s.pending?.id == "gradc"
         game.choose(i)
         if wasGrad {
             modal = nil
-            navRequest = [Route.programs, Route.sector("board"), Route.military][safe: i]
+            navRequest = (gradC ? [Route.programs, Route.sector("board")] : [Route.programs, Route.sector("board"), Route.military])[safe: i]
             changed(); return
         }
         if game.s.fight != nil { modal = nil; changed(); return }
