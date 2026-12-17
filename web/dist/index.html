@@ -3654,7 +3654,8 @@ function modalBars(m){let h="";
  if(m.money)h+=`<div class="mmoney ${m.money>0?"up":"dn"}">${signedMoney(m.money)}</div>`;return h}
 // Popups never have a website-style X: the close button turns into a "Never mind" option at the bottom.
 function renderModal(){renderModal0();const m=$("mdl"),x=m&&m.querySelector(".pclose");if(!x)return;
- const act=x.getAttribute("data-a"),label=act==="caleave"||act==="raceclose"?"Leave":act==="finclose"?"Close":"Never mind";x.remove();
+ const act=x.getAttribute("data-a");if(act==="finclose")return;//Finances keeps its X
+ const _a=act,label=act==="caleave"||act==="raceclose"?"Leave":"Never mind";x.remove();
  let o=m.querySelector(".opts");if(!o){o=document.createElement("div");o.className="opts";m.appendChild(o)}
  const b=document.createElement("button");b.className="opt nm";b.setAttribute("data-a",act);b.textContent=label;o.appendChild(b)}
 function renderModal0(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null,b=!m&&!p?ui.buy:null,pr=!m&&!p&&!b?ui.pro:null,ex=!m&&!p&&!b&&!pr?ui.exam:null,up=!m&&!p&&!b&&!pr&&!ex?ui.upg:null,ca=!m&&!p&&!b&&!pr&&!ex&&!up?ui.casino:null,ln=!m&&!p&&!b&&!pr&&!ex&&!up&&!ca?ui.loan:null,rc=!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln?ui.race:null;

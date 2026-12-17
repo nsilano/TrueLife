@@ -18,7 +18,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 - The old flat "adopt a dog/cat/rabbit…" list is gone.
 
 ### Changed (no X on prompts)
-- Popups no longer have a website-style X. Every prompt that used one (pet listing, finances, relocate, emigrate, travel, property listing, home improvement, proposal, loan, license exam, buy prompts) now has a **Never mind** button at the bottom instead (**Close** on the info-only Finances popup, **Leave** at the casino table and race track). Forced prompts (teen pay prompt, events) still have no way out except their choices. Web: `renderModal` swaps the X for a button; Swift: `PopupBox` shows it from the `popupClose` environment value.
+- Popups no longer have a website-style X. Every prompt that used one (pet listing, finances, relocate, emigrate, travel, property listing, home improvement, proposal, loan, license exam, buy prompts) now has a **Never mind** button at the bottom instead (the info-only Finances popup keeps its X, **Leave** at the casino table and race track). Forced prompts (teen pay prompt, events) still have no way out except their choices. Web: `renderModal` swaps the X for a button; Swift: `PopupBox` shows it from the `popupClose` environment value.
 
 ### Fixed (prompt meters)
 - Meter bars in prompts (pet listings, Real Estate Portfolio, tenant applicant and background check) now line up like BitLife: labels share one right-aligned width so every bar starts at the same spot, spacing between bars is tighter, and the stray white outline boxes are gone (a horse-race style was leaking onto them). Swift gets a shared `PopupMeters` view used by the buy and result popups.
