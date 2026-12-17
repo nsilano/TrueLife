@@ -4,6 +4,12 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Pets: six places to get one, listings, and a Pets section in Relationships (web + Swift)
 
+### Changed (relationships: person options)
+- The option list for a family member, friend or partner now follows the BitLife reference screenshots, in original wording: Ask for Money, Compliment, Conversation, Doctor, Deal, Gift, Give Money, Insult, Movie Theater, Spend Time (plus Move In, Propose, Have a Baby and Break Up where they apply). "Argue" became "Insult". Recruit and Spy are left out on purpose (no cult or spy expansion yet).
+- Compliment, Conversation and Insult show a result popup with a meter (Their Appreciation / Agreement). Compliment and Conversation are once a year per person.
+- New prompts, each with the person's name and relationship in the header and a "Never mind" button: Gift (dropdown of gifts with prices), Give Money (slider), Deal (dropdown of items to sell, they may decline), Doctor (two local doctors with reputation bars and a fee), Movie Theater (a random original film and genre, tickets for two). Unlocks by age: Movie 13+, Doctor, Deal and Give Money 18+. Kids still just make a card.
+- Web and Swift (`PersonPrompts.swift`, `BuyPopup` form fields). Tests: `web/test/person.js`, `web/test/person_shot.js`, Swift `testPersonPrompts`.
+
 ### Fixed (pregnancy, unlicensed car buying)
 - Surrogates, IVF, clinic treatment and "Have a Baby" with a partner no longer deliver instantly. The baby is due in about nine months and arrives at your next birthday (`c.preg`, `yBirth`). You can't start another attempt while one is under way. Web and Swift.
 - Buying a car without a driver's license works again. The license caution is now a separate non-blocking `warn` line (yellow) in the purchase popup; `note` still blocks for real reasons. Web and Swift.

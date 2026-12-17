@@ -2144,9 +2144,10 @@ function mkPartner(g){const c=C(),gg=g||(ch(.5)?"male":"female");const lo=c.age<
  const p=mkPerson("partner",gg,ri(lo,Math.max(lo,hi)),null,ri(50,75));if(p.age>=18)p.income=ri(1,10)<=2?0:Math.round(ri(18,95)*1000*CI().inc);return p}
 function personActions(p){const c=C();if(!p.alive)return[];
  if(p.rel==="pet")return["play","vet"];
- if(c.prison)return p.rel==="friend"?["spend"]:["spend","argue"];
- const l=["spend","talk","gift","argue"];
+ if(c.prison)return p.rel==="friend"?["spend"]:["spend","insult"];
+ const l=[];
  if(c.age>=3&&p.age>=10)l.push("ask");
+ l.push("compliment","talk");if(c.age>=18)l.push("doctor","deal");l.push("gift");if(c.age>=18)l.push("givemoney");l.push("insult");if(c.age>=13)l.push("movie");l.push("spend");
  if(p.rel==="partner"&&c.age>=18&&!p.liveIn&&homeInfo().kind!=="parents"&&homeInfo().kind!=="none")l.push("movein");
  if(p.rel==="partner"&&c.age>=CI().marry)l.push("propose");
  if(isRomantic(p.rel)&&c.age>=18&&c.age<=50&&p.age>=18)l.push("baby");if(isRomantic(p.rel))l.push("breakup");return l}
@@ -2184,7 +2185,48 @@ function proposeTo(id,ringI,venueId){const c=C(),p=person(id),V=VENUES.find(v=>v
   add("mood",-10);const leave=.25+(V.mod<-.1?.3:0)+(bad?.15:0);
   if(ch(leave)){c.people=c.people.filter(x=>x.id!==id);return R(V.no.replace(/\{n\}/g,n)+notes+` ${n} ended things.`)}
   closer(id,V.mod<0?-22:-12);return R(V.no.replace(/\{n\}/g,n)+notes)})}
-const PA={spend:["Spend Time","Grow closer","cup"],talk:["Have a Deep Talk","Free, once a year","chat"],gift:[`Give a Gift (${money(px(100))})`,"A sure way to their heart","gift"],argue:["Argue","Hurts your bond","bolt"],ask:["Ask for Money","Once a year","coin"],movein:["Move In Together","Split the rent","home"],propose:["Propose","Better odds when you're close","ring"],baby:["Have a Baby","Once a year","baby"],breakup:["Break Up",null,"heartx"],play:["Play Together","Both of you get happier","paw"],vet:["Take to the Vet",`${money(px(200))}`,"cross"]};
+const PA={spend:["Spend Time","Spend time with them","cup"],talk:["Conversation","Have a conversation","chat"],gift:["Gift","Give them a gift","gift"],insult:["Insult","Insult them","bolt"],ask:["Ask for Money","Ask them for money","coin"],compliment:["Compliment","Pay them a compliment","heart"],doctor:["Doctor","Take them to the doctor","pill"],deal:["Deal","Sell something to them","bag"],givemoney:["Give Money","Give them some money","wallet"],movie:["Movie Theater","Go to the movies with them","film"],movein:["Move In Together","Split the rent","home"],propose:["Propose","Better odds when you're close","ring"],baby:["Have a Baby","Once a year","baby"],breakup:["Break Up",null,"heartx"],play:["Play Together","Both of you get happier","paw"],vet:["Take to the Vet",`${money(px(200))}`,"cross"]};
+// ----- Person prompts: gift, money, deal, doctor, movie (pick something, then confirm) -----
+const TOPICS=["whether pineapple belongs on pizza","the best way to load a dishwasher","which decade had the best music","whether cereal counts as soup","how early is too early to put up holiday lights","the right way to fold a fitted sheet","whether a hot dog is a sandwich","who really won the last family game night","what the neighbors are up to","the best road trip snack"];
+const COMPLIMENTS=["You told {n} that nobody tells a story quite like they do.","You told {n} they have the kindest laugh you know.","You told {n} you admire how they never give up.","You told {n} they make every room feel warmer.","You told {n} they are one of a kind.","You told {n} they always know exactly what to say."];
+const GIFTS=[["Scented candle",25,1],["Box of chocolates",30,1],["Bottle of wine",30,1],["Bouquet of tulips",40,2],["Cozy blanket",45,2],["Leather wallet",60,2],["Camping tent",75,3],["Fancy watch",250,4],["Silk scarf",120,3],["Espresso machine",300,4],["Tablet computer",500,5],["Weekend spa voucher",400,5]];
+const DEAL_ITEMS=[["A tea cozy",20],["Hand-knit mittens",35],["A jar of homemade jam",15],["A used bicycle",120],["A vintage radio",90],["A painting you made",150],["A fancy pen set",60],["A garden gnome",25],["Your old guitar",200],["A set of encyclopedias",40]];
+const MOVIE_TITLES=[["The Last Lighthouse","Drama"],["Gnome Alone Tonight","Comedy"],["When Harry Met Ronda","Romantic Comedy"],["Midnight at the Marina","Thriller"],["Starfall Academy","Adventure"],["The Long Way Home","Drama"],["Pancake Panic","Comedy"],["Echoes in the Cellar","Horror"],["Orbit of Two","Romantic Comedy"],["The Great Kettle Heist","Comedy"]];
+const FORM_ACTS=["gift","givemoney","deal","doctor","movie"];
+const pwho=p=>({name:p.first+(p.last?" "+p.last:""),rel:relLabel(p)});
+function personForm(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They're not around anymore.",false);if(!personActions(p).includes(a))return R("You can't do that.",false);
+ const n=p.first,ask=o=>R("",true,null,{ask:Object.assign({cat:relLabel(p),who:pwho(p),a:"pact",ctx:{act:a,id},rows:[],buttons:[]},o)});
+ if(a==="gift"){if(c.age<13)return null;
+  const L=GIFTS.map((g,i)=>[i,`${g[0]} (${money(px(g[1]))})`]);return ask({title:"Gift",icon:"gift",desc:`Give ${n} a gift today!`,form:[{id:"pf1",label:"Pick your gift:",type:"dd",opts:L,val:0}],buttons:[["Give the gift","go"]]})}
+ if(a==="givemoney"){if(c.money<px(20))return R("You don't have any money to spare.",false);const max=Math.max(px(20),Math.floor(c.money)),mn=px(20),step=Math.max(1,Math.round((max-mn)/200));
+  return ask({title:"Give Money",icon:"wallet",desc:`Give ${n} some money today!`,rows:[["Bank Balance",money(c.money)]],form:[{id:"pf1",label:"Amount",type:"range",min:mn,max,step,val:Math.min(max,Math.max(mn,px(100)))}],buttons:[["Give it to them","go"]]})}
+ if(a==="deal"){if(p.dealt===c.age)return R(`You already tried to sell something to ${n} this year.`,false);
+  const L=DEAL_ITEMS.map((g,i)=>[i,g[0]]);return ask({title:"Deal",icon:"bag",desc:`Sell ${n} something today!`,form:[{id:"pf1",label:"Pick an item:",type:"dd",opts:L,val:0}],buttons:[["Make an offer","go"]]})}
+ if(a==="doctor"){if(p.doc===c.age)return R(`You already took ${n} to the doctor this year.`,false);
+  const fee=px(100),A=[ri(40,95),ri(40,95)],names=[fname(ch(.5)?"male":"female"),fname(ch(.5)?"male":"female")].map((f,i)=>"Dr. "+(i?lname()+"-"+lname():lname()));
+  return ask({title:"Doctor",icon:"pill",desc:`Which local doctor will you take ${n} to see? The bars show their reputation.`,rows:[["Consultation Fee",money(fee)]],meters:names.map((x,i)=>[x,A[i]]),ctx:{act:a,id,docs:names.map((x,i)=>[x,A[i]])},buttons:names.map((x,i)=>[x,String(i)])})}
+ if(a==="movie"){if(p.movied===c.age)return R(`You already went to the movies with ${n} this year.`,false);
+  const mv=pick(MOVIE_TITLES),cost=c.age>=18?px(30):0;
+  return ask({title:"Movie Theater",icon:"film",desc:`Take ${n} to the theater today!`,rows:[["Movie",mv[0]],["Genre",mv[1]]].concat(cost?[["Tickets",money(cost)]]:[]),ctx:{act:a,id,mv},buttons:[["Take them to the theater","go"]]})}
+ return null}
+function personDo(a,id,mode,v,ctx){const p=person(id),c=C();if(!p||!p.alive)return R("They're not around anymore.",false);if(!personActions(p).includes(a))return R("You can't do that.",false);
+ const n=p.first,sel=+(v&&v.pf1);
+ if(a==="gift"){const g=GIFTS[sel];if(!g)return R("Pick a gift first.",false);const cost=px(g[1]);if(c.money<cost)return R(`${g[0]} costs ${money(cost)}.`,false);
+  return act(0,()=>{c.money-=cost;closer(id,ri(g[2]+2,g[2]*3+4));add("mood",1);const t=`You gave ${n} a gift: ${g[0].toLowerCase()}. ${n} loved it.`;return R(t,true,{title:"Thoughtful",body:t,meters:[["Their Appreciation",person(id).close]]})})}
+ if(a==="givemoney"){const amt=Math.round(+(v&&v.pf1));if(!(amt>0))return R("Pick an amount.",false);if(c.money<amt)return R("You don't have that much.",false);
+  return act(0,()=>{c.money-=amt;const rel=amt/Math.max(px(100),1);closer(id,Math.min(15,Math.round(2+Math.log10(1+rel)*4)));add("mood",2);add("karma",1);const t=`You gave ${n} ${money(amt)}.`;return R(t,true,{title:"How generous",body:t,meters:[["Their Appreciation",person(id).close]]})})}
+ if(a==="deal"){const it=DEAL_ITEMS[sel];if(!it)return R("Pick an item first.",false);
+  return act(0,()=>{p.dealt=c.age;const price=px(it[1]),ok=ch(Math.min(.9,.2+p.close/150));
+   if(ok){c.money+=price;closer(id,-1);const t=`${n} bought your ${it[0].replace(/^(A|An) /,"").toLowerCase()} for ${money(price)}.`;return R(t,true,{title:"Sold!",body:t})}
+   closer(id,-ri(2,5));const t=`${n} politely declined your ${it[0].replace(/^(A|An) /,"").toLowerCase()}.`;return R(t,true,{title:"No sale",tone:"bad",body:t})})}
+ if(a==="doctor"){const d=ctx&&ctx.docs&&ctx.docs[+mode];if(!d)return R("Pick a doctor.",false);const fee=px(100);if(c.money<fee)return R(`The consultation costs ${money(fee)}.`,false);
+  return act(0,()=>{c.money-=fee;p.doc=c.age;closer(id,ri(2,5));const rep=d[1],found=ch(Math.min(.5,Math.max(0,p.age-40)/120+.05));
+   if(found){if(ch(rep/110)){add("karma",2);return R(`${d[0]} spotted a problem early and ${n} got the right treatment.`,true,{title:"Caught in time",body:`${d[0]} spotted a problem early and ${n} got the right treatment.`})}
+    closer(id,-1);return R(`${d[0]} wasn't sure what was wrong with ${n}. It might be worth a second opinion.`,true,{title:"Hmm",tone:"bad",body:`${d[0]} wasn't sure what was wrong with ${n}. It might be worth a second opinion.`})}
+   const t=`${d[0]} determined that ${n} is not currently suffering from any conditions.`;return R(t,true,{title:"All good",body:t})})}
+ if(a==="movie"){const mv=ctx&&ctx.mv;if(!mv)return R("Pick something first.",false);const cost=c.age>=18?px(30):0;if(c.money<cost)return R(`Tickets cost ${money(cost)}.`,false);
+  return act(0,()=>{p.movied=c.age;c.money-=cost;closer(id,ri(4,9));add("mood",ri(2,4));calm(3);const t=pick([`You and ${n} watched ${mv[0]} and shared a giant bucket of popcorn.`,`${n} cried at the end of ${mv[0]}. You pretended not to.`,`You and ${n} argued about the plot of ${mv[0]} all the way home.`]);return R(t,true,{title:"Good times",body:t})})}
+ return R("You can't do that.",false)}
 function interact(a,id){const p=person(id);if(isTenant(p)){KICK=p.first;try{return tenantInteract(a,id)}finally{KICK=null}}if(isSchoolPerson(p)){KICK=p.first;try{return schoolInteract(a,id)}finally{KICK=null}}if(isTeam(p)){KICK=p.first;try{return workInteract(a,id)}finally{KICK=null}}KICK=p?p.first:null;try{return interact2(a,id)}finally{KICK=null}}
 function interact2(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They're not around anymore.",false);if(!personActions(p).includes(a))return R("You can't do that.",false);
  const n=p.first,kid=c.age<13;
@@ -2195,12 +2237,19 @@ function interact2(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They
    :isRomantic(p.rel)?[`You and ${n} went on a picnic.`,`You had a cozy movie night with ${n}.`,`You and ${n} took a weekend trip.`]
    :p.rel==="child"?(p.age<13?[`You took ${n} to the playground.`,`You helped ${n} with homework.`]:[`You took ${n} out to lunch.`,`You and ${n} went to a ball game.`])
    :[`You hung out with ${n}.`,`You and ${n} played video games all afternoon.`,`You grabbed food with ${n}.`];return R(pick(L))});
- case"talk":if(p.talked===c.age)return R(`You already had a heart-to-heart with ${n} this year.`,false);
+ case"talk":if(p.talked===c.age)return R(`You already had a conversation with ${n} this year.`,false);
   return act(0,()=>{p.talked=c.age;const good=ch(.5+(c.st.charm-50)/200+(p.close-50)/200);closer(id,good?ri(3,7):-ri(1,4));if(good)calm(3);
-   return R(good?`You and ${n} talked for hours about everything that matters.`:`You tried to have a deep talk with ${n}, but it got awkward.`)});
- case"gift":if(!kid&&c.money<px(100))return R(`A gift costs ${money(px(100))}.`,false);
-  return act(0,()=>{if(!kid)c.money-=px(100);closer(id,ri(6,12));return R(kid?`You made ${n} a card with way too much glitter.`:`You gave ${n} a thoughtful gift.`)});
- case"argue":return act(0,()=>{closer(id,-ri(6,15));add("stress",4);if(ch(.5)){add("mood",2);return R(`You argued with ${n} and won.`)}add("mood",-4);return R(`You got into a heated argument with ${n}.`)});
+   const topic=pick(TOPICS),agree=good?ri(62,96):ri(8,42);
+   return R(`You and ${n} talked about ${topic}. ${good?"You saw eye to eye.":"It got a little awkward."}`,true,{title:"Let's talk",body:`You and ${n} talked about ${topic}. ${good?"You saw eye to eye.":"It got a little awkward."}`,meters:[["Agreement",agree]]})});
+ case"compliment":if(p.comp===c.age)return R(`You already complimented ${n} this year. Don't overdo it.`,false);
+  return act(0,()=>{p.comp=c.age;const good=ch(.85);closer(id,good?ri(2,6):-1);if(good)add("mood",1);
+   const t=good?pick(COMPLIMENTS).replace(/\{n\}/g,n):`You tried to compliment ${n}, but it came out strange.`;
+   return R(t,true,{title:good?"So sweet":"Oops",body:t,meters:[["Their Appreciation",person(id).close]]})});
+ case"insult":return act(0,()=>{closer(id,-ri(6,15));add("stress",4);const t=ch(.5)?`You insulted ${n} and walked away feeling oddly powerful.`:`You insulted ${n}. The silence afterwards was loud.`;add("mood",ch(.5)?2:-4);
+   return R(t,true,{title:"Ouch",tone:"bad",body:t,meters:[["Their Appreciation",person(id).close]]})});
+ case"gift":if(!kid)return R("Pick a gift first.",false);
+  return act(0,()=>{closer(id,ri(6,12));return R(`You made ${n} a card with way too much glitter.`)});
+ case"givemoney":case"deal":case"doctor":case"movie":return R("Choose from the prompt first.",false);
  case"ask":if(c.yr.asked.includes(id))return R(`You already asked ${n} this year.`,false);
   return act(0,()=>{c.yr.asked.push(id);const par=p.rel==="mother"||p.rel==="father";
    if(!ch(p.close/(par?130:260))){closer(id,-8);return R(`You asked ${n} for money. They said no.`)}
@@ -3914,7 +3963,7 @@ function renderModal0(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==
   $("mdl").innerHTML=`<button class="pclose" data-a="closepro" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Proposal</span></div><div class="ttl"><span class="evi">${svg("ring")}</span><h2 id="mdt">Pop the Question</h2></div><p id="mdb">Choose a ring and a place to propose to ${esc(pp?pp.first:"them")}. Where you do it matters.</p><div class="pform"><label>Ring</label>${dd("prg",rs.map(r=>[r.i,r.name+(r.cost?" · "+money(r.cost):"")+(r.fake?" (costume)":"")]),rs[0].i)}${rs[0].onion?`<p class="pnote">You don't own any jewelry. Go to a jeweler and buy a ring first, or... improvise.</p>`:""}<label>Venue</label>${dd("pvn",VENUES.map(v=>[v.id,v.name+(v.cost?" · "+money(v.cost):"")]),VENUES[0].id)}</div><div class="opts"><button class="opt" data-a="doprop">Propose</button></div>`;el.hidden=false;return}
  if(!m&&!p&&!b){el.hidden=true;return}el.hidden=false;
  if(b){$("mdl").className="mdl ev ask buy";
-  $("mdl").innerHTML=`${b.noclose?"":`<button class="pclose" data-a="closebuy" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`}<div class="band"><span>${esc(b.cat)}</span></div><div class="ttl"><span class="evi${b.art?" art":""}">${b.art&&ART[b.art]?artImg(b.art):svg(b.icon)}</span><h2 id="mdt">${esc(b.title)}</h2></div><p id="mdb">${esc(b.desc)}</p><div class="ptab">${b.rows.map(([l,v])=>`<div><b>${esc(l)}:</b> ${esc(v)}</div>`).join("")}</div>${b.meters&&b.meters.length?rbars(b.meters):""}${b.note?`<p class="pnote">${esc(b.note)}</p>`:""}${b.warn?`<p class="pnote" style="color:#FFC857">${esc(b.warn)}</p>`:""}<div class="opts">${b.buttons.map(([l,mode])=>`<button class="opt" data-a="${b.a||"buyl"}" data-x="${b.a?mode:b.sid+"|"+b.lid+"|"+mode}"${b.note?" disabled":""}>${esc(l)}</button>`).join("")}</div>`;return}
+  $("mdl").innerHTML=`${b.noclose?"":`<button class="pclose" data-a="closebuy" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`}${b.who?`<div class="band" style="justify-content:space-between;margin-left:60px!important"><b style="color:#fff;font-weight:700;font-size:15px;padding-left:16px">${esc(b.who.name)}</b><span>${esc(b.who.rel)}</span></div>`:`<div class="band"><span>${esc(b.cat)}</span></div>`}<div class="ttl"><span class="evi${b.art?" art":""}">${b.art&&ART[b.art]?artImg(b.art):svg(b.icon)}</span><h2 id="mdt">${esc(b.title)}</h2></div><p id="mdb">${esc(b.desc)}</p>${b.rows.length?`<div class="ptab">${b.rows.map(([l,v])=>`<div><b>${esc(l)}:</b> ${esc(v)}</div>`).join("")}</div>`:""}${b.meters&&b.meters.length?rbars(b.meters):""}${b.form?`<div class="pform">${b.form.map(f=>f.type==="range"?`<label class="rbl" style="display:flex;justify-content:space-between"><span>${esc(f.label)}</span><b id="pfamt">${money(f.val)}</b></label><input type="range" id="${f.id}" class="rsl" min="${f.min}" max="${f.max}" step="${f.step}" value="${f.val}">`:`<label>${esc(f.label)}</label>${dd(f.id,f.opts,f.val)}`).join("")}</div>`:""}${b.note?`<p class="pnote">${esc(b.note)}</p>`:""}${b.warn?`<p class="pnote" style="color:#FFC857">${esc(b.warn)}</p>`:""}<div class="opts">${b.buttons.map(([l,mode])=>`<button class="opt" data-a="${b.a||"buyl"}" data-x="${b.a?mode:b.sid+"|"+b.lid+"|"+mode}"${b.note?" disabled":""}>${esc(l)}</button>`).join("")}</div>`;return}
  if(m&&(m.rows||m.meters)){$("mdl").className="mdl ev "+(m.tone||"");$("mdl").innerHTML=`<div class="band"><span>${esc(m.kicker||"")}</span></div><div class="ttl"><span class="evi${m.art?" art":""}">${m.art&&ART[m.art]?artImg(m.art):svg(m.icon||"spark")}</span><h2 id="mdt">${esc(m.title)}</h2></div><p id="mdb">${esc(m.body).replace(/\n/g,"<br>")}</p><div class="frs" style="text-align:center">${(m.rows||[]).map(r=>`<div class="fr"><b>${esc(r[0])}:</b> ${esc(r[1])}</div>`).join("")}</div>${(m.meters&&m.meters.length?rbars(m.meters):"")}<button class="prim" data-a="okmodal">OK</button>`;return}
  if(m){$("mdl").className="mdl "+(m.tone||"");
   $("mdl").innerHTML=`${m.art&&ART[m.art]?`<div class="hero">${artImg(m.art)}</div>`:""}${m.kicker?`<div class="kick">${esc(m.kicker)}</div>`:""}<h2 id="mdt">${esc(m.title)}</h2><p id="mdb">${esc(m.body).replace(/\n/g,"<br>")}</p>${modalBars(m)}<button class="prim" data-a="okmodal">OK</button>`;return}
@@ -4143,7 +4192,7 @@ function personScreen(id){const p=person(id),c=C();
  for(const k of personActions(p)){let[t,s,ic]=PA[k];
   if(k==="gift"&&c.age<13)t="Make a Card";if(k==="breakup"&&p.rel==="spouse")t="Divorce";if(k==="spend"&&c.prison)t="Ask for a Visit";
   if(k==="breakup"){h+=confirmBox("breakup",`Are you sure you want to ${p.rel==="spouse"?"divorce":"break up with"} ${p.first}?`,"Yes, end it")||li({a:"ask",x:"breakup",icon:ic,title:t,sub:p.rel==="spouse"?"They take half of your cash and investments":null,tint:"y"});continue}
-  h+=li({a:"interact",x:k,icon:ic,title:t,sub:s,tag:k==="spend"?energyTag(10):k==="play"?energyTag(5):null,tint:k==="argue"?"y":""})}
+  h+=li({a:"interact",x:k,icon:ic,title:t,sub:s,tag:k==="spend"?energyTag(10):k==="play"?energyTag(5):null,tint:k==="insult"?"y":""})}
  return{title:p.first,html:h}}
 
 const SCREENS={schoolinfo:schoolInfoScreen,me:meScreen,work:workScreen,assets:assetsScreen,people:peopleScreen,activities:activitiesScreen,
@@ -4363,7 +4412,8 @@ const H={
  ask:x=>{ui.confirm=x;renderMain()},cancel:()=>{ui.confirm=null;ui.menu=null;renderMain()},
  yes:x=>{if(x==="restart"){ui.confirm=null;undoSet(null);openSetup();renderMain();return}
   if(x==="quit")return out(quit());if(x==="dropout")return out(dropOut());if(x==="breakup")return out(interact("breakup",top().arg));if(x==="evict"){ui.confirm=null;return out(interact("evict",top().arg))}if(x==="sellhome")return out(moneyAct(sellHome))},
- interact:x=>{if(x==="propose"){ui.pro={id:top().arg};renderMain();return}out(interact(x,top().arg))},
+ interact:x=>{if(x==="propose"){ui.pro={id:top().arg};renderMain();return}if(FORM_ACTS.includes(x)){const r=personForm(x,top().arg);if(r){out(r);return}}out(interact(x,top().arg))},
+ pact:x=>{const b=ui.buy;if(!b||!b.ctx)return;const v={};for(const f of b.form||[]){const e=document.getElementById(f.id);v[f.id]=e?e.value:null}ui.buy=null;out(personDo(b.ctx.act,b.ctx.id,x,v,b.ctx))},
  racego:()=>{const e=raceGo(ui.race);if(e)ui.race.msg=e;save();renderMain()},racebet:()=>{const rc=ui.race,v=$("rhorse");const e=raceBet(rc,v?v.value:0,rc.bet);if(e)rc.msg=e;save();renderMain()},racewatch:()=>{raceWatch(ui.race);renderMain()},raceclose:()=>{ui.race=null;renderMain()},racedone:()=>{ui.race=null;save();renderMain()},
  loansopen:()=>out(loanAsk()),loanclose:()=>{ui.loan=null;renderMain()},loando:()=>{const L=ui.loan,r=takeLoan(L.amt,L.yrs);if(r.ok)ui.loan=null;out(r)},loanpay:x=>out(loanPayoffAsk(x)),loanact:x=>{const[k,i]=split(x);ui.buy=null;out(loanPayoff(k,i))},
  ddt:x=>ddToggle(x),ddp:x=>ddPick(x),
@@ -4396,7 +4446,7 @@ const H={
   ui.undoStack.pop();undoSave();Object.assign(ui,{modal:null,out:null,why:null,buy:null,exam:null,trip:null,rel:null,emi:null,loan:null,race:null,casino:null,pro:null,upg:null,confirm:null,stack:[]});NOTICES.length=0;save();renderMain()},
  cancelSetup:()=>{ui.setup=false;renderMain()}};
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;const f=H[b.dataset.a];if(f)f(b.dataset.x)});
-document.addEventListener("input",ev=>{const t=ev.target;if(t.id==="lsrent"&&ui.ls){ui.ls.rent=+t.value;$("lsamt").textContent=money(ui.ls.rent);lsNote();return}if(t.id==="rbsl"&&ui.race){const v=betFromPos(t.value,+t.dataset.mn,+t.dataset.mx);ui.race.bet=v;$("rbamt").textContent=money(v);return}if(t.id==="betsl"&&ui.casino){const v=betFromPos(t.value,+t.dataset.mn,+t.dataset.mx);ui.caBet=v;$("bamt").textContent=money(v);$("bplace").textContent="Place bet · "+money(v)}});
+document.addEventListener("input",ev=>{const t=ev.target;if(t.id==="pf1"&&t.type==="range"){const e=$("pfamt");if(e)e.textContent=money(+t.value)}if(t.id==="lsrent"&&ui.ls){ui.ls.rent=+t.value;$("lsamt").textContent=money(ui.ls.rent);lsNote();return}if(t.id==="rbsl"&&ui.race){const v=betFromPos(t.value,+t.dataset.mn,+t.dataset.mx);ui.race.bet=v;$("rbamt").textContent=money(v);return}if(t.id==="betsl"&&ui.casino){const v=betFromPos(t.value,+t.dataset.mn,+t.dataset.mx);ui.caBet=v;$("bamt").textContent=money(v);$("bplace").textContent="Place bet · "+money(v)}});
 document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="emc"&&ui.emi){ui.emi.country=t.value;ui.emi.kind="perm";renderMain();return}if(t.id==="emk"&&ui.emi){ui.emi.kind=t.value;renderMain();return}if(t.id==="fmv"){ui.fmv=t.value;return}if(ui.ls&&/^ls(feat|loc|pet|dep)$/.test(t.id)){ui.ls[t.id.slice(2)]=t.value;lsNote();return}if((t.id==="tp1"||t.id==="tp2")&&ui.trip){tripCostLine();return}if(t.id==="rhorse"&&ui.race){ui.race.pick=+t.value;return}if(t.id==="lnamt"&&ui.loan){ui.loan.amt=+t.value;renderMain()}else if(t.id==="lnterm"&&ui.loan){ui.loan.yrs=+t.value;renderMain()}else if(t.id==="cty"){readForm();ui.form.country=t.value;ui.form.city=pick(COUNTRIES[t.value]);if(ui.form.auto){ui.form.first=fname(ui.form.gender,t.value);ui.form.last=lname(t.value)}renderMain()}else if(t.id==="cit")ui.form.city=t.value;else if(t.id==="gen"){readForm();ui.form.gender=t.value;if(ui.form.auto)ui.form.first=fname(t.value,ui.form.country);renderMain()}else if(t.id==="wlt")ui.form.wealth=t.value;else if(t.id==="fn"||t.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("input",ev=>{if(ev.target.id==="anyin")ui.draft=ev.target.value;else if(ev.target.id==="fn"||ev.target.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("keydown",ev=>{

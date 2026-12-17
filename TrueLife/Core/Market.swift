@@ -225,6 +225,15 @@ public struct PurchaseInfo: Equatable {
     public var art: String? = nil
     public var meters: [(String, Int)] = []
     public var noClose = false
+    // Person prompts (gift, give money, deal, doctor, movie)
+    public var who: (String, String)? = nil
+    public var pact: String? = nil
+    public var pid = ""
+    public var formLabel = ""
+    public var options: [String] = []
+    public var rangeMin = 0, rangeMax = 0, rangeVal = 0
+    public var docs: [(String, Int)] = []
+    public var movie = ""
     /// Non-nil for property prompts: confirming runs `propAct(mode)` instead of buying a listing.
     public var act: String? = nil
     public static func == (a: PurchaseInfo, b: PurchaseInfo) -> Bool { a.sid == b.sid && a.lid == b.lid && a.title == b.title }

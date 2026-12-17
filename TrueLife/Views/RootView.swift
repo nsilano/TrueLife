@@ -185,9 +185,11 @@ struct ResultPopup: View {
 struct BuyPopup: View {
     @Environment(GameStore.self) private var store
     var info: PurchaseInfo
+    @State private var pick = 0
+    @State private var amount: Double? = nil
 
     var body: some View {
-        PopupBox(banner: info.cat, title: info.title, icon: info.icon, art: info.art) {
+        PopupBox(banner: info.who?.1 ?? info.cat, bannerName: info.who?.0, title: info.title, icon: info.icon, art: info.art) {
             ScrollView {
                 VStack(spacing: 12) {
                     Text(info.desc).font(Theme.font(16)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 18)
@@ -199,11 +201,30 @@ struct BuyPopup: View {
                         }
                     }.padding(.horizontal, 18)
                     PopupMeters(items: info.meters.map { ($0.0, $0.1) })
+                    if !info.options.isEmpty {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(info.formLabel).font(Theme.font(15, .bold)).foregroundStyle(Theme.sky)
+                            Picker(info.formLabel, selection: $pick) {
+                                ForEach(Array(info.options.enumerated()), id: \.offset) { (i, o) in Text(o).tag(i) }
+                            }.pickerStyle(.menu).tint(.white).frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, 10).background(Color.black, in: RoundedRectangle(cornerRadius: 6))
+                        }.padding(.horizontal, 18)
+                    }
+                    if info.rangeMax > info.rangeMin {
+                        let amt = amount ?? Double(info.rangeVal)
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack { Text(info.formLabel).font(Theme.font(15, .bold)).foregroundStyle(Theme.sky); Spacer(); Text(Fmt.money(Int(amt))).font(Theme.font(15, .bold)).foregroundStyle(Theme.text) }
+                            Slider(value: Binding(get: { amt }, set: { amount = $0 }), in: Double(info.rangeMin)...Double(info.rangeMax))
+                        }.padding(.horizontal, 18)
+                    }
                     if !info.warn.isEmpty { Text(info.warn).font(Theme.font(14, .bold)).foregroundStyle(Theme.yellow).multilineTextAlignment(.center).padding(.horizontal, 18) }
                     if !info.note.isEmpty { Text(info.note).font(Theme.font(14, .bold)).foregroundStyle(Theme.yellow).multilineTextAlignment(.center).padding(.horizontal, 18) }
                     VStack(spacing: 12) {
                         ForEach(Array(info.buttons.enumerated()), id: \.offset) { (_, b) in
-                            BlueButton(text: b.0, enabled: info.note.isEmpty) { store.confirmBuy(b.1) }
+                            BlueButton(text: b.0, enabled: info.note.isEmpty) {
+                                if info.pact != nil { store.confirmPerson(b.1, info.rangeMax > info.rangeMin ? Int(amount ?? Double(info.rangeVal)) : pick) }
+                                else { store.confirmBuy(b.1) }
+                            }
                         }
                     }.padding(.horizontal, 28)
                 }

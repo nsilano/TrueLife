@@ -31,6 +31,9 @@ public struct Person: Codable, Identifiable, Equatable {
     public var met: Int? = nil
     public var talked: Int? = nil
     public var dealt: Int? = nil
+    public var comp: Int? = nil
+    public var doc: Int? = nil
+    public var movied: Int? = nil
     public var spent: Int? = nil
     public var played: Int? = nil
 }

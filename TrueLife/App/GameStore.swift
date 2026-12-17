@@ -94,6 +94,11 @@ final class GameStore {
         exam = nil
         run { game.runActivity(e.act, "\(e.right)/\(e.qs.count)") }
     }
+    func confirmPerson(_ mode: String, _ value: Int) {
+        guard let b = buy else { return }
+        buy = nil
+        run { game.personDo(b, mode, value) }
+    }
     func confirmBuy(_ mode: String) {
         guard let b = buy else { return }
         buy = nil

@@ -1,9 +1,12 @@
 import Foundation
 
 public var PERSON_ACTIONS: [String: (title: String, sub: String?, icon: String)] { [
-    "spend": ("Spend Time", "Grow closer", "cup"), "talk": ("Have a Deep Talk", "Free, once a year", "chat"),
-    "gift": ("Give a Gift (\(Fmt.money(Pr.px(100))))", "A sure way to their heart", "gift"), "argue": ("Argue", "Hurts your bond", "bolt"),
-    "ask": ("Ask for Money", "Once a year", "coin"), "movein": ("Move In Together", "Split the rent", "home"),
+    "spend": ("Spend Time", "Spend time with them", "cup"), "talk": ("Conversation", "Have a conversation", "chat"),
+    "gift": ("Gift", "Give them a gift", "gift"), "insult": ("Insult", "Insult them", "bolt"),
+    "ask": ("Ask for Money", "Ask them for money", "coin"), "compliment": ("Compliment", "Pay them a compliment", "heart"),
+    "doctor": ("Doctor", "Take them to the doctor", "pill"), "deal": ("Deal", "Sell something to them", "bag"),
+    "givemoney": ("Give Money", "Give them some money", "wallet"), "movie": ("Movie Theater", "Go to the movies with them", "film"),
+    "movein": ("Move In Together", "Split the rent", "home"),
     "propose": ("Propose", "Better odds when you're close", "ring"), "baby": ("Have a Baby", "Once a year", "baby"),
     "breakup": ("Break Up", nil, "heartx"), "play": ("Play Together", "Both of you get happier", "paw"), "vet": ("Take to the Vet", "\(Fmt.money(Pr.px(200)))", "cross")] }
 
@@ -11,9 +14,16 @@ extension Game {
     public func personActions(_ p: Person) -> [String] {
         if !p.alive { return [] }
         if p.rel == "pet" { return ["play", "vet"] }
-        if c.prison != nil { return p.rel == "friend" ? ["spend"] : ["spend", "argue"] }
-        var l = ["spend", "talk", "gift", "argue"]
+        if c.prison != nil { return p.rel == "friend" ? ["spend"] : ["spend", "insult"] }
+        var l: [String] = []
         if c.age >= 3 && p.age >= 10 { l.append("ask") }
+        l += ["compliment", "talk"]
+        if c.age >= 18 { l += ["doctor", "deal"] }
+        l.append("gift")
+        if c.age >= 18 { l.append("givemoney") }
+        l.append("insult")
+        if c.age >= 13 { l.append("movie") }
+        l.append("spend")
         if p.rel == "partner" && c.age >= 18 && p.liveIn != true && homeKind != "parents" && homeKind != "none" { l.append("movein") }
         if p.rel == "partner" && c.age >= marryAge { l.append("propose") }
         if isRomantic(p.rel) && c.age >= 18 && c.age <= 50 && p.age >= 18 { l.append("baby") }
@@ -53,25 +63,34 @@ extension Game {
                 return R(pickS(L))
             }
         case "talk":
-            if p.talked == c.age { return NO("You already had a heart-to-heart with \(n) this year.") }
+            if p.talked == c.age { return NO("You already had a conversation with \(n) this year.") }
             return act(0) {
                 setP { $0.talked = c.age }
                 let good = ch(0.5 + Double(c.st.charm - 50) / 200 + Double(p.close - 50) / 200)
                 closer(id, good ? ri(3, 7) : -ri(1, 4)); if good { calm(3) }
-                return R(good ? "You and \(n) talked for hours about everything that matters." : "You tried to have a deep talk with \(n), but it got awkward.")
+                let topic = pickS(Game.topics), agree = good ? ri(62, 96) : ri(8, 42)
+                let t = "You and \(n) talked about \(topic). \(good ? "You saw eye to eye." : "It got a little awkward.")"
+                return R(t, modal: Modal(kicker: nil, title: "Let's talk", body: t, tone: "", meters: [ModalMeter(label: "Agreement", value: agree)]))
             }
-        case "gift":
-            if !kid && c.money < Pr.px(100) { return NO("A gift costs \(Fmt.money(Pr.px(100))).") }
+        case "compliment":
+            if p.comp == c.age { return NO("You already complimented \(n) this year. Don't overdo it.") }
             return act(0) {
-                if !kid { c.money -= Pr.px(100) }; closer(id, ri(6, 12))
-                return R(kid ? "You made \(n) a card with way too much glitter." : "You gave \(n) a thoughtful gift.")
+                setP { $0.comp = c.age }
+                let good = ch(0.85); closer(id, good ? ri(2, 6) : -1); if good { add("mood", 1) }
+                let t = good ? pickS(Game.compliments).replacingOccurrences(of: "{n}", with: n) : "You tried to compliment \(n), but it came out strange."
+                return R(t, modal: Modal(kicker: nil, title: good ? "So sweet" : "Oops", body: t, tone: "", meters: [ModalMeter(label: "Their Appreciation", value: person(id)?.close ?? 0)]))
             }
-        case "argue":
+        case "insult":
             return act(0) {
                 closer(id, -ri(6, 15)); add("stress", 4)
-                if ch(0.5) { add("mood", 2); return R("You argued with \(n) and won.") }
-                add("mood", -4); return R("You got into a heated argument with \(n).")
+                let t = ch(0.5) ? "You insulted \(n) and walked away feeling oddly powerful." : "You insulted \(n). The silence afterwards was loud."
+                add("mood", ch(0.5) ? 2 : -4)
+                return R(t, modal: Modal(kicker: nil, title: "Ouch", body: t, tone: "no", meters: [ModalMeter(label: "Their Appreciation", value: person(id)?.close ?? 0)]))
             }
+        case "gift":
+            if !kid { return NO("Pick a gift first.") }
+            return act(0) { closer(id, ri(6, 12)); return R("You made \(n) a card with way too much glitter.") }
+        case "givemoney", "deal", "doctor", "movie": return NO("Choose from the prompt first.")
         case "ask":
             if c.yr.asked.contains(id) { return NO("You already asked \(n) this year.") }
             return act(0) {

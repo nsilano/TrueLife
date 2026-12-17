@@ -1,0 +1,26 @@
+// Person interactions: compliment, conversation, insult, gift, give money, deal, doctor, movie.
+const fs=require("fs"),path=require("path"),vm=require("vm");
+const W=path.join(__dirname,"..");
+const jobs=JSON.parse(fs.readFileSync(W+"/content/jobs.json"));
+const src=["data.js","art.js","art_fn.js","engine.js","actions.js","activities.js","meet.js","gigs.js","market.js","extras.js","work.js","casino.js","loans.js","martial.js","races.js","pets.js","dev.js"].map(f=>fs.readFileSync(W+"/src/"+f,"utf8")).join("\n");
+const t=`
+const EVENTS=[],JOBS=__jobs.jobs;const res=[];const ok=(n,c,x)=>res.push([c?"PASS":"FAIL",n,x===undefined?"":x]);
+newLife("T","Z","male",{country:"United States"});const c=C();c.age=30;c.money=100000;c.st.energy=100;
+const p=c.people.find(x=>x.rel==="mother");const id=p.id;
+ok("action list",personActions(p).join()==="ask,compliment,talk,doctor,deal,gift,givemoney,insult,movie,spend",personActions(p).join());
+let r=interact("compliment",id);ok("compliment has meter",r.ok&&r.modal&&r.modal.meters[0][0]==="Their Appreciation",r.m);
+ok("compliment once a year",interact("compliment",id).ok===false);
+r=interact("talk",id);ok("conversation has agreement meter",r.ok&&r.modal.meters[0][0]==="Agreement");
+r=interact("insult",id);ok("insult",r.ok&&r.modal.title==="Ouch");
+for(const a of ["gift","givemoney","deal","doctor","movie"]){const f=personForm(a,id);ok(a+" opens a prompt",f&&f.ask&&f.ask.a==="pact"&&f.ask.who,f&&f.m)}
+const f1=personForm("gift",id).ask;const m0=c.money;r=personDo("gift",id,"go",{pf1:"3"});ok("gift costs money",r.ok&&c.money<m0,r.m);
+const f2=personForm("givemoney",id).ask;const m1=c.money;r=personDo("givemoney",id,"go",{pf1:"500"});ok("give money",r.ok&&c.money===m1-500,r.m);
+rnd=()=>0;personForm("deal",id);r=personDo("deal",id,"go",{pf1:"0"});ok("deal sells",r.ok&&/bought/.test(r.m),r.m);
+const d=personForm("doctor",id).ask;r=personDo("doctor",id,"0",{},d.ctx);ok("doctor visit",r.ok&&r.modal,r.m);
+ok("doctor once a year",personForm("doctor",id).ok===false);
+const mv=personForm("movie",id).ask;r=personDo("movie",id,"go",{},mv.ctx);ok("movie",r.ok&&r.modal.title==="Good times",r.m);
+c.age=10;ok("kid has no money actions",!personActions(p).includes("givemoney")&&!personActions(p).includes("doctor"));
+res`;
+const out=vm.runInNewContext(src+"\n"+t,{__jobs:jobs,console,Math,JSON});
+let bad=0;for(const [s,n,x] of out){console.log(s,n,x!==""?JSON.stringify(x):"");if(s==="FAIL")bad++}
+process.exit(bad?1:0);

@@ -996,4 +996,26 @@ final class CoreTests: XCTestCase {
         g.ageUp()
         XCTAssertNil(g.c.preg); XCTAssertGreaterThan(g.ppl("child").count, kids)
     }
+
+    func testPersonPrompts() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States"); g.c.age = 30; g.c.money = 100_000; g.s.pending = nil; g.c.st.energy = 100
+        let p = g.c.people.first { $0.rel == "mother" }!
+        XCTAssertEqual(g.personActions(p), ["ask", "compliment", "talk", "doctor", "deal", "gift", "givemoney", "insult", "movie", "spend"])
+        var r = g.interact("compliment", p.id); XCTAssertEqual(r.modal?.meters.first?.label, "Their Appreciation")
+        XCTAssertFalse(g.interact("compliment", p.id).ok)
+        r = g.interact("talk", p.id); XCTAssertEqual(r.modal?.meters.first?.label, "Agreement")
+        r = g.interact("insult", p.id); XCTAssertEqual(r.modal?.title, "Ouch")
+        for a in FORM_ACTS { let f = g.personForm(a, p.id); XCTAssertNotNil(f?.ask?.pact, a); XCTAssertNotNil(f?.ask?.who, a) }
+        let before = g.c.money
+        r = g.personDo(g.personForm("gift", p.id)!.ask!, "go", 3); XCTAssertTrue(r.ok); XCTAssertLessThan(g.c.money, before)
+        let m1 = g.c.money
+        r = g.personDo(g.personForm("givemoney", p.id)!.ask!, "go", 500); XCTAssertEqual(g.c.money, m1 - 500)
+        let d = g.personForm("doctor", p.id)!.ask!
+        XCTAssertTrue(g.personDo(d, "0", 0).ok); XCTAssertFalse(g.personForm("doctor", p.id)!.ok)
+        let mv = g.personForm("movie", p.id)!.ask!
+        XCTAssertEqual(g.personDo(mv, "go", 0).modal?.title, "Good times")
+        g.c.age = 10; let p2 = g.c.people.first { $0.rel == "mother" }!
+        XCTAssertFalse(g.personActions(p2).contains("givemoney"))
+    }
 }
