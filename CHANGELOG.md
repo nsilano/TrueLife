@@ -17,6 +17,9 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 - The random "ask for a goldfish instead" choice now actually gives you a fish, and both pet events point you to Relationships.
 - The old flat "adopt a dog/cat/rabbit…" list is gone.
 
+### Fixed
+- Prompt boxes: the pet portrait no longer crowds the title, and the close (X) button sits inside the top-left corner of the box (web CSS and Swift `PopupBox`/overlay padding).
+
 ### Tooling
 - New `web/src/pets.js` and Swift `Core/Pets.swift` (`PetListing`, `PetMarket`); `world.json` exports `PET_BREEDS`, `PET_COLORS`, `PET_COST_RANGE`, `EXOTICS` (84 keys).
 - New web test `web/test/pets.js` and Swift test `testPetsMarketBuyAndRelationships` (44 tests total).

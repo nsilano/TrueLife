@@ -164,7 +164,7 @@ struct PopupBox<Inner: View>: View {
                 }.padding(.top, 34).padding(.leading, 70).padding(.trailing, -5)
             }
             HStack(spacing: 10) {
-                if art != nil { IconTile(icon: icon, art: art, size: 44) } else {
+                if art != nil { IconTile(icon: icon, art: art, size: 34) } else {
                 Image(systemName: Row.symbol(icon)).font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.yellow)
                     .frame(width: 30, height: 30).background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 9)) }
                 Text(title).font(Theme.font(18, .bold)).foregroundStyle(Theme.sky).multilineTextAlignment(.center)

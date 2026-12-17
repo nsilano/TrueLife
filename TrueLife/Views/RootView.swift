@@ -222,7 +222,7 @@ struct BuyPopup: View {
             Button { store.buy = nil } label: {
                 Image(systemName: "xmark").font(.system(size: 16, weight: .black)).foregroundStyle(Theme.ember)
                     .frame(width: 40, height: 40).background(.white, in: Circle()).shadow(radius: 4)
-            }.buttonStyle(.plain).padding(.leading, 26).padding(.top, -6)
+            }.buttonStyle(.plain).padding(.leading, 44).padding(.top, 6)
         }
     }
 }
@@ -259,7 +259,7 @@ struct ProposePopup: View {
             Button { store.proposeFor = nil } label: {
                 Image(systemName: "xmark").font(.system(size: 16, weight: .black)).foregroundStyle(Theme.ember)
                     .frame(width: 40, height: 40).background(.white, in: Circle()).shadow(radius: 4)
-            }.buttonStyle(.plain).padding(.leading, 26).padding(.top, -6)
+            }.buttonStyle(.plain).padding(.leading, 44).padding(.top, 6)
         }
         .onAppear { ring = g.proposalRings()[0].idx; venue = g.venues().first?.id ?? "" }
     }
@@ -288,7 +288,7 @@ struct ExamPopup: View {
             Button { store.exam = nil } label: {
                 Image(systemName: "xmark").font(.system(size: 16, weight: .black)).foregroundStyle(Theme.ember)
                     .frame(width: 40, height: 40).background(.white, in: Circle()).shadow(radius: 4)
-            }.buttonStyle(.plain).padding(.leading, 26).padding(.top, -6)
+            }.buttonStyle(.plain).padding(.leading, 44).padding(.top, 6)
         }
     }
 }
@@ -368,7 +368,7 @@ struct CasinoPopup: View {
                 Button { store.casinoDo { g.casinoLeave() } } label: {
                     Image(systemName: "xmark").font(.system(size: 16, weight: .black)).foregroundStyle(Theme.ember)
                         .frame(width: 40, height: 40).background(.white, in: Circle()).shadow(radius: 4)
-                }.buttonStyle(.plain).padding(.leading, 26).padding(.top, -6)
+                }.buttonStyle(.plain).padding(.leading, 44).padding(.top, 6)
             }
         }
     }
