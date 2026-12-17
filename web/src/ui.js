@@ -251,7 +251,7 @@ function assetsScreen(){const c=C(),hi=homeInfo();let h=sec("Finances")
  +vehiclesBlock()
  +sec("Collectibles")+li({a:"go",x:"belongings",nav:true,icon:"bag",title:"Belongings",sub:c.items.length?`${c.items.length} item${c.items.length>1?"s":""}`:"View your possessions"})
  +sec("Misc.")+li({a:"go",x:"licenses",nav:true,icon:"id",title:"Licenses",sub:"Manage your licenses"})
- +`<div style="padding:16px"><button class="shopbtn" data-a="go" data-x="group|shopping">${svg("bag")}<span>Go Shopping…</span></button></div>`;
+ +`<div style="padding:16px"><button class="shopbtn" data-a="go" data-x="shopping">${svg("bag")}<span>Go Shopping…</span></button></div>`;
  return{title:"Assets",html:h}}
 function financesScreen(){const c=C(),f=c.finance;
  let h=card(null,il("Cash",money(c.money),c.money<0?"var(--coral)":"var(--green)")+(c.invest?il("Investments",money(c.invest)):"")+(homeInfo().kind==="own"?il("Home equity",money(homeEquity())):"")+(allCars().length?il(allCars().length>1?"Vehicles":"Vehicle",money(allCars().reduce((s,k)=>s+k.value,0))):"")
@@ -272,7 +272,7 @@ function propertiesScreen(){const c=C(),hi=homeInfo();
 function buycarScreen(){const c=C();
  return{title:"Cars",html:(c.age<driveAge()?card(null,`<div class="muted">You must be ${driveAge()} to drive in ${c.country}.</div>`):!c.license?card(null,`<div class="muted">You need a driver's license first.</div>`)+li({a:"go",x:"licenses",nav:true,icon:"id",title:"Licenses"}):Object.entries(CARS).map(([k,K])=>li({a:"car",x:k,icon:"car",title:K.name,sub:money(K.price)+(c.car?` · trade-in ${money(c.car.value)}`:""),off:c.car&&c.car.id===k})).join(""))}}
 function belongingsScreen(){const c=C();
- return{title:"Belongings",html:c.items.length?c.items.map((it,i)=>li({a:"sellitem",x:i,icon:"bag",art:/wardrobe|cloth/i.test(it.name)?"shirt_blue":/gadget|tech|laptop|phone/i.test(it.name)?"laptop":/jewel|ring|watch|chain|necklace|tiara/i.test(it.name)?itemArt("jewel",it.name):/guitar|piano|keyboard|ukulele/i.test(it.name)?itemArt("instr",it.name):null,title:it.name,sub:`Worth about ${money(itemValue(it))} · tap to sell`})).join(""):card(null,`<div class="muted">You don't own anything notable. Try some shopping.</div>`)+li({a:"go",x:"group|shopping",nav:true,icon:"bag",title:"Go Shopping"})}}
+ return{title:"Belongings",html:c.items.length?c.items.map((it,i)=>li({a:"sellitem",x:i,icon:"bag",art:/wardrobe|cloth/i.test(it.name)?"shirt_blue":/gadget|tech|laptop|phone/i.test(it.name)?"laptop":/jewel|ring|watch|chain|necklace|tiara/i.test(it.name)?itemArt("jewel",it.name):/guitar|piano|keyboard|ukulele/i.test(it.name)?itemArt("instr",it.name):null,title:it.name,sub:`Worth about ${money(itemValue(it))} · tap to sell`})).join(""):card(null,`<div class="muted">You don't own anything notable. Try some shopping.</div>`)+li({a:"go",x:"shopping",nav:true,icon:"bag",title:"Go Shopping"})}}
 function licensesScreen(){const c=C();
  const rowL=(k,owned,sub,act,label)=>li({a:owned?"noop":act?"do":"noop",x:act||"",icon:k==="boat"?"vehicle":k==="pilot"?"plane":k==="law"?"scale":k==="medical"?"cross":"car",title:LICENSES[k].name,sub:owned?"You have this license":sub,tag:owned?"Owned":null,end:owned?"✓":"•••",off:!owned&&!act});
  return{title:"Licenses",html:rowL("driver",c.license,c.age<driveAge()?`You must be ${driveAge()} in ${c.country}`:"$50 · driving test",c.age>=driveAge()?"license":null)

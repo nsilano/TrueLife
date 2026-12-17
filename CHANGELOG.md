@@ -2,7 +2,10 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – Culturally matched random names, one-screen New Life menu (web + Swift)
+## [Unreleased] – Assets "Go Shopping…" opens the real shopping screen (web)
+- The **Go Shopping…** button on the Assets screen opened the old general "Westgate Mall" item list (new wardrobe, gadget, etc.). It now opens the main Shopping screen with the car dealers, jewelers, music stores, real estate brokers and more. The mall is still reachable from inside Shopping under General Stores. Swift already routed to the main screen.
+
+## v47 – Culturally matched random names, one-screen New Life menu (web + Swift)
 - **Names match the country:** random first names and surnames now come from per-country lists (26 countries, e.g. Sato/Haruto in Japan, Hernández/Santiago in Mexico, Okafor/Chinedu in Nigeria). It applies to you, your parents and siblings, children, friends, coworkers, classmates, tenants and love interests (using the country you currently live in, so it follows you if you emigrate). Names a player types are never changed; on the setup screen, rolled names re-match when you change the country or gender, until you edit them yourself. New `NAMES` table in `data.js` → `world.json`.
 - **Create a New Life screen fits on one screen:** compact preview card (avatar beside the name/location and Baby/Adult toggle), first/last name, gender/family and country/city side by side, smaller fields and buttons, dropdown lists open as an overlay. Same layout and colors, no scrolling. Swift `NewLifeView` matches; test `testRandomNamesMatchCountry`.
 
