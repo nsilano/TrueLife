@@ -86,7 +86,7 @@ extension Game {
         return R("You took a lazy weekend off. No plans, no alarms.")
     }
     func doctor() -> Result {
-        if c.age >= 18 { let cost = ri(150, 300); if c.money < cost { return NO("You can't afford a doctor visit (about $300).") }; c.money -= cost }
+        if c.age >= 18 { let cost = Pr.hx(ri(150, 300)); if c.money < cost { return NO("You can't afford a doctor visit (about \(Fmt.money(Pr.hx(300)))).") }; c.money -= cost }
         add("health", ri(2, 5)); var cured: [String] = [], still: [String] = []
         c.conds = c.conds.filter { id in
             let k = T("CONDS")[id]
@@ -108,8 +108,8 @@ extension Game {
         return R(m)
     }
     func specialist() -> Result {
-        let cost = 1200
-        if c.age >= 18 && c.money < cost { return NO("A specialist visit costs $1,200.") }
+        let cost = Pr.hx(1200)
+        if c.age >= 18 && c.money < cost { return NO("A specialist visit costs \(Fmt.money(Pr.hx(1200))).") }
         if c.age >= 18 { c.money -= cost }
         add("health", ri(3, 6)); var cured: [String] = [], still: [String] = []
         c.conds = c.conds.filter { id in
@@ -124,8 +124,8 @@ extension Game {
         return R(m)
     }
     func therapy() -> Result {
-        let cost = c.age < 18 ? 0 : 150
-        if c.money < cost { return NO("A therapy session costs $150.") }
+        let cost = c.age < 18 ? 0 : Pr.hx(150)
+        if c.money < cost { return NO("A therapy session costs \(Fmt.money(Pr.hx(150))).") }
         c.money -= cost; calm(12); add("mood", ri(3, 7))
         var m = c.age < 18 ? "You talked things through with the school counselor." : "You spent an hour with a therapist."
         for id in ["depression", "anxiety"] where hasCond(id) && ch(0.25) {
@@ -136,8 +136,8 @@ extension Game {
     }
     func rehabFor(_ k: String) -> Result {
         guard Addictions.keys.contains(k), c.addict[k] >= 20 else { return NO("You don't need rehab for that.") }
-        if c.age >= 18 && c.money < 6000 { return NO("Rehab costs $6,000.") }
-        if c.age >= 18 { c.money -= 6000 }
+        if c.age >= 18 && c.money < Pr.hx(6000) { return NO("Rehab costs \(Fmt.money(Pr.hx(6000))).") }
+        if c.age >= 18 { c.money -= Pr.hx(6000) }
         let name = ["nicotine": "smoking", "alcohol": "drinking", "gambling": "gambling"][k]!
         if ch(0.78 - Double(c.addict[k]) / 300) {
             c.addict[k] = 10
@@ -162,7 +162,7 @@ extension Game {
     // MARK: Fun
     func goOut() -> Result {
         let a = c.age
-        if a >= 18 { let cost = ri(40, 120); if c.money < cost { return NO("You can't afford a night out right now.") }; c.money -= cost }
+        if a >= 18 { let cost = Pr.px(ri(40, 120)); if c.money < cost { return NO("You can't afford a night out right now.") }; c.money -= cost }
         add("mood", ri(3, 6)); glow(2); calm(3)
         if ch(0.25), let f = addFriend() {
             return R(a < 13 ? "You played tag at the park and made a new friend, \(f.first)." : "You went out and hit it off with \(f.first). New friend!")
@@ -171,11 +171,11 @@ extension Game {
     }
     func party() -> Result {
         let a = c.age
-        if a >= 18 { if c.money < 60 { return NO("You can't afford to party right now.") }; c.money -= ri(30, 60) }
+        if a >= 18 { if c.money < Pr.px(60) { return NO("You can't afford to party right now.") }; c.money -= ri(30, 60) }
         add("mood", ri(5, 9)); glow(3)
         let drinks = c.habits.drink != "none" || (a >= 15 && ch(0.5))
         if drinks && a >= 13 { c.addict.alcohol = clamp(c.addict.alcohol + 3) }
-        if a < 18 && drinks && ch(0.12) { parents.forEach { closer($0.id, -10) }; return R("You went to a wild party and got caught drinking underage. Your parents were furious.") }
+        if a < drinkAge && drinks && ch(0.12) { parents.forEach { closer($0.id, -10) }; return R("You went to a wild party and got caught drinking underage (the legal age in \(c.country) is \(drinkAge)). Your parents were furious.") }
         if drinks && ch(0.1) { add("health", -3); return R("You partied way too hard. The hangover lasted two days.") }
         if partner == nil && a >= 15 && ch(0.12 + Double(c.st.charm) / 400) {
             let p = mkPartner(nil); c.people.append(p); return R("You met \(p.first) at a party and started dating!")
@@ -184,16 +184,16 @@ extension Game {
     }
     func movies(_ kindIn: String = "") -> Result {
         let M = T("MOVIES")[kindIn.isEmpty ? "comedy" : kindIn]; if M.isNull { return NO("Pick a movie.") }
-        if c.age >= 18 && c.money < 20 { return NO("You can't afford a movie ticket.") }
-        if c.age >= 18 { c.money -= 15 }
+        if c.age >= 18 && c.money < Pr.px(20) { return NO("You can't afford a movie ticket.") }
+        if c.age >= 18 { c.money -= Pr.px(15) }
         add("mood", M["mood"].int); calm(M["calm"].int)
         if M["charm"].int > 0 { add("charm", M["charm"].int) }
         if M["learn"].int > 0 { learn(Double(M["learn"].int)) }
         return R(M["text"].string)
     }
     func concert() -> Result {
-        if c.money < 80 { return NO("Concert tickets cost $80.") }
-        c.money -= 80; add("mood", ri(5, 8)); glow(3); calm(5)
+        if c.money < Pr.px(80) { return NO("Concert tickets cost \(Fmt.money(Pr.px(80))).") }
+        c.money -= Pr.px(80); add("mood", ri(5, 8)); glow(3); calm(5)
         return R(pickS(["You screamed every lyric at a sold-out concert.", "You saw your favorite band live and lost your voice.", "You went to an outdoor music festival."]))
     }
     func volunteer() -> Result {
@@ -250,10 +250,10 @@ extension Game {
         return R(O["text"].string)
     }
     func lottery() -> Result {
-        if c.age < 18 { return NO("You must be 18 to buy lottery tickets.") }
-        if c.money < 10 { return NO("A ticket costs $10.") }
+        if let g = gambleStop(true) { return NO(g) }
+        if c.money < Pr.px(10) { return NO("A ticket costs \(Fmt.money(Pr.px(10))).") }
         if c.yr.lottery >= 5 { return NO("You've bought enough tickets this year.") }
-        c.yr.lottery += 1; c.money -= 10; c.addict.gambling = clamp(c.addict.gambling + 1)
+        c.yr.lottery += 1; c.money -= Pr.px(10); c.addict.gambling = clamp(c.addict.gambling + 1)
         if ch(1.0 / 500000) { let j = ri(5, 60) * 1_000_000; c.money += j; add("mood", 30); return R("You won the lottery jackpot: \(Fmt.money(j))!") }
         if ch(1.0 / 60) { let w = ri(20, 800); c.money += w; add("mood", 4); return R("Your lottery ticket won \(Fmt.money(w)).") }
         return R("You bought a lottery ticket. Not a winner.")
@@ -268,7 +268,7 @@ extension Game {
             if v == "yes" {
                 if c.habits.smoke { return NO("You already smoke.") }
                 if c.age < 13 { return NO("You're too young.") }
-                c.habits.smoke = true; c.addict.nicotine = clamp(c.addict.nicotine + 10); return R("You started smoking.")
+                c.habits.smoke = true; c.addict.nicotine = clamp(c.addict.nicotine + 10); return R("You started smoking." + (c.age < smokeAge ? " It's illegal under \(smokeAge) in \(c.country)." : ""))
             }
             if !c.habits.smoke { return NO("You don't smoke.") }
             if ch(max(0.08, 1 - Double(c.addict.nicotine) / 110)) {
@@ -281,7 +281,7 @@ extension Game {
             if c.age < 15 && v != "none" { return NO("You're too young to drink.") }
             if c.habits.drink == "heavy" && v != "heavy" && c.addict.alcohol > 40 && !ch(1 - Double(c.addict.alcohol) / 120) { add("mood", -3); return R("You tried to cut back on drinking but couldn't stick with it.") }
             c.habits.drink = v
-            return R(["none": "You stopped drinking.", "social": "You decided to drink only socially.", "heavy": "You started drinking heavily."][v]!)
+            return R(["none": "You stopped drinking.", "social": "You decided to drink only socially.", "heavy": "You started drinking heavily."][v]! + (v != "none" && c.age < drinkAge ? " The legal drinking age in \(c.country) is \(drinkAge)." : ""))
         case "diet":
             if v == c.habits.diet { return NO("That's already your diet.") }
             c.habits.diet = v
@@ -363,10 +363,10 @@ extension Game {
     func drivingTest(_ arg: String? = nil) -> Result {
         if c.age < driveAge { return NO("You must be \(driveAge) to drive in \(c.country).") }
         if c.license { return NO("You already have a license.") }
-        if c.money < 50 && c.age >= 18 { return NO("The test costs $50.") }
+        if c.money < Pr.px(50) && c.age >= 18 { return NO("The test costs \(Fmt.money(Pr.px(50))).") }
         guard let arg = arg else { return examStart("driver") }
         let sc = examScore(arg)
-        if c.age >= 18 { c.money -= 50 }
+        if c.age >= 18 { c.money -= Pr.px(50) }
         if sc.r >= examNeed("driver") { c.license = true; glow(3); parentCarGift(); return passed("You passed your driving test!" + examTag(sc)) }
         add("mood", -3)
         return failed(pickS(["You failed your driving test. You rolled through a stop sign.", "You failed your driving test after a disastrous parallel park."]) + examTag(sc))
@@ -374,9 +374,9 @@ extension Game {
     func boatingTest(_ arg: String? = nil) -> Result {
         if c.age < 16 { return NO("You must be 16.") }
         if c.lic["boat"] == true { return NO("You already have a boating license.") }
-        if c.money < 100 { return NO("The test costs $100.") }
+        if c.money < Pr.px(100) { return NO("The test costs \(Fmt.money(Pr.px(100))).") }
         guard let arg = arg else { return examStart("boat") }
-        let sc = examScore(arg); c.money -= 100
+        let sc = examScore(arg); c.money -= Pr.px(100)
         if sc.r >= examNeed("boat") { c.lic["boat"] = true; add("mood", 4); glow(2); return passed("You passed your boating test! You can now buy a boat." + examTag(sc)) }
         add("mood", -3); return failed("You failed the boating test. The examiner suggested a kayak." + examTag(sc))
     }
@@ -409,9 +409,9 @@ extension Game {
         if !T("COUNTRIES")[c.country].strings.contains(city) { return NO("Pick a city.") }
         if c.age < 18 { return NO("You can't move on your own yet.") }
         if city == c.city { return NO("You already live there.") }
-        if c.money < 3000 { return NO("Moving costs about $3,000.") }
+        if c.money < Pr.px(3000) { return NO("Moving costs about \(Fmt.money(Pr.px(3000))).") }
         if homeKind == "own" { return NO("Sell your home first.") }
-        c.money -= 3000; c.city = city
+        c.money -= Pr.px(3000); c.city = city
         for i in c.people.indices where c.people[i].alive && c.people[i].rel == "friend" { c.people[i].close = clamp(c.people[i].close - 20) }
         for i in c.people.indices where c.people[i].alive && (c.people[i].rel == "mother" || c.people[i].rel == "father") { c.people[i].close = clamp(c.people[i].close - 5) }
         if homeKind == "parents" { c.home = Home.simple("studio") }
@@ -420,15 +420,19 @@ extension Game {
         return R("You packed up and moved to \(city). Your friends back home will miss you.\(jl)")
     }
     /// Everything that has to be true before you may emigrate, in display order.
-    public func emigrateReqs() -> [(String, Bool)] {
-        [("Age 18 or older", c.age >= 18), ("Clean criminal record", !(c.record > 0)), ("Not on the run or in prison", !c.fugitive && c.prison == nil),
-         ("$15,000 for visas, flights and shipping", c.money >= 15000), ("No home or property to sell first", homeKind != "own" && c.props.isEmpty), ("No outstanding loans", loanTotal == 0)]
+    public func emigrateReqs(_ dest: String? = nil) -> [(String, Bool)] {
+        let D = countryInfo(dest ?? ""), visa = D["visa"].int
+        var L: [(String, Bool)] = [("Age 18 or older", c.age >= 18), ("Clean criminal record", !(c.record > 0)), ("Not on the run or in prison", !c.fugitive && c.prison == nil),
+                                   ("\(Fmt.money(visa)) for visas, flights and shipping", c.money >= visa)]
+        if D["skilled"].bool { L.append(("A degree or a job (they only take skilled workers)", !c.ed.degrees.isEmpty || c.job != nil)) }
+        return L + [("No home or property to sell first", homeKind != "own" && c.props.isEmpty), ("No outstanding loans", loanTotal == 0)]
     }
+    public func visaFee(_ dest: String) -> Int { countryInfo(dest)["visa"].int }
     func emigrate(_ country: String) -> Result {
-        let cs = T("COUNTRIES"), fee = 15000
+        let cs = T("COUNTRIES"), fee = visaFee(country)
         if !cs.has(country) { return NO("Pick a country.") }
         if country == c.country { return NO("You already live there.") }
-        if let bad = emigrateReqs().first(where: { !$0.1 }) { return NO("You can't emigrate yet. Requirement: \(bad.0.lowercased()).") }
+        if let bad = emigrateReqs(country).first(where: { !$0.1 }) { return NO("You can't emigrate yet. Requirement: \(bad.0.lowercased()).") }
         let edu = c.ed.degrees.isEmpty ? 0.0 : 0.12, jb = c.job != nil ? 0.08 : 0.0
         if ch(0.3 - edu - jb - min(0.1, Double(netWorth) / 1e7)) { return NO("Immigration officials reviewed your application and politely declined it.") }
         return act(0) {
@@ -479,6 +483,7 @@ extension Game {
     }
     func startTrial(_ crimeName: String, _ years: [Int], _ text: String) {
         let f = lawyerFees(); logCrime(crimeName)
+        let years = years.map { $0 > 0 ? max(1, jsRound(Double($0) * ci["pun"].double)) : 0 }
         s.pending = Pending(kind: "trial", title: "Your Day in Court", cat: "Court",
                             text: text + " Your case is going to court. Choose your defense: a public defender is free but overworked, a cheap lawyer costs \(Fmt.money(f[1])), and an expensive lawyer costs \(Fmt.money(f[2])) and gives you the best shot at a dismissal or a lighter sentence.",
                             choices: [PChoice(id: 0, text: "Public defender (free)"), PChoice(id: 1, text: "Cheap lawyer (\(Fmt.money(f[1])))", ok: c.money >= f[1]), PChoice(id: 2, text: "Expensive lawyer (\(Fmt.money(f[2])))", ok: c.money >= f[2])],
@@ -573,9 +578,9 @@ extension Game {
     }
     func exam() -> Result {
         if c.age < 18 || c.ed.diploma || inSchool { return NO("You can't take the exam right now.") }
-        if c.money < 200 { return NO("The exam costs $200.") }
+        if c.money < Pr.px(200) { return NO("The exam costs \(Fmt.money(Pr.px(200))).") }
         return act(15) {
-            c.money -= 200
+            c.money -= Pr.px(200)
             if ch(0.25 + Double(c.st.smarts) / 120) { c.ed.diploma = true; add("mood", 6); return R("You passed the high school equivalency exam!") }
             add("mood", -4); return R("You failed the high school equivalency exam.")
         }

@@ -8,7 +8,7 @@ struct EmigratePopup: View {
     var body: some View {
         let g = store.game
         let list = g.T("COUNTRIES").keys.filter { $0 != g.c.country }
-        let rq = g.emigrateReqs(), ok = rq.allSatisfy { $0.1 }
+        let rq = g.emigrateReqs(country.isEmpty ? list.first : country), ok = rq.allSatisfy { $0.1 }
         PopupBox(banner: "Travel", title: "Emigrate", icon: "globe") {
             VStack(spacing: 12) {
                 Text("Immigration only approves people who meet every requirement below. Even then, approval is not guaranteed.")
@@ -20,7 +20,7 @@ struct EmigratePopup: View {
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 Text("Pick your country").font(Theme.font(14, .bold)).foregroundStyle(Theme.blue).frame(maxWidth: .infinity, alignment: .leading)
                 Dropdown(selection: $country, options: list.map { ($0, $0) }, boxed: true)
-                BlueButton(text: "Apply · $15,000", enabled: ok) { go() }
+                BlueButton(text: "Apply · \(Fmt.money(g.visaFee(country.isEmpty ? (list.first ?? "") : country)))", enabled: ok) { go() }
             }.padding(.horizontal, 22)
         }
         .environment(\.popupClose, { store.emigrateOpen = false })
@@ -44,11 +44,11 @@ struct RelocatePopup: View {
         let list = g.T("COUNTRIES")[g.c.country].strings.filter { $0 != g.c.city }
         PopupBox(banner: "Moving", title: "Relocate", icon: "home") {
             VStack(spacing: 12) {
-                Text("You live in \(g.c.city), \(g.c.country). Moving costs about $3,000 and friends back home will drift.")
+                Text("You live in \(g.c.city), \(g.c.country). Moving costs about \(Fmt.money(Pr.px(3000))) and friends back home will drift.")
                     .font(Theme.font(15)).foregroundStyle(Theme.text).multilineTextAlignment(.center)
                 Text("Pick your city").font(Theme.font(14, .bold)).foregroundStyle(Theme.blue).frame(maxWidth: .infinity, alignment: .leading)
                 Dropdown(selection: $city, options: list.map { ($0, $0) }, boxed: true)
-                BlueButton(text: "Move · $3,000") { let k = city; store.relocateOpen = false; store.run { store.game.moveCity(k) } }
+                BlueButton(text: "Move · \(Fmt.money(Pr.px(3000)))") { let k = city; store.relocateOpen = false; store.run { store.game.moveCity(k) } }
             }.padding(.horizontal, 22)
         }
         .environment(\.popupClose, { store.relocateOpen = false })

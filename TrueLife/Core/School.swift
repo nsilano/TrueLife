@@ -76,9 +76,9 @@ extension Game {
                 add("mood", 1); return R("You ignored \(n) and rolled your eyes. \(He) noticed.")
             }
         case "gift":
-            if c.money < 20 { return NO("A gift costs $20.") }
+            if c.money < Pr.px(20) { return NO("A gift costs \(Fmt.money(Pr.px(20))).") }
             return act(0) {
-                c.money -= 20; closer(id, ri(5, 11)); if t { c.ed.grades = clamp(c.ed.grades + ri(0, 2)) }
+                c.money -= Pr.px(20); closer(id, ri(5, 11)); if t { c.ed.grades = clamp(c.ed.grades + ri(0, 2)) }
                 return R(t ? "You gave \(who) a small gift. \(He) seemed pleased." : "You gave \(n) a gift. \(He) was touched.")
             }
         case "insult":

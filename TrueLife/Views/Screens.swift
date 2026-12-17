@@ -163,10 +163,10 @@ struct LicensesScreen: View {
         let _ = store.rev
         let c = store.c, g = store.game
         Page(title: "Licenses") {
-            licRow("Driver's License", c.age < g.driveAge ? "You must be \(g.driveAge) in \(c.country)" : "Driving test · $50", c.license, "car", "license", "driver")
-            licRow("Boating License", "Boating test · $100", c.lic["boat"] == true, "vehicle", "boating", "boat")
-            if g.hasDeg("jd") { licRow("Law License", "Pass the bar exam · $1,000", c.lic["law"] == true, "scale", "bar", "law") }
-            licRow("Pilot's License", "Flight test · $12,000", c.lic["pilot"] == true, "plane", "pilot", "pilot")
+            licRow("Driver's License", c.age < g.driveAge ? "You must be \(g.driveAge) in \(c.country)" : "Driving test · \(Fmt.money(Pr.px(50)))", c.license, "car", "license", "driver")
+            licRow("Boating License", "Boating test · \(Fmt.money(Pr.px(100)))", c.lic["boat"] == true, "vehicle", "boating", "boat")
+            if g.hasDeg("jd") { licRow("Law License", "Pass the bar exam · \(Fmt.money(Pr.px(1000)))", c.lic["law"] == true, "scale", "bar", "law") }
+            licRow("Pilot's License", "Flight test · \(Fmt.money(Pr.px(12000)))", c.lic["pilot"] == true, "plane", "pilot", "pilot")
             if c.lic["medical"] == true { Row(icon: "cross", art: Art.license["medical"], title: "Medical License", sub: "Earned", tag: "Held") }
         }
     }
@@ -227,10 +227,10 @@ struct RelocateScreen: View {
         Page(title: "Relocate") {
             if c.age < 18 { Note("You can't move on your own yet.") }
             else {
-                Note("You live in \(c.city), \(c.country). Moving within the country costs about $3,000. Friends back home will drift.")
+                Note("You live in \(c.city), \(c.country). Moving within the country costs about \(Fmt.money(Pr.px(3000))). Friends back home will drift.")
                 SectionTitle("Cities in \(c.country)")
                 ForEach(g.T("COUNTRIES")[c.country].strings.filter { $0 != c.city }, id: \.self) { city in
-                    Row(icon: "home", title: city, sub: "About $3,000") { store.run { store.game.moveCity(city) } }
+                    Row(icon: "home", title: city, sub: "About \(Fmt.money(Pr.px(3000)))") { store.run { store.game.moveCity(city) } }
                 }
                 SectionTitle("Emigrate")
                 Row(icon: "globe", title: "Emigrate", sub: "Move to another country", nav: true) { store.emigrateOpen = true }

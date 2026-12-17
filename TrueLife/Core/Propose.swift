@@ -17,6 +17,7 @@ extension Game {
 
     public func proposeTo(_ id: String, ring ringI: Int, venue: String) -> Result {
         guard let p = person(id), let V = T("VENUES").array.first(where: { $0["id"].string == venue }) else { return NO("Pick a ring and a place first.") }
+        if c.age < marryAge || p.age < marryAge { return NO("You must both be \(marryAge) to marry in \(c.country).") }
         let vcost = V["cost"].int, vmod = V["mod"].double, vname = V["name"].string
         if c.money < vcost { return NO("You can't afford \(vname.lowercased()) (\(Fmt.money(vcost))).") }
         var item: Item? = nil

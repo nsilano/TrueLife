@@ -4,6 +4,17 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Pets: six places to get one, listings, and a Pets section in Relationships (web + Swift)
 
+### Added (country economy, laws and currency)
+- **Every country now plays differently** (web + Swift). A new `COUNTRY_INFO` table covers all 26 countries with approximate real-world figures: currency and exchange rate, wage level, cost of living, income-tax brackets, payroll/social contributions, property tax, state pension (age + amount), unemployment benefit, health insurance premium, out-of-pocket healthcare, tuition, and prison sentence severity.
+- **Currency display**: money shows in the local currency (¥, £, ₦, kr, R$, AED…). The engine keeps base units and converts for display.
+- **Cost of living and wages**: rents, home prices, food, pets, cars, shopping, surgeries, trips, gigs, job salaries, tuition and random-event amounts all scale per country. `applyCountry()` rebuilds the tables whenever the country changes (emigration, new life).
+- **Laws**: drinking, smoking, marriage and adoption ages; gambling/lottery legality and age (illegal in e.g. Japan, China, Brazil, UAE, Egypt); sentence length by country.
+- **Emigration**: pick a destination first; the visa fee and requirements follow it (skilled-worker countries want a degree or a job).
+- **Me screen**: a "Living in <country>" card summarizing tax, pension, healthcare, laws. Finances now show income tax, social contributions, health insurance, state pension and unemployment per country.
+- Figures are approximations, not legal or financial advice.
+- Tests: web `country.js` and `currency.js`; Swift `testCountryEconomyAndLaws`. Existing Swift tests now pin the United States. Fixed the market stock cache being cleared mid-build on a country switch.
+- Swift: `Country.swift` (`Pr`, `applyCountry`, tax/pension/laws), `Fmt.money` localizes, `emigrateReqs(dest)`, world.json re-exported (85 keys).
+
 ### Added (study-based jobs)
 - **Jobs now follow your degree** (web + Swift): the Jobs tab fills about 70% of the full-time openings with roles that fit what you studied (or are studying), preferring ones you already qualify for, and mixes in other jobs. The Job Recruiter ranks study-matched leads first.
 - **13 new careers** so every major leads somewhere with a ladder to climb: Investigator, Probation Officer, Federal Agent (Criminal Justice), Counselor (Psychology), Policy Analyst (Law & Policy), Research Scientist (Biology/Chemistry), Chemist, Management Trainee (Business), Economist, Art Director (Fine Arts), PR Specialist (Journalism), School Counselor (Education), Mechanical Engineer (Engineering). A Criminal Justice bachelor's now also qualifies for Police Officer. Lawyer-track jobs still need a law degree.

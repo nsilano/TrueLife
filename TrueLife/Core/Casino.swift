@@ -67,10 +67,10 @@ extension Game {
     public func casinoOpen(_ game: String) -> Result {
         let G = T("GAMES")[game]
         if G.isNull || G["table"].int != 1 { return NO("Pick a game.") }
-        if c.age < 18 { return NO("You must be 18 to gamble.") }
+        if let g = gambleStop() { return NO(g) }
         if c.prison != nil { return NO("Not from in here.") }
         if s.pending != nil { return NO("Decide on the event first.") }
-        if c.money < 10 { return NO("You need at least $10 to sit down.") }
+        if c.money < Pr.px(10) { return NO("You need at least \(Fmt.money(Pr.px(10))) to sit down.") }
         casino = CasinoSession(game: game, name: G["name"].string)
         return R("")
     }

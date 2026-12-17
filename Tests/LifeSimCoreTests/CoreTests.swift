@@ -34,7 +34,7 @@ final class CoreTests: XCTestCase {
     func testToddlersMakeNoMoneyAndKidsOnlyGetAllowance() throws {
         let g = try makeGame()
         for seed in 1...40 {
-            g.newLife(nil, nil, nil)
+            g.newLife(nil, nil, nil, country: "United States")
             for _ in 0..<17 {
                 g.s.pending = nil
                 let before = g.c.money; g.ageUp()
@@ -52,7 +52,7 @@ final class CoreTests: XCTestCase {
 
     func testUnqualifiedApplicantGetsFunnyRejection() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         for _ in 0..<20 { g.s.pending = nil; g.ageUp() }
         g.s.pending = nil; g.c.alive = true; g.c.prison = nil; g.c.fugitive = false; g.c.retired = false
         let r = g.applyJob("surgeon")
@@ -66,7 +66,7 @@ final class CoreTests: XCTestCase {
 
     func hired() throws -> Game {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         for _ in 0..<26 { g.s.pending = nil; g.ageUp(); g.c.st.health = 90 }
         g.s.pending = nil; g.c.alive = true; g.c.money = 500_000; g.c.license = true; g.c.st.energy = 100
         for l in g.listings(partTime: false) { for _ in 0..<25 where g.c.job == nil { g.c.yr.applied = []; _ = g.applyJob(l.id) }; if g.c.job != nil { break } }
@@ -106,7 +106,7 @@ final class CoreTests: XCTestCase {
 
     func testStoresHaveNoDuplicateListings() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil); g.c.age = 30
+        g.newLife(nil, nil, nil, country: "United States"); g.c.age = 30
         for _ in 0..<30 {
             g.s.market = nil
             for sid in g.T("STORES").keys {
@@ -120,7 +120,7 @@ final class CoreTests: XCTestCase {
 
     func testProposalNeedsRingAndVenue() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         g.c.age = 28; g.c.money = 1_000_000
         var p = g.mkPerson("partner", nil, 28, "X", 90); p.close = 90; g.c.people.append(p)
         XCTAssertTrue(g.proposalRings()[0].onion)
@@ -143,7 +143,7 @@ final class CoreTests: XCTestCase {
 
     func testLicenseExams() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         g.c.age = 30; g.c.money = 1_000_000_000; g.c.st.energy = 100; g.c.ed.diploma = true
         // driving: opens a quiz, no energy used, then pass
         var r = g.runActivity("license")
@@ -168,7 +168,7 @@ final class CoreTests: XCTestCase {
 
     func testPropertyOwnership() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         g.c.age = 40; g.c.money = 500_000_000; g.c.st.energy = 100
         let L = g.stock("re_lux")[0]
         _ = g.buyListing("re_lux", L.id, mortgage: false)
@@ -199,7 +199,7 @@ final class CoreTests: XCTestCase {
 
     func testCasinoTables() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         g.c.age = 30; g.c.money = 1_000_000; g.c.st.energy = 100
         for game in ["blackjack", "craps", "roulette", "slots"] {
             XCTAssertTrue(g.casinoOpen(game).ok); XCTAssertNotNil(g.casino)
@@ -226,7 +226,7 @@ final class CoreTests: XCTestCase {
 
     func testDevConsole() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         let m0 = g.c.money
         XCTAssertTrue(g.devMoney(5_000).ok); XCTAssertEqual(g.c.money, m0 + 5_000)
         _ = g.devSetMoney(0); XCTAssertEqual(g.c.money, 0)
@@ -246,7 +246,7 @@ final class CoreTests: XCTestCase {
 
     func testPurchasePrompt() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         g.c.age = 30; g.c.money = 1_000_000; g.c.license = true
         for sid in ["car_lo1", "car_hi1", "car_hi2", "re_std", "jew_fine", "air", "boat", "music"] {
             guard let L = g.stock(sid).first, let p = g.purchaseInfo(sid, L.id) else { XCTFail("no prompt for \(sid)"); continue }
@@ -257,7 +257,7 @@ final class CoreTests: XCTestCase {
 
     func testVehicleMenu() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         for _ in 0..<30 { g.s.pending = nil; g.ageUp(); g.c.st.health = 90 }
         g.s.pending = nil; g.c.alive = true; g.c.age = 30; g.c.money = 900_000; g.c.license = true; g.c.st.energy = 100
         g.c.car = nil
@@ -282,7 +282,7 @@ final class CoreTests: XCTestCase {
         let g = try makeGame()
         var total = 0
         for life in 0..<150 {
-            g.newLife(nil, nil, nil)
+            g.newLife(nil, nil, nil, country: "United States")
             var steps = 0
             while g.c.alive && steps < 130 {
                 steps += 1
@@ -310,7 +310,7 @@ final class CoreTests: XCTestCase {
 
     func testLoansAndCredit() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         g.c.age = 35; g.c.money = 20000; g.s.pending = nil
         g.c.job = Job(id: "t", titles: ["Analyst"], partTime: false, salary: 60000, emp: "Acme", sector: "office")
         let sc = g.creditScore
@@ -334,7 +334,7 @@ final class CoreTests: XCTestCase {
 
     func testDoctorsAndYearlyLimits() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         g.c.age = 30; g.c.money = 100000; g.s.pending = nil; g.c.st.energy = 0
         XCTAssertTrue(g.runActivity("blood").ok); XCTAssertTrue(g.runActivity("blood").ok)
         XCTAssertFalse(g.runActivity("blood").ok)
@@ -358,7 +358,7 @@ final class CoreTests: XCTestCase {
 
     func testDriveAgeAndFightLock() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         g.c.country = "Germany"; XCTAssertEqual(g.driveAge, 18)
         g.c.country = "United States"; XCTAssertEqual(g.driveAge, 16)
         g.c.license = false; g.c.drvAsked = nil; g.c.age = 16; g.s.pending = nil
@@ -374,7 +374,7 @@ final class CoreTests: XCTestCase {
 
     func testHorseRaces() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         g.c.age = 30; g.c.money = 10000; g.s.pending = nil
         XCTAssertTrue(g.runActivity("track").ok); XCTAssertEqual(g.race?.stage, "gate")
         XCTAssertNil(g.raceGo()); XCTAssertEqual(g.race?.horses.count, 5); XCTAssertEqual(g.c.money, 9990)
@@ -419,10 +419,10 @@ final class CoreTests: XCTestCase {
         g.s.pending = nil; g.c.money = 300_000; g.c.age = 30; g.c.home = Home.simple("studio")
         g.c.record = 1; g.c.props = []
         XCTAssertFalse(g.emigrate("Canada").ok, "a criminal record blocks emigration")
-        XCTAssertFalse(g.emigrateReqs().allSatisfy { $0.1 })
+        XCTAssertFalse(g.emigrateReqs("Canada").allSatisfy { $0.1 })
         g.c.record = 0; g.c.money = 300_000; g.c.fugitive = false
         var moved = false
-        for _ in 0..<60 where !moved { g.s.pending = nil; g.c.prison = nil; g.c.fugitive = false; g.c.alive = true; g.c.job = nil; g.c.money = 300_000; moved = g.emigrate("Canada").ok }
+        for _ in 0..<60 where !moved { g.s.pending = nil; g.c.prison = nil; g.c.fugitive = false; g.c.alive = true; g.c.job = nil; g.c.ed.degrees = [Degree(id: "b", name: "BA", field: "Business", level: 4)]; g.c.money = 300_000; moved = g.emigrate("Canada").ok }
         XCTAssertTrue(moved)
         XCTAssertEqual(g.c.country, "Canada")
         g.c.money = 100
@@ -438,7 +438,7 @@ final class CoreTests: XCTestCase {
 
     func testMartialArtsAndFights() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         g.c.age = 25; g.c.money = 1_000_000; g.s.pending = nil; g.c.st.health = 80; g.c.fit = 60
         func best() -> String { g.allMoves().max { $0.pow < $1.pow }!.key }
         func sim(_ n: Int) -> Double {
@@ -465,7 +465,7 @@ final class CoreTests: XCTestCase {
 
     func testChildhoodChoicesShapePersonality() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         g.c.age = 4; g.s.pending = nil
         guard let e = g.events.first(where: { $0.id == "c_shots" }) else { return XCTFail("no c_shots event") }
         XCTAssertEqual(e.choices?.count, 5)
@@ -485,7 +485,7 @@ final class CoreTests: XCTestCase {
 
     func testGraduationAsksWhatsNext() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         g.c.age = 17; g.c.ed.stage = "high"; g.c.ed.grades = 80; g.s.pending = nil
         g.ageUp()
         XCTAssertEqual(g.s.pending?.kind, "grad")
@@ -496,7 +496,7 @@ final class CoreTests: XCTestCase {
 
     func testUndoRestoresEverythingBeforeAgeUp() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         g.c.age = 30; g.c.money = 5000; g.s.pending = nil
         let snap = try JSONEncoder().encode(g.s)
         let before = g.c
@@ -508,7 +508,7 @@ final class CoreTests: XCTestCase {
 
     func testFinancesSummaryBalances() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         g.c.age = 40; g.c.money = 250_000; g.c.invest = 50_000; g.s.pending = nil
         let F = g.finSummary()
         XCTAssertEqual(F.net, g.netWorth)
@@ -518,7 +518,7 @@ final class CoreTests: XCTestCase {
 
     func testSeveralSnapshotsCanBeRestoredInOrder() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         g.c.age = 30; g.s.pending = nil
         var snaps: [Data] = [], ages: [Int] = []
         for _ in 0..<4 { snaps.append(try JSONEncoder().encode(g.s)); ages.append(g.c.age); g.s.pending = nil; g.ageUp() }
@@ -530,7 +530,7 @@ final class CoreTests: XCTestCase {
 
     func testOwningSeveralCars() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         g.c.age = 30; g.c.license = true; g.c.money = 100_000_000; g.s.pending = nil
         for _ in 0..<5 { let L = g.stock("car_lo1")[0]; _ = g.buyListing("car_lo1", L.id, mortgage: false) }
         XCTAssertEqual(g.allCars.count, 5); XCTAssertEqual(g.c.parked?.count, 4)
@@ -555,7 +555,7 @@ final class CoreTests: XCTestCase {
         for (k, v) in Art.menu { XCTAssertNil(seen[v], "icon \(v) shared by \(k) and \(seen[v] ?? "")"); seen[v] = k }
         names.formUnion(["castle", "house_fixer", "blimp", "yacht", "crown", "medal", "cash", "sign_sold", "sign_sale", "gavel"])
         for n in names { XCTAssertTrue(fm.fileExists(atPath: dir.appendingPathComponent(n + ".png").path), "missing icon \(n)") }
-        let g = try makeGame(); g.newLife(nil, nil, nil)
+        let g = try makeGame(); g.newLife(nil, nil, nil, country: "United States")
         g.c.age = 30; g.c.license = true; g.c.money = 10_000_000; g.s.pending = nil
         let L = g.stock("car_hi2")[0]; let p = g.purchaseInfo("car_hi2", L.id)
         XCTAssertTrue((p?.art ?? "").hasPrefix("sport"))
@@ -564,7 +564,7 @@ final class CoreTests: XCTestCase {
     }
     func testPromotionPrompt() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         g.c.age = 30; g.s.pending = nil
         g.c.job = Job(id: "x", titles: ["Analyst", "Senior Analyst", "Lead"], partTime: false, salary: 60000, emp: "Acme", sector: "office")
         g.c.job!.perf = 99; g.c.job!.yal = 5; g.c.job!.promo = 1
@@ -578,7 +578,7 @@ final class CoreTests: XCTestCase {
 
     func testArrestPromptsForLawyer() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         g.c.age = 30; g.c.money = 400_000; g.s.pending = nil
         g.startTrial("burglary", [4, 8], "You were arrested.")
         let p = try XCTUnwrap(g.s.pending)
@@ -599,7 +599,7 @@ final class CoreTests: XCTestCase {
 
     func testPerformanceDrivesPromotionFiringAndDiscipline() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         g.c.age = 30
         func mk(_ perf: Int, _ sector: String) { g.s.pending = nil; g.c.alive = true; var j = Job(id: "x", titles: ["A", "B", "C"], partTime: false, salary: 60000, emp: "Acme", sector: sector); j.level = 1; j.perf = perf; j.yal = 3; g.c.job = j }
         var fired = 0, raised = 0, promoted = 0, demoted = 0, discharged = 0
@@ -615,7 +615,7 @@ final class CoreTests: XCTestCase {
 
     func testEscapeLimitsAndRecaptureKeepsSentence() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         g.c.age = 30; g.s.pending = nil
         g.sendToPrison(6, "burglary")
         // Only one escape attempt per year.
@@ -633,7 +633,7 @@ final class CoreTests: XCTestCase {
 
     func testSchoolClassmatesFacultyAndEasierAdmission() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         g.s.pending = nil; g.c.age = 18; g.c.ed.stage = "finished"; g.c.ed.diploma = true; g.c.st.smarts = 40; g.c.ed.grades = 60
         var accepted = 0
         for _ in 0..<20 { g.c.ed.stage = "finished"; g.c.ed.program = nil; g.c.job = nil; g.s.pending = nil; _ = g.enrollProgram("university", major: "Business"); if g.c.ed.stage == "college" { accepted += 1 } }
@@ -653,7 +653,7 @@ final class CoreTests: XCTestCase {
 
     func testAdoptionLetsYouPickTheChild() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         g.s.pending = nil; g.c.age = 30; g.c.money = 100000; g.c.st.energy = 100
         XCTAssertNil(g.adoptStop())
         let offers = g.adoptOffers()
@@ -671,7 +671,7 @@ final class CoreTests: XCTestCase {
 
     func testCollegeGraduationPromptsWithDegree() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         g.c.age = 21; g.c.ed.diploma = true; g.c.ed.stage = "college"; g.c.ed.program = "university"; g.c.ed.school = "Test U"; g.c.ed.major = "Business"
         g.c.ed.years = 4; g.c.ed.year = 3; g.c.ed.grades = 80; g.s.pending = nil
         g.finishProgram()
@@ -685,7 +685,7 @@ final class CoreTests: XCTestCase {
 
     func testRentalListingsTenantsAndMaintenance() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         g.s.pending = nil; g.c.age = 35; g.c.money = 5_000_000; g.c.st.energy = 100
         g.c.home = Home(type: "colonial", value: 400000, name: "Colonial", addr: "1 Home St", beds: 3, baths: 2, cond: 80)
         g.c.props = [Home(type: "villa", value: 12_979_000, name: "Villa", addr: "4646 E Castle Rd", beds: 5, baths: 7, cond: 70, rented: false),
@@ -723,7 +723,7 @@ final class CoreTests: XCTestCase {
 
     func testTenantEventsOnlyForLandlords() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         g.s.pending = nil; g.c.age = 35; g.c.money = 5_000_000
         g.c.props = [Home(type: "ranch", value: 300000, name: "Ranch", addr: "7 Old Rd", beds: 3, baths: 2, cond: 60, rented: false)]
         for _ in 0..<300 { g.s.pending = nil; g.rollTenantEvent(); XCTAssertNil(g.s.pending, "no tenant, no landlord events") }
@@ -761,7 +761,7 @@ final class CoreTests: XCTestCase {
 
     func testPortfolioReportKidEventsAndLateRent() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         g.s.pending = nil; g.c.age = 35; g.c.money = 5_000_000
         g.c.props = [Home(type: "ranch", value: 300000, name: "Ranch", addr: "7 Old Rd", beds: 3, baths: 2, cond: 60)]
         g.ensureTenantPublic(0)
@@ -792,7 +792,7 @@ final class CoreTests: XCTestCase {
 
     func testParentsRewardNewDriversByWealth() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil)
+        g.newLife(nil, nil, nil, country: "United States")
         var results: [String: [Int]] = [:]
         for w in ["poor", "middle", "rich"] {
             var vals: [Int] = []
@@ -899,5 +899,26 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(yes > 60 && yes < 140, "about 50/50, got \(yes)")
         g.c.age = 20; g.c.yr.uses = [:]; g.s.pending = nil
         XCTAssertNil(g.runActivity("movies", "comedy").ask, "adults just pay")
+    }
+
+    func testCountryEconomyAndLaws() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States"); g.c.age = 40
+        let us = g.taxOn(80000)
+        g.c.country = "Japan"; g.c.city = g.T("COUNTRIES")["Japan"].strings[0]
+        XCTAssertNotEqual(g.taxOn(80000), us, "tax differs by country")
+        XCTAssertEqual(g.drinkAge, 20)
+        g.c.age = 19; g.c.money = 1000
+        XCTAssertFalse(g.gamble("fights", 100).ok)
+        g.c.country = "United States"; g.c.city = g.T("COUNTRIES")["United States"].strings[0]
+        XCTAssertEqual(g.drinkAge, 21)
+        let rentUS = g.T("HOMES")["studio"]["rent"].double
+        g.c.country = "Japan"; g.c.city = g.T("COUNTRIES")["Japan"].strings[0]
+        let rentCH = g.T("HOMES")["studio"]["rent"].double
+        XCTAssertNotEqual(rentUS, rentCH, "cost of living differs")
+        g.c.country = "United Arab Emirates"; g.c.city = g.T("COUNTRIES")["United Arab Emirates"].strings[0]
+        g.c.age = 40; g.c.money = 1000
+        XCTAssertFalse(g.casinoOpen("blackjack").ok, "gambling is illegal there")
+        XCTAssertTrue(g.countryFacts.count > 3)
     }
 }

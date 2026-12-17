@@ -32,7 +32,7 @@ extension Game {
         T("MARTIAL").pairs.map { (k, m) in
             let t = m["flag"].string + " " + m["name"].string
             let n = martialKnown().filter { $0.key.hasPrefix(k + "|") }.count
-            let s = martialXp(k) > 0 ? "\(martialRank(k)) · \(n) moves" : (c.age >= 18 ? "Start training · $80" : "Start training")
+            let s = martialXp(k) > 0 ? "\(martialRank(k)) · \(n) moves" : (c.age >= 18 ? "Start training · \(Fmt.money(Pr.px(80)))" : "Start training")
             return (k, t, s)
         }
     }
@@ -41,8 +41,8 @@ extension Game {
         let m = T("MARTIAL")[k]
         if m.isNull { return NO("Pick a style.") }
         if c.age < 8 { return NO("You're too young.") }
-        if c.age >= 18 && c.money < 80 { return NO("Classes cost $80.") }
-        if c.age >= 18 { c.money -= 80 }
+        if c.age >= 18 && c.money < Pr.px(80) { return NO("Classes cost \(Fmt.money(Pr.px(80))).") }
+        if c.age >= 18 { c.money -= Pr.px(80) }
         let was = martialLevel(k), had = martialKnown().filter { $0.key.hasPrefix(k + "|") }.count
         var mp = martialMap; mp[k, default: 0] += ri(115, 130); c.mart = mp
         let now = martialLevel(k)

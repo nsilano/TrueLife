@@ -119,7 +119,7 @@ function gigsScreen(){const c=C(),left=GIGS_PER_YEAR-(c.yr.gigs||0);
 function fightScreen(){const c=C(),f=fightF(),stop=fightStop(),nxt=f.rank<4?WINS_FOR[f.rank+1]:null;
  let h=card("Fight record",`<div class="big">${RANKS[f.rank]}</div>`+il("Record",`${f.w} W · ${f.l} L`)+il("Career earnings",money(f.earn),"var(--green)")+(nxt?il("Next rank",`${Math.max(0,nxt-f.w)} more wins`):il("Status","Top of the sport"))+statRow("Fight skill",f.skill)+statRow("Health",c.st.health)+`<div class="muted" style="font-size:13px">${(c.yr.fights||0)}/3 fights this year</div>`);
  if(stop)return{title:"Fight",html:h+card(null,`<div style="color:var(--yellow);font-weight:700">${esc(stop)}</div>`)};
- h+=li({a:"trainf",icon:"run",title:"Train at the Gym",sub:`${c.age>=18?"$40 · ":""}Skill and fitness`,tag:energyTag(15)});
+ h+=li({a:"trainf",icon:"run",title:"Train at the Gym",sub:`${c.age>=18?`${money(px(40))} · `:""}Skill and fitness`,tag:energyTag(15)});
  h+=sec("Take a match")+TIERS.map(([n],t)=>li({a:"fightm",x:String(t),icon:"bolt",title:n,sub:`${oddsWord(fightOdds(t))} · purse about ${money(Math.round(PURSE[f.rank]*(1+t*.6)*(c.age<18?.1:1)))}`,tag:energyTag(25),tint:t===2?"y":""})).join("");
  return{title:"Fight",html:h}}
 const SPEC_NAME={sp_actor:"Acting",sp_singer:"Music Career",sp_model:"Modeling",sp_basketball:"Pro Basketball",sp_soccer:"Pro Soccer",sp_tennis:"Pro Tennis",sp_racer:"Racing",sp_creator:"Content Creator",sp_comedian:"Comedy",sp_author:"Writing",sp_politician:"Politics",sp_astronaut:"Astronaut",sp_dj:"DJ"};
@@ -130,12 +130,12 @@ function specScreen(id){const j=JOBS.find(x=>x.id===id);if(!j)return{title:"Care
 function socialScreen(){const c=C(),s=c.social;
  return{title:"Social Media",html:card(null,`<div class="big">${fmtK(s.followers)} followers</div>`+il("Posts",String(s.posts))+il("Sponsorship income",socialIncome()?money(socialIncome())+"/yr":"Needs 5K followers","var(--green)")+`<div class="muted" style="font-size:13px">Post regularly or your audience drifts away.</div>`)
   +li({a:"soc",x:"post",icon:"chat",title:"Post Something",sub:"Free",tag:energyTag(5)})+li({a:"soc",x:"live",icon:"film",title:"Go Live",sub:"Bigger gains, bigger risks",tag:energyTag(10)})
-  +li({a:"soc",x:"promo",icon:"coin",title:"Buy a Promotion",sub:"$500 · quick follower boost"})+li({a:"soc",x:"collab",icon:"star",title:"Collab With a Creator",sub:"Needs 1K followers",tag:energyTag(10),off:s.followers<1000})}}
+  +li({a:"soc",x:"promo",icon:"coin",title:"Buy a Promotion",sub:`${money(px(500))} · quick follower boost`})+li({a:"soc",x:"collab",icon:"star",title:"Collab With a Creator",sub:"Needs 1K followers",tag:energyTag(10),off:s.followers<1000})}}
 function fastScreen(){let h=card(null,`<div class="big">Fast-Track Degree</div><div class="muted">Become an overnight expert in the field of your dreams. Not valid for medicine or law, but accepted almost everywhere else.</div>`);
  for(const[k,F]of Object.entries(FAST))h+=card(`${F.name} · ${money(F.cost)}`,`<div class="chips">${MAJORS.map(m=>`<button class="chip" data-a="fast" data-x="${k}|${esc(m)}">${esc(m)}</button>`).join("")}</div>`);
  return{title:"Fast-Track",html:h}}
 function relocateScreen(){const c=C();if(c.age<18)return{title:"Relocate",html:card(null,`<div class="muted">You can't move on your own yet.</div>`)};
- return{title:"Relocate",html:card(null,`<div class="muted">You live in ${esc(c.city)}, ${esc(c.country)}. Moving within the country costs about $3,000. Friends back home will drift.</div>`+chips((COUNTRIES[c.country]||[]).filter(x=>x!==c.city).map(x=>[x,x]),"city"))
+ return{title:"Relocate",html:card(null,`<div class="muted">You live in ${esc(c.city)}, ${esc(c.country)}. Moving within the country costs about ${money(px(3000))}. Friends back home will drift.</div>`+chips((COUNTRIES[c.country]||[]).filter(x=>x!==c.city).map(x=>[x,x]),"city"))
   +li({a:"emiopen",icon:"globe",title:"Emigrate",sub:"Move to another country",nav:true})}}
 // ----- Property page (owned home or investment property) -----
 function propertyScreen(ref){const c=C(),p=propOf(ref);if(!p)return{title:"Property",html:card(null,`<div class="muted">You don't own this anymore.</div>`)};

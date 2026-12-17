@@ -9,7 +9,7 @@ extension Game {
         c.money -= cost; return nil
     }
     func er() -> Result {
-        let cost = ri(1500, 6000)
+        let cost = Pr.hx(ri(1500, 6000))
         if let e = payFor(cost, "The emergency room") { return e }
         add("health", ri(8, 15)); add("stress", 4)
         var cured: [String] = []
@@ -21,7 +21,7 @@ extension Game {
         return R((c.age < 18 ? "You spent hours in the emergency room." : "You spent hours in the waiting room and were billed \(Fmt.money(cost)).") + (cured.isEmpty ? " They patched you up and sent you home." : " They treated your \(Fmt.list(cured))."))
     }
     func optometrist() -> Result {
-        if let e = payFor(120, "An eye exam") { return e }
+        if let e = payFor(Pr.hx(120), "An eye exam") { return e }
         add("mood", 2)
         return R(ch(0.3) ? "Your eyes were slightly worse than last time. You picked out a stylish new pair of glasses." : pickS(["The optometrist said your eyes are in great shape. Better than 20/20, even.", "You read the little letters, looked at the puff of air, and left with a free pamphlet."]))
     }
@@ -36,7 +36,7 @@ extension Game {
         return R("You sat in a donation chair for two hours and were paid \(Fmt.money(pay)).")
     }
     func psychiatrist() -> Result {
-        if let e = payFor(c.age < 18 ? 0 : 250, "A psychiatrist visit") { return e }
+        if let e = payFor(c.age < 18 ? 0 : Pr.hx(250), "A psychiatrist visit") { return e }
         calm(14); add("mood", ri(3, 8))
         var m = c.age < 18 ? "You talked things through with the school counselor." : "You laid on a couch and talked about your childhood for an hour."
         for id in ["depression", "anxiety"] where hasCond(id) && ch(0.35) {
@@ -46,7 +46,7 @@ extension Game {
         return R(m)
     }
     func witchDoctor() -> Result {
-        if let e = payFor(400, "The witch doctor") { return e }
+        if let e = payFor(Pr.hx(400), "The witch doctor") { return e }
         let x = rnd()
         if x < 0.25, let id = c.conds.randomElement() {
             c.conds.removeAll { $0 == id }; add("mood", 4)
@@ -61,7 +61,7 @@ extension Game {
         let tbl: [String: (String, Int)] = ["acu": ("Acupuncturist", 120), "chiro": ("Chiropractor", 90), "colon": ("Colon hydrotherapy", 200), "homeo": ("Homeopathic doctor", 80)]
         guard let A = tbl[kind] else { return NO("Pick a treatment.") }
         if c.age < 18 { return NO("You must be 18.") }
-        if let e = payFor(A.1, A.0) { return e }
+        if let e = payFor(Pr.hx(A.1), A.0) { return e }
         switch kind {
         case "acu":
             calm(10)

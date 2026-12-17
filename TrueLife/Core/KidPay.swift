@@ -15,12 +15,12 @@ extension Game {
 
     func kidCost(_ id: String, _ arg: String) -> (Int, String)? {
         switch id {
-        case "movies": return (15, "a movie ticket")
-        case "concert": return (80, "a concert ticket")
-        case "zoo": return (40, "a zoo ticket")
+        case "movies": return (Pr.px(15), "a movie ticket")
+        case "concert": return (Pr.px(80), "a concert ticket")
+        case "zoo": return (Pr.px(40), "a zoo ticket")
         case "outdoor":
-            if arg == "camp" { return (150, "a camping trip") }
-            if arg == "fish" { return (40, "a fishing trip") }
+            if arg == "camp" { return (Pr.px(150), "a camping trip") }
+            if arg == "fish" { return (Pr.px(40), "a fishing trip") }
             return nil
         case "salon":
             let S2 = T("SALON")[arg]; if S2.isNull { return nil }

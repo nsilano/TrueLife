@@ -14,7 +14,7 @@ extension Game {
     func newcomer(_ rel: String, _ g: String?, _ age: Int) -> Person {
         var p = mkPerson(rel, g, age, nil, 0); p.occ = npcOcc(age)
         if age >= 18 && p.occ != "Retired" {
-            let inc = ri(20, 150) * 1000; p.income = p.occ == "Between jobs" ? 0 : inc
+            let inc = jsRound(Double(ri(20, 150) * 1000) * ci["inc"].double); p.income = p.occ == "Between jobs" ? 0 : inc
             p.wealth = max(5, min(98, jsRound(Double(inc) / 1600 + Double(ri(-10, 10)))))
         }
         return p
@@ -28,8 +28,8 @@ extension Game {
         let text = type == "love" ? (scene ?? "You noticed someone \(at). \(Fmt.cap(he)) noticed you right back.") : (scene ?? "You got to talking with someone \(at).")
         let kid = c.age < 18, cash = kid || c.money >= 15
         let L: [(String, String, Bool)] = type == "love"
-            ? [("date", "Ask \(him) on a date", true), ("chat", "Strike up a friendly chat", true), ("treat", kid ? "Share your snacks" : "Buy them a coffee ($15)", cash), ("show", "Try to impress them", true), ("pass", "No, not my type", true)]
-            : [("friend", "Become friends", true), ("hang", kid ? "Invite them to hang out" : "Invite them out ($15)", cash), ("nums", "Swap numbers", true), ("pass", "Maybe later", true)]
+            ? [("date", "Ask \(him) on a date", true), ("chat", "Strike up a friendly chat", true), ("treat", kid ? "Share your snacks" : "Buy them a coffee (\(Fmt.money(Pr.px(15))))", cash), ("show", "Try to impress them", true), ("pass", "No, not my type", true)]
+            : [("friend", "Become friends", true), ("hang", kid ? "Invite them to hang out" : "Invite them out (\(Fmt.money(Pr.px(15))))", cash), ("nums", "Swap numbers", true), ("pass", "Maybe later", true)]
         s.pending = Pending(kind: "meet", title: type == "love" ? "Someone Caught Your Eye" : "Meet Someone New", cat: type == "love" ? "Love Interest" : "New Friend", text: text,
                             choices: L.enumerated().map { PChoice(id: $0.offset, text: $0.element.1, ok: $0.element.2, k: $0.element.0) }, type: type, person: p)
     }
@@ -58,7 +58,7 @@ extension Game {
     func resolveMeet(_ p: Pending, _ i: Int) {
         guard var x = p.person else { return }
         let k = i < p.choices.count ? (p.choices[i].k ?? "") : "", he = x.g == "male" ? "He" : "She", kid = c.age < 18
-        func pay() { if !kid { c.money -= 15 } }
+        func pay() { if !kid { c.money -= Pr.px(15) } }
         func join(_ rel: String, _ close: Int) { x.rel = rel; x.close = close; x.met = c.age; c.people.append(x) }
         if k == "pass" { write(p.type == "love" ? "You decided \(x.first) wasn't your type." : "You told \(x.first) maybe another time."); return }
         if p.type == "love" {

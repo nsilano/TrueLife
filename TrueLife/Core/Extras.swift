@@ -71,11 +71,11 @@ extension Game {
     public func trainFight() -> Result {
         if let s = fightStop(), c.age >= 16, c.age <= 46, c.st.health >= 40 { return NO(s) }
         if c.age < 16 { return NO("You must be 16.") }
-        if c.age >= 18 && c.money < 40 { return NO("A session at the fight gym costs $40.") }
+        if c.age >= 18 && c.money < Pr.px(40) { return NO("A session at the fight gym costs \(Fmt.money(Pr.px(40))).") }
         if let e = yrLimit("trainf", 2, "trained") { return e }
         return act(15) {
             yrBump("trainf")
-            if c.age >= 18 { c.money -= 40 }
+            if c.age >= 18 { c.money -= Pr.px(40) }
             c.fight.skill = min(100, c.fight.skill + ri(3, 6)); add("fitness", ri(1, 3)); calm(3)
             if ch(0.04) { add("health", -4); return R("You rolled your ankle sparring. Training continues, but slower.") }
             return R(pickS(["You hit the heavy bag until your knuckles went numb.", "You drilled footwork with an old coach who yells a lot.", "You sparred six rounds and learned something new each time."]))

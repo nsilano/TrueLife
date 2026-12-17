@@ -260,22 +260,13 @@ extension Game {
     }
 
     // MARK: Money
-    func taxOn(_ x: Int) -> Int {
-        var t = 0.0; var prev = 0
-        for (cap, r) in [(12000, 0.0), (50000, 0.15), (150000, 0.25), (Int.max, 0.35)] {
-            if x > prev { t += Double(min(x, cap) - prev) * r }
-            prev = cap
-        }
-        return jsRound(t)
-    }
-
     func yMoney() {
         let a = c.age
         var inc: [FinRow] = [], exp: [FinRow] = []
         if let j = c.job { inc.append(FinRow(name: jobTitle(j), amount: j.vol ? jsRound(Double(j.salary) * (0.35 + rnd() * 1.5)) : j.salary)) }
         if c.retired && c.pension > 0 { inc.append(FinRow(name: "Pension", amount: c.pension)) }
-        if a >= 65 && c.prison == nil { inc.append(FinRow(name: "Senior benefits", amount: 14000)) }
-        else if a >= 18 && c.job == nil && !c.retired && !inCollege && c.prison == nil && homeKind != "parents" { inc.append(FinRow(name: "Unemployment assistance", amount: 7000)) }
+        if statePension > 0 { inc.append(FinRow(name: a >= 65 ? "Senior benefits" : "State pension", amount: statePension)) }
+        else if a >= 18 && ci["un"].int > 0 && c.job == nil && !c.retired && !inCollege && c.prison == nil && homeKind != "parents" && a < ci["pen"][0].int { inc.append(FinRow(name: "Unemployment assistance", amount: ci["un"].int)) }
         if let sp = ppl("spouse").first, sp.age >= 18, let i = sp.income, i > 0 { inc.append(FinRow(name: sp.first + "'s income", amount: Int(Double(i) * 0.4))) }
         if socialIncome() > 0 { inc.append(FinRow(name: "Sponsorships", amount: jsRound(Double(socialIncome()) * (c.social.yp > 0 ? 1 : 0.3)))) }
         for k in ["art", "music", "writing"] where a >= 14 && (c.skills[k] ?? 0) >= 70 {
@@ -293,7 +284,9 @@ extension Game {
         if c.home.roomer == true && homeKind == "own" { inc.append(FinRow(name: "Rent: spare room", amount: roomRent(c.home))) }
         let gross = inc.reduce(0) { $0 + $1.amount }
         let taxable = (c.job?.salary ?? 0) + (c.retired ? c.pension : 0)
-        let tax = taxOn(taxable); if tax > 0 { exp.append(FinRow(name: "Taxes", amount: tax)) }
+        let tax = taxOn(taxable); if tax > 0 { exp.append(FinRow(name: "Income tax", amount: tax)) }
+        let soc = payrollOn(c.job?.salary ?? 0); if soc > 0 { exp.append(FinRow(name: "Social contributions", amount: soc)) }
+        if a >= 18 && ci["ins"].int > 0 && (c.job != nil || c.retired) && c.prison == nil && homeKind != "parents" { exp.append(FinRow(name: "Health insurance", amount: ci["ins"].int)) }
         let home = homeJSON, kind = homeKind
         if kind == "rent" {
             let split = (!ppl("spouse").isEmpty || ppl("partner").contains { $0.liveIn == true }) ? 0.5 : 1.0
@@ -315,7 +308,7 @@ extension Game {
                 c.props[i].mortgage = max(0, jsRound(Double(p.mortgage) * 1.06 - Double(pay)))
             }
             exp.append(FinRow(name: "Upkeep: " + nm, amount: upkeepOf(p)))
-            exp.append(FinRow(name: "Property tax: " + nm, amount: jsRound(Double(p.value) * 0.008)))
+            exp.append(FinRow(name: "Property tax: " + nm, amount: jsRound(Double(p.value) * ci["ptax"].double)))
             c.props[i].cond = max(5, (p.cond ?? 60) - ri(1, 5))
             c.props[i].value = jsRound(Double(p.value) * (1.025 + Double((c.props[i].cond ?? 60) - 60) / 4000 + (rnd() - 0.5) * 0.08))
         }
@@ -325,9 +318,9 @@ extension Game {
             c.garage[i].value = jsRound(Double(g.value) * (1 - g.dep))
             c.garage[i].cond = max(5, g.cond - ri(2, 6))
         }
-        if c.prison == nil && kind == "none" && a >= 18 { exp.append(FinRow(name: "Food", amount: 1200)) }
+        if c.prison == nil && kind == "none" && a >= 18 { exp.append(FinRow(name: "Food", amount: Pr.px(1200))) }
         else if c.prison == nil && kind != "parents" && a >= 18 { exp.append(FinRow(name: "Food", amount: T("DIETS")[c.habits.diet]["food"].int)) }
-        else if c.prison == nil && a >= 18 && kind == "parents" { exp.append(FinRow(name: "Chipping in at home", amount: 1500)) }
+        else if c.prison == nil && a >= 18 && kind == "parents" { exp.append(FinRow(name: "Chipping in at home", amount: Pr.px(1500))) }
         func carYear(_ car: inout Car) {
             if (car.loan ?? 0) > 0 {
                 var loan = jsRound(Double(car.loan ?? 0) * 1.06); let pay = min(loan, car.pay ?? loan)
@@ -341,9 +334,9 @@ extension Game {
         }
         if var car = c.car { carYear(&car); c.car = car }
         if var p = c.parked { for i in p.indices { carYear(&p[i]) }; c.parked = p }
-        let kids = ppl("child").filter { $0.age < 18 }.count; if kids > 0 { exp.append(FinRow(name: "Kids", amount: kids * 12000)) }
-        if a >= 18 && !pets.isEmpty { exp.append(FinRow(name: "Pets", amount: pets.reduce(0) { $0 + ($1.mo ?? 65) * 12 })) }
-        if c.habits.smoke && a >= 18 { exp.append(FinRow(name: "Cigarettes", amount: 2500)) }
+        let kids = ppl("child").filter { $0.age < 18 }.count; if kids > 0 { exp.append(FinRow(name: "Kids", amount: kids * Pr.px(12000))) }
+        if a >= 18 && !pets.isEmpty { exp.append(FinRow(name: "Pets", amount: pets.reduce(0) { $0 + ($1.mo ?? Pr.px(65)) * 12 })) }
+        if c.habits.smoke && a >= 18 { exp.append(FinRow(name: "Cigarettes", amount: Pr.px(2500))) }
         let dc = T("DRINK")[c.habits.drink]["cost"].int
         if dc > 0 && a >= 18 { exp.append(FinRow(name: "Alcohol", amount: dc)) }
         var tuition = 0

@@ -21,7 +21,37 @@ const list=a=>a.length<2?(a[0]||""):a.slice(0,-1).join(", ")+" and "+a[a.length-
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 
 // ---------- Character helpers ----------
-const C=()=>S.c;
+let APPLIED=null,BASE0=null;
+const CI=()=>COUNTRY_INFO[(typeof S!=="undefined"&&S&&S.c&&S.c.country)||"United States"]||COUNTRY_INFO["United States"];
+// Price helpers: px = local prices (housing, food, services), gx = goods (cars, gadgets), hx = out-of-pocket healthcare.
+const px=v=>Math.round(v*CI().col),gx=v=>Math.round(v*Math.sqrt(CI().col)),hx=v=>Math.round(v*CI().hc*CI().col);
+const C=()=>{const c=S.c;if(c&&c.country!==APPLIED)applyCountry();return c};
+// Rescales the price/wage tables for the country the character lives in (always from the untouched base copy).
+function applyCountry(){const c=S&&S.c;if(!c)return;const I=CI(),k=c.country||"United States";
+ if(!BASE0)BASE0=JSON.parse(JSON.stringify({HOMES,HOME_STD,HOME_LUX,CAR_LOW,CARS,BIKES,INSTR,SHOP,ACCS,SALON,SURGERIES,DIETS,DRINK,PETS,PET_COST_RANGE,TRIPS,GIGS,PROGRAMS,JOBS:typeof JOBS!=="undefined"?JOBS.map(j=>j.salary):[]}));
+ const B=BASE0,col=I.col,g=Math.sqrt(col),r=(v,n)=>v<=0?0:Math.max(n,Math.round(v/n)*n);
+ for(const h in HOMES){if(B.HOMES[h].rent)HOMES[h].rent=r(B.HOMES[h].rent*col,10);if(B.HOMES[h].price)HOMES[h].price=r(B.HOMES[h].price*col,1000)}
+ for(const L of[["HOME_STD",HOME_STD],["HOME_LUX",HOME_LUX]])L[1].forEach((t,i)=>{t[2]=r(B[L[0]][i][2]*col,1000);t[3]=r(B[L[0]][i][3]*col,1000)});
+ CAR_LOW.forEach((t,i)=>{t[1]=r(B.CAR_LOW[i][1]*g,100)});for(const id in CARS)CARS[id].price=r(B.CARS[id].price*g,100);
+ for(const n of["BIKES","INSTR"])eval(n).forEach((t,i)=>{t[1]=r(B[n][i][1]*g,5);t[2]=r(B[n][i][2]*g,5)});
+ for(const n of["SHOP","ACCS"])for(const id in eval(n))eval(n)[id].cost=r(B[n][id].cost*g,5);
+ for(const id in SALON)SALON[id].cost=r(B.SALON[id].cost*col,5);
+ for(const id in SURGERIES)SURGERIES[id].cost=r(B.SURGERIES[id].cost*g,100);
+ for(const id in DIETS)DIETS[id].food=r(B.DIETS[id].food*col,50);
+ for(const id in DRINK)DRINK[id].cost=Math.round(B.DRINK[id].cost*col);
+ for(const id in PETS){PETS[id].cost=r(B.PETS[id].cost*col,5);PETS[id].mo=r(B.PETS[id].mo*col,1)}
+ for(const id in PET_COST_RANGE)PET_COST_RANGE[id]=B.PET_COST_RANGE[id].map(v=>r(v*col,10));
+ for(const kk in TRIPS)for(const o in TRIPS[kk].opts)if(TRIPS[kk].opts[o].base!=null)TRIPS[kk].opts[o].base=r(B.TRIPS[kk].opts[o].base*g,50);
+ GIGS.forEach((x,i)=>{x.pay=[Math.max(2,Math.round(B.GIGS[i].pay[0]*I.inc)),Math.max(4,Math.round(B.GIGS[i].pay[1]*I.inc))];x.rate=B.GIGS[i].rate.replace(/\$(\d+(?:\.\d+)?)/,(m,n)=>"$"+(+n*I.inc<1?(+n*I.inc).toFixed(2):Math.max(1,Math.round(+n*I.inc))))});
+ for(const id in PROGRAMS)PROGRAMS[id].tuition=r(B.PROGRAMS[id].tuition*I.tu,100);
+ if(typeof JOBS!=="undefined")JOBS.forEach((j,i)=>{if(B.JOBS[i]!=null)j.salary=r(B.JOBS[i]*I.inc,100)});
+ if(typeof EVENTS!=="undefined"){if(BASE0.EV===undefined)BASE0.EV=JSON.stringify(EVENTS);const f=(col+I.inc)/2,base=JSON.parse(BASE0.EV);
+  const rn=v=>{const a=Math.abs(v),u=a<20?1:a<100?5:a<1000?10:a<10000?50:100;return Math.max(1,Math.round(a*f/u)*u)*Math.sign(v)};
+  const walk=o=>{if(typeof o==="string")return f===1?o:o.replace(/\$(\d[\d,]*)/g,(m,n)=>"$"+grp(rn(+n.replace(/,/g,""))));if(Array.isArray(o))return o.map(walk);
+   if(o&&typeof o==="object"){const r={};for(const k in o)r[k]=f!==1&&(k==="money"||k==="minMoney"||k==="maxMoney")&&typeof o[k]==="number"?rn(o[k]):walk(o[k]);return r}return o};
+  EVENTS.length=0;base.map(walk).forEach(e=>EVENTS.push(e))}
+ if(APPLIED!==null){S.market=null;if(c.yr){c.yr.list=null;c.yr.ptl=null;c.yr.rec=null}}
+ APPLIED=k}
 const alive=()=>C().people.filter(p=>p.alive);
 const ppl=rel=>alive().filter(p=>p.rel===rel);
 const partner=()=>alive().find(p=>p.rel==="partner"||p.rel==="spouse");
@@ -423,10 +453,21 @@ function yConditions(){const c=C(),h=c.habits;const cleared=[];
  cleared.forEach(n=>write(`Your ${n} cleared up.`))}
 
 // ---------- Money ----------
-function taxOn(x){let t=0;const b=[[12000,0],[50000,.15],[150000,.25],[Infinity,.35]];let prev=0;for(const[cap,r]of b){if(x>prev)t+=(Math.min(x,cap)-prev)*r;prev=cap}return Math.round(t)}
+// Income tax: the country's brackets are on US-equivalent income (income / wage level), then scaled back.
+function taxOn(x){const I=CI(),n=Math.max(0,x)/I.inc;let t=0,prev=0;for(const[cap,r]of I.tax){if(n>prev)t+=(Math.min(n,cap)-prev)*r;prev=cap}return Math.round(t*I.inc)}
+// Rules of the country you live in, shown on the Me screen.
+function countryFacts(){const c=C(),I=CI(),top=I.tax.filter(b=>b[1]>0).slice(-1)[0],lowest=I.tax[0][1];
+ const hc=I.hc<=.2?"Public, nearly free":I.hc<=.45?"Mostly public":I.hc<=.7?"Mixed, you pay a share":"Mostly out of pocket";
+ const gam=(c.city==="Hong Kong"?18:I.gamble),lot=(c.city==="Hong Kong"?18:I.lotto);
+ return[["Currency",I.sym+" · "+(CODES[c.country]||"")],["Income tax",top?`${Math.round((lowest>0?lowest:top[1]*0)*100)}–${Math.round(top[1]*100)}%`.replace(/^0–/,"up to "):"None"],["Payroll contributions",I.pay?Math.round(I.pay*100)+"% of wages":"None"],
+  ["State pension",I.pen[1]>0?`From age ${I.pen[0]}`:"None for you"],["Unemployment benefit",I.un>0?"Yes":"None"],["Healthcare",hc+(I.ins>0?` · insurance ${money(I.ins)}/yr`:"")],
+  ["University tuition",I.tu===0?"Free":I.tu<.3?"Low":I.tu<.8?"Moderate":"High"],["Drinking age",String(I.drink)],["Smoking age",String(I.smoke)],["Marriage age",String(I.marry)],["Adoption age",String(I.adopt)],
+  ["Casinos",gam==null?"Illegal":"Legal from "+gam],["Lottery",lot==null?"Illegal":"Legal from "+lot],["Prison sentences",I.pun>=1.2?"Harsh":I.pun<=.7?"Lenient":"Average"]]}
+const payrollOn=w=>Math.round(Math.max(0,w)*CI().pay);
+const statePension=()=>{const c=C();return c.age>=CI().pen[0]&&!c.prison?CI().pen[1]:0};
 // ----- Finances summary (the Finances popup) -----
 function finSummary(){const c=C(),sp=ppl("spouse")[0],f=c.finance;
- const mine=(c.job?c.job.salary:0)+(c.retired?(c.pension||0):0)+(c.age>=65&&!c.prison?14000:0)+(typeof socialIncome==="function"?socialIncome():0);
+ const mine=(c.job?c.job.salary:0)+(c.retired?(c.pension||0):0)+statePension()+(typeof socialIncome==="function"?socialIncome():0);
  const hers=sp&&sp.age>=18&&sp.income?Math.round(sp.income*.4):0;
  const liab=c.loan+(c.loans||[]).reduce((s,l)=>s+l.bal,0)+(homeInfo().kind==="own"?Math.round(c.home.mortgage):0)+(c.props||[]).reduce((s,p)=>s+Math.round(p.mortgage),0)+allCars().reduce((s,k)=>s+(k.loan||0),0)+Math.max(0,-c.money);
  const nw=netWorth();
@@ -441,8 +482,8 @@ function finSummary(){const c=C(),sp=ppl("spouse")[0],f=c.finance;
 function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  if(c.job)inc.push([jobTitle(c.job),c.job.vol?Math.round(c.job.salary*(.35+rnd()*1.5)):c.job.salary]);
  if(c.retired&&c.pension)inc.push(["Pension",c.pension]);
- if(a>=65&&!c.prison)inc.push(["Senior benefits",14000]);
- else if(a>=18&&!c.job&&!c.retired&&!inCollege()&&!c.prison&&homeInfo().kind!=="parents")inc.push(["Unemployment assistance",7000]);
+ if(statePension()>0)inc.push([a>=65?"Senior benefits":"State pension",statePension()]);
+ else if(a>=18&&CI().un>0&&!c.job&&!c.retired&&!inCollege()&&!c.prison&&homeInfo().kind!=="parents"&&a<CI().pen[0])inc.push(["Unemployment assistance",CI().un]);
  const sp=ppl("spouse")[0];if(sp&&sp.age>=18&&sp.income)inc.push([sp.first+"'s income",tr(sp.income*.4)]);
  if(socialIncome()>0)inc.push(["Sponsorships",Math.round(socialIncome()*(c.social.yp?1:.3))]);
  for(const k of ["art","music","writing"])if(a>=14&&c.skills[k]>=70){const v=ri(0,tr(c.skills[k]*60));if(v>0)inc.push([HOBBIES[k].name+" on the side",v])}
@@ -451,23 +492,25 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  let pRev=0;for(const p of c.props){tickRental(p);const rent=Math.round(rentOf(p)*(p.tn&&p.tn.late?.5:1));if(rent){inc.push(["Rent: "+p.name,rent]);pRev+=rent}}
  if(c.home.roomer&&home.kind==="own")inc.push(["Rent: spare room",roomRent(c.home)])
  const gross=inc.reduce((s,x)=>s+x[1],0),taxable=(c.job?c.job.salary:0)+(c.retired?c.pension:0);
- const tax=taxOn(taxable);if(tax)exp.push(["Taxes",tax]);
+ const tax=taxOn(taxable);if(tax)exp.push(["Income tax",tax]);
+ const soc=payrollOn(c.job?c.job.salary:0);if(soc)exp.push(["Social contributions",soc]);
+ if(a>=18&&CI().ins>0&&(c.job||c.retired)&&!c.prison&&homeInfo().kind!=="parents")exp.push(["Health insurance",CI().ins]);
  const home=homeInfo();
  if(home.kind==="rent")exp.push(["Rent",home.rent*(ppl("spouse").length||ppl("partner").some(p=>p.liveIn)?.5:1)]);
  if(home.kind==="own"){if(c.home.mortgage>0){const pay=Math.min(c.home.pay,Math.round(c.home.mortgage*1.06));exp.push(["Mortgage",pay]);c.home.mortgage=Math.max(0,Math.round(c.home.mortgage*1.06-pay))}exp.push(["Home upkeep",c.home.cond!=null?upkeepOf(c.home):Math.round(c.home.value*.01)])}
  for(const p of c.props){if(p.mortgage>0){const pay=Math.min(p.pay,Math.round(p.mortgage*1.06));exp.push(["Mortgage: "+p.name,pay]);p.mortgage=Math.max(0,Math.round(p.mortgage*1.06-pay))}
-  exp.push(["Upkeep: "+p.name,upkeepOf(p)]);exp.push(["Property tax: "+p.name,Math.round(p.value*.008)]);
+  exp.push(["Upkeep: "+p.name,upkeepOf(p)]);exp.push(["Property tax: "+p.name,Math.round(p.value*CI().ptax)]);
   p.cond=Math.max(5,p.cond-ri(1,5));p.value=Math.round(p.value*(1.025+(p.cond-60)/4000+(rnd()-.5)*.08))}
  for(const g of c.garage){exp.push(["Upkeep: "+g.name,Math.round(g.value*g.up+g.fix)]);g.value=Math.round(g.value*(1-g.dep));g.cond=Math.max(5,g.cond-ri(2,6))}
- if(!c.prison&&home.kind==="none"&&a>=18)exp.push(["Food",1200]);
+ if(!c.prison&&home.kind==="none"&&a>=18)exp.push(["Food",px(1200)]);
  else if(!c.prison&&home.kind!=="parents"&&a>=18)exp.push(["Food",DIETS[c.habits.diet].food]);
- else if(!c.prison&&a>=18&&home.kind==="parents")exp.push(["Chipping in at home",1500]);
+ else if(!c.prison&&a>=18&&home.kind==="parents")exp.push(["Chipping in at home",px(1500)]);
  for(const k of allCars()){if(k.loan>0){k.loan=Math.round(k.loan*1.06);const pay=Math.min(k.loan,k.pay||k.loan);exp.push(["Car payment",pay]);k.loan-=pay;if(k.loan<=0){k.loan=0;k.pay=0}}
   exp.push(["Car costs",Math.round(k.value*.08)+1200]);k.value=Math.round(k.value*.88);
   k.cond=Math.max(0,(k.cond??70)-ri(5,12));if(k.cond<25){exp.push(["Breakdown repairs",Math.round(k.value*.05)+400]);k.cond=50}}
- const kids=ppl("child").filter(k=>k.age<18).length;if(kids)exp.push(["Kids",kids*12000]);
- if(a>=18&&pets().length)exp.push(["Pets",pets().reduce((a,p)=>a+(p.mo||65)*12,0)]);
- if(c.habits.smoke&&a>=18)exp.push(["Cigarettes",2500]);
+ const kids=ppl("child").filter(k=>k.age<18).length;if(kids)exp.push(["Kids",kids*px(12000)]);
+ if(a>=18&&pets().length)exp.push(["Pets",pets().reduce((a,p)=>a+(p.mo||px(65))*12,0)]);
+ if(c.habits.smoke&&a>=18)exp.push(["Cigarettes",px(2500)]);
  if(DRINK[c.habits.drink].cost&&a>=18)exp.push(["Alcohol",DRINK[c.habits.drink].cost]);
  let tuition=0;
  if(inCollege()){const P=PROGRAMS[c.ed.program||"university"];let share=1;

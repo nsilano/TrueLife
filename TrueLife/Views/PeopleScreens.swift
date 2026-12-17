@@ -102,6 +102,9 @@ struct MeScreen: View {
             if c.age >= 14 || !rs.work.isEmpty { SectionTitle("Work history"); if rs.work.isEmpty { Note("No jobs yet.") } else { ForEach(Array(rs.work.enumerated()), id: \.offset) { _, x in Row(icon: "briefcase", title: x.0, sub: x.1) } } }
             if !rs.education.isEmpty { SectionTitle("Education"); ForEach(Array(rs.education.enumerated()), id: \.offset) { _, x in Row(icon: "cap", title: x.0, sub: x.1) } }
             if !rs.crime.isEmpty { SectionTitle("Criminal history"); ForEach(Array(rs.crime.enumerated()), id: \.offset) { _, x in Row(icon: "scale", title: x.0, sub: x.1, warn: true) } }
+            SectionTitle("Living in \(c.country)")
+            ForEach(Array(g.countryFacts.enumerated()), id: \.offset) { _, x in Row(icon: "globe", title: x.0, sub: x.1) }
+            Note("Taxes, prices, wages and laws are approximations of real life in each country.")
             SectionTitle("Game")
             Row(icon: "exit", title: "Start a New Life", sub: "Your current life will be lost", warn: true) { store.startOver() }
         }

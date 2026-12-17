@@ -127,9 +127,9 @@ extension Game {
                 closer(id, -4); return R("You tried to sell \(n) something. \(he(p)) wasn't buying it.")
             }
         case "gift":
-            if c.money < 100 { return NO("A gift costs $100.") }
+            if c.money < Pr.px(100) { return NO("A gift costs \(Fmt.money(Pr.px(100))).") }
             return act(0) {
-                c.money -= 100; closer(id, ri(6, 12)); if b { c.job!.perf = clamp(c.job!.perf + 3) }
+                c.money -= Pr.px(100); closer(id, ri(6, 12)); if b { c.job!.perf = clamp(c.job!.perf + 3) }
                 return R(b ? "You gave \(n) a gift. Suspiciously thoughtful, but it worked." : "You gave \(n) a nice gift. \(he(p)) was touched.")
             }
         case "insult":
@@ -178,7 +178,7 @@ extension Game {
             return act(0) {
                 if ch(0.15 + Double(charm - 50) / 150 + Double(c.looks - 50) / 250 + Double(p.close - 50) / 200) {
                     c.job!.team!.removeAll { $0.id == id }; c.job!.team!.append(mkTeamMember(c.job!, boss: b))
-                    var f = p; f.rel = "partner"; f.close = clamp(ri(55, 70)); f.income = ri(25, 90) * 1000; f.met = c.age
+                    var f = p; f.rel = "partner"; f.close = clamp(ri(55, 70)); f.income = jsRound(Double(ri(25, 90) * 1000) * ci["inc"].double); f.met = c.age
                     c.people.append(f); add("mood", 10); glow(5)
                     return R("\(n) said yes! You two are officially dating.")
                 }

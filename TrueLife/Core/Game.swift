@@ -10,19 +10,23 @@ public enum Fmt {
         for ch in s.reversed() { if cnt > 0 && cnt % 3 == 0 { out.append(",") }; out.append(ch); cnt += 1 }
         return String(out.reversed())
     }
-    public static func money(_ v: Int) -> String { (v < 0 ? MINUS : "") + "$" + grp(v) }
+    public static func money(_ v: Int) -> String {
+        let x = Pr.fx == 1 ? v : jsRound(Double(v) * Pr.fx)
+        return (x < 0 ? MINUS : "") + Pr.prefix + grp(x)
+    }
     public static func money(_ v: Double) -> String { money(jsRound(v)) }
-    public static func moneyShort(_ v: Int) -> String {
+    public static func moneyShort(_ v0: Int) -> String {
+        let v = Pr.fx == 1 ? v0 : jsRound(Double(v0) * Pr.fx), P = Pr.prefix
         let a = Double(abs(v)), s = v < 0 ? MINUS : ""
         func t(_ x: Double, _ p: Int) -> String {
             let m = pow(10.0, Double(p)); let r = (x * m).rounded() / m
             return r == r.rounded() ? String(Int(r)) : String(r)
         }
-        if a >= 1e9 { return s + "$" + t(a / 1e9, 2) + "B" }
-        if a >= 1e6 { return s + "$" + t(a / 1e6, 2) + "M" }
-        if a >= 1e5 { return s + "$" + t(a / 1e3, 0) + "K" }
-        if a >= 1e4 { return s + "$" + t(a / 1e3, 1) + "K" }
-        return s + "$" + grp(Int(a.rounded()))
+        if a >= 1e9 { return s + P + t(a / 1e9, 2) + "B" }
+        if a >= 1e6 { return s + P + t(a / 1e6, 2) + "M" }
+        if a >= 1e5 { return s + P + t(a / 1e3, 0) + "K" }
+        if a >= 1e4 { return s + P + t(a / 1e3, 1) + "K" }
+        return s + P + grp(Int(a.rounded()))
     }
     public static func signed(_ v: Int) -> String { v >= 0 ? "+\(v)" : MINUS + String(abs(v)) }
     public static func signedMoney(_ v: Int) -> String { v >= 0 ? "+" + money(v) : money(v) }
@@ -47,9 +51,14 @@ public func clamp(_ v: Int) -> Int { max(0, min(100, v)) }
 /// Faithful port of the web version, so both play the same.
 public final class Game {
     public var s: State
-    public let events: [LifeEvent]
-    public let jobs: [JobDef]
-    public let W: JSON
+    public var events: [LifeEvent]
+    public var jobs: [JobDef]
+    public var W: JSON
+    /// Untouched tables: the country rescaling (Country.swift) always starts from these.
+    var W0: JSON
+    var events0: [LifeEvent]
+    var jobs0: [JobDef]
+    var appliedCountry: String? = nil
 
     // Per-action presentation state (see act()).
     var kick: String? = nil
@@ -65,7 +74,7 @@ public final class Game {
     public var race: RaceSession?
 
     public init(catalog: Catalog, seed: UInt32? = nil) {
-        events = catalog.events; jobs = catalog.jobs; W = catalog.world
+        events = catalog.events; jobs = catalog.jobs; W = catalog.world; W0 = catalog.world; events0 = catalog.events; jobs0 = catalog.jobs
         s = State(rng: Mulberry(seed: seed ?? UInt32.random(in: 1...UInt32.max)))
         newLife(nil, nil, nil)
     }
@@ -88,7 +97,7 @@ public final class Game {
     }
 
     // MARK: Table access
-    func T(_ name: String) -> JSON { W[name] }
+    func T(_ name: String) -> JSON { if appliedCountry != s.c.country { applyCountry() }; return W[name] }
     var homeJSON: JSON { T("HOMES")[c.home.type] }
     var homeKind: String { homeJSON["kind"].string }
     var homeName: String { c.home.name ?? homeJSON["name"].string }
@@ -272,7 +281,7 @@ public final class Game {
         let lo = c.age < 18 ? max(13, c.age - 1) : max(18, c.age - 6)
         let hi = c.age < 18 ? min(17, c.age + 1) : c.age + 6
         var p = mkPerson("partner", gg, ri(lo, max(lo, hi)), nil, ri(50, 75))
-        if p.age >= 18 { p.income = ri(1, 10) <= 2 ? 0 : ri(18, 95) * 1000 }
+        if p.age >= 18 { p.income = ri(1, 10) <= 2 ? 0 : jsRound(Double(ri(18, 95) * 1000) * ci["inc"].double) }
         return p
     }
 

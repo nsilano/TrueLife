@@ -37,7 +37,7 @@ extension Game {
     public static let horseColors: [UInt32] = [0xE00000, 0xF47421, 0x0A8A2A, 0x0A4DFF, 0x7A0F8F]
 
     public func raceOpen() -> Result {
-        if c.age < 18 { return NO("You must be 18 to go to the track.") }
+        if let g = gambleStop() { return NO(g) }
         if c.prison != nil { return NO("Not from in here.") }
         if s.pending != nil { return NO("Decide on the event first.") }
         if let e = yrLimit("track", 2, "been to the track") { return e }

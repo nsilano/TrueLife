@@ -13,7 +13,7 @@ function loveGender(){const c=C(),o=orientation();return o==="gay"?c.g:o==="bi"?
 function npcOcc(age){if(age<5)return"Toddler";if(age<18)return"Student";if(age>=68)return"Retired";return ch(.08)?"Between jobs":pick(JOBS_NPC)}
 function loveAge(){const c=C();if(c.age<18)return Math.max(13,Math.min(17,c.age+ri(-1,1)));return Math.max(18,c.age+ri(-6,6))}
 function newcomer(rel,g,age){const p=mkPerson(rel,g,age,null,0);p.occ=npcOcc(age);
- if(age>=18&&p.occ!=="Retired"){const inc=ri(20,150)*1000;p.income=p.occ==="Between jobs"?0:inc;p.wealth=Math.max(5,Math.min(98,Math.round(inc/1600+ri(-10,10))))}
+ if(age>=18&&p.occ!=="Retired"){const inc=Math.round(ri(20,150)*1000*CI().inc);p.income=p.occ==="Between jobs"?0:inc;p.wealth=Math.max(5,Math.min(98,Math.round(inc/1600+ri(-10,10))))}
  return p}
 function canMeetLove(){const c=C();return c.age>=14&&!partner()&&!c.prison&&c.alive}
 function canMeetFriend(){const c=C();return c.age>=4&&!c.prison&&ppl("friend").length<9}
@@ -22,8 +22,8 @@ function offerMeet(type,where,scene){const c=C();
  const he=p.g==="male"?"he":"she",
   text=type==="love"?(scene||`You noticed someone ${where}. ${cap(he)} noticed you right back.`):(scene||`You got to talking with someone ${where}.`);
  const him=p.g==="male"?"him":"her",kid=c.age<18,cash=kid||c.money>=15;
- const L=type==="love"?[["date",`Ask ${him} on a date`],["chat","Strike up a friendly chat"],["treat",kid?"Share your snacks":"Buy them a coffee ($15)",cash],["show","Try to impress them"],["pass","No, not my type"]]
-  :[["friend","Become friends"],["hang",kid?"Invite them to hang out":"Invite them out ($15)",cash],["nums","Swap numbers"],["pass","Maybe later"]];
+ const L=type==="love"?[["date",`Ask ${him} on a date`],["chat","Strike up a friendly chat"],["treat",kid?"Share your snacks":`Buy them a coffee (${money(px(15))})`,cash],["show","Try to impress them"],["pass","No, not my type"]]
+  :[["friend","Become friends"],["hang",kid?"Invite them to hang out":`Invite them out (${money(px(15))})`,cash],["nums","Swap numbers"],["pass","Maybe later"]];
  S.pending={kind:"meet",type,person:p,text,choices:L.map((x,i)=>({i,k:x[0],text:x[1],ok:x[2]!==false}))}}
 // called after an activity succeeds
 function maybeMeet(id){const c=C(),X=SPOTS[id];if(!X||S.pending||c.prison||!c.alive)return;
@@ -37,7 +37,7 @@ function yearMeet(ctx){const c=C();if(!ctx||S.pending)return;
  if(canMeetLove()&&ch(c.age<18?.1:.12))offerMeet("love",place,ctx==="work"?"Someone from the office keeps finding excuses to talk to you.":ctx==="school"?"Someone in your class keeps stealing glances at you.":null)}
 const DENY=["said they were flattered, but they're not looking right now.","laughed nervously and said they had to be somewhere.","said they only see you as a friend.","said they were already seeing someone.","gave you a polite smile and walked away."];
 function resolveMeet(p,i){const c=C(),x=p.person,k=(p.choices[i]||{}).k,he=x.g==="male"?"He":"She",kid=c.age<18;
- const pay=()=>{if(!kid)c.money-=15};
+ const pay=()=>{if(!kid)c.money-=px(15)};
  const join=(rel,close)=>{x.rel=rel;x.close=close;x.met=c.age;c.people.push(x)};
  if(k==="pass"){write(p.type==="love"?`You decided ${x.first} wasn't your type.`:`You told ${x.first} maybe another time.`);return}
  if(p.type==="love"){

@@ -17,7 +17,7 @@ struct WorkScreen: View {
                 Row(icon: "x", title: "Skip Class", warn: true) { store.run { store.game.skipClass() } }
                 Row(icon: "exit", title: "Drop Out", warn: true) { store.run { store.game.dropOut() } }
             }
-            if c.age >= 18 && !c.ed.diploma && !g.inSchool { Row(icon: "doc", title: "Equivalency Exam", sub: "$200 · get a diploma", tag: energyTag(15)) { store.run { store.game.exam() } } }
+            if c.age >= 18 && !c.ed.diploma && !g.inSchool { Row(icon: "doc", title: "Equivalency Exam", sub: "\(Fmt.money(Pr.px(200))) · get a diploma", tag: energyTag(15)) { store.run { store.game.exam() } } }
             if c.loan > 0 { Row(icon: "coin", title: "Student Loans: \(Fmt.money(c.loan))", sub: "Pay it all off", tag: "Pay") { store.run { store.game.payLoan(nil) } } }
 
             // every option is listed; ones you are too young for (or retired from) are greyed out with the reason
@@ -162,7 +162,7 @@ struct FightScreen: View {
         Page(title: "Fight Scene") {
             Note("Rank: \(Game.ranks[f.rank]) · \(f.w) wins / \(f.l) losses · Skill \(f.skill) · Earned \(Fmt.money(f.earn))")
             if let s = g.fightStop() { Note(s) }
-            Row(icon: "run", title: "Train at the Gym", sub: "$40 · build fight skill", tag: energyTag(15)) { store.run { store.game.trainFight() } }
+            Row(icon: "run", title: "Train at the Gym", sub: "\(Fmt.money(Pr.px(40))) · build fight skill", tag: energyTag(15)) { store.run { store.game.trainFight() } }
             ForEach(Array(Game.tiers.enumerated()), id: \.offset) { (i, t) in
                 let p = g.fightOdds(i)
                 Row(icon: "bolt", title: t.0, sub: "\(Game.oddsWord(p)) · \(jsRound(p * 100))% to win", tag: energyTag(25), warn: true) { store.run { store.game.fightMatch(i) } }
@@ -180,7 +180,7 @@ struct SocialScreen: View {
             Note("\(Game.fmtK(s.followers)) followers · \(s.posts) posts · Sponsorships: \(g.socialIncome() > 0 ? Fmt.money(g.socialIncome()) + "/yr" : "need 5K followers"). Post regularly or your audience drifts away.")
             Row(icon: "chat", title: "Post Something", sub: "Free", tag: energyTag(5)) { store.run { store.game.socialAct("post") } }
             Row(icon: "film", title: "Go Live", sub: "Bigger gains, bigger risks", tag: energyTag(10)) { store.run { store.game.socialAct("live") } }
-            Row(icon: "coin", title: "Buy a Promotion", sub: "$500 · quick follower boost") { store.run { store.game.socialAct("promo") } }
+            Row(icon: "coin", title: "Buy a Promotion", sub: "\(Fmt.money(Pr.px(500))) · quick follower boost") { store.run { store.game.socialAct("promo") } }
             Row(icon: "star", title: "Collab With a Creator", sub: "Needs 1K followers", tag: energyTag(10)) { store.run { store.game.socialAct("collab") } }
         }
     }

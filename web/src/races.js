@@ -2,7 +2,7 @@
 const HORSE_NAMES=["Dust Devil","Sugar Rush","Lucky Penny","Midnight Oats","Velvet Thunder","Captain Carrot","Salt and Pepper","Rocket Fuel","Marmalade Sky","Paper Moon","Gravy Train","Copper Kettle","Jolly Roger Ham","Turbo Turnip","Blue Biscuit","Wild Clementine","Hoofprint","Second Wind","Ginger Snap","Last Call"];
 const HORSE_COLORS=["#e00000","#f47421","#0a8a2a","#0a4dff","#7a0f8f"];
 const RACE_ADMIT=10;
-function raceOpen(){const c=C();if(c.age<18)return R("You must be 18 to go to the track.",false);if(c.prison)return R("Not from in here.",false);if(S.pending)return R("Decide on the event first.",false);
+function raceOpen(){const c=C();{const g=gambleStop();if(g)return R(g,false)}if(c.prison)return R("Not from in here.",false);if(S.pending)return R("Decide on the event first.",false);
  {const L=yrLimit("track",2,"been to the track");if(L)return L}if(c.money<RACE_ADMIT)return R(`Admission is ${money(RACE_ADMIT)}.`,false);
  return R("",true,null,{race:{stage:"gate",track:c.city+" Downs"}})}
 function raceGo(rc){const c=C();if(c.money<RACE_ADMIT)return"You can't afford admission.";c.money-=RACE_ADMIT;yrBump("track");

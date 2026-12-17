@@ -7,8 +7,8 @@ const cardText=r=>["A","2","3","4","5","6","7","8","9","10","J","Q","K"][r-1];
 const drawCard=()=>ri(1,13);
 function handTotal(h){let t=0,a=0;for(const r of h){if(r===1){a++;t+=11}else t+=r>10?10:r}while(t>21&&a>0){t-=10;a--}return t}
 const isBJ=h=>h.length===2&&handTotal(h)===21;
-function casinoOpen(game){const c=C(),G=GAMES[game];if(!G||!G.table)return R("Pick a game.",false);if(c.age<18)return R("You must be 18 to gamble.",false);
- if(c.prison)return R("Not from in here.",false);if(S.pending)return R("Decide on the event first.",false);if(c.money<10)return R("You need at least $10 to sit down.",false);
+function casinoOpen(game){const c=C(),G=GAMES[game];if(!G||!G.table)return R("Pick a game.",false);{const g=gambleStop();if(g)return R(g,false)}
+ if(c.prison)return R("Not from in here.",false);if(S.pending)return R("Decide on the event first.",false);if(c.money<px(10))return R(`You need at least ${money(px(10))} to sit down.`,false);
  return R("",true,null,{casino:{game,name:G.name,bet:0,phase:"bet",net:0,hands:0,seated:false,msg:"",last:0}})}
 function casinoSettle(cs,profit,text){const c=C(),heavy=cs.bet>=(c.money-profit)*.5;c.money+=profit;cs.net+=profit;cs.hands++;cs.last=profit;cs.msg=text;cs.phase="done";
  c.addict.gambling=clamp(c.addict.gambling+(heavy?5:2));add("mood",profit>0?1:profit<0?-1:0);if(c.addict.gambling>60)add("stress",1);S.peak=Math.max(S.peak,c.money)}

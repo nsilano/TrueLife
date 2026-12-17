@@ -8,8 +8,8 @@ function fightOdds(t){const c=C(),f=fightF(),r=f.rank;
  return Math.min(.92,Math.max(.08,.5+(c.fit-50)/160+(f.skill-(r*18+TIERS[t][1]*12+10))/110+(c.st.health-60)/300+(c.st.smarts-50)/400+martialBest()*.025))}
 const oddsWord=p=>p>=.72?"Heavy favorite":p>=.57?"Favored":p>=.43?"Even odds":p>=.28?"Underdog":"Long shot";
 function trainFight(){const c=C(),f=fightF();{const L=yrLimit("trainf",2);if(L)return L}const s=fightStop();if(s&&c.age>=16&&c.age<=46&&c.st.health>=40)return R(s,false);if(c.age<16)return R("You must be 16.",false);
- if(c.age>=18&&c.money<40)return R("A session at the fight gym costs $40.",false);
- return act(15,()=>{if(c.age>=18)c.money-=40;f.skill=Math.min(100,f.skill+ri(3,6));add("fitness",ri(1,3));calm(3);
+ if(c.age>=18&&c.money<px(40))return R(`A session at the fight gym costs ${money(px(40))}.`,false);
+ return act(15,()=>{if(c.age>=18)c.money-=px(40);f.skill=Math.min(100,f.skill+ri(3,6));add("fitness",ri(1,3));calm(3);
   if(ch(.04)){add("health",-4);return R("You rolled your ankle sparring. Training continues, but slower.")}
   return R(pick(["You hit the heavy bag until your knuckles went numb.","You drilled footwork with an old coach who yells a lot.","You sparred six rounds and learned something new each time."]))})}
 function fightMatch(t){const c=C(),f=fightF(),s=fightStop();if(s)return R(s,false);if(!TIERS[t])return R("Pick a match.",false);if((c.yr.fights||0)>=3)return R("You've fought enough this year. Let your body heal.",false);

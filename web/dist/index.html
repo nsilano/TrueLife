@@ -655,6 +655,12 @@ const NAMES={
 "Kenya":{m:["Brian","Kevin","Otieno","Kamau","Mwangi","Juma","Omondi","Wanjiru","Kipchoge","Baraka","Daniel","Samuel","Joseph","Peter"],f:["Wanjiku","Achieng","Akinyi","Njeri","Amina","Faith","Mercy","Grace","Wambui","Zawadi","Naomi","Joy","Esther","Halima"],l:["Kamau","Otieno","Mwangi","Odhiambo","Kipchoge","Njoroge","Wanjala","Kiprop","Mutua","Ochieng","Kariuki","Omondi","Mohamed","Chebet","Maina","Waweru"]}
 };
 
+// Per-country economy and laws. Money in the engine is kept in base units (a US dollar at US prices); sym/fx are display only.
+// inc scales wages, col scales local prices (housing, food, services), tu scales tuition, hc scales out-of-pocket healthcare.
+// tax brackets are on US-equivalent income (income / inc); pay = payroll/social contributions; pen = [state pension age, base amount a year]; un = unemployment benefit; ins = yearly health insurance premium for working adults.
+// drink/smoke/marry/adopt = minimum ages; gamble = casino age, lotto = lottery age (null = illegal); pun = prison sentence multiplier; visa = emigration fee; skilled = destination wants a degree or a job.
+const COUNTRY_INFO={"United States":{"sym":"$","fx":1,"inc":1,"col":1,"tax":[[12000,0],[50000,0.15],[150000,0.25],[1000000000000,0.35]],"pay":0.0765,"ptax":0.011,"pen":[67,14000],"un":7000,"ins":2800,"tu":1,"hc":1,"drink":21,"smoke":21,"marry":18,"adopt":21,"gamble":21,"lotto":18,"pun":1.3,"visa":15000,"skilled":false},"Canada":{"sym":"$","fx":1.35,"inc":0.85,"col":0.95,"tax":[[15000,0],[55000,0.15],[110000,0.26],[170000,0.33],[1000000000000,0.4]],"pay":0.06,"ptax":0.009,"pen":[65,13000],"un":9000,"ins":0,"tu":0.5,"hc":0.1,"drink":19,"smoke":19,"marry":18,"adopt":18,"gamble":19,"lotto":18,"pun":0.8,"visa":8000,"skilled":true},"United Kingdom":{"sym":"£","fx":0.8,"inc":0.8,"col":1,"tax":[[12500,0],[50000,0.2],[125000,0.4],[1000000000000,0.45]],"pay":0.08,"ptax":0.006,"pen":[67,11000],"un":6000,"ins":0,"tu":0.9,"hc":0.1,"drink":18,"smoke":18,"marry":18,"adopt":21,"gamble":18,"lotto":18,"pun":0.9,"visa":9000,"skilled":true},"Ireland":{"sym":"€","fx":0.92,"inc":0.9,"col":1.05,"tax":[[15000,0],[42000,0.2],[100000,0.4],[1000000000000,0.45]],"pay":0.04,"ptax":0.005,"pen":[66,14000],"un":9000,"ins":0,"tu":0.4,"hc":0.3,"drink":18,"smoke":18,"marry":18,"adopt":21,"gamble":18,"lotto":18,"pun":0.7,"visa":7000,"skilled":false},"Australia":{"sym":"$","fx":1.5,"inc":0.95,"col":1,"tax":[[18000,0],[45000,0.19],[120000,0.325],[180000,0.37],[1000000000000,0.45]],"pay":0.02,"ptax":0.004,"pen":[67,15000],"un":8000,"ins":0,"tu":0.7,"hc":0.2,"drink":18,"smoke":18,"marry":18,"adopt":25,"gamble":18,"lotto":18,"pun":0.8,"visa":8000,"skilled":true},"New Zealand":{"sym":"$","fx":1.6,"inc":0.8,"col":0.95,"tax":[[14000,0.105],[48000,0.175],[70000,0.3],[180000,0.33],[1000000000000,0.39]],"pay":0.015,"ptax":0.004,"pen":[65,14000],"un":8000,"ins":0,"tu":0.5,"hc":0.15,"drink":18,"smoke":18,"marry":18,"adopt":25,"gamble":20,"lotto":18,"pun":0.8,"visa":8000,"skilled":true},"Germany":{"sym":"€","fx":0.92,"inc":0.9,"col":0.85,"tax":[[11000,0],[60000,0.3],[270000,0.42],[1000000000000,0.45]],"pay":0.2,"ptax":0.004,"pen":[67,20000],"un":12000,"ins":0,"tu":0.03,"hc":0.1,"drink":16,"smoke":18,"marry":18,"adopt":25,"gamble":18,"lotto":18,"pun":0.6,"visa":6000,"skilled":true},"France":{"sym":"€","fx":0.92,"inc":0.8,"col":0.9,"tax":[[11000,0],[28000,0.11],[80000,0.3],[170000,0.41],[1000000000000,0.45]],"pay":0.22,"ptax":0.01,"pen":[64,22000],"un":12000,"ins":0,"tu":0.05,"hc":0.1,"drink":18,"smoke":18,"marry":18,"adopt":28,"gamble":18,"lotto":18,"pun":0.7,"visa":6000,"skilled":false},"Spain":{"sym":"€","fx":0.92,"inc":0.6,"col":0.7,"tax":[[12000,0.19],[35000,0.3],[60000,0.37],[300000,0.45],[1000000000000,0.47]],"pay":0.065,"ptax":0.008,"pen":[66,16000],"un":8000,"ins":0,"tu":0.15,"hc":0.1,"drink":18,"smoke":18,"marry":18,"adopt":25,"gamble":18,"lotto":18,"pun":0.8,"visa":5000,"skilled":false},"Italy":{"sym":"€","fx":0.92,"inc":0.6,"col":0.75,"tax":[[28000,0.23],[50000,0.35],[1000000000000,0.43]],"pay":0.09,"ptax":0.01,"pen":[67,16000],"un":7000,"ins":0,"tu":0.15,"hc":0.15,"drink":18,"smoke":18,"marry":18,"adopt":30,"gamble":18,"lotto":18,"pun":0.8,"visa":5000,"skilled":false},"Netherlands":{"sym":"€","fx":0.92,"inc":0.95,"col":0.95,"tax":[[38000,0.36],[1000000000000,0.49]],"pay":0.0,"ptax":0.003,"pen":[67,20000],"un":12000,"ins":1800,"tu":0.25,"hc":0.15,"drink":18,"smoke":18,"marry":18,"adopt":25,"gamble":18,"lotto":18,"pun":0.5,"visa":6000,"skilled":false},"Sweden":{"sym":"kr","fx":10.5,"inc":0.9,"col":0.95,"tax":[[20000,0],[60000,0.32],[1000000000000,0.52]],"pay":0.07,"ptax":0.003,"pen":[66,18000],"un":12000,"ins":0,"tu":0,"hc":0.15,"drink":18,"smoke":18,"marry":18,"adopt":25,"gamble":18,"lotto":18,"pun":0.5,"visa":5000,"skilled":false},"Norway":{"sym":"kr","fx":10.5,"inc":1.1,"col":1.2,"tax":[[10000,0],[90000,0.22],[150000,0.38],[1000000000000,0.4]],"pay":0.08,"ptax":0.003,"pen":[67,24000],"un":14000,"ins":0,"tu":0,"hc":0.15,"drink":18,"smoke":18,"marry":18,"adopt":25,"gamble":18,"lotto":18,"pun":0.4,"visa":7000,"skilled":true},"Mexico":{"sym":"$","fx":17,"inc":0.2,"col":0.3,"tax":[[8000,0.05],[40000,0.17],[100000,0.3],[1000000000000,0.35]],"pay":0.03,"ptax":0.003,"pen":[65,3000],"un":0,"ins":600,"tu":0.15,"hc":0.5,"drink":18,"smoke":18,"marry":18,"adopt":25,"gamble":18,"lotto":18,"pun":1,"visa":3000,"skilled":false},"Brazil":{"sym":"R$","fx":5,"inc":0.18,"col":0.3,"tax":[[5000,0],[12000,0.15],[30000,0.225],[1000000000000,0.275]],"pay":0.09,"ptax":0.01,"pen":[65,6000],"un":2500,"ins":600,"tu":0.15,"hc":0.4,"drink":18,"smoke":18,"marry":18,"adopt":18,"gamble":null,"lotto":18,"pun":1,"visa":3000,"skilled":false},"Argentina":{"sym":"$","fx":900,"inc":0.15,"col":0.25,"tax":[[8000,0.09],[40000,0.2],[1000000000000,0.35]],"pay":0.17,"ptax":0.005,"pen":[65,3500],"un":1500,"ins":500,"tu":0.02,"hc":0.4,"drink":18,"smoke":18,"marry":18,"adopt":25,"gamble":18,"lotto":18,"pun":1,"visa":3000,"skilled":false},"Japan":{"sym":"¥","fx":150,"inc":0.75,"col":0.8,"tax":[[7000,0.05],[25000,0.1],[60000,0.2],[100000,0.33],[1000000000000,0.45]],"pay":0.15,"ptax":0.014,"pen":[65,14000],"un":8000,"ins":0,"tu":0.6,"hc":0.3,"drink":20,"smoke":20,"marry":18,"adopt":25,"gamble":null,"lotto":20,"pun":0.8,"visa":7000,"skilled":true},"South Korea":{"sym":"₩","fx":1350,"inc":0.7,"col":0.8,"tax":[[10000,0.06],[40000,0.15],[90000,0.24],[1000000000000,0.38]],"pay":0.09,"ptax":0.004,"pen":[65,6000],"un":6000,"ins":0,"tu":0.6,"hc":0.3,"drink":19,"smoke":19,"marry":18,"adopt":25,"gamble":19,"lotto":19,"pun":1,"visa":5000,"skilled":true},"China":{"sym":"¥","fx":7,"inc":0.3,"col":0.4,"tax":[[8000,0],[20000,0.1],[50000,0.2],[1000000000000,0.3]],"pay":0.1,"ptax":0,"pen":[60,3500],"un":1500,"ins":150,"tu":0.25,"hc":0.5,"drink":18,"smoke":18,"marry":20,"adopt":30,"gamble":null,"lotto":null,"pun":1.4,"visa":6000,"skilled":true},"India":{"sym":"₹","fx":83,"inc":0.08,"col":0.12,"tax":[[3500,0],[8000,0.05],[20000,0.2],[1000000000000,0.3]],"pay":0.12,"ptax":0.002,"pen":[60,600],"un":0,"ins":200,"tu":0.15,"hc":0.6,"drink":21,"smoke":18,"marry":21,"adopt":25,"gamble":21,"lotto":21,"pun":1,"visa":3000,"skilled":false},"Singapore":{"sym":"$","fx":1.35,"inc":1,"col":1.1,"tax":[[16000,0],[40000,0.07],[120000,0.15],[1000000000000,0.22]],"pay":0.1,"ptax":0.01,"pen":[63,4000],"un":0,"ins":400,"tu":0.5,"hc":0.4,"drink":18,"smoke":21,"marry":18,"adopt":25,"gamble":21,"lotto":21,"pun":1.4,"visa":9000,"skilled":true},"United Arab Emirates":{"sym":"AED","fx":3.67,"inc":0.9,"col":0.9,"tax":[[1000000000000,0]],"pay":0,"ptax":0,"pen":[60,0],"un":0,"ins":1800,"tu":0.8,"hc":0.5,"drink":21,"smoke":21,"marry":18,"adopt":30,"gamble":null,"lotto":null,"pun":1.5,"visa":6000,"skilled":true},"South Africa":{"sym":"R","fx":18,"inc":0.15,"col":0.25,"tax":[[10000,0],[40000,0.26],[100000,0.36],[1000000000000,0.45]],"pay":0.01,"ptax":0.01,"pen":[60,2500],"un":1000,"ins":700,"tu":0.3,"hc":0.6,"drink":18,"smoke":18,"marry":18,"adopt":18,"gamble":18,"lotto":18,"pun":1.1,"visa":3000,"skilled":false},"Nigeria":{"sym":"₦","fx":1500,"inc":0.06,"col":0.1,"tax":[[1000,0],[10000,0.15],[40000,0.21],[1000000000000,0.24]],"pay":0.08,"ptax":0.005,"pen":[60,300],"un":0,"ins":150,"tu":0.1,"hc":0.8,"drink":18,"smoke":18,"marry":18,"adopt":25,"gamble":18,"lotto":18,"pun":1.1,"visa":2500,"skilled":false},"Egypt":{"sym":"E£","fx":48,"inc":0.07,"col":0.1,"tax":[[5000,0],[15000,0.15],[40000,0.225],[1000000000000,0.275]],"pay":0.11,"ptax":0.002,"pen":[60,800],"un":0,"ins":120,"tu":0.05,"hc":0.6,"drink":21,"smoke":18,"marry":18,"adopt":25,"gamble":null,"lotto":null,"pun":1.3,"visa":2500,"skilled":false},"Kenya":{"sym":"KSh","fx":130,"inc":0.07,"col":0.1,"tax":[[2500,0.1],[10000,0.25],[1000000000000,0.3]],"pay":0.06,"ptax":0.008,"pen":[60,400],"un":0,"ins":150,"tu":0.08,"hc":0.7,"drink":18,"smoke":18,"marry":18,"adopt":25,"gamble":18,"lotto":18,"pun":1,"visa":2500,"skilled":false}};
+
 // generated by tools/make_art.py - do not edit
 const ART={
  "abyssinian_cat":"data:image/png;base64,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",
@@ -982,6 +988,7 @@ const ART={
  "suv_white":"data:image/png;base64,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",
  "syringe":"data:image/png;base64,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",
  "tank":"data:image/png;base64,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",
+ "tax":"data:image/png;base64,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",
  "tenant":"data:image/png;base64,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",
  "tent":"data:image/png;base64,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",
  "texas_holdem":"data:image/png;base64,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",
@@ -1087,7 +1094,37 @@ const list=a=>a.length<2?(a[0]||""):a.slice(0,-1).join(", ")+" and "+a[a.length-
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 
 // ---------- Character helpers ----------
-const C=()=>S.c;
+let APPLIED=null,BASE0=null;
+const CI=()=>COUNTRY_INFO[(typeof S!=="undefined"&&S&&S.c&&S.c.country)||"United States"]||COUNTRY_INFO["United States"];
+// Price helpers: px = local prices (housing, food, services), gx = goods (cars, gadgets), hx = out-of-pocket healthcare.
+const px=v=>Math.round(v*CI().col),gx=v=>Math.round(v*Math.sqrt(CI().col)),hx=v=>Math.round(v*CI().hc*CI().col);
+const C=()=>{const c=S.c;if(c&&c.country!==APPLIED)applyCountry();return c};
+// Rescales the price/wage tables for the country the character lives in (always from the untouched base copy).
+function applyCountry(){const c=S&&S.c;if(!c)return;const I=CI(),k=c.country||"United States";
+ if(!BASE0)BASE0=JSON.parse(JSON.stringify({HOMES,HOME_STD,HOME_LUX,CAR_LOW,CARS,BIKES,INSTR,SHOP,ACCS,SALON,SURGERIES,DIETS,DRINK,PETS,PET_COST_RANGE,TRIPS,GIGS,PROGRAMS,JOBS:typeof JOBS!=="undefined"?JOBS.map(j=>j.salary):[]}));
+ const B=BASE0,col=I.col,g=Math.sqrt(col),r=(v,n)=>v<=0?0:Math.max(n,Math.round(v/n)*n);
+ for(const h in HOMES){if(B.HOMES[h].rent)HOMES[h].rent=r(B.HOMES[h].rent*col,10);if(B.HOMES[h].price)HOMES[h].price=r(B.HOMES[h].price*col,1000)}
+ for(const L of[["HOME_STD",HOME_STD],["HOME_LUX",HOME_LUX]])L[1].forEach((t,i)=>{t[2]=r(B[L[0]][i][2]*col,1000);t[3]=r(B[L[0]][i][3]*col,1000)});
+ CAR_LOW.forEach((t,i)=>{t[1]=r(B.CAR_LOW[i][1]*g,100)});for(const id in CARS)CARS[id].price=r(B.CARS[id].price*g,100);
+ for(const n of["BIKES","INSTR"])eval(n).forEach((t,i)=>{t[1]=r(B[n][i][1]*g,5);t[2]=r(B[n][i][2]*g,5)});
+ for(const n of["SHOP","ACCS"])for(const id in eval(n))eval(n)[id].cost=r(B[n][id].cost*g,5);
+ for(const id in SALON)SALON[id].cost=r(B.SALON[id].cost*col,5);
+ for(const id in SURGERIES)SURGERIES[id].cost=r(B.SURGERIES[id].cost*g,100);
+ for(const id in DIETS)DIETS[id].food=r(B.DIETS[id].food*col,50);
+ for(const id in DRINK)DRINK[id].cost=Math.round(B.DRINK[id].cost*col);
+ for(const id in PETS){PETS[id].cost=r(B.PETS[id].cost*col,5);PETS[id].mo=r(B.PETS[id].mo*col,1)}
+ for(const id in PET_COST_RANGE)PET_COST_RANGE[id]=B.PET_COST_RANGE[id].map(v=>r(v*col,10));
+ for(const kk in TRIPS)for(const o in TRIPS[kk].opts)if(TRIPS[kk].opts[o].base!=null)TRIPS[kk].opts[o].base=r(B.TRIPS[kk].opts[o].base*g,50);
+ GIGS.forEach((x,i)=>{x.pay=[Math.max(2,Math.round(B.GIGS[i].pay[0]*I.inc)),Math.max(4,Math.round(B.GIGS[i].pay[1]*I.inc))];x.rate=B.GIGS[i].rate.replace(/\$(\d+(?:\.\d+)?)/,(m,n)=>"$"+(+n*I.inc<1?(+n*I.inc).toFixed(2):Math.max(1,Math.round(+n*I.inc))))});
+ for(const id in PROGRAMS)PROGRAMS[id].tuition=r(B.PROGRAMS[id].tuition*I.tu,100);
+ if(typeof JOBS!=="undefined")JOBS.forEach((j,i)=>{if(B.JOBS[i]!=null)j.salary=r(B.JOBS[i]*I.inc,100)});
+ if(typeof EVENTS!=="undefined"){if(BASE0.EV===undefined)BASE0.EV=JSON.stringify(EVENTS);const f=(col+I.inc)/2,base=JSON.parse(BASE0.EV);
+  const rn=v=>{const a=Math.abs(v),u=a<20?1:a<100?5:a<1000?10:a<10000?50:100;return Math.max(1,Math.round(a*f/u)*u)*Math.sign(v)};
+  const walk=o=>{if(typeof o==="string")return f===1?o:o.replace(/\$(\d[\d,]*)/g,(m,n)=>"$"+grp(rn(+n.replace(/,/g,""))));if(Array.isArray(o))return o.map(walk);
+   if(o&&typeof o==="object"){const r={};for(const k in o)r[k]=f!==1&&(k==="money"||k==="minMoney"||k==="maxMoney")&&typeof o[k]==="number"?rn(o[k]):walk(o[k]);return r}return o};
+  EVENTS.length=0;base.map(walk).forEach(e=>EVENTS.push(e))}
+ if(APPLIED!==null){S.market=null;if(c.yr){c.yr.list=null;c.yr.ptl=null;c.yr.rec=null}}
+ APPLIED=k}
 const alive=()=>C().people.filter(p=>p.alive);
 const ppl=rel=>alive().filter(p=>p.rel===rel);
 const partner=()=>alive().find(p=>p.rel==="partner"||p.rel==="spouse");
@@ -1489,10 +1526,21 @@ function yConditions(){const c=C(),h=c.habits;const cleared=[];
  cleared.forEach(n=>write(`Your ${n} cleared up.`))}
 
 // ---------- Money ----------
-function taxOn(x){let t=0;const b=[[12000,0],[50000,.15],[150000,.25],[Infinity,.35]];let prev=0;for(const[cap,r]of b){if(x>prev)t+=(Math.min(x,cap)-prev)*r;prev=cap}return Math.round(t)}
+// Income tax: the country's brackets are on US-equivalent income (income / wage level), then scaled back.
+function taxOn(x){const I=CI(),n=Math.max(0,x)/I.inc;let t=0,prev=0;for(const[cap,r]of I.tax){if(n>prev)t+=(Math.min(n,cap)-prev)*r;prev=cap}return Math.round(t*I.inc)}
+// Rules of the country you live in, shown on the Me screen.
+function countryFacts(){const c=C(),I=CI(),top=I.tax.filter(b=>b[1]>0).slice(-1)[0],lowest=I.tax[0][1];
+ const hc=I.hc<=.2?"Public, nearly free":I.hc<=.45?"Mostly public":I.hc<=.7?"Mixed, you pay a share":"Mostly out of pocket";
+ const gam=(c.city==="Hong Kong"?18:I.gamble),lot=(c.city==="Hong Kong"?18:I.lotto);
+ return[["Currency",I.sym+" · "+(CODES[c.country]||"")],["Income tax",top?`${Math.round((lowest>0?lowest:top[1]*0)*100)}–${Math.round(top[1]*100)}%`.replace(/^0–/,"up to "):"None"],["Payroll contributions",I.pay?Math.round(I.pay*100)+"% of wages":"None"],
+  ["State pension",I.pen[1]>0?`From age ${I.pen[0]}`:"None for you"],["Unemployment benefit",I.un>0?"Yes":"None"],["Healthcare",hc+(I.ins>0?` · insurance ${money(I.ins)}/yr`:"")],
+  ["University tuition",I.tu===0?"Free":I.tu<.3?"Low":I.tu<.8?"Moderate":"High"],["Drinking age",String(I.drink)],["Smoking age",String(I.smoke)],["Marriage age",String(I.marry)],["Adoption age",String(I.adopt)],
+  ["Casinos",gam==null?"Illegal":"Legal from "+gam],["Lottery",lot==null?"Illegal":"Legal from "+lot],["Prison sentences",I.pun>=1.2?"Harsh":I.pun<=.7?"Lenient":"Average"]]}
+const payrollOn=w=>Math.round(Math.max(0,w)*CI().pay);
+const statePension=()=>{const c=C();return c.age>=CI().pen[0]&&!c.prison?CI().pen[1]:0};
 // ----- Finances summary (the Finances popup) -----
 function finSummary(){const c=C(),sp=ppl("spouse")[0],f=c.finance;
- const mine=(c.job?c.job.salary:0)+(c.retired?(c.pension||0):0)+(c.age>=65&&!c.prison?14000:0)+(typeof socialIncome==="function"?socialIncome():0);
+ const mine=(c.job?c.job.salary:0)+(c.retired?(c.pension||0):0)+statePension()+(typeof socialIncome==="function"?socialIncome():0);
  const hers=sp&&sp.age>=18&&sp.income?Math.round(sp.income*.4):0;
  const liab=c.loan+(c.loans||[]).reduce((s,l)=>s+l.bal,0)+(homeInfo().kind==="own"?Math.round(c.home.mortgage):0)+(c.props||[]).reduce((s,p)=>s+Math.round(p.mortgage),0)+allCars().reduce((s,k)=>s+(k.loan||0),0)+Math.max(0,-c.money);
  const nw=netWorth();
@@ -1507,8 +1555,8 @@ function finSummary(){const c=C(),sp=ppl("spouse")[0],f=c.finance;
 function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  if(c.job)inc.push([jobTitle(c.job),c.job.vol?Math.round(c.job.salary*(.35+rnd()*1.5)):c.job.salary]);
  if(c.retired&&c.pension)inc.push(["Pension",c.pension]);
- if(a>=65&&!c.prison)inc.push(["Senior benefits",14000]);
- else if(a>=18&&!c.job&&!c.retired&&!inCollege()&&!c.prison&&homeInfo().kind!=="parents")inc.push(["Unemployment assistance",7000]);
+ if(statePension()>0)inc.push([a>=65?"Senior benefits":"State pension",statePension()]);
+ else if(a>=18&&CI().un>0&&!c.job&&!c.retired&&!inCollege()&&!c.prison&&homeInfo().kind!=="parents"&&a<CI().pen[0])inc.push(["Unemployment assistance",CI().un]);
  const sp=ppl("spouse")[0];if(sp&&sp.age>=18&&sp.income)inc.push([sp.first+"'s income",tr(sp.income*.4)]);
  if(socialIncome()>0)inc.push(["Sponsorships",Math.round(socialIncome()*(c.social.yp?1:.3))]);
  for(const k of ["art","music","writing"])if(a>=14&&c.skills[k]>=70){const v=ri(0,tr(c.skills[k]*60));if(v>0)inc.push([HOBBIES[k].name+" on the side",v])}
@@ -1517,23 +1565,25 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  let pRev=0;for(const p of c.props){tickRental(p);const rent=Math.round(rentOf(p)*(p.tn&&p.tn.late?.5:1));if(rent){inc.push(["Rent: "+p.name,rent]);pRev+=rent}}
  if(c.home.roomer&&home.kind==="own")inc.push(["Rent: spare room",roomRent(c.home)])
  const gross=inc.reduce((s,x)=>s+x[1],0),taxable=(c.job?c.job.salary:0)+(c.retired?c.pension:0);
- const tax=taxOn(taxable);if(tax)exp.push(["Taxes",tax]);
+ const tax=taxOn(taxable);if(tax)exp.push(["Income tax",tax]);
+ const soc=payrollOn(c.job?c.job.salary:0);if(soc)exp.push(["Social contributions",soc]);
+ if(a>=18&&CI().ins>0&&(c.job||c.retired)&&!c.prison&&homeInfo().kind!=="parents")exp.push(["Health insurance",CI().ins]);
  const home=homeInfo();
  if(home.kind==="rent")exp.push(["Rent",home.rent*(ppl("spouse").length||ppl("partner").some(p=>p.liveIn)?.5:1)]);
  if(home.kind==="own"){if(c.home.mortgage>0){const pay=Math.min(c.home.pay,Math.round(c.home.mortgage*1.06));exp.push(["Mortgage",pay]);c.home.mortgage=Math.max(0,Math.round(c.home.mortgage*1.06-pay))}exp.push(["Home upkeep",c.home.cond!=null?upkeepOf(c.home):Math.round(c.home.value*.01)])}
  for(const p of c.props){if(p.mortgage>0){const pay=Math.min(p.pay,Math.round(p.mortgage*1.06));exp.push(["Mortgage: "+p.name,pay]);p.mortgage=Math.max(0,Math.round(p.mortgage*1.06-pay))}
-  exp.push(["Upkeep: "+p.name,upkeepOf(p)]);exp.push(["Property tax: "+p.name,Math.round(p.value*.008)]);
+  exp.push(["Upkeep: "+p.name,upkeepOf(p)]);exp.push(["Property tax: "+p.name,Math.round(p.value*CI().ptax)]);
   p.cond=Math.max(5,p.cond-ri(1,5));p.value=Math.round(p.value*(1.025+(p.cond-60)/4000+(rnd()-.5)*.08))}
  for(const g of c.garage){exp.push(["Upkeep: "+g.name,Math.round(g.value*g.up+g.fix)]);g.value=Math.round(g.value*(1-g.dep));g.cond=Math.max(5,g.cond-ri(2,6))}
- if(!c.prison&&home.kind==="none"&&a>=18)exp.push(["Food",1200]);
+ if(!c.prison&&home.kind==="none"&&a>=18)exp.push(["Food",px(1200)]);
  else if(!c.prison&&home.kind!=="parents"&&a>=18)exp.push(["Food",DIETS[c.habits.diet].food]);
- else if(!c.prison&&a>=18&&home.kind==="parents")exp.push(["Chipping in at home",1500]);
+ else if(!c.prison&&a>=18&&home.kind==="parents")exp.push(["Chipping in at home",px(1500)]);
  for(const k of allCars()){if(k.loan>0){k.loan=Math.round(k.loan*1.06);const pay=Math.min(k.loan,k.pay||k.loan);exp.push(["Car payment",pay]);k.loan-=pay;if(k.loan<=0){k.loan=0;k.pay=0}}
   exp.push(["Car costs",Math.round(k.value*.08)+1200]);k.value=Math.round(k.value*.88);
   k.cond=Math.max(0,(k.cond??70)-ri(5,12));if(k.cond<25){exp.push(["Breakdown repairs",Math.round(k.value*.05)+400]);k.cond=50}}
- const kids=ppl("child").filter(k=>k.age<18).length;if(kids)exp.push(["Kids",kids*12000]);
- if(a>=18&&pets().length)exp.push(["Pets",pets().reduce((a,p)=>a+(p.mo||65)*12,0)]);
- if(c.habits.smoke&&a>=18)exp.push(["Cigarettes",2500]);
+ const kids=ppl("child").filter(k=>k.age<18).length;if(kids)exp.push(["Kids",kids*px(12000)]);
+ if(a>=18&&pets().length)exp.push(["Pets",pets().reduce((a,p)=>a+(p.mo||px(65))*12,0)]);
+ if(c.habits.smoke&&a>=18)exp.push(["Cigarettes",px(2500)]);
  if(DRINK[c.habits.drink].cost&&a>=18)exp.push(["Alcohol",DRINK[c.habits.drink].cost]);
  let tuition=0;
  if(inCollege()){const P=PROGRAMS[c.ed.program||"university"];let share=1;
@@ -1756,7 +1806,7 @@ function meditate(){calm(ri(10,16));glow(2);add("mood",ri(1,3));return R(pick(["
 function rest(){const c=C();if(c.yr.rested)return R("You've already taken it easy this year.",false);c.yr.rested=true;
  calm(6);add("mood",ri(1,3));return R("You took a lazy weekend off. No plans, no alarms.")}
 function doctor(){const c=C();
- if(c.age>=18){const cost=ri(150,300);if(c.money<cost)return R("You can't afford a doctor visit (about $300).",false);c.money-=cost}
+ if(c.age>=18){const cost=hx(ri(150,300));if(c.money<cost)return R(`You can't afford a doctor visit (about ${money(hx(300))}).`,false);c.money-=cost}
  add("health",ri(2,5));const cured=[],still=[];
  c.conds=c.conds.filter(id=>{const k=CONDS[id];if(ch(k.dc)){cured.push(k.name.toLowerCase());return false}still.push(k.name.toLowerCase());return true});
  let m=c.age<18?"You went to the doctor.":"You saw a doctor.";
@@ -1765,34 +1815,34 @@ function doctor(){const c=C();
   if(c.habits.smoke)warn.push("quit smoking");if(c.habits.diet==="junk")warn.push("eat better");if(c.habits.exercise==="none"&&c.age>=18)warn.push("exercise more");if(c.habits.drink==="heavy")warn.push("cut back on drinking");if(c.stress>60)warn.push("reduce your stress");
   m+=warn.length?` Clean bill of health for now, but they told you to ${list(warn)}.`:" Clean bill of health!"}
  return R(m)}
-function therapy(){const c=C(),cost=c.age<18?0:150;if(c.money<cost)return R("A therapy session costs $150.",false);c.money-=cost;
+function therapy(){const c=C(),cost=c.age<18?0:hx(150);if(c.money<cost)return R(`A therapy session costs ${money(hx(150))}.`,false);c.money-=cost;
  calm(12);add("mood",ri(3,7));let m=c.age<18?"You talked things through with the school counselor.":"You spent an hour with a therapist.";
  for(const id of ["depression","anxiety"])if(hasCond(id)&&ch(.25)){c.conds=c.conds.filter(x=>x!==id);m+=` Your ${CONDS[id].name.toLowerCase()} is finally lifting.`}
  if(c.addict.alcohol>40||c.addict.gambling>40)m+=" You talked about your habits.";
  return R(m)}
 function rehab(){const c=C(),ad=c.addict;const worst=Object.entries(ad).sort((x,y)=>y[1]-x[1])[0];
- if(worst[1]<30)return R("You don't need rehab.",false);if(c.money<6000&&c.age>=18)return R("Rehab costs $6,000.",false);
- if(c.age>=18)c.money-=6000;
+ if(worst[1]<30)return R("You don't need rehab.",false);if(c.money<hx(6000)&&c.age>=18)return R(`Rehab costs ${money(hx(6000))}.`,false);
+ if(c.age>=18)c.money-=hx(6000);
  const p=.75-worst[1]/300;const name={nicotine:"smoking",alcohol:"drinking",gambling:"gambling"}[worst[0]];
  if(ch(p)){ad[worst[0]]=10;if(worst[0]==="nicotine")c.habits.smoke=false;if(worst[0]==="alcohol")c.habits.drink="none";add("health",5);glow(5);return R(`You completed rehab for ${name}. You feel like a new person.`)}
  ad[worst[0]]=Math.max(0,ad[worst[0]]-15);return R(`You went to rehab for ${name}, but checked yourself out early.`)}
 
 // ----- Fun -----
 function goOut(){const c=C(),a=c.age;
- if(a>=18){const cost=ri(40,120);if(c.money<cost)return R("You can't afford a night out right now.",false);c.money-=cost}
+ if(a>=18){const cost=px(ri(40,120));if(c.money<cost)return R("You can't afford a night out right now.",false);c.money-=cost}
  add("mood",ri(3,6));glow(2);calm(3);
  if(ch(.25)){const f=addFriend();if(f)return R(a<13?`You played tag at the park and made a new friend, ${f.first}.`:`You went out and hit it off with ${f.first}. New friend!`)}
  return R(pick(a<13?["You built a pillow fort with the kids next door.","You had a water balloon fight."]:a<18?["You hung out at the mall with friends.","You went to a movie with friends."]:["You went out dancing.","You tried a new restaurant downtown.","You went to a trivia night and lost spectacularly."]))}
 function party(){const c=C(),a=c.age;
- if(a>=18){if(c.money<60)return R("You can't afford to party right now.",false);c.money-=ri(30,60)}
+ if(a>=18){if(c.money<px(60))return R("You can't afford to party right now.",false);c.money-=px(ri(30,60))}
  add("mood",ri(5,9));glow(3);
  const drinks=c.habits.drink!=="none"||a>=15&&ch(.5);
  if(drinks&&a>=13)c.addict.alcohol=clamp(c.addict.alcohol+3);
- if(a<18&&drinks&&ch(.12)){parents().forEach(p=>closer(p.id,-10));return R("You went to a wild party and got caught drinking underage. Your parents were furious.")}
+ if(a<CI().drink&&drinks&&ch(.12)){parents().forEach(p=>closer(p.id,-10));return R(`You went to a wild party and got caught drinking underage (the legal age in ${c.country} is ${CI().drink}).`+" Your parents were furious.")}
  if(drinks&&ch(.1)){add("health",-3);return R("You partied way too hard. The hangover lasted two days.")}
  if(!partner()&&a>=15&&ch(.12+c.st.charm/400)){const p=mkPartner(null);c.people.push(p);return R(`You met ${p.first} at a party and started dating!`)}
  return R(pick(["You partied until sunrise.","You danced on a table at a house party.","You went to a rooftop party and watched the city lights."]))}
-function concert(){const c=C();if(c.money<80)return R("Concert tickets cost $80.",false);c.money-=80;add("mood",ri(5,8));glow(3);calm(5);
+function concert(){const c=C();if(c.money<px(80))return R(`Concert tickets cost ${money(px(80))}.`,false);c.money-=px(80);add("mood",ri(5,8));glow(3);calm(5);
  return R(pick(["You screamed every lyric at a sold-out concert.","You saw your favorite band live and lost your voice.","You went to an outdoor music festival."]))}
 function volunteer(){const c=C();add("karma",ri(4,8));add("mood",ri(2,4));glow(2);if(ch(.3))add("charm",1);
  return R(pick(["You volunteered at a soup kitchen.","You spent a weekend cleaning up the beach.","You helped build a house for a family in need.","You read to kids at the library."]))}
@@ -1812,21 +1862,24 @@ function vacation(arg){const c=C(),[kind,opt,tier]=String(arg||"").split("|"),K=
  if(O.risk&&ch(O.risk)){if(!hasCond(O.cond))c.conds.push(O.cond);return R(O.hurt)}
  if(!partner()&&ch(.1)){const p=mkPartner(null);c.people.push(p);return R(O.text+` You also met ${p.first} and started a long-distance romance.`)}
  return R(O.text)}
-function lottery(){const c=C();if(c.age<18)return R("You must be 18 to buy lottery tickets.",false);if(c.money<10)return R("A ticket costs $10.",false);if(c.yr.lottery>=5)return R("You've bought enough tickets this year.",false);
- c.yr.lottery++;c.money-=10;c.addict.gambling=clamp(c.addict.gambling+1);
+// Gambling law by country: casino age and lottery age (null = illegal). Hong Kong allows both at 18.
+function gambleStop(lot){const c=C(),I=CI(),hk=c.city==="Hong Kong",age=hk?18:(lot?I.lotto:I.gamble);
+ if(age==null)return`${lot?"Lotteries are":"Gambling is"} illegal in ${c.country}.`;if(c.age<age)return`You must be ${age} to ${lot?"buy lottery tickets":"gamble"} in ${c.country}.`;return null}
+function lottery(){const c=C();{const g=gambleStop(true);if(g)return R(g,false)}if(c.money<px(10))return R(`A ticket costs ${money(px(10))}.`,false);if(c.yr.lottery>=5)return R("You've bought enough tickets this year.",false);
+ c.yr.lottery++;c.money-=px(10);c.addict.gambling=clamp(c.addict.gambling+1);
  if(ch(1/500000)){const j=ri(5,60)*1e6;c.money+=j;add("mood",30);return R(`You won the lottery jackpot: ${money(j)}!`)}
  if(ch(1/60)){const w=ri(20,800);c.money+=w;add("mood",4);return R(`Your lottery ticket won ${money(w)}.`)}
  return R("You bought a lottery ticket. Not a winner.")}
 // ----- Lifestyle -----
 function setHabit(k,v){const c=C(),h=c.habits;const OK={diet:DIETS,exercise:EXERCISE,sleep:SLEEP,drink:DRINK,smoke:{yes:1,no:1}};if(!OK[k]||!(v in OK[k]))return R("Pick an option.",false);if(c.age<12)return R("Your parents decide that for now.",false);
- if(k==="smoke"){if(v==="yes"){if(h.smoke)return R("You already smoke.",false);if(c.age<13)return R("You're too young.",false);h.smoke=true;c.addict.nicotine=clamp(c.addict.nicotine+10);return R("You started smoking.")}
+ if(k==="smoke"){if(v==="yes"){if(h.smoke)return R("You already smoke.",false);if(c.age<13)return R("You're too young.",false);h.smoke=true;c.addict.nicotine=clamp(c.addict.nicotine+10);return R("You started smoking."+(c.age<CI().smoke?` It's illegal under ${CI().smoke} in ${c.country}.`:""))}
   if(!h.smoke)return R("You don't smoke.",false);
   const p=Math.max(.08,1-c.addict.nicotine/110);
   if(ch(p)){h.smoke=false;return R(c.addict.nicotine>50?"You quit smoking cold turkey. The cravings are brutal, but you did it.":"You quit smoking.")}
   add("mood",-3);return R("You tried to quit smoking but caved within a week.")}
  if(k==="drink"){if(v===h.drink)return R("That's already your habit.",false);if(c.age<15&&v!=="none")return R("You're too young to drink.",false);
   if(h.drink==="heavy"&&v!=="heavy"&&c.addict.alcohol>40&&!ch(1-c.addict.alcohol/120)){add("mood",-3);return R("You tried to cut back on drinking but couldn't stick with it.")}
-  h.drink=v;return R({none:"You stopped drinking.",social:"You decided to drink only socially.",heavy:"You started drinking heavily."}[v])}
+  h.drink=v;return R({none:"You stopped drinking.",social:"You decided to drink only socially.",heavy:"You started drinking heavily."}[v]+(v!=="none"&&c.age<CI().drink?` The legal drinking age in ${c.country} is ${CI().drink}.`:""))}
  if(k==="diet"){if(v===h.diet)return R("That's already your diet.",false);h.diet=v;return R({junk:"You switched to fast food and frozen pizza.",normal:"You went back to eating normally.",healthy:"You started eating healthy: vegetables, whole grains, fewer snacks."}[v])}
  if(k==="exercise"){if(v===h.exercise)return R("That's already your routine.",false);h.exercise=v;return R({none:"You stopped exercising.",light:"You started a light exercise routine.",regular:"You committed to working out a few times a week.",intense:"You started training intensely almost every day."}[v])}
  if(k==="sleep"){if(v===h.sleep)return R("That's already how you sleep.",false);h.sleep=v;return R(v==="short"?"You started cutting sleep to get more done.":"You started getting a full night's sleep.")}
@@ -1875,25 +1928,27 @@ function resolveCarGift(pd,i){const c=C();if(i===2){add("karma",3);par_close(2);
  const car=pd.gift;if(c.car)(c.cars||(c.cars=[])).push(c.car);c.car=car;glow(4);add("mood",i===0?12:8);par_close(i===0?8:4);
  write(`You accepted the ${car.name} from your parents${i===0?" with a big hug":""}. You're on the road!`,"+"+(i===0?12:8)+" Mood")}
 function par_close(d){parents().forEach(p=>closer(p.id,d))}
-function drivingTest(arg){const c=C();if(c.age<driveAge())return R(`You must be ${driveAge()} to drive in ${c.country}.`,false);if(c.license)return R("You already have a license.",false);if(c.money<50&&c.age>=18)return R("The test costs $50.",false);
- if(arg===undefined)return examStart("driver");const {r,n}=examScore(arg);if(c.age>=18)c.money-=50;
+function drivingTest(arg){const c=C();if(c.age<driveAge())return R(`You must be ${driveAge()} to drive in ${c.country}.`,false);if(c.license)return R("You already have a license.",false);if(c.money<px(50)&&c.age>=18)return R(`The test costs ${money(px(50))}.`,false);
+ if(arg===undefined)return examStart("driver");const {r,n}=examScore(arg);if(c.age>=18)c.money-=px(50);
  if(r>=EXAMS.driver.need){c.license=true;glow(3);parentCarGift();return R("You passed your driving test!"+examTag(r,n),true,null,{title:"You passed!",tone:"yes"})}
  add("mood",-3);return R(pick(["You failed your driving test. You rolled through a stop sign.","You failed your driving test after a disastrous parallel park."])+examTag(r,n),true,null,{title:"You failed",tone:"no"})}
-function boatingTest(arg){const c=C();if(c.age<16)return R("You must be 16.",false);if(c.lic.boat)return R("You already have a boating license.",false);if(c.money<100)return R("The test costs $100.",false);
- if(arg===undefined)return examStart("boat");const {r,n}=examScore(arg);c.money-=100;
+function boatingTest(arg){const c=C();if(c.age<16)return R("You must be 16.",false);if(c.lic.boat)return R("You already have a boating license.",false);if(c.money<px(100))return R(`The test costs ${money(px(100))}.`,false);
+ if(arg===undefined)return examStart("boat");const {r,n}=examScore(arg);c.money-=px(100);
  if(r>=EXAMS.boat.need){c.lic.boat=true;add("mood",4);glow(2);return R("You passed your boating test! You can now buy a boat."+examTag(r,n),true,null,{title:"You passed!",tone:"yes"})}
  add("mood",-3);return R("You failed the boating test. The examiner suggested a kayak."+examTag(r,n),true,null,{title:"You failed",tone:"no"})}
 function invest(amt){const c=C();if(amt!=="all"&&!(+amt>0))return R("Pick an amount.",false);if(c.age<18)return R("You must be 18 to invest.",false);amt=amt==="all"?Math.max(0,c.money-2000):+amt;
  if(amt<=0||c.money<amt)return R("You don't have that much cash to invest.",false);c.money-=amt;c.invest+=amt;return R(`You put ${money(amt)} into an index fund.`)}
 function withdraw(){const c=C();if(c.invest<=0)return R("You have nothing invested.",false);const v=Math.round(c.invest);c.money+=v;c.invest=0;return R(`You cashed out ${money(v)} from your investments.`)}
 function leaveJobForMove(){const c=C();if(!c.job)return"";const t=jobTitle(c.job).toLowerCase();endJob();return` You left your job as ${t} to move.`}
-function moveCity(city){const c=C();if(c.prison)return R("Not from in here.",false);if(!(COUNTRIES[c.country]||CITIES).includes(city))return R("Pick a city.",false);if(c.age<18)return R("You can't move on your own yet.",false);if(city===c.city)return R("You already live there.",false);if(c.money<3000)return R("Moving costs about $3,000.",false);
+function moveCity(city){const c=C();if(c.prison)return R("Not from in here.",false);if(!(COUNTRIES[c.country]||CITIES).includes(city))return R("Pick a city.",false);if(c.age<18)return R("You can't move on your own yet.",false);if(city===c.city)return R("You already live there.",false);if(c.money<px(3000))return R(`Moving costs about ${money(px(3000))}.`,false);
  if(homeInfo().kind==="own")return R("Sell your home first.",false);
- c.money-=3000;c.city=city;for(const p of ppl("friend"))p.close=clamp(p.close-20);for(const p of parents())p.close=clamp(p.close-5);
+ c.money-=px(3000);c.city=city;for(const p of ppl("friend"))p.close=clamp(p.close-20);for(const p of parents())p.close=clamp(p.close-5);
  if(homeInfo().kind==="parents")c.home={type:"studio",value:0,mortgage:0,pay:0};
  const j=leaveJobForMove();glow(3);return R(`You packed up and moved to ${city}. Your friends back home will miss you.${j}`)}
 // Everything that has to be true before you may emigrate. Returns [[label, ok]] in display order.
-function emigrateReqs(){const c=C(),home=homeInfo();return[["Age 18 or older",c.age>=18],["Clean criminal record",!(c.record>0)],["Not on the run or in prison",!c.fugitive&&!c.prison],["$15,000 for visas, flights and shipping",c.money>=15000],["No home or property to sell first",home.kind!=="own"&&!(c.props||[]).length],["No outstanding loans",!loanTotal()]]}
+function emigrateReqs(dest){const c=C(),home=homeInfo(),D=COUNTRY_INFO[dest]||{visa:15000,skilled:false},L=[["Age 18 or older",c.age>=18],["Clean criminal record",!(c.record>0)],["Not on the run or in prison",!c.fugitive&&!c.prison],[`${money(D.visa)} for visas, flights and shipping`,c.money>=D.visa]];
+ if(D.skilled)L.push(["A degree or a job (they only take skilled workers)",!!(c.ed.degrees&&c.ed.degrees.length)||!!c.job]);
+ return L.concat([["No home or property to sell first",home.kind!=="own"&&!(c.props||[]).length],["No outstanding loans",!loanTotal()]])}
 
 // ----- Crime & justice -----
 function crime(id){const c=C(),K=CRIMES.find(x=>x.id===id);if(!K)return R("Pick a crime.",false);if(c.age<K.minAge)return R("You're too young for that.",false);if(K.needJob&&!c.job)return R("You need a job to steal from.",false);
@@ -1915,7 +1970,7 @@ function crime(id){const c=C(),K=CRIMES.find(x=>x.id===id);if(!K)return R("Pick 
 // Every arrest goes to court. You choose your defense: the more you pay, the better your odds of a dismissal and the lighter the sentence.
 const TRIAL_DEF=[{name:"Public defender",chance:.12,sent:1.2},{name:"Cheap lawyer",chance:.3,sent:1},{name:"Expensive lawyer",chance:.55,sent:.6}];
 function lawyerFees(){const m=Math.max(0,C().money);return[0,Math.min(25000,Math.max(3000,tr(m*.02))),Math.min(1000000,Math.max(25000,tr(m*.1)))]}
-function startTrial(crimeName,years,text){const c=C(),f=lawyerFees();logCrime(crimeName);
+function startTrial(crimeName,years,text){const c=C(),f=lawyerFees();years=years.map(y=>y>0?Math.max(1,Math.round(y*CI().pun)):0);logCrime(crimeName);
  S.pending={kind:"trial",text:text+` Your case is going to court. Choose your defense: a public defender is free but overworked, a cheap lawyer costs ${money(f[1])}, and an expensive lawyer costs ${money(f[2])} and gives you the best shot at a dismissal or a lighter sentence.`,crime:crimeName,years,fees:f,
   choices:[{i:0,text:"Public defender (free)",ok:true},{i:1,text:`Cheap lawyer (${money(f[1])})`,ok:c.money>=f[1]},{i:2,text:`Expensive lawyer (${money(f[2])})`,ok:c.money>=f[2]}]}}
 function resolveTrial(p,i){const c=C(),[lo,hi]=p.years,D=TRIAL_DEF[i]||TRIAL_DEF[0],fee=(p.fees||lawyerFees())[i]||0;const base=ri(Math.max(1,lo),Math.max(1,hi));
@@ -1952,8 +2007,8 @@ function skipClass(){if(!inSchool()&&!inCollege())return R("You're not in school
 function dropOut(){const e=C().ed;if(e.stage==="high"&&C().age<16)return R("You have to be 16 to drop out.",false);
  if(e.stage!=="high"&&e.stage!=="college")return R("There's nothing to drop out of.",false);
  return act(0,()=>{const col=e.stage==="college";e.stage="finished";e.program=null;e.dropped=true;return R(col?"You dropped out of college.":"You dropped out of high school.")})}
-function exam(){const c=C();if(c.age<18||c.ed.diploma||inSchool())return R("You can't take the exam right now.",false);if(c.money<200)return R("The exam costs $200.",false);
- return act(15,()=>{c.money-=200;if(ch(.25+c.st.smarts/120)){c.ed.diploma=true;add("mood",6);return R("You passed the high school equivalency exam!")}add("mood",-4);return R("You failed the high school equivalency exam.")})}
+function exam(){const c=C();if(c.age<18||c.ed.diploma||inSchool())return R("You can't take the exam right now.",false);if(c.money<px(200))return R(`The exam costs ${money(px(200))}.`,false);
+ return act(15,()=>{c.money-=px(200);if(ch(.25+c.st.smarts/120)){c.ed.diploma=true;add("mood",6);return R("You passed the high school equivalency exam!")}add("mood",-4);return R("You failed the high school equivalency exam.")})}
 function workHarder(){{const L=yrLimit("harder",2);if(L)return L}if(!C().job)return R("You don't have a job.",false);
  return act(15,()=>{C().job.perf=clamp(C().job.perf+ri(6,12));add("stress",5);return R(pick(["You stayed late and impressed your boss.","You took on an extra project at work.","You were the first one in every morning."]))})}
 // Promotions and raises get their own prompt: new title, old and new salary, and the percentage raise.
@@ -1978,14 +2033,14 @@ function retire(){const c=C();if(c.age<55)return R("You can retire at 55.",false
 
 // ----- People -----
 function mkPartner(g){const c=C(),gg=g||(ch(.5)?"male":"female");const lo=c.age<18?Math.max(13,c.age-1):Math.max(18,c.age-6),hi=c.age<18?Math.min(17,c.age+1):c.age+6;
- const p=mkPerson("partner",gg,ri(lo,Math.max(lo,hi)),null,ri(50,75));if(p.age>=18)p.income=ri(1,10)<=2?0:ri(18,95)*1000;return p}
+ const p=mkPerson("partner",gg,ri(lo,Math.max(lo,hi)),null,ri(50,75));if(p.age>=18)p.income=ri(1,10)<=2?0:Math.round(ri(18,95)*1000*CI().inc);return p}
 function personActions(p){const c=C();if(!p.alive)return[];
  if(p.rel==="pet")return["play","vet"];
  if(c.prison)return p.rel==="friend"?["spend"]:["spend","argue"];
  const l=["spend","talk","gift","argue"];
  if(c.age>=3&&p.age>=10)l.push("ask");
  if(p.rel==="partner"&&c.age>=18&&!p.liveIn&&homeInfo().kind!=="parents"&&homeInfo().kind!=="none")l.push("movein");
- if(p.rel==="partner"&&c.age>=18)l.push("propose");
+ if(p.rel==="partner"&&c.age>=CI().marry)l.push("propose");
  if(isRomantic(p.rel)&&c.age>=18&&c.age<=50&&p.age>=18)l.push("baby");if(isRomantic(p.rel))l.push("breakup");return l}
 
 // ----- Proposals: needs a ring (or something funny) and a venue; the venue changes how they react -----
@@ -2005,7 +2060,7 @@ const VENUES=[
 const ONION={onion:true,name:"Onion ring (from the snack bar)"};
 function proposalRings(){const c=C(),l=[];c.items.forEach((it,i)=>{if(it.fine||it.fake)l.push({i,name:it.name,fake:!!it.fake,cost:it.cost})});
  return l.length?l:[{...ONION,i:-1}]}
-function proposeTo(id,ringI,venueId){const c=C(),p=person(id),V=VENUES.find(v=>v.id===venueId);if(!p||!V)return R("Pick a ring and a place first.",false);
+function proposeTo(id,ringI,venueId){const c=C(),p=person(id),V=VENUES.find(v=>v.id===venueId);if(!p||!V)return R("Pick a ring and a place first.",false);if(c.age<CI().marry||p.age<CI().marry)return R(`You must both be ${CI().marry} to marry in ${c.country}.`,false);
  if(c.money<V.cost)return R(`You can't afford ${V.name.toLowerCase()} (${money(V.cost)}).`,false);
  const it=ringI>=0?c.items[ringI]:null;if(ringI>=0&&!(it&&(it.fine||it.fake)))return R("Pick a ring first.",false);
  const n=p.first;
@@ -2021,7 +2076,7 @@ function proposeTo(id,ringI,venueId){const c=C(),p=person(id),V=VENUES.find(v=>v
   add("mood",-10);const leave=.25+(V.mod<-.1?.3:0)+(bad?.15:0);
   if(ch(leave)){c.people=c.people.filter(x=>x.id!==id);return R(V.no.replace(/\{n\}/g,n)+notes+` ${n} ended things.`)}
   closer(id,V.mod<0?-22:-12);return R(V.no.replace(/\{n\}/g,n)+notes)})}
-const PA={spend:["Spend Time","Grow closer","cup"],talk:["Have a Deep Talk","Free, once a year","chat"],gift:["Give a Gift ($100)","A sure way to their heart","gift"],argue:["Argue","Hurts your bond","bolt"],ask:["Ask for Money","Once a year","coin"],movein:["Move In Together","Split the rent","home"],propose:["Propose","Better odds when you're close","ring"],baby:["Have a Baby","Once a year","baby"],breakup:["Break Up",null,"heartx"],play:["Play Together","Both of you get happier","paw"],vet:["Take to the Vet","$200","cross"]};
+const PA={spend:["Spend Time","Grow closer","cup"],talk:["Have a Deep Talk","Free, once a year","chat"],gift:[`Give a Gift (${money(px(100))})`,"A sure way to their heart","gift"],argue:["Argue","Hurts your bond","bolt"],ask:["Ask for Money","Once a year","coin"],movein:["Move In Together","Split the rent","home"],propose:["Propose","Better odds when you're close","ring"],baby:["Have a Baby","Once a year","baby"],breakup:["Break Up",null,"heartx"],play:["Play Together","Both of you get happier","paw"],vet:["Take to the Vet",`${money(px(200))}`,"cross"]};
 function interact(a,id){const p=person(id);if(isTenant(p)){KICK=p.first;try{return tenantInteract(a,id)}finally{KICK=null}}if(isSchoolPerson(p)){KICK=p.first;try{return schoolInteract(a,id)}finally{KICK=null}}if(isTeam(p)){KICK=p.first;try{return workInteract(a,id)}finally{KICK=null}}KICK=p?p.first:null;try{return interact2(a,id)}finally{KICK=null}}
 function interact2(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They're not around anymore.",false);if(!personActions(p).includes(a))return R("You can't do that.",false);
  const n=p.first,kid=c.age<13;
@@ -2035,8 +2090,8 @@ function interact2(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They
  case"talk":if(p.talked===c.age)return R(`You already had a heart-to-heart with ${n} this year.`,false);
   return act(0,()=>{p.talked=c.age;const good=ch(.5+(c.st.charm-50)/200+(p.close-50)/200);closer(id,good?ri(3,7):-ri(1,4));if(good)calm(3);
    return R(good?`You and ${n} talked for hours about everything that matters.`:`You tried to have a deep talk with ${n}, but it got awkward.`)});
- case"gift":if(!kid&&c.money<100)return R("A gift costs $100.",false);
-  return act(0,()=>{if(!kid)c.money-=100;closer(id,ri(6,12));return R(kid?`You made ${n} a card with way too much glitter.`:`You gave ${n} a thoughtful gift.`)});
+ case"gift":if(!kid&&c.money<px(100))return R(`A gift costs ${money(px(100))}.`,false);
+  return act(0,()=>{if(!kid)c.money-=px(100);closer(id,ri(6,12));return R(kid?`You made ${n} a card with way too much glitter.`:`You gave ${n} a thoughtful gift.`)});
  case"argue":return act(0,()=>{closer(id,-ri(6,15));add("stress",4);if(ch(.5)){add("mood",2);return R(`You argued with ${n} and won.`)}add("mood",-4);return R(`You got into a heated argument with ${n}.`)});
  case"ask":if(c.yr.asked.includes(id))return R(`You already asked ${n} this year.`,false);
   return act(0,()=>{c.yr.asked.push(id);const par=p.rel==="mother"||p.rel==="father";
@@ -2055,8 +2110,8 @@ function interact2(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They
   if(p.rel==="spouse"){const half=Math.max(0,tr((c.money+c.invest)/2));const fromInv=Math.min(c.invest,half);c.invest-=fromInv;c.money-=half-fromInv;return R(`You divorced ${n}.`+(half>0?` They got ${money(half)} in the settlement.`:""))}
   return R(`You broke up with ${n}.`)});
  case"play":if(p.played===c.age)return R(`You already played with ${n} this year.`,false);return act(5,()=>{p.played=c.age;closer(id,ri(5,10));add("mood",ri(2,4));calm(5);return R(pick([`You played fetch with ${n} for an hour.`,`${n} curled up on your lap.`,`You took ${n} on a long walk.`]))});
- case"vet":if(c.age>=18&&c.money<200)return R("A vet visit costs $200.",false);
-  return act(0,()=>{if(c.age>=18)c.money-=200;p.life+=ch(.5)?1:0;closer(id,2);return R(`You took ${n} to the vet. They're in good shape.`)});}}
+ case"vet":if(c.age>=18&&c.money<px(200))return R(`A vet visit costs ${money(px(200))}.`,false);
+  return act(0,()=>{if(c.age>=18)c.money-=px(200);p.life+=ch(.5)?1:0;closer(id,2);return R(`You took ${n} to the vet. They're in good shape.`)});}}
 // Things that only make sense in certain life situations (injuries, on the run, no home).
 function blockedByLife(id,arg){const c=C();
  const hurt=hasCond("broken_leg")?"broken leg":hasCond("broken_arm")?"broken arm":hasCond("concussion")?"concussion":null;
@@ -2072,8 +2127,8 @@ function runAct(id,arg){const A=ACTS.find(x=>x.id===id);if(!A||!A.fn)return R("U
 let KIDPAY=null;
 const KID_SELF_CHARGED=new Set(["concert","shop","accs"]);
 function kidCost(A,arg){const id=A.id;
- if(id==="movies")return[15,"a movie ticket"];if(id==="concert")return[80,"a concert ticket"];if(id==="zoo")return[40,"a zoo ticket"];
- if(id==="outdoor"&&arg==="camp")return[150,"a camping trip"];if(id==="outdoor"&&arg==="fish")return[40,"a fishing trip"];
+ if(id==="movies")return[px(15),"a movie ticket"];if(id==="concert")return[px(80),"a concert ticket"];if(id==="zoo")return[px(40),"a zoo ticket"];
+ if(id==="outdoor"&&arg==="camp")return[px(150),"a camping trip"];if(id==="outdoor"&&arg==="fish")return[px(40),"a fishing trip"];
  if(id==="salon"&&SALON[arg])return[SALON[arg].cost,SALON[arg].name.toLowerCase()];
  if((id==="shop"||id==="accs")){const X=SHOP[arg]||ACCS[arg];if(X)return[Math.round(X.cost/8),X.name.toLowerCase()]}
  return null}
@@ -2154,14 +2209,14 @@ function applyAnything(res,action){const c=C(),before=clone(c);
  if(res.death&&c.age>0&&ch(.85))die(String(res.death).slice(0,60).toLowerCase());
  return{m:text+extra,ok:true,logged:true}}
 
-function emigrate(country){const c=C(),fee=15000;if(!COUNTRIES[country])return R("Pick a country.",false);if(country===c.country)return R("You already live there.",false);
- const bad=emigrateReqs().find(r=>!r[1]);if(bad)return R(`You can't emigrate yet. Requirement: ${bad[0].toLowerCase()}.`,false);
+function emigrate(country){const c=C();if(!COUNTRIES[country])return R("Pick a country.",false);const fee=COUNTRY_INFO[country].visa;if(country===c.country)return R("You already live there.",false);
+ const bad=emigrateReqs(country).find(r=>!r[1]);if(bad)return R(`You can't emigrate yet. Requirement: ${bad[0].toLowerCase()}.`,false);
  const edu=c.ed.degrees&&c.ed.degrees.length?.12:0,job=c.job?.08:0;
  if(ch(.3-edu-job-Math.min(.1,netWorth()/1e7)))return R("Immigration officials reviewed your application and politely declined it.",false);
  return act(0,()=>{c.money-=fee;const city=pick(COUNTRIES[country]);c.country=country;c.city=city;const j=leaveJobForMove();for(const p of ppl("friend"))p.close=clamp(p.close-30);for(const p of parents())p.close=clamp(p.close-10);
   const dp=ppl("partner")[0];if(dp)dp.close=clamp(dp.close-25);
   c.home={type:"studio",value:0,mortgage:0,pay:0};add("mood",ri(-4,8));add("stress",8);glow(3);
-  return R(`You emigrated to ${country} and settled in ${city}.${j}`,true,{kicker:"New country",title:"Fresh start!",tone:"yes",body:`You packed your life into a few suitcases and moved to ${city}, ${country}.\n\nVisas, flights and shipping cost $15,000. Old friendships will fade.${j}`,bars:[],money:-fee})})}
+  return R(`You emigrated to ${country} and settled in ${city}.${j}`,true,{kicker:"New country",title:"Fresh start!",tone:"yes",body:`You packed your life into a few suitcases and moved to ${city}, ${country}.\n\nVisas, flights and shipping cost ${money(fee)}. Old friendships will fade.${j}`,bars:[],money:-fee})})}
 
 // ---------- Education programs, jobs and the Activities tree ----------
 const listOr=a=>a.length<2?(a[0]||""):a.slice(0,-1).join(", ")+" or "+a[a.length-1];
@@ -2276,13 +2331,13 @@ function payLoan(x){const c=C();if(c.loan<=0)return R("You don't owe any student
 
 // ----- Licenses -----
 function barExam(arg){const c=C();if(!hasDeg("jd"))return R("You need a law degree to sit for the bar exam.",false);if(c.lic.law)return R("You already passed the bar.",false);
- if(c.yr.bar)return R("You've already taken the exam this year.",false);if(c.money<1000)return R("The exam costs $1,000.",false);
- if(arg===undefined)return examStart("law");const {r,n}=examScore(arg);c.yr.bar=true;c.money-=1000;
+ if(c.yr.bar)return R("You've already taken the exam this year.",false);if(c.money<px(1000))return R(`The exam costs ${money(px(1000))}.`,false);
+ if(arg===undefined)return examStart("law");const {r,n}=examScore(arg);c.yr.bar=true;c.money-=px(1000);
  if(r>=EXAMS.law.need){c.lic.law=true;add("mood",10);glow(5);return R("You passed the bar exam! You're officially a licensed attorney."+examTag(r,n),true,null,{title:"You passed!",tone:"yes"})}
  add("mood",-6);return R("You failed the bar exam. You can retake it next year."+examTag(r,n),true,null,{title:"You failed",tone:"no"})}
 function pilotLicense(arg){const c=C();if(c.age<18)return R("You must be 18.",false);if(c.lic.pilot)return R("You already have your pilot's license.",false);if(!c.ed.diploma&&!c.ed.degrees.length)return R("You need a high school diploma first.",false);
- if(c.yr.pilot)return R("You've already tried this year.",false);if(c.money<12000)return R("Flight training costs $12,000.",false);
- if(arg===undefined)return examStart("pilot");const {r,n}=examScore(arg);c.yr.pilot=true;c.money-=12000;
+ if(c.yr.pilot)return R("You've already tried this year.",false);if(c.money<px(12000))return R(`Flight training costs ${money(px(12000))}.`,false);
+ if(arg===undefined)return examStart("pilot");const {r,n}=examScore(arg);c.yr.pilot=true;c.money-=px(12000);
  if(r>=EXAMS.pilot.need){c.lic.pilot=true;add("mood",8);glow(4);return R("You passed your flight test and earned your pilot's license!"+examTag(r,n),true,null,{title:"You passed!",tone:"yes"})}
  add("mood",-4);return R("You flunked your flight test. The instructor looked pale."+examTag(r,n),true,null,{title:"You failed",tone:"no"})}
 
@@ -2302,7 +2357,7 @@ function salon(kind){const S2=SALON[kind];if(!S2)return R("Pick a treatment.",fa
  c.fresh=Math.min(10,c.fresh+S2.fresh);calm(S2.calm);add("mood",S2.mood);if(S2.charm)add("charm",S2.charm);glow(1);
  if(S2.risk&&ch(S2.risk)){add("health",-3);return R(S2.text+" You also got a nasty sunburn.")}return R(S2.text)}
 const MOVIES={comedy:{name:"Comedy",mood:5,calm:5,text:"You laughed so hard you got shushed."},documentary:{name:"Documentary",mood:2,calm:2,learn:2,text:"You watched a documentary about deep sea fish and learned too much."},drama:{name:"Drama",mood:3,calm:3,text:"You watched a heavy drama and sat through the whole credits."},horror:{name:"Horror",mood:3,calm:-4,text:"You watched a horror film and checked behind the shower curtain for a week."},romance:{name:"Romance",mood:4,calm:4,charm:1,text:"You cried at a romantic movie and bought popcorn to cope."},action:{name:"Action",mood:5,calm:2,text:"You watched a movie where everything exploded. It was great."},scifi:{name:"Sci-Fi",mood:4,calm:2,learn:1,text:"You watched a space epic and argued about the ending afterward."}};
-function movies(kind){const c=C(),M=MOVIES[kind||"comedy"];if(!M)return R("Pick a movie.",false);if(c.age>=18&&c.money<20)return R("You can't afford a movie ticket.",false);if(c.age>=18)c.money-=15;
+function movies(kind){const c=C(),M=MOVIES[kind||"comedy"];if(!M)return R("Pick a movie.",false);if(c.age>=18&&c.money<px(20))return R("You can't afford a movie ticket.",false);if(c.age>=18)c.money-=px(15);
  add("mood",M.mood);calm(M.calm);if(M.charm)add("charm",M.charm);if(M.learn)c.learn=Math.min(40,c.learn+M.learn);return R(M.text)}
 function outdoor(kind){const c=C();const O={hike:["You hiked a mountain trail and the view was worth every step.",0,[2,4],8,2],camp:["You camped under the stars and cooked beans on a fire.",150,[1,3],10,4],fish:["You sat by the lake and caught one fish. It was small. You were proud.",40,[0,1],14,3]}[kind];
  if(!O)return R("Pick something.",false);if(c.age>=18&&c.money<O[1])return R(`That costs ${money(O[1])}.`,false);if(c.age>=18)c.money-=O[1];
@@ -2311,18 +2366,18 @@ function outdoor(kind){const c=C();const O={hike:["You hiked a mountain trail an
  return R(O[0])}
 // ----- Doctor visits (BitLife-style list). Each is limited per year instead of costing energy. -----
 const payFor=(cost,what)=>{const c=C();if(c.age<18)return null;if(c.money<cost)return R(`${what} costs ${money(cost)}.`,false);c.money-=cost;return null};
-function er(){const c=C(),cost=ri(1500,6000);const e=payFor(cost,"The emergency room");if(e)return e;add("health",ri(8,15));add("stress",4);
+function er(){const c=C(),cost=hx(ri(1500,6000));const e=payFor(cost,"The emergency room");if(e)return e;add("health",ri(8,15));add("stress",4);
  const cured=[];c.conds=c.conds.filter(id=>{const k=CONDS[id];if(ch(Math.min(.9,k.dc+.35))){cured.push(k.name.toLowerCase());return false}return true});
  return R((c.age<18?"You spent hours in the emergency room.":`You spent hours in the waiting room and were billed ${money(cost)}.`)+(cured.length?` They treated your ${list(cured)}.`:" They patched you up and sent you home."))}
-function optometrist(){const c=C();const e=payFor(120,"An eye exam");if(e)return e;add("mood",2);
+function optometrist(){const c=C();const e=payFor(hx(120),"An eye exam");if(e)return e;add("mood",2);
  return R(ch(.3)?"Your eyes were slightly worse than last time. You picked out a stylish new pair of glasses.":pick(["The optometrist said your eyes are in great shape. Better than 20/20, even.","You read the little letters, looked at the puff of air, and left with a free pamphlet."]))}
 function donateBlood(){const c=C();if(c.age<16)return R("You must be 16 to donate.",false);add("health",-1);add("karma",4);add("mood",3);return R(pick(["You donated blood and got a free cookie and a sticker.","You gave blood. A nurse said you saved up to three lives.","You rolled up your sleeve, looked away and donated a pint of blood."]))}
 function donatePlasma(){const c=C();if(c.age<18)return R("You must be 18 to donate plasma.",false);const pay=ri(40,70);c.money+=pay;add("health",-2);add("karma",2);return R(`You sat in a donation chair for two hours and were paid ${money(pay)}.`)}
-function psychiatrist(){const c=C(),cost=c.age<18?0:250;const e=payFor(cost,"A psychiatrist visit");if(e)return e;calm(14);add("mood",ri(3,8));
+function psychiatrist(){const c=C(),cost=c.age<18?0:hx(250);const e=payFor(cost,"A psychiatrist visit");if(e)return e;calm(14);add("mood",ri(3,8));
  let m=c.age<18?"You talked things through with the school counselor.":"You laid on a couch and talked about your childhood for an hour.";
  for(const id of["depression","anxiety"])if(hasCond(id)&&ch(.35)){c.conds=c.conds.filter(x=>x!==id);m+=` Your ${CONDS[id].name.toLowerCase()} is finally lifting.`}
  if(c.addict.alcohol>40||c.addict.gambling>40)m+=" You talked about your habits.";return R(m)}
-function witchDoctor(){const c=C();const e=payFor(400,"The witch doctor");if(e)return e;const x=rnd();
+function witchDoctor(){const c=C();const e=payFor(hx(400),"The witch doctor");if(e)return e;const x=rnd();
  if(x<.25&&c.conds.length){const id=pick(c.conds);c.conds=c.conds.filter(y=>y!==id);add("mood",4);return R(`The witch doctor shook some bones, chanted for ten minutes and declared your ${CONDS[id].name.toLowerCase()} gone. It actually worked!`)}
  if(x<.5){add("mood",6);return R("You drank something green and bubbling. You feel strangely lighter. You will never know why.")}
  if(x<.75)return R("The witch doctor kept your money and handed you a jar of mystery sludge. Nothing happened.");
@@ -2336,7 +2391,7 @@ function altDoc(kind){const c=C(),A={acu:["Acupuncturist",120],chiro:["Chiroprac
  add("mood",2);if(c.conds.length&&ch(.03)){const id=pick(c.conds);c.conds=c.conds.filter(y=>y!==id);return R(`The homeopath handed you a vial of water. Your ${CONDS[id].name.toLowerCase()} cleared up, which is statistically absurd.`)}
  return R("The homeopath gave you a tiny vial of what is, scientifically, water. It was very expensive water.")}
 function checkupDoctor(){return doctor()}
-function specialist(){const c=C();const cost=1200;if(c.age>=18&&c.money<cost)return R("A specialist visit costs $1,200.",false);if(c.age>=18)c.money-=cost;
+function specialist(){const c=C();const cost=hx(1200);if(c.age>=18&&c.money<cost)return R(`A specialist visit costs ${money(hx(1200))}.`,false);if(c.age>=18)c.money-=cost;
  add("health",ri(3,6));const cured=[],still=[];
  c.conds=c.conds.filter(id=>{const k=CONDS[id];if(ch(Math.min(.95,k.dc+.3))&&k.dc>0||ch(k.dc)){cured.push(k.name.toLowerCase());return false}still.push(k.name.toLowerCase());return true});
  let m="You saw a specialist.";if(cured.length)m+=` They treated your ${list(cured)}.`;if(still.length)m+=` Your ${list(still)} is beyond what anyone can fix right now.`;if(!cured.length&&!still.length)m+=" They found nothing wrong.";return R(m)}
@@ -2344,8 +2399,8 @@ const SURGERIES={nose:{name:"Nose Job",cost:6000,gain:5,risk:.05},face:{name:"Fa
 function plastic(kind){const c=C(),X=SURGERIES[kind];if(!X)return R("Pick a procedure.",false);if(c.age<18)return R("You must be 18.",false);if(X.only&&c.g!==X.only)return R("That procedure isn't available to you.",false);if(c.money<X.cost)return R(`${X.name} costs ${money(X.cost)}.`,false);
  c.money-=X.cost;if(ch(X.risk)){c.surgery=Math.max(0,c.surgery-4);add("charm",-8);add("health",-5);return R(`Your ${X.name.toLowerCase()} went badly wrong. You look worse, and it hurt.`)}
  c.surgery+=X.gain;add("charm",tr(X.gain/2));glow(3);if(X.special==="gender"){c.g=c.g==="male"?"female":"male";return R(`You had gender affirmation surgery. You feel more like yourself than ever.`)}return R(`You had ${X.name.toLowerCase()}. You love the results.`)}
-function rehabFor(k){const c=C(),ad=c.addict;if(!(k in ad)||ad[k]<20)return R("You don't need rehab for that.",false);if(c.age>=18&&c.money<6000)return R("Rehab costs $6,000.",false);
- if(c.age>=18)c.money-=6000;const name={nicotine:"smoking",alcohol:"drinking",gambling:"gambling"}[k];
+function rehabFor(k){const c=C(),ad=c.addict;if(!(k in ad)||ad[k]<20)return R("You don't need rehab for that.",false);if(c.age>=18&&c.money<hx(6000))return R(`Rehab costs ${money(hx(6000))}.`,false);
+ if(c.age>=18)c.money-=hx(6000);const name={nicotine:"smoking",alcohol:"drinking",gambling:"gambling"}[k];
  if(ch(.78-ad[k]/300)){ad[k]=10;if(k==="nicotine")c.habits.smoke=false;if(k==="alcohol")c.habits.drink="none";add("health",5);glow(5);return R(`You completed rehab for ${name}. You feel like a new person.`)}
  ad[k]=Math.max(0,ad[k]-15);return R(`You went to rehab for ${name}, but checked yourself out early.`)}
 const GAMES={blackjack:{name:"Blackjack",table:true,p:.46,pay:1,verb:"at blackjack"},craps:{name:"Craps",table:true,prem:1,p:.49,pay:1,verb:"at craps"},fights:{name:"Fight Betting",prem:1,p:.45,pay:1.1,verb:"on a prize fight"},highlow:{name:"High-Low",quick:1,prem:1,p:.49,pay:1,verb:"at high-low"},holdem:{name:"Texas Hold'em",quick:1,prem:1,p:.46,pay:1,verb:"at hold'em"},keno:{name:"Keno",quick:1,prem:1,p:.2,pay:1,verb:"at keno"},roulette:{name:"Roulette",table:true,prem:1,p:.47,pay:1,verb:"on red at roulette"},shuffle:{name:"Three-Card Shuffle",quick:1,prem:1,p:.33,pay:1.85,verb:"at three-card shuffle"},slots:{name:"Slot Machines",table:true,prem:1,p:.28,pay:2.5,verb:"on the slots"},sports:{name:"Sports Betting",quick:1,prem:1,p:.48,pay:1,verb:"on a game"},horses:{name:"Horse Races",p:.15,pay:5.5,verb:"on a long-shot horse"}};
@@ -2372,7 +2427,7 @@ function quickRound(game,bet){
   const t=`Your ${CARD_N(mine[0][0])} and ${CARD_N(mine[1][0])} made ${HAND_N[a[0]].toLowerCase()}; the dealer had ${HAND_N[b[0]].toLowerCase()}.`;
   return cm>0?{net:bet,text:t+" You win."}:cm<0?{net:-bet,text:t+" The dealer wins."}:{net:0,text:t+" It's a split pot."}}
  return{net:-bet,text:""}}
-function gamble(game,bet){const c=C(),G=GAMES[game];if(!G)return R("Pick a game.",false);if(game==="fights")return R("Fight betting is locked for now. It is coming soon.",false);if(G.table)return casinoOpen(game);if(c.age<18)return R("You must be 18 to gamble.",false);
+function gamble(game,bet){const c=C(),G=GAMES[game];if(!G)return R("Pick a game.",false);if(game==="fights")return R("Fight betting is locked for now. It is coming soon.",false);if(G.table)return casinoOpen(game);{const g=gambleStop();if(g)return R(g,false)}
  bet=bet==="all"?Math.max(0,c.money):+bet;if(!(bet>0)||c.money<bet)return R("You don't have that much cash.",false);
  c.addict.gambling=clamp(c.addict.gambling+(bet>=c.money*.5?12:6));
  if(G.quick){const q=quickRound(game,bet);c.money+=q.net;add("mood",q.net>0?4:q.net<0?-4:0);if(c.addict.gambling>60)add("stress",5);
@@ -2390,12 +2445,12 @@ function shop(k){const c=C(),X=SHOP[k]||ACCS[k];if(!X)return R("Pick something."
 function sellItem(i){const c=C(),it=c.items[+i];if(!it)return R("Pick an item.",false);const v=itemValue(it);c.items.splice(+i,1);c.money+=v;return R(`You sold your ${it.name.toLowerCase()} for ${money(v)}.`)}
 function repairCar(){const c=C();if(!c.car)return R("You don't have a car.",false);const cost=Math.round(c.car.value*.08)+200;if(c.car.cond>=90)return R("Your car is in great shape already.",false);if(c.money<cost)return R(`The repair costs ${money(cost)}.`,false);
  c.money-=cost;c.car.cond=100;return R(`You paid ${money(cost)} to get your car back in top shape.`)}
-function adoptStop(){const c=C();if(c.age<21)return"You must be 21 to adopt.";if(ppl("child").length>=6)return"Your house is full!";if(c.money<15000)return"Adoption costs about $15,000.";if(c.yr.baby)return"Give it a year.";return null}
+function adoptStop(){const c=C();if(c.age<CI().adopt)return`You must be ${CI().adopt} to adopt in ${c.country}.`;if(ppl("child").length>=6)return"Your house is full!";if(c.money<px(15000))return`Adoption costs about ${money(px(15000))}.`;if(c.yr.baby)return"Give it a year.";return null}
 function adoptOffers(){const c=C(),n=ri(4,5),L=[];for(let i=0;i<n;i++){const g=ch(.5)?"male":"female";L.push({first:fname(g),g,age:ri(0,12),close:ri(60,90)})}
  L.sort((a,b)=>a.age-b.age);c.adoptPool=L;return L}
 const adoptLabel=x=>`${x.first} · ${x.age?x.age+"-year-old":"baby"} ${x.g==="male"?"boy":"girl"}`;
 function adoptChild(i){const c=C(),stop=adoptStop();if(stop)return R(stop,false);const x=(c.adoptPool||[])[+i];if(!x)return R("Pick a child to adopt.",false);
- c.yr.baby=true;c.money-=15000;c.adoptPool=null;if(!ch(.65))return R("Your adoption application is still pending. The agency said to check back.");
+ c.yr.baby=true;c.money-=px(15000);c.adoptPool=null;if(!ch(.65))return R("Your adoption application is still pending. The agency said to check back.");
  const b=mkPerson("child",x.g,x.age,c.last,x.close);b.first=x.first;c.people.push(b);add("mood",12);glow(8);return R(`You adopted ${b.first}, a ${b.age?b.age+"-year-old":"baby"} ${b.g==="male"?"boy":"girl"}!`)}
 function babyOk(){const c=C();if(c.yr.baby)return R("Give it a year.",false);if(ppl("child").length>=6)return R("Your house is full!",false);return null}
 function birth(c,text,twins){const b=mkPerson("child",null,0,c.last,ri(80,100));c.people.push(b);let t=`${text} You welcomed a baby ${b.g==="male"?"son":"daughter"}, ${b.first}!`;
@@ -2403,7 +2458,7 @@ function birth(c,text,twins){const b=mkPerson("child",null,0,c.last,ri(80,100));
  add("mood",12);glow(8);return R(t)}
 function fertility(kind){const c=C();kind=kind||"treat";
  if(kind==="donate"){if(c.g!=="male")return R("This one isn't available to you.",false);if(c.age<18)return R("You must be 18.",false);const pay=ri(150,500);c.money+=pay;add("mood",2);add("karma",2);return R(`You made a donation at the clinic and earned ${money(pay)}. Someone's family will be grateful.`)}
- if(kind==="vasectomy"){if(c.g!=="male")return R("This one isn't available to you.",false);if(c.age<20)return R("You must be 20.",false);if(c.sterile)return R("You've already had the procedure.",false);if(c.money<500)return R("The procedure costs $500.",false);c.money-=500;c.sterile=true;add("mood",1);return R("You had a vasectomy. The doctor says you are all set. For good.")}
+ if(kind==="vasectomy"){if(c.g!=="male")return R("This one isn't available to you.",false);if(c.age<20)return R("You must be 20.",false);if(c.sterile)return R("You've already had the procedure.",false);if(c.money<hx(500))return R(`The procedure costs ${money(hx(500))}.`,false);c.money-=hx(500);c.sterile=true;add("mood",1);return R("You had a vasectomy. The doctor says you are all set. For good.")}
  if(c.age<20||c.age>(kind==="surrogate"?60:kind==="ivf"?50:48))return R("The clinic can't help at your age.",false);
  const cost={treat:8000,ivf:15000,surrogate:50000}[kind];if(!cost)return R("Pick a service.",false);if(c.money<cost)return R(`That costs ${money(cost)}.`,false);const bad=babyOk();if(bad)return bad;
  if(c.sterile&&c.g==="male"&&kind!=="surrogate")return R("The procedure you had makes this impossible.",false);
@@ -2412,7 +2467,7 @@ function fertility(kind){const c=C();kind=kind||"treat";
  return birth(c,kind==="surrogate"?"A surrogate carried your child to term.":kind==="ivf"?"The IVF cycle worked.":"The clinic's treatment worked.",kind==="ivf")}
 
 function pray(){const c=C();add("mood",ri(2,4));calm(6);add("karma",2);return R(ch(.05)?"You prayed, and for a moment felt certain someone was listening.":pick(["You said a quiet prayer and felt lighter.","You sat in silence and asked for guidance.","You prayed for the people you love."]))}
-function zoo(){const c=C();const cost=c.age>=18?40:0;if(c.money<cost)return R("Tickets cost $40.",false);c.money-=cost;add("mood",ri(4,7));calm(4);if(c.age<12)c.learn=Math.min(40,c.learn+1);return R(pick(["You watched the penguins waddle around for an hour.","You fed a giraffe. It was enormous and delighted.","A monkey stole a stranger's hat. Best day ever."]))}
+function zoo(){const c=C();const cost=c.age>=18?px(40):0;if(c.money<cost)return R(`Tickets cost ${money(px(40))}.`,false);c.money-=cost;add("mood",ri(4,7));calm(4);if(c.age<12)c.learn=Math.min(40,c.learn+1);return R(pick(["You watched the penguins waddle around for an hour.","You fed a giraffe. It was enormous and delighted.","A monkey stole a stranger's hat. Best day ever."]))}
 function setWill(id){const c=C(),p=c.people.find(x=>x.id===id);if(!p)return R("Pick someone.",false);c.heir=id;return R(`You wrote a will and left everything to ${p.first} ${p.last}.`)}
 // ----- Activities registry -----
 // grp: submenu it belongs to (null = top level). rows: expands into one row per option, called with the option key.
@@ -2446,41 +2501,41 @@ const ACTS=[
  {id:"rest",grp:"mindbody",t:()=>"Take It Easy",s:()=>"Calm and mood, once a year",e:0,min:0,icon:"moon",fn:rest},
  {id:"salon",lim:1,grp:"salon",rows:()=>Object.entries(SALON).map(([k,x])=>[k,x.name,C().age>=18?`${money(x.cost)} · ${x.sub}`:"Free"]),e:5,min:13,icon:"spark",fn:salon},
  {id:"vacation",trip:true,grp:"vacation",rows:()=>Object.entries(TRIPS).map(([k,t])=>[k,t.name,`Plan a ${t.name.toLowerCase()}`]).sort((a,b)=>a[1].localeCompare(b[1])),e:10,min:18,icon:"plane",fn:vacation},
- {id:"outdoor",lim:1,grp:"outdoor",rows:()=>[["hike","Go Hiking","Free · fitness and calm"],["camp","Go Camping","$150"],["fish","Go Fishing","$40 · peace and quiet"]],e:15,min:6,icon:"leaf",fn:outdoor},
+ {id:"outdoor",lim:1,grp:"outdoor",rows:()=>[["hike","Go Hiking","Free · fitness and calm"],["camp","Go Camping",`${money(px(150))}`],["fish","Go Fishing",`${money(px(40))} · peace and quiet`]],e:15,min:6,icon:"leaf",fn:outdoor},
  {id:"goOut",lim:2,grp:"night",t:a=>a<13?"Play with Friends":"Go Out",s:()=>"Mood, maybe a new friend",e:15,min:4,icon:"party",fn:goOut},
  {id:"party",lim:1,grp:"night",t:()=>"Party",s:()=>"Big fun, some risk",e:20,min:13,icon:"party",fn:party},
- {id:"movies",lim:2,grp:"movies",rows:()=>Object.entries(MOVIES).map(([k,x])=>[k,x.name,C().age>=18?"$15":"Free"]),e:5,min:6,icon:"film",fn:movies},
- {id:"concert",lim:1,grp:"night",t:()=>"Concert",s:()=>"$80",e:10,min:13,icon:"music",fn:concert},
+ {id:"movies",lim:2,grp:"movies",rows:()=>Object.entries(MOVIES).map(([k,x])=>[k,x.name,C().age>=18?`${money(px(15))}`:"Free"]),e:5,min:6,icon:"film",fn:movies},
+ {id:"concert",lim:1,grp:"night",t:()=>"Concert",s:()=>`${money(px(80))}`,e:10,min:13,icon:"music",fn:concert},
  {id:"hobby",lim:2,grp:"hobbies",rows:()=>Object.entries(HOBBIES).map(([k,h])=>[k,h.name,`Skill ${C().skills[k]}`]),e:15,min:6,icon:"music",fn:hobby},
   {id:"altlink",grp:"doctor",link:"altdoc",t:()=>"Alternative Doctor",s:()=>"Seek alternative medicine",e:0,min:18,icon:"leaf"},
- {id:"doctor",lim:1,grp:"doctor",t:()=>"Doctor",s:a=>a>=18?"Seek western medicine · $150–$300":"Seek western medicine",e:0,min:0,icon:"cross",fn:doctor},
+ {id:"doctor",lim:1,grp:"doctor",t:()=>"Doctor",s:a=>a>=18?`Seek western medicine · ${money(hx(150))}–${money(hx(300))}`:"Seek western medicine",e:0,min:0,icon:"cross",fn:doctor},
  {id:"blood",lim:2,grp:"doctor",t:()=>"Donate Blood",s:()=>"Make a blood donation",e:0,min:16,icon:"cross",fn:donateBlood},
  {id:"plasma",lim:3,grp:"doctor",t:()=>"Donate Plasma",s:()=>"Make a plasma donation",e:0,min:18,icon:"coin",fn:donatePlasma},
- {id:"er",lim:2,grp:"doctor",t:()=>"Emergency Room",s:a=>a>=18?"Visit the emergency room · $1,500+":"Visit the emergency room",e:0,min:0,icon:"cross",fn:er},
+ {id:"er",lim:2,grp:"doctor",t:()=>"Emergency Room",s:a=>a>=18?`Visit the emergency room · ${money(hx(1500))}+`:"Visit the emergency room",e:0,min:0,icon:"cross",fn:er},
  {id:"optom",lim:1,grp:"doctor",t:()=>"Optometrist",s:()=>"Visit the optometrist",e:0,min:5,icon:"id",fn:optometrist},
- {id:"therapy",lim:2,grp:"doctor",t:a=>a<18?"School Counselor":"Psychiatrist",s:a=>a<18?"Talk it out":"Visit a shrink · $250",e:0,min:8,icon:"chat",fn:psychiatrist},
- {id:"specialist",lim:1,grp:"doctor",t:()=>"Specialist",s:()=>"$1,200 · better odds on serious conditions",e:0,min:18,icon:"cross",fn:specialist},
- {id:"witch",lim:1,grp:"doctor",t:()=>"Witch Doctor",s:()=>"Seek the last resort · $400",e:0,min:18,icon:"mask",fn:witchDoctor},
- {id:"altdoc",lim:1,grp:"altdoc",rows:()=>[["acu","Acupuncturist","Get acupuncture · $120"],["chiro","Chiropractor","Seek musculoskeletal relief · $90"],["colon","Colon Hydrotherapy","Get your colon cleansed · $200"],["homeo","Homeopathic Doctor","Seek homeopathic medicine · $80"]],e:0,min:18,icon:"leaf",fn:altDoc},
+ {id:"therapy",lim:2,grp:"doctor",t:a=>a<18?"School Counselor":"Psychiatrist",s:a=>a<18?"Talk it out":`Visit a shrink · ${money(hx(250))}`,e:0,min:8,icon:"chat",fn:psychiatrist},
+ {id:"specialist",lim:1,grp:"doctor",t:()=>"Specialist",s:()=>`${money(hx(1200))} · better odds on serious conditions`,e:0,min:18,icon:"cross",fn:specialist},
+ {id:"witch",lim:1,grp:"doctor",t:()=>"Witch Doctor",s:()=>`Seek the last resort · ${money(hx(400))}`,e:0,min:18,icon:"mask",fn:witchDoctor},
+ {id:"altdoc",lim:1,grp:"altdoc",rows:()=>[["acu","Acupuncturist",`Get acupuncture · ${money(hx(120))}`],["chiro","Chiropractor",`Seek musculoskeletal relief · ${money(hx(90))}`],["colon","Colon Hydrotherapy",`Get your colon cleansed · ${money(hx(200))}`],["homeo","Homeopathic Doctor",`Seek homeopathic medicine · ${money(hx(80))}`]],e:0,min:18,icon:"leaf",fn:altDoc},
  {id:"plastic",grp:"surgery",rows:()=>Object.entries(SURGERIES).filter(([k,x])=>!x.only||x.only===C().g).map(([k,x])=>[k,x.name,`${money(x.cost)} · ${Math.round(x.risk*100)}% risk`]),e:10,min:18,icon:"scissors",fn:plastic},
- {id:"rehab",grp:"rehab",rows:()=>Object.entries(C().addict).map(([k,v])=>[k,{nicotine:"Quit Smoking",alcohol:"Quit Drinking",gambling:"Stop Gambling"}[k],`Addiction ${v} · $6,000`]),e:20,min:13,icon:"sun",fn:rehabFor},
+ {id:"rehab",grp:"rehab",rows:()=>Object.entries(C().addict).map(([k,v])=>[k,{nicotine:"Quit Smoking",alcohol:"Quit Drinking",gambling:"Stop Gambling"}[k],`Addiction ${v} · ${money(hx(6000))}`]),e:20,min:13,icon:"sun",fn:rehabFor},
  {id:"gamble",grp:"gamble",rows:()=>Object.entries(GAMES).filter(([k])=>k!=="horses").sort((a,b)=>(a[1].prem|0)-(b[1].prem|0)||a[1].name.localeCompare(b[1].name)).map(([k,g])=>[k,g.name,g.table?"Take a seat at the table":"Pick a bet"]),bets:true,e:10,min:18,icon:"dice",fn:a=>{const[g,b]=String(a).split("|");return gamble(g,b)}},
- {id:"lottery",grp:"gamble",t:()=>"Lottery Ticket",s:()=>"$10. Long odds.",e:0,min:18,icon:"dice",fn:lottery},
+ {id:"lottery",grp:"gamble",t:()=>"Lottery Ticket",s:()=>`${money(px(10))}. Long odds.`,e:0,min:18,icon:"dice",fn:lottery},
  {id:"shop",grp:"shopping",rows:()=>Object.entries(SHOP).map(([k,x])=>[k,x.name,money(C().age<18?Math.round(x.cost/8):x.cost)]),e:10,min:13,icon:"bag",fn:shop},
  {id:"accs",lim:4,grp:"accessories",rows:()=>Object.entries(ACCS).map(([k,x])=>[k,x.name,money(C().age<18?Math.round(x.cost/8):x.cost)]),e:5,min:10,icon:"bag",fn:shop},
  {id:"will",grp:"will",rows:()=>C().people.filter(p=>p.alive).map(p=>[p.id,`${p.first} ${p.last}`,(C().heir===p.id?"Current heir · ":"")+cap(p.rel)]),e:0,min:18,icon:"doc",fn:setWill},
  {id:"pray",lim:3,grp:null,t:()=>"Pray",s:()=>"Seek peace and guidance",e:0,min:6,icon:"leaf",fn:pray},
- {id:"zoo",lim:2,grp:null,t:()=>"Zoo Trip",s:a=>a>=18?"$40 · see the animals":"See the animals",e:10,min:3,icon:"paw",fn:zoo},
+ {id:"zoo",lim:2,grp:null,t:()=>"Zoo Trip",s:a=>a>=18?`${money(px(40))} · see the animals`:"See the animals",e:10,min:3,icon:"paw",fn:zoo},
  {id:"surrender",grp:null,show:()=>!!C().fugitive,t:()=>"Surrender…",s:()=>"Turn yourself in",e:0,min:0,icon:"lock",fn:surrender},
  {id:"volunteer",lim:1,grp:null,t:()=>"Volunteer",s:()=>"Do some good",e:15,min:10,icon:"heart",fn:volunteer},
  {id:"track",exam:1,grp:null,t:()=>"Race Tracks",s:()=>"Go to a race track",e:0,min:18,icon:"dice",fn:raceOpen},
  {id:"sweepstakes",grp:null,t:()=>"Sweepstakes",s:()=>"Free entry, once a year",e:0,min:18,icon:"gift",fn:sweepstakes},
- {id:"adopt",grp:null,t:()=>"Adoption",s:()=>"Adopt a child · $15,000",e:10,min:21,icon:"baby",fn:adoptChild},
- {id:"fertility",grp:"fertility",lim:2,rows:()=>[["donate","Donate Sperm","Earn a little cash"],["ivf","IVF","$15,000 · better odds, maybe twins"],["surrogate","Surrogate","$50,000 · a surrogate carries your baby"],["vasectomy","Vasectomy","$500 · permanent"],["treat","Fertility Treatment","$8,000 · the standard clinic"]].filter(r=>C().g==="male"||!["donate","vasectomy"].includes(r[0])),e:10,min:18,icon:"heart",fn:fertility},
+ {id:"adopt",grp:null,t:()=>"Adoption",s:()=>`Adopt a child · ${money(px(15000))}`,e:10,get min(){return CI().adopt},icon:"baby",fn:adoptChild},
+ {id:"fertility",grp:"fertility",lim:2,rows:()=>[["donate","Donate Sperm","Earn a little cash"],["ivf","IVF",`${money(hx(15000))} · better odds, maybe twins`],["surrogate","Surrogate",`${money(hx(50000))} · a surrogate carries your baby`],["vasectomy","Vasectomy",`${money(hx(500))} · permanent`],["treat","Fertility Treatment",`${money(hx(8000))} · the standard clinic`]].filter(r=>C().g==="male"||!["donate","vasectomy"].includes(r[0])),e:10,min:18,icon:"heart",fn:fertility},
  {id:"license",exam:1,grp:null,hidden:true,t:()=>"Driving Test",s:()=>"Get your license",e:10,min:16,icon:"car",fn:drivingTest},
- {id:"bar",exam:1,grp:null,hidden:true,t:()=>"Bar Exam",s:()=>"$1,000",e:20,min:21,icon:"scale",fn:barExam},
- {id:"boating",exam:1,grp:null,hidden:true,t:()=>"Boating Test",s:()=>"$100",e:10,min:16,icon:"vehicle",fn:boatingTest},
- {id:"pilot",exam:1,grp:null,hidden:true,t:()=>"Flight Training",s:()=>"$12,000",e:15,min:18,icon:"plane",fn:pilotLicense}];
+ {id:"bar",exam:1,grp:null,hidden:true,t:()=>"Bar Exam",s:()=>`${money(px(1000))}`,e:20,min:21,icon:"scale",fn:barExam},
+ {id:"boating",exam:1,grp:null,hidden:true,t:()=>"Boating Test",s:()=>`${money(px(100))}`,e:10,min:16,icon:"vehicle",fn:boatingTest},
+ {id:"pilot",exam:1,grp:null,hidden:true,t:()=>"Flight Training",s:()=>`${money(px(12000))}`,e:15,min:18,icon:"plane",fn:pilotLicense}];
 
 // ---------- Organic meetings: love interests and new friends ----------
 const JOBS_NPC=["Barista","Nurse","Electrician","Teacher","Accountant","Software developer","Line cook","Paralegal","Personal trainer","Graphic designer","Mechanic","Sales rep","Photographer","Bartender","Civil engineer","Dental hygienist","Pilot","Journalist","Librarian","Carpenter","Pharmacist","Realtor","Paramedic","Florist"];
@@ -2497,7 +2552,7 @@ function loveGender(){const c=C(),o=orientation();return o==="gay"?c.g:o==="bi"?
 function npcOcc(age){if(age<5)return"Toddler";if(age<18)return"Student";if(age>=68)return"Retired";return ch(.08)?"Between jobs":pick(JOBS_NPC)}
 function loveAge(){const c=C();if(c.age<18)return Math.max(13,Math.min(17,c.age+ri(-1,1)));return Math.max(18,c.age+ri(-6,6))}
 function newcomer(rel,g,age){const p=mkPerson(rel,g,age,null,0);p.occ=npcOcc(age);
- if(age>=18&&p.occ!=="Retired"){const inc=ri(20,150)*1000;p.income=p.occ==="Between jobs"?0:inc;p.wealth=Math.max(5,Math.min(98,Math.round(inc/1600+ri(-10,10))))}
+ if(age>=18&&p.occ!=="Retired"){const inc=Math.round(ri(20,150)*1000*CI().inc);p.income=p.occ==="Between jobs"?0:inc;p.wealth=Math.max(5,Math.min(98,Math.round(inc/1600+ri(-10,10))))}
  return p}
 function canMeetLove(){const c=C();return c.age>=14&&!partner()&&!c.prison&&c.alive}
 function canMeetFriend(){const c=C();return c.age>=4&&!c.prison&&ppl("friend").length<9}
@@ -2506,8 +2561,8 @@ function offerMeet(type,where,scene){const c=C();
  const he=p.g==="male"?"he":"she",
   text=type==="love"?(scene||`You noticed someone ${where}. ${cap(he)} noticed you right back.`):(scene||`You got to talking with someone ${where}.`);
  const him=p.g==="male"?"him":"her",kid=c.age<18,cash=kid||c.money>=15;
- const L=type==="love"?[["date",`Ask ${him} on a date`],["chat","Strike up a friendly chat"],["treat",kid?"Share your snacks":"Buy them a coffee ($15)",cash],["show","Try to impress them"],["pass","No, not my type"]]
-  :[["friend","Become friends"],["hang",kid?"Invite them to hang out":"Invite them out ($15)",cash],["nums","Swap numbers"],["pass","Maybe later"]];
+ const L=type==="love"?[["date",`Ask ${him} on a date`],["chat","Strike up a friendly chat"],["treat",kid?"Share your snacks":`Buy them a coffee (${money(px(15))})`,cash],["show","Try to impress them"],["pass","No, not my type"]]
+  :[["friend","Become friends"],["hang",kid?"Invite them to hang out":`Invite them out (${money(px(15))})`,cash],["nums","Swap numbers"],["pass","Maybe later"]];
  S.pending={kind:"meet",type,person:p,text,choices:L.map((x,i)=>({i,k:x[0],text:x[1],ok:x[2]!==false}))}}
 // called after an activity succeeds
 function maybeMeet(id){const c=C(),X=SPOTS[id];if(!X||S.pending||c.prison||!c.alive)return;
@@ -2521,7 +2576,7 @@ function yearMeet(ctx){const c=C();if(!ctx||S.pending)return;
  if(canMeetLove()&&ch(c.age<18?.1:.12))offerMeet("love",place,ctx==="work"?"Someone from the office keeps finding excuses to talk to you.":ctx==="school"?"Someone in your class keeps stealing glances at you.":null)}
 const DENY=["said they were flattered, but they're not looking right now.","laughed nervously and said they had to be somewhere.","said they only see you as a friend.","said they were already seeing someone.","gave you a polite smile and walked away."];
 function resolveMeet(p,i){const c=C(),x=p.person,k=(p.choices[i]||{}).k,he=x.g==="male"?"He":"She",kid=c.age<18;
- const pay=()=>{if(!kid)c.money-=15};
+ const pay=()=>{if(!kid)c.money-=px(15)};
  const join=(rel,close)=>{x.rel=rel;x.close=close;x.met=c.age;c.people.push(x)};
  if(k==="pass"){write(p.type==="love"?`You decided ${x.first} wasn't your type.`:`You told ${x.first} maybe another time.`);return}
  if(p.type==="love"){
@@ -2712,8 +2767,8 @@ function fightOdds(t){const c=C(),f=fightF(),r=f.rank;
  return Math.min(.92,Math.max(.08,.5+(c.fit-50)/160+(f.skill-(r*18+TIERS[t][1]*12+10))/110+(c.st.health-60)/300+(c.st.smarts-50)/400+martialBest()*.025))}
 const oddsWord=p=>p>=.72?"Heavy favorite":p>=.57?"Favored":p>=.43?"Even odds":p>=.28?"Underdog":"Long shot";
 function trainFight(){const c=C(),f=fightF();{const L=yrLimit("trainf",2);if(L)return L}const s=fightStop();if(s&&c.age>=16&&c.age<=46&&c.st.health>=40)return R(s,false);if(c.age<16)return R("You must be 16.",false);
- if(c.age>=18&&c.money<40)return R("A session at the fight gym costs $40.",false);
- return act(15,()=>{if(c.age>=18)c.money-=40;f.skill=Math.min(100,f.skill+ri(3,6));add("fitness",ri(1,3));calm(3);
+ if(c.age>=18&&c.money<px(40))return R(`A session at the fight gym costs ${money(px(40))}.`,false);
+ return act(15,()=>{if(c.age>=18)c.money-=px(40);f.skill=Math.min(100,f.skill+ri(3,6));add("fitness",ri(1,3));calm(3);
   if(ch(.04)){add("health",-4);return R("You rolled your ankle sparring. Training continues, but slower.")}
   return R(pick(["You hit the heavy bag until your knuckles went numb.","You drilled footwork with an old coach who yells a lot.","You sparred six rounds and learned something new each time."]))})}
 function fightMatch(t){const c=C(),f=fightF(),s=fightStop();if(s)return R(s,false);if(!TIERS[t])return R("Pick a match.",false);if((c.yr.fights||0)>=3)return R("You've fought enough this year. Let your body heal.",false);
@@ -2760,7 +2815,7 @@ function socialIncome(){const c=C(),s=c.social;return s&&s.followers>=5000?Math.
 // ----- Workplace: coworkers, supervisor, hours, HR · vehicle menu -----
 const WORK_ACTS={
  befriend:["Befriend","Befriend {h}","handshake"],compliment:["Compliment","Pay {h} a compliment","wink"],convo:["Conversation","Have a conversation with {h}","chat"],
- deal:["Deal","Sell something to {h}","shades"],gift:["Gift","Give {h} a gift ($100)","gift"],insult:["Insult","Insult {h}","angry"],prank:["Prank","Prank {h}","clown"],
+ deal:["Deal","Sell something to {h}","shades"],gift:["Gift",`Give {h} a gift (${money(px(100))})`,"gift"],insult:["Insult","Insult {h}","angry"],prank:["Prank","Prank {h}","clown"],
  promotion:["Promotion","Ask {h} for a promotion","chart"],raise:["Raise","Ask {h} for a raise","coin"],rumor:["Rumor","Start a rumor about {h}","devil"],
  seduce:["Seduce","Try to seduce {h}","heart"],spend:["Spend Time","Spend time with {h}","clock"]};
 const HOURS={light:{name:"Reduced hours",sub:"Pay −25% · less stress",m:.75},normal:{name:"Standard hours",sub:"Regular pay and stress",m:1},heavy:{name:"Overtime",sub:"Pay +20% · more stress, better performance",m:1.2}};
@@ -2807,8 +2862,8 @@ function workInteract(a,id){const c=C(),j=c.job,p=person(id);
  case"deal":if(p.dealt===c.age)return R(`You already pitched ${n} this year.`,false);
   return act(0,()=>{p.dealt=c.age;if(ch(.35+charm/250+p.close/300)){const amt=ri(40,400)*(b?2:1);c.money+=amt;closer(id,2);return R(pick([`You sold ${n} some old gadgets and made ${money(amt)}.`,`${n} bought your homemade merch for ${money(amt)}.`,`You flipped a "can't-miss deal" to ${n} and pocketed ${money(amt)}.`]))}
    closer(id,-4);return R(`You tried to sell ${n} something. ${him==="him"?"He":"She"} wasn't buying it.`)});
- case"gift":if(c.money<100)return R("A gift costs $100.",false);
-  return act(0,()=>{c.money-=100;closer(id,ri(6,12));if(b)j.perf=clamp(j.perf+3);return R(b?`You gave ${n} a gift. Suspiciously thoughtful, but it worked.`:`You gave ${n} a nice gift. ${him==="him"?"He":"She"} was touched.`)});
+ case"gift":if(c.money<px(100))return R(`A gift costs ${money(px(100))}.`,false);
+  return act(0,()=>{c.money-=px(100);closer(id,ri(6,12));if(b)j.perf=clamp(j.perf+3);return R(b?`You gave ${n} a gift. Suspiciously thoughtful, but it worked.`:`You gave ${n} a nice gift. ${him==="him"?"He":"She"} was touched.`)});
  case"insult":return act(0,()=>{closer(id,-ri(10,20));
   if(b&&ch(.3)&&j.perf<70){endJob();add("mood",-10);return R(`You insulted ${n}, your supervisor. You were fired on the spot.`)}
   if(ch(.3)){j.perf=clamp(j.perf-ri(5,10));add("mood",-3);return R(`You insulted ${n}. HR got involved and it's going on your record.`)}
@@ -2827,7 +2882,7 @@ function workInteract(a,id){const c=C(),j=c.job,p=person(id);
   return R(`Your rumor about ${n} traced back to you. Everyone is giving you the cold shoulder.`)});
  case"seduce":if(partner())return R("You're already in a relationship.",false);if(!attracted(p))return R(`${n} isn't who you're looking for.`,false);
   return act(0,()=>{if(ch(.15+(charm-50)/150+(c.looks-50)/250+(p.close-50)/200)){const t=teamOf(),i=t.findIndex(x=>x.id===id);t.splice(i,1);t.push(mkTeamMember(j,b));
-    p.rel="partner";p.close=clamp(ri(55,70));p.income=ri(25,90)*1000;p.met=c.age;c.people.push(p);add("mood",10);glow(5);return R(`${n} said yes! You two are officially dating.`)}
+    p.rel="partner";p.close=clamp(ri(55,70));p.income=Math.round(ri(25,90)*1000*CI().inc);p.met=c.age;c.people.push(p);add("mood",10);glow(5);return R(`${n} said yes! You two are officially dating.`)}
    closer(id,-ri(6,16));add("mood",-3);if(p.close<30){j.perf=clamp(j.perf-6);return R(`${n} reported you to HR for the advance. Awkward.`)}
    return R(`You tried to seduce ${n}. ${him==="him"?"He":"She"} politely declined.`)})}
  return R("Nothing happened.",false)}
@@ -2964,7 +3019,7 @@ function giftProp(ref,pid){const c=C(),p=propOf(ref),q=person(pid);if(!p)return 
 
 // ----- School: classmates & faculty -----
 const SCHOOL_ACTS={befriend:["Befriend","Befriend {h}","handshake"],compliment:["Compliment","Pay {h} a compliment","wink"],disrespect:["Disrespect","Show {h} no respect","bolt"],
- flirt:["Flirt","Flirt with {h}","heart"],gift:["Gift","Give {h} a gift ($20)","gift"],insult:["Insult","Insult {h}","angry"],
+ flirt:["Flirt","Flirt with {h}","heart"],gift:["Gift",`Give {h} a gift (${money(px(20))})`,"gift"],insult:["Insult","Insult {h}","angry"],
  reportmate:["Report a Classmate","Tell the faculty about {h}","megaphone"],reportteacher:["Report a Teacher","Complain about {h}","megaphone"]};
 const isSchoolPerson=p=>p&&(p.rel==="classmate"||p.rel==="teacher");
 const schoolKey=()=>{const e=C().ed;return e.stage+"|"+(e.program||"")+"|"+(e.school||"")};
@@ -2996,7 +3051,7 @@ function schoolInteract(a,id){const c=C(),e=c.ed,p=person(id);
  case"compliment":return act(0,()=>{if(ch(.6+(charm-50)/250)){closer(id,ri(3,8));return R(`You complimented ${who} and ${he} smiled.`)}closer(id,-2);return R(`You complimented ${who}. It came out weird.`)});
  case"disrespect":return act(0,()=>{closer(id,-ri(8,16));if(t){e.grades=clamp(e.grades-ri(2,5));return R(`You were rude to ${who}. Your grades will probably feel it.`)}
    add("mood",1);return R(`You ignored ${n} and rolled your eyes. ${He} noticed.`)});
- case"gift":if(c.money<20)return R("A gift costs $20.",false);return act(0,()=>{c.money-=20;closer(id,ri(5,11));if(t)e.grades=clamp(e.grades+ri(0,2));return R(t?`You gave ${who} a small gift. ${He} seemed pleased.`:`You gave ${n} a gift. ${He} was touched.`)});
+ case"gift":if(c.money<px(20))return R(`A gift costs ${money(px(20))}.`,false);return act(0,()=>{c.money-=px(20);closer(id,ri(5,11));if(t)e.grades=clamp(e.grades+ri(0,2));return R(t?`You gave ${who} a small gift. ${He} seemed pleased.`:`You gave ${n} a gift. ${He} was touched.`)});
  case"insult":return act(0,()=>{closer(id,-ri(10,20));if(t){e.grades=clamp(e.grades-ri(3,7));add("mood",-2);if(inSchool()&&ch(.3)){parents().forEach(q=>closer(q.id,-6));return R(`You insulted ${who}. The school called your parents.`)}return R(`You insulted ${who}. That's going to hurt your grades.`)}
    add("mood",2);return R(pick([`You insulted ${n}. It felt good for about eleven seconds.`,`You told ${n} exactly what you think. Everyone heard.`]))});
  case"flirt":if(partner())return R("You're already in a relationship.",false);return act(0,()=>{
@@ -3075,7 +3130,7 @@ function maintain(ref){const c=C(),p=propOf(ref);if(!p||p.cond==null)return R("N
  return act(0,()=>{c.money-=cost;p.maint=c.age;p.cond=Math.min(100,p.cond+ri(6,12));const t=ref==="home"?null:p.tn;if(t)t.sat=clamp(t.sat+ri(4,9));
   return R(`You paid ${money(cost)} for maintenance at your ${propWord(p)}${t?`. ${t.first} noticed and is happier`:""}.`)})}
 const TEN_ACTS={askout:["Ask Out","Ask {h} out","heart"],befriend:["Befriend","Befriend {h}","handshake"],compliment:["Compliment","Pay {h} a compliment","wink"],convo:["Conversation","Have a conversation with {h}","chat"],
- evict:["Evict","Evict {h}","boot"],gift:["Gift","Give {h} a gift ($100)","gift"],hookup:["Hook Up","Hook up with {h}","heart"]};
+ evict:["Evict","Evict {h}","boot"],gift:["Gift",`Give {h} a gift (${money(px(100))})`,"gift"],hookup:["Hook Up","Hook up with {h}","heart"]};
 const isTenant=p=>p&&p.rel==="tenant";
 function tenantProp(id){return(C().props||[]).find(q=>q.tn&&q.tn.id===id)}
 function tenantActions(p){const c=C(),l=["askout","befriend","compliment","convo","evict","gift"];if(c.prison)return[];
@@ -3086,10 +3141,10 @@ function tenantInteract(a,id){const c=C(),p=person(id),q=tenantProp(id);if(!p||!
  case"befriend":return act(0,()=>{if(ch(.4+(charm-50)/200+p.close/300)){p.close=clamp(p.close+ri(8,14));p.sat=clamp(p.sat+3);return R(`You and ${n} are getting along better. Maybe being friends with your landlord isn't so bad.`)}p.close=clamp(p.close-2);return R(`${n} kept things professional.`)});
  case"compliment":return act(0,()=>{if(ch(.6+(charm-50)/250)){p.close=clamp(p.close+ri(3,8));p.sat=clamp(p.sat+2);return R(`You complimented ${n}'s taste in decorating and ${he} beamed.`)}p.close=clamp(p.close-2);return R(`You complimented ${n}. It came out strangely.`)});
  case"convo":if(p.talked===c.age)return R(`You already had a real conversation with ${n} this year.`,false);return act(0,()=>{p.talked=c.age;const good=ch(.55+(charm-50)/200);p.close=clamp(p.close+(good?ri(3,7):-ri(1,4)));if(good)p.sat=clamp(p.sat+2);return R(good?`You and ${n} chatted for an hour about the neighborhood.`:`You tried to chat with ${n}, but ${he} was in a hurry.`)});
- case"gift":if(c.money<100)return R("A gift costs $100.",false);return act(0,()=>{c.money-=100;p.close=clamp(p.close+ri(6,12));p.sat=clamp(p.sat+ri(3,7));return R(`You gave ${n} a gift. ${He} was thrilled.`)});
+ case"gift":if(c.money<px(100))return R(`A gift costs ${money(px(100))}.`,false);return act(0,()=>{c.money-=px(100);p.close=clamp(p.close+ri(6,12));p.sat=clamp(p.sat+ri(3,7));return R(`You gave ${n} a gift. ${He} was thrilled.`)});
  case"evict":return act(0,()=>{add("mood",-2);add("karma",-1);vacate(q,"evict");return R(`You evicted ${n} from ${q.addr}. The place is empty now.`)});
  case"askout":if(partner())return R("You're already in a relationship.",false);return act(0,()=>{
-  if(ch(.15+(charm-50)/150+(c.looks-50)/250+(p.close-50)/200)){const t=q.tn;delete q.tn;q.rented=false;t.rel="partner";t.close=clamp(ri(55,70));t.income=ri(20,80)*1000;t.met=c.age;["rent","feat","loc","pet","dep","ap","since","term","yrs","late","depHeld","sat"].forEach(k=>delete t[k]);c.people.push(t);add("mood",10);glow(4);
+  if(ch(.15+(charm-50)/150+(c.looks-50)/250+(p.close-50)/200)){const t=q.tn;delete q.tn;q.rented=false;t.rel="partner";t.close=clamp(ri(55,70));t.income=Math.round(ri(20,80)*1000*CI().inc);t.met=c.age;["rent","feat","loc","pet","dep","ap","since","term","yrs","late","depHeld","sat"].forEach(k=>delete t[k]);c.people.push(t);add("mood",10);glow(4);
    return R(`${n} said yes! ${He} moved out of ${q.addr} to be with you.`)}
   p.close=clamp(p.close-ri(5,12));add("mood",-3);return R(`${n} turned you down. Things are a little awkward at ${q.addr}.`)});
  case"hookup":return act(0,()=>{if(ch(.2+(charm-50)/150+(p.close-40)/200)){p.close=clamp(p.close+ri(6,12));add("mood",5);return R(`You and ${n} spent the evening together. It stayed between you two.`)}
@@ -3267,8 +3322,8 @@ const cardText=r=>["A","2","3","4","5","6","7","8","9","10","J","Q","K"][r-1];
 const drawCard=()=>ri(1,13);
 function handTotal(h){let t=0,a=0;for(const r of h){if(r===1){a++;t+=11}else t+=r>10?10:r}while(t>21&&a>0){t-=10;a--}return t}
 const isBJ=h=>h.length===2&&handTotal(h)===21;
-function casinoOpen(game){const c=C(),G=GAMES[game];if(!G||!G.table)return R("Pick a game.",false);if(c.age<18)return R("You must be 18 to gamble.",false);
- if(c.prison)return R("Not from in here.",false);if(S.pending)return R("Decide on the event first.",false);if(c.money<10)return R("You need at least $10 to sit down.",false);
+function casinoOpen(game){const c=C(),G=GAMES[game];if(!G||!G.table)return R("Pick a game.",false);{const g=gambleStop();if(g)return R(g,false)}
+ if(c.prison)return R("Not from in here.",false);if(S.pending)return R("Decide on the event first.",false);if(c.money<px(10))return R(`You need at least ${money(px(10))} to sit down.`,false);
  return R("",true,null,{casino:{game,name:G.name,bet:0,phase:"bet",net:0,hands:0,seated:false,msg:"",last:0}})}
 function casinoSettle(cs,profit,text){const c=C(),heavy=cs.bet>=(c.money-profit)*.5;c.money+=profit;cs.net+=profit;cs.hands++;cs.last=profit;cs.msg=text;cs.phase="done";
  c.addict.gambling=clamp(c.addict.gambling+(heavy?5:2));add("mood",profit>0?1:profit<0?-1:0);if(c.addict.gambling>60)add("stress",1);S.peak=Math.max(S.peak,c.money)}
@@ -3384,10 +3439,10 @@ const martialKnown=()=>{const o=[];for(const k in martialMap())for(const m of MA
 const BASIC_MOVES=[{key:"basic|Jab",name:"Jab",style:"",pow:4,acc:.1},{key:"basic|Punch",name:"Punch",style:"",pow:6,acc:0},{key:"basic|Kick",name:"Kick",style:"",pow:7,acc:-.06}];
 const allMoves=()=>BASIC_MOVES.concat(martialKnown());
 function martialRows(){return Object.entries(MARTIAL).map(([k,m])=>{const x=martialXp(k);const t=m.flag+" "+m.name;
- const s=x>0?`${martialRank(k)} · ${martialKnown().filter(y=>y.style===k).length} moves`:(C().age>=18?"Start training · $80":"Start training");return[k,t,s]})}
+ const s=x>0?`${martialRank(k)} · ${martialKnown().filter(y=>y.style===k).length} moves`:(C().age>=18?`Start training · ${money(px(80))}`:"Start training");return[k,t,s]})}
 function martialClass(k){const c=C(),m=MARTIAL[k];if(!m)return R("Pick a style.",false);if(c.age<8)return R("You're too young.",false);
- if(c.age>=18&&c.money<80)return R("Classes cost $80.",false);
- return act(15,()=>{if(c.age>=18)c.money-=80;const mp=martialMap(),was=martialLevel(k),wk=martialKnown().filter(y=>y.style===k).length;
+ if(c.age>=18&&c.money<px(80))return R(`Classes cost ${money(px(80))}.`,false);
+ return act(15,()=>{if(c.age>=18)c.money-=px(80);const mp=martialMap(),was=martialLevel(k),wk=martialKnown().filter(y=>y.style===k).length;
   mp[k]=(mp[k]||0)+ri(115,130);const now=martialLevel(k);
   add("fitness",ri(1,3));calm(5);c.skills.sports=Math.min(100,c.skills.sports+2);add("mood",2);
   if(ch(.04)){add("health",-3);add("mood",-1)}
@@ -3414,7 +3469,7 @@ function fightMove(key){const F=S.fight;if(!F)return null;const c=C(),f=FOES[F.k
 const HORSE_NAMES=["Dust Devil","Sugar Rush","Lucky Penny","Midnight Oats","Velvet Thunder","Captain Carrot","Salt and Pepper","Rocket Fuel","Marmalade Sky","Paper Moon","Gravy Train","Copper Kettle","Jolly Roger Ham","Turbo Turnip","Blue Biscuit","Wild Clementine","Hoofprint","Second Wind","Ginger Snap","Last Call"];
 const HORSE_COLORS=["#e00000","#f47421","#0a8a2a","#0a4dff","#7a0f8f"];
 const RACE_ADMIT=10;
-function raceOpen(){const c=C();if(c.age<18)return R("You must be 18 to go to the track.",false);if(c.prison)return R("Not from in here.",false);if(S.pending)return R("Decide on the event first.",false);
+function raceOpen(){const c=C();{const g=gambleStop();if(g)return R(g,false)}if(c.prison)return R("Not from in here.",false);if(S.pending)return R("Decide on the event first.",false);
  {const L=yrLimit("track",2,"been to the track");if(L)return L}if(c.money<RACE_ADMIT)return R(`Admission is ${money(RACE_ADMIT)}.`,false);
  return R("",true,null,{race:{stage:"gate",track:c.city+" Downs"}})}
 function raceGo(rc){const c=C();if(c.money<RACE_ADMIT)return"You can't afford admission.";c.money-=RACE_ADMIT;yrBump("track");
@@ -3683,9 +3738,9 @@ function renderModal0(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==
  if(ui.fin&&!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln&&!rc){const F=finSummary(),c=C(),r=(k,v)=>`<div class="fr"><b>${esc(k)}:</b> ${esc(v)}</div>`,sp=F.spouse;$("mdl").className="mdl ev ask buy fin";
   $("mdl").innerHTML=`<button class="pclose" data-a="finclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>You</span></div><div class="ttl"><span class="evi">${svg("wallet")}</span><h2 id="mdt">Finances</h2></div><div class="frs">${sp?r("Marriage",c.first+" "+c.last+" and "+sp.first+" "+sp.last):""}${r("Bank Balance",money(F.cash))}${r("Investment Portfolio",money(F.invest))}${sp?r("Combined Income",money(F.combined)):""}${r("Your Income",money(F.mine))}${sp?r(sp.g==="male"?"His Income":"Her Income",money(F.hers)):""}${r("Tax Rate",F.tax+"%")}${F.credit?r("Credit Score",F.credit):""}${r("Monthly Outflow",money(F.outflow))}${F.owned.map(x=>r(x[0],x[1])).join("")}${r("Assets",money(F.assets))}${F.debts.map(x=>r(x[0],x[1])).join("")}${r("Liabilities",money(F.liab))}${r("Net Worth",money(F.net))}</div>`;el.hidden=false;return}
  if(ui.rel&&!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln&&!rc){const cs=(COUNTRIES[C().country]||CITIES).filter(k=>k!==C().city);$("mdl").className="mdl ev ask buy";
-  $("mdl").innerHTML=`<button class="pclose" data-a="reloclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Moving</span></div><div class="ttl"><span class="evi">${svg("home")}</span><h2 id="mdt">Relocate</h2></div><p id="mdb">You live in ${esc(C().city)}, ${esc(C().country)}. Moving costs about $3,000 and friends back home will drift.</p><div class="pform"><label>Pick your city</label>${dd("rlc",cs.map(k=>[k,k]),cs[0])}</div><div class="opts"><button class="opt" data-a="relogo">Move · $3,000</button></div>`;el.hidden=false;return}
- if(ui.emi&&!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln&&!rc){const cs=Object.keys(COUNTRIES).filter(k=>k!==C().country),rq=emigrateReqs();$("mdl").className="mdl ev ask buy";
-  $("mdl").innerHTML=`<button class="pclose" data-a="emiclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Travel</span></div><div class="ttl"><span class="evi">${svg("globe")}</span><h2 id="mdt">Emigrate</h2></div><p id="mdb">Immigration only approves people who meet every requirement below. Even then, approval is not guaranteed.</p><div class="ptab">${rq.map(([l,ok])=>`<div><b>${ok?"✓":"✗"}</b> ${esc(l)}</div>`).join("")}</div><div class="pform"><label>Pick your country</label>${dd("emc",cs.map(k=>[k,k]),ui.emi.country||cs[0])}</div><div class="opts"><button class="opt" data-a="emigo"${rq.every(r=>r[1])?"":" disabled"}>Apply · $15,000</button></div>`;el.hidden=false;return}
+  $("mdl").innerHTML=`<button class="pclose" data-a="reloclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Moving</span></div><div class="ttl"><span class="evi">${svg("home")}</span><h2 id="mdt">Relocate</h2></div><p id="mdb">You live in ${esc(C().city)}, ${esc(C().country)}. Moving costs about ${money(px(3000))} and friends back home will drift.</p><div class="pform"><label>Pick your city</label>${dd("rlc",cs.map(k=>[k,k]),cs[0])}</div><div class="opts"><button class="opt" data-a="relogo">Move · ${money(px(3000))}</button></div>`;el.hidden=false;return}
+ if(ui.emi&&!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln&&!rc){const cs=Object.keys(COUNTRIES).filter(k=>k!==C().country),dst=ui.emi.country||cs[0],rq=emigrateReqs(dst);$("mdl").className="mdl ev ask buy";
+  $("mdl").innerHTML=`<button class="pclose" data-a="emiclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Travel</span></div><div class="ttl"><span class="evi">${svg("globe")}</span><h2 id="mdt">Emigrate</h2></div><p id="mdb">Immigration only approves people who meet every requirement below. Even then, approval is not guaranteed.</p><div class="ptab">${rq.map(([l,ok])=>`<div><b>${ok?"✓":"✗"}</b> ${esc(l)}</div>`).join("")}</div><div class="pform"><label>Pick your country</label>${dd("emc",cs.map(k=>[k,flagOf(k)+"  "+k]),dst)}</div><div class="opts"><button class="opt" data-a="emigo"${rq.every(r=>r[1])?"":" disabled"}>Apply · ${money(COUNTRY_INFO[dst].visa)}</button></div>`;el.hidden=false;return}
  if(S.rent&&!m&&!p&&!ca&&!ln&&!rc){const D=S.rent,t=D.c,pp=propOf(D.ref),he=candHe(t),sur=`<a class="surp" data-a="rentpick" data-x="surprise" style="display:block;text-align:center;margin:14px 0 4px;color:#2f8fe0;text-decoration:underline;font-weight:700;cursor:pointer">🎲 Surprise me!</a>`;
   const row=(k,v)=>`<div><b>${k}:</b> ${esc(String(v))}</div>`,bar=(l,v)=>`<div class="rbar"><span style="width:116px">${l}</span><i><u style="width:${Math.max(3,v)}%;background:${barColor(v)}"></u></i></div>`;
   const btn=(k,tx)=>`<button class="opt" data-a="rentpick" data-x="${k}">${tx}</button>`;
@@ -3697,7 +3752,7 @@ function renderModal0(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==
   $("mdl").className="mdl ev ask buy";$("mdl").innerHTML=`<button class="pclose" data-a="lsclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Property</span></div><div class="ttl"><span class="evi">${svg("home")}</span><h2 id="mdt">Property Listing</h2></div><p id="mdb">Create a property listing for your ${pp.beds?pp.beds+"br/"+pp.baths+"ba ":""}${esc(propWord(pp))} at ${esc(pp.addr)} today!</p><div class="ptab"><div><b>Property Value:</b> ${money(pp.value)}</div><div><b>Monthly Expenses:</b> ${money(propMonthly(pp))}</div><div><b>Market Rent:</b> ${money(r.m)}/mo</div></div><div class="pform"><label>Key Feature:</label>${dd_("lsfeat",LS_FEAT,L.feat)}<label>Location:</label>${dd_("lsloc",LS_LOC,L.loc)}<label>Pet Policy:</label>${dd_("lspet",LS_PET,L.pet)}<label>Deposit:</label>${dd_("lsdep",LS_DEP,L.dep)}
   <label class="rbl" style="display:flex;justify-content:space-between"><span>Rent Per Month</span><b id="lsamt">${money(L.rent)}</b></label><input type="range" id="lsrent" class="rsl" min="${r.lo}" max="${r.hi}" step="${r.s}" value="${Math.max(r.lo,Math.min(r.hi,L.rent))}"><p class="pnote" id="lsnote"></p></div><div class="opts"><button class="opt" data-a="lspost">Post</button></div>`;el.hidden=false;lsNote();return}}
  if(ui.adopt&&!m&&!p&&!ca&&!ln&&!rc&&C().adoptPool){const L=C().adoptPool;if(!$("adsel")||true){$("mdl").className="mdl ev ask buy";
-  $("mdl").innerHTML=`<button class="pclose" data-a="adoptclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Adoption</span></div><div class="ttl"><span class="evi">${svg("baby")}</span><h2 id="mdt">Choose a Child</h2></div><p id="mdb">The agency introduced you to ${L.length} children. Adoption costs $15,000.</p><div class="pform"><label>Which child?</label>${dd("adsel",L.map((x,i)=>[i,adoptLabel(x)]),ui.adsel&&L[ui.adsel]?ui.adsel:0)}</div><div class="opts"><button class="opt" data-a="adoptgo">Adopt</button></div>`;el.hidden=false;return}}
+  $("mdl").innerHTML=`<button class="pclose" data-a="adoptclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Adoption</span></div><div class="ttl"><span class="evi">${svg("baby")}</span><h2 id="mdt">Choose a Child</h2></div><p id="mdb">The agency introduced you to ${L.length} children. Adoption costs ${money(px(15000))}.</p><div class="pform"><label>Which child?</label>${dd("adsel",L.map((x,i)=>[i,adoptLabel(x)]),ui.adsel&&L[ui.adsel]?ui.adsel:0)}</div><div class="opts"><button class="opt" data-a="adoptgo">Adopt</button></div>`;el.hidden=false;return}}
  if(S.fight&&!m&&!p&&!ca&&!ln&&!rc){const F=S.fight,mv=allMoves().map(x=>[x.key,x.name]);if(!mv.some(o=>o[0]===ui.fmv))ui.fmv=mv[0][0];
   $("mdl").className="mdl ev ask buy fight";$("mdl").innerHTML=`<div class="band"><span>Fight!</span></div><div class="ttl"><span class="evi">${svg("bolt")}</span><h2 id="mdt">Throw down</h2></div>
   <p id="mdb">You're in a fight with ${esc(F.foe)}. Pick your move.</p><div class="pform"><label>Your move</label>${dd("fmv",mv,ui.fmv)}</div>
@@ -3769,7 +3824,7 @@ function meScreen(){const c=C(),h=c.habits;
  const skills=sk.length?card("Skills",sk.map(([k,v])=>statRow(HOBBIES[k].name,v)).join("")):"";
  const health=card("Health",c.conds.length?c.conds.map(id=>{const k=CONDS[id];return`<div class="il"><b style="color:${k.h>=5?"var(--coral)":"var(--yellow)"}">${esc(k.name)}</b><span>${k.h?`${MINUS}${k.h*4} health target`:"mood"}</span></div>`}).join("")+`<div class="muted">A doctor can treat some conditions. Lifestyle changes help others.</div>`:`<div class="muted">No health conditions.</div>`);
  return{title:"Me",html:card(null,`<div style="display:flex;gap:14px;align-items:center">${avatar(initials(c.first,c.last),64)}<div><div class="big">${esc(c.first+" "+c.last)}</div><div class="muted">${c.g==="male"?"Male":"Female"} · Age ${c.age}</div><div class="muted">Born in ${esc(c.born||c.city)}</div></div></div>`)
-  +statsCard+personalityCard()+life+resumeCards()+lifestyle+health+addict+skills
+  +statsCard+personalityCard()+life+card("Living in "+c.country,countryFacts().map(([a,b])=>il(a,b)).join(""))+resumeCards()+lifestyle+health+addict+skills
   +(confirmBox("restart","Abandon this life and start over?","Start over")||`<button class="ghost" data-a="ask" data-x="restart">Start a New Life</button>`)}}
 
 // ----- Work -----
@@ -3846,11 +3901,11 @@ function belongingsScreen(){const c=C();
  return{title:"Belongings",html:c.items.length?c.items.map((it,i)=>li({a:"sellitem",x:i,icon:"bag",art:/wardrobe|cloth/i.test(it.name)?"shirt_blue":/gadget|tech|laptop|phone/i.test(it.name)?"laptop":/jewel|ring|watch|chain|necklace|tiara/i.test(it.name)?itemArt("jewel",it.name):/guitar|piano|keyboard|ukulele/i.test(it.name)?itemArt("instr",it.name):null,title:it.name,sub:`Worth about ${money(itemValue(it))} · tap to sell`})).join(""):card(null,`<div class="muted">You don't own anything notable. Try some shopping.</div>`)+li({a:"go",x:"shopping",nav:true,icon:"bag",title:"Go Shopping"})}}
 function licensesScreen(){const c=C();
  const rowL=(k,owned,sub,act,label)=>li({a:owned?"noop":act?"do":"noop",x:act||"",art:LIC_ART[k],icon:k==="boat"?"vehicle":k==="pilot"?"plane":k==="law"?"scale":k==="medical"?"cross":"car",title:LICENSES[k].name,sub:owned?"You have this license":sub,tag:owned?"Owned":null,end:owned?"✓":"•••",off:!owned&&!act});
- return{title:"Licenses",html:rowL("driver",c.license,c.age<driveAge()?`You must be ${driveAge()} in ${c.country}`:"$50 · driving test",c.age>=driveAge()?"license":null)
-  +rowL("boat",!!c.lic.boat,c.age<16?"You must be 16":"$100 · boating test",c.age>=16?"boating":null)
+ return{title:"Licenses",html:rowL("driver",c.license,c.age<driveAge()?`You must be ${driveAge()} in ${c.country}`:`${money(px(50))} · driving test`,c.age>=driveAge()?"license":null)
+  +rowL("boat",!!c.lic.boat,c.age<16?"You must be 16":`${money(px(100))} · boating test`,c.age>=16?"boating":null)
   +rowL("law",!!c.lic.law,hasDeg("jd")?"$1,000 · take the bar exam":"Needs a law degree first",hasDeg("jd")?"bar":null)
   +rowL("medical",!!c.lic.medical,hasDeg("md")?"Finish your hospital residency":"Needs a medical degree first",null)
-  +rowL("pilot",!!c.lic.pilot,c.age<18?"You must be 18":"$12,000 · flight test",c.age>=18?"pilot":null)}}
+  +rowL("pilot",!!c.lic.pilot,c.age<18?"You must be 18":`${money(px(12000))} · flight test`,c.age>=18?"pilot":null)}}
 
 // ----- Activities -----
 const SCREEN_ITEMS=[
@@ -3917,7 +3972,7 @@ function crimeScreen(){const c=C();let s="";
  s+=CRIMES.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(K=>{const young=c.age<K.minAge,nojob=K.needJob&&!c.job;return li({a:"crime",x:K.id,art:CRIME_ART[K.id],icon:"mask2",title:K.name,sub:young?`Age ${K.minAge}+`:nojob?"You need a job":K.needJob?"Steal from your employer":K.take[1]?`Take ${money(K.take[0])}–${money(K.take[1])}`+(K.years[1]?` · up to ${K.years[1]} yrs`:" · fines"):K.years[1]?`Up to ${K.years[1]} yrs`:"Harmless fun, mostly",tag:energyTag(K.years[1]>=4?20:10),tint:"y",off:young||nojob})}).join("");
  return{title:"Crime",html:s}}
 function relocateScreen(){const c=C();
- return{title:"Relocate",html:c.age<18?card(null,`<div class="muted">You can't move on your own yet.</div>`):card(null,`<div class="muted">Moving costs about $3,000. Friends back home will drift.</div>`+chips(CITIES.filter(x=>x!==c.city).map(x=>[x,x]),"city"))}}
+ return{title:"Relocate",html:c.age<18?card(null,`<div class="muted">You can't move on your own yet.</div>`):card(null,`<div class="muted">Moving costs about ${money(px(3000))}. Friends back home will drift.</div>`+chips(CITIES.filter(x=>x!==c.city).map(x=>[x,x]),"city"))}}
 function anythingBlock(){if(ui.sample===null)return"";if(LOCKED.has("anything"))return li({a:"noop",off:true,icon:"spark",title:"Try Anything",sub:"Locked · coming soon",end:"🔒"});const c=C();
  if(ui.sample===undefined)return card("Try anything",`<div class="muted">Connecting to the storyteller…</div>`);
  return card("Try anything",`<div class="muted" style="font-size:14px">Type anything you want to do. Claude decides what realistically happens to you, and the game applies it. Costs 10 energy.</div>
@@ -4161,7 +4216,7 @@ const H={
  cancelSetup:()=>{ui.setup=false;renderMain()}};
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;const f=H[b.dataset.a];if(f)f(b.dataset.x)});
 document.addEventListener("input",ev=>{const t=ev.target;if(t.id==="lsrent"&&ui.ls){ui.ls.rent=+t.value;$("lsamt").textContent=money(ui.ls.rent);lsNote();return}if(t.id==="rbsl"&&ui.race){const v=betFromPos(t.value,+t.dataset.mn,+t.dataset.mx);ui.race.bet=v;$("rbamt").textContent=money(v);return}if(t.id==="betsl"&&ui.casino){const v=betFromPos(t.value,+t.dataset.mn,+t.dataset.mx);ui.caBet=v;$("bamt").textContent=money(v);$("bplace").textContent="Place bet · "+money(v)}});
-document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="fmv"){ui.fmv=t.value;return}if(ui.ls&&/^ls(feat|loc|pet|dep)$/.test(t.id)){ui.ls[t.id.slice(2)]=t.value;lsNote();return}if((t.id==="tp1"||t.id==="tp2")&&ui.trip){tripCostLine();return}if(t.id==="rhorse"&&ui.race){ui.race.pick=+t.value;return}if(t.id==="lnamt"&&ui.loan){ui.loan.amt=+t.value;renderMain()}else if(t.id==="lnterm"&&ui.loan){ui.loan.yrs=+t.value;renderMain()}else if(t.id==="cty"){readForm();ui.form.country=t.value;ui.form.city=pick(COUNTRIES[t.value]);if(ui.form.auto){ui.form.first=fname(ui.form.gender,t.value);ui.form.last=lname(t.value)}renderMain()}else if(t.id==="cit")ui.form.city=t.value;else if(t.id==="gen"){readForm();ui.form.gender=t.value;if(ui.form.auto)ui.form.first=fname(t.value,ui.form.country);renderMain()}else if(t.id==="wlt")ui.form.wealth=t.value;else if(t.id==="fn"||t.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
+document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="emc"&&ui.emi){ui.emi.country=t.value;renderMain();return}if(t.id==="fmv"){ui.fmv=t.value;return}if(ui.ls&&/^ls(feat|loc|pet|dep)$/.test(t.id)){ui.ls[t.id.slice(2)]=t.value;lsNote();return}if((t.id==="tp1"||t.id==="tp2")&&ui.trip){tripCostLine();return}if(t.id==="rhorse"&&ui.race){ui.race.pick=+t.value;return}if(t.id==="lnamt"&&ui.loan){ui.loan.amt=+t.value;renderMain()}else if(t.id==="lnterm"&&ui.loan){ui.loan.yrs=+t.value;renderMain()}else if(t.id==="cty"){readForm();ui.form.country=t.value;ui.form.city=pick(COUNTRIES[t.value]);if(ui.form.auto){ui.form.first=fname(ui.form.gender,t.value);ui.form.last=lname(t.value)}renderMain()}else if(t.id==="cit")ui.form.city=t.value;else if(t.id==="gen"){readForm();ui.form.gender=t.value;if(ui.form.auto)ui.form.first=fname(t.value,ui.form.country);renderMain()}else if(t.id==="wlt")ui.form.wealth=t.value;else if(t.id==="fn"||t.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("input",ev=>{if(ev.target.id==="anyin")ui.draft=ev.target.value;else if(ev.target.id==="fn"||ev.target.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("keydown",ev=>{
  if(ev.key==="Escape"){if(ui.loan&&!ui.modal){ui.loan=null;renderMain()}else if(ui.casino&&ui.casino.phase!=="play"&&ui.casino.phase!=="pick"&&!ui.modal){H.caleave()}else if((ui.buy||ui.pro||ui.exam||ui.upg)&&!ui.modal){ui.buy=null;ui.pro=null;ui.exam=null;ui.upg=null;renderMain()}else if(ui.modal)H.okmodal();else if(ui.stack.length)H.back()}
@@ -4169,6 +4224,15 @@ document.addEventListener("keydown",ev=>{
  if(ev.key==="Enter"&&ev.target.tagName==="INPUT")H.born();
  if(ev.key==="Enter"&&ev.target.id==="anyin"&&!ev.shiftKey){ev.preventDefault();doAnything()}});
 
+// ---- Currency: the engine writes base dollars; every "$1,234" shown on screen is converted to the country's currency here. ----
+const LOCRE=/\$(\d[\d,]*(?:\.\d+)?)([KMB]?)/g,LOCSEEN=new WeakSet();
+function locFmt(v,short){const I=CI(),a=Math.abs(v),t=(x,p)=>String(+x.toFixed(p));let b;
+ if(short&&a>=1e9)b=t(a/1e9,2)+"B";else if(short&&a>=1e6)b=t(a/1e6,2)+"M";else if(short&&a>=1e5)b=t(a/1e3,0)+"K";else if(short&&a>=1e4)b=t(a/1e3,1)+"K";else b=grp(Math.round(a));
+ return I.sym+(/[A-Za-z]$/.test(I.sym)?"\u00A0":I.sym==="$"?"\u200B":"")+b}
+function locText(s){const I=CI();if(I.fx===1&&I.sym==="$")return s;return s.replace(LOCRE,(m,n,suf)=>locFmt(parseFloat(n.replace(/,/g,""))*({K:1e3,M:1e6,B:1e9}[suf]||1)*I.fx,!!suf))}
+function locNode(n){if(n.nodeType===3){if(!LOCSEEN.has(n)){LOCSEEN.add(n);if(n.nodeValue.indexOf("$")>=0){const v=locText(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}}}
+ else if(n.nodeType===1&&n.tagName!=="SCRIPT"&&n.tagName!=="STYLE"){const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode())locNode(t)}}
+if(typeof MutationObserver!=="undefined"){new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData")locNode(m.target);else m.addedNodes.forEach(locNode)}}).observe(document.body,{childList:true,subtree:true,characterData:true});locNode(document.body)}
 // ---------- v5 screens: Shopping, Properties, Garage, Occupation menu ----------
 const pageNote=t=>card(null,`<div class="muted" style="font-size:13px">${t}</div>`);
 const carCondTxt=v=>v>=85?"Excellent":v>=65?"Good":v>=45?"Fair":v>=25?"Poor":"Wrecked";
@@ -4290,7 +4354,7 @@ function gigsScreen(){const c=C(),left=GIGS_PER_YEAR-(c.yr.gigs||0);
 function fightScreen(){const c=C(),f=fightF(),stop=fightStop(),nxt=f.rank<4?WINS_FOR[f.rank+1]:null;
  let h=card("Fight record",`<div class="big">${RANKS[f.rank]}</div>`+il("Record",`${f.w} W · ${f.l} L`)+il("Career earnings",money(f.earn),"var(--green)")+(nxt?il("Next rank",`${Math.max(0,nxt-f.w)} more wins`):il("Status","Top of the sport"))+statRow("Fight skill",f.skill)+statRow("Health",c.st.health)+`<div class="muted" style="font-size:13px">${(c.yr.fights||0)}/3 fights this year</div>`);
  if(stop)return{title:"Fight",html:h+card(null,`<div style="color:var(--yellow);font-weight:700">${esc(stop)}</div>`)};
- h+=li({a:"trainf",icon:"run",title:"Train at the Gym",sub:`${c.age>=18?"$40 · ":""}Skill and fitness`,tag:energyTag(15)});
+ h+=li({a:"trainf",icon:"run",title:"Train at the Gym",sub:`${c.age>=18?`${money(px(40))} · `:""}Skill and fitness`,tag:energyTag(15)});
  h+=sec("Take a match")+TIERS.map(([n],t)=>li({a:"fightm",x:String(t),icon:"bolt",title:n,sub:`${oddsWord(fightOdds(t))} · purse about ${money(Math.round(PURSE[f.rank]*(1+t*.6)*(c.age<18?.1:1)))}`,tag:energyTag(25),tint:t===2?"y":""})).join("");
  return{title:"Fight",html:h}}
 const SPEC_NAME={sp_actor:"Acting",sp_singer:"Music Career",sp_model:"Modeling",sp_basketball:"Pro Basketball",sp_soccer:"Pro Soccer",sp_tennis:"Pro Tennis",sp_racer:"Racing",sp_creator:"Content Creator",sp_comedian:"Comedy",sp_author:"Writing",sp_politician:"Politics",sp_astronaut:"Astronaut",sp_dj:"DJ"};
@@ -4301,12 +4365,12 @@ function specScreen(id){const j=JOBS.find(x=>x.id===id);if(!j)return{title:"Care
 function socialScreen(){const c=C(),s=c.social;
  return{title:"Social Media",html:card(null,`<div class="big">${fmtK(s.followers)} followers</div>`+il("Posts",String(s.posts))+il("Sponsorship income",socialIncome()?money(socialIncome())+"/yr":"Needs 5K followers","var(--green)")+`<div class="muted" style="font-size:13px">Post regularly or your audience drifts away.</div>`)
   +li({a:"soc",x:"post",icon:"chat",title:"Post Something",sub:"Free",tag:energyTag(5)})+li({a:"soc",x:"live",icon:"film",title:"Go Live",sub:"Bigger gains, bigger risks",tag:energyTag(10)})
-  +li({a:"soc",x:"promo",icon:"coin",title:"Buy a Promotion",sub:"$500 · quick follower boost"})+li({a:"soc",x:"collab",icon:"star",title:"Collab With a Creator",sub:"Needs 1K followers",tag:energyTag(10),off:s.followers<1000})}}
+  +li({a:"soc",x:"promo",icon:"coin",title:"Buy a Promotion",sub:`${money(px(500))} · quick follower boost`})+li({a:"soc",x:"collab",icon:"star",title:"Collab With a Creator",sub:"Needs 1K followers",tag:energyTag(10),off:s.followers<1000})}}
 function fastScreen(){let h=card(null,`<div class="big">Fast-Track Degree</div><div class="muted">Become an overnight expert in the field of your dreams. Not valid for medicine or law, but accepted almost everywhere else.</div>`);
  for(const[k,F]of Object.entries(FAST))h+=card(`${F.name} · ${money(F.cost)}`,`<div class="chips">${MAJORS.map(m=>`<button class="chip" data-a="fast" data-x="${k}|${esc(m)}">${esc(m)}</button>`).join("")}</div>`);
  return{title:"Fast-Track",html:h}}
 function relocateScreen(){const c=C();if(c.age<18)return{title:"Relocate",html:card(null,`<div class="muted">You can't move on your own yet.</div>`)};
- return{title:"Relocate",html:card(null,`<div class="muted">You live in ${esc(c.city)}, ${esc(c.country)}. Moving within the country costs about $3,000. Friends back home will drift.</div>`+chips((COUNTRIES[c.country]||[]).filter(x=>x!==c.city).map(x=>[x,x]),"city"))
+ return{title:"Relocate",html:card(null,`<div class="muted">You live in ${esc(c.city)}, ${esc(c.country)}. Moving within the country costs about ${money(px(3000))}. Friends back home will drift.</div>`+chips((COUNTRIES[c.country]||[]).filter(x=>x!==c.city).map(x=>[x,x]),"city"))
   +li({a:"emiopen",icon:"globe",title:"Emigrate",sub:"Move to another country",nav:true})}}
 // ----- Property page (owned home or investment property) -----
 function propertyScreen(ref){const c=C(),p=propOf(ref);if(!p)return{title:"Property",html:card(null,`<div class="muted">You don't own this anymore.</div>`)};

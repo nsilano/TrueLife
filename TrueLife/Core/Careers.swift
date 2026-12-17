@@ -197,9 +197,9 @@ extension Game {
         if !hasDeg("jd") { return NO("You need a law degree to sit for the bar exam.") }
         if c.lic["law"] == true { return NO("You already passed the bar.") }
         if c.yr.bar { return NO("You've already taken the exam this year.") }
-        if c.money < 1000 { return NO("The exam costs $1,000.") }
+        if c.money < Pr.px(1000) { return NO("The exam costs \(Fmt.money(Pr.px(1000))).") }
         guard let arg = arg else { return examStart("law") }
-        let sc = examScore(arg); c.yr.bar = true; c.money -= 1000
+        let sc = examScore(arg); c.yr.bar = true; c.money -= Pr.px(1000)
         if sc.r >= examNeed("law") { c.lic["law"] = true; add("mood", 10); glow(5); return passed("You passed the bar exam! You're officially a licensed attorney." + examTag(sc)) }
         add("mood", -6); return failed("You failed the bar exam. You can retake it next year." + examTag(sc))
     }
@@ -208,9 +208,9 @@ extension Game {
         if c.lic["pilot"] == true { return NO("You already have your pilot's license.") }
         if !c.ed.diploma && c.ed.degrees.isEmpty { return NO("You need a high school diploma first.") }
         if c.yr.pilot { return NO("You've already tried this year.") }
-        if c.money < 12000 { return NO("Flight training costs $12,000.") }
+        if c.money < Pr.px(12000) { return NO("Flight training costs \(Fmt.money(Pr.px(12000))).") }
         guard let arg = arg else { return examStart("pilot") }
-        let sc = examScore(arg); c.yr.pilot = true; c.money -= 12000
+        let sc = examScore(arg); c.yr.pilot = true; c.money -= Pr.px(12000)
         if sc.r >= examNeed("pilot") { c.lic["pilot"] = true; add("mood", 8); glow(4); return passed("You passed your flight test and earned your pilot's license!" + examTag(sc)) }
         add("mood", -4); return failed("You flunked your flight test. The instructor looked pale." + examTag(sc))
     }
@@ -253,7 +253,7 @@ extension Game {
         let G = T("GAMES")[game]; if G.isNull { return NO("Pick a game.") }
         if game == "fights" { return NO("Fight betting is locked for now. It is coming soon.") }
         if G["table"].int == 1 { return casinoOpen(game) }
-        if c.age < 18 { return NO("You must be 18 to gamble.") }
+        if let g = gambleStop() { return NO(g) }
         let bet = betIn ?? max(0, c.money)
         if bet <= 0 || c.money < bet { return NO("You don't have that much cash.") }
         c.addict.gambling = clamp(c.addict.gambling + (Double(bet) >= Double(c.money) * 0.5 ? 12 : 6))
@@ -289,9 +289,9 @@ extension Game {
         return R("You sold your \(it.name.lowercased()) for \(Fmt.money(v)).")
     }
     public func adoptStop() -> String? {
-        if c.age < 21 { return "You must be 21 to adopt." }
+        if c.age < adoptAge { return "You must be \(adoptAge) to adopt in \(c.country)." }
         if ppl("child").count >= 6 { return "Your house is full!" }
-        if c.money < 15000 { return "Adoption costs about $15,000." }
+        if c.money < Pr.px(15000) { return "Adoption costs about \(Fmt.money(Pr.px(15000)))." }
         if c.yr.baby { return "Give it a year." }
         return nil
     }
@@ -305,7 +305,7 @@ extension Game {
     func adoptChild(_ arg: String) -> Result {
         if let s = adoptStop() { return NO(s) }
         guard let i = Int(arg), let x = c.adoptPool?.first(where: { $0.id == i }) else { return NO("Pick a child to adopt.") }
-        c.yr.baby = true; c.money -= 15000; c.adoptPool = nil
+        c.yr.baby = true; c.money -= Pr.px(15000); c.adoptPool = nil
         if !ch(0.65) { return R("Your adoption application is still pending. The agency said to check back.") }
         var b = mkPerson("child", x.g, x.age, c.last, x.close); b.first = x.first; c.people.append(b); add("mood", 12); glow(8)
         return R("You adopted \(b.first), a \(b.age > 0 ? "\(b.age)-year-old" : "baby") \(b.g == "male" ? "boy" : "girl")!")
@@ -334,8 +334,8 @@ extension Game {
             if c.g != "male" { return NO("This one isn't available to you.") }
             if c.age < 20 { return NO("You must be 20.") }
             if c.sterile == true { return NO("You've already had the procedure.") }
-            if c.money < 500 { return NO("The procedure costs $500.") }
-            c.money -= 500; c.sterile = true; add("mood", 1)
+            if c.money < Pr.hx(500) { return NO("The procedure costs \(Fmt.money(Pr.hx(500))).") }
+            c.money -= Pr.hx(500); c.sterile = true; add("mood", 1)
             return R("You had a vasectomy. The doctor says you are all set. For good.")
         }
         if c.age < 20 || c.age > (kind == "surrogate" ? 60 : kind == "ivf" ? 50 : 48) { return NO("The clinic can't help at your age.") }
@@ -354,8 +354,8 @@ extension Game {
         return R(ch(0.05) ? "You prayed, and for a moment felt certain someone was listening." : pickS(["You said a quiet prayer and felt lighter.", "You sat in silence and asked for guidance.", "You prayed for the people you love."]))
     }
     func zoo() -> Result {
-        let cost = c.age >= 18 ? 40 : 0
-        if c.money < cost { return NO("Tickets cost $40.") }
+        let cost = c.age >= 18 ? Pr.px(40) : 0
+        if c.money < cost { return NO("Tickets cost \(Fmt.money(Pr.px(40))).") }
         c.money -= cost; add("mood", ri(4, 7)); calm(4); if c.age < 12 { learn(1) }
         return R(pickS(["You watched the penguins waddle around for an hour.", "You fed a giraffe. It was enormous and delighted.", "A monkey stole a stranger's hat. Best day ever."]))
     }

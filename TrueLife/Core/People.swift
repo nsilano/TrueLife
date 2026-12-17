@@ -1,11 +1,11 @@
 import Foundation
 
-public let PERSON_ACTIONS: [String: (title: String, sub: String?, icon: String)] = [
+public var PERSON_ACTIONS: [String: (title: String, sub: String?, icon: String)] { [
     "spend": ("Spend Time", "Grow closer", "cup"), "talk": ("Have a Deep Talk", "Free, once a year", "chat"),
-    "gift": ("Give a Gift ($100)", "A sure way to their heart", "gift"), "argue": ("Argue", "Hurts your bond", "bolt"),
+    "gift": ("Give a Gift (\(Fmt.money(Pr.px(100))))", "A sure way to their heart", "gift"), "argue": ("Argue", "Hurts your bond", "bolt"),
     "ask": ("Ask for Money", "Once a year", "coin"), "movein": ("Move In Together", "Split the rent", "home"),
     "propose": ("Propose", "Better odds when you're close", "ring"), "baby": ("Have a Baby", "Once a year", "baby"),
-    "breakup": ("Break Up", nil, "heartx"), "play": ("Play Together", "Both of you get happier", "paw"), "vet": ("Take to the Vet", "$200", "cross")]
+    "breakup": ("Break Up", nil, "heartx"), "play": ("Play Together", "Both of you get happier", "paw"), "vet": ("Take to the Vet", "\(Fmt.money(Pr.px(200)))", "cross")] }
 
 extension Game {
     public func personActions(_ p: Person) -> [String] {
@@ -15,7 +15,7 @@ extension Game {
         var l = ["spend", "talk", "gift", "argue"]
         if c.age >= 3 && p.age >= 10 { l.append("ask") }
         if p.rel == "partner" && c.age >= 18 && p.liveIn != true && homeKind != "parents" && homeKind != "none" { l.append("movein") }
-        if p.rel == "partner" && c.age >= 18 { l.append("propose") }
+        if p.rel == "partner" && c.age >= marryAge { l.append("propose") }
         if isRomantic(p.rel) && c.age >= 18 && c.age <= 50 && p.age >= 18 { l.append("baby") }
         if isRomantic(p.rel) { l.append("breakup") }
         return l
@@ -61,9 +61,9 @@ extension Game {
                 return R(good ? "You and \(n) talked for hours about everything that matters." : "You tried to have a deep talk with \(n), but it got awkward.")
             }
         case "gift":
-            if !kid && c.money < 100 { return NO("A gift costs $100.") }
+            if !kid && c.money < Pr.px(100) { return NO("A gift costs \(Fmt.money(Pr.px(100))).") }
             return act(0) {
-                if !kid { c.money -= 100 }; closer(id, ri(6, 12))
+                if !kid { c.money -= Pr.px(100) }; closer(id, ri(6, 12))
                 return R(kid ? "You made \(n) a card with way too much glitter." : "You gave \(n) a thoughtful gift.")
             }
         case "argue":
@@ -111,9 +111,9 @@ extension Game {
             if p.played == c.age { return NO("You already played with \(n) this year.") }
             return act(5) { setP { $0.played = c.age }; closer(id, ri(5, 10)); add("mood", ri(2, 4)); calm(5); return R(pickS(["You played fetch with \(n) for an hour.", "\(n) curled up on your lap.", "You took \(n) on a long walk."])) }
         default: // vet
-            if c.age >= 18 && c.money < 200 { return NO("A vet visit costs $200.") }
+            if c.age >= 18 && c.money < Pr.px(200) { return NO("A vet visit costs \(Fmt.money(Pr.px(200))).") }
             return act(0) {
-                if c.age >= 18 { c.money -= 200 }
+                if c.age >= 18 { c.money -= Pr.px(200) }
                 setP { $0.life = ($0.life ?? 10) + (self.ch(0.5) ? 1 : 0) }; closer(id, 2)
                 return R("You took \(n) to the vet. They're in good shape.")
             }

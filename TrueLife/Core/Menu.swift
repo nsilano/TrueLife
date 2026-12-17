@@ -45,49 +45,49 @@ extension Game {
             A("rest", "mindbody", { _ in "Take It Easy" }, { _ in "Calm and mood, once a year" }, 0, 0, "moon"),
             rows("salon", "salon", 5, 13, "spark", lim: 1) { g in g.T("SALON").pairs.map { ($0.0, $0.1["name"].string, adult(g) ? "\(Fmt.money($0.1["cost"].int)) · \($0.1["sub"].string)" : "Free") } },
             rows("vacation", "vacation", 10, 18, "plane", trip: true) { g in g.T("TRIPS").pairs.map { ($0.0, $0.1["name"].string, "Plan a \($0.1["name"].string.lowercased())") }.sorted { $0.1 < $1.1 } },
-            rows("outdoor", "outdoor", 15, 6, "leaf", lim: 1) { _ in [("hike", "Go Hiking", "Free · fitness and calm"), ("camp", "Go Camping", "$150"), ("fish", "Go Fishing", "$40 · peace and quiet")] },
+            rows("outdoor", "outdoor", 15, 6, "leaf", lim: 1) { _ in [("hike", "Go Hiking", "Free · fitness and calm"), ("camp", "Go Camping", "\(Fmt.money(Pr.px(150)))"), ("fish", "Go Fishing", "\(Fmt.money(Pr.px(40))) · peace and quiet")] },
             A("goOut", "night", { $0 < 13 ? "Play with Friends" : "Go Out" }, { _ in "Mood, maybe a new friend" }, 15, 4, "party", lim: 2),
             A("party", "night", { _ in "Party" }, { _ in "Big fun, some risk" }, 20, 13, "party", lim: 1),
-            rows("movies", "movies", 5, 6, "film", lim: 2) { g in g.T("MOVIES").pairs.map { ($0.0, $0.1["name"].string, adult(g) ? "$15" : "Free") } },
-            A("concert", "night", { _ in "Concert" }, { _ in "$80" }, 10, 13, "music", lim: 1),
+            rows("movies", "movies", 5, 6, "film", lim: 2) { g in g.T("MOVIES").pairs.map { ($0.0, $0.1["name"].string, adult(g) ? "\(Fmt.money(Pr.px(15)))" : "Free") } },
+            A("concert", "night", { _ in "Concert" }, { _ in "\(Fmt.money(Pr.px(80)))" }, 10, 13, "music", lim: 1),
             rows("hobby", "hobbies", 15, 6, "music", lim: 2) { g in g.T("HOBBIES").pairs.map { ($0.0, $0.1["name"].string, "Skill \(g.c.skills[$0.0] ?? 0)") } },
             A("altlink", "doctor", { _ in "Alternative Doctor" }, { _ in "Seek alternative medicine" }, 0, 18, "leaf", link: "altdoc"),
-            A("doctor", "doctor", { _ in "Doctor" }, { $0 >= 18 ? "Seek western medicine · $150–$300" : "Seek western medicine" }, 0, 0, "cross", lim: 1),
+            A("doctor", "doctor", { _ in "Doctor" }, { $0 >= 18 ? "Seek western medicine · \(Fmt.money(Pr.hx(150)))–\(Fmt.money(Pr.hx(300)))" : "Seek western medicine" }, 0, 0, "cross", lim: 1),
             A("blood", "doctor", { _ in "Donate Blood" }, { _ in "Make a blood donation" }, 0, 16, "cross", lim: 2),
             A("plasma", "doctor", { _ in "Donate Plasma" }, { _ in "Make a plasma donation" }, 0, 18, "coin", lim: 3),
-            A("er", "doctor", { _ in "Emergency Room" }, { $0 >= 18 ? "Visit the emergency room · $1,500+" : "Visit the emergency room" }, 0, 0, "cross", lim: 2),
+            A("er", "doctor", { _ in "Emergency Room" }, { $0 >= 18 ? "Visit the emergency room · \(Fmt.money(Pr.hx(1500)))+" : "Visit the emergency room" }, 0, 0, "cross", lim: 2),
             A("optom", "doctor", { _ in "Optometrist" }, { _ in "Visit the optometrist" }, 0, 5, "id", lim: 1),
-            A("therapy", "doctor", { $0 < 18 ? "School Counselor" : "Psychiatrist" }, { $0 < 18 ? "Talk it out" : "Visit a shrink · $250" }, 0, 8, "chat", lim: 2),
-            A("specialist", "doctor", { _ in "Specialist" }, { _ in "$1,200 · better odds on serious conditions" }, 0, 18, "cross", lim: 1),
-            A("witch", "doctor", { _ in "Witch Doctor" }, { _ in "Seek the last resort · $400" }, 0, 18, "mask", lim: 1),
-            rows("altdoc", "altdoc", 0, 18, "leaf", lim: 1) { _ in [("acu", "Acupuncturist", "Get acupuncture · $120"), ("chiro", "Chiropractor", "Seek musculoskeletal relief · $90"), ("colon", "Colon Hydrotherapy", "Get your colon cleansed · $200"), ("homeo", "Homeopathic Doctor", "Seek homeopathic medicine · $80")] },
+            A("therapy", "doctor", { $0 < 18 ? "School Counselor" : "Psychiatrist" }, { $0 < 18 ? "Talk it out" : "Visit a shrink · \(Fmt.money(Pr.hx(250)))" }, 0, 8, "chat", lim: 2),
+            A("specialist", "doctor", { _ in "Specialist" }, { _ in "\(Fmt.money(Pr.hx(1200))) · better odds on serious conditions" }, 0, 18, "cross", lim: 1),
+            A("witch", "doctor", { _ in "Witch Doctor" }, { _ in "Seek the last resort · \(Fmt.money(Pr.hx(400)))" }, 0, 18, "mask", lim: 1),
+            rows("altdoc", "altdoc", 0, 18, "leaf", lim: 1) { _ in [("acu", "Acupuncturist", "Get acupuncture · \(Fmt.money(Pr.hx(120)))"), ("chiro", "Chiropractor", "Seek musculoskeletal relief · \(Fmt.money(Pr.hx(90)))"), ("colon", "Colon Hydrotherapy", "Get your colon cleansed · \(Fmt.money(Pr.hx(200)))"), ("homeo", "Homeopathic Doctor", "Seek homeopathic medicine · \(Fmt.money(Pr.hx(80)))")] },
             rows("plastic", "surgery", 10, 18, "scissors") { g in g.T("SURGERIES").pairs.map { ($0.0, $0.1["name"].string, "\(Fmt.money($0.1["cost"].int)) · \(jsRound($0.1["risk"].double * 100))% risk") } },
-            rows("rehab", "rehab", 20, 13, "sun") { g in Addictions.keys.map { ($0, ["nicotine": "Quit Smoking", "alcohol": "Quit Drinking", "gambling": "Stop Gambling"][$0]!, "Addiction \(g.c.addict[$0]) · $6,000") } },
+            rows("rehab", "rehab", 20, 13, "sun") { g in Addictions.keys.map { ($0, ["nicotine": "Quit Smoking", "alcohol": "Quit Drinking", "gambling": "Stop Gambling"][$0]!, "Addiction \(g.c.addict[$0]) · \(Fmt.money(Pr.hx(6000)))") } },
             rows("gamble", "gamble", 10, 18, "dice", bets: true) { g in
                 g.T("GAMES").pairs.filter { $0.0 != "horses" }
                     .sorted { ($0.1["prem"].int, $0.1["name"].string) < ($1.1["prem"].int, $1.1["name"].string) }
                     .map { ($0.0, $0.1["name"].string, $0.1["table"].int == 1 ? "Take a seat at the table" : "Pick a bet") }
             },
-            A("lottery", "gamble", { _ in "Lottery Ticket" }, { _ in "$10. Long odds." }, 0, 18, "dice"),
+            A("lottery", "gamble", { _ in "Lottery Ticket" }, { _ in "\(Fmt.money(Pr.px(10))). Long odds." }, 0, 18, "dice"),
             rows("shop", "shopping", 10, 13, "bag") { g in g.T("SHOP").pairs.map { ($0.0, $0.1["name"].string, Fmt.money(g.c.age < 18 ? jsRound(Double($0.1["cost"].int) / 8) : $0.1["cost"].int)) } },
             A("volunteer", nil, { _ in "Volunteer" }, { _ in "Do some good" }, 15, 10, "heart", lim: 1),
             A("track", nil, { _ in "Race Tracks" }, { _ in "Go to a race track" }, 0, 18, "dice"),
             A("sweepstakes", nil, { _ in "Sweepstakes" }, { _ in "Free entry, once a year" }, 0, 18, "gift"),
-            A("adopt", nil, { _ in "Adoption" }, { _ in "Adopt a child · $15,000" }, 10, 21, "baby"),
+            A("adopt", nil, { _ in "Adoption" }, { _ in "Adopt a child · \(Fmt.money(Pr.px(15000)))" }, 10, 18, "baby"),
             rows("fertility", "fertility", 10, 18, "heart", lim: 2) { g in
-                var r = [("donate", "Donate Sperm", "Earn a little cash"), ("ivf", "IVF", "$15,000 · better odds, maybe twins"), ("surrogate", "Surrogate", "$50,000 · a surrogate carries your baby"), ("vasectomy", "Vasectomy", "$500 · permanent"), ("treat", "Fertility Treatment", "$8,000 · the standard clinic")]
+                var r = [("donate", "Donate Sperm", "Earn a little cash"), ("ivf", "IVF", "\(Fmt.money(Pr.hx(15000))) · better odds, maybe twins"), ("surrogate", "Surrogate", "\(Fmt.money(Pr.hx(50000))) · a surrogate carries your baby"), ("vasectomy", "Vasectomy", "\(Fmt.money(Pr.hx(500))) · permanent"), ("treat", "Fertility Treatment", "\(Fmt.money(Pr.hx(8000))) · the standard clinic")]
                 if g.c.g != "male" { r = r.filter { $0.0 != "donate" && $0.0 != "vasectomy" } }
                 return r
             },
             rows("accs", "accessories", 5, 10, "bag", lim: 4) { g in g.T("ACCS").pairs.map { ($0.0, $0.1["name"].string, Fmt.money(g.c.age < 18 ? jsRound(Double($0.1["cost"].int) / 8) : $0.1["cost"].int)) } },
             rows("will", "will", 0, 18, "doc") { g in g.c.people.filter { $0.alive }.map { ($0.id, "\($0.first) \($0.last)", (g.c.heir == $0.id ? "Current heir · " : "") + Fmt.cap($0.rel)) } },
             A("pray", nil, { _ in "Pray" }, { _ in "Seek peace and guidance" }, 0, 6, "leaf", lim: 3),
-            A("zoo", nil, { _ in "Zoo Trip" }, { $0 >= 18 ? "$40 · see the animals" : "See the animals" }, 10, 3, "paw", lim: 2),
+            A("zoo", nil, { _ in "Zoo Trip" }, { $0 >= 18 ? "\(Fmt.money(Pr.px(40))) · see the animals" : "See the animals" }, 10, 3, "paw", lim: 2),
             A("surrender", nil, { _ in "Surrender…" }, { _ in "Turn yourself in" }, 0, 0, "lock", show: { $0.c.fugitive }),
             A("license", nil, { _ in "Driving Test" }, { _ in "Get your license" }, 10, 16, "car", hidden: true),
-            A("bar", nil, { _ in "Bar Exam" }, { _ in "$1,000" }, 20, 21, "scale", hidden: true),
-            A("boating", nil, { _ in "Boating Test" }, { _ in "$100" }, 10, 16, "vehicle", hidden: true),
-            A("pilot", nil, { _ in "Flight Training" }, { _ in "$12,000" }, 15, 18, "plane", hidden: true),
+            A("bar", nil, { _ in "Bar Exam" }, { _ in "\(Fmt.money(Pr.px(1000)))" }, 20, 21, "scale", hidden: true),
+            A("boating", nil, { _ in "Boating Test" }, { _ in "\(Fmt.money(Pr.px(100)))" }, 10, 16, "vehicle", hidden: true),
+            A("pilot", nil, { _ in "Flight Training" }, { _ in "\(Fmt.money(Pr.px(12000)))" }, 15, 18, "plane", hidden: true),
         ]
     }
 

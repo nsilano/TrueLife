@@ -32,10 +32,10 @@ const martialKnown=()=>{const o=[];for(const k in martialMap())for(const m of MA
 const BASIC_MOVES=[{key:"basic|Jab",name:"Jab",style:"",pow:4,acc:.1},{key:"basic|Punch",name:"Punch",style:"",pow:6,acc:0},{key:"basic|Kick",name:"Kick",style:"",pow:7,acc:-.06}];
 const allMoves=()=>BASIC_MOVES.concat(martialKnown());
 function martialRows(){return Object.entries(MARTIAL).map(([k,m])=>{const x=martialXp(k);const t=m.flag+" "+m.name;
- const s=x>0?`${martialRank(k)} · ${martialKnown().filter(y=>y.style===k).length} moves`:(C().age>=18?"Start training · $80":"Start training");return[k,t,s]})}
+ const s=x>0?`${martialRank(k)} · ${martialKnown().filter(y=>y.style===k).length} moves`:(C().age>=18?`Start training · ${money(px(80))}`:"Start training");return[k,t,s]})}
 function martialClass(k){const c=C(),m=MARTIAL[k];if(!m)return R("Pick a style.",false);if(c.age<8)return R("You're too young.",false);
- if(c.age>=18&&c.money<80)return R("Classes cost $80.",false);
- return act(15,()=>{if(c.age>=18)c.money-=80;const mp=martialMap(),was=martialLevel(k),wk=martialKnown().filter(y=>y.style===k).length;
+ if(c.age>=18&&c.money<px(80))return R(`Classes cost ${money(px(80))}.`,false);
+ return act(15,()=>{if(c.age>=18)c.money-=px(80);const mp=martialMap(),was=martialLevel(k),wk=martialKnown().filter(y=>y.style===k).length;
   mp[k]=(mp[k]||0)+ri(115,130);const now=martialLevel(k);
   add("fitness",ri(1,3));calm(5);c.skills.sports=Math.min(100,c.skills.sports+2);add("mood",2);
   if(ch(.04)){add("health",-3);add("mood",-1)}

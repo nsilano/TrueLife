@@ -55,6 +55,7 @@ extension Game {
 
     /// Stock changes every year; the same shelf stays put within a year.
     public func stock(_ id: String) -> [Listing] {
+        ensureCountry()
         if s.market == nil || s.market!.yr != c.age { s.market = Market(yr: c.age) }
         if s.market!.L[id] == nil { s.market!.L[id] = makeStock(id) }
         return s.market!.L[id]!
