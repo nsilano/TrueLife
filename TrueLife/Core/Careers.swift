@@ -251,16 +251,11 @@ extension Game {
     }
     func gamble(_ game: String, _ betIn: Int?) -> Result {
         let G = T("GAMES")[game]; if G.isNull { return NO("Pick a game.") }
-        if game == "fights" { return NO("Fight betting is locked for now. It is coming soon.") }
         if G["table"].int == 1 { return casinoOpen(game) }
         if let g = gambleStop() { return NO(g) }
         let bet = betIn ?? max(0, c.money)
         if bet <= 0 || c.money < bet { return NO("You don't have that much cash.") }
         c.addict.gambling = clamp(c.addict.gambling + (Double(bet) >= Double(c.money) * 0.5 ? 12 : 6))
-        if G["quick"].int == 1 {
-            let q = quickRound(game, bet); c.money += q.net; add("mood", q.net > 0 ? 4 : q.net < 0 ? -4 : 0); if c.addict.gambling > 60 { add("stress", 5) }
-            return R(q.net > 0 ? "\(q.text) You bet \(Fmt.money(bet)) and won \(Fmt.money(q.net))!" : q.net < 0 ? "\(q.text) You bet \(Fmt.money(bet)) and lost \(Fmt.money(-q.net))." : "\(q.text) You got your \(Fmt.money(bet)) back.")
-        }
         let win = ch(G["p"].double), prize = jsRound(Double(bet) * G["pay"].double)
         c.money += win ? prize : -bet; add("mood", win ? 4 : -4); if c.addict.gambling > 60 { add("stress", 5) }
         return R(win ? "You bet \(Fmt.money(bet)) \(G["verb"].string) and won \(Fmt.money(prize))!" : "You bet \(Fmt.money(bet)) \(G["verb"].string) and lost it all.")

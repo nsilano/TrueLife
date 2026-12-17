@@ -389,6 +389,51 @@ select option{background:#13233A;color:#E6EDF7}select:disabled{opacity:.5}
 .rtrk .rls{position:absolute;left:11%;right:11%;top:6px;bottom:6px;display:grid;grid-template-rows:repeat(5,1fr)}.rl{position:relative}.rtr{position:absolute;left:0;top:50%;height:10px;margin-top:-5px;width:0}.rhs{position:absolute;left:0;top:50%;transform:translate(-50%,-50%) scaleX(-1);font-size:30px;line-height:1}
 .rnames{margin:0 18px;display:grid;gap:6px}.rnm{display:grid;grid-template-columns:34px 1fr 44px;align-items:center;gap:6px}.rnm .rbar{color:#fff;text-align:center;border:1px solid #fff4;font-weight:700;padding:6px 2px;font-size:14px;margin:0;display:block}.rmo{font-size:24px;text-align:center}.rpl{font-weight:800;color:#e6edf7;font-size:15px}
 .race .rmsg{text-align:center;margin:12px 18px;font-size:16px}.race .rres{text-align:center;font:800 26px "Baloo 2";margin:14px 0 4px}.race .rres.win{color:#5EE6A8}.race .rres.lose{color:#e6edf7}.race .opt.green{background:#2fa84f;box-shadow:0 4px 0 #1f7a37}
+
+/* ---- casino: compact box that always fits, plus the new mini games ---- */
+.mdl.casino{width:min(94vw,392px);max-width:none;min-width:0;padding:8px 0 10px;gap:3px}
+.mdl.casino>:not(.band){margin-inline:8px}.mdl.casino>.opts{margin-inline:8px}
+.casino .band,.casino .pclose{display:none!important}
+.casino .ttl{margin-top:2px!important;gap:8px}.casino .ttl h2{font-size:19px;margin:0}.casino .ttl .evi{width:26px;height:26px;padding:3px}
+.casino .cbal{font-size:12.5px;margin:0 0 2px}
+.casino .chelp{margin:0 8px 4px;font-size:11px;line-height:1.3}
+.casino .cbody{margin:0 0 2px;padding:6px 8px 8px}
+.casino .lbl{margin:5px 0 3px;font-size:12px}
+.casino .cmsg{margin:3px 8px;font-size:14px;line-height:1.25}
+.casino .opts{padding:0;gap:6px;margin-top:2px}.casino .opts .opt{padding:9px 6px;font-size:16px;min-height:0;line-height:1.1}
+.casino .opts .opt.ghost{padding:7px 6px;font-size:14px}
+.casino .opts .opt:only-child{grid-column:1/-1}
+.casino .opts .opt:disabled{opacity:.45}
+.casino .bets{margin:2px 0 0}.casino .bamt{font-size:24px;line-height:1.1}.casino .bets input[type=range]{height:22px;margin:2px 0 0}
+.casino .bq{margin-top:4px}.casino .bq button{padding:3px 0;font-size:13px}
+.casino .ctab{padding:5px;gap:3px;border-width:4px}.casino .ctab .cn{height:26px;font-size:13px}.casino .ctab .cband{padding:5px 4px;font-size:12px}.casino .ctab .cband.pl{padding:7px 4px}
+.casino .ctab .cmid{gap:3px}.casino .ctab .cfield,.casino .ctab .ccome{padding:3px 2px;font-size:11px}.casino .ctab .cdz{min-height:46px}.casino .dice2{gap:10px}.casino .dice2 .die{transform:scale(.7);margin:-8px}
+.casino .rsvg{width:150px;height:150px;margin:0 auto}.casino .wheelwrap{width:70px;height:70px;margin:4px auto}
+.casino .pc{min-width:40px;height:56px;font-size:19px}
+.casino .hand{min-height:56px;gap:4px}
+.casino .pc.big{min-width:62px;height:88px;font-size:30px}.casino .pc.dim{opacity:.45;transform:scale(.82)}.casino .pc.slot{background:#ffffff14;border:2px dashed #cfe6d755;box-shadow:none}
+.casino .reels{font-size:44px;margin:4px auto}
+.casino .opts .opt.sm{grid-column:auto}
+.keno{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.keno .kn{height:23px;border-radius:5px;border:1.5px solid #d9b86a66;background:#0b3f25;color:#e6edf7;font:700 11px "Baloo 2",system-ui;padding:0}
+.keno .kn.on{background:#ffc857;color:#3a2a00;border-color:#fff}
+.keno .kn.dr{animation:kdr .3s both;background:#0b3f25}.keno .kn.hit{animation:khit .35s both}
+@keyframes kdr{from{opacity:.5}to{opacity:1;background:#2f8fe0;color:#fff;border-color:#9cd0ff}}
+@keyframes khit{from{opacity:.5}to{opacity:1;background:#5EE6A8;color:#06301b;border-color:#fff;transform:scale(1.12)}}
+.shuf{position:relative;height:98px;margin:6px 4px}
+.shuf .sc{position:absolute;top:0;width:30%;height:96px;perspective:500px;background:none;border:0;padding:0;transition:left .26s ease-in-out;cursor:pointer}
+.shuf .sc:disabled{cursor:default}
+.shuf .sc .sf,.shuf .sc .sbk{position:absolute;inset:0;border-radius:9px;display:grid;place-items:center;backface-visibility:hidden;transition:transform .3s;font:800 26px "Baloo 2",system-ui}
+.shuf .sc .sf{background:#f4f1ea;color:#222;transform:rotateY(180deg)}.shuf .sc .sf.q{color:#c9302c}
+.shuf .sc .sbk{background:repeating-linear-gradient(45deg,#1a4fa0 0 6px,#2a6ad0 6px 12px);border:3px solid #f4f1ea}
+.shuf .sc.face .sf,.shuf .sc:disabled .sf{transform:none}.shuf .sc.face .sbk,.shuf .sc:disabled .sbk{transform:rotateY(180deg)}
+.shuf .sc.pk{outline:3px solid #ffc857;border-radius:10px}
+.mm{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px;margin:4px 0}.mm i{font-style:normal;font-weight:800;font-size:11px;color:#cfe6d7}
+.mm button{background:#0b3f25;border:2px solid #d9b86a;border-radius:9px;color:#f4f1ea;padding:5px 4px;font:700 12px "Baloo 2",system-ui;line-height:1.15;cursor:pointer}.mm button b{display:block;font-weight:700}.mm button small{display:block;color:#ffd96a;font-size:12px;margin-top:1px}
+.sbd{width:100%;border-collapse:collapse;color:#f4f1ea;font:700 13px "Baloo 2",system-ui;margin:4px 0}.sbd td,.sbd th{padding:4px 3px;text-align:center;border-bottom:1px solid #ffffff22}.sbd .tn{text-align:left;max-width:96px;font-size:12px}.sbd th{color:#cfe6d7;font-size:11px}
+.rv{opacity:0;animation:rvin .3s both}@keyframes rvin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.sbd .tot{color:#ffd96a;font-size:15px}.fr p{margin:3px 0;font-size:13px;color:#f4f1ea;font-weight:700}
+#bplace,.casino .opts .opt[data-x^="draw"]{grid-column:1/-1}
 </style>
 </head>
 <body>

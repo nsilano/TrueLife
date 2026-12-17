@@ -183,7 +183,7 @@ function rehabFor(k){const c=C(),ad=c.addict;if(!(k in ad)||ad[k]<20)return R("Y
  if(c.age>=18)c.money-=hx(6000);const name={nicotine:"smoking",alcohol:"drinking",gambling:"gambling"}[k];
  if(ch(.78-ad[k]/300)){ad[k]=10;if(k==="nicotine")c.habits.smoke=false;if(k==="alcohol")c.habits.drink="none";add("health",5);glow(5);return R(`You completed rehab for ${name}. You feel like a new person.`)}
  ad[k]=Math.max(0,ad[k]-15);return R(`You went to rehab for ${name}, but checked yourself out early.`)}
-const GAMES={blackjack:{name:"Blackjack",table:true,p:.46,pay:1,verb:"at blackjack"},craps:{name:"Craps",table:true,prem:1,p:.49,pay:1,verb:"at craps"},fights:{name:"Fight Betting",prem:1,p:.45,pay:1.1,verb:"on a prize fight"},highlow:{name:"High-Low",quick:1,prem:1,p:.49,pay:1,verb:"at high-low"},holdem:{name:"Texas Hold'em",quick:1,prem:1,p:.46,pay:1,verb:"at hold'em"},keno:{name:"Keno",quick:1,prem:1,p:.2,pay:1,verb:"at keno"},roulette:{name:"Roulette",table:true,prem:1,p:.47,pay:1,verb:"on red at roulette"},shuffle:{name:"Three-Card Shuffle",quick:1,prem:1,p:.33,pay:1.85,verb:"at three-card shuffle"},slots:{name:"Slot Machines",table:true,prem:1,p:.28,pay:2.5,verb:"on the slots"},sports:{name:"Sports Betting",quick:1,prem:1,p:.48,pay:1,verb:"on a game"},horses:{name:"Horse Races",p:.15,pay:5.5,verb:"on a long-shot horse"}};
+const GAMES={blackjack:{name:"Blackjack",table:true,p:.46,pay:1,verb:"at blackjack"},craps:{name:"Craps",table:true,prem:1,p:.49,pay:1,verb:"at craps"},fights:{name:"Fight Betting",table:true,prem:1,p:.45,pay:1.1,verb:"on a prize fight"},highlow:{name:"High-Low",table:true,prem:1,p:.49,pay:1,verb:"at high-low"},holdem:{name:"Texas Hold'em",table:true,prem:1,p:.46,pay:1,verb:"at hold'em"},keno:{name:"Keno",table:true,prem:1,p:.2,pay:1,verb:"at keno"},roulette:{name:"Roulette",table:true,prem:1,p:.47,pay:1,verb:"on red at roulette"},shuffle:{name:"Three-Card Shuffle",table:true,prem:1,p:.33,pay:1.85,verb:"at three-card shuffle"},slots:{name:"Slot Machines",table:true,prem:1,p:.28,pay:2.5,verb:"on the slots"},sports:{name:"Sports Betting",table:true,prem:1,p:.48,pay:1,verb:"on a game"},horses:{name:"Horse Races",p:.15,pay:5.5,verb:"on a long-shot horse"}};
 const KENO_PAY=[2,-.5,-.5,-.2,.1,.7,4,20,100,600,4000];
 const CARD_N=r=>({11:"Jack",12:"Queen",13:"King",14:"Ace"})[r]||String(r);
 const HAND_N=["High card","Pair","Two pair","Three of a kind","Straight","Flush","Full house","Four of a kind","Straight flush"];
@@ -207,7 +207,7 @@ function quickRound(game,bet){
   const t=`Your ${CARD_N(mine[0][0])} and ${CARD_N(mine[1][0])} made ${HAND_N[a[0]].toLowerCase()}; the dealer had ${HAND_N[b[0]].toLowerCase()}.`;
   return cm>0?{net:bet,text:t+" You win."}:cm<0?{net:-bet,text:t+" The dealer wins."}:{net:0,text:t+" It's a split pot."}}
  return{net:-bet,text:""}}
-function gamble(game,bet){const c=C(),G=GAMES[game];if(!G)return R("Pick a game.",false);if(game==="fights")return R("Fight betting is locked for now. It is coming soon.",false);if(G.table)return casinoOpen(game);{const g=gambleStop();if(g)return R(g,false)}
+function gamble(game,bet){const c=C(),G=GAMES[game];if(!G)return R("Pick a game.",false);if(G.table)return casinoOpen(game);{const g=gambleStop();if(g)return R(g,false)}
  bet=bet==="all"?Math.max(0,c.money):+bet;if(!(bet>0)||c.money<bet)return R("You don't have that much cash.",false);
  c.addict.gambling=clamp(c.addict.gambling+(bet>=c.money*.5?12:6));
  if(G.quick){const q=quickRound(game,bet);c.money+=q.net;add("mood",q.net>0?4:q.net<0?-4:0);if(c.addict.gambling>60)add("stress",5);

@@ -135,10 +135,9 @@ struct GroupScreen: View {
                     ForEach(g.optionRows(A), id: \.key) { o in
                         if A.trip { Row(icon: g.T("TRIPS")[o.key]["icon"].string, key: "trip:" + o.key, title: o.title, sub: o.sub, nav: true) { store.tripKind = o.key } } else
                         if A.bets && g.T("GAMES")[o.key]["prem"].int == 1 && g.optionRows(A).first(where: { g.T("GAMES")[$0.key]["prem"].int == 1 })?.key == o.key { SectionTitle("Premium Casino Games") }
-                        if A.bets && o.key == "fights" { lockedRow(A.icon, o.title, art: Art.row["gamble|fights"]) } else
-                        { Row(icon: A.icon, art: Art.row[A.id + "|" + o.key], key: "-", title: o.title, sub: o.sub, tag: energyTag(A.energy), nav: A.bets) {
+                        Row(icon: A.icon, art: Art.row[A.id + "|" + o.key], key: "-", title: o.title, sub: o.sub, tag: energyTag(A.energy), nav: A.bets) {
                             if A.bets && g.T("GAMES")[o.key]["table"].int == 1 { store.casinoOpen(o.key) } else if A.bets { game = o.key } else { store.run { store.game.runActivity(A.id, o.key) } }
-                        } }
+                        }
                     }
                 } else if age >= A.minAge {
                     Row(icon: A.icon, key: "a:" + A.id, title: A.title(age), sub: A.sub(age), tag: energyTag(A.energy)) { if A.id == "adopt" { if let s = store.game.adoptStop() { store.run { .no(s) } } else { store.game.adoptOffers(); store.adoptOpen = true } } else { store.run { store.game.runActivity(A.id) } } }

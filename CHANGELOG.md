@@ -4,6 +4,23 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Pets: six places to get one, listings, and a Pets section in Relationships (web + Swift)
 
+### Added (casino mini games)
+- **Every casino game is now a real mini game** (web + Swift), not a one-tap result:
+  - **Slot Machines**: place a bet, then pull the lever yourself and watch the reels spin.
+  - **High-Low**: call higher or lower on a streak, the payout grows with each right call, and you can cash out any time (a tie loses).
+  - **Three-Card Shuffle**: the queen is shown, the cards flip and swap places, then you tap where she ended up.
+  - **Keno**: mark 10 of 80 numbers (or quick pick), then watch the 20 draw balls light up your hits.
+  - **Texas Hold'em**: heads-up against the dealer. Fold, see the flop, turn and river, or raise once to double the stake. The dealer sometimes folds to a raise.
+  - **Sports Betting**: three matchups with odds on each side, a quarter-by-quarter scoreboard reveals the result.
+  - **Fight Betting** (was locked): pick a fighter from three bouts, round-by-round action, KO or decision.
+- Odds and payouts are tuned so the house keeps a small edge in all of them (simulated in tests).
+- All seven are table games now, so they share the same bet slider, session total, "Play again" and "Leave the table".
+
+### Fixed (casino screen layout)
+- The casino box was taller than a phone screen and pushed buttons off the bottom. It is now compact (smaller table, felt, dice, wheel, help text only on the bet screen), the red banner and duplicate X/"Leave" button are gone, and the box automatically shrinks to fit whatever the screen height is, so nothing goes offscreen.
+- "Place bet" is full width; craps, roulette and blackjack were tightened too.
+- Tests: web `casino2.js` (edge simulation + UI flows for each new game) and `casino_shot.js` (screenshots every game and phase at phone sizes and fails on overflow); Swift `testCasinoMiniGames`.
+
 ### Added (visas and dual citizenship)
 - **Work and student visas** (web + Swift). Emigrating now asks *how* you want to go: a permanent move (full fee, gives citizenship), a **work visa** (3 years, about 40% of the fee, needs a job or degree, any country with a decent wage level) or a **student visa** (4 years, about 30% of the fee, only in university countries such as the US, UK, Germany, Japan, Canada and Australia). Fees, requirements and approval odds follow the destination.
 - **Visa clock**: your visa counts down each year. A year before it ends a prompt asks whether to apply for citizenship (a fee and odds shown: better with a degree, a job and money, poor with a criminal record) or let it expire. If it runs out and you never became a citizen you are **deported** back to your original country and city, lose your job and home, and get a "Deported" prompt.

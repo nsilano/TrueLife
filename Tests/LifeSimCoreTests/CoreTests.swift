@@ -210,6 +210,7 @@ final class CoreTests: XCTestCase {
                 switch game {
                 case "blackjack": g.casinoAct(Game.handTotal(g.casino!.p) < 17 ? "hit" : "stand")
                 case "craps": g.casinoAct("roll")
+                case "slots": g.casinoAct("pull")
                 default: g.casinoAct("pick", "red")
                 }
             }
@@ -369,7 +370,7 @@ final class CoreTests: XCTestCase {
         g.c.country = "United Kingdom"; g.c.age = 16; XCTAssertFalse(g.runActivity("license").ok)
         g.c.age = 17; XCTAssertTrue(g.runActivity("license").exam != nil)
         g.c.age = 30; g.c.money = 1000
-        XCTAssertFalse(g.gamble("fights", 100).ok)
+        XCTAssertTrue(g.gamble("fights", 100).ok, "fight betting is a table game now")
     }
 
     func testHorseRaces() throws {
@@ -408,16 +409,8 @@ final class CoreTests: XCTestCase {
         g.c.g = "male"; g.c.age = 40
         g.c.job = Job(id: "x", titles: ["Analyst"], partTime: false, salary: 60000, emp: "Acme", sector: "office")
         for K in g.T("CRIMES").array { for _ in 0..<6 { g.s.pending = nil; g.c.prison = nil; g.c.alive = true; XCTAssertTrue(g.crime(K["id"].string).m.count > 0) } }
-        for game in ["highlow", "holdem", "keno", "shuffle", "sports"] {
-            var net = 0; let n = 3000
-            for _ in 0..<n { net += g.quickRound(game, 100).net }
-            // Keno has rare huge payouts, so its sample mean is noisy; the others should sit near their small house edge.
-            let wide = game == "keno"
-            XCTAssertGreaterThan(Double(net) / Double(n) / 100, wide ? -0.6 : -0.2, game)
-            XCTAssertLessThan(Double(net) / Double(n) / 100, wide ? 1.5 : 0.1, game)
-        }
         g.s.pending = nil; g.c.money = 300_000; g.c.age = 30; g.c.home = Home.simple("studio")
-        g.c.record = 1; g.c.props = []
+        g.c.record = 1; g.c.props = []; g.c.country = "United States"; g.c.cit = ["United States"]; g.c.visa = nil
         XCTAssertFalse(g.emigrate("Canada").ok, "a criminal record blocks emigration")
         XCTAssertFalse(g.emigrateReqs("Canada").allSatisfy { $0.1 })
         g.c.record = 0; g.c.money = 300_000; g.c.fugitive = false
@@ -949,5 +942,32 @@ final class CoreTests: XCTestCase {
         for _ in 0..<40 where !ok { g.s.pending = nil; g.c.money = 500_000; ok = g.emigrate("Australia", "perm").ok }
         XCTAssertEqual(Set(g.citizens), ["India", "Australia"])
         g.c.money = 0; XCTAssertTrue(g.emigrate("India").ok)
+    }
+
+    func testCasinoMiniGames() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States"); g.c.age = 30
+        func play(_ game: String, _ step: () -> Void) {
+            g.c.money = 1_000_000; g.s.pending = nil; g.c.prison = nil
+            XCTAssertTrue(g.casinoOpen(game).ok, game)
+            XCTAssertNil(g.casinoBet(100))
+            var n = 0
+            while g.casino?.phase != "done" && n < 30 { step(); n += 1 }
+            XCTAssertEqual(g.casino?.phase, "done", game)
+            g.casinoLeave()
+        }
+        for _ in 0..<20 {
+            play("slots") { g.casinoAct("pull") }
+            play("highlow") { if (g.casino?.streak ?? 0) >= 2 { g.casinoAct("cash") } else { g.casinoAct((g.casino?.cur ?? 8) <= 8 ? "higher" : "lower") } }
+            play("shuffle") { g.casinoAct("pick", "1") }
+            play("keno") { g.casinoAct("draw", "1,2,3,4,5,6,7,8,9,10") }
+            play("holdem") { g.casinoAct((g.casino?.stage ?? 0) == 0 && g.c.money > 1000 && g.rnd() < 0.3 ? "raise" : "call") }
+            play("sports") { g.casinoAct("pick", "\(g.ri(0, 2))\(g.ch(0.5) ? "a" : "b")") }
+            play("fights") { g.casinoAct("pick", "\(g.ri(0, 2))\(g.ch(0.5) ? "a" : "b")") }
+        }
+        g.c.money = 1000; XCTAssertTrue(g.casinoOpen("keno").ok); g.casinoBet(100)
+        XCTAssertNotNil(g.casinoAct("draw", "1,2,3"), "keno needs exactly 10 numbers")
+        g.casinoLeave()
+        XCTAssertEqual(g.casinoOpen("fights").ok, true)
     }
 }
