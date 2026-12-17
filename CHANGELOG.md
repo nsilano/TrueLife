@@ -2,7 +2,10 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – Parents sometimes gift a car for passing the driving test (web + Swift)
+## [Unreleased] – Smaller prompt boxes (web + Swift)
+- Event/prompt popups are now smaller and sit in the middle of the screen: narrower (about 72% width, max 320pt instead of 400), smaller title, text and buttons, tighter padding, and they scroll if a long one would overflow. Swift `PopupBox` matches.
+
+## v44 – Parents sometimes gift a car for passing the driving test (web + Swift)
 - **New family event:** after you pass your driving test (age 25 or younger), your parents may surprise you with a car. It depends on the family: about a 10% chance if poor, 30% if middle class, 55% if rich (scaled by how close you are to them), so most lives don't get one.
 - **The car scales with wealth:** poor families give a cheap, beat-up used car (a few thousand dollars); middle-class families a decent used car; rich families a nearly new luxury car, and about 1 in 5 rich families go for a sports car, with the occasional supercar. You choose how to react: hug them (+12 mood, bigger bond), play it cool, or politely decline and earn your own (karma).
 - Web `parentCarGift`/`resolveCarGift`, Swift `Core/CarGift.swift`; tests `test/cargift.js` and `testParentsRewardNewDriversByWealth`.

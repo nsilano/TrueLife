@@ -166,12 +166,12 @@ struct PopupBox<Inner: View>: View {
                 if art != nil { IconTile(icon: icon, art: art, size: 44) } else {
                 Image(systemName: Row.symbol(icon)).font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.yellow)
                     .frame(width: 30, height: 30).background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 9)) }
-                Text(title).font(Theme.font(22, .bold)).foregroundStyle(Theme.sky).multilineTextAlignment(.center)
+                Text(title).font(Theme.font(18, .bold)).foregroundStyle(Theme.sky).multilineTextAlignment(.center)
             }.padding(.horizontal, 14).padding(.top, banner == nil ? 24 : 2)
             content()
         }
-        .padding(.bottom, 22)
-        .frame(maxWidth: 400)
+        .padding(.bottom, 16)
+        .frame(maxWidth: 320)
         .background(Color(hex: 0x202224), in: RoundedRectangle(cornerRadius: 24))
         .overlay(RoundedRectangle(cornerRadius: 24).stroke(border, lineWidth: 5))
         .clipShape(RoundedRectangle(cornerRadius: 24))
