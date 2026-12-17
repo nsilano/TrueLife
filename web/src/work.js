@@ -273,8 +273,9 @@ function vacate(p,why){const t=p.tn;if(!t)return;let extra="";
 function tickRental(p){const c=C();const t=tenantOf(p);if(!t){if(p.cond!=null)p.cond=Math.min(100,p.cond+0);return}
  t.age++;t.yrs++;t.late=false;t.close=clamp(t.close+ri(-4,3));t.sat=clamp(t.sat+Math.round((tenTarget(p,t)-t.sat)/2)+ri(-5,5));
  const pet=lsGet(LS_PET,t.pet);
+ if(t.crim&&ch(.08*t.crim)){const d=ri(4,12);if(p.cond!=null)p.cond=Math.max(5,p.cond-d);write(`${t.first} ${t.last} was caught causing trouble at ${p.addr}. The place took a beating.`)}
  if(ch(pet[3])){const d=ri(4,10);if(p.cond!=null)p.cond=Math.max(5,p.cond-d);write(`${t.first}'s pets chewed up part of ${p.addr}.`)}
- if(t.sat<35&&ch(.4)){t.late=true;write(`${t.first} ${t.last} fell behind on the rent at ${p.addr}.`)}
+ if(((t.sat<35&&ch(.4))||((t.cr||700)<550&&ch(.3))||(t.inc&&t.rent*12>t.inc*.6&&ch(.3)))&&!t.late){t.late=true;write(`${t.first} ${t.last} fell behind on the rent at ${p.addr}.`)}
  if(t.sat<20&&ch(.5)){vacate(p,"left");return}
  t.term--;if(t.term<=0){if(t.sat>=45&&ch(.75)){t.term=ri(1,3);write(`${t.first} ${t.last} renewed the lease at ${p.addr}.`)}else vacate(p,"left")}}
 function listingStop(ref){const c=C(),p=propOf(ref);if(!p||ref==="home")return"You can only list investment properties.";if(c.prison)return"You can't do that from prison.";ensureTenant(p);if(p.tn)return"This property already has a tenant.";return null}
@@ -285,8 +286,26 @@ function postListing(L){const c=C(),p=propOf(L.ref),stop=listingStop(L.ref);if(s
  if(p.listYr!==c.age){p.listYr=c.age;p.listN=0}if((p.listN||0)>=3)return R("The market is quiet. Try again next year.",false);
  return act(0,()=>{p.listN=(p.listN||0)+1;p.loc=L.loc;const chance=listingChance(p,L);
   if(!ch(chance)){return R(`Nobody applied for ${p.addr} at ${money(L.rent)} a month. Try a lower rent or a more appealing listing.`,true,{kicker:"Property",title:"No Applicants",tone:"no",body:`Your listing for ${p.addr} at ${money(L.rent)} a month didn't get any serious applicants.\n\nTry a lower rent, a better feature, or a friendlier pet or deposit policy.`,bars:[],money:0})}
-  const t=mkTenant(p,L);const mo=+L.dep,dep=mo*L.rent;t.depHeld=dep;c.money+=dep;p.tn=t;p.rented=true;p.insp=null;
-  return R(`${t.first} ${t.last} signed a lease for ${p.addr} at ${money(L.rent)} a month.`,true,{kicker:"Property",title:"Tenant Found",tone:"yes",body:`${t.first} ${t.last} will rent ${p.addr} for ${money(L.rent)} a month (${money(L.rent*12)} a year).${dep?`\n\nYou collected a ${money(dep)} security deposit.`:""}`,bars:[],money:0})})}
+  S.rent={ref:L.ref,L,c:mkCandidate(p,L),checked:false,n:1};
+  return R(`Someone applied to rent ${p.addr}.`)})}
+const CAND_JOBS=["Teacher","Nurse","Accountant","Electrician","Chef","Software developer","Magician","Dentist","Musician","Barista","Lawyer","Plumber","Pilot","Photographer","Mechanic","Real estate agent","Artist","Engineer","Banker","Actor","Pharmacist","Librarian","Carpenter","Designer","Consultant"];
+function mkCandidate(p,L){const t=mkTenant(p,L);const cr=Math.round(Math.max(300,Math.min(850,pick([520,580,640,690,720,760,800])+ri(-60,60))));
+ const x=rnd(),ev=x<.8?0:x<.95?1:2,y=rnd(),crim=y<.82?0:y<.95?1:2;
+ const inc=Math.round(L.rent*12*(1.1+rnd()*5)/1000)*1000,nw=Math.round(inc*(.3+rnd()*11)/1000)*1000;
+ const kids=ch(.45)?ri(1,3):0,adults=ch(.6)?1:2;
+ const imp=Math.round(Math.max(5,Math.min(98,25+(cr-300)/10+ri(-12,30)-ev*10-crim*12)));
+ Object.assign(t,{cr,ev,crim,inc,nw,job:pick(CAND_JOBS),kids,adults,imp});t.close=Math.max(10,Math.min(60,Math.round(imp/2)+ri(-5,5)));return t}
+const candHe=t=>t.g==="male"?"him":"her";
+function moveIn(p,L,t){const c=C(),dep=(+L.dep)*L.rent;t.depHeld=dep;c.money+=dep;p.tn=t;p.rented=true;p.insp=null;
+ return R(`${t.first} ${t.last} signed a lease for ${p.addr} at ${money(L.rent)} a month.`,true,{kicker:"Property",title:"Tenant Found",tone:"yes",body:`${t.first} ${t.last} will rent ${p.addr} for ${money(L.rent)} a month (${money(L.rent*12)} a year).${dep?`\n\nYou collected a ${money(dep)} security deposit.`:""}`,bars:[],money:0})}
+function rentChoose(k){const D=S.rent;if(!D)return R("Nobody is waiting to be interviewed.",false);const p=propOf(D.ref);if(!p||p.tn){S.rent=null;return R("That listing is closed.",false)}
+ if(k==="surprise")k=pick(D.checked?["approve","next","stop"]:["approve","check","next","stop"]);
+ if(k==="check"){D.checked=true;return R("The background check came back.")}
+ if(k==="approve"){const t=D.c,L=D.L;S.rent=null;return act(0,()=>moveIn(p,L,t))}
+ if(k==="next"){if(D.n>=5){S.rent=null;return R("No more applicants came in. Try again later.",true,{kicker:"Property",title:"No More Applicants",tone:"no",body:`You've interviewed everyone who applied for ${p.addr}. Try posting again with different terms.`,bars:[],money:0})}
+  D.n++;D.c=mkCandidate(p,D.L);D.checked=false;return R("You looked for another candidate.")}
+ if(k==="stop"){S.rent=null;return R(`You stopped looking for a tenant for ${p.addr}.`)}
+ return R("Pick an option.",false)}
 function leaseInfo(ref){const p=propOf(ref),t=p&&tenantOf(p);if(!t)return R("Nobody is renting this place.",false);
  const body=`Tenant: ${t.first} ${t.last}\nRent: ${money(t.rent)} a month (${money(t.rent*12)} a year)\nMarket rent: ${money(marketRent(p))} a month\nDeposit held: ${t.depHeld?money(t.depHeld):"none"}\nPets: ${lsGet(LS_PET,t.pet)[1]}\nLease started: age ${t.since}\nYears left on lease: ${Math.max(1,t.term)}\nSatisfaction: ${t.sat}%`;
  return R("",true,{kicker:"Property",title:"Lease Agreement",tone:"",body,bars:[],money:0})}

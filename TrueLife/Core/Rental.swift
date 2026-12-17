@@ -1,7 +1,7 @@
 import Foundation
 
 /// Renting out investment properties: listings, tenants, leases and maintenance. Mirrors the rental section of web/src/work.js.
-public struct ListingForm: Equatable {
+public struct ListingForm: Codable, Equatable {
     public var ref: String
     public var feat = "none"
     public var loc = "quiet"
@@ -89,7 +89,9 @@ extension Game {
         c.props[i].tn = t
         let dmg = Game.lsPet.first { $0.0 == t.pet }?.3 ?? 0
         if ch(dmg) { let d = ri(4, 10); if let cd = c.props[i].cond { c.props[i].cond = max(5, cd - d) }; write("\(t.p.first)'s pets chewed up part of \(p.addr ?? "the property").") }
-        if t.sat < 35 && ch(0.4) { c.props[i].tn!.late = true; write("\(t.p.first) \(t.p.last) fell behind on the rent at \(p.addr ?? "the property").") }
+        let wobble = (t.cr < 550 && ch(0.3)) || (t.inc > 0 && t.rent * 12 > jsRound(Double(t.inc) * 0.6) && ch(0.3))
+        if t.crim > 0 && ch(0.08 * Double(t.crim)) { let d = ri(4, 12); if let cd = c.props[i].cond { c.props[i].cond = max(5, cd - d) }; write("\(t.p.first) \(t.p.last) was caught causing trouble at \(p.addr ?? "the property"). The place took a beating.") }
+        if ((t.sat < 35 && ch(0.4)) || wobble) && !c.props[i].tn!.late { c.props[i].tn!.late = true; write("\(t.p.first) \(t.p.last) fell behind on the rent at \(p.addr ?? "the property").") }
         if t.sat < 20 && ch(0.5) { vacate(i, "left"); return }
         c.props[i].tn!.term -= 1
         if c.props[i].tn!.term <= 0 {
@@ -126,11 +128,49 @@ extension Game {
             if !ch(listingChance(p, L)) {
                 return R("Nobody applied for \(addr) at \(Fmt.money(L.rent)) a month. Try a lower rent or a more appealing listing.", modal: Modal(kicker: "Property", title: "No Applicants", body: "Your listing for \(addr) at \(Fmt.money(L.rent)) a month didn't get any serious applicants.\n\nTry a lower rent, a better feature, or a friendlier pet or deposit policy.", tone: "no", bars: [], money: 0))
             }
-            var t = mkTenant(p, L)
-            let dep = (Int(L.dep) ?? 1) * L.rent
-            t.depHeld = dep; c.money += dep
-            c.props[i].tn = t; c.props[i].rented = true; c.props[i].insp = nil
-            return R("\(t.p.first) \(t.p.last) signed a lease for \(addr) at \(Fmt.money(L.rent)) a month.", modal: Modal(kicker: "Property", title: "Tenant Found", body: "\(t.p.first) \(t.p.last) will rent \(addr) for \(Fmt.money(L.rent)) a month (\(Fmt.money(L.rent * 12)) a year)." + (dep > 0 ? "\n\nYou collected a \(Fmt.money(dep)) security deposit." : ""), tone: "yes", bars: [], money: 0))
+            s.rent = RentState(form: L, c: mkCandidate(p, L))
+            return R("Someone applied to rent \(addr).")
+        }
+    }
+    static let candJobs = ["Teacher", "Nurse", "Accountant", "Electrician", "Chef", "Software developer", "Magician", "Dentist", "Musician", "Barista", "Lawyer", "Plumber", "Pilot", "Photographer", "Mechanic", "Real estate agent", "Artist", "Engineer", "Banker", "Actor", "Pharmacist", "Librarian", "Carpenter", "Designer", "Consultant"]
+    func mkCandidate(_ p: Home, _ L: ListingForm) -> Tenant {
+        var t = mkTenant(p, L)
+        let base: Int = [520, 580, 640, 690, 720, 760, 800].randomElementUsing(self)
+        t.cr = max(300, min(850, base + ri(-60, 60)))
+        let x = rnd(), y = rnd()
+        t.ev = x < 0.8 ? 0 : x < 0.95 ? 1 : 2
+        t.crim = y < 0.82 ? 0 : y < 0.95 ? 1 : 2
+        t.inc = jsRound(Double(L.rent * 12) * (1.1 + rnd() * 5) / 1000) * 1000
+        t.nw = jsRound(Double(t.inc) * (0.3 + rnd() * 11) / 1000) * 1000
+        t.kids = ch(0.45) ? ri(1, 3) : 0; t.adults = ch(0.6) ? 1 : 2
+        t.job = pickS(Game.candJobs)
+        let credTerm: Int = (t.cr - 300) / 10
+        let raw: Int = 25 + credTerm + ri(-12, 30) - t.ev * 10 - t.crim * 12
+        t.imp = max(5, min(98, raw))
+        t.p.close = max(10, min(60, t.imp / 2 + ri(-5, 5)))
+        return t
+    }
+    public func rentChoose(_ k0: String) -> Result {
+        guard var D = s.rent, let i = Int(D.form.ref), i < c.props.count, c.props[i].tn == nil else { s.rent = nil; return NO("That listing is closed.") }
+        var k = k0
+        if k == "surprise" { k = pickS(D.checked ? ["approve", "next", "stop"] : ["approve", "check", "next", "stop"]) }
+        let p = c.props[i], addr = p.addr ?? "the property"
+        switch k {
+        case "check": D.checked = true; s.rent = D; return R("The background check came back.")
+        case "approve":
+            let t = D.c, L = D.form; s.rent = nil
+            return act(0) {
+                var t2 = t; let dep = (Int(L.dep) ?? 1) * L.rent
+                t2.depHeld = dep; c.money += dep
+                c.props[i].tn = t2; c.props[i].rented = true; c.props[i].insp = nil
+                return R("\(t.p.first) \(t.p.last) signed a lease for \(addr) at \(Fmt.money(L.rent)) a month.", modal: Modal(kicker: "Property", title: "Tenant Found", body: "\(t.p.first) \(t.p.last) will rent \(addr) for \(Fmt.money(L.rent)) a month (\(Fmt.money(L.rent * 12)) a year)." + (dep > 0 ? "\n\nYou collected a \(Fmt.money(dep)) security deposit." : ""), tone: "yes", bars: [], money: 0))
+            }
+        case "next":
+            if D.n >= 5 { s.rent = nil; return R("No more applicants came in. Try again later.", modal: Modal(kicker: "Property", title: "No More Applicants", body: "You've interviewed everyone who applied for \(addr). Try posting again with different terms.", tone: "no", bars: [], money: 0)) }
+            D.n += 1; D.c = mkCandidate(p, D.form); D.checked = false; s.rent = D
+            return R("You looked for another candidate.")
+        case "stop": s.rent = nil; return R("You stopped looking for a tenant for \(addr).")
+        default: return NO("Pick an option.")
         }
     }
     public func leaseInfo(_ ref: String) -> Result {
@@ -214,4 +254,8 @@ extension Game {
             }
         }
     }
+}
+
+extension Array where Element == Int {
+    func randomElementUsing(_ g: Game) -> Int { g.pick(self) ?? 700 }
 }

@@ -68,3 +68,47 @@ struct TenantPersonView: View {
         }
     }
 }
+
+/// Tenant interview: first the applicant, then (optionally) their background check.
+struct ApplicantPopup: View {
+    @Environment(GameStore.self) private var store
+    var d: RentState
+    var body: some View {
+        let t = d.c, he = t.p.g == "male" ? "him" : "her", nm = "\(t.p.first) \(t.p.last)", p = store.game.propOf(d.form.ref)
+        PopupBox(banner: "Tenant", title: d.checked ? "Background Check" : "Applicant", icon: d.checked ? "doc" : "people") {
+            VStack(spacing: 10) {
+                Text(nm).font(Theme.font(15, .bold)).foregroundStyle(Theme.text)
+                if d.checked {
+                    Text("The background check for \(nm) has been processed.\n\nWhat will you do?").font(Theme.font(15)).foregroundStyle(Theme.text).multilineTextAlignment(.center)
+                } else {
+                    Text("A new potential tenant named \(nm) has applied to live in your \(p.map { "\($0.beds.map { "\($0)br/" } ?? "")" } ?? "")property at \(p?.addr ?? "").").font(Theme.font(15)).foregroundStyle(Theme.text).multilineTextAlignment(.center)
+                }
+                VStack(spacing: 2) {
+                    line("Name", nm); line("Gender", t.p.g == "male" ? "Male" : "Female"); line("Age", "\(t.p.age)")
+                    if d.checked {
+                        line("Employment", t.job); line("Income", Fmt.money(t.inc)); line("Net Worth", Fmt.money(t.nw)); line("Past Evictions", "\(t.ev)")
+                        line("Criminal Record", t.crim == 0 ? "None" : "\(t.crim) offense\(t.crim > 1 ? "s" : "")")
+                    } else {
+                        line("Household", "\(t.adults) Adult\(t.adults > 1 ? "s" : "")" + (t.kids > 0 ? ", \(t.kids) Child\(t.kids > 1 ? "ren" : "")" : ""))
+                    }
+                }
+                if d.checked { StatBarRow(label: "Credit Score \(t.cr)", value: (t.cr - 300) * 100 / 550) } else { StatBarRow(label: "First Impression", value: t.imp) }
+                if d.checked {
+                    BlueButton(text: "Approve \(he) application") { pick("approve") }
+                    BlueButton(text: "Look for another candidate") { pick("next") }
+                    BlueButton(text: "Pass and stop looking") { pick("stop") }
+                } else {
+                    BlueButton(text: "Approve \(he) on the spot") { pick("approve") }
+                    BlueButton(text: "Do a background check") { pick("check") }
+                    BlueButton(text: "Pass and look for another candidate") { pick("next") }
+                    BlueButton(text: "Pass and stop looking") { pick("stop") }
+                }
+                Button { pick("surprise") } label: { Text("🎲 Surprise me!").font(Theme.font(15, .bold)).underline().foregroundStyle(Theme.blue) }
+            }.padding(.horizontal, 22)
+        }
+    }
+    private func line(_ k: String, _ v: String) -> some View {
+        Text("\(k): \(v)").font(Theme.font(15)).foregroundStyle(Theme.text).frame(maxWidth: .infinity).padding(.vertical, 5).background(Theme.panel, in: RoundedRectangle(cornerRadius: 4))
+    }
+    private func pick(_ k: String) { store.run { store.game.rentChoose(k) } }
+}

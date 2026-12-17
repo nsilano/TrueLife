@@ -696,7 +696,16 @@ final class CoreTests: XCTestCase {
         var L = g.listingState("0"); L.dep = "2"
         XCTAssertGreaterThan(g.listingChance(g.c.props[0], L), 0.5)
         var tries = 0
-        while g.c.props[0].tn == nil && tries < 10 { g.s.pending = nil; g.c.st.energy = 100; g.c.props[0].listN = 0; _ = g.postListing(L); tries += 1 }
+        while g.c.props[0].tn == nil && tries < 12 {
+            g.s.pending = nil; g.c.st.energy = 100; g.c.props[0].listN = 0; _ = g.postListing(L); tries += 1
+            if g.s.rent != nil {
+                XCTAssertTrue(g.rentChoose("check").ok); XCTAssertEqual(g.s.rent?.checked, true)
+                XCTAssertGreaterThanOrEqual(g.s.rent!.c.cr, 300)
+                XCTAssertTrue(g.rentChoose("next").ok); XCTAssertEqual(g.s.rent?.n, 2)
+                g.s.pending = nil; g.c.st.energy = 100
+                _ = g.rentChoose("approve"); XCTAssertNil(g.s.rent)
+            }
+        }
         let t = try XCTUnwrap(g.c.props[0].tn)
         XCTAssertEqual(t.depHeld, 2 * L.rent)
         XCTAssertEqual(g.rentOf(g.c.props[0]), L.rent * 12)

@@ -375,6 +375,7 @@ public struct State: Codable, Equatable {
     public var pending: Pending? = nil
     /// A street fight in progress (nil when not fighting).
     public var fight: FightState? = nil
+    public var rent: RentState? = nil
     public var seen: [String: Bool] = [:]
     public var lastAge: [String: Int] = [:]
     public var friendsMade = 0
@@ -481,4 +482,22 @@ public struct Tenant: Codable, Equatable {
     public var late = false
     public var depHeld = 0
     public var sat = 60
+    // Background-check details (defaults keep older saves loading)
+    public var cr = 700
+    public var ev = 0
+    public var crim = 0
+    public var inc = 0
+    public var nw = 0
+    public var job = ""
+    public var kids = 0
+    public var adults = 1
+    public var imp = 50
+}
+
+/// An interview in progress for one of your listings.
+public struct RentState: Codable, Equatable {
+    public var form: ListingForm
+    public var c: Tenant
+    public var checked = false
+    public var n = 1
 }

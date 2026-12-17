@@ -2,7 +2,13 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – Rental property management (web + Swift)
+## [Unreleased] – Tenant interviews and background checks (web + Swift)
+- **Posting a listing now leads to interviews.** If someone applies, an **Applicant** popup shows their name, gender, age, household and a First Impression bar, with: Approve on the spot, Do a background check, Pass and look for another candidate, Pass and stop looking, and Surprise me!
+- **Background Check** popup adds employment, income, net worth, past evictions, criminal record and a Credit Score bar, with Approve / Look for another candidate / Pass and stop looking / Surprise me!. Up to 5 candidates per listing.
+- Candidate quality matters: low credit or income too small for the rent makes late payments more likely; a criminal record can mean property damage. Approving collects the deposit and starts the lease as before.
+- Swift: `RentState` on the game state, `rentChoose`, `ApplicantPopup`; web `rentChoose`, `mkCandidate`; tests extended in `test/rental.js` and `testRentalListingsTenantsAndMaintenance`.
+
+## v41 – Rental property management (web + Swift)
 - **Investment properties no longer rent themselves.** New purchases start vacant; open the property and tap **Rent** to post a listing. Existing saves keep their income: old properties that were "rented" get a real tenant at market rent the first time you look.
 - **Property Listing popup** (BitLife-style): Key Feature, Location, Pet Policy and Deposit dropdowns plus a Rent Per Month slider, with Property Value, Monthly Expenses and Market Rent shown. A live line shows your chance of finding a tenant. You can post up to 3 times a year per property.
 - **Rent scales with value and condition**: market rent is about 6.5% of the property's value a year (adjusted for condition), shown per month; the slider runs from 50% to 160% of market. Overpriced or unappealing listings can get no applicants; good features, locations, pet-friendly and low-deposit policies raise your odds.
