@@ -387,12 +387,18 @@ extension Game {
         }
         c.finance = Finance(inc: inc, exp: exp, ret: ret, gross: gross, spent: spent)
         if gross > 0 || spent > 0 {
-            let top = exp.sorted { $0.amount > $1.amount }.prefix(3).map { $0.name + " " + Fmt.money($0.amount) }
-            let src = inc.map { $0.name + " " + Fmt.money($0.amount) }.joined(separator: ", ")
+            func nm(_ n: String) -> String {
+                for (pre, fmt) in [("Rent: ", { "Rent from " + $0 }), ("Upkeep: ", { $0 + " upkeep" }), ("Property tax: ", { $0 + " property tax" }), ("Mortgage: ", { $0 + " mortgage" })] as [(String, (String) -> String)] where n.hasPrefix(pre) { return fmt(String(n.dropFirst(pre.count))) }
+                return n
+            }
+            func line(_ r: FinRow) -> String { "• " + nm(r.name) + ": " + Fmt.money(r.amount) }
+            let top = Array(exp.sorted { $0.amount > $1.amount }.prefix(3)), src = Array(inc.sorted { $0.amount > $1.amount }.prefix(4))
             let text: String = gross == 0 ? "Living costs came to \(Fmt.money(spent)) this year." : (a < 18 && c.job == nil && spent == 0) ? "Your parents gave you \(Fmt.money(gross)) in allowance this year." : "You brought in \(Fmt.money(gross)) and spent \(Fmt.money(spent))."
-            var detail = spent > 0 ? "Net " + Fmt.signedMoney(gross - spent) : ""
-            if !src.isEmpty && (a >= 18 || spent > 0) { detail += (spent > 0 ? " · " : "") + "From: " + src }
-            if !top.isEmpty && spent > 0 { detail += " · Spent on: " + top.joined(separator: ", ") }
+            var L: [String] = []
+            if spent > 0 { L.append("Net " + Fmt.signedMoney(gross - spent)) }
+            if !src.isEmpty && (a >= 18 || spent > 0) { L.append("Money in:"); L += src.map(line) }
+            if !top.isEmpty && spent > 0 { L.append("Biggest costs:"); L += top.map(line) }
+            let detail = L.joined(separator: "\n")
             write(text, detail)
         }
         if ret != 0 { write(ret > 0 ? "Your investments grew by \(Fmt.money(ret))." : "Your investments lost \(Fmt.money(-ret)) in a rough market.") }

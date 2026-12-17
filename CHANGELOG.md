@@ -4,6 +4,9 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Pets: six places to get one, listings, and a Pets section in Relationships (web + Swift)
 
+### Changed (yearly money summary is readable)
+- The small text under "You brought in X and spent Y." used to be one long run-on line. It's now a short list: "Net …", "Money in:" with up to four bullets, and "Biggest costs:" with the top three bullets. Property lines read naturally ("Rent from Chateau", "Chateau upkeep", "Chateau property tax", "Chateau mortgage"). Web and Swift.
+
 ### Changed (property values follow upkeep)
 - Homes and rental properties now gain or lose value every year like a real housing market: about 3% a year, plus or minus a market swing that hits every property alike. A well-kept place (high condition) gains more, around 5 to 7%. A neglected one (below about 40 condition) slides, down to roughly minus 5% or worse. Condition drops a little each year, so maintenance and renovation are what keep the value growing.
 - The property Details page shows "Value last year" (green or red) and a warning when neglect is lowering the value. Web and Swift (`appreciate`).

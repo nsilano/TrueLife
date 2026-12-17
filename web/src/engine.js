@@ -535,9 +535,13 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  let ret=0;if(c.invest>0){const r=.07+(rnd()+rnd()+rnd()-1.5)*.28;ret=Math.round(c.invest*r);c.invest=Math.max(0,c.invest+ret)}
  if(c.home.value){if(c.home.cond!=null)c.home.cond=Math.max(5,c.home.cond-ri(1,4));appreciate(c.home,hmkt)}
  c.finance={inc,exp,ret,gross,spent};
- if(gross||spent){const top=exp.slice().sort((x,y)=>y[1]-x[1]).slice(0,3).map(x=>x[0]+" "+money(x[1]));
-  const src=inc.map(x=>x[0]+" "+money(x[1])).join(", ");
-  write(!gross?`Living costs came to ${money(spent)} this year.`:(a<18&&!c.job&&!spent)?`Your parents gave you ${money(gross)} in allowance this year.`:`You brought in ${money(gross)} and spent ${money(spent)}.`,(spent?"Net "+signedMoney(gross-spent):"")+(src&&(a>=18||spent)?(spent?" · ":"")+"From: "+src:"")+(top.length&&spent?" · Spent on: "+top.join(", "):""))}
+ if(gross||spent){const nm=n=>n.replace(/^Rent: (.*)$/,"Rent from $1").replace(/^Upkeep: (.*)$/,"$1 upkeep").replace(/^Property tax: (.*)$/,"$1 property tax").replace(/^Mortgage: (.*)$/,"$1 mortgage"),
+   line=x=>"• "+nm(x[0])+": "+money(x[1]);
+  const top=exp.slice().sort((x,y)=>y[1]-x[1]).slice(0,3),src=inc.slice().sort((x,y)=>y[1]-x[1]).slice(0,4);
+  const L=[];if(spent)L.push("Net "+signedMoney(gross-spent));
+  if(src.length&&(a>=18||spent)){L.push("Money in:",...src.map(line))}
+  if(top.length&&spent)L.push("Biggest costs:",...top.map(line));
+  write(!gross?`Living costs came to ${money(spent)} this year.`:(a<18&&!c.job&&!spent)?`Your parents gave you ${money(gross)} in allowance this year.`:`You brought in ${money(gross)} and spent ${money(spent)}.`,L.join("\n"))}
  if(ret)write(ret>0?`Your investments grew by ${money(ret)}.`:`Your investments lost ${money(-ret)} in a rough market.`)
  bankrupt()}
 function bankrupt(){const c=C();if(c.age<18||c.money>=0)return;

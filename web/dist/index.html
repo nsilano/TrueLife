@@ -32,7 +32,7 @@ header{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var
 .yr{padding:8px 0}
 .yr h3{margin:0 0 4px;font-size:16px;font-weight:800;color:var(--coral)}
 .en{margin:0 0 6px;font-size:14px}
-.en small{display:block;font-size:12px;color:var(--mut);line-height:1.2}
+.en small{display:block;font-size:12px;color:var(--mut);line-height:1.35;white-space:pre-line}
 nav{position:relative;z-index:2;height:74px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--panel);border-top:1px solid var(--div)}
 .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--mut);font-size:12px;font-weight:600}
 .tab svg{width:23px;height:23px}
@@ -1664,9 +1664,13 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  let ret=0;if(c.invest>0){const r=.07+(rnd()+rnd()+rnd()-1.5)*.28;ret=Math.round(c.invest*r);c.invest=Math.max(0,c.invest+ret)}
  if(c.home.value){if(c.home.cond!=null)c.home.cond=Math.max(5,c.home.cond-ri(1,4));appreciate(c.home,hmkt)}
  c.finance={inc,exp,ret,gross,spent};
- if(gross||spent){const top=exp.slice().sort((x,y)=>y[1]-x[1]).slice(0,3).map(x=>x[0]+" "+money(x[1]));
-  const src=inc.map(x=>x[0]+" "+money(x[1])).join(", ");
-  write(!gross?`Living costs came to ${money(spent)} this year.`:(a<18&&!c.job&&!spent)?`Your parents gave you ${money(gross)} in allowance this year.`:`You brought in ${money(gross)} and spent ${money(spent)}.`,(spent?"Net "+signedMoney(gross-spent):"")+(src&&(a>=18||spent)?(spent?" · ":"")+"From: "+src:"")+(top.length&&spent?" · Spent on: "+top.join(", "):""))}
+ if(gross||spent){const nm=n=>n.replace(/^Rent: (.*)$/,"Rent from $1").replace(/^Upkeep: (.*)$/,"$1 upkeep").replace(/^Property tax: (.*)$/,"$1 property tax").replace(/^Mortgage: (.*)$/,"$1 mortgage"),
+   line=x=>"• "+nm(x[0])+": "+money(x[1]);
+  const top=exp.slice().sort((x,y)=>y[1]-x[1]).slice(0,3),src=inc.slice().sort((x,y)=>y[1]-x[1]).slice(0,4);
+  const L=[];if(spent)L.push("Net "+signedMoney(gross-spent));
+  if(src.length&&(a>=18||spent)){L.push("Money in:",...src.map(line))}
+  if(top.length&&spent)L.push("Biggest costs:",...top.map(line));
+  write(!gross?`Living costs came to ${money(spent)} this year.`:(a<18&&!c.job&&!spent)?`Your parents gave you ${money(gross)} in allowance this year.`:`You brought in ${money(gross)} and spent ${money(spent)}.`,L.join("\n"))}
  if(ret)write(ret>0?`Your investments grew by ${money(ret)}.`:`Your investments lost ${money(-ret)} in a rough market.`)
  bankrupt()}
 function bankrupt(){const c=C();if(c.age<18||c.money>=0)return;
