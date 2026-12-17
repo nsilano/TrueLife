@@ -17,6 +17,9 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 - The random "ask for a goldfish instead" choice now actually gives you a fish, and both pet events point you to Relationships.
 - The old flat "adopt a dog/cat/rabbit…" list is gone.
 
+### Fixed (prompt meters)
+- Meter bars in prompts (pet listings, Real Estate Portfolio, tenant applicant and background check) now line up like BitLife: labels share one right-aligned width so every bar starts at the same spot, spacing between bars is tighter, and the stray white outline boxes are gone (a horse-race style was leaking onto them). Swift gets a shared `PopupMeters` view used by the buy and result popups.
+
 ### Added (79 new icons)
 - **Every pet breed has its own face**: 13 cats, 25 dogs, 6 horses, 5 small pets and 12 exotics, shown in listings, breed lists, the listing popup and Relationships (`petArt`; a breed without a face falls back to its species icon).
 - **Pets menu and venues** each have their own icon (Pets, Animal Shelter, Cat/Dog Breeders, Exotic Pet Dealer, Horse Ranch, Pet Store).

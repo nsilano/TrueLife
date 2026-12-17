@@ -174,7 +174,7 @@ struct ResultPopup: View {
                 }
                 if m.money != 0 { Text(Fmt.signedMoney(m.money)).font(Theme.font(20, .bold)).foregroundStyle(m.money > 0 ? Theme.green : Theme.coral) }
                 if !m.rows.isEmpty { PopupRows(rows: m.rows) }
-                ForEach(m.meters) { x in StatBarRow(label: x.label, value: x.value).padding(.horizontal, 14) }
+                PopupMeters(items: m.meters.map { ($0.label, $0.value) })
                 BlueButton(text: "OK") { store.modal = nil }.padding(.horizontal, 28)
             }
         }
@@ -198,17 +198,7 @@ struct BuyPopup: View {
                                 .background(i % 2 == 0 ? Color(hex: 0x1D1F21) : Color(hex: 0x26292B))
                         }
                     }.padding(.horizontal, 18)
-                    ForEach(Array(info.meters.enumerated()), id: \.offset) { (_, m) in
-                        HStack(spacing: 8) {
-                            Text(m.0).font(Theme.font(14, .bold)).foregroundStyle(Theme.text).frame(width: 84, alignment: .trailing)
-                            GeometryReader { geo in
-                                ZStack(alignment: .leading) {
-                                    Rectangle().fill(Color(hex: 0x26292B))
-                                    Rectangle().fill(Theme.barColor(m.0 == "Craziness" ? 100 - m.1 : m.1)).frame(width: max(6, geo.size.width * CGFloat(m.1) / 100))
-                                }
-                            }.frame(height: 14)
-                        }
-                    }.padding(.horizontal, 18)
+                    PopupMeters(items: info.meters.map { ($0.0, $0.1) })
                     if !info.note.isEmpty { Text(info.note).font(Theme.font(14, .bold)).foregroundStyle(Theme.yellow).multilineTextAlignment(.center).padding(.horizontal, 18) }
                     VStack(spacing: 12) {
                         ForEach(Array(info.buttons.enumerated()), id: \.offset) { (_, b) in
