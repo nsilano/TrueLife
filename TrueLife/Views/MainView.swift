@@ -65,7 +65,7 @@ struct Header: View {
                     .frame(width: 48, height: 48).background(Theme.coral, in: Circle())
                 VStack(alignment: .leading, spacing: 0) {
                     Text("\(g.flag(c.country)) \(c.first) \(c.last)").font(Theme.font(20, .bold)).foregroundStyle(Theme.text)
-                    Text("Age \(c.age) · \(g.occupation)").font(Theme.font(13)).foregroundStyle(Theme.muted)
+                    Text("\(c.country) · Age \(c.age) · \(g.occupation)").font(Theme.font(13)).foregroundStyle(Theme.muted)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 0) {

@@ -89,7 +89,7 @@ let ui={stack:[],confirm:null,out:null,menu:null,modal:null,favEdit:false,why:nu
 
 // ---------- Main screen ----------
 function headerHtml(clickable){const c=C();
- return`${avatar(initials(c.first,c.last),54)}<div class="hn"><b>${flagOf(c.country)} ${esc(c.first+" "+c.last)}</b><span>Age ${c.age} · ${esc(occupation())}${c.fugitive?" · Wanted":""}</span></div><div class="bank"><b class="${c.money<0?"neg":""}${Math.abs(c.money)>=1e7?" lg":""}">${money(c.money)}</b><span>${esc(wealthTier())}</span></div>`}
+ return`${avatar(initials(c.first,c.last),54)}<div class="hn"><b>${flagOf(c.country)} ${esc(c.first+" "+c.last)}</b><span>${esc(c.country)} · Age ${c.age} · ${esc(occupation())}${c.fugitive?" · Wanted":""}</span></div><div class="bank"><b class="${c.money<0?"neg":""}${Math.abs(c.money)>=1e7?" lg":""}">${money(c.money)}</b><span>${esc(wealthTier())}</span></div>`}
 function renderMain(){const c=C();
  if(c.prison&&top()&&["crime","jobs","sector","group","relocate","lifestyle","properties"].includes(top().id))ui.stack=[];
  $("hdr").innerHTML=headerHtml();

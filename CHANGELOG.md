@@ -2,7 +2,10 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – Choose which child to adopt; Fighter moved behind Special Careers (web + Swift)
+## [Unreleased] – Country name next to the character (web + Swift)
+- The header now shows the country the character lives in (it already had the flag) on the line under the name: "🇸🇪 Name / Sweden · Age 30 · Job". It follows relocation.
+
+## v38 – Choose which child to adopt; Fighter moved behind Special Careers (web + Swift)
 - **Adoption now lets you choose.** Tapping Adoption opens a popup where the agency introduces 4–5 children (name, age from baby to 12, boy or girl) in a dropdown; you pick one and Adopt ($15,000, still not guaranteed to be matched). The adopted child keeps the chosen name, age and gender. Web `adoptOffers()`/`adoptChild(i)`, Swift `AdoptKid`, `adoptOffers()`, `AdoptPopup`; tests `test/adopt.js` and `testAdoptionLetsYouPickTheChild`.
 - **Fighter removed from the main Occupation list.** The standalone "Fight" row is gone; it will live under the (still locked) Special Careers, which now says "Fighter and more".
 
