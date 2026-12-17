@@ -426,7 +426,7 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(moved)
         XCTAssertEqual(g.c.country, "Canada")
         g.c.money = 100
-        XCTAssertFalse(g.emigrate("Mexico").ok, "can't afford it")
+        XCTAssertFalse(g.emigrate("Brazil").ok, "can't afford it")
         g.c.money = 50_000; g.c.conds.append("broken_leg")
         XCTAssertNotNil(g.blockedByLife("gym", nil))
         g.c.conds.removeAll()
@@ -920,5 +920,34 @@ final class CoreTests: XCTestCase {
         g.c.age = 40; g.c.money = 1000
         XCTAssertFalse(g.casinoOpen("blackjack").ok, "gambling is illegal there")
         XCTAssertTrue(g.countryFacts.count > 3)
+    }
+
+    func testVisasAndDualCitizenship() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "India")
+        g.c.age = 30; g.c.home = Home.simple("studio"); g.c.ed.degrees = [Degree(id: "b", name: "BA", field: "Business", level: 4)]
+        XCTAssertEqual(g.citizens, ["India"])
+        XCTAssertTrue(g.visaKinds("Germany").contains("student")); XCTAssertEqual(g.visaKinds("Nigeria"), ["perm"])
+        var moved = false
+        for _ in 0..<40 where !moved { g.s.pending = nil; g.c.prison = nil; g.c.fugitive = false; g.c.money = 500_000; moved = g.emigrate("Germany", "student").ok }
+        XCTAssertTrue(moved); XCTAssertEqual(g.c.country, "Germany"); XCTAssertEqual(g.c.visa?.kind, "student"); XCTAssertEqual(g.c.visa?.left, 4)
+        XCTAssertEqual(g.citizens, ["India"])
+        for _ in 0..<3 { g.s.pending = nil; g.c.alive = true; g.ageUp() }
+        XCTAssertEqual(g.s.pending?.id, "citizen")
+        g.c.money = 500_000
+        var tries = 0
+        while g.c.visa != nil && tries < 30 { tries += 1; if g.s.pending == nil { g.s.pending = Pending(kind: "visa", id: "citizen", title: "", cat: "", text: "", choices: []) }; g.c.money = 500_000; g.choose(0); if g.c.visa != nil { g.c.visa!.left = 1 } }
+        XCTAssertEqual(g.citizens, ["India", "Germany"])
+        // deportation
+        g.c.country = "India"; g.c.cit = ["India"]
+        g.c.visa = Visa(kind: "work", dest: "Canada", home: "India", homeCity: "Jaipur", left: 1, total: 3, asked: true); g.c.country = "Canada"
+        g.s.pending = nil; g.c.alive = true; g.ageUp()
+        XCTAssertEqual(g.c.country, "India"); XCTAssertNil(g.c.visa)
+        // permanent move keeps the old citizenship; citizens move free
+        g.c.money = 500_000; g.c.age = 30; g.c.prison = nil; g.c.fugitive = false
+        var ok = false
+        for _ in 0..<40 where !ok { g.s.pending = nil; g.c.money = 500_000; ok = g.emigrate("Australia", "perm").ok }
+        XCTAssertEqual(Set(g.citizens), ["India", "Australia"])
+        g.c.money = 0; XCTAssertTrue(g.emigrate("India").ok)
     }
 }

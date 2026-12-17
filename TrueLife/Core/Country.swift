@@ -62,7 +62,7 @@ extension Game {
         let gam = hk ? 18 : I["gamble"].intOpt, lot = hk ? 18 : I["lotto"].intOpt
         let tu = I["tu"].double
         let pun = I["pun"].double
-        return [("Currency", I["sym"].string + " · " + (T("CODES")[c.country].stringOpt ?? "")), ("Income tax", tax),
+        let base: [(String, String)] = [("Citizenship", citizens.joined(separator: " + ")), ("Currency", I["sym"].string + " · " + (T("CODES")[c.country].stringOpt ?? "")), ("Income tax", tax),
                 ("Payroll contributions", I["pay"].double > 0 ? "\(jsRound(I["pay"].double * 100))% of wages" : "None"),
                 ("State pension", I["pen"][1].int > 0 ? "From age \(I["pen"][0].int)" : "None for you"), ("Unemployment benefit", I["un"].int > 0 ? "Yes" : "None"),
                 ("Healthcare", health + (I["ins"].int > 0 ? " · insurance \(Fmt.money(I["ins"].int))/yr" : "")),
@@ -70,6 +70,9 @@ extension Game {
                 ("Drinking age", "\(I["drink"].int)"), ("Smoking age", "\(I["smoke"].int)"), ("Marriage age", "\(I["marry"].int)"), ("Adoption age", "\(I["adopt"].int)"),
                 ("Casinos", gam == nil ? "Illegal" : "Legal from \(gam!)"), ("Lottery", lot == nil ? "Illegal" : "Legal from \(lot!)"),
                 ("Prison sentences", pun >= 1.2 ? "Harsh" : pun <= 0.7 ? "Lenient" : "Average")]
+        var out = base
+        if let v = c.visa { out.insert(("Visa", "\(Game.visaName(v.kind)) · \(v.left) year\(v.left == 1 ? "" : "s") left"), at: 1) }
+        return out
     }
 
     /// Gambling law: casino age, or lottery age when `lottery` (nil/illegal returns a message).
@@ -148,5 +151,91 @@ extension Game {
         }
         if appliedCountry != nil { s.market = nil; s.c.yr.list = nil; s.c.yr.ptl = nil; s.c.yr.rec = nil }
         appliedCountry = k
+    }
+}
+
+// MARK: Citizenship and visas
+extension Game {
+    static func visaName(_ k: String) -> String { k == "work" ? "Work visa" : k == "student" ? "Student visa" : "Permanent move" }
+    static func visaYears(_ k: String) -> Int { k == "work" ? 3 : 4 }
+    var citizens: [String] { s.c.cit ?? [s.c.country] }
+    /// Which ways of moving a destination offers: permanent always, work visas where wages are decent, student visas in university countries.
+    public func visaKinds(_ dest: String) -> [String] {
+        let D = countryInfo(dest); var k = ["perm"]
+        if D["inc"].double >= 0.5 { k.append("work") }
+        if D["uni"].intOpt == 1 { k.append("student") }
+        return k
+    }
+    public func visaFee(_ dest: String, _ kind: String = "perm") -> Int {
+        let v = countryInfo(dest)["visa"].int
+        return kind == "work" ? jsRound(Double(v) * 0.4) : kind == "student" ? jsRound(Double(v) * 0.3) : v
+    }
+    func citizenFee() -> Int { jsRound(Double(countryInfo(c.country)["visa"].int) * 0.5) }
+    func citizenOdds() -> Double {
+        if c.record > 0 { return 0.1 }
+        return min(0.95, 0.5 + (c.ed.degrees.isEmpty ? 0 : 0.15) + (c.job != nil ? 0.15 : 0) + min(0.1, Double(netWorth) / 1e7))
+    }
+    /// Yearly visa clock: warns a year before the end and deports at the end.
+    func yVisa() {
+        guard var v = c.visa, c.alive else { return }
+        if citizens.contains(c.country) { c.visa = nil; return }
+        v.left -= 1
+        let nm = Game.visaName(v.kind).lowercased()
+        if v.left <= 0 {
+            let from = c.country
+            c.country = v.home; c.city = v.homeCity
+            let j = c.job != nil ? leaveJobForMove() : ""
+            c.home = Home.simple("studio"); c.visa = nil; add("mood", -8); add("stress", 12)
+            write("Your \(nm) for \(from) ran out and you were sent back to \(c.city), \(c.country).\(j)")
+            if s.pending == nil {
+                s.pending = Pending(kind: "visa", id: "deported", title: "Deported", cat: "Immigration",
+                    text: "Your \(nm) for \(from) has expired and you didn't become a citizen. You were sent back to \(c.city), \(c.country).\(j)",
+                    choices: [PChoice(id: 0, text: "Head home")])
+            }
+            return
+        }
+        c.visa = v
+        if v.left <= 1 && !v.asked && s.pending == nil {
+            c.visa!.asked = true
+            let fee = citizenFee()
+            s.pending = Pending(kind: "visa", id: "citizen", title: "Your Visa Is Almost Up", cat: "Immigration",
+                text: "Your \(nm) for \(c.country) ends in about a year. Apply for citizenship (\(Fmt.money(fee)), about \(jsRound(citizenOdds() * 100))% chance) or you'll be deported back to \(v.home).",
+                choices: [PChoice(id: 0, text: "Apply for citizenship · \(Fmt.money(fee))", ok: c.money >= fee), PChoice(id: 1, text: "Let it expire")])
+        }
+    }
+    func resolveVisa(_ p: Pending, _ i: Int) {
+        guard p.id != "deported", let v = c.visa else { return }
+        if i == 1 { write("You decided to let your visa expire and go back to \(v.home)."); return }
+        let fee = citizenFee()
+        if c.money < fee { write("You couldn't afford the citizenship fee."); return }
+        c.money -= fee
+        if ch(citizenOdds()) {
+            var z = citizens; if !z.contains(c.country) { z.append(c.country) }
+            c.cit = z; c.visa = nil; add("mood", 10); glow(3)
+            let other = z.filter { $0 != c.country }.joined(separator: " and ")
+            write("You became a citizen of \(c.country)! You keep your \(other.isEmpty ? "other" : other) citizenship too (dual citizenship).")
+        } else {
+            add("mood", -5)
+            write("Your citizenship application was denied. Your visa still ends in \(v.left) year\(v.left == 1 ? "" : "s").")
+        }
+    }
+}
+
+// MARK: Fixed event money
+extension Game {
+    /// Scale a fixed event amount by the average of the local price and wage levels.
+    func evm(_ v: Int) -> Int {
+        let f = (Pr.col + Pr.inc) / 2
+        if v == 0 || f == 1 { return v }
+        let a = abs(v), u = a < 20 ? 1 : a < 100 ? 5 : a < 1000 ? 10 : a < 10000 ? 50 : 100
+        return max(1, jsRound(Double(a) * f / Double(u)) * u) * (v < 0 ? -1 : 1)
+    }
+    func evt(_ s: String) -> String {
+        var out = "", rest = Substring(s)
+        while let r = rest.range(of: #"\$\d[\d,]*"#, options: .regularExpression) {
+            out += rest[rest.startIndex..<r.lowerBound]
+            out += Fmt.money(evm(Int(rest[r].dropFirst().replacingOccurrences(of: ",", with: "")) ?? 0)); rest = rest[r.upperBound...]
+        }
+        return out + rest
     }
 }

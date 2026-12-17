@@ -139,7 +139,7 @@ extension Game {
         if fx["stress"].int != 0 { add("stress", fx["stress"].int) }
         if fx["fit"].int != 0 { add("fitness", fx["fit"].int) }
         if fx["karma"].int != 0 { add("karma", fx["karma"].int) }
-        c.money += fx["money"].int
+        c.money += evm(fx["money"].int)
         c.record += fx["record"].int
         if fx["cond"].int != 0, let r = ref { setProp(r) { if let cd = $0.cond { $0.cond = max(5, min(100, cd + fx["cond"].int)) } } }
     }
@@ -169,7 +169,7 @@ extension Game {
         let fx = worked ? x["fx"] : (x["failFx"].isNull ? x["fx"] : x["failFx"])
         let before = c
         applyFx(fx, ref)
-        write(worked ? x["r"].string : (x["failR"].isNull ? x["r"].string : x["failR"].string), diff(before, c))
+        write(evt(worked ? x["r"].string : (x["failR"].isNull ? x["r"].string : x["failR"].string)), diff(before, c))
     }
 
     public func giftProp(_ ref: String, _ pid: String) -> Result {

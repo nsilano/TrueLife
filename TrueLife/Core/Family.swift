@@ -48,10 +48,10 @@ extension Game {
         if !E["c"].array.isEmpty {
             guard i < E["c"].array.count else { return }
             let x = E["c"].array[i], fx = x["fx"]
-            money = fx["money"].intOpt ?? 0; mood = fx["mood"].intOpt ?? 0; karma = fx["karma"].intOpt ?? 0; close = fx["close"].intOpt ?? 0
+            money = evm(fx["money"].intOpt ?? 0); mood = fx["mood"].intOpt ?? 0; karma = fx["karma"].intOpt ?? 0; close = fx["close"].intOpt ?? 0
             text = x["r"].string
         } else if E["ill"].intOpt != nil {
-            let cost = E["cost"].array, m = ri(cost[0].int, cost[1].int)
+            let cost = E["cost"].array, m = evm(ri(cost[0].int, cost[1].int))
             money = -m; mood = -2; close = 2
             text = "\(k.first) recovered after a visit to the doctor. It cost \(Fmt.money(m))."
         } else { mood = E["mood"].intOpt ?? 0; close = E["close"].intOpt ?? 0; text = "You couldn't have been prouder." }

@@ -4,6 +4,17 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Pets: six places to get one, listings, and a Pets section in Relationships (web + Swift)
 
+### Added (visas and dual citizenship)
+- **Work and student visas** (web + Swift). Emigrating now asks *how* you want to go: a permanent move (full fee, gives citizenship), a **work visa** (3 years, about 40% of the fee, needs a job or degree, any country with a decent wage level) or a **student visa** (4 years, about 30% of the fee, only in university countries such as the US, UK, Germany, Japan, Canada and Australia). Fees, requirements and approval odds follow the destination.
+- **Visa clock**: your visa counts down each year. A year before it ends a prompt asks whether to apply for citizenship (a fee and odds shown: better with a degree, a job and money, poor with a criminal record) or let it expire. If it runs out and you never became a citizen you are **deported** back to your original country and city, lose your job and home, and get a "Deported" prompt.
+- **Dual citizenship**: you keep your birth citizenship when you move or naturalise. Citizens of a country can move there any time, free, with no visa or approval. A "Citizenship" row (and a "Visa" row with years left) shows in the Me screen's "Living in" card.
+- `COUNTRY_INFO` gains a `uni` flag (re-exported to `world.json`).
+- Tests: web `visa.js`, Swift `testVisasAndDualCitizenship`.
+
+### Fixed (country follow-ups)
+- Fixed event money (house parties, kids' events and doctor visits, tenant events) now scales with the country's price and wage levels, and `$` amounts in party results are localized.
+- Swift: existing emigration test now uses a country you aren't already a citizen of.
+
 ### Added (country economy, laws and currency)
 - **Every country now plays differently** (web + Swift). A new `COUNTRY_INFO` table covers all 26 countries with approximate real-world figures: currency and exchange rate, wage level, cost of living, income-tax brackets, payroll/social contributions, property tax, state pension (age + amount), unemployment benefit, health insurance premium, out-of-pocket healthcare, tuition, and prison sentence severity.
 - **Currency display**: money shows in the local currency (¥, £, ₦, kr, R$, AED…). The engine keeps base units and converts for display.

@@ -420,21 +420,29 @@ extension Game {
         return R("You packed up and moved to \(city). Your friends back home will miss you.\(jl)")
     }
     /// Everything that has to be true before you may emigrate, in display order.
-    public func emigrateReqs(_ dest: String? = nil) -> [(String, Bool)] {
-        let D = countryInfo(dest ?? ""), visa = D["visa"].int
+    public func emigrateReqs(_ dest: String? = nil, _ kind: String = "perm") -> [(String, Bool)] {
+        let d = dest ?? "", D = countryInfo(d), fee = visaFee(d, kind)
+        let free: [(String, Bool)] = [("No home or property to sell first", homeKind != "own" && c.props.isEmpty), ("No outstanding loans", loanTotal == 0)]
+        if citizens.contains(d) { return [("Not on the run or in prison", !c.fugitive && c.prison == nil)] + free }
         var L: [(String, Bool)] = [("Age 18 or older", c.age >= 18), ("Clean criminal record", !(c.record > 0)), ("Not on the run or in prison", !c.fugitive && c.prison == nil),
-                                   ("\(Fmt.money(visa)) for visas, flights and shipping", c.money >= visa)]
-        if D["skilled"].bool { L.append(("A degree or a job (they only take skilled workers)", !c.ed.degrees.isEmpty || c.job != nil)) }
-        return L + [("No home or property to sell first", homeKind != "own" && c.props.isEmpty), ("No outstanding loans", loanTotal == 0)]
+                                   ("\(Fmt.money(fee)) for visas, flights and shipping", c.money >= fee)]
+        let deg = !c.ed.degrees.isEmpty
+        if kind == "work" { L.append(("A job offer: you need a job or a degree", deg || c.job != nil)) }
+        else if kind == "perm" && D["skilled"].bool { L.append(("A degree or a job (they only take skilled workers)", deg || c.job != nil)) }
+        return L + free
     }
-    public func visaFee(_ dest: String) -> Int { countryInfo(dest)["visa"].int }
-    func emigrate(_ country: String) -> Result {
-        let cs = T("COUNTRIES"), fee = visaFee(country)
+    func emigrate(_ country: String, _ kind0: String = "perm") -> Result {
+        let cs = T("COUNTRIES")
         if !cs.has(country) { return NO("Pick a country.") }
         if country == c.country { return NO("You already live there.") }
-        if let bad = emigrateReqs(country).first(where: { !$0.1 }) { return NO("You can't emigrate yet. Requirement: \(bad.0.lowercased()).") }
+        let cz = citizens.contains(country)
+        let kind = cz ? "perm" : (visaKinds(country).contains(kind0) ? kind0 : "perm")
+        let fee = cz ? 0 : visaFee(country, kind)
+        if let bad = emigrateReqs(country, kind).first(where: { !$0.1 }) { return NO("You can't emigrate yet. Requirement: \(bad.0.lowercased()).") }
         let edu = c.ed.degrees.isEmpty ? 0.0 : 0.12, jb = c.job != nil ? 0.08 : 0.0
-        if ch(0.3 - edu - jb - min(0.1, Double(netWorth) / 1e7)) { return NO("Immigration officials reviewed your application and politely declined it.") }
+        if !cz && ch((kind == "perm" ? 0.3 : 0.15) - edu - jb - min(0.1, Double(netWorth) / 1e7)) { return NO("Immigration officials reviewed your \(kind == "perm" ? "application" : "visa application") and politely declined it.") }
+        let oldC = c.country, oldCity = c.city, prev = c.visa
+        var z = citizens
         return act(0) {
             c.money -= fee; let city = pickS(cs[country].strings); c.country = country; c.city = city
             let jl = leaveJobForMove()
@@ -442,7 +450,19 @@ extension Game {
             for i in c.people.indices where c.people[i].alive && (c.people[i].rel == "mother" || c.people[i].rel == "father") { c.people[i].close = clamp(c.people[i].close - 10) }
             if let k = c.people.firstIndex(where: { $0.alive && $0.rel == "partner" }) { c.people[k].close = clamp(c.people[k].close - 25) }
             c.home = Home.simple("studio"); add("mood", ri(-4, 8)); add("stress", 8); glow(3)
-            return R("You emigrated to \(country) and settled in \(city).\(jl)", modal: Modal(kicker: "New country", title: "Fresh start!", body: "You packed your life into a few suitcases and moved to \(city), \(country).\n\nVisas, flights and shipping cost $15,000. Old friendships will fade.\(jl)", tone: "yes", bars: [], money: -fee))
+            var note = ""
+            if cz { c.visa = nil; note = "\n\nYou're a citizen of \(country), so there was no visa and no fee." }
+            else if kind == "perm" {
+                if !z.contains(country) { z.append(country) }
+                c.cit = z; c.visa = nil
+                note = "\n\nYou are now a citizen of \(country)\(z.count > 1 ? " and keep your other citizenship" : "")."
+            } else {
+                let y = Game.visaYears(kind)
+                c.cit = z
+                c.visa = Visa(kind: kind, dest: country, home: prev?.home ?? oldC, homeCity: prev?.homeCity ?? oldCity, left: y, total: y)
+                note = "\n\nYour \(Game.visaName(kind).lowercased()) lasts \(y) years. Near the end you can apply for citizenship, or you'll be sent home."
+            }
+            return R("You moved to \(country) and settled in \(city).\(jl)", modal: Modal(kicker: kind == "perm" || cz ? "New country" : Game.visaName(kind), title: "Fresh start!", body: "You packed your life into a few suitcases and moved to \(city), \(country).\(fee > 0 ? "\n\nVisas, flights and shipping cost \(Fmt.money(fee))." : "") Old friendships will fade.\(jl)\(note)", tone: "yes", bars: [], money: -fee))
         }
     }
 

@@ -12,6 +12,7 @@ extension Game {
         if c.prison == nil { ySchool(); yWork() }
         yHabits(); yDisease(); yConditions(); yMoney(); ySocial(); yHome()
         yStats()
+        yVisa()
         drivePrompt()
         if c.prison == nil || ch(0.5) { rollEvents() }
         rollTenantEvent(); rollKidEvent()

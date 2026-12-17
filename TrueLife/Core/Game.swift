@@ -309,7 +309,7 @@ public final class Game {
         let r = rnd(); c.orient = r < 0.86 ? "straight" : r < 0.93 ? "gay" : "bi"
         let countries = T("COUNTRIES")
         let cn = (country != nil && countries.has(country!)) ? country! : pickS(countries.keys)
-        c.country = cn
+        c.country = cn; c.cit = [cn]
         nameKey = cn
         c.last = clean(last) ?? lname(cn)
         c.first = clean(first) ?? fname(c.g, cn)

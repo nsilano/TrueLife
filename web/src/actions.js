@@ -180,9 +180,48 @@ function moveCity(city){const c=C();if(c.prison)return R("Not from in here.",fal
  if(homeInfo().kind==="parents")c.home={type:"studio",value:0,mortgage:0,pay:0};
  const j=leaveJobForMove();glow(3);return R(`You packed up and moved to ${city}. Your friends back home will miss you.${j}`)}
 // Everything that has to be true before you may emigrate. Returns [[label, ok]] in display order.
-function emigrateReqs(dest){const c=C(),home=homeInfo(),D=COUNTRY_INFO[dest]||{visa:15000,skilled:false},L=[["Age 18 or older",c.age>=18],["Clean criminal record",!(c.record>0)],["Not on the run or in prison",!c.fugitive&&!c.prison],[`${money(D.visa)} for visas, flights and shipping`,c.money>=D.visa]];
- if(D.skilled)L.push(["A degree or a job (they only take skilled workers)",!!(c.ed.degrees&&c.ed.degrees.length)||!!c.job]);
+const VISA_NAME={perm:"Permanent move",work:"Work visa",student:"Student visa"},VISA_YEARS={work:3,student:4};
+function citizens(){const c=C();return c.cit||(c.cit=[c.country])}
+function visaKinds(dest){const D=COUNTRY_INFO[dest]||{},k=["perm"];if(D.inc>=.5)k.push("work");if(D.uni)k.push("student");return k}
+function visaFee(dest,kind){const D=COUNTRY_INFO[dest]||{visa:15000};return kind==="work"?Math.round(D.visa*.4):kind==="student"?Math.round(D.visa*.3):D.visa}
+function emigrateReqs(dest,kind){kind=kind||"perm";const c=C(),home=homeInfo(),D=COUNTRY_INFO[dest]||{visa:15000,skilled:false},fee=visaFee(dest,kind);
+ if(citizens().includes(dest))return[["Not on the run or in prison",!c.fugitive&&!c.prison],["No home or property to sell first",home.kind!=="own"&&!(c.props||[]).length],["No outstanding loans",!loanTotal()]];
+ const L=[["Age 18 or older",c.age>=18],["Clean criminal record",!(c.record>0)],["Not on the run or in prison",!c.fugitive&&!c.prison],[`${money(fee)} for visas, flights and shipping`,c.money>=fee]];
+ const deg=!!(c.ed.degrees&&c.ed.degrees.length);
+ if(kind==="work")L.push(["A job offer: you need a job or a degree",deg||!!c.job]);
+ else if(kind==="perm"&&D.skilled)L.push(["A degree or a job (they only take skilled workers)",deg||!!c.job]);
  return L.concat([["No home or property to sell first",home.kind!=="own"&&!(c.props||[]).length],["No outstanding loans",!loanTotal()]])}
+function emigrate(country,kind){const c=C();if(!COUNTRIES[country])return R("Pick a country.",false);if(country===c.country)return R("You already live there.",false);
+ const cz=citizens().includes(country);kind=cz?"perm":(visaKinds(country).includes(kind)?kind:"perm");const fee=cz?0:visaFee(country,kind);
+ const bad=emigrateReqs(country,kind).find(r=>!r[1]);if(bad)return R(`You can't emigrate yet. Requirement: ${bad[0].toLowerCase()}.`,false);
+ const edu=c.ed.degrees&&c.ed.degrees.length?.12:0,job=c.job?.08:0;
+ if(!cz&&ch((kind==="perm"?.3:.15)-edu-job-Math.min(.1,netWorth()/1e7)))return R(`Immigration officials reviewed your ${kind==="perm"?"application":"visa application"} and politely declined it.`,false);
+ const oldC=c.country,oldCity=c.city,prev=c.visa;
+ return act(0,()=>{c.money-=fee;const city=pick(COUNTRIES[country]);c.country=country;c.city=city;const j=leaveJobForMove();for(const p of ppl("friend"))p.close=clamp(p.close-30);for(const p of parents())p.close=clamp(p.close-10);
+  const dp=ppl("partner")[0];if(dp)dp.close=clamp(dp.close-25);
+  c.home={type:"studio",value:0,mortgage:0,pay:0};add("mood",ri(-4,8));add("stress",8);glow(3);
+  let note="";
+  if(cz){c.visa=null;note=`\n\nYou're a citizen of ${country}, so there was no visa and no fee.`}
+  else if(kind==="perm"){if(!c.cit.includes(country))c.cit.push(country);c.visa=null;note=`\n\nYou are now a citizen of ${country}${c.cit.length>1?" and keep your other citizenship":""}.`}
+  else{const y=VISA_YEARS[kind];c.visa={kind,dest:country,home:prev?prev.home:oldC,homeCity:prev?prev.homeCity:oldCity,left:y,total:y,asked:false};note=`\n\nYour ${VISA_NAME[kind].toLowerCase()} lasts ${y} years. Near the end you can apply for citizenship, or you'll be sent home.`}
+  return R(`You moved to ${country} and settled in ${city}.${j}`,true,{kicker:kind==="perm"||cz?"New country":VISA_NAME[kind],title:"Fresh start!",tone:"yes",body:`You packed your life into a few suitcases and moved to ${city}, ${country}.${fee?`\n\nVisas, flights and shipping cost ${money(fee)}.`:""} Old friendships will fade.${j}${note}`,bars:[],money:-fee})})}
+function citizenFee(){return Math.round((COUNTRY_INFO[C().country].visa||5000)*.5)}
+function citizenOdds(){const c=C();if(c.record>0)return .1;return Math.min(.95,.5+(c.ed.degrees&&c.ed.degrees.length?.15:0)+(c.job?.15:0)+Math.min(.1,netWorth()/1e7))}
+/** Yearly visa clock. Warns one year before the end, deports at the end. */
+function yVisa(){const c=C(),v=c.visa;if(!v||!c.alive)return;
+ if(citizens().includes(c.country)){c.visa=null;return}
+ v.left--;
+ if(v.left<=0){const from=c.country;c.country=v.home;c.city=v.homeCity;const j=c.job?leaveJobForMove():"";c.home={type:"studio",value:0,mortgage:0,pay:0};c.visa=null;add("mood",-8);add("stress",12);
+  write(`Your ${VISA_NAME[v.kind].toLowerCase()} for ${from} ran out and you were sent back to ${c.city}, ${c.country}.${j}`);
+  if(!S.pending)S.pending={kind:"visa",id:"deported",title:"Deported",cat:"Immigration",text:`Your ${VISA_NAME[v.kind].toLowerCase()} for ${from} has expired and you didn't become a citizen. You were sent back to ${c.city}, ${c.country}.${j}`,choices:[{i:0,text:"Head home",ok:true}]};return}
+ if(v.left<=1&&!v.asked&&!S.pending){v.asked=true;const fee=citizenFee();
+  S.pending={kind:"visa",id:"citizen",title:"Your Visa Is Almost Up",cat:"Immigration",text:`Your ${VISA_NAME[v.kind].toLowerCase()} for ${c.country} ends in about a year. Apply for citizenship (${money(fee)}, about ${Math.round(citizenOdds()*100)}% chance) or you'll be deported back to ${v.home}.`,choices:[{i:0,text:`Apply for citizenship · ${money(fee)}`,ok:c.money>=fee},{i:1,text:"Let it expire",ok:true}]}}}
+function resolveVisa(p,i){const c=C(),v=c.visa;if(p.id==="deported")return;if(!v)return;
+ if(i===1){write(`You decided to let your visa expire and go back to ${v.home}.`);return}
+ const fee=citizenFee();if(c.money<fee){write("You couldn't afford the citizenship fee.");return}
+ c.money-=fee;
+ if(ch(citizenOdds())){if(!c.cit.includes(c.country))c.cit.push(c.country);c.visa=null;add("mood",10);glow(3);write(`You became a citizen of ${c.country}! You keep your ${c.cit.filter(x=>x!==c.country).join(" and ")||"other"} citizenship too (dual citizenship).`)}
+ else{add("mood",-5);write(`Your citizenship application was denied. Your visa still ends in ${v.left} year${v.left===1?"":"s"}.`)}}
 
 // ----- Crime & justice -----
 function crime(id){const c=C(),K=CRIMES.find(x=>x.id===id);if(!K)return R("Pick a crime.",false);if(c.age<K.minAge)return R("You're too young for that.",false);if(K.needJob&&!c.job)return R("You need a job to steal from.",false);
@@ -443,11 +482,3 @@ function applyAnything(res,action){const c=C(),before=clone(c);
  if(res.death&&c.age>0&&ch(.85))die(String(res.death).slice(0,60).toLowerCase());
  return{m:text+extra,ok:true,logged:true}}
 
-function emigrate(country){const c=C();if(!COUNTRIES[country])return R("Pick a country.",false);const fee=COUNTRY_INFO[country].visa;if(country===c.country)return R("You already live there.",false);
- const bad=emigrateReqs(country).find(r=>!r[1]);if(bad)return R(`You can't emigrate yet. Requirement: ${bad[0].toLowerCase()}.`,false);
- const edu=c.ed.degrees&&c.ed.degrees.length?.12:0,job=c.job?.08:0;
- if(ch(.3-edu-job-Math.min(.1,netWorth()/1e7)))return R("Immigration officials reviewed your application and politely declined it.",false);
- return act(0,()=>{c.money-=fee;const city=pick(COUNTRIES[country]);c.country=country;c.city=city;const j=leaveJobForMove();for(const p of ppl("friend"))p.close=clamp(p.close-30);for(const p of parents())p.close=clamp(p.close-10);
-  const dp=ppl("partner")[0];if(dp)dp.close=clamp(dp.close-25);
-  c.home={type:"studio",value:0,mortgage:0,pay:0};add("mood",ri(-4,8));add("stress",8);glow(3);
-  return R(`You emigrated to ${country} and settled in ${city}.${j}`,true,{kicker:"New country",title:"Fresh start!",tone:"yes",body:`You packed your life into a few suitcases and moved to ${city}, ${country}.\n\nVisas, flights and shipping cost ${money(fee)}. Old friendships will fade.${j}`,bars:[],money:-fee})})}

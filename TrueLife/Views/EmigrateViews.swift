@@ -4,11 +4,17 @@ import SwiftUI
 struct EmigratePopup: View {
     @Environment(GameStore.self) private var store
     @State private var country = ""
+    @State private var kind = "perm"
 
     var body: some View {
         let g = store.game
         let list = g.T("COUNTRIES").keys.filter { $0 != g.c.country }
-        let rq = g.emigrateReqs(country.isEmpty ? list.first : country), ok = rq.allSatisfy { $0.1 }
+        let dst = country.isEmpty ? (list.first ?? "") : country
+        let cz = g.citizens.contains(dst)
+        let kinds = cz ? ["perm"] : g.visaKinds(dst)
+        let kd = kinds.contains(kind) ? kind : "perm"
+        let names = ["perm": "Immigrate permanently (citizenship)", "work": "Work visa · 3 years", "student": "Student visa · 4 years"]
+        let rq = g.emigrateReqs(dst, kd), ok = rq.allSatisfy { $0.1 }
         PopupBox(banner: "Travel", title: "Emigrate", icon: "globe") {
             VStack(spacing: 12) {
                 Text("Immigration only approves people who meet every requirement below. Even then, approval is not guaranteed.")
@@ -20,17 +26,23 @@ struct EmigratePopup: View {
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 Text("Pick your country").font(Theme.font(14, .bold)).foregroundStyle(Theme.blue).frame(maxWidth: .infinity, alignment: .leading)
                 Dropdown(selection: $country, options: list.map { ($0, $0) }, boxed: true)
-                BlueButton(text: "Apply · \(Fmt.money(g.visaFee(country.isEmpty ? (list.first ?? "") : country)))", enabled: ok) { go() }
+                if cz {
+                    Text("You're already a citizen there.").font(Theme.font(13)).foregroundStyle(Theme.muted)
+                } else {
+                    Text("How do you want to go?").font(Theme.font(14, .bold)).foregroundStyle(Theme.blue).frame(maxWidth: .infinity, alignment: .leading)
+                    Dropdown(selection: $kind, options: kinds.map { ($0, names[$0] ?? $0) }, boxed: true)
+                }
+                BlueButton(text: cz ? "Move there · free" : "Apply · \(Fmt.money(g.visaFee(dst, kd)))", enabled: ok) { go(kd) }
             }.padding(.horizontal, 22)
         }
         .environment(\.popupClose, { store.emigrateOpen = false })
         .onAppear { if country.isEmpty { country = list.first ?? "" } }
     }
 
-    private func go() {
+    private func go(_ kd: String) {
         let k = country
         store.emigrateOpen = false
-        store.run { store.game.emigrate(k) }
+        store.run { store.game.emigrate(k, kd) }
     }
 }
 

@@ -299,7 +299,7 @@ extension Game {
         if let v = fx["cond"].intOpt, let cd = c.props[i].cond { c.props[i].cond = max(5, min(100, cd + v)) }
         if let v = fx["value"].doubleOpt { c.props[i].value = jsRound(Double(c.props[i].value) * (1 + v / 100)) }
         if let v = fx["mr"].doubleOpt { c.money += jsRound(v * Double(c.props[i].tn!.rent)) }
-        if let v = fx["money"].intOpt { c.money += v }
+        if let v = fx["money"].intOpt { c.money += evm(v) }
         for k in ["mood", "karma", "stress"] { if let v = fx[k].intOpt { add(k, v) } }
         if let v = fx["rentPct"].doubleOpt { c.props[i].tn!.rent = max(10, jsRound(Double(c.props[i].tn!.rent) * (1 + v / 100))) }
         if let v = fx["term"].intOpt { c.props[i].tn!.term = max(1, c.props[i].tn!.term + v) }

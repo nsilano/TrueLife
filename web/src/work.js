@@ -191,14 +191,14 @@ function useAmen(ref,id){const c=C(),p=propOf(ref),a=AMEN.find(x=>x.id===id);if(
  p.used=p.used||{};if(p.used[id]===c.age)return R("You've already enjoyed that this year.",false);
  return act(5,()=>{p.used[id]=c.age;applyFx(a.use);return R(a.say)})}
 function applyFx(fx,p){if(!fx)return;for(const k of["mood","health","smarts","charm"])if(fx[k])add(k,fx[k]);if(fx.stress)add("stress",fx.stress);if(fx.fit)add("fitness",fx.fit);if(fx.karma)add("karma",fx.karma);
- if(fx.money)C().money+=fx.money;if(fx.record)C().record+=fx.record;if(fx.cond&&p&&p.cond!=null)p.cond=Math.max(5,Math.min(100,p.cond+fx.cond))}
+ if(fx.money)C().money+=evm(fx.money);if(fx.record)C().record+=fx.record;if(fx.cond&&p&&p.cond!=null)p.cond=Math.max(5,Math.min(100,p.cond+fx.cond))}
 function throwParty(ref){const c=C(),p=propOf(ref);if(!p)return R("You don't own that.",false);const cost=partyCost(p);
  if(p.partyYr===c.age)return R("You already threw a party here this year.",false);if(c.money<cost)return R(`A party would cost ${money(cost)}.`,false);
  return act(0,()=>{c.money-=cost;p.partyYr=c.age;const g=ri(GUEST_SIZE[0],GUEST_SIZE[1]),E=pick(PARTY);add("mood",ri(5,10));add("stress",-4);add("charm",1);
   S.pending={kind:"party",id:"party",title:"House Party",cat:"Property",ref,eid:PARTY.indexOf(E),text:`${g} guests came to the party at your ${propWord(p)}.\n\n${E.t}`,
    choices:E.c.map((x,i)=>({i,text:x.t,ok:true}))};return R(`You threw a house party at your ${propWord(p)}.`)})}
 function resolveParty(pd,i){const c=C(),p=propOf(pd.ref),x=PARTY[pd.eid].c[i];if(!x)return;const worked=ch(x.chance??1),fx=worked?x.fx:(x.failFx||x.fx);
- const before=clone(c);applyFx(fx,p);write(worked?x.r:(x.failR||x.r),diff(before,C()))}
+ const before=clone(c);applyFx(fx,p);write(evt(worked?x.r:(x.failR||x.r)),diff(before,C()))}
 function giftProp(ref,pid){const c=C(),p=propOf(ref),q=person(pid);if(!p)return R("You don't own that.",false);if(!q||!q.alive||q.rel==="pet"||q.age<18)return R("Pick an adult.",false);
  const w=propWord(p);return act(0,()=>{if(ref==="home")c.home={type:canGoHome()?"parents":"studio",value:0,mortgage:0,pay:0};else c.props.splice(+ref,1);
   closer(pid,ri(25,40));add("mood",6);add("karma",3);return R(`You gave your ${w} to ${q.first}. ${q.g==="male"?"He":"She"} was speechless.${ref==="home"?" You moved into a rental for now.":""}`)})}
@@ -425,7 +425,7 @@ function applyTenFx(fx,p,t,pd){const c=C();if(!fx)return;
  if(fx.owed&&pd&&pd.owed)c.money+=Math.round(pd.owed*fx.owed);
  if(fx.sat)t.sat=clamp(t.sat+fx.sat);if(fx.close)t.close=clamp(t.close+fx.close);
  if(fx.cond&&p.cond!=null)p.cond=Math.max(5,Math.min(100,p.cond+fx.cond));if(fx.value)p.value=Math.round(p.value*(1+fx.value/100));
- if(fx.mr)c.money+=Math.round(fx.mr*t.rent);if(fx.money)c.money+=fx.money;
+ if(fx.mr)c.money+=Math.round(fx.mr*t.rent);if(fx.money)c.money+=evm(fx.money);
  for(const k of["mood","karma","stress"])if(fx[k])add(k,fx[k]);
  if(fx.rentPct)t.rent=Math.max(10,Math.round(t.rent*(1+fx.rentPct/100)));if(fx.term)t.term=Math.max(1,t.term+fx.term)}
 function landlordProps(){const c=C();(c.props||[]).forEach(ensureTenant);return(c.props||[]).map((p,i)=>[p,i]).filter(([p])=>p.tn)}
@@ -491,9 +491,9 @@ function rollKidEvent(){const c=C();if(S.pending||c.prison||!c.alive||!ch(.4))re
   text:fill(E.t),who:{name:pname(k),rel:relLabel(k)},tone:E.ill||E.good?"yes":"",choices:E.c?E.c.map((x,i)=>({i,text:fill(x.t),ok:true})):[{i:0,text:"OK",ok:true}]}}
 function resolveKid(pd,i){const c=C(),k=person(pd.cid),E=KID_EVENTS[pd.eid];if(!k||!E)return;const fill=s=>s.replace(/\{n\}/g,k.first).replace(/\{rel\}/g,relLabel(k).toLowerCase());
  let fx,r;if(E.c){const x=E.c[i];if(!x)return;fx=x.fx;r=x.r}
- else if(E.ill){const m=ri(E.cost[0],E.cost[1]);fx={money:-m,mood:-2,close:2};r=`${k.first} recovered after a visit to the doctor. It cost ${money(m)}.`}
+ else if(E.ill){const m=evm(ri(E.cost[0],E.cost[1]));fx={money:-m,mood:-2,close:2};r=`${k.first} recovered after a visit to the doctor. It cost ${money(m)}.`}
  else{fx={mood:E.mood,close:E.close};r="You couldn't have been prouder."}
- const before=clone(c);if(fx.money)c.money+=fx.money;for(const q of["mood","karma"])if(fx[q])add(q,fx[q]);if(fx.close)closer(k.id,fx.close);
+ const before=clone(c);if(fx.money)c.money+=evm(fx.money);for(const q of["mood","karma"])if(fx[q])add(q,fx[q]);if(fx.close)closer(k.id,fx.close);
  write(fill(r),diff(before,c))}
 function resolveTenant(pd,i){const c=C(),p=propOf(pd.ref),E=TEN_EVENTS[pd.eid],x=E&&E.c[i];if(!p||!p.tn||!x)return;const t=p.tn,fill=s=>s.replace(/\{n\}/g,t.first).replace(/\{a\}/g,p.addr);
  const worked=ch(x.chance??1),fx=worked?x.fx:(x.failFx||x.fx),before=clone(c);applyTenFx(fx,p,t,pd);

@@ -27,6 +27,9 @@ const CI=()=>COUNTRY_INFO[(typeof S!=="undefined"&&S&&S.c&&S.c.country)||"United
 const px=v=>Math.round(v*CI().col),gx=v=>Math.round(v*Math.sqrt(CI().col)),hx=v=>Math.round(v*CI().hc*CI().col);
 const C=()=>{const c=S.c;if(c&&c.country!==APPLIED)applyCountry();return c};
 // Rescales the price/wage tables for the country the character lives in (always from the untouched base copy).
+/** Scale a fixed event money amount by the average of the local price and wage levels. */
+function evm(v){const I=CI(),f=(I.col+I.inc)/2;if(!v||f===1)return v;const a=Math.abs(v),u=a<20?1:a<100?5:a<1000?10:a<10000?50:100;return Math.max(1,Math.round(a*f/u)*u)*Math.sign(v)}
+function evt(s){return s.replace(/\$(\d[\d,]*)/g,(m,n)=>money(evm(+n.replace(/,/g,""))))}
 function applyCountry(){const c=S&&S.c;if(!c)return;const I=CI(),k=c.country||"United States";
  if(!BASE0)BASE0=JSON.parse(JSON.stringify({HOMES,HOME_STD,HOME_LUX,CAR_LOW,CARS,BIKES,INSTR,SHOP,ACCS,SALON,SURGERIES,DIETS,DRINK,PETS,PET_COST_RANGE,TRIPS,GIGS,PROGRAMS,JOBS:typeof JOBS!=="undefined"?JOBS.map(j=>j.salary):[]}));
  const B=BASE0,col=I.col,g=Math.sqrt(col),r=(v,n)=>v<=0?0:Math.max(n,Math.round(v/n)*n);
@@ -142,7 +145,7 @@ const newYear=()=>({applied:[],asked:[],baby:false,dating:0,list:null,rested:fal
 const DEFAULT_FAV=["s:licenses","g:mindbody","g:pets","g:salon","g:vacation"];
 function freshState(){return{v:2,fav:DEFAULT_FAV.slice(),rng:(Math.random()*4294967296)|0,nid:1,log:[],pending:null,seen:{},lastAge:{},friendsMade:0,jobsHeld:0,peak:0,peakNet:0,yearsInPrison:0}}
 function blankCharacter(){return{first:"",last:"",g:"male",city:"",born:"",age:0,st:{health:90,mood:70,smarts:50,charm:50,energy:100},money:0,
- ed:{stage:"none",grades:65,diploma:false,degree:null,major:null,year:0,dropped:false,degrees:[],program:null,school:null,years:4},job:null,retired:false,pension:0,people:[],conds:[],record:0,caught:0,alive:true,cause:null,yr:newYear(),
+ ed:{stage:"none",grades:65,diploma:false,degree:null,major:null,year:0,dropped:false,degrees:[],program:null,school:null,years:4},job:null,retired:false,pension:0,people:[],conds:[],cit:null,visa:null,record:0,caught:0,alive:true,cause:null,yr:newYear(),
  orient:"straight",fight:{w:0,l:0,rank:0,skill:0,earn:0},social:{followers:0,posts:0},country:"United States",props:[],garage:[],cars:[],iq:50,looks:50,learn:0,fit:55,stress:20,karma:50,wealth:"middle",surgery:0,calm:0,glow:0,
  habits:{diet:"normal",exercise:"none",sleep:"normal",smoke:false,drink:"none"},addict:{nicotine:0,alcohol:0,gambling:0},smokeYears:0,heavyYears:0,
  home:{type:"parents",value:0,mortgage:0,pay:0},car:null,license:false,invest:0,skills:{music:0,art:0,coding:0,cooking:0,sports:0,writing:0},
@@ -153,7 +156,7 @@ function newLife(first,last,gender,opts){opts=opts||{};
  const clean=s=>(s||"").trim().slice(0,20)||null;
  const c=S.c=blankCharacter();
  c.g=gender||(ch(.5)?"male":"female");c.orient=(()=>{const r=rnd();return r<.86?"straight":r<.93?"gay":"bi"})();
- c.country=COUNTRIES[opts.country]?opts.country:pick(Object.keys(COUNTRIES));NK=c.country;c.last=clean(last)||lname(c.country);c.first=clean(first)||fname(c.g,c.country);c.city=c.born=(COUNTRIES[c.country].includes(opts.city)?opts.city:pick(COUNTRIES[c.country]));
+ c.country=COUNTRIES[opts.country]?opts.country:pick(Object.keys(COUNTRIES));NK=c.country;c.cit=[c.country];c.last=clean(last)||lname(c.country);c.first=clean(first)||fname(c.g,c.country);c.city=c.born=(COUNTRIES[c.country].includes(opts.city)?opts.city:pick(COUNTRIES[c.country]));
  c.iq=ri(20,85);c.looks=ri(20,90);c.wealth=["poor","middle","rich"].includes(opts.wealth)?opts.wealth:wpick(["poor","middle","rich"],w=>({poor:30,middle:55,rich:15})[w]);
  c.st={health:ri(75,100),mood:ri(60,90),smarts:c.iq,charm:c.looks,energy:100};
  if(ch(.04)){c.conds.push("asthma")}
@@ -315,6 +318,7 @@ function ageUp(){const c=C();if(!c.alive||S.pending)return;
  if(!c.prison){ySchool();yWork()}
  yHabits();yDisease();yConditions();yMoney();ySocial();yHome();
  yStats();
+ yVisa();
  drivePrompt();
  if(!c.prison||ch(.5))rollEvents();
  rollTenantEvent();rollKidEvent();
@@ -459,7 +463,7 @@ function taxOn(x){const I=CI(),n=Math.max(0,x)/I.inc;let t=0,prev=0;for(const[ca
 function countryFacts(){const c=C(),I=CI(),top=I.tax.filter(b=>b[1]>0).slice(-1)[0],lowest=I.tax[0][1];
  const hc=I.hc<=.2?"Public, nearly free":I.hc<=.45?"Mostly public":I.hc<=.7?"Mixed, you pay a share":"Mostly out of pocket";
  const gam=(c.city==="Hong Kong"?18:I.gamble),lot=(c.city==="Hong Kong"?18:I.lotto);
- return[["Currency",I.sym+" · "+(CODES[c.country]||"")],["Income tax",top?`${Math.round((lowest>0?lowest:top[1]*0)*100)}–${Math.round(top[1]*100)}%`.replace(/^0–/,"up to "):"None"],["Payroll contributions",I.pay?Math.round(I.pay*100)+"% of wages":"None"],
+ return[["Citizenship",citizens().join(" + ")],...(c.visa?[["Visa",`${VISA_NAME[c.visa.kind]} · ${c.visa.left} year${c.visa.left===1?"":"s"} left`]]:[]),["Currency",I.sym+" · "+(CODES[c.country]||"")],["Income tax",top?`${Math.round((lowest>0?lowest:top[1]*0)*100)}–${Math.round(top[1]*100)}%`.replace(/^0–/,"up to "):"None"],["Payroll contributions",I.pay?Math.round(I.pay*100)+"% of wages":"None"],
   ["State pension",I.pen[1]>0?`From age ${I.pen[0]}`:"None for you"],["Unemployment benefit",I.un>0?"Yes":"None"],["Healthcare",hc+(I.ins>0?` · insurance ${money(I.ins)}/yr`:"")],
   ["University tuition",I.tu===0?"Free":I.tu<.3?"Low":I.tu<.8?"Moderate":"High"],["Drinking age",String(I.drink)],["Smoking age",String(I.smoke)],["Marriage age",String(I.marry)],["Adoption age",String(I.adopt)],
   ["Casinos",gam==null?"Illegal":"Legal from "+gam],["Lottery",lot==null?"Illegal":"Legal from "+lot],["Prison sentences",I.pun>=1.2?"Harsh":I.pun<=.7?"Lenient":"Average"]]}
@@ -652,6 +656,7 @@ function choose(i){const p=S.pending;if(!p)return;S.pending=null;
  if(p.kind==="grad"){if(p.id==="gradc"){write(["You decided to keep studying.","You started looking for a job in your field.","You decided to take some time off and enjoy it."][i]||"You took a breath.");if(i===2)add("mood",3);return}write(["You decided to go to college.","You decided to join the workforce and start earning.","You decided to join the military.","You decided to take some time off and figure things out."][i]||"You took a breath.");if(i===3)add("mood",3);return}
  if(p.kind==="party")return resolveParty(p,i);if(p.kind==="tenant")return resolveTenant(p,i);if(p.kind==="cargift")return resolveCarGift(p,i);if(p.kind==="kid")return resolveKid(p,i);
  if(p.kind==="trial")return resolveTrial(p,i);
+ if(p.kind==="visa")return resolveVisa(p,i);
  if(p.kind==="meet")return resolveMeet(p,i);
  const e=EVENTS.find(x=>x.id===p.id);
  if(!e||!e.choices[i]||!p.choices[i].ok)return;

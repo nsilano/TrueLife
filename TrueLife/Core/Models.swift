@@ -254,6 +254,8 @@ public struct Character: Codable, Equatable {
     public var people: [Person] = []
     public var conds: [String] = []
     public var record = 0
+    public var cit: [String]? = nil
+    public var visa: Visa? = nil
     public var jobHist: [JobStint]? = nil
     public var crimeLog: [CrimeEntry]? = nil
     public var caught = 0
@@ -333,6 +335,17 @@ public struct PChoice: Codable, Equatable, Identifiable {
     public var text: String
     public var ok = true
     public var k: String? = nil
+}
+
+/// A temporary work or student visa. When `left` runs out the character is sent back home unless they became a citizen.
+public struct Visa: Codable, Equatable {
+    public var kind: String      // work | student
+    public var dest: String
+    public var home: String
+    public var homeCity: String
+    public var left: Int
+    public var total: Int
+    public var asked = false
 }
 
 public struct Pending: Codable, Equatable {
