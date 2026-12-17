@@ -811,4 +811,39 @@ final class CoreTests: XCTestCase {
         XCTAssertLessThan(results["poor"]!.count, 150, "not every life gets a car")
         g.c.wealth = "rich"; g.c.age = 30; g.s.pending = nil; g.parentCarGift(); XCTAssertNil(g.s.pending, "only young drivers")
     }
+
+    func testPetsMarketBuyAndRelationships() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States")
+        g.c.age = 30; g.c.money = 5_000_000; g.s.pending = nil
+        let M = g.petMarket()
+        XCTAssertEqual(M.shelter.count, 8); XCTAssertEqual(M.catList.count, 10); XCTAssertEqual(M.dogList.count, 12)
+        XCTAssertNotNil(M.exotic); XCTAssertFalse(M.horse.isEmpty)
+        let L = M.shelter[0]
+        XCTAssertNotNil(g.petInfo(L.id)?.meters.count == 4 ? 1 : nil)
+        let before = g.c.money
+        let r = g.petBuy(L.id)
+        XCTAssertTrue(r.ok, r.m)
+        XCTAssertEqual(g.pets.count, 1)
+        XCTAssertEqual(g.c.money, before - L.price)
+        XCTAssertFalse(g.allListings().contains { $0.id == L.id }, "bought listing is gone")
+        XCTAssertTrue(g.pets[0].breed == L.breed && g.pets[0].rel == "pet")
+        XCTAssertFalse(g.petAgeLabel(g.pets[0]).isEmpty)
+        // exotic + horse
+        XCTAssertTrue(g.petBuy(g.petMarket().exotic!.id).ok)
+        XCTAssertTrue(g.petBuy(g.petMarket().horse[0].id).ok)
+        // a child must beg
+        g.c.people.removeAll { $0.rel == "pet" }; g.c.age = 9; g.c.petBeg = nil; g.c.petMkt = nil
+        let kidL = g.petMarket().shelter[0]
+        let m0 = g.c.money
+        _ = g.petBuy(kidL.id)
+        XCTAssertEqual(g.c.money, m0, "parents pay, not the kid")
+        g.c.petMkt = nil; XCTAssertFalse(g.petBuy(g.petMarket().exotic!.id).ok, "kids can't buy exotics")
+        // event-added pet gets a breed
+        g.c.people.removeAll { $0.rel == "pet" }
+        let ev = g.mkPet("dog"); XCTAssertNotNil(ev.breed); XCTAssertNotNil(ev.color)
+        // yearly pet cost scales with the animal
+        g.c.people.append(g.mkPet("horse")); g.c.people.append(g.mkPet("fish"))
+        XCTAssertEqual(g.pets.reduce(0) { $0 + ($1.mo ?? 65) * 12 }, (450 + 6) * 12)
+    }
 }

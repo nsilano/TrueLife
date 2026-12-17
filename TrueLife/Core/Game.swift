@@ -109,7 +109,7 @@ public final class Game {
     public func relLabel(_ p: Person) -> String {
         let m = p.g == "male"
         switch p.rel {
-        case "pet": return Fmt.cap(p.species ?? "pet")
+        case "pet": return p.breed ?? Fmt.cap(p.species ?? "pet")
         case "mother": return "Mother"
         case "father": return "Father"
         case "sibling": return m ? "Brother" : "Sister"
@@ -242,10 +242,15 @@ public final class Game {
         return Person(id: id, first: fname(gg), last: last ?? lname(), g: gg, rel: rel, age: max(0, age), close: close,
                       looks: ri(15, 95), smarts: ri(15, 95), wealth: ri(10, 90), crazy: ri(5, 95))
     }
-    func mkPet(_ species: String) -> Person {
-        let P = T("PETS")[species]; let life = P["life"].ints
+    func mkPet(_ species: String, breed: String? = nil, first: String? = nil, g: String? = nil, age: Int = 0, color: String? = nil, mo: Int? = nil, pk: String? = nil, life: Int? = nil, hl: Int? = nil, hp: Int? = nil, sm: Int? = nil, cz: Int? = nil) -> Person {
+        let P = T("PETS")[species]; let lf = P["life"].ints
         let id = "p\(s.nid)"; s.nid += 1
-        return Person(id: id, first: pickS(T("PET_NAMES").strings), last: "", g: ch(0.5) ? "male" : "female", rel: "pet", age: 0, close: ri(70, 90), species: species, life: ri(life[0], life[1]))
+        let br = breed ?? (T("PET_BREEDS").has(species) ? pickS(T("PET_BREEDS")[species].strings) : P["noun"].string)
+        let col = color ?? pickS((T("PET_COLORS").has(species) ? T("PET_COLORS")[species] : T("PET_COLORS")["other"]).strings)
+        var p = Person(id: id, first: first ?? pickS(T("PET_NAMES").strings), last: "", g: g ?? (ch(0.5) ? "male" : "female"), rel: "pet", age: age, close: ri(70, 90), species: species, life: life ?? ri(lf[0], lf[1]))
+        p.breed = br; p.color = col; p.mo = mo ?? P["mo"].int; p.pk = pk
+        p.hl = hl ?? ri(55, 95); p.hp = hp ?? ri(55, 95); p.sm = sm ?? ri(20, 90); p.cz = cz ?? ri(10, 80)
+        return p
     }
     @discardableResult func addFriend() -> Person? {
         if ppl("friend").count >= 8 { return nil }

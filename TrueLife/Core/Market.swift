@@ -221,6 +221,7 @@ public struct PurchaseInfo: Equatable {
     public var buttons: [(String, String)] = []   // (label, mode: cash | loan | mortgage)
     public var note = ""
     public var art: String? = nil
+    public var meters: [(String, Int)] = []
     /// Non-nil for property prompts: confirming runs `propAct(mode)` instead of buying a listing.
     public var act: String? = nil
     public static func == (a: PurchaseInfo, b: PurchaseInfo) -> Bool { a.sid == b.sid && a.lid == b.lid && a.title == b.title }

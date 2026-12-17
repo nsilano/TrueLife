@@ -128,7 +128,16 @@ const CRIMES=[
  {id:"hitman",charge:"contract killing",name:"Hitman",minAge:18,take:[30000,150000],catch:.5,years:[12,30],guilt:20,verbs:["take a contract job"]},
  {id:"murder",charge:"murder",name:"Murder",minAge:16,take:[0,0],catch:.6,years:[15,40],guilt:40,verbs:["do something unforgivable"]}];
 
-const PETS={dog:{life:[10,15],cost:400},cat:{life:[12,18],cost:250},rabbit:{life:[7,11],cost:120},parrot:{life:[20,40],cost:600},hamster:{life:[2,3],cost:40}};
+const PETS={dog:{life:[10,15],cost:400,mo:90,ic:"dog",noun:"Dog",baby:"Puppy"},cat:{life:[12,18],cost:250,mo:60,ic:"cat",noun:"Cat",baby:"Kitten"},rabbit:{life:[7,11],cost:120,mo:25,ic:"pet_rabbit",noun:"Rabbit",baby:"Baby Rabbit"},parrot:{life:[20,40],cost:600,mo:40,ic:"pet_parrot",noun:"Bird",baby:"Chick"},hamster:{life:[2,3],cost:40,mo:12,ic:"hamster",noun:"Hamster",baby:"Baby Hamster"},guinea:{life:[5,8],cost:40,mo:15,ic:"hamster",noun:"Guinea Pig",baby:"Baby Guinea Pig"},fish:{life:[3,8],cost:15,mo:6,ic:"goldfish",noun:"Fish",baby:"Baby Fish"},rat:{life:[2,4],cost:25,mo:10,ic:"hamster",noun:"Rat",baby:"Baby Rat"},horse:{life:[25,35],cost:4000,mo:450,ic:"horse",noun:"Horse",baby:"Foal"},exotic:{life:[12,40],cost:8000,mo:2000,ic:"paw",noun:"Exotic Pet",baby:"Baby"}};
+const PET_MAX=6;
+const PET_BREEDS={
+ cat:["Abyssinian Cat","American Shorthair Cat","Bengal Cat","Birman Cat","Chartreux Cat","Himalayan Cat","Maine Coon Cat","Persian Cat","Ragdoll Cat","Savannah Cat","Siamese Cat","Sphynx Cat"],
+ dog:["Alaskan Malamute","Australian Cattle Dog","Basset Hound","Beagle","Bernese Mountain Dog","Bichon Frise","Bloodhound","Bluetick Coonhound","Boston Terrier","Boxer","Bulldog","Corgi","Dachshund","German Shepherd","Golden Retriever","Husky","Labrador Retriever","Pointer","Poodle","Pug","Rottweiler","Shiba Inu","Greyhound","Border Collie"],
+ horse:["Arabian Horse","American Quarter Horse","Appaloosa Horse","Thoroughbred Horse","Clydesdale Horse","Mustang Horse"]};
+const PET_COLORS={dog:["Brown","Black","Golden","White","Brown & White","Black & Tan","Gray","Cream"],cat:["Orange","Black","Gray","White","Calico","Brown Tabby","Cream"],horse:["Chestnut","Bay","Black","Gray","Palomino","Pinto"],other:["Brown","White","Gray","Spotted","Tan"]};
+const PET_COST_RANGE={cat:[300,1800],dog:[350,3000],horse:[2500,16000]};
+// [kind, animal, species word, price range, monthly expense, life]
+const EXOTICS=[["Big Cat","Bengal tiger",[9000,14000],5000,[15,25]],["Big Cat","African lion",[10000,16000],5500,[15,25]],["Big Cat","Snow leopard",[8000,13000],4500,[15,25]],["Primate","Capuchin monkey",[4000,8000],900,[20,35]],["Primate","Lemur",[3000,6000],700,[15,25]],["Reptile","Ball python",[200,900],40,[20,30]],["Reptile","Green iguana",[100,400],40,[12,20]],["Reptile","Tortoise",[400,1500],40,[40,80]],["Mammal","Fennec fox",[1200,3500],250,[10,14]],["Mammal","Capybara",[1500,4000],300,[8,12]],["Mammal","Sugar glider",[150,500],30,[10,14]],["Bird","Peacock",[300,1200],80,[15,20]]];
 
 
 // ---------- Education ----------

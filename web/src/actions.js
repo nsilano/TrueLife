@@ -101,10 +101,6 @@ function lottery(){const c=C();if(c.age<18)return R("You must be 18 to buy lotte
  if(ch(1/500000)){const j=ri(5,60)*1e6;c.money+=j;add("mood",30);return R(`You won the lottery jackpot: ${money(j)}!`)}
  if(ch(1/60)){const w=ri(20,800);c.money+=w;add("mood",4);return R(`Your lottery ticket won ${money(w)}.`)}
  return R("You bought a lottery ticket. Not a winner.")}
-function adoptPet(sp){const c=C(),P=PETS[sp];if(!P)return R("Pick a pet.",false);if(pets().length>=4)return R("You have enough pets.",false);
- if(c.age<18){const par=parents();const best=par.length?Math.max(...par.map(p=>p.close)):0;if(!ch(best/130)){par.forEach(p=>closer(p.id,-2));return R(`You begged for a ${sp}. Your parents said no.`)}}
- else{if(c.money<P.cost)return R(`Adopting a ${sp} costs ${money(P.cost)}.`,false);c.money-=P.cost}
- const p=mkPet(sp);c.people.push(p);glow(4);return R(`You adopted a ${sp} and named ${p.g==="male"?"him":"her"} ${p.first}!`)}
 // ----- Lifestyle -----
 function setHabit(k,v){const c=C(),h=c.habits;const OK={diet:DIETS,exercise:EXERCISE,sleep:SLEEP,drink:DRINK,smoke:{yes:1,no:1}};if(!OK[k]||!(v in OK[k]))return R("Pick an option.",false);if(c.age<12)return R("Your parents decide that for now.",false);
  if(k==="smoke"){if(v==="yes"){if(h.smoke)return R("You already smoke.",false);if(c.age<13)return R("You're too young.",false);h.smoke=true;c.addict.nicotine=clamp(c.addict.nicotine+10);return R("You started smoking.")}

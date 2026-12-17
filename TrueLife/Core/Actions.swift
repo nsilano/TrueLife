@@ -258,20 +258,6 @@ extension Game {
         if ch(1.0 / 60) { let w = ri(20, 800); c.money += w; add("mood", 4); return R("Your lottery ticket won \(Fmt.money(w)).") }
         return R("You bought a lottery ticket. Not a winner.")
     }
-    func adoptPet(_ sp: String) -> Result {
-        let P = T("PETS")[sp]; if P.isNull { return NO("Pick a pet.") }
-        if pets.count >= 4 { return NO("You have enough pets.") }
-        if c.age < 18 {
-            let best = parents.map { $0.close }.max() ?? 0
-            if !ch(Double(best) / 130) { parents.forEach { closer($0.id, -2) }; return R("You begged for a \(sp). Your parents said no.") }
-        } else {
-            if c.money < P["cost"].int { return NO("Adopting a \(sp) costs \(Fmt.money(P["cost"].int)).") }
-            c.money -= P["cost"].int
-        }
-        let p = mkPet(sp); c.people.append(p); glow(4)
-        return R("You adopted a \(sp) and named \(p.g == "male" ? "him" : "her") \(p.first)!")
-    }
-
     // MARK: Lifestyle
     func setHabit(_ k: String, _ v: String) -> Result {
         let tables: [String: [String]] = ["diet": T("DIETS").keys, "exercise": T("EXERCISE").keys, "sleep": T("SLEEP").keys, "drink": T("DRINK").keys, "smoke": ["yes", "no"]]

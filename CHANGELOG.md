@@ -2,7 +2,26 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – 99 new icons placed across the menus (web + Swift)
+## [Unreleased] – Pets: six places to get one, listings, and a Pets section in Relationships (web + Swift)
+
+### Added
+- **Pets menu** now matches the reference screenshots: Animal Shelter, Cat Breeders, Dog Breeders, Exotic Pet Dealer, Horse Ranch and Pet Store. Horse Ranch and Exotic Pet Dealer are locked under 18 (shown as locked, not hidden).
+- **Listings**: each venue has a fresh stock every birthday. Cat and dog breeders list breeds first (10 cats, 12 dogs each year), then 2–4 animals of that breed. Shelter animals are cheap, the store sells small pets plus puppies and kittens, the ranch sells horses, and the dealer has one exotic animal a year (tiger, lion, monkey, python, fennec fox and more).
+- **Listing popup** with age, gender, colour, price, monthly expense and Health / Happiness / Smarts / Craziness bars. Buying (or adopting) removes the animal from the shelf.
+- **Kids have to beg**: under 18 the button reads "Beg your parents". The chance depends on how close you are to your parents and how pricey the pet is; a refusal costs a little closeness and mood, and you can only beg once a year.
+- **Relationships → Pets**: every pet you get (bought, adopted, or from the random "Free Puppies" / "ask for a goldfish" events) shows in a Pets section with its own animal icon, breed and age ("Puppy", "3-Year Old Dog"). The pet page now shows breed, bond, health, happiness, smarts, craziness, colour and monthly cost.
+- New species: guinea pig, fish, rat, horse and exotic. Up to 6 pets.
+
+### Changed
+- Pets cost their own monthly upkeep (a goldfish is not a horse) instead of a flat $800 a year each.
+- The random "ask for a goldfish instead" choice now actually gives you a fish, and both pet events point you to Relationships.
+- The old flat "adopt a dog/cat/rabbit…" list is gone.
+
+### Tooling
+- New `web/src/pets.js` and Swift `Core/Pets.swift` (`PetListing`, `PetMarket`); `world.json` exports `PET_BREEDS`, `PET_COLORS`, `PET_COST_RANGE`, `EXOTICS` (84 keys).
+- New web test `web/test/pets.js` and Swift test `testPetsMarketBuyAndRelationships` (44 tests total).
+
+## v49 – 99 new icons placed across the menus (web + Swift)
 - **New art:** all 99 icons from the supplied sprite sheets were sliced, cleaned and added (`web/assets/icons`, `TrueLife/Resources/Icons`).
 - **Where they went:** top-level menus (Salon & Spa, Martial Arts, Pray, Zoo Trip, Licenses, Buy a car, Fight, Coast Guard); each license (driver, boat, law, medical, pilot); all 12 crimes; the 9 martial arts styles; the 9 salon services; hobbies, movie genres, alternative doctors, fertility, all plastic surgeries, casino games, pets, accessories and shopping rows; and the 10 job listings (surgeon, judge, data analyst, elevator mechanic, loan officer, student teacher, sales rep, reporter, administrative assistant, receptionist). New per-row tables `ROW_ART`, `CRIME_ART`, `LIC_ART`, `JOB_ART` in `art_fn.js`, mirrored in `Art.swift`; the Swift rows pass them through. `art_unique` test still passes (no two menus share an icon). `ICONS_NEEDED.md` updated.
 

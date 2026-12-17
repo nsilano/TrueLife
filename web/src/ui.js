@@ -70,6 +70,7 @@ const fillFor=(l,v,inv)=>HUE[l]&&!inv?`linear-gradient(90deg,${HUE[l]}88,${HUE[l
 const statRow=(l,v,o={})=>`<${o.a?`button data-a="${o.a}" data-x="${esc(o.x)}"`:"div"} class="sr${o.a?" tap":""}"><span>${esc(l)}</span><div class="bar"><i style="width:${v}%;background:${fillFor(l,v,o.inv)}"></i></div><b>${v}</b></${o.a?"button":"div"}>`;
 const avatar=(ini,size,color)=>`<div class="av" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.38)}px;background:${color||"var(--coral)"}">${esc(ini)}</div>`;
 const relColor={mother:"#6C8CFF",father:"#6C8CFF",sibling:"#4FB5C8",partner:"#FF6FA5",spouse:"#FF6FA5",child:"#FFC857",friend:"#58C98B",pet:"#B48CFF"};
+const petAv=(p,size)=>{const k=(PETS[p.species]||PETS.dog).ic;return`<div class="av" style="width:${size}px;height:${size}px;background:${relColor.pet}">${ART[k]?`<img src="${ART[k]}" alt="" style="width:${Math.round(size*.72)}px;height:${Math.round(size*.72)}px;object-fit:contain">`:esc(p.first[0])}</div>`};
 const il=(l,v,col)=>`<div class="il"><span>${esc(l)}</span><b${col?` style="color:${col}"`:""}>${esc(v)}</b></div>`;
 const card=(title,inner)=>`<div class="card">${title?`<h4>${esc(title)}</h4>`:""}${inner}</div>`;
 const energyTag=()=>null;
@@ -166,7 +167,7 @@ function renderModal(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==f
   $("mdl").innerHTML=`<button class="pclose" data-a="closepro" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Proposal</span></div><div class="ttl"><span class="evi">${svg("ring")}</span><h2 id="mdt">Pop the Question</h2></div><p id="mdb">Choose a ring and a place to propose to ${esc(pp?pp.first:"them")}. Where you do it matters.</p><div class="pform"><label>Ring</label>${dd("prg",rs.map(r=>[r.i,r.name+(r.cost?" · "+money(r.cost):"")+(r.fake?" (costume)":"")]),rs[0].i)}${rs[0].onion?`<p class="pnote">You don't own any jewelry. Go to a jeweler and buy a ring first, or... improvise.</p>`:""}<label>Venue</label>${dd("pvn",VENUES.map(v=>[v.id,v.name+(v.cost?" · "+money(v.cost):"")]),VENUES[0].id)}</div><div class="opts"><button class="opt" data-a="doprop">Propose</button></div>`;el.hidden=false;return}
  if(!m&&!p&&!b){el.hidden=true;return}el.hidden=false;
  if(b){$("mdl").className="mdl ev ask buy";
-  $("mdl").innerHTML=`<button class="pclose" data-a="closebuy" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>${esc(b.cat)}</span></div><div class="ttl"><span class="evi${b.art?" art":""}">${b.art&&ART[b.art]?artImg(b.art):svg(b.icon)}</span><h2 id="mdt">${esc(b.title)}</h2></div><p id="mdb">${esc(b.desc)}</p><div class="ptab">${b.rows.map(([l,v])=>`<div><b>${esc(l)}:</b> ${esc(v)}</div>`).join("")}</div>${b.note?`<p class="pnote">${esc(b.note)}</p>`:""}<div class="opts">${b.buttons.map(([l,mode])=>`<button class="opt" data-a="${b.a||"buyl"}" data-x="${b.a?mode:b.sid+"|"+b.lid+"|"+mode}"${b.note?" disabled":""}>${esc(l)}</button>`).join("")}</div>`;return}
+  $("mdl").innerHTML=`<button class="pclose" data-a="closebuy" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>${esc(b.cat)}</span></div><div class="ttl"><span class="evi${b.art?" art":""}">${b.art&&ART[b.art]?artImg(b.art):svg(b.icon)}</span><h2 id="mdt">${esc(b.title)}</h2></div><p id="mdb">${esc(b.desc)}</p><div class="ptab">${b.rows.map(([l,v])=>`<div><b>${esc(l)}:</b> ${esc(v)}</div>`).join("")}</div>${(b.meters||[]).map(([l,v])=>`<div class="rbar"><span>${esc(l)}</span><i><u style="width:${Math.max(3,v)}%;background:${barColor(l==="Craziness"?100-v:v)}"></u></i></div>`).join("")}${b.note?`<p class="pnote">${esc(b.note)}</p>`:""}<div class="opts">${b.buttons.map(([l,mode])=>`<button class="opt" data-a="${b.a||"buyl"}" data-x="${b.a?mode:b.sid+"|"+b.lid+"|"+mode}"${b.note?" disabled":""}>${esc(l)}</button>`).join("")}</div>`;return}
  if(m&&(m.rows||m.meters)){$("mdl").className="mdl ev "+(m.tone||"");$("mdl").innerHTML=`<div class="band"><span>${esc(m.kicker||"")}</span></div><div class="ttl"><span class="evi">${svg(m.icon||"spark")}</span><h2 id="mdt">${esc(m.title)}</h2></div><p id="mdb">${esc(m.body).replace(/\n/g,"<br>")}</p><div class="frs" style="text-align:center">${(m.rows||[]).map(r=>`<div class="fr"><b>${esc(r[0])}:</b> ${esc(r[1])}</div>`).join("")}</div>${(m.meters||[]).map(x=>`<div class="rbar"><span>${esc(x[0])}</span><i><u style="width:${Math.max(3,x[1])}%;background:${barColor(x[1])}"></u></i></div>`).join("")}<button class="prim" data-a="okmodal">OK</button>`;return}
  if(m){$("mdl").className="mdl "+(m.tone||"");
   $("mdl").innerHTML=`${m.art&&ART[m.art]?`<div class="hero">${artImg(m.art)}</div>`:""}${m.kicker?`<div class="kick">${esc(m.kicker)}</div>`:""}<h2 id="mdt">${esc(m.title)}</h2><p id="mdb">${esc(m.body).replace(/\n/g,"<br>")}</p>${modalBars(m)}<button class="prim" data-a="okmodal">OK</button>`;return}
@@ -317,6 +318,7 @@ function activitiesScreen(){const c=C();
 function personalityCard(){const c=C();if(c.age<3)return"";const bits=Object.keys(TRAITS).map(k=>{const v=trait(k);return statRow(TRAITS[k],v,{inv:k==="temper"})}).join("");const words=Object.keys(TRAITS).map(k=>traitWord(k,trait(k))).join(" · ");
  return card("Personality",bits+`<div class="muted" style="font-size:14px;margin-top:6px"><b>${esc(words)}</b></div><div class="muted" style="font-size:13px">Shaped by how you react to what life throws at you. It follows you for good.</div>`)}
 function groupScreen(id){const c=C(),G=GRPS[id];if(!G)return{title:"Activities",html:""};let h="";ui._ph=0;
+ if(id==="pets")return{title:G.t,html:petsMenu()};
  for(const A of ACTS.filter(a=>a.grp===id)){
   if(A.link){if(c.age>=A.min)h+=li({a:"go",x:"group|"+A.link,nav:true,key:"g:"+A.link,icon:A.icon,title:A.t(c.age),sub:A.s(c.age)});continue}
   if(A.rows){let rows=A.rows();if(id==="rehab")rows=rows.filter(r=>c.addict[r[0]]>=20);
@@ -354,7 +356,7 @@ function anythingBlock(){if(ui.sample===null)return"";if(LOCKED.has("anything"))
 const anythingScreen=()=>({title:"Try Anything",html:anythingBlock()||card(null,`<div class="muted">This feature isn't available right now.</div>`)});
 
 // ----- People -----
-function personRow(p){return`<button class="pr" data-a="go" data-x="person|${p.id}">${avatar(p.rel==="pet"?p.first[0]:initials(p.first,p.last),40,relColor[p.rel])}<span class="tx"><span class="top"><b>${esc(p.first+(p.last?" "+p.last:""))}</b><span>${esc(relLabel(p))} · ${p.age}</span></span><span class="bar" style="display:block"><i style="width:${p.close}%;background:${barColor(p.close)}"></i></span></span><span style="color:var(--mut)">›</span></button>`}
+function personRow(p){return`<button class="pr" data-a="go" data-x="person|${p.id}">${p.rel==="pet"?petAv(p,40):avatar(initials(p.first,p.last),40,relColor[p.rel])}<span class="tx"><span class="top"><b>${esc(p.first+(p.last?" "+p.last:""))}</b><span>${esc(relLabel(p))} · ${p.rel==="pet"?petAgeLabel(p):p.age}</span></span><span class="bar" style="display:block"><i style="width:${p.close}%;background:${barColor(p.close)}"></i></span></span><span style="color:var(--mut)">›</span></button>`}
 function group(t,ps){return ps.length?sec(t)+`<div class="plist">${ps.map(personRow).join("")}</div>`:""}
 function peopleScreen(){const c=C(),a=alive();let h="";
  if(c.prison)h+=card(null,`<div class="muted">You're in prison. Family can visit, but relationships fade faster while you're inside.</div>`);
@@ -368,7 +370,7 @@ function peopleScreen(){const c=C(),a=alive();let h="";
  return{title:"Relationships",html:h}}
 function personScreen(id){const p=person(id),c=C();
  if(!p||!p.alive)return{title:"People",html:card(null,`<div class="muted">They're no longer in your life.</div>`)};
- let h=card(null,`<div style="display:flex;gap:14px;align-items:center">${avatar(p.rel==="pet"?p.first[0]:initials(p.first,p.last),60,relColor[p.rel])}<div><div class="big">${esc(p.first+(p.last?" "+p.last:""))}</div><div class="muted">${esc(relLabel(p))} · Age ${p.age}${p.liveIn&&p.rel==="partner"?" · Lives with you":""}</div>${p.occ&&p.rel!=="pet"?`<div class="muted">${esc(p.occ)}</div>`:""}${p.income&&isRomantic(p.rel)?`<div class="muted">Earns about ${moneyShort(p.income)}/yr</div>`:""}</div></div>${statRow("Bond",p.close)}${p.rel==="pet"||p.age<10?"":`<div class="tbs">${(traitsOf(p),"")}${traitBar("Looks",p.looks,"#FF7AB6")}${traitBar("Smarts",p.smarts,"#59C2FF")}${traitBar("Money",p.wealth,"#5EE6A8")}${traitBar("Wild",p.crazy,"#FFC857")}</div>`}`);
+ let h=card(null,`<div style="display:flex;gap:14px;align-items:center">${p.rel==="pet"?petAv(p,60):avatar(initials(p.first,p.last),60,relColor[p.rel])}<div><div class="big">${esc(p.first+(p.last?" "+p.last:""))}</div><div class="muted">${esc(relLabel(p))} · ${p.rel==="pet"?petAgeLabel(p):"Age "+p.age}${p.liveIn&&p.rel==="partner"?" · Lives with you":""}</div>${p.occ&&p.rel!=="pet"?`<div class="muted">${esc(p.occ)}</div>`:""}${p.income&&isRomantic(p.rel)?`<div class="muted">Earns about ${moneyShort(p.income)}/yr</div>`:""}</div></div>${statRow("Bond",p.close)}${p.rel==="pet"?petStats(p):""}${p.rel==="pet"||p.age<10?"":`<div class="tbs">${(traitsOf(p),"")}${traitBar("Looks",p.looks,"#FF7AB6")}${traitBar("Smarts",p.smarts,"#59C2FF")}${traitBar("Money",p.wealth,"#5EE6A8")}${traitBar("Wild",p.crazy,"#FFC857")}</div>`}`);
  for(const k of personActions(p)){let[t,s,ic]=PA[k];
   if(k==="gift"&&c.age<13)t="Make a Card";if(k==="breakup"&&p.rel==="spouse")t="Divorce";if(k==="spend"&&c.prison)t="Ask for a Visit";
   if(k==="breakup"){h+=confirmBox("breakup",`Are you sure you want to ${p.rel==="spouse"?"divorce":"break up with"} ${p.first}?`,"Yes, end it")||li({a:"ask",x:"breakup",icon:ic,title:t,sub:p.rel==="spouse"?"They take half of your cash and investments":null,tint:"y"});continue}
@@ -378,7 +380,7 @@ function personScreen(id){const p=person(id),c=C();
 const SCREENS={me:meScreen,work:workScreen,assets:assetsScreen,people:peopleScreen,activities:activitiesScreen,
  jobs:jobsScreen,sector:sectorScreen,education:educationScreen,program:programScreen,finances:financesScreen,investments:investmentsScreen,properties:propertiesScreen,
  vehicle:vehicleScreen,buycar:buycarScreen,belongings:belongingsScreen,licenses:licensesScreen,group:groupScreen,lifestyle:lifestyleScreen,crime:crimeScreen,relocate:relocateScreen,
- anything:anythingScreen,person:personScreen};
+ anything:anythingScreen,person:personScreen,petshop:petShopScreen};
 
 // ----- Cover (setup & death) -----
 function renderCover(){const cv=$("cover"),c=C();const show=ui.setup||!c.alive;cv.hidden=!show;if(!show)return;
@@ -535,6 +537,7 @@ const H={
   save();renderMain()},
  tab:x=>{ui.stack=[{id:x}];ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain();$("pgbody").scrollTop=0},
  go:x=>{const[id,arg]=split(x);push(id,arg||undefined)},
+ petopen:x=>{ui.buy=petInfo(x);renderMain()},petbuy:x=>{ui.buy=null;out(act(5,()=>petBuy(x)))},
  back:()=>{ui.stack.pop();ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain()},
  whyopen:x=>{ui.stack=[{id:"me"}];ui.out=null;ui.why=x;renderMain()},
  why:x=>{ui.why=ui.why===x?null:x;renderMain()},

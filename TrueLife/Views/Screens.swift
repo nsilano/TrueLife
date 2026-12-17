@@ -5,6 +5,7 @@ enum Screens {
         switch r {
         case .activities: ActivitiesScreen()
         case .group(let id): GroupScreen(id: id)
+        case .petshop(let id): PetShopScreen(id: id)
         case .options(let id): GroupScreen(id: id)
         case .work: WorkScreen()
         case .sector(let s): SectorScreen(sector: s)
@@ -125,7 +126,8 @@ struct GroupScreen: View {
         let _ = store.rev
         let g = store.game, age = store.c.age
         Page(title: g.groups[id]["t"].stringOpt ?? "Activities") {
-            ForEach(g.activities.filter { $0.grp == id }, id: \.id) { A in
+            if id == "pets" { PetsMenu() }
+            ForEach(g.activities.filter { $0.grp == id && id != "pets" }, id: \.id) { A in
                 if let l = A.link {
                     if age >= A.minAge { NavigationLink(value: Route.group(l)) { Row(icon: A.icon, key: "g:" + l, title: A.title(age), sub: A.sub(age), nav: true) }.buttonStyle(.plain) }
                 } else if A.rows != nil {

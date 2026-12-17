@@ -33,7 +33,7 @@ const inCollege=()=>C().ed.stage==="college";
 const inPrison=()=>!!C().prison;
 const isFamily=r=>["mother","father","sibling","child"].includes(r);
 const isRomantic=r=>r==="partner"||r==="spouse";
-function relLabel(p){const m=p.g==="male";if(p.rel==="pet")return cap(p.species);
+function relLabel(p){const m=p.g==="male";if(p.rel==="pet")return p.breed||cap(p.species);
  return{mother:"Mother",father:"Father",sibling:m?"Brother":"Sister",partner:m?"Boyfriend":"Girlfriend",spouse:m?"Husband":"Wife",friend:"Friend",boss:"Supervisor",coworker:"Coworker",classmate:"Classmate",tenant:"Tenant",teacher:p.occ||"Teacher",child:m?"Son":"Daughter"}[p.rel]}
 const initials=(f,l)=>((f||"?")[0]+((l||"")[0]||"")).toUpperCase();
 function add(k,v){const c=C();if(k in c.st)c.st[k]=clamp(c.st[k]+v);else if(k==="fitness")c.fit=clamp(c.fit+v);else if(k==="stress")c.stress=clamp(c.stress+v);else if(k==="karma")c.karma=clamp(c.karma+v)}
@@ -100,7 +100,8 @@ function fname(g,k){const N=NAMES[nameKey(k)];return N?pick(g==="male"?N.m:N.f):
 function lname(k){const N=NAMES[nameKey(k)];return N?pick(N.l):pick(LAST)}
 function mkPerson(rel,g,age,last,close){g=g||(ch(.5)?"male":"female");return{id:"p"+(S.nid++),first:fname(g),last:last||lname(),g,rel,age:Math.max(0,age),close,alive:true,looks:ri(15,95),smarts:ri(15,95),wealth:ri(10,90),crazy:ri(5,95)}}
 function traitsOf(p){if(p.looks==null){p.looks=ri(20,90);p.smarts=ri(20,90);p.wealth=ri(10,80);p.crazy=ri(5,90)}return p}
-function mkPet(species){const P=PETS[species];return{id:"p"+(S.nid++),first:pick(PET_NAMES),last:"",g:ch(.5)?"male":"female",rel:"pet",species,age:0,life:ri(P.life[0],P.life[1]),close:ri(70,90),alive:true}}
+function mkPet(species,o){o=o||{};const P=PETS[species];const br=o.breed||(PET_BREEDS[species]?pick(PET_BREEDS[species]):P.noun);
+ return{id:"p"+(S.nid++),first:o.first||pick(PET_NAMES),last:"",g:o.g||(ch(.5)?"male":"female"),rel:"pet",species,breed:br,color:o.color||pick(PET_COLORS[species]||PET_COLORS.other),age:o.age||0,life:o.life||ri(P.life[0],P.life[1]),mo:o.mo||P.mo,pk:o.pk||null,close:ri(70,90),hl:o.hl??ri(55,95),hp:o.hp??ri(55,95),sm:o.sm??ri(20,90),cz:o.cz??ri(10,80),alive:true}}
 const newYear=()=>({applied:[],asked:[],baby:false,dating:0,list:null,rested:false,lottery:0,promo:false});
 
 // ---------- New life ----------
@@ -455,7 +456,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
   exp.push(["Car costs",Math.round(k.value*.08)+1200]);k.value=Math.round(k.value*.88);
   k.cond=Math.max(0,(k.cond??70)-ri(5,12));if(k.cond<25){exp.push(["Breakdown repairs",Math.round(k.value*.05)+400]);k.cond=50}}
  const kids=ppl("child").filter(k=>k.age<18).length;if(kids)exp.push(["Kids",kids*12000]);
- if(pets().length)exp.push(["Pets",pets().length*800]);
+ if(pets().length)exp.push(["Pets",pets().reduce((a,p)=>a+(p.mo||65)*12,0)]);
  if(c.habits.smoke&&a>=13)exp.push(["Cigarettes",2500]);
  if(DRINK[c.habits.drink].cost&&a>=15)exp.push(["Alcohol",DRINK[c.habits.drink].cost]);
  let tuition=0;
@@ -627,7 +628,7 @@ function apply(fx,ids){const c=C();
  if(fx.prisonDelta&&c.prison){c.prison.left=Math.max(1,c.prison.left+fx.prisonDelta);c.prison.total+=fx.prisonDelta}
  if(fx.behave&&c.prison)c.prison.behave=clamp(c.prison.behave+fx.behave)
  if(fx.buyHome&&HOMES[fx.buyHome.type]&&homeInfo().kind!=="own"){const pr=HOMES[fx.buyHome.type].price,loan=pr-fx.buyHome.down;c.home={type:fx.buyHome.type,value:pr,mortgage:loan,pay:Math.round(loan*.0726)}}
- if(fx.addPet&&PETS[fx.addPet]&&pets().length<4)c.people.push(mkPet(fx.addPet));
+ if(fx.addPet&&PETS[fx.addPet]&&pets().length<PET_MAX)c.people.push(mkPet(fx.addPet));
  if(fx.petDies){const p=person(ids.pet);if(p&&p.rel==="pet")p.alive=false}}
 function targets(t,ids){if(ids[t])return[ids[t]];
  if(t==="parents")return parents().map(p=>p.id);

@@ -2,7 +2,7 @@ import SwiftUI
 
 enum Route: Hashable {
     case work, assets, people, activities, me
-    case group(String), options(String)
+    case group(String), options(String), petshop(String)
     case sector(String), partTime, military, special, programs, program(String), gigs, fight, social, fast, licenses, recruiter
     case parked(Int), fleetCars, dock, hangar, finances, home, properties, items, invest, shopping, store(String), crime, prison
     case person(String), lifestyle, conditions, relocate, factors(String), skills
@@ -196,6 +196,17 @@ struct BuyPopup: View {
                             (Text("\(r.0): ").bold() + Text(r.1)).font(Theme.font(17)).foregroundStyle(Theme.text)
                                 .frame(maxWidth: .infinity).padding(.vertical, 9)
                                 .background(i % 2 == 0 ? Color(hex: 0x1D1F21) : Color(hex: 0x26292B))
+                        }
+                    }.padding(.horizontal, 18)
+                    ForEach(Array(info.meters.enumerated()), id: \.offset) { (_, m) in
+                        HStack(spacing: 8) {
+                            Text(m.0).font(Theme.font(14, .bold)).foregroundStyle(Theme.text).frame(width: 84, alignment: .trailing)
+                            GeometryReader { geo in
+                                ZStack(alignment: .leading) {
+                                    Rectangle().fill(Color(hex: 0x26292B))
+                                    Rectangle().fill(Theme.barColor(m.0 == "Craziness" ? 100 - m.1 : m.1)).frame(width: max(6, geo.size.width * CGFloat(m.1) / 100))
+                                }
+                            }.frame(height: 14)
                         }
                     }.padding(.horizontal, 18)
                     if !info.note.isEmpty { Text(info.note).font(Theme.font(14, .bold)).foregroundStyle(Theme.yellow).multilineTextAlignment(.center).padding(.horizontal, 18) }

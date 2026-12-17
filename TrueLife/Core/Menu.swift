@@ -69,7 +69,6 @@ extension Game {
                     .map { ($0.0, $0.1["name"].string, $0.1["table"].int == 1 ? "Take a seat at the table" : "Pick a bet") }
             },
             A("lottery", "gamble", { _ in "Lottery Ticket" }, { _ in "$10. Long odds." }, 0, 18, "dice"),
-            rows("pets", "pets", 5, 5, "paw") { g in g.T("PETS").pairs.map { ($0.0, Fmt.cap($0.0), g.c.age < 18 ? "Ask your parents" : Fmt.money($0.1["cost"].int)) } },
             rows("shop", "shopping", 10, 13, "bag") { g in g.T("SHOP").pairs.map { ($0.0, $0.1["name"].string, Fmt.money(g.c.age < 18 ? jsRound(Double($0.1["cost"].int) / 8) : $0.1["cost"].int)) } },
             A("volunteer", nil, { _ in "Volunteer" }, { _ in "Do some good" }, 15, 10, "heart", lim: 1),
             A("track", nil, { _ in "Race Tracks" }, { _ in "Go to a race track" }, 0, 18, "dice"),
@@ -151,7 +150,6 @@ extension Game {
             case "rehab": return rehabFor(a)
             case "gamble": let p = a.split(separator: "|").map(String.init); return gamble(p.first ?? "", p.count > 1 ? (p[1] == "all" ? nil : Int(p[1])) : nil)
             case "lottery": return lottery()
-            case "pets": return adoptPet(a)
             case "shop": return shop(a)
             case "volunteer": return volunteer()
             case "sweepstakes": return sweepstakes()

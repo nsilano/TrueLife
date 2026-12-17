@@ -223,7 +223,7 @@ extension Game {
             let pr = T("HOMES")[bh.type]["price"].int, loan = pr - bh.down
             c.home = Home(type: bh.type, value: pr, mortgage: loan, pay: jsRound(Double(loan) * 0.0726))
         }
-        if let ap = fx.addPet, T("PETS").has(ap), pets.count < 4 { c.people.append(mkPet(ap)) }
+        if let ap = fx.addPet, T("PETS").has(ap), pets.count < 6 { c.people.append(mkPet(ap)) }
         if fx.petDies == true, let id = ids["pet"], let i = c.people.firstIndex(where: { $0.id == id }), c.people[i].rel == "pet" { c.people[i].alive = false }
     }
 

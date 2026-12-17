@@ -97,6 +97,7 @@ final class GameStore {
     func confirmBuy(_ mode: String) {
         guard let b = buy else { return }
         buy = nil
+        if b.sid == "pet" { run { game.act(5) { game.petBuy(b.lid) } }; return }
         if b.act == "loan" { run { game.loanPayoff(mode) }; return }
         if b.act != nil { run { game.propAct(mode) }; return }
         run { game.buyListing(b.sid, b.lid, mortgage: mode == "mortgage", finance: mode == "loan") }

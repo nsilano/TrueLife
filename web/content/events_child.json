@@ -365,7 +365,7 @@
    "choices": [
     {
      "text": "Beg for a puppy",
-     "result": "You begged until your parents caved. You have a puppy!",
+     "result": "You begged until your parents caved. You have a puppy! Find your new pet under Relationships.",
      "effects": {
       "relationship": {
        "parents": 2
@@ -385,8 +385,9 @@
     },
     {
      "text": "Ask for a goldfish instead",
-     "result": "You got a goldfish named Admiral Bubbles.",
+     "result": "You got a goldfish. Find your new pet under Relationships.",
      "effects": {
+      "addPet": "fish",
       "stats": {
        "mood": 4
       }

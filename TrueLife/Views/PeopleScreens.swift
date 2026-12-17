@@ -17,10 +17,11 @@ struct PeopleScreen: View {
                     ForEach(list) { p in
                         NavigationLink(value: Route.person(p.id)) {
                             HStack(spacing: 12) {
-                                Text(p.first.prefix(1)).font(Theme.font(16, .bold)).foregroundStyle(Theme.background).frame(width: 38, height: 38).background(p.g == "male" ? Theme.sky : Theme.pink, in: Circle())
+                                if p.rel == "pet" { PetAvatar(p: p, size: 38) } else
+                                { Text(p.first.prefix(1)).font(Theme.font(16, .bold)).foregroundStyle(Theme.background).frame(width: 38, height: 38).background(p.g == "male" ? Theme.sky : Theme.pink, in: Circle()) }
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text("\(p.first) \(p.last)").font(Theme.font(16, .semibold)).foregroundStyle(Theme.text)
-                                    Text("\(g.relLabel(p)) · \(p.age)").font(Theme.font(12)).foregroundStyle(Theme.muted)
+                                    Text("\(g.relLabel(p)) · \(p.rel == "pet" ? g.petAgeLabel(p) : "\(p.age)")").font(Theme.font(12)).foregroundStyle(Theme.muted)
                                 }
                                 Spacer()
                                 Text("\(p.close)").font(Theme.font(14, .bold)).foregroundStyle(Theme.barColor(p.close))
@@ -50,8 +51,16 @@ struct PersonScreen: View {
         } else if let p = g.person(id) {
             Page(title: "\(p.first) \(p.last)") {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("\(g.relLabel(p)) · Age \(p.age)\(p.occ.map { " · \($0)" } ?? "")").font(Theme.font(14)).foregroundStyle(Theme.muted)
+                    if p.rel == "pet" { HStack(spacing: 12) { PetAvatar(p: p, size: 54); Text(g.petAgeLabel(p)).font(Theme.font(14)).foregroundStyle(Theme.muted) } }
+                    else { Text("\(g.relLabel(p)) · Age \(p.age)\(p.occ.map { " · \($0)" } ?? "")").font(Theme.font(14)).foregroundStyle(Theme.muted) }
                     StatBarRow(label: "Bond", value: p.close)
+                    if p.rel == "pet" {
+                        StatBarRow(label: "Health", value: p.hl ?? 70, color: Theme.green)
+                        StatBarRow(label: "Happiness", value: p.hp ?? 70, color: Theme.yellow)
+                        StatBarRow(label: "Smarts", value: p.sm ?? 50, color: Theme.sky)
+                        StatBarRow(label: "Craziness", value: p.cz ?? 40, color: Theme.pink)
+                        Text("\(p.g == "male" ? "Male" : "Female")\(p.color.map { " · " + $0 } ?? "") · \(Fmt.money(p.mo ?? 65))/month\(p.pk.map { " · " + $0 } ?? "")").font(Theme.font(13)).foregroundStyle(Theme.muted)
+                    }
                     if let l = p.looks, p.rel != "pet" { StatBarRow(label: "Looks", value: l, color: Theme.pink) }
                     if let s = p.smarts, p.rel != "pet" { StatBarRow(label: "Smarts", value: s, color: Theme.sky) }
                     if !p.alive { Text("Passed away").foregroundStyle(Theme.coral) }

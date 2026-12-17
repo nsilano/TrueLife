@@ -17,6 +17,14 @@ public struct Person: Codable, Identifiable, Equatable {
     public var crazy: Int? = nil
     public var species: String? = nil
     public var life: Int? = nil
+    public var breed: String? = nil
+    public var color: String? = nil
+    public var mo: Int? = nil
+    public var pk: String? = nil
+    public var hl: Int? = nil
+    public var hp: Int? = nil
+    public var sm: Int? = nil
+    public var cz: Int? = nil
     public var occ: String? = nil
     public var income: Int? = nil
     public var liveIn: Bool? = nil
@@ -267,6 +275,8 @@ public struct Character: Codable, Equatable {
     public var escLeft: Int? = nil
     public var escCrime: String? = nil
     public var heir: String? = nil
+    public var petMkt: PetMarket? = nil
+    public var petBeg: Int? = nil
     public var calm = 0
     public var glow = 0
     public var habits = Habits()
