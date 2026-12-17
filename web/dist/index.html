@@ -447,11 +447,8 @@ select option{background:#13233A;color:#E6EDF7}select:disabled{opacity:.5}
 .moveout .morow .dot{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid #5a626c;margin-top:2px}
 .moveout .morow.on{background:#1d2a38}.moveout .morow.on .dot{border-color:#59C2FF;background:radial-gradient(#59C2FF 40%,transparent 45%)}
 .moveout .mot{flex:1;min-width:0}.moveout .mot b{display:block;font-size:14px;font-weight:600;color:#fff}.moveout .mot small{display:block;color:#9aa4b2;font-size:12px;line-height:1.3;margin-top:2px}
-.moveout .moclaim{margin-top:6px;cursor:default}.moveout .mocl{display:flex;gap:10px;align-items:center}
-.moveout #moin{flex:none;width:118px;background:#0c0d0e;color:#f2f4f7;border:1px solid #3b4047;border-radius:6px;padding:6px 9px;font:inherit;font-size:15px;font-weight:600}
-.moveout #mosl{flex:1;min-width:0;margin:0}.moveout #moodds{margin-top:5px}.moveout #moodds{color:#c4cad3}
 .moveout .opts{margin:10px 12px 2px}
-.mdl.moveout{gap:9px;padding-top:18px;max-height:calc(100dvh - 16px);overflow-y:auto}.moveout .morow{padding:7px 10px}.moveout .frs .fr{padding:3px 0}
+.mdl.moveout{gap:9px;padding-top:18px}.moveout .morow{padding:7px 10px}.moveout .frs .fr{padding:3px 0}
 </style>
 </head>
 <body>
@@ -3271,13 +3268,12 @@ function moveOutLevel(p,t,why){const pWreck=Math.max(.02,Math.min(.6,.04+(60-t.s
 const SUIT_PTS=[[0,.97],[1,.95],[1.25,.9],[1.5,.8],[2,.6],[3,.3],[5,.08],[8,.03]];
 function suitOdds(claim,dmg){const r=dmg>0?claim/dmg:99;for(let i=1;i<SUIT_PTS.length;i++){const[a,pa]=SUIT_PTS[i-1],[b,pb]=SUIT_PTS[i];if(r<=b)return pa+(pb-pa)*(r-a)/(b-a)}return SUIT_PTS[SUIT_PTS.length-1][1]}
 const suitFee=x=>Math.max(px(500),Math.round(x*.12));
-const suitRange=dmg=>({lo:Math.max(px(100),Math.round(dmg*.1)),hi:dmg*10});
 function suitLine(claim,dmg,dep){const p=Math.round(suitOdds(claim,dmg)*100);return`${p}% chance to win. Lose and you pay ${money(suitFee(claim))} in fees${dep?" and return the deposit":""}.`}
-function moveOutChoices(mo){const{lvl,dmg,dep,first:n}=mo,o=(text,sub,extra)=>Object.assign({text,sub,ok:true},extra||{});let L;
+function moveOutChoices(mo){const{lvl,dmg,dep,first:n}=mo,o=(text,sub)=>({text,sub,ok:true});let L;
  if(lvl==="clean")L=dep?[o("Return the full deposit",`${n} gets back all ${money(dep)}. Good for karma.`),o("Keep the deposit anyway","Against the law. They will almost certainly sue you, and win.")]:[o("Wish them well","Nothing is owed either way.")];
  else if(lvl==="minor")L=dep?[o("Charge the repairs to the deposit",dmg>=dep?`You keep the whole ${money(dep)} and pay the other ${money(dmg-dep)} yourself.`:`You keep ${money(dmg)} and return the other ${money(dep-dmg)}.`),o("Return the full deposit and pay for repairs",`You pay ${money(dep+dmg)} in total. Good for karma.`),o("Keep the whole deposit","Half the time they let it go. Otherwise they sue and you pay legal fees.")]
   :[o("Pay for the repairs yourself",`You pay ${money(dmg)}.`),o(`Bill ${n} for the repairs`,"They might pay. If they refuse, you cover it.")];
- else L=[o(`Sue for ${money(dmg)} (repairs)`,suitLine(dmg,dmg,dep)),o("Sue for a custom amount","You pick the amount. Bigger claims have lower odds.",{custom:true}),
+ else L=[o(`Sue for ${money(dmg)} (repairs)`,suitLine(dmg,dmg,dep)),
   o(dep?"Keep the deposit and cover the rest":"Pay the repairs yourself",dep?(dmg>dep?`You keep the deposit and pay ${money(dmg-dep)} more.`:`You keep ${money(dmg)} and return ${money(dep-dmg)}.`):`You pay ${money(dmg)}.`),
   o("Let it go and pay for the damages",`You return the deposit and pay ${money(dmg)}. Good karma.`)];
  return L.map((x,i)=>Object.assign({i},x))}
@@ -3308,10 +3304,11 @@ function resolveMoveOut(pd,k){const c=C(),m=pd.mo,p=c.props.find(q=>q.addr===m.a
   else{repair();if(ch(.5)){c.money-=dmg;add("karma",-2);t=`You kept the whole deposit. ${n} grumbled but let it go. You paid ${money(dmg)} for the repairs.`}
    else{const back=Math.max(0,dep-dmg),f=fee(dep);c.money-=back+dmg+f;add("karma",-3);add("stress",4);t=`You kept the whole deposit. ${n} took you to court and won. You had to return ${money(back)}, plus ${money(f)} in legal fees, and pay ${money(dmg)} for the repairs.`}}}
  else{
-  if(k===0||k===1){const r=suitRange(dmg),claim=k===0?dmg:Math.max(r.lo,Math.min(r.hi,Math.round(m.claim||dmg))),win=ch(suitOdds(claim,dmg));repair();c.money-=dmg;
+  if(pd.choices.length===4)k=k<=1?0:k-1; // saves from before: two lawsuit rows, now one
+  if(k===0){const claim=dmg,win=ch(suitOdds(claim,dmg));repair();c.money-=dmg;
    if(win){c.money+=claim;add("mood",4);t=`You sued ${n} for ${money(claim)} and won. You kept the ${money(dep)} deposit too, and the repairs cost you ${money(dmg)}.`}
    else{const f=fee(claim);c.money-=dep+f;add("mood",-4);add("stress",5);t=`You sued ${n} for ${money(claim)} and lost. You had to return the ${money(dep)} deposit, pay ${money(f)} in legal fees, and cover the ${money(dmg)} repairs.`}}
-  else if(k===2){const rest=dmg-dep;repair();c.money-=Math.max(dmg,dep);t=dep?(rest>0?`You kept the ${money(dep)} deposit toward the repairs and covered the remaining ${money(rest)}.`:`You kept ${money(dmg)} of the deposit for the repairs and returned the other ${money(-rest)}.`):`You paid ${money(dmg)} to fix the place yourself.`}
+  else if(k===1){const rest=dmg-dep;repair();c.money-=Math.max(dmg,dep);t=dep?(rest>0?`You kept the ${money(dep)} deposit toward the repairs and covered the remaining ${money(rest)}.`:`You kept ${money(dmg)} of the deposit for the repairs and returned the other ${money(-rest)}.`):`You paid ${money(dmg)} to fix the place yourself.`}
   else{c.money-=dep+dmg;repair();add("karma",2);add("mood",-1);t=`You let it go. You returned the ${money(dep)} deposit and paid ${money(dmg)} for the repairs yourself.`}}
  write(t,diff(before,c))}
 function tickRental(p){const c=C();const t=tenantOf(p);if(!t){if(p.cond!=null)p.cond=Math.min(100,p.cond+0);return}
@@ -4094,16 +4091,11 @@ function renderModal0(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==
  $("mdl").className="mdl ev "+(meet?(p.type==="love"?"love":"friend"):(p.tone||"ask"));
  $("mdl").innerHTML=`${p.who?`<div class="band" style="justify-content:space-between;margin-left:60px!important"><b style="color:#fff;font-weight:700;font-size:15px;padding-left:16px">${esc(p.who.name)}</b><span>${esc(p.who.rel)}</span></div>`:`<div class="band"><span>${esc(band)}</span></div>`}<div class="ttl"><span class="evi${p.kind==="trial"||meet&&p.type==="love"?" art":""}" data-icon="${esc(p.id||p.kind||"event")}">${p.kind==="trial"?artImg("gavel"):meet&&p.type==="love"?artImg("heart"):svg("spark")}</span><h2 id="mdt">${esc(title)}</h2></div><p id="mdb">${esc(p.text).replace(/\n/g,"<br>")}</p>${p.rows?`<div class="frs" style="text-align:center">${p.rows.map(r=>`<div class="fr"><b>${esc(r[0])}:</b> ${esc(r[1])}</div>`).join("")}</div>`:""}${meet?personCard(p.person):""}${p.choices.length>1?'<p class="wd">What will you do?</p>':""}<div class="opts">${p.choices.map(o=>`<button class="opt" data-a="choose" data-x="${o.i}"${o.ok?"":" disabled"}>${esc(o.text)}</button>`).join("")}</div>${p.kind==="event"?`<button class="dice" data-a="surprise">${svg("dice")}<span>Surprise me!</span></button>`:""}`}
 
-// ----- Tenant move-out: a flat option list. Each row says what it does; the custom lawsuit row opens a claim box with live odds. -----
-function moClaim(p){const m=p.mo,r=suitRange(m.dmg);return Math.max(r.lo,Math.min(r.hi,Math.round(m.claim||m.dmg)))}
-function moOddsHtml(p){const m=p.mo,cl=moClaim(p),o=Math.round(suitOdds(cl,m.dmg)*100),col=o>=80?"var(--green)":o>=40?"var(--yellow)":"var(--coral)";
- return`<b style="color:${col}">${o}% chance to win.</b> Lose and you pay ${money(suitFee(cl))} in fees${m.dep?" and return the deposit":""}.`}
-const nob=x=>String(x).replace(/\u200b/g,"\u2060"),moShow=v=>locText(money(v)).replace(/\u200b/g,""),moParse=v=>{const d=String(v).replace(/[^0-9]/g,"");return d?Math.round(+d/(CI().fx||1)):null};
-function moveOutHtml(p){const m=p.mo,sel=p.choices.some(o=>o.i===p.sel)?p.sel:0,r=suitRange(m.dmg),cl=moClaim(p);
- const row=o=>{const on=o.i===sel;return`<div class="morow${on?" on":""}" data-a="mopick" data-x="${o.i}"><span class="dot"></span><div class="mot"><b>${esc(o.text)}</b>${o.custom&&on?`<div class="moclaim"><div class="mocl"><input id="moin" type="text" inputmode="numeric" autocomplete="off" aria-label="Claim amount" value="${moShow(cl)}"><input type="range" id="mosl" class="rsl" min="0" max="1000" value="${betPos(cl,r.lo,r.hi)}" data-mn="${r.lo}" data-mx="${r.hi}" aria-label="Claim amount slider"></div><small id="moodds">${nob(moOddsHtml(p))}</small></div>`:o.sub?`<small>${nob(esc(o.sub))}</small>`:""}</div></div>`};
+// ----- Tenant move-out: a flat option list. Each row says what it does; one Confirm at the bottom. -----
+const nob=x=>String(x).replace(/\u200b/g,"\u2060");
+function moveOutHtml(p){const sel=p.choices.some(o=>o.i===p.sel)?p.sel:0;
+ const row=o=>{const on=o.i===sel;return`<div class="morow${on?" on":""}" data-a="mopick" data-x="${o.i}"><span class="dot"></span><div class="mot"><b>${esc(o.text)}</b>${o.sub?`<small>${nob(esc(o.sub))}</small>`:""}</div></div>`};
  return`${p.who?`<div class="band" style="justify-content:space-between;margin-left:60px!important"><b style="color:#fff;font-weight:700;font-size:15px;padding-left:16px">${esc(p.who.name)}</b><span>${esc(p.who.rel)}</span></div>`:`<div class="band"><span>${esc(p.cat||"Landlord")}</span></div>`}<div class="ttl"><span class="evi">${svg("home")}</span><h2 id="mdt">${esc(p.title||"Tenant Moved Out")}</h2></div><p id="mdb">${esc(p.text).replace(/\n/g,"<br>")}</p>${p.rows?`<div class="frs" style="text-align:center">${p.rows.map(r=>`<div class="fr"><b>${esc(r[0])}:</b> ${esc(r[1])}</div>`).join("")}</div>`:""}<div class="morows">${p.choices.map(row).join("")}</div><div class="opts"><button class="opt" data-a="moconfirm">Confirm</button></div>`}
-function moSetClaim(v,from){const p=S.pending;if(!p||!p.mo)return;const r=suitRange(p.mo.dmg);p.mo.claim=Math.max(r.lo,Math.min(r.hi,Math.round(v)));
- if(from!=="sl"){const sl=$("mosl");if(sl)sl.value=betPos(p.mo.claim,r.lo,r.hi)}if(from!=="in"){const i=$("moin");if(i)i.value=moShow(p.mo.claim)}const o=$("moodds");if(o)o.innerHTML=nob(moOddsHtml(p))}
 
 // ----- Me -----
 function whyList(k){const c=C(),w=c.why||factors(),F=w.F[k]||[],T=w.T[k];
@@ -4511,7 +4503,7 @@ const split=x=>{const i=String(x).indexOf("|");return i<0?[x,""]:[x.slice(0,i),x
 const H={
  age:()=>{if(!S.pending&&C().alive)undoPush(JSON.stringify(S));NOTICES.length=0;ageUp();ui.out=null;ui.why=null;ui.mq=C().alive?NOTICES.splice(0):[];ui.modal=ui.mq.shift()||null;save();renderMain()},
  mopick:x=>{const p=S.pending;if(!p||p.kind!=="moveout"||p.sel===+x)return;p.sel=+x;renderMain()},
- moconfirm:()=>{const p=S.pending;if(!p||p.kind!=="moveout")return;const i=$("moin"),v=i?moParse(i.value):null;if(v!=null)moSetClaim(v,"in");const k=p.choices.some(o=>o.i===p.sel)?p.sel:0;H.choose(String(k))},
+ moconfirm:()=>{const p=S.pending;if(!p||p.kind!=="moveout")return;const k=p.choices.some(o=>o.i===p.sel)?p.sel:0;H.choose(String(k))},
  surprise:()=>{const p=S.pending;if(!p)return;const ok=p.choices.filter(x=>x.ok);if(ok.length)H.choose(String(ok[Math.floor(Math.random()*ok.length)].i))},
  choose:x=>{if(S.pending&&S.pending.kind==="grad"){const to=(S.pending.id==="gradc"?["education","jobs",null]:["education","jobs","military",null])[+x];choose(+x);ui.modal=null;save();renderMain();if(to)push(to);return}
   const dr=S.pending&&S.pending.kind==="drive"&&+x===0;if(dr){S.pending=null;ui.modal=null;save();out(runAct("license"));return}const b=clone(C()),n=logCount();choose(+x);const t=newLogText(n);
@@ -4577,8 +4569,8 @@ const H={
   ui.undoStack.pop();undoSave();Object.assign(ui,{modal:null,out:null,why:null,buy:null,exam:null,trip:null,rel:null,emi:null,loan:null,race:null,casino:null,pro:null,upg:null,confirm:null,stack:[]});NOTICES.length=0;save();renderMain()},
  cancelSetup:()=>{ui.setup=false;renderMain()}};
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;const f=H[b.dataset.a];if(f)f(b.dataset.x)});
-document.addEventListener("input",ev=>{const t=ev.target;if(t.id==="mosl"){moSetClaim(betFromPos(t.value,+t.dataset.mn,+t.dataset.mx),"sl");return}if(t.id==="moin"){const v=moParse(t.value);if(v!=null)moSetClaim(v,"in");return}if(t.id==="pf1"&&t.type==="range"){const e=$("pfamt");if(e)e.textContent=money(+t.value)}if(t.id==="lsrent"&&ui.ls){ui.ls.rent=+t.value;$("lsamt").textContent=money(ui.ls.rent);lsNote();return}if(t.id==="rbsl"&&ui.race){const v=betFromPos(t.value,+t.dataset.mn,+t.dataset.mx);ui.race.bet=v;$("rbamt").textContent=money(v);return}if(t.id==="betsl"&&ui.casino){const v=betFromPos(t.value,+t.dataset.mn,+t.dataset.mx);ui.caBet=v;$("bamt").textContent=money(v);$("bplace").textContent="Place bet · "+money(v)}});
-document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="moin"){moSetClaim(S.pending&&S.pending.mo?moClaim(S.pending):0);return}if(t.id==="emc"&&ui.emi){ui.emi.country=t.value;ui.emi.kind="perm";renderMain();return}if(t.id==="emk"&&ui.emi){ui.emi.kind=t.value;renderMain();return}if(t.id==="fmv"){ui.fmv=t.value;return}if(ui.ls&&/^ls(feat|loc|pet|dep)$/.test(t.id)){ui.ls[t.id.slice(2)]=t.value;lsNote();return}if((t.id==="tp1"||t.id==="tp2")&&ui.trip){tripCostLine();return}if(t.id==="rhorse"&&ui.race){ui.race.pick=+t.value;return}if(t.id==="lnamt"&&ui.loan){ui.loan.amt=+t.value;renderMain()}else if(t.id==="lnterm"&&ui.loan){ui.loan.yrs=+t.value;renderMain()}else if(t.id==="cty"){readForm();ui.form.country=t.value;ui.form.city=pick(COUNTRIES[t.value]);if(ui.form.auto){ui.form.first=fname(ui.form.gender,t.value);ui.form.last=lname(t.value)}renderMain()}else if(t.id==="cit")ui.form.city=t.value;else if(t.id==="gen"){readForm();ui.form.gender=t.value;if(ui.form.auto)ui.form.first=fname(t.value,ui.form.country);renderMain()}else if(t.id==="wlt")ui.form.wealth=t.value;else if(t.id==="fn"||t.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
+document.addEventListener("input",ev=>{const t=ev.target;if(t.id==="pf1"&&t.type==="range"){const e=$("pfamt");if(e)e.textContent=money(+t.value)}if(t.id==="lsrent"&&ui.ls){ui.ls.rent=+t.value;$("lsamt").textContent=money(ui.ls.rent);lsNote();return}if(t.id==="rbsl"&&ui.race){const v=betFromPos(t.value,+t.dataset.mn,+t.dataset.mx);ui.race.bet=v;$("rbamt").textContent=money(v);return}if(t.id==="betsl"&&ui.casino){const v=betFromPos(t.value,+t.dataset.mn,+t.dataset.mx);ui.caBet=v;$("bamt").textContent=money(v);$("bplace").textContent="Place bet · "+money(v)}});
+document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="emc"&&ui.emi){ui.emi.country=t.value;ui.emi.kind="perm";renderMain();return}if(t.id==="emk"&&ui.emi){ui.emi.kind=t.value;renderMain();return}if(t.id==="fmv"){ui.fmv=t.value;return}if(ui.ls&&/^ls(feat|loc|pet|dep)$/.test(t.id)){ui.ls[t.id.slice(2)]=t.value;lsNote();return}if((t.id==="tp1"||t.id==="tp2")&&ui.trip){tripCostLine();return}if(t.id==="rhorse"&&ui.race){ui.race.pick=+t.value;return}if(t.id==="lnamt"&&ui.loan){ui.loan.amt=+t.value;renderMain()}else if(t.id==="lnterm"&&ui.loan){ui.loan.yrs=+t.value;renderMain()}else if(t.id==="cty"){readForm();ui.form.country=t.value;ui.form.city=pick(COUNTRIES[t.value]);if(ui.form.auto){ui.form.first=fname(ui.form.gender,t.value);ui.form.last=lname(t.value)}renderMain()}else if(t.id==="cit")ui.form.city=t.value;else if(t.id==="gen"){readForm();ui.form.gender=t.value;if(ui.form.auto)ui.form.first=fname(t.value,ui.form.country);renderMain()}else if(t.id==="wlt")ui.form.wealth=t.value;else if(t.id==="fn"||t.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("input",ev=>{if(ev.target.id==="anyin")ui.draft=ev.target.value;else if(ev.target.id==="fn"||ev.target.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("keydown",ev=>{
  if(ev.key==="Escape"){if(ui.loan&&!ui.modal){ui.loan=null;renderMain()}else if(ui.casino&&ui.casino.phase!=="play"&&ui.casino.phase!=="pick"&&!ui.modal){H.caleave()}else if((ui.buy||ui.pro||ui.exam||ui.upg)&&!ui.modal){ui.buy=null;ui.pro=null;ui.exam=null;ui.upg=null;renderMain()}else if(ui.modal)H.okmodal();else if(ui.stack.length)H.back()}

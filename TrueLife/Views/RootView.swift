@@ -123,24 +123,11 @@ struct EventPopup: View {
     }
 }
 
-/// Tenant move-out: a flat option list. Each row says what it does; the custom lawsuit row opens a claim box with live odds.
+/// Tenant move-out: a flat option list. Each row says what it does; one Confirm at the bottom. Fits on screen without scrolling.
 struct MoveOutPopup: View {
     @Environment(GameStore.self) private var store
     var p: Pending
     @State private var sel = 0
-    @State private var pos: Double = -1
-    @State private var typed = ""
-    @State private var exact: Int? = nil
-    @FocusState private var typing: Bool
-
-    private var m: MoveOut { p.mo! }
-    private var range: (lo: Int, hi: Int) { Game.suitRange(m.dmg) }
-    private var claim: Int {
-        if let e = exact { return Game.clampClaim(e, m.dmg) }
-        if pos >= 0 { return Game.clampClaim(Game.betFromPos(pos, range.lo, range.hi), m.dmg) }
-        return Game.clampClaim(m.claim ?? m.dmg, m.dmg)
-    }
-    private func oddsColor(_ o: Int) -> Color { o >= 80 ? Theme.green : o >= 40 ? Theme.yellow : Theme.coral }
 
     var body: some View {
         PopupBox(border: Theme.ember, banner: p.whoRel ?? "Tenant", bannerName: p.who, bannerColor: Theme.ember, title: p.title.isEmpty ? "Tenant Moved Out" : p.title, icon: "house.fill") {
@@ -156,63 +143,29 @@ struct MoveOutPopup: View {
                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color(hex: 0x31353A), lineWidth: 1))
                 .clipShape(RoundedRectangle(cornerRadius: 8))
                 .padding(.horizontal, 14)
-                BlueButton(text: "Confirm") { confirm() }.padding(.horizontal, 28)
+                BlueButton(text: "Confirm") { store.choose(sel) }.padding(.horizontal, 28)
             }
         }
     }
 
-    @ViewBuilder private func row(_ c: PChoice) -> some View {
+    private func row(_ c: PChoice) -> some View {
         let on = c.id == sel
-        HStack(alignment: .top, spacing: 10) {
+        return HStack(alignment: .top, spacing: 10) {
             Circle().strokeBorder(on ? Color(hex: 0x59C2FF) : Color(hex: 0x5A626C), lineWidth: 2)
                 .background(Circle().fill(on ? Color(hex: 0x59C2FF) : .clear).padding(4))
                 .frame(width: 16, height: 16).padding(.top, 2)
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(c.text).font(Theme.font(14, .bold)).foregroundStyle(.white)
-                if c.custom == true && on { claimBox }
-                else if let s = c.sub { Text(s).font(Theme.font(12)).foregroundStyle(Color(hex: 0x9AA4B2)) }
+                if let s = c.sub { Text(s).font(Theme.font(12)).foregroundStyle(Color(hex: 0x9AA4B2)) }
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 10).padding(.vertical, 8)
+        .padding(.horizontal, 10).padding(.vertical, 7)
         .background(on ? Color(hex: 0x1D2A38) : .clear)
         .contentShape(Rectangle())
-        .onTapGesture { if sel != c.id { sel = c.id; typing = false } }
-        .accessibilityElement(children: .contain)
+        .onTapGesture { sel = c.id }
+        .accessibilityElement(children: .combine)
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
-    }
-
-    private var claimBox: some View {
-        let o = jsRound(Game.suitOdds(claim, m.dmg) * 100)
-        return VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 10) {
-                TextField("Amount", text: Binding(get: { typing ? typed : Fmt.money(claim) }, set: { v in
-                    typed = v
-                    let d = v.filter(\.isNumber)
-                    if let n = Int(d) { exact = jsRound(Double(n) / (Pr.fx > 0 ? Pr.fx : 1)) }
-                }))
-                .keyboardType(.numberPad).focused($typing)
-                .font(Theme.font(15, .bold)).foregroundStyle(.white)
-                .padding(.horizontal, 9).padding(.vertical, 6).frame(width: 128)
-                .background(Color(hex: 0x0C0D0E), in: RoundedRectangle(cornerRadius: 6))
-                .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color(hex: 0x3B4047), lineWidth: 1))
-                .onChange(of: typing) { _, f in if f { typed = Fmt.money(claim) } }
-                .accessibilityLabel("Claim amount")
-                Slider(value: Binding(get: { exact == nil && pos >= 0 ? pos : Game.betPos(claim, range.lo, range.hi) }, set: { pos = $0; exact = nil; typing = false }), in: 0...1)
-                    .tint(Color(hex: 0x59C2FF))
-                    .accessibilityLabel("Claim amount")
-                    .accessibilityValue(Fmt.money(claim))
-            }
-            (Text("\(o)% chance to win. ").bold().foregroundColor(oddsColor(o))
-             + Text("Lose and you pay \(Fmt.money(Game.suitFee(claim))) in fees\(m.dep > 0 ? " and return the deposit" : "").").foregroundColor(Color(hex: 0xC4CAD3)))
-                .font(Theme.font(12))
-        }
-    }
-
-    private func confirm() {
-        typing = false
-        if p.choices.first(where: { $0.id == sel })?.custom == true { store.game.s.pending?.mo?.claim = claim }
-        store.choose(sel)
     }
 }
 

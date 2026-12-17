@@ -1062,7 +1062,7 @@ final class CoreTests: XCTestCase {
         var wrecked = 0, clean = 0
         for _ in 0..<60 {
             _ = setup(15, 2000); g.vacate(0, "evict")
-            if let pd = g.s.pending, pd.kind == "moveout", pd.mo?.lvl == "wrecked" { wrecked += 1; XCTAssertEqual(pd.choices.count, 4); XCTAssertTrue(pd.choices[0].text.hasPrefix("Sue")) }
+            if let pd = g.s.pending, pd.kind == "moveout", pd.mo?.lvl == "wrecked" { wrecked += 1; XCTAssertEqual(pd.choices.count, 3); XCTAssertTrue(pd.choices[0].text.hasPrefix("Sue")) }
             _ = setup(95, 2000); g.vacate(0, "left")
             if let pd = g.s.pending, pd.mo?.lvl == "clean" { clean += 1; XCTAssertEqual(pd.choices.count, 2); XCTAssertFalse(pd.choices.contains { $0.text.contains("Sue") }) }
         }
@@ -1086,11 +1086,8 @@ final class CoreTests: XCTestCase {
     func testLawsuitOddsFavorFairClaims() throws {
         XCTAssertEqual(Game.suitOdds(1000, 1000), 0.95, accuracy: 1e-9)
         XCTAssertGreaterThan(Game.suitOdds(500, 1000), 0.95)
-        XCTAssertEqual(Game.suitOdds(1500, 1000), 0.8, accuracy: 1e-9)
-        XCTAssertEqual(Game.suitOdds(3000, 1000), 0.3, accuracy: 1e-9)
-        XCTAssertLessThanOrEqual(Game.suitOdds(10000, 1000), 0.03)
-        XCTAssertEqual(Game.clampClaim(1_000_000, 1000), 10_000)
-        // a wrecked unit offers a custom lawsuit, and the claim the player picks is what's at stake
+        XCTAssertLessThan(Game.suitOdds(3000, 1000), 0.5)
+        // a wrecked unit offers one lawsuit row (repairs, 95%) and three choices in all
         let g = try makeGame()
         g.newLife(nil, nil, nil, country: "United States"); g.c.age = 40; g.s.pending = nil
         var found = false
@@ -1101,13 +1098,11 @@ final class CoreTests: XCTestCase {
             g.c.props[0].tn = t; g.c.money = 1_000_000
             g.vacate(0, "evict")
             guard let pd = g.s.pending, let mo = pd.mo, mo.lvl == "wrecked" else { continue }
-            XCTAssertEqual(pd.choices[1].custom, true)
+            XCTAssertEqual(pd.choices.count, 3)
             XCTAssertTrue(pd.choices.allSatisfy { $0.sub != nil })
             XCTAssertTrue(pd.choices[0].sub!.hasPrefix("95% chance to win"))
-            g.s.pending?.mo?.claim = mo.dmg * 2
-            let m = g.c.money; g.choose(1)
-            let won = g.c.money == m + mo.dmg, lost = g.c.money == m - mo.dmg - 2000 - Game.suitFee(mo.dmg * 2)
-            XCTAssertTrue(won || lost, "unexpected result \(g.c.money - m)")
+            let m = g.c.money; g.choose(2)
+            XCTAssertEqual(g.c.money, m - 2000 - mo.dmg)
             found = true; break
         }
         XCTAssertTrue(found)

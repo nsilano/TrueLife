@@ -285,13 +285,12 @@ function moveOutLevel(p,t,why){const pWreck=Math.max(.02,Math.min(.6,.04+(60-t.s
 const SUIT_PTS=[[0,.97],[1,.95],[1.25,.9],[1.5,.8],[2,.6],[3,.3],[5,.08],[8,.03]];
 function suitOdds(claim,dmg){const r=dmg>0?claim/dmg:99;for(let i=1;i<SUIT_PTS.length;i++){const[a,pa]=SUIT_PTS[i-1],[b,pb]=SUIT_PTS[i];if(r<=b)return pa+(pb-pa)*(r-a)/(b-a)}return SUIT_PTS[SUIT_PTS.length-1][1]}
 const suitFee=x=>Math.max(px(500),Math.round(x*.12));
-const suitRange=dmg=>({lo:Math.max(px(100),Math.round(dmg*.1)),hi:dmg*10});
 function suitLine(claim,dmg,dep){const p=Math.round(suitOdds(claim,dmg)*100);return`${p}% chance to win. Lose and you pay ${money(suitFee(claim))} in fees${dep?" and return the deposit":""}.`}
-function moveOutChoices(mo){const{lvl,dmg,dep,first:n}=mo,o=(text,sub,extra)=>Object.assign({text,sub,ok:true},extra||{});let L;
+function moveOutChoices(mo){const{lvl,dmg,dep,first:n}=mo,o=(text,sub)=>({text,sub,ok:true});let L;
  if(lvl==="clean")L=dep?[o("Return the full deposit",`${n} gets back all ${money(dep)}. Good for karma.`),o("Keep the deposit anyway","Against the law. They will almost certainly sue you, and win.")]:[o("Wish them well","Nothing is owed either way.")];
  else if(lvl==="minor")L=dep?[o("Charge the repairs to the deposit",dmg>=dep?`You keep the whole ${money(dep)} and pay the other ${money(dmg-dep)} yourself.`:`You keep ${money(dmg)} and return the other ${money(dep-dmg)}.`),o("Return the full deposit and pay for repairs",`You pay ${money(dep+dmg)} in total. Good for karma.`),o("Keep the whole deposit","Half the time they let it go. Otherwise they sue and you pay legal fees.")]
   :[o("Pay for the repairs yourself",`You pay ${money(dmg)}.`),o(`Bill ${n} for the repairs`,"They might pay. If they refuse, you cover it.")];
- else L=[o(`Sue for ${money(dmg)} (repairs)`,suitLine(dmg,dmg,dep)),o("Sue for a custom amount","You pick the amount. Bigger claims have lower odds.",{custom:true}),
+ else L=[o(`Sue for ${money(dmg)} (repairs)`,suitLine(dmg,dmg,dep)),
   o(dep?"Keep the deposit and cover the rest":"Pay the repairs yourself",dep?(dmg>dep?`You keep the deposit and pay ${money(dmg-dep)} more.`:`You keep ${money(dmg)} and return ${money(dep-dmg)}.`):`You pay ${money(dmg)}.`),
   o("Let it go and pay for the damages",`You return the deposit and pay ${money(dmg)}. Good karma.`)];
  return L.map((x,i)=>Object.assign({i},x))}
@@ -322,10 +321,11 @@ function resolveMoveOut(pd,k){const c=C(),m=pd.mo,p=c.props.find(q=>q.addr===m.a
   else{repair();if(ch(.5)){c.money-=dmg;add("karma",-2);t=`You kept the whole deposit. ${n} grumbled but let it go. You paid ${money(dmg)} for the repairs.`}
    else{const back=Math.max(0,dep-dmg),f=fee(dep);c.money-=back+dmg+f;add("karma",-3);add("stress",4);t=`You kept the whole deposit. ${n} took you to court and won. You had to return ${money(back)}, plus ${money(f)} in legal fees, and pay ${money(dmg)} for the repairs.`}}}
  else{
-  if(k===0||k===1){const r=suitRange(dmg),claim=k===0?dmg:Math.max(r.lo,Math.min(r.hi,Math.round(m.claim||dmg))),win=ch(suitOdds(claim,dmg));repair();c.money-=dmg;
+  if(pd.choices.length===4)k=k<=1?0:k-1; // saves from before: two lawsuit rows, now one
+  if(k===0){const claim=dmg,win=ch(suitOdds(claim,dmg));repair();c.money-=dmg;
    if(win){c.money+=claim;add("mood",4);t=`You sued ${n} for ${money(claim)} and won. You kept the ${money(dep)} deposit too, and the repairs cost you ${money(dmg)}.`}
    else{const f=fee(claim);c.money-=dep+f;add("mood",-4);add("stress",5);t=`You sued ${n} for ${money(claim)} and lost. You had to return the ${money(dep)} deposit, pay ${money(f)} in legal fees, and cover the ${money(dmg)} repairs.`}}
-  else if(k===2){const rest=dmg-dep;repair();c.money-=Math.max(dmg,dep);t=dep?(rest>0?`You kept the ${money(dep)} deposit toward the repairs and covered the remaining ${money(rest)}.`:`You kept ${money(dmg)} of the deposit for the repairs and returned the other ${money(-rest)}.`):`You paid ${money(dmg)} to fix the place yourself.`}
+  else if(k===1){const rest=dmg-dep;repair();c.money-=Math.max(dmg,dep);t=dep?(rest>0?`You kept the ${money(dep)} deposit toward the repairs and covered the remaining ${money(rest)}.`:`You kept ${money(dmg)} of the deposit for the repairs and returned the other ${money(-rest)}.`):`You paid ${money(dmg)} to fix the place yourself.`}
   else{c.money-=dep+dmg;repair();add("karma",2);add("mood",-1);t=`You let it go. You returned the ${money(dep)} deposit and paid ${money(dmg)} for the repairs yourself.`}}
  write(t,diff(before,c))}
 function tickRental(p){const c=C();const t=tenantOf(p);if(!t){if(p.cond!=null)p.cond=Math.min(100,p.cond+0);return}

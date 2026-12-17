@@ -344,8 +344,6 @@ public struct PChoice: Codable, Equatable, Identifiable {
     public var k: String? = nil
     /// One-line consequence shown under the choice (move-out prompt).
     public var sub: String? = nil
-    /// The move-out "custom lawsuit" row: opens a claim amount box.
-    public var custom: Bool? = nil
 }
 
 /// A temporary work or student visa. When `left` runs out the character is sent back home unless they became a citizen.
@@ -365,8 +363,6 @@ public struct MoveOut: Codable, Equatable {
     public var dmg: Int, dep: Int, pre: Int, rent: Int
     public var first: String, addr: String
     public var items: [String]
-    /// Custom lawsuit amount the player picked (choice 1 on a wrecked unit).
-    public var claim: Int? = nil
 }
 
 public struct Pending: Codable, Equatable {

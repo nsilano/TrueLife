@@ -23,23 +23,22 @@ const dmg=pd.mo.dmg;m=c.money;choose(0);ok("minor: repairs charged to deposit",M
 p=setup(90,2000,.15);vacate(p,"left");m=c.money;const d2=S.pending.mo.dmg;choose(1);ok("minor: return deposit and pay repairs",c.money===m-2000-d2);
 // wrecked
 p=setup(20,2000,0);const cond0=p.cond;vacate(p,"left");pd=S.pending;
-ok("wrecked prompt",pd.mo.lvl==="wrecked"&&pd.choices.length===4&&/Sue/.test(pd.choices[0].text)&&p.cond<cond0-25,[pd.mo,p.cond]);
+ok("wrecked prompt",pd.mo.lvl==="wrecked"&&pd.choices.length===3&&/Sue/.test(pd.choices[0].text)&&p.cond<cond0-25,[pd.mo,p.cond]);
 const D=pd.mo.dmg;ok("wrecked damage scales with value",D>=400000*.03&&D<=400000*.09);
 m=c.money;rnd=()=>0;choose(0);ok("wrecked: winning a lawsuit pays out",c.money-m===-D+D,c.money-m);
 p=setup(20,2000,0);vacate(p,"left");m=c.money;const D3=S.pending.mo.dmg;rnd=()=>.99;choose(0);ok("wrecked: losing costs deposit, fees and repairs",c.money<m-2000-D3,c.money-m);
-p=setup(20,2000,0);vacate(p,"left");m=c.money;const D4=S.pending.mo.dmg;choose(3);ok("wrecked: let it go",c.money===m-2000-D4);
+p=setup(20,2000,0);vacate(p,"left");m=c.money;const D4=S.pending.mo.dmg;choose(2);ok("wrecked: let it go",c.money===m-2000-D4);
 ok("repairs restore the condition",p.cond>=70,p.cond);
-p=setup(20,2000,0);vacate(p,"left");m=c.money;const D5=S.pending.mo.dmg;choose(2);ok("wrecked: keep deposit, cover the rest",c.money===m-Math.max(D5,2000),c.money-m);
+p=setup(20,2000,0);vacate(p,"left");m=c.money;const D5=S.pending.mo.dmg;choose(1);ok("wrecked: keep deposit, cover the rest",c.money===m-Math.max(D5,2000),c.money-m);
 // lawsuit odds favor fair claims
 ok("fair claim wins about 95%",Math.abs(suitOdds(1000,1000)-.95)<1e-9);
 ok("asking less is even safer",suitOdds(500,1000)>.95);
 ok("odds fall as the claim grows",suitOdds(1500,1000)<suitOdds(1000,1000)&&suitOdds(3000,1000)<suitOdds(1500,1000)&&suitOdds(10000,1000)<=.03,[suitOdds(1500,1000),suitOdds(3000,1000),suitOdds(10000,1000)]);
 p=setup(20,2000,0);vacate(p,"left");pd=S.pending;
 ok("wrecked rows have a consequence line",pd.choices.every(x=>x.sub)&&/95% chance to win/.test(pd.choices[0].sub),pd.choices[0].sub);
-ok("second option is a custom claim",pd.choices[1].custom===true);
-const D6=pd.mo.dmg;pd.mo.claim=D6*2;m=c.money;rnd=()=>.55;choose(1);ok("custom claim at 2x wins below 60%",c.money-m===-D6+D6*2,c.money-m);
-p=setup(20,2000,0);vacate(p,"left");const D7=S.pending.mo.dmg;S.pending.mo.claim=D7*2;m=c.money;rnd=()=>.65;choose(1);ok("custom claim at 2x loses above 60%",c.money===m-D7-2000-suitFee(D7*2),c.money-m);
-p=setup(20,2000,0);vacate(p,"left");const D8=S.pending.mo.dmg;S.pending.mo.claim=D8*1000;m=c.money;rnd=()=>.02;choose(1);ok("absurd claims are capped at 10x",c.money-m===-D8+D8*10,c.money-m);
+ok("only one lawsuit option",pd.choices.filter(x=>/^Sue/.test(x.text)).length===1);
+// old saves had four wrecked rows: picking the old "keep the deposit" (2) still keeps the deposit
+p=setup(20,2000,0);vacate(p,"left");const D9=S.pending.mo.dmg;S.pending.choices.splice(1,0,{i:9,text:"old",ok:true});m=c.money;choose(2);ok("old 4-row saves still resolve",c.money===m-Math.max(D9,2000),c.money-m);
 // queue
 p=setup(90,0,.9);const p2=JSON.parse(JSON.stringify(p));p2.addr="10 Test St";c.props.push(p2);vacate(c.props[0],"left");vacate(c.props[1],"left");
 ok("second move-out waits in the queue",S.pending&&S.pq.length===1);choose(0);ok("queue advances",S.pending&&S.pending.mo.addr==="10 Test St"&&S.pq.length===0);choose(0);ok("queue empties",!S.pending);

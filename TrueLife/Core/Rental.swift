@@ -89,29 +89,26 @@ extension Game {
         return suitPts[suitPts.count - 1].1
     }
     public static func suitFee(_ x: Int) -> Int { max(Pr.px(500), jsRound(Double(x) * 0.12)) }
-    public static func suitRange(_ dmg: Int) -> (lo: Int, hi: Int) { (max(Pr.px(100), jsRound(Double(dmg) * 0.1)), dmg * 10) }
-    public static func clampClaim(_ v: Int, _ dmg: Int) -> Int { let r = suitRange(dmg); return max(r.lo, min(r.hi, v)) }
     public static func suitLine(_ claim: Int, _ dmg: Int, _ dep: Int) -> String {
         "\(jsRound(suitOdds(claim, dmg) * 100))% chance to win. Lose and you pay \(Fmt.money(suitFee(claim))) in fees\(dep > 0 ? " and return the deposit" : "")."
     }
     func moveOutChoices(_ m: MoveOut) -> [PChoice] {
         let dmg = m.dmg, dep = m.dep, n = m.first
-        var L: [(String, String, Bool)] = []
+        var L: [(String, String)] = []
         if m.lvl == "clean" {
-            L = dep > 0 ? [("Return the full deposit", "\(n) gets back all \(Fmt.money(dep)). Good for karma.", false), ("Keep the deposit anyway", "Against the law. They will almost certainly sue you, and win.", false)]
-                : [("Wish them well", "Nothing is owed either way.", false)]
+            L = dep > 0 ? [("Return the full deposit", "\(n) gets back all \(Fmt.money(dep)). Good for karma."), ("Keep the deposit anyway", "Against the law. They will almost certainly sue you, and win.")]
+                : [("Wish them well", "Nothing is owed either way.")]
         } else if m.lvl == "minor" {
-            L = dep > 0 ? [("Charge the repairs to the deposit", dmg >= dep ? "You keep the whole \(Fmt.money(dep)) and pay the other \(Fmt.money(dmg - dep)) yourself." : "You keep \(Fmt.money(dmg)) and return the other \(Fmt.money(dep - dmg)).", false),
-                           ("Return the full deposit and pay for repairs", "You pay \(Fmt.money(dep + dmg)) in total. Good for karma.", false),
-                           ("Keep the whole deposit", "Half the time they let it go. Otherwise they sue and you pay legal fees.", false)]
-                : [("Pay for the repairs yourself", "You pay \(Fmt.money(dmg)).", false), ("Bill \(n) for the repairs", "They might pay. If they refuse, you cover it.", false)]
+            L = dep > 0 ? [("Charge the repairs to the deposit", dmg >= dep ? "You keep the whole \(Fmt.money(dep)) and pay the other \(Fmt.money(dmg - dep)) yourself." : "You keep \(Fmt.money(dmg)) and return the other \(Fmt.money(dep - dmg))."),
+                           ("Return the full deposit and pay for repairs", "You pay \(Fmt.money(dep + dmg)) in total. Good for karma."),
+                           ("Keep the whole deposit", "Half the time they let it go. Otherwise they sue and you pay legal fees.")]
+                : [("Pay for the repairs yourself", "You pay \(Fmt.money(dmg))."), ("Bill \(n) for the repairs", "They might pay. If they refuse, you cover it.")]
         } else {
-            L = [("Sue for \(Fmt.money(dmg)) (repairs)", Game.suitLine(dmg, dmg, dep), false),
-                 ("Sue for a custom amount", "You pick the amount. Bigger claims have lower odds.", true),
-                 (dep > 0 ? "Keep the deposit and cover the rest" : "Pay the repairs yourself", dep > 0 ? (dmg > dep ? "You keep the deposit and pay \(Fmt.money(dmg - dep)) more." : "You keep \(Fmt.money(dmg)) and return \(Fmt.money(dep - dmg)).") : "You pay \(Fmt.money(dmg)).", false),
-                 ("Let it go and pay for the damages", "You return the deposit and pay \(Fmt.money(dmg)). Good karma.", false)]
+            L = [("Sue for \(Fmt.money(dmg)) (repairs)", Game.suitLine(dmg, dmg, dep)),
+                 (dep > 0 ? "Keep the deposit and cover the rest" : "Pay the repairs yourself", dep > 0 ? (dmg > dep ? "You keep the deposit and pay \(Fmt.money(dmg - dep)) more." : "You keep \(Fmt.money(dmg)) and return \(Fmt.money(dep - dmg)).") : "You pay \(Fmt.money(dmg))."),
+                 ("Let it go and pay for the damages", "You return the deposit and pay \(Fmt.money(dmg)). Good karma.")]
         }
-        return L.enumerated().map { var c = PChoice(id: $0.offset, text: $0.element.0, ok: true); c.sub = $0.element.1; if $0.element.2 { c.custom = true }; return c }
+        return L.enumerated().map { var c = PChoice(id: $0.offset, text: $0.element.0, ok: true); c.sub = $0.element.1; return c }
     }
     func vacate(_ i: Int, _ why: String) {
         guard i < c.props.count, let t = c.props[i].tn else { return }
@@ -179,15 +176,17 @@ extension Game {
                 }
             }
         } else {
-            if k == 0 || k == 1 {
-                let claim = k == 0 ? dmg : Game.clampClaim(m.claim ?? dmg, dmg), win = ch(Game.suitOdds(claim, dmg))
+            // saves from before had two lawsuit rows; now there is one
+            let j = pd.choices.count == 4 ? (k <= 1 ? 0 : k - 1) : k
+            if j == 0 {
+                let claim = dmg, win = ch(Game.suitOdds(claim, dmg))
                 repair(); c.money -= dmg
                 if win { c.money += claim; add("mood", 4); t = "You sued \(n) for \(Fmt.money(claim)) and won. You kept the \(Fmt.money(dep)) deposit too, and the repairs cost you \(Fmt.money(dmg))." }
                 else {
                     let f = fee(claim); c.money -= dep + f; add("mood", -4); add("stress", 5)
                     t = "You sued \(n) for \(Fmt.money(claim)) and lost. You had to return the \(Fmt.money(dep)) deposit, pay \(Fmt.money(f)) in legal fees, and cover the \(Fmt.money(dmg)) repairs."
                 }
-            } else if k == 2 {
+            } else if j == 1 {
                 let rest = dmg - dep; repair(); c.money -= max(dmg, dep)
                 t = dep > 0 ? (rest > 0 ? "You kept the \(Fmt.money(dep)) deposit toward the repairs and covered the remaining \(Fmt.money(rest))." : "You kept \(Fmt.money(dmg)) of the deposit for the repairs and returned the other \(Fmt.money(-rest)).") : "You paid \(Fmt.money(dmg)) to fix the place yourself."
             } else {
