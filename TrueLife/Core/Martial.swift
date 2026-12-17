@@ -44,7 +44,7 @@ extension Game {
         if c.age >= 18 && c.money < 80 { return NO("Classes cost $80.") }
         if c.age >= 18 { c.money -= 80 }
         let was = martialLevel(k), had = martialKnown().filter { $0.key.hasPrefix(k + "|") }.count
-        var mp = martialMap; mp[k, default: 0] += ri(10, 16); c.mart = mp
+        var mp = martialMap; mp[k, default: 0] += ri(115, 130); c.mart = mp
         let now = martialLevel(k)
         add("fitness", ri(1, 3)); calm(5); c.skills["sports"] = min(100, (c.skills["sports"] ?? 0) + 2); add("mood", 2)
         if ch(0.04) { add("health", -3); add("mood", -1) }

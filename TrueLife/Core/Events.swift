@@ -201,7 +201,7 @@ extension Game {
         if let v = fx.stress { add("stress", v) }
         if let v = fx.fitness { add("fitness", v) }
         if let v = fx.karma { add("karma", v) }
-        if let v = fx.money { c.money += v }
+        if let v = fx.money, !(v < 0 && c.age < 18) { c.money += v }
         for (t, d) in fx.relationship ?? [:] { for id in targets(t, ids) { closer(id, d) } }
         if let a = fx.addCondition, !hasCond(a), T("CONDS").has(a) { c.conds.append(a) }
         if let a = fx.cureCondition { c.conds.removeAll { $0 == a } }

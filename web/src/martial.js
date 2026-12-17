@@ -36,7 +36,7 @@ function martialRows(){return Object.entries(MARTIAL).map(([k,m])=>{const x=mart
 function martialClass(k){const c=C(),m=MARTIAL[k];if(!m)return R("Pick a style.",false);if(c.age<8)return R("You're too young.",false);
  if(c.age>=18&&c.money<80)return R("Classes cost $80.",false);
  return act(15,()=>{if(c.age>=18)c.money-=80;const mp=martialMap(),was=martialLevel(k),wk=martialKnown().filter(y=>y.style===k).length;
-  mp[k]=(mp[k]||0)+ri(10,16);const now=martialLevel(k);
+  mp[k]=(mp[k]||0)+ri(115,130);const now=martialLevel(k);
   add("fitness",ri(1,3));calm(5);c.skills.sports=Math.min(100,c.skills.sports+2);add("mood",2);
   if(ch(.04)){add("health",-3);add("mood",-1)}
   if(now>was){const nm=martialKnown().filter(y=>y.style===k).slice(wk).map(y=>y.name);

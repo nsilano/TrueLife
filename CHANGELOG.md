@@ -17,6 +17,10 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 - The random "ask for a goldfish instead" choice now actually gives you a fish, and both pet events point you to Relationships.
 - The old flat "adopt a dog/cat/rabbit…" list is gone.
 
+### Fixed (kids' money, martial arts)
+- **Under 18 your money no longer moves.** Parents pay for everything: pet upkeep, cigarettes and alcohol are only billed from 18, and random events can no longer take money from a child (the pet upkeep I added last time was charging kids up to ~$1,000 a year). The only way a minor loses money is owning something that needs upkeep (property, cars). Bills start at 18.
+- **Martial arts:** a class is worth 115–130 XP, so three classes in a year (the yearly cap) reach Black Belt in one year in a single style. No soft lock.
+
 ### Fixed
 - Prompt boxes: the pet portrait no longer crowds the title, and the close (X) button sits inside the top-left corner of the box (web CSS and Swift `PopupBox`/overlay padding).
 
