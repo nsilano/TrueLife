@@ -846,4 +846,27 @@ final class CoreTests: XCTestCase {
         g.c.people.append(g.mkPet("horse")); g.c.people.append(g.mkPet("fish"))
         XCTAssertEqual(g.pets.reduce(0) { $0 + ($1.mo ?? 65) * 12 }, (450 + 6) * 12)
     }
+
+    func testTeenPaysOrAsksParents() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States")
+        g.c.age = 15; g.c.money = 100; g.s.pending = nil; g.c.st.energy = 100
+        var r = g.runActivity("movies", "comedy")
+        XCTAssertEqual(r.ask?.title, "Pay Up"); XCTAssertEqual(r.ask?.buttons.map { $0.1 }, ["pay", "ask"])
+        r = g.runActivity("movies", "comedy", kidPay: "pay")
+        XCTAssertTrue(r.ok); XCTAssertEqual(g.c.money, 85)
+        g.c.money = 3; g.c.yr.uses = [:]
+        r = g.runActivity("movies", "drama")
+        XCTAssertEqual(r.ask?.title, "You're Broke"); XCTAssertEqual(r.ask?.buttons.count, 1)
+        var yes = 0
+        for _ in 0..<200 {
+            g.c.money = 3; g.c.yr.uses = [:]; g.s.pending = nil
+            let q = g.runActivity("concert", nil, kidPay: "ask")
+            if q.ok && q.m.hasPrefix("Your parents covered it") { yes += 1 }
+            XCTAssertEqual(g.c.money, 3, "parents pay, the kid's wallet doesn't move")
+        }
+        XCTAssertTrue(yes > 60 && yes < 140, "about 50/50, got \(yes)")
+        g.c.age = 20; g.c.yr.uses = [:]; g.s.pending = nil
+        XCTAssertNil(g.runActivity("movies", "comedy").ask, "adults just pay")
+    }
 }

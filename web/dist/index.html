@@ -1975,7 +1975,32 @@ function blockedByLife(id,arg){const c=C();
 function runAct(id,arg){const A=ACTS.find(x=>x.id===id);if(!A||!A.fn)return R("Unknown activity.",false);const c=C();
  if(c.prison)return R("You can't do that from prison.",false);if(c.age<A.min)return R("You're too young for that.",false);
  const blk=blockedByLife(id,arg);if(blk)return R(blk,false);
- KICK=A.t?A.t(c.age):null;const lk=A.id+(arg&&A.rows?"|"+arg:"");try{if(A.lim&&yrCount(lk)>=A.lim)return R(A.lim===1?"You've already done that this year. Try again next year.":"You've done that enough this year. Try again next year.",false);if(A.exam&&arg===undefined){if(!c.alive)return R("You're no longer with us.",false);if(S.pending)return R("Decide on the event first.",false);return A.fn()}const r=act(A.e,()=>A.fn(arg));if(r.ok){maybeMeet(A.id);if(A.lim)yrBump(lk)}return r}finally{KICK=null}}
+ KICK=A.t?A.t(c.age):null;const lk=A.id+(arg&&A.rows?"|"+arg:"");try{if(A.lim&&yrCount(lk)>=A.lim)return R(A.lim===1?"You've already done that this year. Try again next year.":"You've done that enough this year. Try again next year.",false);if(A.exam&&arg===undefined){if(!c.alive)return R("You're no longer with us.",false);if(S.pending)return R("Decide on the event first.",false);return A.fn()}const kp=kidPayGate(A,arg);if(kp&&kp.stop)return kp.stop;const r=act(A.e,()=>A.fn(arg));kidPaySettle(kp,r);if(r.ok){maybeMeet(A.id);if(A.lim)yrBump(lk)}return r}finally{KICK=null;KIDPAY=null}}
+// ----- Under 18: paid outings ask "pay it yourself or ask your parents" -----
+let KIDPAY=null;
+const KID_SELF_CHARGED=new Set(["concert","shop","accs"]);
+function kidCost(A,arg){const id=A.id;
+ if(id==="movies")return[15,"a movie ticket"];if(id==="concert")return[80,"a concert ticket"];if(id==="zoo")return[40,"a zoo ticket"];
+ if(id==="outdoor"&&arg==="camp")return[150,"a camping trip"];if(id==="outdoor"&&arg==="fish")return[40,"a fishing trip"];
+ if(id==="salon"&&SALON[arg])return[SALON[arg].cost,SALON[arg].name.toLowerCase()];
+ if((id==="shop"||id==="accs")){const X=SHOP[arg]||ACCS[arg];if(X)return[Math.round(X.cost/8),X.name.toLowerCase()]}
+ return null}
+function kidPayGate(A,arg){const c=C();if(c.age>=18||c.prison)return null;const k=kidCost(A,arg);if(!k||!(k[0]>0))return null;const[cost,what]=k,id=A.id;
+ if(!KIDPAY){const broke=c.money<cost;
+  return{stop:R("",true,null,{ask:{cat:"Your Wallet",title:broke?"You're Broke":"Pay Up",icon:"coin",art:"coin",a:"kidpay",
+   desc:broke?`You're broke. ${cap(what)} costs ${money(cost)}, so you'll have to ask your parents.`:`${cap(what)} costs ${money(cost)}. Pay for it yourself, or ask your parents?`,
+   rows:[["Price",money(cost)],["Your money",money(Math.max(0,c.money))]],note:null,
+   buttons:(broke?[]:[[`Pay ${money(cost)}`,"pay|"+id+"|"+(arg||"")]]).concat([["Ask your parents","ask|"+id+"|"+(arg||"")]])}})}}
+ if(KIDPAY==="pay"){if(c.money<cost)return{stop:R(`You don't have ${money(cost)}.`,false)};return{cost,self:KID_SELF_CHARGED.has(id),paid:true}}
+ // asking: 50/50, and the parents pay
+ const par=parents();if(!par.length)return{stop:R("You don't have anyone to ask. You'll have to pay yourself.",false)};
+ if(!ch(.5)){par.forEach(p=>closer(p.id,-1));return{stop:R(`You asked your parents for the money for ${what}. They said no.`,true)}}
+ if(KID_SELF_CHARGED.has(id))c.money+=cost;
+ return{cost,self:KID_SELF_CHARGED.has(id),granted:KID_SELF_CHARGED.has(id)}}
+function kidPaySettle(kp,r){if(!kp||!kp.cost)return;const c=C();
+ if(!r.ok){if(kp.granted)c.money-=kp.cost;return}
+ if(kp.paid&&!kp.self)c.money-=kp.cost;
+ if(!kp.paid)r.m="Your parents covered it. "+r.m}
 function lifestyleAct(k,v){QUIET=true;try{return act(0,()=>setHabit(k,v))}finally{QUIET=false}}
 function moneyAct(fn,...args){return act(0,()=>fn(...args))}
 function crimeAct(id){const K=CRIMES.find(x=>x.id===id);return act(K&&K.years[1]>=4?20:10,()=>crime(id))}
@@ -3951,6 +3976,7 @@ const H={
   save();renderMain()},
  tab:x=>{ui.stack=[{id:x}];ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain();$("pgbody").scrollTop=0},
  go:x=>{const[id,arg]=split(x);push(id,arg||undefined)},
+ kidpay:x=>{const q=x.split("|");ui.buy=null;KIDPAY=q[0];try{out(runAct(q[1],q.slice(2).join("|")||undefined))}finally{KIDPAY=null}},
  petopen:x=>{ui.buy=petInfo(x);renderMain()},petbuy:x=>{ui.buy=null;out(act(5,()=>petBuy(x)))},
  back:()=>{ui.stack.pop();ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain()},
  whyopen:x=>{ui.stack=[{id:"me"}];ui.out=null;ui.why=x;renderMain()},

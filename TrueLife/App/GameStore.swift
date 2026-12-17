@@ -97,6 +97,10 @@ final class GameStore {
     func confirmBuy(_ mode: String) {
         guard let b = buy else { return }
         buy = nil
+        if b.sid == "kid" {
+            let p = b.lid.split(separator: "|", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
+            run { game.runActivity(p[0], p.count > 1 && !p[1].isEmpty ? p[1] : nil, kidPay: mode) }; return
+        }
         if b.sid == "pet" { run { game.act(5) { game.petBuy(b.lid) } }; return }
         if b.act == "loan" { run { game.loanPayoff(mode) }; return }
         if b.act != nil { run { game.propAct(mode) }; return }

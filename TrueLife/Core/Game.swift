@@ -73,6 +73,7 @@ public final class Game {
     public var c: Character { get { s.c } set { s.c = newValue } }
 
     // MARK: Random
+    var kidPay: String? = nil
     func rnd() -> Double { s.rng.next() }
     func ri(_ a: Int, _ b: Int) -> Int { a + Int(floor(rnd() * Double(b - a + 1))) }
     func ch(_ p: Double) -> Bool { rnd() < p }

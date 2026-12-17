@@ -103,7 +103,8 @@ extension Game {
     public func optionRows(_ A: ActivityDef) -> [OptionRow] { (A.rows?(self) ?? []).map { OptionRow(key: $0.key, title: $0.title, sub: $0.sub) } }
 
     /// Runs an Activities-menu item. `arg` is the option key (or "game|bet" for gambling).
-    public func runActivity(_ id: String, _ arg: String? = nil) -> Result {
+    public func runActivity(_ id: String, _ arg: String? = nil, kidPay: String? = nil) -> Result {
+        self.kidPay = kidPay; defer { self.kidPay = nil }
         guard let A = activities.first(where: { $0.id == id }) else { return NO("Unknown activity.") }
         if c.prison != nil { return NO("You can't do that from prison.") }
         if c.age < A.minAge { return NO("You're too young for that.") }
@@ -120,7 +121,9 @@ extension Game {
             if s.pending != nil { return NO("Decide on the event first.") }
             switch id { case "license": return drivingTest(nil); case "bar": return barExam(nil); case "pilot": return pilotLicense(nil); default: return boatingTest(nil) }
         }
-        let r = act(A.energy) { () -> Result in
+        var kp: KidPayState? = nil
+        if let gate = kidPayGate(A.id, a) { if let stop = gate.stop { return stop }; kp = gate }
+        var r = act(A.energy) { () -> Result in
             switch id {
             case "gym": return gym()
             case "run": return run()
@@ -167,6 +170,7 @@ extension Game {
             default: return NO("Unknown activity.")
             }
         }
+        kidPaySettle(kp, &r)
         if r.ok { if A.lim != nil { yrBump(lk) }; maybeMeet(id) }
         return r
     }
