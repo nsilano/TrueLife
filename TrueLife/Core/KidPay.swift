@@ -40,9 +40,10 @@ extension Game {
             let broke = c.money < cost
             var info = PurchaseInfo(sid: "kid", lid: id + "|" + arg, icon: "coin", title: broke ? "You're Broke" : "Pay Up", cat: "Your Wallet",
                                     desc: broke ? "You're broke. \(Fmt.cap(what)) costs \(Fmt.money(cost)), so you'll have to ask your parents." : "\(Fmt.cap(what)) costs \(Fmt.money(cost)). Pay for it yourself, or ask your parents?")
+            info.noClose = true
             info.rows = [("Price", Fmt.money(cost)), ("Your money", Fmt.money(max(0, c.money)))]
             if !broke { info.buttons.append(("Pay \(Fmt.money(cost))", "pay")) }
-            info.buttons.append(("Ask your parents", "ask"))
+            info.buttons.append(("Ask your parents", "ask")); info.buttons.append(("Never mind", "cancel"))
             var r = Result(m: ""); r.ask = info
             return KidPayState(stop: r)
         }

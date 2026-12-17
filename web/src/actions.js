@@ -364,10 +364,10 @@ function kidCost(A,arg){const id=A.id;
  return null}
 function kidPayGate(A,arg){const c=C();if(c.age>=18||c.prison)return null;const k=kidCost(A,arg);if(!k||!(k[0]>0))return null;const[cost,what]=k,id=A.id;
  if(!KIDPAY){const broke=c.money<cost;
-  return{stop:R("",true,null,{ask:{cat:"Your Wallet",title:broke?"You're Broke":"Pay Up",icon:"coin",art:"coin",a:"kidpay",
+  return{stop:R("",true,null,{ask:{cat:"Your Wallet",title:broke?"You're Broke":"Pay Up",icon:"coin",art:"coin",a:"kidpay",noclose:true,
    desc:broke?`You're broke. ${cap(what)} costs ${money(cost)}, so you'll have to ask your parents.`:`${cap(what)} costs ${money(cost)}. Pay for it yourself, or ask your parents?`,
    rows:[["Price",money(cost)],["Your money",money(Math.max(0,c.money))]],note:null,
-   buttons:(broke?[]:[[`Pay ${money(cost)}`,"pay|"+id+"|"+(arg||"")]]).concat([["Ask your parents","ask|"+id+"|"+(arg||"")]])}})}}
+   buttons:(broke?[]:[[`Pay ${money(cost)}`,"pay|"+id+"|"+(arg||"")]]).concat([["Ask your parents","ask|"+id+"|"+(arg||"")],["Never mind","cancel|"+id+"|"]])}})}}
  if(KIDPAY==="pay"){if(c.money<cost)return{stop:R(`You don't have ${money(cost)}.`,false)};return{cost,self:KID_SELF_CHARGED.has(id),paid:true}}
  // asking: 50/50, and the parents pay
  const par=parents();if(!par.length)return{stop:R("You don't have anyone to ask. You'll have to pay yourself.",false)};

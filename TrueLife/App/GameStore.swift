@@ -98,6 +98,7 @@ final class GameStore {
         guard let b = buy else { return }
         buy = nil
         if b.sid == "kid" {
+            if mode == "cancel" { changed(); return }
             let p = b.lid.split(separator: "|", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
             run { game.runActivity(p[0], p.count > 1 && !p[1].isEmpty ? p[1] : nil, kidPay: mode) }; return
         }

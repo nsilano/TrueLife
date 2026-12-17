@@ -18,7 +18,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 - The old flat "adopt a dog/cat/rabbit…" list is gone.
 
 ### Added (teen spending prompts)
-- Under 18, paid outings (movie, concert, zoo, camping, fishing, salon and spa, shopping, accessories) now open a prompt: **Pay $X** (only if you have the money) or **Ask your parents**. If you're broke the prompt says "You're broke" and the only choice is to ask. Asking is a 50/50: yes means your parents pay and your wallet doesn't move; no costs a little closeness. Adults just pay. Web `kidPayGate` in `actions.js`, Swift `Core/KidPay.swift`; new web test `kidpay.js`, Swift test `testTeenPaysOrAsksParents` (45 tests).
+- Under 18, paid outings (movie, concert, zoo, camping, fishing, salon and spa, shopping, accessories) now open a prompt: **Pay $X** (only if you have the money) or **Ask your parents**. If you're broke the prompt says "You're broke" and the only choice is to ask. Asking is a 50/50: yes means your parents pay and your wallet doesn't move; no costs a little closeness. Every prompt also has a **Never mind** button, and it has no X because it's a forced choice. Adults just pay. Web `kidPayGate` in `actions.js`, Swift `Core/KidPay.swift`; new web test `kidpay.js`, Swift test `testTeenPaysOrAsksParents` (45 tests).
 
 ### Fixed (kids' money, martial arts)
 - **Under 18 your money no longer moves.** Parents pay for everything: pet upkeep, cigarettes and alcohol are only billed from 18, and random events can no longer take money from a child (the pet upkeep I added last time was charging kids up to ~$1,000 a year). The only way a minor loses money is owning something that needs upkeep (property, cars). Bills start at 18.
