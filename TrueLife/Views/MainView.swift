@@ -133,6 +133,15 @@ struct BottomBar: View {
                 }.foregroundStyle(.white).frame(width: 74, height: 74).background(Theme.coral, in: Circle())
                 .shadow(color: Theme.coral.opacity(0.5), radius: 10).offset(y: -12)
             }.disabled(store.game.s.pending != nil || !store.c.alive)
+            .overlay(alignment: .topLeading) {
+                if store.canUndo && store.c.alive {
+                    Button { store.undo() } label: {
+                        Image(systemName: "minus").font(.system(size: 18, weight: .heavy)).foregroundStyle(Theme.muted)
+                            .frame(width: 40, height: 40).background(Theme.panel, in: Circle()).overlay(Circle().stroke(Theme.background, lineWidth: 3))
+                            .shadow(color: .black.opacity(0.35), radius: 4)
+                    }.buttonStyle(.plain).accessibilityLabel("Undo last year").offset(x: -58, y: -34)
+                }
+            }
             tab("Relationships", "heart.fill", .people)
             tab("Activities", "ellipsis.circle.fill", .activities)
         }.padding(.horizontal, 6).padding(.top, 6).padding(.bottom, 4).background(Theme.panel)
@@ -157,6 +166,7 @@ struct DeathView: View {
                     Text("\(c.first) \(c.last)").font(Theme.font(28, .bold)).foregroundStyle(Theme.text)
                     Text("Died at \(c.age) of \(c.cause ?? "unknown causes")").font(Theme.font(16)).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
                     Note("Born in \(c.born), \(c.country). Final occupation: \(g.occupation).\nNet worth \(Fmt.money(g.netWorth)) · Peak net worth \(Fmt.money(g.s.peakNet))\nFriends made \(g.s.friendsMade) · Jobs held \(g.s.jobsHeld) · Years in prison \(g.s.yearsInPrison)")
+                    if store.canUndo { BlueButton(text: "Undo last year") { store.undo() } }
                     BlueButton(text: "Start a new life") { store.startOver() }
                 }.padding(24)
             }

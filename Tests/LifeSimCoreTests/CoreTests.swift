@@ -494,6 +494,18 @@ final class CoreTests: XCTestCase {
         XCTAssertNil(g.s.pending); XCTAssertTrue(g.c.ed.diploma)
     }
 
+    func testUndoRestoresEverythingBeforeAgeUp() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        g.c.age = 30; g.c.money = 5000; g.s.pending = nil
+        let snap = try JSONEncoder().encode(g.s)
+        let before = g.c
+        g.ageUp()
+        XCTAssertNotEqual(g.c.age, before.age)
+        g.s = try JSONDecoder().decode(State.self, from: snap)
+        XCTAssertEqual(g.c, before)
+    }
+
     func testOwningSeveralCars() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil)

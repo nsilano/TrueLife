@@ -1,5 +1,7 @@
 // ---------- Save ----------
 const SAVE_KEY="truelife.save.v2",OLD_KEY="truelife.save.v1";
+const UNDO_KEY="truelife.undo.v2";
+function undoSet(v){ui.undo=v;try{if(v)localStorage.setItem(UNDO_KEY,v);else localStorage.removeItem(UNDO_KEY)}catch(e){}}
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
 function load(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.c&&s.v===2){S=s;normalize(s);S.c.why=S.c.why||factors();return s}}catch(e){}
  try{const s=JSON.parse(localStorage.getItem(OLD_KEY));if(s&&s.c)return migrate(s)}catch(e){}return null}
@@ -91,7 +93,7 @@ function renderMain(){const c=C();
   $("log").innerHTML=S.log.map(y=>`<div class="yr"><h3>Age ${y.age}</h3>${y.e.map(e=>`<p class="en ${logTone(e[1])}">${esc(e[0])}${e[1]?`<small>${esc(e[1])}</small>`:""}</p>`).join("")}</div>`).join("");
   ui.lastLogLen=L;requestAnimationFrame(()=>{$("log").scrollTop=$("log").scrollHeight})}
  $("stats").innerHTML=["health","mood","smarts","charm","fitness"].map(k=>statRow(STAT_LABEL[k],statVal(k),{a:"whyopen",x:k})).join("");
- $("age").disabled=!c.alive||!!S.pending||ui.setup||ui.busy;
+ $("age").disabled=!c.alive||!!S.pending||ui.setup||ui.busy;$("undo").hidden=!ui.undo||!c.alive||ui.setup;
  $("choice").hidden=true;
  renderPage();renderModal();renderCover()}
 
@@ -377,7 +379,7 @@ function renderCover(){const cv=$("cover"),c=C();const show=ui.setup||!c.alive;c
   ${card("Life in numbers",il("Born in",c.born||c.city)+il("Final net worth",money(netWorth()),netWorth()<0?"var(--coral)":"var(--green)")+il("Peak net worth",money(S.peakNet))+il("Occupation",c.retired?"Retired":(c.job?jobTitle(c.job):"None"))+il("Education",eduSummary())+il("Children",String(c.people.filter(p=>p.rel==="child").length))+il("Friends made",String(S.friendsMade))+il("Jobs held",String(S.jobsHeld))+(c.record?il("Criminal record",String(c.record)):"")+(S.yearsInPrison?il("Years in prison",String(S.yearsInPrison)):""))}
   ${card("Final stats",STATS.filter(k=>k!=="energy").map(k=>statRow(cap(k),c.st[k])).join(""))}
   ${tail.length?card("Final year",tail.map(e=>`<div>${esc(e[0])}</div>`).join("")):""}
-  <button class="prim" data-a="newlife">Start a New Life</button></div>`}
+  ${ui.undo?`<button class="prim alt" data-a="undo">Undo last year</button>`:""}<button class="prim" data-a="newlife">Start a New Life</button></div>`}
 
 // ----- Handlers -----
 // In-game dropdown (replaces the native <select>): a hidden input keeps the value, the list opens inline.
@@ -502,7 +504,7 @@ const logCount=()=>S.log.reduce((n,y)=>n+y.e.length,0);
 function newLogText(n){const all=[];S.log.forEach(y=>y.e.forEach(e=>all.push(e[0])));return all.slice(n).join("\n")}
 const split=x=>{const i=String(x).indexOf("|");return i<0?[x,""]:[x.slice(0,i),x.slice(i+1)]};
 const H={
- age:()=>{NOTICES.length=0;ageUp();ui.out=null;ui.why=null;if(NOTICES.length&&C().alive)ui.modal=NOTICES.shift();save();renderMain()},
+ age:()=>{if(!S.pending&&C().alive)undoSet(JSON.stringify(S));NOTICES.length=0;ageUp();ui.out=null;ui.why=null;if(NOTICES.length&&C().alive)ui.modal=NOTICES.shift();save();renderMain()},
  surprise:()=>{const p=S.pending;if(!p)return;const ok=p.choices.filter(x=>x.ok);if(ok.length)H.choose(String(ok[Math.floor(Math.random()*ok.length)].i))},
  choose:x=>{if(S.pending&&S.pending.kind==="grad"){const to=["education","jobs","military",null][+x];choose(+x);ui.modal=null;save();renderMain();if(to)push(to);return}
   const dr=S.pending&&S.pending.kind==="drive"&&+x===0;if(dr){S.pending=null;ui.modal=null;save();out(runAct("license"));return}const b=clone(C()),n=logCount();choose(+x);const t=newLogText(n);
@@ -529,7 +531,7 @@ const H={
  studyHard:()=>out(studyHard()),skip:()=>out(skipClass()),enroll:x=>{const[k,m]=split(x);out(enrollProgram(k,m))},exam:()=>out(exam()),
  harder:()=>out(workHarder()),promo:()=>out(promo()),retire:()=>out(retire()),apply:x=>out(applyJob(x)),
  ask:x=>{ui.confirm=x;renderMain()},cancel:()=>{ui.confirm=null;ui.menu=null;renderMain()},
- yes:x=>{if(x==="restart"){ui.confirm=null;openSetup();renderMain();return}
+ yes:x=>{if(x==="restart"){ui.confirm=null;undoSet(null);openSetup();renderMain();return}
   if(x==="quit")return out(quit());if(x==="dropout")return out(dropOut());if(x==="breakup")return out(interact("breakup",top().arg));if(x==="sellhome")return out(moneyAct(sellHome))},
  interact:x=>{if(x==="propose"){ui.pro={id:top().arg};renderMain();return}out(interact(x,top().arg))},
  racego:()=>{const e=raceGo(ui.race);if(e)ui.race.msg=e;save();renderMain()},racebet:()=>{const rc=ui.race,v=$("rhorse");const e=raceBet(rc,v?v.value:0,rc.bet);if(e)rc.msg=e;save();renderMain()},racewatch:()=>{raceWatch(ui.race);renderMain()},raceclose:()=>{ui.race=null;renderMain()},racedone:()=>{ui.race=null;save();renderMain()},
@@ -554,8 +556,10 @@ const H={
  emiclose:()=>{ui.emi=null;renderMain()},emiopen:()=>{ui.emi={};renderMain()},emigo:()=>{const k=$("emc")?$("emc").value:null;ui.emi=null;out(emigrate(k));renderMain()},
  doprop:()=>{const id=ui.pro.id,r=+$("prg").value,v=$("pvn").value;const res=proposeTo(id,r,v);out(res)},
  view:x=>{readForm();ui.form.view=x;renderMain()},rerollform:()=>{ui.form=rollForm();renderMain()},
- born:()=>{readForm();const F=ui.form;newLife(F.first.trim(),F.last.trim(),F.gender,{country:F.country,city:F.city,wealth:F.wealth||null});ui.form=null;ui.setup=false;ui.stack=[];ui.out=null;ui.lastLogLen=-1;save();renderMain()},
- newlife:()=>{openSetup();renderMain()},
+ born:()=>{undoSet(null);readForm();const F=ui.form;newLife(F.first.trim(),F.last.trim(),F.gender,{country:F.country,city:F.city,wealth:F.wealth||null});ui.form=null;ui.setup=false;ui.stack=[];ui.out=null;ui.lastLogLen=-1;save();renderMain()},
+ newlife:()=>{undoSet(null);openSetup();renderMain()},
+ undo:()=>{if(!ui.undo)return;try{const s=JSON.parse(ui.undo);S=s;normalize(s);S.rng=(Math.random()*4294967296)|0;S.c.why=factors()}catch(e){return}
+  undoSet(null);Object.assign(ui,{modal:null,out:null,why:null,buy:null,exam:null,trip:null,rel:null,emi:null,loan:null,race:null,casino:null,pro:null,upg:null,confirm:null,stack:[]});NOTICES.length=0;save();renderMain()},
  cancelSetup:()=>{ui.setup=false;renderMain()}};
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;const f=H[b.dataset.a];if(f)f(b.dataset.x)});
 document.addEventListener("input",ev=>{const t=ev.target;if(t.id==="rbsl"&&ui.race){const v=betFromPos(t.value,+t.dataset.mn,+t.dataset.mx);ui.race.bet=v;$("rbamt").textContent=money(v);return}if(t.id==="betsl"&&ui.casino){const v=betFromPos(t.value,+t.dataset.mn,+t.dataset.mx);ui.caBet=v;$("bamt").textContent=money(v);$("bplace").textContent="Place bet · "+money(v)}});
@@ -569,7 +573,7 @@ document.addEventListener("keydown",ev=>{
 
 // ---- EXTRA_SCREENS ----
 try{
- S=load();
+ S=load();try{ui.undo=localStorage.getItem(UNDO_KEY)||null}catch(e){}
  if(!S){newLife();openSetup()}
  renderMain();
 }catch(err){const d=document.createElement("div");d.className="err";d.textContent="Something went wrong: "+err.message;$("app").appendChild(d);console.error(err)}

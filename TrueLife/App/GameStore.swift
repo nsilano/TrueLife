@@ -31,6 +31,10 @@ final class GameStore {
     var needsSetup: Bool
     let contentError: String?
     private let saveURL: URL
+    private let undoURL: URL
+    /// The whole game state from just before the last age-up, so the minus button can undo it.
+    private(set) var undoData: Data?
+    var canUndo: Bool { undoData != nil }
 
     // New-life setup choices
     var form = SetupForm()
@@ -46,6 +50,8 @@ final class GameStore {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         saveURL = dir.appendingPathComponent("truelife-save-v3.json")
+        undoURL = dir.appendingPathComponent("truelife-undo-v3.json")
+        undoData = try? Data(contentsOf: undoURL)
         let g = Game(catalog: catalog)
         if let data = try? Data(contentsOf: saveURL), let st = try? JSONDecoder().decode(State.self, from: data), st.v == State.version {
             g.s = st; needsSetup = false
@@ -97,7 +103,23 @@ final class GameStore {
     func casinoOpen(_ g: String) { run { game.casinoOpen(g) } }
     /// Runs a casino table move, then refreshes and saves.
     func casinoDo(_ f: () -> Void) { withAnimation(.easeOut(duration: 0.2)) { f(); changed() } }
-    func ageUp() { game.notices = []; game.ageUp(); modal = game.c.alive ? game.notices.first : nil; game.notices = []; changed() }
+    func ageUp() {
+        if game.s.pending == nil && game.c.alive { setUndo(try? JSONEncoder().encode(game.s)) }
+        game.notices = []; game.ageUp(); modal = game.c.alive ? game.notices.first : nil; game.notices = []; changed()
+    }
+    private func setUndo(_ d: Data?) {
+        undoData = d
+        if let d { try? d.write(to: undoURL, options: .atomic) } else { try? FileManager.default.removeItem(at: undoURL) }
+    }
+    /// Reverts everything since the last age-up (the minus button).
+    func undo() {
+        guard let d = undoData, let st = try? JSONDecoder().decode(State.self, from: d) else { return }
+        game.s = st
+        game.s.rng = Mulberry(seed: UInt32.random(in: 1...UInt32.max)) // re-roll: the next year can go differently
+        setUndo(nil)
+        modal = nil; buy = nil; exam = nil; loanDraft = nil; tripKind = nil; relocateOpen = false; emigrateOpen = false; proposeFor = nil; upgradeFor = nil; toast = nil
+        changed()
+    }
     func choose(_ i: Int) {
         let before = game.s.log.last?.e.count ?? 0, beforeAge = game.s.log.count
         let wasDrive = game.s.pending?.kind == "drive"
@@ -132,10 +154,10 @@ final class GameStore {
         let f = form
         game.newLife(f.first.trimmingCharacters(in: .whitespaces), f.last.trimmingCharacters(in: .whitespaces), f.gender,
                      country: f.country, city: f.city, wealth: f.wealth.isEmpty ? nil : f.wealth)
-        needsSetup = false; modal = nil; changed()
+        needsSetup = false; modal = nil; setUndo(nil); changed()
     }
     func randomizeForm() { let w = form.wealth, v = form.adultPreview; form = game.rollSetup(); form.wealth = w; form.adultPreview = v; rev += 1 }
-    func startOver() { form = game.rollSetup(); needsSetup = true; rev += 1 }
+    func startOver() { setUndo(nil); form = game.rollSetup(); needsSetup = true; rev += 1 }
     func cancelSetup() { needsSetup = false; rev += 1 }
     func changed() {
         rev += 1

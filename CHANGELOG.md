@@ -2,7 +2,11 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – Graduation prompt (web + Swift)
+## [Unreleased] – Undo last year (minus button) (web + Swift)
+- **De-age / undo button:** a small round "−" button next to AGE. Every time you age up, the game snapshots the entire state (all stats, money, people, log, assets, traits…). Tapping "−" reverts everything back to just before that age-up, including anything you did afterwards, and re-rolls the dice so the year can go differently. It disappears once used, and also appears on the death screen ("Undo last year") so a bad death can be undone. Starting a new life clears it.
+- The snapshot is saved to disk (web localStorage, Swift file) so undo survives closing the app. Web test `test/undo.js`, Swift test `testUndoRestoresEverythingBeforeAgeUp`.
+
+## v31 – Graduation prompt (web + Swift)
 - **High school graduation now asks what's next.** When you graduate, a popup congratulates you and offers: Go to college (opens Education), Join the workforce (opens Jobs), Join the military (opens Military), or Take some time off (small mood boost, stays on the main screen). The result popup is skipped so you land straight on the page you picked.
 - Swift: `GameStore.navRequest` lets popups open a screen; new test `testGraduationAsksWhatsNext`, web test `test/grad.js`.
 
