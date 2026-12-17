@@ -18,6 +18,9 @@ struct MainView: View {
             .background(Theme.background.ignoresSafeArea())
             .navigationBarHidden(true)
             .navigationDestination(for: Route.self) { Screens.destination($0) }
+            .onChange(of: store.rev) { _, _ in
+                if let r = store.navRequest { store.navRequest = nil; path.append(r) }
+            }
         }
         .tint(Theme.yellow)
         .overlay(alignment: .leading) {

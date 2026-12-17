@@ -9,6 +9,8 @@ final class GameStore {
     /// Bumped after every change so views refresh (the engine itself is plain Foundation).
     private(set) var rev = 0
     var modal: Modal?
+    /// A screen to open after a popup choice (e.g. graduation); the main view consumes it.
+    var navRequest: Route?
     /// The purchase prompt shown before anything is bought.
     var buy: PurchaseInfo?
     /// Person id while the proposal prompt (ring + venue pickers) is open.
@@ -99,7 +101,13 @@ final class GameStore {
     func choose(_ i: Int) {
         let before = game.s.log.last?.e.count ?? 0, beforeAge = game.s.log.count
         let wasDrive = game.s.pending?.kind == "drive"
+        let wasGrad = game.s.pending?.kind == "grad"
         game.choose(i)
+        if wasGrad {
+            modal = nil
+            navRequest = [Route.programs, Route.sector("board"), Route.military][safe: i]
+            changed(); return
+        }
         if game.s.fight != nil { modal = nil; changed(); return }
         if wasDrive && i == 0 { modal = nil; run { game.runActivity("license") }; return }
         // Show what happened as a result popup.
@@ -133,4 +141,8 @@ final class GameStore {
         rev += 1
         if let data = try? JSONEncoder().encode(game.s) { try? data.write(to: saveURL, options: .atomic) }
     }
+}
+
+extension Array {
+    subscript(safe i: Int) -> Element? { i >= 0 && i < count ? self[i] : nil }
 }

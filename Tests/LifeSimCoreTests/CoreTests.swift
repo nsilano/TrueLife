@@ -483,6 +483,17 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(g.eligible(tempE))
     }
 
+    func testGraduationAsksWhatsNext() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        g.c.age = 17; g.c.ed.stage = "high"; g.c.ed.grades = 80; g.s.pending = nil
+        g.ageUp()
+        XCTAssertEqual(g.s.pending?.kind, "grad")
+        XCTAssertEqual(g.s.pending?.choices.count, 4)
+        g.choose(3)
+        XCTAssertNil(g.s.pending); XCTAssertTrue(g.c.ed.diploma)
+    }
+
     func testOwningSeveralCars() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil)

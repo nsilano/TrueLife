@@ -302,7 +302,7 @@ function ySchool(){const c=C(),a=c.age,e=c.ed;
  if(a===11&&e.stage==="elementary"){e.stage="middle";write("You moved up to middle school.")}
  else if(a===14&&e.stage==="middle"){e.stage="high";write("You started high school.")}
  else if(a===18&&e.stage==="high"){e.stage="finished";
-  if(e.grades>=22){e.diploma=true;add("mood",8);c.glow+=4;write(e.grades>=85?"You graduated from high school with honors!":"You graduated from high school!","+8 Mood");write("You can enroll in college or look for work from the Work tab.")}
+  if(e.grades>=22){e.diploma=true;add("mood",8);c.glow+=4;write(e.grades>=85?"You graduated from high school with honors!":"You graduated from high school!","+8 Mood");if(!c.prison)S.pending={kind:"grad",id:"grad",title:"You Graduated!",cat:"School",text:`You graduated from high school${e.grades>=85?" with honors":""}! What's next for you?`,choices:[{i:0,text:"Go to college",ok:true},{i:1,text:"Join the workforce",ok:true},{i:2,text:"Join the military",ok:true},{i:3,text:"Take some time off",ok:true}]}}
   else write("Your grades weren't good enough to graduate high school.");return}
  if(inSchool()||inCollege()){const t=Math.min(95,c.st.smarts+6);e.grades=clamp(e.grades+tr((t-e.grades)/4)+ri(-5,5)-(c.st.energy<25?4:0)-(c.habits.drink==="heavy"?6:0));
   c.learn=Math.min(40,c.learn+(e.grades>=50?3:1.5));
@@ -580,6 +580,7 @@ function present(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf
  S.pending={kind:"event",id:e.id,title:e.title||"Something happened",cat:e.cat||"Life",text:render(e.text,b.words,true),choices:e.choices.map((x,i)=>({i,text:render(x.text,b.words),ok:meets(x.requires)})),ids:b.ids,words:b.words}}
 function choose(i){const p=S.pending;if(!p)return;S.pending=null;
  if(p.kind==="drive"){if(i===1)write("You put off the driving test for now. You can take it any time from Licenses.");return}
+ if(p.kind==="grad"){write(["You decided to go to college.","You decided to join the workforce and start earning.","You decided to join the military.","You decided to take some time off and figure things out."][i]||"You took a breath.");if(i===3)add("mood",3);return}
  if(p.kind==="party")return resolveParty(p,i);
  if(p.kind==="trial")return resolveTrial(p,i);
  if(p.kind==="meet")return resolveMeet(p,i);

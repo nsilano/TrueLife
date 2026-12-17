@@ -49,7 +49,11 @@ extension Game {
             if c.ed.grades >= 22 {
                 c.ed.diploma = true; add("mood", 8); c.glow += 4
                 write(c.ed.grades >= 85 ? "You graduated from high school with honors!" : "You graduated from high school!", "+8 Mood")
-                write("You can enroll in college or look for work from the Work tab.")
+                if c.prison == nil {
+                    s.pending = Pending(kind: "grad", id: "grad", title: "You Graduated!", cat: "School",
+                        text: "You graduated from high school\(c.ed.grades >= 85 ? " with honors" : "")! What's next for you?",
+                        choices: [PChoice(id: 0, text: "Go to college"), PChoice(id: 1, text: "Join the workforce"), PChoice(id: 2, text: "Join the military"), PChoice(id: 3, text: "Take some time off")])
+                }
             } else { write("Your grades weren't good enough to graduate high school.") }
             return
         }

@@ -504,7 +504,8 @@ const split=x=>{const i=String(x).indexOf("|");return i<0?[x,""]:[x.slice(0,i),x
 const H={
  age:()=>{NOTICES.length=0;ageUp();ui.out=null;ui.why=null;if(NOTICES.length&&C().alive)ui.modal=NOTICES.shift();save();renderMain()},
  surprise:()=>{const p=S.pending;if(!p)return;const ok=p.choices.filter(x=>x.ok);if(ok.length)H.choose(String(ok[Math.floor(Math.random()*ok.length)].i))},
- choose:x=>{const dr=S.pending&&S.pending.kind==="drive"&&+x===0;if(dr){S.pending=null;ui.modal=null;save();out(runAct("license"));return}const b=clone(C()),n=logCount();choose(+x);const t=newLogText(n);
+ choose:x=>{if(S.pending&&S.pending.kind==="grad"){const to=["education","jobs","military",null][+x];choose(+x);ui.modal=null;save();renderMain();if(to)push(to);return}
+  const dr=S.pending&&S.pending.kind==="drive"&&+x===0;if(dr){S.pending=null;ui.modal=null;save();out(runAct("license"));return}const b=clone(C()),n=logCount();choose(+x);const t=newLogText(n);
   if(t&&C().alive){const m=outcomeModal({m:t},b,"Age "+C().age);if(m.title==="Age "+C().age)m.title="Moving on";ui.modal=m}
   save();renderMain()},
  tab:x=>{ui.stack=[{id:x}];ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain();$("pgbody").scrollTop=0},

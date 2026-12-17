@@ -2,7 +2,11 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – Childhood choices shape your personality for life (web + Swift)
+## [Unreleased] – Graduation prompt (web + Swift)
+- **High school graduation now asks what's next.** When you graduate, a popup congratulates you and offers: Go to college (opens Education), Join the workforce (opens Jobs), Join the military (opens Military), or Take some time off (small mood boost, stays on the main screen). The result popup is skipped so you land straight on the page you picked.
+- Swift: `GameStore.navRequest` lets popups open a screen; new test `testGraduationAsksWhatsNext`, web test `test/grad.js`.
+
+## v30 – Childhood choices shape your personality for life (web + Swift)
 - **Personality system:** five traits (Calm, Temper, Bravery, Kindness, Honesty) that start at 50 and move with how you react in prompts. They show on the Me screen (web and Swift) with a word summary such as "Jumpy · Explosive · Cautious" and appear as "+6 Calm" style changes in the timeline. They are saved on the character (optional fields, old saves still load).
 - **Memories:** some choices leave a memory (for example `bit_doctor`, `needle_fit`) that later events can echo.
 - **They carry through your life:** high Calm adds a Calm nature mood bonus, high Temper adds a Short temper mood penalty, Bravery changes your odds in fights, and new adult events only appear for certain personalities (cool head at work, speaking up, kindness reputation, fibbing caught at work, short fuse in line, nerves before big conversations) or certain memories (flu shot after a childhood needle meltdown, the "bit the doctor" family story).

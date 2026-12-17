@@ -164,6 +164,12 @@ extension Game {
         guard let p = s.pending else { return }
         s.pending = nil
         if p.kind == "drive" { if i == 1 { write("You put off the driving test for now. You can take it any time from Licenses.") }; return }
+        if p.kind == "grad" {
+            let t = ["You decided to go to college.", "You decided to join the workforce and start earning.", "You decided to join the military.", "You decided to take some time off and figure things out."]
+            write(i >= 0 && i < t.count ? t[i] : "You took a breath.")
+            if i == 3 { add("mood", 3) }
+            return
+        }
         if p.kind == "party" { resolveParty(p, i); return }
         if p.kind == "trial" { resolveTrial(p, i); return }
         if p.kind == "meet" { resolveMeet(p, i); return }
