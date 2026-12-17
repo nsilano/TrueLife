@@ -7,7 +7,7 @@ struct AssetsScreen: View {
         let g = store.game, c = store.c
         Page(title: "Assets") {
             Note("Net worth \(Fmt.money(g.netWorth)) · Cash \(Fmt.money(c.money)) · Invested \(Fmt.money(c.invest))\(c.loan > 0 ? " · Student loans \(Fmt.money(c.loan))" : "")")
-            link(.finances, "chart", "Finances", "Where your money came from and went")
+            Row(icon: "wallet", title: "Finances", sub: "Net worth \(Fmt.moneyShort(g.netWorth))", nav: true) { store.financesOpen = true }
             link(.home, "home", g.homeName, g.homeKind == "own" ? "Worth \(Fmt.money(c.home.value))" : "Where you live", show: true)
             if !c.props.isEmpty { link(.properties, "home", "Properties", "\(c.props.count) rental propert\(c.props.count == 1 ? "y" : "ies")") }
             let cars = g.allCars

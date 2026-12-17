@@ -79,7 +79,7 @@ function fleetScreen(title,test,none,shopSub){const c=C(),L=c.garage.map((g,i)=>
   +li({a:"go",x:"shopping",nav:true,icon:"bag",title:"Dealers",sub:shopSub})}}
 const dockScreen=()=>fleetScreen("Dock",isBoat,"You don't own any boats.","Browse boats and more"),hangarScreen=()=>fleetScreen("Hangar",isAir,"You don't own any aircraft.","Browse planes and helicopters");
 function assetsScreen(){const c=C(),hi=homeInfo();
- let h=sec("Finances")+li({a:"go",x:"finances",nav:true,icon:"wallet",title:"Finances",sub:`Net worth ${moneyShort(netWorth())}`})
+ let h=sec("Finances")+li({a:"finopen",nav:true,icon:"wallet",title:"Finances",sub:`Net worth ${moneyShort(netWorth())}`})
  +(c.age>=18?li({a:"go",x:"investments",nav:true,icon:"chart",title:"Investments",sub:c.invest?`${moneyShort(c.invest)} invested`:"Grow your money"}):"")
  +sec("Real Estate")+li({a:"go",x:"properties",nav:true,icon:"home",title:"Properties",sub:homeName()+(hi.kind==="own"?` · ${moneyShort(c.home.value)}`:hi.kind==="rent"?` · ${moneyShort(hi.rent)}/yr`:"")+(c.props.length?` · +${c.props.length} owned`:"")})
  +vehiclesBlock()

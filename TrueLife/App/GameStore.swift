@@ -9,6 +9,8 @@ final class GameStore {
     /// Bumped after every change so views refresh (the engine itself is plain Foundation).
     private(set) var rev = 0
     var modal: Modal?
+    /// The Finances summary popup.
+    var financesOpen = false
     /// A screen to open after a popup choice (e.g. graduation); the main view consumes it.
     var navRequest: Route?
     /// The purchase prompt shown before anything is bought.

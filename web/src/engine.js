@@ -413,6 +413,14 @@ function yConditions(){const c=C(),h=c.habits;const cleared=[];
 
 // ---------- Money ----------
 function taxOn(x){let t=0;const b=[[12000,0],[50000,.15],[150000,.25],[Infinity,.35]];let prev=0;for(const[cap,r]of b){if(x>prev)t+=(Math.min(x,cap)-prev)*r;prev=cap}return Math.round(t)}
+// ----- Finances summary (the Finances popup) -----
+function finSummary(){const c=C(),sp=ppl("spouse")[0],f=c.finance;
+ const mine=(c.job?c.job.salary:0)+(c.retired?(c.pension||0):0)+(c.age>=65&&!c.prison?14000:0)+(typeof socialIncome==="function"?socialIncome():0);
+ const hers=sp&&sp.age>=18&&sp.income?Math.round(sp.income*.4):0;
+ const liab=c.loan+(c.loans||[]).reduce((s,l)=>s+l.bal,0)+(homeInfo().kind==="own"?Math.round(c.home.mortgage):0)+(c.props||[]).reduce((s,p)=>s+Math.round(p.mortgage),0)+allCars().reduce((s,k)=>s+(k.loan||0),0)+Math.max(0,-c.money);
+ const nw=netWorth();
+ return{spouse:sp||null,cash:c.money,invest:c.invest,mine,hers,combined:mine+hers,tax:mine>0?Math.round(taxOn(mine)/mine*1000)/10:0,
+  outflow:f?Math.round(f.spent/12):Math.round(((homeInfo().kind==="rent"?homeInfo().rent:homeInfo().kind==="own"?(c.home.pay||0):0)+taxOn(mine))/12),assets:nw+liab,liab,net:nw}}
 function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  if(c.job)inc.push([jobTitle(c.job),c.job.vol?Math.round(c.job.salary*(.35+rnd()*1.5)):c.job.salary]);
  if(c.retired&&c.pension)inc.push(["Pension",c.pension]);

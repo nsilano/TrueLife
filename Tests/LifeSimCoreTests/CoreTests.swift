@@ -506,6 +506,16 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(g.c, before)
     }
 
+    func testFinancesSummaryBalances() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil)
+        g.c.age = 40; g.c.money = 250_000; g.c.invest = 50_000; g.s.pending = nil
+        let F = g.finSummary()
+        XCTAssertEqual(F.net, g.netWorth)
+        XCTAssertEqual(F.assets - F.liab, F.net)
+        XCTAssertEqual(F.cash, 250_000)
+    }
+
     func testOwningSeveralCars() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil)

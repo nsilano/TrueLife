@@ -2,7 +2,12 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – Fast-Track Degree removed, full cash amount in the header
+## [Unreleased] – Finances popup (web + Swift)
+- **Finances is now a summary popup** like BitLife's: Marriage (names), Bank Balance, Investment Portfolio, Combined Income, Your Income, Her/His Income, Tax Rate, Monthly Outflow, Assets, Liabilities and Net Worth (spouse lines only when married). Assets minus Liabilities always equals Net Worth; liabilities include student and other loans, mortgages and car loans. The Assets tab's Finances row opens it; the Student loans row still opens the old page with payoff chips and last year's breakdown.
+- There is no prenuptial agreement in the game yet, so that line is left out.
+- New `finSummary()` in the web engine and `Core/FinanceSummary.swift`; Swift `FinancesPopup`; tests `test/fin.js` and `testFinancesSummaryBalances`.
+
+## v34 – Fast-Track Degree removed, full cash amount in the header
 - **Removed the Fast-Track Degree option** from the Occupation menu and from the Education page (web), and its locked row in Swift. The underlying engine function is kept for the dev console and tests.
 - **Header cash shows the full amount to the dollar** (e.g. $144,880,123 instead of $144.88M) on web and Swift; the text shrinks slightly for 8-digit amounts so it fits.
 
