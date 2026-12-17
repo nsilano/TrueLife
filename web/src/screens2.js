@@ -141,13 +141,13 @@ function relocateScreen(){const c=C();if(c.age<18)return{title:"Relocate",html:c
 function propertyScreen(ref){const c=C(),p=propOf(ref);if(!p)return{title:"Property",html:card(null,`<div class="muted">You don't own this anymore.</div>`)};
  const have=(p.amen||[]).length,ten=hasTenant(ref,p);
  let h=li({a:"go",x:"propinfo|"+ref,nav:true,icon:"home",art:homeArt(p.type||C().home.type),title:p.addr||homeName(),sub:`View your ${p.beds?p.beds+"br/"+p.baths+"ba ":""}${propWord(p)}`});
- if(ref!=="home"&&p.tn)h+=li({a:"go",x:"person|"+p.tn.id,nav:true,icon:"people",title:nameOf(p.tn),t2:"(Tenant)",sub:"Satisfaction",bar:p.tn.sat});
+ if(ref!=="home"&&p.tn)h+=li({a:"go",x:"person|"+p.tn.id,nav:true,art:"tenant",icon:"people",title:nameOf(p.tn),t2:"(Tenant)",sub:"Satisfaction",bar:p.tn.sat});
  h+=sec("Property Management")
   +li({a:"go",x:"amenities|"+ref,nav:have>0,icon:"star",title:"Amenities",sub:"Enjoy your home's luxury add-ons",off:!have})
   +li({a:"propinspect",x:ref,icon:"id",title:"Inspect",sub:"Drop in on your tenant",off:!ten})
   +(ref==="home"?li({a:"proprent",x:ref,nav:true,icon:"doc",title:p.roomer?"End Lease":"Rent a Room",sub:"Rent out a spare room"})
-   :ten?li({a:"propLease",x:ref,icon:"doc",title:"Lease",sub:"View your lease agreement"}):li({a:"proprent",x:ref,nav:true,icon:"doc",title:"Rent",sub:"Put it on the rental market"}))
-  +li({a:"propmaint",x:ref,nav:true,icon:"hammer",title:"Maintenance",sub:"Perform maintenance on your property"})
+   :ten?li({a:"propLease",x:ref,art:"lease_agreement",icon:"doc",title:"Lease",sub:"View your lease agreement"}):li({a:"proprent",x:ref,nav:true,icon:"doc",title:"Rent",sub:"Put it on the rental market"}))
+  +li({a:"propmaint",x:ref,nav:true,art:"maintenance_wrench",icon:"hammer",title:"Maintenance",sub:"Perform maintenance on your property"})
   +li({a:"propupg",x:ref,nav:true,icon:"wrench",title:"Upgrade",sub:"Add amenities to your home"})
   +sec("Activities")
   +li({a:"go",x:"giftprop|"+ref,nav:true,icon:"gift",title:"Gift",sub:"Give it to someone"})

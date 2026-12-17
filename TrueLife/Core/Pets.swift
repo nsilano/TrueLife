@@ -35,16 +35,20 @@ public struct PetVenue { public let key, title, sub: String; public let minAge: 
 
 extension Game {
     public static let petVenues: [PetVenue] = [
-        PetVenue(key: "shelter", title: "Animal Shelter", sub: "Rescue an animal in need", minAge: 5, art: "paw_brown"),
-        PetVenue(key: "cats", title: "Cat Breeders", sub: "Buy a pure bred cat", minAge: 5, art: "cat"),
-        PetVenue(key: "dogs", title: "Dog Breeders", sub: "Buy a pure bred dog", minAge: 5, art: "dog"),
-        PetVenue(key: "exotic", title: "Exotic Pet Dealer", sub: "Look for an exotic pet", minAge: 18, art: "paw"),
-        PetVenue(key: "horse", title: "Horse Ranch", sub: "Buy a horse", minAge: 18, art: "horse"),
-        PetVenue(key: "store", title: "Pet Store", sub: "Visit the pet store", minAge: 5, art: "goldfish")]
+        PetVenue(key: "shelter", title: "Animal Shelter", sub: "Rescue an animal in need", minAge: 5, art: "animal_shelter"),
+        PetVenue(key: "cats", title: "Cat Breeders", sub: "Buy a pure bred cat", minAge: 5, art: "cat_breeders"),
+        PetVenue(key: "dogs", title: "Dog Breeders", sub: "Buy a pure bred dog", minAge: 5, art: "dog_breeders"),
+        PetVenue(key: "exotic", title: "Exotic Pet Dealer", sub: "Look for an exotic pet", minAge: 18, art: "exotic_pet_dealer"),
+        PetVenue(key: "horse", title: "Horse Ranch", sub: "Buy a horse", minAge: 18, art: "horse_ranch"),
+        PetVenue(key: "store", title: "Pet Store", sub: "Visit the pet store", minAge: 5, art: "pet_store")]
 
     func petHash(_ s: String) -> Int { var h: UInt32 = 0; for u in s.unicodeScalars { h = h &* 31 &+ UInt32(truncatingIfNeeded: u.value) }; return Int(h) }
     func r5(_ n: Double) -> Int { jsRound(n / 5) * 5 }
     func shuf<X>(_ a: [X]) -> [X] { a.map { ($0, rnd()) }.sorted { $0.1 < $1.1 }.map { $0.0 } }
+    public func petArt(_ sp: String, _ breed: String?) -> String {
+        let s = Art.petSlug(breed ?? ""); let k = Art.petAlias[s] ?? s
+        return Art.petFaces.contains(k) ? k : petIcon(sp)
+    }
     func petNoun(_ sp: String) -> String { T("PETS")[sp]["noun"].string }
     public func petIcon(_ sp: String) -> String { T("PETS")[sp]["ic"].string }
 
@@ -114,7 +118,7 @@ extension Game {
         var info = PurchaseInfo(sid: "pet", lid: L.id, icon: "paw", title: L.sp == "exotic" ? "Exotic Pet" : L.venue == "shelter" ? "Rescue" : "New Pet",
                                 cat: L.sp == "exotic" ? (L.pk ?? "Exotic") : P["noun"].string,
                                 desc: "\(who) has \(petAn(word)) \(word) named \(L.first) available for \(Fmt.money(L.price)).")
-        info.art = P["ic"].string
+        info.art = petArt(L.sp, L.breed)
         info.rows = [("Age", L.age < 1 ? "Under a year" : "\(L.age) Year\(L.age > 1 ? "s" : "")"), ("Gender", Fmt.cap(L.g)), ("Color", L.color), ("Price", Fmt.money(L.price)), ("Monthly Expense", Fmt.money(L.mo))]
         info.meters = [("Health", L.hl), ("Happiness", L.hp), ("Smarts", L.sm), ("Craziness", L.cz)]
         if kid && (L.venue == "exotic" || L.venue == "horse") { info.note = "You're too young for this." }

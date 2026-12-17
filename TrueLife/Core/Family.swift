@@ -14,7 +14,7 @@ extension Game {
         else if sat >= 65 { body += "\n\nYour tenants are generally pleased with their living conditions." }
         else if sat >= 40 { body += "\n\nYour tenants are mostly content, though some have complaints." }
         else { body += "\n\nYour tenants are unhappy with their living conditions." }
-        var m = Modal(kicker: "Property", title: "Real Estate Portfolio", body: body, tone: "", bars: [], money: 0, art: nil)
+        var m = Modal(kicker: "Property", title: "Real Estate Portfolio", body: body, tone: "", bars: [], money: 0, art: "real_estate_portfolio")
         m.icon = "home"
         m.rows = [["Properties Rented", "\(rented.count) of \(P.count)"], ["Total Revenue", Fmt.money(rev)], ["Net Earnings", Fmt.money(rev - bills)]]
         m.meters = [ModalMeter(label: "Property Condition", value: cond)] + (rented.isEmpty ? [] : [ModalMeter(label: "Tenant Satisfaction", value: sat)])

@@ -829,6 +829,7 @@ final class CoreTests: XCTestCase {
         XCTAssertFalse(g.allListings().contains { $0.id == L.id }, "bought listing is gone")
         XCTAssertTrue(g.pets[0].breed == L.breed && g.pets[0].rel == "pet")
         XCTAssertFalse(g.petAgeLabel(g.pets[0]).isEmpty)
+        XCTAssertEqual(g.petArt("dog", "Beagle"), "beagle"); XCTAssertEqual(g.petArt("horse", "American Quarter Horse"), "quarter_horse"); XCTAssertEqual(g.petArt("dog", "Unknown Hound"), "dog")
         // exotic + horse
         XCTAssertTrue(g.petBuy(g.petMarket().exotic!.id).ok)
         XCTAssertTrue(g.petBuy(g.petMarket().horse[0].id).ok)

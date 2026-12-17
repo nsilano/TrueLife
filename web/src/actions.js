@@ -245,7 +245,7 @@ function workHarder(){{const L=yrLimit("harder",2);if(L)return L}if(!C().job)ret
 const NOTICES=[];
 function portfolioReport(rev,exp){const c=C(),P=c.props,rented=P.filter(p=>p.tn),bills=exp.filter(x=>P.some(p=>x[0].endsWith(": "+p.name))).reduce((s,x)=>s+x[1],0);
  const cond=Math.round(P.reduce((s,p)=>s+(p.cond??70),0)/P.length),sat=rented.length?Math.round(rented.reduce((s,p)=>s+p.tn.sat,0)/rented.length):0;
- return{kicker:"Property",icon:"home",title:"Real Estate Portfolio",tone:"",
+ return{kicker:"Property",icon:"home",art:"real_estate_portfolio",title:"Real Estate Portfolio",tone:"",
   body:"The annual report for your real estate portfolio is now available!"+(rented.length?"\n\n"+(sat>=65?"Your tenants are generally pleased with their living conditions.":sat>=40?"Your tenants are mostly content, though some have complaints.":"Your tenants are unhappy with their living conditions."):"\n\nNone of your properties are rented out right now."),
   rows:[["Properties Rented",rented.length+" of "+P.length],["Total Revenue",money(rev)],["Net Earnings",money(rev-bills)]],
   meters:[["Property Condition",cond]].concat(rented.length?[["Tenant Satisfaction",sat]]:[])}}

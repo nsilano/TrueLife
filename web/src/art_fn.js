@@ -27,7 +27,7 @@ const MENU_ART={"g:martial":"martial_arts","g:salon":"salon_spa","a:pray":"prayi
  "g:outdoor":"mountains","g:night":"wine","a:goOut":"beer","a:party":"party_popper","a:concert":"microphone","g:hobbies":"guitar_folk",
  "g:doctor":"stethoscope","a:doctor":"firstaid","a:blood":"iv_drip","a:plasma":"syringe","a:er":"siren","a:optom":"eye","a:therapy":"brain","a:specialist":"dna","a:witch":"skull",
  "g:altdoc":"sprout","g:fertility":"baby","a:adopt":"parent_child","g:movies":"popcorn","g:accessories":"watch_gold","g:will":"contract",
- "g:surgery":"bandage","g:rehab":"pills","g:gamble":"slot_machine","a:lottery":"dice","a:track":"horse","g:pets":"dog","g:shopping":"cart",
+ "g:surgery":"bandage","g:rehab":"pills","g:gamble":"slot_machine","a:lottery":"dice","a:track":"horse","g:pets":"pets_menu","edu:class":"classmates","edu:faculty":"faculty","g:shopping":"cart",
  "a:surrender":"handcuffs","a:volunteer":"heart_red","a:sweepstakes":"gift_wrapped",
  "s:licenses":"license_card","s:lifestyle":"groceries","s:social":"phone","s:crime":"balaclava","s:loans":"credit_card","s:relocate":"map_pin","s:emigrate":"passport",
  "Fast-Track Degree":"certificate","Education":"gradcap_black","Freelance Gigs":"headset","Job Recruiter":"resume","Jobs":"briefcase","Part-Time Jobs":"clock","Military":"helmet",
@@ -47,11 +47,15 @@ const ROW_ART={
  "altdoc|acu":"alt_acupuncture","altdoc|chiro":"alt_chiropractor","altdoc|colon":"alt_colon","altdoc|homeo":"alt_homeopathy",
  "fertility|ivf":"fert_ivf","fertility|surrogate":"fert_surrogate","fertility|treat":"fert_treatment",
  "plastic|nose":"surg_nose","plastic|face":"surg_facelift","plastic|wrinkle":"surg_wrinkle","plastic|eyelid":"surg_eyelid","plastic|lipo":"surg_lipo","plastic|tuck":"surg_tummy","plastic|body":"surg_body","plastic|hair":"surg_hair","plastic|teeth":"surg_veneers","plastic|affirm":"surg_affirmation",
- "gamble|blackjack":"game_blackjack","gamble|craps":"dice","gamble|fights":"game_fight_bet","gamble|highlow":"game_high_low","gamble|keno":"game_keno","gamble|roulette":"game_roulette","gamble|slots":"slot_machine","gamble|sports":"game_sports_bet","gamble|holdem":"playing_cards","gamble|shuffle":"game_shuffle",
+ "gamble|blackjack":"game_blackjack","gamble|craps":"craps_dice","gamble|fights":"game_fight_bet","gamble|highlow":"game_high_low","gamble|keno":"game_keno","gamble|roulette":"game_roulette","gamble|slots":"slots_machine","gamble|sports":"game_sports_bet","gamble|holdem":"texas_holdem","gamble|shuffle":"game_shuffle",
  "pets|dog":"dog","pets|cat":"cat","pets|rabbit":"pet_rabbit","pets|parrot":"pet_parrot","pets|hamster":"hamster",
  "accs|watch":"watch_black","accs|shades":"acc_sunglasses","accs|bag":"bag_red","accs|hat":"acc_hat","accs|chain":"chain",
  "shop|clothes":"shop_wardrobe","shop|tech":"shop_gadget","shop|jewelry":"necklace","shop|furniture":"shop_furniture","shop|art":"shop_artwork",
- "outdoor|hike":"hiking_boot","outdoor|camp":"tent","outdoor|fish":"fishing_rod","rehab|nicotine":"cigarette"};
+ "outdoor|hike":"hiking_boot","outdoor|camp":"tent","outdoor|fish":"fishing_rod","rehab|nicotine":"cigarette","rehab|alcohol":"quit_drinking","rehab|gambling":"stop_gambling"};
+// Per-breed pet faces. Anything without its own face falls back to the species icon.
+const PET_FACES=["abyssinian_cat","african_lion","alaskan_malamute","american_shorthair_cat","appaloosa_horse","arabian_horse","australian_cattle_dog","ball_python","basset_hound","beagle","bengal_cat","bengal_tiger","bernese_mountain_dog","betta_fish","bichon_frise","birman_cat","bloodhound","bluetick_coonhound","border_collie","boston_terrier","boxer_dog","bulldog","capuchin_monkey","capybara","chartreux_cat","clydesdale_horse","cockatiel","corgi","dachshund","fennec_fox","german_shepherd","golden_retriever","green_iguana","greyhound","guinea_pig","himalayan_cat","house_cat","husky","labrador_retriever","lemur","maine_coon_cat","mustang_horse","mutt","parakeet","peacock","persian_cat","pointer_dog","poodle","pug","quarter_horse","ragdoll_cat","rat","rottweiler","savannah_cat","shiba_inu","siamese_cat","snow_leopard","sphynx_cat","sugar_glider","thoroughbred_horse","tortoise"];
+const PET_ALIAS={american_quarter_horse:"quarter_horse",boxer:"boxer_dog",pointer:"pointer_dog",rabbit:"pet_rabbit",labrador:"labrador_retriever"};
+function petArt(sp,breed){const s=String(breed||"").toLowerCase().replace(/[^a-z]+/g,"_").replace(/^_|_$/g,"");const k=PET_ALIAS[s]||s;if(PET_FACES.includes(k)&&ART[k])return k;return(PETS[sp]||PETS.dog).ic}
 const CRIME_ART={shoplift:"shoplift",pickpocket:"pickpocket",burglary:"burglar",cartheft:"car_theft",scam:"scam",bank:"bank_robbery",porch:"porch_pirate",mischief:"mischief",hack:"hack",embezzle:"embezzle",hitman:"hitman",murder:"murder"};
 const LIC_ART={driver:"license_driver",boat:"license_boat",law:"license_law",medical:"license_medical",pilot:"license_pilot"};
 const JOB_ART={surgeon:"job_surgeon",judge:"job_judge",data_analyst:"job_data_analyst",elevator_tech:"job_elevator_mech",banker:"job_loan_officer",teacher:"job_student_teacher",sales_rep:"job_sales_rep",reporter:"job_reporter",admin:"job_admin_assistant",receptionist:"job_receptionist"};

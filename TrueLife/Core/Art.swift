@@ -115,7 +115,9 @@ public enum Art {
         "g:gamble": "slot_machine",
         "a:lottery": "dice",
         "a:track": "horse",
-        "g:pets": "dog",
+        "g:pets": "pets_menu",
+        "edu:class": "classmates",
+        "edu:faculty": "faculty",
         "g:shopping": "cart",
         "a:surrender": "handcuffs",
         "a:volunteer": "heart_red",
@@ -228,14 +230,14 @@ public enum Art {
         "plastic|teeth": "surg_veneers",
         "plastic|affirm": "surg_affirmation",
         "gamble|blackjack": "game_blackjack",
-        "gamble|craps": "dice",
+        "gamble|craps": "craps_dice",
         "gamble|fights": "game_fight_bet",
         "gamble|highlow": "game_high_low",
         "gamble|keno": "game_keno",
         "gamble|roulette": "game_roulette",
-        "gamble|slots": "slot_machine",
+        "gamble|slots": "slots_machine",
         "gamble|sports": "game_sports_bet",
-        "gamble|holdem": "playing_cards",
+        "gamble|holdem": "texas_holdem",
         "gamble|shuffle": "game_shuffle",
         "pets|dog": "dog",
         "pets|cat": "cat",
@@ -256,6 +258,8 @@ public enum Art {
         "outdoor|camp": "tent",
         "outdoor|fish": "fishing_rod",
         "rehab|nicotine": "cigarette",
+        "rehab|alcohol": "quit_drinking",
+        "rehab|gambling": "stop_gambling",
     ]
     public static let crime: [String: String] = [
         "shoplift": "shoplift",
@@ -290,4 +294,13 @@ public enum Art {
         "admin": "job_admin_assistant",
         "receptionist": "job_receptionist",
     ]
+
+    // MARK: Per-breed pet faces (fall back to the species icon)
+    static let petFaces: Set<String> = ["abyssinian_cat", "african_lion", "alaskan_malamute", "american_shorthair_cat", "appaloosa_horse", "arabian_horse", "australian_cattle_dog", "ball_python", "basset_hound", "beagle", "bengal_cat", "bengal_tiger", "bernese_mountain_dog", "betta_fish", "bichon_frise", "birman_cat", "bloodhound", "bluetick_coonhound", "border_collie", "boston_terrier", "boxer_dog", "bulldog", "capuchin_monkey", "capybara", "chartreux_cat", "clydesdale_horse", "cockatiel", "corgi", "dachshund", "fennec_fox", "german_shepherd", "golden_retriever", "green_iguana", "greyhound", "guinea_pig", "himalayan_cat", "house_cat", "husky", "labrador_retriever", "lemur", "maine_coon_cat", "mustang_horse", "mutt", "parakeet", "peacock", "persian_cat", "pointer_dog", "poodle", "pug", "quarter_horse", "ragdoll_cat", "rat", "rottweiler", "savannah_cat", "shiba_inu", "siamese_cat", "snow_leopard", "sphynx_cat", "sugar_glider", "thoroughbred_horse", "tortoise"]
+    static let petAlias: [String: String] = ["american_quarter_horse": "quarter_horse", "boxer": "boxer_dog", "pointer": "pointer_dog", "rabbit": "pet_rabbit", "labrador": "labrador_retriever"]
+    public static func petSlug(_ breed: String) -> String {
+        var out = "", gap = false
+        for ch in breed.lowercased() { if ch.isLetter && ch.isASCII { if gap && !out.isEmpty { out += "_" }; out.append(ch); gap = false } else { gap = true } }
+        return out
+    }
 }

@@ -105,10 +105,10 @@ struct ProgramsScreen: View {
                 Row(icon: col ? (P["icon"].stringOpt ?? "columns") : "school", title: col ? (c.ed.school ?? P["name"].string) : (Game.stage[c.ed.stage] ?? "School"),
                     sub: col ? "\(P["name"].string)\(c.ed.major.map { " · \($0)" } ?? "") · Year \(c.ed.year + 1) of \(c.ed.years)" : "Grades", bar: c.ed.grades)
                 SectionTitle("Activities")
-                NavigationLink(value: Route.classmates) { Row(icon: "people", title: "Class", sub: "Popularity", bar: g.schoolPopularity, nav: true) }.buttonStyle(.plain)
+                NavigationLink(value: Route.classmates) { Row(icon: "people", key: "edu:class", title: "Class", sub: "Popularity", bar: g.schoolPopularity, nav: true) }.buttonStyle(.plain)
                 if !col && c.age < 16 { Row(icon: "x", title: "Drop Out", sub: "Locked · you must be 16", off: true) }
                 else { Row(icon: "x", title: "Drop Out", sub: col ? "Drop out of university" : "Leave school without a diploma", warn: true) { store.run { store.game.dropOut() } } }
-                NavigationLink(value: Route.faculty) { Row(icon: "cap", title: "Faculty", sub: col ? "Dean and professors" : "Principal and teachers", nav: true) }.buttonStyle(.plain)
+                NavigationLink(value: Route.faculty) { Row(icon: "cap", key: "edu:faculty", title: "Faculty", sub: col ? "Dean and professors" : "Principal and teachers", nav: true) }.buttonStyle(.plain)
                 Row(icon: "exit", title: "Skip School", sub: "Skip class and do something else", warn: true) { store.run { store.game.skipClass() } }
                 Row(icon: "pencil", title: "Study Harder", sub: "Put in some extra effort", tag: energyTag(15)) { store.run { store.game.studyHard() } }
             }

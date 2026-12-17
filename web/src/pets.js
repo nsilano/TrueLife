@@ -1,12 +1,12 @@
 // ----- Pets: venues, yearly listings, buying -----
 // Pets live in c.people with rel:"pet", so they show up in Relationships.
 const PET_VENUES=[
- ["shelter","Animal Shelter","Rescue an animal in need",5,"paw_brown"],
- ["cats","Cat Breeders","Buy a pure bred cat",5,"cat"],
- ["dogs","Dog Breeders","Buy a pure bred dog",5,"dog"],
- ["exotic","Exotic Pet Dealer","Look for an exotic pet",18,"paw"],
- ["horse","Horse Ranch","Buy a horse",18,"horse"],
- ["store","Pet Store","Visit the pet store",5,"goldfish"]];
+ ["shelter","Animal Shelter","Rescue an animal in need",5,"animal_shelter"],
+ ["cats","Cat Breeders","Buy a pure bred cat",5,"cat_breeders"],
+ ["dogs","Dog Breeders","Buy a pure bred dog",5,"dog_breeders"],
+ ["exotic","Exotic Pet Dealer","Look for an exotic pet",18,"exotic_pet_dealer"],
+ ["horse","Horse Ranch","Buy a horse",18,"horse_ranch"],
+ ["store","Pet Store","Visit the pet store",5,"pet_store"]];
 const petHash=s=>{let h=0;for(const ch_ of s)h=(h*31+ch_.charCodeAt(0))>>>0;return h};
 const r5=n=>Math.round(n/5)*5;
 function petAgeLabel(p){const P=PETS[p.species]||PETS.dog;return p.age<1?P.baby:`${p.age}-Year Old ${p.species==="exotic"&&p.pk?p.pk:P.noun}`}
@@ -38,7 +38,7 @@ function petInfo(id){const L=allListings().find(x=>x.id===id),c=C();if(!L)return
  const kid=c.age<18,P=PETS[L.sp],V=PET_VENUES.find(v=>v[0]===L.venue);
  const where={shelter:"The shelter",cats:"The breeder",dogs:"The breeder",horse:"The ranch",store:"The pet store",exotic:"The exotic pet dealer"}[L.venue];
  const word=L.sp==="exotic"?L.breed.toLowerCase():L.breed,him=L.g==="male"?"him":"her";
- return{cat:L.sp==="exotic"?L.pk:cap(P.noun),title:L.sp==="exotic"?"Exotic Pet":L.venue==="shelter"?"Rescue":"New Pet",art:P.ic,icon:"paw",a:"petbuy",
+ return{cat:L.sp==="exotic"?L.pk:cap(P.noun),title:L.sp==="exotic"?"Exotic Pet":L.venue==="shelter"?"Rescue":"New Pet",art:petArt(L.sp,L.breed),icon:"paw",a:"petbuy",
   desc:`${where} has ${petAn(word)} ${word} named ${L.first} available for ${money(L.price)}.`,
   rows:[["Age",L.age<1?`Under a year`:`${L.age} Year${L.age>1?"s":""}`],["Gender",cap(L.g)],["Color",L.color],["Price",money(L.price)],["Monthly Expense",money(L.mo)]],
   meters:[["Health",L.hl],["Happiness",L.hp],["Smarts",L.sm],["Craziness",L.cz]],
@@ -70,13 +70,13 @@ function petsMenu(){const c=C(),M=petMarket();let h=card(null,`<div class="muted
   if(k==="exotic"){h+=M.exotic?li({a:"petopen",x:M.exotic.id,art,icon:"paw",title:t,sub:s}):li({a:"noop",off:true,art,icon:"paw",title:t,sub:"Nothing in stock this year"});continue}
   h+=li({a:"go",x:"petshop|"+k,art,icon:"paw",title:t,sub:s,nav:true})}
  return h}
-function petRows(L){return L.length?L.map(x=>li({a:"petopen",x:x.id,art:PETS[x.sp].ic,icon:"paw",title:x.first,t2:`(${x.breed})`,sub:petLabel(x)})).join(""):card(null,`<div class="muted">Nothing left here this year. Check back after your next birthday.</div>`)}
+function petRows(L){return L.length?L.map(x=>li({a:"petopen",x:x.id,art:petArt(x.sp,x.breed),icon:"paw",title:x.first,t2:`(${x.breed})`,sub:petLabel(x)})).join(""):card(null,`<div class="muted">Nothing left here this year. Check back after your next birthday.</div>`)}
 function petShopScreen(arg){const M=petMarket(),c=C();arg=arg||"shelter";
  if(arg==="shelter")return{title:"Animal Shelter",html:petRows(M.shelter)};
  if(arg==="store")return{title:"Pet Store",html:petRows(M.store)};
  if(arg==="horse")return{title:"Horse Ranch",html:petRows(M.horse)};
- if(arg==="cats")return{title:"Cat Breeders",html:M.catList.map(b=>li({a:"go",x:"petshop|cat:"+b,art:"cat",icon:"paw",title:b,nav:true})).join("")};
- if(arg==="dogs")return{title:"Dog Breeders",html:sec("This Year's Breeds")+M.dogList.map(b=>li({a:"go",x:"petshop|dog:"+b,art:"dog",icon:"paw",title:b,nav:true})).join("")};
+ if(arg==="cats")return{title:"Cat Breeders",html:M.catList.map(b=>li({a:"go",x:"petshop|cat:"+b,art:petArt("cat",b),icon:"paw",title:b,nav:true})).join("")};
+ if(arg==="dogs")return{title:"Dog Breeders",html:sec("This Year's Breeds")+M.dogList.map(b=>li({a:"go",x:"petshop|dog:"+b,art:petArt("dog",b),icon:"paw",title:b,nav:true})).join("")};
  if(arg.startsWith("cat:")){const b=arg.slice(4);return{title:b,html:petRows(M.cats[b]||[])}}
  if(arg.startsWith("dog:")){const b=arg.slice(4);return{title:b,html:petRows(M.dogs[b]||[])}}
  return{title:"Pets",html:""}}

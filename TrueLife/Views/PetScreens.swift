@@ -5,7 +5,7 @@ struct PetAvatar: View {
     var p: Person
     var size: CGFloat
     var body: some View {
-        let ic = store.game.petIcon(p.species ?? "dog")
+        let ic = store.game.petArt(p.species ?? "dog", p.breed)
         Group {
             if let img = ArtImage.image(ic) { Image(uiImage: img).resizable().scaledToFit().padding(size * 0.14) }
             else { Text(p.first.prefix(1)).font(Theme.font(16, .bold)) }
@@ -45,8 +45,8 @@ struct PetShopScreen: View {
         case "shelter": Page(title: "Animal Shelter") { listings(M.shelter) }
         case "store": Page(title: "Pet Store") { listings(M.store) }
         case "horse": Page(title: "Horse Ranch") { listings(M.horse) }
-        case "cats": Page(title: "Cat Breeders") { ForEach(M.catList, id: \.self) { b in breed(b, "cat", "cat:") } }
-        case "dogs": Page(title: "Dog Breeders") { SectionTitle("This Year's Breeds"); ForEach(M.dogList, id: \.self) { b in breed(b, "dog", "dog:") } }
+        case "cats": Page(title: "Cat Breeders") { ForEach(M.catList, id: \.self) { b in breed(b, g.petArt("cat", b), "cat:") } }
+        case "dogs": Page(title: "Dog Breeders") { SectionTitle("This Year's Breeds"); ForEach(M.dogList, id: \.self) { b in breed(b, g.petArt("dog", b), "dog:") } }
         default:
             if id.hasPrefix("cat:") { let b = String(id.dropFirst(4)); Page(title: b) { listings(M.cats[b] ?? []) } }
             else if id.hasPrefix("dog:") { let b = String(id.dropFirst(4)); Page(title: b) { listings(M.dogs[b] ?? []) } }
@@ -60,7 +60,7 @@ struct PetShopScreen: View {
         let g = store.game
         if L.isEmpty { Note("Nothing left here this year. Check back after your next birthday.") }
         ForEach(L) { x in
-            Row(icon: "paw", art: g.petIcon(x.sp), key: "-", title: x.first, title2: "(\(x.breed))", sub: g.petLabel(x)) { store.buy = g.petInfo(x.id) }
+            Row(icon: "paw", art: g.petArt(x.sp, x.breed), key: "-", title: x.first, title2: "(\(x.breed))", sub: g.petLabel(x)) { store.buy = g.petInfo(x.id) }
         }
     }
 }

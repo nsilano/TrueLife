@@ -1,101 +1,14 @@
 # Icons still needed
 
-Spec: 512×512 transparent PNG, same chunky style, original art, file name = the snake_case name below (I wire them by name). Pet icons should be the animal's **face/head**, each clearly different in colour and markings from the others, like the existing cat and dog faces.
+All 99 icons from the first list and all 79 from the pet/extras list have been delivered, added to `web/assets/icons` and `TrueLife/Resources/Icons`, and placed (`ROW_ART`, `PET_FACES`/`petArt`, `MENU_ART` on web; `Art.swift` on Swift).
 
-Everything from the earlier 99-icon list is delivered and placed.
+Spec for anything new: 512×512 transparent PNG, same chunky style, original art, file name = snake_case.
 
-## Cats (13)
-- `abyssinian_cat`
-- `american_shorthair_cat`
-- `bengal_cat`
-- `birman_cat`
-- `chartreux_cat`
-- `himalayan_cat`
-- `maine_coon_cat`
-- `persian_cat`
-- `ragdoll_cat`
-- `savannah_cat`
-- `siamese_cat`
-- `sphynx_cat`
-- `house_cat`
+## Still reusing an existing icon (optional custom art)
+- `shop|jewelry` uses `necklace`, `accs|chain` uses `chain`, `accs|bag` uses `bag_red`, `accs|watch` uses `watch_black`
+- Outdoors rows use `hiking_boot`, `tent`, `fishing_rod`; Quit Smoking uses `cigarette`
+- Goldfish, rabbit and hamster use their older species icons (`goldfish`, `pet_rabbit`, `hamster`); any new pet breed without its own face falls back to the species icon (`dog`, `cat`, `horse`, ...)
 
-## Dogs (25)
-- `alaskan_malamute`
-- `australian_cattle_dog`
-- `basset_hound`
-- `beagle`
-- `bernese_mountain_dog`
-- `bichon_frise`
-- `bloodhound`
-- `bluetick_coonhound`
-- `boston_terrier`
-- `boxer_dog`
-- `bulldog`
-- `corgi`
-- `dachshund`
-- `german_shepherd`
-- `golden_retriever`
-- `husky`
-- `labrador_retriever`
-- `pointer_dog`
-- `poodle`
-- `pug`
-- `rottweiler`
-- `shiba_inu`
-- `greyhound`
-- `border_collie`
-- `mutt`
-
-## Horses (6)
-- `arabian_horse`
-- `quarter_horse`
-- `appaloosa_horse`
-- `thoroughbred_horse`
-- `clydesdale_horse`
-- `mustang_horse`
-
-## Small pets (5)
-- `guinea_pig`
-- `cockatiel`
-- `parakeet`
-- `betta_fish`
-- `rat`
-
-## Exotic pets (12)
-- `bengal_tiger`
-- `african_lion`
-- `snow_leopard`
-- `capuchin_monkey`
-- `lemur`
-- `ball_python`
-- `green_iguana`
-- `tortoise`
-- `fennec_fox`
-- `capybara`
-- `sugar_glider`
-- `peacock`
-
-## Pet venues (7)
-- `animal_shelter`
-- `cat_breeders`
-- `dog_breeders`
-- `exotic_pet_dealer`
-- `horse_ranch`
-- `pet_store`
-- `pets_menu`
-
-## Other screens (11)
-- `quit_drinking`
-- `stop_gambling`
-- `classmates`
-- `faculty`
-- `tenant`
-- `lease_agreement`
-- `maintenance_wrench`
-- `real_estate_portfolio`
-- `craps_dice`
-- `texas_holdem`
-- `slots_machine`
-
-## Why
-Every dog and cat currently shares one `dog.png` / `cat.png`; Rescue animals, breeders, the store and Relationships all show the same face. Small pets reuse hamster/bird/fish art. The "other screens" items are rows that still use a generic symbol or share an icon with another menu.
+## No icon yet (rows use the generic symbol)
+- Fight screen (locked): `Fight` maps to `boxing_gloves` and appears when it unlocks
+- Question images for the license exams
