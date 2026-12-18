@@ -19,6 +19,8 @@ public struct ActorCareer: Codable, Equatable {
         public var renewed: Bool?
     }
     public var skill = 0, renown = 0
+    /// Set once the first speaking credit has turned social-media fans into acting recognition.
+    public var xover: Bool?
     public var credits: [Credit] = []
     public var agent: Int?
 }
@@ -44,6 +46,11 @@ extension Game {
         let gain = tier > 0 ? max(1, tier * 2 + impact / 20 + min(5, Int(log10(Double(max(1,net)))) - 2)) : 1
         a.renown = max(a.renown, min(tier > 0 ? 100 : 12, a.renown + gain))
         if tier > 0 { actorFans(gain * gain * 25 + net / 50) }
+        if tier > 0, a.xover != true {
+            a.xover = true
+            let sf = fameSocialPart
+            if sf >= 20 { let b = min(30, jsRound(Double(sf) * 0.3)); a.renown = min(100, a.renown + b); write("Your social media following turned out to watch: +\(b) recognition as an actor.") }
+        }
     }
     func actorFans(_ n: Int) {
         guard var acc = c.social.acc else { return }
@@ -206,7 +213,7 @@ extension Game {
         guard yrCount(slot) == 0, yrCount("closed" + key) == 0 else { return NO("This casting call is closed.") }
         let offer = yrCount("offer" + key), cut = offer > 0 ? offer - 1 : agent[2].int
         let gross = r.rate * r.episodes, fee = (gross * cut + 50) / 100, net = gross - fee
-        let need = [0,12,35,65][r.tier]
+        let need = max(0, [0,12,35,65][r.tier] - min(15, fameSocialPart / 5))
         var reason = ""
         if a.credits.isEmpty { reason = "Get your first credit as an extra." }
         else if a.skill < need { reason = "Reach \(need) acting skill with Acting Classes." }
@@ -214,7 +221,7 @@ extension Game {
         if !extra && offer == 0 && !["view","read"].contains(op) { return NO("No offer available.") }
         if !extra && !reason.isEmpty && op != "view" { return R(reason,title:"More experience needed",tone:"no") }
         let bonus = agent[3].int
-        let fit = clamp(a.skill + min(15,3 * a.credits.count) - 12 * (r.tier - 1))
+        let fit = clamp(a.skill + min(15,3 * a.credits.count) - 12 * (r.tier - 1) + fameSocialPart / 6)
         let callback = bonus > 0 ? min(98,64 + bonus + fit / 4) : min(12,1 + fit / 10)
         let book = min(95,max(2,fit + bonus - r.score / 5 - 5))
         let odds = reason.isEmpty ? "Callback \(callback)% · If seen, \(book)% chance of booking" : reason

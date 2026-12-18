@@ -22,6 +22,13 @@ extension Game {
         guard let top = v.first else { return 0 }
         return clamp(top + (v.count > 1 ? jsRound(Double(v[1]) * 0.15) : 0) + (c.fameRep ?? 0))
     }
+    /// Fame trickles between careers: acting/other fame feeds your social media; social fame opens doors in acting.
+    var fameSocialPart: Int { fameParts.first { $0.0 == "Social media" }?.1 ?? 0 }
+    var fameOther: Int {
+        if let d = c.fameDev { return d }
+        return fameParts.filter { $0.0 != "Social media" }.map { $0.1 }.max() ?? 0
+    }
+    var fameTrickle: Double { max(0, Double(fameOther - 5) / 95) }
     public var fameWord: String { let v = fame; return v >= 90 ? "Superstar" : v >= 70 ? "Very famous" : v >= 50 ? "Famous" : v >= 30 ? "Locally known" : "Unknown" }
     /// Followers effect from events: grows or shrinks every account by a fraction of its real followers.
     func fameFollowers(_ x: Double) {

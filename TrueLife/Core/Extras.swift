@@ -206,10 +206,12 @@ extension Game {
         let big = socBiggest()
         var a = SocialAccount(); let fr = min(60, c.people.filter { $0.alive && $0.rel != "pet" }.count * ri(1, 4))
         let fans = big.map { jsRound(Double($0.1.f) * (0.03 + rnd() * 0.05) * P.grow * socCeil(Double($0.1.f) * 0.05)) } ?? 0
-        a.f = fr + fans
+        let t0 = fameTrickle, star = t0 > 0 ? jsRound(t0 * t0 * 8000 * P.grow) : 0
+        a.f = fr + fans + star
         c.social.acc?[pid] = a; c.social.followers = socTotal()
         let fansT = fans >= 100 ? " \(Game.fmtK(fans)) of your \(Game.platforms[big!.0]!.name) fans followed you there." : ""
-        return R("You signed up for \(P.name) as \(socHandle()).\(fansT)\(fr > 0 ? " \(fr) people you know followed you right away." : "")")
+        let starT = star >= 100 ? " \(Game.fmtK(star)) fans of your fame followed you right away." : ""
+        return R("You signed up for \(P.name) as \(socHandle()).\(fansT)\(starT)\(fr > 0 ? " \(fr) people you know followed you right away." : "")")
     }
     func postNeedOk(_ k: String) -> Bool {
         guard let T = Game.postTypes[k], let need = T.need else { return true }
@@ -249,7 +251,7 @@ extension Game {
             let Tt = socTier()
             let fat = 1 / (1 + (c.social.ft == true ? 0.08 : 0.15) * Double(min(a.yp, postMax) - 1))
             let spam = over > 0 || liveOver ? 0.15 / Double(max(1, over)) : 1
-            let base = Double(ri(15, 80)) * P.grow * T.g * socTalent(T) * fat * (1 + Double(a.f).squareRoot() / 60) * Tt.m * socCeil(Double(a.f)) * spam
+            let base = Double(ri(15, 80)) * P.grow * T.g * socTalent(T) * fat * (1 + Double(a.f).squareRoot() / 60) * Tt.m * socCeil(Double(a.f)) * spam * (1 + pow(fameTrickle, 1.5) * 6)
             var gain = max(1, jsRound(base))
             let pet = c.people.first { $0.alive && $0.rel == "pet" }
             let line = pickS(T.r).replacingOccurrences(of: "{pet}", with: pet?.first ?? "your pet")
@@ -384,13 +386,15 @@ extension Game {
     /// Yearly: followers grow with how much you posted (or drift away), platforms sometimes purge fake followers.
     func ySocial() {
         socEnsure()
-        var lines: [String] = [], gainT = 0
+        var lines: [String] = [], gainT = 0, fanT = 0
         for pid in Game.platOrder {
             guard var a = c.social.acc?[pid], let P = Game.platforms[pid] else { continue }
             let Tt = socTier(), yp = min(a.yp, postMax)
             var d = yp > 0 ? jsRound((Double(a.f) * min(0.25, 0.03 * Double(yp)) + Double(yp * ri(5, 30)) * P.grow + (a.ver ? Double(a.f) * 0.03 : 0)) * Tt.m * socCeil(Double(a.f))) : -jsRound(Double(a.f) * 0.06)
             if c.social.ft == true && d > 0 { d = jsRound(Double(d) * 1.5) }
             d += jsRound(Double(crossSpill(pid)) * socCeil(Double(a.f)))
+            let ft = fameTrickle
+            if ft > 0 { let fs = jsRound((200 * ft + Double(a.f) * 0.05 * ft) * P.grow * (0.7 + rnd() * 0.6)); d += fs; fanT += fs }
             a.f = max(0, a.f + d); gainT += d
             if a.fake > 0 && ch(0.15) { let p = jsRound(Double(a.fake) * (0.3 + rnd() * 0.5)); a.fake -= p; lines.append("\(P.name) purged fake accounts and you lost \(Game.fmtK(p)) followers.") }
             a.yp = 0; a.sp = 0; a.yl = 0; c.social.acc?[pid] = a
@@ -400,7 +404,7 @@ extension Game {
         c.social.appear = nil
         c.social.followers = socTotal(); c.social.yp = 0
         if !(c.social.acc ?? [:]).isEmpty && (gainT != 0 || !lines.isEmpty) {
-            write((gainT >= 0 ? "Your social media grew by \(Game.fmtK(gainT)) followers" : "You barely posted and lost \(Game.fmtK(-gainT)) followers") + " this year." + (lines.isEmpty ? "" : " " + lines.joined(separator: " ")))
+            write((gainT >= 0 ? "Your social media grew by \(Game.fmtK(gainT)) followers" : "You barely posted and lost \(Game.fmtK(-gainT)) followers") + " this year." + (fanT >= 10 ? " \(Game.fmtK(fanT)) of them followed you because you're famous." : "") + (lines.isEmpty ? "" : " " + lines.joined(separator: " ")))
         }
     }
     // MARK: Spillover: being big on one app pulls fans onto your other apps

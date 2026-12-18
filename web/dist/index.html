@@ -3380,8 +3380,8 @@ function socTotal(){const s=soc();return Object.values(s.acc).reduce((t,a)=>t+ac
 function socHandle(){const c=C(),s=soc();if(!s.handle){const b=(c.first+c.last).toLowerCase().replace(/[^a-z0-9]/g,"")||"user";s.handle="@"+(ch(.5)?b:b.slice(0,12)+ri(1,99))}return s.handle}
 function socJoin(pid){const P=PLATFORMS[pid],stop=socialStop();if(!P)return R("That app doesn't exist.",false);if(stop)return R(stop,false);if(socAcc(pid))return R(`You already have a ${P.name} account.`,false);
  const s=soc(),big=socBiggest();s.acc[pid]={f:0,fake:0,posts:0,yp:0,ver:false,vreq:-1,sp:0,vir:0};const fr=Math.min(60,alive().filter(p=>p.rel!=="pet").length*ri(1,4));
- const fans=big?Math.round(big[1].f*(.03+rnd()*.05)*P.grow*socCeil(big[1].f*.05)):0;s.acc[pid].f=fr+fans;s.followers=socTotal();
- return R(`You signed up for ${P.name} as ${socHandle()}.${fans>=100?` ${fmtK(fans)} of your ${PLATFORMS[big[0]].name} fans followed you there.`:""}${fr?` ${fr} people you know followed you right away.`:""}`)}
+ const fans=big?Math.round(big[1].f*(.03+rnd()*.05)*P.grow*socCeil(big[1].f*.05)):0;const t0=fameTrickle(),star=t0>0?Math.round(t0*t0*8000*P.grow):0;s.acc[pid].f=fr+fans+star;s.followers=socTotal();
+ return R(`You signed up for ${P.name} as ${socHandle()}.${fans>=100?` ${fmtK(fans)} of your ${PLATFORMS[big[0]].name} fans followed you there.`:""}${star>=100?` ${fmtK(star)} fans of your fame followed you right away.`:""}${fr?` ${fr} people you know followed you right away.`:""}`)}
 function postNeedOk(k){const c=C(),T=POSTS[k];if(!T||!T.need)return true;if(T.need==="pet")return alive().some(p=>p.rel==="pet");if(T.need==="family")return alive().some(p=>FAMILY_RELS.has(p.rel));return true}
 function socTalent(k){const c=C(),T=POSTS[k]||{};let t=.6+c.st.charm/80+(c.looks||50)/200;if(T.st==="looks")t+=(c.looks||50)/150;else if(T.st==="smarts")t+=c.st.smarts/150;else if(T.st==="fit")t+=(c.fit||50)/150;return t}
 function socPostAsk(pid){const P=PLATFORMS[pid],a=socAcc(pid),stop=socialStop();if(!P||!a)return R("Sign up first.",false);if(stop)return R(stop,false);
@@ -3393,7 +3393,7 @@ function socPost(pid,k,live){const c=C(),P=PLATFORMS[pid],a=socAcc(pid),T=live?{
  if(live&&!P.live)return R(`You can't go live on ${P.name}.`,false);
  return act(live?10:5,()=>{const over=Math.max(0,a.yp+1-postMax()),liveOver=live&&(a.yl||0)>=liveMax();a.posts++;a.yp++;if(live)a.yl=(a.yl||0)+1;const s=soc();s.posts=(s.posts||0)+1;
   const Tt=socTier(),fat=1/(1+(soc().ft?.08:.15)*(Math.min(a.yp,postMax())-1)),spam=over||liveOver?.15/Math.max(1,over):1;
-  const base=ri(15,80)*P.grow*T.g*socTalent(k)*fat*(1+Math.sqrt(a.f)/60)*Tt.m*socCeil(a.f)*spam;let gain=Math.max(1,Math.round(base));
+  const base=ri(15,80)*P.grow*T.g*socTalent(k)*fat*(1+Math.sqrt(a.f)/60)*Tt.m*socCeil(a.f)*spam*(1+Math.pow(fameTrickle(),1.5)*6);let gain=Math.max(1,Math.round(base));
   const pet=alive().find(p=>p.rel==="pet"),line=pick(T.r).replace("{pet}",pet?pet.first:"your pet");
   const tips=live&&!over&&!liveOver?liveTips(a):0;if(tips)c.money+=tips;const tipT=tips?` Viewers sent ${money(tips)} in tips.`:"";
   // Soft lock: past your yearly allowance, posts reach far fewer people and followers get tired of the spam.
@@ -3437,17 +3437,17 @@ function socDeal(ctx,yes){const P=PLATFORMS[ctx.pid],a=socAcc(ctx.pid);if(!P||!a
  return act(0,()=>{const c=C();c.money+=ctx.pay;a.posts++;a.yp++;if(ch(.08)){const l=Math.round(a.f*.03);a.f-=l;soc().followers=socTotal();return R(`You posted an ad for ${ctx.brand} and got paid ${money(ctx.pay)}. Some followers called you a sellout and ${fmtK(l)} unfollowed.`)}
   add("mood",3);return R(`You posted an ad for ${ctx.brand} and got paid ${money(ctx.pay)}.`)})}
 // Yearly: followers grow with how much you posted (or drift away), platforms sometimes purge fake followers, creator payouts.
-function ySocial(){const c=C(),s=soc(),lines=[];let gainT=0;
+function ySocial(){const c=C(),s=soc(),lines=[];let gainT=0,fanT=0;
  for(const pid of PLAT_ORDER){const a=s.acc[pid];if(!a)continue;const P=PLATFORMS[pid];
   const Tt=socTier(),yp=Math.min(a.yp,postMax());let d=yp?Math.round((a.f*Math.min(.25,.03*yp)+yp*ri(5,30)*P.grow+(a.ver?a.f*.03:0))*Tt.m*socCeil(a.f)):-Math.round(a.f*.06);if(s.ft&&d>0)d=Math.round(d*1.5);
-  const sp=Math.round(crossSpill(pid)*socCeil(a.f));d+=sp;a.f=Math.max(0,a.f+d);gainT+=d;
+  const sp=Math.round(crossSpill(pid)*socCeil(a.f));d+=sp;const ft=fameTrickle(),fs=ft?Math.round((200*ft+a.f*.05*ft)*P.grow*(.7+rnd()*.6)):0;d+=fs;fanT+=fs;a.f=Math.max(0,a.f+d);gainT+=d;
   if(a.fake&&ch(.15)){const p=Math.round(a.fake*(.3+rnd()*.5));a.fake-=p;lines.push(`${P.name} purged fake accounts and you lost ${fmtK(p)} followers.`)}}
  const inc=socialIncome();
  if(s.ft&&c.job&&!c.job.partTime){s.ft=false;lines.push("You took a full-time job, so you're no longer a full-time creator.")}
  if(s.amb){s.amb.left--;if(s.amb.left<=0){lines.push(`Your brand ambassador deal with ${s.amb.brand} ended.`);s.amb=null}}
  for(const pid in s.acc){s.acc[pid].yp=0;s.acc[pid].sp=0;s.acc[pid].yl=0}s.appear=false;
  s.followers=socTotal();
- if(Object.keys(s.acc).length&&(gainT||lines.length))write(`${gainT>=0?`Your social media grew by ${fmtK(gainT)} followers`:`You barely posted and lost ${fmtK(-gainT)} followers`} this year.${lines.length?" "+lines.join(" "):""}`)
+ if(Object.keys(s.acc).length&&(gainT||lines.length))write(`${gainT>=0?`Your social media grew by ${fmtK(gainT)} followers`:`You barely posted and lost ${fmtK(-gainT)} followers`} this year.${fanT>=10?` ${fmtK(fanT)} of them followed you because you're famous.`:""}${lines.length?" "+lines.join(" "):""}`)
  return inc}
 // ----- Spillover: being big on one app pulls fans onto your other apps -----
 function socBiggest(){const s=soc();let best=null;for(const k in s.acc)if(!best||s.acc[k].f>best[1].f)best=[k,s.acc[k]];return best&&best[1].f>0?best:null}
@@ -3618,6 +3618,10 @@ function fameParts(){const c=C(),out=[];const lg=x=>Math.log10(Math.max(1,x));
  const nw=netWorth();if(nw>=1e8)out.push(["Wealth",Math.round(20*lg(nw)-120)]);
  return out.map(([k,v])=>[k,Math.max(0,Math.min(100,v))])}
 function fame(){if(C().fameDev!=null)return C().fameDev;const p=fameParts();if(!p.length)return 0;const v=p.map(x=>x[1]).sort((a,b)=>b-a);return clamp(v[0]+(v[1]?Math.round(v[1]*.15):0)+(C().fameRep||0))}
+// Fame trickles between careers: acting/other fame feeds your social media; social fame opens doors in acting.
+const fameSocialPart=()=>{const p=fameParts().find(x=>x[0]==="Social media");return p?p[1]:0};
+const fameOther=()=>{if(C().fameDev!=null)return C().fameDev;const v=fameParts().filter(x=>x[0]!=="Social media").map(x=>x[1]);return v.length?Math.max(...v):0};
+const fameTrickle=()=>Math.max(0,(fameOther()-5)/95);
 const fameWord=(v=fame())=>FAME_WORDS.find(x=>v>=x[0])[1];
 // Followers effect from events: grows or shrinks every account by a fraction of its real followers.
 function fameFollowers(x){const c=C();if(!x||!c.social||!c.social.acc)return;for(const a of Object.values(c.social.acc))a.f=Math.max(0,a.f+Math.round(a.f*x));c.social.followers=socTotal()}
@@ -4269,6 +4273,7 @@ function actorRecognition(a,role,impact,net){
  const gain=tier?Math.max(1,tier*2+Math.floor(impact/20)+Math.min(5,Math.floor(Math.log10(Math.max(1,net)))-2)):1;
  a.renown=Math.max(a.renown,Math.min(tier?100:12,a.renown+gain));
  if(tier)actorFans(gain*gain*25+Math.floor(net/50));
+ if(tier&&!a.xover){a.xover=1;const sf=fameSocialPart();if(sf>=20){const b=Math.min(30,Math.round(sf*.3));a.renown=Math.min(100,a.renown+b);write("Your social media following turned out to watch: +"+b+" recognition as an actor.")}}
 }
 function actorFans(n){const c=C();if(!c.social?.acc)return;for(const x of Object.values(c.social.acc))x.f=Math.max(0,x.f+n);c.social.followers=socTotal()}
 function castingBoard(kind){
@@ -4282,9 +4287,9 @@ function castingBoard(kind){
    rating:tv?"TV-14":genre==="Horror"?"R":n%3?"PG-13":"PG",director:CASTING.directors[(n+age)%7],studio:CASTING.studios[n%5],budget:(4+n*13%77)*1000000}
  })}
 function castingOdds(a,r){
- const bonus=CASTING.agent[a.agent]?.[3]||0,need=[0,12,35,65][r.tier];
+ const bonus=CASTING.agent[a.agent]?.[3]||0,need=Math.max(0,[0,12,35,65][r.tier]-Math.min(15,Math.floor(fameSocialPart()/5)));
  const reason=!a.credits.length?"Get your first credit as an extra.":a.skill<need?"Reach "+need+" acting skill with Acting Classes.":r.tier===3&&!a.credits.some(x=>x.role!=="Extra")?"Book a smaller speaking part first.":"";
- const fit=clamp(a.skill+Math.min(15,3*a.credits.length)-12*(r.tier-1));
+ const fit=clamp(a.skill+Math.min(15,3*a.credits.length)-12*(r.tier-1)+Math.floor(fameSocialPart()/6));
  const callback=bonus?Math.min(98,64+bonus+Math.floor(fit/4)):Math.min(12,1+Math.floor(fit/10));
  return {fit,reason,callback,book:Math.min(95,Math.max(2,fit+bonus-Math.floor(r.score/5)-5))}
 }

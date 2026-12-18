@@ -1368,6 +1368,24 @@ final class CoreTests: XCTestCase {
 }
 
 extension CoreTests {
+    func testFameTrickleBetweenActingAndSocialMedia() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States")
+        g.s.pending = nil; g.c.age = 30
+        XCTAssertTrue(g.socJoin("instagram").ok)
+        XCTAssertEqual(g.fameTrickle, 0)
+        g.c.actor = ActorCareer(); g.c.actor?.renown = 80
+        XCTAssertGreaterThan(g.fameTrickle, 0.7)
+        // Social fame helps casting and gives a one-time crossover bump on the first speaking credit.
+        g.c.actor?.renown = 0
+        var a = g.c.social.acc!["instagram"]!; a.f = 2_000_000; g.c.social.acc!["instagram"] = a
+        XCTAssertGreaterThan(g.fameSocialPart, 50)
+        var actor = g.c.actor!
+        g.actorRecognition(&actor, role: "Lead", impact: 50, net: 100_000)
+        XCTAssertGreaterThan(actor.renown, 10)
+        XCTAssertEqual(actor.xover, true)
+    }
+
     func testActorCareer() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil, country: "United States")

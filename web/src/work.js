@@ -620,6 +620,7 @@ function actorRecognition(a,role,impact,net){
  const gain=tier?Math.max(1,tier*2+Math.floor(impact/20)+Math.min(5,Math.floor(Math.log10(Math.max(1,net)))-2)):1;
  a.renown=Math.max(a.renown,Math.min(tier?100:12,a.renown+gain));
  if(tier)actorFans(gain*gain*25+Math.floor(net/50));
+ if(tier&&!a.xover){a.xover=1;const sf=fameSocialPart();if(sf>=20){const b=Math.min(30,Math.round(sf*.3));a.renown=Math.min(100,a.renown+b);write("Your social media following turned out to watch: +"+b+" recognition as an actor.")}}
 }
 function actorFans(n){const c=C();if(!c.social?.acc)return;for(const x of Object.values(c.social.acc))x.f=Math.max(0,x.f+n);c.social.followers=socTotal()}
 function castingBoard(kind){
@@ -633,9 +634,9 @@ function castingBoard(kind){
    rating:tv?"TV-14":genre==="Horror"?"R":n%3?"PG-13":"PG",director:CASTING.directors[(n+age)%7],studio:CASTING.studios[n%5],budget:(4+n*13%77)*1000000}
  })}
 function castingOdds(a,r){
- const bonus=CASTING.agent[a.agent]?.[3]||0,need=[0,12,35,65][r.tier];
+ const bonus=CASTING.agent[a.agent]?.[3]||0,need=Math.max(0,[0,12,35,65][r.tier]-Math.min(15,Math.floor(fameSocialPart()/5)));
  const reason=!a.credits.length?"Get your first credit as an extra.":a.skill<need?"Reach "+need+" acting skill with Acting Classes.":r.tier===3&&!a.credits.some(x=>x.role!=="Extra")?"Book a smaller speaking part first.":"";
- const fit=clamp(a.skill+Math.min(15,3*a.credits.length)-12*(r.tier-1));
+ const fit=clamp(a.skill+Math.min(15,3*a.credits.length)-12*(r.tier-1)+Math.floor(fameSocialPart()/6));
  const callback=bonus?Math.min(98,64+bonus+Math.floor(fit/4)):Math.min(12,1+Math.floor(fit/10));
  return {fit,reason,callback,book:Math.min(95,Math.max(2,fit+bonus-Math.floor(r.score/5)-5))}
 }

@@ -66,6 +66,32 @@ _Last updated: 2026-12-18 by ChatGPT · **active dev branch / source of truth: `
 
 ## [Unreleased]
 
+### Added (fame trickles between acting and social media) – 2026-12-18, Claude
+**What the owner asked for:** fame should spread to other parts of the game. A social media star can use that following to get into acting, and the other way round. A famous actor's social following should creep up slowly every year, and a post should go up a lot.
+
+**What changed for the player:**
+- **Acting → social media (any non-social fame, mostly acting).** "Trickle" = (fame − 5) / 95, so it is 0 below 5 fame and about 0.79 at 80.
+  - Every age-up, each account gains (200 × trickle + 5% of its followers × trickle) × the app's growth factor × a random 0.7–1.3. At 80 fame, a 10,000-follower account gains about 600 a year on top of the normal growth. The yearly social line adds "N of them followed you because you're famous."
+  - Signing up for a new app gives trickle² × 8,000 × the app's growth factor extra fans, mentioned in the signup text when it's 100 or more.
+  - Every post and live stream gets × (1 + trickle^1.5 × 6): about ×1.9 at 30 fame, ×2.9 at 50 fame and ×5 at 80 fame.
+  - Social media fame itself doesn't count here, so a creator can't boost themselves in a loop.
+- **Social media → acting.** The social media fame score (0–100, from real followers) counts as follows:
+  - Casting fit gets + floor(score / 6), which raises both callback and booking odds.
+  - The skill needed for each role tier drops by floor(score / 5), up to 15. The "first credit as an extra" rule stays.
+  - The first speaking credit gets a one-time crossover bonus of round(score × 0.3), up to +30 acting recognition, when the score is 20 or more. The log says "Your social media following turned out to watch."
+
+**How it works (code):**
+- Web: `extras.js` adds `fameSocialPart`, `fameOther` and `fameTrickle`, and changes `socJoin`, `socPost` and `ySocial`. `work.js` changes `castingOdds` and `actorRecognition`, and adds a one-time `actor.xover` flag.
+- Swift: the same changes in `Core/Fame.swift`, `Extras.swift` and `Acting.swift`, plus an optional `ActorCareer.xover: Bool?` field so old saves load.
+
+**Web ↔ Swift parity:** Done in both. The Swift part was not compiled (no Swift in Claude's container).
+
+**Tests:** new `web/test/fame_trickle.js` passes: no fame gives no trickle, 80 fame gives a trickle of about 0.79, an actor's accounts gain about 600 followers more than a non-famous one, social followers raise casting fit from 38 to 49, and the crossover bonus works. `actor.js`, `celebrity.js` and `menus.js` still pass. New Swift test `testFameTrickleBetweenActingAndSocialMedia` is written but not run.
+
+**Files touched:** `web/src/extras.js`, `web/src/work.js`, `web/dist/index.html`, `web/test/fame_trickle.js`, `TrueLife/Core/Fame.swift`, `TrueLife/Core/Extras.swift`, `TrueLife/Core/Acting.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** other fame sources (music, sports) already count as "non-social fame" and trickle too, but have no own crossover bonus. Numbers are untuned: check how it plays.
+
 ### Changed (Parents can decline acting lessons) – 2026-12-18, ChatGPT
 **What the owner asked for:** Under-18 actors should ask parents to pay when they cannot afford acting classes. Parents should sometimes refuse based on family finances and overall well-being rather than always funding lessons.
 
