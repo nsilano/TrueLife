@@ -44,7 +44,7 @@ struct PrisonSection: View {
         SectionTitle("Activities")
         act("appeal", "Appeal", "Appeal your sentence", "scale", art: "contract")
         act("bribe", "Bribe a guard", "Pay your way out", "coin", art: "cash", warn: true)
-        act("cry", "Cry", "Let it all out", "moon")
+        act("cry", "Cry", "Let it all out · the yard will hear about it", "moon")
         act("escape", "Escape", "Attempt to escape", "exit", warn: true)
         NavigationLink(value: Route.pgangs) { Row(icon: "shield", title: "Gangs", sub: pr.gang.map { g.T("PRISON_GANGS")[$0]["n"].string } ?? "Join a gang", nav: true) }.buttonStyle(.plain)
         act("infirmary", "Infirmary", "See the prison doctor", "cross", art: "hospital_bed")

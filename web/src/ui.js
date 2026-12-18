@@ -717,6 +717,7 @@ const H={
  crime:x=>{const K=CRIMES.find(k=>k.id===x);if(K&&C().age<K.minAge)return out(R("You're too young for that.",false));
   if(hasTargets(x)){ui.cf=crimeForm(x);ui.out=null;ui.modal=null;return renderMain()}out(crimeAct(x))},
  cfclose:()=>{ui.cf=null;renderMain()},
+ prison:x=>out(prisonAct(x)),surrender:()=>out(moneyAct(surrender)),
  psent:()=>{if(!C().prison)return;ui.modal=sentenceModal();renderMain()},
  pjob:x=>out(act(0,()=>prisonJob(x))),pquit:()=>out(act(0,quitPrisonJob)),pgang:x=>out(act(0,()=>joinGang(x))),pleave:()=>out(act(0,leaveGang)),
  pletter:x=>out(act(0,()=>prisonLetter(x))),

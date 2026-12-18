@@ -487,7 +487,8 @@ function resolveRiot(p,k){const c=C(),pr=prisonOf();if(!pr||k>=3){write("You tho
 const PRISON_ACTS={
  appeal:{name:"Appeal",sub:"Appeal your sentence",fn:appeal},
  bribe:{name:"Bribe a guard",sub:"Pay your way out",fn:bribeGuards},
- cry:{name:"Cry",sub:"Let it all out",fn:()=>{add("mood",ri(2,5));add("stress",-ri(3,8));const pr=prisonOf();if(ch(.4))pr.respect=clamp(pr.respect-3);return R(pick(["You cried into your pillow after lights out.","You sobbed quietly in the corner of your cell.","You let it all out. You feel a little lighter."]))}},
+ cry:{name:"Cry",sub:"Let it all out · the yard will hear about it",fn:()=>{add("mood",ri(2,5));add("stress",-ri(3,8));const pr=prisonOf(),lost=ri(12,20),before=pr.respect;pr.respect=clamp(pr.respect-lost);inmates().forEach(m=>{if(ch(.5))m.close=clamp(m.close-ri(2,6))});
+  return R(pick(["You cried into your pillow after lights out. Your cellmate heard every sob and told the whole yard by breakfast.","You broke down crying in the cafeteria line. Nobody in the yard will let you forget it.","You sobbed in the shower, and someone saw. Now the whole block thinks you're soft."])+` (Respect ${before} → ${pr.respect})`,true,null,{title:"Everyone Saw",tone:"no"})}},
  infirmary:{name:"Infirmary",sub:"See the prison doctor",fn:()=>{{const L=yrLimit("infirm",2,"visited the infirmary");if(L)return L}const g=ri(4,12);add("health",g);return R(pick(["The prison doctor patched you up.","A nurse gave you some pills and sent you back to your cell."]))}},
  meditate:{name:"Meditate",sub:"Meditate in your cell",fn:()=>{add("stress",-ri(6,12));add("mood",ri(1,3));calm(3);return R("You sat cross-legged on your bunk and breathed slowly until the noise faded.")}},
  yard:{name:"Work out",sub:"Work out in the yard",fn:()=>{add("fitness",ri(3,6));add("health",ri(1,3));return R("You did push-ups in the yard until your arms gave out.")}},

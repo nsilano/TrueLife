@@ -585,8 +585,20 @@ extension Game {
         switch k {
         case "appeal": fn = { self.appeal() }
         case "bribe": fn = { self.bribeGuards() }
-        case "cry": fn = { self.add("mood", self.ri(2, 5)); self.add("stress", -self.ri(3, 8)); if self.ch(0.4) { self.editPrison { $0.respect = clamp(($0.respect ?? 20) - 3) } }
-            return self.R(self.pickS(["You cried into your pillow after lights out.", "You sobbed quietly in the corner of your cell.", "You let it all out. You feel a little lighter."])) }
+        case "cry": fn = {
+            // Crying inside costs a lot of respect: the whole yard hears about it.
+            self.add("mood", self.ri(2, 5)); self.add("stress", -self.ri(3, 8))
+            let lost = self.ri(12, 20)
+            var before = 0, after = 0
+            self.editPrison { pr in
+                before = pr.respect ?? 20; after = clamp(before - lost); pr.respect = after
+                if var list = pr.inmates {
+                    for i in list.indices where self.ch(0.5) { list[i].close = clamp(list[i].close - self.ri(2, 6)) }
+                    pr.inmates = list
+                }
+            }
+            let line = self.pickS(["You cried into your pillow after lights out. Your cellmate heard every sob and told the whole yard by breakfast.", "You broke down crying in the cafeteria line. Nobody in the yard will let you forget it.", "You sobbed in the shower, and someone saw. Now the whole block thinks you're soft."])
+            return self.R("\(line) (Respect \(before) → \(after))", title: "Everyone Saw", tone: "no") }
         case "infirmary": fn = {
             if let e = self.yrLimit("infirm", 2, "visited the infirmary") { return e }
             self.yrBump("infirm"); self.add("health", self.ri(4, 12)); return self.R(self.pickS(["The prison doctor patched you up.", "A nurse gave you some pills and sent you back to your cell."])) }

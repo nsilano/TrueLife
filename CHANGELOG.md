@@ -4,6 +4,21 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Social media: six apps, post types, verification, sponsorships (web + Swift)
 
+### Fixed (prison buttons did nothing)
+- **Every one-tap prison action works again.** The button handler for prison actions was lost when the crime handler was rewritten for target popups, so tapping these did nothing on the web:
+  - Appeal, Bribe a guard, Cry, Attempt escape and Infirmary.
+  - The Mind & Body rows: Work out, Library and Meditate.
+  - Keep your head down.
+  - "Turn yourself in" (shown while you're on the run) was broken for the same reason.
+- Riot still worked because it has its own handler. The Swift app was not affected, because its prison rows call the engine directly.
+- **Crying in prison now costs a lot of respect** (web + Swift):
+  - You lose 12–20 yard respect, and about half the inmates in your block like you a little less.
+  - The result is titled "Everyone Saw" and shows your respect before and after.
+  - The row's subtitle now warns: "Let it all out · the yard will hear about it."
+- **Tests:**
+  - New `test/prison_buttons.js` taps every prison and Mind & Body row and checks each one responds. It also checks that crying drops respect and that "Turn yourself in" works.
+  - `test/escape.js` no longer uses a stale hard-coded scratch path. It also re-sends you to prison if the random escape succeeded, so it passes reliably.
+
 ### Changed (stolen cars go to your vehicles instead of being sold right away)
 - **A successful car theft now gives you the car.** The car you picked (year, make and model) goes into your vehicles. It becomes your daily driver if you don't have one; otherwise it's parked in your garage. If you already have 6 cars, you sell it to a chop shop on the spot as before.
 - **Stolen cars are clearly marked:**
