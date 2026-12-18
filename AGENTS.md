@@ -120,3 +120,11 @@ Two agents write here, so consistency matters more than personal taste. Copy the
 - Don't open pull requests unless the owner asks.
 - Never commit secrets.
 - Only Claude can update the playable web artifact on claude.ai. If you're ChatGPT, commit the rebuilt `web/dist/index.html`, and note in the Handoff block that the artifact needs updating.
+
+## 8. Showing the owner progress (mandatory at the end of every task)
+The owner watches progress by playing the web build, so every finished task ends with a playable build in the chat:
+1. Run `python3 web/build.py` and commit the rebuilt `web/dist/index.html` (it is a single self-contained file).
+2. In your final message, attach or preview `web/dist/index.html` in the chat in whatever way your tool allows (a file attachment, or an inline HTML preview), so the owner can open it right there.
+3. Also give a short list of **what to tap to test the change**.
+4. If you cannot show it in chat (for example, the file is too big to preview), say so, and say which commit holds the build.
+5. Claude updates the claude.ai artifact from `web/dist/index.html` on its next session. Note in the Handoff block whether the artifact is behind the branch.

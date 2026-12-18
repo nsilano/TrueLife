@@ -62,6 +62,21 @@ _Last updated: 2026-12-18 by Claude · **active dev branch / source of truth: `c
 
 ## [Unreleased] – Social media: six apps, post types, verification, sponsorships (web + Swift)
 
+### Changed (every task ends with a playable web build in chat) – 2026-12-18, Claude
+**What the owner asked for:** ChatGPT should put web builds in the chat so the owner can monitor progress.
+
+**What changed for the player:** None (process only).
+
+**How it works (code):** `AGENTS.md` has a new §8: rebuild and commit `web/dist/index.html`, attach or preview it in the final chat message, list what to tap to test, and say so if it can't be shown. The Handoff block notes whether the claude.ai artifact is behind the branch.
+
+**Web ↔ Swift parity:** N/A.
+
+**Tests:** None (docs only).
+
+**Files touched:** `AGENTS.md`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** it is untested whether ChatGPT can preview a 2 MB HTML file inline. If it can't, use the file attachment.
+
 ### Changed (branch policy and verified build/test status) – 2026-12-18, Claude
 **What the owner asked for:** don't merge into `main` yet. Keep the Claude dev branch as the source of truth until ChatGPT has reviewed it. `main` will become the stable version. Never rewrite history. Confirm the build and test status, including what hasn't been verified.
 
