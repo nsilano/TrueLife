@@ -319,22 +319,43 @@ struct CastingScreen: View {
     var body: some View {
         let _ = store.rev
         let g = store.game, a = store.c.actor ?? ActorCareer()
-        let title = ["special":"Special Careers","actor":"Actor","audition":"Audition","film":"Movie Roles","tv":"Television Roles","credits":"Filmography"]
+        let title = ["production":"On set","special":"Special Careers","actor":"Actor","audition":"Audition","film":"Movie Roles","tv":"Television Roles","credits":"Filmography"]
         Page(title: title[page] ?? "Actor") {
             switch page {
             case "special":
                 SectionTitle("Available careers")
                 link("actor","mask","Actor","Build a career in movies and television")
             case "actor":
+                if let s = a.show {
+                    link("production","tv",s.title,"\(s.part) · Season \(s.season) · Performance \(s.perf)/100")
+                }
                 let agent = g.T("CASTING")["agent"][a.agent ?? -1]
                 let closed = g.yrCount("closed" + g.castingBoard("extra")[0].key) > 0
                 Row(icon: "id", title: "Agent", sub: agent.isNull ? "Find a talent agent" : "\(agent[0].string) · \(agent[2].int)% commission") { choose("agent") }
-                link("audition","chat","Audition",g.yrCount("screenRole") > 0 ? "Booked for this year" : "\(5 - g.yrCount("reads")) auditions left this year")
-                Row(icon: "mask", title: "Extra", sub: closed ? "No more calls this year" : "Find paid background work", off: closed) { choose("extra") }
+                if a.show == nil {
+                    link("audition","chat","Audition",g.yrCount("screenRole") > 0 ? "Booked for this year" : "\(5 - g.yrCount("reads")) auditions left this year")
+                    Row(icon: "mask", title: "Extra", sub: closed ? "No more calls this year" : "Find paid background work", off: closed) { choose("extra") }
+                }
                 if a.skill > 0 {
                     SectionTitle("Your career")
                     link("credits","film","Filmography","\(a.credits.count) credits · Acting skill \(a.skill)/100")
                 }
+            case "production":
+                if let s = a.show {
+                    Row(icon:"id",title:s.part,sub:s.role + " · Performance",bar:s.perf) { choose("details") }
+                    Row(icon:"tv",title:s.title,sub:"Season \(s.season) · Popularity",bar:s.pop) { choose("details") }
+                    SectionTitle("Activities")
+                    Row(icon:"mask",title:"Practice",sub:"Run lines · \(3 - g.yrCount("lines")) sessions left",off:g.yrCount("lines") >= 3) { choose("practice") }
+                    Row(icon:"book",title:"Develop Character",sub:"Explore your character’s backstory",off:g.yrCount("developTV") > 0) { choose("develop") }
+                    Row(icon:"star",title:"Publicity Stunt",sub:"Try to attract new viewers",off:g.yrCount("promoTV") > 0) { choose("press") }
+                    link("credits","film","Filmography","Review your performances")
+                    Row(icon:"exit",title:"Quit",sub:"Leave the production") { choose("quit") }
+                    SectionTitle("Cast & Crew")
+                    ForEach(s.cast.indices,id:\.self) { i in
+                        let p = s.cast[i]
+                        Row(icon:"chat",title:p.name,sub:p.role + " · Relationship",bar:p.bond) { choose("costar|\(i)") }
+                    }
+                } else { Note("You have left the production.") }
             case "audition":
                 link("film","film","Movie Roles","Browse film auditions")
                 link("tv","tv","Television Roles","Browse series auditions")
@@ -342,7 +363,12 @@ struct CastingScreen: View {
                 Note("Acting skill \(a.skill)/100 · Acting fame \(a.renown)/100\nTake-home pay \(Fmt.money(a.credits.reduce(0) { $0 + $1.net }))")
                 ForEach(a.credits.indices, id: \.self) { i in
                     let x = a.credits[i]
-                    Note("\(x.title)\nAge \(x.age) · \(x.role) · \(Fmt.money(x.net))")
+                    Note(x.title + (x.season.map { " · S\($0)" } ?? "") + "\nAge \(x.age) · \(x.role) · \(Fmt.money(x.net))")
+                    if let perf = x.perf { PopupMeters(items:[("Performance",perf)]) }
+                    if let impact = x.impact, let retention = x.retention {
+                        Note((x.renewed == true ? "Renewed" : "Ended") + " · \(x.episodes ?? 0) × \(Fmt.money(x.rate ?? 0)) · Agent \(Fmt.money(x.fee ?? 0))")
+                        PopupMeters(items:[("Impact",impact),("Retention",retention)])
+                    }
                 }
             default:
                 ForEach(g.castingBoard(page), id: \.key) { role in roleRow(role) }

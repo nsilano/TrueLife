@@ -1382,19 +1382,32 @@ extension CoreTests {
         XCTAssertEqual(g.c.money, 500 + extra.rate - (extra.rate * 12 + 50) / 100)
         let role = g.castingBoard("tv")[2], balance = g.c.money
         XCTAssertFalse(g.actorAction("take|" + role.key).ok)
-        g.s.rng = Mulberry(seed: 7)
-        XCTAssertEqual(g.actorAction("read|" + role.key).ask?.title, "You got the part!")
+        XCTAssertNil(g.actorAction("read|" + role.key).ask)
+        XCTAssertEqual(g.yrCount("reads"), 0)
+        XCTAssertTrue(g.actorAction("train").ok)
+        XCTAssertEqual(g.c.money, balance - Pr.px(150))
+        g.c.actor?.skill = 78
+        g.s.rng = Mulberry(seed: 910)
+        XCTAssertEqual(g.actorAction("read|" + role.key).ask?.title, "Contract offer")
+        XCTAssertNotNil(g.actorAction("negotiate|" + role.key).ask)
         g.s = try JSONDecoder().decode(State.self, from: JSONEncoder().encode(g.s))
         XCTAssertTrue(g.actorAction("fire").ok)
+        let cash = g.c.money
         XCTAssertTrue(g.actorAction("take|" + role.key).ok)
-        let gross = role.episodes * role.rate
-        XCTAssertEqual(g.c.money, balance + gross - (gross * 12 + 50) / 100)
-        XCTAssertEqual(g.occupation, "Actor")
-        XCTAssertGreaterThan(g.fame, 0)
-        XCTAssertEqual(g.c.actor?.credits.count, 2)
+        let show = try XCTUnwrap(g.c.actor?.show)
+        XCTAssertEqual(g.c.money,cash)
+        XCTAssertEqual(show.rate, role.rate * 115 / 100)
+        XCTAssertTrue(g.actorAction("practice").ok)
+        XCTAssertGreaterThan(g.c.actor?.show?.perf ?? 0, show.perf)
         XCTAssertFalse(g.actorAction("take|" + role.key).ok)
-        g.c.age += 1; g.c.yr = YearFlags()
-        XCTAssertNil(g.actorAction("view|" + role.key).ask)
-        XCTAssertNotNil(g.actorAction("view|" + g.castingBoard("film")[0].key).ask)
+        g.s.rng = Mulberry(seed:910)
+        g.c.age += 1; g.c.yr = YearFlags(); g.finishSeries()
+        let gross = show.episodes * show.rate
+        XCTAssertEqual(g.c.money,cash + gross - (gross * 12 + 50) / 100)
+        XCTAssertEqual(g.c.actor?.show?.season,show.season + 1)
+        g.finishSeries()
+        XCTAssertEqual(g.c.actor?.credits.count,2)
+        XCTAssertTrue(g.actorAction("leave").ok)
+        XCTAssertNil(g.c.actor?.show)
     }
 }

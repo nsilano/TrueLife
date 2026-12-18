@@ -202,6 +202,7 @@ public final class Game {
     }
     public var occupation: String {
         if c.prison != nil { return "Inmate" }
+        if let show = c.actor?.show { return show.part + " in " + show.title }
         if !c.retired, let a = c.actor, a.credits.contains(where: { $0.role != "Extra" && ($0.age == c.age || (c.job == nil && $0.age == c.age - 1)) }) { return a.renown >= 50 ? "Famous Actor" : "Actor" }
         if let j = c.job, !j.partTime || !inSchool { return jobTitle(j) }
         if c.retired { return "Retired" }

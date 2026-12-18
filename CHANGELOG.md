@@ -6,7 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-18 by ChatGPT · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (about 120 commits ahead of `main`, not merged; `main` is outdated) · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- Actor is the first playable Special Career at age 14. Agents, auditions, extra work, credits, commissions and fame work on web and in the Swift engine. SwiftUI added, device check pending.
+- Actor is the first playable Special Career at age 14. Acting classes from 8, skill and credit requirements, two-stage auditions, negotiated TV seasons, cast rehearsal, publicity, annual checks and audience renewals work on web and in the Swift engine. SwiftUI added, device check pending.
 - Emergency Room (web + Swift) checks active conditions and quotes treatment before charging. Web tested at 375×667. Swift engine test passed.
 - Core life sim works: aging, events, school, jobs, money, health and death (web + Swift).
 - Relationships, dating and proposals, kids, pets, and generations (continue as your child, with estate tax by country) (web + Swift).
@@ -64,6 +64,29 @@ _Last updated: 2026-12-18 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (Acting classes, auditions and ongoing TV seasons) – 2026-12-18, ChatGPT
+**What the owner asked for:** Make the industry hard to enter, require skill and experience, let children train with parental funding and adults pay for lessons, and make TV contracts last across years with practice, pay and audience-driven renewals.
+
+**What changed for the player:**
+- Activities → Mind & Body → Acting Classes starts at 8. Three sessions per year at a local base price of $150 each add 6 skill each, capped at 100. A living parent covers minors and the family spending total is shown. Adults pay their own balance. Parents have no individual cash account in this game.
+- At 14, get a credit as an extra before requesting speaking roles. Bit/ensemble requires skill 12, supporting/regular/recurring 35, lead 65 plus a prior speaking credit. Failed requests give no skill. The five requests per year now check callback and casting separately. Fit = skill + up to 15 for credits (3 each) − 12 per tier above entry, clamped 0–100. Callback is 1 + floor(fit/10)% independent or 64 + agent bonus + floor(fit/4)% capped at 98 with an agent. If seen, booking is fit + bonus − floor(score/5) − 5, clamped 2–95%. Agents still take 8/12/16% and give 6/11/16 points.
+- TV shows display character, producer, role, years running, popularity, script quality and fit. Recurring deals cover 3–8 episodes, others 6/8/10/12/16/22/24. One negotiation per offer has a 50% chance of +15% per episode. Accepting starts a season without immediate pay. The contract keeps the quoted commission across renewals. Movie and extra pay stays immediate.
+- Tap the current show under Actor. Starting performance is 60% of skill. Practice up to 3 times per season (+9 performance, +1 skill), develop the character once (+8 performance), or try publicity once (60% +12 popularity, otherwise −10). Talk and rehearse once each per cast member for +10 relationship each. Rehearsal adds 4 performance or 7 at relationship 50+. Quitting forfeits current pay and keeps the main booking slot occupied for this year.
+- Each age-up pays rate × episodes less rounded commission, even on cancellation. Performance, audience impact, retention and earnings are shown at the finale and recorded in filmography. Impact averages performance twice, script and popularity with ±12 variation. Retention averages impact twice and popularity with ±10. Renewal uses the average of impact and retention capped at 95%, with no renewal while retired or in prison. Each completed season adds 4 skill and floor(impact/8) fame.
+
+**How it works (code):**
+- Web work.js adds castingOdds and finishSeries, changes castingBoard and actorAction. engine.js calls settlement after annual reset and displays the character and show. ui.js adds training and screens2.js adds production management and season credits.
+- Swift Acting.swift mirrors the engine. Aging.swift and Game.swift handle settlement and occupation. Screens.swift and WorkScreens.swift expose the controls.
+- Optional actor.show stores the active contract, season year, performance, popularity and cast. Optional familyPaid and credit details preserve old saves. Existing paid TV credits stay historical to avoid paying twice. Annual uses reset practice, outreach, negotiation, and class limits.
+
+**Web ↔ Swift parity:** Both engines and menus implemented. SwiftUI syntax checked, no iPhone build.
+
+**Tests:** Chromium 375×667 web/test/actor.js passed class payments, entry barriers, agent advantage, offer negotiation, save reload, practice, rehearsal, publicity, annual pay, renewal, cancellation, film pass/accept and duplicate payment checks. menus.js passed. Swift 6.0.3 passed testActorCareer, testFameAndFameEvents, testTeenPaysOrAsksParents and testUndoRestoresEverythingBeforeAgeUp. Full suite not rerun.
+
+**Files touched:** `Tests/LifeSimCoreTests/CoreTests.swift`, `TrueLife/Core/Acting.swift`, `TrueLife/Core/Aging.swift`, `TrueLife/Core/Game.swift`, `TrueLife/Views/Screens.swift`, `TrueLife/Views/WorkScreens.swift`, `web/dist/index.html`, `web/src/engine.js`, `web/src/screens2.js`, `web/src/ui.js`, `web/src/work.js`, `web/test/actor.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Check iPhone layout in Xcode. Cast interactions cover conversation and rehearsal. Broader co-star relationships and random on-set events remain future work.
 
 ### Added (Actor special career) – 2026-12-18, ChatGPT
 **What the owner asked for:** Make Actor the first special career with agents, movie and television auditions, extra work and a phone layout based on seven supplied screenshots.

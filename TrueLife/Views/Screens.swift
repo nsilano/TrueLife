@@ -123,6 +123,12 @@ struct GroupScreen: View {
         let _ = store.rev
         let g = store.game, age = store.c.age
         Page(title: g.groups[id]["t"].stringOpt ?? "Activities") {
+            if id == "mindbody", age >= 8 {
+                let skill = store.c.actor?.skill ?? 0
+                Row(icon:"mask",title:"Acting Classes",sub:"Acting skill \(skill)/100 · \(Fmt.money(Pr.px(150)))" + (age < 18 ? " · Parents pay" : ""),bar:skill) {
+                    store.run { g.actorAction("lesson") }
+                }
+            }
             if id == "pets" { PetsMenu() }
             ForEach(g.activities.filter { $0.grp == id && id != "pets" }, id: \.id) { A in
                 if let l = A.link {

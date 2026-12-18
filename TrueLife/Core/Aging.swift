@@ -7,6 +7,7 @@ extension Game {
     public func ageUp() {
         guard c.alive, s.pending == nil else { return }
         c.age += 1; c.yr = YearFlags(); s.log.append(LogYear(age: c.age))
+        finishSeries()
         if c.prison != nil { yPrison() } else { yFugitive() }
         yPeople(); yBirth()
         if c.prison == nil { ySchool(); yWork() }

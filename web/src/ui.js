@@ -417,6 +417,7 @@ function activitiesScreen(){const c=C();
 function personalityCard(){const c=C();if(c.age<3)return"";const bits=Object.keys(TRAITS).map(k=>{const v=trait(k);return statRow(TRAITS[k],v,{inv:k==="temper"})}).join("");const words=Object.keys(TRAITS).map(k=>traitWord(k,trait(k))).join(" · ");
  return card("Personality",bits+`<div class="muted" style="font-size:14px;margin-top:6px"><b>${esc(words)}</b></div>`)}
 function groupScreen(id){const c=C(),G=GRPS[id];if(!G)return{title:"Activities",html:""};let h="";ui._ph=0;
+ if(id==="mindbody"&&c.age>=8)h+=li({a:"casting",x:"lesson",title:"Acting Classes",icon:"mask",sub:"Acting skill "+(c.actor?.skill||0)+"/100 · "+money(px(150))+(c.age<18?" · Parents pay":""),bar:c.actor?.skill||0});
  if(id==="pets")return{title:G.t,html:petsMenu()};
  for(const A of ACTS.filter(a=>a.grp===id)){
   if(A.link){if(c.age>=A.min)h+=li({a:"go",x:"group|"+A.link,nav:true,key:"g:"+A.link,icon:A.icon,title:A.t(c.age),sub:A.s(c.age)});continue}

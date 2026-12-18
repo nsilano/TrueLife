@@ -94,6 +94,7 @@ const hasLic=k=>k==="driver"?C().license:!!C().lic[k];
 function wealthTier(){const n=netWorth();return n<0?"In debt":n<2000?"Broke":n<25000?"Scraping by":n<150000?"Comfortable":n<750000?"Well off":n<5e6?"Wealthy":n<5e7?"Filthy rich":"Mogul"}
 function occupation(){const c=C();
  if(c.prison)return"Inmate";
+ if(c.actor?.show)return c.actor.show.part+" in "+c.actor.show.title;
  if(!c.retired&&c.actor?.credits.some(x=>x.role!=="Extra"&&(x.age===c.age||!c.job&&x.age===c.age-1)))return c.actor.renown>=50?"Famous Actor":"Actor";
  if(c.job&&(!c.job.partTime||!inSchool()))return jobTitle(c.job);
  if(c.retired)return"Retired";
@@ -317,6 +318,7 @@ function mortality(a){if(a<1)return.002;if(a<50)return.0006;return.0012*Math.exp
 
 function ageUp(){const c=C();if(!c.alive||S.pending)return;
  c.age++;c.yr=newYear();S.log.push({age:c.age,e:[]});
+ finishSeries();
  if(c.prison)yPrison();else yFugitive();
  yPeople();
  if(!c.prison){ySchool();yWork()}
