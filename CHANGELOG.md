@@ -5,7 +5,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 ## [Unreleased] – Social media: six apps, post types, verification, sponsorships (web + Swift)
 
 ### Changed (social media moved to Assets)
-- The Social Media entry moved from Activities to the very bottom of the Assets tab, in its own "Social Media" section below Go Shopping. It shows your total followers, and is greyed out with "Unlocks at age 13" for younger players. The app list and per-app screens open from there as before. Web (`assetsScreen`) and Swift (`AssetsScreen`).
+- The Social Media entry moved from Activities to the Assets tab, in the Misc. section under Licenses and just above the Go Shopping button. It shows your total followers (or "Your accounts and followers" before you join any apps), and is greyed out with "Unlocks at age 13" for younger players. The app list and per-app screens open from there as before. Web (`assetsScreen`) and Swift (`AssetsScreen`).
 
 ### Added (social media: platforms, post types, verification, sponsorships)
 - **Social Media is unlocked** (from age 13). Sign up for any of six apps: Instagram, TikTok, Twitter, YouTube, Facebook and Snapchat (real names as temporary placeholders, see `CLAUDE.md`). You get one handle for all of them, and people you know follow you when you join.
