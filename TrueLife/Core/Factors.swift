@@ -82,7 +82,7 @@ extension Game {
         if !pets.isEmpty { mo.append(("Pets", min(6, 2 + pets.count * 2))) }
         if adult && c.money < 0 { mo.append(("In debt", -min(12, 6 + rr(Double(-c.money) / 20000)))) }
         if adult && netWorth > 250000 { mo.append(("Financial security", netWorth > 2_000_000 ? 8 : 4)) }
-        if adult && c.job == nil && !c.retired && !inCollege && c.prison == nil { mo.append(("Unemployed", -8)) }
+        if adult && c.job == nil && !c.retired && !inCollege && c.prison == nil { mo.append(c.social.ft == true ? ("Creator life", 2) : ("Unemployed", -8)) }
         if let j = c.job, !j.partTime { mo.append(("Job", j.perf >= 70 ? 4 : j.perf < 35 ? -5 : 1)) }
         if c.st.health < 45 { mo.append(("Poor health", -rr(Double(45 - c.st.health) / 3))) }
         for id in c.conds { let k = conds[id]; if k["m"].int != 0 { mo.append((k["name"].string, -k["m"].int)) } }

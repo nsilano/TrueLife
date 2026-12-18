@@ -129,9 +129,14 @@ function specialScreen(){const L=careersIn("special");
 function specScreen(id){const j=JOBS.find(x=>x.id===id);if(!j)return{title:"Career",html:""};
  return{title:SPEC_NAME[id]||j.titles[0],html:card("The ladder",j.titles.map((t,i)=>il(t,i===0?moneyShort(j.salary)+"/yr":"×"+(j.mult||1.3).toFixed(1)+" per step")).join(""))+`<button class="prim" style="margin:0 16px;width:calc(100% - 32px)" data-a="apply" data-x="${id}">Try to break in</button>`}}
 function socialScreen(){const c=C(),s=soc(),mine=PLAT_ORDER.filter(k=>s.acc[k]),rest=PLAT_ORDER.filter(k=>!s.acc[k]),inc=socialIncome(),stop=socialStop();
- let h=card(null,`<div class="big">${fmtK(socTotal())} followers</div>`+il("Handle",s.handle||"Not signed up yet")+il("Posts",String(s.posts||0))+il("Creator payouts",inc?money(inc)+"/yr":"Needs 10K followers","var(--green)"));
+ let h=card(null,`<div class="big">${fmtK(socTotal())} followers</div>`+il("Handle",s.handle||"Not signed up yet")+il("Posts",String(s.posts||0))+(s.ft?il("Career",creatorTitle()):"")+il("Social media income",inc?money(inc)+"/yr":"Needs 10K followers","var(--green)"));
  if(mine.length)h+=sec("Your accounts")+mine.map(k=>{const P=PLATFORMS[k],a=s.acc[k];return li({a:"go",x:"socacct|"+k,nav:true,icon:P.icon,title:P.name,t2:a.ver?"✓ Verified":"",sub:`${fmtK(accTotal(a))} followers · ${a.posts} posts`})}).join("");
  if(rest.length)h+=sec("Sign up")+rest.map(k=>li({a:"socjoin",x:k,icon:PLATFORMS[k].icon,title:PLATFORMS[k].name,sub:stop||"Make an account",off:!!stop})).join("");
+ if(mine.length){const fs=fullTimeStop(),ms=s.merch?null:(stop||(c.age<16?"You have to be 16":socReal()<merchMin?`Needs ${fmtK(merchMin)} real followers`:null)),as=ambStop(),ps=appearStop();
+  h+=sec("Career")+(s.ft?li({a:"socft",x:"0",icon:"star",title:"Full-Time Creator",t2:"✓",sub:"Tap to stop doing it full-time"}):li({a:"socft",x:"1",icon:"star",title:"Go Full-Time",sub:fs||"More pitches and faster growth",off:!!fs}))
+   +sec("Make Money")+li({a:"socmerchask",icon:"bag",title:"Merch Line",t2:s.merch?"✓":"",sub:s.merch?`About ${money(merchYear())}/yr in sales`:ms||`${money(merchCost())} to launch`,off:!!(s.merch||ms)})
+   +li({a:"socamb",icon:"star",title:"Brand Ambassador",sub:s.amb?`${s.amb.brand} · ${money(s.amb.pay)}/yr · ${s.amb.left} yr left`:as||"Look for a long-term deal",off:!!(s.amb||as)})
+   +li({a:"socappear",icon:"cup",title:"Paid Appearance",sub:ps||"Get paid to show up at an event",off:!!ps})}
  return{title:"Social Media",html:h}}
 function socAcctScreen(pid){const P=PLATFORMS[pid],a=socAcc(pid);if(!P||!a)return{title:"Social Media",html:card(null,`<div class="muted">You don't have this account anymore.</div>`)};
  const c=C(),vs=verifyStop(pid),ss=sponsorStop(pid),stop=socialStop();
@@ -140,7 +145,8 @@ function socAcctScreen(pid){const P=PLATFORMS[pid],a=socAcc(pid);if(!P||!a)retur
   +(P.live?li({a:"soclive",x:pid,icon:"film",title:"Go Live",sub:stop||"Bigger gains, bigger risks",off:!!stop}):"");
  h+=sec("Grow")+li({a:"socbuyask",x:pid,icon:"coin",title:"Buy Followers",sub:stop||(c.age<18?"You need to be 18":"Fake, but they look real"),off:!!stop||c.age<18})
   +li({a:"socver",x:pid,icon:"shield",title:"Request Verification",sub:a.ver?"Already verified":stop||vs||verifyWord(verifyOdds(pid)),off:!!(a.ver||stop||vs)})
-  +li({a:"socspon",x:pid,icon:"wallet",title:"Request a Sponsorship",sub:stop||ss||`${2-a.sp} pitch${2-a.sp===1?"":"es"} left this year`,off:!!(stop||ss)});
+  +li({a:"socspon",x:pid,icon:"wallet",title:"Request a Sponsorship",sub:stop||ss||`${pitchMax()-a.sp} pitch${pitchMax()-a.sp===1?"":"es"} left this year`,off:!!(stop||ss)})
+  +li({a:"socsubs",x:pid,icon:"coin",title:"Fan Subscriptions",t2:a.subs?"✓":"",sub:a.subs?`About ${money(subsYear(pid))}/yr`:stop||(a.f<subsMin?`Needs ${fmtK(subsMin)} real followers`:"Fans pay monthly for extras"),off:!!(a.subs||stop||a.f<subsMin)});
  return{title:P.name,html:h}}
 function fastScreen(){let h=card(null,`<div class="big">Fast-Track Degree</div><div class="muted">Become an overnight expert in the field of your dreams. Not valid for medicine or law, but accepted almost everywhere else.</div>`);
  for(const[k,F]of Object.entries(FAST))h+=card(`${F.name} · ${money(F.cost)}`,`<div class="chips">${MAJORS.map(m=>`<button class="chip" data-a="fast" data-x="${k}|${esc(m)}">${esc(m)}</button>`).join("")}</div>`);
@@ -192,7 +198,8 @@ Object.assign(H,{
  gig:x=>out(doGig(x)),recruit:()=>out(recruit()),emig:x=>out(emigrate(x)),trainf:()=>out(trainFight()),fightm:x=>out(fightMatch(+x)),socjoin:x=>out(socJoin(x)),socpostask:x=>out(socPostAsk(x)),soclive:x=>out(socPost(x,null,true)),socbuyask:x=>out(socBuyAsk(x)),socver:x=>out(socVerify(x)),socspon:x=>out(socSponsor(x)),
  socpost:()=>{const b=ui.buy;if(!b||!b.ctx)return;const e=$("sptype"),k=e?e.value:null;ui.buy=null;out(socPost(b.ctx.pid,k))},
  socbuy:()=>{const b=ui.buy;if(!b||!b.ctx)return;const e=$("sppack"),i=e?e.value:0;ui.buy=null;out(socBuy(b.ctx.pid,i))},
- socdeal:x=>{const b=ui.buy;if(!b||!b.ctx)return;ui.buy=null;out(socDeal(b.ctx,x==="yes"))},fast:x=>{const[k,m]=split(x);out(fastTrack(k,m))}});
+ socdeal:x=>{const b=ui.buy;if(!b||!b.ctx)return;ui.buy=null;out(socDeal(b.ctx,x==="yes"))},
+ socft:x=>out(socFullTime(x==="1")),socmerchask:()=>out(merchAsk()),socmerch:()=>{ui.buy=null;out(socMerch())},socamb:x=>{const b=ui.buy;if(b&&b.ctx&&b.a==="socamb"){ui.buy=null;out(socAmbDeal(b.ctx,x==="yes"));return}out(socAmbassador())},socappear:()=>out(socAppear()),socsubs:x=>out(socSubs(x)),fast:x=>{const[k,m]=split(x);out(fastTrack(k,m))}});
 // ----- Dev console drawer -----
 const dev={open:false,safe:true};
 function renderDev(){let el=document.getElementById("dev");const app=$("app");

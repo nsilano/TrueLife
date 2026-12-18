@@ -99,6 +99,7 @@ function occupation(){const c=C();
  if(inSchool()||inCollege())return"Student";
  if(c.age<5)return c.age<2?"Baby":"Toddler";
  if(c.job)return jobTitle(c.job);
+ if(c.social&&c.social.ft)return creatorTitle();
  return"Unemployed"}
 function recordJob(j){const c=C();if(!j)return;(c.jobHist=c.jobHist||[]).push({t:jobTitle(j),emp:j.emp||"",from:j.since??c.age,to:c.age});if(c.jobHist.length>40)c.jobHist.shift()}
 function endJob(){const c=C();recordJob(c.job);c.job=null}
@@ -257,7 +258,7 @@ function factors(){
  if(pets().length)mo.push(["Pets",Math.min(6,2+pets().length*2)]);
  if(adult&&c.money<0)mo.push(["In debt",-Math.min(12,6+Math.round(-c.money/20000))]);
  if(adult&&netWorth()>250000)mo.push(["Financial security",netWorth()>2e6?8:4]);
- if(adult&&!c.job&&!c.retired&&!inCollege()&&!c.prison)mo.push(["Unemployed",-8]);
+ if(adult&&!c.job&&!c.retired&&!inCollege()&&!c.prison)mo.push(c.social&&c.social.ft?["Creator life",2]:["Unemployed",-8]);
  if(c.job&&!c.job.partTime)mo.push(["Job",c.job.perf>=70?4:c.job.perf<35?-5:1]);
  if(c.st.health<45)mo.push(["Poor health",-Math.round((45-c.st.health)/3)]);
  for(const id of c.conds){const k=CONDS[id];if(k.m)mo.push([k.name,-k.m])}
@@ -489,7 +490,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  if(statePension()>0)inc.push([a>=65?"Senior benefits":"State pension",statePension()]);
  else if(a>=18&&CI().un>0&&!c.job&&!c.retired&&!inCollege()&&!c.prison&&homeInfo().kind!=="parents"&&a<CI().pen[0])inc.push(["Unemployment assistance",CI().un]);
  const sp=ppl("spouse")[0];if(sp&&sp.age>=18&&sp.income)inc.push([sp.first+"'s income",tr(sp.income*.4)]);
- if(socialIncome()>0)inc.push(["Social media payouts",socialIncome()]);
+ for(const r of socialIncomeRows())inc.push(r);
  for(const k of ["art","music","writing"])if(a>=14&&c.skills[k]>=70){const v=ri(0,tr(c.skills[k]*60));if(v>0)inc.push([HOBBIES[k].name+" on the side",v])}
  if(a>=6&&a<18&&parents().length&&!c.prison){const best=Math.max(...parents().map(p=>p.close));
   const al=Math.round(a*(c.wealth==="rich"?ri(40,160):c.wealth==="middle"?ri(8,35):ri(0,8)));if(best>=45&&al>0)inc.push(["Allowance from your parents",al])}

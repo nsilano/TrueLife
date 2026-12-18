@@ -197,6 +197,7 @@ public final class Game {
         if inSchool || inCollege { return "Student" }
         if c.age < 5 { return c.age < 2 ? "Baby" : "Toddler" }
         if let j = c.job { return jobTitle(j) }
+        if c.social.ft == true { return creatorTitle }
         return "Unemployed"
     }
     public static let stage: [String: String] = ["none": "Not in school", "elementary": "Elementary School", "middle": "Middle School", "high": "High School", "college": "College", "finished": "Done with school"]

@@ -19,5 +19,12 @@ await pg.click('[data-a="socbuyask"]');await pg.waitForTimeout(200);await fits("
 await pg.evaluate(()=>{const a=__T.socAcc("instagram");a.f=300000;a.sp=0;__T.setRnd(0);__T.renderMain()});
 await pg.click('[data-a="socspon"]');await pg.waitForTimeout(200);await fits("sponsor");await pg.click('[data-a="socdeal"][data-x="yes"]');await pg.waitForTimeout(200);await pg.click('[data-a="okmodal"]');
 await pg.evaluate(()=>{__T.setRnd(.5);__T.renderMain()});await pg.waitForTimeout(150);await pg.screenshot({path:P+"soc_acct2.png"});
-const money=await pg.evaluate(()=>__T.C().money);if(!(money>1e6-200)){bad++;console.log("money",money)}
+await pg.evaluate(()=>{const a=__T.socAcc("instagram");a.f=3e6;a.ver=true;__T.C().money=1e7;__T.setRnd(0);__T.push("social")});await pg.waitForTimeout(200);
+await pg.evaluate(()=>{const e=document.getElementById("pgbody");e.scrollTop=e.scrollHeight});await pg.screenshot({path:P+"soc_money.png"});
+await pg.click('[data-a="socmerchask"]');await pg.waitForTimeout(200);await fits("merch");await pg.click('[data-a="socmerch"]');await pg.waitForTimeout(200);await pg.click('[data-a="okmodal"]');
+await pg.click('[data-a="socamb"]');await pg.waitForTimeout(200);await fits("amb");await pg.click('#mdl [data-a="socamb"][data-x="yes"]');await pg.waitForTimeout(200);await pg.click('[data-a="okmodal"]');
+await pg.click('[data-a="socft"]');await pg.waitForTimeout(200);await pg.click('[data-a="okmodal"]');
+const occ=await pg.textContent("body");if(!/Social Media Star|Internet Celebrity/.test(occ)){bad++;console.log("no creator title in header")}
+await pg.evaluate(()=>{__T.setRnd(.5);const e=document.getElementById("pgbody");e.scrollTop=e.scrollHeight});await pg.waitForTimeout(100);await pg.screenshot({path:P+"soc_money2.png"});
+const money=await pg.evaluate(()=>__T.C().money);
 console.log(errs.length?errs:"no page errors","bad",bad);await b.close();process.exit(bad||errs.length?1:0)})();

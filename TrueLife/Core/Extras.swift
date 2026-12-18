@@ -197,9 +197,13 @@ extension Game {
         if let s = socialStop() { return NO(s) }
         socEnsure()
         if socAcc(pid) != nil { return NO("You already have a \(P.name) account.") }
-        var a = SocialAccount(); let fr = min(60, c.people.filter { $0.alive && $0.rel != "pet" }.count * ri(1, 4)); a.f = fr
+        let big = socBiggest()
+        var a = SocialAccount(); let fr = min(60, c.people.filter { $0.alive && $0.rel != "pet" }.count * ri(1, 4))
+        let fans = big.map { jsRound(Double($0.1.f) * (0.03 + rnd() * 0.05) * P.grow) } ?? 0
+        a.f = fr + fans
         c.social.acc?[pid] = a; c.social.followers = socTotal()
-        return R("You signed up for \(P.name) as \(socHandle()).\(fr > 0 ? " \(fr) people you know followed you right away." : "")")
+        let fansT = fans >= 100 ? " \(Game.fmtK(fans)) of your \(Game.platforms[big!.0]!.name) fans followed you there." : ""
+        return R("You signed up for \(P.name) as \(socHandle()).\(fansT)\(fr > 0 ? " \(fr) people you know followed you right away." : "")")
     }
     func postNeedOk(_ k: String) -> Bool {
         guard let T = Game.postTypes[k], let need = T.need else { return true }
@@ -233,23 +237,26 @@ extension Game {
         if live && !P.live { return NO("You can't go live on \(P.name).") }
         return act(live ? 10 : 5) {
             var a = socAcc(pid)!; a.posts += 1; a.yp += 1; c.social.posts += 1
-            let fat = 1 / (1 + 0.15 * Double(a.yp - 1))
+            let fat = 1 / (1 + (c.social.ft == true ? 0.08 : 0.15) * Double(a.yp - 1))
             let base = Double(ri(15, 80)) * P.grow * T.g * socTalent(T) * fat * (1 + Double(a.f).squareRoot() / 60)
             var gain = max(1, jsRound(base))
             let pet = c.people.first { $0.alive && $0.rel == "pet" }
             let line = pickS(T.r).replacingOccurrences(of: "{pet}", with: pet?.first ?? "your pet")
+            let tips = live ? liveTips(a) : 0
+            if tips > 0 { c.money += tips }
+            let tipT = tips > 0 ? " Viewers sent \(Fmt.money(tips)) in tips." : ""
             if ch(T.v * (1 + min(1, Double(a.f) / 1e5) * 0.5)) {
                 gain = jsRound(max(Double(gain * ri(8, 20)), Double(ri(2000, 40000)) * P.grow)); a.f += gain; a.vir += 1
-                c.social.acc?[pid] = a; c.social.followers = socTotal(); glow(3); add("mood", 8)
-                return R("\(line) It went viral! You gained \(Game.fmtK(gain)) \(P.name) followers.", title: "Gone viral!", tone: "yes")
+                c.social.acc?[pid] = a; let sp = viralSpill(pid, gain); c.social.followers = socTotal(); glow(3); add("mood", 8)
+                return R("\(line) It went viral! You gained \(Game.fmtK(gain)) \(P.name) followers.\(sp > 0 ? " Another \(Game.fmtK(sp)) found you on your other apps." : "")\(tipT)", title: "Gone viral!", tone: "yes")
             }
             if ch(T.risk) {
                 let lose = jsRound(Double(a.f) * (0.05 + rnd() * 0.2)); a.f = max(0, a.f - lose)
                 c.social.acc?[pid] = a; c.social.followers = socTotal(); add("mood", -8); add("stress", 6)
-                return R("\(line) It didn't land. People piled on in the comments and you lost \(Game.fmtK(lose)) followers.", title: "Backlash", tone: "no")
+                return R("\(line) It didn't land. People piled on in the comments and you lost \(Game.fmtK(lose)) followers.\(tipT)", title: "Backlash", tone: "no")
             }
             a.f += gain; c.social.acc?[pid] = a; c.social.followers = socTotal(); add("mood", 2)
-            return R("\(line) (+\(Game.fmtK(gain)) followers)")
+            return R("\(line) (+\(Game.fmtK(gain)) followers)\(tipT)")
         }
     }
     public func socBuyAsk(_ pid: String) -> Result {
@@ -305,7 +312,7 @@ extension Game {
     public func sponsorStop(_ pid: String) -> String? {
         guard let P = Game.platforms[pid], let a = socAcc(pid) else { return "Sign up first." }
         if a.total < Game.sponsorMin { return "Brands want at least \(Game.fmtK(Game.sponsorMin)) followers." }
-        if a.sp >= 2 { return "You've already pitched two brands on \(P.name) this year." }
+        if a.sp >= pitchMax { return "You've already pitched \(pitchMax == 4 ? "four" : "two") brands on \(P.name) this year." }
         return nil
     }
     func sponsorPay(_ pid: String) -> Int {
@@ -340,6 +347,8 @@ extension Game {
         case "post": let t = (info.ctx["types"] ?? "").split(separator: ",").map(String.init); return socPost(info.lid, value >= 0 && value < t.count ? t[value] : nil)
         case "buy": return socBuy(info.lid, value)
         case "deal": return socDeal(info.lid, brand: info.ctx["brand"] ?? "", pay: Int(info.ctx["pay"] ?? "") ?? 0, yes: mode == "yes")
+        case "merch": return socMerch()
+        case "amb": return socAmbDeal(brand: info.ctx["brand"] ?? "", pay: Int(info.ctx["pay"] ?? "") ?? 0, pid: info.lid, yes: mode == "yes")
         default: return NO("")
         }
     }
@@ -349,20 +358,150 @@ extension Game {
         var lines: [String] = [], gainT = 0
         for pid in Game.platOrder {
             guard var a = c.social.acc?[pid], let P = Game.platforms[pid] else { continue }
-            let d = a.yp > 0 ? jsRound(Double(a.f) * min(0.25, 0.03 * Double(a.yp)) + Double(a.yp * ri(5, 30)) * P.grow + (a.ver ? Double(a.f) * 0.03 : 0)) : -jsRound(Double(a.f) * 0.06)
+            var d = a.yp > 0 ? jsRound(Double(a.f) * min(0.25, 0.03 * Double(a.yp)) + Double(a.yp * ri(5, 30)) * P.grow + (a.ver ? Double(a.f) * 0.03 : 0)) : -jsRound(Double(a.f) * 0.06)
+            if c.social.ft == true && d > 0 { d = jsRound(Double(d) * 1.5) }
+            d += crossSpill(pid)
             a.f = max(0, a.f + d); gainT += d
             if a.fake > 0 && ch(0.15) { let p = jsRound(Double(a.fake) * (0.3 + rnd() * 0.5)); a.fake -= p; lines.append("\(P.name) purged fake accounts and you lost \(Game.fmtK(p)) followers.") }
             a.yp = 0; a.sp = 0; c.social.acc?[pid] = a
         }
+        if c.social.ft == true, let j = c.job, !j.partTime { c.social.ft = false; lines.append("You took a full-time job, so you're no longer a full-time creator.") }
+        if var d = c.social.amb { d.left -= 1; if d.left <= 0 { lines.append("Your brand ambassador deal with \(d.brand) ended."); c.social.amb = nil } else { c.social.amb = d } }
+        c.social.appear = nil
         c.social.followers = socTotal(); c.social.yp = 0
         if !(c.social.acc ?? [:]).isEmpty && (gainT != 0 || !lines.isEmpty) {
             write((gainT >= 0 ? "Your social media grew by \(Game.fmtK(gainT)) followers" : "You barely posted and lost \(Game.fmtK(-gainT)) followers") + " this year." + (lines.isEmpty ? "" : " " + lines.joined(separator: " ")))
         }
     }
-    /// Creator payouts from the platforms: needs 10K real followers on an account; much smaller if you didn't post that year.
-    public func socialIncome() -> Int {
-        var t = 0.0
-        for (pid, a) in c.social.acc ?? [:] { guard let P = Game.platforms[pid], a.f >= 10000 else { continue }; t += Double(min(a.f, 2_000_000)) * 0.03 * P.pay * (a.yp > 0 ? 1 : 0.25) }
-        return Pr.px(jsRound(t))
+    // MARK: Spillover: being big on one app pulls fans onto your other apps
+    func socBiggest() -> (String, SocialAccount)? {
+        var best: (String, SocialAccount)? = nil
+        for (k, a) in c.social.acc ?? [:] { if best == nil || a.f > best!.1.f || (a.f == best!.1.f && k < best!.0) { best = (k, a) } }
+        return best.flatMap { $0.1.f > 0 ? $0 : nil }
     }
+    /// Yearly: each account gains about 2% of your real followers on your other apps (more on fast-growing apps).
+    func crossSpill(_ pid: String) -> Int {
+        let o = (c.social.acc ?? [:]).filter { $0.key != pid }.values.reduce(0) { $0 + $1.f }
+        return jsRound(Double(min(o, 50_000_000)) * 0.02 * Game.platforms[pid]!.grow * (0.7 + rnd() * 0.6))
+    }
+    /// A viral post: 5–10% of the new followers also follow you on each other app.
+    func viralSpill(_ pid: String, _ gain: Int) -> Int {
+        var t = 0
+        for k in Game.platOrder where k != pid && c.social.acc?[k] != nil {
+            let g = jsRound(Double(gain) * (0.05 + rnd() * 0.05) * Game.platforms[k]!.grow); c.social.acc?[k]?.f += g; t += g
+        }
+        return t
+    }
+    // MARK: Influencer career and money
+    public var pitchMax: Int { c.social.ft == true ? 4 : 2 }
+    public var socReal: Int { (c.social.acc ?? [:]).values.reduce(0) { $0 + $1.f } }
+    public var creatorTitle: String { socReal >= 10_000_000 ? "Internet Celebrity" : socReal >= 1_000_000 ? "Social Media Star" : socReal >= 100_000 ? "Influencer" : "Content Creator" }
+    public func fullTimeStop() -> String? {
+        if let s = socialStop() { return s }
+        if c.age < 16 { return "You have to be 16 to do this full-time." }
+        if let j = c.job, !j.partTime { return "Quit your full-time job first." }
+        if socReal < 10000 { return "You need 10K real followers to make a living at it." }
+        return nil
+    }
+    public func socFullTime(_ on: Bool) -> Result {
+        if on { if let s = fullTimeStop() { return NO(s) }; if c.social.ft == true { return NO("You're already a full-time creator.") } }
+        return act(0) {
+            c.social.ft = on
+            if on { add("mood", 4); return R("You're now a full-time \(creatorTitle.lowercased()). More posts, more pitches, more growth.", title: "Full-time creator", tone: "yes") }
+            return R("You stopped creating full-time. Your accounts are still there.")
+        }
+    }
+    /// Live tips: viewers send money when you go live (from 1K followers).
+    func liveTips(_ a: SocialAccount) -> Int { a.f >= 1000 ? Pr.px(jsRound(Double(a.f) * 0.003 * (0.5 + rnd()))) : 0 }
+    /// Fan subscriptions: from 25K real followers on an app. About 0.2% of followers pay $5 a month; the app keeps 30%.
+    public static let subsMin = 25000, merchMin = 50000, ambMin = 500_000, appearMin = 1_000_000
+    public func subsYear(_ pid: String) -> Int { guard let a = socAcc(pid), a.subs == true else { return 0 }; return Pr.px(jsRound(Double(a.f) * 0.002 * 60 * 0.7 * (a.yp > 0 ? 1 : 0.5))) }
+    public func socSubs(_ pid: String) -> Result {
+        guard let P = Game.platforms[pid], let a = socAcc(pid) else { return NO("Sign up first.") }
+        if let s = socialStop() { return NO(s) }
+        if a.subs == true { return NO("Fan subscriptions are already on.") }
+        if a.f < Game.subsMin { return NO("You need \(Game.fmtK(Game.subsMin)) real followers on \(P.name) first.") }
+        return act(0) {
+            var l = 0; setAcc(pid) { $0.subs = true; l = jsRound(Double($0.f) * 0.02); $0.f -= l }
+            return R("You turned on paid fan subscriptions on \(P.name). About \(Fmt.money(subsYear(pid))) a year at your current size. \(Game.fmtK(l)) people grumbled about paywalls and unfollowed.")
+        }
+    }
+    /// Merch line: from 50K real followers, costs $20,000 to launch. Sales track your real followers, about $0.08 each a year.
+    public var merchCost: Int { Pr.px(20000) }
+    public func merchYear() -> Int { c.social.merch == true ? Pr.px(jsRound(Double(socReal) * 0.08 * ((c.social.acc ?? [:]).values.contains { $0.yp > 0 } ? 1 : 0.4))) : 0 }
+    public func merchStop() -> String? {
+        if let s = socialStop() { return s }
+        if c.social.merch == true { return "Your merch line is already running." }
+        if c.age < 16 { return "You have to be 16 to start a business." }
+        if socReal < Game.merchMin { return "You need \(Game.fmtK(Game.merchMin)) real followers before merch will sell." }
+        return nil
+    }
+    public func merchAsk() -> Result {
+        if let s = merchStop() { return NO(s) }
+        var info = PurchaseInfo(sid: "social", lid: "", icon: "bag", title: "Launch a Merch Line", cat: "Social Media", desc: "Hoodies, mugs and phone cases with your face on them.")
+        info.pact = "merch"; info.rows = [("Launch cost", Fmt.money(merchCost)), ("Expected sales", Fmt.money(Pr.px(jsRound(Double(socReal) * 0.08))) + "/yr")]
+        info.buttons = [("Launch it · \(Fmt.money(merchCost))", "go")]
+        var r = Result(m: ""); r.ask = info; return r
+    }
+    public func socMerch() -> Result {
+        if let s = merchStop() { return NO(s) }
+        if c.money < merchCost { return NO("Launching costs \(Fmt.money(merchCost)).") }
+        return act(0) {
+            c.money -= merchCost; c.social.merch = true; add("mood", 5)
+            return R("You launched your merch line. Sales should bring in about \(Fmt.money(merchYear())) a year while you keep posting.", title: "Merch drop!", tone: "yes")
+        }
+    }
+    /// Brand ambassador: a verified account with 500K real followers. A 3-year deal paying about $0.05 per follower a year.
+    public func ambStop() -> String? {
+        if let s = socialStop() { return s }
+        if let d = c.social.amb { return "You're already an ambassador for \(d.brand)." }
+        if c.social.ambAsk == c.age { return "You already looked for an ambassador deal this year." }
+        guard let b = socBiggest(), b.1.f >= Game.ambMin, b.1.ver else { return "Brands want a verified account with \(Game.fmtK(Game.ambMin)) real followers." }
+        return nil
+    }
+    public func socAmbassador() -> Result {
+        if let s = ambStop() { return NO(s) }
+        let b = socBiggest()!, P = Game.platforms[b.0]!
+        c.social.ambAsk = c.age
+        if !ch(0.7) { return R("You asked around for an ambassador deal. Nobody bit this year.") }
+        let brand = pickS(Game.sponsors), pay = Pr.px(jsRound(Double(min(b.1.f, 20_000_000)) * 0.05 * P.pay * (0.8 + rnd() * 0.4)))
+        var info = PurchaseInfo(sid: "social", lid: b.0, icon: "star", title: "Ambassador Offer", cat: P.name, desc: "\(brand) wants you as the face of their brand for 3 years.")
+        info.pact = "amb"; info.noClose = true; info.rows = [("Brand", brand), ("Pay", Fmt.money(pay) + " a year"), ("Length", "3 years")]
+        info.ctx = ["brand": brand, "pay": String(pay)]; info.buttons = [("Sign the deal", "yes"), ("Turn it down", "no")]
+        var r = Result(m: ""); r.ask = info; return r
+    }
+    public func socAmbDeal(brand: String, pay: Int, pid: String, yes: Bool) -> Result {
+        if !yes { return R("You turned down \(brand).") }
+        if c.social.amb != nil { return NO("You already have an ambassador deal.") }
+        return act(0) {
+            c.social.amb = AmbassadorDeal(brand: brand, pay: pay, left: 3, pid: pid); add("mood", 6)
+            return R("You signed a 3-year deal as the face of \(brand). They'll pay you \(Fmt.money(pay)) a year.", title: "Brand ambassador", tone: "yes")
+        }
+    }
+    /// Paid appearance: once a year from 1M real followers. Events, meet-and-greets, award shows.
+    public func appearStop() -> String? {
+        if let s = socialStop() { return s }
+        if c.social.appear == true { return "You already did a paid appearance this year." }
+        if socReal < Game.appearMin { return "Event planners want \(Game.fmtK(Game.appearMin)) real followers." }
+        return nil
+    }
+    public func socAppear() -> Result {
+        if let s = appearStop() { return NO(s) }
+        return act(15) {
+            c.social.appear = true
+            let pay = Pr.px(jsRound(Double(min(socReal, 100_000_000)) * 0.01 * (0.7 + rnd() * 0.6))); c.money += pay; add("mood", 4)
+            return R(pickS(["You hosted a meet-and-greet and got paid \(Fmt.money(pay)).", "You showed up at a launch party for an hour and got paid \(Fmt.money(pay)).", "You presented an award at a show and got paid \(Fmt.money(pay))."]))
+        }
+    }
+    /// Yearly income from social media, row by row (creator payouts, subscriptions, merch, ambassador deal).
+    public func socialIncomeRows() -> [(String, Int)] {
+        var L: [(String, Int)] = [], t = 0.0
+        for (pid, a) in c.social.acc ?? [:] { guard let P = Game.platforms[pid], a.f >= 10000 else { continue }; t += Double(min(a.f, 20_000_000)) * 0.03 * P.pay * (a.yp > 0 ? 1 : 0.25) }
+        if t > 0 { L.append(("Social media payouts", Pr.px(jsRound(t)))) }
+        let sub = (c.social.acc ?? [:]).keys.reduce(0) { $0 + subsYear($1) }; if sub > 0 { L.append(("Fan subscriptions", sub)) }
+        let m = merchYear(); if m > 0 { L.append(("Merch sales", m)) }
+        if let d = c.social.amb { L.append(("\(d.brand) ambassador deal", d.pay)) }
+        return L
+    }
+    public func socialIncome() -> Int { socialIncomeRows().reduce(0) { $0 + $1.1 } }
 }

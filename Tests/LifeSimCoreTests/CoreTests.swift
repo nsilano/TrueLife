@@ -1144,4 +1144,23 @@ final class CoreTests: XCTestCase {
         let fy2 = g.socAcc("instagram")!.f; g.ySocial(); XCTAssertLessThan(g.socAcc("instagram")!.f, fy2)
         g.c.social.acc?["instagram"]?.yp = 3; XCTAssertGreaterThan(g.socialIncome(), 0)
     }
+
+    func testSocialSpilloverAndCreatorCareer() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States"); g.s.pending = nil; g.c.age = 25; g.c.money = 10_000_000
+        XCTAssertTrue(g.socJoin("tiktok").ok); g.c.social.acc?["tiktok"]?.f = 2_000_000
+        XCTAssertTrue(g.socJoin("youtube").ok); XCTAssertGreaterThan(g.socAcc("youtube")!.f, 40_000) // fans followed over
+        let yt0 = g.socAcc("youtube")!.f; g.ySocial(); XCTAssertGreaterThan(g.socAcc("youtube")!.f, yt0) // yearly trickle beats the no-posting drift
+        XCTAssertTrue(g.socFullTime(true).ok); XCTAssertEqual(g.c.social.ft, true); XCTAssertEqual(g.pitchMax, 4)
+        XCTAssertTrue(["Social Media Star", "Internet Celebrity", "Influencer", "Content Creator"].contains(g.occupation))
+        g.c.social.acc?["youtube"]?.f = 30_000; XCTAssertTrue(g.socSubs("youtube").ok); XCTAssertGreaterThan(g.subsYear("youtube"), 0)
+        let m = g.c.money; XCTAssertTrue(g.socMerch().ok); XCTAssertEqual(g.c.money, m - g.merchCost); XCTAssertGreaterThan(g.merchYear(), 0)
+        g.c.social.acc?["tiktok"]?.ver = true; g.c.social.acc?["tiktok"]?.f = 3_000_000
+        XCTAssertTrue(g.socAmbDeal(brand: "Brightbean Coffee", pay: 90_000, pid: "tiktok", yes: true).ok); XCTAssertNotNil(g.ambStop())
+        let m2 = g.c.money; XCTAssertTrue(g.socAppear().ok); XCTAssertGreaterThan(g.c.money, m2); XCTAssertFalse(g.socAppear().ok)
+        g.c.social.acc?["tiktok"]?.yp = 2
+        let rows = g.socialIncomeRows().map { $0.0 }
+        XCTAssertTrue(rows.contains("Merch sales")); XCTAssertTrue(rows.contains("Fan subscriptions")); XCTAssertTrue(rows.contains { $0.contains("ambassador") })
+        g.ySocial(); g.ySocial(); g.ySocial(); XCTAssertNil(g.c.social.amb)
+    }
 }

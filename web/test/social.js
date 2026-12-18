@@ -38,6 +38,27 @@ const fy2=a.f;ySocial();ok("not posting loses followers",a.f<fy2,[fy2,a.f]);
 a.yp=3;ok("creator payouts for big accounts",socialIncome()>0,socialIncome());
 // finance line
 a.yp=3;yMoney();ok("finance shows payouts",C().finance.inc.some(x=>x[0]==="Social media payouts"&&x[1]>0),C().finance.inc);
+// ----- spillover -----
+for(const k in soc().acc)delete soc().acc[k];c.age=25;rnd=Math.random;
+socJoin("tiktok");socAcc("tiktok").f=2e6;r=socJoin("youtube");ok("joining a new app brings fans over",socAcc("youtube").f>=2e6*.03*.7-1,[socAcc("youtube").f,r.m]);
+const yt0=socAcc("youtube").f,tk0=socAcc("tiktok").f;socAcc("youtube").yp=0;socAcc("tiktok").yp=1;ySocial();ok("yearly trickle from the big app",socAcc("youtube").f>yt0*0.94+2e6*.02*.7*.7-1,[yt0,socAcc("youtube").f]);
+socAcc("tiktok").yp=0;const yb=socAcc("youtube").f;rnd=()=>0;socPost("tiktok","meme");ok("viral post spills to other apps",socAcc("youtube").f>yb,[yb,socAcc("youtube").f]);rnd=Math.random;
+// ----- career -----
+c.job={id:"x",partTime:false,salary:1000,perf:50,since:20};ok("full-time job blocks going full-time",!!fullTimeStop());c.job=null;
+r=socFullTime(true);ok("go full-time",r.ok&&soc().ft&&/Star|Celebrity|Influencer|Creator/.test(occupation()),occupation());
+ok("full-time gets 4 pitches",pitchMax()===4);
+// ----- money -----
+const yt=socAcc("youtube");yt.f=30000;r=socSubs("youtube");ok("fan subscriptions",r.ok&&yt.subs&&subsYear("youtube")>0,subsYear("youtube"));
+c.money=1e6;let mm=c.money;r=socMerch();ok("merch launch",r.ok&&soc().merch&&c.money===mm-merchCost()&&merchYear()>0,merchYear());
+socAcc("tiktok").ver=true;socAcc("tiktok").f=3e6;rnd=()=>0;r=socAmbassador();ok("ambassador offer",r.ask&&r.ask.ctx.pay>0,r.ask&&r.ask.ctx);
+r=socAmbDeal(r.ask.ctx,true);ok("ambassador signed",soc().amb&&soc().amb.left===3);rnd=Math.random;
+ok("only one ambassador deal",!!ambStop());
+mm=c.money;r=socAppear();ok("paid appearance",r.ok&&c.money>mm,c.money-mm);ok("one appearance a year",!socAppear().ok);
+socAcc("tiktok").yp=2;const rows=socialIncomeRows().map(x=>x[0]);ok("income rows",["Social media payouts","Fan subscriptions","Merch sales"].every(x=>rows.includes(x))&&rows.some(x=>/ambassador/.test(x)),rows);
+yMoney();ok("finance lists social income",C().finance.inc.some(x=>x[0]==="Merch sales"));
+const totI=socialIncome();ok("a big creator earns six figures a year",totI>300000,totI);
+socAcc("tiktok").yp=1;ySocial();ySocial();ySocial();ok("ambassador deal ends after 3 years",!soc().amb);
+c.job={id:"x",partTime:false,salary:1000,perf:50,since:20};ySocial();ok("taking a job ends full-time",!soc().ft);c.job=null;
 res`;
 const out=vm.runInNewContext(src+"\n"+t,{__jobs:jobs,console,Math,JSON});
 let bad=0;for(const [s,n,x] of out){console.log(s,n,x!==""?JSON.stringify(x):"");if(s==="FAIL")bad++}

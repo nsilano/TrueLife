@@ -277,7 +277,7 @@ extension Game {
         if statePension > 0 { inc.append(FinRow(name: a >= 65 ? "Senior benefits" : "State pension", amount: statePension)) }
         else if a >= 18 && ci["un"].int > 0 && c.job == nil && !c.retired && !inCollege && c.prison == nil && homeKind != "parents" && a < ci["pen"][0].int { inc.append(FinRow(name: "Unemployment assistance", amount: ci["un"].int)) }
         if let sp = ppl("spouse").first, sp.age >= 18, let i = sp.income, i > 0 { inc.append(FinRow(name: sp.first + "'s income", amount: Int(Double(i) * 0.4))) }
-        if socialIncome() > 0 { inc.append(FinRow(name: "Social media payouts", amount: socialIncome())) }
+        for r in socialIncomeRows() { inc.append(FinRow(name: r.0, amount: r.1)) }
         for k in ["art", "music", "writing"] where a >= 14 && (c.skills[k] ?? 0) >= 70 {
             let v = ri(0, Int(Double(c.skills[k]!) * 60))
             if v > 0 { inc.append(FinRow(name: T("HOBBIES")[k]["name"].string + " on the side", amount: v)) }

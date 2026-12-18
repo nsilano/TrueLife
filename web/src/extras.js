@@ -79,8 +79,9 @@ const accTotal=a=>a.f+a.fake;
 function socTotal(){const s=soc();return Object.values(s.acc).reduce((t,a)=>t+accTotal(a),0)}
 function socHandle(){const c=C(),s=soc();if(!s.handle){const b=(c.first+c.last).toLowerCase().replace(/[^a-z0-9]/g,"")||"user";s.handle="@"+(ch(.5)?b:b.slice(0,12)+ri(1,99))}return s.handle}
 function socJoin(pid){const P=PLATFORMS[pid],stop=socialStop();if(!P)return R("That app doesn't exist.",false);if(stop)return R(stop,false);if(socAcc(pid))return R(`You already have a ${P.name} account.`,false);
- const s=soc();s.acc[pid]={f:0,fake:0,posts:0,yp:0,ver:false,vreq:-1,sp:0,vir:0};const fr=Math.min(60,alive().filter(p=>p.rel!=="pet").length*ri(1,4));s.acc[pid].f=fr;s.followers=socTotal();
- return R(`You signed up for ${P.name} as ${socHandle()}.${fr?` ${fr} people you know followed you right away.`:""}`)}
+ const s=soc(),big=socBiggest();s.acc[pid]={f:0,fake:0,posts:0,yp:0,ver:false,vreq:-1,sp:0,vir:0};const fr=Math.min(60,alive().filter(p=>p.rel!=="pet").length*ri(1,4));
+ const fans=big?Math.round(big[1].f*(.03+rnd()*.05)*P.grow):0;s.acc[pid].f=fr+fans;s.followers=socTotal();
+ return R(`You signed up for ${P.name} as ${socHandle()}.${fans>=100?` ${fmtK(fans)} of your ${PLATFORMS[big[0]].name} fans followed you there.`:""}${fr?` ${fr} people you know followed you right away.`:""}`)}
 function postNeedOk(k){const c=C(),T=POSTS[k];if(!T||!T.need)return true;if(T.need==="pet")return alive().some(p=>p.rel==="pet");if(T.need==="family")return alive().some(p=>FAMILY_RELS.has(p.rel));return true}
 function socTalent(k){const c=C(),T=POSTS[k]||{};let t=.6+c.st.charm/80+(c.looks||50)/200;if(T.st==="looks")t+=(c.looks||50)/150;else if(T.st==="smarts")t+=c.st.smarts/150;else if(T.st==="fit")t+=(c.fit||50)/150;return t}
 function socPostAsk(pid){const P=PLATFORMS[pid],a=socAcc(pid),stop=socialStop();if(!P||!a)return R("Sign up first.",false);if(stop)return R(stop,false);
@@ -91,13 +92,14 @@ function socPost(pid,k,live){const c=C(),P=PLATFORMS[pid],a=socAcc(pid),T=live?{
  if(!P||!a)return R("Sign up first.",false);if(stop)return R(stop,false);if(!T||(!live&&!P.types.includes(k)))return R("Pick something to post.",false);if(!live&&!postNeedOk(k))return R(T.need==="pet"?"You don't have a pet to show off.":"You don't have any family to post.",false);
  if(live&&!P.live)return R(`You can't go live on ${P.name}.`,false);
  return act(live?10:5,()=>{a.posts++;a.yp++;const s=soc();s.posts=(s.posts||0)+1;
-  const fat=1/(1+.15*(a.yp-1)),base=ri(15,80)*P.grow*T.g*socTalent(k)*fat*(1+Math.sqrt(a.f)/60);let gain=Math.max(1,Math.round(base));
+  const fat=1/(1+(soc().ft?.08:.15)*(a.yp-1)),base=ri(15,80)*P.grow*T.g*socTalent(k)*fat*(1+Math.sqrt(a.f)/60);let gain=Math.max(1,Math.round(base));
   const pet=alive().find(p=>p.rel==="pet"),line=pick(T.r).replace("{pet}",pet?pet.first:"your pet");
-  if(ch(T.v*(1+Math.min(1,a.f/1e5)*.5))){gain=Math.round(Math.max(gain*ri(8,20),ri(2000,40000)*P.grow));a.f+=gain;a.vir++;glow(3);add("mood",8);s.followers=socTotal();
-   return R(`${line} It went viral! You gained ${fmtK(gain)} ${P.name} followers.`,true,undefined,{title:"Gone viral!",tone:"yes"})}
+  const tips=live?liveTips(a):0;if(tips)c.money+=tips;const tipT=tips?` Viewers sent ${money(tips)} in tips.`:"";
+  if(ch(T.v*(1+Math.min(1,a.f/1e5)*.5))){gain=Math.round(Math.max(gain*ri(8,20),ri(2000,40000)*P.grow));a.f+=gain;a.vir++;glow(3);add("mood",8);const sp=viralSpill(pid,gain);s.followers=socTotal();
+   return R(`${line} It went viral! You gained ${fmtK(gain)} ${P.name} followers.${sp?` Another ${fmtK(sp)} found you on your other apps.`:""}${tipT}`,true,undefined,{title:"Gone viral!",tone:"yes"})}
   if(ch(T.risk)){const lose=Math.round(a.f*(.05+rnd()*.2));a.f=Math.max(0,a.f-lose);add("mood",-8);add("stress",6);s.followers=socTotal();
-   return R(`${line} It didn't land. People piled on in the comments and you lost ${fmtK(lose)} followers.`,true,undefined,{title:"Backlash",tone:"no"})}
-  a.f+=gain;add("mood",2);s.followers=socTotal();return R(`${line} (+${fmtK(gain)} followers)`)})}
+   return R(`${line} It didn't land. People piled on in the comments and you lost ${fmtK(lose)} followers.${tipT}`,true,undefined,{title:"Backlash",tone:"no"})}
+  a.f+=gain;add("mood",2);s.followers=socTotal();return R(`${line} (+${fmtK(gain)} followers)${tipT}`)})}
 function socBuyAsk(pid){const P=PLATFORMS[pid],a=socAcc(pid),stop=socialStop();if(!P||!a)return R("Sign up first.",false);if(stop)return R(stop,false);if(C().age<18)return R("You need a credit card for that. Wait until you're 18.",false);
  const opts=FOLLOWER_PACKS.map((x,i)=>[i,`${fmtK(x[0])} followers · ${money(px(x[1]))}`]);
  return R("",true,null,{ask:{cat:P.name,title:"Buy Followers",icon:"coin",a:"socbuy",ctx:{pid},desc:`A website promises real, active ${P.name} followers. They're not.`,rows:[["Your money",money(C().money)]],form:[{id:"sppack",label:"Pick a package",opts,val:0}],buttons:[["Buy them","go"]]}})}
@@ -115,7 +117,7 @@ function socVerify(pid){const P=PLATFORMS[pid],st=socialStop()||verifyStop(pid);
   add("mood",-3);return R(`${P.name} reviewed your request and said no${fakeShare(a)>.3?". They noticed a lot of your followers aren't real":""}. You can try again next year.`,true,undefined,{title:"Not this time",tone:"no"})})}
 // Sponsorships: up to 2 a year per account, from 5K followers. Pay is about $10 per 1,000 real followers, more when verified.
 const sponsorMin=5000;
-function sponsorStop(pid){const P=PLATFORMS[pid],a=socAcc(pid);if(!a)return"Sign up first.";if(accTotal(a)<sponsorMin)return`Brands want at least ${fmtK(sponsorMin)} followers.`;if(a.sp>=2)return`You've already pitched two brands on ${P.name} this year.`;return null}
+function sponsorStop(pid){const P=PLATFORMS[pid],a=socAcc(pid);if(!a)return"Sign up first.";if(accTotal(a)<sponsorMin)return`Brands want at least ${fmtK(sponsorMin)} followers.`;if(a.sp>=pitchMax())return`You've already pitched ${pitchMax()===4?"four":"two"} brands on ${P.name} this year.`;return null}
 function sponsorPay(pid){const P=PLATFORMS[pid],a=socAcc(pid);return Math.max(px(50),Math.round(px((a.f+a.fake*.1)*.01*P.pay*(a.ver?1.5:1)*(.7+rnd()*.6))))}
 function socSponsor(pid){const P=PLATFORMS[pid],st=socialStop()||sponsorStop(pid);if(st)return R(st,false);const a=socAcc(pid);a.sp++;
  const odds=Math.min(.9,.5+Math.log10(accTotal(a)/sponsorMin)*.15+(a.ver?.1:0))-(fakeShare(a)>.5?.35:0);
@@ -128,12 +130,65 @@ function socDeal(ctx,yes){const P=PLATFORMS[ctx.pid],a=socAcc(ctx.pid);if(!P||!a
 // Yearly: followers grow with how much you posted (or drift away), platforms sometimes purge fake followers, creator payouts.
 function ySocial(){const c=C(),s=soc(),lines=[];let gainT=0;
  for(const pid of PLAT_ORDER){const a=s.acc[pid];if(!a)continue;const P=PLATFORMS[pid];
-  const d=a.yp?Math.round(a.f*Math.min(.25,.03*a.yp)+a.yp*ri(5,30)*P.grow+(a.ver?a.f*.03:0)):-Math.round(a.f*.06);a.f=Math.max(0,a.f+d);gainT+=d;
+  let d=a.yp?Math.round(a.f*Math.min(.25,.03*a.yp)+a.yp*ri(5,30)*P.grow+(a.ver?a.f*.03:0)):-Math.round(a.f*.06);if(s.ft&&d>0)d=Math.round(d*1.5);
+  const sp=crossSpill(pid);d+=sp;a.f=Math.max(0,a.f+d);gainT+=d;
   if(a.fake&&ch(.15)){const p=Math.round(a.fake*(.3+rnd()*.5));a.fake-=p;lines.push(`${P.name} purged fake accounts and you lost ${fmtK(p)} followers.`)}}
  const inc=socialIncome();
- for(const pid in s.acc){s.acc[pid].yp=0;s.acc[pid].sp=0}
+ if(s.ft&&c.job&&!c.job.partTime){s.ft=false;lines.push("You took a full-time job, so you're no longer a full-time creator.")}
+ if(s.amb){s.amb.left--;if(s.amb.left<=0){lines.push(`Your brand ambassador deal with ${s.amb.brand} ended.`);s.amb=null}}
+ for(const pid in s.acc){s.acc[pid].yp=0;s.acc[pid].sp=0}s.appear=false;
  s.followers=socTotal();
  if(Object.keys(s.acc).length&&(gainT||lines.length))write(`${gainT>=0?`Your social media grew by ${fmtK(gainT)} followers`:`You barely posted and lost ${fmtK(-gainT)} followers`} this year.${lines.length?" "+lines.join(" "):""}`)
  return inc}
-// Creator payouts from the platforms: needs 10K real followers on an account; much smaller if you didn't post that year.
-function socialIncome(){const c=C(),s=c.social;if(!s||!s.acc)return 0;let t=0;for(const pid in s.acc){const a=s.acc[pid],P=PLATFORMS[pid];if(!P||a.f<10000)continue;t+=Math.min(a.f,2e6)*.03*P.pay*(a.yp?1:.25)}return Math.round(px(t))}
+// ----- Spillover: being big on one app pulls fans onto your other apps -----
+function socBiggest(){const s=soc();let best=null;for(const k in s.acc)if(!best||s.acc[k].f>best[1].f)best=[k,s.acc[k]];return best&&best[1].f>0?best:null}
+// Yearly: each account gains about 2% of your real followers on your other apps (more on fast-growing apps).
+function crossSpill(pid){const s=soc(),P=PLATFORMS[pid];let o=0;for(const k in s.acc)if(k!==pid)o+=s.acc[k].f;return Math.round(Math.min(o,5e7)*.02*P.grow*(.7+rnd()*.6))}
+// A viral post: 5–10% of the new followers also follow you on each other app.
+function viralSpill(pid,gain){const s=soc();let t=0;for(const k in s.acc)if(k!==pid){const g=Math.round(gain*(.05+rnd()*.05)*PLATFORMS[k].grow);s.acc[k].f+=g;t+=g}return t}
+// ----- Influencer career and money -----
+const pitchMax=()=>soc().ft?4:2;
+const socReal=()=>Object.values(soc().acc).reduce((t,a)=>t+a.f,0);
+const CREATOR_RANKS=[[1e7,"Internet Celebrity"],[1e6,"Social Media Star"],[1e5,"Influencer"],[0,"Content Creator"]];
+const creatorTitle=()=>CREATOR_RANKS.find(r=>socReal()>=r[0])[1];
+function fullTimeStop(){const c=C(),s=soc();if(socialStop())return socialStop();if(c.age<16)return"You have to be 16 to do this full-time.";if(c.job&&!c.job.partTime)return"Quit your full-time job first.";if(socReal()<10000)return"You need 10K real followers to make a living at it.";return null}
+function socFullTime(on){const s=soc();if(on){const st=fullTimeStop();if(st)return R(st,false);if(s.ft)return R("You're already a full-time creator.",false)}
+ return act(0,()=>{s.ft=!!on;if(on){add("mood",4);return R(`You're now a full-time ${creatorTitle().toLowerCase()}. More posts, more pitches, more growth.`,true,undefined,{title:"Full-time creator",tone:"yes"})}return R("You stopped creating full-time. Your accounts are still there.")})}
+// Live tips: viewers send money when you go live (from 1K followers).
+function liveTips(a){return a.f>=1000?px(Math.round(a.f*.003*(.5+rnd()))):0}
+// Fan subscriptions: from 25K real followers on an app. About 0.2% of followers pay $5 a month; the app keeps 30%.
+const subsMin=25000;
+const subsYear=(pid)=>{const a=socAcc(pid);return a&&a.subs?Math.round(px(a.f*.002*60*.7*(a.yp?1:.5))):0};
+function socSubs(pid){const P=PLATFORMS[pid],a=socAcc(pid),st=socialStop();if(!P||!a)return R("Sign up first.",false);if(st)return R(st,false);if(a.subs)return R("Fan subscriptions are already on.",false);if(a.f<subsMin)return R(`You need ${fmtK(subsMin)} real followers on ${P.name} first.`,false);
+ return act(0,()=>{a.subs=true;const l=Math.round(a.f*.02);a.f-=l;soc().followers=socTotal();return R(`You turned on paid fan subscriptions on ${P.name}. About ${money(subsYear(pid))} a year at your current size. ${fmtK(l)} people grumbled about paywalls and unfollowed.`)})}
+// Merch line: from 50K real followers, costs $20,000 to launch. Sales track your real followers, about $0.08 each a year.
+const merchMin=50000,merchCost=()=>px(20000);
+const merchYear=()=>{const s=soc();return s.merch?Math.round(px(socReal()*.08*(Object.values(s.acc).some(a=>a.yp)?1:.4))):0};
+function merchAsk(){const s=soc(),st=socialStop();if(st)return R(st,false);if(s.merch)return R("Your merch line is already running.",false);if(C().age<16)return R("You have to be 16 to start a business.",false);if(socReal()<merchMin)return R(`You need ${fmtK(merchMin)} real followers before merch will sell.`,false);
+ return R("",true,null,{ask:{cat:"Social Media",title:"Launch a Merch Line",icon:"bag",a:"socmerch",desc:"Hoodies, mugs and phone cases with your face on them.",rows:[["Launch cost",money(merchCost())],["Expected sales",money(Math.round(px(socReal()*.08)))+"/yr"]],buttons:[[`Launch it · ${money(merchCost())}`,"go"]]}})}
+function socMerch(){const c=C(),s=soc();if(s.merch)return R("Your merch line is already running.",false);if(socReal()<merchMin)return R(`You need ${fmtK(merchMin)} real followers before merch will sell.`,false);if(c.money<merchCost())return R(`Launching costs ${money(merchCost())}.`,false);
+ return act(0,()=>{c.money-=merchCost();s.merch=true;add("mood",5);return R(`You launched your merch line. Sales should bring in about ${money(merchYear())} a year while you keep posting.`,true,undefined,{title:"Merch drop!",tone:"yes"})})}
+// Brand ambassador: a verified account with 500K real followers. A 3-year deal paying about $0.05 per follower a year.
+const ambMin=500000;
+function ambStop(){const s=soc(),st=socialStop();if(st)return st;if(s.amb)return`You're already an ambassador for ${s.amb.brand}.`;if(s.ambAsk===C().age)return"You already looked for an ambassador deal this year.";const b=socBiggest();if(!b||b[1].f<ambMin||!b[1].ver)return`Brands want a verified account with ${fmtK(ambMin)} real followers.`;return null}
+function socAmbassador(){const st=ambStop();if(st)return R(st,false);const s=soc(),b=socBiggest(),P=PLATFORMS[b[0]];s.ambAsk=C().age;
+ if(!ch(.7))return R(`You asked around for an ambassador deal. Nobody bit this year.`);
+ const brand=pick(SPONSORS),pay=Math.round(px(Math.min(b[1].f,2e7)*.05*P.pay*(.8+rnd()*.4)));
+ return R("",true,null,{ask:{cat:P.name,title:"Ambassador Offer",icon:"star",a:"socamb",noclose:true,ctx:{brand,pay,pid:b[0]},desc:`${brand} wants you as the face of their brand for 3 years.`,rows:[["Brand",brand],["Pay",money(pay)+" a year"],["Length","3 years"]],buttons:[["Sign the deal","yes"],["Turn it down","no"]]}})}
+function socAmbDeal(ctx,yes){const s=soc();if(!yes)return R(`You turned down ${ctx.brand}.`);if(s.amb)return R("You already have an ambassador deal.",false);
+ return act(0,()=>{s.amb={brand:ctx.brand,pay:ctx.pay,left:3,pid:ctx.pid};add("mood",6);return R(`You signed a 3-year deal as the face of ${ctx.brand}. They'll pay you ${money(ctx.pay)} a year.`,true,undefined,{title:"Brand ambassador",tone:"yes"})})}
+// Paid appearance: once a year from 1M real followers. Events, meet-and-greets, award shows.
+const appearMin=1e6;
+function appearStop(){const s=soc(),st=socialStop();if(st)return st;if(s.appear)return"You already did a paid appearance this year.";if(socReal()<appearMin)return`Event planners want ${fmtK(appearMin)} real followers.`;return null}
+function socAppear(){const st=appearStop();if(st)return R(st,false);const s=soc();
+ return act(15,()=>{s.appear=true;const pay=Math.round(px(Math.min(socReal(),1e8)*.01*(.7+rnd()*.6)));C().money+=pay;add("mood",4);
+  return R(pick([`You hosted a meet-and-greet and got paid ${money(pay)}.`,`You showed up at a launch party for an hour and got paid ${money(pay)}.`,`You presented an award at a show and got paid ${money(pay)}.`]))})}
+// Yearly income from social media, row by row (creator payouts, subscriptions, merch, ambassador deal).
+function socialIncomeRows(){const c=C(),s=c.social;if(!s||!s.acc)return[];const L=[];let t=0;
+ for(const pid in s.acc){const a=s.acc[pid],P=PLATFORMS[pid];if(!P||a.f<10000)continue;t+=Math.min(a.f,2e7)*.03*P.pay*(a.yp?1:.25)}
+ if(t)L.push(["Social media payouts",Math.round(px(t))]);
+ const sub=Object.keys(s.acc).reduce((x,pid)=>x+subsYear(pid),0);if(sub)L.push(["Fan subscriptions",sub]);
+ if(s.merch&&merchYear())L.push(["Merch sales",merchYear()]);
+ if(s.amb)L.push([`${s.amb.brand} ambassador deal`,s.amb.pay]);
+ return L}
+function socialIncome(){return socialIncomeRows().reduce((t,r)=>t+r[1],0)}

@@ -4,6 +4,24 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Social media: six apps, post types, verification, sponsorships (web + Swift)
 
+### Added (social media: fame spills across apps, influencer career, more ways to earn)
+- **Followers spill over between apps.** Being big on one app now pulls fans onto your others, like in real life:
+  - Joining a new app when you're already known brings 3–8% of your biggest audience with you ("12K of your TikTok fans followed you there").
+  - Every year each account gains about 2% of your real followers on your other apps, more on fast-growing apps like TikTok.
+  - A viral post also adds 5–10% of its new followers to each of your other accounts.
+- **Full-time creator career.** "Go Full-Time" (16+, 10K real followers, no full-time job) makes social media your job. The header shows a title that grows with your real followers: Content Creator, Influencer (100K), Social Media Star (1M), Internet Celebrity (10M). Full-time creators get four sponsorship pitches a year per app instead of two, 50% more yearly growth, and less drop-off from posting a lot. It replaces the "Unemployed" mood hit with a small "Creator life" boost. Taking a full-time job ends it.
+- **New ways to earn**, so an influencer career can make you rich:
+  - **Fan subscriptions** on any app with 25K real followers: about 0.2% of followers pay $5 a month (the app keeps 30%). A few people unfollow when you turn it on.
+  - **Merch line** from 50K real followers: $20,000 to launch, then about $0.08 per real follower a year in sales (less in years you don't post).
+  - **Brand ambassador**: a verified account with 500K real followers can look for a 3-year deal, once a year, paying about $0.05 per follower a year.
+  - **Paid appearances** from 1M real followers: once a year, about $0.01 per real follower.
+  - **Live tips**: going live with 1K+ followers earns tips.
+  - Platform payouts are no longer capped at 2M followers per account (now 20M).
+  - As a guide, a creator with about 3M followers earns roughly $350K a year from social media.
+- The yearly money summary lists each source separately: Social media payouts, Fan subscriptions, Merch sales, and the ambassador deal.
+- The Social Media screen has new **Career** and **Make Money** sections, and each app screen has a **Fan Subscriptions** row. Web and Swift (Swift not compiled yet).
+- Tests: `web/test/social.js` (now 46 checks), `web/test/social_shot.js` (merch and ambassador popups fit on a 375×667 phone, the header shows the creator title), Swift `testSocialSpilloverAndCreatorCareer`.
+
 ### Changed (social media moved to Assets)
 - The Social Media entry moved from Activities to the Assets tab, in the Misc. section under Licenses and just above the Go Shopping button. It shows your total followers (or "Your accounts and followers" before you join any apps), and is greyed out with "Unlocks at age 13" for younger players. The app list and per-app screens open from there as before. Web (`assetsScreen`) and Swift (`AssetsScreen`).
 

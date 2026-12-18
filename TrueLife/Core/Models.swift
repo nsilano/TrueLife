@@ -215,12 +215,20 @@ public struct SocialStats: Codable, Equatable {
     /// One account per platform key (instagram, tiktok, twitter, youtube, facebook, snapchat).
     public var acc: [String: SocialAccount]? = nil
     public var handle: String? = nil
+    /// Full-time creator (career), merch line launched, brand ambassador contract, last age you asked for one, paid appearance done this year.
+    public var ft: Bool? = nil, merch: Bool? = nil
+    public var amb: AmbassadorDeal? = nil
+    public var ambAsk: Int? = nil
+    public var appear: Bool? = nil
 }
+public struct AmbassadorDeal: Codable, Equatable { public var brand: String, pay: Int, left: Int, pid: String }
 /// f: real followers, fake: bought ones, yp: posts this year, ver: verified, vreq: age of the last verification request, sp: sponsor pitches this year, vir: viral posts.
 public struct SocialAccount: Codable, Equatable {
     public var f = 0, fake = 0, posts = 0, yp = 0
     public var ver = false
     public var vreq = -1, sp = 0, vir = 0
+    /// Paid fan subscriptions turned on.
+    public var subs: Bool? = nil
     public var total: Int { f + fake }
 }
 

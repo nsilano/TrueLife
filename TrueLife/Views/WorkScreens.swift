@@ -178,7 +178,7 @@ struct SocialScreen: View {
         let g = store.game, s = store.c.social, accs = s.acc ?? [:], inc = g.socialIncome(), stop = g.socialStop()
         let mine = Game.platOrder.filter { accs[$0] != nil }, rest = Game.platOrder.filter { accs[$0] == nil }
         Page(title: "Social Media") {
-            Note("\(Game.fmtK(g.socTotal())) followers · \(s.handle ?? "Not signed up yet") · \(s.posts) posts · Creator payouts: \(inc > 0 ? Fmt.money(inc) + "/yr" : "needs 10K followers")")
+            Note("\(Game.fmtK(g.socTotal())) followers · \(s.handle ?? "Not signed up yet") · \(s.posts) posts\(s.ft == true ? " · " + g.creatorTitle : "") · Social media income: \(inc > 0 ? Fmt.money(inc) + "/yr" : "needs 10K followers")")
             if !mine.isEmpty {
                 SectionTitle("Your accounts")
                 ForEach(mine, id: \.self) { k in
@@ -192,6 +192,16 @@ struct SocialScreen: View {
                     let P = Game.platforms[k]!
                     Row(icon: P.icon, title: P.name, sub: stop ?? "Make an account", off: stop != nil) { store.run { store.game.socJoin(k) } }
                 }
+            }
+            if !mine.isEmpty {
+                let fs = g.fullTimeStop(), ms = g.merchStop(), amb = g.ambStop(), ps = g.appearStop()
+                SectionTitle("Career")
+                if s.ft == true { Row(icon: "star", title: "Full-Time Creator", title2: "✓", sub: "Tap to stop doing it full-time") { store.run { store.game.socFullTime(false) } } }
+                else { Row(icon: "star", title: "Go Full-Time", sub: fs ?? "More pitches and faster growth", off: fs != nil) { store.run { store.game.socFullTime(true) } } }
+                SectionTitle("Make Money")
+                Row(icon: "bag", title: "Merch Line", title2: s.merch == true ? "✓" : nil, sub: s.merch == true ? "About \(Fmt.money(g.merchYear()))/yr in sales" : ms ?? "\(Fmt.money(g.merchCost)) to launch", off: s.merch == true || ms != nil) { store.run { store.game.merchAsk() } }
+                Row(icon: "star", title: "Brand Ambassador", sub: s.amb.map { "\($0.brand) · \(Fmt.money($0.pay))/yr · \($0.left) yr left" } ?? amb ?? "Look for a long-term deal", off: s.amb != nil || amb != nil) { store.run { store.game.socAmbassador() } }
+                Row(icon: "cup", title: "Paid Appearance", sub: ps ?? "Get paid to show up at an event", off: ps != nil) { store.run { store.game.socAppear() } }
             }
         }
     }
@@ -213,7 +223,8 @@ struct SocialAccountScreen: View {
                 SectionTitle("Grow")
                 Row(icon: "coin", title: "Buy Followers", sub: stop ?? (young ? "You need to be 18" : "Fake, but they look real"), off: stop != nil || young) { store.run { store.game.socBuyAsk(pid) } }
                 Row(icon: "shield", title: "Request Verification", sub: a.ver ? "Already verified" : stop ?? vs ?? Game.verifyWord(g.verifyOdds(pid)), off: a.ver || stop != nil || vs != nil) { store.run { store.game.socVerify(pid) } }
-                Row(icon: "wallet", title: "Request a Sponsorship", sub: stop ?? ss ?? "\(2 - a.sp) pitch\(2 - a.sp == 1 ? "" : "es") left this year", off: stop != nil || ss != nil) { store.run { store.game.socSponsor(pid) } }
+                Row(icon: "wallet", title: "Request a Sponsorship", sub: stop ?? ss ?? "\(g.pitchMax - a.sp) pitch\(g.pitchMax - a.sp == 1 ? "" : "es") left this year", off: stop != nil || ss != nil) { store.run { store.game.socSponsor(pid) } }
+                Row(icon: "coin", title: "Fan Subscriptions", title2: a.subs == true ? "✓" : nil, sub: a.subs == true ? "About \(Fmt.money(g.subsYear(pid)))/yr" : stop ?? (a.f < Game.subsMin ? "Needs \(Game.fmtK(Game.subsMin)) real followers" : "Fans pay monthly for extras"), off: a.subs == true || stop != nil || a.f < Game.subsMin) { store.run { store.game.socSubs(pid) } }
             } else {
                 Note("You don't have this account anymore.")
             }
