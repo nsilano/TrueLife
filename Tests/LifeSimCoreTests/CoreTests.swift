@@ -766,6 +766,10 @@ final class CoreTests: XCTestCase {
         XCTAssertNotNil(rep, "every year a landlord gets the portfolio report")
         XCTAssertEqual(rep?.rows.count, 3)
         XCTAssertGreaterThanOrEqual(rep?.meters.count ?? 0, 1)
+        g.c.props = [Home(type: "ranch", value: 300000, name: "Ranch", addr: "7 Old Rd", beds: 3, baths: 2, cond: 60)]
+        g.c.props[0].rented = false
+        g.notices = []; g.s.pending = nil; g.ageUp()
+        XCTAssertNil(g.notices.first { $0.title == "Real Estate Portfolio" }, "owning empty houses doesn't bring the report")
         var k = g.mkPerson("child", nil, 9, "X", 60); k.close = 60; g.c.people.append(k)
         var kidFired = 0, mumps = false
         for _ in 0..<400 {

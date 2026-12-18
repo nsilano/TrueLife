@@ -370,7 +370,8 @@ extension Game {
         if c.money < 0 && a >= 18 { exp.append(FinRow(name: "Debt interest", amount: jsRound(Double(-c.money) * 0.12))) }
         let spent = exp.reduce(0) { $0 + $1.amount }
         c.money = c.money + gross - spent
-        if !c.props.isEmpty && c.prison == nil { notices.append(portfolioReport(pRev, exp)) }
+        // Only landlords get the yearly report: at least one property rented out (or rent collected this year).
+        if (pRev > 0 || c.props.contains { $0.tn != nil }) && c.prison == nil { notices.append(portfolioReport(pRev, exp)) }
         loanAfterYear()
         if tuition > 0 && c.money < 0 {
             let b = min(-c.money, tuition); c.loan += b; c.money += b

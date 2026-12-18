@@ -529,7 +529,8 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  if(c.money<0&&a>=18)exp.push(["Debt interest",Math.round(-c.money*.12)]);
  const spent=exp.reduce((s,x)=>s+x[1],0);
  c.money=Math.round(c.money+gross-spent);
- if(c.props.length&&!c.prison)NOTICES.push(portfolioReport(pRev,exp));
+ // Only landlords get the yearly report: at least one property rented out (or rent collected this year).
+ if((pRev>0||c.props.some(p=>p.tn))&&!c.prison)NOTICES.push(portfolioReport(pRev,exp));
  loanAfterYear();
  if(tuition&&c.money<0){const b=Math.min(-c.money,tuition);c.loan+=b;c.money+=b;write(`You took out a ${money(b)} student loan to cover tuition.`)}
  // Investments
