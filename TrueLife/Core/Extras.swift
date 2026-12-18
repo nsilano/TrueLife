@@ -143,6 +143,12 @@ extension Game {
         "facebook": Platform(name: "Facebook", icon: "globe", grow: 0.5, pay: 0.5, live: true, types: ["family", "meme", "food", "pet", "travel", "rant"]),
         "snapchat": Platform(name: "Snapchat", icon: "spark", grow: 0.6, pay: 0.4, live: false, types: ["selfie", "meme", "food", "pet", "family"]),
     ]
+    /// Social media potential: m scales growth, cap is where growth starts to stall (0 = none), brk is the big-break range.
+    public static let socTiers: [String: SocTier] = [
+        "flop": SocTier(name: "Flop", m: 0.6, cap: 5e4), "normal": SocTier(name: "Normal", m: 1, cap: 5e5),
+        "rising": SocTier(name: "Rising", m: 1.6, cap: 5e6, brk: (30000, 200000)), "star": SocTier(name: "Star", m: 2.5, cap: 0, brk: (300000, 1500000)),
+    ]
+    public static let socTierOrder = ["flop", "normal", "rising", "star"]
     public static let platOrder = ["instagram", "tiktok", "twitter", "youtube", "facebook", "snapchat"]
     static let postTypes: [String: PostType] = [
         "meme": PostType(name: "A TrueLife meme", v: 0.08, risk: 0.03, g: 1, st: nil, need: nil, r: ["You posted a meme about adulting. People tagged their friends in it.", "You posted a meme that was a little too relatable."]),
@@ -199,7 +205,7 @@ extension Game {
         if socAcc(pid) != nil { return NO("You already have a \(P.name) account.") }
         let big = socBiggest()
         var a = SocialAccount(); let fr = min(60, c.people.filter { $0.alive && $0.rel != "pet" }.count * ri(1, 4))
-        let fans = big.map { jsRound(Double($0.1.f) * (0.03 + rnd() * 0.05) * P.grow) } ?? 0
+        let fans = big.map { jsRound(Double($0.1.f) * (0.03 + rnd() * 0.05) * P.grow * socCeil(Double($0.1.f) * 0.05)) } ?? 0
         a.f = fr + fans
         c.social.acc?[pid] = a; c.social.followers = socTotal()
         let fansT = fans >= 100 ? " \(Game.fmtK(fans)) of your \(Game.platforms[big!.0]!.name) fans followed you there." : ""
@@ -219,10 +225,10 @@ extension Game {
     }
     public func socPostAsk(_ pid: String) -> Result {
         guard let P = Game.platforms[pid], let a = socAcc(pid) else { return NO("Sign up first.") }
-        if let s = socialStop() ?? postStop(pid) { return NO(s) }
+        if let s = socialStop() { return NO(s) }
         let opts = postOptions(pid)
         var info = PurchaseInfo(sid: "social", lid: pid, icon: P.icon, title: "New Post", cat: P.name, desc: "What do you want to post on \(P.name)?")
-        info.pact = "post"; info.rows = [("Followers", Game.fmtK(a.total)), ("Posts left this year", String(postsLeft(pid)))]
+        info.pact = "post"; info.rows = [("Followers", Game.fmtK(a.total)), ("Posts left this year", postsLeft(pid) > 0 ? String(postsLeft(pid)) : "0 (extra posts reach fewer people)")]
         info.formLabel = "Pick a post"; info.options = opts.map { Game.postTypes[$0]!.name }; info.ctx = ["types": opts.joined(separator: ",")]
         info.buttons = [("Post it", "go")]
         var r = Result(m: ""); r.ask = info; return r
@@ -235,20 +241,41 @@ extension Game {
         guard let T = T0, live || P.types.contains(k ?? "") else { return NO("Pick something to post.") }
         if !live && !postNeedOk(k!) { return NO(T.need == "pet" ? "You don't have a pet to show off." : "You don't have any family to post.") }
         if live && !P.live { return NO("You can't go live on \(P.name).") }
-        if let lim = live ? liveStop(pid) : postStop(pid) { return NO(lim) }
         return act(live ? 10 : 5) {
-            var a = socAcc(pid)!; a.posts += 1; a.yp += 1; c.social.posts += 1
+            var a = socAcc(pid)!
+            let over = max(0, a.yp + 1 - postMax), liveOver = live && (a.yl ?? 0) >= liveMax
+            a.posts += 1; a.yp += 1; c.social.posts += 1
             if live { a.yl = (a.yl ?? 0) + 1 }
-            let fat = 1 / (1 + (c.social.ft == true ? 0.08 : 0.15) * Double(a.yp - 1))
-            let base = Double(ri(15, 80)) * P.grow * T.g * socTalent(T) * fat * (1 + Double(a.f).squareRoot() / 60)
+            let Tt = socTier()
+            let fat = 1 / (1 + (c.social.ft == true ? 0.08 : 0.15) * Double(min(a.yp, postMax) - 1))
+            let spam = over > 0 || liveOver ? 0.15 / Double(max(1, over)) : 1
+            let base = Double(ri(15, 80)) * P.grow * T.g * socTalent(T) * fat * (1 + Double(a.f).squareRoot() / 60) * Tt.m * socCeil(Double(a.f)) * spam
             var gain = max(1, jsRound(base))
             let pet = c.people.first { $0.alive && $0.rel == "pet" }
             let line = pickS(T.r).replacingOccurrences(of: "{pet}", with: pet?.first ?? "your pet")
-            let tips = live ? liveTips(a) : 0
+            let tips = live && over == 0 && !liveOver ? liveTips(a) : 0
             if tips > 0 { c.money += tips }
             let tipT = tips > 0 ? " Viewers sent \(Fmt.money(tips)) in tips." : ""
-            if ch(T.v * (1 + min(1, Double(a.f) / 1e5) * 0.5)) {
-                gain = jsRound(max(Double(gain * ri(8, 20)), Double(ri(2000, 40000)) * P.grow)); a.f += gain; a.vir += 1
+            // Soft lock: past your yearly allowance, posts reach far fewer people and followers get tired of the spam.
+            if over > 0 || liveOver {
+                if ch(min(0.6, 0.15 * Double(max(1, over)))) {
+                    let lose = max(1, jsRound(Double(a.f) * (0.01 + rnd() * 0.03))); a.f = max(0, a.f - lose)
+                    c.social.acc?[pid] = a; c.social.followers = socTotal(); add("mood", -2)
+                    return R("\(line) Your followers are getting tired of all the posts. \(Game.fmtK(lose)) unfollowed you.", title: "Too much posting", tone: "no")
+                }
+                a.f += gain; c.social.acc?[pid] = a; c.social.followers = socTotal()
+                return R("\(line) You've posted a lot this year, so hardly anyone saw it. (+\(Game.fmtK(gain)) followers)")
+            }
+            // The big break: star lives (and rising ones, smaller) get one post that blows up, once they've posted a few times.
+            if c.social.broke != true && (c.social.forceBreak == true || (Tt.brk != nil && a.posts >= 3 && ch(0.3))) {
+                c.social.broke = true; c.social.forceBreak = false
+                let B = Tt.brk ?? Game.socTiers["star"]!.brk!, big = jsRound(Double(ri(B.0, B.1)) * P.grow)
+                a.f += big; a.vir += 1; c.social.acc?[pid] = a; glow(6); add("mood", 15)
+                let sp = viralSpill(pid, big); c.social.followers = socTotal()
+                return R("\(line) Then it blew up. Clips of it were everywhere, and millions of people saw it. You gained \(Game.fmtK(big)) \(P.name) followers overnight\(sp > 0 ? ", and \(Game.fmtK(sp)) more on your other apps" : "").\(tipT)", title: "Overnight sensation!", tone: "yes")
+            }
+            if ch(T.v * (1 + min(1, Double(a.f) / 1e5) * 0.5) * min(2, Tt.m)) {
+                gain = jsRound(max(Double(gain * ri(8, 20)), Double(ri(2000, 40000)) * P.grow * Tt.m * socCeil(Double(a.f)))); a.f += gain; a.vir += 1
                 c.social.acc?[pid] = a; let sp = viralSpill(pid, gain); c.social.followers = socTotal(); glow(3); add("mood", 8)
                 return R("\(line) It went viral! You gained \(Game.fmtK(gain)) \(P.name) followers.\(sp > 0 ? " Another \(Game.fmtK(sp)) found you on your other apps." : "")\(tipT)", title: "Gone viral!", tone: "yes")
             }
@@ -360,9 +387,10 @@ extension Game {
         var lines: [String] = [], gainT = 0
         for pid in Game.platOrder {
             guard var a = c.social.acc?[pid], let P = Game.platforms[pid] else { continue }
-            var d = a.yp > 0 ? jsRound(Double(a.f) * min(0.25, 0.03 * Double(a.yp)) + Double(a.yp * ri(5, 30)) * P.grow + (a.ver ? Double(a.f) * 0.03 : 0)) : -jsRound(Double(a.f) * 0.06)
+            let Tt = socTier(), yp = min(a.yp, postMax)
+            var d = yp > 0 ? jsRound((Double(a.f) * min(0.25, 0.03 * Double(yp)) + Double(yp * ri(5, 30)) * P.grow + (a.ver ? Double(a.f) * 0.03 : 0)) * Tt.m * socCeil(Double(a.f))) : -jsRound(Double(a.f) * 0.06)
             if c.social.ft == true && d > 0 { d = jsRound(Double(d) * 1.5) }
-            d += crossSpill(pid)
+            d += jsRound(Double(crossSpill(pid)) * socCeil(Double(a.f)))
             a.f = max(0, a.f + d); gainT += d
             if a.fake > 0 && ch(0.15) { let p = jsRound(Double(a.fake) * (0.3 + rnd() * 0.5)); a.fake -= p; lines.append("\(P.name) purged fake accounts and you lost \(Game.fmtK(p)) followers.") }
             a.yp = 0; a.sp = 0; a.yl = 0; c.social.acc?[pid] = a
@@ -396,16 +424,19 @@ extension Game {
     }
     // MARK: Influencer career and money
     public var pitchMax: Int { c.social.ft == true ? 4 : 2 }
-    // Yearly limits per app, so you can't spam posts or live streams for followers and tips.
+    // MARK: Hidden potential: each life rolls how far it can go on social media.
+    public func socTier() -> SocTier {
+        if let k = c.social.tier, let T = Game.socTiers[k] { return T }
+        let x = rnd(), k = x < 0.05 ? "star" : x < 0.15 ? "rising" : x < 0.45 ? "flop" : "normal"
+        c.social.tier = k; return Game.socTiers[k]!
+    }
+    /// Growth slows down as you pass your life's ceiling (stars have none).
+    public func socCeil(_ f: Double) -> Double { let T = socTier(); return T.cap > 0 ? 1 / (1 + pow(f / T.cap, 2)) : 1 }
+    // Yearly allowance per app. Past it, posts still work but barely help, earn no tips, and can cost followers.
     public var postMax: Int { c.social.ft == true ? 12 : 6 }
     public var liveMax: Int { c.social.ft == true ? 4 : 2 }
     public func postsLeft(_ pid: String) -> Int { socAcc(pid).map { max(0, postMax - $0.yp) } ?? 0 }
     public func livesLeft(_ pid: String) -> Int { socAcc(pid).map { max(0, liveMax - ($0.yl ?? 0)) } ?? 0 }
-    public func postStop(_ pid: String) -> String? { postsLeft(pid) > 0 ? nil : "You've posted all you can on \(Game.platforms[pid]?.name ?? "there") this year. Try again next year." }
-    public func liveStop(_ pid: String) -> String? {
-        if let s = postStop(pid) { return s }
-        return livesLeft(pid) > 0 ? nil : "You've already gone live \(liveMax == 4 ? "four times" : "twice") on \(Game.platforms[pid]?.name ?? "there") this year."
-    }
     public var socReal: Int { (c.social.acc ?? [:]).values.reduce(0) { $0 + $1.f } }
     public var creatorTitle: String { socReal >= 10_000_000 ? "Internet Celebrity" : socReal >= 1_000_000 ? "Social Media Star" : socReal >= 100_000 ? "Influencer" : "Content Creator" }
     public func fullTimeStop() -> String? {
@@ -517,3 +548,5 @@ extension Game {
     }
     public func socialIncome() -> Int { socialIncomeRows().reduce(0) { $0 + $1.1 } }
 }
+
+public struct SocTier { public let name: String; public let m: Double; public let cap: Double; public var brk: (Int, Int)? = nil }

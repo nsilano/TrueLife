@@ -220,6 +220,9 @@ public struct SocialStats: Codable, Equatable {
     public var amb: AmbassadorDeal? = nil
     public var ambAsk: Int? = nil
     public var appear: Bool? = nil
+    /// Hidden social media potential rolled once per life (flop, normal, rising, star), whether the one big break has happened, and a dev-forced break.
+    public var tier: String? = nil
+    public var broke: Bool? = nil, forceBreak: Bool? = nil
 }
 public struct AmbassadorDeal: Codable, Equatable { public var brand: String, pay: Int, left: Int, pid: String }
 /// f: real followers, fake: bought ones, yp: posts this year, ver: verified, vreq: age of the last verification request, sp: sponsor pitches this year, vir: viral posts.

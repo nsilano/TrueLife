@@ -5,7 +5,7 @@ const jobs=JSON.parse(fs.readFileSync(W+"/content/jobs.json"));
 const src=["data.js","art.js","art_fn.js","engine.js","actions.js","activities.js","meet.js","gigs.js","market.js","extras.js","work.js","casino.js","loans.js","martial.js","races.js","pets.js","dev.js"].map(f=>fs.readFileSync(W+"/src/"+f,"utf8")).join("\n");
 const t=`
 const EVENTS=[],JOBS=__jobs.jobs;const res=[];const ok=(n,c,x)=>res.push([c?"PASS":"FAIL",n,x===undefined?"":x]);
-newLife("T","Z","male",{country:"United States"});const c=C();S.pending=null;
+newLife("T","Z","male",{country:"United States"});const c=C();S.pending=null;soc().tier="normal";
 c.age=10;ok("under 13 can't sign up",!socJoin("instagram").ok);
 c.age=20;c.money=1e6;let r=socJoin("instagram");ok("sign up",r.ok&&socAcc("instagram")&&/@/.test(soc().handle),r.m);
 ok("can't sign up twice",!socJoin("instagram").ok);
@@ -38,12 +38,23 @@ const fy2=a.f;ySocial();ok("not posting loses followers",a.f<fy2,[fy2,a.f]);
 a.yp=3;ok("creator payouts for big accounts",socialIncome()>0,socialIncome());
 // finance line
 a.yp=3;yMoney();ok("finance shows payouts",C().finance.inc.some(x=>x[0]==="Social media payouts"&&x[1]>0),C().finance.inc);
-// ----- yearly limits: no spamming -----
-for(const k in soc().acc)delete soc().acc[k];soc().ft=false;c.age=30;socJoin("youtube");let okN=0;for(let i=0;i<20;i++)if(socPost("youtube","vlog").ok)okN++;
-ok("only 6 posts a year per app",okN===6,okN);ok("no post prompt once you're out",!socPostAsk("youtube").ok);
-socAcc("youtube").yp=0;let lv=0;for(let i=0;i<10;i++)if(socPost("youtube",null,true).ok)lv++;ok("only 2 live streams a year per app",lv===2,lv);
-ySocial();ok("limits reset each year",postsLeft("youtube")===6&&livesLeft("youtube")===2);
+// ----- yearly allowance with a soft lock: extra posts still work but barely help, earn no tips, and annoy followers -----
+for(const k in soc().acc)delete soc().acc[k];soc().ft=false;c.age=30;socJoin("youtube");const yt1=socAcc("youtube");yt1.f=100000;rnd=()=>.5;
+let fresh=0;for(let i=0;i<6;i++){const f0=yt1.f;socPost("youtube","vlog");fresh+=yt1.f-f0}
+let extra=0,okN=0;for(let i=0;i<6;i++){const f0=yt1.f;if(socPost("youtube","vlog").ok)okN++;extra+=yt1.f-f0}
+ok("posting past the allowance still works",okN===6,okN);ok("extra posts gain far less than fresh ones",extra<fresh*.2,[fresh,extra]);
+let lost=0;rnd=()=>.01;for(let i=0;i<5;i++){const f0=yt1.f;socPost("youtube","vlog");if(yt1.f<f0)lost++}rnd=Math.random;ok("spamming makes followers unfollow",lost>0,lost);
+yt1.yp=0;yt1.yl=0;let m0=c.money;rnd=()=>.5;socPost("youtube",null,true);socPost("youtube",null,true);const tips2=c.money-m0;m0=c.money;socPost("youtube",null,true);socPost("youtube",null,true);rnd=Math.random;
+ok("live tips only for the first 2 streams",tips2>0&&c.money===m0,[tips2,c.money-m0]);
+ySocial();ok("allowance resets each year",postsLeft("youtube")===6&&livesLeft("youtube")===2);
 soc().ft=true;ok("full-time creators get more",postMax()===12&&liveMax()===4);soc().ft=false;
+// ----- hidden potential -----
+const sv=soc().tier;soc().tier=null;const seen={};for(let i=0;i<4000;i++){soc().tier=null;seen[(socTier(),soc().tier)]=(seen[soc().tier]||0)+1}soc().tier=sv;
+ok("potential is rolled randomly, stars are rare",seen.star>100&&seen.star<350&&seen.normal>seen.flop&&seen.flop>seen.rising&&seen.rising>seen.star,seen);
+soc().tier="flop";const flopG=socCeil(2e5);soc().tier="star";const starG=socCeil(2e5);soc().tier="normal";ok("flop lives hit a ceiling, stars don't",flopG<.1&&starG===1,[flopG,starG]);
+ok("dev console can force the level",devSocTier("star").ok&&soc().tier==="star"&&!devSocTier("x").ok);
+const yb0=yt1.f;devSocBreak();r=socPost("youtube","vlog");ok("dev: next post blows up",r.title==="Overnight sensation!"&&yt1.f>=yb0+300000*.7-1&&soc().broke,[yb0,yt1.f]);
+ok("big break happens only once",!soc().forceBreak);soc().tier="normal";yt1.yp=0;
 // ----- spillover -----
 for(const k in soc().acc)delete soc().acc[k];c.age=25;rnd=Math.random;
 socJoin("tiktok");socAcc("tiktok").f=2e6;r=socJoin("youtube");ok("joining a new app brings fans over",socAcc("youtube").f>=2e6*.03*.7-1,[socAcc("youtube").f,r.m]);

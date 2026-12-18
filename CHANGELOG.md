@@ -4,6 +4,23 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Social media: six apps, post types, verification, sponsorships (web + Swift)
 
+### Changed (social media: every life has a different shot at fame, and spam is a soft lock)
+- **Hidden social media potential, rolled at random each life.** Most lives can't become stars no matter how much they post:
+  - **Flop**, 30% of lives: slow growth that stalls around 50K followers per app.
+  - **Normal**, 55%: steady growth that stalls around 500K.
+  - **Rising**, 10%: faster growth up to about 5M, plus one smaller break.
+  - **Star**, 5%: the fastest growth and no ceiling.
+- Growth slows down smoothly as you pass your ceiling instead of stopping dead. This applies to posts, viral posts, yearly growth, followers spilling over from your other apps, and fans who follow you to a new app. The player never sees which potential they rolled.
+- **The big break.** Star lives, and Rising ones to a smaller degree, get one post that blows up once they have posted a few times: "Overnight sensation!", with 300K–1.5M new followers for a Star (30K–200K for Rising), part of which spill onto your other apps. It happens once per life.
+- **Spam is now a soft lock, not a hard stop.** The yearly allowance stays at 6 posts and 2 live streams per app (12 and 4 as a full-time creator), but you can keep going past it:
+  - Extra posts reach only a fraction of the usual audience (less with every extra post).
+  - Extra live streams earn no tips.
+  - Each extra post may make followers tired of you, and 1–4% of them unfollow ("Too much posting").
+  - The account screen warns "Posted a lot this year · fewer people will see it", and the Post prompt says "0 (extra posts reach fewer people)".
+  - This replaces the hard yearly limit described in the entry below.
+- **Dev console:** a new "Social media potential" section shows the current life's level and lets you force Flop, Normal, Rising or Star, plus a "Blow up next post" button that forces the big break.
+- Web and Swift. Swift has not been compiled yet. Tests: `web/test/social.js` (now 57 checks; covers the potential roll, the ceilings, the dev forcing, the big break and the soft lock), and the Swift tests `testSocialPostLimits` (rewritten for the soft lock) and `testSocialPotential` (new).
+
 ### Fixed (social media: no more spam posting for unlimited followers and money)
 - Posting and going live had no limit, so you could tap them over and over for endless followers and live tips. Each app now allows **6 posts a year** (12 as a full-time creator) and **2 live streams a year** (4 full-time); a live stream counts as one of your posts. The account screen shows how many you have left, the Post prompt shows "Posts left this year", and the counts reset every year. Gains still shrink a little with each post in the same year.
 - Web and Swift. Tests: `web/test/social.js` (now 51 checks), Swift `testSocialPostLimits`.

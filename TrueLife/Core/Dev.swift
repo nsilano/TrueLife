@@ -36,6 +36,11 @@ extension Game {
         if c.ed.stage != "college" { c.ed.stage = "finished" }
         return R("High school diploma granted.")
     }
+    public func devSocTier(_ k: String) -> Result {
+        guard let T = Game.socTiers[k] else { return NO("Pick a level.") }
+        c.social.tier = k; return R("Social media potential set to \(T.name).")
+    }
+    public func devSocBreak() -> Result { c.social.broke = false; c.social.forceBreak = true; return R("Your next post will blow up.") }
     public func devClearEvent() -> Result {
         if s.pending == nil { return NO("No event is waiting.") }
         s.pending = nil; return R("Event dismissed.")

@@ -141,9 +141,9 @@ function socialScreen(){const c=C(),s=soc(),mine=PLAT_ORDER.filter(k=>s.acc[k]),
 function socAcctScreen(pid){const P=PLATFORMS[pid],a=socAcc(pid);if(!P||!a)return{title:"Social Media",html:card(null,`<div class="muted">You don't have this account anymore.</div>`)};
  const c=C(),vs=verifyStop(pid),ss=sponsorStop(pid),stop=socialStop();
  let h=card(null,`<div class="big">${fmtK(accTotal(a))} followers</div>`+il("Handle",soc().handle)+il("Posts",String(a.posts))+il("Verified",a.ver?"Yes ✓":"No",a.ver?"var(--green)":null)+(a.fake?il("Bought followers",fmtK(a.fake),"var(--coral)"):"")+(a.vir?il("Viral posts",String(a.vir)):""));
- const pst=stop||postStop(pid),lst=stop||liveStop(pid),pl=postsLeft(pid),ll=livesLeft(pid);
- h+=sec("Post")+li({a:"socpostask",x:pid,icon:"pencil",title:"Post",sub:pst||`${pl} post${pl===1?"":"s"} left this year`,off:!!pst})
-  +(P.live?li({a:"soclive",x:pid,icon:"film",title:"Go Live",sub:lst||`${ll} stream${ll===1?"":"s"} left this year · bigger gains, bigger risks`,off:!!lst}):"");
+ const pl=postsLeft(pid),ll=Math.min(livesLeft(pid),pl);
+ h+=sec("Post")+li({a:"socpostask",x:pid,icon:"pencil",title:"Post",sub:stop||(pl?`${pl} post${pl===1?"":"s"} left this year`:"Posted a lot this year · fewer people will see it"),warn:!stop&&!pl,off:!!stop})
+  +(P.live?li({a:"soclive",x:pid,icon:"film",title:"Go Live",sub:stop||(ll?`${ll} stream${ll===1?"":"s"} left this year · bigger gains, bigger risks`:"Streamed a lot this year · no tips, small audience"),warn:!stop&&!ll,off:!!stop}):"");
  h+=sec("Grow")+li({a:"socbuyask",x:pid,icon:"coin",title:"Buy Followers",sub:stop||(c.age<18?"You need to be 18":"Fake, but they look real"),off:!!stop||c.age<18})
   +li({a:"socver",x:pid,icon:"shield",title:"Request Verification",sub:a.ver?"Already verified":stop||vs||verifyWord(verifyOdds(pid)),off:!!(a.ver||stop||vs)})
   +li({a:"socspon",x:pid,icon:"wallet",title:"Request a Sponsorship",sub:stop||ss||`${pitchMax()-a.sp} pitch${pitchMax()-a.sp===1?"":"es"} left this year`,off:!!(stop||ss)})
@@ -216,12 +216,13 @@ function renderDev(){let el=document.getElementById("dev");const app=$("app");
   <div class="dvr"><input id="devage" type="number" inputmode="numeric" placeholder="Age" min="1" max="120"><button class="dv" data-a="dev" data-x="agein">Go</button></div>
   <label class="dvc"><input type="checkbox" id="devsafe" ${dev.safe?"checked":""}> Stay healthy on the way (no dying)</label>
   <div class="dvm">Events on the way are auto-answered with the first available choice.</div>
+  <h5>Social media potential</h5><div class="dvm">Now: ${esc(c.social&&SOC_TIERS[c.social.tier]?SOC_TIERS[c.social.tier].name:"Not rolled yet")}${c.social&&c.social.broke?" · big break used":""}</div><div class="dvg">${Object.keys(SOC_TIERS).map(k=>btn("dev","soctier|"+k,SOC_TIERS[k].name)).join("")}${btn("dev","socbreak","Blow up next post")}</div>
   <h5>Quick fixes</h5><div class="dvg">${btn("dev","stats","Max stats")}${btn("dev","license","Get license")}${btn("dev","diploma","Diploma")}${btn("dev","record","Clear record")}${btn("dev","event","Dismiss event")}</div>`}
 Object.assign(H,{devtoggle:()=>{dev.open=!dev.open;renderDev()},
  dev:x=>{const[k,v]=split(x);let r;const cb=document.getElementById("devsafe");if(cb)dev.safe=cb.checked;
   if(k==="money")r=devMoney(+v);else if(k==="moneyin")r=devMoney(+document.getElementById("devmoney").value);else if(k==="setmoney")r=devSetMoney(document.getElementById("devmoney").value);
   else if(k==="age")r=devJump(+v,dev.safe);else if(k==="agein")r=devJump(+document.getElementById("devage").value,dev.safe);
-  else if(k==="stats")r=devMaxStats();else if(k==="license")r=devLicense();else if(k==="diploma")r=devDiploma();else if(k==="record")r=devClearRecord();else if(k==="event")r=devClearEvent();
+  else if(k==="stats")r=devMaxStats();else if(k==="license")r=devLicense();else if(k==="diploma")r=devDiploma();else if(k==="record")r=devClearRecord();else if(k==="event")r=devClearEvent();else if(k==="soctier")r=devSocTier(v);else if(k==="socbreak")r=devSocBreak();
   if(!r)return;ui.out=null;ui.modal=null;save();renderMain();renderDev();const s=document.querySelector("#dev .dvs");if(s){const m=document.createElement("div");m.className="dvm "+(r.ok?"ok":"no");m.textContent=r.m;s.after(m)}}});
 {const _rm=renderMain;renderMain=function(){_rm.apply(this,arguments);renderDev()}}
 // ----- Job menu, coworkers, vehicle menu -----

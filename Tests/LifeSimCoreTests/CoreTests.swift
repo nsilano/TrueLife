@@ -1110,7 +1110,7 @@ final class CoreTests: XCTestCase {
 
     func testSocialMedia() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil, country: "United States"); g.s.pending = nil
+        g.newLife(nil, nil, nil, country: "United States"); g.s.pending = nil; g.c.social.tier = "normal"
         g.c.age = 10; XCTAssertFalse(g.socJoin("instagram").ok)
         g.c.age = 20; g.c.money = 1_000_000
         XCTAssertTrue(g.socJoin("instagram").ok); XCTAssertNotNil(g.socAcc("instagram")); XCTAssertFalse(g.socJoin("instagram").ok)
@@ -1147,7 +1147,7 @@ final class CoreTests: XCTestCase {
 
     func testSocialSpilloverAndCreatorCareer() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil, country: "United States"); g.s.pending = nil; g.c.age = 25; g.c.money = 10_000_000
+        g.newLife(nil, nil, nil, country: "United States"); g.s.pending = nil; g.c.age = 25; g.c.money = 10_000_000; g.c.social.tier = "normal"
         XCTAssertTrue(g.socJoin("tiktok").ok); g.c.social.acc?["tiktok"]?.f = 2_000_000
         XCTAssertTrue(g.socJoin("youtube").ok); XCTAssertGreaterThan(g.socAcc("youtube")!.f, 40_000) // fans followed over
         let yt0 = g.socAcc("youtube")!.f; g.ySocial(); XCTAssertGreaterThan(g.socAcc("youtube")!.f, yt0) // yearly trickle beats the no-posting drift
@@ -1166,14 +1166,33 @@ final class CoreTests: XCTestCase {
 
     func testSocialPostLimits() throws {
         let g = try makeGame()
-        g.newLife(nil, nil, nil, country: "United States"); g.s.pending = nil; g.c.age = 30
+        g.newLife(nil, nil, nil, country: "United States"); g.s.pending = nil; g.c.age = 30; g.c.social.tier = "normal"
         XCTAssertTrue(g.socJoin("youtube").ok)
+        // Soft lock: posting past the yearly allowance still works, but barely helps.
         var n = 0; for _ in 0..<20 { if g.socPost("youtube", "vlog").ok { n += 1 } }
-        XCTAssertEqual(n, 6); XCTAssertFalse(g.socPostAsk("youtube").ok)
-        g.c.social.acc?["youtube"]?.yp = 0
-        var l = 0; for _ in 0..<10 { if g.socPost("youtube", nil, live: true).ok { l += 1 } }
-        XCTAssertEqual(l, 2)
+        XCTAssertEqual(n, 20); XCTAssertTrue(g.socPostAsk("youtube").ok); XCTAssertEqual(g.postsLeft("youtube"), 0)
+        g.c.social.acc?["youtube"]?.yp = 0; g.c.social.acc?["youtube"]?.yl = 0
+        let m0 = g.c.money
+        for _ in 0..<2 { XCTAssertTrue(g.socPost("youtube", nil, live: true).ok) }
+        let m1 = g.c.money
+        for _ in 0..<3 { XCTAssertTrue(g.socPost("youtube", nil, live: true).ok) }
+        XCTAssertGreaterThanOrEqual(m1, m0); XCTAssertEqual(g.c.money, m1)
         g.ySocial(); XCTAssertEqual(g.postsLeft("youtube"), 6); XCTAssertEqual(g.livesLeft("youtube"), 2)
         g.c.social.ft = true; XCTAssertEqual(g.postMax, 12); XCTAssertEqual(g.liveMax, 4)
+    }
+
+    func testSocialPotential() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States"); g.s.pending = nil; g.c.age = 30
+        var seen: [String: Int] = [:]
+        for _ in 0..<2000 { g.c.social.tier = nil; _ = g.socTier(); seen[g.c.social.tier!, default: 0] += 1 }
+        XCTAssertLessThan(seen["star"] ?? 0, seen["rising"] ?? 0); XCTAssertLessThan(seen["rising"] ?? 0, seen["flop"] ?? 0)
+        XCTAssertTrue(g.devSocTier("flop").ok); XCTAssertLessThan(g.socCeil(2e5), 0.1)
+        XCTAssertTrue(g.devSocTier("star").ok); XCTAssertEqual(g.socCeil(2e5), 1); XCTAssertFalse(g.devSocTier("x").ok)
+        XCTAssertTrue(g.socJoin("tiktok").ok)
+        let f0 = g.socAcc("tiktok")!.f
+        _ = g.devSocBreak(); let r = g.socPost("tiktok", "trend")
+        XCTAssertEqual(r.title, "Overnight sensation!"); XCTAssertGreaterThan(g.socAcc("tiktok")!.f, f0 + 300_000)
+        XCTAssertEqual(g.c.social.broke, true); XCTAssertEqual(g.c.social.forceBreak, false)
     }
 }
