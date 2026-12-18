@@ -12,6 +12,7 @@ extension Game {
             pool.removeAll { $0.id == ev.id }
             if let ch = ev.choices, !ch.isEmpty { if s.pending != nil { continue }; present(ev) } else { happen(ev) }
         }
+        rollFameEvent()
     }
 
     func eligible(_ e: LifeEvent) -> Bool {
@@ -48,6 +49,8 @@ extension Game {
         if let w = r.wealth, c.wealth != w { return false }
         if let m = r.minMoney, c.money < m { return false }
         if let m = r.maxMoney, c.money > m { return false }
+        if let m = r.minFame, fame < m { return false }
+        if let m = r.maxFame, fame > m { return false }
         if let x = r.hasCondition, !hasCond(x) { return false }
         if let x = r.lacksCondition, hasCond(x) { return false }
         return true
@@ -222,6 +225,7 @@ extension Game {
         if fx.wreckCar == true, c.car != nil { dropCar() }
         for (k, v) in fx.addict ?? [:] { c.addict[k] = clamp(c.addict[k] + v) }
         if let l = fx.learn { learn(Double(l)) }
+        if let x = fx.followers { fameFollowers(x) }
         if let y = fx.prison { startTrial(fx.prisonFor ?? "your crimes", [1, y], "You were arrested.") }
         if let d = fx.prisonDelta, c.prison != nil { c.prison!.left = max(1, c.prison!.left + d); c.prison!.total += d }
         if let b = fx.behave, c.prison != nil { c.prison!.behave = clamp(c.prison!.behave + b) }

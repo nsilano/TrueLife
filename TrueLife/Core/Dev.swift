@@ -40,6 +40,17 @@ extension Game {
         guard let T = Game.socTiers[k] else { return NO("Pick a level.") }
         c.social.tier = k; return R("Social media potential set to \(T.name).")
     }
+    public func devFame(_ v: Int?) -> Result {
+        guard let v else { c.fameDev = nil; return R("Fame is back to normal: \(fameWord) (\(fame)/100).") }
+        c.fameDev = max(0, min(100, v)); return R("Fame set to \(fameWord) (\(fame)/100).")
+    }
+    public func devFameEvent() -> Result {
+        if s.pending != nil { return NO("Answer the event that's waiting first.") }
+        if fame < 30 { return NO("You need to be at least locally known (30). Set fame first.") }
+        let pool = events.filter { $0.requires?.minFame != nil && !($0.choices ?? []).isEmpty && meets($0.requires) && tokensOf($0).allSatisfy { canBind($0) } }
+        guard let e = pool.randomElement() else { return NO("No fame events fit right now.") }
+        present(e); return R("A fame event is waiting.")
+    }
     public func devSocBreak() -> Result { c.social.broke = false; c.social.forceBreak = true; return R("Your next post will blow up.") }
     public func devClearEvent() -> Result {
         if s.pending == nil { return NO("No event is waiting.") }

@@ -4,6 +4,41 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Social media: six apps, post types, verification, sponsorships (web + Swift)
 
+### Added (fame: famous people get fame events)
+- **Fame score (0–100)** from any source. The strongest source counts, plus a little for a second one.
+  - **Social media:** from 10K real followers (about 40 at 100K, 60 at 1M, 80 at 10M).
+  - **Famous careers:** the "special" careers once you're partway up (actor, singer, model, athletes, comedian, author, DJ, politician, astronaut and so on). A Screen Icon is about 90.
+  - **Wealth:** from $100M net worth (about 40, and 60 at $1B).
+  - **Levels:** Unknown, Locally known (30), Famous (50), Very famous (70), Superstar (90). The Social Media screen shows your fame.
+- **21 new fame events** (`content/events_fame.json`, original text). Most have choices with a chance to go well or badly, for example:
+  - a fan asks for an autograph
+  - paparazzi swarm you
+  - a tabloid prints a fake story (sue, laugh it off or ignore it)
+  - a stalker
+  - hosting a charity gala
+  - a kid who waited hours to meet you
+  - a scam brand you once promoted
+  - a late-night talk show
+  - leaked photos
+  - fans fighting over a photo
+  - a free meal for a post
+  - a movie cameo
+  - an impostor account
+  - reporters digging into your partner
+  - an embarrassing old post
+  - an award nomination
+  - a children's hospital visit
+  - a lawsuit from a former assistant
+  - a few short events with no choice
+  - Paid choices only show when you can afford them.
+- **Rules:**
+  - Events can require a fame range with the new `minFame`/`maxFame` requirements.
+  - The new `followers` effect grows or shrinks every social media account by a percentage.
+  - Fame events are mixed into the normal yearly events, and on top of that famous people get an extra fame event most years: about 45% of years at 30 fame, rising to almost every year for superstars.
+  - Not in prison.
+- **Dev console "Fame" section:** shows your fame, lets you force Unknown, Famous, Very famous or Superstar (or go back to real fame), and has a "Fame event now" button.
+- Web and Swift (`Core/Fame.swift`; `minFame`, `maxFame` and `followers` added to the event types; `events_fame` added to the event files; dev console chips). Swift has not been compiled yet. Tests: `web/test/fame.js` (19 checks; every choice of every fame event resolves), `web/test/fame_shot.js` (all 18 fame prompts with choices fit on a 375×667 phone without scrolling), and Swift `testFameAndFameEvents`.
+
 ### Added (generations: continue as your child, estate tax, gravestone death screen)
 - **Continue as a child.** When you die with living children, the death screen offers "Continue as a Child". Pick any of them to keep playing as them, then their child, and so on, until you choose to stop.
   - **The heir:** keeps the child's age, looks and smarts. School is set to match their age, and adults get their own place.

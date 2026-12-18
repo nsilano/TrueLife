@@ -29,6 +29,9 @@ public struct Requirements: Codable, Equatable {
     public var maxTraits: [String: Int]?
     public var mem: String?
     public var noMem: String?
+    /// Fame score range (0-100) for fame events.
+    public var minFame: Int?
+    public var maxFame: Int?
 }
 
 public struct BuyHome: Codable, Equatable { public var type: String; public var down: Int }
@@ -63,6 +66,8 @@ public struct Effects: Codable, Equatable {
     public var death: String?
     public var traits: [String: Int]?
     public var mem: String?
+    /// Grows (or shrinks) every social media account by this fraction of its real followers.
+    public var followers: Double?
 }
 
 public struct EventChoice: Codable, Equatable {
@@ -138,7 +143,7 @@ public struct Catalog {
     public var jobs: [JobDef]
     public var world: JSON
 
-    public static let eventFiles = ["events_child", "events_teen", "events_adult", "events_senior", "events_life"]
+    public static let eventFiles = ["events_child", "events_teen", "events_adult", "events_senior", "events_life", "events_fame"]
 
     public init(events: [LifeEvent], jobs: [JobDef], world: JSON) {
         self.events = events; self.jobs = jobs; self.world = world

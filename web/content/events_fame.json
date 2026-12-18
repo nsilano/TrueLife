@@ -1,0 +1,825 @@
+{
+ "events": [
+  {
+   "id": "f_autograph",
+   "title": "Autograph",
+   "cat": "Fame",
+   "text": "A fan spotted you at the grocery store and nervously asked for your autograph.",
+   "minAge": 13,
+   "maxAge": 120,
+   "requires": {
+    "minFame": 30
+   },
+   "cooldown": 4,
+   "weight": 2,
+   "choices": [
+    {
+     "text": "Sign it and take a selfie",
+     "result": "You signed their receipt and posed for a selfie. They posted it with a dozen exclamation points.",
+     "effects": {
+      "stats": {
+       "mood": 3
+      },
+      "karma": 2,
+      "followers": 0.005
+     }
+    },
+    {
+     "text": "Sign it and keep moving",
+     "result": "You scribbled your name and headed for the checkout.",
+     "effects": {
+      "stats": {
+       "mood": 1
+      }
+     }
+    },
+    {
+     "text": "Pretend you're someone else",
+     "result": "You insisted you just look like yourself. They bought it.",
+     "effects": {
+      "stats": {
+       "mood": 1
+      }
+     },
+     "chance": 0.5,
+     "failResult": "They didn't buy it, and posted that you were rude to a fan.",
+     "failEffects": {
+      "followers": -0.01,
+      "stats": {
+       "mood": -3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "f_paparazzi",
+   "title": "Paparazzi",
+   "cat": "Fame",
+   "text": "Photographers swarmed you outside a restaurant, shouting your name and blocking the sidewalk.",
+   "minAge": 13,
+   "maxAge": 120,
+   "requires": {
+    "minFame": 30
+   },
+   "cooldown": 4,
+   "weight": 3,
+   "choices": [
+    {
+     "text": "Smile and wave",
+     "result": "You flashed a smile and kept walking. The photos ran everywhere the next day.",
+     "effects": {
+      "followers": 0.01,
+      "stats": {
+       "mood": 1
+      }
+     }
+    },
+    {
+     "text": "Cover your face and hurry to the car",
+     "result": "You ducked into the car with your jacket over your head.",
+     "effects": {
+      "stress": 5
+     }
+    },
+    {
+     "text": "Tell them to back off",
+     "result": "You told them to give you space, and they actually did.",
+     "effects": {
+      "stats": {
+       "mood": 4
+      }
+     },
+     "chance": 0.4,
+     "failResult": "Someone filmed you yelling, and the clip was everywhere by morning.",
+     "failEffects": {
+      "followers": -0.03,
+      "stress": 10,
+      "stats": {
+       "charm": -2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "f_tabloid",
+   "title": "Tabloid Story",
+   "cat": "Fame",
+   "text": "A tabloid printed a completely made-up story about your private life.",
+   "minAge": 13,
+   "maxAge": 120,
+   "requires": {
+    "minFame": 30
+   },
+   "cooldown": 4,
+   "weight": 2,
+   "choices": [
+    {
+     "text": "Sue them for defamation",
+     "result": "Your lawyers took them apart. The tabloid settled for $75,000 and printed a retraction.",
+     "effects": {
+      "money": 75000,
+      "stats": {
+       "mood": 6
+      }
+     },
+     "chance": 0.55,
+     "failResult": "The case dragged on and you lost. Your legal bills came to $40,000.",
+     "failEffects": {
+      "money": -40000,
+      "stress": 10
+     },
+     "requires": {
+      "minMoney": 40000
+     }
+    },
+    {
+     "text": "Laugh it off in a post",
+     "result": "You joked about the story online and your fans loved it.",
+     "effects": {
+      "followers": 0.01,
+      "stats": {
+       "mood": 2
+      }
+     }
+    },
+    {
+     "text": "Ignore it",
+     "result": "You didn't say a word. It still stung.",
+     "effects": {
+      "stress": 6
+     }
+    }
+   ]
+  },
+  {
+   "id": "f_stalker",
+   "title": "Unwanted Visitor",
+   "cat": "Fame",
+   "text": "The same stranger has been waiting outside your home every day for weeks.",
+   "minAge": 13,
+   "maxAge": 120,
+   "requires": {
+    "minFame": 55
+   },
+   "cooldown": 8,
+   "weight": 2,
+   "choices": [
+    {
+     "text": "Hire private security ($25,000)",
+     "result": "Your new security team made sure they never came back.",
+     "effects": {
+      "money": -25000,
+      "stress": -4
+     },
+     "requires": {
+      "minMoney": 25000
+     }
+    },
+    {
+     "text": "Call the police",
+     "result": "The police issued a restraining order and the visits stopped.",
+     "effects": {
+      "stress": -2
+     },
+     "chance": 0.7,
+     "failResult": "The police said there wasn't much they could do yet. You stopped sleeping well.",
+     "failEffects": {
+      "stress": 12,
+      "stats": {
+       "mood": -5
+      }
+     }
+    },
+    {
+     "text": "Ignore it",
+     "result": "They eventually got bored and stopped coming.",
+     "chance": 0.6,
+     "failResult": "One night they climbed your fence. You were shaken for months.",
+     "failEffects": {
+      "stress": 15,
+      "stats": {
+       "health": -4,
+       "mood": -8
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "f_gala",
+   "title": "Charity Gala",
+   "cat": "Fame",
+   "text": "A charity asked you to host their annual gala.",
+   "minAge": 13,
+   "maxAge": 120,
+   "requires": {
+    "minFame": 30
+   },
+   "cooldown": 4,
+   "weight": 2,
+   "choices": [
+    {
+     "text": "Host it",
+     "result": "You hosted the gala, cracked a few jokes and helped raise a fortune for a good cause.",
+     "effects": {
+      "karma": 5,
+      "followers": 0.01,
+      "stats": {
+       "charm": 2,
+       "mood": 4
+      }
+     }
+    },
+    {
+     "text": "Donate $10,000 instead",
+     "result": "You sent a generous check and your regrets.",
+     "effects": {
+      "money": -10000,
+      "karma": 4
+     },
+     "requires": {
+      "minMoney": 10000
+     }
+    },
+    {
+     "text": "Decline",
+     "result": "You said you were busy that night."
+    }
+   ]
+  },
+  {
+   "id": "f_young_fan",
+   "title": "Biggest Fan",
+   "cat": "Fame",
+   "text": "A kid holding a homemade sign waited outside for hours just to meet you.",
+   "minAge": 13,
+   "maxAge": 120,
+   "requires": {
+    "minFame": 30
+   },
+   "cooldown": 4,
+   "weight": 2,
+   "choices": [
+    {
+     "text": "Spend some time with them",
+     "result": "You talked with them, signed their sign and made their whole year.",
+     "effects": {
+      "stats": {
+       "mood": 6
+      },
+      "karma": 3,
+      "followers": 0.005
+     }
+    },
+    {
+     "text": "Give a quick wave",
+     "result": "You waved from across the street. They screamed anyway.",
+     "effects": {
+      "stats": {
+       "mood": 1
+      }
+     }
+    },
+    {
+     "text": "Walk past",
+     "result": "You walked past without looking. Someone caught their face on camera.",
+     "effects": {
+      "karma": -3,
+      "followers": -0.01
+     }
+    }
+   ]
+  },
+  {
+   "id": "f_scam_brand",
+   "title": "Old Promotion",
+   "cat": "Fame",
+   "text": "A product you once promoted turned out to be a scam, and people are blaming you.",
+   "minAge": 13,
+   "maxAge": 120,
+   "requires": {
+    "minFame": 30
+   },
+   "cooldown": 4,
+   "weight": 2,
+   "choices": [
+    {
+     "text": "Apologize publicly",
+     "result": "You owned it and apologized. Most people respected that.",
+     "effects": {
+      "followers": -0.005,
+      "karma": 2
+     }
+    },
+    {
+     "text": "Quietly delete the old posts",
+     "result": "You scrubbed the posts and nobody noticed.",
+     "chance": 0.5,
+     "failResult": "People had screenshots. Deleting them made it look worse.",
+     "failEffects": {
+      "followers": -0.05,
+      "stats": {
+       "mood": -4
+      }
+     }
+    },
+    {
+     "text": "Defend the brand",
+     "result": "You stood by the product. That didn't go well.",
+     "effects": {
+      "followers": -0.06,
+      "karma": -3,
+      "stress": 8
+     }
+    }
+   ]
+  },
+  {
+   "id": "f_talk_show",
+   "title": "Talk Show",
+   "cat": "Fame",
+   "text": "A late-night talk show invited you on as a guest.",
+   "minAge": 13,
+   "maxAge": 120,
+   "requires": {
+    "minFame": 30
+   },
+   "cooldown": 4,
+   "weight": 2,
+   "choices": [
+    {
+     "text": "Go on the show",
+     "result": "You were charming and funny, and the clip of your interview took off.",
+     "effects": {
+      "followers": 0.03,
+      "stats": {
+       "charm": 3,
+       "mood": 6
+      }
+     },
+     "chance": 0.8,
+     "failResult": "You froze on live TV and gave one-word answers. People made memes of it.",
+     "failEffects": {
+      "followers": -0.01,
+      "stats": {
+       "mood": -6
+      }
+     }
+    },
+    {
+     "text": "Decline",
+     "result": "You passed on the invite."
+    }
+   ]
+  },
+  {
+   "id": "f_leak",
+   "title": "Leaked Photos",
+   "cat": "Fame",
+   "text": "Private photos of you were leaked online without your permission.",
+   "minAge": 13,
+   "maxAge": 120,
+   "requires": {
+    "minFame": 50
+   },
+   "cooldown": 10,
+   "weight": 2,
+   "choices": [
+    {
+     "text": "Speak out about it",
+     "result": "You spoke out about privacy, and people rallied behind you.",
+     "effects": {
+      "karma": 3,
+      "followers": 0.01,
+      "stats": {
+       "mood": -4
+      }
+     }
+    },
+    {
+     "text": "Hire lawyers ($30,000)",
+     "result": "Your lawyers got most of the photos taken down.",
+     "effects": {
+      "money": -30000,
+      "stress": -3
+     },
+     "requires": {
+      "minMoney": 30000
+     }
+    },
+    {
+     "text": "Stay quiet",
+     "result": "You said nothing and waited for it to blow over.",
+     "effects": {
+      "stress": 10,
+      "stats": {
+       "mood": -8
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "f_fan_fight",
+   "title": "Photo Scramble",
+   "cat": "Fame",
+   "text": "Two fans started shoving each other over who got the first photo with you.",
+   "minAge": 13,
+   "maxAge": 120,
+   "requires": {
+    "minFame": 30
+   },
+   "cooldown": 4,
+   "weight": 2,
+   "choices": [
+    {
+     "text": "Step in and calm them down",
+     "result": "You got between them and offered both a photo. Crisis averted.",
+     "effects": {
+      "karma": 3,
+      "stats": {
+       "mood": 2
+      }
+     },
+     "chance": 0.7,
+     "failResult": "You stepped in and caught an elbow to the face.",
+     "failEffects": {
+      "stats": {
+       "health": -6,
+       "mood": -3
+      }
+     }
+    },
+    {
+     "text": "Let your security handle it",
+     "result": "Security moved you along while the fans sorted it out."
+    },
+    {
+     "text": "Film it for your followers",
+     "result": "The video got a lot of views, and a lot of angry comments.",
+     "effects": {
+      "followers": 0.01,
+      "karma": -4
+     }
+    }
+   ]
+  },
+  {
+   "id": "f_free_meal",
+   "title": "Free Meal",
+   "cat": "Fame",
+   "text": "A fancy restaurant offered you a free dinner if you post about it.",
+   "minAge": 13,
+   "maxAge": 120,
+   "requires": {
+    "minFame": 30
+   },
+   "cooldown": 4,
+   "weight": 2,
+   "choices": [
+    {
+     "text": "Eat and post",
+     "result": "The food was great and the restaurant's phone didn't stop ringing.",
+     "effects": {
+      "followers": 0.005,
+      "stats": {
+       "mood": 3
+      }
+     }
+    },
+    {
+     "text": "Pay for the meal anyway",
+     "result": "You insisted on paying and left a big tip.",
+     "effects": {
+      "money": -400,
+      "karma": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "f_cameo",
+   "title": "Movie Cameo",
+   "cat": "Fame",
+   "text": "A director asked you to make a quick cameo in their new movie.",
+   "minAge": 13,
+   "maxAge": 120,
+   "requires": {
+    "minFame": 45
+   },
+   "cooldown": 4,
+   "weight": 2,
+   "choices": [
+    {
+     "text": "Do it",
+     "result": "You spent one day on set, said two lines and got paid $20,000.",
+     "effects": {
+      "money": 20000,
+      "followers": 0.02,
+      "stats": {
+       "charm": 2,
+       "mood": 5
+      }
+     }
+    },
+    {
+     "text": "Turn it down",
+     "result": "You said acting isn't your thing."
+    }
+   ]
+  },
+  {
+   "id": "f_impersonator",
+   "title": "Impostor",
+   "cat": "Fame",
+   "text": "Someone has been pretending to be you online and scamming your fans.",
+   "minAge": 13,
+   "maxAge": 120,
+   "requires": {
+    "minFame": 30
+   },
+   "cooldown": 4,
+   "weight": 2,
+   "choices": [
+    {
+     "text": "Report the account",
+     "result": "The fake account was taken down within a day.",
+     "effects": {
+      "stats": {
+       "mood": 2
+      }
+     },
+     "chance": 0.8,
+     "failResult": "The account was back under a new name a week later.",
+     "failEffects": {
+      "followers": -0.01,
+      "stress": 5
+     }
+    },
+    {
+     "text": "Warn your fans",
+     "result": "You posted a warning and your fans reported the impostor in droves.",
+     "effects": {
+      "followers": 0.005,
+      "karma": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "f_partner_press",
+   "title": "Digging Into Your Partner",
+   "cat": "Fame",
+   "text": "Reporters have started digging into {partner}'s past.",
+   "minAge": 13,
+   "maxAge": 120,
+   "requires": {
+    "minFame": 30,
+    "hasPartner": true
+   },
+   "cooldown": 4,
+   "weight": 2,
+   "choices": [
+    {
+     "text": "Stand up for {partner}",
+     "result": "You told the press to leave {partner} alone. {partner} was grateful.",
+     "effects": {
+      "relationship": {
+       "partner": 8
+      },
+      "stress": 5
+     }
+    },
+    {
+     "text": "Let {partner} handle it",
+     "result": "{partner} felt like you left them to deal with it alone.",
+     "effects": {
+      "relationship": {
+       "partner": -6
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "f_old_post",
+   "title": "Old Post",
+   "cat": "Fame",
+   "text": "Someone dug up an embarrassing post you made years ago.",
+   "minAge": 13,
+   "maxAge": 120,
+   "requires": {
+    "minFame": 30
+   },
+   "cooldown": 4,
+   "weight": 2,
+   "choices": [
+    {
+     "text": "Apologize",
+     "result": "You apologized and people mostly moved on.",
+     "effects": {
+      "followers": -0.005,
+      "karma": 1
+     }
+    },
+    {
+     "text": "Double down",
+     "result": "Your fans thought it was hilarious and it went viral all over again.",
+     "effects": {
+      "followers": 0.02
+     },
+     "chance": 0.3,
+     "failResult": "It did not go over well.",
+     "failEffects": {
+      "followers": -0.05,
+      "stress": 8
+     }
+    },
+    {
+     "text": "Say you were hacked",
+     "result": "People believed you.",
+     "chance": 0.4,
+     "failResult": "Nobody believed you were hacked, and now it's a bigger story.",
+     "failEffects": {
+      "followers": -0.04,
+      "karma": -3
+     }
+    }
+   ]
+  },
+  {
+   "id": "f_award",
+   "title": "Award Nomination",
+   "cat": "Fame",
+   "text": "You were nominated for a major award.",
+   "minAge": 13,
+   "maxAge": 120,
+   "requires": {
+    "minFame": 60
+   },
+   "cooldown": 6,
+   "weight": 2,
+   "choices": [
+    {
+     "text": "Attend the ceremony",
+     "result": "You won! You gave a speech that made the whole room cry.",
+     "effects": {
+      "followers": 0.04,
+      "stats": {
+       "mood": 15
+      }
+     },
+     "chance": 0.35,
+     "failResult": "You lost, but smiled for every camera on the way out.",
+     "failEffects": {
+      "stats": {
+       "mood": -3
+      }
+     }
+    },
+    {
+     "text": "Skip it",
+     "result": "You stayed home and watched it on TV."
+    }
+   ]
+  },
+  {
+   "id": "f_hospital",
+   "title": "Hospital Visit",
+   "cat": "Fame",
+   "text": "A children's hospital asked if you could come visit their patients.",
+   "minAge": 13,
+   "maxAge": 120,
+   "requires": {
+    "minFame": 30
+   },
+   "cooldown": 4,
+   "weight": 2,
+   "choices": [
+    {
+     "text": "Visit in person",
+     "result": "You spent the afternoon with the kids and left with a full heart.",
+     "effects": {
+      "karma": 6,
+      "followers": 0.01,
+      "stats": {
+       "mood": 5
+      }
+     }
+    },
+    {
+     "text": "Send a video message",
+     "result": "The kids loved your video.",
+     "effects": {
+      "karma": 2
+     }
+    },
+    {
+     "text": "Decline",
+     "result": "You said your schedule was too full.",
+     "effects": {
+      "karma": -2
+     }
+    }
+   ]
+  },
+  {
+   "id": "f_fan_tattoo",
+   "title": "Fan Tattoo",
+   "cat": "Fame",
+   "text": "A fan got a tattoo of your face and tagged you in it. You're not sure how to feel.",
+   "minAge": 13,
+   "maxAge": 120,
+   "requires": {
+    "minFame": 30
+   },
+   "cooldown": 8,
+   "weight": 1,
+   "effects": {
+    "stats": {
+     "mood": 2
+    }
+   }
+  },
+  {
+   "id": "f_pr_boxes",
+   "title": "Free Stuff",
+   "cat": "Fame",
+   "text": "Brands sent you boxes of free clothes, gadgets and snacks hoping you'd post about them.",
+   "minAge": 13,
+   "maxAge": 120,
+   "requires": {
+    "minFame": 30
+   },
+   "cooldown": 4,
+   "weight": 1,
+   "effects": {
+    "stats": {
+     "mood": 3
+    }
+   }
+  },
+  {
+   "id": "f_recognized",
+   "title": "Recognized",
+   "cat": "Fame",
+   "text": "People kept recognizing you everywhere you went this year. Grabbing coffee took an hour.",
+   "minAge": 13,
+   "maxAge": 120,
+   "requires": {
+    "minFame": 30
+   },
+   "cooldown": 4,
+   "weight": 1,
+   "effects": {
+    "stress": 4,
+    "stats": {
+     "mood": 1
+    }
+   }
+  },
+  {
+   "id": "f_lawsuit",
+   "title": "Lawsuit",
+   "cat": "Fame",
+   "text": "A former assistant is suing you, claiming you never paid them for overtime.",
+   "minAge": 13,
+   "maxAge": 120,
+   "requires": {
+    "minFame": 50
+   },
+   "cooldown": 8,
+   "weight": 2,
+   "choices": [
+    {
+     "text": "Settle quietly ($20,000)",
+     "result": "You paid them off and the story never broke.",
+     "effects": {
+      "money": -20000
+     },
+     "requires": {
+      "minMoney": 20000
+     }
+    },
+    {
+     "text": "Fight it in court",
+     "result": "The judge sided with you and threw the case out.",
+     "effects": {
+      "stats": {
+       "mood": 4
+      }
+     },
+     "chance": 0.6,
+     "failResult": "You lost in court and paid $35,000, and the story made the news.",
+     "failEffects": {
+      "money": -35000,
+      "followers": -0.01,
+      "stress": 8
+     }
+    }
+   ]
+  }
+ ]
+}

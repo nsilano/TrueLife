@@ -302,6 +302,8 @@ public struct Character: Codable, Equatable {
     public var traits: [String: Int]? = nil
     /// Memories left by childhood choices, e.g. "bit_doctor", that later events can echo.
     public var mem: [String: Bool]? = nil
+    /// Dev console fame override (0-100).
+    public var fameDev: Int? = nil
     public var social = SocialStats()
     public var props: [Home] = []
     public var garage: [GarageItem] = []

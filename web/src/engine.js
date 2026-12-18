@@ -613,7 +613,8 @@ function rollEvents(){const count=wpick([1,2,3,4],n=>[30,40,20,10][n-1]);let poo
  for(let i=0;i<count;i++){if(!C().alive)return;
   const e=wpick([...pool,null],x=>x?(x.weight??1):3);if(!e)continue;
   pool=pool.filter(x=>x.id!==e.id);
-  if(e.choices&&e.choices.length){if(S.pending)continue;present(e)}else happen(e)}}
+  if(e.choices&&e.choices.length){if(S.pending)continue;present(e)}else happen(e)}
+ rollFameEvent()}
 function eligible(e){const c=C();
  if(c.age<e.minAge||c.age>e.maxAge)return false;
  if(!!e.prison!==!!c.prison)return false;
@@ -640,6 +641,7 @@ function meets(r){if(!r)return true;const c=C();
  if(r.home&&homeInfo().kind!==r.home)return false;
  if(r.wealth&&c.wealth!==r.wealth)return false;
  if(r.minMoney!=null&&c.money<r.minMoney)return false;if(r.maxMoney!=null&&c.money>r.maxMoney)return false;
+ if(r.minFame!=null&&fame()<r.minFame)return false;if(r.maxFame!=null&&fame()>r.maxFame)return false;
  if(r.hasCondition&&!hasCond(r.hasCondition))return false;if(r.lacksCondition&&hasCond(r.lacksCondition))return false;
  return true}
 function tokensOf(e){const t=[e.text];for(const c of e.choices||[])t.push(c.text,c.result,c.failResult||"");const s=new Set();for(const x of t)for(const m of x.matchAll(/\{(\w+)\}/g))s.add(m[1]);return s}
@@ -693,6 +695,7 @@ function apply(fx,ids){const c=C();
  if(fx.wreckCar&&c.car){dropCar()}
  if(fx.addict)for(const k in fx.addict)c.addict[k]=clamp(c.addict[k]+fx.addict[k]);
  if(fx.learn)c.learn=Math.min(40,c.learn+fx.learn);
+ if(fx.followers)fameFollowers(fx.followers);
  if(fx.prison)startTrial(fx.prisonFor||"your crimes",[1,fx.prison],"You were arrested.");
  if(fx.prisonDelta&&c.prison){c.prison.left=Math.max(1,c.prison.left+fx.prisonDelta);c.prison.total+=fx.prisonDelta}
  if(fx.behave&&c.prison)c.prison.behave=clamp(c.prison.behave+fx.behave)

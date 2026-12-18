@@ -53,6 +53,14 @@ struct DevConsole: View {
                 Toggle("Stay healthy on the way (no dying)", isOn: $safe).font(Theme.font(14)).foregroundStyle(Theme.text)
                 Text("Events on the way are auto-answered with the first available choice.").font(Theme.font(12)).foregroundStyle(Theme.muted)
 
+                head("Fame")
+                Text("Now: \(g.fameWord) (\(g.fame)/100)\(store.c.fameDev != nil ? " · forced" : "")").font(Theme.font(12)).foregroundStyle(Theme.muted)
+                FlowRow {
+                    for (t, v) in [("Unknown", 0), ("Famous", 55), ("Very famous", 75), ("Superstar", 95)] { chip(t) { go { g.devFame(v) } } }
+                    chip("Real fame") { go { g.devFame(nil) } }
+                    chip("Fame event now") { go { g.devFameEvent() } }
+                }
+
                 head("Social media potential")
                 Text("Now: \(store.c.social.tier.flatMap { Game.socTiers[$0]?.name } ?? "Not rolled yet")\(store.c.social.broke == true ? " · big break used" : "")").font(Theme.font(12)).foregroundStyle(Theme.muted)
                 FlowRow {

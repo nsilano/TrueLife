@@ -274,3 +274,19 @@ function continueAs(id){const old=C();if(old.alive)return R("You're still alive.
  if(!sh.assets)write(`${old.first}'s will left everything to ${sh.to.first} ${sh.to.last}. You inherited nothing.`);
  else write(`You inherited ${money(sh.cash)}${got.length?` plus ${list(got)}`:""}${sh.split>1?` (the cash was split ${sh.split} ways)`:""}.`);
  n.why=factors();return R(`You are now ${n.first} ${n.last}, generation ${gen}.`)}
+
+// ===== Fame: how well-known you are (0-100), from any source. Famous people get fame events (fans, paparazzi, tabloids). =====
+const FAME_WORDS=[[90,"Superstar"],[70,"Very famous"],[50,"Famous"],[30,"Locally known"],[0,"Unknown"]];
+function fameParts(){const c=C(),out=[];const lg=x=>Math.log10(Math.max(1,x));
+ const f=c.social&&c.social.acc?socReal():0;if(f>=1e4)out.push(["Social media",Math.round(20*lg(f)-60)]);
+ const j=c.job;if(j&&(j.sector==="special"||/^sp_/.test(j.id||""))&&j.titles.length>1){const lv=Math.min(j.level,j.titles.length-1)/(j.titles.length-1);if(lv>=.4)out.push([jobTitle(j),Math.round(25+lv*65)])}
+ const nw=netWorth();if(nw>=1e8)out.push(["Wealth",Math.round(20*lg(nw)-120)]);
+ return out.map(([k,v])=>[k,Math.max(0,Math.min(100,v))])}
+function fame(){if(C().fameDev!=null)return C().fameDev;const p=fameParts();if(!p.length)return 0;const v=p.map(x=>x[1]).sort((a,b)=>b-a);return Math.min(100,v[0]+(v[1]?Math.round(v[1]*.15):0))}
+const fameWord=(v=fame())=>FAME_WORDS.find(x=>v>=x[0])[1];
+// Followers effect from events: grows or shrinks every account by a fraction of its real followers.
+function fameFollowers(x){const c=C();if(!x||!c.social||!c.social.acc)return;for(const a of Object.values(c.social.acc))a.f=Math.max(0,a.f+Math.round(a.f*x));c.social.followers=socTotal()}
+// On top of the usual random events, famous people get a fame event most years (more often the more famous they are).
+function rollFameEvent(){const c=C(),v=fame();if(v<30||S.pending||!c.alive||c.prison)return;if(!ch(.25+v/150))return;
+ const pool=EVENTS.filter(e=>e.requires&&e.requires.minFame!=null&&eligible(e));const e=wpick([...pool,null],x=>x?(x.weight??1):.0001);if(!e)return;
+ if(e.choices&&e.choices.length)present(e);else happen(e)}

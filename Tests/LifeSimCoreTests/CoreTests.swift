@@ -1232,4 +1232,22 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(g.lifeSummary().contains("was born in"))
     }
 
+
+    func testFameAndFameEvents() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States"); g.s.pending = nil; g.c.age = 25
+        XCTAssertEqual(g.fame, 0); XCTAssertEqual(g.fameWord, "Unknown")
+        XCTAssertTrue(g.events.filter { $0.requires?.minFame != nil }.count >= 21)
+        XCTAssertTrue(g.socJoin("tiktok").ok); g.c.social.acc?["tiktok"]?.f = 2_000_000
+        XCTAssertEqual(g.fameWord, "Famous")
+        g.fameFollowers(0.03); XCTAssertEqual(g.c.social.acc?["tiktok"]?.f, 2_060_000)
+        g.c.social.acc?["tiktok"]?.f = 0; XCTAssertEqual(g.fame, 0)
+        XCTAssertTrue(g.devFame(95).ok); XCTAssertEqual(g.fameWord, "Superstar")
+        XCTAssertTrue(g.devFameEvent().ok); XCTAssertNotNil(g.s.pending)
+        var n = 0
+        for _ in 0..<200 { g.s.pending = nil; g.s.lastAge = [:]; g.s.seen = [:]; g.rollFameEvent(); if g.s.pending != nil { n += 1 } }
+        XCTAssertGreaterThan(n, 140)
+        XCTAssertTrue(g.devFame(nil).ok); XCTAssertNil(g.c.fameDev)
+    }
+
 }
