@@ -62,6 +62,24 @@ _Last updated: 2026-12-18 by ChatGPT · **active dev branch / source of truth: `
 
 ## [Unreleased]
 
+### Added (GitHub Actions runner diagnostic) – 2026-12-18, ChatGPT
+**What the owner asked for:** Diagnose why the GitHub Pages workflow fails before any job steps run.
+
+**What changed for the player:**
+- No game changes.
+
+**How it works (code):**
+- Added a minimal runner-only workflow that runs on pushes to the active development branch. It uses `ubuntu-latest`, has no Pages environment, no deployment permissions, and no build commands. This isolates hosted-runner startup from the Pages deployment configuration.
+
+**Web ↔ Swift parity:** N/A; CI diagnostic only.
+
+**Tests:** Awaiting GitHub Actions result. The diagnostic has not yet been observed running.
+
+**Files touched:** `.github/workflows/runner-diagnostic.yml`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** If this minimal job also fails before assigning a runner, the problem is outside the Pages deployment workflow. If it succeeds, compare the Pages environment and permissions configuration.
+
+
 ### Added (automatic GitHub Pages deployment) – 2026-12-18, ChatGPT
 **What the owner asked for:** Make the playable web build accessible from an iPhone browser and keep it updated from the active development branch.
 

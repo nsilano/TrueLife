@@ -1,0 +1,16 @@
+name: GitHub-hosted runner diagnostic
+
+on:
+  push:
+    branches:
+      - claude/youthful-edison-smj6nu
+
+jobs:
+  runner-probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm hosted runner starts
+        run: |
+          echo "GitHub-hosted runner started successfully."
+          echo "Runner: $RUNNER_NAME"
+          echo "OS: $RUNNER_OS"
