@@ -468,6 +468,9 @@ public struct State: Codable, Equatable {
     public var jobsHeld = 0
     public var peak = 0
     public var peakNet = 0
+    /// Generation number of the life being played (nil = 1) and the family members played before, oldest first.
+    public var gen: Int? = nil
+    public var tree: [Grave]? = nil
     public var yearsInPrison = 0
     public var market: Market? = nil
     public var c = Character()
@@ -597,3 +600,6 @@ public struct RentState: Codable, Equatable {
     public var checked = false
     public var n = 1
 }
+
+/// One finished life in the family line.
+public struct Grave: Codable, Equatable { public var first: String, last: String, g: String, born: String, country: String, age: Int, cause: String?, net: Int, gen: Int }

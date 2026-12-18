@@ -4,6 +4,43 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Social media: six apps, post types, verification, sponsorships (web + Swift)
 
+### Added (generations: continue as your child, estate tax, gravestone death screen)
+- **Continue as a child.** When you die with living children, the death screen offers "Continue as a Child". Pick any of them to keep playing as them, then their child, and so on, until you choose to stop.
+  - **The heir:** keeps the child's age, looks and smarts. School is set to match their age, and adults get their own place.
+  - **Family:** the parent you played is listed as deceased, your spouse becomes the child's other parent, your other children become their siblings, and your pets come along.
+  - **Generations:** each new life shows a generation number, and the family line (every past generation with their age and net worth) is listed on the death screen.
+- **Inheritance.** A will leaves everything to the person you named. If that person isn't the child you continue as, that child inherits nothing.
+  - Without a will, the cash is split evenly between your spouse and your living children.
+  - The child you continue as also keeps the homes, rental properties (with their tenants), cars, garage vehicles and belongings.
+  - Debts are paid from the estate first. A home you owned becomes the heir's home if they're an adult, or a property they own if they're a minor.
+  - The child picker shows what each child would inherit.
+  - The old line "Your will left 80% of your money to…" is gone.
+- **Estate (death) tax by country**, as a new `est` field in `COUNTRY_INFO`: [amount passed on tax-free, rate on the rest]. Simplified from each country's real rules for children inheriting:
+
+  | Country | Tax-free amount | Rate above it |
+  |---|---|---|
+  | United States | $13.99M | 40% |
+  | United Kingdom | ~$410K | 40% |
+  | Ireland | ~$365K | 33% |
+  | Germany | ~$435K | 19% |
+  | France | ~$110K | 30% |
+  | Spain | ~$17K | 15% |
+  | Italy | ~$1.09M | 4% |
+  | Netherlands | ~$27K | 15% |
+  | Brazil | none | 6% |
+  | Japan | ~$400K | 30% |
+  | South Korea | ~$370K | 40% |
+  | South Africa | ~$195K | 20% |
+
+  - All other countries have no estate tax.
+  - If the cash can't cover the tax, the estate sells assets until it can: cars and belongings first, then rental properties (cheapest first), then the home.
+  - The heir's first log entries explain the tax, anything sold and what they inherited.
+- **New death screen.**
+  - A gravestone shows the name, where they were born, the age they lived to, the cause of death, net worth and the generation.
+  - Below it: a short life summary, accomplishments (millionaire or billionaire, job, creator fame, degree, marriage, children, rental properties, fights won, lived to 100, known for kindness), life in numbers, the estate (value, estate tax, left to heirs), the family line and the final year.
+  - Three choices: **Continue as a Child**, **Start a New Life** (a random life right away) and **Main Menu** (the Create a New Life screen). Undo last year is still there.
+- Web and Swift (`Core/Generations.swift`, `DeathView`, `GameStore.continueAs`/`quickLife`). `world.json` re-exported. Swift has not been compiled yet. Tests: `web/test/generations.js` (20 checks), `web/test/grave_shot.js` (gravestone, three choices, the child picker, continuing, Main Menu, Start a New Life), and Swift `testGenerationsAndEstateTax`.
+
 ### Fixed (Real Estate Portfolio report only for landlords)
 - The yearly "Real Estate Portfolio" popup (rent earned, tenant satisfaction) showed up for anyone who owned an extra house, even with nobody renting. It now shows only when at least one property is rented out, or rent came in that year. Owning empty houses no longer brings it up. Web (`engine.js`) and Swift (`Aging.swift`). Tests: `web/test/portfolio.js` (new) and Swift `testPortfolioReportKidEventsAndLateRent`.
 

@@ -429,12 +429,24 @@ function renderCover(){const cv=$("cover"),c=C();const show=ui.setup||!c.alive;c
    <div class="sel"><span>${svg("home")}City</span>${dd("cit",(COUNTRIES[F.country]||[]).map(k=>[k,k]),F.city)}</div></div>
    <div class="muted nlhint">Parents, siblings, looks and talents are always left to chance.</div></div>
    <div class="nlfoot"><button class="prim" data-a="born">Start Life</button><button class="prim alt" data-a="rerollform">Randomize Details</button></div></div>`;return}
- const tail=S.log[S.log.length-1].e.slice(-4);
- cv.innerHTML=`<div class="cv"><div class="hero">${avatar(initials(c.first,c.last),84,"var(--div)")}<div class="rip">Rest in peace</div><h1>${esc(c.first+" "+c.last)}</h1><div class="big" style="font-size:18px">Lived to ${c.age}</div>${c.cause?`<div class="muted" style="font-size:15px">Died of ${esc(c.cause)}.</div>`:""}</div>
-  ${card("Life in numbers",il("Born in",c.born||c.city)+il("Final net worth",money(netWorth()),netWorth()<0?"var(--coral)":"var(--green)")+il("Peak net worth",money(S.peakNet))+il("Occupation",c.retired?"Retired":(c.job?jobTitle(c.job):"None"))+il("Education",eduSummary())+il("Children",String(c.people.filter(p=>p.rel==="child").length))+il("Friends made",String(S.friendsMade))+il("Jobs held",String(S.jobsHeld))+(c.record?il("Criminal record",String(c.record)):"")+(S.yearsInPrison?il("Years in prison",String(S.yearsInPrison)):""))}
-  ${card("Final stats",STATS.filter(k=>k!=="energy").map(k=>statRow(cap(k),c.st[k])).join(""))}
+ if(ui.heirPick){const kids=heirKids(),P=estatePlan();
+  cv.innerHTML=`<div class="cv grave"><div class="ghead"><button class="nlx" data-a="heirback" aria-label="Back">‹</button><div><div class="eyebrow">THE ${esc(c.last.toUpperCase())} FAMILY</div><h2>Continue as…</h2></div></div>
+   <p class="muted gnote">${esc(estateWord())}.${P.tax?` The estate owes ${money(P.tax)}.`:""}${willHeir()?` Your will leaves everything to ${esc(willHeir().first)}.`:kids.length+(ppl("spouse").length)>1?" Without a will, the cash is split between your spouse and children. The child you continue as keeps the homes, cars and belongings.":""}</p>
+   <div class="hlist">${kids.map(k=>{const sh=heirShare(k.id),things=sh.assets?P.kept.filter(x=>x.k==="prop"||x.k==="home").length:0;
+    return`<button class="hrow" data-a="heir" data-x="${k.id}">${avatar(initials(k.first,k.last),48,k.g==="male"?"#BFE0F8":"#F8C9DA")}<span><b>${esc(k.first+" "+k.last)}</b><small>${esc(relLabel(k))} · age ${k.age}</small><small class="${sh.cash||things?"gok":"gno"}">${sh.assets?`Inherits ${money(sh.cash)}${things?` + ${things} home${things===1?"":"s"}`:""}`:"Inherits nothing (not in the will)"}</small></span><i>›</i></button>`}).join("")}</div></div>`;return}
+ const tail=S.log[S.log.length-1].e.slice(-4),acc=lifeAccomplishments(),kids=heirKids(),net=netWorth(),gen=S.gen||1,P=kids.length?estatePlan():null;
+ cv.innerHTML=`<div class="cv grave"><div class="stone"><div class="rip">Rest in peace</div><h1>${esc(c.first)}<br>${esc(c.last)}</h1><div class="sline"></div>
+   <div class="sfact">Born in ${esc((c.born||c.city)+", "+c.country)}</div><div class="sfact">Lived to ${c.age}${c.cause?` · died of ${esc(c.cause)}`:""}</div>
+   <div class="snet"><span>Net worth</span><b style="color:${net<0?"var(--coral)":"var(--green)"}">${money(net)}</b></div>${gen>1?`<div class="sgen">${genOrd(gen)} generation</div>`:""}</div>
+  ${card("Their life",`<p class="gsum">${esc(lifeSummary())}</p>`)}
+  ${acc.length?card("Accomplishments",acc.map(x=>`<div class="gacc">★ ${esc(x)}</div>`).join("")):""}
+  ${card("Life in numbers",il("Peak net worth",money(S.peakNet))+il("Occupation",c.retired?"Retired":(c.job?jobTitle(c.job):"None"))+il("Education",eduSummary())+il("Children",String(c.people.filter(p=>p.rel==="child").length))+il("Friends made",String(S.friendsMade))+il("Jobs held",String(S.jobsHeld))+(c.record?il("Criminal record",String(c.record)):"")+(S.yearsInPrison?il("Years in prison",String(S.yearsInPrison)):""))}
+  ${P?card("Estate",il("Estate value",money(P.gross))+il("Estate tax",P.tax?money(P.tax):"None")+il("Left to heirs",money(P.cash+P.kept.reduce((s,x)=>s+Math.max(0,x.v),0)))+`<div class="muted" style="font-size:13px;padding-top:6px">${esc(estateWord())}.</div>`):""}
+  ${(S.tree||[]).length?card("Family line",S.tree.map(t=>il(`${genOrd(t.gen)} · ${t.first} ${t.last}`,`${t.age} yrs · ${money(t.net)}`)).join("")):""}
   ${tail.length?card("Final year",tail.map(e=>`<div>${esc(e[0])}</div>`).join("")):""}
-  ${ui.undo?`<button class="prim alt" data-a="undo">Undo last year${ui.undoStack.length>1?" ("+ui.undoStack.length+")":""}</button>`:""}<button class="prim" data-a="newlife">Start a New Life</button></div>`}
+  <div class="gbtns"><button class="prim" data-a="heirs"${kids.length?"":" disabled"}>Continue as a Child${kids.length?` (${kids.length})`:""}</button>${kids.length?"":`<div class="muted gnote">No living children to continue as.</div>`}
+  <button class="prim alt" data-a="quicklife">Start a New Life</button><button class="prim alt" data-a="newlife">Main Menu</button>
+  ${ui.undo?`<button class="prim alt" data-a="undo">Undo last year${ui.undoStack.length>1?" ("+ui.undoStack.length+")":""}</button>`:""}</div></div>`}
 
 // ----- Handlers -----
 // In-game dropdown (replaces the native <select>): a hidden input keeps the value, the list opens inline.
@@ -656,10 +668,13 @@ const H={
  doprop:()=>{const id=ui.pro.id,r=+$("prg").value,v=$("pvn").value;const res=proposeTo(id,r,v);out(res)},
  view:x=>{readForm();ui.form.view=x;renderMain()},rerollform:()=>{ui.form=rollForm();renderMain()},
  born:()=>{undoSet(null);readForm();const F=ui.form;newLife(F.first.trim(),F.last.trim(),F.gender,{country:F.country,city:F.city,wealth:F.wealth||null});ui.form=null;ui.setup=false;ui.stack=[];ui.out=null;ui.lastLogLen=-1;save();renderMain()},
- newlife:()=>{undoSet(null);openSetup();renderMain()},
+ newlife:()=>{undoSet(null);ui.heirPick=false;openSetup();renderMain()},
  undo:()=>{if(!(ui.undoStack&&ui.undoStack.length))return;try{const s=JSON.parse(ui.undoStack[ui.undoStack.length-1]);S=s;normalize(s);S.rng=(Math.random()*4294967296)|0;S.c.why=factors()}catch(e){return}
   ui.undoStack.pop();undoSave();Object.assign(ui,{modal:null,out:null,why:null,buy:null,exam:null,trip:null,rel:null,emi:null,loan:null,race:null,casino:null,pro:null,upg:null,confirm:null,stack:[]});NOTICES.length=0;save();renderMain()},
- cancelSetup:()=>{ui.setup=false;renderMain()}};
+ cancelSetup:()=>{ui.setup=false;renderMain()},
+ heirs:()=>{ui.heirPick=true;renderMain();$("cover").scrollTop=0},heirback:()=>{ui.heirPick=false;renderMain()},
+ heir:x=>{const r=continueAs(x);if(!r.ok)return out(r);undoSet(null);ui.heirPick=false;ui.stack=[];ui.out=null;ui.modal=null;ui.lastLogLen=-1;save();renderMain();$("cover").scrollTop=0},
+ quicklife:()=>{undoSet(null);ui.heirPick=false;newLife(null,null,null,{});ui.setup=false;ui.stack=[];ui.out=null;ui.lastLogLen=-1;save();renderMain()}};
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;const f=H[b.dataset.a];if(f)f(b.dataset.x)});
 document.addEventListener("input",ev=>{const t=ev.target;if(t.id==="pf1"&&t.type==="range"){const e=$("pfamt");if(e)e.textContent=money(+t.value)}if(t.id==="lsrent"&&ui.ls){ui.ls.rent=+t.value;$("lsamt").textContent=money(ui.ls.rent);lsNote();return}if(t.id==="rbsl"&&ui.race){const v=betFromPos(t.value,+t.dataset.mn,+t.dataset.mx);ui.race.bet=v;$("rbamt").textContent=money(v);return}if(t.id==="betsl"&&ui.casino){const v=betFromPos(t.value,+t.dataset.mn,+t.dataset.mx);ui.caBet=v;$("bamt").textContent=money(v);$("bplace").textContent="Place bet · "+money(v)}});
 document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="emc"&&ui.emi){ui.emi.country=t.value;ui.emi.kind="perm";renderMain();return}if(t.id==="emk"&&ui.emi){ui.emi.kind=t.value;renderMain();return}if(t.id==="fmv"){ui.fmv=t.value;return}if(ui.ls&&/^ls(feat|loc|pet|dep)$/.test(t.id)){ui.ls[t.id.slice(2)]=t.value;lsNote();return}if((t.id==="tp1"||t.id==="tp2")&&ui.trip){tripCostLine();return}if(t.id==="rhorse"&&ui.race){ui.race.pick=+t.value;return}if(t.id==="lnamt"&&ui.loan){ui.loan.amt=+t.value;renderMain()}else if(t.id==="lnterm"&&ui.loan){ui.loan.yrs=+t.value;renderMain()}else if(t.id==="cty"){readForm();ui.form.country=t.value;ui.form.city=pick(COUNTRIES[t.value]);if(ui.form.auto){ui.form.first=fname(ui.form.gender,t.value);ui.form.last=lname(t.value)}renderMain()}else if(t.id==="cit")ui.form.city=t.value;else if(t.id==="gen"){readForm();ui.form.gender=t.value;if(ui.form.auto)ui.form.first=fname(t.value,ui.form.country);renderMain()}else if(t.id==="wlt")ui.form.wealth=t.value;else if(t.id==="fn"||t.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});

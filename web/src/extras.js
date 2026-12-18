@@ -210,3 +210,67 @@ function socialIncomeRows(){const c=C(),s=c.social;if(!s||!s.acc)return[];const 
  if(s.amb)L.push([`${s.amb.brand} ambassador deal`,s.amb.pay]);
  return L}
 function socialIncome(){return socialIncomeRows().reduce((t,r)=>t+r[1],0)}
+
+// ===== Generations: when you die, continue as one of your children. Your estate passes down, minus the country's estate tax. =====
+const heirKids=()=>C().people.filter(p=>p.rel==="child"&&p.alive);
+const willHeir=()=>{const c=C();return c.heir&&c.people.find(p=>p.id===c.heir&&p.alive&&p.rel!=="pet")||null};
+const estRule=()=>CI().est||[0,0];
+// What's left after debts and estate tax. Assets are sold (cars and toys first, homes last) when the cash can't cover the tax.
+function estatePlan(){const c=C(),E=estRule(),gross=netWorth(),tax=Math.max(0,Math.round((gross-E[0])*E[1]));
+ let cash=c.money+c.invest-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0);
+ const home=homeInfo().kind==="own"?[{k:"home",o:c.home,v:Math.round(c.home.value-c.home.mortgage),n:homeName()}]:[];
+ const sell=[...allCars().map(o=>({k:"car",o,v:Math.round(o.value-(o.loan||0)),n:carInfo(o).name})),...(c.garage||[]).map(o=>({k:"garage",o,v:o.value,n:o.name})),...c.items.map(o=>({k:"item",o,v:itemValue(o),n:o.name})),
+  ...(c.props||[]).map(o=>({k:"prop",o,v:Math.round(o.value-o.mortgage),n:o.addr||o.name})).sort((a,b)=>a.v-b.v),...home];
+ const sold=[];while(cash<tax&&sell.length){const a=sell.shift();cash+=a.v;sold.push(a)}
+ const taxPaid=Math.max(0,Math.min(tax,cash));cash=Math.max(0,cash-tax);
+ return{gross,free:E[0],rate:E[1],tax,taxPaid,sold,cash:Math.round(cash),kept:sell}}
+// What one child gets. A will leaves everything to one person; without one, the cash is split between your spouse and children and the child you continue as keeps the homes, cars and belongings.
+function heirShare(id){const P=estatePlan(),w=willHeir(),kids=heirKids(),sp=ppl("spouse")[0];
+ if(w)return w.id===id?{cash:P.cash,assets:true,P}:{cash:0,assets:false,to:w,P};
+ const n=Math.max(1,kids.length+(sp?1:0));return{cash:Math.floor(P.cash/n),assets:true,split:n,P}}
+function estateWord(){const E=estRule(),c=C();return E[1]?`${c.country} taxes estates at ${Math.round(E[1]*100)}% above ${money(E[0])}`:`${c.country} has no estate tax`}
+const genOrd=n=>n+(n%100>=11&&n%100<=13?"th":["th","st","nd","rd"][n%10]||"th");
+// Big things this person did, for the gravestone.
+function lifeAccomplishments(){const c=C(),a=[],d=highestDegree(),sp=c.people.find(p=>p.rel==="spouse"&&p.alive),kids=c.people.filter(p=>p.rel==="child").length;
+ if(S.peakNet>=1e9)a.push("Became a billionaire");else if(S.peakNet>=1e6)a.push("Became a millionaire");
+ if(c.job)a.push(`${c.retired?"Retired as":"Worked as"} ${jobTitle(c.job)}`);else if(c.retired)a.push("Retired");
+ if(c.social&&c.social.acc){const r=socReal();if(r>=1e5)a.push(`${creatorTitle()} with ${fmtK(r)} followers`)}
+ if(d)a.push(degLabel(d));else if(c.ed.diploma)a.push("High school graduate");
+ if(sp)a.push(`Married to ${sp.first} ${sp.last}`);if(kids)a.push(`Raised ${kids} ${kids===1?"child":"children"}`);
+ const np=(c.props||[]).length;if(np)a.push(`Owned ${np} rental propert${np===1?"y":"ies"}`);
+ if(c.fight&&c.fight.w)a.push(`Won ${c.fight.w} fight${c.fight.w===1?"":"s"}`);
+ if(c.age>=100)a.push("Lived to 100");if(c.karma>=80)a.push("Known for their kindness");
+ return a}
+function lifeSummary(){const c=C(),g=S.gen||1,kids=c.people.filter(p=>p.rel==="child").length,occ=c.retired?"retired":c.job?jobTitle(c.job).toLowerCase():null;
+ let t=`${c.first} was born in ${c.born||c.city}, ${c.country}${g>1?`, the ${genOrd(g)} generation of the ${c.last} family`:""}.`;
+ if(occ)t+=` ${c.g==="male"?"He":"She"} ${c.retired?"was retired":`worked as a ${occ}`}${kids?` and raised ${kids} ${kids===1?"child":"children"}`:""}.`;else if(kids)t+=` ${c.g==="male"?"He":"She"} raised ${kids} ${kids===1?"child":"children"}.`;
+ if(c.record)t+=` ${c.g==="male"?"He":"She"} had ${c.record} criminal conviction${c.record===1?"":"s"}${S.yearsInPrison?` and spent ${S.yearsInPrison} year${S.yearsInPrison===1?"":"s"} in prison`:""}.`;
+ return t+` ${c.g==="male"?"He":"She"} died of ${c.cause||"natural causes"} at ${c.age}.`}
+function graveOf(){const c=C();return{first:c.first,last:c.last,g:c.g,born:c.born||c.city,country:c.country,age:c.age,cause:c.cause,net:netWorth(),gen:S.gen||1}}
+function continueAs(id){const old=C();if(old.alive)return R("You're still alive.",false);const k=heirKids().find(p=>p.id===id);if(!k)return R("Pick one of your children.",false);
+ const sh=heirShare(id),P=sh.P,sold=new Set(P.sold.map(a=>a.o)),gen=(S.gen||1)+1,parentRel=old.g==="male"?"father":"mother";
+ S.tree=(S.tree||[]).concat([graveOf()]);
+ const n=blankCharacter();Object.assign(n,{first:k.first,last:k.last||old.last,g:k.g,age:k.age,country:old.country,cit:[old.country],city:old.city,born:old.city,orient:rnd()<.86?"straight":rnd()<.5?"gay":"bi"});
+ n.iq=k.smarts??ri(20,85);n.looks=k.looks??ri(20,90);n.st={health:ri(75,100),mood:ri(40,65),smarts:n.iq,charm:n.looks,energy:100};
+ const a=k.age,e=n.ed;if(a>=18){e.stage="finished";e.diploma=true}else if(a>=5){e.stage=a>=14?"high":a>=11?"middle":"elementary";e.grades=Math.min(95,Math.max(35,n.iq+ri(-10,15)))}
+ // Family: the parent you played is gone, your spouse is now the child's other parent, your other children are their siblings, and the pets come along.
+ const ppl0=[{id:"p"+(S.nid++),first:old.first,last:old.last,g:old.g,rel:parentRel,age:old.age,close:Math.max(50,k.close||70),alive:false,looks:old.looks,smarts:old.st.smarts,wealth:50,crazy:30}];
+ const sp=old.people.find(p=>p.rel==="spouse"&&p.alive);if(sp)ppl0.push({...sp,rel:sp.g==="male"?"father":"mother",close:ri(55,90),liveIn:false});
+ for(const p of old.people){if(p.id===k.id||!p.alive)continue;if(p.rel==="child")ppl0.push({...p,rel:"sibling",close:ri(45,85)});else if(p.rel==="pet")ppl0.push({...p})}
+ n.people=ppl0;n.wealth=old.wealth;
+ // Inheritance.
+ const got=[];if(sh.assets){
+  n.props=(old.props||[]).filter(p=>!sold.has(p));
+  if(homeInfo().kind==="own"&&!sold.has(old.home)){if(a>=18){n.home={...old.home}}else n.props.push({type:old.home.type,name:homeName(),addr:old.home.addr||addrOf(),beds:old.home.beds||3,baths:old.home.baths||2,value:old.home.value,mortgage:old.home.mortgage,pay:old.home.pay,cond:old.home.cond??70,rented:false});got.push(`the family home`)}
+  const cars=allCars().filter(x=>!sold.has(x));n.car=cars[0]||null;n.cars=cars.slice(1);n.garage=(old.garage||[]).filter(x=>!sold.has(x));n.items=old.items.filter(x=>!sold.has(x));
+  if(n.props.length)got.push(`${n.props.length} propert${n.props.length===1?"y":"ies"}`);if(cars.length)got.push(`${cars.length} car${cars.length===1?"":"s"}`);if(n.garage.length)got.push(`${n.garage.length} vehicle${n.garage.length===1?"":"s"} in the garage`)}
+ if(n.home.type==="parents"&&a>=18)n.home={type:"studio",value:0,mortgage:0,pay:0};
+ n.money=sh.cash;const tot=sh.cash+(sh.assets?P.kept.reduce((s,x)=>s+Math.max(0,x.v),0):0);n.wealth=tot>=1e6?"rich":tot>=5e4?"middle":old.wealth==="rich"?"middle":old.wealth;
+ // New life, same save: keep the family line and favorites, reset per-life stats.
+ Object.assign(S,{c:n,gen,pending:null,log:[{age:n.age,e:[]}],lastAge:{},friendsMade:0,jobsHeld:0,peak:n.money,peakNet:0,yearsInPrison:0});
+ write(`You are ${n.first} ${n.last}, the ${n.g==="male"?"son":"daughter"} of ${old.first} ${old.last}. ${old.first} died of ${old.cause||"natural causes"} at ${old.age}.`);
+ if(P.tax)write(P.taxPaid<P.tax?`The estate couldn't cover the full ${money(P.tax)} estate tax.`:`The estate paid ${money(P.taxPaid)} in estate tax (${Math.round(P.rate*100)}% above ${money(P.free)}).`);
+ if(P.sold.length)write(`To pay ${P.tax?"the tax and debts":"the debts"}, the estate sold ${list(P.sold.map(x=>x.n))}.`);
+ if(!sh.assets)write(`${old.first}'s will left everything to ${sh.to.first} ${sh.to.last}. You inherited nothing.`);
+ else write(`You inherited ${money(sh.cash)}${got.length?` plus ${list(got)}`:""}${sh.split>1?` (the cash was split ${sh.split} ways)`:""}.`);
+ n.why=factors();return R(`You are now ${n.first} ${n.last}, generation ${gen}.`)}

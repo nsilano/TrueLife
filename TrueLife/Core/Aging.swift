@@ -509,6 +509,5 @@ extension Game {
         if !c.alive { return }
         c.alive = false; c.cause = cause; c.st.health = 0; s.pending = nil
         write("You died of \(cause) at age \(c.age).")
-        if let h = c.heir, let hp = c.people.first(where: { $0.id == h && $0.alive }), c.money > 0 { write("Your will left \(Fmt.money(jsRound(Double(c.money) * 0.8))) to \(hp.first) \(hp.last).") }
     }
 }

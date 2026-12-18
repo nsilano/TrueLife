@@ -181,6 +181,14 @@ final class GameStore {
         needsSetup = false; modal = nil; clearUndo(); changed()
     }
     func randomizeForm() { let w = form.wealth, v = form.adultPreview; form = game.rollSetup(); form.wealth = w; form.adultPreview = v; rev += 1 }
+    /// Death screen: continue the family as one of your children.
+    func continueAs(_ id: String) {
+        let r = game.continueAs(id)
+        if !r.ok { toast = r.m; rev += 1; return }
+        clearUndo(); modal = nil; modalQueue = []; changed()
+    }
+    /// Death screen: start a random new life right away.
+    func quickLife() { game.newLife(nil, nil, nil); needsSetup = false; modal = nil; clearUndo(); changed() }
     func startOver() { clearUndo(); form = game.rollSetup(); needsSetup = true; rev += 1 }
     func cancelSetup() { needsSetup = false; rev += 1 }
     func changed() {

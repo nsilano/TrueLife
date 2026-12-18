@@ -1202,4 +1202,34 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(r.title, "Overnight sensation!"); XCTAssertGreaterThan(g.socAcc("tiktok")!.f, f0 + 300_000)
         XCTAssertEqual(g.c.social.broke, true); XCTAssertEqual(g.c.social.forceBreak, false)
     }
+
+    func testGenerationsAndEstateTax() throws {
+        let g = try makeGame()
+        func setup(_ country: String) -> (Person, Person) {
+            g.newLife("Ann", "Rich", "female", country: country); g.s.pending = nil; g.c.age = 80; g.c.money = 0; g.c.invest = 0
+            let k1 = g.mkPerson("child", "male", 50, "Rich", 80), k2 = g.mkPerson("child", "female", 12, "Rich", 70), sp = g.mkPerson("spouse", "male", 78, "Rich", 70)
+            g.c.people += [k1, k2, sp]; return (k1, k2)
+        }
+        var (k1, k2) = setup("United States"); g.c.money = 5_000_000; g.die("old age")
+        XCTAssertEqual(g.estatePlan().tax, 0); XCTAssertEqual(g.heirShare(k1.id).cash, 5_000_000 / 3)
+        (k1, k2) = setup("United Kingdom"); g.c.money = 1_000_000; g.die("old age")
+        XCTAssertEqual(g.estatePlan().tax, 236_000)
+        (k1, k2) = setup("Canada"); g.c.money = 50_000_000; g.die("old age"); XCTAssertEqual(g.estatePlan().tax, 0)
+        (k1, k2) = setup("United Kingdom"); g.c.money = 300_000
+        var a = Home(type: "condo"); a.addr = "9 Lake Ave"; a.value = 300_000; var b = Home(type: "villa"); b.addr = "1 Hill Rd"; b.value = 1_000_000
+        g.c.props = [a, b]; g.die("old age")
+        let P = g.estatePlan(); XCTAssertEqual(P.sold.map { $0.n }, ["9 Lake Ave"]); XCTAssertEqual(P.taxPaid, P.tax)
+        XCTAssertTrue(g.continueAs(k1.id).ok)
+        XCTAssertTrue(g.c.alive); XCTAssertEqual(g.c.age, 50); XCTAssertEqual(g.s.gen, 2); XCTAssertEqual(g.s.tree?.first?.first, "Ann")
+        XCTAssertEqual(g.c.props.map { $0.addr }, ["1 Hill Rd"])
+        XCTAssertTrue(g.c.people.contains { $0.rel == "mother" && !$0.alive && $0.first == "Ann" })
+        XCTAssertTrue(g.c.people.contains { $0.rel == "sibling" && $0.id == k2.id })
+        XCTAssertTrue(g.c.ed.diploma); XCTAssertEqual(g.c.home.type, "studio")
+        (k1, k2) = setup("United States"); g.c.money = 1_000_000; g.c.heir = k2.id; g.die("old age")
+        XCTAssertEqual(g.heirShare(k1.id).cash, 0); XCTAssertFalse(g.heirShare(k1.id).assets)
+        XCTAssertTrue(g.continueAs(k2.id).ok); XCTAssertEqual(g.c.money, 1_000_000); XCTAssertEqual(g.c.ed.stage, "middle")
+        XCTAssertFalse(g.continueAs("nope").ok)
+        XCTAssertTrue(g.lifeSummary().contains("was born in"))
+    }
+
 }

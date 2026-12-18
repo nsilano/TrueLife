@@ -160,20 +160,88 @@ struct BottomBar: View {
 
 struct DeathView: View {
     @Environment(GameStore.self) private var store
+    @State private var picking = false
     var body: some View {
         let c = store.c, g = store.game
         ZStack {
-            Theme.background.opacity(0.97).ignoresSafeArea()
+            Theme.background.opacity(0.98).ignoresSafeArea()
             ScrollView {
-                VStack(spacing: 14) {
-                    Text("RIP").font(Theme.font(48, .heavy)).foregroundStyle(Theme.coral)
-                    Text("\(c.first) \(c.last)").font(Theme.font(28, .bold)).foregroundStyle(Theme.text)
-                    Text("Died at \(c.age) of \(c.cause ?? "unknown causes")").font(Theme.font(16)).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
-                    Note("Born in \(c.born), \(c.country). Final occupation: \(g.occupation).\nNet worth \(Fmt.money(g.netWorth)) · Peak net worth \(Fmt.money(g.s.peakNet))\nFriends made \(g.s.friendsMade) · Jobs held \(g.s.jobsHeld) · Years in prison \(g.s.yearsInPrison)")
-                    if store.canUndo { BlueButton(text: store.undoCount > 1 ? "Undo last year (\(store.undoCount))" : "Undo last year") { store.undo() } }
-                    BlueButton(text: "Start a new life") { store.startOver() }
-                }.padding(24)
+                if picking { heirPicker(g) } else {
+                    VStack(spacing: 14) {
+                        stone(c, g)
+                        card("Their life") { Text(g.lifeSummary()).font(Theme.font(15)).foregroundStyle(Theme.text) }
+                        let acc = g.lifeAccomplishments()
+                        if !acc.isEmpty { card("Accomplishments") { ForEach(acc, id: \.self) { Text("★ \($0)").font(Theme.font(15)).foregroundStyle(Theme.text) } } }
+                        card("Life in numbers") {
+                            line("Peak net worth", Fmt.money(g.s.peakNet)); line("Occupation", c.retired ? "Retired" : c.job.map { g.jobTitle($0) } ?? "None")
+                            line("Education", g.eduSummary); line("Children", "\(c.people.filter { $0.rel == "child" }.count)")
+                            line("Friends made", "\(g.s.friendsMade)"); line("Jobs held", "\(g.s.jobsHeld)")
+                            if c.record > 0 { line("Criminal record", "\(c.record)") }
+                            if g.s.yearsInPrison > 0 { line("Years in prison", "\(g.s.yearsInPrison)") }
+                        }
+                        let kids = g.heirKids
+                        if !kids.isEmpty {
+                            let P = g.estatePlan()
+                            card("Estate") {
+                                line("Estate value", Fmt.money(P.gross)); line("Estate tax", P.tax > 0 ? Fmt.money(P.tax) : "None")
+                                line("Left to heirs", Fmt.money(P.cash + P.kept.reduce(0) { $0 + max(0, $1.v) }))
+                                Text(g.estateWord + ".").font(Theme.font(13)).foregroundStyle(Theme.muted)
+                            }
+                        }
+                        if let tree = g.s.tree, !tree.isEmpty {
+                            card("Family line") { ForEach(Array(tree.enumerated()), id: \.offset) { _, t in line("\(Game.genOrd(t.gen)) · \(t.first) \(t.last)", "\(t.age) yrs · \(Fmt.money(t.net))") } }
+                        }
+                        Button { picking = true } label: {
+                            Text(kids.isEmpty ? "Continue as a Child" : "Continue as a Child (\(kids.count))").font(Theme.font(17, .bold)).foregroundStyle(.white)
+                                .frame(maxWidth: .infinity, minHeight: 48).background(Theme.coral, in: RoundedRectangle(cornerRadius: 12))
+                        }.buttonStyle(.plain).disabled(kids.isEmpty).opacity(kids.isEmpty ? 0.4 : 1)
+                        if kids.isEmpty { Text("No living children to continue as.").font(Theme.font(13)).foregroundStyle(Theme.muted) }
+                        BlueButton(text: "Start a New Life") { store.quickLife() }
+                        BlueButton(text: "Main Menu") { store.startOver() }
+                        if store.canUndo { BlueButton(text: store.undoCount > 1 ? "Undo last year (\(store.undoCount))" : "Undo last year") { store.undo() } }
+                    }.padding(20)
+                }
             }
         }
+    }
+    private func stone(_ c: Character, _ g: Game) -> some View {
+        VStack(spacing: 6) {
+            Text("REST IN PEACE").font(Theme.font(13, .bold)).foregroundStyle(Color(hex: 0xDCE2EC)).tracking(1)
+            Text("\(c.first)\n\(c.last)").font(Theme.font(30, .heavy)).foregroundStyle(Color(hex: 0xEEF1F6)).multilineTextAlignment(.center).shadow(color: .black.opacity(0.4), radius: 0, y: 2)
+            Rectangle().fill(Color.white.opacity(0.3)).frame(width: 160, height: 2).padding(.vertical, 4)
+            Text("Born in \(c.born.isEmpty ? c.city : c.born), \(c.country)").font(Theme.font(14)).foregroundStyle(Color(hex: 0xDDE3EC))
+            Text("Lived to \(c.age)\(c.cause.map { " · died of \($0)" } ?? "")").font(Theme.font(14)).foregroundStyle(Color(hex: 0xDDE3EC)).multilineTextAlignment(.center)
+            VStack(spacing: 1) {
+                Text("NET WORTH").font(Theme.font(11, .bold)).foregroundStyle(Color(hex: 0xC9D0DB))
+                Text(Fmt.money(g.netWorth)).font(Theme.font(20, .bold)).foregroundStyle(g.netWorth < 0 ? Theme.coral : Theme.green)
+            }.padding(.vertical, 6).padding(.horizontal, 14).background(Color.black.opacity(0.2), in: RoundedRectangle(cornerRadius: 10))
+            if (g.s.gen ?? 1) > 1 { Text("\(Game.genOrd(g.s.gen ?? 1).uppercased()) GENERATION").font(Theme.font(12, .bold)).foregroundStyle(Color(hex: 0xC9D0DB)) }
+        }
+        .padding(.top, 34).padding(.bottom, 26).padding(.horizontal, 22).frame(maxWidth: 320)
+        .background(LinearGradient(colors: [Color(hex: 0x6E7787), Color(hex: 0x4B5363), Color(hex: 0x3E4554)], startPoint: .top, endPoint: .bottom),
+                    in: UnevenRoundedRectangle(topLeadingRadius: 150, bottomLeadingRadius: 14, bottomTrailingRadius: 14, topTrailingRadius: 150))
+        .overlay(UnevenRoundedRectangle(topLeadingRadius: 150, bottomLeadingRadius: 14, bottomTrailingRadius: 14, topTrailingRadius: 150).stroke(Color(hex: 0x8C95A5), lineWidth: 3))
+        .shadow(color: Color(hex: 0x2A303B), radius: 0, y: 10).padding(.top, 10).padding(.bottom, 8)
+    }
+    private func heirPicker(_ g: Game) -> some View {
+        let P = g.estatePlan(), kids = g.heirKids
+        return VStack(alignment: .leading, spacing: 12) {
+            Button { picking = false } label: { Text("‹ Back").font(Theme.font(16, .bold)).foregroundStyle(Theme.muted) }.buttonStyle(.plain)
+            Text("THE \(store.c.last.uppercased()) FAMILY").font(Theme.font(12, .bold)).foregroundStyle(Theme.sky)
+            Text("Continue as…").font(Theme.font(26, .bold)).foregroundStyle(Theme.text)
+            Text(g.estateWord + "." + (P.tax > 0 ? " The estate owes \(Fmt.money(P.tax))." : "") + (g.willHeir.map { " Your will leaves everything to \($0.first)." } ?? (kids.count + store.c.people.filter { $0.rel == "spouse" && $0.alive }.count > 1 ? " Without a will, the cash is split between your spouse and children. The child you continue as keeps the homes, cars and belongings." : "")))
+                .font(Theme.font(13)).foregroundStyle(Theme.muted)
+            ForEach(kids) { k in
+                let sh = g.heirShare(k.id), homes = sh.assets ? P.kept.filter { $0.k == "prop" || $0.k == "home" }.count : 0
+                Row(icon: "baby", title: "\(k.first) \(k.last)", sub: "\(g.relLabel(k)) · age \(k.age) · " + (sh.assets ? "Inherits \(Fmt.money(sh.cash))\(homes > 0 ? " + \(homes) home\(homes == 1 ? "" : "s")" : "")" : "Inherits nothing (not in the will)"), nav: true) { picking = false; store.continueAs(k.id) }
+            }
+        }.padding(20)
+    }
+    private func card<V: View>(_ t: String, @ViewBuilder _ content: () -> V) -> some View {
+        VStack(alignment: .leading, spacing: 8) { Text(t.uppercased()).font(Theme.font(12, .bold)).foregroundStyle(Theme.muted); content() }
+            .frame(maxWidth: .infinity, alignment: .leading).padding(16).background(Theme.panel, in: RoundedRectangle(cornerRadius: 16))
+    }
+    private func line(_ l: String, _ v: String) -> some View {
+        HStack { Text(l).foregroundStyle(Theme.muted); Spacer(); Text(v).foregroundStyle(Theme.text).bold() }.font(Theme.font(15))
     }
 }
