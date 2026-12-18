@@ -4,6 +4,7 @@ enum Screens {
     @ViewBuilder static func destination(_ r: Route) -> some View {
         switch r {
         case .activities: ActivitiesScreen()
+        case .fame: FameScreen()
         case .group(let id): GroupScreen(id: id)
         case .petshop(let id): PetShopScreen(id: id)
         case .options(let id): GroupScreen(id: id)
@@ -95,6 +96,7 @@ struct ActivitiesScreen: View {
 
     func activityItems(_ g: Game) -> [Item] {
         let age = g.c.age; var L: [Item] = []
+        if g.fameAvailable { L.append(Item(key:"s:fame",title:"Fame",sub:"Celebrity opportunities",icon:"star",route:.fame,act:nil,energy:0)) }
         for (k, v) in g.groups.pairs where !v["hidden"].bool { L.append(Item(key: "g:" + k, title: v["t"].string, sub: v["s"].string, icon: v["icon"].string, route: .group(k), act: nil, energy: 0, lock: v["min"].int)) }
         for a in g.activities where a.grp == nil && !a.hidden && (a.show?(g) ?? true) { L.append(Item(key: "a:" + a.id, title: a.title(age), sub: a.sub(age), icon: a.icon, route: nil, act: a.id, energy: a.energy, lock: a.minAge)) }
         let screens: [(String, String, String, String, Int, Route)] = [("s:licenses", "Licenses", "Manage your licenses", "doc", 16, .licenses), ("s:lifestyle", "Lifestyle", "Diet, exercise, sleep and habits", "leaf", 12, .lifestyle),
@@ -234,6 +236,24 @@ struct RelocateScreen: View {
                 SectionTitle("Emigrate")
                 Row(icon: "globe", title: "Emigrate", sub: "Move to another country", nav: true) { store.emigrateOpen = true }
             }
+        }
+    }
+}
+
+struct FameScreen: View {
+    @Environment(GameStore.self) private var store
+    var body: some View {
+        let _ = store.rev
+        let g = store.game
+        Page(title:"Fame") {
+            if g.fameAvailable {
+                Note(g.fameWord)
+                StatBarRow(label:"Fame",value:g.fame,color:Theme.yellow)
+                ForEach(Game.fameActs.indices,id:\.self) { i in
+                    let a = Game.fameActs[i], used = g.yrCount("fame:" + a.0) > 0
+                    Row(icon:a.3,title:a.1,sub:used ? "Done this year" : a.2,off:used) { store.run { g.fameAction(a.0) } }
+                }
+            } else { Note("Celebrity opportunities require fame of 10 or more.") }
         }
     }
 }

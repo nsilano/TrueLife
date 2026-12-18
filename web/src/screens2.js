@@ -128,7 +128,7 @@ function specialScreen(){return{title:"Special Careers",html:sec("Available care
 function actorScreen(){
  const a=C().actor,agent=CASTING.agent[a?.agent];
  const s=a?.show;
- let html=(s?li({a:"go",x:"production",nav:true,title:s.title,t2:"(TV)",icon:"tvScreen",sub:s.part+" · Season "+s.season+" · Performance",bar:s.perf})+sec("Activities"):"")+li({a:"casting",x:"agent",title:"Agent",icon:"id",sub:agent?agent[0]+" · "+agent[2]+"% commission":"Find a talent agent"})
+ let html=card(null,il("Career",actorRank(a))+statRow("Recognition",a?.renown||0)+il("Completed credits",a?.credits.length||0)+il("Career earnings",money((a?.credits||[]).reduce((n,x)=>n+x.net,0))))+(s?li({a:"go",x:"production",nav:true,title:s.title,t2:"(TV)",icon:"tvScreen",sub:s.part+" · Season "+s.season+" · Performance",bar:s.perf})+sec("Activities"):"")+li({a:"casting",x:"agent",title:"Agent",icon:"id",sub:agent?agent[0]+" · "+agent[2]+"% commission":"Find a talent agent"})
  +(s?"":li({a:"go",x:"audition",icon:"chat",title:"Audition",sub:yrCount("screenRole")?"Booked for this year":(5-yrCount("reads"))+" auditions left this year"})
  +li({a:"casting",x:"extra",icon:"mask",title:"Extra",sub:yrCount("background")?"Already filmed this year":yrCount("closed"+castingBoard("extra")[0].key)?"No more calls this year":"Find paid background work",off:!!yrCount("closed"+castingBoard("extra")[0].key)}));
  if(a&&(a.skill||a.credits.length))html+=sec("Your career")+li({a:"go",x:"credits",nav:true,icon:"film",title:"Filmography",sub:a.credits.length+" credits · Acting skill "+a.skill+"/100",bar:a.skill});

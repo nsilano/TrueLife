@@ -1411,3 +1411,38 @@ extension CoreTests {
         XCTAssertNil(g.c.actor?.show)
     }
 }
+
+extension CoreTests {
+    func testCelebrityProgression() throws {
+        let g = try makeGame()
+        g.newLife(nil,nil,nil,country:"United States"); g.s.pending = nil; g.c.age = 25; g.c.money = 100_000
+        XCTAssertFalse(g.fameAvailable)
+        XCTAssertFalse(g.fameAction("commercial|confirm").ok)
+        g.c.fameDev = 9; XCTAssertFalse(g.fameAvailable)
+        g.c.fameDev = 10; XCTAssertTrue(g.fameAvailable)
+        g.c.fameDev = nil
+        var a = ActorCareer()
+        for _ in 0..<100 { g.actorRecognition(&a,role:"Extra",impact:90,net:1000) }
+        XCTAssertEqual(a.renown,12)
+        XCTAssertTrue(g.socJoin("tiktok").ok)
+        for _ in 0..<4 { g.actorRecognition(&a,role:"Lead",impact:90,net:600_000) }
+        a.credits = [.init(title:"Test",role:"Lead",age:24,net:600_000)]
+        g.c.actor = a
+        XCTAssertTrue(g.fameAvailable)
+        XCTAssertEqual(g.actorPayFactor,2)
+        XCTAssertGreaterThan(g.socReal,0)
+        XCTAssertEqual(g.fameQuote("commercial",10),Pr.px(2500))
+        XCTAssertGreaterThan(g.fameQuote("commercial",100),Pr.px(1_000_000))
+        for key in ["book","commercial","photo","talk","crash"] {
+            let before = g.c.money
+            XCTAssertNotNil(g.fameAction(key).ask)
+            XCTAssertEqual(g.c.money,before)
+            XCTAssertTrue(g.fameAction(key + "|confirm").ok)
+            if key != "crash" { XCTAssertGreaterThan(g.c.money,before) }
+            XCTAssertFalse(g.fameAction(key + "|confirm").ok)
+        }
+        g.s = try JSONDecoder().decode(State.self,from:JSONEncoder().encode(g.s))
+        XCTAssertNotNil(g.c.fameRep)
+        XCTAssertEqual(g.yrCount("fame:book"),1)
+    }
+}

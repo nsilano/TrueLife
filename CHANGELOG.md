@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-18 by ChatGPT · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (about 120 commits ahead of `main`, not merged; `main` is outdated) · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Fame progression (web + Swift): actor ranks, career earnings-based quotes, follower growth from completed roles, Fame activities at 10%, gold main-screen meter at 50%. Five confirmed activities with yearly limits.
 - Actor is the first playable Special Career at age 14. Acting classes from 8, skill and credit requirements, two-stage auditions, negotiated TV seasons, cast rehearsal, publicity, annual checks and audience renewals work on web and in the Swift engine. SwiftUI added, device check pending.
 - Emergency Room (web + Swift) checks active conditions and quotes treatment before charging. Web tested at 375×667. Swift engine test passed.
 - Core life sim works: aging, events, school, jobs, money, health and death (web + Swift).
@@ -48,7 +49,7 @@ _Last updated: 2026-12-18 by ChatGPT · **active dev branch / source of truth: `
 - See the build and test status above.
 
 ### Next steps (in priority order)
-1. Check the actor menus on iPhone in Xcode. Investigate the Swift tests listed above.
+1. Play-test fame and earnings balance over a full career; check actor/fame menus on iPhone in Xcode. Investigate the Swift tests listed above.
 2. Character portrait system, once the art exists.
 3. Riot snake mini-game, using the portraits.
 4. Replace the placeholder car names and social app names with original ones before release.
@@ -64,6 +65,29 @@ _Last updated: 2026-12-18 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (Actor progression and celebrity activities) – 2026-12-18, ChatGPT
+**What the owner asked for:** Let actors progress from small-time performers to stars through roles, pay and followers; show a main-screen fame meter when famous; unlock a Fame activities menu at 10% with book, commercial, crash out, photo shoot and talk show.
+
+**What changed for the player:**
+- Actor career card shows rank, recognition, completed credits and lifetime net acting earnings. Aspiring before first credit, Small-time below 25 recognition, Working at 25, Established star at 50, Major star at 70, Screen superstar at 90. Extras add one recognition each, capped at 12 without reducing existing recognition. Speaking credits and completed TV seasons gain max(1, 2 × role tier + floor(impact/20) + min(5, floor(log10(max(1,net pay))) − 2)); tiers 1 bit/ensemble, 2 supporting/regular/recurring, 3 lead. Film impact averages script score and skill; TV uses audience impact. Real followers per joined platform increase by 25 × gain² + floor(net pay/50).
+- New film and TV offers scale by prior-year cumulative net acting credits: 1× below 100k, 1.5× at 100k, 2× at 500k, 4× at 2m, 8× at 10m. Same-year credits excluded so quotes stay fixed for that age. Existing signed television contracts keep their rate.
+- Fame activities appear in Activities at overall fame 10/100 (hidden below 10 or in prison). The gold main-screen stat appears only at 50/100, the established Famous threshold. The Fame menu shows current score and status at any unlocked level, with five rows in the owner's requested order using TrueLife styling.
+- All five actions require confirmation and are each limited to once per year. Book (memoir): local base 1000 publishing cost, per-copy royalty base 3, copies = rounded (1000 + 2 × fame²) × random integer 50–150 / 100. Net profit paid immediately, +2 reputation. Commercial: base 2500 + round(1.5m × t³), +1 reputation. Photo shoot: 1500 + round(150k × t³), +3. Talk show: 4000 + round(75k × t³), +3. All localized via px/Pr.px; t = max(0,(fame−10)/90). Commercial pays base 1,502,500 at 100 fame. Non-crash actions also add fame × 20 real followers to each existing account.
+- Crash Out: 45% chance fans support the rant (+6 reputation, +12% real followers); otherwise −10 reputation and −15% real followers. No cash payout. Reputation adjustment capped −30…+30, applies to existing overall fame sources; dropping below 10 hides the menu. Dev fame override remains exact.
+
+**How it works (code):**
+- Web work.js: actorRank, actorPayFactor, actorRecognition, actorFans; use in castingBoard, finishSeries and actorAction. extras.js: fame adjustment, fameAvailable, fameQuote, fameAction and FAME_ACTS. screens2.js: career card. ui.js: gold meter, Fame menu/favorite item, handler and camera icon.
+- Swift Acting.swift and Fame.swift mirror progression/pay/followers/activities. Models.swift optional fameRep preserves old saves; web uses absent value as zero. Year flags already reset each year. MainView/Screens/RootView/WorkScreens/Components plus GameStore wire menus, stats, icon and confirmations.
+- Existing renown and credits preserved; no new migration required. Career income is cumulative take-home pay, not gross. Book sales are one-time, not ongoing royalties.
+
+**Web ↔ Swift parity:** Both engines and menus implemented; SwiftUI parsed only, not device-built.
+
+**Tests:** Playwright 375×667 celebrity.js covers fame hidden at 9/unlocked at 10, main meter threshold, extra cap, career pay factor, follower gains, all five confirmations, payouts, popup fit, yearly limits and persistence. actor.js, fame.js and menus.js regression checks passed. Swift 6.0.3 testCelebrityProgression, testActorCareer and testFameAndFameEvents passed. Full suite not rerun.
+
+**Files touched:** CHANGELOG.md, Tests/LifeSimCoreTests/CoreTests.swift, TrueLife/App/GameStore.swift, TrueLife/Core/{Acting,Fame,Models}.swift, TrueLife/Views/{Components,MainView,RootView,Screens,WorkScreens}.swift, web/src/{extras,screens2,ui,work}.js, web/test/celebrity.js, web/dist/index.html.
+
+**Not done / follow-ups:** Longer career balance testing and the iOS device build. No passive book royalties, custom book titles or advanced celebrity events yet. Normal git pull is blocked by certificate error in this environment; checked active remote head and matched local staged base tree, then pushed via GitHub connector with expected-head protection.
 
 ### Changed (Acting classes, auditions and ongoing TV seasons) – 2026-12-18, ChatGPT
 **What the owner asked for:** Make the industry hard to enter, require skill and experience, let children train with parental funding and adults pay for lessons, and make TV contracts last across years with practice, pay and audience-driven renewals.

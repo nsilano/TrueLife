@@ -317,7 +317,7 @@ function fameParts(){const c=C(),out=[];const lg=x=>Math.log10(Math.max(1,x));
  const j=c.job;if(j&&(j.sector==="special"||/^sp_/.test(j.id||""))&&j.titles.length>1){const lv=Math.min(j.level,j.titles.length-1)/(j.titles.length-1);if(lv>=.4)out.push([jobTitle(j),Math.round(25+lv*65)])}
  const nw=netWorth();if(nw>=1e8)out.push(["Wealth",Math.round(20*lg(nw)-120)]);
  return out.map(([k,v])=>[k,Math.max(0,Math.min(100,v))])}
-function fame(){if(C().fameDev!=null)return C().fameDev;const p=fameParts();if(!p.length)return 0;const v=p.map(x=>x[1]).sort((a,b)=>b-a);return Math.min(100,v[0]+(v[1]?Math.round(v[1]*.15):0))}
+function fame(){if(C().fameDev!=null)return C().fameDev;const p=fameParts();if(!p.length)return 0;const v=p.map(x=>x[1]).sort((a,b)=>b-a);return clamp(v[0]+(v[1]?Math.round(v[1]*.15):0)+(C().fameRep||0))}
 const fameWord=(v=fame())=>FAME_WORDS.find(x=>v>=x[0])[1];
 // Followers effect from events: grows or shrinks every account by a fraction of its real followers.
 function fameFollowers(x){const c=C();if(!x||!c.social||!c.social.acc)return;for(const a of Object.values(c.social.acc))a.f=Math.max(0,a.f+Math.round(a.f*x));c.social.followers=socTotal()}
@@ -325,3 +325,24 @@ function fameFollowers(x){const c=C();if(!x||!c.social||!c.social.acc)return;for
 function rollFameEvent(){const c=C(),v=fame();if(v<30||S.pending||!c.alive||c.prison)return;if(!ch(.25+v/150))return;
  const pool=EVENTS.filter(e=>e.requires&&e.requires.minFame!=null&&eligible(e));const e=wpick([...pool,null],x=>x?(x.weight??1):.0001);if(!e)return;
  if(e.choices&&e.choices.length)present(e);else happen(e)}
+
+const FAME_ACTS=[["book","Book","Publish a memoir","book"],["commercial","Commercial","Film a paid advertisement","film"],["crash","Crash Out","Go wild on a livestream","chat"],["photo","Photo Shoot","Model for a magazine","camera"],["talk","Talk Show","Visit a late-night show","tvScreen"]];
+function fameAvailable(){return fame()>=10&&!C().prison}
+function fameQuote(k,v=fame()){const t=Math.max(0,(v-10)/90),mult=t*t*t;return px(k==="commercial"?2500+Math.round(1500000*mult):k==="photo"?1500+Math.round(150000*mult):4000+Math.round(75000*mult))}
+function fameAction(cmd){return act(0,()=>{
+ const c=C(),[k,mode]=cmd.split("|"),row=FAME_ACTS.find(x=>x[0]===k),v=fame();
+ if(!row||!fameAvailable())return R("You need at least 10% fame to do that.",false);
+ if(yrCount("fame:"+k))return R("You've already done this activity this year.",false);
+ const cost=px(1000),copies=1000+v*v*2,royalty=px(3),quote=fameQuote(k,v);
+ if(!mode){const desc=k==="book"?"Publish a memoir. Sales depend on your reputation.":k==="crash"?"Start a public rant on a livestream? Fans might rally behind you or turn against you.":row[2]+".";
+ const rows=k==="book"?[["Publishing cost",money(cost)],["Royalty per copy",money(royalty)]]:k==="crash"?[]:[["Appearance fee",money(quote)]];
+ return R("",false,null,{ask:{a:"fameact",icon:row[3],title:row[1],cat:"Fame",desc,rows,buttons:[[k==="book"?"Publish":k==="crash"?"Go live":"Accept",""+k+"|confirm"],["Cancel","cancel"]]}})}
+ if(mode!=="confirm")return R("Cancelled.",false);
+ if(k==="book"&&c.money<cost)return R("You need "+money(cost)+" to publish.",false);
+ yrBump("fame:"+k);let delta=2,msg,tone="yes";
+ if(k==="book"){const sold=Math.round(copies*ri(50,150)/100),profit=sold*royalty-cost;c.money+=profit;msg="Your memoir sold "+sold.toLocaleString("en-US")+" copies. Profit after publishing: "+money(profit)+"."}
+ else if(k==="crash"){const good=ch(.45);delta=good?6:-10;tone=good?"yes":"no";fameFollowers(good?.12:-.15);msg=good?"Fans backed your unfiltered rant.":"The livestream backfired. Fans unfollowed you."}
+ else{c.money+=quote;msg=({commercial:"Your commercial aired",photo:"Your magazine feature hit newsstands",talk:"Your late-night interview aired"})[k]+". You earned "+money(quote)+".";delta=k==="commercial"?1:3}
+ c.fameRep=Math.max(-30,Math.min(30,(c.fameRep||0)+delta));if(k!=="crash")actorFans(v*20);
+ return R(msg+" Fame "+(delta>0?"+":"")+delta+" reputation points.",true,null,{title:row[1],tone});
+})}

@@ -326,6 +326,8 @@ struct CastingScreen: View {
                 SectionTitle("Available careers")
                 link("actor","mask","Actor","Build a career in movies and television")
             case "actor":
+                Note(g.actorRank + " · \(a.credits.count) completed credits · " + Fmt.money(a.credits.reduce(0) { $0 + $1.net }) + " career earnings")
+                StatBarRow(label:"Recognition",value:a.renown)
                 if let s = a.show {
                     link("production","tv",s.title,"\(s.part) · Season \(s.season) · Performance \(s.perf)/100")
                 }

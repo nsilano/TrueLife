@@ -31,13 +31,32 @@ struct CastingCall {
 }
 
 extension Game {
+    public var actorRank: String {
+        guard let a = c.actor, !a.credits.isEmpty else { return "Aspiring actor" }
+        return a.renown >= 90 ? "Screen superstar" : a.renown >= 70 ? "Major star" : a.renown >= 50 ? "Established star" : a.renown >= 25 ? "Working actor" : "Small-time actor"
+    }
+    var actorPayFactor: Double {
+        let earned = (c.actor?.credits ?? []).filter { $0.age < c.age }.reduce(0) { $0 + $1.net }
+        return earned >= 10_000_000 ? 8 : earned >= 2_000_000 ? 4 : earned >= 500_000 ? 2 : earned >= 100_000 ? 1.5 : 1
+    }
+    func actorRecognition(_ a: inout ActorCareer, role: String, impact: Int, net: Int) {
+        let tier = role == "Extra" ? 0 : ["Bit","Ensemble"].contains(role) ? 1 : role == "Lead" ? 3 : 2
+        let gain = tier > 0 ? max(1, tier * 2 + impact / 20 + min(5, Int(log10(Double(max(1,net)))) - 2)) : 1
+        a.renown = max(a.renown, min(tier > 0 ? 100 : 12, a.renown + gain))
+        if tier > 0 { actorFans(gain * gain * 25 + net / 50) }
+    }
+    func actorFans(_ n: Int) {
+        guard var acc = c.social.acc else { return }
+        for (k, a) in acc { var b = a; b.f = max(0, b.f + n); acc[k] = b }
+        c.social.acc = acc; c.social.followers = socTotal()
+    }
     func finishSeries() {
         guard var a = c.actor, var show = a.show, show.year < c.age else { return }
         let gross = show.rate * show.episodes, fee = (gross * show.cut + 50) / 100, net = gross - fee
         let impact = clamp((show.perf * 2 + show.script + show.pop) / 4 + ri(-12,12))
         let retention = clamp((show.pop + impact * 2) / 3 + ri(-10,10))
         let renewed = c.prison == nil && !c.retired && ch(Double(min(95,(impact + retention) / 2)) / 100)
-        c.money += net; a.skill = clamp(a.skill + 4); a.renown = clamp(a.renown + impact / 8)
+        c.money += net; a.skill = clamp(a.skill + 4); actorRecognition(&a, role:show.role, impact:impact, net:net)
         a.credits.insert(.init(title: show.title, role: show.role, age: c.age, net: net, perf: show.perf, season: show.season,
                                impact: impact, retention: retention, episodes: show.episodes, rate: show.rate, fee: fee, renewed: renewed), at: 0)
         let outcome = renewed ? "Renewed for season \(show.season + 1)!" : "The show ended."
@@ -61,7 +80,7 @@ extension Game {
             let tier = extra ? 0 : (["Bit", "Ensemble"].contains(role) ? 1 : (role == "Lead" ? 3 : 2))
             let score = tv && i == 9 ? 0 : 91 - 9 * i + n % 9
             let episodes = tv ? (role == "Recurring" ? 3 + n % 6 : [6,8,10,12,16,22,24][(n + age) % 7]) : 1
-            let rate = extra ? 300 + n * 71 % 1601 : [0,1200,5000,16000][tier] * (2 + score / 10)
+            let rate = extra ? 300 + n * 71 % 1601 : Int(Double([0,1200,5000,16000][tier] * (2 + score / 10)) * actorPayFactor)
             let rating = tv ? "TV-14" : (item[1].string == "Horror" ? "R" : (n % 3 != 0 ? "PG-13" : "PG"))
             return CastingCall(key: "\(kind)\(age)-\(i)", title: item[0].string, genre: item[1].string,
                 job: extra ? table["extras"][n % 5].string : item[2].string, role: role, rating: rating,
@@ -229,7 +248,7 @@ extension Game {
         }
         c.money += net
         a.skill = clamp(a.skill + (extra ? 6 : 10))
-        a.renown = clamp(a.renown + (extra ? 1 : 3 * r.tier + r.score / 10))
+        actorRecognition(&a, role:r.role, impact:(r.score + a.skill) / 2, net:net)
         a.credits.insert(.init(title: r.title, role: r.role, age: c.age, net: net, perf:a.skill), at: 0)
         let episodes = tv ? " for \(r.episodes) episodes" : ""
         let commission = fee > 0 ? " Your agent earned \(Fmt.money(fee))." : ""

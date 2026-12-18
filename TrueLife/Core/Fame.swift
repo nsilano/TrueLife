@@ -20,7 +20,7 @@ extension Game {
         if let d = c.fameDev { return d }
         let v = fameParts.map { $0.1 }.sorted(by: >)
         guard let top = v.first else { return 0 }
-        return min(100, top + (v.count > 1 ? jsRound(Double(v[1]) * 0.15) : 0))
+        return clamp(top + (v.count > 1 ? jsRound(Double(v[1]) * 0.15) : 0) + (c.fameRep ?? 0))
     }
     public var fameWord: String { let v = fame; return v >= 90 ? "Superstar" : v >= 70 ? "Very famous" : v >= 50 ? "Famous" : v >= 30 ? "Locally known" : "Unknown" }
     /// Followers effect from events: grows or shrinks every account by a fraction of its real followers.
@@ -37,5 +37,46 @@ extension Game {
         let pool = events.filter { $0.requires?.minFame != nil && eligible($0) }
         guard let e = wpick(pool, { $0.weight ?? 1 }) else { return }
         if let chs = e.choices, !chs.isEmpty { present(e) } else { happen(e) }
+    }
+}
+
+extension Game {
+    public static let fameActs = [("book","Book","Publish a memoir","book"),("commercial","Commercial","Film a paid advertisement","film"),("crash","Crash Out","Go wild on a livestream","chat"),("photo","Photo Shoot","Model for a magazine","camera"),("talk","Talk Show","Visit a late-night show","tv")]
+    public var fameAvailable: Bool { fame >= 10 && c.prison == nil }
+    public func fameQuote(_ k: String, _ v: Int) -> Int {
+        let t = max(0, Double(v - 10) / 90), mult = t*t*t
+        return Pr.px(k == "commercial" ? 2500 + jsRound(1500000 * mult) : k == "photo" ? 1500 + jsRound(150000 * mult) : 4000 + jsRound(75000 * mult))
+    }
+    public func fameAction(_ cmd: String) -> Result {
+        act(0) {
+            let parts = cmd.components(separatedBy:"|"), k = parts[0], mode = parts.count > 1 ? parts[1] : "", v = fame
+            guard let row = Self.fameActs.first(where: { $0.0 == k }), fameAvailable else { return NO("You need at least 10% fame to do that.") }
+            guard yrCount("fame:" + k) == 0 else { return NO("You've already done this activity this year.") }
+            let cost = Pr.px(1000), copies = 1000 + v*v*2, royalty = Pr.px(3), quote = fameQuote(k,v)
+            if mode.isEmpty {
+                let desc = k == "book" ? "Publish a memoir. Sales depend on your reputation." : k == "crash" ? "Start a public rant on a livestream? Fans might rally behind you or turn against you." : row.2 + "."
+                let rows: [(String,String)] = k == "book" ? [("Publishing cost",Fmt.money(cost)),("Royalty per copy",Fmt.money(royalty))] : k == "crash" ? [] : [("Appearance fee",Fmt.money(quote))]
+                let info = PurchaseInfo(sid:"fame",lid:"",icon:row.3,title:row.1,cat:"Fame",desc:desc,rows:rows,buttons:[(k == "book" ? "Publish" : k == "crash" ? "Go live" : "Accept",k + "|confirm"),("Cancel","cancel")])
+                return Result(m:"",ok:false,ask:info)
+            }
+            guard mode == "confirm" else { return NO("Cancelled.") }
+            if k == "book" && c.money < cost { return NO("You need " + Fmt.money(cost) + " to publish.") }
+            yrBump("fame:" + k)
+            var delta = 2, msg = "", tone = "yes"
+            if k == "book" {
+                let sold = jsRound(Double(copies * ri(50,150)) / 100), profit = sold * royalty - cost
+                c.money += profit; msg = "Your memoir sold \(sold) copies. Profit after publishing: " + Fmt.money(profit) + "."
+            } else if k == "crash" {
+                let good = ch(0.45); delta = good ? 6 : -10; tone = good ? "yes" : "no"; fameFollowers(good ? 0.12 : -0.15)
+                msg = good ? "Fans backed your unfiltered rant." : "The livestream backfired. Fans unfollowed you."
+            } else {
+                c.money += quote
+                msg = (["commercial":"Your commercial aired","photo":"Your magazine feature hit newsstands","talk":"Your late-night interview aired"][k] ?? "") + ". You earned " + Fmt.money(quote) + "."
+                delta = k == "commercial" ? 1 : 3
+            }
+            c.fameRep = max(-30,min(30,(c.fameRep ?? 0) + delta))
+            if k != "crash" { actorFans(v * 20) }
+            return R(msg + " Fame " + (delta > 0 ? "+" : "") + String(delta) + " reputation points.",title:row.1,tone:tone)
+        }
     }
 }

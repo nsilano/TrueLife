@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum Route: Hashable {
-    case casting(String)
+    case casting(String), fame
     case work, assets, people, activities, me
     case group(String), options(String), petshop(String)
     case schoolinfo, sector(String), partTime, military, special, programs, program(String), gigs, fight, social, socAcct(String), fast, licenses, recruiter

@@ -83,7 +83,7 @@ struct Row: View {
     static func symbol(_ name: String) -> String {
         let m: [String: String] = ["run": "figure.run", "party": "party.popper", "book": "book.fill", "cross": "cross.case.fill", "mask": "theatermasks.fill",
             "doc": "doc.text.fill", "sun": "sun.max.fill", "pencil": "pencil", "exit": "rectangle.portrait.and.arrow.right", "bolt": "bolt.fill", "leaf": "leaf.fill",
-            "plane": "airplane", "music": "music.note", "film": "film", "heart": "heart.fill", "gift": "gift.fill", "baby": "figure.and.child.holdinghands",
+            "plane": "airplane", "music": "music.note", "film": "film", "camera": "camera.fill", "heart": "heart.fill", "gift": "gift.fill", "baby": "figure.and.child.holdinghands",
             "car": "car.fill", "scale": "scalemass.fill", "dice": "dice.fill", "paw": "pawprint.fill", "bag": "bag.fill", "home": "house.fill", "coin": "dollarsign.circle.fill",
             "ring": "circle.circle", "chat": "bubble.left.fill", "moon": "moon.fill", "spark": "sparkles", "scissors": "scissors", "wrench": "wrench.and.screwdriver.fill",
             "shield": "shield.fill", "star": "star.fill", "chart": "chart.line.uptrend.xyaxis", "cap": "graduationcap.fill", "school": "building.columns.fill", "columns": "building.columns.fill",
