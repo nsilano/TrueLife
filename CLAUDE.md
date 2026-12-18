@@ -13,6 +13,12 @@ Be as detailed as possible and always use the same format, because ChatGPT picks
 
 ## Other standing rules (details in AGENTS.md)
 - All game text, names and art must be original. Temporary exceptions: real car names (`CAR_LOW`, `CAR_HIGH`, `CAR_SPORT`) and real social app names (Twitter, not X).
-- Swift (`TrueLife/Core`) is the main game; `web/` is kept in sync and shown as an artifact until TestFlight. Build in web first, then port to Swift.
+- Swift (`TrueLife/Core`) is the main game; `web/` is kept in sync and is played at https://nsilano.github.io/TrueLife/ (GitHub Pages, deployed on every push to the dev branch; no claude.ai artifacts any more). Build in web first, then port to Swift.
 - Keep the engines in step. Static tables go through `node web/tools/export_world.js TrueLife/Resources/Content/world.json`, and events/jobs JSON are copied from `web/content/`.
 - Do not create a pull request unless asked.
+
+## Workflow with ChatGPT (standing, see AGENTS.md §7-8)
+- Work only on `claude/youthful-edison-smj6nu` (source of truth). Never merge into `main` without the owner's approval. Never squash, rebase or force-push.
+- `git pull` before editing and before pushing: ChatGPT pushes to the same branch.
+- Web change → `python3 web/build.py` → commit source and `web/dist/index.html` → update `CHANGELOG.md` and its Handoff block → push. Do not publish claude.ai artifacts.
+- Don't claim the live Pages site has a change until the workflow run has succeeded. If I can't see the run, say "pushed; deployment not confirmed".

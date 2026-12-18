@@ -100,6 +100,15 @@ _Last updated: 2026-12-18 by ChatGPT · **active dev branch / source of truth: `
 
 ## [Unreleased] – Social media: six apps, post types, verification, sponsorships (web + Swift)
 
+### Changed (remove stale artifact wording from the rules) – 2026-12-18, Claude
+**What the owner asked for:** make sure Claude's standing workflow reflects the ChatGPT + GitHub Pages setup.
+
+**What changed for the player:** None.
+
+**How it works (code):** `CLAUDE.md` now says the web version is played on GitHub Pages and has a "Workflow with ChatGPT" section (one branch, pull first, build and commit `web/dist/index.html`, changelog and Handoff on every push, no artifacts, no merging into `main`, and don't claim a deployment until the run succeeds). `AGENTS.md` §7 no longer says Claude updates a claude.ai artifact.
+
+**Web ↔ Swift parity:** N/A. **Tests:** None (docs only). **Files touched:** `CLAUDE.md`, `AGENTS.md`, `CHANGELOG.md`. **Not done / follow-ups:** None.
+
 ### Changed (GitHub Pages is the only shared playable build) – 2026-12-18, Claude
 **What the owner asked for:** push web updates to the GitHub Pages build that ChatGPT set up, instead of the claude.ai artifact, so that everyone can see what is being worked on.
 

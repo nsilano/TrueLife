@@ -119,7 +119,7 @@ Two agents write here, so consistency matters more than personal taste. Copy the
 - Commit messages: a short summary line, then details.
 - Don't open pull requests unless the owner asks.
 - Never commit secrets.
-- Only Claude can update the playable web artifact on claude.ai. If you're ChatGPT, commit the rebuilt `web/dist/index.html`, and note in the Handoff block that the artifact needs updating.
+- The playable build is GitHub Pages (see §8). Always commit the rebuilt `web/dist/index.html`.
 
 ## 8. Shared playable build: GitHub Pages (owner decision, 2026-12-18)
 - **Live build:** https://nsilano.github.io/TrueLife/ . The workflow `.github/workflows/deploy-pages.yml` runs on every push to `claude/youthful-edison-smj6nu`: it runs `python3 web/build.py` and deploys `web/dist/`.
