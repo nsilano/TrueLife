@@ -4,6 +4,44 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Social media: six apps, post types, verification, sponsorships (web + Swift)
 
+### Added (crime popups, arrest → lawyer → plea → verdict, a full prison menu, and the Swift screen shake)
+- **Every crime opens a popup before anything happens.** You pick your target from a dropdown, plus extra choices for some crimes. Nothing happens on a single tap any more.
+  - **Pickpocketing, burglary, scams, porch theft, mischief, hacking and contract jobs:** pick a victim by who they are (a pastor, a bodybuilder, a junkie, a retired surgeon…). What you can take matches the victim: a junkie has pocket change, and about a third of the time one rich target shows up. Each target says how well off they are, and whether they might fight back or have tight security.
+  - **Shoplifting:** pick an item, with its price. **Car theft:** pick a car (year, make and model). Fancier cars are worth more to a fence but are watched more closely.
+  - **Bank robbery:** pick a bank, a weapon, a disguise and a getaway. Each changes your odds of getting caught and how much you get away with.
+  - **Murder (16+):** pick anyone: family, partner, friends, coworkers, classmates and teachers, tenants, or a stranger (rolled once a year). Pick a method too; each method has its own chance of actually killing. Victims can survive, strangers can fight back, and family deaths trigger inheritance.
+  - Victims who fight back can hit you, which plays the red hit pulses.
+- **Arrest → lawyer → plea → verdict, for every crime.** This replaces the single court prompt.
+  - **Police scene:** go quietly, offer a bribe, mouth off or make a run for it, with an officers' Patience meter. The scene gets bigger with the crime: one security guard for petty theft, up to a squad of officers, detectives and the police chief for violent felonies.
+  - Bribes can work, depending on how serious the crime is. A refused bribe gets an **"Add That to the Charges"** popup (bribing an officer). Mouthing off can get you roughed up or charged with resisting arrest. Running can make you a fugitive, or add evading arrest when they tackle you.
+  - **Lawyer:** two law firms with original names and their fees, or the public defender. Parents pay for teens who can't.
+  - **Plea:** guilty (lighter), no contest (a bit heavier) or not guilty (a trial: win and walk, lose and get a heavier sentence).
+  - **Verdict popup:** the sentence, the prison's name and its security level.
+  - A life sentence now needs a near-worst outcome on a murder case, so it's rare.
+- **Prisons have names and security levels.** Juvenile, minimum, medium or maximum, depending on the sentence and your age.
+- **The prison menu** replaces Activities while you're locked up:
+  - **Sentence:** a popup with your sentence, years left, prison, security, crimes and gang, plus Behavior and Respect meters.
+  - **Appeal** (once a year, with a fee): can cut your sentence or overturn the conviction.
+  - **Bribe a guard:** the price and odds depend on the security level.
+  - **Cry; Escape; Infirmary** (twice a year).
+  - **Gangs:** three original gangs, each needing a certain respect. They protect you, but leaving can get you jumped.
+  - **Letter:** write to family and friends, up to 3 a year.
+  - **Mind & Body:** work out, library, meditate, earn a diploma.
+  - **Prison Jobs:** five jobs that pay every year and improve behavior.
+  - **Prison Yard:** 10 inmates with nicknames, each with a relationship bar. You can talk, compliment, ask for a favor, insult or attack. Attacking starts a fight, and winning or losing changes your respect.
+  - **Riot:** a mini-game. Steer through the cell block (swipe, arrow keys or on-screen arrows) and round up 10 inmates, avoiding walls, guards and your own crowd. Win and you might escape in the chaos; lose and the alarms sound, and you might get extra years.
+  - **Keep your head down.**
+  - Respect moves a little each year, and more in a gang.
+- **Swift port** of everything above (not compiled yet: Swift isn't installed in the build container):
+  - New engine files `Core/CrimeForms.swift`, `Core/Justice.swift` and `Core/PrisonLife.swift`.
+  - New views in `Views/CrimeViews.swift`: the crime popup with dropdowns, the prison menu and its pages, the inmate screen and the riot game.
+  - Arrest, lawyer and plea prompts show their meters and art. The result popup shows the verdict rows and art.
+- **Screen shake in Swift:** the whole screen shakes once per hit, in step with the red pulses.
+- **Content:** the new tables (`CRIME_VICTIMS`, `CRIME_VERB`, `CRIME_FORMS`, `CRIME_OPTS`, `SHOP_ITEMS`, `BANK_NAMES`, `STRANGERS`, `LAW_FIRMS`, `PRISON_PLACES`, `PRISON_KINDS`, `INMATE_NICKS`, `PRISON_GANGS`, `PRISON_JOBS`) are exported to `world.json`. All names and text are original.
+- **Tests:**
+  - New web tests: `crimepick.js`, `justice_shot.js` and `prison_shot.js`. `court.js` is rewritten for the new flow. `trial.js` and `court_shot.js` are removed, since the old court prompt is gone (old saves still resolve).
+  - Swift: `testArrestThenLawyerThenPlea` and `testCrimeFormsAndPrisonLife` are new; the driving arrest test now expects the arrest prompt.
+
 ### Added (getting hit: red screen pulses and haptic taps; prison Assets fix)
 - **Hit feedback.** When you get hit, the edges of the screen pulse red once per punch, the screen gives a small shake, and the phone buzzes once per punch.
   - **Lost fights** now roll how many punches landed (1–3), and the fight text says so ("…hit you twice").

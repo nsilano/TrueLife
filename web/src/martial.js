@@ -50,10 +50,11 @@ function fightMove(key){const F=S.fight;if(!F)return null;const c=C(),f=FOES[F.k
  let t,win=false,draw=false,hits=0;
  if(ch(Math.min(.95,Math.max(.2,.58+l*.07+mv.acc*.5-f.skill/400+(trait("bravery")-50)/500)))){
   const r=mv.pow*(1+l*.12)*(.85+Math.random()*.3)/f.hp;win=true;addTrait("bravery",3);addTrait("temper",2);add("mood",f.wmood);
-  t=`You hit ${f.name} with ${mv.name}. `+(r<.3?"It landed clean and they backed off.":r<.65?"They crumpled and had to be helped away.":r<1?"They went down hard and didn't get up for a while.":"They were knocked out cold.");
+  t=`You hit ${F.foe||f.name} with ${mv.name}. `+(r<.3?"It landed clean and they backed off.":r<.65?"They crumpled and had to be helped away.":r<1?"They went down hard and didn't get up for a while.":"They were knocked out cold.");
   const bk=Object.keys(martialMap()).sort((a,b)=>martialXp(b)-martialXp(a))[0];if(bk)martialMap()[bk]+=4}
  else if(ch(Math.max(.06,.55-l*.085))){const d=Math.max(1,Math.round(f.atk*Math.max(.35,1-l*.09)*(.7+Math.random()*.6)));
-  hits=d>=f.atk*1.15?3:d>=f.atk*.85?2:1;add("health",-Math.min(d,Math.max(0,c.st.health-5)));add("mood",f.lmood);addTrait("bravery",-1);t=`Your ${mv.name} missed and ${f.name} hit you ${["once","twice","three times"][hits-1]}.`;
+  hits=d>=f.atk*1.15?3:d>=f.atk*.85?2:1;add("health",-Math.min(d,Math.max(0,c.st.health-5)));add("mood",f.lmood);addTrait("bravery",-1);t=`Your ${mv.name} missed and ${F.foe||f.name} hit you ${["once","twice","three times"][hits-1]}.`;
   if(f.steal){const loss=Math.min(Math.round(c.money*f.steal),400);if(loss>0){c.money-=loss;t+=` You lost ${money(loss)}.`}}}
  else{draw=true;add("mood",-1);t=`Your ${mv.name} missed. Nobody landed much and it broke up.`}
+ if(c.prison&&F.key==="inmate"){const pr=c.prison;pr.respect=clamp((pr.respect??20)+(win?8:draw?0:-5));const m=pr.foe&&(pr.inmates||[]).find(x=>x.id===pr.foe);if(m)m.close=clamp(m.close-20);pr.foe=null}
  write(t);return{done:true,win,draw,hits,text:t}}

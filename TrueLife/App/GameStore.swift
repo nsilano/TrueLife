@@ -33,6 +33,10 @@ final class GameStore {
     /// Trip kind ("vacation", "cruise", "fantasy") while the trip-planning popup is open.
     var tripKind: String?
     var toast: String?
+    /// The crime popup (target + extras dropdowns) while it's open.
+    var crimeForm: CrimeForm?
+    /// The riot mini-game while it's running.
+    var riotOpen = false
     /// Hurt feedback: bumped each time you get hit; `hurtHits` is how many red pulses / haptic taps to play.
     var hurtTick = 0
     var hurtHits = 1
@@ -151,7 +155,7 @@ final class GameStore {
     }
     func choose(_ i: Int) {
         let before = game.s.log.last?.e.count ?? 0, beforeAge = game.s.log.count
-        let wasDrive = game.s.pending?.kind == "drive"
+        let wasDrive = game.s.pending?.kind == "drive", wasJustice = ["arrest", "lawyer", "plea", "trial"].contains(game.s.pending?.kind ?? "")
         let wasGrad = game.s.pending?.kind == "grad", gradC = game.s.pending?.id == "gradc"
         game.choose(i)
         if wasGrad {
@@ -161,13 +165,18 @@ final class GameStore {
         }
         if game.s.fight != nil { modal = nil; changed(); return }
         if wasDrive && i == 0 { modal = nil; run { game.runActivity("license") }; return }
+        // Moving straight on to the lawyer or plea prompt: no popup in between.
+        if wasJustice && game.verdict == nil && ["lawyer", "plea"].contains(game.s.pending?.kind ?? "") { modal = nil; changed(); return }
         // Show what happened as a result popup.
         if let y = game.s.log.last, game.s.log.count == beforeAge, y.e.count > before {
             let e = y.e[before...]
             modal = Modal(kicker: nil, title: "Result", body: e.map { $0.text }.joined(separator: "\n\n"), tone: "", bars: [], money: 0)
-            if let v = game.verdict { modal?.kicker = "Court"; modal?.title = v.0; modal?.tone = v.1 }
+            if let v = game.verdict {
+                modal?.kicker = "Justice"; modal?.title = v.0; modal?.tone = v.1
+                modal?.rows = game.verdictRows ?? []; modal?.art = game.verdictArt
+            }
         }
-        game.verdict = nil
+        game.verdict = nil; game.verdictRows = nil; game.verdictArt = nil
         changed()
     }
     /// Plays one fight round; when the fight ends, shows the result popup.
@@ -175,6 +184,23 @@ final class GameStore {
         let before = game.c
         if let end = f() { modal = game.fightModal(end, before: before); if end.hits > 0 { pendingHits = end.hits } }
         changed()
+    }
+    /// Opens the crime popup (or runs crimes that need no target).
+    func openCrime(_ id: String) {
+        if let f = game.crimeForm(id) { crimeForm = f; rev += 1 } else { run { game.crimeAct(id) } }
+    }
+    func commitCrime(_ target: Int, _ extras: [String: Int]) {
+        guard let f = crimeForm else { return }
+        crimeForm = nil
+        run { game.crimeCommit(f, target, extras) }
+    }
+    func startRiot() {
+        if let e = game.riotStart() { run { e }; return }
+        riotOpen = true; rev += 1
+    }
+    func endRiot(_ joined: Int, _ won: Bool) {
+        riotOpen = false
+        run { game.riotEnd(joined, won) }
     }
     func surprise() {
         guard let p = game.s.pending else { return }
@@ -211,7 +237,7 @@ extension GameStore {
     func hurtCheck() {
         let c = game.c, who = "\(c.first)|\(c.last)|\(game.s.gen ?? 1)", was = hpAt
         hpAt = (c.st.health, c.age, who)
-        let n = pendingHits; pendingHits = 0
+        let n = max(pendingHits, game.hits); pendingHits = 0; game.hits = 0
         guard c.alive, !needsSetup else { return }
         if n > 0 { hurt(n); return }
         if let w = was, w.who == who, w.age == c.age, c.st.health < w.h - 1 { hurt(w.h - c.st.health >= 15 ? 2 : 1) }

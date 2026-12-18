@@ -578,29 +578,54 @@ final class CoreTests: XCTestCase {
         XCTAssertFalse(g.notices.isEmpty, "yearly promotion should queue a prompt")
     }
 
-    func testArrestPromptsForLawyer() throws {
+    func testArrestThenLawyerThenPlea() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil, country: "United States")
         g.c.age = 30; g.c.money = 400_000; g.s.pending = nil
         g.startTrial("burglary", [4, 8], "You were arrested.")
-        let p = try XCTUnwrap(g.s.pending)
-        XCTAssertEqual(p.kind, "trial"); XCTAssertEqual(p.choices.count, 4); XCTAssertTrue(p.text.contains("a felony"))
-        let fees = try XCTUnwrap(p.fees); XCTAssertEqual(fees[0], 0); XCTAssertTrue(fees[1] < fees[2])
-        let yr = try XCTUnwrap(p.years)
-        // The better the lawyer, the lighter the outcome on average.
-        func avgYears(_ i: Int) -> Double {
-            var total = 0
-            for _ in 0..<400 { g.c.prison = nil; g.c.money = 400_000; g.c.job = nil; g.c.record = 1; g.resolveTrial(p, i); if let t = g.c.prison?.total { XCTAssertGreaterThanOrEqual(t, yr[0]); total += t } }
-            return Double(total) / 400
-        }
-        let a = avgYears(1), b = avgYears(2), c2 = avgYears(3)
-        XCTAssertGreaterThan(a, b); XCTAssertGreaterThan(b, c2)
-        g.c.money = 100; g.c.prison = nil
-        g.resolveTrial(p, 3)
-        XCTAssertGreaterThanOrEqual(g.c.money, 0, "can't be charged for a lawyer you can't afford")
+        let a = try XCTUnwrap(g.s.pending)
+        XCTAssertEqual(a.kind, "arrest"); XCTAssertEqual(a.choices.count, 4); XCTAssertEqual(a.meters?.first?.label, "Patience")
+        g.choose(0)
+        let l = try XCTUnwrap(g.s.pending)
+        XCTAssertEqual(l.kind, "lawyer"); XCTAssertEqual(l.choices.count, 3); XCTAssertTrue(l.text.contains("a felony"))
+        let k = try XCTUnwrap(g.s.courtCase); XCTAssertEqual(k.fees[0], 0); XCTAssertTrue(k.fees[1] < k.fees[2])
+        g.choose(2)
+        XCTAssertEqual(g.s.pending?.kind, "plea"); XCTAssertEqual(g.s.courtCase?.law, 2); XCTAssertLessThan(g.c.money, 400_000)
+        g.choose(0)
+        XCTAssertNil(g.s.pending); XCTAssertNil(g.s.courtCase); XCTAssertNotNil(g.verdict)
+        // Pleading guilty with a good lawyer: never more than the top of the range.
+        if let t = g.c.prison?.total { XCTAssertLessThanOrEqual(t, 12) }
         // Teens go to court too; murder at 16 is tried as an adult.
-        g.c.prison = nil; g.c.age = 15; g.startTrial("burglary", [1, 4], "x"); XCTAssertEqual(g.s.pending?.juv, true)
-        g.c.age = 16; g.startTrial("murder", [15, 40], "x"); XCTAssertEqual(g.s.pending?.juv, false)
+        g.c.prison = nil; g.s.pending = nil; g.c.age = 15; g.startTrial("burglary", [1, 4], "x"); XCTAssertEqual(g.s.courtCase?.juv, true)
+        g.s.pending = nil; g.c.age = 16; g.startTrial("murder", [15, 40], "x"); XCTAssertEqual(g.s.courtCase?.juv, false)
+        // Running and getting caught adds a charge.
+        var added = false
+        for _ in 0..<60 where !added { g.s.pending = nil; g.c.fugitive = false; g.c.age = 30; g.startTrial("burglary", [4, 8], "x"); g.choose(3); added = g.s.courtCase?.charges.contains("evading arrest") ?? false }
+        XCTAssertTrue(added)
+    }
+
+    func testCrimeFormsAndPrisonLife() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States")
+        g.c.age = 25; g.s.pending = nil
+        for id in ["pickpocket", "burglary", "shoplift", "cartheft", "bank", "murder"] {
+            let f = try XCTUnwrap(g.crimeForm(id), id); XCTAssertFalse(f.targets.isEmpty, id)
+            g.s.pending = nil; g.c.prison = nil; g.c.alive = true; g.c.fugitive = false
+            XCTAssertFalse(g.crimeCommit(f, 0, [:]).m.isEmpty, id)
+        }
+        XCTAssertEqual(g.crimeForm("bank")?.extra.map { $0.key }, ["weapon", "disguise", "getaway"])
+        g.s.pending = nil; g.s.courtCase = nil; g.c.alive = true; g.c.fugitive = false
+        g.sendToPrison(6, "burglary")
+        let pr = try XCTUnwrap(g.c.prison); XCTAssertNotNil(pr.name); XCTAssertNotNil(pr.sec)
+        XCTAssertEqual(g.inmates().count, 10)
+        XCTAssertTrue(g.prisonJob(0).ok); XCTAssertEqual(g.c.prison?.job, 0)
+        g.c.prison?.respect = 100; XCTAssertTrue(g.joinGang(0).ok); XCTAssertEqual(g.c.prison?.gang, 0)
+        XCTAssertTrue(g.inmateAct("i0", "talk").ok)
+        for k in ["cry", "meditate", "infirmary", "yard", "library"] { XCTAssertTrue(g.prisonAct(k).ok, k) }
+        XCTAssertNotNil(g.sentenceModal())
+        XCTAssertTrue(g.riotEnd(4, false).ok)
+        g.inmateAct("i1", "attack"); XCTAssertEqual(g.s.fight?.foe, g.inmates()[1].nick)
+        let end = try XCTUnwrap(g.fightMove("basic|Punch")); XCTAssertFalse(end.text.isEmpty); XCTAssertNil(g.c.prison?.foe)
     }
 
     func testPerformanceDrivesPromotionFiringAndDiscipline() throws {
@@ -877,7 +902,7 @@ final class CoreTests: XCTestCase {
         g.c.license = false; g.c.money = 50000; g.c.car = nil
         g.c.car = Car(id: "beater", name: "Beater", mood: 1, value: 3000, cond: 80)
         var arrested = false
-        for _ in 0..<80 { g.c.yr.uses = [:]; g.c.st.energy = 100; g.s.pending = nil; _ = g.driveCar(); if g.s.pending?.kind == "trial" { arrested = true; break } }
+        for _ in 0..<80 { g.c.yr.uses = [:]; g.c.st.energy = 100; g.s.pending = nil; _ = g.driveCar(); if g.s.pending?.kind == "arrest" { arrested = true; break } }
         XCTAssertTrue(arrested)
     }
     func testJobsFavorWhatYouStudied() throws {

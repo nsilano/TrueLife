@@ -90,7 +90,7 @@ struct Row: View {
             "tooth": "mouth.fill", "pill": "pills.fill", "cup": "cup.and.saucer.fill", "heartx": "heart.slash.fill", "vehicle": "sailboat.fill", "globe": "globe", "briefcase": "briefcase.fill", "x": "xmark.circle.fill",
             "people": "person.2.fill", "handshake": "hands.sparkles.fill", "wink": "face.smiling", "shades": "sunglasses.fill", "angry": "flame.fill", "clown": "theatermasks.fill",
             "devil": "flame", "clock": "clock.fill", "megaphone": "megaphone.fill", "wave": "hand.wave.fill", "flag": "flag.fill", "hourglass": "hourglass", "muscle": "dumbbell.fill",
-            "tire": "gearshape.2.fill", "trash": "trash.fill", "hammer": "hammer.fill", "suv": "car.side.fill", "wallet": "creditcard.fill", "id": "person.text.rectangle.fill"]
+            "tire": "gearshape.2.fill", "trash": "trash.fill", "hammer": "hammer.fill", "suv": "car.side.fill", "wallet": "creditcard.fill", "id": "person.text.rectangle.fill", "lock": "lock.fill"]
         return m[name] ?? "sparkle"
     }
 }

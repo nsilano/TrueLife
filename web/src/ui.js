@@ -97,7 +97,7 @@ function hurtFx(n){n=Math.max(1,Math.min(3,n|0));const o=$("hurt"),a=$("app");if
  for(const el of[o,a]){el.classList.remove("go","shake");void el.offsetWidth;el.style.setProperty("--n",n)}o.classList.add("go");a.classList.add("shake");
  clearTimeout(ui.hurtT);ui.hurtT=setTimeout(()=>{o.classList.remove("go");a.classList.remove("shake")},420*n+50);
  try{if(navigator.vibrate){const p=[];for(let i=0;i<n;i++)p.push(70,350);navigator.vibrate(p)}}catch(e){}}
-function hurtCheck(){const c=C(),h=c.st.health,was=ui.hpAt;ui.hpAt={h,age:c.age,id:c};
+function hurtCheck(){if(S.hits){ui.hits=S.hits;delete S.hits}const c=C(),h=c.st.health,was=ui.hpAt;ui.hpAt={h,age:c.age,id:c};
  const hits=ui.hits;ui.hits=0;if(!c.alive||ui.setup)return;
  if(hits){hurtFx(hits);return}
  if(was&&was.id===ui.hpAt.id&&was.age===c.age&&h<was.h-1)hurtFx(was.h-h>=15?2:1)}
@@ -147,7 +147,11 @@ function renderModal(){renderModal0();const m=$("mdl"),x=m&&m.querySelector(".pc
  const _a=act,label=act==="caleave"||act==="raceclose"?"Leave":"Never mind";x.remove();
  let o=m.querySelector(".opts");if(!o){o=document.createElement("div");o.className="opts";m.appendChild(o)}
  const b=document.createElement("button");b.className="opt nm";b.setAttribute("data-a",act);b.textContent=label;o.appendChild(b)}
+const JUST_ART={trial:"gavel",arrest:"handcuffs",lawyer:"gavel",plea:"gavel"};
 function renderModal0(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null,b=!m&&!p?ui.buy:null,pr=!m&&!p&&!b?ui.pro:null,ex=!m&&!p&&!b&&!pr?ui.exam:null,up=!m&&!p&&!b&&!pr&&!ex?ui.upg:null,ca=!m&&!p&&!b&&!pr&&!ex&&!up?ui.casino:null,ln=!m&&!p&&!b&&!pr&&!ex&&!up&&!ca?ui.loan:null,rc=!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln?ui.race:null;
+ if(ui.riot&&!m&&!p){if(!$("rboard")){$("mdl").className="mdl ev riot";$("mdl").innerHTML=riotHtml(ui.riot)}el.hidden=false;return}
+ if(ui.cf&&!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln&&!rc){const f=ui.cf;$("mdl").className="mdl ev ask buy crimef";
+  $("mdl").innerHTML=`<button class="pclose" data-a="cfclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Crime</span></div><div class="ttl"><span class="evi${ART[f.art]?" art":""}">${ART[f.art]?artImg(f.art):svg("mask2")}</span><h2 id="mdt">${esc(f.title)}</h2></div><p id="mdb">${esc(f.intro)}</p><div class="pform"><label>${esc(f.label)}</label>${dd("cft",f.T.map((t,i)=>[i,t.label]),0)}${f.extra.map(x=>`<label>${esc(x.label)}</label>${dd("cfx_"+x.key,x.opts.map((o,i)=>[i,o]),0)}`).join("")}</div><div class="opts"><button class="opt" data-a="cfgo">${esc(f.btn)}</button></div>`;el.hidden=false;return}
  if(ui.trip&&!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln&&!rc){const K=TRIPS[ui.trip.kind],o1=Object.entries(K.opts).map(([k,x])=>[k,x.name]),o2=Object.entries(K.tiers).map(([k,x])=>[k,x.name]);$("mdl").className="mdl ev ask buy";
   $("mdl").innerHTML=`<button class="pclose" data-a="tripclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Travel</span></div><div class="ttl"><span class="evi">${svg(K.icon)}</span><h2 id="mdt">${esc(K.title)}</h2></div><p id="mdb">Plan a ${esc(K.name.toLowerCase())} today!</p><div class="pform"><label>${esc(K.pick1)}</label>${dd("tp1",o1,o1[0][0])}<label>${esc(K.pick2)}</label>${dd("tp2",o2,o2.length>1?o2[1][0]:o2[0][0])}</div><p class="pnote" id="tpcost"></p><div class="opts"><button class="opt" data-a="tripgo">Book it</button></div>`;el.hidden=false;tripCostLine();return}
  if(ui.fin&&!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln&&!rc){const F=finSummary(),c=C(),r=(k,v)=>`<div class="fr"><b>${esc(k)}:</b> ${esc(v)}</div>`,sp=F.spouse;$("mdl").className="mdl ev ask buy fin";
@@ -192,7 +196,7 @@ function renderModal0(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==
  const meet=p.kind==="meet",band=meet?(p.type==="love"?"Love Interest":"New Friend"):(p.kind==="trial"?"Court":p.cat||"Life"),
   title=meet?(p.type==="love"?"Someone Caught Your Eye":"Meet Someone New"):(p.kind==="trial"?"Your Day in Court":p.title||"Something Happened");
  $("mdl").className="mdl ev "+(meet?(p.type==="love"?"love":"friend"):(p.tone||"ask"));
- $("mdl").innerHTML=`${p.who?`<div class="band" style="justify-content:space-between;margin-left:60px!important"><b style="color:#fff;font-weight:700;font-size:15px;padding-left:16px">${esc(p.who.name)}</b><span>${esc(p.who.rel)}</span></div>`:`<div class="band"><span>${esc(band)}</span></div>`}<div class="ttl"><span class="evi${p.kind==="trial"||meet&&p.type==="love"?" art":""}" data-icon="${esc(p.id||p.kind||"event")}">${p.kind==="trial"?artImg("gavel"):meet&&p.type==="love"?artImg("heart"):svg("spark")}</span><h2 id="mdt">${esc(title)}</h2></div><p id="mdb">${esc(p.text).replace(/\n/g,"<br>")}</p>${p.rows?`<div class="frs" style="text-align:center">${p.rows.map(r=>`<div class="fr"><b>${esc(r[0])}:</b> ${esc(r[1])}</div>`).join("")}</div>`:""}${meet?personCard(p.person):""}${p.choices.length>1?'<p class="wd">What will you do?</p>':""}<div class="opts">${p.choices.map(o=>`<button class="opt" data-a="choose" data-x="${o.i}"${o.ok?"":" disabled"}>${esc(o.text)}</button>`).join("")}</div>${p.kind==="event"?`<button class="dice" data-a="surprise">${svg("dice")}<span>Surprise me!</span></button>`:""}`}
+ $("mdl").innerHTML=`${p.who?`<div class="band" style="justify-content:space-between;margin-left:60px!important"><b style="color:#fff;font-weight:700;font-size:15px;padding-left:16px">${esc(p.who.name)}</b><span>${esc(p.who.rel)}</span></div>`:`<div class="band"><span>${esc(band)}</span></div>`}<div class="ttl"><span class="evi${JUST_ART[p.kind]||meet&&p.type==="love"?" art":""}" data-icon="${esc(p.id||p.kind||"event")}">${JUST_ART[p.kind]?artImg(JUST_ART[p.kind]):meet&&p.type==="love"?artImg("heart"):svg("spark")}</span><h2 id="mdt">${esc(title)}</h2></div><p id="mdb">${esc(p.text).replace(/\n/g,"<br>")}</p>${p.rows?`<div class="frs" style="text-align:center">${p.rows.map(r=>`<div class="fr"><b>${esc(r[0])}:</b> ${esc(r[1])}</div>`).join("")}</div>`:""}${p.meters?rbars(p.meters):""}${meet?personCard(p.person):""}${p.choices.length>1?'<p class="wd">What will you do?</p>':""}<div class="opts">${p.choices.map(o=>`<button class="opt" data-a="choose" data-x="${o.i}"${o.ok?"":" disabled"}>${esc(o.text)}</button>`).join("")}</div>${p.kind==="event"?`<button class="dice" data-a="surprise">${svg("dice")}<span>Surprise me!</span></button>`:""}`}
 
 // ----- Tenant move-out: a flat option list. Each row says what it does; one Confirm at the bottom. -----
 const nob=x=>String(x).replace(/\u200b/g,"\u2060");
@@ -347,12 +351,57 @@ function activityRow(it){const fav=S.fav.includes(it.key);
 if(it.lock>C().age)return li({a:"noop",off:true,key:it.key,icon:it.icon,title:it.t,sub:`Unlocks at age ${it.lock}`,end:"🔒"});
  if(it.pop)return li({a:it.pop,key:it.key,icon:it.icon,title:it.t,sub:it.s});
  return it.nav?li({a:"go",x:it.go,nav:true,key:it.key,icon:it.icon,title:it.t,sub:it.s}):li({a:"do",x:it.act,key:it.key,icon:it.icon,title:it.t,sub:it.s,tag:energyTag(it.e)})}
+// ----- Prison menu (the Activities tab while you're locked up) -----
+function prisonMenu(){const c=C(),pr=prisonOf(),A=PRISON_ACTS,row=(k,ic,art,tint)=>li({a:"prison",x:k,icon:ic,art,title:A[k].name,sub:A[k].sub,tint:tint||""});
+ let h=li({a:"psent",icon:"lock",art:"chain",title:"Sentence",sub:`Behavior · ${pr.left>=60?"life":pr.left+" year"+(pr.left===1?"":"s")+" left"}`,bar:pr.behave,nav:false})
+  +sec("Activities")+row("appeal","scale","contract")+row("bribe","coin","cash","y")+row("cry","moon")+row("escape","exit",null,"y")
+  +li({a:"go",x:"pgangs",nav:true,icon:"shield",title:"Gangs",sub:pr.gang!=null?PRISON_GANGS[pr.gang].n:"Join a gang"})
+  +row("infirmary","cross","hospital_bed")
+  +li({a:"go",x:"pletter",nav:true,icon:"pencil",art:"journal",title:"Letter",sub:"Write to someone"})
+  +li({a:"go",x:"pmind",nav:true,icon:"leaf",title:"Mind & Body",sub:"Pass the time productively"})
+  +li({a:"go",x:"pjobs",nav:true,icon:"wrench",title:"Prison Jobs",sub:pr.job!=null?`Working: ${PRISON_JOBS[pr.job].n}`:"Get a prison job"})
+  +li({a:"go",x:"pyard",nav:true,icon:"run",title:"Prison Yard",sub:"Respect",bar:pr.respect})
+  +li({a:"riot",icon:"bolt",title:"Riot",sub:"Start a riot",tint:"y"})+row("behave","leaf");
+ return{title:"Prison",html:h+anythingBlock()}}
+function sentenceModal(){const c=C(),pr=prisonOf();return{kicker:`${c.first} ${c.last}`,title:"Prison Sentence",body:"",art:"chain",tone:"",
+ rows:[["Sentence",pr.total>=60?"Life":`${pr.total} year${pr.total>1?"s":""}`],["Years left",pr.total>=60?"Life":String(pr.left)],["Prison",pr.name],["Security",SEC_WORD[pr.sec]],["Crimes",cap(pr.crime)]].concat(pr.gang!=null?[["Gang",PRISON_GANGS[pr.gang].n]]:[]),
+ meters:[["Behavior",pr.behave],["Respect",pr.respect]]}}
+function pmindScreen(){const A=PRISON_ACTS,row=(k,ic,art)=>li({a:"prison",x:k,icon:ic,art,title:A[k].name,sub:A[k].sub});
+ return{title:"Mind & Body",html:row("yard","run","dumbbell")+row("library","book","books")+row("meditate","leaf")+(C().ed.diploma?"":row("ged","doc","diploma"))}}
+function pjobsScreen(){const pr=prisonOf();
+ return{title:"Prison Jobs",html:PRISON_JOBS.map((J,i)=>li({a:"pjob",x:i,icon:"wrench",title:J.n,sub:pr.job===i?"Your job":`Pays ${money(px(J.pay))} a year`,end:pr.job===i?"✓":undefined})).join("")+(pr.job!=null?li({a:"pquit",icon:"x",title:"Quit your job",sub:PRISON_JOBS[pr.job].n,tint:"y"}):"")}}
+function pgangsScreen(){const pr=prisonOf();
+ return{title:"Gangs",html:card(null,`<div class="muted">Gangs protect their own, but the guards notice. Each gang wants a certain amount of respect before they'll take you.</div>`)
+  +PRISON_GANGS.map((G,i)=>li({a:"pgang",x:i,icon:"shield",title:G.n,sub:pr.gang===i?"Your gang":`Needs respect ${G.need}+`,end:pr.gang===i?"✓":undefined})).join("")+(pr.gang!=null?li({a:"pleave",icon:"x",title:"Leave your gang",sub:PRISON_GANGS[pr.gang].n,tint:"y"}):"")}}
+function pletterScreen(){const L=alive().filter(p=>p.rel!=="pet"&&!["boss","coworker","classmate","teacher","tenant"].includes(p.rel));
+ return{title:"Letter",html:L.length?L.map(p=>li({a:"pletter",x:p.id,icon:"pencil",title:`${p.first} ${p.last}`,sub:relLabel(p),bar:p.close})).join(""):card(null,`<div class="muted">There's nobody to write to.</div>`)}}
+function pyardScreen(){return{title:"Prison Yard",html:inmates().map(m=>li({a:"go",x:"inmate|"+m.id,nav:true,icon:"mask",title:m.nick,sub:"Relationship",bar:m.close})).join("")}}
+function inmateScreen(arg){const id=String(arg||"").split("|")[1]||arg,m=inmateOf(id);if(!m)return{title:"Prison Yard",html:""};
+ const tough=m.tough>=75?"Dangerous":m.tough>=45?"Tough":"Soft";
+ return{title:m.nick,html:card(null,il("Real name",m.first)+il("Age",String(m.age))+il("Reputation",tough)+il("Gang",m.gang!=null?PRISON_GANGS[m.gang].n:"None")+statRow("Relationship",m.close))
+  +[["talk","Talk","chat"],["compliment","Compliment","star"],["favor","Ask for a favor","gift"],["insult","Insult","x"],["attack","Attack","bolt"]].map(([k,t,ic])=>li({a:"inm",x:id+"|"+k,icon:ic,title:t,tint:k==="attack"||k==="insult"?"y":""})).join("")}}
+// Riot mini-game: steer through the cell block, pick up inmates to join you, avoid walls, guards and your own line.
+const RIOT_N=11,RIOT_GOAL=10;
+function riotNew(){const mid=Math.floor(RIOT_N/2),g={snake:[{x:mid,y:mid}],dir:null,next:null,guards:[],rec:null,n:0,over:false,won:false};riotSpawn(g,"rec");for(let i=0;i<3;i++)riotSpawn(g,"guard");return g}
+function riotFree(g){const L=[];for(let x=0;x<RIOT_N;x++)for(let y=0;y<RIOT_N;y++){if(g.snake.some(s=>s.x===x&&s.y===y)||g.guards.some(s=>s.x===x&&s.y===y)||(g.rec&&g.rec.x===x&&g.rec.y===y))continue;const h=g.snake[0];if(Math.abs(h.x-x)+Math.abs(h.y-y)<3)continue;L.push({x,y})}return L}
+function riotSpawn(g,k){const p=pick(riotFree(g));if(!p)return;if(k==="rec")g.rec=p;else g.guards.push(p)}
+function riotStep(g){if(g.over||!g.dir)return;if(g.next){const o={u:"d",d:"u",l:"r",r:"l"}[g.dir];if(g.next!==o||g.snake.length===1)g.dir=g.next;g.next=null}
+ const h=g.snake[0],d={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]}[g.dir],nh={x:h.x+d[0],y:h.y+d[1]};
+ const grow=g.rec&&nh.x===g.rec.x&&nh.y===g.rec.y,body=grow?g.snake:g.snake.slice(0,-1);
+ if(nh.x<0||nh.y<0||nh.x>=RIOT_N||nh.y>=RIOT_N||g.guards.some(s=>s.x===nh.x&&s.y===nh.y)||body.some(s=>s.x===nh.x&&s.y===nh.y)){g.over=true;return}
+ g.snake.unshift(nh);if(grow){g.n++;g.rec=null;if(g.n>=RIOT_GOAL){g.over=true;g.won=true;return}riotSpawn(g,"rec");if(g.n%3===0)riotSpawn(g,"guard")}else g.snake.pop()}
+function riotBoard(g){let s="";for(let y=0;y<RIOT_N;y++)for(let x=0;x<RIOT_N;x++){const i=g.snake.findIndex(p=>p.x===x&&p.y===y);
+  s+=`<i class="${i===0?"me":i>0?"mob":g.guards.some(p=>p.x===x&&p.y===y)?"grd":g.rec&&g.rec.x===x&&g.rec.y===y?"rec":""}"></i>`}return s}
+function riotHtml(g){return`<div class="band"><span>Prison</span></div><div class="ttl"><span class="evi">${svg("bolt")}</span><h2 id="mdt">Prison Riot</h2></div><p id="mdb">Round up ${RIOT_GOAL} inmates. Don't hit the walls, the guards (blue) or your own crowd. Swipe or use the arrows.</p>
+ <p class="rcount" id="rcount">Inmates recruited: ${g.n}/${RIOT_GOAL}</p><div class="rboard" id="rboard">${riotBoard(g)}</div>
+ <div class="rpad"><button data-a="rdir" data-x="l" aria-label="Left">◀</button><button data-a="rdir" data-x="u" aria-label="Up">▲</button><button data-a="rdir" data-x="d" aria-label="Down">▼</button><button data-a="rdir" data-x="r" aria-label="Right">▶</button></div>`}
+function riotTick(){const g=ui.riot;if(!g)return;riotStep(g);const b=$("rboard"),n=$("rcount");if(b)b.innerHTML=riotBoard(g);if(n)n.textContent=`Inmates recruited: ${g.n}/${RIOT_GOAL}`;
+ if(g.over){clearInterval(ui.riotT);ui.riotT=null;setTimeout(()=>{ui.riot=null;out(act(10,()=>riotEnd(g.n,g.won)))},450)}}
+function riotDir(d){const g=ui.riot;if(!g||g.over)return;if(!g.dir){g.dir=d;ui.riotT=setInterval(riotTick,240)}else g.next=d}
 function activitiesScreen(){const c=C();
  const right=c.prison?"":`<button class="edit" data-a="favedit">${ui.favEdit?"Done":"Edit"}</button>`;
  let h="";
- if(c.prison){h+=card("Prison",il("Serving",c.prison.crime)+il("Years left",String(c.prison.left))+statRow("Behavior",c.prison.behave))
-  +Object.entries(PRISON_ACTS).map(([k,P])=>li({a:"prison",x:k,icon:{yard:"run",library:"book",behave:"leaf",ged:"doc",fight:"bolt",escape:"exit"}[k],title:P.name,tag:energyTag(k==="behave"?0:10),tint:k==="fight"||k==="escape"?"y":""})).join("");
-  return{title:"Activities",html:h+anythingBlock()}}
+ if(c.prison)return prisonMenu();
  const items=activityItems(),byKey=Object.fromEntries(items.map(i=>[i.key,i]));
  const favs=S.fav.map(k=>byKey[k]).filter(Boolean);
  if(favs.length)h+=sec("Favorites")+favs.map(activityRow).join("");
@@ -387,7 +436,7 @@ function lifestyleScreen(){const c=C(),h=c.habits;
 function crimeScreen(){const c=C();let s="";
  if(c.fugitive)s+=li({a:"surrender",icon:"lock",title:"Turn Yourself In",sub:"Stop running. You'll serve a shorter sentence.",tint:"y"});
 
- s+=CRIMES.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(K=>{const young=c.age<K.minAge,nojob=K.needJob&&!c.job;return li({a:"crime",x:K.id,art:CRIME_ART[K.id],icon:"mask2",title:K.name,sub:young?`Age ${K.minAge}+`:nojob?"You need a job":K.needJob?"Steal from your employer":K.take[1]?`Take ${money(K.take[0])}–${money(K.take[1])}`+(K.years[1]?` · up to ${K.years[1]} yrs`:" · fines"):K.years[1]?`Up to ${K.years[1]} yrs`:"Harmless fun, mostly",tag:energyTag(K.years[1]>=4?20:10),tint:"y",off:young||nojob})}).join("");
+ s+=CRIMES.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(K=>{const young=c.age<K.minAge,nojob=K.needJob&&!c.job;return li({a:"crime",x:K.id,art:CRIME_ART[K.id],icon:"mask2",title:K.name,sub:young?`Age ${K.minAge}+`:nojob?"You need a job":K.needJob?"Steal from your employer":K.id==="murder"?`Pick who · up to life`:hasTargets(K.id)?"Pick a target"+(K.years[1]?` · up to ${K.years[1]} yrs`:" · fines"):K.take[1]?`Take ${money(K.take[0])}–${money(K.take[1])}`+(K.years[1]?` · up to ${K.years[1]} yrs`:" · fines"):K.years[1]?`Up to ${K.years[1]} yrs`:"Harmless fun, mostly",tag:energyTag(K.years[1]>=4?20:10),tint:"y",off:young||nojob})}).join("");
  return{title:"Crime",html:s}}
 function relocateScreen(){const c=C();
  return{title:"Relocate",html:c.age<18?card(null,`<div class="muted">You can't move on your own yet.</div>`):card(null,`<div class="muted">Moving costs about ${money(px(3000))}. Friends back home will drift.</div>`+chips(CITIES.filter(x=>x!==c.city).map(x=>[x,x]),"city"))}}
@@ -420,7 +469,7 @@ function personScreen(id){const p=person(id),c=C();
 
 const SCREENS={schoolinfo:schoolInfoScreen,me:meScreen,work:workScreen,assets:assetsScreen,people:peopleScreen,activities:activitiesScreen,
  jobs:jobsScreen,sector:sectorScreen,education:educationScreen,program:programScreen,finances:financesScreen,investments:investmentsScreen,properties:propertiesScreen,
- vehicle:vehicleScreen,buycar:buycarScreen,belongings:belongingsScreen,licenses:licensesScreen,group:groupScreen,lifestyle:lifestyleScreen,crime:crimeScreen,relocate:relocateScreen,
+ vehicle:vehicleScreen,buycar:buycarScreen,belongings:belongingsScreen,licenses:licensesScreen,group:groupScreen,lifestyle:lifestyleScreen,crime:crimeScreen,pmind:pmindScreen,pjobs:pjobsScreen,pgangs:pgangsScreen,pletter:pletterScreen,pyard:pyardScreen,inmate:inmateScreen,relocate:relocateScreen,
  anything:anythingScreen,person:personScreen,petshop:petShopScreen};
 
 // ----- Cover (setup & death) -----
@@ -621,7 +670,7 @@ const H={
  surprise:()=>{const p=S.pending;if(!p)return;const ok=p.choices.filter(x=>x.ok);if(ok.length)H.choose(String(ok[Math.floor(Math.random()*ok.length)].i))},
  choose:x=>{if(S.pending&&S.pending.kind==="grad"){const to=(S.pending.id==="gradc"?["education","jobs",null]:["education","jobs","military",null])[+x];choose(+x);ui.modal=null;save();renderMain();if(to)push(to);return}
   const dr=S.pending&&S.pending.kind==="drive"&&+x===0;if(dr){S.pending=null;ui.modal=null;save();out(runAct("license"));return}const b=clone(C()),n=logCount();choose(+x);const t=newLogText(n);
-  if(t&&C().alive){const m=outcomeModal({m:t},b,"Age "+C().age);if(m.title==="Age "+C().age)m.title="Moving on";if(S.verdict){m.kicker="Court";m.title=S.verdict.title;m.tone=S.verdict.tone}ui.modal=m}S.verdict=null;
+  if(t&&C().alive){const m=outcomeModal({m:t},b,"Age "+C().age);if(m.title==="Age "+C().age)m.title="Moving on";if(S.verdict){m.kicker="Justice";m.title=S.verdict.title;m.tone=S.verdict.tone;if(S.verdict.rows)m.rows=S.verdict.rows;m.art=S.verdict.art}if(S.verdict||!S.pending||!["lawyer","plea"].includes(S.pending.kind))ui.modal=m}S.verdict=null;
   save();renderMain()},
  tab:x=>{ui.stack=[{id:x}];ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain();$("pgbody").scrollTop=0},
  go:x=>{const[id,arg]=split(x);push(id,arg||undefined)},
@@ -642,7 +691,16 @@ const H={
  rent:x=>out(moneyAct(rentHome,x)),buy:x=>{const[k,m]=x.split("|");out(moneyAct(buyHome,k,m==="c"))},movehome:()=>out(moneyAct(moveHome)),
  car:x=>out(moneyAct(buyCar,x)),sellcar:()=>out(moneyAct(sellCar)),repair:()=>out(moneyAct(repairCar)),sellitem:x=>out(moneyAct(sellItem,x)),
  invest:x=>out(moneyAct(invest,x)),withdraw:()=>out(moneyAct(withdraw)),payloan:x=>out(moneyAct(payLoan,x)),city:x=>out(moneyAct(moveCity,x)),
- crime:x=>out(crimeAct(x)),surrender:()=>out(moneyAct(surrender)),prison:x=>out(prisonAct(x)),
+ crime:x=>{const K=CRIMES.find(k=>k.id===x);if(K&&C().age<K.minAge)return out(R("You're too young for that.",false));
+  if(hasTargets(x)){ui.cf=crimeForm(x);ui.out=null;ui.modal=null;return renderMain()}out(crimeAct(x))},
+ cfclose:()=>{ui.cf=null;renderMain()},
+ psent:()=>{if(!C().prison)return;ui.modal=sentenceModal();renderMain()},
+ pjob:x=>out(act(0,()=>prisonJob(x))),pquit:()=>out(act(0,quitPrisonJob)),pgang:x=>out(act(0,()=>joinGang(x))),pleave:()=>out(act(0,leaveGang)),
+ pletter:x=>out(act(0,()=>prisonLetter(x))),
+ inm:x=>{const[id,k]=x.split("|");const r=act(k==="attack"?0:5,()=>inmateAct(id,k));if(r.ok&&k==="attack"){ui.stack=[];ui.fmv=null}out(r)},
+ riot:()=>{const r=riotStart();if(!r.ok)return out(r);ui.riot=riotNew();ui.out=null;renderMain()},
+ rdir:x=>riotDir(x),
+ cfgo:()=>{const f=ui.cf;if(!f)return;const ti=+$("cft").value,ex={};for(const x of f.extra)ex[x.key]=+$("cfx_"+x.key).value;ui.cf=null;out(crimeCommit(f,ti,ex))},
  anything:()=>{doAnything()},
  studyHard:()=>out(studyHard()),skip:()=>out(skipClass()),enroll:x=>{const[k,m]=split(x);out(enrollProgram(k,m))},exam:()=>out(exam()),
  harder:()=>out(workHarder()),promo:()=>out(promo()),retire:()=>out(retire()),apply:x=>out(applyJob(x)),
@@ -690,6 +748,7 @@ document.addEventListener("input",ev=>{const t=ev.target;if(t.id==="pf1"&&t.type
 document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="emc"&&ui.emi){ui.emi.country=t.value;ui.emi.kind="perm";renderMain();return}if(t.id==="emk"&&ui.emi){ui.emi.kind=t.value;renderMain();return}if(t.id==="fmv"){ui.fmv=t.value;return}if(ui.ls&&/^ls(feat|loc|pet|dep)$/.test(t.id)){ui.ls[t.id.slice(2)]=t.value;lsNote();return}if((t.id==="tp1"||t.id==="tp2")&&ui.trip){tripCostLine();return}if(t.id==="rhorse"&&ui.race){ui.race.pick=+t.value;return}if(t.id==="lnamt"&&ui.loan){ui.loan.amt=+t.value;renderMain()}else if(t.id==="lnterm"&&ui.loan){ui.loan.yrs=+t.value;renderMain()}else if(t.id==="cty"){readForm();ui.form.country=t.value;ui.form.city=pick(COUNTRIES[t.value]);if(ui.form.auto){ui.form.first=fname(ui.form.gender,t.value);ui.form.last=lname(t.value)}renderMain()}else if(t.id==="cit")ui.form.city=t.value;else if(t.id==="gen"){readForm();ui.form.gender=t.value;if(ui.form.auto)ui.form.first=fname(t.value,ui.form.country);renderMain()}else if(t.id==="wlt")ui.form.wealth=t.value;else if(t.id==="fn"||t.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("input",ev=>{if(ev.target.id==="anyin")ui.draft=ev.target.value;else if(ev.target.id==="fn"||ev.target.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("keydown",ev=>{
+ if(ui.riot){const d={ArrowUp:"u",ArrowDown:"d",ArrowLeft:"l",ArrowRight:"r",w:"u",s:"d",a:"l",d:"r"}[ev.key];if(d){ev.preventDefault();riotDir(d);return}}
  if(ev.key==="Escape"){if(ui.loan&&!ui.modal){ui.loan=null;renderMain()}else if(ui.casino&&ui.casino.phase!=="play"&&ui.casino.phase!=="pick"&&!ui.modal){H.caleave()}else if((ui.buy||ui.pro||ui.exam||ui.upg)&&!ui.modal){ui.buy=null;ui.pro=null;ui.exam=null;ui.upg=null;renderMain()}else if(ui.modal)H.okmodal();else if(ui.stack.length)H.back()}
  if((ev.key===" "||ev.key==="Enter")&&ev.target===document.body&&!ui.stack.length&&!ui.modal&&!S.pending&&!ui.setup&&!ui.busy&&C().alive){ev.preventDefault();H.age()}
  if(ev.key==="Enter"&&ev.target.tagName==="INPUT")H.born();
@@ -712,3 +771,9 @@ try{
 }catch(err){const d=document.createElement("div");d.className="err";d.textContent="Something went wrong: "+err.message;$("app").appendChild(d);console.error(err)}
 (async()=>{try{const cl=window.claude;const s=cl&&cl.use?await cl.use("sample"):null;ui.sample=s||null}catch(e){ui.sample=null}
  if(ui.sample===null&&top()&&top().id==="anything")ui.stack.pop();renderMain()})();
+
+// Riot swipes
+let riotTouch=null;
+document.addEventListener("touchstart",ev=>{if(!ui.riot)return;const t=ev.touches[0];riotTouch={x:t.clientX,y:t.clientY}},{passive:true});
+document.addEventListener("touchmove",ev=>{if(ui.riot&&ev.target.closest&&ev.target.closest(".rboard"))ev.preventDefault()},{passive:false});
+document.addEventListener("touchend",ev=>{if(!ui.riot||!riotTouch)return;const t=ev.changedTouches[0],dx=t.clientX-riotTouch.x,dy=t.clientY-riotTouch.y;riotTouch=null;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;riotDir(Math.abs(dx)>Math.abs(dy)?(dx>0?"r":"l"):(dy>0?"d":"u"))});

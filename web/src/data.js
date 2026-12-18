@@ -244,3 +244,47 @@ const COUNTRY_INFO={"United States":{"sym":"$","fx":1,"inc":1,"col":1,"tax":[[12
 
 // Countries known for universities: they offer student visas. Work visas go to any country with a decent wage level (inc >= 0.5).
 for(const k of["United States","United Kingdom","Canada","Australia","Germany","Netherlands","Japan","South Korea","Singapore","Sweden","France","New Zealand","Ireland","China","Norway"])COUNTRY_INFO[k].uni=1;
+
+// Crime targets: most crimes ask who or what you go after. take is what they're carrying or keep at home (what their job pays for);
+// c adds to the chance of getting caught (security), fight is the chance they catch you and fight back; rich ones only show up now and then.
+const CRIME_VICTIMS={
+ pickpocket:[{n:"a tourist",take:[50,600]},{n:"a businessman on his phone",take:[100,1200]},{n:"a junkie",take:[0,20]},{n:"an old lady at the bus stop",take:[10,150]},{n:"a drunk at the bar",take:[20,300]},{n:"a street musician",take:[5,60]},{n:"a college student",take:[10,120]},{n:"a bodybuilder",take:[20,300],fight:.45},{n:"a rich socialite",take:[800,6000],c:.1,rich:1}],
+ burglary:[{n:"a pastor's house",take:[200,2500]},{n:"a car thief's place",take:[500,6000],fight:.25},{n:"a bodybuilder's apartment",take:[300,3000],fight:.45},{n:"a retired teacher's house",take:[300,3000]},{n:"a nurse's apartment",take:[300,2500]},{n:"a junkie's flat",take:[0,60]},{n:"a drug dealer's stash house",take:[2000,25000],c:.05,fight:.5},{n:"a college dorm",take:[50,600]},{n:"a dentist's house",take:[2000,12000],c:.03},{n:"a lawyer's townhouse",take:[3000,15000],c:.05},{n:"a tech CEO's mansion",take:[20000,120000],c:.15,rich:1},{n:"a famous singer's mansion",take:[30000,200000],c:.2,rich:1},{n:"a lottery winner's house",take:[10000,80000],c:.08,rich:1}],
+ scam:[{n:"retirees over the phone",take:[1000,12000]},{n:"online shoppers",take:[500,8000]},{n:"a small business",take:[3000,25000]},{n:"lonely hearts on a dating app",take:[2000,20000]},{n:"a crypto group chat",take:[1000,30000]},{n:"wealthy investors",take:[20000,150000],c:.12,rich:1}],
+ bank:[{n:"a small-town credit union",fmt:"% Credit Union",take:[8000,60000],c:-.1},{n:"a downtown bank branch",fmt:"% Bank, downtown branch",take:[20000,300000]},{n:"an armored truck",fmt:"A % Bank armored truck",take:[50000,500000],c:.08,fight:.3},{n:"the central bank vault",fmt:"The % Federal Vault",take:[200000,2000000],c:.2,rich:1}],
+ porch:[{n:"an apartment complex",take:[20,300]},{n:"a suburban street",take:[30,500]},{n:"a college campus",take:[10,200]},{n:"a busy downtown block",take:[20,400],c:.05},{n:"a gated community",take:[200,2500],c:.1,rich:1}],
+ mischief:[{n:"your neighbor's house",take:[0,0]},{n:"your school",take:[0,0]},{n:"the mayor's car",take:[0,0],c:.08},{n:"the police station",take:[0,0],c:.15},{n:"a rival's locker",take:[0,0]},{n:"the town water tower",take:[0,0],c:.05}],
+ hack:[{n:"a stranger's online account",take:[500,8000]},{n:"a small business",take:[2000,30000]},{n:"an online store",take:[5000,60000],c:.04},{n:"a celebrity's cloud account",take:[5000,90000],c:.1},{n:"a crypto exchange",take:[20000,300000],c:.12,rich:1}],
+ hitman:[{n:"a cheating husband",take:[15000,40000]},{n:"a crooked accountant",take:[30000,80000]},{n:"a loan shark",take:[40000,120000],fight:.3},{n:"a rival gang boss",take:[80000,250000],c:.1,fight:.4},{n:"a corrupt politician",take:[150000,500000],c:.2,rich:1}]};
+const CRIME_VERB={shoplift:"swipe %",pickpocket:"pick the pocket of %",burglary:"break into %",cartheft:"steal %",scam:"scam %",bank:"rob %",porch:"steal packages in %",mischief:"vandalize %",hack:"hack %",hitman:"take out %"};
+// Strangers you can pick as a murder victim, with what they might be carrying.
+const STRANGERS=[{n:"a drug dealer",take:[500,5000],fight:.4},{n:"a homeless man",take:[0,10]},{n:"a businesswoman",take:[50,800]},{n:"a mail carrier",take:[10,100]},{n:"a gang member",take:[100,2000],fight:.45},{n:"a jogger in the park",take:[0,40]},{n:"a cab driver",take:[50,400]},{n:"a loud neighbor",take:[0,100]},{n:"a pawn shop owner",take:[300,3000],fight:.2},{n:"a wealthy banker",take:[500,10000],rich:1}];
+// Crime popups: an intro line, a label for the target dropdown, the button, and any extra dropdowns.
+const CRIME_FORMS={
+ shoplift:{intro:"You wander the aisles with an empty bag and a racing heart.",label:"Pick what to take:",btn:"Swipe it"},
+ pickpocket:{intro:"The crowd is thick today. Easy to get close to someone.",label:"Pick your mark:",btn:"Lift their wallet"},
+ burglary:{intro:"You've been watching a few houses. Nobody's home tonight.",label:"Pick a place:",btn:"Break in"},
+ cartheft:{intro:"A few cars are parked on a dark street with nobody around.",label:"Pick a car:",btn:"Steal it"},
+ scam:{intro:"You've got a script, a burner phone and no conscience.",label:"Pick your marks:",btn:"Run the scam"},
+ bank:{intro:"You've been studying the guards' shifts for weeks.",label:"Pick a target:",btn:"Rob it",extra:[["weapon","Pick a weapon:"],["disguise","Pick a disguise:"],["getaway","Pick a getaway:"]]},
+ porch:{intro:"Delivery trucks have been everywhere today.",label:"Pick a neighborhood:",btn:"Grab the packages"},
+ mischief:{intro:"You're bored and feeling a little wicked.",label:"Pick a target:",btn:"Do it"},
+ hack:{intro:"Your laptop hums. Somewhere out there is a weak password.",label:"Pick a target:",btn:"Hack in"},
+ hitman:{intro:"A few contracts came in through a friend of a friend.",label:"Pick a contract:",btn:"Take the job",extra:[["method","Pick a method:"]]},
+ murder:{intro:"Something dark has taken hold of you.",label:"Pick who:",btn:"Go through with it",extra:[["method","Pick a method:"]]}};
+// c changes the chance of getting caught; m changes the take; kill is how likely the method actually kills (murder only).
+const CRIME_OPTS={
+ weapon:[{n:"Just a threatening note",c:.06,m:.6},{n:"A toy pistol",c:.02,m:.85},{n:"A kitchen knife",c:0,m:.9},{n:"A crowbar",c:0,m:1},{n:"A handgun",c:-.03,m:1.2},{n:"A shotgun",c:-.05,m:1.4}],
+ disguise:[{n:"No disguise",c:.15},{n:"Hoodie and sunglasses",c:.05},{n:"A fake beard",c:.06},{n:"A ski mask",c:0},{n:"A rubber gorilla mask",c:-.02},{n:"A fake police uniform",c:-.04}],
+ getaway:[{n:"On foot",c:.12},{n:"A bicycle",c:.08},{n:"A city bus",c:.15},{n:"A scooter",c:.05},{n:"A stolen car",c:-.05},{n:"A motorcycle",c:-.08}],
+ method:[{n:"Stab them",t:"stabbed %",c:0,kill:.85},{n:"Poison their drink",t:"poisoned %",c:-.06,kill:.7},{n:"Strangle them",t:"strangled %",c:.02,kill:.75},{n:"Push them down the stairs",t:"pushed % down the stairs",c:-.04,kill:.55},{n:"Run them over",t:"ran % over",c:.06,kill:.8},{n:"Fake a hiking accident",t:"staged a hiking accident for %",c:-.1,kill:.5},{n:"Drown them",t:"drowned %",c:.03,kill:.7},{n:"Shoot them",t:"shot %",c:.04,kill:.9}]};
+const SHOP_ITEMS=[{n:"Chewing gum",p:2},{n:"A candy bar",p:3},{n:"Lip balm",p:5},{n:"A paperback novel",p:15},{n:"A graphic T-shirt",p:20},{n:"A video game",p:60},{n:"Wireless earbuds",p:90},{n:"A pair of sneakers",p:120},{n:"A cast-iron skillet",p:80},{n:"Anti-wrinkle cream",p:45},{n:"A toy race car",p:25},{n:"Perfume",p:110},{n:"A bottle of whiskey",p:55},{n:"A designer handbag",p:1800,c:.12,rich:1},{n:"A gold watch",p:4500,c:.15,rich:1},{n:"A laptop",p:1200,c:.1,rich:1},{n:"A smartphone",p:900,c:.08}];
+const BANK_NAMES=["Pinecrest","Harborview","Copperline","Meridian","Silverbrook","Oakhaven","Redstone","Bluewater","Granite Peak","Lakeshore","Northgate","Summit Ridge"];
+// Justice: law firms you can hire, and the prisons you get sent to (all names are made up).
+const LAW_FIRMS=["Hale & Whitmore","Brandt & Okafor","Delacroix Legal","Pemberton & Rusk","Castellano & Price","Abernathy & Stone","Vance & Moreau","Kincaid Law Group","Thornbury & Lowe","Sato & Mendel","Ruiz & Halvorsen","Fairbanks & Quill"];
+const PRISON_PLACES=["Blackwater","Iron Ridge","Cold Creek","Granite Falls","Red Hollow","Stonegate","Ashford","Gallows Hill","Pine Barrens","Raven Point","Dry Gulch","Saltmarsh"];
+const PRISON_KINDS={juvenile:"Youth Detention Center",minimum:"Minimum Security Camp",medium:"Correctional Facility",maximum:"Maximum Security Penitentiary"};
+// Prison life: inmates in the yard, gangs, and jobs. pay is per year (tiny), behave is the yearly behavior change.
+const INMATE_NICKS=["Knuckles","Doc","Slim","Bishop","Moose","Tank","Whisper","Lefty","Gravy","Domino","Spider","Biscuit","Preacher","Ziggy","Hammer","Patches","Smokey","Junior","Rooster","Mumbles","Cornbread","Ghost","Duchess","Pockets"];
+const PRISON_GANGS=[{n:"The Iron Saints",need:30,tough:.6},{n:"The Southside Vipers",need:45,tough:.75},{n:"The Quiet Ones",need:60,tough:.9}];
+const PRISON_JOBS=[{n:"Laundry",pay:300,behave:6},{n:"Kitchen",pay:400,behave:5},{n:"Library cart",pay:250,behave:8},{n:"License plate shop",pay:500,behave:4},{n:"Groundskeeping",pay:350,behave:6}];

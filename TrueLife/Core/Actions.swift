@@ -488,14 +488,21 @@ extension Game {
     }
 
     // MARK: Crime & justice
-    func crime(_ id: String) -> Result {
+    func crime(_ id: String, _ v: CrimeTarget? = nil, _ o: CrimeMods = CrimeMods()) -> Result {
         guard let K = T("CRIMES").array.first(where: { $0["id"].string == id }) else { return NO("Pick a crime.") }
         if c.age < K["minAge"].int { return NO("You're too young for that.") }
         if K["needJob"].bool && c.job == nil { return NO("You need a job to steal from.") }
         let yrs = K["years"].ints, take = K["take"].ints
-        var pc = K["catch"].double - Double(c.st.smarts - 50) / (K["smartsHelps"].bool ? 250 : 500) + 0.04 * Double(c.record) - Double(c.fit - 50) / 800
+        var pc = K["catch"].double + (v?.c ?? 0) + o.c - Double(c.st.smarts - 50) / (K["smartsHelps"].bool ? 250 : 500) + 0.04 * Double(c.record) - Double(c.fit - 50) / 800
         pc = min(0.85, max(0.08, pc))
-        let verb = pickS(K["verbs"].strings); add("karma", -6)
+        let tpl = T("CRIME_VERB")[id].stringOpt
+        let verb = v != nil && tpl != nil ? tpl!.replacingOccurrences(of: "%", with: v!.n) : pickS(K["verbs"].strings); add("karma", -6)
+        if let v, v.fight > 0, ch(v.fight * max(0.3, 1 - Double(martialBest()) * 0.1)) {
+            let who = v.n.replacingOccurrences(of: "'s .*$", with: "", options: .regularExpression).replacingOccurrences(of: "^(a|an|the) ", with: "the ", options: .regularExpression)
+            let n = ri(1, 3), d = ri(6, 9) * n
+            add("health", -min(d, max(0, c.st.health - 5))); add("mood", -ri(4, 9)); addTrait("bravery", -1); hits = n
+            return R("You tried to \(verb), but \(who) caught you and hit you \(["once", "twice", "three times"][n - 1]). You got away with nothing.")
+        }
         if ch(pc) {
             c.caught += 1; add("mood", -ri(5, 10)); add("stress", 15)
             if c.age < 13 { parents.forEach { closer($0.id, -12) }; return R("You tried to \(verb) and got caught. Your parents had to come get you.") }
@@ -508,8 +515,11 @@ extension Game {
         }
         if K["guilt"].int > 0 { add("karma", -K["guilt"].int); add("mood", -ri(10, 20)); add("stress", 20) }
         if K["needJob"].bool, let j = c.job { let t2 = ri(jsRound(Double(j.salary) * 0.08), jsRound(Double(j.salary) * 0.6)); c.money += t2; add("mood", ri(0, 3)); return R("You managed to \(verb) and got away with \(Fmt.money(t2)).") }
-        if take[1] == 0 { add("mood", ri(1, 4)); return R(K["guilt"].int > 0 ? "You managed to \(verb). Nobody has connected it to you. Yet." : "You managed to \(verb) and got away with it.") }
-        let t = ri(take[0], take[1]); c.money += t; add("mood", ri(0, 3))
+        if v == nil && take[1] == 0 { add("mood", ri(1, 4)); return R(K["guilt"].int > 0 ? "You managed to \(verb). Nobody has connected it to you. Yet." : "You managed to \(verb) and got away with it.") }
+        let tk = v?.take ?? take
+        if tk[1] == 0 { add("mood", ri(1, 4)); return R("You managed to \(verb) and got away with it.") }
+        let t = jsRound(Double(ri(tk[0], tk[1])) * o.m); c.money += t; add("mood", ri(0, 3))
+        if t <= 0 { return R("You managed to \(verb), but there was nothing worth taking.") }
         return R("You managed to \(verb) and got away with \(Fmt.money(t)).")
     }
     /// Every arrest from age 13 goes to court. You choose: plead guilty for a sure, lighter deal, or fight it with a public defender, a cheap lawyer or an expensive one.
@@ -527,29 +537,12 @@ extension Game {
     var repeatMult: Double { 1 + min(1, 0.15 * Double(max(0, c.record - 1))) }
     func sentenceAt(_ years: [Int], _ pos: Double) -> Int {
         let lo = years[0], hi = years[1]
-        if hi >= 40 && pos >= 0.9 { return 60 }
+        if hi >= 40 && pos >= 0.95 { return 60 }
         let base = Double(lo) + Double(hi - lo) * pos
         return max(lo, jsRound(min(Double(hi) * 1.5, base * repeatMult)))
     }
     static func yrs(_ y: Int) -> String { y >= 60 ? "life in prison" : "\(y) year\(y == 1 ? "" : "s")" }
-    func startTrial(_ crimeName: String, _ years0: [Int], _ text: String) {
-        logCrime(crimeName)
-        var years = years0.map { $0 > 0 ? max(1, jsRound(Double($0) * ci["pun"].double)) : 0 }
-        var juv = c.age < 18, adult = ""
-        if juv && years[1] >= 12 && c.age >= 16 { juv = false; adult = " Because of how serious it is, you'll be tried as an adult." }
-        if juv { years = years[1] <= 0 ? [0, 0] : [0, min(3, Int((Double(years[1]) / 3).rounded(.up)))] }
-        let f = lawyerFees(years, juv: juv), sev = Game.crimeSeverity(years), fine = years[1] <= 0, fr = fineRange, parentsPay = juv && !parents.isEmpty
-        let face = fine ? "a fine of up to \(Fmt.money(fr.1))" : juv ? "up to \(Game.yrs(years[1])) in juvenile detention" : years[1] >= 40 ? "\(years[0]) years to life in prison" : "\(Game.yrs(years[0])) to \(Game.yrs(years[1])) in prison"
-        let plea = fine ? jsRound(Double(fr.0) + Double(fr.1 - fr.0) * 0.3) : juv ? 0 : sentenceAt(years, 0.3)
-        let pleaT = fine ? "fine of \(Fmt.money(plea))" : (juv || plea <= 0) ? "probation" : Game.yrs(plea)
-        func can(_ k: Int) -> Bool { f[k] == 0 || c.money >= f[k] || parentsPay }
-        var p = Pending(kind: "trial", title: "Your Day in Court", cat: "Court",
-                        text: "\(text)\(adult) You're charged with \(crimeName), a \(sev), and face \(face). The prosecutor offered a plea deal: \(pleaT). Or you can fight it in court.",
-                        choices: [PChoice(id: 0, text: "Take the plea deal (\(pleaT))"), PChoice(id: 1, text: "Public defender (free)"), PChoice(id: 2, text: "Cheap lawyer (\(Fmt.money(f[1])))", ok: can(1)), PChoice(id: 3, text: "Expensive lawyer (\(Fmt.money(f[2])))", ok: can(2))],
-                        crime: crimeName, years: years, fees: f)
-        p.v2 = true; p.juv = juv; p.fine = fine; p.plea = plea
-        s.pending = p
-    }
+    /// Old saves: a v1/v2 court prompt (plea deal or a lawyer in one step) still resolves.
     func resolveTrial(_ p: Pending, _ iIn: Int) {
         let i = p.v2 == true ? min(max(iIn, 0), 3) : min(max(iIn, 0), 2) + 1
         let yrs = p.years ?? [1, 2], hi = yrs[1], fr = fineRange, crimeName = p.crime ?? "your crimes", juv = p.juv == true
@@ -588,6 +581,14 @@ extension Game {
         if c.prison == nil { return NO("You're not in prison.") }
         let fn: (() -> Result)?
         switch k {
+        case "appeal": fn = { self.appeal() }
+        case "bribe": fn = { self.bribeGuards() }
+        case "cry": fn = { self.add("mood", self.ri(2, 5)); self.add("stress", -self.ri(3, 8)); if self.ch(0.4) { self.editPrison { $0.respect = clamp(($0.respect ?? 20) - 3) } }
+            return self.R(self.pickS(["You cried into your pillow after lights out.", "You sobbed quietly in the corner of your cell.", "You let it all out. You feel a little lighter."])) }
+        case "infirmary": fn = {
+            if let e = self.yrLimit("infirm", 2, "visited the infirmary") { return e }
+            self.yrBump("infirm"); self.add("health", self.ri(4, 12)); return self.R(self.pickS(["The prison doctor patched you up.", "A nurse gave you some pills and sent you back to your cell."])) }
+        case "meditate": fn = { self.add("stress", -self.ri(6, 12)); self.add("mood", self.ri(1, 3)); self.calm(3); return self.R("You sat cross-legged on your bunk and breathed slowly until the noise faded.") }
         case "yard": fn = { self.add("fitness", self.ri(3, 6)); self.add("health", self.ri(1, 3)); return self.R("You did push-ups in the yard until your arms gave out.") }
         case "library": fn = { self.learn(2); self.add("smarts", 1); self.calm(4); return self.R(self.pickS(["You read a dusty history book cover to cover.", "You studied law books in the prison library."])) }
         case "behave": fn = { self.c.prison!.behave = clamp(self.c.prison!.behave + 12); self.add("mood", -1); return self.R("You kept your head down and followed every rule.") }

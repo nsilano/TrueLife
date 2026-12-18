@@ -190,7 +190,42 @@ public struct Prison: Codable, Equatable {
     public var behave = 50
     /// Failed escape attempts so far (each makes the next one harder).
     public var tries: Int? = nil
+    /// Respect in the yard (0-100), security level and the prison's name.
+    public var respect: Int? = nil
+    public var sec: String? = nil
+    public var name: String? = nil
+    /// The inmates in your block, your prison job and gang (indexes into PRISON_JOBS / PRISON_GANGS), and who you're fighting.
+    public var inmates: [Inmate]? = nil
+    public var job: Int? = nil
+    public var gang: Int? = nil
+    public var foe: String? = nil
 }
+
+public struct Inmate: Codable, Equatable, Identifiable {
+    public var id: String
+    public var nick: String
+    public var first: String
+    public var age: Int
+    public var close: Int
+    public var tough: Int
+    public var gang: Int? = nil
+}
+
+/// A case in progress: police → lawyer → plea → verdict.
+public struct CourtCase: Codable, Equatable {
+    public var crime: String
+    public var charges: [String]
+    public var years: [Int]
+    public var juv: Bool
+    public var fine: Bool
+    public var adult: String
+    public var text: String
+    public var pat: Int
+    public var firms: [String] = []
+    public var fees: [Int] = []
+    public var law: Int = 0
+}
+public struct PMeter: Codable, Equatable { public var label: String; public var value: Int }
 
 public struct Habits: Codable, Equatable {
     public var diet = "normal"
@@ -410,6 +445,7 @@ public struct Pending: Codable, Equatable {
     public var who: String? = nil     // banner: person's name
     public var whoRel: String? = nil  // banner: relationship
     public var rows: [[String]]? = nil
+    public var meters: [PMeter]? = nil
     public var tone: String? = nil
     public var owed: Int? = nil       // late rent owed
     public var cid: String? = nil     // kid event: which child
@@ -475,6 +511,8 @@ public struct State: Codable, Equatable {
     public var peakNet = 0
     /// Generation number of the life being played (nil = 1) and the family members played before, oldest first.
     public var gen: Int? = nil
+    /// The court case you are in the middle of (police → lawyer → plea → verdict).
+    public var courtCase: CourtCase? = nil
     public var tree: [Grave]? = nil
     public var yearsInPrison = 0
     public var market: Market? = nil

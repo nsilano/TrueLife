@@ -4,7 +4,7 @@ enum Route: Hashable {
     case work, assets, people, activities, me
     case group(String), options(String), petshop(String)
     case schoolinfo, sector(String), partTime, military, special, programs, program(String), gigs, fight, social, socAcct(String), fast, licenses, recruiter
-    case parked(Int), fleetCars, dock, hangar, finances, home, properties, items, invest, shopping, store(String), crime, prison
+    case parked(Int), fleetCars, dock, hangar, finances, home, properties, items, invest, shopping, store(String), crime, prison, pmind, pjobs, pgangs, pletter, pyard, inmate(String)
     case person(String), lifestyle, conditions, relocate, factors(String), skills
     case job, coworkers, hours, hr, vehicle, giftCar, classmates, faculty
     case loans
@@ -23,7 +23,7 @@ struct RootView: View {
             } else if store.needsSetup {
                 NewLifeView()
             } else {
-                MainView()
+                MainView().modifier(HurtShake())
                 if store.isDead && store.game.s.pending == nil { DeathView().transition(.opacity) }
                 PopupHost()
             }
@@ -53,6 +53,18 @@ struct HurtFlash: View {
     }
 }
 
+/// Shakes the screen once per hit, in step with the red pulses.
+struct HurtShake: ViewModifier {
+    @Environment(GameStore.self) private var store
+    @State private var shake: CGFloat = 0
+    func body(content: Content) -> some View {
+        content.modifier(ShakeEffect(animatableData: shake))
+            .onChange(of: store.hurtTick) { _, _ in
+                withAnimation(.linear(duration: 0.42 * Double(store.hurtHits))) { shake += CGFloat(store.hurtHits) }
+            }
+    }
+}
+
 /// Shows the pending event popup (event / trial / meet) or the last result popup.
 struct PopupHost: View {
     @Environment(GameStore.self) private var store
@@ -70,6 +82,12 @@ struct PopupHost: View {
             } else if let cs = store.game.casino {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity)
                 CasinoPopup(cs: cs).transition(Theme.popupIn)
+            } else if store.riotOpen {
+                Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity)
+                RiotPopup().transition(Theme.popupIn)
+            } else if let cf = store.crimeForm {
+                Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.crimeForm = nil }
+                CrimeFormPopup(form: cf).id(cf.id).transition(Theme.popupIn)
             } else if let ft = store.game.s.fight {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity)
                 FightPopup(f: ft).transition(Theme.popupIn)
@@ -125,10 +143,12 @@ struct EventPopup: View {
     var body: some View {
         let isLove = p.type == "love", isMeet = p.kind == "meet"
         let border = isMeet ? (isLove ? Theme.pink : Theme.yellow) : (p.tone == "yes" ? Color(hex: 0x2FB36B) : Theme.ember)
-        PopupBox(border: border, banner: p.who != nil ? (p.whoRel ?? "") : (p.cat.isEmpty ? "Life" : p.cat), bannerName: p.who, bannerColor: border, title: p.title.isEmpty ? "Something happened" : p.title, icon: isMeet ? (isLove ? "heart" : "chat") : "spark") {
+        PopupBox(border: border, banner: p.who != nil ? (p.whoRel ?? "") : (p.cat.isEmpty ? "Life" : p.cat), bannerName: p.who, bannerColor: border, title: p.title.isEmpty ? "Something happened" : p.title, icon: isMeet ? (isLove ? "heart" : "chat") : "spark",
+                 art: ["trial": "gavel", "arrest": "handcuffs", "lawyer": "gavel", "plea": "gavel"][p.kind]) {
             VStack(spacing: 9) {
                     Text(p.text).font(Theme.font(14)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 14)
                     if let rows = p.rows { PopupRows(rows: rows) }
+                    if let ms = p.meters, !ms.isEmpty { PopupMeters(items: ms.map { ($0.label, $0.value) }) }
                     if let person = p.person { PersonCard(person: person) }
                     if p.choices.count > 1 { Text("What will you do?").font(Theme.font(14)).foregroundStyle(Theme.text) }
                     VStack(spacing: 12) {

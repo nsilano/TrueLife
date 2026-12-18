@@ -232,9 +232,12 @@ function resolveVisa(p,i){const c=C(),v=c.visa;if(p.id==="deported")return;if(!v
  else{add("mood",-5);write(`Your citizenship application was denied. Your visa still ends in ${v.left} year${v.left===1?"":"s"}.`)}}
 
 // ----- Crime & justice -----
-function crime(id){const c=C(),K=CRIMES.find(x=>x.id===id);if(!K)return R("Pick a crime.",false);if(c.age<K.minAge)return R("You're too young for that.",false);if(K.needJob&&!c.job)return R("You need a job to steal from.",false);
- let pc=K.catch-(c.st.smarts-50)/(K.smartsHelps?250:500)+.04*c.record-(c.fit-50)/800;pc=Math.min(.85,Math.max(.08,pc));
- const verb=pick(K.verbs);add("karma",-6);
+function crime(id,v,o){o=o||{};const c=C(),K=CRIMES.find(x=>x.id===id);if(!K)return R("Pick a crime.",false);if(c.age<K.minAge)return R("You're too young for that.",false);if(K.needJob&&!c.job)return R("You need a job to steal from.",false);
+ let pc=K.catch+(v&&v.c||0)+(o.c||0)-(c.st.smarts-50)/(K.smartsHelps?250:500)+.04*c.record-(c.fit-50)/800;pc=Math.min(.85,Math.max(.08,pc));
+ const verb=v&&CRIME_VERB[id]?CRIME_VERB[id].replace("%",v.n):pick(K.verbs);add("karma",-6);
+ if(v&&v.fight&&ch(v.fight*Math.max(.3,1-martialBest()*.1))){const who=v.n.replace(/'s .*$/,"").replace(/^(a|an|the) /,"the ");
+  const n=ri(1,3),d=ri(6,9)*n;add("health",-Math.min(d,Math.max(0,c.st.health-5)));add("mood",-ri(4,9));addTrait("bravery",-1);S.hits=n;
+  return R(`You tried to ${verb}, but ${who} caught you and hit you ${["once","twice","three times"][n-1]}. You got away with nothing.`)}
  if(ch(pc)){c.caught++;add("mood",-ri(5,10));add("stress",15);
   if(c.age<13){parents().forEach(p=>closer(p.id,-12));return R(`You tried to ${verb} and got caught. Your parents had to come get you.`)}
   if(c.age<18)parents().forEach(p=>closer(p.id,-15));
@@ -243,8 +246,69 @@ function crime(id){const c=C(),K=CRIMES.find(x=>x.id===id);if(!K)return R("Pick 
  if(K.guilt){add("karma",-K.guilt);add("mood",-ri(10,20));add("stress",20)}
  if(K.needJob){const t2=ri(Math.round(c.job.salary*.08),Math.round(c.job.salary*.6));c.money+=t2;add("mood",ri(0,3));return R(`You managed to ${verb} and got away with ${money(t2)}.`)}
  if(!K.take[1]){add("mood",ri(1,4));return R(K.guilt?`You managed to ${verb}. Nobody has connected it to you. Yet.`:`You managed to ${verb} and got away with it.`)}
- const take=ri(K.take[0],K.take[1]);c.money+=take;add("mood",ri(0,3));
+ const tk=v?v.take:K.take;if(v&&!tk[1]){add("mood",ri(1,4));return R(`You managed to ${verb} and got away with it.`)}
+ const take=Math.round(ri(tk[0],tk[1])*(o.m||1));c.money+=take;add("mood",ri(0,3));
+ if(take<=0)return R(`You managed to ${verb}, but there was nothing worth taking.`);
  return R(`You managed to ${verb} and got away with ${money(take)}.`)}
+// ----- Crime popups: before anything happens, you pick a target from a dropdown (and for some crimes a weapon, disguise, getaway or method). -----
+function shuffled(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+const lowFirst=t=>t.charAt(0).toLowerCase()+t.slice(1);
+// n targets: usually all ordinary, and about a third of the time one of them is rich.
+function withRich(L,n){const poor=L.filter(v=>!v.rich),rich=L.filter(v=>v.rich);
+ const out=shuffled(poor).slice(0,rich.length&&ch(.35)?n-1:n);if(out.length<n&&rich.length&&out.length<poor.length+1&&(out.length<Math.min(n,poor.length)||ch(.35)))out.splice(ri(0,out.length),0,pick(rich));return out}
+function crimeTargets(id){const L=CRIME_VICTIMS[id];return L?withRich(L,6):null}
+function wealthWord(t){const a=(t[0]+t[1])/2;return a<=0?"":a<60?"Broke":a<1500?"Modest":a<10000?"Comfortable":a<60000?"Well-off":"Rich"}
+function victimLine(v){const w=v.take[1]?wealthWord(v.take):"",x=[w,v.fight?"might fight back":"",(v.c||0)>=.1?"tight security":""].filter(Boolean);
+ return cap(v.n)+(x.length?` (${x.join(", ")})`:"")}
+const hasTargets=id=>!!CRIME_FORMS[id];
+// Stolen cars: mostly everyday cars, now and then a luxury or sports car. A fence pays 15-30% of what it's worth.
+function carTargets(){const Y=new Date().getFullYear(),L=shuffled(CAR_LOW).slice(0,ch(.35)?4:5).map(x=>[x,0]);if(L.length<5)L.splice(ri(0,L.length),0,[pick(ch(.6)?CAR_HIGH:CAR_SPORT),1]);
+ return L.map(([x,r])=>{const yr=Y-ri(0,15),val=Math.round(x[1]*Math.max(.25,1-(Y-yr)*.06));
+  return{n:`a ${yr} ${x[0]}`,label:`${yr} ${x[0]}`,take:[Math.round(val*.15),Math.round(val*.3)],c:x[1]>=1000000?.25:x[1]>=150000?.14:x[1]>=60000?.08:0,rich:r||undefined}})}
+function shopTargets(){return withRich(SHOP_ITEMS,6).map(x=>({n:lowFirst(x.n),label:`${x.n} (${money(x.p)})`,take:[x.p,x.p],c:x.c||(x.p>=200?.05:0),rich:x.rich}))}
+function bankTargets(){const names=shuffled(BANK_NAMES);return withRich(CRIME_VICTIMS.bank,4).map((v,i)=>{const l=v.fmt.replace("%",names[i]);return{...v,n:lowFirst(l),label:l+(v.rich?" (huge vault)":"")}})}
+// The popup for one crime: { id, title, art, intro, label, btn, T:[targets], extra:[{key,label,opts}] }. Murder lists real people plus a few strangers.
+function crimeForm(id){const K=CRIMES.find(x=>x.id===id),F=CRIME_FORMS[id];if(!K||!F)return null;
+ let T;if(id==="murder")T=murderGroups().flatMap(([g,L])=>L.map(p=>p.stranger?{id:p.id,label:`${p.stranger.first} ${p.stranger.last} (${p.stranger.n.replace(/^(a|an) /,"")})`}:{id:p.id,label:`${p.first} ${p.last} (${p.rel==="tenant"?"Tenant":relLabel(p)})`}));
+ else if(id==="shoplift")T=shopTargets();else if(id==="cartheft")T=carTargets();else if(id==="bank")T=bankTargets();
+ else T=crimeTargets(id).map(v=>({...v,label:victimLine(v)}));
+ return{id,title:K.name,art:CRIME_ART[id],intro:F.intro,label:F.label,btn:F.btn,T,extra:(F.extra||[]).map(([k,l])=>({key:k,label:l,opts:CRIME_OPTS[k].map(o=>o.n)}))}}
+// Commits the crime from the popup: ti is the target, ex the extra picks ({weapon:2,...}).
+function crimeCommit(f,ti,ex){ex=ex||{};const t=f.T[ti];if(!t)return R("Pick a target.",false);const o={c:0,m:1,kill:.8,how:null};
+ for(const x of f.extra){const v=CRIME_OPTS[x.key][ex[x.key]|0];o.c+=v.c||0;if(v.m)o.m*=v.m;if(v.kill)o.kill=v.kill;if(v.t)o.how=v.t}
+ return act(20,()=>f.id==="murder"?murder(t.id,o):crime(f.id,t,o))}
+// ----- Murder: pick who. Family, your partner, friends, coworkers, classmates, tenants or a stranger. -----
+const MURDER_REL={mother:.68,father:.68,sibling:.66,partner:.7,spouse:.72,child:.7,friend:.58,boss:.6,coworker:.56,classmate:.55,teacher:.58,tenant:.55};
+function strangers(){const c=C();if(!S.mstr||S.mstr.age!==c.age||S.mstr.who!==c.first+c.last)S.mstr={age:c.age,who:c.first+c.last,list:shuffled(STRANGERS.filter(x=>!x.rich)).slice(0,ch(.35)?2:3).concat(ch(.35)?[pick(STRANGERS.filter(x=>x.rich))]:[]).map(x=>({...x,first:fname(ch(.5)?"male":"female"),last:lname()}))};return S.mstr.list}
+function murderGroups(){const c=C(),A=alive().filter(p=>p.rel!=="pet"),G=[];
+ const fam=A.filter(p=>["mother","father","sibling","child"].includes(p.rel)),pt=A.filter(p=>isRomantic(p.rel)),fr=A.filter(p=>p.rel==="friend");
+ if(fam.length)G.push(["Family",fam]);if(pt.length)G.push(["Partner",pt]);if(fr.length)G.push(["Friends",fr]);
+ const team=c.job?teamOf():[];if(team.length)G.push(["Work",team]);
+ const sp=(inSchool()||inCollege())?schoolPeople():{mates:[],staff:[]},sch=[...sp.mates,...sp.staff];if(sch.length)G.push(["School",sch]);
+ const tn=(c.props||[]).map(q=>q.tn).filter(Boolean);if(tn.length)G.push(["Tenants",tn]);
+ G.push(["Strangers",strangers().map((s,i)=>({id:"s"+i,stranger:s})).filter(x=>!x.stranger.dead)]);return G}
+function victimDies(p){const c=C();p.alive=false;p.cause="murdered";
+ if(c.job&&c.job.team){const k=c.job.team.indexOf(p);if(k>=0)c.job.team.splice(k,1)}
+ for(const L of[c.ed.mates,c.ed.staff]){if(L){const k=L.indexOf(p);if(k>=0)L.splice(k,1)}}
+ for(const q of c.props||[])if(q.tn===p){delete q.tn;delete q.tenant;q.rented=false}
+ if(p.rel==="mother"||p.rel==="father"){const notes=[];inherit(p,notes);notes.forEach(n=>write(n))}}
+function murder(id,o){o=o||{kill:.8};const c=C();if(!c.alive)return R("You're no longer with us.",false);if(c.age<16)return R("You're too young for that.",false);
+ let p=null,s=null;if(/^s\d+$/.test(id)){s=(S.mstr&&S.mstr.list||[])[+id.slice(1)];if(!s||s.dead)return R("Pick someone.",false)}
+ else{p=person(id);if(!p||!p.alive||p.rel==="pet")return R("Pick someone.",false)}
+ const who=p?(p.rel==="tenant"?`your tenant ${p.first} ${p.last}`:`your ${relLabel(p).toLowerCase()} ${p.first}`):`${s.n} named ${s.first} ${s.last}`;
+ let pc=(p?MURDER_REL[p.rel]||.58:.45)+(o.c||0)-(c.st.smarts-50)/400+.04*c.record;pc=Math.min(.9,Math.max(.15,pc));
+ add("karma",-40);add("mood",-ri(10,20));add("stress",20);c.mem=c.mem||{};c.mem.killer=true;
+ if(s&&s.fight&&ch(s.fight*Math.max(.3,1-martialBest()*.1))&&!ch(pc)){const n=ri(1,3);add("health",-Math.min(9*n,Math.max(0,c.st.health-5)));S.hits=n;
+  return R(`You went after ${who}, but they fought back and hit you ${["once","twice","three times"][n-1]}. You ran off before anyone saw your face.`)}
+ const did=o.how?o.how.replace("%",who):"attacked "+who;
+ if(ch(pc)){c.caught++;c.record++;const killed=ch(o.kill*.75);if(killed){if(p)victimDies(p)}else if(p){p.close=0}if(s)s.dead=true;
+  const t=killed?`You ${did}. They died, and the police arrested you soon after.`:`You ${did}, but they survived and told the police it was you.`;
+  startTrial(killed?"murder":"attempted murder",killed?[15,40]:[5,15],t);return R(t)}
+ if(!ch(o.kill)){if(p){p.close=Math.min(p.close,10);return R(`You ${did}, but they survived. They don't know it was you, but something about you scares them now.`)}
+  s.dead=true;return R(`You ${did}, but they survived and you slipped away.`)}
+ if(p)victimDies(p);let loot="";if(s){s.dead=true;const tk=ri(s.take[0],s.take[1]);if(tk>0){c.money+=tk;loot=` You took ${money(tk)} off them.`}}
+ return R(`You ${did}. They're dead.${loot} Nobody has connected it to you. Yet.`)}
+function murderAct(id,o){return act(20,()=>murder(id,o))}
 // Every arrest from age 13 goes to court. You choose: plead guilty for a sure, lighter deal, or fight it with a public defender, a cheap lawyer or an expensive one.
 // The crime's severity sets the sentence range; a better defense moves you toward the bottom of it (never below), repeat offenders get longer.
 const TRIAL_DEF=[{name:"Public defender",chance:.12,pos:[.45,1]},{name:"Cheap lawyer",chance:.3,pos:[.25,.8]},{name:"Expensive lawyer",chance:.55,pos:[0,.45]}];
@@ -256,19 +320,61 @@ function lawyerFees(years,juv){const m=Math.max(0,C().money),h=years?years[1]:5;
 const fineRange=()=>[px(200),px(1500)];
 // Repeat offenders: each prior conviction adds 15% (up to double), but never past half again the crime's maximum.
 const repeatMult=()=>1+Math.min(1,.15*Math.max(0,C().record-1));
-function sentenceAt(years,pos){const[lo,hi]=years;if(hi>=40&&pos>=.9)return 60;const base=lo+(hi-lo)*pos,y=Math.round(Math.min(hi*1.5,base*repeatMult()));return Math.max(lo,y)}
+function sentenceAt(years,pos){const[lo,hi]=years;if(hi>=40&&pos>=.95)return 60;const base=lo+(hi-lo)*pos,y=Math.round(Math.min(hi*1.5,base*repeatMult()));return Math.max(lo,y)}
 const yrs=y=>y>=60?"life in prison":`${y} year${y===1?"":"s"}`;
+// ----- Justice: every arrest from age 13 goes police → lawyer → plea → verdict. -----
+// Severity index: 0 petty, 1 misdemeanor, 2 felony, 3 serious felony, 4 violent felony.
+const SEV_IX=y=>{const h=y[1];return h<=0?0:h<=1?1:h<=8?2:h<=20?3:4};
+function caseFace(k){const fr=fineRange();return k.fine?`a fine of up to ${money(fr[1])}`:k.juv?`up to ${yrs(k.years[1])} in juvenile detention`:k.years[1]>=40?`${k.years[0]} years to life in prison`:`${k.years[0]} to ${yrs(k.years[1])} in prison`}
+function chargeList(k){const L=k.charges;return L.length<2?L[0]:L.slice(0,-1).join(", ")+" and "+L[L.length-1]}
+const bribeCost=k=>px([300,2000,12000,60000,250000][SEV_IX(k.years)]);
 function startTrial(crimeName,years,text,o){o=o||{};const c=C();years=years.map(y=>y>0?Math.max(1,Math.round(y*CI().pun)):0);logCrime(crimeName);
  let juv=c.age<18,adult="";if(juv&&years[1]>=12&&c.age>=16){juv=false;adult=" Because of how serious it is, you'll be tried as an adult."}
  if(juv)years=years[1]<=0?[0,0]:[0,Math.min(3,Math.ceil(years[1]/3))];
- const f=lawyerFees(years,juv),sev=crimeSeverity(years),fine=years[1]<=0,fr=fineRange(),parentsPay=juv&&parents().length>0;
- const face=fine?`a fine of up to ${money(fr[1])}`:juv?`up to ${yrs(years[1])} in juvenile detention`:years[1]>=40?`${years[0]} years to life in prison`:`${yrs(years[0])} to ${yrs(years[1])} in prison`;
- const plea=fine?Math.round(fr[0]+(fr[1]-fr[0])*.3):juv?0:sentenceAt(years,PLEA_POS[1]);
- const pleaT=fine?`fine of ${money(plea)}`:juv||plea<=0?"probation":yrs(plea);
- const can=k=>!f[k]||c.money>=f[k]||parentsPay;
- S.pending={kind:"trial",v2:true,juv,text:`${text}${adult} You're charged with ${crimeName}, a ${sev}, and face ${face}. The prosecutor offered a plea deal: ${pleaT}. Or you can fight it in court.`,crime:crimeName,years,fees:f,plea,fine,
-  choices:[{i:0,text:`Take the plea deal (${pleaT})`,ok:true},{i:1,text:"Public defender (free)",ok:true},{i:2,text:`Cheap lawyer (${money(f[1])})`,ok:can(1)},{i:3,text:`Expensive lawyer (${money(f[2])})`,ok:can(2)}]}}
-function verdict(title,tone){S.verdict={title,tone}}
+ S.case={crime:crimeName,charges:[crimeName],years,juv,fine:years[1]<=0,adult,text,pat:ri(25,90)};arrestPrompt()}
+// The police scene: go quietly, bribe, mouth off or run. The last three can add charges.
+function arrestPrompt(){const k=S.case,c=C(),sv=SEV_IX(k.years),n=[2,3,ri(4,8),ri(9,16),ri(14,24)][sv],b=bribeCost(k);
+ const scene=sv===0?"A security guard held you until the police arrived.":sv===1?"A patrol car pulled up with its lights flashing.":sv===2?`${n} officers surrounded you.`:sv===3?`${n} officers and ${ri(2,4)} detectives showed up.`:`${n} officers, ${ri(3,8)} detectives and the police chief are all on the scene.`;
+ S.pending={kind:"arrest",cat:"Justice",title:"Police",tone:"no",text:`${k.text}${k.adult}\n\n${scene} What do you do?`,rows:[["Charge",cap(k.crime)]],meters:[["Patience",k.pat]],
+  choices:[{i:0,text:"Go quietly",ok:true},{i:1,text:`Offer a bribe (${money(b)})`,ok:c.money>=b},{i:2,text:"Mouth off",ok:true},{i:3,text:"Make a run for it",ok:true}]}}
+function addCharge(name,lo,hi){const k=S.case;k.charges.push(name);if(k.fine){if(hi>0){k.fine=false;k.years=[lo,hi]}}else k.years=[k.years[0]+lo,k.years[1]+hi];if(k.juv&&!k.fine)k.years=[0,Math.min(5,k.years[1])]}
+function resolveArrest(p,i){const k=S.case,c=C();if(!k)return;const sv=SEV_IX(k.years);
+ if(i===0){write("You put your hands up and went quietly.");return lawyerPrompt()}
+ if(i===1){const b=bribeCost(k);if(c.money<b)return lawyerPrompt();
+  if(ch([.6,.45,.3,.15,.06][sv]+(k.pat-50)/300)){c.money-=b;write(`You slipped the officer ${money(b)}. They looked around, pocketed it and let you go.`);crimeResult("Bribed the police");S.case=null;return verdict("Let Go","yes")}
+  write(`The officer refused your ${money(b)} and added bribery to your charges.`);addCharge("bribing an officer",1,3);verdict("Add That to the Charges","no");return lawyerPrompt()}
+ if(i===2){add("mood",ri(1,4));if(ch(.5)){const n=ri(1,2);add("health",-Math.min(5*n,Math.max(0,c.st.health-5)));S.hits=n;write("You mouthed off and the officers roughed you up.")}else write("You mouthed off. The officers just rolled their eyes.");
+  if(ch(.5)){addCharge("resisting arrest",0,1);write("They added resisting arrest to your charges.");verdict("Add That to the Charges","no")}return lawyerPrompt()}
+ const pr=Math.max(.05,Math.min(.6,.12+(c.fit-50)/250+(c.st.health-50)/500+[.2,.12,0,-.05,-.08][sv]));
+ if(ch(pr)){S.case=null;if(k.fine){write("You ran and lost them in an alley. Nobody came after you over something this small.");crimeResult("Ran off");return verdict("You Got Away!","yes")}
+  c.fugitive=true;c.esc={left:Math.max(1,sentenceAt(k.years,.5)),crime:chargeList(k)};write(`You ran and lost them! You're a fugitive now, wanted for ${chargeList(k)}.`);crimeResult("Fled");return verdict("You Got Away!","yes")}
+ const n=ri(1,2);add("health",-Math.min(6*n,Math.max(0,c.st.health-5)));S.hits=n;write("You ran, but they tackled you before you made it a block.");addCharge("evading arrest",1,3);verdict("Add That to the Charges","no");return lawyerPrompt()}
+// Pick a law firm (cheap or expensive) or take the free public defender. Parents pay for teens who can't.
+function lawyerPrompt(){const k=S.case,c=C(),f=lawyerFees(k.years,k.juv),nm=shuffled(LAW_FIRMS);k.firms=[null,nm[0],nm[1]];k.fees=f;
+ const pp=k.juv&&parents().length>0,can=i=>!f[i]||c.money>=f[i]||pp;
+ S.pending={kind:"lawyer",cat:"Justice",title:"Criminal Charges",tone:"no",text:`You've been charged with ${chargeList(k)}${k.charges.length>1?"":`, a ${crimeSeverity(k.years)}`}, and face ${caseFace(k)}.\n\nWho will defend you in court?`,
+  rows:[[k.firms[1],money(f[1])],[k.firms[2],money(f[2])],["Public defender",money(0)]],
+  choices:[{i:1,text:k.firms[1],ok:can(1)},{i:2,text:k.firms[2],ok:can(2)},{i:0,text:"Public defender",ok:true}]}}
+function resolveLawyer(p,i){const k=S.case,c=C();if(!k)return;const fee=k.fees[i]||0;
+ if(fee){if(c.money>=fee){c.money-=fee;write(`You hired ${k.firms[i]} for ${money(fee)}.`)}else if(k.juv&&parents().length){parents().forEach(x=>closer(x.id,-6));write(`Your parents paid ${money(fee)} to hire ${k.firms[i]}.`)}else i=0}
+ if(!i)write("The court assigned you a public defender.");k.law=i;pleaPrompt()}
+function pleaPrompt(){const k=S.case;
+ S.pending={kind:"plea",cat:"Justice",title:"Your Plea",tone:"no",text:`The judge asks how you plead to ${chargeList(k)}. Pleading guilty usually gets a lighter sentence than losing at trial.`,rows:[[k.fine?"Possible fine":"Possible sentence",cap(caseFace(k))]],
+  choices:[{i:0,text:"Guilty",ok:true},{i:1,text:"Not guilty",ok:true},{i:2,text:"No contest",ok:true}]}}
+// Guilty: a sure, light sentence. No contest: a little heavier. Not guilty: a trial, where your lawyer's skill decides, but losing costs more.
+function resolvePlea(p,i){const k=S.case,c=C();if(!k)return;S.case=null;const L=k.law||0,D=TRIAL_DEF[L],[lo,hi]=k.years,fr=fineRange(),cr=chargeList(k);let pos;
+ if(i===1){write(`You pleaded not guilty to ${cr}, and the case went to trial.`);
+  const sevHit=hi<=0?-.05:hi<=1?0:hi<=8?.04:hi<=20?.1:.16,chance=D.chance-sevHit+(c.st.smarts-50)/400+(c.st.charm-50)/600-.05*Math.min(4,c.record-1)-.04*(k.charges.length-1);
+  if(ch(Math.max(.03,chance))){write(L===2?"Your lawyers tore the prosecution apart. Not guilty!":L===1?"Your lawyer found holes in the case. The jury found you not guilty.":"Against the odds, the jury found you not guilty!");add("mood",10);c.record=Math.max(0,c.record-1);crimeResult("Not guilty");return verdict("Not Guilty!","yes")}
+  pos=Math.min(1,D.pos[0]+rnd()*(D.pos[1]-D.pos[0])+.05);write("The jury found you guilty.")}
+ else{pos=Math.max(0,(i===0?PLEA_POS[0]+rnd()*(PLEA_POS[1]-PLEA_POS[0]):.25+rnd()*.2)-.05*L);write(i===0?`You pleaded guilty to ${cr}.`:`You pleaded no contest to ${cr}.`)}
+ if(k.fine){const amt=Math.round((fr[0]+(fr[1]-fr[0])*pos)*repeatMult());c.money-=amt;crimeResult("Fined "+money(amt));write(`You were fined ${money(amt)}.`);return verdict("Guilty","no",[["Fine",money(amt)]])}
+ const y=k.juv?Math.round(hi*pos):sentenceAt(k.years,pos);
+ if(y<=0){crimeResult("Probation");write("You got probation and community service.");return verdict("Guilty: Probation","",[["Sentence","Probation"]])}
+ const P=sendToPrison(y,cr);crimeResult(k.juv?`${yrs(y)} juvenile detention`:yrs(y));
+ verdict("Guilty","no",[["Sentence",y>=60?"Life":`${y} year${y>1?"s":""}`],["Prison",P.name],["Security",cap(P.sec)]])}
+function verdict(title,tone,rows){S.verdict={title,tone,rows,art:tone==="no"&&rows?"chain":tone==="yes"?"gavel":"handcuffs"}}
+
 function resolveTrial(p,i){const c=C();if(!p.v2)i=i+1;const[lo,hi]=p.years,fr=fineRange();
  if(i===0){write(`You took the plea deal and pleaded guilty to ${p.crime}.`);
   if(p.fine){c.money-=p.plea;crimeResult("Fined "+money(p.plea));write(`You paid a ${money(p.plea)} fine.`);return verdict("Plea Deal","")}
@@ -288,13 +394,62 @@ function resolveTrial(p,i){const c=C();if(!p.v2)i=i+1;const[lo,hi]=p.years,fr=fi
  const y=p.juv?Math.round(hi*pos):sentenceAt(p.years,pos);
  if(y<=0){crimeResult("Probation");write(`You were found guilty but got probation${k>0?" thanks to your lawyer":""}.`);return verdict("Guilty: Probation","")}
  write(`${k===0?"The jury found you guilty.":"You were found guilty. Your lawyer argued for the lightest sentence they could."} You were sentenced to ${p.juv?`${yrs(y)} in juvenile detention`:yrs(y)}.`);crimeResult(p.juv?`${yrs(y)} juvenile detention`:yrs(y));verdict("Guilty","no");sendToPrison(y,p.juv?"juvenile "+p.crime:p.crime)}
+// ----- Prison life: the Activities tab becomes the prison menu while you're locked up. -----
+const SEC_WORD={juvenile:"Juvenile",minimum:"Minimum",medium:"Medium",maximum:"Maximum"};
+function prisonOf(){const pr=C().prison;if(!pr)return null;if(pr.respect==null)pr.respect=20;if(!pr.sec)pr.sec=pr.total<=2?"minimum":pr.total<=10?"medium":"maximum";if(!pr.name)pr.name=`${pick(PRISON_PLACES)} ${PRISON_KINDS[pr.sec]}`;return pr}
+// The inmates in your block: a nickname, how tough they are, and how they feel about you.
+function inmates(){const pr=prisonOf();if(!pr)return[];if(!pr.inmates){const nk=shuffled(INMATE_NICKS);pr.inmates=nk.slice(0,10).map((n,i)=>({id:"i"+i,nick:n,first:fname("male"),age:ri(19,64),close:ri(0,15),tough:ri(10,95),gang:ch(.4)?ri(0,PRISON_GANGS.length-1):null}))}return pr.inmates}
+const inmateOf=id=>inmates().find(m=>m.id===id);
+function appeal(){const c=C(),pr=prisonOf(),L=yrLimit("appeal",1,"appealed your sentence");if(L)return L;const fee=px(pr.sec==="maximum"?20000:5000);
+ if(c.money<fee)return R(`An appeal lawyer wants ${money(fee)}. You can't afford one.`,false);c.money-=fee;
+ const p=.12+(c.st.smarts-50)/400+(pr.behave-50)/400;
+ if(ch(p*.25)){c.prison=null;c.home={type:canGoHome()?"parents":"homeless",value:0,mortgage:0,pay:0};crimeResult("Overturned on appeal");return R(`You paid ${money(fee)} for an appeal lawyer, and the court overturned your conviction! You walked out a free person.`,true,null,{title:"Conviction Overturned!",tone:"yes"})}
+ if(ch(p)){const cut=Math.max(1,Math.round(pr.left*(.25+rnd()*.35)));pr.left=Math.max(1,pr.left-cut);pr.total-=cut;return R(`You paid ${money(fee)} for an appeal lawyer. The judge cut ${cut} year${cut>1?"s":""} off your sentence.`,true,null,{title:"Appeal Granted",tone:"yes"})}
+ return R(`You paid ${money(fee)} for an appeal lawyer, but the court rejected your appeal.`,true,null,{title:"Appeal Denied",tone:"no"})}
+function bribeGuards(){const c=C(),pr=prisonOf(),L=yrLimit("pbribe",1,"tried to bribe a guard");if(L)return L;const cost=px({juvenile:3000,minimum:8000,medium:30000,maximum:120000}[pr.sec]);
+ if(c.money<cost)return R(`A guard hinted it would take ${money(cost)}. You don't have it.`,false);
+ if(ch({juvenile:.3,minimum:.35,medium:.2,maximum:.08}[pr.sec])){c.money-=cost;c.prison=null;c.home={type:canGoHome()?"parents":"homeless",value:0,mortgage:0,pay:0};crimeResult("Bribed out");return R(`You paid a guard ${money(cost)}. Your paperwork got "lost" and you walked out the front gate.`,true,null,{title:"You're Out!",tone:"yes"})}
+ c.money-=Math.round(cost/2);pr.behave=clamp(pr.behave-20);const extra=ch(.5)?1:0;if(extra){pr.left++;pr.total++}
+ return R(`The guard took ${money(Math.round(cost/2))} and reported you anyway.${extra?" A year was added to your sentence.":""}`,true,null,{title:"Busted",tone:"no"})}
+function prisonLetter(id){const c=C(),p=person(id);if(!p||!p.alive)return R("Pick someone.",false);{const L=yrLimit("letter",3,"written letters");if(L)return L}
+ closer(id,ri(4,10));const back=ch(.3+p.close/200);add("mood",back?ri(3,6):1);return R(`You wrote a letter to your ${relLabel(p).toLowerCase()} ${p.first}.${back?` ${p.first} wrote back!`:" You never heard back."}`)}
+function prisonJob(k){const pr=prisonOf(),J=PRISON_JOBS[+k];if(!J)return R("Pick a job.",false);if(pr.job===+k)return R(`You already work in the ${J.n.toLowerCase()}.`,false);
+ if(pr.behave<25)return R("The warden won't give you a job until your behavior improves.",false);pr.job=+k;pr.behave=clamp(pr.behave+3);return R(`You got a prison job: ${J.n.toLowerCase()}. It pays ${money(J.pay)} a year.`)}
+function quitPrisonJob(){const pr=prisonOf();if(pr.job==null)return R("You don't have a prison job.",false);const J=PRISON_JOBS[pr.job];pr.job=null;return R(`You quit your job in the ${J.n.toLowerCase()}.`)}
+function joinGang(k){const pr=prisonOf(),G=PRISON_GANGS[+k];if(!G)return R("Pick a gang.",false);if(pr.gang===+k)return R(`You're already in ${G.n}.`,false);
+ if(pr.respect<G.need)return R(`${G.n} laughed you off. You need more respect in the yard first.`,false);
+ if(pr.gang!=null){const O=PRISON_GANGS[pr.gang];pr.respect=clamp(pr.respect-10);write(`You left ${O.n}. They won't forget it.`)}
+ pr.gang=+k;pr.respect=clamp(pr.respect+10);pr.behave=clamp(pr.behave-10);return R(`You joined ${G.n}. Nobody in the yard will mess with you as easily now.`)}
+function leaveGang(){const pr=prisonOf();if(pr.gang==null)return R("You're not in a gang.",false);const G=PRISON_GANGS[pr.gang];pr.gang=null;pr.respect=clamp(pr.respect-10);pr.behave=clamp(pr.behave+5);
+ if(ch(.4)){const n=ri(1,3);add("health",-Math.min(7*n,Math.max(0,C().st.health-5)));S.hits=n;return R(`You walked away from ${G.n}. They jumped you in the shower on your way out.`)}return R(`You walked away from ${G.n}.`)}
+// The yard: talk to inmates, make friends or enemies, or start a fight.
+function inmateAct(id,a){const c=C(),pr=prisonOf(),m=inmateOf(id);if(!m)return R("Pick someone.",false);const nm=m.nick;
+ if(a==="talk"){m.close=clamp(m.close+ri(3,8));pr.respect=clamp(pr.respect+1);return R(pick([`You and ${nm} talked about life on the outside.`,`${nm} told you how they ended up in here.`,`You traded stories with ${nm} at lunch.`]))}
+ if(a==="compliment"){m.close=clamp(m.close+ri(2,6));return R(`You told ${nm} their tattoos look sharp.`)}
+ if(a==="favor"){if(m.close<30)return R(`${nm} doesn't know you well enough to help.`,false);const g=ri(1,3);add("mood",g+2);m.close=clamp(m.close-5);return R(pick([`${nm} snuck you an extra dessert from the kitchen.`,`${nm} got you a contraband candy bar.`,`${nm} warned you about a guard who's out to get you.`]))}
+ if(a==="insult"){m.close=clamp(m.close-ri(8,15));if(m.tough>c.fit&&ch(.45)){const n=ri(1,3);add("health",-Math.min(7*n,Math.max(0,c.st.health-5)));S.hits=n;pr.respect=clamp(pr.respect-3);return R(`You insulted ${nm}. They hit you ${["once","twice","three times"][n-1]} before the guards broke it up.`)}
+  pr.respect=clamp(pr.respect+3);return R(`You insulted ${nm} in front of the whole yard. They backed down.`)}
+ if(a==="attack"){pr.behave=clamp(pr.behave-20);pr.foe=id;startFight("inmate");S.fight.foe=nm;return R(`You squared up to ${nm} in the yard.`)}
+ return R("Nothing happened.",false)}
+// Riot: the mini-game reports how many inmates you got to join before the guards caught you.
+function riotEnd(n,won){const c=C(),pr=prisonOf();if(!pr)return R("You're not in prison.",false);pr.behave=clamp(pr.behave-(won?40:25));pr.respect=clamp(pr.respect+Math.round(n*1.5)+(won?10:0));
+ if(won){if(ch(.3)){const crimeName=pr.crime;c.esc={left:pr.left,crime:crimeName};c.prison=null;c.fugitive=true;c.home={type:"homeless",value:0,mortgage:0,pay:0};return R(`The riot took over the whole block, and in the chaos you slipped over the fence! You're a fugitive now.`,true,null,{title:"Riot!",tone:"yes"})}
+  return R(`You got ${n} inmates to riot. The block was locked down for a week before the guards took it back. Everyone knows your name now.`,true,null,{title:"Riot!",tone:"yes"})}
+ const extra=ch(.5)?ri(1,2):0;if(extra){pr.left+=extra;pr.total+=extra}
+ return R(`Your riot fell apart after ${n} inmate${n===1?"":"s"} joined.${extra?` ${extra} year${extra>1?"s were":" was"} added to your sentence for inciting a riot.`:""}`,true,null,{title:"Sound the Alarm",tone:"no"})}
+function riotStart(){const pr=prisonOf();if(!pr)return R("You're not in prison.",false);return yrLimit("riot",1,"tried to start a riot")||R("",true)}
 const PRISON_ACTS={
- yard:{name:"Work out in the yard",fn:()=>{add("fitness",ri(3,6));add("health",ri(1,3));return R("You did push-ups in the yard until your arms gave out.")}},
- library:{name:"Read in the library",fn:()=>{const c=C();c.learn=Math.min(40,c.learn+2);add("smarts",1);calm(4);return R(pick(["You read a dusty history book cover to cover.","You studied law books in the prison library."]))}},
- behave:{name:"Keep your head down",fn:()=>{C().prison.behave=clamp(C().prison.behave+12);add("mood",-1);return R("You kept your head down and followed every rule.")}},
- ged:{name:"Earn a diploma",fn:()=>{const c=C();if(c.ed.diploma)return R("You already have a diploma.",false);if(ch(.3+c.st.smarts/150)){c.ed.diploma=true;c.prison.behave=clamp(c.prison.behave+10);return R("You earned your high school diploma in prison!")}return R("You studied for the diploma exam but failed it.")}},
- fight:{name:"Pick a fight",fn:()=>{const c=C();c.prison.behave=clamp(c.prison.behave-20);startFight("inmate");return R("You squared up to someone in the yard.")}},
- escape:{name:"Attempt escape",fn:()=>{const c=C();{const L=yrLimit("escape",1,"tried to escape");if(L)return L}const tries=c.prison.tries||0;const p=Math.max(.02,.05+c.st.smarts/600+c.fit/600-.02*tries);
+ appeal:{name:"Appeal",sub:"Appeal your sentence",fn:appeal},
+ bribe:{name:"Bribe a guard",sub:"Pay your way out",fn:bribeGuards},
+ cry:{name:"Cry",sub:"Let it all out",fn:()=>{add("mood",ri(2,5));add("stress",-ri(3,8));const pr=prisonOf();if(ch(.4))pr.respect=clamp(pr.respect-3);return R(pick(["You cried into your pillow after lights out.","You sobbed quietly in the corner of your cell.","You let it all out. You feel a little lighter."]))}},
+ infirmary:{name:"Infirmary",sub:"See the prison doctor",fn:()=>{{const L=yrLimit("infirm",2,"visited the infirmary");if(L)return L}const g=ri(4,12);add("health",g);return R(pick(["The prison doctor patched you up.","A nurse gave you some pills and sent you back to your cell."]))}},
+ meditate:{name:"Meditate",sub:"Meditate in your cell",fn:()=>{add("stress",-ri(6,12));add("mood",ri(1,3));calm(3);return R("You sat cross-legged on your bunk and breathed slowly until the noise faded.")}},
+ yard:{name:"Work out",sub:"Work out in the yard",fn:()=>{add("fitness",ri(3,6));add("health",ri(1,3));return R("You did push-ups in the yard until your arms gave out.")}},
+ library:{name:"Library",sub:"Visit the prison library",fn:()=>{const c=C();c.learn=Math.min(40,c.learn+2);add("smarts",1);calm(4);return R(pick(["You read a dusty history book cover to cover.","You studied law books in the prison library."]))}},
+ behave:{name:"Keep your head down",sub:"Follow every rule",fn:()=>{C().prison.behave=clamp(C().prison.behave+12);add("mood",-1);return R("You kept your head down and followed every rule.")}},
+ ged:{name:"Earn a diploma",sub:"Study for your diploma",fn:()=>{const c=C();if(c.ed.diploma)return R("You already have a diploma.",false);if(ch(.3+c.st.smarts/150)){c.ed.diploma=true;c.prison.behave=clamp(c.prison.behave+10);return R("You earned your high school diploma in prison!")}return R("You studied for the diploma exam but failed it.")}},
+ fight:{name:"Pick a fight",sub:"With whoever's closest",fn:()=>{const c=C();c.prison.behave=clamp(c.prison.behave-20);startFight("inmate");return R("You squared up to someone in the yard.")}},
+ escape:{name:"Escape",sub:"Attempt to escape",fn:()=>{const c=C();{const L=yrLimit("escape",1,"tried to escape");if(L)return L}const tries=c.prison.tries||0;const p=Math.max(.02,.05+c.st.smarts/600+c.fit/600-.02*tries);
   if(ch(p)){const crimeName=c.prison.crime;c.esc={left:c.prison.left,crime:crimeName};c.prison=null;c.fugitive=true;c.home={type:"homeless",value:0,mortgage:0,pay:0};return R(`You escaped from prison! You're a fugitive now, wanted for ${crimeName}.`)}
   const extra=ri(2,4);c.prison.tries=tries+1;c.prison.left+=extra;c.prison.total+=extra;c.prison.behave=clamp(c.prison.behave-30);return R(`Your escape attempt failed. ${extra} years were added to your sentence.`)}}};
 function prisonAct(k){const c=C();if(!c.prison)return R("You're not in prison.",false);const P=PRISON_ACTS[k];if(!P)return R("Can't do that here.",false);

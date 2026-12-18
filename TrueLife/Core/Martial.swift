@@ -92,6 +92,13 @@ extension Game {
         } else {
             draw = true; add("mood", -1); t = "Your \(mv.name) missed. Nobody landed much and it broke up."
         }
+        if c.prison != nil && F.key == "inmate" {
+            editPrison { pr in
+                pr.respect = clamp((pr.respect ?? 20) + (win ? 8 : draw ? 0 : -5))
+                if let foe = pr.foe, let i = pr.inmates?.firstIndex(where: { $0.id == foe }) { pr.inmates![i].close = clamp(pr.inmates![i].close - 20) }
+                pr.foe = nil
+            }
+        }
         write(t)
         return FightEnd(win: win, draw: draw, text: t, hits: hits)
     }

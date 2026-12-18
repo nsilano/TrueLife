@@ -129,6 +129,14 @@ input::placeholder{color:#8fa6c4b3}
 .err{position:absolute;inset:auto 12px 12px;z-index:9;background:var(--panel);color:var(--coral);padding:12px;border-radius:12px;font-size:13px}
 @keyframes up{from{transform:translateY(40px);opacity:.3}}
 @keyframes fade{from{opacity:0}}
+/* Prison riot mini-game board */
+.rcount{text-align:center;font-weight:800;color:#3ab0ff;margin:6px 0 8px}
+.rboard{display:grid;grid-template-columns:repeat(11,1fr);gap:1px;width:min(242px,70vw);aspect-ratio:1;margin:0 auto;background:#5b6270;border:3px solid #3a3f49;border-radius:6px;padding:2px;touch-action:none}
+.rboard i{display:block;background:#8d94a0;border-radius:2px}
+.rboard i.me{background:#ff7a3d;border-radius:50%}.rboard i.mob{background:#f0b35a;border-radius:50%}
+.rboard i.rec{background:#f4e3c7;border-radius:50%;box-shadow:inset 0 0 0 2px #b9823f}.rboard i.grd{background:#2f8fe0;border-radius:3px}
+.rpad{display:flex;justify-content:center;gap:8px;margin:10px 0 2px}
+.rpad button{width:52px;height:40px;border-radius:10px;border:0;background:#2f8fe0;color:#fff;font-size:16px;font-weight:800}
 /* Getting hit: the screen edges pulse red once per punch and the app shakes a little. */
 #hurt{position:absolute;inset:0;z-index:30;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(255,0,0,0) 45%,rgba(220,20,20,.55) 80%,rgba(170,0,0,.85) 100%)}
 #hurt.go{animation:hurtPulse .42s ease-out var(--n,1)}

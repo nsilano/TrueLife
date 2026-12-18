@@ -451,7 +451,14 @@ extension Game {
     // MARK: Prison
     func yPrison() {
         guard var pr = c.prison else { return }
-        pr.served += 1; pr.left -= 1; s.yearsInPrison += 1; c.prison = pr
+        pr.served += 1; pr.left -= 1; s.yearsInPrison += 1
+        if let j = pr.job, T("PRISON_JOBS").array.indices.contains(j) {
+            let J = T("PRISON_JOBS")[j], pay = Pr.px(J["pay"].int); c.money += pay; pr.behave = clamp(pr.behave + J["behave"].int)
+            write("You earned \(Fmt.money(pay)) working in the prison \(J["n"].string.lowercased()).")
+        }
+        if let r = pr.respect { pr.respect = clamp(r + (pr.gang != nil ? 2 : -2)) }
+        if pr.inmates != nil { for i in pr.inmates!.indices { pr.inmates![i].close = clamp(pr.inmates![i].close - ri(0, 3)) } }
+        c.prison = pr
         if pr.left <= 0 || (pr.served >= pr.total / 2 && pr.behave >= 70 && ch(0.4)) {
             let early = pr.left > 0; c.prison = nil
             write(early ? "You were granted parole after \(pr.served) year\(pr.served > 1 ? "s" : "") for good behavior." : "You were released from prison after serving \(pr.served) year\(pr.served > 1 ? "s" : "").")
@@ -464,11 +471,14 @@ extension Game {
 
     func sendToPrison(_ years: Int, _ crime: String) {
         if years <= 0 { write("You got probation instead of prison time."); return }
-        c.prison = Prison(total: years, left: years, served: 0, crime: crime, behave: 50); c.fugitive = false
+        let sec = c.age < 18 ? "juvenile" : years <= 2 ? "minimum" : years <= 10 ? "medium" : "maximum"
+        let name = "\(pickS(T("PRISON_PLACES").strings)) \(T("PRISON_KINDS")[sec].string)"
+        var pr = Prison(total: years, left: years, served: 0, crime: crime, behave: 50); pr.respect = ri(10, 30); pr.sec = sec; pr.name = name
+        c.prison = pr; c.fugitive = false
         if let j = c.job { write("You lost your job as \(jobTitle(j).lowercased())."); endJob() }
         if inSchool || inCollege { c.ed.stage = "finished"; c.ed.dropped = true }
         if homeKind == "rent" { c.home = Home.simple("parents") }
-        write("You were sentenced to \(years) year\(years > 1 ? "s" : "") in prison for \(crime).")
+        write("You were sentenced to \(years >= 60 ? "life" : "\(years) year\(years > 1 ? "s" : "")") in prison for \(crime). They sent you to \(name).")
     }
 
     func yFugitive() {

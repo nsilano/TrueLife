@@ -66,6 +66,13 @@ public final class Game {
     public var notices: [Modal] = []
     /// The last court verdict (title, tone), read once by the result popup.
     public var verdict: (String, String)? = nil
+    /// Extra lines for the verdict popup (sentence, prison, security) and its picture.
+    public var verdictRows: [[String]]? = nil
+    public var verdictArt: String? = nil
+    /// Punches you just took outside a fight (a victim fighting back, the police roughing you up); the app plays that many red pulses.
+    public var hits = 0
+    /// The strangers you could pick as a murder victim this year.
+    public var strangers: (age: Int, who: String, list: [Stranger])? = nil
     /// Country whose names random people get (set while a new life is being built).
     var nameKey: String? = nil
     var dealArt: String? = nil

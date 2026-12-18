@@ -39,6 +39,12 @@ enum Screens {
         case .store(let id): StoreScreen(id: id)
         case .crime: CrimeScreen()
         case .prison: PrisonScreen()
+        case .pmind: PrisonMindScreen()
+        case .pjobs: PrisonJobsScreen()
+        case .pgangs: PrisonGangsScreen()
+        case .pletter: PrisonLetterScreen()
+        case .pyard: PrisonYardScreen()
+        case .inmate(let id): InmateScreen(id: id)
         case .people: PeopleScreen()
         case .person(let id): PersonScreen(id: id)
         case .me: MeScreen()
@@ -107,17 +113,6 @@ struct ActivitiesScreen: View {
     }
 }
 
-struct PrisonSection: View {
-    @Environment(GameStore.self) private var store
-    var body: some View {
-        let p = store.c.prison!
-        Note("Serving time for \(p.crime). \(p.left) years left. Behavior \(p.behave).")
-        ForEach([("yard", "Work out in the yard", "run"), ("library", "Read in the library", "book"), ("behave", "Keep your head down", "leaf"), ("ged", "Earn a diploma", "doc"), ("fight", "Pick a fight", "bolt"), ("escape", "Attempt escape", "exit")], id: \.0) { k in
-            Row(icon: k.2, title: k.1, tag: energyTag(k.0 == "behave" ? 0 : 10), warn: k.0 == "fight" || k.0 == "escape") { store.run { store.game.prisonAct(k.0) } }
-        }
-    }
-}
-struct PrisonScreen: View { var body: some View { Page(title: "Prison") { PrisonSection() } } }
 
 struct GroupScreen: View {
     @Environment(GameStore.self) private var store
@@ -206,8 +201,8 @@ struct CrimeScreen: View {
             ForEach(Array(g.T("CRIMES").array.sorted { $0["name"].string < $1["name"].string }.enumerated()), id: \.offset) { (_, K) in
                 let young = age < K["minAge"].int, nojob = K["needJob"].bool && store.c.job == nil
                 let take = K["take"].ints, yrs = K["years"].ints
-                let sub = young ? "Age \(K["minAge"].int)+" : nojob ? "You need a job" : K["needJob"].bool ? "Steal from your employer" : take[1] > 0 ? "Take \(Fmt.money(take[0]))–\(Fmt.money(take[1]))" + (yrs[1] > 0 ? " · up to \(yrs[1]) yrs" : " · fines") : yrs[1] > 0 ? "Up to \(yrs[1]) yrs" : "Harmless fun, mostly"
-                Row(icon: "mask", art: Art.crime[K["id"].string], title: K["name"].string, sub: sub, tag: energyTag(yrs[1] >= 4 ? 20 : 10), warn: true, off: young || nojob) { store.run { store.game.crimeAct(K["id"].string) } }
+                let sub = young ? "Age \(K["minAge"].int)+" : nojob ? "You need a job" : K["needJob"].bool ? "Steal from your employer" : K["id"].string == "murder" ? "Pick who · up to life" : g.hasCrimeForm(K["id"].string) ? "Pick a target" + (yrs[1] > 0 ? " · up to \(yrs[1]) yrs" : " · fines") : take[1] > 0 ? "Take \(Fmt.money(take[0]))–\(Fmt.money(take[1]))" + (yrs[1] > 0 ? " · up to \(yrs[1]) yrs" : " · fines") : yrs[1] > 0 ? "Up to \(yrs[1]) yrs" : "Harmless fun, mostly"
+                Row(icon: "mask", art: Art.crime[K["id"].string], title: K["name"].string, sub: sub, tag: energyTag(yrs[1] >= 4 ? 20 : 10), warn: true, off: young || nojob) { store.openCrime(K["id"].string) }
             }
             if store.c.fugitive { Row(icon: "exit", title: "Turn yourself in") { store.run { store.game.surrender() } } }
         }

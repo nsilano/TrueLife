@@ -576,6 +576,9 @@ const canGoHome=()=>{const par=parents();return par.length&&Math.max(...par.map(
 
 // ---------- Prison ----------
 function yPrison(){const c=C(),pr=c.prison;pr.served++;pr.left--;S.yearsInPrison++;
+ if(pr.job!=null&&PRISON_JOBS[pr.job]){const J=PRISON_JOBS[pr.job];c.money+=px(J.pay);pr.behave=clamp(pr.behave+J.behave);write(`You earned ${money(px(J.pay))} working in the prison ${J.n.toLowerCase()}.`)}
+ if(pr.respect!=null)pr.respect=clamp(pr.respect+(pr.gang!=null?2:-2));
+ if(pr.inmates)for(const m of pr.inmates)m.close=clamp(m.close-ri(0,3));
  if(pr.left<=0||(pr.served>=pr.total/2&&pr.behave>=70&&ch(.4))){const early=pr.left>0;c.prison=null;
   write(early?`You were granted parole after ${pr.served} year${pr.served>1?"s":""} for good behavior.`:`You were released from prison after serving ${pr.served} year${pr.served>1?"s":""}.`);
   c.home={type:canGoHome()?"parents":"homeless",value:0,mortgage:0,pay:0};
@@ -583,11 +586,12 @@ function yPrison(){const c=C(),pr=c.prison;pr.served++;pr.left--;S.yearsInPrison
  write(`You're serving time for ${pr.crime}. ${pr.left} year${pr.left>1?"s":""} to go.`)}
 function sendToPrison(years,crime){const c=C();
  if(years<=0){write("You got probation instead of prison time.");return}
- c.prison={total:years,left:years,served:0,crime,behave:50};c.fugitive=false;
+ const sec=c.age<18?"juvenile":years<=2?"minimum":years<=10?"medium":"maximum",name=`${pick(PRISON_PLACES)} ${PRISON_KINDS[sec]}`;
+ c.prison={total:years,left:years,served:0,crime,behave:50,respect:ri(10,30),sec,name};c.fugitive=false;
  if(c.job){write(`You lost your job as ${jobTitle(c.job).toLowerCase()}.`);endJob()}
  if(inSchool()||inCollege()){c.ed.stage="finished";c.ed.dropped=true}
  if(homeInfo().kind==="rent")c.home={type:"parents",value:0,mortgage:0,pay:0};
- write(`You were sentenced to ${years} year${years>1?"s":""} in prison for ${crime}.`)}
+ write(`You were sentenced to ${years>=60?"life":years+" year"+(years>1?"s":"")} in prison for ${crime}. They sent you to ${name}.`);return c.prison}
 
 function deathCause(a){return pick(a<5?["a rare childhood illness","a sudden infection","a household accident"]:a<13?["a bicycle accident","a drowning accident","a rare illness","a playground accident"]:a<25?["a car accident","a freak accident","a sports injury","a sudden illness"]:a<40?["a car accident","an aneurysm","a freak accident","a sudden illness"]:["a sudden heart attack","a car accident","a stroke","an aneurysm"])}
 function checkDeath(){const c=C();if(!c.alive)return;
@@ -668,7 +672,7 @@ function choose0(i){const p=S.pending;if(!p)return;S.pending=null;
  if(p.kind==="drive"){if(i===1)write("You put off the driving test for now. You can take it any time from Licenses.");return}
  if(p.kind==="grad"){if(p.id==="gradc"){write(["You decided to keep studying.","You started looking for a job in your field.","You decided to take some time off and enjoy it."][i]||"You took a breath.");if(i===2)add("mood",3);return}write(["You decided to go to college.","You decided to join the workforce and start earning.","You decided to join the military.","You decided to take some time off and figure things out."][i]||"You took a breath.");if(i===3)add("mood",3);return}
  if(p.kind==="party")return resolveParty(p,i);if(p.kind==="tenant")return resolveTenant(p,i);if(p.kind==="moveout")return resolveMoveOut(p,i);if(p.kind==="cargift")return resolveCarGift(p,i);if(p.kind==="kid")return resolveKid(p,i);
- if(p.kind==="trial")return resolveTrial(p,i);
+ if(p.kind==="trial")return resolveTrial(p,i);if(p.kind==="arrest")return resolveArrest(p,i);if(p.kind==="lawyer")return resolveLawyer(p,i);if(p.kind==="plea")return resolvePlea(p,i);
  if(p.kind==="visa")return resolveVisa(p,i);
  if(p.kind==="meet")return resolveMeet(p,i);
  const e=EVENTS.find(x=>x.id===p.id);
