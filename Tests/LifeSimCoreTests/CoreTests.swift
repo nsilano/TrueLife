@@ -637,8 +637,20 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(g.inmateAct("i0", "talk").ok)
         for k in ["cry", "meditate", "infirmary", "yard", "library"] { XCTAssertTrue(g.prisonAct(k).ok, k) }
         XCTAssertNotNil(g.sentenceModal())
-        XCTAssertTrue(g.riotEnd(4, false).ok)
-        g.inmateAct("i1", "attack"); XCTAssertEqual(g.s.fight?.foe, g.inmates()[1].nick)
+        XCTAssertTrue(g.inmates().allSatisfy { Game.inmateName($0).contains("\"\($0.nick)\"") && $0.last != nil })
+        // Riots: a prompt with three ways and Never mind; a big riot extends the sentence, one try a year.
+        g.c.yr.uses = [:]; XCTAssertTrue(g.riotPrompt().ok); XCTAssertEqual(g.s.pending?.kind, "riot"); XCTAssertEqual(g.s.pending?.choices.count, 4)
+        g.choose(3); XCTAssertNil(g.s.pending); XCTAssertEqual(g.yrCount("riot"), 0)
+        var extended = 0
+        for _ in 0..<40 {
+            g.c.fugitive = false; g.s.pending = nil; if g.c.prison == nil { g.sendToPrison(10, "murder") }
+            g.c.prison?.respect = 100; for i in g.inmates().indices { g.c.prison!.inmates![i].close = 60 }
+            g.c.yr.uses = [:]; let t = g.c.prison!.total; g.resolveRiot(2); if let p = g.c.prison, p.total > t { extended += 1 }
+        }
+        XCTAssertGreaterThan(extended, 25)
+        XCTAssertFalse(g.riotPrompt().ok, "one riot a year")
+        g.c.fugitive = false; if g.c.prison == nil { g.sendToPrison(5, "theft") }
+        let second = g.inmates()[1]; g.inmateAct(second.id, "attack"); XCTAssertEqual(g.s.fight?.foe, second.nick)
         let end = try XCTUnwrap(g.fightMove("basic|Punch")); XCTAssertFalse(end.text.isEmpty); XCTAssertNil(g.c.prison?.foe)
     }
 

@@ -191,6 +191,7 @@ extension Game {
         if p.kind == "kid" { resolveKid(p, i); return }
         if p.kind == "trial" { resolveTrial(p, i); return }
         if p.kind == "arrest" { resolveArrest(i); return }
+        if p.kind == "riot" { resolveRiot(i); return }
         if p.kind == "lawyer" { resolveLawyer(i); return }
         if p.kind == "plea" { resolvePlea(i); return }
         if p.kind == "meet" { resolveMeet(p, i); return }

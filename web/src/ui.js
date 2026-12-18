@@ -152,7 +152,7 @@ function renderModal(){renderModal0();const m=$("mdl"),x=m&&m.querySelector(".pc
  const _a=act,label=act==="caleave"||act==="raceclose"?"Leave":"Never mind";x.remove();
  let o=m.querySelector(".opts");if(!o){o=document.createElement("div");o.className="opts";m.appendChild(o)}
  const b=document.createElement("button");b.className="opt nm";b.setAttribute("data-a",act);b.textContent=label;o.appendChild(b)}
-const JUST_ART={trial:"gavel",arrest:"handcuffs",lawyer:"gavel",plea:"gavel"};
+const JUST_ART={trial:"gavel",arrest:"handcuffs",lawyer:"gavel",plea:"gavel",riot:"handcuffs"};
 function renderModal0(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null,b=!m&&!p?ui.buy:null,pr=!m&&!p&&!b?ui.pro:null,ex=!m&&!p&&!b&&!pr?ui.exam:null,up=!m&&!p&&!b&&!pr&&!ex?ui.upg:null,ca=!m&&!p&&!b&&!pr&&!ex&&!up?ui.casino:null,ln=!m&&!p&&!b&&!pr&&!ex&&!up&&!ca?ui.loan:null,rc=!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln?ui.race:null;
  if(ui.riot&&!m&&!p){if(!$("rboard")){$("mdl").className="mdl ev riot";$("mdl").innerHTML=riotHtml(ui.riot)}el.hidden=false;return}
  if(ui.cf&&!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln&&!rc){const f=ui.cf;$("mdl").className="mdl ev ask buy crimef";
@@ -380,12 +380,12 @@ function pgangsScreen(){const pr=prisonOf();
   +PRISON_GANGS.map((G,i)=>li({a:"pgang",x:i,icon:"shield",title:G.n,sub:pr.gang===i?"Your gang":`Needs respect ${G.need}+`,end:pr.gang===i?"✓":undefined})).join("")+(pr.gang!=null?li({a:"pleave",icon:"x",title:"Leave your gang",sub:PRISON_GANGS[pr.gang].n,tint:"y"}):"")}}
 function pletterScreen(){const L=alive().filter(p=>p.rel!=="pet"&&!["boss","coworker","classmate","teacher","tenant"].includes(p.rel));
  return{title:"Letter",html:L.length?L.map(p=>li({a:"pletter",x:p.id,icon:"pencil",title:`${p.first} ${p.last}`,sub:relLabel(p),bar:p.close})).join(""):card(null,`<div class="muted">There's nobody to write to.</div>`)}}
-function pyardScreen(){return{title:"Prison Yard",html:inmates().map(m=>li({a:"go",x:"inmate|"+m.id,nav:true,icon:"mask",title:m.nick,sub:"Relationship",bar:m.close})).join("")}}
+function pyardScreen(){return{title:"Prison Yard",html:inmates().map(m=>li({a:"go",x:"inmate|"+m.id,nav:true,icon:"mask",title:inmateName(m),sub:"Relationship",bar:m.close})).join("")}}
 function inmateScreen(arg){const id=String(arg||"").split("|")[1]||arg,m=inmateOf(id);if(!m)return{title:"Prison Yard",html:""};
  const tough=m.tough>=75?"Dangerous":m.tough>=45?"Tough":"Soft";
- return{title:m.nick,html:card(null,il("Real name",m.first)+il("Age",String(m.age))+il("Reputation",tough)+il("Gang",m.gang!=null?PRISON_GANGS[m.gang].n:"None")+statRow("Relationship",m.close))
+ return{title:m.nick,html:card(null,il("Name",inmateName(m))+il("Age",String(m.age))+il("Reputation",tough)+il("Gang",m.gang!=null?PRISON_GANGS[m.gang].n:"None")+statRow("Relationship",m.close))
   +[["talk","Talk","chat"],["compliment","Compliment","star"],["favor","Ask for a favor","gift"],["insult","Insult","x"],["attack","Attack","bolt"]].map(([k,t,ic])=>li({a:"inm",x:id+"|"+k,icon:ic,title:t,tint:k==="attack"||k==="insult"?"y":""})).join("")}}
-// Riot mini-game: steer through the cell block, pick up inmates to join you, avoid walls, guards and your own line.
+// Riot mini-game (parked: not reachable yet; it comes back once character portraits exist): steer through the cell block, pick up inmates to join you, avoid walls, guards and your own line.
 const RIOT_N=11,RIOT_GOAL=10;
 function riotNew(){const mid=Math.floor(RIOT_N/2),g={snake:[{x:mid,y:mid}],dir:null,next:null,guards:[],rec:null,n:0,over:false,won:false};riotSpawn(g,"rec");for(let i=0;i<3;i++)riotSpawn(g,"guard");return g}
 function riotFree(g){const L=[];for(let x=0;x<RIOT_N;x++)for(let y=0;y<RIOT_N;y++){if(g.snake.some(s=>s.x===x&&s.y===y)||g.guards.some(s=>s.x===x&&s.y===y)||(g.rec&&g.rec.x===x&&g.rec.y===y))continue;const h=g.snake[0];if(Math.abs(h.x-x)+Math.abs(h.y-y)<3)continue;L.push({x,y})}return L}
@@ -401,7 +401,7 @@ function riotHtml(g){return`<div class="band"><span>Prison</span></div><div clas
  <p class="rcount" id="rcount">Inmates recruited: ${g.n}/${RIOT_GOAL}</p><div class="rboard" id="rboard">${riotBoard(g)}</div>
  <div class="rpad"><button data-a="rdir" data-x="l" aria-label="Left">◀</button><button data-a="rdir" data-x="u" aria-label="Up">▲</button><button data-a="rdir" data-x="d" aria-label="Down">▼</button><button data-a="rdir" data-x="r" aria-label="Right">▶</button></div>`}
 function riotTick(){const g=ui.riot;if(!g)return;riotStep(g);const b=$("rboard"),n=$("rcount");if(b)b.innerHTML=riotBoard(g);if(n)n.textContent=`Inmates recruited: ${g.n}/${RIOT_GOAL}`;
- if(g.over){clearInterval(ui.riotT);ui.riotT=null;setTimeout(()=>{ui.riot=null;out(act(10,()=>riotEnd(g.n,g.won)))},450)}}
+ if(g.over){clearInterval(ui.riotT);ui.riotT=null;setTimeout(()=>{ui.riot=null;renderMain()},450)}}
 function riotDir(d){const g=ui.riot;if(!g||g.over)return;if(!g.dir){g.dir=d;ui.riotT=setInterval(riotTick,240)}else g.next=d}
 function activitiesScreen(){const c=C();
  const right=c.prison?"":`<button class="edit" data-a="favedit">${ui.favEdit?"Done":"Edit"}</button>`;
@@ -691,7 +691,7 @@ const H={
  surprise:()=>{const p=S.pending;if(!p)return;const ok=p.choices.filter(x=>x.ok);if(ok.length)H.choose(String(ok[Math.floor(Math.random()*ok.length)].i))},
  choose:x=>{if(S.pending&&S.pending.kind==="grad"){const to=(S.pending.id==="gradc"?["education","jobs",null]:["education","jobs","military",null])[+x];choose(+x);ui.modal=null;save();renderMain();if(to)push(to);return}
   const dr=S.pending&&S.pending.kind==="drive"&&+x===0;if(dr){S.pending=null;ui.modal=null;save();out(runAct("license"));return}const b=clone(C()),n=logCount();choose(+x);const t=newLogText(n);
-  if(t&&C().alive){const m=outcomeModal({m:t},b,"Age "+C().age);if(m.title==="Age "+C().age)m.title="Moving on";if(S.verdict){m.kicker="Justice";m.title=S.verdict.title;m.tone=S.verdict.tone;if(S.verdict.rows)m.rows=S.verdict.rows;m.art=S.verdict.art}if(S.verdict||!S.pending||!["lawyer","plea"].includes(S.pending.kind))ui.modal=m}S.verdict=null;
+  if(t&&C().alive){const m=outcomeModal({m:t},b,"Age "+C().age);if(m.title==="Age "+C().age)m.title="Moving on";if(S.verdict){m.kicker=S.verdict.kicker||"Justice";m.title=S.verdict.title;m.tone=S.verdict.tone;if(S.verdict.rows)m.rows=S.verdict.rows;m.art=S.verdict.art}if(S.verdict||!S.pending||!["lawyer","plea"].includes(S.pending.kind))ui.modal=m}S.verdict=null;
   save();renderMain()},
  tab:x=>{const c=C();if(c.prison&&c.alive&&JAIL_TABS.includes(x)){ui.modal={kicker:"Inmate",title:"You're in prison",tone:"no",art:"chain",
   body:`Your ${TAB_NAMES[x].toLowerCase()} will have to wait until you're out. ${c.prison.left>=60?"You're serving life.":`${c.prison.left} year${c.prison.left===1?"":"s"} left.`} Everything you can do inside is under Prison.`};renderMain();return}
@@ -721,7 +721,7 @@ const H={
  pjob:x=>out(act(0,()=>prisonJob(x))),pquit:()=>out(act(0,quitPrisonJob)),pgang:x=>out(act(0,()=>joinGang(x))),pleave:()=>out(act(0,leaveGang)),
  pletter:x=>out(act(0,()=>prisonLetter(x))),
  inm:x=>{const[id,k]=x.split("|");const r=act(k==="attack"?0:5,()=>inmateAct(id,k));if(r.ok&&k==="attack"){ui.stack=[];ui.fmv=null}out(r)},
- riot:()=>{const r=riotStart();if(!r.ok)return out(r);ui.riot=riotNew();ui.out=null;renderMain()},
+ riot:()=>{const r=riotPrompt();if(!r.ok)return out(r);ui.out=null;save();renderMain()},
  rdir:x=>riotDir(x),
  cfgo:()=>{const f=ui.cf;if(!f)return;const ti=+$("cft").value,ex={};for(const x of f.extra)ex[x.key]=+$("cfx_"+x.key).value;ui.cf=null;out(crimeCommit(f,ti,ex))},
  anything:()=>{doAnything()},

@@ -36,6 +36,7 @@ final class GameStore {
     /// The crime popup (target + extras dropdowns) while it's open.
     var crimeForm: CrimeForm?
     /// The riot mini-game while it's running.
+    /// The snake riot mini-game (parked until character portraits; riots are a prompt for now).
     var riotOpen = false
     /// Hurt feedback: bumped each time you get hit; `hurtHits` is how many red pulses / haptic taps to play.
     var hurtTick = 0
@@ -172,11 +173,11 @@ final class GameStore {
             let e = y.e[before...]
             modal = Modal(kicker: nil, title: "Result", body: e.map { $0.text }.joined(separator: "\n\n"), tone: "", bars: [], money: 0)
             if let v = game.verdict {
-                modal?.kicker = "Justice"; modal?.title = v.0; modal?.tone = v.1
+                modal?.kicker = game.verdictKicker ?? "Justice"; modal?.title = v.0; modal?.tone = v.1
                 modal?.rows = game.verdictRows ?? []; modal?.art = game.verdictArt
             }
         }
-        game.verdict = nil; game.verdictRows = nil; game.verdictArt = nil
+        game.verdict = nil; game.verdictRows = nil; game.verdictArt = nil; game.verdictKicker = nil
         changed()
     }
     /// Plays one fight round; when the fight ends, shows the result popup.
@@ -195,13 +196,11 @@ final class GameStore {
         run { game.crimeCommit(f, target, extras) }
     }
     func startRiot() {
-        if let e = game.riotStart() { run { e }; return }
-        riotOpen = true; rev += 1
+        let r = game.riotPrompt()
+        if !r.ok { toast = r.m }
+        changed()
     }
-    func endRiot(_ joined: Int, _ won: Bool) {
-        riotOpen = false
-        run { game.riotEnd(joined, won) }
-    }
+    func endRiot(_ joined: Int, _ won: Bool) { riotOpen = false; changed() }
     func surprise() {
         guard let p = game.s.pending else { return }
         let ok = p.choices.filter { $0.ok }

@@ -127,7 +127,7 @@ struct PrisonYardScreen: View {
         let _ = store.rev
         Page(title: "Prison Yard") {
             ForEach(store.game.inmates()) { m in
-                NavigationLink(value: Route.inmate(m.id)) { Row(icon: "mask", title: m.nick, sub: "Relationship", bar: m.close, nav: true) }.buttonStyle(.plain)
+                NavigationLink(value: Route.inmate(m.id)) { Row(icon: "mask", title: Game.inmateName(m), sub: "Relationship", bar: m.close, nav: true) }.buttonStyle(.plain)
             }
         }
     }
@@ -141,7 +141,7 @@ struct InmateScreen: View {
         let g = store.game
         if let m = g.inmates().first(where: { $0.id == id }) {
             Page(title: m.nick) {
-                PopupRows(rows: [["Real name", m.first], ["Age", "\(m.age)"], ["Reputation", m.tough >= 75 ? "Dangerous" : m.tough >= 45 ? "Tough" : "Soft"],
+                PopupRows(rows: [["Name", Game.inmateName(m)], ["Age", "\(m.age)"], ["Reputation", m.tough >= 75 ? "Dangerous" : m.tough >= 45 ? "Tough" : "Soft"],
                                  ["Gang", m.gang.map { g.T("PRISON_GANGS")[$0]["n"].string } ?? "None"]])
                 StatBarRow(label: "Relationship", value: m.close)
                 ForEach([("talk", "Talk", "chat"), ("compliment", "Compliment", "star"), ("favor", "Ask for a favor", "gift"), ("insult", "Insult", "x"), ("attack", "Attack", "bolt")], id: \.0) { k in

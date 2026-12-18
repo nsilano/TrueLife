@@ -199,12 +199,16 @@ public struct Prison: Codable, Equatable {
     public var job: Int? = nil
     public var gang: Int? = nil
     public var foe: String? = nil
+    /// Last inmate id used (new arrivals take the bunks of inmates who die).
+    public var nid: Int? = nil
 }
 
 public struct Inmate: Codable, Equatable, Identifiable {
     public var id: String
     public var nick: String
     public var first: String
+    /// Real surname (older saves don't have one; it's filled in on load). Shown as First "Nick" Last.
+    public var last: String? = nil
     public var age: Int
     public var close: Int
     public var tough: Int

@@ -4,6 +4,25 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Social media: six apps, post types, verification, sponsorships (web + Swift)
 
+### Changed (riots are a prompt for now; inmates have real names)
+- **Starting a riot is now a prompt instead of the snake mini-game.** The mini-game is parked, not deleted: it comes back once character portraits exist, so the inmates you round up can show their faces.
+  - The prompt shows your respect, how many friends you have in the yard and your gang.
+  - **Three ways to start it, plus Never mind:**
+    - **Rally the yard:** the safest.
+    - **Start a brawl in the cafeteria.**
+    - **Set a mattress on fire:** pulls in the most people, and is the most likely to get someone killed.
+  - **You need 10 inmates to join.** How many join depends on your respect, friends in the yard, gang membership and the method, plus luck.
+  - **Not enough join:** the guards shut it down. "Sound the Alarm": respect drops, and maybe a year is added.
+  - **The riot breaks out:**
+    - People are injured, and you can take hits yourself (red pulses).
+    - Inmates can be **killed**, and new arrivals take their bunks. Rarely, a guard dies.
+    - Your **sentence goes up**: 1–3 years, more if someone died, and a lot more for a guard.
+    - Respect jumps. About 1 in 12 times you slip away in the chaos and become a fugitive.
+  - The result popup (kicker "Riot") lists inmates who joined, injured, killed and years added. One riot attempt a year; Never mind doesn't use it up.
+- **Inmates have real names now:** first name, nickname in quotes, last name, e.g. Ricardo "Knuckles" Pérez. First and last names fit the country, so a Mexican prison gets Spanish names. The yard list and riot results use the full name. The inmate's page keeps the nickname as its title, with the full name inside. Inmates in older saves get a surname filled in.
+- **Swift:** the same riot prompt (`riotPrompt` and `resolveRiot` in `PrisonLife.swift`, the "riot" pending kind, verdict kicker and art), inmate surnames (`Inmate.last`, `Game.inmateName`, new arrivals via `replaceInmate`), and the snake popup no longer opens. Tests updated. Not compiled yet.
+- **Tests:** `web/test/prison_shot.js` now covers the yard names, the riot prompt (fits without scrolling), full riots (sentences extended, deaths, rare escape), Never mind and the once-a-year limit.
+
 ### Changed (prison locks the outside world)
 - **In prison, the Occupation, Assets and Relationships tabs lock.** They're grayed out with a small padlock and read **"Inmate"**. Tapping one explains that it has to wait until you're out (with years left) and points you to Prison. The **Activities** tab turns coral and reads **"Prison"**; it opens the prison menu (sentence, appeal, gangs, letters, jobs, yard, riot…).
 - Any Occupation, Assets or Relationships page you had open closes when you're sent to prison. Everything comes back when you're released or escape.

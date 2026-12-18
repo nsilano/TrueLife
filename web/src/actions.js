@@ -373,7 +373,7 @@ function resolvePlea(p,i){const k=S.case,c=C();if(!k)return;S.case=null;const L=
  if(y<=0){crimeResult("Probation");write("You got probation and community service.");return verdict("Guilty: Probation","",[["Sentence","Probation"]])}
  const P=sendToPrison(y,cr);crimeResult(k.juv?`${yrs(y)} juvenile detention`:yrs(y));
  verdict("Guilty","no",[["Sentence",y>=60?"Life":`${y} year${y>1?"s":""}`],["Prison",P.name],["Security",cap(P.sec)]])}
-function verdict(title,tone,rows){S.verdict={title,tone,rows,art:tone==="no"&&rows?"chain":tone==="yes"?"gavel":"handcuffs"}}
+function verdict(title,tone,rows,kicker,art){S.verdict={title,tone,rows,kicker,art:art||(tone==="no"&&rows?"chain":tone==="yes"?"gavel":"handcuffs")}}
 
 function resolveTrial(p,i){const c=C();if(!p.v2)i=i+1;const[lo,hi]=p.years,fr=fineRange();
  if(i===0){write(`You took the plea deal and pleaded guilty to ${p.crime}.`);
@@ -398,7 +398,15 @@ function resolveTrial(p,i){const c=C();if(!p.v2)i=i+1;const[lo,hi]=p.years,fr=fi
 const SEC_WORD={juvenile:"Juvenile",minimum:"Minimum",medium:"Medium",maximum:"Maximum"};
 function prisonOf(){const pr=C().prison;if(!pr)return null;if(pr.respect==null)pr.respect=20;if(!pr.sec)pr.sec=pr.total<=2?"minimum":pr.total<=10?"medium":"maximum";if(!pr.name)pr.name=`${pick(PRISON_PLACES)} ${PRISON_KINDS[pr.sec]}`;return pr}
 // The inmates in your block: a nickname, how tough they are, and how they feel about you.
-function inmates(){const pr=prisonOf();if(!pr)return[];if(!pr.inmates){const nk=shuffled(INMATE_NICKS);pr.inmates=nk.slice(0,10).map((n,i)=>({id:"i"+i,nick:n,first:fname("male"),age:ri(19,64),close:ri(0,15),tough:ri(10,95),gang:ch(.4)?ri(0,PRISON_GANGS.length-1):null}))}return pr.inmates}
+// Inmates have real names plus a yard nickname: First "Nick" Last.
+function newInmate(id,nick){return{id,nick,first:fname("male"),last:lname(),age:ri(19,64),close:ri(0,15),tough:ri(10,95),gang:ch(.4)?ri(0,PRISON_GANGS.length-1):null}}
+function inmates(){const pr=prisonOf();if(!pr)return[];if(!pr.inmates){const nk=shuffled(INMATE_NICKS);pr.inmates=nk.slice(0,10).map((n,i)=>newInmate("i"+i,n))}
+ pr.inmates.forEach(m=>{if(!m.last)m.last=lname()});return pr.inmates}
+const andList=L=>L.length<2?(L[0]||""):L.slice(0,-1).join(", ")+" and "+L[L.length-1];
+const inmateName=m=>`${m.first} "${m.nick}" ${m.last}`;
+// A new arrival takes the bunk of an inmate who died or was moved; ids keep counting up.
+function replaceInmate(pr,m){const used=pr.inmates.map(x=>x.nick),nk=INMATE_NICKS.filter(n=>!used.includes(n)),n=pr.nid=(pr.nid||10)+1;
+ const k=pr.inmates.indexOf(m);if(k>=0)pr.inmates[k]=newInmate("i"+n,nk.length?pick(nk):"New Guy");if(pr.foe===m.id)pr.foe=null}
 const inmateOf=id=>inmates().find(m=>m.id===id);
 function appeal(){const c=C(),pr=prisonOf(),L=yrLimit("appeal",1,"appealed your sentence");if(L)return L;const fee=px(pr.sec==="maximum"?20000:5000);
  if(c.money<fee)return R(`An appeal lawyer wants ${money(fee)}. You can't afford one.`,false);c.money-=fee;
@@ -432,12 +440,32 @@ function inmateAct(id,a){const c=C(),pr=prisonOf(),m=inmateOf(id);if(!m)return R
  if(a==="attack"){pr.behave=clamp(pr.behave-20);pr.foe=id;startFight("inmate");S.fight.foe=nm;return R(`You squared up to ${nm} in the yard.`)}
  return R("Nothing happened.",false)}
 // Riot: the mini-game reports how many inmates you got to join before the guards caught you.
-function riotEnd(n,won){const c=C(),pr=prisonOf();if(!pr)return R("You're not in prison.",false);pr.behave=clamp(pr.behave-(won?40:25));pr.respect=clamp(pr.respect+Math.round(n*1.5)+(won?10:0));
- if(won){if(ch(.3)){const crimeName=pr.crime;c.esc={left:pr.left,crime:crimeName};c.prison=null;c.fugitive=true;c.home={type:"homeless",value:0,mortgage:0,pay:0};return R(`The riot took over the whole block, and in the chaos you slipped over the fence! You're a fugitive now.`,true,null,{title:"Riot!",tone:"yes"})}
-  return R(`You got ${n} inmates to riot. The block was locked down for a week before the guards took it back. Everyone knows your name now.`,true,null,{title:"Riot!",tone:"yes"})}
- const extra=ch(.5)?ri(1,2):0;if(extra){pr.left+=extra;pr.total+=extra}
- return R(`Your riot fell apart after ${n} inmate${n===1?"":"s"} joined.${extra?` ${extra} year${extra>1?"s were":" was"} added to your sentence for inciting a riot.`:""}`,true,null,{title:"Sound the Alarm",tone:"no"})}
-function riotStart(){const pr=prisonOf();if(!pr)return R("You're not in prison.",false);return yrLimit("riot",1,"tried to start a riot")||R("",true)}
+// Starting a riot: a prompt for now (the snake mini-game in ui.js is parked until character portraits exist).
+// You need 10 inmates to join; if they do, the riot breaks out: people get hurt, sometimes killed, and your sentence goes up.
+const RIOT_NEED=10,RIOT_WAYS=[["Rally the yard",0,.15,"You climbed onto a bench in the yard and started shouting about the guards"],["Start a brawl in the cafeteria",2,.3,"You flipped a tray onto the biggest guy in the cafeteria"],["Set a mattress on fire",4,.5,"You lit a mattress and shoved it into the hallway"]];
+function riotPrompt(){const pr=prisonOf();if(!pr)return R("You're not in prison.",false);if(yrCount("riot")>=1)return R("You've already tried to start a riot this year. Try again next year.",false);
+ const L=inmates(),fans=L.filter(m=>m.close>=40).length;
+ S.pending={kind:"riot",title:"Start a Riot",cat:"Prison",tone:"no",text:`You'll need at least ${RIOT_NEED} inmates to join you before the guards lock it down. The more respect you have in the yard, the more will follow you. Bigger chaos pulls in more people, but someone could get killed.`,
+  rows:[["Respect",`${pr.respect}/100`],["Friends in the yard",String(fans)],["Gang",pr.gang!=null?PRISON_GANGS[pr.gang].n:"None"]],
+  choices:RIOT_WAYS.map((w,k)=>({i:k,text:w[0],ok:true})).concat([{i:3,text:"Never mind",ok:true}])};return R("",true)}
+function riotJoin(k){const pr=prisonOf(),L=inmates();return Math.max(0,Math.round(pr.respect/12+L.filter(m=>m.close>=40).length*1.2+(pr.gang!=null?3:0)+RIOT_WAYS[k][1]+ri(-2,5)))}
+function resolveRiot(p,k){const c=C(),pr=prisonOf();if(!pr||k>=3){write("You thought better of starting a riot.");return}
+ yrBump("riot");const W=RIOT_WAYS[k],n=riotJoin(k),L=inmates();pr.behave=clamp(pr.behave-25);
+ if(n<RIOT_NEED){const extra=ch(.5)?1:0;if(extra){pr.left+=1;pr.total+=1}pr.respect=clamp(pr.respect-5);
+  write(`${W[3]}, but only ${n} inmate${n===1?"":"s"} joined in. The guards had it shut down in minutes.${extra?" A year was added to your sentence for inciting a riot.":""}`);
+  return verdict("Sound the Alarm","no",[["Inmates who joined",`${n}/${RIOT_NEED}`],["Years added",String(extra)]],"Riot","handcuffs")}
+ // The riot breaks out
+ const hurt=ri(3,9)+k*2,dead=ch(W[2])?ri(1,k+1):0,guard=ch(.04+k*.04);let you="";
+ if(ch(.35+k*.1)){const h=ri(1,3);add("health",-Math.min(7*h,Math.max(0,c.st.health-5)));S.hits=h;you=` You took ${["a hit","two hits","three hits"][h-1]} in the chaos.`}
+ const victims=shuffled(L.filter(m=>m.id!==pr.foe)).slice(0,dead);victims.forEach(m=>replaceInmate(pr,m));
+ L.forEach(m=>{if(m.close>=20)m.close=clamp(m.close+5)});
+ pr.respect=clamp(pr.respect+15+k*3);pr.behave=clamp(pr.behave-20);
+ if(ch(.08)){const cn=pr.crime;c.esc={left:pr.left,crime:cn};c.prison=null;c.fugitive=true;c.home={type:"homeless",value:0,mortgage:0,pay:0};
+  write(`${W[3]}, and ${n} inmates joined in. The block exploded. ${hurt} people were hurt${dead?` and ${dead} inmate${dead>1?"s were":" was"} killed`:""}. In the chaos, you slipped over the fence! You're a fugitive now.${you}`);
+  return verdict("Riot!","yes",[["Inmates who joined",String(n)],["Injured",String(hurt)],["Killed",String(dead+(guard?1:0))]],"Riot","handcuffs")}
+ const extra=ri(1,3)+(dead?ri(1,3):0)+(guard?ri(4,8):0);pr.left+=extra;pr.total+=extra;
+ write(`${W[3]}, and ${n} inmates joined in. The riot took over the block for hours. ${hurt} people were hurt${dead?`, and ${andList(victims.map(inmateName))} ${dead>1?"were":"was"} killed`:""}${guard?". A guard died":""}.${you} When it was over, ${extra} year${extra>1?"s were":" was"} added to your sentence for starting it.`);
+ verdict("Riot!","no",[["Inmates who joined",String(n)],["Injured",String(hurt)],["Killed",String(dead+(guard?1:0))],["Years added",String(extra)]],"Riot","handcuffs")}
 const PRISON_ACTS={
  appeal:{name:"Appeal",sub:"Appeal your sentence",fn:appeal},
  bribe:{name:"Bribe a guard",sub:"Pay your way out",fn:bribeGuards},

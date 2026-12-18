@@ -144,7 +144,7 @@ struct EventPopup: View {
         let isLove = p.type == "love", isMeet = p.kind == "meet"
         let border = isMeet ? (isLove ? Theme.pink : Theme.yellow) : (p.tone == "yes" ? Color(hex: 0x2FB36B) : Theme.ember)
         PopupBox(border: border, banner: p.who != nil ? (p.whoRel ?? "") : (p.cat.isEmpty ? "Life" : p.cat), bannerName: p.who, bannerColor: border, title: p.title.isEmpty ? "Something happened" : p.title, icon: isMeet ? (isLove ? "heart" : "chat") : "spark",
-                 art: ["trial": "gavel", "arrest": "handcuffs", "lawyer": "gavel", "plea": "gavel"][p.kind]) {
+                 art: ["trial": "gavel", "arrest": "handcuffs", "lawyer": "gavel", "plea": "gavel", "riot": "handcuffs"][p.kind]) {
             VStack(spacing: 9) {
                     Text(p.text).font(Theme.font(14)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 14)
                     if let rows = p.rows { PopupRows(rows: rows) }

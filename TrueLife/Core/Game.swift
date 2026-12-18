@@ -69,6 +69,7 @@ public final class Game {
     /// Extra lines for the verdict popup (sentence, prison, security) and its picture.
     public var verdictRows: [[String]]? = nil
     public var verdictArt: String? = nil
+    public var verdictKicker: String? = nil
     /// Punches you just took outside a fight (a victim fighting back, the police roughing you up); the app plays that many red pulses.
     public var hits = 0
     /// The strangers you could pick as a murder victim this year.

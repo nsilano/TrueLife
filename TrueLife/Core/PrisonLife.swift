@@ -18,9 +18,23 @@ extension Game {
         guard prisonOf() != nil else { return [] }
         if c.prison!.inmates == nil {
             let nk = shuffled(T("INMATE_NICKS").strings), gangs = T("PRISON_GANGS").array.count
-            c.prison!.inmates = (0..<10).map { i in Inmate(id: "i\(i)", nick: nk[i], first: fname("male"), age: ri(19, 64), close: ri(0, 15), tough: ri(10, 95), gang: ch(0.4) ? ri(0, gangs - 1) : nil) }
+            c.prison!.inmates = (0..<10).map { i in newInmate("i\(i)", nk[i], gangs) }
         }
+        if c.prison!.inmates!.contains(where: { $0.last == nil }) { for i in c.prison!.inmates!.indices where c.prison!.inmates![i].last == nil { c.prison!.inmates![i].last = lname() } }
         return c.prison!.inmates!
+    }
+    func newInmate(_ id: String, _ nick: String, _ gangs: Int) -> Inmate {
+        Inmate(id: id, nick: nick, first: fname("male"), last: lname(), age: ri(19, 64), close: ri(0, 15), tough: ri(10, 95), gang: ch(0.4) ? ri(0, gangs - 1) : nil)
+    }
+    /// First "Nick" Last.
+    public static func inmateName(_ m: Inmate) -> String { "\(m.first) \"\(m.nick)\" \(m.last ?? "")".trimmingCharacters(in: .whitespaces) }
+    static func andList(_ L: [String]) -> String { L.count < 2 ? (L.first ?? "") : L.dropLast().joined(separator: ", ") + " and " + L.last! }
+    /// A new arrival takes the bunk of an inmate who died.
+    func replaceInmate(_ id: String) {
+        guard var pr = c.prison, var L = pr.inmates, let k = L.firstIndex(where: { $0.id == id }) else { return }
+        let used = L.map { $0.nick }, nk = T("INMATE_NICKS").strings.filter { !used.contains($0) }, n = (pr.nid ?? 10) + 1
+        L[k] = newInmate("i\(n)", pick(nk) ?? "New Guy", T("PRISON_GANGS").array.count)
+        pr.nid = n; pr.inmates = L; if pr.foe == id { pr.foe = nil }; c.prison = pr
     }
     func freeFromPrison() { c.prison = nil; c.home = Home.simple(canGoHome ? "parents" : "homeless") }
     func appeal() -> Result {
@@ -122,21 +136,57 @@ extension Game {
             }
         }
     }
-    /// Riot mini-game result: how many inmates joined before the guards caught you, and whether you got all of them.
-    public func riotStart() -> Result? { guard prisonOf() != nil else { return NO("You're not in prison.") }; if let e = yrLimit("riot", 1, "tried to start a riot") { return e }; yrBump("riot"); return nil }
-    public func riotEnd(_ n: Int, _ won: Bool) -> Result {
-        act(10) {
-            guard prisonOf() != nil else { return NO("You're not in prison.") }
-            editPrison { $0.behave = clamp($0.behave - (won ? 40 : 25)); $0.respect = clamp(($0.respect ?? 20) + jsRound(Double(n) * 1.5) + (won ? 10 : 0)) }
-            if won {
-                if ch(0.3) { let pr = c.prison!; c.escLeft = pr.left; c.escCrime = pr.crime; c.prison = nil; c.fugitive = true; c.home = Home.simple("homeless")
-                    return R("The riot took over the whole block, and in the chaos you slipped over the fence! You're a fugitive now.", title: "Riot!", tone: "yes") }
-                return R("You got \(n) inmates to riot. The block was locked down for a week before the guards took it back. Everyone knows your name now.", title: "Riot!", tone: "yes")
-            }
-            let extra = ch(0.5) ? ri(1, 2) : 0
-            if extra > 0 { editPrison { $0.left += extra; $0.total += extra } }
-            return R("Your riot fell apart after \(n) inmate\(n == 1 ? "" : "s") joined.\(extra > 0 ? " \(extra) year\(extra > 1 ? "s were" : " was") added to your sentence for inciting a riot." : "")", title: "Sound the Alarm", tone: "no")
+    // MARK: Riot (a prompt for now; the snake mini-game in CrimeViews.swift is parked until character portraits exist)
+    static let riotNeed = 10
+    static let riotWays: [(text: String, bonus: Int, kill: Double, line: String)] = [
+        ("Rally the yard", 0, 0.15, "You climbed onto a bench in the yard and started shouting about the guards"),
+        ("Start a brawl in the cafeteria", 2, 0.3, "You flipped a tray onto the biggest guy in the cafeteria"),
+        ("Set a mattress on fire", 4, 0.5, "You lit a mattress and shoved it into the hallway")]
+    public func riotPrompt() -> Result {
+        guard let pr = prisonOf() else { return NO("You're not in prison.") }
+        if yrCount("riot") >= 1 { return NO("You've already tried to start a riot this year. Try again next year.") }
+        let fans = inmates().filter { $0.close >= 40 }.count
+        var p = Pending(kind: "riot", title: "Start a Riot", cat: "Prison",
+                        text: "You'll need at least \(Game.riotNeed) inmates to join you before the guards lock it down. The more respect you have in the yard, the more will follow you. Bigger chaos pulls in more people, but someone could get killed.",
+                        choices: Game.riotWays.enumerated().map { PChoice(id: $0.offset, text: $0.element.text) } + [PChoice(id: 3, text: "Never mind")])
+        p.rows = [["Respect", "\(pr.respect ?? 20)/100"], ["Friends in the yard", "\(fans)"], ["Gang", pr.gang.map { T("PRISON_GANGS")[$0]["n"].string } ?? "None"]]; p.tone = "no"
+        s.pending = p
+        return R("")
+    }
+    func riotJoin(_ k: Int) -> Int {
+        let pr = c.prison!, L = inmates()
+        return max(0, jsRound(Double(pr.respect ?? 20) / 12 + Double(L.filter { $0.close >= 40 }.count) * 1.2 + (pr.gang != nil ? 3 : 0) + Double(Game.riotWays[k].bonus) + Double(ri(-2, 5))))
+    }
+    func resolveRiot(_ k: Int) {
+        guard prisonOf() != nil, k < 3 else { write("You thought better of starting a riot."); return }
+        yrBump("riot")
+        let W = Game.riotWays[k], n = riotJoin(k), L = inmates()
+        editPrison { $0.behave = clamp($0.behave - 25) }
+        if n < Game.riotNeed {
+            let extra = ch(0.5) ? 1 : 0
+            editPrison { if extra > 0 { $0.left += 1; $0.total += 1 }; $0.respect = clamp(($0.respect ?? 20) - 5) }
+            write("\(W.line), but only \(n) inmate\(n == 1 ? "" : "s") joined in. The guards had it shut down in minutes.\(extra > 0 ? " A year was added to your sentence for inciting a riot." : "")")
+            return setVerdict("Sound the Alarm", "no", [["Inmates who joined", "\(n)/\(Game.riotNeed)"], ["Years added", "\(extra)"]], kicker: "Riot", art: "handcuffs")
         }
+        let hurt = ri(3, 9) + k * 2, dead = ch(W.kill) ? ri(1, k + 1) : 0, guard = ch(0.04 + Double(k) * 0.04)
+        var you = ""
+        if ch(0.35 + Double(k) * 0.1) { let h = ri(1, 3); hurtBy(h, 7); you = " You took \(["a hit", "two hits", "three hits"][h - 1]) in the chaos." }
+        let foe = c.prison?.foe, victims = Array(shuffled(L.filter { $0.id != foe }).prefix(dead))
+        victims.forEach { replaceInmate($0.id) }
+        editPrison { pr in
+            for i in (pr.inmates ?? []).indices where pr.inmates![i].close >= 20 { pr.inmates![i].close = clamp(pr.inmates![i].close + 5) }
+            pr.respect = clamp((pr.respect ?? 20) + 15 + k * 3); pr.behave = clamp(pr.behave - 20)
+        }
+        let killedT = dead > 0 ? ", and \(Game.andList(victims.map(Game.inmateName))) \(dead > 1 ? "were" : "was") killed" : ""
+        if ch(0.08) {
+            let pr = c.prison!; c.escLeft = pr.left; c.escCrime = pr.crime; c.prison = nil; c.fugitive = true; c.home = Home.simple("homeless")
+            write("\(W.line), and \(n) inmates joined in. The block exploded. \(hurt) people were hurt\(dead > 0 ? " and \(dead) inmate\(dead > 1 ? "s were" : " was") killed" : ""). In the chaos, you slipped over the fence! You're a fugitive now.\(you)")
+            return setVerdict("Riot!", "yes", [["Inmates who joined", "\(n)"], ["Injured", "\(hurt)"], ["Killed", "\(dead + (guard ? 1 : 0))"]], kicker: "Riot", art: "handcuffs")
+        }
+        let extra = ri(1, 3) + (dead > 0 ? ri(1, 3) : 0) + (guard ? ri(4, 8) : 0)
+        editPrison { $0.left += extra; $0.total += extra }
+        write("\(W.line), and \(n) inmates joined in. The riot took over the block for hours. \(hurt) people were hurt\(killedT)\(guard ? ". A guard died" : "").\(you) When it was over, \(extra) year\(extra > 1 ? "s were" : " was") added to your sentence for starting it.")
+        setVerdict("Riot!", "no", [["Inmates who joined", "\(n)"], ["Injured", "\(hurt)"], ["Killed", "\(dead + (guard ? 1 : 0))"], ["Years added", "\(extra)"]], kicker: "Riot", art: "handcuffs")
     }
     /// The Sentence popup.
     public func sentenceModal() -> Modal? {
