@@ -1,10 +1,18 @@
 # TrueLife project rules
 
-## Changelog (standing rule, applies to every push)
-Whenever you push changes to GitHub, first add an entry to `CHANGELOG.md` describing **everything that was changed in the entire conversation** since the previous entry — features, fixes, content, tooling and process changes, on both the Swift app and the web artifact. Put the entry at the top, under a new heading (or `[Unreleased]` until released). Do not push without updating the changelog in the same commit.
+**The full shared rules live in `AGENTS.md`. Read it and follow it.** This project is built by Claude and ChatGPT (Codex) taking turns, and `AGENTS.md` is the shared memory both agents read.
 
-## Other standing rules
-- All game text, names and art must be original. **Temporary exception (user request):** car makes and models use real names as placeholders (`CAR_LOW`, `CAR_HIGH`, `CAR_SPORT` in `web/src/market.js`); replace them with original names before release. **Same temporary exception (user request):** social media apps use real names as placeholders (Instagram, TikTok, Twitter, YouTube, Facebook, Snapchat in `PLATFORMS`, `web/src/extras.js`, and `Game.platforms` in Swift); call it Twitter, not X. Sponsor brands, icons and art stay original. Genre mechanics are fine; never copy another game's names, text or art.
-- The main game is written in Swift (`TrueLife/Core` is the engine, tested with `swift test`). The web version in `web/` is kept in sync and published as an artifact until TestFlight.
-- Keep the web engine and the Swift engine in step. Static tables go through `web/tools/export_world.js` → `TrueLife/Resources/Content/world.json`; events and jobs JSON are copied from `web/content/`.
+@AGENTS.md
+
+## Changelog (standing rule, applies to every push)
+Before **every** push to GitHub, update `CHANGELOG.md` in the same commit. Do both steps:
+1. Rewrite the **Handoff** block at the top so it is true after the push. It covers the state of the game, half-done work, known bugs and failing tests, next steps, and the owner's standing requests.
+2. Add a detailed entry using the exact template in `AGENTS.md` §2. It covers **everything changed in the whole conversation** since the previous entry: features, fixes, content, tooling and process, on both the Swift app and the web artifact.
+
+Be as detailed as possible and always use the same format, because ChatGPT picks up from the changelog with no other context. Do not push without it.
+
+## Other standing rules (details in AGENTS.md)
+- All game text, names and art must be original. Temporary exceptions: real car names (`CAR_LOW`, `CAR_HIGH`, `CAR_SPORT`) and real social app names (Twitter, not X).
+- Swift (`TrueLife/Core`) is the main game; `web/` is kept in sync and shown as an artifact until TestFlight. Build in web first, then port to Swift.
+- Keep the engines in step. Static tables go through `node web/tools/export_world.js TrueLife/Resources/Content/world.json`, and events/jobs JSON are copied from `web/content/`.
 - Do not create a pull request unless asked.

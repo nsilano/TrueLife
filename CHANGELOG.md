@@ -2,7 +2,75 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
+## Handoff (keep this block current; rewrite it on every push)
+_Last updated: 2026-12-18 by Claude · branch `claude/youthful-edison-smj6nu` (118+ commits ahead of `main`, not merged yet) · commit after this push: see `git log -1`_
+
+### State of the game right now
+- Core life sim works: aging, events, school, jobs, money, health and death (web + Swift).
+- Relationships, dating and proposals, kids, pets, and generations (continue as your child, with estate tax by country) (web + Swift).
+- Assets: homes, rentals with tenants, cars, a car-gift event, loans, finances and a yearly portfolio report (web + Swift).
+- Social media: six apps, post types, verification, sponsorships and fame events (web + Swift).
+- Casino, races, martial arts, fights and gigs (web + Swift).
+- Crime: every crime opens a target-picking popup first (e.g. murder anyone you know; burglary victims by occupation, with matching loot) (web + Swift).
+- Justice: arrest → hire a lawyer → plea → verdict, and crime severity sets the sentence (web + Swift).
+- Prison:
+  - The prison menu has sentence, appeal, bribe a guard, cry, escape, gangs, infirmary, a letter home, Mind & Body, prison jobs, the yard and a riot prompt (web + Swift).
+  - While in prison, the Occupation/Assets/Relationships tabs are locked and read "Inmate", and Activities becomes "Prison".
+  - Inmates have names in the form First "Nick" Last.
+- Stolen cars: car theft puts the car in your vehicles, marked STOLEN. Driving it risks being pulled over, or you can sell it to a chop shop (web + Swift).
+- Death screen: an original headstone with an obituary (web + Swift).
+- Hit animation, screen shake and haptics (web + Swift).
+- Dev console for testing (web + Swift).
+
+### In progress / half-done
+- **Character portraits:** the owner is generating layered, shoulders-up avatar art in ChatGPT. Parts: base face in 10 skin tones, eyes, brows, nose, mouth, facial hair, 30+ hairstyles in front and back layers, 20+ shirts and accessories, all on one 1024×1024 transparent canvas. When the PNGs arrive, build a random portrait composer (web first, then Swift) and show the portraits on people and inmates.
+- **Riot mini-game:** planned as a snake-style game where you gather 10 inmates and then the riot happens (injuries, deaths, extended sentence). For now it is a prompt (`riotPrompt`/`resolveRiot` in `web/src/actions.js`; `Core/PrisonLife.swift`). Build the game once portraits exist.
+- Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
+
+### Known bugs and failing tests
+- **Swift has never been compiled.** Claude's container has no Swift toolchain. Run `swift test` and an Xcode build on a Mac, then fix any compile errors first.
+- `web/test/meet.js` and `web/test/shot3.js` fail. These are pre-existing: both expect older UI. They are not regressions.
+
+### Next steps (in priority order)
+1. Compile the Swift app in Xcode and run `swift test`. Fix any errors.
+2. Character portrait system, once the art exists.
+3. Riot snake mini-game, using the portraits.
+4. Replace the placeholder car names and social app names with original ones before release.
+5. Merge `claude/youthful-edison-smj6nu` into `main` when the owner says so.
+
+### Owner's standing requests and preferences
+- Players should never tap something and have it just happen. Risky or targeted actions open a prompt that explains the outcome and lets the player choose.
+- Prompts must fit a phone screen without scrolling. Menus can scroll.
+- No main menu screen.
+- Screenshots the owner shares from other games are layout references only. Make original versions.
+- Crying in prison must cost a lot of respect.
+- The owner is on a tight usage budget. Be efficient, and keep chat replies short.
+
 ## [Unreleased] – Social media: six apps, post types, verification, sponsorships (web + Swift)
+
+### Added (shared rules for Claude + ChatGPT, handoff block) – 2026-12-18, Claude
+**What the owner asked for:** the owner will split work between Claude and ChatGPT (Codex). Every push must update a very detailed, consistently formatted changelog, so either AI can pick up exactly where the other left off.
+
+**What changed for the player:** None (process only).
+
+**How it works (code):**
+- New `AGENTS.md`: the shared rules file, which Codex reads automatically. It covers:
+  - The start-of-session routine.
+  - The mandatory changelog rule and exact entry template.
+  - The project layout, and the web-first-then-Swift workflow.
+  - The coding style for web and Swift.
+  - The originality rules and git rules.
+- `CLAUDE.md` now imports `AGENTS.md` and repeats the changelog rule.
+- `CHANGELOG.md` now starts with a **Handoff** block (state, half-done work, bugs, next steps, owner preferences). It is rewritten on every push.
+
+**Web ↔ Swift parity:** N/A.
+
+**Tests:** None (docs only).
+
+**Files touched:** `AGENTS.md` (new), `CLAUDE.md`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** None.
+
 
 ### Fixed (prison buttons did nothing)
 - **Every one-tap prison action works again.** The button handler for prison actions was lost when the crime handler was rewritten for target popups, so tapping these did nothing on the web:
