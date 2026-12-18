@@ -101,8 +101,13 @@ function hurtCheck(){if(S.hits){ui.hits=S.hits;delete S.hits}const c=C(),h=c.st.
  const hits=ui.hits;ui.hits=0;if(!c.alive||ui.setup)return;
  if(hits){hurtFx(hits);return}
  if(was&&was.id===ui.hpAt.id&&was.age===c.age&&h<was.h-1)hurtFx(was.h-h>=15?2:1)}
+// In prison the Occupation, Assets and Relationships tabs lock and read "Inmate"; Activities becomes the Prison menu.
+const JAIL_TABS=["work","assets","people"],TAB_NAMES={work:"Occupation",assets:"Assets",people:"Relationships",activities:"Activities"};
 function renderMain(){const c=C();
  if(c.prison&&top()&&["crime","jobs","sector","group","relocate","lifestyle","properties"].includes(top().id))ui.stack=[];
+ if(c.prison&&ui.stack.length&&JAIL_TABS.includes(ui.stack[0].id))ui.stack=[];
+ document.querySelectorAll("nav .tab").forEach(b=>{const k=b.dataset.x,jail=!!c.prison&&c.alive,locked=jail&&JAIL_TABS.includes(k);b.classList.toggle("jail",locked);b.classList.toggle("cell",jail&&k==="activities");
+  b.querySelector(".tl").textContent=locked?"Inmate":jail&&k==="activities"?"Prison":TAB_NAMES[k];b.setAttribute("aria-label",locked?`${TAB_NAMES[k]} (locked while you're in prison)`:b.querySelector(".tl").textContent)});
  $("hdr").innerHTML=headerHtml();
  const L=S.log.length+S.log.reduce((s,y)=>s+y.e.length,0);
  if(L!==ui.lastLogLen){
@@ -688,7 +693,9 @@ const H={
   const dr=S.pending&&S.pending.kind==="drive"&&+x===0;if(dr){S.pending=null;ui.modal=null;save();out(runAct("license"));return}const b=clone(C()),n=logCount();choose(+x);const t=newLogText(n);
   if(t&&C().alive){const m=outcomeModal({m:t},b,"Age "+C().age);if(m.title==="Age "+C().age)m.title="Moving on";if(S.verdict){m.kicker="Justice";m.title=S.verdict.title;m.tone=S.verdict.tone;if(S.verdict.rows)m.rows=S.verdict.rows;m.art=S.verdict.art}if(S.verdict||!S.pending||!["lawyer","plea"].includes(S.pending.kind))ui.modal=m}S.verdict=null;
   save();renderMain()},
- tab:x=>{ui.stack=[{id:x}];ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain();$("pgbody").scrollTop=0},
+ tab:x=>{const c=C();if(c.prison&&c.alive&&JAIL_TABS.includes(x)){ui.modal={kicker:"Inmate",title:"You're in prison",tone:"no",art:"chain",
+  body:`Your ${TAB_NAMES[x].toLowerCase()} will have to wait until you're out. ${c.prison.left>=60?"You're serving life.":`${c.prison.left} year${c.prison.left===1?"":"s"} left.`} Everything you can do inside is under Prison.`};renderMain();return}
+  ui.stack=[{id:x}];ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain();$("pgbody").scrollTop=0},
  go:x=>{const[id,arg]=split(x);push(id,arg||undefined)},
  kidpay:x=>{const q=x.split("|");ui.buy=null;if(q[0]==="cancel"){renderMain();return}KIDPAY=q[0];try{out(runAct(q[1],q.slice(2).join("|")||undefined))}finally{KIDPAY=null}},
  petopen:x=>{ui.buy=petInfo(x);renderMain()},petbuy:x=>{ui.buy=null;out(act(5,()=>petBuy(x)))},

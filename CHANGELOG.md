@@ -4,6 +4,12 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Social media: six apps, post types, verification, sponsorships (web + Swift)
 
+### Changed (prison locks the outside world)
+- **In prison, the Occupation, Assets and Relationships tabs lock.** They're grayed out with a small padlock and read **"Inmate"**. Tapping one explains that it has to wait until you're out (with years left) and points you to Prison. The **Activities** tab turns coral and reads **"Prison"**; it opens the prison menu (sentence, appeal, gangs, letters, jobs, yard, riot…).
+- Any Occupation, Assets or Relationships page you had open closes when you're sent to prison. Everything comes back when you're released or escape.
+- **Swift:** the same in `BottomBar` (locked tabs, the "Inmate" and "Prison" labels, the explanation popup, open pages closing). The Activities page title reads "Prison" while you're inside. Not compiled yet.
+- **Tests:** new `web/test/jail_tabs.js`. `prison_assets.js` now checks that the Assets tab is locked in prison and opens normally again once you're out.
+
 ### Changed (death screen: a headstone first)
 - **Dying now shows a full headstone first.** Continue then opens the existing life summary (accomplishments, estate, family line, Continue as a Child, Start a New Life, Main Menu). The art and text are original. The headstone has:
   - A rough-topped gray stone with a lit candle emblem, plus grass and pebbles at its foot.

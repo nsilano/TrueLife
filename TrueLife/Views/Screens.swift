@@ -77,7 +77,7 @@ struct ActivitiesScreen: View {
     var body: some View {
         let _ = store.rev
         let g = store.game, c = store.c
-        Page(title: "Activities") {
+        Page(title: c.prison != nil ? "Prison" : "Activities") {
             if c.prison != nil { PrisonSection() }
             else {
                 let items = activityItems(g)

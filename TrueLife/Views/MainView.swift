@@ -149,12 +149,28 @@ struct BottomBar: View {
             tab("Relationships", "heart.fill", .people)
             tab("Activities", "ellipsis.circle.fill", .activities)
         }.padding(.horizontal, 6).padding(.top, 6).padding(.bottom, 4).background(Theme.panel)
+        // Going to prison closes any open Occupation, Assets or Relationships page.
+        .onChange(of: jailed) { _, j in if j, let r = path.first, [Route.work, .assets, .people].contains(r) { path = [] } }
     }
+    private var jailed: Bool { store.c.prison != nil && store.c.alive }
+    /// In prison, Occupation, Assets and Relationships lock and read "Inmate"; Activities becomes "Prison".
     func tab(_ name: String, _ symbol: String, _ r: Route) -> some View {
-        Button { path.append(r) } label: {
-            VStack(spacing: 3) { Image(systemName: symbol).font(.system(size: 20)); Text(name).font(Theme.font(10, .semibold)) }
-                .foregroundStyle(Theme.muted).frame(maxWidth: .infinity)
+        let locked = jailed && [Route.work, .assets, .people].contains(r), cell = jailed && r == .activities
+        return Button {
+            if locked, let pr = store.c.prison {
+                store.modal = Modal(kicker: "Inmate", title: "You're in prison",
+                                    body: "Your \(name.lowercased()) will have to wait until you're out. \(pr.left >= 60 ? "You're serving life." : "\(pr.left) year\(pr.left == 1 ? "" : "s") left.") Everything you can do inside is under Prison.",
+                                    tone: "no", art: "chain")
+            } else { path.append(r) }
+        } label: {
+            VStack(spacing: 3) {
+                Image(systemName: symbol).font(.system(size: 20))
+                    .overlay(alignment: .topTrailing) { if locked { Image(systemName: "lock.fill").font(.system(size: 9, weight: .bold)).offset(x: 9, y: -4) } }
+                Text(locked ? "Inmate" : cell ? "Prison" : name).font(Theme.font(10, .semibold))
+            }
+            .foregroundStyle(cell ? Theme.coral : Theme.muted).opacity(locked ? 0.42 : 1).frame(maxWidth: .infinity)
         }.buttonStyle(.plain)
+        .accessibilityLabel(locked ? "\(name), locked while you're in prison" : cell ? "Prison" : name)
     }
 }
 
