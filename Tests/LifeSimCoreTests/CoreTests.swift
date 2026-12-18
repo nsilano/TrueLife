@@ -604,6 +604,20 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(added)
     }
 
+    func testHeadstoneFactsBadgeAndObituary() throws {
+        let g = try makeGame()
+        g.newLife("Ada", "Stone", "female", country: "United States")
+        g.c.age = 84; g.s.peakNet = 3_000_000; g.s.pending = nil
+        let p = Person(id: "lv1", first: "Max", last: "Hill", g: "male", rel: "partner", age: 80, close: 70)
+        g.c.people.append(p); g.write("x")
+        g.c.people.removeAll { $0.id == "lv1" }; g.write("y")
+        g.die("heart failure")
+        XCTAssertEqual(g.graveBadge?.name, "Millionaire")
+        let f = Dictionary(uniqueKeysWithValues: g.graveFacts)
+        XCTAssertEqual(f["Lovers"], "1"); XCTAssertNotNil(f["Residence"]); XCTAssertNotNil(f["Career"]); XCTAssertNotNil(f["Education"])
+        let ob = g.obituary(); XCTAssertEqual(ob.count, 2); XCTAssertTrue(ob[0].contains("at the age of 84")); XCTAssertEqual(ob, g.obituary(), "stable across draws")
+    }
+
     func testCrimeFormsAndPrisonLife() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil, country: "United States")

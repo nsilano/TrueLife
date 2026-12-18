@@ -161,10 +161,12 @@ struct BottomBar: View {
 struct DeathView: View {
     @Environment(GameStore.self) private var store
     @State private var picking = false
+    @State private var tomb = true
     var body: some View {
         let c = store.c, g = store.game
         ZStack {
             Theme.background.opacity(0.98).ignoresSafeArea()
+            if tomb { TombView { withAnimation(.easeOut(duration: 0.25)) { tomb = false } }.transition(.opacity) } else {
             ScrollView {
                 if picking { heirPicker(g) } else {
                     VStack(spacing: 14) {
@@ -201,6 +203,7 @@ struct DeathView: View {
                         if store.canUndo { BlueButton(text: store.undoCount > 1 ? "Undo last year (\(store.undoCount))" : "Undo last year") { store.undo() } }
                     }.padding(20)
                 }
+            }
             }
         }
     }
@@ -243,5 +246,120 @@ struct DeathView: View {
     }
     private func line(_ l: String, _ v: String) -> some View {
         HStack { Text(l).foregroundStyle(Theme.muted); Spacer(); Text(v).foregroundStyle(Theme.text).bold() }.font(Theme.font(15))
+    }
+}
+
+/// The headstone shown first when you die: a badge sash, five facts, the obituary, grass at the foot, then Continue.
+struct TombView: View {
+    @Environment(GameStore.self) private var store
+    var onContinue: () -> Void
+    var body: some View {
+        let g = store.game, c = store.c
+        ScrollView {
+            VStack(spacing: 14) {
+                VStack(spacing: 6) {
+                    TombCandle().frame(width: 54, height: 62).padding(.top, 6)
+                    Text("\(c.first) \(c.last)".uppercased()).font(Theme.font(28, .black)).tracking(1.5).foregroundStyle(Color(hex: 0xF4F4F0))
+                        .multilineTextAlignment(.center).shadow(color: Color(hex: 0x4A4F50), radius: 0, y: 2)
+                    Text("AGED \(c.age) YEAR\(c.age == 1 ? "" : "S")").font(Theme.font(16, .black)).tracking(1.6).foregroundStyle(Color(hex: 0xEDEDE8)).shadow(color: Color(hex: 0x4A4F50), radius: 0, y: 2)
+                    VStack(alignment: .leading, spacing: 3) {
+                        ForEach(g.graveFacts, id: \.0) { f in (Text("\(f.0): ").bold() + Text(f.1)).font(Theme.font(15)).foregroundStyle(Color(hex: 0xF6F6F2)) }
+                    }.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 18).padding(.top, 6)
+                    ForEach(g.obituary(), id: \.self) { t in
+                        Text(t).font(Theme.font(15)).foregroundStyle(Color(hex: 0xE7E9E6)).multilineTextAlignment(.center).padding(.top, 4)
+                    }
+                    TombGrass().frame(height: 52).padding(.horizontal, -22).padding(.top, 10)
+                }
+                .padding(.horizontal, 22).padding(.top, 26)
+                .frame(maxWidth: 360)
+                .background(LinearGradient(colors: [Color(hex: 0x9AA0A0), Color(hex: 0x7E8586), Color(hex: 0x6C7374)], startPoint: .top, endPoint: .bottom))
+                .overlay(alignment: .topLeading) { if let b = g.graveBadge { TombSash(badge: b) } }
+                .clipShape(TombShape())
+                .shadow(color: .black.opacity(0.5), radius: 14, y: 8)
+                Button(action: onContinue) {
+                    Text("Continue").font(Theme.font(21, .black)).foregroundStyle(.white).frame(maxWidth: 360, minHeight: 54)
+                        .background(LinearGradient(colors: [Color(hex: 0x2FB24B), Color(hex: 0x1E9638)], startPoint: .top, endPoint: .bottom), in: Capsule())
+                        .overlay(Capsule().stroke(.white, lineWidth: 4)).overlay(Capsule().stroke(Color(hex: 0x1E9638), lineWidth: 3).padding(-3))
+                }.buttonStyle(.plain)
+                if store.canUndo {
+                    Button { store.undo() } label: { Text("Turn back the clock one year").font(Theme.font(16, .bold)).underline().foregroundStyle(Color(hex: 0xF6D24A)) }.buttonStyle(.plain)
+                }
+            }.padding(20).frame(maxWidth: .infinity)
+        }
+    }
+}
+
+/// Headstone outline: a rough, uneven top edge and slightly rounded bottom corners.
+struct TombShape: Shape {
+    func path(in r: CGRect) -> Path {
+        let pts: [(CGFloat, CGFloat)] = [(0, 0.09), (0.06, 0.04), (0.14, 0.024), (0.24, 0.006), (0.38, 0), (0.5, 0.008), (0.63, 0), (0.77, 0.01), (0.88, 0.03), (0.95, 0.055), (1, 0.09)]
+        let topH = min(r.height, 560)
+        var p = Path()
+        p.move(to: CGPoint(x: r.minX, y: r.minY + pts[0].1 * topH))
+        for q in pts.dropFirst() { p.addLine(to: CGPoint(x: r.minX + q.0 * r.width, y: r.minY + q.1 * topH)) }
+        p.addLine(to: CGPoint(x: r.maxX, y: r.maxY - 10)); p.addQuadCurve(to: CGPoint(x: r.maxX - 10, y: r.maxY), control: CGPoint(x: r.maxX, y: r.maxY))
+        p.addLine(to: CGPoint(x: r.minX + 10, y: r.maxY)); p.addQuadCurve(to: CGPoint(x: r.minX, y: r.maxY - 10), control: CGPoint(x: r.minX, y: r.maxY))
+        p.closeSubpath()
+        return p
+    }
+}
+
+/// The diagonal badge across the stone's top-left corner (Famous, Millionaire, Inmate…).
+struct TombSash: View {
+    var badge: GraveBadge
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: Row.symbol(badge.icon)).font(.system(size: 14, weight: .bold))
+            Text(badge.name).font(Theme.font(17, .black)).italic()
+        }
+        .foregroundStyle(.white).shadow(color: .black.opacity(0.35), radius: 0, y: 2)
+        .frame(width: 230).padding(.vertical, 7)
+        .background(Color(hex: badge.color))
+        .overlay(alignment: .top) { Rectangle().fill(.white.opacity(0.33)).frame(height: 3) }
+        .overlay(alignment: .bottom) { Rectangle().fill(.black.opacity(0.2)).frame(height: 3) }
+        .rotationEffect(.degrees(-40))
+        .offset(x: -62, y: 44)
+        .shadow(color: .black.opacity(0.4), radius: 5, y: 4)
+        .accessibilityLabel(badge.name)
+    }
+}
+
+/// A lit candle (the emblem at the top of the stone).
+struct TombCandle: View {
+    var body: some View {
+        Canvas { ctx, size in
+            let sx = size.width / 64, sy = size.height / 74
+            func r(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat) -> CGRect { CGRect(x: x * sx, y: y * sy, width: w * sx, height: h * sy) }
+            ctx.fill(Path(ellipseIn: r(17, 5, 30, 34)), with: .color(Color(hex: 0xFFD86B).opacity(0.18)))
+            var fl = Path(); fl.move(to: CGPoint(x: 32 * sx, y: 6 * sy))
+            fl.addCurve(to: CGPoint(x: 32 * sx, y: 31 * sy), control1: CGPoint(x: 41 * sx, y: 15 * sy), control2: CGPoint(x: 41 * sx, y: 24 * sy))
+            fl.addCurve(to: CGPoint(x: 32 * sx, y: 6 * sy), control1: CGPoint(x: 23 * sx, y: 24 * sy), control2: CGPoint(x: 23 * sx, y: 15 * sy))
+            ctx.fill(fl, with: .color(Color(hex: 0xF4B942)))
+            ctx.fill(Path(ellipseIn: r(29, 15, 6, 13)), with: .color(Color(hex: 0xFFF3C4)))
+            ctx.fill(Path(roundedRect: r(25, 31, 14, 32), cornerRadius: 3 * sx), with: .color(Color(hex: 0xEDE7D9)))
+            ctx.fill(Path(r(31.2, 27, 1.6, 5)), with: .color(Color(hex: 0x3A3A3A)))
+            ctx.fill(Path(roundedRect: r(17, 62, 30, 7), cornerRadius: 3.5 * sx), with: .color(Color(hex: 0xA89F8C)))
+        }.accessibilityHidden(true)
+    }
+}
+
+/// Grass blades and pebbles along the foot of the stone.
+struct TombGrass: View {
+    var body: some View {
+        Canvas { ctx, size in
+            let sx = size.width / 340, sy = size.height / 56
+            ctx.fill(Path(CGRect(x: 0, y: 44 * sy, width: size.width, height: 12 * sy)), with: .color(Color(hex: 0x6F6A5E)))
+            for (x, y, rx, ry) in [(30.0, 47.0, 14.0, 6.0), (92, 49, 10, 5), (170, 47, 16, 6), (236, 49, 11, 5), (300, 47, 13, 6)] {
+                ctx.fill(Path(ellipseIn: CGRect(x: (x - rx) * sx, y: (y - ry) * sy, width: 2 * rx * sx, height: 2 * ry * sy)), with: .color(Color(hex: 0x8E8A80)))
+            }
+            let cols: [UInt32] = [0x5E8B3A, 0x79A845, 0x4E7A30, 0x8DBB52]
+            for i in 0..<46 {
+                let x = Double(i) * 7.4 + Double(i % 3) * 1.6, h = Double(18 + (i * 37) % 23), lean = Double((i * 53) % 11 - 5)
+                var p = Path(); p.move(to: CGPoint(x: x * sx, y: 44 * sy))
+                p.addQuadCurve(to: CGPoint(x: (x + lean + 3) * sx, y: (44 - h) * sy), control: CGPoint(x: (x + lean / 2 + 2) * sx, y: (44 - h / 2) * sy))
+                p.addQuadCurve(to: CGPoint(x: (x + 6) * sx, y: 44 * sy), control: CGPoint(x: (x + lean / 2 + 4) * sx, y: (44 - h / 2) * sy))
+                p.closeSubpath(); ctx.fill(p, with: .color(Color(hex: cols[i % 4])))
+            }
+        }.accessibilityHidden(true)
     }
 }

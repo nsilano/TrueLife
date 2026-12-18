@@ -4,6 +4,21 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Social media: six apps, post types, verification, sponsorships (web + Swift)
 
+### Changed (death screen: a headstone first)
+- **Dying now shows a full headstone first.** Continue then opens the existing life summary (accomplishments, estate, family line, Continue as a Child, Start a New Life, Main Menu). The art and text are original. The headstone has:
+  - A rough-topped gray stone with a lit candle emblem, plus grass and pebbles at its foot.
+  - The name and "Aged N years".
+  - Five facts: Net worth, Residence (the prison's name if you died inside), Career, Education and Lovers.
+  - A two-paragraph obituary:
+    - The first paragraph says how you died and how many people came to the funeral. That depends on how many loved ones were close to you; famous people get fans' tributes.
+    - The second paragraph says what kind of person you were, your schooling and work, and one memorable detail: time in prison, a dark secret, your fortune, your fights, a pet waiting at home, your spouse and children, or your generation.
+  - **A diagonal badge sash** across the corner when it fits: Famous, Billionaire, Millionaire, Inmate, Outlaw, Centenarian, Gone Too Soon or Kind Soul, each in its own color.
+  - A big green **Continue** button, and a "Turn back the clock one year" link when undo is available.
+- **The obituary stays the same every time it's drawn.** Its random picks are seeded by the name and age.
+- **Lovers are now tracked.** Everyone you've ever dated or married is remembered (`c.loves`), so breakups still count.
+- **Swift:** new `Core/Grave.swift` (badge, facts, obituary, lover tracking; same seeded picks as the web version) and a `TombView` with its own shape, sash, candle and grass, shown before the existing summary. There's a new `testHeadstoneFactsBadgeAndObituary`. Not compiled yet.
+- **Tests:** `web/test/grave_shot.js` now checks the headstone first (facts, sash, obituary stable across renders, Continue fits on 375×667), then the summary.
+
 ### Added (crime popups, arrest → lawyer → plea → verdict, a full prison menu, and the Swift screen shake)
 - **Every crime opens a popup before anything happens.** You pick your target from a dropdown, plus extra choices for some crimes. Nothing happens on a single tap any more.
   - **Pickpocketing, burglary, scams, porch theft, mischief, hacking and contract jobs:** pick a victim by who they are (a pastor, a bodybuilder, a junkie, a retired surgeon…). What you can take matches the victim: a junkie has pocket change, and about a third of the time one rich target shows up. Each target says how well off they are, and whether they might fight back or have tight security.

@@ -109,6 +109,24 @@ hr{border:0;border-top:1px solid var(--div);margin:0}
 .cv .hero{text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:24px}
 .rip{color:var(--coral);font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.05em}
 .cv.grave{padding-bottom:24px}
+.cv.tomb{gap:14px;padding:6px 0 10px;align-items:center;justify-content:center;min-height:100%}
+.tstone{position:relative;overflow:hidden;width:min(360px,100%);padding:26px 22px 0;text-align:center;color:#F1F2EE;
+ clip-path:polygon(0 9%,6% 4%,14% 2.4%,24% .6%,38% 0,50% .8%,63% 0,77% 1%,88% 3%,95% 5.5%,100% 9%,100% 100%,0 100%);border-radius:0 0 10px 10px;
+ background:radial-gradient(circle at 18% 30%,#ffffff10 0 2px,transparent 3px) 0 0/23px 29px,radial-gradient(circle at 70% 60%,#0000001c 0 1.5px,transparent 2.5px) 0 0/31px 37px,linear-gradient(180deg,#9AA0A0,#7E8586 55%,#6C7374);
+ box-shadow:inset 0 0 0 4px #ffffff12,inset 0 -30px 40px #0003;display:flex;flex-direction:column;align-items:center;gap:6px}
+.tcrack{position:absolute;right:26px;top:84px;width:44px;height:70px;border-left:2px solid #5a606233;border-bottom:2px solid #5a606233;transform:skew(-18deg) rotate(8deg);border-radius:0 0 0 14px;pointer-events:none}
+.sash{position:absolute;top:30px;left:-62px;width:230px;transform:rotate(-40deg);background:repeating-linear-gradient(90deg,#ffffff1f 0 6px,transparent 6px 14px),var(--sc);border-top:3px solid #ffffff55;border-bottom:3px solid #00000033;padding:7px 0;box-shadow:0 4px 10px #0006;z-index:2}
+.sash span{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:900;font-style:italic;font-size:17px;color:#fff;text-shadow:0 2px 0 #0005;letter-spacing:.02em}
+.sash svg{width:16px;height:16px}
+.temb{margin-top:6px;filter:drop-shadow(0 3px 2px #0005)}
+.tname{margin:2px 0 0;font-size:29px!important;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#F4F4F0;text-shadow:0 2px 0 #4a4f50,0 3px 6px #0006;line-height:1.05}
+.tage{font-weight:900;font-size:17px;letter-spacing:.1em;text-transform:uppercase;color:#EDEDE8;text-shadow:0 2px 0 #4a4f50}
+.tfacts{align-self:stretch;text-align:left;padding:8px 18px 4px;font-size:15px;line-height:1.5;color:#F6F6F2;text-shadow:0 1px 0 #0005}
+.tfacts b{font-weight:800}
+.tobit{margin:4px 4px 0;font-size:15px;line-height:1.4;color:#E7E9E6;text-shadow:0 1px 0 #0004}
+.tgrass{display:block;width:calc(100% + 44px);height:52px;margin:10px -22px 0}
+.tgo{width:min(360px,100%);min-height:54px;border-radius:30px;background:linear-gradient(#2FB24B,#1E9638);border:4px solid #fff;box-shadow:0 0 0 3px #1E9638,0 6px 14px #0007;color:#fff;font-size:21px;font-weight:900}
+.tundo{background:none;color:#F6D24A;font-size:16px;font-weight:700;text-decoration:underline;padding:4px}
 .stone{margin:18px auto 0;width:min(320px,88%);padding:34px 22px 26px;text-align:center;border-radius:150px 150px 14px 14px;background:linear-gradient(180deg,#6E7787,#4B5363 70%,#3E4554);border:3px solid #8C95A5;box-shadow:inset 0 -10px 22px #0005,0 10px 0 #2A303B,0 14px 24px #0008;color:#EEF1F6;display:flex;flex-direction:column;align-items:center;gap:6px}
 .stone .rip{color:#DCE2EC;opacity:.85;font-size:13px}
 .stone h1{font-size:30px;text-shadow:0 2px 0 #0006;letter-spacing:.01em}

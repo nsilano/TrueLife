@@ -355,6 +355,8 @@ public struct Character: Codable, Equatable {
     public var escLeft: Int? = nil
     public var escCrime: String? = nil
     public var heir: String? = nil
+    /// Everyone you've ever dated or married (ids), for the headstone's "Lovers" count.
+    public var loves: [String]? = nil
     public var petMkt: PetMarket? = nil
     public var petBeg: Int? = nil
     public var calm = 0

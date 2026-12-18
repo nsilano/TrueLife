@@ -226,6 +226,7 @@ public final class Game {
 
     // MARK: Log
     public func write(_ text: String, _ detail: String? = nil, age: Int? = nil) {
+        noteLovers()
         let a = age ?? c.age
         if s.log.last?.age != a { s.log.append(LogYear(age: a)) }
         s.log[s.log.count - 1].e.append(LogEntry(text: text, detail: detail))

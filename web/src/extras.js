@@ -246,6 +246,40 @@ function lifeSummary(){const c=C(),g=S.gen||1,kids=c.people.filter(p=>p.rel==="c
  if(occ)t+=` ${c.g==="male"?"He":"She"} ${c.retired?"was retired":`worked as a ${occ}`}${kids?` and raised ${kids} ${kids===1?"child":"children"}`:""}.`;else if(kids)t+=` ${c.g==="male"?"He":"She"} raised ${kids} ${kids===1?"child":"children"}.`;
  if(c.record)t+=` ${c.g==="male"?"He":"She"} had ${c.record} criminal conviction${c.record===1?"":"s"}${S.yearsInPrison?` and spent ${S.yearsInPrison} year${S.yearsInPrison===1?"":"s"} in prison`:""}.`;
  return t+` ${c.g==="male"?"He":"She"} died of ${c.cause||"natural causes"} at ${c.age}.`}
+// ----- Gravestone: badge, facts and obituary (stable per life: picks are seeded by the name and age) -----
+function graveHash(t){let h=0;for(let i=0;i<t.length;i++)h=(Math.imul(h,31)+t.charCodeAt(i))>>>0;return h}
+function gpick(a,salt){const c=C();return a[graveHash(`${c.first}|${c.last}|${c.age}|${salt}`)%a.length]}
+const GRAVE_BADGES={famous:["Famous","#C9472F","star"],billionaire:["Billionaire","#2E8B57","coin"],millionaire:["Millionaire","#3A9D64","coin"],inmate:["Inmate","#5B6270","lock"],outlaw:["Outlaw","#7A3B2E","mask"],centenarian:["Centenarian","#7B5EA7","clock"],young:["Gone Too Soon","#3F6FA8","heart"],saint:["Kind Soul","#C58A1D","heart"]};
+function graveBadge(){const c=C();const k=fame()>=50?"famous":S.peakNet>=1e9?"billionaire":c.prison?"inmate":S.peakNet>=1e6?"millionaire":c.record>=3?"outlaw":c.age>=100?"centenarian":c.age<18?"young":c.karma>=85?"saint":null;
+ return k?{k,n:GRAVE_BADGES[k][0],col:GRAVE_BADGES[k][1],icon:GRAVE_BADGES[k][2]}:null}
+function graveCareer(){const c=C();if(c.prison)return"Inmate";if(c.job)return jobTitle(c.job);if(c.retired)return"Retired";if(c.age<18)return inSchool()?"Student":"None";return"Unemployed"}
+function graveEdu(){const c=C(),d=highestDegree();if(d)return({associate:"Community college",bachelor:"University",master:"Graduate school"})[d.id]||d.name;
+ if(c.ed.stage==="college")return"College (unfinished)";if(c.ed.diploma)return"High school";if(c.ed.dropped)return"Dropped out";return c.age<6?"None":"Some school"}
+function graveFacts(){const c=C();return[["Net worth",money(netWorth())],["Residence",c.prison?(c.prison.name||"Prison"):`${c.city}, ${c.country}`],["Career",graveCareer()],["Education",graveEdu()],["Lovers",String((c.loves||[]).length)]]}
+function mourners(){return C().people.filter(p=>p.alive&&p.rel!=="pet"&&!["boss","coworker","classmate","teacher","tenant"].includes(p.rel)&&p.close>=40).length}
+function obituary(){const c=C(),he=c.g==="male"?"he":"she",his=c.g==="male"?"his":"her",He=cap(he),His=cap(his),nm=`${c.first} ${c.last}`,n=mourners(),cause=(c.cause||"natural causes").toLowerCase();
+ const how=/natural|old age/.test(cause)?gpick([`slipped away quietly in ${his} sleep`,`passed on peacefully at home`,`closed ${his} eyes for the last time on a calm evening`],"how"):`died of ${cause}`;
+ let a=`${nm} ${how} at the age of ${c.age}.`;
+ a+=" "+(fame()>=50?gpick([`Fans left flowers and handwritten notes outside ${his} old home for weeks.`,`Thousands of strangers posted tributes, and ${n?`${n} loved one${n===1?"":"s"} said goodbye in person.`:"not one of them came to the service."}`],"fun")
+  :n===0?gpick([`Not a single person came to say goodbye.`,`The chapel stayed empty; the flowers were from the funeral home.`],"fun")
+  :n<=3?gpick([`Only a handful of people came to the service.`,`A small group gathered at the graveside in the rain.`],"fun")
+  :n<=10?gpick([`Friends and family filled the chapel.`,`The service ran long because everyone wanted to speak.`],"fun")
+  :`So many people came that the service spilled out onto the street.`);
+ const adj=c.karma<=15?"ruthless":c.st.smarts>=80?"brilliant":c.looks>=85?"striking":c.st.charm>=80?"charming":c.karma>=80?"big-hearted":c.fit>=80?"tireless":gpick(["quiet","stubborn","curious","restless","easygoing"],"adj");
+ const d=highestDegree(),edu=d?`studied ${(d.field||d.name).toLowerCase()} at ${d.id==="associate"?"community college":"university"}`:c.ed.diploma?"finished high school":c.ed.dropped?"dropped out of school":"never finished school";
+ const job=c.prison?`spent ${his} final days behind bars at ${c.prison.name||"prison"}`:c.job?`${c.retired?"retired":"worked"} as ${/^[aeiou]/i.test(jobTitle(c.job))?"an":"a"} ${jobTitle(c.job).toLowerCase()}`:c.retired?"enjoyed a long retirement":c.age<18?"had a whole life ahead of "+(c.g==="male"?"him":"her"):"never held a steady job";
+ let b=`A ${adj} ${c.g==="male"?"man":"woman"}${c.age<18?` (well, ${c.g==="male"?"boy":"girl"})`:""}, ${he} ${edu} and ${job}.`;
+ const L=[];const kids=c.people.filter(p=>p.rel==="child").length,sp=c.people.find(p=>p.rel==="spouse"&&p.alive),pets=c.people.filter(p=>p.rel==="pet"&&p.alive);
+ if(S.yearsInPrison)L.push(`${He} never liked to talk about the ${S.yearsInPrison} year${S.yearsInPrison===1?"":"s"} ${he} spent locked up.`);
+ if((c.mem||{}).killer)L.push(`Some say ${he} carried a secret to the grave.`);
+ if(S.peakNet>=1e6)L.push(`At ${his} peak, ${he} was worth ${money(S.peakNet)}.`);
+ if(c.fight&&c.fight.w>=3)L.push(`Nobody who saw ${his} fights ever forgot them.`);
+ if(pets.length)L.push(`${His} ${pets[0].species||"pet"} ${pets[0].first} still waits by the door.`);
+ if(sp)L.push(`${He} is survived by ${his} ${relLabel(sp).toLowerCase()}, ${sp.first}${kids?`, and ${kids} ${kids===1?"child":"children"}`:""}.`);else if(kids)L.push(`${He} leaves behind ${kids} ${kids===1?"child":"children"}.`);
+ if((S.gen||1)>1)L.push(`${He} was the ${genOrd(S.gen)} generation of the ${c.last} family.`);
+ if(!L.length)L.push(gpick([`${He} always said ${he}'d get around to the big stuff someday.`,`${His} favorite chair is still by the window.`,`Neighbors remember ${his} terrible singing in the shower.`],"tail"));
+ b+=" "+gpick(L,"fact");
+ return[a,b]}
 function graveOf(){const c=C();return{first:c.first,last:c.last,g:c.g,born:c.born||c.city,country:c.country,age:c.age,cause:c.cause,net:netWorth(),gen:S.gen||1}}
 function continueAs(id){const old=C();if(old.alive)return R("You're still alive.",false);const k=heirKids().find(p=>p.id===id);if(!k)return R("Pick one of your children.",false);
  const sh=heirShare(id),P=sh.P,sold=new Set(P.sold.map(a=>a.o)),gen=(S.gen||1)+1,parentRel=old.g==="male"?"father":"mother";

@@ -493,6 +493,7 @@ function renderCover(){const cv=$("cover"),c=C();const show=ui.setup||!c.alive;c
    <p class="muted gnote">${esc(estateWord())}.${P.tax?` The estate owes ${money(P.tax)}.`:""}${willHeir()?` Your will leaves everything to ${esc(willHeir().first)}.`:kids.length+(ppl("spouse").length)>1?" Without a will, the cash is split between your spouse and children. The child you continue as keeps the homes, cars and belongings.":""}</p>
    <div class="hlist">${kids.map(k=>{const sh=heirShare(k.id),things=sh.assets?P.kept.filter(x=>x.k==="prop"||x.k==="home").length:0;
     return`<button class="hrow" data-a="heir" data-x="${k.id}">${avatar(initials(k.first,k.last),48,k.g==="male"?"#BFE0F8":"#F8C9DA")}<span><b>${esc(k.first+" "+k.last)}</b><small>${esc(relLabel(k))} · age ${k.age}</small><small class="${sh.cash||things?"gok":"gno"}">${sh.assets?`Inherits ${money(sh.cash)}${things?` + ${things} home${things===1?"":"s"}`:""}`:"Inherits nothing (not in the will)"}</small></span><i>›</i></button>`}).join("")}</div></div>`;return}
+ if(ui.graveFor!==graveKey()){cv.innerHTML=tombHtml();return}
  const tail=S.log[S.log.length-1].e.slice(-4),acc=lifeAccomplishments(),kids=heirKids(),net=netWorth(),gen=S.gen||1,P=kids.length?estatePlan():null;
  cv.innerHTML=`<div class="cv grave"><div class="stone"><div class="rip">Rest in peace</div><h1>${esc(c.first)}<br>${esc(c.last)}</h1><div class="sline"></div>
    <div class="sfact">Born in ${esc((c.born||c.city)+", "+c.country)}</div><div class="sfact">Lived to ${c.age}${c.cause?` · died of ${esc(c.cause)}`:""}</div>
@@ -506,6 +507,21 @@ function renderCover(){const cv=$("cover"),c=C();const show=ui.setup||!c.alive;c
   <div class="gbtns"><button class="prim" data-a="heirs"${kids.length?"":" disabled"}>Continue as a Child${kids.length?` (${kids.length})`:""}</button>${kids.length?"":`<div class="muted gnote">No living children to continue as.</div>`}
   <button class="prim alt" data-a="quicklife">Start a New Life</button><button class="prim alt" data-a="newlife">Main Menu</button>
   ${ui.undo?`<button class="prim alt" data-a="undo">Undo last year${ui.undoStack.length>1?" ("+ui.undoStack.length+")":""}</button>`:""}</div></div>`}
+
+// The headstone shown first when you die: badge sash, life facts, obituary, then Continue to the full summary.
+function graveKey(){const c=C();return`${c.first}|${c.last}|${c.age}|${S.gen||1}`}
+const TOMB_EMBLEM=`<svg viewBox="0 0 64 74" width="58" height="66" aria-hidden="true"><ellipse cx="32" cy="22" rx="15" ry="17" fill="#FFD86B" opacity=".18"/><path d="M32 6c7 9 9 15 0 25c-9-10-7-16 0-25z" fill="#F4B942"/><path d="M32 15c3.5 5 3.5 9 0 13c-3.5-4-3.5-8 0-13z" fill="#FFF3C4"/><rect x="25" y="31" width="14" height="32" rx="3" fill="#EDE7D9"/><path d="M25 37c3 0 3 6 6 6s2-5 8-5v-4H25z" fill="#D9D1BF"/><rect x="31.2" y="27" width="1.6" height="5" fill="#3A3A3A"/><rect x="17" y="62" width="30" height="7" rx="3.5" fill="#A89F8C"/></svg>`;
+function tombGrass(){let g="";for(let i=0;i<46;i++){const x=i*7.4+(i%3)*1.6,h=18+((i*37)%23),lean=((i*53)%11)-5,col=["#5E8B3A","#79A845","#4E7A30","#8DBB52"][i%4];
+  g+=`<path d="M${x.toFixed(1)} 44 Q${(x+lean/2+2).toFixed(1)} ${44-h/2} ${(x+lean+3).toFixed(1)} ${44-h} Q${(x+lean/2+4).toFixed(1)} ${44-h/2} ${(x+6).toFixed(1)} 44Z" fill="${col}"/>`}
+ const stones=[[30,47,14,6],[92,49,10,5],[170,47,16,6],[236,49,11,5],[300,47,13,6]].map(([x,y,rx,ry])=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#8E8A80"/>`).join("");
+ return`<svg class="tgrass" viewBox="0 0 340 56" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="44" width="340" height="12" fill="#6F6A5E"/>${stones}${g}</svg>`}
+function tombHtml(){const c=C(),b=graveBadge(),ob=obituary();
+ return`<div class="cv tomb"><div class="tstone">${b?`<div class="sash" style="--sc:${b.col}"><span>${svg(b.icon)}${esc(b.n)}</span></div>`:""}
+  <div class="tcrack" aria-hidden="true"></div><div class="temb">${TOMB_EMBLEM}</div>
+  <h1 class="tname">${esc(c.first)} ${esc(c.last)}</h1><div class="tage">Aged ${c.age} year${c.age===1?"":"s"}</div>
+  <div class="tfacts">${graveFacts().map(([k,v])=>`<div><b>${esc(k)}:</b> ${esc(v)}</div>`).join("")}</div>
+  ${ob.map(t=>`<p class="tobit">${esc(t)}</p>`).join("")}${tombGrass()}</div>
+  <button class="tgo" data-a="graveok">Continue</button>${ui.undo?`<button class="tundo" data-a="undo">Turn back the clock one year</button>`:""}</div>`}
 
 // ----- Handlers -----
 // In-game dropdown (replaces the native <select>): a hidden input keeps the value, the list opens inline.
@@ -740,6 +756,7 @@ const H={
  undo:()=>{if(!(ui.undoStack&&ui.undoStack.length))return;try{const s=JSON.parse(ui.undoStack[ui.undoStack.length-1]);S=s;normalize(s);S.rng=(Math.random()*4294967296)|0;S.c.why=factors()}catch(e){return}
   ui.undoStack.pop();undoSave();Object.assign(ui,{modal:null,out:null,why:null,buy:null,exam:null,trip:null,rel:null,emi:null,loan:null,race:null,casino:null,pro:null,upg:null,confirm:null,stack:[]});NOTICES.length=0;save();renderMain()},
  cancelSetup:()=>{ui.setup=false;renderMain()},
+ graveok:()=>{ui.graveFor=graveKey();renderMain();$("cover").scrollTop=0},
  heirs:()=>{ui.heirPick=true;renderMain();$("cover").scrollTop=0},heirback:()=>{ui.heirPick=false;renderMain()},
  heir:x=>{const r=continueAs(x);if(!r.ok)return out(r);undoSet(null);ui.heirPick=false;ui.stack=[];ui.out=null;ui.modal=null;ui.lastLogLen=-1;save();renderMain();$("cover").scrollTop=0},
  quicklife:()=>{undoSet(null);ui.heirPick=false;newLife(null,null,null,{});ui.setup=false;ui.stack=[];ui.out=null;ui.lastLogLen=-1;save();renderMain()}};
