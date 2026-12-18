@@ -31,6 +31,12 @@ ok("paid choices require the money",EVENTS.every(e=>(e.choices||[]).every(x=>!(x
 // choosing each option of each event works
 let errs=0;c.fameDev=90;c.money=1e6;c.people.push(mkPerson("partner","female",25,null,60));for(const e of EVENTS)if(e.choices)for(let i=0;i<e.choices.length;i++){try{S.pending=null;present(e);choose(i)}catch(x){errs++;res.push(["FAIL","choose "+e.id+" "+i,String(x)])}}
 ok("every choice resolves",errs===0);
+// Age limits: a famous 14-year-old only gets teen-safe fame events; unknown people get none.
+c.fameDev=95;c.age=14;c.people=c.people.filter(p=>p.rel!=="partner");const teen=EVENTS.filter(eligible).map(e=>e.id);
+ok("famous 14-year-old: no lawsuits, stalkers, leaks or tabloids",teen.length>0&&!teen.some(id=>["f_lawsuit","f_stalker","f_leak","f_tabloid","f_gala"].includes(id)),teen);
+let adultHits=0;for(let i=0;i<300;i++){S.pending=null;S.lastAge={};S.seen={};rollFameEvent();if(S.pending&&EVENTS.find(e=>e.id===S.pending.id).minAge>14)adultHits++}ok("rolled fame events respect age",adultHits===0,adultHits);
+for(let i=0;i<20;i++){S.pending=null;devFameEvent();if(S.pending&&EVENTS.find(e=>e.id===S.pending.id).minAge>14)adultHits++}ok("dev fame event respects age",adultHits===0);
+c.fameDev=0;c.age=30;let any=0;for(let i=0;i<300;i++){S.pending=null;S.lastAge={};S.seen={};rollFameEvent();if(S.pending)any++}ok("unknown adults never get fame events",any===0&&EVENTS.filter(eligible).length===0);
 res`;
 const out=vm.runInNewContext(src+"\n"+t,{__jobs:jobs,__fame:fame,console,Math,JSON});
 let bad=0;for(const [s,n,x] of out){console.log(s,n,x!==""?JSON.stringify(x):"");if(s==="FAIL")bad++}

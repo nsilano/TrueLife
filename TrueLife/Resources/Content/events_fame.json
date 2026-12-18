@@ -107,7 +107,7 @@
    "title": "Tabloid Story",
    "cat": "Fame",
    "text": "A tabloid printed a completely made-up story about your private life.",
-   "minAge": 13,
+   "minAge": 18,
    "maxAge": 120,
    "requires": {
     "minFame": 30
@@ -158,7 +158,7 @@
    "title": "Unwanted Visitor",
    "cat": "Fame",
    "text": "The same stranger has been waiting outside your home every day for weeks.",
-   "minAge": 13,
+   "minAge": 18,
    "maxAge": 120,
    "requires": {
     "minFame": 55
@@ -212,7 +212,7 @@
    "title": "Charity Gala",
    "cat": "Fame",
    "text": "A charity asked you to host their annual gala.",
-   "minAge": 13,
+   "minAge": 18,
    "maxAge": 120,
    "requires": {
     "minFame": 30
@@ -297,7 +297,7 @@
    "title": "Old Promotion",
    "cat": "Fame",
    "text": "A product you once promoted turned out to be a scam, and people are blaming you.",
-   "minAge": 13,
+   "minAge": 16,
    "maxAge": 120,
    "requires": {
     "minFame": 30
@@ -379,7 +379,7 @@
    "title": "Leaked Photos",
    "cat": "Fame",
    "text": "Private photos of you were leaked online without your permission.",
-   "minAge": 13,
+   "minAge": 18,
    "maxAge": 120,
    "requires": {
     "minFame": 50
@@ -471,7 +471,7 @@
    "title": "Free Meal",
    "cat": "Fame",
    "text": "A fancy restaurant offered you a free dinner if you post about it.",
-   "minAge": 13,
+   "minAge": 16,
    "maxAge": 120,
    "requires": {
     "minFame": 30
@@ -504,7 +504,7 @@
    "title": "Movie Cameo",
    "cat": "Fame",
    "text": "A director asked you to make a quick cameo in their new movie.",
-   "minAge": 13,
+   "minAge": 16,
    "maxAge": 120,
    "requires": {
     "minFame": 45
@@ -535,7 +535,7 @@
    "title": "Impostor",
    "cat": "Fame",
    "text": "Someone has been pretending to be you online and scamming your fans.",
-   "minAge": 13,
+   "minAge": 16,
    "maxAge": 120,
    "requires": {
     "minFame": 30
@@ -573,7 +573,7 @@
    "title": "Digging Into Your Partner",
    "cat": "Fame",
    "text": "Reporters have started digging into {partner}'s past.",
-   "minAge": 13,
+   "minAge": 16,
    "maxAge": 120,
    "requires": {
     "minFame": 30,
@@ -608,7 +608,7 @@
    "title": "Old Post",
    "cat": "Fame",
    "text": "Someone dug up an embarrassing post you made years ago.",
-   "minAge": 13,
+   "minAge": 16,
    "maxAge": 120,
    "requires": {
     "minFame": 30
@@ -654,7 +654,7 @@
    "title": "Award Nomination",
    "cat": "Fame",
    "text": "You were nominated for a major award.",
-   "minAge": 13,
+   "minAge": 16,
    "maxAge": 120,
    "requires": {
     "minFame": 60
@@ -785,7 +785,7 @@
    "title": "Lawsuit",
    "cat": "Fame",
    "text": "A former assistant is suing you, claiming you never paid them for overtime.",
-   "minAge": 13,
+   "minAge": 18,
    "maxAge": 120,
    "requires": {
     "minFame": 50

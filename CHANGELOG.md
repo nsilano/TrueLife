@@ -4,6 +4,15 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Social media: six apps, post types, verification, sponsorships (web + Swift)
 
+### Fixed (fame events: age limits)
+- A 14-year-old got the "Lawsuit" fame event (a former assistant suing them). The fame check itself works: replaying 700 lives (400 in the engine, 300 in a browser) never showed a fame event to anyone below the fame needed. The likely cause is a teen who really was famous, for example from a big-break social media post or the dev console. Adult-themed fame events still shouldn't reach kids, so they now have age limits:
+  - **18+:** lawsuit, stalker, leaked photos, tabloid story, charity gala.
+  - **16+:** scam brand, reporters digging into your partner, free meal, movie cameo, impostor, old post, award nomination.
+  - **13+:** autographs, paparazzi, young fan, talk show, photo scramble, hospital visit and the short events.
+- The dev console's "Fame event now" also respects age.
+- The Social Media screen now shows what you're **known for** (for example "Social media" or "Screen Icon") next to your fame, so it's clear where fame comes from.
+- Web and Swift. Tests: `web/test/fame.js` (now 23 checks: a famous 14-year-old gets no 18+ events from either roll or the dev console, and unknown adults get no fame events at all), Swift `testFameAndFameEvents`.
+
 ### Added (fame: famous people get fame events)
 - **Fame score (0–100)** from any source. The strongest source counts, plus a little for a second one.
   - **Social media:** from 10K real followers (about 40 at 100K, 60 at 1M, 80 at 10M).

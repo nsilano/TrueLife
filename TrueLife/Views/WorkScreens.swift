@@ -178,7 +178,7 @@ struct SocialScreen: View {
         let g = store.game, s = store.c.social, accs = s.acc ?? [:], inc = g.socialIncome(), stop = g.socialStop()
         let mine = Game.platOrder.filter { accs[$0] != nil }, rest = Game.platOrder.filter { accs[$0] == nil }
         Page(title: "Social Media") {
-            Note("\(Game.fmtK(g.socTotal())) followers · \(s.handle ?? "Not signed up yet") · \(s.posts) posts\(s.ft == true ? " · " + g.creatorTitle : "") · Fame: \(g.fame > 0 ? "\(g.fameWord) (\(g.fame)/100)" : "Unknown") · Social media income: \(inc > 0 ? Fmt.money(inc) + "/yr" : "needs 10K followers")")
+            Note("\(Game.fmtK(g.socTotal())) followers · \(s.handle ?? "Not signed up yet") · \(s.posts) posts\(s.ft == true ? " · " + g.creatorTitle : "") · Fame: \(g.fame > 0 ? "\(g.fameWord) (\(g.fame)/100)" + (store.c.fameDev == nil ? ", known for " + g.fameParts.sorted { $0.1 > $1.1 }.map { $0.0 }.joined(separator: ", ") : "") : "Unknown") · Social media income: \(inc > 0 ? Fmt.money(inc) + "/yr" : "needs 10K followers")")
             if !mine.isEmpty {
                 SectionTitle("Your accounts")
                 ForEach(mine, id: \.self) { k in

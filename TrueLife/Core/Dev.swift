@@ -47,7 +47,7 @@ extension Game {
     public func devFameEvent() -> Result {
         if s.pending != nil { return NO("Answer the event that's waiting first.") }
         if fame < 30 { return NO("You need to be at least locally known (30). Set fame first.") }
-        let pool = events.filter { $0.requires?.minFame != nil && !($0.choices ?? []).isEmpty && meets($0.requires) && tokensOf($0).allSatisfy { canBind($0) } }
+        let pool = events.filter { $0.requires?.minFame != nil && !($0.choices ?? []).isEmpty && c.age >= $0.minAge && c.age <= $0.maxAge && meets($0.requires) && tokensOf($0).allSatisfy { canBind($0) } }
         guard let e = pool.randomElement() else { return NO("No fame events fit right now.") }
         present(e); return R("A fame event is waiting.")
     }
