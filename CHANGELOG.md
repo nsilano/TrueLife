@@ -3,7 +3,7 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-18 by Claude · branch `claude/youthful-edison-smj6nu` (118+ commits ahead of `main`, not merged yet) · commit after this push: see `git log -1`_
+_Last updated: 2026-12-18 by Claude · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (about 120 commits ahead of `main`, not merged; `main` is outdated) · commit after this push: see `git log -1`_
 
 ### State of the game right now
 - Core life sim works: aging, events, school, jobs, money, health and death (web + Swift).
@@ -27,16 +27,30 @@ _Last updated: 2026-12-18 by Claude · branch `claude/youthful-edison-smj6nu` (1
 - **Riot mini-game:** planned as a snake-style game where you gather 10 inmates and then the riot happens (injuries, deaths, extended sentence). For now it is a prompt (`riotPrompt`/`resolveRiot` in `web/src/actions.js`; `Core/PrisonLife.swift`). Build the game once portraits exist.
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
+### Build and test status (verified 2026-12-18 on commit `1ccfe64`)
+- **Web build:** `python3 web/build.py` succeeds: `dist/index.html` is 2092 KB, with 336 events.
+- **Web tests:** 81 Playwright files in `web/test/`. One full run in a row gave 69 passing and 12 failing. On a rerun:
+  - **Passed when re-run alone, so flaky under load (timeouts):** `caanim`, `casino`, `lottery`, `roul`, `work`.
+  - **Fail with a real error:**
+    - `country.js`: TypeError, reading '1' of undefined.
+    - `tenantev.js`: TypeError, reading 'tn' of undefined.
+  - **Fail on a timeout waiting for UI** (probably stale selectors after UI changes; not investigated):
+    - `play.js`, `shop.js`, `shot2.js`.
+    - `meet.js` and `shot3.js`, which were already known to expect older UI.
+  - None of these failures has been investigated to see whether it is a test problem or a game bug. That is a review item.
+- **Swift: NOT verified at all.** The Swift code has never been compiled, and `swift test` has never been run: Claude's container has no Swift toolchain. Every Swift file Claude wrote (including `CrimeForms.swift`, `Justice.swift`, `PrisonLife.swift`, `Grave.swift` and `Views/CrimeViews.swift`) is unbuilt. Expect compile errors.
+- **Playable web artifact** on claude.ai: updated to the latest build (version `1797612754-1e21`).
+
 ### Known bugs and failing tests
-- **Swift has never been compiled.** Claude's container has no Swift toolchain. Run `swift test` and an Xcode build on a Mac, then fix any compile errors first.
-- `web/test/meet.js` and `web/test/shot3.js` fail. These are pre-existing: both expect older UI. They are not regressions.
+- See the build and test status above.
 
 ### Next steps (in priority order)
 1. Compile the Swift app in Xcode and run `swift test`. Fix any errors.
 2. Character portrait system, once the art exists.
 3. Riot snake mini-game, using the portraits.
 4. Replace the placeholder car names and social app names with original ones before release.
-5. Merge `claude/youthful-edison-smj6nu` into `main` when the owner says so.
+5. ChatGPT reviews `claude/youthful-edison-smj6nu`. Merge it into `main` only after that review and the owner's approval: a normal merge, with no squash or rebase.
+6. Investigate the failing web tests listed above.
 
 ### Owner's standing requests and preferences
 - Players should never tap something and have it just happen. Risky or targeted actions open a prompt that explains the outcome and lets the player choose.
@@ -47,6 +61,23 @@ _Last updated: 2026-12-18 by Claude · branch `claude/youthful-edison-smj6nu` (1
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased] – Social media: six apps, post types, verification, sponsorships (web + Swift)
+
+### Changed (branch policy and verified build/test status) – 2026-12-18, Claude
+**What the owner asked for:** don't merge into `main` yet. Keep the Claude dev branch as the source of truth until ChatGPT has reviewed it. `main` will become the stable version. Never rewrite history. Confirm the build and test status, including what hasn't been verified.
+
+**What changed for the player:** None.
+
+**How it works (code):**
+- `AGENTS.md` §7 now has the branch policy: the dev branch is the source of truth, `main` is stable-only, merges happen only after review and approval, and history is never squashed or rebased.
+- The Handoff block now has a verified build and test status section.
+
+**Web ↔ Swift parity:** N/A.
+
+**Tests:** full web run: 69/81 files pass in one run. After rerunning, 7 fail for real and 5 are flaky (see Handoff). Swift is not compiled.
+
+**Files touched:** `AGENTS.md`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** fix or update the 7 failing web tests; compile Swift.
 
 ### Added (shared rules for Claude + ChatGPT, handoff block) – 2026-12-18, Claude
 **What the owner asked for:** the owner will split work between Claude and ChatGPT (Codex). Every push must update a very detailed, consistently formatted changelog, so either AI can pick up exactly where the other left off.

@@ -107,7 +107,14 @@ Two agents write here, so consistency matters more than personal taste. Copy the
 - Players should never tap something and have it "just happen". Actions with a target or a risk open a prompt that explains what's about to happen and lets the player choose.
 
 ## 7. Git
-- Work on the branch the owner names for the session, and pull before you start.
+### Branch policy (owner decision, 2026-12-18)
+- **`claude/youthful-edison-smj6nu` is the active development branch and the source of truth.** It is far ahead of `main`. Never start work from `main` or from any other branch: you would be working from outdated code.
+- **`main` is for the stable, working version only.** Nothing is merged into `main` until ChatGPT has reviewed the development branch and the owner approves the merge.
+- When it is merged, use a normal merge. **Never squash, rebase or rewrite the existing commit history.**
+- Both agents commit to the development branch. Run `git pull` before starting and before pushing, so you never overwrite the other agent's work.
+
+### General
+- Work on the development branch above unless the owner names a different branch.
 - Never force-push and never rewrite history. If a push is rejected, fetch and merge.
 - Commit messages: a short summary line, then details.
 - Don't open pull requests unless the owner asks.
