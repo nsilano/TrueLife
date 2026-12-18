@@ -4314,7 +4314,6 @@ function licensesScreen(){const c=C();
 const SCREEN_ITEMS=[
  {key:"s:licenses",t:"Licenses",s:"Manage your licenses",icon:"id",min:16,go:"licenses"},
  {key:"s:lifestyle",t:"Lifestyle",s:"Diet, exercise, sleep and habits",icon:"leaf",min:12,go:"lifestyle"},
- {key:"s:social",t:"Social Media",s:"Build your following",icon:"chat",min:13,go:"social"},
  {key:"s:crime",t:"Crime",s:"Commit a crime",icon:"mask2",min:10,go:"crime"},
  {key:"s:loans",t:"Loans",s:"Borrow money and build credit",icon:"wallet",min:18,go:"loans"},
  {key:"s:relocate",t:"Relocate",s:"Move to another city",icon:"home",min:18,pop:"reloopen"},
@@ -4762,7 +4761,8 @@ function assetsScreen(){const c=C(),hi=homeInfo();
  +vehiclesBlock()
  +sec("Collectibles")+li({a:"go",x:"belongings",nav:true,icon:"bag",title:"Belongings",sub:c.items.length?`${c.items.length} item${c.items.length>1?"s":""}`:"View your possessions"})
  +sec("Misc.")+li({a:"go",x:"licenses",nav:true,icon:"id",title:"Licenses",sub:"Manage your licenses"})
- +`<div style="padding:16px"><button class="shopbtn" data-a="go" data-x="shopping">${svg("bag")}<span>Go Shopping…</span></button></div>`;
+ +`<div style="padding:16px"><button class="shopbtn" data-a="go" data-x="shopping">${svg("bag")}<span>Go Shopping…</span></button></div>`
+ +sec("Social Media")+(c.age<13?li({a:"noop",key:"s:social",icon:"chat",title:"Social Media",sub:"Unlocks at age 13",off:true,end:"🔒"}):li({a:"go",x:"social",key:"s:social",nav:true,icon:"chat",title:"Social Media",sub:socTotal()?`${fmtK(socTotal())} followers`:"Build your following"}));
  return{title:"Assets",html:h}}
 // ----- Occupation -----
 function workMenu(){const c=C(),on=!c.retired;

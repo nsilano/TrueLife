@@ -322,7 +322,6 @@ function licensesScreen(){const c=C();
 const SCREEN_ITEMS=[
  {key:"s:licenses",t:"Licenses",s:"Manage your licenses",icon:"id",min:16,go:"licenses"},
  {key:"s:lifestyle",t:"Lifestyle",s:"Diet, exercise, sleep and habits",icon:"leaf",min:12,go:"lifestyle"},
- {key:"s:social",t:"Social Media",s:"Build your following",icon:"chat",min:13,go:"social"},
  {key:"s:crime",t:"Crime",s:"Commit a crime",icon:"mask2",min:10,go:"crime"},
  {key:"s:loans",t:"Loans",s:"Borrow money and build credit",icon:"wallet",min:18,go:"loans"},
  {key:"s:relocate",t:"Relocate",s:"Move to another city",icon:"home",min:18,pop:"reloopen"},

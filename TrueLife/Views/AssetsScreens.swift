@@ -26,6 +26,9 @@ struct AssetsScreen: View {
             if !c.items.isEmpty { link(.items, "gift", "Belongings", "\(c.items.count) item(s)") }
             if c.age >= 18 { lockedRow("chart", "Investments") }
             if c.age >= 13 { link(.shopping, "bag", "Shopping", "Cars, homes, jewelry, boats and more") }
+            SectionTitle("Social Media")
+            if c.age < 13 { Row(icon: "chat", key: "s:social", title: "Social Media", sub: "Unlocks at age 13", off: true) }
+            else { NavigationLink(value: Route.social) { Row(icon: "chat", key: "s:social", title: "Social Media", sub: g.socTotal() > 0 ? "\(Game.fmtK(g.socTotal())) followers" : "Build your following", nav: true) }.buttonStyle(.plain) }
         }
     }
     func link(_ r: Route, _ icon: String, _ t: String, _ s: String, show: Bool = true, art: String? = nil) -> some View {

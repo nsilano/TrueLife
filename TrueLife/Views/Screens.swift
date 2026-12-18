@@ -91,7 +91,7 @@ struct ActivitiesScreen: View {
         for (k, v) in g.groups.pairs where !v["hidden"].bool { L.append(Item(key: "g:" + k, title: v["t"].string, sub: v["s"].string, icon: v["icon"].string, route: .group(k), act: nil, energy: 0, lock: v["min"].int)) }
         for a in g.activities where a.grp == nil && !a.hidden && (a.show?(g) ?? true) { L.append(Item(key: "a:" + a.id, title: a.title(age), sub: a.sub(age), icon: a.icon, route: nil, act: a.id, energy: a.energy, lock: a.minAge)) }
         let screens: [(String, String, String, String, Int, Route)] = [("s:licenses", "Licenses", "Manage your licenses", "doc", 16, .licenses), ("s:lifestyle", "Lifestyle", "Diet, exercise, sleep and habits", "leaf", 12, .lifestyle),
-            ("s:social", "Social Media", "Build your following", "chat", 13, .social), ("s:crime", "Crime", "Commit a crime", "mask", 10, .crime), ("s:loans", "Loans", "Borrow money and build credit", "wallet", 18, .loans)]
+            ("s:crime", "Crime", "Commit a crime", "mask", 10, .crime), ("s:loans", "Loans", "Borrow money and build credit", "wallet", 18, .loans)]
         for s in screens { L.append(Item(key: s.0, title: s.1, sub: s.2, icon: s.3, route: s.5, act: nil, energy: 0, lock: s.4)) }
         L.append(Item(key: "s:relocate", title: "Relocate", sub: "Move to another city", icon: "home", route: nil, act: nil, energy: 0, lock: 18))
         L.append(Item(key: "s:emigrate", title: "Emigrate", sub: "Move to another country", icon: "globe", route: nil, act: nil, energy: 0, lock: 18))

@@ -4,6 +4,9 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Social media: six apps, post types, verification, sponsorships (web + Swift)
 
+### Changed (social media moved to Assets)
+- The Social Media entry moved from Activities to the very bottom of the Assets tab, in its own "Social Media" section below Go Shopping. It shows your total followers, and is greyed out with "Unlocks at age 13" for younger players. The app list and per-app screens open from there as before. Web (`assetsScreen`) and Swift (`AssetsScreen`).
+
 ### Added (social media: platforms, post types, verification, sponsorships)
 - **Social Media is unlocked** (from age 13). Sign up for any of six apps: Instagram, TikTok, Twitter, YouTube, Facebook and Snapchat (real names as temporary placeholders, see `CLAUDE.md`). You get one handle for all of them, and people you know follow you when you join.
 - **Posting.** Each account has a Post button that opens a prompt with a dropdown of post types for that app: a TrueLife meme, a selfie, a family photo, a food photo, a pet photo, a vacation photo, an outfit of the day, a workout video, a TikTok trend, a dance video, a prank, a lip sync, a hot take, a long thread, a rant, a vlog, a gaming video, a product review or a tutorial. Pet photos need a pet and family photos need family. Followers gained depend on the app, the post type and your charm, looks, smarts or fitness. Each post can go viral (thousands of followers at once) or cause a backlash (you lose some). Each extra post in the same year earns a little less. Instagram, TikTok, YouTube and Facebook also have Go Live, with bigger gains and bigger risks.
