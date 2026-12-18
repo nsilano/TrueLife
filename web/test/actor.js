@@ -11,10 +11,10 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
  const tap=(a,x)=>p.click('[data-a="'+a+'"]'+(x?'[data-x="'+x+'"]':'')),go=x=>tap("go",x),cast=x=>tap("casting",x);
  const fit=async()=>{await p.waitForTimeout(350);assert(await p.locator("#mdl").evaluate(m=>m.scrollHeight<=m.clientHeight+1&&m.getBoundingClientRect().bottom<=667),await p.innerText("#mdl"))};
  const state=()=>p.evaluate(()=>T.C());
- await tap("born");await p.evaluate(()=>{T.C().age=13;T.renderMain()});await tap("tab","work");
+ await tap("born");await p.evaluate(()=>{T.C().age=13;T.C().wealth="rich";T.S().rng=910;T.renderMain()});await tap("tab","work");
  assert(await p.isDisabled('[data-x="special"]'));await tap("back");
  await tap("tab","activities");await go("group|mindbody");
- const child=await state();await cast("lesson");await fit();await cast("train");await tap("okmodal");
+ const child=await state();await cast("lesson");await fit();await p.evaluate(()=>T.S().rng=910);await cast("train");await tap("okmodal");
  assert.equal((await state()).money,child.money);assert.equal((await state()).actor.skill,6);
  await p.evaluate(()=>{T.C().age=18;T.C().money=100000;T.renderMain()});
  await cast("lesson");await cast("train");await tap("okmodal");

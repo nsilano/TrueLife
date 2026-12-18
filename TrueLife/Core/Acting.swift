@@ -90,11 +90,20 @@ extension Game {
         }
     }
 
+    func actingParentOdds() -> Int {
+        let p = parents
+        guard !p.isEmpty, yrCount("actingParentNo") == 0 else { return 0 }
+        let bond = p.reduce(0) { $0 + $1.close } / p.count
+        let wealth = p.reduce(0) { $0 + ($1.wealth ?? 50) } / p.count
+        let base = ["poor":18,"middle":60,"rich":88][c.wealth] ?? 60
+        let odds = base + bond / 4 - 12 + wealth / 10 - 5 - (p.count == 1 ? 10 : 0) - 4 * ppl("sibling").count - 12 * yrCount("actingParentPaid")
+        return min(95,max(3,odds))
+    }
     public func actorAction(_ command: String) -> Result {
         act(0) { self.cast(command) }
     }
     private func cast(_ command: String) -> Result {
-        let lesson = command == "lesson" || command == "train"
+        let lesson = ["lesson","train","paylesson"].contains(command)
         guard c.prison == nil, (lesson ? c.age >= 8 : c.age >= 14 && !c.retired) else { return NO("Acting is unavailable right now.") }
         var a = c.actor ?? ActorCareer()
         defer { c.actor = a }
@@ -128,16 +137,32 @@ extension Game {
         if lesson {
             let cost = Pr.px(150), kid = c.age < 18
             if a.skill >= 100 || yrCount("actingClass") >= 3 { return NO(a.skill >= 100 ? "Your skill is at its peak." : "You've completed three sessions this year.") }
+            let par = parents, declined = yrCount("actingParentNo") > 0, parentPay = kid && op == "train"
             if op == "lesson" {
-                var rows = [("Session",Fmt.money(cost)),("Paid by",kid ? "Parents" : "You"),("Remaining",String(3-yrCount("actingClass")))]
+                let desc = !kid ? "Build your acting skill with a scene coach." : declined ? "Your parents have declined to fund more lessons this year." : par.isEmpty ? "No parent is available to help pay." : c.money < cost ? "Ask your parents to cover the lesson. They may say no." : "Pay yourself or ask your parents to cover the lesson."
+                var rows = [("Session",Fmt.money(cost)),("Your money",Fmt.money(max(0,c.money))),("Remaining",String(3-yrCount("actingClass")))]
                 if kid { rows.append(("Family spending",Fmt.money(a.familyPaid ?? 0))) }
-                return ask("Acting Classes","Build your acting skill with a scene coach.",rows,[(kid ? "Ask your parents" : "Pay and train","train"),("Back","cancel")],"Mind & Body",[("Acting skill",a.skill)])
+                var buttons: [(String,String)] = []
+                if !kid { buttons.append(("Pay and train","train")) }
+                else if c.money >= cost { buttons.append(("Pay for it yourself","paylesson")) }
+                if kid && !par.isEmpty && !declined { buttons.append(("Ask your parents","train")) }
+                buttons.append(("Back","cancel"))
+                return ask("Acting Classes",desc,rows,buttons,"Mind & Body",[("Acting skill",a.skill)])
             }
-            if kid && parents.isEmpty { return NO("You have no parent available to pay for lessons.") }
-            if !kid && c.money < cost { return NO("You need \(Fmt.money(cost)) to attend.") }
-            if kid { a.familyPaid = (a.familyPaid ?? 0) + cost } else { c.money -= cost }
+            if parentPay {
+                if par.isEmpty { return NO("You have no parent available to pay for lessons.") }
+                if declined { return NO("Your parents have already declined this year. Try next year or pay yourself.") }
+                if !ch(Double(actingParentOdds()) / 100) {
+                    yrBump("actingParentNo")
+                    return R(c.wealth == "poor" ? "Your parents said money is tight and they cannot afford acting classes this year." : "Your parents decided not to spend more on acting classes this year.",title:"Parents said no",tone:"no")
+                }
+                yrBump("actingParentPaid"); a.familyPaid = (a.familyPaid ?? 0) + cost
+            } else {
+                if c.money < cost { return NO("You need \(Fmt.money(cost)) to attend.") }
+                c.money -= cost
+            }
             yrBump("actingClass"); a.skill = clamp(a.skill + 6)
-            return R((kid ? "Your parents paid " : "You paid ") + "\(Fmt.money(cost)) for scene study. Acting skill is now \(a.skill)/100.", title: "Acting class")
+            return R((parentPay ? "Your parents agreed to pay " : "You paid ") + "\(Fmt.money(cost)) for scene study. Acting skill is now \(a.skill)/100.", title: "Acting class")
         }
         if var show = a.show {
             if op == "details" {

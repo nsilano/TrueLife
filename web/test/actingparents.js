@@ -1,0 +1,23 @@
+const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=require("fs");
+(async()=>{const b=await chromium.launch();try{
+ const p=await b.newPage({viewport:{width:375,height:667}}),errors=[];p.on("pageerror",e=>errors.push(e.message));p.setDefaultTimeout(4000);
+ const h=fs.readFileSync(__dirname+"/../dist/index.html","utf8"),i=h.lastIndexOf("}"),path="/tmp/actingparents.html";
+ fs.writeFileSync(path,h.slice(0,i)+";window.T={C,parents,ui,renderMain,actorAction,actingParentOdds,px,S:()=>S,save};"+h.slice(i));
+ await p.goto("file://"+path);
+ const tap=(a,x)=>p.click('[data-a="'+a+'"]'+(x?'[data-x="'+x+'"]':''));
+ await tap("born");await p.evaluate(()=>{const c=T.C();c.age=10;c.money=0;c.wealth="poor";T.parents().forEach(p=>{p.close=50;p.wealth=50});T.renderMain()});
+ assert(await p.evaluate(()=>{let c=T.C(),lo=T.actingParentOdds();c.wealth="rich";let hi=T.actingParentOdds();T.parents().forEach(p=>p.close=10);let lowBond=T.actingParentOdds();c.wealth="poor";return hi>lo+50&&lowBond<hi}));
+ await tap("tab","activities");await tap("go","group|mindbody");await tap("casting","lesson");
+ assert.equal(await p.locator('[data-x="paylesson"]').count(),0);
+ await p.evaluate(()=>T.S().rng=4);await tap("casting","train");assert((await p.innerText("#mdl")).includes("Parents said no"));await tap("okmodal");
+ assert(await p.evaluate(()=>T.C().actor.skill===0&&!T.C().actor.familyPaid&&T.C().money===0&&T.C().yr.uses.actingParentNo===1&&!T.actorAction("train").ok));
+ await tap("casting","lesson");assert.equal(await p.locator('[data-x="train"]').count(),0);await tap("casting","cancel");
+ await p.evaluate(()=>{T.C().money=1000;T.renderMain()});await tap("casting","lesson");await tap("casting","paylesson");await tap("okmodal");
+ assert(await p.evaluate(()=>T.C().money===1000-T.px(150)&&T.C().actor.skill===6));
+ await p.evaluate(()=>{const c=T.C();c.age++;c.wealth="rich";c.yr.uses={};T.parents().forEach(p=>p.close=90);T.renderMain()});
+ await tap("casting","lesson");await p.evaluate(()=>T.S().rng=910);await tap("casting","train");await tap("okmodal");
+ assert(await p.evaluate(()=>T.C().money===1000-T.px(150)&&T.C().actor.skill===12&&T.C().actor.familyPaid===T.px(150)&&T.C().yr.uses.actingParentPaid===1));
+ assert(await p.evaluate(()=>{let before=T.actingParentOdds();T.C().yr.uses.actingParentPaid++;return T.actingParentOdds()<before}));
+ await p.evaluate(()=>{T.save()});await p.reload();assert(await p.evaluate(()=>T.C().actor.familyPaid===T.px(150)));
+ assert.deepEqual(errors,[]);console.log("PASS parental affordability, refusal, annual cooldown, self-funding, approval, spending pressure, persistence");
+ }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

@@ -7,7 +7,7 @@ _Last updated: 2026-12-18 by ChatGPT · **active dev branch / source of truth: `
 
 ### State of the game right now
 - Fame progression (web + Swift): actor ranks, career earnings-based quotes, follower growth from completed roles, Fame activities at 10%, gold main-screen meter at any positive fame (1%+). Five confirmed activities with yearly limits.
-- Actor is the first playable Special Career at age 14. Acting classes from 8, skill and credit requirements, two-stage auditions, negotiated TV seasons, cast rehearsal, publicity, annual checks and audience renewals work on web and in the Swift engine. SwiftUI added, device check pending.
+- Actor is the first playable Special Career at age 14. Acting classes from 8 with household-dependent parental approval or self-funding, skill and credit requirements, two-stage auditions, negotiated TV seasons, cast rehearsal, publicity, annual checks and audience renewals work on web and in the Swift engine. SwiftUI added, device check pending.
 - Emergency Room (web + Swift) checks active conditions and quotes treatment before charging. Web tested at 375×667. Swift engine test passed.
 - Core life sim works: aging, events, school, jobs, money, health and death (web + Swift).
 - Relationships, dating and proposals, kids, pets, and generations (continue as your child, with estate tax by country) (web + Swift).
@@ -65,6 +65,27 @@ _Last updated: 2026-12-18 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (Parents can decline acting lessons) – 2026-12-18, ChatGPT
+**What the owner asked for:** Under-18 actors should ask parents to pay when they cannot afford acting classes. Parents should sometimes refuse based on family finances and overall well-being rather than always funding lessons.
+
+**What changed for the player:**
+- Acting Classes (age 8+) shows session cost, personal balance, remaining classes and cumulative family spending. Minors who can afford it can pay themselves; otherwise they can ask a living parent. Adults still self-pay. Local base cost 150 and gain 6 skill per completed class, up to 3 classes per year.
+- Approval is random and takes household wealth, parent relationships, individual parent wealth, living parent count, siblings and previously funded sessions this year into account. Base poor/middle/rich chances 18/60/88%; adjust by floor(mean parent bond/4)−12, floor(mean parent wealth/10)−5 (missing wealth defaults 50), −10 if one living parent, −4 per living sibling, −12 per previous parent-funded class this year. Clamp 3–95%; no parent or a prior refusal that year yields 0. Example two parents with 50 bond/wealth and no siblings: 18/60/88% initially.
+- On approval the family pays and cumulative family spending increases, player balance unchanged. On refusal there is a distinct response, no charge or skill gain, no completed class consumed, and requests are blocked until next age-up (prevents reroll spam). Self-funded classes remain available if affordable even after refusal. With no living parent, only self-funding is possible.
+
+**How it works (code):**
+- Web work.js: actingParentOdds checks household/parent data and yearly uses; actorAction handles lesson/train/paylesson and existing modal routing.
+- Swift Acting.swift: mirrors approval calculation and flows; existing casting purchase popup handles the buttons.
+- No new save fields. Existing optional actor.familyPaid tracks cumulative approved fees; year uses actingParentPaid and actingParentNo track yearly pressure and refusal. Family finances are an approximation via existing household wealth tier and parent wealth/bonds; individual parents do not have separate cash accounts.
+
+**Web ↔ Swift parity:** Both engines and existing popup flows implemented.
+
+**Tests:** Chromium 375×667 actingparents.js passed poor vs rich odds, bond effects, no self-pay button when broke, refusal, annual cooldown, self-funding, family approval, spending pressure and save reload. actor.js child approval fixture seeded, regression passed. Swift 6.0.3 testActingParentFunding, testActorCareer and testCelebrityProgression passed; native iPhone UI not built. Full suite not rerun.
+
+**Files touched:** CHANGELOG.md, web/src/work.js, web/dist/index.html, web/test/actor.js, web/test/actingparents.js, TrueLife/Core/Acting.swift, Tests/LifeSimCoreTests/CoreTests.swift.
+
+**Not done / follow-ups:** Individual parent bank accounts and dynamic household budget not yet modeled; other paid childhood outings retain their existing rules. Normal git pull blocked by SSL certificate; checked remote head and matched local base tree, then pushed with guarded connector.
 
 ### Changed (Show fame meter at first recognition) – 2026-12-18, ChatGPT
 **What the owner asked for:** Main-screen fame meter should appear as soon as the player has any amount of fame, not at 50%.

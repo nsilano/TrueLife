@@ -1446,3 +1446,33 @@ extension CoreTests {
         XCTAssertEqual(g.yrCount("fame:book"),1)
     }
 }
+
+extension CoreTests {
+    func testActingParentFunding() throws {
+        let g = try makeGame()
+        g.newLife(nil,nil,nil,country:"United States"); g.s.pending = nil; g.c.age = 10; g.c.money = 0; g.c.wealth = "poor"
+        for p in g.parents { g.mutate(p.id) { $0.close = 50; $0.wealth = 50 } }
+        let poor = g.actingParentOdds()
+        g.c.wealth = "rich"; let rich = g.actingParentOdds()
+        XCTAssertGreaterThan(rich,poor + 50)
+        for p in g.parents { g.mutate(p.id) { $0.close = 10 } }
+        XCTAssertLessThan(g.actingParentOdds(),rich)
+        g.c.wealth = "poor"
+        XCTAssertEqual(g.actorAction("lesson").ask?.buttons.map { $0.1 },["train","cancel"])
+        g.s.rng = Mulberry(seed:4)
+        XCTAssertEqual(g.actorAction("train").title,"Parents said no")
+        XCTAssertEqual(g.c.actor?.skill,0); XCTAssertNil(g.c.actor?.familyPaid); XCTAssertEqual(g.c.money,0)
+        XCTAssertEqual(g.actingParentOdds(),0)
+        XCTAssertFalse(g.actorAction("train").ok)
+        g.c.money = 1000
+        XCTAssertTrue(g.actorAction("paylesson").ok); XCTAssertEqual(g.c.money,1000-Pr.px(150)); XCTAssertEqual(g.c.actor?.skill,6)
+        g.c.age += 1; g.c.yr = YearFlags(); g.c.wealth = "rich"
+        for p in g.parents { g.mutate(p.id) { $0.close = 90 } }
+        g.s.rng = Mulberry(seed:910)
+        XCTAssertTrue(g.actorAction("train").ok); XCTAssertEqual(g.c.actor?.skill,12)
+        XCTAssertEqual(g.c.actor?.familyPaid,Pr.px(150)); XCTAssertEqual(g.c.money,1000-Pr.px(150))
+        let after = g.actingParentOdds(); g.yrBump("actingParentPaid"); XCTAssertLessThan(g.actingParentOdds(),after)
+        g.s = try JSONDecoder().decode(State.self,from:JSONEncoder().encode(g.s))
+        XCTAssertEqual(g.c.actor?.familyPaid,Pr.px(150))
+    }
+}
