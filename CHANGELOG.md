@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-18 by ChatGPT · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (about 120 commits ahead of `main`, not merged; `main` is outdated) · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Emergency Room (web + Swift) checks active conditions and quotes treatment before charging. Web tested at 375×667. Swift uncompiled.
 - Core life sim works: aging, events, school, jobs, money, health and death (web + Swift).
 - Relationships, dating and proposals, kids, pets, and generations (continue as your child, with estate tax by country) (web + Swift).
 - Assets: homes, rentals with tenants, cars, a car-gift event, loans, finances and a yearly portfolio report (web + Swift).
@@ -61,6 +62,27 @@ _Last updated: 2026-12-18 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Fixed (Emergency Room triage and treatment) – 2026-12-18, ChatGPT
+**What the owner asked for:** Require an actual emergency, refer routine problems to a doctor and explain what happened during treatment.
+
+**What changed for the player:**
+- No active diagnosis or injury → “ER admission declined” even at 1 health. A stale confirmation cannot start care. Routine conditions → Doctor or, for adults with a first condition rated h ≥ 5, Specialist. No charge, stat change or visit used for triage or cancellation.
+- Concussion, broken leg and broken arm qualify directly. Heart disease, asthma, pneumonia and diabetes trigger acute symptoms at health ≤ 25, once per condition per year. The first eligible case in that order gets a symptom prompt, exact quote, Go to the ER and Cancel.
+- Confirmed care keeps the two visits/year limit, adult local price based on $1,500–$6,000, free care under 18, +8–15 health and +4 stress. Replaces the roll on every condition with treatment of the selected injury only. Stabilized illnesses remain for follow-up.
+
+**How it works (code):**
+- Web: activities.js → ER_CASES and er(arg) check eligibility on both taps. ui.js → erchoice passes the selected case and quote through runAct. Only completed care logs a result.
+- Swift: Doctors.swift → er(_:) mirrors triage. Menu.swift passes the argument and GameStore.confirmBuy handles ER responses.
+- Uses existing yearly counters er and er:<condition>. No save migration.
+
+**Web ↔ Swift parity:** Implemented in both.
+
+**Tests:** web/test/menus.js taps through repeated refusals at 1 health, a cleared injury before confirmation, all seven cases, referrals, cancellation, free minor care, insufficient funds, unrelated conditions and prompt fit at 375×667 in Chromium. Passed. CoreTests.swift adds testEmergencyTriage and removes the unconditional ER success expectation in testDoctorsAndYearlyLimits. Swift was not compiled because the toolchain is unavailable.
+
+**Files touched:** `web/src/activities.js`, `web/src/ui.js`, `web/test/menus.js`, `web/dist/index.html`, `TrueLife/Core/Doctors.swift`, `TrueLife/Core/Menu.swift`, `TrueLife/App/GameStore.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Run Swift tests and check the prompt in Xcode.
 
 ### Added (GitHub Actions runner diagnostic) – 2026-12-18, ChatGPT
 **What the owner asked for:** Diagnose why the GitHub Pages workflow fails before any job steps run.

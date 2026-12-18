@@ -697,6 +697,7 @@ const H={
   body:`Your ${TAB_NAMES[x].toLowerCase()} will have to wait until you're out. ${c.prison.left>=60?"You're serving life.":`${c.prison.left} year${c.prison.left===1?"":"s"} left.`} Everything you can do inside is under Prison.`};renderMain();return}
   ui.stack=[{id:x}];ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain();$("pgbody").scrollTop=0},
  go:x=>{const[id,arg]=split(x);push(id,arg||undefined)},
+ erchoice:x=>{ui.buy=null;if(x==="cancel")renderMain();else out(runAct("er",x))},
  kidpay:x=>{const q=x.split("|");ui.buy=null;if(q[0]==="cancel"){renderMain();return}KIDPAY=q[0];try{out(runAct(q[1],q.slice(2).join("|")||undefined))}finally{KIDPAY=null}},
  petopen:x=>{ui.buy=petInfo(x);renderMain()},petbuy:x=>{ui.buy=null;out(act(5,()=>petBuy(x)))},
  back:()=>{ui.stack.pop();ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain()},

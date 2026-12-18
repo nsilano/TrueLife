@@ -145,7 +145,7 @@ extension Game {
             case "therapy": return psychiatrist()
             case "blood": return donateBlood()
             case "plasma": return donatePlasma()
-            case "er": return er()
+            case "er": return er(arg)
             case "optom": return optometrist()
             case "witch": return witchDoctor()
             case "altdoc": return altDoc(a)

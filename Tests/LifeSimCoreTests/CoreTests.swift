@@ -333,6 +333,31 @@ final class CoreTests: XCTestCase {
         XCTAssertFalse(g.loanAsk().ok)
     }
 
+    func testEmergencyTriage() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States")
+        g.s.pending = nil; g.c.age = 30; g.c.money = 100000; g.c.st.health = 60
+        g.c.conds = []
+        XCTAssertEqual(g.runActivity("er").ask?.title, "ER admission declined")
+        g.c.conds = ["cold"]
+        XCTAssertEqual(g.runActivity("er").ask?.title, "Routine care")
+        g.c.conds.append("broken_leg")
+        let quote = try XCTUnwrap(g.runActivity("er").ask?.buttons.first?.1)
+        XCTAssertEqual(g.yrCount("er"), 0)
+        XCTAssertEqual(g.c.st.health, 60)
+        XCTAssertEqual(g.c.money, 100000)
+        XCTAssertTrue(g.runActivity("er", quote).m.contains("crutches"))
+        XCTAssertEqual(g.c.conds, ["cold"])
+        XCTAssertEqual(g.yrCount("er"), 1)
+        g.c.conds = ["asthma"]; g.c.st.health = 10; g.c.age = 12; g.c.money = 0
+        let flare = try XCTUnwrap(g.runActivity("er").ask?.buttons.first?.1)
+        XCTAssertTrue(g.runActivity("er", flare).ok)
+        XCTAssertEqual(g.c.money, 0)
+        XCTAssertTrue(g.hasCond("asthma"))
+        XCTAssertEqual(g.yrCount("er"), 2)
+        XCTAssertFalse(g.runActivity("er", flare).ok)
+    }
+
     func testDoctorsAndYearlyLimits() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil, country: "United States")
@@ -341,7 +366,7 @@ final class CoreTests: XCTestCase {
         XCTAssertFalse(g.runActivity("blood").ok)
         XCTAssertTrue(g.runActivity("altdoc", "acu").ok); XCTAssertFalse(g.runActivity("altdoc", "acu").ok)
         XCTAssertTrue(g.runActivity("altdoc", "chiro").ok)
-        XCTAssertTrue(g.runActivity("er").ok); XCTAssertTrue(g.runActivity("witch").ok); XCTAssertTrue(g.runActivity("optom").ok)
+        XCTAssertTrue(g.runActivity("witch").ok); XCTAssertTrue(g.runActivity("optom").ok)
         g.c.conds = []; g.s.pending = nil
         XCTAssertTrue(g.runActivity("gym").ok); g.s.pending = nil; XCTAssertTrue(g.runActivity("gym").ok); g.s.pending = nil; XCTAssertFalse(g.runActivity("gym").ok)
         g.ageUp(); g.s.pending = nil; g.c.money = 100000; g.c.alive = true; g.c.prison = nil; g.c.conds = []; g.c.age = 31

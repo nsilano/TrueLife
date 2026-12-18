@@ -113,6 +113,10 @@ final class GameStore {
     func confirmBuy(_ mode: String) {
         guard let b = buy else { return }
         buy = nil
+        if b.sid == "er" {
+            if mode == "cancel" { changed(); return }
+            run { game.runActivity("er", mode) }; return
+        }
         if b.sid == "kid" {
             if mode == "cancel" { changed(); return }
             let p = b.lid.split(separator: "|", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)

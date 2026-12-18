@@ -2869,9 +2869,33 @@ function outdoor(kind){const c=C();const O={hike:["You hiked a mountain trail an
  return R(O[0])}
 // ----- Doctor visits (BitLife-style list). Each is limited per year instead of costing energy. -----
 const payFor=(cost,what)=>{const c=C();if(c.age<18)return null;if(c.money<cost)return R(`${what} costs ${money(cost)}.`,false);c.money-=cost;return null};
-function er(){const c=C(),cost=hx(ri(1500,6000));const e=payFor(cost,"The emergency room");if(e)return e;add("health",ri(8,15));add("stress",4);
- const cured=[];c.conds=c.conds.filter(id=>{const k=CONDS[id];if(ch(Math.min(.9,k.dc+.35))){cured.push(k.name.toLowerCase());return false}return true});
- return R((c.age<18?"You spent hours in the emergency room.":`You spent hours in the waiting room and were billed ${money(cost)}.`)+(cured.length?` They treated your ${list(cured)}.`:" They patched you up and sent you home."))}
+// Only active injuries and acute complications qualify. Stabilizing a flare leaves the diagnosis in place.
+const ER_CASES=[
+ ["concussion","Your head is pounding and you've started vomiting after a blow to the head.","The ER team checked your reflexes and kept you under observation. You went home with a concussion recovery plan."],
+ ["broken_leg","Your leg is swelling fast. You can't put any weight on it.","An X-ray showed a break in your leg. The team set the bone and fitted you with a cast and crutches."],
+ ["broken_arm","Your arm is bent at an odd angle and you can barely move it.","An X-ray confirmed a fracture. The team set your arm and put it in a cast."],
+ ["heart_disease","A crushing pain spreads from your chest to your jaw.","The team ran an ECG and treated the chest pain. You're stable, but your heart disease still needs follow-up.",true],
+ ["asthma","You're gasping for air. Your inhaler hasn't relieved the wheezing.","A breathing treatment eased the attack. You can breathe comfortably again, but you still have asthma.",true],
+ ["pneumonia","Your fever has spiked and you're struggling to breathe even at rest.","The team gave you oxygen and started treatment for pneumonia. Your breathing stabilized overnight.",true],
+ ["diabetes","You're shaking and confused. Your blood sugar has dropped dangerously low.","The team gave you glucose and monitored you until you were alert again. You'll still need care for diabetes.",true]
+];
+function er(arg){
+ const c=C(),em=ER_CASES.find(([id,,,flare])=>hasCond(id)&&(!flare||(c.st.health<=25&&!yrCount("er:"+id))));
+ const prompt=(title,desc,rows=[],buttons=[["Got it","cancel"]])=>R("",false,null,{ask:{cat:"Emergency Room",icon:"cross",a:"erchoice",title,desc,rows,buttons}});
+ if(!em){
+  if(!c.conds.length)return prompt("ER admission declined","The triage nurse turned you away. You have no active injury or diagnosed illness.");
+  const id=c.conds[0],name=CONDS[id].name.toLowerCase();
+  if(yrCount("er:"+id))return prompt("Follow-up care",`Your emergency has been treated. Follow up with the Doctor about your ${name}.`);
+  const doc=c.age>=18&&CONDS[id].h>=5?"Specialist":"Doctor";
+  return prompt("Routine care",`The nurse found no emergency signs linked to your ${name}. See the ${doc} for an exam and a treatment plan.`)}
+ const [id,desc,care,flare]=em,quote=(arg||"").split("|"),base=Number(quote[1]);
+ if(quote[0]!==id||!Number.isInteger(base)||base<1500||base>6000){
+  const price=ri(1500,6000),cost=c.age<18?0:hx(price);
+  return prompt(CONDS[id].name,desc,[["ER visit",cost?money(cost):"No charge"]],[["Go to the ER",id+"|"+price],["Cancel","cancel"]])}
+ const e=payFor(hx(base),"The emergency room");if(e)return e;
+ add("health",ri(8,15));add("stress",4);
+ if(flare)yrBump("er:"+id);else c.conds=c.conds.filter(x=>x!==id);
+ return R(care,true,null,{title:flare?"Stabilized":CONDS[id].name,tone:"yes"})}
 function optometrist(){const c=C();const e=payFor(hx(120),"An eye exam");if(e)return e;add("mood",2);
  return R(ch(.3)?"Your eyes were slightly worse than last time. You picked out a stylish new pair of glasses.":pick(["The optometrist said your eyes are in great shape. Better than 20/20, even.","You read the little letters, looked at the puff of air, and left with a free pamphlet."]))}
 function donateBlood(){const c=C();if(c.age<16)return R("You must be 16 to donate.",false);add("health",-1);add("karma",4);add("mood",3);return R(pick(["You donated blood and got a free cookie and a sticker.","You gave blood. A nurse said you saved up to three lives.","You rolled up your sleeve, looked away and donated a pint of blood."]))}
@@ -5220,6 +5244,7 @@ const H={
   body:`Your ${TAB_NAMES[x].toLowerCase()} will have to wait until you're out. ${c.prison.left>=60?"You're serving life.":`${c.prison.left} year${c.prison.left===1?"":"s"} left.`} Everything you can do inside is under Prison.`};renderMain();return}
   ui.stack=[{id:x}];ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain();$("pgbody").scrollTop=0},
  go:x=>{const[id,arg]=split(x);push(id,arg||undefined)},
+ erchoice:x=>{ui.buy=null;if(x==="cancel")renderMain();else out(runAct("er",x))},
  kidpay:x=>{const q=x.split("|");ui.buy=null;if(q[0]==="cancel"){renderMain();return}KIDPAY=q[0];try{out(runAct(q[1],q.slice(2).join("|")||undefined))}finally{KIDPAY=null}},
  petopen:x=>{ui.buy=petInfo(x);renderMain()},petbuy:x=>{ui.buy=null;out(act(5,()=>petBuy(x)))},
  back:()=>{ui.stack.pop();ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain()},

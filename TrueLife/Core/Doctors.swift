@@ -8,17 +8,39 @@ extension Game {
         if c.money < cost { return NO("\(what) costs \(Fmt.money(cost)).") }
         c.money -= cost; return nil
     }
-    func er() -> Result {
-        let cost = Pr.hx(ri(1500, 6000))
-        if let e = payFor(cost, "The emergency room") { return e }
-        add("health", ri(8, 15)); add("stress", 4)
-        var cured: [String] = []
-        c.conds = c.conds.filter { id in
-            let k = T("CONDS")[id]
-            if ch(min(0.9, k["dc"].double + 0.35)) { cured.append(k["name"].string.lowercased()); return false }
-            return true
+    func er(_ arg: String? = nil) -> Result {
+        // Same priority as ER_CASES. A flare is stabilized once per year without curing the underlying illness.
+        let cases: [(id: String, desc: String, care: String, flare: Bool)] = [
+            ("concussion", "Your head is pounding and you've started vomiting after a blow to the head.", "The ER team checked your reflexes and kept you under observation. You went home with a concussion recovery plan.", false),
+            ("broken_leg", "Your leg is swelling fast. You can't put any weight on it.", "An X-ray showed a break in your leg. The team set the bone and fitted you with a cast and crutches.", false),
+            ("broken_arm", "Your arm is bent at an odd angle and you can barely move it.", "An X-ray confirmed a fracture. The team set your arm and put it in a cast.", false),
+            ("heart_disease", "A crushing pain spreads from your chest to your jaw.", "The team ran an ECG and treated the chest pain. You're stable, but your heart disease still needs follow-up.", true),
+            ("asthma", "You're gasping for air. Your inhaler hasn't relieved the wheezing.", "A breathing treatment eased the attack. You can breathe comfortably again, but you still have asthma.", true),
+            ("pneumonia", "Your fever has spiked and you're struggling to breathe even at rest.", "The team gave you oxygen and started treatment for pneumonia. Your breathing stabilized overnight.", true),
+            ("diabetes", "You're shaking and confused. Your blood sugar has dropped dangerously low.", "The team gave you glucose and monitored you until you were alert again. You'll still need care for diabetes.", true),
+        ]
+        func prompt(_ title: String, _ desc: String, rows: [(String, String)] = [], buttons: [(String, String)] = [("Got it", "cancel")]) -> Result {
+            let info = PurchaseInfo(sid: "er", lid: "", icon: "cross", title: title, cat: "Emergency Room", desc: desc, rows: rows, buttons: buttons)
+            return Result(m: "", ok: false, ask: info)
         }
-        return R((c.age < 18 ? "You spent hours in the emergency room." : "You spent hours in the waiting room and were billed \(Fmt.money(cost)).") + (cured.isEmpty ? " They patched you up and sent you home." : " They treated your \(Fmt.list(cured))."))
+        guard let em = cases.first(where: { hasCond($0.id) && (!$0.flare || (c.st.health <= 25 && yrCount("er:" + $0.id) == 0)) }) else {
+            guard let id = c.conds.first else { return prompt("ER admission declined", "The triage nurse turned you away. You have no active injury or diagnosed illness.") }
+            let k = T("CONDS")[id], name = k["name"].string.lowercased()
+            if yrCount("er:" + id) > 0 { return prompt("Follow-up care", "Your emergency has been treated. Follow up with the Doctor about your \(name).") }
+            let doc = c.age >= 18 && k["h"].int >= 5 ? "Specialist" : "Doctor"
+            return prompt("Routine care", "The nurse found no emergency signs linked to your \(name). See the \(doc) for an exam and a treatment plan.")
+        }
+        let name = T("CONDS")[em.id]["name"].string
+        let quote = (arg ?? "").components(separatedBy: "|")
+        guard quote.count == 2, quote[0] == em.id, let base = Int(quote[1]), (1500...6000).contains(base) else {
+            let price = ri(1500, 6000), cost = c.age < 18 ? 0 : Pr.hx(price)
+            return prompt(name, em.desc, rows: [("ER visit", cost == 0 ? "No charge" : Fmt.money(cost))],
+                          buttons: [("Go to the ER", em.id + "|" + String(price)), ("Cancel", "cancel")])
+        }
+        if let e = payFor(Pr.hx(base), "The emergency room") { return e }
+        add("health", ri(8, 15)); add("stress", 4)
+        if em.flare { yrBump("er:" + em.id) } else { c.conds.removeAll { $0 == em.id } }
+        return R(em.care, title: em.flare ? "Stabilized" : name, tone: "yes")
     }
     func optometrist() -> Result {
         if let e = payFor(Pr.hx(120), "An eye exam") { return e }
