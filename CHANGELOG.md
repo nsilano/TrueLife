@@ -4,6 +4,9 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Social media: six apps, post types, verification, sponsorships (web + Swift)
 
+### Fixed (rental listings: "market is quiet" warning hidden behind the prompt)
+- After three listings for the same property in one year, posting again showed "The market is quiet. Try again next year." behind the listing prompt, so you had to close the prompt to read it. Posting now closes the listing prompt and shows a "Market Is Quiet" popup on top. You can still list up to three times a year, as before. Web (`lspost`, `postListing`) and Swift (`postListing` returns the popup and `GameStore.run` now shows a popup even when the action didn't go through). Tests: `web/test/quietmarket.js` (new) and Swift `testRentalListingsTenantsAndMaintenance`.
+
 ### Changed (social media: every life has a different shot at fame, and spam is a soft lock)
 - **Hidden social media potential, rolled at random each life.** Most lives can't become stars no matter how much they post:
   - **Flop**, 30% of lives: slow growth that stalls around 50K followers per app.

@@ -687,6 +687,9 @@ final class CoreTests: XCTestCase {
         g.ensureTenantPublic(1); XCTAssertNotNil(g.c.props[1].tn); XCTAssertEqual(g.rentOf(g.c.props[1]), g.c.props[1].tn!.rent * 12)
         XCTAssertNil(g.listingStop("0"))
         var L = g.listingState("0"); L.dep = "2"
+        g.c.props[0].listYr = g.c.age; g.c.props[0].listN = 3
+        let quiet = g.postListing(L); XCTAssertFalse(quiet.ok); XCTAssertEqual(quiet.modal?.title, "Market Is Quiet")
+        g.c.props[0].listN = 0
         XCTAssertGreaterThan(g.listingChance(g.c.props[0], L), 0.5)
         var tries = 0
         while g.c.props[0].tn == nil && tries < 12 {

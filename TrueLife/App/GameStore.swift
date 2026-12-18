@@ -77,7 +77,7 @@ final class GameStore {
         if let a = r.ask { buy = a; modal = nil; changed(); return }
         if let l = r.loan { loanDraft = l; modal = nil; changed(); return }
         if game.s.fight != nil { modal = nil; changed(); return }
-        if r.ok { if let m = r.modal { modal = m } } else if !r.m.isEmpty { toast = r.m }
+        if let m = r.modal { modal = m } else if !r.ok && !r.m.isEmpty { toast = r.m }
         changed()
     }
     func confirmPropose(ring: Int, venue: String) {

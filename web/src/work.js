@@ -341,7 +341,7 @@ function listingState(ref){const p=propOf(ref),r=rentRange(p);if(!p.loc)p.loc=pi
 function listingChance(p,L){const r=L.rent/marketRent(p);return Math.max(.05,Math.min(.97,.95-(r-1)*1.6+listAppeal(L)))}
 function postListing(L){const c=C(),p=propOf(L.ref),stop=listingStop(L.ref);if(stop)return R(stop,false);
  const r=rentRange(p);L={...L,rent:Math.max(r.lo,Math.min(r.hi,+L.rent||r.m))};
- if(p.listYr!==c.age){p.listYr=c.age;p.listN=0}if((p.listN||0)>=3)return R("The market is quiet. Try again next year.",false);
+ if(p.listYr!==c.age){p.listYr=c.age;p.listN=0}if((p.listN||0)>=3)return R("The market is quiet. Try again next year.",false,{kicker:"Property",title:"Market Is Quiet",tone:"no",body:`You've already listed ${p.addr} three times this year and nobody new is looking.\n\nTry again next year.`,bars:[],money:0});
  return act(0,()=>{p.listN=(p.listN||0)+1;p.loc=L.loc;const chance=listingChance(p,L);
   if(!ch(chance)){return R(`Nobody applied for ${p.addr} at ${money(L.rent)} a month. Try a lower rent or a more appealing listing.`,true,{kicker:"Property",title:"No Applicants",tone:"no",body:`Your listing for ${p.addr} at ${money(L.rent)} a month didn't get any serious applicants.\n\nTry a lower rent, a better feature, or a friendlier pet or deposit policy.`,bars:[],money:0})}
   S.rent={ref:L.ref,L,c:mkCandidate(p,L),checked:false,n:1};

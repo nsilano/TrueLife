@@ -237,7 +237,11 @@ extension Game {
         let p = c.props[i], r = rentRange(p)
         var L = L0; L.rent = max(r.lo, min(r.hi, L.rent))
         if c.props[i].listYr != c.age { c.props[i].listYr = c.age; c.props[i].listN = 0 }
-        if (c.props[i].listN ?? 0) >= 3 { return NO("The market is quiet. Try again next year.") }
+        if (c.props[i].listN ?? 0) >= 3 {
+            var q = NO("The market is quiet. Try again next year.")
+            q.modal = Modal(kicker: "Property", title: "Market Is Quiet", body: "You've already listed \(p.addr ?? "the property") three times this year and nobody new is looking.\n\nTry again next year.", tone: "no", bars: [], money: 0)
+            return q
+        }
         return act(0) {
             c.props[i].listN = (c.props[i].listN ?? 0) + 1; c.props[i].loc = L.loc
             let addr = p.addr ?? "the property"
