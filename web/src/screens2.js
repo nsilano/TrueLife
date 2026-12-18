@@ -84,7 +84,7 @@ const dockScreen=()=>fleetScreen("Dock",isBoat,"You don't own any boats.","Brows
 function assetsScreen(){const c=C(),hi=homeInfo();
  let h=sec("Finances")+li({a:"finopen",nav:true,icon:"wallet",title:"Finances",sub:`Net worth ${moneyShort(netWorth())}`})
  +(c.age>=18?li({a:"go",x:"investments",nav:true,icon:"chart",title:"Investments",sub:c.invest?`${moneyShort(c.invest)} invested`:"Grow your money"}):"")
- +sec("Real Estate")+li({a:"go",x:"properties",nav:true,icon:"home",title:"Properties",sub:homeName()+(hi.kind==="own"?` · ${moneyShort(c.home.value)}`:hi.kind==="rent"?` · ${moneyShort(hi.rent)}/yr`:"")+(c.props.length?` · +${c.props.length} owned`:"")})
+ +sec("Real Estate")+(c.prison?li({a:"noop",icon:"home",title:"Properties",sub:"Inmate · you live in prison"+(c.props.length||hi.kind==="own"?` · ${c.props.length+(hi.kind==="own"?1:0)} owned`:""),off:true,end:"🔒"}):li({a:"go",x:"properties",nav:true,icon:"home",title:"Properties",sub:homeName()+(hi.kind==="own"?` · ${moneyShort(c.home.value)}`:hi.kind==="rent"?` · ${moneyShort(hi.rent)}/yr`:"")+(c.props.length?` · +${c.props.length} owned`:"")}))
  +vehiclesBlock()
  +sec("Collectibles")+li({a:"go",x:"belongings",nav:true,icon:"bag",title:"Belongings",sub:c.items.length?`${c.items.length} item${c.items.length>1?"s":""}`:"View your possessions"})
  +sec("Misc.")+li({a:"go",x:"licenses",nav:true,icon:"id",title:"Licenses",sub:"Manage your licenses"})

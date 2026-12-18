@@ -33,6 +33,11 @@ final class GameStore {
     /// Trip kind ("vacation", "cruise", "fantasy") while the trip-planning popup is open.
     var tripKind: String?
     var toast: String?
+    /// Hurt feedback: bumped each time you get hit; `hurtHits` is how many red pulses / haptic taps to play.
+    var hurtTick = 0
+    var hurtHits = 1
+    private var pendingHits = 0
+    private var hpAt: (h: Int, age: Int, who: String)?
     var needsSetup: Bool
     let contentError: String?
     private let saveURL: URL
@@ -168,7 +173,7 @@ final class GameStore {
     /// Plays one fight round; when the fight ends, shows the result popup.
     func fightDo(_ f: () -> FightEnd?) {
         let before = game.c
-        if let end = f() { modal = game.fightModal(end, before: before) }
+        if let end = f() { modal = game.fightModal(end, before: before); if end.hits > 0 { pendingHits = end.hits } }
         changed()
     }
     func surprise() {
@@ -195,7 +200,31 @@ final class GameStore {
     func cancelSetup() { needsSetup = false; rev += 1 }
     func changed() {
         rev += 1
+        hurtCheck()
         if let data = try? JSONEncoder().encode(game.s) { try? data.write(to: saveURL, options: .atomic) }
+    }
+}
+
+extension GameStore {
+    /// Plays the hurt feedback when health drops without aging up: a lost fight plays one pulse per punch;
+    /// other injuries (accidents, prison fights, risky activities) play one, or two for a big hit.
+    func hurtCheck() {
+        let c = game.c, who = "\(c.first)|\(c.last)|\(game.s.gen ?? 1)", was = hpAt
+        hpAt = (c.st.health, c.age, who)
+        let n = pendingHits; pendingHits = 0
+        guard c.alive, !needsSetup else { return }
+        if n > 0 { hurt(n); return }
+        if let w = was, w.who == who, w.age == c.age, c.st.health < w.h - 1 { hurt(w.h - c.st.health >= 15 ? 2 : 1) }
+    }
+    func hurt(_ n: Int) {
+        hurtHits = max(1, min(3, n)); hurtTick += 1
+        #if canImport(UIKit)
+        let gen = UIImpactFeedbackGenerator(style: .heavy)
+        gen.prepare()
+        for i in 0..<hurtHits {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.42 * Double(i)) { gen.impactOccurred(intensity: 1) }
+        }
+        #endif
     }
 }
 

@@ -454,6 +454,15 @@ final class CoreTests: XCTestCase {
         g.startFight("inmate"); XCTAssertNotNil(g.s.fight)
         _ = g.fightMove(best())
         XCTAssertNil(g.s.fight); XCTAssertTrue(g.c.alive)
+        // a lost fight says how many punches landed (1-3), which drives the red pulses and haptic taps
+        var counts = Set<Int>()
+        for _ in 0..<400 {
+            g.startFight("thug"); g.c.st.health = 80; g.c.mart = [:]
+            guard let r = g.fightMove(best()), !r.win, !r.draw else { continue }
+            XCTAssert((1...3).contains(r.hits)); counts.insert(r.hits)
+            XCTAssertTrue(r.text.contains("hit you " + ["once", "twice", "three times"][r.hits - 1]))
+        }
+        XCTAssertEqual(counts, [1, 2, 3])
     }
 
     func testChildhoodChoicesShapePersonality() throws {

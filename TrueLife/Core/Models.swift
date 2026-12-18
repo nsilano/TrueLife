@@ -559,6 +559,8 @@ public struct FightEnd: Equatable {
     public var win: Bool
     public var draw: Bool
     public var text: String
+    /// How many punches landed on you when you lost (1-3); drives the red pulses and haptic taps.
+    public var hits: Int = 0
 }
 
 /// A child the adoption agency has introduced you to.

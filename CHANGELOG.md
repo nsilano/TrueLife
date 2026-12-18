@@ -4,6 +4,15 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Social media: six apps, post types, verification, sponsorships (web + Swift)
 
+### Added (getting hit: red screen pulses and haptic taps; prison Assets fix)
+- **Hit feedback.** When you get hit, the edges of the screen pulse red once per punch, the screen gives a small shake, and the phone buzzes once per punch.
+  - **Lost fights** now roll how many punches landed (1–3), and the fight text says so ("…hit you twice").
+  - **Any other injury** at the same age, such as an accident, a prison fight or a risky activity, gives one pulse, or two for a big hit (15+ health). Aging up never triggers it.
+  - **Web:** a red `#hurt` overlay plus `navigator.vibrate`. The red flash still plays with reduced motion turned on, but without the shake. iPhone Safari has no web vibration, so the buzz only works on Android browsers and in the iOS app.
+  - **Swift:** `FightEnd.hits`, a `HurtFlash` red overlay in `RootView`, and heavy `UIImpactFeedbackGenerator` taps, one per punch. (Not compiled yet: Swift isn't installed in the build container.)
+- **Prison no longer says "Living with family".** In prison, the Assets tab shows Properties grayed out and locked as "Inmate · you live in prison". The profile's Home line says "Prison". In Swift, the Home row is locked the same way.
+- **Tests:** `web/test/hurt_shot.js` checks the hit counts and that the text matches, pulses and buzzes for 1, 2 and 3 punches, the Strike button path, injuries and aging up. `web/test/prison_assets.js` covers the prison fix. The Swift `testMartialArtsAndFights` now checks hit counts and text.
+
 ### Changed (crime and court: every arrest goes through court, and sentences follow the crime's severity)
 - **Every arrest from age 13 now goes to court.** Before, teens went straight to juvenile detention or probation, and small adult crimes were just fined. The court prompt names the charge and its severity (petty offense, misdemeanor, felony, serious felony, violent felony), says what you're facing, and offers four choices:
   - **Take the plea deal:** plead guilty for a sure outcome near the low end of the range, with no chance of a dismissal.

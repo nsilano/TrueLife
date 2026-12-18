@@ -91,6 +91,16 @@ let ui={stack:[],confirm:null,out:null,menu:null,modal:null,favEdit:false,why:nu
 // ---------- Main screen ----------
 function headerHtml(clickable){const c=C();
  return`${avatar(initials(c.first,c.last),54)}<div class="hn"><b>${flagOf(c.country)} ${esc(c.first+" "+c.last)}</b><span>${esc(c.country)} · Age ${c.age} · ${esc(occupation())}${c.fugitive?" · Wanted":""}</span></div><div class="bank"><b class="${c.money<0?"neg":""}${Math.abs(c.money)>=1e7?" lg":""}">${money(c.money)}</b><span>${esc(wealthTier())}</span></div>`}
+// Hurt feedback: the screen pulses red and the phone buzzes once per hit. Fights say how many punches landed;
+// any other health loss outside of aging up (accidents, prison fights, risky activities) counts as one hit, or two for a big one.
+function hurtFx(n){n=Math.max(1,Math.min(3,n|0));const o=$("hurt"),a=$("app");if(!o)return;
+ for(const el of[o,a]){el.classList.remove("go","shake");void el.offsetWidth;el.style.setProperty("--n",n)}o.classList.add("go");a.classList.add("shake");
+ clearTimeout(ui.hurtT);ui.hurtT=setTimeout(()=>{o.classList.remove("go");a.classList.remove("shake")},420*n+50);
+ try{if(navigator.vibrate){const p=[];for(let i=0;i<n;i++)p.push(70,350);navigator.vibrate(p)}}catch(e){}}
+function hurtCheck(){const c=C(),h=c.st.health,was=ui.hpAt;ui.hpAt={h,age:c.age,id:c};
+ const hits=ui.hits;ui.hits=0;if(!c.alive||ui.setup)return;
+ if(hits){hurtFx(hits);return}
+ if(was&&was.id===ui.hpAt.id&&was.age===c.age&&h<was.h-1)hurtFx(was.h-h>=15?2:1)}
 function renderMain(){const c=C();
  if(c.prison&&top()&&["crime","jobs","sector","group","relocate","lifestyle","properties"].includes(top().id))ui.stack=[];
  $("hdr").innerHTML=headerHtml();
@@ -101,7 +111,7 @@ function renderMain(){const c=C();
  $("stats").innerHTML=["health","mood","smarts","charm","fitness"].map(k=>statRow(STAT_LABEL[k],statVal(k),{a:"whyopen",x:k})).join("");
  $("age").disabled=!c.alive||!!S.pending||ui.setup||ui.busy;$("undo").hidden=!ui.undo||!c.alive||ui.setup;
  $("choice").hidden=true;
- renderPage();renderModal();renderCover()}
+ renderPage();renderModal();renderCover();hurtCheck()}
 
 // ---------- Pages (full-screen menus) ----------
 const top=()=>ui.stack[ui.stack.length-1];
@@ -226,7 +236,7 @@ function meScreen(){const c=C(),h=c.habits;
  const statsCard=card("Stats · tap for the why",["health","mood","smarts","charm","fitness","stress"].map(k=>statRow(STAT_LABEL[k],statVal(k),{a:"why",x:k,inv:k==="stress"})+(ui.why===k?whyList(k):"")).join("")+statRow("Karma",c.karma));
  const lic=[c.license&&"Driver's",c.lic.law&&"Law",c.lic.medical&&"Medical",c.lic.pilot&&"Pilot's"].filter(Boolean);
  const life=card("Life",il("Occupation",occupation())+(c.job?il("Employer",c.job.emp||"—")+il("Salary",money(c.job.salary)+"/yr"):"")+(c.retired&&c.pension?il("Pension",money(c.pension)+"/yr"):"")
-   +il("Education",eduSummary())+(lic.length?il("Licenses",lic.join(", ")):"")+il("Relationship",partner()?`${relLabel(partner())}: ${partner().first}`:"Single")+il("Home",homeInfo().name)+il("City",c.city)
+   +il("Education",eduSummary())+(lic.length?il("Licenses",lic.join(", ")):"")+il("Relationship",partner()?`${relLabel(partner())}: ${partner().first}`:"Single")+il("Home",C().prison?"Prison":homeInfo().name)+il("City",c.city)
    +il("Family background",{poor:"Poor",middle:"Middle class",rich:"Wealthy"}[c.wealth])
    +"");
  const lifestyle=c.age>=12?card("Lifestyle",il("Diet",DIETS[h.diet].name)+il("Exercise",EXERCISE[h.exercise].name)+il("Sleep",SLEEP[h.sleep].name)+il("Smoking",h.smoke?"Smoker":c.smokeYears?"Quit":"Never",h.smoke?"var(--coral)":null)+il("Drinking",DRINK[h.drink].name,h.drink==="heavy"?"var(--coral)":null)+ghost("go","lifestyle","Change lifestyle ›")):"";
@@ -583,7 +593,7 @@ function shufAnim(){const cs=ui.casino;if(!cs||cs.game!=="shuffle"||cs.phase!=="
  const cards=[...w.querySelectorAll(".sc")],slot=[0,1,2],lbl=$("shlbl");
  setTimeout(()=>{if(!w.isConnected)return;cards.forEach(e=>e.classList.remove("face"));let i=0;const step=()=>{if(!w.isConnected)return;if(i>=cs.swaps.length){ui.caBusy=false;if(lbl)lbl.textContent="Where's the queen? Tap a card.";return}
    const[a,b]=cs.swaps[i++],ca=slot.indexOf(a),cb=slot.indexOf(b);slot[ca]=b;slot[cb]=a;cards[ca].style.left=b*33.33+"%";cards[cb].style.left=a*33.33+"%";cards[ca].dataset.slot=b;cards[cb].dataset.slot=a;cards[ca].dataset.x="pick|"+b;cards[cb].dataset.x="pick|"+a;setTimeout(step,300)};step()},1300)}
-function fightAfter(r,b,n){if(r&&r.done){const t=newLogText(n),m=outcomeModal({m:t},b,"Fight");m.title=r.draw?"It fizzled out":r.win?"You won!":"You lost";m.tone=r.draw?"":r.win?"yes":"no";ui.modal=m}save();renderMain()}
+function fightAfter(r,b,n){if(r&&r.done){if(r.hits)ui.hits=r.hits;const t=newLogText(n),m=outcomeModal({m:t},b,"Fight");m.title=r.draw?"It fizzled out":r.win?"You won!":"You lost";m.tone=r.draw?"":r.win?"yes":"no";ui.modal=m}save();renderMain()}
 function out(r){if(r.race){ui.race=r.race;ui.modal=null;ui.buy=null;renderMain();return}if(r.loan){ui.loan=r.loan;ui.modal=null;ui.buy=null;renderMain();return}if(r.casino){ui.casino=r.casino;ui.modal=null;ui.buy=null;renderMain();return}if(r.ask){ui.buy=r.ask;ui.modal=null;renderMain();return}if(r.exam){ui.exam=r.exam;ui.modal=null;ui.buy=null;ui.pro=null;renderMain();return}ui.exam=null;ui.upg=null;ui.buy=null;ui.pro=null;ui.out=r;ui.modal=r.modal||null;ui.confirm=null;if(r.ok)save();renderMain()}
 async function doAnything(){const c=C(),inp=$("anyin"),text=(inp?inp.value:"").trim();ui.draft=text;
  if(!text){out(R("Type what you want to do first.",false));return}

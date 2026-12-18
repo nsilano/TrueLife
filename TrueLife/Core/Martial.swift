@@ -69,7 +69,7 @@ extension Game {
         let f = T("FOES")[F.key], l = Double(martialBest())
         let mv = allMoves().first { $0.key == key } ?? Game.basicMoves[1]
         s.fight = nil
-        var t: String, win = false, draw = false
+        var t: String, win = false, draw = false, hits = 0
         let brave: Double = Double(trait("bravery") - 50) / 500
         let base: Double = 0.58 + l * 0.07 + mv.acc * 0.5
         let hitP: Double = min(0.95, max(0.2, base - f["skill"].double / 400 + brave))
@@ -81,8 +81,10 @@ extension Game {
         } else if ch(max(0.06, 0.55 - l * 0.085)) {
             addTrait("bravery", -1)
             let d = max(1, jsRound(f["atk"].double * max(0.35, 1 - l * 0.09) * (0.7 + rnd() * 0.6)))
+            let atk = f["atk"].double
+            hits = Double(d) >= atk * 1.15 ? 3 : Double(d) >= atk * 0.85 ? 2 : 1
             add("health", -min(d, max(0, c.st.health - 5))); add("mood", f["lmood"].int)
-            t = "Your \(mv.name) missed and \(F.foe) hit you back."
+            t = "Your \(mv.name) missed and \(F.foe) hit you \(["once", "twice", "three times"][hits - 1])."
             if let st = f["steal"].doubleOpt {
                 let loss = min(jsRound(Double(c.money) * st), 400)
                 if loss > 0 { c.money -= loss; t += " You lost \(Fmt.money(loss))." }
@@ -91,7 +93,7 @@ extension Game {
             draw = true; add("mood", -1); t = "Your \(mv.name) missed. Nobody landed much and it broke up."
         }
         write(t)
-        return FightEnd(win: win, draw: draw, text: t)
+        return FightEnd(win: win, draw: draw, text: t, hits: hits)
     }
     /// The result popup shown when a fight ends.
     public func fightModal(_ end: FightEnd, before: Character) -> Modal {

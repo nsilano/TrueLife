@@ -27,7 +27,29 @@ struct RootView: View {
                 if store.isDead && store.game.s.pending == nil { DeathView().transition(.opacity) }
                 PopupHost()
             }
+            HurtFlash()
         }
+    }
+}
+
+/// The red edge pulse when you get hit: one pulse per punch, with a small shake.
+struct HurtFlash: View {
+    @Environment(GameStore.self) private var store
+    @State private var glow = 0.0
+    var body: some View {
+        RadialGradient(colors: [.clear, Color(red: 0.86, green: 0.08, blue: 0.08).opacity(0.55), Color(red: 0.67, green: 0, blue: 0).opacity(0.85)],
+                       center: .center, startRadius: 120, endRadius: 520)
+            .ignoresSafeArea()
+            .opacity(glow)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .onChange(of: store.hurtTick) { _, _ in
+                for i in 0..<store.hurtHits {
+                    let t = 0.42 * Double(i)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + t) { withAnimation(.easeOut(duration: 0.08)) { glow = 1 } }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + t + 0.08) { withAnimation(.easeOut(duration: 0.32)) { glow = 0 } }
+                }
+            }
     }
 }
 

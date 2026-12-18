@@ -8,7 +8,8 @@ struct AssetsScreen: View {
         Page(title: "Assets") {
             Note("Net worth \(Fmt.money(g.netWorth)) · Cash \(Fmt.money(c.money)) · Invested \(Fmt.money(c.invest))\(c.loan > 0 ? " · Student loans \(Fmt.money(c.loan))" : "")")
             Row(icon: "wallet", title: "Finances", sub: "Net worth \(Fmt.moneyShort(g.netWorth))", nav: true) { store.financesOpen = true }
-            link(.home, "home", g.homeName, g.homeKind == "own" ? "Worth \(Fmt.money(c.home.value))" : "Where you live", show: true)
+            if c.prison != nil { lockedRow("home", "Home", sub: "Inmate · you live in prison") }
+            else { link(.home, "home", g.homeName, g.homeKind == "own" ? "Worth \(Fmt.money(c.home.value))" : "Where you live", show: true) }
             if !c.props.isEmpty { link(.properties, "home", "Properties", "\(c.props.count) rental propert\(c.props.count == 1 ? "y" : "ies")") }
             let cars = g.allCars
             if cars.count >= 2, let best = cars.max(by: { $0.value < $1.value }) {

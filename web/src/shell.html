@@ -129,7 +129,13 @@ input::placeholder{color:#8fa6c4b3}
 .err{position:absolute;inset:auto 12px 12px;z-index:9;background:var(--panel);color:var(--coral);padding:12px;border-radius:12px;font-size:13px}
 @keyframes up{from{transform:translateY(40px);opacity:.3}}
 @keyframes fade{from{opacity:0}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Getting hit: the screen edges pulse red once per punch and the app shakes a little. */
+#hurt{position:absolute;inset:0;z-index:30;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(255,0,0,0) 45%,rgba(220,20,20,.55) 80%,rgba(170,0,0,.85) 100%)}
+#hurt.go{animation:hurtPulse .42s ease-out var(--n,1)}
+@keyframes hurtPulse{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+#app.shake{animation:hurtShake .42s ease-out var(--n,1)}
+@keyframes hurtShake{0%,100%{transform:none}15%{transform:translate(-6px,2px)}30%{transform:translate(5px,-3px)}45%{transform:translate(-3px,1px)}60%{transform:translate(2px,0)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#hurt.go{animation:hurtPulse .42s ease-out var(--n,1)!important}}
 .sr.tap{width:100%;text-align:left;border-radius:8px}
 .sr.tap:hover span{color:var(--ink)}
 .chip.on{background:var(--coral);color:#fff}
@@ -485,6 +491,7 @@ select option{background:#13233A;color:#E6EDF7}select:disabled{opacity:.5}
   </div>
   <div id="choice" class="ov choice" hidden><div class="pan" id="chb"></div></div>
   <div id="cover" hidden></div>
+  <div id="hurt" aria-hidden="true"></div>
   <div id="modal" class="ov mdlwrap" hidden><div id="mdl" class="mdl"><h2 id="mdt"></h2><p id="mdb"></p><button class="prim" data-a="okmodal">OK</button></div></div>
 </div>
 <script>
