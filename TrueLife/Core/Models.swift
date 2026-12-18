@@ -153,6 +153,9 @@ public struct Car: Codable, Equatable {
     public var yrs0: Int? = nil
     public var loan: Int? = nil
     public var pay: Int? = nil
+    /// Taken in a car theft: shown with a STOLEN tag, sells only to a chop shop, and the police can find it.
+    public var stolen: Bool? = nil
+    public var isStolen: Bool { stolen == true }
 }
 
 public struct GarageItem: Codable, Equatable {

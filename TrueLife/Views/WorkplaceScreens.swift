@@ -136,27 +136,30 @@ struct VehicleScreen: View {
         Page(title: "Vehicle") {
             if let k = store.c.car {
                 let ag = g.carAge(k), kind = (k.body ?? "car").lowercased()
-                Row(icon: "suv", title: k.name, sub: "View your \(ag > 0 ? "\(ag)-year old" : "brand-new") \(kind)")
+                Row(icon: "suv", title: k.name, sub: "View your \(ag > 0 ? "\(ag)-year old" : "brand-new") \(kind)", tag: k.isStolen ? "STOLEN" : nil)
+                if k.isStolen { StolenBar() }
                 VStack(alignment: .leading, spacing: 8) {
                     line("Value", Fmt.money(k.value))
+                    if k.isStolen { line("Chop shop pays about", Fmt.money(Game.fenceValue(k))) }
                     if (k.loan ?? 0) > 0 { line("Loan balance", Fmt.money(k.loan ?? 0)); line("Payment", "\(Fmt.money(k.pay ?? 0))/yr") }
                     StatBarRow(label: "Condition", value: k.cond)
                     line("Yearly costs", Fmt.money(jsRound(Double(k.value) * 0.08) + 1200))
                 }.padding(14).background(Theme.panel, in: RoundedRectangle(cornerRadius: 14))
                 SectionTitle("Activities")
                 Row(icon: "trash", title: "Abandon", sub: "Leave it somewhere") { ask = .abandon }
-                Row(icon: "car", title: "Drive", sub: "Take it out for a spin", tag: energyTag(5)) { store.run { store.game.driveCar() } }
+                Row(icon: "car", title: "Drive", sub: k.isStolen ? "Take it out for a spin · police could pull you over" : "Take it out for a spin", tag: energyTag(5), warn: k.isStolen) { store.run { store.game.driveCar() } }
                 NavigationLink(value: Route.shopping) { Row(icon: "tire", title: "Dealers", sub: "Browse specialty vehicles", nav: true) }.buttonStyle(.plain)
-                NavigationLink(value: Route.giftCar) { Row(icon: "gift", title: "Gift", sub: "Give it to someone", nav: true) }.buttonStyle(.plain)
+                if k.isStolen { Row(icon: "gift", title: "Gift", sub: "You can't give away a stolen car", off: true) }
+                else { NavigationLink(value: Route.giftCar) { Row(icon: "gift", title: "Gift", sub: "Give it to someone", nav: true) }.buttonStyle(.plain) }
                 Row(icon: "wrench", title: "Maintenance", sub: "\(Fmt.money(g.carMaintCost(k))) · schedule maintenance") { store.run { store.game.maintainCar() } }
-                Row(icon: "coin", title: "Pay Off", sub: (k.loan ?? 0) > 0 ? "Pay off your loan (\(Fmt.money(k.loan ?? 0)))" : "Pay off your loan", off: (k.loan ?? 0) <= 0) { store.run { store.game.payOffCar() } }
+                if !k.isStolen { Row(icon: "coin", title: "Pay Off", sub: (k.loan ?? 0) > 0 ? "Pay off your loan (\(Fmt.money(k.loan ?? 0)))" : "Pay off your loan", off: (k.loan ?? 0) <= 0) { store.run { store.game.payOffCar() } } }
                 Row(icon: "hammer", title: "Repair", sub: "\(Fmt.money(g.carRepairCost(k))) · back to top shape") { store.run { store.game.moneyAct { store.game.repairCar() } } }
-                Row(icon: "wave", title: "Sell", sub: "You'd get \(Fmt.money(k.value - (k.loan ?? 0)))") { ask = .sell }
+                Row(icon: "wave", title: "Sell", sub: k.isStolen ? "To a chop shop · about \(Fmt.money(Game.fenceValue(k))) · small risk of a sting" : "You'd get \(Fmt.money(k.value - (k.loan ?? 0)))", warn: k.isStolen) { ask = .sell }
                 Row(icon: "trash", title: "Scrap", sub: "Sell it for parts · \(Fmt.money(jsRound(Double(k.value) * 0.1) + 150))") { ask = .scrap }
             } else { Note("You don't have a car.") }
         }
         .onChange(of: store.rev) { _, _ in if store.c.car == nil { dismiss() } }
-        .confirmationDialog(ask == .abandon ? "Abandon your car?" : ask == .sell ? "Sell your car?" : "Scrap your car?", isPresented: Binding(get: { ask != nil }, set: { if !$0 { ask = nil } }), titleVisibility: .visible) {
+        .confirmationDialog(ask == .abandon ? "Abandon your car?" : ask == .sell ? (store.c.car?.isStolen == true ? "Sell it to a chop shop?" : "Sell your car?") : "Scrap your car?", isPresented: Binding(get: { ask != nil }, set: { if !$0 { ask = nil } }), titleVisibility: .visible) {
             Button(ask == .abandon ? "Abandon" : ask == .sell ? "Sell" : "Scrap", role: .destructive) {
                 let a = ask; ask = nil
                 switch a {
@@ -186,5 +189,23 @@ struct GiftCarScreen: View {
             ForEach(list) { p in Row(icon: "gift", title: "\(p.first) \(p.last)", sub: g.relLabel(p)) { store.run { store.game.giftCar(p.id) } } }
         }
         .onChange(of: store.rev) { _, _ in if store.c.car == nil { dismiss() } }
+    }
+}
+
+/// The red "Stolen vehicle" strip on a stolen car's page.
+struct StolenBar: View {
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "exclamationmark.shield.fill").font(.system(size: 17, weight: .bold)).foregroundStyle(Color(hex: 0xFF6B6B))
+            VStack(alignment: .leading, spacing: 2) {
+                Text("STOLEN VEHICLE").font(Theme.font(14, .heavy)).tracking(0.7).foregroundStyle(Color(hex: 0xFF8A8A))
+                Text("You own it, but it's reported stolen. Police can pull you over while you drive it, or find it in your garage.").font(Theme.font(13)).foregroundStyle(Color(hex: 0xF6D9D9))
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 12).padding(.vertical, 10)
+        .background(LinearGradient(colors: [Color(hex: 0x4A1518), Color(hex: 0x2B1517)], startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(hex: 0xE2484A), lineWidth: 1.5))
+        .accessibilityElement(children: .combine)
     }
 }

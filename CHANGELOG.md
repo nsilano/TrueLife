@@ -4,6 +4,22 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Social media: six apps, post types, verification, sponsorships (web + Swift)
 
+### Changed (stolen cars go to your vehicles instead of being sold right away)
+- **A successful car theft now gives you the car.** The car you picked (year, make and model) goes into your vehicles. It becomes your daily driver if you don't have one; otherwise it's parked in your garage. If you already have 6 cars, you sell it to a chop shop on the spot as before.
+- **Stolen cars are clearly marked:**
+  - A red **STOLEN** tag in the Garage list.
+  - "Stolen ·" on the Assets row, and "N stolen" on the Garage row.
+  - A red **Stolen vehicle** status bar at the top of the car's page, explaining the risk.
+- **The same options as a car you bought:** drive, make daily driver, maintenance, repair, scrap, abandon and sell. There are four differences:
+  - **Sell** goes to a chop shop for about a quarter of the car's value, and about 1 in 10 buyers is an undercover cop.
+  - **Gift** is grayed out.
+  - There's no loan to pay off.
+  - The page shows what a chop shop would pay.
+- **Keeping it is a risk.** Each drive in a stolen car has a 15% chance of a patrol car running the plates. Each year, the police find a stolen daily driver 10% of the time, or a parked one 4%. Either way the car is taken back, and you go through the arrest → lawyer → plea flow for car theft.
+- Net worth counts a stolen car at what a chop shop would pay. In a bankruptcy stolen cars are seized for nothing.
+- **Swift:** the same (`Car.stolen`, `keepStolenCar`, `sellStolen`, `stolenCarCaught`, `stolenCarYear`, a `StolenBar` view, tags and chop-shop sell on the vehicle, parked-car and garage screens), plus `testStolenCarsGoToYourVehicles`. Not compiled yet.
+- **Tests:** new `web/test/stolen_car.js`.
+
 ### Fixed (prison icon was a gold necklace)
 - The prison Sentence row and popup, the "You're in prison" popup on locked tabs, and guilty verdicts used the `chain` art, which is the gold jewelry chain. They now use `handcuffs` (web and Swift). A proper `prison_cell` icon is added to `ICONS_NEEDED.md`.
 

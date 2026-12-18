@@ -52,14 +52,14 @@ function garageScreen(i){const c=C(),g=c.garage[+i];if(!g)return{title:"Garage",
   +li({a:"usegar",x:i,icon:g.kind==="boat"?"vehicle":"plane",title:g.kind==="boat"?"Take It Out":"Take It Up",sub:"Relax and unwind",tag:energyTag(10)})+li({a:"sellgar",x:i,icon:"coin",title:"Sell",sub:`You'd get ${money(g.value)}`,tint:"y"})}}
 function pcarScreen(i){const c=C(),k=(c.cars||[])[+i];if(!k)return{title:"Vehicle",html:card(null,`<div class="muted">It's gone.</div>`)};
  const K=carInfo(k);
- return{title:K.name,html:`<div class="hero">${artImg(carArt(k))}</div>`+card(null,il("Value",money(k.value))+(k.loan?il("Loan balance",money(k.loan),"var(--coral)")+il("Payment",money(k.pay||0)+"/yr"):"")+statRow("Condition",k.cond??70)+il("Yearly costs",money(Math.round(k.value*.08)+1200)))
+ return{title:K.name,html:`<div class="hero">${artImg(carArt(k))}</div>`+stolenBar(k)+card(null,il("Value",money(k.value))+(isStolen(k)?il("Chop shop pays about",money(fenceValue(k)),"var(--coral)"):"")+(k.loan?il("Loan balance",money(k.loan),"var(--coral)")+il("Payment",money(k.pay||0)+"/yr"):"")+statRow("Condition",k.cond??70)+il("Yearly costs",money(Math.round(k.value*.08)+1200)))
   +li({a:"usepcar",x:i,icon:"car",art:carArt(k),title:"Make daily driver",sub:"Swap it with the car you drive now"})
-  +li({a:"sellpcar",x:i,icon:"coin",title:"Sell",sub:`You'd get ${money(k.value-(k.loan||0))}`,tint:"y"})}}
+  +li({a:"sellpcar",x:i,icon:"coin",title:"Sell",sub:isStolen(k)?`To a chop shop · about ${money(fenceValue(k))} · small risk of a sting`:`You'd get ${money(k.value-(k.loan||0))}`,tint:"y",warn:isStolen(k)})}}
 const isBoat=g=>g.kind==="boat",isAir=g=>g.kind==="plane"||g.kind==="heli";
 const sumV=L=>L.reduce((t,k)=>t+k.value,0);
 function vehiclesBlock(){const c=C();let h=sec("Vehicles");const cars=allCars();
- if(cars.length>=2){const best=cars.slice().sort((x,y)=>y.value-x.value)[0];h+=li({a:"go",x:"fleetcars",nav:true,icon:"car",art:carArt(best),title:"Garage",sub:`${cars.length} cars · ${moneyShort(sumV(cars))}`})}
- else{h+=c.car?li({a:"go",x:"vehicle",nav:true,icon:"car",art:carArt(c.car),title:carInfo(c.car).name,bar:c.car.cond??70,sub:"Condition"}):""}
+ if(cars.length>=2){const best=cars.slice().sort((x,y)=>y.value-x.value)[0];const ns=cars.filter(isStolen).length;h+=li({a:"go",x:"fleetcars",nav:true,icon:"car",art:carArt(best),title:"Garage",sub:`${cars.length} cars · ${moneyShort(sumV(cars))}${ns?` · ${ns} stolen`:""}`})}
+ else{h+=c.car?li({a:"go",x:"vehicle",nav:true,icon:"car",art:carArt(c.car),title:carInfo(c.car).name,bar:c.car.cond??70,sub:isStolen(c.car)?"Stolen · Condition":"Condition",warn:isStolen(c.car),...stolenTag(c.car)}):""}
  const row=(g,i)=>li({a:"go",x:"garage|"+i,nav:true,icon:g.kind==="boat"?"vehicle":"plane",art:rideArt(g.kind,g.name,g.cls),title:g.name,bar:g.cond,sub:moneyShort(g.value)});
  const boats=c.garage.map((g,i)=>[g,i]).filter(([g])=>isBoat(g)),air=c.garage.map((g,i)=>[g,i]).filter(([g])=>isAir(g));
  if(boats.length>=2){const t=boats.map(x=>x[0]);h+=li({a:"go",x:"dock",nav:true,icon:"vehicle",art:rideArt("boat",t.sort((x,y)=>y.value-x.value)[0].name,t[0].cls),title:"Dock",sub:`${boats.length} boats · ${moneyShort(sumV(boats.map(x=>x[0])))}`})}else boats.forEach(([g,i])=>h+=row(g,i));
@@ -70,8 +70,8 @@ function fleetCarsScreen(){const c=C(),cars=allCars();
  if(!cars.length)return{title:"Garage",html:card(null,`<div class="muted">You don't own a car.</div>`)+li({a:"go",x:"buycar",key:"s:buycar",nav:true,icon:"car",title:"Buy a car"})};
  const owed=cars.reduce((t,k)=>t+(k.loan||0),0);
  let h=card("Your garage",il("Cars",String(cars.length))+il("Total value",money(sumV(cars)),"var(--green)")+(owed?il("Loans owed",MINUS+money(owed),"var(--coral)"):"")+il("Yearly costs",money(cars.reduce((t,k)=>t+Math.round(k.value*.08)+1200,0))));
- if(c.car)h+=sec("Daily driver")+li({a:"go",x:"vehicle",nav:true,icon:"car",art:carArt(c.car),title:carInfo(c.car).name,bar:c.car.cond??70,sub:moneyShort(c.car.value)});
- if((c.cars||[]).length)h+=sec("Parked")+c.cars.map((k,i)=>li({a:"go",x:"pcar|"+i,nav:true,icon:"car",art:carArt(k),title:carInfo(k).name,bar:k.cond??70,sub:moneyShort(k.value)})).join("");
+ if(c.car)h+=sec("Daily driver")+li({a:"go",x:"vehicle",nav:true,icon:"car",art:carArt(c.car),title:carInfo(c.car).name,bar:c.car.cond??70,sub:isStolen(c.car)?"Stolen · "+moneyShort(c.car.value):moneyShort(c.car.value),warn:isStolen(c.car),...stolenTag(c.car)});
+ if((c.cars||[]).length)h+=sec("Parked")+c.cars.map((k,i)=>li({a:"go",x:"pcar|"+i,nav:true,icon:"car",art:carArt(k),title:carInfo(k).name,bar:k.cond??70,sub:isStolen(k)?"Stolen · "+moneyShort(k.value):moneyShort(k.value),warn:isStolen(k),...stolenTag(k)})).join("");
  h+=li({a:"go",x:"buycar",key:"s:buycar",nav:true,icon:"car",title:"Buy another car",sub:"Browse dealers"});
  return{title:"Garage",html:h}}
 function fleetScreen(title,test,none,shopSub){const c=C(),L=c.garage.map((g,i)=>[g,i]).filter(([g])=>test(g));
@@ -195,7 +195,7 @@ Object.assign(SCREENS,{fleetcars:fleetCarsScreen,dock:dockScreen,hangar:hangarSc
 Object.assign(H,{
  shop:x=>{const[s,l]=x.split("|");ui.buy=purchaseInfo(s,l);renderMain()},closebuy:()=>{ui.buy=null;renderMain()},
  buyl:x=>{const[s,l,m]=x.split("|");ui.buy=null;out(moneyAct(buyListing,s,l,m))},
- renov:x=>out(moneyAct(renovate,x)),sellprop:x=>out(moneyAct(sellProp,x)),usepcar:x=>{const c=C(),i=+x,k=c.cars[i];if(k){c.cars[i]=c.car;c.car=k;out(R("Now driving your "+carInfo(k).name.toLowerCase()+"."))}if(top()&&top().id==="pcar")ui.stack.pop();renderMain()},sellpcar:x=>{const c=C(),i=+x,k=c.cars[i];if(k){const v=k.value-(k.loan||0);c.money+=v;c.cars.splice(i,1);out(R("You sold your "+carInfo(k).name.toLowerCase()+" for "+money(v)+"."))}if(top()&&top().id==="pcar")ui.stack.pop();renderMain()},usegar:x=>out(moneyAct(useGarage,x)),sellgar:x=>{out(moneyAct(sellGarage,x));if(top()&&top().id==="garage")ui.stack.pop();renderMain()},
+ renov:x=>out(moneyAct(renovate,x)),sellprop:x=>out(moneyAct(sellProp,x)),usepcar:x=>{const c=C(),i=+x,k=c.cars[i];if(k){c.cars[i]=c.car;c.car=k;out(R("Now driving your "+carInfo(k).name.toLowerCase()+"."))}if(top()&&top().id==="pcar")ui.stack.pop();renderMain()},sellpcar:x=>{const c=C(),i=+x,k=c.cars[i];if(k&&isStolen(k)){out(sellStolen(k));if(top()&&top().id==="pcar")ui.stack.pop();renderMain();return}if(k){const v=k.value-(k.loan||0);c.money+=v;c.cars.splice(i,1);out(R("You sold your "+carInfo(k).name.toLowerCase()+" for "+money(v)+"."))}if(top()&&top().id==="pcar")ui.stack.pop();renderMain()},usegar:x=>out(moneyAct(useGarage,x)),sellgar:x=>{out(moneyAct(sellGarage,x));if(top()&&top().id==="garage")ui.stack.pop();renderMain()},
  gig:x=>out(doGig(x)),recruit:()=>out(recruit()),emig:x=>out(emigrate(x)),trainf:()=>out(trainFight()),fightm:x=>out(fightMatch(+x)),socjoin:x=>out(socJoin(x)),socpostask:x=>out(socPostAsk(x)),soclive:x=>out(socPost(x,null,true)),socbuyask:x=>out(socBuyAsk(x)),socver:x=>out(socVerify(x)),socspon:x=>out(socSponsor(x)),
  socpost:()=>{const b=ui.buy;if(!b||!b.ctx)return;const e=$("sptype"),k=e?e.value:null;ui.buy=null;out(socPost(b.ctx.pid,k))},
  socbuy:()=>{const b=ui.buy;if(!b||!b.ctx)return;const e=$("sppack"),i=e?e.value:0;ui.buy=null;out(socBuy(b.ctx.pid,i))},
@@ -262,19 +262,23 @@ function teamPersonScreen(p){
  for(const k of workActions(p)){const[t,s,ic]=WORK_ACTS[k],him=hisher(p);
   h+=li({a:"interact",x:k,icon:ic,title:t,sub:s.replace("{h}",him),tag:k==="spend"?energyTag(10):null,tint:k==="insult"||k==="rumor"?"y":""})}
  return{title:p.rel==="boss"?"Supervisor":p.first,html:h}}
+// The red "Stolen vehicle" strip on a stolen car's page, and the tag in vehicle lists.
+const stolenBar=k=>isStolen(k)?`<div class="stolenbar" role="status">${svg("bolt")}<span><b>Stolen vehicle</b>You own it, but it's reported stolen. Police can pull you over while you drive it, or find it in your garage.</span></div>`:"";
+const stolenTag=k=>isStolen(k)?{tag:"STOLEN",tagc:"stolen"}:{};
 function vehicleScreen(){const c=C(),k=c.car;if(!k)return{title:"Vehicle",html:card(null,`<div class="muted">You don't have a car.</div>`)+li({a:"go",x:"buycar",key:"s:buycar",nav:true,icon:"car",title:"Buy a car"})};
  const K=carInfo(k),ag=carAge(k),body=(k.body||"car").toLowerCase();
  let h=li({a:"noop",icon:"suv",art:carArt(k),title:K.name,sub:`View your ${ag?ag+"-year old":"brand-new"} ${body}`,end:" "})
-  +card(null,il("Value",money(k.value))+(k.loan?il("Loan balance",money(k.loan),"var(--coral)")+il("Payment",money(k.pay||0)+"/yr"):"")+statRow("Condition",k.cond??70)+il("Yearly costs",money(Math.round(k.value*.08)+1200)))
+  +stolenBar(k)
+  +card(null,il("Value",money(k.value))+(isStolen(k)?il("Chop shop pays about",money(fenceValue(k)),"var(--coral)"):"")+(k.loan?il("Loan balance",money(k.loan),"var(--coral)")+il("Payment",money(k.pay||0)+"/yr"):"")+statRow("Condition",k.cond??70)+il("Yearly costs",money(Math.round(k.value*.08)+1200)))
   +sec("Activities")
   +(confirmBox("abandon","Abandon your car?","Abandon")||li({a:"ask",x:"abandon",icon:"trash",title:"Abandon",sub:"Leave it somewhere"}))
-  +li({a:"drive",icon:"car",title:"Drive",sub:"Take it out for a spin",tag:energyTag(5)})
+  +li({a:"drive",icon:"car",title:"Drive",sub:isStolen(k)?"Take it out for a spin · police could pull you over":"Take it out for a spin",tag:energyTag(5),warn:isStolen(k)})
   +li({a:"go",x:"shopping",nav:true,icon:"tire",title:"Dealers",sub:"Browse specialty vehicles"})
-  +li({a:"go",x:"giftcar",nav:true,icon:"gift",title:"Gift",sub:"Give it to someone"})
+  +li({a:"go",x:"giftcar",nav:true,icon:"gift",title:"Gift",sub:isStolen(k)?"You can't give away a stolen car":"Give it to someone",off:isStolen(k)})
   +li({a:"maint",icon:"wrench",title:"Maintenance",sub:`${money(carMaintCost(k))} · schedule maintenance`})
-  +li({a:"payoffcar",icon:"coin",title:"Pay Off",sub:k.loan?`Pay off your loan (${money(k.loan)})`:"Pay off your loan",off:!k.loan})
+  +(isStolen(k)?"":li({a:"payoffcar",icon:"coin",title:"Pay Off",sub:k.loan?`Pay off your loan (${money(k.loan)})`:"Pay off your loan",off:!k.loan}))
   +li({a:"repair",icon:"hammer",title:"Repair",sub:`${money(carRepairCost(k))} · back to top shape`})
-  +(confirmBox("sellcar","Sell your car?","Sell")||li({a:"ask",x:"sellcar",icon:"wave",title:"Sell",sub:`You'd get ${money(k.value-(k.loan||0))}`}))
+  +(confirmBox("sellcar",isStolen(k)?"Sell it to a chop shop?":"Sell your car?","Sell")||li({a:"ask",x:"sellcar",icon:"wave",title:"Sell",sub:isStolen(k)?`To a chop shop · about ${money(fenceValue(k))} · small risk of a sting`:`You'd get ${money(k.value-(k.loan||0))}`,warn:isStolen(k)}))
   +(confirmBox("scrap","Scrap your car?","Scrap")||li({a:"ask",x:"scrap",icon:"trash",title:"Scrap",sub:`Sell it for parts · ${money(Math.round(k.value*.1)+150)}`}));
  return{title:"Vehicle",html:h}}
 function giftcarScreen(){const c=C();if(!c.car)return{title:"Gift",html:""};

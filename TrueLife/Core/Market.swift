@@ -184,6 +184,7 @@ extension Game {
     }
     public func sellParked(_ i: Int) -> Result {
         guard var p = c.parked, i >= 0, i < p.count else { return NO("Pick a car.") }
+        if p[i].isStolen { return sellStolen(i) }
         let k = p[i], v = k.value - (k.loan ?? 0)
         p.remove(at: i); c.parked = p; c.money += v
         return R("You sold your \(k.name.lowercased()) for \(Fmt.money(v)).")

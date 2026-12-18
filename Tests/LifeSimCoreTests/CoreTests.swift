@@ -618,6 +618,29 @@ final class CoreTests: XCTestCase {
         let ob = g.obituary(); XCTAssertEqual(ob.count, 2); XCTAssertTrue(ob[0].contains("at the age of 84")); XCTAssertEqual(ob, g.obituary(), "stable across draws")
     }
 
+    func testStolenCarsGoToYourVehicles() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States")
+        var got = false
+        for _ in 0..<200 where !got {
+            g.c.age = 25; g.c.prison = nil; g.c.fugitive = false; g.s.pending = nil; g.c.yr.uses = [:]; g.c.st.health = 90; g.c.car = nil; g.c.parked = nil
+            let m0 = g.c.money, f = try XCTUnwrap(g.crimeForm("cartheft"))
+            _ = g.crimeCommit(f, 0, [:])
+            if let k = g.c.car { got = true; XCTAssertTrue(k.isStolen); XCTAssertEqual(k.name, f.targets[0].label); XCTAssertEqual(g.c.money, m0, "not sold right away") }
+        }
+        XCTAssertTrue(got)
+        XCTAssertFalse(g.giftCar("nobody").ok)
+        // Selling goes to a chop shop at about a quarter of the value (or a sting).
+        var sold = 0, sting = 0
+        for _ in 0..<200 {
+            g.c.prison = nil; g.c.fugitive = false; g.s.pending = nil
+            g.c.car = Car(id: "x", name: "2018 Test Car", mood: 3, value: 20000, cond: 70, stolen: true); g.c.parked = nil
+            let m0 = g.c.money; _ = g.sellCar()
+            if g.s.pending?.kind == "arrest" { sting += 1 } else if g.c.car == nil { sold += 1; XCTAssertTrue((4000...6000).contains(g.c.money - m0)) }
+        }
+        XCTAssertGreaterThan(sold, 150); XCTAssertGreaterThan(sting, 5)
+    }
+
     func testCrimeFormsAndPrisonLife() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil, country: "United States")

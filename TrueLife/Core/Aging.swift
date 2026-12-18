@@ -344,6 +344,7 @@ extension Game {
         }
         if var car = c.car { carYear(&car); c.car = car }
         if var p = c.parked { for i in p.indices { carYear(&p[i]) }; c.parked = p }
+        stolenCarYear()
         let kids = ppl("child").filter { $0.age < 18 }.count; if kids > 0 { exp.append(FinRow(name: "Kids", amount: kids * Pr.px(12000))) }
         if a >= 18 && !pets.isEmpty { exp.append(FinRow(name: "Pets", amount: pets.reduce(0) { $0 + ($1.mo ?? Pr.px(65)) * 12 })) }
         if c.habits.smoke && a >= 18 { exp.append(FinRow(name: "Cigarettes", amount: Pr.px(2500))) }

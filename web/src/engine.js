@@ -85,7 +85,7 @@ const propsEquity=()=>(C().props||[]).reduce((s,p)=>s+Math.round(p.value-p.mortg
 const garageValue=()=>(C().garage||[]).reduce((s,g)=>s+g.value,0);
 const upkeepOf=p=>Math.round(p.value*.008+(100-(p.cond??60))*p.value*.0004);
 const rentOf=p=>p.tn?p.tn.rent*12:(p.rented===false?0:Math.round(p.value*.055*Math.sqrt(Math.max(5,p.cond)/100)));
-const netWorth=()=>{const c=C();return Math.round(c.money+c.invest+homeEquity()+propsEquity()+garageValue()+allCars().reduce((s,k)=>s+k.value-(k.loan||0),0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0))};
+const netWorth=()=>{const c=C();return Math.round(c.money+c.invest+homeEquity()+propsEquity()+garageValue()+allCars().reduce((s,k)=>s+(k.stolen?fenceValue(k):k.value-(k.loan||0)),0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0))};
 const highestDegree=()=>C().ed.degrees.reduce((b,d)=>!b||d.level>=b.level?d:b,null);
 const degLabel=d=>["associate","bachelor","master"].includes(d.id)?`${d.name} in ${d.field}`:d.name;
 const eduLevel=()=>{const c=C(),t=highestDegree();return t?t.level:c.ed.diploma?1:0};
@@ -516,6 +516,8 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  for(const k of allCars()){if(k.loan>0){k.loan=Math.round(k.loan*1.06);const pay=Math.min(k.loan,k.pay||k.loan);exp.push(["Car payment",pay]);k.loan-=pay;if(k.loan<=0){k.loan=0;k.pay=0}}
   exp.push(["Car costs",Math.round(k.value*.08)+1200]);k.value=Math.round(k.value*.88);
   k.cond=Math.max(0,(k.cond??70)-ri(5,12));if(k.cond<25){exp.push(["Breakdown repairs",Math.round(k.value*.05)+400]);k.cond=50}}
+ // Keeping a stolen car is a risk every year: more if it's your daily driver.
+ if(!c.prison&&!S.pending)for(const k of allCars())if(k.stolen&&ch(k===c.car?.1:.04)){write(stolenCarCaught(k,k===c.car?"The police spotted the stolen % you drive every day and arrested you.":"The police tracked down the stolen % parked in your garage and arrested you."));break}
  const kids=ppl("child").filter(k=>k.age<18).length;if(kids)exp.push(["Kids",kids*px(12000)]);
  if(a>=18&&pets().length)exp.push(["Pets",pets().reduce((a,p)=>a+(p.mo||px(65))*12,0)]);
  if(c.habits.smoke&&a>=18)exp.push(["Cigarettes",px(2500)]);
@@ -552,7 +554,7 @@ function bankrupt(){const c=C();if(c.age<18||c.money>=0)return;
  const income=(c.job?c.job.salary:0)+(c.retired?c.pension:0);
  if(-c.money<Math.max(40000,income*1.5))return;
  // Assets go first, then whatever is left is discharged.
- c.money+=c.invest;c.invest=0;for(const k of allCars())c.money+=k.value-(k.loan||0);c.car=null;c.cars=[]
+ c.money+=c.invest;c.invest=0;for(const k of allCars())c.money+=k.stolen?0:k.value-(k.loan||0);c.car=null;c.cars=[]
  c.money+=propsEquity()+garageValue();c.props=[];c.garage=[];
  if(homeInfo().kind==="own"){c.money+=homeEquity();c.home={type:canGoHome()?"parents":"studio",value:0,mortgage:0,pay:0}}
  if(c.money<0){c.money=0;c.bankrupt=(c.bankrupt||0)+1;add("mood",-10);c.stress=clamp(c.stress+15);write("Buried in debt, you declared bankruptcy. Your debts were wiped out, along with your credit.",MINUS+"10 Mood · Assets sold")}}

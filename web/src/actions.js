@@ -148,7 +148,7 @@ function moveHome(){const c=C();if(c.age<18)return R("You live with your family.
  c.home={type:"parents",value:0,mortgage:0,pay:0};return R("You moved back in with family to save money.")}
 function buyCar(id){const c=C(),K=CARS[id];if(!K)return R("Pick a car.",false);if(c.age<16)return R("You're too young to own a car.",false);if(c.money<K.price)return R(`You need ${money(K.price)}.`,false);const trade=c.car?c.car.value:0;c.money-=K.price-trade;c.car={id,name:K.name,mood:K.mood,value:K.price,cond:id==="beater"?60:100};glow(4);
  return R(trade?`You traded in your old car and bought a ${K.name.toLowerCase()}.`:`You bought a ${K.name.toLowerCase()}!`)}
-function sellCar(){const c=C();if(!c.car)return R("You don't have a car.",false);const v=c.car.value,o=c.car.loan||0,n=carInfo(c.car).name.toLowerCase();c.money+=v-o;dropCar();return R(`You sold your ${n} for ${money(v)}${o?` and paid off the ${money(o)} loan`:""}.`)}
+function sellCar(){const c=C();if(!c.car)return R("You don't have a car.",false);if(isStolen(c.car))return sellStolen(c.car);const v=c.car.value,o=c.car.loan||0,n=carInfo(c.car).name.toLowerCase();c.money+=v-o;dropCar();return R(`You sold your ${n} for ${money(v)}${o?` and paid off the ${money(o)} loan`:""}.`)}
 // Licenses are earned by passing a short quiz: the first call (no score) opens the exam, the second ("right/total") applies the result.
 function examStart(lic){const E=EXAMS[lic],pool=[...E.qs],qs=[];while(qs.length<E.n&&pool.length){const q=pool.splice(Math.floor(rnd()*pool.length),1)[0],o=q.a.map((t,i)=>({t,i}));
   for(let i=o.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[o[i],o[j]]=[o[j],o[i]]}qs.push({q:q.q,o:o.map(x=>x.t),a:o.findIndex(x=>x.i===0)})}
@@ -246,6 +246,7 @@ function crime(id,v,o){o=o||{};const c=C(),K=CRIMES.find(x=>x.id===id);if(!K)ret
  if(K.guilt){add("karma",-K.guilt);add("mood",-ri(10,20));add("stress",20)}
  if(K.needJob){const t2=ri(Math.round(c.job.salary*.08),Math.round(c.job.salary*.6));c.money+=t2;add("mood",ri(0,3));return R(`You managed to ${verb} and got away with ${money(t2)}.`)}
  if(!K.take[1]){add("mood",ri(1,4));return R(K.guilt?`You managed to ${verb}. Nobody has connected it to you. Yet.`:`You managed to ${verb} and got away with it.`)}
+ if(id==="cartheft"&&v&&v.car)return keepStolenCar(v,verb);
  const tk=v?v.take:K.take;if(v&&!tk[1]){add("mood",ri(1,4));return R(`You managed to ${verb} and got away with it.`)}
  const take=Math.round(ri(tk[0],tk[1])*(o.m||1));c.money+=take;add("mood",ri(0,3));
  if(take<=0)return R(`You managed to ${verb}, but there was nothing worth taking.`);
@@ -264,7 +265,24 @@ const hasTargets=id=>!!CRIME_FORMS[id];
 // Stolen cars: mostly everyday cars, now and then a luxury or sports car. A fence pays 15-30% of what it's worth.
 function carTargets(){const Y=new Date().getFullYear(),L=shuffled(CAR_LOW).slice(0,ch(.35)?4:5).map(x=>[x,0]);if(L.length<5)L.splice(ri(0,L.length),0,[pick(ch(.6)?CAR_HIGH:CAR_SPORT),1]);
  return L.map(([x,r])=>{const yr=Y-ri(0,15),val=Math.round(x[1]*Math.max(.25,1-(Y-yr)*.06));
-  return{n:`a ${yr} ${x[0]}`,label:`${yr} ${x[0]}`,take:[Math.round(val*.15),Math.round(val*.3)],c:x[1]>=1000000?.25:x[1]>=150000?.14:x[1]>=60000?.08:0,rich:r||undefined}})}
+  return{n:`a ${yr} ${x[0]}`,label:`${yr} ${x[0]}`,take:[Math.round(val*.15),Math.round(val*.3)],c:x[1]>=1000000?.25:x[1]>=150000?.14:x[1]>=60000?.08:0,rich:r||undefined,
+   car:{name:`${yr} ${x[0]}`,value:val,tier:x[2]||0,body:x[3]||"Car",age:Y-yr}}})}
+// ----- Stolen cars: a successful car theft parks the car in your vehicles, marked as stolen. Drive it (police may pull you over) or sell it to a chop shop. -----
+const isStolen=k=>!!(k&&k.stolen);
+const fenceValue=k=>Math.round(k.value*.25);
+function keepStolenCar(v,verb){const c=C(),K=v.car;add("mood",ri(1,4));
+ if(allCars().length>=6){const t=Math.round(K.value*(.15+rnd()*.1));c.money+=t;return R(`You managed to ${verb}, but you had nowhere to park it, so you sold it to a chop shop for ${money(t)}.`)}
+ const car={id:"x",name:K.name,mood:K.tier>=2?8:K.tier?5:3,value:K.value,cond:ri(40,90),tier:K.tier,body:K.body,yrs0:K.age,bought:c.age,loan:0,pay:0,stolen:true};
+ if(c.car){(c.cars||(c.cars=[])).push(car);return R(`You managed to ${verb} and parked it in your garage. It's marked as stolen in your vehicles: drive it at your own risk, or sell it to a chop shop.`)}
+ c.car=car;return R(`You managed to ${verb}. It's your daily driver now, but it's stolen: the police could pull you over. You can also sell it to a chop shop.`)}
+// The police find a stolen car: it's taken back and you're arrested for car theft.
+function stolenCarCaught(k,text){const c=C(),nm=carInfo(k).name;if(c.car===k)dropCar();else if(c.cars)c.cars=c.cars.filter(x=>x!==k);
+ c.caught++;c.record++;add("mood",-ri(5,10));add("stress",15);const K=CRIMES.find(x=>x.id==="cartheft");startTrial(K.charge,K.years,text.replace("%",nm));return text.replace("%",nm)}
+// Selling a stolen car: a chop shop pays about a quarter of what it's worth, and now and then the buyer is an undercover cop.
+function sellStolen(k){const c=C(),nm=carInfo(k).name;
+ return act(0,()=>{if(ch(.1))return R(stolenCarCaught(k,"The chop shop buyer for your stolen % was an undercover cop. You were arrested."));
+  const t=Math.round(fenceValue(k)*(.85+rnd()*.3));c.money+=t;if(c.car===k)dropCar();else c.cars=c.cars.filter(x=>x!==k);add("mood",ri(1,3));
+  return R(`A chop shop paid you ${money(t)} cash for the stolen ${nm}. No questions asked.`)})}
 function shopTargets(){return withRich(SHOP_ITEMS,6).map(x=>({n:lowFirst(x.n),label:`${x.n} (${money(x.p)})`,take:[x.p,x.p],c:x.c||(x.p>=200?.05:0),rich:x.rich}))}
 function bankTargets(){const names=shuffled(BANK_NAMES);return withRich(CRIME_VICTIMS.bank,4).map((v,i)=>{const l=v.fmt.replace("%",names[i]);return{...v,n:lowFirst(l),label:l+(v.rich?" (huge vault)":"")}})}
 // The popup for one crime: { id, title, art, intro, label, btn, T:[targets], extra:[{key,label,opts}] }. Murder lists real people plus a few strangers.

@@ -345,6 +345,7 @@ extension Game {
     }
     func sellCar() -> Result {
         guard let car = c.car else { return NO("You don't have a car.") }
+        if car.isStolen { return sellStolen(nil) }
         let owed = car.loan ?? 0
         c.money += car.value - owed; dropCar()
         return R("You sold your \(car.name.lowercased()) for \(Fmt.money(car.value))\(owed > 0 ? " and paid off the \(Fmt.money(owed)) loan" : "").")
@@ -516,6 +517,7 @@ extension Game {
         if K["guilt"].int > 0 { add("karma", -K["guilt"].int); add("mood", -ri(10, 20)); add("stress", 20) }
         if K["needJob"].bool, let j = c.job { let t2 = ri(jsRound(Double(j.salary) * 0.08), jsRound(Double(j.salary) * 0.6)); c.money += t2; add("mood", ri(0, 3)); return R("You managed to \(verb) and got away with \(Fmt.money(t2)).") }
         if v == nil && take[1] == 0 { add("mood", ri(1, 4)); return R(K["guilt"].int > 0 ? "You managed to \(verb). Nobody has connected it to you. Yet." : "You managed to \(verb) and got away with it.") }
+        if id == "cartheft", let car = v?.car { return keepStolenCar(car, verb) }
         let tk = v?.take ?? take
         if tk[1] == 0 { add("mood", ri(1, 4)); return R("You managed to \(verb) and got away with it.") }
         let t = jsRound(Double(ri(tk[0], tk[1])) * o.m); c.money += t; add("mood", ri(0, 3))

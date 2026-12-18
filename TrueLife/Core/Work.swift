@@ -202,6 +202,7 @@ extension Game {
         return act(5) {
             yrBump("drive")
             let nm = k.name
+            if k.isStolen && ch(0.15) { return R(stolenCarCaught(nil, "A patrol car ran the plates on the % you were driving. It was reported stolen, and you were arrested.")) }
             if !c.license && ch(0.18) {
                 c.record += 1; add("mood", -6); add("stress", 12)
                 startTrial("driving without a license", [0, 1], "You were pulled over in your \(nm). You had no driver's license, so you were arrested.")
@@ -256,6 +257,7 @@ extension Game {
     }
     public func giftCar(_ id: String) -> Result {
         guard let k = c.car else { return NO("You don't have a car.") }
+        if k.isStolen { return NO("You can't give away a stolen car. Sell it to a chop shop instead.") }
         guard let p = c.people.first(where: { $0.id == id }), p.alive, p.rel != "pet", p.age >= 16 else { return NO("Pick someone who can drive.") }
         if (k.loan ?? 0) > 0 { return NO("Pay off the loan before you give it away.") }
         return act(0) {

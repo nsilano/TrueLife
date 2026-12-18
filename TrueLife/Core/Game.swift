@@ -187,7 +187,7 @@ public final class Game {
     func upkeepOf(_ p: Home) -> Int { jsRound(Double(p.value) * 0.008 + Double(100 - (p.cond ?? 60)) * Double(p.value) * 0.0004) }
     func rentOf(_ p: Home) -> Int { if let t = p.tn { return t.rent * 12 }; return p.rented == false ? 0 : jsRound(Double(p.value) * 0.055 * (Double(max(5, p.cond ?? 60)) / 100).squareRoot()) }
     public var netWorth: Int {
-        c.money + c.invest + homeEquity + propsEquity + garageValue + allCars.reduce(0) { $0 + $1.value - ($1.loan ?? 0) } + c.items.reduce(0) { $0 + itemValue($1) } - c.loan - loanBalances
+        c.money + c.invest + homeEquity + propsEquity + garageValue + allCars.reduce(0) { $0 + ($1.isStolen ? Game.fenceValue($1) : $1.value - ($1.loan ?? 0)) } + c.items.reduce(0) { $0 + itemValue($1) } - c.loan - loanBalances
     }
     var highestDegree: Degree? { c.ed.degrees.reduce(nil) { b, d in (b == nil || d.level >= b!.level) ? d : b } }
     func degLabel(_ d: Degree) -> String { ["associate", "bachelor", "master"].contains(d.id) ? "\(d.name) in \(d.field)" : d.name }

@@ -13,9 +13,10 @@ struct AssetsScreen: View {
             if !c.props.isEmpty { link(.properties, "home", "Properties", "\(c.props.count) rental propert\(c.props.count == 1 ? "y" : "ies")") }
             let cars = g.allCars
             if cars.count >= 2, let best = cars.max(by: { $0.value < $1.value }) {
-                link(.fleetCars, "car", "Garage", "\(cars.count) cars · \(Fmt.moneyShort(cars.reduce(0) { $0 + $1.value }))", art: Art.car(best))
+                let ns = cars.filter { $0.isStolen }.count
+                link(.fleetCars, "car", "Garage", "\(cars.count) cars · \(Fmt.moneyShort(cars.reduce(0) { $0 + $1.value }))\(ns > 0 ? " · \(ns) stolen" : "")", art: Art.car(best))
             } else if let car = c.car {
-                link(.vehicle, "car", car.name, "Worth \(Fmt.money(car.value)) · \(condText(car.cond))\((car.loan ?? 0) > 0 ? " · owe \(Fmt.money(car.loan ?? 0))" : "")", art: Art.car(car))
+                link(.vehicle, "car", car.name, "\(car.isStolen ? "Stolen · " : "")Worth \(Fmt.money(car.value)) · \(condText(car.cond))\((car.loan ?? 0) > 0 ? " · owe \(Fmt.money(car.loan ?? 0))" : "")", art: Art.car(car))
             }
             let boats = c.garage.filter { $0.kind == "boat" }, air = c.garage.filter { $0.kind != "boat" }
             if !boats.isEmpty, let b = boats.max(by: { $0.value < $1.value }) {
@@ -112,9 +113,10 @@ struct ParkedCarScreen: View {
         Page(title: i < list.count ? list[i].name : "Vehicle") {
             if i < list.count {
                 let k = list[i]
-                Note("Worth \(Fmt.money(k.value)) · \(condText(k.cond))\((k.loan ?? 0) > 0 ? " · owe \(Fmt.money(k.loan ?? 0))" : "")")
+                if k.isStolen { StolenBar() }
+                Note("Worth \(Fmt.money(k.value)) · \(condText(k.cond))\((k.loan ?? 0) > 0 ? " · owe \(Fmt.money(k.loan ?? 0))" : "")\(k.isStolen ? " · a chop shop pays about \(Fmt.money(Game.fenceValue(k)))" : "")")
                 Row(icon: "car", art: Art.car(k), title: "Make daily driver", sub: "Swap it with the car you drive now") { store.run { store.game.useParked(i) }; dismiss() }
-                Row(icon: "coin", title: "Sell", sub: "You'd get \(Fmt.money(k.value - (k.loan ?? 0)))") { store.run { store.game.sellParked(i) }; dismiss() }
+                Row(icon: "coin", title: "Sell", sub: k.isStolen ? "To a chop shop · about \(Fmt.money(Game.fenceValue(k))) · small risk of a sting" : "You'd get \(Fmt.money(k.value - (k.loan ?? 0)))", warn: k.isStolen) { store.run { store.game.sellParked(i) }; dismiss() }
             }
         }
     }
@@ -155,11 +157,11 @@ struct FleetCarsScreen: View {
                 Note("\(cars.count) cars · Total value \(Fmt.money(cars.reduce(0) { $0 + $1.value }))\(owed > 0 ? " · Loans owed \(Fmt.money(owed))" : "")")
                 if let car = c.car {
                     SectionTitle("Daily driver")
-                    NavigationLink(value: Route.vehicle) { Row(icon: "car", art: Art.car(car), title: car.name, sub: "Worth \(Fmt.money(car.value)) · \(condText(car.cond))", bar: car.cond, nav: true) }.buttonStyle(.plain)
+                    NavigationLink(value: Route.vehicle) { Row(icon: "car", art: Art.car(car), title: car.name, sub: "\(car.isStolen ? "Stolen · " : "")Worth \(Fmt.money(car.value)) · \(condText(car.cond))", tag: car.isStolen ? "STOLEN" : nil, bar: car.cond, nav: true, warn: car.isStolen) }.buttonStyle(.plain)
                 }
                 if !(c.parked ?? []).isEmpty { SectionTitle("Parked") }
                 ForEach(Array((c.parked ?? []).enumerated()), id: \.offset) { (i, k) in
-                    NavigationLink(value: Route.parked(i)) { Row(icon: "car", art: Art.car(k), title: k.name, sub: "Worth \(Fmt.money(k.value)) · \(condText(k.cond))", bar: k.cond, nav: true) }.buttonStyle(.plain)
+                    NavigationLink(value: Route.parked(i)) { Row(icon: "car", art: Art.car(k), title: k.name, sub: "\(k.isStolen ? "Stolen · " : "")Worth \(Fmt.money(k.value)) · \(condText(k.cond))", tag: k.isStolen ? "STOLEN" : nil, bar: k.cond, nav: true, warn: k.isStolen) }.buttonStyle(.plain)
                 }
                 NavigationLink(value: Route.shopping) { Row(icon: "car", art: "car_key", title: "Buy another car", sub: "Browse dealers", nav: true) }.buttonStyle(.plain)
             }

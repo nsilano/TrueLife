@@ -9,7 +9,10 @@ public struct CrimeTarget: Equatable, Identifiable {
     public var c: Double = 0            // added to the chance of getting caught
     public var fight: Double = 0        // chance they catch you and fight back
     public var rich = false
+    /// Car theft: the car you'd drive away with (name "2017 Honda Civic", value, body, age).
+    public var car: StolenCar? = nil
 }
+public struct StolenCar: Equatable { public var name: String; public var value: Int; public var tier: Int; public var body: String; public var age: Int }
 public struct CrimeExtra: Equatable { public var key: String; public var label: String; public var opts: [String] }
 /// The popup for one crime: a target dropdown plus extra dropdowns (weapon, disguise, getaway, method).
 public struct CrimeForm: Equatable, Identifiable {
@@ -54,7 +57,8 @@ extension Game {
         return L.map { (x, r) in
             let yr = Y - ri(0, 15), price = x[1].int, val = jsRound(Double(price) * max(0.25, 1 - Double(Y - yr) * 0.06))
             return CrimeTarget(n: "a \(yr) \(x[0].string)", label: "\(yr) \(x[0].string)", take: [jsRound(Double(val) * 0.15), jsRound(Double(val) * 0.3)],
-                               c: price >= 1_000_000 ? 0.25 : price >= 150_000 ? 0.14 : price >= 60_000 ? 0.08 : 0, rich: r)
+                               c: price >= 1_000_000 ? 0.25 : price >= 150_000 ? 0.14 : price >= 60_000 ? 0.08 : 0, rich: r,
+                               car: StolenCar(name: "\(yr) \(x[0].string)", value: val, tier: x[2].int, body: x[3].stringOpt ?? "Car", age: Y - yr))
         }
     }
     func shopTargets() -> [CrimeTarget] {
@@ -167,3 +171,44 @@ extension Game {
         return R("You \(did). They're dead.\(loot) Nobody has connected it to you. Yet.")
     }
 }
+
+// MARK: Stolen cars: a successful car theft parks the car in your vehicles, marked as stolen.
+extension Game {
+    public static func fenceValue(_ k: Car) -> Int { jsRound(Double(k.value) * 0.25) }
+    func keepStolenCar(_ K: StolenCar, _ verb: String) -> Result {
+        add("mood", ri(1, 4))
+        if allCars.count >= 6 { let t = jsRound(Double(K.value) * (0.15 + rnd() * 0.1)); c.money += t; return R("You managed to \(verb), but you had nowhere to park it, so you sold it to a chop shop for \(Fmt.money(t)).") }
+        let car = Car(id: "x", name: K.name, mood: K.tier >= 2 ? 8 : K.tier > 0 ? 5 : 3, value: K.value, cond: ri(40, 90), bought: c.age, body: K.body, yrs0: K.age, loan: 0, pay: 0, stolen: true)
+        if c.car != nil { c.parked = (c.parked ?? []) + [car]; return R("You managed to \(verb) and parked it in your garage. It's marked as stolen in your vehicles: drive it at your own risk, or sell it to a chop shop.") }
+        c.car = car
+        return R("You managed to \(verb). It's your daily driver now, but it's stolen: the police could pull you over. You can also sell it to a chop shop.")
+    }
+    /// The police find a stolen car: it's taken back and you're arrested for car theft. `parkedIndex` nil means the daily driver.
+    @discardableResult func stolenCarCaught(_ parkedIndex: Int?, _ text: String) -> String {
+        let nm: String
+        if let i = parkedIndex, var p = c.parked, p.indices.contains(i) { nm = p[i].name; p.remove(at: i); c.parked = p } else { nm = c.car?.name ?? "car"; dropCar() }
+        c.caught += 1; c.record += 1; add("mood", -ri(5, 10)); add("stress", 15)
+        let K = T("CRIMES").array.first { $0["id"].string == "cartheft" }
+        let t = text.replacingOccurrences(of: "%", with: nm)
+        startTrial(K?["charge"].string ?? "car theft", K?["years"].ints ?? [2, 5], t)
+        return t
+    }
+    /// Selling a stolen car: a chop shop pays about a quarter of its value; now and then the buyer is an undercover cop.
+    public func sellStolen(_ parkedIndex: Int?) -> Result {
+        guard let k = parkedIndex.map({ (c.parked ?? [])[safeIdx: $0] }) ?? c.car, k.isStolen else { return NO("Pick a stolen car.") }
+        return act(0) {
+            if ch(0.1) { return R(stolenCarCaught(parkedIndex, "The chop shop buyer for your stolen % was an undercover cop. You were arrested.")) }
+            let t = jsRound(Double(Game.fenceValue(k)) * (0.85 + rnd() * 0.3)); c.money += t
+            if let i = parkedIndex { c.parked?.remove(at: i) } else { dropCar() }
+            add("mood", ri(1, 3))
+            return R("A chop shop paid you \(Fmt.money(t)) cash for the stolen \(k.name). No questions asked.")
+        }
+    }
+    /// Keeping a stolen car is a risk every year: more if it's your daily driver.
+    func stolenCarYear() {
+        if c.prison != nil || s.pending != nil { return }
+        if c.car?.isStolen == true && ch(0.1) { write(stolenCarCaught(nil, "The police spotted the stolen % you drive every day and arrested you.")); return }
+        for (i, k) in (c.parked ?? []).enumerated() where k.isStolen && ch(0.04) { write(stolenCarCaught(i, "The police tracked down the stolen % parked in your garage and arrested you.")); return }
+    }
+}
+extension Array { subscript(safeIdx i: Int) -> Element? { i >= 0 && i < count ? self[i] : nil } }
