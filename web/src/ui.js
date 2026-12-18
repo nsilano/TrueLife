@@ -115,7 +115,7 @@ function renderMain(){const c=C();
  if(L!==ui.lastLogLen){
   $("log").innerHTML=S.log.map(y=>`<div class="yr"><h3>Age ${y.age}</h3>${y.e.map(e=>`<p class="en ${logTone(e[1])}">${esc(e[0])}${e[1]?`<small>${esc(e[1])}</small>`:""}</p>`).join("")}</div>`).join("");
   ui.lastLogLen=L;requestAnimationFrame(()=>{$("log").scrollTop=$("log").scrollHeight})}
- $("stats").innerHTML=["health","mood","smarts","charm","fitness"].map(k=>statRow(STAT_LABEL[k],statVal(k),{a:"whyopen",x:k})).join("")+(fame()>=50?statRow("Fame",fame()):"");
+ $("stats").innerHTML=["health","mood","smarts","charm","fitness"].map(k=>statRow(STAT_LABEL[k],statVal(k),{a:"whyopen",x:k})).join("")+(fame()>0?statRow("Fame",fame()):"");
  $("age").disabled=!c.alive||!!S.pending||ui.setup||ui.busy;$("undo").hidden=!ui.undo||!c.alive||ui.setup;
  $("choice").hidden=true;
  renderPage();renderModal();renderCover();hurtCheck()}

@@ -6,7 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-18 by ChatGPT · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (about 120 commits ahead of `main`, not merged; `main` is outdated) · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- Fame progression (web + Swift): actor ranks, career earnings-based quotes, follower growth from completed roles, Fame activities at 10%, gold main-screen meter at 50%. Five confirmed activities with yearly limits.
+- Fame progression (web + Swift): actor ranks, career earnings-based quotes, follower growth from completed roles, Fame activities at 10%, gold main-screen meter at any positive fame (1%+). Five confirmed activities with yearly limits.
 - Actor is the first playable Special Career at age 14. Acting classes from 8, skill and credit requirements, two-stage auditions, negotiated TV seasons, cast rehearsal, publicity, annual checks and audience renewals work on web and in the Swift engine. SwiftUI added, device check pending.
 - Emergency Room (web + Swift) checks active conditions and quotes treatment before charging. Web tested at 375×667. Swift engine test passed.
 - Core life sim works: aging, events, school, jobs, money, health and death (web + Swift).
@@ -65,6 +65,25 @@ _Last updated: 2026-12-18 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (Show fame meter at first recognition) – 2026-12-18, ChatGPT
+**What the owner asked for:** Main-screen fame meter should appear as soon as the player has any amount of fame, not at 50%.
+
+**What changed for the player:**
+- Gold Fame stat appears alongside other main stats at 1% or more and hides at zero. Fame activities still unlock at 10%. No change to fame ranks, payout rates or progression.
+
+**How it works (code):**
+- Web: ui.js renderMain checks fame() > 0.
+- Swift: MainView.swift StatsPanel checks game.fame > 0.
+- No new save fields or migration.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** Chromium 375×667 celebrity.js passed assertions for 0% hidden, 1% visible with menu locked, 9% menu locked, 10% both visible, and return to zero hidden, plus existing celebrity flow. SwiftUI syntax parsed; existing testCelebrityProgression engine test passed; native UI not built.
+
+**Files touched:** CHANGELOG.md, web/src/ui.js, web/dist/index.html, web/test/celebrity.js, TrueLife/Views/MainView.swift.
+
+**Not done / follow-ups:** iOS device check remains pending. Normal git pull still blocked by SSL certificate; verified remote head and local base tree and used guarded connector push.
 
 ### Added (Actor progression and celebrity activities) – 2026-12-18, ChatGPT
 **What the owner asked for:** Let actors progress from small-time performers to stars through roles, pay and followers; show a main-screen fame meter when famous; unlock a Fame activities menu at 10% with book, commercial, crash out, photo shoot and talk show.

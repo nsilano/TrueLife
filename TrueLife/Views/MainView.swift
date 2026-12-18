@@ -115,7 +115,7 @@ struct StatsPanel: View {
             StatBarRow(label: "Smarts", value: c.st.smarts)
             StatBarRow(label: "Charm", value: c.st.charm)
             StatBarRow(label: "Fitness", value: c.fit)
-            if store.game.fame >= 50 { StatBarRow(label: "Fame", value: store.game.fame, color: Theme.yellow) }
+            if store.game.fame > 0 { StatBarRow(label: "Fame", value: store.game.fame, color: Theme.yellow) }
         }.padding(.horizontal, 16).padding(.vertical, 10).background(Theme.statsBackground)
     }
 }

@@ -8,8 +8,10 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
  await tap("born");await p.evaluate(()=>{T.C().age=25;T.C().money=100000;T.renderMain()});
  assert(!await p.locator('#stats').textContent().then(t=>t.includes("Fame")));
  await tap("tab","activities");assert.equal(await p.locator('[data-x="fame"]').count(),0);
+ await p.evaluate(()=>{T.C().fameDev=1;T.renderMain()});assert(await p.locator("#stats").textContent().then(t=>t.includes("Fame")));assert.equal(await p.locator('[data-x="fame"]').count(),0);
  await p.evaluate(()=>{T.C().fameDev=9;T.renderMain()});assert.equal(await p.locator('[data-x="fame"]').count(),0);
- await p.evaluate(()=>{T.C().fameDev=10;T.renderMain()});assert.equal(await p.locator('#pgbody [data-x="fame"]').count(),1);assert(!(await p.locator('#stats').textContent()).includes("Fame"));
+ await p.evaluate(()=>{T.C().fameDev=10;T.renderMain()});assert.equal(await p.locator('#pgbody [data-x="fame"]').count(),1);assert((await p.locator('#stats').textContent()).includes("Fame"));
+ await p.evaluate(()=>{T.C().fameDev=0;T.renderMain()});assert(!(await p.locator('#stats').textContent()).includes("Fame"));
  await p.evaluate(()=>{delete T.C().fameDev;T.renderMain()});
  assert(await p.evaluate(()=>{const c=T.C();c.actor={skill:70,renown:0,credits:[],agent:null};for(let i=0;i<100;i++)T.actorRecognition(c.actor,"Extra",90,1000);if(c.actor.renown!==12)return false;T.socJoin("tiktok");for(let i=0;i<4;i++)T.actorRecognition(c.actor,"Lead",90,600000);c.actor.credits=[{title:"Test",role:"Lead",age:24,net:600000}];T.renderMain();return T.fame()>=50&&T.actorPayFactor()===2&&c.social.acc.tiktok.f>0}));
  assert(await p.locator('#stats').textContent().then(t=>t.includes("Fame")));await p.click('#pgbody [data-x="fame"]');
