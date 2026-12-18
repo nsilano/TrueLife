@@ -12,7 +12,7 @@ extension Game {
     func bribeCost(_ k: CourtCase) -> Int { Pr.px([300, 2000, 12000, 60000, 250000][Game.sevIx(k.years)]) }
     func setVerdict(_ title: String, _ tone: String, _ rows: [[String]]? = nil, kicker: String? = nil, art: String? = nil) {
         verdict = (title, tone); verdictRows = rows; verdictKicker = kicker
-        verdictArt = art ?? (tone == "no" && rows != nil ? "chain" : tone == "yes" ? "gavel" : "handcuffs")
+        verdictArt = art ?? (tone == "no" && rows != nil ? "handcuffs" : tone == "yes" ? "gavel" : "handcuffs")
     }
 
     func startTrial(_ crimeName: String, _ years0: [Int], _ text: String) {

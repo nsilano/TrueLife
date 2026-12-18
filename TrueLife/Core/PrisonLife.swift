@@ -193,6 +193,6 @@ extension Game {
         guard let pr = prisonOf() else { return nil }
         var rows = [["Sentence", pr.total >= 60 ? "Life" : "\(pr.total) year\(pr.total > 1 ? "s" : "")"], ["Years left", pr.total >= 60 ? "Life" : "\(pr.left)"], ["Prison", pr.name ?? ""], ["Security", Game.secWord[pr.sec ?? "medium"] ?? ""], ["Crimes", Game.cap(pr.crime)]]
         if let g = pr.gang { rows.append(["Gang", T("PRISON_GANGS")[g]["n"].string]) }
-        return Modal(kicker: "\(c.first) \(c.last)", title: "Prison Sentence", body: "", tone: "", art: "chain", rows: rows, meters: [ModalMeter(label: "Behavior", value: pr.behave), ModalMeter(label: "Respect", value: pr.respect ?? 20)])
+        return Modal(kicker: "\(c.first) \(c.last)", title: "Prison Sentence", body: "", tone: "", art: "handcuffs", rows: rows, meters: [ModalMeter(label: "Behavior", value: pr.behave), ModalMeter(label: "Respect", value: pr.respect ?? 20)])
     }
 }

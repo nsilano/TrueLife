@@ -10,5 +10,6 @@ Spec for anything new: 512×512 transparent PNG, same chunky style, original art
 - Goldfish, rabbit and hamster use their older species icons (`goldfish`, `pet_rabbit`, `hamster`); any new pet breed without its own face falls back to the species icon (`dog`, `cat`, `horse`, ...)
 
 ## No icon yet (rows use the generic symbol)
+- `prison_cell`: a barred cell door (or bars over a small window). For the prison Sentence row and popup, the "You're in prison" popup on locked tabs, and guilty verdicts. Those use `handcuffs` until it exists. (They wrongly used the jewelry `chain` for a while.)
 - Fight screen (locked): `Fight` maps to `boxing_gloves` and appears when it unlocks
 - Question images for the license exams

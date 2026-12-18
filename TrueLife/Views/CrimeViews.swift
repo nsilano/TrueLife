@@ -38,7 +38,7 @@ struct PrisonSection: View {
     @Environment(GameStore.self) private var store
     var body: some View {
         let g = store.game, pr = g.prisonOf() ?? store.c.prison!
-        Row(icon: "lock", art: "chain", title: "Sentence", sub: "Behavior · \(pr.left >= 60 ? "life" : "\(pr.left) year\(pr.left == 1 ? "" : "s") left")", bar: pr.behave) {
+        Row(icon: "lock", art: "handcuffs", title: "Sentence", sub: "Behavior · \(pr.left >= 60 ? "life" : "\(pr.left) year\(pr.left == 1 ? "" : "s") left")", bar: pr.behave) {
             if let m = g.sentenceModal() { store.modal = m }
         }
         SectionTitle("Activities")

@@ -160,7 +160,7 @@ struct BottomBar: View {
             if locked, let pr = store.c.prison {
                 store.modal = Modal(kicker: "Inmate", title: "You're in prison",
                                     body: "Your \(name.lowercased()) will have to wait until you're out. \(pr.left >= 60 ? "You're serving life." : "\(pr.left) year\(pr.left == 1 ? "" : "s") left.") Everything you can do inside is under Prison.",
-                                    tone: "no", art: "chain")
+                                    tone: "no", art: "handcuffs")
             } else { path.append(r) }
         } label: {
             VStack(spacing: 3) {

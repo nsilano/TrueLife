@@ -4,6 +4,9 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Social media: six apps, post types, verification, sponsorships (web + Swift)
 
+### Fixed (prison icon was a gold necklace)
+- The prison Sentence row and popup, the "You're in prison" popup on locked tabs, and guilty verdicts used the `chain` art, which is the gold jewelry chain. They now use `handcuffs` (web and Swift). A proper `prison_cell` icon is added to `ICONS_NEEDED.md`.
+
 ### Changed (riots are a prompt for now; inmates have real names)
 - **Starting a riot is now a prompt instead of the snake mini-game.** The mini-game is parked, not deleted: it comes back once character portraits exist, so the inmates you round up can show their faces.
   - The prompt shows your respect, how many friends you have in the yard and your gang.

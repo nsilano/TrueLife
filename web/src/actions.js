@@ -373,7 +373,7 @@ function resolvePlea(p,i){const k=S.case,c=C();if(!k)return;S.case=null;const L=
  if(y<=0){crimeResult("Probation");write("You got probation and community service.");return verdict("Guilty: Probation","",[["Sentence","Probation"]])}
  const P=sendToPrison(y,cr);crimeResult(k.juv?`${yrs(y)} juvenile detention`:yrs(y));
  verdict("Guilty","no",[["Sentence",y>=60?"Life":`${y} year${y>1?"s":""}`],["Prison",P.name],["Security",cap(P.sec)]])}
-function verdict(title,tone,rows,kicker,art){S.verdict={title,tone,rows,kicker,art:art||(tone==="no"&&rows?"chain":tone==="yes"?"gavel":"handcuffs")}}
+function verdict(title,tone,rows,kicker,art){S.verdict={title,tone,rows,kicker,art:art||(tone==="no"&&rows?"handcuffs":tone==="yes"?"gavel":"handcuffs")}}
 
 function resolveTrial(p,i){const c=C();if(!p.v2)i=i+1;const[lo,hi]=p.years,fr=fineRange();
  if(i===0){write(`You took the plea deal and pleaded guilty to ${p.crime}.`);

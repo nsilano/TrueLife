@@ -2320,7 +2320,7 @@ function resolvePlea(p,i){const k=S.case,c=C();if(!k)return;S.case=null;const L=
  if(y<=0){crimeResult("Probation");write("You got probation and community service.");return verdict("Guilty: Probation","",[["Sentence","Probation"]])}
  const P=sendToPrison(y,cr);crimeResult(k.juv?`${yrs(y)} juvenile detention`:yrs(y));
  verdict("Guilty","no",[["Sentence",y>=60?"Life":`${y} year${y>1?"s":""}`],["Prison",P.name],["Security",cap(P.sec)]])}
-function verdict(title,tone,rows,kicker,art){S.verdict={title,tone,rows,kicker,art:art||(tone==="no"&&rows?"chain":tone==="yes"?"gavel":"handcuffs")}}
+function verdict(title,tone,rows,kicker,art){S.verdict={title,tone,rows,kicker,art:art||(tone==="no"&&rows?"handcuffs":tone==="yes"?"gavel":"handcuffs")}}
 
 function resolveTrial(p,i){const c=C();if(!p.v2)i=i+1;const[lo,hi]=p.years,fr=fineRange();
  if(i===0){write(`You took the plea deal and pleaded guilty to ${p.crime}.`);
@@ -4856,7 +4856,7 @@ if(it.lock>C().age)return li({a:"noop",off:true,key:it.key,icon:it.icon,title:it
  return it.nav?li({a:"go",x:it.go,nav:true,key:it.key,icon:it.icon,title:it.t,sub:it.s}):li({a:"do",x:it.act,key:it.key,icon:it.icon,title:it.t,sub:it.s,tag:energyTag(it.e)})}
 // ----- Prison menu (the Activities tab while you're locked up) -----
 function prisonMenu(){const c=C(),pr=prisonOf(),A=PRISON_ACTS,row=(k,ic,art,tint)=>li({a:"prison",x:k,icon:ic,art,title:A[k].name,sub:A[k].sub,tint:tint||""});
- let h=li({a:"psent",icon:"lock",art:"chain",title:"Sentence",sub:`Behavior · ${pr.left>=60?"life":pr.left+" year"+(pr.left===1?"":"s")+" left"}`,bar:pr.behave,nav:false})
+ let h=li({a:"psent",icon:"lock",art:"handcuffs",title:"Sentence",sub:`Behavior · ${pr.left>=60?"life":pr.left+" year"+(pr.left===1?"":"s")+" left"}`,bar:pr.behave,nav:false})
   +sec("Activities")+row("appeal","scale","contract")+row("bribe","coin","cash","y")+row("cry","moon")+row("escape","exit",null,"y")
   +li({a:"go",x:"pgangs",nav:true,icon:"shield",title:"Gangs",sub:pr.gang!=null?PRISON_GANGS[pr.gang].n:"Join a gang"})
   +row("infirmary","cross","hospital_bed")
@@ -4866,7 +4866,7 @@ function prisonMenu(){const c=C(),pr=prisonOf(),A=PRISON_ACTS,row=(k,ic,art,tint
   +li({a:"go",x:"pyard",nav:true,icon:"run",title:"Prison Yard",sub:"Respect",bar:pr.respect})
   +li({a:"riot",icon:"bolt",title:"Riot",sub:"Start a riot",tint:"y"})+row("behave","leaf");
  return{title:"Prison",html:h+anythingBlock()}}
-function sentenceModal(){const c=C(),pr=prisonOf();return{kicker:`${c.first} ${c.last}`,title:"Prison Sentence",body:"",art:"chain",tone:"",
+function sentenceModal(){const c=C(),pr=prisonOf();return{kicker:`${c.first} ${c.last}`,title:"Prison Sentence",body:"",art:"handcuffs",tone:"",
  rows:[["Sentence",pr.total>=60?"Life":`${pr.total} year${pr.total>1?"s":""}`],["Years left",pr.total>=60?"Life":String(pr.left)],["Prison",pr.name],["Security",SEC_WORD[pr.sec]],["Crimes",cap(pr.crime)]].concat(pr.gang!=null?[["Gang",PRISON_GANGS[pr.gang].n]]:[]),
  meters:[["Behavior",pr.behave],["Respect",pr.respect]]}}
 function pmindScreen(){const A=PRISON_ACTS,row=(k,ic,art)=>li({a:"prison",x:k,icon:ic,art,title:A[k].name,sub:A[k].sub});
@@ -5191,7 +5191,7 @@ const H={
   const dr=S.pending&&S.pending.kind==="drive"&&+x===0;if(dr){S.pending=null;ui.modal=null;save();out(runAct("license"));return}const b=clone(C()),n=logCount();choose(+x);const t=newLogText(n);
   if(t&&C().alive){const m=outcomeModal({m:t},b,"Age "+C().age);if(m.title==="Age "+C().age)m.title="Moving on";if(S.verdict){m.kicker=S.verdict.kicker||"Justice";m.title=S.verdict.title;m.tone=S.verdict.tone;if(S.verdict.rows)m.rows=S.verdict.rows;m.art=S.verdict.art}if(S.verdict||!S.pending||!["lawyer","plea"].includes(S.pending.kind))ui.modal=m}S.verdict=null;
   save();renderMain()},
- tab:x=>{const c=C();if(c.prison&&c.alive&&JAIL_TABS.includes(x)){ui.modal={kicker:"Inmate",title:"You're in prison",tone:"no",art:"chain",
+ tab:x=>{const c=C();if(c.prison&&c.alive&&JAIL_TABS.includes(x)){ui.modal={kicker:"Inmate",title:"You're in prison",tone:"no",art:"handcuffs",
   body:`Your ${TAB_NAMES[x].toLowerCase()} will have to wait until you're out. ${c.prison.left>=60?"You're serving life.":`${c.prison.left} year${c.prison.left===1?"":"s"} left.`} Everything you can do inside is under Prison.`};renderMain();return}
   ui.stack=[{id:x}];ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain();$("pgbody").scrollTop=0},
  go:x=>{const[id,arg]=split(x);push(id,arg||undefined)},
