@@ -4,6 +4,10 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Social media: six apps, post types, verification, sponsorships (web + Swift)
 
+### Fixed (social media: no more spam posting for unlimited followers and money)
+- Posting and going live had no limit, so you could tap them over and over for endless followers and live tips. Each app now allows **6 posts a year** (12 as a full-time creator) and **2 live streams a year** (4 full-time); a live stream counts as one of your posts. The account screen shows how many you have left, the Post prompt shows "Posts left this year", and the counts reset every year. Gains still shrink a little with each post in the same year.
+- Web and Swift. Tests: `web/test/social.js` (now 51 checks), Swift `testSocialPostLimits`.
+
 ### Added (social media: fame spills across apps, influencer career, more ways to earn)
 - **Followers spill over between apps.** Being big on one app now pulls fans onto your others, like in real life:
   - Joining a new app when you're already known brings 3–8% of your biggest audience with you ("12K of your TikTok fans followed you there").

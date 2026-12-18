@@ -1163,4 +1163,17 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(rows.contains("Merch sales")); XCTAssertTrue(rows.contains("Fan subscriptions")); XCTAssertTrue(rows.contains { $0.contains("ambassador") })
         g.ySocial(); g.ySocial(); g.ySocial(); XCTAssertNil(g.c.social.amb)
     }
+
+    func testSocialPostLimits() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States"); g.s.pending = nil; g.c.age = 30
+        XCTAssertTrue(g.socJoin("youtube").ok)
+        var n = 0; for _ in 0..<20 { if g.socPost("youtube", "vlog").ok { n += 1 } }
+        XCTAssertEqual(n, 6); XCTAssertFalse(g.socPostAsk("youtube").ok)
+        g.c.social.acc?["youtube"]?.yp = 0
+        var l = 0; for _ in 0..<10 { if g.socPost("youtube", nil, live: true).ok { l += 1 } }
+        XCTAssertEqual(l, 2)
+        g.ySocial(); XCTAssertEqual(g.postsLeft("youtube"), 6); XCTAssertEqual(g.livesLeft("youtube"), 2)
+        g.c.social.ft = true; XCTAssertEqual(g.postMax, 12); XCTAssertEqual(g.liveMax, 4)
+    }
 }

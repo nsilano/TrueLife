@@ -141,8 +141,9 @@ function socialScreen(){const c=C(),s=soc(),mine=PLAT_ORDER.filter(k=>s.acc[k]),
 function socAcctScreen(pid){const P=PLATFORMS[pid],a=socAcc(pid);if(!P||!a)return{title:"Social Media",html:card(null,`<div class="muted">You don't have this account anymore.</div>`)};
  const c=C(),vs=verifyStop(pid),ss=sponsorStop(pid),stop=socialStop();
  let h=card(null,`<div class="big">${fmtK(accTotal(a))} followers</div>`+il("Handle",soc().handle)+il("Posts",String(a.posts))+il("Verified",a.ver?"Yes ✓":"No",a.ver?"var(--green)":null)+(a.fake?il("Bought followers",fmtK(a.fake),"var(--coral)"):"")+(a.vir?il("Viral posts",String(a.vir)):""));
- h+=sec("Post")+li({a:"socpostask",x:pid,icon:"pencil",title:"Post",sub:stop||"Pick what to post",off:!!stop})
-  +(P.live?li({a:"soclive",x:pid,icon:"film",title:"Go Live",sub:stop||"Bigger gains, bigger risks",off:!!stop}):"");
+ const pst=stop||postStop(pid),lst=stop||liveStop(pid),pl=postsLeft(pid),ll=livesLeft(pid);
+ h+=sec("Post")+li({a:"socpostask",x:pid,icon:"pencil",title:"Post",sub:pst||`${pl} post${pl===1?"":"s"} left this year`,off:!!pst})
+  +(P.live?li({a:"soclive",x:pid,icon:"film",title:"Go Live",sub:lst||`${ll} stream${ll===1?"":"s"} left this year · bigger gains, bigger risks`,off:!!lst}):"");
  h+=sec("Grow")+li({a:"socbuyask",x:pid,icon:"coin",title:"Buy Followers",sub:stop||(c.age<18?"You need to be 18":"Fake, but they look real"),off:!!stop||c.age<18})
   +li({a:"socver",x:pid,icon:"shield",title:"Request Verification",sub:a.ver?"Already verified":stop||vs||verifyWord(verifyOdds(pid)),off:!!(a.ver||stop||vs)})
   +li({a:"socspon",x:pid,icon:"wallet",title:"Request a Sponsorship",sub:stop||ss||`${pitchMax()-a.sp} pitch${pitchMax()-a.sp===1?"":"es"} left this year`,off:!!(stop||ss)})

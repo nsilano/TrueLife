@@ -84,14 +84,15 @@ function socJoin(pid){const P=PLATFORMS[pid],stop=socialStop();if(!P)return R("T
  return R(`You signed up for ${P.name} as ${socHandle()}.${fans>=100?` ${fmtK(fans)} of your ${PLATFORMS[big[0]].name} fans followed you there.`:""}${fr?` ${fr} people you know followed you right away.`:""}`)}
 function postNeedOk(k){const c=C(),T=POSTS[k];if(!T||!T.need)return true;if(T.need==="pet")return alive().some(p=>p.rel==="pet");if(T.need==="family")return alive().some(p=>FAMILY_RELS.has(p.rel));return true}
 function socTalent(k){const c=C(),T=POSTS[k]||{};let t=.6+c.st.charm/80+(c.looks||50)/200;if(T.st==="looks")t+=(c.looks||50)/150;else if(T.st==="smarts")t+=c.st.smarts/150;else if(T.st==="fit")t+=(c.fit||50)/150;return t}
-function socPostAsk(pid){const P=PLATFORMS[pid],a=socAcc(pid),stop=socialStop();if(!P||!a)return R("Sign up first.",false);if(stop)return R(stop,false);
+function socPostAsk(pid){const P=PLATFORMS[pid],a=socAcc(pid),stop=socialStop()||(a&&postStop(pid));if(!P||!a)return R("Sign up first.",false);if(stop)return R(stop,false);
  const opts=P.types.filter(postNeedOk).map(k=>[k,POSTS[k].name]);
- return R("",true,null,{ask:{cat:P.name,title:"New Post",icon:P.icon,a:"socpost",ctx:{pid},desc:`What do you want to post on ${P.name}?`,rows:[["Followers",fmtK(accTotal(a))],["Posts this year",String(a.yp)]],form:[{id:"sptype",label:"Pick a post",opts,val:opts[0][0]}],buttons:[["Post it","go"]]}})}
+ return R("",true,null,{ask:{cat:P.name,title:"New Post",icon:P.icon,a:"socpost",ctx:{pid},desc:`What do you want to post on ${P.name}?`,rows:[["Followers",fmtK(accTotal(a))],["Posts left this year",String(postsLeft(pid))]],form:[{id:"sptype",label:"Pick a post",opts,val:opts[0][0]}],buttons:[["Post it","go"]]}})}
 // One post (or live stream). Gains shrink a little with each post in the same year.
 function socPost(pid,k,live){const c=C(),P=PLATFORMS[pid],a=socAcc(pid),T=live?{name:"live stream",v:.06,risk:.05,g:1.6,r:["You went live and chatted with viewers for two hours.","You streamed a Q&A and answered every question."]}:POSTS[k],stop=socialStop();
  if(!P||!a)return R("Sign up first.",false);if(stop)return R(stop,false);if(!T||(!live&&!P.types.includes(k)))return R("Pick something to post.",false);if(!live&&!postNeedOk(k))return R(T.need==="pet"?"You don't have a pet to show off.":"You don't have any family to post.",false);
  if(live&&!P.live)return R(`You can't go live on ${P.name}.`,false);
- return act(live?10:5,()=>{a.posts++;a.yp++;const s=soc();s.posts=(s.posts||0)+1;
+ const lim=live?liveStop(pid):postStop(pid);if(lim)return R(lim,false);
+ return act(live?10:5,()=>{a.posts++;a.yp++;if(live)a.yl=(a.yl||0)+1;const s=soc();s.posts=(s.posts||0)+1;
   const fat=1/(1+(soc().ft?.08:.15)*(a.yp-1)),base=ri(15,80)*P.grow*T.g*socTalent(k)*fat*(1+Math.sqrt(a.f)/60);let gain=Math.max(1,Math.round(base));
   const pet=alive().find(p=>p.rel==="pet"),line=pick(T.r).replace("{pet}",pet?pet.first:"your pet");
   const tips=live?liveTips(a):0;if(tips)c.money+=tips;const tipT=tips?` Viewers sent ${money(tips)} in tips.`:"";
@@ -136,7 +137,7 @@ function ySocial(){const c=C(),s=soc(),lines=[];let gainT=0;
  const inc=socialIncome();
  if(s.ft&&c.job&&!c.job.partTime){s.ft=false;lines.push("You took a full-time job, so you're no longer a full-time creator.")}
  if(s.amb){s.amb.left--;if(s.amb.left<=0){lines.push(`Your brand ambassador deal with ${s.amb.brand} ended.`);s.amb=null}}
- for(const pid in s.acc){s.acc[pid].yp=0;s.acc[pid].sp=0}s.appear=false;
+ for(const pid in s.acc){s.acc[pid].yp=0;s.acc[pid].sp=0;s.acc[pid].yl=0}s.appear=false;
  s.followers=socTotal();
  if(Object.keys(s.acc).length&&(gainT||lines.length))write(`${gainT>=0?`Your social media grew by ${fmtK(gainT)} followers`:`You barely posted and lost ${fmtK(-gainT)} followers`} this year.${lines.length?" "+lines.join(" "):""}`)
  return inc}
@@ -148,6 +149,11 @@ function crossSpill(pid){const s=soc(),P=PLATFORMS[pid];let o=0;for(const k in s
 function viralSpill(pid,gain){const s=soc();let t=0;for(const k in s.acc)if(k!==pid){const g=Math.round(gain*(.05+rnd()*.05)*PLATFORMS[k].grow);s.acc[k].f+=g;t+=g}return t}
 // ----- Influencer career and money -----
 const pitchMax=()=>soc().ft?4:2;
+// Yearly limits per app, so you can't spam posts or live streams for followers and tips.
+const postMax=()=>soc().ft?12:6,liveMax=()=>soc().ft?4:2;
+const postsLeft=pid=>{const a=socAcc(pid);return a?Math.max(0,postMax()-a.yp):0},livesLeft=pid=>{const a=socAcc(pid);return a?Math.max(0,liveMax()-(a.yl||0)):0};
+function postStop(pid){const P=PLATFORMS[pid];return postsLeft(pid)?null:`You've posted all you can on ${P.name} this year. Try again next year.`}
+function liveStop(pid){const P=PLATFORMS[pid];if(!postsLeft(pid))return postStop(pid);return livesLeft(pid)?null:`You've already gone live ${liveMax()===4?"four":"twice"} on ${P.name} this year.`}
 const socReal=()=>Object.values(soc().acc).reduce((t,a)=>t+a.f,0);
 const CREATOR_RANKS=[[1e7,"Internet Celebrity"],[1e6,"Social Media Star"],[1e5,"Influencer"],[0,"Content Creator"]];
 const creatorTitle=()=>CREATOR_RANKS.find(r=>socReal()>=r[0])[1];

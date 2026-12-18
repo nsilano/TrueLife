@@ -219,10 +219,10 @@ extension Game {
     }
     public func socPostAsk(_ pid: String) -> Result {
         guard let P = Game.platforms[pid], let a = socAcc(pid) else { return NO("Sign up first.") }
-        if let s = socialStop() { return NO(s) }
+        if let s = socialStop() ?? postStop(pid) { return NO(s) }
         let opts = postOptions(pid)
         var info = PurchaseInfo(sid: "social", lid: pid, icon: P.icon, title: "New Post", cat: P.name, desc: "What do you want to post on \(P.name)?")
-        info.pact = "post"; info.rows = [("Followers", Game.fmtK(a.total)), ("Posts this year", String(a.yp))]
+        info.pact = "post"; info.rows = [("Followers", Game.fmtK(a.total)), ("Posts left this year", String(postsLeft(pid)))]
         info.formLabel = "Pick a post"; info.options = opts.map { Game.postTypes[$0]!.name }; info.ctx = ["types": opts.joined(separator: ",")]
         info.buttons = [("Post it", "go")]
         var r = Result(m: ""); r.ask = info; return r
@@ -235,8 +235,10 @@ extension Game {
         guard let T = T0, live || P.types.contains(k ?? "") else { return NO("Pick something to post.") }
         if !live && !postNeedOk(k!) { return NO(T.need == "pet" ? "You don't have a pet to show off." : "You don't have any family to post.") }
         if live && !P.live { return NO("You can't go live on \(P.name).") }
+        if let lim = live ? liveStop(pid) : postStop(pid) { return NO(lim) }
         return act(live ? 10 : 5) {
             var a = socAcc(pid)!; a.posts += 1; a.yp += 1; c.social.posts += 1
+            if live { a.yl = (a.yl ?? 0) + 1 }
             let fat = 1 / (1 + (c.social.ft == true ? 0.08 : 0.15) * Double(a.yp - 1))
             let base = Double(ri(15, 80)) * P.grow * T.g * socTalent(T) * fat * (1 + Double(a.f).squareRoot() / 60)
             var gain = max(1, jsRound(base))
@@ -363,7 +365,7 @@ extension Game {
             d += crossSpill(pid)
             a.f = max(0, a.f + d); gainT += d
             if a.fake > 0 && ch(0.15) { let p = jsRound(Double(a.fake) * (0.3 + rnd() * 0.5)); a.fake -= p; lines.append("\(P.name) purged fake accounts and you lost \(Game.fmtK(p)) followers.") }
-            a.yp = 0; a.sp = 0; c.social.acc?[pid] = a
+            a.yp = 0; a.sp = 0; a.yl = 0; c.social.acc?[pid] = a
         }
         if c.social.ft == true, let j = c.job, !j.partTime { c.social.ft = false; lines.append("You took a full-time job, so you're no longer a full-time creator.") }
         if var d = c.social.amb { d.left -= 1; if d.left <= 0 { lines.append("Your brand ambassador deal with \(d.brand) ended."); c.social.amb = nil } else { c.social.amb = d } }
@@ -394,6 +396,16 @@ extension Game {
     }
     // MARK: Influencer career and money
     public var pitchMax: Int { c.social.ft == true ? 4 : 2 }
+    // Yearly limits per app, so you can't spam posts or live streams for followers and tips.
+    public var postMax: Int { c.social.ft == true ? 12 : 6 }
+    public var liveMax: Int { c.social.ft == true ? 4 : 2 }
+    public func postsLeft(_ pid: String) -> Int { socAcc(pid).map { max(0, postMax - $0.yp) } ?? 0 }
+    public func livesLeft(_ pid: String) -> Int { socAcc(pid).map { max(0, liveMax - ($0.yl ?? 0)) } ?? 0 }
+    public func postStop(_ pid: String) -> String? { postsLeft(pid) > 0 ? nil : "You've posted all you can on \(Game.platforms[pid]?.name ?? "there") this year. Try again next year." }
+    public func liveStop(_ pid: String) -> String? {
+        if let s = postStop(pid) { return s }
+        return livesLeft(pid) > 0 ? nil : "You've already gone live \(liveMax == 4 ? "four times" : "twice") on \(Game.platforms[pid]?.name ?? "there") this year."
+    }
     public var socReal: Int { (c.social.acc ?? [:]).values.reduce(0) { $0 + $1.f } }
     public var creatorTitle: String { socReal >= 10_000_000 ? "Internet Celebrity" : socReal >= 1_000_000 ? "Social Media Star" : socReal >= 100_000 ? "Influencer" : "Content Creator" }
     public func fullTimeStop() -> String? {

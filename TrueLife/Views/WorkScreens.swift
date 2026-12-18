@@ -218,8 +218,9 @@ struct SocialAccountScreen: View {
                 let stop = g.socialStop(), vs = g.verifyStop(pid), ss = g.sponsorStop(pid), young = store.c.age < 18
                 Note("\(Game.fmtK(a.total)) followers · \(store.c.social.handle ?? "") · \(a.posts) posts · \(a.ver ? "Verified ✓" : "Not verified")\(a.fake > 0 ? " · \(Game.fmtK(a.fake)) bought" : "")\(a.vir > 0 ? " · \(a.vir) viral" : "")")
                 SectionTitle("Post")
-                Row(icon: "pencil", title: "Post", sub: stop ?? "Pick what to post", off: stop != nil) { store.run { store.game.socPostAsk(pid) } }
-                if P.live { Row(icon: "film", title: "Go Live", sub: stop ?? "Bigger gains, bigger risks", off: stop != nil) { store.run { store.game.socPost(pid, nil, live: true) } } }
+                let pst = stop ?? g.postStop(pid), lst = stop ?? g.liveStop(pid), pl = g.postsLeft(pid), ll = g.livesLeft(pid)
+                Row(icon: "pencil", title: "Post", sub: pst ?? "\(pl) post\(pl == 1 ? "" : "s") left this year", off: pst != nil) { store.run { store.game.socPostAsk(pid) } }
+                if P.live { Row(icon: "film", title: "Go Live", sub: lst ?? "\(ll) stream\(ll == 1 ? "" : "s") left this year · bigger gains, bigger risks", off: lst != nil) { store.run { store.game.socPost(pid, nil, live: true) } } }
                 SectionTitle("Grow")
                 Row(icon: "coin", title: "Buy Followers", sub: stop ?? (young ? "You need to be 18" : "Fake, but they look real"), off: stop != nil || young) { store.run { store.game.socBuyAsk(pid) } }
                 Row(icon: "shield", title: "Request Verification", sub: a.ver ? "Already verified" : stop ?? vs ?? Game.verifyWord(g.verifyOdds(pid)), off: a.ver || stop != nil || vs != nil) { store.run { store.game.socVerify(pid) } }

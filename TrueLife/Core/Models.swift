@@ -229,6 +229,8 @@ public struct SocialAccount: Codable, Equatable {
     public var vreq = -1, sp = 0, vir = 0
     /// Paid fan subscriptions turned on.
     public var subs: Bool? = nil
+    /// Live streams this year.
+    public var yl: Int? = nil
     public var total: Int { f + fake }
 }
 

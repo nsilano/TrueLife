@@ -38,6 +38,12 @@ const fy2=a.f;ySocial();ok("not posting loses followers",a.f<fy2,[fy2,a.f]);
 a.yp=3;ok("creator payouts for big accounts",socialIncome()>0,socialIncome());
 // finance line
 a.yp=3;yMoney();ok("finance shows payouts",C().finance.inc.some(x=>x[0]==="Social media payouts"&&x[1]>0),C().finance.inc);
+// ----- yearly limits: no spamming -----
+for(const k in soc().acc)delete soc().acc[k];soc().ft=false;c.age=30;socJoin("youtube");let okN=0;for(let i=0;i<20;i++)if(socPost("youtube","vlog").ok)okN++;
+ok("only 6 posts a year per app",okN===6,okN);ok("no post prompt once you're out",!socPostAsk("youtube").ok);
+socAcc("youtube").yp=0;let lv=0;for(let i=0;i<10;i++)if(socPost("youtube",null,true).ok)lv++;ok("only 2 live streams a year per app",lv===2,lv);
+ySocial();ok("limits reset each year",postsLeft("youtube")===6&&livesLeft("youtube")===2);
+soc().ft=true;ok("full-time creators get more",postMax()===12&&liveMax()===4);soc().ft=false;
 // ----- spillover -----
 for(const k in soc().acc)delete soc().acc[k];c.age=25;rnd=Math.random;
 socJoin("tiktok");socAcc("tiktok").f=2e6;r=socJoin("youtube");ok("joining a new app brings fans over",socAcc("youtube").f>=2e6*.03*.7-1,[socAcc("youtube").f,r.m]);
