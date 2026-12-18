@@ -39,7 +39,7 @@ _Last updated: 2026-12-18 by ChatGPT · **active dev branch / source of truth: `
     - `meet.js` and `shot3.js`, which were already known to expect older UI.
   - None of these failures has been investigated to see whether it is a test problem or a game bug. That is a review item.
 - **Swift: NOT verified at all.** The Swift code has never been compiled, and `swift test` has never been run: Claude's container has no Swift toolchain. Every Swift file Claude wrote (including `CrimeForms.swift`, `Justice.swift`, `PrisonLife.swift`, `Grave.swift` and `Views/CrimeViews.swift`) is unbuilt. Expect compile errors.
-- **Playable web artifact** on claude.ai: updated to the latest build (version `1797612754-1e21`).
+- **Playable build:** GitHub Pages, https://nsilano.github.io/TrueLife/ (deployed by `.github/workflows/deploy-pages.yml` on every push to the dev branch). The claude.ai artifact is retired and frozen at commit `7029537`.
 
 ### Known bugs and failing tests
 - See the build and test status above.
@@ -99,6 +99,21 @@ _Last updated: 2026-12-18 by ChatGPT · **active dev branch / source of truth: `
 **Not done / follow-ups:** Wait for the first GitHub Actions run to complete. The expected site URL is `https://nsilano.github.io/TrueLife/`. The claude.ai artifact is not updated by this workflow.
 
 ## [Unreleased] – Social media: six apps, post types, verification, sponsorships (web + Swift)
+
+### Changed (GitHub Pages is the only shared playable build) – 2026-12-18, Claude
+**What the owner asked for:** push web updates to the GitHub Pages build that ChatGPT set up, instead of the claude.ai artifact, so that everyone can see what is being worked on.
+
+**What changed for the player:** None. The game is now played at https://nsilano.github.io/TrueLife/ . The claude.ai artifact (`f3743bc2-…`, last version `1797612754-1e21`) is retired and no longer updated.
+
+**How it works (code):** `AGENTS.md` §8 is rewritten to describe the Pages workflow: build, commit `web/dist/index.html`, push, and don't claim the live page is updated until the workflow succeeds. The Handoff block's playable-build line was updated. ChatGPT's commits `4fdd21e` (Pages workflow) and `fc58f38` (runner diagnostic) were pulled in. I haven't looked at the Actions run results, because this container can't reach the Actions API, so **deployment success is not confirmed by Claude**.
+
+**Web ↔ Swift parity:** N/A.
+
+**Tests:** None (docs only).
+
+**Files touched:** `AGENTS.md`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the owner or ChatGPT should confirm the first Pages run succeeded. `.github/workflows/runner-diagnostic.yml` can be deleted once Pages works.
 
 ### Changed (every task ends with a playable web build in chat) – 2026-12-18, Claude
 **What the owner asked for:** ChatGPT should put web builds in the chat so the owner can monitor progress.

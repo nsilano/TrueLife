@@ -121,10 +121,10 @@ Two agents write here, so consistency matters more than personal taste. Copy the
 - Never commit secrets.
 - Only Claude can update the playable web artifact on claude.ai. If you're ChatGPT, commit the rebuilt `web/dist/index.html`, and note in the Handoff block that the artifact needs updating.
 
-## 8. Showing the owner progress (mandatory at the end of every task)
-The owner watches progress by playing the web build, so every finished task ends with a playable build in the chat:
-1. Run `python3 web/build.py` and commit the rebuilt `web/dist/index.html` (it is a single self-contained file).
-2. In your final message, attach or preview `web/dist/index.html` in the chat in whatever way your tool allows (a file attachment, or an inline HTML preview), so the owner can open it right there.
-3. Also give a short list of **what to tap to test the change**.
-4. If you cannot show it in chat (for example, the file is too big to preview), say so, and say which commit holds the build.
-5. Claude updates the claude.ai artifact from `web/dist/index.html` on its next session. Note in the Handoff block whether the artifact is behind the branch.
+## 8. Shared playable build: GitHub Pages (owner decision, 2026-12-18)
+- **Live build:** https://nsilano.github.io/TrueLife/ . The workflow `.github/workflows/deploy-pages.yml` runs on every push to `claude/youthful-edison-smj6nu`: it runs `python3 web/build.py` and deploys `web/dist/`.
+- **There are no more claude.ai artifacts and no other playable copies.** Claude no longer updates the artifact. The Pages site is the only shared test build.
+- Every web change: run `python3 web/build.py`, commit the rebuilt `web/dist/index.html` together with the source, and push.
+- **Pages can take about a minute to update. Don't say the live page has the change until the workflow run has succeeded.** If you can't see the run (no access to the Actions tab), say "pushed; deployment not confirmed" instead.
+- End each task by telling the owner the commit hash, the URL, and a short list of what to tap to test.
+- Pull before editing and before pushing, since both agents use this branch.
