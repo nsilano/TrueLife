@@ -4,6 +4,37 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 
 ## [Unreleased] – Social media: six apps, post types, verification, sponsorships (web + Swift)
 
+### Changed (crime and court: every arrest goes through court, and sentences follow the crime's severity)
+- **Every arrest from age 13 now goes to court.** Before, teens went straight to juvenile detention or probation, and small adult crimes were just fined. The court prompt names the charge and its severity (petty offense, misdemeanor, felony, serious felony, violent felony), says what you're facing, and offers four choices:
+  - **Take the plea deal:** plead guilty for a sure outcome near the low end of the range, with no chance of a dismissal.
+  - **Public defender:** free, with the worst odds and the longest sentences.
+  - **Cheap lawyer.**
+  - **Expensive lawyer:** the best odds of a dismissal and the lightest sentence.
+- **Lawyer fees scale with the case.**
+  - Petty offenses: about $400 or $2,500.
+  - Misdemeanors: about $1,500 or $8,000.
+  - Felonies: as before (2% and 10% of your money).
+  - Juvenile cases: about $1,500 or $6,000. If a teen can't afford a lawyer, their parents pay (and they're a little less close afterwards).
+- **The verdict shows as a court popup:** "Charges Dismissed!" or "Not Guilty!" (green), "Guilty" (red), "Guilty: Probation" or "Plea Deal". It replaces the generic "Moving on" title.
+- **Sentences follow severity.** Each crime keeps its sentence range (scaled by country), and the defense only moves you within it, never below the crime's minimum. Before, an expensive lawyer could cut a murder sentence below the legal minimum.
+  - Public defenders land in the top half of the range, cheap lawyers in the middle and expensive lawyers in the bottom half.
+  - Bigger crimes are harder to get dismissed.
+  - Repeat offenders get 15% more per prior conviction (up to double, capped at half again the maximum).
+  - Murder and contract killing can bring **life in prison**, about 15% of the time with a public defender and never with an expensive lawyer.
+- **Juvenile court:**
+  - Teens face up to 3 years of juvenile detention, or probation.
+  - A 16- or 17-year-old charged with a violent felony is tried as an adult.
+- **Other routes:**
+  - Petty crimes go to court too: the plea is a smaller fine, and lawyers can get it dismissed or lowered.
+  - Crimes from "Do anything" go to court the same way, including minor ones.
+  - Old saves with a three-option trial still resolve.
+- **Money amounts no longer break after the "$"** in any popup (for example "$ 150,000" on two lines). Every amount now uses a word joiner instead of a zero-width space.
+- Fixed "a expensive lawyer" to "an expensive lawyer".
+- Web and Swift (`Core/Actions.swift`, new court fields on `Pending`, the verdict popup in `GameStore`). Swift has not been compiled yet. Tests:
+  - `web/test/court.js` (new, 17 checks: severity names, sentences stay in range, better lawyer means a shorter sentence, worse crime means a longer one, repeat offenders, the plea deal, life sentences, petty fines, teens in court with parents paying, a 16-year-old tried as an adult, old saves).
+  - `web/test/court_shot.js` (new: the court prompt with four choices fits a 375×667 phone without scrolling for murder, shoplifting, a teen burglary and a contract killing; the verdict popup).
+  - Swift `testArrestPromptsForLawyer` (updated for four choices, severity floor and juvenile court).
+
 ### Fixed (fame events: age limits)
 - A 14-year-old got the "Lawsuit" fame event (a former assistant suing them). The fame check itself works: replaying 700 lives (400 in the engine, 300 in a browser) never showed a fame event to anyone below the fame needed. The likely cause is a teen who really was famous, for example from a big-break social media post or the dev console. Adult-themed fame events still shouldn't reach kids, so they now have age limits:
   - **18+:** lawsuit, stalker, leaked photos, tabloid story, charity gala.

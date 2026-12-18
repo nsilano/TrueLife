@@ -160,7 +160,9 @@ final class GameStore {
         if let y = game.s.log.last, game.s.log.count == beforeAge, y.e.count > before {
             let e = y.e[before...]
             modal = Modal(kicker: nil, title: "Result", body: e.map { $0.text }.joined(separator: "\n\n"), tone: "", bars: [], money: 0)
+            if let v = game.verdict { modal?.kicker = "Court"; modal?.title = v.0; modal?.tone = v.1 }
         }
+        game.verdict = nil
         changed()
     }
     /// Plays one fight round; when the fight ends, shows the result popup.

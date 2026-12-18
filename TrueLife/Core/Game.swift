@@ -64,6 +64,8 @@ public final class Game {
     var kick: String? = nil
     /// Prompts queued by the yearly update (for example a promotion); the store shows the first one after aging.
     public var notices: [Modal] = []
+    /// The last court verdict (title, tone), read once by the result popup.
+    public var verdict: (String, String)? = nil
     /// Country whose names random people get (set while a new life is being built).
     var nameKey: String? = nil
     var dealArt: String? = nil

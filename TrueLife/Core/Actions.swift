@@ -499,16 +499,12 @@ extension Game {
         if ch(pc) {
             c.caught += 1; add("mood", -ri(5, 10)); add("stress", 15)
             if c.age < 13 { parents.forEach { closer($0.id, -12) }; return R("You tried to \(verb) and got caught. Your parents had to come get you.") }
-            if c.age < 18 {
-                c.record += 1; logCrime("juvenile " + K["charge"].string); parents.forEach { closer($0.id, -15) }
-                if yrs[1] >= 2 && ch(0.6) { let y = ri(1, 2); crimeResult("\(y) year\(y > 1 ? "s" : "") juvenile detention"); sendToPrison(y, "juvenile " + K["charge"].string); return R("You tried to \(verb) and got caught. The judge sent you to juvenile detention.") }
-                crimeResult("Probation"); return R("You tried to \(verb) and got caught. You got probation and community service.")
-            }
+            if c.age < 18 { parents.forEach { closer($0.id, -15) } }
             c.record += 1
             if K["needJob"].bool, let j = c.job { endJob(); write("You were fired from your job as \(jobTitle(j).lowercased()).") }
-            if yrs[1] == 0 || (yrs[0] == 0 && c.record <= 1) { let fine = ri(200, 1500); c.money -= fine; logCrime(K["charge"].string); crimeResult("Fined " + Fmt.money(fine)); return R("You tried to \(verb) and got caught. You were fined \(Fmt.money(fine)).") }
-            startTrial(K["charge"].string, yrs, "You tried to \(verb) and got arrested.")
-            return R("You tried to \(verb) and got arrested.")
+            let w = yrs[1] <= 0 ? "got caught" : "got arrested"
+            startTrial(K["charge"].string, yrs, "You tried to \(verb) and \(w).")
+            return R("You tried to \(verb) and \(w).")
         }
         if K["guilt"].int > 0 { add("karma", -K["guilt"].int); add("mood", -ri(10, 20)); add("stress", 20) }
         if K["needJob"].bool, let j = c.job { let t2 = ri(jsRound(Double(j.salary) * 0.08), jsRound(Double(j.salary) * 0.6)); c.money += t2; add("mood", ri(0, 3)); return R("You managed to \(verb) and got away with \(Fmt.money(t2)).") }
@@ -516,37 +512,77 @@ extension Game {
         let t = ri(take[0], take[1]); c.money += t; add("mood", ri(0, 3))
         return R("You managed to \(verb) and got away with \(Fmt.money(t)).")
     }
-    /// Every arrest goes to court. The more you pay your lawyer, the better your odds of a dismissal and the lighter the sentence.
-    static let trialDef: [(name: String, chance: Double, sent: Double)] = [("Public defender", 0.12, 1.2), ("Cheap lawyer", 0.3, 1.0), ("Expensive lawyer", 0.55, 0.6)]
-    func lawyerFees() -> [Int] {
-        let m = max(0, c.money)
+    /// Every arrest from age 13 goes to court. You choose: plead guilty for a sure, lighter deal, or fight it with a public defender, a cheap lawyer or an expensive one.
+    /// The crime's severity sets the sentence range; a better defense moves you toward the bottom of it (never below), repeat offenders get longer.
+    static let trialDef: [(name: String, chance: Double, pos: (Double, Double))] = [("Public defender", 0.12, (0.45, 1)), ("Cheap lawyer", 0.3, (0.25, 0.8)), ("Expensive lawyer", 0.55, (0, 0.45))]
+    public static func crimeSeverity(_ y: [Int]) -> String { let h = y[1]; return h <= 0 ? "petty offense" : h <= 1 ? "misdemeanor" : h <= 8 ? "felony" : h <= 20 ? "serious felony" : "violent felony" }
+    func lawyerFees(_ years: [Int]? = nil, juv: Bool = false) -> [Int] {
+        let m = max(0, c.money), h = years?[1] ?? 5
+        if juv || h <= 0 { return [0, Pr.px(h <= 0 ? 400 : 1500), Pr.px(h <= 0 ? 2500 : 6000)] }
+        if h <= 1 { return [0, Pr.px(1500), Pr.px(8000)] }
         return [0, min(25000, max(3000, Int(Double(m) * 0.02))), min(1_000_000, max(25000, Int(Double(m) * 0.1)))]
     }
-    func startTrial(_ crimeName: String, _ years: [Int], _ text: String) {
-        let f = lawyerFees(); logCrime(crimeName)
-        let years = years.map { $0 > 0 ? max(1, jsRound(Double($0) * ci["pun"].double)) : 0 }
-        s.pending = Pending(kind: "trial", title: "Your Day in Court", cat: "Court",
-                            text: text + " Your case is going to court. Choose your defense: a public defender is free but overworked, a cheap lawyer costs \(Fmt.money(f[1])), and an expensive lawyer costs \(Fmt.money(f[2])) and gives you the best shot at a dismissal or a lighter sentence.",
-                            choices: [PChoice(id: 0, text: "Public defender (free)"), PChoice(id: 1, text: "Cheap lawyer (\(Fmt.money(f[1])))", ok: c.money >= f[1]), PChoice(id: 2, text: "Expensive lawyer (\(Fmt.money(f[2])))", ok: c.money >= f[2])],
-                            crime: crimeName, years: years, fees: f)
+    var fineRange: (Int, Int) { (Pr.px(200), Pr.px(1500)) }
+    /// Repeat offenders: each prior conviction adds 15% (up to double), but never past half again the crime's maximum.
+    var repeatMult: Double { 1 + min(1, 0.15 * Double(max(0, c.record - 1))) }
+    func sentenceAt(_ years: [Int], _ pos: Double) -> Int {
+        let lo = years[0], hi = years[1]
+        if hi >= 40 && pos >= 0.9 { return 60 }
+        let base = Double(lo) + Double(hi - lo) * pos
+        return max(lo, jsRound(min(Double(hi) * 1.5, base * repeatMult)))
+    }
+    static func yrs(_ y: Int) -> String { y >= 60 ? "life in prison" : "\(y) year\(y == 1 ? "" : "s")" }
+    func startTrial(_ crimeName: String, _ years0: [Int], _ text: String) {
+        logCrime(crimeName)
+        var years = years0.map { $0 > 0 ? max(1, jsRound(Double($0) * ci["pun"].double)) : 0 }
+        var juv = c.age < 18, adult = ""
+        if juv && years[1] >= 12 && c.age >= 16 { juv = false; adult = " Because of how serious it is, you'll be tried as an adult." }
+        if juv { years = years[1] <= 0 ? [0, 0] : [0, min(3, Int((Double(years[1]) / 3).rounded(.up)))] }
+        let f = lawyerFees(years, juv: juv), sev = Game.crimeSeverity(years), fine = years[1] <= 0, fr = fineRange, parentsPay = juv && !parents.isEmpty
+        let face = fine ? "a fine of up to \(Fmt.money(fr.1))" : juv ? "up to \(Game.yrs(years[1])) in juvenile detention" : years[1] >= 40 ? "\(years[0]) years to life in prison" : "\(Game.yrs(years[0])) to \(Game.yrs(years[1])) in prison"
+        let plea = fine ? jsRound(Double(fr.0) + Double(fr.1 - fr.0) * 0.3) : juv ? 0 : sentenceAt(years, 0.3)
+        let pleaT = fine ? "fine of \(Fmt.money(plea))" : (juv || plea <= 0) ? "probation" : Game.yrs(plea)
+        func can(_ k: Int) -> Bool { f[k] == 0 || c.money >= f[k] || parentsPay }
+        var p = Pending(kind: "trial", title: "Your Day in Court", cat: "Court",
+                        text: "\(text)\(adult) You're charged with \(crimeName), a \(sev), and face \(face). The prosecutor offered a plea deal: \(pleaT). Or you can fight it in court.",
+                        choices: [PChoice(id: 0, text: "Take the plea deal (\(pleaT))"), PChoice(id: 1, text: "Public defender (free)"), PChoice(id: 2, text: "Cheap lawyer (\(Fmt.money(f[1])))", ok: can(1)), PChoice(id: 3, text: "Expensive lawyer (\(Fmt.money(f[2])))", ok: can(2))],
+                        crime: crimeName, years: years, fees: f)
+        p.v2 = true; p.juv = juv; p.fine = fine; p.plea = plea
+        s.pending = p
     }
     func resolveTrial(_ p: Pending, _ iIn: Int) {
-        let yrs = p.years ?? [1, 2], lo = yrs[0], hi = yrs[1]
-        let fees = p.fees ?? lawyerFees()
-        var i = min(max(iIn, 0), 2)
-        if fees[i] > c.money { i = 0 }
-        let D = Game.trialDef[i], fee = fees[i], crimeName = p.crime ?? "your crimes"
-        let base = ri(max(1, lo), max(1, hi))
-        if fee > 0 { c.money -= fee; write("You hired a \(D.name.lowercased()) for \(Fmt.money(fee)).") } else { write("You were assigned a public defender.") }
-        let chance = D.chance + Double(c.st.smarts - 50) / 400 + Double(c.st.charm - 50) / 600 - 0.05 * Double(min(4, c.record - 1))
-        if ch(max(0.03, chance)) {
-            write(i == 2 ? "Your lawyer tore the prosecution apart. The charges were dismissed!" : i == 1 ? "Your lawyer found a hole in the case. The charges were dropped." : "Against the odds, the jury found you not guilty!")
-            add("mood", 10); c.record = max(0, c.record - 1); crimeResult("Charges dismissed"); return
+        let i = p.v2 == true ? min(max(iIn, 0), 3) : min(max(iIn, 0), 2) + 1
+        let yrs = p.years ?? [1, 2], hi = yrs[1], fr = fineRange, crimeName = p.crime ?? "your crimes", juv = p.juv == true
+        if i == 0 {
+            write("You took the plea deal and pleaded guilty to \(crimeName).")
+            let pl = p.plea ?? 0
+            if p.fine == true { c.money -= pl; crimeResult("Fined " + Fmt.money(pl)); write("You paid a \(Fmt.money(pl)) fine."); verdict = ("Plea Deal", ""); return }
+            if juv || pl <= 0 { crimeResult("Probation"); write("You got probation and community service."); verdict = ("Plea Deal", ""); return }
+            crimeResult(Game.yrs(pl)); write("You were sentenced to \(Game.yrs(pl))."); verdict = ("Plea Deal", "no"); sendToPrison(pl, crimeName); return
         }
-        let y = max(lo > 0 ? 1 : 0, jsRound(Double(base) * D.sent))
-        if y <= 0 { crimeResult("Probation"); write("You were found guilty but got probation."); return }
-        write(i == 0 ? "The jury found you guilty." : "You were found guilty, but your lawyer negotiated a better sentence.")
-        crimeResult("\(y) year\(y > 1 ? "s" : "") in prison"); sendToPrison(y, crimeName)
+        let k = i - 1, D = Game.trialDef[k], fee = (p.fees ?? lawyerFees(yrs))[k]
+        if fee > 0 {
+            let an = k == 2 ? "an" : "a"
+            if c.money >= fee { c.money -= fee; write("You hired \(an) \(D.name.lowercased()) for \(Fmt.money(fee)).") }
+            else if juv && !parents.isEmpty { parents.forEach { closer($0.id, -6) }; write("Your parents paid \(Fmt.money(fee)) for \(an) \(D.name.lowercased()).") }
+            else { var q = p; q.v2 = true; return resolveTrial(q, 1) }
+        } else { write("You were assigned a public defender.") }
+        let sevHit = hi <= 0 ? -0.05 : hi <= 1 ? 0 : hi <= 8 ? 0.04 : hi <= 20 ? 0.1 : 0.16
+        let chance = D.chance - sevHit + Double(c.st.smarts - 50) / 400 + Double(c.st.charm - 50) / 600 - 0.05 * Double(min(4, c.record - 1))
+        if ch(max(0.03, chance)) {
+            write(k == 2 ? "Your lawyer tore the prosecution apart. The charges were dismissed!" : k == 1 ? "Your lawyer found a hole in the case. The charges were dropped." : "Against the odds, the jury found you not guilty!")
+            add("mood", 10); c.record = max(0, c.record - 1); crimeResult("Charges dismissed"); verdict = (k == 0 ? "Not Guilty!" : "Charges Dismissed!", "yes"); return
+        }
+        let pos = D.pos.0 + rnd() * (D.pos.1 - D.pos.0)
+        if p.fine == true {
+            let amt = jsRound((Double(fr.0) + Double(fr.1 - fr.0) * pos) * repeatMult)
+            c.money -= amt; crimeResult("Fined " + Fmt.money(amt)); write("You were found guilty and fined \(Fmt.money(amt))."); verdict = ("Guilty", "no"); return
+        }
+        let y = juv ? jsRound(Double(hi) * pos) : sentenceAt(yrs, pos)
+        if y <= 0 { crimeResult("Probation"); write("You were found guilty but got probation\(k > 0 ? " thanks to your lawyer" : "")."); verdict = ("Guilty: Probation", ""); return }
+        write("\(k == 0 ? "The jury found you guilty." : "You were found guilty. Your lawyer argued for the lightest sentence they could.") You were sentenced to \(juv ? "\(Game.yrs(y)) in juvenile detention" : Game.yrs(y)).")
+        crimeResult(juv ? "\(Game.yrs(y)) juvenile detention" : Game.yrs(y)); verdict = ("Guilty", "no")
+        sendToPrison(y, juv ? "juvenile " + crimeName : crimeName)
     }
     func prisonAct(_ k: String) -> Result {
         if c.prison == nil { return NO("You're not in prison.") }

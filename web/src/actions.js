@@ -237,30 +237,57 @@ function crime(id){const c=C(),K=CRIMES.find(x=>x.id===id);if(!K)return R("Pick 
  const verb=pick(K.verbs);add("karma",-6);
  if(ch(pc)){c.caught++;add("mood",-ri(5,10));add("stress",15);
   if(c.age<13){parents().forEach(p=>closer(p.id,-12));return R(`You tried to ${verb} and got caught. Your parents had to come get you.`)}
-  if(c.age<18){c.record++;logCrime("juvenile "+K.charge);parents().forEach(p=>closer(p.id,-15));
-   if(K.years[1]>=2&&ch(.6)){const y=ri(1,2);crimeResult(`${y} year${y>1?"s":""} juvenile detention`);sendToPrison(y,"juvenile "+K.charge);return R(`You tried to ${verb} and got caught. The judge sent you to juvenile detention.`)}
-   crimeResult("Probation");return R(`You tried to ${verb} and got caught. You got probation and community service.`)}
+  if(c.age<18)parents().forEach(p=>closer(p.id,-15));
   c.record++;if(K.needJob&&c.job){const t=jobTitle(c.job).toLowerCase();endJob();write(`You were fired from your job as ${t}.`)}
-  if(K.years[1]===0||(K.years[0]===0&&c.record<=1)){const fine=ri(200,1500);c.money-=fine;logCrime(K.charge);crimeResult("Fined "+money(fine));return R(`You tried to ${verb} and got caught. You were fined ${money(fine)}.`)}
-  startTrial(K.charge,K.years,`You tried to ${verb} and got arrested.`);return R(`You tried to ${verb} and got arrested.`)}
+  const w=K.years[1]<=0?"got caught":"got arrested";startTrial(K.charge,K.years,`You tried to ${verb} and ${w}.`);return R(`You tried to ${verb} and ${w}.`)}
  if(K.guilt){add("karma",-K.guilt);add("mood",-ri(10,20));add("stress",20)}
  if(K.needJob){const t2=ri(Math.round(c.job.salary*.08),Math.round(c.job.salary*.6));c.money+=t2;add("mood",ri(0,3));return R(`You managed to ${verb} and got away with ${money(t2)}.`)}
  if(!K.take[1]){add("mood",ri(1,4));return R(K.guilt?`You managed to ${verb}. Nobody has connected it to you. Yet.`:`You managed to ${verb} and got away with it.`)}
  const take=ri(K.take[0],K.take[1]);c.money+=take;add("mood",ri(0,3));
  return R(`You managed to ${verb} and got away with ${money(take)}.`)}
-// Every arrest goes to court. You choose your defense: the more you pay, the better your odds of a dismissal and the lighter the sentence.
-const TRIAL_DEF=[{name:"Public defender",chance:.12,sent:1.2},{name:"Cheap lawyer",chance:.3,sent:1},{name:"Expensive lawyer",chance:.55,sent:.6}];
-function lawyerFees(){const m=Math.max(0,C().money);return[0,Math.min(25000,Math.max(3000,tr(m*.02))),Math.min(1000000,Math.max(25000,tr(m*.1)))]}
-function startTrial(crimeName,years,text){const c=C(),f=lawyerFees();years=years.map(y=>y>0?Math.max(1,Math.round(y*CI().pun)):0);logCrime(crimeName);
- S.pending={kind:"trial",text:text+` Your case is going to court. Choose your defense: a public defender is free but overworked, a cheap lawyer costs ${money(f[1])}, and an expensive lawyer costs ${money(f[2])} and gives you the best shot at a dismissal or a lighter sentence.`,crime:crimeName,years,fees:f,
-  choices:[{i:0,text:"Public defender (free)",ok:true},{i:1,text:`Cheap lawyer (${money(f[1])})`,ok:c.money>=f[1]},{i:2,text:`Expensive lawyer (${money(f[2])})`,ok:c.money>=f[2]}]}}
-function resolveTrial(p,i){const c=C(),[lo,hi]=p.years,D=TRIAL_DEF[i]||TRIAL_DEF[0],fee=(p.fees||lawyerFees())[i]||0;const base=ri(Math.max(1,lo),Math.max(1,hi));
- if(fee){if(c.money<fee)return resolveTrial(p,0);c.money-=fee;write(`You hired a ${D.name.toLowerCase()} for ${money(fee)}.`)}else write("You were assigned a public defender.");
- const chance=D.chance+(c.st.smarts-50)/400+(c.st.charm-50)/600-.05*Math.min(4,c.record-1);
- if(ch(Math.max(.03,chance))){write(i===2?"Your lawyer tore the prosecution apart. The charges were dismissed!":i===1?"Your lawyer found a hole in the case. The charges were dropped.":"Against the odds, the jury found you not guilty!");add("mood",10);c.record=Math.max(0,c.record-1);crimeResult("Charges dismissed");return}
- const y=Math.max(lo>0?1:0,Math.round(base*D.sent));
- if(y<=0){crimeResult("Probation");write("You were found guilty but got probation.");return}
- write(i===0?"The jury found you guilty.":"You were found guilty, but your lawyer negotiated a better sentence.");crimeResult(`${y} year${y>1?"s":""} in prison`);sendToPrison(y,p.crime)}
+// Every arrest from age 13 goes to court. You choose: plead guilty for a sure, lighter deal, or fight it with a public defender, a cheap lawyer or an expensive one.
+// The crime's severity sets the sentence range; a better defense moves you toward the bottom of it (never below), repeat offenders get longer.
+const TRIAL_DEF=[{name:"Public defender",chance:.12,pos:[.45,1]},{name:"Cheap lawyer",chance:.3,pos:[.25,.8]},{name:"Expensive lawyer",chance:.55,pos:[0,.45]}];
+const PLEA_POS=[.15,.3];
+function crimeSeverity(years){const h=years[1];return h<=0?"petty offense":h<=1?"misdemeanor":h<=8?"felony":h<=20?"serious felony":"violent felony"}
+function lawyerFees(years,juv){const m=Math.max(0,C().money),h=years?years[1]:5;
+ if(juv||h<=0)return[0,px(h<=0?400:1500),px(h<=0?2500:6000)];if(h<=1)return[0,px(1500),px(8000)];
+ return[0,Math.min(25000,Math.max(3000,tr(m*.02))),Math.min(1000000,Math.max(25000,tr(m*.1)))]}
+const fineRange=()=>[px(200),px(1500)];
+// Repeat offenders: each prior conviction adds 15% (up to double), but never past half again the crime's maximum.
+const repeatMult=()=>1+Math.min(1,.15*Math.max(0,C().record-1));
+function sentenceAt(years,pos){const[lo,hi]=years;if(hi>=40&&pos>=.9)return 60;const base=lo+(hi-lo)*pos,y=Math.round(Math.min(hi*1.5,base*repeatMult()));return Math.max(lo,y)}
+const yrs=y=>y>=60?"life in prison":`${y} year${y===1?"":"s"}`;
+function startTrial(crimeName,years,text,o){o=o||{};const c=C();years=years.map(y=>y>0?Math.max(1,Math.round(y*CI().pun)):0);logCrime(crimeName);
+ let juv=c.age<18,adult="";if(juv&&years[1]>=12&&c.age>=16){juv=false;adult=" Because of how serious it is, you'll be tried as an adult."}
+ if(juv)years=years[1]<=0?[0,0]:[0,Math.min(3,Math.ceil(years[1]/3))];
+ const f=lawyerFees(years,juv),sev=crimeSeverity(years),fine=years[1]<=0,fr=fineRange(),parentsPay=juv&&parents().length>0;
+ const face=fine?`a fine of up to ${money(fr[1])}`:juv?`up to ${yrs(years[1])} in juvenile detention`:years[1]>=40?`${years[0]} years to life in prison`:`${yrs(years[0])} to ${yrs(years[1])} in prison`;
+ const plea=fine?Math.round(fr[0]+(fr[1]-fr[0])*.3):juv?0:sentenceAt(years,PLEA_POS[1]);
+ const pleaT=fine?`fine of ${money(plea)}`:juv||plea<=0?"probation":yrs(plea);
+ const can=k=>!f[k]||c.money>=f[k]||parentsPay;
+ S.pending={kind:"trial",v2:true,juv,text:`${text}${adult} You're charged with ${crimeName}, a ${sev}, and face ${face}. The prosecutor offered a plea deal: ${pleaT}. Or you can fight it in court.`,crime:crimeName,years,fees:f,plea,fine,
+  choices:[{i:0,text:`Take the plea deal (${pleaT})`,ok:true},{i:1,text:"Public defender (free)",ok:true},{i:2,text:`Cheap lawyer (${money(f[1])})`,ok:can(1)},{i:3,text:`Expensive lawyer (${money(f[2])})`,ok:can(2)}]}}
+function verdict(title,tone){S.verdict={title,tone}}
+function resolveTrial(p,i){const c=C();if(!p.v2)i=i+1;const[lo,hi]=p.years,fr=fineRange();
+ if(i===0){write(`You took the plea deal and pleaded guilty to ${p.crime}.`);
+  if(p.fine){c.money-=p.plea;crimeResult("Fined "+money(p.plea));write(`You paid a ${money(p.plea)} fine.`);return verdict("Plea Deal","")}
+  if(p.juv||p.plea<=0){crimeResult("Probation");write("You got probation and community service.");return verdict("Plea Deal","")}
+  crimeResult(yrs(p.plea));write(`You were sentenced to ${yrs(p.plea)}.`);verdict("Plea Deal","no");return sendToPrison(p.plea,p.crime)}
+ const k=i-1,D=TRIAL_DEF[k]||TRIAL_DEF[0];let fee=(p.fees||lawyerFees(p.years))[k]||0;
+ if(fee){if(c.money>=fee){c.money-=fee;write(`You hired ${k===2?"an":"a"} ${D.name.toLowerCase()} for ${money(fee)}.`)}
+  else if(p.juv&&parents().length){parents().forEach(x=>closer(x.id,-6));write(`Your parents paid ${money(fee)} for ${k===2?"an":"a"} ${D.name.toLowerCase()}.`)}
+  else return resolveTrial({...p,v2:true},1)}
+ else write("You were assigned a public defender.");
+ // Bigger crimes are harder to get dismissed.
+ const sevHit=hi<=0?-.05:hi<=1?0:hi<=8?.04:hi<=20?.1:.16;
+ const chance=D.chance-sevHit+(c.st.smarts-50)/400+(c.st.charm-50)/600-.05*Math.min(4,c.record-1);
+ if(ch(Math.max(.03,chance))){write(k===2?"Your lawyer tore the prosecution apart. The charges were dismissed!":k===1?"Your lawyer found a hole in the case. The charges were dropped.":"Against the odds, the jury found you not guilty!");add("mood",10);c.record=Math.max(0,c.record-1);crimeResult("Charges dismissed");return verdict(k===0?"Not Guilty!":"Charges Dismissed!","yes")}
+ const pos=D.pos[0]+rnd()*(D.pos[1]-D.pos[0]);
+ if(p.fine){const amt=Math.round((fr[0]+(fr[1]-fr[0])*pos)*repeatMult());c.money-=amt;crimeResult("Fined "+money(amt));write(`You were found guilty and fined ${money(amt)}.`);return verdict("Guilty","no")}
+ const y=p.juv?Math.round(hi*pos):sentenceAt(p.years,pos);
+ if(y<=0){crimeResult("Probation");write(`You were found guilty but got probation${k>0?" thanks to your lawyer":""}.`);return verdict("Guilty: Probation","")}
+ write(`${k===0?"The jury found you guilty.":"You were found guilty. Your lawyer argued for the lightest sentence they could."} You were sentenced to ${p.juv?`${yrs(y)} in juvenile detention`:yrs(y)}.`);crimeResult(p.juv?`${yrs(y)} juvenile detention`:yrs(y));verdict("Guilty","no");sendToPrison(y,p.juv?"juvenile "+p.crime:p.crime)}
 const PRISON_ACTS={
  yard:{name:"Work out in the yard",fn:()=>{add("fitness",ri(3,6));add("health",ri(1,3));return R("You did push-ups in the yard until your arms gave out.")}},
  library:{name:"Read in the library",fn:()=>{const c=C();c.learn=Math.min(40,c.learn+2);add("smarts",1);calm(4);return R(pick(["You read a dusty history book cover to cover.","You studied law books in the prison library."]))}},
@@ -534,8 +561,7 @@ function applyAnything(res,action){const c=C(),before=clone(c);
   const cname=String(res.crime.name||"a crime").slice(0,40).toLowerCase();
   if(res.crime.caught){c.caught++;
    if(c.age<13){parents().forEach(p=>closer(p.id,-10));extra=" Your parents had to deal with the fallout."}
-   else if(sev==="minor"||c.age<18){c.record+=c.age>=13?1:0;const fine=c.age<18?0:ri(150,1200);c.money-=fine;logCrime(cname);crimeResult(fine?"Fined "+money(fine):"Probation");extra=fine?` You were fined ${money(fine)}.`:" You got probation."}
-   else{c.record++;startTrial(cname,sev==="serious"?[1,4]:[5,15],"You were arrested.");extra=" You were arrested and charged."}}}
+   else{c.record++;startTrial(cname,sev==="minor"?[0,0]:sev==="serious"?[1,4]:[5,15],"You were arrested.");extra=" You were arrested and charged."}}}
  write(text+extra,diff(before,c));
  if(res.death&&c.age>0&&ch(.85))die(String(res.death).slice(0,60).toLowerCase());
  return{m:text+extra,ok:true,logged:true}}

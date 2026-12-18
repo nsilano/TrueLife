@@ -611,7 +611,7 @@ const H={
  surprise:()=>{const p=S.pending;if(!p)return;const ok=p.choices.filter(x=>x.ok);if(ok.length)H.choose(String(ok[Math.floor(Math.random()*ok.length)].i))},
  choose:x=>{if(S.pending&&S.pending.kind==="grad"){const to=(S.pending.id==="gradc"?["education","jobs",null]:["education","jobs","military",null])[+x];choose(+x);ui.modal=null;save();renderMain();if(to)push(to);return}
   const dr=S.pending&&S.pending.kind==="drive"&&+x===0;if(dr){S.pending=null;ui.modal=null;save();out(runAct("license"));return}const b=clone(C()),n=logCount();choose(+x);const t=newLogText(n);
-  if(t&&C().alive){const m=outcomeModal({m:t},b,"Age "+C().age);if(m.title==="Age "+C().age)m.title="Moving on";ui.modal=m}
+  if(t&&C().alive){const m=outcomeModal({m:t},b,"Age "+C().age);if(m.title==="Age "+C().age)m.title="Moving on";if(S.verdict){m.kicker="Court";m.title=S.verdict.title;m.tone=S.verdict.tone}ui.modal=m}S.verdict=null;
   save();renderMain()},
  tab:x=>{ui.stack=[{id:x}];ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain();$("pgbody").scrollTop=0},
  go:x=>{const[id,arg]=split(x);push(id,arg||undefined)},
@@ -689,7 +689,7 @@ document.addEventListener("keydown",ev=>{
 const LOCRE=/\$(\d[\d,]*(?:\.\d+)?)([KMB]?)/g,LOCSEEN=new WeakSet();
 function locFmt(v,short){const I=CI(),a=Math.abs(v),t=(x,p)=>String(+x.toFixed(p));let b;
  if(short&&a>=1e9)b=t(a/1e9,2)+"B";else if(short&&a>=1e6)b=t(a/1e6,2)+"M";else if(short&&a>=1e5)b=t(a/1e3,0)+"K";else if(short&&a>=1e4)b=t(a/1e3,1)+"K";else b=grp(Math.round(a));
- return I.sym+(/[A-Za-z]$/.test(I.sym)?"\u00A0":I.sym==="$"?"\u200B":"")+b}
+ return I.sym+(/[A-Za-z]$/.test(I.sym)?"\u00A0":I.sym==="$"?"\u2060":"")+b}
 function locText(s){const I=CI();if(I.fx===1&&I.sym==="$")return s;return s.replace(LOCRE,(m,n,suf)=>locFmt(parseFloat(n.replace(/,/g,""))*({K:1e3,M:1e6,B:1e9}[suf]||1)*I.fx,!!suf))}
 function locNode(n){if(n.nodeType===3){if(!LOCSEEN.has(n)){LOCSEEN.add(n);if(n.nodeValue.indexOf("$")>=0){const v=locText(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}}}
  else if(n.nodeType===1&&n.tagName!=="SCRIPT"&&n.tagName!=="STYLE"){const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode())locNode(t)}}

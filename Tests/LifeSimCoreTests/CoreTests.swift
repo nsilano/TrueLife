@@ -575,19 +575,23 @@ final class CoreTests: XCTestCase {
         g.c.age = 30; g.c.money = 400_000; g.s.pending = nil
         g.startTrial("burglary", [4, 8], "You were arrested.")
         let p = try XCTUnwrap(g.s.pending)
-        XCTAssertEqual(p.kind, "trial"); XCTAssertEqual(p.choices.count, 3)
+        XCTAssertEqual(p.kind, "trial"); XCTAssertEqual(p.choices.count, 4); XCTAssertTrue(p.text.contains("a felony"))
         let fees = try XCTUnwrap(p.fees); XCTAssertEqual(fees[0], 0); XCTAssertTrue(fees[1] < fees[2])
+        let yr = try XCTUnwrap(p.years)
         // The better the lawyer, the lighter the outcome on average.
         func avgYears(_ i: Int) -> Double {
             var total = 0
-            for _ in 0..<400 { g.c.prison = nil; g.c.money = 400_000; g.c.job = nil; g.resolveTrial(p, i); total += g.c.prison?.total ?? 0 }
+            for _ in 0..<400 { g.c.prison = nil; g.c.money = 400_000; g.c.job = nil; g.c.record = 1; g.resolveTrial(p, i); if let t = g.c.prison?.total { XCTAssertGreaterThanOrEqual(t, yr[0]); total += t } }
             return Double(total) / 400
         }
-        let a = avgYears(0), b = avgYears(1), c2 = avgYears(2)
+        let a = avgYears(1), b = avgYears(2), c2 = avgYears(3)
         XCTAssertGreaterThan(a, b); XCTAssertGreaterThan(b, c2)
         g.c.money = 100; g.c.prison = nil
-        g.resolveTrial(p, 2)
+        g.resolveTrial(p, 3)
         XCTAssertGreaterThanOrEqual(g.c.money, 0, "can't be charged for a lawyer you can't afford")
+        // Teens go to court too; murder at 16 is tried as an adult.
+        g.c.prison = nil; g.c.age = 15; g.startTrial("burglary", [1, 4], "x"); XCTAssertEqual(g.s.pending?.juv, true)
+        g.c.age = 16; g.startTrial("murder", [15, 40], "x"); XCTAssertEqual(g.s.pending?.juv, false)
     }
 
     func testPerformanceDrivesPromotionFiringAndDiscipline() throws {
