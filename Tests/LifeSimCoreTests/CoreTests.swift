@@ -1107,4 +1107,41 @@ final class CoreTests: XCTestCase {
         }
         XCTAssertTrue(found)
     }
+
+    func testSocialMedia() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States"); g.s.pending = nil
+        g.c.age = 10; XCTAssertFalse(g.socJoin("instagram").ok)
+        g.c.age = 20; g.c.money = 1_000_000
+        XCTAssertTrue(g.socJoin("instagram").ok); XCTAssertNotNil(g.socAcc("instagram")); XCTAssertFalse(g.socJoin("instagram").ok)
+        XCTAssertEqual(Game.platforms["twitter"]?.name, "Twitter")
+        // the post prompt offers a dropdown of post types, including the meme; no pet means no pet photo
+        let ask = g.socPostAsk("instagram").ask
+        XCTAssertNotNil(ask); XCTAssertTrue(ask!.options.contains("A TrueLife meme")); XCTAssertFalse(ask!.options.contains("A pet photo"))
+        XCTAssertTrue(g.socJoin("tiktok").ok); XCTAssertTrue(g.postOptions("tiktok").contains("trend"))
+        XCTAssertFalse(g.socPost("instagram", "thread").ok)
+        let f0 = g.socAcc("instagram")!.f
+        XCTAssertTrue(g.socPost("instagram", "meme").ok); XCTAssertEqual(g.socAcc("instagram")!.posts, 1)
+        XCTAssertNotEqual(g.socAcc("instagram")!.f, f0)
+        // bought followers are fake and cost money
+        let m = g.c.money
+        XCTAssertTrue(g.socBuy("instagram", 1).ok); XCTAssertEqual(g.socAcc("instagram")!.fake, 10000); XCTAssertEqual(g.c.money, m - Pr.px(120))
+        // verification
+        g.c.social.acc?["instagram"]?.f = 500; g.c.social.acc?["instagram"]?.fake = 0; g.c.social.acc?["instagram"]?.vir = 0
+        XCTAssertNotNil(g.verifyStop("instagram"))
+        g.c.social.acc?["instagram"]?.f = 50000; g.c.social.acc?["instagram"]?.vir = 1
+        XCTAssertNil(g.verifyStop("instagram"))
+        let pReal = g.verifyOdds("instagram"); g.c.social.acc?["instagram"]?.fake = 200000
+        XCTAssertLessThan(g.verifyOdds("instagram"), pReal); g.c.social.acc?["instagram"]?.fake = 0
+        _ = g.socVerify("instagram"); XCTAssertFalse(g.socVerify("instagram").ok) // one request a year (or already verified)
+        // sponsorships: two pitches a year, tiny accounts can't pitch
+        g.c.social.acc?["instagram"]?.f = 200000
+        _ = g.socSponsor("instagram"); _ = g.socSponsor("instagram"); XCTAssertFalse(g.socSponsor("instagram").ok)
+        g.c.social.acc?["tiktok"]?.f = 100; XCTAssertNotNil(g.sponsorStop("tiktok"))
+        // yearly growth: posting a lot grows followers, not posting loses them; resets the yearly counters
+        g.c.social.acc?["instagram"]?.yp = 10; let fy = g.socAcc("instagram")!.f
+        g.ySocial(); XCTAssertGreaterThan(g.socAcc("instagram")!.f, fy); XCTAssertEqual(g.socAcc("instagram")!.yp, 0); XCTAssertEqual(g.socAcc("instagram")!.sp, 0)
+        let fy2 = g.socAcc("instagram")!.f; g.ySocial(); XCTAssertLessThan(g.socAcc("instagram")!.f, fy2)
+        g.c.social.acc?["instagram"]?.yp = 3; XCTAssertGreaterThan(g.socialIncome(), 0)
+    }
 }

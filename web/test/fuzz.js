@@ -29,7 +29,7 @@ function randomAction(){const c=C(),a=c.age;
   ()=>lifestyleAct(fp(["diet","exercise","sleep","drink","smoke"]),fp(["junk","normal","healthy","none","light","regular","intense","short","social","heavy","yes","no"])),
   ()=>moneyAct(fp([rentHome,buyHome,sellHome,moveHome,buyCar,sellCar,invest,withdraw,moveCity,repairCar,sellItem,payLoan]),fp([...Object.keys(HOMES),...Object.keys(CARS),"0","1000","10000","all",...CITIES]),fr()<.5),
   ()=>{const sid=fp(Object.keys(STORES));const L=stock(sid);return L.length?moneyAct(buyListing,sid,fp(L).id,fp(["cash","mortgage"])):R("",false)},
-  ()=>trainFight(),()=>fightMatch(fp([0,1,2,5])),()=>socialAct(fp(["post","live","promo","collab","x"])),()=>fastTrack(fp(["bachelor","master"]),fp(MAJORS)),()=>applyJob(fp(JOBS.filter(j=>j.sector==="special")).id),
+  ()=>trainFight(),()=>fightMatch(fp([0,1,2,5])),()=>socJoin(fp(PLAT_ORDER.concat(["x"]))),()=>socPost(fp(PLAT_ORDER),fp(Object.keys(POSTS).concat(["x"])),fp([false,true])),()=>socBuy(fp(PLAT_ORDER),fp([0,1,2,3,9])),()=>socVerify(fp(PLAT_ORDER)),()=>{const r=socSponsor(fp(PLAT_ORDER));if(r.ask)socDeal(r.ask.ctx,fp([true,false]))},()=>fastTrack(fp(["bachelor","master"]),fp(MAJORS)),()=>applyJob(fp(JOBS.filter(j=>j.sector==="special")).id),
   ()=>doGig(fp(GIGS).id),()=>recruit(),()=>moneyAct(renovate,fp(["home","0","1"])),()=>moneyAct(sellProp,fp(["0","1"])),()=>moneyAct(useGarage,fp(["0","1"])),()=>moneyAct(sellGarage,fp(["0"])),
   ()=>{const j=fp(milJobs());return applyJob(j.id)},()=>{const j=fp(listings(true));return j?applyJob(j.id):R("",false)},
   ()=>crimeAct(fp(CRIMES).id),

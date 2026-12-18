@@ -127,10 +127,20 @@ function specialScreen(){const L=careersIn("special");
  return{title:"Special Careers",html:L.map(j=>li({a:"go",x:"spec|"+j.id,nav:true,icon:"star",title:SPEC_NAME[j.id]||j.titles[0],sub:"Top: "+j.titles[j.titles.length-1],end:moneyShort(j.salary)+"+"})).join("")}}
 function specScreen(id){const j=JOBS.find(x=>x.id===id);if(!j)return{title:"Career",html:""};
  return{title:SPEC_NAME[id]||j.titles[0],html:card("The ladder",j.titles.map((t,i)=>il(t,i===0?moneyShort(j.salary)+"/yr":"×"+(j.mult||1.3).toFixed(1)+" per step")).join(""))+`<button class="prim" style="margin:0 16px;width:calc(100% - 32px)" data-a="apply" data-x="${id}">Try to break in</button>`}}
-function socialScreen(){const c=C(),s=c.social;
- return{title:"Social Media",html:card(null,`<div class="big">${fmtK(s.followers)} followers</div>`+il("Posts",String(s.posts))+il("Sponsorship income",socialIncome()?money(socialIncome())+"/yr":"Needs 5K followers","var(--green)") )
-  +li({a:"soc",x:"post",icon:"chat",title:"Post Something",sub:"Free",tag:energyTag(5)})+li({a:"soc",x:"live",icon:"film",title:"Go Live",sub:"Bigger gains, bigger risks",tag:energyTag(10)})
-  +li({a:"soc",x:"promo",icon:"coin",title:"Buy a Promotion",sub:`${money(px(500))} · quick follower boost`})+li({a:"soc",x:"collab",icon:"star",title:"Collab With a Creator",sub:"Needs 1K followers",tag:energyTag(10),off:s.followers<1000})}}
+function socialScreen(){const c=C(),s=soc(),mine=PLAT_ORDER.filter(k=>s.acc[k]),rest=PLAT_ORDER.filter(k=>!s.acc[k]),inc=socialIncome(),stop=socialStop();
+ let h=card(null,`<div class="big">${fmtK(socTotal())} followers</div>`+il("Handle",s.handle||"Not signed up yet")+il("Posts",String(s.posts||0))+il("Creator payouts",inc?money(inc)+"/yr":"Needs 10K followers","var(--green)"));
+ if(mine.length)h+=sec("Your accounts")+mine.map(k=>{const P=PLATFORMS[k],a=s.acc[k];return li({a:"go",x:"socacct|"+k,nav:true,icon:P.icon,title:P.name,t2:a.ver?"✓ Verified":"",sub:`${fmtK(accTotal(a))} followers · ${a.posts} posts`})}).join("");
+ if(rest.length)h+=sec("Sign up")+rest.map(k=>li({a:"socjoin",x:k,icon:PLATFORMS[k].icon,title:PLATFORMS[k].name,sub:stop||"Make an account",off:!!stop})).join("");
+ return{title:"Social Media",html:h}}
+function socAcctScreen(pid){const P=PLATFORMS[pid],a=socAcc(pid);if(!P||!a)return{title:"Social Media",html:card(null,`<div class="muted">You don't have this account anymore.</div>`)};
+ const c=C(),vs=verifyStop(pid),ss=sponsorStop(pid),stop=socialStop();
+ let h=card(null,`<div class="big">${fmtK(accTotal(a))} followers</div>`+il("Handle",soc().handle)+il("Posts",String(a.posts))+il("Verified",a.ver?"Yes ✓":"No",a.ver?"var(--green)":null)+(a.fake?il("Bought followers",fmtK(a.fake),"var(--coral)"):"")+(a.vir?il("Viral posts",String(a.vir)):""));
+ h+=sec("Post")+li({a:"socpostask",x:pid,icon:"pencil",title:"Post",sub:stop||"Pick what to post",off:!!stop})
+  +(P.live?li({a:"soclive",x:pid,icon:"film",title:"Go Live",sub:stop||"Bigger gains, bigger risks",off:!!stop}):"");
+ h+=sec("Grow")+li({a:"socbuyask",x:pid,icon:"coin",title:"Buy Followers",sub:stop||(c.age<18?"You need to be 18":"Fake, but they look real"),off:!!stop||c.age<18})
+  +li({a:"socver",x:pid,icon:"shield",title:"Request Verification",sub:a.ver?"Already verified":stop||vs||verifyWord(verifyOdds(pid)),off:!!(a.ver||stop||vs)})
+  +li({a:"socspon",x:pid,icon:"wallet",title:"Request a Sponsorship",sub:stop||ss||`${2-a.sp} pitch${2-a.sp===1?"":"es"} left this year`,off:!!(stop||ss)});
+ return{title:P.name,html:h}}
 function fastScreen(){let h=card(null,`<div class="big">Fast-Track Degree</div><div class="muted">Become an overnight expert in the field of your dreams. Not valid for medicine or law, but accepted almost everywhere else.</div>`);
  for(const[k,F]of Object.entries(FAST))h+=card(`${F.name} · ${money(F.cost)}`,`<div class="chips">${MAJORS.map(m=>`<button class="chip" data-a="fast" data-x="${k}|${esc(m)}">${esc(m)}</button>`).join("")}</div>`);
  return{title:"Fast-Track",html:h}}
@@ -173,12 +183,15 @@ function loansScreen(){const c=C(),sc=creditScore(),L=loanList();
  return{title:"Loans",html:h}}
 Object.assign(SCREENS,{loans:loansScreen});
 Object.assign(SCREENS,{property:propertyScreen,propinfo:propinfoScreen,amenities:amenitiesScreen,giftprop:giftpropScreen});
-Object.assign(SCREENS,{fleetcars:fleetCarsScreen,dock:dockScreen,hangar:hangarScreen,pcar:pcarScreen,relocate:relocateScreen,fight:fightScreen,special:specialScreen,spec:specScreen,social:socialScreen,fast:fastScreen,shopping:shoppingScreen,store:storeScreen,listing:listingScreen,properties:propertiesScreen,buycar:buycarScreen,garage:garageScreen,assets:assetsScreen,fields:fieldsScreen,jobs:jobsScreen,ptjobs:ptjobsScreen,recruiter:recruiterScreen,military:militaryScreen,gigs:gigsScreen});
+Object.assign(SCREENS,{fleetcars:fleetCarsScreen,dock:dockScreen,hangar:hangarScreen,pcar:pcarScreen,relocate:relocateScreen,fight:fightScreen,special:specialScreen,spec:specScreen,social:socialScreen,socacct:socAcctScreen,fast:fastScreen,shopping:shoppingScreen,store:storeScreen,listing:listingScreen,properties:propertiesScreen,buycar:buycarScreen,garage:garageScreen,assets:assetsScreen,fields:fieldsScreen,jobs:jobsScreen,ptjobs:ptjobsScreen,recruiter:recruiterScreen,military:militaryScreen,gigs:gigsScreen});
 Object.assign(H,{
  shop:x=>{const[s,l]=x.split("|");ui.buy=purchaseInfo(s,l);renderMain()},closebuy:()=>{ui.buy=null;renderMain()},
  buyl:x=>{const[s,l,m]=x.split("|");ui.buy=null;out(moneyAct(buyListing,s,l,m))},
  renov:x=>out(moneyAct(renovate,x)),sellprop:x=>out(moneyAct(sellProp,x)),usepcar:x=>{const c=C(),i=+x,k=c.cars[i];if(k){c.cars[i]=c.car;c.car=k;out(R("Now driving your "+carInfo(k).name.toLowerCase()+"."))}if(top()&&top().id==="pcar")ui.stack.pop();renderMain()},sellpcar:x=>{const c=C(),i=+x,k=c.cars[i];if(k){const v=k.value-(k.loan||0);c.money+=v;c.cars.splice(i,1);out(R("You sold your "+carInfo(k).name.toLowerCase()+" for "+money(v)+"."))}if(top()&&top().id==="pcar")ui.stack.pop();renderMain()},usegar:x=>out(moneyAct(useGarage,x)),sellgar:x=>{out(moneyAct(sellGarage,x));if(top()&&top().id==="garage")ui.stack.pop();renderMain()},
- gig:x=>out(doGig(x)),recruit:()=>out(recruit()),emig:x=>out(emigrate(x)),trainf:()=>out(trainFight()),fightm:x=>out(fightMatch(+x)),soc:x=>out(socialAct(x)),fast:x=>{const[k,m]=split(x);out(fastTrack(k,m))}});
+ gig:x=>out(doGig(x)),recruit:()=>out(recruit()),emig:x=>out(emigrate(x)),trainf:()=>out(trainFight()),fightm:x=>out(fightMatch(+x)),socjoin:x=>out(socJoin(x)),socpostask:x=>out(socPostAsk(x)),soclive:x=>out(socPost(x,null,true)),socbuyask:x=>out(socBuyAsk(x)),socver:x=>out(socVerify(x)),socspon:x=>out(socSponsor(x)),
+ socpost:()=>{const b=ui.buy;if(!b||!b.ctx)return;const e=$("sptype"),k=e?e.value:null;ui.buy=null;out(socPost(b.ctx.pid,k))},
+ socbuy:()=>{const b=ui.buy;if(!b||!b.ctx)return;const e=$("sppack"),i=e?e.value:0;ui.buy=null;out(socBuy(b.ctx.pid,i))},
+ socdeal:x=>{const b=ui.buy;if(!b||!b.ctx)return;ui.buy=null;out(socDeal(b.ctx,x==="yes"))},fast:x=>{const[k,m]=split(x);out(fastTrack(k,m))}});
 // ----- Dev console drawer -----
 const dev={open:false,safe:true};
 function renderDev(){let el=document.getElementById("dev");const app=$("app");

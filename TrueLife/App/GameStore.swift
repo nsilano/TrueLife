@@ -97,6 +97,7 @@ final class GameStore {
     func confirmPerson(_ mode: String, _ value: Int) {
         guard let b = buy else { return }
         buy = nil
+        if b.sid == "social" { run { game.socDo(b, mode, value) }; return }
         run { game.personDo(b, mode, value) }
     }
     func confirmBuy(_ mode: String) {

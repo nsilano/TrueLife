@@ -78,7 +78,7 @@ const chips=(items,a,on)=>`<div class="chips">${items.map(([v,l])=>`<button clas
 const ghost=(a,x,t)=>`<button class="ghost" style="align-self:flex-start;padding-left:0" data-a="${a}"${x!=null?` data-x="${esc(x)}"`:""}>${esc(t)}</button>`;
 const sec=t=>`<div class="sec">${esc(t)}</div>`;
 // Menu row. nav rows open another screen (›); action rows do something right away (•••).
-const LOCKED=new Set(["fight","special","investments","social","fast","anything"]);
+const LOCKED=new Set(["fight","special","investments","fast","anything"]);
 function li(o){if(o.a==="go"&&LOCKED.has(String(o.x||"").split("|")[0]))o={...o,a:"noop",off:true,nav:false,end:"🔒",sub:"Locked · coming soon",warn:false,bar:null};
  return`<button class="li" data-a="${o.a}" data-x="${esc(o.x??"")}"${o.off?" disabled":""}><span class="ic ${o.tint||""}${icoHtml(o).cls}">${icoHtml(o).html}</span><span class="tx"><b>${esc(o.title)}${o.t2?` <span class="t2">${esc(o.t2)}</span>`:""}</b>${o.sub?`<span class="${o.warn?"w":""}">${esc(o.sub)}</span>`:""}${o.bar!=null?`<span class="mb"><i style="width:${o.bar}%;background:${barColor(o.bar)}"></i></span>`:""}</span>${o.tag?`<span class="tag">${esc(o.tag)}</span>`:""}<span class="end${o.nav?"":" dots"}">${esc(o.end??(o.nav?"›":"•••"))}</span></button>`}
 const confirmBox=(key,q,yes)=>ui.confirm===key?`<div class="confirm"><b>${esc(q)}</b><div><button data-a="cancel">Cancel</button><button class="d" data-a="yes" data-x="${key}">${esc(yes)}</button></div></div>`:"";
@@ -322,7 +322,7 @@ function licensesScreen(){const c=C();
 const SCREEN_ITEMS=[
  {key:"s:licenses",t:"Licenses",s:"Manage your licenses",icon:"id",min:16,go:"licenses"},
  {key:"s:lifestyle",t:"Lifestyle",s:"Diet, exercise, sleep and habits",icon:"leaf",min:12,go:"lifestyle"},
- {key:"s:social",t:"Social Media",s:"Build your following",icon:"chat",min:10,go:"social"},
+ {key:"s:social",t:"Social Media",s:"Build your following",icon:"chat",min:13,go:"social"},
  {key:"s:crime",t:"Crime",s:"Commit a crime",icon:"mask2",min:10,go:"crime"},
  {key:"s:loans",t:"Loans",s:"Borrow money and build credit",icon:"wallet",min:18,go:"loans"},
  {key:"s:relocate",t:"Relocate",s:"Move to another city",icon:"home",min:18,pop:"reloopen"},

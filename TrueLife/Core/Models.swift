@@ -210,7 +210,19 @@ public struct Addictions: Codable, Equatable {
 }
 
 public struct FightRecord: Codable, Equatable { public var w = 0, l = 0, rank = 0, skill = 0, earn = 0 }
-public struct SocialStats: Codable, Equatable { public var followers = 0, posts = 0, yp = 0 }
+public struct SocialStats: Codable, Equatable {
+    public var followers = 0, posts = 0, yp = 0
+    /// One account per platform key (instagram, tiktok, twitter, youtube, facebook, snapchat).
+    public var acc: [String: SocialAccount]? = nil
+    public var handle: String? = nil
+}
+/// f: real followers, fake: bought ones, yp: posts this year, ver: verified, vreq: age of the last verification request, sp: sponsor pitches this year, vir: viral posts.
+public struct SocialAccount: Codable, Equatable {
+    public var f = 0, fake = 0, posts = 0, yp = 0
+    public var ver = false
+    public var vreq = -1, sp = 0, vir = 0
+    public var total: Int { f + fake }
+}
 
 public struct FinRow: Codable, Equatable { public var name: String; public var amount: Int }
 public struct Finance: Codable, Equatable {

@@ -74,6 +74,6 @@ console.log("politician needs degree:",!q2("sp_politician"));z.skills.sports=50;
 console.log("audition rejection:",(()=>{z.st.charm=10;z.yr.applied=[];const r=applyJob("sp_actor");return r.modal&&r.modal.title==="Rejected"})());
 let ft=fastTrack("bachelor","Business");console.log("fast-track bachelor:",ft.ok&&hasDeg("bachelor"));ft=fastTrack("master","Business");console.log("fast-track master:",ft.ok&&C().ed.degrees.some(d=>d.id==="master"));
 z.st.health=90;z.age=25;z.st.energy=100;const fm=fightMatch(1);console.log("fight resolves:",fm.ok&&(C().fight.w+C().fight.l)===1);
-z.st.energy=100;const sa=socialAct("post");console.log("social post:",sa.ok&&C().social.followers>0);
+z.st.energy=100;socJoin("instagram");const sa=socPost("instagram","meme");console.log("social post:",sa.ok&&C().social.followers>0);
 `;
 vm.runInNewContext(src+"\n"+t,{__jobs:jobs,console,Math,JSON});

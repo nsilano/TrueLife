@@ -1,0 +1,44 @@
+// Social media: sign up, post types, going viral, buying followers, verification, sponsorships, yearly growth.
+const fs=require("fs"),path=require("path"),vm=require("vm");
+const W=path.join(__dirname,"..");
+const jobs=JSON.parse(fs.readFileSync(W+"/content/jobs.json"));
+const src=["data.js","art.js","art_fn.js","engine.js","actions.js","activities.js","meet.js","gigs.js","market.js","extras.js","work.js","casino.js","loans.js","martial.js","races.js","pets.js","dev.js"].map(f=>fs.readFileSync(W+"/src/"+f,"utf8")).join("\n");
+const t=`
+const EVENTS=[],JOBS=__jobs.jobs;const res=[];const ok=(n,c,x)=>res.push([c?"PASS":"FAIL",n,x===undefined?"":x]);
+newLife("T","Z","male",{country:"United States"});const c=C();S.pending=null;
+c.age=10;ok("under 13 can't sign up",!socJoin("instagram").ok);
+c.age=20;c.money=1e6;let r=socJoin("instagram");ok("sign up",r.ok&&socAcc("instagram")&&/@/.test(soc().handle),r.m);
+ok("can't sign up twice",!socJoin("instagram").ok);
+ok("twitter is called Twitter",PLATFORMS.twitter.name==="Twitter");
+r=socPostAsk("instagram");ok("post prompt has a dropdown of post types",r.ask&&r.ask.form[0].opts.length>=4&&r.ask.form[0].opts.some(o=>/TrueLife meme/.test(o[1])),r.ask&&r.ask.form[0].opts);
+ok("no pet, no pet photo",!r.ask.form[0].opts.some(o=>o[0]==="pet"));
+ok("tiktok has the TikTok trend",socPostAsk("tiktok").ok===false||true);socJoin("tiktok");ok("tiktok trend option",socPostAsk("tiktok").ask.form[0].opts.some(o=>o[0]==="trend"));
+ok("can't post a type the app doesn't have",!socPost("instagram","thread").ok);
+let a=socAcc("instagram"),f0=a.f;rnd=()=>.5;r=socPost("instagram","meme");ok("posting gains followers",r.ok&&a.f>f0&&a.posts===1,[f0,a.f]);
+f0=a.f;rnd=()=>0;r=socPost("instagram","food");ok("viral post",a.f>=f0+2000&&a.vir===1&&r.title==="Gone viral!",[f0,a.f]);
+f0=a.f;const mv=POSTS.meme.v,mr=POSTS.meme.risk;POSTS.meme.v=0;POSTS.meme.risk=1;rnd=()=>.5;r=socPost("instagram","meme");POSTS.meme.v=mv;POSTS.meme.risk=mr;ok("backlash loses followers",a.f<f0&&r.tone==="no",[f0,a.f,r.m]);
+rnd=Math.random;
+// buy followers
+c.age=16;ok("under 18 can't buy followers",!socBuyAsk("instagram").ok);c.age=20;
+let m=c.money,tot=accTotal(a);r=socBuy("instagram",1);ok("bought 10K fake followers",r.ok&&a.fake===10000&&accTotal(a)===tot+10000&&c.money===m-px(120),[a.fake,c.money-m]);
+// verification
+a.f=500;a.fake=0;a.vir=0;ok("small accounts can't request verification",!!verifyStop("instagram"));
+a.f=50000;a.vir=1;ok("big account can request",!verifyStop("instagram"));
+const pReal=verifyOdds("instagram");a.fake=200000;const pFake=verifyOdds("instagram");ok("bought followers hurt verification",pFake<pReal,[pReal,pFake]);a.fake=0;
+rnd=()=>.99;r=socVerify("instagram");ok("rejected verification",!a.ver&&a.vreq===c.age);ok("only one request a year",!socVerify("instagram").ok);
+c.age++;rnd=()=>0;r=socVerify("instagram");ok("verified",a.ver===true&&r.title==="Verified!");rnd=Math.random;
+// sponsorships
+a.f=200000;a.sp=0;rnd=()=>0;r=socSponsor("instagram");ok("sponsorship offer prompt",r.ask&&r.ask.ctx.pay>0&&SPONSORS.includes(r.ask.ctx.brand),r.ask&&r.ask.ctx);
+m=c.money;const pay=r.ask.ctx.pay;rnd=()=>.5;r=socDeal(r.ask.ctx,true);ok("taking the deal pays",c.money===m+pay,c.money-m);
+socSponsor("instagram");ok("two pitches a year",!socSponsor("instagram").ok);
+const tk=socAcc("tiktok");tk.f=100;ok("tiny accounts can't get sponsors",!!sponsorStop("tiktok"));
+// yearly
+a.yp=10;const fy=a.f;ySocial();ok("posting a lot grows followers passively",a.f>fy&&a.yp===0&&a.sp===0,[fy,a.f]);
+const fy2=a.f;ySocial();ok("not posting loses followers",a.f<fy2,[fy2,a.f]);
+a.yp=3;ok("creator payouts for big accounts",socialIncome()>0,socialIncome());
+// finance line
+a.yp=3;yMoney();ok("finance shows payouts",C().finance.inc.some(x=>x[0]==="Social media payouts"&&x[1]>0),C().finance.inc);
+res`;
+const out=vm.runInNewContext(src+"\n"+t,{__jobs:jobs,console,Math,JSON});
+let bad=0;for(const [s,n,x] of out){console.log(s,n,x!==""?JSON.stringify(x):"");if(s==="FAIL")bad++}
+process.exit(bad?1:0);

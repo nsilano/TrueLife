@@ -2,7 +2,21 @@
 
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
-## [Unreleased] – Pets: six places to get one, listings, and a Pets section in Relationships (web + Swift)
+## [Unreleased] – Social media: six apps, post types, verification, sponsorships (web + Swift)
+
+### Added (social media: platforms, post types, verification, sponsorships)
+- **Social Media is unlocked** (from age 13). Sign up for any of six apps: Instagram, TikTok, Twitter, YouTube, Facebook and Snapchat (real names as temporary placeholders, see `CLAUDE.md`). You get one handle for all of them, and people you know follow you when you join.
+- **Posting.** Each account has a Post button that opens a prompt with a dropdown of post types for that app: a TrueLife meme, a selfie, a family photo, a food photo, a pet photo, a vacation photo, an outfit of the day, a workout video, a TikTok trend, a dance video, a prank, a lip sync, a hot take, a long thread, a rant, a vlog, a gaming video, a product review or a tutorial. Pet photos need a pet and family photos need family. Followers gained depend on the app, the post type and your charm, looks, smarts or fitness. Each post can go viral (thousands of followers at once) or cause a backlash (you lose some). Each extra post in the same year earns a little less. Instagram, TikTok, YouTube and Facebook also have Go Live, with bigger gains and bigger risks.
+- **Passive followers.** Every year each account grows on its own, faster the more you posted that year. Accounts you ignore lose about 6% of their followers.
+- **Buy Followers** (18+): 1K to 1M followers for $15 to $9,000. They're fake: they pad the count but hurt verification and sponsorship odds, and each year there's a chance the app purges a big chunk of them.
+- **Request Verification**, once a year per app, from 10K followers or after a viral post (or with 250K followers across all apps). The odds grow with real followers and viral posts and drop with bought followers. The account screen tells you how good your chances look. Getting verified adds a 10% follower bump and better sponsor pay.
+- **Request a Sponsorship**, two pitches a year per app from 5K followers. A brand (all fictional, for example Brightbean Coffee or Snugpaw Pet Treats) offers a payment of about $10 per 1,000 real followers, half again more if you're verified. You take the deal or turn it down. Sometimes followers call you a sellout.
+- **Creator payouts.** Accounts with 10K+ real followers earn yearly payouts (YouTube pays most, Snapchat least), much less in years you didn't post. They show in the yearly money summary as "Social media payouts" (this replaces the old "Sponsorships" line).
+- Replaces the old single-account screen (post, go live, buy a promotion, collab). Old saves move any followers onto Instagram.
+- Web (`PLATFORMS`, `POSTS`, `socJoin`, `socPost`, `socBuy`, `socVerify`, `socSponsor`, `ySocial`, `socialIncome`, Social Media and per-app screens) and Swift port (`Game.platforms`, `SocialAccount`, the same functions, `SocialScreen`, `SocialAccountScreen`, `Route.socAcct`, popups through `socDo`). The Swift port is not compiled or tested yet; that waits for the full Swift pass.
+- Tests: `web/test/social.js` (engine, 28 checks), `web/test/social_shot.js` (screens and prompts on a 375×667 phone, prompts must fit without scrolling), Swift `testSocialMedia`. `web/test/careers.js` and `web/test/fuzz.js` now use the new social functions.
+
+## Pets: six places to get one, listings, and a Pets section in Relationships (web + Swift)
 
 ### Changed (move-out prompt: flat option list and fairer lawsuits)
 - **New layout (concept B).** The move-out prompt is now a flat list: each choice is a row with a radio dot and a one-line note saying what it does ("95% chance to win. Lose and you pay $1,440 in fees and return the deposit."), with one Confirm button at the bottom. Used for all three move-out cases (perfect, a few things broken, wrecked). Prompts never scroll: the whole thing fits on a small phone screen.

@@ -131,41 +131,238 @@ extension Game {
     }
 
     // MARK: Social media
-    public func socialStop() -> String? { c.prison != nil ? "No internet in here." : c.age < 10 ? "You're too young for social media." : nil }
+    // Several platforms, one account each. Post from a dropdown of post types, go live, buy (fake) followers, request verification and sponsorships.
+    // Followers also grow passively each year, faster the more you posted. Mirrors the social media section of web/src/extras.js.
+    struct Platform { let name: String, icon: String, grow: Double, pay: Double, live: Bool, types: [String] }
+    struct PostType { let name: String, v: Double, risk: Double, g: Double, st: String?, need: String?, r: [String] }
+    static let platforms: [String: Platform] = [
+        "instagram": Platform(name: "Instagram", icon: "star", grow: 1, pay: 1, live: true, types: ["meme", "selfie", "family", "food", "pet", "travel", "outfit", "fit"]),
+        "tiktok": Platform(name: "TikTok", icon: "music", grow: 1.4, pay: 0.6, live: true, types: ["trend", "dance", "meme", "prank", "lipsync", "food", "pet", "family"]),
+        "twitter": Platform(name: "Twitter", icon: "chat", grow: 0.8, pay: 0.5, live: false, types: ["meme", "hottake", "thread", "rant", "family", "food", "pet"]),
+        "youtube": Platform(name: "YouTube", icon: "film", grow: 0.7, pay: 1.6, live: true, types: ["vlog", "prank", "gaming", "review", "tutorial", "family", "food"]),
+        "facebook": Platform(name: "Facebook", icon: "globe", grow: 0.5, pay: 0.5, live: true, types: ["family", "meme", "food", "pet", "travel", "rant"]),
+        "snapchat": Platform(name: "Snapchat", icon: "spark", grow: 0.6, pay: 0.4, live: false, types: ["selfie", "meme", "food", "pet", "family"]),
+    ]
+    public static let platOrder = ["instagram", "tiktok", "twitter", "youtube", "facebook", "snapchat"]
+    static let postTypes: [String: PostType] = [
+        "meme": PostType(name: "A TrueLife meme", v: 0.08, risk: 0.03, g: 1, st: nil, need: nil, r: ["You posted a meme about adulting. People tagged their friends in it.", "You posted a meme that was a little too relatable."]),
+        "selfie": PostType(name: "A selfie", v: 0.03, risk: 0.01, g: 0.9, st: "looks", need: nil, r: ["You posted a selfie in perfect lighting.", "You posted a selfie. Forty takes, one winner."]),
+        "family": PostType(name: "A family photo", v: 0.03, risk: 0.005, g: 0.8, st: nil, need: "family", r: ["You posted a photo with your family. Everyone said you look alike.", "You posted an old family photo. The comments were wholesome."]),
+        "food": PostType(name: "A food photo", v: 0.03, risk: 0.005, g: 0.7, st: nil, need: nil, r: ["You posted a photo of your dinner before anyone could eat it.", "You posted a perfectly plated breakfast."]),
+        "pet": PostType(name: "A pet photo", v: 0.07, risk: 0.003, g: 1.1, st: nil, need: "pet", r: ["You posted {pet} doing something adorable.", "You posted {pet} asleep in a ridiculous position."]),
+        "travel": PostType(name: "A vacation photo", v: 0.04, risk: 0.01, g: 1, st: nil, need: nil, r: ["You posted a sunset photo with no caption. Mysterious.", "You posted a beach photo and made everyone jealous."]),
+        "outfit": PostType(name: "An outfit of the day", v: 0.03, risk: 0.01, g: 0.9, st: "looks", need: nil, r: ["You posted your outfit of the day.", "You posted a mirror pic of a new outfit."]),
+        "fit": PostType(name: "A workout video", v: 0.04, risk: 0.01, g: 0.9, st: "fit", need: nil, r: ["You posted a workout video. Very sweaty, very motivational.", "You posted your new personal best."]),
+        "trend": PostType(name: "A TikTok trend", v: 0.1, risk: 0.03, g: 1.2, st: nil, need: nil, r: ["You jumped on the latest trend.", "You did the trend everyone's doing, with your own twist."]),
+        "dance": PostType(name: "A dance video", v: 0.07, risk: 0.02, g: 1.1, st: nil, need: nil, r: ["You posted a dance video. Your moves were questionable but confident.", "You nailed a dance routine on the first take."]),
+        "prank": PostType(name: "A prank video", v: 0.09, risk: 0.08, g: 1.2, st: nil, need: nil, r: ["You pranked a friend on camera.", "You posted a prank that had people screaming in the comments."]),
+        "lipsync": PostType(name: "A lip sync", v: 0.05, risk: 0.01, g: 1, st: nil, need: nil, r: ["You lip synced to a song everyone knows.", "You posted a dramatic lip sync."]),
+        "hottake": PostType(name: "A hot take", v: 0.08, risk: 0.1, g: 1, st: "smarts", need: nil, r: ["You posted a hot take and the replies lit up.", "You posted an opinion nobody asked for. Lots of people answered anyway."]),
+        "thread": PostType(name: "A long thread", v: 0.05, risk: 0.03, g: 0.9, st: "smarts", need: nil, r: ["You posted a long thread that people actually read.", "You wrote a thread explaining something you know a lot about."]),
+        "rant": PostType(name: "A rant", v: 0.05, risk: 0.06, g: 0.8, st: nil, need: nil, r: ["You ranted about bad drivers.", "You posted a rant about prices at the grocery store."]),
+        "vlog": PostType(name: "A day-in-my-life vlog", v: 0.04, risk: 0.01, g: 1, st: nil, need: nil, r: ["You posted a vlog of your whole day.", "You filmed a vlog and edited it all night."]),
+        "gaming": PostType(name: "A gaming video", v: 0.05, risk: 0.02, g: 1, st: nil, need: nil, r: ["You posted a gaming video with loud reactions.", "You posted a clip of your best play."]),
+        "review": PostType(name: "A product review", v: 0.04, risk: 0.02, g: 0.9, st: "smarts", need: nil, r: ["You reviewed a gadget you bought.", "You posted an honest review. The brand did not like it."]),
+        "tutorial": PostType(name: "A tutorial", v: 0.04, risk: 0.005, g: 0.9, st: "smarts", need: nil, r: ["You posted a tutorial that helped a lot of people.", "You posted a step-by-step how-to."]),
+    ]
+    static let livePost = PostType(name: "live stream", v: 0.06, risk: 0.05, g: 1.6, st: nil, need: nil, r: ["You went live and chatted with viewers for two hours.", "You streamed a Q&A and answered every question."])
+    static let followerPacks: [(Int, Int)] = [(1000, 15), (10000, 120), (100000, 1000), (1000000, 9000)]
+    static let sponsors = ["Brightbean Coffee", "Zipwave Energy", "Nestwell Mattresses", "Glowmint Toothpaste", "Pocketpal Phone Cases", "Fernwood Skincare", "Crunchwise Snacks", "Pulseband Fitness", "Tidewater Swimwear", "Snugpaw Pet Treats", "Cloudnest Pillows", "Saltbay Sunglasses", "Hearthbox Meal Kits", "Velvet Lane Candles", "Trailmark Backpacks", "Sparkfizz Soda"]
+    static let familyRels: Set<String> = ["mother", "father", "sibling", "brother", "sister", "spouse", "partner", "fiance", "child", "grandmother", "grandfather", "grandchild", "stepparent", "stepchild"]
+    public static let verifyMin = 10000, sponsorMin = 5000
+
     public static func fmtK(_ n: Int) -> String {
-        n >= 1_000_000 ? String(format: "%.1fM", Double(n) / 1e6) : n >= 1000 ? (n >= 10000 ? String(format: "%.0fK", Double(n) / 1e3) : String(format: "%.1fK", Double(n) / 1e3)) : String(n)
+        func t(_ x: Double, _ p: Int) -> String { var s = String(format: "%.\(p)f", x); if s.hasSuffix(".0") { s.removeLast(2) }; return s }
+        return n >= 1_000_000 ? t(Double(n) / 1e6, 1) + "M" : n >= 1000 ? t(Double(n) / 1e3, n >= 10000 ? 0 : 1) + "K" : String(n)
     }
-    public func socialAct(_ kind: String) -> Result {
+    public func socialStop() -> String? { c.prison != nil ? "No internet in here." : c.age < 13 ? "You have to be 13 to sign up for social media." : nil }
+    /// Makes sure the account table exists; moves an old single follower count onto Instagram.
+    func socEnsure() {
+        if c.social.acc == nil {
+            var d: [String: SocialAccount] = [:]
+            if c.social.followers > 0 { var a = SocialAccount(); a.f = c.social.followers; a.posts = c.social.posts; d["instagram"] = a }
+            c.social.acc = d
+        }
+    }
+    public func socAcc(_ pid: String) -> SocialAccount? { c.social.acc?[pid] }
+    func setAcc(_ pid: String, _ f: (inout SocialAccount) -> Void) { socEnsure(); if var a = c.social.acc?[pid] { f(&a); c.social.acc?[pid] = a; c.social.followers = socTotal() } }
+    public func socTotal() -> Int { (c.social.acc ?? [:]).values.reduce(0) { $0 + $1.total } }
+    public func socHandle() -> String {
+        if let h = c.social.handle { return h }
+        let b0 = (c.first + c.last).lowercased().filter { $0.isLetter || $0.isNumber }, b = b0.isEmpty ? "user" : b0
+        let h = "@" + (ch(0.5) ? b : String(b.prefix(12)) + String(ri(1, 99))); c.social.handle = h; return h
+    }
+    public func socJoin(_ pid: String) -> Result {
+        guard let P = Game.platforms[pid] else { return NO("That app doesn't exist.") }
         if let s = socialStop() { return NO(s) }
-        let tbl: [String: (e: Int, cost: Int, g: (Int, Int), need: Int)] = ["post": (5, 0, (10, 60), 0), "live": (10, 0, (30, 200), 0), "promo": (0, 500, (200, 900), 0), "collab": (10, 0, (100, 800), 1000)]
-        guard let K = tbl[kind] else { return NO("Pick something to do.") }
-        if K.need > 0 && c.social.followers < K.need { return NO("Creators want \(Game.fmtK(K.need)) followers before they'll collab.") }
-        if K.cost > 0 && c.money < K.cost { return NO("That costs \(Fmt.money(K.cost)).") }
-        return act(K.e) {
-            c.money -= K.cost; c.social.yp += 1; c.social.posts += 1
-            let talent = 0.6 + Double(c.st.charm) / 80 + Double(c.looks) / 200
-            var gain = jsRound(Double(ri(K.g.0, K.g.1)) * talent * (1 + Double(c.social.followers).squareRoot() / 80))
-            if ch(0.04) {
-                let v = ri(3, 8); gain *= v; c.social.followers += gain; glow(3); add("mood", 8)
-                return R("Your \(kind == "live" ? "stream" : "post") went viral! You gained \(Game.fmtK(gain)) followers overnight.", title: "Gone viral!", tone: "yes")
+        socEnsure()
+        if socAcc(pid) != nil { return NO("You already have a \(P.name) account.") }
+        var a = SocialAccount(); let fr = min(60, c.people.filter { $0.alive && $0.rel != "pet" }.count * ri(1, 4)); a.f = fr
+        c.social.acc?[pid] = a; c.social.followers = socTotal()
+        return R("You signed up for \(P.name) as \(socHandle()).\(fr > 0 ? " \(fr) people you know followed you right away." : "")")
+    }
+    func postNeedOk(_ k: String) -> Bool {
+        guard let T = Game.postTypes[k], let need = T.need else { return true }
+        if need == "pet" { return c.people.contains { $0.alive && $0.rel == "pet" } }
+        if need == "family" { return c.people.contains { $0.alive && Game.familyRels.contains($0.rel) } }
+        return true
+    }
+    public func postOptions(_ pid: String) -> [String] { (Game.platforms[pid]?.types ?? []).filter { postNeedOk($0) } }
+    func socTalent(_ T: PostType) -> Double {
+        var t = 0.6 + Double(c.st.charm) / 80 + Double(c.looks) / 200
+        if T.st == "looks" { t += Double(c.looks) / 150 } else if T.st == "smarts" { t += Double(c.st.smarts) / 150 } else if T.st == "fit" { t += Double(c.fit) / 150 }
+        return t
+    }
+    public func socPostAsk(_ pid: String) -> Result {
+        guard let P = Game.platforms[pid], let a = socAcc(pid) else { return NO("Sign up first.") }
+        if let s = socialStop() { return NO(s) }
+        let opts = postOptions(pid)
+        var info = PurchaseInfo(sid: "social", lid: pid, icon: P.icon, title: "New Post", cat: P.name, desc: "What do you want to post on \(P.name)?")
+        info.pact = "post"; info.rows = [("Followers", Game.fmtK(a.total)), ("Posts this year", String(a.yp))]
+        info.formLabel = "Pick a post"; info.options = opts.map { Game.postTypes[$0]!.name }; info.ctx = ["types": opts.joined(separator: ",")]
+        info.buttons = [("Post it", "go")]
+        var r = Result(m: ""); r.ask = info; return r
+    }
+    /// One post (or live stream). Gains shrink a little with each post in the same year.
+    public func socPost(_ pid: String, _ k: String?, live: Bool = false) -> Result {
+        guard let P = Game.platforms[pid], socAcc(pid) != nil else { return NO("Sign up first.") }
+        if let s = socialStop() { return NO(s) }
+        let T0: PostType? = live ? Game.livePost : k.flatMap { Game.postTypes[$0] }
+        guard let T = T0, live || P.types.contains(k ?? "") else { return NO("Pick something to post.") }
+        if !live && !postNeedOk(k!) { return NO(T.need == "pet" ? "You don't have a pet to show off." : "You don't have any family to post.") }
+        if live && !P.live { return NO("You can't go live on \(P.name).") }
+        return act(live ? 10 : 5) {
+            var a = socAcc(pid)!; a.posts += 1; a.yp += 1; c.social.posts += 1
+            let fat = 1 / (1 + 0.15 * Double(a.yp - 1))
+            let base = Double(ri(15, 80)) * P.grow * T.g * socTalent(T) * fat * (1 + Double(a.f).squareRoot() / 60)
+            var gain = max(1, jsRound(base))
+            let pet = c.people.first { $0.alive && $0.rel == "pet" }
+            let line = pickS(T.r).replacingOccurrences(of: "{pet}", with: pet?.first ?? "your pet")
+            if ch(T.v * (1 + min(1, Double(a.f) / 1e5) * 0.5)) {
+                gain = jsRound(max(Double(gain * ri(8, 20)), Double(ri(2000, 40000)) * P.grow)); a.f += gain; a.vir += 1
+                c.social.acc?[pid] = a; c.social.followers = socTotal(); glow(3); add("mood", 8)
+                return R("\(line) It went viral! You gained \(Game.fmtK(gain)) \(P.name) followers.", title: "Gone viral!", tone: "yes")
             }
-            if kind != "promo" && ch(0.05) {
-                let lose = jsRound(Double(c.social.followers) * 0.2); c.social.followers = max(0, c.social.followers - lose); add("mood", -8); add("stress", 6)
-                return R("A joke landed badly and the internet piled on. You lost \(Game.fmtK(lose)) followers.", title: "Canceled?", tone: "no")
+            if ch(T.risk) {
+                let lose = jsRound(Double(a.f) * (0.05 + rnd() * 0.2)); a.f = max(0, a.f - lose)
+                c.social.acc?[pid] = a; c.social.followers = socTotal(); add("mood", -8); add("stress", 6)
+                return R("\(line) It didn't land. People piled on in the comments and you lost \(Game.fmtK(lose)) followers.", title: "Backlash", tone: "no")
             }
-            c.social.followers += gain; add("mood", kind == "promo" ? 1 : 3)
-            let L: [String] = kind == "live" ? ["You went live and chatted with fans for two hours.", "You streamed a Q&A and read every comment."] : kind == "collab" ? ["You teamed up with another creator and both of you got a bump."] : kind == "promo" ? ["You paid for a promotion and watched the numbers tick up."] : ["You posted a photo with a very good filter.", "You posted a clip that got a respectable number of likes."]
-            return R(pickS(L) + " (+\(Game.fmtK(gain)) followers)")
+            a.f += gain; c.social.acc?[pid] = a; c.social.followers = socTotal(); add("mood", 2)
+            return R("\(line) (+\(Game.fmtK(gain)) followers)")
         }
     }
+    public func socBuyAsk(_ pid: String) -> Result {
+        guard let P = Game.platforms[pid], socAcc(pid) != nil else { return NO("Sign up first.") }
+        if let s = socialStop() { return NO(s) }
+        if c.age < 18 { return NO("You need a credit card for that. Wait until you're 18.") }
+        var info = PurchaseInfo(sid: "social", lid: pid, icon: "coin", title: "Buy Followers", cat: P.name, desc: "A website promises real, active \(P.name) followers. They're not.")
+        info.pact = "buy"; info.rows = [("Your money", Fmt.money(c.money))]; info.formLabel = "Pick a package"
+        info.options = Game.followerPacks.map { "\(Game.fmtK($0.0)) followers · \(Fmt.money(Pr.px($0.1)))" }
+        info.buttons = [("Buy them", "go")]
+        var r = Result(m: ""); r.ask = info; return r
+    }
+    public func socBuy(_ pid: String, _ i: Int) -> Result {
+        guard let P = Game.platforms[pid], socAcc(pid) != nil, i >= 0, i < Game.followerPacks.count else { return NO("Pick a package.") }
+        let pk = Game.followerPacks[i], cost = Pr.px(pk.1)
+        if c.money < cost { return NO("That costs \(Fmt.money(cost)).") }
+        return act(0) {
+            c.money -= cost; setAcc(pid) { $0.fake += pk.0 }
+            return R("You bought \(Game.fmtK(pk.0)) \(P.name) followers for \(Fmt.money(cost)). Your count looks great. Your comments are suspiciously quiet.")
+        }
+    }
+    func fakeShare(_ a: SocialAccount) -> Double { a.total > 0 ? Double(a.fake) / Double(a.total) : 0 }
+    /// Verification: needs 10K followers or a viral post, once a year. Odds grow with real followers and virality; bought followers hurt.
+    public func verifyOdds(_ pid: String) -> Double {
+        guard let a = socAcc(pid) else { return 0 }
+        let fam = socTotal() >= 250000
+        return max(0.02, min(0.95, 0.05 + log10(Double(max(1, a.f)) / Double(Game.verifyMin)) * 0.25 + Double(a.vir) * 0.08 + (fam ? 0.15 : 0) - fakeShare(a) * 0.6))
+    }
+    public static func verifyWord(_ p: Double) -> String { p >= 0.6 ? "Your chances look good" : p >= 0.3 ? "Your chances are decent" : p >= 0.12 ? "It's a long shot" : "Very unlikely" }
+    public func verifyStop(_ pid: String) -> String? {
+        guard let P = Game.platforms[pid], let a = socAcc(pid) else { return "Sign up first." }
+        if a.ver { return "You're already verified." }
+        if a.vreq == c.age { return "\(P.name) already turned you down this year. Try again next year." }
+        if a.total < Game.verifyMin && a.vir == 0 && socTotal() < 250000 { return "\(P.name) only verifies notable accounts. Get \(Game.fmtK(Game.verifyMin)) followers or go viral first." }
+        return nil
+    }
+    public func socVerify(_ pid: String) -> Result {
+        guard let P = Game.platforms[pid] else { return NO("Sign up first.") }
+        if let s = socialStop() ?? verifyStop(pid) { return NO(s) }
+        let p = verifyOdds(pid)
+        return act(0) {
+            let age = c.age; setAcc(pid) { $0.vreq = age }
+            if ch(p) {
+                var g = 0; setAcc(pid) { g = jsRound(Double($0.f) * 0.1); $0.f += g; $0.ver = true }
+                add("mood", 10); glow(2)
+                return R("\(P.name) verified your account! The check mark brought in \(Game.fmtK(g)) new followers.", title: "Verified!", tone: "yes")
+            }
+            add("mood", -3)
+            return R("\(P.name) reviewed your request and said no\(fakeShare(socAcc(pid)!) > 0.3 ? ". They noticed a lot of your followers aren't real" : ""). You can try again next year.", title: "Not this time", tone: "no")
+        }
+    }
+    /// Sponsorships: up to 2 a year per account, from 5K followers. Pay is about $10 per 1,000 real followers, more when verified.
+    public func sponsorStop(_ pid: String) -> String? {
+        guard let P = Game.platforms[pid], let a = socAcc(pid) else { return "Sign up first." }
+        if a.total < Game.sponsorMin { return "Brands want at least \(Game.fmtK(Game.sponsorMin)) followers." }
+        if a.sp >= 2 { return "You've already pitched two brands on \(P.name) this year." }
+        return nil
+    }
+    func sponsorPay(_ pid: String) -> Int {
+        let P = Game.platforms[pid]!, a = socAcc(pid)!
+        return max(Pr.px(50), Pr.px(jsRound((Double(a.f) + Double(a.fake) * 0.1) * 0.01 * P.pay * (a.ver ? 1.5 : 1) * (0.7 + rnd() * 0.6))))
+    }
+    public func socSponsor(_ pid: String) -> Result {
+        guard let P = Game.platforms[pid] else { return NO("Sign up first.") }
+        if let s = socialStop() ?? sponsorStop(pid) { return NO(s) }
+        setAcc(pid) { $0.sp += 1 }
+        let a = socAcc(pid)!, fs = fakeShare(a)
+        let odds = min(0.9, 0.5 + log10(Double(a.total) / Double(Game.sponsorMin)) * 0.15 + (a.ver ? 0.1 : 0)) - (fs > 0.5 ? 0.35 : 0)
+        if !ch(odds) { return R(pickS(["You pitched a few brands on \(P.name). None of them wrote back.", "A brand looked at your \(P.name) and passed\(fs > 0.5 ? ". Their analytics team said your followers don't engage" : "")."])) }
+        let brand = pickS(Game.sponsors), pay = sponsorPay(pid)
+        var info = PurchaseInfo(sid: "social", lid: pid, icon: "coin", title: "Sponsorship Offer", cat: P.name, desc: "\(brand) wants you to post about them on \(P.name).")
+        info.pact = "deal"; info.noClose = true; info.rows = [("Brand", brand), ("Payment", Fmt.money(pay))]
+        info.ctx = ["brand": brand, "pay": String(pay)]; info.buttons = [("Take the deal", "yes"), ("Turn it down", "no")]
+        var r = Result(m: ""); r.ask = info; return r
+    }
+    public func socDeal(_ pid: String, brand: String, pay: Int, yes: Bool) -> Result {
+        guard socAcc(pid) != nil else { return NO("") }
+        if !yes { return R("You turned down \(brand).") }
+        return act(0) {
+            c.money += pay; setAcc(pid) { $0.posts += 1; $0.yp += 1 }
+            if ch(0.08) { var l = 0; setAcc(pid) { l = jsRound(Double($0.f) * 0.03); $0.f -= l }; return R("You posted an ad for \(brand) and got paid \(Fmt.money(pay)). Some followers called you a sellout and \(Game.fmtK(l)) unfollowed.") }
+            add("mood", 3); return R("You posted an ad for \(brand) and got paid \(Fmt.money(pay)).")
+        }
+    }
+    /// Runs a confirmed social media prompt (post / buy / deal) from the popup.
+    public func socDo(_ info: PurchaseInfo, _ mode: String, _ value: Int) -> Result {
+        switch info.pact {
+        case "post": let t = (info.ctx["types"] ?? "").split(separator: ",").map(String.init); return socPost(info.lid, value >= 0 && value < t.count ? t[value] : nil)
+        case "buy": return socBuy(info.lid, value)
+        case "deal": return socDeal(info.lid, brand: info.ctx["brand"] ?? "", pay: Int(info.ctx["pay"] ?? "") ?? 0, yes: mode == "yes")
+        default: return NO("")
+        }
+    }
+    /// Yearly: followers grow with how much you posted (or drift away), platforms sometimes purge fake followers.
     func ySocial() {
-        let sc = c.social
-        if sc.followers > 0 {
-            let inc = jsRound(Double(socialIncome()) * (sc.yp > 0 ? 1 : 0.3))
-            if inc > 0 { write("Your \(Game.fmtK(sc.followers)) followers brought in \(Fmt.money(inc)) in sponsorships.") }
-            if sc.yp == 0 && c.age >= 10 { c.social.followers = jsRound(Double(sc.followers) * 0.9) }
+        socEnsure()
+        var lines: [String] = [], gainT = 0
+        for pid in Game.platOrder {
+            guard var a = c.social.acc?[pid], let P = Game.platforms[pid] else { continue }
+            let d = a.yp > 0 ? jsRound(Double(a.f) * min(0.25, 0.03 * Double(a.yp)) + Double(a.yp * ri(5, 30)) * P.grow + (a.ver ? Double(a.f) * 0.03 : 0)) : -jsRound(Double(a.f) * 0.06)
+            a.f = max(0, a.f + d); gainT += d
+            if a.fake > 0 && ch(0.15) { let p = jsRound(Double(a.fake) * (0.3 + rnd() * 0.5)); a.fake -= p; lines.append("\(P.name) purged fake accounts and you lost \(Game.fmtK(p)) followers.") }
+            a.yp = 0; a.sp = 0; c.social.acc?[pid] = a
         }
-        c.social.yp = 0
+        c.social.followers = socTotal(); c.social.yp = 0
+        if !(c.social.acc ?? [:]).isEmpty && (gainT != 0 || !lines.isEmpty) {
+            write((gainT >= 0 ? "Your social media grew by \(Game.fmtK(gainT)) followers" : "You barely posted and lost \(Game.fmtK(-gainT)) followers") + " this year." + (lines.isEmpty ? "" : " " + lines.joined(separator: " ")))
+        }
     }
-    func socialIncome() -> Int { c.social.followers >= 5000 ? jsRound(min(Double(c.social.followers) * 0.015, 400000)) : 0 }
+    /// Creator payouts from the platforms: needs 10K real followers on an account; much smaller if you didn't post that year.
+    public func socialIncome() -> Int {
+        var t = 0.0
+        for (pid, a) in c.social.acc ?? [:] { guard let P = Game.platforms[pid], a.f >= 10000 else { continue }; t += Double(min(a.f, 2_000_000)) * 0.03 * P.pay * (a.yp > 0 ? 1 : 0.25) }
+        return Pr.px(jsRound(t))
+    }
 }

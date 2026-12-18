@@ -489,7 +489,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  if(statePension()>0)inc.push([a>=65?"Senior benefits":"State pension",statePension()]);
  else if(a>=18&&CI().un>0&&!c.job&&!c.retired&&!inCollege()&&!c.prison&&homeInfo().kind!=="parents"&&a<CI().pen[0])inc.push(["Unemployment assistance",CI().un]);
  const sp=ppl("spouse")[0];if(sp&&sp.age>=18&&sp.income)inc.push([sp.first+"'s income",tr(sp.income*.4)]);
- if(socialIncome()>0)inc.push(["Sponsorships",Math.round(socialIncome()*(c.social.yp?1:.3))]);
+ if(socialIncome()>0)inc.push(["Social media payouts",socialIncome()]);
  for(const k of ["art","music","writing"])if(a>=14&&c.skills[k]>=70){const v=ri(0,tr(c.skills[k]*60));if(v>0)inc.push([HOBBIES[k].name+" on the side",v])}
  if(a>=6&&a<18&&parents().length&&!c.prison){const best=Math.max(...parents().map(p=>p.close));
   const al=Math.round(a*(c.wealth==="rich"?ri(40,160):c.wealth==="middle"?ri(8,35):ri(0,8)));if(best>=45&&al>0)inc.push(["Allowance from your parents",al])}

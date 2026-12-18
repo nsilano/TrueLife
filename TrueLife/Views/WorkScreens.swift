@@ -175,13 +175,48 @@ struct SocialScreen: View {
     @Environment(GameStore.self) private var store
     var body: some View {
         let _ = store.rev
-        let g = store.game, s = store.c.social
+        let g = store.game, s = store.c.social, accs = s.acc ?? [:], inc = g.socialIncome(), stop = g.socialStop()
+        let mine = Game.platOrder.filter { accs[$0] != nil }, rest = Game.platOrder.filter { accs[$0] == nil }
         Page(title: "Social Media") {
-            Note("\(Game.fmtK(s.followers)) followers · \(s.posts) posts · Sponsorships: \(g.socialIncome() > 0 ? Fmt.money(g.socialIncome()) + "/yr" : "need 5K followers"). Post regularly or your audience drifts away.")
-            Row(icon: "chat", title: "Post Something", sub: "Free", tag: energyTag(5)) { store.run { store.game.socialAct("post") } }
-            Row(icon: "film", title: "Go Live", sub: "Bigger gains, bigger risks", tag: energyTag(10)) { store.run { store.game.socialAct("live") } }
-            Row(icon: "coin", title: "Buy a Promotion", sub: "\(Fmt.money(Pr.px(500))) · quick follower boost") { store.run { store.game.socialAct("promo") } }
-            Row(icon: "star", title: "Collab With a Creator", sub: "Needs 1K followers", tag: energyTag(10)) { store.run { store.game.socialAct("collab") } }
+            Note("\(Game.fmtK(g.socTotal())) followers · \(s.handle ?? "Not signed up yet") · \(s.posts) posts · Creator payouts: \(inc > 0 ? Fmt.money(inc) + "/yr" : "needs 10K followers")")
+            if !mine.isEmpty {
+                SectionTitle("Your accounts")
+                ForEach(mine, id: \.self) { k in
+                    let P = Game.platforms[k]!, a = accs[k]!
+                    NavigationLink(value: Route.socAcct(k)) { Row(icon: P.icon, title: P.name, title2: a.ver ? "✓ Verified" : nil, sub: "\(Game.fmtK(a.total)) followers · \(a.posts) posts", nav: true) }.buttonStyle(.plain)
+                }
+            }
+            if !rest.isEmpty {
+                SectionTitle("Sign up")
+                ForEach(rest, id: \.self) { k in
+                    let P = Game.platforms[k]!
+                    Row(icon: P.icon, title: P.name, sub: stop ?? "Make an account", off: stop != nil) { store.run { store.game.socJoin(k) } }
+                }
+            }
+        }
+    }
+}
+
+struct SocialAccountScreen: View {
+    @Environment(GameStore.self) private var store
+    var pid: String
+    var body: some View {
+        let _ = store.rev
+        let g = store.game, P = Game.platforms[pid]
+        Page(title: P?.name ?? "Social Media") {
+            if let P, let a = g.socAcc(pid) {
+                let stop = g.socialStop(), vs = g.verifyStop(pid), ss = g.sponsorStop(pid), young = store.c.age < 18
+                Note("\(Game.fmtK(a.total)) followers · \(store.c.social.handle ?? "") · \(a.posts) posts · \(a.ver ? "Verified ✓" : "Not verified")\(a.fake > 0 ? " · \(Game.fmtK(a.fake)) bought" : "")\(a.vir > 0 ? " · \(a.vir) viral" : "")")
+                SectionTitle("Post")
+                Row(icon: "pencil", title: "Post", sub: stop ?? "Pick what to post", off: stop != nil) { store.run { store.game.socPostAsk(pid) } }
+                if P.live { Row(icon: "film", title: "Go Live", sub: stop ?? "Bigger gains, bigger risks", off: stop != nil) { store.run { store.game.socPost(pid, nil, live: true) } } }
+                SectionTitle("Grow")
+                Row(icon: "coin", title: "Buy Followers", sub: stop ?? (young ? "You need to be 18" : "Fake, but they look real"), off: stop != nil || young) { store.run { store.game.socBuyAsk(pid) } }
+                Row(icon: "shield", title: "Request Verification", sub: a.ver ? "Already verified" : stop ?? vs ?? Game.verifyWord(g.verifyOdds(pid)), off: a.ver || stop != nil || vs != nil) { store.run { store.game.socVerify(pid) } }
+                Row(icon: "wallet", title: "Request a Sponsorship", sub: stop ?? ss ?? "\(2 - a.sp) pitch\(2 - a.sp == 1 ? "" : "es") left this year", off: stop != nil || ss != nil) { store.run { store.game.socSponsor(pid) } }
+            } else {
+                Note("You don't have this account anymore.")
+            }
         }
     }
 }
