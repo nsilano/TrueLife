@@ -3,7 +3,7 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-18 by Claude · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (about 120 commits ahead of `main`, not merged; `main` is outdated) · commit after this push: see `git log -1`_
+_Last updated: 2026-12-18 by ChatGPT · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (about 120 commits ahead of `main`, not merged; `main` is outdated) · commit after this push: see `git log -1`_
 
 ### State of the game right now
 - Core life sim works: aging, events, school, jobs, money, health and death (web + Swift).
@@ -59,6 +59,26 @@ _Last updated: 2026-12-18 by Claude · **active dev branch / source of truth: `c
 - Screenshots the owner shares from other games are layout references only. Make original versions.
 - Crying in prison must cost a lot of respect.
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
+
+## [Unreleased]
+
+### Added (automatic GitHub Pages deployment) – 2026-12-18, ChatGPT
+**What the owner asked for:** Make the playable web build accessible from an iPhone browser and keep it updated from the active development branch.
+
+**What changed for the player:**
+- None in the game itself. The web build will be published as a website after the first successful GitHub Actions deployment.
+
+**How it works (code):**
+- Added `.github/workflows/deploy-pages.yml`. On pushes to `claude/youthful-edison-smj6nu`, GitHub Actions checks out the branch, runs `python3 web/build.py`, uploads `web/dist/` as the Pages artifact, and deploys it.
+- The repository Pages source was manually switched by the owner to **GitHub Actions**.
+
+**Web ↔ Swift parity:** N/A; hosting workflow only.
+
+**Tests:** The workflow has not run yet. The build command is executed by the workflow; ChatGPT could not run the local build or Playwright suite in this session.
+
+**Files touched:** `.github/workflows/deploy-pages.yml`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Wait for the first GitHub Actions run to complete. The expected site URL is `https://nsilano.github.io/TrueLife/`. The claude.ai artifact is not updated by this workflow.
 
 ## [Unreleased] – Social media: six apps, post types, verification, sponsorships (web + Swift)
 
