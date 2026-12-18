@@ -37,7 +37,7 @@ extension Game {
         return out
     }
     func victim(_ j: JSON) -> CrimeTarget {
-        CrimeTarget(n: j["n"].string, label: Game.cap(j["n"].string), take: j["take"].ints, c: j["c"].double, fight: j["fight"].double, rich: j["rich"].bool)
+        CrimeTarget(n: j["n"].string, label: Fmt.cap(j["n"].string), take: j["take"].ints, c: j["c"].double, fight: j["fight"].double, rich: j["rich"].bool)
     }
     public static func wealthWord(_ t: [Int]) -> String {
         let a = Double(t[0] + t[1]) / 2
@@ -45,7 +45,7 @@ extension Game {
     }
     func victimLine(_ v: CrimeTarget) -> String {
         let x = [v.take[1] > 0 ? Game.wealthWord(v.take) : "", v.fight > 0 ? "might fight back" : "", v.c >= 0.1 ? "tight security" : ""].filter { !$0.isEmpty }
-        return Game.cap(v.n) + (x.isEmpty ? "" : " (\(x.joined(separator: ", ")))")
+        return Fmt.cap(v.n) + (x.isEmpty ? "" : " (\(x.joined(separator: ", ")))")
     }
     public func hasCrimeForm(_ id: String) -> Bool { T("CRIME_FORMS").has(id) }
     func crimeTargets(_ id: String) -> [CrimeTarget] { withRich(T("CRIME_VICTIMS")[id].array.map(victim), 6) { $0.rich } }

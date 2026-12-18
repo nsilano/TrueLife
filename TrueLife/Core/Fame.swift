@@ -4,6 +4,7 @@ import Foundation
 extension Game {
     public var fameParts: [(String, Int)] {
         var out: [(String, Int)] = []
+        if let a = c.actor, a.renown > 0 { out.append(("Acting", a.renown)) }
         func lg(_ x: Int) -> Double { log10(Double(max(1, x))) }
         let f = c.social.acc != nil ? socReal : 0
         if f >= 10_000 { out.append(("Social media", jsRound(20 * lg(f) - 60))) }

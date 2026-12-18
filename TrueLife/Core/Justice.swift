@@ -32,7 +32,7 @@ extension Game {
             : sv == 2 ? "\(n) officers surrounded you." : sv == 3 ? "\(n) officers and \(ri(2, 4)) detectives showed up." : "\(n) officers, \(ri(3, 8)) detectives and the police chief are all on the scene."
         var p = Pending(kind: "arrest", title: "Police", cat: "Justice", text: "\(k.text)\(k.adult)\n\n\(scene) What do you do?",
                         choices: [PChoice(id: 0, text: "Go quietly"), PChoice(id: 1, text: "Offer a bribe (\(Fmt.money(b)))", ok: c.money >= b), PChoice(id: 2, text: "Mouth off"), PChoice(id: 3, text: "Make a run for it")])
-        p.rows = [["Charge", Game.cap(k.crime)]]; p.meters = [PMeter(label: "Patience", value: k.pat)]; p.tone = "no"
+        p.rows = [["Charge", Fmt.cap(k.crime)]]; p.meters = [PMeter(label: "Patience", value: k.pat)]; p.tone = "no"
         s.pending = p
     }
     func addCharge(_ name: String, _ lo: Int, _ hi: Int) {
@@ -99,7 +99,7 @@ extension Game {
         var p = Pending(kind: "plea", title: "Your Plea", cat: "Justice",
                         text: "The judge asks how you plead to \(Game.chargeList(k)). Pleading guilty usually gets a lighter sentence than losing at trial.",
                         choices: [PChoice(id: 0, text: "Guilty"), PChoice(id: 1, text: "Not guilty"), PChoice(id: 2, text: "No contest")])
-        p.rows = [[k.fine ? "Possible fine" : "Possible sentence", Game.cap(caseFace(k))]]; p.tone = "no"
+        p.rows = [[k.fine ? "Possible fine" : "Possible sentence", Fmt.cap(caseFace(k))]]; p.tone = "no"
         s.pending = p
     }
     /// Guilty: a sure, light sentence. No contest: a little heavier. Not guilty: a trial, where your lawyer's skill decides, but losing costs more.
@@ -130,6 +130,6 @@ extension Game {
         if y <= 0 { crimeResult("Probation"); write("You got probation and community service."); return setVerdict("Guilty: Probation", "", [["Sentence", "Probation"]]) }
         sendToPrison(y, cr); crimeResult(k.juv ? "\(Game.yrs(y)) juvenile detention" : Game.yrs(y))
         let P = c.prison
-        setVerdict("Guilty", "no", [["Sentence", y >= 60 ? "Life" : "\(y) year\(y > 1 ? "s" : "")"], ["Prison", P?.name ?? "Prison"], ["Security", Game.cap(P?.sec ?? "medium")]])
+        setVerdict("Guilty", "no", [["Sentence", y >= 60 ? "Life" : "\(y) year\(y > 1 ? "s" : "")"], ["Prison", P?.name ?? "Prison"], ["Security", Fmt.cap(P?.sec ?? "medium")]])
     }
 }

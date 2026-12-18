@@ -113,6 +113,10 @@ final class GameStore {
     func confirmBuy(_ mode: String) {
         guard let b = buy else { return }
         buy = nil
+        if b.sid == "casting" {
+            if mode == "cancel" { changed(); return }
+            run { game.actorAction(mode) }; return
+        }
         if b.sid == "er" {
             if mode == "cancel" { changed(); return }
             run { game.runActivity("er", mode) }; return

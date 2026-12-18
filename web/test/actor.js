@@ -1,0 +1,46 @@
+const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=require("fs");
+(async()=>{
+ const browser=await chromium.launch();
+ try{
+ const p=await browser.newPage({viewport:{width:375,height:667}}),errors=[];
+ p.on("pageerror",e=>{errors.push(e.message);console.error(e.message)});p.setDefaultTimeout(3500);
+ const path=(process.env.SHOT_DIR||"/tmp")+"/actor";
+ const h=fs.readFileSync(__dirname+"/../dist/index.html","utf8"),i=h.lastIndexOf("}");
+ fs.writeFileSync(path+".html",h.slice(0,i)+";window.T={C,ui,renderMain,castingBoard,actorAction,ageUp,occupation,fame,save,S:()=>S};"+h.slice(i));
+ await p.goto("file://"+path+".html");
+ const tap=(a,x)=>p.click('[data-a="'+a+'"]'+(x?'[data-x="'+x+'"]':'')),go=x=>tap("go",x),cast=x=>tap("casting",x);
+ const fit=async()=>{await p.waitForTimeout(350);assert(await p.locator("#mdl").evaluate(m=>m.scrollHeight<=m.clientHeight+1&&m.getBoundingClientRect().bottom<=667),await p.innerText("#mdl"))};
+ const state=()=>p.evaluate(()=>T.C());
+ await tap("born");await p.evaluate(()=>{T.C().age=13;T.renderMain()});await tap("tab","work");
+ assert(await p.isDisabled('[data-x="special"]'));
+ await p.evaluate(()=>{T.C().age=18;T.C().money=500;T.renderMain()});await go("special");await go("actor");
+ await cast("agent");await cast("terms|1");await cast("sign|1");await tap("okmodal");
+ await cast("extra");await cast("view|extra18-0");await fit();await p.screenshot({path:path+"extra.png"});
+ const extra=await p.evaluate(()=>T.castingBoard("extra")[0]);await cast("take|"+extra.key);await tap("okmodal");
+ assert.equal((await state()).money,500+extra.rate-Math.round(extra.rate*.12));
+ await go("audition");await go("roles|film");await p.waitForTimeout(420);await p.screenshot({path:path+"roles.png"});
+ assert.equal(await p.locator(".casting-list button").count(),10);
+ await cast("view|film18-0");await fit();await cast("cancel");assert.equal((await state()).yr.uses.reads,undefined);
+ await p.evaluate(()=>T.S().rng=4);await cast("view|film18-1");await cast("read|film18-1");
+ assert.equal((await state()).yr.uses["closedfilm18-1"],1);await tap("okmodal");await tap("back");await go("roles|tv");
+ await p.evaluate(()=>T.S().rng=7);await cast("view|tv18-2");await cast("read|tv18-2");await fit();
+ const r=await p.evaluate(()=>T.castingBoard("tv")[2]),before=await state();assert.equal(before.yr.uses["offertv18-2"],13);
+ await p.reload();await tap("tab","work");await go("special");await go("actor");await cast("agent");await cast("fire");await tap("okmodal");
+ await go("audition");await go("roles|tv");await cast("view|tv18-2");await cast("take|tv18-2");await tap("okmodal");
+ const after=await state(),pay=r.rate*r.episodes;
+ assert.equal(after.money,before.money+pay-Math.round(pay*.12));assert.equal(after.actor.credits.length,2);
+ assert.equal(await p.evaluate(()=>T.occupation()),"Actor");assert(await p.evaluate(()=>T.fame()>0));
+ assert(!await p.evaluate(()=>T.actorAction("take|tv18-2").ok));await tap("back");await tap("back");await go("credits");
+ assert((await p.textContent("#pgbody")).includes(r.title));await tap("back");
+ await p.evaluate(()=>{T.ageUp();T.S().pending=null;T.C().alive=true;T.renderMain()});
+ assert.equal((await state()).age,19);assert(!await p.evaluate(()=>T.actorAction("take|tv18-2").ok));
+ await go("audition");await go("roles|film");
+ const noAgent=await state();
+ await cast("view|film19-0");await p.evaluate(()=>T.S().rng=7);await cast("read|film19-0");await cast("pass|film19-0");await tap("okmodal");
+ assert.equal((await state()).money,noAgent.money);
+ await cast("view|film19-1");await p.evaluate(()=>T.S().rng=7);await cast("read|film19-1");await cast("take|film19-1");await tap("okmodal");
+ assert.equal((await state()).money,noAgent.money+await p.evaluate(()=>T.castingBoard("film")[1].rate));
+ assert.deepEqual(errors,[]);
+ console.log("PASS acting navigation, extra, rejection, TV, reload, agent fee, replay, credits and fame");
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

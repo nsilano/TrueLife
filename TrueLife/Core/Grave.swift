@@ -35,7 +35,7 @@ extension Game {
     }
     var mourners: Int { c.people.filter { $0.alive && $0.rel != "pet" && !["boss", "coworker", "classmate", "teacher", "tenant"].contains($0.rel) && $0.close >= 40 }.count }
     public func obituary() -> [String] {
-        let male = c.g == "male", he = male ? "he" : "she", his = male ? "his" : "her", He = Game.cap(he), His = Game.cap(his), nm = "\(c.first) \(c.last)", n = mourners
+        let male = c.g == "male", he = male ? "he" : "she", his = male ? "his" : "her", He = Fmt.cap(he), His = Fmt.cap(his), nm = "\(c.first) \(c.last)", n = mourners
         let cause = (c.cause ?? "natural causes").lowercased()
         let how = cause.contains("natural") || cause.contains("old age")
             ? gpick(["slipped away quietly in \(his) sleep", "passed on peacefully at home", "closed \(his) eyes for the last time on a calm evening"], "how") : "died of \(cause)"

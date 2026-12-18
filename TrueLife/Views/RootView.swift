@@ -1,6 +1,7 @@
 import SwiftUI
 
 enum Route: Hashable {
+    case casting(String)
     case work, assets, people, activities, me
     case group(String), options(String), petshop(String)
     case schoolinfo, sector(String), partTime, military, special, programs, program(String), gigs, fight, social, socAcct(String), fast, licenses, recruiter
@@ -376,6 +377,7 @@ struct ExamPopup: View {
             }.scrollBounceBehavior(.basedOnSize)
         }
         .environment(\.popupClose, { store.exam = nil })
+    }
 }
 
 /// Casino table: blackjack, craps, roulette and slots played hand by hand.

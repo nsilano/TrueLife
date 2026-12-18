@@ -21,7 +21,6 @@ struct WorkScreen: View {
             if c.loan > 0 { Row(icon: "coin", title: "Student Loans: \(Fmt.money(c.loan))", sub: "Pay it all off", tag: "Pay") { store.run { store.game.payLoan(nil) } } }
 
             // every option is listed; ones you are too young for (or retired from) are greyed out with the reason
-            let soon = "Locked · coming soon"
             SectionTitle("All")
             gate(c, 12, "cap", "Education") { AnyView(NavigationLink(value: Route.programs) { Row(icon: "cap", title: "Education", sub: c.age >= 17 ? "Go back to school" : g.eduSummary, nav: true) }.buttonStyle(.plain)) }
             gate(c, 12, "wrench", "Freelance Gigs") { AnyView(NavigationLink(value: Route.gigs) { Row(icon: "wrench", title: "Freelance Gigs", sub: "Make some quick money", nav: true) }.buttonStyle(.plain)) }
@@ -29,7 +28,7 @@ struct WorkScreen: View {
             gate(c, 16, "wallet", "Jobs", retired: true) { AnyView(NavigationLink(value: Route.sector("board")) { Row(icon: "wallet", title: "Jobs", sub: c.job != nil && c.job?.partTime == false ? "Look for a different job" : "Browse full-time job listings", nav: true) }.buttonStyle(.plain)) }
             gate(c, 17, "shield", "Military", retired: true) { AnyView(NavigationLink(value: Route.military) { Row(icon: "shield", title: "Military", sub: "Join the military", nav: true) }.buttonStyle(.plain)) }
             gate(c, 14, "clock", "Part-Time Jobs", retired: true) { AnyView(NavigationLink(value: Route.partTime) { Row(icon: "clock", title: "Part-Time Jobs", sub: "Browse hourly job listings", nav: true) }.buttonStyle(.plain)) }
-            gate(c, 14, "star", "Special Careers", retired: true) { AnyView(lockedRow("star", "Special Careers", sub: soon)) }
+            gate(c, 14, "star", "Special Careers", retired: true) { AnyView(NavigationLink(value: Route.special) { Row(icon: "star", title: "Special Careers", sub: "Acting for film and TV", nav: true) }.buttonStyle(.plain)) }
         }
     }
     /// A menu row that is locked until `min` age (or while retired) and otherwise shows what `open` builds.
@@ -307,5 +306,53 @@ struct SchoolPersonView: View {
                 Row(icon: d[2].string, title: d[0].string, sub: d[1].string.replacingOccurrences(of: "{h}", with: g.him(p)), warn: a == "insult" || a == "disrespect") { store.run { store.game.interact(a, p.id) } }
             }
         }
+    }
+}
+
+struct CastingScreen: View {
+    @Environment(GameStore.self) private var store
+    let page: String
+    private func link(_ dest: String, _ icon: String, _ title: String, _ sub: String) -> some View {
+        NavigationLink(value: Route.casting(dest)) { Row(icon: icon, title: title, sub: sub, nav: true) }.buttonStyle(.plain)
+    }
+    private func choose(_ command: String) { store.run { store.game.actorAction(command) } }
+    var body: some View {
+        let _ = store.rev
+        let g = store.game, a = store.c.actor ?? ActorCareer()
+        let title = ["special":"Special Careers","actor":"Actor","audition":"Audition","film":"Movie Roles","tv":"Television Roles","credits":"Filmography"]
+        Page(title: title[page] ?? "Actor") {
+            switch page {
+            case "special":
+                SectionTitle("Available careers")
+                link("actor","mask","Actor","Build a career in movies and television")
+            case "actor":
+                let agent = g.T("CASTING")["agent"][a.agent ?? -1]
+                let closed = g.yrCount("closed" + g.castingBoard("extra")[0].key) > 0
+                Row(icon: "id", title: "Agent", sub: agent.isNull ? "Find a talent agent" : "\(agent[0].string) · \(agent[2].int)% commission") { choose("agent") }
+                link("audition","chat","Audition",g.yrCount("screenRole") > 0 ? "Booked for this year" : "\(5 - g.yrCount("reads")) auditions left this year")
+                Row(icon: "mask", title: "Extra", sub: closed ? "No more calls this year" : "Find paid background work", off: closed) { choose("extra") }
+                if a.skill > 0 {
+                    SectionTitle("Your career")
+                    link("credits","film","Filmography","\(a.credits.count) credits · Acting skill \(a.skill)/100")
+                }
+            case "audition":
+                link("film","film","Movie Roles","Browse film auditions")
+                link("tv","tv","Television Roles","Browse series auditions")
+            case "credits":
+                Note("Acting skill \(a.skill)/100 · Acting fame \(a.renown)/100\nTake-home pay \(Fmt.money(a.credits.reduce(0) { $0 + $1.net }))")
+                ForEach(a.credits.indices, id: \.self) { i in
+                    let x = a.credits[i]
+                    Note("\(x.title)\nAge \(x.age) · \(x.role) · \(Fmt.money(x.net))")
+                }
+            default:
+                ForEach(g.castingBoard(page), id: \.key) { role in roleRow(role) }
+            }
+        }
+    }
+    private func roleRow(_ r: CastingCall) -> some View {
+        let g = store.game
+        let status = g.yrCount("screenRole") > 0 ? "Booked this year" : g.yrCount("closed" + r.key) > 0 ? "Closed" : g.yrCount("offer" + r.key) > 0 ? "Offer" : g.yrCount("reads") >= 5 ? "Limit reached" : ""
+        let label = r.score == 0 ? "NEW!" : (page == "tv" ? "Popularity" : "Script Quality")
+        return Row(icon: page == "tv" ? "tv" : "film", title: r.title, title2: "(\(r.role) Role)", sub: status.isEmpty ? label : status, bar: status.isEmpty && r.score > 0 ? r.score : nil, off: !status.isEmpty && status != "Offer") { choose("view|" + r.key) }
     }
 }

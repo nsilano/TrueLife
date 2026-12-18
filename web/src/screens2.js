@@ -103,7 +103,7 @@ function workMenu(){const c=C(),on=!c.retired;
  h+=row(16,{a:"go",x:"jobs",nav:true,icon:"wallet",title:"Jobs",sub:c.job&&!c.job.partTime?"Look for a different job":"Browse full-time job listings"},1);
  h+=row(17,{a:"go",x:"military",nav:true,icon:"shield",title:"Military",sub:"Join the military"},1);
  h+=row(14,{a:"go",x:"ptjobs",nav:true,icon:"clock",title:"Part-Time Jobs",sub:"Browse hourly job listings"},1);
- h+=row(14,{a:"go",x:"special",nav:true,icon:"star",title:"Special Careers",sub:"Fighter and more"},1);
+ h+=row(14,{a:"go",x:"special",nav:true,icon:"star",title:"Special Careers",sub:"Acting for film and TV"},1);
  return h}
 function fieldsScreen(){return{title:"Careers",html:Object.entries(SECTORS).filter(([k])=>careersIn(k).length&&k!=="military").map(([k,v])=>li({a:"go",x:"sector|"+k,nav:true,key:"sec:"+k,icon:v.icon,title:v.name,sub:v.sub})).join("")}}
 function jobsScreen(){const js=listings(false);return{title:"Jobs",html:sec("Full-time openings")+(js.length?bySalary(js).map(jobRow).join(""):card(null,`<div class="muted">No openings right now. Check back next year.</div>`))}}
@@ -124,8 +124,23 @@ function fightScreen(){const c=C(),f=fightF(),stop=fightStop(),nxt=f.rank<4?WINS
  h+=sec("Take a match")+TIERS.map(([n],t)=>li({a:"fightm",x:String(t),icon:"bolt",title:n,sub:`${oddsWord(fightOdds(t))} · purse about ${money(Math.round(PURSE[f.rank]*(1+t*.6)*(c.age<18?.1:1)))}`,tag:energyTag(25),tint:t===2?"y":""})).join("");
  return{title:"Fight",html:h}}
 const SPEC_NAME={sp_actor:"Acting",sp_singer:"Music Career",sp_model:"Modeling",sp_basketball:"Pro Basketball",sp_soccer:"Pro Soccer",sp_tennis:"Pro Tennis",sp_racer:"Racing",sp_creator:"Content Creator",sp_comedian:"Comedy",sp_author:"Writing",sp_politician:"Politics",sp_astronaut:"Astronaut",sp_dj:"DJ"};
-function specialScreen(){const L=careersIn("special");
- return{title:"Special Careers",html:L.map(j=>li({a:"go",x:"spec|"+j.id,nav:true,icon:"star",title:SPEC_NAME[j.id]||j.titles[0],sub:"Top: "+j.titles[j.titles.length-1],end:moneyShort(j.salary)+"+"})).join("")}}
+function specialScreen(){return{title:"Special Careers",html:sec("Available careers")+li({a:"go",x:"actor",nav:true,icon:"mask",title:"Actor",sub:"Build a career in movies and television"})}}
+function actorScreen(){
+ const a=C().actor,agent=CASTING.agent[a?.agent];
+ let html=li({a:"casting",x:"agent",title:"Agent",icon:"id",sub:agent?agent[0]+" · "+agent[2]+"% commission":"Find a talent agent"})
+ +li({a:"go",x:"audition",icon:"chat",title:"Audition",sub:yrCount("screenRole")?"Booked for this year":(5-yrCount("reads"))+" auditions left this year"})
+ +li({a:"casting",x:"extra",icon:"mask",title:"Extra",sub:yrCount("background")?"Already filmed this year":yrCount("closed"+castingBoard("extra")[0].key)?"No more calls this year":"Find paid background work",off:!!yrCount("closed"+castingBoard("extra")[0].key)});
+ if(a&&(a.skill||a.credits.length))html+=sec("Your career")+li({a:"go",x:"credits",nav:true,icon:"film",title:"Filmography",sub:a.credits.length+" credits · Acting skill "+a.skill+"/100",bar:a.skill});
+ return{title:"Actor",html}}
+function auditionsScreen(){return{title:"Audition",html:li({a:"go",x:"roles|film",title:"Movie Roles",sub:"Browse film auditions",nav:true,icon:"film"})+li({a:"go",x:"roles|tv",title:"Television Roles",sub:"Browse series auditions",nav:true,icon:"tvScreen"})}}
+function creditsScreen(){const a=C().actor;return{title:"Filmography",html:card("Acting",il("Acting skill",a.skill+"/100")+il("Acting fame",a.renown+"/100")+il("Take-home pay",money(a.credits.reduce((s,x)=>s+x.net,0))))+a.credits.map(x=>card(x.title,il("Age "+x.age+" · "+x.role,money(x.net)))).join("")}}
+function castingScreen(kind){
+ const tv=kind==="tv",booked=yrCount("screenRole");
+ return{title:tv?"Television Roles":"Movie Roles",html:'<div class="casting-list">'+castingBoard(kind).map(r=>{
+  const status=booked?"Booked this year":yrCount("closed"+r.key)?"Closed":yrCount("offer"+r.key)?"Offer":yrCount("reads")>=5?"Limit reached":"";
+  const color=r.score<15?"#ec5848":r.score<35?"#ff952a":"#35bd6a";
+  return `<button class="li" data-a="casting" data-x="view|${r.key}" ${status&&status!=="Offer"?"disabled":""}><span class="genre">${r.icon}</span><span class="tx"><b>${esc(r.title)} <span class="t2">(${r.role} Role)</span></b><span class="rating">${status||(r.score?(tv?"Popularity":"Script Quality"):"NEW!")}${!status&&r.score?`<span class="mb" aria-label="${r.score}%"><i style="background:${color};width:${r.score}%"></i></span>`:""}</span></span><span class="end dots">•••</span></button>`
+ }).join("")+"</div>"}}
 function specScreen(id){const j=JOBS.find(x=>x.id===id);if(!j)return{title:"Career",html:""};
  return{title:SPEC_NAME[id]||j.titles[0],html:card("The ladder",j.titles.map((t,i)=>il(t,i===0?moneyShort(j.salary)+"/yr":"×"+(j.mult||1.3).toFixed(1)+" per step")).join(""))+`<button class="prim" style="margin:0 16px;width:calc(100% - 32px)" data-a="apply" data-x="${id}">Try to break in</button>`}}
 function socialScreen(){const c=C(),s=soc(),mine=PLAT_ORDER.filter(k=>s.acc[k]),rest=PLAT_ORDER.filter(k=>!s.acc[k]),inc=socialIncome(),stop=socialStop();
@@ -191,7 +206,7 @@ function loansScreen(){const c=C(),sc=creditScore(),L=loanList();
  return{title:"Loans",html:h}}
 Object.assign(SCREENS,{loans:loansScreen});
 Object.assign(SCREENS,{property:propertyScreen,propinfo:propinfoScreen,amenities:amenitiesScreen,giftprop:giftpropScreen});
-Object.assign(SCREENS,{fleetcars:fleetCarsScreen,dock:dockScreen,hangar:hangarScreen,pcar:pcarScreen,relocate:relocateScreen,fight:fightScreen,special:specialScreen,spec:specScreen,social:socialScreen,socacct:socAcctScreen,fast:fastScreen,shopping:shoppingScreen,store:storeScreen,listing:listingScreen,properties:propertiesScreen,buycar:buycarScreen,garage:garageScreen,assets:assetsScreen,fields:fieldsScreen,jobs:jobsScreen,ptjobs:ptjobsScreen,recruiter:recruiterScreen,military:militaryScreen,gigs:gigsScreen});
+Object.assign(SCREENS,{fleetcars:fleetCarsScreen,dock:dockScreen,hangar:hangarScreen,pcar:pcarScreen,relocate:relocateScreen,fight:fightScreen,special:specialScreen,actor:actorScreen,audition:auditionsScreen,roles:castingScreen,credits:creditsScreen,spec:specScreen,social:socialScreen,socacct:socAcctScreen,fast:fastScreen,shopping:shoppingScreen,store:storeScreen,listing:listingScreen,properties:propertiesScreen,buycar:buycarScreen,garage:garageScreen,assets:assetsScreen,fields:fieldsScreen,jobs:jobsScreen,ptjobs:ptjobsScreen,recruiter:recruiterScreen,military:militaryScreen,gigs:gigsScreen});
 Object.assign(H,{
  shop:x=>{const[s,l]=x.split("|");ui.buy=purchaseInfo(s,l);renderMain()},closebuy:()=>{ui.buy=null;renderMain()},
  buyl:x=>{const[s,l,m]=x.split("|");ui.buy=null;out(moneyAct(buyListing,s,l,m))},

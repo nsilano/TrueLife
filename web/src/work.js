@@ -601,3 +601,63 @@ function resolveTenant(pd,i){const c=C(),p=propOf(pd.ref),E=TEN_EVENTS[pd.eid],x
  write(fill(worked?x.r:(x.failR||x.r)),diff(before,c));
  if(fx&&fx.sell){const eq=Math.round(p.value*fx.sell-p.mortgage),k=c.props.indexOf(p);if(k>=0){c.money+=eq;c.props.splice(k,1);write(`You netted ${money(eq)} after paying off the mortgage.`);return}}
  if(fx&&fx.vacate)vacate(p,fx.vacate)}
+
+// Screen acting. A production and its quote stay fixed for the entire casting year.
+const CASTING={
+ film:[["Glass Mile","Thriller","a getaway driver","🚦"],["Ash Orchard","Horror","an orchard keeper","🍎"],["Orbit Motel","Sci-fi","a stranded pilot","🪐"],["Borrowed June","Romance","a florist","💐"],["Late for Mars","Comedy","a flight instructor","🚀"],["Tide Ledger","Mystery","a harbor clerk","⚓"],["Small Thunder","Drama","a boxing coach","🥊"],["Copper Wolves","Western","a bounty hunter","🐺"],["Tin Halo","Action","a stunt rider","🏍️"],["Paper Moons","Fantasy","a mapmaker","🌙"],["Ferry at Four","Romance","a musician","🎻"],["Cliff Season","Adventure","a climber","⛰️"],["Spare Key Club","Comedy","a locksmith","🔑"],["Walking Static","Sci-fi","a radio operator","📻"],["Saffron Sky","Drama","a chef","🍳"],["Black Ice Run","Action","a courier","🧊"]],
+ tv:[["Ward Eleven","Medical","a night nurse"],["Lost & Filed","Comedy","a city clerk"],["Signal Hill","Mystery","a detective"],["Golden Court","Drama","a lawyer"],["Redline Rescue","Action","a paramedic"],["The Spare Room","Comedy","a roommate"],["West of Venus","Sci-fi","an engineer"],["Hollow Radio","Horror","a DJ"],["The Third Bell","Fantasy","a clockmaker"],["Dinner Rushers","Comedy","a line cook"],["Rain Check Inn","Romance","a guest"],["River Dispatch","Drama","a reporter"],["After the Siren","Crime","a witness"],["Patch Notes","Comedy","a game designer"],["Canal Street Vet","Family","a vet"],["The Long Shift","Drama","a firefighter"]],
+ agent:[["Rae Benton","Juniper Talent",8,6],["Leo Vale","East Pier Artists",12,11],["Nia Park","Aster Management",16,16]],
+ directors:["Luz Trent","Kai Bell","Jules Day","Ida Kemp","Rio Dean","Bo Chen","Remi Frost"],
+ studios:["Kite & Key","Red Arch Films","Cove Street","Neon Pine","Daybreak Works"],
+ extras:["a train passenger","a festival guest","a cafe customer","a jogger","a photographer"],
+ filmRoles:["Supporting","Lead","Bit","Supporting","Lead","Supporting","Bit","Supporting","Bit","Lead"],
+ tvRoles:["Recurring","Regular","Ensemble","Lead","Regular","Recurring","Ensemble","Regular","Lead","Ensemble"]
+};
+function castingBoard(kind){
+ const age=C().age,tv=kind==="tv",extra=kind==="extra",pool=tv?CASTING.tv:CASTING.film;
+ return Array.from({length:extra?1:10},(_,i)=>{
+  const n=age*7+(tv?3:0)+(extra?10:i),[title,genre,part,icon]=pool[n%pool.length];
+  const role=extra?"Extra":CASTING[tv?"tvRoles":"filmRoles"][(i+age)%10],tier=extra?0:["Bit","Ensemble"].includes(role)?1:role==="Lead"?3:2;
+  const score=tv&&i===9?0:91-9*i+n%9,episodes=tv?(role==="Recurring"?3:8):1;
+  const rate=extra?300+n*71%1601:[0,1200,5000,16000][tier]*(2+Math.floor(score/10));
+  return {key:kind+age+"-"+i,title,genre,job:extra?CASTING.extras[n%5]:part,icon:tv?"📺":icon,role,tier,score,episodes,rate,
+   rating:tv?"TV-14":genre==="Horror"?"R":n%3?"PG-13":"PG",director:CASTING.directors[(n+age)%7],studio:CASTING.studios[n%5],budget:(4+n*13%77)*1000000}
+ })}
+function actorAction(command){return act(0,()=>{
+ const c=C();if(c.age<14||c.prison||c.retired)return R("Acting is unavailable right now.",false);
+ const a=c.actor??={skill:0,renown:0,credits:[],agent:null},[op,key]=command.split("|"),agent=CASTING.agent[a.agent];
+ const ask=(title,desc,rows,buttons,cat="Acting")=>R("",false,null,{ask:{a:"casting",noclose:buttons.length>1&&title!=="Talent agents",icon:"film",title,desc,rows,buttons,cat}});
+ const done=(title,m,tone="yes")=>R(m,true,null,{title,tone});
+ if(op==="agent"){
+  if(agent)return ask(agent[0],"Ending representation affects future auditions only.",[["Agency",agent[1]],["Commission",agent[2]+"%"],["Audition bonus","+"+agent[3]+" points"]],[["End representation","fire"],["Keep agent","cancel"]]);
+  return ask("Talent agents","Choose an agent to review their terms. Commission comes out of acting pay only.",[],CASTING.agent.map(([name,,cut],i)=>[name+" · "+cut+"%","terms|"+i]))}
+ if(op==="fire"&&agent){a.agent=null;return done("Independent","You parted ways with "+agent[0]+".","")}
+ if(!agent&&/^[0-2]$/.test(key)&&(op==="terms"||op==="sign")){
+  const [name,agency,cut,bonus]=CASTING.agent[key];
+  if(op==="terms")return ask(name,agency+" will pitch you to casting directors.",[["Commission",cut+"% of acting pay"],["Audition bonus","+"+bonus+" points"]],[["Sign with "+name,"sign|"+key],["Back","agent"]]);
+  a.agent=Number(key);return done("Representation","You signed with "+name+" for "+cut+"% of future acting pay.")}
+ if(op==="extra")return yrCount("closed"+castingBoard("extra")[0].key)?R("One background shoot per year.",false):ask("Extra","Look for a paid background part on a local film set.",[],[["Search for work","view|"+castingBoard("extra")[0].key]]);
+ const r=["film","tv","extra"].flatMap(castingBoard).find(x=>x.key===key);
+ if(!r)return R("That casting call has expired.",false);
+ const extra=!r.tier,tv=key.startsWith("tv"),slot=extra?"background":"screenRole";
+ if(yrCount(slot)||yrCount("closed"+key))return R("This casting call is closed.",false);
+ const offer=yrCount("offer"+key),cut=offer?offer-1:agent?.[2]||0,gross=r.rate*r.episodes,fee=Math.round(gross*cut/100),net=gross-fee;
+ const odds=Math.min(95,Math.max(5,87-r.tier*20-Math.floor(r.score/5)+Math.floor(a.skill/2)+Math.floor(fame()/5)+(agent?.[3]||0)));
+ if(op==="read"&&!extra&&!offer){
+  if(yrCount("reads")>=5)return R("You've used all five auditions this year.",false);
+  yrBump("reads");a.skill=clamp(a.skill+2);
+  if(!ch(odds/100)){yrBump("closed"+key);return done("Not cast","The director of "+r.title+" chose someone else for the part of "+r.job+". You gained some audition experience.","no")}
+  c.yr.uses["offer"+key]=cut+1}
+ const ready=extra||yrCount("offer"+key);
+ if(op==="view"||op==="read"){
+  const rows=[["Role",cap(r.job)+" ("+r.role+")"],[tv?"Series":"Film",r.title+" · "+r.genre],["Rating",r.rating],["Director",r.director],["Producer",r.studio],["Budget",money(r.budget)],[tv?"Episodes":"Gross pay",tv?r.episodes+" × "+money(r.rate):money(gross)]];
+  if(cut)rows.push(["Agent ("+cut+"%)",money(fee)]);rows.push(["You keep",money(net)]);
+  return ask(extra?"Extra role":ready?"You got the part!":r.title,ready?(extra?"Join the background cast for a day.":"Film now. This fills your main role for the year."):odds+"% chance of booking · "+(5-yrCount("reads"))+" auditions left",rows,
+   ready?[["Accept role","take|"+key],["Pass","pass|"+key],["🎲 Surprise me","roll|"+key]]:[["Audition","read|"+key],["Back","cancel"]],tv?"Television":"Movie")}
+ if(!ready||!["pass","take","roll"].includes(op))return R("No offer available.",false);
+ yrBump("closed"+key);
+ if(op==="pass"||op==="roll"&&ch(.5))return done("Passed","You turned down "+r.title+".","");
+ yrBump(slot);c.money+=net;a.skill=clamp(a.skill+(extra?6:10));a.renown=clamp(a.renown+(extra?1:3*r.tier+Math.floor(r.score/10)));
+ a.credits.unshift({title:r.title,role:r.role,age:c.age,net});
+ return done("That's a wrap!","You played "+r.job+" in "+r.title+(tv?" for "+r.episodes+" episodes":"")+"."+(fee?" Your agent earned "+money(fee)+".":"")+" You took home "+money(net)+".")
+})}

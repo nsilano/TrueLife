@@ -116,9 +116,9 @@ extension Game {
         s.friendsMade = 0; s.jobsHeld = 0; s.peak = n.money; s.peakNet = 0; s.yearsInPrison = 0
         write("You are \(n.first) \(n.last), the \(n.g == "male" ? "son" : "daughter") of \(old.first) \(old.last). \(old.first) died of \(old.cause ?? "natural causes") at \(old.age).")
         if P.tax > 0 { write(P.taxPaid < P.tax ? "The estate couldn't cover the full \(Fmt.money(P.tax)) estate tax." : "The estate paid \(Fmt.money(P.taxPaid)) in estate tax (\(jsRound(P.rate * 100))% above \(Fmt.money(P.free))).") }
-        if !P.sold.isEmpty { write("To pay \(P.tax > 0 ? "the tax and debts" : "the debts"), the estate sold \(Game.list(P.sold.map { $0.n })).") }
+        if !P.sold.isEmpty { write("To pay \(P.tax > 0 ? "the tax and debts" : "the debts"), the estate sold \(Fmt.list(P.sold.map { $0.n })).") }
         if !sh.assets, let w = sh.to { write("\(old.first)'s will left everything to \(w.first) \(w.last). You inherited nothing.") }
-        else { write("You inherited \(Fmt.money(sh.cash))\(got.isEmpty ? "" : " plus \(Game.list(got))")\(sh.split > 1 ? " (the cash was split \(sh.split) ways)" : "").") }
+        else { write("You inherited \(Fmt.money(sh.cash))\(got.isEmpty ? "" : " plus \(Fmt.list(got))")\(sh.split > 1 ? " (the cash was split \(sh.split) ways)" : "").") }
         return R("You are now \(n.first) \(n.last), generation \(gen).")
     }
 }

@@ -1366,3 +1366,35 @@ final class CoreTests: XCTestCase {
     }
 
 }
+
+extension CoreTests {
+    func testActorCareer() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States")
+        g.s.pending = nil; g.c.age = 13
+        XCTAssertNil(g.actorAction("agent").ask)
+        g.c.age = 18; g.c.money = 500
+        XCTAssertEqual(g.castingBoard("film").count, 10)
+        XCTAssertTrue(g.actorAction("sign|1").ok)
+        let extra = g.castingBoard("extra")[0]
+        XCTAssertTrue(g.actorAction("take|" + extra.key).ok)
+        XCTAssertFalse(g.actorAction("take|" + extra.key).ok)
+        XCTAssertEqual(g.c.money, 500 + extra.rate - (extra.rate * 12 + 50) / 100)
+        let role = g.castingBoard("tv")[2], balance = g.c.money
+        XCTAssertFalse(g.actorAction("take|" + role.key).ok)
+        g.s.rng = Mulberry(seed: 7)
+        XCTAssertEqual(g.actorAction("read|" + role.key).ask?.title, "You got the part!")
+        g.s = try JSONDecoder().decode(State.self, from: JSONEncoder().encode(g.s))
+        XCTAssertTrue(g.actorAction("fire").ok)
+        XCTAssertTrue(g.actorAction("take|" + role.key).ok)
+        let gross = role.episodes * role.rate
+        XCTAssertEqual(g.c.money, balance + gross - (gross * 12 + 50) / 100)
+        XCTAssertEqual(g.occupation, "Actor")
+        XCTAssertGreaterThan(g.fame, 0)
+        XCTAssertEqual(g.c.actor?.credits.count, 2)
+        XCTAssertFalse(g.actorAction("take|" + role.key).ok)
+        g.c.age += 1; g.c.yr = YearFlags()
+        XCTAssertNil(g.actorAction("view|" + role.key).ask)
+        XCTAssertNotNil(g.actorAction("view|" + g.castingBoard("film")[0].key).ask)
+    }
+}

@@ -38,4 +38,5 @@ struct FinancesPopup: View {
                     .frame(width: 40, height: 40).background(.white, in: Circle()).shadow(radius: 4)
             }.buttonStyle(.plain).padding(.leading, 44).padding(.top, 6)
         }
+    }
 }

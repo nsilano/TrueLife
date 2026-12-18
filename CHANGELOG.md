@@ -6,7 +6,8 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-18 by ChatGPT · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (about 120 commits ahead of `main`, not merged; `main` is outdated) · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- Emergency Room (web + Swift) checks active conditions and quotes treatment before charging. Web tested at 375×667. Swift uncompiled.
+- Actor is the first playable Special Career at age 14. Agents, auditions, extra work, credits, commissions and fame work on web and in the Swift engine. SwiftUI added, device check pending.
+- Emergency Room (web + Swift) checks active conditions and quotes treatment before charging. Web tested at 375×667. Swift engine test passed.
 - Core life sim works: aging, events, school, jobs, money, health and death (web + Swift).
 - Relationships, dating and proposals, kids, pets, and generations (continue as your child, with estate tax by country) (web + Swift).
 - Assets: homes, rentals with tenants, cars, a car-gift event, loans, finances and a yearly portfolio report (web + Swift).
@@ -43,10 +44,11 @@ _Last updated: 2026-12-18 by ChatGPT · **active dev branch / source of truth: `
 - **Playable build:** GitHub Pages, https://nsilano.github.io/TrueLife/ (deployed by `.github/workflows/deploy-pages.yml` on every push to the dev branch). The claude.ai artifact is retired and frozen at commit `7029537`.
 
 ### Known bugs and failing tests
+- Updated Dec 18 after the older baseline above. LifeSimCore now builds with Swift 6.0.3 on Linux. Tests/LifeSimCoreTests/CoreTests.swift has failures in testArrestThenLawyerThenPlea and testPortfolioReportKidEventsAndLateRent, an index crash in testTenantEventsOnlyForLandlords and testFuzzLives passed in 79 seconds after exceeding the isolated 15-second limit. These tests predate acting. Previous compile blockers prevented establishing a passing baseline.
 - See the build and test status above.
 
 ### Next steps (in priority order)
-1. Compile the Swift app in Xcode and run `swift test`. Fix any errors.
+1. Check the actor menus on iPhone in Xcode. Investigate the Swift tests listed above.
 2. Character portrait system, once the art exists.
 3. Riot snake mini-game, using the portraits.
 4. Replace the placeholder car names and social app names with original ones before release.
@@ -62,6 +64,46 @@ _Last updated: 2026-12-18 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (Actor special career) – 2026-12-18, ChatGPT
+**What the owner asked for:** Make Actor the first special career with agents, movie and television auditions, extra work and a phone layout based on seven supplied screenshots.
+
+**What changed for the player:**
+- Occupation → Special Careers → Actor opens at age 14 unless retired or imprisoned. Paid projects can coexist with a day job. The header shows Actor for a booked year and the following year if jobless. At 50 acting fame it shows Famous Actor.
+- Agent offers three choices. Rae takes 8% for +6 percentage points, Leo 12% for +11, Nia 16% for +16. Signing and dismissal are free. An existing audition offer keeps its quoted cut after dismissal.
+- Each age brings 10 film calls and 10 TV calls. Film shows script quality and TV shows popularity, including one new show. Tap for the part, genre, rating, director, producer, budget, pay, commission, net and odds. Five auditions, one speaking project and one separate extra opportunity per year. A failed audition closes that call. Pass, accept or let a 50/50 roll choose. A background search always finds one role until accepted or passed.
+- Per-project pay is immediate. Extras earn $300–$1,900. Film and TV rates use $1,200 for bit/ensemble, $5,000 for supporting/recurring/regular, $16,000 for lead, multiplied by 2 + floor(score/10). Recurring TV pays 3 episodes, all other TV roles pay 8. The agent takes a rounded percentage of the gross. Filmography records net pay, title, role and age.
+- Odds start at 87 minus 20 per tier (1–3) minus floor(score/5), plus floor(skill/2), floor(fame/5) and agent bonus, capped at 5–95%. Each audition adds 2 skill. A background shoot adds 6 skill and 1 fame. A speaking project adds 10 skill and 3 × tier + floor(score/10) fame. Both cap at 100.
+
+**How it works (code):**
+- Web work.js contains CASTING, castingBoard and actorAction. screens2.js renders the menu, boards and credits. ui.js routes taps and persists offers. shell.html styles the lists and offers. engine.js and extras.js integrate occupation and fame.
+- Swift Acting.swift implements the same engine using CASTING exported to world.json. Preserved the existing unrelated PRISON_ACTS table. WorkScreens, RootView, Screens and GameStore handle navigation and choices. Models, Game and Fame integrate character state.
+- Optional actor holds skill, renown, credits and agent index. Existing annual uses store reads, closed calls, offers (commission + 1), screenRole and background. Old saves need no migration.
+
+**Web ↔ Swift parity:** Both engines and menus implemented. iOS layout still needs a device check.
+
+**Tests:** Chromium at 375×667 passed web/test/actor.js (menu taps, rejection, agent, extra, cancellation, TV quote across reload and dismissal, replay rejection, film pay, pass and age rollover) and menus.js. Swift 6.0.3 compiled LifeSimCore. testActorCareer and testEmergencyTriage passed. SwiftUI syntax passed swiftc -parse, no Xcode build. See below for unrelated suite issues.
+
+**Files touched:** `Tests/LifeSimCoreTests/CoreTests.swift`, `TrueLife/App/GameStore.swift`, `TrueLife/Core/Fame.swift`, `TrueLife/Core/Game.swift`, `TrueLife/Core/Models.swift`, `TrueLife/Resources/Content/world.json`, `TrueLife/Views/RootView.swift`, `TrueLife/Views/Screens.swift`, `TrueLife/Views/WorkScreens.swift`, `web/dist/index.html`, `web/src/engine.js`, `web/src/extras.js`, `web/src/screens2.js`, `web/src/shell.html`, `web/src/ui.js`, `web/src/work.js`, `web/tools/export_world.js`, `TrueLife/Core/Acting.swift`, `web/test/actor.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** This first version resolves shoots on acceptance. Multi-year renewals, on-set events and awards are outside this pass.
+
+### Fixed (Swift build blockers found during Actor verification) – 2026-12-18, ChatGPT
+**What the owner asked for:** Implement the actor career in the shared project. Existing compiler errors blocked Swift verification.
+
+**What changed for the player:** None.
+
+**How it works (code):**
+- Swift now calls the existing Fmt.cap and Fmt.list helpers, renames the riot variable using the reserved word guard and closes the missing scopes in ExamPopup and FinancesPopup.
+- Web and save changes are unrelated to these fixes.
+
+**Web ↔ Swift parity:** Swift only.
+
+**Tests:** The engine builds. SwiftUI files parse. 65 of 68 tests passed consistently or finished successfully with a longer timeout. testPortfolioReportKidEventsAndLateRent failed in isolation but passed in the full run. The arrest assertion failed and the tenant test crashed in both runs.
+
+**Files touched:** `TrueLife/Core/CrimeForms.swift`, `TrueLife/Core/Generations.swift`, `TrueLife/Core/Grave.swift`, `TrueLife/Core/Justice.swift`, `TrueLife/Core/PrisonLife.swift`, `TrueLife/Views/RootView.swift`, `TrueLife/Views/FinancesPopup.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Investigate the unrelated tests and build the iOS target in Xcode.
 
 ### Fixed (Emergency Room triage and treatment) – 2026-12-18, ChatGPT
 **What the owner asked for:** Require an actual emergency, refer routine problems to a doctor and explain what happened during treatment.

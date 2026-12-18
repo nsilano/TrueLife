@@ -168,7 +168,7 @@ extension Game {
             write("\(W.line), but only \(n) inmate\(n == 1 ? "" : "s") joined in. The guards had it shut down in minutes.\(extra > 0 ? " A year was added to your sentence for inciting a riot." : "")")
             return setVerdict("Sound the Alarm", "no", [["Inmates who joined", "\(n)/\(Game.riotNeed)"], ["Years added", "\(extra)"]], kicker: "Riot", art: "handcuffs")
         }
-        let hurt = ri(3, 9) + k * 2, dead = ch(W.kill) ? ri(1, k + 1) : 0, guard = ch(0.04 + Double(k) * 0.04)
+        let hurt = ri(3, 9) + k * 2, dead = ch(W.kill) ? ri(1, k + 1) : 0, guardDied = ch(0.04 + Double(k) * 0.04)
         var you = ""
         if ch(0.35 + Double(k) * 0.1) { let h = ri(1, 3); hurtBy(h, 7); you = " You took \(["a hit", "two hits", "three hits"][h - 1]) in the chaos." }
         let foe = c.prison?.foe, victims = Array(shuffled(L.filter { $0.id != foe }).prefix(dead))
@@ -181,17 +181,17 @@ extension Game {
         if ch(0.08) {
             let pr = c.prison!; c.escLeft = pr.left; c.escCrime = pr.crime; c.prison = nil; c.fugitive = true; c.home = Home.simple("homeless")
             write("\(W.line), and \(n) inmates joined in. The block exploded. \(hurt) people were hurt\(dead > 0 ? " and \(dead) inmate\(dead > 1 ? "s were" : " was") killed" : ""). In the chaos, you slipped over the fence! You're a fugitive now.\(you)")
-            return setVerdict("Riot!", "yes", [["Inmates who joined", "\(n)"], ["Injured", "\(hurt)"], ["Killed", "\(dead + (guard ? 1 : 0))"]], kicker: "Riot", art: "handcuffs")
+            return setVerdict("Riot!", "yes", [["Inmates who joined", "\(n)"], ["Injured", "\(hurt)"], ["Killed", "\(dead + (guardDied ? 1 : 0))"]], kicker: "Riot", art: "handcuffs")
         }
-        let extra = ri(1, 3) + (dead > 0 ? ri(1, 3) : 0) + (guard ? ri(4, 8) : 0)
+        let extra = ri(1, 3) + (dead > 0 ? ri(1, 3) : 0) + (guardDied ? ri(4, 8) : 0)
         editPrison { $0.left += extra; $0.total += extra }
-        write("\(W.line), and \(n) inmates joined in. The riot took over the block for hours. \(hurt) people were hurt\(killedT)\(guard ? ". A guard died" : "").\(you) When it was over, \(extra) year\(extra > 1 ? "s were" : " was") added to your sentence for starting it.")
-        setVerdict("Riot!", "no", [["Inmates who joined", "\(n)"], ["Injured", "\(hurt)"], ["Killed", "\(dead + (guard ? 1 : 0))"], ["Years added", "\(extra)"]], kicker: "Riot", art: "handcuffs")
+        write("\(W.line), and \(n) inmates joined in. The riot took over the block for hours. \(hurt) people were hurt\(killedT)\(guardDied ? ". A guard died" : "").\(you) When it was over, \(extra) year\(extra > 1 ? "s were" : " was") added to your sentence for starting it.")
+        setVerdict("Riot!", "no", [["Inmates who joined", "\(n)"], ["Injured", "\(hurt)"], ["Killed", "\(dead + (guardDied ? 1 : 0))"], ["Years added", "\(extra)"]], kicker: "Riot", art: "handcuffs")
     }
     /// The Sentence popup.
     public func sentenceModal() -> Modal? {
         guard let pr = prisonOf() else { return nil }
-        var rows = [["Sentence", pr.total >= 60 ? "Life" : "\(pr.total) year\(pr.total > 1 ? "s" : "")"], ["Years left", pr.total >= 60 ? "Life" : "\(pr.left)"], ["Prison", pr.name ?? ""], ["Security", Game.secWord[pr.sec ?? "medium"] ?? ""], ["Crimes", Game.cap(pr.crime)]]
+        var rows = [["Sentence", pr.total >= 60 ? "Life" : "\(pr.total) year\(pr.total > 1 ? "s" : "")"], ["Years left", pr.total >= 60 ? "Life" : "\(pr.left)"], ["Prison", pr.name ?? ""], ["Security", Game.secWord[pr.sec ?? "medium"] ?? ""], ["Crimes", Fmt.cap(pr.crime)]]
         if let g = pr.gang { rows.append(["Gang", T("PRISON_GANGS")[g]["n"].string]) }
         return Modal(kicker: "\(c.first) \(c.last)", title: "Prison Sentence", body: "", tone: "", art: "handcuffs", rows: rows, meters: [ModalMeter(label: "Behavior", value: pr.behave), ModalMeter(label: "Respect", value: pr.respect ?? 20)])
     }

@@ -346,6 +346,7 @@ public struct Character: Codable, Equatable {
     public var mem: [String: Bool]? = nil
     /// Dev console fame override (0-100).
     public var fameDev: Int? = nil
+    public var actor: ActorCareer? = nil
     public var social = SocialStats()
     public var props: [Home] = []
     public var garage: [GarageItem] = []

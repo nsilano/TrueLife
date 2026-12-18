@@ -312,6 +312,7 @@ function continueAs(id){const old=C();if(old.alive)return R("You're still alive.
 // ===== Fame: how well-known you are (0-100), from any source. Famous people get fame events (fans, paparazzi, tabloids). =====
 const FAME_WORDS=[[90,"Superstar"],[70,"Very famous"],[50,"Famous"],[30,"Locally known"],[0,"Unknown"]];
 function fameParts(){const c=C(),out=[];const lg=x=>Math.log10(Math.max(1,x));
+ if(c.actor?.renown)out.push(["Acting",c.actor.renown]);
  const f=c.social&&c.social.acc?socReal():0;if(f>=1e4)out.push(["Social media",Math.round(20*lg(f)-60)]);
  const j=c.job;if(j&&(j.sector==="special"||/^sp_/.test(j.id||""))&&j.titles.length>1){const lv=Math.min(j.level,j.titles.length-1)/(j.titles.length-1);if(lv>=.4)out.push([jobTitle(j),Math.round(25+lv*65)])}
  const nw=netWorth();if(nw>=1e8)out.push(["Wealth",Math.round(20*lg(nw)-120)]);
