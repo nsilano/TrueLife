@@ -27,7 +27,7 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - Stolen cars: car theft puts the car in your vehicles, marked STOLEN. Driving it risks being pulled over, or you can sell it to a chop shop (web + Swift).
 - Death screen: an original headstone with an obituary (web + Swift).
 - Hit animation, screen shake and haptics (web + Swift).
-- Dev console for testing (web + Swift).
+- Dev console for testing (web + Swift), including a dedicated maximum acting skill command that does not alter fame, credits or representation.
 
 ### In progress / half-done
 - **Character portraits:** the owner is generating layered, shoulders-up avatar art in ChatGPT. Parts: base face in 10 skin tones, eyes, brows, nose, mouth, facial hair, 30+ hairstyles in front and back layers, 20+ shirts and accessories, all on one 1024×1024 transparent canvas. When the PNGs arrive, build a random portrait composer (web first, then Swift) and show the portraits on people and inmates.
@@ -35,7 +35,7 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
 ### Build and test status (updated 2026-12-19)
-- **Latest feature:** randomized actor publicity outcomes and color-coded intensity meters on web and Swift. Web build succeeds (2139 KB, 336 events); built-engine actor tests pass, including 120 seeded publicity trials and previous reputation, viewership, release and contract checks. 375×667 Playwright launch blocked by missing Chromium; Swift executable absent. Prior UI tests remain historical.
+- **Latest feature:** DEV → Acting → Max acting skill (100%) sets only persistent acting skill; web build and engine regression tests pass. Also includes randomized actor publicity outcomes and color-coded intensity meters on web and Swift. Web build succeeds (2139 KB, 336 events); built-engine actor tests pass, including 120 seeded publicity trials and previous reputation, viewership, release and contract checks. 375×667 Playwright launch blocked by missing Chromium; Swift executable absent. Prior UI tests remain historical.
 - The following older baseline is retained for regression history (2026-12-18, commit `1ccfe64`).
 - **Web build:** `python3 web/build.py` succeeds: `dist/index.html` is 2092 KB, with 336 events.
 - **Web tests:** 81 Playwright files in `web/test/`. One full run in a row gave 69 passing and 12 failing. On a rerun:
@@ -71,6 +71,21 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (Acting skill developer command) – 2026-12-19, ChatGPT
+**What the owner asked for:** Allow the developer console to force acting skill to 100% without needing to force superstar fame, for faster feature testing.
+
+**What changed for the player:** DEV → Acting displays current skill and includes a Max acting skill (100%) button. It persists skill immediately and leaves fame, credits, agent, active productions and other character stats alone. Normal casting portfolio and callback requirements remain in force.
+
+**How it works (code):** web/src/dev.js adds devActorSkill, creating a default actor career if missing; screens2.js wires the button into the existing saved dev action path. Swift mirrors this in Core/Dev.swift and Views/DevConsole.swift. No save migration.
+
+**Web ↔ Swift parity:** Both engines and developer drawers provide the same command.
+
+**Tests:** Rebuilt web/dist/index.html; actor_engine.js passes (includes initial actor, existing actor, preservation of fame/credits/agent/renown). dev.js UI test checks the displayed value and reload persistence; browser unavailable due missing Chromium. Swift testDevActorSkill checks creation, isolation and JSON round trip; Swift toolchain unavailable here.
+
+**Files:** web/src/dev.js, web/src/screens2.js, web/test/dev.js, web/test/actor_engine.js, web/dist/index.html, TrueLife/Core/Dev.swift, TrueLife/Views/DevConsole.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Follow-up:** Run dev drawer browser and Swift tests when toolchains are available; verify mobile layout.
 
 ### Changed (Random publicity stunt results) – 2026-12-19, ChatGPT
 **What the owner asked for:** Replace the bare positive/negative publicity result with a randomly selected stunt description and one intensity bar, green for positive publicity or red for negative publicity.

@@ -4879,6 +4879,7 @@ function devClearEvent(){if(!S.pending)return R("No event is waiting.",false);S.
 function devSocTier(k){if(!SOC_TIERS[k])return R("Pick a level.",false);const s=soc();s.tier=k;return R(`Social media potential set to ${SOC_TIERS[k].name}.`)}
 function devSocBreak(){const s=soc();s.broke=false;s.forceBreak=true;return R("Your next post will blow up.")}
 function devFame(v){const c=C();if(v==="off"){delete c.fameDev;return R(`Fame is back to normal: ${fameWord()} (${fame()}/100).`)}c.fameDev=Math.max(0,Math.min(100,+v||0));return R(`Fame set to ${fameWord()} (${fame()}/100).`)}
+function devActorSkill(){const c=C();const a=c.actor??={skill:0,renown:0,credits:[],agent:null};a.skill=100;return R("Acting skill set to 100/100.")}
 function devFameEvent(){const c=C();if(S.pending)return R("Answer the event that's waiting first.",false);if(fame()<30)return R("You need to be at least locally known (30). Set fame first.",false);
  const pool=EVENTS.filter(e=>e.requires&&e.requires.minFame!=null&&e.choices&&C().age>=e.minAge&&C().age<=e.maxAge&&meets(e.requires)&&[...tokensOf(e)].every(canBind));if(!pool.length)return R("No fame events fit right now.",false);present(pick(pool));return R("A fame event is waiting.")}
 
@@ -5949,13 +5950,14 @@ function renderDev(){let el=document.getElementById("dev");const app=$("app");
   <label class="dvc"><input type="checkbox" id="devsafe" ${dev.safe?"checked":""}> Stay healthy on the way (no dying)</label>
   <div class="dvm">Events on the way are auto-answered with the first available choice.</div>
   <h5>Fame</h5><div class="dvm">Now: ${esc(fameWord())} (${fame()}/100)${c.fameDev!=null?" · forced":""}</div><div class="dvg">${[["0","Unknown"],["55","Famous"],["75","Very famous"],["95","Superstar"],["off","Real fame"]].map(([v,l])=>btn("dev","fame|"+v,l)).join("")}${btn("dev","fameev","Fame event now")}</div>
+  <h5>Acting</h5><div class="dvm">Acting skill: ${c.actor?.skill||0}/100</div><div class="dvg">${btn("dev","actorskill","Max acting skill (100%)")}</div>
   <h5>Social media potential</h5><div class="dvm">Now: ${esc(c.social&&SOC_TIERS[c.social.tier]?SOC_TIERS[c.social.tier].name:"Not rolled yet")}${c.social&&c.social.broke?" · big break used":""}</div><div class="dvg">${Object.keys(SOC_TIERS).map(k=>btn("dev","soctier|"+k,SOC_TIERS[k].name)).join("")}${btn("dev","socbreak","Blow up next post")}</div>
   <h5>Quick fixes</h5><div class="dvg">${btn("dev","stats","Max stats")}${btn("dev","license","Get license")}${btn("dev","diploma","Diploma")}${btn("dev","record","Clear record")}${btn("dev","event","Dismiss event")}</div>`}
 Object.assign(H,{devtoggle:()=>{dev.open=!dev.open;renderDev()},
  dev:x=>{const[k,v]=split(x);let r;const cb=document.getElementById("devsafe");if(cb)dev.safe=cb.checked;
   if(k==="money")r=devMoney(+v);else if(k==="moneyin")r=devMoney(+document.getElementById("devmoney").value);else if(k==="setmoney")r=devSetMoney(document.getElementById("devmoney").value);
   else if(k==="age")r=devJump(+v,dev.safe);else if(k==="agein")r=devJump(+document.getElementById("devage").value,dev.safe);
-  else if(k==="stats")r=devMaxStats();else if(k==="license")r=devLicense();else if(k==="diploma")r=devDiploma();else if(k==="record")r=devClearRecord();else if(k==="event")r=devClearEvent();else if(k==="soctier")r=devSocTier(v);else if(k==="socbreak")r=devSocBreak();else if(k==="fame")r=devFame(v);else if(k==="fameev")r=devFameEvent();
+  else if(k==="stats")r=devMaxStats();else if(k==="license")r=devLicense();else if(k==="diploma")r=devDiploma();else if(k==="record")r=devClearRecord();else if(k==="event")r=devClearEvent();else if(k==="soctier")r=devSocTier(v);else if(k==="socbreak")r=devSocBreak();else if(k==="fame")r=devFame(v);else if(k==="fameev")r=devFameEvent();else if(k==="actorskill")r=devActorSkill();
   if(!r)return;ui.out=null;ui.modal=null;save();renderMain();renderDev();const s=document.querySelector("#dev .dvs");if(s){const m=document.createElement("div");m.className="dvm "+(r.ok?"ok":"no");m.textContent=r.m;s.after(m)}}});
 {const _rm=renderMain;renderMain=function(){_rm.apply(this,arguments);renderDev()}}
 // ----- Job menu, coworkers, vehicle menu -----

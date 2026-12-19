@@ -44,6 +44,12 @@ extension Game {
         guard let v else { c.fameDev = nil; return R("Fame is back to normal: \(fameWord) (\(fame)/100).") }
         c.fameDev = max(0, min(100, v)); return R("Fame set to \(fameWord) (\(fame)/100).")
     }
+    public func devActorSkill() -> Result {
+        var a = c.actor ?? ActorCareer()
+        a.skill = 100
+        c.actor = a
+        return R("Acting skill set to 100/100.")
+    }
     public func devFameEvent() -> Result {
         if s.pending != nil { return NO("Answer the event that's waiting first.") }
         if fame < 30 { return NO("You need to be at least locally known (30). Set fame first.") }

@@ -90,6 +90,12 @@ const paid=e.money;finishFilm();assert.equal(e.money,paid);assert.equal(NOTICES.
 e.yr.uses={};e.actor.agent=0;const extra=castingBoard("extra")[0];S.rng=910;
 assert(actorAction("read|"+extra.key).ask);assert(actorAction("take|"+extra.key).ok);
 assert.equal(e.actor.credits[0].rate,extra.rate);assert.equal(e.actor.credits[0].fee,Math.round(extra.rate*.08));
+newLife("Dev","Test","female",{country:"United States"});S.pending=null;
+const devChar=C();devChar.actor=null;devChar.fameDev=95;
+assert(devActorSkill().ok);assert.equal(devChar.actor.skill,100);assert.equal(devChar.fameDev,95);assert.equal(devChar.actor.agent,null);assert.equal(devChar.actor.credits.length,0);assert.equal(devChar.actor.renown,0);
+devChar.actor.skill=20;devChar.actor.agent=1;devChar.actor.credits.push({role:"Extra",net:100,age:18});devChar.actor.renown=12;
+const beforeDev=JSON.stringify({...devChar.actor,skill:100});assert(devActorSkill().ok);assert.equal(JSON.stringify(devChar.actor),beforeDev);
+console.log("PASS developer acting skill initializes and preserves career data");
 console.log("PASS stable TV viewers, audience scores, older credit fallback and extra compensation");
 console.log("PASS persistent cast, confirmed practice, rehearsal, friendship, team chemistry and industry reputation");
 console.log("PASS film release, share rejection, superstar deal, locked fee and commission, reload, one-time settlement");

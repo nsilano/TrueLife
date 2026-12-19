@@ -238,6 +238,27 @@ final class CoreTests: XCTestCase {
         _ = g.devMaxStats(); XCTAssertEqual(g.c.st.health, 100)
     }
 
+    func testDevActorSkill() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States")
+        g.c.actor = nil
+        XCTAssertTrue(g.devActorSkill().ok)
+        XCTAssertEqual(g.c.actor?.skill, 100)
+        XCTAssertTrue(g.c.actor?.credits.isEmpty == true)
+        g.c.actor?.skill = 12
+        g.c.actor?.renown = 23
+        g.c.actor?.agent = 0
+        g.c.actor?.credits = [.init(title: "Test", role: "Extra", age: 18, net: 100)]
+        g.c.fameDev = 42
+        var expected = try XCTUnwrap(g.c.actor)
+        expected.skill = 100
+        XCTAssertTrue(g.devActorSkill().ok)
+        XCTAssertEqual(g.c.actor, expected)
+        XCTAssertEqual(g.c.fameDev, 42)
+        g.s = try JSONDecoder().decode(State.self, from: JSONEncoder().encode(g.s))
+        XCTAssertEqual(g.c.actor, expected)
+    }
+
     func testSetupHelpers() throws {
         let g = try makeGame()
         let f = g.rollSetup()
