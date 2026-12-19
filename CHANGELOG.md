@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (not merged; `main` is outdated) · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Filmography now lists completed movies and individual TV seasons by title/role and performance, with separate detail pages for earnings, commissions, production metrics, simulated audience scores, TV viewership and film box office. Web engine tested; Swift parity implemented but uncompiled.
 - Active film and TV jobs now have an interactive production hub: separate popularity and performance, persistent cast/crew contacts, rehearsals, character development, practice and publicity. Real relationships and professional reputation affect release/season results and future casting. Web engine tested; Swift port not yet compiled.
 - Feature films now release and pay once on the next birthday; filmography retains box office, reception, popularity and compensation. Movie offers support fee negotiation and 1%, 3% or 5% worldwide box-office participation; only established superstars are eligible. Background work still pays immediately. Web verified, Swift port awaiting compilation.
 - Fame progression (web + Swift): actor ranks, skill/fame/credit/earnings-based quotes, follower growth from completed roles, Fame activities at 10%, gold main-screen meter at any positive fame (1%+). Five confirmed activities with yearly limits.
@@ -34,7 +35,7 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
 ### Build and test status (updated 2026-12-19)
-- **Latest feature:** web build succeeds (2135 KB, 336 events); browser-free built-engine actor test passes persistent cast, practice, rehearsal, friendship, chemistry, professional reputation and previous film/TV/agent settlement. Playwright actor test cannot launch (Chromium absent); Swift toolchain absent, so new Swift code and tests remain uncompiled. Previous browser test results are historical.
+- **Latest feature:** web build succeeds (2137 KB, 336 events); built-engine actor test passes viewership, audience ratings, old-save fallback, background pay and prior production/agent tests. 375×667 Playwright launch blocked by missing Chromium; Swift executable absent. Prior UI tests remain historical.
 - The following older baseline is retained for regression history (2026-12-18, commit `1ccfe64`).
 - **Web build:** `python3 web/build.py` succeeds: `dist/index.html` is 2092 KB, with 336 events.
 - **Web tests:** 81 Playwright files in `web/test/`. One full run in a row gave 69 passing and 12 failing. On a rerun:
@@ -54,7 +55,7 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - See the build and test status above.
 
 ### Next steps (in priority order)
-1. Run updated Playwright actor test and Swift actor tests when their toolchains are available. Verify active production, cast/contact interactions and persistent relationships; film release and payment, contract/share prompts, agent and three season notice layouts at 375×667 and on iPhone. Play-test fame and earnings balance over a full career (especially progression from background jobs to independent films and major studios); check actor/fame menus on iPhone in Xcode. Investigate the Swift tests listed above.
+1. Run updated Playwright actor test and Swift actor tests when their toolchains are available. Verify the new Filmography list and credit detail page, active production, cast/contact interactions and persistent relationships; film release and payment, contract/share prompts, agent and three season notice layouts at 375×667 and on iPhone. Play-test fame and earnings balance over a full career (especially progression from background jobs to independent films and major studios); check actor/fame menus on iPhone in Xcode. Investigate the Swift tests listed above.
 2. Character portrait system, once the art exists.
 3. Riot snake mini-game, using the portraits.
 4. Replace the placeholder car names and social app names with original ones before release.
@@ -70,6 +71,28 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (Organized filmography and audience analytics) – 2026-12-19, ChatGPT
+**What the owner asked for:** Make filmography a simple list of movies and individual TV seasons with performance bars, and show all other statistics when a credit is tapped. Add viewership and review data.
+
+**What changed for the player:**
+- Filmography now displays only completed credits, newest first: title, film role or TV season number, performance bar, film/TV icon and navigation chevron. Each row opens a scrollable detail page; no award icons imply awards that have not been earned.
+- Detail sections: role, character, release age, genre, studio, season, episodes and renewal outcome when known; performance, popularity (retention for TV), critic reception, audience score and audience impact; TV average viewers per episode and total episode views (not unique people); films show budget, worldwide box office and gross-to-budget multiple (not profit); pay rate, box office share, gross earnings, agent commission and take-home pay. Extras now record their exact fee and commission. No unrecorded historical earnings or review scores are invented.
+- Simulated audience score = floor((2*retention + impact + critical)/4) for TV, floor((3*popularity + critical)/4) for movies, clamped 0–100. Average TV viewership = 25,000 + 2,200*score², yielding 25K–22.025M per episode; total episode views = average * number of episodes. These are fictional in-game estimates, not a real review site's data. They reflect reception and popularity; no RNG or effect on existing balance/renewal formulas.
+
+**How it works (code):**
+- Web: work.js adds creditAudience/creditViewers, stores audience, viewers, genre, part, studio and commission percentage upon settlement; record actual background gross/commission. screens2.js creditsScreen renders navigation rows; creditScreen renders grouped metrics, registered as credit|index.
+- Swift: Core/Acting.swift Credit gains optional part/studio/cut/audience/viewers and computed audienceScore/averageViewers; finishSeries/finishFilm/background settlement capture the same metrics. Views/WorkScreens.swift uses Route.casting("credit|index") and ActorCreditContent.
+- Legacy saves use deterministic derived reviews/viewership when original metrics suffice; for TV lacking critic score, use impact in the audience formula. Unknown fields are omitted, not shown as zero. Existing pay, recognition, history and settlement unchanged.
+
+**Web ↔ Swift parity:** Implemented both; Swift not compiled.
+
+**Tests:** python3 web/build.py, node web/test/actor_engine.js and git diff --check pass. Tests assert stable audience and viewer calculations, stronger reception increases viewers, legacy fallback, film scores, persisted metadata, background commission, and prior settlement cases. Updated Playwright actor.js taps individual TV and extra credits; cannot launch (Chromium missing). Added CoreTests assertions; Swift executable unavailable.
+
+**Files touched:** CHANGELOG.md, web/src/work.js, web/src/screens2.js, web/dist/index.html, web/test/actor_engine.js, web/test/actor.js, TrueLife/Core/Acting.swift, TrueLife/Views/WorkScreens.swift, Tests/LifeSimCoreTests/CoreTests.swift.
+
+**Not done / follow-ups:** Verify device/browser UI and Swift compile when available; play-test viewership scale. No award system was added. Git pull is blocked by SSL certificate; verified remote head and tree via GitHub connector, using leased branch update.
+
 
 ### 2026-12-19 — Interactive actor production and lasting industry relationships (ChatGPT)
 - Owner request: replace passive awaiting-release state with a working actor job, distinct show popularity and player performance, character development, rehearsal, cast friendships and dating, and career benefit from good performances and reputation. Implemented in TrueLife's existing UI rather than copying another game's art or layout exactly.

@@ -29,6 +29,20 @@ public struct ActorCareer: Codable, Equatable {
         public var critical: Int?
         public var pop, box, budget, share, sharePay: Int?
         public var genre: String?
+        public var part, studio: String?
+        public var cut, audience, viewers: Int?
+        public var audienceScore: Int? {
+            if let audience { return audience }
+            if season != nil, let retention, let impact { return clamp((2 * retention + impact + (critical ?? impact)) / 4) }
+            if let pop, let critical { return clamp((3 * pop + critical) / 4) }
+            return nil
+        }
+        public var averageViewers: Int? {
+            guard season != nil else { return nil }
+            if let viewers { return viewers }
+            guard let score = audienceScore else { return nil }
+            return 25000 + 2200 * score * score
+        }
     }
     public var skill = 0, renown = 0
     /// Set once the first speaking credit has turned social-media fans into acting recognition.
@@ -160,8 +174,10 @@ extension Game {
         let critical = clamp((show.script * 2 + show.perf + impact) / 4)
         let renewed = c.prison == nil && !c.retired && ch(Double(min(95,(impact + retention) / 2)) / 100)
         c.money += net; a.skill = clamp(a.skill + 4); actorRecognition(&a, role:show.role, impact:impact, net:net); actorProfessional(&a,show.perf,bond)
-        a.credits.insert(.init(title: show.title, role: show.role, age: c.age, net: net, perf: show.perf, season: show.season,
-                               impact: impact, retention: retention, episodes: show.episodes, rate: show.rate, fee: fee, renewed: renewed, critical: critical), at: 0)
+        var credit = ActorCareer.Credit(title: show.title, role: show.role, age: c.age, net: net, perf: show.perf, season: show.season,
+                               impact: impact, retention: retention, episodes: show.episodes, rate: show.rate, fee: fee, renewed: renewed, critical: critical, genre: show.genre, part: show.part, studio: show.studio, cut: show.cut)
+        credit.audience = credit.audienceScore; credit.viewers = credit.averageViewers
+        a.credits.insert(credit, at: 0)
         let outcome = renewed ? "Renewed for season \(show.season + 1)!" : "The show ended."
         write("\(show.title) season \(show.season) paid you \(Fmt.money(net)) after \(Fmt.money(fee)) commission for \(show.episodes) episodes. Audience impact \(impact)/100, retention \(retention)%. \(outcome)")
         let showRows = [["Series","\(show.title) · \(show.genre)"],["Role","\(show.part) (\(show.role))"],["Studio",show.studio]]
@@ -191,7 +207,9 @@ extension Game {
         let share = (box * m.share + 50) / 100, gross = m.rate + share
         let fee = (gross * m.cut + 50) / 100, net = gross - fee
         a.film = nil; c.money += net; a.skill = clamp(a.skill + 4); actorRecognition(&a, role:m.role, impact:pop, net:net); actorProfessional(&a,m.perf,bond)
-        a.credits.insert(.init(title:m.title,role:m.role,age:c.age,net:net,perf:m.perf,rate:m.rate,fee:fee,critical:critical,pop:pop,box:box,budget:m.budget,share:m.share,sharePay:share,genre:m.genre),at:0)
+        var credit = ActorCareer.Credit(title:m.title,role:m.role,age:c.age,net:net,perf:m.perf,rate:m.rate,fee:fee,critical:critical,pop:pop,box:box,budget:m.budget,share:m.share,sharePay:share,genre:m.genre,part:m.part,studio:m.studio,cut:m.cut)
+        credit.audience = credit.audienceScore
+        a.credits.insert(credit,at:0)
         c.actor = a
         write("\(m.title) opened in cinemas with \(Fmt.money(box)) worldwide box office. You received \(Fmt.money(net)) after commission.")
         notices.append(Modal(kicker:"Cinema",title:"Film release",body:"\(m.title) has completed its theatrical run.",tone:"yes",
@@ -494,7 +512,7 @@ extension Game {
         c.money += net
         a.skill = clamp(a.skill + 3)
         actorRecognition(&a, role:r.role, impact:(r.score + a.skill) / 2, net:net)
-        a.credits.insert(.init(title: r.title, role: r.role, age: c.age, net: net, perf:a.skill), at: 0)
+        a.credits.insert(.init(title: r.title, role: r.role, age: c.age, net: net, perf:a.skill, rate:r.rate, fee:fee, genre:r.genre, part:r.job, studio:r.studio, cut:cut), at: 0)
         let episodes = tv ? " for \(r.episodes) episodes" : ""
         let commission = fee > 0 ? " Your agent earned \(Fmt.money(fee))." : ""
         return R("You played \(r.job) in \(r.title)\(episodes).\(commission) You took home \(Fmt.money(net)).", title: "That's a wrap!", tone: "yes")

@@ -152,7 +152,21 @@ function castPersonScreen(id){
  const p=person(id);if(!p?.alive||!p.actorContact)return{title:"Industry contact",html:card(null,"This person is unavailable.")};
  const m=castMember(id);
  return{title:p.first,html:card(null,`<div class="big">${esc(nameOf(p))}</div>`+il(m?.role||p.occ,"Age "+p.age)+statRow("Relationship",p.close)+statRow("Fame",p.actorFame||0))+sec("Activities")+CAST_CONTACT_ACTIONS.filter(([k])=>castContactAvailable(p,k)).map(([k,title,sub,icon])=>li({a:"casting",x:"contact:"+k+"|"+id,title,sub,icon,off:yrCount("cast:"+k+":"+id)>=(k==="rehearse"?2:1)})).join("")}}
-function creditsScreen(){const a=C().actor;return{title:"Filmography",html:card("Acting",il("Acting skill",a.skill+"/100")+il("Acting fame",a.renown+"/100")+il("Take-home pay",money(a.credits.reduce((s,x)=>s+x.net,0))))+a.credits.map(x=>card(x.title+(x.season?" · S"+x.season:""),il("Age "+x.age+" · "+x.role,money(x.net))+(x.perf!=null?statRow("Performance",x.perf):"")+(x.box!=null?il("Genre",x.genre)+il("Worldwide box office",money(x.box))+il("Guaranteed fee",money(x.rate))+il("Box office share ("+x.share+"%)",money(x.sharePay))+il("Agent",money(x.fee))+statRow("Popularity",x.pop)+statRow("Critical reception",x.critical):"")+(x.season?il(x.renewed?"Renewed":"Ended",x.episodes+" × "+money(x.rate))+il("Agent",money(x.fee))+statRow("Impact",x.impact)+statRow("Retention",x.retention)+(x.critical!=null?statRow("Critical reception",x.critical):""):""))).join("")}}
+function creditsScreen(){
+ const credits=C().actor?.credits||[];
+ return{title:"Filmography",html:credits.length?credits.map((x,i)=>li({a:"go",x:"credit|"+i,nav:true,icon:x.season?"tv":"film",title:x.title,t2:x.season?"(Season "+x.season+")":"("+x.role+" Role)",sub:"Performance",bar:x.perf})).join(""):card(null,"No completed credits yet.")}
+}
+function creditScreen(id){
+ const x=C().actor?.credits?.[Number(id)];if(!x)return{title:"Credit",html:card(null,"This credit is unavailable.")};
+ const tv=!!x.season,viewers=creditViewers(x),audience=creditAudience(x),num=n=>n.toLocaleString("en-US");
+ const item=(label,value)=>value==null?"":il(label,value),amt=(label,value)=>item(label,value==null?null:money(value)),meter=(label,value)=>value==null?"":statRow(label,value);
+ let h=card(x.title,item("Role",x.part?x.part+" ("+x.role+")":x.role)+item("Age at release",x.age)+item("Genre",x.genre)+item("Studio",x.studio)+item("Season",x.season)+item("Episodes",x.episodes)+item("Outcome",x.renewed==null?null:x.renewed?"Renewed":"Ended"));
+ h+=card("Performance & reviews",meter("Performance",x.perf)+meter("Popularity",tv?x.retention:x.pop)+meter("Critical reception",x.critical)+meter("Audience score",audience)+meter("Audience impact",x.impact));
+ if(viewers!=null)h+=card("Viewership",il("Average per episode",num(viewers))+item("Total episode views",x.episodes==null?null:num(viewers*x.episodes)));
+ if(x.box!=null)h+=card("Box office",amt("Production budget",x.budget)+amt("Worldwide box office",x.box)+item("Gross / budget",x.budget>0?(x.box/x.budget).toFixed(2)+"×":null));
+ h+=card("Earnings",amt(tv?"Per episode":"Guaranteed fee",x.rate)+amt(x.share!=null?"Box office share ("+x.share+"%)":"Box office share",x.sharePay)+amt("Gross earnings",x.fee!=null?x.net+x.fee:null)+amt(x.cut!=null?"Agent commission ("+x.cut+"%)":"Agent commission",x.fee)+amt("Take-home pay",x.net));
+ return{title:tv?"Season "+x.season:"Film credit",html:h}
+}
 function castingScreen(kind){
  const tv=kind==="tv",booked=yrCount("screenRole");
  return{title:tv?"Television Roles":"Movie Roles",html:'<div class="casting-list">'+castingBoard(kind).map(r=>{
@@ -225,7 +239,7 @@ function loansScreen(){const c=C(),sc=creditScore(),L=loanList();
  return{title:"Loans",html:h}}
 Object.assign(SCREENS,{loans:loansScreen});
 Object.assign(SCREENS,{property:propertyScreen,propinfo:propinfoScreen,amenities:amenitiesScreen,giftprop:giftpropScreen});
-Object.assign(SCREENS,{fleetcars:fleetCarsScreen,dock:dockScreen,hangar:hangarScreen,pcar:pcarScreen,relocate:relocateScreen,fight:fightScreen,special:specialScreen,actor:actorScreen,production:productionScreen,castcrew:castCrewScreen,castperson:castPersonScreen,audition:auditionsScreen,roles:castingScreen,credits:creditsScreen,spec:specScreen,social:socialScreen,socacct:socAcctScreen,fast:fastScreen,shopping:shoppingScreen,store:storeScreen,listing:listingScreen,properties:propertiesScreen,buycar:buycarScreen,garage:garageScreen,assets:assetsScreen,fields:fieldsScreen,jobs:jobsScreen,ptjobs:ptjobsScreen,recruiter:recruiterScreen,military:militaryScreen,gigs:gigsScreen});
+Object.assign(SCREENS,{fleetcars:fleetCarsScreen,dock:dockScreen,hangar:hangarScreen,pcar:pcarScreen,relocate:relocateScreen,fight:fightScreen,special:specialScreen,actor:actorScreen,production:productionScreen,castcrew:castCrewScreen,castperson:castPersonScreen,audition:auditionsScreen,roles:castingScreen,credits:creditsScreen,credit:creditScreen,spec:specScreen,social:socialScreen,socacct:socAcctScreen,fast:fastScreen,shopping:shoppingScreen,store:storeScreen,listing:listingScreen,properties:propertiesScreen,buycar:buycarScreen,garage:garageScreen,assets:assetsScreen,fields:fieldsScreen,jobs:jobsScreen,ptjobs:ptjobsScreen,recruiter:recruiterScreen,military:militaryScreen,gigs:gigsScreen});
 Object.assign(H,{
  shop:x=>{const[s,l]=x.split("|");ui.buy=purchaseInfo(s,l);renderMain()},closebuy:()=>{ui.buy=null;renderMain()},
  buyl:x=>{const[s,l,m]=x.split("|");ui.buy=null;out(moneyAct(buyListing,s,l,m))},

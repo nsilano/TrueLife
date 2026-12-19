@@ -323,7 +323,7 @@ struct CastingScreen: View {
         let _ = store.rev
         let g = store.game, a = store.c.actor ?? ActorCareer()
         let title = ["cast":"Cast & Crew","production":"Actor","special":"Special Careers","actor":"Actor","audition":"Audition","film":"Movie Roles","tv":"Television Roles","credits":"Filmography"]
-        Page(title: title[page] ?? "Actor") {
+        Page(title: page.hasPrefix("credit|") ? "Credit details" : title[page] ?? "Actor") {
             switch page {
             case "special":
                 SectionTitle("Available careers")
@@ -368,23 +368,17 @@ struct CastingScreen: View {
                 link("tv","tv","Television Roles","Browse series auditions")
                 Row(icon:"mask",title:"Extra",sub:"Apply for paid background work",off:g.nextExtra() == nil) { choose("extra") }
             case "credits":
-                Note("Acting skill \(a.skill)/100 · Acting fame \(a.renown)/100\nTake-home pay \(Fmt.money(a.credits.reduce(0) { $0 + $1.net }))")
+                if a.credits.isEmpty { Note("No completed credits yet.") }
                 ForEach(a.credits.indices, id: \.self) { i in
                     let x = a.credits[i]
-                    Note(x.title + (x.season.map { " · S\($0)" } ?? "") + "\nAge \(x.age) · \(x.role) · \(Fmt.money(x.net))")
-                    if let perf = x.perf { PopupMeters(items:[("Performance",perf)]) }
-                    if let box = x.box {
-                        Note((x.genre ?? "Film") + " · Box office " + Fmt.money(box) + "\nFee " + Fmt.money(x.rate ?? 0) + " · Share " + Fmt.money(x.sharePay ?? 0) + " · Agent " + Fmt.money(x.fee ?? 0))
-                        PopupMeters(items:[("Popularity",x.pop ?? 0),("Critical reception",x.critical ?? 0)])
-                    }
-                    if let impact = x.impact, let retention = x.retention {
-                        Note((x.renewed == true ? "Renewed" : "Ended") + " · \(x.episodes ?? 0) × \(Fmt.money(x.rate ?? 0)) · Agent \(Fmt.money(x.fee ?? 0))")
-                        PopupMeters(items:[("Impact",impact),("Retention",retention)])
-                        if let critical = x.critical { PopupMeters(items:[("Critical reception",critical)]) }
-                    }
+                    NavigationLink(value: Route.casting("credit|" + String(i))) {
+                        Row(icon:x.season == nil ? "film":"tv",title:x.title,title2:x.season.map { "(Season \($0))" } ?? "(" + x.role + " Role)",sub:"Performance",bar:x.perf,nav:true)
+                    }.buttonStyle(.plain)
                 }
             default:
-                if page.hasPrefix("contact|"), let p = g.person(String(page.dropFirst(8))), p.alive {
+                if page.hasPrefix("credit|"), let i = Int(page.dropFirst(7)), a.credits.indices.contains(i) {
+                    ActorCreditContent(credit:a.credits[i])
+                } else if page.hasPrefix("contact|"), let p = g.person(String(page.dropFirst(8))), p.alive {
                     ActorContactContent(p:p)
                 } else {
                     ForEach(g.castingBoard(page), id: \.key) { role in roleRow(role) }
@@ -407,6 +401,34 @@ struct CastingScreen: View {
     }
 }
 
+
+struct ActorCreditContent: View {
+    let credit: ActorCareer.Credit
+    private func item(_ name: String, _ value: String?) -> [String]? { value.map { [name,$0] } }
+    private func amount(_ name: String, _ value: Int?) -> [String]? { item(name,value.map { Fmt.money($0) }) }
+    var body: some View {
+        let x = credit
+        let tv = x.season != nil
+        Note(x.title)
+        PopupRows(rows:[item("Role",x.part.map { $0 + " (" + x.role + ")" } ?? x.role),item("Age at release",String(x.age)),item("Genre",x.genre),item("Studio",x.studio),item("Season",x.season.map { String($0) }),item("Episodes",x.episodes.map { String($0) }),item("Outcome",x.renewed.map { $0 ? "Renewed":"Ended" })].compactMap { $0 })
+        SectionTitle("Performance & reviews")
+        if let v = x.perf { StatBarRow(label:"Performance",value:v) }
+        if let v = tv ? x.retention : x.pop { StatBarRow(label:"Popularity",value:v) }
+        if let v = x.critical { StatBarRow(label:"Critical reception",value:v) }
+        if let v = x.audienceScore { StatBarRow(label:"Audience score",value:v) }
+        if let v = x.impact { StatBarRow(label:"Audience impact",value:v) }
+        if let v = x.averageViewers {
+            SectionTitle("Viewership")
+            PopupRows(rows:[item("Average per episode",Fmt.grp(v)),item("Total episode views",x.episodes.map { Fmt.grp(v * $0) })].compactMap { $0 })
+        }
+        if let box = x.box {
+            SectionTitle("Box office")
+            PopupRows(rows:[amount("Production budget",x.budget),amount("Worldwide box office",box),item("Gross / budget",x.budget.flatMap { $0 > 0 ? String(format:"%.2f×",Double(box)/Double($0)) : nil })].compactMap { $0 })
+        }
+        SectionTitle("Earnings")
+        PopupRows(rows:[amount(tv ? "Per episode":"Guaranteed fee",x.rate),amount(x.share.map { "Box office share (\($0)%)" } ?? "Box office share",x.sharePay),amount("Gross earnings",x.fee.map { x.net + $0 }),amount(x.cut.map { "Agent commission (\($0)%)" } ?? "Agent commission",x.fee),amount("Take-home pay",x.net)].compactMap { $0 })
+    }
+}
 
 struct ActorContactContent: View {
     @Environment(GameStore.self) private var store

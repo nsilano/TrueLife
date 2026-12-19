@@ -693,6 +693,17 @@ function castContactAvailable(p,action){
  if(["askout","hookup"].includes(action))return C().age>=18&&p.age>=18&&attracted(p)&&!partner()&&["cast","friend"].includes(p.rel);
  return true
 }
+// Reviews and viewership are simulated from the completed production, never rerolled on viewing.
+function creditAudience(x){
+ if(x.audience!=null)return x.audience;
+ if(x.season&&x.retention!=null&&x.impact!=null)return clamp(Math.floor((2*x.retention+x.impact+(x.critical??x.impact))/4));
+ if(x.pop!=null&&x.critical!=null)return clamp(Math.floor((3*x.pop+x.critical)/4));
+ return null
+}
+function creditViewers(x){
+ if(!x.season)return null;
+ const score=creditAudience(x);return x.viewers??(score==null?null:25000+2200*score*score)
+}
 function finishSeries(){
  const c=C(),a=c.actor,s=a?.show;if(!s||s.year>=c.age)return;
  const gross=s.rate*s.episodes,fee=Math.round(gross*s.cut/100),net=gross-fee;
@@ -701,7 +712,8 @@ function finishSeries(){
  const critical=clamp(Math.floor((s.script*2+s.perf+impact)/4));
  const renewed=!c.prison&&!c.retired&&ch(Math.min(95,Math.floor((impact+retention)/2))/100);
  c.money+=net;a.skill=clamp(a.skill+4);actorRecognition(a,s.role,impact,net);actorProfessional(a,s.perf,bond);
- a.credits.unshift({title:s.title,role:s.role,age:c.age,net,perf:s.perf,season:s.season,impact,retention,critical,renewed,episodes:s.episodes,rate:s.rate,fee});
+ const credit={title:s.title,role:s.role,age:c.age,net,perf:s.perf,season:s.season,impact,retention,critical,renewed,episodes:s.episodes,rate:s.rate,fee,genre:s.genre,part:s.part,studio:s.studio,cut:s.cut};
+ credit.audience=creditAudience(credit);credit.viewers=creditViewers(credit);a.credits.unshift(credit);
  write(s.title+" season "+s.season+" paid you "+money(net)+" after "+money(fee)+" commission for "+s.episodes+" episodes. Audience impact "+impact+"/100, retention "+retention+"%. "+(renewed?"Renewed for season "+(s.season+1)+"!":"The show ended."));
  const showRows=[["Series",s.title+" · "+s.genre],["Role",s.part+" ("+s.role+")"],["Studio",s.studio]];
  NOTICES.push({kicker:"Television",title:"Season results",tone:"yes",icon:"film",body:s.title+" has finished airing.",
@@ -725,7 +737,8 @@ function finishFilm(){
  const box=Math.round(m.budget*Math.max(5,20+4*pop+ri(-50,50))/100);
  const share=Math.round(box*m.share/100),gross=m.rate+share,fee=Math.round(gross*m.cut/100),net=gross-fee;
  a.film=null;c.money+=net;a.skill=clamp(a.skill+4);actorRecognition(a,m.role,pop,net);actorProfessional(a,m.perf,bond);
- a.credits.unshift({title:m.title,role:m.role,age:c.age,net,perf:m.perf,critical,pop,box,budget:m.budget,genre:m.genre,rate:m.rate,share:m.share,sharePay:share,fee});
+ const credit={title:m.title,role:m.role,age:c.age,net,perf:m.perf,critical,pop,box,budget:m.budget,genre:m.genre,rate:m.rate,share:m.share,sharePay:share,fee,part:m.part,studio:m.studio,cut:m.cut};
+ credit.audience=creditAudience(credit);a.credits.unshift(credit);
  write(m.title+" opened in cinemas with "+money(box)+" worldwide box office. You received "+money(net)+" after commission.");
  NOTICES.push({kicker:"Cinema",title:"Film release",tone:"yes",icon:"film",body:m.title+" has completed its theatrical run.",
  rows:[["Film",m.title+" · "+m.genre],["Role",m.part+" ("+m.role+")"],["Studio",m.studio],["Production budget",money(m.budget)],["Worldwide box office",money(box)]],meters:[["Popularity",pop],["Critical reception",critical],["Your performance",m.perf]]},
@@ -871,6 +884,6 @@ function actorAction(command){return act(0,()=>{
   ensureCast(a.film);return done("Contract signed","You joined "+r.title+". Develop your role and rehearse before aging up. The film releases and pays next year.")
  }
  c.money+=net;a.skill=clamp(a.skill+3);actorRecognition(a,r.role,Math.floor((r.score+a.skill)/2),net);
- a.credits.unshift({title:r.title,role:r.role,age:c.age,net,perf:a.skill});
+ a.credits.unshift({title:r.title,role:r.role,age:c.age,net,perf:a.skill,rate:r.rate,fee,genre:r.genre,studio:r.studio,part:r.job,cut});
  return done("That's a wrap!","You played "+r.job+" in "+r.title+(tv?" for "+r.episodes+" episodes":"")+"."+(fee?" Your agent earned "+money(fee)+".":"")+" You took home "+money(net)+".")
 })}
