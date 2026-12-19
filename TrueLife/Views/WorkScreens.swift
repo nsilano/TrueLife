@@ -343,11 +343,9 @@ struct CastingScreen: View {
                     Row(icon:"mask",title:"Practice",sub:"Run lines · \(3 - g.yrCount("lines")) sessions left",off:g.yrCount("lines") >= 3) { choose("practicePrompt") }
                     Row(icon:"star",title:"Publicity Stunt",sub:"Attract attention to the production",off:g.yrCount("promoTV") > 0) { choose("press") }
                     Row(icon:"exit",title:"Quit",sub:"Leave the production") { choose("quit") }
-                    StatBarRow(label:"Industry reputation",value:a.professional ?? 0)
                 } else {
                     Note(g.actorRank + " · \(a.credits.count) completed credits · " + Fmt.money(a.credits.reduce(0) { $0 + $1.net }) + " career earnings")
                     StatBarRow(label:"Recognition",value:a.renown)
-                    StatBarRow(label:"Industry reputation",value:a.professional ?? 0)
                     let agent = g.T("CASTING")["agent"][a.agent ?? -1]
                     let closed = g.nextExtra() == nil
                     Row(icon: "id", title: "Agent", sub: agent.isNull ? "Find a talent agent" : "\(agent[0].string) · \(agent[2].int)% commission") { choose("agent") }

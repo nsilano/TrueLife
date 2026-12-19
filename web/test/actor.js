@@ -20,6 +20,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
  await cast("lesson");await cast("train");await tap("okmodal");
  assert.equal((await state()).money,100000-await p.evaluate(()=>T.px(150)));
  await tap("back");await tap("back");await tap("tab","work");await go("special");await go("actor");
+ assert(!(await p.textContent("#pgbody")).includes("Industry reputation"));
  assert(!await p.evaluate(()=>T.actorAction("sign|0").ok));
  await cast("agent");await fit();const searchBalance=(await state()).money;
  await p.evaluate(()=>T.S().rng=4);await cast("agentSearch");assert((await p.innerText("#mdl")).includes("No interested agents"));await tap("okmodal");
@@ -35,6 +36,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
  await p.evaluate(()=>T.S().rng=910);await cast("read|tv18-8");await fit();await cast("negotiate|tv18-8");
  const before=await state();await cast("take|tv18-8");await tap("okmodal");assert.equal((await state()).money,before.money);
  await p.reload();await tap("tab","work");await go("special");await go("actor");
+ assert(!(await p.textContent("#pgbody")).includes("Industry reputation"));
  const show=(await state()).actor.show;assert(show);await cast("practicePrompt");await cast("practice");await tap("okmodal");await go("castcrew");const member=show.cast[0].id;await go("castperson|"+member);await cast("contact:rehearse|"+member);await p.evaluate(()=>T.S().rng=910);await cast("contactDo:rehearse|"+member);await tap("okmodal");await tap("back");await tap("back");assert((await state()).actor.show.perf>show.perf);
  await cast("details");await fit();await cast("cancel");await cast("developPrompt");await cast("develop");await tap("okmodal");await cast("press");await cast("promote");await tap("okmodal");
  await p.evaluate(()=>{T.S().rng=910;T.ageUp();T.S().pending=null;T.ui.mq=T.NOTICES.splice(0);T.ui.modal=T.ui.mq.shift();T.renderMain()});

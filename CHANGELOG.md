@@ -7,7 +7,7 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 
 ### State of the game right now
 - Filmography now lists completed movies and individual TV seasons by title/role and performance, with separate detail pages for earnings, commissions, production metrics, simulated audience scores, TV viewership and film box office. Web engine tested; Swift parity implemented but uncompiled.
-- Active film and TV jobs now have an interactive production hub: separate popularity and performance, persistent cast/crew contacts, rehearsals, character development, practice and publicity. Real relationships and professional reputation affect release/season results and future casting. Web engine tested; Swift port not yet compiled.
+- Active film and TV jobs now have an interactive production hub: separate popularity and performance, persistent cast/crew contacts, rehearsals, character development, practice and publicity. Real relationships and hidden professional reputation affect release/season results and future casting; the reputation bar is removed from both actor menus. Web engine tested; Swift port not yet compiled.
 - Feature films now release and pay once on the next birthday; filmography retains box office, reception, popularity and compensation. Movie offers support fee negotiation and 1%, 3% or 5% worldwide box-office participation; only established superstars are eligible. Background work still pays immediately. Web verified, Swift port awaiting compilation.
 - Fame progression (web + Swift): actor ranks, skill/fame/credit/earnings-based quotes, follower growth from completed roles, Fame activities at 10%, gold main-screen meter at any positive fame (1%+). Five confirmed activities with yearly limits.
 - Actor agent searches now cost $750 (local price), can fail, and reveal one interested agent at a time with profile and reputation; TV age-up produces consecutive season results, net earnings and renewal/cancellation notices (web + Swift; Swift compilation pending).
@@ -35,7 +35,7 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
 ### Build and test status (updated 2026-12-19)
-- **Latest feature:** web build succeeds (2137 KB, 336 events); built-engine actor test passes viewership, audience ratings, old-save fallback, background pay and prior production/agent tests. 375×667 Playwright launch blocked by missing Chromium; Swift executable absent. Prior UI tests remain historical.
+- **Latest feature:** removed the industry reputation bar from both actor menus on web and Swift. Web build succeeds (2137 KB, 336 events); built-engine actor tests pass, including persistent industry reputation, viewership, releases and contracts. 375×667 Playwright launch blocked by missing Chromium; Swift executable absent. Prior UI tests remain historical.
 - The following older baseline is retained for regression history (2026-12-18, commit `1ccfe64`).
 - **Web build:** `python3 web/build.py` succeeds: `dist/index.html` is 2092 KB, with 336 events.
 - **Web tests:** 81 Playwright files in `web/test/`. One full run in a row gave 69 passing and 12 failing. On a rerun:
@@ -71,6 +71,25 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (Cleaner actor menu) – 2026-12-19, ChatGPT
+**What the owner asked for:** Remove the cut-off industry reputation bar at the bottom of the actor menu; it clutters the action list.
+
+**What changed for the player:**
+- Removed the industry reputation bar from both the active-production and idle actor menus. All actions, performance, cast relationships, recognition and agent reputation remain unchanged.
+- Industry reputation still develops behind the scenes and affects career progression; no additional menu or visible statistic was added.
+
+**How it works (code):**
+- Removed only the two web stat-row render calls in screens2.js and their SwiftUI counterparts. The actor state, professional reputation calculations and casting rules are unchanged.
+
+**Web ↔ Swift parity:** Both interfaces updated; Swift compilation remains unverified.
+
+**Tests:** Rebuilt web bundle (2137 KB, 336 events); actor_engine.js passes all four test groups, including reputation and casting; actor.js syntax check and git diff --check pass. Added UI regression assertions for both menus; Playwright launch blocked by missing Chromium. Swift executable unavailable.
+
+**Files touched:** web/src/screens2.js, web/dist/index.html, web/test/actor.js, TrueLife/Views/WorkScreens.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Verify the result at 375×667 and on iPhone when browser and Swift toolchains are available.
+
 
 ### Changed (Organized filmography and audience analytics) – 2026-12-19, ChatGPT
 **What the owner asked for:** Make filmography a simple list of movies and individual TV seasons with performance bars, and show all other statistics when a credit is tapped. Add viewership and review data.
