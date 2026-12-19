@@ -274,6 +274,8 @@ extension Game {
         let a = c.age
         var inc: [FinRow] = [], exp: [FinRow] = []
         if let j = c.job { inc.append(FinRow(name: jobTitle(j), amount: j.vol ? jsRound(Double(j.salary) * (0.35 + rnd() * 1.5)) : j.salary)) }
+        let acting = actingPaid
+        if acting > 0 { inc.append(FinRow(name: "Acting income (after commission)", amount: acting)) }
         if c.retired && c.pension > 0 { inc.append(FinRow(name: "Pension", amount: c.pension)) }
         if statePension > 0 { inc.append(FinRow(name: a >= 65 ? "Senior benefits" : "State pension", amount: statePension)) }
         else if a >= 18 && ci["un"].int > 0 && c.job == nil && !c.retired && !inCollege && c.prison == nil && homeKind != "parents" && a < ci["pen"][0].int { inc.append(FinRow(name: "Unemployment assistance", amount: ci["un"].int)) }
@@ -371,7 +373,7 @@ extension Game {
         loanYear(&exp)
         if c.money < 0 && a >= 18 { exp.append(FinRow(name: "Debt interest", amount: jsRound(Double(-c.money) * 0.12))) }
         let spent = exp.reduce(0) { $0 + $1.amount }
-        c.money = c.money + gross - spent
+        c.money = c.money + gross - acting - spent // Production payouts were already deposited.
         // Only landlords get the yearly report: at least one property rented out (or rent collected this year).
         if (pRev > 0 || c.props.contains { $0.tn != nil }) && c.prison == nil { notices.append(portfolioReport(pRev, exp)) }
         loanAfterYear()

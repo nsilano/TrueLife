@@ -2,7 +2,7 @@
 const LOAN_TERMS=[1,3,5,10];
 const loanList=()=>C().loans||(C().loans=[]);
 const loanTotal=()=>loanList().reduce((s,l)=>s+l.bal,0)+(C().loan||0);
-const incomeNow=()=>{const c=C();return(c.job?c.job.salary:0)+(c.retired?c.pension:0)+(c.props||[]).reduce((s,p)=>s+rentOf(p),0)};
+const incomeNow=()=>{const c=C();return(c.job?c.job.salary:0)+(c.retired?c.pension:0)+actingIncome()+(c.props||[]).reduce((s,p)=>s+rentOf(p),0)};
 const netBeforeLoans=()=>netWorth()+loanList().reduce((s,l)=>s+l.bal,0);
 function creditScore(){const c=C(),cr=c.cred||(c.cred={ok:0,miss:0}),nw=netWorth(),inc=Math.max(incomeNow(),1);
  let s=540+Math.min(60,Math.max(0,c.age-18)*3)+Math.min(60,cr.ok*8);

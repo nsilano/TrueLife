@@ -478,7 +478,7 @@ const payrollOn=w=>Math.round(Math.max(0,w)*CI().pay);
 const statePension=()=>{const c=C();return c.age>=CI().pen[0]&&!c.prison?CI().pen[1]:0};
 // ----- Finances summary (the Finances popup) -----
 function finSummary(){const c=C(),sp=ppl("spouse")[0],f=c.finance;
- const mine=(c.job?c.job.salary:0)+(c.retired?(c.pension||0):0)+statePension()+(typeof socialIncome==="function"?socialIncome():0);
+ const regular=(c.job?c.job.salary:0)+(c.retired?(c.pension||0):0)+statePension()+(typeof socialIncome==="function"?socialIncome():0),mine=regular+actingIncome();
  const hers=sp&&sp.age>=18&&sp.income?Math.round(sp.income*.4):0;
  const liab=c.loan+(c.loans||[]).reduce((s,l)=>s+l.bal,0)+(homeInfo().kind==="own"?Math.round(c.home.mortgage):0)+(c.props||[]).reduce((s,p)=>s+Math.round(p.mortgage),0)+allCars().reduce((s,k)=>s+(k.loan||0),0)+Math.max(0,-c.money);
  const nw=netWorth();
@@ -488,10 +488,11 @@ function finSummary(){const c=C(),sp=ppl("spouse")[0],f=c.finance;
  if(homeV+propV)owned.push(["Real Estate",money(homeV+propV)]);if(rentY)owned.push(["Rental Income",money(rentY)+"/yr"]);if(veh)owned.push(["Vehicles",money(veh)]);
  if(mort)debts.push(["Mortgages",money(mort)]);if(bank)debts.push(["Bank Loans",money(bank)]);if(c.loan>0)debts.push(["Student Loans",money(c.loan)]);if(carL)debts.push(["Car Loans",money(carL)]);
  const credit=c.age>=18?creditScore()+" ("+creditWord(creditScore())+")":null;
- return{owned,debts,credit,spouse:sp||null,cash:c.money,invest:c.invest,mine,hers,combined:mine+hers,tax:mine>0?Math.round(taxOn(mine)/mine*1000)/10:0,
-  outflow:f?Math.round(f.spent/12):Math.round(((homeInfo().kind==="rent"?homeInfo().rent:homeInfo().kind==="own"?(c.home.pay||0):0)+taxOn(mine))/12),assets:nw+liab,liab,net:nw}}
+ return{owned,debts,credit,spouse:sp||null,cash:c.money,invest:c.invest,mine,hers,combined:mine+hers,tax:mine>0?Math.round(taxOn(regular)/mine*1000)/10:0,
+  outflow:f?Math.round(f.spent/12):Math.round(((homeInfo().kind==="rent"?homeInfo().rent:homeInfo().kind==="own"?(c.home.pay||0):0)+taxOn(regular))/12),assets:nw+liab,liab,net:nw}}
 function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  if(c.job)inc.push([jobTitle(c.job),c.job.vol?Math.round(c.job.salary*(.35+rnd()*1.5)):c.job.salary]);
+ const acting=actingPaid();if(acting)inc.push(["Acting income (after commission)",acting]);
  if(c.retired&&c.pension)inc.push(["Pension",c.pension]);
  if(statePension()>0)inc.push([a>=65?"Senior benefits":"State pension",statePension()]);
  else if(a>=18&&CI().un>0&&!c.job&&!c.retired&&!inCollege()&&!c.prison&&homeInfo().kind!=="parents"&&a<CI().pen[0])inc.push(["Unemployment assistance",CI().un]);
@@ -536,7 +537,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  loanYear(exp);
  if(c.money<0&&a>=18)exp.push(["Debt interest",Math.round(-c.money*.12)]);
  const spent=exp.reduce((s,x)=>s+x[1],0);
- c.money=Math.round(c.money+gross-spent);
+ c.money=Math.round(c.money+gross-acting-spent); // Acting payouts were deposited when productions settled.
  // Only landlords get the yearly report: at least one property rented out (or rent collected this year).
  if((pRev>0||c.props.some(p=>p.tn))&&!c.prison)NOTICES.push(portfolioReport(pRev,exp));
  loanAfterYear();

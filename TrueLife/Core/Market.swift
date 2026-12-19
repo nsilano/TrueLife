@@ -72,8 +72,18 @@ extension Game {
 
     public func loanTerms(_ price: Int) -> LoanTerms {
         let down = jsRound(Double(price) * 0.2), loan = price - down, pay = jsRound(Double(loan) * 0.0726)
-        let income = (c.job?.salary ?? 0) + jsRound(Double(ppl("spouse").first?.income ?? 0) * 0.5) + c.props.reduce(0) { $0 + rentOf($1) }
+        let income = incomeNow + jsRound(Double(ppl("spouse").first?.income ?? 0) * 0.5)
         return LoanTerms(down: down, loan: loan, pay: pay, need: jsRound(Double(pay) * 2.5), income: income)
+    }
+    // Five years of new mortgage, upkeep and existing debt service after the down payment.
+    func mortgageReserve(_ t: LoanTerms, _ L: Listing) -> Int {
+        let homes = [c.home] + c.props
+        let homeDebt = homes.reduce(0) { $0 + ($1.mortgage > 0 ? $1.pay : 0) }
+        let carDebt = allCars.reduce(0) { $0 + (($1.loan ?? 0) > 0 ? ($1.pay ?? $1.loan ?? 0) : 0) }
+        let bankDebt = loanList.reduce(0) { $0 + $1.pay }
+        let studentDebt = c.loan > 0 ? min(c.loan, max(1500, jsRound(Double(c.loan) * 0.1))) : 0
+        let upkeep = upkeepOf(Home(type: L.type ?? "condo", value: L.price, cond: L.cond))
+        return 5 * (t.pay + upkeep + homeDebt + carDebt + bankDebt + studentDebt)
     }
     func soldOut(_ sid: String, _ lid: String) { s.market?.L[sid]?.removeAll { $0.id == lid } }
 
@@ -113,18 +123,21 @@ extension Game {
             }
             if kind == "home" {
                 let t = loanTerms(price)
-                if mortgage && t.income < t.need {
-                    return denied("Mortgage denied", pickS(["The loan officer looked at your income, then at the price tag, then at you. You need about \(Fmt.money(t.need)) a year in income for this one.", "The bank said no. They'd want to see \(Fmt.money(t.need)) a year in income before lending \(Fmt.money(t.loan))."]))
+                let reserve = mortgageReserve(t, L)
+                let backed = c.money - t.down >= reserve
+                if mortgage && t.income < t.need && !backed {
+                    return denied("Mortgage denied", "The bank needs \(Fmt.money(t.need)) in yearly income or \(Fmt.money(reserve)) in cash reserves after the down payment. You have \(Fmt.money(t.income)) in qualifying income and \(Fmt.money(max(0, c.money - t.down))) left after the down payment.")
                 }
+                let reserveNote = mortgage && t.income < t.need ? " Your cash reserves secured the mortgage." : ""
                 c.money -= mortgage ? t.down : price
                 let rec = Home(type: L.type ?? "condo", value: price, mortgage: mortgage ? t.loan : 0, pay: mortgage ? t.pay : 0, name: L.name, addr: L.addr, beds: L.beds, baths: L.baths, age: L.age, cond: L.cond, bought: c.age, rented: false)
                 soldOut(sid, lid); glow(6)
                 if homeKind == "own" {
                     c.props.append(rec)
-                    return deal("Property acquired!", "You bought \(Fmt.aOrAn(L.name)) \(L.name.lowercased()) at \(L.addr ?? "") as an investment. List it for rent from its property page to start earning about \(Fmt.money(marketRent(rec))) a month.")
+                    return deal("Property acquired!", "You bought \(Fmt.aOrAn(L.name)) \(L.name.lowercased()) at \(L.addr ?? "") as an investment. List it for rent from its property page to start earning about \(Fmt.money(marketRent(rec))) a month." + reserveNote)
                 }
                 c.home = rec
-                return deal("Welcome home!", "You bought \(Fmt.aOrAn(L.name)) \(L.name.lowercased()) at \(L.addr ?? "") for \(Fmt.money(price))\(mortgage ? " with a mortgage" : " in cash"). You moved in right away.")
+                return deal("Welcome home!", "You bought \(Fmt.aOrAn(L.name)) \(L.name.lowercased()) at \(L.addr ?? "") for \(Fmt.money(price))\(mortgage ? " with a mortgage" : " in cash"). You moved in right away." + reserveNote)
             }
             if (kind == "plane" || kind == "heli") && c.lic["pilot"] != true {
                 return denied("Grounded", pickS(["The salesperson asked if you could point to the pilot's seat. You can't buy this without a pilot's license.", "You tried to kick the tires. The salesperson gently suggested flight school first.", "The dealer laughed, then realized you were serious, then stopped laughing. You need a pilot's license."]))

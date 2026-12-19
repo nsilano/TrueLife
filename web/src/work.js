@@ -613,6 +613,11 @@ const CASTING={
  tvRoles:["Recurring","Regular","Ensemble","Lead","Regular","Recurring","Ensemble","Regular","Lead","Ensemble"]
 };
 function actorRank(a=C().actor){return !a?.credits.length?"Aspiring actor":a.renown>=90?"Screen superstar":a.renown>=70?"Major star":a.renown>=50?"Established star":a.renown>=25?"Working actor":"Small-time actor"}
+// Credits are dated when paid; signed contracts count only guaranteed compensation.
+function actingPaid(){const c=C();return (c.actor?.credits||[]).filter(x=>x.age===c.age).reduce((n,x)=>n+(x.net||0),0)}
+function actingIncome(){const a=C().actor,s=a?.show,m=a?.film;
+ const net=(gross,cut)=>gross-Math.round(gross*(cut||0)/100);
+ return Math.max(actingPaid(),(s?net(s.rate*s.episodes,s.cut):0)+(m?net(m.rate,m.cut):0))}
 function actorPayFactor(){const earned=(C().actor?.credits||[]).filter(x=>x.age<C().age).reduce((n,x)=>n+x.net,0);return earned>=10000000?8:earned>=2000000?4:earned>=500000?2:earned>=100000?1.5:1}
 // Market value combines craft, public recognition, credits and past earnings.
 function speakingCredits(a=C().actor){return (a?.credits||[]).filter(x=>x.role!=="Extra").length}

@@ -63,6 +63,14 @@ extension Game {
         guard let a = c.actor, !a.credits.isEmpty else { return "Aspiring actor" }
         return a.renown >= 90 ? "Screen superstar" : a.renown >= 70 ? "Major star" : a.renown >= 50 ? "Established star" : a.renown >= 25 ? "Working actor" : "Small-time actor"
     }
+    // Credits are dated when paid; only guaranteed contract fees count before release.
+    var actingPaid: Int { (c.actor?.credits ?? []).filter { $0.age == c.age }.reduce(0) { $0 + $1.net } }
+    var actingIncome: Int {
+        func net(_ gross: Int, _ cut: Int) -> Int { gross - jsRound(Double(gross) * Double(cut) / 100) }
+        let tv = c.actor?.show.map { net($0.rate * $0.episodes, $0.cut) } ?? 0
+        let film = c.actor?.film.map { net($0.rate, $0.cut) } ?? 0
+        return max(actingPaid, tv + film)
+    }
     var actorPayFactor: Double {
         let earned = (c.actor?.credits ?? []).filter { $0.age < c.age }.reduce(0) { $0 + $1.net }
         return earned >= 10_000_000 ? 8 : earned >= 2_000_000 ? 4 : earned >= 500_000 ? 2 : earned >= 100_000 ? 1.5 : 1

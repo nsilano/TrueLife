@@ -23,7 +23,7 @@ extension Game {
     public var loanList: [Loan] { c.loans ?? [] }
     var loanBalances: Int { loanList.reduce(0) { $0 + $1.bal } }
     public var loanTotal: Int { loanBalances + c.loan }
-    public var incomeNow: Int { (c.job?.salary ?? 0) + (c.retired ? c.pension : 0) + c.props.reduce(0) { $0 + rentOf($1) } }
+    public var incomeNow: Int { (c.job?.salary ?? 0) + (c.retired ? c.pension : 0) + actingIncome + c.props.reduce(0) { $0 + rentOf($1) } }
     var netBeforeLoans: Int { netWorth + loanBalances }
 
     public var creditScore: Int {

@@ -1476,6 +1476,44 @@ extension CoreTests {
         XCTAssertGreaterThan(strengths.count,20)
     }
 
+    func testActorMortgageIncomeAndReserves() throws {
+        let g = try makeGame()
+        g.newLife(nil,nil,nil,country: "United States")
+        g.s.pending = nil; g.c.age = 28; g.c.job = nil; g.c.people = []; g.c.props = []
+        g.c.home = Home.simple("studio"); g.c.actor = ActorCareer()
+        let L = Listing(id:"test",name:"Penthouse",price:7411500,cond:90,type:"penthouse_o",addr:"1 Lake Rd",beds:3,baths:3)
+        g.s.market = Market(yr:28,L:["re_lux":[L]])
+        let t = g.loanTerms(L.price)
+        XCTAssertEqual(t.loan,5929200); XCTAssertEqual(t.need,1076150)
+        g.c.actor?.credits = [.init(title:"Past role",role:"Lead",age:27,net:9000000)]
+        XCTAssertEqual(g.actingIncome,0)
+        g.c.actor?.show = .init(title:"Series",role:"Lead",part:"River",genre:"Drama",studio:"Studio",year:28,season:1,rate:100000,episodes:12,cut:10,pop:80,script:80,perf:80,cast:[])
+        XCTAssertEqual(g.loanTerms(L.price).income,1080000)
+        g.c.actor?.credits.append(.init(title:"Recent role",role:"Lead",age:28,net:1300000))
+        XCTAssertEqual(g.actingIncome,1300000); XCTAssertEqual(g.finSummary().mine,1300000)
+        g.c.actor?.show = nil
+        g.c.actor?.film = .init(title:"Film",role:"Lead",part:"River",genre:"Drama",studio:"Studio",year:28,rate:2000000,cut:10,score:80,script:80,perf:80,fame:80,budget:10000000,share:5)
+        XCTAssertEqual(g.actingIncome,1800000)
+        g.c.actor?.film = nil; g.c.money = t.down + 1000
+        XCTAssertEqual(g.buyListing("re_lux",L.id,mortgage:true).modal?.title,"Welcome home!")
+        XCTAssertEqual(g.c.money,1000); XCTAssertEqual(g.c.home.mortgage,t.loan)
+        g.c.home = Home.simple("studio"); g.s.market = Market(yr:28,L:["re_lux":[L]])
+        g.c.actor?.credits = []; g.c.money = t.down + 1000
+        XCTAssertEqual(g.buyListing("re_lux",L.id,mortgage:true).modal?.title,"Mortgage denied")
+        XCTAssertEqual(g.c.money,t.down+1000)
+        g.c.money = 5936614
+        XCTAssertTrue(g.buyListing("re_lux",L.id,mortgage:true).m.contains("cash reserves"))
+        XCTAssertEqual(g.c.money,5936614-t.down); XCTAssertEqual(g.c.home.mortgage,t.loan)
+        let withDebt = g.mortgageReserve(t,L)
+        g.c.home = Home.simple("studio")
+        XCTAssertLessThan(g.mortgageReserve(t,L),withDebt)
+        g.c.actor?.credits = [.init(title:"Recent role",role:"Lead",age:28,net:100000)]
+        g.c.money = 200000; g.yMoney()
+        let report = try XCTUnwrap(g.c.finance)
+        XCTAssertTrue(report.inc.contains { $0.name == "Acting income (after commission)" && $0.amount == 100000 })
+        XCTAssertEqual(g.c.money,200000+report.gross-report.spent-100000)
+    }
+
     func testActorCareer() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil, country: "United States")

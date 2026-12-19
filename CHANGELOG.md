@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (not merged; `main` is outdated) · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Mortgage and other lender underwriting now recognizes paid and guaranteed acting compensation; mortgage applicants can qualify using liquid cash reserves after the 20% deposit. Finances and yearly reports show acting earnings, without paying the same money twice (web + Swift; Swift compile pending).
 - Shared action results now show actual signed stat changes across relationships, career/acting and school performance, hobbies, health, fame, pets, prison and tracked asset condition. Main status bars also display the latest action or age-up delta. Gift pickers always include a guaranteed bad gift; a used toothbrush can cost 30–50 bond points.
 - All human relationship Gift actions now open the same five-option randomized picker, including work, school, tenants and industry contacts. TrueLife Keepsake is a rare 3% roll, costs $5 US base, and maxes the bond. Children under 13 can choose free handmade gifts; pets and separate asset transfers are unchanged.
 - Filmography now lists completed movies and individual TV seasons by title/role and performance, with separate detail pages for earnings, commissions, production metrics, simulated audience scores, TV viewership and film box office. Web engine tested; Swift parity implemented but uncompiled.
@@ -37,6 +38,7 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
 ### Build and test status (updated 2026-12-19)
+- **Latest feature:** Actor income and cash-reserve mortgages. Built web engine passes the new actor_mortgage.js regression and actor_engine.js. Chromium and Swift unavailable; loan/rental Playwright launch blocked by their stale temporary paths.
 - **Latest feature:** Shared signed stat deltas and stronger negative gifts (web and Swift). Web person, actor engine and work regression passed (work vehicle checks were flaky on earlier runs); Playwright Chromium and Swift executable unavailable. See newest changelog entry.
 - **Previous feature:** Shared randomized gift selection (web and Swift). Web build and person, work and actor engine tests pass; Playwright and Swift unavailable here. See newest changelog entry.
 - **Previous feature:** DEV → Acting → Max acting skill (100%) sets only persistent acting skill; web build and engine regression tests pass. Also includes randomized actor publicity outcomes and color-coded intensity meters on web and Swift. Web build succeeds (2139 KB, 336 events); built-engine actor tests pass, including 120 seeded publicity trials and previous reputation, viewership, release and contract checks. 375×667 Playwright launch blocked by missing Chromium; Swift executable absent. Prior UI tests remain historical.
@@ -75,6 +77,29 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+
+### Fixed (Acting income and cash-reserve mortgage qualification) – 2026-12-19, ChatGPT
+**What the owner asked for:** Recognize movie/TV pay as income for property mortgages and account for large bank balances so wealthy characters need not pay the entire property price in cash.
+
+**What changed for the player:**
+- Acting income is included in mortgage/car lending, bank loan limits/credit calculation and Finances income. Lenders count the higher of net credits paid at the current age or guaranteed active TV season and film fees after agent commission, not both; unearned box-office participation and older credits do not count.
+- Mortgages retain the 20% down payment, 7.26% annual payment on principal, and income requirement of 2.5× annual payment. An alternative approval requires remaining liquid cash to cover 5 years of the new annual mortgage payment, new property upkeep and existing annual mortgage/car/bank/student debt payments. Cash is not confiscated or frozen; only the down payment is spent. Denial explains both income and reserve requirements and the player's qualifying amounts. Cash-backed approvals say why.
+- Yearly finance report now includes actual net acting credits paid at that age; already-deposited production compensation is subtracted from the report's cash reconciliation to prevent double payment. Existing taxation rules unchanged. This is a game-specific approximation, not a simulation of actual bank underwriting.
+
+**How it works (code):**
+- Web: work.js adds actingPaid/actingIncome from existing credit and contract fields; loans.js incomeNow includes it; market.js loanTerms uses shared incomeNow plus spouse contribution, mortgageReserve calculates the alternative, buyListing checks both; engine.js finSummary and yMoney report acting earnings and avoid duplicate credit.
+- Swift: Acting.swift, Loans.swift, Market.swift, FinanceSummary.swift, Aging.swift mirror the same logic.
+- No new save fields; existing filmography and contracts supply the data.
+
+**Web ↔ Swift parity:** Implemented in both; Swift compilation pending.
+
+**Tests:** Rebuilt web/dist/index.html (2146 KB, 336 events). New web/test/actor_mortgage.js passes active TV and film compensation, old-credit expiry, no double-counting, exact screenshot loan ($5,929,200 against $5,936,614 bank balance), denial and reserve approval with only the down payment deducted, existing debt reserve and annual-report reconciliation. actor_engine.js passes. Playwright actor_market.js cannot launch (Chromium absent); loan.js and rental.js blocked by stale temp paths in this environment. Swift testActorMortgageIncomeAndReserves added but swift executable unavailable. git diff --check clean.
+
+**Files touched:** CHANGELOG.md, web/src/work.js, web/src/loans.js, web/src/market.js, web/src/engine.js, web/test/actor_mortgage.js, web/dist/index.html, TrueLife/Core/Acting.swift, TrueLife/Core/Loans.swift, TrueLife/Core/Market.swift, TrueLife/Core/FinanceSummary.swift, TrueLife/Core/Aging.swift, Tests/LifeSimCoreTests/CoreTests.swift.
+
+**Not done / follow-ups:** Verify mobile popup and Swift compilation; no overhaul of tax rules, existing income-based debt ratios, or other lending thresholds.
+
 
 ### Changed (Signed stat changes and negative gifts) – 2026-12-19, ChatGPT
 **What the owner asked for:** Display the actual positive or negative change beside intensity/stat bars throughout the game and ensure gag gifts genuinely damage the relationship.

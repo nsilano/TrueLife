@@ -55,8 +55,12 @@ const findL=(sid,lid)=>stock(sid).find(x=>x.id===lid);
 function storeStop(X){const c=C();if(c.prison)return"You can't shop from prison.";if(c.age<X.min)return X.kind==="car"?"You must be 16 to buy a car.":c.age<18&&X.min>=18?"You must be 18 to shop here.":"You're too young to shop here.";
  return null}
 function loanTerms(price){const c=C(),down=Math.round(price*.2),loan=price-down,pay=Math.round(loan*.0726);
- const income=(c.job?c.job.salary:0)+(ppl("spouse")[0]?.income||0)*.5+(c.props||[]).reduce((s,p)=>s+rentOf(p),0);
+ const income=incomeNow()+Math.round((ppl("spouse")[0]?.income||0)*.5);
  return{down,loan,pay,need:Math.round(pay*2.5),income}}
+// Asset-backed alternative: five years of mortgage, upkeep and existing debt payments must remain after the down payment.
+function mortgageReserve(t,L){const c=C(),homes=[c.home,...(c.props||[])];
+ const debt=homes.reduce((n,p)=>n+(p.mortgage>0?p.pay||0:0),0)+allCars().reduce((n,k)=>n+(k.loan>0?k.pay||k.loan:0),0)+(c.loans||[]).reduce((n,l)=>n+l.pay,0)+(c.loan>0?Math.min(c.loan,Math.max(1500,Math.round(c.loan*.1))):0);
+ return 5*(t.pay+upkeepOf({value:L.price,cond:L.cond})+debt)}
 function soldOut(sid,lid){const a=stock(sid);const i=a.findIndex(x=>x.id===lid);if(i>=0)a.splice(i,1)}
 let _art=null;
 const deal=(title,body,tone)=>R(body,true,{kicker:"Purchase",art:_art,title,tone:tone||"yes",body,bars:[],money:0});
@@ -73,11 +77,12 @@ function buyListing(sid,lid,mode){const X=STORES[sid],c=C();if(!X)return R("Unkn
    it.car={id:"x",name:L.name,mood:L.mood,value:price,cond:L.cond,tier:L.tier,body:L.body,yrs0:L.age,bought:it.age,loan,pay};glow(4);soldOut(sid,lid);
    return deal("Nice ride!",`You bought a ${L.name} for ${money(price)}${fin?` with a car loan (${money(pay)} a year)`:""}${trade?` and traded in your old car for ${money(trade)}`:""}.`)}
   if(X.kind==="home"){const t=loanTerms(price);
-   if(mode==="mortgage"&&t.income<t.need)return denied("Mortgage denied",pick([`The loan officer looked at your income, then at the price tag, then at you. You need about ${money(t.need)} a year in income for this one.`,`The bank said no. They'd want to see ${money(t.need)} a year in income before lending ${money(t.loan)}.`]));
+   const reserve=mortgageReserve(t,L),backed=it.money-t.down>=reserve;
+   if(mode==="mortgage"&&t.income<t.need&&!backed)return denied("Mortgage denied",`The bank needs ${money(t.need)} in yearly income or ${money(reserve)} in cash reserves after the down payment. You have ${money(t.income)} in qualifying income and ${money(Math.max(0,it.money-t.down))} left after the down payment.`);
    it.money-=mode==="mortgage"?t.down:price;const rec={type:L.type,name:L.name,addr:L.addr,beds:L.beds,baths:L.baths,age:L.age,cond:L.cond,value:price,mortgage:mode==="mortgage"?t.loan:0,pay:mode==="mortgage"?t.pay:0,bought:it.age,rented:false};
    soldOut(sid,lid);glow(6);
-   if(homeInfo().kind==="own"){it.props.push(rec);return deal("Property acquired!",`You bought ${aOrAn(L.name)} ${L.name.toLowerCase()} at ${L.addr} as an investment. List it for rent from its property page to start earning about ${money(marketRent(rec))} a month.`)}
-   it.home=rec;return deal("Welcome home!",`You bought ${aOrAn(L.name)} ${L.name.toLowerCase()} at ${L.addr} for ${money(price)}${mode==="mortgage"?" with a mortgage":" in cash"}. You moved in right away.`)}
+   if(homeInfo().kind==="own"){it.props.push(rec);return deal("Property acquired!",`You bought ${aOrAn(L.name)} ${L.name.toLowerCase()} at ${L.addr} as an investment. List it for rent from its property page to start earning about ${money(marketRent(rec))} a month.`+(mode==="mortgage"&&t.income<t.need?" Your cash reserves secured the mortgage.":""))}
+   it.home=rec;return deal("Welcome home!",`You bought ${aOrAn(L.name)} ${L.name.toLowerCase()} at ${L.addr} for ${money(price)}${mode==="mortgage"?" with a mortgage":" in cash"}. You moved in right away.`+(mode==="mortgage"&&t.income<t.need?" Your cash reserves secured the mortgage.":""))}
   if(X.kind==="plane"||X.kind==="heli"){if(!it.lic.pilot){return denied("Grounded",pick(["The salesperson asked if you could point to the pilot's seat. You can't buy this without a pilot's license.","You tried to kick the tires. The salesperson gently suggested flight school first.","The dealer laughed, then realized you were serious, then stopped laughing. You need a pilot's license."]))}}
   if(X.kind==="boat"&&!it.lic.boat)return denied("Adrift",pick(["The dockmaster asked to see your boating license. You showed him a library card.","You asked how the boat steers. The salesperson asked how you plan to get a license. Come back with one.","The salesperson said, kindly, that you can't buy a boat before passing the boating test."]));
   if(it.garage.length>=8)return denied("Too many toys","You've got no more room for vehicles. Sell something first.");

@@ -1719,7 +1719,7 @@ const payrollOn=w=>Math.round(Math.max(0,w)*CI().pay);
 const statePension=()=>{const c=C();return c.age>=CI().pen[0]&&!c.prison?CI().pen[1]:0};
 // ----- Finances summary (the Finances popup) -----
 function finSummary(){const c=C(),sp=ppl("spouse")[0],f=c.finance;
- const mine=(c.job?c.job.salary:0)+(c.retired?(c.pension||0):0)+statePension()+(typeof socialIncome==="function"?socialIncome():0);
+ const regular=(c.job?c.job.salary:0)+(c.retired?(c.pension||0):0)+statePension()+(typeof socialIncome==="function"?socialIncome():0),mine=regular+actingIncome();
  const hers=sp&&sp.age>=18&&sp.income?Math.round(sp.income*.4):0;
  const liab=c.loan+(c.loans||[]).reduce((s,l)=>s+l.bal,0)+(homeInfo().kind==="own"?Math.round(c.home.mortgage):0)+(c.props||[]).reduce((s,p)=>s+Math.round(p.mortgage),0)+allCars().reduce((s,k)=>s+(k.loan||0),0)+Math.max(0,-c.money);
  const nw=netWorth();
@@ -1729,10 +1729,11 @@ function finSummary(){const c=C(),sp=ppl("spouse")[0],f=c.finance;
  if(homeV+propV)owned.push(["Real Estate",money(homeV+propV)]);if(rentY)owned.push(["Rental Income",money(rentY)+"/yr"]);if(veh)owned.push(["Vehicles",money(veh)]);
  if(mort)debts.push(["Mortgages",money(mort)]);if(bank)debts.push(["Bank Loans",money(bank)]);if(c.loan>0)debts.push(["Student Loans",money(c.loan)]);if(carL)debts.push(["Car Loans",money(carL)]);
  const credit=c.age>=18?creditScore()+" ("+creditWord(creditScore())+")":null;
- return{owned,debts,credit,spouse:sp||null,cash:c.money,invest:c.invest,mine,hers,combined:mine+hers,tax:mine>0?Math.round(taxOn(mine)/mine*1000)/10:0,
-  outflow:f?Math.round(f.spent/12):Math.round(((homeInfo().kind==="rent"?homeInfo().rent:homeInfo().kind==="own"?(c.home.pay||0):0)+taxOn(mine))/12),assets:nw+liab,liab,net:nw}}
+ return{owned,debts,credit,spouse:sp||null,cash:c.money,invest:c.invest,mine,hers,combined:mine+hers,tax:mine>0?Math.round(taxOn(regular)/mine*1000)/10:0,
+  outflow:f?Math.round(f.spent/12):Math.round(((homeInfo().kind==="rent"?homeInfo().rent:homeInfo().kind==="own"?(c.home.pay||0):0)+taxOn(regular))/12),assets:nw+liab,liab,net:nw}}
 function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  if(c.job)inc.push([jobTitle(c.job),c.job.vol?Math.round(c.job.salary*(.35+rnd()*1.5)):c.job.salary]);
+ const acting=actingPaid();if(acting)inc.push(["Acting income (after commission)",acting]);
  if(c.retired&&c.pension)inc.push(["Pension",c.pension]);
  if(statePension()>0)inc.push([a>=65?"Senior benefits":"State pension",statePension()]);
  else if(a>=18&&CI().un>0&&!c.job&&!c.retired&&!inCollege()&&!c.prison&&homeInfo().kind!=="parents"&&a<CI().pen[0])inc.push(["Unemployment assistance",CI().un]);
@@ -1777,7 +1778,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  loanYear(exp);
  if(c.money<0&&a>=18)exp.push(["Debt interest",Math.round(-c.money*.12)]);
  const spent=exp.reduce((s,x)=>s+x[1],0);
- c.money=Math.round(c.money+gross-spent);
+ c.money=Math.round(c.money+gross-acting-spent); // Acting payouts were deposited when productions settled.
  // Only landlords get the yearly report: at least one property rented out (or rent collected this year).
  if((pRev>0||c.props.some(p=>p.tn))&&!c.prison)NOTICES.push(portfolioReport(pRev,exp));
  loanAfterYear();
@@ -3268,8 +3269,12 @@ const findL=(sid,lid)=>stock(sid).find(x=>x.id===lid);
 function storeStop(X){const c=C();if(c.prison)return"You can't shop from prison.";if(c.age<X.min)return X.kind==="car"?"You must be 16 to buy a car.":c.age<18&&X.min>=18?"You must be 18 to shop here.":"You're too young to shop here.";
  return null}
 function loanTerms(price){const c=C(),down=Math.round(price*.2),loan=price-down,pay=Math.round(loan*.0726);
- const income=(c.job?c.job.salary:0)+(ppl("spouse")[0]?.income||0)*.5+(c.props||[]).reduce((s,p)=>s+rentOf(p),0);
+ const income=incomeNow()+Math.round((ppl("spouse")[0]?.income||0)*.5);
  return{down,loan,pay,need:Math.round(pay*2.5),income}}
+// Asset-backed alternative: five years of mortgage, upkeep and existing debt payments must remain after the down payment.
+function mortgageReserve(t,L){const c=C(),homes=[c.home,...(c.props||[])];
+ const debt=homes.reduce((n,p)=>n+(p.mortgage>0?p.pay||0:0),0)+allCars().reduce((n,k)=>n+(k.loan>0?k.pay||k.loan:0),0)+(c.loans||[]).reduce((n,l)=>n+l.pay,0)+(c.loan>0?Math.min(c.loan,Math.max(1500,Math.round(c.loan*.1))):0);
+ return 5*(t.pay+upkeepOf({value:L.price,cond:L.cond})+debt)}
 function soldOut(sid,lid){const a=stock(sid);const i=a.findIndex(x=>x.id===lid);if(i>=0)a.splice(i,1)}
 let _art=null;
 const deal=(title,body,tone)=>R(body,true,{kicker:"Purchase",art:_art,title,tone:tone||"yes",body,bars:[],money:0});
@@ -3286,11 +3291,12 @@ function buyListing(sid,lid,mode){const X=STORES[sid],c=C();if(!X)return R("Unkn
    it.car={id:"x",name:L.name,mood:L.mood,value:price,cond:L.cond,tier:L.tier,body:L.body,yrs0:L.age,bought:it.age,loan,pay};glow(4);soldOut(sid,lid);
    return deal("Nice ride!",`You bought a ${L.name} for ${money(price)}${fin?` with a car loan (${money(pay)} a year)`:""}${trade?` and traded in your old car for ${money(trade)}`:""}.`)}
   if(X.kind==="home"){const t=loanTerms(price);
-   if(mode==="mortgage"&&t.income<t.need)return denied("Mortgage denied",pick([`The loan officer looked at your income, then at the price tag, then at you. You need about ${money(t.need)} a year in income for this one.`,`The bank said no. They'd want to see ${money(t.need)} a year in income before lending ${money(t.loan)}.`]));
+   const reserve=mortgageReserve(t,L),backed=it.money-t.down>=reserve;
+   if(mode==="mortgage"&&t.income<t.need&&!backed)return denied("Mortgage denied",`The bank needs ${money(t.need)} in yearly income or ${money(reserve)} in cash reserves after the down payment. You have ${money(t.income)} in qualifying income and ${money(Math.max(0,it.money-t.down))} left after the down payment.`);
    it.money-=mode==="mortgage"?t.down:price;const rec={type:L.type,name:L.name,addr:L.addr,beds:L.beds,baths:L.baths,age:L.age,cond:L.cond,value:price,mortgage:mode==="mortgage"?t.loan:0,pay:mode==="mortgage"?t.pay:0,bought:it.age,rented:false};
    soldOut(sid,lid);glow(6);
-   if(homeInfo().kind==="own"){it.props.push(rec);return deal("Property acquired!",`You bought ${aOrAn(L.name)} ${L.name.toLowerCase()} at ${L.addr} as an investment. List it for rent from its property page to start earning about ${money(marketRent(rec))} a month.`)}
-   it.home=rec;return deal("Welcome home!",`You bought ${aOrAn(L.name)} ${L.name.toLowerCase()} at ${L.addr} for ${money(price)}${mode==="mortgage"?" with a mortgage":" in cash"}. You moved in right away.`)}
+   if(homeInfo().kind==="own"){it.props.push(rec);return deal("Property acquired!",`You bought ${aOrAn(L.name)} ${L.name.toLowerCase()} at ${L.addr} as an investment. List it for rent from its property page to start earning about ${money(marketRent(rec))} a month.`+(mode==="mortgage"&&t.income<t.need?" Your cash reserves secured the mortgage.":""))}
+   it.home=rec;return deal("Welcome home!",`You bought ${aOrAn(L.name)} ${L.name.toLowerCase()} at ${L.addr} for ${money(price)}${mode==="mortgage"?" with a mortgage":" in cash"}. You moved in right away.`+(mode==="mortgage"&&t.income<t.need?" Your cash reserves secured the mortgage.":""))}
   if(X.kind==="plane"||X.kind==="heli"){if(!it.lic.pilot){return denied("Grounded",pick(["The salesperson asked if you could point to the pilot's seat. You can't buy this without a pilot's license.","You tried to kick the tires. The salesperson gently suggested flight school first.","The dealer laughed, then realized you were serious, then stopped laughing. You need a pilot's license."]))}}
   if(X.kind==="boat"&&!it.lic.boat)return denied("Adrift",pick(["The dockmaster asked to see your boating license. You showed him a library card.","You asked how the boat steers. The salesperson asked how you plan to get a license. Come back with one.","The salesperson said, kindly, that you can't buy a boat before passing the boating test."]));
   if(it.garage.length>=8)return denied("Too many toys","You've got no more room for vehicles. Sell something first.");
@@ -4306,6 +4312,11 @@ const CASTING={
  tvRoles:["Recurring","Regular","Ensemble","Lead","Regular","Recurring","Ensemble","Regular","Lead","Ensemble"]
 };
 function actorRank(a=C().actor){return !a?.credits.length?"Aspiring actor":a.renown>=90?"Screen superstar":a.renown>=70?"Major star":a.renown>=50?"Established star":a.renown>=25?"Working actor":"Small-time actor"}
+// Credits are dated when paid; signed contracts count only guaranteed compensation.
+function actingPaid(){const c=C();return (c.actor?.credits||[]).filter(x=>x.age===c.age).reduce((n,x)=>n+(x.net||0),0)}
+function actingIncome(){const a=C().actor,s=a?.show,m=a?.film;
+ const net=(gross,cut)=>gross-Math.round(gross*(cut||0)/100);
+ return Math.max(actingPaid(),(s?net(s.rate*s.episodes,s.cut):0)+(m?net(m.rate,m.cut):0))}
 function actorPayFactor(){const earned=(C().actor?.credits||[]).filter(x=>x.age<C().age).reduce((n,x)=>n+x.net,0);return earned>=10000000?8:earned>=2000000?4:earned>=500000?2:earned>=100000?1.5:1}
 // Market value combines craft, public recognition, credits and past earnings.
 function speakingCredits(a=C().actor){return (a?.credits||[]).filter(x=>x.role!=="Extra").length}
@@ -4688,7 +4699,7 @@ function casinoLeave(cs){const c=C();if(cs.hands>0){const n=cs.net;write(`You sp
 const LOAN_TERMS=[1,3,5,10];
 const loanList=()=>C().loans||(C().loans=[]);
 const loanTotal=()=>loanList().reduce((s,l)=>s+l.bal,0)+(C().loan||0);
-const incomeNow=()=>{const c=C();return(c.job?c.job.salary:0)+(c.retired?c.pension:0)+(c.props||[]).reduce((s,p)=>s+rentOf(p),0)};
+const incomeNow=()=>{const c=C();return(c.job?c.job.salary:0)+(c.retired?c.pension:0)+actingIncome()+(c.props||[]).reduce((s,p)=>s+rentOf(p),0)};
 const netBeforeLoans=()=>netWorth()+loanList().reduce((s,l)=>s+l.bal,0);
 function creditScore(){const c=C(),cr=c.cred||(c.cred={ok:0,miss:0}),nw=netWorth(),inc=Math.max(incomeNow(),1);
  let s=540+Math.min(60,Math.max(0,c.age-18)*3)+Math.min(60,cr.ok*8);
