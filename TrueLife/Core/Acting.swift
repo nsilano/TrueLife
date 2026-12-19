@@ -41,6 +41,37 @@ extension Game {
         let earned = (c.actor?.credits ?? []).filter { $0.age < c.age }.reduce(0) { $0 + $1.net }
         return earned >= 10_000_000 ? 8 : earned >= 2_000_000 ? 4 : earned >= 500_000 ? 2 : earned >= 100_000 ? 1.5 : 1
     }
+    func speakingCredits(_ a: ActorCareer?) -> Int {
+        (a?.credits ?? []).filter { $0.role != "Extra" }.count
+    }
+    var actorRatePercent: Int {
+        let skill = c.actor?.skill ?? 0
+        let base = 45 + skill * 9 / 10 + fame * 16 / 10 + min(12, speakingCredits(c.actor)) * 4
+        return min(1200, jsRound(Double(base) * (1 + (actorPayFactor - 1) * 0.45)))
+    }
+    public var actorAuditionLimit: Int {
+        5 + fame / 20 + min(3, speakingCredits(c.actor) / 2) + (c.actor?.agent != nil ? 2 : 0)
+    }
+    func actorCallCount(_ kind: String) -> Int {
+        let skill = c.actor?.skill ?? 0, credits = speakingCredits(c.actor), f = fame
+        var count = 10 + (skill >= 65 && credits >= 2 && f >= 30 ? 3 : 0) + (skill >= 85 && credits >= 4 && f >= 65 ? 3 : 0)
+        // A drop in fame must not invalidate an outstanding offer.
+        for i in count..<16 where yrCount("offer\(kind)\(c.age)-\(i)") > 0 { count = i + 1 }
+        return count
+    }
+    func castingOdds(_ a: ActorCareer, _ r: CastingCall) -> (fit: Int, reason: String, callback: Int, book: Int) {
+        let bonus = T("CASTING")["agent"][a.agent ?? -1][3].int
+        let spoken = speakingCredits(a), f = fame, social = fameSocialPart
+        let need = max(8, [0,12,35,65][r.tier] - min(15, social / 5))
+        var reason = ""
+        if a.credits.isEmpty { reason = "Get your first credit as an extra." }
+        else if a.skill < need { reason = "Reach \(need) acting skill with Acting Classes." }
+        else if r.tier == 3 && spoken == 0 { reason = "Book a smaller speaking part first." }
+        let fit = clamp(a.skill * 65 / 100 + min(20, 2 * a.credits.count + 3 * spoken) + f / 5 + social / 8 - 8 * (r.tier - 1))
+        let callback = bonus > 0 ? min(98, 38 + 2 * bonus + fit * 45 / 100 + f / 5) : min(90, 1 + fit / 12 + f * 55 / 100 + min(18, 3 * spoken))
+        let book = reason.isEmpty ? min(97, max(2, fit + bonus + f / 10 - r.score / 5 - 8)) : 0
+        return (fit, reason, callback, book)
+    }
     func actorRecognition(_ a: inout ActorCareer, role: String, impact: Int, net: Int) {
         let tier = role == "Extra" ? 0 : ["Bit","Ensemble"].contains(role) ? 1 : role == "Lead" ? 3 : 2
         let gain = tier > 0 ? max(1, tier * 2 + impact / 20 + min(5, Int(log10(Double(max(1,net)))) - 2)) : 1
@@ -80,16 +111,18 @@ extension Game {
     func castingBoard(_ kind: String) -> [CastingCall] {
         let table = T("CASTING"), age = c.age, tv = kind == "tv", extra = kind == "extra"
         let pool = table[tv ? "tv" : "film"].array
-        return (0..<(extra ? 1 : 10)).map { i -> CastingCall in
+        return (0..<(extra ? 1 : actorCallCount(kind))).map { i -> CastingCall in
             let n = age * 7 + (tv ? 3 : 0) + (extra ? 10 : i)
             let item = pool[n % pool.count]
-            let role = extra ? "Extra" : table[tv ? "tvRoles" : "filmRoles"][(i + age) % 10].string
+            let role = extra ? "Extra" : i >= 10 ? (i % 2 != 0 ? "Lead" : tv ? "Regular" : "Supporting") : table[tv ? "tvRoles" : "filmRoles"][(i + age) % 10].string
             let tier = extra ? 0 : (["Bit", "Ensemble"].contains(role) ? 1 : (role == "Lead" ? 3 : 2))
-            let score = tv && i == 9 ? 0 : 91 - 9 * i + n % 9
+            let score = i >= 10 ? 70 + n % 26 : tv && i == 9 ? 0 : 91 - 9 * i + n % 9
             let episodes = tv ? (role == "Recurring" ? 3 + n % 6 : [6,8,10,12,16,22,24][(n + age) % 7]) : 1
-            let rate = extra ? 300 + n * 71 % 1601 : Int(Double([0,1200,5000,16000][tier] * (2 + score / 10)) * actorPayFactor)
+            let key = "\(kind)\(age)-\(i)", base = [0,1200,5000,16000][tier] * (2 + score / 10)
+            let locked = yrCount("rate" + key)
+            let rate = extra ? 300 + n * 71 % 1601 : locked > 0 ? locked : yrCount("offer" + key) > 0 ? Int(Double(base) * actorPayFactor) : (base * actorRatePercent + 50) / 100
             let rating = tv ? "TV-14" : (item[1].string == "Horror" ? "R" : (n % 3 != 0 ? "PG-13" : "PG"))
-            return CastingCall(key: "\(kind)\(age)-\(i)", title: item[0].string, genre: item[1].string,
+            return CastingCall(key: key, title: item[0].string, genre: item[1].string,
                 job: extra ? table["extras"][n % 5].string : item[2].string, role: role, rating: rating,
                 director: table["directors"][(n + age) % 7].string, studio: table["studios"][n % 5].string,
                 part: ["Alex Reed","River Vale","Sam Ortiz","Casey Tan","Jules Daye"][n % 5], season: score > 0 ? 2 + n % 8 : 1, script: 30 + n * 23 % 70,
@@ -213,20 +246,13 @@ extension Game {
         guard yrCount(slot) == 0, yrCount("closed" + key) == 0 else { return NO("This casting call is closed.") }
         let offer = yrCount("offer" + key), cut = offer > 0 ? offer - 1 : agent[2].int
         let gross = r.rate * r.episodes, fee = (gross * cut + 50) / 100, net = gross - fee
-        let need = max(0, [0,12,35,65][r.tier] - min(15, fameSocialPart / 5))
-        var reason = ""
-        if a.credits.isEmpty { reason = "Get your first credit as an extra." }
-        else if a.skill < need { reason = "Reach \(need) acting skill with Acting Classes." }
-        else if r.tier == 3 && !a.credits.contains(where: { $0.role != "Extra" }) { reason = "Book a smaller speaking part first." }
+        let (fit, reason, callback, book) = castingOdds(a,r)
         if !extra && offer == 0 && !["view","read"].contains(op) { return NO("No offer available.") }
-        if !extra && !reason.isEmpty && op != "view" { return R(reason,title:"More experience needed",tone:"no") }
+        if !extra && offer == 0 && !reason.isEmpty && op != "view" { return R(reason,title:"More experience needed",tone:"no") }
         let bonus = agent[3].int
-        let fit = clamp(a.skill + min(15,3 * a.credits.count) - 12 * (r.tier - 1) + fameSocialPart / 6)
-        let callback = bonus > 0 ? min(98,64 + bonus + fit / 4) : min(12,1 + fit / 10)
-        let book = min(95,max(2,fit + bonus - r.score / 5 - 5))
         let odds = reason.isEmpty ? "Callback \(callback)% · If seen, \(book)% chance of booking" : reason
         if op == "read", !extra, offer == 0 {
-            if yrCount("reads") >= 5 { return NO("You've used all five auditions this year.") }
+            if yrCount("reads") >= actorAuditionLimit { return NO("You've used all your auditions this year.") }
             yrBump("reads")
             if !ch(Double(callback)/100) {
                 yrBump("closed" + key)
@@ -237,6 +263,7 @@ extension Game {
                 return R("You auditioned for \(r.title), but the part went to someone else.",title:"Not cast",tone:"no")
             }
             c.yr.uses?["offer" + key] = cut + 1
+            c.yr.uses?["rate" + key] = r.rate
         }
         let ready = extra || yrCount("offer" + key) > 0
         let request = reason.isEmpty ? [("Request audition","read|" + key),("Back","cancel")] : [("Back","cancel")]

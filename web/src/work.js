@@ -602,7 +602,7 @@ function resolveTenant(pd,i){const c=C(),p=propOf(pd.ref),E=TEN_EVENTS[pd.eid],x
  if(fx&&fx.sell){const eq=Math.round(p.value*fx.sell-p.mortgage),k=c.props.indexOf(p);if(k>=0){c.money+=eq;c.props.splice(k,1);write(`You netted ${money(eq)} after paying off the mortgage.`);return}}
  if(fx&&fx.vacate)vacate(p,fx.vacate)}
 
-// Screen acting. A production and its quote stay fixed for the entire casting year.
+// Screen acting. Calls are fixed by age; pay is locked when an offer is made.
 const CASTING={
  film:[["Glass Mile","Thriller","a getaway driver","🚦"],["Ash Orchard","Horror","an orchard keeper","🍎"],["Orbit Motel","Sci-fi","a stranded pilot","🪐"],["Borrowed June","Romance","a florist","💐"],["Late for Mars","Comedy","a flight instructor","🚀"],["Tide Ledger","Mystery","a harbor clerk","⚓"],["Small Thunder","Drama","a boxing coach","🥊"],["Copper Wolves","Western","a bounty hunter","🐺"],["Tin Halo","Action","a stunt rider","🏍️"],["Paper Moons","Fantasy","a mapmaker","🌙"],["Ferry at Four","Romance","a musician","🎻"],["Cliff Season","Adventure","a climber","⛰️"],["Spare Key Club","Comedy","a locksmith","🔑"],["Walking Static","Sci-fi","a radio operator","📻"],["Saffron Sky","Drama","a chef","🍳"],["Black Ice Run","Action","a courier","🧊"]],
  tv:[["Ward Eleven","Medical","a night nurse"],["Lost & Filed","Comedy","a city clerk"],["Signal Hill","Mystery","a detective"],["Golden Court","Drama","a lawyer"],["Redline Rescue","Action","a paramedic"],["The Spare Room","Comedy","a roommate"],["West of Venus","Sci-fi","an engineer"],["Hollow Radio","Horror","a DJ"],["The Third Bell","Fantasy","a clockmaker"],["Dinner Rushers","Comedy","a line cook"],["Rain Check Inn","Romance","a guest"],["River Dispatch","Drama","a reporter"],["After the Siren","Crime","a witness"],["Patch Notes","Comedy","a game designer"],["Canal Street Vet","Family","a vet"],["The Long Shift","Drama","a firefighter"]],
@@ -615,6 +615,23 @@ const CASTING={
 };
 function actorRank(a=C().actor){return !a?.credits.length?"Aspiring actor":a.renown>=90?"Screen superstar":a.renown>=70?"Major star":a.renown>=50?"Established star":a.renown>=25?"Working actor":"Small-time actor"}
 function actorPayFactor(){const earned=(C().actor?.credits||[]).filter(x=>x.age<C().age).reduce((n,x)=>n+x.net,0);return earned>=10000000?8:earned>=2000000?4:earned>=500000?2:earned>=100000?1.5:1}
+// Market value combines craft, public recognition, credits and past earnings.
+function speakingCredits(a=C().actor){return (a?.credits||[]).filter(x=>x.role!=="Extra").length}
+function actorRatePercent(){
+ const a=C().actor,skill=a?.skill||0,f=fame();
+ return Math.min(1200,Math.round((45+Math.floor(skill*9/10)+Math.floor(f*16/10)+Math.min(12,speakingCredits(a))*4)*(1+(actorPayFactor()-1)*.45)))
+}
+function actorAuditionLimit(){
+ const a=C().actor;
+ return 5+Math.floor(fame()/20)+Math.min(3,Math.floor(speakingCredits(a)/2))+(a?.agent!=null?2:0)
+}
+function actorCallCount(kind){
+ const a=C().actor,skill=a?.skill||0,credits=speakingCredits(a),f=fame();
+ let count=10+(skill>=65&&credits>=2&&f>=30?3:0)+(skill>=85&&credits>=4&&f>=65?3:0);
+ // Keep outstanding offers accessible even if fame later drops.
+ for(let i=count;i<16;i++)if(yrCount("offer"+kind+C().age+"-"+i))count=i+1;
+ return count
+}
 function actorRecognition(a,role,impact,net){
  const tier=role==="Extra"?0:["Bit","Ensemble"].includes(role)?1:role==="Lead"?3:2;
  const gain=tier?Math.max(1,tier*2+Math.floor(impact/20)+Math.min(5,Math.floor(Math.log10(Math.max(1,net)))-2)):1;
@@ -625,20 +642,22 @@ function actorRecognition(a,role,impact,net){
 function actorFans(n){const c=C();if(!c.social?.acc)return;for(const x of Object.values(c.social.acc))x.f=Math.max(0,x.f+n);c.social.followers=socTotal()}
 function castingBoard(kind){
  const age=C().age,tv=kind==="tv",extra=kind==="extra",pool=tv?CASTING.tv:CASTING.film;
- return Array.from({length:extra?1:10},(_,i)=>{
+ return Array.from({length:extra?1:actorCallCount(kind)},(_,i)=>{
   const n=age*7+(tv?3:0)+(extra?10:i),[title,genre,part,icon]=pool[n%pool.length];
-  const role=extra?"Extra":CASTING[tv?"tvRoles":"filmRoles"][(i+age)%10],tier=extra?0:["Bit","Ensemble"].includes(role)?1:role==="Lead"?3:2;
-  const score=tv&&i===9?0:91-9*i+n%9,episodes=tv?(role==="Recurring"?3+n%6:[6,8,10,12,16,22,24][(n+age)%7]):1;
-  const rate=extra?300+n*71%1601:[0,1200,5000,16000][tier]*(2+Math.floor(score/10))*actorPayFactor();
-  return {key:kind+age+"-"+i,title,genre,job:extra?CASTING.extras[n%5]:part,icon:tv?"📺":icon,role,tier,score,episodes,rate,script:30+n*23%70,season:score?2+n%8:1,part:["Alex Reed","River Vale","Sam Ortiz","Casey Tan","Jules Daye"][n%5],
+  const role=extra?"Extra":i>=10?(i%2?"Lead":tv?"Regular":"Supporting"):CASTING[tv?"tvRoles":"filmRoles"][(i+age)%10],tier=extra?0:["Bit","Ensemble"].includes(role)?1:role==="Lead"?3:2;
+  const score=i>=10?70+n%26:tv&&i===9?0:91-9*i+n%9,episodes=tv?(role==="Recurring"?3+n%6:[6,8,10,12,16,22,24][(n+age)%7]):1;
+  const key=kind+age+"-"+i,base=[0,1200,5000,16000][tier]*(2+Math.floor(score/10));
+  const rate=extra?300+n*71%1601:yrCount("rate"+key)||(yrCount("offer"+key)?base*actorPayFactor():Math.round(base*actorRatePercent()/100));
+  return {key,title,genre,job:extra?CASTING.extras[n%5]:part,icon:tv?"📺":icon,role,tier,score,episodes,rate,script:30+n*23%70,season:score?2+n%8:1,part:["Alex Reed","River Vale","Sam Ortiz","Casey Tan","Jules Daye"][n%5],
    rating:tv?"TV-14":genre==="Horror"?"R":n%3?"PG-13":"PG",director:CASTING.directors[(n+age)%7],studio:CASTING.studios[n%5],budget:(4+n*13%77)*1000000}
  })}
 function castingOdds(a,r){
- const bonus=CASTING.agent[a.agent]?.[3]||0,need=Math.max(0,[0,12,35,65][r.tier]-Math.min(15,Math.floor(fameSocialPart()/5)));
- const reason=!a.credits.length?"Get your first credit as an extra.":a.skill<need?"Reach "+need+" acting skill with Acting Classes.":r.tier===3&&!a.credits.some(x=>x.role!=="Extra")?"Book a smaller speaking part first.":"";
- const fit=clamp(a.skill+Math.min(15,3*a.credits.length)-12*(r.tier-1)+Math.floor(fameSocialPart()/6));
- const callback=bonus?Math.min(98,64+bonus+Math.floor(fit/4)):Math.min(12,1+Math.floor(fit/10));
- return {fit,reason,callback,book:Math.min(95,Math.max(2,fit+bonus-Math.floor(r.score/5)-5))}
+ const bonus=CASTING.agent[a.agent]?.[3]||0,spoken=speakingCredits(a),f=fame(),social=fameSocialPart();
+ const need=Math.max(8,[0,12,35,65][r.tier]-Math.min(15,Math.floor(social/5)));
+ const reason=!a.credits.length?"Get your first credit as an extra.":a.skill<need?"Reach "+need+" acting skill with Acting Classes.":r.tier===3&&!spoken?"Book a smaller speaking part first.":"";
+ const fit=clamp(Math.floor(a.skill*65/100)+Math.min(20,2*a.credits.length+3*spoken)+Math.floor(f/5)+Math.floor(social/8)-8*(r.tier-1));
+ const callback=bonus?Math.min(98,38+2*bonus+Math.floor(fit*45/100)+Math.floor(f/5)):Math.min(90,1+Math.floor(fit/12)+Math.floor(f*55/100)+Math.min(18,3*spoken));
+ return {fit,reason,callback,book:reason?0:Math.min(97,Math.max(2,fit+bonus+Math.floor(f/10)-Math.floor(r.score/5)-8))}
 }
 function finishSeries(){
  const c=C(),a=c.actor,s=a?.show;if(!s||s.year>=c.age)return;
@@ -712,13 +731,13 @@ function actorAction(command){return act(0,()=>{
  const offer=yrCount("offer"+key),cut=offer?offer-1:agent?.[2]||0,gross=r.rate*r.episodes,fee=Math.round(gross*cut/100),net=gross-fee;
  const {reason,fit,callback,book}=castingOdds(a,r);
  if(!extra&&!offer&&!["view","read"].includes(op))return R("No offer available.",false);
- if(!extra&&reason&&op!=="view")return done("More experience needed",reason,"no");
+ if(!extra&&!offer&&reason&&op!=="view")return done("More experience needed",reason,"no");
  if(op==="read"&&!extra&&!offer){
-  if(yrCount("reads")>=5)return R("You've used all five auditions this year.",false);
+  if(yrCount("reads")>=actorAuditionLimit())return R("You've used all your auditions this year.",false);
   yrBump("reads");
   if(!ch(callback/100)){yrBump("closed"+key);return done("No callback",r.studio+" passed on your request for "+r.title+"."+(agent?"":" An agent can help you get seen."),"no")}
   if(!ch(book/100)){yrBump("closed"+key);return done("Not cast","You auditioned for "+r.title+", but the part went to someone else.","no")}
-  c.yr.uses["offer"+key]=cut+1}
+  c.yr.uses["offer"+key]=cut+1;c.yr.uses["rate"+key]=r.rate}
  const ready=extra||yrCount("offer"+key);
  if(tv){
   if(!ready)return ask(r.title,reason||("Callback "+callback+"% · If seen, "+book+"% chance of booking"),[["Character",r.part+" · "+r.role],["Genre",r.genre],["Producer",r.studio],["Years running",r.season-1],["Episodes",r.episodes+" × "+money(r.rate)]],reason?[["Back","cancel"]]:[["Request audition","read|"+key],["Back","cancel"]],"Television",[["Popularity",r.score],["Script quality",r.script],["Your fit",fit]]);

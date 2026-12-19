@@ -3,11 +3,11 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-18 by ChatGPT · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (about 120 commits ahead of `main`, not merged; `main` is outdated) · commit after this push: see `git log -1`_
+_Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (not merged; `main` is outdated) · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- Fame progression (web + Swift): actor ranks, career earnings-based quotes, follower growth from completed roles, Fame activities at 10%, gold main-screen meter at any positive fame (1%+). Five confirmed activities with yearly limits.
-- Actor is the first playable Special Career at age 14. Acting classes from 8 with household-dependent parental approval or self-funding, skill and credit requirements, two-stage auditions, negotiated TV seasons, cast rehearsal, publicity, annual checks and audience renewals work on web and in the Swift engine. SwiftUI added, device check pending.
+- Fame progression (web + Swift): actor ranks, skill/fame/credit/earnings-based quotes, follower growth from completed roles, Fame activities at 10%, gold main-screen meter at any positive fame (1%+). Five confirmed activities with yearly limits.
+- Actor is the first playable Special Career at age 14. Acting classes from 8 with household-dependent parental approval or self-funding, skill and credit requirements, two-stage auditions with progressive yearly limits and premium listings, negotiated TV seasons, cast rehearsal, publicity, annual checks and audience renewals work on web and in the Swift engine. SwiftUI added, device check pending.
 - Emergency Room (web + Swift) checks active conditions and quotes treatment before charging. Web tested at 375×667. Swift engine test passed.
 - Core life sim works: aging, events, school, jobs, money, health and death (web + Swift).
 - Relationships, dating and proposals, kids, pets, and generations (continue as your child, with estate tax by country) (web + Swift).
@@ -30,7 +30,9 @@ _Last updated: 2026-12-18 by ChatGPT · **active dev branch / source of truth: `
 - **Riot mini-game:** planned as a snake-style game where you gather 10 inmates and then the riot happens (injuries, deaths, extended sentence). For now it is a prompt (`riotPrompt`/`resolveRiot` in `web/src/actions.js`; `Core/PrisonLife.swift`). Build the game once portraits exist.
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
-### Build and test status (verified 2026-12-18 on commit `1ccfe64`)
+### Build and test status (updated 2026-12-19)
+- **Latest feature:** web build succeeds (2122 KB, 336 events); 375×667 actor, celebrity, acting-parent, fame-crossover and new market tests pass; Swift 6.0.3 Linux core builds, all four targeted tests (actor career, actor market, celebrity progression, fame crossover) pass. Swift WorkScreens.swift parses; no Xcode/iPhone runtime check. Earlier full-suite failures remain below.
+- The following older baseline is retained for regression history (2026-12-18, commit `1ccfe64`).
 - **Web build:** `python3 web/build.py` succeeds: `dist/index.html` is 2092 KB, with 336 events.
 - **Web tests:** 81 Playwright files in `web/test/`. One full run in a row gave 69 passing and 12 failing. On a rerun:
   - **Passed when re-run alone, so flaky under load (timeouts):** `caanim`, `casino`, `lottery`, `roul`, `work`.
@@ -41,7 +43,7 @@ _Last updated: 2026-12-18 by ChatGPT · **active dev branch / source of truth: `
     - `play.js`, `shop.js`, `shot2.js`.
     - `meet.js` and `shot3.js`, which were already known to expect older UI.
   - None of these failures has been investigated to see whether it is a test problem or a game bug. That is a review item.
-- **Swift: NOT verified at all.** The Swift code has never been compiled, and `swift test` has never been run: Claude's container has no Swift toolchain. Every Swift file Claude wrote (including `CrimeForms.swift`, `Justice.swift`, `PrisonLife.swift`, `Grave.swift` and `Views/CrimeViews.swift`) is unbuilt. Expect compile errors.
+- **Historical Swift status (superseded by Linux core tests above).** At that point the Swift code had not been compiled: Claude's container has no Swift toolchain. Every Swift file Claude wrote (including `CrimeForms.swift`, `Justice.swift`, `PrisonLife.swift`, `Grave.swift` and `Views/CrimeViews.swift`) is unbuilt. Expect compile errors.
 - **Playable build:** GitHub Pages, https://nsilano.github.io/TrueLife/ (deployed by `.github/workflows/deploy-pages.yml` on every push to the dev branch). The claude.ai artifact is retired and frozen at commit `7029537`.
 
 ### Known bugs and failing tests
@@ -49,7 +51,7 @@ _Last updated: 2026-12-18 by ChatGPT · **active dev branch / source of truth: `
 - See the build and test status above.
 
 ### Next steps (in priority order)
-1. Play-test fame and earnings balance over a full career; check actor/fame menus on iPhone in Xcode. Investigate the Swift tests listed above.
+1. Play-test fame and earnings balance over a full career (especially premium lead quotes and independent established actors); check actor/fame menus on iPhone in Xcode. Investigate the Swift tests listed above.
 2. Character portrait system, once the art exists.
 3. Riot snake mini-game, using the portraits.
 4. Replace the placeholder car names and social app names with original ones before release.
@@ -65,6 +67,23 @@ _Last updated: 2026-12-18 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (Acting market and career progression) – 2026-12-19, ChatGPT
+**What the owner asked for:** Actor pay, casting access and success should respond to acting skill, fame, professional experience and representation. Unknown untrained actors should struggle, established actors should have more opportunities and make more money.
+
+**What changed for the player:**
+- Speaking parts still require a background credit, minimum skill (12/35/65 for minor/supporting/lead, reduced by social fame by at most 15 but never below 8), and a prior speaking credit for lead. No agent or fame can bypass training and experience. Background work remains a paid entry point.
+- Callback and booking are separate. A low-skill unknown independent actor can have about 1% callback and 2% booking if seen; representation greatly improves access but does not guarantee a role. Skilled, recognized actors with completed speaking credits can get callbacks even without an agent; representation still improves both stages.
+- New gross offers scale directly with skill, total fame, speaking credits, and previous earned income. Extras' rates are unchanged. Annual audition limit starts at 5, adds 2 for representation, 1 per 20 fame, and 1 per 2 speaking credits (up to 3); max 15. Standard 10 film and TV listings each expand to 13 with skill 65+, fame 30+, and 2 speaking credits; to 16 at skill 85+, fame 65+, and 4 speaking credits. Bonus listings are high-quality supporting/regular and lead calls.
+- Gross rate and agent commission are locked when a role is offered; signed TV seasons retain the agreed per-episode rate, including renewals. A drop in skill/fame or changing agents cannot invalidate an already-open offer or alter its terms. Old outstanding offers use the former earnings-only quote; existing show contracts are unchanged. Negotiate still adds 15% if accepted. Fame meter/menu thresholds are unchanged.
+
+**Implementation details / tuning:** `actorPayFactor` retains the previous-year earnings brackets (1/1.5/2/4/8). The new gross quote percent is round((45 + floor(skill×0.9) + floor(fame×1.6) + 4×min(12,speaking credits)) × (1 + 0.45×(actorPayFactor−1))), capped at 1200. Role base pay is multiplied by this percentage. Fit = clamp(floor(skill×0.65) + min(20,2×all credits+3×speaking credits) + floor(fame/5) + floor(social fame/8) − 8×(tier−1)). Independent callback = min(90,1+floor(fit/12)+floor(fame×0.55)+min(18,3×speaking credits)); represented callback = min(98,38+2×agent bonus+floor(fit×0.45)+floor(fame/5)). Booking = clamp 2–97 of fit+agent bonus+floor(fame/10)−floor(score/5)−8 when eligible, otherwise 0. Annual flags store `rate<call key>` alongside existing `offer<call key>`; no schema migration. Premium listing length preserves any outstanding offer. Social crossover bonus and growth from Claude's previous commit retained; fit now uses total fame plus social-specific bonus.
+
+**Tests:** `web/test/actor_market.js` tests no-skill gate, agent advantage, skill/fame/experience pay increase, extra calls and audition budget, offer access/rate/commission after losing fame and agent. Example same minor role with low skill: 6,264 gross; high skill 13,608; high skill/fame 27,432; plus experience 29,160 (test fixture, not fixed payouts). Existing actor, celebrity, acting-parent and fame-crossover tests passed at 375×667. Swift `testActorMarket` additionally round-trips the save; updated `testActorCareer` to assert the quote at the moment of audition. All four targeted Swift tests pass; WorkScreens.swift parses, not yet tested on iPhone.
+
+**Files:** `web/src/work.js`, `web/src/screens2.js`, `web/test/actor_market.js`, `web/dist/index.html`, `TrueLife/Core/Acting.swift`, `TrueLife/Views/WorkScreens.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `CHANGELOG.md`.
+
+**Follow-up:** Balance needs full-career play-testing. Existing signed TV contracts do not get automatic raises; future deals quote the current actor's market value. No unrelated fixes in this change. Git HTTPS pull blocked by certificate error; synced exact branch tree at Claude commit `35a86aa` and used GitHub connector fast-forward with expected head.
 
 ### Added (fame trickles between acting and social media) – 2026-12-18, Claude
 **What the owner asked for:** fame should spread to other parts of the game. A social media star can use that following to get into acting, and the other way round. A famous actor's social following should creep up slowly every year, and a post should go up a lot.

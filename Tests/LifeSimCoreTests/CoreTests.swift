@@ -1405,6 +1405,7 @@ extension CoreTests {
         XCTAssertTrue(g.actorAction("train").ok)
         XCTAssertEqual(g.c.money, balance - Pr.px(150))
         g.c.actor?.skill = 78
+        let quoted = g.castingBoard("tv")[2].rate
         g.s.rng = Mulberry(seed: 910)
         XCTAssertEqual(g.actorAction("read|" + role.key).ask?.title, "Contract offer")
         XCTAssertNotNil(g.actorAction("negotiate|" + role.key).ask)
@@ -1414,7 +1415,7 @@ extension CoreTests {
         XCTAssertTrue(g.actorAction("take|" + role.key).ok)
         let show = try XCTUnwrap(g.c.actor?.show)
         XCTAssertEqual(g.c.money,cash)
-        XCTAssertEqual(show.rate, role.rate * 115 / 100)
+        XCTAssertEqual(show.rate, (quoted * 115 + 50) / 100)
         XCTAssertTrue(g.actorAction("practice").ok)
         XCTAssertGreaterThan(g.c.actor?.show?.perf ?? 0, show.perf)
         XCTAssertFalse(g.actorAction("take|" + role.key).ok)
@@ -1492,5 +1493,47 @@ extension CoreTests {
         let after = g.actingParentOdds(); g.yrBump("actingParentPaid"); XCTAssertLessThan(g.actingParentOdds(),after)
         g.s = try JSONDecoder().decode(State.self,from:JSONEncoder().encode(g.s))
         XCTAssertEqual(g.c.actor?.familyPaid,Pr.px(150))
+    }
+}
+
+extension CoreTests {
+    func testActorMarket() throws {
+        let g = try makeGame()
+        g.newLife(nil,nil,nil,country:"United States"); g.s.pending = nil; g.c.age = 30
+        g.c.fameDev = 0; g.c.money = 100_000; g.c.actor = ActorCareer()
+        func role() -> CastingCall { g.castingBoard("film").first { $0.tier == 1 }! }
+        XCTAssertEqual(g.castingBoard("film").count,10)
+        XCTAssertEqual(g.actorAuditionLimit,5)
+        XCTAssertEqual(g.castingOdds(g.c.actor!,role()).book,0)
+        g.c.actor?.agent = 2
+        XCTAssertEqual(g.castingOdds(g.c.actor!,role()).book,0)
+        g.c.actor?.agent = nil
+        g.c.actor?.credits = [.init(title:"Background",role:"Extra",age:29,net:400)]
+        g.c.actor?.skill = 15
+        let low = g.castingOdds(g.c.actor!,role()), lowRate = role().rate
+        g.c.actor?.agent = 1
+        XCTAssertGreaterThan(g.castingOdds(g.c.actor!,role()).callback,low.callback * 5)
+        g.c.actor?.agent = nil; g.c.actor?.skill = 90
+        let skilled = g.castingOdds(g.c.actor!,role()), skilledRate = role().rate
+        XCTAssertGreaterThan(skilled.book,low.book); XCTAssertGreaterThan(skilledRate,lowRate)
+        g.c.fameDev = 80
+        let famedRate = role().rate
+        XCTAssertGreaterThan(famedRate,skilledRate)
+        XCTAssertGreaterThan(g.castingOdds(g.c.actor!,role()).callback,skilled.callback)
+        g.c.actor?.credits += (0..<4).map { _ in .init(title:"Credit",role:"Supporting",age:29,net:1000) }
+        XCTAssertGreaterThan(role().rate,famedRate)
+        XCTAssertEqual(g.castingBoard("film").count,16)
+        XCTAssertGreaterThan(g.actorAuditionLimit,5)
+        g.c.actor?.agent = 2
+        let premium = g.castingBoard("film")[15]
+        g.s.rng = Mulberry(seed:910)
+        XCTAssertNotNil(g.actorAction("read|" + premium.key).ask)
+        // Save and reload the offer, then lose reputation and representation.
+        g.s = try JSONDecoder().decode(State.self, from: JSONEncoder().encode(g.s))
+        g.c.fameDev = 0; g.c.actor?.skill = 0; g.c.actor?.agent = nil
+        XCTAssertEqual(g.castingBoard("film").first { $0.key == premium.key }?.rate,premium.rate)
+        let cash = g.c.money
+        XCTAssertTrue(g.actorAction("take|" + premium.key).ok)
+        XCTAssertEqual(g.c.money-cash,premium.rate-(premium.rate*16+50)/100)
     }
 }
