@@ -1,0 +1,32 @@
+// Run real built engine without browser; actor.js covers UI navigation.
+const vm=require("node:vm"),fs=require("node:fs"),assert=require("node:assert/strict");
+const h=fs.readFileSync(__dirname+"/../dist/index.html","utf8");
+const engine=h.slice(h.indexOf("const CONTENT = "),h.indexOf("// ---------- Save ----------"));
+vm.runInNewContext(engine+`
+newLife("Test","Actor","female",{country:"United States"});S.pending=null;
+const c=C();c.age=18;c.money=5000;c.actor={skill:12,renown:0,credits:[],agent:null};
+const fee=px(750);
+assert(!actorAction("sign|0").ok);assert(actorAction("agent").ask);
+S.rng=4;assert.equal(actorAction("agentSearch").title,"No interested agents");assert.equal(c.money,5000-fee);
+S.rng=910;const candidate=actorAction("agentSearch").ask;assert.equal(candidate.title,"Rae Benton");
+assert.equal(candidate.meters[0][0],"Reputation");assert.equal(c.money,5000-2*fee);
+S=JSON.parse(JSON.stringify(S));const d=C();assert.equal(actorAction("agent").ask.title,candidate.title);
+assert(!actorAction("sign|1").ok);assert(actorAction("sign|0").ok);assert.equal(d.actor.agent,0);
+assert(actorAction("fire").ok);assert.equal(d.actor.agent,null);
+d.yr.uses={};d.actor.skill=80;d.actor.renown=60;d.actor.credits=Array.from({length:4},()=>({role:"Supporting",net:10000,age:17}));
+S.rng=910;assert.equal(actorAction("agentSearch").ask.title,"Nia Park");
+assert(actorAction("declineAgent|2").ok);assert(!actorAction("sign|2").ok);
+S.rng=910;assert.equal(actorAction("agentSearch").ask.title,"Leo Vale");
+assert(actorAction("sign|1").ok);assert(actorAction("fire").ok);
+d.money=0;assert.equal(actorAction("agentSearch").title,"Search unaffordable");
+assert.equal(yrCount("agentSearch"),2);
+d.money=2000;d.actor.show={title:"Test series",genre:"Comedy",studio:"Test studio",part:"River",role:"Regular",year:18,season:4,rate:10000,episodes:12,cut:12,pop:85,script:90,perf:90,cast:[]};
+d.age=19;d.yr.uses={};S.rng=910;NOTICES.length=0;finishSeries();
+assert.equal(d.money,2000+120000-14400);assert.equal(d.actor.show.season,5);
+assert.equal(NOTICES.map(n=>n.title).join("|"),"Season results|Payday|Next season confirmed");
+assert.equal(d.actor.credits[0].critical,NOTICES[0].meters[1][1]);assert.equal(NOTICES[1].rows[2][1],money(120000));
+const settled=d.money;finishSeries();assert.equal(d.money,settled);assert.equal(NOTICES.length,3);
+d.actor.show.pop=0;d.actor.show.script=0;d.actor.show.perf=0;d.age++;S.rng=4;finishSeries();
+assert.equal(d.actor.show,null);assert.equal(NOTICES.slice(-3).map(n=>n.title).join("|"),"Season results|Payday|Series cancelled");
+console.log("PASS agent offers, rejection, cost, profile persistence, firing, elite access, season settlement, renewal and cancellation");
+`,{assert,console});

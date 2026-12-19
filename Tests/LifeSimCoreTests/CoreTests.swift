@@ -1391,16 +1391,27 @@ extension CoreTests {
         g.newLife(nil, nil, nil, country: "United States")
         g.s.pending = nil; g.c.age = 13
         XCTAssertNil(g.actorAction("agent").ask)
-        g.c.age = 18; g.c.money = 500
+        g.c.age = 18; g.c.money = 3000
         XCTAssertEqual(g.castingBoard("film").count, 10)
-        XCTAssertTrue(g.actorAction("sign|1").ok)
+        XCTAssertFalse(g.actorAction("sign|0").ok)
+        let initialCash = g.c.money
+        XCTAssertNotNil(g.actorAction("agent").ask)
+        g.s.rng = Mulberry(seed:4)
+        XCTAssertNil(g.actorAction("agentSearch").ask)
+        XCTAssertEqual(g.c.money, initialCash - Pr.px(750))
+        g.s.rng = Mulberry(seed:910)
+        XCTAssertEqual(g.actorAction("agentSearch").ask?.title, "Rae Benton")
+        g.s = try JSONDecoder().decode(State.self, from: JSONEncoder().encode(g.s))
+        XCTAssertEqual(g.actorAction("agent").ask?.title, "Rae Benton")
+        XCTAssertTrue(g.actorAction("sign|0").ok)
+        let agentBalance = g.c.money
         let extra = g.castingBoard("extra")[0]
         XCTAssertFalse(g.actorAction("take|" + extra.key).ok)
         g.s.rng = Mulberry(seed:910)
         XCTAssertNotNil(g.actorAction("read|" + extra.key).ask)
         XCTAssertTrue(g.actorAction("take|" + extra.key).ok)
         XCTAssertFalse(g.actorAction("take|" + extra.key).ok)
-        XCTAssertEqual(g.c.money, 500 + extra.rate - (extra.rate * 12 + 50) / 100)
+        XCTAssertEqual(g.c.money, agentBalance + extra.rate - (extra.rate * 8 + 50) / 100)
         let role = g.castingBoard("tv")[8], balance = g.c.money
         XCTAssertFalse(g.actorAction("take|" + role.key).ok)
         XCTAssertNil(g.actorAction("read|" + role.key).ask)
@@ -1425,9 +1436,13 @@ extension CoreTests {
         g.s.rng = Mulberry(seed:910)
         g.c.age += 1; g.c.yr = YearFlags(); g.finishSeries()
         let gross = show.episodes * show.rate
-        XCTAssertEqual(g.c.money,cash + gross - (gross * 12 + 50) / 100)
+        XCTAssertEqual(g.c.money,cash + gross - (gross * show.cut + 50) / 100)
         XCTAssertEqual(g.c.actor?.show?.season,show.season + 1)
+        XCTAssertEqual(g.notices.suffix(3).map { $0.title }, ["Season results","Payday","Next season confirmed"])
+        XCTAssertNotNil(g.c.actor?.credits.first?.critical)
+        let settled = g.c.money
         g.finishSeries()
+        XCTAssertEqual(g.c.money,settled)
         XCTAssertEqual(g.c.actor?.credits.count,2)
         XCTAssertTrue(g.actorAction("leave").ok)
         XCTAssertNil(g.c.actor?.show)

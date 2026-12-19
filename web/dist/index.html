@@ -4259,7 +4259,7 @@ function resolveTenant(pd,i){const c=C(),p=propOf(pd.ref),E=TEN_EVENTS[pd.eid],x
 const CASTING={
  film:[["Glass Mile","Thriller","a getaway driver","🚦"],["Ash Orchard","Horror","an orchard keeper","🍎"],["Orbit Motel","Sci-fi","a stranded pilot","🪐"],["Borrowed June","Romance","a florist","💐"],["Late for Mars","Comedy","a flight instructor","🚀"],["Tide Ledger","Mystery","a harbor clerk","⚓"],["Small Thunder","Drama","a boxing coach","🥊"],["Copper Wolves","Western","a bounty hunter","🐺"],["Tin Halo","Action","a stunt rider","🏍️"],["Paper Moons","Fantasy","a mapmaker","🌙"],["Ferry at Four","Romance","a musician","🎻"],["Cliff Season","Adventure","a climber","⛰️"],["Spare Key Club","Comedy","a locksmith","🔑"],["Walking Static","Sci-fi","a radio operator","📻"],["Saffron Sky","Drama","a chef","🍳"],["Black Ice Run","Action","a courier","🧊"]],
  tv:[["Ward Eleven","Medical","a night nurse"],["Lost & Filed","Comedy","a city clerk"],["Signal Hill","Mystery","a detective"],["Golden Court","Drama","a lawyer"],["Redline Rescue","Action","a paramedic"],["The Spare Room","Comedy","a roommate"],["West of Venus","Sci-fi","an engineer"],["Hollow Radio","Horror","a DJ"],["The Third Bell","Fantasy","a clockmaker"],["Dinner Rushers","Comedy","a line cook"],["Rain Check Inn","Romance","a guest"],["River Dispatch","Drama","a reporter"],["After the Siren","Crime","a witness"],["Patch Notes","Comedy","a game designer"],["Canal Street Vet","Family","a vet"],["The Long Shift","Drama","a firefighter"]],
- agent:[["Rae Benton","Juniper Talent",8,6],["Leo Vale","East Pier Artists",12,11],["Nia Park","Aster Management",16,16]],
+ agent:[["Rae Benton","Juniper Talent",8,6,38,34,6,["Ellis Voss","Mara Finch"]],["Leo Vale","East Pier Artists",12,11,67,47,18,["Dorian Pike","Sienna Moss"]],["Nia Park","Aster Management",16,16,93,58,30,["Lena Hartwell","Tobias Wren"]]],
  directors:["Luz Trent","Kai Bell","Jules Day","Ida Kemp","Rio Dean","Bo Chen","Remi Frost"],
  studios:["Kite & Key","Red Arch Films","Cove Street","Neon Pine","Daybreak Works"],
  extras:["a train passenger","a festival guest","a cafe customer","a jogger","a photographer"],
@@ -4316,17 +4316,24 @@ function castingOdds(a,r){
  return {fit,reason,callback,book:reason?0:Math.min(97,Math.max(2,fit+Math.floor(f/10)-Math.floor(r.score/5)-8))}
 }
 function nextExtra(){return castingBoard("extra").find(r=>!yrCount("closed"+r.key))}
+function agentSearchOdds(a){return Math.min(90,8+Math.floor(a.skill*35/100)+Math.min(25,a.credits.length*4)+Math.floor(fame()*30/100))}
 function finishSeries(){
  const c=C(),a=c.actor,s=a?.show;if(!s||s.year>=c.age)return;
  const gross=s.rate*s.episodes,fee=Math.round(gross*s.cut/100),net=gross-fee;
  const impact=clamp(Math.floor((s.perf*2+s.script+s.pop)/4)+ri(-12,12));
  const retention=clamp(Math.floor((s.pop+impact*2)/3)+ri(-10,10));
+ const critical=clamp(Math.floor((s.script*2+s.perf+impact)/4));
  const renewed=!c.prison&&!c.retired&&ch(Math.min(95,Math.floor((impact+retention)/2))/100);
  c.money+=net;a.skill=clamp(a.skill+4);actorRecognition(a,s.role,impact,net);
- a.credits.unshift({title:s.title,role:s.role,age:c.age,net,perf:s.perf,season:s.season,impact,retention,renewed,episodes:s.episodes,rate:s.rate,fee});
+ a.credits.unshift({title:s.title,role:s.role,age:c.age,net,perf:s.perf,season:s.season,impact,retention,critical,renewed,episodes:s.episodes,rate:s.rate,fee});
  write(s.title+" season "+s.season+" paid you "+money(net)+" after "+money(fee)+" commission for "+s.episodes+" episodes. Audience impact "+impact+"/100, retention "+retention+"%. "+(renewed?"Renewed for season "+(s.season+1)+"!":"The show ended."));
- NOTICES.push({kicker:"Season finale",title:renewed?"Renewed!":"Series ended",tone:renewed?"yes":"no",icon:"film",body:s.title+" · Season "+s.season,
-  rows:[["Episodes",s.episodes+" × "+money(s.rate)],["Commission",money(fee)],["Take-home pay",money(net)]],meters:[["Performance",s.perf],["Audience impact",impact],["Retention",retention]]});
+ const showRows=[["Series",s.title+" · "+s.genre],["Role",s.part+" ("+s.role+")"],["Studio",s.studio]];
+ NOTICES.push({kicker:"Television",title:"Season results",tone:"yes",icon:"film",body:s.title+" has finished airing.",
+  rows:[...showRows,["Season",s.season],["Episodes",s.episodes]],meters:[["Popularity",retention],["Critical reception",critical],["Your performance",s.perf]]},
+ {kicker:"Season earnings",title:"Payday",tone:"yes",icon:"film",body:s.title+" · Season "+s.season,
+  rows:[["Per episode",money(s.rate)],["Episodes",s.episodes],["Gross earnings",money(gross)],["Commission ("+s.cut+"%)",money(fee)],["Take-home pay",money(net)]]},
+ {kicker:"Television",title:renewed?"Next season confirmed":"Series cancelled",tone:renewed?"yes":"no",icon:"film",body:renewed?s.title+" will return for season "+(s.season+1)+".":s.title+" will not return next season.",
+  rows:[...showRows,["Seasons aired",s.season]],meters:[["Popularity",retention],["Audience impact",impact]]});
  if(!renewed){a.show=null;return}
  s.year=c.age;s.season++;s.pop=retention;s.perf=Math.floor(a.skill*.6);yrBump("screenRole")
 }
@@ -4341,14 +4348,31 @@ function actorAction(command){return act(0,()=>{
  const a=c.actor??={skill:0,renown:0,credits:[],agent:null},[op,key]=command.split("|"),agent=CASTING.agent[a.agent];
  const ask=(title,desc,rows,buttons,cat="Acting",meters=[])=>R("",false,null,{ask:{meters,a:"casting",noclose:buttons.length>1&&title!=="Talent agents",icon:"film",title,desc,rows,buttons,cat}});
  const done=(title,m,tone="yes")=>R(m,true,null,{title,tone});
+ const searchCost=px(750),offerAgent=yrCount("agentOffer")-1;
+ const profile=(i,signed)=>{const [name,agency,cut,bonus,rep,age,years,clients]=CASTING.agent[i];
+  return ask(name,signed?"Your current representative. Ending representation affects future auditions only.":"This agent is interested in representing you.",[["Agency",agency],["Age / experience",age+" years old · "+years+" in business"],["Clients",clients.join(", ")],["Commission",cut+"% of acting pay"],["Callback bonus","+"+(2*bonus)+" points"]],signed?[["End representation","fire"],["Keep agent","cancel"]]:[["Sign with "+name,"sign|"+i],["Decline","declineAgent|"+i]],"Representation",[["Reputation",rep]])};
  if(op==="agent"){
-  if(agent)return ask(agent[0],"Ending representation affects future auditions only.",[["Agency",agent[1]],["Commission",agent[2]+"%"],["Callback bonus","+"+(2*agent[3])+" points"]],[["End representation","fire"],["Keep agent","cancel"]]);
-  return ask("Talent agents","Choose an agent to review their terms. Commission comes out of acting pay only.",[],CASTING.agent.map(([name,,cut],i)=>[name+" · "+cut+"%","terms|"+i]))}
+  if(agent)return profile(a.agent,true);
+  if(offerAgent>=0)return profile(offerAgent,false);
+  return ask("Talent agent search","Pay to contact agencies. A search may end without an interested representative.",[["Search fee",money(searchCost)],["Searches left",Math.max(0,3-yrCount("agentSearch"))]],[["Start search","agentSearch"],["Back","cancel"]],"Representation")}
  if(op==="fire"&&agent){a.agent=null;return done("Independent","You parted ways with "+agent[0]+".","")}
- if(!agent&&/^[0-2]$/.test(key)&&(op==="terms"||op==="sign")){
-  const [name,agency,cut,bonus]=CASTING.agent[key];
-  if(op==="terms")return ask(name,agency+" will pitch you to casting directors.",[["Commission",cut+"% of acting pay"],["Callback bonus","+"+(2*bonus)+" points"]],[["Sign with "+name,"sign|"+key],["Back","agent"]]);
-  a.agent=Number(key);return done("Representation","You signed with "+name+" for "+cut+"% of future acting pay.")}
+ if(op==="agentSearch"&&!agent){
+  if(offerAgent>=0)return profile(offerAgent,false);
+  if(yrCount("agentSearch")>=3)return R("No more agent searches this year.",false);
+  if(c.money<searchCost)return done("Search unaffordable","You need "+money(searchCost)+" to start a search.","no");
+  c.money-=searchCost;yrBump("agentSearch");
+  const f=fame(),spoken=speakingCredits(a),eligible=[0];
+  if(a.skill>=45&&spoken>=1||a.skill>=20&&f>=25)eligible.push(1);
+  if(a.skill>=75&&spoken>=4&&f>=40)eligible.push(2);
+  const available=eligible.filter(i=>!yrCount("agentSeen"+i));
+  if(!available.length||!ch(agentSearchOdds(a)/100))return done("No interested agents","No agency agreed to represent you. The search fee covered outreach, not a signing.","no");
+  const i=f>=40?available[available.length-1]:pick(available);yrBump("agentSeen"+i);c.yr.uses.agentOffer=i+1;
+  return profile(i,false)}
+ if(!agent&&offerAgent>=0&&String(offerAgent)===key&&["sign","declineAgent"].includes(op)){
+  const [name,,cut]=CASTING.agent[offerAgent];delete c.yr.uses.agentOffer;
+  if(op==="declineAgent")return done("Offer declined","You turned down "+name+".","");
+  a.agent=offerAgent;return done("Representation","You signed with "+name+" for "+cut+"% of future acting pay.")}
+ if(["sign","declineAgent","agentSearch"].includes(op))return R("No agent offer available.",false);
  if(["lesson","train","paylesson"].includes(op)){
   const cost=px(150),kid=c.age<18;
   if(a.skill>=100||yrCount("actingClass")>=3)return done("Acting classes",a.skill>=100?"Your skill is at its peak.":"You've completed three sessions this year.","");
@@ -5684,15 +5708,15 @@ function actorScreen(){
  return{title:"Actor",html}}
 function auditionsScreen(){return{title:"Audition",html:li({a:"go",x:"roles|film",title:"Movie Roles",sub:"Browse film auditions",nav:true,icon:"film"})+li({a:"go",x:"roles|tv",title:"Television Roles",sub:"Browse series auditions",nav:true,icon:"tvScreen"})+li({a:"casting",x:"extra",title:"Extra",sub:"Apply for paid background work",icon:"mask",off:!nextExtra()})}}
 function productionScreen(){
- const s=C().actor?.show;if(!s)return{title:"Production",html:card("Off set","You have left the production.")};
+ const a=C().actor,s=a?.show,agent=CASTING.agent[a?.agent];if(!s)return{title:"Production",html:card("Off set","You have left the production.")};
  const row=(x,title,sub,icon,off=false,bar=null)=>li({a:"casting",x,title,sub,icon,off,bar});
  return{title:"On set",html:row("details",s.part,s.role+" · Performance","id",false,s.perf)+row("details",s.title,"Season "+s.season+" · Popularity","tvScreen",false,s.pop)
- +sec("Activities")+row("practice","Practice","Run lines · "+(3-yrCount("lines"))+" sessions left","mask",yrCount("lines")>=3)
+ +sec("Activities")+row("agent","Agent",agent?agent[0]+" · "+agent[2]+"% commission":"Find a talent agent","id")+row("practice","Practice","Run lines · "+(3-yrCount("lines"))+" sessions left","mask",yrCount("lines")>=3)
  +row("develop","Develop Character","Explore your character’s backstory","book",!!yrCount("developTV"))
  +row("press","Publicity Stunt","Try to attract new viewers","star",!!yrCount("promoTV"))
  +li({a:"go",x:"credits",nav:true,title:"Filmography",icon:"film",sub:"Review your performances"})
  +row("quit","Quit","Leave the production","exit")+sec("Cast & Crew")+s.cast.map((p,i)=>row("costar|"+i,p.name,p.role+" · Relationship","chat",false,p.bond)).join("")}}
-function creditsScreen(){const a=C().actor;return{title:"Filmography",html:card("Acting",il("Acting skill",a.skill+"/100")+il("Acting fame",a.renown+"/100")+il("Take-home pay",money(a.credits.reduce((s,x)=>s+x.net,0))))+a.credits.map(x=>card(x.title+(x.season?" · S"+x.season:""),il("Age "+x.age+" · "+x.role,money(x.net))+(x.perf!=null?statRow("Performance",x.perf):"")+(x.season?il(x.renewed?"Renewed":"Ended",x.episodes+" × "+money(x.rate))+il("Agent",money(x.fee))+statRow("Impact",x.impact)+statRow("Retention",x.retention):""))).join("")}}
+function creditsScreen(){const a=C().actor;return{title:"Filmography",html:card("Acting",il("Acting skill",a.skill+"/100")+il("Acting fame",a.renown+"/100")+il("Take-home pay",money(a.credits.reduce((s,x)=>s+x.net,0))))+a.credits.map(x=>card(x.title+(x.season?" · S"+x.season:""),il("Age "+x.age+" · "+x.role,money(x.net))+(x.perf!=null?statRow("Performance",x.perf):"")+(x.season?il(x.renewed?"Renewed":"Ended",x.episodes+" × "+money(x.rate))+il("Agent",money(x.fee))+statRow("Impact",x.impact)+statRow("Retention",x.retention)+(x.critical!=null?statRow("Critical reception",x.critical):""):""))).join("")}}
 function castingScreen(kind){
  const tv=kind==="tv",booked=yrCount("screenRole");
  return{title:tv?"Television Roles":"Movie Roles",html:'<div class="casting-list">'+castingBoard(kind).map(r=>{

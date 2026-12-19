@@ -17,6 +17,7 @@ public struct ActorCareer: Codable, Equatable {
         public var age, net: Int
         public var perf, season, impact, retention, episodes, rate, fee: Int?
         public var renewed: Bool?
+        public var critical: Int?
     }
     public var skill = 0, renown = 0
     /// Set once the first speaking credit has turned social-media fans into acting recognition.
@@ -93,20 +94,29 @@ extension Game {
         for (k, a) in acc { var b = a; b.f = max(0, b.f + n); acc[k] = b }
         c.social.acc = acc; c.social.followers = socTotal()
     }
+    func agentSearchOdds(_ a: ActorCareer) -> Int {
+        min(90, 8 + a.skill * 35 / 100 + min(25, a.credits.count * 4) + fame * 30 / 100)
+    }
     func finishSeries() {
         guard var a = c.actor, var show = a.show, show.year < c.age else { return }
         let gross = show.rate * show.episodes, fee = (gross * show.cut + 50) / 100, net = gross - fee
         let impact = clamp((show.perf * 2 + show.script + show.pop) / 4 + ri(-12,12))
         let retention = clamp((show.pop + impact * 2) / 3 + ri(-10,10))
+        let critical = clamp((show.script * 2 + show.perf + impact) / 4)
         let renewed = c.prison == nil && !c.retired && ch(Double(min(95,(impact + retention) / 2)) / 100)
         c.money += net; a.skill = clamp(a.skill + 4); actorRecognition(&a, role:show.role, impact:impact, net:net)
         a.credits.insert(.init(title: show.title, role: show.role, age: c.age, net: net, perf: show.perf, season: show.season,
-                               impact: impact, retention: retention, episodes: show.episodes, rate: show.rate, fee: fee, renewed: renewed), at: 0)
+                               impact: impact, retention: retention, episodes: show.episodes, rate: show.rate, fee: fee, renewed: renewed, critical: critical), at: 0)
         let outcome = renewed ? "Renewed for season \(show.season + 1)!" : "The show ended."
         write("\(show.title) season \(show.season) paid you \(Fmt.money(net)) after \(Fmt.money(fee)) commission for \(show.episodes) episodes. Audience impact \(impact)/100, retention \(retention)%. \(outcome)")
-        notices.append(Modal(kicker:"Season finale",title:renewed ? "Renewed!" : "Series ended",body:"\(show.title) · Season \(show.season)",tone:renewed ? "yes" : "no",
-            rows:[["Episodes","\(show.episodes) × \(Fmt.money(show.rate))"],["Commission",Fmt.money(fee)],["Take-home pay",Fmt.money(net)]],
-            meters:[.init(label:"Performance",value:show.perf),.init(label:"Audience impact",value:impact),.init(label:"Retention",value:retention)],icon:"film"))
+        let showRows = [["Series","\(show.title) · \(show.genre)"],["Role","\(show.part) (\(show.role))"],["Studio",show.studio]]
+        notices.append(Modal(kicker:"Television",title:"Season results",body:"\(show.title) has finished airing.",tone:"yes",
+            rows:showRows + [["Season",String(show.season)],["Episodes",String(show.episodes)]],
+            meters:[.init(label:"Popularity",value:retention),.init(label:"Critical reception",value:critical),.init(label:"Your performance",value:show.perf)],icon:"film"))
+        notices.append(Modal(kicker:"Season earnings",title:"Payday",body:"\(show.title) · Season \(show.season)",tone:"yes",
+            rows:[["Per episode",Fmt.money(show.rate)],["Episodes",String(show.episodes)],["Gross earnings",Fmt.money(gross)],["Commission (\(show.cut)%)",Fmt.money(fee)],["Take-home pay",Fmt.money(net)]],icon:"film"))
+        notices.append(Modal(kicker:"Television",title:renewed ? "Next season confirmed" : "Series cancelled",body:renewed ? "\(show.title) will return for season \(show.season + 1)." : "\(show.title) will not return next season.",tone:renewed ? "yes" : "no",
+            rows:showRows + [["Seasons aired",String(show.season)]],meters:[.init(label:"Popularity",value:retention),.init(label:"Audience impact",value:impact)],icon:"film"))
         if renewed {
             show.year = c.age; show.season += 1; show.pop = retention; show.perf = a.skill * 6 / 10
             yrBump("screenRole"); a.show = show
@@ -160,25 +170,48 @@ extension Game {
             info.noClose = buttons.count > 1 && title != "Talent agents"
             return Result(m: "", ok: false, ask: info)
         }
+        let searchCost = Pr.px(750), offerAgent = yrCount("agentOffer") - 1
+        func profile(_ i: Int, _ signed: Bool) -> Result {
+            let x = agents[i], name = x[0].string
+            let clients = x[7].array.map { $0.string }.joined(separator:", ")
+            return ask(name, signed ? "Your current representative. Ending representation affects future auditions only." : "This agent is interested in representing you.",
+                [("Agency",x[1].string),("Age / experience","\(x[5].int) years old · \(x[6].int) in business"),("Clients",clients),("Commission","\(x[2].int)% of acting pay"),("Callback bonus","+\(2 * x[3].int) points")],
+                signed ? [("End representation","fire"),("Keep agent","cancel")] : [("Sign with " + name,"sign|\(i)"),("Decline","declineAgent|\(i)")],"Representation",[("Reputation",x[4].int)])
+        }
         if op == "agent" {
-            if a.agent != nil {
-                return ask(agent[0].string, "Ending representation affects future auditions only.", [("Agency",agent[1].string),("Commission","\(agent[2].int)%"),("Callback bonus","+\(2 * agent[3].int) points")], [("End representation","fire"),("Keep agent","cancel")])
-            }
-            let options = agents.array.enumerated().map { i, x in ("\(x[0].string) · \(x[2].int)%","terms|\(i)") }
-            return ask("Talent agents", "Choose an agent to review their terms. Commission comes out of acting pay only.", [], options)
+            if let i = a.agent { return profile(i,true) }
+            if offerAgent >= 0 { return profile(offerAgent,false) }
+            return ask("Talent agent search","Pay to contact agencies. A search may end without an interested representative.",[("Search fee",Fmt.money(searchCost)),("Searches left",String(max(0,3-yrCount("agentSearch"))))],[("Start search","agentSearch"),("Back","cancel")],"Representation")
         }
         if op == "fire", a.agent != nil {
             a.agent = nil
             return R("You parted ways with \(agent[0].string).", title: "Independent", tone: "")
         }
-        if a.agent == nil, let i = Int(key), (0...2).contains(i), op == "terms" || op == "sign" {
-            let x = agents[i], name = x[0].string
-            if op == "terms" {
-                return ask(name, x[1].string + " will pitch you to casting directors.", [("Commission","\(x[2].int)% of acting pay"),("Callback bonus","+\(2 * x[3].int) points")], [("Sign with " + name,"sign|" + key),("Back","agent")])
+        if op == "agentSearch", a.agent == nil {
+            if offerAgent >= 0 { return profile(offerAgent,false) }
+            if yrCount("agentSearch") >= 3 { return NO("No more agent searches this year.") }
+            if c.money < searchCost { return R("You need \(Fmt.money(searchCost)) to start a search.",title:"Search unaffordable",tone:"no") }
+            c.money -= searchCost; yrBump("agentSearch")
+            let f = fame, spoken = speakingCredits(a)
+            var eligible = [0]
+            if (a.skill >= 45 && spoken >= 1) || (a.skill >= 20 && f >= 25) { eligible.append(1) }
+            if a.skill >= 75 && spoken >= 4 && f >= 40 { eligible.append(2) }
+            let available = eligible.filter { yrCount("agentSeen\($0)") == 0 }
+            guard !available.isEmpty, ch(Double(agentSearchOdds(a)) / 100) else {
+                return R("No agency agreed to represent you. The search fee covered outreach, not a signing.",title:"No interested agents",tone:"no")
             }
-            a.agent = i
+            let i = f >= 40 ? available.last! : pick(available)!
+            yrBump("agentSeen\(i)"); c.yr.uses?["agentOffer"] = i + 1
+            return profile(i,false)
+        }
+        if a.agent == nil, offerAgent >= 0, key == String(offerAgent), ["sign","declineAgent"].contains(op) {
+            let x = agents[offerAgent], name = x[0].string
+            c.yr.uses?.removeValue(forKey:"agentOffer")
+            if op == "declineAgent" { return R("You turned down \(name).",title:"Offer declined",tone:"") }
+            a.agent = offerAgent
             return R("You signed with \(name) for \(x[2].int)% of future acting pay.", title: "Representation", tone: "yes")
         }
+        if ["sign","declineAgent","agentSearch"].contains(op) { return NO("No agent offer available.") }
         if lesson {
             let cost = Pr.px(150), kid = c.age < 18
             if a.skill >= 100 || yrCount("actingClass") >= 3 { return NO(a.skill >= 100 ? "Your skill is at its peak." : "You've completed three sessions this year.") }

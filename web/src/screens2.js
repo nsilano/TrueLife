@@ -135,15 +135,15 @@ function actorScreen(){
  return{title:"Actor",html}}
 function auditionsScreen(){return{title:"Audition",html:li({a:"go",x:"roles|film",title:"Movie Roles",sub:"Browse film auditions",nav:true,icon:"film"})+li({a:"go",x:"roles|tv",title:"Television Roles",sub:"Browse series auditions",nav:true,icon:"tvScreen"})+li({a:"casting",x:"extra",title:"Extra",sub:"Apply for paid background work",icon:"mask",off:!nextExtra()})}}
 function productionScreen(){
- const s=C().actor?.show;if(!s)return{title:"Production",html:card("Off set","You have left the production.")};
+ const a=C().actor,s=a?.show,agent=CASTING.agent[a?.agent];if(!s)return{title:"Production",html:card("Off set","You have left the production.")};
  const row=(x,title,sub,icon,off=false,bar=null)=>li({a:"casting",x,title,sub,icon,off,bar});
  return{title:"On set",html:row("details",s.part,s.role+" · Performance","id",false,s.perf)+row("details",s.title,"Season "+s.season+" · Popularity","tvScreen",false,s.pop)
- +sec("Activities")+row("practice","Practice","Run lines · "+(3-yrCount("lines"))+" sessions left","mask",yrCount("lines")>=3)
+ +sec("Activities")+row("agent","Agent",agent?agent[0]+" · "+agent[2]+"% commission":"Find a talent agent","id")+row("practice","Practice","Run lines · "+(3-yrCount("lines"))+" sessions left","mask",yrCount("lines")>=3)
  +row("develop","Develop Character","Explore your character’s backstory","book",!!yrCount("developTV"))
  +row("press","Publicity Stunt","Try to attract new viewers","star",!!yrCount("promoTV"))
  +li({a:"go",x:"credits",nav:true,title:"Filmography",icon:"film",sub:"Review your performances"})
  +row("quit","Quit","Leave the production","exit")+sec("Cast & Crew")+s.cast.map((p,i)=>row("costar|"+i,p.name,p.role+" · Relationship","chat",false,p.bond)).join("")}}
-function creditsScreen(){const a=C().actor;return{title:"Filmography",html:card("Acting",il("Acting skill",a.skill+"/100")+il("Acting fame",a.renown+"/100")+il("Take-home pay",money(a.credits.reduce((s,x)=>s+x.net,0))))+a.credits.map(x=>card(x.title+(x.season?" · S"+x.season:""),il("Age "+x.age+" · "+x.role,money(x.net))+(x.perf!=null?statRow("Performance",x.perf):"")+(x.season?il(x.renewed?"Renewed":"Ended",x.episodes+" × "+money(x.rate))+il("Agent",money(x.fee))+statRow("Impact",x.impact)+statRow("Retention",x.retention):""))).join("")}}
+function creditsScreen(){const a=C().actor;return{title:"Filmography",html:card("Acting",il("Acting skill",a.skill+"/100")+il("Acting fame",a.renown+"/100")+il("Take-home pay",money(a.credits.reduce((s,x)=>s+x.net,0))))+a.credits.map(x=>card(x.title+(x.season?" · S"+x.season:""),il("Age "+x.age+" · "+x.role,money(x.net))+(x.perf!=null?statRow("Performance",x.perf):"")+(x.season?il(x.renewed?"Renewed":"Ended",x.episodes+" × "+money(x.rate))+il("Agent",money(x.fee))+statRow("Impact",x.impact)+statRow("Retention",x.retention)+(x.critical!=null?statRow("Critical reception",x.critical):""):""))).join("")}}
 function castingScreen(kind){
  const tv=kind==="tv",booked=yrCount("screenRole");
  return{title:tv?"Television Roles":"Movie Roles",html:'<div class="casting-list">'+castingBoard(kind).map(r=>{

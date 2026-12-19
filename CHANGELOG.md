@@ -7,6 +7,7 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 
 ### State of the game right now
 - Fame progression (web + Swift): actor ranks, skill/fame/credit/earnings-based quotes, follower growth from completed roles, Fame activities at 10%, gold main-screen meter at any positive fame (1%+). Five confirmed activities with yearly limits.
+- Actor agent searches now cost $750 (local price), can fail, and reveal one interested agent at a time with profile and reputation; TV age-up produces consecutive season results, net earnings and renewal/cancellation notices (web + Swift; Swift compilation pending).
 - Actor is the first playable Special Career at age 14. Acting classes from 8 with household-dependent parental approval or self-funding, production-tier skill and portfolio gates, separate callback/booking rolls (agent affects callback only), up to three paid background applications per year, progressive audition limits and premium listings, negotiated TV seasons, cast rehearsal, publicity, annual checks and audience renewals work on web and in the Swift engine. SwiftUI added, device check pending.
 - Emergency Room (web + Swift) checks active conditions and quotes treatment before charging. Web tested at 375×667. Swift engine test passed.
 - Core life sim works: aging, events, school, jobs, money, health and death (web + Swift).
@@ -31,7 +32,7 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
 ### Build and test status (updated 2026-12-19)
-- **Latest feature:** web build succeeds (2122 KB, 336 events); 375×667 actor/extra and market tests pass (previous celebrity, acting-parent and fame-crossover web tests also passed); Swift 6.0.3 Linux core builds, all four targeted tests (actor career, actor market, celebrity progression, fame crossover) pass. Swift WorkScreens.swift parses; no Xcode/iPhone runtime check. Earlier full-suite failures remain below.
+- **Latest feature:** web build succeeds (2126 KB, 336 events); browser-free built-engine test `web/test/actor_engine.js` passes. Updated 375×667 `actor.js` cannot run because Chromium's executable is absent; Swift compiler also absent this session, so new Swift changes are uncompiled. Previous actor/market/celebrity/crossover test passes remain historical, not verification of this update.
 - The following older baseline is retained for regression history (2026-12-18, commit `1ccfe64`).
 - **Web build:** `python3 web/build.py` succeeds: `dist/index.html` is 2092 KB, with 336 events.
 - **Web tests:** 81 Playwright files in `web/test/`. One full run in a row gave 69 passing and 12 failing. On a rerun:
@@ -51,7 +52,7 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - See the build and test status above.
 
 ### Next steps (in priority order)
-1. Play-test fame and earnings balance over a full career (especially progression from background jobs to independent films and major studios); check actor/fame menus on iPhone in Xcode. Investigate the Swift tests listed above.
+1. Run updated Playwright actor test and Swift actor tests when their toolchains are available. Verify agent and three season notice layouts at 375×667 and on iPhone. Play-test fame and earnings balance over a full career (especially progression from background jobs to independent films and major studios); check actor/fame menus on iPhone in Xcode. Investigate the Swift tests listed above.
 2. Character portrait system, once the art exists.
 3. Riot snake mini-game, using the portraits.
 4. Replace the placeholder car names and social app names with original ones before release.
@@ -67,6 +68,26 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (Agent scouting and yearly television notices) – 2026-12-19, ChatGPT
+**What the owner asked for:** Replace guaranteed agent hiring with a search that may return no interested agent, and present individual agents with reputation, age, tenure and clients. When aging up in a TV role, show three separate notices for season performance, earnings and renewal/cancellation.
+
+**What changed for the player:**
+- Agent search is available under Actor and On set. Confirm the local equivalent of $750 per search, maximum three searches/year; insufficient funds do not consume an attempt. Failed searches cost the fee. Base interest chance is min(90, 8 + floor(skill × .35) + min(25, 4 × completed credits) + floor(total fame × .30))%. Searches may fail even at maximum fame.
+- One candidate per successful search; existing agents Rae Benton, Leo Vale and Nia Park retain commission 8/12/16% and callbacks +12/22/32 points. Reputation 38/67/93, ages 34/47/58, tenure 6/18/30 years, two original fictional client names each. These are fixed profiles for now. Starter always eligible; middle agent requires skill 45+ and one speaking credit OR skill 20+ and fame 25+; elite requires skill 75+, four speaking credits and fame 40+. Fame 40+ prioritizes best available; otherwise random among eligible. Previously surfaced agents do not reappear in the same year. Players can sign or decline; reopening an outstanding offer is free; existing signed agents can be fired. Agents still affect callbacks, not conditional booking.
+- Annual TV settlement produces three consecutive notices: Season results (series/genre, part, studio, season, episode count; popularity, critical reception, performance); Payday (rate, episode count, gross, locked commission and take-home); Next season confirmed/Series cancelled (series, part, studio, seasons aired, popularity and audience impact). Critical reception = floor((2 × script + performance + impact)/4), clamped 0–100. Popularity is the existing audience retention score. Renewal odds unchanged (average impact and retention, capped at 95%). Settlement credits money once at age-up before notices; existing per-episode rates and locked commissions stay intact. Filmography retains critical reception for new seasons.
+
+**How it works (code):**
+- Web: `work.js` extends CASTING.agent, adds agentSearchOdds and profile/search/sign/decline actions; `finishSeries` pushes three ordered NOTICES; `screens2.js` adds agent row to On set and shows critical reception in filmography. Existing modal queue is reused.
+- Swift: `Core/Acting.swift` mirrors the new actions, odds and three notices; `Views/WorkScreens.swift` mirrors the On set row and credit meter. Exported shared CASTING table to world.json. New optional Credit.critical field is backwards-compatible; agentOffer (index+1), agentSeenN and agentSearch are existing annual-use flags, no save migration needed. Signed agent indices unchanged.
+
+**Web ↔ Swift parity:** Implemented in both; Swift compilation unverified this session.
+
+**Tests:** `node web/test/actor_engine.js` passed against actual built JS: verifies unauthorized signing, unsuccessful paid search, successful profile persistence, fire, high-fame agent access, decline, insufficient funds, ordered notices, exact net payment, duplicate-payment protection, renewal and cancellation. Updated `web/test/actor.js` exercises search UI, save/reload, three notice screens and sizes; Chromium executable absent in this session so not run. Updated Swift testActorCareer verifies agent search and persisted offer, season notices and no double pay; swift command absent so not compiled. Web build and git diff --check pass.
+
+**Files touched:** `web/src/work.js`, `web/src/screens2.js`, `web/dist/index.html`, `web/test/actor.js`, `web/test/actor_engine.js`, `TrueLife/Core/Acting.swift`, `TrueLife/Views/WorkScreens.swift`, `TrueLife/Resources/Content/world.json`, `Tests/LifeSimCoreTests/CoreTests.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Run actual browser size tests and compile Swift when tools are available; iPhone validation and full-career balancing remain outstanding. Agent names, ages, clients and reputation are fixed rather than generated. Git pull SSL certificate failure; verified branch via GitHub connector before edits and push using expected parent.
 
 ### Changed (Agents get auditions, portfolios win roles; background work) – 2026-12-19, ChatGPT
 **What the owner asked for:** Agents should significantly improve the chance of securing auditions, not the chance of winning a role once seen. Even highly trained newcomers must build a portfolio on smaller projects before major productions. Make extra work a cheap, accessible way to gain experience, and keep firing agents and commissions.

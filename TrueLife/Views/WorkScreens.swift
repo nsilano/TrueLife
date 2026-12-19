@@ -347,6 +347,8 @@ struct CastingScreen: View {
                     Row(icon:"id",title:s.part,sub:s.role + " · Performance",bar:s.perf) { choose("details") }
                     Row(icon:"tv",title:s.title,sub:"Season \(s.season) · Popularity",bar:s.pop) { choose("details") }
                     SectionTitle("Activities")
+                    let agent = g.T("CASTING")["agent"][a.agent ?? -1]
+                    Row(icon:"id",title:"Agent",sub:agent.isNull ? "Find a talent agent" : "\(agent[0].string) · \(agent[2].int)% commission") { choose("agent") }
                     Row(icon:"mask",title:"Practice",sub:"Run lines · \(3 - g.yrCount("lines")) sessions left",off:g.yrCount("lines") >= 3) { choose("practice") }
                     Row(icon:"book",title:"Develop Character",sub:"Explore your character’s backstory",off:g.yrCount("developTV") > 0) { choose("develop") }
                     Row(icon:"star",title:"Publicity Stunt",sub:"Try to attract new viewers",off:g.yrCount("promoTV") > 0) { choose("press") }
@@ -371,6 +373,7 @@ struct CastingScreen: View {
                     if let impact = x.impact, let retention = x.retention {
                         Note((x.renewed == true ? "Renewed" : "Ended") + " · \(x.episodes ?? 0) × \(Fmt.money(x.rate ?? 0)) · Agent \(Fmt.money(x.fee ?? 0))")
                         PopupMeters(items:[("Impact",impact),("Retention",retention)])
+                        if let critical = x.critical { PopupMeters(items:[("Critical reception",critical)]) }
                     }
                 }
             default:
