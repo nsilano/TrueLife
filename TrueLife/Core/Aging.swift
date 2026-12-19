@@ -168,7 +168,7 @@ extension Game {
                 if p.rel == "mother" || p.rel == "father" { inherit(p, &notes) }
                 continue
             }
-            let dec: (Int, Int) = ["mother": (0, 3), "father": (0, 3), "sibling": (0, 3), "friend": (1, 5), "partner": (0, 4), "spouse": (0, 4), "child": (0, 2), "pet": (0, 2)][p.rel] ?? (0, 2)
+            let dec: (Int, Int) = ["mother": (0, 3), "father": (0, 3), "sibling": (0, 3), "friend": (1, 5), "cast": (0, 4), "partner": (0, 4), "spouse": (0, 4), "child": (0, 2), "pet": (0, 2)][p.rel] ?? (0, 2)
             c.people[i].close = clamp(p.close - ri(dec.0, dec.1) - (c.prison != nil ? ri(2, 6) : 0))
             if p.rel == "child" && p.age == 18 { notes.append("Your \(relLabel(p).lowercased()) \(p.first) turned 18 and moved out.") }
         }

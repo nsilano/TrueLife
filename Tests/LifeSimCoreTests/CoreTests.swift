@@ -1430,7 +1430,21 @@ extension CoreTests {
         let show = try XCTUnwrap(g.c.actor?.show)
         XCTAssertEqual(g.c.money,cash)
         XCTAssertEqual(show.rate, (quoted * 115 + 50) / 100)
+        XCTAssertEqual(show.cast.count,6)
+        let member = try XCTUnwrap(show.cast.first?.id)
+        let index = try XCTUnwrap(g.c.people.firstIndex { $0.id == member })
+        XCTAssertEqual(g.c.people[index].rel,"cast")
+        XCTAssertNotNil(g.actorAction("practicePrompt").ask)
+        XCTAssertEqual(g.c.actor?.show?.perf,show.perf)
         XCTAssertTrue(g.actorAction("practice").ok)
+        g.c.people[index].close = 80
+        XCTAssertNotNil(g.actorAction("contact:rehearse|" + member).ask)
+        g.s.rng = Mulberry(seed:910)
+        XCTAssertTrue(g.actorAction("contactDo:rehearse|" + member).ok)
+        XCTAssertGreaterThan(g.c.people[index].close,80)
+        g.s.rng = Mulberry(seed:910)
+        XCTAssertTrue(g.actorAction("contactDo:befriend|" + member).ok)
+        XCTAssertEqual(g.person(member)?.rel,"friend")
         XCTAssertGreaterThan(g.c.actor?.show?.perf ?? 0, show.perf)
         XCTAssertFalse(g.actorAction("take|" + role.key).ok)
         g.s.rng = Mulberry(seed:910)
@@ -1446,6 +1460,8 @@ extension CoreTests {
         XCTAssertEqual(g.c.actor?.credits.count,2)
         XCTAssertTrue(g.actorAction("leave").ok)
         XCTAssertNil(g.c.actor?.show)
+        XCTAssertEqual(g.person(member)?.rel,"friend")
+        XCTAssertFalse(g.actorCanContact(try XCTUnwrap(g.person(member)),"rehearse"))
     }
 }
 

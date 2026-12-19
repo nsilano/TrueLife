@@ -10,6 +10,7 @@ struct PeopleScreen: View {
                 ("Family", g.alive.filter { g.isFamily($0.rel) }),
                 ("Partner", g.alive.filter { g.isRomantic($0.rel) }),
                 ("Friends", g.ppl("friend")),
+                ("Industry contacts",g.ppl("cast")),
                 ("Pets", g.pets)]
             ForEach(groups, id: \.0) { (title, list) in
                 if !list.isEmpty {
@@ -43,6 +44,8 @@ struct PersonScreen: View {
         let g = store.game
         if let p = g.person(id), p.rel == "tenant" {
             TenantPersonView(p: p)
+        } else if let p = g.person(id), p.rel == "cast", p.actorContact == true {
+            Page(title:p.first) { ActorContactContent(p:p) }
         } else if let p = g.person(id), g.isSchoolPerson(p) {
             SchoolPersonView(p: p)
         } else if let p = g.person(id), g.isTeam(p) {

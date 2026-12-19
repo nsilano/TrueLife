@@ -71,7 +71,7 @@ const HUE={Health:"#FF5C7A",Mood:"#FFC857",Smarts:"#59C2FF",Charm:"#FF7AB6",Fitn
 const fillFor=(l,v,inv)=>HUE[l]&&!inv?`linear-gradient(90deg,${HUE[l]}88,${HUE[l]});box-shadow:0 0 8px ${HUE[l]}66`:(inv?barColorInv:barColor)(v);
 const statRow=(l,v,o={})=>`<${o.a?`button data-a="${o.a}" data-x="${esc(o.x)}"`:"div"} class="sr${o.a?" tap":""}${String(l).length>8?" wide":""}"><span>${esc(l)}</span><div class="bar"><i style="width:${v}%;background:${fillFor(l,v,o.inv)}"></i></div><b>${v}</b></${o.a?"button":"div"}>`;
 const avatar=(ini,size,color)=>`<div class="av" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.38)}px;background:${color||"var(--coral)"}">${esc(ini)}</div>`;
-const relColor={mother:"#6C8CFF",father:"#6C8CFF",sibling:"#4FB5C8",partner:"#FF6FA5",spouse:"#FF6FA5",child:"#FFC857",friend:"#58C98B",pet:"#B48CFF"};
+const relColor={mother:"#6C8CFF",father:"#6C8CFF",sibling:"#4FB5C8",partner:"#FF6FA5",spouse:"#FF6FA5",child:"#FFC857",friend:"#58C98B",cast:"#8B9AF3",pet:"#B48CFF"};
 const petAv=(p,size)=>{const k=petArt(p.species,p.breed);return`<div class="av" style="width:${size}px;height:${size}px;background:${relColor.pet}">${ART[k]?`<img src="${ART[k]}" alt="" style="width:${Math.round(size*.72)}px;height:${Math.round(size*.72)}px;object-fit:contain">`:esc(p.first[0])}</div>`};
 const il=(l,v,col)=>`<div class="il"><span>${esc(l)}</span><b${col?` style="color:${col}"`:""}>${esc(v)}</b></div>`;
 const card=(title,inner)=>`<div class="card">${title?`<h4>${esc(title)}</h4>`:""}${inner}</div>`;
@@ -264,6 +264,7 @@ function meScreen(){const c=C(),h=c.habits;
 function workScreen(){const c=C();let h="";
  if(c.prison){const p=c.prison;return{title:"Prison",html:card("Prison",`<div class="big">Inmate</div>`+il("Crime",p.crime)+il("Sentence",`${p.total} years`)+il("Served",`${p.served} years`)+il("Left",`${p.left} years`)+statRow("Behavior",p.behave)+`<div class="muted">Prison activities are in the Activities tab.</div>`)}}
  if(c.age<5)h+=card(null,`<div class="muted">You're too young for school or work. Enjoy naptime.</div>`);
+ if(activeProduction()){const s=activeProduction();h+=li({a:"go",x:"actor",nav:true,icon:"film",title:s.title,sub:s.part+" · Performance",bar:s.perf})}
  if(c.job){const j=c.job;teamOf();
   h+=li({a:"go",x:"job",nav:true,icon:"briefcase",title:jobTitle(j),sub:`${j.emp||"Your job"} · ${money(j.salary)}/yr`,bar:j.perf})}
  else if(c.retired)h+=card("Retired",`<div>${c.pension?`Your pension pays ${money(c.pension)} a year.`:"You're enjoying retirement."}</div>`);
@@ -462,13 +463,14 @@ function group(t,ps){return ps.length?sec(t)+`<div class="plist">${ps.map(person
 function peopleScreen(){const c=C(),a=alive();let h="";
  
  const love=a.filter(p=>isRomantic(p.rel));
- h+=group("Family",a.filter(p=>["mother","father","sibling"].includes(p.rel)))+group(love[0]?.rel==="spouse"?"Married":"Dating",love)+group("Children",a.filter(p=>p.rel==="child"))+group("Pets",a.filter(p=>p.rel==="pet"))+group("Friends",a.filter(p=>p.rel==="friend"));
+ h+=group("Family",a.filter(p=>["mother","father","sibling"].includes(p.rel)))+group(love[0]?.rel==="spouse"?"Married":"Dating",love)+group("Children",a.filter(p=>p.rel==="child"))+group("Pets",a.filter(p=>p.rel==="pet"))+group("Friends",a.filter(p=>p.rel==="friend"))+group("Industry contacts",a.filter(p=>p.rel==="cast"));
  const gone=c.people.filter(p=>!p.alive&&p.rel!=="friend");
  if(gone.length)h+=sec("In memory")+card(null,gone.map(p=>`<div class="muted">${esc(p.first+(p.last?" "+p.last:""))} · ${esc(relLabel(p))} · died at ${p.age}</div>`).join(""));
  if(!a.length)h+=card(null,`<div class="muted">No one in your life right now.</div>`);
  return{title:"Relationships",html:h}}
 function personScreen(id){const p=person(id),c=C();
  if(!p||!p.alive)return{title:"People",html:card(null,`<div class="muted">They're no longer in your life.</div>`)};
+ if(p.rel==="cast"&&p.actorContact)return castPersonScreen(id);
  let h=card(null,`<div style="display:flex;gap:14px;align-items:center">${p.rel==="pet"?petAv(p,60):avatar(initials(p.first,p.last),60,relColor[p.rel])}<div><div class="big">${esc(p.first+(p.last?" "+p.last:""))}</div><div class="muted">${esc(relLabel(p))} · ${p.rel==="pet"?petAgeLabel(p):"Age "+p.age}${p.liveIn&&p.rel==="partner"?" · Lives with you":""}</div>${p.occ&&p.rel!=="pet"?`<div class="muted">${esc(p.occ)}</div>`:""}${p.income&&isRomantic(p.rel)?`<div class="muted">Earns about ${moneyShort(p.income)}/yr</div>`:""}</div></div>${statRow("Bond",p.close)}${p.rel==="pet"?petStats(p):""}${p.rel==="pet"||p.age<10?"":`<div class="tbs">${(traitsOf(p),"")}${traitBar("Looks",p.looks,"#FF7AB6")}${traitBar("Smarts",p.smarts,"#59C2FF")}${traitBar("Money",p.wealth,"#5EE6A8")}${traitBar("Wild",p.crazy,"#FFC857")}</div>`}`);
  for(const k of personActions(p)){let[t,s,ic]=PA[k];
   if(k==="gift"&&c.age<13)t="Make a Card";if(k==="breakup"&&p.rel==="spouse")t="Divorce";if(k==="spend"&&c.prison)t="Ask for a Visit";
@@ -703,7 +705,7 @@ const H={
   ui.stack=[{id:x}];ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain();$("pgbody").scrollTop=0},
  go:x=>{const[id,arg]=split(x);push(id,arg||undefined)},
  fameact:x=>{ui.buy=null;if(x==="cancel"){renderMain();return}out(fameAction(x))},
- casting:x=>{ui.buy=null;if(x==="cancel"){renderMain();return}const r=actorAction(x);if(r.ask)save();out(r)},
+ casting:x=>{ui.buy=null;if(x==="cancel"){renderMain();return}const was=activeProduction(),r=actorAction(x);if(r.ok&&!was&&activeProduction()){ui.stack=[{id:"work"},{id:"actor"}];$("pgbody").scrollTop=0}if(r.ask)save();out(r)},
  erchoice:x=>{ui.buy=null;if(x==="cancel")renderMain();else out(runAct("er",x))},
  kidpay:x=>{const q=x.split("|");ui.buy=null;if(q[0]==="cancel"){renderMain();return}KIDPAY=q[0];try{out(runAct(q[1],q.slice(2).join("|")||undefined))}finally{KIDPAY=null}},
  petopen:x=>{ui.buy=petInfo(x);renderMain()},petbuy:x=>{ui.buy=null;out(act(5,()=>petBuy(x)))},

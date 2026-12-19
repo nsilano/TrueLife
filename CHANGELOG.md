@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (not merged; `main` is outdated) · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Active film and TV jobs now have an interactive production hub: separate popularity and performance, persistent cast/crew contacts, rehearsals, character development, practice and publicity. Real relationships and professional reputation affect release/season results and future casting. Web engine tested; Swift port not yet compiled.
 - Feature films now release and pay once on the next birthday; filmography retains box office, reception, popularity and compensation. Movie offers support fee negotiation and 1%, 3% or 5% worldwide box-office participation; only established superstars are eligible. Background work still pays immediately. Web verified, Swift port awaiting compilation.
 - Fame progression (web + Swift): actor ranks, skill/fame/credit/earnings-based quotes, follower growth from completed roles, Fame activities at 10%, gold main-screen meter at any positive fame (1%+). Five confirmed activities with yearly limits.
 - Actor agent searches now cost $750 (local price), can fail, and reveal one interested agent at a time with profile and reputation; TV age-up produces consecutive season results, net earnings and renewal/cancellation notices (web + Swift; Swift compilation pending).
@@ -33,7 +34,7 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
 ### Build and test status (updated 2026-12-19)
-- **Latest feature:** web build succeeds (2130 KB, 336 events); browser-free built-engine test `web/test/actor_engine.js` passes movie release, negotiations, locked commission, save/reload and exactly-once settlement as well as previous agent/TV coverage. Updated 375×667 `actor.js` and `actor_market.js` cannot run because Chromium is absent; Swift compiler also absent this session, so new Swift changes are uncompiled. Previous actor/market/celebrity/crossover test passes remain historical, not verification of this update.
+- **Latest feature:** web build succeeds (2135 KB, 336 events); browser-free built-engine actor test passes persistent cast, practice, rehearsal, friendship, chemistry, professional reputation and previous film/TV/agent settlement. Playwright actor test cannot launch (Chromium absent); Swift toolchain absent, so new Swift code and tests remain uncompiled. Previous browser test results are historical.
 - The following older baseline is retained for regression history (2026-12-18, commit `1ccfe64`).
 - **Web build:** `python3 web/build.py` succeeds: `dist/index.html` is 2092 KB, with 336 events.
 - **Web tests:** 81 Playwright files in `web/test/`. One full run in a row gave 69 passing and 12 failing. On a rerun:
@@ -53,7 +54,7 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - See the build and test status above.
 
 ### Next steps (in priority order)
-1. Run updated Playwright actor test and Swift actor tests when their toolchains are available. Verify film release and payment, contract/share prompts, agent and three season notice layouts at 375×667 and on iPhone. Play-test fame and earnings balance over a full career (especially progression from background jobs to independent films and major studios); check actor/fame menus on iPhone in Xcode. Investigate the Swift tests listed above.
+1. Run updated Playwright actor test and Swift actor tests when their toolchains are available. Verify active production, cast/contact interactions and persistent relationships; film release and payment, contract/share prompts, agent and three season notice layouts at 375×667 and on iPhone. Play-test fame and earnings balance over a full career (especially progression from background jobs to independent films and major studios); check actor/fame menus on iPhone in Xcode. Investigate the Swift tests listed above.
 2. Character portrait system, once the art exists.
 3. Riot snake mini-game, using the portraits.
 4. Replace the placeholder car names and social app names with original ones before release.
@@ -69,6 +70,15 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### 2026-12-19 — Interactive actor production and lasting industry relationships (ChatGPT)
+- Owner request: replace passive awaiting-release state with a working actor job, distinct show popularity and player performance, character development, rehearsal, cast friendships and dating, and career benefit from good performances and reputation. Implemented in TrueLife's existing UI rather than copying another game's art or layout exactly.
+- Active Actor/Occupation hub opens when a contract is signed and shows current part, production, performance and popularity separately; includes agent, Cast & Crew, Develop Character, Filmography, Practice, Publicity and Quit. Runs before next birthday for films and before each TV season. Film starts at floor(skill * .6) instead of near-max performance; practice adds 9 performance (+1 skill, three/year), development adds 8 (once/year), publicity varies popularity (once/year), quit forfeits unfinished pay and costs 4 reputation. Film skill reward is now 4 on completion, not 10 at signing.
+- Each production generates six persistent NPCs (lead, supporting, recurring, extra, director, producer) connected to real relationship records; legacy cast names/bonds migrate lazily. Contacts can be opened from production and Relationships even after production ends. Confirmed actions include conversation, compliment, spending time, gift, insult, befriending, asking out and adult consensual hookup where eligible; rehearsal is available only with current actor cast. NPCs may refuse. Existing relationship eligibility rules apply; gift costs local equivalent of $100; one attempt per action/contact/year except two rehearsals; rehearsal improves performance and skill. Friends and partners remain real relationships. No separate duplicated relationship meter.
+- Team chemistry is mean living cast relationship; it contributes to TV audience impact and film critical reception. Completed production adds or subtracts permanent professional reputation based on performance and cast bonds; reputation improves casting fit, but does not bypass existing portfolio gates. Existing agent callback/booking separation, locked fees and annual settlement retained. Active films occupy the main acting slot; background work waits until wrap.
+- Web: work.js (production/cast/actions and settlement), screens2.js (actor hub and cast/contact pages), ui.js (navigation/occupation labels), engine.js (relationship lifecycle), built dist. Swift parity: Core/Acting.swift, Aging.swift, Game.swift, Models.swift; Views/WorkScreens.swift, PeopleScreens.swift; App/GameStore.swift. New optional Codable cast contact/film cast/pop/reputation fields preserve old saves.
+- Verification: python3 web/build.py; node web/test/actor_engine.js; JS syntax and git diff --check pass. Added engine coverage for film cast persistence, confirmation, rehearsal, relationship continuity and reputation, updated 375x667 Playwright actor test and Swift CoreTests. Chromium and Swift unavailable this session: no claim of mobile UI fit or Swift compilation. Next: run browser and Swift tests, check contact and production popups on iPhone; play-test annual limits and relationship/season balance.
+
 
 ### 2026-12-19 — Delayed feature film releases and box-office contracts (ChatGPT)
 - Web first: `web/src/work.js`, `engine.js`, `screens2.js`; Swift mirrors in `Core/Acting.swift`, `Core/Aging.swift`, `Core/Game.swift`, `Views/WorkScreens.swift`.

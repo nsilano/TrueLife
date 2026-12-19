@@ -136,6 +136,7 @@ public final class Game {
         case "partner": return m ? "Boyfriend" : "Girlfriend"
         case "spouse": return m ? "Husband" : "Wife"
         case "friend": return "Friend"
+        case "cast": return "Industry contact"
         case "boss": return "Supervisor"
         case "coworker": return "Coworker"
         case "classmate": return "Classmate"

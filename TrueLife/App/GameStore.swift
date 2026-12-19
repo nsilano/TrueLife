@@ -119,7 +119,12 @@ final class GameStore {
         }
         if b.sid == "casting" {
             if mode == "cancel" { changed(); return }
-            run { game.actorAction(mode) }; return
+            let wasActive = game.c.actor?.show != nil || game.c.actor?.film != nil
+            run {
+                let result = game.actorAction(mode)
+                if result.ok && !wasActive && (game.c.actor?.show != nil || game.c.actor?.film != nil) { navRequest = .casting("actor") }
+                return result
+            }; return
         }
         if b.sid == "er" {
             if mode == "cancel" { changed(); return }

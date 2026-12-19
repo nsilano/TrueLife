@@ -658,20 +658,49 @@ function castingOdds(a,r){
  const need=Math.max(8,[0,12,35,65][r.tier]-Math.min(15,Math.floor(social/5)),level===2?[0,45,60,75][r.tier]:level===1?[0,25,40,65][r.tier]:0);
  const required=[[0,0,0,2],[0,1,2,3],[0,3,4,5]][level][r.tier];
  const reason=!a.credits.length?"Build a portfolio as an extra first.":spoken<required?"This "+productionLabel(r).toLowerCase()+" production requires "+required+" speaking credits.":r.tier===2&&spoken===0&&a.credits.length<2?"Complete at least two background jobs first.":a.skill<need?"Reach "+need+" acting skill with Acting Classes.":"";
- const fit=clamp(Math.floor(a.skill*65/100)+Math.min(20,2*a.credits.length+3*spoken)+Math.floor(f/5)+Math.floor(social/8)-8*(r.tier-1));
+ const fit=clamp(Math.floor(a.skill*65/100)+Math.min(20,2*a.credits.length+3*spoken)+Math.floor(f/5)+Math.floor(social/8)+Math.floor((a.professional||0)/8)-8*(r.tier-1));
  const callback=bonus?Math.min(98,38+2*bonus+Math.floor(fit*45/100)+Math.floor(f/5)):Math.min(90,1+Math.floor(fit/12)+Math.floor(f*55/100)+Math.min(18,3*spoken));
  return {fit,reason,callback,book:reason?0:Math.min(97,Math.max(2,fit+Math.floor(f/10)-Math.floor(r.score/5)-8))}
 }
 function nextExtra(){return castingBoard("extra").find(r=>!yrCount("closed"+r.key))}
 function agentSearchOdds(a){return Math.min(90,8+Math.floor(a.skill*35/100)+Math.min(25,a.credits.length*4)+Math.floor(fame()*30/100))}
+// Cast members are real persistent people; older saves keep their original names and bonds.
+function activeProduction(){const a=C().actor;return a?.show||a?.film}
+function ensureCast(s){
+ if(!s)return [];
+ if(!s.cast?.length)s.cast=["Lead","Supporting","Recurring","Extra","Director","Producer"].map(role=>({role,bond:ri(25,55)}));
+ for(const m of s.cast){
+  if(m.id)continue;
+  const p=mkPerson("cast",null,Math.max(18,C().age+ri(-12,18)),null,m.bond??40);
+  if(m.name){const [first,...last]=m.name.split(" ");p.first=first;p.last=last.join(" ")}
+  p.occ=["Director","Producer"].includes(m.role)?m.role:"Actor";p.actorContact=true;
+  p.actorFame=ri(5,80);C().people.push(p);m.id=p.id;m.name=p.first+" "+p.last;
+ }
+ return s.cast;
+}
+function castBond(s){
+ const bonds=(s.cast||[]).map(m=>m.id?(person(m.id)?.alive?person(m.id).close:null):m.bond).filter(n=>n!=null);
+ return bonds.length?Math.floor(bonds.reduce((n,x)=>n+x,0)/bonds.length):50
+}
+function actorProfessional(a,perf,bond){a.professional=clamp((a.professional||0)+Math.round((perf-45)/9+(bond-50)/14))}
+function castMember(id){return activeProduction()?.cast?.find(m=>m.id===id)}
+function castCanRehearse(id){const m=castMember(id);return !!m&& !["Director","Producer"].includes(m.role)}
+const CAST_CONTACT_ACTIONS=[["askout","Ask Out","Invite them on a date","heart"],["befriend","Befriend","Make a lasting friendship","people"],["compliment","Compliment","Say something kind","chat"],["talk","Conversation","Catch up between scenes","chat"],["gift","Gift","Give a small present","gift"],["hookup","Hook Up","Ask about spending the night together","heart"],["insult","Insult","Risk damaging your relationship","bolt"],["rehearse","Rehearse","Run lines together","film"],["spend","Spend Time","Hang out away from work","clock"]];
+function castContactAvailable(p,action){
+ if(!p?.alive||!p.actorContact)return false;
+ if(action==="rehearse")return castCanRehearse(p.id);
+ if(action==="befriend")return p.rel==="cast";
+ if(["askout","hookup"].includes(action))return C().age>=18&&p.age>=18&&attracted(p)&&!partner()&&["cast","friend"].includes(p.rel);
+ return true
+}
 function finishSeries(){
  const c=C(),a=c.actor,s=a?.show;if(!s||s.year>=c.age)return;
  const gross=s.rate*s.episodes,fee=Math.round(gross*s.cut/100),net=gross-fee;
- const impact=clamp(Math.floor((s.perf*2+s.script+s.pop)/4)+ri(-12,12));
+ const bond=castBond(s),impact=clamp(Math.floor((s.perf*2+s.script+s.pop)/4)+Math.trunc((bond-50)/5)+ri(-12,12));
  const retention=clamp(Math.floor((s.pop+impact*2)/3)+ri(-10,10));
  const critical=clamp(Math.floor((s.script*2+s.perf+impact)/4));
  const renewed=!c.prison&&!c.retired&&ch(Math.min(95,Math.floor((impact+retention)/2))/100);
- c.money+=net;a.skill=clamp(a.skill+4);actorRecognition(a,s.role,impact,net);
+ c.money+=net;a.skill=clamp(a.skill+4);actorRecognition(a,s.role,impact,net);actorProfessional(a,s.perf,bond);
  a.credits.unshift({title:s.title,role:s.role,age:c.age,net,perf:s.perf,season:s.season,impact,retention,critical,renewed,episodes:s.episodes,rate:s.rate,fee});
  write(s.title+" season "+s.season+" paid you "+money(net)+" after "+money(fee)+" commission for "+s.episodes+" episodes. Audience impact "+impact+"/100, retention "+retention+"%. "+(renewed?"Renewed for season "+(s.season+1)+"!":"The show ended."));
  const showRows=[["Series",s.title+" · "+s.genre],["Role",s.part+" ("+s.role+")"],["Studio",s.studio]];
@@ -691,11 +720,11 @@ function filmShareOdds(a,r,pct){
 }
 function finishFilm(){
  const c=C(),a=c.actor,m=a?.film;if(!m||m.year>=c.age)return;
- const critical=clamp(Math.floor((m.script*2+m.perf)/3)+ri(-15,15));
- const pop=clamp(Math.floor((m.score+m.perf+critical+m.fame)/4)+ri(-25,25));
+ const bond=castBond(m),critical=clamp(Math.floor((m.script*2+m.perf)/3)+Math.trunc((bond-50)/5)+ri(-15,15));
+ const pop=clamp(Math.floor(((m.pop??m.score)+m.perf+critical+m.fame)/4)+ri(-25,25));
  const box=Math.round(m.budget*Math.max(5,20+4*pop+ri(-50,50))/100);
  const share=Math.round(box*m.share/100),gross=m.rate+share,fee=Math.round(gross*m.cut/100),net=gross-fee;
- a.film=null;c.money+=net;actorRecognition(a,m.role,pop,net);
+ a.film=null;c.money+=net;a.skill=clamp(a.skill+4);actorRecognition(a,m.role,pop,net);actorProfessional(a,m.perf,bond);
  a.credits.unshift({title:m.title,role:m.role,age:c.age,net,perf:m.perf,critical,pop,box,budget:m.budget,genre:m.genre,rate:m.rate,share:m.share,sharePay:share,fee});
  write(m.title+" opened in cinemas with "+money(box)+" worldwide box office. You received "+money(net)+" after commission.");
  NOTICES.push({kicker:"Cinema",title:"Film release",tone:"yes",icon:"film",body:m.title+" has completed its theatrical run.",
@@ -710,7 +739,7 @@ function actingParentOdds(){
  return Math.min(95,Math.max(3,({poor:18,middle:60,rich:88}[c.wealth]??60)+Math.floor(bond/4)-12+Math.floor(wealth/10)-5-(p.length===1?10:0)-4*ppl("sibling").length-12*yrCount("actingParentPaid")))
 }
 function actorAction(command){return act(0,()=>{
- const c=C();if(c.prison||(["lesson","train","paylesson"].includes(command)?c.age<8:c.age<14||c.retired))return R("Acting is unavailable right now.",false);
+ const c=C();if(c.prison||(["lesson","train","paylesson"].includes(command)?c.age<8:c.age<14||(c.retired&&!command.startsWith("contact"))))return R("Acting is unavailable right now.",false);
  const a=c.actor??={skill:0,renown:0,credits:[],agent:null},[op,key]=command.split("|"),agent=CASTING.agent[a.agent];
  const ask=(title,desc,rows,buttons,cat="Acting",meters=[])=>R("",false,null,{ask:{meters,a:"casting",noclose:buttons.length>1&&title!=="Talent agents",icon:"film",title,desc,rows,buttons,cat}});
  const done=(title,m,tone="yes")=>R(m,true,null,{title,tone});
@@ -756,20 +785,37 @@ function actorAction(command){return act(0,()=>{
   yrBump("actingClass");a.skill=clamp(a.skill+6);
   return done("Acting class",(parentPay?"Your parents agreed to pay ":"You paid ")+money(cost)+" for scene study. Acting skill is now "+a.skill+"/100.")}
 
- const s=a.show;
+ const s=a.show||a.film;
+ if(s)ensureCast(s);
+ if(op.startsWith("contact:")||op.startsWith("contactDo:")){
+  const action=op.split(":")[1],p=person(key),info=CAST_CONTACT_ACTIONS.find(x=>x[0]===action);
+  if(!info||!castContactAvailable(p,action))return R("That interaction is unavailable.",false);
+  const count="cast:"+action+":"+key,limit=action==="rehearse"?2:1,cost=action==="gift"?px(100):0;
+  if(yrCount(count)>=limit)return R("You've already done this enough this year.",false);
+  if(op.startsWith("contact:"))return ask(info[1],info[2]+" with "+p.first+"?",cost?[["Cost",money(cost)]]:[],[["Go ahead","contactDo:"+action+"|"+key],["Cancel","cancel"]],"Industry contact",[["Relationship",p.close]]);
+  if(c.money<cost)return R("You cannot afford that gift.",false);
+  yrBump(count);c.money-=cost;
+  const accepted=action==="insult"?true:ch(Math.min(.98,.3+p.close/115+(action==="rehearse"?.22:0)));
+  if(!accepted){p.close=clamp(p.close-3);return done("Not this time",p.first+" wasn't interested today.","no")}
+  const delta={askout:12,befriend:12,compliment:7,talk:6,gift:9,hookup:7,insult:-15,rehearse:8,spend:10}[action];
+  p.close=clamp(p.close+delta);
+  if(action==="befriend"){p.rel="friend";S.friendsMade=(S.friendsMade||0)+1}
+  if(action==="askout"){p.rel="partner";p.met=c.age;p.income=px(25000+ri(0,45000));}
+  if(action==="rehearse"){s.perf=clamp(s.perf+(p.close>=50?7:4));a.skill=clamp(a.skill+1)}
+  const msg={askout:"You started dating "+p.first,befriend:"You became friends with "+p.first,compliment:"You complimented "+p.first,talk:"You caught up with "+p.first,gift:"You gave "+p.first+" a present",hookup:"You spent the night with "+p.first,insult:"You insulted "+p.first,rehearse:"You ran lines with "+p.first,spend:"You hung out with "+p.first}[action];
+  return done(info[1],msg+". Relationship "+p.close+"/100."+(action==="rehearse"?" Performance "+s.perf+"/100.":""),action==="insult"?"no":"yes")
+ }
  if(s){
-  if(op==="details")return ask(s.title,s.genre+" · "+s.studio,[["Character",s.part+" ("+s.role+")"],["Season",s.season],["Episodes",s.episodes+" × "+money(s.rate)],["Commission",s.cut+"%"],["Co-stars",s.cast.map(p=>p.name).join(", ")]],[["Back","cancel"]],"Television",[["Popularity",s.pop],["Script quality",s.script],["Performance",s.perf]]);
-  if(op==="quit")return ask("Leave the show?","You will lose this season's pay and cannot book another main role until next year.",[],[["Leave production","leave"],["Stay","cancel"]]);
-  if(op==="leave"){a.show=null;return done("Left the cast","You walked away from "+s.title+".","")}
-  if(op==="press")return ask("Publicity stunt","Perform a scene in a crowded station? You could gain fans or lose viewers.",[],[["Do it","promote"],["Cancel","cancel"]]);
-  if(op==="promote"&&!yrCount("promoTV")){yrBump("promoTV");const good=ch(.6);s.pop=clamp(s.pop+(good?12:-10));return done("Publicity",good?"The clip went viral. Popularity rose to "+s.pop+".":"Commuters complained. Popularity fell to "+s.pop+".",good?"yes":"no")}
+  const tv=!!a.show,pop=s.pop??s.score;
+  if(op==="details")return ask(s.title,s.genre+" · "+s.studio,[["Character",s.part+" ("+s.role+")"],...(tv?[["Season",s.season],["Episodes",s.episodes+" × "+money(s.rate)]]:[["Release age",s.year+1],["Guaranteed fee",money(s.rate)],["Box office share",s.share+"%"]]),["Commission",s.cut+"%"]],[["Back","cancel"]],tv?"Television":"Movie",[["Popularity",pop],["Script quality",s.script],["Performance",s.perf],["Cast relationships",castBond(s)]]);
+  if(op==="quit")return ask("Leave the production?","You will forfeit this project's pay and cannot book another main role until next year.",[],[["Leave production","leave"],["Stay","cancel"]]);
+  if(op==="leave"){if(tv)a.show=null;else a.film=null;a.professional=clamp((a.professional||0)-4);return done("Left the cast","You walked away from "+s.title+".","")}
+  if(op==="press")return ask("Publicity stunt","Arrange a surprise appearance to attract attention? It could backfire.",[],[["Do it","promote"],["Cancel","cancel"]]);
+  if(op==="promote"&&!yrCount("promoTV")){yrBump("promoTV");const good=ch(.6);s.pop=clamp(pop+(good?12:-10));return done("Publicity",good?"The appearance brought new fans. Popularity rose to "+s.pop+".":"The appearance drew criticism. Popularity fell to "+s.pop+".",good?"yes":"no")}
+  if(op==="practicePrompt"||op==="developPrompt")return ask(op==="practicePrompt"?"Practice lines":"Develop your character",op==="practicePrompt"?"Set aside time to work through your scenes.":"Study your character's motivations and try a new approach.",[],[["Start",op==="practicePrompt"?"practice":"develop"],["Cancel","cancel"]],"On set",[["Performance",s.perf]]);
   if(op==="practice"&&yrCount("lines")<3){yrBump("lines");s.perf=clamp(s.perf+9);a.skill=clamp(a.skill+1);return done("Lines rehearsed","You practiced as "+s.part+". Performance is now "+s.perf+"/100.")}
-  if(op==="develop"&&!yrCount("developTV")){yrBump("developTV");s.perf=clamp(s.perf+8);return done("In character","You wrote a diary entry as "+s.part+". Performance is now "+s.perf+"/100.")}
-  const p=s.cast[key];
-  if(p&&/^[0-2]$/.test(key)){
-   if(op==="costar")return ask(p.name,p.role+" · "+s.title,[],[["Rehearse together","rehearse|"+key],["Talk between takes","talk|"+key],["Back","cancel"]],"Cast & Crew",[["Relationship",p.bond]]);
-   if(["rehearse","talk"].includes(op)&&!yrCount(op+key)){yrBump(op+key);if(op==="rehearse")s.perf=clamp(s.perf+(p.bond>=50?7:4));p.bond=clamp(p.bond+10);return done("Cast & Crew",(op==="talk"?"You traded stories with ":"You ran lines with ")+p.name+". Relationship "+p.bond+"/100. Performance "+s.perf+"/100.")}}
-  return R("You've already done that this season.",false)}
+  if(op==="develop"&&!yrCount("developTV")){yrBump("developTV");s.perf=clamp(s.perf+8);return done("In character","You explored "+s.part+"'s motivations. Performance is now "+s.perf+"/100.")}
+  return R("That activity is unavailable or already completed this year.",false)}
  if(op==="extra"){const next=nextExtra();return !next||yrCount("background")>=3?R("No more background calls this year.",false):ask("Extra","Find a paid background part on a local film set. Each completed shoot builds your portfolio.",[["Calls left",castingBoard("extra").filter(r=>!yrCount("closed"+r.key)).length]],[["Search for work","view|"+next.key]])}
  const r=["film","tv","extra"].flatMap(castingBoard).find(x=>x.key===key);
  if(!r)return R("That casting call has expired.",false);
@@ -818,11 +864,11 @@ function actorAction(command){return act(0,()=>{
  if(op==="pass"||op==="roll"&&ch(.5))return done("Passed","You turned down "+r.title+".","");
  yrBump(slot);
  if(tv){
-  a.show={...r,year:c.age,cut,pop:r.score||45,perf:Math.floor(a.skill*.6),cast:[{name:"Ari West",role:"Lead",bond:40},{name:"Kim Grey",role:"Regular",bond:35},{name:r.director,role:"Director",bond:45}]};
-  return done("Contract signed","You play "+r.part+" in "+r.title+". Practice from Actor before aging up. You'll earn "+money(r.rate)+" per episode for "+r.episodes+" episodes at season end.")}
+  a.show={...r,year:c.age,cut,pop:r.score||45,perf:Math.floor(a.skill*.6),cast:[]};
+  ensureCast(a.show);return done("Contract signed","You play "+r.part+" in "+r.title+". Practice from Actor before aging up. You'll earn "+money(r.rate)+" per episode for "+r.episodes+" episodes at season end.")}
  if(!extra){
-  a.skill=clamp(a.skill+10);a.film={title:r.title,role:r.role,part:r.part,genre:r.genre,studio:r.studio,year:c.age,rate:r.rate,cut,score:r.score,script:r.script,perf:a.skill,fame:fame(),budget:r.budget,share:Math.max(0,yrCount("filmShare"+key)-1)};
-  return done("Filming complete","You finished filming "+r.title+". It opens next year, when your guaranteed fee and any box office share will be paid.")
+  a.film={title:r.title,role:r.role,part:r.part,genre:r.genre,studio:r.studio,year:c.age,rate:r.rate,cut,score:r.score,script:r.script,perf:Math.floor(a.skill*.6),cast:[],pop:r.score,fame:fame(),budget:r.budget,share:Math.max(0,yrCount("filmShare"+key)-1)};
+  ensureCast(a.film);return done("Contract signed","You joined "+r.title+". Develop your role and rehearse before aging up. The film releases and pays next year.")
  }
  c.money+=net;a.skill=clamp(a.skill+3);actorRecognition(a,r.role,Math.floor((r.score+a.skill)/2),net);
  a.credits.unshift({title:r.title,role:r.role,age:c.age,net,perf:a.skill});

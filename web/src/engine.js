@@ -67,7 +67,7 @@ const inPrison=()=>!!C().prison;
 const isFamily=r=>["mother","father","sibling","child"].includes(r);
 const isRomantic=r=>r==="partner"||r==="spouse";
 function relLabel(p){const m=p.g==="male";if(p.rel==="pet")return p.breed||cap(p.species);
- return{mother:"Mother",father:"Father",sibling:m?"Brother":"Sister",partner:m?"Boyfriend":"Girlfriend",spouse:m?"Husband":"Wife",friend:"Friend",boss:"Supervisor",coworker:"Coworker",classmate:"Classmate",tenant:"Tenant",teacher:p.occ||"Teacher",child:m?"Son":"Daughter"}[p.rel]}
+ return{mother:"Mother",father:"Father",sibling:m?"Brother":"Sister",partner:m?"Boyfriend":"Girlfriend",spouse:m?"Husband":"Wife",friend:"Friend",cast:"Industry contact",boss:"Supervisor",coworker:"Coworker",classmate:"Classmate",tenant:"Tenant",teacher:p.occ||"Teacher",child:m?"Son":"Daughter"}[p.rel]}
 const initials=(f,l)=>((f||"?")[0]+((l||"")[0]||"")).toUpperCase();
 function add(k,v){const c=C();if(k in c.st)c.st[k]=clamp(c.st[k]+v);else if(k==="fitness")c.fit=clamp(c.fit+v);else if(k==="stress")c.stress=clamp(c.stress+v);else if(k==="karma")c.karma=clamp(c.karma+v)}
 function closer(id,d){const p=person(id);if(p)p.close=clamp(p.close+d)}
@@ -404,7 +404,7 @@ function yPeople(){const c=C(),notes=[];let hit=0;
    notes.push(p.rel==="pet"?`Your ${p.species} ${p.first} passed away at ${p.age}.`:`Your ${relLabel(p).toLowerCase()} ${p.first} passed away at ${p.age}.`);
    if((p.rel==="mother"||p.rel==="father"))inherit(p,notes);
    continue}
-  const dec={mother:[0,3],father:[0,3],sibling:[0,3],friend:[1,5],partner:[0,4],spouse:[0,4],child:[0,2],pet:[0,2]}[p.rel];
+  const dec={mother:[0,3],father:[0,3],sibling:[0,3],friend:[1,5],cast:[0,4],partner:[0,4],spouse:[0,4],child:[0,2],pet:[0,2]}[p.rel];
   p.close=clamp(p.close-ri(dec[0],dec[1])-(c.prison?ri(2,6):0));
   if(p.rel==="child"&&p.age===18)notes.push(`Your ${relLabel(p).toLowerCase()} ${p.first} turned 18 and moved out.`)}
  const leaving=new Set();
