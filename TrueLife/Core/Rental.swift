@@ -15,7 +15,7 @@ extension Game {
     public static let lsLoc: [(String, String, Double)] = [("hwy", "Near busy highway", -0.08), ("quiet", "Quiet street", 0.05), ("down", "Walkable downtown", 0.07), ("school", "Near good schools", 0.06), ("train", "Near a train station", 0.04), ("club", "Next to a nightclub", -0.06), ("indus", "Next to a factory", -0.09)]
     public static let lsPet: [(String, String, Double, Double)] = [("none", "No pets", -0.03, 0), ("cats", "Cats only", 0, 0.02), ("small", "Small pets", 0.01, 0.04), ("all", "All pets allowed", 0.04, 0.1)]
     public static let lsDep: [(String, String, Double)] = [("0", "No deposit", 0.04), ("1", "One month's rent", 0), ("2", "Two months' rent", -0.02), ("3", "Three months' rent", -0.04)]
-    public static var tenActs: [(String, String, String, String)] { [("askout", "Ask Out", "Ask {h} out", "heart"), ("befriend", "Befriend", "Befriend {h}", "handshake"), ("compliment", "Compliment", "Pay {h} a compliment", "wink"), ("convo", "Conversation", "Have a conversation with {h}", "chat"), ("evict", "Evict", "Evict {h}", "boot"), ("gift", "Gift", "Give {h} a gift (\(Fmt.money(Pr.px(100))))", "gift"), ("hookup", "Hook Up", "Hook up with {h}", "heart")] }
+    public static var tenActs: [(String, String, String, String)] { [("askout", "Ask Out", "Ask {h} out", "heart"), ("befriend", "Befriend", "Befriend {h}", "handshake"), ("compliment", "Compliment", "Pay {h} a compliment", "wink"), ("convo", "Conversation", "Have a conversation with {h}", "chat"), ("evict", "Evict", "Evict {h}", "boot"), ("gift", "Gift", "Choose a gift for {h}", "gift"), ("hookup", "Hook Up", "Hook up with {h}", "heart")] }
 
     public func ensureTenantPublic(_ i: Int) { ensureTenant(i) }
     func rentStep(_ v: Double) -> Int { v < 1500 ? 10 : v < 6000 ? 50 : v < 30000 ? 250 : 1000 }
@@ -350,8 +350,7 @@ extension Game {
                 return R(good ? "You and \(n) chatted for an hour about the neighborhood." : "You tried to chat with \(n), but \(he) was in a hurry.")
             }
         case "gift":
-            if c.money < Pr.px(100) { return NO("A gift costs \(Fmt.money(Pr.px(100))).") }
-            return act(0) { c.money -= Pr.px(100); bump(ri(6, 12), ri(3, 7)); return R("You gave \(n) a gift. \(He) was thrilled.") }
+            return giftPrompt(id)
         case "evict":
             return act(0) { add("mood", -2); add("karma", -1); let ad = c.props[i].addr ?? "the property"; vacate(i, "evict"); return R("You evicted \(n) from \(ad). The place is empty now.") }
         case "askout":

@@ -127,11 +127,7 @@ extension Game {
                 closer(id, -4); return R("You tried to sell \(n) something. \(he(p)) wasn't buying it.")
             }
         case "gift":
-            if c.money < Pr.px(100) { return NO("A gift costs \(Fmt.money(Pr.px(100))).") }
-            return act(0) {
-                c.money -= Pr.px(100); closer(id, ri(6, 12)); if b { c.job!.perf = clamp(c.job!.perf + 3) }
-                return R(b ? "You gave \(n) a gift. Suspiciously thoughtful, but it worked." : "You gave \(n) a nice gift. \(he(p)) was touched.")
-            }
+            return giftPrompt(id)
         case "insult":
             return act(0) {
                 closer(id, -ri(10, 20))

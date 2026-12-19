@@ -473,7 +473,7 @@ function personScreen(id){const p=person(id),c=C();
  if(p.rel==="cast"&&p.actorContact)return castPersonScreen(id);
  let h=card(null,`<div style="display:flex;gap:14px;align-items:center">${p.rel==="pet"?petAv(p,60):avatar(initials(p.first,p.last),60,relColor[p.rel])}<div><div class="big">${esc(p.first+(p.last?" "+p.last:""))}</div><div class="muted">${esc(relLabel(p))} · ${p.rel==="pet"?petAgeLabel(p):"Age "+p.age}${p.liveIn&&p.rel==="partner"?" · Lives with you":""}</div>${p.occ&&p.rel!=="pet"?`<div class="muted">${esc(p.occ)}</div>`:""}${p.income&&isRomantic(p.rel)?`<div class="muted">Earns about ${moneyShort(p.income)}/yr</div>`:""}</div></div>${statRow("Bond",p.close)}${p.rel==="pet"?petStats(p):""}${p.rel==="pet"||p.age<10?"":`<div class="tbs">${(traitsOf(p),"")}${traitBar("Looks",p.looks,"#FF7AB6")}${traitBar("Smarts",p.smarts,"#59C2FF")}${traitBar("Money",p.wealth,"#5EE6A8")}${traitBar("Wild",p.crazy,"#FFC857")}</div>`}`);
  for(const k of personActions(p)){let[t,s,ic]=PA[k];
-  if(k==="gift"&&c.age<13)t="Make a Card";if(k==="breakup"&&p.rel==="spouse")t="Divorce";if(k==="spend"&&c.prison)t="Ask for a Visit";
+  if(k==="breakup"&&p.rel==="spouse")t="Divorce";if(k==="spend"&&c.prison)t="Ask for a Visit";
   if(k==="breakup"){h+=confirmBox("breakup",`Are you sure you want to ${p.rel==="spouse"?"divorce":"break up with"} ${p.first}?`,"Yes, end it")||li({a:"ask",x:"breakup",icon:ic,title:t,sub:p.rel==="spouse"?"They take half of your cash and investments":null,tint:"y"});continue}
   h+=li({a:"interact",x:k,icon:ic,title:t,sub:s,tag:k==="spend"?energyTag(10):k==="play"?energyTag(5):null,tint:k==="insult"?"y":""})}
  return{title:p.first,html:h}}

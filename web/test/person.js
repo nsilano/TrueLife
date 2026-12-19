@@ -13,7 +13,24 @@ ok("compliment once a year",interact("compliment",id).ok===false);
 r=interact("talk",id);ok("conversation has agreement meter",r.ok&&r.modal.meters[0][0]==="Agreement");
 r=interact("insult",id);ok("insult",r.ok&&r.modal.title==="Ouch");
 for(const a of ["gift","givemoney","deal","doctor","movie"]){const f=personForm(a,id);ok(a+" opens a prompt",f&&f.ask&&f.ask.a==="pact"&&f.ask.who,f&&f.m)}
-const f1=personForm("gift",id).ask;const m0=c.money;r=personDo("gift",id,"go",{pf1:"3"});ok("gift costs money",r.ok&&c.money<m0,r.m);
+const f1=personForm("gift",id).ask;const m0=c.money;r=personDo("gift",id,"go",{pf1:"3"},f1.ctx);ok("gift costs money",r.ok&&c.money<m0,r.m);
+S.rng=910;const rolls=Array.from({length:500},()=>giftOptions());
+ok("five unique randomized gifts",rolls.every(x=>x.length===5&&new Set(x).size===5)&&new Set(rolls.map(x=>x.join())).size>100);
+const rare=rolls.filter(x=>x.includes(RARE_GIFT)).length;ok("rare keepsake around 3 percent",rare>=5&&rare<=30,rare);
+const oldMoney=c.money,oldBond=p.close;const prompt=interact("gift",id).ask;ok("opening costs nothing",prompt.form[0].opts.length===5&&c.money===oldMoney&&p.close===oldBond);
+const ctx={gifts:[0,12,RARE_GIFT]};p.close=40;
+r=personDo("gift",id,"go",{pf1:"0"},ctx);ok("good gift raises bond",r.ok&&p.close>40&&c.money===oldMoney-px(25));
+const bond=p.close;r=personDo("gift",id,"go",{pf1:"1"},ctx);ok("bad gift reduces bond",r.ok&&p.close<bond);
+const beforeRare=c.money;r=personDo("gift",id,"go",{pf1:"2"},ctx);ok("keepsake maxes bond for five dollars",r.ok&&p.close===100&&c.money===beforeRare-5);
+ok("invalid selection rejected",!personDo("gift",id,"go",{pf1:"9"},ctx).ok);
+c.money=0;ok("cannot afford gift",!personDo("gift",id,"go",{pf1:"0"},ctx).ok&&c.money===0);c.age=10;
+const kids=interact("gift",id).ask;ok("kids get free gift options",kids.ctx.gifts.slice(0,3).every(i=>GIFTS[i][1]===0));r=personDo("gift",id,"go",{pf1:"0"},kids.ctx);ok("free child gift",r.ok&&c.money===0);c.age=30;c.money=100000;
+const cw=mkPerson("coworker","male",30,null,40),bossP=mkPerson("boss","female",40,null,40);c.job={team:[cw,bossP],perf:50};
+const mate=mkPerson("classmate","female",30,null,40),teacher=mkPerson("teacher","male",45,null,40);teacher.occ="Professor";c.ed.mates=[mate];c.ed.staff=[teacher];c.ed.stage="college";
+const tenant=mkPerson("tenant","male",30,null,40);tenant.sat=50;c.props=[{tn:tenant}];
+const castP=mkPerson("industry","female",30,null,40);castP.actorContact=true;c.people.push(castP);
+for(const target of [cw,bossP,mate,teacher,tenant,castP]){const q=interact("gift",target.id).ask;ok(target.rel+" uses dropdown",q?.form[0].opts.length===5);const cash=c.money;const chosen=q?.ctx.gifts[0];if(q){const z=personDo("gift",target.id,"go",{pf1:"0"},q.ctx);ok(target.rel+" completes gift",z.ok&&target.close>40&&c.money===cash-px(GIFTS[chosen][1]));}}
+ok("cast gift limit applies across menus",!interact("gift",castP.id).ask);ok("tenant satisfaction increased",tenant.sat>50);c.props=[];c.job=null;c.ed.stage="finished";
 const f2=personForm("givemoney",id).ask;const m1=c.money;r=personDo("givemoney",id,"go",{pf1:"500"});ok("give money",r.ok&&c.money===m1-500,r.m);
 rnd=()=>0;personForm("deal",id);r=personDo("deal",id,"go",{pf1:"0"});ok("deal sells",r.ok&&/bought/.test(r.m),r.m);
 const d=personForm("doctor",id).ask;r=personDo("doctor",id,"0",{},d.ctx);ok("doctor visit",r.ok&&r.modal,r.m);

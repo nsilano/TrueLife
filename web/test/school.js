@@ -10,7 +10,7 @@ const r=await pg.evaluate(()=>{const c=__T.C(),S=__T.S(),o={};
  c.ed.stage="college";c.ed.program="university";c.ed.school="Test U";c.ed.year=0;c.ed.years=4;
  const sp=__T.schoolPeople();o.mates=sp.mates.length;o.staff=sp.staff.map(p=>p.occ).join(",");
  const d=sp.staff[0];o.dean=d.occ;S.pending=null;c.st.energy=100;
- const res=[];for(const a of["befriend","compliment","disrespect","gift","insult","reportteacher"]){S.pending=null;c.st.energy=100;const q=__T.interact(a,d.id);res.push(a+":"+(q.ok!==false))}
+ const res=[];for(const a of["befriend","compliment","disrespect","gift","insult","reportteacher"]){S.pending=null;c.st.energy=100;const q=__T.interact(a,d.id);res.push(a+":"+(a==="gift"?q.ask?.a==="pact":q.ok!==false))}
  o.dean_actions=res.join(" ");
  const m=sp.mates[0];S.pending=null;for(let k=0;k<12;k++){c.st.energy=100;S.pending=null;__T.interact("befriend",m.id)}
  o.afterBefriend=c.people.some(p=>p.id===m.id)||m.close;

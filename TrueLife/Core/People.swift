@@ -88,8 +88,7 @@ extension Game {
                 return R(t, modal: Modal(kicker: nil, title: "Ouch", body: t, tone: "no", meters: [ModalMeter(label: "Their Appreciation", value: person(id)?.close ?? 0)]))
             }
         case "gift":
-            if !kid { return NO("Pick a gift first.") }
-            return act(0) { closer(id, ri(6, 12)); return R("You made \(n) a card with way too much glitter.") }
+            return giftPrompt(id)
         case "givemoney", "deal", "doctor", "movie": return NO("Choose from the prompt first.")
         case "ask":
             if c.yr.asked.contains(id) { return NO("You already asked \(n) this year.") }

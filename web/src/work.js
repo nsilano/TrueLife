@@ -1,7 +1,7 @@
 // ----- Workplace: coworkers, supervisor, hours, HR · vehicle menu -----
 const WORK_ACTS={
  befriend:["Befriend","Befriend {h}","handshake"],compliment:["Compliment","Pay {h} a compliment","wink"],convo:["Conversation","Have a conversation with {h}","chat"],
- deal:["Deal","Sell something to {h}","shades"],gift:["Gift",`Give {h} a gift (${money(px(100))})`,"gift"],insult:["Insult","Insult {h}","angry"],prank:["Prank","Prank {h}","clown"],
+ deal:["Deal","Sell something to {h}","shades"],gift:["Gift",`Choose a gift for {h}`,"gift"],insult:["Insult","Insult {h}","angry"],prank:["Prank","Prank {h}","clown"],
  promotion:["Promotion","Ask {h} for a promotion","chart"],raise:["Raise","Ask {h} for a raise","coin"],rumor:["Rumor","Start a rumor about {h}","devil"],
  seduce:["Seduce","Try to seduce {h}","heart"],spend:["Spend Time","Spend time with {h}","clock"]};
 const HOURS={light:{name:"Reduced hours",sub:"Pay −25% · less stress",m:.75},normal:{name:"Standard hours",sub:"Regular pay and stress",m:1},heavy:{name:"Overtime",sub:"Pay +20% · more stress, better performance",m:1.2}};
@@ -48,8 +48,7 @@ function workInteract(a,id){const c=C(),j=c.job,p=person(id);
  case"deal":if(p.dealt===c.age)return R(`You already pitched ${n} this year.`,false);
   return act(0,()=>{p.dealt=c.age;if(ch(.35+charm/250+p.close/300)){const amt=ri(40,400)*(b?2:1);c.money+=amt;closer(id,2);return R(pick([`You sold ${n} some old gadgets and made ${money(amt)}.`,`${n} bought your homemade merch for ${money(amt)}.`,`You flipped a "can't-miss deal" to ${n} and pocketed ${money(amt)}.`]))}
    closer(id,-4);return R(`You tried to sell ${n} something. ${him==="him"?"He":"She"} wasn't buying it.`)});
- case"gift":if(c.money<px(100))return R(`A gift costs ${money(px(100))}.`,false);
-  return act(0,()=>{c.money-=px(100);closer(id,ri(6,12));if(b)j.perf=clamp(j.perf+3);return R(b?`You gave ${n} a gift. Suspiciously thoughtful, but it worked.`:`You gave ${n} a nice gift. ${him==="him"?"He":"She"} was touched.`)});
+ case"gift":return giftPrompt(id);
  case"insult":return act(0,()=>{closer(id,-ri(10,20));
   if(b&&ch(.3)&&j.perf<70){endJob();add("mood",-10);return R(`You insulted ${n}, your supervisor. You were fired on the spot.`)}
   if(ch(.3)){j.perf=clamp(j.perf-ri(5,10));add("mood",-3);return R(`You insulted ${n}. HR got involved and it's going on your record.`)}
@@ -214,7 +213,7 @@ function giftProp(ref,pid){const c=C(),p=propOf(ref),q=person(pid);if(!p)return 
 
 // ----- School: classmates & faculty -----
 const SCHOOL_ACTS={befriend:["Befriend","Befriend {h}","handshake"],compliment:["Compliment","Pay {h} a compliment","wink"],disrespect:["Disrespect","Show {h} no respect","bolt"],
- flirt:["Flirt","Flirt with {h}","heart"],gift:["Gift",`Give {h} a gift (${money(px(20))})`,"gift"],insult:["Insult","Insult {h}","angry"],
+ flirt:["Flirt","Flirt with {h}","heart"],gift:["Gift",`Choose a gift for {h}`,"gift"],insult:["Insult","Insult {h}","angry"],
  reportmate:["Report a Classmate","Tell the faculty about {h}","megaphone"],reportteacher:["Report a Teacher","Complain about {h}","megaphone"]};
 const isSchoolPerson=p=>p&&(p.rel==="classmate"||p.rel==="teacher");
 const schoolKey=()=>{const e=C().ed;return e.stage+"|"+(e.program||"")+"|"+(e.school||"")};
@@ -246,7 +245,7 @@ function schoolInteract(a,id){const c=C(),e=c.ed,p=person(id);
  case"compliment":return act(0,()=>{if(ch(.6+(charm-50)/250)){closer(id,ri(3,8));return R(`You complimented ${who} and ${he} smiled.`)}closer(id,-2);return R(`You complimented ${who}. It came out weird.`)});
  case"disrespect":return act(0,()=>{closer(id,-ri(8,16));if(t){e.grades=clamp(e.grades-ri(2,5));return R(`You were rude to ${who}. Your grades will probably feel it.`)}
    add("mood",1);return R(`You ignored ${n} and rolled your eyes. ${He} noticed.`)});
- case"gift":if(c.money<px(20))return R(`A gift costs ${money(px(20))}.`,false);return act(0,()=>{c.money-=px(20);closer(id,ri(5,11));if(t)e.grades=clamp(e.grades+ri(0,2));return R(t?`You gave ${who} a small gift. ${He} seemed pleased.`:`You gave ${n} a gift. ${He} was touched.`)});
+ case"gift":return giftPrompt(id);
  case"insult":return act(0,()=>{closer(id,-ri(10,20));if(t){e.grades=clamp(e.grades-ri(3,7));add("mood",-2);if(inSchool()&&ch(.3)){parents().forEach(q=>closer(q.id,-6));return R(`You insulted ${who}. The school called your parents.`)}return R(`You insulted ${who}. That's going to hurt your grades.`)}
    add("mood",2);return R(pick([`You insulted ${n}. It felt good for about eleven seconds.`,`You told ${n} exactly what you think. Everyone heard.`]))});
  case"flirt":if(partner())return R("You're already in a relationship.",false);return act(0,()=>{
@@ -374,7 +373,7 @@ function maintain(ref){const c=C(),p=propOf(ref);if(!p||p.cond==null)return R("N
  return act(0,()=>{c.money-=cost;p.maint=c.age;p.cond=Math.min(100,p.cond+ri(6,12));const t=ref==="home"?null:p.tn;if(t)t.sat=clamp(t.sat+ri(4,9));
   return R(`You paid ${money(cost)} for maintenance at your ${propWord(p)}${t?`. ${t.first} noticed and is happier`:""}.`)})}
 const TEN_ACTS={askout:["Ask Out","Ask {h} out","heart"],befriend:["Befriend","Befriend {h}","handshake"],compliment:["Compliment","Pay {h} a compliment","wink"],convo:["Conversation","Have a conversation with {h}","chat"],
- evict:["Evict","Evict {h}","boot"],gift:["Gift",`Give {h} a gift (${money(px(100))})`,"gift"],hookup:["Hook Up","Hook up with {h}","heart"]};
+ evict:["Evict","Evict {h}","boot"],gift:["Gift",`Choose a gift for {h}`,"gift"],hookup:["Hook Up","Hook up with {h}","heart"]};
 const isTenant=p=>p&&p.rel==="tenant";
 function tenantProp(id){return(C().props||[]).find(q=>q.tn&&q.tn.id===id)}
 function tenantActions(p){const c=C(),l=["askout","befriend","compliment","convo","evict","gift"];if(c.prison)return[];
@@ -385,7 +384,7 @@ function tenantInteract(a,id){const c=C(),p=person(id),q=tenantProp(id);if(!p||!
  case"befriend":return act(0,()=>{if(ch(.4+(charm-50)/200+p.close/300)){p.close=clamp(p.close+ri(8,14));p.sat=clamp(p.sat+3);return R(`You and ${n} are getting along better. Maybe being friends with your landlord isn't so bad.`)}p.close=clamp(p.close-2);return R(`${n} kept things professional.`)});
  case"compliment":return act(0,()=>{if(ch(.6+(charm-50)/250)){p.close=clamp(p.close+ri(3,8));p.sat=clamp(p.sat+2);return R(`You complimented ${n}'s taste in decorating and ${he} beamed.`)}p.close=clamp(p.close-2);return R(`You complimented ${n}. It came out strangely.`)});
  case"convo":if(p.talked===c.age)return R(`You already had a real conversation with ${n} this year.`,false);return act(0,()=>{p.talked=c.age;const good=ch(.55+(charm-50)/200);p.close=clamp(p.close+(good?ri(3,7):-ri(1,4)));if(good)p.sat=clamp(p.sat+2);return R(good?`You and ${n} chatted for an hour about the neighborhood.`:`You tried to chat with ${n}, but ${he} was in a hurry.`)});
- case"gift":if(c.money<px(100))return R(`A gift costs ${money(px(100))}.`,false);return act(0,()=>{c.money-=px(100);p.close=clamp(p.close+ri(6,12));p.sat=clamp(p.sat+ri(3,7));return R(`You gave ${n} a gift. ${He} was thrilled.`)});
+ case"gift":return giftPrompt(id);
  case"evict":return act(0,()=>{add("mood",-2);add("karma",-1);vacate(q,"evict");return R(`You evicted ${n} from ${q.addr}. The place is empty now.`)});
  case"askout":if(partner())return R("You're already in a relationship.",false);return act(0,()=>{
   if(ch(.15+(charm-50)/150+(c.looks-50)/250+(p.close-50)/200)){const t=q.tn;delete q.tn;q.rented=false;t.rel="partner";t.close=clamp(ri(55,70));t.income=Math.round(ri(20,80)*1000*CI().inc);t.met=c.age;["rent","feat","loc","pet","dep","ap","since","term","yrs","late","depHeld","sat"].forEach(k=>delete t[k]);c.people.push(t);add("mood",10);glow(4);
@@ -803,7 +802,8 @@ function actorAction(command){return act(0,()=>{
  if(op.startsWith("contact:")||op.startsWith("contactDo:")){
   const action=op.split(":")[1],p=person(key),info=CAST_CONTACT_ACTIONS.find(x=>x[0]===action);
   if(!info||!castContactAvailable(p,action))return R("That interaction is unavailable.",false);
-  const count="cast:"+action+":"+key,limit=action==="rehearse"?2:1,cost=action==="gift"?px(100):0;
+  if(action==="gift")return op.startsWith("contact:")?giftPrompt(key):R("Choose a gift first.",false);
+  const count="cast:"+action+":"+key,limit=action==="rehearse"?2:1,cost=0;
   if(yrCount(count)>=limit)return R("You've already done this enough this year.",false);
   if(op.startsWith("contact:"))return ask(info[1],info[2]+" with "+p.first+"?",cost?[["Cost",money(cost)]]:[],[["Go ahead","contactDo:"+action+"|"+key],["Cancel","cancel"]],"Industry contact",[["Relationship",p.close]]);
   if(c.money<cost)return R("You cannot afford that gift.",false);

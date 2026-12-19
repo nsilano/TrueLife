@@ -95,7 +95,8 @@ final class CoreTests: XCTestCase {
             let t = (a == "raise" || a == "promotion") ? g.boss : g.teamOf().first { $0.rel == "coworker" }
             guard let t else { continue }
             let r = g.interact(a, t.id)
-            XCTAssertFalse(r.m.isEmpty, a)
+            let result = r.ask.map { g.personDo($0, "go", 0) } ?? r
+            XCTAssertFalse(result.m.isEmpty, a)
         }
         if g.c.job != nil, let w = g.teamOf().first(where: { $0.rel == "coworker" }) { XCTAssertFalse(g.reportHR(w.id).m.isEmpty) }
         // Team survives a save round trip.
@@ -1157,6 +1158,36 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(g.personDo(mv, "go", 0).modal?.title, "Good times")
         g.c.age = 10; let p2 = g.c.people.first { $0.rel == "mother" }!
         XCTAssertFalse(g.personActions(p2).contains("givemoney"))
+    }
+
+    func testRandomizedGifts() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States"); g.c.age = 30; g.c.money = 1000; g.s.pending = nil
+        let id = g.c.people.first { $0.rel == "mother" }!.id
+        let rolls = (0..<500).map { _ in g.giftOptions() }
+        XCTAssertTrue(rolls.allSatisfy { $0.count == 5 && Set($0).count == 5 })
+        XCTAssertGreaterThan(Set(rolls).count, 100)
+        var form = try XCTUnwrap(g.interact("gift", id).ask)
+        XCTAssertEqual(form.options.count, 5)
+        XCTAssertEqual(g.c.money, 1000)
+        form.ctx["gifts"] = "0,12,20"
+        g.closer(id, -100); g.closer(id, 40)
+        XCTAssertTrue(g.personDo(form, "go", 0).ok)
+        XCTAssertGreaterThan(g.person(id)!.close, 40)
+        let bond = g.person(id)!.close
+        XCTAssertTrue(g.personDo(form, "go", 1).ok)
+        XCTAssertLessThan(g.person(id)!.close, bond)
+        let balance = g.c.money
+        XCTAssertTrue(g.personDo(form, "go", 2).ok)
+        XCTAssertEqual(g.person(id)!.close, 100)
+        XCTAssertEqual(g.c.money, balance - 5)
+        XCTAssertFalse(g.personDo(form, "go", 9).ok)
+        g.c.money = 0
+        XCTAssertFalse(g.personDo(form, "go", 0).ok)
+        g.c.age = 10
+        let kid = try XCTUnwrap(g.interact("gift", id).ask)
+        XCTAssertTrue(g.personDo(kid, "go", 0).ok)
+        XCTAssertEqual(g.c.money, 0)
     }
 
     func testMakePropertyMyHome() throws {

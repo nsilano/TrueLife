@@ -341,8 +341,9 @@ extension Game {
             let action = String(op.split(separator:":").last ?? "")
             let choices = ["askout":"Ask Out","befriend":"Befriend","compliment":"Compliment","talk":"Conversation","gift":"Gift","hookup":"Hook Up","insult":"Insult","rehearse":"Rehearse","spend":"Spend Time"]
             guard let label = choices[action], let i = c.people.firstIndex(where: { $0.id == key }), actorCanContact(c.people[i],action) else { return NO("That interaction is unavailable.") }
+            if action == "gift" { return op.hasPrefix("contact:") ? giftPrompt(key) : NO("Choose a gift first.") }
             var p = c.people[i]
-            let count = "cast:" + action + ":" + key, cost = action == "gift" ? Pr.px(100) : 0
+            let count = "cast:" + action + ":" + key, cost = 0
             guard yrCount(count) < (action == "rehearse" ? 2 : 1) else { return NO("You've already done this enough this year.") }
             if op.hasPrefix("contact:") { return ask(label,label + " with " + p.first + "?",cost > 0 ? [("Cost",Fmt.money(cost))] : [],[("Go ahead","contactDo:" + action + "|" + key),("Cancel","cancel")],"Industry contact",[("Relationship",p.close)]) }
             guard c.money >= cost else { return NO("You cannot afford that gift.") }

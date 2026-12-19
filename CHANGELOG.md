@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (not merged; `main` is outdated) · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- All human relationship Gift actions now open the same five-option randomized picker, including work, school, tenants and industry contacts. TrueLife Keepsake is a rare 3% roll, costs $5 US base, and maxes the bond. Children under 13 can choose free handmade gifts; pets and separate asset transfers are unchanged.
 - Filmography now lists completed movies and individual TV seasons by title/role and performance, with separate detail pages for earnings, commissions, production metrics, simulated audience scores, TV viewership and film box office. Web engine tested; Swift parity implemented but uncompiled.
 - Active film and TV jobs now have an interactive production hub: separate popularity and performance, persistent cast/crew contacts, rehearsals, character development, practice and publicity. Real relationships and hidden professional reputation affect release/season results and future casting; the reputation bar is removed from both actor menus. Publicity stunts now show randomized descriptions and a single reaction-intensity meter, colored by outcome. Web engine tested; Swift port not yet compiled.
 - Feature films now release and pay once on the next birthday; filmography retains box office, reception, popularity and compensation. Movie offers support fee negotiation and 1%, 3% or 5% worldwide box-office participation; only established superstars are eligible. Background work still pays immediately. Web verified, Swift port awaiting compilation.
@@ -35,7 +36,8 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
 ### Build and test status (updated 2026-12-19)
-- **Latest feature:** DEV → Acting → Max acting skill (100%) sets only persistent acting skill; web build and engine regression tests pass. Also includes randomized actor publicity outcomes and color-coded intensity meters on web and Swift. Web build succeeds (2139 KB, 336 events); built-engine actor tests pass, including 120 seeded publicity trials and previous reputation, viewership, release and contract checks. 375×667 Playwright launch blocked by missing Chromium; Swift executable absent. Prior UI tests remain historical.
+- **Latest feature:** Shared randomized gift selection (web and Swift). Web build and person, work and actor engine tests pass; Playwright and Swift unavailable here. See newest changelog entry.
+- **Previous feature:** DEV → Acting → Max acting skill (100%) sets only persistent acting skill; web build and engine regression tests pass. Also includes randomized actor publicity outcomes and color-coded intensity meters on web and Swift. Web build succeeds (2139 KB, 336 events); built-engine actor tests pass, including 120 seeded publicity trials and previous reputation, viewership, release and contract checks. 375×667 Playwright launch blocked by missing Chromium; Swift executable absent. Prior UI tests remain historical.
 - The following older baseline is retained for regression history (2026-12-18, commit `1ccfe64`).
 - **Web build:** `python3 web/build.py` succeeds: `dist/index.html` is 2092 KB, with 336 events.
 - **Web tests:** 81 Playwright files in `web/test/`. One full run in a row gave 69 passing and 12 failing. On a rerun:
@@ -71,6 +73,22 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (Randomized relationship gifts across the game) – 2026-12-19, ChatGPT
+**What the owner asked for:** Replace fixed gift actions with a small dropdown of random good, silly and bad gifts everywhere, including acting contacts. Add a rare inexpensive relationship-maxing gift.
+
+**What changed for the player:** Every existing human Gift action opens a confirmation popup with five distinct priced options rolled on each opening. Adults/teens receive two good gifts, one novelty gift, one bad gift and one other regular option. Under 13 receives three free handmade and two low-priced options. The original TrueLife Keepsake replaces the fifth option on 3% of openings; $5 US base (local cost-of-living adjustment, as with other gifts) immediately raises the relationship to 100. Regular prices range from $2 to $500, with good relationships improving 3–23 points, novelties ranging from −4 to +5, bad gifts reducing 3–15, and handmade gifts varying −3 to +10. Selection is held while the popup is open; payment and relationship changes occur only on confirmation. Insufficient funds block purchase. Result includes the recipient's reaction and current relationship meter. Positive boss/teacher gifts retain work/grades bonuses, tenant gifts affect satisfaction, and cast contacts retain the once-per-year limit even when accessed through Relationships.
+
+**How it works (code):** Shared GIFTS/giftOptions/giftPrompt/giveSelectedGift in web/src/actions.js; work.js forwards work, school, tenant and acting Gift actions. ui.js uses the same Gift label for children and existing pact dropdown/confirmation handler. Swift mirrors this via Core/PersonPrompts.swift, People.swift, Work.swift, School.swift, Rental.swift and Acting.swift, including tenant-specific bond storage. Existing save structures unchanged. Pets (no Gift action), cash/vehicle/property transfers and scripted event gifts intentionally unchanged.
+
+**Web ↔ Swift parity:** Both implemented, Swift awaits compilation. No new assets or proprietary game content.
+
+**Tests:** Rebuilt web/dist/index.html (2141 KB, 336 events). person.js passes five-option uniqueness and variation over 500 seeded rolls (12 rare), opening without payment, good/bad outcomes, rare $5 max bond, invalid selection, insufficient funds, child free gift, coworker, boss, classmate, teacher, tenant, industry contact, cast annual limit and tenant satisfaction. work.js and actor_engine.js pass. Added actual cast Gift dropdown tap/selection assertions to actor.js, updated school/rental test expectations, and added Swift testRandomizedGifts. Playwright launch blocked by missing Chromium; swift executable unavailable. git diff --check passes.
+
+**Files:** web/src/actions.js, web/src/work.js, web/src/ui.js, web/dist/index.html, web/test/person.js, web/test/work.js, web/test/actor.js, web/test/school.js, web/test/rental.js, TrueLife/Core/PersonPrompts.swift, TrueLife/Core/People.swift, TrueLife/Core/Work.swift, TrueLife/Core/School.swift, TrueLife/Core/Rental.swift, TrueLife/Core/Acting.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Follow-up:** Verify dropdown and confirmation on mobile in each relationship category, and run Swift tests when toolchains are available. Tune gift costs and 3% rarity if owner requests.
+
 
 ### Added (Acting skill developer command) – 2026-12-19, ChatGPT
 **What the owner asked for:** Allow the developer console to force acting skill to 100% without needing to force superstar fame, for faster feature testing.

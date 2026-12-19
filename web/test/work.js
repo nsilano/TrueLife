@@ -18,7 +18,7 @@ ok("coworker actions complete",["befriend","compliment","convo","deal","gift","i
 const sal=j.salary;r=setHours("heavy");ok("overtime raises pay 20%",r.ok&&j.salary===Math.round(sal*1.2),sal+"->"+j.salary);
 r=setHours("normal");ok("back to normal restores pay (±1)",Math.abs(j.salary-sal)<=1,j.salary+" vs "+sal);
 r=setHours("light");ok("reduced hours cuts pay",j.salary<sal);setHours("normal");
-for(const a of ["spend","compliment","gift","prank","deal","convo","befriend","insult","raise","rumor","seduce","promotion"]){c.st.energy=100;const t2=C().job;if(!t2){ok(a+" skipped (fired)",true);continue}const tgt=a==="raise"||a==="promotion"?boss():t2.team.find(p=>p.rel==="coworker");if(!tgt){ok(a+" skipped",true);continue}r=interact(a,tgt.id);ok("action "+a+" runs",r&&typeof r.m==="string"&&r.m.length>0,r&&r.m)}
+for(const a of ["spend","compliment","gift","prank","deal","convo","befriend","insult","raise","rumor","seduce","promotion"]){c.st.energy=100;const t2=C().job;if(!t2){ok(a+" skipped (fired)",true);continue}const tgt=a==="raise"||a==="promotion"?boss():t2.team.find(p=>p.rel==="coworker");if(!tgt){ok(a+" skipped",true);continue}r=interact(a,tgt.id);if(a==="gift"&&r.ask)r=personDo("gift",tgt.id,"go",{pf1:"0"},r.ask.ctx);ok("action "+a+" runs",r&&typeof r.m==="string"&&r.m.length>0,r&&r.m)}
 if(!c.job){for(let i=0;i<30&&!c.job;i++){c.yr.applied=[];applyJob(j0.id)}}
 r=reportHR(C().job.team.find(p=>p.rel==="coworker").id);ok("HR report resolves",r&&r.m);
 const before=C().job.team.map(p=>p.id).join();for(let i=0;i<20&&C().job;i++){ageUp();S.pending=null;c.st.health=90;c.st.energy=100;c.money=Math.max(c.money,1e5)}
