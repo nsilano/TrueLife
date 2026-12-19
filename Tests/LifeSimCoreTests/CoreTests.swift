@@ -1395,17 +1395,20 @@ extension CoreTests {
         XCTAssertEqual(g.castingBoard("film").count, 10)
         XCTAssertTrue(g.actorAction("sign|1").ok)
         let extra = g.castingBoard("extra")[0]
+        XCTAssertFalse(g.actorAction("take|" + extra.key).ok)
+        g.s.rng = Mulberry(seed:910)
+        XCTAssertNotNil(g.actorAction("read|" + extra.key).ask)
         XCTAssertTrue(g.actorAction("take|" + extra.key).ok)
         XCTAssertFalse(g.actorAction("take|" + extra.key).ok)
         XCTAssertEqual(g.c.money, 500 + extra.rate - (extra.rate * 12 + 50) / 100)
-        let role = g.castingBoard("tv")[2], balance = g.c.money
+        let role = g.castingBoard("tv")[8], balance = g.c.money
         XCTAssertFalse(g.actorAction("take|" + role.key).ok)
         XCTAssertNil(g.actorAction("read|" + role.key).ask)
         XCTAssertEqual(g.yrCount("reads"), 0)
         XCTAssertTrue(g.actorAction("train").ok)
         XCTAssertEqual(g.c.money, balance - Pr.px(150))
         g.c.actor?.skill = 78
-        let quoted = g.castingBoard("tv")[2].rate
+        let quoted = g.castingBoard("tv")[8].rate
         g.s.rng = Mulberry(seed: 910)
         XCTAssertEqual(g.actorAction("read|" + role.key).ask?.title, "Contract offer")
         XCTAssertNotNil(g.actorAction("negotiate|" + role.key).ask)
@@ -1501,9 +1504,23 @@ extension CoreTests {
         let g = try makeGame()
         g.newLife(nil,nil,nil,country:"United States"); g.s.pending = nil; g.c.age = 30
         g.c.fameDev = 0; g.c.money = 100_000; g.c.actor = ActorCareer()
-        func role() -> CastingCall { g.castingBoard("film").first { $0.tier == 1 }! }
+        func role() -> CastingCall { g.castingBoard("film").first { $0.tier == 1 && $0.score < 45 }! }
         XCTAssertEqual(g.castingBoard("film").count,10)
         XCTAssertEqual(g.actorAuditionLimit,5)
+        let extras = g.castingBoard("extra"), cashBefore = g.c.money
+        XCTAssertEqual(extras.count,3)
+        for x in extras {
+            XCTAssertTrue((100...250).contains(x.rate))
+            XCTAssertFalse(g.actorAction("take|" + x.key).ok)
+            g.s.rng = Mulberry(seed:910)
+            XCTAssertNotNil(g.actorAction("read|" + x.key).ask)
+            XCTAssertTrue(g.actorAction("take|" + x.key).ok)
+        }
+        XCTAssertEqual(g.c.actor?.credits.count,3)
+        XCTAssertEqual(g.c.actor?.skill,9)
+        XCTAssertEqual(g.c.money-cashBefore,extras.reduce(0) { $0 + $1.rate })
+        XCTAssertNil(g.actorAction("extra").ask)
+        g.c.actor = ActorCareer(); g.c.yr = YearFlags()
         XCTAssertEqual(g.castingOdds(g.c.actor!,role()).book,0)
         g.c.actor?.agent = 2
         XCTAssertEqual(g.castingOdds(g.c.actor!,role()).book,0)
@@ -1515,16 +1532,21 @@ extension CoreTests {
         XCTAssertGreaterThan(g.castingOdds(g.c.actor!,role()).callback,low.callback * 5)
         g.c.actor?.agent = nil; g.c.actor?.skill = 90
         let skilled = g.castingOdds(g.c.actor!,role()), skilledRate = role().rate
+        XCTAssertEqual(g.castingOdds(g.c.actor!,g.castingBoard("film")[0]).book,0)
         XCTAssertGreaterThan(skilled.book,low.book); XCTAssertGreaterThan(skilledRate,lowRate)
         g.c.fameDev = 80
         let famedRate = role().rate
         XCTAssertGreaterThan(famedRate,skilledRate)
         XCTAssertGreaterThan(g.castingOdds(g.c.actor!,role()).callback,skilled.callback)
-        g.c.actor?.credits += (0..<4).map { _ in .init(title:"Credit",role:"Supporting",age:29,net:1000) }
+        g.c.actor?.credits += (0..<5).map { _ in .init(title:"Credit",role:"Supporting",age:29,net:1000) }
         XCTAssertGreaterThan(role().rate,famedRate)
         XCTAssertEqual(g.castingBoard("film").count,16)
         XCTAssertGreaterThan(g.actorAuditionLimit,5)
+        let independent = g.castingOdds(g.c.actor!,role())
         g.c.actor?.agent = 2
+        let represented = g.castingOdds(g.c.actor!,role())
+        XCTAssertEqual(represented.book,independent.book)
+        XCTAssertGreaterThan(represented.callback,independent.callback)
         let premium = g.castingBoard("film")[15]
         g.s.rng = Mulberry(seed:910)
         XCTAssertNotNil(g.actorAction("read|" + premium.key).ask)

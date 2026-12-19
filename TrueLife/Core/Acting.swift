@@ -59,17 +59,22 @@ extension Game {
         for i in count..<16 where yrCount("offer\(kind)\(c.age)-\(i)") > 0 { count = i + 1 }
         return count
     }
+    func productionTier(_ r: CastingCall) -> Int { r.score >= 75 ? 2 : r.score >= 45 ? 1 : 0 }
+    func productionLabel(_ r: CastingCall) -> String { ["Independent","Studio","Major studio"][productionTier(r)] }
+    func nextExtra() -> CastingCall? { castingBoard("extra").first { yrCount("closed" + $0.key) == 0 } }
     func castingOdds(_ a: ActorCareer, _ r: CastingCall) -> (fit: Int, reason: String, callback: Int, book: Int) {
         let bonus = T("CASTING")["agent"][a.agent ?? -1][3].int
-        let spoken = speakingCredits(a), f = fame, social = fameSocialPart
-        let need = max(8, [0,12,35,65][r.tier] - min(15, social / 5))
+        let spoken = speakingCredits(a), f = fame, social = fameSocialPart, level = productionTier(r)
+        let need = max(8, [0,12,35,65][r.tier] - min(15, social / 5), level == 2 ? [0,45,60,75][r.tier] : level == 1 ? [0,25,40,65][r.tier] : 0)
+        let required = [[0,0,0,2],[0,1,2,3],[0,3,4,5]][level][r.tier]
         var reason = ""
-        if a.credits.isEmpty { reason = "Get your first credit as an extra." }
+        if a.credits.isEmpty { reason = "Build a portfolio as an extra first." }
+        else if spoken < required { reason = "This \(productionLabel(r).lowercased()) production requires \(required) speaking credits." }
+        else if r.tier == 2 && spoken == 0 && a.credits.count < 2 { reason = "Complete at least two background jobs first." }
         else if a.skill < need { reason = "Reach \(need) acting skill with Acting Classes." }
-        else if r.tier == 3 && spoken == 0 { reason = "Book a smaller speaking part first." }
         let fit = clamp(a.skill * 65 / 100 + min(20, 2 * a.credits.count + 3 * spoken) + f / 5 + social / 8 - 8 * (r.tier - 1))
         let callback = bonus > 0 ? min(98, 38 + 2 * bonus + fit * 45 / 100 + f / 5) : min(90, 1 + fit / 12 + f * 55 / 100 + min(18, 3 * spoken))
-        let book = reason.isEmpty ? min(97, max(2, fit + bonus + f / 10 - r.score / 5 - 8)) : 0
+        let book = reason.isEmpty ? min(97, max(2, fit + f / 10 - r.score / 5 - 8)) : 0
         return (fit, reason, callback, book)
     }
     func actorRecognition(_ a: inout ActorCareer, role: String, impact: Int, net: Int) {
@@ -111,8 +116,8 @@ extension Game {
     func castingBoard(_ kind: String) -> [CastingCall] {
         let table = T("CASTING"), age = c.age, tv = kind == "tv", extra = kind == "extra"
         let pool = table[tv ? "tv" : "film"].array
-        return (0..<(extra ? 1 : actorCallCount(kind))).map { i -> CastingCall in
-            let n = age * 7 + (tv ? 3 : 0) + (extra ? 10 : i)
+        return (0..<(extra ? 3 : actorCallCount(kind))).map { i -> CastingCall in
+            let n = age * 7 + (tv ? 3 : 0) + (extra ? 10 + i : i)
             let item = pool[n % pool.count]
             let role = extra ? "Extra" : i >= 10 ? (i % 2 != 0 ? "Lead" : tv ? "Regular" : "Supporting") : table[tv ? "tvRoles" : "filmRoles"][(i + age) % 10].string
             let tier = extra ? 0 : (["Bit", "Ensemble"].contains(role) ? 1 : (role == "Lead" ? 3 : 2))
@@ -120,13 +125,13 @@ extension Game {
             let episodes = tv ? (role == "Recurring" ? 3 + n % 6 : [6,8,10,12,16,22,24][(n + age) % 7]) : 1
             let key = "\(kind)\(age)-\(i)", base = [0,1200,5000,16000][tier] * (2 + score / 10)
             let locked = yrCount("rate" + key)
-            let rate = extra ? 300 + n * 71 % 1601 : locked > 0 ? locked : yrCount("offer" + key) > 0 ? Int(Double(base) * actorPayFactor) : (base * actorRatePercent + 50) / 100
+            let rate = extra ? 100 + n * 71 % 151 : locked > 0 ? locked : yrCount("offer" + key) > 0 ? Int(Double(base) * actorPayFactor) : (base * actorRatePercent + 50) / 100
             let rating = tv ? "TV-14" : (item[1].string == "Horror" ? "R" : (n % 3 != 0 ? "PG-13" : "PG"))
             return CastingCall(key: key, title: item[0].string, genre: item[1].string,
                 job: extra ? table["extras"][n % 5].string : item[2].string, role: role, rating: rating,
                 director: table["directors"][(n + age) % 7].string, studio: table["studios"][n % 5].string,
                 part: ["Alex Reed","River Vale","Sam Ortiz","Casey Tan","Jules Daye"][n % 5], season: score > 0 ? 2 + n % 8 : 1, script: 30 + n * 23 % 70,
-                tier: tier, score: score, episodes: episodes, rate: rate, budget: (4 + n * 13 % 77) * 1000000)
+                tier: tier, score: score, episodes: episodes, rate: rate, budget: extra ? (4 + n * 13 % 77) * 1000000 : score >= 75 ? (40 + n * 13 % 111) * 1000000 : score >= 45 ? (8 + n * 13 % 23) * 1000000 : (1 + n % 40) * 100000)
         }
     }
 
@@ -157,7 +162,7 @@ extension Game {
         }
         if op == "agent" {
             if a.agent != nil {
-                return ask(agent[0].string, "Ending representation affects future auditions only.", [("Agency",agent[1].string),("Commission","\(agent[2].int)%"),("Audition bonus","+\(agent[3].int) points")], [("End representation","fire"),("Keep agent","cancel")])
+                return ask(agent[0].string, "Ending representation affects future auditions only.", [("Agency",agent[1].string),("Commission","\(agent[2].int)%"),("Callback bonus","+\(2 * agent[3].int) points")], [("End representation","fire"),("Keep agent","cancel")])
             }
             let options = agents.array.enumerated().map { i, x in ("\(x[0].string) · \(x[2].int)%","terms|\(i)") }
             return ask("Talent agents", "Choose an agent to review their terms. Commission comes out of acting pay only.", [], options)
@@ -169,7 +174,7 @@ extension Game {
         if a.agent == nil, let i = Int(key), (0...2).contains(i), op == "terms" || op == "sign" {
             let x = agents[i], name = x[0].string
             if op == "terms" {
-                return ask(name, x[1].string + " will pitch you to casting directors.", [("Commission","\(x[2].int)% of acting pay"),("Audition bonus","+\(x[3].int) points")], [("Sign with " + name,"sign|" + key),("Back","agent")])
+                return ask(name, x[1].string + " will pitch you to casting directors.", [("Commission","\(x[2].int)% of acting pay"),("Callback bonus","+\(2 * x[3].int) points")], [("Sign with " + name,"sign|" + key),("Back","agent")])
             }
             a.agent = i
             return R("You signed with \(name) for \(x[2].int)% of future acting pay.", title: "Representation", tone: "yes")
@@ -237,17 +242,17 @@ extension Game {
             return NO("You've already done that this season.")
         }
         if op == "extra" {
-            let id = castingBoard("extra")[0].key
-            if yrCount("closed" + id) > 0 { return NO("One background shoot per year.") }
-            return ask("Extra", "Look for a paid background part on a local film set.", [], [("Search for work","view|" + id)])
+            guard let next = nextExtra(), yrCount("background") < 3 else { return NO("No more background calls this year.") }
+            let remaining = castingBoard("extra").filter { yrCount("closed" + $0.key) == 0 }.count
+            return ask("Extra", "Find a paid background part on a local film set. Each completed shoot builds your portfolio.", [("Calls left",String(remaining))], [("Search for work","view|" + next.key)])
         }
         guard let r = ["film","tv","extra"].flatMap({ castingBoard($0) }).first(where: { $0.key == key }) else { return NO("That casting call has expired.") }
         let extra = r.tier == 0, tv = key.hasPrefix("tv"), slot = extra ? "background" : "screenRole"
-        guard yrCount(slot) == 0, yrCount("closed" + key) == 0 else { return NO("This casting call is closed.") }
+        guard yrCount(slot) < (extra ? 3 : 1), yrCount("closed" + key) == 0 else { return NO("This casting call is closed.") }
         let offer = yrCount("offer" + key), cut = offer > 0 ? offer - 1 : agent[2].int
         let gross = r.rate * r.episodes, fee = (gross * cut + 50) / 100, net = gross - fee
         let (fit, reason, callback, book) = castingOdds(a,r)
-        if !extra && offer == 0 && !["view","read"].contains(op) { return NO("No offer available.") }
+        if offer == 0 && !["view","read"].contains(op) { return NO("No offer available.") }
         if !extra && offer == 0 && !reason.isEmpty && op != "view" { return R(reason,title:"More experience needed",tone:"no") }
         let bonus = agent[3].int
         let odds = reason.isEmpty ? "Callback \(callback)% · If seen, \(book)% chance of booking" : reason
@@ -265,12 +270,21 @@ extension Game {
             c.yr.uses?["offer" + key] = cut + 1
             c.yr.uses?["rate" + key] = r.rate
         }
-        let ready = extra || yrCount("offer" + key) > 0
-        let request = reason.isEmpty ? [("Request audition","read|" + key),("Back","cancel")] : [("Back","cancel")]
+        if op == "read", extra, offer == 0 {
+            yrBump("extraRead" + key)
+            if !ch(Double(min(95, 80 + a.credits.count * 3 + a.skill / 10)) / 100) {
+                yrBump("closed" + key)
+                return R("The background casting team filled the available places.",title:"Not selected",tone:"no")
+            }
+            c.yr.uses?["offer" + key] = cut + 1
+            c.yr.uses?["rate" + key] = r.rate
+        }
+        let ready = yrCount("offer" + key) > 0
+        let request = extra ? [("Apply for background work","read|" + key),("Back","cancel")] : reason.isEmpty ? [("Request audition","read|" + key),("Back","cancel")] : [("Back","cancel")]
         var rate = r.rate
         if tv {
             if !ready {
-                let rows = [("Character",r.part + " · " + r.role),("Genre",r.genre),("Producer",r.studio),("Years running",String(r.season - 1)),("Episodes","\(r.episodes) × \(Fmt.money(rate))")]
+                let rows = [("Character",r.part + " · " + r.role),("Genre",r.genre),("Producer",r.studio + " · " + productionLabel(r)),("Years running",String(r.season - 1)),("Episodes","\(r.episodes) × \(Fmt.money(rate))")]
                 return ask(r.title,odds,rows,request,"Television",[("Popularity",r.score),("Script quality",r.script),("Your fit",fit)])
             }
             if op == "negotiate", yrCount("bid" + key) == 0 { c.yr.uses?["bid" + key] = ch(0.5) ? 2 : 1 }
@@ -288,13 +302,13 @@ extension Game {
         }
         if op == "view" || op == "read" {
             var rows = [("Role",Fmt.cap(r.job) + " (\(r.role))"),(tv ? "Series" : "Film",r.title + " · " + r.genre),
-                        ("Rating",r.rating),("Director",r.director),("Producer",r.studio),("Budget",Fmt.money(r.budget))]
+                        ("Rating",r.rating),("Director",r.director),("Producer",r.studio + (extra ? "" : " · " + productionLabel(r))),("Budget",Fmt.money(r.budget))]
             rows.append(tv ? ("Episodes","\(r.episodes) × " + Fmt.money(r.rate)) : ("Gross pay",Fmt.money(gross)))
             if cut > 0 { rows.append(("Agent (\(cut)%)",Fmt.money(fee))) }
             rows.append(("You keep",Fmt.money(net)))
             let text = extra ? "Join the background cast for a day." : "Film now. This fills your main role for the year."
             let buttons = ready ? [("Accept role","take|" + key),("Pass","pass|" + key),("🎲 Surprise me","roll|" + key)] : request
-            return ask(extra ? "Extra role" : (ready ? "You got the part!" : r.title), ready ? text : odds, rows, buttons, tv ? "Television" : "Movie")
+            return ask(extra ? "Extra role" : (ready ? "You got the part!" : r.title), ready ? text : extra ? "Apply for a day of background work." : odds, rows, buttons, tv ? "Television" : "Movie")
         }
         guard ready, ["pass","take","roll"].contains(op) else { return NO("No offer available.") }
         yrBump("closed" + key)
@@ -306,7 +320,7 @@ extension Game {
             return R("You play \(r.part) in \(r.title). Practice from Actor before aging up. You'll earn \(Fmt.money(rate)) per episode for \(r.episodes) episodes at season end.",title:"Contract signed")
         }
         c.money += net
-        a.skill = clamp(a.skill + (extra ? 6 : 10))
+        a.skill = clamp(a.skill + (extra ? 3 : 10))
         actorRecognition(&a, role:r.role, impact:(r.score + a.skill) / 2, net:net)
         a.credits.insert(.init(title: r.title, role: r.role, age: c.age, net: net, perf:a.skill), at: 0)
         let episodes = tv ? " for \(r.episodes) episodes" : ""

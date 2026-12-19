@@ -22,12 +22,13 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
  await tap("back");await tap("back");await tap("tab","work");await go("special");await go("actor");
  await cast("agent");await cast("terms|1");await cast("sign|1");await tap("okmodal");
  await go("audition");await go("roles|film");await cast("view|film18-0");assert((await p.innerText("#mdl")).includes("extra"));await cast("cancel");await tap("back");await tap("back");
- await cast("extra");await cast("view|extra18-0");await fit();await cast("take|extra18-0");await tap("okmodal");
- assert(await p.evaluate(()=>{const a=T.C().actor,r=T.castingBoard("film")[0];return T.castingOdds({...a,skill:0},r).reason&&T.castingOdds(a,r).callback>T.castingOdds({...a,agent:null},r).callback*5}));
+ await go("audition");await cast("extra");await cast("view|extra18-0");await fit();await p.evaluate(()=>T.S().rng=910);await cast("read|extra18-0");await fit();await cast("take|extra18-0");await tap("okmodal");
+ await tap("back");
+ assert(await p.evaluate(()=>{const a=T.C().actor,r=T.castingBoard("film").find(r=>r.tier===1&&r.score<45);return T.castingOdds({...a,skill:0},r).reason&&T.castingOdds(a,r).callback>T.castingOdds({...a,agent:null},r).callback*5}));
  await p.evaluate(()=>T.C().actor.skill=78);
- await go("audition");await go("roles|tv");await cast("view|tv18-2");await fit();
- await p.evaluate(()=>T.S().rng=910);await cast("read|tv18-2");await fit();await cast("negotiate|tv18-2");
- const before=await state();await cast("take|tv18-2");await tap("okmodal");assert.equal((await state()).money,before.money);
+ await go("audition");await go("roles|tv");await cast("view|tv18-8");await fit();
+ await p.evaluate(()=>T.S().rng=910);await cast("read|tv18-8");await fit();await cast("negotiate|tv18-8");
+ const before=await state();await cast("take|tv18-8");await tap("okmodal");assert.equal((await state()).money,before.money);
  await p.reload();await tap("tab","work");await go("special");await go("actor");await go("production");
  const show=(await state()).actor.show;assert(show);await cast("practice");await tap("okmodal");await cast("costar|0");await cast("rehearse|0");await tap("okmodal");assert((await state()).actor.show.perf>show.perf);
  await cast("details");await fit();await cast("cancel");await cast("develop");await tap("okmodal");await cast("press");await cast("promote");await tap("okmodal");
@@ -40,10 +41,10 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
  await p.evaluate(()=>{T.C().yr.uses={};T.ui.stack=[];T.renderMain()});
  await tap("tab","work");await go("special");await go("actor");await go("audition");await go("roles|film");
  const cash=(await state()).money;
- await cast("view|film20-0");await p.evaluate(()=>T.S().rng=910);await cast("read|film20-0");await cast("pass|film20-0");await tap("okmodal");
+ await cast("view|film20-6");await p.evaluate(()=>T.S().rng=910);await cast("read|film20-6");await cast("pass|film20-6");await tap("okmodal");
  assert.equal((await state()).money,cash);
- await cast("view|film20-1");await p.evaluate(()=>T.S().rng=910);await cast("read|film20-1");await cast("take|film20-1");await tap("okmodal");
- assert((await state()).money>cash);assert(!await p.evaluate(()=>T.actorAction("take|film20-1").ok));
+ await cast("view|film20-7");await p.evaluate(()=>T.S().rng=910);await cast("read|film20-7");await cast("take|film20-7");await tap("okmodal");
+ assert((await state()).money>cash);assert(!await p.evaluate(()=>T.actorAction("take|film20-7").ok));
  assert.deepEqual(errors,[]);console.log("PASS actor training, eligibility, agent, contract, practice, season pay, renewal and cancellation");
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

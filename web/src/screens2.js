@@ -130,10 +130,10 @@ function actorScreen(){
  const s=a?.show;
  let html=card(null,il("Career",actorRank(a))+statRow("Recognition",a?.renown||0)+il("Completed credits",a?.credits.length||0)+il("Career earnings",money((a?.credits||[]).reduce((n,x)=>n+x.net,0))))+(s?li({a:"go",x:"production",nav:true,title:s.title,t2:"(TV)",icon:"tvScreen",sub:s.part+" · Season "+s.season+" · Performance",bar:s.perf})+sec("Activities"):"")+li({a:"casting",x:"agent",title:"Agent",icon:"id",sub:agent?agent[0]+" · "+agent[2]+"% commission":"Find a talent agent"})
  +(s?"":li({a:"go",x:"audition",icon:"chat",title:"Audition",sub:yrCount("screenRole")?"Booked for this year":Math.max(0,actorAuditionLimit()-yrCount("reads"))+" auditions left this year"})
- +li({a:"casting",x:"extra",icon:"mask",title:"Extra",sub:yrCount("background")?"Already filmed this year":yrCount("closed"+castingBoard("extra")[0].key)?"No more calls this year":"Find paid background work",off:!!yrCount("closed"+castingBoard("extra")[0].key)}));
+ +li({a:"casting",x:"extra",icon:"mask",title:"Extra",sub:nextExtra()?"Find paid background work · "+yrCount("background")+"/3 completed":"No more calls this year",off:!nextExtra()}));
  if(a&&(a.skill||a.credits.length))html+=sec("Your career")+li({a:"go",x:"credits",nav:true,icon:"film",title:"Filmography",sub:a.credits.length+" credits · Acting skill "+a.skill+"/100",bar:a.skill});
  return{title:"Actor",html}}
-function auditionsScreen(){return{title:"Audition",html:li({a:"go",x:"roles|film",title:"Movie Roles",sub:"Browse film auditions",nav:true,icon:"film"})+li({a:"go",x:"roles|tv",title:"Television Roles",sub:"Browse series auditions",nav:true,icon:"tvScreen"})}}
+function auditionsScreen(){return{title:"Audition",html:li({a:"go",x:"roles|film",title:"Movie Roles",sub:"Browse film auditions",nav:true,icon:"film"})+li({a:"go",x:"roles|tv",title:"Television Roles",sub:"Browse series auditions",nav:true,icon:"tvScreen"})+li({a:"casting",x:"extra",title:"Extra",sub:"Apply for paid background work",icon:"mask",off:!nextExtra()})}}
 function productionScreen(){
  const s=C().actor?.show;if(!s)return{title:"Production",html:card("Off set","You have left the production.")};
  const row=(x,title,sub,icon,off=false,bar=null)=>li({a:"casting",x,title,sub,icon,off,bar});
@@ -149,7 +149,7 @@ function castingScreen(kind){
  return{title:tv?"Television Roles":"Movie Roles",html:'<div class="casting-list">'+castingBoard(kind).map(r=>{
   const status=booked?"Booked this year":yrCount("closed"+r.key)?"Closed":yrCount("offer"+r.key)?"Offer":yrCount("reads")>=actorAuditionLimit()?"Limit reached":"";
   const color=r.score<15?"#ec5848":r.score<35?"#ff952a":"#35bd6a";
-  return `<button class="li" data-a="casting" data-x="view|${r.key}" ${status&&status!=="Offer"?"disabled":""}><span class="genre">${r.icon}</span><span class="tx"><b>${esc(r.title)} <span class="t2">(${r.role} Role)</span></b><span class="rating">${status||(r.score?(tv?"Popularity":"Script Quality"):"NEW!")}${!status&&r.score?`<span class="mb" aria-label="${r.score}%"><i style="background:${color};width:${r.score}%"></i></span>`:""}</span></span><span class="end dots">•••</span></button>`
+  return `<button class="li" data-a="casting" data-x="view|${r.key}" ${status&&status!=="Offer"?"disabled":""}><span class="genre">${r.icon}</span><span class="tx"><b>${esc(r.title)} <span class="t2">(${r.role} Role)</span></b><span class="rating">${status||(r.score?productionLabel(r)+" · "+(tv?"Popularity":"Script Quality"):"NEW!")}${!status&&r.score?`<span class="mb" aria-label="${r.score}%"><i style="background:${color};width:${r.score}%"></i></span>`:""}</span></span><span class="end dots">•••</span></button>`
  }).join("")+"</div>"}}
 function specScreen(id){const j=JOBS.find(x=>x.id===id);if(!j)return{title:"Career",html:""};
  return{title:SPEC_NAME[id]||j.titles[0],html:card("The ladder",j.titles.map((t,i)=>il(t,i===0?moneyShort(j.salary)+"/yr":"×"+(j.mult||1.3).toFixed(1)+" per step")).join(""))+`<button class="prim" style="margin:0 16px;width:calc(100% - 32px)" data-a="apply" data-x="${id}">Try to break in</button>`}}

@@ -7,7 +7,7 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 
 ### State of the game right now
 - Fame progression (web + Swift): actor ranks, skill/fame/credit/earnings-based quotes, follower growth from completed roles, Fame activities at 10%, gold main-screen meter at any positive fame (1%+). Five confirmed activities with yearly limits.
-- Actor is the first playable Special Career at age 14. Acting classes from 8 with household-dependent parental approval or self-funding, skill and credit requirements, two-stage auditions with progressive yearly limits and premium listings, negotiated TV seasons, cast rehearsal, publicity, annual checks and audience renewals work on web and in the Swift engine. SwiftUI added, device check pending.
+- Actor is the first playable Special Career at age 14. Acting classes from 8 with household-dependent parental approval or self-funding, production-tier skill and portfolio gates, separate callback/booking rolls (agent affects callback only), up to three paid background applications per year, progressive audition limits and premium listings, negotiated TV seasons, cast rehearsal, publicity, annual checks and audience renewals work on web and in the Swift engine. SwiftUI added, device check pending.
 - Emergency Room (web + Swift) checks active conditions and quotes treatment before charging. Web tested at 375×667. Swift engine test passed.
 - Core life sim works: aging, events, school, jobs, money, health and death (web + Swift).
 - Relationships, dating and proposals, kids, pets, and generations (continue as your child, with estate tax by country) (web + Swift).
@@ -31,7 +31,7 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
 ### Build and test status (updated 2026-12-19)
-- **Latest feature:** web build succeeds (2122 KB, 336 events); 375×667 actor, celebrity, acting-parent, fame-crossover and new market tests pass; Swift 6.0.3 Linux core builds, all four targeted tests (actor career, actor market, celebrity progression, fame crossover) pass. Swift WorkScreens.swift parses; no Xcode/iPhone runtime check. Earlier full-suite failures remain below.
+- **Latest feature:** web build succeeds (2122 KB, 336 events); 375×667 actor/extra and market tests pass (previous celebrity, acting-parent and fame-crossover web tests also passed); Swift 6.0.3 Linux core builds, all four targeted tests (actor career, actor market, celebrity progression, fame crossover) pass. Swift WorkScreens.swift parses; no Xcode/iPhone runtime check. Earlier full-suite failures remain below.
 - The following older baseline is retained for regression history (2026-12-18, commit `1ccfe64`).
 - **Web build:** `python3 web/build.py` succeeds: `dist/index.html` is 2092 KB, with 336 events.
 - **Web tests:** 81 Playwright files in `web/test/`. One full run in a row gave 69 passing and 12 failing. On a rerun:
@@ -51,7 +51,7 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - See the build and test status above.
 
 ### Next steps (in priority order)
-1. Play-test fame and earnings balance over a full career (especially premium lead quotes and independent established actors); check actor/fame menus on iPhone in Xcode. Investigate the Swift tests listed above.
+1. Play-test fame and earnings balance over a full career (especially progression from background jobs to independent films and major studios); check actor/fame menus on iPhone in Xcode. Investigate the Swift tests listed above.
 2. Character portrait system, once the art exists.
 3. Riot snake mini-game, using the portraits.
 4. Replace the placeholder car names and social app names with original ones before release.
@@ -67,6 +67,28 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (Agents get auditions, portfolios win roles; background work) – 2026-12-19, ChatGPT
+**What the owner asked for:** Agents should significantly improve the chance of securing auditions, not the chance of winning a role once seen. Even highly trained newcomers must build a portfolio on smaller projects before major productions. Make extra work a cheap, accessible way to gain experience, and keep firing agents and commissions.
+
+**What changed for the player:**
+- The agent's former booking bonus is removed; an eligible actor's conditional booking percentage is identical with or without an agent. Agents still improve callback odds and add two audition requests/year. Agent terms identify the callback bonus: 12/22/32 points within the represented callback formula; commission is still 8/12/16%. Fire the agent from the Actor page, even during a TV contract. Existing offers and contracted commission remain honored.
+- Casting calls display Independent / Studio / Major studio. Score below 45 = independent, 45–74 = studio, 75+ = major; film budgets are 0.1–4m, 8–30m and 40–150m respectively. New TV pilots (0 popularity) are independent. Even with an agent and 100 skill/fame, no speaking credits means no major studio roles. All speaking roles first need a portfolio credit.
+- Speaking credits needed for minor/supporting/lead: independent 0/0/2 (independent supporting requires two background credits if no speaking credit); studio 1/2/3; major studio 3/4/5. Existing filmography and completed TV seasons count. Skill requirements: independent base 12/35/65 minus existing social discount (max 15, floor 8); studio floor 25/40/65; major floor 45/60/75. No agent can override gates. Booking still depends on skill, credits, fame and production competition; new formula removes +agent bonus from previous one.
+- Extra is accessible under Actor and under Audition. There are three distinct film background calls each year (formerly one); apply, receive selection/rejection, and accept or decline. Selection chance is min(95,80+3×completed credits+floor(skill/10))%; unaffected by agent. Gross pay $100–250, plus 3 acting skill and one background credit on completion, +1 recognition capped at 12 as before. Extra jobs do not use the main audition budget or speaking role slot, and failed/declined calls cannot be retried in the same year. Existing completed credits retain their original pay and skill.
+- Once selected, the pay and applicable commission are locked. Agent commission is deducted from background jobs too. No extra work while currently filming an ongoing TV role (existing constraint).
+
+**How it works (code):**
+- Web: `work.js` changes `castingBoard`, `castingOdds`, `actorAction`, adds `productionTier`, `productionLabel`, `nextExtra`. `screens2.js` adds the audition route's Extra row and shows the production tier. `yr.uses` keeps extra offers using existing offer/rate flags; `extraRead<key>` records submissions. No new save schema.
+- Swift: same in `Core/Acting.swift` and `Views/WorkScreens.swift`, including initializing optional annual use flags before persisting first extra offer. Existing credits and old saves are retained.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** 375×667 `web/test/actor.js` exercises the extra menu, application, acceptance, TV contract and renewal, film casting. `web/test/actor_market.js` asserts all three extra payouts and credits, requires an explicit offer, checks no major role with high skill but no speaking credits, verifies identical booking and improved callback with an agent, and preserves quote/commission after firing. Both pass. Swift `testActorCareer` and `testActorMarket` mirror these checks; celebrity and crossover tests included in targeted run. All four targeted Swift tests passed. SwiftUI parse only, not built on iPhone.
+
+**Files touched:** `web/src/work.js`, `web/src/screens2.js`, `web/dist/index.html`, `web/test/actor.js`, `web/test/actor_market.js`, `TrueLife/Core/Acting.swift`, `TrueLife/Views/WorkScreens.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Full-career balance play-test and native iPhone UI check. Git pull SSL certificate error persists; verified latest branch via GitHub connector before editing and pushing with expected head.
 
 ### Changed (Acting market and career progression) – 2026-12-19, ChatGPT
 **What the owner asked for:** Actor pay, casting access and success should respond to acting skill, fame, professional experience and representation. Unknown untrained actors should struggle, established actors should have more opportunities and make more money.

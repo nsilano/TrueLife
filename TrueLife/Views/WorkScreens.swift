@@ -332,11 +332,11 @@ struct CastingScreen: View {
                     link("production","tv",s.title,"\(s.part) · Season \(s.season) · Performance \(s.perf)/100")
                 }
                 let agent = g.T("CASTING")["agent"][a.agent ?? -1]
-                let closed = g.yrCount("closed" + g.castingBoard("extra")[0].key) > 0
+                let closed = g.nextExtra() == nil
                 Row(icon: "id", title: "Agent", sub: agent.isNull ? "Find a talent agent" : "\(agent[0].string) · \(agent[2].int)% commission") { choose("agent") }
                 if a.show == nil {
                     link("audition","chat","Audition",g.yrCount("screenRole") > 0 ? "Booked for this year" : "\(max(0, g.actorAuditionLimit - g.yrCount("reads"))) auditions left this year")
-                    Row(icon: "mask", title: "Extra", sub: closed ? "No more calls this year" : "Find paid background work", off: closed) { choose("extra") }
+                    Row(icon: "mask", title: "Extra", sub: closed ? "No more calls this year" : "Find paid background work · \(g.yrCount("background"))/3 completed", off: closed) { choose("extra") }
                 }
                 if a.skill > 0 {
                     SectionTitle("Your career")
@@ -361,6 +361,7 @@ struct CastingScreen: View {
             case "audition":
                 link("film","film","Movie Roles","Browse film auditions")
                 link("tv","tv","Television Roles","Browse series auditions")
+                Row(icon:"mask",title:"Extra",sub:"Apply for paid background work",off:g.nextExtra() == nil) { choose("extra") }
             case "credits":
                 Note("Acting skill \(a.skill)/100 · Acting fame \(a.renown)/100\nTake-home pay \(Fmt.money(a.credits.reduce(0) { $0 + $1.net }))")
                 ForEach(a.credits.indices, id: \.self) { i in
@@ -380,7 +381,7 @@ struct CastingScreen: View {
     private func roleRow(_ r: CastingCall) -> some View {
         let g = store.game
         let status = g.yrCount("screenRole") > 0 ? "Booked this year" : g.yrCount("closed" + r.key) > 0 ? "Closed" : g.yrCount("offer" + r.key) > 0 ? "Offer" : g.yrCount("reads") >= g.actorAuditionLimit ? "Limit reached" : ""
-        let label = r.score == 0 ? "NEW!" : (page == "tv" ? "Popularity" : "Script Quality")
+        let label = r.score == 0 ? "NEW!" : g.productionLabel(r) + " · " + (page == "tv" ? "Popularity" : "Script Quality")
         return Row(icon: page == "tv" ? "tv" : "film", title: r.title, title2: "(\(r.role) Role)", sub: status.isEmpty ? label : status, bar: status.isEmpty && r.score > 0 ? r.score : nil, off: !status.isEmpty && status != "Offer") { choose("view|" + r.key) }
     }
 }
