@@ -559,6 +559,7 @@ public struct ModalMeter: Equatable, Identifiable {
     public var id: String { label }
     public var label: String
     public var value: Int
+    public var tone: String? = nil
 }
 
 /// What an action returns. `ok == false` means nothing happened.

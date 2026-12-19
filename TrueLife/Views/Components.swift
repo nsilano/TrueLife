@@ -259,6 +259,7 @@ struct Dropdown: View {
 /// Popup meters: labels share one width so every bar starts at the same spot, with tight spacing.
 struct PopupMeters: View {
     var items: [(String, Int)]
+    var tones: [String: String] = [:]
     var body: some View {
         let w = CGFloat(min(150, Int((Double(items.map { $0.0.count }.max() ?? 6)) * 7.4 + 4)))
         VStack(spacing: 5) {
@@ -268,7 +269,7 @@ struct PopupMeters: View {
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
                             Rectangle().fill(Color(hex: 0x26292B))
-                            Rectangle().fill(Theme.barColor(m.0 == "Craziness" ? 100 - m.1 : m.1)).frame(width: max(6, geo.size.width * CGFloat(m.1) / 100))
+                            Rectangle().fill(tones[m.0] == "yes" ? Theme.green : tones[m.0] == "no" ? Theme.coral : Theme.barColor(m.0 == "Craziness" ? 100 - m.1 : m.1)).frame(width: max(6, geo.size.width * CGFloat(m.1) / 100))
                         }
                     }.frame(height: 14)
                 }

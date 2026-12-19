@@ -7,7 +7,7 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 
 ### State of the game right now
 - Filmography now lists completed movies and individual TV seasons by title/role and performance, with separate detail pages for earnings, commissions, production metrics, simulated audience scores, TV viewership and film box office. Web engine tested; Swift parity implemented but uncompiled.
-- Active film and TV jobs now have an interactive production hub: separate popularity and performance, persistent cast/crew contacts, rehearsals, character development, practice and publicity. Real relationships and hidden professional reputation affect release/season results and future casting; the reputation bar is removed from both actor menus. Web engine tested; Swift port not yet compiled.
+- Active film and TV jobs now have an interactive production hub: separate popularity and performance, persistent cast/crew contacts, rehearsals, character development, practice and publicity. Real relationships and hidden professional reputation affect release/season results and future casting; the reputation bar is removed from both actor menus. Publicity stunts now show randomized descriptions and a single reaction-intensity meter, colored by outcome. Web engine tested; Swift port not yet compiled.
 - Feature films now release and pay once on the next birthday; filmography retains box office, reception, popularity and compensation. Movie offers support fee negotiation and 1%, 3% or 5% worldwide box-office participation; only established superstars are eligible. Background work still pays immediately. Web verified, Swift port awaiting compilation.
 - Fame progression (web + Swift): actor ranks, skill/fame/credit/earnings-based quotes, follower growth from completed roles, Fame activities at 10%, gold main-screen meter at any positive fame (1%+). Five confirmed activities with yearly limits.
 - Actor agent searches now cost $750 (local price), can fail, and reveal one interested agent at a time with profile and reputation; TV age-up produces consecutive season results, net earnings and renewal/cancellation notices (web + Swift; Swift compilation pending).
@@ -35,7 +35,7 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
 ### Build and test status (updated 2026-12-19)
-- **Latest feature:** removed the industry reputation bar from both actor menus on web and Swift. Web build succeeds (2137 KB, 336 events); built-engine actor tests pass, including persistent industry reputation, viewership, releases and contracts. 375×667 Playwright launch blocked by missing Chromium; Swift executable absent. Prior UI tests remain historical.
+- **Latest feature:** randomized actor publicity outcomes and color-coded intensity meters on web and Swift. Web build succeeds (2139 KB, 336 events); built-engine actor tests pass, including 120 seeded publicity trials and previous reputation, viewership, release and contract checks. 375×667 Playwright launch blocked by missing Chromium; Swift executable absent. Prior UI tests remain historical.
 - The following older baseline is retained for regression history (2026-12-18, commit `1ccfe64`).
 - **Web build:** `python3 web/build.py` succeeds: `dist/index.html` is 2092 KB, with 336 events.
 - **Web tests:** 81 Playwright files in `web/test/`. One full run in a row gave 69 passing and 12 failing. On a rerun:
@@ -71,6 +71,27 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (Random publicity stunt results) – 2026-12-19, ChatGPT
+**What the owner asked for:** Replace the bare positive/negative publicity result with a randomly selected stunt description and one intensity bar, green for positive publicity or red for negative publicity.
+
+**What changed for the player:**
+- Active movie and TV actors can confirm a random publicity stunt, without choosing the scenario. A result popup describes the stunt and public reaction, with one labeled positive or negative publicity meter (not a signed percentage).
+- Twelve original scenarios, six per polarity. Retained 60% positive / 40% negative chance and one attempt per year. Three equally likely intensity tiers: 15–39, 40–74, 75–100, two scenarios per tier. Even a strong negative reaction fills the meter red; a weak positive reaction remains green.
+- Popularity changes according to intensity (positive +2 to +12, negative −2 to −10, clamped 0–100) instead of the former flat +12/−10. Confirmation shows risk, and cancel has no impact.
+
+**How it works (code):**
+- Web: work.js actorAction chooses polarity, intensity tier, magnitude and scenario using seeded RNG; returns a structured modal with a third meter element for explicit color polarity. ui.js rbars honors optional yes/no tones without changing other meters.
+- Swift: Core/Acting.swift cast uses the same scenarios and integer-rounded popularity changes. ModalMeter gains optional tone (not saved); PopupMeters supports explicit tones passed by ResultPopup. No save migration.
+
+**Web ↔ Swift parity:** Both implemented; Swift not compiled.
+
+**Tests:** Rebuilt web bundle (2139 KB, 336 events). actor_engine.js passes 120 seeded scenarios, both polarities, intensity variation, popularity scaling, once-per-year guard, built meter HTML color overrides and prior actor tests. actor.js adds mobile popup/meter assertions and passes syntax check; Playwright cannot launch because Chromium is unavailable. CoreTests.swift adds testActorPublicityStunt; Swift executable unavailable. git diff --check passes.
+
+**Files touched:** web/src/work.js, web/src/ui.js, web/dist/index.html, web/test/actor.js, web/test/actor_engine.js, TrueLife/Core/Acting.swift, TrueLife/Core/Models.swift, TrueLife/Views/Components.swift, TrueLife/Views/RootView.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Run Playwright and Swift tests when tools are available; verify in-game popup on iPhone. GitHub Pages can cache the prior HTML for 600 seconds; after deployment use a commit-specific query parameter and verify served bytes match the rebuilt bundle.
+
 
 ### Changed (Cleaner actor menu) – 2026-12-19, ChatGPT
 **What the owner asked for:** Remove the cut-off industry reputation bar at the bottom of the actor menu; it clutters the action list.

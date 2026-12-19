@@ -38,7 +38,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
  await p.reload();await tap("tab","work");await go("special");await go("actor");
  assert(!(await p.textContent("#pgbody")).includes("Industry reputation"));
  const show=(await state()).actor.show;assert(show);await cast("practicePrompt");await cast("practice");await tap("okmodal");await go("castcrew");const member=show.cast[0].id;await go("castperson|"+member);await cast("contact:rehearse|"+member);await p.evaluate(()=>T.S().rng=910);await cast("contactDo:rehearse|"+member);await tap("okmodal");await tap("back");await tap("back");assert((await state()).actor.show.perf>show.perf);
- await cast("details");await fit();await cast("cancel");await cast("developPrompt");await cast("develop");await tap("okmodal");await cast("press");await cast("promote");await tap("okmodal");
+ await cast("details");await fit();await cast("cancel");await cast("developPrompt");await cast("develop");await tap("okmodal");await cast("press");await cast("promote");await fit();assert((await p.innerText("#mdl")).includes("Publicity stunt"));assert(await p.locator("#mdl .rbar").count()===1);assert(/(Positive|Negative) publicity/.test(await p.innerText("#mdl .rbar")));assert(await p.locator("#mdl .rbar u").evaluate(el=>["var(--green)","var(--coral)"].includes(el.style.background)));await tap("okmodal");
  await p.evaluate(()=>{T.S().rng=910;T.ageUp();T.S().pending=null;T.ui.mq=T.NOTICES.splice(0);T.ui.modal=T.ui.mq.shift();T.renderMain()});
  const a=(await state()).actor,gross=show.rate*show.episodes;
  assert.equal(a.credits[0].net,gross-Math.round(gross*show.cut/100));assert.equal(a.show.season,show.season+1);

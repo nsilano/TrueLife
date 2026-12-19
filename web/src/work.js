@@ -823,8 +823,21 @@ function actorAction(command){return act(0,()=>{
   if(op==="details")return ask(s.title,s.genre+" · "+s.studio,[["Character",s.part+" ("+s.role+")"],...(tv?[["Season",s.season],["Episodes",s.episodes+" × "+money(s.rate)]]:[["Release age",s.year+1],["Guaranteed fee",money(s.rate)],["Box office share",s.share+"%"]]),["Commission",s.cut+"%"]],[["Back","cancel"]],tv?"Television":"Movie",[["Popularity",pop],["Script quality",s.script],["Performance",s.perf],["Cast relationships",castBond(s)]]);
   if(op==="quit")return ask("Leave the production?","You will forfeit this project's pay and cannot book another main role until next year.",[],[["Leave production","leave"],["Stay","cancel"]]);
   if(op==="leave"){if(tv)a.show=null;else a.film=null;a.professional=clamp((a.professional||0)-4);return done("Left the cast","You walked away from "+s.title+".","")}
-  if(op==="press")return ask("Publicity stunt","Arrange a surprise appearance to attract attention? It could backfire.",[],[["Do it","promote"],["Cancel","cancel"]]);
-  if(op==="promote"&&!yrCount("promoTV")){yrBump("promoTV");const good=ch(.6);s.pop=clamp(pop+(good?12:-10));return done("Publicity",good?"The appearance brought new fans. Popularity rose to "+s.pop+".":"The appearance drew criticism. Popularity fell to "+s.pop+".",good?"yes":"no")}
+  if(op==="press"&&!yrCount("promoTV"))return ask("Publicity stunt","Try a random stunt to promote your production. The public may love it or turn against you.",[],[["Do it","promote"],["Cancel","cancel"]]);
+  if(op==="promote"&&!yrCount("promoTV")){
+   yrBump("promoTV");const good=ch(.6),level=ri(0,2),intensity=ri([15,40,75][level],[39,74,100][level]);
+   const stories=good?[
+    ["You surprised a small cinema audience with free popcorn. Fans shared a few cheerful photos.","You handed out handwritten thank-you notes at a fan gathering. The gesture earned warm reactions."],
+    ["You performed an improvised scene in a public plaza. A video of it spread across fan pages.","You served coffee in character at a neighborhood café. The surprise drew enthusiastic local coverage."],
+    ["You staged a surprise charity performance. Clips went viral and viewers praised your generosity.","You led a flash mob celebrating the production. The footage became a sensation online."]
+   ]:[
+    ["You wore an extravagant costume to a press appearance. A few reporters mocked the outfit.","You made a confusing promotional joke at a fan event. The audience barely laughed."],
+    ["You staged a fake feud with a co-star for the cameras. Fans called the stunt manipulative.","You interrupted a press interview with a bizarre dance routine. The clip drew widespread ridicule."],
+    ["You announced a fake premiere date as a prank. Angry fans and critics demanded an apology.","You staged a lavish red-carpet entrance and ignored the waiting fans. The footage triggered a major backlash."]
+   ];
+   const body=pick(stories[level])+" The stunt promoted "+s.title+".",tone=good?"yes":"no";
+   s.pop=clamp(pop+(good?1:-1)*Math.max(1,Math.round(intensity*(good?12:10)/100)));
+   return R(body,true,{kicker:"Acting",title:"Publicity stunt",body,tone,icon:"star",meters:[[good?"Positive publicity":"Negative publicity",intensity,tone]]})}
   if(op==="practicePrompt"||op==="developPrompt")return ask(op==="practicePrompt"?"Practice lines":"Develop your character",op==="practicePrompt"?"Set aside time to work through your scenes.":"Study your character's motivations and try a new approach.",[],[["Start",op==="practicePrompt"?"practice":"develop"],["Cancel","cancel"]],"On set",[["Performance",s.perf]]);
   if(op==="practice"&&yrCount("lines")<3){yrBump("lines");s.perf=clamp(s.perf+9);a.skill=clamp(a.skill+1);return done("Lines rehearsed","You practiced as "+s.part+". Performance is now "+s.perf+"/100.")}
   if(op==="develop"&&!yrCount("developTV")){yrBump("developTV");s.perf=clamp(s.perf+8);return done("In character","You explored "+s.part+"'s motivations. Performance is now "+s.perf+"/100.")}

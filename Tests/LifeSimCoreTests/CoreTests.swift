@@ -1386,6 +1386,36 @@ extension CoreTests {
         XCTAssertEqual(actor.xover, true)
     }
 
+    func testActorPublicityStunt() throws {
+        let g = try makeGame()
+        g.newLife(nil,nil,nil,country:"United States")
+        g.s.pending = nil; g.c.age = 25
+        var a = ActorCareer()
+        let show = ActorCareer.Show(title:"Test series",role:"Regular",part:"River",genre:"Comedy",studio:"Test studio",year:25,season:1,rate:1000,episodes:8,cut:0,pop:50,script:60,perf:50,cast:[])
+        var tones = Set<String>(), strengths = Set<Int>()
+        for seed in 0..<120 {
+            a.show = show; g.c.actor = a; g.c.yr = YearFlags()
+            g.s.rng = Mulberry(seed:UInt32(seed))
+            XCTAssertNotNil(g.actorAction("press").ask)
+            XCTAssertEqual(g.c.actor?.show?.pop,50)
+            let modal = try XCTUnwrap(g.actorAction("promote").modal)
+            let meter = try XCTUnwrap(modal.meters.first)
+            let tone = try XCTUnwrap(meter.tone)
+            tones.insert(tone); strengths.insert(meter.value)
+            XCTAssertEqual(modal.title,"Publicity stunt")
+            XCTAssertTrue(modal.body.contains(show.title))
+            XCTAssertEqual(modal.meters.count,1)
+            XCTAssertEqual(meter.label,tone == "yes" ? "Positive publicity" : "Negative publicity")
+            XCTAssertTrue((15...100).contains(meter.value))
+            let delta = max(1,(meter.value * (tone == "yes" ? 12 : 10) + 50) / 100)
+            XCTAssertEqual(g.c.actor?.show?.pop,50 + (tone == "yes" ? delta : -delta))
+            XCTAssertFalse(g.actorAction("promote").ok)
+            XCTAssertNil(g.actorAction("press").ask)
+        }
+        XCTAssertEqual(tones,Set(["yes","no"]))
+        XCTAssertGreaterThan(strengths.count,20)
+    }
+
     func testActorCareer() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil, country: "United States")

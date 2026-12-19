@@ -144,7 +144,7 @@ const traitBar=(l,v,col)=>`<div class="tb"><span>${l}</span><div class="bar"><i 
 function personCard(p){traitsOf(p);const ic=p.g==="male"?"♂":"♀";
  return`<div class="mp">${avatar(initials(p.first,p.last),64,relColor[p.rel])}<div class="mpn"><b>${esc(p.first+" "+p.last)}</b><span>${ic} · Age ${p.age}</span><span>${esc(p.occ||"")}</span></div></div>
  <div class="tbs">${traitBar("Looks",p.looks,"#FF7AB6")}${traitBar("Smarts",p.smarts,"#59C2FF")}${traitBar("Money",p.wealth,"#5EE6A8")}${traitBar("Wild",p.crazy,"#FFC857")}</div>`}
-const rbars=L=>{const w=Math.min(150,Math.round(Math.max(...L.map(x=>String(x[0]).length))*7.4+4));return L.map(([l,v])=>`<div class="rbar"><span style="width:${w}px">${esc(l)}</span><i><u style="width:${Math.max(3,v)}%;background:${barColor(l==="Craziness"?100-v:v)}"></u></i></div>`).join("")};
+const rbars=L=>{const w=Math.min(150,Math.round(Math.max(...L.map(x=>String(x[0]).length))*7.4+4));return L.map(([l,v,tone])=>`<div class="rbar"><span style="width:${w}px">${esc(l)}</span><i><u style="width:${Math.max(3,v)}%;background:${tone==="yes"?"var(--green)":tone==="no"?"var(--coral)":barColor(l==="Craziness"?100-v:v)}"></u></i></div>`).join("")};
 function modalBars(m){let h="";
  if(m.bars&&m.bars.length)h+=`<div class="mbars">${m.bars.map(b=>{const good=b.inv?b.d<0:b.d>0;return`<div class="mb"><span>${esc(b.l)}</span><div class="bar"><i style="width:${b.v}%;background:${good?"linear-gradient(90deg,#2FB36B,#5EE6A8)":"linear-gradient(90deg,#D4503A,#FF8068)"}"></i></div><b class="${good?"up":"dn"}">${signed(b.d)}</b></div>`}).join("")}</div>`;
  if(m.money)h+=`<div class="mmoney ${m.money>0?"up":"dn"}">${signedMoney(m.money)}</div>`;return h}

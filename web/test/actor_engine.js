@@ -29,6 +29,19 @@ const tvCredit=d.actor.credits[0];assert.equal(tvCredit.audience,Math.floor((2*t
 assert.equal(tvCredit.viewers,25000+2200*tvCredit.audience**2);assert.equal(tvCredit.studio,"Test studio");
 assert(creditViewers({season:1,retention:90,impact:90,critical:90})>creditViewers({season:1,retention:15,impact:15,critical:15}));
 assert.equal(creditViewers({season:2,retention:50,impact:50}),5525000);assert.equal(creditViewers({role:"Extra"}),null);
+const publicityState=JSON.stringify(d.actor.show);
+const seen=new Set(),strengths=new Set();
+for(let seed=0;seed<120;seed++){
+ d.actor.show=JSON.parse(publicityState);d.actor.show.pop=50;d.yr.uses={};S.rng=seed;
+ assert(actorAction("press").ask);assert.equal(d.actor.show.pop,50);
+ const result=actorAction("promote"),m=result.modal,[label,strength,tone]=m.meters[0];seen.add(tone);strengths.add(strength);
+ assert.equal(m.title,"Publicity stunt");assert(m.body.includes(d.actor.show.title));assert.equal(m.meters.length,1);
+ assert.equal(label,tone==="yes"?"Positive publicity":"Negative publicity");assert(strength>=15&&strength<=100);
+ assert.equal(d.actor.show.pop,50+(tone==="yes"?1:-1)*Math.max(1,Math.round(strength*(tone==="yes"?12:10)/100)));
+ assert(!actorAction("promote").ok);assert(!actorAction("press").ask);
+}
+assert.equal(seen.size,2);assert(strengths.size>20);d.actor.show=JSON.parse(publicityState);
+console.log("PASS random publicity scenario, intensity, polarity, popularity, once per year");
 const settled=d.money;finishSeries();assert.equal(d.money,settled);assert.equal(NOTICES.length,3);
 d.actor.show.pop=0;d.actor.show.script=0;d.actor.show.perf=0;d.age++;S.rng=4;finishSeries();
 assert.equal(d.actor.show,null);assert.equal(NOTICES.slice(-3).map(n=>n.title).join("|"),"Season results|Payday|Series cancelled");
@@ -82,3 +95,10 @@ console.log("PASS persistent cast, confirmed practice, rehearsal, friendship, te
 console.log("PASS film release, share rejection, superstar deal, locked fee and commission, reload, one-time settlement");
 console.log("PASS agent offers, rejection, cost, profile persistence, firing, elite access, season settlement, renewal and cancellation");
 `,{assert,console});
+// Check the built result renderer does not invert colors based on intensity.
+const meterRenderer=h.slice(h.indexOf("const rbars="),h.indexOf("function modalBars("));
+vm.runInNewContext(meterRenderer+`
+assert(rbars([["Negative publicity",95,"no"]]).includes("width:95%;background:var(--coral)"));
+assert(rbars([["Positive publicity",20,"yes"]]).includes("width:20%;background:var(--green)"));
+assert(rbars([["Popularity",95]]).includes("background:default"));
+`,{assert,esc:s=>s,barColor:()=>"default"});

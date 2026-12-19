@@ -382,10 +382,24 @@ extension Game {
             }
             if op == "quit" { return ask("Leave the production?","You will forfeit this project's pay and cannot book another main role until next year.",[],[("Leave production","leave"),("Stay","cancel")]) }
             if op == "leave" { a.show = nil; a.film = nil; a.professional = clamp((a.professional ?? 0)-4); return R("You walked away from " + title + ".",title:"Left the cast") }
-            if op == "press" { return ask("Publicity stunt","Arrange a surprise appearance to attract attention? It could backfire.",[],[("Do it","promote"),("Cancel","cancel")]) }
+            if op == "press", yrCount("promoTV") == 0 { return ask("Publicity stunt","Try a random stunt to promote your production. The public may love it or turn against you.",[],[("Do it","promote"),("Cancel","cancel")]) }
             if op == "promote", yrCount("promoTV") == 0 {
-                yrBump("promoTV"); let good = ch(0.6); pop = clamp(pop + (good ? 12 : -10))
-                return R("Popularity is now \(pop)/100.",title:"Publicity",tone:good ? "yes" : "no")
+                yrBump("promoTV")
+                let good = ch(0.6), level = ri(0,2)
+                let intensity = ri([15,40,75][level],[39,74,100][level])
+                let stories = good ? [
+                    ["You surprised a small cinema audience with free popcorn. Fans shared a few cheerful photos.","You handed out handwritten thank-you notes at a fan gathering. The gesture earned warm reactions."],
+                    ["You performed an improvised scene in a public plaza. A video of it spread across fan pages.","You served coffee in character at a neighborhood café. The surprise drew enthusiastic local coverage."],
+                    ["You staged a surprise charity performance. Clips went viral and viewers praised your generosity.","You led a flash mob celebrating the production. The footage became a sensation online."]
+                ] : [
+                    ["You wore an extravagant costume to a press appearance. A few reporters mocked the outfit.","You made a confusing promotional joke at a fan event. The audience barely laughed."],
+                    ["You staged a fake feud with a co-star for the cameras. Fans called the stunt manipulative.","You interrupted a press interview with a bizarre dance routine. The clip drew widespread ridicule."],
+                    ["You announced a fake premiere date as a prank. Angry fans and critics demanded an apology.","You staged a lavish red-carpet entrance and ignored the waiting fans. The footage triggered a major backlash."]
+                ]
+                let body = pickS(stories[level]) + " The stunt promoted " + title + "."
+                let tone = good ? "yes" : "no"
+                pop = clamp(pop + (good ? 1 : -1) * max(1,(intensity * (good ? 12 : 10) + 50) / 100))
+                return R(body,modal:Modal(kicker:"Acting",title:"Publicity stunt",body:body,tone:tone,meters:[ModalMeter(label:good ? "Positive publicity" : "Negative publicity",value:intensity,tone:tone)],icon:"star"))
             }
             if op == "practicePrompt" || op == "developPrompt" {
                 let practice = op == "practicePrompt"
