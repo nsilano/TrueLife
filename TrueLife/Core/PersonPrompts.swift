@@ -17,16 +17,16 @@ extension Game {
         ("Tablet computer", 500, 12, 23, "was thrilled"),
         ("Weekend getaway voucher", 400, 10, 22, "was overjoyed"),
         ("Tiny desktop cactus", 12, 1, 5, "thought it was cute"),
-        ("Novelty potato trophy", 9, -3, 4, "was a little confused"),
-        ("Rubber chicken", 8, -4, 4, "didn't know what to say"),
-        ("Single loose shoelace", 2, -8, -3, "looked insulted"),
-        ("Empty biscuit tin", 4, -10, -4, "was disappointed"),
-        ("Used toothbrush", 3, -15, -7, "was disgusted"),
+        ("Novelty potato trophy", 9, -10, -4, "was a little confused"),
+        ("Rubber chicken", 8, -12, -5, "didn't know what to say"),
+        ("Single loose shoelace", 2, -18, -8, "looked insulted"),
+        ("Empty biscuit tin", 4, -30, -15, "was disappointed"),
+        ("Used toothbrush", 3, -50, -30, "was disgusted"),
         ("Handmade card", 0, 4, 9, "was touched"),
         ("Paper flower", 0, 3, 8, "smiled"),
         ("Friendship bracelet", 0, 5, 10, "loved it"),
         ("Hand-drawn portrait", 0, 3, 9, "was touched"),
-        ("Glitter-covered rock", 0, -3, 5, "was puzzled"),
+        ("Glitter-covered rock", 0, -7, -3, "was puzzled"),
         ("TrueLife Keepsake", 5, 100, 100, "absolutely adored it")
     ]
     static let rareGift = 20
@@ -38,7 +38,7 @@ extension Game {
             for _ in 0..<n where !left.isEmpty { ids.append(left.remove(at: ri(0, left.count - 1))) }
         }
         if c.age < 13 {
-            take([15,16,17,18,19], 3); take([0,1,2,3,4,9,10,11,12,13,14], 2)
+            take([15,16,17,18], 2); ids.append(19); take([0,1,2,3,4,9,10,11,12,13,14], 2)
         } else {
             take(Array(0...8), 2); take([9,10,11], 1); take([12,13,14], 1)
             take(Array(0...14).filter { !ids.contains($0) }, 1)
@@ -92,7 +92,7 @@ extension Game {
                 if p.rel == "teacher" { c.ed.grades = clamp(c.ed.grades + ri(0,2)) }
             } else if d < 0 { add("mood",-1) }
             let t = "You gave \(p.first) \(g.0). \(p.first) \(g.4)."
-            return okResult(t, d > 0 ? "Gift well received" : d < 0 ? "Bad gift" : "A strange gift", tone: d < 0 ? "no" : d > 0 ? "yes" : "", meters: [.init(label: "Relationship", value: person(id)?.close ?? 0)])
+            return okResult(t, d > 0 ? "Gift well received" : d < 0 ? "Bad gift" : "A strange gift", tone: d < 0 ? "no" : d > 0 ? "yes" : "", meters: [.init(label: "Relationship", value: person(id)?.close ?? 0, delta: (person(id)?.close ?? 0) - p.close)])
         }
     }
 

@@ -1167,6 +1167,7 @@ final class CoreTests: XCTestCase {
         let rolls = (0..<500).map { _ in g.giftOptions() }
         XCTAssertTrue(rolls.allSatisfy { $0.count == 5 && Set($0).count == 5 })
         XCTAssertGreaterThan(Set(rolls).count, 100)
+        XCTAssertTrue(rolls.allSatisfy { $0.contains { Game.gifts[$0].3 < 0 } })
         var form = try XCTUnwrap(g.interact("gift", id).ask)
         XCTAssertEqual(form.options.count, 5)
         XCTAssertEqual(g.c.money, 1000)
@@ -1175,8 +1176,15 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(g.personDo(form, "go", 0).ok)
         XCTAssertGreaterThan(g.person(id)!.close, 40)
         let bond = g.person(id)!.close
-        XCTAssertTrue(g.personDo(form, "go", 1).ok)
+        let bad = g.personDo(form, "go", 1)
+        XCTAssertTrue(bad.ok)
         XCTAssertLessThan(g.person(id)!.close, bond)
+        XCTAssertEqual(bad.modal?.meters.first?.delta, g.person(id)!.close - bond)
+        form.ctx["gifts"] = "0,12,20,14"
+        g.closer(id, -100); g.closer(id, 2)
+        let floor = g.personDo(form, "go", 3)
+        XCTAssertEqual(floor.modal?.meters.first?.delta, -2)
+        XCTAssertEqual(g.person(id)!.close, 0)
         let balance = g.c.money
         XCTAssertTrue(g.personDo(form, "go", 2).ok)
         XCTAssertEqual(g.person(id)!.close, 100)

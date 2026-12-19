@@ -111,6 +111,7 @@ struct StatBarRow: View {
     var label: String
     var value: Int
     var color: Color? = nil
+    var delta: Int? = nil
     var body: some View {
         HStack {
             Text(label).font(Theme.font(14, .semibold)).foregroundStyle(Theme.text).lineLimit(1).minimumScaleFactor(0.8).frame(width: label.count > 8 ? 100 : 72, alignment: .leading)
@@ -121,6 +122,7 @@ struct StatBarRow: View {
                 }
             }.frame(height: 10)
             Text("\(value)").font(Theme.font(14, .bold)).foregroundStyle(Theme.text).frame(width: 34, alignment: .trailing)
+            if let delta { Text(Fmt.signed(delta)).font(Theme.font(12, .bold)).foregroundStyle(delta == 0 ? Theme.muted : delta > 0 ? Theme.green : Theme.coral).frame(width: 34, alignment: .trailing) }
         }
     }
 }
@@ -260,6 +262,8 @@ struct Dropdown: View {
 struct PopupMeters: View {
     var items: [(String, Int)]
     var tones: [String: String] = [:]
+    var deltas: [String: Int] = [:]
+    var inverted: Set<String> = []
     var body: some View {
         let w = CGFloat(min(150, Int((Double(items.map { $0.0.count }.max() ?? 6)) * 7.4 + 4)))
         VStack(spacing: 5) {
@@ -269,9 +273,10 @@ struct PopupMeters: View {
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
                             Rectangle().fill(Color(hex: 0x26292B))
-                            Rectangle().fill(tones[m.0] == "yes" ? Theme.green : tones[m.0] == "no" ? Theme.coral : Theme.barColor(m.0 == "Craziness" ? 100 - m.1 : m.1)).frame(width: max(6, geo.size.width * CGFloat(m.1) / 100))
+                            Rectangle().fill(tones[m.0] == "yes" ? Theme.green : tones[m.0] == "no" ? Theme.coral : Theme.barColor(m.0 == "Craziness" ? 100 - m.1 : m.1)).frame(width: max(0, geo.size.width * CGFloat(m.1) / 100))
                         }
                     }.frame(height: 14)
+                    if let d = deltas[m.0] { Text(Fmt.signed(d)).font(Theme.font(12, .bold)).foregroundStyle(d == 0 ? Theme.muted : (d > 0) != inverted.contains(m.0) ? Theme.green : Theme.coral).frame(width: 34, alignment: .trailing) }
                 }
             }
         }.padding(.horizontal, 18)

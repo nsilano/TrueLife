@@ -264,7 +264,7 @@ struct ResultPopup: View {
                 }
                 if m.money != 0 { Text(Fmt.signedMoney(m.money)).font(Theme.font(20, .bold)).foregroundStyle(m.money > 0 ? Theme.green : Theme.coral) }
                 if !m.rows.isEmpty { PopupRows(rows: m.rows) }
-                PopupMeters(items: m.meters.map { ($0.label, $0.value) }, tones: Dictionary(m.meters.compactMap { meter in meter.tone.map { (meter.label, $0) } }, uniquingKeysWith: { first, _ in first }))
+                PopupMeters(items: m.meters.map { ($0.label, $0.value) }, tones: Dictionary(m.meters.compactMap { meter in meter.tone.map { (meter.label, $0) } }, uniquingKeysWith: { first, _ in first }), deltas: Dictionary(m.meters.compactMap { meter in meter.delta.map { (meter.label, $0) } }, uniquingKeysWith: { first, _ in first }), inverted: Set(m.meters.filter { $0.inverted }.map { $0.label }))
                 BlueButton(text: "OK") { store.modal = nil }.padding(.horizontal, 28)
             }
         }

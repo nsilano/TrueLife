@@ -110,12 +110,12 @@ struct StatsPanel: View {
     var body: some View {
         let c = store.c
         VStack(spacing: 6) {
-            StatBarRow(label: "Health", value: c.st.health)
-            StatBarRow(label: "Mood", value: c.st.mood)
-            StatBarRow(label: "Smarts", value: c.st.smarts)
-            StatBarRow(label: "Charm", value: c.st.charm)
-            StatBarRow(label: "Fitness", value: c.fit)
-            if store.game.fame > 0 { StatBarRow(label: "Fame", value: store.game.fame, color: Theme.yellow) }
+            StatBarRow(label: "Health", value: c.st.health, delta: store.statDelta["Health"])
+            StatBarRow(label: "Mood", value: c.st.mood, delta: store.statDelta["Mood"])
+            StatBarRow(label: "Smarts", value: c.st.smarts, delta: store.statDelta["Smarts"])
+            StatBarRow(label: "Charm", value: c.st.charm, delta: store.statDelta["Charm"])
+            StatBarRow(label: "Fitness", value: c.fit, delta: store.statDelta["Fitness"])
+            if store.game.fame > 0 { StatBarRow(label: "Fame", value: store.game.fame, color: Theme.yellow, delta: store.statDelta["Fame"]) }
         }.padding(.horizontal, 16).padding(.vertical, 10).background(Theme.statsBackground)
     }
 }

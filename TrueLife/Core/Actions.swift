@@ -8,37 +8,90 @@ extension Game {
     }
     func NO(_ m: String) -> Result { .no(m) }
 
-    func outcomeModal(_ r: Result, _ before: Character, _ kicker: String?) -> Modal {
+    public func statChanges(_ before: Character, oldFame: Int? = nil) -> [ModalBar] {
         let a = c; var L: [ModalBar] = []
-        for k in ["health", "mood", "smarts", "charm"] {
-            let d = a.st[k] - before.st[k]; if d != 0 { L.append(ModalBar(label: Fmt.cap(k), value: a.st[k], delta: d)) }
+        func add(_ label: String, _ x: Int?, _ y: Int?, _ inv: Bool = false) {
+            guard let x, let y, x != y else { return }
+            L.append(ModalBar(label: label, value: y, delta: y - x, inverted: inv))
         }
-        if a.fit != before.fit { L.append(ModalBar(label: "Fitness", value: a.fit, delta: a.fit - before.fit)) }
-        if a.stress != before.stress { L.append(ModalBar(label: "Stress", value: a.stress, delta: a.stress - before.stress, inverted: true)) }
-        L = L.enumerated().sorted { (x, y) in
+        for k in ["health", "mood", "smarts", "charm"] { add(Fmt.cap(k), before.st[k], a.st[k]) }
+        add("Fitness", before.fit, a.fit); add("Stress", before.stress, a.stress, true)
+        add("Karma", before.karma, a.karma); add("Fame", oldFame, fame)
+        add("Grades", before.ed.grades, a.ed.grades)
+        if before.job?.id == a.job?.id { add("Job performance", before.job?.perf, a.job?.perf) }
+        for k in a.skills.keys.sorted() { add(Fmt.cap(k) + " skill", before.skills[k] ?? 0, a.skills[k]) }
+        for k in Addictions.keys { add(Fmt.cap(k) + " addiction", before.addict[k], a.addict[k], true) }
+        for k in (a.traits ?? [:]).keys.sorted() { add(Fmt.cap(k), before.traits?[k] ?? 50, a.traits?[k], k == "temper") }
+        add("Acting skill", before.actor?.skill ?? 0, a.actor?.skill ?? 0)
+        add("Fighting skill", before.fight.skill, a.fight.skill)
+        if let x = before.actor?.show, let y = a.actor?.show, x.title == y.title { add("Performance", x.perf, y.perf); add("Popularity", x.pop, y.pop) }
+        if let x = before.actor?.film, let y = a.actor?.film, x.title == y.title { add("Performance", x.perf, y.perf); add("Popularity", x.pop, y.pop) }
+        add("Behavior", before.prison?.behave, a.prison?.behave); add("Respect", before.prison?.respect, a.prison?.respect)
+        func people(_ c: Character) -> [Person] {
+            var p = c.people; p += c.job?.team ?? []; p += c.ed.mates ?? []; p += c.ed.staff ?? []; p += c.props.compactMap { $0.tn?.p }; return p
+        }
+        let prev = Dictionary(people(before).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var seen = Set<String>(), bonds: [(Person, Person)] = []
+        for p in people(a) where seen.insert(p.id).inserted {
+            if let q = prev[p.id] {
+                if q.close != p.close { bonds.append((p, q)) }
+                if p.rel == "pet" { add("Pet health", q.hl, p.hl); add("Pet happiness", q.hp, p.hp); add("Pet smarts", q.sm, p.sm); add("Pet craziness", q.cz, p.cz, true) }
+            }
+        }
+        for (p, q) in bonds { add(bonds.count == 1 ? "Relationship" : p.first + " bond", q.close, p.close) }
+        if before.home.addr == a.home.addr && before.home.type == a.home.type { add("Home condition", before.home.cond, a.home.cond) }
+        if before.car?.id == a.car?.id && before.car?.name == a.car?.name { add("Car condition", before.car?.cond, a.car?.cond) }
+        for p in a.props {
+            if let addr = p.addr, let q = before.props.first(where: { $0.addr == addr }) {
+                add("Property condition", q.cond, p.cond); add("Tenant satisfaction", q.tn?.sat, p.tn?.sat)
+            }
+        }
+        for p in a.prison?.inmates ?? [] {
+            if let q = before.prison?.inmates?.first(where: { $0.id == p.id }) { add(p.nick + " bond", q.close, p.close) }
+        }
+        return L.enumerated().sorted { x, y in
             let dx = abs(x.element.delta), dy = abs(y.element.delta); return dx != dy ? dx > dy : x.offset < y.offset
         }.map { $0.element }
+    }
+
+    func attachStatChanges(_ modal: inout Modal, _ changes: [ModalBar]) {
+        var left = changes
+        for i in modal.meters.indices {
+            let m = modal.meters[i]
+            if let j = left.firstIndex(where: { $0.value == m.value && ($0.label == m.label || (m.label == "Their Appreciation" && $0.label == "Relationship")) }) {
+                let b = left.remove(at: j)
+                if m.delta == nil { modal.meters[i].delta = b.delta; modal.meters[i].inverted = b.inverted }
+            }
+        }
+        let used = Set(modal.bars.map { $0.label })
+        modal.bars = Array((modal.bars + left.filter { !used.contains($0.label) }).prefix(5))
+    }
+
+    func outcomeModal(_ r: Result, _ before: Character, _ kicker: String?, changes: [ModalBar]? = nil) -> Modal {
+        let a = c, L = changes ?? statChanges(before)
         let score = L.reduce(0) { $0 + ($1.inverted ? -$1.delta : $1.delta) }
         let m = a.money - before.money
         let tone = score > 1 ? "yes" : score < -1 ? "no" : ""
+        let base = L.filter { ["Health","Mood","Smarts","Charm","Fitness","Stress"].contains($0.label) }.reduce(0) { $0 + ($1.inverted ? -$1.delta : $1.delta) }
         let pos = ["Pure gains", "Nice work!", "That felt good", "Time well spent", "Feeling great"], neg = ["Ouch", "That stung", "Not your day", "Rough one"]
-        return Modal(kicker: kicker, title: tone == "yes" ? pickS(pos) : tone == "no" ? pickS(neg) : (kicker ?? "Done"), body: r.m, tone: tone, bars: Array(L.prefix(3)), money: m)
+        return Modal(kicker: kicker, title: base > 1 ? pickS(pos) : base < -1 ? pickS(neg) : tone == "yes" ? "Progress" : tone == "no" ? "Setback" : (kicker ?? "Done"), body: r.m, tone: tone, bars: Array(L.prefix(5)), money: m)
     }
 
     /// Runs one player action (energy is gone; yearly soft limits live in `yrLimit`): logs the result and builds its popup.
     public func act(_ energy: Int, _ fn: () -> Result) -> Result {
         if !c.alive { return NO("You're no longer with us.") }
         if s.pending != nil { return NO("Decide on the event first.") }
-        let before = c
+        let before = c, oldFame = fame
         var r = fn()
         if r.ok {
             write(r.m, diff(before, c)); s.peak = max(s.peak, c.money)
+            let changes = statChanges(before, oldFame: oldFame)
             if r.modal == nil && !quiet {
-                var m = outcomeModal(r, before, kick)
+                var m = outcomeModal(r, before, kick, changes: changes)
                 if let t = r.title { m.title = t }
                 if let t = r.tone { m.tone = t }
                 r.modal = m
-            }
+            } else if var m = r.modal { attachStatChanges(&m, changes); r.modal = m }
         }
         return r
     }

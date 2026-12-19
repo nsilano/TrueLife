@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (not merged; `main` is outdated) · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Shared action results now show actual signed stat changes across relationships, career/acting and school performance, hobbies, health, fame, pets, prison and tracked asset condition. Main status bars also display the latest action or age-up delta. Gift pickers always include a guaranteed bad gift; a used toothbrush can cost 30–50 bond points.
 - All human relationship Gift actions now open the same five-option randomized picker, including work, school, tenants and industry contacts. TrueLife Keepsake is a rare 3% roll, costs $5 US base, and maxes the bond. Children under 13 can choose free handmade gifts; pets and separate asset transfers are unchanged.
 - Filmography now lists completed movies and individual TV seasons by title/role and performance, with separate detail pages for earnings, commissions, production metrics, simulated audience scores, TV viewership and film box office. Web engine tested; Swift parity implemented but uncompiled.
 - Active film and TV jobs now have an interactive production hub: separate popularity and performance, persistent cast/crew contacts, rehearsals, character development, practice and publicity. Real relationships and hidden professional reputation affect release/season results and future casting; the reputation bar is removed from both actor menus. Publicity stunts now show randomized descriptions and a single reaction-intensity meter, colored by outcome. Web engine tested; Swift port not yet compiled.
@@ -36,7 +37,8 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
 ### Build and test status (updated 2026-12-19)
-- **Latest feature:** Shared randomized gift selection (web and Swift). Web build and person, work and actor engine tests pass; Playwright and Swift unavailable here. See newest changelog entry.
+- **Latest feature:** Shared signed stat deltas and stronger negative gifts (web and Swift). Web person, actor engine and work regression passed (work vehicle checks were flaky on earlier runs); Playwright Chromium and Swift executable unavailable. See newest changelog entry.
+- **Previous feature:** Shared randomized gift selection (web and Swift). Web build and person, work and actor engine tests pass; Playwright and Swift unavailable here. See newest changelog entry.
 - **Previous feature:** DEV → Acting → Max acting skill (100%) sets only persistent acting skill; web build and engine regression tests pass. Also includes randomized actor publicity outcomes and color-coded intensity meters on web and Swift. Web build succeeds (2139 KB, 336 events); built-engine actor tests pass, including 120 seeded publicity trials and previous reputation, viewership, release and contract checks. 375×667 Playwright launch blocked by missing Chromium; Swift executable absent. Prior UI tests remain historical.
 - The following older baseline is retained for regression history (2026-12-18, commit `1ccfe64`).
 - **Web build:** `python3 web/build.py` succeeds: `dist/index.html` is 2092 KB, with 336 events.
@@ -73,6 +75,19 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (Signed stat changes and negative gifts) – 2026-12-19, ChatGPT
+**What the owner asked for:** Display the actual positive or negative change beside intensity/stat bars throughout the game and ensure gag gifts genuinely damage the relationship.
+
+**What changed:** Common actions compare pre/post stored stats and show signed changes in green/red, with actual clamped differences (e.g. a bond falling from 2 to 0 shows −2, not the attempted −50). Generic popups show up to five largest changes to fit mobile; existing custom meters receive their matching signed delta and additional changed stats appear below, without duplicating the relationship meter. Main health/mood/smarts/charm/fitness/fame bars show the latest action or birthday changes until the next action. One-off ratings (agreement, publicity intensity, casting fit, etc.) remain ratings rather than falsely showing change; publicity shows the actual popularity delta separately. Covered stats include relationships across family, school, work, tenants and cast, acting skill/performance/popularity, grades, job performance, hobbies, karma, stress, addictions, traits, prison respect/behavior, pets and tracked property/car condition. No save migration required.
+
+**Gift tuning:** Adult and child dropdowns always contain at least one guaranteed negative gift. Novelty potato trophy −4 to −10, rubber chicken −5 to −12, loose shoelace −8 to −18, empty tin −15 to −30, used toothbrush −30 to −50, glitter rock −3 to −7. Good/rare gifts unchanged. Children retain three free choices including the glitter rock.
+
+**Implementation:** web/src/actions.js statChanges/attachStatChanges in shared act wrapper, ui.js rbars/modalBars/statRow and age/choice/out handlers, shell CSS; Swift Core/Actions.swift statChanges/attachStatChanges, ModalMeter delta, PopupMeters/StatBarRow, GameStore main deltas, PersonPrompts gift parity. Fixed previous Playwright gift dropdown selector (custom dropdown, not native select).
+
+**Tests:** Web build (2144 KB, 336 events); person.js passes clamped signed delta, all six gag gifts, guaranteed bad option for both age groups, skill/karma changes, and all relationship routes. actor_engine.js passes; work.js passed including 60-life fuzz after earlier flaky vehicle loan failures. Playwright actor/actingparents/fame_trickle/actor_market launches blocked by missing Chromium. Swift unit test added, Swift toolchain unavailable. git diff --check clean.
+
+**Follow-up:** Verify exact signed label styling and popup fit on 375×667/iPhone, especially actions with many changed stats; run Swift tests and Playwright when available. The five-bar summary intentionally omits smaller secondary changes when many stats change at once. Historical filmography, one-off ratings and unchanged values are not treated as deltas.
 
 ### Changed (Randomized relationship gifts across the game) – 2026-12-19, ChatGPT
 **What the owner asked for:** Replace fixed gift actions with a small dropdown of random good, silly and bad gifts everywhere, including acting contacts. Add a rare inexpensive relationship-maxing gift.

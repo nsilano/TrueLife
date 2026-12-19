@@ -4,14 +4,32 @@ const R=(m,ok=true,modal,extra)=>Object.assign({m,ok,modal},extra||{});
 const TIRED="You're too tired. Age up to recharge your energy.";
 let KICK=null,QUIET=false;
 const POS=["Pure gains","Nice work!","That felt good","Time well spent","Feeling great"],NEG=["Ouch","That stung","Not your day","Rough one"];
-function outcomeModal(r,before,kick){const a=C(),L=[];
- for(const k of["health","mood","smarts","charm"]){const d=a.st[k]-before.st[k];if(d)L.push({l:cap(k),v:a.st[k],d})}
- if(a.fit!==before.fit)L.push({l:"Fitness",v:a.fit,d:a.fit-before.fit});
- if(a.stress!==before.stress)L.push({l:"Stress",v:a.stress,d:a.stress-before.stress,inv:true});
- L.sort((x,y)=>Math.abs(y.d)-Math.abs(x.d));
+// Compare actual stored values, not the requested change (stats clamp at 0/100).
+function statChanges(before,a,oldFame){const L=[],add=(l,x,y,inv=false)=>{if(Number.isFinite(x)&&Number.isFinite(y)&&Math.round(x)!==Math.round(y))L.push({l,v:Math.round(y),d:Math.round(y)-Math.round(x),inv})};
+ for(const k of ["health","mood","smarts","charm"])add(cap(k),before.st[k],a.st[k]);
+ add("Fitness",before.fit,a.fit);add("Stress",before.stress,a.stress,true);add("Karma",before.karma,a.karma);add("Fame",oldFame,fame());
+ add("Grades",before.ed.grades,a.ed.grades);if(before.job?.id===a.job?.id)add("Job performance",before.job?.perf,a.job?.perf);
+ for(const k of Object.keys(a.skills||{}))add(cap(k)+" skill",before.skills?.[k]||0,a.skills[k]);
+ for(const k of Object.keys(a.addict||{}))add(cap(k)+" addiction",before.addict?.[k],a.addict[k],true);
+ for(const k of Object.keys(a.traits||{}))add(cap(k),before.traits?.[k]??50,a.traits[k],k==="temper");
+ add("Acting skill",before.actor?.skill||0,a.actor?.skill||0);add("Fighting skill",before.fight?.skill,a.fight?.skill);
+ for(const k of ["show","film"]){const x=before.actor?.[k],y=a.actor?.[k];if(x&&y&&x.title===y.title){add("Performance",x.perf,y.perf);add("Popularity",x.pop,y.pop)}}
+ add("Behavior",before.prison?.behave,a.prison?.behave);add("Respect",before.prison?.respect,a.prison?.respect);
+ const people=c=>[...c.people,...(c.job?.team||[]),...(c.ed.mates||[]),...(c.ed.staff||[]),...(c.props||[]).map(p=>p.tn).filter(Boolean),...(c.prison?.inmates||[])];
+ const prev=new Map(people(before).map(p=>[p.id,p])),seen=new Set(),bonds=[];
+ for(const p of people(a)){if(seen.has(p.id))continue;seen.add(p.id);const q=prev.get(p.id);if(!q)continue;if(q.close!==p.close)bonds.push([p,q]);add("Tenant satisfaction",q.sat,p.sat);if(p.rel==="pet"){for(const [k,l] of [["hl","Pet health"],["hp","Pet happiness"],["sm","Pet smarts"],["cz","Pet craziness"]])add(l,q[k],p[k],k==="cz")}}
+ for(const [p,q] of bonds)add(bonds.length===1?"Relationship":(p.first||p.nick)+" bond",q.close,p.close);
+ if(before.home?.addr===a.home?.addr&&before.home?.type===a.home?.type)add("Home condition",before.home?.cond,a.home?.cond);
+ if(before.car?.id===a.car?.id&&before.car?.name===a.car?.name)add("Car condition",before.car?.cond,a.car?.cond);
+ for(const p of a.props||[]){const q=(before.props||[]).find(x=>x.addr&&x.addr===p.addr);if(q)add("Property condition",q.cond,p.cond)}
+ return L.sort((x,y)=>Math.abs(y.d)-Math.abs(x.d))}
+function attachStatChanges(m,L){if(!m)return;const left=L.slice();
+ for(const meter of m.meters||[]){if(meter[3]!=null)continue;const i=left.findIndex(b=>b.v===meter[1]&&(b.l===meter[0]||meter[0]==="Their Appreciation"&&b.l==="Relationship"));if(i>=0){const b=left.splice(i,1)[0];meter[3]=b.d;meter[4]=b.inv}}
+ const used=new Set((m.bars||[]).map(b=>b.l));m.bars=[...(m.bars||[]),...left.filter(b=>!used.has(b.l)&&!(m.meters||[]).some(x=>x[3]!=null&&x[1]===b.v&&x[3]===b.d&&(x[0]===b.l||x[0]==="Their Appreciation"&&b.l==="Relationship")))].slice(0,5)}
+function outcomeModal(r,before,kick,L=statChanges(before,C())){const a=C();
  const score=L.reduce((s,x)=>s+(x.inv?-x.d:x.d),0),m=Math.round(a.money-before.money);
- const tone=score>1?"yes":score<-1?"no":"";
- return{kicker:kick||null,title:tone==="yes"?pick(POS):tone==="no"?pick(NEG):(kick||"Done"),body:r.m,tone,bars:L.slice(0,3),money:m||0}}
+ const tone=score>1?"yes":score<-1?"no":"",base=L.filter(b=>["Health","Mood","Smarts","Charm","Fitness","Stress"].includes(b.l)).reduce((s,b)=>s+(b.inv?-b.d:b.d),0);
+ return{kicker:kick||null,title:base>1?pick(POS):base<-1?pick(NEG):tone==="yes"?"Progress":tone==="no"?"Setback":(kick||"Done"),body:r.m,tone,bars:L.slice(0,5),money:m||0}}
 // Yearly soft limits ("you've done enough of that this year"): replaces the old energy system.
 function yrCount(key){const c=C();return((c.yr.uses=c.yr.uses||{})[key])||0}
 function yrBump(key){const c=C();c.yr.uses=c.yr.uses||{};c.yr.uses[key]=(c.yr.uses[key]||0)+1}
@@ -19,9 +37,10 @@ function yrLimit(key,max,what){if(yrCount(key)>=max)return R(max===1?`You've alr
 function act(energy,fn){const c=C();
  if(!c.alive)return R("You're no longer with us.",false);
  if(S.pending)return R("Decide on the event first.",false);
- const before=clone(c);const r=fn();
+ const before=clone(c),oldFame=fame();const r=fn();
  if(r.ok){write(r.m,diff(before,C()));S.peak=Math.max(S.peak,C().money);
-  if(!r.modal&&!QUIET){r.modal=outcomeModal(r,before,KICK);if(r.title)r.modal.title=r.title;if(r.tone!==undefined)r.modal.tone=r.tone}}
+  const L=statChanges(before,C(),oldFame);r.changes=L;
+  if(!r.modal&&!QUIET){r.modal=outcomeModal(r,before,KICK,L);if(r.title)r.modal.title=r.title;if(r.tone!==undefined)r.modal.tone=r.tone}else if(r.modal)attachStatChanges(r.modal,L)}
  return r}
 const glow=n=>{C().glow=Math.min(15,C().glow+n)};
 const calm=n=>{C().calm=Math.min(25,C().calm+n)};
@@ -593,11 +612,11 @@ const TOPICS=["whether pineapple belongs on pizza","the best way to load a dishw
 const COMPLIMENTS=["You told {n} that nobody tells a story quite like they do.","You told {n} they have the kindest laugh you know.","You told {n} you admire how they never give up.","You told {n} they make every room feel warmer.","You told {n} they are one of a kind.","You told {n} they always know exactly what to say."];
 // [name, base price, minimum bond change, maximum bond change, reaction]
 const GIFTS=[
- ["Scented candle",25,3,8,"liked it"],["Box of chocolates",30,5,10,"enjoyed it"],["Bouquet of tulips",40,5,12,"was delighted"],["Cozy blanket",45,5,12,"loved it"],["Leather wallet",60,4,11,"liked it"],["Fancy watch",250,9,18,"was impressed"],["Espresso machine",300,8,18,"was thrilled"],["Tablet computer",500,12,23,"was thrilled"],["Weekend getaway voucher",400,10,22,"was overjoyed"],["Tiny desktop cactus",12,1,5,"thought it was cute"],["Novelty potato trophy",9,-3,4,"was a little confused"],["Rubber chicken",8,-4,4,"didn't know what to say"],["Single loose shoelace",2,-8,-3,"looked insulted"],["Empty biscuit tin",4,-10,-4,"was disappointed"],["Used toothbrush",3,-15,-7,"was disgusted"],["Handmade card",0,4,9,"was touched"],["Paper flower",0,3,8,"smiled"],["Friendship bracelet",0,5,10,"loved it"],["Hand-drawn portrait",0,3,9,"was touched"],["Glitter-covered rock",0,-3,5,"was puzzled"],["TrueLife Keepsake",5,100,100,"absolutely adored it"]];
+ ["Scented candle",25,3,8,"liked it"],["Box of chocolates",30,5,10,"enjoyed it"],["Bouquet of tulips",40,5,12,"was delighted"],["Cozy blanket",45,5,12,"loved it"],["Leather wallet",60,4,11,"liked it"],["Fancy watch",250,9,18,"was impressed"],["Espresso machine",300,8,18,"was thrilled"],["Tablet computer",500,12,23,"was thrilled"],["Weekend getaway voucher",400,10,22,"was overjoyed"],["Tiny desktop cactus",12,1,5,"thought it was cute"],["Novelty potato trophy",9,-10,-4,"was a little confused"],["Rubber chicken",8,-12,-5,"didn't know what to say"],["Single loose shoelace",2,-18,-8,"looked insulted"],["Empty biscuit tin",4,-30,-15,"was disappointed"],["Used toothbrush",3,-50,-30,"was disgusted"],["Handmade card",0,4,9,"was touched"],["Paper flower",0,3,8,"smiled"],["Friendship bracelet",0,5,10,"loved it"],["Hand-drawn portrait",0,3,9,"was touched"],["Glitter-covered rock",0,-7,-3,"was puzzled"],["TrueLife Keepsake",5,100,100,"absolutely adored it"]];
 const RARE_GIFT=GIFTS.length-1;
-function giftOptions(){const kid=C().age<13,pool=kid?[[15,16,17,18,19],[0,1,2,3,4,9,10,11,12,13,14]]:[[0,1,2,3,4,5,6,7,8],[9,10,11],[12,13,14]];
+function giftOptions(){const kid=C().age<13,pool=kid?[[15,16,17,18],[0,1,2,3,4,9,10,11,12,13,14]]:[[0,1,2,3,4,5,6,7,8],[9,10,11],[12,13,14]];
  const ids=[];const take=(list,n)=>{const left=list.slice();while(n--&&left.length)ids.push(left.splice(ri(0,left.length-1),1)[0])};
- if(kid){take(pool[0],3);take(pool[1],2)}else{take(pool[0],2);take(pool[1],1);take(pool[2],1);take(GIFTS.slice(0,15).map((_,i)=>i).filter(i=>!ids.includes(i)),1)}
+ if(kid){take(pool[0],2);ids.push(19);take(pool[1],2)}else{take(pool[0],2);take(pool[1],1);take(pool[2],1);take(GIFTS.slice(0,15).map((_,i)=>i).filter(i=>!ids.includes(i)),1)}
  if(ch(.03))ids[4]=RARE_GIFT;
  return ids}
 function giftAllowed(p){if(!p?.alive||!C().alive||C().prison)return false;
@@ -610,10 +629,10 @@ function giftPrompt(id){const p=person(id);if(!giftAllowed(p))return R("You can'
 function giveSelectedGift(id,sel,ctx){const p=person(id),c=C();if(!giftAllowed(p))return R("You can't give them a gift right now.",false);
  const key="cast:gift:"+id;if(p.actorContact&&yrCount(key))return R("You've already given them a gift this year.",false);
  const i=ctx?.gifts?.[sel],g=GIFTS[i];if(!Number.isInteger(sel)||!g)return R("Pick a gift first.",false);const cost=px(g[1]);if(c.money<cost)return R(g[0]+" costs "+money(cost)+".",false);
- return act(0,()=>{c.money-=cost;if(p.actorContact)yrBump(key);const d=ri(g[2],g[3]);closer(id,d);if(d>0){add("mood",1);if(p.rel==="boss"&&c.job)c.job.perf=clamp(c.job.perf+3);if(p.rel==="teacher")c.ed.grades=clamp(c.ed.grades+ri(0,2));if(isTenant(p))p.sat=clamp(p.sat+ri(3,7))}
+ return act(0,()=>{c.money-=cost;if(p.actorContact)yrBump(key);const old=p.close,d=ri(g[2],g[3]);closer(id,d);if(d>0){add("mood",1);if(p.rel==="boss"&&c.job)c.job.perf=clamp(c.job.perf+3);if(p.rel==="teacher")c.ed.grades=clamp(c.ed.grades+ri(0,2));if(isTenant(p))p.sat=clamp(p.sat+ri(3,7))}
  else if(d<0){add("mood",-1);if(isTenant(p))p.sat=clamp(p.sat-3)}
  const t="You gave "+p.first+" "+g[0]+". "+p.first+" "+g[4]+".";
- return R(t,true,{title:d>0?"Gift well received":d<0?"Bad gift":"A strange gift",body:t,tone:d<0?"no":d>0?"yes":"",meters:[["Relationship",p.close]]})})}
+ return R(t,true,{title:d>0?"Gift well received":d<0?"Bad gift":"A strange gift",body:t,tone:d<0?"no":d>0?"yes":"",meters:[["Relationship",p.close,null,p.close-old]]})})}
 
 const DEAL_ITEMS=[["A tea cozy",20],["Hand-knit mittens",35],["A jar of homemade jam",15],["A used bicycle",120],["A vintage radio",90],["A painting you made",150],["A fancy pen set",60],["A garden gnome",25],["Your old guitar",200],["A set of encyclopedias",40]];
 const MOVIE_TITLES=[["The Last Lighthouse","Drama"],["Gnome Alone Tonight","Comedy"],["When Harry Met Ronda","Romantic Comedy"],["Midnight at the Marina","Thriller"],["Starfall Academy","Adventure"],["The Long Way Home","Drama"],["Pancake Panic","Comedy"],["Echoes in the Cellar","Horror"],["Orbit of Two","Romantic Comedy"],["The Great Kettle Heist","Comedy"]];

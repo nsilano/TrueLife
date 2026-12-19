@@ -10,6 +10,8 @@ final class GameStore {
     private(set) var rev = 0
     var modal: Modal? { didSet { if modal == nil && oldValue != nil && !modalQueue.isEmpty { modal = modalQueue.removeFirst() } } }
     var modalQueue: [Modal] = []
+    var statDelta: [String: Int] = [:]
+    private func trackStats(_ before: Character, _ fame: Int) { statDelta = Dictionary(game.statChanges(before, oldFame: fame).map { ($0.label, $0.delta) }, uniquingKeysWith: { first, _ in first }) }
     /// The Finances summary popup.
     var financesOpen = false
     var adoptOpen = false
@@ -82,7 +84,9 @@ final class GameStore {
 
     /// Runs one player action, shows its popup or a short notice.
     func run(_ f: () -> Result) {
+        let before = game.c, fame = game.fame
         let r = f()
+        if r.ok && r.ask == nil { trackStats(before, fame) }
         if let e = r.exam { exam = e; modal = nil; changed(); return }
         if let a = r.ask { buy = a; modal = nil; changed(); return }
         if let l = r.loan { loanDraft = l; modal = nil; changed(); return }
@@ -152,7 +156,8 @@ final class GameStore {
     func casinoDo(_ f: () -> Void) { withAnimation(.easeOut(duration: 0.2)) { f(); changed() } }
     func ageUp() {
         if game.s.pending == nil && game.c.alive, let d = try? JSONEncoder().encode(game.s) { pushUndo(d) }
-        game.notices = []; game.ageUp()
+        let before = game.c, fame = game.fame
+        game.notices = []; game.ageUp(); trackStats(before, fame)
         modalQueue = game.c.alive ? Array(game.notices.dropFirst()) : []
         modal = game.c.alive ? game.notices.first : nil; game.notices = []; changed()
     }
@@ -165,7 +170,7 @@ final class GameStore {
     /// Reverts everything since the last age-up (the minus button).
     func undo() {
         guard let d = undoStack.last, let st = try? JSONDecoder().decode(State.self, from: d) else { return }
-        game.s = st
+        game.s = st; statDelta = [:]
         game.s.rng = Mulberry(seed: UInt32.random(in: 1...UInt32.max)) // re-roll: the next year can go differently
         undoStack.removeLast(); saveUndo()
         modal = nil; buy = nil; exam = nil; loanDraft = nil; tripKind = nil; relocateOpen = false; emigrateOpen = false; proposeFor = nil; upgradeFor = nil; toast = nil
@@ -175,7 +180,8 @@ final class GameStore {
         let before = game.s.log.last?.e.count ?? 0, beforeAge = game.s.log.count
         let wasDrive = game.s.pending?.kind == "drive", wasJustice = ["arrest", "lawyer", "plea", "trial"].contains(game.s.pending?.kind ?? "")
         let wasGrad = game.s.pending?.kind == "grad", gradC = game.s.pending?.id == "gradc"
-        game.choose(i)
+        let old = game.c, fame = game.fame
+        game.choose(i); trackStats(old, fame)
         if wasGrad {
             modal = nil
             navRequest = (gradC ? [Route.programs, Route.sector("board")] : [Route.programs, Route.sector("board"), Route.military])[safe: i]
@@ -188,7 +194,7 @@ final class GameStore {
         // Show what happened as a result popup.
         if let y = game.s.log.last, game.s.log.count == beforeAge, y.e.count > before {
             let e = y.e[before...]
-            modal = Modal(kicker: nil, title: "Result", body: e.map { $0.text }.joined(separator: "\n\n"), tone: "", bars: [], money: 0)
+            modal = Modal(kicker: nil, title: "Result", body: e.map { $0.text }.joined(separator: "\n\n"), tone: "", bars: Array(game.statChanges(old, oldFame: fame).prefix(5)), money: 0)
             if let v = game.verdict {
                 modal?.kicker = game.verdictKicker ?? "Justice"; modal?.title = v.0; modal?.tone = v.1
                 modal?.rows = game.verdictRows ?? []; modal?.art = game.verdictArt
@@ -224,6 +230,7 @@ final class GameStore {
         if let pick = ok.randomElement() { choose(pick.id) }
     }
     func startLife() {
+        statDelta = [:]
         let f = form
         game.newLife(f.first.trimmingCharacters(in: .whitespaces), f.last.trimmingCharacters(in: .whitespaces), f.gender,
                      country: f.country, city: f.city, wealth: f.wealth.isEmpty ? nil : f.wealth)
@@ -232,12 +239,13 @@ final class GameStore {
     func randomizeForm() { let w = form.wealth, v = form.adultPreview; form = game.rollSetup(); form.wealth = w; form.adultPreview = v; rev += 1 }
     /// Death screen: continue the family as one of your children.
     func continueAs(_ id: String) {
+        statDelta = [:]
         let r = game.continueAs(id)
         if !r.ok { toast = r.m; rev += 1; return }
         clearUndo(); modal = nil; modalQueue = []; changed()
     }
     /// Death screen: start a random new life right away.
-    func quickLife() { game.newLife(nil, nil, nil); needsSetup = false; modal = nil; clearUndo(); changed() }
+    func quickLife() { statDelta = [:]; game.newLife(nil, nil, nil); needsSetup = false; modal = nil; clearUndo(); changed() }
     func startOver() { clearUndo(); form = game.rollSetup(); needsSetup = true; rev += 1 }
     func cancelSetup() { needsSetup = false; rev += 1 }
     func changed() {
