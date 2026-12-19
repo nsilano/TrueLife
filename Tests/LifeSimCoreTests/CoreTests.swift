@@ -1571,6 +1571,48 @@ extension CoreTests {
         XCTAssertEqual(g.castingBoard("film").first { $0.key == premium.key }?.rate,premium.rate)
         let cash = g.c.money
         XCTAssertTrue(g.actorAction("take|" + premium.key).ok)
+        XCTAssertEqual(g.c.money,cash)
+        XCTAssertNotNil(g.c.actor?.film)
+        g.c.age += 1; g.c.yr = YearFlags(); g.finishFilm()
         XCTAssertEqual(g.c.money-cash,premium.rate-(premium.rate*16+50)/100)
+        XCTAssertNil(g.c.actor?.film)
     }
+    func testFilmReleaseAndParticipation() throws {
+        let g = try makeGame()
+        g.newLife(nil,nil,nil,country:"United States"); g.s.pending = nil; g.c.age = 30
+        g.c.money = 100_000; g.c.actor = ActorCareer(); g.c.yr.uses = [:]
+        g.c.fameDev = 20; g.c.actor?.skill = 80; g.c.actor?.renown = 20
+        let novice = g.castingBoard("film").first { $0.tier == 1 }!
+        g.c.yr.uses?["offer" + novice.key] = 1
+        g.c.yr.uses?["rate" + novice.key] = novice.rate
+        XCTAssertNotNil(g.actorAction("shareMenu|" + novice.key).ask)
+        XCTAssertEqual(g.actorAction("share1|" + novice.key).title,"Offer withdrawn")
+        XCTAssertFalse(g.actorAction("take|" + novice.key).ok)
+        g.c.fameDev = 95; g.c.actor?.skill = 95; g.c.actor?.renown = 95; g.c.actor?.agent = 2
+        g.c.actor?.credits = (0..<8).map { _ in .init(title:"Credit",role:"Lead",age:29,net:100000) }
+        let star = g.castingBoard("film")[15]
+        g.s.rng = Mulberry(seed:910)
+        XCTAssertNotNil(g.actorAction("read|" + star.key).ask)
+        g.s.rng = Mulberry(seed:910)
+        XCTAssertNotNil(g.actorAction("share1|" + star.key).ask)
+        XCTAssertEqual(g.yrCount("filmShare" + star.key),2)
+        g.s.rng = Mulberry(seed:910)
+        XCTAssertNotNil(g.actorAction("negotiate|" + star.key).ask)
+        XCTAssertTrue(g.actorAction("fire").ok)
+        let cash = g.c.money
+        XCTAssertTrue(g.actorAction("take|" + star.key).ok)
+        XCTAssertEqual(g.c.money,cash)
+        XCTAssertEqual(g.c.actor?.film?.cut,16)
+        g.finishFilm(); XCTAssertEqual(g.c.money,cash)
+        g.s = try JSONDecoder().decode(State.self,from:JSONEncoder().encode(g.s))
+        g.c.age += 1; g.c.yr = YearFlags(); g.notices.removeAll(); g.finishFilm()
+        let credit = try XCTUnwrap(g.c.actor?.credits.first)
+        XCTAssertEqual(credit.sharePay,((credit.box ?? 0)+50)/100)
+        XCTAssertEqual(credit.net,(credit.rate ?? 0)+(credit.sharePay ?? 0)-(credit.fee ?? 0))
+        XCTAssertEqual(g.c.money,cash+credit.net)
+        XCTAssertNil(g.c.actor?.film)
+        XCTAssertEqual(g.notices.map { $0.title },["Film release","Your final compensation"])
+        g.finishFilm(); XCTAssertEqual(g.c.money,cash+credit.net)
+    }
+
 }

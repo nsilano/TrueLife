@@ -5,10 +5,10 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
   const p=await browser.newPage({viewport:{width:375,height:667}}),errors=[];
   p.on("pageerror",e=>errors.push(e.message));
   const path=(process.env.SHOT_DIR||"/tmp")+"/actor_market.html",h=fs.readFileSync(__dirname+"/../dist/index.html","utf8"),i=h.lastIndexOf("}");
-  fs.writeFileSync(path,h.slice(0,i)+";window.T={C,S:()=>S,castingBoard,castingOdds,actorAuditionLimit,actorRatePercent,actorAction};"+h.slice(i));
+  fs.writeFileSync(path,h.slice(0,i)+";window.T={C,S:()=>S,castingBoard,castingOdds,actorAuditionLimit,actorRatePercent,actorAction,finishFilm};"+h.slice(i));
   await p.goto("file://"+path);
   const result=await p.evaluate(()=>{
-   const {C,S,castingBoard,castingOdds,actorAuditionLimit,actorRatePercent,actorAction}=T,c=C();
+   const {C,S,castingBoard,castingOdds,actorAuditionLimit,actorRatePercent,actorAction,finishFilm}=T,c=C();
    c.age=30;c.alive=true;c.money=100000;c.yr.uses={};c.fameDev=0;
    const a=c.actor={skill:0,renown:0,credits:[],agent:null};
    const extras=castingBoard("extra");
@@ -31,7 +31,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
    out.offer=!!actorAction("read|"+premium.key).ask;out.quote=premium.rate;
    c.fameDev=0;a.skill=0;a.agent=null;
    out.locked=castingBoard("film").find(x=>x.key===premium.key)?.rate;
-   const before=c.money;out.signed=actorAction("take|"+premium.key).ok;out.earned=c.money-before;
+   const before=c.money;out.signed=actorAction("take|"+premium.key).ok;out.deferred=c.money===before; c.age++;finishFilm();out.earned=c.money-before;
    return out;
   });
   assert(result.extrasOK);assert.equal(result.zero,0);assert.equal(result.agentZero,0);
@@ -40,7 +40,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
   assert(result.starRate>result.fameRate);assert(result.star.book>=result.fameOdds.book);
   assert.equal(result.baseCalls,10);assert.equal(result.starCalls,16);assert(result.starLimit>result.baseLimit);
   assert(result.starAgent.callback>=result.star.callback);assert.equal(result.starAgent.book,result.star.book);assert(result.offer);assert.equal(result.locked,result.quote);
-  assert(result.signed);assert.equal(result.earned,result.quote-Math.round(result.quote*.16));
+  assert(result.signed);assert(result.deferred);assert.equal(result.earned,result.quote-Math.round(result.quote*.16));
   assert.deepEqual(errors,[]);console.log("PASS acting market: skills, fame, experience, representation, additional calls, saved quote and commission",JSON.stringify(result));
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

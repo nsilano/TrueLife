@@ -95,6 +95,7 @@ function wealthTier(){const n=netWorth();return n<0?"In debt":n<2000?"Broke":n<2
 function occupation(){const c=C();
  if(c.prison)return"Inmate";
  if(c.actor?.show)return c.actor.show.part+" in "+c.actor.show.title;
+ if(c.actor?.film)return c.actor.film.part+" in "+c.actor.film.title;
  if(!c.retired&&c.actor?.credits.some(x=>x.role!=="Extra"&&(x.age===c.age||!c.job&&x.age===c.age-1)))return c.actor.renown>=50?"Famous Actor":"Actor";
  if(c.job&&(!c.job.partTime||!inSchool()))return jobTitle(c.job);
  if(c.retired)return"Retired";
@@ -318,7 +319,7 @@ function mortality(a){if(a<1)return.002;if(a<50)return.0006;return.0012*Math.exp
 
 function ageUp(){const c=C();if(!c.alive||S.pending)return;
  c.age++;c.yr=newYear();S.log.push({age:c.age,e:[]});
- finishSeries();
+ finishFilm();finishSeries();
  if(c.prison)yPrison();else yFugitive();
  yPeople();
  if(!c.prison){ySchool();yWork()}

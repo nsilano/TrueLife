@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (not merged; `main` is outdated) · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Feature films now release and pay once on the next birthday; filmography retains box office, reception, popularity and compensation. Movie offers support fee negotiation and 1%, 3% or 5% worldwide box-office participation; only established superstars are eligible. Background work still pays immediately. Web verified, Swift port awaiting compilation.
 - Fame progression (web + Swift): actor ranks, skill/fame/credit/earnings-based quotes, follower growth from completed roles, Fame activities at 10%, gold main-screen meter at any positive fame (1%+). Five confirmed activities with yearly limits.
 - Actor agent searches now cost $750 (local price), can fail, and reveal one interested agent at a time with profile and reputation; TV age-up produces consecutive season results, net earnings and renewal/cancellation notices (web + Swift; Swift compilation pending).
 - Actor is the first playable Special Career at age 14. Acting classes from 8 with household-dependent parental approval or self-funding, production-tier skill and portfolio gates, separate callback/booking rolls (agent affects callback only), up to three paid background applications per year, progressive audition limits and premium listings, negotiated TV seasons, cast rehearsal, publicity, annual checks and audience renewals work on web and in the Swift engine. SwiftUI added, device check pending.
@@ -32,7 +33,7 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
 ### Build and test status (updated 2026-12-19)
-- **Latest feature:** web build succeeds (2126 KB, 336 events); browser-free built-engine test `web/test/actor_engine.js` passes. Updated 375×667 `actor.js` cannot run because Chromium's executable is absent; Swift compiler also absent this session, so new Swift changes are uncompiled. Previous actor/market/celebrity/crossover test passes remain historical, not verification of this update.
+- **Latest feature:** web build succeeds (2130 KB, 336 events); browser-free built-engine test `web/test/actor_engine.js` passes movie release, negotiations, locked commission, save/reload and exactly-once settlement as well as previous agent/TV coverage. Updated 375×667 `actor.js` and `actor_market.js` cannot run because Chromium is absent; Swift compiler also absent this session, so new Swift changes are uncompiled. Previous actor/market/celebrity/crossover test passes remain historical, not verification of this update.
 - The following older baseline is retained for regression history (2026-12-18, commit `1ccfe64`).
 - **Web build:** `python3 web/build.py` succeeds: `dist/index.html` is 2092 KB, with 336 events.
 - **Web tests:** 81 Playwright files in `web/test/`. One full run in a row gave 69 passing and 12 failing. On a rerun:
@@ -52,7 +53,7 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - See the build and test status above.
 
 ### Next steps (in priority order)
-1. Run updated Playwright actor test and Swift actor tests when their toolchains are available. Verify agent and three season notice layouts at 375×667 and on iPhone. Play-test fame and earnings balance over a full career (especially progression from background jobs to independent films and major studios); check actor/fame menus on iPhone in Xcode. Investigate the Swift tests listed above.
+1. Run updated Playwright actor test and Swift actor tests when their toolchains are available. Verify film release and payment, contract/share prompts, agent and three season notice layouts at 375×667 and on iPhone. Play-test fame and earnings balance over a full career (especially progression from background jobs to independent films and major studios); check actor/fame menus on iPhone in Xcode. Investigate the Swift tests listed above.
 2. Character portrait system, once the art exists.
 3. Riot snake mini-game, using the portraits.
 4. Replace the placeholder car names and social app names with original ones before release.
@@ -68,6 +69,15 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### 2026-12-19 — Delayed feature film releases and box-office contracts (ChatGPT)
+- Web first: `web/src/work.js`, `engine.js`, `screens2.js`; Swift mirrors in `Core/Acting.swift`, `Core/Aging.swift`, `Core/Game.swift`, `Views/WorkScreens.swift`.
+- Speaking film acceptance records pending `actor.film` (title, role/character, genre, studio, production budget, filming age, locked fee/agent cut, score/script/performance/fame, participation%). +10 acting skill for filming, no money, credit or fame until the following birthday. Actor page shows pending film; main occupation displays character and title. Main role slot stays closed until next year, but background work is unchanged.
+- Film contract: negotiate guaranteed fee once (50% chance of +15%), and separately request 1%, 3% or 5% of worldwide ticket sales on top of fee. Any actor with an offer may ask. Below 85 acting recognition, 85 overall fame, 80 skill, eight speaking credits, or supporting/lead role, the studio withdraws the offer with a humorous rejection. Eligible stars have odds capped at 95: 75 + (renown-85) + floor((skill-80)/2) - 12*(share%-1) + 5 for leads. A failed eligible demand preserves the base offer. Decisions persist in annual flags; no rerolls. Representation commission is locked when offer is secured and applies to gross including share.
+- On first age-up after filming, critical = clamp(floor((2*script+performance)/3)+random(-15,15)); popularity = clamp(floor((score+performance+critical+fame)/4)+random(-25,25)); worldwide gross = round(budget*max(5,20+4*popularity+random(-50,50))/100). Pay = guaranteed fee + rounded share of worldwide gross minus rounded agent commission. Clear pending film, insert completed credit, award recognition and followers, queue two separate notices: Film release (film/genre/role/studio/budget/box office, popularity, critical reception, performance), then Your final compensation (fee, share, gross, commission, net). No duplicate payout.
+- Filmography retains new metrics. Older completed credits remain unchanged; optional Swift Codable fields and absent JS fields remain compatible with existing saves. TV workflow untouched.
+- Tests: rebuilt web/dist/index.html; node web/test/actor_engine.js passes novice withdrawal, superstar contract, no repeated negotiation, agent firing, no early payout, save/reload, exact payout mathematics and no duplicate settlement. Updated actor.js and actor_market.js plus Swift CoreTests for deferred payment and participation. Browser and Swift toolchains unavailable in this session, so those tests are not verified. Next handoff: run Swift compilation and 375×667 popup checks; play-test threshold and box office balance.
+
 
 ### Changed (Agent scouting and yearly television notices) – 2026-12-19, ChatGPT
 **What the owner asked for:** Replace guaranteed agent hiring with a search that may return no interested agent, and present individual agents with reputation, age, tenure and clients. When aging up in a TV role, show three separate notices for season performance, earnings and renewal/cancellation.

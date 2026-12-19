@@ -331,6 +331,9 @@ struct CastingScreen: View {
                 if let s = a.show {
                     link("production","tv",s.title,"\(s.part) · Season \(s.season) · Performance \(s.perf)/100")
                 }
+                if let m = a.film {
+                    Note(m.title + " · Awaiting release\n" + m.genre + " · " + m.role + " · " + Fmt.money(m.rate) + (m.share > 0 ? " + \(m.share)% box office" : ""))
+                }
                 let agent = g.T("CASTING")["agent"][a.agent ?? -1]
                 let closed = g.nextExtra() == nil
                 Row(icon: "id", title: "Agent", sub: agent.isNull ? "Find a talent agent" : "\(agent[0].string) · \(agent[2].int)% commission") { choose("agent") }
@@ -370,6 +373,10 @@ struct CastingScreen: View {
                     let x = a.credits[i]
                     Note(x.title + (x.season.map { " · S\($0)" } ?? "") + "\nAge \(x.age) · \(x.role) · \(Fmt.money(x.net))")
                     if let perf = x.perf { PopupMeters(items:[("Performance",perf)]) }
+                    if let box = x.box {
+                        Note((x.genre ?? "Film") + " · Box office " + Fmt.money(box) + "\nFee " + Fmt.money(x.rate ?? 0) + " · Share " + Fmt.money(x.sharePay ?? 0) + " · Agent " + Fmt.money(x.fee ?? 0))
+                        PopupMeters(items:[("Popularity",x.pop ?? 0),("Critical reception",x.critical ?? 0)])
+                    }
                     if let impact = x.impact, let retention = x.retention {
                         Note((x.renewed == true ? "Renewed" : "Ended") + " · \(x.episodes ?? 0) × \(Fmt.money(x.rate ?? 0)) · Agent \(Fmt.money(x.fee ?? 0))")
                         PopupMeters(items:[("Impact",impact),("Retention",retention)])

@@ -1335,6 +1335,7 @@ function wealthTier(){const n=netWorth();return n<0?"In debt":n<2000?"Broke":n<2
 function occupation(){const c=C();
  if(c.prison)return"Inmate";
  if(c.actor?.show)return c.actor.show.part+" in "+c.actor.show.title;
+ if(c.actor?.film)return c.actor.film.part+" in "+c.actor.film.title;
  if(!c.retired&&c.actor?.credits.some(x=>x.role!=="Extra"&&(x.age===c.age||!c.job&&x.age===c.age-1)))return c.actor.renown>=50?"Famous Actor":"Actor";
  if(c.job&&(!c.job.partTime||!inSchool()))return jobTitle(c.job);
  if(c.retired)return"Retired";
@@ -1558,7 +1559,7 @@ function mortality(a){if(a<1)return.002;if(a<50)return.0006;return.0012*Math.exp
 
 function ageUp(){const c=C();if(!c.alive||S.pending)return;
  c.age++;c.yr=newYear();S.log.push({age:c.age,e:[]});
- finishSeries();
+ finishFilm();finishSeries();
  if(c.prison)yPrison();else yFugitive();
  yPeople();
  if(!c.prison){ySchool();yWork()}
@@ -4337,6 +4338,25 @@ function finishSeries(){
  if(!renewed){a.show=null;return}
  s.year=c.age;s.season++;s.pop=retention;s.perf=Math.floor(a.skill*.6);yrBump("screenRole")
 }
+// Feature films settle once, on the first birthday after filming.
+function filmShareOdds(a,r,pct){
+ if(a.renown<85||fame()<85||a.skill<80||speakingCredits(a)<8||r.tier<2)return 0;
+ return Math.min(95,75+a.renown-85+Math.floor((a.skill-80)/2)-(pct-1)*12+(r.tier===3?5:0))
+}
+function finishFilm(){
+ const c=C(),a=c.actor,m=a?.film;if(!m||m.year>=c.age)return;
+ const critical=clamp(Math.floor((m.script*2+m.perf)/3)+ri(-15,15));
+ const pop=clamp(Math.floor((m.score+m.perf+critical+m.fame)/4)+ri(-25,25));
+ const box=Math.round(m.budget*Math.max(5,20+4*pop+ri(-50,50))/100);
+ const share=Math.round(box*m.share/100),gross=m.rate+share,fee=Math.round(gross*m.cut/100),net=gross-fee;
+ a.film=null;c.money+=net;actorRecognition(a,m.role,pop,net);
+ a.credits.unshift({title:m.title,role:m.role,age:c.age,net,perf:m.perf,critical,pop,box,budget:m.budget,genre:m.genre,rate:m.rate,share:m.share,sharePay:share,fee});
+ write(m.title+" opened in cinemas with "+money(box)+" worldwide box office. You received "+money(net)+" after commission.");
+ NOTICES.push({kicker:"Cinema",title:"Film release",tone:"yes",icon:"film",body:m.title+" has completed its theatrical run.",
+ rows:[["Film",m.title+" · "+m.genre],["Role",m.part+" ("+m.role+")"],["Studio",m.studio],["Production budget",money(m.budget)],["Worldwide box office",money(box)]],meters:[["Popularity",pop],["Critical reception",critical],["Your performance",m.perf]]},
+ {kicker:"Film earnings",title:"Your final compensation",tone:"yes",icon:"film",body:m.title+" · The studio has settled your contract.",
+ rows:[["Guaranteed fee",money(m.rate)],["Box office share ("+m.share+"%)",money(share)],["Gross earnings",money(gross)],["Commission ("+m.cut+"%)",money(fee)],["Take-home pay",money(net)]]})
+}
 // Household wealth is the family's actual financial tier; individual wealth is a secondary signal.
 function actingParentOdds(){
  const c=C(),p=parents();if(!p.length||yrCount("actingParentNo"))return 0;
@@ -4408,7 +4428,7 @@ function actorAction(command){return act(0,()=>{
  const r=["film","tv","extra"].flatMap(castingBoard).find(x=>x.key===key);
  if(!r)return R("That casting call has expired.",false);
  const extra=!r.tier,tv=key.startsWith("tv"),slot=extra?"background":"screenRole";
- if(yrCount(slot)>=(extra?3:1)||yrCount("closed"+key))return R("This casting call is closed.",false);
+ if((!extra&&a.film)||yrCount(slot)>=(extra?3:1)||yrCount("closed"+key))return R("This casting call is closed.",false);
  const offer=yrCount("offer"+key),cut=offer?offer-1:agent?.[2]||0,gross=r.rate*r.episodes,fee=Math.round(gross*cut/100),net=gross-fee;
  const {reason,fit,callback,book}=castingOdds(a,r);
  if(!offer&&!["view","read"].includes(op))return R("No offer available.",false);
@@ -4429,6 +4449,19 @@ function actorAction(command){return act(0,()=>{
   const bid=yrCount("bid"+key),rate=bid===2?Math.round(r.rate*1.15):r.rate,total=rate*r.episodes;
   if(["view","read","negotiate"].includes(op))return ask("Contract offer",bid===2?"They agreed to a 15% raise.":bid?"The studio held its price.":"You got the part! Pay arrives at season end.",[["Show",r.title+" · Season "+r.season],["Role",r.part+" · "+r.role],["Per episode",money(rate)],["Episodes",r.episodes],["Agent",cut+"%"],["Season net",money(total-Math.round(total*cut/100))]],[["Accept","take|"+key],...bid?[]:[["Negotiate","negotiate|"+key]],["Pass","pass|"+key],["🎲 Surprise me","roll|"+key]],"Television");
   r.rate=rate}
+ if(!tv&&!extra&&ready){
+  const bidKey="bid"+key,shareKey="filmShare"+key;
+  if(op==="negotiate"&&!yrCount(bidKey))c.yr.uses[bidKey]=ch(.5)?2:1;
+  if(op==="shareMenu"&&!yrCount(shareKey))return ask("Box office participation","Ask for a percentage of worldwide ticket sales, on top of your fee. An unreasonable demand can cost you the role.",[],[["Request 1%","share1|"+key],["Request 3%","share3|"+key],["Request 5%","share5|"+key],["Back to contract","view|"+key]],"Movie");
+  if(/^share[135]$/.test(op)&&!yrCount(shareKey)){
+   const pct=Number(op.slice(5)),odds=filmShareOdds(a,r,pct);
+   if(!odds){yrBump("closed"+key);return done("Offer withdrawn","The producer laughed: ‘You want a slice of our box office? We haven't even put your name on the poster.’ They withdrew the offer.","no")}
+   c.yr.uses[shareKey]=ch(odds/100)?pct+1:1
+  }
+  const bid=yrCount(bidKey),decision=yrCount(shareKey),pct=Math.max(0,decision-1);
+  if(bid===2)r.rate=Math.round(r.rate*1.15);
+  if(["view","read","negotiate","shareMenu","share1","share3","share5"].includes(op))return ask("Film contract",decision===1?"They declined ticket-sale participation. The guaranteed fee still stands.":pct?"The studio agreed to "+pct+"% of worldwide ticket sales.":bid===2?"They agreed to a 15% raise.":bid?"The studio held its price.":"Film this year; the contract pays when the film is released next year.",[["Film",r.title+" · "+r.genre],["Role",r.part+" · "+r.role],["Guaranteed fee",money(r.rate)],["Box office share",pct+"%"],["Agent commission",cut+"%"]],[["Accept role","take|"+key],...bid?[]:[["Negotiate fee","negotiate|"+key]],...decision?[]:[["Ask for box office share","shareMenu|"+key]],["Pass","pass|"+key]],"Movie")
+ }
  if(op==="view"||op==="read"){
   const rows=[["Role",cap(r.job)+" ("+r.role+")"],[tv?"Series":"Film",r.title+" · "+r.genre],["Rating",r.rating],["Director",r.director],["Producer",r.studio+(extra?"":" · "+productionLabel(r))],["Budget",money(r.budget)],[tv?"Episodes":"Gross pay",tv?r.episodes+" × "+money(r.rate):money(gross)]];
   if(cut)rows.push(["Agent ("+cut+"%)",money(fee)]);rows.push(["You keep",money(net)]);
@@ -4441,7 +4474,11 @@ function actorAction(command){return act(0,()=>{
  if(tv){
   a.show={...r,year:c.age,cut,pop:r.score||45,perf:Math.floor(a.skill*.6),cast:[{name:"Ari West",role:"Lead",bond:40},{name:"Kim Grey",role:"Regular",bond:35},{name:r.director,role:"Director",bond:45}]};
   return done("Contract signed","You play "+r.part+" in "+r.title+". Practice from Actor before aging up. You'll earn "+money(r.rate)+" per episode for "+r.episodes+" episodes at season end.")}
- c.money+=net;a.skill=clamp(a.skill+(extra?3:10));actorRecognition(a,r.role,Math.floor((r.score+a.skill)/2),net);
+ if(!extra){
+  a.skill=clamp(a.skill+10);a.film={title:r.title,role:r.role,part:r.part,genre:r.genre,studio:r.studio,year:c.age,rate:r.rate,cut,score:r.score,script:r.script,perf:a.skill,fame:fame(),budget:r.budget,share:Math.max(0,yrCount("filmShare"+key)-1)};
+  return done("Filming complete","You finished filming "+r.title+". It opens next year, when your guaranteed fee and any box office share will be paid.")
+ }
+ c.money+=net;a.skill=clamp(a.skill+3);actorRecognition(a,r.role,Math.floor((r.score+a.skill)/2),net);
  a.credits.unshift({title:r.title,role:r.role,age:c.age,net,perf:a.skill});
  return done("That's a wrap!","You played "+r.job+" in "+r.title+(tv?" for "+r.episodes+" episodes":"")+"."+(fee?" Your agent earned "+money(fee)+".":"")+" You took home "+money(net)+".")
 })}
@@ -5700,8 +5737,8 @@ const SPEC_NAME={sp_actor:"Acting",sp_singer:"Music Career",sp_model:"Modeling",
 function specialScreen(){return{title:"Special Careers",html:sec("Available careers")+li({a:"go",x:"actor",nav:true,icon:"mask",title:"Actor",sub:"Build a career in movies and television"})}}
 function actorScreen(){
  const a=C().actor,agent=CASTING.agent[a?.agent];
- const s=a?.show;
- let html=card(null,il("Career",actorRank(a))+statRow("Recognition",a?.renown||0)+il("Completed credits",a?.credits.length||0)+il("Career earnings",money((a?.credits||[]).reduce((n,x)=>n+x.net,0))))+(s?li({a:"go",x:"production",nav:true,title:s.title,t2:"(TV)",icon:"tvScreen",sub:s.part+" · Season "+s.season+" · Performance",bar:s.perf})+sec("Activities"):"")+li({a:"casting",x:"agent",title:"Agent",icon:"id",sub:agent?agent[0]+" · "+agent[2]+"% commission":"Find a talent agent"})
+ const s=a?.show,m=a?.film;
+ let html=card(null,il("Career",actorRank(a))+statRow("Recognition",a?.renown||0)+il("Completed credits",a?.credits.length||0)+il("Career earnings",money((a?.credits||[]).reduce((n,x)=>n+x.net,0))))+(m?card("Awaiting release",il("Film",m.title)+il("Release age",m.year+1)+il("Guaranteed fee",money(m.rate))+il("Box office share",m.share+"%")):"")+(s?li({a:"go",x:"production",nav:true,title:s.title,t2:"(TV)",icon:"tvScreen",sub:s.part+" · Season "+s.season+" · Performance",bar:s.perf})+sec("Activities"):"")+li({a:"casting",x:"agent",title:"Agent",icon:"id",sub:agent?agent[0]+" · "+agent[2]+"% commission":"Find a talent agent"})
  +(s?"":li({a:"go",x:"audition",icon:"chat",title:"Audition",sub:yrCount("screenRole")?"Booked for this year":Math.max(0,actorAuditionLimit()-yrCount("reads"))+" auditions left this year"})
  +li({a:"casting",x:"extra",icon:"mask",title:"Extra",sub:nextExtra()?"Find paid background work · "+yrCount("background")+"/3 completed":"No more calls this year",off:!nextExtra()}));
  if(a&&(a.skill||a.credits.length))html+=sec("Your career")+li({a:"go",x:"credits",nav:true,icon:"film",title:"Filmography",sub:a.credits.length+" credits · Acting skill "+a.skill+"/100",bar:a.skill});
@@ -5716,7 +5753,7 @@ function productionScreen(){
  +row("press","Publicity Stunt","Try to attract new viewers","star",!!yrCount("promoTV"))
  +li({a:"go",x:"credits",nav:true,title:"Filmography",icon:"film",sub:"Review your performances"})
  +row("quit","Quit","Leave the production","exit")+sec("Cast & Crew")+s.cast.map((p,i)=>row("costar|"+i,p.name,p.role+" · Relationship","chat",false,p.bond)).join("")}}
-function creditsScreen(){const a=C().actor;return{title:"Filmography",html:card("Acting",il("Acting skill",a.skill+"/100")+il("Acting fame",a.renown+"/100")+il("Take-home pay",money(a.credits.reduce((s,x)=>s+x.net,0))))+a.credits.map(x=>card(x.title+(x.season?" · S"+x.season:""),il("Age "+x.age+" · "+x.role,money(x.net))+(x.perf!=null?statRow("Performance",x.perf):"")+(x.season?il(x.renewed?"Renewed":"Ended",x.episodes+" × "+money(x.rate))+il("Agent",money(x.fee))+statRow("Impact",x.impact)+statRow("Retention",x.retention)+(x.critical!=null?statRow("Critical reception",x.critical):""):""))).join("")}}
+function creditsScreen(){const a=C().actor;return{title:"Filmography",html:card("Acting",il("Acting skill",a.skill+"/100")+il("Acting fame",a.renown+"/100")+il("Take-home pay",money(a.credits.reduce((s,x)=>s+x.net,0))))+a.credits.map(x=>card(x.title+(x.season?" · S"+x.season:""),il("Age "+x.age+" · "+x.role,money(x.net))+(x.perf!=null?statRow("Performance",x.perf):"")+(x.box!=null?il("Genre",x.genre)+il("Worldwide box office",money(x.box))+il("Guaranteed fee",money(x.rate))+il("Box office share ("+x.share+"%)",money(x.sharePay))+il("Agent",money(x.fee))+statRow("Popularity",x.pop)+statRow("Critical reception",x.critical):"")+(x.season?il(x.renewed?"Renewed":"Ended",x.episodes+" × "+money(x.rate))+il("Agent",money(x.fee))+statRow("Impact",x.impact)+statRow("Retention",x.retention)+(x.critical!=null?statRow("Critical reception",x.critical):""):""))).join("")}}
 function castingScreen(kind){
  const tv=kind==="tv",booked=yrCount("screenRole");
  return{title:tv?"Television Roles":"Movie Roles",html:'<div class="casting-list">'+castingBoard(kind).map(r=>{

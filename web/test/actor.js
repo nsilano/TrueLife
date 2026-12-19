@@ -6,7 +6,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
  p.on("pageerror",e=>{errors.push(e.message);console.error(e.message)});p.setDefaultTimeout(3500);
  const path=(process.env.SHOT_DIR||"/tmp")+"/actor";
  const h=fs.readFileSync(__dirname+"/../dist/index.html","utf8"),i=h.lastIndexOf("}");
- fs.writeFileSync(path+".html",h.slice(0,i)+";window.T={C,ui,renderMain,castingBoard,actorAction,castingOdds,finishSeries,px,ageUp,NOTICES,occupation,fame,save,S:()=>S};"+h.slice(i));
+ fs.writeFileSync(path+".html",h.slice(0,i)+";window.T={C,ui,renderMain,castingBoard,actorAction,castingOdds,finishFilm,finishSeries,px,ageUp,NOTICES,occupation,fame,save,S:()=>S};"+h.slice(i));
  await p.goto("file://"+path+".html");
  const tap=(a,x)=>p.click('[data-a="'+a+'"]'+(x?'[data-x="'+x+'"]':'')),go=x=>tap("go",x),cast=x=>tap("casting",x);
  const fit=async()=>{await p.waitForTimeout(350);assert(await p.locator("#mdl").evaluate(m=>m.scrollHeight<=m.clientHeight+1&&m.getBoundingClientRect().bottom<=667),await p.innerText("#mdl"))};
@@ -49,10 +49,13 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
  await p.evaluate(()=>{T.C().yr.uses={};T.ui.stack=[];T.renderMain()});
  await tap("tab","work");await go("special");await go("actor");await go("audition");await go("roles|film");
  const cash=(await state()).money;
- await cast("view|film20-6");await p.evaluate(()=>T.S().rng=910);await cast("read|film20-6");await cast("pass|film20-6");await tap("okmodal");
+ await cast("view|film20-6");await p.evaluate(()=>T.S().rng=910);await cast("read|film20-6");await cast("shareMenu|film20-6");await fit();await cast("share1|film20-6");assert((await p.innerText("#mdl")).includes("Offer withdrawn"));await tap("okmodal");
  assert.equal((await state()).money,cash);
  await cast("view|film20-7");await p.evaluate(()=>T.S().rng=910);await cast("read|film20-7");await cast("take|film20-7");await tap("okmodal");
- assert((await state()).money>cash);assert(!await p.evaluate(()=>T.actorAction("take|film20-7").ok));
+ assert.equal((await state()).money,cash);assert((await state()).actor.film);assert(!await p.evaluate(()=>T.actorAction("take|film20-7").ok));
+ await p.evaluate(()=>{T.NOTICES.length=0;T.C().age++;T.C().yr.uses={};T.finishFilm();T.ui.mq=T.NOTICES.splice(0);T.ui.modal=T.ui.mq.shift();T.renderMain()});
+ assert((await state()).money>cash);await fit();assert((await p.innerText("#mdl")).includes("Worldwide box office"));await tap("okmodal");
+ await fit();assert((await p.innerText("#mdl")).includes("Take-home pay"));await tap("okmodal");
  assert.deepEqual(errors,[]);console.log("PASS actor training, eligibility, agent, contract, practice, season pay, renewal and cancellation");
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

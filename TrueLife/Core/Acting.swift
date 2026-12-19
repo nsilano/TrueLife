@@ -10,7 +10,12 @@ public struct ActorCareer: Codable, Equatable {
         public var year, season, rate, episodes, cut, pop, script, perf: Int
         public var cast: [Member]
     }
+    public struct Film: Codable, Equatable {
+        public var title, role, part, genre, studio: String
+        public var year, rate, cut, score, script, perf, fame, budget, share: Int
+    }
     public var show: Show?
+    public var film: Film?
     public var familyPaid: Int?
     public struct Credit: Codable, Equatable {
         public var title, role: String
@@ -18,6 +23,8 @@ public struct ActorCareer: Codable, Equatable {
         public var perf, season, impact, retention, episodes, rate, fee: Int?
         public var renewed: Bool?
         public var critical: Int?
+        public var pop, box, budget, share, sharePay: Int?
+        public var genre: String?
     }
     public var skill = 0, renown = 0
     /// Set once the first speaking credit has turned social-media fans into acting recognition.
@@ -122,6 +129,27 @@ extension Game {
             yrBump("screenRole"); a.show = show
         } else { a.show = nil }
         c.actor = a
+    }
+    func filmShareOdds(_ a: ActorCareer, _ r: CastingCall, _ pct: Int) -> Int {
+        guard a.renown >= 85, fame >= 85, a.skill >= 80, speakingCredits(a) >= 8, r.tier >= 2 else { return 0 }
+        return min(95, 75 + a.renown - 85 + (a.skill - 80) / 2 - (pct - 1) * 12 + (r.tier == 3 ? 5 : 0))
+    }
+    func finishFilm() {
+        guard var a = c.actor, let m = a.film, m.year < c.age else { return }
+        let critical = clamp((m.script * 2 + m.perf) / 3 + ri(-15,15))
+        let pop = clamp((m.score + m.perf + critical + m.fame) / 4 + ri(-25,25))
+        let box = (m.budget * max(5,20 + 4 * pop + ri(-50,50)) + 50) / 100
+        let share = (box * m.share + 50) / 100, gross = m.rate + share
+        let fee = (gross * m.cut + 50) / 100, net = gross - fee
+        a.film = nil; c.money += net; actorRecognition(&a, role:m.role, impact:pop, net:net)
+        a.credits.insert(.init(title:m.title,role:m.role,age:c.age,net:net,perf:m.perf,rate:m.rate,fee:fee,critical:critical,pop:pop,box:box,budget:m.budget,share:m.share,sharePay:share,genre:m.genre),at:0)
+        c.actor = a
+        write("\(m.title) opened in cinemas with \(Fmt.money(box)) worldwide box office. You received \(Fmt.money(net)) after commission.")
+        notices.append(Modal(kicker:"Cinema",title:"Film release",body:"\(m.title) has completed its theatrical run.",tone:"yes",
+            rows:[["Film",m.title + " · " + m.genre],["Role",m.part + " (" + m.role + ")"],["Studio",m.studio],["Production budget",Fmt.money(m.budget)],["Worldwide box office",Fmt.money(box)]],
+            meters:[.init(label:"Popularity",value:pop),.init(label:"Critical reception",value:critical),.init(label:"Your performance",value:m.perf)],icon:"film"))
+        notices.append(Modal(kicker:"Film earnings",title:"Your final compensation",body:m.title + " · The studio has settled your contract.",tone:"yes",
+            rows:[["Guaranteed fee",Fmt.money(m.rate)],["Box office share (\(m.share)%)",Fmt.money(share)],["Gross earnings",Fmt.money(gross)],["Commission (\(m.cut)%)",Fmt.money(fee)],["Take-home pay",Fmt.money(net)]],icon:"film"))
     }
     func castingBoard(_ kind: String) -> [CastingCall] {
         let table = T("CASTING"), age = c.age, tv = kind == "tv", extra = kind == "extra"
@@ -281,7 +309,7 @@ extension Game {
         }
         guard let r = ["film","tv","extra"].flatMap({ castingBoard($0) }).first(where: { $0.key == key }) else { return NO("That casting call has expired.") }
         let extra = r.tier == 0, tv = key.hasPrefix("tv"), slot = extra ? "background" : "screenRole"
-        guard yrCount(slot) < (extra ? 3 : 1), yrCount("closed" + key) == 0 else { return NO("This casting call is closed.") }
+        guard (extra || a.film == nil), yrCount(slot) < (extra ? 3 : 1), yrCount("closed" + key) == 0 else { return NO("This casting call is closed.") }
         let offer = yrCount("offer" + key), cut = offer > 0 ? offer - 1 : agent[2].int
         let gross = r.rate * r.episodes, fee = (gross * cut + 50) / 100, net = gross - fee
         let (fit, reason, callback, book) = castingOdds(a,r)
@@ -333,6 +361,31 @@ extension Game {
                 return ask("Contract offer",text,rows,choices,"Television")
             }
         }
+        if !tv && !extra && ready {
+            let bidKey = "bid" + key, shareKey = "filmShare" + key
+            if op == "negotiate", yrCount(bidKey) == 0 { c.yr.uses?[bidKey] = ch(0.5) ? 2 : 1 }
+            if op == "shareMenu", yrCount(shareKey) == 0 {
+                return ask("Box office participation","Ask for a percentage of worldwide ticket sales, on top of your fee. An unreasonable demand can cost you the role.",[],[("Request 1%","share1|" + key),("Request 3%","share3|" + key),("Request 5%","share5|" + key),("Back to contract","view|" + key)],"Movie")
+            }
+            if ["share1","share3","share5"].contains(op), yrCount(shareKey) == 0, let pct = Int(op.dropFirst(5)) {
+                let odds = filmShareOdds(a,r,pct)
+                if odds == 0 {
+                    yrBump("closed" + key)
+                    return R("The producer laughed: ‘You want a slice of our box office? We haven't even put your name on the poster.’ They withdrew the offer.",title:"Offer withdrawn",tone:"no")
+                }
+                c.yr.uses?[shareKey] = ch(Double(odds)/100) ? pct + 1 : 1
+            }
+            let bid = yrCount(bidKey), decision = yrCount(shareKey), pct = max(0,decision - 1)
+            if bid == 2 { rate = (rate * 115 + 50) / 100 }
+            if ["view","read","negotiate","shareMenu","share1","share3","share5"].contains(op) {
+                var choices = [("Accept role","take|" + key)]
+                if bid == 0 { choices.append(("Negotiate fee","negotiate|" + key)) }
+                if decision == 0 { choices.append(("Ask for box office share","shareMenu|" + key)) }
+                choices.append(("Pass","pass|" + key))
+                let message = decision == 1 ? "They declined ticket-sale participation. The guaranteed fee still stands." : pct > 0 ? "The studio agreed to \(pct)% of worldwide ticket sales." : bid == 2 ? "They agreed to a 15% raise." : bid > 0 ? "The studio held its price." : "Film this year; the contract pays when the film is released next year."
+                return ask("Film contract",message,[("Film",r.title + " · " + r.genre),("Role",r.part + " · " + r.role),("Guaranteed fee",Fmt.money(rate)),("Box office share","\(pct)%"),("Agent commission","\(cut)%")],choices,"Movie")
+            }
+        }
         if op == "view" || op == "read" {
             var rows = [("Role",Fmt.cap(r.job) + " (\(r.role))"),(tv ? "Series" : "Film",r.title + " · " + r.genre),
                         ("Rating",r.rating),("Director",r.director),("Producer",r.studio + (extra ? "" : " · " + productionLabel(r))),("Budget",Fmt.money(r.budget))]
@@ -352,8 +405,13 @@ extension Game {
                 .init(name:"Ari West",role:"Lead",bond:40),.init(name:"Kim Grey",role:"Regular",bond:35),.init(name:r.director,role:"Director",bond:45)])
             return R("You play \(r.part) in \(r.title). Practice from Actor before aging up. You'll earn \(Fmt.money(rate)) per episode for \(r.episodes) episodes at season end.",title:"Contract signed")
         }
+        if !extra {
+            a.skill = clamp(a.skill + 10)
+            a.film = .init(title:r.title,role:r.role,part:r.part,genre:r.genre,studio:r.studio,year:c.age,rate:rate,cut:cut,score:r.score,script:r.script,perf:a.skill,fame:fame,budget:r.budget,share:max(0,yrCount("filmShare" + key) - 1))
+            return R("You finished filming \(r.title). It opens next year, when your guaranteed fee and any box office share will be paid.",title:"Filming complete")
+        }
         c.money += net
-        a.skill = clamp(a.skill + (extra ? 3 : 10))
+        a.skill = clamp(a.skill + 3)
         actorRecognition(&a, role:r.role, impact:(r.score + a.skill) / 2, net:net)
         a.credits.insert(.init(title: r.title, role: r.role, age: c.age, net: net, perf:a.skill), at: 0)
         let episodes = tv ? " for \(r.episodes) episodes" : ""
