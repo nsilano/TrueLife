@@ -68,7 +68,7 @@ extension Game {
             if ch(0.5) { addCharge("resisting arrest", 0, 1); write("They added resisting arrest to your charges."); setVerdict("Add That to the Charges", "no") }
             return lawyerPrompt()
         }
-        let pr = max(0.05, min(0.6, 0.12 + Double(c.fit - 50) / 250 + Double(c.st.health - 50) / 500 + [0.2, 0.12, 0, -0.05, -0.08][sv]))
+        let pr = max(0.08, min(0.7, 0.2 + Double(c.fit - 50) / 250 + Double(c.st.health - 50) / 500 + [0.2, 0.12, 0, -0.05, -0.08][sv]))
         if ch(pr) {
             s.courtCase = nil
             if k.fine { write("You ran and lost them in an alley. Nobody came after you over something this small."); crimeResult("Ran off"); return setVerdict("You Got Away!", "yes") }

@@ -610,7 +610,7 @@ extension Game {
         let lo = years[0], hi = years[1]
         if hi >= 40 && pos >= 0.95 { return 60 }
         let base = Double(lo) + Double(hi - lo) * pos
-        return max(lo, jsRound(min(Double(hi) * 1.5, base * repeatMult * pm)))
+        return max(lo, jsRound(min(Double(hi) * (hi <= 4 ? 1.25 : hi <= 8 ? 1.4 : 1.5), base * repeatMult * pm)))
     }
     static func yrs(_ y: Int) -> String { y >= 60 ? "life in prison" : "\(y) year\(y == 1 ? "" : "s")" }
     /// Old saves: a v1/v2 court prompt (plea deal or a lawyer in one step) still resolves.

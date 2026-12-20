@@ -79,6 +79,26 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 
 ## [Unreleased]
 
+### Changed (balance: lung cancer, sentence severity, getting away from police) – 2026-12-20, Claude
+**What the owner asked for:** "Rebalance the lung cancer deaths and I do want prison time to depend on the severity of the crime but... make it a tiny bit easier to get away from cops."
+
+**What changed for the player:**
+- Lung cancer yearly risk (smokers, age 30+): base 0.0015 → 0.0006, smoking-years factor now `1+min(30,years)/20` (was `1+years/15`, uncapped), and halved for people who have quit. Liver disease (heavy drinkers): 0.004×(1+years/6) → 0.0025×(1+min(30,years)/8).
+- Repeat-offender sentences are capped by crime severity: at most 1.25× the crime's top sentence if it tops out at 4 years or less, 1.4× up to 8 years, 1.5× above (was 1.5× for all). Priors and record still raise the sentence within that cap.
+- Running from the police: base chance 0.12 → 0.20, clamped 0.08–0.70 (was 0.05–0.60). Fitness, health and crime severity still change it.
+
+**How it works (code):**
+- Web: `engine.js` `diseaseRisks` (lung_cancer, liver_disease); `actions.js` `sentenceAt`, `resolveArrest` run chance; `test/playtest.js` adds sentence-size buckets.
+- Swift: `Aging.swift` `diseaseRisks`, `Actions.swift` `sentenceAt`, `Justice.swift` run chance. Not compiled.
+
+**Web ↔ Swift parity:** Done in both (Swift uncompiled).
+
+**Tests:** Classic 500 lives seed 12 and chaos 500 lives seed 13: 0 bugs. Lung cancer deaths fell from about 35% to about 11% of deaths (174 → 53-55 of 500); liver disease is about 13%, heart disease now first. Chaos sentences average 15 years per sentence (382 of 1-2, 468 of 3-7, 319 of 8-14, 694 of 15+, 35 life, including recaptures); the bots pick crimes at random so murder and bank robbery are overrepresented. Per-life prison years barely moved (bots commit 1-3 crimes a year).
+
+**Files touched:** `web/src/engine.js`, `web/src/actions.js`, `web/test/playtest.js`, `web/dist/index.html`, `TrueLife/Core/Aging.swift`, `Actions.swift`, `Justice.swift`, `CHANGELOG.md`
+
+**Not done / follow-ups:** Liver disease is still about 13% of deaths. Compile Swift. `priors`, `court`, `justice_shot`, `crimepick`: 0 failures after the change.
+
 ### Fixed (death drops an open court case; chaos playtest mode) – 2026-12-20, Claude
 **What the owner asked for:** "Run the test with 500 lives and pursue different paths for every single life... report back."
 

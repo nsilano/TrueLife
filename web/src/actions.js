@@ -381,7 +381,7 @@ function addPrior(o,how){const c=C(),k=offKey(o);if(!k)return;c.hist=c.hist||{};
 // Each prior for the same offense adds 25% to the sentence or fine (up to +150%).
 const priorMult=list=>1+Math.min(1.5,.25*Math.max(0,...list.map(priors)));
 const priorWord=(o,n=priors(o))=>`${n} prior${n===1?"":"s"} for ${offKey(o)}`;
-function sentenceAt(years,pos,pm=1){const[lo,hi]=years;if(hi>=40&&pos>=.95)return 60;const base=lo+(hi-lo)*pos,y=Math.round(Math.min(hi*1.5,base*repeatMult()*pm));return Math.max(lo,y)}
+function sentenceAt(years,pos,pm=1){const[lo,hi]=years;if(hi>=40&&pos>=.95)return 60;const base=lo+(hi-lo)*pos,y=Math.round(Math.min(hi*(hi<=4?1.25:hi<=8?1.4:1.5),base*repeatMult()*pm));return Math.max(lo,y)}
 const yrs=y=>y>=60?"life in prison":`${y} year${y===1?"":"s"}`;
 // ----- Justice: every arrest from age 13 goes police → lawyer → plea → verdict. -----
 // Severity index: 0 petty, 1 misdemeanor, 2 felony, 3 serious felony, 4 violent felony.
@@ -410,7 +410,7 @@ function resolveArrest(p,i){const k=S.case,c=C();if(!k)return;const sv=SEV_IX(k.
   write(`The officer refused your ${money(b)} and added bribery to your charges.`);addCharge("bribing an officer",1,3);verdict("Add That to the Charges","no");return lawyerPrompt()}
  if(i===2){add("mood",ri(1,4));if(ch(.5)){const n=ri(1,2);add("health",-Math.min(5*n,Math.max(0,c.st.health-5)));S.hits=n;write("You mouthed off and the officers roughed you up.")}else write("You mouthed off. The officers just rolled their eyes.");
   if(ch(.5)){addCharge("resisting arrest",0,1);write("They added resisting arrest to your charges.");verdict("Add That to the Charges","no")}return lawyerPrompt()}
- const pr=Math.max(.05,Math.min(.6,.12+(c.fit-50)/250+(c.st.health-50)/500+[.2,.12,0,-.05,-.08][sv]));
+ const pr=Math.max(.08,Math.min(.7,.2+(c.fit-50)/250+(c.st.health-50)/500+[.2,.12,0,-.05,-.08][sv]));
  if(ch(pr)){S.case=null;if(k.fine){write("You ran and lost them in an alley. Nobody came after you over something this small.");crimeResult("Ran off");return verdict("You Got Away!","yes")}
   c.fugitive=true;c.esc={left:Math.max(1,sentenceAt(k.years,.5)),crime:chargeList(k)};write(`You ran and lost them! You're a fugitive now, wanted for ${chargeList(k)}.`);crimeResult("Fled");return verdict("You Got Away!","yes")}
  const n=ri(1,2);add("health",-Math.min(6*n,Math.max(0,c.st.health-5)));S.hits=n;write("You ran, but they tackled you before you made it a block.");addCharge("evading arrest",1,3);verdict("Add That to the Charges","no");return lawyerPrompt()}

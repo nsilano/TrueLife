@@ -24,7 +24,7 @@ const _nle=noLicenseEvent;noLicenseEvent=function(){const c=C(),had=!!S.pending,
 const _rp=resolvePlea;resolvePlea=function(p,i){const c=C(),tot=()=>Object.values(c.hist||{}).reduce((a,h)=>a+h.n,0),b=tot(),ch0=S.case?S.case.charges.length:0;S.verdict=null;const r=_rp.apply(this,arguments);const d=tot()-b,t=S.verdict&&S.verdict.title||"";T.verdicts[t.split(":")[0]]=(T.verdicts[t.split(":")[0]]||0)+1;
  if(/^Guilty|Fined/.test(t)&&d<1)bug("PRIORS guilty verdict added no prior",t);if(/Not Guilty|Acquit|Free/i.test(t)&&d>0)bug("PRIORS acquittal added a prior",t);if(!t&&S.case===null&&ch0)bug("PLEA no verdict shown","");return r};
 const _st=startTrial;startTrial=function(name,years,text,o){T.trials++;const c=C(),pr=priors(name);const r=_st.apply(this,arguments);if(S.case){const k=S.case;if(k.years[1]<k.years[0])bug("TRIAL years inverted",JSON.stringify(k.years));if(pr>=6&&!k.juv&&k.years[1]>0&&k.years[0]<1&&years[1]<=0)bug("6+ priors fine-only charge not raised to jail",JSON.stringify(k.years))}return r};
-const _stp=sendToPrison;sendToPrison=function(y,cr){T.prisonEntries++;if(!(y>=1))bug("SENTENCE <1 year sent to prison",y);return _stp.apply(this,arguments)};
+const _stp=sendToPrison;sendToPrison=function(y,cr){T.prisonEntries++;const kk=y>=60?'life':y>=15?'15+':y>=8?'8-14':y>=3?'3-7':'1-2';(T.sentBuckets||(T.sentBuckets={}))[kk]=(T.sentBuckets[kk]||0)+1;T.sentTotal=(T.sentTotal||0)+Math.min(y,60);if(!(y>=1))bug("SENTENCE <1 year sent to prison",y);return _stp.apply(this,arguments)};
 const _ssd=sellStolen;
 // ---- invariants
 function check(where){const c=C(),bad=[];

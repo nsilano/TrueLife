@@ -221,11 +221,11 @@ extension Game {
         var R: [(String, Double)] = []
         R.append(("obesity", junk && sed && c.age >= 14 ? 0.15 : (junk || sed) ? 0.03 : 0))
         R.append(("cancer", c.age < 25 ? 0.0002 : 0.0004 * exp((a - 40) / 12)))
-        R.append(("lung_cancer", smk && c.age >= 30 ? 0.0015 * exp((a - 40) / 15) * (1 + Double(c.smokeYears) / 15) : 0))
+        R.append(("lung_cancer", smk && c.age >= 30 ? 0.0006 * exp((a - 40) / 15) * (1 + Double(min(30, c.smokeYears)) / 20) * (c.habits.smoke ? 1.0 : 0.5) : 0))
         R.append(("heart_disease", c.age < 30 ? 0 : 0.0007 * exp((a - 40) / 11) * B(junk, 1.8) * B(sed, 1.6) * B(smk, 2) * B(obese, 2) * B(c.stress > 60, 1.4) * fitBonus))
         R.append(("diabetes", c.age < 20 ? 0.0003 : 0.0008 * exp((a - 30) / 15) * B(junk, 2.5) * B(obese, 3) * B(sed, 1.5)))
         R.append(("high_blood_pressure", c.age < 25 ? 0 : 0.003 * exp((a - 30) / 15) * B(c.stress > 60, 1.8) * B(junk, 1.5) * B(heavy, 1.5) * fitBonus))
-        R.append(("liver_disease", heavy && c.age >= 25 ? 0.004 * (1 + Double(c.heavyYears) / 6) : 0))
+        R.append(("liver_disease", heavy && c.age >= 25 ? 0.0025 * (1 + Double(min(30, c.heavyYears)) / 8) : 0))
         R.append(("pneumonia", c.age < 65 ? (smk ? 0.002 : 0.0005) : 0.008 * exp((a - 65) / 10) * B(smk, 2)))
         R.append(("arthritis", c.age < 45 ? 0 : 0.01 * exp((a - 45) / 20) * B(obese, 2)))
         R.append(("depression", c.st.mood < 30 ? 0.15 : c.stress > 70 ? 0.08 : 0.01))
