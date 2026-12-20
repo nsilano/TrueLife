@@ -101,6 +101,41 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 **Not done / follow-ups:** Verify mobile popup and Swift compilation; no overhaul of tax rules, existing income-based debt ratios, or other lending thresholds.
 
 
+### Added (criminal history engine: priors escalate tickets, charges and sentences) – 2026-12-20, Claude
+**What the owner asked for:** take some ideas from the owner's judge game and add a very basic court system. The game should keep a criminal history. For example, if someone is pulled over with no license and already has several driving-without-a-license priors, the game should treat them accordingly: tickets that keep getting bigger, and then arrest and jail. Keep it broad for now, and expand it later as crimes get deeper.
+
+**What changed for the player:**
+- **History is kept per offense** (the charge name, e.g. "driving without a license"). A **prior** is counted when you are convicted (guilty, no contest, or lost at trial, whether the result is a fine, probation or jail), and when you get a traffic ticket. Being found not guilty, getting charges dropped, bribing your way out or getting away doesn't add one. The older overall `record` number still exists and still drives its old effects (jobs, citizenship, etc.).
+- **Court gets tougher for the same offense:** each prior for the same charge adds 25% to the sentence or fine, up to +150% (so ×1.25 at 1 prior, ×1.75 at 3, ×2.5 at 6 or more). This stacks with the old general repeat-offender bonus. Sentences are still capped at 1.5× the crime's maximum.
+- **Fine-only crimes become jail crimes:** with 3–5 priors for the same offense, the charge is raised to up to 1 year in jail (probation still possible). With 6 or more priors it becomes **1–2 years, so some jail time is certain**. The arrest screen says so: "Your record shows N priors for X. Prosecutors are pushing for jail time this time." Any prior shows that line.
+- **The verdict screen** shows a "Priors for this offense" row when you have any.
+- **Pulled-over event (driving with no license) now uses the history:**
+  - The prompt text and a new "Priors for this" row show your count.
+  - **Admit it:** ticket chance 85% with no priors, 73% with 1, 61% with 2, and **0% from the 3rd prior on (always arrested)**. Ticket price is $150–$600 (country-scaled) × (1 + 0.6 × priors): about ×1.6 at 1 prior and ×2.2 at 2. The ticket text says it's higher because of your priors. Each ticket adds a prior.
+  - **Talk your way out:** the success chance drops by 8 points per prior (minimum 5%).
+  - **Drive off:** the chance to get away drops by 5 points per prior (minimum 10%).
+- The dev "clear criminal record" command now also clears the history.
+
+**How it works (code):**
+- Web: `web/src/actions.js` adds `offKey`, `priors(offense)`, `addPrior(offense, how)`, `priorMult(charges)` and `priorWord`. `sentenceAt(years, pos, pm)` takes a prior multiplier. `startTrial` adds the priors line and the jail upgrade. `resolvePlea` applies the multiplier, records priors with `conv()` and adds the verdict row. `resolveNoLicense` and `noLicenseEvent` use priors. `web/src/dev.js` clears `c.hist`. The old `resolveTrial` path (legacy saves) was not changed.
+- Swift: `Core/Actions.swift` has the same helpers (`Game.offKey`, `priors`, `addPrior`, `priorMult`, `priorWord`, `sentenceAt(_:_:_:)`). `Core/Justice.swift` has `startTrial` and `resolvePlea`. `Core/CrimeForms.swift` has the pulled-over event. `Core/Dev.swift` clears the history. `Core/Models.swift` adds `Character.hist: [String: PriorEntry]?` and `PriorEntry {n, fines, jail, last}`.
+- Save data: new optional `hist` (map of offense → `{n, fines, jail, last}`). Old saves start with no priors.
+- I also fixed a bug from the previous commit in the Swift pulled-over code: it called `Game.px`, which doesn't exist. It's `Pr.px`.
+
+**Web ↔ Swift parity:** Done in both. The Swift part was not compiled (no Swift in Claude's container).
+
+**Tests:** new `web/test/priors.js` passes: offense names are matched ignoring "a/an/the" and case; the multiplier goes ×1 → ×2.5 and caps; with no priors about 85% of stops are tickets, average ticket cost goes up ×1.7 at 1 prior and ×2.4 at 2; from 3 priors every stop is an arrest; 3 priors raises a fine-only charge to 0–1 years and 6 priors to 1–2 years; priors lengthen real sentences (12 → 15 years in the sample). `nolicense.js` (fixed so tickets don't leak priors between its rolls), `prison_buttons`, `crimepick`, `justice_shot` and `fuzz` pass. No Swift test added.
+
+**Files touched:** `web/src/actions.js`, `web/src/dev.js`, `web/dist/index.html`, `web/test/priors.js`, `web/test/nolicense.js`, `TrueLife/Core/Actions.swift`, `TrueLife/Core/Justice.swift`, `TrueLife/Core/CrimeForms.swift`, `TrueLife/Core/Dev.swift`, `TrueLife/Core/Models.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:**
+- No screen shows your criminal history yet; only the arrest text, verdict row and pulled-over prompt do.
+- Other crimes (theft, murder, etc.) already record priors by their charge name and get the sentence multiplier, but have no custom escalation like tickets.
+- Priors never expire or get sealed.
+- The old `resolveTrial` (legacy saves) doesn't record priors.
+- Ideas for later: a record screen, parole and probation violations, expungement, judges and bail.
+- Process note: the first push of this feature (`e55aa33`) went out without this entry because of a scripting mistake; this entry was added right after.
+
 ### Added (random "Pulled Over" event for unlicensed car owners) – 2026-12-20, Claude
 **What the owner asked for:** a random event for people who own a car but have no driver's license. It should only happen when they have no license and own a car, and it can end in a ticket, an arrest or jail, going through the normal court process.
 
