@@ -1,0 +1,128 @@
+// Headless play-test: plays N lives (default 100) with ten different strategies through the real engine,
+// checks many invariants after every action and every age-up, and reports the bugs it finds.
+// Usage: node test/playtest.js [lives=100] [seed=1]
+const fs=require("fs"),path=require("path"),vm=require("vm");
+const W=path.join(__dirname,"..");
+const ev=[];for(const f of fs.readdirSync(W+"/content").filter(f=>f.startsWith("events_")).sort())ev.push(...JSON.parse(fs.readFileSync(W+"/content/"+f)).events);
+const jobs=JSON.parse(fs.readFileSync(W+"/content/jobs.json"));
+const build=fs.readFileSync(W+"/build.py","utf8");const files=[...build.match(/ENGINE = \[(.*?)\]/s)[1].matchAll(/"([^"]+)"/g)].map(m=>m[1]);
+const src=files.map(f=>fs.readFileSync(W+"/src/"+f,"utf8")).join("\n");
+const N=+process.argv[2]||100,SEED=+process.argv[3]||1;
+const harness=`
+const EVENTS=__ev, JOBS=Array.isArray(__jobs)?__jobs:__jobs.jobs;
+let fz=__SEED*7919+13;const fr=()=>{fz=(fz*1103515245+12345)&0x7fffffff;return fz/0x7fffffff};
+const fp=a=>a.length?a[Math.floor(fr()*a.length)]:undefined;
+const BUGS={};let CTX="";
+function bug(sig,detail){const k=sig;const b=BUGS[k]||(BUGS[k]={n:0,first:null,strategies:{}});b.n++;b.strategies[CTX.split(" ")[0]]=1;if(!b.first)b.first=CTX+" :: "+String(detail||"").slice(0,300)}
+const T={ev:{},evBad:{},talk:{good:0,bad:0,blow:0},spend:{good:0,bad:0},comp:{good:0,bad:0},nolic:{fired:0,bad:0},trials:0,verdicts:{},prisonEntries:0,stolen:0,acting:{signed:0,credits:0,tvSeasons:0},fameMax:0,fameLives:0,social:{accts:0},gifts:0,heirs:0,pulled:{ticket:0,arrest:0}};
+// ---- instrumentation
+const _happen=happen,_present=present;
+function evNeg(e){const l=[e.effects,...(e.choices||[]).map(c=>c.effects)].filter(Boolean);return l.some(x=>(x.stats&&x.stats.mood<0)||x.money<0||(x.stats&&x.stats.health<0))}
+happen=function(e){T.ev[e.cat||"?"]=(T.ev[e.cat||"?"]||0)+1;if(evNeg(e))T.evBad[e.cat||"?"]=(T.evBad[e.cat||"?"]||0)+1;return _happen.apply(this,arguments)};
+present=function(e){T.ev[e.cat||"?"]=(T.ev[e.cat||"?"]||0)+1;if(evNeg(e))T.evBad[e.cat||"?"]=(T.evBad[e.cat||"?"]||0)+1;return _present.apply(this,arguments)};
+const _nle=noLicenseEvent;noLicenseEvent=function(){const c=C(),had=!!S.pending,r=_nle.apply(this,arguments);if(r){T.nolic.fired++;const own=!!(c.car||(c.cars||[]).length);if(c.license||!own||c.prison||c.age<14){T.nolic.bad++;bug("NOLICENSE EVENT fired when it shouldn't (license="+c.license+" owns="+own+" prison="+!!c.prison+" age="+c.age+")")}}return r};
+const _st=startTrial;startTrial=function(name,years,text,o){T.trials++;const c=C(),pr=priors(name);const r=_st.apply(this,arguments);if(S.case){const k=S.case;if(k.years[1]<k.years[0])bug("TRIAL years inverted",JSON.stringify(k.years));if(pr>=6&&!k.juv&&k.years[1]>0&&k.years[0]<1&&years[1]<=0)bug("6+ priors fine-only charge not raised to jail",JSON.stringify(k.years))}return r};
+const _stp=sendToPrison;sendToPrison=function(y,cr){T.prisonEntries++;if(!(y>=1))bug("SENTENCE <1 year sent to prison",y);return _stp.apply(this,arguments)};
+const _ssd=sellStolen;
+// ---- invariants
+function check(where){const c=C(),bad=[];
+ const walk=(o,p,d)=>{if(d>6)return;if(typeof o==="number"&&!Number.isFinite(o))bad.push("NaN/Infinity at "+p);else if(o&&typeof o==="object")for(const k in o)walk(o[k],p+"."+k,d+1)};walk(S,"S",0);
+ for(const k of STATS)if(c.st[k]<0||c.st[k]>100||c.st[k]!==Math.round(c.st[k]))bad.push("stat "+k+"="+c.st[k]);
+ for(const k of ["fit","stress","karma"])if(c[k]<0||c[k]>100)bad.push(k+"="+c[k]);
+ if(c.looks<0||c.looks>100)bad.push("looks="+c.looks);
+ if(!HOMES[c.home.type])bad.push("home "+c.home.type);
+ const ids=c.people.map(p=>p.id);if(new Set(ids).size!==ids.length)bad.push("duplicate person ids");
+ if(c.prison&&c.prison.left<0)bad.push("prison left<0");
+ if(c.prison&&c.fugitive)bad.push("in prison AND fugitive");
+ if(c.prison&&c.job&&!c.job.prisonJob)bad.push("outside job while in prison: "+(c.job.title||c.job.id));
+ if(c.age<18&&c.home.type!=="parents"&&!c.prison&&!c.emancipated)bad.push("kid not at home: home="+c.home.type+" fugitive="+c.fugitive+" esc="+JSON.stringify(c.esc||null)+" prisonYrs="+S.yearsInPrison+" lastLog="+JSON.stringify((S.log[S.log.length-1]||{e:[]}).e.slice(-4)));
+ if(c.loan<0)bad.push("loan<0");
+ if(c.record<0)bad.push("record<0");
+ if(c.hist)for(const k in c.hist){const e=c.hist[k];if(!(e.n>=1)||e.fines+e.jail!==e.n)bad.push("bad hist "+k+JSON.stringify(e))}
+ if(c.actor){const a=c.actor;if(a.renown<0||a.renown>100)bad.push("renown="+a.renown);if(a.skill<0||a.skill>100)bad.push("acting skill="+a.skill);if(c.age<8&&a.skill>0)bad.push("child under 8 has acting skill");if(a.credits.some(x=>x.role!=="Extra"&&c.age<14))bad.push("speaking credit before 14")}
+ const f=fame();if(!(f>=0&&f<=100))bad.push("fame="+f);
+ if(c.social&&c.social.acc){let sum=0;for(const k in c.social.acc){const a=c.social.acc[k];if(a.f<0||a.fake<0)bad.push("negative followers "+k);sum+=accTotal(a)}if(c.social.followers!==socTotal()&&Math.abs(c.social.followers-socTotal())>0)bad.push("social.followers "+c.social.followers+" != socTotal "+socTotal());if(c.age<13&&Object.keys(c.social.acc).length)bad.push("kid under 13 has a social account")}
+ const cars=allCars();if(cars.length>7)bad.push("too many cars "+cars.length);if(new Set(cars).size!==cars.length)bad.push("same car object twice");
+ for(const k of cars){if(!(k.value>=0))bad.push("car value "+k.value);if(k.stolen&&!k.name)bad.push("stolen car without name")}
+ if(c.car&&c.age<16&&!c.prison)bad.push("owns a car under 16: age "+c.age);
+ if(!c.alive&&!c.cause)bad.push("dead without cause");
+ if(S.case&&!S.pending&&!S.verdict&&where==="ageUp")bad.push("court case left open after a year: "+JSON.stringify({crime:S.case.crime,charges:S.case.charges,years:S.case.years,pq:(S.pq||[]).length,prison:!!c.prison,fug:c.fugitive,lastLog:(S.log[S.log.length-1]||{e:[]}).e.slice(-3).map(x=>x[0].slice(0,90))}));
+ for(const y of S.log)for(const e of y.e)if(typeof e[0]!=="string"||/undefined|NaN|\\[object|\\{\\w+\\}/.test(e.join(" ")))bad.push("log text: "+e.join(" | ").slice(0,160));
+ for(const m of bad)bug("INVARIANT "+m.replace(/[0-9.]+/g,"#").slice(0,90),where+" age "+c.age+": "+m);
+ S.log.forEach(y=>y.e.length=Math.min(y.e.length,40));if(S.log.length>3)S.log.splice(0,S.log.length-3)}
+function pend(strategy){let g=0;while(S.pending&&g++<40){const p=S.pending,ok=(p.choices||[]).filter(x=>x.ok!==false);if(!ok.length){bug("PROMPT with no valid choice: "+(p.id||p.kind));S.pending=null;break}
+  let pick=fp(ok);
+  if(strategy==="criminal"&&p.kind==="arrest")pick=fp(ok.filter(x=>x.i!==3).length?ok.filter(x=>x.i!==3):ok);
+  if(p.kind==="nolicense")T.pulled[pick.i===0?"ticket":"arrest"]++;
+  try{choose(pick.i)}catch(e){bug("EXCEPTION in choose("+(p.kind||p.id)+"): "+e.message,(e.stack||"").split("\\n")[1])}
+  if(S.pq&&S.pq.length&&!S.pending)S.pending=S.pq.shift()}
+ if(g>=40)bug("PROMPT LOOP never ends","kind "+(S.pending&&S.pending.kind));
+ if(S.verdict)S.verdict=null}
+function tryDo(name,fn){try{return fn()}catch(e){bug("EXCEPTION in "+name+": "+e.message.slice(0,90),(e.stack||"").split("\\n").slice(0,3).join(" | "));return null}}
+// ---- helpers per system
+function doPeople(){const c=C();for(const p of alive().slice(0,8)){const acts=personActions(p).filter(a=>!["propose","breakup","movein","baby","givemoney","deal","doctor","movie"].includes(a)||fr()<.15);
+  const a=fp(acts);if(!a)continue;const before=p.close;const r=tryDo("interact "+a,()=>interact(a,p.id));S.pending&&pend("");
+  if(r&&r.ok!==false&&p.alive){const d=p.close-before;if(a==="talk"||a==="convo"){T.talk[d>0?"good":d<0?"bad":"good"]++;if(d<=-8)T.talk.blow++}if(a==="spend"){T.spend[d>0?"good":"bad"]++}if(a==="compliment"){T.comp[d>0?"good":"bad"]++}}}}
+function doActor(){const c=C();if(c.age<8)return;const a=c.actor;
+ if(c.age<14){tryDo("acting lesson",()=>actorAction(fp(["train","paylesson","lesson"])));return}
+ for(const k of ["train","paylesson"])if(fr()<.5)tryDo("acting class",()=>actorAction(k));
+ if(!a||!a.agent){tryDo("agent search",()=>actorAction("agentSearch"));const off=c.yr.uses&&c.yr.uses.agentOffer;if(off)tryDo("sign agent",()=>actorAction("sign|"+(off-1)))}
+ for(const kind of ["extra","film","tv"]){let b=[];tryDo("castingBoard "+kind,()=>{b=castingBoard(kind)});for(const r of b.slice(0,3)){for(const op of fp([["read","take"],["take"],["read","negotiate","take"],["pass"]])||[]){const res=tryDo("actor "+op,()=>actorAction(op+"|"+r.key));if(res&&res.ask&&fr()<.5)tryDo("actor ask",()=>actorAction("take|"+r.key));if(S.pending)pend("")}}}
+ if(c.actor&&c.actor.show){for(const op of ["practice","develop","press"])if(fr()<.6)tryDo("actor "+op,()=>actorAction(op))}
+ if(c.actor)T.acting.credits=Math.max(T.acting.credits,c.actor.credits.length);if(c.actor&&c.actor.agent!=null)T.acting.signed++}
+function doFame(){if(fame()>=10){for(const k of FAME_ACTS.map(x=>x[0]))if(fr()<.4)tryDo("fame "+k,()=>fameAction(k))}}
+function doSocial(){const c=C();if(c.age<13)return;for(const p of PLAT_ORDER)if(fr()<.5&&!socAcc(p))tryDo("socJoin",()=>socJoin(p));
+ for(const p of PLAT_ORDER)if(socAcc(p)){for(let i=0;i<fp([1,2,4,8]);i++)tryDo("socPost",()=>socPost(p,fp(PLAT_ORDER.map(()=>fp(Object.keys(POSTS)))),fr()<.15));if(S.pending)pend("");if(fr()<.2)tryDo("socVerify",()=>socVerify(p));if(fr()<.1)tryDo("socBuy",()=>socBuy(p,fp([0,1,2,3])))}}
+function doCrime(n){const c=C();for(let i=0;i<n;i++){const K=fp(CRIMES.filter(k=>k.minAge<=c.age));if(!K||c.prison)return;
+  if(fr()<.5){const f=tryDo("crimeForm "+K.id,()=>crimeForm(K.id));if(f&&f.T&&f.T.length){const ex={};for(const x of f.extra)ex[x.key]=Math.floor(fr()*x.opts.length);tryDo("crimeCommit "+K.id,()=>crimeCommit(f,Math.floor(fr()*f.T.length),ex))}else if(f)bug("CRIME FORM with no targets: "+K.id)}
+  else tryDo("crimeAct "+K.id,()=>crimeAct(K.id));pend("criminal")}}
+function doPrison(){const c=C();if(!c.prison)return;for(let i=0;i<4;i++){const k=fp(Object.keys(PRISON_ACTS));tryDo("prisonAct "+k,()=>prisonAct(k));pend("");if(!C().prison)return}
+ const L=inmates();if(L&&L.length&&fr()<.6)tryDo("inmateAct",()=>inmateAct(fp(L).id,fp(["talk","compliment","favor","insult","attack"])));pend("")}
+function doCars(){const c=C();if(c.age<16)return;if(!c.car&&fr()<.5)tryDo("buyCar",()=>moneyAct(buyCar,fp(Object.keys(CARS))));
+ for(const k of allCars())if(k.stolen)T.stolen++;
+ if(c.car&&fr()<.6)tryDo("driveCar",()=>driveCar());pend("");if(fr()<.1&&c.car)tryDo("sellCar",()=>moneyAct(sellCar));
+ if(c.cars&&c.cars.length&&fr()<.2)tryDo("sellpcar",()=>sellStolen(fp(c.cars)))}
+function doWork(){const c=C();if(c.age<16)return;
+ if(!c.job&&c.age>=18){const j=fp(listings()||[]);if(j)tryDo("applyJob",()=>applyJob(j.id))}
+ if(c.job&&fr()<.5)tryDo("work",()=>fp([workHarder,promo])());
+ if(fr()<.2&&c.age>=18)tryDo("enroll",()=>enrollProgram(fp(Object.keys(PROGRAMS)),fp(MAJORS)));
+ if(inSchool()&&fr()<.5)tryDo("study",()=>fp([studyHard,skipClass])())}
+function doMoney(){const c=C();tryDo("moneyAct",()=>moneyAct(fp([rentHome,buyHome,sellHome,moveHome,invest,withdraw,payLoan,renovate,moveCity]),fp([...Object.keys(HOMES),"0","1000","10000","all",...CITIES]),fr()<.5));pend("")}
+function doLife(){const c=C();if(c.age>=12)for(const [k,v] of [["diet",fp(["junk","normal","healthy"])],["exercise",fp(["none","light","regular","intense"])],["drink",fp(["none","social","heavy"])],["smoke",fp(["yes","no"])]])if(fr()<.3)tryDo("habit",()=>lifestyleAct(k,v));
+ const A=fp(ACTS);if(A&&A.fn){tryDo("act "+A.id,()=>{const rr=A.rows?A.rows():null;if(rr&&!rr.length)return;return runAct(A.id,rr?fp(rr)[0]:undefined)});pend("")}}
+// ---- strategies
+const STRATS={
+ actor:{n:()=>3,setup(){C().money+=30000},year(){doActor();doFame();doSocial();doPeople();doCars();doLife()}},
+ influencer:{n:()=>3,setup(){},year(){doSocial();doFame();doPeople();doActor();doLife()}},
+ criminal:{n:()=>3,setup(){},year(){doCrime(fp([1,2,3]));doPrison();doPeople();doCars();doLife()}},
+ nolicense:{n:()=>3,setup(){C().money+=60000},year(){const c=C();c.license=false;doCars();for(let i=0;i<3;i++)tryDo("noLicenseEvent",()=>{if(!S.pending&&!c.prison&&noLicenseEvent())pend("")});doCrime(fr()<.3?1:0);doPrison();doWork();doLife()}},
+ thief:{n:()=>3,setup(){C().money+=20000},year(){const c=C();if(c.age>=16&&!c.prison){const f=tryDo("crimeForm cartheft",()=>crimeForm("cartheft"));if(f){tryDo("crimeCommit cartheft",()=>crimeCommit(f,Math.floor(fr()*f.T.length),{}));pend("criminal")}}doCars();doPrison();doLife()}},
+ social:{n:()=>3,setup(){},year(){doPeople();doPeople();doWork();doLife();doMoney()}},
+ tycoon:{n:()=>3,setup(){C().money+=5000},year(){doWork();doMoney();doCars();doSocial();doLife()}},
+ student:{n:()=>3,setup(){},year(){doWork();doLife();doPeople();doActor()}},
+ wild:{n:()=>3,setup(){},year(){const c=C();if(c.age>=13)lifestyleAct("smoke","yes");if(c.age>=15)lifestyleAct("drink","heavy");doCrime(fr()<.5?1:0);doPrison();doPeople();doLife();doFame()}},
+ mixed:{n:()=>4,setup(){},year(){for(let i=0;i<4;i++)fp([doActor,doFame,doSocial,doPeople,doCrime.bind(null,1),doPrison,doCars,doWork,doMoney,doLife])()}}
+};
+const SNAMES=Object.keys(STRATS);const lives=[];
+for(let n=0;n<__N;n++){const name=SNAMES[n%SNAMES.length],ST=STRATS[name];CTX=name+" #"+n;
+ tryDo("newLife",()=>newLife(null,null,null));S.rng=n*7919+__SEED;if(fr()<.3)tryDo("setCountry",()=>{});
+ const life={name,age:0,cause:"",net:0,prison:0,fame:0,kids:0,record:0};
+ tryDo("setup",()=>ST.setup());
+ let guard=0;
+ while(C().alive&&C().age<125&&guard++<140){CTX=name+" #"+n+" age "+C().age;if(__TRACE==="#"+n&&guard>1)console.log("TRACE",C().age,"prison="+!!C().prison,"fug="+C().fugitive,"pending="+(S.pending&&S.pending.kind),"case="+(S.case&&S.case.crime),"home="+C().home.type,"money="+C().money,"energy="+C().st.energy,(S.log[S.log.length-1]||{e:[]}).e.slice(-2).map(x=>x[0].slice(0,80)).join(" / "));
+  pend(name);
+  tryDo("year",()=>ST.year());pend(name);check("action");
+  tryDo("ageUp",()=>ageUp());pend(name);check("ageUp");
+  if(C().prison)life.prison++;
+  if(fame()>T.fameMax)T.fameMax=fame();life.fame=Math.max(life.fame,fame());
+  if(!C().alive&&fr()<.5&&C().people.filter(p=>p.rel==="child"&&p.alive!==false).length){const kids=heirKids?heirKids():[];if(kids&&kids.length){T.heirs++;const r=tryDo("continueAs",()=>continueAs(fp(kids).id));pend(name);check("heir");if(r&&r.ok===false)bug("continueAs refused",r.m)}}}
+ if(guard>=140)bug("LIFE never ended (age "+C().age+")",name);
+ const c=C();life.age=c.age;life.cause=c.cause;life.net=netWorth();life.record=c.record;life.kids=c.people.filter(p=>p.rel==="child").length;if(c.social&&c.social.acc&&Object.keys(c.social.acc).length)T.social.accts++;if(life.fame>=10)T.fameLives++;lives.push(life)}
+const by={};for(const l of lives){const b=by[l.name]||(by[l.name]={lives:0,age:0,prison:0,fame:0,net:[]});b.lives++;b.age+=l.age;b.prison+=l.prison;b.fame=Math.max(b.fame,l.fame);b.net.push(l.net)}
+for(const k in by){const b=by[k];b.avgAge=+(b.age/b.lives).toFixed(1);b.avgPrisonYears=+(b.prison/b.lives).toFixed(1);b.medNet=b.net.sort((a,b)=>a-b)[b.net.length>>1];delete b.age;delete b.prison;delete b.net}
+const bugs=Object.entries(BUGS).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>({bug:k,count:v.n,strategies:Object.keys(v.strategies).join(","),first:v.first}));
+const causes={};lives.forEach(l=>{const k=(l.cause||"?").replace(/complications from /,"c: ");causes[k]=(causes[k]||0)+1});
+console.log(JSON.stringify({lives:__N,seed:__SEED,bugs,stats:{...T,byStrategy:by,topCauses:Object.entries(causes).sort((a,b)=>b[1]-a[1]).slice(0,8),ages:{min:Math.min(...lives.map(l=>l.age)),max:Math.max(...lives.map(l=>l.age)),avg:+(lives.reduce((s,l)=>s+l.age,0)/__N).toFixed(1)}}},null,1))`;
+let mz=SEED*104729+7;const SM=Object.create(Math);SM.random=()=>{mz=(mz*1103515245+12345)&0x7fffffff;return mz/0x7fffffff};
+const TRACE=process.env.PT_TRACE||'';
+vm.runInNewContext(src+"\n"+harness,{__ev:ev,__jobs:jobs,__N:N,__SEED:SEED,__TRACE:TRACE,console,Math:SM,JSON},{timeout:600000});

@@ -78,6 +78,30 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 
 ## [Unreleased]
 
+### Added (100-life headless playtest harness) – 2026-12-20, Claude
+**What the owner asked for:** Play-test the newest features, run 100 different lives down different paths, check the engines and logic, and report bugs.
+
+**What changed for the player:** None (test tooling only).
+
+**How it works (code):**
+- Web: `web/test/playtest.js` runs the engine in Node `vm` with no DOM. `node test/playtest.js [lives] [seed]` plays N lives across 10 strategies (actor, influencer, criminal, nolicense, thief, social, tycoon, student, wild, mixed) with a seeded `Math.random`, checks invariants after every action and age-up, and prints a JSON bug and stats report. `PT_TRACE="#<life>"` prints a per-year trace. About 12 s per 100 lives; the same seed gives the same output.
+- Swift: None.
+
+**Findings (seeds 1-6; not yet fixed):**
+- Teens (13-17) released from prison or escaped end up `home=homeless` (`canGoHome()` needs a parent with close>=35; escapes always set homeless). Probably a design gap for minors.
+- Seen in seed 1: `c.prison` and `c.fugitive` both set (thief). Seed 2 did not repeat it.
+- A court case (`S.case`) was left open after an age-up with no pending prompt (thief, mixed).
+- `continueAs` heirs aged 10-13 own a daily-driver car (`web/src/extras.js` near line 284).
+- Some lives stalled at age 44-78 (loop guard hit). Cause not found; could be a harness artifact.
+- Balance: lung cancer is the top cause of death (36 of 100); criminal-type lives average 26-40 years in prison.
+
+**Web ↔ Swift parity:** Web test tooling only.
+
+**Tests:** playtest.js added. It reports findings, not pass/fail. Swift not compiled.
+
+**Files touched:** `web/test/playtest.js`, `CHANGELOG.md`
+
+**Not done / follow-ups:** Triage and fix the findings above (web first, then Swift). Handoff block is otherwise unchanged.
 
 ### Fixed (Acting income and cash-reserve mortgage qualification) – 2026-12-19, ChatGPT
 **What the owner asked for:** Recognize movie/TV pay as income for property mortgages and account for large bank balances so wealthy characters need not pay the entire property price in cash.
