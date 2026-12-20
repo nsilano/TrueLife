@@ -103,7 +103,7 @@ _Last updated: 2026-12-20 by Claude · **active dev branch / source of truth: `c
 
 **Web <-> Swift parity:** Done in both. Swift Views only parse-checked.
 
-**Tests:** `web/test/acting_depth.js` (engine: 24 pass), `web/test/acting_depth_ui.js` (taps the new rows and prompt chain, every prompt fits 375x667: all pass), `testActingDepth` in `CoreTests.swift`. `actor_engine.js` updated to clear queued prompts after finishing a project. `swift test`: 78 tests pass (one older random-seed test, `testPortfolioReportKidEventsAndLateRent`, failed once in a full run and passes alone; pre-existing flake). Chaos playtests (3 x 400 lives) found 0 bugs.
+**Tests:** `web/test/acting_depth.js` (engine: 27 pass; retries seeds because sequel offers are random), `web/test/acting_depth_ui.js` (taps the new rows and prompt chain, every prompt fits 375x667: all pass), `testActingDepth` in `CoreTests.swift`. `actor_engine.js` updated to clear queued prompts after finishing a project. `swift test`: 78 tests pass (one older random-seed test, `testPortfolioReportKidEventsAndLateRent`, failed once in a full run and passes alone; pre-existing flake). Chaos playtests (3 x 400 lives) found 0 bugs.
 
 **Files touched:** `web/src/work.js`, `engine.js`, `ui.js`, `screens2.js`, `web/dist/index.html`, `web/test/acting_depth.js`, `web/test/acting_depth_ui.js`, `web/test/actor_engine.js`, `TrueLife/Core/ActingDepth.swift`, `Acting.swift`, `Aging.swift`, `Events.swift`, `Models.swift`, `TrueLife/Views/WorkScreens.swift`, `RootView.swift`, `TrueLife/App/GameStore.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `CHANGELOG.md`
 

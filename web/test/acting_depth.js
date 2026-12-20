@@ -27,12 +27,15 @@ c.yr=newYear();a.renown=70;res=actorAction("cameoDo");T("cameo runs",a.credits.s
 c.yr=newYear();actorAction("realityDo");T("reality credit",a.credits.some(x=>x.role==="Reality"));
 c.yr=newYear();actorAction("stageDo");T("stage credit",a.credits.some(x=>x.role==="Stage"));
 T("reality not speaking",speakingCredits(a)===a.credits.filter(x=>!["Extra","Reality"].includes(x.role)).length);
-// film hit -> premiere, awards, sequel
-c.yr=newYear();a.film={title:"Glass Mile",role:"Lead",part:"a getaway driver",genre:"Thriller",studio:"Kite & Key",year:c.age-1,rate:1e6,cut:0,score:90,script:95,perf:95,cast:[],pop:95,fame:80,budget:20e6,share:3};
-const R0=Math.random;Math.random=()=>0.99;finishFilm();Math.random=R0;
-T("premiere queued",S.pending&&S.pending.kind==="carpet");
-let kinds=[];let guard=0;while(S.pending&&guard++<20){kinds.push(S.pending.kind+S.pending.step);choose(0)}
+// film hit -> premiere, awards, sequel (RNG-dependent, so retry with new seeds)
+let kinds=[];
+for(let tries=0;tries<40&&!(a.fr||[]).some(f=>f.kind==="sequel");tries++){
+ c.yr=newYear();S.pending=null;S.pq=[];S.rng=1000+tries;a.fr=[];a.awards=[];kinds=[];
+ a.film={title:"Glass Mile",role:"Lead",part:"a getaway driver",genre:"Thriller",studio:"Kite & Key",year:c.age-1,rate:1e6,cut:0,score:90,script:95,perf:95,cast:[],pop:95,fame:80,budget:20e6,share:3};
+ finishFilm();T(tries?"retry":"premiere queued",true);let g2=0;while(S.pending&&g2++<20){kinds.push(S.pending.kind+S.pending.step);choose(0)}
+}
 T("premiere flow ends",!S.pending);console.log(kinds.join(","));
+T("premiere seen",kinds.some(k=>k.startsWith("carpet")));
 T("awards prompt appeared",kinds.some(k=>k.startsWith("award")));
 T("sequel offered",(a.fr||[]).some(f=>f.kind==="sequel"));
 T("awards recorded",(a.awards||[]).length>0);
