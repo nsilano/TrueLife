@@ -1908,7 +1908,13 @@ extension CoreTests {
         XCTAssertEqual(nomin,0.5685,accuracy:0.000001)
         XCTAssertEqual(base,35)
         XCTAssertEqual(g.awardWinChance(base,"mine",0,true),0.38,accuracy:0.000001)
-        XCTAssertEqual(g.awardWinChance(100,"mine",0,true),0.38,accuracy:0.000001)
+        XCTAssertEqual(g.awardWinChance(100,"mine",0,true),0.42,accuracy:0.000001)
+        XCTAssertEqual(g.awardNominationChance("mine",100,100,100,100,100),0.6485,accuracy:0.000001)
+        XCTAssertEqual(g.awardBaseOdds("mine",100,100,100,100,100),39)
+        XCTAssertGreaterThan(g.awardNominationChance("mine",90,90,90,80,100),g.awardNominationChance("mine",90,90,90,80,50))
+        XCTAssertGreaterThan(g.awardBaseOdds("mine",90,90,90,80,100),g.awardBaseOdds("mine",90,90,90,80,50))
+        XCTAssertEqual(g.awardNominationChance("show",90,90,90,80,0),g.awardNominationChance("show",90,90,90,80,100))
+        XCTAssertEqual(g.awardBaseOdds("co",90,90,90,80,0),g.awardBaseOdds("co",90,90,90,80,100))
         XCTAssertLessThan(g.awardWinChance(base,"mine",3,true),g.awardWinChance(base,"mine",2,true))
         XCTAssertLessThan(g.awardWinChance(base,"mine",10,true),g.awardWinChance(base,"mine",3,true))
         XCTAssertGreaterThan(g.awardWinChance(base,"mine",100,true),0)
@@ -1924,6 +1930,14 @@ extension CoreTests {
             if g.s.pending?.ctx?["noms"]?.contains("|mine|") == true { nominated += 1 }
         }
         XCTAssertGreaterThan(nominated,500); XCTAssertLessThan(nominated,650)
+        g.c.fameDev = 100
+        var famousNominated = 0
+        for seed in 0..<1000 {
+            g.s.pending = nil; g.s.pq = nil; g.s.rng = Mulberry(seed: UInt32(seed))
+            g.awardCheck(title:"Test",role:"Lead",perf:100,cast:[],tv:false,credit:credit)
+            if g.s.pending?.ctx?["noms"]?.contains("|mine||39") == true { famousNominated += 1 }
+        }
+        XCTAssertGreaterThan(famousNominated,nominated)
         var p = Pending(kind:"award",text:"Test",choices:g.opts(["Attend","Watch"]))
         p.ctx = ["t":"Test","nm":"Golden Lantern Awards","noms":"Best Lead Performance|mine||35"]
         g.s.pending = nil; g.s.rng = Mulberry(seed:910); g.awardResolve(p, attend:false)

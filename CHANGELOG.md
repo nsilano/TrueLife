@@ -6,7 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (not merged; `main` is outdated) · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- **Competitive acting awards (web + Swift; Swift compile pending):** qualifying performances roll for nominations, individual win odds scale with performance and reception but cap at 38% including attendance, and prior recorded wins beyond two taper player award odds by 15% per additional win (minimum quarter multiplier). No hard cap or UI changes.
+- **Competitive acting awards (web + Swift; Swift compile pending):** qualifying performances roll for nominations; personal fame contributes up to +8 percentage points to nomination and +4 points to conditional win odds, in addition to acting performance, reception and industry standing. Individual win odds cap at 42% including attendance; prior recorded wins beyond two taper player award odds by 15% per additional win (minimum quarter multiplier). No hard cap or UI changes.
 - Audition menu: removed the large decorative casting-board icon and its entire container on web; Swift already has no such header. All five menu rows are unchanged.
 - **Fame and mood consequences (web + Swift; Swift compile pending):** actor scandal answers, red-carpet remarks, award speeches, publicity stunts and image repair now change public fame in addition to existing industry standing/production metrics. Shared celebrity events can directly change fame, even without social accounts. Actual fame gains lift mood and losses lower it, across completed actions, choices and birthdays. Signed deltas use existing result bars.
 - **TV renewals (web + Swift; Swift compile pending):** reception, performance and audience/viewership still influence renewal; season 10 onward has a 5% relative reduction per additional season past nine, and every eligible season has an independent 15% external cancellation chance with a studio/network reason. No fixed season cap.
@@ -45,6 +45,7 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
 ### Build and test status (updated 2026-12-20)
+- **Latest feature:** personal fame boosts individual acting award nomination/win chances; award_balance.js, acting_depth.js (32/32), actor_engine.js, tv_renewal.js and fame_mood.js pass. Swift regression updated, compiler unavailable.
 - **Latest feature:** competitive acting awards. award_balance.js, acting_depth.js (32/32, three runs), actor_engine.js, tv_renewal.js and fame_mood.js pass. Swift regression added; Swift compiler unavailable.
 - **Latest fix:** Audition decorative header removed. Web rebuilt; static regression confirms exact previous menu minus hero. Playwright acting_depth_ui.js cannot launch (Chromium missing). Swift unchanged.
 - **Latest feature:** fame and mood consequences. fame_mood.js, fame.js, actor_engine.js, acting_depth.js (34/34), tv_renewal.js and actor_mortgage.js pass. Swift test added but unavailable Swift compiler; fame_trickle.js and curveballs.js blocked by missing Chromium.
@@ -89,6 +90,24 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (personal fame influences acting awards) – 2026-12-20, ChatGPT
+**What the owner asked for:** Account for the player's own fame, so more famous actors are more likely to be nominated and win.
+
+**What changed for the player:**
+- Linear bonus from the actual public fame score (0–100): +0.08 percentage points per fame point to personal nomination odds (maximum +8), and +0.04 points per fame point to personal conditional win odds before rounding (maximum +4). Personal nomination cap is now 65%; conditional win base cap is 39% (42% including attendance). At zero fame the original quality-based odds are unchanged. All existing quality/role thresholds, review, industry standing, audience factors and career repeat-win taper remain.
+- At 90 performance/critical/audience, 80 industry standing, and before the repeat-win taper, 0 fame gives 41.95% nomination and 29% win if nominated with attendance (12.17% overall); 100 fame gives 49.95% nomination and 33% win if nominated with attendance (16.48% overall). Perfect scores and 100 fame give 64.85% × 42% = 27.24% overall. Production and co-star odds unaffected.
+
+**How it works (code):** web/src/work.js and TrueLife/Core/ActingDepth.swift pass current public fame from awardCheck into awardNominationChance and awardBaseOdds; apply bonus only to personal categories. Store resulting win odds in existing nomination context so odds aren't rerolled. awardWinChance respects new personal cap and existing career taper. No new save fields or UI changes.
+
+**Web ↔ Swift parity:** Implemented both.
+
+**Tests:** Rebuilt web/dist/index.html (2484 KB, 377 events). Updated award_balance.js tests same-quality fame comparisons, cap, actual nomination using visible fame, production/co-star invariance and performance gate. award_balance.js, acting_depth.js (32/32), actor_engine.js, tv_renewal.js and fame_mood.js passed. Swift testCompetitiveAwardNominationsAndWins updated; compiler unavailable.
+
+**Files touched:** web/src/work.js, web/dist/index.html, web/test/award_balance.js, TrueLife/Core/ActingDepth.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Swift compilation and live deployment verification.
+
 
 ### Changed (competitive acting nominations and awards) – 2026-12-20, ChatGPT
 **What the owner asked for:** Make award nominations and wins difficult but fair. Higher performance should increase both chances, even outstanding performers can miss out, and repeated wins should become harder without a hard career cap.

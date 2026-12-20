@@ -10,14 +10,25 @@ assert(n(100)>n(90)&&n(90)>n(80)&&n(80)>n(68));assert(w(100)>w(90)&&w(90)>w(80)&
 assert(awardNominationChance("mine",100,100,100,100)<.60);
 assert.equal(awardWinChance(awardBaseOdds("mine",100,100,100,100),"mine",0,true),.38);
 assert(awardNominationChance("show",100,100,100,100)<=.45);
-assert(awardWinChance(100,"mine",0,true)<=.38); // also cap old saved pending nominations
+assert(awardWinChance(100,"mine",0,true)<=.42); // also cap old saved pending nominations
 assert(awardWinChance(35,"mine",3,true)<awardWinChance(35,"mine",2,true));
 assert(awardWinChance(35,"mine",10,true)<awardWinChance(35,"mine",3,true));
 assert(awardWinChance(35,"mine",100,true)>0);
 assert(awardWinChance(12,"co",100,true)===awardWinChance(12,"co",0,true));
 const s={title:"Test",role:"Lead",perf:100,cast:[{role:"Director",id:"d",name:"Director"}]};
 const check=(perf,crit=100,aud=100)=>{S.pending=null;S.pq=[];s.perf=perf;const credit={title:s.title,age:c.age,critical:crit,audience:aud};a.credits=[credit];awardCheck(s,false,credit);return S.pending};
+// Fame is an independent, bounded advantage, without changing eligibility/production or co-star odds.
+const personalN=f=>awardNominationChance("mine",90,90,90,80,f),personalW=f=>awardWinChance(awardBaseOdds("mine",90,90,90,80,f),"mine",0,true);
+assert(personalN(100)>personalN(50)&&personalN(50)>personalN(0));
+assert(personalW(100)>personalW(50)&&personalW(50)>personalW(0));
+assert(Math.abs(awardNominationChance("mine",100,100,100,100,100)-.6485)<1e-9);
+assert.equal(awardWinChance(awardBaseOdds("mine",100,100,100,100,100),"mine",0,true),.42);
+for(const kind of ["show","co"]){assert.equal(awardNominationChance(kind,90,90,90,80,0),awardNominationChance(kind,90,90,90,80,100));assert.equal(awardBaseOdds(kind,90,90,90,80,0),awardBaseOdds(kind,90,90,90,80,100))}
 const realRng=rnd;
+c.fameDev=0;rnd=()=>.60;assert.equal(check(100),null);
+c.fameDev=100;let famous=check(100);assert.equal(famous.ctx.noms.find(x=>x.kind==="mine").odds,39);
+assert.equal(check(67),null); // fame cannot bypass personal performance gate
+c.fameDev=0;
 rnd=()=>.99;assert.equal(check(100),null);
 rnd=()=>.20;assert.equal(check(68,75,65),null);
 assert(check(100).ctx.noms.some(x=>x.kind==="mine"));

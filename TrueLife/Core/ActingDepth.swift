@@ -99,31 +99,31 @@ extension Game {
 
     // MARK: Awards
     // Competitive nominations and wins, with diminishing returns for repeated career wins.
-    func awardNominationChance(_ kind: String, _ perf: Int, _ crit: Int, _ aud: Int, _ rep: Int) -> Double {
+    func awardNominationChance(_ kind: String, _ perf: Int, _ crit: Int, _ aud: Int, _ rep: Int, _ publicFame: Int = 0) -> Double {
         let odds: Double
-        if kind == "mine" { odds = 10 + Double(perf - 68) * 0.9 + Double(crit - 75) * 0.35 + Double(aud - 65) * 0.18 + Double(rep) * 0.03 }
+        if kind == "mine" { odds = 10 + Double(perf - 68) * 0.9 + Double(crit - 75) * 0.35 + Double(aud - 65) * 0.18 + Double(rep) * 0.03 + Double(clamp(publicFame)) * 0.08 }
         else if kind == "show" { odds = 8 + Double(crit - 75) * 0.85 + Double(aud - 65) * 0.45 }
         else { odds = 6 + Double(crit - 75) * 0.2 + Double(aud - 65) * 0.1 }
-        return max(0, min(kind == "mine" ? 60 : kind == "show" ? 45 : 15, odds)) / 100
+        return max(0, min(kind == "mine" ? 65 : kind == "show" ? 45 : 15, odds)) / 100
     }
-    func awardBaseOdds(_ kind: String, _ perf: Int, _ crit: Int, _ aud: Int, _ rep: Int) -> Int {
+    func awardBaseOdds(_ kind: String, _ perf: Int, _ crit: Int, _ aud: Int, _ rep: Int, _ publicFame: Int = 0) -> Int {
         let odds: Double
-        if kind == "mine" { odds = 7 + Double(perf - 68) * 0.55 + Double(crit - 75) * 0.28 + Double(rep) * 0.035 }
+        if kind == "mine" { odds = 7 + Double(perf - 68) * 0.55 + Double(crit - 75) * 0.28 + Double(rep) * 0.035 + Double(clamp(publicFame)) * 0.04 }
         else if kind == "show" { odds = 8 + Double(crit - 75) * 0.65 + Double(aud - 65) * 0.3 }
         else { odds = 12 }
-        return max(1, min(kind == "co" ? 15 : 35, jsRound(odds)))
+        return max(1, min(kind == "co" ? 15 : kind == "mine" ? 39 : 35, jsRound(odds)))
     }
     func awardWinChance(_ base: Int, _ kind: String, _ priorWins: Int, _ attend: Bool) -> Double {
-        let odds = max(0, min(kind == "co" ? 15 : 35, base)) + (attend && kind == "mine" ? 3 : 0)
+        let odds = max(0, min(kind == "co" ? 15 : kind == "mine" ? 39 : 35, base)) + (attend && kind == "mine" ? 3 : 0)
         let taper = kind == "co" ? 1.0 : max(0.25, pow(0.85, Double(max(0, priorWins - 2))))
         return Double(odds) * taper / 100
     }
     func awardCheck(title: String, role: String, perf: Int, cast: [ActorCareer.Member], tv: Bool, credit: ActorCareer.Credit) {
-        let crit: Int = credit.critical ?? 0, aud: Int = credit.audienceScore ?? 0, rep0 = actRep(c.actor)
+        let crit: Int = credit.critical ?? 0, aud: Int = credit.audienceScore ?? 0, rep0 = actRep(c.actor), publicFame = fame
         if crit < 75 || aud < 65 || c.prison != nil || c.retired { return }
         var noms: [String] = []   // "cat|kind|who|odds"
-        func nominate(_ kind: String) -> Bool { ch(awardNominationChance(kind, perf, crit, aud, rep0)) }
-        func odds(_ kind: String) -> Int { awardBaseOdds(kind, perf, crit, aud, rep0) }
+        func nominate(_ kind: String) -> Bool { ch(awardNominationChance(kind, perf, crit, aud, rep0, publicFame)) }
+        func odds(_ kind: String) -> Int { awardBaseOdds(kind, perf, crit, aud, rep0, publicFame) }
         if nominate("show") { noms.append("\(tv ? "Best Series" : "Best Picture")|show||\(odds("show"))") }
         if Game.mainRoles.contains(role) && perf >= 68 && crit >= 72 && nominate("mine") {
             let lead: Bool = role == "Lead" || role == "Regular"
