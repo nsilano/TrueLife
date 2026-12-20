@@ -79,6 +79,23 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 
 ## [Unreleased]
 
+### Fixed (death drops an open court case; chaos playtest mode) – 2026-12-20, Claude
+**What the owner asked for:** "Run the test with 500 lives and pursue different paths for every single life... report back."
+
+**What changed for the player:** If you die in the same year you are arrested (for example the stolen-car catch), the court case is cleared instead of lingering.
+
+**How it works (code):**
+- Web: `engine.js` `die()` also sets `S.case=null`. `test/playtest.js` gains chaos mode (`PT_CHAOS=1 node test/playtest.js 500 <seed>`): each life builds its own recipe (2-6 random modules, repeats, smoking/drinking, no-license, starting cash, optional early stop, ~470 unique recipes per 500 lives) and a new check that guilty verdicts add a prior and acquittals add none.
+- Swift: `Aging.swift` `die()` clears `s.courtCase`. Not compiled.
+
+**Web ↔ Swift parity:** Done in both (Swift uncompiled).
+
+**Tests:** Chaos seeds 1-4 and 11 (500 lives each, 466-478 unique recipes): 0 bugs. Classic strategies seeds 9, 10 (500 each): 0 bugs after the fix (1 before). Verdict probe: 1499 Guilty and 117 Not Guilty in seed 4, no prior mismatches.
+
+**Files touched:** `web/src/engine.js`, `web/test/playtest.js`, `web/dist/index.html`, `TrueLife/Core/Aging.swift`, `CHANGELOG.md`
+
+**Not done / follow-ups:** Balance: lung cancer is about 35% of deaths, criminal and thief lives average 25-41 years in prison, wild lives about 30. The stats counters `gifts` and `tvSeasons` in playtest.js are unused placeholders (always 0).
+
 ### Fixed (playtest bugs: prison, court, heirs) – 2026-12-20, Claude
 **What the owner asked for:** "Fix everything please and re run the test with 200 lives now."
 

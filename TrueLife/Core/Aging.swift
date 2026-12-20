@@ -523,7 +523,7 @@ extension Game {
 
     func die(_ cause: String) {
         if !c.alive { return }
-        c.alive = false; c.cause = cause; c.st.health = 0; s.pending = nil
+        c.alive = false; c.cause = cause; c.st.health = 0; s.pending = nil; s.courtCase = nil
         write("You died of \(cause) at age \(c.age).")
     }
 }

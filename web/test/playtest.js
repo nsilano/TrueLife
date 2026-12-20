@@ -21,6 +21,8 @@ function evNeg(e){const l=[e.effects,...(e.choices||[]).map(c=>c.effects)].filte
 happen=function(e){T.ev[e.cat||"?"]=(T.ev[e.cat||"?"]||0)+1;if(evNeg(e))T.evBad[e.cat||"?"]=(T.evBad[e.cat||"?"]||0)+1;return _happen.apply(this,arguments)};
 present=function(e){T.ev[e.cat||"?"]=(T.ev[e.cat||"?"]||0)+1;if(evNeg(e))T.evBad[e.cat||"?"]=(T.evBad[e.cat||"?"]||0)+1;return _present.apply(this,arguments)};
 const _nle=noLicenseEvent;noLicenseEvent=function(){const c=C(),had=!!S.pending,r=_nle.apply(this,arguments);if(r){T.nolic.fired++;const own=!!(c.car||(c.cars||[]).length);if(c.license||!own||c.prison||c.age<14){T.nolic.bad++;bug("NOLICENSE EVENT fired when it shouldn't (license="+c.license+" owns="+own+" prison="+!!c.prison+" age="+c.age+")")}}return r};
+const _rp=resolvePlea;resolvePlea=function(p,i){const c=C(),tot=()=>Object.values(c.hist||{}).reduce((a,h)=>a+h.n,0),b=tot(),ch0=S.case?S.case.charges.length:0;S.verdict=null;const r=_rp.apply(this,arguments);const d=tot()-b,t=S.verdict&&S.verdict.title||"";T.verdicts[t.split(":")[0]]=(T.verdicts[t.split(":")[0]]||0)+1;
+ if(/^Guilty|Fined/.test(t)&&d<1)bug("PRIORS guilty verdict added no prior",t);if(/Not Guilty|Acquit|Free/i.test(t)&&d>0)bug("PRIORS acquittal added a prior",t);if(!t&&S.case===null&&ch0)bug("PLEA no verdict shown","");return r};
 const _st=startTrial;startTrial=function(name,years,text,o){T.trials++;const c=C(),pr=priors(name);const r=_st.apply(this,arguments);if(S.case){const k=S.case;if(k.years[1]<k.years[0])bug("TRIAL years inverted",JSON.stringify(k.years));if(pr>=6&&!k.juv&&k.years[1]>0&&k.years[0]<1&&years[1]<=0)bug("6+ priors fine-only charge not raised to jail",JSON.stringify(k.years))}return r};
 const _stp=sendToPrison;sendToPrison=function(y,cr){T.prisonEntries++;if(!(y>=1))bug("SENTENCE <1 year sent to prison",y);return _stp.apply(this,arguments)};
 const _ssd=sellStolen;
@@ -104,9 +106,17 @@ const STRATS={
  mixed:{n:()=>4,setup(){},year(){for(let i=0;i<4;i++)fp([doActor,doFame,doSocial,doPeople,doCrime.bind(null,1),doPrison,doCars,doWork,doMoney,doLife])()}}
 };
 const SNAMES=Object.keys(STRATS);const lives=[];
-for(let n=0;n<__N;n++){const name=SNAMES[n%SNAMES.length],ST=STRATS[name];CTX=name+" #"+n;
+// Chaos mode: every life gets its own random recipe (modules, weights, vices, crime appetite, license, wealth).
+const MODS={people:()=>doPeople(),actor:()=>doActor(),fame:()=>doFame(),social:()=>doSocial(),crime1:()=>doCrime(1),crime2:()=>doCrime(2),prison:()=>doPrison(),cars:()=>doCars(),work:()=>doWork(),money:()=>doMoney(),life:()=>doLife()};
+function makeChaos(n){const keys=Object.keys(MODS),k=2+Math.floor(fr()*5),set=[];while(set.length<k){const m=fp(keys);if(!set.includes(m))set.push(m)}
+ if(!set.includes("prison"))set.push("prison");
+ const r={set,reps:1+Math.floor(fr()*4),smoke:fr()<.3,drink:fr()<.35?fp(["light","heavy"]):null,nolic:fr()<.2,cash:Math.floor(fr()*fr()*200000),stopAt:fr()<.15?20+Math.floor(fr()*50):999};
+ return{path:r.set.join("+")+(r.smoke?"+smoke":"")+(r.drink?"+"+r.drink:"")+(r.nolic?"+nolic":""),setup(){C().money+=r.cash},year(){const c=C();if(c.age>=r.stopAt&&!c.prison)return;if(r.nolic)c.license=false;if(r.smoke&&c.age>=13)lifestyleAct("smoke","yes");if(r.drink&&c.age>=15)lifestyleAct("drink",r.drink);doLife();for(let i=0;i<r.reps;i++)for(const m of r.set)if(fr()<.6)tryDo("mod "+m,MODS[m])}}}
+const PATHS={};
+
+for(let n=0;n<__N;n++){const ST=__CHAOS?makeChaos(n):STRATS[SNAMES[n%SNAMES.length]],name=__CHAOS?"chaos":SNAMES[n%SNAMES.length];if(__CHAOS)PATHS[ST.path]=1;CTX=name+" #"+n;
  tryDo("newLife",()=>newLife(null,null,null));S.rng=n*7919+__SEED;if(fr()<.3)tryDo("setCountry",()=>{});
- const life={name,age:0,cause:"",net:0,prison:0,fame:0,kids:0,record:0};
+ const life={path:ST.path,name,age:0,cause:"",net:0,prison:0,fame:0,kids:0,record:0};
  tryDo("setup",()=>ST.setup());
  let guard=0;
  while(C().alive&&C().age<125&&guard++<400){CTX=name+" #"+n+" age "+C().age;if(__TRACE==="#"+n&&guard>1)console.log("TRACE",C().age,"prison="+!!C().prison,"fug="+C().fugitive,"pending="+(S.pending&&S.pending.kind),"case="+(S.case&&S.case.crime),"home="+C().home.type,"money="+C().money,"energy="+C().st.energy,(S.log[S.log.length-1]||{e:[]}).e.slice(-2).map(x=>x[0].slice(0,80)).join(" / "));
@@ -122,7 +132,7 @@ const by={};for(const l of lives){const b=by[l.name]||(by[l.name]={lives:0,age:0
 for(const k in by){const b=by[k];b.avgAge=+(b.age/b.lives).toFixed(1);b.avgPrisonYears=+(b.prison/b.lives).toFixed(1);b.medNet=b.net.sort((a,b)=>a-b)[b.net.length>>1];delete b.age;delete b.prison;delete b.net}
 const bugs=Object.entries(BUGS).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>({bug:k,count:v.n,strategies:Object.keys(v.strategies).join(","),first:v.first}));
 const causes={};lives.forEach(l=>{const k=(l.cause||"?").replace(/complications from /,"c: ");causes[k]=(causes[k]||0)+1});
-console.log(JSON.stringify({lives:__N,seed:__SEED,bugs,stats:{...T,byStrategy:by,topCauses:Object.entries(causes).sort((a,b)=>b[1]-a[1]).slice(0,8),ages:{min:Math.min(...lives.map(l=>l.age)),max:Math.max(...lives.map(l=>l.age)),avg:+(lives.reduce((s,l)=>s+l.age,0)/__N).toFixed(1)}}},null,1))`;
+console.log(JSON.stringify({lives:__N,seed:__SEED,uniquePaths:Object.keys(PATHS).length,young:lives.filter(l=>l.age<30).map(l=>l.age+' '+l.cause+' | '+(l.path||'')).slice(0,25),bugs,stats:{...T,byStrategy:by,topCauses:Object.entries(causes).sort((a,b)=>b[1]-a[1]).slice(0,8),ages:{min:Math.min(...lives.map(l=>l.age)),max:Math.max(...lives.map(l=>l.age)),avg:+(lives.reduce((s,l)=>s+l.age,0)/__N).toFixed(1)}}},null,1))`;
 let mz=SEED*104729+7;const SM=Object.create(Math);SM.random=()=>{mz=(mz*1103515245+12345)&0x7fffffff;return mz/0x7fffffff};
 const TRACE=process.env.PT_TRACE||'';
-vm.runInNewContext(src+"\n"+harness,{__ev:ev,__jobs:jobs,__N:N,__SEED:SEED,__TRACE:TRACE,console,Math:SM,JSON},{timeout:600000});
+vm.runInNewContext(src+"\n"+harness,{__ev:ev,__jobs:jobs,__N:N,__SEED:SEED,__TRACE:TRACE,__CHAOS:!!process.env.PT_CHAOS,console,Math:SM,JSON},{timeout:600000});
