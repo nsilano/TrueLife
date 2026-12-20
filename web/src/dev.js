@@ -12,7 +12,7 @@ function devJump(target,safe){const c=C();target=Math.min(120,Math.round(+target
  return R(c.alive?`Jumped ahead to age ${c.age}.`:`You died at ${c.age} on the way.`)}
 function devMaxStats(){const c=C();for(const k of["health","mood","smarts","charm","energy"])c.st[k]=100;c.fit=100;c.stress=0;return R("Stats maxed out.")}
 function devLicense(){const c=C();c.license=true;return R("You now have a driver's license.")}
-function devClearRecord(){const c=C();c.record=0;c.fugitive=false;return R("Criminal record cleared.")}
+function devClearRecord(){const c=C();c.record=0;c.hist={};c.fugitive=false;return R("Criminal record cleared.")}
 function devDiploma(){const c=C();c.ed.diploma=true;if(c.ed.stage!=="college")c.ed.stage="finished";return R("High school diploma granted.")}
 function devClearEvent(){if(!S.pending)return R("No event is waiting.",false);S.pending=null;return R("Event dismissed.")}
 function devSocTier(k){if(!SOC_TIERS[k])return R("Pick a level.",false);const s=soc();s.tier=k;return R(`Social media potential set to ${SOC_TIERS[k].name}.`)}

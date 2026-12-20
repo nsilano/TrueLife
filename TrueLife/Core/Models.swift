@@ -109,6 +109,7 @@ public struct Job: Codable, Equatable {
 /// One line of the resume: a job the player used to hold.
 public struct JobStint: Codable, Equatable { public var t: String; public var emp: String; public var from: Int; public var to: Int }
 /// One entry of the criminal history.
+public struct PriorEntry: Codable, Equatable { public var n = 0, fines = 0, jail = 0, last = 0 }
 public struct CrimeEntry: Codable, Equatable { public var n: String; public var age: Int; public var res: String }
 
 /// A home you live in or a rental property.
@@ -334,6 +335,8 @@ public struct Character: Codable, Equatable {
     public var preg: Pregnancy? = nil
     public var jobHist: [JobStint]? = nil
     public var crimeLog: [CrimeEntry]? = nil
+    /// Criminal history by offense (lowercased charge name): convictions and tickets the court counts as priors.
+    public var hist: [String: PriorEntry]? = nil
     public var caught = 0
     public var alive = true
     public var cause: String? = nil

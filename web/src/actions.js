@@ -296,18 +296,21 @@ function keepStolenCar(v,verb){const c=C(),K=v.car;add("mood",ri(1,4));
  c.car=car;return R(`You managed to ${verb}. It's your daily driver now, but it's stolen: the police could pull you over. You can also sell it to a chop shop.`)}
 // The police find a stolen car: it's taken back and you're arrested for car theft.
 // Yearly random event, only for people who own a car but have no driver's license: the police pull you over.
+const NOLIC="driving without a license";
 function noLicenseEvent(){const c=C(),k=c.car||(c.cars||[])[0];if(!k||c.license||c.prison||c.age<14||S.pending)return false;
  if(!ch(c.car?.12:.04))return false;const nm=carInfo(k).name;
- S.pending={kind:"nolicense",title:"Pulled Over",cat:"Driving",tone:"no",text:c.car?`Flashing lights fill your mirror while you're driving your ${nm}. The officer walks up and asks for your driver's license. You don't have one.`:`A patrol car pulls you over while you're driving the ${nm} from your garage. The officer asks for your driver's license. You don't have one.`,
-  rows:[["Car",nm],["License","None"],["Criminal record",c.record?String(c.record):"Clean"]],
+ S.pending={kind:"nolicense",title:"Pulled Over",cat:"Driving",tone:"no",text:(c.car?`Flashing lights fill your mirror while you're driving your ${nm}. The officer walks up and asks for your driver's license. You don't have one.`:`A patrol car pulls you over while you're driving the ${nm} from your garage. The officer asks for your driver's license. You don't have one.`)+(priors(NOLIC)?` The officer runs your name and finds ${priorWord(NOLIC)}.`:""),
+  rows:[["Car",nm],["License","None"],["Priors for this",priors(NOLIC)?String(priors(NOLIC)):"None"],["Criminal record",c.record?String(c.record):"Clean"]],
   choices:[{i:0,text:"Admit you have no license",ok:true},{i:1,text:"Talk your way out of it",ok:true},{i:2,text:"Drive off",ok:true}]};return true}
 function resolveNoLicense(p,i){const c=C(),k=c.car||(c.cars||[])[0],nm=k?carInfo(k).name:"car";
  const arrested=(crime,years,text)=>{c.record++;add("mood",-6);add("stress",12);startTrial(crime,years,text)};
- if(i===0){if(ch(.6)){const f=px(ri(150,600));c.money-=f;add("mood",-3);write(`You told the officer the truth. You got a ${money(f)} ticket for driving without a license and a stern warning to stay off the road.`);return}
+ const pn=priors(NOLIC);
+ // Tickets get more expensive with every prior; from the third prior on, you're arrested every time.
+ if(i===0){if(pn<3&&ch(.85-.12*pn)){const f=Math.round(px(ri(150,600))*(1+.6*pn));c.money-=f;add("mood",-3);addPrior(NOLIC,"fine");write(`You told the officer the truth. You got a ${money(f)} ticket for driving without a license${pn?` (more than usual because of your ${priorWord(NOLIC)})`:""} and a stern warning to stay off the road.`);return}
   return arrested("driving without a license",[0,1],`You admitted you had no license, but the officer arrested you anyway for driving your ${nm} without one.`)}
- if(i===1){if(ch(.2+c.st.charm/250)){add("stress",4);write("You talked fast and the officer let you go with a warning. You got lucky.");return}
+ if(i===1){if(ch(Math.max(.05,.2+c.st.charm/250-.08*pn))){add("stress",4);write("You talked fast and the officer let you go with a warning. You got lucky.");return}
   return arrested("driving without a license",[0,2],`The officer didn't buy your story, ran your name and found you have no license. You were arrested for driving without one and giving false information.`)}
- if(ch(.3)){add("stress",10);add("mood",-2);write(`You floored it and lost the patrol car. You're not sure the police won't come looking for you.`);return}
+ if(ch(Math.max(.1,.3-.05*pn))){add("stress",10);add("mood",-2);write(`You floored it and lost the patrol car. You're not sure the police won't come looking for you.`);return}
  arrested("evading police while unlicensed",[1,3],`You sped off in your ${nm}, but the patrol car caught up with you quickly. You were arrested for fleeing the police and driving without a license.`)}
 function stolenCarCaught(k,text){const c=C(),nm=carInfo(k).name;if(c.car===k)dropCar();else if(c.cars)c.cars=c.cars.filter(x=>x!==k);
  c.caught++;c.record++;add("mood",-ri(5,10));add("stress",15);const K=CRIMES.find(x=>x.id==="cartheft");startTrial(K.charge,K.years,text.replace("%",nm));return text.replace("%",nm)}
@@ -371,7 +374,14 @@ function lawyerFees(years,juv){const m=Math.max(0,C().money),h=years?years[1]:5;
 const fineRange=()=>[px(200),px(1500)];
 // Repeat offenders: each prior conviction adds 15% (up to double), but never past half again the crime's maximum.
 const repeatMult=()=>1+Math.min(1,.15*Math.max(0,C().record-1));
-function sentenceAt(years,pos){const[lo,hi]=years;if(hi>=40&&pos>=.95)return 60;const base=lo+(hi-lo)*pos,y=Math.round(Math.min(hi*1.5,base*repeatMult()));return Math.max(lo,y)}
+// ----- Criminal history: every conviction or ticket is filed under its offense (c.hist). The court looks at your priors for the SAME offense and gets tougher. -----
+const offKey=n=>String(n||"").toLowerCase().replace(/^(a|an|the)\s+/,"").trim();
+const priors=o=>{const e=(C().hist||{})[offKey(o)];return e?e.n:0};
+function addPrior(o,how){const c=C(),k=offKey(o);if(!k)return;c.hist=c.hist||{};const e=c.hist[k]||(c.hist[k]={n:0,fines:0,jail:0,last:c.age});e.n++;e.last=c.age;if(how==="jail")e.jail++;else e.fines++}
+// Each prior for the same offense adds 25% to the sentence or fine (up to +150%).
+const priorMult=list=>1+Math.min(1.5,.25*Math.max(0,...list.map(priors)));
+const priorWord=(o,n=priors(o))=>`${n} prior${n===1?"":"s"} for ${offKey(o)}`;
+function sentenceAt(years,pos,pm=1){const[lo,hi]=years;if(hi>=40&&pos>=.95)return 60;const base=lo+(hi-lo)*pos,y=Math.round(Math.min(hi*1.5,base*repeatMult()*pm));return Math.max(lo,y)}
 const yrs=y=>y>=60?"life in prison":`${y} year${y===1?"":"s"}`;
 // ----- Justice: every arrest from age 13 goes police → lawyer → plea → verdict. -----
 // Severity index: 0 petty, 1 misdemeanor, 2 felony, 3 serious felony, 4 violent felony.
@@ -382,6 +392,7 @@ const bribeCost=k=>px([300,2000,12000,60000,250000][SEV_IX(k.years)]);
 function startTrial(crimeName,years,text,o){o=o||{};const c=C();years=years.map(y=>y>0?Math.max(1,Math.round(y*CI().pun)):0);logCrime(crimeName);
  let juv=c.age<18,adult="";if(juv&&years[1]>=12&&c.age>=16){juv=false;adult=" Because of how serious it is, you'll be tried as an adult."}
  if(juv)years=years[1]<=0?[0,0]:[0,Math.min(3,Math.ceil(years[1]/3))];
+ const pr=priors(crimeName);if(pr){let up="";if(!juv&&years[1]<=0&&pr>=3){years=pr>=6?[1,2]:[0,1];up=" Prosecutors are pushing for jail time this time."}adult+=`\n\nYour record shows ${priorWord(crimeName,pr)}.${up}`}
  S.case={crime:crimeName,charges:[crimeName],years,juv,fine:years[1]<=0,adult,text,pat:ri(25,90)};arrestPrompt()}
 // The police scene: go quietly, bribe, mouth off or run. The last three can add charges.
 function arrestPrompt(){const k=S.case,c=C(),sv=SEV_IX(k.years),n=[2,3,ri(4,8),ri(9,16),ri(14,24)][sv],b=bribeCost(k);
@@ -419,11 +430,12 @@ function resolvePlea(p,i){const k=S.case,c=C();if(!k)return;S.case=null;const L=
   if(ch(Math.max(.03,chance))){write(L===2?"Your lawyers tore the prosecution apart. Not guilty!":L===1?"Your lawyer found holes in the case. The jury found you not guilty.":"Against the odds, the jury found you not guilty!");add("mood",10);c.record=Math.max(0,c.record-1);crimeResult("Not guilty");return verdict("Not Guilty!","yes")}
   pos=Math.min(1,D.pos[0]+rnd()*(D.pos[1]-D.pos[0])+.05);write("The jury found you guilty.")}
  else{pos=Math.max(0,(i===0?PLEA_POS[0]+rnd()*(PLEA_POS[1]-PLEA_POS[0]):.25+rnd()*.2)-.05*L);write(i===0?`You pleaded guilty to ${cr}.`:`You pleaded no contest to ${cr}.`)}
- if(k.fine){const amt=Math.round((fr[0]+(fr[1]-fr[0])*pos)*repeatMult());c.money-=amt;crimeResult("Fined "+money(amt));write(`You were fined ${money(amt)}.`);return verdict("Guilty","no",[["Fine",money(amt)]])}
- const y=k.juv?Math.round(hi*pos):sentenceAt(k.years,pos);
- if(y<=0){crimeResult("Probation");write("You got probation and community service.");return verdict("Guilty: Probation","",[["Sentence","Probation"]])}
- const P=sendToPrison(y,cr);crimeResult(k.juv?`${yrs(y)} juvenile detention`:yrs(y));
- verdict("Guilty","no",[["Sentence",y>=60?"Life":`${y} year${y>1?"s":""}`],["Prison",P.name],["Security",cap(P.sec)]])}
+ const pm=priorMult(k.charges),np=Math.max(0,...k.charges.map(priors)),npRow=np?[["Priors for this offense",String(np)]]:[],conv=h=>k.charges.forEach(x=>addPrior(x,h));
+ if(k.fine){const amt=Math.round((fr[0]+(fr[1]-fr[0])*pos)*repeatMult()*pm);c.money-=amt;conv("fine");crimeResult("Fined "+money(amt));write(`You were fined ${money(amt)}.`);return verdict("Guilty","no",[["Fine",money(amt)],...npRow])}
+ const y=k.juv?Math.round(hi*pos):sentenceAt(k.years,pos,pm);
+ if(y<=0){conv("fine");crimeResult("Probation");write("You got probation and community service.");return verdict("Guilty: Probation","",[["Sentence","Probation"],...npRow])}
+ conv("jail");const P=sendToPrison(y,cr);crimeResult(k.juv?`${yrs(y)} juvenile detention`:yrs(y));
+ verdict("Guilty","no",[["Sentence",y>=60?"Life":`${y} year${y>1?"s":""}`],["Prison",P.name],["Security",cap(P.sec)],...npRow])}
 function verdict(title,tone,rows,kicker,art){S.verdict={title,tone,rows,kicker,art:art||(tone==="no"&&rows?"handcuffs":tone==="yes"?"gavel":"handcuffs")}}
 
 function resolveTrial(p,i){const c=C();if(!p.v2)i=i+1;const[lo,hi]=p.years,fr=fineRange();

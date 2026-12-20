@@ -590,11 +590,27 @@ extension Game {
     var fineRange: (Int, Int) { (Pr.px(200), Pr.px(1500)) }
     /// Repeat offenders: each prior conviction adds 15% (up to double), but never past half again the crime's maximum.
     var repeatMult: Double { 1 + min(1, 0.15 * Double(max(0, c.record - 1))) }
-    func sentenceAt(_ years: [Int], _ pos: Double) -> Int {
+    // MARK: Criminal history: every conviction or ticket is filed under its offense. The court looks at your priors for the SAME offense and gets tougher.
+    static func offKey(_ n: String) -> String {
+        var s = n.lowercased().trimmingCharacters(in: .whitespaces)
+        for a in ["a ", "an ", "the "] where s.hasPrefix(a) { s = String(s.dropFirst(a.count)); break }
+        return s.trimmingCharacters(in: .whitespaces)
+    }
+    func priors(_ o: String) -> Int { c.hist?[Game.offKey(o)]?.n ?? 0 }
+    func addPrior(_ o: String, jail: Bool) {
+        let k = Game.offKey(o); if k.isEmpty { return }
+        var h = c.hist ?? [:], e = h[k] ?? PriorEntry(); e.n += 1; e.last = c.age
+        if jail { e.jail += 1 } else { e.fines += 1 }
+        h[k] = e; c.hist = h
+    }
+    /// Each prior for the same offense adds 25% to the sentence or fine (up to +150%).
+    func priorMult(_ list: [String]) -> Double { 1 + min(1.5, 0.25 * Double(list.map { priors($0) }.max() ?? 0)) }
+    func priorWord(_ o: String, _ n: Int? = nil) -> String { let k = n ?? priors(o); return "\(k) prior\(k == 1 ? "" : "s") for \(Game.offKey(o))" }
+    func sentenceAt(_ years: [Int], _ pos: Double, _ pm: Double = 1) -> Int {
         let lo = years[0], hi = years[1]
         if hi >= 40 && pos >= 0.95 { return 60 }
         let base = Double(lo) + Double(hi - lo) * pos
-        return max(lo, jsRound(min(Double(hi) * 1.5, base * repeatMult)))
+        return max(lo, jsRound(min(Double(hi) * 1.5, base * repeatMult * pm)))
     }
     static func yrs(_ y: Int) -> String { y >= 60 ? "life in prison" : "\(y) year\(y == 1 ? "" : "s")" }
     /// Old saves: a v1/v2 court prompt (plea deal or a lawyer in one step) still resolves.

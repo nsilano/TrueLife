@@ -30,7 +30,7 @@ extension Game {
         return R("Stats maxed out.")
     }
     public func devLicense() -> Result { c.license = true; return R("You now have a driver's license.") }
-    public func devClearRecord() -> Result { c.record = 0; c.fugitive = false; return R("Criminal record cleared.") }
+    public func devClearRecord() -> Result { c.record = 0; c.hist = nil; c.fugitive = false; return R("Criminal record cleared.") }
     public func devDiploma() -> Result {
         c.ed.diploma = true
         if c.ed.stage != "college" { c.ed.stage = "finished" }

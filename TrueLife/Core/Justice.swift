@@ -21,6 +21,12 @@ extension Game {
         var juv = c.age < 18, adult = ""
         if juv && years[1] >= 12 && c.age >= 16 { juv = false; adult = " Because of how serious it is, you'll be tried as an adult." }
         if juv { years = years[1] <= 0 ? [0, 0] : [0, min(3, Int((Double(years[1]) / 3).rounded(.up)))] }
+        let pr = priors(crimeName)
+        if pr > 0 {
+            var up = ""
+            if !juv && years[1] <= 0 && pr >= 3 { years = pr >= 6 ? [1, 2] : [0, 1]; up = " Prosecutors are pushing for jail time this time." }
+            adult += "\n\nYour record shows \(priorWord(crimeName, pr)).\(up)"
+        }
         s.courtCase = CourtCase(crime: crimeName, charges: [crimeName], years: years, juv: juv, fine: years[1] <= 0, adult: adult, text: text, pat: ri(25, 90))
         arrestPrompt()
     }
@@ -121,15 +127,19 @@ extension Game {
             pos = max(0, (i == 0 ? 0.15 + rnd() * 0.15 : 0.25 + rnd() * 0.2) - 0.05 * Double(L))
             write(i == 0 ? "You pleaded guilty to \(cr)." : "You pleaded no contest to \(cr).")
         }
+        let pm = priorMult(k.charges), np = k.charges.map { priors($0) }.max() ?? 0
+        let npRow: [[String]] = np > 0 ? [["Priors for this offense", "\(np)"]] : []
+        func conv(_ jail: Bool) { for x in k.charges { addPrior(x, jail: jail) } }
         if k.fine {
-            let amt = jsRound((Double(fr.0) + Double(fr.1 - fr.0) * pos) * repeatMult)
-            c.money -= amt; crimeResult("Fined " + Fmt.money(amt)); write("You were fined \(Fmt.money(amt)).")
-            return setVerdict("Guilty", "no", [["Fine", Fmt.money(amt)]])
+            let amt = jsRound((Double(fr.0) + Double(fr.1 - fr.0) * pos) * repeatMult * pm)
+            c.money -= amt; conv(false); crimeResult("Fined " + Fmt.money(amt)); write("You were fined \(Fmt.money(amt)).")
+            return setVerdict("Guilty", "no", [["Fine", Fmt.money(amt)]] + npRow)
         }
-        let y = k.juv ? jsRound(Double(hi) * pos) : sentenceAt(k.years, pos)
-        if y <= 0 { crimeResult("Probation"); write("You got probation and community service."); return setVerdict("Guilty: Probation", "", [["Sentence", "Probation"]]) }
+        let y = k.juv ? jsRound(Double(hi) * pos) : sentenceAt(k.years, pos, pm)
+        if y <= 0 { conv(false); crimeResult("Probation"); write("You got probation and community service."); return setVerdict("Guilty: Probation", "", [["Sentence", "Probation"]] + npRow) }
+        conv(true)
         sendToPrison(y, cr); crimeResult(k.juv ? "\(Game.yrs(y)) juvenile detention" : Game.yrs(y))
         let P = c.prison
-        setVerdict("Guilty", "no", [["Sentence", y >= 60 ? "Life" : "\(y) year\(y > 1 ? "s" : "")"], ["Prison", P?.name ?? "Prison"], ["Security", Fmt.cap(P?.sec ?? "medium")]])
+        setVerdict("Guilty", "no", [["Sentence", y >= 60 ? "Life" : "\(y) year\(y > 1 ? "s" : "")"], ["Prison", P?.name ?? "Prison"], ["Security", Fmt.cap(P?.sec ?? "medium")]] + npRow)
     }
 }

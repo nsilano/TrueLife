@@ -14,7 +14,7 @@ const r=await pg.evaluate(()=>{const T=window.__T,c=T.C(),S=T.S(),o={};c.age=30;
  c.license=false;o.unlicensed=tries();
  c.age=10;o.kid=tries();c.age=30;
  const kinds={};for(const ch of [0,1,2]){let hit=0;for(let k=0;k<400&&!hit;k++){S.pending=null;c.prison=null;if(T.noLicenseEvent())hit=1}
-  o["prompt"+ch]=S.pending&&S.pending.kind;let any=0,arrest=0,txt="";for(let k=0;k<60;k++){c.prison=null;S.case=null;S.pending={kind:"nolicense",title:"x",cat:"d",choices:[{i:0},{i:1},{i:2}]};const n=c.record;T.choose(ch);if(S.pending&&S.pending.kind==="arrest")arrest++;else any++;S.pending=null}
+  o["prompt"+ch]=S.pending&&S.pending.kind;let any=0,arrest=0,txt="";for(let k=0;k<60;k++){c.hist={};c.prison=null;S.case=null;S.pending={kind:"nolicense",title:"x",cat:"d",choices:[{i:0},{i:1},{i:2}]};const n=c.record;T.choose(ch);if(S.pending&&S.pending.kind==="arrest")arrest++;else any++;S.pending=null}
   o["arrest"+ch]=arrest;o["quiet"+ch]=any}
  return o});
 console.log(JSON.stringify(r));const ok=(n,x)=>console.log((x?"PASS ":"FAIL ")+n);
