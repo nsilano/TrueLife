@@ -124,7 +124,7 @@ function fightScreen(){const c=C(),f=fightF(),stop=fightStop(),nxt=f.rank<4?WINS
  h+=sec("Take a match")+TIERS.map(([n],t)=>li({a:"fightm",x:String(t),icon:"bolt",title:n,sub:`${oddsWord(fightOdds(t))} · purse about ${money(Math.round(PURSE[f.rank]*(1+t*.6)*(c.age<18?.1:1)))}`,tag:energyTag(25),tint:t===2?"y":""})).join("");
  return{title:"Fight",html:h}}
 const SPEC_NAME={sp_actor:"Acting",sp_singer:"Music Career",sp_model:"Modeling",sp_basketball:"Pro Basketball",sp_soccer:"Pro Soccer",sp_tennis:"Pro Tennis",sp_racer:"Racing",sp_creator:"Content Creator",sp_comedian:"Comedy",sp_author:"Writing",sp_politician:"Politics",sp_astronaut:"Astronaut",sp_dj:"DJ"};
-function specialScreen(){return{title:"Special Careers",html:sec("Available careers")+li({a:"go",x:"actor",nav:true,icon:"mask",title:"Actor",sub:"Build a career in movies and television"})}}
+function specialScreen(){return{title:"Special Careers",html:sec("Available careers")+li({a:"go",x:"actor",nav:true,icon:"mask",art:"actor_career",title:"Actor",sub:"Build a career in movies and television"})}}
 function actorScreen(){
  const a=C().actor,agent=CASTING.agent[a?.agent];
  if(activeProduction())return productionScreen();
@@ -137,15 +137,15 @@ function auditionsScreen(){return{title:"Audition",html:li({a:"go",x:"roles|film
 function productionScreen(){
  const a=C().actor,s=activeProduction(),agent=CASTING.agent[a?.agent];if(!s)return actorScreen();
  const old=s.cast?.filter(m=>m.id).length||0;ensureCast(s);if(old!==s.cast.length)save();
- const row=(x,title,sub,icon,off=false,bar=null)=>li({a:"casting",x,title,sub,icon,off,bar});
- return{title:"Actor",html:row("details",s.part,s.role+" · Performance","id",false,s.perf)+row("details",s.title,(a.show?"Season "+s.season:"In production · releases next year")+" · Popularity",a.show?"tvScreen":"film",false,s.pop??s.score)
- +sec("On set")+row("agent","Agent",agent?agent[0]+" · "+agent[2]+"% commission":"Find a talent agent","id")
- +li({a:"go",x:"castcrew",title:"Cast & Crew",sub:"Relationships",icon:"people",nav:true,bar:castBond(s)})
- +row("developPrompt","Develop Character","Explore your character’s motivations","book",!!yrCount("developTV"))
+ const row=(x,title,sub,icon,off=false,bar=null,art)=>li({a:"casting",x,title,sub,icon,off,bar,art});
+ return{title:"Actor",html:row("details",s.part,s.role+" · Performance","id",false,s.perf,"acting_part")+row("details",s.title,(a.show?"Season "+s.season:"In production · releases next year")+" · Popularity",a.show?"tvScreen":"film",false,s.pop??s.score,a.show?"tv_season":"film_reel")
+ +sec("On set")+row("agent","Agent",agent?agent[0]+" · "+agent[2]+"% commission":"Find a talent agent","id",false,null,"talent_agent")
+ +li({a:"go",x:"castcrew",title:"Cast & Crew",sub:"Relationships",icon:"people",art:"cast_member",nav:true,bar:castBond(s)})
+ +row("developPrompt","Develop Character","Explore your character’s motivations","book",!!yrCount("developTV"),null,"develop_character")
  +li({a:"go",x:"credits",nav:true,title:"Filmography",icon:"film",art:"film_reel",sub:"Review your performances"})
- +row("practicePrompt","Practice","Run lines · "+(3-yrCount("lines"))+" sessions left","mask",yrCount("lines")>=3)
- +row("press","Publicity Stunt","Attract attention to the production","star",!!yrCount("promoTV"))
- +row("quit","Quit","Leave the production","exit")}}
+ +row("practicePrompt","Practice","Run lines · "+(3-yrCount("lines"))+" sessions left","mask",yrCount("lines")>=3,null,"run_lines")
+ +row("press","Publicity Stunt","Attract attention to the production","star",!!yrCount("promoTV"),null,"publicity_stunt")
+ +row("quit","Quit","Leave the production","exit",false,null,"quit_production")}}
 function castCrewScreen(){
  const s=activeProduction();return{title:"Cast & Crew",html:s?ensureCast(s).map(m=>{const p=person(m.id);return p?.alive?li({a:"go",x:"castperson|"+p.id,title:nameOf(p),sub:m.role+" · Relationship",icon:"people",nav:true,bar:p.close}):""}).join(""):card(null,"No active production.")}}
 function castPersonScreen(id){
@@ -172,7 +172,7 @@ function castingScreen(kind){
  return{title:tv?"Television Roles":"Movie Roles",html:'<div class="casting-list">'+castingBoard(kind).map(r=>{
   const status=booked?"Booked this year":yrCount("closed"+r.key)?"Closed":yrCount("offer"+r.key)?"Offer":yrCount("reads")>=actorAuditionLimit()?"Limit reached":"";
   const color=r.score<15?"#ec5848":r.score<35?"#ff952a":"#35bd6a";
-  return `<button class="li" data-a="casting" data-x="view|${r.key}" ${status&&status!=="Offer"?"disabled":""}><span class="genre">${r.icon}</span><span class="tx"><b>${esc(r.title)} <span class="t2">(${r.role} Role)</span></b><span class="rating">${status||(r.score?productionLabel(r)+" · "+(tv?"Popularity":"Script Quality"):"NEW!")}${!status&&r.score?`<span class="mb" aria-label="${r.score}%"><i style="background:${color};width:${r.score}%"></i></span>`:""}</span></span><span class="end dots">•••</span></button>`
+  return `<button class="li" data-a="casting" data-x="view|${r.key}" ${status&&status!=="Offer"?"disabled":""}><span class="genre">${GENRE_ART[r.genre]?artImg(GENRE_ART[r.genre]):r.icon}</span><span class="tx"><b>${esc(r.title)} <span class="t2">(${r.role} Role)</span></b><span class="rating">${status||(r.score?productionLabel(r)+" · "+(tv?"Popularity":"Script Quality"):"NEW!")}${!status&&r.score?`<span class="mb" aria-label="${r.score}%"><i style="background:${color};width:${r.score}%"></i></span>`:""}</span></span><span class="end dots">•••</span></button>`
  }).join("")+"</div>"}}
 function specScreen(id){const j=JOBS.find(x=>x.id===id);if(!j)return{title:"Career",html:""};
  return{title:SPEC_NAME[id]||j.titles[0],html:card("The ladder",j.titles.map((t,i)=>il(t,i===0?moneyShort(j.salary)+"/yr":"×"+(j.mult||1.3).toFixed(1)+" per step")).join(""))+`<button class="prim" style="margin:0 16px;width:calc(100% - 32px)" data-a="apply" data-x="${id}">Try to break in</button>`}}

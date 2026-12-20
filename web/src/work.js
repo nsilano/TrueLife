@@ -720,9 +720,9 @@ function finishSeries(){
  credit.audience=creditAudience(credit);credit.viewers=creditViewers(credit);a.credits.unshift(credit);
  write(s.title+" season "+s.season+" paid you "+money(net)+" after "+money(fee)+" commission for "+s.episodes+" episodes. Audience impact "+impact+"/100, retention "+retention+"%. "+(renewed?"Renewed for season "+(s.season+1)+"!":"The show ended."));
  const showRows=[["Series",s.title+" · "+s.genre],["Role",s.part+" ("+s.role+")"],["Studio",s.studio]];
- NOTICES.push({kicker:"Television",title:"Season results",tone:"yes",icon:"film",body:s.title+" has finished airing.",
+ NOTICES.push({kicker:"Television",title:"Season results",tone:"yes",art:"season_finale",icon:"film",body:s.title+" has finished airing.",
   rows:[...showRows,["Season",s.season],["Episodes",s.episodes]],meters:[["Popularity",retention],["Critical reception",critical],["Your performance",s.perf]]},
- {kicker:"Season earnings",title:"Payday",tone:"yes",icon:"film",body:s.title+" · Season "+s.season,
+ {kicker:"Season earnings",title:"Payday",tone:"yes",art:"payday",icon:"film",body:s.title+" · Season "+s.season,
   rows:[["Per episode",money(s.rate)],["Episodes",s.episodes],["Gross earnings",money(gross)],["Commission ("+s.cut+"%)",money(fee)],["Take-home pay",money(net)]]},
  {kicker:"Television",title:renewed?"Next season confirmed":"Series cancelled",tone:renewed?"yes":"no",icon:"film",body:renewed?s.title+" will return for season "+(s.season+1)+".":s.title+" will not return next season.",
   rows:[...showRows,["Seasons aired",s.season]],meters:[["Popularity",retention],["Audience impact",impact]]});
@@ -744,9 +744,9 @@ function finishFilm(){
  const credit={title:m.title,role:m.role,age:c.age,net,perf:m.perf,critical,pop,box,budget:m.budget,genre:m.genre,rate:m.rate,share:m.share,sharePay:share,fee,part:m.part,studio:m.studio,cut:m.cut};
  credit.audience=creditAudience(credit);a.credits.unshift(credit);
  write(m.title+" opened in cinemas with "+money(box)+" worldwide box office. You received "+money(net)+" after commission.");
- NOTICES.push({kicker:"Cinema",title:"Film release",tone:"yes",icon:"film",body:m.title+" has completed its theatrical run.",
+ NOTICES.push({kicker:"Cinema",title:"Film release",tone:"yes",art:"film_premiere",icon:"film",body:m.title+" has completed its theatrical run.",
  rows:[["Film",m.title+" · "+m.genre],["Role",m.part+" ("+m.role+")"],["Studio",m.studio],["Production budget",money(m.budget)],["Worldwide box office",money(box)]],meters:[["Popularity",pop],["Critical reception",critical],["Your performance",m.perf]]},
- {kicker:"Film earnings",title:"Your final compensation",tone:"yes",icon:"film",body:m.title+" · The studio has settled your contract.",
+ {kicker:"Film earnings",title:"Your final compensation",tone:"yes",art:"final_compensation",icon:"film",body:m.title+" · The studio has settled your contract.",
  rows:[["Guaranteed fee",money(m.rate)],["Box office share ("+m.share+"%)",money(share)],["Gross earnings",money(gross)],["Commission ("+m.cut+"%)",money(fee)],["Take-home pay",money(net)]]})
 }
 // Household wealth is the family's actual financial tier; individual wealth is a secondary signal.
@@ -758,7 +758,7 @@ function actingParentOdds(){
 function actorAction(command){return act(0,()=>{
  const c=C();if(c.prison||(["lesson","train","paylesson"].includes(command)?c.age<8:c.age<14||(c.retired&&!command.startsWith("contact"))))return R("Acting is unavailable right now.",false);
  const a=c.actor??={skill:0,renown:0,credits:[],agent:null},[op,key]=command.split("|"),agent=CASTING.agent[a.agent];
- const ask=(title,desc,rows,buttons,cat="Acting",meters=[])=>R("",false,null,{ask:{meters,a:"casting",noclose:buttons.length>1&&title!=="Talent agents",icon:"film",title,desc,rows,buttons,cat}});
+ const ask=(title,desc,rows,buttons,cat="Acting",meters=[])=>R("",false,null,{ask:{meters,a:"casting",noclose:buttons.length>1&&title!=="Talent agents",icon:"film",art:{"Acting Classes":"acting_mask","Contract offer":"contract_offer","Film contract":"contract_offer","Box office participation":"box_office_share","Extra":"role_extra","Leave the production?":"quit_production","Publicity stunt":"publicity_stunt","Talent agent search":"agent_search"}[title],title,desc,rows,buttons,cat}});
  const done=(title,m,tone="yes")=>R(m,true,null,{title,tone});
  const searchCost=px(750),offerAgent=yrCount("agentOffer")-1;
  const profile=(i,signed)=>{const [name,agency,cut,bonus,rep,age,years,clients]=CASTING.agent[i];

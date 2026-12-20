@@ -79,6 +79,26 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 
 ## [Unreleased]
 
+### Added (44 actor career icons, placed) – 2026-12-20, Claude
+**What the owner asked for:** the actor icon sheet (from the ChatGPT prompt) to be implemented.
+
+**What changed for the player:**
+- 44 new actor icons exist. Placed now: Actor row in Special Careers, the production screen (your part, show or film, Agent, Cast & Crew, Develop Character, Practice, Publicity Stunt, Quit), a genre picture on every casting-board row (Thriller, Mystery, Western, Fantasy, Adventure, Medical, Crime and Family are new; the rest reuse the `movie_*` icons), pictures on the Acting Classes, contract offer, film contract, box office participation, extra, leave production, publicity stunt and agent search popups, and on the film release, season results, payday and final compensation notices.
+- 23 are in the folders but have no slot yet (role tier badges, status badges, credit detail cards, TV renewed/cancelled): listed in `ICONS_NEEDED.md`.
+
+**How it works (code):**
+- Art: cut from the sheet (rembg plus a colour mask for three icons that lost pieces), 256x256 transparent PNGs in `web/assets/icons` and `TrueLife/Resources/Icons`.
+- Web: `screens2.js` (production rows take an art argument, genre pictures on the casting list), `art_fn.js` (`GENRE_ART`), `work.js` (`ask` popup art by title, notice art), `shell.html` (genre image size), `art.js` regenerated (408 icons).
+- Swift: `WorkScreens.swift` rows and role rows, `Acting.swift` (`ask` sets `info.art`, notice `art:`), `Extras.swift` (`Game.genreArt`).
+
+**Web ↔ Swift parity:** Done in both for the placements above. Swift Views not built (only the engine package builds on Linux).
+
+**Tests:** actor, celebrity, menus, art: 0 failures. `swift test`: 77 tests, 0 failures. Screenshot of Movie Roles checked.
+
+**Files touched:** 44 PNGs in both icon folders, `web/src/screens2.js, art_fn.js, work.js, shell.html, art.js`, `web/dist/index.html`, `TrueLife/Core/Acting.swift, Extras.swift`, `TrueLife/Views/WorkScreens.swift`, `ICONS_NEEDED.md`, `CHANGELOG.md`
+
+**Not done / follow-ups:** Place the 23 remaining actor icons once their slots exist.
+
 ### Added (actor career icon audit) – 2026-12-20, Claude
 **What the owner asked for:** "A lot of the actor career icons are missing still, I need a full list."
 

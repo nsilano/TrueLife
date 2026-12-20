@@ -81,3 +81,7 @@ Spec as above (original art, chunky style, 256-512 px transparent PNG, snake_cas
 Cast contact actions (Ask Out, Befriend, Compliment, Conversation, Gift, Hook Up, Insult, Rehearse, Spend Time) reuse the relationship icons already in the game; Acting Classes uses `acting_mask`.
 
 **Total new actor icons: 43.**
+
+### Update 2026-12-20 (later): the 44 actor icons are delivered
+All of section B above (44 icons including `award_trophy`) was drawn and added to both icon folders. Placed in web + Swift: Special Careers Actor row, production screen rows (part, show/film, agent, Cast & Crew, Develop Character, Practice, Publicity Stunt, Quit), genre pictures on the casting board (new genre icons plus the existing `movie_*`), the Acting Classes / contract / box office / extra / quit / publicity / agent search popups, and the film release, season results, payday and final compensation notices.
+**Still not placed:** `role_lead`, `role_supporting`, `role_bit`, `role_ensemble`, `callback`, `booked_stamp`, `audition_closed`, `casting_board`, `on_set_section`, `negotiate`, `decline_offer`, `guaranteed_fee`, `agent_commission`, `take_home_pay`, `critic_review`, `audience_score`, `viewership`, `production_budget`, `performance_meter`, `popularity_meter`, `tv_renewed`, `tv_cancelled`, `award_trophy`. These need places in the credit detail cards, status badges and role tiers that currently have no picture slot.

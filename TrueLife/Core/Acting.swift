@@ -193,10 +193,10 @@ extension Game {
         write("\(show.title) season \(show.season) paid you \(Fmt.money(net)) after \(Fmt.money(fee)) commission for \(show.episodes) episodes. Audience impact \(impact)/100, retention \(retention)%. \(outcome)")
         let showRows = [["Series","\(show.title) · \(show.genre)"],["Role","\(show.part) (\(show.role))"],["Studio",show.studio]]
         notices.append(Modal(kicker:"Television",title:"Season results",body:"\(show.title) has finished airing.",tone:"yes",
-            rows:showRows + [["Season",String(show.season)],["Episodes",String(show.episodes)]],
+            art:"season_finale",rows:showRows + [["Season",String(show.season)],["Episodes",String(show.episodes)]],
             meters:[.init(label:"Popularity",value:retention),.init(label:"Critical reception",value:critical),.init(label:"Your performance",value:show.perf)],icon:"film"))
         notices.append(Modal(kicker:"Season earnings",title:"Payday",body:"\(show.title) · Season \(show.season)",tone:"yes",
-            rows:[["Per episode",Fmt.money(show.rate)],["Episodes",String(show.episodes)],["Gross earnings",Fmt.money(gross)],["Commission (\(show.cut)%)",Fmt.money(fee)],["Take-home pay",Fmt.money(net)]],icon:"film"))
+            art:"payday",rows:[["Per episode",Fmt.money(show.rate)],["Episodes",String(show.episodes)],["Gross earnings",Fmt.money(gross)],["Commission (\(show.cut)%)",Fmt.money(fee)],["Take-home pay",Fmt.money(net)]],icon:"film"))
         notices.append(Modal(kicker:"Television",title:renewed ? "Next season confirmed" : "Series cancelled",body:renewed ? "\(show.title) will return for season \(show.season + 1)." : "\(show.title) will not return next season.",tone:renewed ? "yes" : "no",
             rows:showRows + [["Seasons aired",String(show.season)]],meters:[.init(label:"Popularity",value:retention),.init(label:"Audience impact",value:impact)],icon:"film"))
         if renewed {
@@ -224,10 +224,10 @@ extension Game {
         c.actor = a
         write("\(m.title) opened in cinemas with \(Fmt.money(box)) worldwide box office. You received \(Fmt.money(net)) after commission.")
         notices.append(Modal(kicker:"Cinema",title:"Film release",body:"\(m.title) has completed its theatrical run.",tone:"yes",
-            rows:[["Film",m.title + " · " + m.genre],["Role",m.part + " (" + m.role + ")"],["Studio",m.studio],["Production budget",Fmt.money(m.budget)],["Worldwide box office",Fmt.money(box)]],
+            art:"film_premiere",rows:[["Film",m.title + " · " + m.genre],["Role",m.part + " (" + m.role + ")"],["Studio",m.studio],["Production budget",Fmt.money(m.budget)],["Worldwide box office",Fmt.money(box)]],
             meters:[.init(label:"Popularity",value:pop),.init(label:"Critical reception",value:critical),.init(label:"Your performance",value:m.perf)],icon:"film"))
         notices.append(Modal(kicker:"Film earnings",title:"Your final compensation",body:m.title + " · The studio has settled your contract.",tone:"yes",
-            rows:[["Guaranteed fee",Fmt.money(m.rate)],["Box office share (\(m.share)%)",Fmt.money(share)],["Gross earnings",Fmt.money(gross)],["Commission (\(m.cut)%)",Fmt.money(fee)],["Take-home pay",Fmt.money(net)]],icon:"film"))
+            art:"final_compensation",rows:[["Guaranteed fee",Fmt.money(m.rate)],["Box office share (\(m.share)%)",Fmt.money(share)],["Gross earnings",Fmt.money(gross)],["Commission (\(m.cut)%)",Fmt.money(fee)],["Take-home pay",Fmt.money(net)]],icon:"film"))
     }
     func castingBoard(_ kind: String) -> [CastingCall] {
         let table = T("CASTING"), age = c.age, tv = kind == "tv", extra = kind == "extra"
@@ -272,6 +272,7 @@ extension Game {
         let agents = T("CASTING")["agent"], agent = agents[a.agent ?? -1]
         func ask(_ title: String, _ desc: String, _ rows: [(String,String)], _ buttons: [(String,String)], _ cat: String = "Acting", _ meters: [(String,Int)] = []) -> Result {
             var info = PurchaseInfo(sid: "casting", lid: "", icon: "film", title: title, cat: cat, desc: desc, rows: rows, buttons: buttons)
+            info.art = ["Acting Classes":"acting_mask","Contract offer":"contract_offer","Film contract":"contract_offer","Box office participation":"box_office_share","Extra":"role_extra","Leave the production?":"quit_production","Publicity stunt":"publicity_stunt","Talent agent search":"agent_search"][title]
             info.meters = meters
             info.noClose = buttons.count > 1 && title != "Talent agents"
             return Result(m: "", ok: false, ask: info)

@@ -135,6 +135,7 @@ extension Game {
     // Followers also grow passively each year, faster the more you posted. Mirrors the social media section of web/src/extras.js.
     struct Platform { let name: String, icon: String, grow: Double, pay: Double, live: Bool, types: [String] }
     struct PostType { let name: String, v: Double, risk: Double, g: Double, st: String?, need: String?, r: [String] }
+    static let genreArt = ["Thriller": "genre_thriller", "Horror": "movie_horror", "Sci-fi": "movie_scifi", "Romance": "movie_romance", "Comedy": "movie_comedy", "Mystery": "genre_mystery", "Drama": "movie_drama", "Western": "genre_western", "Action": "movie_action", "Fantasy": "genre_fantasy", "Adventure": "genre_adventure", "Medical": "genre_medical", "Crime": "genre_crime", "Family": "genre_family"]
     static let platArt = ["instagram": "app_photo", "tiktok": "app_short_video", "twitter": "app_microblog", "youtube": "app_video", "facebook": "app_friends", "snapchat": "app_snap"]
     static let platforms: [String: Platform] = [
         "instagram": Platform(name: "Instagram", icon: "star", grow: 1, pay: 1, live: true, types: ["meme", "selfie", "family", "food", "pet", "travel", "outfit", "fit"]),
