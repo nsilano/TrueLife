@@ -523,6 +523,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
   k.cond=Math.max(0,(k.cond??70)-ri(5,12));if(k.cond<25){exp.push(["Breakdown repairs",Math.round(k.value*.05)+400]);k.cond=50}}
  // Keeping a stolen car is a risk every year: more if it's your daily driver.
  if(!c.prison&&!S.pending)for(const k of allCars())if(k.stolen&&ch(k===c.car?.1:.04)){write(stolenCarCaught(k,k===c.car?"The police spotted the stolen % you drive every day and arrested you.":"The police tracked down the stolen % parked in your garage and arrested you."));break}
+ noLicenseEvent();
  const kids=ppl("child").filter(k=>k.age<18).length;if(kids)exp.push(["Kids",kids*px(12000)]);
  if(a>=18&&pets().length)exp.push(["Pets",pets().reduce((a,p)=>a+(p.mo||px(65))*12,0)]);
  if(c.habits.smoke&&a>=18)exp.push(["Cigarettes",px(2500)]);
@@ -681,7 +682,7 @@ function choose0(i){const p=S.pending;if(!p)return;S.pending=null;
  if(p.kind==="drive"){if(i===1)write("You put off the driving test for now. You can take it any time from Licenses.");return}
  if(p.kind==="grad"){if(p.id==="gradc"){write(["You decided to keep studying.","You started looking for a job in your field.","You decided to take some time off and enjoy it."][i]||"You took a breath.");if(i===2)add("mood",3);return}write(["You decided to go to college.","You decided to join the workforce and start earning.","You decided to join the military.","You decided to take some time off and figure things out."][i]||"You took a breath.");if(i===3)add("mood",3);return}
  if(p.kind==="party")return resolveParty(p,i);if(p.kind==="tenant")return resolveTenant(p,i);if(p.kind==="moveout")return resolveMoveOut(p,i);if(p.kind==="cargift")return resolveCarGift(p,i);if(p.kind==="kid")return resolveKid(p,i);
- if(p.kind==="trial")return resolveTrial(p,i);if(p.kind==="arrest")return resolveArrest(p,i);if(p.kind==="riot")return resolveRiot(p,i);if(p.kind==="lawyer")return resolveLawyer(p,i);if(p.kind==="plea")return resolvePlea(p,i);
+ if(p.kind==="trial")return resolveTrial(p,i);if(p.kind==="arrest")return resolveArrest(p,i);if(p.kind==="riot")return resolveRiot(p,i);if(p.kind==="nolicense")return resolveNoLicense(p,i);if(p.kind==="lawyer")return resolveLawyer(p,i);if(p.kind==="plea")return resolvePlea(p,i);
  if(p.kind==="visa")return resolveVisa(p,i);
  if(p.kind==="meet")return resolveMeet(p,i);
  const e=EVENTS.find(x=>x.id===p.id);

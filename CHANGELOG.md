@@ -101,6 +101,31 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 **Not done / follow-ups:** Verify mobile popup and Swift compilation; no overhaul of tax rules, existing income-based debt ratios, or other lending thresholds.
 
 
+### Added (random "Pulled Over" event for unlicensed car owners) – 2026-12-20, Claude
+**What the owner asked for:** a random event for people who own a car but have no driver's license. It should only happen when they have no license and own a car, and it can end in a ticket, an arrest or jail, going through the normal court process.
+
+**What changed for the player:**
+- **When it can fire:** once per age-up, only if you have **no driver's license**, own a car, are at least 14, and aren't in prison or in the middle of another prompt. It never fires if you have a license, or if you don't own a car. Having the license or no car turns it off completely.
+- **Chance:** 12% a year if the car is your daily driver; 4% a year if the car is only parked in your garage.
+- **The prompt "Pulled Over":** shows the car, "License: None" and your criminal record. Three choices:
+  - **Admit you have no license:** 60% a ticket of $150–$600 (scaled to your country's prices) and a warning (mood −3). Otherwise you're arrested for driving without a license (0–1 years).
+  - **Talk your way out of it:** success chance 20% + charm/250 (so 20–60%), with a warning only (stress +4). Failure: you're arrested for driving without a license and giving false information (0–2 years).
+  - **Drive off:** 30% you lose the patrol car (stress +10, mood −2). Otherwise you're arrested for evading police while unlicensed (1–3 years).
+- **Arrests** add 1 to your criminal record (mood −6, stress +12) and go through the normal arrest → lawyer → plea → verdict flow. They use the country's punishment scaling, like any crime.
+- The existing 18% pull-over chance when you tap Drive without a license is unchanged.
+
+**How it works (code):**
+- Web: `web/src/actions.js` adds `noLicenseEvent()` (the yearly roll and prompt, `S.pending.kind = "nolicense"`) and `resolveNoLicense(p,i)`. `web/src/engine.js` calls `noLicenseEvent()` in the yearly money step, next to the stolen-car check, and dispatches the choice in `choose0`. `web/src/ui.js` adds the handcuffs art for the new kind.
+- Swift: `Core/CrimeForms.swift` adds `noLicenseEvent()` and `resolveNoLicense(_:)`. `Core/Aging.swift` calls it yearly. `Core/Events.swift` dispatches the choice. `Views/RootView.swift` adds the handcuffs art. No new save fields.
+
+**Web ↔ Swift parity:** Done in both. The Swift part was not compiled (no Swift in Claude's container).
+
+**Tests:** new `web/test/nolicense.js` passes: never fires without a car, never fires with a license, never fires at age 10, fires about 11% of years for an unlicensed daily driver, and each of the three choices resolves, with arrests starting the court flow. `actor`, `celebrity`, `menus`, `fame_trickle`, `prison_buttons` and `crimepick` still pass. No Swift test added.
+
+**Files touched:** `web/src/actions.js`, `web/src/engine.js`, `web/src/ui.js`, `web/dist/index.html`, `web/test/nolicense.js`, `TrueLife/Core/CrimeForms.swift`, `TrueLife/Core/Aging.swift`, `TrueLife/Core/Events.swift`, `TrueLife/Views/RootView.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** no impound, fine or license-suspension mechanics. The ticket outcome never takes the car away.
+
 ### Changed (Signed stat changes and negative gifts) – 2026-12-19, ChatGPT
 **What the owner asked for:** Display the actual positive or negative change beside intensity/stat bars throughout the game and ensure gag gifts genuinely damage the relationship.
 

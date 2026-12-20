@@ -1764,6 +1764,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
   k.cond=Math.max(0,(k.cond??70)-ri(5,12));if(k.cond<25){exp.push(["Breakdown repairs",Math.round(k.value*.05)+400]);k.cond=50}}
  // Keeping a stolen car is a risk every year: more if it's your daily driver.
  if(!c.prison&&!S.pending)for(const k of allCars())if(k.stolen&&ch(k===c.car?.1:.04)){write(stolenCarCaught(k,k===c.car?"The police spotted the stolen % you drive every day and arrested you.":"The police tracked down the stolen % parked in your garage and arrested you."));break}
+ noLicenseEvent();
  const kids=ppl("child").filter(k=>k.age<18).length;if(kids)exp.push(["Kids",kids*px(12000)]);
  if(a>=18&&pets().length)exp.push(["Pets",pets().reduce((a,p)=>a+(p.mo||px(65))*12,0)]);
  if(c.habits.smoke&&a>=18)exp.push(["Cigarettes",px(2500)]);
@@ -1922,7 +1923,7 @@ function choose0(i){const p=S.pending;if(!p)return;S.pending=null;
  if(p.kind==="drive"){if(i===1)write("You put off the driving test for now. You can take it any time from Licenses.");return}
  if(p.kind==="grad"){if(p.id==="gradc"){write(["You decided to keep studying.","You started looking for a job in your field.","You decided to take some time off and enjoy it."][i]||"You took a breath.");if(i===2)add("mood",3);return}write(["You decided to go to college.","You decided to join the workforce and start earning.","You decided to join the military.","You decided to take some time off and figure things out."][i]||"You took a breath.");if(i===3)add("mood",3);return}
  if(p.kind==="party")return resolveParty(p,i);if(p.kind==="tenant")return resolveTenant(p,i);if(p.kind==="moveout")return resolveMoveOut(p,i);if(p.kind==="cargift")return resolveCarGift(p,i);if(p.kind==="kid")return resolveKid(p,i);
- if(p.kind==="trial")return resolveTrial(p,i);if(p.kind==="arrest")return resolveArrest(p,i);if(p.kind==="riot")return resolveRiot(p,i);if(p.kind==="lawyer")return resolveLawyer(p,i);if(p.kind==="plea")return resolvePlea(p,i);
+ if(p.kind==="trial")return resolveTrial(p,i);if(p.kind==="arrest")return resolveArrest(p,i);if(p.kind==="riot")return resolveRiot(p,i);if(p.kind==="nolicense")return resolveNoLicense(p,i);if(p.kind==="lawyer")return resolveLawyer(p,i);if(p.kind==="plea")return resolvePlea(p,i);
  if(p.kind==="visa")return resolveVisa(p,i);
  if(p.kind==="meet")return resolveMeet(p,i);
  const e=EVENTS.find(x=>x.id===p.id);
@@ -2261,6 +2262,20 @@ function keepStolenCar(v,verb){const c=C(),K=v.car;add("mood",ri(1,4));
  if(c.car){(c.cars||(c.cars=[])).push(car);return R(`You managed to ${verb} and parked it in your garage. It's marked as stolen in your vehicles: drive it at your own risk, or sell it to a chop shop.`)}
  c.car=car;return R(`You managed to ${verb}. It's your daily driver now, but it's stolen: the police could pull you over. You can also sell it to a chop shop.`)}
 // The police find a stolen car: it's taken back and you're arrested for car theft.
+// Yearly random event, only for people who own a car but have no driver's license: the police pull you over.
+function noLicenseEvent(){const c=C(),k=c.car||(c.cars||[])[0];if(!k||c.license||c.prison||c.age<14||S.pending)return false;
+ if(!ch(c.car?.12:.04))return false;const nm=carInfo(k).name;
+ S.pending={kind:"nolicense",title:"Pulled Over",cat:"Driving",tone:"no",text:c.car?`Flashing lights fill your mirror while you're driving your ${nm}. The officer walks up and asks for your driver's license. You don't have one.`:`A patrol car pulls you over while you're driving the ${nm} from your garage. The officer asks for your driver's license. You don't have one.`,
+  rows:[["Car",nm],["License","None"],["Criminal record",c.record?String(c.record):"Clean"]],
+  choices:[{i:0,text:"Admit you have no license",ok:true},{i:1,text:"Talk your way out of it",ok:true},{i:2,text:"Drive off",ok:true}]};return true}
+function resolveNoLicense(p,i){const c=C(),k=c.car||(c.cars||[])[0],nm=k?carInfo(k).name:"car";
+ const arrested=(crime,years,text)=>{c.record++;add("mood",-6);add("stress",12);startTrial(crime,years,text)};
+ if(i===0){if(ch(.6)){const f=px(ri(150,600));c.money-=f;add("mood",-3);write(`You told the officer the truth. You got a ${money(f)} ticket for driving without a license and a stern warning to stay off the road.`);return}
+  return arrested("driving without a license",[0,1],`You admitted you had no license, but the officer arrested you anyway for driving your ${nm} without one.`)}
+ if(i===1){if(ch(.2+c.st.charm/250)){add("stress",4);write("You talked fast and the officer let you go with a warning. You got lucky.");return}
+  return arrested("driving without a license",[0,2],`The officer didn't buy your story, ran your name and found you have no license. You were arrested for driving without one and giving false information.`)}
+ if(ch(.3)){add("stress",10);add("mood",-2);write(`You floored it and lost the patrol car. You're not sure the police won't come looking for you.`);return}
+ arrested("evading police while unlicensed",[1,3],`You sped off in your ${nm}, but the patrol car caught up with you quickly. You were arrested for fleeing the police and driving without a license.`)}
 function stolenCarCaught(k,text){const c=C(),nm=carInfo(k).name;if(c.car===k)dropCar();else if(c.cars)c.cars=c.cars.filter(x=>x!==k);
  c.caught++;c.record++;add("mood",-ri(5,10));add("stress",15);const K=CRIMES.find(x=>x.id==="cartheft");startTrial(K.charge,K.years,text.replace("%",nm));return text.replace("%",nm)}
 // Selling a stolen car: a chop shop pays about a quarter of what it's worth, and now and then the buyer is an undercover cop.
@@ -5089,7 +5104,7 @@ function renderModal(){renderModal0();const m=$("mdl"),x=m&&m.querySelector(".pc
  const _a=act,label=act==="caleave"||act==="raceclose"?"Leave":"Never mind";x.remove();
  let o=m.querySelector(".opts");if(!o){o=document.createElement("div");o.className="opts";m.appendChild(o)}
  const b=document.createElement("button");b.className="opt nm";b.setAttribute("data-a",act);b.textContent=label;o.appendChild(b)}
-const JUST_ART={trial:"gavel",arrest:"handcuffs",lawyer:"gavel",plea:"gavel",riot:"handcuffs"};
+const JUST_ART={trial:"gavel",arrest:"handcuffs",lawyer:"gavel",plea:"gavel",riot:"handcuffs",nolicense:"handcuffs"};
 function renderModal0(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null,b=!m&&!p?ui.buy:null,pr=!m&&!p&&!b?ui.pro:null,ex=!m&&!p&&!b&&!pr?ui.exam:null,up=!m&&!p&&!b&&!pr&&!ex?ui.upg:null,ca=!m&&!p&&!b&&!pr&&!ex&&!up?ui.casino:null,ln=!m&&!p&&!b&&!pr&&!ex&&!up&&!ca?ui.loan:null,rc=!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln?ui.race:null;
  if(ui.riot&&!m&&!p){if(!$("rboard")){$("mdl").className="mdl ev riot";$("mdl").innerHTML=riotHtml(ui.riot)}el.hidden=false;return}
  if(ui.cf&&!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln&&!rc){const f=ui.cf;$("mdl").className="mdl ev ask buy crimef";

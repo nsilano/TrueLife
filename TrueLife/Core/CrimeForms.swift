@@ -204,6 +204,31 @@ extension Game {
             return R("A chop shop paid you \(Fmt.money(t)) cash for the stolen \(k.name). No questions asked.")
         }
     }
+    /// Yearly random event, only for people who own a car but have no driver's license: the police pull you over.
+    func noLicenseEvent() {
+        let k = c.car ?? c.parked?.first
+        guard let k, !c.license, c.prison == nil, c.age >= 14, s.pending == nil, ch(c.car != nil ? 0.12 : 0.04) else { return }
+        let nm = k.name
+        var p = Pending(kind: "nolicense", title: "Pulled Over", cat: "Driving",
+                        text: c.car != nil ? "Flashing lights fill your mirror while you're driving your \(nm). The officer walks up and asks for your driver's license. You don't have one." : "A patrol car pulls you over while you're driving the \(nm) from your garage. The officer asks for your driver's license. You don't have one.",
+                        choices: [PChoice(id: 0, text: "Admit you have no license"), PChoice(id: 1, text: "Talk your way out of it"), PChoice(id: 2, text: "Drive off")])
+        p.rows = [["Car", nm], ["License", "None"], ["Criminal record", c.record > 0 ? "\(c.record)" : "Clean"]]; p.tone = "no"
+        s.pending = p
+    }
+    func resolveNoLicense(_ i: Int) {
+        let nm = (c.car ?? c.parked?.first)?.name ?? "car"
+        func arrested(_ crime: String, _ years: [Int], _ text: String) { c.record += 1; add("mood", -6); add("stress", 12); startTrial(crime, years, text) }
+        if i == 0 {
+            if ch(0.6) { let f = Game.px(ri(150, 600)); c.money -= f; add("mood", -3); write("You told the officer the truth. You got a \(Fmt.money(f)) ticket for driving without a license and a stern warning to stay off the road."); return }
+            return arrested("driving without a license", [0, 1], "You admitted you had no license, but the officer arrested you anyway for driving your \(nm) without one.")
+        }
+        if i == 1 {
+            if ch(0.2 + Double(c.st.charm) / 250) { add("stress", 4); write("You talked fast and the officer let you go with a warning. You got lucky."); return }
+            return arrested("driving without a license", [0, 2], "The officer didn't buy your story, ran your name and found you have no license. You were arrested for driving without one and giving false information.")
+        }
+        if ch(0.3) { add("stress", 10); add("mood", -2); write("You floored it and lost the patrol car. You're not sure the police won't come looking for you."); return }
+        arrested("evading police while unlicensed", [1, 3], "You sped off in your \(nm), but the patrol car caught up with you quickly. You were arrested for fleeing the police and driving without a license.")
+    }
     /// Keeping a stolen car is a risk every year: more if it's your daily driver.
     func stolenCarYear() {
         if c.prison != nil || s.pending != nil { return }
