@@ -340,7 +340,7 @@ struct CastingScreen: View {
                     NavigationLink(value: Route.casting("cast")) { Row(icon:"people",art:"cast_member",title:"Cast & Crew",sub:"Relationships",bar:g.actorCastBond(members),nav:true) }.buttonStyle(.plain)
                     Row(icon:"book",art:"develop_character",title:"Develop Character",sub:"Explore your character’s motivations",off:g.yrCount("developTV") > 0) { choose("developPrompt") }
                     link("credits","film","Filmography","Review your performances", art: "film_reel")
-                    if a.film?.voice == true { Row(icon:"mask",art:"microphone",title:"Voice Lessons",sub:"Coach · \(2 - g.yrCount("vlesson")) lessons left",off:g.yrCount("vlesson") >= 2) { choose("vlessonPrompt") } }
+                    if a.film?.voice == true { Row(icon:"mask",art:"actor_voice_training",title:"Voice Lessons",sub:"Coach · \(2 - g.yrCount("vlesson")) lessons left",off:g.yrCount("vlesson") >= 2) { choose("vlessonPrompt") } }
                     Row(icon:"mask",art:"run_lines",title:"Practice",sub:"Run lines · \(3 - g.yrCount("lines")) sessions left",off:g.yrCount("lines") >= 3) { choose("practicePrompt") }
                     Row(icon:"star",art:"publicity_stunt",title:"Publicity Stunt",sub:"Attract attention to the production",off:g.yrCount("promoTV") > 0) { choose("press") }
                     Row(icon:"exit",art:"quit_production",title:"Quit",sub:"Leave the production") { choose("quit") }
@@ -353,9 +353,9 @@ struct CastingScreen: View {
                     let closed = g.nextExtra() == nil
                     Row(icon: "id", art: "talent_agent", title: "Agent", sub: agent.isNull ? "Find a talent agent" : "\(agent[0].string) · \(agent[2].int)% commission") { choose("agent") }
                     link("audition","chat","Audition",g.yrCount("screenRole") > 0 ? "Booked for this year" : "\(max(0, g.actorAuditionLimit - g.yrCount("reads"))) auditions left this year", art: "audition")
-                    Row(icon: "id", art: "contract", title: "Stage & Screen Guild", sub: a.guild == true ? "Member · better pay and residuals" : "Join the actors' union") { choose("guild") }
+                    Row(icon: "id", art: "actor_guild", title: "Stage & Screen Guild", sub: a.guild == true ? "Member · better pay and residuals" : "Join the actors' union") { choose("guild") }
                     if g.actRep(a) < 60 { Row(icon: "star", art: "paparazzi", title: "Repair Your Image", sub: "Industry standing \(g.actRep(a)) · " + g.repWord(g.actRep(a))) { choose("prRep") } }
-                    Row(icon:"mask",art:"clapperboard",title:"Extra",sub:closed ? "No more calls this year" : "Find paid background work",off:closed) { choose("extra") }
+                    Row(icon:"mask",art:"role_extra",title:"Extra",sub:closed ? "No more calls this year" : "Find paid background work",off:closed) { choose("extra") }
                     if a.skill > 0 { link("credits","film","Filmography","\(a.credits.count) credits · Honors · Acting skill \(a.skill)/100", art: "film_reel") }
                 }
             case "cast":
@@ -380,7 +380,7 @@ struct CastingScreen: View {
             case "honors":
                 let aw = a.awards ?? [], lg = (a.legacy ?? []).filter { $0.done }
                 Note("Awards won: \(aw.filter { $0.won }.count) · Nominations: \(aw.count) · Industry standing: \(g.actRep(a)) (\(g.repWord(g.actRep(a))))")
-                if !lg.isEmpty { SectionTitle("Legacy"); ForEach(lg.indices, id: \.self) { i in Row(icon:"star",art:lg[i].k == "star" ? "fame_star" : "award_trophy",title:lg[i].t,sub:"Age \(lg[i].age)") } }
+                if !lg.isEmpty { SectionTitle("Legacy"); ForEach(lg.indices, id: \.self) { i in Row(icon:"star",art:Art.legacy(lg[i].k),title:lg[i].t,sub:"Age \(lg[i].age)") } }
                 if aw.isEmpty { Note("No awards yet. Strong critical and audience scores can earn nominations.") }
                 else { SectionTitle("Awards"); ForEach(Array(aw.reversed().enumerated()), id: \.offset) { _, w in Row(icon:"star",art:w.won ? "medal_gold" : "ribbon",title:(w.won ? "Won: " : "Nominated: ") + w.cat,sub:w.title + " · " + w.nm + " · age \(w.age)") } }
             case "genres":
@@ -390,7 +390,7 @@ struct CastingScreen: View {
                 else { SectionTitle("Credits by genre"); ForEach(counts, id: \.key) { k, v in Row(icon:"film",art:Game.genreArt[k],title:k,sub:"\(v) credit\(v > 1 ? "s" : "")" + (k == tc ? " · your type" : ""),bar:min(100, v * 20)) } }
             case "credits":
                 link("honors","star","Honors & Awards","\((a.awards ?? []).filter { $0.won }.count) wins · \((a.legacy ?? []).filter { $0.done }.count) legacy honors", art: "award_trophy")
-                link("genres","film","Genre Reputation", g.typecast(a).map { "Known for " + $0 } ?? "Build a reputation in a genre", art: "movie_drama")
+                link("genres","film","Genre Reputation", g.typecast(a).map { "Known for " + $0 } ?? "Build a reputation in a genre", art: "actor_genre_reputation")
                 if a.credits.isEmpty { Note("No completed credits yet.") }
                 ForEach(a.credits.indices, id: \.self) { i in
                     let x = a.credits[i]

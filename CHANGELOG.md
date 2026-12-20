@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (not merged; `main` is outdated) · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- New icon batches: 125 original transparent assets matching existing art; mirrored in native and web, with 67 mapped in existing menus/prompts/asset thumbnails. 58 remain reserved without new screens. See ICON_GENERATION_PROGRESS.md.
 - Audition menu (web + SwiftUI): fixed outdated Other Acting Work subtitle and assigned distinct existing art to all five rows. Deduplicated current/future icon generation checklist in ICON_GENERATION_PLAN.md; no new art or features added.
 - Event prompt consistency (web + Swift content/engine; Swift compile pending): audited 377 random event definitions and 343 choices; corrected 34 definitions plus event eligibility/binding for driving, prison appeals and grandchildren. Verified-false tabloid lawsuit has 95% favorable settlement odds, with an explicitly explained rare procedural dismissal. No new menus or events.
 - Actor summary layout (web + SwiftUI): long meter labels now have aligned, wider columns and wrap instead of overflowing into the meters; web card has separation from the first action row. No gameplay/menu content changes.
@@ -48,6 +49,7 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
 ### Build and test status (updated 2026-12-20)
+- **Latest art:** rebuilt web with 495 embedded icons, 377 events; 145 distinct menu/store icon mappings pass. Actor engine and prompt consistency pass; native and browser rendering unverified.
 - **Latest fix:** Audition menu text and unique row art; rebuilt web, static check of five rows and 116 menu/store icons passed. Native UI not compiled; Chromium unavailable.
 - **Latest fix:** prompt consistency audit. Rebuilt 377-event web build; prompt_consistency.js (377 IDs, 343 choices, 55 chance branches and forced outcomes), fame_mood.js, fame.js, actor_engine.js and acting_depth.js (32/32) pass. Swift test added; Swift executable and Playwright Chromium unavailable.
 - **Latest fix:** Actor summary label/meter overlap. Web rebuilt; syntax, scoped CSS, unchanged menu content and 320/375/430px column calculations passed. Added actor_layout.js; Playwright Chromium is missing. SwiftUI not compiled.
@@ -98,6 +100,21 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (125 original icon assets and existing-menu placements) – 2026-12-20, ChatGPT
+**What the owner asked for:** Generate missing game icons in batches using the existing TrueLife art style, avoiding repeated art except for the same action or subject; implement as many as possible.
+
+**What changed for the player:** 67 new icon mappings cover actor guild, legacy honors, voice coaching, fans, career actions, relationships, school, vehicles, properties, boats, aircraft and instruments. Existing UI rows and gameplay are otherwise unchanged. 58 additional condition, exam and event illustrations are prepared but not placed in new UI.
+
+**How it works (code):** Eight generated sheets use existing original TrueLife artwork as references. Individual transparent 256×256 PNGs are extracted and copied identically into both asset folders. Existing web and Swift art selectors choose specific images by title, vehicle type/model, home type, and existing event kind. No new game feature or header added.
+
+**Web ↔ Swift parity:** Art selectors and assets updated in both; native build unavailable.
+
+**Tests:** art_unique.js (145 distinct menu/store mappings), audition_icons.js and icon_batches.js; actor_engine.js and prompt_consistency.js passed. Web build regenerated. Swift compiler and Chromium unavailable.
+
+**Files touched:** ICON_GENERATION_PLAN.md, ICON_GENERATION_PROGRESS.md, CHANGELOG.md, web/src/art_fn.js, web/src/art.js, web/src/screens2.js, web/src/ui.js, web/dist/index.html, web/test/audition_icons.js, web/test/icon_batches.js, TrueLife/Core/Art.swift, TrueLife/Views/RootView.swift, TrueLife/Views/WorkScreens.swift. Added the 125 PNGs listed in ICON_GENERATION_PROGRESS.md at both web/assets/icons/<name>.png and TrueLife/Resources/Icons/<name>.png.
+
+**Not done / follow-ups:** Reserve assets are intentionally not placed in new UI; 176 optional future/job concepts remain in the checklist. Native and mobile visual test pending.
 
 ### Fixed (Audition menu text and distinct icons; remaining art checklist) – 2026-12-20, ChatGPT
 **What the owner asked for:** Remove misleading Voice wording from Other Acting Work, fix matching icons, and provide one deduplicated list of missing current and future game art.

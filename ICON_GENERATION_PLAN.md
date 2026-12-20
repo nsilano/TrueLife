@@ -1,5 +1,5 @@
 # TrueLife — remaining icon generation checklist
-Audit: 2026-12-20. This is the **new-art-only list**, not a replacement for the existing icon inventory.
+Audit: 2026-12-20. **Update:** Sections A–D (125 icons) have been generated. See [ICON_GENERATION_PROGRESS.md](ICON_GENERATION_PROGRESS.md) for the 67 mapped icons and 58 reserve assets. Do not regenerate these. This is the **new-art-only list**, not a replacement for the existing icon inventory.
 
 ## Generation specification
 - 512×512 PNG per icon, transparent background; centered subject with generous padding.

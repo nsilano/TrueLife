@@ -12,5 +12,7 @@ assert.deepEqual([...swift.matchAll(/art:\s*"([a-z_]+)"/g)].map(m=>m[1]),art);
 for(const icon of art)for(const dir of [W+"/assets/icons",W+"/../TrueLife/Resources/Icons"])assert(fs.existsSync(dir+"/"+icon+".png"));
 const plan=fs.readFileSync(W+"/../ICON_GENERATION_PLAN.md","utf8");
 const ids=[...plan.matchAll(/^\| ([a-z][a-z0-9_]+) \|/gm)].map(m=>m[1]);
-assert.equal(ids.length,new Set(ids).size);for(const id of ids)assert(!fs.existsSync(W+"/assets/icons/"+id+".png"),id);
+assert.equal(ids.length,new Set(ids).size);const progress=fs.readFileSync(W+"/../ICON_GENERATION_PROGRESS.md","utf8");
+const generated=new Set([...progress.matchAll(/^- `([a-z0-9_]+)`$/gm)].map(m=>m[1]));
+for(const id of ids)assert.equal(fs.existsSync(W+"/assets/icons/"+id+".png"),generated.has(id),id);
 console.log("PASS five distinct Audition icons, matching subtitles and native art; "+ids.length+" unique new icon IDs");

@@ -9,7 +9,13 @@ public enum Art {
 
     public static func car(id: String?, name: String, body: String?, tier: String?) -> String {
         let b = (body ?? "").lowercased(), n = name.isEmpty ? (id ?? "") : name
-        if tier == "sport" || b == "hypercar" { return pickBy(n, ["sport_red", "sport_yellow", "sport_red2"]) }
+        if b == "hypercar" { return "car_hypercar" }
+        if has(n, ["Tesla"]) { return "car_electric" }
+        if b == "hatchback" { return "car_hatchback" }
+        if b == "crossover" || has(n, ["Nissan Rogue", "Mazda CX-5"]) { return "car_crossover" }
+        if has(n, ["Bentley Continental GT", "Aston Martin DB11"]) { return "car_grand_tourer" }
+        if b == "convertible" { return "car_convertible" }
+        if tier == "sport" { return pickBy(n, ["sport_red", "sport_yellow", "sport_red2"]) }
         if id == "sports" { return "sport_red" }; if id == "luxury" { return "car_black" }
         if id == "suv" { return "suv_white" }; if id == "beater" { return "car_blue2" }
         if tier == "high" { return b == "suv" ? "suv_white" : pickBy(n, ["car_black", "car_black2"]) }
@@ -26,19 +32,26 @@ public enum Art {
     public static func car(_ k: Car) -> String { car(id: k.id, name: k.name, body: k.body, tier: k.tier) }
 
     public static func home(_ t: String) -> String {
-        let m = ["fixer": "house_fixer", "condo": "condo", "townhouse": "apartment", "penthouse_o": "tower", "ranch": "house_garage", "colonial": "house_red", "craftsman": "house",
-                 "bungalow": "home_small", "farmhouse": "cabin", "starterh": "house", "modernh": "mansion_cream", "villa": "mansion", "lakeh": "mansion_cream", "chateau": "mansion",
-                 "ocean": "mansion_cream", "castle": "castle", "apartment": "apartment", "studio": "apartment", "penthouse": "tower", "starter": "house", "family": "house_garage",
-                 "mansion": "mansion", "parents": "home_small", "homeless": "cabin"]
+        let m = ["fixer": "house_fixer", "condo": "condo", "townhouse": "home_townhouse", "penthouse_o": "tower", "ranch": "home_ranch", "colonial": "home_colonial", "craftsman": "home_craftsman",
+                 "bungalow": "home_bungalow", "farmhouse": "home_farmhouse", "starterh": "house", "modernh": "home_modern_glass", "villa": "home_villa", "lakeh": "home_lakefront", "chateau": "home_chateau",
+                 "ocean": "home_oceanfront", "castle": "castle", "apartment": "apartment", "studio": "home_studio", "penthouse": "tower", "starter": "house", "family": "house_garage",
+                 "mansion": "mansion", "parents": "home_small", "homeless": "home_homeless"]
         return m[t] ?? "house"
     }
 
     public static func ride(_ kind: String, _ name: String, _ cls: String?) -> String {
         if kind == "heli" { return "helicopter" }
-        if kind == "plane" { return cls == "Blimp" ? "blimp" : cls == "Jet" ? "plane_jet" : "plane_prop" }
+        if kind == "plane" {
+            if has(name, ["turboprop"]) { return "plane_turboprop" }
+            if has(name, ["business jet"]) { return "plane_business_jet" }
+            if has(name, ["long-range jet"]) { return "plane_long_range" }
+            return cls == "Blimp" ? "blimp" : cls == "Jet" ? "plane_jet" : "plane_prop" }
         if has(name, ["jet ski"]) { return pickBy(name, ["jetski", "jetski2"]) }
         if has(name, ["sail"]) { return "sailboat" }
-        if has(name, ["dinghy"]) { return "sailboat2" }
+        if has(name, ["dinghy"]) { return "boat_dinghy" }
+        if has(name, ["fishing boat"]) { return "boat_fishing" }
+        if has(name, ["cabin cruiser"]) { return "boat_cabin_cruiser" }
+        if has(name, ["superyacht"]) { return "boat_superyacht" }
         if has(name, ["yacht", "cruiser"]) { return "yacht" }
         return "speedboat"
     }
@@ -52,9 +65,11 @@ public enum Art {
             return "necklace"
         }
         if kind == "instr" {
+            if has(name, ["ukulele"]) { return "music_ukulele" }
+            if has(name, ["keyboard"]) { return "music_keyboard" }
             if has(name, ["electric guitar"]) { return "guitar_electric" }
-            if has(name, ["guitar", "ukulele"]) { return pickBy(name, ["guitar_acoustic", "guitar3"]) }
-            if has(name, ["piano", "keyboard"]) { return pickBy(name, ["piano", "piano2"]) }
+            if has(name, ["guitar"]) { return pickBy(name, ["guitar_acoustic", "guitar3"]) }
+            if has(name, ["piano"]) { return pickBy(name, ["piano", "piano2"]) }
         }
         return nil
     }
@@ -66,6 +81,10 @@ public enum Art {
         case "plane", "heli", "boat": return ride(kind, L.name, L.cls)
         default: return item(kind, L.name)
         }
+    }
+
+    public static func legacy(_ k: String?) -> String {
+        ["star": "actor_walk_of_fame", "hall": "actor_hall_of_fame", "life": "actor_lifetime_achievement"][k ?? ""] ?? "award_trophy"
     }
 
     public static let store = ["car_lo1": "car_blue", "car_lo2": "car_red", "car_hi1": "car_black", "car_hi2": "sport_red", "jew_fine": "ring", "jew_fake": "necklace",
@@ -139,8 +158,8 @@ public enum Art {
         "Special Careers": "star",
         "Retire": "palm",
         "Co-Workers": "friends",
-        "Hours": "calendar",
-        "Human Resources": "warning",
+        "Hours": "change_work_hours",
+        "Human Resources": "hr_report",
         "sec:starter": "box",
         "sec:retail": "shop",
         "sec:trades": "hardhat",
@@ -177,6 +196,35 @@ public enum Art {
         "Belongings": "suitcase",
         "Westgate Mall": "mall",
         "Go Shopping": "bag_pink",
+        "Resign": "resign_job",
+        "Work Harder": "work_harder",
+        "Compliment": "compliment",
+        "Insult": "insult",
+        "Prank": "prank",
+        "Rumor": "rumor",
+        "Seduce": "seduce",
+        "Spend Time": "spend_time",
+        "Ask for Money": "ask_money",
+        "Give Money": "give_money",
+        "Move In Together": "move_in_together",
+        "Disrespect": "relationship_disrespect",
+        "Ask Out": "date_outing",
+        "Abandon": "vehicle_abandon",
+        "Drive": "vehicle_drive",
+        "Dealers": "vehicle_dealers",
+        "Repair": "vehicle_repair",
+        "Scrap": "vehicle_scrap",
+        "Evict": "property_eviction",
+        "Inspect": "property_inspection",
+        "Renovate": "property_renovation",
+        "Post": "social_post",
+        "Take to the Vet": "pet_vet",
+        "Study Harder": "school_study_harder",
+        "Skip School": "school_skip_class",
+        "Tuition": "school_tuition",
+        "Rehearse": "actor_rehearse",
+        "Ask for a Visit": "prison_visitation",
+        "Pay Off": "vehicle_payoff",
     ]
 
     /// Pictures for the rows inside a submenu: key is "<activity id>|<row key>".
