@@ -79,6 +79,21 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 
 ## [Unreleased]
 
+### Added (actor career icon audit) – 2026-12-20, Claude
+**What the owner asked for:** "A lot of the actor career icons are missing still, I need a full list."
+
+**What changed for the player:** Nothing in the game. `ICONS_NEEDED.md` has a new section, "Actor career: full icon audit", listing every actor row, card and popup, with the 7 icons already drawn but not placed and 43 new icons still needed.
+
+**How it works (code):** Docs only. Audit read from `web/src/screens2.js` (actor, production, credits, casting screens) and `web/src/work.js` (ask popups, casting pool genres, release and season popups).
+
+**Web ↔ Swift parity:** N/A (docs).
+
+**Tests:** None needed.
+
+**Files touched:** `ICONS_NEEDED.md`, `CHANGELOG.md`
+
+**Not done / follow-ups:** Draw the 43 icons; then place them and the 7 drawn-but-unplaced ones.
+
 ### Added (64 new icons from the owner's sprite sheet, first placements) – 2026-12-20, Claude
 **What the owner asked for:** "Icons to implement" (image of a sprite sheet with the ~64 icons from the wishlist).
 

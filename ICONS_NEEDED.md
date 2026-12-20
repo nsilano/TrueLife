@@ -22,3 +22,62 @@ Acting 11, Fame 7, Social 12, Crime/court 13, Prison 13 (all except a cell door)
 **Delivered but not placed yet:** `verified_badge`, `followers`, `viral_post`, `live_stream`, `brand_deal`, `creator_income`, `fame_star`, `paparazzi`, `script`, `red_carpet`, `box_office`, `publicity_stunt`, `cast_member`, `mugshot`, `criminal_record`, `traffic_ticket`, `ankle_monitor`, `bribe_cash` (police bribe option), `public_defender`, `family_tree`, `inheritance`, `estate_tax`, `candle`, `pulled_admit`, `pulled_talk`, `pulled_flee`, `gift_bad`.
 
 **Still to draw:** `prison_cell`, `tombstone_emblem_*` (optional), exam question images.
+
+## Actor career: full icon audit (2026-12-20)
+Spec as above (original art, chunky style, 256-512 px transparent PNG, snake_case name).
+
+### A. Drawn already, not placed yet (Claude will place these; no new art)
+`script` (script quality, develop character), `red_carpet` (film release popup), `box_office` (box office card, participation), `publicity_stunt` (Publicity Stunt row), `cast_member` (Cast & Crew row), `fame_star` (Recognition meter), `paparazzi` (press/fame events), `tv_season` (TV rows, results), `film_reel` (credits), `talent_agent` (agent), `public_defender` is not actor.
+
+### B. New icons needed
+| File name | What it is | Used for |
+|---|---|---|
+| `actor_career` | star-topped director's chair | Special Careers → Actor row (today: mask) |
+| `acting_part` | name card / script page with a highlighted role | Your part row on the production screen (today: id card) |
+| `develop_character` | head profile with a thought bubble and a pencil | Develop Character |
+| `run_lines` | page with a speech bubble | Practice (Run lines) |
+| `quit_production` | exit door with a slate | Quit the production |
+| `on_set_section` | set light on a stand | "On set" section header (optional) |
+| `casting_board` | pinned casting sheets | Movie Roles / Television Roles list headers |
+| `callback` | phone with a checkmark | Audition offers / callbacks |
+| `booked_stamp` | green "BOOKED" stamp | Booked this year status |
+| `audition_closed` | casting sheet with a red cross | Closed / limit reached |
+| `genre_thriller` | magnifier and shadowy figure | Casting list, thriller films |
+| `genre_mystery` | question mark over a keyhole | Mystery films and TV |
+| `genre_western` | cowboy hat and boot | Western films |
+| `genre_fantasy` | wand and sparkles / dragon | Fantasy films and TV |
+| `genre_adventure` | compass and mountains | Adventure films |
+| `genre_medical` | stethoscope and heartbeat line | Medical TV |
+| `genre_crime` | police tape and a fingerprint | Crime TV |
+| `genre_family` | house with two figures | Family TV |
+| `role_lead` | gold star above a name | Role tier Lead |
+| `role_supporting` | silver star | Role tier Supporting |
+| `role_bit` | small bronze star | Role tier Bit part |
+| `role_ensemble` | group of faces | Role tier Ensemble |
+| `role_extra` | figure in the background of a slate | Extra / background work |
+| `contract_offer` | contract with a pen and a green tick | Contract offer popup, Film contract popup |
+| `negotiate` | two hands and a raised-arrow tag | Negotiate raise |
+| `decline_offer` | contract with a red cross | Walk away |
+| `guaranteed_fee` | pay cheque | Guaranteed fee / per-episode rate |
+| `box_office_share` | ticket stub with a percent tag | Box office participation rows (3% / 5%) |
+| `agent_search` | magnifier over a building | Talent agent search popup |
+| `agent_commission` | handshake with a percent tag | Agent commission row |
+| `take_home_pay` | wallet with coins | Take-home pay row |
+| `critic_review` | thumbs-up inside a speech bubble with stars | Critical reception |
+| `audience_score` | popcorn bucket | Audience score |
+| `viewership` | eye in front of a TV | Viewership card |
+| `production_budget` | clapperboard with a money bag | Budget |
+| `tv_renewed` | TV with a green circular arrow | Series renewed |
+| `tv_cancelled` | TV with a red cross | Series ended / cancelled |
+| `season_finale` | TV with a flag and confetti | Season results popup |
+| `film_premiere` | spotlights crossing over a theatre marquee | Film release popup |
+| `payday` | cheque with a dollar sign | Payday popup |
+| `final_compensation` | cheque with a bow | Your final compensation (quit/forfeit) |
+| `award_trophy` | gold trophy | Awards (future) |
+| `performance_meter` | masks with a gauge | Performance meter label |
+| `popularity_meter` | heart with a rising arrow | Popularity meter label |
+
+### C. Rows that should reuse existing icons (no new art)
+Cast contact actions (Ask Out, Befriend, Compliment, Conversation, Gift, Hook Up, Insult, Rehearse, Spend Time) reuse the relationship icons already in the game; Acting Classes uses `acting_mask`.
+
+**Total new actor icons: 43.**
