@@ -101,6 +101,15 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 **Not done / follow-ups:** Verify mobile popup and Swift compilation; no overhaul of tax rules, existing income-based debt ratios, or other lending thresholds.
 
 
+### Added (new icon wishlist for the latest features) – 2026-12-20, Claude
+**What the owner asked for:** a fresh list of the icons needed for all the new features, so the app can be filled in.
+
+**What changed for the player:** None (documentation only).
+
+**How it works (code):** `ICONS_NEEDED.md` has a new section with about 70 icons in 7 groups: acting, the Fame menu, social media (six original app tiles plus post and verification icons), crime and court, the prison menu, generations and the death screen, and a few extras. Each has a snake_case file name, what it shows and where it is used. `prison_cell` is already delivered and is not repeated. The list was built from the features' code and the existing icons in `web/assets/icons`, so a few rows may still be using a generic symbol rather than being missing. Please compare the file names against that folder before drawing.
+
+**Web ↔ Swift parity:** N/A. **Tests:** None. **Files touched:** `ICONS_NEEDED.md`, `CHANGELOG.md`. **Not done / follow-ups:** nothing is wired up. When PNGs arrive, add them to `web/assets/icons` and `TrueLife/Resources/Icons` and place them in `ROW_ART` (`web/src/art_fn.js`) and the Swift equivalent.
+
 ### Added (criminal history engine: priors escalate tickets, charges and sentences) – 2026-12-20, Claude
 **What the owner asked for:** take some ideas from the owner's judge game and add a very basic court system. The game should keep a criminal history. For example, if someone is pulled over with no license and already has several driving-without-a-license priors, the game should treat them accordingly: tickets that keep getting bigger, and then arrest and jail. Keep it broad for now, and expand it later as crimes get deeper.
 
