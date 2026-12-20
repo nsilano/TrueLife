@@ -634,7 +634,7 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(a.kind, "arrest"); XCTAssertEqual(a.choices.count, 4); XCTAssertEqual(a.meters?.first?.label, "Patience")
         g.choose(0)
         let l = try XCTUnwrap(g.s.pending)
-        XCTAssertEqual(l.kind, "lawyer"); XCTAssertEqual(l.choices.count, 3); XCTAssertTrue(l.text.contains("a felony"))
+        XCTAssertEqual(l.kind, "lawyer"); XCTAssertEqual(l.choices.count, 3); XCTAssertTrue(l.text.contains("felony"))
         let k = try XCTUnwrap(g.s.courtCase); XCTAssertEqual(k.fees[0], 0); XCTAssertTrue(k.fees[1] < k.fees[2])
         g.choose(2)
         XCTAssertEqual(g.s.pending?.kind, "plea"); XCTAssertEqual(g.s.courtCase?.law, 2); XCTAssertLessThan(g.c.money, 400_000)
@@ -865,6 +865,7 @@ final class CoreTests: XCTestCase {
             if let p = g.s.pending, p.kind == "tenant" {
                 fired += 1; XCTAssertGreaterThanOrEqual(p.choices.count, 2)
                 g.choose(0)
+                if g.c.props.isEmpty { g.c.props = [Home(type: "ranch", value: 300000, name: "Ranch", addr: "7 Old Rd", beds: 3, baths: 2, cond: 60)]; g.ensureTenantPublic(0) }
                 if g.c.props[0].tn == nil { g.c.props[0].rented = nil; g.ensureTenantPublic(0) }
             }
         }

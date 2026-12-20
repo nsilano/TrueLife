@@ -9,7 +9,13 @@ extension Game {
         var pool = events.filter { eligible($0) }
         for _ in 0..<count {
             if !c.alive { return }
-            let e = wpick(pool.map { Optional($0) } + [nil]) { $0 != nil ? ($0!.weight ?? 1) * ($0!.cat == "Curveball" ? curveMul : 1) : 3 } ?? nil
+            let cm = curveMul
+            var cands: [LifeEvent?] = pool.map { $0 }
+            cands.append(nil)
+            let e: LifeEvent? = wpick(cands) { (x: LifeEvent?) -> Double in
+                guard let x = x else { return 3 }
+                return (x.weight ?? 1) * (x.cat == "Curveball" ? cm : 1)
+            } ?? nil
             guard let ev = e else { continue }
             pool.removeAll { $0.id == ev.id }
             if let ch = ev.choices, !ch.isEmpty { if s.pending != nil { continue }; present(ev) } else { happen(ev) }

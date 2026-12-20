@@ -106,7 +106,10 @@ extension Game {
         else if spoken < required { reason = "This \(productionLabel(r).lowercased()) production requires \(required) speaking credits." }
         else if r.tier == 2 && spoken == 0 && a.credits.count < 2 { reason = "Complete at least two background jobs first." }
         else if a.skill < need { reason = "Reach \(need) acting skill with Acting Classes." }
-        let fit = clamp(a.skill * 65 / 100 + min(20, 2 * a.credits.count + 3 * spoken) + f / 5 + social / 8 + (a.professional ?? 0) / 8 - 8 * (r.tier - 1))
+        let base1: Int = a.skill * 65 / 100
+        let base2: Int = min(20, 2 * a.credits.count + 3 * spoken)
+        let base3: Int = f / 5 + social / 8 + (a.professional ?? 0) / 8
+        let fit = clamp(base1 + base2 + base3 - 8 * (r.tier - 1))
         let callback = bonus > 0 ? min(98, 38 + 2 * bonus + fit * 45 / 100 + f / 5) : min(90, 1 + fit / 12 + f * 55 / 100 + min(18, 3 * spoken))
         let book = reason.isEmpty ? min(97, max(2, fit + f / 10 - r.score / 5 - 8)) : 0
         return (fit, reason, callback, book)

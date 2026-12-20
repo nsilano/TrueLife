@@ -79,6 +79,24 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 
 ## [Unreleased]
 
+### Fixed (Swift compiled for the first time by Claude: 2 compile errors, 2 test fixes) – 2026-12-20, Claude
+**What the owner asked for:** "Compile in swift."
+
+**What changed for the player:** None.
+
+**How it works (code):**
+- Tooling: installed Swift 6.0.3 (Ubuntu 24.04 toolchain from download.swift.org, kept in the session scratchpad, not in the repo) after the owner allowed that host in a new personal environment named `truelife`. `swift build` and `swift test` now run in Claude's container.
+- Swift: `Events.swift` `rollEvents` (the curveball weighting) was too complex for the type-checker and used a non-existent type name; rewritten with explicit types (`LifeEvent`, `curveMul` copied to a local). `Acting.swift` casting-fit expression split into three typed parts (it also timed out the type-checker).
+- Tests: `testArrestThenLawyerThenPlea` expected "a felony", but the country punishment scaling makes [4,8] years become "a serious felony", so it now checks for "felony". `testTenantEventsOnlyForLandlords` crashed (index out of range) when a tenant event choice removed the only property; the test now restores it.
+
+**Web ↔ Swift parity:** Swift compiles and matches web logic; no behavior change.
+
+**Tests:** `swift build`: success. `swift test`: 77 tests, 0 failures (79 s, including the long fuzz test). Earlier ChatGPT run reported 65 of 68 passing. Still not done: a full Xcode/iPhone build of the SwiftUI views (`TrueLife/Views`, `App`, `Theme`), which the Linux toolchain cannot build.
+
+**Files touched:** `TrueLife/Core/Events.swift`, `TrueLife/Core/Acting.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `CHANGELOG.md`
+
+**Not done / follow-ups:** Build the app target in Xcode (SwiftUI views were not compiled). The swift toolchain must be reinstalled each new session unless the environment gets a setup script.
+
 ### Changed (balance: lung cancer, sentence severity, getting away from police) – 2026-12-20, Claude
 **What the owner asked for:** "Rebalance the lung cancer deaths and I do want prison time to depend on the severity of the crime but... make it a tiny bit easier to get away from cops."
 
