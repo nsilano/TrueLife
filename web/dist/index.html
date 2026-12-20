@@ -4851,11 +4851,10 @@ function resolveCarpet(p,i){
 // ---- Awards ----
 const AWARD_NAME={film:"Golden Lantern Awards",tv:"Prime Beacon Awards"};
 // Competitive nominations and wins, with diminishing returns for repeated career wins.
-// Co-star chemistry, completed team rehearsals and individual preparation on this production.
+// Cast and crew chemistry (including directors and producers), team rehearsals and individual preparation.
 // Reception and acting performance scale the bonus; do not invent a separate co-star performance stat.
 function awardTeamwork(s,crit,aud){
- const cast=(s.cast||[]).filter(m=>!["Director","Producer"].includes(m.role));
- const bond=Math.max(0,(castBond({cast})-50)/50),rehearsals=Math.min(6,Math.max(0,s.teamRehearsals||0))/6,prep=Math.min(4,Math.max(0,s.awardPrep||0))/4;
+ const bond=Math.max(0,(castBond(s)-50)/50),rehearsals=Math.min(6,Math.max(0,s.teamRehearsals||0))/6,prep=Math.min(4,Math.max(0,s.awardPrep||0))/4;
  return Math.min(1,(.4*bond+.4*rehearsals+.2*prep)*Math.min(clamp(s.perf),(clamp(crit)+clamp(aud))/2)/100)}
 function awardNominationChance(kind,perf,crit,aud,rep,publicFame=0,teamwork=0){
  const odds=kind==="mine"?10+(perf-68)*.9+(crit-75)*.35+(aud-65)*.18+rep*.03+clamp(publicFame)*.08+8*Math.max(0,Math.min(1,teamwork)):kind==="show"?8+(crit-75)*.85+(aud-65)*.45:6+(crit-75)*.2+(aud-65)*.1;

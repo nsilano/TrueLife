@@ -100,8 +100,7 @@ extension Game {
     // MARK: Awards
     // Competitive nominations and wins, with diminishing returns for repeated career wins.
     func awardTeamwork(_ cast: [ActorCareer.Member], _ perf: Int, _ crit: Int, _ aud: Int, _ teamRehearsals: Int, _ awardPrep: Int) -> Double {
-        let coStars = cast.filter { !["Director","Producer"].contains($0.role) }
-        let bond = max(0, Double(actorCastBond(coStars) - 50) / 50)
+        let bond = max(0, Double(actorCastBond(cast) - 50) / 50)
         let rehearsals = Double(max(0, min(6, teamRehearsals))) / 6
         let prep = Double(max(0, min(4, awardPrep))) / 4
         let quality = min(Double(clamp(perf)), Double(clamp(crit) + clamp(aud)) / 2) / 100

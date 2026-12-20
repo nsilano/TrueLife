@@ -1959,10 +1959,15 @@ extension CoreTests {
         g.prepareActorCast()
         let cast = try XCTUnwrap(g.c.actor?.film?.cast)
         let co = cast.filter { !["Director","Producer"].contains($0.role) }
-        for m in co {
+        for m in cast {
             if let ix = g.c.people.firstIndex(where: { $0.id == m.id }) { g.c.people[ix].close = 50 }
         }
         XCTAssertEqual(g.awardTeamwork(cast,100,100,100,0,0),0)
+        let director = try XCTUnwrap(cast.first(where: { $0.role == "Director" })?.id)
+        let directorIx = try XCTUnwrap(g.c.people.firstIndex(where: {$0.id == director}))
+        g.c.people[directorIx].close = 100
+        XCTAssertGreaterThan(g.awardTeamwork(cast,100,100,100,0,0),0)
+        g.c.people[directorIx].close = 50
         let id = try XCTUnwrap(co.first?.id)
         let ix = try XCTUnwrap(g.c.people.firstIndex(where: {$0.id == id}))
         g.c.people[ix].close = 0; g.s.rng = Mulberry(seed:4)
@@ -1973,10 +1978,13 @@ extension CoreTests {
         XCTAssertEqual(g.c.actor?.film?.teamRehearsals,1)
         XCTAssertTrue(g.actorAction("practice").ok); XCTAssertTrue(g.actorAction("develop").ok)
         XCTAssertEqual(g.c.actor?.film?.awardPrep,2)
-        for m in co {
+        for m in cast {
             if let ix = g.c.people.firstIndex(where: { $0.id == m.id }) { g.c.people[ix].close = 100 }
         }
         XCTAssertEqual(g.awardTeamwork(cast,100,100,100,6,4),1,accuracy:0.000001)
+        g.c.people[directorIx].close = 50
+        XCTAssertLessThan(g.awardTeamwork(cast,100,100,100,6,4),1)
+        g.c.people[directorIx].close = 100
         XCTAssertLessThan(g.awardTeamwork(cast,80,100,100,6,4),1)
         XCTAssertLessThan(g.awardTeamwork(cast,100,100,100,0,4),1)
         XCTAssertLessThan(g.awardTeamwork(cast,100,100,100,6,0),1)
