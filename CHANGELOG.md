@@ -80,6 +80,24 @@ _Last updated: 2026-12-20 by Claude · **active dev branch / source of truth: `c
 
 ## [Unreleased]
 
+### Added (playtest harness: acting-depth mode) – 2026-12-20, Claude
+**What the owner asked for:** "Run 50,000 play tests focused mainly on all these new features."
+
+**What changed for the player:** None (test tooling only).
+
+**How it works (code):**
+- Web: `web/test/playtest.js` new mode `PT_ACT=1` (`node test/playtest.js <lives> <seed>`): every life is an actor with a random recipe (starting cash, skill boost at 14, random starting industry standing incl. under 20, agent, guild, other work, optional crime/social/fame). `doActDepth` books roles (franchise offers first), uses guild, voice/cameo/reality/stage, PR repair; prompts are answered randomly, with random speech sliders. No heirs in this mode; yearly acting work stops at 72. Counters under `stats.act` (premieres, nominations, wins, speeches, sequels/spin-offs/reboots booked, scandals by choice, fan/stalker, legacy, guild years, residuals, blackballed years, typecast years). New invariants: rep 0-100, award and franchise entry shape, wins <= nominations, no open roles or franchise offers while blackballed.
+- Swift: None.
+
+**Web <-> Swift parity:** Not applicable (tooling).
+
+**Tests:** 60-, 200- and 60-life smoke runs: 0 bugs. The 50,000-life run is in progress; results will be in the next entry.
+
+**Files touched:** `web/test/playtest.js`, `CHANGELOG.md`
+
+**Not done / follow-ups:** Report the 50,000-life results.
+
+
 ### Changed (award acceptance speech uses three sliders) – 2026-12-20, Claude
 **What the owner asked for:** When the player's own character wins an individual award (not just the show), they give a speech and choose how with three sliders: gratitude, length and smugness.
 
