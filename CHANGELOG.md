@@ -80,6 +80,26 @@ _Last updated: 2026-12-20 by Claude · **active dev branch / source of truth: `c
 
 ## [Unreleased]
 
+### Changed (award acceptance speech uses three sliders) – 2026-12-20, Claude
+**What the owner asked for:** When the player's own character wins an individual award (not just the show), they give a speech and choose how with three sliders: gratitude, length and smugness.
+
+**What changed for the player:**
+- After you win a performance award and attended the ceremony, the "Acceptance Speech" prompt shows three sliders (0-100, default 50): Gratitude (Modest to Grateful), Length (Short to Long), Smugness (Humble to Smug), and a "Give the speech" button. It replaces the four choice buttons.
+- Outcome: standing change = round((gratitude-50)/20 - max(0, smugness-50)/12) + length adjustment (+2 if length 30-70, -3 if 80+, -2 if 15 or less). Buzz = 3 + round(smugness/25) + 1 (gratitude 70+) - 1 (length 80+ or 15 or less). Smugness 70+ has a 50% chance of going viral (+3 buzz, -3 standing). The result popup shows the three values and a line describing the speech; title "Standing ovation" (standing change 0 or more) or "Mixed reviews".
+
+**How it works (code):**
+- Web: `work.js` `resolveAward` step 2 reads `p.sl`; `ui.js` pending renderer draws the sliders for `kind==="award"&&step===2`, `H.speechgo` reads them and calls `H.choose`.
+- Swift: `ActingDepth.swift` `resolveAward` and `giveSpeech`; `Pending.sl`; `RootView.swift` `SpeechPopup`; `GameStore.giveSpeech`.
+
+**Web <-> Swift parity:** Done in both.
+
+**Tests:** `acting_depth_ui.js` checks the 3 sliders, that the prompt fits 375x667 and that a grateful, humble speech raises standing (pass). `testActingDepth` still passes. Swift Views parse-checked only.
+
+**Files touched:** `web/src/work.js`, `web/src/ui.js`, `web/dist/index.html`, `web/test/acting_depth_ui.js`, `TrueLife/Core/ActingDepth.swift`, `Models.swift`, `TrueLife/Views/RootView.swift`, `TrueLife/App/GameStore.swift`, `CHANGELOG.md`
+
+**Not done / follow-ups:** None.
+
+
 ### Added (acting career depth: awards, premieres, reputation, franchises, guild, other work, fans, legacy) – 2026-12-20, Claude
 **What the owner asked for:** Awards shows (nominations only for really strong shows, show and actors nominated, a couple of prompts), premieres with a short red carpet and interviews on age-up, typecasting by genre, career-hurting scandals and blackballing, sequels/spin-offs/reboots only for big hits with the same cast plus new people, residuals, a guild menu with benefits, other work (voice acting, cameos, reality TV), fan mail and stalker prompts, and legacy honors (Hollywood star, Hall of Fame) in the 40s-50s. Producing/directing and film festivals were put on hold (future special career).
 

@@ -29,6 +29,13 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
  ok("prompt chain finished",steps>=4);
  await p.evaluate(()=>{const c=T.C();c.stalk=0;T.setRnd(()=>0);T.fanCheck();T.setRnd(()=>.5);T.renderMain()});
  if(await p.locator('#mdl [data-a="choose"]:visible').count()){await fit("fan");await p.click('#mdl [data-a="choose"][data-x="0"]')}
+ await p.evaluate(()=>{const S=T.S();S.pending={kind:"award",step:2,cat:"Awards",title:"Acceptance Speech",tone:"yes",text:"You won! Set the tone of your speech.",ctx:{},choices:[{i:0,text:"x",ok:true}]};T.renderMain()});
+ ok("speech has 3 sliders",await p.locator("#mdl input[type=range]:visible").count()===3);await fit("speech");
+ const rp0=await p.evaluate(()=>T.C().actor.rep);
+ await p.evaluate(()=>{document.getElementById("sp0").value=95;document.getElementById("sp1").value=50;document.getElementById("sp2").value=5});
+ await p.click('#mdl [data-a="speechgo"]');await p.waitForTimeout(200);
+ ok("speech resolves and adds standing",await p.evaluate(()=>T.C().actor.rep)>rp0);
+ if(await p.locator('#mdl [data-a="okmodal"]:visible').count())await p.click('#mdl [data-a="okmodal"]:visible');
  ok("no page errors",errors.length===0);
  }finally{await browser.close()}
  console.log(fails?fails+" FAILED":"all passed");process.exit(fails?1:0)})();

@@ -1019,11 +1019,15 @@ function awardResolve(p,attend){
  const cr=a.credits.find(k=>k.title===x.t&&k.age===c.age);if(cr){cr.noms=x.noms.length;cr.wins=wins}
  write(`The ${x.nm}: ${x.noms.length} nomination${x.noms.length>1?"s":""}, ${wins} win${wins===1?"":"s"}. `+lines.join(". ")+".");
  S.verdict={kicker:"Awards",title:wins?"And the winner is...":"Not this time",tone:wins?"yes":"no",art:"award_trophy",rows:lines.map(l=>[l.split(": ")[0],l.split(": ")[1]])};
- if(myWin&&attend){S.verdict=null;S.pending={kind:"award",step:2,cat:"Awards",title:"Acceptance Speech",tone:"yes",ctx:x,text:`You won! The room rises and the orchestra waits. What do you say on stage?`,rows:lines.map(l=>[l.split(": ")[0],l.split(": ")[1]]),choices:opts("Thank everyone","Dedicate it to someone you love","Make a political statement","Crack a joke")}}}
+ if(myWin&&attend){S.verdict=null;S.pending={kind:"award",step:2,cat:"Awards",title:"Acceptance Speech",tone:"yes",ctx:x,text:`You won! The room rises and the orchestra waits. Set the tone of your speech.`,rows:lines.map(l=>[l.split(": ")[0],l.split(": ")[1]]),choices:opts("Thank everyone","Dedicate it to someone you love","Make a political statement","Crack a joke")}}}
 function resolveAward(p,i){
  if(p.step===0){if(i===0){S.pending={kind:"carpet",step:0,mode:"awards",cat:"Awards",title:"Awards Red Carpet",tone:"yes",ctx:p.ctx,text:`The ${p.ctx.nm} red carpet is packed with stars. How do you arrive?`,choices:opts("Wave and smile","Bold fashion statement","Pose with the cast")}}else awardResolve(p,false);return}
- const r=[["Your gracious thank-you speech won the room.",3,3],["You dedicated it to someone you love. Cameras caught tears everywhere.",5,2],["Your political statement split the internet.",ch(.5)?8:3,ch(.5)?3:-5],["Your joke brought the house down.",ch(.7)?6:2,ch(.7)?2:-2]][i];
- buzz(r[1]);repAdd(r[2]);write(r[0]);S.verdict={kicker:"Awards",title:"Standing ovation",tone:"yes",art:"award_trophy"}}
+ const [g,l,sm]=p.sl||[50,50,50],lenAdj=l>=80?-3:l<=15?-2:l>=30&&l<=70?2:0;
+ let rp=Math.round((g-50)/20-Math.max(0,sm-50)/12)+lenAdj,b=3+Math.round(sm/25)+(g>=70?1:0)+(l>=80||l<=15?-1:0);
+ const viral=sm>=70&&ch(.5);if(viral){rp-=3;b+=3}
+ const gw=g>=70?"thanked everyone from your agent to the caterers":g<=30?"barely thanked anyone":"thanked the people who mattered",lw=l>=80?"rambled until the orchestra played you off":l<=15?"kept it to a single sentence":l>=30&&l<=70?"kept it a perfect length":l>70?"ran a little long":"kept it brief",sw=sm>=70?"swaggered and reminded the room you deserved it":sm<=25?"stayed modest":"sounded confident";
+ buzz(Math.max(1,b));repAdd(rp);write(`You ${gw}, ${lw} and ${sw}.${viral?" Clips of your speech went viral, and not everyone loved it.":rp>=2?" The room loved it.":rp<=-2?" It landed badly.":""}`);
+ S.verdict={kicker:"Awards",title:rp>=0?"Standing ovation":"Mixed reviews",tone:rp>=0?"yes":"no",art:"award_trophy",rows:[["Gratitude",g],["Length",l],["Smugness",sm]]}}
 // ---- Scandals ----
 const SCANDALS=[["A Tabloid Photo","A photographer caught you leaving a club at 3 a.m., the night before a shoot."],["Difficult on Set","A trade paper reports you showed up hours late and clashed with the director."],["Leaked Message","A private message you wrote about a co-star leaked online."],["Public Meltdown","A video of you shouting at a fan outside a restaurant went viral."],["Contract Dispute","Word is you walked off a set over a contract fight. Studios are whispering."]];
 function scandalCheck(){

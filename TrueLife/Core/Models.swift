@@ -484,6 +484,8 @@ public struct Pending: Codable, Equatable {
     public var step: Int? = nil
     public var mode: String? = nil
     public var ctx: [String: String]? = nil
+    /// Acceptance speech sliders: gratitude, length, smugness (0-100).
+    public var sl: [Int]? = nil
 }
 
 // MARK: - Market (shop stock, regenerated every year)

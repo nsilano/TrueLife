@@ -202,6 +202,8 @@ function renderModal0(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==
  if(m){$("mdl").className="mdl "+(m.tone||"");
   $("mdl").innerHTML=`${m.art&&ART[m.art]?`<div class="hero">${artImg(m.art)}</div>`:""}${m.kicker?`<div class="kick">${esc(m.kicker)}</div>`:""}<h2 id="mdt">${esc(m.title)}</h2><p id="mdb">${esc(m.body).replace(/\n/g,"<br>")}</p>${modalBars(m)}<button class="prim" data-a="okmodal">OK</button>`;return}
  if(p.kind==="moveout"&&p.mo){$("mdl").className="mdl ev ask moveout";$("mdl").innerHTML=moveOutHtml(p);return}
+ if(p.kind==="award"&&p.step===2){const sl=(i,a,b,c)=>`<label class="rbl" style="display:flex;justify-content:space-between"><span>${a}</span><b>${b}</b></label><input type="range" id="sp${i}" class="rsl" min="0" max="100" value="50" aria-label="${c}">`;
+  $("mdl").className="mdl ev yes";$("mdl").innerHTML=`<div class="band"><span>Awards</span></div><div class="ttl"><span class="evi art">${artImg("award_trophy")}</span><h2 id="mdt">Acceptance Speech</h2></div><p id="mdb">${esc(p.text)}</p><div class="pform">${sl(0,"Modest","Grateful","Gratitude")}${sl(1,"Short","Long","Length")}${sl(2,"Humble","Smug","Smugness")}</div><div class="opts"><button class="opt" data-a="speechgo">Give the speech</button></div>`;return}
  const meet=p.kind==="meet",band=meet?(p.type==="love"?"Love Interest":"New Friend"):(p.kind==="trial"?"Court":p.cat||"Life"),
   title=meet?(p.type==="love"?"Someone Caught Your Eye":"Meet Someone New"):(p.kind==="trial"?"Your Day in Court":p.title||"Something Happened");
  $("mdl").className="mdl ev "+(meet?(p.type==="love"?"love":"friend"):(p.tone||"ask"));
@@ -698,6 +700,7 @@ const H={
  age:()=>{if(!S.pending&&C().alive)undoPush(JSON.stringify(S));const before=clone(C()),oldFame=fame();NOTICES.length=0;ageUp();setStatDelta(statChanges(before,C(),oldFame));ui.out=null;ui.why=null;ui.mq=C().alive?NOTICES.splice(0):[];ui.modal=ui.mq.shift()||null;save();renderMain()},
  mopick:x=>{const p=S.pending;if(!p||p.kind!=="moveout"||p.sel===+x)return;p.sel=+x;renderMain()},
  moconfirm:()=>{const p=S.pending;if(!p||p.kind!=="moveout")return;const k=p.choices.some(o=>o.i===p.sel)?p.sel:0;H.choose(String(k))},
+ speechgo:()=>{const p=S.pending;if(!p||p.kind!=="award"||p.step!==2)return;p.sl=[0,1,2].map(i=>+$("sp"+i).value);H.choose("0")},
  surprise:()=>{const p=S.pending;if(!p)return;const ok=p.choices.filter(x=>x.ok);if(ok.length)H.choose(String(ok[Math.floor(Math.random()*ok.length)].i))},
  choose:x=>{if(S.pending&&S.pending.kind==="grad"){const to=(S.pending.id==="gradc"?["education","jobs",null]:["education","jobs","military",null])[+x];choose(+x);ui.modal=null;save();renderMain();if(to)push(to);return}
   const dr=S.pending&&S.pending.kind==="drive"&&+x===0;if(dr){S.pending=null;ui.modal=null;save();out(runAct("license"));return}const b=clone(C()),f=fame(),n=logCount();choose(+x);const changes=statChanges(b,C(),f);setStatDelta(changes);const t=newLogText(n);

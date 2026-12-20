@@ -176,6 +176,10 @@ final class GameStore {
         modal = nil; buy = nil; exam = nil; loanDraft = nil; tripKind = nil; relocateOpen = false; emigrateOpen = false; proposeFor = nil; upgradeFor = nil; toast = nil
         changed()
     }
+    /// Acceptance speech: store the slider values, then resolve it like any other prompt.
+    func giveSpeech(_ g: Int, _ l: Int, _ sm: Int) {
+        game.s.pending?.sl = [g, l, sm]; choose(0)
+    }
     func choose(_ i: Int) {
         let before = game.s.log.last?.e.count ?? 0, beforeAge = game.s.log.count
         let wasDrive = game.s.pending?.kind == "drive", wasJustice = ["arrest", "lawyer", "plea", "trial"].contains(game.s.pending?.kind ?? "")

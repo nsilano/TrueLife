@@ -155,8 +155,8 @@ extension Game {
         setVerdict(wins > 0 ? "And the winner is..." : "Not this time", wins > 0 ? "yes" : "no", rows, kicker: "Awards", art: "award_trophy")
         if myWin && attend {
             verdict = nil; verdictRows = nil; verdictArt = nil; verdictKicker = nil
-            var q = Pending(kind: "award", title: "Acceptance Speech", cat: "Awards", text: "You won! The room rises and the orchestra waits. What do you say on stage?",
-                choices: opts(["Thank everyone", "Dedicate it to someone you love", "Make a political statement", "Crack a joke"]))
+            var q = Pending(kind: "award", title: "Acceptance Speech", cat: "Awards", text: "You won! The room rises and the orchestra waits. Set the tone of your speech.",
+                choices: opts(["Give the speech"]))
             q.tone = "yes"; q.step = 2; q.ctx = x; q.rows = rows
             s.pending = q
         }
@@ -171,13 +171,18 @@ extension Game {
             } else { awardResolve(p, attend: false) }
             return
         }
-        var line = "", b = 0, r = 0
-        if i == 0 { line = "Your gracious thank-you speech won the room."; b = 3; r = 3 }
-        else if i == 1 { line = "You dedicated it to someone you love. Cameras caught tears everywhere."; b = 5; r = 2 }
-        else if i == 2 { line = "Your political statement split the internet."; b = ch(0.5) ? 8 : 3; r = ch(0.5) ? 3 : -5 }
-        else { line = "Your joke brought the house down."; b = ch(0.7) ? 6 : 2; r = ch(0.7) ? 2 : -2 }
-        buzz(b); repAdd(r); write(line)
-        setVerdict("Standing ovation", "yes", nil, kicker: "Awards", art: "award_trophy")
+        let sl: [Int] = p.sl ?? [50, 50, 50], g = sl[0], l = sl[1], sm = sl[2]
+        let lenAdj: Int = l >= 80 ? -3 : l <= 15 ? -2 : (l >= 30 && l <= 70 ? 2 : 0)
+        var rp: Int = jsRound(Double(g - 50) / 20 - Double(max(0, sm - 50)) / 12) + lenAdj
+        var b: Int = 3 + jsRound(Double(sm) / 25) + (g >= 70 ? 1 : 0) + (l >= 80 || l <= 15 ? -1 : 0)
+        let viral: Bool = sm >= 70 && ch(0.5)
+        if viral { rp -= 3; b += 3 }
+        let gw: String = g >= 70 ? "thanked everyone from your agent to the caterers" : g <= 30 ? "barely thanked anyone" : "thanked the people who mattered"
+        let lw: String = l >= 80 ? "rambled until the orchestra played you off" : l <= 15 ? "kept it to a single sentence" : (l >= 30 && l <= 70 ? "kept it a perfect length" : (l > 70 ? "ran a little long" : "kept it brief"))
+        let sw: String = sm >= 70 ? "swaggered and reminded the room you deserved it" : sm <= 25 ? "stayed modest" : "sounded confident"
+        buzz(max(1, b)); repAdd(rp)
+        write("You \(gw), \(lw) and \(sw)." + (viral ? " Clips of your speech went viral, and not everyone loved it." : rp >= 2 ? " The room loved it." : rp <= -2 ? " It landed badly." : ""))
+        setVerdict(rp >= 0 ? "Standing ovation" : "Mixed reviews", rp >= 0 ? "yes" : "no", [["Gratitude", String(g)], ["Length", String(l)], ["Smugness", String(sm)]], kicker: "Awards", art: "award_trophy")
     }
 
     // MARK: Scandals
@@ -354,6 +359,8 @@ extension Game {
             setVerdict(t, "yes", nil, kicker: "Legacy", art: p.mode == "star" ? "fame_star" : "award_trophy")
         } else { repAdd(2); add("mood", 2); write("You politely declined \(t). People admired your humility.") }
     }
+    /// Sets the speech sliders and gives the speech (called by the speech popup).
+    public func giveSpeech(_ g: Int, _ l: Int, _ sm: Int) { if s.pending?.kind == "award" { s.pending?.sl = [g, l, sm]; choose(0) } }
     func resolveActing(_ p: Pending, _ i: Int) {
         switch p.kind {
         case "carpet": resolveCarpet(p, i)

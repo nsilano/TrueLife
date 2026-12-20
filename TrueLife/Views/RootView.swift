@@ -76,6 +76,7 @@ struct PopupHost: View {
             if let p = store.game.s.pending {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity)
                 if p.kind == "moveout", p.mo != nil { MoveOutPopup(p: p).id(p.text).transition(Theme.popupIn) }
+                else if p.kind == "award", p.step == 2 { SpeechPopup(p: p).transition(Theme.popupIn) }
                 else { EventPopup(p: p).transition(Theme.popupIn) }
             } else if let rc = store.game.race {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity)
@@ -163,6 +164,32 @@ struct EventPopup: View {
                     }
             }
         }
+    }
+}
+
+/// Acceptance speech: three sliders (gratitude, length, smugness) set the tone.
+struct SpeechPopup: View {
+    @Environment(GameStore.self) private var store
+    var p: Pending
+    @State private var grat = 50.0, len = 50.0, smug = 50.0
+
+    var body: some View {
+        PopupBox(border: Color(hex: 0x2FB36B), banner: p.cat, title: "Acceptance Speech", icon: "star.fill", art: "award_trophy") {
+            VStack(spacing: 9) {
+                Text(p.text).font(Theme.font(14)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 14)
+                slider("Gratitude", "Modest", "Grateful", $grat)
+                slider("Length", "Short", "Long", $len)
+                slider("Smugness", "Humble", "Smug", $smug)
+                BlueButton(text: "Give the speech") { store.giveSpeech(Int(grat), Int(len), Int(smug)) }.padding(.horizontal, 28)
+            }
+        }
+    }
+
+    private func slider(_ label: String, _ lo: String, _ hi: String, _ v: Binding<Double>) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack { Text(label).font(Theme.font(15, .bold)).foregroundStyle(Theme.sky); Spacer(); Text("\(lo) – \(hi)").font(Theme.font(12)).foregroundStyle(Theme.text) }
+            Slider(value: v, in: 0...100, step: 1).tint(Theme.blue)
+        }.padding(.horizontal, 18)
     }
 }
 
