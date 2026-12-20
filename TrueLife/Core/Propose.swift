@@ -19,7 +19,7 @@ extension Game {
         guard let p = person(id), let V = T("VENUES").array.first(where: { $0["id"].string == venue }) else { return NO("Pick a ring and a place first.") }
         if c.age < marryAge || p.age < marryAge { return NO("You must both be \(marryAge) to marry in \(c.country).") }
         let vcost = V["cost"].int, vmod = V["mod"].double, vname = V["name"].string
-        if c.money < vcost { return NO("You can't afford \(vname.lowercased()) (\(Fmt.money(vcost))).") }
+        if vcost > 0 && c.money < vcost { return NO("You can't afford \(vname.lowercased()) (\(Fmt.money(vcost))).") }
         var item: Item? = nil
         if ringI >= 0 {
             guard ringI < c.items.count, c.items[ringI].fine == true || c.items[ringI].fake == true else { return NO("Pick a ring first.") }

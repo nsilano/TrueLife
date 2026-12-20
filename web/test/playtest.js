@@ -27,7 +27,8 @@ const _st=startTrial;startTrial=function(name,years,text,o){T.trials++;const c=C
 const _stp=sendToPrison;sendToPrison=function(y,cr){T.prisonEntries++;const kk=y>=60?'life':y>=15?'15+':y>=8?'8-14':y>=3?'3-7':'1-2';(T.sentBuckets||(T.sentBuckets={}))[kk]=(T.sentBuckets[kk]||0)+1;T.sentTotal=(T.sentTotal||0)+Math.min(y,60);if(!(y>=1))bug("SENTENCE <1 year sent to prison",y);return _stp.apply(this,arguments)};
 const _ssd=sellStolen;
 // ---- invariants
-function check(where){const c=C(),bad=[];
+function check(where){const _nw=netWorth();if(_nw>1e12){const c=C();bug("NETWORTH over $1 trillion","money="+Math.round(c.money)+" invest="+Math.round(c.invest)+" home="+Math.round(homeEquity())+" props="+Math.round(propsEquity())+" garage="+Math.round(garageValue())+" cars="+allCars().reduce((s,k)=>s+(k.value||0),0)+" items="+c.items.reduce((s,i)=>s+itemValue(i),0)+JSON.stringify(c.items.slice().sort((a,b)=>itemValue(b)-itemValue(a)).slice(0,2).map(i=>({id:i.id,cost:i.cost,bought:i.bought,hold:i.hold,fine:i.fine,fake:i.fake,dep:i.dep,n:c.items.length})))+" loan="+c.loan+" loans="+JSON.stringify((c.loans||[]).map(l=>l.bal))+" age="+c.age+" fame="+fame()+" followers="+(c.social&&c.social.followers)+" job="+(c.job&&c.job.salary))}
+const c=C(),bad=[];
  const walk=(o,p,d)=>{if(d>6)return;if(typeof o==="number"&&!Number.isFinite(o))bad.push("NaN/Infinity at "+p);else if(o&&typeof o==="object")for(const k in o)walk(o[k],p+"."+k,d+1)};walk(S,"S",0);
  for(const k of STATS)if(c.st[k]<0||c.st[k]>100||c.st[k]!==Math.round(c.st[k]))bad.push("stat "+k+"="+c.st[k]);
  for(const k of ["fit","stress","karma"])if(c[k]<0||c[k]>100)bad.push(k+"="+c[k]);
@@ -112,6 +113,12 @@ function makeChaos(n){const keys=Object.keys(MODS),k=2+Math.floor(fr()*5),set=[]
  if(!set.includes("prison"))set.push("prison");
  const r={set,reps:1+Math.floor(fr()*4),smoke:fr()<.3,drink:fr()<.35?fp(["light","heavy"]):null,nolic:fr()<.2,cash:Math.floor(fr()*fr()*200000),stopAt:fr()<.15?20+Math.floor(fr()*50):999};
  return{path:r.set.join("+")+(r.smoke?"+smoke":"")+(r.drink?"+"+r.drink:"")+(r.nolic?"+nolic":""),setup(){C().money+=r.cash},year(){const c=C();if(c.age>=r.stopAt&&!c.prison)return;if(r.nolic)c.license=false;if(r.smoke&&c.age>=13)lifestyleAct("smoke","yes");if(r.drink&&c.age>=15)lifestyleAct("drink",r.drink);doLife();for(let i=0;i<r.reps;i++)for(const m of r.set)if(fr()<.6)tryDo("mod "+m,MODS[m])}}}
+MODS.loan=()=>{const c=C();if(c.age>=18&&fr()<.5)tryDo("takeLoan",()=>takeLoan(fp([1000,20000,100000]),fp([1,5,10])));else if((c.loans||[]).length)tryDo("payLoan",()=>moneyAct(payLoan,"1000",false));pend("")};
+MODS.school=()=>{const c=C();if(c.age>=17&&!inSchool()&&!inCollege()){const k=fp(Object.keys(PROGRAMS));tryDo("enroll "+k,()=>enrollProgram(k,undefined))}pend("")};
+MODS.adopt=()=>{const c=C();if(c.age>=21&&fr()<.4){tryDo("adoptOffers",()=>adoptOffers());tryDo("adoptChild",()=>adoptChild(0))}pend("")};
+MODS.emigrate=()=>{const c=C();if(c.age>=18&&fr()<.3){const d=fp(Object.keys(COUNTRIES).filter(x=>x!==c.country));tryDo("emigrate",()=>emigrate(d,fp(visaKinds(d))))}pend("")};
+MODS.license=()=>{const c=C();if(!c.license&&c.age>=driveAge()&&!c.prison){let r=tryDo("drivingTest",()=>drivingTest());if(r&&r.exam){const e=r.exam,right=Math.floor(fr()*(e.qs.length+1));r=tryDo("examResult",()=>runAct(e.act,right+"/"+e.qs.length))}const k=r&&(r.m||r.text||JSON.stringify(r).slice(0,60));(T.dtest=T.dtest||{})[String(k).slice(0,50)]=((T.dtest||{})[String(k).slice(0,50)]||0)+1}pend("")};
+MODS.romance=()=>{const c=C();if(c.prison)return;const p=alive().find(x=>x.rel==="partner");if(p){if(fr()<.5){const r=tryDo("proposeTo",()=>proposeTo(p.id,-1,"beach"));const k=r&&(r.m||r.text||JSON.stringify(r).slice(0,60));(T.prop=T.prop||{})[String(k).slice(0,60)]=((T.prop||{})[String(k).slice(0,60)]||0)+1}}else if(c.age>=16){const q=alive().find(x=>["friend","classmate","coworker","stranger"].includes(x.rel)&&x.age>=16&&Math.abs(x.age-c.age)<12);if(q)tryDo("askout",()=>interact("askout",q.id))}pend("")};
 const PATHS={};
 
 for(let n=0;n<__N;n++){const ST=__CHAOS?makeChaos(n):STRATS[SNAMES[n%SNAMES.length]],name=__CHAOS?"chaos":SNAMES[n%SNAMES.length];if(__CHAOS)PATHS[ST.path]=1;CTX=name+" #"+n;
@@ -119,20 +126,24 @@ for(let n=0;n<__N;n++){const ST=__CHAOS?makeChaos(n):STRATS[SNAMES[n%SNAMES.leng
  const life={path:ST.path,name,age:0,cause:"",net:0,prison:0,fame:0,kids:0,record:0};
  tryDo("setup",()=>ST.setup());
  let guard=0;
- while(C().alive&&C().age<125&&guard++<400){CTX=name+" #"+n+" age "+C().age;if(__TRACE==="#"+n&&guard>1)console.log("TRACE",C().age,"prison="+!!C().prison,"fug="+C().fugitive,"pending="+(S.pending&&S.pending.kind),"case="+(S.case&&S.case.crime),"home="+C().home.type,"money="+C().money,"energy="+C().st.energy,(S.log[S.log.length-1]||{e:[]}).e.slice(-2).map(x=>x[0].slice(0,80)).join(" / "));
+ while(C().alive&&C().age<125&&guard++<2500){CTX=name+" #"+n+" age "+C().age;if(__TRACE==="#"+n&&guard>1)console.log("TRACE",C().age,"prison="+!!C().prison,"fug="+C().fugitive,"pending="+(S.pending&&S.pending.kind),"case="+(S.case&&S.case.crime),"home="+C().home.type,"money="+C().money,"energy="+C().st.energy,(S.log[S.log.length-1]||{e:[]}).e.slice(-2).map(x=>x[0].slice(0,80)).join(" / "));
   pend(name);
   tryDo("year",()=>ST.year());pend(name);check("action");
   tryDo("ageUp",()=>ageUp());pend(name);check("ageUp");
   if(C().prison)life.prison++;
   if(fame()>T.fameMax)T.fameMax=fame();life.fame=Math.max(life.fame,fame());
   if(!C().alive&&fr()<.5&&C().people.filter(p=>p.rel==="child"&&p.alive!==false).length){const kids=heirKids?heirKids():[];if(kids&&kids.length){T.heirs++;const r=tryDo("continueAs",()=>continueAs(fp(kids).id));pend(name);check("heir");if(r&&r.ok===false)bug("continueAs refused",r.m)}}}
- if(guard>=400)bug("LIFE never ended (age "+C().age+")",name);
- const c=C();life.age=c.age;life.cause=c.cause;life.net=netWorth();life.record=c.record;life.kids=c.people.filter(p=>p.rel==="child").length;if(c.social&&c.social.acc&&Object.keys(c.social.acc).length)T.social.accts++;if(life.fame>=10)T.fameLives++;lives.push(life)}
+ if(guard>=2500)bug("LIFE never ended (age "+C().age+")",name);
+ const c=C();life.age=c.age;life.cause=c.cause;life.net=netWorth();life.record=c.record;life.country=c.country;life.married=c.people.some(p=>p.rel==="spouse");life.divorced=!!c.divorced;life.degree=!!(c.ed&&c.ed.degree);life.maxMoney=S.peakNet||0;life.job=c.job?jobTitle(c.job):"";life.actorCredits=(c.actor&&c.actor.credits||[]).length;life.followers=(c.social&&c.social.followers)||0;life.pets=(c.people||[]).filter(p=>p.rel==="pet").length;life.licensed=!!c.license;life.gen=S.gen||1;life.homeEnd=c.home&&c.home.type;life.loans=(c.loans||[]).length;life.kids=c.people.filter(p=>p.rel==="child").length;if(c.social&&c.social.acc&&Object.keys(c.social.acc).length)T.social.accts++;if(life.fame>=10)T.fameLives++;lives.push(life)}
 const by={};for(const l of lives){const b=by[l.name]||(by[l.name]={lives:0,age:0,prison:0,fame:0,net:[]});b.lives++;b.age+=l.age;b.prison+=l.prison;b.fame=Math.max(b.fame,l.fame);b.net.push(l.net)}
 for(const k in by){const b=by[k];b.avgAge=+(b.age/b.lives).toFixed(1);b.avgPrisonYears=+(b.prison/b.lives).toFixed(1);b.medNet=b.net.sort((a,b)=>a-b)[b.net.length>>1];delete b.age;delete b.prison;delete b.net}
 const bugs=Object.entries(BUGS).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>({bug:k,count:v.n,strategies:Object.keys(v.strategies).join(","),first:v.first}));
 const causes={};lives.forEach(l=>{const k=(l.cause||"?").replace(/complications from /,"c: ");causes[k]=(causes[k]||0)+1});
-console.log(JSON.stringify({lives:__N,seed:__SEED,uniquePaths:Object.keys(PATHS).length,young:lives.filter(l=>l.age<30).map(l=>l.age+' '+l.cause+' | '+(l.path||'')).slice(0,25),bugs,stats:{...T,byStrategy:by,topCauses:Object.entries(causes).sort((a,b)=>b[1]-a[1]).slice(0,8),ages:{min:Math.min(...lives.map(l=>l.age)),max:Math.max(...lives.map(l=>l.age)),avg:+(lives.reduce((s,l)=>s+l.age,0)/__N).toFixed(1)}}},null,1))`;
+const pct=(a,p)=>{a=a.slice().sort((x,y)=>x-y);return a.length?a[Math.min(a.length-1,Math.floor(a.length*p))]:0};
+const nets=lives.map(l=>l.net),ageBand={};lives.forEach(l=>{const b=l.age<20?"<20":l.age<40?"20-39":l.age<60?"40-59":l.age<80?"60-79":"80+";ageBand[b]=(ageBand[b]||0)+1});
+const byCountry={};lives.forEach(l=>{const b=byCountry[l.country]||(byCountry[l.country]={n:0,age:0,net:[]});b.n++;b.age+=l.age;b.net.push(l.net)});for(const k in byCountry){const b=byCountry[k];b.avgAge=+(b.age/b.n).toFixed(1);b.medNet=pct(b.net,.5);delete b.age;delete b.net}
+const fun={livesPlayed:lives.length,netWorth:{p10:pct(nets,.1),median:pct(nets,.5),p90:pct(nets,.9),p99:pct(nets,.99),max:Math.max(...nets),broke:nets.filter(x=>x<0).length},ageBands:ageBand,married:lives.filter(l=>l.married).length,withKids:lives.filter(l=>l.kids>0).length,avgKids:+(lives.reduce((s,l)=>s+l.kids,0)/lives.length).toFixed(2),withDegree:lives.filter(l=>l.degree).length,licensed:lives.filter(l=>l.licensed).length,everPrison:lives.filter(l=>l.prison>0).length,lifeSentences:T.sentBuckets&&T.sentBuckets.life,acted:lives.filter(l=>l.actorCredits>0).length,maxCredits:Math.max(...lives.map(l=>l.actorCredits)),famous:lives.filter(l=>l.fame>=50).length,influencers:lives.filter(l=>l.followers>=100000).length,maxFollowers:Math.max(...lives.map(l=>l.followers)),withPets:lives.filter(l=>l.pets>0).length,heirsGen:Math.max(...lives.map(l=>l.gen)),homeless:lives.filter(l=>l.homeEnd==="homeless").length,topJobs:Object.entries(lives.reduce((o,l)=>{if(l.job)o[l.job]=(o[l.job]||0)+1;return o},{})).sort((a,b)=>b[1]-a[1]).slice(0,5),countries:byCountry};
+console.log(JSON.stringify({lives:__N,seed:__SEED,fun,uniquePaths:Object.keys(PATHS).length,young:lives.filter(l=>l.age<30).map(l=>l.age+' '+l.cause+' | '+(l.path||'')).slice(0,25),bugs,stats:{...T,byStrategy:by,topCauses:Object.entries(causes).sort((a,b)=>b[1]-a[1]).slice(0,8),ages:{min:Math.min(...lives.map(l=>l.age)),max:Math.max(...lives.map(l=>l.age)),avg:+(lives.reduce((s,l)=>s+l.age,0)/__N).toFixed(1)}}},null,1))`;
 let mz=SEED*104729+7;const SM=Object.create(Math);SM.random=()=>{mz=(mz*1103515245+12345)&0x7fffffff;return mz/0x7fffffff};
 const TRACE=process.env.PT_TRACE||'';
-vm.runInNewContext(src+"\n"+harness,{__ev:ev,__jobs:jobs,__N:N,__SEED:SEED,__TRACE:TRACE,__CHAOS:!!process.env.PT_CHAOS,console,Math:SM,JSON},{timeout:600000});
+vm.runInNewContext(src+"\n"+harness,{__ev:ev,__jobs:jobs,__N:N,__SEED:SEED,__TRACE:TRACE,__CHAOS:!!process.env.PT_CHAOS,console,Math:SM,JSON},{timeout:3600000});

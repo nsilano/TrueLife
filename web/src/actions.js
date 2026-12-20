@@ -620,7 +620,7 @@ const ONION={onion:true,name:"Onion ring (from the snack bar)"};
 function proposalRings(){const c=C(),l=[];c.items.forEach((it,i)=>{if(it.fine||it.fake)l.push({i,name:it.name,fake:!!it.fake,cost:it.cost})});
  return l.length?l:[{...ONION,i:-1}]}
 function proposeTo(id,ringI,venueId){const c=C(),p=person(id),V=VENUES.find(v=>v.id===venueId);if(!p||!V)return R("Pick a ring and a place first.",false);if(c.age<CI().marry||p.age<CI().marry)return R(`You must both be ${CI().marry} to marry in ${c.country}.`,false);
- if(c.money<V.cost)return R(`You can't afford ${V.name.toLowerCase()} (${money(V.cost)}).`,false);
+ if(V.cost>0&&c.money<V.cost)return R(`You can't afford ${V.name.toLowerCase()} (${money(V.cost)}).`,false);
  const it=ringI>=0?c.items[ringI]:null;if(ringI>=0&&!(it&&(it.fine||it.fake)))return R("Pick a ring first.",false);
  const n=p.first;
  return act(0,()=>{c.money-=V.cost;let rm=0,notes="",bad=false;

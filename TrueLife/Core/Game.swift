@@ -305,7 +305,7 @@ public final class Game {
 
     // MARK: Item values
     func itemValue(_ i: Item) -> Int {
-        let y = Double(c.age - i.bought)
+        let y = Double(max(0, c.age - i.bought))
         if i.fake == true { return jsRound(Double(i.cost) * 0.04) }
         let hold = i.hold ?? T("SHOP")[i.id]["hold"].bool
         if hold { return jsRound(Double(i.cost) * pow(1.03, y) * (i.fine == true ? 0.9 : 1)) }

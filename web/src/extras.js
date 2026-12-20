@@ -77,7 +77,8 @@ function socialStop(){const c=C();if(c.prison)return"No internet in here.";if(c.
 function soc(){const c=C(),s=c.social||(c.social={followers:0,posts:0});if(!s.acc){s.acc={};if(s.followers>0)s.acc.instagram={f:s.followers,fake:0,posts:s.posts||0,yp:0,ver:false,vreq:-1,sp:0,vir:0}}return s}
 const socAcc=pid=>soc().acc[pid]||null;
 const accTotal=a=>a.f+a.fake;
-function socTotal(){const s=soc();return Object.values(s.acc).reduce((t,a)=>t+accTotal(a),0)}
+const FOLLOWER_MAX=2e9; // no account can pass about a quarter of the world's population
+function socTotal(){const s=soc();for(const a of Object.values(s.acc)){a.f=Math.min(a.f,FOLLOWER_MAX);a.fake=Math.min(a.fake||0,1e8)}return Object.values(s.acc).reduce((t,a)=>t+accTotal(a),0)}
 function socHandle(){const c=C(),s=soc();if(!s.handle){const b=(c.first+c.last).toLowerCase().replace(/[^a-z0-9]/g,"")||"user";s.handle="@"+(ch(.5)?b:b.slice(0,12)+ri(1,99))}return s.handle}
 function socJoin(pid){const P=PLATFORMS[pid],stop=socialStop();if(!P)return R("That app doesn't exist.",false);if(stop)return R(stop,false);if(socAcc(pid))return R(`You already have a ${P.name} account.`,false);
  const s=soc(),big=socBiggest();s.acc[pid]={f:0,fake:0,posts:0,yp:0,ver:false,vreq:-1,sp:0,vir:0};const fr=Math.min(60,alive().filter(p=>p.rel!=="pet").length*ri(1,4));
@@ -297,7 +298,7 @@ function continueAs(id){const old=C();if(old.alive)return R("You're still alive.
  const got=[];if(sh.assets){
   n.props=(old.props||[]).filter(p=>!sold.has(p));
   if(homeInfo().kind==="own"&&!sold.has(old.home)){if(a>=18){n.home={...old.home}}else n.props.push({type:old.home.type,name:homeName(),addr:old.home.addr||addrOf(),beds:old.home.beds||3,baths:old.home.baths||2,value:old.home.value,mortgage:old.home.mortgage,pay:old.home.pay,cond:old.home.cond??70,rented:false});got.push(`the family home`)}
-  const cars=allCars().filter(x=>!sold.has(x));n.car=a>=16?cars[0]||null:null;n.cars=a>=16?cars.slice(1):[];n.held=a>=16?[]:cars;n.garage=(old.garage||[]).filter(x=>!sold.has(x));n.items=old.items.filter(x=>!sold.has(x));
+  const cars=allCars().filter(x=>!sold.has(x));n.car=a>=16?cars[0]||null:null;n.cars=a>=16?cars.slice(1):[];n.held=a>=16?[]:cars;n.garage=(old.garage||[]).filter(x=>!sold.has(x));n.items=old.items.filter(x=>!sold.has(x)).map(x=>({...x,bought:n.age}));
   if(n.props.length)got.push(`${n.props.length} propert${n.props.length===1?"y":"ies"}`);if(cars.length)got.push(`${cars.length} car${cars.length===1?"":"s"}`);if(n.garage.length)got.push(`${n.garage.length} vehicle${n.garage.length===1?"":"s"} in the garage`)}
  if(n.home.type==="parents"&&a>=18)n.home={type:"studio",value:0,mortgage:0,pay:0};
  n.money=sh.cash;const tot=sh.cash+(sh.assets?P.kept.reduce((s,x)=>s+Math.max(0,x.v),0):0);n.wealth=tot>=1e6?"rich":tot>=5e4?"middle":old.wealth==="rich"?"middle":old.wealth;

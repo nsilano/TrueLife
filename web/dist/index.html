@@ -2679,7 +2679,7 @@ const ONION={onion:true,name:"Onion ring (from the snack bar)"};
 function proposalRings(){const c=C(),l=[];c.items.forEach((it,i)=>{if(it.fine||it.fake)l.push({i,name:it.name,fake:!!it.fake,cost:it.cost})});
  return l.length?l:[{...ONION,i:-1}]}
 function proposeTo(id,ringI,venueId){const c=C(),p=person(id),V=VENUES.find(v=>v.id===venueId);if(!p||!V)return R("Pick a ring and a place first.",false);if(c.age<CI().marry||p.age<CI().marry)return R(`You must both be ${CI().marry} to marry in ${c.country}.`,false);
- if(c.money<V.cost)return R(`You can't afford ${V.name.toLowerCase()} (${money(V.cost)}).`,false);
+ if(V.cost>0&&c.money<V.cost)return R(`You can't afford ${V.name.toLowerCase()} (${money(V.cost)}).`,false);
  const it=ringI>=0?c.items[ringI]:null;if(ringI>=0&&!(it&&(it.fine||it.fake)))return R("Pick a ring first.",false);
  const n=p.first;
  return act(0,()=>{c.money-=V.cost;let rm=0,notes="",bad=false;
@@ -3158,7 +3158,7 @@ function gamble(game,bet){const c=C(),G=GAMES[game];if(!G)return R("Pick a game.
 function sweepstakes(){const c=C();if(c.age<18)return R("You must be 18.",false);if(c.yr.sweeps)return R("You already entered this year.",false);c.yr.sweeps=true;
  if(ch(1/1500)){const w=25000;c.money+=w;add("mood",12);return R(`You won the sweepstakes: ${money(w)}!`)}return R("You entered a sweepstakes. No luck, but it was free.")}
 const SHOP={clothes:{name:"New wardrobe",cost:400,mood:3,fresh:3},tech:{name:"Latest gadget",cost:900,mood:4},jewelry:{name:"Fine jewelry",cost:3500,mood:5,fresh:4,hold:true},furniture:{name:"Furniture set",cost:2500,mood:3},art:{name:"Original artwork",cost:6000,mood:4,hold:true}};
-const itemValue=i=>{const y=C().age-i.bought;if(i.fake)return Math.round(i.cost*.04);const hold=i.hold??((SHOP[i.id]||ACCS[i.id]||{}).hold);return Math.round(hold?i.cost*1.03**y*(i.fine?.9:1):i.cost*(i.dep||.6)**y*.7)}
+const itemValue=i=>{const y=Math.max(0,C().age-i.bought);if(i.fake)return Math.round(i.cost*.04);const hold=i.hold??((SHOP[i.id]||ACCS[i.id]||{}).hold);return Math.round(hold?i.cost*1.03**y*(i.fine?.9:1):i.cost*(i.dep||.6)**y*.7)}
 const ACCS={watch:{name:"Wristwatch",cost:900,mood:3,charm:2},shades:{name:"Sunglasses",cost:180,mood:2,charm:1},bag:{name:"Designer handbag",cost:1800,mood:4,charm:2},hat:{name:"Stylish hat",cost:60,mood:1,charm:1},chain:{name:"Gold chain",cost:2600,mood:4,charm:3,hold:true}};
 function shop(k){const c=C(),X=SHOP[k]||ACCS[k];if(!X)return R("Pick something.",false);if(c.age<13)return R("You're too young to shop alone.",false);const cost=c.age<18?Math.round(X.cost/8):X.cost;
  if(c.money<cost)return R(`That costs ${money(cost)}.`,false);c.money-=cost;add("mood",X.mood);glow(2);if(X.fresh)c.fresh=Math.min(10,c.fresh+X.fresh);if(X.charm)add("charm",X.charm);
@@ -3565,7 +3565,8 @@ function socialStop(){const c=C();if(c.prison)return"No internet in here.";if(c.
 function soc(){const c=C(),s=c.social||(c.social={followers:0,posts:0});if(!s.acc){s.acc={};if(s.followers>0)s.acc.instagram={f:s.followers,fake:0,posts:s.posts||0,yp:0,ver:false,vreq:-1,sp:0,vir:0}}return s}
 const socAcc=pid=>soc().acc[pid]||null;
 const accTotal=a=>a.f+a.fake;
-function socTotal(){const s=soc();return Object.values(s.acc).reduce((t,a)=>t+accTotal(a),0)}
+const FOLLOWER_MAX=2e9; // no account can pass about a quarter of the world's population
+function socTotal(){const s=soc();for(const a of Object.values(s.acc)){a.f=Math.min(a.f,FOLLOWER_MAX);a.fake=Math.min(a.fake||0,1e8)}return Object.values(s.acc).reduce((t,a)=>t+accTotal(a),0)}
 function socHandle(){const c=C(),s=soc();if(!s.handle){const b=(c.first+c.last).toLowerCase().replace(/[^a-z0-9]/g,"")||"user";s.handle="@"+(ch(.5)?b:b.slice(0,12)+ri(1,99))}return s.handle}
 function socJoin(pid){const P=PLATFORMS[pid],stop=socialStop();if(!P)return R("That app doesn't exist.",false);if(stop)return R(stop,false);if(socAcc(pid))return R(`You already have a ${P.name} account.`,false);
  const s=soc(),big=socBiggest();s.acc[pid]={f:0,fake:0,posts:0,yp:0,ver:false,vreq:-1,sp:0,vir:0};const fr=Math.min(60,alive().filter(p=>p.rel!=="pet").length*ri(1,4));
@@ -3785,7 +3786,7 @@ function continueAs(id){const old=C();if(old.alive)return R("You're still alive.
  const got=[];if(sh.assets){
   n.props=(old.props||[]).filter(p=>!sold.has(p));
   if(homeInfo().kind==="own"&&!sold.has(old.home)){if(a>=18){n.home={...old.home}}else n.props.push({type:old.home.type,name:homeName(),addr:old.home.addr||addrOf(),beds:old.home.beds||3,baths:old.home.baths||2,value:old.home.value,mortgage:old.home.mortgage,pay:old.home.pay,cond:old.home.cond??70,rented:false});got.push(`the family home`)}
-  const cars=allCars().filter(x=>!sold.has(x));n.car=a>=16?cars[0]||null:null;n.cars=a>=16?cars.slice(1):[];n.held=a>=16?[]:cars;n.garage=(old.garage||[]).filter(x=>!sold.has(x));n.items=old.items.filter(x=>!sold.has(x));
+  const cars=allCars().filter(x=>!sold.has(x));n.car=a>=16?cars[0]||null:null;n.cars=a>=16?cars.slice(1):[];n.held=a>=16?[]:cars;n.garage=(old.garage||[]).filter(x=>!sold.has(x));n.items=old.items.filter(x=>!sold.has(x)).map(x=>({...x,bought:n.age}));
   if(n.props.length)got.push(`${n.props.length} propert${n.props.length===1?"y":"ies"}`);if(cars.length)got.push(`${cars.length} car${cars.length===1?"":"s"}`);if(n.garage.length)got.push(`${n.garage.length} vehicle${n.garage.length===1?"":"s"} in the garage`)}
  if(n.home.type==="parents"&&a>=18)n.home={type:"studio",value:0,mortgage:0,pay:0};
  n.money=sh.cash;const tot=sh.cash+(sh.assets?P.kept.reduce((s,x)=>s+Math.max(0,x.v),0):0);n.wealth=tot>=1e6?"rich":tot>=5e4?"middle":old.wealth==="rich"?"middle":old.wealth;

@@ -79,6 +79,26 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 
 ## [Unreleased]
 
+### Fixed (66,000-life chaos playtest: heir item value blow-up, follower cap, free proposal) – 2026-12-20, Claude
+**What the owner asked for:** "Run 50000 playtests and every one I want focused on different character paths and features, report any bug you come across... also provide any stats that may be interesting."
+
+**What changed for the player:**
+- Heirs no longer inherit belongings worth trillions: an item bought by the parent at 65 was valued as if bought 42 years in the future for a 23-year-old heir (value = cost x 0.6^negative years). Item age now starts at the heir's age and can never go below 0.
+- Follower counts are capped: 2 billion real and 100 million fake followers per account (they were reaching 161 trillion).
+- You can propose at a free venue (the beach, cost $0) even when your cash is below zero (it said "You can't afford the beach at sunset ($0)").
+
+**How it works (code):**
+- Web: `activities.js` `itemValue` clamps years to 0; `extras.js` `continueAs` resets inherited items' `bought` to the heir's age, `socTotal` clamps follower fields (`FOLLOWER_MAX`); `actions.js` `proposeTo` only checks affordability when the venue costs money; `test/playtest.js` adds modules (loans, school, adoption, emigration, driving licence exam, romance and proposal), a net-worth-over-$1T invariant, a per-life stats summary (`fun`) and a loop guard of 2500.
+- Swift: `Game.swift` `itemValue`, `Generations.swift` inherited items, `Extras.swift` `socTotal`, `Propose.swift`. Engine package compiled and tested.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** 66,000 chaos lives (50 shards x 1,000 and 16 x 1,000, four processes in parallel, different recipe per life). Real bugs found: the 3 above; everything else was 0 bugs (the "life never ended" reports were the harness loop guard on long heir chains). After the fixes: seeds 2001 and 2002 (1,000 lives each): 0 bugs, max net worth $197-306 million, max followers 12 billion across six apps. `swift test`: 77 tests, 0 failures.
+
+**Files touched:** `web/src/activities.js, extras.js, actions.js`, `web/test/playtest.js`, `web/dist/index.html`, `TrueLife/Core/Game.swift, Generations.swift, Extras.swift, Propose.swift`, `CHANGELOG.md`
+
+**Not done / follow-ups:** About half of bot lives end homeless or with negative net worth because the bots rarely hold jobs; a human player would not. Marriage and licence paths are only lightly covered by the bots (about 1% of lives marry).
+
 ### Added (slots for the remaining actor icons) – 2026-12-20, Claude
 **What the owner asked for:** "Yes, add those slots" (places for the 23 actor icons that had none).
 

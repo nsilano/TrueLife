@@ -194,7 +194,10 @@ extension Game {
     }
     public func socAcc(_ pid: String) -> SocialAccount? { c.social.acc?[pid] }
     func setAcc(_ pid: String, _ f: (inout SocialAccount) -> Void) { socEnsure(); if var a = c.social.acc?[pid] { f(&a); c.social.acc?[pid] = a; c.social.followers = socTotal() } }
-    public func socTotal() -> Int { (c.social.acc ?? [:]).values.reduce(0) { $0 + $1.total } }
+    public func socTotal() -> Int {
+        if var acc = c.social.acc { for k in acc.keys { acc[k]!.f = min(acc[k]!.f, 2_000_000_000); acc[k]!.fake = min(acc[k]!.fake, 100_000_000) }; c.social.acc = acc }
+        return (c.social.acc ?? [:]).values.reduce(0) { $0 + $1.total }
+    }
     public func socHandle() -> String {
         if let h = c.social.handle { return h }
         let b0 = (c.first + c.last).lowercased().filter { $0.isLetter || $0.isNumber }, b = b0.isEmpty ? "user" : b0
