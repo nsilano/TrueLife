@@ -3,9 +3,10 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-20 by Claude · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (not merged; `main` is outdated) · commit after this push: see `git log -1`_
+_Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (not merged; `main` is outdated) · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **TV renewals (web + Swift; Swift compile pending):** reception, performance and audience/viewership still influence renewal; season 10 onward has a 5% relative reduction per additional season past nine, and every eligible season has an independent 15% external cancellation chance with a studio/network reason. No fixed season cap.
 - **Voice acting is a full production (web + Swift, Swift engine compiled, `swift test` 78 pass; Views only `swiftc -parse` checked):** Audition → Voice Roles board (animated features, video games, audiobooks) → same cast/crew, Develop Character, Practice, Publicity, Quit as a film, plus Voice Lessons ($300 local, 2/year, performance +7, skill +1). Voice credits get awards and franchises, no red-carpet premiere. Other Acting Work (cameo, reality TV, theatre) lives only in Audition and refuses mid-production. Honors & Genre Reputation moved to the top of the Filmography page.
 - **Acting career depth (web + Swift, Swift engine compiled, `swift test` 78 pass):** industry standing (0-100, <20 = blackballed), typecasting by genre, premiere red carpet, awards shows, scandals, sequels/spin-offs/reboots with the same cast, residuals, the Stage & Screen Guild, other work (voice, cameo, reality TV, theatre), fan mail and stalkers, and legacy honors (Boulevard star, Hall of Fame, Lifetime Achievement). See the newest entry. SwiftUI Views are not compiled (only parse-checked).
 - Mortgage and other lender underwriting now recognizes paid and guaranteed acting compensation; mortgage applicants can qualify using liquid cash reserves after the 20% deposit. Finances and yearly reports show acting earnings, without paying the same money twice (web + Swift; Swift compile pending).
@@ -40,7 +41,8 @@ _Last updated: 2026-12-20 by Claude · **active dev branch / source of truth: `c
 - **Riot mini-game:** planned as a snake-style game where you gather 10 inmates and then the riot happens (injuries, deaths, extended sentence). For now it is a prompt (`riotPrompt`/`resolveRiot` in `web/src/actions.js`; `Core/PrisonLife.swift`). Build the game once portraits exist.
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
-### Build and test status (updated 2026-12-19)
+### Build and test status (updated 2026-12-20)
+- **Latest feature:** TV renewal balancing and outside cancellations. web/test/tv_renewal.js, actor_engine.js, acting_depth.js (34/34) and actor_mortgage.js pass. Swift test added but Swift executable unavailable here; Chromium missing so mobile UI not verified.
 - **Latest feature:** Actor income and cash-reserve mortgages. Built web engine passes the new actor_mortgage.js regression and actor_engine.js. Chromium and Swift unavailable; loan/rental Playwright launch blocked by their stale temporary paths.
 - **Latest feature:** Shared signed stat deltas and stronger negative gifts (web and Swift). Web person, actor engine and work regression passed (work vehicle checks were flaky on earlier runs); Playwright Chromium and Swift executable unavailable. See newest changelog entry.
 - **Previous feature:** Shared randomized gift selection (web and Swift). Web build and person, work and actor engine tests pass; Playwright and Swift unavailable here. See newest changelog entry.
@@ -80,6 +82,28 @@ _Last updated: 2026-12-20 by Claude · **active dev branch / source of truth: `c
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+
+### Changed (TV series longevity and unexpected cancellation) – 2026-12-20, ChatGPT
+**What the owner asked for:** Keep audience reaction, performance, viewership and other reception factors relevant to renewals. Gradually taper renewal odds after season nine, with no maximum season count, and give even beloved shows an independent 15% chance of cancellation for reasons outside the player's control.
+
+**What changed for the player:**
+- Quality-based renewal chance uses 40% audience impact (which includes acting performance), 40% retention and 20% audience score (the basis for simulated viewership and informed by critical reception); round down and cap at 95%. Before and through season 9 there is no longevity penalty. Beginning at the end of season 10 multiply by 0.95 for every season beyond 9, compounding rather than subtracting flat percentage points. There is no scripted maximum season count.
+- An independent 15% outside-cancellation roll occurs for every eligible season, including hit shows. If it hits, the network cancels regardless of quality. Possible reasons: network programming budget cut, studio financing lost, distributor withdrawal, new network leadership dropping the series. The existing cancellation popup and life log explain the reason; the popup explicitly says it was outside your control.
+- Actual combined renewal ceiling: season 9 80.75%, season 10 76.71%, season 12 69.24%, season 15 59.36%, season 20 45.93%. A less successful show has lower odds. Existing prison/retirement restrictions, earnings, credits, cast, notices and production interactions are retained. Player is paid for completed season even if cancelled.
+
+**How it works (code):**
+- Web: web/src/work.js seriesRenewalChance derives the audience score from impact, retention and critical response via creditAudience; finishSeries rolls the quality outcome and independent external cancellation, records actual renewed status and prints the selected reason when applicable.
+- Swift: TrueLife/Core/Acting.swift seriesRenewalChance and finishSeries mirror odds, ordering, text and behavior. No additional save fields.
+
+**Web ↔ Swift parity:** Implemented in both.
+
+**Tests:** Rebuilt web/dist/index.html (2481 KB, 377 events). web/test/tv_renewal.js passes quality/age comparisons, cancellation with an excellent show, renewal past 25 seasons, nonzero odds beyond 50, pay/credit persistence, external cancellation reasoning. 100,000 synthetic perfect-quality shows: 14,977 outside cancellations on season one; 50 reached season 21. actor_engine.js, acting_depth.js (34/34), and actor_mortgage.js pass. Swift testSeriesRenewalLongevityAndExternalCancellation added but Swift executable unavailable. Playwright actor_market.js unable to launch (Chromium missing; system wrapper also has no browser binary). git diff --check clean.
+
+**Files touched:** CHANGELOG.md, web/src/work.js, web/dist/index.html, web/test/tv_renewal.js, TrueLife/Core/Acting.swift, Tests/LifeSimCoreTests/CoreTests.swift.
+
+**Not done / follow-ups:** Run Swift unit tests and verify the longer cancellation notice fits the iPhone and 375×667 viewport when toolchains are available. Full career simulation remains separate from the synthetic perfect-show probability test.
+
 
 ### Changed (voice acting is a real production; honors moved to Filmography) – 2026-12-20, Claude
 **What the owner asked for:** Voice acting should work exactly like a movie or TV job (cast, develop character, lessons), not a one-off paid prompt. Confirm Other Work only shows between projects in the Audition menu. Find a better home for Honors.

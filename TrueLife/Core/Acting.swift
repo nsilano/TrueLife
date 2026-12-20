@@ -213,6 +213,12 @@ extension Game {
         if ["askout","hookup"].contains(action) { return c.age >= 18 && p.age >= 18 && attracted(p) && partner == nil && ["cast","friend"].contains(p.rel) }
         return true
     }
+    // Audience score also drives the simulated viewership; impact factors in acting performance.
+    // After season nine the discount compounds, without a fixed season limit.
+    func seriesRenewalChance(_ season: Int, _ impact: Int, _ retention: Int, _ critical: Int) -> Double {
+        let audience = (2 * retention + impact + critical) / 4
+        return Double(min(95, (2 * impact + 2 * retention + audience) / 5)) / 100 * pow(0.95, Double(max(0, season - 9)))
+    }
     func finishSeries() {
         guard var a = c.actor, var show = a.show, show.year < c.age else { return }
         let gross = show.rate * show.episodes, fee = (gross * show.cut + 50) / 100, net = gross - fee
@@ -220,7 +226,10 @@ extension Game {
         let impact = clamp((show.perf * 2 + show.script + show.pop) / 4 + (bond - 50)/5 + ri(-12,12))
         let retention = clamp((show.pop + impact * 2) / 3 + ri(-10,10))
         let critical = clamp((show.script * 2 + show.perf + impact) / 4)
-        let renewed = c.prison == nil && !c.retired && ch(Double(min(95,(impact + retention) / 2)) / 100)
+        let eligible = c.prison == nil && !c.retired
+        let qualityRenewal = eligible && ch(seriesRenewalChance(show.season, impact, retention, critical))
+        let external = eligible && ch(0.15), renewed = qualityRenewal && !external
+        let cancelReason = external ? pickS(["The network cut its programming budget.", "The studio lost its financing.", "The distributor pulled out of the next season.", "New network leadership dropped the show."]) : ""
         c.money += net; a.skill = clamp(a.skill + 4); actorRecognition(&a, role:show.role, impact:impact, net:net); actorProfessional(&a,show.perf,bond)
         var credit = ActorCareer.Credit(title: show.title, role: show.role, age: c.age, net: net, perf: show.perf, season: show.season,
                                impact: impact, retention: retention, episodes: show.episodes, rate: show.rate, fee: fee, renewed: renewed, critical: critical, genre: show.genre, part: show.part, studio: show.studio, cut: show.cut)
@@ -230,7 +239,7 @@ extension Game {
         awardCheck(title: show.title, role: show.role, perf: show.perf, cast: show.cast, tv: true, credit: credit)
         franchiseCheck(&credit, title: show.title, role: show.role, part: show.part, genre: show.genre, studio: show.studio, rate: show.rate, budget: 0, cast: show.cast, lin: show.lin, tv: true)
         a = c.actor ?? a; if !a.credits.isEmpty { a.credits[0] = credit }
-        let outcome = renewed ? "Renewed for season \(show.season + 1)!" : "The show ended."
+        let outcome = renewed ? "Renewed for season \(show.season + 1)!" : "The show ended." + (cancelReason.isEmpty ? "" : " " + cancelReason)
         write("\(show.title) season \(show.season) paid you \(Fmt.money(net)) after \(Fmt.money(fee)) commission for \(show.episodes) episodes. Audience impact \(impact)/100, retention \(retention)%. \(outcome)")
         let showRows = [["Series","\(show.title) · \(show.genre)"],["Role","\(show.part) (\(show.role))"],["Studio",show.studio]]
         notices.append(Modal(kicker:"Television",title:"Season results",body:"\(show.title) has finished airing.",tone:"yes",
@@ -238,7 +247,7 @@ extension Game {
             meters:[.init(label:"Popularity",value:retention),.init(label:"Critical reception",value:critical),.init(label:"Your performance",value:show.perf)],icon:"film"))
         notices.append(Modal(kicker:"Season earnings",title:"Payday",body:"\(show.title) · Season \(show.season)",tone:"yes",
             art:"payday",rows:[["Per episode",Fmt.money(show.rate)],["Episodes",String(show.episodes)],["Gross earnings",Fmt.money(gross)],["Commission (\(show.cut)%)",Fmt.money(fee)],["Take-home pay",Fmt.money(net)]],icon:"film"))
-        notices.append(Modal(kicker:"Television",title:renewed ? "Next season confirmed" : "Series cancelled",body:renewed ? "\(show.title) will return for season \(show.season + 1)." : "\(show.title) will not return next season.",tone:renewed ? "yes" : "no",
+        notices.append(Modal(kicker:"Television",title:renewed ? "Next season confirmed" : "Series cancelled",body:renewed ? "\(show.title) will return for season \(show.season + 1)." : "\(show.title) will not return next season." + (cancelReason.isEmpty ? "" : " " + cancelReason + " This was outside your control."),tone:renewed ? "yes" : "no",
             rows:showRows + [["Seasons aired",String(show.season)]],meters:[.init(label:"Popularity",value:retention),.init(label:"Audience impact",value:impact)],icon:"film"))
         if renewed {
             show.year = c.age; show.season += 1; show.pop = retention; show.perf = a.skill * 6 / 10

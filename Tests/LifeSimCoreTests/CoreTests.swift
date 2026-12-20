@@ -1515,6 +1515,41 @@ extension CoreTests {
         XCTAssertEqual(g.c.money,200000+report.gross-report.spent-100000)
     }
 
+    func testSeriesRenewalLongevityAndExternalCancellation() throws {
+        let g = try makeGame()
+        XCTAssertEqual(g.seriesRenewalChance(1,100,100,100),0.95,accuracy:0.000001)
+        XCTAssertEqual(g.seriesRenewalChance(9,100,100,100),0.95,accuracy:0.000001)
+        XCTAssertEqual(g.seriesRenewalChance(10,100,100,100),0.95*0.95,accuracy:0.000001)
+        for season in 10...50 {
+            XCTAssertLessThan(g.seriesRenewalChance(season,100,100,100),g.seriesRenewalChance(season-1,100,100,100))
+            XCTAssertGreaterThan(g.seriesRenewalChance(season,90,90,90),g.seriesRenewalChance(season,40,40,40))
+            XCTAssertGreaterThan(g.seriesRenewalChance(season,90,90,90),0)
+        }
+        XCTAssertGreaterThan(g.seriesRenewalChance(9,80,80,90),g.seriesRenewalChance(9,80,80,20))
+        func settle(_ season: Int, _ quality: Int, _ seed: UInt32) throws -> (Bool,String) {
+            g.newLife("Test","Actor","female",country:"United States")
+            g.s.pending = nil; g.s.pq = nil; g.c.age = 35; g.c.money = 1000
+            g.c.actor = ActorCareer(); g.c.actor?.skill = quality; g.c.actor?.rep = 60
+            g.c.actor?.show = .init(title:"Test series",role:"Lead",part:"River",genre:"Drama",studio:"Studio",year:34,season:season,rate:1000,episodes:10,cut:10,pop:quality,script:quality,perf:quality,cast:[])
+            g.notices.removeAll(); g.s.rng = Mulberry(seed: seed); g.finishSeries()
+            XCTAssertEqual(g.c.money,10000)
+            XCTAssertEqual(g.c.actor?.credits.first?.season,season)
+            let renewed = g.c.actor?.show != nil
+            XCTAssertEqual(g.c.actor?.credits.first?.renewed,renewed)
+            if renewed { XCTAssertEqual(g.c.actor?.show?.season,season+1) }
+            let notice = try XCTUnwrap(g.notices.first { $0.title == "Next season confirmed" || $0.title == "Series cancelled" })
+            g.finishSeries(); XCTAssertEqual(g.c.money,10000)
+            return (renewed,notice.body)
+        }
+        XCTAssertTrue(try settle(9,100,1).0)
+        XCTAssertFalse(try settle(9,0,1).0)
+        XCTAssertFalse(try settle(25,100,1).0)
+        XCTAssertTrue(try settle(25,100,910).0)
+        let outside = try settle(1,100,0)
+        XCTAssertFalse(outside.0); XCTAssertTrue(outside.1.contains("outside your control"))
+        XCTAssertFalse(try settle(9,0,7).1.contains("outside your control"))
+    }
+
     func testActorCareer() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil, country: "United States")
