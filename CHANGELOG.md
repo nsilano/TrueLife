@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (not merged; `main` is outdated) · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Fame and mood consequences (web + Swift; Swift compile pending):** actor scandal answers, red-carpet remarks, award speeches, publicity stunts and image repair now change public fame in addition to existing industry standing/production metrics. Shared celebrity events can directly change fame, even without social accounts. Actual fame gains lift mood and losses lower it, across completed actions, choices and birthdays. Signed deltas use existing result bars.
 - **TV renewals (web + Swift; Swift compile pending):** reception, performance and audience/viewership still influence renewal; season 10 onward has a 5% relative reduction per additional season past nine, and every eligible season has an independent 15% external cancellation chance with a studio/network reason. No fixed season cap.
 - **Voice acting is a full production (web + Swift, Swift engine compiled, `swift test` 78 pass; Views only `swiftc -parse` checked):** Audition → Voice Roles board (animated features, video games, audiobooks) → same cast/crew, Develop Character, Practice, Publicity, Quit as a film, plus Voice Lessons ($300 local, 2/year, performance +7, skill +1). Voice credits get awards and franchises, no red-carpet premiere. Other Acting Work (cameo, reality TV, theatre) lives only in Audition and refuses mid-production. Honors & Genre Reputation moved to the top of the Filmography page.
 - **Acting career depth (web + Swift, Swift engine compiled, `swift test` 78 pass):** industry standing (0-100, <20 = blackballed), typecasting by genre, premiere red carpet, awards shows, scandals, sequels/spin-offs/reboots with the same cast, residuals, the Stage & Screen Guild, other work (voice, cameo, reality TV, theatre), fan mail and stalkers, and legacy honors (Boulevard star, Hall of Fame, Lifetime Achievement). See the newest entry. SwiftUI Views are not compiled (only parse-checked).
@@ -42,6 +43,7 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
 ### Build and test status (updated 2026-12-20)
+- **Latest feature:** fame and mood consequences. fame_mood.js, fame.js, actor_engine.js, acting_depth.js (34/34), tv_renewal.js and actor_mortgage.js pass. Swift test added but unavailable Swift compiler; fame_trickle.js and curveballs.js blocked by missing Chromium.
 - **Latest feature:** TV renewal balancing and outside cancellations. web/test/tv_renewal.js, actor_engine.js, acting_depth.js (34/34) and actor_mortgage.js pass. Swift test added but Swift executable unavailable here; Chromium missing so mobile UI not verified.
 - **Latest feature:** Actor income and cash-reserve mortgages. Built web engine passes the new actor_mortgage.js regression and actor_engine.js. Chromium and Swift unavailable; loan/rental Playwright launch blocked by their stale temporary paths.
 - **Latest feature:** Shared signed stat deltas and stronger negative gifts (web and Swift). Web person, actor engine and work regression passed (work vehicle checks were flaky on earlier runs); Playwright Chromium and Swift executable unavailable. See newest changelog entry.
@@ -82,6 +84,22 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (fame choices and linked mood) – 2026-12-20, ChatGPT
+**What the owner asked for:** Controversial actor choices should affect public fame positively or negatively according to the response, big losses should lower mood, and other relevant gameplay should connect the same mechanics.
+
+**What changed for the player:**
+- Scandal answers now change visible public fame: apologize +2, deny successfully +1 or be exposed -16, lay low -7, hire PR +3. Existing industry standing changes and follower consequences stay intact.
+- Red-carpet arrival/interviews, good or bad jokes and gossip, speech reception, publicity intensity, and successful image campaigns affect public fame. Scandal and carpet verdict colors follow the reaction. Scandal prompt displays current fame as well as industry standing.
+- Celebrity events (brand scandals, old posts, tabloids, paparazzi, talk shows, lawsuits, fan encounters, charity, cameos) and two curveballs have explicit fame effects, independent of social-media followers. Existing event stats, costs, RNG, relationship and career effects remain.
+- Every completed action, event choice and birthday compares actual displayed fame before/after, so gains add roughly half the change to mood (max +15) and losses subtract roughly 80% (max -25), clamped 0–100. A 16-point fame loss reduces mood by 13 points. A clamped zero-point fame change adds no mood effect. Existing signed stat bars show actual changes, not theoretical gains.
+
+**How it works (code):** Web extras.js and Swift Fame.swift calculate combined base fame separately from persistent public reputation. Explicit changes target the current visible score (including developer-forced values and capped fame); the existing fameRep field stores the offset from current sources, even for actors without an account or previous recognition. No new save fields. Shared act/choose/ageUp boundaries apply fameMood; nested actions do not count the same change twice. Generic event effects support an optional fame integer; mirrored JSON and Swift Effects decoding. Actor-specific changes in work.js / ActingDepth.swift and Acting.swift. Fame activities report actual clamped changes.
+
+**Tests:** Web build 2483 KB, 377 events. New web/test/fame_mood.js covers scandal choices and seeded denial outcomes, visible fame/mood deltas, multiple sources at 100%, crash out, general brand scandal, gossip, speech and first recognition. Existing fame.js, actor_engine.js, acting_depth.js (34/34), tv_renewal.js and actor_mortgage.js passed. Swift testPublicFameAndMoodConsequences added; Swift unavailable. Playwright fame_trickle.js and curveballs.js could not launch (Chromium absent). UI still uses existing result bars; device/viewport verification pending.
+
+**Files touched:** web/src/{actions,engine,extras,work}.js, both content copies of events_fame.json and events_curveball.json, web/dist/index.html, web/test/fame_mood.js, TrueLife/Core/{Acting,ActingDepth,Actions,Aging,Content,Events,Fame,Game}.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
 
 
 ### Changed (TV series longevity and unexpected cancellation) – 2026-12-20, ChatGPT

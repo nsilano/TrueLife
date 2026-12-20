@@ -319,7 +319,12 @@ function fameParts(){const c=C(),out=[];const lg=x=>Math.log10(Math.max(1,x));
  const j=c.job;if(j&&(j.sector==="special"||/^sp_/.test(j.id||""))&&j.titles.length>1){const lv=Math.min(j.level,j.titles.length-1)/(j.titles.length-1);if(lv>=.4)out.push([jobTitle(j),Math.round(25+lv*65)])}
  const nw=netWorth();if(nw>=1e8)out.push(["Wealth",Math.round(20*lg(nw)-120)]);
  return out.map(([k,v])=>[k,Math.max(0,Math.min(100,v))])}
-function fame(){if(C().fameDev!=null)return C().fameDev;const p=fameParts();if(!p.length)return 0;const v=p.map(x=>x[1]).sort((a,b)=>b-a);return clamp(v[0]+(v[1]?Math.round(v[1]*.15):0)+(C().fameRep||0))}
+function fameBase(){const v=fameParts().map(x=>x[1]).sort((a,b)=>b-a);return (v[0]||0)+Math.round((v[1]||0)*.15)}
+function fame(){if(C().fameDev!=null)return C().fameDev;return clamp(fameBase()+(C().fameRep||0))}
+// Apply the actual change to visible fame, even when several sources would otherwise cap it at 100.
+function publicFameChange(delta,before=fame()){const c=C(),target=clamp(before+delta);if(c.fameDev!=null)c.fameDev=target;else c.fameRep=target-fameBase();return target-before}
+// Only actual fame movement affects mood, once per completed action, choice or year.
+function fameMood(before){if(!C().alive)return;const d=fame()-before;if(d)add("mood",d<0?-Math.min(25,Math.max(1,Math.round(-d*.8))):Math.min(15,Math.max(1,Math.round(d*.5))))}
 // Fame trickles between careers: acting/other fame feeds your social media; social fame opens doors in acting.
 const fameSocialPart=()=>{const p=fameParts().find(x=>x[0]==="Social media");return p?p[1]:0};
 const fameOther=()=>{if(C().fameDev!=null)return C().fameDev;const v=fameParts().filter(x=>x[0]!=="Social media").map(x=>x[1]);return v.length?Math.max(...v):0};
@@ -349,6 +354,6 @@ function fameAction(cmd){return act(0,()=>{
  if(k==="book"){const sold=Math.round(copies*ri(50,150)/100),profit=sold*royalty-cost;c.money+=profit;msg="Your memoir sold "+sold.toLocaleString("en-US")+" copies. Profit after publishing: "+money(profit)+"."}
  else if(k==="crash"){const good=ch(.45);delta=good?6:-10;tone=good?"yes":"no";fameFollowers(good?.12:-.15);msg=good?"Fans backed your unfiltered rant.":"The livestream backfired. Fans unfollowed you."}
  else{c.money+=quote;msg=({commercial:"Your commercial aired",photo:"Your magazine feature hit newsstands",talk:"Your late-night interview aired"})[k]+". You earned "+money(quote)+".";delta=k==="commercial"?1:3}
- c.fameRep=Math.max(-30,Math.min(30,(c.fameRep||0)+delta));if(k!=="crash")actorFans(v*20);
- return R(msg+" Fame "+(delta>0?"+":"")+delta+" reputation points.",true,null,{title:row[1],tone});
+ if(k!=="crash")actorFans(v*20);delta=publicFameChange(delta,v);
+ return R(msg+" Fame "+(delta>0?"+":"")+delta+" points.",true,null,{title:row[1],tone});
 })}

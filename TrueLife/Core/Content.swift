@@ -68,6 +68,7 @@ public struct Effects: Codable, Equatable {
     public var mem: String?
     /// Grows (or shrinks) every social media account by this fraction of its real followers.
     public var followers: Double?
+    public var fame: Int?
 }
 
 public struct EventChoice: Codable, Equatable {

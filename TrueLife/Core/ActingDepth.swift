@@ -56,21 +56,21 @@ extension Game {
         queueP(p)
     }
     func resolveCarpet(_ p: Pending, _ i: Int) {
-        let step = p.step ?? 0, mode = p.mode ?? "premiere"
+        let step = p.step ?? 0, mode = p.mode ?? "premiere", before = fame
         if step == 0 {
-            var m = ""
-            if i == 3 { repAdd(-1); write("You skipped the carpet. Reporters noticed the empty spot."); return }
-            else if i == 0 { buzz(3); repAdd(1); m = "You waved and smiled. The crowd loved it." }
+            var m = "", d = 3
+            if i == 3 { publicFameChange(-1, before: before); repAdd(-1); write("You skipped the carpet. Reporters noticed the empty spot."); return }
+            else if i == 0 { d = 2; buzz(3); repAdd(1); m = "You waved and smiled. The crowd loved it." }
             else if i == 1 {
-                if ch(0.6) { buzz(7); m = "Your outfit stole the night. Fashion blogs can't stop talking about it." }
-                else { buzz(2); repAdd(-2); m = "The outfit was a miss. A few critics mocked it." }
+                if ch(0.6) { d = 4; buzz(7); m = "Your outfit stole the night. Fashion blogs can't stop talking about it." }
+                else { d = -3; repAdd(-2); m = "The outfit was a miss. A few critics mocked it." }
             } else {
                 buzz(4)
                 let members = c.actor?.show?.cast ?? c.actor?.film?.cast ?? []
                 for mm in members { if let id = mm.id, let ix = c.people.firstIndex(where: { $0.id == id }) { c.people[ix].close = clamp(c.people[ix].close + 3) } }
                 m = "You posed with the cast and laughed with them. Everyone looked close."
             }
-            write(m)
+            publicFameChange(d, before: before); write(m)
             if mode == "awards" { awardResolve(p, attend: true); return }
             var q = Pending(kind: "carpet", title: "Red Carpet Interview", cat: p.cat,
                 text: "A reporter holds out a microphone: \"\(pickS(["What drew you to this role?", "How did you prepare for the part?", "Fans say this is your best work. Do you agree?", "There are rumors about trouble on set. Anything to say?"]))\" What do you say?",
@@ -79,18 +79,22 @@ extension Game {
             s.pending = q
             return
         }
-        var line = "", b = 0, r = 0, pop = false
+        var line = "", b = 0, r = 0, d = 2, pop = false
         if i == 0 { line = "You answered humbly and sincerely. People called you refreshing."; b = 1; r = 2 }
-        else if i == 1 { line = "You cracked a joke and the whole line laughed."; b = ch(0.7) ? 4 : 1; r = ch(0.7) ? 1 : -2 }
-        else if i == 2 { line = "You hyped the project. The studio was thrilled."; b = 3; r = 1; pop = true }
-        else { line = "You stirred up gossip. Headlines exploded."; b = ch(0.5) ? 8 : 3; r = -4 }
+        else if i == 1 {
+            if ch(0.7) { line = "You cracked a joke and the whole line laughed."; b = 4; r = 1; d = 4 }
+            else { line = "Your joke fell flat and drew criticism."; r = -2; d = -3 }
+        }
+        else if i == 2 { line = "You hyped the project. The studio was thrilled."; b = 3; r = 1; pop = true; d = 3 }
+        else { r = -4; if ch(0.5) { line = "Your gossip became a viral sensation."; b = 8; d = 5 }
+            else { line = "Your gossip caused a public backlash."; d = -8 } }
         buzz(b); repAdd(r)
         if pop, var a = c.actor {
             if var sh = a.show { sh.pop = clamp(sh.pop + 4); a.show = sh } else if var f = a.film { f.pop = clamp((f.pop ?? f.score) + 4); a.film = f }
             c.actor = a
         }
-        write(line + " Your recognition and following grew.")
-        setVerdict("A night to remember", "yes", nil, kicker: "Premiere", art: "red_carpet")
+        publicFameChange(d, before: before); write(line)
+        setVerdict(d > 0 ? "A night to remember" : "Public backlash", d > 0 ? "yes" : "no", nil, kicker: "Premiere", art: "red_carpet")
     }
 
     // MARK: Awards
@@ -171,6 +175,7 @@ extension Game {
             } else { awardResolve(p, attend: false) }
             return
         }
+        let before = fame
         let sl: [Int] = p.sl ?? [50, 50, 50], g = sl[0], l = sl[1], sm = sl[2]
         let lenAdj: Int = l >= 80 ? -3 : l <= 15 ? -2 : (l >= 30 && l <= 70 ? 2 : 0)
         var rp: Int = jsRound(Double(g - 50) / 20 - Double(max(0, sm - 50)) / 12) + lenAdj
@@ -180,7 +185,7 @@ extension Game {
         let gw: String = g >= 70 ? "thanked everyone from your agent to the caterers" : g <= 30 ? "barely thanked anyone" : "thanked the people who mattered"
         let lw: String = l >= 80 ? "rambled until the orchestra played you off" : l <= 15 ? "kept it to a single sentence" : (l >= 30 && l <= 70 ? "kept it a perfect length" : (l > 70 ? "ran a little long" : "kept it brief"))
         let sw: String = sm >= 70 ? "swaggered and reminded the room you deserved it" : sm <= 25 ? "stayed modest" : "sounded confident"
-        buzz(max(1, b)); repAdd(rp)
+        buzz(max(1, b)); repAdd(rp); publicFameChange(rp < 0 ? -min(10, 2 - rp) : min(6, rp + 1), before: before)
         write("You \(gw), \(lw) and \(sw)." + (viral ? " Clips of your speech went viral, and not everyone loved it." : rp >= 2 ? " The room loved it." : rp <= -2 ? " It landed badly." : ""))
         setVerdict(rp >= 0 ? "Standing ovation" : "Mixed reviews", rp >= 0 ? "yes" : "no", [["Gratitude", String(g)], ["Length", String(l)], ["Smugness", String(sm)]], kicker: "Awards", art: "award_trophy")
     }
@@ -196,18 +201,20 @@ extension Game {
         let sc: [String] = Game.scandals[ri(0, Game.scandals.count - 1)], cost = Pr.px(25000)
         var p = Pending(kind: "scandal", title: sc[0], cat: "Scandal", text: sc[1] + " Your agent and the studios are watching how you react.",
             choices: opts([("Apologize publicly", true), ("Deny everything", true), ("Lay low", true), ("Hire a PR firm (\(Fmt.money(cost)))", c.money >= cost)]))
-        p.tone = "no"; p.ctx = ["cost": String(cost)]; p.meters = [PMeter(label: "Industry standing", value: actRep(a))]
+        p.tone = "no"; p.ctx = ["cost": String(cost)]; p.meters = [PMeter(label: "Industry standing", value: actRep(a)), PMeter(label: "Fame", value: fame)]
         queueP(p)
     }
     func resolveScandal(_ p: Pending, _ i: Int) {
+        let before = fame; var d = 2
         if i == 0 { repAdd(-3); write("You apologized publicly. The story faded quickly.") }
         else if i == 1 {
-            if ch(0.5) { repAdd(-1); write("You denied it, and it blew over.") }
-            else { repAdd(-14); actorFans(-20000); write("You denied it, then proof surfaced. The backlash was brutal.") }
-        } else if i == 2 { repAdd(-7); write("You laid low and let the story run. It hurt your name.") }
-        else { c.money -= Int(p.ctx?["cost"] ?? "0") ?? 0; repAdd(-1); write("The PR firm spun the story. Barely a ripple.") }
+            if ch(0.5) { d = 1; repAdd(-1); write("You denied it, and it blew over.") }
+            else { d = -16; repAdd(-14); actorFans(-20000); write("You denied it, then proof surfaced. The backlash was brutal.") }
+        } else if i == 2 { d = -7; repAdd(-7); write("You laid low and let the story run. It hurt your name.") }
+        else { d = 3; c.money -= Int(p.ctx?["cost"] ?? "0") ?? 0; repAdd(-1); write("The PR firm spun the story. Barely a ripple.") }
         let r = actRep(c.actor)
-        setVerdict("The dust settles", "no", [["Industry standing", "\(r) (\(repWord(r)))"]], kicker: "Scandal", art: "paparazzi")
+        publicFameChange(d, before: before)
+        setVerdict("The dust settles", d > 0 ? "yes" : "no", [["Industry standing", "\(r) (\(repWord(r)))"]], kicker: "Scandal", art: "paparazzi")
     }
 
     // MARK: Franchises: sequels, spin-offs, reboots
@@ -384,7 +391,7 @@ extension Game {
             if yrCount("prRep") > 0 { return done("Already done", "You already ran an image campaign this year.", "") }
             if op == "prRep" { return askR("Repair your image", "A PR campaign, charity appearances and a few friendly interviews can win studios back. One campaign a year.", [("Cost", Fmt.money(cost)), ("Industry standing", "\(actRep(a)) (\(repWord(actRep(a))))"), ("Expected gain", "About +12")], [("Start campaign · " + Fmt.money(cost), "prRepDo"), ("Back", "cancel")], "Reputation", [("Industry standing", actRep(a))]) }
             if c.money < cost { return done("Too expensive", "You need \(Fmt.money(cost)) for a campaign.", "no") }
-            c.money -= cost; yrBump("prRep"); sync { repAdd(ri(9, 15)) }
+            c.money -= cost; yrBump("prRep"); sync { repAdd(ri(9, 15)); publicFameChange(3) }
             return done("Image repaired", "Your campaign changed the conversation. Industry standing is now \(actRep(a)) (\(repWord(actRep(a)))).")
         }
         if op == "guild" || op == "guildJoin" || op == "guildLeave" {

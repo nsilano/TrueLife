@@ -21,7 +21,8 @@
        "mood": 3
       },
       "karma": 2,
-      "followers": 0.005
+      "followers": 0.005,
+      "fame": 2
      }
     },
     {
@@ -30,7 +31,8 @@
      "effects": {
       "stats": {
        "mood": 1
-      }
+      },
+      "fame": 1
      }
     },
     {
@@ -39,7 +41,8 @@
      "effects": {
       "stats": {
        "mood": 1
-      }
+      },
+      "fame": 0
      },
      "chance": 0.5,
      "failResult": "They didn't buy it, and posted that you were rude to a fan.",
@@ -47,7 +50,8 @@
       "followers": -0.01,
       "stats": {
        "mood": -3
-      }
+      },
+      "fame": -2
      }
     }
    ]
@@ -72,14 +76,16 @@
       "followers": 0.01,
       "stats": {
        "mood": 1
-      }
+      },
+      "fame": 2
      }
     },
     {
      "text": "Cover your face and hurry to the car",
      "result": "You ducked into the car with your jacket over your head.",
      "effects": {
-      "stress": 5
+      "stress": 5,
+      "fame": 0
      }
     },
     {
@@ -88,7 +94,8 @@
      "effects": {
       "stats": {
        "mood": 4
-      }
+      },
+      "fame": 1
      },
      "chance": 0.4,
      "failResult": "Someone filmed you yelling, and the clip was everywhere by morning.",
@@ -97,7 +104,8 @@
       "stress": 10,
       "stats": {
        "charm": -2
-      }
+      },
+      "fame": -4
      }
     }
    ]
@@ -122,13 +130,15 @@
       "money": 75000,
       "stats": {
        "mood": 6
-      }
+      },
+      "fame": 3
      },
      "chance": 0.55,
      "failResult": "The case dragged on and you lost. Your legal bills came to $40,000.",
      "failEffects": {
       "money": -40000,
-      "stress": 10
+      "stress": 10,
+      "fame": -3
      },
      "requires": {
       "minMoney": 40000
@@ -141,14 +151,16 @@
       "followers": 0.01,
       "stats": {
        "mood": 2
-      }
+      },
+      "fame": 2
      }
     },
     {
      "text": "Ignore it",
      "result": "You didn't say a word. It still stung.",
      "effects": {
-      "stress": 6
+      "stress": 6,
+      "fame": -1
      }
     }
    ]
@@ -229,7 +241,8 @@
       "stats": {
        "charm": 2,
        "mood": 4
-      }
+      },
+      "fame": 3
      }
     },
     {
@@ -237,7 +250,8 @@
      "result": "You sent a generous check and your regrets.",
      "effects": {
       "money": -10000,
-      "karma": 4
+      "karma": 4,
+      "fame": 1
      },
      "requires": {
       "minMoney": 10000
@@ -270,7 +284,8 @@
        "mood": 6
       },
       "karma": 3,
-      "followers": 0.005
+      "followers": 0.005,
+      "fame": 2
      }
     },
     {
@@ -279,7 +294,8 @@
      "effects": {
       "stats": {
        "mood": 1
-      }
+      },
+      "fame": 1
      }
     },
     {
@@ -287,7 +303,8 @@
      "result": "You walked past without looking. Someone caught their face on camera.",
      "effects": {
       "karma": -3,
-      "followers": -0.01
+      "followers": -0.01,
+      "fame": -2
      }
     }
    ]
@@ -310,7 +327,8 @@
      "result": "You owned it and apologized. Most people respected that.",
      "effects": {
       "followers": -0.005,
-      "karma": 2
+      "karma": 2,
+      "fame": 2
      }
     },
     {
@@ -322,7 +340,11 @@
       "followers": -0.05,
       "stats": {
        "mood": -4
-      }
+      },
+      "fame": -9
+     },
+     "effects": {
+      "fame": -2
      }
     },
     {
@@ -331,7 +353,8 @@
      "effects": {
       "followers": -0.06,
       "karma": -3,
-      "stress": 8
+      "stress": 8,
+      "fame": -12
      }
     }
    ]
@@ -357,7 +380,8 @@
       "stats": {
        "charm": 3,
        "mood": 6
-      }
+      },
+      "fame": 4
      },
      "chance": 0.8,
      "failResult": "You froze on live TV and gave one-word answers. People made memes of it.",
@@ -365,7 +389,8 @@
       "followers": -0.01,
       "stats": {
        "mood": -6
-      }
+      },
+      "fame": -5
      }
     },
     {
@@ -521,7 +546,8 @@
       "stats": {
        "charm": 2,
        "mood": 5
-      }
+      },
+      "fame": 3
      }
     },
     {
@@ -621,20 +647,23 @@
      "result": "You apologized and people mostly moved on.",
      "effects": {
       "followers": -0.005,
-      "karma": 1
+      "karma": 1,
+      "fame": 2
      }
     },
     {
      "text": "Double down",
      "result": "Your fans thought it was hilarious and it went viral all over again.",
      "effects": {
-      "followers": 0.02
+      "followers": 0.02,
+      "fame": 5
      },
      "chance": 0.3,
      "failResult": "It did not go over well.",
      "failEffects": {
       "followers": -0.05,
-      "stress": 8
+      "stress": 8,
+      "fame": -12
      }
     },
     {
@@ -644,7 +673,11 @@
      "failResult": "Nobody believed you were hacked, and now it's a bigger story.",
      "failEffects": {
       "followers": -0.04,
-      "karma": -3
+      "karma": -3,
+      "fame": -10
+     },
+     "effects": {
+      "fame": 1
      }
     }
    ]
@@ -706,14 +739,16 @@
       "followers": 0.01,
       "stats": {
        "mood": 5
-      }
+      },
+      "fame": 3
      }
     },
     {
      "text": "Send a video message",
      "result": "The kids loved your video.",
      "effects": {
-      "karma": 2
+      "karma": 2,
+      "fame": 1
      }
     },
     {
@@ -797,7 +832,8 @@
      "text": "Settle quietly ($20,000)",
      "result": "You paid them off and the story never broke.",
      "effects": {
-      "money": -20000
+      "money": -20000,
+      "fame": -1
      },
      "requires": {
       "minMoney": 20000
@@ -809,14 +845,16 @@
      "effects": {
       "stats": {
        "mood": 4
-      }
+      },
+      "fame": 3
      },
      "chance": 0.6,
      "failResult": "You lost in court and paid $35,000, and the story made the news.",
      "failEffects": {
       "money": -35000,
       "followers": -0.01,
-      "stress": 8
+      "stress": 8,
+      "fame": -6
      }
     }
    ]

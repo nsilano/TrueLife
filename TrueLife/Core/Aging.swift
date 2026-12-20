@@ -6,6 +6,7 @@ extension Game {
     /// One birthday: everything that happens in a year, in order.
     public func ageUp() {
         guard c.alive, s.pending == nil else { return }
+        let oldFame = fame
         c.age += 1; c.yr = YearFlags(); s.log.append(LogYear(age: c.age))
         if c.age >= 16, var h = c.held, !h.isEmpty { c.held = nil; if c.car == nil { c.car = h.removeFirst() }; c.parked = (c.parked ?? []) + h; write("The cars your parent left you are finally yours to drive.") }
         finishFilm(); finishSeries(); actorYear()
@@ -19,7 +20,7 @@ extension Game {
         if c.prison == nil || ch(0.5) { rollEvents() }
         rollTenantEvent(); rollKidEvent()
         if c.alive && s.pending == nil && c.prison == nil { yearMeet(c.age < 5 ? nil : c.age < 18 ? "school" : c.job != nil ? "work" : "town") }
-        checkDeath()
+        checkDeath(); fameMood(oldFame)
         s.peak = max(s.peak, c.money); s.peakNet = max(s.peakNet, netWorth)
     }
 

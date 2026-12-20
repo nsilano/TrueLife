@@ -472,6 +472,7 @@ extension Game {
                 let body = pickS(stories[level]) + " The stunt promoted " + title + "."
                 let tone = good ? "yes" : "no"
                 pop = clamp(pop + (good ? 1 : -1) * max(1,(intensity * (good ? 12 : 10) + 50) / 100))
+                publicFameChange((good ? 1 : -1) * max(1, (intensity * (good ? 6 : 8) + 50) / 100))
                 return R(body,modal:Modal(kicker:"Acting",title:"Publicity stunt",body:body,tone:tone,meters:[ModalMeter(label:good ? "Positive publicity" : "Negative publicity",value:intensity,tone:tone)],icon:"star"))
             }
             if op == "vlessonPrompt", a.film?.voice == true {

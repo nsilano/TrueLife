@@ -172,7 +172,8 @@ extension Game {
 
     /// Answer the open popup.
     public func choose(_ i: Int) {
-        choose0(i)
+        let oldFame = fame
+        choose0(i); fameMood(oldFame)
         if s.pending == nil, var q = s.pq, !q.isEmpty { s.pending = q.removeFirst(); s.pq = q.isEmpty ? nil : q }
     }
     func choose0(_ i: Int) {
@@ -218,6 +219,7 @@ extension Game {
     }
 
     func apply(_ fx: Effects, _ ids: [String: String]) {
+        let oldFame = fx.fame != nil ? fame : 0
         for (k, v) in fx.stats ?? [:] { add(k, v) }
         for (k, v) in fx.traits ?? [:] { addTrait(k, v) }
         if let m = fx.mem { var mm = c.mem ?? [:]; mm[m] = true; c.mem = mm }
@@ -240,6 +242,7 @@ extension Game {
         for (k, v) in fx.addict ?? [:] { c.addict[k] = clamp(c.addict[k] + v) }
         if let l = fx.learn { learn(Double(l)) }
         if let x = fx.followers { fameFollowers(x) }
+        if let x = fx.fame { publicFameChange(x, before: oldFame) }
         if let y = fx.prison { startTrial(fx.prisonFor ?? "your crimes", [1, y], "You were arrested.") }
         if let d = fx.prisonDelta, c.prison != nil { c.prison!.left = max(1, c.prison!.left + d); c.prison!.total += d }
         if let b = fx.behave, c.prison != nil { c.prison!.behave = clamp(c.prison!.behave + b) }

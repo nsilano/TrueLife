@@ -2,7 +2,7 @@
 // Every action returns {m: message, ok}. ok=false means nothing happened.
 const R=(m,ok=true,modal,extra)=>Object.assign({m,ok,modal},extra||{});
 const TIRED="You're too tired. Age up to recharge your energy.";
-let KICK=null,QUIET=false;
+let KICK=null,QUIET=false,actionDepth=0;
 const POS=["Pure gains","Nice work!","That felt good","Time well spent","Feeling great"],NEG=["Ouch","That stung","Not your day","Rough one"];
 // Compare actual stored values, not the requested change (stats clamp at 0/100).
 function statChanges(before,a,oldFame){const L=[],add=(l,x,y,inv=false)=>{if(Number.isFinite(x)&&Number.isFinite(y)&&Math.round(x)!==Math.round(y))L.push({l,v:Math.round(y),d:Math.round(y)-Math.round(x),inv})};
@@ -37,8 +37,8 @@ function yrLimit(key,max,what){if(yrCount(key)>=max)return R(max===1?`You've alr
 function act(energy,fn){const c=C();
  if(!c.alive)return R("You're no longer with us.",false);
  if(S.pending)return R("Decide on the event first.",false);
- const before=clone(c),oldFame=fame();const r=fn();
- if(r.ok){write(r.m,diff(before,C()));S.peak=Math.max(S.peak,C().money);
+ const before=clone(c),oldFame=fame();let r;actionDepth++;try{r=fn()}finally{actionDepth--}
+ if(r.ok){if(!actionDepth)fameMood(oldFame);write(r.m,diff(before,C()));S.peak=Math.max(S.peak,C().money);
   const L=statChanges(before,C(),oldFame);r.changes=L;
   if(!r.modal&&!QUIET){r.modal=outcomeModal(r,before,KICK,L);if(r.title)r.modal.title=r.title;if(r.tone!==undefined)r.modal.tone=r.tone}else if(r.modal)attachStatChanges(r.modal,L)}
  return r}

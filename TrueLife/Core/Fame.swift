@@ -16,11 +16,22 @@ extension Game {
         if nw >= 100_000_000 { out.append(("Wealth", jsRound(20 * lg(nw) - 120))) }
         return out.map { ($0.0, max(0, min(100, $0.1))) }
     }
-    public var fame: Int {
-        if let d = c.fameDev { return d }
+    var fameBase: Int {
         let v = fameParts.map { $0.1 }.sorted(by: >)
-        guard let top = v.first else { return 0 }
-        return clamp(top + (v.count > 1 ? jsRound(Double(v[1]) * 0.15) : 0) + (c.fameRep ?? 0))
+        return (v.first ?? 0) + (v.count > 1 ? jsRound(Double(v[1]) * 0.15) : 0)
+    }
+    public var fame: Int { c.fameDev ?? clamp(fameBase + (c.fameRep ?? 0)) }
+    @discardableResult
+    func publicFameChange(_ delta: Int, before: Int? = nil) -> Int {
+        let old = before ?? fame, target = clamp(old + delta)
+        if c.fameDev != nil { c.fameDev = target } else { c.fameRep = target - fameBase }
+        return target - old
+    }
+    /// Actual fame changes affect mood once per completed action, choice or year.
+    func fameMood(_ before: Int) {
+        guard c.alive else { return }
+        let d = fame - before
+        if d != 0 { add("mood", d < 0 ? -min(25, max(1, jsRound(Double(-d) * 0.8))) : min(15, max(1, jsRound(Double(d) * 0.5)))) }
     }
     /// Fame trickles between careers: acting/other fame feeds your social media; social fame opens doors in acting.
     var fameSocialPart: Int { fameParts.first { $0.0 == "Social media" }?.1 ?? 0 }
@@ -81,9 +92,9 @@ extension Game {
                 msg = (["commercial":"Your commercial aired","photo":"Your magazine feature hit newsstands","talk":"Your late-night interview aired"][k] ?? "") + ". You earned " + Fmt.money(quote) + "."
                 delta = k == "commercial" ? 1 : 3
             }
-            c.fameRep = max(-30,min(30,(c.fameRep ?? 0) + delta))
             if k != "crash" { actorFans(v * 20) }
-            return R(msg + " Fame " + (delta > 0 ? "+" : "") + String(delta) + " reputation points.",title:row.1,tone:tone)
+            delta = publicFameChange(delta, before: v)
+            return R(msg + " Fame " + (delta > 0 ? "+" : "") + String(delta) + " points.",title:row.1,tone:tone)
         }
     }
 }

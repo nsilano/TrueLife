@@ -317,7 +317,7 @@ function factors(){
 // ---------- Aging ----------
 function mortality(a){if(a<1)return.002;if(a<50)return.0006;return.0012*Math.exp((a-50)/9.5)}
 
-function ageUp(){const c=C();if(!c.alive||S.pending)return;
+function ageUp(){const c=C();if(!c.alive||S.pending)return;const oldFame=fame();
  c.age++;c.yr=newYear();if(c.age>=16&&c.held&&c.held.length){const h=c.held;c.held=[];if(!c.car)c.car=h.shift();c.cars=(c.cars||[]).concat(h);write("The cars your parent left you are finally yours to drive.")}S.log.push({age:c.age,e:[]});
  finishFilm();finishSeries();actorYear();
  if(c.prison)yPrison();else yFugitive();
@@ -330,7 +330,7 @@ function ageUp(){const c=C();if(!c.alive||S.pending)return;
  if(!c.prison||ch(.5))rollEvents();
  rollTenantEvent();rollKidEvent();
  if(c.alive&&!S.pending&&!c.prison)yearMeet(c.age<5?null:c.age<18?"school":c.job?"work":"town");
- checkDeath();
+ checkDeath();fameMood(oldFame);
  S.peak=Math.max(S.peak,c.money);S.peakNet=Math.max(S.peakNet,netWorth());
  if(c.alive)c.why=factors()}
 
@@ -679,7 +679,7 @@ function happen(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf(
  if(e.effects)apply(e.effects,b.ids);write(render(e.text,b.words,true),diff(before,C()),before.age);if(e.effects?.death)die(e.effects.death)}
 function present(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf(e));
  S.pending={kind:"event",id:e.id,title:e.title||"Something happened",cat:e.cat||"Life",text:render(e.text,b.words,true),choices:e.choices.map((x,i)=>({i,text:render(x.text,b.words),ok:meets(x.requires)})),ids:b.ids,words:b.words}}
-function choose(i){choose0(i);if(!S.pending&&S.pq&&S.pq.length)S.pending=S.pq.shift()}
+function choose(i){const oldFame=fame();choose0(i);fameMood(oldFame);if(!S.pending&&S.pq&&S.pq.length)S.pending=S.pq.shift()}
 function choose0(i){const p=S.pending;if(!p)return;S.pending=null;
  if(p.kind==="drive"){if(i===1)write("You put off the driving test for now. You can take it any time from Licenses.");return}
  if(p.kind==="grad"){if(p.id==="gradc"){write(["You decided to keep studying.","You started looking for a job in your field.","You decided to take some time off and enjoy it."][i]||"You took a breath.");if(i===2)add("mood",3);return}write(["You decided to go to college.","You decided to join the workforce and start earning.","You decided to join the military.","You decided to take some time off and figure things out."][i]||"You took a breath.");if(i===3)add("mood",3);return}
@@ -692,7 +692,7 @@ function choose0(i){const p=S.pending;if(!p)return;S.pending=null;
  const x=e.choices[i];if(x.fight){startFight(x.fight);for(const k in x.effects?.traits||{})addTrait(k,x.effects.traits[k]);return}
  const worked=ch(x.chance??1),fx=worked?x.effects:x.failEffects,text=worked?x.result:(x.failResult||x.result);
  const before=clone(C());if(fx)apply(fx,p.ids);write(render(text,p.words),diff(before,C()));if(fx?.death)die(fx.death)}
-function apply(fx,ids){const c=C();
+function apply(fx,ids){const c=C(),oldFame=fx.fame!=null?fame():0;
  for(const k in fx.stats||{})add(k,fx.stats[k]);
  for(const k in fx.traits||{})addTrait(k,fx.traits[k]);if(fx.mem){const c2=C();(c2.mem||(c2.mem={}))[fx.mem]=true}
  if(fx.stress)add("stress",fx.stress);if(fx.fitness)add("fitness",fx.fitness);if(fx.karma)add("karma",fx.karma);
@@ -712,6 +712,7 @@ function apply(fx,ids){const c=C();
  if(fx.addict)for(const k in fx.addict)c.addict[k]=clamp(c.addict[k]+fx.addict[k]);
  if(fx.learn)c.learn=Math.min(40,c.learn+fx.learn);
  if(fx.followers)fameFollowers(fx.followers);
+ if(fx.fame!=null)publicFameChange(fx.fame,oldFame);
  if(fx.prison)startTrial(fx.prisonFor||"your crimes",[1,fx.prison],"You were arrested.");
  if(fx.prisonDelta&&c.prison){c.prison.left=Math.max(1,c.prison.left+fx.prisonDelta);c.prison.total+=fx.prisonDelta}
  if(fx.behave&&c.prison)c.prison.behave=clamp(c.prison.behave+fx.behave)

@@ -798,7 +798,7 @@ function actorAction(command){return act(0,()=>{
   const cost=px(25000);if(yrCount("prRep"))return done("Already done","You already ran an image campaign this year.","");
   if(op==="prRep")return ask("Repair your image","A PR campaign, charity appearances and a few friendly interviews can win studios back. One campaign a year.",[["Cost",money(cost)],["Industry standing",actRep(a)+" ("+repWord(actRep(a))+")"],["Expected gain","About +12"]],[["Start campaign · "+money(cost),"prRepDo"],["Back","cancel"]],"Reputation",[["Industry standing",actRep(a)]]);
   if(c.money<cost)return done("Too expensive","You need "+money(cost)+" for a campaign.","no");
-  c.money-=cost;yrBump("prRep");repAdd(ri(9,15));return done("Image repaired","Your campaign changed the conversation. Industry standing is now "+actRep(a)+" ("+repWord(actRep(a))+").")}
+  c.money-=cost;yrBump("prRep");repAdd(ri(9,15));publicFameChange(3);return done("Image repaired","Your campaign changed the conversation. Industry standing is now "+actRep(a)+" ("+repWord(actRep(a))+").")}
  if(op==="guild"||op==="guildJoin"||op==="guildLeave"){
   const sp=speakingCredits(a),fee=px(2500),req=[["3 speaking credits",sp>=3],["Industry standing 55+",actRep(a)>=55],["Age 18+",c.age>=18],["Initiation fee "+money(fee),c.money>=fee]];
   if(op==="guildLeave"){a.guild=0;return done("Left the guild","You gave up your guild membership.","")}
@@ -891,6 +891,7 @@ function actorAction(command){return act(0,()=>{
    ];
    const body=pick(stories[level])+" The stunt promoted "+s.title+".",tone=good?"yes":"no";
    s.pop=clamp(pop+(good?1:-1)*Math.max(1,Math.round(intensity*(good?12:10)/100)));
+   publicFameChange((good?1:-1)*Math.max(1,Math.round(intensity*(good?6:8)/100)));
    return R(body,true,{kicker:"Acting",title:"Publicity stunt",body,tone,icon:"star",meters:[[good?"Positive publicity":"Negative publicity",intensity,tone]]})}
   if(op==="vlessonPrompt"&&s.voice){const cost=px(300);return ask("Voice lessons","Work with a vocal coach on range, accents and breath control for "+s.title+".",[["Cost",money(cost)],["Lessons left",2-yrCount("vlesson")]],yrCount("vlesson")<2?[["Take a lesson · "+money(cost),"vlesson"],["Back","cancel"]]:[["Back","cancel"]],"Mind & Body",[["Performance",s.perf]])}
   if(op==="vlesson"&&s.voice){const cost=px(300);if(yrCount("vlesson")>=2)return R("No voice lessons left this year.",false);if(c.money<cost)return done("Too expensive","You need "+money(cost)+" for a lesson.","no");c.money-=cost;yrBump("vlesson");s.perf=clamp(s.perf+7);a.skill=clamp(a.skill+1);return done("Voice lesson","Your coach worked on your range. Performance is now "+s.perf+"/100.")}
@@ -984,20 +985,20 @@ function premierePrompt(s,tv){
   choices:opts("Wave and smile","Bold fashion statement","Pose with the cast","Skip the carpet")})}
 const REPORTER_Q=["What drew you to this role?","How did you prepare for the part?","Fans say this is your best work. Do you agree?","There are rumors about trouble on set. Anything to say?"];
 function resolveCarpet(p,i){
- const c=C(),a=c.actor,x=p.ctx;
- if(p.step===0){let m;
-  if(i===3){repAdd(-1);m="You skipped the carpet. Reporters noticed the empty spot.";write(m)}
-  else if(i===0){buzz(3);repAdd(1);m="You waved and smiled. The crowd loved it."}
-  else if(i===1){if(ch(.6)){buzz(7);m="Your outfit stole the night. Fashion blogs can't stop talking about it."}else{buzz(2);repAdd(-2);m="The outfit was a miss. A few critics mocked it."}}
+ const c=C(),a=c.actor,x=p.ctx,before=fame();
+ if(p.step===0){let m,d=3;
+  if(i===3){d=-1;repAdd(-1);m="You skipped the carpet. Reporters noticed the empty spot.";write(m)}
+  else if(i===0){d=2;buzz(3);repAdd(1);m="You waved and smiled. The crowd loved it."}
+  else if(i===1){if(ch(.6)){d=4;buzz(7);m="Your outfit stole the night. Fashion blogs can't stop talking about it."}else{d=-3;repAdd(-2);m="The outfit was a miss. A few critics mocked it."}}
   else{buzz(4);const s=activeProduction();for(const mm of s?.cast||[]){const q=mm.id&&person(mm.id);if(q)q.close=clamp(q.close+3)}m="You posed with the cast and laughed with them. Everyone looked close."}
-  if(i!==3)write(m);
+  publicFameChange(d,before);if(i!==3)write(m);
   if(p.mode==="awards")return awardResolve(p,i>=0&&i!==3);
   if(i===3)return;
   S.pending={kind:"carpet",step:1,mode:p.mode,cat:p.cat,title:"Red Carpet Interview",tone:"yes",ctx:x,text:`A reporter holds out a microphone: "${pick(REPORTER_Q)}" What do you say?`,choices:opts("Answer humbly","Crack a joke","Hype the project","Stir up some gossip")};return}
- const r=[["You answered humbly and sincerely. People called you refreshing.",1,2,0],["You cracked a joke and the whole line laughed.",ch(.7)?4:1,ch(.7)?1:-2,0],["You hyped the project. The studio was thrilled.",3,1,1],["You stirred up gossip. Headlines exploded.",ch(.5)?8:3,-4,0]][i];
+ const r=i===0?["You answered humbly and sincerely. People called you refreshing.",1,2,0,2]:i===1?(ch(.7)?["You cracked a joke and the whole line laughed.",4,1,0,4]:["Your joke fell flat and drew criticism.",0,-2,0,-3]):i===2?["You hyped the project. The studio was thrilled.",3,1,1,3]:(ch(.5)?["Your gossip became a viral sensation.",8,-4,0,5]:["Your gossip caused a public backlash.",0,-4,0,-8]);
  buzz(r[1]);repAdd(r[2]);if(r[3]){const s=activeProduction();if(s)s.pop=clamp((s.pop??s.score)+4)}
- write(r[0]+" Your recognition and following grew.");
- S.verdict={kicker:"Premiere",title:"A night to remember",tone:"yes",art:"red_carpet"}}
+ publicFameChange(r[4],before);write(r[0]);
+ S.verdict={kicker:"Premiere",title:r[4]>0?"A night to remember":"Public backlash",tone:r[4]>0?"yes":"no",art:"red_carpet"}}
 // ---- Awards ----
 const AWARD_NAME={film:"Golden Lantern Awards",tv:"Prime Beacon Awards"};
 function awardCheck(s,tv,credit){
@@ -1024,11 +1025,11 @@ function awardResolve(p,attend){
  if(myWin&&attend){S.verdict=null;S.pending={kind:"award",step:2,cat:"Awards",title:"Acceptance Speech",tone:"yes",ctx:x,text:`You won! The room rises and the orchestra waits. Set the tone of your speech.`,rows:lines.map(l=>[l.split(": ")[0],l.split(": ")[1]]),choices:opts("Thank everyone","Dedicate it to someone you love","Make a political statement","Crack a joke")}}}
 function resolveAward(p,i){
  if(p.step===0){if(i===0){S.pending={kind:"carpet",step:0,mode:"awards",cat:"Awards",title:"Awards Red Carpet",tone:"yes",ctx:p.ctx,text:`The ${p.ctx.nm} red carpet is packed with stars. How do you arrive?`,choices:opts("Wave and smile","Bold fashion statement","Pose with the cast")}}else awardResolve(p,false);return}
- const [g,l,sm]=p.sl||[50,50,50],lenAdj=l>=80?-3:l<=15?-2:l>=30&&l<=70?2:0;
+ const before=fame(),[g,l,sm]=p.sl||[50,50,50],lenAdj=l>=80?-3:l<=15?-2:l>=30&&l<=70?2:0;
  let rp=Math.round((g-50)/20-Math.max(0,sm-50)/12)+lenAdj,b=3+Math.round(sm/25)+(g>=70?1:0)+(l>=80||l<=15?-1:0);
  const viral=sm>=70&&ch(.5);if(viral){rp-=3;b+=3}
  const gw=g>=70?"thanked everyone from your agent to the caterers":g<=30?"barely thanked anyone":"thanked the people who mattered",lw=l>=80?"rambled until the orchestra played you off":l<=15?"kept it to a single sentence":l>=30&&l<=70?"kept it a perfect length":l>70?"ran a little long":"kept it brief",sw=sm>=70?"swaggered and reminded the room you deserved it":sm<=25?"stayed modest":"sounded confident";
- buzz(Math.max(1,b));repAdd(rp);write(`You ${gw}, ${lw} and ${sw}.${viral?" Clips of your speech went viral, and not everyone loved it.":rp>=2?" The room loved it.":rp<=-2?" It landed badly.":""}`);
+ buzz(Math.max(1,b));repAdd(rp);publicFameChange(rp<0?-Math.min(10,2-rp):Math.min(6,rp+1),before);write(`You ${gw}, ${lw} and ${sw}.${viral?" Clips of your speech went viral, and not everyone loved it.":rp>=2?" The room loved it.":rp<=-2?" It landed badly.":""}`);
  S.verdict={kicker:"Awards",title:rp>=0?"Standing ovation":"Mixed reviews",tone:rp>=0?"yes":"no",art:"award_trophy",rows:[["Gratitude",g],["Length",l],["Smugness",sm]]}}
 // ---- Scandals ----
 const SCANDALS=[["A Tabloid Photo","A photographer caught you leaving a club at 3 a.m., the night before a shoot."],["Difficult on Set","A trade paper reports you showed up hours late and clashed with the director."],["Leaked Message","A private message you wrote about a co-star leaked online."],["Public Meltdown","A video of you shouting at a fan outside a restaurant went viral."],["Contract Dispute","Word is you walked off a set over a contract fight. Studios are whispering."]];
@@ -1036,15 +1037,15 @@ function scandalCheck(){
  const c=C(),a=c.actor;if(!a||c.prison||c.retired||!(a.credits.length||activeProduction()))return;
  if(!ch(.03+(a.professional<15?.04:0)+(fame()>=40?.02:0)))return;
  const sc=pick(SCANDALS),cost=px(25000);
- queueP({kind:"scandal",cat:"Scandal",title:sc[0],tone:"no",ctx:{cost},text:sc[1]+" Your agent and the studios are watching how you react.",meters:[["Industry standing",actRep(a)]],
+ queueP({kind:"scandal",cat:"Scandal",title:sc[0],tone:"no",ctx:{cost},text:sc[1]+" Your agent and the studios are watching how you react.",meters:[["Industry standing",actRep(a)],["Fame",fame()]],
   choices:opts("Apologize publicly","Deny everything","Lay low",["Hire a PR firm ("+money(cost)+")",c.money>=cost])})}
 function resolveScandal(p,i){
- const c=C(),a=c.actor;
+ const c=C(),a=c.actor,before=fame();let d=2;
  if(i===0){repAdd(-3);write("You apologized publicly. The story faded quickly.")}
- else if(i===1){if(ch(.5)){repAdd(-1);write("You denied it, and it blew over.")}else{repAdd(-14);actorFans(-20000);write("You denied it, then proof surfaced. The backlash was brutal.")}}
- else if(i===2){repAdd(-7);write("You laid low and let the story run. It hurt your name.")}
- else{c.money-=p.ctx.cost;repAdd(-1);write("The PR firm spun the story. Barely a ripple.")}
- S.verdict={kicker:"Scandal",title:"The dust settles",tone:"no",art:"paparazzi",rows:[["Industry standing",actRep(a)+" ("+repWord(actRep(a))+")"]]}}
+ else if(i===1){if(ch(.5)){d=1;repAdd(-1);write("You denied it, and it blew over.")}else{d=-16;repAdd(-14);actorFans(-20000);write("You denied it, then proof surfaced. The backlash was brutal.")}}
+ else if(i===2){d=-7;repAdd(-7);write("You laid low and let the story run. It hurt your name.")}
+ else{d=3;c.money-=p.ctx.cost;repAdd(-1);write("The PR firm spun the story. Barely a ripple.")}
+ publicFameChange(d,before);S.verdict={kicker:"Scandal",title:"The dust settles",tone:d>0?"yes":"no",art:"paparazzi",rows:[["Industry standing",actRep(a)+" ("+repWord(actRep(a))+")"]]}}
 // ---- Franchises: sequels, spin-offs, reboots ----
 function franchiseCheck(credit,s,tv){
  const c=C(),a=c.actor;a.fr=a.fr||[];const hit=tv?(credit.retention>=85&&credit.impact>=80):(credit.box>=credit.budget*3&&credit.pop>=80&&credit.critical>=60);

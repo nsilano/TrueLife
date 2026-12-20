@@ -1860,3 +1860,35 @@ extension CoreTests {
     }
 
 }
+
+extension CoreTests {
+    func testPublicFameAndMoodConsequences() throws {
+        let g = try makeGame()
+        func setup(_ renown: Int = 80) {
+            g.newLife(nil, nil, nil, country: "United States")
+            g.s.pending = nil; g.s.pq = nil; g.c.age = 35; g.c.money = 100_000
+            g.c.actor = ActorCareer(); g.c.actor?.renown = renown; g.c.actor?.rep = 60
+            g.c.st.mood = 50
+        }
+        func scandal(_ i: Int, _ seed: UInt32) {
+            var p = Pending(kind: "scandal", text: "Scandal", choices: g.opts(["Apologize", "Deny", "Lay low", "PR"]))
+            p.ctx = ["cost": "25000"]; g.s.pending = p; g.s.rng = Mulberry(seed: seed)
+            g.choose(i)
+        }
+        setup(); scandal(1, 4)
+        XCTAssertEqual(g.fame, 64); XCTAssertEqual(g.c.st.mood, 37); XCTAssertEqual(g.actRep(g.c.actor), 46)
+        setup(); scandal(0, 4)
+        XCTAssertEqual(g.fame, 82); XCTAssertEqual(g.c.st.mood, 51)
+        setup(100); scandal(1, 4)
+        XCTAssertEqual(g.fame, 84); XCTAssertEqual(g.c.st.mood, 37)
+        setup(); g.c.fameDev = 80; g.s.rng = Mulberry(seed: 4)
+        XCTAssertTrue(g.fameAction("crash|confirm").ok)
+        XCTAssertEqual(g.fame, 70); XCTAssertEqual(g.c.st.mood, 42)
+        setup()
+        let event = try XCTUnwrap(g.events.first { $0.id == "f_scam_brand" })
+        g.present(event); g.choose(2)
+        XCTAssertEqual(g.fame, 68); XCTAssertEqual(g.c.st.mood, 40)
+        setup(100); g.publicFameChange(-16); XCTAssertEqual(g.fame, 84)
+        g.publicFameChange(50); XCTAssertEqual(g.fame, 100)
+    }
+}

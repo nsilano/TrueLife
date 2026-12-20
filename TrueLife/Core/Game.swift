@@ -62,6 +62,7 @@ public final class Game {
 
     // Per-action presentation state (see act()).
     var kick: String? = nil
+    var actionDepth = 0
     /// Prompts queued by the yearly update (for example a promotion); the store shows the first one after aging.
     public var notices: [Modal] = []
     /// The last court verdict (title, tone), read once by the result popup.

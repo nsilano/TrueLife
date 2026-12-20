@@ -82,8 +82,11 @@ extension Game {
         if !c.alive { return NO("You're no longer with us.") }
         if s.pending != nil { return NO("Decide on the event first.") }
         let before = c, oldFame = fame
+        actionDepth += 1
         var r = fn()
+        actionDepth -= 1
         if r.ok {
+            if actionDepth == 0 { fameMood(oldFame) }
             write(r.m, diff(before, c)); s.peak = max(s.peak, c.money)
             let changes = statChanges(before, oldFame: oldFame)
             if r.modal == nil && !quiet {
