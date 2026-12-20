@@ -388,6 +388,8 @@ public struct Character: Codable, Equatable {
     public var skills: [String: Int] = ["music": 0, "art": 0, "coding": 0, "cooking": 0, "sports": 0, "writing": 0]
     public var prison: Prison? = nil
     public var fugitive = false
+    /// A stalker is still following a famous character.
+    public var stalk: Bool? = nil
     public var finance: Finance? = nil
     public var lic: [String: Bool] = [:]
     public var exp: [String: Double] = [:]
@@ -478,6 +480,10 @@ public struct Pending: Codable, Equatable {
     public var person: Person? = nil
     // moveout
     public var mo: MoveOut? = nil
+    // acting depth (premiere, awards, scandal, fan, legacy)
+    public var step: Int? = nil
+    public var mode: String? = nil
+    public var ctx: [String: String]? = nil
 }
 
 // MARK: - Market (shop stock, regenerated every year)

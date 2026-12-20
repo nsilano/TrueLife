@@ -8,7 +8,7 @@ extension Game {
         guard c.alive, s.pending == nil else { return }
         c.age += 1; c.yr = YearFlags(); s.log.append(LogYear(age: c.age))
         if c.age >= 16, var h = c.held, !h.isEmpty { c.held = nil; if c.car == nil { c.car = h.removeFirst() }; c.parked = (c.parked ?? []) + h; write("The cars your parent left you are finally yours to drive.") }
-        finishFilm(); finishSeries()
+        finishFilm(); finishSeries(); actorYear()
         if c.prison != nil { yPrison() } else { yFugitive() }
         yPeople(); yBirth()
         if c.prison == nil { ySchool(); yWork() }

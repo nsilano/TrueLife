@@ -156,7 +156,7 @@ function renderModal(){renderModal0();const m=$("mdl"),x=m&&m.querySelector(".pc
  const _a=act,label=act==="caleave"||act==="raceclose"?"Leave":"Never mind";x.remove();
  let o=m.querySelector(".opts");if(!o){o=document.createElement("div");o.className="opts";m.appendChild(o)}
  const b=document.createElement("button");b.className="opt nm";b.setAttribute("data-a",act);b.textContent=label;o.appendChild(b)}
-const JUST_ART={trial:"gavel",arrest:"police_badge",lawyer:"lawyer",plea:"plea",riot:"riot",nolicense:"pulled_over"};
+const JUST_ART={trial:"gavel",arrest:"police_badge",lawyer:"lawyer",plea:"plea",riot:"riot",nolicense:"pulled_over",carpet:"red_carpet",award:"award_trophy",scandal:"paparazzi",fan:"fame_star",legacy:"award_trophy"};
 function renderModal0(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null,b=!m&&!p?ui.buy:null,pr=!m&&!p&&!b?ui.pro:null,ex=!m&&!p&&!b&&!pr?ui.exam:null,up=!m&&!p&&!b&&!pr&&!ex?ui.upg:null,ca=!m&&!p&&!b&&!pr&&!ex&&!up?ui.casino:null,ln=!m&&!p&&!b&&!pr&&!ex&&!up&&!ca?ui.loan:null,rc=!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln?ui.race:null;
  if(ui.riot&&!m&&!p){if(!$("rboard")){$("mdl").className="mdl ev riot";$("mdl").innerHTML=riotHtml(ui.riot)}el.hidden=false;return}
  if(ui.cf&&!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln&&!rc){const f=ui.cf;$("mdl").className="mdl ev ask buy crimef";
@@ -701,7 +701,7 @@ const H={
  surprise:()=>{const p=S.pending;if(!p)return;const ok=p.choices.filter(x=>x.ok);if(ok.length)H.choose(String(ok[Math.floor(Math.random()*ok.length)].i))},
  choose:x=>{if(S.pending&&S.pending.kind==="grad"){const to=(S.pending.id==="gradc"?["education","jobs",null]:["education","jobs","military",null])[+x];choose(+x);ui.modal=null;save();renderMain();if(to)push(to);return}
   const dr=S.pending&&S.pending.kind==="drive"&&+x===0;if(dr){S.pending=null;ui.modal=null;save();out(runAct("license"));return}const b=clone(C()),f=fame(),n=logCount();choose(+x);const changes=statChanges(b,C(),f);setStatDelta(changes);const t=newLogText(n);
-  if(t&&C().alive){const m=outcomeModal({m:t},b,"Age "+C().age,changes);if(m.title==="Age "+C().age)m.title="Moving on";if(S.verdict){m.kicker=S.verdict.kicker||"Justice";m.title=S.verdict.title;m.tone=S.verdict.tone;if(S.verdict.rows)m.rows=S.verdict.rows;m.art=S.verdict.art}if(S.verdict||!S.pending||!["lawyer","plea"].includes(S.pending.kind))ui.modal=m}S.verdict=null;
+  if(t&&C().alive){const m=outcomeModal({m:t},b,"Age "+C().age,changes);if(m.title==="Age "+C().age)m.title="Moving on";if(S.verdict){m.kicker=S.verdict.kicker||"Justice";m.title=S.verdict.title;m.tone=S.verdict.tone;if(S.verdict.rows)m.rows=S.verdict.rows;m.art=S.verdict.art}if(S.verdict||!S.pending||!["lawyer","plea","carpet","award"].includes(S.pending.kind))ui.modal=m}S.verdict=null;
   save();renderMain()},
  tab:x=>{const c=C();if(c.prison&&c.alive&&JAIL_TABS.includes(x)){ui.modal={kicker:"Inmate",title:"You're in prison",tone:"no",art:"handcuffs",
   body:`Your ${TAB_NAMES[x].toLowerCase()} will have to wait until you're out. ${c.prison.left>=60?"You're serving life.":`${c.prison.left} year${c.prison.left===1?"":"s"} left.`} Everything you can do inside is under Prison.`};renderMain();return}

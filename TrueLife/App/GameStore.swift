@@ -191,6 +191,8 @@ final class GameStore {
         if wasDrive && i == 0 { modal = nil; run { game.runActivity("license") }; return }
         // Moving straight on to the lawyer or plea prompt: no popup in between.
         if wasJustice && game.verdict == nil && ["lawyer", "plea"].contains(game.s.pending?.kind ?? "") { modal = nil; changed(); return }
+        // Premiere and awards steps run back to back; only the final result gets a popup.
+        if game.verdict == nil && ["carpet", "award"].contains(game.s.pending?.kind ?? "") { modal = nil; changed(); return }
         // Show what happened as a result popup.
         if let y = game.s.log.last, game.s.log.count == beforeAge, y.e.count > before {
             let e = y.e[before...]

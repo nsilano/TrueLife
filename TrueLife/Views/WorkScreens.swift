@@ -322,7 +322,7 @@ struct CastingScreen: View {
     var body: some View {
         let _ = store.rev
         let g = store.game, a = store.c.actor ?? ActorCareer()
-        let title = ["cast":"Cast & Crew","production":"Actor","special":"Special Careers","actor":"Actor","audition":"Audition","film":"Movie Roles","tv":"Television Roles","credits":"Filmography"]
+        let title = ["cast":"Cast & Crew","production":"Actor","special":"Special Careers","actor":"Actor","audition":"Audition","film":"Movie Roles","tv":"Television Roles","credits":"Filmography","otherwork":"Other Work","honors":"Honors","genres":"Genre Reputation"]
         Page(title: page.hasPrefix("credit|") ? "Credit details" : title[page] ?? "Actor") {
             switch page {
             case "special":
@@ -340,17 +340,26 @@ struct CastingScreen: View {
                     NavigationLink(value: Route.casting("cast")) { Row(icon:"people",art:"cast_member",title:"Cast & Crew",sub:"Relationships",bar:g.actorCastBond(members),nav:true) }.buttonStyle(.plain)
                     Row(icon:"book",art:"develop_character",title:"Develop Character",sub:"Explore your character’s motivations",off:g.yrCount("developTV") > 0) { choose("developPrompt") }
                     link("credits","film","Filmography","Review your performances", art: "film_reel")
+                    link("otherwork","mask","Other Work","Voice, cameos, reality TV, stage", art: "microphone")
+                    link("honors","star","Honors","Awards and legacy", art: "award_trophy")
                     Row(icon:"mask",art:"run_lines",title:"Practice",sub:"Run lines · \(3 - g.yrCount("lines")) sessions left",off:g.yrCount("lines") >= 3) { choose("practicePrompt") }
                     Row(icon:"star",art:"publicity_stunt",title:"Publicity Stunt",sub:"Attract attention to the production",off:g.yrCount("promoTV") > 0) { choose("press") }
                     Row(icon:"exit",art:"quit_production",title:"Quit",sub:"Leave the production") { choose("quit") }
                 } else {
                     Note(g.actorRank + " · \(a.credits.count) completed credits · " + Fmt.money(a.credits.reduce(0) { $0 + $1.net }) + " career earnings")
                     StatBarRow(label:"Recognition",value:a.renown)
+                    StatBarRow(label:"Industry standing",value:g.actRep(a))
+                    Note("Reputation: " + g.repWord(g.actRep(a)) + (g.typecast(a).map { " · Typecast: " + (Game.genreTag[$0] ?? $0) + " (" + $0 + ")" } ?? "") + ((a.residLast ?? 0) > 0 ? " · Residuals last year " + Fmt.money(a.residLast ?? 0) : ""))
                     let agent = g.T("CASTING")["agent"][a.agent ?? -1]
                     let closed = g.nextExtra() == nil
                     Row(icon: "id", art: "talent_agent", title: "Agent", sub: agent.isNull ? "Find a talent agent" : "\(agent[0].string) · \(agent[2].int)% commission") { choose("agent") }
                     link("audition","chat","Audition",g.yrCount("screenRole") > 0 ? "Booked for this year" : "\(max(0, g.actorAuditionLimit - g.yrCount("reads"))) auditions left this year", art: "audition")
+                    Row(icon: "id", art: "contract", title: "Stage & Screen Guild", sub: a.guild == true ? "Member · better pay and residuals" : "Join the actors' union") { choose("guild") }
+                    link("otherwork","mask","Other Work","Voice, cameos, reality TV, stage", art: "microphone")
+                    if g.actRep(a) < 60 { Row(icon: "star", art: "paparazzi", title: "Repair Your Image", sub: "Industry standing \(g.actRep(a)) · " + g.repWord(g.actRep(a))) { choose("prRep") } }
                     Row(icon:"mask",art:"clapperboard",title:"Extra",sub:closed ? "No more calls this year" : "Find paid background work",off:closed) { choose("extra") }
+                    link("genres","film","Genre Reputation", g.typecast(a).map { "Known for " + $0 } ?? "Build a reputation in a genre", art: "movie_drama")
+                    link("honors","star","Honors","\((a.awards ?? []).filter { $0.won }.count) wins · \((a.legacy ?? []).filter { $0.done }.count) legacy honors", art: "award_trophy")
                     if a.skill > 0 { link("credits","film","Filmography","\(a.credits.count) credits · Acting skill \(a.skill)/100", art: "film_reel") }
                 }
             case "cast":
@@ -365,6 +374,23 @@ struct CastingScreen: View {
                 link("film","film","Movie Roles","Browse film auditions", art: "clapperboard")
                 link("tv","tv","Television Roles","Browse series auditions", art: "tv_season")
                 Row(icon:"mask",art:"clapperboard",title:"Extra",sub:"Apply for paid background work",off:g.nextExtra() == nil) { choose("extra") }
+            case "otherwork":
+                let f = g.fame
+                Row(icon:"mask",art:"microphone",title:"Voice Acting",sub:"Animation, games and audiobooks · \(3 - g.yrCount("voice")) sessions left",off:g.yrCount("voice") >= 3) { choose("voice") }
+                Row(icon:"mask",art:"film_premiere",title:"Cameo",sub:f >= 25 ? (g.yrCount("cameo") > 0 ? "Done this year" : "A one-day appearance as yourself") : "Needs fame 25",off:f < 25 || g.yrCount("cameo") > 0) { choose("cameo") }
+                Row(icon:"mask",art:"talk_show",title:"Reality TV",sub:store.c.age < 18 ? "Adults only" : g.yrCount("reality") > 0 ? "Filmed this year" : "Paid exposure, risky edit",off:store.c.age < 18 || g.yrCount("reality") > 0) { choose("reality") }
+                Row(icon:"mask",art:"casting_board",title:"Theatre",sub:a.skill < 25 ? "Needs acting skill 25" : g.yrCount("stage") > 0 ? "Run finished this year" : "Sharpen your craft on stage",off:a.skill < 25 || g.yrCount("stage") > 0) { choose("stage") }
+            case "honors":
+                let aw = a.awards ?? [], lg = (a.legacy ?? []).filter { $0.done }
+                Note("Awards won: \(aw.filter { $0.won }.count) · Nominations: \(aw.count) · Industry standing: \(g.actRep(a)) (\(g.repWord(g.actRep(a))))")
+                if !lg.isEmpty { SectionTitle("Legacy"); ForEach(lg.indices, id: \.self) { i in Row(icon:"star",art:lg[i].k == "star" ? "fame_star" : "award_trophy",title:lg[i].t,sub:"Age \(lg[i].age)") } }
+                if aw.isEmpty { Note("No awards yet. Strong critical and audience scores can earn nominations.") }
+                else { SectionTitle("Awards"); ForEach(Array(aw.reversed().enumerated()), id: \.offset) { _, w in Row(icon:"star",art:w.won ? "medal_gold" : "ribbon",title:(w.won ? "Won: " : "Nominated: ") + w.cat,sub:w.title + " · " + w.nm + " · age \(w.age)") } }
+            case "genres":
+                let counts = g.genreCounts(a).sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }, tc = g.typecast(a)
+                Note(tc.map { "Typecast: " + (Game.genreTag[$0] ?? $0) + " (" + $0 + "). Casting directors favor it (+12) and doubt you elsewhere (-10)." } ?? "Not typecast. Three of your last six credits in one genre typecasts you.")
+                if counts.isEmpty { Note("No speaking credits yet.") }
+                else { SectionTitle("Credits by genre"); ForEach(counts, id: \.key) { k, v in Row(icon:"film",art:Game.genreArt[k],title:k,sub:"\(v) credit\(v > 1 ? "s" : "")" + (k == tc ? " · your type" : ""),bar:min(100, v * 20)) } }
             case "credits":
                 if a.credits.isEmpty { Note("No completed credits yet.") }
                 ForEach(a.credits.indices, id: \.self) { i in
@@ -416,6 +442,7 @@ struct ActorCreditContent: View {
         if let v = x.critical { StatBarRow(label:"Critical reception",value:v,art:"critic_review") }
         if let v = x.audienceScore { StatBarRow(label:"Audience score",value:v,art:"audience_score") }
         if let v = x.impact { StatBarRow(label:"Audience impact",value:v) }
+        if let n = x.noms { SectionTitle("Awards", art: "award_trophy"); PopupRows(rows:[["Nominations",String(n)],["Wins",String(x.wins ?? 0)]]) }
         if let v = x.averageViewers {
             SectionTitle("Viewership", art: "viewership")
             PopupRows(rows:[item("Average per episode",Fmt.grp(v)),item("Total episode views",x.episodes.map { Fmt.grp(v * $0) })].compactMap { $0 })

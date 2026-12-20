@@ -1,0 +1,464 @@
+import Foundation
+
+/// Acting career depth: reputation, typecasting, premieres, awards, scandals, franchises, residuals,
+/// guild, other work (voice, cameo, reality, stage), fan mail and stalkers, legacy honors.
+/// Mirrors the "Acting career depth" block at the end of web/src/work.js.
+extension Game {
+    static let genreTag: [String: String] = ["Horror":"Horror icon","Comedy":"Comedy favorite","Drama":"Dramatic actor","Sci-fi":"Sci-fi veteran","Romance":"Romantic lead","Action":"Action hero","Thriller":"Thriller regular","Mystery":"Mystery regular","Western":"Western regular","Fantasy":"Fantasy veteran","Adventure":"Adventure regular","Medical":"Medical-drama regular","Crime":"Crime-drama regular","Family":"Family favorite"]
+    static let mainRoles: [String] = ["Lead","Supporting","Regular","Recurring"]
+    static let skipGenre: [String] = ["Extra","Reality"]
+
+    func actRep(_ a: ActorCareer?) -> Int { a?.rep ?? 60 }
+    func repWord(_ v: Int) -> String { v >= 85 ? "Respected" : v >= 65 ? "Solid" : v >= 45 ? "Shaky" : v >= 20 ? "Damaged" : "Blackballed" }
+    var blackballed: Bool { actRep(c.actor) < 20 }
+    func repAdd(_ n: Int) {
+        guard var a = c.actor else { return }
+        let was = actRep(a) < 20
+        a.rep = clamp(actRep(a) + n); c.actor = a
+        if !was && a.rep! < 20 { write("Your reputation is in ruins. Studios have stopped returning your calls.") }
+    }
+    func genreCounts(_ a: ActorCareer?) -> [String: Int] {
+        var g: [String: Int] = [:]
+        for x in a?.credits ?? [] { if let k = x.genre, !Game.skipGenre.contains(x.role) { g[k, default: 0] += 1 } }
+        return g
+    }
+    func typecast(_ a: ActorCareer?) -> String? {
+        let rec: [ActorCareer.Credit] = Array((a?.credits ?? []).filter { $0.genre != nil && !Game.skipGenre.contains($0.role) }.prefix(6))
+        if rec.count < 3 { return nil }
+        var g: [String: Int] = [:]
+        for x in rec { g[x.genre!, default: 0] += 1 }
+        guard let top = g.sorted(by: { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }).first else { return nil }
+        return top.value >= 3 && top.value * 2 >= rec.count ? top.key : nil
+    }
+    func queueP(_ pd: Pending) { if s.pending != nil { s.pq = (s.pq ?? []) + [pd] } else { s.pending = pd } }
+    func opts(_ t: [(String, Bool)]) -> [PChoice] { t.enumerated().map { PChoice(id: $0.offset, text: $0.element.0, ok: $0.element.1) } }
+    func opts(_ t: [String]) -> [PChoice] { opts(t.map { ($0, true) }) }
+    func buzz(_ n: Int) {
+        if var a = c.actor { a.renown = min(100, a.renown + max(0, jsRound(Double(n) / 2))); c.actor = a }
+        actorFans(max(0, n) * n * 60)
+    }
+    func cleanPart(_ p: String) -> String { p.hasPrefix("an ") ? String(p.dropFirst(3)) : p.hasPrefix("a ") ? String(p.dropFirst(2)) : p }
+    func capFirst(_ t: String) -> String { t.isEmpty ? t : t.prefix(1).uppercased() + t.dropFirst() }
+    func uid6() -> String { String((0..<6).map { _ in "abcdefghijklmnopqrstuvwxyz0123456789".randomElement() ?? "a" }) }
+
+    // MARK: Premiere and red carpet
+    func premierePrompt(title: String, part: String, role: String, tv: Bool, season: Int, cast: [ActorCareer.Member]) {
+        if yrCount("premiere") > 0 || c.prison != nil || c.retired { return }
+        if !(Game.mainRoles.contains(role) || fame >= 40) { return }
+        if tv && !(season == 1 || role == "Lead") { return }
+        yrBump("premiere")
+        var p = Pending(kind: "carpet", title: tv ? "Series Premiere" : "Film Premiere", cat: "Premiere",
+            text: "\(title) premieres tonight. Flashbulbs pop along the red carpet and fans scream your name. How do you arrive?",
+            choices: opts(["Wave and smile", "Bold fashion statement", "Pose with the cast", "Skip the carpet"]))
+        p.tone = "yes"; p.step = 0; p.mode = "premiere"
+        p.rows = [[tv ? "Series" : "Film", title], ["Your role", capFirst(cleanPart(part)) + " (" + role + ")"]]
+        p.ctx = ["t": title]
+        queueP(p)
+    }
+    func resolveCarpet(_ p: Pending, _ i: Int) {
+        let step = p.step ?? 0, mode = p.mode ?? "premiere"
+        if step == 0 {
+            var m = ""
+            if i == 3 { repAdd(-1); write("You skipped the carpet. Reporters noticed the empty spot."); return }
+            else if i == 0 { buzz(3); repAdd(1); m = "You waved and smiled. The crowd loved it." }
+            else if i == 1 {
+                if ch(0.6) { buzz(7); m = "Your outfit stole the night. Fashion blogs can't stop talking about it." }
+                else { buzz(2); repAdd(-2); m = "The outfit was a miss. A few critics mocked it." }
+            } else {
+                buzz(4)
+                let members = c.actor?.show?.cast ?? c.actor?.film?.cast ?? []
+                for mm in members { if let id = mm.id, let ix = c.people.firstIndex(where: { $0.id == id }) { c.people[ix].close = clamp(c.people[ix].close + 3) } }
+                m = "You posed with the cast and laughed with them. Everyone looked close."
+            }
+            write(m)
+            if mode == "awards" { awardResolve(p, attend: true); return }
+            var q = Pending(kind: "carpet", title: "Red Carpet Interview", cat: p.cat,
+                text: "A reporter holds out a microphone: \"\(pickS(["What drew you to this role?", "How did you prepare for the part?", "Fans say this is your best work. Do you agree?", "There are rumors about trouble on set. Anything to say?"]))\" What do you say?",
+                choices: opts(["Answer humbly", "Crack a joke", "Hype the project", "Stir up some gossip"]))
+            q.tone = "yes"; q.step = 1; q.mode = mode; q.ctx = p.ctx
+            s.pending = q
+            return
+        }
+        var line = "", b = 0, r = 0, pop = false
+        if i == 0 { line = "You answered humbly and sincerely. People called you refreshing."; b = 1; r = 2 }
+        else if i == 1 { line = "You cracked a joke and the whole line laughed."; b = ch(0.7) ? 4 : 1; r = ch(0.7) ? 1 : -2 }
+        else if i == 2 { line = "You hyped the project. The studio was thrilled."; b = 3; r = 1; pop = true }
+        else { line = "You stirred up gossip. Headlines exploded."; b = ch(0.5) ? 8 : 3; r = -4 }
+        buzz(b); repAdd(r)
+        if pop, var a = c.actor {
+            if var sh = a.show { sh.pop = clamp(sh.pop + 4); a.show = sh } else if var f = a.film { f.pop = clamp((f.pop ?? f.score) + 4); a.film = f }
+            c.actor = a
+        }
+        write(line + " Your recognition and following grew.")
+        setVerdict("A night to remember", "yes", nil, kicker: "Premiere", art: "red_carpet")
+    }
+
+    // MARK: Awards
+    func awardCheck(title: String, role: String, perf: Int, cast: [ActorCareer.Member], tv: Bool, credit: ActorCareer.Credit) {
+        let crit: Int = credit.critical ?? 0, aud: Int = credit.audienceScore ?? 0
+        if crit < 75 || aud < 65 || c.prison != nil || c.retired { return }
+        var noms: [String] = []   // "cat|kind|who|odds"
+        func o(_ v: Double, _ lo: Double, _ hi: Double) -> Int { Int(max(lo, min(hi, v))) }
+        noms.append("\(tv ? "Best Series" : "Best Picture")|show||\(o(24 + Double(crit - 75) * 1.4 + Double(aud - 65) * 0.6, 12, 62))")
+        let rep0: Int = actRep(c.actor)
+        if Game.mainRoles.contains(role) && perf >= 68 && crit >= 72 {
+            let lead: Bool = role == "Lead" || role == "Regular"
+            let cat: String = (lead ? "Best Lead Performance" : "Best Supporting Performance") + (tv ? " in a Series" : "")
+            noms.append("\(cat)|mine||\(o(22 + Double(perf - 68) * 1.3 + Double(crit - 72) + Double(rep0) / 12, 8, 65))")
+        }
+        let co: [ActorCareer.Member] = Array(cast.filter { Game.mainRoles.contains($0.role) && !$0.name.isEmpty && $0.role != role }.prefix(2))
+        for m in co {
+            let lead: Bool = m.role == "Lead" || m.role == "Regular"
+            noms.append("\((lead ? "Best Lead Performance" : "Best Supporting Performance") + (tv ? " in a Series" : ""))|co|\(m.name)|\(ch(0.5) ? 30 : 22)")
+        }
+        let nm: String = tv ? "Prime Beacon Awards" : "Golden Lantern Awards"
+        var p = Pending(kind: "award", title: "Nominated!", cat: "Awards",
+            text: "\(title) earned \(noms.count) nomination\(noms.count > 1 ? "s" : "") at the \(nm). Will you attend the ceremony?",
+            choices: opts(["Attend the ceremony", "Watch from home"]))
+        p.tone = "yes"; p.step = 0
+        p.rows = noms.map { n -> [String] in
+            let f = n.components(separatedBy: "|")
+            return [f[0], f[1] == "show" ? title : f[1] == "mine" ? "You" : f[2]]
+        }
+        p.ctx = ["t": title, "nm": nm, "noms": noms.joined(separator: ";"), "tv": tv ? "1" : "0"]
+        queueP(p)
+    }
+    func awardResolve(_ p: Pending, attend: Bool) {
+        guard var a = c.actor, let x = p.ctx else { return }
+        var aw: [ActorCareer.Award] = a.awards ?? []
+        var wins = 0, myWin = false
+        var lines: [[String]] = []
+        let t = x["t"] ?? "", nm = x["nm"] ?? ""
+        let noms: [String] = (x["noms"] ?? "").components(separatedBy: ";")
+        for n in noms {
+            let f = n.components(separatedBy: "|")
+            if f.count < 4 { continue }
+            let odds: Int = (Int(f[3]) ?? 20) + (attend && f[1] == "mine" ? 8 : 0)
+            let win: Bool = ch(Double(odds) / 100)
+            if win { wins += 1 }
+            if f[1] == "mine" {
+                aw.append(.init(title: t, cat: f[0], nm: nm, age: c.age, won: win, mine: true))
+                c.actor = a; repAdd(win ? 6 : 2); a = c.actor ?? a
+                a.renown = min(100, a.renown + (win ? 5 : 2))
+                if win { myWin = true; c.actor = a; buzz(8); a = c.actor ?? a }
+            } else if f[1] == "show" {
+                aw.append(.init(title: t, cat: f[0], nm: nm, age: c.age, won: win, mine: false))
+                if win { c.actor = a; repAdd(2); buzz(4); a = c.actor ?? a }
+            }
+            lines.append([(win ? "WON" : "Lost") + ": " + f[0], f[1] == "show" ? t : f[1] == "mine" ? "you" : f[2]])
+        }
+        a.awards = aw
+        if let ix = a.credits.firstIndex(where: { $0.title == t && $0.age == c.age }) { a.credits[ix].noms = noms.count; a.credits[ix].wins = wins }
+        c.actor = a
+        write("The \(nm): \(noms.count) nomination\(noms.count > 1 ? "s" : ""), \(wins) win\(wins == 1 ? "" : "s"). " + lines.map { $0[0] + " (" + $0[1] + ")" }.joined(separator: ". ") + ".")
+        let rows: [[String]] = lines.map { l -> [String] in [l[0].components(separatedBy: ": ")[1], l[1]] }
+        setVerdict(wins > 0 ? "And the winner is..." : "Not this time", wins > 0 ? "yes" : "no", rows, kicker: "Awards", art: "award_trophy")
+        if myWin && attend {
+            verdict = nil; verdictRows = nil; verdictArt = nil; verdictKicker = nil
+            var q = Pending(kind: "award", title: "Acceptance Speech", cat: "Awards", text: "You won! The room rises and the orchestra waits. What do you say on stage?",
+                choices: opts(["Thank everyone", "Dedicate it to someone you love", "Make a political statement", "Crack a joke"]))
+            q.tone = "yes"; q.step = 2; q.ctx = x; q.rows = rows
+            s.pending = q
+        }
+    }
+    func resolveAward(_ p: Pending, _ i: Int) {
+        if (p.step ?? 0) == 0 {
+            if i == 0 {
+                var q = Pending(kind: "carpet", title: "Awards Red Carpet", cat: "Awards", text: "The \(p.ctx?["nm"] ?? "awards") red carpet is packed with stars. How do you arrive?",
+                    choices: opts(["Wave and smile", "Bold fashion statement", "Pose with the cast"]))
+                q.tone = "yes"; q.step = 0; q.mode = "awards"; q.ctx = p.ctx
+                s.pending = q
+            } else { awardResolve(p, attend: false) }
+            return
+        }
+        var line = "", b = 0, r = 0
+        if i == 0 { line = "Your gracious thank-you speech won the room."; b = 3; r = 3 }
+        else if i == 1 { line = "You dedicated it to someone you love. Cameras caught tears everywhere."; b = 5; r = 2 }
+        else if i == 2 { line = "Your political statement split the internet."; b = ch(0.5) ? 8 : 3; r = ch(0.5) ? 3 : -5 }
+        else { line = "Your joke brought the house down."; b = ch(0.7) ? 6 : 2; r = ch(0.7) ? 2 : -2 }
+        buzz(b); repAdd(r); write(line)
+        setVerdict("Standing ovation", "yes", nil, kicker: "Awards", art: "award_trophy")
+    }
+
+    // MARK: Scandals
+    static let scandals: [[String]] = [["A Tabloid Photo","A photographer caught you leaving a club at 3 a.m., the night before a shoot."],["Difficult on Set","A trade paper reports you showed up hours late and clashed with the director."],["Leaked Message","A private message you wrote about a co-star leaked online."],["Public Meltdown","A video of you shouting at a fan outside a restaurant went viral."],["Contract Dispute","Word is you walked off a set over a contract fight. Studios are whispering."]]
+    func scandalCheck() {
+        guard let a = c.actor, c.prison == nil, !c.retired, !a.credits.isEmpty || a.show != nil || a.film != nil else { return }
+        var odds = 0.03
+        if (a.professional ?? 0) < 15 { odds += 0.04 }
+        if fame >= 40 { odds += 0.02 }
+        if !ch(odds) { return }
+        let sc: [String] = Game.scandals[ri(0, Game.scandals.count - 1)], cost = Pr.px(25000)
+        var p = Pending(kind: "scandal", title: sc[0], cat: "Scandal", text: sc[1] + " Your agent and the studios are watching how you react.",
+            choices: opts([("Apologize publicly", true), ("Deny everything", true), ("Lay low", true), ("Hire a PR firm (\(Fmt.money(cost)))", c.money >= cost)]))
+        p.tone = "no"; p.ctx = ["cost": String(cost)]; p.meters = [PMeter(label: "Industry standing", value: actRep(a))]
+        queueP(p)
+    }
+    func resolveScandal(_ p: Pending, _ i: Int) {
+        if i == 0 { repAdd(-3); write("You apologized publicly. The story faded quickly.") }
+        else if i == 1 {
+            if ch(0.5) { repAdd(-1); write("You denied it, and it blew over.") }
+            else { repAdd(-14); actorFans(-20000); write("You denied it, then proof surfaced. The backlash was brutal.") }
+        } else if i == 2 { repAdd(-7); write("You laid low and let the story run. It hurt your name.") }
+        else { c.money -= Int(p.ctx?["cost"] ?? "0") ?? 0; repAdd(-1); write("The PR firm spun the story. Barely a ripple.") }
+        let r = actRep(c.actor)
+        setVerdict("The dust settles", "no", [["Industry standing", "\(r) (\(repWord(r)))"]], kicker: "Scandal", art: "paparazzi")
+    }
+
+    // MARK: Franchises: sequels, spin-offs, reboots
+    func franchiseCheck(_ credit: inout ActorCareer.Credit, title: String, role: String, part: String, genre: String, studio: String, rate: Int, budget: Int, cast: [ActorCareer.Member], lin: ActorCareer.Lin?, tv: Bool) {
+        guard var a = c.actor else { return }
+        var fr: [ActorCareer.Franchise] = a.fr ?? []
+        let hit: Bool = tv ? ((credit.retention ?? 0) >= 85 && (credit.impact ?? 0) >= 80) : ((credit.box ?? 0) >= (credit.budget ?? 0) * 3 && (credit.pop ?? 0) >= 80 && (credit.critical ?? 0) >= 60)
+        if !hit { return }
+        credit.hit = true
+        let root: String = lin?.root ?? title, n: Int = (lin?.n ?? 1) + 1, ln: String = lin?.ln ?? uid6()
+        credit.lin = .init(root: root, n: n - 1, ln: ln)
+        let members: [ActorCareer.Member] = cast.filter { m in m.id != nil && (person(m.id!)?.alive ?? false) }
+        let bud: Int = Int(Double(budget > 0 ? budget : ri(40, 120) * 1_000_000) * 1.5)
+        func make(_ kind: String, _ ttl: String, _ rl: String, _ rt: Int, _ nn: Int) -> ActorCareer.Franchise {
+            .init(id: uid6(), kind: kind, title: ttl, genre: genre, studio: studio, part: part, role: rl, root: root, ln: ln, tv: tv, n: nn, score: 85, script: 60 + ri(0, 30), exp: c.age + 3, rate: rt, budget: bud, eps: tv ? [8, 10, 12][ri(0, 2)] : 1, cast: members)
+        }
+        let baseRate: Int = jsRound(Double(rate) * 1.35)
+        if (tv ? ch(0.5) : ch(0.7)) && n <= 5 { fr.append(make("sequel", tv ? root + " (New Chapter)" : root + " \(n)", role, baseRate, n)) }
+        if role == "Supporting" || role == "Recurring", ch(0.3) { fr.append(make("spinoff", root + ": " + capFirst(cleanPart(part)), tv ? "Regular" : "Lead", jsRound(Double(rate) * 1.8), 1)) }
+        let fresh = fr.filter { $0.ln == ln && $0.exp == c.age + 3 }
+        a.fr = fr; c.actor = a
+        if !fresh.isEmpty { write("Studio buzz: " + fresh.map { $0.title }.joined(separator: " and ") + (fresh.count > 1 ? " are" : " is") + " in development, and they want you back.") }
+    }
+    func rebootCheck() {
+        guard var a = c.actor else { return }
+        for ix in a.credits.indices {
+            let x = a.credits[ix]
+            if x.hit == true && x.reb != true && x.season == nil && c.age - x.age >= 12 && Game.mainRoles.contains(x.role) && ch(0.1) {
+                a.credits[ix].reb = true
+                let root: String = x.lin?.root ?? x.title
+                let rt: Int = jsRound(Double(x.rate ?? (x.net > 0 ? x.net : 50000)) * 2)
+                var fr: [ActorCareer.Franchise] = a.fr ?? []
+                fr.append(.init(id: uid6(), kind: "reboot", title: root + " (Reboot)", genre: x.genre ?? "Drama", studio: x.studio ?? "Kite & Key", part: x.part ?? "a returning veteran", role: "Supporting", root: root, ln: x.lin?.ln ?? uid6(), tv: false, n: 1, score: 88, script: 70 + ri(0, 20), exp: c.age + 3, rate: rt, budget: ri(60, 160) * 1_000_000, eps: 1, cast: []))
+                a.fr = fr; c.actor = a
+                write("A studio is rebooting \(root) and wants you back as a veteran.")
+                return
+            }
+        }
+    }
+    func franchiseRows(_ kind: String) -> [CastingCall] {
+        guard let a = c.actor, let fr = a.fr, !blackballed, kind != "extra" else { return [] }
+        let tv = kind == "tv"
+        return fr.filter { $0.tv == tv && c.age <= $0.exp }.map { f -> CastingCall in
+            let tier: Int = (f.role == "Lead" || f.role == "Regular") ? 3 : 2
+            return CastingCall(key: "\(kind)\(c.age)-fr\(f.id)", title: f.title, genre: f.genre, job: f.part, role: f.role, rating: tv ? "TV-14" : "PG-13",
+                director: pickS(T("CASTING")["directors"].array.map { $0.string }), studio: f.studio, part: capFirst(cleanPart(f.part)), season: 1, script: f.script,
+                tier: tier, score: f.score, episodes: f.eps, rate: f.rate, budget: f.budget, fr: f.id)
+        }
+    }
+    func seedActorCast(_ fr: ActorCareer.Franchise) -> [ActorCareer.Member] {
+        let old: [ActorCareer.Member] = fr.cast.filter { m in m.id != nil && (person(m.id!)?.alive ?? false) }
+        return old + [ActorCareer.Member(name: "", role: "Supporting", bond: ri(30, 55)), ActorCareer.Member(name: "", role: "Extra", bond: ri(30, 55))]
+    }
+
+    // MARK: Yearly tick: residuals, dues, pension, reputation drift, scandals, reboots, honors
+    func actorYear() {
+        if var a = c.actor {
+            var r: Double = 0
+            for x in a.credits {
+                let d = c.age - x.age
+                if d >= 1 && d <= 12 && x.net > 0 && !Game.skipGenre.contains(x.role) {
+                    r += Double(x.net) * 0.05 * pow(0.82, Double(d - 1)) * (0.6 + Double(x.audienceScore ?? 50) / 100)
+                }
+            }
+            let resid: Int = jsRound(r * (a.guild == true ? 1.5 : 1.0))
+            a.residLast = resid
+            if resid >= 100 { c.money += resid; write("Residuals from your past work paid \(Fmt.money(resid)) this year.") }
+            if a.guild == true {
+                let due = Pr.px(400)
+                if c.money >= due { c.money -= due } else { a.guild = false; write("You couldn't pay your guild dues, so your membership lapsed.") }
+                if c.age >= 60 && speakingCredits(a) >= 10 { let pn = Pr.px(15000); c.money += pn; write("Your guild pension paid \(Fmt.money(pn)).") }
+            }
+            if actRep(a) < 60 { a.rep = clamp(actRep(a) + 2) }
+            c.actor = a
+            if !c.retired { scandalCheck() }
+            rebootCheck()
+            if var b = c.actor, let fr = b.fr { b.fr = fr.filter { c.age <= $0.exp }; c.actor = b }
+            legacyCheck()
+        }
+        fanCheck()
+    }
+
+    // MARK: Fan mail and stalkers
+    func fanCheck() {
+        let f = fame
+        if c.prison != nil || f < 35 || s.pending?.kind == "fan" { return }
+        let stalk: Bool = c.stalk == true
+        if stalk ? ch(0.35) : (f >= 55 && ch(0.06)) {
+            let cost = Pr.px(15000)
+            var p = Pending(kind: "fan", title: stalk ? "Still Watching You" : "Someone Is Following You", cat: "Fame",
+                text: stalk ? "The person who has been following you is back. Notes keep showing up at your door." : "A fan has been following you home, sending notes and turning up wherever you go. It's getting scary.",
+                choices: opts([("Call the police", true), ("Hire security (\(Fmt.money(cost)))", c.money >= cost), ("Confront them", true), ("Ignore it", true)]))
+            p.tone = "no"; p.mode = "stalker"; p.ctx = ["cost": String(cost)]
+            queueP(p); return
+        }
+        if ch(0.3) {
+            let cost = Pr.px(500)
+            var p = Pending(kind: "fan", title: "Fan Mail", cat: "Fame", text: "A huge box of fan mail arrives. People write about how much your work means to them.",
+                choices: opts([("Reply personally", true), ("Send signed photos (\(Fmt.money(cost)))", c.money >= cost), ("Ignore it", true)]))
+            p.tone = "yes"; p.mode = "mail"; p.ctx = ["cost": String(cost)]
+            queueP(p)
+        }
+    }
+    func resolveFan(_ p: Pending, _ i: Int) {
+        let cost: Int = Int(p.ctx?["cost"] ?? "0") ?? 0
+        if p.mode == "mail" {
+            if i == 0 { actorFans(ri(2000, 9000)); add("mood", 4); add("stress", 3); write("You spent an evening replying to fans. They shared your letters online.") }
+            else if i == 1 { c.money -= cost; actorFans(ri(4000, 14000)); add("mood", 2); write("You mailed signed photos. Fans were delighted.") }
+            else { write("You left the letters in a pile. The fans moved on.") }
+            return
+        }
+        if i == 0 {
+            if ch(0.65) { c.stalk = false; write("The police got a restraining order. The stalker stopped.") }
+            else { c.stalk = true; add("mood", -3); write("The police could do little. The stalker is still out there.") }
+        } else if i == 1 { c.money -= cost; c.stalk = false; write("Security spotted the stalker and had them removed. You feel safe again.") }
+        else if i == 2 {
+            if ch(0.4) { c.stalk = false; add("mood", 3); write("You confronted them. They apologized and left you alone.") }
+            else { c.stalk = true; add("health", -15); add("mood", -8); write("The confrontation turned violent. You were hurt.") }
+        } else {
+            let second = c.stalk == true
+            c.stalk = true; add("stress", 8); add("mood", second ? -10 : -5); if second { add("health", -12) }
+            write(second ? "The stalker broke into your home. You were badly shaken and hurt." : "You ignored it. The notes kept coming and you can't sleep.")
+        }
+    }
+
+    // MARK: Legacy honors
+    func legacyCheck() {
+        guard var a = c.actor, c.age >= 40 else { return }
+        var lg: [ActorCareer.Honor] = a.legacy ?? []
+        let sp = speakingCredits(a), wins = (a.awards ?? []).filter { $0.won && $0.mine }.count, rep = actRep(a)
+        let L: [(String, String, String, Bool, Int)] = [
+            ("star", "A Star on the Boulevard", "The Boulevard of Stars committee has chosen you for a star in the pavement outside the old cinema.", rep >= 75 && a.renown >= 75 && sp >= 8, 6),
+            ("hall", "Screen Hall of Fame", "The Screen Hall of Fame wants to induct you for a career of unforgettable performances.", c.age >= 50 && rep >= 85 && a.renown >= 85 && (sp >= 15 || wins >= 2), 10),
+            ("life", "Lifetime Achievement Award", "The industry honors you with a Lifetime Achievement Award for decades of great work.", c.age >= 60 && rep >= 80 && sp >= 25, 12)]
+        for (k, t, txt, ok, b) in L where ok && !lg.contains(where: { $0.k == k }) {
+            lg.append(.init(k: k, t: t, age: c.age, done: false)); a.legacy = lg; c.actor = a
+            var p = Pending(kind: "legacy", title: t, cat: "Legacy", text: txt + " Will you accept the honor?", choices: opts(["Attend the ceremony", "Politely decline"]))
+            p.tone = "yes"; p.mode = k; p.ctx = ["t": t, "b": String(b)]
+            queueP(p); return
+        }
+    }
+    func resolveLegacy(_ p: Pending, _ i: Int) {
+        guard var a = c.actor else { return }
+        let t: String = p.ctx?["t"] ?? "", b: Int = Int(p.ctx?["b"] ?? "6") ?? 6
+        if i == 0 {
+            if var lg = a.legacy, let ix = lg.firstIndex(where: { $0.k == p.mode }) { lg[ix].done = true; a.legacy = lg; c.actor = a }
+            buzz(b); repAdd(4); add("mood", 8)
+            write("You were honored with \(t). Your family and fans were moved.")
+            setVerdict(t, "yes", nil, kicker: "Legacy", art: p.mode == "star" ? "fame_star" : "award_trophy")
+        } else { repAdd(2); add("mood", 2); write("You politely declined \(t). People admired your humility.") }
+    }
+    func resolveActing(_ p: Pending, _ i: Int) {
+        switch p.kind {
+        case "carpet": resolveCarpet(p, i)
+        case "award": resolveAward(p, i)
+        case "scandal": resolveScandal(p, i)
+        case "fan": resolveFan(p, i)
+        default: resolveLegacy(p, i)
+        }
+    }
+
+    // MARK: Actor menu actions: reputation repair, guild, other work (called from cast())
+    func actorDepthOp(_ op: String, _ key: String, _ a: inout ActorCareer, _ agentCut: Int,
+                      ask: ([ (String,String) ], String, String, [(String,String)], String, [(String,Int)]) -> Result) -> Result? {
+        func sync(_ f: () -> Void) { c.actor = a; f(); a = c.actor ?? a }
+        func done(_ title: String, _ m: String, _ tone: String = "yes") -> Result { R(m, title: title, tone: tone) }
+        func askR(_ title: String, _ desc: String, _ rows: [(String,String)], _ buttons: [(String,String)], _ cat: String = "Acting", _ meters: [(String,Int)] = []) -> Result { ask(rows, title, desc, buttons, cat, meters) }
+        let f = fame
+        if op == "prRep" || op == "prRepDo" {
+            let cost = Pr.px(25000)
+            if yrCount("prRep") > 0 { return done("Already done", "You already ran an image campaign this year.", "") }
+            if op == "prRep" { return askR("Repair your image", "A PR campaign, charity appearances and a few friendly interviews can win studios back. One campaign a year.", [("Cost", Fmt.money(cost)), ("Industry standing", "\(actRep(a)) (\(repWord(actRep(a))))"), ("Expected gain", "About +12")], [("Start campaign · " + Fmt.money(cost), "prRepDo"), ("Back", "cancel")], "Reputation", [("Industry standing", actRep(a))]) }
+            if c.money < cost { return done("Too expensive", "You need \(Fmt.money(cost)) for a campaign.", "no") }
+            c.money -= cost; yrBump("prRep"); sync { repAdd(ri(9, 15)) }
+            return done("Image repaired", "Your campaign changed the conversation. Industry standing is now \(actRep(a)) (\(repWord(actRep(a)))).")
+        }
+        if op == "guild" || op == "guildJoin" || op == "guildLeave" {
+            let sp = speakingCredits(a), fee = Pr.px(2500)
+            let req: [(String, Bool)] = [("3 speaking credits", sp >= 3), ("Industry standing 55+", actRep(a) >= 55), ("Age 18+", c.age >= 18), ("Initiation fee " + Fmt.money(fee), c.money >= fee)]
+            if op == "guildLeave" { a.guild = false; return done("Left the guild", "You gave up your guild membership.", "") }
+            if op == "guildJoin" {
+                if a.guild == true || !req.allSatisfy({ $0.1 }) { return NO("You don't meet the requirements.") }
+                c.money -= fee; a.guild = true
+                return done("Welcome to the guild", "You joined the Stage & Screen Guild. Your new contracts pay 20% more, and your residuals pay 50% more.")
+            }
+            let ben: [(String, String)] = [("Pay", "+20% on new contracts"), ("Residuals", "+50%"), ("Auditions", "+1 per year"), ("Extra day rate", "+50%"), ("Pension", "From age 60: " + Fmt.money(Pr.px(15000)) + "/yr"), ("Dues", Fmt.money(Pr.px(400)) + "/yr")]
+            if a.guild == true { return askR("Stage & Screen Guild", "You are a guild member in good standing.", ben, [("Leave the guild", "guildLeave"), ("Back", "cancel")], "Union") }
+            let rows: [(String, String)] = req.map { ($0.0, $0.1 ? "Met" : "Not yet") } + ben
+            return askR("Stage & Screen Guild", "Join the actors' union for better pay and protection.", rows, req.allSatisfy({ $0.1 }) ? [("Join · " + Fmt.money(fee), "guildJoin"), ("Back", "cancel")] : [("Back", "cancel")], "Union", [("Industry standing", actRep(a))])
+        }
+        guard ["voice","voiceDo","cameo","cameoDo","reality","realityDo","stage","stageDo"].contains(op) else { return nil }
+        let gu: Double = a.guild == true ? 1.2 : 1.0
+        func addCredit(_ title: String, _ role: String, _ net: Int, _ rate: Int, _ fee: Int, _ genre: String, _ part: String, _ studio: String, _ cut: Int, _ critical: Int? = nil) {
+            var cr = ActorCareer.Credit(title: title, role: role, age: c.age, net: net, perf: a.skill, rate: rate, fee: fee, critical: critical, genre: genre, part: part, studio: studio, cut: cut)
+            cr.audience = nil
+            a.credits.insert(cr, at: 0)
+        }
+        if blackballed && !op.hasPrefix("reality") { return done("No one is calling", "Your reputation is too damaged for anyone to book you.", "no") }
+        let studios: [String] = T("CASTING")["studios"].array.map { $0.string }
+        if op.hasPrefix("voice") {
+            let fmt: [(String, Double, [String])] = [("Animated feature", 1.6, ["Pocket Dragons","Moon Garden","Captain Pebble"]), ("Video game", 1.2, ["Skyline Rogue","Ember Realm","Dust Runners"]), ("Audiobook", 0.7, ["The Lantern Keeper","Salt and Thread","The Last Cartographer"])]
+            let left = 3 - yrCount("voice"), odds = min(90, 35 + a.skill / 2 + f / 3)
+            func pay(_ k: Int) -> Int { jsRound(Double(Pr.px(1500 + a.skill * 60 + f * 350)) * fmt[k].1 * (1 + (actorPayFactor - 1) * 0.3) * gu) }
+            if op == "voice" {
+                var rows: [(String, String)] = [("Sessions left this year", String(left))]
+                for k in 0..<3 { rows.append((fmt[k].0, Fmt.money(pay(k)))) }
+                var btn: [(String, String)] = []
+                if left > 0 { for k in 0..<3 { btn.append(("Try " + fmt[k].0.lowercased(), "voiceDo|\(k)")) } }
+                btn.append(("Back", "cancel"))
+                return askR("Voice acting", "Record for animation, games or audiobooks. Nobody sees your face, but it pays and builds your craft.", rows, btn, "Acting", [("Booking odds", odds)])
+            }
+            guard let k = Int(key), k >= 0, k < 3, left > 0 else { return NO("No sessions left this year.") }
+            yrBump("voice")
+            if !ch(Double(odds) / 100) { return done("Not selected", "The casting director went with another voice.", "no") }
+            let gross = pay(k), fee = (gross * agentCut + 50) / 100, net = gross - fee, t = fmt[k].2[(c.age + k) % 3]
+            c.money += net; a.skill = clamp(a.skill + 2); a.renown = min(100, a.renown + 1)
+            addCredit(t, "Voice", net, gross, fee, ["Fantasy","Action","Drama"][k], fmt[k].0, pickS(studios), agentCut)
+            return done("Session booked", "You voiced a role in \(t) (\(fmt[k].0.lowercased())) and took home \(Fmt.money(net)).")
+        }
+        if op.hasPrefix("cameo") {
+            let film = T("CASTING")["film"].array, pr = film[(c.age * 5) % film.count], pay = jsRound(Double(Pr.px(20000 + f * 3000)) * gu)
+            if f < 25 { return done("Not famous enough", "Studios only offer cameos to recognizable faces. Reach fame 25.", "") }
+            if yrCount("cameo") > 0 { return done("Cameo done", "You already did a cameo this year.", "") }
+            if op == "cameo" { return askR("Cameo request", "A production wants you to drop in for a one-day cameo as yourself.", [("Film", pr[0].string + " · " + pr[1].string), ("Pay", Fmt.money(pay)), ("Effect", "Buzz and recognition")], [("Accept the cameo", "cameoDo"), ("Decline", "cancel")], "Acting", [("Fame", f)]) }
+            yrBump("cameo")
+            let fee = (pay * agentCut + 50) / 100, net = pay - fee
+            c.money += net; sync { buzz(3); repAdd(1) }; a.skill = clamp(a.skill + 1)
+            addCredit(pr[0].string, "Cameo", net, pay, fee, pr[1].string, "Yourself", pickS(studios), agentCut)
+            return done("Cameo wrapped", "Audiences cheered when you appeared in \(pr[0].string). You took home \(Fmt.money(net)).")
+        }
+        if op.hasPrefix("reality") {
+            let shows = ["Last Light Island", "House of Strangers", "Bake or Break", "Celebrity Cabin Swap"], pay = Pr.px(5000 + f * 600)
+            if c.age < 18 { return done("Too young", "Reality shows only cast adults.", "") }
+            if yrCount("reality") > 0 { return done("Already filmed", "You already filmed a reality show this year.", "") }
+            if op == "reality" { return askR("Reality TV", "Join a reality show. You get paid and noticed, but the edit isn't in your hands" + (speakingCredits(a) >= 3 ? ", and serious actors may look down on it" : "") + ".", [("Show", shows[c.age % 4]), ("Pay", Fmt.money(pay)), ("Risk", "A villain edit can hurt your name")], [("Sign on", "realityDo"), ("Back", "cancel")], "Acting", [("Industry standing", actRep(a))]) }
+            yrBump("reality")
+            c.money += pay
+            let roll = rnd()
+            var msg = ""
+            if roll < 0.55 { sync { buzz(5) }; msg = "Viewers adored you. You were a fan favorite." }
+            else if roll < 0.85 { sync { buzz(7); if actRep(a) >= 30 { repAdd(-4) } }; msg = "The editors gave you a villain edit. You got attention, and some bad press." }
+            else { msg = "You barely made the final cut." }
+            if actRep(a) < 30 { sync { repAdd(4) }; msg += " It helped studios forget your scandals." }
+            else if speakingCredits(a) >= 3 { sync { repAdd(-2) } }
+            addCredit(shows[c.age % 4], "Reality", pay, pay, 0, "Reality", "Yourself", pickS(studios), 0)
+            return done("Reality TV", msg + " You earned \(Fmt.money(pay)).")
+        }
+        let plays = ["Ashes at Dawn", "The Salt Road", "A Quiet Fire"], pay = Pr.px(2500 + a.skill * 80)
+        if a.skill < 25 || c.age < 16 { return done("Not ready", "Stage companies want acting skill 25 or higher.", "") }
+        if yrCount("stage") > 0 { return done("Season over", "You already did a stage run this year.", "") }
+        if op == "stage" { return askR("Theatre", "Spend a season on stage. It pays modestly, but the live audience sharpens your craft.", [("Play", plays[c.age % 3]), ("Pay", Fmt.money(pay)), ("Skill gain", "+5")], [("Take the stage", "stageDo"), ("Back", "cancel")], "Acting", [("Acting skill", a.skill)]) }
+        yrBump("stage")
+        let fee = (pay * agentCut + 50) / 100, net = pay - fee, crit = clamp(a.skill + ri(-10, 15))
+        c.money += net; a.skill = clamp(a.skill + 5)
+        if crit >= 75 { sync { repAdd(2) } }
+        addCredit(plays[c.age % 3] + " (Stage)", "Stage", net, pay, fee, "Drama", "The lead", "Riverside Playhouse", agentCut, crit)
+        return done("Curtain call", (crit >= 75 ? "Critics raved. " : "The run was solid. ") + "You took home \(Fmt.money(net)) and your skill is now \(a.skill)/100.")
+    }
+}

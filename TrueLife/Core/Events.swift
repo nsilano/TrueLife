@@ -179,6 +179,7 @@ extension Game {
         guard let p = s.pending else { return }
         s.pending = nil
         if p.kind == "visa" { resolveVisa(p, i); return }
+        if ["carpet","award","scandal","fan","legacy"].contains(p.kind) { resolveActing(p, i); return }
         if p.kind == "drive" { if i == 1 { write("You put off the driving test for now. You can take it any time from Licenses.") }; return }
         if p.kind == "grad" {
             if p.id == "gradc" {

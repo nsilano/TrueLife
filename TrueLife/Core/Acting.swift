@@ -10,13 +10,25 @@ public struct ActorCareer: Codable, Equatable {
         public var title, role, part, genre, studio: String
         public var year, season, rate, episodes, cut, pop, script, perf: Int
         public var cast: [Member]
+        public var lin: Lin? = nil
     }
     public struct Film: Codable, Equatable {
         public var title, role, part, genre, studio: String
         public var year, rate, cut, score, script, perf, fame, budget, share: Int
         public var cast: [Member]? = nil
         public var pop: Int? = nil
+        public var lin: Lin? = nil
     }
+    /// Franchise lineage: the original title, how many films so far, and a lineage id.
+    public struct Lin: Codable, Equatable { public var root: String; public var n: Int; public var ln: String }
+    public struct Franchise: Codable, Equatable {
+        public var id, kind, title, genre, studio, part, role, root, ln: String
+        public var tv: Bool
+        public var n, score, script, exp, rate, budget, eps: Int
+        public var cast: [Member]
+    }
+    public struct Award: Codable, Equatable { public var title, cat, nm: String; public var age: Int; public var won, mine: Bool }
+    public struct Honor: Codable, Equatable { public var k, t: String; public var age: Int; public var done: Bool }
     public var show: Show?
     public var film: Film?
     public var familyPaid: Int?
@@ -31,6 +43,9 @@ public struct ActorCareer: Codable, Equatable {
         public var genre: String?
         public var part, studio: String?
         public var cut, audience, viewers: Int?
+        public var noms, wins: Int?
+        public var hit, reb: Bool?
+        public var lin: Lin?
         public var audienceScore: Int? {
             if let audience { return audience }
             if season != nil, let retention, let impact { return clamp((2 * retention + impact + (critical ?? impact)) / 4) }
@@ -49,6 +64,13 @@ public struct ActorCareer: Codable, Equatable {
     public var xover: Bool?
     public var credits: [Credit] = []
     public var agent: Int?
+    /// Industry standing 0-100 (default 60), guild membership, awards, franchise offers, honors.
+    public var rep: Int?
+    public var guild: Bool?
+    public var awards: [Award]?
+    public var fr: [Franchise]?
+    public var legacy: [Honor]?
+    public var residLast: Int?
 }
 
 struct CastingCall {
@@ -56,6 +78,7 @@ struct CastingCall {
     let part: String
     let season, script: Int
     let tier, score, episodes, rate, budget: Int
+    var fr: String? = nil
 }
 
 extension Game {
@@ -76,15 +99,17 @@ extension Game {
         return earned >= 10_000_000 ? 8 : earned >= 2_000_000 ? 4 : earned >= 500_000 ? 2 : earned >= 100_000 ? 1.5 : 1
     }
     func speakingCredits(_ a: ActorCareer?) -> Int {
-        (a?.credits ?? []).filter { $0.role != "Extra" }.count
+        (a?.credits ?? []).filter { $0.role != "Extra" && $0.role != "Reality" }.count
     }
     var actorRatePercent: Int {
         let skill = c.actor?.skill ?? 0
         let base = 45 + skill * 9 / 10 + fame * 16 / 10 + min(12, speakingCredits(c.actor)) * 4
-        return min(1200, jsRound(Double(base) * (1 + (actorPayFactor - 1) * 0.45)))
+        let wins: Int = (c.actor?.awards ?? []).filter { $0.won && $0.mine }.count
+        let scaled: Double = Double(base) * (1 + (actorPayFactor - 1) * 0.45) * (c.actor?.guild == true ? 1.2 : 1.0)
+        return min(1200, jsRound(scaled + Double(min(80, wins * 20))))
     }
     public var actorAuditionLimit: Int {
-        5 + fame / 20 + min(3, speakingCredits(c.actor) / 2) + (c.actor?.agent != nil ? 2 : 0)
+        5 + fame / 20 + min(3, speakingCredits(c.actor) / 2) + (c.actor?.agent != nil ? 2 : 0) + (c.actor?.guild == true ? 1 : 0)
     }
     func actorCallCount(_ kind: String) -> Int {
         let skill = c.actor?.skill ?? 0, credits = speakingCredits(c.actor), f = fame
@@ -102,14 +127,17 @@ extension Game {
         let need = max(8, [0,12,35,65][r.tier] - min(15, social / 5), level == 2 ? [0,45,60,75][r.tier] : level == 1 ? [0,25,40,65][r.tier] : 0)
         let required = [[0,0,0,2],[0,1,2,3],[0,3,4,5]][level][r.tier]
         var reason = ""
-        if a.credits.isEmpty { reason = "Build a portfolio as an extra first." }
+        if r.tier > 0 && blackballed { reason = "Your reputation is in ruins. No studio will hire you until you repair it." }
+        else if a.credits.isEmpty { reason = "Build a portfolio as an extra first." }
         else if spoken < required { reason = "This \(productionLabel(r).lowercased()) production requires \(required) speaking credits." }
         else if r.tier == 2 && spoken == 0 && a.credits.count < 2 { reason = "Complete at least two background jobs first." }
         else if a.skill < need { reason = "Reach \(need) acting skill with Acting Classes." }
         let base1: Int = a.skill * 65 / 100
         let base2: Int = min(20, 2 * a.credits.count + 3 * spoken)
         let base3: Int = f / 5 + social / 8 + (a.professional ?? 0) / 8
-        let fit = clamp(base1 + base2 + base3 - 8 * (r.tier - 1))
+        let tc: String? = typecast(a)
+        let tcAdj: Int = tc == nil ? 0 : (r.genre == tc ? 12 : -10)
+        let fit = clamp(tcAdj + base1 + base2 + base3 - 8 * (r.tier - 1))
         let callback = bonus > 0 ? min(98, 38 + 2 * bonus + fit * 45 / 100 + f / 5) : min(90, 1 + fit / 12 + f * 55 / 100 + min(18, 3 * spoken))
         let book = reason.isEmpty ? min(97, max(2, fit + f / 10 - r.score / 5 - 8)) : 0
         return (fit, reason, callback, book)
@@ -187,8 +215,12 @@ extension Game {
         c.money += net; a.skill = clamp(a.skill + 4); actorRecognition(&a, role:show.role, impact:impact, net:net); actorProfessional(&a,show.perf,bond)
         var credit = ActorCareer.Credit(title: show.title, role: show.role, age: c.age, net: net, perf: show.perf, season: show.season,
                                impact: impact, retention: retention, episodes: show.episodes, rate: show.rate, fee: fee, renewed: renewed, critical: critical, genre: show.genre, part: show.part, studio: show.studio, cut: show.cut)
-        credit.audience = credit.audienceScore; credit.viewers = credit.averageViewers
+        credit.audience = credit.audienceScore; credit.viewers = credit.averageViewers; credit.lin = show.lin
         a.credits.insert(credit, at: 0)
+        c.actor = a; repAdd(jsRound(Double(show.perf - 50) / 12)); premierePrompt(title: show.title, part: show.part, role: show.role, tv: true, season: show.season, cast: show.cast)
+        awardCheck(title: show.title, role: show.role, perf: show.perf, cast: show.cast, tv: true, credit: credit)
+        franchiseCheck(&credit, title: show.title, role: show.role, part: show.part, genre: show.genre, studio: show.studio, rate: show.rate, budget: 0, cast: show.cast, lin: show.lin, tv: true)
+        a = c.actor ?? a; if !a.credits.isEmpty { a.credits[0] = credit }
         let outcome = renewed ? "Renewed for season \(show.season + 1)!" : "The show ended."
         write("\(show.title) season \(show.season) paid you \(Fmt.money(net)) after \(Fmt.money(fee)) commission for \(show.episodes) episodes. Audience impact \(impact)/100, retention \(retention)%. \(outcome)")
         let showRows = [["Series","\(show.title) · \(show.genre)"],["Role","\(show.part) (\(show.role))"],["Studio",show.studio]]
@@ -219,9 +251,13 @@ extension Game {
         let fee = (gross * m.cut + 50) / 100, net = gross - fee
         a.film = nil; c.money += net; a.skill = clamp(a.skill + 4); actorRecognition(&a, role:m.role, impact:pop, net:net); actorProfessional(&a,m.perf,bond)
         var credit = ActorCareer.Credit(title:m.title,role:m.role,age:c.age,net:net,perf:m.perf,rate:m.rate,fee:fee,critical:critical,pop:pop,box:box,budget:m.budget,share:m.share,sharePay:share,genre:m.genre,part:m.part,studio:m.studio,cut:m.cut)
-        credit.audience = credit.audienceScore
+        credit.audience = credit.audienceScore; credit.lin = m.lin
         a.credits.insert(credit,at:0)
         c.actor = a
+        repAdd(jsRound(Double(m.perf - 50) / 12)); premierePrompt(title: m.title, part: m.part, role: m.role, tv: false, season: 1, cast: m.cast ?? [])
+        awardCheck(title: m.title, role: m.role, perf: m.perf, cast: m.cast ?? [], tv: false, credit: credit)
+        franchiseCheck(&credit, title: m.title, role: m.role, part: m.part, genre: m.genre, studio: m.studio, rate: m.rate, budget: m.budget, cast: m.cast ?? [], lin: m.lin, tv: false)
+        if var a2 = c.actor, !a2.credits.isEmpty { a2.credits[0] = credit; c.actor = a2 }
         write("\(m.title) opened in cinemas with \(Fmt.money(box)) worldwide box office. You received \(Fmt.money(net)) after commission.")
         notices.append(Modal(kicker:"Cinema",title:"Film release",body:"\(m.title) has completed its theatrical run.",tone:"yes",
             art:"film_premiere",rows:[["Film",m.title + " · " + m.genre],["Role",m.part + " (" + m.role + ")"],["Studio",m.studio],["Production budget",Fmt.money(m.budget)],["Worldwide box office",Fmt.money(box)]],
@@ -232,7 +268,7 @@ extension Game {
     func castingBoard(_ kind: String) -> [CastingCall] {
         let table = T("CASTING"), age = c.age, tv = kind == "tv", extra = kind == "extra"
         let pool = table[tv ? "tv" : "film"].array
-        return (0..<(extra ? 3 : actorCallCount(kind))).map { i -> CastingCall in
+        let normal: [CastingCall] = (0..<(extra ? 3 : actorCallCount(kind))).map { i -> CastingCall in
             let n = age * 7 + (tv ? 3 : 0) + (extra ? 10 + i : i)
             let item = pool[n % pool.count]
             let role = extra ? "Extra" : i >= 10 ? (i % 2 != 0 ? "Lead" : tv ? "Regular" : "Supporting") : table[tv ? "tvRoles" : "filmRoles"][(i + age) % 10].string
@@ -241,7 +277,7 @@ extension Game {
             let episodes = tv ? (role == "Recurring" ? 3 + n % 6 : [6,8,10,12,16,22,24][(n + age) % 7]) : 1
             let key = "\(kind)\(age)-\(i)", base = [0,1200,5000,16000][tier] * (2 + score / 10)
             let locked = yrCount("rate" + key)
-            let rate = extra ? 100 + n * 71 % 151 : locked > 0 ? locked : yrCount("offer" + key) > 0 ? Int(Double(base) * actorPayFactor) : (base * actorRatePercent + 50) / 100
+            let rate = extra ? Int(Double(100 + n * 71 % 151) * (c.actor?.guild == true ? 1.5 : 1.0) + 0.5) : locked > 0 ? locked : yrCount("offer" + key) > 0 ? Int(Double(base) * actorPayFactor) : (base * actorRatePercent + 50) / 100
             let rating = tv ? "TV-14" : (item[1].string == "Horror" ? "R" : (n % 3 != 0 ? "PG-13" : "PG"))
             return CastingCall(key: key, title: item[0].string, genre: item[1].string,
                 job: extra ? table["extras"][n % 5].string : item[2].string, role: role, rating: rating,
@@ -249,6 +285,7 @@ extension Game {
                 part: ["Alex Reed","River Vale","Sam Ortiz","Casey Tan","Jules Daye"][n % 5], season: score > 0 ? 2 + n % 8 : 1, script: 30 + n * 23 % 70,
                 tier: tier, score: score, episodes: episodes, rate: rate, budget: extra ? (4 + n * 13 % 77) * 1000000 : score >= 75 ? (40 + n * 13 % 111) * 1000000 : score >= 45 ? (8 + n * 13 % 23) * 1000000 : (1 + n % 40) * 100000)
         }
+        return franchiseRows(kind) + normal
     }
 
     func actingParentOdds() -> Int {
@@ -277,6 +314,7 @@ extension Game {
             info.noClose = buttons.count > 1 && title != "Talent agents"
             return Result(m: "", ok: false, ask: info)
         }
+        if let r = actorDepthOp(op, key, &a, agent.isNull ? 0 : agent[2].int, ask: { rows, title, desc, buttons, cat, meters in ask(title, desc, rows, buttons, cat, meters) }) { return r }
         let searchCost = Pr.px(750), offerAgent = yrCount("agentOffer") - 1
         func profile(_ i: Int, _ signed: Bool) -> Result {
             let x = agents[i], name = x[0].string
@@ -394,7 +432,7 @@ extension Game {
                 return ask(title,genre + " · " + studio,rows,[("Back","cancel")],tv ? "Television" : "Movie",[("Popularity",pop),("Script quality",script),("Performance",perf),("Cast relationships",actorCastBond(members))])
             }
             if op == "quit" { return ask("Leave the production?","You will forfeit this project's pay and cannot book another main role until next year.",[],[("Leave production","leave"),("Stay","cancel")]) }
-            if op == "leave" { a.show = nil; a.film = nil; a.professional = clamp((a.professional ?? 0)-4); return R("You walked away from " + title + ".",title:"Left the cast") }
+            if op == "leave" { a.show = nil; a.film = nil; a.professional = clamp((a.professional ?? 0)-4); c.actor = a; repAdd(-8); a = c.actor ?? a; return R("You walked away from " + title + ".",title:"Left the cast") }
             if op == "press", yrCount("promoTV") == 0 { return ask("Publicity stunt","Try a random stunt to promote your production. The public may love it or turn against you.",[],[("Do it","promote"),("Cancel","cancel")]) }
             if op == "promote", yrCount("promoTV") == 0 {
                 yrBump("promoTV")
@@ -436,6 +474,9 @@ extension Game {
         guard let r = ["film","tv","extra"].flatMap({ castingBoard($0) }).first(where: { $0.key == key }) else { return NO("That casting call has expired.") }
         let extra = r.tier == 0, tv = key.hasPrefix("tv"), slot = extra ? "background" : "screenRole"
         guard (extra || a.film == nil), yrCount(slot) < (extra ? 3 : 1), yrCount("closed" + key) == 0 else { return NO("This casting call is closed.") }
+        if r.fr != nil && yrCount("offer" + key) == 0 && yrCount("closed" + key) == 0 {
+            var u = c.yr.uses ?? [:]; u["offer" + key] = (agent.isNull ? 0 : agent[2].int) + 1; u["rate" + key] = r.rate; c.yr.uses = u
+        }
         let offer = yrCount("offer" + key), cut = offer > 0 ? offer - 1 : agent[2].int
         let gross = r.rate * r.episodes, fee = (gross * cut + 50) / 100, net = gross - fee
         let (fit, reason, callback, book) = castingOdds(a,r)
@@ -528,12 +569,16 @@ extension Game {
         yrBump(slot)
         if tv {
             a.show = .init(title:r.title,role:r.role,part:r.part,genre:r.genre,studio:r.studio,year:c.age,season:r.season,rate:rate,episodes:r.episodes,cut:cut,pop:r.score == 0 ? 45 : r.score,script:r.script,perf:a.skill * 6 / 10,cast:[])
-            var list: [ActorCareer.Member] = []; ensureActorCast(&list); a.show?.cast = list
+            var list: [ActorCareer.Member] = []
+            if let fid = r.fr, let fo = a.fr?.first(where: { $0.id == fid }) { list = seedActorCast(fo); a.show?.lin = .init(root: fo.root, n: fo.n, ln: fo.ln); a.fr = a.fr?.filter { $0.id != fid } }
+            ensureActorCast(&list); a.show?.cast = list
             return R("You play \(r.part) in \(r.title). Practice from Actor before aging up. You'll earn \(Fmt.money(rate)) per episode for \(r.episodes) episodes at season end.",title:"Contract signed")
         }
         if !extra {
             a.film = .init(title:r.title,role:r.role,part:r.part,genre:r.genre,studio:r.studio,year:c.age,rate:rate,cut:cut,score:r.score,script:r.script,perf:a.skill * 6 / 10,fame:fame,budget:r.budget,share:max(0,yrCount("filmShare" + key) - 1),pop:r.score)
-            var list: [ActorCareer.Member] = []; ensureActorCast(&list); a.film?.cast = list
+            var list: [ActorCareer.Member] = []
+            if let fid = r.fr, let fo = a.fr?.first(where: { $0.id == fid }) { list = seedActorCast(fo); a.film?.lin = .init(root: fo.root, n: fo.n, ln: fo.ln); a.fr = a.fr?.filter { $0.id != fid } }
+            ensureActorCast(&list); a.film?.cast = list
             return R("You joined \(r.title). Develop your role and rehearse before aging up. The film releases and pays next year.",title:"Contract signed")
         }
         c.money += net

@@ -21,7 +21,7 @@ assert(actorAction("sign|1").ok);assert(actorAction("fire").ok);
 d.money=0;assert.equal(actorAction("agentSearch").title,"Search unaffordable");
 assert.equal(yrCount("agentSearch"),2);
 d.money=2000;d.actor.show={title:"Test series",genre:"Comedy",studio:"Test studio",part:"River",role:"Regular",year:18,season:4,rate:10000,episodes:12,cut:12,pop:85,script:90,perf:90,cast:[]};
-d.age=19;d.yr.uses={};S.rng=910;NOTICES.length=0;finishSeries();
+d.age=19;d.yr.uses={};S.rng=910;NOTICES.length=0;finishSeries();S.pending=null;S.pq=[];
 assert.equal(d.money,2000+120000-14400);assert.equal(d.actor.show.season,5);
 assert.equal(NOTICES.map(n=>n.title).join("|"),"Season results|Payday|Next season confirmed");
 assert.equal(d.actor.credits[0].critical,NOTICES[0].meters[1][1]);assert.equal(NOTICES[1].rows[2][1],money(120000));
@@ -75,7 +75,7 @@ S.rng=910;assert(actorAction("contactDo:befriend|"+member).ok);assert.equal(p.re
 const npeople=d.people.length;ensureCast(film);assert.equal(d.people.length,npeople);
 const bond=castBond(film);p.close=100;assert(castBond(film)>bond);
 finishFilm();assert.equal(d.money,starting);
-S=JSON.parse(JSON.stringify(S));const e=C();e.age++;e.yr.uses={};S.rng=910;NOTICES.length=0;finishFilm();
+S=JSON.parse(JSON.stringify(S));const e=C();e.age++;e.yr.uses={};S.rng=910;NOTICES.length=0;finishFilm();S.pending=null;S.pq=[];
 assert.equal(person(member).rel,"friend");assert(!castCanRehearse(member));
 assert(e.actor.professional>0);assert(actorAction("contact:talk|"+member).ask);
 const r=castingBoard("film")[5];assert(castingOdds({...e.actor,professional:100},r).fit>=castingOdds({...e.actor,professional:0},r).fit);

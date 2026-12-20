@@ -1769,4 +1769,59 @@ extension CoreTests {
         g.finishFilm(); XCTAssertEqual(g.c.money,cash+credit.net)
     }
 
+
+    func testActingDepth() throws {
+        let g = try makeGame()
+        g.newLife(nil,nil,nil,country:"United States")
+        g.s.pending = nil; g.c.age = 30; g.c.money = 5_000_000
+        var a = ActorCareer(); a.skill = 90; a.renown = 70
+        for i in 0..<4 { a.credits.insert(.init(title:"H\(i)",role:"Lead",age:20 + i,net:200_000,genre:"Horror"),at:0) }
+        g.c.actor = a
+        XCTAssertEqual(g.typecast(g.c.actor),"Horror")
+        // reputation and the guild
+        g.c.actor?.rep = 15; XCTAssertTrue(g.blackballed)
+        g.c.actor?.rep = 60
+        XCTAssertNil(g.actorAction("guildJoin").ask); XCTAssertEqual(g.c.actor?.guild,true)
+        // other work
+        g.c.yr = YearFlags(); _ = g.actorAction("stageDo"); XCTAssertTrue(g.c.actor?.credits.contains { $0.role == "Stage" } == true)
+        g.c.yr = YearFlags(); _ = g.actorAction("realityDo"); XCTAssertTrue(g.c.actor?.credits.contains { $0.role == "Reality" } == true)
+        XCTAssertEqual(g.speakingCredits(g.c.actor), g.c.actor!.credits.filter { $0.role != "Extra" && $0.role != "Reality" }.count)
+        g.c.yr = YearFlags(); _ = g.actorAction("voiceDo|0")
+        g.c.yr = YearFlags(); _ = g.actorAction("cameoDo"); XCTAssertTrue(g.c.actor?.credits.contains { $0.role == "Cameo" } == true)
+        // a hit film: premiere, awards, sequel offer
+        var sawCarpet = false, sawAward = false, sawSequel = false
+        for seed in 0..<60 where !(sawCarpet && sawAward && sawSequel) {
+            g.s.pending = nil; g.s.pq = nil; g.c.yr = YearFlags(); g.s.rng = Mulberry(seed:UInt32(seed))
+            g.c.actor?.fr = nil; g.c.actor?.awards = nil
+            g.c.actor?.film = .init(title:"Glass Mile",role:"Lead",part:"a getaway driver",genre:"Thriller",studio:"Kite & Key",year:29,rate:1_000_000,cut:0,score:95,script:100,perf:100,fame:90,budget:20_000_000,share:0,cast:[],pop:100)
+            g.finishFilm()
+            var kinds: [String] = [], guardN = 0
+            while let p = g.s.pending, guardN < 20 { kinds.append(p.kind); g.choose(0); guardN += 1 }
+            sawCarpet = sawCarpet || kinds.contains("carpet"); sawAward = sawAward || kinds.contains("award")
+            if g.c.actor?.fr?.contains(where: { $0.kind == "sequel" }) == true { sawSequel = true }
+        }
+        XCTAssertTrue(sawCarpet); XCTAssertTrue(sawAward); XCTAssertTrue(sawSequel)
+        // the sequel shows on the board and can be booked with the old cast
+        g.c.yr = YearFlags()
+        let fr = try XCTUnwrap(g.c.actor?.fr?.first { $0.kind == "sequel" })
+        let row = try XCTUnwrap(g.castingBoard("film").first { $0.fr == fr.id })
+        g.c.actor?.film = nil
+        _ = g.actorAction("take|" + row.key)
+        XCTAssertEqual(g.c.actor?.film?.title, fr.title)
+        XCTAssertGreaterThanOrEqual(g.c.actor?.film?.cast?.count ?? 0, 2)
+        // residuals pay out
+        g.c.actor?.film = nil; g.c.actor?.credits.insert(.init(title:"Old",role:"Lead",age:g.c.age - 2,net:1_000_000,genre:"Drama"),at:0)
+        let m0 = g.c.money; g.actorYear(); XCTAssertGreaterThan(g.c.money, m0)
+        // scandals and fan events open prompts
+        var sawScandal = false
+        for seed in 0..<400 where !sawScandal { g.s.pending = nil; g.s.rng = Mulberry(seed:UInt32(seed)); g.scandalCheck(); sawScandal = g.s.pending?.kind == "scandal" }
+        XCTAssertTrue(sawScandal)
+        let rp = g.actRep(g.c.actor); g.choose(2); XCTAssertLessThan(g.actRep(g.c.actor), rp)
+        // legacy honors
+        g.s.pending = nil; g.c.age = 62; g.c.actor?.rep = 90; g.c.actor?.renown = 95
+        for i in 0..<30 { g.c.actor?.credits.append(.init(title:"X\(i)",role:"Lead",age:20,net:1,genre:"Drama")) }
+        g.legacyCheck(); XCTAssertEqual(g.s.pending?.kind, "legacy"); g.choose(0)
+        XCTAssertTrue(g.c.actor?.legacy?.contains { $0.done } == true)
+    }
+
 }
