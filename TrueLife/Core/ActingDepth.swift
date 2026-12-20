@@ -98,23 +98,44 @@ extension Game {
     }
 
     // MARK: Awards
+    // Competitive nominations and wins, with diminishing returns for repeated career wins.
+    func awardNominationChance(_ kind: String, _ perf: Int, _ crit: Int, _ aud: Int, _ rep: Int) -> Double {
+        let odds: Double
+        if kind == "mine" { odds = 10 + Double(perf - 68) * 0.9 + Double(crit - 75) * 0.35 + Double(aud - 65) * 0.18 + Double(rep) * 0.03 }
+        else if kind == "show" { odds = 8 + Double(crit - 75) * 0.85 + Double(aud - 65) * 0.45 }
+        else { odds = 6 + Double(crit - 75) * 0.2 + Double(aud - 65) * 0.1 }
+        return max(0, min(kind == "mine" ? 60 : kind == "show" ? 45 : 15, odds)) / 100
+    }
+    func awardBaseOdds(_ kind: String, _ perf: Int, _ crit: Int, _ aud: Int, _ rep: Int) -> Int {
+        let odds: Double
+        if kind == "mine" { odds = 7 + Double(perf - 68) * 0.55 + Double(crit - 75) * 0.28 + Double(rep) * 0.035 }
+        else if kind == "show" { odds = 8 + Double(crit - 75) * 0.65 + Double(aud - 65) * 0.3 }
+        else { odds = 12 }
+        return max(1, min(kind == "co" ? 15 : 35, jsRound(odds)))
+    }
+    func awardWinChance(_ base: Int, _ kind: String, _ priorWins: Int, _ attend: Bool) -> Double {
+        let odds = max(0, min(kind == "co" ? 15 : 35, base)) + (attend && kind == "mine" ? 3 : 0)
+        let taper = kind == "co" ? 1.0 : max(0.25, pow(0.85, Double(max(0, priorWins - 2))))
+        return Double(odds) * taper / 100
+    }
     func awardCheck(title: String, role: String, perf: Int, cast: [ActorCareer.Member], tv: Bool, credit: ActorCareer.Credit) {
-        let crit: Int = credit.critical ?? 0, aud: Int = credit.audienceScore ?? 0
+        let crit: Int = credit.critical ?? 0, aud: Int = credit.audienceScore ?? 0, rep0 = actRep(c.actor)
         if crit < 75 || aud < 65 || c.prison != nil || c.retired { return }
         var noms: [String] = []   // "cat|kind|who|odds"
-        func o(_ v: Double, _ lo: Double, _ hi: Double) -> Int { Int(max(lo, min(hi, v))) }
-        noms.append("\(tv ? "Best Series" : "Best Picture")|show||\(o(24 + Double(crit - 75) * 1.4 + Double(aud - 65) * 0.6, 12, 62))")
-        let rep0: Int = actRep(c.actor)
-        if Game.mainRoles.contains(role) && perf >= 68 && crit >= 72 {
+        func nominate(_ kind: String) -> Bool { ch(awardNominationChance(kind, perf, crit, aud, rep0)) }
+        func odds(_ kind: String) -> Int { awardBaseOdds(kind, perf, crit, aud, rep0) }
+        if nominate("show") { noms.append("\(tv ? "Best Series" : "Best Picture")|show||\(odds("show"))") }
+        if Game.mainRoles.contains(role) && perf >= 68 && crit >= 72 && nominate("mine") {
             let lead: Bool = role == "Lead" || role == "Regular"
             let cat: String = (lead ? "Best Lead Performance" : "Best Supporting Performance") + (tv ? " in a Series" : "")
-            noms.append("\(cat)|mine||\(o(22 + Double(perf - 68) * 1.3 + Double(crit - 72) + Double(rep0) / 12, 8, 65))")
+            noms.append("\(cat)|mine||\(odds("mine"))")
         }
         let co: [ActorCareer.Member] = Array(cast.filter { Game.mainRoles.contains($0.role) && !$0.name.isEmpty && $0.role != role }.prefix(2))
-        for m in co {
+        for m in co where nominate("co") {
             let lead: Bool = m.role == "Lead" || m.role == "Regular"
-            noms.append("\((lead ? "Best Lead Performance" : "Best Supporting Performance") + (tv ? " in a Series" : ""))|co|\(m.name)|\(ch(0.5) ? 30 : 22)")
+            noms.append("\((lead ? "Best Lead Performance" : "Best Supporting Performance") + (tv ? " in a Series" : ""))|co|\(m.name)|\(odds("co"))")
         }
+        if noms.isEmpty { return }
         let nm: String = tv ? "Prime Beacon Awards" : "Golden Lantern Awards"
         var p = Pending(kind: "award", title: "Nominated!", cat: "Awards",
             text: "\(title) earned \(noms.count) nomination\(noms.count > 1 ? "s" : "") at the \(nm). Will you attend the ceremony?",
@@ -131,14 +152,14 @@ extension Game {
         guard var a = c.actor, let x = p.ctx else { return }
         var aw: [ActorCareer.Award] = a.awards ?? []
         var wins = 0, myWin = false
+        let priorWins = aw.filter { $0.won }.count
         var lines: [[String]] = []
         let t = x["t"] ?? "", nm = x["nm"] ?? ""
         let noms: [String] = (x["noms"] ?? "").components(separatedBy: ";")
         for n in noms {
             let f = n.components(separatedBy: "|")
             if f.count < 4 { continue }
-            let odds: Int = (Int(f[3]) ?? 20) + (attend && f[1] == "mine" ? 8 : 0)
-            let win: Bool = ch(Double(odds) / 100)
+            let win: Bool = ch(awardWinChance(Int(f[3]) ?? 20, f[1], priorWins, attend))
             if win { wins += 1 }
             if f[1] == "mine" {
                 aw.append(.init(title: t, cat: f[0], nm: nm, age: c.age, won: win, mine: true))

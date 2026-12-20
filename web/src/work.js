@@ -1001,21 +1001,34 @@ function resolveCarpet(p,i){
  S.verdict={kicker:"Premiere",title:r[4]>0?"A night to remember":"Public backlash",tone:r[4]>0?"yes":"no",art:"red_carpet"}}
 // ---- Awards ----
 const AWARD_NAME={film:"Golden Lantern Awards",tv:"Prime Beacon Awards"};
+// Competitive nominations and wins, with diminishing returns for repeated career wins.
+function awardNominationChance(kind,perf,crit,aud,rep){
+ const odds=kind==="mine"?10+(perf-68)*.9+(crit-75)*.35+(aud-65)*.18+rep*.03:kind==="show"?8+(crit-75)*.85+(aud-65)*.45:6+(crit-75)*.2+(aud-65)*.1;
+ return Math.max(0,Math.min(kind==="mine"?60:kind==="show"?45:15,odds))/100}
+function awardBaseOdds(kind,perf,crit,aud,rep){
+ const odds=kind==="mine"?7+(perf-68)*.55+(crit-75)*.28+rep*.035:kind==="show"?8+(crit-75)*.65+(aud-65)*.3:12;
+ return Math.max(1,Math.min(kind==="co"?15:35,Math.round(odds)))}
+function awardWinChance(base,kind,priorWins,attend){
+ const odds=Math.max(0,Math.min(kind==="co"?15:35,base))+(attend&&kind==="mine"?3:0);
+ const taper=kind==="co"?1:Math.max(.25,Math.pow(.85,Math.max(0,priorWins-2)));
+ return odds*taper/100}
 function awardCheck(s,tv,credit){
- const c=C(),a=c.actor,crit=credit.critical||0,aud=creditAudience(credit)||0;
+ const c=C(),a=c.actor,crit=credit.critical||0,aud=creditAudience(credit)||0,rep=actRep(a);
  if(crit<75||aud<65||c.prison||c.retired)return;
- const noms=[{cat:tv?"Best Series":"Best Picture",kind:"show",odds:clamp(24+(crit-75)*1.4+(aud-65)*.6,12,62)}];
+ const nominate=kind=>ch(awardNominationChance(kind,s.perf,crit,aud,rep)),odds=kind=>awardBaseOdds(kind,s.perf,crit,aud,rep),noms=[];
+ if(nominate("show"))noms.push({cat:tv?"Best Series":"Best Picture",kind:"show",odds:odds("show")});
  const mine=MAIN_ROLES.includes(s.role)&&s.perf>=68&&crit>=72;
  const lead=["Lead","Regular"].includes(s.role),cat=(lead?"Best Lead Performance":"Best Supporting Performance")+(tv?" in a Series":"");
- if(mine)noms.push({cat,kind:"mine",odds:clamp(22+(s.perf-68)*1.3+(crit-72)+actRep(a)/12,8,65)});
+ if(mine&&nominate("mine"))noms.push({cat,kind:"mine",odds:odds("mine")});
  const co=ensureCast(s).filter(m=>MAIN_ROLES.includes(m.role)&&m.name&&m.role!==s.role).slice(0,2);
- for(const m of co)noms.push({cat:(m.role==="Lead"||m.role==="Regular"?"Best Lead Performance":"Best Supporting Performance")+(tv?" in a Series":""),kind:"co",who:m.name,odds:ch(.5)?30:22});
+ for(const m of co)if(nominate("co"))noms.push({cat:(m.role==="Lead"||m.role==="Regular"?"Best Lead Performance":"Best Supporting Performance")+(tv?" in a Series":""),kind:"co",who:m.name,odds:odds("co")});
+ if(!noms.length)return;
  const nm=AWARD_NAME[tv?"tv":"film"];
  queueP({kind:"award",step:0,cat:"Awards",title:"Nominated!",tone:"yes",ctx:{t:s.title,nm,noms,credit:a.credits.indexOf(credit)>=0?0:0,tv,part:s.part,perf:s.perf},
   text:`${s.title} earned ${noms.length} nomination${noms.length>1?"s":""} at the ${nm}. Will you attend the ceremony?`,rows:noms.map(n=>[n.cat,n.kind==="show"?s.title:n.kind==="mine"?"You":n.who]),choices:opts("Attend the ceremony","Watch from home")})}
 function awardResolve(p,attend){
- const c=C(),a=c.actor,x=p.ctx;a.awards=a.awards||[];const lines=[];let wins=0,myWin=false;
- for(const n of x.noms){const win=ch((n.odds+(attend&&n.kind==="mine"?8:0))/100);if(win)wins++;
+ const c=C(),a=c.actor,x=p.ctx;a.awards=a.awards||[];const lines=[];let wins=0,myWin=false;const priorWins=a.awards.filter(w=>w.won).length;
+ for(const n of x.noms){const win=ch(awardWinChance(n.odds,n.kind,priorWins,attend));if(win)wins++;
   if(n.kind==="mine"){a.awards.push({title:x.t,cat:n.cat,age:c.age,won:win,mine:true,nm:x.nm});repAdd(win?6:2);a.renown=Math.min(100,a.renown+(win?5:2));if(win){myWin=true;buzz(8)}}
   else if(n.kind==="show"){a.awards.push({title:x.t,cat:n.cat,age:c.age,won:win,mine:false,nm:x.nm});if(win){repAdd(2);buzz(4)}}
   lines.push((win?"WON":"Lost")+": "+n.cat+" ("+(n.kind==="show"?x.t:n.kind==="mine"?"you":n.who)+")")}

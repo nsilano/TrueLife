@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (not merged; `main` is outdated) · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Competitive acting awards (web + Swift; Swift compile pending):** qualifying performances roll for nominations, individual win odds scale with performance and reception but cap at 38% including attendance, and prior recorded wins beyond two taper player award odds by 15% per additional win (minimum quarter multiplier). No hard cap or UI changes.
 - Audition menu: removed the large decorative casting-board icon and its entire container on web; Swift already has no such header. All five menu rows are unchanged.
 - **Fame and mood consequences (web + Swift; Swift compile pending):** actor scandal answers, red-carpet remarks, award speeches, publicity stunts and image repair now change public fame in addition to existing industry standing/production metrics. Shared celebrity events can directly change fame, even without social accounts. Actual fame gains lift mood and losses lower it, across completed actions, choices and birthdays. Signed deltas use existing result bars.
 - **TV renewals (web + Swift; Swift compile pending):** reception, performance and audience/viewership still influence renewal; season 10 onward has a 5% relative reduction per additional season past nine, and every eligible season has an independent 15% external cancellation chance with a studio/network reason. No fixed season cap.
@@ -44,6 +45,7 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
 ### Build and test status (updated 2026-12-20)
+- **Latest feature:** competitive acting awards. award_balance.js, acting_depth.js (32/32, three runs), actor_engine.js, tv_renewal.js and fame_mood.js pass. Swift regression added; Swift compiler unavailable.
 - **Latest fix:** Audition decorative header removed. Web rebuilt; static regression confirms exact previous menu minus hero. Playwright acting_depth_ui.js cannot launch (Chromium missing). Swift unchanged.
 - **Latest feature:** fame and mood consequences. fame_mood.js, fame.js, actor_engine.js, acting_depth.js (34/34), tv_renewal.js and actor_mortgage.js pass. Swift test added but unavailable Swift compiler; fame_trickle.js and curveballs.js blocked by missing Chromium.
 - **Latest feature:** TV renewal balancing and outside cancellations. web/test/tv_renewal.js, actor_engine.js, acting_depth.js (34/34) and actor_mortgage.js pass. Swift test added but Swift executable unavailable here; Chromium missing so mobile UI not verified.
@@ -87,6 +89,27 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (competitive acting nominations and awards) – 2026-12-20, ChatGPT
+**What the owner asked for:** Make award nominations and wins difficult but fair. Higher performance should increase both chances, even outstanding performers can miss out, and repeated wins should become harder without a hard career cap.
+
+**What changed for the player:**
+- Preserve eligibility: critical score 75+, audience 65+, and personal acting nominations also require a main role and performance 68+. Qualifying no longer guarantees nominations. Independent category rolls; no ceremony if no nominations.
+- Personal nomination chance = 10 + 0.9 × (performance − 68) + 0.35 × (critical − 75) + 0.18 × (audience − 65) + 0.03 × industry standing, capped at 60%. Production nomination chance = 8 + 0.85 × (critical − 75) + 0.45 × (audience − 65), cap 45%. Co-star nomination chance = 6 + 0.2 × (critical − 75) + 0.1 × (audience − 65), cap 15%.
+- Nominated personal win odds = round(7 + 0.55 × (performance − 68) + 0.28 × (critical − 75) + 0.035 × industry standing), bounded 1–35%; attendance adds 3 points (previously 8). Production win odds = round(8 + 0.65 × (critical − 75) + 0.3 × (audience − 65)), bounded 1–35%; co-stars 12%.
+- After the first two recorded career wins (personal or production), multiply player award win odds by 0.85 per additional prior win, with a 0.25 minimum multiplier and no hard cap. Co-stars unaffected. Previous awards and nominations preserved.
+- For perfect critical/audience/industry scores, 100 performance gives 56.85% nomination × 38% conditional win = 21.60% overall personal award probability with attendance before the taper. 80 performance gives 38.85% nomination × 27% conditional win ≈ 10.49% overall. No new UI or unrelated changes.
+
+**How it works (code):** web/src/work.js and TrueLife/Core/ActingDepth.swift add awardNominationChance, awardBaseOdds and awardWinChance. awardCheck rolls nominations and skips empty ceremonies; awardResolve applies history-based taper at resolution, including previously queued awards with old (now capped) base odds. No new save fields; existing awards history and production results used.
+
+**Web ↔ Swift parity:** Implemented both.
+
+**Tests:** Rebuilt web/dist/index.html (2484 KB, 377 events). New web/test/award_balance.js verifies real nomination/resolution flow, no-nomination cases, higher-performance advantage, cap including pending legacy awards, taper and no career cap. 100,000 trials per performance level: 68/80/90/100 performance had 6.0%/10.4%/15.7%/21.7% overall personal wins with perfect reception and attendance before taper. Existing acting_depth.js passed three times (32/32), actor_engine.js, tv_renewal.js and fame_mood.js passed. Swift testCompetitiveAwardNominationsAndWins added; Swift compiler unavailable. No UI changes; browser test unavailable because Chromium absent.
+
+**Files touched:** web/src/work.js, web/dist/index.html, web/test/award_balance.js, TrueLife/Core/ActingDepth.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Swift compilation, live deployment verification.
+
 
 ### Removed (Audition decorative header) – 2026-12-20, ChatGPT
 **What the owner asked for:** Remove the oversized casting-board icon and wasted space beneath the Audition title. Do not add anything else without explicit instruction.

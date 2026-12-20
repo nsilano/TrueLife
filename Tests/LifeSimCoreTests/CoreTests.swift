@@ -1892,3 +1892,45 @@ extension CoreTests {
         g.publicFameChange(50); XCTAssertEqual(g.fame, 100)
     }
 }
+
+extension CoreTests {
+    func testCompetitiveAwardNominationsAndWins() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States")
+        g.c.age = 35; g.s.pending = nil; g.c.actor = ActorCareer()
+        g.c.actor?.rep = 100
+        for perf in 69...100 {
+            XCTAssertGreaterThan(g.awardNominationChance("mine",perf,90,90,80), g.awardNominationChance("mine",perf - 1,90,90,80))
+            XCTAssertGreaterThanOrEqual(g.awardBaseOdds("mine",perf,90,90,80), g.awardBaseOdds("mine",perf - 1,90,90,80))
+        }
+        let nomin = g.awardNominationChance("mine",100,100,100,100)
+        let base = g.awardBaseOdds("mine",100,100,100,100)
+        XCTAssertEqual(nomin,0.5685,accuracy:0.000001)
+        XCTAssertEqual(base,35)
+        XCTAssertEqual(g.awardWinChance(base,"mine",0,true),0.38,accuracy:0.000001)
+        XCTAssertEqual(g.awardWinChance(100,"mine",0,true),0.38,accuracy:0.000001)
+        XCTAssertLessThan(g.awardWinChance(base,"mine",3,true),g.awardWinChance(base,"mine",2,true))
+        XCTAssertLessThan(g.awardWinChance(base,"mine",10,true),g.awardWinChance(base,"mine",3,true))
+        XCTAssertGreaterThan(g.awardWinChance(base,"mine",100,true),0)
+        let credit = ActorCareer.Credit(title:"Test",role:"Lead",age:35,net:0,perf:100,critical:100,audience:100)
+        g.c.actor?.credits = [credit]
+        g.s.rng = Mulberry(seed:4)
+        g.awardCheck(title:"Test",role:"Lead",perf:100,cast:[],tv:false,credit:credit)
+        // Test many seeded ceremonies: both significant competition and a chance to be nominated.
+        var nominated = 0
+        for seed in 0..<1000 {
+            g.s.pending = nil; g.s.pq = nil; g.s.rng = Mulberry(seed: UInt32(seed))
+            g.awardCheck(title:"Test",role:"Lead",perf:100,cast:[],tv:false,credit:credit)
+            if g.s.pending?.ctx?["noms"]?.contains("|mine|") == true { nominated += 1 }
+        }
+        XCTAssertGreaterThan(nominated,500); XCTAssertLessThan(nominated,650)
+        var p = Pending(kind:"award",text:"Test",choices:g.opts(["Attend","Watch"]))
+        p.ctx = ["t":"Test","nm":"Golden Lantern Awards","noms":"Best Lead Performance|mine||35"]
+        g.s.pending = nil; g.s.rng = Mulberry(seed:910); g.awardResolve(p, attend:false)
+        XCTAssertEqual(g.c.actor?.awards?.last?.won,true)
+        g.c.actor?.awards = Array(repeating:.init(title:"Old",cat:"Acting",nm:"Test",age:30,won:true,mine:true),count:100)
+        g.s.rng = Mulberry(seed:910); g.awardResolve(p, attend:false)
+        XCTAssertEqual(g.c.actor?.awards?.count,101)
+        XCTAssertEqual(g.c.actor?.awards?.last?.won,true)
+    }
+}
