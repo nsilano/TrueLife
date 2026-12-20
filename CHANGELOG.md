@@ -101,6 +101,43 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 **Not done / follow-ups:** Verify mobile popup and Swift compilation; no overhaul of tax rules, existing income-based debt ratios, or other lending thresholds.
 
 
+### Added (curveballs: bad conversations, bad hangouts and 41 setback events) – 2026-12-20, Claude
+**What the owner asked for:** conversations with other characters shouldn't always end well. Most should still go well, but the game should mix in bad ones and throw curveballs at the player, in other systems as well, so the player's situation isn't always good.
+
+**What changed for the player:**
+- **Conversations (family, friends, partner):** the chance of a good one is now 72% at average charm and closeness (was about 50%). Charm adds up to ±8 points and closeness ±8, and it's clamped to 40–90%. A bad one costs closeness −2 to −6, mood −2 to −5 and stress +3 to +8. One in four bad ones is a **blowup** (shouting match, they storm off): closeness −8 to −15, stress up to +12, agreement meter near 0, title "Blowup". Bad results show in the red "bad" style.
+- **Spending time:** 15% of hangouts now go badly (+10% if you're barely close, under 30; +5% if your stress is over 70). Closeness −2 to −8, mood −1 to −4, stress +3 to +7, with text by relationship: partner (argument, cancelled date, phone all night), parent (lecture, bad mood), child (tantrum), friend (complaining, embarrassing you). 30% of the bad friend hangouts cost money: you cover the bill or they "borrow" $40–$200 (country-scaled). Visits in prison always go fine.
+- **Compliments:** a good one is 78% at average charm (was 85%). A bad one now costs closeness −2 to −6 (was −1) and mood −1, with three different texts (sarcasm, wrong way, strange).
+- **Pets:** playing goes wrong 15% of the time (chewed cable or lamp costing $40–$200, a bite costing 1–3 health, or a runaway costing stress +6), with closeness −2 and mood −1 to −3. A vet visit finds a problem 30% of the time and costs another $100–$600.
+- **41 new "Curveball" events** (new file `events_curveball.json`, in both versions), each only possible when it applies: 
+  - Car owners: pothole ($420), hit and run ($650), towed ($280), speed camera ($220, needs a license), and a transmission choice (pay $1,800 now, or gamble: 50% it holds, 50% it dies for $3,200 and mood −8).
+  - Homes: burst pipe for owners ($2,400), water leak for renters ($300), burglary ($900), noisy neighbors, lost wallet ($200), cracked phone ($300).
+  - Work: blamed for a mistake, forced overtime, stolen idea, a raise freeze (take it, or ask: 30% bonus of $1,500 / 70% performance −6), layoff rumors.
+  - Money: scam text ($700), tax surprise ($1,200), card fraud ($150), bad investment tip ($2,500).
+  - People: a friend borrows $500 (40% they repay, 60% you lose the money and the friend), a friend ghosts you, a parent's health scare, a parent asks for $800, a sibling blowup.
+  - Partners: a big argument, they go distant, you forget your anniversary (make it up for $150: 60% works), strange messages on their phone (confront: 55% harmless / 45% breakup).
+  - Pets: sick pet ($450), runaway pet.
+  - School: pop quiz, rumors, a bad group project. Kids: lost toy, grounded.
+  - Health: flu, sprained ankle, food poisoning.
+  - Fame: a post taken out of context (−5% followers), a tabloid story (−3% followers).
+- **Life going too well makes curveballs likelier:** Curveball events get weight × (1 + (mood − 60) / 40 + 0.3 if your family is rich): up to about ×2.3 at mood 100 for a rich player. Base weight is 0.8 each, and they join the normal pool of 336 events (now 377).
+
+**How it works (code):**
+- Web: `web/src/actions.js` adds `badHangout(p,id)` and changes the `spend`, `talk`, `compliment`, `play` and `vet` cases of `interact2`. `web/src/engine.js` adds `curveMul()` and uses it in `rollEvents`. New `web/content/events_curveball.json` (picked up automatically by `build.py`).
+- Swift: `Core/People.swift` adds `badHangout` and changes the same five cases. `Core/Events.swift` adds `curveMul` and uses it in `rollEvents`. `Core/Content.swift` adds `events_curveball` to `eventFiles`. New `TrueLife/Resources/Content/events_curveball.json` (a copy of the web file).
+- No new save fields.
+
+**Web ↔ Swift parity:** Done in both. The Swift part was not compiled (no Swift in Claude's container).
+
+**Tests:** new `web/test/curveballs.js` passes: of 400 conversations about 75% go well, 25% bad and 7% are blowups; 19% of hangouts go badly; 20% of compliments backfire; 41 events load; curveballs are 2.3× likelier at mood 100 for a rich player; car, job, partner and pet curveballs can't fire without those things; an adult-only event can't hit a 5-year-old. `court.js` was fixed: its 300-trial loops now reset `c.hist` per trial, because convictions in the loop piled up priors (from the criminal history change). `actor`, `celebrity`, `menus`, `fame_trickle`, `nolicense`, `priors`, `prison_buttons`, `fuzz`, `crimepick` and `adopt` pass. No Swift test added.
+
+**Files touched:** `web/src/actions.js`, `web/src/engine.js`, `web/content/events_curveball.json` (new), `web/dist/index.html`, `web/test/curveballs.js` (new), `web/test/court.js`, `TrueLife/Core/People.swift`, `TrueLife/Core/Events.swift`, `TrueLife/Core/Content.swift`, `TrueLife/Resources/Content/events_curveball.json` (new), `CHANGELOG.md`.
+
+**Not done / follow-ups:**
+- Coworker and tenant conversations (`web/src/work.js`) already fail about 40% of the time, so they were not changed. Dates, gifts and the other systems still need their own bad outcomes.
+- The numbers are untuned: check how it feels. The easiest dials are the 0.72 conversation base, the 0.15 hangout chance and the 0.8 event weight.
+- Possible later: curveballs for shopping (lemon cars), dating, side gigs, investments (market crashes) and social media posts that flop.
+
 ### Added (new icon wishlist for the latest features) – 2026-12-20, Claude
 **What the owner asked for:** a fresh list of the icons needed for all the new features, so the app can be filled in.
 

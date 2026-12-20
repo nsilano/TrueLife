@@ -143,7 +143,7 @@ public struct Catalog {
     public var jobs: [JobDef]
     public var world: JSON
 
-    public static let eventFiles = ["events_child", "events_teen", "events_adult", "events_senior", "events_life", "events_fame"]
+    public static let eventFiles = ["events_child", "events_teen", "events_adult", "events_senior", "events_life", "events_fame", "events_curveball"]
 
     public init(events: [LifeEvent], jobs: [JobDef], world: JSON) {
         self.events = events; self.jobs = jobs; self.world = world

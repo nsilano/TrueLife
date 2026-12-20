@@ -8,7 +8,7 @@ const EVENTS=[],JOBS=__jobs.jobs;const res=[];const ok=(n,c,x)=>res.push([c?"PAS
 newLife("T","Z","male",{country:"United States"});const c=C();S.pending=null;
 const K=id=>CRIMES.find(x=>x.id===id);
 // choice: 0 plead guilty (public defender), 1 public defender trial, 2 cheap firm trial, 3 expensive firm trial
-function trial(id,age,choice,money,record){c.age=age;c.money=money??1e7;c.record=record??1;c.prison=null;c.fugitive=false;S.pending=null;startTrial(K(id).charge,K(id).years,"You were arrested.");
+function trial(id,age,choice,money,record){c.age=age;c.money=money??1e7;c.record=record??1;c.hist={};c.prison=null;c.fugitive=false;S.pending=null;startTrial(K(id).charge,K(id).years,"You were arrested.");
  choose(0);const p=S.pending;if(choice==null)return p;choose([0,0,1,2][choice]);choose(choice===0?0:1);const y=c.prison?c.prison.total:0;const v=S.verdict;S.verdict=null;return{p,y,v}}
 // severity words
 ok("severity names",crimeSeverity([0,0])==="petty offense"&&crimeSeverity([0,1])==="misdemeanor"&&crimeSeverity([1,4])==="felony"&&crimeSeverity([8,20])==="serious felony"&&crimeSeverity([15,40])==="violent felony");

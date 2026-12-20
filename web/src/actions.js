@@ -695,22 +695,36 @@ function personDo(a,id,mode,v,ctx){if(a==="gift")return giveSelectedGift(id,v?.p
   return act(0,()=>{p.movied=c.age;c.money-=cost;closer(id,ri(4,9));add("mood",ri(2,4));calm(3);const t=pick([`You and ${n} watched ${mv[0]} and shared a giant bucket of popcorn.`,`${n} cried at the end of ${mv[0]}. You pretended not to.`,`You and ${n} argued about the plot of ${mv[0]} all the way home.`]);return R(t,true,{title:"Good times",body:t})})}
  return R("You can't do that.",false)}
 function interact(a,id){const p=person(id);if(isTenant(p)){KICK=p.first;try{return tenantInteract(a,id)}finally{KICK=null}}if(isSchoolPerson(p)){KICK=p.first;try{return schoolInteract(a,id)}finally{KICK=null}}if(isTeam(p)){KICK=p.first;try{return workInteract(a,id)}finally{KICK=null}}KICK=p?p.first:null;try{return interact2(a,id)}finally{KICK=null}}
+// Not every hangout or chat goes well: the bad ones cost closeness, mood and sometimes money.
+function badHangout(p,id){const c=C(),n=p.first,rom=isRomantic(p.rel),par=p.rel==="mother"||p.rel==="father",kid=p.rel==="child";
+ const loan=!rom&&!par&&!kid&&c.age>=18&&c.money>=px(100)&&ch(.3);let t;
+ if(loan){const m=Math.min(c.money,px(ri(40,200)));c.money-=m;t=pick([`${n} "forgot their wallet" again, so you covered everything: ${money(m)} in total.`,`${n} borrowed ${money(m)} and changed the subject when you brought it up.`])}
+ else if(rom)t=pick([`You and ${n} argued the whole evening about nothing.`,`${n} cancelled at the last minute and barely apologized.`,`${n} spent the whole date on their phone.`]);
+ else if(par)t=pick([`${n} lectured you about your life choices for two hours.`,`${n} was in a terrible mood and took it out on you.`,`You and ${n} got into an old argument and neither of you backed down.`]);
+ else if(kid)t=pick([`${n} threw a tantrum in public and you had to leave.`,`${n} wouldn't listen and the whole outing fell apart.`]);
+ else t=pick([`${n} spent the whole time complaining.`,`${n} got a bit too drunk and embarrassed you.`,`You and ${n} had a falling-out over something stupid.`]);
+ closer(id,-ri(2,8));add("mood",-ri(1,4));add("stress",ri(3,7));
+ return R(t,true,{title:"That Went Badly",tone:"bad",body:t,meters:[["Their Appreciation",person(id).close]]})}
 function interact2(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They're not around anymore.",false);if(!personActions(p).includes(a))return R("You can't do that.",false);
  const n=p.first,kid=c.age<13;
  switch(a){
- case"spend":if(p.spent===c.age)return R(`You already spent time with ${n} this year.`,false);return act(10,()=>{p.spent=c.age;closer(id,ri(4,10));add("mood",ri(1,3));calm(3);
+ case"spend":if(p.spent===c.age)return R(`You already spent time with ${n} this year.`,false);return act(10,()=>{p.spent=c.age;
+  if(!c.prison&&ch(.15+(p.close<30?.1:0)+(c.stress>70?.05:0)))return badHangout(p,id);
+  closer(id,ri(4,10));add("mood",ri(1,3));calm(3);
   if(c.prison)return R(`${n} came to visit you in prison.`);
   const L=(p.rel==="mother"||p.rel==="father")?(kid?[`You baked cookies with ${n}.`,`${n} read you a bedtime story.`,`You went to the zoo with ${n}.`]:[`You had a long dinner with ${n}.`,`You helped ${n} with chores around the house.`,`You watched an old movie with ${n}.`])
    :isRomantic(p.rel)?[`You and ${n} went on a picnic.`,`You had a cozy movie night with ${n}.`,`You and ${n} took a weekend trip.`]
    :p.rel==="child"?(p.age<13?[`You took ${n} to the playground.`,`You helped ${n} with homework.`]:[`You took ${n} out to lunch.`,`You and ${n} went to a ball game.`])
    :[`You hung out with ${n}.`,`You and ${n} played video games all afternoon.`,`You grabbed food with ${n}.`];return R(pick(L))});
  case"talk":if(p.talked===c.age)return R(`You already had a conversation with ${n} this year.`,false);
-  return act(0,()=>{p.talked=c.age;const good=ch(.5+(c.st.charm-50)/200+(p.close-50)/200);closer(id,good?ri(3,7):-ri(1,4));if(good)calm(3);
-   const topic=pick(TOPICS),agree=good?ri(62,96):ri(8,42);
-   return R(`You and ${n} talked about ${topic}. ${good?"You saw eye to eye.":"It got a little awkward."}`,true,{title:"Let's talk",body:`You and ${n} talked about ${topic}. ${good?"You saw eye to eye.":"It got a little awkward."}`,meters:[["Agreement",agree]]})});
+  return act(0,()=>{p.talked=c.age;const good=ch(Math.min(.9,Math.max(.4,.72+(c.st.charm-50)/250+(p.close-50)/300))),blow=!good&&ch(.25);
+   closer(id,good?ri(3,7):blow?-ri(8,15):-ri(2,6));if(good)calm(3);else{add("mood",-ri(2,5));add("stress",ri(3,blow?12:8))}
+   const topic=pick(TOPICS),agree=good?ri(62,96):blow?ri(0,14):ri(8,42);
+   const res=good?"You saw eye to eye.":blow?pick(["It turned into a shouting match.","They brought up something from years ago and stormed off.","You said something you couldn't take back."]):pick(["It got awkward.","Neither of you would back down.","They seemed distracted and short with you."]);
+   return R(`You and ${n} talked about ${topic}. ${res}`,true,{title:blow?"Blowup":"Let's talk",tone:good?"":"bad",body:`You and ${n} talked about ${topic}. ${res}`,meters:[["Agreement",agree]]})});
  case"compliment":if(p.comp===c.age)return R(`You already complimented ${n} this year. Don't overdo it.`,false);
-  return act(0,()=>{p.comp=c.age;const good=ch(.85);closer(id,good?ri(2,6):-1);if(good)add("mood",1);
-   const t=good?pick(COMPLIMENTS).replace(/\{n\}/g,n):`You tried to compliment ${n}, but it came out strange.`;
+  return act(0,()=>{p.comp=c.age;const good=ch(Math.min(.9,.78+(c.st.charm-50)/400));closer(id,good?ri(2,6):-ri(2,6));add("mood",good?1:-1);
+   const t=good?pick(COMPLIMENTS).replace(/\{n\}/g,n):pick([`You tried to compliment ${n}, but it came out strange.`,`${n} thought you were being sarcastic and got upset.`,`${n} took the compliment the wrong way and gave you a cold look.`]);
    return R(t,true,{title:good?"So sweet":"Oops",body:t,meters:[["Their Appreciation",person(id).close]]})});
  case"insult":return act(0,()=>{closer(id,-ri(6,15));add("stress",4);const t=ch(.5)?`You insulted ${n} and walked away feeling oddly powerful.`:`You insulted ${n}. The silence afterwards was loud.`;add("mood",ch(.5)?2:-4);
    return R(t,true,{title:"Ouch",tone:"bad",body:t,meters:[["Their Appreciation",person(id).close]]})});
@@ -733,9 +747,15 @@ function interact2(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They
  case"breakup":return act(0,()=>{c.people=c.people.filter(x=>x.id!==id);add("mood",p.rel==="spouse"?-12:-6);add("stress",10);
   if(p.rel==="spouse"){const half=Math.max(0,tr((c.money+c.invest)/2));const fromInv=Math.min(c.invest,half);c.invest-=fromInv;c.money-=half-fromInv;return R(`You divorced ${n}.`+(half>0?` They got ${money(half)} in the settlement.`:""))}
   return R(`You broke up with ${n}.`)});
- case"play":if(p.played===c.age)return R(`You already played with ${n} this year.`,false);return act(5,()=>{p.played=c.age;closer(id,ri(5,10));add("mood",ri(2,4));calm(5);return R(pick([`You played fetch with ${n} for an hour.`,`${n} curled up on your lap.`,`You took ${n} on a long walk.`]))});
+ case"play":if(p.played===c.age)return R(`You already played with ${n} this year.`,false);return act(5,()=>{p.played=c.age;
+  if(ch(.15)){const k=ri(0,2);closer(id,-2);add("mood",-ri(1,3));
+   if(k===0){const m=Math.min(c.money,px(ri(40,200)));c.money-=m;return R(`${n} knocked over a lamp and chewed through a cable. Cleaning up cost ${money(m)}.`)}
+   if(k===1){add("health",-ri(1,3));return R(`${n} got overexcited and bit you during play.`)}
+   add("stress",6);return R(`${n} bolted out the gate and you spent hours looking for them.`)}
+  closer(id,ri(5,10));add("mood",ri(2,4));calm(5);return R(pick([`You played fetch with ${n} for an hour.`,`${n} curled up on your lap.`,`You took ${n} on a long walk.`]))});
  case"vet":if(c.age>=18&&c.money<px(200))return R(`A vet visit costs ${money(px(200))}.`,false);
-  return act(0,()=>{if(c.age>=18)c.money-=px(200);p.life+=ch(.5)?1:0;closer(id,2);return R(`You took ${n} to the vet. They're in good shape.`)});}}
+  return act(0,()=>{if(c.age>=18)c.money-=px(200);if(ch(.3)){const x=Math.min(c.money,px(ri(100,600)));c.money-=x;add("mood",-3);closer(id,1);return R(`The vet found a problem with ${n}, and the treatment cost another ${money(x)}.`)}
+  p.life+=ch(.5)?1:0;closer(id,2);return R(`You took ${n} to the vet. They're in good shape.`)});}}
 // Things that only make sense in certain life situations (injuries, on the run, no home).
 function blockedByLife(id,arg){const c=C();
  const hurt=hasCond("broken_leg")?"broken leg":hasCond("broken_arm")?"broken arm":hasCond("concussion")?"concussion":null;

@@ -11,6 +11,21 @@ public var PERSON_ACTIONS: [String: (title: String, sub: String?, icon: String)]
     "breakup": ("Break Up", nil, "heartx"), "play": ("Play Together", "Both of you get happier", "paw"), "vet": ("Take to the Vet", "\(Fmt.money(Pr.px(200)))", "cross")] }
 
 extension Game {
+    /// Not every hangout goes well: the bad ones cost closeness, mood and sometimes money.
+    func badHangout(_ p: Person, _ id: String) -> Result {
+        let n = p.first, rom = isRomantic(p.rel), par = p.rel == "mother" || p.rel == "father", kid = p.rel == "child"
+        let loan = !rom && !par && !kid && c.age >= 18 && c.money >= Pr.px(100) && ch(0.3)
+        let t: String
+        if loan {
+            let m = min(c.money, Pr.px(ri(40, 200))); c.money -= m
+            t = pickS(["\(n) \"forgot their wallet\" again, so you covered everything: \(Fmt.money(m)) in total.", "\(n) borrowed \(Fmt.money(m)) and changed the subject when you brought it up."])
+        } else if rom { t = pickS(["You and \(n) argued the whole evening about nothing.", "\(n) cancelled at the last minute and barely apologized.", "\(n) spent the whole date on their phone."]) }
+        else if par { t = pickS(["\(n) lectured you about your life choices for two hours.", "\(n) was in a terrible mood and took it out on you.", "You and \(n) got into an old argument and neither of you backed down."]) }
+        else if kid { t = pickS(["\(n) threw a tantrum in public and you had to leave.", "\(n) wouldn't listen and the whole outing fell apart."]) }
+        else { t = pickS(["\(n) spent the whole time complaining.", "\(n) got a bit too drunk and embarrassed you.", "You and \(n) had a falling-out over something stupid."]) }
+        closer(id, -ri(2, 8)); add("mood", -ri(1, 4)); add("stress", ri(3, 7))
+        return R(t, modal: Modal(kicker: nil, title: "That Went Badly", body: t, tone: "bad", meters: [ModalMeter(label: "Their Appreciation", value: person(id)?.close ?? 0)]))
+    }
     public func personActions(_ p: Person) -> [String] {
         if !p.alive { return [] }
         if p.rel == "pet" { return ["play", "vet"] }
@@ -50,6 +65,7 @@ extension Game {
             if p.spent == c.age { return NO("You already spent time with \(n) this year.") }
             return act(10) {
                 setP { $0.spent = c.age }
+                if c.prison == nil && ch(0.15 + (p.close < 30 ? 0.1 : 0) + (c.stress > 70 ? 0.05 : 0)) { return badHangout(p, id) }
                 closer(id, ri(4, 10)); add("mood", ri(1, 3)); calm(3)
                 if c.prison != nil { return R("\(n) came to visit you in prison.") }
                 let L: [String]
@@ -66,18 +82,21 @@ extension Game {
             if p.talked == c.age { return NO("You already had a conversation with \(n) this year.") }
             return act(0) {
                 setP { $0.talked = c.age }
-                let good = ch(0.5 + Double(c.st.charm - 50) / 200 + Double(p.close - 50) / 200)
-                closer(id, good ? ri(3, 7) : -ri(1, 4)); if good { calm(3) }
-                let topic = pickS(Game.topics), agree = good ? ri(62, 96) : ri(8, 42)
-                let t = "You and \(n) talked about \(topic). \(good ? "You saw eye to eye." : "It got a little awkward.")"
-                return R(t, modal: Modal(kicker: nil, title: "Let's talk", body: t, tone: "", meters: [ModalMeter(label: "Agreement", value: agree)]))
+                let good = ch(min(0.9, max(0.4, 0.72 + Double(c.st.charm - 50) / 250 + Double(p.close - 50) / 300)))
+                let blow = !good && ch(0.25)
+                closer(id, good ? ri(3, 7) : blow ? -ri(8, 15) : -ri(2, 6))
+                if good { calm(3) } else { add("mood", -ri(2, 5)); add("stress", ri(3, blow ? 12 : 8)) }
+                let topic = pickS(Game.topics), agree = good ? ri(62, 96) : blow ? ri(0, 14) : ri(8, 42)
+                let res = good ? "You saw eye to eye." : blow ? pickS(["It turned into a shouting match.", "They brought up something from years ago and stormed off.", "You said something you couldn't take back."]) : pickS(["It got awkward.", "Neither of you would back down.", "They seemed distracted and short with you."])
+                let t = "You and \(n) talked about \(topic). \(res)"
+                return R(t, modal: Modal(kicker: nil, title: blow ? "Blowup" : "Let's talk", body: t, tone: good ? "" : "bad", meters: [ModalMeter(label: "Agreement", value: agree)]))
             }
         case "compliment":
             if p.comp == c.age { return NO("You already complimented \(n) this year. Don't overdo it.") }
             return act(0) {
                 setP { $0.comp = c.age }
-                let good = ch(0.85); closer(id, good ? ri(2, 6) : -1); if good { add("mood", 1) }
-                let t = good ? pickS(Game.compliments).replacingOccurrences(of: "{n}", with: n) : "You tried to compliment \(n), but it came out strange."
+                let good = ch(min(0.9, 0.78 + Double(c.st.charm - 50) / 400)); closer(id, good ? ri(2, 6) : -ri(2, 6)); add("mood", good ? 1 : -1)
+                let t = good ? pickS(Game.compliments).replacingOccurrences(of: "{n}", with: n) : pickS(["You tried to compliment \(n), but it came out strange.", "\(n) thought you were being sarcastic and got upset.", "\(n) took the compliment the wrong way and gave you a cold look."])
                 return R(t, modal: Modal(kicker: nil, title: good ? "So sweet" : "Oops", body: t, tone: "", meters: [ModalMeter(label: "Their Appreciation", value: person(id)?.close ?? 0)]))
             }
         case "insult":
@@ -129,11 +148,20 @@ extension Game {
             }
         case "play":
             if p.played == c.age { return NO("You already played with \(n) this year.") }
-            return act(5) { setP { $0.played = c.age }; closer(id, ri(5, 10)); add("mood", ri(2, 4)); calm(5); return R(pickS(["You played fetch with \(n) for an hour.", "\(n) curled up on your lap.", "You took \(n) on a long walk."])) }
+            return act(5) {
+                setP { $0.played = c.age }
+                if ch(0.15) {
+                    let k = ri(0, 2); closer(id, -2); add("mood", -ri(1, 3))
+                    if k == 0 { let m = min(c.money, Pr.px(ri(40, 200))); c.money -= m; return R("\(n) knocked over a lamp and chewed through a cable. Cleaning up cost \(Fmt.money(m)).") }
+                    if k == 1 { add("health", -ri(1, 3)); return R("\(n) got overexcited and bit you during play.") }
+                    add("stress", 6); return R("\(n) bolted out the gate and you spent hours looking for them.")
+                }
+                closer(id, ri(5, 10)); add("mood", ri(2, 4)); calm(5); return R(pickS(["You played fetch with \(n) for an hour.", "\(n) curled up on your lap.", "You took \(n) on a long walk."])) }
         default: // vet
             if c.age >= 18 && c.money < Pr.px(200) { return NO("A vet visit costs \(Fmt.money(Pr.px(200))).") }
             return act(0) {
                 if c.age >= 18 { c.money -= Pr.px(200) }
+                if ch(0.3) { let x = min(c.money, Pr.px(ri(100, 600))); c.money -= x; add("mood", -3); closer(id, 1); return R("The vet found a problem with \(n), and the treatment cost another \(Fmt.money(x)).") }
                 setP { $0.life = ($0.life ?? 10) + (self.ch(0.5) ? 1 : 0) }; closer(id, 2)
                 return R("You took \(n) to the vet. They're in good shape.")
             }

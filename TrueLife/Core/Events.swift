@@ -2,12 +2,14 @@ import Foundation
 
 extension Game {
     // MARK: Rolling events
+    /// Curveballs come more often when life is going too well: high mood or a rich family doubles their weight at most.
+    var curveMul: Double { 1 + Double(max(0, c.st.mood - 60)) / 40 + (c.wealth == "rich" ? 0.3 : 0) }
     func rollEvents() {
         let count = wpick([1, 2, 3, 4]) { [30.0, 40.0, 20.0, 10.0][$0 - 1] } ?? 1
         var pool = events.filter { eligible($0) }
         for _ in 0..<count {
             if !c.alive { return }
-            let e = wpick(pool.map { Optional($0) } + [nil]) { $0 != nil ? ($0!.weight ?? 1) : 3 } ?? nil
+            let e = wpick(pool.map { Optional($0) } + [nil]) { $0 != nil ? ($0!.weight ?? 1) * ($0!.cat == "Curveball" ? curveMul : 1) : 3 } ?? nil
             guard let ev = e else { continue }
             pool.removeAll { $0.id == ev.id }
             if let ch = ev.choices, !ch.isEmpty { if s.pending != nil { continue }; present(ev) } else { happen(ev) }

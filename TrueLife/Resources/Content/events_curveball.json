@@ -1,0 +1,912 @@
+{
+ "events": [
+  {
+   "id": "cb_pothole",
+   "text": "A pothole at speed wrecked a tire and bent a rim on your {car}.",
+   "minAge": 16,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Pothole",
+   "cat": "Curveball",
+   "requires": {
+    "hasCar": true,
+    "minMoney": 420
+   },
+   "effects": {
+    "money": -420,
+    "stats": {
+     "mood": -3
+    }
+   }
+  },
+  {
+   "id": "cb_hit_run",
+   "text": "Someone clipped your {car} in a parking lot and drove off without leaving a note.",
+   "minAge": 16,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Hit and Run",
+   "cat": "Curveball",
+   "requires": {
+    "hasCar": true,
+    "minMoney": 650
+   },
+   "effects": {
+    "money": -650,
+    "stress": 5,
+    "stats": {
+     "mood": -4
+    }
+   }
+  },
+  {
+   "id": "cb_towed",
+   "text": "Your {car} was towed from a spot you thought was legal.",
+   "minAge": 16,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Towed",
+   "cat": "Curveball",
+   "requires": {
+    "hasCar": true,
+    "minMoney": 280
+   },
+   "effects": {
+    "money": -280,
+    "stress": 6,
+    "stats": {
+     "mood": -4
+    }
+   }
+  },
+  {
+   "id": "cb_speed_camera",
+   "text": "A speed camera flashed you on an empty road. The ticket arrived a week later.",
+   "minAge": 16,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Speed Camera",
+   "cat": "Curveball",
+   "requires": {
+    "hasCar": true,
+    "license": true,
+    "minMoney": 220
+   },
+   "effects": {
+    "money": -220,
+    "stats": {
+     "mood": -3
+    }
+   }
+  },
+  {
+   "id": "cb_transmission",
+   "text": "Your {car} started shuddering between gears.",
+   "minAge": 16,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Strange Noises",
+   "cat": "Curveball",
+   "requires": {
+    "hasCar": true
+   },
+   "choices": [
+    {
+     "text": "Fix it now ($1,800)",
+     "result": "The mechanic found the problem early and fixed it.",
+     "requires": {
+      "minMoney": 1800
+     },
+     "effects": {
+      "money": -1800,
+      "stats": {
+       "mood": -2
+      }
+     }
+    },
+    {
+     "text": "Keep driving and hope",
+     "result": "It held together. For now.",
+     "effects": {
+      "stats": {
+       "mood": -1
+      }
+     },
+     "chance": 0.5,
+     "failResult": "The transmission died on the highway. The tow and the rebuild cost a fortune.",
+     "failEffects": {
+      "money": -3200,
+      "stress": 8,
+      "stats": {
+       "mood": -8
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "cb_pipe_burst",
+   "text": "A pipe burst in the wall while you were at work and flooded the kitchen.",
+   "minAge": 20,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Burst Pipe",
+   "cat": "Curveball",
+   "requires": {
+    "home": "own",
+    "minMoney": 2400
+   },
+   "effects": {
+    "money": -2400,
+    "stress": 8,
+    "stats": {
+     "mood": -5
+    }
+   }
+  },
+  {
+   "id": "cb_ceiling_leak",
+   "text": "The apartment upstairs flooded and water poured through your ceiling.",
+   "minAge": 18,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Water Damage",
+   "cat": "Curveball",
+   "requires": {
+    "home": "rent",
+    "minMoney": 300
+   },
+   "effects": {
+    "money": -300,
+    "stress": 5,
+    "stats": {
+     "mood": -3
+    }
+   }
+  },
+  {
+   "id": "cb_break_in",
+   "text": "Someone broke in while you were out and took your electronics.",
+   "minAge": 19,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Break-In",
+   "cat": "Curveball",
+   "requires": {
+    "minMoney": 900,
+    "hasJob": true
+   },
+   "effects": {
+    "money": -900,
+    "stress": 10,
+    "stats": {
+     "mood": -8
+    }
+   }
+  },
+  {
+   "id": "cb_neighbor_noise",
+   "text": "Your neighbors threw loud parties every night this week and you barely slept.",
+   "minAge": 19,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Loud Neighbors",
+   "cat": "Curveball",
+   "effects": {
+    "stress": 8,
+    "stats": {
+     "mood": -4,
+     "health": -2
+    }
+   }
+  },
+  {
+   "id": "cb_lost_wallet",
+   "text": "You lost your wallet on a trip. Replacing everything was a headache.",
+   "minAge": 16,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Lost Wallet",
+   "cat": "Curveball",
+   "requires": {
+    "minMoney": 200
+   },
+   "effects": {
+    "money": -200,
+    "stats": {
+     "mood": -5
+    }
+   }
+  },
+  {
+   "id": "cb_cracked_phone",
+   "text": "You dropped your phone and the screen shattered.",
+   "minAge": 12,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Cracked Screen",
+   "cat": "Curveball",
+   "requires": {
+    "minMoney": 300
+   },
+   "effects": {
+    "money": -300,
+    "stats": {
+     "mood": -4
+    }
+   }
+  },
+  {
+   "id": "cb_boss_blame",
+   "text": "Your boss blamed you for a mistake that wasn't yours.",
+   "minAge": 18,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Blamed",
+   "cat": "Curveball",
+   "requires": {
+    "hasJob": true
+   },
+   "effects": {
+    "performance": -8,
+    "stress": 8,
+    "stats": {
+     "mood": -6
+    }
+   }
+  },
+  {
+   "id": "cb_forced_overtime",
+   "text": "Your manager announced unpaid overtime for the whole team until further notice.",
+   "minAge": 18,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Mandatory Overtime",
+   "cat": "Curveball",
+   "requires": {
+    "hasJob": true
+   },
+   "effects": {
+    "stress": 10,
+    "fitness": -1,
+    "stats": {
+     "mood": -5
+    }
+   }
+  },
+  {
+   "id": "cb_stolen_idea",
+   "text": "A coworker presented your idea in a meeting as their own.",
+   "minAge": 18,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Stolen Idea",
+   "cat": "Curveball",
+   "requires": {
+    "hasJob": true
+   },
+   "effects": {
+    "performance": -5,
+    "stress": 6,
+    "stats": {
+     "mood": -6
+    }
+   }
+  },
+  {
+   "id": "cb_raise_freeze",
+   "text": "The company froze raises this year.",
+   "minAge": 20,
+   "maxAge": 65,
+   "weight": 0.8,
+   "title": "Raise Freeze",
+   "cat": "Curveball",
+   "requires": {
+    "hasJob": true
+   },
+   "choices": [
+    {
+     "text": "Grin and bear it",
+     "result": "You told yourself next year will be better.",
+     "effects": {
+      "stats": {
+       "mood": -3
+      }
+     }
+    },
+    {
+     "text": "Ask for one anyway",
+     "result": "Your boss quietly slipped you a one-time bonus.",
+     "effects": {
+      "money": 1500,
+      "stats": {
+       "mood": 4
+      }
+     },
+     "chance": 0.3,
+     "failResult": "Your boss remembered the request, and not kindly.",
+     "failEffects": {
+      "performance": -6,
+      "stats": {
+       "mood": -5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "cb_job_scare",
+   "text": "Rumors spread that your department is about to be cut.",
+   "minAge": 20,
+   "maxAge": 65,
+   "weight": 0.8,
+   "title": "Rumors",
+   "cat": "Curveball",
+   "requires": {
+    "hasJob": true
+   },
+   "effects": {
+    "stress": 10,
+    "stats": {
+     "mood": -4
+    }
+   }
+  },
+  {
+   "id": "cb_scam_text",
+   "text": "A convincing text message scam drained part of your savings.",
+   "minAge": 16,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Scam",
+   "cat": "Curveball",
+   "requires": {
+    "minMoney": 1000
+   },
+   "effects": {
+    "money": -700,
+    "stress": 8,
+    "stats": {
+     "mood": -6
+    }
+   }
+  },
+  {
+   "id": "cb_tax_surprise",
+   "text": "A tax mistake caught up with you: you owe more than expected.",
+   "minAge": 20,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Tax Surprise",
+   "cat": "Curveball",
+   "requires": {
+    "minMoney": 1500,
+    "hasJob": true
+   },
+   "effects": {
+    "money": -1200,
+    "stress": 7,
+    "stats": {
+     "mood": -4
+    }
+   }
+  },
+  {
+   "id": "cb_card_fraud",
+   "text": "Someone used your card number overseas. The bank sorted it out, but not before a week of hassle.",
+   "minAge": 18,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Card Fraud",
+   "cat": "Curveball",
+   "requires": {
+    "minMoney": 150
+   },
+   "effects": {
+    "money": -150,
+    "stress": 6,
+    "stats": {
+     "mood": -3
+    }
+   }
+  },
+  {
+   "id": "cb_bad_tip",
+   "text": "You acted on a hot investment tip from an acquaintance and lost money.",
+   "minAge": 21,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Bad Tip",
+   "cat": "Curveball",
+   "requires": {
+    "minMoney": 5000
+   },
+   "effects": {
+    "money": -2500,
+    "stats": {
+     "mood": -5
+    }
+   }
+  },
+  {
+   "id": "cb_friend_loan",
+   "text": "{friend} asks to borrow $500 and swears they'll pay you back.",
+   "minAge": 16,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Can You Lend Me...",
+   "cat": "Curveball",
+   "requires": {
+    "minMoney": 600
+   },
+   "choices": [
+    {
+     "text": "Lend it",
+     "result": "{friend} paid you back with a thank-you.",
+     "effects": {
+      "relationship": {
+       "friend": 5
+      }
+     },
+     "chance": 0.4,
+     "failResult": "{friend} never paid you back and stopped answering your texts.",
+     "failEffects": {
+      "money": -500,
+      "relationship": {
+       "friend": -15
+      },
+      "stats": {
+       "mood": -4
+      }
+     }
+    },
+    {
+     "text": "Say no",
+     "result": "{friend} said it was fine, but things got awkward.",
+     "effects": {
+      "relationship": {
+       "friend": -6
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "cb_friend_ghost",
+   "text": "{friend} has gone quiet and hasn't answered your messages in months.",
+   "minAge": 12,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Ghosted",
+   "cat": "Curveball",
+   "effects": {
+    "relationship": {
+     "friend": -10
+    },
+    "stats": {
+     "mood": -4
+    }
+   }
+  },
+  {
+   "id": "cb_parent_scare",
+   "text": "{parent} had a health scare and you spent the week worrying.",
+   "minAge": 18,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Health Scare",
+   "cat": "Curveball",
+   "effects": {
+    "relationship": {
+     "parent": 3
+    },
+    "stress": 8,
+    "stats": {
+     "mood": -6
+    }
+   }
+  },
+  {
+   "id": "cb_parent_money",
+   "text": "{parent} is struggling to pay a bill and asks for your help.",
+   "minAge": 22,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Money Trouble",
+   "cat": "Curveball",
+   "choices": [
+    {
+     "text": "Help out ($800)",
+     "result": "{parent} was moved that you stepped up.",
+     "requires": {
+      "minMoney": 800
+     },
+     "effects": {
+      "money": -800,
+      "relationship": {
+       "parent": 10
+      },
+      "stats": {
+       "mood": 2
+      }
+     }
+    },
+    {
+     "text": "Say you can't",
+     "result": "{parent} said they understood, but you could hear the disappointment.",
+     "effects": {
+      "relationship": {
+       "parent": -8
+      },
+      "stats": {
+       "mood": -4
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "cb_sibling_fight",
+   "text": "{sibling} and you had a blowup over something small that got out of hand.",
+   "minAge": 10,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Blowup",
+   "cat": "Curveball",
+   "effects": {
+    "relationship": {
+     "sibling": -12
+    },
+    "stress": 5,
+    "stats": {
+     "mood": -4
+    }
+   }
+  },
+  {
+   "id": "cb_partner_fight",
+   "text": "{partner} and you had a huge argument about money.",
+   "minAge": 18,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Big Fight",
+   "cat": "Curveball",
+   "requires": {
+    "hasPartner": true
+   },
+   "effects": {
+    "relationship": {
+     "partner": -12
+    },
+    "stress": 8,
+    "stats": {
+     "mood": -6
+    }
+   }
+  },
+  {
+   "id": "cb_partner_distant",
+   "text": "{partner} has been distant lately and won't say why.",
+   "minAge": 18,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Distant",
+   "cat": "Curveball",
+   "requires": {
+    "hasPartner": true
+   },
+   "effects": {
+    "relationship": {
+     "partner": -8
+    },
+    "stress": 6,
+    "stats": {
+     "mood": -5
+    }
+   }
+  },
+  {
+   "id": "cb_forgot_anniversary",
+   "text": "You forgot your anniversary with {partner}.",
+   "minAge": 18,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Forgotten Anniversary",
+   "cat": "Curveball",
+   "requires": {
+    "hasPartner": true
+   },
+   "choices": [
+    {
+     "text": "Apologize and make it up to them ($150)",
+     "result": "{partner} forgave you after a nice dinner.",
+     "requires": {
+      "minMoney": 150
+     },
+     "effects": {
+      "money": -150,
+      "relationship": {
+       "partner": 5
+      }
+     },
+     "chance": 0.6,
+     "failResult": "{partner} said the dinner didn't fix it.",
+     "failEffects": {
+      "money": -150,
+      "relationship": {
+       "partner": -6
+      },
+      "stats": {
+       "mood": -3
+      }
+     }
+    },
+    {
+     "text": "Brush it off",
+     "result": "{partner} didn't say much, which was worse than yelling.",
+     "effects": {
+      "relationship": {
+       "partner": -12
+      },
+      "stats": {
+       "mood": -3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "cb_strange_messages",
+   "text": "You saw strange messages on {partner}'s phone.",
+   "minAge": 20,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Strange Messages",
+   "cat": "Curveball",
+   "requires": {
+    "hasPartner": true
+   },
+   "choices": [
+    {
+     "text": "Confront them",
+     "result": "It was a surprise party being planned. Awkward, but sweet.",
+     "effects": {
+      "relationship": {
+       "partner": 6
+      },
+      "stats": {
+       "mood": 3
+      }
+     },
+     "chance": 0.55,
+     "failResult": "{partner} confessed. It was worse than you thought.",
+     "failEffects": {
+      "breakUp": true,
+      "stress": 10,
+      "stats": {
+       "mood": -15
+      }
+     }
+    },
+    {
+     "text": "Ignore it",
+     "result": "You said nothing, but it kept eating at you.",
+     "effects": {
+      "stress": 8,
+      "stats": {
+       "mood": -3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "cb_pet_sick",
+   "text": "{pet} got sick and needed an urgent vet visit.",
+   "minAge": 8,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Sick Pet",
+   "cat": "Curveball",
+   "requires": {
+    "hasPet": true,
+    "minMoney": 450
+   },
+   "effects": {
+    "money": -450,
+    "stats": {
+     "mood": -5
+    }
+   }
+  },
+  {
+   "id": "cb_pet_escaped",
+   "text": "{pet} slipped out the door and you spent the night searching for them.",
+   "minAge": 8,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Runaway",
+   "cat": "Curveball",
+   "requires": {
+    "hasPet": true
+   },
+   "effects": {
+    "stress": 8,
+    "stats": {
+     "mood": -4
+    }
+   }
+  },
+  {
+   "id": "cb_pop_quiz",
+   "text": "A surprise test caught you unprepared.",
+   "minAge": 8,
+   "maxAge": 25,
+   "weight": 0.8,
+   "title": "Pop Quiz",
+   "cat": "Curveball",
+   "requires": {
+    "inSchool": true
+   },
+   "effects": {
+    "grades": -4,
+    "stress": 5,
+    "stats": {
+     "mood": -3
+    }
+   }
+  },
+  {
+   "id": "cb_rumor",
+   "text": "Someone spread a mean rumor about you at school.",
+   "minAge": 10,
+   "maxAge": 20,
+   "weight": 0.8,
+   "title": "Rumor",
+   "cat": "Curveball",
+   "requires": {
+    "inSchool": true
+   },
+   "effects": {
+    "stress": 7,
+    "stats": {
+     "mood": -6
+    }
+   }
+  },
+  {
+   "id": "cb_group_project",
+   "text": "Your group project partner did nothing, and your grade took the hit.",
+   "minAge": 11,
+   "maxAge": 25,
+   "weight": 0.8,
+   "title": "Group Project",
+   "cat": "Curveball",
+   "requires": {
+    "inSchool": true
+   },
+   "effects": {
+    "grades": -3,
+    "stats": {
+     "mood": -4
+    }
+   }
+  },
+  {
+   "id": "cb_lost_toy",
+   "text": "You lost your favorite toy at the park and couldn't stop thinking about it.",
+   "minAge": 3,
+   "maxAge": 11,
+   "weight": 0.8,
+   "title": "Lost Toy",
+   "cat": "Curveball",
+   "effects": {
+    "stats": {
+     "mood": -5
+    }
+   }
+  },
+  {
+   "id": "cb_grounded",
+   "text": "You got grounded for something you swear you didn't do.",
+   "minAge": 8,
+   "maxAge": 16,
+   "weight": 0.8,
+   "title": "Grounded",
+   "cat": "Curveball",
+   "effects": {
+    "relationship": {
+     "parents": -3
+    },
+    "stats": {
+     "mood": -6
+    }
+   }
+  },
+  {
+   "id": "cb_flu",
+   "text": "You came down with a nasty flu and spent a week in bed.",
+   "minAge": 5,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Nasty Flu",
+   "cat": "Curveball",
+   "effects": {
+    "stress": 3,
+    "stats": {
+     "health": -8,
+     "mood": -4
+    }
+   }
+  },
+  {
+   "id": "cb_sprain",
+   "text": "You twisted your ankle on a stair and it took weeks to heal.",
+   "minAge": 6,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Sprained Ankle",
+   "cat": "Curveball",
+   "effects": {
+    "fitness": -2,
+    "stats": {
+     "health": -6,
+     "mood": -3
+    }
+   }
+  },
+  {
+   "id": "cb_food_poisoning",
+   "text": "Bad takeout gave you food poisoning.",
+   "minAge": 8,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Food Poisoning",
+   "cat": "Curveball",
+   "effects": {
+    "stats": {
+     "health": -7,
+     "mood": -5
+    }
+   }
+  },
+  {
+   "id": "cb_post_backlash",
+   "text": "A post of yours was taken out of context and went viral for the wrong reasons.",
+   "minAge": 14,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Taken Out of Context",
+   "cat": "Curveball",
+   "requires": {
+    "minFame": 10
+   },
+   "effects": {
+    "followers": -0.05,
+    "stress": 10,
+    "stats": {
+     "mood": -8
+    }
+   }
+  },
+  {
+   "id": "cb_tabloid",
+   "text": "A tabloid printed a made-up story about you.",
+   "minAge": 14,
+   "maxAge": 95,
+   "weight": 0.8,
+   "title": "Tabloid Story",
+   "cat": "Curveball",
+   "requires": {
+    "minFame": 30
+   },
+   "effects": {
+    "followers": -0.03,
+    "stress": 8,
+    "stats": {
+     "mood": -7
+    }
+   }
+  }
+ ]
+}

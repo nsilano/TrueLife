@@ -623,9 +623,11 @@ function die(cause){const c=C();if(!c.alive)return;c.alive=false;c.cause=cause;c
 // Auto-prompt for the driving test the year a player reaches the driving age of their country.
 function drivePrompt(){const c=C();if(c.license||c.drvAsked||c.prison||c.age<driveAge()||S.pending)return;c.drvAsked=true;const D=DRIVE[c.country]||[18,""];
  S.pending={kind:"drive",id:"drive",title:"Time to Drive?",cat:"Driving",text:`You're ${c.age}, old enough to get a driver's license in ${c.country}. ${D[1]} Ready to take the driving test?`,choices:[{i:0,text:"Take the driving test",ok:true},{i:1,text:"Maybe later",ok:true}]}}
+// Curveballs come more often when life is going too well: high mood or a rich family doubles their weight at most.
+function curveMul(){const c=C();return 1+Math.max(0,c.st.mood-60)/40+(c.wealth==="rich"?.3:0)}
 function rollEvents(){const count=wpick([1,2,3,4],n=>[30,40,20,10][n-1]);let pool=EVENTS.filter(eligible);
  for(let i=0;i<count;i++){if(!C().alive)return;
-  const e=wpick([...pool,null],x=>x?(x.weight??1):3);if(!e)continue;
+  const e=wpick([...pool,null],x=>x?(x.weight??1)*(x.cat==="Curveball"?curveMul():1):3);if(!e)continue;
   pool=pool.filter(x=>x.id!==e.id);
   if(e.choices&&e.choices.length){if(S.pending)continue;present(e)}else happen(e)}
  rollFameEvent()}
