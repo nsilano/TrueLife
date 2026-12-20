@@ -10,7 +10,7 @@ assert(n(100)>n(90)&&n(90)>n(80)&&n(80)>n(68));assert(w(100)>w(90)&&w(90)>w(80)&
 assert(awardNominationChance("mine",100,100,100,100)<.60);
 assert.equal(awardWinChance(awardBaseOdds("mine",100,100,100,100),"mine",0,true),.38);
 assert(awardNominationChance("show",100,100,100,100)<=.45);
-assert(awardWinChance(100,"mine",0,true)<=.42); // also cap old saved pending nominations
+assert(awardWinChance(100,"mine",0,true)<=.47); // also cap old saved pending nominations
 assert(awardWinChance(35,"mine",3,true)<awardWinChance(35,"mine",2,true));
 assert(awardWinChance(35,"mine",10,true)<awardWinChance(35,"mine",3,true));
 assert(awardWinChance(35,"mine",100,true)>0);

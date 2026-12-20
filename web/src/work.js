@@ -735,7 +735,7 @@ function finishSeries(){
  {kicker:"Television",title:renewed?"Next season confirmed":"Series cancelled",tone:renewed?"yes":"no",icon:"film",body:renewed?s.title+" will return for season "+(s.season+1)+".":s.title+" will not return next season."+(cancelReason?" "+cancelReason+" This was outside your control.":""),
   rows:[...showRows,["Seasons aired",s.season]],meters:[["Popularity",retention],["Audience impact",impact]]});
  if(!renewed){a.show=null;return}
- s.year=c.age;s.season++;s.pop=retention;s.perf=Math.floor(a.skill*.6);yrBump("screenRole")
+ s.year=c.age;s.season++;s.pop=retention;s.perf=Math.floor(a.skill*.6);s.teamRehearsals=0;s.awardPrep=0;yrBump("screenRole")
 }
 // Feature films settle once, on the first birthday after filming.
 function filmShareOdds(a,r,pct){
@@ -868,7 +868,7 @@ function actorAction(command){return act(0,()=>{
   p.close=clamp(p.close+delta);
   if(action==="befriend"){p.rel="friend";S.friendsMade=(S.friendsMade||0)+1}
   if(action==="askout"){p.rel="partner";p.met=c.age;p.income=px(25000+ri(0,45000));}
-  if(action==="rehearse"){s.perf=clamp(s.perf+(p.close>=50?7:4));a.skill=clamp(a.skill+1)}
+  if(action==="rehearse"){s.perf=clamp(s.perf+(p.close>=50?7:4));a.skill=clamp(a.skill+1);s.teamRehearsals=Math.min(6,(s.teamRehearsals||0)+1)}
   const msg={askout:"You started dating "+p.first,befriend:"You became friends with "+p.first,compliment:"You complimented "+p.first,talk:"You caught up with "+p.first,gift:"You gave "+p.first+" a present",hookup:"You spent the night with "+p.first,insult:"You insulted "+p.first,rehearse:"You ran lines with "+p.first,spend:"You hung out with "+p.first}[action];
   return done(info[1],msg+". Relationship "+p.close+"/100."+(action==="rehearse"?" Performance "+s.perf+"/100.":""),action==="insult"?"no":"yes")
  }
@@ -894,10 +894,10 @@ function actorAction(command){return act(0,()=>{
    publicFameChange((good?1:-1)*Math.max(1,Math.round(intensity*(good?6:8)/100)));
    return R(body,true,{kicker:"Acting",title:"Publicity stunt",body,tone,icon:"star",meters:[[good?"Positive publicity":"Negative publicity",intensity,tone]]})}
   if(op==="vlessonPrompt"&&s.voice){const cost=px(300);return ask("Voice lessons","Work with a vocal coach on range, accents and breath control for "+s.title+".",[["Cost",money(cost)],["Lessons left",2-yrCount("vlesson")]],yrCount("vlesson")<2?[["Take a lesson · "+money(cost),"vlesson"],["Back","cancel"]]:[["Back","cancel"]],"Mind & Body",[["Performance",s.perf]])}
-  if(op==="vlesson"&&s.voice){const cost=px(300);if(yrCount("vlesson")>=2)return R("No voice lessons left this year.",false);if(c.money<cost)return done("Too expensive","You need "+money(cost)+" for a lesson.","no");c.money-=cost;yrBump("vlesson");s.perf=clamp(s.perf+7);a.skill=clamp(a.skill+1);return done("Voice lesson","Your coach worked on your range. Performance is now "+s.perf+"/100.")}
+  if(op==="vlesson"&&s.voice){const cost=px(300);if(yrCount("vlesson")>=2)return R("No voice lessons left this year.",false);if(c.money<cost)return done("Too expensive","You need "+money(cost)+" for a lesson.","no");c.money-=cost;yrBump("vlesson");s.awardPrep=Math.min(4,(s.awardPrep||0)+1);s.perf=clamp(s.perf+7);a.skill=clamp(a.skill+1);return done("Voice lesson","Your coach worked on your range. Performance is now "+s.perf+"/100.")}
   if(op==="practicePrompt"||op==="developPrompt")return ask(op==="practicePrompt"?"Practice lines":"Develop your character",op==="practicePrompt"?"Set aside time to work through your scenes.":"Study your character's motivations and try a new approach.",[],[["Start",op==="practicePrompt"?"practice":"develop"],["Cancel","cancel"]],"On set",[["Performance",s.perf]]);
-  if(op==="practice"&&yrCount("lines")<3){yrBump("lines");s.perf=clamp(s.perf+9);a.skill=clamp(a.skill+1);return done("Lines rehearsed","You practiced as "+s.part+". Performance is now "+s.perf+"/100.")}
-  if(op==="develop"&&!yrCount("developTV")){yrBump("developTV");s.perf=clamp(s.perf+8);return done("In character","You explored "+s.part+"'s motivations. Performance is now "+s.perf+"/100.")}
+  if(op==="practice"&&yrCount("lines")<3){yrBump("lines");s.awardPrep=Math.min(4,(s.awardPrep||0)+1);s.perf=clamp(s.perf+9);a.skill=clamp(a.skill+1);return done("Lines rehearsed","You practiced as "+s.part+". Performance is now "+s.perf+"/100.")}
+  if(op==="develop"&&!yrCount("developTV")){yrBump("developTV");s.awardPrep=Math.min(4,(s.awardPrep||0)+1);s.perf=clamp(s.perf+8);return done("In character","You explored "+s.part+"'s motivations. Performance is now "+s.perf+"/100.")}
   return R("That activity is unavailable or already completed this year.",false)}
  if(op==="extra"){const next=nextExtra();return !next||yrCount("background")>=3?R("No more background calls this year.",false):ask("Extra","Find a paid background part on a local film set. Each completed shoot builds your portfolio.",[["Calls left",castingBoard("extra").filter(r=>!yrCount("closed"+r.key)).length]],[["Search for work","view|"+next.key]])}
  const r=["film","tv","voice","extra"].flatMap(castingBoard).find(x=>x.key===key);
@@ -1002,20 +1002,26 @@ function resolveCarpet(p,i){
 // ---- Awards ----
 const AWARD_NAME={film:"Golden Lantern Awards",tv:"Prime Beacon Awards"};
 // Competitive nominations and wins, with diminishing returns for repeated career wins.
-function awardNominationChance(kind,perf,crit,aud,rep,publicFame=0){
- const odds=kind==="mine"?10+(perf-68)*.9+(crit-75)*.35+(aud-65)*.18+rep*.03+clamp(publicFame)*.08:kind==="show"?8+(crit-75)*.85+(aud-65)*.45:6+(crit-75)*.2+(aud-65)*.1;
- return Math.max(0,Math.min(kind==="mine"?65:kind==="show"?45:15,odds))/100}
-function awardBaseOdds(kind,perf,crit,aud,rep,publicFame=0){
- const odds=kind==="mine"?7+(perf-68)*.55+(crit-75)*.28+rep*.035+clamp(publicFame)*.04:kind==="show"?8+(crit-75)*.65+(aud-65)*.3:12;
- return Math.max(1,Math.min(kind==="co"?15:kind==="mine"?39:35,Math.round(odds)))}
+// Co-star chemistry, completed team rehearsals and individual preparation on this production.
+// Reception and acting performance scale the bonus; do not invent a separate co-star performance stat.
+function awardTeamwork(s,crit,aud){
+ const cast=(s.cast||[]).filter(m=>!["Director","Producer"].includes(m.role));
+ const bond=Math.max(0,(castBond({cast})-50)/50),rehearsals=Math.min(6,Math.max(0,s.teamRehearsals||0))/6,prep=Math.min(4,Math.max(0,s.awardPrep||0))/4;
+ return Math.min(1,(.4*bond+.4*rehearsals+.2*prep)*Math.min(clamp(s.perf),(clamp(crit)+clamp(aud))/2)/100)}
+function awardNominationChance(kind,perf,crit,aud,rep,publicFame=0,teamwork=0){
+ const odds=kind==="mine"?10+(perf-68)*.9+(crit-75)*.35+(aud-65)*.18+rep*.03+clamp(publicFame)*.08+8*Math.max(0,Math.min(1,teamwork)):kind==="show"?8+(crit-75)*.85+(aud-65)*.45:6+(crit-75)*.2+(aud-65)*.1;
+ return Math.max(0,Math.min(kind==="mine"?73:kind==="show"?45:15,odds))/100}
+function awardBaseOdds(kind,perf,crit,aud,rep,publicFame=0,teamwork=0){
+ const odds=kind==="mine"?7+(perf-68)*.55+(crit-75)*.28+rep*.035+clamp(publicFame)*.04+5*Math.max(0,Math.min(1,teamwork)):kind==="show"?8+(crit-75)*.65+(aud-65)*.3:12;
+ return Math.max(1,Math.min(kind==="co"?15:kind==="mine"?44:35,Math.round(odds)))}
 function awardWinChance(base,kind,priorWins,attend){
- const odds=Math.max(0,Math.min(kind==="co"?15:kind==="mine"?39:35,base))+(attend&&kind==="mine"?3:0);
+ const odds=Math.max(0,Math.min(kind==="co"?15:kind==="mine"?44:35,base))+(attend&&kind==="mine"?3:0);
  const taper=kind==="co"?1:Math.max(.25,Math.pow(.85,Math.max(0,priorWins-2)));
  return odds*taper/100}
 function awardCheck(s,tv,credit){
  const c=C(),a=c.actor,crit=credit.critical||0,aud=creditAudience(credit)||0,rep=actRep(a),publicFame=fame();
  if(crit<75||aud<65||c.prison||c.retired)return;
- const nominate=kind=>ch(awardNominationChance(kind,s.perf,crit,aud,rep,publicFame)),odds=kind=>awardBaseOdds(kind,s.perf,crit,aud,rep,publicFame),noms=[];
+ const teamwork=awardTeamwork(s,crit,aud),nominate=kind=>ch(awardNominationChance(kind,s.perf,crit,aud,rep,publicFame,teamwork)),odds=kind=>awardBaseOdds(kind,s.perf,crit,aud,rep,publicFame,teamwork),noms=[];
  if(nominate("show"))noms.push({cat:tv?"Best Series":"Best Picture",kind:"show",odds:odds("show")});
  const mine=MAIN_ROLES.includes(s.role)&&s.perf>=68&&crit>=72;
  const lead=["Lead","Regular"].includes(s.role),cat=(lead?"Best Lead Performance":"Best Supporting Performance")+(tv?" in a Series":"");

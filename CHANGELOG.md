@@ -6,7 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (not merged; `main` is outdated) · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- **Competitive acting awards (web + Swift; Swift compile pending):** qualifying performances roll for nominations; personal fame contributes up to +8 percentage points to nomination and +4 points to conditional win odds, in addition to acting performance, reception and industry standing. Individual win odds cap at 42% including attendance; prior recorded wins beyond two taper player award odds by 15% per additional win (minimum quarter multiplier). No hard cap or UI changes.
+- **Competitive acting awards (web + Swift; Swift compile pending):** qualifying performances roll for nominations; personal fame contributes up to +8 percentage points to nomination and +4 points to conditional win odds, in addition to acting performance, reception and industry standing. Cast chemistry, successful co-star rehearsals and individual preparation add up to +8 nomination and +5 conditional win points, scaled by completed performance/reception. Individual win odds cap at 47% including attendance; prior recorded wins beyond two taper player award odds by 15% per additional win (minimum quarter multiplier). No hard cap or UI changes.
 - Audition menu: removed the large decorative casting-board icon and its entire container on web; Swift already has no such header. All five menu rows are unchanged.
 - **Fame and mood consequences (web + Swift; Swift compile pending):** actor scandal answers, red-carpet remarks, award speeches, publicity stunts and image repair now change public fame in addition to existing industry standing/production metrics. Shared celebrity events can directly change fame, even without social accounts. Actual fame gains lift mood and losses lower it, across completed actions, choices and birthdays. Signed deltas use existing result bars.
 - **TV renewals (web + Swift; Swift compile pending):** reception, performance and audience/viewership still influence renewal; season 10 onward has a 5% relative reduction per additional season past nine, and every eligible season has an independent 15% external cancellation chance with a studio/network reason. No fixed season cap.
@@ -45,6 +45,7 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
 ### Build and test status (updated 2026-12-20)
+- **Latest feature:** production teamwork boosts personal award odds. award_teamwork.js, award_balance.js, acting_depth.js (32/32), actor_engine.js, tv_renewal.js and fame_mood.js pass. Swift regression added; compiler unavailable.
 - **Latest feature:** personal fame boosts individual acting award nomination/win chances; award_balance.js, acting_depth.js (32/32), actor_engine.js, tv_renewal.js and fame_mood.js pass. Swift regression updated, compiler unavailable.
 - **Latest feature:** competitive acting awards. award_balance.js, acting_depth.js (32/32, three runs), actor_engine.js, tv_renewal.js and fame_mood.js pass. Swift regression added; Swift compiler unavailable.
 - **Latest fix:** Audition decorative header removed. Web rebuilt; static regression confirms exact previous menu minus hero. Playwright acting_depth_ui.js cannot launch (Chromium missing). Swift unchanged.
@@ -90,6 +91,26 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (on-set teamwork and preparation affect awards) – 2026-12-20, ChatGPT
+**What the owner asked for:** Reward good relationships with co-stars, practicing and rehearsing together, and strong performances together with additional personal award bonuses.
+
+**What changed for the player:**
+- Personal award odds receive an additional teamwork/preparation bonus. Current living acting cast relationship average above 50 contributes up to 40% of the bonus; successful co-star rehearsals (six for full credit) up to 40%; individual practice, developing character and voice lessons (four combined for full credit) up to 20%.
+- Multiply the weighted score by the lesser of acting performance and average critical/audience reception, divided by 100. At maximum teamwork and quality the bonus is +8 percentage points to personal nominations and +5 points to conditional win odds before rounding. The personal nomination cap is now 73%, conditional base cap 44% (47% with attendance). Quality gates, fame, industry standing, production/co-star award odds and repeat-win taper are unchanged. At perfect stats with no repeat-win penalty, maximum teamwork takes the overall personal win probability from 27.24% to 34.24%. Awards remain competitive.
+- All successful relationship activities (gifts, conversations, befriending, spending time, etc.) feed the existing live cast bonds; failed rehearsals don't count. No new screen or action. The game has no independent co-star performance scores, so finished production performance, critical and audience reception measure the results of teamwork.
+- Successful sessions persist through saves and the birthday reset, but counters reset for each new season or production. Old saves have neutral preparation/rehearsal counters until new successful actions; existing performance and cast relationships are retained.
+
+**How it works (code):** web/src/work.js and Swift Acting.swift persist optional teamRehearsals (cap six) and awardPrep (cap four) fields on active show/film. Only successful rehearsals and preparation actions increment them. finishSeries/finishFilm pass data from the completed production to awardCheck before reset. awardTeamwork excludes directors/producers from the chemistry component, uses live relationship values, and computes bounded strength. awardNominationChance and awardBaseOdds add the scaled bonus only for personal categories; awardWinChance retains previous career taper and updated cap. No migration required.
+
+**Web ↔ Swift parity:** Implemented both.
+
+**Tests:** Rebuilt web/dist/index.html (2485 KB, 377 events). New award_teamwork.js passes real successful/failed rehearsals, preparation, relationship and quality effects, caps, save and age-up persistence, actual nomination at favorable odds, and next-season reset. award_balance.js, acting_depth.js (32/32), actor_engine.js, tv_renewal.js, fame_mood.js pass. Swift testActingAwardTeamwork added and competitive award cap test updated; Swift compiler unavailable.
+
+**Files touched:** web/src/work.js, web/dist/index.html, web/test/award_teamwork.js, web/test/award_balance.js, TrueLife/Core/Acting.swift, TrueLife/Core/ActingDepth.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Swift compilation and live deployment check.
+
 
 ### Changed (personal fame influences acting awards) – 2026-12-20, ChatGPT
 **What the owner asked for:** Account for the player's own fame, so more famous actors are more likely to be nominated and win.

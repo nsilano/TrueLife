@@ -1908,7 +1908,7 @@ extension CoreTests {
         XCTAssertEqual(nomin,0.5685,accuracy:0.000001)
         XCTAssertEqual(base,35)
         XCTAssertEqual(g.awardWinChance(base,"mine",0,true),0.38,accuracy:0.000001)
-        XCTAssertEqual(g.awardWinChance(100,"mine",0,true),0.42,accuracy:0.000001)
+        XCTAssertEqual(g.awardWinChance(100,"mine",0,true),0.47,accuracy:0.000001)
         XCTAssertEqual(g.awardNominationChance("mine",100,100,100,100,100),0.6485,accuracy:0.000001)
         XCTAssertEqual(g.awardBaseOdds("mine",100,100,100,100,100),39)
         XCTAssertGreaterThan(g.awardNominationChance("mine",90,90,90,80,100),g.awardNominationChance("mine",90,90,90,80,50))
@@ -1946,5 +1946,48 @@ extension CoreTests {
         g.s.rng = Mulberry(seed:910); g.awardResolve(p, attend:false)
         XCTAssertEqual(g.c.actor?.awards?.count,101)
         XCTAssertEqual(g.c.actor?.awards?.last?.won,true)
+    }
+}
+
+extension CoreTests {
+    func testActingAwardTeamwork() throws {
+        let g = try makeGame()
+        g.newLife(nil,nil,nil,country:"United States")
+        g.s.pending = nil; g.c.age = 35; g.c.money = 100_000; g.c.fameDev = 100
+        g.c.actor = ActorCareer(); g.c.actor?.skill = 100; g.c.actor?.rep = 100
+        g.c.actor?.film = .init(title:"Test",role:"Lead",part:"River",genre:"Drama",studio:"Studio",year:35,rate:1000,cut:0,score:100,script:100,perf:100,fame:100,budget:1_000_000,share:0,pop:100)
+        g.prepareActorCast()
+        let cast = try XCTUnwrap(g.c.actor?.film?.cast)
+        let co = cast.filter { !["Director","Producer"].contains($0.role) }
+        for m in co {
+            if let ix = g.c.people.firstIndex(where: { $0.id == m.id }) { g.c.people[ix].close = 50 }
+        }
+        XCTAssertEqual(g.awardTeamwork(cast,100,100,100,0,0),0)
+        let id = try XCTUnwrap(co.first?.id)
+        let ix = try XCTUnwrap(g.c.people.firstIndex(where: {$0.id == id}))
+        g.c.people[ix].close = 0; g.s.rng = Mulberry(seed:4)
+        XCTAssertTrue(g.actorAction("contactDo:rehearse|" + id).ok)
+        XCTAssertEqual(g.c.actor?.film?.teamRehearsals ?? 0,0)
+        g.c.people[ix].close = 100; g.s.rng = Mulberry(seed:910)
+        XCTAssertTrue(g.actorAction("contactDo:rehearse|" + id).ok)
+        XCTAssertEqual(g.c.actor?.film?.teamRehearsals,1)
+        XCTAssertTrue(g.actorAction("practice").ok); XCTAssertTrue(g.actorAction("develop").ok)
+        XCTAssertEqual(g.c.actor?.film?.awardPrep,2)
+        for m in co {
+            if let ix = g.c.people.firstIndex(where: { $0.id == m.id }) { g.c.people[ix].close = 100 }
+        }
+        XCTAssertEqual(g.awardTeamwork(cast,100,100,100,6,4),1,accuracy:0.000001)
+        XCTAssertLessThan(g.awardTeamwork(cast,80,100,100,6,4),1)
+        XCTAssertLessThan(g.awardTeamwork(cast,100,100,100,0,4),1)
+        XCTAssertLessThan(g.awardTeamwork(cast,100,100,100,6,0),1)
+        XCTAssertEqual(g.awardNominationChance("mine",100,100,100,100,100,1),0.7285,accuracy:0.000001)
+        let base = g.awardBaseOdds("mine",100,100,100,100,100,1)
+        XCTAssertEqual(base,44); XCTAssertEqual(g.awardWinChance(base,"mine",0,true),0.47,accuracy:0.000001)
+        g.c.age += 1; g.c.yr = YearFlags()
+        XCTAssertEqual(g.c.actor?.film?.teamRehearsals,1); XCTAssertEqual(g.c.actor?.film?.awardPrep,2)
+        g.c.actor?.film = nil
+        g.c.actor?.show = .init(title:"Series",role:"Lead",part:"River",genre:"Drama",studio:"Studio",year:g.c.age-1,season:1,rate:1000,episodes:10,cut:0,pop:100,script:100,perf:100,cast:cast,teamRehearsals:6,awardPrep:4)
+        g.s.rng = Mulberry(seed:1); g.finishSeries()
+        XCTAssertEqual(g.c.actor?.show?.teamRehearsals,0); XCTAssertEqual(g.c.actor?.show?.awardPrep,0)
     }
 }

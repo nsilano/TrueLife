@@ -11,6 +11,8 @@ public struct ActorCareer: Codable, Equatable {
         public var year, season, rate, episodes, cut, pop, script, perf: Int
         public var cast: [Member]
         public var lin: Lin? = nil
+        public var teamRehearsals: Int? = nil
+        public var awardPrep: Int? = nil
     }
     public struct Film: Codable, Equatable {
         public var title, role, part, genre, studio: String
@@ -21,6 +23,8 @@ public struct ActorCareer: Codable, Equatable {
         /// Voice productions (animation, games, audiobooks) are films with this flag.
         public var voice: Bool? = nil
         public var fmt: String? = nil
+        public var teamRehearsals: Int? = nil
+        public var awardPrep: Int? = nil
     }
     /// Franchise lineage: the original title, how many films so far, and a lineage id.
     public struct Lin: Codable, Equatable { public var root: String; public var n: Int; public var ln: String }
@@ -236,7 +240,7 @@ extension Game {
         credit.audience = credit.audienceScore; credit.viewers = credit.averageViewers; credit.lin = show.lin
         a.credits.insert(credit, at: 0)
         c.actor = a; repAdd(jsRound(Double(show.perf - 50) / 12)); premierePrompt(title: show.title, part: show.part, role: show.role, tv: true, season: show.season, cast: show.cast)
-        awardCheck(title: show.title, role: show.role, perf: show.perf, cast: show.cast, tv: true, credit: credit)
+        awardCheck(title: show.title, role: show.role, perf: show.perf, cast: show.cast, tv: true, credit: credit, teamRehearsals: show.teamRehearsals ?? 0, awardPrep: show.awardPrep ?? 0)
         franchiseCheck(&credit, title: show.title, role: show.role, part: show.part, genre: show.genre, studio: show.studio, rate: show.rate, budget: 0, cast: show.cast, lin: show.lin, tv: true)
         a = c.actor ?? a; if !a.credits.isEmpty { a.credits[0] = credit }
         let outcome = renewed ? "Renewed for season \(show.season + 1)!" : "The show ended." + (cancelReason.isEmpty ? "" : " " + cancelReason)
@@ -250,7 +254,7 @@ extension Game {
         notices.append(Modal(kicker:"Television",title:renewed ? "Next season confirmed" : "Series cancelled",body:renewed ? "\(show.title) will return for season \(show.season + 1)." : "\(show.title) will not return next season." + (cancelReason.isEmpty ? "" : " " + cancelReason + " This was outside your control."),tone:renewed ? "yes" : "no",
             rows:showRows + [["Seasons aired",String(show.season)]],meters:[.init(label:"Popularity",value:retention),.init(label:"Audience impact",value:impact)],icon:"film"))
         if renewed {
-            show.year = c.age; show.season += 1; show.pop = retention; show.perf = a.skill * 6 / 10
+            show.year = c.age; show.season += 1; show.pop = retention; show.perf = a.skill * 6 / 10; show.teamRehearsals = 0; show.awardPrep = 0
             yrBump("screenRole"); a.show = show
         } else { a.show = nil }
         c.actor = a
@@ -274,7 +278,7 @@ extension Game {
         a.credits.insert(credit,at:0)
         c.actor = a
         repAdd(jsRound(Double(m.perf - 50) / 12)); if m.voice != true { premierePrompt(title: m.title, part: m.part, role: m.role, tv: false, season: 1, cast: m.cast ?? []) }
-        awardCheck(title: m.title, role: m.role, perf: m.perf, cast: m.cast ?? [], tv: false, credit: credit)
+        awardCheck(title: m.title, role: m.role, perf: m.perf, cast: m.cast ?? [], tv: false, credit: credit, teamRehearsals: m.teamRehearsals ?? 0, awardPrep: m.awardPrep ?? 0)
         franchiseCheck(&credit, title: m.title, role: m.role, part: m.part, genre: m.genre, studio: m.studio, rate: m.rate, budget: m.budget, cast: m.cast ?? [], lin: m.lin, tv: false, voice: m.voice == true, fmt: m.fmt ?? "")
         if var a2 = c.actor, !a2.credits.isEmpty { a2.credits[0] = credit; c.actor = a2 }
         let isVoice = m.voice == true, fmtName = m.fmt ?? "Film"
@@ -427,8 +431,8 @@ extension Game {
             if action == "askout" { p.rel = "partner"; p.met = c.age; p.income = Pr.px(25000 + ri(0,45000)) }
             if action == "rehearse" {
                 let increase = p.close >= 50 ? 7 : 4
-                if let perf = a.show?.perf { a.show?.perf = clamp(perf + increase) }
-                if let perf = a.film?.perf { a.film?.perf = clamp(perf + increase) }
+                if var show = a.show { show.perf = clamp(show.perf + increase); show.teamRehearsals = min(6, (show.teamRehearsals ?? 0) + 1); a.show = show }
+                if var film = a.film { film.perf = clamp(film.perf + increase); film.teamRehearsals = min(6, (film.teamRehearsals ?? 0) + 1); a.film = film }
                 a.skill = clamp(a.skill + 1)
             }
             c.people[i] = p
@@ -443,9 +447,10 @@ extension Game {
             let role = a.show?.role ?? a.film!.role, genre = a.show?.genre ?? a.film!.genre, studio = a.show?.studio ?? a.film!.studio
             var perf = a.show?.perf ?? a.film!.perf, pop = a.show?.pop ?? a.film?.pop ?? a.film?.score ?? 0
             let script = a.show?.script ?? a.film!.script
+            var awardPrep = a.show?.awardPrep ?? a.film?.awardPrep ?? 0
             defer {
-                if tv { a.show?.cast = members; a.show?.perf = perf; a.show?.pop = pop }
-                else { a.film?.cast = members; a.film?.perf = perf; a.film?.pop = pop }
+                if tv { a.show?.cast = members; a.show?.perf = perf; a.show?.pop = pop; a.show?.awardPrep = awardPrep }
+                else { a.film?.cast = members; a.film?.perf = perf; a.film?.pop = pop; a.film?.awardPrep = awardPrep }
             }
             if op == "details" {
                 var rows = [("Character",part + " (" + role + ")")]
@@ -483,7 +488,7 @@ extension Game {
                 let cost = Pr.px(300)
                 if yrCount("vlesson") >= 2 { return NO("No voice lessons left this year.") }
                 if c.money < cost { return R("You need \(Fmt.money(cost)) for a lesson.", title: "Too expensive", tone: "no") }
-                c.money -= cost; yrBump("vlesson"); perf = clamp(perf + 7); a.skill = clamp(a.skill + 1)
+                c.money -= cost; yrBump("vlesson"); awardPrep = min(4, awardPrep + 1); perf = clamp(perf + 7); a.skill = clamp(a.skill + 1)
                 return R("Your coach worked on your range. Performance is now \(perf)/100.", title: "Voice lesson", tone: "yes")
             }
             if op == "practicePrompt" || op == "developPrompt" {
@@ -491,11 +496,11 @@ extension Game {
                 return ask(practice ? "Practice lines" : "Develop your character",practice ? "Set aside time to work through your scenes." : "Study your character's motivations and try a new approach.",[],[("Start",practice ? "practice" : "develop"),("Cancel","cancel")],"On set",[("Performance",perf)])
             }
             if op == "practice", yrCount("lines") < 3 {
-                yrBump("lines"); perf = clamp(perf + 9); a.skill = clamp(a.skill + 1)
+                yrBump("lines"); awardPrep = min(4, awardPrep + 1); perf = clamp(perf + 9); a.skill = clamp(a.skill + 1)
                 return R("You practiced as \(part). Performance is now \(perf)/100.",title:"Lines rehearsed")
             }
             if op == "develop", yrCount("developTV") == 0 {
-                yrBump("developTV"); perf = clamp(perf + 8)
+                yrBump("developTV"); awardPrep = min(4, awardPrep + 1); perf = clamp(perf + 8)
                 return R("You explored \(part)'s motivations. Performance is now \(perf)/100.",title:"In character")
             }
             return NO("That activity is unavailable or already completed this year.")
