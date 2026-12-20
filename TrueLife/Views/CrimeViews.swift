@@ -42,18 +42,18 @@ struct PrisonSection: View {
             if let m = g.sentenceModal() { store.modal = m }
         }
         SectionTitle("Activities")
-        act("appeal", "Appeal", "Appeal your sentence", "scale", art: "contract")
-        act("bribe", "Bribe a guard", "Pay your way out", "coin", art: "cash", warn: true)
-        act("cry", "Cry", "Let it all out · the yard will hear about it", "moon")
-        act("escape", "Escape", "Attempt to escape", "exit", warn: true)
-        NavigationLink(value: Route.pgangs) { Row(icon: "shield", title: "Gangs", sub: pr.gang.map { g.T("PRISON_GANGS")[$0]["n"].string } ?? "Join a gang", nav: true) }.buttonStyle(.plain)
-        act("infirmary", "Infirmary", "See the prison doctor", "cross", art: "hospital_bed")
-        NavigationLink(value: Route.pletter) { Row(icon: "pencil", art: "journal", title: "Letter", sub: "Write to someone", nav: true) }.buttonStyle(.plain)
-        NavigationLink(value: Route.pmind) { Row(icon: "leaf", title: "Mind & Body", sub: "Pass the time productively", nav: true) }.buttonStyle(.plain)
-        NavigationLink(value: Route.pjobs) { Row(icon: "wrench", title: "Prison Jobs", sub: pr.job.map { "Working: \(g.T("PRISON_JOBS")[$0]["n"].string)" } ?? "Get a prison job", nav: true) }.buttonStyle(.plain)
-        NavigationLink(value: Route.pyard) { Row(icon: "run", title: "Prison Yard", sub: "Respect", bar: pr.respect ?? 20, nav: true) }.buttonStyle(.plain)
-        Row(icon: "bolt", title: "Riot", sub: "Start a riot", warn: true) { store.startRiot() }
-        act("behave", "Keep your head down", "Follow every rule", "leaf")
+        act("appeal", "Appeal", "Appeal your sentence", "scale", art: "prison_appeal")
+        act("bribe", "Bribe a guard", "Pay your way out", "coin", art: "bribe_guard", warn: true)
+        act("cry", "Cry", "Let it all out · the yard will hear about it", "moon", art: "prison_cry")
+        act("escape", "Escape", "Attempt to escape", "exit", art: "prison_escape", warn: true)
+        NavigationLink(value: Route.pgangs) { Row(icon: "shield", art: "prison_gang", title: "Gangs", sub: pr.gang.map { g.T("PRISON_GANGS")[$0]["n"].string } ?? "Join a gang", nav: true) }.buttonStyle(.plain)
+        act("infirmary", "Infirmary", "See the prison doctor", "cross", art: "prison_infirmary")
+        NavigationLink(value: Route.pletter) { Row(icon: "pencil", art: "prison_letter", title: "Letter", sub: "Write to someone", nav: true) }.buttonStyle(.plain)
+        NavigationLink(value: Route.pmind) { Row(icon: "leaf", art: "prison_meditate", title: "Mind & Body", sub: "Pass the time productively", nav: true) }.buttonStyle(.plain)
+        NavigationLink(value: Route.pjobs) { Row(icon: "wrench", art: "prison_job", title: "Prison Jobs", sub: pr.job.map { "Working: \(g.T("PRISON_JOBS")[$0]["n"].string)" } ?? "Get a prison job", nav: true) }.buttonStyle(.plain)
+        NavigationLink(value: Route.pyard) { Row(icon: "run", art: "prison_yard", title: "Prison Yard", sub: "Respect", bar: pr.respect ?? 20, nav: true) }.buttonStyle(.plain)
+        Row(icon: "bolt", art: "riot", title: "Riot", sub: "Start a riot", warn: true) { store.startRiot() }
+        act("behave", "Keep your head down", "Follow every rule", "leaf", art: "head_down")
     }
     private func act(_ k: String, _ t: String, _ sub: String, _ icon: String, art: String? = nil, warn: Bool = false) -> some View {
         Row(icon: icon, art: art, title: t, sub: sub, warn: warn) { store.run { store.game.prisonAct(k) } }
@@ -66,9 +66,9 @@ struct PrisonMindScreen: View {
     var body: some View {
         let _ = store.rev
         Page(title: "Mind & Body") {
-            row("yard", "Work out", "Work out in the yard", "run", "dumbbell")
-            row("library", "Library", "Visit the prison library", "book", "books")
-            row("meditate", "Meditate", "Meditate in your cell", "leaf", nil)
+            row("yard", "Work out", "Work out in the yard", "run", "prison_yard")
+            row("library", "Library", "Visit the prison library", "book", "prison_library")
+            row("meditate", "Meditate", "Meditate in your cell", "leaf", "prison_meditate")
             if !store.c.ed.diploma { row("ged", "Earn a diploma", "Study for your diploma", "doc", "diploma") }
         }
     }

@@ -79,6 +79,26 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 
 ## [Unreleased]
 
+### Added (64 new icons from the owner's sprite sheet, first placements) – 2026-12-20, Claude
+**What the owner asked for:** "Icons to implement" (image of a sprite sheet with the ~64 icons from the wishlist).
+
+**What changed for the player:**
+- 64 new icons exist (file names as in `ICONS_NEEDED.md`). Placed now: Prison menu rows (Appeal, Bribe a guard, Cry, Escape, Gangs, Infirmary, Letter, Mind & Body, Prison Jobs, Prison Yard, Riot, Keep your head down, Work out, Library, Meditate), arrest/lawyer/plea/riot/Pulled Over popup pictures, the five Fame menu rows, Acting Classes, the Actor screens (Agent, Audition, Extra, Filmography, Movie/TV Roles, credits), the six social app tiles (list, sign-up and New Post), the Stolen vehicle strip, the chop-shop Sell row and Turn Yourself In (wanted poster).
+- Not placed yet (files are in the folders): see `ICONS_NEEDED.md` "Delivered but not placed yet".
+
+**How it works (code):**
+- Art: cut from the sheet with background removal (rembg), trimmed, centred on a transparent 256x256 canvas; the mugshot and wanted poster were cropped as rounded rectangles because their paper background was being removed.
+- Web: `ui.js` (`JUST_ART`, `prisonMenu`, `pmindScreen`, `fameScreen`, Acting Classes row, Turn Yourself In), `screens2.js` (actor rows, social rows, stolen strip, chop-shop sell row), `extras.js` (`PLAT_ART`, New Post popup art). `tools/make_art.py` re-run: 384 icons embedded.
+- Swift: `CrimeViews.swift`, `RootView.swift`, `Screens.swift`, `WorkScreens.swift` pass the same `art:` names; `Game.platArt` added in `Extras.swift`.
+
+**Web ↔ Swift parity:** Done in both for the placements above. Swift Views were not compiled (the Linux toolchain only builds the `LifeSimCore` engine package, which still builds).
+
+**Tests:** art, menus, prison_buttons, justice_shot, actor, celebrity, fame_trickle, nolicense: 0 failures. Screenshot of the prison menu checked.
+
+**Files touched:** `web/assets/icons/*` and `TrueLife/Resources/Icons/*` (64 new PNGs), `web/src/ui.js, screens2.js, extras.js, art.js`, `web/dist/index.html`, `TrueLife/Views/CrimeViews.swift, RootView.swift, Screens.swift, WorkScreens.swift`, `TrueLife/Core/Extras.swift`, `ICONS_NEEDED.md`, `CHANGELOG.md`
+
+**Not done / follow-ups:** Place the remaining icons (list in `ICONS_NEEDED.md`). `prison_cell` and tombstone emblems are not drawn.
+
 ### Fixed (Swift compiled for the first time by Claude: 2 compile errors, 2 test fixes) – 2026-12-20, Claude
 **What the owner asked for:** "Compile in swift."
 

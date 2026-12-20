@@ -128,12 +128,12 @@ function specialScreen(){return{title:"Special Careers",html:sec("Available care
 function actorScreen(){
  const a=C().actor,agent=CASTING.agent[a?.agent];
  if(activeProduction())return productionScreen();
- let html=card(null,il("Career",actorRank(a))+statRow("Recognition",a?.renown||0)+il("Completed credits",a?.credits.length||0)+il("Career earnings",money((a?.credits||[]).reduce((n,x)=>n+x.net,0))))+li({a:"casting",x:"agent",title:"Agent",icon:"id",sub:agent?agent[0]+" · "+agent[2]+"% commission":"Find a talent agent"})
- +li({a:"go",x:"audition",icon:"chat",title:"Audition",sub:yrCount("screenRole")?"Booked for this year":Math.max(0,actorAuditionLimit()-yrCount("reads"))+" auditions left this year"})
- +li({a:"casting",x:"extra",icon:"mask",title:"Extra",sub:nextExtra()?"Find paid background work · "+yrCount("background")+"/3 completed":"No more calls this year",off:!nextExtra()});
- if(a&&(a.skill||a.credits.length))html+=sec("Your career")+li({a:"go",x:"credits",nav:true,icon:"film",title:"Filmography",sub:a.credits.length+" credits · Acting skill "+a.skill+"/100",bar:a.skill});
+ let html=card(null,il("Career",actorRank(a))+statRow("Recognition",a?.renown||0)+il("Completed credits",a?.credits.length||0)+il("Career earnings",money((a?.credits||[]).reduce((n,x)=>n+x.net,0))))+li({a:"casting",x:"agent",title:"Agent",icon:"id",art:"talent_agent",sub:agent?agent[0]+" · "+agent[2]+"% commission":"Find a talent agent"})
+ +li({a:"go",x:"audition",icon:"chat",art:"audition",title:"Audition",sub:yrCount("screenRole")?"Booked for this year":Math.max(0,actorAuditionLimit()-yrCount("reads"))+" auditions left this year"})
+ +li({a:"casting",x:"extra",icon:"mask",art:"clapperboard",title:"Extra",sub:nextExtra()?"Find paid background work · "+yrCount("background")+"/3 completed":"No more calls this year",off:!nextExtra()});
+ if(a&&(a.skill||a.credits.length))html+=sec("Your career")+li({a:"go",x:"credits",nav:true,icon:"film",art:"film_reel",title:"Filmography",sub:a.credits.length+" credits · Acting skill "+a.skill+"/100",bar:a.skill});
  return{title:"Actor",html}}
-function auditionsScreen(){return{title:"Audition",html:li({a:"go",x:"roles|film",title:"Movie Roles",sub:"Browse film auditions",nav:true,icon:"film"})+li({a:"go",x:"roles|tv",title:"Television Roles",sub:"Browse series auditions",nav:true,icon:"tvScreen"})+li({a:"casting",x:"extra",title:"Extra",sub:"Apply for paid background work",icon:"mask",off:!nextExtra()})}}
+function auditionsScreen(){return{title:"Audition",html:li({a:"go",x:"roles|film",title:"Movie Roles",sub:"Browse film auditions",nav:true,icon:"film",art:"clapperboard"})+li({a:"go",x:"roles|tv",title:"Television Roles",sub:"Browse series auditions",nav:true,icon:"tvScreen",art:"tv_season"})+li({a:"casting",x:"extra",title:"Extra",sub:"Apply for paid background work",icon:"mask",art:"clapperboard",off:!nextExtra()})}}
 function productionScreen(){
  const a=C().actor,s=activeProduction(),agent=CASTING.agent[a?.agent];if(!s)return actorScreen();
  const old=s.cast?.filter(m=>m.id).length||0;ensureCast(s);if(old!==s.cast.length)save();
@@ -142,7 +142,7 @@ function productionScreen(){
  +sec("On set")+row("agent","Agent",agent?agent[0]+" · "+agent[2]+"% commission":"Find a talent agent","id")
  +li({a:"go",x:"castcrew",title:"Cast & Crew",sub:"Relationships",icon:"people",nav:true,bar:castBond(s)})
  +row("developPrompt","Develop Character","Explore your character’s motivations","book",!!yrCount("developTV"))
- +li({a:"go",x:"credits",nav:true,title:"Filmography",icon:"film",sub:"Review your performances"})
+ +li({a:"go",x:"credits",nav:true,title:"Filmography",icon:"film",art:"film_reel",sub:"Review your performances"})
  +row("practicePrompt","Practice","Run lines · "+(3-yrCount("lines"))+" sessions left","mask",yrCount("lines")>=3)
  +row("press","Publicity Stunt","Attract attention to the production","star",!!yrCount("promoTV"))
  +row("quit","Quit","Leave the production","exit")}}
@@ -154,7 +154,7 @@ function castPersonScreen(id){
  return{title:p.first,html:card(null,`<div class="big">${esc(nameOf(p))}</div>`+il(m?.role||p.occ,"Age "+p.age)+statRow("Relationship",p.close)+statRow("Fame",p.actorFame||0))+sec("Activities")+CAST_CONTACT_ACTIONS.filter(([k])=>castContactAvailable(p,k)).map(([k,title,sub,icon])=>li({a:"casting",x:"contact:"+k+"|"+id,title,sub,icon,off:yrCount("cast:"+k+":"+id)>=(k==="rehearse"?2:1)})).join("")}}
 function creditsScreen(){
  const credits=C().actor?.credits||[];
- return{title:"Filmography",html:credits.length?credits.map((x,i)=>li({a:"go",x:"credit|"+i,nav:true,icon:x.season?"tv":"film",title:x.title,t2:x.season?"(Season "+x.season+")":"("+x.role+" Role)",sub:"Performance",bar:x.perf})).join(""):card(null,"No completed credits yet.")}
+ return{title:"Filmography",html:credits.length?credits.map((x,i)=>li({a:"go",x:"credit|"+i,nav:true,icon:x.season?"tv":"film",art:x.season?"tv_season":"film_reel",title:x.title,t2:x.season?"(Season "+x.season+")":"("+x.role+" Role)",sub:"Performance",bar:x.perf})).join(""):card(null,"No completed credits yet.")}
 }
 function creditScreen(id){
  const x=C().actor?.credits?.[Number(id)];if(!x)return{title:"Credit",html:card(null,"This credit is unavailable.")};
@@ -178,8 +178,8 @@ function specScreen(id){const j=JOBS.find(x=>x.id===id);if(!j)return{title:"Care
  return{title:SPEC_NAME[id]||j.titles[0],html:card("The ladder",j.titles.map((t,i)=>il(t,i===0?moneyShort(j.salary)+"/yr":"×"+(j.mult||1.3).toFixed(1)+" per step")).join(""))+`<button class="prim" style="margin:0 16px;width:calc(100% - 32px)" data-a="apply" data-x="${id}">Try to break in</button>`}}
 function socialScreen(){const c=C(),s=soc(),mine=PLAT_ORDER.filter(k=>s.acc[k]),rest=PLAT_ORDER.filter(k=>!s.acc[k]),inc=socialIncome(),stop=socialStop();
  let h=card(null,`<div class="big">${fmtK(socTotal())} followers</div>`+il("Handle",s.handle||"Not signed up yet")+il("Posts",String(s.posts||0))+(s.ft?il("Career",creatorTitle()):"")+il("Fame",fame()?`${fameWord()} (${fame()}/100)`:"Unknown")+(fame()&&C().fameDev==null?il("Known for",fameParts().sort((a,b)=>b[1]-a[1]).map(x=>x[0]).join(", ")):"")+il("Social media income",inc?money(inc)+"/yr":"Needs 10K followers","var(--green)"));
- if(mine.length)h+=sec("Your accounts")+mine.map(k=>{const P=PLATFORMS[k],a=s.acc[k];return li({a:"go",x:"socacct|"+k,nav:true,icon:P.icon,title:P.name,t2:a.ver?"✓ Verified":"",sub:`${fmtK(accTotal(a))} followers · ${a.posts} posts`})}).join("");
- if(rest.length)h+=sec("Sign up")+rest.map(k=>li({a:"socjoin",x:k,icon:PLATFORMS[k].icon,title:PLATFORMS[k].name,sub:stop||"Make an account",off:!!stop})).join("");
+ if(mine.length)h+=sec("Your accounts")+mine.map(k=>{const P=PLATFORMS[k],a=s.acc[k];return li({a:"go",x:"socacct|"+k,nav:true,icon:P.icon,art:PLAT_ART[k],title:P.name,t2:a.ver?"✓ Verified":"",sub:`${fmtK(accTotal(a))} followers · ${a.posts} posts`})}).join("");
+ if(rest.length)h+=sec("Sign up")+rest.map(k=>li({a:"socjoin",x:k,icon:PLATFORMS[k].icon,art:PLAT_ART[k],title:PLATFORMS[k].name,sub:stop||"Make an account",off:!!stop})).join("");
  if(mine.length){const fs=fullTimeStop(),ms=s.merch?null:(stop||(c.age<16?"You have to be 16":socReal()<merchMin?`Needs ${fmtK(merchMin)} real followers`:null)),as=ambStop(),ps=appearStop();
   h+=sec("Career")+(s.ft?li({a:"socft",x:"0",icon:"star",title:"Full-Time Creator",t2:"✓",sub:"Tap to stop doing it full-time"}):li({a:"socft",x:"1",icon:"star",title:"Go Full-Time",sub:fs||"More pitches and faster growth",off:!!fs}))
    +sec("Make Money")+li({a:"socmerchask",icon:"bag",title:"Merch Line",t2:s.merch?"✓":"",sub:s.merch?`About ${money(merchYear())}/yr in sales`:ms||`${money(merchCost())} to launch`,off:!!(s.merch||ms)})
@@ -312,7 +312,7 @@ function teamPersonScreen(p){
   h+=li({a:"interact",x:k,icon:ic,title:t,sub:s.replace("{h}",him),tag:k==="spend"?energyTag(10):null,tint:k==="insult"||k==="rumor"?"y":""})}
  return{title:p.rel==="boss"?"Supervisor":p.first,html:h}}
 // The red "Stolen vehicle" strip on a stolen car's page, and the tag in vehicle lists.
-const stolenBar=k=>isStolen(k)?`<div class="stolenbar" role="status">${svg("bolt")}<span><b>Stolen vehicle</b>You own it, but it's reported stolen. Police can pull you over while you drive it, or find it in your garage.</span></div>`:"";
+const stolenBar=k=>isStolen(k)?`<div class="stolenbar" role="status">${ART["stolen_car"]?`<img src="${ART["stolen_car"]}" alt="" style="width:36px;height:36px;object-fit:contain;flex:none">`:svg("bolt")}<span><b>Stolen vehicle</b>You own it, but it's reported stolen. Police can pull you over while you drive it, or find it in your garage.</span></div>`:"";
 const stolenTag=k=>isStolen(k)?{tag:"STOLEN",tagc:"stolen"}:{};
 function vehicleScreen(){const c=C(),k=c.car;if(!k)return{title:"Vehicle",html:card(null,`<div class="muted">You don't have a car.</div>`)+li({a:"go",x:"buycar",key:"s:buycar",nav:true,icon:"car",title:"Buy a car"})};
  const K=carInfo(k),ag=carAge(k),body=(k.body||"car").toLowerCase();
@@ -327,7 +327,7 @@ function vehicleScreen(){const c=C(),k=c.car;if(!k)return{title:"Vehicle",html:c
   +li({a:"maint",icon:"wrench",title:"Maintenance",sub:`${money(carMaintCost(k))} · schedule maintenance`})
   +(isStolen(k)?"":li({a:"payoffcar",icon:"coin",title:"Pay Off",sub:k.loan?`Pay off your loan (${money(k.loan)})`:"Pay off your loan",off:!k.loan}))
   +li({a:"repair",icon:"hammer",title:"Repair",sub:`${money(carRepairCost(k))} · back to top shape`})
-  +(confirmBox("sellcar",isStolen(k)?"Sell it to a chop shop?":"Sell your car?","Sell")||li({a:"ask",x:"sellcar",icon:"wave",title:"Sell",sub:isStolen(k)?`To a chop shop · about ${money(fenceValue(k))} · small risk of a sting`:`You'd get ${money(k.value-(k.loan||0))}`,warn:isStolen(k)}))
+  +(confirmBox("sellcar",isStolen(k)?"Sell it to a chop shop?":"Sell your car?","Sell")||li({a:"ask",x:"sellcar",icon:"wave",art:isStolen(k)?"chop_shop":null,title:"Sell",sub:isStolen(k)?`To a chop shop · about ${money(fenceValue(k))} · small risk of a sting`:`You'd get ${money(k.value-(k.loan||0))}`,warn:isStolen(k)}))
   +(confirmBox("scrap","Scrap your car?","Scrap")||li({a:"ask",x:"scrap",icon:"trash",title:"Scrap",sub:`Sell it for parts · ${money(Math.round(k.value*.1)+150)}`}));
  return{title:"Vehicle",html:h}}
 function giftcarScreen(){const c=C();if(!c.car)return{title:"Gift",html:""};

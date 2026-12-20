@@ -127,7 +127,7 @@ struct GroupScreen: View {
         Page(title: g.groups[id]["t"].stringOpt ?? "Activities") {
             if id == "mindbody", age >= 8 {
                 let skill = store.c.actor?.skill ?? 0
-                Row(icon:"mask",title:"Acting Classes",sub:"Acting skill \(skill)/100 · \(Fmt.money(Pr.px(150)))" + (age < 18 ? " · Parents pay" : ""),bar:skill) {
+                Row(icon:"mask",art:"acting_mask",title:"Acting Classes",sub:"Acting skill \(skill)/100 · \(Fmt.money(Pr.px(150)))" + (age < 18 ? " · Parents pay" : ""),bar:skill) {
                     store.run { g.actorAction("lesson") }
                 }
             }
@@ -251,7 +251,7 @@ struct FameScreen: View {
                 StatBarRow(label:"Fame",value:g.fame,color:Theme.yellow)
                 ForEach(Game.fameActs.indices,id:\.self) { i in
                     let a = Game.fameActs[i], used = g.yrCount("fame:" + a.0) > 0
-                    Row(icon:a.3,title:a.1,sub:used ? "Done this year" : a.2,off:used) { store.run { g.fameAction(a.0) } }
+                    Row(icon:a.3,art:["book":"memoir_book","commercial":"commercial_shoot","crash":"crash_out","photo":"photo_shoot","talk":"talk_show"][a.0],title:a.1,sub:used ? "Done this year" : a.2,off:used) { store.run { g.fameAction(a.0) } }
                 }
             } else { Note("Celebrity opportunities require fame of 10 or more.") }
         }

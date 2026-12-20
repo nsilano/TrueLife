@@ -45,6 +45,7 @@ const PLATFORMS={
  youtube:{name:"YouTube",icon:"film",grow:.7,pay:1.6,live:true,types:["vlog","prank","gaming","review","tutorial","family","food"]},
  facebook:{name:"Facebook",icon:"globe",grow:.5,pay:.5,live:true,types:["family","meme","food","pet","travel","rant"]},
  snapchat:{name:"Snapchat",icon:"spark",grow:.6,pay:.4,live:false,types:["selfie","meme","food","pet","family"]}};
+const PLAT_ART={instagram:"app_photo",tiktok:"app_short_video",twitter:"app_microblog",youtube:"app_video",facebook:"app_friends",snapchat:"app_snap"};
 const PLAT_ORDER=["instagram","tiktok","twitter","youtube","facebook","snapchat"];
 // v: chance to go viral, risk: chance of backlash, g: how well it grows, need: what you must have, st: stat that helps
 const POSTS={
@@ -86,7 +87,7 @@ function postNeedOk(k){const c=C(),T=POSTS[k];if(!T||!T.need)return true;if(T.ne
 function socTalent(k){const c=C(),T=POSTS[k]||{};let t=.6+c.st.charm/80+(c.looks||50)/200;if(T.st==="looks")t+=(c.looks||50)/150;else if(T.st==="smarts")t+=c.st.smarts/150;else if(T.st==="fit")t+=(c.fit||50)/150;return t}
 function socPostAsk(pid){const P=PLATFORMS[pid],a=socAcc(pid),stop=socialStop();if(!P||!a)return R("Sign up first.",false);if(stop)return R(stop,false);
  const opts=P.types.filter(postNeedOk).map(k=>[k,POSTS[k].name]);
- return R("",true,null,{ask:{cat:P.name,title:"New Post",icon:P.icon,a:"socpost",ctx:{pid},desc:`What do you want to post on ${P.name}?`,rows:[["Followers",fmtK(accTotal(a))],["Posts left this year",postsLeft(pid)?String(postsLeft(pid)):"0 (extra posts reach fewer people)"]],form:[{id:"sptype",label:"Pick a post",opts,val:opts[0][0]}],buttons:[["Post it","go"]]}})}
+ return R("",true,null,{ask:{cat:P.name,title:"New Post",icon:P.icon,art:PLAT_ART[pid],a:"socpost",ctx:{pid},desc:`What do you want to post on ${P.name}?`,rows:[["Followers",fmtK(accTotal(a))],["Posts left this year",postsLeft(pid)?String(postsLeft(pid)):"0 (extra posts reach fewer people)"]],form:[{id:"sptype",label:"Pick a post",opts,val:opts[0][0]}],buttons:[["Post it","go"]]}})}
 // One post (or live stream). Gains shrink a little with each post in the same year.
 function socPost(pid,k,live){const c=C(),P=PLATFORMS[pid],a=socAcc(pid),T=live?{name:"live stream",v:.06,risk:.05,g:1.6,r:["You went live and chatted with viewers for two hours.","You streamed a Q&A and answered every question."]}:POSTS[k],stop=socialStop();
  if(!P||!a)return R("Sign up first.",false);if(stop)return R(stop,false);if(!T||(!live&&!P.types.includes(k)))return R("Pick something to post.",false);if(!live&&!postNeedOk(k))return R(T.need==="pet"?"You don't have a pet to show off.":"You don't have any family to post.",false);

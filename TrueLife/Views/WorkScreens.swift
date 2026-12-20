@@ -185,14 +185,14 @@ struct SocialScreen: View {
                 SectionTitle("Your accounts")
                 ForEach(mine, id: \.self) { k in
                     let P = Game.platforms[k]!, a = accs[k]!
-                    NavigationLink(value: Route.socAcct(k)) { Row(icon: P.icon, title: P.name, title2: a.ver ? "✓ Verified" : nil, sub: "\(Game.fmtK(a.total)) followers · \(a.posts) posts", nav: true) }.buttonStyle(.plain)
+                    NavigationLink(value: Route.socAcct(k)) { Row(icon: P.icon, art: Game.platArt[k], title: P.name, title2: a.ver ? "✓ Verified" : nil, sub: "\(Game.fmtK(a.total)) followers · \(a.posts) posts", nav: true) }.buttonStyle(.plain)
                 }
             }
             if !rest.isEmpty {
                 SectionTitle("Sign up")
                 ForEach(rest, id: \.self) { k in
                     let P = Game.platforms[k]!
-                    Row(icon: P.icon, title: P.name, sub: stop ?? "Make an account", off: stop != nil) { store.run { store.game.socJoin(k) } }
+                    Row(icon: P.icon, art: Game.platArt[k], title: P.name, sub: stop ?? "Make an account", off: stop != nil) { store.run { store.game.socJoin(k) } }
                 }
             }
             if !mine.isEmpty {
@@ -315,8 +315,8 @@ struct SchoolPersonView: View {
 struct CastingScreen: View {
     @Environment(GameStore.self) private var store
     let page: String
-    private func link(_ dest: String, _ icon: String, _ title: String, _ sub: String) -> some View {
-        NavigationLink(value: Route.casting(dest)) { Row(icon: icon, title: title, sub: sub, nav: true) }.buttonStyle(.plain)
+    private func link(_ dest: String, _ icon: String, _ title: String, _ sub: String, art: String? = nil) -> some View {
+        NavigationLink(value: Route.casting(dest)) { Row(icon: icon, art: art, title: title, sub: sub, nav: true) }.buttonStyle(.plain)
     }
     private func choose(_ command: String) { store.run { store.game.actorAction(command) } }
     var body: some View {
@@ -339,7 +339,7 @@ struct CastingScreen: View {
                     Row(icon:"id",title:"Agent",sub:agent.isNull ? "Find a talent agent" : "\(agent[0].string) · \(agent[2].int)% commission") { choose("agent") }
                     NavigationLink(value: Route.casting("cast")) { Row(icon:"people",title:"Cast & Crew",sub:"Relationships",bar:g.actorCastBond(members),nav:true) }.buttonStyle(.plain)
                     Row(icon:"book",title:"Develop Character",sub:"Explore your character’s motivations",off:g.yrCount("developTV") > 0) { choose("developPrompt") }
-                    link("credits","film","Filmography","Review your performances")
+                    link("credits","film","Filmography","Review your performances", art: "film_reel")
                     Row(icon:"mask",title:"Practice",sub:"Run lines · \(3 - g.yrCount("lines")) sessions left",off:g.yrCount("lines") >= 3) { choose("practicePrompt") }
                     Row(icon:"star",title:"Publicity Stunt",sub:"Attract attention to the production",off:g.yrCount("promoTV") > 0) { choose("press") }
                     Row(icon:"exit",title:"Quit",sub:"Leave the production") { choose("quit") }
@@ -348,10 +348,10 @@ struct CastingScreen: View {
                     StatBarRow(label:"Recognition",value:a.renown)
                     let agent = g.T("CASTING")["agent"][a.agent ?? -1]
                     let closed = g.nextExtra() == nil
-                    Row(icon: "id", title: "Agent", sub: agent.isNull ? "Find a talent agent" : "\(agent[0].string) · \(agent[2].int)% commission") { choose("agent") }
-                    link("audition","chat","Audition",g.yrCount("screenRole") > 0 ? "Booked for this year" : "\(max(0, g.actorAuditionLimit - g.yrCount("reads"))) auditions left this year")
-                    Row(icon:"mask",title:"Extra",sub:closed ? "No more calls this year" : "Find paid background work",off:closed) { choose("extra") }
-                    if a.skill > 0 { link("credits","film","Filmography","\(a.credits.count) credits · Acting skill \(a.skill)/100") }
+                    Row(icon: "id", art: "talent_agent", title: "Agent", sub: agent.isNull ? "Find a talent agent" : "\(agent[0].string) · \(agent[2].int)% commission") { choose("agent") }
+                    link("audition","chat","Audition",g.yrCount("screenRole") > 0 ? "Booked for this year" : "\(max(0, g.actorAuditionLimit - g.yrCount("reads"))) auditions left this year", art: "audition")
+                    Row(icon:"mask",art:"clapperboard",title:"Extra",sub:closed ? "No more calls this year" : "Find paid background work",off:closed) { choose("extra") }
+                    if a.skill > 0 { link("credits","film","Filmography","\(a.credits.count) credits · Acting skill \(a.skill)/100", art: "film_reel") }
                 }
             case "cast":
                 let members = a.show?.cast ?? a.film?.cast ?? []
@@ -362,9 +362,9 @@ struct CastingScreen: View {
                     }
                 }
             case "audition":
-                link("film","film","Movie Roles","Browse film auditions")
-                link("tv","tv","Television Roles","Browse series auditions")
-                Row(icon:"mask",title:"Extra",sub:"Apply for paid background work",off:g.nextExtra() == nil) { choose("extra") }
+                link("film","film","Movie Roles","Browse film auditions", art: "clapperboard")
+                link("tv","tv","Television Roles","Browse series auditions", art: "tv_season")
+                Row(icon:"mask",art:"clapperboard",title:"Extra",sub:"Apply for paid background work",off:g.nextExtra() == nil) { choose("extra") }
             case "credits":
                 if a.credits.isEmpty { Note("No completed credits yet.") }
                 ForEach(a.credits.indices, id: \.self) { i in

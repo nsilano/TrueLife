@@ -154,7 +154,7 @@ function renderModal(){renderModal0();const m=$("mdl"),x=m&&m.querySelector(".pc
  const _a=act,label=act==="caleave"||act==="raceclose"?"Leave":"Never mind";x.remove();
  let o=m.querySelector(".opts");if(!o){o=document.createElement("div");o.className="opts";m.appendChild(o)}
  const b=document.createElement("button");b.className="opt nm";b.setAttribute("data-a",act);b.textContent=label;o.appendChild(b)}
-const JUST_ART={trial:"gavel",arrest:"handcuffs",lawyer:"gavel",plea:"gavel",riot:"handcuffs",nolicense:"handcuffs"};
+const JUST_ART={trial:"gavel",arrest:"police_badge",lawyer:"lawyer",plea:"plea",riot:"riot",nolicense:"pulled_over"};
 function renderModal0(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null,b=!m&&!p?ui.buy:null,pr=!m&&!p&&!b?ui.pro:null,ex=!m&&!p&&!b&&!pr?ui.exam:null,up=!m&&!p&&!b&&!pr&&!ex?ui.upg:null,ca=!m&&!p&&!b&&!pr&&!ex&&!up?ui.casino:null,ln=!m&&!p&&!b&&!pr&&!ex&&!up&&!ca?ui.loan:null,rc=!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln?ui.race:null;
  if(ui.riot&&!m&&!p){if(!$("rboard")){$("mdl").className="mdl ev riot";$("mdl").innerHTML=riotHtml(ui.riot)}el.hidden=false;return}
  if(ui.cf&&!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln&&!rc){const f=ui.cf;$("mdl").className="mdl ev ask buy crimef";
@@ -363,20 +363,20 @@ if(it.lock>C().age)return li({a:"noop",off:true,key:it.key,icon:it.icon,title:it
 // ----- Prison menu (the Activities tab while you're locked up) -----
 function prisonMenu(){const c=C(),pr=prisonOf(),A=PRISON_ACTS,row=(k,ic,art,tint)=>li({a:"prison",x:k,icon:ic,art,title:A[k].name,sub:A[k].sub,tint:tint||""});
  let h=li({a:"psent",icon:"lock",art:"handcuffs",title:"Sentence",sub:`Behavior · ${pr.left>=60?"life":pr.left+" year"+(pr.left===1?"":"s")+" left"}`,bar:pr.behave,nav:false})
-  +sec("Activities")+row("appeal","scale","contract")+row("bribe","coin","cash","y")+row("cry","moon")+row("escape","exit",null,"y")
-  +li({a:"go",x:"pgangs",nav:true,icon:"shield",title:"Gangs",sub:pr.gang!=null?PRISON_GANGS[pr.gang].n:"Join a gang"})
-  +row("infirmary","cross","hospital_bed")
-  +li({a:"go",x:"pletter",nav:true,icon:"pencil",art:"journal",title:"Letter",sub:"Write to someone"})
-  +li({a:"go",x:"pmind",nav:true,icon:"leaf",title:"Mind & Body",sub:"Pass the time productively"})
-  +li({a:"go",x:"pjobs",nav:true,icon:"wrench",title:"Prison Jobs",sub:pr.job!=null?`Working: ${PRISON_JOBS[pr.job].n}`:"Get a prison job"})
-  +li({a:"go",x:"pyard",nav:true,icon:"run",title:"Prison Yard",sub:"Respect",bar:pr.respect})
-  +li({a:"riot",icon:"bolt",title:"Riot",sub:"Start a riot",tint:"y"})+row("behave","leaf");
+  +sec("Activities")+row("appeal","scale","prison_appeal")+row("bribe","coin","bribe_guard","y")+row("cry","moon","prison_cry")+row("escape","exit","prison_escape","y")
+  +li({a:"go",x:"pgangs",nav:true,icon:"shield",art:"prison_gang",title:"Gangs",sub:pr.gang!=null?PRISON_GANGS[pr.gang].n:"Join a gang"})
+  +row("infirmary","cross","prison_infirmary")
+  +li({a:"go",x:"pletter",nav:true,icon:"pencil",art:"prison_letter",title:"Letter",sub:"Write to someone"})
+  +li({a:"go",x:"pmind",nav:true,icon:"leaf",art:"prison_meditate",title:"Mind & Body",sub:"Pass the time productively"})
+  +li({a:"go",x:"pjobs",nav:true,icon:"wrench",art:"prison_job",title:"Prison Jobs",sub:pr.job!=null?`Working: ${PRISON_JOBS[pr.job].n}`:"Get a prison job"})
+  +li({a:"go",x:"pyard",nav:true,icon:"run",art:"prison_yard",title:"Prison Yard",sub:"Respect",bar:pr.respect})
+  +li({a:"riot",icon:"bolt",art:"riot",title:"Riot",sub:"Start a riot",tint:"y"})+row("behave","leaf","head_down");
  return{title:"Prison",html:h+anythingBlock()}}
 function sentenceModal(){const c=C(),pr=prisonOf();return{kicker:`${c.first} ${c.last}`,title:"Prison Sentence",body:"",art:"handcuffs",tone:"",
  rows:[["Sentence",pr.total>=60?"Life":`${pr.total} year${pr.total>1?"s":""}`],["Years left",pr.total>=60?"Life":String(pr.left)],["Prison",pr.name],["Security",SEC_WORD[pr.sec]],["Crimes",cap(pr.crime)]].concat(pr.gang!=null?[["Gang",PRISON_GANGS[pr.gang].n]]:[]),
  meters:[["Behavior",pr.behave],["Respect",pr.respect]]}}
 function pmindScreen(){const A=PRISON_ACTS,row=(k,ic,art)=>li({a:"prison",x:k,icon:ic,art,title:A[k].name,sub:A[k].sub});
- return{title:"Mind & Body",html:row("yard","run","dumbbell")+row("library","book","books")+row("meditate","leaf")+(C().ed.diploma?"":row("ged","doc","diploma"))}}
+ return{title:"Mind & Body",html:row("yard","run","prison_yard")+row("library","book","prison_library")+row("meditate","leaf","prison_meditate")+(C().ed.diploma?"":row("ged","doc","diploma"))}}
 function pjobsScreen(){const pr=prisonOf();
  return{title:"Prison Jobs",html:PRISON_JOBS.map((J,i)=>li({a:"pjob",x:i,icon:"wrench",title:J.n,sub:pr.job===i?"Your job":`Pays ${money(px(J.pay))} a year`,end:pr.job===i?"✓":undefined})).join("")+(pr.job!=null?li({a:"pquit",icon:"x",title:"Quit your job",sub:PRISON_JOBS[pr.job].n,tint:"y"}):"")}}
 function pgangsScreen(){const pr=prisonOf();
@@ -420,7 +420,7 @@ function activitiesScreen(){const c=C();
 function personalityCard(){const c=C();if(c.age<3)return"";const bits=Object.keys(TRAITS).map(k=>{const v=trait(k);return statRow(TRAITS[k],v,{inv:k==="temper"})}).join("");const words=Object.keys(TRAITS).map(k=>traitWord(k,trait(k))).join(" · ");
  return card("Personality",bits+`<div class="muted" style="font-size:14px;margin-top:6px"><b>${esc(words)}</b></div>`)}
 function groupScreen(id){const c=C(),G=GRPS[id];if(!G)return{title:"Activities",html:""};let h="";ui._ph=0;
- if(id==="mindbody"&&c.age>=8)h+=li({a:"casting",x:"lesson",title:"Acting Classes",icon:"mask",sub:"Acting skill "+(c.actor?.skill||0)+"/100 · "+money(px(150))+(c.age<18?" · Parents pay":""),bar:c.actor?.skill||0});
+ if(id==="mindbody"&&c.age>=8)h+=li({a:"casting",x:"lesson",title:"Acting Classes",icon:"mask",art:"acting_mask",sub:"Acting skill "+(c.actor?.skill||0)+"/100 · "+money(px(150))+(c.age<18?" · Parents pay":""),bar:c.actor?.skill||0});
  if(id==="pets")return{title:G.t,html:petsMenu()};
  for(const A of ACTS.filter(a=>a.grp===id)){
   if(A.link){if(c.age>=A.min)h+=li({a:"go",x:"group|"+A.link,nav:true,key:"g:"+A.link,icon:A.icon,title:A.t(c.age),sub:A.s(c.age)});continue}
@@ -444,7 +444,7 @@ function lifestyleScreen(){const c=C(),h=c.habits;
  if(c.age>=15)s+=card("Drinking",chips(Object.entries(DRINK).map(([k,d])=>[k,d.name]),"habit_drink",h.drink));
  return{title:"Lifestyle",html:s}}
 function crimeScreen(){const c=C();let s="";
- if(c.fugitive)s+=li({a:"surrender",icon:"lock",title:"Turn Yourself In",sub:"Stop running. You'll serve a shorter sentence.",tint:"y"});
+ if(c.fugitive)s+=li({a:"surrender",icon:"lock",art:"wanted_poster",title:"Turn Yourself In",sub:"Stop running. You'll serve a shorter sentence.",tint:"y"});
 
  s+=CRIMES.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(K=>{const young=c.age<K.minAge,nojob=K.needJob&&!c.job;return li({a:"crime",x:K.id,art:CRIME_ART[K.id],icon:"mask2",title:K.name,sub:young?`Age ${K.minAge}+`:nojob?"You need a job":K.needJob?"Steal from your employer":K.id==="murder"?`Pick who · up to life`:hasTargets(K.id)?"Pick a target"+(K.years[1]?` · up to ${K.years[1]} yrs`:" · fines"):K.take[1]?`Take ${money(K.take[0])}–${money(K.take[1])}`+(K.years[1]?` · up to ${K.years[1]} yrs`:" · fines"):K.years[1]?`Up to ${K.years[1]} yrs`:"Harmless fun, mostly",tag:energyTag(K.years[1]>=4?20:10),tint:"y",off:young||nojob})}).join("");
  return{title:"Crime",html:s}}
@@ -478,7 +478,7 @@ function personScreen(id){const p=person(id),c=C();
   h+=li({a:"interact",x:k,icon:ic,title:t,sub:s,tag:k==="spend"?energyTag(10):k==="play"?energyTag(5):null,tint:k==="insult"?"y":""})}
  return{title:p.first,html:h}}
 
-function fameScreen(){return {title:"Fame",html:fameAvailable()?card(null,statRow("Fame",fame())+il("Status",fameWord()))+FAME_ACTS.map(([k,title,sub,icon])=>li({a:"fameact",x:k,title,sub:yrCount("fame:"+k)?"Done this year":sub,icon,off:!!yrCount("fame:"+k)})).join(""):card(null,"Celebrity opportunities require fame of 10 or more.")}}
+function fameScreen(){return {title:"Fame",html:fameAvailable()?card(null,statRow("Fame",fame())+il("Status",fameWord()))+FAME_ACTS.map(([k,title,sub,icon])=>li({a:"fameact",x:k,title,sub:yrCount("fame:"+k)?"Done this year":sub,icon,art:{book:"memoir_book",commercial:"commercial_shoot",crash:"crash_out",photo:"photo_shoot",talk:"talk_show"}[k],off:!!yrCount("fame:"+k)})).join(""):card(null,"Celebrity opportunities require fame of 10 or more.")}}
 const SCREENS={fame:fameScreen,schoolinfo:schoolInfoScreen,me:meScreen,work:workScreen,assets:assetsScreen,people:peopleScreen,activities:activitiesScreen,
  jobs:jobsScreen,sector:sectorScreen,education:educationScreen,program:programScreen,finances:financesScreen,investments:investmentsScreen,properties:propertiesScreen,
  vehicle:vehicleScreen,buycar:buycarScreen,belongings:belongingsScreen,licenses:licensesScreen,group:groupScreen,lifestyle:lifestyleScreen,crime:crimeScreen,pmind:pmindScreen,pjobs:pjobsScreen,pgangs:pgangsScreen,pletter:pletterScreen,pyard:pyardScreen,inmate:inmateScreen,relocate:relocateScreen,
