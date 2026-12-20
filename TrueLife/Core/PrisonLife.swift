@@ -36,7 +36,7 @@ extension Game {
         L[k] = newInmate("i\(n)", pick(nk) ?? "New Guy", T("PRISON_GANGS").array.count)
         pr.nid = n; pr.inmates = L; if pr.foe == id { pr.foe = nil }; c.prison = pr
     }
-    func freeFromPrison() { c.prison = nil; c.home = Home.simple(canGoHome ? "parents" : "homeless") }
+    func freeFromPrison() { c.prison = nil; c.home = Home.simple(homeAfterJail) }
     func appeal() -> Result {
         guard let pr = prisonOf() else { return NO("You're not in prison.") }
         if let e = yrLimit("appeal", 1, "appealed your sentence") { return e }
@@ -179,7 +179,7 @@ extension Game {
         }
         let killedT = dead > 0 ? ", and \(Game.andList(victims.map(Game.inmateName))) \(dead > 1 ? "were" : "was") killed" : ""
         if ch(0.08) {
-            let pr = c.prison!; c.escLeft = pr.left; c.escCrime = pr.crime; c.prison = nil; c.fugitive = true; c.home = Home.simple("homeless")
+            let pr = c.prison!; c.escLeft = pr.left; c.escCrime = pr.crime; c.prison = nil; c.fugitive = true; c.home = Home.simple(c.age < 18 ? "parents" : "homeless")
             write("\(W.line), and \(n) inmates joined in. The block exploded. \(hurt) people were hurt\(dead > 0 ? " and \(dead) inmate\(dead > 1 ? "s were" : " was") killed" : ""). In the chaos, you slipped over the fence! You're a fugitive now.\(you)")
             return setVerdict("Riot!", "yes", [["Inmates who joined", "\(n)"], ["Injured", "\(hurt)"], ["Killed", "\(dead + (guardDied ? 1 : 0))"]], kicker: "Riot", art: "handcuffs")
         }

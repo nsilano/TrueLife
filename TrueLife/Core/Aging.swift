@@ -7,6 +7,7 @@ extension Game {
     public func ageUp() {
         guard c.alive, s.pending == nil else { return }
         c.age += 1; c.yr = YearFlags(); s.log.append(LogYear(age: c.age))
+        if c.age >= 16, var h = c.held, !h.isEmpty { c.held = nil; if c.car == nil { c.car = h.removeFirst() }; c.parked = (c.parked ?? []) + h; write("The cars your parent left you are finally yours to drive.") }
         finishFilm(); finishSeries()
         if c.prison != nil { yPrison() } else { yFugitive() }
         yPeople(); yBirth()
@@ -93,7 +94,7 @@ extension Game {
         add("mood", 10); c.glow += 5
         let degLine = "\(degText(deg))\(["associate", "bachelor", "master"].contains(deg) ? " in " + field : "")"
         write("You graduated from \(c.ed.school ?? "school") with \(degLine)!", "+10 Mood")
-        if c.prison == nil {
+        if c.prison == nil && s.pending == nil {
             s.pending = Pending(kind: "grad", id: "gradc", title: "You Graduated!", cat: "School",
                 text: "You graduated from \(c.ed.school ?? "school") and earned \(degLine)! What's next for you?",
                 choices: [PChoice(id: 0, text: "Study even more"), PChoice(id: 1, text: "Start job hunting"), PChoice(id: 2, text: "Take some time off")])
@@ -467,7 +468,7 @@ extension Game {
         if pr.left <= 0 || (pr.served >= pr.total / 2 && pr.behave >= 70 && ch(0.4)) {
             let early = pr.left > 0; c.prison = nil
             write(early ? "You were granted parole after \(pr.served) year\(pr.served > 1 ? "s" : "") for good behavior." : "You were released from prison after serving \(pr.served) year\(pr.served > 1 ? "s" : "").")
-            c.home = Home.simple(canGoHome ? "parents" : "homeless")
+            c.home = Home.simple(homeAfterJail)
             if c.home.type == "homeless" { write("With nowhere to go, you ended up on the streets.") }
             return
         }

@@ -35,7 +35,7 @@ extension Game {
             : E["c"].array.enumerated().map { PChoice(id: $0.offset, text: fill($0.element["t"].string), ok: true) }
         var pd = Pending(kind: "kid", id: "kid", title: ill ? E["n"].string : good ? "Proud Moment" : "Parenting", cat: relLabel(k), text: fill(E["t"].string), choices: cs)
         pd.eid = eid; pd.cid = k.id; pd.who = "\(k.first) \(k.last)"; pd.whoRel = relLabel(k); pd.tone = (ill || good) ? "yes" : ""
-        s.pending = pd
+        if s.pending == nil { s.pending = pd }
     }
 
     func resolveKid(_ pd: Pending, _ i: Int) {

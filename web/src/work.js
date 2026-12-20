@@ -535,7 +535,7 @@ function rollTenantEvent(){const c=C();if(S.pending||c.prison||c.age<18||!c.aliv
  const[p,i]=pick(L),t=p.tn,eid=ri(0,TEN_EVENTS.length-1),E=TEN_EVENTS[eid],he=t.g==="male"?"he":"she",him=t.g==="male"?"him":"her",fill=s=>s.replace(/\{n\}/g,t.first).replace(/\{a\}/g,p.addr).replace(/\{him\}/g,him).replace(/\{he\}/g,he);
  const pd={kind:"tenant",id:"tenant",title:"Tenant",cat:"Landlord",ref:String(i),eid,text:fill(E.t),who:{name:pname(t),rel:"Tenant"},choices:E.c.map((x,k)=>({i:k,text:fill(x.t),ok:true}))};
  if(E.late){const m=ri(2,4);pd.owed=t.rent*m;pd.title="Late Rent";pd.text=`Your tenant, ${pname(t)}, is ${MWORD[m]} months behind on rent!\n\n${cap(he)} says it's because ${he} just couldn't afford it.`;pd.rows=[["Rent",money(t.rent)+" per Month"],["Amount Owed",money(pd.owed)]]}
- S.pending=pd}
+ if(!S.pending)S.pending=pd}
 // ---------- Kid events ----------
 const KID_EVENTS=[
  {n:"Mumps",a:[3,17],ill:1,t:"Your {rel}, {n}, is suffering from mumps.",cost:[150,600]},
@@ -587,7 +587,7 @@ function rollKidEvent(){const c=C();if(S.pending||c.prison||!c.alive||!ch(.4))re
  const kids=ppl("child").filter(k=>k.age>=1&&k.age<18);if(!kids.length)return;
  const k=pick(kids),pool=KID_EVENTS.map((e,i)=>[e,i]).filter(([e])=>k.age>=e.a[0]&&k.age<=e.a[1]);if(!pool.length)return;
  const[E,eid]=pick(pool),rel=relLabel(k).toLowerCase(),fill=s=>s.replace(/\{n\}/g,k.first).replace(/\{rel\}/g,rel);
- S.pending={kind:"kid",id:"kid",title:E.ill?E.n:E.good?"Proud Moment":"Parenting",cat:relLabel(k),cid:k.id,eid,
+ if(!S.pending)S.pending={kind:"kid",id:"kid",title:E.ill?E.n:E.good?"Proud Moment":"Parenting",cat:relLabel(k),cid:k.id,eid,
   text:fill(E.t),who:{name:pname(k),rel:relLabel(k)},tone:E.ill||E.good?"yes":"",choices:E.c?E.c.map((x,i)=>({i,text:fill(x.t),ok:true})):[{i:0,text:"OK",ok:true}]}}
 function resolveKid(pd,i){const c=C(),k=person(pd.cid),E=KID_EVENTS[pd.eid];if(!k||!E)return;const fill=s=>s.replace(/\{n\}/g,k.first).replace(/\{rel\}/g,relLabel(k).toLowerCase());
  let fx,r;if(E.c){const x=E.c[i];if(!x)return;fx=x.fx;r=x.r}

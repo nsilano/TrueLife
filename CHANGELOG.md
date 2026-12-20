@@ -33,6 +33,7 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - Dev console for testing (web + Swift), including a dedicated maximum acting skill command that does not alter fame, credits or representation.
 
 ### In progress / half-done
+- 2026-12-20 Claude: playtest bugs fixed in web + Swift (Swift uncompiled); `node web/test/playtest.js 200 <seed>` is the 200-life stress test (see newest entry). Balance (lung cancer deaths, long prison years) not tuned.
 - **Character portraits:** the owner is generating layered, shoulders-up avatar art in ChatGPT. Parts: base face in 10 skin tones, eyes, brows, nose, mouth, facial hair, 30+ hairstyles in front and back layers, 20+ shirts and accessories, all on one 1024×1024 transparent canvas. When the PNGs arrive, build a random portrait composer (web first, then Swift) and show the portraits on people and inmates.
 - **Riot mini-game:** planned as a snake-style game where you gather 10 inmates and then the riot happens (injuries, deaths, extended sentence). For now it is a prompt (`riotPrompt`/`resolveRiot` in `web/src/actions.js`; `Core/PrisonLife.swift`). Build the game once portraits exist.
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
@@ -77,6 +78,27 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Fixed (playtest bugs: prison, court, heirs) – 2026-12-20, Claude
+**What the owner asked for:** "Fix everything please and re run the test with 200 lives now."
+
+**What changed for the player:**
+- Teens under 18 who leave prison (parole, appeal, bribe, escape) go back to their parents instead of being homeless. Adults are unchanged (a parent with closeness 35+ is still needed).
+- An arrest while you are in prison or on the run no longer opens a second trial. In prison the guards just write you up (prison behavior −10). On the run you are recaptured and sent back (rest of the old sentence + 0–1 years).
+- A graduation, tenant or kid prompt no longer overwrites an arrest prompt created earlier in the same year, so no court case is left hanging.
+- An heir under 16 no longer owns cars. They are held and handed over at 16 ("The cars your parent left you are finally yours to drive").
+
+**How it works (code):**
+- Web: `actions.js` `startTrial` (prison/fugitive guards), appeal/bribe/escape home type; `engine.js` release home type, grad prompt guard, ageUp releases `c.held` at 16; `work.js` tenant and kid prompts only set if `!S.pending`; `extras.js` `continueAs` stores cars in `n.held` when age<16; `test/playtest.js` loop guard 140→400 (multi-generation lives hit it; the earlier "life never ended" reports were this harness artifact, not an engine stall).
+- Swift: `Game.homeAfterJail`, `Justice.startTrial` guards, `Aging` grad/held cars/release home, `PrisonLife`, `Actions` escape, `Family`/`Rental` pending guards, `Models.held`, `Generations.continueAs`. NOT compiled.
+
+**Web ↔ Swift parity:** Done in both (Swift uncompiled).
+
+**Tests:** playtest 200 lives, seeds 1–8: 0 bugs after the fixes (before: 5 issue types). justice_shot, prison_buttons, priors, nolicense, generations, court, crimepick and fuzz: 0 failures. `swift test` not run.
+
+**Files touched:** `web/src/actions.js, engine.js, work.js, extras.js`, `web/test/playtest.js`, `web/dist/index.html`, `TrueLife/Core/Game.swift, Aging.swift, PrisonLife.swift, Actions.swift, Justice.swift, Family.swift, Rental.swift, Models.swift, Generations.swift`, `CHANGELOG.md`
+
+**Not done / follow-ups:** Held heir cars are not counted in net worth until age 16. Balance still open: lung cancer is the top cause of death and criminal lives spend 26–40 years in prison on average. Compile Swift.
 
 ### Added (100-life headless playtest harness) – 2026-12-20, Claude
 **What the owner asked for:** Play-test the newest features, run 100 different lives down different paths, check the engines and logic, and report bugs.

@@ -408,7 +408,7 @@ extension Game {
             pd.text = "Your tenant, \(t.p.first) \(t.p.last), is \(words[m]) months behind on rent!\n\n\(Fmt.cap(he)) says it's because \(he) just couldn't afford it."
             pd.rows = [["Rent", Fmt.money(t.rent) + " per Month"], ["Amount Owed", Fmt.money(t.rent * m)]]
         }
-        s.pending = pd
+        if s.pending == nil { s.pending = pd }
     }
     func applyTenFx(_ fx: JSON, _ i: Int, owed: Int = 0) {
         guard i < c.props.count, c.props[i].tn != nil else { return }

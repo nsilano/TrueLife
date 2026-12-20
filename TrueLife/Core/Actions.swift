@@ -688,7 +688,7 @@ extension Game {
             self.yrBump("escape")
             let tries = self.c.prison!.tries ?? 0
             let p = max(0.02, 0.05 + Double(self.c.st.smarts) / 600 + Double(self.c.fit) / 600 - 0.02 * Double(tries))
-            if self.ch(p) { let cn = self.c.prison!.crime; self.c.escLeft = self.c.prison!.left; self.c.escCrime = cn; self.c.prison = nil; self.c.fugitive = true; self.c.home = Home.simple("homeless"); return self.R("You escaped from prison! You're a fugitive now, wanted for \(cn).") }
+            if self.ch(p) { let cn = self.c.prison!.crime; self.c.escLeft = self.c.prison!.left; self.c.escCrime = cn; self.c.prison = nil; self.c.fugitive = true; self.c.home = Home.simple(self.c.age < 18 ? "parents" : "homeless"); return self.R("You escaped from prison! You're a fugitive now, wanted for \(cn).") }
             let extra = self.ri(2, 4); self.c.prison!.tries = tries + 1; self.c.prison!.left += extra; self.c.prison!.total += extra; self.c.prison!.behave = clamp(self.c.prison!.behave - 30)
             return self.R("Your escape attempt failed. \(extra) years were added to your sentence.") }
         default: fn = nil

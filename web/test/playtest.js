@@ -109,14 +109,14 @@ for(let n=0;n<__N;n++){const name=SNAMES[n%SNAMES.length],ST=STRATS[name];CTX=na
  const life={name,age:0,cause:"",net:0,prison:0,fame:0,kids:0,record:0};
  tryDo("setup",()=>ST.setup());
  let guard=0;
- while(C().alive&&C().age<125&&guard++<140){CTX=name+" #"+n+" age "+C().age;if(__TRACE==="#"+n&&guard>1)console.log("TRACE",C().age,"prison="+!!C().prison,"fug="+C().fugitive,"pending="+(S.pending&&S.pending.kind),"case="+(S.case&&S.case.crime),"home="+C().home.type,"money="+C().money,"energy="+C().st.energy,(S.log[S.log.length-1]||{e:[]}).e.slice(-2).map(x=>x[0].slice(0,80)).join(" / "));
+ while(C().alive&&C().age<125&&guard++<400){CTX=name+" #"+n+" age "+C().age;if(__TRACE==="#"+n&&guard>1)console.log("TRACE",C().age,"prison="+!!C().prison,"fug="+C().fugitive,"pending="+(S.pending&&S.pending.kind),"case="+(S.case&&S.case.crime),"home="+C().home.type,"money="+C().money,"energy="+C().st.energy,(S.log[S.log.length-1]||{e:[]}).e.slice(-2).map(x=>x[0].slice(0,80)).join(" / "));
   pend(name);
   tryDo("year",()=>ST.year());pend(name);check("action");
   tryDo("ageUp",()=>ageUp());pend(name);check("ageUp");
   if(C().prison)life.prison++;
   if(fame()>T.fameMax)T.fameMax=fame();life.fame=Math.max(life.fame,fame());
   if(!C().alive&&fr()<.5&&C().people.filter(p=>p.rel==="child"&&p.alive!==false).length){const kids=heirKids?heirKids():[];if(kids&&kids.length){T.heirs++;const r=tryDo("continueAs",()=>continueAs(fp(kids).id));pend(name);check("heir");if(r&&r.ok===false)bug("continueAs refused",r.m)}}}
- if(guard>=140)bug("LIFE never ended (age "+C().age+")",name);
+ if(guard>=400)bug("LIFE never ended (age "+C().age+")",name);
  const c=C();life.age=c.age;life.cause=c.cause;life.net=netWorth();life.record=c.record;life.kids=c.people.filter(p=>p.rel==="child").length;if(c.social&&c.social.acc&&Object.keys(c.social.acc).length)T.social.accts++;if(life.fame>=10)T.fameLives++;lives.push(life)}
 const by={};for(const l of lives){const b=by[l.name]||(by[l.name]={lives:0,age:0,prison:0,fame:0,net:[]});b.lives++;b.age+=l.age;b.prison+=l.prison;b.fame=Math.max(b.fame,l.fame);b.net.push(l.net)}
 for(const k in by){const b=by[k];b.avgAge=+(b.age/b.lives).toFixed(1);b.avgPrisonYears=+(b.prison/b.lives).toFixed(1);b.medNet=b.net.sort((a,b)=>a-b)[b.net.length>>1];delete b.age;delete b.prison;delete b.net}

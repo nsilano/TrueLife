@@ -195,6 +195,8 @@ public final class Game {
     var eduLevel: Int { highestDegree?.level ?? (c.ed.diploma ? 1 : 0) }
     func hasDeg(_ id: String) -> Bool { c.ed.degrees.contains { $0.id == id } }
     func hasLic(_ k: String) -> Bool { k == "driver" ? c.license : (c.lic[k] ?? false) }
+    /// Minors always go back to their parents after prison; adults only if a parent will take them in.
+    var homeAfterJail: String { (c.age < 18 || canGoHome) ? "parents" : "homeless" }
     var canGoHome: Bool { !parents.isEmpty && (parents.map { $0.close }.max() ?? 0) >= 35 }
 
     public var wealthTier: String {

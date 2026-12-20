@@ -318,7 +318,7 @@ function factors(){
 function mortality(a){if(a<1)return.002;if(a<50)return.0006;return.0012*Math.exp((a-50)/9.5)}
 
 function ageUp(){const c=C();if(!c.alive||S.pending)return;
- c.age++;c.yr=newYear();S.log.push({age:c.age,e:[]});
+ c.age++;c.yr=newYear();if(c.age>=16&&c.held&&c.held.length){const h=c.held;c.held=[];if(!c.car)c.car=h.shift();c.cars=(c.cars||[]).concat(h);write("The cars your parent left you are finally yours to drive.")}S.log.push({age:c.age,e:[]});
  finishFilm();finishSeries();
  if(c.prison)yPrison();else yFugitive();
  yPeople();
@@ -352,7 +352,7 @@ function ySchool(){const c=C(),a=c.age,e=c.ed;
  if(a===11&&e.stage==="elementary"){e.stage="middle";write("You moved up to middle school.")}
  else if(a===14&&e.stage==="middle"){e.stage="high";write("You started high school.")}
  else if(a===18&&e.stage==="high"){e.stage="finished";
-  if(e.grades>=22){e.diploma=true;add("mood",8);c.glow+=4;write(e.grades>=85?"You graduated from high school with honors!":"You graduated from high school!","+8 Mood");if(!c.prison)S.pending={kind:"grad",id:"grad",title:"You Graduated!",cat:"School",text:`You graduated from high school${e.grades>=85?" with honors":""}! What's next for you?`,choices:[{i:0,text:"Go to college",ok:true},{i:1,text:"Join the workforce",ok:true},{i:2,text:"Join the military",ok:true},{i:3,text:"Take some time off",ok:true}]}}
+  if(e.grades>=22){e.diploma=true;add("mood",8);c.glow+=4;write(e.grades>=85?"You graduated from high school with honors!":"You graduated from high school!","+8 Mood");if(!c.prison&&!S.pending)S.pending={kind:"grad",id:"grad",title:"You Graduated!",cat:"School",text:`You graduated from high school${e.grades>=85?" with honors":""}! What's next for you?`,choices:[{i:0,text:"Go to college",ok:true},{i:1,text:"Join the workforce",ok:true},{i:2,text:"Join the military",ok:true},{i:3,text:"Take some time off",ok:true}]}}
   else write("Your grades weren't good enough to graduate high school.");return}
  if(inSchool()||inCollege()){const t=Math.min(95,c.st.smarts+6);e.grades=clamp(e.grades+tr((t-e.grades)/4)+ri(-5,5)-(c.st.energy<25?4:0)-(c.habits.drink==="heavy"?6:0));
   c.learn=Math.min(40,c.learn+(e.grades>=50?3:1.5));
@@ -367,7 +367,7 @@ function finishProgram(){const c=C(),e=c.ed,P=PROGRAMS[e.program||"university"];
  e.degrees.push({id:P.degree,name:P.degName,field,level:P.level,school:e.school||""});e.degree=field;e.stage="finished";e.program=null;
  add("mood",10);c.glow+=5;
  write(`You graduated from ${e.school||"school"} with ${DEG_TEXT[P.degree]}${["associate","bachelor","master"].includes(P.degree)?" in "+field:""}!`,"+10 Mood");
- if(!c.prison)S.pending={kind:"grad",id:"gradc",title:"You Graduated!",cat:"School",text:`You graduated from ${e.school||"school"} and earned ${DEG_TEXT[P.degree]}${["associate","bachelor","master"].includes(P.degree)?" in "+field:""}! What's next for you?`,choices:[{i:0,text:"Study even more",ok:true},{i:1,text:"Start job hunting",ok:true},{i:2,text:"Take some time off",ok:true}]};
+ if(!c.prison&&!S.pending)S.pending={kind:"grad",id:"gradc",title:"You Graduated!",cat:"School",text:`You graduated from ${e.school||"school"} and earned ${DEG_TEXT[P.degree]}${["associate","bachelor","master"].includes(P.degree)?" in "+field:""}! What's next for you?`,choices:[{i:0,text:"Study even more",ok:true},{i:1,text:"Start job hunting",ok:true},{i:2,text:"Take some time off",ok:true}]};
  if(P.degree==="jd")write("To practice law you still need to pass the bar exam. You'll find it under Licenses in Activities.");
  if(P.degree==="md")write("Next step: a residency at a hospital. Look under Medical jobs.");
  if(P.degree==="rn")write("You can now work as a nurse.")}
@@ -591,7 +591,7 @@ function yPrison(){const c=C(),pr=c.prison;pr.served++;pr.left--;S.yearsInPrison
  if(pr.inmates)for(const m of pr.inmates)m.close=clamp(m.close-ri(0,3));
  if(pr.left<=0||(pr.served>=pr.total/2&&pr.behave>=70&&ch(.4))){const early=pr.left>0;c.prison=null;
   write(early?`You were granted parole after ${pr.served} year${pr.served>1?"s":""} for good behavior.`:`You were released from prison after serving ${pr.served} year${pr.served>1?"s":""}.`);
-  c.home={type:canGoHome()?"parents":"homeless",value:0,mortgage:0,pay:0};
+  c.home={type:canGoHome()||c.age<18?"parents":"homeless",value:0,mortgage:0,pay:0};
   if(c.home.type==="homeless")write("With nowhere to go, you ended up on the streets.");return}
  write(`You're serving time for ${pr.crime}. ${pr.left} year${pr.left>1?"s":""} to go.`)}
 function sendToPrison(years,crime){const c=C();

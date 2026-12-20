@@ -16,6 +16,8 @@ extension Game {
     }
 
     func startTrial(_ crimeName: String, _ years0: [Int], _ text: String) {
+        if c.prison != nil { c.prison!.behave = clamp(c.prison!.behave - 10); write("The guards wrote you up for it. No new trial: you're already inside."); return }
+        if c.fugitive { let y = recapture(ri(0, 1)); write("The police caught you while you were on the run. You're back in prison for \(y) years."); return }
         logCrime(crimeName)
         var years = years0.map { $0 > 0 ? max(1, jsRound(Double($0) * ci["pun"].double)) : 0 }
         var juv = c.age < 18, adult = ""
