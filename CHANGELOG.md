@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (not merged; `main` is outdated) · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Audition menu: removed the large decorative casting-board icon and its entire container on web; Swift already has no such header. All five menu rows are unchanged.
 - **Fame and mood consequences (web + Swift; Swift compile pending):** actor scandal answers, red-carpet remarks, award speeches, publicity stunts and image repair now change public fame in addition to existing industry standing/production metrics. Shared celebrity events can directly change fame, even without social accounts. Actual fame gains lift mood and losses lower it, across completed actions, choices and birthdays. Signed deltas use existing result bars.
 - **TV renewals (web + Swift; Swift compile pending):** reception, performance and audience/viewership still influence renewal; season 10 onward has a 5% relative reduction per additional season past nine, and every eligible season has an independent 15% external cancellation chance with a studio/network reason. No fixed season cap.
 - **Voice acting is a full production (web + Swift, Swift engine compiled, `swift test` 78 pass; Views only `swiftc -parse` checked):** Audition → Voice Roles board (animated features, video games, audiobooks) → same cast/crew, Develop Character, Practice, Publicity, Quit as a film, plus Voice Lessons ($300 local, 2/year, performance +7, skill +1). Voice credits get awards and franchises, no red-carpet premiere. Other Acting Work (cameo, reality TV, theatre) lives only in Audition and refuses mid-production. Honors & Genre Reputation moved to the top of the Filmography page.
@@ -43,6 +44,7 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
 ### Build and test status (updated 2026-12-20)
+- **Latest fix:** Audition decorative header removed. Web rebuilt; static regression confirms exact previous menu minus hero. Playwright acting_depth_ui.js cannot launch (Chromium missing). Swift unchanged.
 - **Latest feature:** fame and mood consequences. fame_mood.js, fame.js, actor_engine.js, acting_depth.js (34/34), tv_renewal.js and actor_mortgage.js pass. Swift test added but unavailable Swift compiler; fame_trickle.js and curveballs.js blocked by missing Chromium.
 - **Latest feature:** TV renewal balancing and outside cancellations. web/test/tv_renewal.js, actor_engine.js, acting_depth.js (34/34) and actor_mortgage.js pass. Swift test added but Swift executable unavailable here; Chromium missing so mobile UI not verified.
 - **Latest feature:** Actor income and cash-reserve mortgages. Built web engine passes the new actor_mortgage.js regression and actor_engine.js. Chromium and Swift unavailable; loan/rental Playwright launch blocked by their stale temporary paths.
@@ -76,6 +78,7 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 6. Investigate the failing web tests listed above.
 
 ### Owner's standing requests and preferences
+- Only make changes explicitly requested by the owner. No unsolicited decorative UI, features, text or layout changes.
 - Players should never tap something and have it just happen. Risky or targeted actions open a prompt that explains the outcome and lets the player choose.
 - Prompts must fit a phone screen without scrolling. Menus can scroll.
 - No main menu screen.
@@ -84,6 +87,22 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Removed (Audition decorative header) – 2026-12-20, ChatGPT
+**What the owner asked for:** Remove the oversized casting-board icon and wasted space beneath the Audition title. Do not add anything else without explicit instruction.
+
+**What changed for the player:** The five existing Audition rows now begin immediately below the title. Removed only the standalone icon and its container.
+
+**How it works (code):** Web: removed the hero prefix from auditionsScreen() in web/src/screens2.js. No changes to rows, artwork assets, navigation, save data or mechanics. Swift: the existing Audition view already has no decorative header, so no code change needed.
+
+**Web ↔ Swift parity:** Both have no decorative Audition header.
+
+**Tests:** Rebuilt web/dist/index.html (2483 KB, 377 events). JavaScript syntax checks passed; static built-function regression verifies exactly the previous output minus the decorative header. Added a no-hero assertion to acting_depth_ui.js; Playwright could not launch because Chromium is missing. Swift unchanged and not compiled.
+
+**Files touched:** web/src/screens2.js, web/dist/index.html, web/test/acting_depth_ui.js, CHANGELOG.md.
+
+**Not done / follow-ups:** Live deployment and device check pending.
+
 
 ### Changed (fame choices and linked mood) – 2026-12-20, ChatGPT
 **What the owner asked for:** Controversial actor choices should affect public fame positively or negatively according to the response, big losses should lower mood, and other relevant gameplay should connect the same mechanics.

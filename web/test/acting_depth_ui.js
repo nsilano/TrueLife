@@ -19,7 +19,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
  await tap("casting","prRep");await fit("pr");await tap("casting","prRepDo");await p.click("#mdl [data-a=okmodal]").catch(()=>{});
  await tap("casting","guild");await fit("guild");await tap("cancel").catch(()=>{});
  await p.evaluate(()=>{T.ui.modal=null;T.ui.buy=null;T.renderMain()});
- await tap("go","audition");ok("audition menu lists other acting work",(await p.textContent("#pgbody")).includes("Other Acting Work"));await tap("go","otherwork");body=await p.textContent("#pgbody");ok("other work rows",["Cameo","Reality TV","Theatre"].every(k=>body.includes(k)));
+ await tap("go","audition");ok("audition has no decorative hero",await p.locator("#pgbody .hero").count()===0);ok("audition menu lists other acting work",(await p.textContent("#pgbody")).includes("Other Acting Work"));await tap("go","otherwork");body=await p.textContent("#pgbody");ok("other work rows",["Cameo","Reality TV","Theatre"].every(k=>body.includes(k)));
  for(const x of ["cameo","reality","stage"]){await tap("casting",x);await fit(x);await p.evaluate(()=>{T.ui.buy=null;T.ui.modal=null;T.renderMain()})}
  await tap("back");ok("audition menu lists voice roles",(await p.textContent("#pgbody")).includes("Voice Roles"));await tap("back");await tap("go","credits");ok("filmography links honors",(await p.textContent("#pgbody")).includes("Honors & Awards"));await tap("go","genres");ok("genres screen",(await p.textContent("#pgbody")).includes("Horror"));await tap("back");
  await tap("go","honors");ok("honors screen",(await p.textContent("#pgbody")).includes("Awards won"));await tap("back");await tap("back");
