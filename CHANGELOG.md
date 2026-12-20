@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (not merged; `main` is outdated) · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Actor summary layout (web + SwiftUI): long meter labels now have aligned, wider columns and wrap instead of overflowing into the meters; web card has separation from the first action row. No gameplay/menu content changes.
 - **Competitive acting awards (web + Swift; Swift compile pending):** qualifying performances roll for nominations; personal fame contributes up to +8 percentage points to nomination and +4 points to conditional win odds, in addition to acting performance, reception and industry standing. Cast and crew chemistry (including directors/producers), successful co-star rehearsals and individual preparation add up to +8 nomination and +5 conditional win points, scaled by completed performance/reception. Individual win odds cap at 47% including attendance; prior recorded wins beyond two taper player award odds by 15% per additional win (minimum quarter multiplier). No hard cap or UI changes.
 - Audition menu: removed the large decorative casting-board icon and its entire container on web; Swift already has no such header. All five menu rows are unchanged.
 - **Fame and mood consequences (web + Swift; Swift compile pending):** actor scandal answers, red-carpet remarks, award speeches, publicity stunts and image repair now change public fame in addition to existing industry standing/production metrics. Shared celebrity events can directly change fame, even without social accounts. Actual fame gains lift mood and losses lower it, across completed actions, choices and birthdays. Signed deltas use existing result bars.
@@ -45,6 +46,7 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
 ### Build and test status (updated 2026-12-20)
+- **Latest fix:** Actor summary label/meter overlap. Web rebuilt; syntax, scoped CSS, unchanged menu content and 320/375/430px column calculations passed. Added actor_layout.js; Playwright Chromium is missing. SwiftUI not compiled.
 - **Latest fix:** directors and producers now count explicitly in the award teamwork bonus. award_teamwork.js, award_balance.js, acting_depth.js (32/32), actor_engine.js, tv_renewal.js and fame_mood.js pass. Swift regression updated; compiler unavailable.
 - **Latest feature:** production teamwork boosts personal award odds. award_teamwork.js, award_balance.js, acting_depth.js (32/32), actor_engine.js, tv_renewal.js and fame_mood.js pass. Swift regression added; compiler unavailable.
 - **Latest feature:** personal fame boosts individual acting award nomination/win chances; award_balance.js, acting_depth.js (32/32), actor_engine.js, tv_renewal.js and fame_mood.js pass. Swift regression updated, compiler unavailable.
@@ -92,6 +94,24 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Fixed (Actor career summary layout) – 2026-12-20, ChatGPT
+**What the owner asked for:** Fix the visual issue shown in the Actor menu screenshot, especially the Industry standing label overlapping its meter.
+
+**What changed for the player:**
+- Recognition and Industry standing now use aligned, wider label columns on the Actor career card only, with safe wrapping at narrow widths. Long summary data wraps inside the card rather than overflowing. Added a 12px gap below the card before Agent.
+- All existing information, action rows, navigation, art and game mechanics remain unchanged. SwiftUI Actor Recognition and Industry standing get a matching wider label width and can wrap.
+
+**How it works (code):** web/src/ui.js card helper accepts an optional CSS class; web/src/screens2.js actorScreen marks its career summary actor-summary. Scoped CSS in shell.html sets the meter grid to 44% label / flexible meter / 32px value, allows wrapping, and adds spacing under the card. SwiftUI Components.swift StatBarRow gets an optional labelWidth with two-line support; WorkScreens.swift specifies 132pt for the two Actor summary bars only.
+
+**Web ↔ Swift parity:** Implemented both UI variants; SwiftUI preserves its existing structure.
+
+**Tests:** Rebuilt web/dist/index.html (2485 KB, 377 events). JavaScript syntax checks, unchanged menu contents, scoped CSS and layout arithmetic at 320/375/430px passed. Added web/test/actor_layout.js to measure actual label/meter bounds, wrapping, row alignment and card containment at those widths; cannot launch because Chromium binary is absent. SwiftUI not compiled (Swift unavailable). No engine changes.
+
+**Files touched:** web/src/ui.js, web/src/screens2.js, web/src/shell.html, web/dist/index.html, web/test/actor_layout.js, TrueLife/Views/Components.swift, TrueLife/Views/WorkScreens.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Visual browser/device verification and SwiftUI compile pending.
+
 
 ### Changed (director and crew relationships count toward award effort) – 2026-12-20, ChatGPT
 **What the owner asked for:** Make award chances reflect the effort beyond high performance: positive relationships with co-stars and directors, successful rehearsals, character development and good behavior on set.

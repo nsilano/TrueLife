@@ -201,6 +201,10 @@ nav .tab{font-size:11px}
 .pgbody{flex:1;overflow-y:auto;padding:0 0 28px;display:flex;flex-direction:column}
 .pgbody>.card,.pgbody>.banner,.pgbody>.confirm,.pgbody>.prim{margin:12px 16px 0}
 .pgbody>.card+.sec{margin-top:12px}
+.pgbody>.card.actor-summary{margin-bottom:12px}
+.actor-summary .sr{grid-template-columns:minmax(0,44%) minmax(0,1fr) 32px}
+.actor-summary .sr>span{white-space:normal;overflow-wrap:anywhere;min-width:0}
+.actor-summary .il span,.actor-summary .il b{min-width:0;overflow-wrap:anywhere}
 .pgbody>.prim{width:calc(100% - 32px)}
 .sec{margin-top:0;padding:7px 16px;background:var(--panel);color:var(--mut);font-weight:700;font-size:14px;text-align:center;border-top:1px solid var(--div);border-bottom:1px solid var(--div)}
 .li{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:13px 16px;border-bottom:1px solid #ffffff12;background:#0000;min-height:64px}
@@ -5386,7 +5390,7 @@ const avatar=(ini,size,color)=>`<div class="av" style="width:${size}px;height:${
 const relColor={mother:"#6C8CFF",father:"#6C8CFF",sibling:"#4FB5C8",partner:"#FF6FA5",spouse:"#FF6FA5",child:"#FFC857",friend:"#58C98B",cast:"#8B9AF3",pet:"#B48CFF"};
 const petAv=(p,size)=>{const k=petArt(p.species,p.breed);return`<div class="av" style="width:${size}px;height:${size}px;background:${relColor.pet}">${ART[k]?`<img src="${ART[k]}" alt="" style="width:${Math.round(size*.72)}px;height:${Math.round(size*.72)}px;object-fit:contain">`:esc(p.first[0])}</div>`};
 const il=(l,v,col)=>`<div class="il"><span>${lab(l)}</span><b${col?` style="color:${col}"`:""}>${esc(v)}</b></div>`;
-const card=(title,inner)=>`<div class="card">${title?`<h4>${lab(title)}</h4>`:""}${inner}</div>`;
+const card=(title,inner,cls="")=>`<div class="card${cls?" "+esc(cls):""}">${title?`<h4>${lab(title)}</h4>`:""}${inner}</div>`;
 const energyTag=()=>null;
 const chips=(items,a,on)=>`<div class="chips">${items.map(([v,l])=>`<button class="chip${on===v?" on":""}" data-a="${a}" data-x="${esc(v)}">${esc(l)}</button>`).join("")}</div>`;
 const ghost=(a,x,t)=>`<button class="ghost" style="align-self:flex-start;padding-left:0" data-a="${a}"${x!=null?` data-x="${esc(x)}"`:""}>${esc(t)}</button>`;
@@ -6244,7 +6248,7 @@ function specialScreen(){return{title:"Special Careers",html:sec("Available care
 function actorScreen(){
  const a=C().actor,agent=CASTING.agent[a?.agent];
  if(activeProduction())return productionScreen();
- let html=card(null,il("Career",actorRank(a))+statRow("Recognition",a?.renown||0)+statRow("Industry standing",actRep(a))+il("Reputation",repWord(actRep(a)))+(typecast(a)?il("Typecast",GENRE_TAG[typecast(a)]+" ("+typecast(a)+")"):"")+((a?.residLast)?il("Residuals last year",money(a.residLast),"var(--green)"):"")+il("Completed credits",a?.credits.length||0)+il("Career earnings",money((a?.credits||[]).reduce((n,x)=>n+x.net,0))))+li({a:"casting",x:"agent",title:"Agent",icon:"id",art:"talent_agent",sub:agent?agent[0]+" · "+agent[2]+"% commission":"Find a talent agent"})
+ let html=card(null,il("Career",actorRank(a))+statRow("Recognition",a?.renown||0)+statRow("Industry standing",actRep(a))+il("Reputation",repWord(actRep(a)))+(typecast(a)?il("Typecast",GENRE_TAG[typecast(a)]+" ("+typecast(a)+")"):"")+((a?.residLast)?il("Residuals last year",money(a.residLast),"var(--green)"):"")+il("Completed credits",a?.credits.length||0)+il("Career earnings",money((a?.credits||[]).reduce((n,x)=>n+x.net,0))),"actor-summary")+li({a:"casting",x:"agent",title:"Agent",icon:"id",art:"talent_agent",sub:agent?agent[0]+" · "+agent[2]+"% commission":"Find a talent agent"})
  +li({a:"go",x:"audition",icon:"chat",art:"audition",title:"Audition",sub:yrCount("screenRole")?"Booked for this year":Math.max(0,actorAuditionLimit()-yrCount("reads"))+" auditions left this year"})
  +li({a:"casting",x:"guild",title:"Stage & Screen Guild",icon:"id",art:"contract",sub:a?.guild?"Member · better pay and residuals":"Join the actors' union"})
 

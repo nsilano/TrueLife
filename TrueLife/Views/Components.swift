@@ -115,10 +115,11 @@ struct StatBarRow: View {
     var art: String? = nil
     var color: Color? = nil
     var delta: Int? = nil
+    var labelWidth: CGFloat? = nil
     var body: some View {
         HStack {
             if let art, let ui = ArtImage.image(art) { Image(uiImage: ui).resizable().scaledToFit().frame(width: 20, height: 20) }
-            Text(label).font(Theme.font(14, .semibold)).foregroundStyle(Theme.text).lineLimit(1).minimumScaleFactor(0.8).frame(width: label.count > 8 ? 100 : 72, alignment: .leading)
+            Text(label).font(Theme.font(14, .semibold)).foregroundStyle(Theme.text).lineLimit(labelWidth == nil ? 1 : 2).minimumScaleFactor(0.8).frame(width: labelWidth ?? (label.count > 8 ? 100 : 72), alignment: .leading)
             GeometryReader { g in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Theme.divider)

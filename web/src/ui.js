@@ -76,7 +76,7 @@ const avatar=(ini,size,color)=>`<div class="av" style="width:${size}px;height:${
 const relColor={mother:"#6C8CFF",father:"#6C8CFF",sibling:"#4FB5C8",partner:"#FF6FA5",spouse:"#FF6FA5",child:"#FFC857",friend:"#58C98B",cast:"#8B9AF3",pet:"#B48CFF"};
 const petAv=(p,size)=>{const k=petArt(p.species,p.breed);return`<div class="av" style="width:${size}px;height:${size}px;background:${relColor.pet}">${ART[k]?`<img src="${ART[k]}" alt="" style="width:${Math.round(size*.72)}px;height:${Math.round(size*.72)}px;object-fit:contain">`:esc(p.first[0])}</div>`};
 const il=(l,v,col)=>`<div class="il"><span>${lab(l)}</span><b${col?` style="color:${col}"`:""}>${esc(v)}</b></div>`;
-const card=(title,inner)=>`<div class="card">${title?`<h4>${lab(title)}</h4>`:""}${inner}</div>`;
+const card=(title,inner,cls="")=>`<div class="card${cls?" "+esc(cls):""}">${title?`<h4>${lab(title)}</h4>`:""}${inner}</div>`;
 const energyTag=()=>null;
 const chips=(items,a,on)=>`<div class="chips">${items.map(([v,l])=>`<button class="chip${on===v?" on":""}" data-a="${a}" data-x="${esc(v)}">${esc(l)}</button>`).join("")}</div>`;
 const ghost=(a,x,t)=>`<button class="ghost" style="align-self:flex-start;padding-left:0" data-a="${a}"${x!=null?` data-x="${esc(x)}"`:""}>${esc(t)}</button>`;

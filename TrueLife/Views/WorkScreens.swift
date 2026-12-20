@@ -346,8 +346,8 @@ struct CastingScreen: View {
                     Row(icon:"exit",art:"quit_production",title:"Quit",sub:"Leave the production") { choose("quit") }
                 } else {
                     Note(g.actorRank + " · \(a.credits.count) completed credits · " + Fmt.money(a.credits.reduce(0) { $0 + $1.net }) + " career earnings")
-                    StatBarRow(label:"Recognition",value:a.renown)
-                    StatBarRow(label:"Industry standing",value:g.actRep(a))
+                    StatBarRow(label:"Recognition",value:a.renown,labelWidth:132)
+                    StatBarRow(label:"Industry standing",value:g.actRep(a),labelWidth:132)
                     Note("Reputation: " + g.repWord(g.actRep(a)) + (g.typecast(a).map { " · Typecast: " + (Game.genreTag[$0] ?? $0) + " (" + $0 + ")" } ?? "") + ((a.residLast ?? 0) > 0 ? " · Residuals last year " + Fmt.money(a.residLast ?? 0) : ""))
                     let agent = g.T("CASTING")["agent"][a.agent ?? -1]
                     let closed = g.nextExtra() == nil
