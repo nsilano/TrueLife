@@ -97,8 +97,10 @@ struct Row: View {
 
 struct SectionTitle: View {
     var text: String
-    init(_ t: String) { text = t }
-    var body: some View { Text(text.uppercased()).font(Theme.font(11, .bold)).foregroundStyle(Theme.muted).tracking(1).padding(.top, 10).frame(maxWidth: .infinity, alignment: .leading) }
+    var art: String? = nil
+    init(_ t: String, art: String? = nil) { text = t; self.art = art }
+    var body: some View { HStack(spacing: 6) { if let art, let ui = ArtImage.image(art) { Image(uiImage: ui).resizable().scaledToFit().frame(width: 20, height: 20) }; label } }
+    private var label: some View { Text(text.uppercased()).font(Theme.font(11, .bold)).foregroundStyle(Theme.muted).tracking(1).padding(.top, 10).frame(maxWidth: .infinity, alignment: .leading) }
 }
 
 struct Note: View {
@@ -110,10 +112,12 @@ struct Note: View {
 struct StatBarRow: View {
     var label: String
     var value: Int
+    var art: String? = nil
     var color: Color? = nil
     var delta: Int? = nil
     var body: some View {
         HStack {
+            if let art, let ui = ArtImage.image(art) { Image(uiImage: ui).resizable().scaledToFit().frame(width: 20, height: 20) }
             Text(label).font(Theme.font(14, .semibold)).foregroundStyle(Theme.text).lineLimit(1).minimumScaleFactor(0.8).frame(width: label.count > 8 ? 100 : 72, alignment: .leading)
             GeometryReader { g in
                 ZStack(alignment: .leading) {

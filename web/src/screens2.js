@@ -133,13 +133,13 @@ function actorScreen(){
  +li({a:"casting",x:"extra",icon:"mask",art:"clapperboard",title:"Extra",sub:nextExtra()?"Find paid background work · "+yrCount("background")+"/3 completed":"No more calls this year",off:!nextExtra()});
  if(a&&(a.skill||a.credits.length))html+=sec("Your career")+li({a:"go",x:"credits",nav:true,icon:"film",art:"film_reel",title:"Filmography",sub:a.credits.length+" credits · Acting skill "+a.skill+"/100",bar:a.skill});
  return{title:"Actor",html}}
-function auditionsScreen(){return{title:"Audition",html:li({a:"go",x:"roles|film",title:"Movie Roles",sub:"Browse film auditions",nav:true,icon:"film",art:"clapperboard"})+li({a:"go",x:"roles|tv",title:"Television Roles",sub:"Browse series auditions",nav:true,icon:"tvScreen",art:"tv_season"})+li({a:"casting",x:"extra",title:"Extra",sub:"Apply for paid background work",icon:"mask",art:"clapperboard",off:!nextExtra()})}}
+function auditionsScreen(){return{title:"Audition",html:`<div class="hero">${artImg("casting_board")}</div>`+li({a:"go",x:"roles|film",title:"Movie Roles",sub:"Browse film auditions",nav:true,icon:"film",art:"clapperboard"})+li({a:"go",x:"roles|tv",title:"Television Roles",sub:"Browse series auditions",nav:true,icon:"tvScreen",art:"tv_season"})+li({a:"casting",x:"extra",title:"Extra",sub:"Apply for paid background work",icon:"mask",art:"clapperboard",off:!nextExtra()})}}
 function productionScreen(){
  const a=C().actor,s=activeProduction(),agent=CASTING.agent[a?.agent];if(!s)return actorScreen();
  const old=s.cast?.filter(m=>m.id).length||0;ensureCast(s);if(old!==s.cast.length)save();
  const row=(x,title,sub,icon,off=false,bar=null,art)=>li({a:"casting",x,title,sub,icon,off,bar,art});
  return{title:"Actor",html:row("details",s.part,s.role+" · Performance","id",false,s.perf,"acting_part")+row("details",s.title,(a.show?"Season "+s.season:"In production · releases next year")+" · Popularity",a.show?"tvScreen":"film",false,s.pop??s.score,a.show?"tv_season":"film_reel")
- +sec("On set")+row("agent","Agent",agent?agent[0]+" · "+agent[2]+"% commission":"Find a talent agent","id",false,null,"talent_agent")
+ +sec("@on_set_section|On set")+row("agent","Agent",agent?agent[0]+" · "+agent[2]+"% commission":"Find a talent agent","id",false,null,"talent_agent")
  +li({a:"go",x:"castcrew",title:"Cast & Crew",sub:"Relationships",icon:"people",art:"cast_member",nav:true,bar:castBond(s)})
  +row("developPrompt","Develop Character","Explore your character’s motivations","book",!!yrCount("developTV"),null,"develop_character")
  +li({a:"go",x:"credits",nav:true,title:"Filmography",icon:"film",art:"film_reel",sub:"Review your performances"})
@@ -160,11 +160,11 @@ function creditScreen(id){
  const x=C().actor?.credits?.[Number(id)];if(!x)return{title:"Credit",html:card(null,"This credit is unavailable.")};
  const tv=!!x.season,viewers=creditViewers(x),audience=creditAudience(x),num=n=>n.toLocaleString("en-US");
  const item=(label,value)=>value==null?"":il(label,value),amt=(label,value)=>item(label,value==null?null:money(value)),meter=(label,value)=>value==null?"":statRow(label,value);
- let h=card(x.title,item("Role",x.part?x.part+" ("+x.role+")":x.role)+item("Age at release",x.age)+item("Genre",x.genre)+item("Studio",x.studio)+item("Season",x.season)+item("Episodes",x.episodes)+item("Outcome",x.renewed==null?null:x.renewed?"Renewed":"Ended"));
- h+=card("Performance & reviews",meter("Performance",x.perf)+meter("Popularity",tv?x.retention:x.pop)+meter("Critical reception",x.critical)+meter("Audience score",audience)+meter("Audience impact",x.impact));
- if(viewers!=null)h+=card("Viewership",il("Average per episode",num(viewers))+item("Total episode views",x.episodes==null?null:num(viewers*x.episodes)));
- if(x.box!=null)h+=card("Box office",amt("Production budget",x.budget)+amt("Worldwide box office",x.box)+item("Gross / budget",x.budget>0?(x.box/x.budget).toFixed(2)+"×":null));
- h+=card("Earnings",amt(tv?"Per episode":"Guaranteed fee",x.rate)+amt(x.share!=null?"Box office share ("+x.share+"%)":"Box office share",x.sharePay)+amt("Gross earnings",x.fee!=null?x.net+x.fee:null)+amt(x.cut!=null?"Agent commission ("+x.cut+"%)":"Agent commission",x.fee)+amt("Take-home pay",x.net));
+ let h=`<div class="hero">${artImg(tv?(x.renewed==null?"tv_season":x.renewed?"tv_renewed":"tv_cancelled"):"film_reel")}</div>`+card(x.title,item("Role",x.part?x.part+" ("+x.role+")":x.role)+item("Age at release",x.age)+item("Genre",x.genre)+item("Studio",x.studio)+item("Season",x.season)+item("Episodes",x.episodes)+item("Outcome",x.renewed==null?null:x.renewed?"Renewed":"Ended"));
+ h+=card("@critic_review|Performance & reviews",meter("@performance_meter|Performance",x.perf)+meter("@popularity_meter|Popularity",tv?x.retention:x.pop)+meter("@critic_review|Critical reception",x.critical)+meter("@audience_score|Audience score",audience)+meter("Audience impact",x.impact));
+ if(viewers!=null)h+=card("@viewership|Viewership",il("Average per episode",num(viewers))+item("Total episode views",x.episodes==null?null:num(viewers*x.episodes)));
+ if(x.box!=null)h+=card("@box_office|Box office",amt("@production_budget|Production budget",x.budget)+amt("Worldwide box office",x.box)+item("Gross / budget",x.budget>0?(x.box/x.budget).toFixed(2)+"×":null));
+ h+=card("@payday|Earnings",amt(tv?"@guaranteed_fee|Per episode":"@guaranteed_fee|Guaranteed fee",x.rate)+amt(x.share!=null?"Box office share ("+x.share+"%)":"Box office share",x.sharePay)+amt("Gross earnings",x.fee!=null?x.net+x.fee:null)+amt(x.cut!=null?"@agent_commission|Agent commission ("+x.cut+"%)":"@agent_commission|Agent commission",x.fee)+amt("@take_home_pay|Take-home pay",x.net));
  return{title:tv?"Season "+x.season:"Film credit",html:h}
 }
 function castingScreen(kind){
@@ -172,7 +172,7 @@ function castingScreen(kind){
  return{title:tv?"Television Roles":"Movie Roles",html:'<div class="casting-list">'+castingBoard(kind).map(r=>{
   const status=booked?"Booked this year":yrCount("closed"+r.key)?"Closed":yrCount("offer"+r.key)?"Offer":yrCount("reads")>=actorAuditionLimit()?"Limit reached":"";
   const color=r.score<15?"#ec5848":r.score<35?"#ff952a":"#35bd6a";
-  return `<button class="li" data-a="casting" data-x="view|${r.key}" ${status&&status!=="Offer"?"disabled":""}><span class="genre">${GENRE_ART[r.genre]?artImg(GENRE_ART[r.genre]):r.icon}</span><span class="tx"><b>${esc(r.title)} <span class="t2">(${r.role} Role)</span></b><span class="rating">${status||(r.score?productionLabel(r)+" · "+(tv?"Popularity":"Script Quality"):"NEW!")}${!status&&r.score?`<span class="mb" aria-label="${r.score}%"><i style="background:${color};width:${r.score}%"></i></span>`:""}</span></span><span class="end dots">•••</span></button>`
+  return `<button class="li" data-a="casting" data-x="view|${r.key}" ${status&&status!=="Offer"?"disabled":""}><span class="genre">${GENRE_ART[r.genre]?artImg(GENRE_ART[r.genre]):r.icon}</span><span class="tx"><b>${esc(r.title)} <span class="t2">${ROLE_ART[r.role]?artImg(ROLE_ART[r.role]).replace("<img","<img class=\"mi\"")+" ":""}(${r.role} Role)</span></b><span class="rating">${status?(STATUS_ART[status]?artImg(STATUS_ART[status]).replace("<img","<img class=\"mi\"")+status:status):(r.score?productionLabel(r)+" · "+(tv?"Popularity":"Script Quality"):"NEW!")}${!status&&r.score?`<span class="mb" aria-label="${r.score}%"><i style="background:${color};width:${r.score}%"></i></span>`:""}</span></span><span class="end dots">•••</span></button>`
  }).join("")+"</div>"}}
 function specScreen(id){const j=JOBS.find(x=>x.id===id);if(!j)return{title:"Career",html:""};
  return{title:SPEC_NAME[id]||j.titles[0],html:card("The ladder",j.titles.map((t,i)=>il(t,i===0?moneyShort(j.salary)+"/yr":"×"+(j.mult||1.3).toFixed(1)+" per step")).join(""))+`<button class="prim" style="margin:0 16px;width:calc(100% - 32px)" data-a="apply" data-x="${id}">Try to break in</button>`}}

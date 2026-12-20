@@ -334,7 +334,7 @@ struct CastingScreen: View {
                     let members = a.show?.cast ?? a.film?.cast ?? []
                     Row(icon:"id",art:"acting_part",title:a.show?.part ?? a.film?.part ?? "",sub:(a.show?.role ?? a.film?.role ?? "") + " · Performance",bar:a.show?.perf ?? a.film?.perf) { choose("details") }
                     Row(icon:tv ? "tv":"film",art:tv ? "tv_season" : "film_reel",title:a.show?.title ?? a.film?.title ?? "",sub:tv ? "Season \(a.show?.season ?? 1) · Popularity" : "In production · releases next year",bar:a.show?.pop ?? a.film?.pop ?? a.film?.score) { choose("details") }
-                    SectionTitle("On set")
+                    SectionTitle("On set", art: "on_set_section")
                     let agent = g.T("CASTING")["agent"][a.agent ?? -1]
                     Row(icon:"id",art:"talent_agent",title:"Agent",sub:agent.isNull ? "Find a talent agent" : "\(agent[0].string) · \(agent[2].int)% commission") { choose("agent") }
                     NavigationLink(value: Route.casting("cast")) { Row(icon:"people",art:"cast_member",title:"Cast & Crew",sub:"Relationships",bar:g.actorCastBond(members),nav:true) }.buttonStyle(.plain)
@@ -407,23 +407,24 @@ struct ActorCreditContent: View {
     var body: some View {
         let x = credit
         let tv = x.season != nil
+        if let ui = ArtImage.image(tv ? (x.renewed == nil ? "tv_season" : x.renewed! ? "tv_renewed" : "tv_cancelled") : "film_reel") { Image(uiImage: ui).resizable().scaledToFit().frame(height: 90).frame(maxWidth: .infinity) }
         Note(x.title)
         PopupRows(rows:[item("Role",x.part.map { $0 + " (" + x.role + ")" } ?? x.role),item("Age at release",String(x.age)),item("Genre",x.genre),item("Studio",x.studio),item("Season",x.season.map { String($0) }),item("Episodes",x.episodes.map { String($0) }),item("Outcome",x.renewed.map { $0 ? "Renewed":"Ended" })].compactMap { $0 })
-        SectionTitle("Performance & reviews")
-        if let v = x.perf { StatBarRow(label:"Performance",value:v) }
-        if let v = tv ? x.retention : x.pop { StatBarRow(label:"Popularity",value:v) }
-        if let v = x.critical { StatBarRow(label:"Critical reception",value:v) }
-        if let v = x.audienceScore { StatBarRow(label:"Audience score",value:v) }
+        SectionTitle("Performance & reviews", art: "critic_review")
+        if let v = x.perf { StatBarRow(label:"Performance",value:v,art:"performance_meter") }
+        if let v = tv ? x.retention : x.pop { StatBarRow(label:"Popularity",value:v,art:"popularity_meter") }
+        if let v = x.critical { StatBarRow(label:"Critical reception",value:v,art:"critic_review") }
+        if let v = x.audienceScore { StatBarRow(label:"Audience score",value:v,art:"audience_score") }
         if let v = x.impact { StatBarRow(label:"Audience impact",value:v) }
         if let v = x.averageViewers {
-            SectionTitle("Viewership")
+            SectionTitle("Viewership", art: "viewership")
             PopupRows(rows:[item("Average per episode",Fmt.grp(v)),item("Total episode views",x.episodes.map { Fmt.grp(v * $0) })].compactMap { $0 })
         }
         if let box = x.box {
-            SectionTitle("Box office")
+            SectionTitle("Box office", art: "box_office")
             PopupRows(rows:[amount("Production budget",x.budget),amount("Worldwide box office",box),item("Gross / budget",x.budget.flatMap { $0 > 0 ? String(format:"%.2f×",Double(box)/Double($0)) : nil })].compactMap { $0 })
         }
-        SectionTitle("Earnings")
+        SectionTitle("Earnings", art: "payday")
         PopupRows(rows:[amount(tv ? "Per episode":"Guaranteed fee",x.rate),amount(x.share.map { "Box office share (\($0)%)" } ?? "Box office share",x.sharePay),amount("Gross earnings",x.fee.map { x.net + $0 }),amount(x.cut.map { "Agent commission (\($0)%)" } ?? "Agent commission",x.fee),amount("Take-home pay",x.net)].compactMap { $0 })
     }
 }

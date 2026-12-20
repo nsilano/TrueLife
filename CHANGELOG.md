@@ -79,6 +79,26 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 
 ## [Unreleased]
 
+### Added (slots for the remaining actor icons) – 2026-12-20, Claude
+**What the owner asked for:** "Yes, add those slots" (places for the 23 actor icons that had none).
+
+**What changed for the player:**
+- Casting board rows show a small role badge (Lead, Supporting, Bit, Ensemble, Extra; TV Regular = lead, Recurring = supporting, Guest = bit) and status badges (Booked, Closed, Limit reached, Offer).
+- Credit pages open with a big picture (film reel, TV season, renewed or cancelled TV) and have icons on the Performance, Popularity, Critical reception, Audience score, Viewership, Box office, Budget, Earnings, Fee, Commission and Take-home rows.
+- The Audition page has a casting-board picture; the "On set" section has an icon; contract popups show the negotiate picture after a raise and the decline picture after a refusal or a held price.
+
+**How it works (code):**
+- Web: `ui.js` new label helper `lab` so `il`, `statRow`, `card` and `sec` accept `"@icon|Label"` (inline 22 px picture; the name must be listed in `MI_ART` in `art_fn.js` so `make_art.py` embeds it), `screens2.js` (credit hero and labels, casting-list badges, audition hero), `art_fn.js` (`ROLE_ART`, `STATUS_ART`, `MI_ART`), `work.js` (`ask` art override by text), `shell.html` (`.mi`, `.sr.mic`).
+- Swift: `Components.swift` (`SectionTitle` and `StatBarRow` take `art:`), `WorkScreens.swift` (credit hero, card and meter pictures, "On set" icon).
+
+**Web ↔ Swift parity:** Partly. Swift has the credit pictures and On set icon. Swift is missing the casting-list role/status badges, the Audition page picture and the contract popup negotiate/decline pictures (Swift `Row` has no inline badge slot yet).
+
+**Tests:** actor, celebrity, menus, art, fame_trickle: 0 failures; screenshots of the credit page and TV roles checked. Swift engine builds; the changed Views files pass a syntax parse only (`swiftc -parse`), they were not type-checked.
+
+**Files touched:** `web/src/ui.js, screens2.js, art_fn.js, work.js, shell.html, art.js`, `web/dist/index.html`, `TrueLife/Views/Components.swift, WorkScreens.swift`, `ICONS_NEEDED.md`, `CHANGELOG.md`
+
+**Not done / follow-ups:** Swift parity items above. `award_trophy` has no slot until awards exist.
+
 ### Added (44 actor career icons, placed) – 2026-12-20, Claude
 **What the owner asked for:** the actor icon sheet (from the ChatGPT prompt) to be implemented.
 

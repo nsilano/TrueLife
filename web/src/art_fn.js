@@ -2,6 +2,9 @@
 const hsh=s=>[...String(s)].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,7);
 const pickBy=(s,L)=>L[hsh(s)%L.length];
 const GENRE_ART={Thriller:"genre_thriller",Horror:"movie_horror","Sci-fi":"movie_scifi",Romance:"movie_romance",Comedy:"movie_comedy",Mystery:"genre_mystery",Drama:"movie_drama",Western:"genre_western",Action:"movie_action",Fantasy:"genre_fantasy",Adventure:"genre_adventure",Medical:"genre_medical",Crime:"genre_crime",Family:"genre_family"};
+const MI_ART=["critic_review","performance_meter","popularity_meter","audience_score","viewership","box_office","production_budget","payday","guaranteed_fee","agent_commission","take_home_pay","on_set_section","casting_board","decline_offer","negotiate"]; // inline label pictures used as "@name|Label"
+const ROLE_ART={Guest:"role_bit",Recurring:"role_supporting",Regular:"role_lead",Lead:"role_lead",Supporting:"role_supporting",Bit:"role_bit",Ensemble:"role_ensemble",Extra:"role_extra"};
+const STATUS_ART={"Booked this year":"booked_stamp",Closed:"audition_closed","Limit reached":"audition_closed",Offer:"callback"};
 const artImg=k=>ART[k]?`<img src="${ART[k]}" alt="" draggable="false">`:"";
 function carArt(k){if(!k)return"car_blue";const b=String(k.body||"").toLowerCase(),n=k.name||k.id||"";
  if(k.tier==="sport"||b==="hypercar")return pickBy(n,["sport_red","sport_yellow","sport_red2"]);
