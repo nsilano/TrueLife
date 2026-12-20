@@ -633,6 +633,9 @@ function rollEvents(){const count=wpick([1,2,3,4],n=>[30,40,20,10][n-1]);let poo
  rollFameEvent()}
 function eligible(e){const c=C();
  if(c.age<e.minAge||c.age>e.maxAge)return false;
+ if((e.id==="t_drivers_test"||e.id==="t_learners_permit")&&c.age<driveAge())return false;
+ if(e.id==="p_lawyer_letter"&&c.prison?.left<=1)return false;
+ if(e.id==="s_grandkid"&&!ppl("child").some(p=>p.age>=18))return false;
  if(!!e.prison!==!!c.prison)return false;
  if(e.once&&S.seen[e.id])return false;
  const last=S.lastAge[e.id];if(last!=null&&c.age-last<(e.cooldown??6))return false;
@@ -664,20 +667,20 @@ function tokensOf(e){const t=[e.text];for(const c of e.choices||[])t.push(c.text
 const PERSON_TOK={mother:"mother",father:"father",sibling:"sibling",friend:"friend",child:"child",pet:"pet"};
 function canBind(t){switch(t){case"name":case"city":case"stranger":return true;case"job":return!!C().job;case"partner":return!!partner();case"parent":return parents().length>0;case"car":return!!C().car}
  return PERSON_TOK[t]?ppl(PERSON_TOK[t]).length>0:false}
-function bind(tokens){const c=C(),ids={},words={};
+function bind(tokens,eventId){const c=C(),ids={},words={};
  for(const t of [...tokens].sort()){
   if(t==="name")words[t]=c.first;else if(t==="city")words[t]=c.city;else if(t==="job")words[t]=c.job?jobTitle(c.job).toLowerCase():"job";
   else if(t==="car")words[t]=c.car?carInfo(c.car).name.toLowerCase():"car";
   else if(t==="stranger")words[t]=fname(ch(.5)?"male":"female");
-  else{const cand=t==="partner"?(partner()?[partner()]:[]):t==="parent"?parents():PERSON_TOK[t]?ppl(PERSON_TOK[t]):[];const p=pick(cand);if(p){ids[t]=p.id;words[t]=p.first;(words.__role=words.__role||{})[t]=(p.rel==="pet"?p.species:relLabel(p)).toLowerCase()}}}
+  else{const cand=t==="partner"?(partner()?[partner()]:[]):t==="parent"?parents():PERSON_TOK[t]?ppl(PERSON_TOK[t]):[];const p=pick(eventId==="s_grandkid"&&t==="child"?cand.filter(p=>p.age>=18):cand);if(p){ids[t]=p.id;words[t]=p.first;(words.__role=words.__role||{})[t]=(p.rel==="pet"?p.species:relLabel(p)).toLowerCase()}}}
  return{ids,words}}
 const render=(s,w,label)=>{const used=new Set();return s.replace(/\{(\w+)\}/g,(m,k,off,str)=>{const n=w[k];if(n==null)return m;
  const role=label&&w.__role&&w.__role[k];if(!role||used.has(k))return n;used.add(k);
  if(/\b(your|my|our)\s+\w*\s*$/i.test(str.slice(Math.max(0,off-14),off)))return n;
  const start=off===0||/[.!?]\s+$/.test(str.slice(0,off));const t="your "+role+" "+n;return start?cap(t):t})};
-function happen(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf(e)),before=clone(C());
+function happen(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf(e),e.id),before=clone(C());
  if(e.effects)apply(e.effects,b.ids);write(render(e.text,b.words,true),diff(before,C()),before.age);if(e.effects?.death)die(e.effects.death)}
-function present(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf(e));
+function present(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf(e),e.id);
  S.pending={kind:"event",id:e.id,title:e.title||"Something happened",cat:e.cat||"Life",text:render(e.text,b.words,true),choices:e.choices.map((x,i)=>({i,text:render(x.text,b.words),ok:meets(x.requires)})),ids:b.ids,words:b.words}}
 function choose(i){const oldFame=fame();choose0(i);fameMood(oldFame);if(!S.pending&&S.pq&&S.pq.length)S.pending=S.pq.shift()}
 function choose0(i){const p=S.pending;if(!p)return;S.pending=null;

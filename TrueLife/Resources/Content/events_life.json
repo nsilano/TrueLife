@@ -18,7 +18,7 @@
       "karma": -3
      },
      "chance": 0.75,
-     "failResult": "You were pulled over and arrested for drunk driving.",
+     "failResult": "You were pulled over for drunk driving, convicted and fined $3,000.",
      "failEffects": {
       "stats": {
        "mood": -12
@@ -57,7 +57,7 @@
       "karma": -2
      },
      "chance": 0.88,
-     "failResult": "A police checkpoint caught you. You were charged with drunk driving.",
+     "failResult": "A police checkpoint caught you. You were convicted of drunk driving and fined $2,500.",
      "failEffects": {
       "stats": {
        "mood": -10
@@ -330,7 +330,7 @@
     },
     {
      "text": "Push through",
-     "result": "You dragged yourself to work. Your body is keeping score.",
+     "result": "You dragged yourself through your usual routine. Your body is keeping score.",
      "effects": {
       "stress": 5,
       "stats": {
@@ -472,7 +472,7 @@
   },
   {
    "id": "l_landlord",
-   "text": "Your landlord announced a big rent increase.",
+   "text": "Your landlord warned that a big rent increase could be coming.",
    "minAge": 18,
    "maxAge": 90,
    "requires": {
@@ -684,7 +684,7 @@
   },
   {
    "id": "l_market_tip",
-   "text": "A coworker swears a tiny company's stock is about to explode.",
+   "text": "An acquaintance swears a tiny company’s stock is about to explode.",
    "minAge": 22,
    "maxAge": 75,
    "requires": {
@@ -1216,12 +1216,11 @@
    "choices": [
     {
      "text": "Lend it",
-     "result": "You lent it. A while later they paid you back with a thank-you.",
+     "result": "You lent your friend $100. A while later they paid you back in full with a thank-you.",
      "effects": {
       "stats": {
        "mood": 2
       },
-      "money": -100,
       "karma": 2
      },
      "chance": 0.7,
@@ -1469,7 +1468,7 @@
   },
   {
    "id": "p_gym_buddy",
-   "text": "A coworker or classmate invites you to a morning workout.",
+   "text": "Someone you know invites you to a morning workout.",
    "minAge": 16,
    "maxAge": 55,
    "cooldown": 8,
@@ -1696,7 +1695,7 @@
   },
   {
    "id": "p_roommate_chore",
-   "text": "Your housemates are fighting over whose turn it is to take out the trash.",
+   "text": "People in your household are fighting over whose turn it is to take out the trash.",
    "minAge": 16,
    "maxAge": 40,
    "cooldown": 8,
@@ -1966,7 +1965,7 @@
    "choices": [
     {
      "text": "Take it home",
-     "result": "You took it home and found a use for it.",
+     "result": "You cleaned up the free item and sold it for $25.",
      "effects": {
       "stats": {
        "mood": 3
@@ -2189,7 +2188,8 @@
    "title": "Flu Shot",
    "cat": "Health",
    "requires": {
-    "mem": "needle_fit"
+    "mem": "needle_fit",
+    "hasJob": true
    }
   },
   {

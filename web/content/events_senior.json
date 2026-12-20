@@ -12,7 +12,8 @@
     },
     "stats": {
      "mood": 10
-    }
+    },
+    "mem": "became_grandparent"
    },
    "title": "Grandchild",
    "cat": "Family"
@@ -294,7 +295,10 @@
     }
    },
    "title": "Grandkid Weekend",
-   "cat": "Family"
+   "cat": "Family",
+   "requires": {
+    "mem": "became_grandparent"
+   }
   },
   {
    "id": "s_park_bench",

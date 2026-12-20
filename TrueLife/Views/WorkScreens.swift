@@ -370,8 +370,8 @@ struct CastingScreen: View {
                 link("film","film","Movie Roles","Browse film auditions", art: "clapperboard")
                 link("voice","mask","Voice Roles","Animation, games and audiobooks", art: "microphone")
                 link("tv","tv","Television Roles","Browse series auditions", art: "tv_season")
-                link("otherwork","mask","Other Acting Work","Cameos, reality TV, stage", art: "microphone")
-                Row(icon:"mask",art:"clapperboard",title:"Extra",sub:"Apply for paid background work",off:g.nextExtra() == nil) { choose("extra") }
+                link("otherwork","mask","Other Acting Work","Cameos, reality TV, stage", art: "acting_mask")
+                Row(icon:"mask",art:"role_extra",title:"Extra",sub:"Apply for paid background work",off:g.nextExtra() == nil) { choose("extra") }
             case "otherwork":
                 let f = g.fame
                 Row(icon:"mask",art:"film_premiere",title:"Cameo",sub:f >= 25 ? (g.yrCount("cameo") > 0 ? "Done this year" : "A one-day appearance as yourself") : "Needs fame 25",off:f < 25 || g.yrCount("cameo") > 0) { choose("cameo") }

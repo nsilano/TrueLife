@@ -157,7 +157,7 @@
   },
   {
    "id": "c_chickenpox",
-   "text": "You broke out in itchy spots. Chickenpox!",
+   "text": "You broke out in itchy spots and felt miserable for a few days.",
    "minAge": 2,
    "maxAge": 10,
    "once": true,
@@ -545,7 +545,10 @@
     }
    },
    "title": "Class Flu",
-   "cat": "Health"
+   "cat": "Health",
+   "requires": {
+    "inSchool": true
+   }
   },
   {
    "id": "c_cheat_test",
@@ -933,7 +936,10 @@
     "fitness": 1
    },
    "title": "Snow Day",
-   "cat": "Family"
+   "cat": "Family",
+   "requires": {
+    "inSchool": true
+   }
   },
   {
    "id": "c_grandparent_cookies",

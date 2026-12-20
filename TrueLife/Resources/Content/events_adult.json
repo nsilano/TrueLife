@@ -213,11 +213,17 @@
     },
     {
      "text": "Save it for later",
-     "result": "You saved the ticket for later and lost it in the laundry."
+     "result": "You saved the ticket for later and lost it in the laundry.",
+     "effects": {
+      "money": -5
+     }
     }
    ],
    "title": "Scratch-Off",
-   "cat": "Money"
+   "cat": "Money",
+   "requires": {
+    "minMoney": 5
+   }
   },
   {
    "id": "a_car_trouble",
@@ -422,9 +428,8 @@
    "choices": [
     {
      "text": "Lend it",
-     "result": "You lent {sibling} the money.",
+     "result": "You lent {sibling} $1,000 and they paid you back in full.",
      "effects": {
-      "money": -1000,
       "relationship": {
        "sibling": 10
       }
@@ -775,19 +780,19 @@
     },
     {
      "text": "Key their car",
-     "result": "You keyed your neighbor's car. Someone saw, and you paid for the damage.",
+     "result": "You keyed your neighbor’s car and got away with it, but felt rotten.",
      "effects": {
+      "stats": {
+       "mood": -2
+      }
+     },
+     "chance": 0.7,
+     "failResult": "Someone saw you key your neighbor’s car. You were found responsible and paid $600 for the damage.",
+     "failEffects": {
       "money": -600,
       "criminalRecord": true,
       "stats": {
        "mood": -4
-      }
-     },
-     "chance": 0.3,
-     "failResult": "You keyed your neighbor's car and got away with it, but felt rotten.",
-     "failEffects": {
-      "stats": {
-       "mood": -2
       }
      }
     },
@@ -1387,12 +1392,13 @@
    "title": "Flat Tire",
    "cat": "Vehicle",
    "requires": {
-    "hasCar": true
+    "hasCar": true,
+    "hasJob": true
    }
   },
   {
    "id": "a_rent_hike",
-   "text": "Your landlord raised the rent by a little.",
+   "text": "Your landlord hinted that rent might increase at the next renewal.",
    "minAge": 20,
    "maxAge": 59,
    "effects": {

@@ -126,7 +126,7 @@
   },
   {
    "id": "cb_pipe_burst",
-   "text": "A pipe burst in the wall while you were at work and flooded the kitchen.",
+   "text": "A pipe burst in the wall while you were out and flooded the kitchen.",
    "minAge": 20,
    "maxAge": 95,
    "weight": 0.8,
@@ -393,7 +393,7 @@
   },
   {
    "id": "cb_card_fraud",
-   "text": "Someone used your card number overseas. The bank sorted it out, but not before a week of hassle.",
+   "text": "Someone used your card number overseas. The bank reversed most of the charges, but you were still out $150.",
    "minAge": 18,
    "maxAge": 95,
    "weight": 0.8,

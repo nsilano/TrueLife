@@ -6,6 +6,8 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (not merged; `main` is outdated) · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Audition menu (web + SwiftUI): fixed outdated Other Acting Work subtitle and assigned distinct existing art to all five rows. Deduplicated current/future icon generation checklist in ICON_GENERATION_PLAN.md; no new art or features added.
+- Event prompt consistency (web + Swift content/engine; Swift compile pending): audited 377 random event definitions and 343 choices; corrected 34 definitions plus event eligibility/binding for driving, prison appeals and grandchildren. Verified-false tabloid lawsuit has 95% favorable settlement odds, with an explicitly explained rare procedural dismissal. No new menus or events.
 - Actor summary layout (web + SwiftUI): long meter labels now have aligned, wider columns and wrap instead of overflowing into the meters; web card has separation from the first action row. No gameplay/menu content changes.
 - **Competitive acting awards (web + Swift; Swift compile pending):** qualifying performances roll for nominations; personal fame contributes up to +8 percentage points to nomination and +4 points to conditional win odds, in addition to acting performance, reception and industry standing. Cast and crew chemistry (including directors/producers), successful co-star rehearsals and individual preparation add up to +8 nomination and +5 conditional win points, scaled by completed performance/reception. Individual win odds cap at 47% including attendance; prior recorded wins beyond two taper player award odds by 15% per additional win (minimum quarter multiplier). No hard cap or UI changes.
 - Audition menu: removed the large decorative casting-board icon and its entire container on web; Swift already has no such header. All five menu rows are unchanged.
@@ -46,6 +48,8 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
 ### Build and test status (updated 2026-12-20)
+- **Latest fix:** Audition menu text and unique row art; rebuilt web, static check of five rows and 116 menu/store icons passed. Native UI not compiled; Chromium unavailable.
+- **Latest fix:** prompt consistency audit. Rebuilt 377-event web build; prompt_consistency.js (377 IDs, 343 choices, 55 chance branches and forced outcomes), fame_mood.js, fame.js, actor_engine.js and acting_depth.js (32/32) pass. Swift test added; Swift executable and Playwright Chromium unavailable.
 - **Latest fix:** Actor summary label/meter overlap. Web rebuilt; syntax, scoped CSS, unchanged menu content and 320/375/430px column calculations passed. Added actor_layout.js; Playwright Chromium is missing. SwiftUI not compiled.
 - **Latest fix:** directors and producers now count explicitly in the award teamwork bonus. award_teamwork.js, award_balance.js, acting_depth.js (32/32), actor_engine.js, tv_renewal.js and fame_mood.js pass. Swift regression updated; compiler unavailable.
 - **Latest feature:** production teamwork boosts personal award odds. award_teamwork.js, award_balance.js, acting_depth.js (32/32), actor_engine.js, tv_renewal.js and fame_mood.js pass. Swift regression added; compiler unavailable.
@@ -94,6 +98,44 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Fixed (Audition menu text and distinct icons; remaining art checklist) – 2026-12-20, ChatGPT
+**What the owner asked for:** Remove misleading Voice wording from Other Acting Work, fix matching icons, and provide one deduplicated list of missing current and future game art.
+
+**What changed for the player:**
+- Other Acting Work subtitle is now “Cameos, reality TV, stage” and uses the existing acting_mask icon. Extra uses the existing role_extra instead of clapperboard. Movie, Voice and Television retain their own clapperboard, microphone and tv_season respectively; all five are distinct. No new menu rows, decorations or gameplay.
+- ICON_GENERATION_PLAN.md separates priority current gaps, optional assets/health/exam/job art and future ideas; excludes 545 existing web assets and identifies 103 web-only existing icons that don't need regeneration. ICONS_NEEDED.md links to the current checklist.
+
+**How it works (code):** web/src/screens2.js auditionsScreen; SwiftUI TrueLife/Views/WorkScreens.swift audition case. Existing assets only. Checklist audited against actual asset filenames, current job catalog and existing maps.
+
+**Web ↔ Swift parity:** Both menu versions updated; SwiftUI compilation pending.
+
+**Tests:** New static audition regression verifies exact five distinct existing asset keys and subtitles, matching SwiftUI and rebuilt web. art_unique.js passed (116 unique menu/store icons); icon checklist filename uniqueness and absence from existing web asset folder checked. Swift and Chromium unavailable.
+
+**Files touched:** web/src/screens2.js, TrueLife/Views/WorkScreens.swift, ICON_GENERATION_PLAN.md, ICONS_NEEDED.md, web/test/audition_icons.js, web/dist/index.html, CHANGELOG.md.
+
+**Not done / follow-ups:** Artwork generation and placements are separate work; future suggestions are not implemented. SwiftUI and mobile browser render testing pending.
+
+### Fixed (Random event prompt and outcome consistency) – 2026-12-20, ChatGPT
+**What the owner asked for:** Double-check game prompts to make sure the results and stat changes actually follow from what happened; a clearly false tabloid story should be an easy lawsuit, not an unexplained loss.
+
+**What changed for the player:**
+- Tabloid lawsuit: explicitly verified fabricated story, favorable $75,000 settlement/retraction chance raised from 55% to 95%. The remaining 5% is an explicitly explained missed filing deadline and dismissal without a merits decision; the story stays online, $40,000 fees, +10 stress and −3 fame. Success retains +6 mood and +3 fame; existing fame-to-mood effects remain. Other fame prompts clarify paparazzi escape without assuming a car, police report and protective order, leaving a fan fight without assuming private security, remaining reputation damage after deleting scam posts, neutral cameo refusal, celebrity public-choice award (not an acting award) and a leaked dispute after a quiet settlement.
+- Sibling loan ($1,000) and friend loan ($100) now have zero net cash change on full repayment; failure still deducts the entire principal. Losing an already purchased scratch ticket costs $5 even if saved for later; minimum cash $5. Keying a car retains 30% caught/charged $600 and 70% escaping, with the risk branch named consistently. Card fraud specifies the $150 unrecovered loss; free curbside item is sold for the recorded $25. DUI failure narration specifies convictions and $3,000/$2,500 fines, matching existing record and money effects.
+- Rent prompts describe threatened future increases rather than claiming rent already rose without updating finances. Flat tire commuting and workplace flu shot require employment; 5 child/teen school events now require actual school enrollment where missing. Burnout, burst pipe, market tip, gym invitation and trash-duty text avoids assuming employment or a particular housemate. Chickenpox prompt describes the temporary symptoms modeled. Driving lessons and driving test respect the country's licensing age, and lessons require no license; the lesson no longer claims an unmodeled learner's permit. A prison appeal cannot promise a shorter sentence with only one year remaining. Grandchild birth selects an adult child and records a memory; grandchild visit requires that memory.
+
+**How it works (code):**
+- Web: web/content/events_*.json → 34 existing event definitions updated; web/src/engine.js eligible checks driving age, appeal length and adult child, bind selects the adult child for the grandchild birth event. Uses existing mem effect/requirement for subsequent visit.
+- Swift: mirrored all seven content files exactly; TrueLife/Core/Events.swift eligible, bind, happen and present mirror web. No new save schema; existing mem dictionary stores grandparent event history.
+- No extra interface, new event types, or unrelated career/award/renewal balance changes.
+
+**Web ↔ Swift parity:** Both content and engine implemented, Swift compilation pending.
+
+**Tests:** web/test/prompt_consistency.js checked 377 event definitions, 343 choices, 55 randomized branches, byte-identical content, forced favorable/adverse lawsuit outcomes and fame/mood/cash, loans, lottery, licensing age, employment and grandchild requirements. fame_mood.js, fame.js, actor_engine.js and acting_depth.js (32/32) passed. Swift CoreTests.testEventPromptConsistency added, not compiled (Swift unavailable). Playwright Chromium unavailable. Web rebuilt.
+
+**Files touched:** web/content/events_adult.json, web/content/events_child.json, web/content/events_curveball.json, web/content/events_fame.json, web/content/events_life.json, web/content/events_senior.json, web/content/events_teen.json, TrueLife/Resources/Content/events_adult.json, TrueLife/Resources/Content/events_child.json, TrueLife/Resources/Content/events_curveball.json, TrueLife/Resources/Content/events_fame.json, TrueLife/Resources/Content/events_life.json, TrueLife/Resources/Content/events_senior.json, TrueLife/Resources/Content/events_teen.json, web/src/engine.js, TrueLife/Core/Events.swift, web/test/prompt_consistency.js, Tests/LifeSimCoreTests/CoreTests.swift, web/dist/index.html, CHANGELOG.md.
+
+**Not done / follow-ups:** Random event library audited; separate procedurally generated feature-specific prompts were spot-checked for fame/scandal but not exhaustively play-tested across every action. Swift and browser UI testing pending.
 
 ### Fixed (Actor career summary layout) – 2026-12-20, ChatGPT
 **What the owner asked for:** Fix the visual issue shown in the Actor menu screenshot, especially the Industry standing label overlapping its meter.

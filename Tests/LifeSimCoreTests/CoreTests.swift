@@ -1999,3 +1999,37 @@ extension CoreTests {
         XCTAssertEqual(g.c.actor?.show?.teamRehearsals,0); XCTAssertEqual(g.c.actor?.show?.awardPrep,0)
     }
 }
+
+extension CoreTests {
+    func testEventPromptConsistency() throws {
+        let g = try makeGame()
+        func fresh() {
+            g.newLife(nil, nil, nil, country: "United States")
+            g.s.pending = nil; g.s.pq = nil; g.c.age = 35; g.c.money = 100_000
+            g.c.fameDev = 70; g.c.st.mood = 50
+        }
+        let tabloid = try XCTUnwrap(g.events.first { $0.id == "f_tabloid" })
+        XCTAssertEqual(tabloid.choices?[0].chance, 0.95)
+        fresh(); g.present(tabloid); g.s.rng = Mulberry(seed: 4); g.choose(0)
+        XCTAssertEqual(g.c.money, 175_000); XCTAssertGreaterThan(g.fame, 70); XCTAssertGreaterThan(g.c.st.mood, 50)
+        fresh(); g.present(tabloid); g.s.rng = Mulberry(seed: 36); g.choose(0)
+        XCTAssertEqual(g.c.money, 60_000); XCTAssertLessThan(g.fame, 70); XCTAssertLessThan(g.c.st.mood, 50)
+        let loan = try XCTUnwrap(g.events.first { $0.id == "p_borrow" })
+        fresh(); g.present(loan); g.s.rng = Mulberry(seed: 1); g.choose(0)
+        XCTAssertEqual(g.c.money, 100_000)
+        fresh(); g.present(loan); g.s.rng = Mulberry(seed: 36); g.choose(0)
+        XCTAssertEqual(g.c.money, 99_900)
+        let driving = try XCTUnwrap(g.events.first { $0.id == "t_drivers_test" })
+        g.newLife(nil, nil, nil, country: "Singapore"); g.c.age = 16
+        XCTAssertFalse(g.eligible(driving))
+        let grandchild = try XCTUnwrap(g.events.first { $0.id == "s_grandkid" })
+        let visit = try XCTUnwrap(g.events.first { $0.id == "s_grandkid_visit" })
+        fresh(); g.c.age = 65
+        XCTAssertFalse(g.eligible(visit)); XCTAssertFalse(g.eligible(grandchild))
+        g.c.people.append(g.mkPerson("child", nil, 8, g.c.last, 60))
+        XCTAssertFalse(g.eligible(grandchild))
+        g.c.people.append(g.mkPerson("child", nil, 25, g.c.last, 60))
+        XCTAssertTrue(g.eligible(grandchild))
+        g.happen(grandchild); XCTAssertTrue(g.eligible(visit))
+    }
+}

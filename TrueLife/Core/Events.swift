@@ -25,6 +25,9 @@ extension Game {
 
     func eligible(_ e: LifeEvent) -> Bool {
         if c.age < e.minAge || c.age > e.maxAge { return false }
+        if ["t_drivers_test", "t_learners_permit"].contains(e.id), c.age < driveAge { return false }
+        if e.id == "p_lawyer_letter", let left = c.prison?.left, left <= 1 { return false }
+        if e.id == "s_grandkid", !ppl("child").contains(where: { $0.age >= 18 }) { return false }
         if (e.prison ?? false) != (c.prison != nil) { return false }
         if e.once == true && s.seen[e.id] == true { return false }
         if let last = s.lastAge[e.id], c.age - last < (e.cooldown ?? 6) { return false }
@@ -90,7 +93,7 @@ extension Game {
         default: return Game.personTok.contains(t) ? !ppl(t).isEmpty : false
         }
     }
-    func bind(_ tokens: Set<String>) -> (ids: [String: String], words: [String: String], roles: [String: String]) {
+    func bind(_ tokens: Set<String>, eventId: String? = nil) -> (ids: [String: String], words: [String: String], roles: [String: String]) {
         var ids: [String: String] = [:], words: [String: String] = [:], roles: [String: String] = [:]
         for t in tokens.sorted() {
             switch t {
@@ -101,7 +104,7 @@ extension Game {
             case "stranger": words[t] = fname(ch(0.5) ? "male" : "female")
             default:
                 let cand: [Person] = t == "partner" ? (partner.map { [$0] } ?? []) : t == "parent" ? parents : Game.personTok.contains(t) ? ppl(t) : []
-                if let p = pick(cand) {
+                if let p = pick(eventId == "s_grandkid" && t == "child" ? cand.filter { $0.age >= 18 } : cand) {
                     ids[t] = p.id; words[t] = p.first
                     roles[t] = (p.rel == "pet" ? (p.species ?? "pet") : relLabel(p)).lowercased()
                 }
@@ -156,7 +159,7 @@ extension Game {
     // MARK: Happen / present / choose
     func happen(_ e: LifeEvent) {
         s.seen[e.id] = true; s.lastAge[e.id] = c.age
-        let b = bind(tokensOf(e)); let before = c
+        let b = bind(tokensOf(e), eventId: e.id); let before = c
         if let fx = e.effects { apply(fx, b.ids) }
         write(render(e.text, b.words, b.roles, label: true), diff(before, c), age: before.age)
         if let d = e.effects?.death { die(d) }
@@ -164,7 +167,7 @@ extension Game {
 
     func present(_ e: LifeEvent) {
         s.seen[e.id] = true; s.lastAge[e.id] = c.age
-        let b = bind(tokensOf(e))
+        let b = bind(tokensOf(e), eventId: e.id)
         let cs = (e.choices ?? []).enumerated().map { (i, x) in PChoice(id: i, text: render(x.text, b.words), ok: meets(x.requires)) }
         s.pending = Pending(kind: "event", id: e.id, title: e.title ?? "Something happened", cat: e.cat ?? "Life",
                             text: render(e.text, b.words, b.roles, label: true), choices: cs, ids: b.ids, words: b.words, roles: b.roles)

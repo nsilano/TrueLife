@@ -1,5 +1,7 @@
 # Icons still needed
 
+**Current deduplicated generation checklist: [ICON_GENERATION_PLAN.md](ICON_GENERATION_PLAN.md).** This file is historical. The prison cell already exists in web assets; do not redraw it.
+
 All 99 icons from the first list and all 79 from the pet/extras list have been delivered, added to `web/assets/icons` and `TrueLife/Resources/Icons`, and placed (`ROW_ART`, `PET_FACES`/`petArt`, `MENU_ART` on web; `Art.swift` on Swift).
 
 Spec for anything new: 512×512 transparent PNG, same chunky style, original art, file name = snake_case.

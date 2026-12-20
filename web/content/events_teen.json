@@ -12,7 +12,10 @@
     }
    },
    "title": "Voice Crack",
-   "cat": "School"
+   "cat": "School",
+   "requires": {
+    "inSchool": true
+   }
   },
   {
    "id": "t_acne",
@@ -57,7 +60,10 @@
     }
    },
    "title": "Big Crush",
-   "cat": "Love"
+   "cat": "Love",
+   "requires": {
+    "inSchool": true
+   }
   },
   {
    "id": "t_school_dance",
@@ -141,7 +147,7 @@
   },
   {
    "id": "t_learners_permit",
-   "text": "You got your learner's permit and nearly hit a mailbox.",
+   "text": "You took a supervised driving lesson and nearly hit a mailbox.",
    "minAge": 15,
    "maxAge": 16,
    "once": true,
@@ -150,8 +156,11 @@
      "mood": 4
     }
    },
-   "title": "Learner's Permit",
-   "cat": "Vehicle"
+   "title": "Driving Lesson",
+   "cat": "Vehicle",
+   "requires": {
+    "license": false
+   }
   },
   {
    "id": "t_drivers_test",
@@ -424,7 +433,10 @@
     }
    },
    "title": "Mono",
-   "cat": "Health"
+   "cat": "Health",
+   "requires": {
+    "inSchool": true
+   }
   },
   {
    "id": "t_debate",

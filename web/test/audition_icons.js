@@ -1,0 +1,16 @@
+const fs=require("node:fs"),assert=require("node:assert/strict"),path=require("node:path");
+const W=path.join(__dirname,"..");
+const h=fs.readFileSync(W+"/dist/index.html","utf8"),src=fs.readFileSync(W+"/src/screens2.js","utf8");
+const row=src.match(/function auditionsScreen\(\)\{[^\n]+/)[0];
+const art=[...row.matchAll(/art:"([a-z_]+)"/g)].map(m=>m[1]);
+assert.deepEqual(art,["clapperboard","microphone","tv_season","acting_mask","role_extra"]);
+assert.equal(new Set(art).size,5);
+assert(row.includes('title:"Other Acting Work",sub:"Cameos, reality TV, stage"'));assert(!row.includes("Voice, cameos"));
+assert(h.includes(row));
+const swift=fs.readFileSync(W+"/../TrueLife/Views/WorkScreens.swift","utf8").split('case "audition":')[1].split('case "otherwork":')[0];
+assert.deepEqual([...swift.matchAll(/art:\s*"([a-z_]+)"/g)].map(m=>m[1]),art);
+for(const icon of art)for(const dir of [W+"/assets/icons",W+"/../TrueLife/Resources/Icons"])assert(fs.existsSync(dir+"/"+icon+".png"));
+const plan=fs.readFileSync(W+"/../ICON_GENERATION_PLAN.md","utf8");
+const ids=[...plan.matchAll(/^\| ([a-z][a-z0-9_]+) \|/gm)].map(m=>m[1]);
+assert.equal(ids.length,new Set(ids).size);for(const id of ids)assert(!fs.existsSync(W+"/assets/icons/"+id+".png"),id);
+console.log("PASS five distinct Audition icons, matching subtitles and native art; "+ids.length+" unique new icon IDs");

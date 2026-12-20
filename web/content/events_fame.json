@@ -81,8 +81,8 @@
      }
     },
     {
-     "text": "Cover your face and hurry to the car",
-     "result": "You ducked into the car with your jacket over your head.",
+     "text": "Cover your face and leave",
+     "result": "You covered your face with your jacket and hurried away.",
      "effects": {
       "stress": 5,
       "fame": 0
@@ -114,7 +114,7 @@
    "id": "f_tabloid",
    "title": "Tabloid Story",
    "cat": "Fame",
-   "text": "A tabloid printed a completely made-up story about your private life.",
+   "text": "A tabloid published a false story about your private life. You have evidence proving it was fabricated.",
    "minAge": 18,
    "maxAge": 120,
    "requires": {
@@ -125,7 +125,7 @@
    "choices": [
     {
      "text": "Sue them for defamation",
-     "result": "Your lawyers took them apart. The tabloid settled for $75,000 and printed a retraction.",
+     "result": "Your evidence proved the story was false. The tabloid settled for $75,000 and published a retraction.",
      "effects": {
       "money": 75000,
       "stats": {
@@ -133,8 +133,8 @@
       },
       "fame": 3
      },
-     "chance": 0.55,
-     "failResult": "The case dragged on and you lost. Your legal bills came to $40,000.",
+     "chance": 0.95,
+     "failResult": "Your lawyers missed a filing deadline. Despite your evidence, the case was dismissed without deciding the claim. The story stayed online and your legal bills reached $40,000.",
      "failEffects": {
       "money": -40000,
       "stress": 10,
@@ -191,7 +191,7 @@
     },
     {
      "text": "Call the police",
-     "result": "The police issued a restraining order and the visits stopped.",
+     "result": "After you reported the visits, a protective order was granted and the visits stopped.",
      "effects": {
       "stress": -2
      },
@@ -333,7 +333,7 @@
     },
     {
      "text": "Quietly delete the old posts",
-     "result": "You scrubbed the posts and nobody noticed.",
+     "result": "You removed the posts without attracting fresh attention, but your reputation was still bruised.",
      "chance": 0.5,
      "failResult": "People had screenshots. Deleting them made it look worse.",
      "failEffects": {
@@ -478,8 +478,8 @@
      }
     },
     {
-     "text": "Let your security handle it",
-     "result": "Security moved you along while the fans sorted it out."
+     "text": "Step away from the fight",
+     "result": "You stepped away while bystanders separated the fans."
     },
     {
      "text": "Film it for your followers",
@@ -552,7 +552,7 @@
     },
     {
      "text": "Turn it down",
-     "result": "You said acting isn't your thing."
+     "result": "You thanked the director but declined the offer."
     }
    ]
   },
@@ -686,7 +686,7 @@
    "id": "f_award",
    "title": "Award Nomination",
    "cat": "Fame",
-   "text": "You were nominated for a major award.",
+   "text": "You were nominated for a public-choice celebrity award.",
    "minAge": 16,
    "maxAge": 120,
    "requires": {
@@ -830,7 +830,7 @@
    "choices": [
     {
      "text": "Settle quietly ($20,000)",
-     "result": "You paid them off and the story never broke.",
+     "result": "You settled for $20,000. Word of the dispute leaked, but it never became a major story.",
      "effects": {
       "money": -20000,
       "fame": -1
