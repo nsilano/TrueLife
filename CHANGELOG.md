@@ -80,6 +80,29 @@ _Last updated: 2026-12-20 by Claude · **active dev branch / source of truth: `c
 
 ## [Unreleased]
 
+### Changed (acting balance: reboots, franchises, residuals; other work moved to the Audition menu) – 2026-12-20, Claude
+**What the owner asked for:** Balance reboots, franchises and residuals ("I don't wanna be annoyed by reboots the entire life"), and show cameos/voice acting only when you are not working on a project, listed in the audition menu as movies, TV shows or other acting work.
+
+**What changed for the player:**
+- **Reboots:** 4% a year (was 10%), at most 2 per career, at least 15 years apart, and none while any franchise offer is waiting. A 50,000-life style run went from about 4.5 reboot offers per actor to about 1.2.
+- **Sequels/spin-offs:** film sequel chance 50% (was 70%), TV 35% (was 50%), spin-off 20% (was 30%); never more than 2 franchise offers waiting at once.
+- **Residuals:** 3% of a credit's net (was 5%), fading x0.75 a year (was x0.82) for 10 years (was 12), capped at 750,000 local a year (guild bonus applies before the cap).
+- **Other Acting Work** (voice, cameo, reality TV, theatre) now lives in the Audition menu next to Movie Roles, Television Roles and Extra. It is gone from the Actor main menu and from the production screen. The actions themselves also refuse with "Finish your project" while you have an active film or series.
+
+**How it works (code):**
+- Web: `work.js` `rebootCheck` (`a.rbN`, `a.rbAge`), `franchiseCheck`, `actorYear` residual constants and cap, other-work guard in `actorAction`; `screens2.js` rows moved, page renamed "Other Acting Work".
+- Swift: `ActingDepth.swift` same changes; `Acting.swift` `ActorCareer.rbN/rbAge`; `WorkScreens.swift` rows moved.
+- New saved fields optional.
+
+**Web <-> Swift parity:** Done in both.
+
+**Tests:** `acting_depth.js` (28 pass, new check that other work is blocked mid-production), `acting_depth_ui.js` (all pass; checks the Actor menu no longer lists other work and the Audition menu does), `testActingDepth` passes. A 40-life acting run: 0 bugs, 1.23 reboot offers per life.
+
+**Files touched:** `web/src/work.js`, `web/src/screens2.js`, `web/dist/index.html`, `web/test/acting_depth.js`, `web/test/acting_depth_ui.js`, `TrueLife/Core/ActingDepth.swift`, `Acting.swift`, `TrueLife/Views/WorkScreens.swift`, `CHANGELOG.md`
+
+**Not done / follow-ups:** The 50,000-life acting run was restarted on this balance; results go in the next entry.
+
+
 ### Added (playtest harness: acting-depth mode) – 2026-12-20, Claude
 **What the owner asked for:** "Run 50,000 play tests focused mainly on all these new features."
 

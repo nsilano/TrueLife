@@ -225,18 +225,19 @@ extension Game {
             .init(id: uid6(), kind: kind, title: ttl, genre: genre, studio: studio, part: part, role: rl, root: root, ln: ln, tv: tv, n: nn, score: 85, script: 60 + ri(0, 30), exp: c.age + 3, rate: rt, budget: bud, eps: tv ? [8, 10, 12][ri(0, 2)] : 1, cast: members)
         }
         let baseRate: Int = jsRound(Double(rate) * 1.35)
-        if (tv ? ch(0.5) : ch(0.7)) && n <= 5 { fr.append(make("sequel", tv ? root + " (New Chapter)" : root + " \(n)", role, baseRate, n)) }
-        if role == "Supporting" || role == "Recurring", ch(0.3) { fr.append(make("spinoff", root + ": " + capFirst(cleanPart(part)), tv ? "Regular" : "Lead", jsRound(Double(rate) * 1.8), 1)) }
+        if fr.count < 2 && (tv ? ch(0.35) : ch(0.5)) && n <= 5 { fr.append(make("sequel", tv ? root + " (New Chapter)" : root + " \(n)", role, baseRate, n)) }
+        if role == "Supporting" || role == "Recurring", fr.count < 2, ch(0.2) { fr.append(make("spinoff", root + ": " + capFirst(cleanPart(part)), tv ? "Regular" : "Lead", jsRound(Double(rate) * 1.8), 1)) }
         let fresh = fr.filter { $0.ln == ln && $0.exp == c.age + 3 }
         a.fr = fr; c.actor = a
         if !fresh.isEmpty { write("Studio buzz: " + fresh.map { $0.title }.joined(separator: " and ") + (fresh.count > 1 ? " are" : " is") + " in development, and they want you back.") }
     }
     func rebootCheck() {
         guard var a = c.actor else { return }
+        if (a.rbN ?? 0) >= 2 || (a.rbAge != nil && c.age - a.rbAge! < 15) || !(a.fr ?? []).isEmpty { return }
         for ix in a.credits.indices {
             let x = a.credits[ix]
-            if x.hit == true && x.reb != true && x.season == nil && c.age - x.age >= 12 && Game.mainRoles.contains(x.role) && ch(0.1) {
-                a.credits[ix].reb = true
+            if x.hit == true && x.reb != true && x.season == nil && c.age - x.age >= 12 && Game.mainRoles.contains(x.role) && ch(0.04) {
+                a.credits[ix].reb = true; a.rbN = (a.rbN ?? 0) + 1; a.rbAge = c.age
                 let root: String = x.lin?.root ?? x.title
                 let rt: Int = jsRound(Double(x.rate ?? (x.net > 0 ? x.net : 50000)) * 2)
                 var fr: [ActorCareer.Franchise] = a.fr ?? []
@@ -268,11 +269,11 @@ extension Game {
             var r: Double = 0
             for x in a.credits {
                 let d = c.age - x.age
-                if d >= 1 && d <= 12 && x.net > 0 && !Game.skipGenre.contains(x.role) {
-                    r += Double(x.net) * 0.05 * pow(0.82, Double(d - 1)) * (0.6 + Double(x.audienceScore ?? 50) / 100)
+                if d >= 1 && d <= 10 && x.net > 0 && !Game.skipGenre.contains(x.role) {
+                    r += Double(x.net) * 0.03 * pow(0.75, Double(d - 1)) * (0.6 + Double(x.audienceScore ?? 50) / 100)
                 }
             }
-            let resid: Int = jsRound(r * (a.guild == true ? 1.5 : 1.0))
+            let resid: Int = min(Pr.px(750_000), jsRound(r * (a.guild == true ? 1.5 : 1.0)))
             a.residLast = resid
             if resid >= 100 { c.money += resid; write("Residuals from your past work paid \(Fmt.money(resid)) this year.") }
             if a.guild == true {
@@ -401,6 +402,7 @@ extension Game {
             return askR("Stage & Screen Guild", "Join the actors' union for better pay and protection.", rows, req.allSatisfy({ $0.1 }) ? [("Join · " + Fmt.money(fee), "guildJoin"), ("Back", "cancel")] : [("Back", "cancel")], "Union", [("Industry standing", actRep(a))])
         }
         guard ["voice","voiceDo","cameo","cameoDo","reality","realityDo","stage","stageDo"].contains(op) else { return nil }
+        if a.show != nil || a.film != nil { return done("Finish your project", "You can only take other acting work between projects. Finish or leave your current production first.", "") }
         let gu: Double = a.guild == true ? 1.2 : 1.0
         func addCredit(_ title: String, _ role: String, _ net: Int, _ rate: Int, _ fee: Int, _ genre: String, _ part: String, _ studio: String, _ cut: Int, _ critical: Int? = nil) {
             var cr = ActorCareer.Credit(title: title, role: role, age: c.age, net: net, perf: a.skill, rate: rate, fee: fee, critical: critical, genre: genre, part: part, studio: studio, cut: cut)

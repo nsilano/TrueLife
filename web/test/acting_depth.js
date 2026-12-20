@@ -27,6 +27,7 @@ c.yr=newYear();a.renown=70;res=actorAction("cameoDo");T("cameo runs",a.credits.s
 c.yr=newYear();actorAction("realityDo");T("reality credit",a.credits.some(x=>x.role==="Reality"));
 c.yr=newYear();actorAction("stageDo");T("stage credit",a.credits.some(x=>x.role==="Stage"));
 T("reality not speaking",speakingCredits(a)===a.credits.filter(x=>!["Extra","Reality"].includes(x.role)).length);
+c.yr=newYear();a.show={title:"X",role:"Lead",part:"p",genre:"Drama",studio:"s",year:c.age,season:1,rate:1,episodes:1,cut:0,pop:50,script:50,perf:50,cast:[]};const nv=a.credits.length;actorAction("voiceDo|0");actorAction("cameoDo");actorAction("realityDo");actorAction("stageDo");T("other work blocked mid-production",a.credits.length===nv);a.show=null;c.yr=newYear();
 // film hit -> premiere, awards, sequel (RNG-dependent, so retry with new seeds)
 let kinds=[];
 for(let tries=0;tries<40&&!(a.fr||[]).some(f=>f.kind==="sequel");tries++){

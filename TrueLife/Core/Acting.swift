@@ -71,6 +71,7 @@ public struct ActorCareer: Codable, Equatable {
     public var fr: [Franchise]?
     public var legacy: [Honor]?
     public var residLast: Int?
+    public var rbN, rbAge: Int?
 }
 
 struct CastingCall {

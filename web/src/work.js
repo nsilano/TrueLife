@@ -798,6 +798,7 @@ function actorAction(command){return act(0,()=>{
   const ben=[["Pay","+20% on new contracts"],["Residuals","+50%"],["Auditions","+1 per year"],["Extra day rate","+50%"],["Pension","From age 60: "+money(px(15000))+"/yr"],["Dues",money(px(400))+"/yr"]];
   return a.guild?ask("Stage & Screen Guild","You are a guild member in good standing.",ben,[["Leave the guild","guildLeave"],["Back","cancel"]],"Union"):ask("Stage & Screen Guild","Join the actors' union for better pay and protection.",[...req.map(x=>[x[0],x[1]?"Met":"Not yet"]),...ben],req.every(x=>x[1])?[["Join · "+money(fee),"guildJoin"],["Back","cancel"]]:[["Back","cancel"]],"Union",[["Industry standing",actRep(a)]])}
  if(["voice","voiceDo","cameo","cameoDo","reality","realityDo","stage","stageDo"].includes(op)){
+  if(a.show||a.film)return done("Finish your project","You can only take other acting work between projects. Finish or leave your current production first.","");
   const f=fame(),cut=agent?.[2]||0,gu=a.guild?1.2:1,addCredit=o=>a.credits.unshift({age:c.age,perf:a.skill,cut,...o});
   const bb=blackballed()&&!op.startsWith("reality");if(bb)return done("No one is calling","Your reputation is too damaged for anyone to book you.","no");
   if(op.startsWith("voice")){
@@ -1048,12 +1049,13 @@ function franchiseCheck(credit,s,tv){
  const c=C(),a=c.actor;a.fr=a.fr||[];const hit=tv?(credit.retention>=85&&credit.impact>=80):(credit.box>=credit.budget*3&&credit.pop>=80&&credit.critical>=60);
  if(!hit)return;credit.hit=true;const root=s.lin?.root||s.title,n=(s.lin?.n||1)+1,ln=s.lin?.ln||uid();credit.lin={root,n:n-1,ln};
  const cast=(s.cast||[]).filter(m=>m.id&&person(m.id)?.alive).map(m=>({role:m.role,id:m.id,name:m.name})),base={tv,genre:s.genre,studio:s.studio,score:85,script:60+ri(0,30),exp:c.age+3,cast,ln,root,rate:Math.round(s.rate*1.35),budget:Math.round((s.budget||ri(40,120)*1e6)*1.5),eps:tv?pick([8,10,12]):1};
- if(!tv?ch(.7):ch(.5)){if(n<=5)a.fr.push({...base,id:uid(),kind:"sequel",n,title:tv?root+" (New Chapter)":root+" "+n,part:s.part,role:s.role});}
- if(s.role==="Supporting"||s.role==="Recurring"){if(ch(.3))a.fr.push({...base,id:uid(),kind:"spinoff",n:1,title:root+": "+cap(cleanPart(s.part)),part:s.part,role:tv?"Regular":"Lead",rate:Math.round(s.rate*1.8)})}
+ if(a.fr.length<2&&(!tv?ch(.5):ch(.35))){if(n<=5)a.fr.push({...base,id:uid(),kind:"sequel",n,title:tv?root+" (New Chapter)":root+" "+n,part:s.part,role:s.role});}
+ if(s.role==="Supporting"||s.role==="Recurring"){if(a.fr.length<2&&ch(.2))a.fr.push({...base,id:uid(),kind:"spinoff",n:1,title:root+": "+cap(cleanPart(s.part)),part:s.part,role:tv?"Regular":"Lead",rate:Math.round(s.rate*1.8)})}
  const f=a.fr.filter(x=>x.ln===ln&&x.exp===c.age+3);if(f.length)write("Studio buzz: "+f.map(x=>x.title).join(" and ")+" "+(f.length>1?"are":"is")+" in development, and they want you back.")}
 function rebootCheck(){
  const c=C(),a=c.actor;a.fr=a.fr||[];
- for(const x of a.credits){if(x.hit&&!x.reb&&!x.season&&c.age-x.age>=12&&MAIN_ROLES.includes(x.role)&&ch(.1)){x.reb=1;
+ if((a.rbN||0)>=2||(a.rbAge!=null&&c.age-a.rbAge<15)||a.fr.length)return;
+ for(const x of a.credits){if(x.hit&&!x.reb&&!x.season&&c.age-x.age>=12&&MAIN_ROLES.includes(x.role)&&ch(.04)){x.reb=1;a.rbN=(a.rbN||0)+1;a.rbAge=c.age;
   a.fr.push({id:uid(),kind:"reboot",n:1,tv:false,title:(x.lin?.root||x.title)+" (Reboot)",genre:x.genre,studio:x.studio||pick(CASTING.studios),score:88,script:70+ri(0,20),exp:c.age+3,cast:[],ln:x.lin?.ln||uid(),root:x.lin?.root||x.title,rate:Math.round((x.rate||x.net||50000)*2),budget:ri(60,160)*1e6,eps:1,part:x.part||"a returning veteran",role:"Supporting"});
   write("A studio is rebooting "+(x.lin?.root||x.title)+" and wants you back as a veteran.");break}}
 }
@@ -1068,8 +1070,8 @@ function seedCast(s,fr){
 function actorYear(){
  const c=C(),a=c.actor;
  if(a){
-  let r=0;for(const x of a.credits){const d=c.age-x.age;if(d>=1&&d<=12&&x.net>0&&!SKIP_G.includes(x.role))r+=x.net*.05*Math.pow(.82,d-1)*(.6+(creditAudience(x)||50)/100)}
-  r=Math.round(r*(a.guild?1.5:1));a.residLast=r;if(r>=100){c.money+=r;write("Residuals from your past work paid "+money(r)+" this year.")}
+  let r=0;for(const x of a.credits){const d=c.age-x.age;if(d>=1&&d<=10&&x.net>0&&!SKIP_G.includes(x.role))r+=x.net*.03*Math.pow(.75,d-1)*(.6+(creditAudience(x)||50)/100)}
+  r=Math.min(px(750000),Math.round(r*(a.guild?1.5:1)));a.residLast=r;if(r>=100){c.money+=r;write("Residuals from your past work paid "+money(r)+" this year.")}
   if(a.guild){const due=px(400);if(c.money>=due){c.money-=due}else{a.guild=0;write("You couldn't pay your guild dues, so your membership lapsed.")}
    if(c.age>=60&&speakingCredits(a)>=10){const pn=px(15000);c.money+=pn;write("Your guild pension paid "+money(pn)+".")}}
   if(actRep(a)<60)a.rep=clamp(actRep(a)+2);
