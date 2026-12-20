@@ -370,7 +370,7 @@ struct CastingScreen: View {
                 ForEach(a.credits.indices, id: \.self) { i in
                     let x = a.credits[i]
                     NavigationLink(value: Route.casting("credit|" + String(i))) {
-                        Row(icon:x.season == nil ? "film":"tv",title:x.title,title2:x.season.map { "(Season \($0))" } ?? "(" + x.role + " Role)",sub:"Performance",bar:x.perf,nav:true)
+                        Row(icon:x.season == nil ? "film":"tv",art:Game.genreArt[x.genre ?? ""] ?? (x.season == nil ? "film_reel" : "tv_season"),title:x.title,title2:x.season.map { "(Season \($0))" } ?? "(" + x.role + " Role)",sub:"Performance",bar:x.perf,nav:true)
                     }.buttonStyle(.plain)
                 }
             default:

@@ -79,6 +79,24 @@ _Last updated: 2026-12-19 by ChatGPT · **active dev branch / source of truth: `
 
 ## [Unreleased]
 
+### Changed (filmography rows show the genre picture) – 2026-12-20, Claude
+**What the owner asked for:** "Better icons for the filmography page so they're not all the same."
+
+**What changed for the player:**
+- Each Filmography row now shows its genre picture (Drama, Comedy, Horror, Sci-fi, Romance, Action, Thriller, Mystery, Western, Fantasy, Adventure, Medical, Crime, Family). Credits with no stored genre fall back to the TV season or film reel picture.
+
+**How it works (code):**
+- Web: `screens2.js` credits screen row `art:GENRE_ART[x.genre]||(...)`.
+- Swift: `Views/WorkScreens.swift` credits `Row` gets `art: Game.genreArt[x.genre ?? ""] ?? ...` (Views not compiled).
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `web/test/art.js` 0 FAIL. Swift view not compiled.
+
+**Files touched:** `web/src/screens2.js`, `web/dist/index.html`, `TrueLife/Views/WorkScreens.swift`, `CHANGELOG.md`
+
+**Not done / follow-ups:** Owner asked what the acting career is missing; suggestions given in chat (agent, awards, press, typecasting, auditions with chemistry reads, scandals, producing).
+
 ### Fixed (66,000-life chaos playtest: heir item value blow-up, follower cap, free proposal) – 2026-12-20, Claude
 **What the owner asked for:** "Run 50000 playtests and every one I want focused on different character paths and features, report any bug you come across... also provide any stats that may be interesting."
 

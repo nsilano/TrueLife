@@ -154,7 +154,7 @@ function castPersonScreen(id){
  return{title:p.first,html:card(null,`<div class="big">${esc(nameOf(p))}</div>`+il(m?.role||p.occ,"Age "+p.age)+statRow("Relationship",p.close)+statRow("Fame",p.actorFame||0))+sec("Activities")+CAST_CONTACT_ACTIONS.filter(([k])=>castContactAvailable(p,k)).map(([k,title,sub,icon])=>li({a:"casting",x:"contact:"+k+"|"+id,title,sub,icon,off:yrCount("cast:"+k+":"+id)>=(k==="rehearse"?2:1)})).join("")}}
 function creditsScreen(){
  const credits=C().actor?.credits||[];
- return{title:"Filmography",html:credits.length?credits.map((x,i)=>li({a:"go",x:"credit|"+i,nav:true,icon:x.season?"tv":"film",art:x.season?"tv_season":"film_reel",title:x.title,t2:x.season?"(Season "+x.season+")":"("+x.role+" Role)",sub:"Performance",bar:x.perf})).join(""):card(null,"No completed credits yet.")}
+ return{title:"Filmography",html:credits.length?credits.map((x,i)=>li({a:"go",x:"credit|"+i,nav:true,icon:x.season?"tv":"film",art:GENRE_ART[x.genre]||(x.season?"tv_season":"film_reel"),title:x.title,t2:x.season?"(Season "+x.season+")":"("+x.role+" Role)",sub:"Performance",bar:x.perf})).join(""):card(null,"No completed credits yet.")}
 }
 function creditScreen(id){
  const x=C().actor?.credits?.[Number(id)];if(!x)return{title:"Credit",html:card(null,"This credit is unavailable.")};
