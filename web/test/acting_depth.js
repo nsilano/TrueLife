@@ -22,12 +22,18 @@ a.rep=60;
 c.age=31;let r=actorAction("guildJoin");T("guild join ok",a.guild===1);const before=actorRatePercent();T("guild raises rate",before>0);
 // other work
 c.yr=newYear();
-let res=actorAction("voiceDo|0");T("voice runs",res.ok!==undefined);
+let res;
 c.yr=newYear();a.renown=70;res=actorAction("cameoDo");T("cameo runs",a.credits.some(x=>x.role==="Cameo"));
 c.yr=newYear();actorAction("realityDo");T("reality credit",a.credits.some(x=>x.role==="Reality"));
 c.yr=newYear();actorAction("stageDo");T("stage credit",a.credits.some(x=>x.role==="Stage"));
 T("reality not speaking",speakingCredits(a)===a.credits.filter(x=>!["Extra","Reality"].includes(x.role)).length);
 c.yr=newYear();a.show={title:"X",role:"Lead",part:"p",genre:"Drama",studio:"s",year:c.age,season:1,rate:1,episodes:1,cut:0,pop:50,script:50,perf:50,cast:[]};const nv=a.credits.length;actorAction("voiceDo|0");actorAction("cameoDo");actorAction("realityDo");actorAction("stageDo");T("other work blocked mid-production",a.credits.length===nv);a.show=null;c.yr=newYear();
+// voice role: a full production like a film
+c.yr=newYear();a.film=null;a.show=null;const vr=castingBoard("voice").find(x=>x.tier);T("voice board exists",!!vr&&vr.voice===true&&!!vr.fmt);
+c.yr.uses["offer"+vr.key]=1;c.yr.uses["rate"+vr.key]=vr.rate;actorAction("take|"+vr.key);T("voice role booked as production",!!a.film&&a.film.voice===true);
+T("voice production has cast",ensureCast(a.film).length>=2);const p0=a.film.perf;T("voice lessons prompt",!!actorAction("vlessonPrompt").ask);actorAction("vlesson");T("voice lesson raises performance",a.film.perf>p0);
+T("other work blocked during voice production",(()=>{const n=a.credits.length;actorAction("cameoDo");return a.credits.length===n})());
+a.film.year=c.age-1;S.pending=null;finishFilm();S.pending=null;S.pq=[];T("voice credit recorded",a.credits[0].voice===true&&a.credits[0].title===vr.title);a.film=null;c.yr=newYear();
 // film hit -> premiere, awards, sequel (RNG-dependent, so retry with new seeds)
 let kinds=[];
 for(let tries=0;tries<40&&!(a.fr||[]).some(f=>f.kind==="sequel");tries++){

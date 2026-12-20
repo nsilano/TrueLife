@@ -211,7 +211,7 @@ extension Game {
     }
 
     // MARK: Franchises: sequels, spin-offs, reboots
-    func franchiseCheck(_ credit: inout ActorCareer.Credit, title: String, role: String, part: String, genre: String, studio: String, rate: Int, budget: Int, cast: [ActorCareer.Member], lin: ActorCareer.Lin?, tv: Bool) {
+    func franchiseCheck(_ credit: inout ActorCareer.Credit, title: String, role: String, part: String, genre: String, studio: String, rate: Int, budget: Int, cast: [ActorCareer.Member], lin: ActorCareer.Lin?, tv: Bool, voice: Bool = false, fmt: String = "") {
         guard var a = c.actor else { return }
         var fr: [ActorCareer.Franchise] = a.fr ?? []
         let hit: Bool = tv ? ((credit.retention ?? 0) >= 85 && (credit.impact ?? 0) >= 80) : ((credit.box ?? 0) >= (credit.budget ?? 0) * 3 && (credit.pop ?? 0) >= 80 && (credit.critical ?? 0) >= 60)
@@ -222,7 +222,7 @@ extension Game {
         let members: [ActorCareer.Member] = cast.filter { m in m.id != nil && (person(m.id!)?.alive ?? false) }
         let bud: Int = Int(Double(budget > 0 ? budget : ri(40, 120) * 1_000_000) * 1.5)
         func make(_ kind: String, _ ttl: String, _ rl: String, _ rt: Int, _ nn: Int) -> ActorCareer.Franchise {
-            .init(id: uid6(), kind: kind, title: ttl, genre: genre, studio: studio, part: part, role: rl, root: root, ln: ln, tv: tv, n: nn, score: 85, script: 60 + ri(0, 30), exp: c.age + 3, rate: rt, budget: bud, eps: tv ? [8, 10, 12][ri(0, 2)] : 1, cast: members)
+            .init(id: uid6(), kind: kind, title: ttl, genre: genre, studio: studio, part: part, role: rl, root: root, ln: ln, tv: tv, n: nn, score: 85, script: 60 + ri(0, 30), exp: c.age + 3, rate: rt, budget: bud, eps: tv ? [8, 10, 12][ri(0, 2)] : 1, cast: members, voice: voice, fmt: fmt)
         }
         let baseRate: Int = jsRound(Double(rate) * 1.35)
         if fr.count < 2 && (tv ? ch(0.35) : ch(0.5)) && n <= 5 { fr.append(make("sequel", tv ? root + " (New Chapter)" : root + " \(n)", role, baseRate, n)) }
@@ -251,11 +251,11 @@ extension Game {
     func franchiseRows(_ kind: String) -> [CastingCall] {
         guard let a = c.actor, let fr = a.fr, !blackballed, kind != "extra" else { return [] }
         let tv = kind == "tv"
-        return fr.filter { $0.tv == tv && c.age <= $0.exp }.map { f -> CastingCall in
+        return fr.filter { $0.tv == tv && ($0.voice == true) == (kind == "voice") && c.age <= $0.exp }.map { f -> CastingCall in
             let tier: Int = (f.role == "Lead" || f.role == "Regular") ? 3 : 2
             return CastingCall(key: "\(kind)\(c.age)-fr\(f.id)", title: f.title, genre: f.genre, job: f.part, role: f.role, rating: tv ? "TV-14" : "PG-13",
                 director: pickS(T("CASTING")["directors"].array.map { $0.string }), studio: f.studio, part: capFirst(cleanPart(f.part)), season: 1, script: f.script,
-                tier: tier, score: f.score, episodes: f.eps, rate: f.rate, budget: f.budget, fr: f.id)
+                tier: tier, score: f.score, episodes: f.eps, rate: f.rate, budget: f.budget, fr: f.id, voice: f.voice == true, fmt: f.fmt ?? "")
         }
     }
     func seedActorCast(_ fr: ActorCareer.Franchise) -> [ActorCareer.Member] {
@@ -401,7 +401,7 @@ extension Game {
             let rows: [(String, String)] = req.map { ($0.0, $0.1 ? "Met" : "Not yet") } + ben
             return askR("Stage & Screen Guild", "Join the actors' union for better pay and protection.", rows, req.allSatisfy({ $0.1 }) ? [("Join · " + Fmt.money(fee), "guildJoin"), ("Back", "cancel")] : [("Back", "cancel")], "Union", [("Industry standing", actRep(a))])
         }
-        guard ["voice","voiceDo","cameo","cameoDo","reality","realityDo","stage","stageDo"].contains(op) else { return nil }
+        guard ["cameo","cameoDo","reality","realityDo","stage","stageDo"].contains(op) else { return nil }
         if a.show != nil || a.film != nil { return done("Finish your project", "You can only take other acting work between projects. Finish or leave your current production first.", "") }
         let gu: Double = a.guild == true ? 1.2 : 1.0
         func addCredit(_ title: String, _ role: String, _ net: Int, _ rate: Int, _ fee: Int, _ genre: String, _ part: String, _ studio: String, _ cut: Int, _ critical: Int? = nil) {
@@ -411,26 +411,6 @@ extension Game {
         }
         if blackballed && !op.hasPrefix("reality") { return done("No one is calling", "Your reputation is too damaged for anyone to book you.", "no") }
         let studios: [String] = T("CASTING")["studios"].array.map { $0.string }
-        if op.hasPrefix("voice") {
-            let fmt: [(String, Double, [String])] = [("Animated feature", 1.6, ["Pocket Dragons","Moon Garden","Captain Pebble"]), ("Video game", 1.2, ["Skyline Rogue","Ember Realm","Dust Runners"]), ("Audiobook", 0.7, ["The Lantern Keeper","Salt and Thread","The Last Cartographer"])]
-            let left = 3 - yrCount("voice"), odds = min(90, 35 + a.skill / 2 + f / 3)
-            func pay(_ k: Int) -> Int { jsRound(Double(Pr.px(1500 + a.skill * 60 + f * 350)) * fmt[k].1 * (1 + (actorPayFactor - 1) * 0.3) * gu) }
-            if op == "voice" {
-                var rows: [(String, String)] = [("Sessions left this year", String(left))]
-                for k in 0..<3 { rows.append((fmt[k].0, Fmt.money(pay(k)))) }
-                var btn: [(String, String)] = []
-                if left > 0 { for k in 0..<3 { btn.append(("Try " + fmt[k].0.lowercased(), "voiceDo|\(k)")) } }
-                btn.append(("Back", "cancel"))
-                return askR("Voice acting", "Record for animation, games or audiobooks. Nobody sees your face, but it pays and builds your craft.", rows, btn, "Acting", [("Booking odds", odds)])
-            }
-            guard let k = Int(key), k >= 0, k < 3, left > 0 else { return NO("No sessions left this year.") }
-            yrBump("voice")
-            if !ch(Double(odds) / 100) { return done("Not selected", "The casting director went with another voice.", "no") }
-            let gross = pay(k), fee = (gross * agentCut + 50) / 100, net = gross - fee, t = fmt[k].2[(c.age + k) % 3]
-            c.money += net; a.skill = clamp(a.skill + 2); a.renown = min(100, a.renown + 1)
-            addCredit(t, "Voice", net, gross, fee, ["Fantasy","Action","Drama"][k], fmt[k].0, pickS(studios), agentCut)
-            return done("Session booked", "You voiced a role in \(t) (\(fmt[k].0.lowercased())) and took home \(Fmt.money(net)).")
-        }
         if op.hasPrefix("cameo") {
             let film = T("CASTING")["film"].array, pr = film[(c.age * 5) % film.count], pay = jsRound(Double(Pr.px(20000 + f * 3000)) * gu)
             if f < 25 { return done("Not famous enough", "Studios only offer cameos to recognizable faces. Reach fame 25.", "") }

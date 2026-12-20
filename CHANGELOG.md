@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-20 by Claude · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (not merged; `main` is outdated) · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Voice acting is a full production (web + Swift, Swift engine compiled, `swift test` 78 pass; Views only `swiftc -parse` checked):** Audition → Voice Roles board (animated features, video games, audiobooks) → same cast/crew, Develop Character, Practice, Publicity, Quit as a film, plus Voice Lessons ($300 local, 2/year, performance +7, skill +1). Voice credits get awards and franchises, no red-carpet premiere. Other Acting Work (cameo, reality TV, theatre) lives only in Audition and refuses mid-production. Honors & Genre Reputation moved to the top of the Filmography page.
 - **Acting career depth (web + Swift, Swift engine compiled, `swift test` 78 pass):** industry standing (0-100, <20 = blackballed), typecasting by genre, premiere red carpet, awards shows, scandals, sequels/spin-offs/reboots with the same cast, residuals, the Stage & Screen Guild, other work (voice, cameo, reality TV, theatre), fan mail and stalkers, and legacy honors (Boulevard star, Hall of Fame, Lifetime Achievement). See the newest entry. SwiftUI Views are not compiled (only parse-checked).
 - Mortgage and other lender underwriting now recognizes paid and guaranteed acting compensation; mortgage applicants can qualify using liquid cash reserves after the 20% deposit. Finances and yearly reports show acting earnings, without paying the same money twice (web + Swift; Swift compile pending).
 - Shared action results now show actual signed stat changes across relationships, career/acting and school performance, hobbies, health, fame, pets, prison and tracked asset condition. Main status bars also display the latest action or age-up delta. Gift pickers always include a guaranteed bad gift; a used toothbrush can cost 30–50 bond points.
@@ -79,6 +80,28 @@ _Last updated: 2026-12-20 by Claude · **active dev branch / source of truth: `c
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (voice acting is a real production; honors moved to Filmography) – 2026-12-20, Claude
+**What the owner asked for:** Voice acting should work exactly like a movie or TV job (cast, develop character, lessons), not a one-off paid prompt. Confirm Other Work only shows between projects in the Audition menu. Find a better home for Honors.
+
+**What changed for the player:**
+- Audition menu: Movie Roles, **Voice Roles**, Television Roles, Other Acting Work, Extra. Voice board: up to 8 calls, pay x0.5, budget x0.4; formats Animated feature / Video game / Audiobook.
+- Booking a voice role starts a production with Cast & Crew, Develop Character, Practice, Publicity Stunt, Quit and new **Voice Lessons** ($300, 2 per year, performance +7, skill +1). Release next year, no premiere; sales label "Lifetime sales" for games and audiobooks.
+- Voice credits show "(Voice · Role)" and a Format row; can be nominated, and can spawn sequel offers on the Voice board.
+- Other Acting Work now has only Cameo, Reality TV and Theatre, is only in the Audition menu and says "Finish your project" mid-production. The old one-off voice action is gone.
+- Honors & Awards and Genre Reputation rows are now at the top of the Filmography page; removed from the Actor and production menus.
+
+**How it works (code):**
+- Web: `work.js` (CASTING.voice, castingBoard kind voice, booking, finishFilm voice branch, vlessonPrompt/vlesson ops, franchise voice/fmt), `screens2.js` (menus, voice board, production row, credits page).
+- Swift: `Acting.swift` (Film/Credit/CastingCall voice+fmt, board, finishFilm, vlesson ops), `ActingDepth.swift` (Franchise voice/fmt, old voice op removed), `WorkScreens.swift`, `world.json` (CASTING.voice). Old saves load (new fields optional).
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `acting_depth.js` 34/34, `acting_depth_ui.js`, `actor_engine.js` pass; `swift test` 78 tests, 0 failures. SwiftUI Views only parse-checked.
+
+**Files touched:** web/src/work.js, web/src/screens2.js, web/dist/index.html, web/test/acting_depth.js, web/test/acting_depth_ui.js, web/test/playtest.js, TrueLife/Core/Acting.swift, TrueLife/Core/ActingDepth.swift, TrueLife/Resources/Content/world.json, TrueLife/Views/WorkScreens.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** The 50,000-life PT_ACT playtest has not completed on this final code; relaunch it. Producing/directing and festivals still on hold.
 
 ### Changed (acting balance: reboots, franchises, residuals; other work moved to the Audition menu) – 2026-12-20, Claude
 **What the owner asked for:** Balance reboots, franchises and residuals ("I don't wanna be annoyed by reboots the entire life"), and show cameos/voice acting only when you are not working on a project, listed in the audition menu as movies, TV shows or other acting work.

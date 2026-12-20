@@ -121,12 +121,12 @@ function doActDepth(r){const c=C();if(c.age<8||c.prison)return;
  for(let i=0;i<2;i++)if(fr()<.6)tryDo("train",()=>actorAction(fp(["train","paylesson"])));
  if(r.agent&&(!A()||A().agent==null)){tryDo("agent search",()=>actorAction("agentSearch"));const off=c.yr.uses&&c.yr.uses.agentOffer;if(off)tryDo("sign agent",()=>actorAction("sign|"+(off-1)))}
  pend("");
- for(const kind of ["film","tv","extra"]){let b=[];tryDo("board "+kind,()=>{b=castingBoard(kind)});b=b.slice().sort(()=>fr()-.5);b.sort((x,y)=>(y.fr?1:0)-(x.fr?1:0));
+ for(const kind of ["film","tv","voice","extra"]){let b=[];tryDo("board "+kind,()=>{b=castingBoard(kind)});b=b.slice().sort(()=>fr()-.5);b.sort((x,y)=>(y.fr?1:0)-(x.fr?1:0));
   for(const row of b.slice(0,4)){const res=row.fr?tryDo("take franchise",()=>actorAction("take|"+row.key)):null;if(row.fr){AC("frTried");continue}
    for(const op of fp([["read","take"],["take"],["read","negotiate","take"],["pass"]])||[]){const rs=tryDo("actor "+op,()=>actorAction(op+"|"+row.key));if(rs&&rs.ask&&fr()<.5)tryDo("actor ask",()=>actorAction(fp(["view","read","take"])+"|"+row.key))}}}
  const a=A();if(a&&(a.show||a.film)){for(const op of ["practice","develop","press"])if(fr()<.6)tryDo("actor "+op,()=>actorAction(op));if(fr()<.1)tryDo("quit",()=>actorAction("leave"))}
  if(r.guild){if(fr()<.5)tryDo("guildJoin",()=>actorAction("guildJoin"));if(fr()<.5)tryDo("guild view",()=>actorAction("guild"));if(fr()<.03)tryDo("guildLeave",()=>actorAction("guildLeave"))}
- if(r.other){for(const op of ["voice","voiceDo|"+Math.floor(fr()*3),"cameo","cameoDo","reality","realityDo","stage","stageDo"])if(fr()<.35)tryDo("other "+op,()=>actorAction(op))}
+ if(r.other){for(const op of ["cameo","cameoDo","reality","realityDo","stage","stageDo"])if(fr()<.35)tryDo("other "+op,()=>actorAction(op))}
  if(A()&&(A().rep==null?60:A().rep)<60&&fr()<.6){tryDo("prRep",()=>actorAction("prRep"));tryDo("prRepDo",()=>actorAction("prRepDo"))}
  pend("")}
 function makeAct(n){const r={cash:Math.floor(50000+fr()*fr()*3000000),boost:fr()<.6,rep:fr()<.35?(fr()<.4?Math.floor(fr()*20):Math.floor(fr()*100)):null,agent:fr()<.8,guild:fr()<.7,other:fr()<.8,crime:fr()<.15,social:fr()<.5,people:fr()<.5,fame:fr()<.3,smoke:fr()<.15};
