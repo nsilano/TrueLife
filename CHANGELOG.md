@@ -103,6 +103,25 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 
 ## [Unreleased]
 
+### Changed (parody titles for movies, TV and voice projects) – 2026-12-21, Claude
+**What the owner asked for:** Audit the movie, TV and voice-acting names and rename them as recognizable parodies of real movies, shows and cartoons.
+
+**What changed for the player:**
+- Film board (16): Drivel, The Shiver, Gravy, The Notepad, Top Gum, Clutter Island, Rocky Road, True Grits, Mad Maxine, Hairy Trotter, Blah Blah Land, Indiana Bones, Ghostbluffers, The Mattress, Burnt Toast, Fast & Curious. Genres, pay and odds unchanged; some part descriptions changed to fit (e.g. "a young wizard").
+- TV board (16): Gory's Anatomy, Parks and Wreckreation, True Defective, Better Call Phil, Rescue 9-1-2, Frenemies, Star Trick, Stranger Sings, Game of Phones, The Beard, Bridgetown Manor, The Newzroom, Law & Disorder, Silly-con Valley, All Creatures Great and Smallish, Chicago Fired.
+- Voice board (10): How to Train Your Dragonfly, Zootopiary, Finding Memo, Wall-Eh, Grand Theft Avocado, Eldin Ring, Red Dead Re-Decoration, The Da Vinci Cod, Little Wimmin, The Hobbity.
+
+**How it works (code):**
+- Web: `web/src/work.js` `CASTING.film/tv/voice` names and part text only. Swift: same data via `world.json` (re-exported). AGENTS.md §6 gained the owner exception for parody titles.
+
+**Web ↔ Swift parity:** Done in both (shared JSON table).
+
+**Tests:** Web rebuilt; tests use their own fixture title and are unaffected. Swift not re-run (data only).
+
+**Files touched:** web/src/work.js, web/dist/index.html, TrueLife/Resources/Content/world.json, AGENTS.md, CHANGELOG.md.
+
+**Not done / follow-ups:** Fictional studios, directors, agents and the 50k acting playtest (still running, started before this change) unchanged.
+
 ### Added (Parked car maintenance and long-term storage; dealer shortcuts removed) – 2026-12-20, ChatGPT
 **What the owner asked for:** Maintain parked cars, preserve collector vehicles with long-term storage and pay to put them back on the road. Parked cars should deteriorate more slowly than daily drivers. Remove dealer links from car ownership pages; shopping is the only purchase entry point.
 

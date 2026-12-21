@@ -103,6 +103,7 @@ Two agents write here, so consistency matters more than personal taste. Copy the
 - **All game text, names and art must be original.** Genre mechanics are fine, but never copy another game's names, text, characters or art (BitLife included: owner screenshots of other games are layout references only).
 - **Temporary exception (owner request):** real car makes and models are placeholders (`CAR_LOW`, `CAR_HIGH`, `CAR_SPORT` in `web/src/market.js`). Replace them before release.
 - **Same temporary exception:** real social app names are placeholders (Instagram, TikTok, Twitter, YouTube, Facebook, Snapchat in `PLATFORMS` in `web/src/extras.js` and `Game.platforms` in Swift). Call it Twitter, not X.
+- **Owner exception (2026-12-21):** movie, TV and voice-acting titles in `CASTING` (`web/src/work.js`, `world.json`) are deliberate parodies of real titles (pun names such as "Top Gum"). Never use the real title itself, and keep character/cast names original.
 - Sponsor brands, icons and art stay original.
 - Players should never tap something and have it "just happen". Actions with a target or a risk open a prompt that explains what's about to happen and lets the player choose.
 
