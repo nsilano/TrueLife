@@ -193,6 +193,7 @@ extension Game {
 
     public func driveCar() -> Result {
         guard let k = c.car else { return NO("You don't have a car.") }
+        if k.isStored { return NO("Recommission the car before driving it.") }
         if c.prison != nil { return NO("You're in prison.") }
         if let e = yrLimit("drive", 2, "gone for drives") { return e }
         return act(5) {
@@ -217,12 +218,30 @@ extension Game {
             return R(pickS(["You took your \(nm) out on a long, open road.", "You rolled the windows down and drove with the radio up.", "You drove to the coast and back for no reason at all."]))
         }
     }
-    public func maintainCar() -> Result {
-        guard let k = c.car else { return NO("You don't have a car.") }
+    func ownedCar(_ i: Int?) -> Car? {
+        if let i { return (c.parked ?? [])[safeIdx: i] }
+        return c.car
+    }
+    func setOwnedCar(_ i: Int?, _ k: Car) {
+        if let i { c.parked?[i] = k } else { c.car = k }
+    }
+    public func carRecommissionCost(_ k: Car) -> Int { jsRound(Double(k.value) * 0.015) + 300 }
+    public func maintainCar(_ i: Int? = nil) -> Result {
+        guard var k = ownedCar(i) else { return NO("Pick a car.") }
         let cost = carMaintCost(k)
-        if k.cond >= 95 { return NO("It's running perfectly already.") }
+        if k.cond >= 95 { return NO("It's in excellent condition already.") }
         if c.money < cost { return NO("Scheduled maintenance costs \(Fmt.money(cost)).") }
-        return act(0) { c.money -= cost; c.car!.cond = min(100, k.cond + ri(12, 22)); return R("You paid \(Fmt.money(cost)) for scheduled maintenance. It's running smoother.") }
+        return act(0) { c.money -= cost; k.cond = min(100, k.cond + ri(12, 22)); setOwnedCar(i, k); return R("You paid \(Fmt.money(cost)) for scheduled maintenance on your \(k.name).") }
+    }
+    public func storeParkedCar(_ i: Int) -> Result {
+        guard var k = ownedCar(i), !k.isStored else { return NO("Pick a parked car that isn't already stored.") }
+        return act(0) { k.stored = true; setOwnedCar(i, k); return R("You had your \(k.name) prepared for long-term storage. It will deteriorate very slowly, but can't be driven until recommissioned.") }
+    }
+    public func recommissionCar(_ i: Int) -> Result {
+        guard var k = ownedCar(i), k.isStored else { return NO("Pick a stored car.") }
+        let cost = carRecommissionCost(k)
+        if c.money < cost { return NO("Recommissioning costs \(Fmt.money(cost)).") }
+        return act(0) { c.money -= cost; k.stored = false; setOwnedCar(i, k); return R("You paid \(Fmt.money(cost)) to restore fluids, reconnect the battery and check your \(k.name). It's ready to be made your daily driver.") }
     }
     public func payOffCar() -> Result {
         guard let k = c.car else { return NO("You don't have a car.") }

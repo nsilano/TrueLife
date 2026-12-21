@@ -406,12 +406,12 @@ extension Game {
         c.money += car.value - owed; dropCar()
         return R("You sold your \(car.name.lowercased()) for \(Fmt.money(car.value))\(owed > 0 ? " and paid off the \(Fmt.money(owed)) loan" : "").")
     }
-    func repairCar() -> Result {
-        guard var car = c.car else { return NO("You don't have a car.") }
+    func repairCar(_ i: Int? = nil) -> Result {
+        guard var car = ownedCar(i) else { return NO("Pick a car.") }
         let cost = jsRound(Double(car.value) * 0.08) + 200
         if car.cond >= 90 { return NO("Your car is in great shape already.") }
         if c.money < cost { return NO("The repair costs \(Fmt.money(cost)).") }
-        c.money -= cost; car.cond = 100; c.car = car
+        c.money -= cost; car.cond = 100; setOwnedCar(i, car)
         return R("You paid \(Fmt.money(cost)) to get your car back in top shape.")
     }
     // Licenses are earned by passing a short quiz: the first call (no score) opens the exam, the second ("right/total") applies the result.

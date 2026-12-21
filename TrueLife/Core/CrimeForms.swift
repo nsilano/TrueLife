@@ -206,7 +206,7 @@ extension Game {
     }
     /// Yearly random event, only for people who own a car but have no driver's license: the police pull you over.
     func noLicenseEvent() {
-        let k = c.car ?? c.parked?.first
+        let k = c.car ?? c.parked?.first(where: { !$0.isStored })
         guard let k, !c.license, c.prison == nil, c.age >= 14, s.pending == nil, ch(c.car != nil ? 0.12 : 0.04) else { return }
         let nm = k.name
         var p = Pending(kind: "nolicense", title: "Pulled Over", cat: "Driving",
@@ -218,7 +218,7 @@ extension Game {
     static let noLic = "driving without a license"
     func resolveNoLicense(_ i: Int) {
         let pn = priors(Game.noLic)
-        let nm = (c.car ?? c.parked?.first)?.name ?? "car"
+        let nm = (c.car ?? c.parked?.first(where: { !$0.isStored }))?.name ?? "car"
         func arrested(_ crime: String, _ years: [Int], _ text: String) { c.record += 1; add("mood", -6); add("stress", 12); startTrial(crime, years, text) }
         if i == 0 {
             // Tickets get more expensive with every prior; from the third prior on, you're arrested every time.

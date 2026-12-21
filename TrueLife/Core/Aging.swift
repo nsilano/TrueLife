@@ -8,7 +8,7 @@ extension Game {
         guard c.alive, s.pending == nil else { return }
         let oldFame = fame
         c.age += 1; c.yr = YearFlags(); s.log.append(LogYear(age: c.age))
-        if c.age >= 16, var h = c.held, !h.isEmpty { c.held = nil; if c.car == nil { c.car = h.removeFirst() }; c.parked = (c.parked ?? []) + h; write("The cars your parent left you are finally yours to drive.") }
+        if c.age >= 16, var h = c.held, !h.isEmpty { c.held = nil; if c.car == nil, let i = h.firstIndex(where: { !$0.isStored }) { c.car = h.remove(at: i) }; c.parked = (c.parked ?? []) + h; write("The cars your parent left you are finally yours to drive.") }
         finishFilm(); finishSeries(); actorYear()
         if c.prison != nil { yPrison() } else { yFugitive() }
         yPeople(); yBirth()
@@ -336,7 +336,7 @@ extension Game {
         if c.prison == nil && kind == "none" && a >= 18 { exp.append(FinRow(name: "Food", amount: Pr.px(1200))) }
         else if c.prison == nil && kind != "parents" && a >= 18 { exp.append(FinRow(name: "Food", amount: T("DIETS")[c.habits.diet]["food"].int)) }
         else if c.prison == nil && a >= 18 && kind == "parents" { exp.append(FinRow(name: "Chipping in at home", amount: Pr.px(1500))) }
-        func carYear(_ car: inout Car) {
+        func carYear(_ car: inout Car, daily: Bool) {
             if (car.loan ?? 0) > 0 {
                 var loan = jsRound(Double(car.loan ?? 0) * 1.06); let pay = min(loan, car.pay ?? loan)
                 exp.append(FinRow(name: "Car payment", amount: pay)); loan -= pay
@@ -344,11 +344,11 @@ extension Game {
             }
             exp.append(FinRow(name: "Car costs", amount: jsRound(Double(car.value) * 0.08) + 1200))
             car.value = jsRound(Double(car.value) * 0.88)
-            car.cond = max(0, car.cond - ri(5, 12))
-            if car.cond < 25 { exp.append(FinRow(name: "Breakdown repairs", amount: jsRound(Double(car.value) * 0.05) + 400)); car.cond = 50 }
+            car.cond = max(0, car.cond - (car.isStored ? ri(0, 1) : daily ? ri(5, 12) : ri(2, 4)))
+            if daily && !car.isStored && car.cond < 25 { exp.append(FinRow(name: "Breakdown repairs", amount: jsRound(Double(car.value) * 0.05) + 400)); car.cond = 50 }
         }
-        if var car = c.car { carYear(&car); c.car = car }
-        if var p = c.parked { for i in p.indices { carYear(&p[i]) }; c.parked = p }
+        if var car = c.car { carYear(&car, daily: true); c.car = car }
+        if var p = c.parked { for i in p.indices { carYear(&p[i], daily: false) }; c.parked = p }
         stolenCarYear()
         noLicenseEvent()
         let kids = ppl("child").filter { $0.age < 18 }.count; if kids > 0 { exp.append(FinRow(name: "Kids", amount: kids * Pr.px(12000))) }

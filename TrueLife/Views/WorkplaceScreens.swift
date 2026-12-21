@@ -148,7 +148,6 @@ struct VehicleScreen: View {
                 SectionTitle("Activities")
                 Row(icon: "trash", title: "Abandon", sub: "Leave it somewhere") { ask = .abandon }
                 Row(icon: "car", title: "Drive", sub: k.isStolen ? "Take it out for a spin · police could pull you over" : "Take it out for a spin", tag: energyTag(5), warn: k.isStolen) { store.run { store.game.driveCar() } }
-                NavigationLink(value: Route.shopping) { Row(icon: "tire", title: "Dealers", sub: "Browse specialty vehicles", nav: true) }.buttonStyle(.plain)
                 if k.isStolen { Row(icon: "gift", title: "Gift", sub: "You can't give away a stolen car", off: true) }
                 else { NavigationLink(value: Route.giftCar) { Row(icon: "gift", title: "Gift", sub: "Give it to someone", nav: true) }.buttonStyle(.plain) }
                 Row(icon: "wrench", title: "Maintenance", sub: "\(Fmt.money(g.carMaintCost(k))) · schedule maintenance") { store.run { store.game.maintainCar() } }

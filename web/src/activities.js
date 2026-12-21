@@ -247,8 +247,8 @@ function shop(k){const c=C(),X=SHOP[k]||ACCS[k];if(!X)return R("Pick something."
  if(c.money<cost)return R(`That costs ${money(cost)}.`,false);c.money-=cost;add("mood",X.mood);glow(2);if(X.fresh)c.fresh=Math.min(10,c.fresh+X.fresh);if(X.charm)add("charm",X.charm);
  if(c.items.length<30)c.items.push({id:k,name:X.name,cost,bought:c.age,hold:!!X.hold});return R(`You bought ${X.name.toLowerCase()} for ${money(cost)}.`)}
 function sellItem(i){const c=C(),it=c.items[+i];if(!it)return R("Pick an item.",false);const v=itemValue(it);c.items.splice(+i,1);c.money+=v;return R(`You sold your ${it.name.toLowerCase()} for ${money(v)}.`)}
-function repairCar(){const c=C();if(!c.car)return R("You don't have a car.",false);const cost=Math.round(c.car.value*.08)+200;if(c.car.cond>=90)return R("Your car is in great shape already.",false);if(c.money<cost)return R(`The repair costs ${money(cost)}.`,false);
- c.money-=cost;c.car.cond=100;return R(`You paid ${money(cost)} to get your car back in top shape.`)}
+function repairCar(i=null){const c=C(),k=ownedCar(i);if(!k)return R("Pick a car.",false);const cost=carRepairCost(k);if((k.cond??70)>=90)return R("Your car is in great shape already.",false);if(c.money<cost)return R(`The repair costs ${money(cost)}.`,false);
+ c.money-=cost;k.cond=100;return R(`You paid ${money(cost)} to get your car back in top shape.`)}
 function adoptStop(){const c=C();if(c.age<CI().adopt)return`You must be ${CI().adopt} to adopt in ${c.country}.`;if(ppl("child").length>=6)return"Your house is full!";if(c.money<px(15000))return`Adoption costs about ${money(px(15000))}.`;if(c.yr.baby)return"Give it a year.";return null}
 function adoptOffers(){const c=C(),n=ri(4,5),L=[];for(let i=0;i<n;i++){const g=ch(.5)?"male":"female";L.push({first:fname(g),g,age:ri(0,12),close:ri(60,90)})}
  L.sort((a,b)=>a.age-b.age);c.adoptPool=L;return L}

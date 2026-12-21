@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (not merged; `main` is outdated) · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Car ownership (web + Swift): parked cars can be maintained/repaired, lose 2–4 condition per year versus daily drivers 5–12, and long-term stored cars lose only 0–1. Recommissioning costs 1.5% of current value + $300; stored cars cannot become daily drivers until paid. Dealer links removed from owned-car screens; Go Shopping remains.
 - New icon batches: 125 original transparent assets matching existing art; mirrored in native and web, with 67 mapped in existing menus/prompts/asset thumbnails. 58 remain reserved without new screens. See ICON_GENERATION_PROGRESS.md.
 - Audition menu (web + SwiftUI): fixed outdated Other Acting Work subtitle and assigned distinct existing art to all five rows. Deduplicated current/future icon generation checklist in ICON_GENERATION_PLAN.md; no new art or features added.
 - Event prompt consistency (web + Swift content/engine; Swift compile pending): audited 377 random event definitions and 343 choices; corrected 34 definitions plus event eligibility/binding for driving, prison appeals and grandchildren. Verified-false tabloid lawsuit has 95% favorable settlement odds, with an explicitly explained rare procedural dismissal. No new menus or events.
@@ -49,6 +50,7 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
 ### Build and test status (updated 2026-12-20)
+- **Latest vehicle changes:** car_storage.js, art_unique.js, prompt_consistency.js, actor_mortgage.js passed. Added mobile UI test and native engine test; Chromium binary and Swift compiler unavailable.
 - **Latest art:** rebuilt web with 495 embedded icons, 377 events; 145 distinct menu/store icon mappings pass. Actor engine and prompt consistency pass; native and browser rendering unverified.
 - **Latest fix:** Audition menu text and unique row art; rebuilt web, static check of five rows and 116 menu/store icons passed. Native UI not compiled; Chromium unavailable.
 - **Latest fix:** prompt consistency audit. Rebuilt 377-event web build; prompt_consistency.js (377 IDs, 343 choices, 55 chance branches and forced outcomes), fame_mood.js, fame.js, actor_engine.js and acting_depth.js (32/32) pass. Swift test added; Swift executable and Playwright Chromium unavailable.
@@ -100,6 +102,22 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (Parked car maintenance and long-term storage; dealer shortcuts removed) – 2026-12-20, ChatGPT
+**What the owner asked for:** Maintain parked cars, preserve collector vehicles with long-term storage and pay to put them back on the road. Parked cars should deteriorate more slowly than daily drivers. Remove dealer links from car ownership pages; shopping is the only purchase entry point.
+
+**What changed for the player:**
+- Assets → Garage → Parked car now offers Maintenance (existing price 3% of current value + $120; restores 12–22 condition up to 100), Repair (existing 8% + $200; restores 100 condition), and Long-term Storage (free preparation). Storage is labeled in the car and garage list.
+- Daily cars still lose 5–12 condition per year; parked cars lose 2–4; preserved cars lose 0–1. Automatic breakdown repair applies only to daily drivers, never inactive cars. Existing annual operating charges, depreciation, loan payments, and stolen-car seizure odds unchanged.
+- Stored cars cannot be made daily drivers until Recommission is confirmed and paid (1.5% of current value rounded + $300); this returns them to ordinary parked condition. Maintenance and repair don't remove storage. Selling, gifting or losing a daily driver cannot auto-promote a stored car; inherited stored cars also remain parked. The garage remains reachable even when there is no daily driver. License pull-over events exclude preserved cars.
+- Removed Dealers on the owned daily-car page and direct Buy another car / Buy a car links in the car ownership area; Go Shopping keeps car dealerships.
+
+**How it works (code):** Web: work.js ownedCar, maintainCar, storeParkedCar, recommissionCar, useParkedCar, parkedCarAsk; activities.js repairCar; screens2.js parked/fleet/assets/vehicle rows and handlers; engine.js annual wear and dropCar; extras.js inheritance; actions.js license checks. Swift: Work.swift, Actions.swift, Aging.swift, Game.swift, Generations.swift, Market.swift, CrimeForms.swift implement corresponding behavior; Models.swift adds optional Car.stored (absent means false) and AssetsScreens.swift/WorkplaceScreens.swift implement UI. Web stores optional Boolean stored on each car, old saves are unaffected.
+
+**Web ↔ Swift parity:** Both implemented; Swift compiler unavailable.
+**Tests:** web/test/car_storage.js passed (service costs, wear, fee, no auto-promotion, no stored-only pull-over); art_unique.js, prompt_consistency.js and actor_mortgage.js passed. web/test/car_storage_ui.js and existing nolicense.js blocked by missing working Chromium. Added testParkedCarStorageAndWear in Tests/LifeSimCoreTests/CoreTests.swift; uncompiled.
+**Files touched:** CHANGELOG.md, web/src/work.js, web/src/activities.js, web/src/screens2.js, web/src/engine.js, web/src/extras.js, web/src/actions.js, web/dist/index.html, web/test/car_storage.js, web/test/car_storage_ui.js, TrueLife/Core/Work.swift, TrueLife/Core/Actions.swift, TrueLife/Core/Aging.swift, TrueLife/Core/Game.swift, TrueLife/Core/Generations.swift, TrueLife/Core/Market.swift, TrueLife/Core/CrimeForms.swift, TrueLife/Core/Models.swift, TrueLife/Views/AssetsScreens.swift, TrueLife/Views/WorkplaceScreens.swift, Tests/LifeSimCoreTests/CoreTests.swift.
+**Not done / follow-ups:** Native compilation and mobile UI tests need working toolchains. No other features changed.
 
 ### Added (125 original icon assets and existing-menu placements) – 2026-12-20, ChatGPT
 **What the owner asked for:** Generate missing game icons in batches using the existing TrueLife art style, avoiding repeated art except for the same action or subject; implement as many as possible.

@@ -204,9 +204,13 @@ extension Game {
     }
     public func useParked(_ i: Int) -> Result {
         guard var p = c.parked, i >= 0, i < p.count else { return NO("Pick a car.") }
-        let k = p[i]; if let old = c.car { p[i] = old } else { p.remove(at: i) }
-        c.parked = p; c.car = k
-        return R("Now driving your \(k.name.lowercased()).")
+        let k = p[i]
+        if k.isStored { return NO("Recommission the car before making it your daily driver.") }
+        return act(0) {
+            if let old = c.car { p[i] = old } else { p.remove(at: i) }
+            c.parked = p; c.car = k
+            return R("Now driving your \(k.name.lowercased()).")
+        }
     }
     public func sellGarage(_ i: Int) -> Result {
         guard i >= 0, i < c.garage.count else { return NO("Pick a vehicle.") }

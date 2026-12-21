@@ -12,7 +12,7 @@ struct AssetsScreen: View {
             else { link(.home, "home", g.homeName, g.homeKind == "own" ? "Worth \(Fmt.money(c.home.value))" : "Where you live", show: true) }
             if !c.props.isEmpty { link(.properties, "home", "Properties", "\(c.props.count) rental propert\(c.props.count == 1 ? "y" : "ies")") }
             let cars = g.allCars
-            if cars.count >= 2, let best = cars.max(by: { $0.value < $1.value }) {
+            if cars.count >= 2 || (c.car == nil && !cars.isEmpty), let best = cars.max(by: { $0.value < $1.value }) {
                 let ns = cars.filter { $0.isStolen }.count
                 link(.fleetCars, "car", "Garage", "\(cars.count) cars · \(Fmt.moneyShort(cars.reduce(0) { $0 + $1.value }))\(ns > 0 ? " · \(ns) stolen" : "")", art: Art.car(best))
             } else if let car = c.car {
@@ -107,6 +107,7 @@ struct ParkedCarScreen: View {
     @Environment(GameStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let i: Int
+    @State private var action: String? = nil
     var body: some View {
         let _ = store.rev
         let list = store.c.parked ?? []
@@ -115,8 +116,40 @@ struct ParkedCarScreen: View {
                 let k = list[i]
                 if k.isStolen { StolenBar() }
                 Note("Worth \(Fmt.money(k.value)) · \(condText(k.cond))\((k.loan ?? 0) > 0 ? " · owe \(Fmt.money(k.loan ?? 0))" : "")\(k.isStolen ? " · a chop shop pays about \(Fmt.money(Game.fenceValue(k)))" : "")")
-                Row(icon: "car", art: Art.car(k), title: "Make daily driver", sub: "Swap it with the car you drive now") { store.run { store.game.useParked(i) }; dismiss() }
+                Note(k.isStored ? "Long-term storage · preserved" : "Parked")
+                if k.isStored {
+                    Row(icon: "wrench", art: "car_key", title: "Recommission", sub: "\(Fmt.money(store.game.carRecommissionCost(k))) · return to road-ready condition") { action = "Recommission" }
+                } else {
+                    Row(icon: "car", art: Art.car(k), title: "Make daily driver", sub: store.c.car == nil ? "Make it your car for daily use" : "Swap it with the car you drive now") { store.run { store.game.useParked(i) }; if store.c.car == k { dismiss() } }
+                }
+                Row(icon: "wrench", art: "maintenance_wrench", title: "Maintenance", sub: "\(Fmt.money(store.game.carMaintCost(k))) · schedule maintenance") { action = "Maintenance" }
+                Row(icon: "hammer", title: "Repair", sub: "\(Fmt.money(store.game.carRepairCost(k))) · back to top shape") { action = "Repair" }
+                if !k.isStored { Row(icon: "lock", title: "Long-term Storage", sub: "Preserve the car for extended storage") { action = "Long-term Storage" } }
                 Row(icon: "coin", title: "Sell", sub: k.isStolen ? "To a chop shop · about \(Fmt.money(Game.fenceValue(k))) · small risk of a sting" : "You'd get \(Fmt.money(k.value - (k.loan ?? 0)))", warn: k.isStolen) { store.run { store.game.sellParked(i) }; dismiss() }
+            }
+        }
+        .confirmationDialog(action ?? "", isPresented: Binding(get: { action != nil }, set: { if !$0 { action = nil } }), titleVisibility: .visible) {
+            Button(action ?? "Confirm") {
+                let a = action; action = nil
+                switch a {
+                case "Maintenance": store.run { store.game.maintainCar(i) }
+                case "Repair": store.run { store.game.moneyAct { store.game.repairCar(i) } }
+                case "Long-term Storage": store.run { store.game.storeParkedCar(i) }
+                case "Recommission": store.run { store.game.recommissionCar(i) }
+                default: break
+                }
+            }
+            Button("Cancel", role: .cancel) { action = nil }
+        } message: {
+            if list.indices.contains(i) {
+                let k = list[i]
+                switch action {
+                case "Maintenance": Text("Schedule maintenance for \(Fmt.money(store.game.carMaintCost(k))). Storage status won't change.")
+                case "Repair": Text("Restore condition for \(Fmt.money(store.game.carRepairCost(k))). Storage status won't change.")
+                case "Long-term Storage": Text("Prepare fluids and disconnect the battery for extended storage. It cannot be driven until a paid recommissioning service.")
+                case "Recommission": Text("Restore fluids, reconnect the battery and inspect the car for \(Fmt.money(store.game.carRecommissionCost(k))).")
+                default: Text("")
+                }
             }
         }
     }
@@ -161,9 +194,8 @@ struct FleetCarsScreen: View {
                 }
                 if !(c.parked ?? []).isEmpty { SectionTitle("Parked") }
                 ForEach(Array((c.parked ?? []).enumerated()), id: \.offset) { (i, k) in
-                    NavigationLink(value: Route.parked(i)) { Row(icon: "car", art: Art.car(k), title: k.name, sub: "\(k.isStolen ? "Stolen · " : "")Worth \(Fmt.money(k.value)) · \(condText(k.cond))", tag: k.isStolen ? "STOLEN" : nil, bar: k.cond, nav: true, warn: k.isStolen) }.buttonStyle(.plain)
+                    NavigationLink(value: Route.parked(i)) { Row(icon: "car", art: Art.car(k), title: k.name, sub: "\(k.isStored ? "Stored · " : "")\(k.isStolen ? "Stolen · " : "")Worth \(Fmt.money(k.value)) · \(condText(k.cond))", tag: k.isStolen ? "STOLEN" : nil, bar: k.cond, nav: true, warn: k.isStolen) }.buttonStyle(.plain)
                 }
-                NavigationLink(value: Route.shopping) { Row(icon: "car", art: "car_key", title: "Buy another car", sub: "Browse dealers", nav: true) }.buttonStyle(.plain)
             }
         }
     }

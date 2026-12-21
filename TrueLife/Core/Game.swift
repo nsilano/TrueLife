@@ -184,7 +184,7 @@ public final class Game {
     var homeEquity: Int { homeKind == "own" ? jsRound(Double(c.home.value - c.home.mortgage)) : 0 }
     var propsEquity: Int { c.props.reduce(0) { $0 + $1.value - $1.mortgage } }
     var allCars: [Car] { (c.car.map { [$0] } ?? []) + (c.parked ?? []) }
-    func dropCar() { if let p = c.parked, !p.isEmpty { c.car = p[0]; c.parked = Array(p.dropFirst()) } else { c.car = nil } }
+    func dropCar() { if var p = c.parked, let i = p.firstIndex(where: { !$0.isStored }) { c.car = p.remove(at: i); c.parked = p } else { c.car = nil } }
     var garageValue: Int { c.garage.reduce(0) { $0 + $1.value } }
     func upkeepOf(_ p: Home) -> Int { jsRound(Double(p.value) * 0.008 + Double(100 - (p.cond ?? 60)) * Double(p.value) * 0.0004) }
     func rentOf(_ p: Home) -> Int { if let t = p.tn { return t.rent * 12 }; return p.rented == false ? 0 : jsRound(Double(p.value) * 0.055 * (Double(max(5, p.cond ?? 60)) / 100).squareRoot()) }

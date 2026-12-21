@@ -77,7 +77,7 @@ const carAge=k=>(k.yrs0||0)+(C().age-(k.bought==null?C().age:k.bought));
 const carOwed=k=>k.loan||0;
 const carRepairCost=k=>Math.round(k.value*.08)+200,carMaintCost=k=>Math.round(k.value*.03)+120;
 function needCar(){const c=C();return c.car?null:R("You don't have a car.",false)}
-function driveCar(){const c=C(),e=needCar();if(e)return e;{const L=yrLimit("drive",2,"gone for a long drive");if(L)return L}if(c.prison)return R("You're in prison.",false);const k=c.car;
+function driveCar(){const c=C(),e=needCar();if(e)return e;{const L=yrLimit("drive",2,"gone for a long drive");if(L)return L}if(c.prison)return R("You're in prison.",false);const k=c.car;if(k.stored)return R("Recommission the car before driving it.",false);
  return act(5,()=>{const nm=carInfo(k).name;
   if(isStolen(k)&&ch(.15))return R(stolenCarCaught(k,"A patrol car ran the plates on the % you were driving. It was reported stolen, and you were arrested."));
   if(!c.license&&ch(.18)){c.record++;add("mood",-6);add("stress",12);startTrial("driving without a license",[0,1],`You were pulled over in your ${nm}. You had no driver's license, so you were arrested.`);return R(`You were pulled over in your ${nm} and arrested for driving without a license.`)}
@@ -85,8 +85,19 @@ function driveCar(){const c=C(),e=needCar();if(e)return e;{const L=yrLimit("driv
   if(ch(.05+(100-k.cond)/1500+(c.habits.drink==="heavy"?.05:0))){k.cond=Math.max(5,k.cond-ri(20,40));k.value=Math.round(k.value*.85);add("health",-ri(4,12));add("mood",-6);return R(`You got into a fender bender in your ${nm}. You're shaken, and so is the car.`)}
   if(ch(.08)){const f=ri(80,250);c.money-=f;add("mood",-2);return R(`You were pulled over in your ${nm} for speeding. The ticket was ${money(f)}.`)}
   add("mood",ri(3,7));calm(6);add("stress",-5);return R(pick([`You took your ${nm} out on a long, open road.`,`You rolled the windows down and drove with the radio up.`,`You drove to the coast and back for no reason at all.`]))})}
-function maintainCar(){const c=C(),e=needCar();if(e)return e;const k=c.car,cost=carMaintCost(k);if(k.cond>=95)return R("It's running perfectly already.",false);if(c.money<cost)return R(`Scheduled maintenance costs ${money(cost)}.`,false);
- return act(0,()=>{c.money-=cost;k.cond=Math.min(100,k.cond+ri(12,22));return R(`You paid ${money(cost)} for scheduled maintenance. It's running smoother.`)})}
+const ownedCar=i=>i==null?C().car:(C().cars||[])[+i];
+const carRecommissionCost=k=>Math.round(k.value*.015)+300;
+function maintainCar(i=null){const c=C(),k=ownedCar(i);if(!k)return R("Pick a car.",false);const cost=carMaintCost(k);if((k.cond??70)>=95)return R("It's in excellent condition already.",false);if(c.money<cost)return R(`Scheduled maintenance costs ${money(cost)}.`,false);
+ return act(0,()=>{c.money-=cost;k.cond=Math.min(100,(k.cond??70)+ri(12,22));return R(`You paid ${money(cost)} for scheduled maintenance on your ${carInfo(k).name}.`)})}
+function storeParkedCar(i){const k=ownedCar(i);if(i==null||!k||k.stored)return R("Pick a parked car that isn't already stored.",false);
+ return act(0,()=>{k.stored=true;return R(`You had your ${carInfo(k).name} prepared for long-term storage. It will deteriorate very slowly, but can't be driven until recommissioned.`)})}
+function recommissionCar(i){const c=C(),k=ownedCar(i);if(i==null||!k?.stored)return R("Pick a stored car.",false);const cost=carRecommissionCost(k);if(c.money<cost)return R(`Recommissioning costs ${money(cost)}.`,false);
+ return act(0,()=>{c.money-=cost;k.stored=false;return R(`You paid ${money(cost)} to restore fluids, reconnect the battery and check your ${carInfo(k).name}. It's ready to be made your daily driver.`)})}
+function useParkedCar(i){const c=C(),k=ownedCar(i);if(!k)return R("Pick a car.",false);if(k.stored)return R("Recommission the car before making it your daily driver.",false);
+ return act(0,()=>{if(c.car)c.cars[+i]=c.car;else c.cars.splice(+i,1);c.car=k;return R("Now driving your "+carInfo(k).name.toLowerCase()+".")})}
+function parkedCarAsk(type,i){const k=ownedCar(i);if(!k)return R("Pick a car.",false);const d={maint:["Maintenance","Schedule maintenance on this car. Its storage status won't change.",carMaintCost(k),"Maintain"],repair:["Repair","Restore this car to top condition. Its storage status won't change.",carRepairCost(k),"Repair"],store:["Long-term Storage","Prepare fluids and disconnect the battery for extended storage. It cannot be driven until a paid recommissioning service.",0,"Store car"],restore:["Recommission","Restore fluids, reconnect the battery and inspect the car so it can return to the road.",carRecommissionCost(k),"Recommission"]}[type];
+ if(!d)return R("Pick an action.",false);return R("",true,null,{ask:{cat:"Vehicle",icon:"wrench",title:d[0],desc:d[1],rows:[["Car",carInfo(k).name],["Cost",money(d[2])]],buttons:[[d[3],type+"|"+i]],a:"pcaract"}})}
+
 function payOffCar(){const c=C(),e=needCar();if(e)return e;const k=c.car;if(!k.loan)return R("You don't owe anything on it.",false);if(c.money<=0)return R("You don't have any cash.",false);
  return act(0,()=>{const p=Math.min(k.loan,c.money);c.money-=p;k.loan-=p;if(k.loan<=0){k.loan=0;k.pay=0;return R(`You paid off your car loan: ${money(p)}.`)}return R(`You paid ${money(p)} toward your car loan. ${money(k.loan)} left.`)})}
 function abandonCar(){const c=C(),e=needCar();if(e)return e;const k=c.car;

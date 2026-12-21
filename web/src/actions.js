@@ -297,12 +297,12 @@ function keepStolenCar(v,verb){const c=C(),K=v.car;add("mood",ri(1,4));
 // The police find a stolen car: it's taken back and you're arrested for car theft.
 // Yearly random event, only for people who own a car but have no driver's license: the police pull you over.
 const NOLIC="driving without a license";
-function noLicenseEvent(){const c=C(),k=c.car||(c.cars||[])[0];if(!k||c.license||c.prison||c.age<14||S.pending)return false;
+function noLicenseEvent(){const c=C(),k=c.car||(c.cars||[]).find(k=>!k.stored);if(!k||c.license||c.prison||c.age<14||S.pending)return false;
  if(!ch(c.car?.12:.04))return false;const nm=carInfo(k).name;
  S.pending={kind:"nolicense",title:"Pulled Over",cat:"Driving",tone:"no",text:(c.car?`Flashing lights fill your mirror while you're driving your ${nm}. The officer walks up and asks for your driver's license. You don't have one.`:`A patrol car pulls you over while you're driving the ${nm} from your garage. The officer asks for your driver's license. You don't have one.`)+(priors(NOLIC)?` The officer runs your name and finds ${priorWord(NOLIC)}.`:""),
   rows:[["Car",nm],["License","None"],["Priors for this",priors(NOLIC)?String(priors(NOLIC)):"None"],["Criminal record",c.record?String(c.record):"Clean"]],
   choices:[{i:0,text:"Admit you have no license",ok:true},{i:1,text:"Talk your way out of it",ok:true},{i:2,text:"Drive off",ok:true}]};return true}
-function resolveNoLicense(p,i){const c=C(),k=c.car||(c.cars||[])[0],nm=k?carInfo(k).name:"car";
+function resolveNoLicense(p,i){const c=C(),k=c.car||(c.cars||[]).find(k=>!k.stored),nm=k?carInfo(k).name:"car";
  const arrested=(crime,years,text)=>{c.record++;add("mood",-6);add("stress",12);startTrial(crime,years,text)};
  const pn=priors(NOLIC);
  // Tickets get more expensive with every prior; from the third prior on, you're arrested every time.

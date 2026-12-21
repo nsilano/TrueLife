@@ -590,6 +590,52 @@ final class CoreTests: XCTestCase {
         _ = g.sellParked(0); XCTAssertEqual(g.allCars.count, 4)
         g.dropCar(); XCTAssertEqual(g.allCars.count, 3); XCTAssertNotNil(g.c.car)
     }
+    func testParkedCarStorageAndWear() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States")
+        g.c.age = 35; g.c.license = true; g.c.money = 10_000_000; g.s.pending = nil
+        let daily = Car(id: "x", name: "Daily", mood: 4, value: 20_000, cond: 80)
+        var parked = daily; parked.name = "Parked"; parked.cond = 50
+        var collector = daily; collector.name = "Collector"; collector.cond = 60
+        g.c.car = daily; g.c.parked = [parked, collector]
+        let cash = g.c.money
+        XCTAssertTrue(g.maintainCar(0).ok)
+        XCTAssertEqual(cash - g.c.money, g.carMaintCost(parked))
+        XCTAssertTrue((62...72).contains(g.c.parked![0].cond))
+        XCTAssertEqual(g.c.car?.cond, 80)
+        XCTAssertTrue(g.moneyAct { g.repairCar(0) }.ok)
+        XCTAssertEqual(g.c.parked?[0].cond, 100)
+        XCTAssertTrue(g.storeParkedCar(1).ok)
+        XCTAssertFalse(g.useParked(1).ok)
+        XCTAssertTrue(g.maintainCar(1).ok)
+        XCTAssertTrue(g.c.parked![1].isStored)
+        let before = g.c.parked![1].cond
+        g.yMoney()
+        XCTAssertTrue((5...12).contains(80 - g.c.car!.cond))
+        XCTAssertTrue((2...4).contains(100 - g.c.parked![0].cond))
+        XCTAssertTrue((0...1).contains(before - g.c.parked![1].cond))
+        let fee = g.carRecommissionCost(g.c.parked![1])
+        g.c.money = fee - 1
+        XCTAssertFalse(g.recommissionCar(1).ok)
+        XCTAssertTrue(g.c.parked![1].isStored)
+        XCTAssertEqual(g.c.money, fee - 1)
+        g.c.money = fee + 20
+        XCTAssertTrue(g.recommissionCar(1).ok)
+        XCTAssertEqual(g.c.money, 20)
+        XCTAssertFalse(g.recommissionCar(1).ok)
+        XCTAssertTrue(g.useParked(1).ok)
+        XCTAssertEqual(g.c.car?.name, "Collector")
+        var stored = collector; stored.stored = true
+        g.c.parked = [stored]; g.dropCar()
+        XCTAssertNil(g.c.car); XCTAssertTrue(g.c.parked![0].isStored)
+        g.c.license = false
+        for _ in 0..<100 { g.noLicenseEvent(); XCTAssertNil(g.s.pending) }
+        g.c.money = 100_000
+        XCTAssertTrue(g.recommissionCar(0).ok); XCTAssertTrue(g.useParked(0).ok)
+        XCTAssertEqual(g.c.car?.name, "Collector"); XCTAssertTrue(g.c.parked!.isEmpty)
+        let legacy = try JSONDecoder().decode(Car.self, from: JSONEncoder().encode(daily))
+        XCTAssertFalse(legacy.isStored)
+    }
     func testArtIconsMatchTheThing() throws {
         XCTAssertEqual(Art.car(id: nil, name: "Ferrari 488", body: "Coupe", tier: "sport").hasPrefix("sport"), true)
         XCTAssertEqual(Art.car(id: nil, name: "Ford F-150", body: "Pickup Truck", tier: "low").hasPrefix("pickup"), true)

@@ -100,7 +100,7 @@ extension Game {
                 got.append("the family home")
             }
             let keptCars = cars.enumerated().filter { !sc.contains($0.offset) }.map { $0.element }
-            if n.age >= 16 { n.car = keptCars.first; n.parked = Array(keptCars.dropFirst()) } else { n.held = keptCars }
+            if n.age >= 16 { var p = keptCars; if let i = p.firstIndex(where: { !$0.isStored }) { n.car = p.remove(at: i) }; n.parked = p } else { n.held = keptCars }
             n.garage = old.garage.enumerated().filter { !sg.contains($0.offset) }.map { $0.element }
             n.items = old.items.enumerated().filter { !si.contains($0.offset) }.map { var it = $0.element; it.bought = n.age; return it }
             if !n.props.isEmpty { got.append("\(n.props.count) propert\(n.props.count == 1 ? "y" : "ies")") }
