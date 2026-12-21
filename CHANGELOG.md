@@ -104,6 +104,26 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 
 ## [Unreleased]
 
+### Fixed (rental properties now make money; easier to find tenants) – 2026-12-21, Claude
+**What the owner asked for:** Owned, rented-out properties kept losing money. Lower upkeep a little so a rental profits and scales with more properties (no extra bills line on the report). Make finding tenants easier; raising the rent slider slightly dropped the chance a lot.
+
+**What changed for the player:**
+- Upkeep neglect factor 0.04% to 0.015% of value per missing condition point (base 0.8% unchanged). Example, US, fully owned, rented at market: net yield after upkeep and 1.1% property tax is about +4.1% at condition 90, +3.1% at 70, +2.0% at 50, +0.6% at 30 (it used to go negative below about 45).
+- Market rent uses a condition floor of 25 (was 5), so a run-down property still earns about 3.3% a year.
+- Listing chance: 97% at market rent, minus 0.7 per 100% over market (was 95% minus 1.6, so +10% rent now costs 7 points, not 16); floor 12% (was 5%), cap 99%.
+- Listings per property per year: 5 (was 3).
+- Portfolio report unchanged (no bills row added).
+
+**How it works (code):** Web `engine.js` `upkeepOf`, `rentOf`; `work.js` `marketRent`, `listingChance`, `postListing`. Swift `Game.swift` `upkeepOf`, `rentOf`; `Rental.swift` `marketRent`, `listingChance`, listing limit.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** web `rental.js`, `prop.js` clean. `swift test` 84 tests, only the known `testArtIconsMatchTheThing` fails (pre-existing).
+
+**Files touched:** web/src/engine.js, web/src/work.js, web/dist/index.html, TrueLife/Core/Game.swift, TrueLife/Core/Rental.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Existing tenants keep their current rent. Tenant damage events can still cost money.
+
 ### Changed (hundreds of parody titles, so projects rarely repeat) – 2026-12-21, Claude
 **What the owner asked for:** "I need tons and tons of movie titles, TV and voice acting titles so people never get the same one."
 

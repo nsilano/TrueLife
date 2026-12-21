@@ -83,8 +83,8 @@ const dropCar=()=>{const c=C(),i=(c.cars||[]).findIndex(k=>!k.stored);c.car=i>=0
 const allCars=()=>{const c=C();return[...(c.car?[c.car]:[]),...(c.cars||[])]};
 const propsEquity=()=>(C().props||[]).reduce((s,p)=>s+Math.round(p.value-p.mortgage),0);
 const garageValue=()=>(C().garage||[]).reduce((s,g)=>s+g.value,0);
-const upkeepOf=p=>Math.round(p.value*.008+(100-(p.cond??60))*p.value*.0004);
-const rentOf=p=>p.tn?p.tn.rent*12:(p.rented===false?0:Math.round(p.value*.055*Math.sqrt(Math.max(5,p.cond)/100)));
+const upkeepOf=p=>Math.round(p.value*.008+(100-(p.cond??60))*p.value*.00015);
+const rentOf=p=>p.tn?p.tn.rent*12:(p.rented===false?0:Math.round(p.value*.055*Math.sqrt(Math.max(25,p.cond)/100)));
 const netWorth=()=>{const c=C();return Math.round(c.money+c.invest+homeEquity()+propsEquity()+garageValue()+allCars().reduce((s,k)=>s+(k.stolen?fenceValue(k):k.value-(k.loan||0)),0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0))};
 const highestDegree=()=>C().ed.degrees.reduce((b,d)=>!b||d.level>=b.level?d:b,null);
 const degLabel=d=>["associate","bachelor","master"].includes(d.id)?`${d.name} in ${d.field}`:d.name;

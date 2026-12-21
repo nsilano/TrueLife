@@ -186,8 +186,8 @@ public final class Game {
     var allCars: [Car] { (c.car.map { [$0] } ?? []) + (c.parked ?? []) }
     func dropCar() { if var p = c.parked, let i = p.firstIndex(where: { !$0.isStored }) { c.car = p.remove(at: i); c.parked = p } else { c.car = nil } }
     var garageValue: Int { c.garage.reduce(0) { $0 + $1.value } }
-    func upkeepOf(_ p: Home) -> Int { jsRound(Double(p.value) * 0.008 + Double(100 - (p.cond ?? 60)) * Double(p.value) * 0.0004) }
-    func rentOf(_ p: Home) -> Int { if let t = p.tn { return t.rent * 12 }; return p.rented == false ? 0 : jsRound(Double(p.value) * 0.055 * (Double(max(5, p.cond ?? 60)) / 100).squareRoot()) }
+    func upkeepOf(_ p: Home) -> Int { jsRound(Double(p.value) * 0.008 + Double(100 - (p.cond ?? 60)) * Double(p.value) * 0.00015) }
+    func rentOf(_ p: Home) -> Int { if let t = p.tn { return t.rent * 12 }; return p.rented == false ? 0 : jsRound(Double(p.value) * 0.055 * (Double(max(25, p.cond ?? 60)) / 100).squareRoot()) }
     public var netWorth: Int {
         c.money + c.invest + homeEquity + propsEquity + garageValue + allCars.reduce(0) { $0 + ($1.isStolen ? Game.fenceValue($1) : $1.value - ($1.loan ?? 0)) } + c.items.reduce(0) { $0 + itemValue($1) } - c.loan - loanBalances
     }

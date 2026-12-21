@@ -278,7 +278,7 @@ const LS_PET=[["none","No pets",-.03,0],["cats","Cats only",0,.02],["small","Sma
 const LS_DEP=[["0","No deposit",.04],["1","One month's rent",0],["2","Two months' rent",-.02],["3","Three months' rent",-.04]];
 const lsGet=(L,k)=>L.find(x=>x[0]===k)||L[0];
 const rentStep=v=>v<1500?10:v<6000?50:v<30000?250:1000;
-function marketRent(p){const raw=p.value*.065/12*Math.sqrt(Math.max(5,p.cond??60)/100),s=rentStep(raw);return Math.max(s,Math.round(raw/s)*s)}
+function marketRent(p){const raw=p.value*.065/12*Math.sqrt(Math.max(25,p.cond??60)/100),s=rentStep(raw);return Math.max(s,Math.round(raw/s)*s)}
 function rentRange(p){const m=marketRent(p),s=rentStep(m);return{m,s,lo:Math.max(s,Math.round(m*.5/s)*s),hi:Math.max(s*2,Math.round(m*1.6/s)*s)}}
 const propMonthly=p=>Math.round((upkeepOf({value:p.value,cond:p.cond??60})+(p.mortgage>0?Math.min(p.pay||0,Math.round(p.mortgage*1.06)):0))/12);
 const listAppeal=L=>lsGet(LS_FEAT,L.feat)[2]+lsGet(LS_LOC,L.loc)[2]+lsGet(LS_PET,L.pet)[2]+lsGet(LS_DEP,L.dep)[2];
@@ -349,10 +349,10 @@ function tickRental(p){const c=C();const t=tenantOf(p);if(!t){if(p.cond!=null)p.
  t.term--;if(t.term<=0){if(t.sat>=45&&ch(.75)){t.term=ri(1,3);write(`${t.first} ${t.last} renewed the lease at ${p.addr}.`)}else vacate(p,"left")}}
 function listingStop(ref){const c=C(),p=propOf(ref);if(!p||ref==="home")return"You can only list investment properties.";if(c.prison)return"You can't do that from prison.";ensureTenant(p);if(p.tn)return"This property already has a tenant.";return null}
 function listingState(ref){const p=propOf(ref),r=rentRange(p);if(!p.loc)p.loc=pick(LS_LOC)[0];return{ref,feat:"none",loc:p.loc,pet:"cats",dep:"1",rent:r.m}}
-function listingChance(p,L){const r=L.rent/marketRent(p);return Math.max(.05,Math.min(.97,.95-(r-1)*1.6+listAppeal(L)))}
+function listingChance(p,L){const r=L.rent/marketRent(p);return Math.max(.12,Math.min(.99,.97-(r-1)*.7+listAppeal(L)))}
 function postListing(L){const c=C(),p=propOf(L.ref),stop=listingStop(L.ref);if(stop)return R(stop,false);
  const r=rentRange(p);L={...L,rent:Math.max(r.lo,Math.min(r.hi,+L.rent||r.m))};
- if(p.listYr!==c.age){p.listYr=c.age;p.listN=0}if((p.listN||0)>=3)return R("The market is quiet. Try again next year.",false,{kicker:"Property",title:"Market Is Quiet",tone:"no",body:`You've already listed ${p.addr} three times this year and nobody new is looking.\n\nTry again next year.`,bars:[],money:0});
+ if(p.listYr!==c.age){p.listYr=c.age;p.listN=0}if((p.listN||0)>=5)return R("The market is quiet. Try again next year.",false,{kicker:"Property",title:"Market Is Quiet",tone:"no",body:`You've already listed ${p.addr} five times this year and nobody new is looking.\n\nTry again next year.`,bars:[],money:0});
  return act(0,()=>{p.listN=(p.listN||0)+1;p.loc=L.loc;const chance=listingChance(p,L);
   if(!ch(chance)){return R(`Nobody applied for ${p.addr} at ${money(L.rent)} a month. Try a lower rent or a more appealing listing.`,true,{kicker:"Property",title:"No Applicants",tone:"no",body:`Your listing for ${p.addr} at ${money(L.rent)} a month didn't get any serious applicants.\n\nTry a lower rent, a better feature, or a friendlier pet or deposit policy.`,bars:[],money:0})}
   S.rent={ref:L.ref,L,c:mkCandidate(p,L),checked:false,n:1};

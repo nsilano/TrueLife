@@ -20,7 +20,7 @@ extension Game {
     public func ensureTenantPublic(_ i: Int) { ensureTenant(i) }
     func rentStep(_ v: Double) -> Int { v < 1500 ? 10 : v < 6000 ? 50 : v < 30000 ? 250 : 1000 }
     public func marketRent(_ p: Home) -> Int {
-        let raw = Double(p.value) * 0.065 / 12 * (Double(max(5, p.cond ?? 60)) / 100).squareRoot(), s = rentStep(raw)
+        let raw = Double(p.value) * 0.065 / 12 * (Double(max(25, p.cond ?? 60)) / 100).squareRoot(), s = rentStep(raw)
         return max(s, jsRound(raw / Double(s)) * s)
     }
     public func rentRange(_ p: Home) -> (m: Int, s: Int, lo: Int, hi: Int) {
@@ -42,8 +42,8 @@ extension Game {
     }
     public func listingChance(_ p: Home, _ L: ListingForm) -> Double {
         let r: Double = Double(L.rent) / Double(marketRent(p))
-        let raw: Double = 0.95 - (r - 1.0) * 1.6 + listAppeal(L)
-        return max(0.05, min(0.97, raw))
+        let raw: Double = 0.97 - (r - 1.0) * 0.7 + listAppeal(L)
+        return max(0.12, min(0.99, raw))
     }
     func tenTarget(_ p: Home, _ t: Tenant) -> Double {
         let m = Double(marketRent(p))
@@ -237,9 +237,9 @@ extension Game {
         let p = c.props[i], r = rentRange(p)
         var L = L0; L.rent = max(r.lo, min(r.hi, L.rent))
         if c.props[i].listYr != c.age { c.props[i].listYr = c.age; c.props[i].listN = 0 }
-        if (c.props[i].listN ?? 0) >= 3 {
+        if (c.props[i].listN ?? 0) >= 5 {
             var q = NO("The market is quiet. Try again next year.")
-            q.modal = Modal(kicker: "Property", title: "Market Is Quiet", body: "You've already listed \(p.addr ?? "the property") three times this year and nobody new is looking.\n\nTry again next year.", tone: "no", bars: [], money: 0)
+            q.modal = Modal(kicker: "Property", title: "Market Is Quiet", body: "You've already listed \(p.addr ?? "the property") five times this year and nobody new is looking.\n\nTry again next year.", tone: "no", bars: [], money: 0)
             return q
         }
         return act(0) {
