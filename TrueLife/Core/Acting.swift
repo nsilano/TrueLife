@@ -316,12 +316,12 @@ extension Game {
 
     func actingParentOdds() -> Int {
         let p = parents
-        guard !p.isEmpty, yrCount("actingParentNo") == 0 else { return 0 }
+        guard !p.isEmpty, yrCount("actingParentNo") < 2 else { return 0 }
         let bond = p.reduce(0) { $0 + $1.close } / p.count
         let wealth = p.reduce(0) { $0 + ($1.wealth ?? 50) } / p.count
-        let base = ["poor":18,"middle":60,"rich":88][c.wealth] ?? 60
-        let odds = base + bond / 4 - 12 + wealth / 10 - 5 - (p.count == 1 ? 10 : 0) - 4 * ppl("sibling").count - 12 * yrCount("actingParentPaid")
-        return min(95,max(3,odds))
+        let base = ["poor":55,"middle":90,"rich":97][c.wealth] ?? 90
+        let odds = base + (bond - 50) / 5 + (wealth - 50) / 10 - (p.count == 1 ? 4 : 0) - min(9,3 * ppl("sibling").count) - 3 * yrCount("actingParentPaid")
+        return min(98,max(20,odds))
     }
     public func actorAction(_ command: String) -> Result {
         act(0) { self.cast(command) }
@@ -386,7 +386,7 @@ extension Game {
         if lesson {
             let cost = Pr.px(150), kid = c.age < 18
             if a.skill >= 100 || yrCount("actingClass") >= 3 { return NO(a.skill >= 100 ? "Your skill is at its peak." : "You've completed three sessions this year.") }
-            let par = parents, declined = yrCount("actingParentNo") > 0, parentPay = kid && op == "train"
+            let par = parents, declined = yrCount("actingParentNo") >= 2, parentPay = kid && op == "train"
             if op == "lesson" {
                 let desc = !kid ? "Build your acting skill with a scene coach." : declined ? "Your parents have declined to fund more lessons this year." : par.isEmpty ? "No parent is available to help pay." : c.money < cost ? "Ask your parents to cover the lesson. They may say no." : "Pay yourself or ask your parents to cover the lesson."
                 var rows = [("Session",Fmt.money(cost)),("Your money",Fmt.money(max(0,c.money))),("Remaining",String(3-yrCount("actingClass")))]
@@ -400,10 +400,10 @@ extension Game {
             }
             if parentPay {
                 if par.isEmpty { return NO("You have no parent available to pay for lessons.") }
-                if declined { return NO("Your parents have already declined this year. Try next year or pay yourself.") }
+                if declined { return NO("Your parents have declined twice this year. Try next year or pay yourself.") }
                 if !ch(Double(actingParentOdds()) / 100) {
                     yrBump("actingParentNo")
-                    return R(c.wealth == "poor" ? "Your parents said money is tight and they cannot afford acting classes this year." : "Your parents decided not to spend more on acting classes this year.",title:"Parents said no",tone:"no")
+                    return R((c.wealth == "poor" ? "Your parents said money is tight." : "Your parents decided not to pay for this class.") + (yrCount("actingParentNo") < 2 ? " You can ask again once this year." : " They will not fund more lessons this year."),title:"Parents said no",tone:"no")
                 }
                 yrBump("actingParentPaid"); a.familyPaid = (a.familyPaid ?? 0) + cost
             } else {

@@ -3,9 +3,10 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-20 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
+_Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Acting classes (web + Swift): parent funding odds rebalanced to base 55% poor, 90% middle, 97% rich; household adjustments softened and two refusals (not one) are needed to lock parental funding for the year. Existing lessons, self-funding, prices and skill gains unchanged. Engine regression passed; Playwright browser and Swift toolchain unavailable here.
 - Rental profitability (web + Swift): annual upkeep now 0.08–0.20% of current value, market rent yield 10% before condition adjustment (old 6.5%), maintenance and damage costs lowered, manager retainer capped at 0.1% per property. Old leases receive a one-time rate and tenant-income correction at age-up; existing deposits unchanged. Managed vacancies filled during the year collect 10 months of rent, and managers screen up to eight applicants. Six-year seeded simulations show net profit grows for larger cash and financed portfolios; exceptional losses still possible.
 - Employee Actions (web + Swift): automatic property manager searches, maintenance, inspections, move-outs, rent decisions, finance investments, social media posts, vehicle service and unpaid staff departures appear in one yearly timeline entry immediately after the income/expenses summary. Outside age-up, delegated actions are logged immediately.
 - Property Manager (web + SwiftUI): Auto-Adjust Rent uses a switch with a wrapped description. The existing rent adjustment rules still apply.
@@ -120,6 +121,26 @@ _Last updated: 2026-12-20 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (acting class parental approval balance) – 2026-12-21, ChatGPT
+**What the owner asked for:** Parents always say no to acting classes; rebalance the funding chance.
+
+**What changed for the player:**
+- Base approval chances for a neutral family are 55% poor, 90% middle-class and 97% wealthy (previously 18%, 60%, 88%). Parent relationship and wealth still affect the outcome; single-parent and sibling penalties are smaller. Each already parent-funded lesson costs 3 percentage points of approval (previously 12).
+- One refusal allows another request; two refusals lock parental funding until the next age-up. Self-funding remains available. First and second refusal messages explain the distinction. $150 base price, +6 skill per session, ages 8+, three annual sessions and adult payment unchanged.
+
+**How it works (code):**
+- Web: `web/src/work.js` → actingParentOdds, actorAction training branch. Odds = base + trunc((average bond−50)/5) + trunc((average parent wealth−50)/10) − 4 for one parent − min(9, 3 × siblings) − 3 × funded lessons, clamped to 20–98; no parent or two refusals yields zero.
+- Swift: `TrueLife/Core/Acting.swift` → actingParentOdds and cast mirror formula and messages.
+- No new save fields; an existing single refusal now permits a retry without migration.
+
+**Web ↔ Swift parity:** Done in both; native compile pending.
+
+**Tests:** New engine-only `web/test/acting_parent_balance.js` passes (1,000 seeds per tier: 56.1%, 89.5%, 97.3% first approval; 34.6%, 93%, 97.9% complete three lessons); checks retry, lockout, family pressure, self-funding and adult payment. `web/test/actor_engine.js` passes. Updated `web/test/actingparents.js` UI scenario and `testActingParentFunding` in Swift; Playwright browser executable absent and Swift not installed, so these two were not run successfully. Rebuilt web.
+
+**Files touched:** `web/src/work.js`, `web/test/acting_parent_balance.js`, `web/test/actingparents.js`, `web/dist/index.html`, `TrueLife/Core/Acting.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Run Playwright and Swift tests when toolchains are available.
 
 ### Added (school life: activities, cliques, dance, house party, nurse, private school) – 2026-12-21, Claude
 **What the owner asked for:** The school options from the reference screenshots (study, drop out, classmates, faculty, plus clubs and cliques in middle and high school), under the Occupation tab.
