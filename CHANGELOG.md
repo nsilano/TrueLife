@@ -121,6 +121,32 @@ _Last updated: 2026-12-20 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 ## [Unreleased]
 
+### Added (school life: activities, cliques, dance, house party, nurse, private school) – 2026-12-21, Claude
+**What the owner asked for:** The school options from the reference screenshots (study, drop out, classmates, faculty, plus clubs and cliques in middle and high school), under the Occupation tab.
+
+**What changed for the player:**
+- Education already had Class, Faculty, Drop Out, Skip School and Study Harder. New rows (names and numbers are our own, not copied):
+  - **Change Schools** (all school years): ask your parents for a private school. They say yes with chance 30% + (average parent closeness ÷ 2.5)%, you get new classmates and teachers, +3 grades a year. A second tap switches back to public. One ask per year. Title now reads "Public/Private <stage>".
+  - **Activities** (middle and high): 30 clubs and teams, up to 2 at a time. Teams hold tryouts (once a year each): 45% + (fitness − 50)/120 + (health − 60)/400, clamped 15–90%. Clubs accept you; Honor Society needs grades 75+. Joining: mood +4, classmates +2 closeness. Each school year: stat gains per activity (fitness, smarts, charm, mood, karma), classmates +0–3 closeness, contact sports 4% chance of a broken leg. Rows show "Joined" and open a confirm prompt (Quit when joined).
+  - **Cliques** (middle and high): Jocks, Nerds, Artists, Popular Kids, Gamers, Rebels, Theater Kids, Outdoor Crew. One at a time; the prompt shows your chance from your own stats (for example Jocks 25% + (fitness − 50)/90). Yearly effects per group (for example Nerds +2 smarts and +4 grades; Rebels −4 grades and −2 karma). One try per group per year.
+  - **House Party** (age 12+, once a year): 55% great (mood +6 to +10, classmates +2 to +7), 30% fine (mood +3), 15% parents find out (parents −8 to −15 closeness, mood −4, karma −2).
+  - **School Dance** (age 12+, once a year): go with friends (mood +3 to +6) or ask a classmate (chance 35% + charm/200 + looks/300 + closeness/400; yes: mood +8, closeness +15; no: mood −3).
+  - **Nurse** (all school years, 2 visits a year): health +3 to +7, mood +2, 50% to clear the flu.
+- Everything opens a confirm prompt first. Activities and clubs are cleared when school ends.
+
+**How it works (code):**
+- Web: `web/src/work.js` new `SCHOOLX` table (30 clubs, 8 cliques) and `schoolAsk`, `schoolAct`, `schoolYear`, `cliqueOdds`, `clubOdds`; `web/src/engine.js` `ySchool` calls `schoolYear()`; `web/src/ui.js` Education screen rows; `web/src/screens2.js` `schoolclubs` and `cliques` screens and `schoolask`/`schoolact` handlers; `web/tools/export_world.js` exports `SCHOOLX`.
+- Swift: new `Core/SchoolLife.swift` (same functions); `Models.swift` `Education.clubs`, `clique`, `priv` (optional); `Aging.swift` `ySchool`; `App/GameStore.swift` routes prompt buttons (`act == "school"`); `Views/WorkScreens.swift` rows and `SchoolClubsScreen`/`SchoolCliquesScreen`; `Route.schoolClubs`/`schoolCliques`.
+- Old saves load (new fields optional).
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** New `web/test/school_life.js` taps every new row and prompt (rows by stage, join, quit, 2-activity cap, clique prompt fits 375×667, yearly effects, change school, party, dance once a year, nurse) and passes. Swift `testSchoolLifeActivitiesCliquesAndMore` passes; full `swift test` shows only the older `testArtIconsMatchTheThing` and a random `testFameAndFameEvents` flake. SwiftUI views were parse-checked only, not compiled.
+
+**Files touched:** web/src/work.js, web/src/engine.js, web/src/ui.js, web/src/screens2.js, web/tools/export_world.js, web/dist/index.html, web/test/school_life.js, TrueLife/Core/SchoolLife.swift, Models.swift, Aging.swift, TrueLife/App/GameStore.swift, TrueLife/Views/WorkScreens.swift, RootView.swift, Screens.swift, TrueLife/Resources/Content/world.json, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** No icon art for clubs yet (generic icons). Activities do not yet feed into college applications or the school team news. Private school tuition is not charged to anyone (parents pay).
+
 ### Added (vacation destination bank that refreshes, and distance-based prices) – 2026-12-21, Claude
 **What the owner asked for:** Vacation options should refresh instead of the same 5 places. A big bank of major US, European and Asian cities (Las Vegas, New York and so on), a few shown each time. Prices (including flying private) should scale with the distance from where you live.
 

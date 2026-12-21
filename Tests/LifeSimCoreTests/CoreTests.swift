@@ -720,6 +720,29 @@ final class CoreTests: XCTestCase {
         var seen = Set<String>(); for _ in 0..<300 { seen.insert(g.carpetPick("q")) }
         XCTAssertGreaterThan(seen.count, 40)
     }
+    func testSchoolLifeActivitiesCliquesAndMore() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States")
+        g.c.age = 15; g.c.ed.stage = "high"; g.c.fit = 95; g.c.st.charm = 95; g.c.st.energy = 100;
+        XCTAssertEqual(g.T("SCHOOLX")["clubs"].array.count, 30); XCTAssertEqual(g.T("SCHOOLX")["cliques"].array.count, 8)
+        XCTAssertNotNil(g.schoolAsk("club|chess").ask)
+        XCTAssertTrue(g.schoolAct("join|chess").ok)
+        XCTAssertEqual(g.c.ed.clubs ?? [], ["chess"])
+        XCTAssertNotNil(g.schoolAsk("club|chess").ask)
+        XCTAssertTrue(g.schoolAct("quit|chess").ok); XCTAssertTrue((g.c.ed.clubs ?? []).isEmpty)
+        g.c.ed.clubs = ["chess", "debate"]
+        XCTAssertFalse(g.schoolAct("join|robotics").ok)
+        g.c.ed.clubs = ["honor"]; g.c.ed.clique = "nerds"; g.c.ed.priv = true; g.c.ed.grades = 50
+        g.schoolYear()
+        XCTAssertGreaterThanOrEqual(g.c.ed.grades, 57)
+        XCTAssertNotNil(g.schoolAsk("change").ask); XCTAssertNotNil(g.schoolAsk("party").ask); XCTAssertNotNil(g.schoolAsk("dance").ask); XCTAssertNotNil(g.schoolAsk("nurse").ask)
+        XCTAssertTrue(g.schoolAct("dance|friends").ok); XCTAssertFalse(g.schoolAct("dance|friends").ok)
+        XCTAssertTrue(g.schoolAct("nurse|go").ok)
+        g.c.ed.stage = "elementary"; g.c.age = 8
+        XCTAssertNil(g.schoolAsk("party").ask); XCTAssertNotNil(g.schoolAsk("nurse").ask)
+        g.c.ed.stage = "finished"; g.schoolYear()
+        XCTAssertTrue((g.c.ed.clubs ?? []).isEmpty); XCTAssertNil(g.c.ed.clique)
+    }
     func testVacationDestinationBank() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil, country: "United States")

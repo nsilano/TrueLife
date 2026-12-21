@@ -1766,6 +1766,7 @@ function yStats(){const c=C(),{T}=factors();
  if(c.age>25&&c.learn>0)c.learn=Math.max(0,c.learn-.5)}
 
 function ySchool(){const c=C(),a=c.age,e=c.ed;
+ schoolYear();
  if(a===5&&e.stage==="none"){e.stage="elementary";e.grades=Math.min(95,Math.max(35,c.st.smarts+ri(-10,15)));write("You started elementary school.");return}
  if(a===11&&e.stage==="elementary"){e.stage="middle";write("You moved up to middle school.")}
  else if(a===14&&e.stage==="middle"){e.stage="high";write("You started high school.")}
@@ -4237,6 +4238,76 @@ function schoolPop(){const m=schoolPeople().mates;return m.length?Math.round(m.r
 function tickSchool(){const e=C().ed;if(!inSchool()&&!inCollege()){if(e.mates||e.staff){e.mates=null;e.staff=null;e.pkey=null}return}
  if(!e.mates)return;for(const p of e.mates){p.age++;p.close=clamp(p.close+ri(-4,2)+(p.close<40?1:0))}
  for(const p of e.staff){p.age++;p.close=clamp(p.close+ri(-3,2))}}
+// ----- School life: clubs and teams, cliques, dance, house party, nurse, private school (Education screen, middle and high school) -----
+const SCHOOLX={"clubs": [["anime", "Anime Club", "c", "mask", {"charm": 1, "mood": 3}, 0], ["astronomy", "Astronomy Club", "c", "star", {"smarts": 2, "mood": 2}, 0], ["baseball", "Baseball Team", "t", "run", {"fit": 2, "mood": 3}, 0], ["basketball", "Basketball Team", "t", "run", {"fit": 3, "mood": 3}, 1], ["band", "Marching Band", "c", "music", {"smarts": 1, "charm": 1, "mood": 3}, 0], ["chess", "Chess Club", "c", "cap", {"smarts": 3, "mood": 1}, 0], ["choir", "Choir", "c", "music", {"charm": 2, "mood": 4}, 0], ["cooking", "Cooking Club", "c", "party", {"charm": 1, "mood": 3}, 0], ["crosscountry", "Cross Country Team", "t", "run", {"fit": 4, "mood": 2}, 0], ["debate", "Debate Team", "c", "chat", {"smarts": 2, "charm": 2}, 0], ["drama", "Drama Club", "c", "mask2", {"charm": 3, "mood": 3}, 0], ["fashion", "Fashion Club", "c", "scissors", {"charm": 2, "mood": 3}, 0], ["fieldhockey", "Field Hockey Team", "t", "run", {"fit": 3, "mood": 3}, 1], ["gardening", "Gardening Club", "c", "leaf", {"mood": 3, "karma": 2, "health": 1}, 0], ["golf", "Golf Team", "t", "sun", {"fit": 1, "charm": 1, "mood": 2}, 0], ["gymnastics", "Gymnastics Team", "t", "run", {"fit": 4, "mood": 2}, 1], ["honor", "Honor Society", "c", "cap", {"smarts": 3, "grades": 3, "karma": 2}, 0], ["lacrosse", "Lacrosse Team", "t", "run", {"fit": 3, "mood": 3}, 1], ["robotics", "Robotics Club", "c", "wrench", {"smarts": 3, "mood": 2}, 0], ["skate", "Skateboarding Club", "c", "bolt", {"fit": 2, "mood": 4}, 1], ["soccer", "Soccer Team", "t", "run", {"fit": 3, "mood": 3}, 1], ["swim", "Swim Team", "t", "run", {"fit": 4, "mood": 2}, 0], ["tabletennis", "Table Tennis Team", "t", "run", {"fit": 2, "mood": 3}, 0], ["tennis", "Tennis Team", "t", "run", {"fit": 3, "mood": 2}, 0], ["track", "Track Team", "t", "run", {"fit": 4, "mood": 2}, 0], ["tutoring", "Tutoring Club", "c", "book", {"smarts": 2, "karma": 3, "mood": 2}, 0], ["frisbee", "Ultimate Frisbee Club", "c", "run", {"fit": 3, "mood": 4}, 0], ["volleyball", "Volleyball Team", "t", "run", {"fit": 3, "mood": 3}, 0], ["wrestling", "Wrestling Team", "t", "run", {"fit": 4, "mood": 2}, 1], ["yearbook", "Yearbook Club", "c", "camera", {"charm": 1, "smarts": 1, "mood": 3}, 0]], "cliques": [["jocks", "Jocks", "Hang with the athletes", "run", ["fit", 0.25, 90], {"fit": 2, "mood": 2}, 3], ["nerds", "Nerds", "Join the brainy crowd", "cap", ["smarts", 0.3, 90], {"smarts": 2, "grades": 4}, 0], ["artists", "Artists", "Join the creative crowd", "mask", ["charm", 0.35, 120], {"charm": 2, "mood": 2}, 1], ["popular", "Popular Kids", "Sit at the cool table", "star", ["glam", 0.12, 100], {"mood": 3, "karma": -1}, 5], ["gamers", "Gamers", "Join the gaming crowd", "dice", ["none", 0.5, 100], {"smarts": 1, "mood": 3, "fit": -1}, 0], ["rebels", "Rebels", "Run with the troublemakers", "bolt", ["rebel", 0.3, 150], {"mood": 3, "grades": -4, "karma": -2}, 2], ["theater", "Theater Kids", "Join the drama crowd", "mask2", ["charm", 0.4, 120], {"charm": 3, "mood": 3}, 1], ["outdoors", "Outdoor Crew", "Join the outdoorsy crowd", "leaf", ["none", 0.5, 100], {"fit": 2, "health": 1, "mood": 3}, 0]]};
+const schoolClub=id=>SCHOOLX.clubs.find(x=>x[0]===id),schoolClique=id=>SCHOOLX.cliques.find(x=>x[0]===id);
+const clubOK=()=>{const c=C();return!c.prison&&["middle","high"].includes(c.ed.stage)};
+const joinedClubs=()=>(C().ed.clubs||[]).map(schoolClub).filter(Boolean);
+function schoolFx(fx){for(const[k,v]of Object.entries(fx)){if(k==="grades")C().ed.grades=clamp(C().ed.grades+v);else add(k==="fit"?"fitness":k,v)}}
+const schoolPrompt=(icon,title,desc,rows,buttons)=>R("",true,null,{ask:{cat:"School",icon,title,desc,rows,buttons:[...buttons,["Never mind","cancel"]],a:"schoolact"}});
+function cliqueOdds(q){const c=C(),[st,base,div]=q[4],v={fit:c.fit,smarts:c.st.smarts,charm:c.st.charm,looks:c.looks,rebel:100-c.karma,glam:(c.looks+c.st.charm)/2,none:50}[st];return Math.max(.1,Math.min(.9,base+(v-50)/div))}
+function clubOdds(k){const c=C();return k[2]==="t"?Math.max(.15,Math.min(.9,.45+(c.fit-50)/120+(c.st.health-60)/400)):1}
+function schoolAsk(token){const c=C(),e=c.ed,[k,id]=String(token).split("|");
+ if(k==="nurse"){if(!inSchool())return R("You're not in school.",false);return schoolPrompt("cross","School Nurse","Visit the school nurse for a check-up and a rest in the sick room.",[["Visits left this year",String(Math.max(0,2-yrCount("nurse")))]],[["Visit the nurse","nurse|go"]])}
+ if(k==="change"){if(!inSchool())return R("You're not in school.",false);
+  return e.priv?schoolPrompt("school","Switch to Public School","You'd go back to a public school. You'll get new classmates and teachers.",[["Now","Private school"],["After","Public school"]],[["Switch to public","change|go"]])
+   :schoolPrompt("school","Private School","Ask your parents to send you to a private school. They pay the tuition, you get new classmates and teachers, and your grades tend to improve each year. They might say no.",[["Tuition","Paid by your parents"],["Grades","+3 each year"]],[["Ask your parents","change|go"]])}
+ if(!clubOK())return R("That's only for middle and high school students.",false);
+ if(k==="party"){if(c.age<12)return R("You need to be at least 12.",false);return schoolPrompt("party","House Party","Throw a party while things are quiet at home. A good one makes you popular. If your parents find out, you're in trouble.",[["Guests","About 20 classmates"],["Risk","Parents may find out"]],[["Throw the party","party|go"]])}
+ if(k==="dance"){if(c.age<12)return R("You need to be at least 12.",false);return schoolPrompt("music","School Dance","The school dance is tonight. Go with friends, or work up the courage to ask someone.",[["Dances this year",String(yrCount("dance"))+" of 1"]],[["Go with friends","dance|friends"],["Ask someone to go","dance|date"]])}
+ if(k==="club"){const x=schoolClub(id);if(!x)return R("Pick an activity.",false);const mine=(e.clubs||[]).includes(id),t=x[2]==="t";
+  if(mine)return schoolPrompt(x[3],x[1],`You're in the ${x[1].toLowerCase()}. Do you want to quit?`,[["Type",t?"Team":"Club"]],[["Quit","quit|"+id]]);
+  return schoolPrompt(x[3],x[1],t?`Try out for the ${x[1].toLowerCase()}. Better fitness and health make the cut more likely. You can try out once a year.`:`Join the ${x[1].toLowerCase()}. You can be in up to 2 activities at a time.`,[["Type",t?"Team (tryouts)":"Club"],["Your activities",joinedClubs().length+" of 2"]],[[t?"Try out":"Join","join|"+id]])}
+ if(k==="clique"){const x=schoolClique(id);if(!x)return R("Pick a clique.",false);const mine=e.clique===id,cur=schoolClique(e.clique||"");
+  if(mine)return schoolPrompt(x[3],x[1],`You hang out with the ${x[1].toLowerCase()}. Leave the group?`,[],[["Leave","leave|"+id]]);
+  return schoolPrompt(x[3],x[1],`${x[2]}. They might not let you in. You can try each group once a year.`+(cur?` You'd leave the ${cur[1].toLowerCase()}.`:""),[["Chance",Math.round(cliqueOdds(x)*100)+"%"]],[["Try to join","clique|"+id]])}
+ return R("Pick something.",false)}
+function schoolAct(token){const c=C(),e=c.ed,[k,id]=String(token).split("|");
+ if(k==="nurse"){if(!inSchool())return R("You're not in school.",false);{const L=yrLimit("nurse",2,"seen the nurse enough");if(L)return L}
+  return act(0,()=>{add("health",ri(3,7));add("mood",2);const flu=hasCond("flu")&&ch(.5);if(flu)c.conds=c.conds.filter(x=>x!=="flu");
+   return R(flu?"The nurse checked your temperature and sent you home with soup. The flu is gone.":pick(["The nurse checked you over and gave you a cold drink and a rest.","You lay down in the sick room for an hour. You felt much better.","The nurse found nothing wrong and gave you a sticker."]))})}
+ if(k==="change"){if(!inSchool())return R("You're not in school.",false);
+  if(e.priv){e.priv=false;e.pkey=null;e.clique=null;return R("You switched back to a public school. New classmates and new teachers.")}
+  {const L=yrLimit("change",1,"asked about private school");if(L)return L}
+  const ps=parents();if(!ps.length)return R("You have no parent or guardian to ask.",false);const cl=ps.reduce((n,q)=>n+q.close,0)/ps.length;
+  return act(0,()=>{if(ch(.3+cl/250)){e.priv=true;e.pkey=null;e.clique=null;add("mood",4);return R("Your parents agreed. You start at a private school next term, with new classmates and new teachers.",true,{title:"Private School",tone:"yes",body:"Your parents agreed to pay the tuition. Expect better grades each year."})}
+   ps.forEach(q=>closer(q.id,-2));add("mood",-3);return R(pick(["Your parents said private school costs too much.","Your parents said the school you go to is just fine."]))})}
+ if(!clubOK())return R("That's only for middle and high school students.",false);
+ if(k==="party"){if(c.age<12)return R("You need to be at least 12.",false);{const L=yrLimit("hparty",1,"thrown a party");if(L)return L}
+  return act(10,()=>{const m=schoolPeople().mates,u=rnd();
+   if(u<.55){add("mood",ri(6,10));m.forEach(p=>{p.close=clamp(p.close+ri(2,7))});return R(pick(["Everyone showed up. The whole school talked about your party for weeks.","The music was loud, the snacks ran out and nobody wanted to go home. A great night.","Your party was the event of the semester."]))}
+   if(u<.85){add("mood",3);m.forEach(p=>{p.close=clamp(p.close+ri(0,3))});return R("Your party was fine. A few people came and left early.")}
+   parents().forEach(q=>closer(q.id,-ri(8,15)));add("mood",-4);add("karma",-2);return R(pick(["Your parents came home early and found the whole class in the living room. You are grounded.","A neighbor called your parents and the party ended with a lecture."]))})}
+ if(k==="dance"){if(c.age<12)return R("You need to be at least 12.",false);{const L=yrLimit("dance",1,"been to the dance");if(L)return L}
+  return act(0,()=>{const m=schoolPeople().mates;
+   if(id==="friends"){add("mood",ri(3,6));m.forEach(p=>{p.close=clamp(p.close+ri(1,4))});return R(pick(["You danced with your friends until the lights came on.","You and your friends took over the dance floor.","You laughed through every song with your friends."]))}
+   const pool=m.filter(p=>p.age>=12&&attracted(p)),d=pick(pool.length?pool:m);if(!d)return R("Nobody was around to ask.");
+   if(ch(.35+c.st.charm/200+(c.looks-50)/300+d.close/400)){closer(d.id,15);add("mood",8);return R(`${d.first} said yes. You had a great night and a slow dance.`)}
+   closer(d.id,-3);add("mood",-3);return R(`You asked ${d.first} and they said no. You went with friends instead and tried to enjoy it.`)})}
+ if(k==="club"||k==="join"||k==="quit"){const x=schoolClub(id);if(!x)return R("Pick an activity.",false);
+  e.clubs=e.clubs||[];
+  if(k==="quit"){e.clubs=e.clubs.filter(q=>q!==id);add("mood",-1);return R(`You quit the ${x[1].toLowerCase()}.`)}
+  if(e.clubs.includes(id))return R("You're already in that.",false);if(e.clubs.length>=2)return R("You can only do 2 activities at once. Quit one first.",false);
+  {const L=yrLimit("try:"+id,1,"tried out");if(L)return L}
+  return act(0,()=>{
+   if(id==="honor"&&e.grades<75){add("mood",-3);return R("The Honor Society wants better grades. Try again next year.")}
+   if(ch(clubOdds(x))){e.clubs.push(id);add("mood",4);schoolPeople().mates.forEach(p=>{p.close=clamp(p.close+2)});return R(x[2]==="t"?`You made the ${x[1].toLowerCase()}!`:`You joined the ${x[1].toLowerCase()}.`,true,{title:x[2]==="t"?"You made the team!":"Welcome aboard",tone:"yes",body:`You are now in the ${x[1].toLowerCase()}. Expect small boosts each school year.`})}
+   add("mood",-3);return R(`You didn't make the ${x[1].toLowerCase()}. Try again next year.`)})}
+ if(k==="clique"||k==="leave"){const x=schoolClique(id);if(!x)return R("Pick a clique.",false);
+  if(k==="leave"){e.clique=null;add("mood",-2);return R(`You stopped hanging out with the ${x[1].toLowerCase()}.`)}
+  if(e.clique===id)return R("You're already in that group.",false);{const L=yrLimit("cliq:"+id,1,"tried that group");if(L)return L}
+  return act(0,()=>{if(ch(cliqueOdds(x))){e.clique=id;add("mood",5);schoolPeople().mates.forEach(p=>{p.close=clamp(p.close+ri(1,5))});return R(`The ${x[1].toLowerCase()} let you in.`,true,{title:"You're in",tone:"yes",body:`You now hang out with the ${x[1].toLowerCase()}. Expect changes every school year.`})}
+   add("mood",-4);return R(pick([`The ${x[1].toLowerCase()} weren't interested.`,`You tried to sit with the ${x[1].toLowerCase()} and they pretended not to see you.`]))})}
+ return R("Pick something.",false)}
+// Once a year: activities, clique and private school each nudge your stats. Clears when school ends.
+function schoolYear(){const c=C(),e=c.ed;
+ if(!inSchool()){if(e.clubs?.length||e.clique||e.priv){e.clubs=[];e.clique=null;e.priv=false}return}
+ const bits=[];
+ if(e.priv){e.grades=clamp(e.grades+3);bits.push("private school")}
+ for(const x of joinedClubs()){schoolFx(x[4]);bits.push("the "+x[1].toLowerCase());schoolPeople().mates.forEach(p=>{p.close=clamp(p.close+ri(0,3))});
+  if(x[5]&&ch(.04)&&!hasCond("broken_leg")){c.conds.push("broken_leg");write(`You broke your leg playing for the ${x[1].toLowerCase()}.`)}}
+ const q=schoolClique(e.clique||"");if(q){schoolFx(q[5]);schoolPeople().mates.forEach(p=>{p.close=clamp(p.close+ri(0,q[6]))});bits.push("the "+q[1].toLowerCase())}
+ if(bits.length)write("School life this year: "+bits.join(", ")+".")}
 function replaceSchoolPerson(p){const e=C().ed;const L=p.rel==="teacher"?e.staff:e.mates,i=L.indexOf(p);if(i<0)return;L.splice(i,1);L.push(p.rel==="teacher"?mkStaff(p.occ):mkMate())}
 function schoolActions(p){const c=C();if(c.prison||!isSchoolPerson(p))return[];
  const l=["befriend","compliment","disrespect"];if(p.rel==="classmate"&&c.age>=16&&p.age>=16&&attracted(p))l.push("flirt");
@@ -5911,11 +5982,17 @@ function sectorScreen(k){return{title:SECTORS[k].name,html:bySalary(careersIn(k)
 function studyActions(){return li({a:"studyHard",icon:"pencil",title:"Study Harder",sub:"Put in some extra effort",tag:energyTag(15)})}
 function educationScreen(){const c=C(),e=c.ed;let h="";
  if(inSchool()||inCollege()){const col=inCollege(),P=col?PROGRAMS[e.program||"university"]:null;schoolPeople();
-  h+=li({a:"go",x:"schoolinfo",nav:true,icon:col?(P.icon||"columns"):"school",title:col?(e.school||P.name):STAGE[e.stage],sub:col?`${P.name}${e.major?" · "+e.major:""} · Year ${e.year+1} of ${e.years||4}`:"Grades",bar:e.grades})
+  h+=li({a:"go",x:"schoolinfo",nav:true,icon:col?(P.icon||"columns"):"school",title:col?(e.school||P.name):(e.priv?"Private ":"Public ")+STAGE[e.stage],sub:col?`${P.name}${e.major?" · "+e.major:""} · Year ${e.year+1} of ${e.years||4}`:"Grades",bar:e.grades})
    +sec("Activities")
+   +(inSchool()?li({a:"schoolask",x:"change",icon:"school",title:"Change Schools",sub:e.priv?"Switch back to public school":"Ask to go to private school"}):"")
+   +(clubOK()?li({a:"go",x:"schoolclubs",nav:true,icon:"cup",title:"Activities",sub:joinedClubs().length?`${joinedClubs().length} joined`:"Join an extracurricular activity"}):"")
    +li({a:"go",x:"classmates",nav:true,key:"edu:class",icon:"people",title:"Class",sub:"Popularity",bar:schoolPop()})
+   +(clubOK()&&c.age>=12?li({a:"schoolask",x:"party",icon:"party",title:"House Party",sub:"Throw a house party"}):"")
+   +(clubOK()?li({a:"go",x:"cliques",nav:true,icon:"people",title:"Cliques",sub:e.clique?`Hanging with the ${schoolClique(e.clique)[1].toLowerCase()}`:"Join a school clique"}):"")
    +(inSchool()&&c.age<16?li({a:"noop",icon:"x",title:"Drop Out",sub:"Locked · you must be 16",off:true}):(confirmBox("dropout","Drop out of school?","Drop out")||li({a:"ask",x:"dropout",icon:"x",title:"Drop Out",sub:col?"Drop out of university":"Leave school without a diploma",tint:"m"})))
    +li({a:"go",x:"faculty",nav:true,key:"edu:faculty",icon:"cap",title:"Faculty",sub:col?"Dean and professors":"Principal and teachers"})
+   +(clubOK()&&c.age>=12?li({a:"schoolask",x:"dance",icon:"music",title:"School Dance",sub:"Attend a school dance"}):"")
+   +(inSchool()?li({a:"schoolask",x:"nurse",icon:"cross",title:"Nurse",sub:"Visit the school nurse"}):"")
    +li({a:"skip",icon:"exit",title:"Skip School",sub:"Skip class and do something else",tint:"y"})
    +studyActions()}
  h+=(c.loan>0?card("Student loans",il("Balance",money(c.loan),"var(--coral)")+ghost("go","finances","Manage in Finances ›")):"");
@@ -6833,6 +6910,12 @@ Object.assign(H,{
   const gone=()=>{if(!C().car)ui.stack=ui.stack.filter(t=>!["vehicle","giftcar"].includes(t.id));renderMain()};
   if(x==="sellcar"){out(moneyAct(sellCar));gone();return}if(x==="abandon"){out(abandonCar());gone();return}if(x==="scrap"){out(scrapCar());gone();return}
   return _y(x)}}
+
+// School life screens: pick an activity or a clique, each opens a confirm prompt first.
+function schoolClubsScreen(){const e=C().ed,mine=e.clubs||[];return{title:"Activities",html:card(null,`<div class="muted">You can be in up to 2 at a time. Teams hold tryouts once a year.</div>`)+[...SCHOOLX.clubs].sort((a,b)=>a[1].localeCompare(b[1])).map(x=>li({a:"schoolask",x:"club|"+x[0],icon:x[3],title:x[1],sub:mine.includes(x[0])?"Joined":x[2]==="t"?`Try out for the ${x[1].toLowerCase()}`:`Join the ${x[1].toLowerCase()}`,tint:mine.includes(x[0])?"g":undefined})).join("")}}
+function cliquesScreen(){const e=C().ed;return{title:"Cliques",html:card(null,`<div class="muted">You can hang with one group at a time. Your stats and looks change your chances.</div>`)+SCHOOLX.cliques.map(x=>li({a:"schoolask",x:"clique|"+x[0],icon:x[3],title:x[1],sub:e.clique===x[0]?"Your group":x[2]})).join("")}}
+Object.assign(SCREENS,{schoolclubs:schoolClubsScreen,cliques:cliquesScreen});
+Object.assign(H,{schoolask:x=>out(schoolAsk(x)),schoolact:x=>{ui.buy=null;if(x==="cancel"){renderMain();return}out(schoolAct(x))}});
 
 try{
  S=load();try{ui.undoStack=JSON.parse(localStorage.getItem(UNDO_KEY)||"[]");ui.undo=ui.undoStack.length>0}catch(e){ui.undoStack=[];ui.undo=false}

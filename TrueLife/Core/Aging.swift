@@ -41,6 +41,7 @@ extension Game {
 
     // MARK: School
     func ySchool() {
+        schoolYear()
         let a = c.age
         if a == 5 && c.ed.stage == "none" {
             c.ed.stage = "elementary"

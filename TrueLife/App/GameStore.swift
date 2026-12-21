@@ -150,6 +150,7 @@ final class GameStore {
             else { run { parts[1] == "fire" ? game.staffFire(parts[0]) : game.staffHire(parts[0], cert: parts.count > 2 ? parts[2] : nil) } }
             return
         }
+        if b.act == "school" { if mode == "cancel" { changed(); return }; run { game.schoolAct(mode) }; return }
         if b.act != nil { run { game.propAct(mode) }; return }
         run { game.buyListing(b.sid, b.lid, mortgage: mode == "mortgage", finance: mode == "loan") }
     }

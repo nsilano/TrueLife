@@ -402,3 +402,9 @@ Object.assign(H,{
   const gone=()=>{if(!C().car)ui.stack=ui.stack.filter(t=>!["vehicle","giftcar"].includes(t.id));renderMain()};
   if(x==="sellcar"){out(moneyAct(sellCar));gone();return}if(x==="abandon"){out(abandonCar());gone();return}if(x==="scrap"){out(scrapCar());gone();return}
   return _y(x)}}
+
+// School life screens: pick an activity or a clique, each opens a confirm prompt first.
+function schoolClubsScreen(){const e=C().ed,mine=e.clubs||[];return{title:"Activities",html:card(null,`<div class="muted">You can be in up to 2 at a time. Teams hold tryouts once a year.</div>`)+[...SCHOOLX.clubs].sort((a,b)=>a[1].localeCompare(b[1])).map(x=>li({a:"schoolask",x:"club|"+x[0],icon:x[3],title:x[1],sub:mine.includes(x[0])?"Joined":x[2]==="t"?`Try out for the ${x[1].toLowerCase()}`:`Join the ${x[1].toLowerCase()}`,tint:mine.includes(x[0])?"g":undefined})).join("")}}
+function cliquesScreen(){const e=C().ed;return{title:"Cliques",html:card(null,`<div class="muted">You can hang with one group at a time. Your stats and looks change your chances.</div>`)+SCHOOLX.cliques.map(x=>li({a:"schoolask",x:"clique|"+x[0],icon:x[3],title:x[1],sub:e.clique===x[0]?"Your group":x[2]})).join("")}}
+Object.assign(SCREENS,{schoolclubs:schoolClubsScreen,cliques:cliquesScreen});
+Object.assign(H,{schoolask:x=>out(schoolAsk(x)),schoolact:x=>{ui.buy=null;if(x==="cancel"){renderMain();return}out(schoolAct(x))}});

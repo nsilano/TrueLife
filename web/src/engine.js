@@ -349,6 +349,7 @@ function yStats(){const c=C(),{T}=factors();
  if(c.age>25&&c.learn>0)c.learn=Math.max(0,c.learn-.5)}
 
 function ySchool(){const c=C(),a=c.age,e=c.ed;
+ schoolYear();
  if(a===5&&e.stage==="none"){e.stage="elementary";e.grades=Math.min(95,Math.max(35,c.st.smarts+ri(-10,15)));write("You started elementary school.");return}
  if(a===11&&e.stage==="elementary"){e.stage="middle";write("You moved up to middle school.")}
  else if(a===14&&e.stage==="middle"){e.stage="high";write("You started high school.")}

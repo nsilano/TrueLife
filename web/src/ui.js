@@ -288,11 +288,17 @@ function sectorScreen(k){return{title:SECTORS[k].name,html:bySalary(careersIn(k)
 function studyActions(){return li({a:"studyHard",icon:"pencil",title:"Study Harder",sub:"Put in some extra effort",tag:energyTag(15)})}
 function educationScreen(){const c=C(),e=c.ed;let h="";
  if(inSchool()||inCollege()){const col=inCollege(),P=col?PROGRAMS[e.program||"university"]:null;schoolPeople();
-  h+=li({a:"go",x:"schoolinfo",nav:true,icon:col?(P.icon||"columns"):"school",title:col?(e.school||P.name):STAGE[e.stage],sub:col?`${P.name}${e.major?" · "+e.major:""} · Year ${e.year+1} of ${e.years||4}`:"Grades",bar:e.grades})
+  h+=li({a:"go",x:"schoolinfo",nav:true,icon:col?(P.icon||"columns"):"school",title:col?(e.school||P.name):(e.priv?"Private ":"Public ")+STAGE[e.stage],sub:col?`${P.name}${e.major?" · "+e.major:""} · Year ${e.year+1} of ${e.years||4}`:"Grades",bar:e.grades})
    +sec("Activities")
+   +(inSchool()?li({a:"schoolask",x:"change",icon:"school",title:"Change Schools",sub:e.priv?"Switch back to public school":"Ask to go to private school"}):"")
+   +(clubOK()?li({a:"go",x:"schoolclubs",nav:true,icon:"cup",title:"Activities",sub:joinedClubs().length?`${joinedClubs().length} joined`:"Join an extracurricular activity"}):"")
    +li({a:"go",x:"classmates",nav:true,key:"edu:class",icon:"people",title:"Class",sub:"Popularity",bar:schoolPop()})
+   +(clubOK()&&c.age>=12?li({a:"schoolask",x:"party",icon:"party",title:"House Party",sub:"Throw a house party"}):"")
+   +(clubOK()?li({a:"go",x:"cliques",nav:true,icon:"people",title:"Cliques",sub:e.clique?`Hanging with the ${schoolClique(e.clique)[1].toLowerCase()}`:"Join a school clique"}):"")
    +(inSchool()&&c.age<16?li({a:"noop",icon:"x",title:"Drop Out",sub:"Locked · you must be 16",off:true}):(confirmBox("dropout","Drop out of school?","Drop out")||li({a:"ask",x:"dropout",icon:"x",title:"Drop Out",sub:col?"Drop out of university":"Leave school without a diploma",tint:"m"})))
    +li({a:"go",x:"faculty",nav:true,key:"edu:faculty",icon:"cap",title:"Faculty",sub:col?"Dean and professors":"Principal and teachers"})
+   +(clubOK()&&c.age>=12?li({a:"schoolask",x:"dance",icon:"music",title:"School Dance",sub:"Attend a school dance"}):"")
+   +(inSchool()?li({a:"schoolask",x:"nurse",icon:"cross",title:"Nurse",sub:"Visit the school nurse"}):"")
    +li({a:"skip",icon:"exit",title:"Skip School",sub:"Skip class and do something else",tint:"y"})
    +studyActions()}
  h+=(c.loan>0?card("Student loans",il("Balance",money(c.loan),"var(--coral)")+ghost("go","finances","Manage in Finances ›")):"");

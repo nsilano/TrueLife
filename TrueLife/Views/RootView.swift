@@ -7,7 +7,7 @@ enum Route: Hashable {
     case schoolinfo, sector(String), partTime, military, special, programs, program(String), gigs, fight, social, socAcct(String), fast, licenses, recruiter
     case parked(Int), fleetCars, dock, hangar, finances, home, properties, items, invest, shopping, store(String), crime, prison, pmind, pjobs, pgangs, pletter, pyard, inmate(String)
     case person(String), lifestyle, conditions, relocate, factors(String), skills
-    case job, coworkers, hours, hr, vehicle, giftCar, classmates, faculty
+    case job, coworkers, hours, hr, vehicle, giftCar, classmates, faculty, schoolClubs, schoolCliques
     case loans
     case property(String), propInfo(String), amenities(String), giftProp(String), propMgr, propList(String), employees, staff(String)
 }

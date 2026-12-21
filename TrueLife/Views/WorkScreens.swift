@@ -104,14 +104,20 @@ struct ProgramsScreen: View {
                 let c = store.c, col = c.ed.stage == "college", P = g.T("PROGRAMS")[c.ed.program ?? "university"]
                 let _ = g.schoolPeople()
                 NavigationLink(value: Route.schoolinfo) {
-                    Row(icon: col ? (P["icon"].stringOpt ?? "columns") : "school", title: col ? (c.ed.school ?? P["name"].string) : (Game.stage[c.ed.stage] ?? "School"),
+                    Row(icon: col ? (P["icon"].stringOpt ?? "columns") : "school", title: col ? (c.ed.school ?? P["name"].string) : ((c.ed.priv == true ? "Private " : "Public ") + (Game.stage[c.ed.stage] ?? "School")),
                         sub: col ? "\(P["name"].string)\(c.ed.major.map { " · \($0)" } ?? "") · Year \(c.ed.year + 1) of \(c.ed.years)" : "Grades", bar: c.ed.grades, nav: true)
                 }.buttonStyle(.plain)
                 SectionTitle("Activities")
+                if !col { Row(icon: "school", title: "Change Schools", sub: c.ed.priv == true ? "Switch back to public school" : "Ask to go to private school") { store.run { store.game.schoolAsk("change") } } }
+                if g.clubOK { NavigationLink(value: Route.schoolClubs) { Row(icon: "cup", title: "Activities", sub: g.joinedClubs.isEmpty ? "Join an extracurricular activity" : "\(g.joinedClubs.count) joined", nav: true) }.buttonStyle(.plain) }
                 NavigationLink(value: Route.classmates) { Row(icon: "people", key: "edu:class", title: "Class", sub: "Popularity", bar: g.schoolPopularity, nav: true) }.buttonStyle(.plain)
+                if g.clubOK && c.age >= 12 { Row(icon: "party", title: "House Party", sub: "Throw a house party") { store.run { store.game.schoolAsk("party") } } }
+                if g.clubOK { NavigationLink(value: Route.schoolCliques) { Row(icon: "people", title: "Cliques", sub: c.ed.clique.flatMap { g.schoolClique($0) }.map { "Hanging with the \($0[1].string.lowercased())" } ?? "Join a school clique", nav: true) }.buttonStyle(.plain) }
                 if !col && c.age < 16 { Row(icon: "x", title: "Drop Out", sub: "Locked · you must be 16", off: true) }
                 else { Row(icon: "x", title: "Drop Out", sub: col ? "Drop out of university" : "Leave school without a diploma", warn: true) { store.run { store.game.dropOut() } } }
                 NavigationLink(value: Route.faculty) { Row(icon: "cap", key: "edu:faculty", title: "Faculty", sub: col ? "Dean and professors" : "Principal and teachers", nav: true) }.buttonStyle(.plain)
+                if g.clubOK && c.age >= 12 { Row(icon: "music", title: "School Dance", sub: "Attend a school dance") { store.run { store.game.schoolAsk("dance") } } }
+                if !col { Row(icon: "cross", title: "Nurse", sub: "Visit the school nurse") { store.run { store.game.schoolAsk("nurse") } } }
                 Row(icon: "exit", title: "Skip School", sub: "Skip class and do something else", warn: true) { store.run { store.game.skipClass() } }
                 Row(icon: "pencil", title: "Study Harder", sub: "Put in some extra effort", tag: energyTag(15)) { store.run { store.game.studyHard() } }
             }
@@ -469,6 +475,36 @@ struct ActorContactContent: View {
             let (action,title,sub,icon) = actions[i]
             if g.actorCanContact(p,action) {
                 Row(icon:icon,title:title,sub:sub,off:g.yrCount("cast:" + action + ":" + p.id) >= (action == "rehearse" ? 2 : 1)) { store.run { g.actorAction("contact:" + action + "|" + p.id) } }
+            }
+        }
+    }
+}
+
+/// Pick an activity (clubs and teams). Each row opens a confirm prompt first.
+struct SchoolClubsScreen: View {
+    @Environment(GameStore.self) private var store
+    var body: some View {
+        let _ = store.rev
+        let g = store.game, mine = store.c.ed.clubs ?? []
+        Page(title: "Activities") {
+            Note("You can be in up to 2 at a time. Teams hold tryouts once a year.")
+            ForEach(Array(g.T("SCHOOLX")["clubs"].array.sorted { $0[1].string < $1[1].string }.enumerated()), id: \.offset) { (_, x) in
+                let id = x[0].string, name = x[1].string
+                Row(icon: x[3].string, title: name, sub: mine.contains(id) ? "Joined" : x[2].string == "t" ? "Try out for the \(name.lowercased())" : "Join the \(name.lowercased())") { store.run { store.game.schoolAsk("club|" + id) } }
+            }
+        }
+    }
+}
+
+struct SchoolCliquesScreen: View {
+    @Environment(GameStore.self) private var store
+    var body: some View {
+        let _ = store.rev
+        let g = store.game, cur = store.c.ed.clique
+        Page(title: "Cliques") {
+            Note("You can hang with one group at a time. Your stats and looks change your chances.")
+            ForEach(Array(g.T("SCHOOLX")["cliques"].array.enumerated()), id: \.offset) { (_, x) in
+                Row(icon: x[3].string, title: x[1].string, sub: cur == x[0].string ? "Your group" : x[2].string) { store.run { store.game.schoolAsk("clique|" + x[0].string) } }
             }
         }
     }
