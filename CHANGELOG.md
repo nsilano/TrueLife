@@ -121,6 +121,28 @@ _Last updated: 2026-12-20 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 ## [Unreleased]
 
+### Changed (fewer prompts for premieres and award shows) – 2026-12-21, Claude
+**What the owner asked for:** Too many prompts (red carpet, interviews and so on) when a show or movie airs. Combine or compress them.
+
+**What changed for the player:**
+- Premiere: one prompt instead of two. The scene text and the reporter's question are in the same popup and you pick your answer (4 buttons). Then the result popup. Before: arrival prompt, interview prompt, result.
+- Award show: "Nominated!" then one red carpet prompt (same combined style) instead of arrival plus a separate interview (which I had added last time), then results/speech as before. That removes two taps on every ceremony you attend.
+- The arrival look is no longer a choice. It is rolled automatically and logged: 40% wave and smile (fame +2), 30% outfit (60% hit: fame +4; 40% miss: fame −3), 30% cast photo (fame +3, cast closeness +3). The old "skip the carpet" option is gone (it cost fame −1).
+- Interview answers and their odds are unchanged (humble, joke 70% lands, hype raises the show's popularity, gossip 50% viral).
+
+**How it works (code):**
+- Web: `web/src/work.js` `premierePrompt` queues a step-1 `carpet` prompt with `ctx.auto`; `carpetText`, `carpetArrival` new; `resolveCarpet` runs the arrival first when `ctx.auto`; `resolveAward` goes straight to the combined prompt. Old step-0 prompts in existing saves still resolve. `CARPET` bank: arrival intros no longer end in a question; unused arrival label sets removed.
+- Swift: `ActingDepth.swift` `carpetText`, `carpetArrival`; `premierePrompt`, `resolveCarpet`, `resolveAward` mirror the web. `world.json` regenerated.
+- No save changes.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `web/test/carpet_banks.js` now also checks the single combined premiere prompt ends with no extra prompt; `acting_depth.js` passes (33). Swift `testCarpetBanksAreLargeAndVaried` (extended with the same flow check) and acting tests pass.
+
+**Files touched:** web/src/work.js, web/dist/index.html, web/test/carpet_banks.js, TrueLife/Core/ActingDepth.swift, TrueLife/Resources/Content/world.json, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Other pop-ups around a release (scandals, fan mail, legacy honors) are separate events and unchanged. Say if you want those cut or merged too.
+
 ### Changed (Relationships tab no longer lists every industry contact) – 2026-12-21, Claude
 **What the owner asked for:** The Relationships tab was logging every person met in the acting career. It should only show people you befriended, family, partners and pets.
 

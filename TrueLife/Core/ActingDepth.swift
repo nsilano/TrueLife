@@ -48,11 +48,11 @@ extension Game {
         if tv && !(season == 1 || role == "Lead") { return }
         yrBump("premiere")
         var p = Pending(kind: "carpet", title: tv ? "Series Premiere" : "Film Premiere", cat: "Premiere",
-            text: carpetPick("arrive", ["t": title]),
-            choices: opts(carpetLabels("arriveLabels")))
-        p.tone = "yes"; p.step = 0; p.mode = "premiere"
+            text: carpetText(carpetPick("arrive", ["t": title]), "q"),
+            choices: opts(carpetLabels("ansLabels")))
+        p.tone = "yes"; p.step = 1; p.mode = "premiere"
         p.rows = [[tv ? "Series" : "Film", title], ["Your role", capFirst(cleanPart(part)) + " (" + role + ")"]]
-        p.ctx = ["t": title]
+        p.ctx = ["t": title, "auto": "1"]
         queueP(p)
     }
     /// Text banks live in world.json (`CARPET`). {t} = title, {nm} = awards name.
@@ -61,12 +61,31 @@ extension Game {
         for (k, v) in vars { t = t.replacingOccurrences(of: "{\(k)}", with: v) }
         return t
     }
+    /// One prompt per event: intro + a reporter's question. The arrival look is rolled automatically (`carpetArrival`).
+    func carpetText(_ intro: String, _ qKey: String) -> String {
+        "\(intro) \(pickS(["A reporter holds out a microphone", "A host leans in with a microphone", "A camera crew blocks your path", "An entertainment reporter catches your eye", "A radio host shouts your name"])): \"\(carpetPick(qKey))\" What do you say?"
+    }
+    func carpetArrival() {
+        let before = fame, u = rnd(); var m = "", d = 3
+        if u < 0.4 { d = 2; buzz(3); repAdd(1); m = carpetPick("wave") }
+        else if u < 0.7 {
+            if ch(0.6) { d = 4; buzz(7); m = carpetPick("fashionHit") } else { d = -3; repAdd(-2); m = carpetPick("fashionMiss") }
+        } else {
+            buzz(4)
+            let members = c.actor?.show?.cast ?? c.actor?.film?.cast ?? []
+            for mm in members { if let id = mm.id, let ix = c.people.firstIndex(where: { $0.id == id }) { c.people[ix].close = clamp(c.people[ix].close + 3) } }
+            m = carpetPick("cast")
+        }
+        publicFameChange(d, before: before); write(m)
+    }
     func carpetLabels(_ key: String) -> [String] { pick(T("CARPET")[key].array)?.strings ?? [] }
     func resolveCarpet(_ p: Pending, _ i: Int) {
-        let step = p.step ?? 0, mode = p.mode ?? "premiere", before = fame
+        let step = p.step ?? 0, mode = p.mode ?? "premiere"
+        if step == 1 && p.ctx?["auto"] == "1" { carpetArrival() }
+        let before = fame
         if step == 0 {
             var m = "", d = 3
-            if i == 3 { publicFameChange(-1, before: before); repAdd(-1); write(carpetPick("skip")); return }
+            if i == 3 { publicFameChange(-1, before: before); repAdd(-1); write("You skipped the carpet. Reporters noticed the empty spot."); return }
             else if i == 0 { d = 2; buzz(3); repAdd(1); m = carpetPick("wave") }
             else if i == 1 {
                 if ch(0.6) { d = 4; buzz(7); m = carpetPick("fashionHit") }
@@ -204,9 +223,9 @@ extension Game {
     func resolveAward(_ p: Pending, _ i: Int) {
         if (p.step ?? 0) == 0 {
             if i == 0 {
-                var q = Pending(kind: "carpet", title: "Awards Red Carpet", cat: "Awards", text: carpetPick("arriveAward", ["nm": p.ctx?["nm"] ?? "awards"]),
-                    choices: opts(carpetLabels("arriveAwardLabels")))
-                q.tone = "yes"; q.step = 0; q.mode = "awards"; q.ctx = p.ctx
+                var q = Pending(kind: "carpet", title: "Awards Red Carpet", cat: "Awards", text: carpetText(carpetPick("arriveAward", ["nm": p.ctx?["nm"] ?? "awards"]), "qAward"),
+                    choices: opts(carpetLabels("ansLabels")))
+                q.tone = "yes"; q.step = 1; q.mode = "awards"; q.ctx = p.ctx; q.ctx?["auto"] = "1"
                 s.pending = q
             } else { awardResolve(p, attend: false) }
             return

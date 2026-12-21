@@ -705,9 +705,17 @@ final class CoreTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(C["arrive"].array.count, 10)
         XCTAssertGreaterThanOrEqual(C["speech"].array.count, 8)
         XCTAssertEqual(Set(C["q"].strings).count, C["q"].array.count)
-        for l in C["arriveLabels"].array { XCTAssertEqual(l.array.count, 4) }
-        for l in C["arriveAwardLabels"].array { XCTAssertEqual(l.array.count, 3) }
+        for l in C["ansLabels"].array { XCTAssertEqual(l.array.count, 4) }
+        for t in C["arrive"].strings { XCTAssertFalse(t.contains("?")) }
         XCTAssertFalse(g.carpetPick("arrive", ["t": "Big Movie"]).contains("{"))
+        g.newLife(nil, nil, nil, country: "United States")
+        g.c.age = 30; g.c.actor = ActorCareer(); g.s.pending = nil; g.s.pq = []
+        g.premierePrompt(title: "Big Movie", part: "a spy", role: "Lead", tv: false, season: 1, cast: [])
+        let pr = try XCTUnwrap(g.s.pending ?? g.s.pq?.first)
+        XCTAssertEqual(pr.step, 1); XCTAssertEqual(pr.choices.count, 4); XCTAssertTrue(pr.text.contains("What do you say?"))
+        g.s.pending = nil; g.s.pq = []
+        g.resolveCarpet(pr, 0)
+        XCTAssertNil(g.s.pending, "answering finishes the premiere with no extra prompt")
         XCTAssertTrue(g.carpetPick("arriveAward", ["nm": "Gala"]).contains("Gala"))
         var seen = Set<String>(); for _ in 0..<300 { seen.insert(g.carpetPick("q")) }
         XCTAssertGreaterThan(seen.count, 40)
