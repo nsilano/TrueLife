@@ -73,6 +73,9 @@ const {chromium}=require("playwright"),fs=require("fs");
  const dec=await p.evaluate(()=>{const m={skill:75},p={},mk=(sat,extra)=>Object.assign({rent:1000,sat,late:false,term:3,inc:0},extra||{});
   return{unhappy:T.pmRaise(p,mk(50),m,1500).hold,late:T.pmRaise(p,mk(85,{late:true}),m,1500).hold,stretched:T.pmRaise(p,mk(85,{inc:20000}),m,1500).hold,renewing:T.pmRaise(p,mk(65,{term:1}),m,1500).hold,happy:T.pmRaise(p,mk(85),m,1500)}});
  ok("manager holds off for unhappy/late/stretched/renewing "+JSON.stringify(dec),dec.unhappy&&dec.late&&dec.stretched&&dec.renewing&&dec.happy.rent>1000&&dec.happy.rent<1500&&85-dec.happy.hit>=55);
+ await p.evaluate(()=>{T.ui.stack=[];T.renderMain()});
+ const dd=await p.evaluate(()=>{const d=document.querySelector("#log details.emp");return d?{n:document.querySelectorAll("#log details.emp").length,closed:!d.open,sum:d.previousElementSibling.textContent.split("\n").length}:null});
+ ok("employee actions show a summary with a collapsed Show-all toggle "+JSON.stringify(dd),!!dd&&dd.closed);
  ok("no page errors",errors.length===0);
  }finally{await browser.close()}
  console.log(fails?fails+" failed":"all passed");process.exit(fails?1:0);

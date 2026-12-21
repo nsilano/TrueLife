@@ -394,6 +394,13 @@ function pmAsk(kind,i){const c=C();
 function pmFire(){const c=C();if(!c.pm)return R("You have no manager.",false);const n=c.pm.name;return act(0,()=>{c.pm=null;return R(`You let ${n} go. The rentals are yours to run again.`)})}
 // Group automatic work in the annual timeline, but preserve manager actions outside age-up.
 let employeeActions=null;
+// Yearly employee actions are summarized per employee (counts); the full list sits behind a "Show all" toggle (\u0001 splits summary from details).
+const EMP_KINDS=[[/^scheduled (\d+) posts/,"post scheduled","posts scheduled"],[/found a tenant/,"tenant found","tenants found"],[/could not find/,"search without luck","searches without luck"],[/found damage/,"damage fixed","damage fixed"],[/inspected|found damage/,"inspection","inspections"],[/raised the rent/,"rent raise","rent raises"],[/held off/,"raise held back","raises held back"],[/addressed tenant concerns/,"tenant care visit","tenant care visits"],[/arranged maintenance/,"maintenance job","maintenance jobs"],[/moving out/,"move-out","move-outs"],[/invested/,"investment","investments"],[/serviced/,"car service","car services"],[/left because/,"quit unpaid","quit unpaid"]];
+function summarizeEmployeeActions(list){const by={},order=[];
+ for(const t of list){const m=/^([A-Z][^\s]+ [A-Z][^\s]+) (.*)$/.exec(t),who=m?m[1]:"Staff",r=m?m[2]:t;if(!by[who]){by[who]={};order.push(who)}
+  let hit=false;for(const k of EMP_KINDS){if(k[0].test(r)){const pm=/^scheduled (\d+) posts/.exec(r),n=pm?+pm[1]:1;const o=by[who][k[2]]||(by[who][k[2]]={n:0,one:k[1]});o.n+=n;hit=true}}
+  if(!hit){const o=by[who].tasks||(by[who].tasks={n:0,one:"task"});o.n++}}
+ return order.map(w=>w+": "+Object.entries(by[w]).map(([lab,o])=>o.n+" "+(o.n===1?o.one:lab)).join(", ")).join("\n")+"\u0001"+list.map(t=>"• "+t).join("\n")}
 function employeeLog(t){if(employeeActions)employeeActions.push(t);else write("Employee Actions","• "+t)}
 function pmManage(p){const c=C(),m=c.pm;if(!m||!p.addr)return;const rep=m.rep||(m.rep={found:0,insp:0,repairs:0,out:0,fee:0,saved:0});
  const T=pmTerms();if(!p.tn&&p.rented===false){const L={rent:pmRent(p),feat:"none",loc:p.loc||"quiet",pet:"cats",dep:"1"},minImp=[30,45,60][m.lvl-1];

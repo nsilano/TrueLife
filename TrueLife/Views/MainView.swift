@@ -77,6 +77,24 @@ struct Header: View {
     }
 }
 
+struct LogEntryRow: View {
+    let e: LogEntry
+    @State private var open = false
+    var body: some View {
+        let parts = (e.detail ?? "").components(separatedBy: "\u{1}")
+        VStack(alignment: .leading, spacing: 2) {
+            Text(e.text).font(Theme.font(14)).foregroundStyle(Theme.text)
+            if let d = parts.first, !d.isEmpty { Text(d).font(Theme.font(11)).foregroundStyle(Theme.muted) }
+            if parts.count > 1 {
+                Button(open ? "Hide details" : "Show all \(parts[1].split(separator: "\n").count) actions") { open.toggle() }
+                    .font(Theme.font(12, .semibold)).foregroundStyle(Theme.coral).buttonStyle(.plain)
+                if open { Text(parts[1]).font(Theme.font(11)).foregroundStyle(Theme.muted) }
+            }
+        }
+        .padding(.leading, 10).overlay(alignment: .leading) { Rectangle().fill(Theme.divider).frame(width: 3) }
+    }
+}
+
 struct LifeLog: View {
     @Environment(GameStore.self) private var store
     var body: some View {
@@ -88,11 +106,7 @@ struct LifeLog: View {
                         if !y.e.isEmpty {
                             Text("Age \(y.age)").font(Theme.font(16, .heavy)).foregroundStyle(Theme.coral).padding(.top, 8)
                             ForEach(y.e) { e in
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(e.text).font(Theme.font(14)).foregroundStyle(Theme.text)
-                                    if let d = e.detail, !d.isEmpty { Text(d).font(Theme.font(11)).foregroundStyle(Theme.muted) }
-                                }
-                                .padding(.leading, 10).overlay(alignment: .leading) { Rectangle().fill(Theme.divider).frame(width: 3) }
+                                LogEntryRow(e: e)
                             }
                         }
                     }

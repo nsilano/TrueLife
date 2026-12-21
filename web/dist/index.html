@@ -33,6 +33,7 @@ header{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var
 .yr h3{margin:0 0 4px;font-size:16px;font-weight:800;color:var(--coral)}
 .en{margin:0 0 6px;font-size:14px}
 .en small{display:block;font-size:12px;color:var(--mut);line-height:1.35;white-space:pre-line}
+.en details.emp{margin-top:3px}.en details.emp summary{font-size:12px;color:var(--coral);cursor:pointer;padding:2px 0}
 nav{position:relative;z-index:2;height:74px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--panel);border-top:1px solid var(--div)}
 .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--mut);font-size:12px;font-weight:600}
 .tab svg{width:23px;height:23px}
@@ -1968,7 +1969,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];employeeActions=[];staffRene
   if(src.length&&(a>=18||spent)){L.push("Money in:",...src.map(line))}
   if(top.length&&spent)L.push("Biggest costs:",...top.map(line));
   write(!gross?`Living costs came to ${money(spent)} this year.`:(a<18&&!c.job&&!spent)?`Your parents gave you ${money(gross)} in allowance this year.`:`You brought in ${money(gross)} and spent ${money(spent)}.`,L.join("\n"))}
- const actions=employeeActions;employeeActions=null;if(actions.length)write("Employee Actions",actions.map(t=>"• "+t).join("\n"));
+ const actions=employeeActions;employeeActions=null;if(actions.length)write("Employee Actions · "+actions.length+" action"+(actions.length>1?"s":""),summarizeEmployeeActions(actions));
  if(ret)write(ret>0?`Your investments grew by ${money(ret)}.`:`Your investments lost ${money(-ret)} in a rough market.`)
  bankrupt()}
 function bankrupt(){const c=C();if(c.age<18||c.money>=0)return;
@@ -4330,6 +4331,13 @@ function pmAsk(kind,i){const c=C();
 function pmFire(){const c=C();if(!c.pm)return R("You have no manager.",false);const n=c.pm.name;return act(0,()=>{c.pm=null;return R(`You let ${n} go. The rentals are yours to run again.`)})}
 // Group automatic work in the annual timeline, but preserve manager actions outside age-up.
 let employeeActions=null;
+// Yearly employee actions are summarized per employee (counts); the full list sits behind a "Show all" toggle (\u0001 splits summary from details).
+const EMP_KINDS=[[/^scheduled (\d+) posts/,"post scheduled","posts scheduled"],[/found a tenant/,"tenant found","tenants found"],[/could not find/,"search without luck","searches without luck"],[/found damage/,"damage fixed","damage fixed"],[/inspected|found damage/,"inspection","inspections"],[/raised the rent/,"rent raise","rent raises"],[/held off/,"raise held back","raises held back"],[/addressed tenant concerns/,"tenant care visit","tenant care visits"],[/arranged maintenance/,"maintenance job","maintenance jobs"],[/moving out/,"move-out","move-outs"],[/invested/,"investment","investments"],[/serviced/,"car service","car services"],[/left because/,"quit unpaid","quit unpaid"]];
+function summarizeEmployeeActions(list){const by={},order=[];
+ for(const t of list){const m=/^([A-Z][^\s]+ [A-Z][^\s]+) (.*)$/.exec(t),who=m?m[1]:"Staff",r=m?m[2]:t;if(!by[who]){by[who]={};order.push(who)}
+  let hit=false;for(const k of EMP_KINDS){if(k[0].test(r)){const pm=/^scheduled (\d+) posts/.exec(r),n=pm?+pm[1]:1;const o=by[who][k[2]]||(by[who][k[2]]={n:0,one:k[1]});o.n+=n;hit=true}}
+  if(!hit){const o=by[who].tasks||(by[who].tasks={n:0,one:"task"});o.n++}}
+ return order.map(w=>w+": "+Object.entries(by[w]).map(([lab,o])=>o.n+" "+(o.n===1?o.one:lab)).join(", ")).join("\n")+"\u0001"+list.map(t=>"• "+t).join("\n")}
 function employeeLog(t){if(employeeActions)employeeActions.push(t);else write("Employee Actions","• "+t)}
 function pmManage(p){const c=C(),m=c.pm;if(!m||!p.addr)return;const rep=m.rep||(m.rep={found:0,insp:0,repairs:0,out:0,fee:0,saved:0});
  const T=pmTerms();if(!p.tn&&p.rented===false){const L={rent:pmRent(p),feat:"none",loc:p.loc||"quiet",pet:"cats",dep:"1"},minImp=[30,45,60][m.lvl-1];
@@ -5678,7 +5686,7 @@ function renderMain(){const c=C();
  $("hdr").innerHTML=headerHtml();
  const L=S.log.length+S.log.reduce((s,y)=>s+y.e.length,0);
  if(L!==ui.lastLogLen){
-  $("log").innerHTML=S.log.map(y=>`<div class="yr"><h3>Age ${y.age}</h3>${y.e.map(e=>`<p class="en ${logTone(e[1])}">${esc(e[0])}${e[1]?`<small>${esc(e[1])}</small>`:""}</p>`).join("")}</div>`).join("");
+  $("log").innerHTML=S.log.map(y=>`<div class="yr"><h3>Age ${y.age}</h3>${y.e.map(e=>`<p class="en ${logTone(e[1])}">${esc(e[0])}${e[1]?(e[1].includes("\u0001")?(d=>`<small>${esc(d[0])}</small><details class="emp"><summary>Show all ${esc(d[1].split("\n").length+"")} actions</summary><small>${esc(d[1])}</small></details>`)(e[1].split("\u0001")):`<small>${esc(e[1])}</small>`):""}</p>`).join("")}</div>`).join("");
   ui.lastLogLen=L;requestAnimationFrame(()=>{$("log").scrollTop=$("log").scrollHeight})}
  $("stats").innerHTML=["health","mood","smarts","charm","fitness"].map(k=>statRow(STAT_LABEL[k],statVal(k),{a:"whyopen",x:k,d:ui.statDelta?.[STAT_LABEL[k]]})).join("")+(fame()>0?statRow("Fame",fame(),{d:ui.statDelta?.Fame}):"");
  $("age").disabled=!c.alive||!!S.pending||ui.setup||ui.busy;$("undo").hidden=!ui.undo||!c.alive||ui.setup;

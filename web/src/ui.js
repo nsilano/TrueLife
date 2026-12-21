@@ -117,7 +117,7 @@ function renderMain(){const c=C();
  $("hdr").innerHTML=headerHtml();
  const L=S.log.length+S.log.reduce((s,y)=>s+y.e.length,0);
  if(L!==ui.lastLogLen){
-  $("log").innerHTML=S.log.map(y=>`<div class="yr"><h3>Age ${y.age}</h3>${y.e.map(e=>`<p class="en ${logTone(e[1])}">${esc(e[0])}${e[1]?`<small>${esc(e[1])}</small>`:""}</p>`).join("")}</div>`).join("");
+  $("log").innerHTML=S.log.map(y=>`<div class="yr"><h3>Age ${y.age}</h3>${y.e.map(e=>`<p class="en ${logTone(e[1])}">${esc(e[0])}${e[1]?(e[1].includes("\u0001")?(d=>`<small>${esc(d[0])}</small><details class="emp"><summary>Show all ${esc(d[1].split("\n").length+"")} actions</summary><small>${esc(d[1])}</small></details>`)(e[1].split("\u0001")):`<small>${esc(e[1])}</small>`):""}</p>`).join("")}</div>`).join("");
   ui.lastLogLen=L;requestAnimationFrame(()=>{$("log").scrollTop=$("log").scrollHeight})}
  $("stats").innerHTML=["health","mood","smarts","charm","fitness"].map(k=>statRow(STAT_LABEL[k],statVal(k),{a:"whyopen",x:k,d:ui.statDelta?.[STAT_LABEL[k]]})).join("")+(fame()>0?statRow("Fame",fame(),{d:ui.statDelta?.Fame}):"");
  $("age").disabled=!c.alive||!!S.pending||ui.setup||ui.busy;$("undo").hidden=!ui.undo||!c.alive||ui.setup;

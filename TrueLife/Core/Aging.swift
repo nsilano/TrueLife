@@ -428,7 +428,7 @@ extension Game {
             write(text, detail)
         }
         let actions = employeeActions ?? []; employeeActions = nil
-        if !actions.isEmpty { write("Employee Actions", actions.map { "• " + $0 }.joined(separator: "\n")) }
+        if !actions.isEmpty { write("Employee Actions · \(actions.count) action\(actions.count > 1 ? "s" : "")", summarizeEmployeeActions(actions)) }
         if ret != 0 { write(ret > 0 ? "Your investments grew by \(Fmt.money(ret))." : "Your investments lost \(Fmt.money(-ret)) in a rough market.") }
         bankrupt()
     }

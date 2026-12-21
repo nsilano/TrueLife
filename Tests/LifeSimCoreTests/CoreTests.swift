@@ -1028,6 +1028,15 @@ final class CoreTests: XCTestCase {
         tt.sat = 85; let d = g.pmRaise(tt, m0, 1500)!; XCTAssertTrue(d.rent > 1000 && d.rent < 1500 && 85 - d.hit >= 55)
         g.s.pending = nil; g.s.pq = nil; g.c.st.energy = 100; _ = g.pmFire(); XCTAssertNil(g.c.pm)
     }
+    func testEmployeeActionSummary() throws {
+        let g = try makeGame()
+        let list = ["Siti Koh scheduled 18 posts across your social media accounts.", "Aisyah Chua found a tenant for 1 A St: Bo Li at $9 a month.", "Aisyah Chua inspected 1 A St and found no damage.", "Aisyah Chua inspected 2 B St and found no damage.", "Aisyah Chua found damage at 3 C St and had it fixed. Al paid for it.", "Daniel Ong serviced your car for $4."]
+        let r = g.summarizeEmployeeActions(list).components(separatedBy: "\u{1}")
+        XCTAssertEqual(r.count, 2); XCTAssertEqual(r[1].split(separator: "\n").count, 6)
+        let head = r[0].split(separator: "\n").map(String.init)
+        XCTAssertEqual(head.count, 3); XCTAssertEqual(head[0], "Siti Koh: 18 posts scheduled")
+        XCTAssertTrue(head[1].hasPrefix("Aisyah Chua: 1 tenant found")); XCTAssertTrue(head[1].contains("3 inspections")); XCTAssertEqual(head[2], "Daniel Ong: 1 car service")
+    }
     func testTenantRightsAndInspectionNotice() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil, country: "United States")

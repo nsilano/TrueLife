@@ -235,6 +235,29 @@ public final class Game {
     }
 
     // MARK: Log
+    /// Yearly employee actions are summarized per employee (counts); the full list sits behind a "Show all" toggle ("\u{1}" splits summary from details).
+    static let empKinds: [(String, String, String)] = [("^scheduled (\\d+) posts", "post scheduled", "posts scheduled"), ("found a tenant", "tenant found", "tenants found"), ("could not find", "search without luck", "searches without luck"), ("found damage", "damage fixed", "damage fixed"), ("inspected|found damage", "inspection", "inspections"), ("raised the rent", "rent raise", "rent raises"), ("held off", "raise held back", "raises held back"), ("addressed tenant concerns", "tenant care visit", "tenant care visits"), ("arranged maintenance", "maintenance job", "maintenance jobs"), ("moving out", "move-out", "move-outs"), ("invested", "investment", "investments"), ("serviced", "car service", "car services"), ("left because", "quit unpaid", "quit unpaid")]
+    func summarizeEmployeeActions(_ list: [String]) -> String {
+        var by: [String: [(String, Int, String)]] = [:], order: [String] = []
+        let who = try? NSRegularExpression(pattern: "^([A-Z]\\S+ [A-Z]\\S+) (.*)$")
+        for t in list {
+            let ns = t as NSString
+            var name = "Staff", rest = t
+            if let m = who?.firstMatch(in: t, range: NSRange(location: 0, length: ns.length)) { name = ns.substring(with: m.range(at: 1)); rest = ns.substring(with: m.range(at: 2)) }
+            if by[name] == nil { by[name] = []; order.append(name) }
+            var hit = false
+            for k in Game.empKinds {
+                guard let re = try? NSRegularExpression(pattern: k.0), let m = re.firstMatch(in: rest, range: NSRange(location: 0, length: (rest as NSString).length)) else { continue }
+                var n = 1
+                if m.numberOfRanges > 1, m.range(at: 1).location != NSNotFound { n = Int((rest as NSString).substring(with: m.range(at: 1))) ?? 1 }
+                if let i = by[name]!.firstIndex(where: { $0.2 == k.2 }) { by[name]![i].1 += n } else { by[name]!.append((k.1, n, k.2)) }
+                hit = true
+            }
+            if !hit { if let i = by[name]!.firstIndex(where: { $0.2 == "tasks" }) { by[name]![i].1 += 1 } else { by[name]!.append(("task", 1, "tasks")) } }
+        }
+        let head = order.map { w in w + ": " + by[w]!.map { "\($0.1) " + ($0.1 == 1 ? $0.0 : $0.2) }.joined(separator: ", ") }.joined(separator: "\n")
+        return head + "\u{1}" + list.map { "• " + $0 }.joined(separator: "\n")
+    }
     func employeeLog(_ text: String) {
         if employeeActions != nil { employeeActions!.append(text) } else { write("Employee Actions", "• " + text) }
     }

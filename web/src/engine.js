@@ -558,7 +558,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];employeeActions=[];staffRene
   if(src.length&&(a>=18||spent)){L.push("Money in:",...src.map(line))}
   if(top.length&&spent)L.push("Biggest costs:",...top.map(line));
   write(!gross?`Living costs came to ${money(spent)} this year.`:(a<18&&!c.job&&!spent)?`Your parents gave you ${money(gross)} in allowance this year.`:`You brought in ${money(gross)} and spent ${money(spent)}.`,L.join("\n"))}
- const actions=employeeActions;employeeActions=null;if(actions.length)write("Employee Actions",actions.map(t=>"• "+t).join("\n"));
+ const actions=employeeActions;employeeActions=null;if(actions.length)write("Employee Actions · "+actions.length+" action"+(actions.length>1?"s":""),summarizeEmployeeActions(actions));
  if(ret)write(ret>0?`Your investments grew by ${money(ret)}.`:`Your investments lost ${money(-ret)} in a rough market.`)
  bankrupt()}
 function bankrupt(){const c=C();if(c.age<18||c.money>=0)return;

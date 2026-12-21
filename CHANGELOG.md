@@ -121,6 +121,24 @@ _Last updated: 2026-12-20 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 ## [Unreleased]
 
+### Changed (employee actions are summarized, details collapsed) – 2026-12-21, Claude
+**What the owner asked for:** The yearly Employee Actions list was already huge with 4 properties and would explode with 50 to 100. Summarize it and offer a drop-down for the details.
+
+**What changed for the player:**
+- The yearly entry is now headed "Employee Actions · N actions" and shows one line per employee with counts, for example "Aisyah Chua: 1 move-out, 2 tenants found, 4 inspections, 1 rent raise" and "Siti Koh: 18 posts scheduled". It stays a few lines no matter how many properties you own.
+- Under it a **Show all N actions** toggle (collapsed by default) reveals the full bullet list (web: a `details` drop-down; Swift: a "Show all / Hide details" button).
+- Counted kinds: posts scheduled, tenants found, searches without luck, inspections, damage fixed, rent raises, raises held back, tenant care visits, maintenance jobs, move-outs, investments, car services, quit unpaid; anything else counts as tasks. Immediate (non-age-up) employee log lines are unchanged.
+
+**How it works (code):** Web `work.js` `EMP_KINDS`, `summarizeEmployeeActions` (summary and details split by a `\u0001` character in the log detail); `engine.js` yearly flush; `ui.js` log renderer builds the `details.emp` element; `shell.html` styles. Swift `Game.swift` `summarizeEmployeeActions`, `empKinds`; `Aging.swift` flush; `MainView.swift` new `LogEntryRow` with the toggle.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `prop_manager.js` checks the collapsed toggle renders (pass). New Swift `testEmployeeActionSummary` (pass). SwiftUI views only parse-checked.
+
+**Files touched:** web/src/work.js, web/src/engine.js, web/src/ui.js, web/src/shell.html, web/dist/index.html, web/test/prop_manager.js, TrueLife/Core/Game.swift, TrueLife/Core/Aging.swift, TrueLife/Views/MainView.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** The income entry's own detail list is unchanged. Property addresses in the summary are not broken down per property.
+
 ### Changed (Rental economy and employee activity timeline) – 2026-12-20, ChatGPT
 **What the owner asked for:** Rental portfolios were still losing money as properties were added; lower upkeep and make normal rental ownership worthwhile. Also list employees’ automated decisions and actions in the main life timeline under the annual financial report.
 
