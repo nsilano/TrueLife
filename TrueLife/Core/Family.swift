@@ -5,8 +5,7 @@ extension Game {
     func portfolioReport(_ rev: Int, _ exp: [FinRow]) -> Modal {
         let P = c.props
         let rented = P.filter { $0.tn != nil }
-        var bills = 0
-        for p in P { let nm = p.name ?? "property"; for r in exp where r.name.hasSuffix(": " + nm) { bills += r.amount } }
+        let bills = exp.reduce(0) { $0 + $1.amount }
         let cond = P.isEmpty ? 0 : jsRound(Double(P.reduce(0) { $0 + ($1.cond ?? 70) }) / Double(P.count))
         let sat = rented.isEmpty ? 0 : jsRound(Double(rented.reduce(0) { $0 + ($1.tn?.sat ?? 0) }) / Double(rented.count))
         var body = "The annual report for your real estate portfolio is now available!"
@@ -16,7 +15,7 @@ extension Game {
         else { body += "\n\nYour tenants are unhappy with their living conditions." }
         var m = Modal(kicker: "Property", title: "Real Estate Portfolio", body: body, tone: "", bars: [], money: 0, art: "real_estate_portfolio")
         m.icon = "home"
-        m.rows = [["Properties Rented", "\(rented.count) of \(P.count)"], ["Total Revenue", Fmt.money(rev)], ["Net Earnings", Fmt.money(rev - bills)]]
+        m.rows = [["Properties Rented", "\(rented.count) of \(P.count)"], ["Total Revenue", Fmt.money(rev)], ["Total Expenses", Fmt.money(bills)], ["Net Earnings", Fmt.money(rev - bills)]]
         m.meters = [ModalMeter(label: "Property Condition", value: cond)] + (rented.isEmpty ? [] : [ModalMeter(label: "Tenant Satisfaction", value: sat)])
         return m
     }

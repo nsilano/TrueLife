@@ -294,13 +294,18 @@ extension Game {
             if best >= 45 && al > 0 { inc.append(FinRow(name: "Allowance from your parents", amount: al)) }
         }
         var pRev = 0
+        let rentalStart = exp.count
         pmStart()
         for i in c.props.indices {
-            tickRental(i)
-            let p = c.props[i]; let r = jsRound(Double(rentOf(p)) * ((p.tn?.late ?? false) ? 0.5 : 1)); if r > 0 { inc.append(FinRow(name: "Rent: " + (p.name ?? "property"), amount: r)); pRev += r }
+            let cash = c.money, deposit = c.props[i].tn?.depHeld ?? 0
+            let r = tickRental(i)
+            if r > 0 { inc.append(FinRow(name: "Rent: " + (c.props[i].name ?? "property"), amount: r)); pRev += r }
             pmManage(i)
+            let costs = cash - c.money + (c.props[i].tn?.depHeld ?? 0) - deposit
+            if costs > 0 { c.money += costs; exp.append(FinRow(name: "Rental repairs & care: " + (c.props[i].name ?? "property"), amount: costs)) }
         }
         pmPay(pRev, &exp)
+        var rentalBills = Array(exp.dropFirst(rentalStart))
         if c.home.roomer == true && homeKind == "own" { inc.append(FinRow(name: "Rent: spare room", amount: roomRent(c.home))) }
         let gross = inc.reduce(0) { $0 + $1.amount }
         let taxable = (c.job?.salary ?? 0) + (c.retired ? c.pension : 0)
@@ -318,8 +323,9 @@ extension Game {
                 exp.append(FinRow(name: "Mortgage", amount: pay))
                 c.home.mortgage = max(0, jsRound(Double(c.home.mortgage) * 1.06 - Double(pay)))
             }
-            exp.append(FinRow(name: "Home upkeep", amount: c.home.cond != nil ? upkeepOf(c.home) : jsRound(Double(c.home.value) * 0.01)))
+            exp.append(FinRow(name: "Home upkeep", amount: upkeepOf(c.home)))
         }
+        let propertyStart = exp.count
         let hmkt = (rnd() - 0.5) * 0.05   // the housing market: booms and busts that hit every property alike
         for i in c.props.indices {
             let p = c.props[i], nm = p.name ?? "property"
@@ -329,10 +335,11 @@ extension Game {
                 c.props[i].mortgage = max(0, jsRound(Double(p.mortgage) * 1.06 - Double(pay)))
             }
             exp.append(FinRow(name: "Upkeep: " + nm, amount: upkeepOf(p)))
-            exp.append(FinRow(name: "Property tax: " + nm, amount: jsRound(Double(p.value) * ci["ptax"].double)))
+            exp.append(FinRow(name: "Property tax: " + nm, amount: propertyTax(p)))
             c.props[i].cond = max(5, (p.cond ?? 60) - ri(1, 5))
             appreciate(&c.props[i], hmkt)
         }
+        rentalBills.append(contentsOf: exp.dropFirst(propertyStart))
         for i in c.garage.indices {
             let g = c.garage[i]
             exp.append(FinRow(name: "Upkeep: " + g.name, amount: jsRound(Double(g.value) * g.up + Double(g.fix))))
@@ -387,7 +394,7 @@ extension Game {
         let spent = exp.reduce(0) { $0 + $1.amount }
         c.money = c.money + gross - acting - spent // Production payouts were already deposited.
         // Only landlords get the yearly report: at least one property rented out (or rent collected this year).
-        if (pRev > 0 || c.props.contains { $0.tn != nil }) && c.prison == nil { notices.append(portfolioReport(pRev, exp)) }
+        if (pRev > 0 || c.props.contains { $0.tn != nil }) && c.prison == nil { notices.append(portfolioReport(pRev, rentalBills)) }
         loanAfterYear()
         if tuition > 0 && c.money < 0 {
             let b = min(-c.money, tuition); c.loan += b; c.money += b

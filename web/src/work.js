@@ -318,7 +318,7 @@ const lsGet=(L,k)=>L.find(x=>x[0]===k)||L[0];
 const rentStep=v=>v<1500?10:v<6000?50:v<30000?250:1000;
 function marketRent(p){const raw=p.value*.065/12*Math.sqrt(Math.max(25,p.cond??60)/100),s=rentStep(raw);return Math.max(s,Math.round(raw/s)*s)}
 function rentRange(p){const m=marketRent(p),s=rentStep(m);return{m,s,lo:Math.max(s,Math.round(m*.5/s)*s),hi:Math.max(s*2,Math.round(m*1.6/s)*s)}}
-const propMonthly=p=>Math.round((upkeepOf({value:p.value,cond:p.cond??60})+(p.mortgage>0?Math.min(p.pay||0,Math.round(p.mortgage*1.06)):0))/12);
+const propMonthly=(p,rental=true)=>Math.round((upkeepOf(p)+(rental?propertyTax(p):0)+(p.mortgage>0?Math.min(p.pay||0,Math.round(p.mortgage*1.06)):0))/12);
 const listAppeal=L=>lsGet(LS_FEAT,L.feat)[2]+lsGet(LS_LOC,L.loc)[2]+lsGet(LS_PET,L.pet)[2]+lsGet(LS_DEP,L.dep)[2];
 function mkTenant(p,L){const t=mkPerson("tenant",null,ri(21,68),null,ri(20,45));t.occ="Tenant";
  Object.assign(t,{rent:L.rent,feat:L.feat,loc:L.loc,pet:L.pet,dep:L.dep,ap:listAppeal(L),since:C().age,term:ri(1,3),yrs:0,late:false,depHeld:0});t.sat=Math.round(Math.max(30,Math.min(90,tenTarget(p,t))));return t}
@@ -424,14 +424,16 @@ function pmVacate(p,mo){const c=C(),{lvl,dmg,dep,pre,first:n,addr}=mo,m=c.pm;if(
  else if(lvl==="minor"){const used=Math.min(dep,dmg);c.money-=dep-used+dmg;fixc();t=`${m.name} handled ${n} moving out of ${addr}, and charged ${money(used)} of the deposit for repairs. The repairs cost ${money(dmg)}.`}
  else{c.money-=Math.max(dmg,dep);fixc();t=`${m.name} handled ${n} moving out of ${addr}. The place was wrecked: the deposit went toward the ${money(dmg)} repairs.`}
  write(t)}
-function tickRental(p){const c=C();const t=tenantOf(p);if(!t){if(p.cond!=null)p.cond=Math.min(100,p.cond+0);return}
+function tickRental(p){const c=C();const t=tenantOf(p);if(!t)return rentOf(p);
  t.age++;t.yrs++;t.late=false;t.close=clamp(t.close+ri(-4,3));t.sat=clamp(t.sat+Math.round((tenTarget(p,t)-t.sat)/2)+ri(-5,5));
  const pet=lsGet(LS_PET,t.pet);
  if(t.crim&&ch(.08*t.crim)){const d=ri(4,12);if(p.cond!=null)p.cond=Math.max(5,p.cond-d);write(`${t.first} ${t.last} was caught causing trouble at ${p.addr}. The place took a beating.`)}
  if(ch(pet[3])){const d=ri(4,10);if(p.cond!=null)p.cond=Math.max(5,p.cond-d);write(`${t.first}'s pets chewed up part of ${p.addr}.`)}
  if(((t.sat<35&&ch(.4))||((t.cr||700)<550&&ch(.3))||(t.inc&&t.rent*12>t.inc*.6&&ch(.3)))&&!t.late){t.late=true;write(`${t.first} ${t.last} fell behind on the rent at ${p.addr}.`)}
- if(t.sat<20&&ch(.5)){vacate(p,"left");return}
- t.term--;if(t.term<=0){if(t.sat>=45&&ch(.75)){t.term=ri(1,3);write(`${t.first} ${t.last} renewed the lease at ${p.addr}.`)}else vacate(p,"left")}}
+ // Collect the year just lived, before renewing or removing the tenant. Late rent costs two months; an early exit costs six.
+ const rent=t.rent*(t.late?10:12);
+ if(t.sat<20&&ch(.5)){const partial=t.rent*(t.late?4:6);vacate(p,"left");return partial}
+ t.term--;if(t.term<=0){if(t.sat>=45&&ch(.75)){t.term=ri(1,3);write(`${t.first} ${t.last} renewed the lease at ${p.addr}.`)}else vacate(p,"left")}return rent}
 function listingStop(ref){const c=C(),p=propOf(ref);if(!p||ref==="home")return"You can only list investment properties.";if(c.prison)return"You can't do that from prison.";ensureTenant(p);if(p.tn)return"This property already has a tenant.";return null}
 function listingState(ref){const p=propOf(ref),r=rentRange(p);if(!p.loc)p.loc=pick(LS_LOC)[0];return{ref,feat:"none",loc:p.loc,pet:"cats",dep:"1",rent:r.m}}
 function listingChance(p,L){const r=L.rent/marketRent(p);return Math.max(.12,Math.min(.99,.97-(r-1)*.7+listAppeal(L)))}

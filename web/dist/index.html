@@ -1493,8 +1493,9 @@ const dropCar=()=>{const c=C(),i=(c.cars||[]).findIndex(k=>!k.stored);c.car=i>=0
 const allCars=()=>{const c=C();return[...(c.car?[c.car]:[]),...(c.cars||[])]};
 const propsEquity=()=>(C().props||[]).reduce((s,p)=>s+Math.round(p.value-p.mortgage),0);
 const garageValue=()=>(C().garage||[]).reduce((s,g)=>s+g.value,0);
-const upkeepOf=p=>Math.round(p.value*.008+(100-(p.cond??60))*p.value*.00015);
-const rentOf=p=>p.tn?p.tn.rent*12:(p.rented===false?0:Math.round(p.value*.055*Math.sqrt(Math.max(25,p.cond)/100)));
+const upkeepOf=p=>Math.round(p.value*(.003+(100-clamp(p.cond??60))*.00005));
+const propertyTax=p=>Math.round(p.value*CI().ptax);
+const rentOf=p=>p.tn?p.tn.rent*12:(p.rented===false?0:Math.round(p.value*.055*Math.sqrt(Math.max(25,p.cond??60)/100)));
 const netWorth=()=>{const c=C();return Math.round(c.money+c.invest+homeEquity()+propsEquity()+garageValue()+allCars().reduce((s,k)=>s+(k.stolen?fenceValue(k):k.value-(k.loan||0)),0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0))};
 const highestDegree=()=>C().ed.degrees.reduce((b,d)=>!b||d.level>=b.level?d:b,null);
 const degLabel=d=>["associate","bachelor","master"].includes(d.id)?`${d.name} in ${d.field}`:d.name;
@@ -1911,19 +1912,21 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];staffRenew(exp);staffSocial(
  for(const k of ["art","music","writing"])if(a>=14&&c.skills[k]>=70){const v=ri(0,tr(c.skills[k]*60));if(v>0)inc.push([HOBBIES[k].name+" on the side",v])}
  if(a>=6&&a<18&&parents().length&&!c.prison){const best=Math.max(...parents().map(p=>p.close));
   const al=Math.round(a*(c.wealth==="rich"?ri(40,160):c.wealth==="middle"?ri(8,35):ri(0,8)));if(best>=45&&al>0)inc.push(["Allowance from your parents",al])}
- let pRev=0;pmStart();for(const p of c.props){tickRental(p);const rent=Math.round(rentOf(p)*(p.tn&&p.tn.late?.5:1));if(rent){inc.push(["Rent: "+p.name,rent]);pRev+=rent}pmManage(p)}pmPay(pRev,exp);
+ let pRev=0;const rentalStart=exp.length;pmStart();for(const p of c.props){const cash=c.money,deposit=p.tn?.depHeld||0,rent=tickRental(p);if(rent){inc.push(["Rent: "+p.name,rent]);pRev+=rent}pmManage(p);
+  // Deposits are refundable cash, not revenue. Move manager-paid repairs/care into the annual ledger exactly once.
+  const costs=cash-c.money+(p.tn?.depHeld||0)-deposit;if(costs>0){c.money+=costs;exp.push(["Rental repairs & care: "+p.name,costs])}}pmPay(pRev,exp);const rentalBills=exp.slice(rentalStart),home=homeInfo();
  if(c.home.roomer&&home.kind==="own")inc.push(["Rent: spare room",roomRent(c.home)])
  const gross=inc.reduce((s,x)=>s+x[1],0),taxable=(c.job?c.job.salary:0)+(c.retired?c.pension:0);
  const tax=taxOn(taxable);if(tax)exp.push(["Income tax",tax]);
  const soc=payrollOn(c.job?c.job.salary:0);if(soc)exp.push(["Social contributions",soc]);
  if(a>=18&&CI().ins>0&&(c.job||c.retired)&&!c.prison&&homeInfo().kind!=="parents")exp.push(["Health insurance",CI().ins]);
- const home=homeInfo();
  if(home.kind==="rent")exp.push(["Rent",home.rent*(ppl("spouse").length||ppl("partner").some(p=>p.liveIn)?.5:1)]);
- if(home.kind==="own"){if(c.home.mortgage>0){const pay=Math.min(c.home.pay,Math.round(c.home.mortgage*1.06));exp.push(["Mortgage",pay]);c.home.mortgage=Math.max(0,Math.round(c.home.mortgage*1.06-pay))}exp.push(["Home upkeep",c.home.cond!=null?upkeepOf(c.home):Math.round(c.home.value*.01)])}
- const hmkt=(rnd()-.5)*.05;// the housing market: booms and busts that hit every property alike
+ if(home.kind==="own"){if(c.home.mortgage>0){const pay=Math.min(c.home.pay,Math.round(c.home.mortgage*1.06));exp.push(["Mortgage",pay]);c.home.mortgage=Math.max(0,Math.round(c.home.mortgage*1.06-pay))}exp.push(["Home upkeep",upkeepOf(c.home)])}
+ const propertyStart=exp.length;const hmkt=(rnd()-.5)*.05;// the housing market: booms and busts that hit every property alike
  for(const p of c.props){if(p.mortgage>0){const pay=Math.min(p.pay,Math.round(p.mortgage*1.06));exp.push(["Mortgage: "+p.name,pay]);p.mortgage=Math.max(0,Math.round(p.mortgage*1.06-pay))}
-  exp.push(["Upkeep: "+p.name,upkeepOf(p)]);exp.push(["Property tax: "+p.name,Math.round(p.value*CI().ptax)]);
+  exp.push(["Upkeep: "+p.name,upkeepOf(p)]);exp.push(["Property tax: "+p.name,propertyTax(p)]);
   p.cond=Math.max(5,p.cond-ri(1,5));appreciate(p,hmkt)}
+ rentalBills.push(...exp.slice(propertyStart));
  for(const g of c.garage){exp.push(["Upkeep: "+g.name,Math.round(g.value*g.up+g.fix)]);g.value=Math.round(g.value*(1-g.dep));g.cond=Math.max(5,g.cond-ri(2,6))}
  if(!c.prison&&home.kind==="none"&&a>=18)exp.push(["Food",px(1200)]);
  else if(!c.prison&&home.kind!=="parents"&&a>=18)exp.push(["Food",DIETS[c.habits.diet].food]);
@@ -1950,7 +1953,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];staffRenew(exp);staffSocial(
  const spent=exp.reduce((s,x)=>s+x[1],0);
  c.money=Math.round(c.money+gross-acting-spent); // Acting payouts were deposited when productions settled.
  // Only landlords get the yearly report: at least one property rented out (or rent collected this year).
- if((pRev>0||c.props.some(p=>p.tn))&&!c.prison)NOTICES.push(portfolioReport(pRev,exp));
+ if((pRev>0||c.props.some(p=>p.tn))&&!c.prison)NOTICES.push(portfolioReport(pRev,rentalBills));
  loanAfterYear();
  if(tuition&&c.money<0){const b=Math.min(-c.money,tuition);c.loan+=b;c.money+=b;write(`You took out a ${money(b)} student loan to cover tuition.`)}
  // Investments
@@ -2714,11 +2717,11 @@ function workHarder(){{const L=yrLimit("harder",2);if(L)return L}if(!C().job)ret
  return act(15,()=>{C().job.perf=clamp(C().job.perf+ri(6,12));add("stress",5);return R(pick(["You stayed late and impressed your boss.","You took on an extra project at work.","You were the first one in every morning."]))})}
 // Promotions and raises get their own prompt: new title, old and new salary, and the percentage raise.
 const NOTICES=[];
-function portfolioReport(rev,exp){const c=C(),P=c.props,rented=P.filter(p=>p.tn),bills=exp.filter(x=>P.some(p=>x[0].endsWith(": "+p.name))).reduce((s,x)=>s+x[1],0);
+function portfolioReport(rev,exp){const c=C(),P=c.props,rented=P.filter(p=>p.tn),bills=exp.reduce((s,x)=>s+x[1],0);
  const cond=Math.round(P.reduce((s,p)=>s+(p.cond??70),0)/P.length),sat=rented.length?Math.round(rented.reduce((s,p)=>s+p.tn.sat,0)/rented.length):0;
  return{kicker:"Property",icon:"home",art:"real_estate_portfolio",title:"Real Estate Portfolio",tone:"",
   body:"The annual report for your real estate portfolio is now available!"+(rented.length?"\n\n"+(sat>=65?"Your tenants are generally pleased with their living conditions.":sat>=40?"Your tenants are mostly content, though some have complaints.":"Your tenants are unhappy with their living conditions."):"\n\nNone of your properties are rented out right now."),
-  rows:[["Properties Rented",rented.length+" of "+P.length],["Total Revenue",money(rev)],["Net Earnings",money(rev-bills)]],
+  rows:[["Properties Rented",rented.length+" of "+P.length],["Total Revenue",money(rev)],["Total Expenses",money(bills)],["Net Earnings",money(rev-bills)]],
   meters:[["Property Condition",cond]].concat(rented.length?[["Tenant Satisfaction",sat]]:[])}}
 function payModal(kind,j,oldTitle,oldSalary){const pct=Math.round((j.salary/oldSalary-1)*100);
  return kind==="raise"?{kicker:"Raise",art:"cash",title:"Raise approved!",tone:"yes",bars:[],body:`Your title: ${jobTitle(j)}\n\nSalary: ${money(oldSalary)} → ${money(j.salary)} a year\nRaise: +${pct}%`}
@@ -4250,7 +4253,7 @@ const lsGet=(L,k)=>L.find(x=>x[0]===k)||L[0];
 const rentStep=v=>v<1500?10:v<6000?50:v<30000?250:1000;
 function marketRent(p){const raw=p.value*.065/12*Math.sqrt(Math.max(25,p.cond??60)/100),s=rentStep(raw);return Math.max(s,Math.round(raw/s)*s)}
 function rentRange(p){const m=marketRent(p),s=rentStep(m);return{m,s,lo:Math.max(s,Math.round(m*.5/s)*s),hi:Math.max(s*2,Math.round(m*1.6/s)*s)}}
-const propMonthly=p=>Math.round((upkeepOf({value:p.value,cond:p.cond??60})+(p.mortgage>0?Math.min(p.pay||0,Math.round(p.mortgage*1.06)):0))/12);
+const propMonthly=(p,rental=true)=>Math.round((upkeepOf(p)+(rental?propertyTax(p):0)+(p.mortgage>0?Math.min(p.pay||0,Math.round(p.mortgage*1.06)):0))/12);
 const listAppeal=L=>lsGet(LS_FEAT,L.feat)[2]+lsGet(LS_LOC,L.loc)[2]+lsGet(LS_PET,L.pet)[2]+lsGet(LS_DEP,L.dep)[2];
 function mkTenant(p,L){const t=mkPerson("tenant",null,ri(21,68),null,ri(20,45));t.occ="Tenant";
  Object.assign(t,{rent:L.rent,feat:L.feat,loc:L.loc,pet:L.pet,dep:L.dep,ap:listAppeal(L),since:C().age,term:ri(1,3),yrs:0,late:false,depHeld:0});t.sat=Math.round(Math.max(30,Math.min(90,tenTarget(p,t))));return t}
@@ -4356,14 +4359,16 @@ function pmVacate(p,mo){const c=C(),{lvl,dmg,dep,pre,first:n,addr}=mo,m=c.pm;if(
  else if(lvl==="minor"){const used=Math.min(dep,dmg);c.money-=dep-used+dmg;fixc();t=`${m.name} handled ${n} moving out of ${addr}, and charged ${money(used)} of the deposit for repairs. The repairs cost ${money(dmg)}.`}
  else{c.money-=Math.max(dmg,dep);fixc();t=`${m.name} handled ${n} moving out of ${addr}. The place was wrecked: the deposit went toward the ${money(dmg)} repairs.`}
  write(t)}
-function tickRental(p){const c=C();const t=tenantOf(p);if(!t){if(p.cond!=null)p.cond=Math.min(100,p.cond+0);return}
+function tickRental(p){const c=C();const t=tenantOf(p);if(!t)return rentOf(p);
  t.age++;t.yrs++;t.late=false;t.close=clamp(t.close+ri(-4,3));t.sat=clamp(t.sat+Math.round((tenTarget(p,t)-t.sat)/2)+ri(-5,5));
  const pet=lsGet(LS_PET,t.pet);
  if(t.crim&&ch(.08*t.crim)){const d=ri(4,12);if(p.cond!=null)p.cond=Math.max(5,p.cond-d);write(`${t.first} ${t.last} was caught causing trouble at ${p.addr}. The place took a beating.`)}
  if(ch(pet[3])){const d=ri(4,10);if(p.cond!=null)p.cond=Math.max(5,p.cond-d);write(`${t.first}'s pets chewed up part of ${p.addr}.`)}
  if(((t.sat<35&&ch(.4))||((t.cr||700)<550&&ch(.3))||(t.inc&&t.rent*12>t.inc*.6&&ch(.3)))&&!t.late){t.late=true;write(`${t.first} ${t.last} fell behind on the rent at ${p.addr}.`)}
- if(t.sat<20&&ch(.5)){vacate(p,"left");return}
- t.term--;if(t.term<=0){if(t.sat>=45&&ch(.75)){t.term=ri(1,3);write(`${t.first} ${t.last} renewed the lease at ${p.addr}.`)}else vacate(p,"left")}}
+ // Collect the year just lived, before renewing or removing the tenant. Late rent costs two months; an early exit costs six.
+ const rent=t.rent*(t.late?10:12);
+ if(t.sat<20&&ch(.5)){const partial=t.rent*(t.late?4:6);vacate(p,"left");return partial}
+ t.term--;if(t.term<=0){if(t.sat>=45&&ch(.75)){t.term=ri(1,3);write(`${t.first} ${t.last} renewed the lease at ${p.addr}.`)}else vacate(p,"left")}return rent}
 function listingStop(ref){const c=C(),p=propOf(ref);if(!p||ref==="home")return"You can only list investment properties.";if(c.prison)return"You can't do that from prison.";ensureTenant(p);if(p.tn)return"This property already has a tenant.";return null}
 function listingState(ref){const p=propOf(ref),r=rentRange(p);if(!p.loc)p.loc=pick(LS_LOC)[0];return{ref,feat:"none",loc:p.loc,pet:"cats",dep:"1",rent:r.m}}
 function listingChance(p,L){const r=L.rent/marketRent(p);return Math.max(.12,Math.min(.99,.97-(r-1)*.7+listAppeal(L)))}
@@ -6398,7 +6403,7 @@ function propmgrScreen(){const c=C(),m=c.pm;
   +pmTermRows()+li({a:"pmask",x:"pmfire|0",icon:"x",title:"Let "+m.name+" Go",sub:"Run the rentals yourself again"})}}
 function propertiesScreen(){const c=C(),hi=homeInfo(),own=hi.kind==="own";
  let h=card("Where you live",il("Home",homeName())+(c.home.addr?il("Address",c.home.addr)+il("Size",`${c.home.beds}bd/${c.home.baths}ba`):"")+(hi.kind==="rent"?il("Rent",money(hi.rent)+"/yr"):"")
-  +(own?il("Value",money(c.home.value))+il("Mortgage",money(c.home.mortgage))+il("Equity",money(homeEquity()),"var(--green)")+il("Upkeep",money(c.home.cond!=null?upkeepOf(c.home):Math.round(c.home.value*.01))+"/yr")+(c.home.cond!=null?statRow("Condition",c.home.cond):""):"")+il("City",c.city));
+  +(own?il("Value",money(c.home.value))+il("Mortgage",money(c.home.mortgage))+il("Equity",money(homeEquity()),"var(--green)")+il("Upkeep",money(upkeepOf(c.home))+"/yr")+(c.home.cond!=null?statRow("Condition",c.home.cond):""):"")+il("City",c.city));
  if(c.age<18)return{title:"Properties",html:h+card(null,`<div class="muted">You live with your family until you're 18.</div>`)};
  if(own)h=sec("Your home")+li({a:"go",x:"property|home",nav:true,icon:"home",art:homeArt(c.home.type),title:c.home.addr||homeName(),sub:`View your ${c.home.beds?c.home.beds+"br/"+c.home.baths+"ba ":""}${homeName().toLowerCase()}`});
  c.props.forEach(ensureTenant);
@@ -6610,7 +6615,7 @@ function propertyScreen(ref){const c=C(),p=propOf(ref);if(!p)return{title:"Prope
  return{title:(p.name||homeName()).replace(/\b\w/g,m=>m.toUpperCase()),html:h}}
 function propinfoScreen(ref){const p=propOf(ref);if(!p)return{title:"Property",html:""};
  return{title:"Details",html:card(p.addr||homeName(),il("Type",p.name||homeName())+(ref==="home"?il("City",C().city):"")+(p.beds?il("Size",`${p.beds}bd/${p.baths}ba`):"")+il("Value",money(p.value))+il("Mortgage",money(p.mortgage))+il("Equity",money(Math.round(p.value-p.mortgage)),"var(--green)")
-  +il("Upkeep",money(upkeepOf({value:p.value,cond:p.cond??60}))+"/yr")+(p.cond!=null?statRow("Condition",p.cond):"")+(p.tn?il("Tenant",nameOf(p.tn))+il("Rent",money(p.tn.rent)+"/mo"):p.tenant?il("Tenant",p.tenant):"")+(p.trend!=null?il("Value last year",(p.trend>=0?"+":"")+p.trend+"%",p.trend>=0?"var(--green)":"var(--coral)"):"")+(p.cond!=null&&p.cond<40?il("Warning","Neglect is lowering its value","var(--coral)"):"")+(p.cond!=null?il("Monthly expenses",money(propMonthly(p))):"")+(ref!=="home"&&!p.tn?il("Market rent",money(marketRent(p))+"/mo"):"")+il("Amenities",String((p.amen||[]).length)+" of "+propCap(p)))}}
+  +il("Upkeep",money(upkeepOf({value:p.value,cond:p.cond??60}))+"/yr")+(p.cond!=null?statRow("Condition",p.cond):"")+(p.tn?il("Tenant",nameOf(p.tn))+il("Rent",money(p.tn.rent)+"/mo"):p.tenant?il("Tenant",p.tenant):"")+(p.trend!=null?il("Value last year",(p.trend>=0?"+":"")+p.trend+"%",p.trend>=0?"var(--green)":"var(--coral)"):"")+(p.cond!=null&&p.cond<40?il("Warning","Neglect is lowering its value","var(--coral)"):"")+(p.cond!=null?il("Monthly expenses",money(propMonthly(p,ref!=="home"))):"")+(ref!=="home"&&!p.tn?il("Market rent",money(marketRent(p))+"/mo"):"")+il("Amenities",String((p.amen||[]).length)+" of "+propCap(p)))}}
 function amenitiesScreen(ref){const p=propOf(ref);if(!p)return{title:"Amenities",html:""};
  return{title:"Amenities",html:(p.amen||[]).map(id=>{const a=AMEN.find(x=>x.id===id),used=p.used&&p.used[id]===C().age;return li({a:"useamen",x:ref+"|"+id,icon:"star",title:a.name,sub:used?"Enjoyed this year":"Enjoy it",tag:used?null:energyTag(5),off:used})}).join("")||card(null,`<div class="muted">No amenities yet. Try Upgrade.</div>`)}}
 function giftpropScreen(ref){const p=propOf(ref);if(!p)return{title:"Gift",html:""};const L=alive().filter(q=>q.rel!=="pet"&&q.age>=18);

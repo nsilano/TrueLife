@@ -571,11 +571,11 @@ function workHarder(){{const L=yrLimit("harder",2);if(L)return L}if(!C().job)ret
  return act(15,()=>{C().job.perf=clamp(C().job.perf+ri(6,12));add("stress",5);return R(pick(["You stayed late and impressed your boss.","You took on an extra project at work.","You were the first one in every morning."]))})}
 // Promotions and raises get their own prompt: new title, old and new salary, and the percentage raise.
 const NOTICES=[];
-function portfolioReport(rev,exp){const c=C(),P=c.props,rented=P.filter(p=>p.tn),bills=exp.filter(x=>P.some(p=>x[0].endsWith(": "+p.name))).reduce((s,x)=>s+x[1],0);
+function portfolioReport(rev,exp){const c=C(),P=c.props,rented=P.filter(p=>p.tn),bills=exp.reduce((s,x)=>s+x[1],0);
  const cond=Math.round(P.reduce((s,p)=>s+(p.cond??70),0)/P.length),sat=rented.length?Math.round(rented.reduce((s,p)=>s+p.tn.sat,0)/rented.length):0;
  return{kicker:"Property",icon:"home",art:"real_estate_portfolio",title:"Real Estate Portfolio",tone:"",
   body:"The annual report for your real estate portfolio is now available!"+(rented.length?"\n\n"+(sat>=65?"Your tenants are generally pleased with their living conditions.":sat>=40?"Your tenants are mostly content, though some have complaints.":"Your tenants are unhappy with their living conditions."):"\n\nNone of your properties are rented out right now."),
-  rows:[["Properties Rented",rented.length+" of "+P.length],["Total Revenue",money(rev)],["Net Earnings",money(rev-bills)]],
+  rows:[["Properties Rented",rented.length+" of "+P.length],["Total Revenue",money(rev)],["Total Expenses",money(bills)],["Net Earnings",money(rev-bills)]],
   meters:[["Property Condition",cond]].concat(rented.length?[["Tenant Satisfaction",sat]]:[])}}
 function payModal(kind,j,oldTitle,oldSalary){const pct=Math.round((j.salary/oldSalary-1)*100);
  return kind==="raise"?{kicker:"Raise",art:"cash",title:"Raise approved!",tone:"yes",bars:[],body:`Your title: ${jobTitle(j)}\n\nSalary: ${money(oldSalary)} → ${money(j.salary)} a year\nRaise: +${pct}%`}

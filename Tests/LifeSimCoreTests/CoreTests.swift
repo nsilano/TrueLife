@@ -1103,6 +1103,31 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(f.first, "Zed", "a name the player typed is never replaced")
     }
 
+    func testRentalUpkeepAndLeaseExpiryCashFlow() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "Singapore")
+        g.c.age = 35; g.c.money = 90_000_000
+        XCTAssertEqual(g.upkeepOf(Home(type: "villa", value: 100_000, cond: 100)), 300)
+        XCTAssertEqual(g.upkeepOf(Home(type: "villa", value: 1_000_000, cond: 80)), 4_000)
+        XCTAssertEqual(g.upkeepOf(Home(type: "villa", value: 100_000, cond: 0)), 800)
+        var departed = 0
+        for seed in 1...100 {
+            g.s.rng = Mulberry(seed: UInt32(seed))
+            g.s.pending = nil
+            g.c.props = [Home(type: "villa", value: 16_800_000, name: "Villa", addr: "7 Old Rd", beds: 3, baths: 2, cond: 80)]
+            g.ensureTenantPublic(0)
+            guard var t = g.c.props[0].tn else { XCTFail("Tenant missing"); return }
+            t.term = 1; t.sat = 90; t.p.close = 90; t.cr = 800; t.crim = 0
+            t.pet = "none"; t.inc = t.rent * 30; t.depHeld = 0
+            g.c.props[0].tn = t
+            XCTAssertEqual(g.tickRental(0), t.rent * 12)
+            if g.c.props[0].tn == nil { departed += 1 }
+        }
+        XCTAssertGreaterThan(departed, 0)
+        g.c.props = [Home(type: "villa", value: 1_000_000, cond: 80, rented: false)]
+        XCTAssertEqual(g.tickRental(0), 0)
+    }
+
     func testPortfolioReportKidEventsAndLateRent() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil, country: "United States")
@@ -1112,7 +1137,7 @@ final class CoreTests: XCTestCase {
         g.notices = []; g.s.pending = nil; g.ageUp()
         let rep = g.notices.first { $0.title == "Real Estate Portfolio" }
         XCTAssertNotNil(rep, "every year a landlord gets the portfolio report")
-        XCTAssertEqual(rep?.rows.count, 3)
+        XCTAssertEqual(rep?.rows.count, 4)
         XCTAssertGreaterThanOrEqual(rep?.meters.count ?? 0, 1)
         g.c.props = [Home(type: "ranch", value: 300000, name: "Ranch", addr: "7 Old Rd", beds: 3, baths: 2, cond: 60)]
         g.c.props[0].rented = false

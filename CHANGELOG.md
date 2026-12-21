@@ -3,9 +3,10 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
+_Last updated: 2026-12-20 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Rental cash flow (web + Swift): upkeep reduced to 0.3–0.8% of property value annually; lease-end tenants pay for the year they occupied, new tenants do not back-pay, and late/early-exit rent is prorated. The portfolio report includes investment property taxes, upkeep, mortgages, manager fees and uncovered manager-handled repairs, with total expenses shown separately.
 - Property Manager (web + SwiftUI): Auto-Adjust Rent uses a switch with a wrapped description. The existing rent adjustment rules still apply.
 - Pilot employees (web + Swift): specific aircraft-model certification, paid training and salary upgrades, aircraft-dependent flight fees and $100k–$620k annual fully loaded compensation. Hiring quotes show captain pay, first officer pay for two-pilot crews, and annual employer costs. Existing pilots must qualify before flying.
 - Asset menu organization: Licenses is in Vehicles and Employees has its own section banner (web + SwiftUI).
@@ -55,7 +56,8 @@ _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - **Riot mini-game:** planned as a snake-style game where you gather 10 inmates and then the riot happens (injuries, deaths, extended sentence). For now it is a prompt (`riotPrompt`/`resolveRiot` in `web/src/actions.js`; `Core/PrisonLife.swift`). Build the game once portraits exist.
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
-### Build and test status (updated 2026-12-21)
+### Build and test status (updated 2026-12-20)
+- Rental balance, portfolio, actor mortgage, employees and car value web regressions passed; Swift regression added but toolchain unavailable.
 - Chromium Property Manager regression passed, including switch layout at 320, 375 and 430px, tap and keyboard behavior, and rent adjustment terms. Swift tooling is unavailable here.
 - Pilot payroll breakdown, certification and employee web regressions passed, including the Chromium hiring and training flow at 375×667. The Swift toolchain is unavailable in this environment.
 - Pilot certification engine, employee engine, asset menu, car value and unique icon regressions pass. Native and browser pilot regression added, Swift/Chromium unavailable.
@@ -116,6 +118,23 @@ _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Fixed (Rental profitability and annual accounting) – 2026-12-20, ChatGPT
+**What the owner asked for:** Lower routine property upkeep and make normal rental ownership profitable. Screenshot showed $449,550 gross and −$25,321 net despite two properties rented at year-end.
+
+**What changed for the player:**
+- Routine annual upkeep now ranges from 0.3% of current property value at perfect condition to 0.8% at zero condition (previously 0.8–2.3% for investment properties, 1% for older personal homes). Existing saves use the new calculation automatically.
+- Lease expiry no longer deletes past rent. Occupied leases collect 12 months, 10 with late rent; early departures collect six months, four if late. Vacant properties collect nothing, and a replacement tenant starts paying next year.
+- Annual portfolio report shows revenue, total expenses and net earnings, including management fees and net uncovered manager-paid repairs/care. Security deposits are not rent revenue; no double deduction of repair expenses. Personal-home and unrelated asset costs are excluded. Monthly investment property costs now include property tax.
+- Country tax rates, rent pricing, mortgage terms, exceptional damage and vacancies are unchanged. Losses remain possible in adverse or heavily financed years.
+
+**How it works:** tickRental returns earned rent before vacating; the annual money ledger records that rent and snapshots actual portfolio expense rows, with deposit-adjusted manager cash movements reconciled once. upkeepOf is shared by the yearly ledger and monthly estimate. No save schema changes.
+
+**Tests:** node web/test/rental_balance.js passed (100 seeds each for lease expiry, delinquency and early exits; two luxury rentals earned $1,668,000 gross and $1,162,520 net). Portfolio, actor mortgage, employees and car value regressions also passed. Swift parity and regression added; native compilation not available here.
+
+**Files touched:** web/src/engine.js, web/src/work.js, web/src/actions.js, web/src/screens2.js, web/test/rental_balance.js, web/dist/index.html, TrueLife/Core/{Game,Aging,Rental,Family}.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Follow-up:** Compile native and verify real existing rental saves after aging up; exact screenshot properties, mortgage balances and lease histories were unavailable.
 
 ### Fixed (Property Manager rent switch layout) – 2026-12-21, ChatGPT
 **What the owner asked for:** Fix the Auto-Adjust Rent button and the clipped text visible on mobile.

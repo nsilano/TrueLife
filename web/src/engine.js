@@ -83,8 +83,9 @@ const dropCar=()=>{const c=C(),i=(c.cars||[]).findIndex(k=>!k.stored);c.car=i>=0
 const allCars=()=>{const c=C();return[...(c.car?[c.car]:[]),...(c.cars||[])]};
 const propsEquity=()=>(C().props||[]).reduce((s,p)=>s+Math.round(p.value-p.mortgage),0);
 const garageValue=()=>(C().garage||[]).reduce((s,g)=>s+g.value,0);
-const upkeepOf=p=>Math.round(p.value*.008+(100-(p.cond??60))*p.value*.00015);
-const rentOf=p=>p.tn?p.tn.rent*12:(p.rented===false?0:Math.round(p.value*.055*Math.sqrt(Math.max(25,p.cond)/100)));
+const upkeepOf=p=>Math.round(p.value*(.003+(100-clamp(p.cond??60))*.00005));
+const propertyTax=p=>Math.round(p.value*CI().ptax);
+const rentOf=p=>p.tn?p.tn.rent*12:(p.rented===false?0:Math.round(p.value*.055*Math.sqrt(Math.max(25,p.cond??60)/100)));
 const netWorth=()=>{const c=C();return Math.round(c.money+c.invest+homeEquity()+propsEquity()+garageValue()+allCars().reduce((s,k)=>s+(k.stolen?fenceValue(k):k.value-(k.loan||0)),0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0))};
 const highestDegree=()=>C().ed.degrees.reduce((b,d)=>!b||d.level>=b.level?d:b,null);
 const degLabel=d=>["associate","bachelor","master"].includes(d.id)?`${d.name} in ${d.field}`:d.name;
@@ -501,19 +502,21 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];staffRenew(exp);staffSocial(
  for(const k of ["art","music","writing"])if(a>=14&&c.skills[k]>=70){const v=ri(0,tr(c.skills[k]*60));if(v>0)inc.push([HOBBIES[k].name+" on the side",v])}
  if(a>=6&&a<18&&parents().length&&!c.prison){const best=Math.max(...parents().map(p=>p.close));
   const al=Math.round(a*(c.wealth==="rich"?ri(40,160):c.wealth==="middle"?ri(8,35):ri(0,8)));if(best>=45&&al>0)inc.push(["Allowance from your parents",al])}
- let pRev=0;pmStart();for(const p of c.props){tickRental(p);const rent=Math.round(rentOf(p)*(p.tn&&p.tn.late?.5:1));if(rent){inc.push(["Rent: "+p.name,rent]);pRev+=rent}pmManage(p)}pmPay(pRev,exp);
+ let pRev=0;const rentalStart=exp.length;pmStart();for(const p of c.props){const cash=c.money,deposit=p.tn?.depHeld||0,rent=tickRental(p);if(rent){inc.push(["Rent: "+p.name,rent]);pRev+=rent}pmManage(p);
+  // Deposits are refundable cash, not revenue. Move manager-paid repairs/care into the annual ledger exactly once.
+  const costs=cash-c.money+(p.tn?.depHeld||0)-deposit;if(costs>0){c.money+=costs;exp.push(["Rental repairs & care: "+p.name,costs])}}pmPay(pRev,exp);const rentalBills=exp.slice(rentalStart),home=homeInfo();
  if(c.home.roomer&&home.kind==="own")inc.push(["Rent: spare room",roomRent(c.home)])
  const gross=inc.reduce((s,x)=>s+x[1],0),taxable=(c.job?c.job.salary:0)+(c.retired?c.pension:0);
  const tax=taxOn(taxable);if(tax)exp.push(["Income tax",tax]);
  const soc=payrollOn(c.job?c.job.salary:0);if(soc)exp.push(["Social contributions",soc]);
  if(a>=18&&CI().ins>0&&(c.job||c.retired)&&!c.prison&&homeInfo().kind!=="parents")exp.push(["Health insurance",CI().ins]);
- const home=homeInfo();
  if(home.kind==="rent")exp.push(["Rent",home.rent*(ppl("spouse").length||ppl("partner").some(p=>p.liveIn)?.5:1)]);
- if(home.kind==="own"){if(c.home.mortgage>0){const pay=Math.min(c.home.pay,Math.round(c.home.mortgage*1.06));exp.push(["Mortgage",pay]);c.home.mortgage=Math.max(0,Math.round(c.home.mortgage*1.06-pay))}exp.push(["Home upkeep",c.home.cond!=null?upkeepOf(c.home):Math.round(c.home.value*.01)])}
- const hmkt=(rnd()-.5)*.05;// the housing market: booms and busts that hit every property alike
+ if(home.kind==="own"){if(c.home.mortgage>0){const pay=Math.min(c.home.pay,Math.round(c.home.mortgage*1.06));exp.push(["Mortgage",pay]);c.home.mortgage=Math.max(0,Math.round(c.home.mortgage*1.06-pay))}exp.push(["Home upkeep",upkeepOf(c.home)])}
+ const propertyStart=exp.length;const hmkt=(rnd()-.5)*.05;// the housing market: booms and busts that hit every property alike
  for(const p of c.props){if(p.mortgage>0){const pay=Math.min(p.pay,Math.round(p.mortgage*1.06));exp.push(["Mortgage: "+p.name,pay]);p.mortgage=Math.max(0,Math.round(p.mortgage*1.06-pay))}
-  exp.push(["Upkeep: "+p.name,upkeepOf(p)]);exp.push(["Property tax: "+p.name,Math.round(p.value*CI().ptax)]);
+  exp.push(["Upkeep: "+p.name,upkeepOf(p)]);exp.push(["Property tax: "+p.name,propertyTax(p)]);
   p.cond=Math.max(5,p.cond-ri(1,5));appreciate(p,hmkt)}
+ rentalBills.push(...exp.slice(propertyStart));
  for(const g of c.garage){exp.push(["Upkeep: "+g.name,Math.round(g.value*g.up+g.fix)]);g.value=Math.round(g.value*(1-g.dep));g.cond=Math.max(5,g.cond-ri(2,6))}
  if(!c.prison&&home.kind==="none"&&a>=18)exp.push(["Food",px(1200)]);
  else if(!c.prison&&home.kind!=="parents"&&a>=18)exp.push(["Food",DIETS[c.habits.diet].food]);
@@ -540,7 +543,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];staffRenew(exp);staffSocial(
  const spent=exp.reduce((s,x)=>s+x[1],0);
  c.money=Math.round(c.money+gross-acting-spent); // Acting payouts were deposited when productions settled.
  // Only landlords get the yearly report: at least one property rented out (or rent collected this year).
- if((pRev>0||c.props.some(p=>p.tn))&&!c.prison)NOTICES.push(portfolioReport(pRev,exp));
+ if((pRev>0||c.props.some(p=>p.tn))&&!c.prison)NOTICES.push(portfolioReport(pRev,rentalBills));
  loanAfterYear();
  if(tuition&&c.money<0){const b=Math.min(-c.money,tuition);c.loan+=b;c.money+=b;write(`You took out a ${money(b)} student loan to cover tuition.`)}
  // Investments

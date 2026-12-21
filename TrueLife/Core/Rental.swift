@@ -30,7 +30,7 @@ extension Game {
     public func propMonthly(_ p: Home) -> Int {
         let up: Int = upkeepOf(Home(type: p.type, value: p.value, cond: p.cond ?? 60))
         let pay: Int = p.mortgage > 0 ? min(p.pay, jsRound(Double(p.mortgage) * 1.06)) : 0
-        return jsRound(Double(up + pay) / 12.0)
+        return jsRound(Double(up + pay + propertyTax(p)) / 12.0)
     }
     func maintCost(_ p: Home) -> Int { jsRound(Double(p.value) * 0.004) + 200 }
     public func listAppeal(_ L: ListingForm) -> Double {
@@ -197,9 +197,10 @@ extension Game {
         }
         write(t, diff(before, c))
     }
-    func tickRental(_ i: Int) {
+    func tickRental(_ i: Int) -> Int {
         ensureTenant(i)
-        guard i < c.props.count, var t = c.props[i].tn else { return }
+        guard i < c.props.count else { return 0 }
+        guard var t = c.props[i].tn else { return rentOf(c.props[i]) }
         let p = c.props[i]
         t.p.age += 1; t.yrs += 1; t.late = false; t.p.close = clamp(t.p.close + ri(-4, 3))
         t.sat = clamp(t.sat + jsRound((tenTarget(p, t) - Double(t.sat)) / 2) + ri(-5, 5))
@@ -209,12 +210,15 @@ extension Game {
         let wobble = (t.cr < 550 && ch(0.3)) || (t.inc > 0 && t.rent * 12 > jsRound(Double(t.inc) * 0.6) && ch(0.3))
         if t.crim > 0 && ch(0.08 * Double(t.crim)) { let d = ri(4, 12); if let cd = c.props[i].cond { c.props[i].cond = max(5, cd - d) }; write("\(t.p.first) \(t.p.last) was caught causing trouble at \(p.addr ?? "the property"). The place took a beating.") }
         if ((t.sat < 35 && ch(0.4)) || wobble) && !c.props[i].tn!.late { c.props[i].tn!.late = true; write("\(t.p.first) \(t.p.last) fell behind on the rent at \(p.addr ?? "the property").") }
-        if t.sat < 20 && ch(0.5) { vacate(i, "left"); return }
+        let late = c.props[i].tn!.late
+        let rent = t.rent * (late ? 10 : 12)
+        if t.sat < 20 && ch(0.5) { vacate(i, "left"); return t.rent * (late ? 4 : 6) }
         c.props[i].tn!.term -= 1
         if c.props[i].tn!.term <= 0 {
             if t.sat >= 45 && ch(0.75) { c.props[i].tn!.term = ri(1, 3); write("\(t.p.first) \(t.p.last) renewed the lease at \(p.addr ?? "the property").") }
             else { vacate(i, "left") }
         }
+        return rent
     }
 
     public func listingStop(_ ref: String) -> String? {
