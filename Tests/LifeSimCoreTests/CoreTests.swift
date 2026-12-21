@@ -697,6 +697,21 @@ final class CoreTests: XCTestCase {
         XCTAssertNil(g.employeeActions)
     }
 
+    func testCarpetBanksAreLargeAndVaried() throws {
+        let g = try makeGame()
+        let C = g.T("CARPET")
+        XCTAssertGreaterThanOrEqual(C["q"].array.count, 50)
+        XCTAssertGreaterThanOrEqual(C["qAward"].array.count, 30)
+        XCTAssertGreaterThanOrEqual(C["arrive"].array.count, 10)
+        XCTAssertGreaterThanOrEqual(C["speech"].array.count, 8)
+        XCTAssertEqual(Set(C["q"].strings).count, C["q"].array.count)
+        for l in C["arriveLabels"].array { XCTAssertEqual(l.array.count, 4) }
+        for l in C["arriveAwardLabels"].array { XCTAssertEqual(l.array.count, 3) }
+        XCTAssertFalse(g.carpetPick("arrive", ["t": "Big Movie"]).contains("{"))
+        XCTAssertTrue(g.carpetPick("arriveAward", ["nm": "Gala"]).contains("Gala"))
+        var seen = Set<String>(); for _ in 0..<300 { seen.insert(g.carpetPick("q")) }
+        XCTAssertGreaterThan(seen.count, 40)
+    }
     func testPrivateJetVacation() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil, country: "United States")

@@ -121,6 +121,29 @@ _Last updated: 2026-12-20 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 ## [Unreleased]
 
+### Changed (bigger red carpet, interview and awards text banks) – 2026-12-21, Claude
+**What the owner asked for:** More prompts for the red carpet, premiere interviews and award shows, because the same questions came up every time.
+
+**What changed for the player:**
+- Premiere interview questions: 4 → 56. Award-show interview questions (new): 32. The reporter intro varies too ("A host leans in with a microphone", etc.).
+- Premiere arrival prompt: 1 → 12 versions. Award arrival prompt: 1 → 8 versions. Acceptance speech intro: 1 → 8 versions.
+- Button labels vary: 5 sets for premiere arrival, 4 for awards arrival, 5 for interview answers. Same four outcomes behind them (humble / joke / hype / gossip; wave / fashion / cast / skip).
+- Result lines have 3 to 4 versions each (wave, fashion hit and miss, cast photo, skipped carpet, each interview answer).
+- Award shows now include a red carpet interview step after you arrive (before: arrive then straight to the results). Odds and fame effects are unchanged.
+
+**How it works (code):**
+- Web: `web/src/work.js` new `CARPET` table and `cfill()`; `premierePrompt`, `resolveCarpet` (awards now continue to `awardResolve` after the interview), `resolveAward` and `awardResolve` pick from it. Old `REPORTER_Q` removed. `web/tools/export_world.js` exports `CARPET`.
+- Swift: `ActingDepth.swift` `carpetPick`, `carpetLabels`; `premierePrompt`, `resolveCarpet`, `resolveAward`, `awardResolve` use `T("CARPET")`. `world.json` regenerated.
+- No save changes.
+
+**Web ↔ Swift parity:** Done in both (same table).
+
+**Tests:** New `web/test/carpet_banks.js` (sizes, no duplicates, placeholders, variety) passes. `acting_depth.js` 33/33 pass. Swift `testCarpetBanksAreLargeAndVaried` and the acting tests pass. `acting_depth_ui.js` fails in the speech-slider step both with and without this change (older).
+
+**Files touched:** web/src/work.js, web/tools/export_world.js, web/dist/index.html, web/test/carpet_banks.js, TrueLife/Core/ActingDepth.swift, TrueLife/Resources/Content/world.json, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Questions are generic, not tied to the film's genre or your co-stars yet. `acting_depth_ui.js` speech sliders need a look.
+
 ### Added (private jet as a vacation travel class) – 2026-12-21, Claude
 **What the owner asked for:** When going on vacation while owning a private jet and a private pilot, offer the jet in the Vacation Planning menu so the pilot flies you.
 

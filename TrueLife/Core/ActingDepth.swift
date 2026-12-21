@@ -48,52 +48,59 @@ extension Game {
         if tv && !(season == 1 || role == "Lead") { return }
         yrBump("premiere")
         var p = Pending(kind: "carpet", title: tv ? "Series Premiere" : "Film Premiere", cat: "Premiere",
-            text: "\(title) premieres tonight. Flashbulbs pop along the red carpet and fans scream your name. How do you arrive?",
-            choices: opts(["Wave and smile", "Bold fashion statement", "Pose with the cast", "Skip the carpet"]))
+            text: carpetPick("arrive", ["t": title]),
+            choices: opts(carpetLabels("arriveLabels")))
         p.tone = "yes"; p.step = 0; p.mode = "premiere"
         p.rows = [[tv ? "Series" : "Film", title], ["Your role", capFirst(cleanPart(part)) + " (" + role + ")"]]
         p.ctx = ["t": title]
         queueP(p)
     }
+    /// Text banks live in world.json (`CARPET`). {t} = title, {nm} = awards name.
+    func carpetPick(_ key: String, _ vars: [String: String] = [:]) -> String {
+        var t = pickS(T("CARPET")[key].strings)
+        for (k, v) in vars { t = t.replacingOccurrences(of: "{\(k)}", with: v) }
+        return t
+    }
+    func carpetLabels(_ key: String) -> [String] { pick(T("CARPET")[key].array)?.strings ?? [] }
     func resolveCarpet(_ p: Pending, _ i: Int) {
         let step = p.step ?? 0, mode = p.mode ?? "premiere", before = fame
         if step == 0 {
             var m = "", d = 3
-            if i == 3 { publicFameChange(-1, before: before); repAdd(-1); write("You skipped the carpet. Reporters noticed the empty spot."); return }
-            else if i == 0 { d = 2; buzz(3); repAdd(1); m = "You waved and smiled. The crowd loved it." }
+            if i == 3 { publicFameChange(-1, before: before); repAdd(-1); write(carpetPick("skip")); return }
+            else if i == 0 { d = 2; buzz(3); repAdd(1); m = carpetPick("wave") }
             else if i == 1 {
-                if ch(0.6) { d = 4; buzz(7); m = "Your outfit stole the night. Fashion blogs can't stop talking about it." }
-                else { d = -3; repAdd(-2); m = "The outfit was a miss. A few critics mocked it." }
+                if ch(0.6) { d = 4; buzz(7); m = carpetPick("fashionHit") }
+                else { d = -3; repAdd(-2); m = carpetPick("fashionMiss") }
             } else {
                 buzz(4)
                 let members = c.actor?.show?.cast ?? c.actor?.film?.cast ?? []
                 for mm in members { if let id = mm.id, let ix = c.people.firstIndex(where: { $0.id == id }) { c.people[ix].close = clamp(c.people[ix].close + 3) } }
-                m = "You posed with the cast and laughed with them. Everyone looked close."
+                m = carpetPick("cast")
             }
             publicFameChange(d, before: before); write(m)
-            if mode == "awards" { awardResolve(p, attend: true); return }
             var q = Pending(kind: "carpet", title: "Red Carpet Interview", cat: p.cat,
-                text: "A reporter holds out a microphone: \"\(pickS(["What drew you to this role?", "How did you prepare for the part?", "Fans say this is your best work. Do you agree?", "There are rumors about trouble on set. Anything to say?"]))\" What do you say?",
-                choices: opts(["Answer humbly", "Crack a joke", "Hype the project", "Stir up some gossip"]))
+                text: "\(pickS(["A reporter holds out a microphone", "A host leans in with a microphone", "A camera crew blocks your path", "An entertainment reporter catches your eye", "A radio host shouts your name"])): \"\(carpetPick(mode == "awards" ? "qAward" : "q"))\" What do you say?",
+                choices: opts(carpetLabels("ansLabels")))
             q.tone = "yes"; q.step = 1; q.mode = mode; q.ctx = p.ctx
             s.pending = q
             return
         }
         var line = "", b = 0, r = 0, d = 2, pop = false
-        if i == 0 { line = "You answered humbly and sincerely. People called you refreshing."; b = 1; r = 2 }
+        if i == 0 { line = carpetPick("ansHumble"); b = 1; r = 2 }
         else if i == 1 {
-            if ch(0.7) { line = "You cracked a joke and the whole line laughed."; b = 4; r = 1; d = 4 }
-            else { line = "Your joke fell flat and drew criticism."; r = -2; d = -3 }
+            if ch(0.7) { line = carpetPick("ansJokeOk"); b = 4; r = 1; d = 4 }
+            else { line = carpetPick("ansJokeBad"); r = -2; d = -3 }
         }
-        else if i == 2 { line = "You hyped the project. The studio was thrilled."; b = 3; r = 1; pop = true; d = 3 }
-        else { r = -4; if ch(0.5) { line = "Your gossip became a viral sensation."; b = 8; d = 5 }
-            else { line = "Your gossip caused a public backlash."; d = -8 } }
+        else if i == 2 { line = carpetPick("ansHype"); b = 3; r = 1; pop = true; d = 3 }
+        else { r = -4; if ch(0.5) { line = carpetPick("ansGossipOk"); b = 8; d = 5 }
+            else { line = carpetPick("ansGossipBad"); d = -8 } }
         buzz(b); repAdd(r)
         if pop, var a = c.actor {
             if var sh = a.show { sh.pop = clamp(sh.pop + 4); a.show = sh } else if var f = a.film { f.pop = clamp((f.pop ?? f.score) + 4); a.film = f }
             c.actor = a
         }
         publicFameChange(d, before: before); write(line)
+        if mode == "awards" { awardResolve(p, attend: true); return }
         setVerdict(d > 0 ? "A night to remember" : "Public backlash", d > 0 ? "yes" : "no", nil, kicker: "Premiere", art: "red_carpet")
     }
 
@@ -188,7 +195,7 @@ extension Game {
         setVerdict(wins > 0 ? "And the winner is..." : "Not this time", wins > 0 ? "yes" : "no", rows, kicker: "Awards", art: "award_trophy")
         if myWin && attend {
             verdict = nil; verdictRows = nil; verdictArt = nil; verdictKicker = nil
-            var q = Pending(kind: "award", title: "Acceptance Speech", cat: "Awards", text: "You won! The room rises and the orchestra waits. Set the tone of your speech.",
+            var q = Pending(kind: "award", title: "Acceptance Speech", cat: "Awards", text: carpetPick("speech"),
                 choices: opts(["Give the speech"]))
             q.tone = "yes"; q.step = 2; q.ctx = x; q.rows = rows
             s.pending = q
@@ -197,8 +204,8 @@ extension Game {
     func resolveAward(_ p: Pending, _ i: Int) {
         if (p.step ?? 0) == 0 {
             if i == 0 {
-                var q = Pending(kind: "carpet", title: "Awards Red Carpet", cat: "Awards", text: "The \(p.ctx?["nm"] ?? "awards") red carpet is packed with stars. How do you arrive?",
-                    choices: opts(["Wave and smile", "Bold fashion statement", "Pose with the cast"]))
+                var q = Pending(kind: "carpet", title: "Awards Red Carpet", cat: "Awards", text: carpetPick("arriveAward", ["nm": p.ctx?["nm"] ?? "awards"]),
+                    choices: opts(carpetLabels("arriveAwardLabels")))
                 q.tone = "yes"; q.step = 0; q.mode = "awards"; q.ctx = p.ctx
                 s.pending = q
             } else { awardResolve(p, attend: false) }
