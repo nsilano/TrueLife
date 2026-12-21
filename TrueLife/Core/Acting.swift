@@ -316,11 +316,13 @@ extension Game {
 
     func actingParentOdds() -> Int {
         let p = parents
-        guard !p.isEmpty, yrCount("actingParentNo") < 2 else { return 0 }
+        guard !p.isEmpty else { return 0 }
+        if (c.actor?.familyPaid ?? 0) > 0 { return 100 }
+        guard yrCount("actingParentNo") < 2 else { return 0 }
         let bond = p.reduce(0) { $0 + $1.close } / p.count
         let wealth = p.reduce(0) { $0 + ($1.wealth ?? 50) } / p.count
         let base = ["poor":35,"middle":65,"rich":90][c.wealth] ?? 65
-        let odds = base + (bond - 50) / 5 + (wealth - 50) / 10 - (p.count == 1 ? 4 : 0) - min(9,3 * ppl("sibling").count) - 3 * yrCount("actingParentPaid")
+        let odds = base + (bond - 50) / 5 + (wealth - 50) / 10 - (p.count == 1 ? 4 : 0) - min(9,3 * ppl("sibling").count)
         return min(98,max(20,odds))
     }
     public func actorAction(_ command: String) -> Result {
@@ -386,22 +388,23 @@ extension Game {
         if lesson {
             let cost = Pr.px(150), kid = c.age < 18
             if a.skill >= 100 || yrCount("actingClass") >= 3 { return NO(a.skill >= 100 ? "Your skill is at its peak." : "You've completed three sessions this year.") }
-            let par = parents, declined = yrCount("actingParentNo") >= 2, parentPay = kid && op == "train"
+            let par = parents, approved = (a.familyPaid ?? 0) > 0
+            let declined = !approved && yrCount("actingParentNo") >= 2, parentPay = kid && op == "train"
             if op == "lesson" {
-                let desc = !kid ? "Build your acting skill with a scene coach." : declined ? "Your parents have declined to fund more lessons this year." : par.isEmpty ? "No parent is available to help pay." : c.money < cost ? "Ask your parents to cover the lesson. They may say no." : "Pay yourself or ask your parents to cover the lesson."
+                let desc = !kid ? "Build your acting skill with a scene coach." : par.isEmpty ? "No parent is available to help pay." : approved ? "Your parents support your acting career and will pay for up to three lessons each year until you turn 18." : declined ? "Your parents have declined to fund more lessons this year." : c.money < cost ? "Ask your parents to support your acting training until you turn 18. They may say no." : "Pay yourself or ask your parents to support your acting training."
                 var rows = [("Session",Fmt.money(cost)),("Your money",Fmt.money(max(0,c.money))),("Remaining",String(3-yrCount("actingClass")))]
                 if kid { rows.append(("Family spending",Fmt.money(a.familyPaid ?? 0))) }
                 var buttons: [(String,String)] = []
                 if !kid { buttons.append(("Pay and train","train")) }
                 else if c.money >= cost { buttons.append(("Pay for it yourself","paylesson")) }
-                if kid && !par.isEmpty && !declined { buttons.append(("Ask your parents","train")) }
+                if kid && !par.isEmpty && !declined { buttons.append((approved ? "Attend lesson" : "Ask your parents","train")) }
                 buttons.append(("Back","cancel"))
                 return ask("Acting Classes",desc,rows,buttons,"Mind & Body",[("Acting skill",a.skill)])
             }
             if parentPay {
                 if par.isEmpty { return NO("You have no parent available to pay for lessons.") }
                 if declined { return NO("Your parents have declined twice this year. Try next year or pay yourself.") }
-                if !ch(Double(actingParentOdds()) / 100) {
+                if !approved && !ch(Double(actingParentOdds()) / 100) {
                     yrBump("actingParentNo")
                     return R((c.wealth == "poor" ? "Your parents said money is tight." : "Your parents decided not to pay for this class.") + (yrCount("actingParentNo") < 2 ? " You can ask again once this year." : " They will not fund more lessons this year."),title:"Parents said no",tone:"no")
                 }
@@ -411,7 +414,7 @@ extension Game {
                 c.money -= cost
             }
             yrBump("actingClass"); a.skill = clamp(a.skill + 6)
-            return R((parentPay ? "Your parents agreed to pay " : "You paid ") + "\(Fmt.money(cost)) for scene study. Acting skill is now \(a.skill)/100.", title: "Acting class")
+            return R((parentPay ? (approved ? "Your parents paid " : "Your parents agreed to support your acting training until you turn 18 and paid ") : "You paid ") + "\(Fmt.money(cost)) for scene study. Acting skill is now \(a.skill)/100.", title: "Acting class")
         }
         if op.hasPrefix("contact:") || op.hasPrefix("contactDo:") {
             let action = String(op.split(separator:":").last ?? "")

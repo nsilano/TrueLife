@@ -939,9 +939,9 @@ function finishFilm(){
 }
 // Household wealth is the family's actual financial tier; individual wealth is a secondary signal.
 function actingParentOdds(){
- const c=C(),p=parents();if(!p.length||yrCount("actingParentNo")>=2)return 0;
+ const c=C(),p=parents();if(!p.length)return 0;if((c.actor?.familyPaid||0)>0)return 100;if(yrCount("actingParentNo")>=2)return 0;
  const bond=Math.floor(p.reduce((n,x)=>n+x.close,0)/p.length),wealth=Math.floor(p.reduce((n,x)=>n+(x.wealth??50),0)/p.length);
- return Math.min(98,Math.max(20,({poor:35,middle:65,rich:90}[c.wealth]??65)+Math.trunc((bond-50)/5)+Math.trunc((wealth-50)/10)-(p.length===1?4:0)-Math.min(9,3*ppl("sibling").length)-3*yrCount("actingParentPaid")))
+ return Math.min(98,Math.max(20,({poor:35,middle:65,rich:90}[c.wealth]??65)+Math.trunc((bond-50)/5)+Math.trunc((wealth-50)/10)-(p.length===1?4:0)-Math.min(9,3*ppl("sibling").length)))
 }
 function actorAction(command){return act(0,()=>{
  const c=C();if(c.prison||(["lesson","train","paylesson"].includes(command)?c.age<8:c.age<14||(c.retired&&!command.startsWith("contact"))))return R("Acting is unavailable right now.",false);
@@ -1017,19 +1017,19 @@ function actorAction(command){return act(0,()=>{
  if(["lesson","train","paylesson"].includes(op)){
   const cost=px(150),kid=c.age<18;
   if(a.skill>=100||yrCount("actingClass")>=3)return done("Acting classes",a.skill>=100?"Your skill is at its peak.":"You've completed three sessions this year.","");
-  const par=parents(),declined=yrCount("actingParentNo")>=2,parentPay=kid&&op==="train";
+  const par=parents(),approved=(a.familyPaid||0)>0,declined=!approved&&yrCount("actingParentNo")>=2,parentPay=kid&&op==="train";
   if(op==="lesson"){
-   const desc=!kid?"Build your acting skill with a scene coach.":declined?"Your parents have declined to fund more lessons this year.":!par.length?"No parent is available to help pay.":c.money<cost?"Ask your parents to cover the lesson. They may say no.":"Pay yourself or ask your parents to cover the lesson.";
+   const desc=!kid?"Build your acting skill with a scene coach.":!par.length?"No parent is available to help pay.":approved?"Your parents support your acting career and will pay for up to three lessons each year until you turn 18.":declined?"Your parents have declined to fund more lessons this year.":c.money<cost?"Ask your parents to support your acting training until you turn 18. They may say no.":"Pay yourself or ask your parents to support your acting training.";
    return ask("Acting Classes",desc,[["Session",money(cost)],["Your money",money(Math.max(0,c.money))],["Remaining",3-yrCount("actingClass")],...(kid?[["Family spending",money(a.familyPaid||0)]]:[])],
-    [...(kid?(c.money>=cost?[["Pay for it yourself","paylesson"]]:[]):[["Pay and train","train"]]),...(kid&&par.length&&!declined?[["Ask your parents","train"]]:[]),["Back","cancel"]],"Mind & Body",[["Acting skill",a.skill]])}
+    [...(kid?(c.money>=cost?[["Pay for it yourself","paylesson"]]:[]):[["Pay and train","train"]]),...(kid&&par.length&&!declined?[[approved?"Attend lesson":"Ask your parents","train"]]:[]),["Back","cancel"]],"Mind & Body",[["Acting skill",a.skill]])}
   if(parentPay){
    if(!par.length)return done("No sponsor","You have no parent available to pay for lessons.","no");
    if(declined)return R("Your parents have declined twice this year. Try next year or pay yourself.",false);
-   if(!ch(actingParentOdds()/100)){yrBump("actingParentNo");return done("Parents said no",(c.wealth==="poor"?"Your parents said money is tight.":"Your parents decided not to pay for this class.")+(yrCount("actingParentNo")<2?" You can ask again once this year.":" They will not fund more lessons this year."),"no")}
+   if(!approved&&!ch(actingParentOdds()/100)){yrBump("actingParentNo");return done("Parents said no",(c.wealth==="poor"?"Your parents said money is tight.":"Your parents decided not to pay for this class.")+(yrCount("actingParentNo")<2?" You can ask again once this year.":" They will not fund more lessons this year."),"no")}
    yrBump("actingParentPaid");a.familyPaid=(a.familyPaid||0)+cost;
   }else{if(c.money<cost)return done("Too expensive","You need "+money(cost)+" to attend.","no");c.money-=cost}
   yrBump("actingClass");a.skill=clamp(a.skill+6);
-  return done("Acting class",(parentPay?"Your parents agreed to pay ":"You paid ")+money(cost)+" for scene study. Acting skill is now "+a.skill+"/100.")}
+  return done("Acting class",(parentPay?(approved?"Your parents paid ":"Your parents agreed to support your acting training until you turn 18 and paid "):"You paid ")+money(cost)+" for scene study. Acting skill is now "+a.skill+"/100.")}
 
  const s=a.show||a.film;
  if(s)ensureCast(s);

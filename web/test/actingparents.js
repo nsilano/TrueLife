@@ -18,7 +18,9 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
  await p.evaluate(()=>{const c=T.C();c.age++;c.wealth="rich";c.yr.uses={};T.parents().forEach(p=>p.close=90);T.renderMain()});
  await tap("casting","lesson");await p.evaluate(()=>T.S().rng=910);await tap("casting","train");await tap("okmodal");
  assert(await p.evaluate(()=>T.C().money===1000-T.px(150)&&T.C().actor.skill===12&&T.C().actor.familyPaid===T.px(150)&&T.C().yr.uses.actingParentPaid===1));
- assert(await p.evaluate(()=>{T.C().wealth="middle";let before=T.actingParentOdds();T.C().yr.uses.actingParentPaid++;return T.actingParentOdds()<before}));
- await p.evaluate(()=>{T.save()});await p.reload();assert(await p.evaluate(()=>T.C().actor.familyPaid===T.px(150)));
- assert.deepEqual(errors,[]);console.log("PASS parental affordability, refusal, annual cooldown, self-funding, approval, spending pressure, persistence");
+ await tap("casting","lesson");assert((await p.innerText("#mdl")).includes("Attend lesson"));await p.evaluate(()=>T.S().rng=4);await tap("casting","train");await tap("okmodal");
+ await p.evaluate(()=>{const c=T.C();c.age++;c.yr.uses={};c.wealth="poor";T.S().rng=4;T.renderMain()});await tap("casting","lesson");await tap("casting","train");await tap("okmodal");
+ assert(await p.evaluate(()=>T.actingParentOdds()===100&&T.C().actor.skill===24&&T.C().actor.familyPaid===3*T.px(150)));
+ await p.evaluate(()=>{T.save()});await p.reload();assert(await p.evaluate(()=>T.C().actor.familyPaid===3*T.px(150)));
+ assert.deepEqual(errors,[]);console.log("PASS parental affordability, refusal, annual cooldown, self-funding, permanent approval, persistence");
  }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

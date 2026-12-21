@@ -2068,9 +2068,20 @@ extension CoreTests {
         g.s.rng = Mulberry(seed:910)
         XCTAssertTrue(g.actorAction("train").ok); XCTAssertEqual(g.c.actor?.skill,12)
         XCTAssertEqual(g.c.actor?.familyPaid,Pr.px(150)); XCTAssertEqual(g.c.money,1000-Pr.px(150))
-        g.c.wealth = "middle"; let after = g.actingParentOdds(); g.yrBump("actingParentPaid"); XCTAssertLessThan(g.actingParentOdds(),after)
+        XCTAssertEqual(g.actingParentOdds(),100)
+        for _ in 0..<2 {
+            g.s.rng = Mulberry(seed:4)
+            XCTAssertEqual(g.actorAction("train").title,"Acting class")
+        }
+        XCTAssertEqual(g.c.actor?.skill,24)
+        XCTAssertFalse(g.actorAction("train").ok)
+        g.c.age += 1; g.c.yr = YearFlags(); g.c.wealth = "poor"
         g.s = try JSONDecoder().decode(State.self,from:JSONEncoder().encode(g.s))
-        XCTAssertEqual(g.c.actor?.familyPaid,Pr.px(150))
+        g.s.rng = Mulberry(seed:4)
+        XCTAssertEqual(g.actingParentOdds(),100)
+        XCTAssertEqual(g.actorAction("train").title,"Acting class")
+        XCTAssertEqual(g.c.actor?.familyPaid,4*Pr.px(150))
+        XCTAssertEqual(g.c.actor?.skill,30)
     }
 }
 
