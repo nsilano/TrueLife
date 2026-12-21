@@ -74,6 +74,7 @@ public struct Education: Codable, Equatable {
     public var staff: [Person]? = nil
     public var pkey: String? = nil
     public var clubs: [String]? = nil
+    public var clubYears: [String: Int]? = nil
     public var clique: String? = nil
     public var priv: Bool? = nil
 }

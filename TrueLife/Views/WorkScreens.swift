@@ -490,7 +490,7 @@ struct SchoolClubsScreen: View {
             Note("You can be in up to 2 at a time. Teams hold tryouts once a year.")
             ForEach(Array(g.T("SCHOOLX")["clubs"].array.sorted { $0[1].string < $1[1].string }.enumerated()), id: \.offset) { (_, x) in
                 let id = x[0].string, name = x[1].string
-                Row(icon: x[3].string, title: name, sub: mine.contains(id) ? "Joined" : x[2].string == "t" ? "Try out for the \(name.lowercased())" : "Join the \(name.lowercased())") { store.run { store.game.schoolAsk("club|" + id) } }
+                Row(icon: x[3].string, title: name, sub: (mine.contains(id) ? "Joined" : x[2].string == "t" ? "Try out" : "Join") + " · " + (g.clubSkillText(id).isEmpty ? g.clubBenefit(id)[2].string : g.clubSkillText(id))) { store.run { store.game.schoolAsk("club|" + id) } }
             }
         }
     }

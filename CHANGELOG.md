@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- School clubs and teams (web + Swift): 41 activities, age-up skill gains and saved participation years. Drama grants +6 acting skill/year and up to +7 casting fit; relevant ordinary jobs gain +2 percentage points per completed club year (cap +12), never bypassing qualifications. Membership and two-club cap remain unchanged; earned benefits persist after leaving school. Engine tests passed; Swift/browser verification pending.
 - Acting classes (web + Swift): initial parental approval bases 35% poor, 65% middle, 90% rich, subject to household modifiers. Once a parent has funded a lesson, parental support persists until age 18 while a parent is available; no further approval rolls, three total sessions per year. Before approval, two refusals lock parental funding for that year. Web engine tested; Swift and Playwright not available here.
 - Rental profitability (web + Swift): annual upkeep now 0.08–0.20% of current value, market rent yield 10% before condition adjustment (old 6.5%), maintenance and damage costs lowered, manager retainer capped at 0.1% per property. Old leases receive a one-time rate and tenant-income correction at age-up; existing deposits unchanged. Managed vacancies filled during the year collect 10 months of rent, and managers screen up to eight applicants. Six-year seeded simulations show net profit grows for larger cash and financed portfolios; exceptional losses still possible.
 - Employee Actions (web + Swift): automatic property manager searches, maintenance, inspections, move-outs, rent decisions, finance investments, social media posts, vehicle service and unpaid staff departures appear in one yearly timeline entry immediately after the income/expenses summary. Outside age-up, delegated actions are logged immediately.
@@ -121,6 +122,21 @@ _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (school club skill and career progression) – 2026-12-21, ChatGPT
+**What the owner asked for:** Middle/high school extracurriculars should passively develop skills and improve access to applicable careers, especially drama and acting.
+
+**What changed for the player:** All 30 existing clubs/teams (including the reference list) remain; 11 new career-related activities cover coding, art, journalism, business, science, first aid, aviation, automotive, student leadership, community service and dance. Join/tryout and quit prompts show yearly skills, relevant careers and completed years. Each completed school year grants skill growth (drama +6 acting, band/choir +6 music, robotics/coding +6 coding, sports +5 sports, wrestling additionally +3 fighting, etc.), alongside existing stat effects. No automatic professional credits, fame, licenses or degrees. Drama adds one point of casting fit per completed year, capped at seven. Matching jobs gain two percentage points of hiring probability per year, capped at twelve, after hard requirements are met. Previously earned years and skills stay with the character; no retroactive awards for older saves. The existing two-activity limit, team tryouts, and middle-to-high carryover remain.
+
+**How it works (code):** SCHOOLX.benefits contains skill increments, job/sector selectors and descriptions; shared exported world data drives both versions. Education.clubYears is optional for save compatibility. schoolYear applies training before school transitions, including graduation year. Existing casting fit and job hiring probability consume these bonuses. Future placeholder special careers are not unlocked or implemented by this change.
+
+**Web ↔ Swift parity:** Implemented; Swift compilation unavailable.
+
+**Tests:** node web/test/school_club_skills.js, actor_engine.js and acting_parent_balance.js passed. Native regression added and existing school test row counts updated; Playwright and Swift unavailable here.
+
+**Files touched:** web/src/work.js, activities.js, screens2.js, web/test/school_life.js, school_club_skills.js, web/dist/index.html, TrueLife/Core/SchoolLife.swift, Models.swift, Careers.swift, Acting.swift, TrueLife/Views/WorkScreens.swift, TrueLife/Resources/Content/world.json, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Verify menu and prompts on phone and compile Swift. Tune long-term progression after playtesting.
 
 ### Changed (permanent parental acting support) – 2026-12-21, ChatGPT
 **What the owner asked for:** Once parents agree to fund lessons, they support the child's acting career throughout childhood without any further refusals. Keep the limit of three lessons per year.

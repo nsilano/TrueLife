@@ -7,6 +7,34 @@ extension Game {
     func schoolClub(_ id: String) -> JSON? { T("SCHOOLX")["clubs"].array.first { $0[0].string == id } }
     func schoolClique(_ id: String) -> JSON? { T("SCHOOLX")["cliques"].array.first { $0[0].string == id } }
     public var joinedClubs: [JSON] { (c.ed.clubs ?? []).compactMap { schoolClub($0) } }
+    func clubBenefit(_ id: String) -> JSON { T("SCHOOLX")["benefits"][id] }
+    func clubSkillLabel(_ k: String) -> String { k == "acting" ? "Acting" : k == "fighting" ? "Fighting" : T("HOBBIES")[k]["name"].string }
+    func clubSkillText(_ id: String) -> String {
+        clubBenefit(id)[0].pairs.sorted { $0.0 < $1.0 }.map { "\(clubSkillLabel($0.0)) +\($0.1.int)/year" }.joined(separator: " · ")
+    }
+    func clubCareerBonus(_ j: JobDef) -> Int {
+        let years = (c.ed.clubYears ?? [:]).reduce(0) { n, pair in
+            let tags = clubBenefit(pair.key)[1].strings
+            return n + ((tags.contains(j.id) || tags.contains("@" + j.sector)) ? pair.value : 0)
+        }
+        return min(12, years * 2)
+    }
+    func clubTrain(_ id: String) -> [String] {
+        var years = c.ed.clubYears ?? [:]; years[id, default: 0] += 1; c.ed.clubYears = years
+        var gains: [String] = []
+        for (k, v) in clubBenefit(id)[0].pairs.sorted(by: { $0.0 < $1.0 }) {
+            let before: Int, after: Int
+            if k == "acting" {
+                var a = c.actor ?? ActorCareer(); before = a.skill; a.skill = clamp(before + v.int); after = a.skill; c.actor = a
+            } else if k == "fighting" {
+                before = c.fight.skill; c.fight.skill = clamp(before + v.int); after = c.fight.skill
+            } else {
+                before = c.skills[k] ?? 0; after = clamp(before + v.int); c.skills[k] = after
+            }
+            if after > before { gains.append("\(clubSkillLabel(k)) +\(after - before)") }
+        }
+        return gains
+    }
     func bumpMates(_ f: () -> Int) { guard c.ed.mates != nil else { return }; for i in c.ed.mates!.indices { c.ed.mates![i].close = clamp(c.ed.mates![i].close + f()) } }
     func schoolFx(_ fx: JSON) {
         for (k, v) in fx.pairs {
@@ -60,9 +88,11 @@ extension Game {
         if k == "club" {
             guard let x = schoolClub(id) else { return NO("Pick an activity.") }
             let name = x[1].string, lower = name.lowercased(), t = x[2].string == "t", mine = (c.ed.clubs ?? []).contains(id)
-            if mine { return schoolPrompt(x[3].string, name, "You're in the \(lower). Do you want to quit?", [("Type", t ? "Team" : "Club")], [("Quit", "quit|" + id)]) }
+            let skill = clubSkillText(id)
+            let benefits = [("Yearly skills", skill.isEmpty ? "General stats" : skill), ("Career paths", clubBenefit(id)[2].string), ("Years completed", String(c.ed.clubYears?[id] ?? 0))]
+            if mine { return schoolPrompt(x[3].string, name, "You're in the \(lower). Do you want to quit?", [("Type", t ? "Team" : "Club")] + benefits, [("Quit", "quit|" + id)]) }
             return schoolPrompt(x[3].string, name, t ? "Try out for the \(lower). Better fitness and health make the cut more likely. You can try out once a year." : "Join the \(lower). You can be in up to 2 activities at a time.",
-                                [("Type", t ? "Team (tryouts)" : "Club"), ("Your activities", "\(joinedClubs.count) of 2")], [(t ? "Try out" : "Join", "join|" + id)])
+                                [("Type", t ? "Team (tryouts)" : "Club"), ("Your activities", "\(joinedClubs.count) of 2")] + benefits, [(t ? "Try out" : "Join", "join|" + id)])
         }
         if k == "clique" {
             guard let x = schoolClique(id) else { return NO("Pick a clique.") }
@@ -184,7 +214,7 @@ extension Game {
         var bits: [String] = []
         if c.ed.priv == true { c.ed.grades = clamp(c.ed.grades + 3); bits.append("private school") }
         for x in joinedClubs {
-            schoolFx(x[4]); bits.append("the " + x[1].string.lowercased()); schoolPeople(); bumpMates { ri(0, 3) }
+            schoolFx(x[4]); let gains = clubTrain(x[0].string); bits.append("the " + x[1].string.lowercased() + (gains.isEmpty ? "" : " (" + gains.joined(separator: ", ") + ")")); schoolPeople(); bumpMates { ri(0, 3) }
             if x[5].int == 1 && ch(0.04) && !hasCond("broken_leg") { c.conds.append("broken_leg"); write("You broke your leg playing for the \(x[1].string.lowercased()).") }
         }
         if let q = c.ed.clique.flatMap({ schoolClique($0) }) {

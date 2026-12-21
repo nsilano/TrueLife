@@ -150,7 +150,7 @@ extension Game {
         let base3: Int = f / 5 + social / 8 + (a.professional ?? 0) / 8
         let tc: String? = typecast(a)
         let tcAdj: Int = tc == nil ? 0 : (r.genre == tc ? 12 : -10)
-        let fit = clamp(tcAdj + base1 + base2 + base3 - 8 * (r.tier - 1))
+        let fit = clamp(tcAdj + base1 + base2 + base3 + min(7, c.ed.clubYears?["drama"] ?? 0) - 8 * (r.tier - 1))
         let callback = bonus > 0 ? min(98, 38 + 2 * bonus + fit * 45 / 100 + f / 5) : min(90, 1 + fit / 12 + f * 55 / 100 + min(18, 3 * spoken))
         let book = reason.isEmpty ? min(97, max(2, fit + f / 10 - r.score / 5 - 8)) : 0
         return (fit, reason, callback, book)

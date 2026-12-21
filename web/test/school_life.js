@@ -13,7 +13,7 @@ ok("elementary has the nurse and Change Schools",await p.locator('[data-a="schoo
 ok("elementary has no Activities, Cliques, Dance or Party",await p.locator('[data-x="schoolclubs"],[data-x="cliques"],[data-x="dance"],[data-x="party"]').count()===0);
 await reset("high");
 // activities
-await tap('[data-x="schoolclubs"]');ok("activities list shows 30 rows",await p.locator('[data-a="schoolask"][data-x^="club|"]').count()===30);
+await tap('[data-x="schoolclubs"]');ok("activities list shows 41 rows",await p.locator('[data-a="schoolask"][data-x^="club|"]').count()===41);
 await tap('[data-a="schoolask"][data-x="club|chess"]');ok("join prompt opens first",await p.locator('#mdl [data-a="schoolact"][data-x="join|chess"]').count()===1);
 await tap('#mdl [data-a="schoolact"][data-x="join|chess"]');await dismiss();
 ok("chess club joined",await p.evaluate(()=>T.C().ed.clubs.includes("chess")));

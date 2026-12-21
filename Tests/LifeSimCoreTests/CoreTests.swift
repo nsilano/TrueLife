@@ -724,7 +724,7 @@ final class CoreTests: XCTestCase {
         let g = try makeGame()
         g.newLife(nil, nil, nil, country: "United States")
         g.c.age = 15; g.c.ed.stage = "high"; g.c.fit = 95; g.c.st.charm = 95; g.c.st.energy = 100;
-        XCTAssertEqual(g.T("SCHOOLX")["clubs"].array.count, 30); XCTAssertEqual(g.T("SCHOOLX")["cliques"].array.count, 8)
+        XCTAssertEqual(g.T("SCHOOLX")["clubs"].array.count, 41); XCTAssertEqual(g.T("SCHOOLX")["cliques"].array.count, 8)
         XCTAssertNotNil(g.schoolAsk("club|chess").ask)
         XCTAssertTrue(g.schoolAct("join|chess").ok)
         XCTAssertEqual(g.c.ed.clubs ?? [], ["chess"])
@@ -742,6 +742,26 @@ final class CoreTests: XCTestCase {
         XCTAssertNil(g.schoolAsk("party").ask); XCTAssertNotNil(g.schoolAsk("nurse").ask)
         g.c.ed.stage = "finished"; g.schoolYear()
         XCTAssertTrue((g.c.ed.clubs ?? []).isEmpty); XCTAssertNil(g.c.ed.clique)
+    }
+    func testSchoolClubCareerSkills() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States")
+        g.c.age = 11; g.c.ed.stage = "middle"
+        XCTAssertTrue(g.schoolAct("join|drama").ok)
+        XCTAssertTrue(g.schoolAct("join|coding").ok)
+        XCTAssertFalse(g.schoolAct("join|band").ok)
+        for age in 12...18 { g.c.age = age; g.ySchool() }
+        XCTAssertEqual(g.c.actor?.skill, 42)
+        XCTAssertEqual(g.c.actor?.credits.count, 0)
+        XCTAssertEqual(g.c.skills["coding"], 42)
+        XCTAssertEqual(g.c.ed.clubYears?["drama"], 7)
+        XCTAssertEqual(g.c.ed.stage, "finished")
+        let dev = try XCTUnwrap(g.jobs.first { $0.id == "software_dev" })
+        XCTAssertEqual(g.clubCareerBonus(dev), 12)
+        XCTAssertFalse(g.jobQualified(dev))
+        g.c.age = 19; g.schoolYear()
+        XCTAssertEqual(g.c.actor?.skill, 42)
+        XCTAssertTrue((g.c.ed.clubs ?? []).isEmpty)
     }
     func testVacationDestinationBank() throws {
         let g = try makeGame()

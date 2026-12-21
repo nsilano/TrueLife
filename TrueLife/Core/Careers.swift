@@ -128,6 +128,7 @@ extension Game {
             if c.st.smarts < j.minSmarts || c.st.charm < j.minCharm { p *= 0.3 }
             if c.record > 0 { p -= 0.08 * Double(min(3, c.record)) }
             if homeKind == "none" { p -= 0.15 }; if c.addict.alcohol > 60 { p -= 0.1 }; if (c.yr.rec ?? []).contains(j.id) { p += 0.2 }
+            p += Double(clubCareerBonus(j)) / 100
             p = min(0.95, max(0.03, p))
             if !ch(p) { return reject(rejectLine(j, nil, emp), nil) }
             let old = c.job; if let o = old { recordJob(o) }
