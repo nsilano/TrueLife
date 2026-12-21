@@ -95,21 +95,55 @@ struct PropertiesScreen: View {
             let all = Array(store.c.props.enumerated())
             let vacant = all.filter { $0.element.tn == nil }, rented = all.filter { $0.element.tn != nil }
             if !vacant.isEmpty { SectionTitle("Owned") }
-            ForEach(vacant, id: \.offset) { (i, p) in
-                NavigationLink(value: Route.property("\(i)")) {
-                    Row(icon: "home", art: Art.home(p.type), title: p.addr ?? "Property", title2: "(\(p.name ?? "Property"))", sub: "Condition", bar: p.cond ?? 60, nav: true)
-                }.buttonStyle(.plain)
-            }
+            if vacant.count >= 3 { propGroupRow("owned", vacant) } else { ForEach(vacant, id: \.offset) { (i, p) in ownedRow(i, p) } }
             if !rented.isEmpty { SectionTitle("Rented out") }
-            ForEach(rented, id: \.offset) { (i, p) in
+            if rented.count >= 3 { propGroupRow("rented", rented) } else { ForEach(rented, id: \.offset) { (i, p) in rentedRow(i, p) } }
+        }
+    }
+}
+
+
+extension PropertiesScreen {
+    @ViewBuilder func ownedRow(_ i: Int, _ p: Home) -> some View {
+        NavigationLink(value: Route.property("\(i)")) {
+            Row(icon: "home", art: Art.home(p.type), title: p.addr ?? "Property", title2: "(\(p.name ?? "Property"))", sub: "Condition", bar: p.cond ?? 60, nav: true)
+        }.buttonStyle(.plain)
+    }
+    @ViewBuilder func rentedRow(_ i: Int, _ p: Home) -> some View {
+        NavigationLink(value: Route.property("\(i)")) {
+            Row(icon: "home", art: Art.home(p.type), title: p.addr ?? "Property", title2: "(\(p.name ?? "Property"))", sub: "Satisfaction · \(Fmt.money(p.tn?.rent ?? 0))/mo", bar: p.tn?.sat ?? 0, nav: true)
+        }.buttonStyle(.plain)
+    }
+    /// Three or more properties in a group collapse into one row that opens a list.
+    @ViewBuilder func propGroupRow(_ kind: String, _ L: [(offset: Int, element: Home)]) -> some View {
+        let rented = kind == "rented"
+        let tot = L.reduce(0) { $0 + ($1.element.tn?.rent ?? 0) }
+        let avg = L.isEmpty ? 0 : L.reduce(0) { $0 + (rented ? ($1.element.tn?.sat ?? 0) : ($1.element.cond ?? 60)) } / L.count
+        NavigationLink(value: Route.propList(kind)) {
+            Row(icon: "home", art: "house_garage", title: rented ? "Rented Properties" : "Owned Properties", title2: "(\(L.count))", sub: rented ? "\(Fmt.money(tot))/mo total rent · average satisfaction" : "Average condition", bar: avg, nav: true)
+        }.buttonStyle(.plain)
+    }
+}
+
+struct PropListScreen: View {
+    @Environment(GameStore.self) private var store
+    let kind: String
+    var body: some View {
+        let _ = store.rev
+        let g = store.game, rented = kind == "rented"
+        Page(title: rented ? "Rented Properties" : "Owned Properties") {
+            let _ = store.c.props.indices.forEach { g.ensureTenantPublic($0) }
+            let L = Array(store.c.props.enumerated()).filter { rented ? $0.element.tn != nil : $0.element.tn == nil }
+            if L.isEmpty { Note("Nothing here.") }
+            ForEach(L, id: \.offset) { (i, p) in
                 NavigationLink(value: Route.property("\(i)")) {
-                    Row(icon: "home", art: Art.home(p.type), title: p.addr ?? "Property", title2: "(\(p.name ?? "Property"))", sub: "Satisfaction · \(Fmt.money(p.tn?.rent ?? 0))/mo", bar: p.tn?.sat ?? 0, nav: true)
+                    if rented { Row(icon: "home", art: Art.home(p.type), title: p.addr ?? "Property", title2: "(\(p.name ?? "Property"))", sub: "Satisfaction · \(Fmt.money(p.tn?.rent ?? 0))/mo", bar: p.tn?.sat ?? 0, nav: true) }
+                    else { Row(icon: "home", art: Art.home(p.type), title: p.addr ?? "Property", title2: "(\(p.name ?? "Property"))", sub: "Condition", bar: p.cond ?? 60, nav: true) }
                 }.buttonStyle(.plain)
             }
         }
     }
 }
-
 
 struct PropMgrScreen: View {
     @Environment(GameStore.self) private var store

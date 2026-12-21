@@ -121,6 +121,22 @@ _Last updated: 2026-12-20 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 ## [Unreleased]
 
+### Changed (three or more properties collapse into a list row) – 2026-12-21, Claude
+**What the owner asked for:** After owning 3 or more rented-out properties, show one "Rented Properties" menu instead of listing every property; tapping it lists them.
+
+**What changed for the player:**
+- Properties tab: with 3 or more rented-out properties, the "Rented out" section is a single row **Rented Properties (N)** showing total monthly rent and average satisfaction (with a bar). Tap it for the full list; each property opens as before. Same rule for 3 or more unrented properties: one **Owned Properties (N)** row showing average condition. With 1 or 2 in a group they are still listed individually.
+
+**How it works (code):** Web `screens2.js` `propGroupRow`, `propRowOwned`, `propRowRented`, new `proplistScreen` (registered as `proplist`, arg `rented` or `owned`). Swift `AssetsScreens.swift` `propGroupRow`, `PropListScreen`, `Route.propList` in `RootView.swift`, case in `Screens.swift`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** new `web/test/properties_group.js` (2 rented stay listed, 4 collapse, tap opens list of 4, property opens, 3 vacant collapse): pass. Swift views parse-checked only (not compiled).
+
+**Files touched:** web/src/screens2.js, web/dist/index.html, web/test/properties_group.js, TrueLife/Views/AssetsScreens.swift, TrueLife/Views/RootView.swift, TrueLife/Views/Screens.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Threshold is fixed at 3.
+
 ### Changed (employee actions are summarized, details collapsed) – 2026-12-21, Claude
 **What the owner asked for:** The yearly Employee Actions list was already huge with 4 properties and would explode with 50 to 100. Summarize it and offer a drop-down for the details.
 

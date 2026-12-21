@@ -6415,6 +6415,13 @@ function propmgrScreen(){const c=C(),m=c.pm;
  return{title:"Property Manager",html:card(null,il("Manager",m.name)+il("Level",m.tag)+il("Cut of the rent",m.pct+"%")+il("Fee per property","Up to "+money(pmRetainer(m))+"/yr (0.1% value cap)")+il("Properties",String(c.props.length))+il("Estimated yearly cost",money(pmFee(rev,m)),"var(--coral)"))
   +card("Last year",il("Tenants found",String(r.found||0))+il("Move-outs handled",String(r.out||0))+il("Inspections",String(r.insp||0))+il("Repairs",String(r.repairs||0))+il("Rents raised",String(r.raised||0))+il("Raises held back",String(r.held||0))+il("Tenant care visits",String(r.care||0))+il("Fees paid",money(r.fee||0)))
   +pmTermRows()+li({a:"pmask",x:"pmfire|0",icon:"x",title:"Let "+m.name+" Go",sub:"Run the rentals yourself again"})}}
+const propRowOwned=([p,i])=>li({a:"go",x:"property|"+i,nav:true,icon:"home",art:homeArt(p.type),title:p.addr,t2:`(${p.name})`,sub:"Condition",bar:p.cond??60});
+const propRowRented=([p,i])=>li({a:"go",x:"property|"+i,nav:true,icon:"home",art:homeArt(p.type),title:p.addr,t2:`(${p.name})`,sub:`Satisfaction · ${money(p.tn.rent)}/mo`,bar:p.tn.sat});
+// Three or more properties in a group collapse into one row that opens a list.
+function propGroupRow(kind,L){const rented=kind==="rented",tot=L.reduce((s,[p])=>s+(rented?p.tn.rent:0),0),avg=Math.round(L.reduce((s,[p])=>s+(rented?p.tn.sat:(p.cond??60)),0)/L.length);
+ return li({a:"go",x:"proplist|"+kind,nav:true,icon:"home",art:"house_garage",title:rented?"Rented Properties":"Owned Properties",t2:`(${L.length})`,sub:rented?`${money(tot)}/mo total rent · average satisfaction`:"Average condition",bar:avg})}
+function proplistScreen(kind){const c=C();c.props.forEach(ensureTenant);const rented=kind==="rented",L=c.props.map((p,i)=>[p,i]).filter(([p])=>rented?p.tn:!p.tn);
+ return{title:rented?"Rented Properties":"Owned Properties",html:L.length?L.map(rented?propRowRented:propRowOwned).join(""):card(null,`<div class="muted">Nothing here.</div>`)}}
 function propertiesScreen(){const c=C(),hi=homeInfo(),own=hi.kind==="own";
  let h=card("Where you live",il("Home",homeName())+(c.home.addr?il("Address",c.home.addr)+il("Size",`${c.home.beds}bd/${c.home.baths}ba`):"")+(hi.kind==="rent"?il("Rent",money(hi.rent)+"/yr"):"")
   +(own?il("Value",money(c.home.value))+il("Mortgage",money(c.home.mortgage))+il("Equity",money(homeEquity()),"var(--green)")+il("Upkeep",money(upkeepOf(c.home))+"/yr")+(c.home.cond!=null?statRow("Condition",c.home.cond):""):"")+il("City",c.city));
@@ -6422,8 +6429,8 @@ function propertiesScreen(){const c=C(),hi=homeInfo(),own=hi.kind==="own";
  if(own)h=sec("Your home")+li({a:"go",x:"property|home",nav:true,icon:"home",art:homeArt(c.home.type),title:c.home.addr||homeName(),sub:`View your ${c.home.beds?c.home.beds+"br/"+c.home.baths+"ba ":""}${homeName().toLowerCase()}`});
  c.props.forEach(ensureTenant);
  const vac=c.props.map((p,i)=>[p,i]).filter(([p])=>!p.tn),let_=c.props.map((p,i)=>[p,i]).filter(([p])=>p.tn);
- if(vac.length)h+=sec("Owned")+vac.map(([p,i])=>li({a:"go",x:"property|"+i,nav:true,icon:"home",art:homeArt(p.type),title:p.addr,t2:`(${p.name})`,sub:"Condition",bar:p.cond??60})).join("");
- if(let_.length)h+=sec("Rented out")+let_.map(([p,i])=>li({a:"go",x:"property|"+i,nav:true,icon:"home",art:homeArt(p.type),title:p.addr,t2:`(${p.name})`,sub:`Satisfaction · ${money(p.tn.rent)}/mo`,bar:p.tn.sat})).join("");
+ if(vac.length)h+=sec("Owned")+(vac.length>=3?propGroupRow("owned",vac):vac.map(propRowOwned).join(""));
+ if(let_.length)h+=sec("Rented out")+(let_.length>=3?propGroupRow("rented",let_):let_.map(propRowRented).join(""));
  h+=sec("Buy")+li({a:"go",x:"store|re_std",nav:true,icon:"home",art:STORE_ART.re_std,title:"Harborview Realty",sub:"Browse homes for sale"})+li({a:"go",x:"store|re_lux",nav:true,icon:"home",art:STORE_ART.re_lux,title:"Summit & Crown Estates",sub:"Browse luxury properties"});
  h+=sec("Rent")+Object.entries(HOMES).filter(([,H])=>H.kind==="rent").map(([k,H])=>li({a:"rent",x:k,icon:"home",art:homeArt(k),title:H.name,sub:`${money(H.rent)}/yr · ${money(Math.round(H.rent/6))} deposit`,off:c.home.type===k,tag:c.home.type===k?"Home":null})).join("");
  h+=sec("Other")+(own?(confirmBox("sellhome","Sell your home?","Sell")||li({a:"ask",x:"sellhome",icon:"coin",art:"sign_sale",title:"Sell Home",sub:`You'd get ${money(homeEquity())}`})):"")+(hi.kind==="rent"&&canGoHome()?li({a:"movehome",icon:"home",title:"Move Back In With Family",sub:"Free, but less independence"}):"");
@@ -6643,7 +6650,7 @@ function loansScreen(){const c=C(),sc=creditScore(),L=loanList();
  if(c.loan>0)h+=sec("Student loans")+li({a:"go",x:"finances",nav:true,icon:"cap",title:"Student loans",sub:`${money(c.loan)} · manage in Finances`});
  return{title:"Loans",html:h}}
 Object.assign(SCREENS,{loans:loansScreen});
-Object.assign(SCREENS,{employees:employeesScreen,staff:staffScreen,propmgr:propmgrScreen,property:propertyScreen,propinfo:propinfoScreen,amenities:amenitiesScreen,giftprop:giftpropScreen});
+Object.assign(SCREENS,{proplist:proplistScreen,employees:employeesScreen,staff:staffScreen,propmgr:propmgrScreen,property:propertyScreen,propinfo:propinfoScreen,amenities:amenitiesScreen,giftprop:giftpropScreen});
 Object.assign(SCREENS,{fleetcars:fleetCarsScreen,dock:dockScreen,hangar:hangarScreen,pcar:pcarScreen,relocate:relocateScreen,fight:fightScreen,special:specialScreen,actor:actorScreen,production:productionScreen,castcrew:castCrewScreen,castperson:castPersonScreen,audition:auditionsScreen,roles:castingScreen,credits:creditsScreen,credit:creditScreen,otherwork:otherWorkScreen,honors:honorsScreen,genres:genresScreen,spec:specScreen,social:socialScreen,socacct:socAcctScreen,fast:fastScreen,shopping:shoppingScreen,store:storeScreen,listing:listingScreen,properties:propertiesScreen,buycar:buycarScreen,garage:garageScreen,assets:assetsScreen,fields:fieldsScreen,jobs:jobsScreen,ptjobs:ptjobsScreen,recruiter:recruiterScreen,military:militaryScreen,gigs:gigsScreen});
 Object.assign(H,{
  shop:x=>{const[s,l]=x.split("|");ui.buy=purchaseInfo(s,l);renderMain()},closebuy:()=>{ui.buy=null;renderMain()},
