@@ -41,7 +41,7 @@ extension Game {
                 let cond = kind == "bike" ? ri(60, 100) : kind == "instr" ? ri(70, 100) : 100
                 L = Listing(id: lid, name: t[0].string, price: nearest(Double(t[1].int) + rnd() * span, step), cond: cond)
             default:
-                let tbl = kind == "plane" ? T("PLANES") : kind == "heli" ? T("HELIS") : T("BOATS")
+                let tbl = kind == "plane" ? (tier == "lux" ? T("PLANES_LUX") : T("PLANES")) : kind == "heli" ? T("HELIS") : T("BOATS")
                 let t = pick(tbl.array)!
                 L = Listing(id: lid, name: t[0].string, price: nearest(Double(t[1].int) + rnd() * Double(t[2].int - t[1].int), 1000), cond: ri(60, 100), age: ri(0, 12), cls: t[3].string)
             }
@@ -146,7 +146,6 @@ extension Game {
             if kind == "boat" && c.lic["boat"] != true && employee("captain") == nil {
                 return denied("Adrift", "You need a boating license or a hired boat captain.")
             }
-            if c.garage.count >= 8 { return denied("Too many toys", "You've got no more room for vehicles. Sell something first.") }
             if kind == "plane" || kind == "heli" || kind == "boat" {
                 c.money -= price
                 c.garage.append(GarageItem(kind: kind, name: L.name, cls: L.cls, cost: price, value: price, cond: L.cond, bought: c.age, up: kind == "boat" ? 0.05 : 0.035, fix: kind == "boat" ? 900 : kind == "heli" ? 8000 : 6000, dep: kind == "boat" ? 0.06 : 0.04))

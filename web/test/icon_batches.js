@@ -10,6 +10,6 @@ for(const k of keys){const a=fs.readFileSync(W+"/assets/icons/"+k+".png"),b=fs.r
 assert.equal(hashes.size,125);assert.equal(embedded,67);
 assert.equal(homeArt("chateau"),"home_chateau");assert.equal(homeArt("ocean"),"home_oceanfront");
 assert.equal(carArt({body:"Hypercar",tier:"sport"}),"car_hypercar");assert.equal(carArt({name:"Tesla Model S",tier:"high"}),"car_electric");
-assert.equal(rideArt("boat","Superyacht","Yacht"),"boat_superyacht");assert.equal(rideArt("plane","Long-Range Jet","Jet"),"plane_long_range");
+assert.equal(rideArt("boat","Superyacht","Yacht"),"boat_superyacht");assert.equal(rideArt("plane","Gulfstream G650ER","Jet"),"plane_long_range");
 assert.equal(itemArt("instr","Ukulele"),"music_ukulele");assert.equal(legacyArt("hall"),"actor_hall_of_fame");assert.equal(MENU_ART["Work Harder"],"work_harder");
 console.log("PASS 125 unique mirrored RGBA PNGs; 67 embedded icon mappings and representative selectors");

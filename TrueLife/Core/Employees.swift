@@ -30,6 +30,28 @@ extension Game {
     ]
     public func employee(_ k: String) -> Employee? { c.staff?[k] }
     static let pilotTypes: [String: PilotProfile] = [
+        // older saves keep the earlier made-up model names below
+        "Cessna 152": .init(captain: 55000, firstOfficer: 0, overhead: 28000, training: 6500, fee: 2000),
+        "Piper PA-28 Cherokee": .init(captain: 60000, firstOfficer: 0, overhead: 32000, training: 8000, fee: 2400),
+        "Cessna 172 Skyhawk": .init(captain: 65000, firstOfficer: 0, overhead: 35000, training: 8500, fee: 2500),
+        "Cessna 182 Skylane": .init(captain: 75000, firstOfficer: 0, overhead: 32000, training: 10000, fee: 2700),
+        "Cirrus SR22": .init(captain: 95000, firstOfficer: 0, overhead: 30000, training: 12000, fee: 3000),
+        "Beechcraft Bonanza G36": .init(captain: 100000, firstOfficer: 0, overhead: 32000, training: 13000, fee: 3200),
+        "Cessna 208 Caravan": .init(captain: 130000, firstOfficer: 0, overhead: 50000, training: 25000, fee: 5000),
+        "Pilatus PC-12 NGX": .init(captain: 140000, firstOfficer: 0, overhead: 52000, training: 28000, fee: 5500),
+        "HondaJet Elite II": .init(captain: 141000, firstOfficer: 0, overhead: 54000, training: 35000, fee: 6000),
+        "Embraer Phenom 300E": .init(captain: 150000, firstOfficer: 0, overhead: 58000, training: 40000, fee: 6500),
+        "Cessna Citation Latitude": .init(captain: 180000, firstOfficer: 60000, overhead: 80000, training: 50000, fee: 7500),
+        "Learjet 75": .init(captain: 190000, firstOfficer: 80000, overhead: 95000, training: 60000, fee: 8000),
+        "Gulfstream G280": .init(captain: 220000, firstOfficer: 110000, overhead: 115000, training: 75000, fee: 8500),
+        "Bombardier Challenger 350": .init(captain: 225000, firstOfficer: 110000, overhead: 115000, training: 75000, fee: 9000),
+        "Gulfstream G500": .init(captain: 260000, firstOfficer: 115000, overhead: 125000, training: 90000, fee: 10000),
+        "Gulfstream G650ER": .init(captain: 350000, firstOfficer: 125000, overhead: 145000, training: 120000, fee: 12000),
+        "Bombardier Global 7500": .init(captain: 355000, firstOfficer: 125000, overhead: 148000, training: 125000, fee: 12500),
+        "Gulfstream G700": .init(captain: 355000, firstOfficer: 125000, overhead: 148000, training: 125000, fee: 12500),
+        "Boeing 737 BBJ": .init(captain: 400000, firstOfficer: 200000, overhead: 180000, training: 150000, fee: 16000),
+        "Boeing 787 Dreamliner": .init(captain: 480000, firstOfficer: 250000, overhead: 220000, training: 190000, fee: 22000),
+        "Boeing 747-8 Intercontinental": .init(captain: 550000, firstOfficer: 300000, overhead: 260000, training: 240000, fee: 28000),
         "Skylark Trainer": .init(captain: 65000, firstOfficer: 0, overhead: 35000, training: 8500, fee: 2500),
         "Cirrus-style Cruiser": .init(captain: 95000, firstOfficer: 0, overhead: 30000, training: 12000, fee: 3000),
         "Aerowing Turboprop": .init(captain: 130000, firstOfficer: 0, overhead: 50000, training: 25000, fee: 5000),

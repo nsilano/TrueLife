@@ -1256,6 +1256,28 @@ function pilotCompensation(captain, firstOfficer, overhead, training, fee) {
   salary:captain + firstOfficer + overhead};
 }
 const PILOT_TYPES=new Map([
+ ["Cessna 152",pilotCompensation(55000,0,28000,6500,2000)],
+ ["Piper PA-28 Cherokee",pilotCompensation(60000,0,32000,8000,2400)],
+ ["Cessna 172 Skyhawk",pilotCompensation(65000,0,35000,8500,2500)],
+ ["Cessna 182 Skylane",pilotCompensation(75000,0,32000,10000,2700)],
+ ["Cirrus SR22",pilotCompensation(95000,0,30000,12000,3000)],
+ ["Beechcraft Bonanza G36",pilotCompensation(100000,0,32000,13000,3200)],
+ ["Cessna 208 Caravan",pilotCompensation(130000,0,50000,25000,5000)],
+ ["Pilatus PC-12 NGX",pilotCompensation(140000,0,52000,28000,5500)],
+ ["HondaJet Elite II",pilotCompensation(141000,0,54000,35000,6000)],
+ ["Embraer Phenom 300E",pilotCompensation(150000,0,58000,40000,6500)],
+ ["Cessna Citation Latitude",pilotCompensation(180000,60000,80000,50000,7500)],
+ ["Learjet 75",pilotCompensation(190000,80000,95000,60000,8000)],
+ ["Gulfstream G280",pilotCompensation(220000,110000,115000,75000,8500)],
+ ["Bombardier Challenger 350",pilotCompensation(225000,110000,115000,75000,9000)],
+ ["Gulfstream G500",pilotCompensation(260000,115000,125000,90000,10000)],
+ ["Gulfstream G650ER",pilotCompensation(350000,125000,145000,120000,12000)],
+ ["Bombardier Global 7500",pilotCompensation(355000,125000,148000,125000,12500)],
+ ["Gulfstream G700",pilotCompensation(355000,125000,148000,125000,12500)],
+ ["Boeing 737 BBJ",pilotCompensation(400000,200000,180000,150000,16000)],
+ ["Boeing 787 Dreamliner",pilotCompensation(480000,250000,220000,190000,22000)],
+ ["Boeing 747-8 Intercontinental",pilotCompensation(550000,300000,260000,240000,28000)],
+ // older saves keep these earlier made-up model names
  ["Skylark Trainer",pilotCompensation(65000,0,35000,8500,2500)],
  ["Cirrus-style Cruiser",pilotCompensation(95000,0,30000,12000,3000)],
  ["Aerowing Turboprop",pilotCompensation(130000,0,50000,25000,5000)],

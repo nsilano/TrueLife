@@ -121,6 +121,30 @@ _Last updated: 2026-12-20 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 ## [Unreleased]
 
+### Added (real aircraft, basic and luxury plane dealers, no vehicle cap) – 2026-12-21, Claude
+**What the owner asked for:** Real planes (Cessnas, Gulfstreams, 737s, 747s) in two dealers, one basic and one luxury, priced accordingly, replacing the made-up jet names. Then: remove the limit on vehicles for a millionaire.
+
+**What changed for the player:**
+- Specialty Vehicle Dealers now has two plane dealers: "Skyline Light Aircraft" (Cessnas and small planes) and "Summit Executive Aviation" (jets and airliners). Helicopters and boats are unchanged.
+- Basic (price range): Cessna 152 $40k-110k, Piper PA-28 Cherokee $80k-300k, Cessna 172 Skyhawk $120k-450k, Cessna 182 Skylane $200k-650k, Cirrus SR22 $400k-1M, Beechcraft Bonanza G36 $600k-1.3M, Cessna 208 Caravan $1.8M-3.2M.
+- Luxury: Pilatus PC-12 NGX $4M-6.5M, HondaJet Elite II $3.5M-7.5M, Embraer Phenom 300E $5M-10M, Cessna Citation Latitude $9M-17M, Learjet 75 $6M-11M, Gulfstream G280 $14M-26M, Bombardier Challenger 350 $13M-28M, Gulfstream G500 $30M-50M, Gulfstream G650ER $45M-72M, Bombardier Global 7500 $55M-78M, Gulfstream G700 $60M-80M, Boeing 737 BBJ $60M-110M, Boeing 787 Dreamliner $110M-250M, Boeing 747-8 Intercontinental $200M-420M, Promo Blimp $40M-72M (unchanged).
+- Each model has its own pilot certification, crew and fee (same bands as before: light piston $55k-100k captain, business jets add a first officer, airliners $400k-550k captain plus first officer).
+- Removed the "Too many toys" cap (8 vehicles in the garage). Cars never had a cap of their own; this cap covered planes, helicopters and boats.
+- Old saves keep their old made-up aircraft names and pilot profiles.
+
+**How it works (code):**
+- Web: `market.js` `PLANES` (basic, rewritten) and new `PLANES_LUX`; new store `air_lux` (`tier:"lux"`), `air` now `tier:"std"`; `makeStock` picks the table by tier; garage cap line removed from `buyListing`. `work.js` `PILOT_TYPES` has all new models (old names kept for old saves). `art_fn.js` `rideArt` matches models by name; `STORE_ART.air_lux`. `tools/export_world.js` exports `PLANES_LUX`.
+- Swift: `Market.swift` picks `PLANES_LUX` for `tier == "lux"`, garage cap removed; `Employees.swift` `pilotTypes` adds all models; `Art.swift` `ride` name matching and `air_lux` store art. `world.json` regenerated.
+- No save changes.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** New `web/test/aircraft_dealers.js` (dealer split, price bands, art, no cap) passes. `pilot_certification.js`, `pilot_certification_ui.js`, `icon_batches.js` and the Swift pilot tests were renamed to the new models with identical numbers and pass. Fixed `testAnnualEmployeeActionsTimeline` (header is now "Employee Actions · N actions", test used exact match). `swift test`: 92 run; the only other failure is the older `testArtIconsMatchTheThing` (CoreTests.swift ~798-800, since `5b42366`). Views not compiled.
+
+**Files touched:** AGENTS.md, CHANGELOG.md, web/src/market.js, web/src/work.js, web/src/art_fn.js, web/tools/export_world.js, web/dist/index.html, web/test/aircraft_dealers.js, web/test/pilot_certification.js, web/test/pilot_certification_ui.js, web/test/icon_batches.js, TrueLife/Resources/Content/world.json, TrueLife/Core/Market.swift, Employees.swift, Art.swift, Tests/LifeSimCoreTests/CoreTests.swift
+
+**Not done / follow-ups:** Real aircraft names are placeholders under the same temporary rule as the real car names (AGENTS.md §6). Airliners reuse the existing jet art; no model-specific art. Upkeep is still 3.5% of price plus $6,000 a year, so a 747 costs about $10M a year to keep.
+
 ### Added (purchase price vs current value on property details) – 2026-12-21, Claude
 **What the owner asked for:** On a property's information screen, show what the player paid compared with the current value, so they can see how much it has gone up.
 

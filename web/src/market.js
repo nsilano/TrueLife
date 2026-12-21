@@ -10,7 +10,8 @@ const STORES={
  music:{cat:"Music Stores",name:"Fretwell & Sons Music",sub:"Shop for instruments",icon:"music",kind:"instr",min:8},
  re_std:{cat:"Real Estate Brokers",name:"Harborview Realty",sub:"Shop for properties",icon:"home",kind:"home",tier:"std",min:18},
  re_lux:{cat:"Real Estate Brokers",name:"Summit & Crown Estates",sub:"Shop for luxury properties",icon:"home",kind:"home",tier:"lux",min:18},
- air:{cat:"Specialty Vehicle Dealers",name:"Skyline Aircraft Sales",sub:"Shop for airplanes",icon:"plane",kind:"plane",min:18},
+ air:{cat:"Specialty Vehicle Dealers",name:"Skyline Light Aircraft",sub:"Cessnas & small planes",icon:"plane",kind:"plane",tier:"std",min:18},
+ air_lux:{cat:"Specialty Vehicle Dealers",name:"Summit Executive Aviation",sub:"Jets & airliners",icon:"plane",kind:"plane",tier:"lux",min:18},
  heli:{cat:"Specialty Vehicle Dealers",name:"Altitude Rotorcraft",sub:"Shop for helicopters",icon:"plane",kind:"heli",min:18},
  boat:{cat:"Specialty Vehicle Dealers",name:"Tidewater Marine",sub:"Shop for boats & more",icon:"vehicle",kind:"boat",min:16}};
 const STORE_CATS=["Bicycles","Car Dealers","Jewelers","Music Stores","Real Estate Brokers","Specialty Vehicle Dealers"];
@@ -31,7 +32,8 @@ const BIKES=[["Kids' Bike",80,260],["BMX Bike",150,500],["Cruiser",220,700],["Mo
 const FINE=[["Silver Pendant",300,1200],["Gold Chain",900,4500],["Pearl Necklace",1500,8000],["Diamond Stud Earrings",2000,12000],["Sapphire Bracelet",3500,20000],["Diamond Ring",4000,60000],["Platinum Watch",6000,90000],["Emerald Necklace",15000,150000],["Diamond Tennis Bracelet",25000,200000],["Royal Tiara",90000,900000]];
 const FAKE=[["Cubic Zirconia Ring",15,120],["Gold-Plated Chain",20,150],["Costume Pearls",12,90],["Faux Diamond Studs",18,110],["Fake Designer Watch",30,250],["Plastic Tiara",8,40]];
 const INSTR=[["Ukulele",60,220],["Acoustic Guitar",250,1200],["Electric Guitar",350,2800],["Keyboard",300,2200],["Drum Kit",500,4500],["Violin",400,6000],["Saxophone",700,5500],["Grand Piano",8000,45000],["DJ Rig",900,6000]];
-const PLANES=[["Skylark Trainer",90000,350000,"Propeller"],["Aerowing Turboprop",1200000,4300000,"Propeller"],["Nimbus Light Jet",3500000,8000000,"Jet"],["Falcon-class Business Jet",9000000,35000000,"Jet"],["Cirrus-style Cruiser",300000,900000,"Propeller"],["Long-Range Jet",25000000,75000000,"Jet"],["Promo Blimp",40000000,72000000,"Blimp"]];
+const PLANES=[["Cessna 152",40000,110000,"Propeller"],["Piper PA-28 Cherokee",80000,300000,"Propeller"],["Cessna 172 Skyhawk",120000,450000,"Propeller"],["Cessna 182 Skylane",200000,650000,"Propeller"],["Cirrus SR22",400000,1000000,"Propeller"],["Beechcraft Bonanza G36",600000,1300000,"Propeller"],["Cessna 208 Caravan",1800000,3200000,"Propeller"]];
+const PLANES_LUX=[["Pilatus PC-12 NGX",4000000,6500000,"Propeller"],["HondaJet Elite II",3500000,7500000,"Jet"],["Embraer Phenom 300E",5000000,10000000,"Jet"],["Cessna Citation Latitude",9000000,17000000,"Jet"],["Learjet 75",6000000,11000000,"Jet"],["Gulfstream G280",14000000,26000000,"Jet"],["Bombardier Challenger 350",13000000,28000000,"Jet"],["Gulfstream G500",30000000,50000000,"Jet"],["Gulfstream G650ER",45000000,72000000,"Jet"],["Bombardier Global 7500",55000000,78000000,"Jet"],["Gulfstream G700",60000000,80000000,"Jet"],["Boeing 737 BBJ",60000000,110000000,"Jet"],["Boeing 787 Dreamliner",110000000,250000000,"Jet"],["Boeing 747-8 Intercontinental",200000000,420000000,"Jet"],["Promo Blimp",40000000,72000000,"Blimp"]];
 const HELIS=[["Robin Light Helicopter",300000,700000,"Helicopter"],["Gryphon Executive Chopper",2500000,9000000,"Helicopter"],["Rescue Rotor",1200000,3500000,"Helicopter"]];
 const BOATS=[["Jet Ski",7000,16000,"Watercraft"],["Dinghy",1500,6000,"Boat"],["Fishing Boat",25000,70000,"Boat"],["Speedboat",60000,160000,"Boat"],["Sailboat",80000,320000,"Boat"],["Cabin Cruiser",300000,900000,"Boat"],["Yacht",1500000,9000000,"Yacht"],["Superyacht",25000000,180000000,"Yacht"]];
 const nearest=(x,n)=>Math.round(x/n)*n;
@@ -46,7 +48,7 @@ function makeStock(id){const X=STORES[id],out=[];const n=X.kind==="home"?ri(8,10
   else if(X.kind==="jewel"){const t=pick(FINE);L={name:t[0],price:nearest(t[1]+rnd()*(t[2]-t[1])*.4,50),cond:100}}
   else if(X.kind==="fake"){const t=pick(FAKE);L={name:t[0],price:nearest(t[1]+rnd()*(t[2]-t[1]),5),cond:100}}
   else if(X.kind==="instr"){const t=pick(INSTR);L={name:t[0],price:nearest(t[1]+rnd()*(t[2]-t[1]),10),cond:ri(70,100)}}
-  else{const T=X.kind==="plane"?PLANES:X.kind==="heli"?HELIS:BOATS,t=pick(T);L={name:t[0],price:nearest(t[1]+rnd()*(t[2]-t[1]),1000),cond:ri(60,100),cls:t[3],age:ri(0,12)}}
+  else{const T=X.kind==="plane"?(X.tier==="lux"?PLANES_LUX:PLANES):X.kind==="heli"?HELIS:BOATS,t=pick(T);L={name:t[0],price:nearest(t[1]+rnd()*(t[2]-t[1]),1000),cond:ri(60,100),cls:t[3],age:ri(0,12)}}
   }while(L&&seen.has(L.name+(L.addr||""))&&++tries<25);if(seen.has(L.name+(L.addr||"")))continue;seen.add(L.name+(L.addr||""));L.id=lid;out.push(L)}
  return out.sort((a,b)=>b.price-a.price)}
 function stock(id){if(!S.market||S.market.yr!==C().age)S.market={yr:C().age,L:{}};
@@ -85,7 +87,6 @@ function buyListing(sid,lid,mode){const X=STORES[sid],c=C();if(!X)return R("Unkn
    it.home=rec;return deal("Welcome home!",`You bought ${aOrAn(L.name)} ${L.name.toLowerCase()} at ${L.addr} for ${money(price)}${mode==="mortgage"?" with a mortgage":" in cash"}. You moved in right away.`+(mode==="mortgage"&&t.income<t.need?" Your cash reserves secured the mortgage.":""))}
   if(X.kind==="plane"||X.kind==="heli"){if(!it.lic.pilot&&!employee("pilot")){return denied("Grounded",pick(["The salesperson asked if you could point to the pilot's seat. You need a pilot's license or a hired private pilot to buy this.","The salesperson suggested flight school or hiring a private pilot first.","The dealer needs you to have a pilot's license or a hired private pilot."]))}}
   if(X.kind==="boat"&&!it.lic.boat&&!employee("captain"))return denied("Adrift",pick(["The dockmaster asked to see your boating license. You need a boating license or hired captain.","The salesperson asked you to hire a captain or obtain a boating license.","The salesperson said, kindly, that you need a boating license or a hired captain."]));
-  if(it.garage.length>=8)return denied("Too many toys","You've got no more room for vehicles. Sell something first.");
   if(X.kind==="plane"||X.kind==="heli"||X.kind==="boat"){it.money-=price;it.garage.push({kind:X.kind,name:L.name,cls:L.cls,cost:price,value:price,cond:L.cond,bought:it.age,up:X.kind==="boat"?.05:.035,fix:X.kind==="boat"?900:X.kind==="heli"?8000:6000,dep:X.kind==="boat"?.06:.04});
    glow(5);soldOut(sid,lid);const needsTraining=X.kind!=="boat"&&employee("pilot")&&!pilotCertified(L.name);return deal(X.kind==="boat"?"Anchors aweigh!":needsTraining?"Aircraft acquired!":"Cleared for takeoff!",`You bought a ${L.name} for ${money(price)}.`+(needsTraining?" Your pilot must be certified for this model before flying it.":""))}
   if(it.items.length>=30)return denied("Full house","You've got too much stuff. Sell something first.");

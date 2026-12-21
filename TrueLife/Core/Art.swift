@@ -42,9 +42,10 @@ public enum Art {
     public static func ride(_ kind: String, _ name: String, _ cls: String?) -> String {
         if kind == "heli" { return "helicopter" }
         if kind == "plane" {
-            if has(name, ["turboprop"]) { return "plane_turboprop" }
-            if has(name, ["business jet"]) { return "plane_business_jet" }
-            if has(name, ["long-range jet"]) { return "plane_long_range" }
+            if has(name, ["turboprop", "caravan", "pc-12"]) { return "plane_turboprop" }
+            if has(name, ["business jet", "hondajet", "phenom", "citation", "learjet", "g280", "g500", "challenger"]) { return "plane_business_jet" }
+            if has(name, ["long-range jet", "g650", "g700", "global", "747", "787", "777"]) { return "plane_long_range" }
+            if has(name, ["737"]) { return "plane_jet" }
             return cls == "Blimp" ? "blimp" : cls == "Jet" ? "plane_jet" : "plane_prop" }
         if has(name, ["jet ski"]) { return pickBy(name, ["jetski", "jetski2"]) }
         if has(name, ["sail"]) { return "sailboat" }
@@ -88,7 +89,7 @@ public enum Art {
     }
 
     public static let store = ["car_lo1": "car_blue", "car_lo2": "car_red", "car_hi1": "car_black", "car_hi2": "sport_red", "jew_fine": "ring", "jew_fake": "necklace",
-                               "music": "guitar_acoustic", "re_std": "house_garage", "re_lux": "mansion", "air": "plane_prop", "heli": "helicopter", "boat": "sailboat"]
+                               "music": "guitar_acoustic", "re_std": "house_garage", "re_lux": "mansion", "air": "plane_prop", "air_lux": "plane_business_jet", "heli": "helicopter", "boat": "sailboat"]
 
     /// One picture per menu (no two menus share an icon). Keys: "g:" group, "a:" activity, "s:" screen item, "sec:" sector, "prog:" program, "trip:" trip type, or a menu title.
     public static let menu: [String: String] = [

@@ -1356,14 +1356,14 @@ function carArt(k){if(!k)return"car_blue";const b=String(k.body||"").toLowerCase
 function homeArt(t){return({fixer:"house_fixer",condo:"condo",townhouse:"home_townhouse",penthouse_o:"tower",ranch:"home_ranch",colonial:"home_colonial",craftsman:"home_craftsman",bungalow:"home_bungalow",farmhouse:"home_farmhouse",starterh:"house",
  modernh:"home_modern_glass",villa:"home_villa",lakeh:"home_lakefront",chateau:"home_chateau",ocean:"home_oceanfront",castle:"castle",apartment:"apartment",studio:"home_studio",penthouse:"tower",starter:"house",family:"house_garage",mansion:"mansion",parents:"home_small",homeless:"home_homeless"})[t]||"house"}
 function rideArt(kind,name,cls){const n=String(name||"");
- if(kind==="heli")return"helicopter";if(kind==="plane"){if(/turboprop/i.test(n))return"plane_turboprop";if(/business jet/i.test(n))return"plane_business_jet";if(/long-range jet/i.test(n))return"plane_long_range";return cls==="Blimp"?"blimp":cls==="Jet"?"plane_jet":"plane_prop"};
+ if(kind==="heli")return"helicopter";if(kind==="plane"){if(/turboprop|caravan|pc-12/i.test(n))return"plane_turboprop";if(/business jet|hondajet|phenom|citation|learjet|gulfstream g(280|500)|challenger/i.test(n))return"plane_business_jet";if(/long-range jet|g650|g700|global|747|787|777/i.test(n))return"plane_long_range";if(/737/.test(n))return"plane_jet";return cls==="Blimp"?"blimp":cls==="Jet"?"plane_jet":"plane_prop"};
  if(/jet ski/i.test(n))return pickBy(n,["jetski","jetski2"]);if(/sail/i.test(n))return"sailboat";if(/dinghy/i.test(n))return"boat_dinghy";if(/fishing boat/i.test(n))return"boat_fishing";if(/cabin cruiser/i.test(n))return"boat_cabin_cruiser";if(/superyacht/i.test(n))return"boat_superyacht";if(/yacht|cruiser/i.test(n))return"yacht";return"speedboat"}
 function itemArt(kind,name){const n=String(name||"");
  if(kind==="jewel"||kind==="fake"){return/ring/i.test(n)?pickBy(n,["ring","ring2"]):/watch/i.test(n)?pickBy(n,["watch_gold","watch_black"]):/tiara|crown/i.test(n)?"crown":/chain/i.test(n)?"chain":"necklace"}
  if(kind==="instr"){return/ukulele/i.test(n)?"music_ukulele":/keyboard/i.test(n)?"music_keyboard":/electric guitar/i.test(n)?"guitar_electric":/guitar/i.test(n)?pickBy(n,["guitar_acoustic","guitar3"]):/piano/i.test(n)?pickBy(n,["piano","piano2"]):null}
  return null}
 function listArt(X,L){if(X.kind==="car")return carArt(L);if(X.kind==="home")return homeArt(L.type);if(["plane","heli","boat"].includes(X.kind))return rideArt(X.kind,L.name,L.cls);return itemArt(X.kind,L.name)}
-const STORE_ART={car_lo1:"car_blue",car_lo2:"car_red",car_hi1:"car_black",car_hi2:"sport_red",jew_fine:"ring",jew_fake:"necklace",music:"guitar_acoustic",re_std:"house_garage",re_lux:"mansion",air:"plane_prop",heli:"helicopter",boat:"sailboat"};
+const STORE_ART={car_lo1:"car_blue",car_lo2:"car_red",car_hi1:"car_black",car_hi2:"sport_red",jew_fine:"ring",jew_fake:"necklace",music:"guitar_acoustic",re_std:"house_garage",re_lux:"mansion",air:"plane_prop",air_lux:"plane_business_jet",heli:"helicopter",boat:"sailboat"};
 // One picture per menu: no two menus share an icon (test/art.js checks it). Keys are "g:" group, "a:" activity, "s:" screen item,
 // "sec:" career sector, "prog:" school program, "trip:" trip type, "mil:" military branch, or a plain menu title.
 const MENU_ART={"g:martial":"martial_arts","g:salon":"salon_spa","a:pray":"praying_hands","a:zoo":"zoo_elephant","s:buycar":"car_key","Fight":"boxing_gloves","mil:coast_guard":"coast_guard",
@@ -3455,7 +3455,8 @@ const STORES={
  music:{cat:"Music Stores",name:"Fretwell & Sons Music",sub:"Shop for instruments",icon:"music",kind:"instr",min:8},
  re_std:{cat:"Real Estate Brokers",name:"Harborview Realty",sub:"Shop for properties",icon:"home",kind:"home",tier:"std",min:18},
  re_lux:{cat:"Real Estate Brokers",name:"Summit & Crown Estates",sub:"Shop for luxury properties",icon:"home",kind:"home",tier:"lux",min:18},
- air:{cat:"Specialty Vehicle Dealers",name:"Skyline Aircraft Sales",sub:"Shop for airplanes",icon:"plane",kind:"plane",min:18},
+ air:{cat:"Specialty Vehicle Dealers",name:"Skyline Light Aircraft",sub:"Cessnas & small planes",icon:"plane",kind:"plane",tier:"std",min:18},
+ air_lux:{cat:"Specialty Vehicle Dealers",name:"Summit Executive Aviation",sub:"Jets & airliners",icon:"plane",kind:"plane",tier:"lux",min:18},
  heli:{cat:"Specialty Vehicle Dealers",name:"Altitude Rotorcraft",sub:"Shop for helicopters",icon:"plane",kind:"heli",min:18},
  boat:{cat:"Specialty Vehicle Dealers",name:"Tidewater Marine",sub:"Shop for boats & more",icon:"vehicle",kind:"boat",min:16}};
 const STORE_CATS=["Bicycles","Car Dealers","Jewelers","Music Stores","Real Estate Brokers","Specialty Vehicle Dealers"];
@@ -3476,7 +3477,8 @@ const BIKES=[["Kids' Bike",80,260],["BMX Bike",150,500],["Cruiser",220,700],["Mo
 const FINE=[["Silver Pendant",300,1200],["Gold Chain",900,4500],["Pearl Necklace",1500,8000],["Diamond Stud Earrings",2000,12000],["Sapphire Bracelet",3500,20000],["Diamond Ring",4000,60000],["Platinum Watch",6000,90000],["Emerald Necklace",15000,150000],["Diamond Tennis Bracelet",25000,200000],["Royal Tiara",90000,900000]];
 const FAKE=[["Cubic Zirconia Ring",15,120],["Gold-Plated Chain",20,150],["Costume Pearls",12,90],["Faux Diamond Studs",18,110],["Fake Designer Watch",30,250],["Plastic Tiara",8,40]];
 const INSTR=[["Ukulele",60,220],["Acoustic Guitar",250,1200],["Electric Guitar",350,2800],["Keyboard",300,2200],["Drum Kit",500,4500],["Violin",400,6000],["Saxophone",700,5500],["Grand Piano",8000,45000],["DJ Rig",900,6000]];
-const PLANES=[["Skylark Trainer",90000,350000,"Propeller"],["Aerowing Turboprop",1200000,4300000,"Propeller"],["Nimbus Light Jet",3500000,8000000,"Jet"],["Falcon-class Business Jet",9000000,35000000,"Jet"],["Cirrus-style Cruiser",300000,900000,"Propeller"],["Long-Range Jet",25000000,75000000,"Jet"],["Promo Blimp",40000000,72000000,"Blimp"]];
+const PLANES=[["Cessna 152",40000,110000,"Propeller"],["Piper PA-28 Cherokee",80000,300000,"Propeller"],["Cessna 172 Skyhawk",120000,450000,"Propeller"],["Cessna 182 Skylane",200000,650000,"Propeller"],["Cirrus SR22",400000,1000000,"Propeller"],["Beechcraft Bonanza G36",600000,1300000,"Propeller"],["Cessna 208 Caravan",1800000,3200000,"Propeller"]];
+const PLANES_LUX=[["Pilatus PC-12 NGX",4000000,6500000,"Propeller"],["HondaJet Elite II",3500000,7500000,"Jet"],["Embraer Phenom 300E",5000000,10000000,"Jet"],["Cessna Citation Latitude",9000000,17000000,"Jet"],["Learjet 75",6000000,11000000,"Jet"],["Gulfstream G280",14000000,26000000,"Jet"],["Bombardier Challenger 350",13000000,28000000,"Jet"],["Gulfstream G500",30000000,50000000,"Jet"],["Gulfstream G650ER",45000000,72000000,"Jet"],["Bombardier Global 7500",55000000,78000000,"Jet"],["Gulfstream G700",60000000,80000000,"Jet"],["Boeing 737 BBJ",60000000,110000000,"Jet"],["Boeing 787 Dreamliner",110000000,250000000,"Jet"],["Boeing 747-8 Intercontinental",200000000,420000000,"Jet"],["Promo Blimp",40000000,72000000,"Blimp"]];
 const HELIS=[["Robin Light Helicopter",300000,700000,"Helicopter"],["Gryphon Executive Chopper",2500000,9000000,"Helicopter"],["Rescue Rotor",1200000,3500000,"Helicopter"]];
 const BOATS=[["Jet Ski",7000,16000,"Watercraft"],["Dinghy",1500,6000,"Boat"],["Fishing Boat",25000,70000,"Boat"],["Speedboat",60000,160000,"Boat"],["Sailboat",80000,320000,"Boat"],["Cabin Cruiser",300000,900000,"Boat"],["Yacht",1500000,9000000,"Yacht"],["Superyacht",25000000,180000000,"Yacht"]];
 const nearest=(x,n)=>Math.round(x/n)*n;
@@ -3491,7 +3493,7 @@ function makeStock(id){const X=STORES[id],out=[];const n=X.kind==="home"?ri(8,10
   else if(X.kind==="jewel"){const t=pick(FINE);L={name:t[0],price:nearest(t[1]+rnd()*(t[2]-t[1])*.4,50),cond:100}}
   else if(X.kind==="fake"){const t=pick(FAKE);L={name:t[0],price:nearest(t[1]+rnd()*(t[2]-t[1]),5),cond:100}}
   else if(X.kind==="instr"){const t=pick(INSTR);L={name:t[0],price:nearest(t[1]+rnd()*(t[2]-t[1]),10),cond:ri(70,100)}}
-  else{const T=X.kind==="plane"?PLANES:X.kind==="heli"?HELIS:BOATS,t=pick(T);L={name:t[0],price:nearest(t[1]+rnd()*(t[2]-t[1]),1000),cond:ri(60,100),cls:t[3],age:ri(0,12)}}
+  else{const T=X.kind==="plane"?(X.tier==="lux"?PLANES_LUX:PLANES):X.kind==="heli"?HELIS:BOATS,t=pick(T);L={name:t[0],price:nearest(t[1]+rnd()*(t[2]-t[1]),1000),cond:ri(60,100),cls:t[3],age:ri(0,12)}}
   }while(L&&seen.has(L.name+(L.addr||""))&&++tries<25);if(seen.has(L.name+(L.addr||"")))continue;seen.add(L.name+(L.addr||""));L.id=lid;out.push(L)}
  return out.sort((a,b)=>b.price-a.price)}
 function stock(id){if(!S.market||S.market.yr!==C().age)S.market={yr:C().age,L:{}};
@@ -3530,7 +3532,6 @@ function buyListing(sid,lid,mode){const X=STORES[sid],c=C();if(!X)return R("Unkn
    it.home=rec;return deal("Welcome home!",`You bought ${aOrAn(L.name)} ${L.name.toLowerCase()} at ${L.addr} for ${money(price)}${mode==="mortgage"?" with a mortgage":" in cash"}. You moved in right away.`+(mode==="mortgage"&&t.income<t.need?" Your cash reserves secured the mortgage.":""))}
   if(X.kind==="plane"||X.kind==="heli"){if(!it.lic.pilot&&!employee("pilot")){return denied("Grounded",pick(["The salesperson asked if you could point to the pilot's seat. You need a pilot's license or a hired private pilot to buy this.","The salesperson suggested flight school or hiring a private pilot first.","The dealer needs you to have a pilot's license or a hired private pilot."]))}}
   if(X.kind==="boat"&&!it.lic.boat&&!employee("captain"))return denied("Adrift",pick(["The dockmaster asked to see your boating license. You need a boating license or hired captain.","The salesperson asked you to hire a captain or obtain a boating license.","The salesperson said, kindly, that you need a boating license or a hired captain."]));
-  if(it.garage.length>=8)return denied("Too many toys","You've got no more room for vehicles. Sell something first.");
   if(X.kind==="plane"||X.kind==="heli"||X.kind==="boat"){it.money-=price;it.garage.push({kind:X.kind,name:L.name,cls:L.cls,cost:price,value:price,cond:L.cond,bought:it.age,up:X.kind==="boat"?.05:.035,fix:X.kind==="boat"?900:X.kind==="heli"?8000:6000,dep:X.kind==="boat"?.06:.04});
    glow(5);soldOut(sid,lid);const needsTraining=X.kind!=="boat"&&employee("pilot")&&!pilotCertified(L.name);return deal(X.kind==="boat"?"Anchors aweigh!":needsTraining?"Aircraft acquired!":"Cleared for takeoff!",`You bought a ${L.name} for ${money(price)}.`+(needsTraining?" Your pilot must be certified for this model before flying it.":""))}
   if(it.items.length>=30)return denied("Full house","You've got too much stuff. Sell something first.");
@@ -5193,6 +5194,28 @@ function pilotCompensation(captain, firstOfficer, overhead, training, fee) {
   salary:captain + firstOfficer + overhead};
 }
 const PILOT_TYPES=new Map([
+ ["Cessna 152",pilotCompensation(55000,0,28000,6500,2000)],
+ ["Piper PA-28 Cherokee",pilotCompensation(60000,0,32000,8000,2400)],
+ ["Cessna 172 Skyhawk",pilotCompensation(65000,0,35000,8500,2500)],
+ ["Cessna 182 Skylane",pilotCompensation(75000,0,32000,10000,2700)],
+ ["Cirrus SR22",pilotCompensation(95000,0,30000,12000,3000)],
+ ["Beechcraft Bonanza G36",pilotCompensation(100000,0,32000,13000,3200)],
+ ["Cessna 208 Caravan",pilotCompensation(130000,0,50000,25000,5000)],
+ ["Pilatus PC-12 NGX",pilotCompensation(140000,0,52000,28000,5500)],
+ ["HondaJet Elite II",pilotCompensation(141000,0,54000,35000,6000)],
+ ["Embraer Phenom 300E",pilotCompensation(150000,0,58000,40000,6500)],
+ ["Cessna Citation Latitude",pilotCompensation(180000,60000,80000,50000,7500)],
+ ["Learjet 75",pilotCompensation(190000,80000,95000,60000,8000)],
+ ["Gulfstream G280",pilotCompensation(220000,110000,115000,75000,8500)],
+ ["Bombardier Challenger 350",pilotCompensation(225000,110000,115000,75000,9000)],
+ ["Gulfstream G500",pilotCompensation(260000,115000,125000,90000,10000)],
+ ["Gulfstream G650ER",pilotCompensation(350000,125000,145000,120000,12000)],
+ ["Bombardier Global 7500",pilotCompensation(355000,125000,148000,125000,12500)],
+ ["Gulfstream G700",pilotCompensation(355000,125000,148000,125000,12500)],
+ ["Boeing 737 BBJ",pilotCompensation(400000,200000,180000,150000,16000)],
+ ["Boeing 787 Dreamliner",pilotCompensation(480000,250000,220000,190000,22000)],
+ ["Boeing 747-8 Intercontinental",pilotCompensation(550000,300000,260000,240000,28000)],
+ // older saves keep these earlier made-up model names
  ["Skylark Trainer",pilotCompensation(65000,0,35000,8500,2500)],
  ["Cirrus-style Cruiser",pilotCompensation(95000,0,30000,12000,3000)],
  ["Aerowing Turboprop",pilotCompensation(130000,0,50000,25000,5000)],

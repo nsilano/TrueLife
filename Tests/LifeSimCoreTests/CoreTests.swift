@@ -687,9 +687,9 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(g.pmHire("2").ok)
         g.c.age += 1; g.yMoney()
         let entries = g.s.log.last?.e ?? []
-        let report = try XCTUnwrap(entries.firstIndex { $0.text == "Employee Actions" })
+        let report = try XCTUnwrap(entries.firstIndex { $0.text.hasPrefix("Employee Actions") })
         XCTAssertGreaterThan(report, 0)
-        XCTAssertEqual(entries.filter { $0.text == "Employee Actions" }.count, 1)
+        XCTAssertEqual(entries.filter { $0.text.hasPrefix("Employee Actions") }.count, 1)
         let detail = entries[report].detail ?? ""
         for phrase in ["scheduled", "invested", "serviced your Test Car", "tenant for 1 Test Road"] {
             XCTAssertTrue(detail.contains(phrase), phrase)
@@ -704,32 +704,32 @@ final class CoreTests: XCTestCase {
         func aircraft(_ name: String, _ kind: String = "plane") -> GarageItem {
             GarageItem(kind: kind, name: name, cost: 1_000_000, value: 1_000_000, cond: 100, bought: 35, up: 0.035, fix: 6000, dep: 0.04)
         }
-        g.c.garage = [aircraft("Skylark Trainer"), aircraft("Long-Range Jet"), aircraft("Robin Light Helicopter", "heli")]
+        g.c.garage = [aircraft("Cessna 172 Skyhawk"), aircraft("Gulfstream G650ER"), aircraft("Robin Light Helicopter", "heli")]
         XCTAssertTrue(g.staffHire("pilot").ok)
         XCTAssertEqual(g.staffSalary("pilot"), 100_000)
         XCTAssertFalse(g.useGarage(1, withStaff: true).ok)
-        XCTAssertTrue(g.pilotTrain("Skylark Trainer").ok)
-        XCTAssertFalse(g.pilotCertified("Long-Range Jet"))
-        XCTAssertEqual(g.pilotTrainCosts("Long-Range Jet").total, 640_000)
+        XCTAssertTrue(g.pilotTrain("Cessna 172 Skyhawk").ok)
+        XCTAssertFalse(g.pilotCertified("Gulfstream G650ER"))
+        XCTAssertEqual(g.pilotTrainCosts("Gulfstream G650ER").total, 640_000)
         let pre = g.c.money
-        XCTAssertTrue(g.pilotTrain("Long-Range Jet").ok)
+        XCTAssertTrue(g.pilotTrain("Gulfstream G650ER").ok)
         XCTAssertEqual(g.c.money, pre - 640_000)
         XCTAssertEqual(g.staffSalary("pilot"), 620_000)
-        let light = g.pilotProfile("Nimbus Light Jet")
+        let light = g.pilotProfile("HondaJet Elite II")
         XCTAssertEqual(light.captain, 141000)
         XCTAssertEqual(light.firstOfficer, 0)
         XCTAssertEqual(light.salary, 195000)
-        let heavy = g.pilotProfile("Long-Range Jet")
+        let heavy = g.pilotProfile("Gulfstream G650ER")
         XCTAssertEqual(heavy.crew, 2)
         XCTAssertEqual(heavy.captain, 350000)
         XCTAssertEqual(heavy.firstOfficer, 125000)
         XCTAssertEqual(heavy.captain + heavy.firstOfficer + heavy.overhead, 620000)
-        XCTAssertFalse(g.pilotTrain("Long-Range Jet").ok)
+        XCTAssertFalse(g.pilotTrain("Gulfstream G650ER").ok)
         XCTAssertFalse(g.useGarage(2, withStaff: true).ok)
         XCTAssertTrue(g.staffFire("pilot").ok)
         XCTAssertTrue(g.staffHire("pilot", cert: "Robin Light Helicopter").ok)
         XCTAssertTrue(g.pilotCertified("Robin Light Helicopter"))
-        XCTAssertFalse(g.pilotCertified("Long-Range Jet"))
+        XCTAssertFalse(g.pilotCertified("Gulfstream G650ER"))
     }
 
     func testCollectorCarValueAndMileage() throws {
