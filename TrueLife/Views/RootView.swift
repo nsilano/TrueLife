@@ -9,7 +9,7 @@ enum Route: Hashable {
     case person(String), lifestyle, conditions, relocate, factors(String), skills
     case job, coworkers, hours, hr, vehicle, giftCar, classmates, faculty
     case loans
-    case property(String), propInfo(String), amenities(String), giftProp(String)
+    case property(String), propInfo(String), amenities(String), giftProp(String), propMgr
 }
 
 struct RootView: View {

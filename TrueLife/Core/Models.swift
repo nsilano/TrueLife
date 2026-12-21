@@ -392,6 +392,8 @@ public struct Character: Codable, Equatable {
     public var fugitive = false
     /// A stalker is still following a famous character.
     public var stalk: Bool? = nil
+    public var pm: PropManager? = nil
+    public var pmc: PMCands? = nil
     public var finance: Finance? = nil
     public var lic: [String: Bool] = [:]
     public var exp: [String: Double] = [:]

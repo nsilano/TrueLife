@@ -124,6 +124,7 @@ extension Game {
         }
         let full = "\(t.p.first) \(t.p.last)", addr = p.addr ?? "the property", verb = why == "evict" ? "was evicted from" : "moved out of"
         c.props[i].tn = nil; c.props[i].rented = false
+        if c.pm != nil { pmVacate(i, lvl: lvl, dmg: dmg, dep: dep, pre: pre, first: t.p.first, addr: addr); return }
         let head = "\(full) \(verb) \(addr)."
         let text = lvl == "clean" ? "\(head)\n\nThe place is in perfect shape, exactly as you handed it over."
             : lvl == "minor" ? "\(head)\n\nThey left a few things broken: \(joinList(items)). Repairs will cost about \(Fmt.money(dmg))."

@@ -87,6 +87,10 @@ struct PropertiesScreen: View {
             let _ = store.c.props.indices.forEach { g.ensureTenantPublic($0) }
             let all = Array(store.c.props.enumerated())
             let vacant = all.filter { $0.element.tn == nil }, rented = all.filter { $0.element.tn != nil }
+            if !all.isEmpty {
+                SectionTitle("Management")
+                NavigationLink(value: Route.propMgr) { Row(icon: "id", title: "Property Manager", sub: store.c.pm.map { "\($0.name) · \($0.tag) · \($0.pct)% of rent plus \(Fmt.money(g.pmRetainer($0.lvl))) per property" } ?? "Hire someone to run your rentals", nav: true) }.buttonStyle(.plain)
+            }
             if !vacant.isEmpty { SectionTitle("Owned") }
             ForEach(vacant, id: \.offset) { (i, p) in
                 NavigationLink(value: Route.property("\(i)")) {
@@ -98,6 +102,29 @@ struct PropertiesScreen: View {
                 NavigationLink(value: Route.property("\(i)")) {
                     Row(icon: "home", art: Art.home(p.type), title: p.addr ?? "Property", title2: "(\(p.name ?? "Property"))", sub: "Satisfaction · \(Fmt.money(p.tn?.rent ?? 0))/mo", bar: p.tn?.sat ?? 0, nav: true)
                 }.buttonStyle(.plain)
+            }
+        }
+    }
+}
+
+
+struct PropMgrScreen: View {
+    @Environment(GameStore.self) private var store
+    var body: some View {
+        let _ = store.rev
+        let g = store.game, c = store.c
+        Page(title: "Property Manager") {
+            if let m = c.pm {
+                let rev = c.props.reduce(0) { $0 + g.rentOf($1) }
+                Note("Manager: \(m.name) · \(m.tag)\nCut of the rent: \(m.pct)% · Fee per property: \(Fmt.money(g.pmRetainer(m.lvl)))/yr\nProperties: \(c.props.count) · Estimated yearly cost: \(Fmt.money(g.pmFee(rev, m)))")
+                SectionTitle("Last year")
+                Note("Tenants found: \(m.found) · Move-outs handled: \(m.out)\nInspections: \(m.insp) · Repairs: \(m.repairs)\nFees paid: \(Fmt.money(m.fee))")
+                Row(icon: "x", title: "Let \(m.name) Go", sub: "Run the rentals yourself again") { store.run { g.pmAsk("pmfire", "0") } }
+            } else {
+                Note("A manager finds tenants, handles move-outs and (from Professional up) inspects and bills tenants for damage. They take a cut of the rent plus a yearly fee for every property you own, so the more you own, the more it costs. You own \(c.props.count).")
+                ForEach(Array(g.pmCands().enumerated()), id: \.offset) { i, x in
+                    Row(icon: "id", title: x.name, title2: "(\(x.tag))", sub: "\(x.pct)% of rent + \(Fmt.money(g.pmRetainer(x.lvl))) per property · \(x.does)") { store.run { g.pmAsk("pmhire", String(i)) } }
+                }
             }
         }
     }

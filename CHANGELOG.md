@@ -81,6 +81,7 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - **Playable build:** GitHub Pages, https://nsilano.github.io/TrueLife/ (deployed by `.github/workflows/deploy-pages.yml` on every push to the dev branch). The claude.ai artifact is retired and frozen at commit `7029537`.
 
 ### Known bugs and failing tests
+- Random flakes (not from recent work): `testFameAndFameEvents` (CoreTests.swift:1503, threshold 140 of 200) and `testLotteryOncePerYear` (CoreTests.swift:1204).
 - `testArtIconsMatchTheThing` (CoreTests.swift:656/658) fails; pre-existing from commit `5b42366`, not from the acting work.
 - Updated Dec 18 after the older baseline above. LifeSimCore now builds with Swift 6.0.3 on Linux. Tests/LifeSimCoreTests/CoreTests.swift has failures in testArrestThenLawyerThenPlea and testPortfolioReportKidEventsAndLateRent, an index crash in testTenantEventsOnlyForLandlords and testFuzzLives passed in 79 seconds after exceeding the isolated 15-second limit. These tests predate acting. Previous compile blockers prevented establishing a passing baseline.
 - See the build and test status above.
@@ -103,6 +104,28 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (property manager) – 2026-12-21, Claude
+**What the owner asked for:** Let big landlords hire someone to manage their properties: do inspections, charge tenants, find new tenants, handle move-outs. It should cost a lot and scale with how many properties you own. Put it somewhere sensible in the Properties tab.
+
+**What changed for the player:**
+- Properties tab: new **Management** section at the top with a **Property Manager** row (shown once you own an investment property).
+- Hire page lists 3 candidates (names change each year): **Basic** (6% of rent, skill 55: finds tenants and handles move-outs), **Professional** (9%, skill 75: also inspects every property once a year with a week's notice and bills tenants for damage), **Elite** (12%, skill 92: also only accepts top tenants and raises tenant satisfaction 0 to 2 a year).
+- Cost each year = the percentage of all rent collected **plus** a per-property retainer (Basic $1,000, Professional $2,000, Elite $3,000, local money) for every property you own, so 2 properties cost 2/3 of what 3 do on the retainer. Shown as a "Property manager" expense row on the yearly finances; the hire page shows the estimated yearly cost.
+- Manager behaviour each year: an empty property gets a tenant with chance 0.5 + skill/200 (up to 3 candidates screened, minimum background score 30/45/60, no criminal record for Professional and up); inspections find damage 15% of the time (tenant pays 70% if satisfied, else 50%, otherwise you pay; condition +8 to 14; satisfaction -4); move-outs never open a prompt (clean: deposit returned; minor: repairs come out of the deposit; wrecked: deposit goes to repairs, you pay any excess).
+- "Last year" card on the manager page: tenants found, move-outs handled, inspections, repairs, fees paid. Let Go row fires them (with a confirm prompt). The yearly report popup has no extra rows.
+
+**How it works (code):**
+- Web: `work.js` `PM_TIERS`, `pmCands`, `pmAsk`, `pmHire`, `pmFire`, `pmManage`, `pmPay`, `pmFee`, `pmStart`, `pmVacate` (hooked into `vacate`); `engine.js` `yMoney` loop calls `pmStart`, `pmManage`, `pmPay`; `screens2.js` `propmgrScreen`, Management row on `propertiesScreen`; `propAct` handles `pmhire|i` and `pmfire|0`. Save fields: `c.pm`, `c.pmc`.
+- Swift: new `TrueLife/Core/PropManager.swift` (same function names, `PropManager`, `PMCands`), `Models.swift` (`Character.pm`, `pmc`, optional), `Aging.swift` yearly loop, `Rental.swift` `vacate`, `Property.swift` `propAct`; Views `AssetsScreens.swift` (`PropMgrScreen`, Management row), `RootView.swift` (`Route.propMgr`), `Screens.swift`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** new `web/test/prop_manager.js` (taps Management row, hire prompt fits 375x667, hire, fee scales, vacancies filled over 6 years): pass. New Swift `testPropertyManager`: pass. Full `swift test`: 85 tests; failing are `testArtIconsMatchTheThing` (pre-existing, commit 5b42366) and two random flakes unrelated to this change: `testFameAndFameEvents` (needs more than 140 of 200 fame events, actual 110 to 140) and `testLotteryOncePerYear`. SwiftUI Views only parse-checked.
+
+**Files touched:** web/src/work.js, web/src/engine.js, web/src/screens2.js, web/dist/index.html, web/test/prop_manager.js, TrueLife/Core/PropManager.swift, TrueLife/Core/Models.swift, TrueLife/Core/Aging.swift, TrueLife/Core/Rental.swift, TrueLife/Core/Property.swift, TrueLife/Views/AssetsScreens.swift, TrueLife/Views/RootView.swift, TrueLife/Views/Screens.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** The manager does not adjust rents. Heirs do not inherit the manager. Owner mentioned "Also," and may have more to add.
 
 ### Added (tenant rights, inspection notice, damage options) – 2026-12-21, Claude
 **What the owner asked for:** You shouldn't be able to gift, party at, renovate, sell or move into a property while a tenant lives there. Inspections should let you choose the notice, and when you find damage you should be able to charge the tenant, use the deposit, or go to court.

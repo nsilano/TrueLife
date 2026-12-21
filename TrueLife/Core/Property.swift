@@ -74,6 +74,8 @@ extension Game {
     public func propAct(_ token: String) -> Result {
         let parts = token.split(separator: "|").map(String.init); guard parts.count == 2 else { return NO("Unknown.") }
         let k = parts[0], ref = parts[1]
+        if k == "pmhire" { return pmHire(ref) }
+        if k == "pmfire" { return pmFire() }
         if k.hasPrefix("insp"), let d = Int(k.dropFirst(4)) { return inspectProp(ref, days: d) }
         if ["party", "renov", "sell", "live"].contains(k), let p = propOf(ref), tenantLock(ref, p) { return NO(Game.lockMsg) }
         switch k {

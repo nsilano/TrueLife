@@ -501,7 +501,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  for(const k of ["art","music","writing"])if(a>=14&&c.skills[k]>=70){const v=ri(0,tr(c.skills[k]*60));if(v>0)inc.push([HOBBIES[k].name+" on the side",v])}
  if(a>=6&&a<18&&parents().length&&!c.prison){const best=Math.max(...parents().map(p=>p.close));
   const al=Math.round(a*(c.wealth==="rich"?ri(40,160):c.wealth==="middle"?ri(8,35):ri(0,8)));if(best>=45&&al>0)inc.push(["Allowance from your parents",al])}
- let pRev=0;for(const p of c.props){tickRental(p);const rent=Math.round(rentOf(p)*(p.tn&&p.tn.late?.5:1));if(rent){inc.push(["Rent: "+p.name,rent]);pRev+=rent}}
+ let pRev=0;pmStart();for(const p of c.props){tickRental(p);const rent=Math.round(rentOf(p)*(p.tn&&p.tn.late?.5:1));if(rent){inc.push(["Rent: "+p.name,rent]);pRev+=rent}pmManage(p)}pmPay(pRev,exp);
  if(c.home.roomer&&home.kind==="own")inc.push(["Rent: spare room",roomRent(c.home)])
  const gross=inc.reduce((s,x)=>s+x[1],0),taxable=(c.job?c.job.salary:0)+(c.retired?c.pension:0);
  const tax=taxOn(taxable);if(tax)exp.push(["Income tax",tax]);

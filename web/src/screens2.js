@@ -31,12 +31,19 @@ function listingScreen(arg){const[sid,lid]=split(arg),X=STORES[sid],L=X&&findL(s
   if(X.kind==="car")h+=`<button class="prim alt" style="margin:10px 16px 0;width:calc(100% - 32px)" data-a="buyl" data-x="${sid}|${lid}|loan"${c.money<L.price*.2?" disabled":""}>Finance it · ${money(Math.round(L.price*.2))} down</button>`}
  return{title:X.kind==="home"?"Property":X.name,html:h}}
 // ----- Properties -----
+function propmgrScreen(){const c=C(),m=c.pm;
+ if(!m)return{title:"Property Manager",html:card(null,`<div class="muted">A manager finds tenants, handles move-outs and (from Professional up) inspects and bills tenants for damage. They take a cut of the rent plus a yearly fee for every property you own, so the more you own, the more it costs. You own ${c.props.length}.</div>`)+pmCands().map((x,i)=>li({a:"pmask",x:"pmhire|"+i,icon:"id",title:x.name,t2:`(${x.tag})`,sub:`${x.pct}% of rent + ${money(pmRetainer(x))} per property · ${x.does}`})).join("")};
+ const r=m.rep||{},rev=c.props.reduce((s,p)=>s+rentOf(p),0);
+ return{title:"Property Manager",html:card(null,il("Manager",m.name)+il("Level",m.tag)+il("Cut of the rent",m.pct+"%")+il("Fee per property",money(pmRetainer(m))+"/yr")+il("Properties",String(c.props.length))+il("Estimated yearly cost",money(pmFee(rev,m)),"var(--coral)"))
+  +card("Last year",il("Tenants found",String(r.found||0))+il("Move-outs handled",String(r.out||0))+il("Inspections",String(r.insp||0))+il("Repairs",String(r.repairs||0))+il("Fees paid",money(r.fee||0)))
+  +li({a:"pmask",x:"pmfire|0",icon:"x",title:"Let "+m.name+" Go",sub:"Run the rentals yourself again"})}}
 function propertiesScreen(){const c=C(),hi=homeInfo(),own=hi.kind==="own";
  let h=card("Where you live",il("Home",homeName())+(c.home.addr?il("Address",c.home.addr)+il("Size",`${c.home.beds}bd/${c.home.baths}ba`):"")+(hi.kind==="rent"?il("Rent",money(hi.rent)+"/yr"):"")
   +(own?il("Value",money(c.home.value))+il("Mortgage",money(c.home.mortgage))+il("Equity",money(homeEquity()),"var(--green)")+il("Upkeep",money(c.home.cond!=null?upkeepOf(c.home):Math.round(c.home.value*.01))+"/yr")+(c.home.cond!=null?statRow("Condition",c.home.cond):""):"")+il("City",c.city));
  if(c.age<18)return{title:"Properties",html:h+card(null,`<div class="muted">You live with your family until you're 18.</div>`)};
  if(own)h=sec("Your home")+li({a:"go",x:"property|home",nav:true,icon:"home",art:homeArt(c.home.type),title:c.home.addr||homeName(),sub:`View your ${c.home.beds?c.home.beds+"br/"+c.home.baths+"ba ":""}${homeName().toLowerCase()}`});
  c.props.forEach(ensureTenant);
+ if(c.props.length)h+=sec("Management")+li({a:"go",x:"propmgr",nav:true,icon:"id",title:"Property Manager",sub:c.pm?`${c.pm.name} · ${c.pm.tag} · ${c.pm.pct}% of rent plus ${money(pmRetainer(c.pm))} per property`:"Hire someone to run your rentals"});
  const vac=c.props.map((p,i)=>[p,i]).filter(([p])=>!p.tn),let_=c.props.map((p,i)=>[p,i]).filter(([p])=>p.tn);
  if(vac.length)h+=sec("Owned")+vac.map(([p,i])=>li({a:"go",x:"property|"+i,nav:true,icon:"home",art:homeArt(p.type),title:p.addr,t2:`(${p.name})`,sub:"Condition",bar:p.cond??60})).join("");
  if(let_.length)h+=sec("Rented out")+let_.map(([p,i])=>li({a:"go",x:"property|"+i,nav:true,icon:"home",art:homeArt(p.type),title:p.addr,t2:`(${p.name})`,sub:`Satisfaction · ${money(p.tn.rent)}/mo`,bar:p.tn.sat})).join("");
@@ -250,7 +257,7 @@ function loansScreen(){const c=C(),sc=creditScore(),L=loanList();
  if(c.loan>0)h+=sec("Student loans")+li({a:"go",x:"finances",nav:true,icon:"cap",title:"Student loans",sub:`${money(c.loan)} · manage in Finances`});
  return{title:"Loans",html:h}}
 Object.assign(SCREENS,{loans:loansScreen});
-Object.assign(SCREENS,{property:propertyScreen,propinfo:propinfoScreen,amenities:amenitiesScreen,giftprop:giftpropScreen});
+Object.assign(SCREENS,{propmgr:propmgrScreen,property:propertyScreen,propinfo:propinfoScreen,amenities:amenitiesScreen,giftprop:giftpropScreen});
 Object.assign(SCREENS,{fleetcars:fleetCarsScreen,dock:dockScreen,hangar:hangarScreen,pcar:pcarScreen,relocate:relocateScreen,fight:fightScreen,special:specialScreen,actor:actorScreen,production:productionScreen,castcrew:castCrewScreen,castperson:castPersonScreen,audition:auditionsScreen,roles:castingScreen,credits:creditsScreen,credit:creditScreen,otherwork:otherWorkScreen,honors:honorsScreen,genres:genresScreen,spec:specScreen,social:socialScreen,socacct:socAcctScreen,fast:fastScreen,shopping:shoppingScreen,store:storeScreen,listing:listingScreen,properties:propertiesScreen,buycar:buycarScreen,garage:garageScreen,assets:assetsScreen,fields:fieldsScreen,jobs:jobsScreen,ptjobs:ptjobsScreen,recruiter:recruiterScreen,military:militaryScreen,gigs:gigsScreen});
 Object.assign(H,{
  shop:x=>{const[s,l]=x.split("|");ui.buy=purchaseInfo(s,l);renderMain()},closebuy:()=>{ui.buy=null;renderMain()},
@@ -363,7 +370,7 @@ function tenantPersonScreen(p){
 Object.assign(H,{
  propinspect:x=>out(inspectProp(x)),useamen:x=>{const[r,id]=split(x);out(useAmen(r,id))},
  giftprop:x=>{const[r,id]=split(x);const res=giftProp(r,id);out(res);if(res.ok&&ui.stack.length)ui.stack=ui.stack.filter(e=>!/^(property|propinfo|amenities|giftprop)$/.test(e.id));renderMain()},
- proplive:x=>out(propAsk("live",x)),proprent:x=>{if(x!=="home"){const st=listingStop(x);if(st)return out(R(st,false));ui.ls=listingState(x);renderMain();return}out(propAsk("rent",x))},propLease:x=>out(leaseInfo(x)),propmaint:x=>out(propAsk("maint",x)),
+ pmask:x=>{const[k,i]=split(x);out(pmAsk(k,i))},proplive:x=>out(propAsk("live",x)),proprent:x=>{if(x!=="home"){const st=listingStop(x);if(st)return out(R(st,false));ui.ls=listingState(x);renderMain();return}out(propAsk("rent",x))},propLease:x=>out(leaseInfo(x)),propmaint:x=>out(propAsk("maint",x)),
  lsclose:()=>{ui.ls=null;renderMain()},lspost:()=>{const L=ui.ls;const r=postListing(L);if(!r.ok||S.rent||(r.modal&&r.modal.tone==="yes"))ui.ls=null;out(r)},rentpick:x=>out(rentChoose(x)),
  propparty:x=>out(propAsk("party",x)),proprenov:x=>out(propAsk("renov",x)),propsell:x=>out(propAsk("sell",x)),
  propact:x=>{const res=propAct(x);ui.buy=null;out(res);if(res.ok&&x.startsWith("sell"))ui.stack=ui.stack.filter(e=>!/^(property|propinfo|amenities|giftprop)$/.test(e.id));renderMain()},

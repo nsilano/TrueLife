@@ -856,6 +856,22 @@ final class CoreTests: XCTestCase {
         XCTAssertNil(g.s.pending)
     }
 
+    func testPropertyManager() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States")
+        g.s.pending = nil; g.c.age = 35; g.c.money = 90_000_000; g.c.st.energy = 100
+        g.c.home = Home(type: "colonial", value: 400000, name: "Colonial", addr: "1 Home St", beds: 3, baths: 2, cond: 80)
+        g.c.props = (0..<2).map { Home(type: "condo", value: 250000, name: "Condo", addr: "\($0) Lake Ave", beds: 2, baths: 1, cond: 70, rented: false) }
+        XCTAssertEqual(g.pmCands().count, 3); XCTAssertEqual(g.pmAsk("pmhire", "1").ask?.buttons.count, 1)
+        _ = g.pmHire("1"); XCTAssertEqual(g.c.pm?.tag, "Professional")
+        let f2 = g.pmFee(0, g.c.pm!); g.c.props.append(g.c.props[0]); let f3 = g.pmFee(0, g.c.pm!)
+        XCTAssertGreaterThan(f3, f2); XCTAssertEqual(f3 * 2, f2 * 3)
+        g.c.props.removeLast()
+        for _ in 0..<6 { g.s.pending = nil; g.s.pq = nil; g.c.st.energy = 100; g.c.money = max(g.c.money, 90_000_000); g.ageUp() }
+        XCTAssertGreaterThanOrEqual(g.c.props.filter { $0.tn != nil }.count, 1)
+        XCTAssertNotNil(g.c.pm)
+        _ = g.pmFire(); XCTAssertNil(g.c.pm)
+    }
     func testTenantRightsAndInspectionNotice() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil, country: "United States")

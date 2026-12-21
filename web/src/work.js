@@ -185,6 +185,7 @@ function propAsk(kind,ref){const c=C(),p=propOf(ref);if(!p)return R("You don't o
  return R("Unknown.",false)}
 const renovCost=p=>Math.round(p.value*.045*(100-p.cond)/50)+500;
 function propAct(token){const [k,ref]=String(token).split("|");
+ if(k==="pmhire")return pmHire(ref);if(k==="pmfire")return pmFire();
  if(/^insp\d+$/.test(k))return inspectProp(ref,+k.slice(4));
  if(["party","renov","sell","live"].includes(k)&&tenantLock(ref,propOf(ref)))return R(LOCKMSG,false);
  if(k==="party")return throwParty(ref);if(k==="renov")return renovate(ref);if(k==="sell")return ref==="home"?sellHome():sellProp(ref);if(k==="rent")return toggleRent(ref);if(k==="maint")return maintain(ref);if(k==="live")return liveHere(ref);return R("Unknown.",false)}
@@ -338,6 +339,7 @@ function vacate(p,why){const t=p.tn;if(!t)return;const c=C(),i=c.props.indexOf(p
  const n=t.first,full=`${t.first} ${t.last}`,verb=why==="evict"?"was evicted from":"moved out of",rent=t.rent;
  delete p.tn;p.rented=false;
  const mo={ref:String(i),lvl,dmg,dep,pre,rent,tn:full,first:n,addr:p.addr,items};
+ if(c.pm)return pmVacate(p,mo);
  const head=`${full} ${verb} ${p.addr}.`;
  const text=lvl==="clean"?`${head}\n\nThe place is in perfect shape, exactly as you handed it over.`
   :lvl==="minor"?`${head}\n\nThey left a few things broken: ${joinList(items)}. Repairs will cost about ${money(dmg)}.`
@@ -365,6 +367,34 @@ function resolveMoveOut(pd,k){const c=C(),m=pd.mo,p=c.props.find(q=>q.addr===m.a
   else if(k===1){const rest=dmg-dep;repair();c.money-=Math.max(dmg,dep);t=dep?(rest>0?`You kept the ${money(dep)} deposit toward the repairs and covered the remaining ${money(rest)}.`:`You kept ${money(dmg)} of the deposit for the repairs and returned the other ${money(-rest)}.`):`You paid ${money(dmg)} to fix the place yourself.`}
   else{c.money-=dep+dmg;repair();add("karma",2);add("mood",-1);t=`You let it go. You returned the ${money(dep)} deposit and paid ${money(dmg)} for the repairs yourself.`}}
  write(t,diff(before,c))}
+// ----- Property manager: hire someone to run the rentals (find tenants, handle move-outs, inspect, bill for damage) for a share of the rent.
+const PM_TIERS=[{lvl:1,tag:"Basic",pct:6,skill:55,does:"Finds tenants and handles move-outs."},{lvl:2,tag:"Professional",pct:9,skill:75,does:"Also inspects every year (1 week notice) and bills tenants for damage."},{lvl:3,tag:"Elite",pct:12,skill:92,does:"Also screens for the best tenants and keeps them happy."}];
+function pmCands(){const c=C();if(!c.pmc||c.pmc.age!==c.age)c.pmc={age:c.age,list:PM_TIERS.map(t=>({...t,name:fname(ch(.5)?"male":"female")+" "+lname()}))};return c.pmc.list}
+function pmHire(i){const c=C(),m=pmCands()[+i];if(!m)return R("Pick a manager.",false);if(c.pm)return R("You already have a property manager.",false);if(!c.props.length)return R("You need an investment property first.",false);
+ return act(0,()=>{c.pm={name:m.name,tag:m.tag,lvl:m.lvl,pct:m.pct,skill:m.skill,since:c.age,rep:{found:0,insp:0,repairs:0,out:0,fee:0,saved:0}};add("stress",-3);return R(`${m.name} is now your property manager. They keep ${m.pct}% of the rent and run your rentals.`)})}
+function pmAsk(kind,i){const c=C(),ask=o=>R("",true,null,{ask:{cat:"Property",icon:o.icon,title:o.title,desc:o.desc,rows:o.rows,buttons:[[o.btn,kind+"|"+i]],a:"propact"}});
+ if(kind==="pmhire"){const m=pmCands()[+i];if(!m)return R("Pick a manager.",false);if(!c.props.length)return R("You need an investment property first.",false);
+  return ask({icon:"id",title:"Hire "+m.name,desc:m.tag+" property manager. "+m.does,rows:[["Cut of the rent",m.pct+"%"],["Yearly fee per property",money(pmRetainer(m))],["Properties managed",String(c.props.length)]],btn:"Hire "+m.name})}
+ return ask({icon:"x",title:"Let "+c.pm.name+" go?",desc:"You will have to run your rentals yourself again.",rows:[],btn:"Let them go"})}
+function pmFire(){const c=C();if(!c.pm)return R("You have no manager.",false);const n=c.pm.name;return act(0,()=>{c.pm=null;return R(`You let ${n} go. The rentals are yours to run again.`)})}
+function pmManage(p){const c=C(),m=c.pm;if(!m||!p.addr)return;const rep=m.rep||(m.rep={found:0,insp:0,repairs:0,out:0,fee:0,saved:0});
+ if(!p.tn&&p.rented===false&&ch(.5+m.skill/200)){const L={rent:marketRent(p),feat:"none",loc:p.loc||"quiet",pet:"cats",dep:"1"},minImp=[30,45,60][m.lvl-1];
+  for(let k=0;k<3;k++){const t=mkCandidate(p,L);if(t.imp>=minImp&&t.crim<=(m.lvl>=2?0:1)){moveIn(p,L,t);rep.found++;write(`${m.name} found a tenant for ${p.addr}: ${t.first} ${t.last} at ${money(L.rent)} a month.`);break}}}
+ const t=p.tn;if(!t)return;
+ if(m.lvl>=3)t.sat=clamp(t.sat+ri(0,2));
+ if(m.lvl>=2&&p.insp!==c.age){p.insp=c.age;rep.insp++;t.sat=clamp(t.sat+1);
+  if(ch(.15)){const dmg=Math.max(px(300),Math.round(p.value*ri(2,8)/1000)),pays=ch(t.sat>=50?.7:.5);if(!pays)c.money-=dmg;t.sat=clamp(t.sat-4);if(p.cond!=null)p.cond=Math.min(100,p.cond+ri(8,14));rep.repairs++;
+   write(`${m.name} found damage at ${p.addr} and had it fixed. ${t.first} ${pays?"paid for it":"refused to pay, so you covered "+money(dmg)}.`)}}}
+const pmRetainer=m=>px(1000*m.lvl);
+function pmFee(rev,m=C().pm){return Math.round(rev*m.pct/100)+C().props.length*pmRetainer(m)}
+function pmPay(rev,exp){const c=C(),m=c.pm;if(!m)return;const fee=pmFee(rev,m);m.rep=m.rep||{};m.rep.fee=fee;if(fee)exp.push(["Property manager",fee])}
+function pmStart(){const m=C().pm;if(m)m.rep={found:0,insp:0,repairs:0,out:0,fee:0,saved:0}}
+function pmVacate(p,mo){const c=C(),{lvl,dmg,dep,pre,first:n,addr}=mo,m=c.pm;if(m.rep)m.rep.out++;
+ const fixc=()=>{if(p.cond!=null)p.cond=Math.max(p.cond,Math.min(100,pre-ri(0,4)))};let t;
+ if(lvl==="clean"){c.money-=dep;t=`${m.name} handled ${n} moving out of ${addr}. The place was fine and the deposit went back.`}
+ else if(lvl==="minor"){const used=Math.min(dep,dmg);c.money-=dep-used+dmg;fixc();t=`${m.name} handled ${n} moving out of ${addr}, and charged ${money(used)} of the deposit for repairs. The repairs cost ${money(dmg)}.`}
+ else{c.money-=Math.max(dmg,dep);fixc();t=`${m.name} handled ${n} moving out of ${addr}. The place was wrecked: the deposit went toward the ${money(dmg)} repairs.`}
+ write(t)}
 function tickRental(p){const c=C();const t=tenantOf(p);if(!t){if(p.cond!=null)p.cond=Math.min(100,p.cond+0);return}
  t.age++;t.yrs++;t.late=false;t.close=clamp(t.close+ri(-4,3));t.sat=clamp(t.sat+Math.round((tenTarget(p,t)-t.sat)/2)+ri(-5,5));
  const pet=lsGet(LS_PET,t.pet);
