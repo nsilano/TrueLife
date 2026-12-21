@@ -298,8 +298,8 @@ extension Game {
             o.cat = kind == "boat" ? "Boat" : "Aircraft"; o.desc = "Take this \(L.name) home today!"
             let up = jsRound(Double(L.price) * (kind == "boat" ? 0.05 : 0.035) + (kind == "boat" ? 900 : kind == "heli" ? 8000 : 6000))
             o.rows += [("Type", L.cls ?? ""), ("Age", "\(L.age ?? 0) years"), ("Condition", condWord(L.cond)), ("Yearly Expense", Fmt.money(up))]
-            o.rows.append(("Requires", kind == "boat" ? "Boating license or captain" : "Pilot’s license or hired pilot"))
-            if kind != "boat" { o.rows.append(("Crew compensation", Fmt.money(Pr.px(pilotProfile(L.name).salary)) + "/yr")) }
+            o.rows.append(("Requires", kind == "boat" ? "Boating license or captain" : "Pilot’s license or model-certified crew"))
+            if kind != "boat" { o.rows.append(("Annual crew cost", Fmt.money(Pr.px(pilotProfile(L.name).salary)) + "/yr")) }
             o.buttons = [("Buy it with cash", "cash")]
         default:
             o.cat = kind == "jewel" || kind == "fake" ? "Jewelry" : kind == "instr" ? "Instrument" : kind == "bike" ? "Bicycle" : "Item"

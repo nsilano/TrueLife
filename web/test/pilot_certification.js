@@ -7,6 +7,16 @@ const c=C();c.age=35;c.money=1e9;c.lic.pilot=false;c.st.energy=100;S.pending=nul
 const plane=(name,kind="plane")=>({name,kind,value:1e6,cond:100});
 c.garage=[plane("Skylark Trainer"),plane("Long-Range Jet"),plane("Robin Light Helicopter","heli"),plane("Nimbus Light Jet"),plane("Long-Range Jet")];
 assert.equal(pilotModels().length,4);
+const light=pilotProfile("Nimbus Light Jet"), heavy=pilotProfile("Long-Range Jet");
+assert.equal(light.captain,141000);assert.equal(light.firstOfficer,0);assert.equal(light.salary,195000);
+assert.equal(heavy.captain,350000);assert.equal(heavy.firstOfficer,125000);
+assert.equal(heavy.salary,heavy.captain+heavy.firstOfficer+heavy.overhead);
+const listing=stock("air")[0];
+const purchase=purchaseInfo("air",listing.id);
+assert(purchase.rows.some(([label,value])=>label==="Annual crew cost"&&value===money(pilotProfile(listing.name).salary)+"/yr"));
+assert(purchase.rows.some(([label,value])=>label==="Requires"&&value.includes("model-certified crew")));
+assert.equal(staffAsk("pilot",false,"Long-Range Jet").ask.rows[1][0],"First officer base pay");
+assert.equal(staffAsk("pilot",false,"Nimbus Light Jet").ask.rows[2][0],"Annual crew cost");
 assert(staffHire("pilot").ok);assert.equal(staffSalary("pilot"),100000);
 assert(!useGarage(1,true).ok);assert.equal(garageTripAsk(1).ask.a,"pilottrain");
 assert(!pilotTrain("Unowned Aircraft").ok);
@@ -15,7 +25,7 @@ assert(pilotTrain("Skylark Trainer").ok);assert.equal(c.money,cash-8500);assert(
 assert(pilotCertified("Skylark Trainer"));assert(!pilotCertified("Long-Range Jet"));assert(!pilotCertified("Robin Light Helicopter"));
 q=pilotTrainCosts("Long-Range Jet");assert.equal(q.training,120000);assert.equal(q.uplift,520000);assert.equal(q.salary,620000);assert.equal(q.total,640000);
 cash=c.money;c.money=q.total-1;assert(!pilotTrain("Long-Range Jet").ok);assert.equal(c.money,q.total-1);assert(!pilotCertified("Long-Range Jet"));c.money=cash;
-assert(pilotTrain("Long-Range Jet").ok);assert.equal(c.money,cash-q.total);assert.equal(staffSalary("pilot"),620000);assert.equal(pilotProfile("Long-Range Jet")[3],2);
+assert(pilotTrain("Long-Range Jet").ok);assert.equal(c.money,cash-q.total);assert.equal(staffSalary("pilot"),620000);assert.equal(pilotProfile("Long-Range Jet").crew,2);
 assert(staffQualified(c.garage[4]));assert(!staffQualified(c.garage[3]));assert(!useGarage(2,true).ok);
 cash=c.money;assert(useGarage(1,true).ok);assert.equal(c.money,cash-14000);assert.equal(employee("pilot").trips,1);
 assert.equal(pilotTrainCosts("Nimbus Light Jet").uplift,0);assert(pilotTrain("Nimbus Light Jet").ok);assert.equal(staffSalary("pilot"),620000);

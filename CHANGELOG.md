@@ -3,10 +3,10 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (not merged; `main` is outdated) · commit after this push: see `git log -1`_
+_Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- Pilot employees (web + Swift): specific aircraft-model certification, paid training and salary upgrades, aircraft-dependent flight fees and $100k–$620k annual fully loaded compensation; large jets use an abstracted two-pilot crew. Existing pilots must qualify before flying.
+- Pilot employees (web + Swift): specific aircraft-model certification, paid training and salary upgrades, aircraft-dependent flight fees and $100k–$620k annual fully loaded compensation. Hiring quotes show captain pay, first officer pay for two-pilot crews, and annual employer costs. Existing pilots must qualify before flying.
 - Asset menu organization: Licenses is in Vehicles and Employees has its own section banner (web + SwiftUI).
 - Employees (web + Swift): Assets → Employees (its own section banner) centralizes the existing property manager and adds paid private pilots, boat captains, finance and social media managers, and fleet mechanics. Crew can operate owned vehicles without the player’s license; annual standby pay plus trip fees. Passive posting uses normal platform monetization; finance invests a small share of surplus, mechanics pay normal maintenance costs.
 - Collector vehicle valuation (web + Swift): purchase mileage now persists; daily driving adds 8,000–12,000 miles/year and Drive adds 100–300. Collector-grade parked/stored cars (condition >=85, mileage <=25,000) retain their value; ordinary and high-mileage cars depreciate. Mileage shown on owned-car details.
@@ -54,7 +54,8 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - **Riot mini-game:** planned as a snake-style game where you gather 10 inmates and then the riot happens (injuries, deaths, extended sentence). For now it is a prompt (`riotPrompt`/`resolveRiot` in `web/src/actions.js`; `Core/PrisonLife.swift`). Build the game once portraits exist.
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
-### Build and test status (updated 2026-12-20)
+### Build and test status (updated 2026-12-21)
+- Pilot payroll breakdown, certification and employee web regressions passed, including the Chromium hiring and training flow at 375×667. The Swift toolchain is unavailable in this environment.
 - Pilot certification engine, employee engine, asset menu, car value and unique icon regressions pass. Native and browser pilot regression added, Swift/Chromium unavailable.
 - Assets menu section markup regression, employee engine and art uniqueness pass. Playwright/Swift unavailable.
 - Employees: web engine tests cover hires, crew licensing and fees, social payouts, investments, maintenance, payroll and resignation; car storage/value, actor engine and unique icons regressions pass. Native test added; Swift and Chromium unavailable in this environment.
@@ -113,6 +114,26 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (Aircraft crew pay breakdown) – 2026-12-21, ChatGPT
+**What the owner asked for:** Make private pilot costs realistic for the aircraft and require pilots to qualify on each model they fly.
+
+**What changed for the player:**
+- Certified hiring quotes show annual captain and first officer base pay, employer taxes, benefits and recurrent training, the annual crew cost, and the per-flight fee. Dealer quotes identify the need for a model-certified crew when hiring and show the annual crew cost.
+- USD base pay and annual employer costs: Skylark Trainer $65,000/$35,000, Cirrus-style Cruiser $95,000/$30,000, Aerowing Turboprop $130,000/$50,000, Nimbus Light Jet $141,000/$54,000, Falcon-class Business Jet $220,000 captain + $110,000 first officer + $115,000 employer costs, Long-Range Jet $350,000 + $125,000 + $145,000, Promo Blimp $120,000 + $65,000 + $75,000, Robin Light Helicopter $100,000/$40,000, Gryphon Executive Chopper $165,000/$60,000, Rescue Rotor $130,000/$50,000. Unknown legacy models use $130,000/$50,000.
+- The existing model-specific rating, initial certification training charges, annual totals, and per-flight fees carry forward. Two-pilot crews use one employee record.
+
+**How it works (code):**
+- Web: `pilotProfile` derives annual pay and crew size from the compensation components. `pilotHireRows`, the dealer quote, and the Employees screen use the same profile.
+- Swift: `PilotProfile` computes the same totals, and the certified hire and aircraft dealer prompts use them. Existing saves retain their qualifications and paid compensation fields.
+
+**Web ↔ Swift parity:** Implemented in both.
+
+**Tests:** Web pilot certification, employee engine, and Chromium pilot hiring and training passed. Swift regression updated. Swift was not compiled because the toolchain is unavailable.
+
+**Files touched:** `CHANGELOG.md`, `Tests/LifeSimCoreTests/CoreTests.swift`, `TrueLife/Core/Employees.swift`, `TrueLife/Core/Market.swift`, `web/dist/index.html`, `web/src/market.js`, `web/src/screens2.js`, `web/src/work.js`, `web/test/pilot_certification.js`, `web/test/pilot_certification_ui.js`.
+
+**Not done / follow-ups:** Run the updated Swift test on a machine with Swift.
 
 ### Changed (Private pilot pay and aircraft certifications) – 2026-12-20, ChatGPT
 **What the owner asked for:** Increase pilot compensation to realistic game levels and require a paid aircraft-specific qualification when the hired pilot cannot fly a particular owned aircraft.

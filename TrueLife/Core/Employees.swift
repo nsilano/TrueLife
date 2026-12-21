@@ -10,7 +10,9 @@ public struct Employee: Codable, Equatable {
 }
 
 public struct PilotProfile {
-    public let salary: Int, training: Int, fee: Int, crew: Int
+    public let captain: Int, firstOfficer: Int, overhead: Int, training: Int, fee: Int
+    public var salary: Int { captain + firstOfficer + overhead }
+    public var crew: Int { firstOfficer > 0 ? 2 : 1 }
 }
 
 public struct EmployeeRole {
@@ -28,18 +30,18 @@ extension Game {
     ]
     public func employee(_ k: String) -> Employee? { c.staff?[k] }
     static let pilotTypes: [String: PilotProfile] = [
-        "Skylark Trainer": .init(salary: 100000, training: 8500, fee: 2500, crew: 1),
-        "Cirrus-style Cruiser": .init(salary: 125000, training: 12000, fee: 3000, crew: 1),
-        "Aerowing Turboprop": .init(salary: 180000, training: 25000, fee: 5000, crew: 1),
-        "Nimbus Light Jet": .init(salary: 195000, training: 35000, fee: 6000, crew: 1),
-        "Falcon-class Business Jet": .init(salary: 445000, training: 75000, fee: 8500, crew: 2),
-        "Long-Range Jet": .init(salary: 620000, training: 120000, fee: 12000, crew: 2),
-        "Promo Blimp": .init(salary: 260000, training: 45000, fee: 6500, crew: 2),
-        "Robin Light Helicopter": .init(salary: 140000, training: 18000, fee: 3500, crew: 1),
-        "Gryphon Executive Chopper": .init(salary: 225000, training: 40000, fee: 6500, crew: 1),
-        "Rescue Rotor": .init(salary: 180000, training: 30000, fee: 5000, crew: 1)
+        "Skylark Trainer": .init(captain: 65000, firstOfficer: 0, overhead: 35000, training: 8500, fee: 2500),
+        "Cirrus-style Cruiser": .init(captain: 95000, firstOfficer: 0, overhead: 30000, training: 12000, fee: 3000),
+        "Aerowing Turboprop": .init(captain: 130000, firstOfficer: 0, overhead: 50000, training: 25000, fee: 5000),
+        "Nimbus Light Jet": .init(captain: 141000, firstOfficer: 0, overhead: 54000, training: 35000, fee: 6000),
+        "Falcon-class Business Jet": .init(captain: 220000, firstOfficer: 110000, overhead: 115000, training: 75000, fee: 8500),
+        "Long-Range Jet": .init(captain: 350000, firstOfficer: 125000, overhead: 145000, training: 120000, fee: 12000),
+        "Promo Blimp": .init(captain: 120000, firstOfficer: 65000, overhead: 75000, training: 45000, fee: 6500),
+        "Robin Light Helicopter": .init(captain: 100000, firstOfficer: 0, overhead: 40000, training: 18000, fee: 3500),
+        "Gryphon Executive Chopper": .init(captain: 165000, firstOfficer: 0, overhead: 60000, training: 40000, fee: 6500),
+        "Rescue Rotor": .init(captain: 130000, firstOfficer: 0, overhead: 50000, training: 30000, fee: 5000)
     ]
-    public func pilotProfile(_ name: String) -> PilotProfile { Game.pilotTypes[name] ?? .init(salary: 180000, training: 25000, fee: 5000, crew: 1) }
+    public func pilotProfile(_ name: String) -> PilotProfile { Game.pilotTypes[name] ?? .init(captain: 130000, firstOfficer: 0, overhead: 50000, training: 25000, fee: 5000) }
     public var pilotModels: [String] {
         var seen = Set<String>()
         return c.garage.filter { $0.kind == "plane" || $0.kind == "heli" }.map { $0.name }.filter { seen.insert($0).inserted }
@@ -59,7 +61,7 @@ extension Game {
         let t = pilotTrainCosts(name), crew = pilotProfile(name).crew
         var p = PurchaseInfo(sid: "staff", lid: name, icon: "plane", title: name, cat: "Pilot Training", desc: "Train and certify your crew for this aircraft model. " + (crew == 2 ? "Includes a qualified second pilot. " : "") + "The flight is not included.")
         p.art = "license_pilot"; p.act = "pilottrain"
-        p.rows = [("Certification", Fmt.money(t.training)), ("Salary increase this year", Fmt.money(t.uplift)), ("New annual compensation", Fmt.money(t.salary)), ("Total due", Fmt.money(t.total))]
+        p.rows = [("Certification", Fmt.money(t.training)), ("Payroll increase this year", Fmt.money(t.uplift)), ("New annual compensation", Fmt.money(t.salary)), ("Total due", Fmt.money(t.total))]
         p.buttons = [("Pay and train", name)]
         var r = R(""); r.ask = p; return r
     }
@@ -99,7 +101,23 @@ extension Game {
         if let cert, k != "pilot" || !pilotModels.contains(cert) { return NO("Pick an owned aircraft.") }
         var p = PurchaseInfo(sid: "staff", lid: k, icon: d.icon, title: fire ? "Let \(employee(k)?.name ?? "") go?" : "Hire \(d.title)", cat: "Employees", desc: fire ? "Their services stop immediately. Salary already paid is not refunded." : (cert.map { "Recruit a crew already certified on the " + $0 + "." } ?? d.desc))
         p.art = d.art; p.act = "staff"
-        if !fire { p.rows = [("Yearly salary", Fmt.money(cert.map { Pr.px(pilotRawSalary([$0])) } ?? staffSalary(k)))]; if let cert { let profile = pilotProfile(cert); p.rows += [("Crew size", String(profile.crew)), ("Per flight", Fmt.money(Pr.px(profile.fee)))] } else if d.fee > 0 { p.rows.append(("Per trip", Fmt.money(staffFee(k)))) } }
+        if !fire {
+            if let cert {
+                let profile = pilotProfile(cert)
+                p.rows = [("Captain base pay", Fmt.money(Pr.px(profile.captain)))]
+                if profile.firstOfficer > 0 {
+                    p.rows.append(("First officer base pay", Fmt.money(Pr.px(profile.firstOfficer))))
+                }
+                p.rows += [
+                    ("Taxes, benefits & recurrent training", Fmt.money(Pr.px(profile.overhead))),
+                    ("Annual crew cost", Fmt.money(Pr.px(profile.salary))),
+                    ("Per flight", Fmt.money(Pr.px(profile.fee)))
+                ]
+            } else {
+                p.rows = [("Yearly salary", Fmt.money(staffSalary(k)))]
+                if d.fee > 0 { p.rows.append(("Per trip", Fmt.money(staffFee(k)))) }
+            }
+        }
         p.buttons = [(fire ? "Let them go" : "Hire", k + "|" + (fire ? "fire" : "hire" + (cert.map { "|" + $0 } ?? "")))]
         var r = R(""); r.ask = p; return r
     }

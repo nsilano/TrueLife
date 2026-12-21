@@ -124,7 +124,7 @@ function purchaseInfo(sid,lid){const X=STORES[sid],L=X&&findL(sid,lid),c=C();if(
   if(homeInfo().kind==="own")R("Rents for",money(marketRent({value:L.price,cond:L.cond}))+"/mo");
   o.buttons=[["Apply for a mortgage","mortgage"],["Buy it with cash","cash"]]}
  else if(X.kind==="plane"||X.kind==="heli"||X.kind==="boat"){o.cat=X.kind==="boat"?"Boat":"Aircraft";o.desc=`Take this ${L.name} home today!`;R("Type",L.cls);R("Age",L.age+" years");R("Condition",condWord(L.cond));
-  R("Yearly Expense",money(Math.round(L.price*(X.kind==="boat"?.05:.035)+(X.kind==="boat"?900:X.kind==="heli"?8000:6000))));R("Requires",X.kind==="boat"?"Boating license or captain":"Pilot’s license or hired pilot");if(X.kind!=="boat")R("Crew compensation",money(px(pilotProfile(L.name)[0]))+"/yr");o.buttons=[["Buy it with cash","cash"]]}
+  R("Yearly Expense",money(Math.round(L.price*(X.kind==="boat"?.05:.035)+(X.kind==="boat"?900:X.kind==="heli"?8000:6000))));R("Requires",X.kind==="boat"?"Boating license or captain":"Pilot’s license or model-certified crew");if(X.kind!=="boat")R("Annual crew cost",money(px(pilotProfile(L.name).salary))+"/yr");o.buttons=[["Buy it with cash","cash"]]}
  else{o.cat=X.kind==="jewel"||X.kind==="fake"?"Jewelry":X.kind==="instr"?"Instrument":X.kind==="bike"?"Bicycle":"Item";o.desc=`Add this ${L.name.toLowerCase()} to your collection.`;
   if(X.kind==="jewel")R("Holds its value","Yes");if(X.kind==="fake")R("Resale value","Next to nothing");R("Condition",condWord(L.cond))}
  return o}
