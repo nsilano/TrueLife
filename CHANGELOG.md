@@ -6,7 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- Acting classes (web + Swift): parent funding odds rebalanced to base 55% poor, 90% middle, 97% rich; household adjustments softened and two refusals (not one) are needed to lock parental funding for the year. Existing lessons, self-funding, prices and skill gains unchanged. Engine regression passed; Playwright browser and Swift toolchain unavailable here.
+- Acting classes (web + Swift): parent funding odds rebalanced to base 35% poor, 65% middle, 90% rich; household adjustments softened and two refusals (not one) are needed to lock parental funding for the year. Existing lessons, self-funding, prices and skill gains unchanged. Engine regression passed; Playwright browser and Swift toolchain unavailable here.
 - Rental profitability (web + Swift): annual upkeep now 0.08–0.20% of current value, market rent yield 10% before condition adjustment (old 6.5%), maintenance and damage costs lowered, manager retainer capped at 0.1% per property. Old leases receive a one-time rate and tenant-income correction at age-up; existing deposits unchanged. Managed vacancies filled during the year collect 10 months of rent, and managers screen up to eight applicants. Six-year seeded simulations show net profit grows for larger cash and financed portfolios; exceptional losses still possible.
 - Employee Actions (web + Swift): automatic property manager searches, maintenance, inspections, move-outs, rent decisions, finance investments, social media posts, vehicle service and unpaid staff departures appear in one yearly timeline entry immediately after the income/expenses summary. Outside age-up, delegated actions are logged immediately.
 - Property Manager (web + SwiftUI): Auto-Adjust Rent uses a switch with a wrapped description. The existing rent adjustment rules still apply.
@@ -121,6 +121,25 @@ _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (fine-tune acting class approval rates) – 2026-12-21, ChatGPT
+**What the owner asked for:** Lower the newly increased parental approval base rates to 35% poor, 65% middle, and 90% wealthy.
+
+**What changed for the player:**
+- The base rates are now exactly 35%, 65%, 90% respectively (previously 55%, 90%, 97%). Existing family relationship/wealth modifiers, 3-point funded-lesson penalty, two-refusal lockout, self-funding and lesson limits unchanged.
+
+**How it works (code):**
+- Web: `web/src/work.js` → actingParentOdds base table and middle-class fallback.
+- Swift: `TrueLife/Core/Acting.swift` → matching base table and fallback.
+- No new data or migration.
+
+**Web ↔ Swift parity:** Done in both; Swift uncompiled.
+
+**Tests:** `web/test/acting_parent_balance.js` passes (1,000 seeded years per tier: 35.9%, 65.6%, 89.5% first approval); `web/test/actor_engine.js` passes. Swift testActingParentFunding updated; Swift toolchain and browser executable unavailable.
+
+**Files touched:** `web/src/work.js`, `web/test/acting_parent_balance.js`, `web/dist/index.html`, `TrueLife/Core/Acting.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Native and Playwright tests remain unverified.
 
 ### Changed (acting class parental approval balance) – 2026-12-21, ChatGPT
 **What the owner asked for:** Parents always say no to acting classes; rebalance the funding chance.

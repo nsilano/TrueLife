@@ -941,7 +941,7 @@ function finishFilm(){
 function actingParentOdds(){
  const c=C(),p=parents();if(!p.length||yrCount("actingParentNo")>=2)return 0;
  const bond=Math.floor(p.reduce((n,x)=>n+x.close,0)/p.length),wealth=Math.floor(p.reduce((n,x)=>n+(x.wealth??50),0)/p.length);
- return Math.min(98,Math.max(20,({poor:55,middle:90,rich:97}[c.wealth]??90)+Math.trunc((bond-50)/5)+Math.trunc((wealth-50)/10)-(p.length===1?4:0)-Math.min(9,3*ppl("sibling").length)-3*yrCount("actingParentPaid")))
+ return Math.min(98,Math.max(20,({poor:35,middle:65,rich:90}[c.wealth]??65)+Math.trunc((bond-50)/5)+Math.trunc((wealth-50)/10)-(p.length===1?4:0)-Math.min(9,3*ppl("sibling").length)-3*yrCount("actingParentPaid")))
 }
 function actorAction(command){return act(0,()=>{
  const c=C();if(c.prison||(["lesson","train","paylesson"].includes(command)?c.age<8:c.age<14||(c.retired&&!command.startsWith("contact"))))return R("Acting is unavailable right now.",false);

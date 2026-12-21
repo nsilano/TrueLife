@@ -319,7 +319,7 @@ extension Game {
         guard !p.isEmpty, yrCount("actingParentNo") < 2 else { return 0 }
         let bond = p.reduce(0) { $0 + $1.close } / p.count
         let wealth = p.reduce(0) { $0 + ($1.wealth ?? 50) } / p.count
-        let base = ["poor":55,"middle":90,"rich":97][c.wealth] ?? 90
+        let base = ["poor":35,"middle":65,"rich":90][c.wealth] ?? 65
         let odds = base + (bond - 50) / 5 + (wealth - 50) / 10 - (p.count == 1 ? 4 : 0) - min(9,3 * ppl("sibling").count) - 3 * yrCount("actingParentPaid")
         return min(98,max(20,odds))
     }

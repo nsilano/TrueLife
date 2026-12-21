@@ -2045,8 +2045,9 @@ extension CoreTests {
         g.newLife(nil,nil,nil,country:"United States"); g.s.pending = nil; g.c.age = 10; g.c.money = 0; g.c.wealth = "poor"
         for p in g.parents { g.mutate(p.id) { $0.close = 50; $0.wealth = 50 } }
         let poor = g.actingParentOdds()
+        g.c.wealth = "middle"; XCTAssertEqual(g.actingParentOdds(),poor + 30)
         g.c.wealth = "rich"; let rich = g.actingParentOdds()
-        XCTAssertGreaterThan(rich,poor + 35)
+        XCTAssertEqual(rich,poor + 55)
         for p in g.parents { g.mutate(p.id) { $0.close = 10 } }
         XCTAssertLessThan(g.actingParentOdds(),rich)
         g.c.wealth = "poor"
