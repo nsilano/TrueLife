@@ -636,6 +636,37 @@ final class CoreTests: XCTestCase {
         let legacy = try JSONDecoder().decode(Car.self, from: JSONEncoder().encode(daily))
         XCTAssertFalse(legacy.isStored)
     }
+    func testEmployeesAndPaidCrew() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States")
+        g.c.age = 35; g.c.money = 1_000_000_000; g.c.lic["pilot"] = false; g.s.pending = nil
+        let listing = try XCTUnwrap(g.stock("air").first)
+        _ = g.buyListing("air", listing.id, mortgage: false)
+        XCTAssertTrue(g.c.garage.isEmpty)
+        let cash = g.c.money
+        XCTAssertTrue(g.staffHire("pilot").ok)
+        XCTAssertEqual(g.c.money, cash - g.staffSalary("pilot"))
+        XCTAssertFalse(g.staffHire("pilot").ok)
+        XCTAssertTrue(g.buyListing("air", listing.id, mortgage: false).ok)
+        XCTAssertEqual(g.c.garage.count, 1)
+        XCTAssertFalse(g.useGarage(0).ok)
+        let beforeFlight = g.c.money
+        let fuel = max(50, jsRound(Double(g.c.garage[0].value) * 0.002))
+        XCTAssertTrue(g.useGarage(0, withStaff: true).ok)
+        XCTAssertEqual(g.c.money, beforeFlight - fuel - g.staffFee("pilot"))
+        XCTAssertEqual(g.employee("pilot")?.trips, 1)
+        XCTAssertTrue(g.staffHire("social").ok)
+        var account = SocialAccount(); account.f = 100_000
+        g.c.social.acc = ["instagram": account]
+        g.staffSocial(); g.staffSocial()
+        XCTAssertEqual(g.c.social.acc?["instagram"]?.yp, 3)
+        g.c.age += 1
+        var expenses: [FinRow] = []; g.staffRenew(&expenses); g.staffRenew(&expenses)
+        XCTAssertEqual(expenses.count, 2)
+        XCTAssertTrue(g.staffFire("pilot").ok)
+        XCTAssertFalse(g.useGarage(0, withStaff: true).ok)
+    }
+
     func testCollectorCarValueAndMileage() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil, country: "United States")

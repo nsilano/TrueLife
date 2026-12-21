@@ -395,6 +395,7 @@ public struct Character: Codable, Equatable {
     /// A stalker is still following a famous character.
     public var stalk: Bool? = nil
     public var pm: PropManager? = nil
+    public var staff: [String: Employee]? = nil
     public var pmc: PMCands? = nil
     public var pmset: PMSet? = nil
     public var finance: Finance? = nil

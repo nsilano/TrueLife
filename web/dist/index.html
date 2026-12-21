@@ -1894,7 +1894,7 @@ function finSummary(){const c=C(),sp=ppl("spouse")[0],f=c.finance;
  const credit=c.age>=18?creditScore()+" ("+creditWord(creditScore())+")":null;
  return{owned,debts,credit,spouse:sp||null,cash:c.money,invest:c.invest,mine,hers,combined:mine+hers,tax:mine>0?Math.round(taxOn(regular)/mine*1000)/10:0,
   outflow:f?Math.round(f.spent/12):Math.round(((homeInfo().kind==="rent"?homeInfo().rent:homeInfo().kind==="own"?(c.home.pay||0):0)+taxOn(regular))/12),assets:nw+liab,liab,net:nw}}
-function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
+function yMoney(){const c=C(),a=c.age,inc=[],exp=[];staffRenew(exp);staffSocial();
  if(c.job)inc.push([jobTitle(c.job),c.job.vol?Math.round(c.job.salary*(.35+rnd()*1.5)):c.job.salary]);
  const acting=actingPaid();if(acting)inc.push(["Acting income (after commission)",acting]);
  if(c.retired&&c.pension)inc.push(["Pension",c.pension]);
@@ -1924,7 +1924,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  else if(!c.prison&&a>=18&&home.kind==="parents")exp.push(["Chipping in at home",px(1500)]);
  for(const k of allCars()){if(k.loan>0){k.loan=Math.round(k.loan*1.06);const pay=Math.min(k.loan,k.pay||k.loan);exp.push(["Car payment",pay]);k.loan-=pay;if(k.loan<=0){k.loan=0;k.pay=0}}
   exp.push(["Car costs",Math.round(k.value*.08)+1200]);const daily=k===c.car&&!k.stored;k.miles=carMileage(k)+(daily?ri(8000,12000):0);
-  k.cond=Math.max(0,(k.cond??70)-(k.stored?ri(0,1):daily?ri(5,12):ri(2,4)));k.value=carAnnualValue(k,daily);if(daily&&k.cond<25){exp.push(["Breakdown repairs",Math.round(k.value*.05)+400]);k.cond=50}}
+  k.cond=Math.max(0,(k.cond??70)-(k.stored?ri(0,1):daily?ri(5,12):ri(2,4)));staffService(k,exp);k.value=carAnnualValue(k,daily);if(daily&&k.cond<25){exp.push(["Breakdown repairs",Math.round(k.value*.05)+400]);k.cond=50}}
  // Keeping a stolen car is a risk every year: more if it's your daily driver.
  if(!c.prison&&!S.pending)for(const k of allCars())if(k.stolen&&ch(k===c.car?.1:.04)){write(stolenCarCaught(k,k===c.car?"The police spotted the stolen % you drive every day and arrested you.":"The police tracked down the stolen % parked in your garage and arrested you."));break}
  noLicenseEvent();
@@ -1949,6 +1949,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  if(tuition&&c.money<0){const b=Math.min(-c.money,tuition);c.loan+=b;c.money+=b;write(`You took out a ${money(b)} student loan to cover tuition.`)}
  // Investments
  let ret=0;if(c.invest>0){const r=.07+(rnd()+rnd()+rnd()-1.5)*.28;ret=Math.round(c.invest*r);c.invest=Math.max(0,c.invest+ret)}
+ staffInvest();
  if(c.home.value){if(c.home.cond!=null)c.home.cond=Math.max(5,c.home.cond-ri(1,4));appreciate(c.home,hmkt)}
  c.finance={inc,exp,ret,gross,spent};
  if(gross||spent){const nm=n=>n.replace(/^Rent: (.*)$/,"Rent from $1").replace(/^Upkeep: (.*)$/,"$1 upkeep").replace(/^Property tax: (.*)$/,"$1 property tax").replace(/^Mortgage: (.*)$/,"$1 mortgage"),
@@ -3516,8 +3517,8 @@ function buyListing(sid,lid,mode){const X=STORES[sid],c=C();if(!X)return R("Unkn
    soldOut(sid,lid);glow(6);
    if(homeInfo().kind==="own"){it.props.push(rec);return deal("Property acquired!",`You bought ${aOrAn(L.name)} ${L.name.toLowerCase()} at ${L.addr} as an investment. List it for rent from its property page to start earning about ${money(marketRent(rec))} a month.`+(mode==="mortgage"&&t.income<t.need?" Your cash reserves secured the mortgage.":""))}
    it.home=rec;return deal("Welcome home!",`You bought ${aOrAn(L.name)} ${L.name.toLowerCase()} at ${L.addr} for ${money(price)}${mode==="mortgage"?" with a mortgage":" in cash"}. You moved in right away.`+(mode==="mortgage"&&t.income<t.need?" Your cash reserves secured the mortgage.":""))}
-  if(X.kind==="plane"||X.kind==="heli"){if(!it.lic.pilot){return denied("Grounded",pick(["The salesperson asked if you could point to the pilot's seat. You can't buy this without a pilot's license.","You tried to kick the tires. The salesperson gently suggested flight school first.","The dealer laughed, then realized you were serious, then stopped laughing. You need a pilot's license."]))}}
-  if(X.kind==="boat"&&!it.lic.boat)return denied("Adrift",pick(["The dockmaster asked to see your boating license. You showed him a library card.","You asked how the boat steers. The salesperson asked how you plan to get a license. Come back with one.","The salesperson said, kindly, that you can't buy a boat before passing the boating test."]));
+  if(X.kind==="plane"||X.kind==="heli"){if(!it.lic.pilot&&!employee("pilot")){return denied("Grounded",pick(["The salesperson asked if you could point to the pilot's seat. You need a pilot's license or a hired private pilot to buy this.","The salesperson suggested flight school or hiring a private pilot first.","The dealer needs you to have a pilot's license or a hired private pilot."]))}}
+  if(X.kind==="boat"&&!it.lic.boat&&!employee("captain"))return denied("Adrift",pick(["The dockmaster asked to see your boating license. You need a boating license or hired captain.","The salesperson asked you to hire a captain or obtain a boating license.","The salesperson said, kindly, that you need a boating license or a hired captain."]));
   if(it.garage.length>=8)return denied("Too many toys","You've got no more room for vehicles. Sell something first.");
   if(X.kind==="plane"||X.kind==="heli"||X.kind==="boat"){it.money-=price;it.garage.push({kind:X.kind,name:L.name,cls:L.cls,cost:price,value:price,cond:L.cond,bought:it.age,up:X.kind==="boat"?.05:.035,fix:X.kind==="boat"?900:X.kind==="heli"?8000:6000,dep:X.kind==="boat"?.06:.04});
    glow(5);soldOut(sid,lid);return deal(X.kind==="boat"?"Anchors aweigh!":"Cleared for takeoff!",`You bought a ${L.name} for ${money(price)}.`)}
@@ -3535,10 +3536,10 @@ function renovate(which){const c=C(),p=which==="home"?c.home:c.props[+which];if(
  if(p.cond>=90)return R("It's in great shape already.",false);const cost=Math.round(p.value*.045*(100-p.cond)/50)+500;if(c.money<cost)return R(`Renovations would cost ${money(cost)}.`,false);
  return act(0,()=>{c.money-=cost;p.cond=Math.min(100,p.cond+ri(35,55));p.value=Math.round(p.value*1.04);glow(2);return R(`You paid ${money(cost)} to renovate. The place looks new again.`)})}
 function sellGarage(i){const c=C(),g=c.garage[+i];if(!g)return R("Pick a vehicle.",false);return act(0,()=>{c.money+=g.value;c.garage.splice(+i,1);return R(`You sold your ${g.name} for ${money(g.value)}.`)})}
-function useGarage(i){const c=C(),g=c.garage[+i];if(!g)return R("Pick a vehicle.",false);if(g.used===c.age)return R("You already took it out this year.",false);const fuel=Math.max(50,Math.round(g.value*.002));if(c.money<fuel)return R(`The fuel alone would cost ${money(fuel)}.`,false);
- return act(10,()=>{g.used=c.age;c.money-=fuel;add("mood",ri(5,9));calm(12);add("stress",-8);glow(2);
+function useGarage(i,withStaff=false){const c=C(),g=c.garage[+i];if(!g)return R("Pick a vehicle.",false);if(c.prison)return R("You're in prison.",false);if(g.used===c.age)return R("You already took it out this year.",false);const role=staffRole(g),m=employee(role);if(withStaff&&!m||!withStaff&&!c.lic[role==="pilot"?"pilot":"boat"])return R("You need the appropriate license or hired crew.",false);const fuel=Math.max(50,Math.round(g.value*.002)),fee=withStaff?staffFee(role):0;if(c.money<fuel+fee)return R(`The outing costs ${money(fuel+fee)}.`,false);
+ return act(10,()=>{g.used=c.age;c.money-=fuel+fee;if(withStaff)m.trips=(m.trips||0)+1;add("mood",ri(5,9));calm(12);add("stress",-8);glow(2);
   if(g.cond<30&&ch(.3)){add("mood",-4);return R(`Your ${g.name} broke down halfway. You spent the day waiting for help.`)}
-  return R(pick(g.kind==="boat"?[`You spent the day on the water in your ${g.name}.`,`You cruised out at sunrise and watched the sea turn gold.`]:[`You took your ${g.name} up for a spin and the world looked tiny.`,`You flew somewhere just for lunch. Because you can.`]))})}
+  return R(withStaff?`${m.name} took you out in your ${g.name}. You paid ${money(fee)} for their service plus fuel.`:pick(g.kind==="boat"?[`You spent the day on the water in your ${g.name}.`,`You cruised out at sunrise and watched the sea turn gold.`]:[`You took your ${g.name} up for a spin and the world looked tiny.`,`You flew somewhere just for lunch. Because you can.`]))})}
 const storesIn=cat=>Object.entries(STORES).filter(([,X])=>X.cat===cat);
 
 // ----- Purchase prompt: everything you buy shows this popup first -----
@@ -3557,7 +3558,7 @@ function purchaseInfo(sid,lid){const X=STORES[sid],L=X&&findL(sid,lid),c=C();if(
   if(homeInfo().kind==="own")R("Rents for",money(marketRent({value:L.price,cond:L.cond}))+"/mo");
   o.buttons=[["Apply for a mortgage","mortgage"],["Buy it with cash","cash"]]}
  else if(X.kind==="plane"||X.kind==="heli"||X.kind==="boat"){o.cat=X.kind==="boat"?"Boat":"Aircraft";o.desc=`Take this ${L.name} home today!`;R("Type",L.cls);R("Age",L.age+" years");R("Condition",condWord(L.cond));
-  R("Yearly Expense",money(Math.round(L.price*(X.kind==="boat"?.05:.035)+(X.kind==="boat"?900:X.kind==="heli"?8000:6000))));R("Requires",X.kind==="boat"?"Boating license":"Pilot's license");o.buttons=[["Buy it with cash","cash"]]}
+  R("Yearly Expense",money(Math.round(L.price*(X.kind==="boat"?.05:.035)+(X.kind==="boat"?900:X.kind==="heli"?8000:6000))));R("Requires",X.kind==="boat"?"Boating license or captain":"Pilot's license or private pilot");o.buttons=[["Buy it with cash","cash"]]}
  else{o.cat=X.kind==="jewel"||X.kind==="fake"?"Jewelry":X.kind==="instr"?"Instrument":X.kind==="bike"?"Bicycle":"Item";o.desc=`Add this ${L.name.toLowerCase()} to your collection.`;
   if(X.kind==="jewel")R("Holds its value","Yes");if(X.kind==="fake")R("Resale value","Next to nothing");R("Condition",condWord(L.cond))}
  return o}
@@ -5152,6 +5153,32 @@ function resolveLegacy(p,i){
 function resolveActing(p,i){
  if(p.kind==="carpet")return resolveCarpet(p,i);if(p.kind==="award")return resolveAward(p,i);if(p.kind==="scandal")return resolveScandal(p,i);if(p.kind==="fan")return resolveFan(p,i);if(p.kind==="legacy")return resolveLegacy(p,i)}
 
+// ----- Employees: paid standby staff and delegated yearly work -----
+const EMPLOYEES={
+ pilot:{title:"Private Pilot",salary:75000,fee:2500,icon:"plane",art:"license_pilot",desc:"A licensed pilot stays on standby for your aircraft. Pay a separate service fee each time they fly you."},
+ finance:{title:"Finance Manager",salary:3000,icon:"chart",art:"growth_green",desc:"Invests 10% of cash above $50,000 (local equivalent) after yearly bills. Investment returns are not guaranteed."},
+ social:{title:"Social Media Manager",salary:12000,icon:"phone",art:"social_post",desc:"Schedules up to three posts per existing account yearly, within your post limit. Eligible accounts earn normal platform payouts."},
+ captain:{title:"Boat Captain",salary:40000,fee:1000,icon:"vehicle",art:"license_boat",desc:"A licensed captain stays on standby for your boats. Pay a separate service fee on each outing."},
+ mechanic:{title:"Fleet Mechanic",salary:10000,icon:"wrench",art:"vehicle_repair",desc:"Services owned cars below 85 condition each year, including stored cars, when you can afford the usual maintenance fee."}
+};
+const employee=k=>C().staff?.[k]||null;
+const staffSalary=k=>px(EMPLOYEES[k].salary);
+const staffFee=k=>px(EMPLOYEES[k].fee||0);
+const staffRole=g=>g.kind==="boat"?"captain":"pilot";
+const staffCount=()=>Object.keys(C().staff||{}).length+(C().pm?1:0);
+function staffHire(k){const c=C(),D=EMPLOYEES[k];if(!D)return R("Pick an employee.",false);if(c.age<18||c.prison)return R("You can't hire employees right now.",false);if(employee(k))return R("You already employ someone in this role.",false);const cost=staffSalary(k);if(c.money<cost)return R("You need "+money(cost)+" for the first year's salary.",false);
+ return act(0,()=>{c.money-=cost;(c.staff||(c.staff={}))[k]={name:fname(ch(.5)?"male":"female")+" "+lname(),paidAge:c.age,trips:0,posts:0,invested:0,services:0};return R(`You hired ${employee(k).name} as your ${D.title.toLowerCase()}. You paid ${money(cost)} for the first year.`)})}
+function staffFire(k){const m=employee(k);if(!m)return R("You don't employ anyone in this role.",false);return act(0,()=>{delete C().staff[k];return R(`You let ${m.name} go.`)})}
+function staffAsk(k,fire){const D=EMPLOYEES[k],m=employee(k);if(!D||fire&&!m)return R("Pick an employee.",false);
+ return R("",true,null,{ask:{cat:"Employees",icon:D.icon,art:D.art,title:fire?"Let "+m.name+" go?":"Hire "+D.title,desc:fire?"Their services will stop immediately. Salary already paid is not refunded.":D.desc,rows:fire?[]:[["Yearly salary",money(staffSalary(k))],...(D.fee?[["Per trip",money(staffFee(k))]]:[])],buttons:[[fire?"Let them go":"Hire",k+"|"+(fire?"fire":"hire")]],a:"staffact"}})}
+function staffRenew(exp){const c=C();let cash=c.money;for(const k of Object.keys(EMPLOYEES)){const m=employee(k);if(!m||m.paidAge===c.age)continue;const salary=staffSalary(k);if(cash<salary){write(`${m.name} left because you couldn't pay their salary.`);delete c.staff[k];continue}cash-=salary;exp.push([EMPLOYEES[k].title+" salary",salary]);m.paidAge=c.age;m.trips=0;m.posts=0;m.invested=0;m.services=0;}}
+function staffSocial(){const c=C(),m=employee("social");if(!m||c.prison||m.socialAge===c.age)return;m.socialAge=c.age;const s=soc();let n=0;for(const pid of PLAT_ORDER){const a=s.acc[pid];if(!a)continue;const count=Math.min(3,Math.max(0,postsLeft(pid)));a.yp=(a.yp||0)+count;a.posts=(a.posts||0)+count;n+=count}s.posts=(s.posts||0)+n;m.posts=n;if(n)write(`${m.name} scheduled ${n} posts across your social media accounts.`)}
+function staffInvest(){const c=C(),m=employee("finance");if(!m||m.investAge===c.age)return;m.investAge=c.age;const n=Math.max(0,Math.floor((c.money-px(50000))*.1));if(n){c.money-=n;c.invest+=n;m.invested=n;write(`${m.name} invested ${money(n)} from your surplus cash.`)}}
+function staffService(k,exp){const m=employee("mechanic"),c=C();if(!m||k.stolen||k.cond>=85)return;const cost=carMaintCost(k);if(c.money-exp.reduce((s,r)=>s+r[1],0)<cost)return;exp.push(["Fleet mechanic service",cost]);k.cond=Math.min(100,k.cond+ri(12,22));m.services=(m.services||0)+1}
+function garageTripAsk(i){const g=C().garage[+i];if(!g)return R("Pick a vehicle.",false);const k=staffRole(g),m=employee(k),licensed=!!C().lic[k==="pilot"?"pilot":"boat"],fuel=Math.max(50,Math.round(g.value*.002)),buttons=[];
+ if(licensed)buttons.push(["Operate it yourself",i+"|self"]);if(m)buttons.push(["Go with "+m.name,i+"|staff"]);if(!buttons.length)return R("You need the appropriate license or a hired "+EMPLOYEES[k].title.toLowerCase()+".",false);
+ return R("",true,null,{ask:{cat:"Vehicle",icon:EMPLOYEES[k].icon,title:k==="pilot"?"Private flight":"Boat outing",desc:"Take your "+g.name+" out for the day.",rows:[["Fuel",money(fuel)],...(m?[["Crew fee",money(staffFee(k))],["Total with crew",money(fuel+staffFee(k))]]:[])],buttons,a:"staffride"}})}
+
 // ----- Casino tables: real blackjack, craps, roulette and slots. A session (cs) lives in ui.casino and is not saved. -----
 const CASINO_CHIPS=[10,100,1000,10000];
 const RED_NUMS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
@@ -6333,7 +6360,6 @@ function propertiesScreen(){const c=C(),hi=homeInfo(),own=hi.kind==="own";
  if(c.age<18)return{title:"Properties",html:h+card(null,`<div class="muted">You live with your family until you're 18.</div>`)};
  if(own)h=sec("Your home")+li({a:"go",x:"property|home",nav:true,icon:"home",art:homeArt(c.home.type),title:c.home.addr||homeName(),sub:`View your ${c.home.beds?c.home.beds+"br/"+c.home.baths+"ba ":""}${homeName().toLowerCase()}`});
  c.props.forEach(ensureTenant);
- if(c.props.length)h+=sec("Management")+li({a:"go",x:"propmgr",nav:true,icon:"id",title:"Property Manager",sub:c.pm?`${c.pm.name} · ${c.pm.tag} · ${c.pm.pct}% of rent plus ${money(pmRetainer(c.pm))} per property`:"Hire someone to run your rentals"});
  const vac=c.props.map((p,i)=>[p,i]).filter(([p])=>!p.tn),let_=c.props.map((p,i)=>[p,i]).filter(([p])=>p.tn);
  if(vac.length)h+=sec("Owned")+vac.map(([p,i])=>li({a:"go",x:"property|"+i,nav:true,icon:"home",art:homeArt(p.type),title:p.addr,t2:`(${p.name})`,sub:"Condition",bar:p.cond??60})).join("");
  if(let_.length)h+=sec("Rented out")+let_.map(([p,i])=>li({a:"go",x:"property|"+i,nav:true,icon:"home",art:homeArt(p.type),title:p.addr,t2:`(${p.name})`,sub:`Satisfaction · ${money(p.tn.rent)}/mo`,bar:p.tn.sat})).join("");
@@ -6379,11 +6405,15 @@ function fleetScreen(title,test,none,shopSub){const c=C(),L=c.garage.map((g,i)=>
   +L.map(([g,i])=>li({a:"go",x:"garage|"+i,nav:true,icon:g.kind==="boat"?"vehicle":"plane",art:rideArt(g.kind,g.name,g.cls),title:g.name,bar:g.cond,sub:moneyShort(g.value)})).join("")
   +li({a:"go",x:"shopping",nav:true,icon:"bag",title:"Dealers",sub:shopSub})}}
 const dockScreen=()=>fleetScreen("Dock",isBoat,"You don't own any boats.","Browse boats and more"),hangarScreen=()=>fleetScreen("Hangar",isAir,"You don't own any aircraft.","Browse planes and helicopters");
+function employeesScreen(){const c=C();const row=k=>{const D=EMPLOYEES[k],m=employee(k);return li({a:"go",x:"staff|"+k,nav:true,icon:D.icon,art:D.art,title:D.title,sub:m?m.name+" · "+money(staffSalary(k))+"/yr":"Hire · "+money(staffSalary(k))+"/yr"})};
+ return{title:"Employees",html:li({a:"go",x:"propmgr",nav:true,icon:"id",title:"Property Manager",sub:c.pm?c.pm.name+" · "+c.pm.tag:"Hire someone to run your rentals"})+Object.keys(EMPLOYEES).map(row).join("")}}
+function staffScreen(k){const D=EMPLOYEES[k],m=employee(k);if(!D)return{title:"Employees",html:""};return{title:D.title,html:card(null,il("Status",m?m.name:"Not hired")+il("Yearly salary",money(staffSalary(k)))+(D.fee?il("Per trip",money(staffFee(k))):"")+'<div class="muted">'+esc(D.desc)+'</div>')+(m?card("Activity",k==="social"?il("Posts scheduled",String(m.posts||0)):k==="finance"?il("Invested this year",money(m.invested||0)):k==="mechanic"?il("Cars serviced",String(m.services||0)):il("Trips this year",String(m.trips||0))):"")+li({a:"staffask",x:k+"|"+(m?"fire":"hire"),icon:m?"x":"id",title:m?"Let them go":"Hire",sub:m?"End employment":"Pay first year's salary"})}}
 function assetsScreen(){const c=C(),hi=homeInfo();
  let h=sec("Finances")+li({a:"finopen",nav:true,icon:"wallet",title:"Finances",sub:`Net worth ${moneyShort(netWorth())}`})
  +(c.age>=18?li({a:"go",x:"investments",nav:true,icon:"chart",title:"Investments",sub:c.invest?`${moneyShort(c.invest)} invested`:"Grow your money"}):"")
  +sec("Real Estate")+(c.prison?li({a:"noop",icon:"home",title:"Properties",sub:"Inmate · you live in prison"+(c.props.length||hi.kind==="own"?` · ${c.props.length+(hi.kind==="own"?1:0)} owned`:""),off:true,end:"🔒"}):li({a:"go",x:"properties",nav:true,icon:"home",title:"Properties",sub:homeName()+(hi.kind==="own"?` · ${moneyShort(c.home.value)}`:hi.kind==="rent"?` · ${moneyShort(hi.rent)}/yr`:"")+(c.props.length?` · +${c.props.length} owned`:"")}))
  +vehiclesBlock()
+ +(c.age>=18&&!c.prison?li({a:"go",x:"employees",nav:true,icon:"people",art:"job_admin_assistant",title:"Employees",sub:staffCount()?staffCount()+" employed":"Hire and manage staff"}):"")
  +sec("Collectibles")+li({a:"go",x:"belongings",nav:true,icon:"bag",title:"Belongings",sub:c.items.length?`${c.items.length} item${c.items.length>1?"s":""}`:"View your possessions"})
  +sec("Misc.")+li({a:"go",x:"licenses",nav:true,icon:"id",title:"Licenses",sub:"Manage your licenses"})
  +(c.age<13?li({a:"noop",key:"s:social",icon:"chat",title:"Social Media",sub:"Unlocks at age 13",off:true,end:"🔒"}):li({a:"go",x:"social",key:"s:social",nav:true,icon:"chat",title:"Social Media",sub:socTotal()?`${fmtK(socTotal())} followers`:"Your accounts and followers"}))
@@ -6547,12 +6577,12 @@ function loansScreen(){const c=C(),sc=creditScore(),L=loanList();
  if(c.loan>0)h+=sec("Student loans")+li({a:"go",x:"finances",nav:true,icon:"cap",title:"Student loans",sub:`${money(c.loan)} · manage in Finances`});
  return{title:"Loans",html:h}}
 Object.assign(SCREENS,{loans:loansScreen});
-Object.assign(SCREENS,{propmgr:propmgrScreen,property:propertyScreen,propinfo:propinfoScreen,amenities:amenitiesScreen,giftprop:giftpropScreen});
+Object.assign(SCREENS,{employees:employeesScreen,staff:staffScreen,propmgr:propmgrScreen,property:propertyScreen,propinfo:propinfoScreen,amenities:amenitiesScreen,giftprop:giftpropScreen});
 Object.assign(SCREENS,{fleetcars:fleetCarsScreen,dock:dockScreen,hangar:hangarScreen,pcar:pcarScreen,relocate:relocateScreen,fight:fightScreen,special:specialScreen,actor:actorScreen,production:productionScreen,castcrew:castCrewScreen,castperson:castPersonScreen,audition:auditionsScreen,roles:castingScreen,credits:creditsScreen,credit:creditScreen,otherwork:otherWorkScreen,honors:honorsScreen,genres:genresScreen,spec:specScreen,social:socialScreen,socacct:socAcctScreen,fast:fastScreen,shopping:shoppingScreen,store:storeScreen,listing:listingScreen,properties:propertiesScreen,buycar:buycarScreen,garage:garageScreen,assets:assetsScreen,fields:fieldsScreen,jobs:jobsScreen,ptjobs:ptjobsScreen,recruiter:recruiterScreen,military:militaryScreen,gigs:gigsScreen});
 Object.assign(H,{
  shop:x=>{const[s,l]=x.split("|");ui.buy=purchaseInfo(s,l);renderMain()},closebuy:()=>{ui.buy=null;renderMain()},
  buyl:x=>{const[s,l,m]=x.split("|");ui.buy=null;out(moneyAct(buyListing,s,l,m))},
- renov:x=>out(moneyAct(renovate,x)),sellprop:x=>out(moneyAct(sellProp,x)),usepcar:x=>{const r=useParkedCar(x);if(r.ok&&top()?.id==="pcar")ui.stack.pop();out(r)},pcarask:x=>{const [t,i]=split(x);out(parkedCarAsk(t,i))},pcaract:x=>{const [t,i]=split(x);const f={maint:()=>maintainCar(i),repair:()=>moneyAct(repairCar,i),store:()=>storeParkedCar(i),restore:()=>recommissionCar(i)}[t];if(f)out(f())},sellpcar:x=>{const c=C(),i=+x,k=c.cars[i];if(k&&isStolen(k)){out(sellStolen(k));if(top()&&top().id==="pcar")ui.stack.pop();renderMain();return}if(k){const v=k.value-(k.loan||0);c.money+=v;c.cars.splice(i,1);out(R("You sold your "+carInfo(k).name.toLowerCase()+" for "+money(v)+"."))}if(top()&&top().id==="pcar")ui.stack.pop();renderMain()},usegar:x=>out(moneyAct(useGarage,x)),sellgar:x=>{out(moneyAct(sellGarage,x));if(top()&&top().id==="garage")ui.stack.pop();renderMain()},
+ renov:x=>out(moneyAct(renovate,x)),sellprop:x=>out(moneyAct(sellProp,x)),usepcar:x=>{const r=useParkedCar(x);if(r.ok&&top()?.id==="pcar")ui.stack.pop();out(r)},pcarask:x=>{const [t,i]=split(x);out(parkedCarAsk(t,i))},pcaract:x=>{const [t,i]=split(x);const f={maint:()=>maintainCar(i),repair:()=>moneyAct(repairCar,i),store:()=>storeParkedCar(i),restore:()=>recommissionCar(i)}[t];if(f)out(f())},sellpcar:x=>{const c=C(),i=+x,k=c.cars[i];if(k&&isStolen(k)){out(sellStolen(k));if(top()&&top().id==="pcar")ui.stack.pop();renderMain();return}if(k){const v=k.value-(k.loan||0);c.money+=v;c.cars.splice(i,1);out(R("You sold your "+carInfo(k).name.toLowerCase()+" for "+money(v)+"."))}if(top()&&top().id==="pcar")ui.stack.pop();renderMain()},usegar:x=>out(garageTripAsk(x)),staffride:x=>{const[i,mode]=split(x);out(useGarage(i,mode==="staff"))},staffask:x=>{const[k,mode]=split(x);out(staffAsk(k,mode==="fire"))},staffact:x=>{const[k,mode]=split(x);out(mode==="fire"?staffFire(k):staffHire(k))},sellgar:x=>{out(moneyAct(sellGarage,x));if(top()&&top().id==="garage")ui.stack.pop();renderMain()},
  gig:x=>out(doGig(x)),recruit:()=>out(recruit()),emig:x=>out(emigrate(x)),trainf:()=>out(trainFight()),fightm:x=>out(fightMatch(+x)),socjoin:x=>out(socJoin(x)),socpostask:x=>out(socPostAsk(x)),soclive:x=>out(socPost(x,null,true)),socbuyask:x=>out(socBuyAsk(x)),socver:x=>out(socVerify(x)),socspon:x=>out(socSponsor(x)),
  socpost:()=>{const b=ui.buy;if(!b||!b.ctx)return;const e=$("sptype"),k=e?e.value:null;ui.buy=null;out(socPost(b.ctx.pid,k))},
  socbuy:()=>{const b=ui.buy;if(!b||!b.ctx)return;const e=$("sppack"),i=e?e.value:0;ui.buy=null;out(socBuy(b.ctx.pid,i))},

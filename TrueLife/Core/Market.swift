@@ -139,11 +139,11 @@ extension Game {
                 c.home = rec
                 return deal("Welcome home!", "You bought \(Fmt.aOrAn(L.name)) \(L.name.lowercased()) at \(L.addr ?? "") for \(Fmt.money(price))\(mortgage ? " with a mortgage" : " in cash"). You moved in right away." + reserveNote)
             }
-            if (kind == "plane" || kind == "heli") && c.lic["pilot"] != true {
-                return denied("Grounded", pickS(["The salesperson asked if you could point to the pilot's seat. You can't buy this without a pilot's license.", "You tried to kick the tires. The salesperson gently suggested flight school first.", "The dealer laughed, then realized you were serious, then stopped laughing. You need a pilot's license."]))
+            if (kind == "plane" || kind == "heli") && c.lic["pilot"] != true && employee("pilot") == nil {
+                return denied("Grounded", "You need a pilot’s license or a hired private pilot.")
             }
-            if kind == "boat" && c.lic["boat"] != true {
-                return denied("Adrift", pickS(["The dockmaster asked to see your boating license. You showed him a library card.", "You asked how the boat steers. The salesperson asked how you plan to get a license. Come back with one.", "The salesperson said, kindly, that you can't buy a boat before passing the boating test."]))
+            if kind == "boat" && c.lic["boat"] != true && employee("captain") == nil {
+                return denied("Adrift", "You need a boating license or a hired boat captain.")
             }
             if c.garage.count >= 8 { return denied("Too many toys", "You've got no more room for vehicles. Sell something first.") }
             if kind == "plane" || kind == "heli" || kind == "boat" {
@@ -217,15 +217,20 @@ extension Game {
         let g = c.garage[i]
         return act(0) { c.money += g.value; c.garage.remove(at: i); return R("You sold your \(g.name) for \(Fmt.money(g.value)).") }
     }
-    public func useGarage(_ i: Int) -> Result {
+    public func useGarage(_ i: Int, withStaff: Bool = false) -> Result {
         guard i >= 0, i < c.garage.count else { return NO("Pick a vehicle.") }
         let g = c.garage[i], fuel = max(50, jsRound(Double(g.value) * 0.002))
-        if c.money < fuel { return NO("The fuel alone would cost \(Fmt.money(fuel)).") }
+        let role = staffRole(g), m = employee(role)
+        guard c.prison == nil else { return NO("You can't take a vehicle out while incarcerated.") }
+        guard withStaff ? m != nil : c.lic[role == "pilot" ? "pilot" : "boat"] == true else { return NO("You need the appropriate license or hired crew.") }
+        let cost = fuel + (withStaff ? staffFee(role) : 0)
+        if c.money < cost { return NO("The outing would cost \(Fmt.money(cost)).") }
         if (g.used ?? 0) == c.age && c.age > 0 { return NO("You already took your \(g.name) out this year.") }
         return act(10) {
             c.garage[i].used = c.age
-            c.money -= fuel; add("mood", ri(5, 9)); calm(12); add("stress", -8); glow(2)
+            c.money -= cost; if withStaff, var crew = m { crew.trips += 1; c.staff?[role] = crew }; add("mood", ri(5, 9)); calm(12); add("stress", -8); glow(2)
             if g.cond < 30 && ch(0.3) { add("mood", -4); return R("Your \(g.name) broke down halfway. You spent the day waiting for help.") }
+            if withStaff, let crew = m { return R("\(crew.name) took you out in your \(g.name). You paid \(Fmt.money(cost)) for fuel and crew.") }
             return R(pickS(g.kind == "boat" ? ["You spent the day on the water in your \(g.name).", "You cruised out at sunrise and watched the sea turn gold."] : ["You took your \(g.name) up for a spin and the world looked tiny.", "You flew somewhere just for lunch. Because you can."]))
         }
     }
@@ -291,7 +296,7 @@ extension Game {
             o.cat = kind == "boat" ? "Boat" : "Aircraft"; o.desc = "Take this \(L.name) home today!"
             let up = jsRound(Double(L.price) * (kind == "boat" ? 0.05 : 0.035) + (kind == "boat" ? 900 : kind == "heli" ? 8000 : 6000))
             o.rows += [("Type", L.cls ?? ""), ("Age", "\(L.age ?? 0) years"), ("Condition", condWord(L.cond)), ("Yearly Expense", Fmt.money(up))]
-            o.rows.append(("Requires", kind == "boat" ? "Boating license" : "Pilot's license"))
+            o.rows.append(("Requires", kind == "boat" ? "Boating license or captain" : "Pilot’s license or private pilot"))
             o.buttons = [("Buy it with cash", "cash")]
         default:
             o.cat = kind == "jewel" || kind == "fake" ? "Jewelry" : kind == "instr" ? "Instrument" : kind == "bike" ? "Bicycle" : "Item"

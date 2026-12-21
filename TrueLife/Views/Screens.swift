@@ -31,6 +31,8 @@ enum Screens {
         case .amenities(let r): AmenitiesScreen(ref: r)
         case .giftProp(let r): GiftPropScreen(ref: r)
         case .propMgr: PropMgrScreen()
+        case .employees: EmployeesScreen()
+        case .staff(let k): EmployeeScreen(k: k)
         case .properties: PropertiesScreen()
         case .dock: GarageScreen(boats: true)
         case .hangar: GarageScreen(boats: false)

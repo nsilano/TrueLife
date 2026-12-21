@@ -25,6 +25,7 @@ struct AssetsScreen: View {
             if !air.isEmpty, let a = air.max(by: { $0.value < $1.value }) {
                 link(.hangar, "plane", air.count >= 2 ? "Hangar" : a.name, "\(air.count) aircraft · \(Fmt.moneyShort(air.reduce(0) { $0 + $1.value }))", art: Art.ride(a.kind, a.name, a.cls))
             }
+            if c.age >= 18 && c.prison == nil { link(.employees, "people", "Employees", g.staffCount > 0 ? "\(g.staffCount) employed" : "Hire and manage staff", art: "job_admin_assistant") }
             if !c.items.isEmpty { link(.items, "gift", "Belongings", "\(c.items.count) item(s)") }
             if c.age >= 18 { lockedRow("chart", "Investments") }
             if c.age < 13 { Row(icon: "chat", key: "s:social", title: "Social Media", sub: "Unlocks at age 13", off: true) }
@@ -87,10 +88,6 @@ struct PropertiesScreen: View {
             let _ = store.c.props.indices.forEach { g.ensureTenantPublic($0) }
             let all = Array(store.c.props.enumerated())
             let vacant = all.filter { $0.element.tn == nil }, rented = all.filter { $0.element.tn != nil }
-            if !all.isEmpty {
-                SectionTitle("Management")
-                NavigationLink(value: Route.propMgr) { Row(icon: "id", title: "Property Manager", sub: store.c.pm.map { "\($0.name) · \($0.tag) · \($0.pct)% of rent plus \(Fmt.money(g.pmRetainer($0.lvl))) per property" } ?? "Hire someone to run your rentals", nav: true) }.buttonStyle(.plain)
-            }
             if !vacant.isEmpty { SectionTitle("Owned") }
             ForEach(vacant, id: \.offset) { (i, p) in
                 NavigationLink(value: Route.property("\(i)")) {
@@ -206,7 +203,7 @@ struct GarageScreen: View {
                 Note("\(list.count) · Total value \(Fmt.money(total))")
                 ForEach(list, id: \.offset) { (i, v) in
                     Note("\(v.name)\(v.cls.map { " · \($0)" } ?? "") · \(condText(v.cond)) · Worth \(Fmt.money(v.value))")
-                    Row(icon: v.kind == "boat" ? "vehicle" : "plane", art: Art.ride(v.kind, v.name, v.cls), title: "Take it out", tag: energyTag(10)) { store.run { store.game.useGarage(i) } }
+                    Row(icon: v.kind == "boat" ? "vehicle" : "plane", art: Art.ride(v.kind, v.name, v.cls), title: "Take it out", tag: energyTag(10)) { store.run { store.game.garageTripAsk(i) } }
                     Row(icon: "coin", title: "Sell") { store.run { store.game.sellGarage(i) } }
                 }
             }
@@ -308,5 +305,45 @@ struct StoreScreen: View {
     }
     func small(_ t: String, _ a: @escaping () -> Void) -> some View {
         Button(action: a) { Text(t).font(Theme.font(14, .bold)).foregroundStyle(.white).padding(.horizontal, 14).padding(.vertical, 8).background(Theme.blue, in: Capsule()) }.buttonStyle(.plain)
+    }
+}
+
+
+struct EmployeesScreen: View {
+    @Environment(GameStore.self) private var store
+    var body: some View {
+        let _ = store.rev
+        let g = store.game
+        Page(title: "Employees") {
+            NavigationLink(value: Route.propMgr) {
+                Row(icon: "id", title: "Property Manager", sub: store.c.pm.map { $0.name + " · " + $0.tag } ?? "Hire someone to run your rentals", nav: true)
+            }.buttonStyle(.plain)
+            ForEach(Game.staffRoles, id: \.self) { k in
+                if let d = Game.staffCatalog[k] {
+                    NavigationLink(value: Route.staff(k)) {
+                        Row(icon: d.icon, art: d.art, title: d.title, sub: (g.employee(k)?.name ?? "Hire") + " · " + Fmt.money(g.staffSalary(k)) + "/yr", nav: true)
+                    }.buttonStyle(.plain)
+                }
+            }
+        }
+    }
+}
+
+struct EmployeeScreen: View {
+    @Environment(GameStore.self) private var store
+    let k: String
+    var body: some View {
+        let _ = store.rev
+        let g = store.game
+        if let d = Game.staffCatalog[k] {
+            Page(title: d.title) {
+                let m = g.employee(k)
+                Note((m?.name ?? "Not hired") + " · " + Fmt.money(g.staffSalary(k)) + "/yr" + (d.fee > 0 ? " · " + Fmt.money(g.staffFee(k)) + "/trip" : "") + "\n" + d.desc)
+                if let m = m {
+                    Note(k == "social" ? "Posts scheduled: \(m.posts)" : k == "finance" ? "Invested this year: \(Fmt.money(m.invested))" : k == "mechanic" ? "Cars serviced: \(m.services)" : "Trips this year: \(m.trips)")
+                }
+                Row(icon: m == nil ? "id" : "x", title: m == nil ? "Hire" : "Let them go", sub: m == nil ? "Pay first year's salary" : "End employment") { store.run { g.staffAsk(k, fire: m != nil) } }
+            }
+        }
     }
 }

@@ -275,6 +275,7 @@ extension Game {
     func yMoney() {
         let a = c.age
         var inc: [FinRow] = [], exp: [FinRow] = []
+        staffRenew(&exp); staffSocial()
         if let j = c.job { inc.append(FinRow(name: jobTitle(j), amount: j.vol ? jsRound(Double(j.salary) * (0.35 + rnd() * 1.5)) : j.salary)) }
         let acting = actingPaid
         if acting > 0 { inc.append(FinRow(name: "Acting income (after commission)", amount: acting)) }
@@ -351,6 +352,7 @@ extension Game {
             let driving = daily && !car.isStored
             car.miles = carMileage(car) + (driving ? ri(8000, 12000) : 0)
             car.cond = max(0, car.cond - (car.isStored ? ri(0, 1) : driving ? ri(5, 12) : ri(2, 4)))
+            staffService(&car, &exp)
             car.value = carAnnualValue(car, daily: driving)
             if driving && car.cond < 25 { exp.append(FinRow(name: "Breakdown repairs", amount: jsRound(Double(car.value) * 0.05) + 400)); car.cond = 50 }
         }
@@ -396,6 +398,7 @@ extension Game {
             let r = 0.07 + (rnd() + rnd() + rnd() - 1.5) * 0.28
             ret = jsRound(Double(c.invest) * r); c.invest = max(0, c.invest + ret)
         }
+        staffInvest()
         if c.home.value > 0 {
             if c.home.cond != nil { c.home.cond = max(5, c.home.cond! - ri(1, 4)) }
             appreciate(&c.home, hmkt)

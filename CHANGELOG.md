@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (not merged; `main` is outdated) · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Employees (web + Swift): Assets → Employees centralizes the existing property manager and adds paid private pilots, boat captains, finance and social media managers, and fleet mechanics. Crew can operate owned vehicles without the player’s license; annual standby pay plus trip fees. Passive posting uses normal platform monetization; finance invests a small share of surplus, mechanics pay normal maintenance costs.
 - Collector vehicle valuation (web + Swift): purchase mileage now persists; daily driving adds 8,000–12,000 miles/year and Drive adds 100–300. Collector-grade parked/stored cars (condition >=85, mileage <=25,000) retain their value; ordinary and high-mileage cars depreciate. Mileage shown on owned-car details.
 - Claude's latest changes retained: property managers (fee by portfolio size, applicant credit minimum, rent markup, cautious automatic rent raises, tenant care), tenant rights and inspection/damage choices, improved rental profitability, and expanded parody film/TV/voice title pools (web + Swift).
 - Car ownership (web + Swift): parked cars can be maintained/repaired, lose 2–4 condition per year versus daily drivers 5–12, and long-term stored cars lose only 0–1. Recommissioning costs 1.5% of current value + $300; stored cars cannot become daily drivers until paid. Dealer links removed from owned-car screens; Go Shopping remains.
@@ -52,6 +53,7 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
 ### Build and test status (updated 2026-12-20)
+- Employees: web engine tests cover hires, crew licensing and fees, social payouts, investments, maintenance, payroll and resignation; car storage/value, actor engine and unique icons regressions pass. Native test added; Swift and Chromium unavailable in this environment.
 - **Latest car valuation:** car_value.js (35-year simulation), car_storage.js, actor_engine.js, prompt_consistency.js, actor_mortgage.js and art_unique.js pass. Native regression added; Swift compiler and Chromium unavailable here.
 - **Latest vehicle changes:** car_storage.js, art_unique.js, prompt_consistency.js, actor_mortgage.js passed. Added mobile UI test and native engine test; Chromium binary and Swift compiler unavailable.
 - **Latest art:** rebuilt web with 495 embedded icons, 377 events; 145 distinct menu/store icon mappings pass. Actor engine and prompt consistency pass; native and browser rendering unverified.
@@ -107,6 +109,14 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### 2026-12-20 — Employees and delegated asset management
+- Added Assets → Employees and moved the existing property management menu here with its rules unchanged.
+- Private pilot ($75,000/year + $2,500 per flight) and boat captain ($40,000/year + $1,000 per outing) allow buying and operating the relevant vehicles without the player holding the license; fuel is extra. Existing once-a-year outings remain; no destination/vacation integration yet.
+- Social media manager ($12,000/year) schedules up to three posts per owned account within existing yearly limits, enabling normal platform payouts. Finance manager ($3,000/year) invests 10% of cash above the local equivalent of $50,000 after bills. Fleet mechanic ($10,000/year) services eligible owned cars under 85 condition, with normal servicing fees and no change to storage or odometer.
+- First year's salary is paid at hire; annual payroll is in finances; unpaid staff resign and can be dismissed anytime without refunds. Optional employee save fields preserve older saves. Costs use existing local price conversion.
+- Web and Swift sources updated, generated web build refreshed. Web employee engine and existing regressions pass; updated property-manager UI regression and added native regression, but browser and Swift executions unavailable here.
+
 
 ### Changed (Collector vehicle value retention and mileage) – 2026-12-20, ChatGPT
 **What the owner asked for:** Well-maintained rare luxury and supercars should retain value over years of storage when low-mileage; ordinary cars should continue depreciating, and daily-driven cars should lose value faster. Begin from Claude's latest dev changes.

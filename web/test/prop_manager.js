@@ -1,4 +1,4 @@
-// Property manager: hire from the Properties tab, yearly fee scales with property count, finds tenants, handles move-outs.
+// Property manager: hire from Employees under Assets, yearly fee scales with property count, finds tenants, handles move-outs.
 const {chromium}=require("playwright"),fs=require("fs");
 (async()=>{
  const browser=await chromium.launch();let fails=0;
@@ -14,7 +14,10 @@ const {chromium}=require("playwright"),fs=require("fs");
  const mk=n=>p.evaluate(n=>{const c=T.C(),S=T.S();S.pending=null;S.pq=[];c.pm=null;c.age=35;c.money=9e7;c.st.energy=100;c.home={type:"colonial",name:"Colonial",addr:"1 Home St",beds:3,baths:2,value:400000,mortgage:0,pay:0,cond:80};
   c.props=Array.from({length:n},(_,i)=>({type:"condo",name:"Condo",addr:i+" Lake Ave",beds:2,baths:1,value:250000,mortgage:0,pay:0,cond:70,rented:false}));T.ui.stack=[{id:"properties"}];T.renderMain()},n);
  await mk(2);
- ok("Management row on Properties tab",await p.locator('[data-a="go"][data-x="propmgr"]').count()===1);
+ ok("Manager removed from Properties",await p.locator('[data-a="go"][data-x="propmgr"]').count()===0);
+ await p.evaluate(()=>{T.ui.stack=[{id:"assets"}];T.renderMain()});
+ await p.click('[data-a="go"][data-x="employees"]');
+ ok("Manager under Employees",await p.locator('[data-a="go"][data-x="propmgr"]').count()===1);
  await p.click('[data-a="go"][data-x="propmgr"]');await p.waitForTimeout(200);
  ok("3 candidates",await p.locator('[data-a="pmask"][data-x^="pmhire"]').count()===3);
  await p.locator('[data-a="pmask"][data-x^="pmhire"]').nth(1).click();await p.waitForTimeout(250);
@@ -25,8 +28,8 @@ const {chromium}=require("playwright"),fs=require("fs");
  ok("fee scales with properties "+fees,fees[1]>fees[0]&&fees[1]/3===fees[0]/2);
  // terms: tap minimum credit score and markup
  for(let k=0;k<30&&await p.locator('#modal:visible').count();k++){await p.locator('#mdl button:visible').last().click();await p.waitForTimeout(200)}
- await p.evaluate(()=>{T.ui.stack=[{id:"properties"},{id:"propmgr"}];T.renderMain()});
- await p.evaluate(()=>{T.ui.stack=[{id:"properties"},{id:"propmgr"}];T.renderMain()});
+ await p.evaluate(()=>{T.ui.stack=[{id:"employees"},{id:"propmgr"}];T.renderMain()});
+ await p.evaluate(()=>{T.ui.stack=[{id:"employees"},{id:"propmgr"}];T.renderMain()});
  ok("terms rows",await p.locator('[data-a="pmask"][data-x="pmcr|0"]').count()===1&&await p.locator('[data-a="pmask"][data-x="pmmk|0"]').count()===1);
  await p.click('[data-a="pmask"][data-x="pmcr|0"]');await p.waitForTimeout(250);
  ok("credit prompt fits",await p.locator("#mdl").evaluate(m=>m.scrollHeight<=m.clientHeight+1&&m.getBoundingClientRect().bottom<=667));
@@ -39,7 +42,7 @@ const {chromium}=require("playwright"),fs=require("fs");
   return{tn:c.props.filter(q=>q.tn).length,pending:(S.pending?1:0)+(S.pq||[]).length,pm:!!c.pm,rep:c.pm&&c.pm.rep}});
  ok("manager filled vacancies, no move-out prompts "+JSON.stringify(r),r.tn>=1&&r.pm);
  for(let k=0;k<30&&await p.locator('#modal:visible').count();k++){await p.locator('#mdl button:visible').last().click();await p.waitForTimeout(200)}
- await p.evaluate(()=>{T.S().pending=null;T.S().pq=[];T.ui.stack=[{id:"properties"},{id:"propmgr"}];T.renderMain()});await p.waitForTimeout(300);await p.click('[data-a="pmauto"]');await p.waitForTimeout(200);ok("auto-adjust toggled on",await p.evaluate(()=>T.C().pmset.auto===true));
+ await p.evaluate(()=>{T.S().pending=null;T.S().pq=[];T.ui.stack=[{id:"employees"},{id:"propmgr"}];T.renderMain()});await p.waitForTimeout(300);await p.click('[data-a="pmauto"]');await p.waitForTimeout(200);ok("auto-adjust toggled on",await p.evaluate(()=>T.C().pmset.auto===true));
  const t2=await p.evaluate(()=>{const c=T.C(),S=T.S();c.props=c.props.slice(0,2);c.props.forEach(q=>{delete q.tn;q.rented=false});for(let y=0;y<10;y++){S.pending=null;S.pq=[];c.st.energy=100;c.money=Math.max(c.money,9e7);T.ageUp()}
   return c.props.filter(q=>q.tn).map(q=>({cr:q.tn.cr,ratio:q.tn.rent/T.marketRent(q)}))});
  ok("tenants meet terms "+JSON.stringify(t2),t2.length>=1&&t2.every(x=>x.cr>=700));
