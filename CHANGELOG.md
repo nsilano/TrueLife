@@ -121,6 +121,24 @@ _Last updated: 2026-12-20 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 ## [Unreleased]
 
+### Removed (6-car parking limit) – 2026-12-21, Claude
+**What the owner asked for:** No limit on cars for a millionaire (they hit "No parking left, you can't keep more than 6 cars" at a car dealer).
+
+**What changed for the player:**
+- Removed the "No parking left" denial (max 6 cars). You can now own any number of cars. The earlier vehicle cap (8 planes/boats/helicopters) was already removed.
+
+**How it works (code):**
+- Web: `web/src/market.js` `buyListing` car branch: the `allCars().length>=6` check deleted.
+- Swift: `TrueLife/Core/Market.swift`: the `allCars.count >= 6` guard deleted.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** No test referenced the cap. `swift build` OK. Not re-run in full.
+
+**Files touched:** web/src/market.js, web/dist/index.html, TrueLife/Core/Market.swift, CHANGELOG.md
+
+**Not done / follow-ups:** None.
+
 ### Added (real aircraft, basic and luxury plane dealers, no vehicle cap) – 2026-12-21, Claude
 **What the owner asked for:** Real planes (Cessnas, Gulfstreams, 737s, 747s) in two dealers, one basic and one luxury, priced accordingly, replacing the made-up jet names. Then: remove the limit on vehicles for a millionaire.
 

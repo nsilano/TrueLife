@@ -115,7 +115,6 @@ extension Game {
                         return denied("Loan denied", pickS(["The finance manager slid your application back across the desk. They'd want \(Fmt.money(need)) a year in income for this one.", "Declined. The lender wants to see about \(Fmt.money(need)) a year in income before financing \(Fmt.money(loan))."]))
                     }
                 }
-                if allCars.count >= 6 { return denied("No parking left", "You can't keep more than 6 cars. Sell one first.") }
                 c.money -= (finance ? price - loan : price) - trade
                 if let old = c.car { c.parked = (c.parked ?? []) + [old] }
                 c.car = Car(id: "x", name: L.name, mood: L.mood ?? 0, value: price, cond: L.cond, tier: L.tier, bought: c.age, body: L.body, yrs0: L.age, loan: loan, pay: pay, miles: L.miles ?? initialCarMiles(L.age ?? 0, L.tier, L.mood ?? 0, L.body)); glow(4); soldOut(sid, lid)

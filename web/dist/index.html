@@ -3518,7 +3518,6 @@ function buyListing(sid,lid,mode){const X=STORES[sid],c=C();if(!X)return R("Unkn
  return act(0,()=>{const price=L.price,it=C();_art=listArt(X,L)||STORE_ART[sid]||null;
   if(X.kind==="car"){const trade=0,fin=mode==="loan";let loan=0,pay=0;
    if(fin){const t=loanTerms(price);loan=t.loan;pay=Math.round(loan*.24);if(t.income<pay*2.5)return denied("Loan denied",pick([`The finance manager slid your application back across the desk. They'd want ${money(Math.round(pay*2.5))} a year in income for this one.`,`Declined. The lender wants to see about ${money(Math.round(pay*2.5))} a year in income before financing ${money(loan)}.`]))}
-   if(allCars().length>=6)return denied("No parking left","You can't keep more than 6 cars. Sell one first.");
    it.money-=(fin?price-loan:price)-trade;
    if(it.car)it.cars.push(it.car);
    it.car={id:"x",name:L.name,mood:L.mood,value:price,cond:L.cond,tier:L.tier,body:L.body,yrs0:L.age,bought:it.age,loan,pay,miles:L.miles??initialCarMiles(L.age||0,L.tier,L.mood,L.body)};glow(4);soldOut(sid,lid);
