@@ -23,6 +23,9 @@ const {chromium}=require("playwright"),fs=require("fs");
  ok("a property opens from the list",await p.locator('[data-a="propinspect"]').count()===1);
  await mk(3,false);
  ok("3 vacant properties collapse into Owned Properties",await p.locator('[data-x="proplist|owned"]').count()===1);
+ await p.evaluate(()=>{const c=T.C();c.props[0].paid=200000;c.props[0].value=250000;T.ui.stack=[{id:"properties"},{id:"property",arg:"0"},{id:"propinfo",arg:"0"}];T.renderMain()});await p.waitForTimeout(250);
+ const info=await p.evaluate(()=>document.body.innerText);
+ok("property details show purchase price and gain",/Purchased for\s*\D*[\d,]+/.test(info)&&/Since purchase\s*\+\D*[\d,]+ \(\+25%\)/.test(info));
  ok("no page errors",errors.length===0);
  }finally{await browser.close()}
  console.log(fails?fails+" failed":"all passed");process.exit(fails?1:0);

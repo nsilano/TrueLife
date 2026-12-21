@@ -79,7 +79,7 @@ function buyListing(sid,lid,mode){const X=STORES[sid],c=C();if(!X)return R("Unkn
   if(X.kind==="home"){const t=loanTerms(price);
    const reserve=mortgageReserve(t,L),backed=it.money-t.down>=reserve;
    if(mode==="mortgage"&&t.income<t.need&&!backed)return denied("Mortgage denied",`The bank needs ${money(t.need)} in yearly income or ${money(reserve)} in cash reserves after the down payment. You have ${money(t.income)} in qualifying income and ${money(Math.max(0,it.money-t.down))} left after the down payment.`);
-   it.money-=mode==="mortgage"?t.down:price;const rec={type:L.type,name:L.name,addr:L.addr,beds:L.beds,baths:L.baths,age:L.age,cond:L.cond,value:price,mortgage:mode==="mortgage"?t.loan:0,pay:mode==="mortgage"?t.pay:0,bought:it.age,rented:false};
+   it.money-=mode==="mortgage"?t.down:price;const rec={type:L.type,name:L.name,addr:L.addr,beds:L.beds,baths:L.baths,age:L.age,cond:L.cond,value:price,mortgage:mode==="mortgage"?t.loan:0,pay:mode==="mortgage"?t.pay:0,bought:it.age,paid:price,rented:false};
    soldOut(sid,lid);glow(6);
    if(homeInfo().kind==="own"){it.props.push(rec);return deal("Property acquired!",`You bought ${aOrAn(L.name)} ${L.name.toLowerCase()} at ${L.addr} as an investment. List it for rent from its property page to start earning about ${money(marketRent(rec))} a month.`+(mode==="mortgage"&&t.income<t.need?" Your cash reserves secured the mortgage.":""))}
    it.home=rec;return deal("Welcome home!",`You bought ${aOrAn(L.name)} ${L.name.toLowerCase()} at ${L.addr} for ${money(price)}${mode==="mortgage"?" with a mortgage":" in cash"}. You moved in right away.`+(mode==="mortgage"&&t.income<t.need?" Your cash reserves secured the mortgage.":""))}

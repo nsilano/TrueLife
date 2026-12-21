@@ -142,6 +142,8 @@ public struct Home: Codable, Equatable {
     public var listYr: Int? = nil
     public var listN: Int? = nil
     public var pmAdj: Int? = nil
+    /// What the owner paid when buying it (nil for older saves).
+    public var paid: Int? = nil
     public static func simple(_ type: String) -> Home { Home(type: type) }
 }
 

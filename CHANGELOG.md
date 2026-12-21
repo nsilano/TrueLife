@@ -121,6 +121,25 @@ _Last updated: 2026-12-20 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 ## [Unreleased]
 
+### Added (purchase price vs current value on property details) – 2026-12-21, Claude
+**What the owner asked for:** On a property's information screen, show what the player paid compared with the current value, so they can see how much it has gone up.
+
+**What changed for the player:**
+- Property details (View details) now show "Purchased for" and "Since purchase" (+/- amount and percent, green for a gain, coral for a loss) right under Value.
+- Properties bought before this update have no price recorded, so those lines are simply not shown.
+
+**How it works (code):**
+- Web: `web/src/market.js` purchase record stores `paid:price`; `web/src/screens2.js` `propinfoScreen` adds the two lines when `p.paid` exists.
+- Swift: `Models.swift` `Home.paid: Int?` (optional, old saves load); `Market.swift` sets `rec.paid = price`; `PropertyScreens.swift` `PropInfoScreen` prints "Purchased for" and "Since purchase" then Mortgage/Equity.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `web/test/properties_group.js` has a new check for the lines (currency-agnostic because the test character's country is random); passes with the others. `swift build` OK. Views were parse-checked only, not compiled.
+
+**Files touched:** web/src/market.js, web/src/screens2.js, web/dist/index.html, web/test/properties_group.js, TrueLife/Core/Models.swift, TrueLife/Core/Market.swift, TrueLife/Views/PropertyScreens.swift, CHANGELOG.md
+
+**Not done / follow-ups:** None.
+
 ### Changed (three or more properties collapse into a list row) – 2026-12-21, Claude
 **What the owner asked for:** After owning 3 or more rented-out properties, show one "Rented Properties" menu instead of listing every property; tapping it lists them.
 

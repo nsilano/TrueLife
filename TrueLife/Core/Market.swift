@@ -130,7 +130,8 @@ extension Game {
                 }
                 let reserveNote = mortgage && t.income < t.need ? " Your cash reserves secured the mortgage." : ""
                 c.money -= mortgage ? t.down : price
-                let rec = Home(type: L.type ?? "condo", value: price, mortgage: mortgage ? t.loan : 0, pay: mortgage ? t.pay : 0, name: L.name, addr: L.addr, beds: L.beds, baths: L.baths, age: L.age, cond: L.cond, bought: c.age, rented: false)
+                var rec = Home(type: L.type ?? "condo", value: price, mortgage: mortgage ? t.loan : 0, pay: mortgage ? t.pay : 0, name: L.name, addr: L.addr, beds: L.beds, baths: L.baths, age: L.age, cond: L.cond, bought: c.age, rented: false)
+                rec.paid = price
                 soldOut(sid, lid); glow(6)
                 if homeKind == "own" {
                     c.props.append(rec)
