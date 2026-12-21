@@ -81,6 +81,7 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - **Playable build:** GitHub Pages, https://nsilano.github.io/TrueLife/ (deployed by `.github/workflows/deploy-pages.yml` on every push to the dev branch). The claude.ai artifact is retired and frozen at commit `7029537`.
 
 ### Known bugs and failing tests
+- `testArtIconsMatchTheThing` (CoreTests.swift:656/658) fails; pre-existing from commit `5b42366`, not from the acting work.
 - Updated Dec 18 after the older baseline above. LifeSimCore now builds with Swift 6.0.3 on Linux. Tests/LifeSimCoreTests/CoreTests.swift has failures in testArrestThenLawyerThenPlea and testPortfolioReportKidEventsAndLateRent, an index crash in testTenantEventsOnlyForLandlords and testFuzzLives passed in 79 seconds after exceeding the isolated 15-second limit. These tests predate acting. Previous compile blockers prevented establishing a passing baseline.
 - See the build and test status above.
 
@@ -102,6 +103,23 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (hundreds of parody titles, so projects rarely repeat) – 2026-12-21, Claude
+**What the owner asked for:** "I need tons and tons of movie titles, TV and voice acting titles so people never get the same one."
+
+**What changed for the player:**
+- Film pool 16 → 153 titles (11 genres, interleaved so the board mixes genres), TV 16 → 90 (11 genres), Voice 10 → 75 (video games, animated features, audiobooks). All are parody names (e.g. "Hairy Trotter", "Game of Phones", "Finding Memo", "Grand Theft Avocado"). Pay, odds and genres unchanged.
+- Pool sizes are not multiples of 7, because the board indexes `age*7+i`; this makes different years show different calls.
+
+**How it works (code):** Web `web/src/work.js` `CASTING.film/tv/voice` only; Swift reads the same data from `world.json` (re-exported).
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** web `acting_depth` 33/33, `actor`, `actor_engine`, `actor_market` clean. `swift test`: `testArtIconsMatchTheThing` fails at CoreTests.swift:656/658 (sport car art prefix). It also fails with my changes stashed, so it comes from ChatGPT commit `5b42366` (parked cars), not from this work.
+
+**Files touched:** web/src/work.js, web/dist/index.html, TrueLife/Resources/Content/world.json, CHANGELOG.md.
+
+**Not done / follow-ups:** Fix `testArtIconsMatchTheThing`. Some puns are weak; owner may want rewrites. Studios and directors are still only 5 and 7 names. Pool is deterministic by age, not random.
 
 ### Changed (parody titles for movies, TV and voice projects) – 2026-12-21, Claude
 **What the owner asked for:** Audit the movie, TV and voice-acting names and rename them as recognizable parodies of real movies, shows and cartoons.
