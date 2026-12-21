@@ -1,14 +1,14 @@
 // Property manager: hire from Employees under Assets, yearly fee scales with property count, finds tenants, handles move-outs.
 const {chromium}=require("playwright"),fs=require("fs");
 (async()=>{
- const browser=await chromium.launch();let fails=0;
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});let fails=0;
  try{
  const p=await browser.newPage({viewport:{width:375,height:667}}),errors=[];
  p.on("pageerror",e=>{errors.push(e.message);console.error(e.message)});p.setDefaultTimeout(3500);
- const path=(process.env.SHOT_DIR||"/tmp")+"/propmgr";
+ const url="http://localhost/property-manager";
  const h=fs.readFileSync(__dirname+"/../dist/index.html","utf8"),i=h.lastIndexOf("}");
- fs.writeFileSync(path+".html",h.slice(0,i)+";window.T={C,ui,renderMain,pmRaise,pmFee,vacate,ageUp,marketRent,S:()=>S};"+h.slice(i));
- await p.goto("file://"+path+".html");
+ await p.route(url,route=>route.fulfill({contentType:"text/html",body:h.slice(0,i)+";window.T={C,ui,renderMain,pmRaise,pmFee,vacate,ageUp,marketRent,S:()=>S};"+h.slice(i)}));
+ await p.goto(url);
  const ok=(n,c)=>{if(c)console.log("PASS "+n);else{fails++;console.log("FAIL "+n)}};
  await p.click('[data-a="born"]');await p.waitForTimeout(200);
  const mk=n=>p.evaluate(n=>{const c=T.C(),S=T.S();S.pending=null;S.pq=[];c.pm=null;c.age=35;c.money=9e7;c.st.energy=100;c.home={type:"colonial",name:"Colonial",addr:"1 Home St",beds:3,baths:2,value:400000,mortgage:0,pay:0,cond:80};
@@ -48,7 +48,25 @@ const {chromium}=require("playwright"),fs=require("fs");
   return{tn:c.props.filter(q=>q.tn).length,pending:(S.pending?1:0)+(S.pq||[]).length,pm:!!c.pm,rep:c.pm&&c.pm.rep}});
  ok("manager filled vacancies, no move-out prompts "+JSON.stringify(r),r.tn>=1&&r.pm);
  for(let k=0;k<30&&await p.locator('#modal:visible').count();k++){await p.locator('#mdl button:visible').last().click();await p.waitForTimeout(200)}
- await p.evaluate(()=>{T.S().pending=null;T.S().pq=[];T.ui.stack=[{id:"employees"},{id:"propmgr"}];T.renderMain()});await p.waitForTimeout(300);await p.click('[data-a="pmauto"]');await p.waitForTimeout(200);ok("auto-adjust toggled on",await p.evaluate(()=>T.C().pmset.auto===true));
+ await p.evaluate(()=>{T.S().pending=null;T.S().pq=[];T.ui.stack=[{id:"employees"},{id:"propmgr"}];T.renderMain()});
+ const auto=p.getByRole("switch",{name:"Auto-Adjust Rent",exact:true});
+ ok("auto-adjust starts off",await auto.getAttribute("aria-checked")==="false");
+ for(const width of [320,375,430]){
+  await p.setViewportSize({width,height:667});
+  ok("switch row text and control fit at "+width,await auto.evaluate(row=>{
+   const bounds=row.getBoundingClientRect(),text=row.querySelector(".tx").getBoundingClientRect();
+   const track=row.querySelector(".switch-track").getBoundingClientRect();
+   return text.top>=bounds.top && text.bottom<=bounds.bottom && text.right<=track.left &&
+    track.right<=bounds.right && track.width>=40 && bounds.bottom<=row.nextElementSibling.getBoundingClientRect().top+1;
+  }));
+ }
+ await p.setViewportSize({width:375,height:667});
+ await auto.click();
+ ok("tap turns auto-adjust on",await auto.getAttribute("aria-checked")==="true"&&await p.evaluate(()=>T.C().pmset.auto===true));
+ await auto.press("Space");
+ ok("keyboard turns auto-adjust off and keeps focus",await auto.getAttribute("aria-checked")==="false"&&await auto.evaluate(row=>row===document.activeElement));
+ await auto.click();
+ ok("auto-adjust toggled back on",await p.evaluate(()=>T.C().pmset.auto===true));
  const t2=await p.evaluate(()=>{const c=T.C(),S=T.S();c.props=c.props.slice(0,2);c.props.forEach(q=>{delete q.tn;q.rented=false});for(let y=0;y<10;y++){S.pending=null;S.pq=[];c.st.energy=100;c.money=Math.max(c.money,9e7);T.ageUp()}
   return c.props.filter(q=>q.tn).map(q=>({cr:q.tn.cr,ratio:q.tn.rent/T.marketRent(q)}))});
  ok("tenants meet terms "+JSON.stringify(t2),t2.length>=1&&t2.every(x=>x.cr>=700));

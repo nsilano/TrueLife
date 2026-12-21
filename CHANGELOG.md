@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Property Manager (web + SwiftUI): Auto-Adjust Rent uses a switch with a wrapped description. The existing rent adjustment rules still apply.
 - Pilot employees (web + Swift): specific aircraft-model certification, paid training and salary upgrades, aircraft-dependent flight fees and $100k–$620k annual fully loaded compensation. Hiring quotes show captain pay, first officer pay for two-pilot crews, and annual employer costs. Existing pilots must qualify before flying.
 - Asset menu organization: Licenses is in Vehicles and Employees has its own section banner (web + SwiftUI).
 - Employees (web + Swift): Assets → Employees (its own section banner) centralizes the existing property manager and adds paid private pilots, boat captains, finance and social media managers, and fleet mechanics. Crew can operate owned vehicles without the player’s license; annual standby pay plus trip fees. Passive posting uses normal platform monetization; finance invests a small share of surplus, mechanics pay normal maintenance costs.
@@ -55,6 +56,7 @@ _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
 ### Build and test status (updated 2026-12-21)
+- Chromium Property Manager regression passed, including switch layout at 320, 375 and 430px, tap and keyboard behavior, and rent adjustment terms. Swift tooling is unavailable here.
 - Pilot payroll breakdown, certification and employee web regressions passed, including the Chromium hiring and training flow at 375×667. The Swift toolchain is unavailable in this environment.
 - Pilot certification engine, employee engine, asset menu, car value and unique icon regressions pass. Native and browser pilot regression added, Swift/Chromium unavailable.
 - Assets menu section markup regression, employee engine and art uniqueness pass. Playwright/Swift unavailable.
@@ -114,6 +116,24 @@ _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Fixed (Property Manager rent switch layout) – 2026-12-21, ChatGPT
+**What the owner asked for:** Fix the Auto-Adjust Rent button and the clipped text visible on mobile.
+
+**What changed for the player:**
+- Auto-Adjust Rent has a trailing on/off switch, with room for the description to wrap inside its row. The web row retains keyboard focus after a toggle and exposes its checked state to assistive technology.
+
+**How it works (code):**
+- Web: `pmTermRows` renders a switch row through `li`. The row keeps its natural height inside the scrolling menu.
+- Swift: `PropMgrScreen` uses a SwiftUI switch bound to the existing setting and routes changes through `pmToggleAuto`. No save changes.
+
+**Web ↔ Swift parity:** Implemented in both.
+
+**Tests:** `web/test/prop_manager.js` passed in Chromium, including three phone widths, tap and keyboard toggles, and the existing manager and tenant checks. Swift was not compiled because the toolchain is unavailable.
+
+**Files touched:** `CHANGELOG.md`, `TrueLife/Views/AssetsScreens.swift`, `web/dist/index.html`, `web/src/screens2.js`, `web/src/shell.html`, `web/src/ui.js`, `web/test/prop_manager.js`.
+
+**Not done / follow-ups:** Verify the SwiftUI layout on an iPhone build.
 
 ### Changed (Aircraft crew pay breakdown) – 2026-12-21, ChatGPT
 **What the owner asked for:** Make private pilot costs realistic for the aircraft and require pilots to qualify on each model they fly.

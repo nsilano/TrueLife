@@ -209,6 +209,12 @@ nav .tab{font-size:11px}
 .sec{margin-top:0;padding:7px 16px;background:var(--panel);color:var(--mut);font-weight:700;font-size:14px;text-align:center;border-top:1px solid var(--div);border-bottom:1px solid var(--div)}
 .li{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:13px 16px;border-bottom:1px solid #ffffff12;background:#0000;min-height:64px}
 .li:hover:not(:disabled){background:#ffffff0a}
+.li.switch-row{flex-shrink:0}
+.li.switch-row .tx{min-width:0;overflow-wrap:anywhere}
+.li.switch-row:focus-visible{outline-offset:-2px}
+.switch-track{flex:none;display:flex;align-items:center;width:40px;height:24px;padding:3px;border:1px solid #8fa6c4;border-radius:99px;background:#233650}
+.switch-track::before{content:"";width:16px;height:16px;border-radius:50%;background:#fff}
+.switch-row[aria-checked="true"] .switch-track{justify-content:flex-end;background:#0078d4;border-color:#59c2ff}
 .li .ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#ff7a5926;color:var(--coral)}
 .li .ic.y{background:#ffc85726;color:var(--yellow)}.li .ic.m{background:#8fa6c426;color:var(--mut)}
 .li .ic svg{width:22px;height:22px}
@@ -5628,7 +5634,9 @@ const sec=t=>`<div class="sec">${lab(t)}</div>`;
 // Menu row. nav rows open another screen (›); action rows do something right away (•••).
 const LOCKED=new Set(["fight","investments","fast","anything"]);
 function li(o){if(o.a==="go"&&LOCKED.has(String(o.x||"").split("|")[0]))o={...o,a:"noop",off:true,nav:false,end:"🔒",sub:"Locked · coming soon",warn:false,bar:null};
- return`<button class="li" data-a="${o.a}" data-x="${esc(o.x??"")}"${o.off?" disabled":""}><span class="ic ${o.tint||""}${icoHtml(o).cls}">${icoHtml(o).html}</span><span class="tx"><b>${esc(o.title)}${o.t2?` <span class="t2">${esc(o.t2)}</span>`:""}</b>${o.sub?`<span class="${o.warn?"w":""}">${esc(o.sub)}</span>`:""}${o.bar!=null?`<span class="mb"><i style="width:${o.bar}%;background:${barColor(o.bar)}"></i></span>`:""}</span>${o.tag?`<span class="tag${o.tagc?" "+o.tagc:""}">${esc(o.tag)}</span>`:""}<span class="end${o.nav?"":" dots"}">${esc(o.end??(o.nav?"›":"•••"))}</span></button>`}
+ const isSwitch=typeof o.checked==="boolean";
+ const semantics=isSwitch?` role="switch" aria-checked="${o.checked}" aria-label="${esc(o.title)}"${o.sub?` aria-describedby="${esc(o.a)}-description"`:""}`:"";
+ return`<button class="li${isSwitch?" switch-row":""}"${semantics} data-a="${o.a}" data-x="${esc(o.x??"")}"${o.off?" disabled":""}><span class="ic ${o.tint||""}${icoHtml(o).cls}">${icoHtml(o).html}</span><span class="tx"><b>${esc(o.title)}${o.t2?` <span class="t2">${esc(o.t2)}</span>`:""}</b>${o.sub?`<span${isSwitch?` id="${esc(o.a)}-description"`:""} class="${o.warn?"w":""}">${esc(o.sub)}</span>`:""}${o.bar!=null?`<span class="mb"><i style="width:${o.bar}%;background:${barColor(o.bar)}"></i></span>`:""}</span>${o.tag?`<span class="tag${o.tagc?" "+o.tagc:""}">${esc(o.tag)}</span>`:""}${isSwitch?'<span class="switch-track" aria-hidden="true"></span>':`<span class="end${o.nav?"":" dots"}">${esc(o.end??(o.nav?"›":"•••"))}</span>`}</button>`}
 const confirmBox=(key,q,yes)=>ui.confirm===key?`<div class="confirm"><b>${esc(q)}</b><div><button data-a="cancel">Cancel</button><button class="d" data-a="yes" data-x="${key}">${esc(yes)}</button></div></div>`:"";
 const STAT_LABEL={health:"Health",mood:"Mood",smarts:"Smarts",charm:"Charm",energy:"Energy",fitness:"Fitness",stress:"Stress"};
 const statVal=k=>k==="fitness"?C().fit:k==="stress"?C().stress:C().st[k];
@@ -6381,7 +6389,7 @@ function listingScreen(arg){const[sid,lid]=split(arg),X=STORES[sid],L=X&&findL(s
   if(X.kind==="car")h+=`<button class="prim alt" style="margin:10px 16px 0;width:calc(100% - 32px)" data-a="buyl" data-x="${sid}|${lid}|loan"${c.money<L.price*.2?" disabled":""}>Finance it · ${money(Math.round(L.price*.2))} down</button>`}
  return{title:X.kind==="home"?"Property":X.name,html:h}}
 // ----- Properties -----
-function pmTermRows(){const T=pmTerms();return sec("Terms")+li({a:"pmask",x:"pmcr|0",nav:true,icon:"id",title:"Minimum Credit Score",sub:pmCr(T.minCr)+" · tenants below this are turned away"})+li({a:"pmask",x:"pmmk|0",nav:true,icon:"coin",title:"Rent Markup",sub:pmMk(T.markup)+" vs market rent · higher rent, fewer applicants"})+li({a:"pmauto",x:"0",icon:"doc",title:(T.auto?"☑":"☐")+" Auto-Adjust Rent",sub:"Every two years your manager raises rents toward market, but only when the tenant is happy and can afford it."})}
+function pmTermRows(){const T=pmTerms();return sec("Terms")+li({a:"pmask",x:"pmcr|0",nav:true,icon:"id",title:"Minimum Credit Score",sub:pmCr(T.minCr)+" · tenants below this are turned away"})+li({a:"pmask",x:"pmmk|0",nav:true,icon:"coin",title:"Rent Markup",sub:pmMk(T.markup)+" vs market rent · higher rent, fewer applicants"})+li({a:"pmauto",x:"0",icon:"doc",title:"Auto-Adjust Rent",checked:T.auto,sub:"Every two years, your manager can raise rent toward market if the tenant is happy and can afford it."})}
 function propmgrScreen(){const c=C(),m=c.pm;
  if(!m)return{title:"Property Manager",html:card(null,`<div class="muted">A manager finds tenants, handles move-outs and (from Professional up) inspects and bills tenants for damage. They take a cut of the rent plus a yearly fee for every property you own, so the more you own, the more it costs. You own ${c.props.length}.</div>`)+pmCands().map((x,i)=>li({a:"pmask",x:"pmhire|"+i,icon:"id",title:x.name,t2:`(${x.tag})`,sub:`${x.pct}% of rent + ${money(pmRetainer(x))} per property · ${x.does}`})).join("")+pmTermRows()};
  const r=m.rep||{},rev=c.props.reduce((s,p)=>s+rentOf(p),0);
@@ -6729,7 +6737,7 @@ function tenantPersonScreen(p){
 Object.assign(H,{
  propinspect:x=>out(inspectProp(x)),useamen:x=>{const[r,id]=split(x);out(useAmen(r,id))},
  giftprop:x=>{const[r,id]=split(x);const res=giftProp(r,id);out(res);if(res.ok&&ui.stack.length)ui.stack=ui.stack.filter(e=>!/^(property|propinfo|amenities|giftprop)$/.test(e.id));renderMain()},
- pmauto:()=>{out(pmToggleAuto());renderMain()},pmask:x=>{const[k,i]=split(x);out(pmAsk(k,i))},proplive:x=>out(propAsk("live",x)),proprent:x=>{if(x!=="home"){const st=listingStop(x);if(st)return out(R(st,false));ui.ls=listingState(x);renderMain();return}out(propAsk("rent",x))},propLease:x=>out(leaseInfo(x)),propmaint:x=>out(propAsk("maint",x)),
+ pmauto:()=>{const focused=document.activeElement?.matches('[data-a="pmauto"]');out(pmToggleAuto());if(focused)document.querySelector('[data-a="pmauto"]')?.focus({preventScroll:true})},pmask:x=>{const[k,i]=split(x);out(pmAsk(k,i))},proplive:x=>out(propAsk("live",x)),proprent:x=>{if(x!=="home"){const st=listingStop(x);if(st)return out(R(st,false));ui.ls=listingState(x);renderMain();return}out(propAsk("rent",x))},propLease:x=>out(leaseInfo(x)),propmaint:x=>out(propAsk("maint",x)),
  lsclose:()=>{ui.ls=null;renderMain()},lspost:()=>{const L=ui.ls;const r=postListing(L);if(!r.ok||S.rent||(r.modal&&r.modal.tone==="yes"))ui.ls=null;out(r)},rentpick:x=>out(rentChoose(x)),
  propparty:x=>out(propAsk("party",x)),proprenov:x=>out(propAsk("renov",x)),propsell:x=>out(propAsk("sell",x)),
  propact:x=>{const res=propAct(x);ui.buy=null;out(res);if(res.ok&&x.startsWith("sell"))ui.stack=ui.stack.filter(e=>!/^(property|propinfo|amenities|giftprop)$/.test(e.id));renderMain()},

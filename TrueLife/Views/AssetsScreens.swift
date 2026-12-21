@@ -117,7 +117,30 @@ struct PropMgrScreen: View {
         let T = g.pmTerms
         Row(icon: "id", title: "Minimum Credit Score", sub: Game.pmCr(T.minCr) + " · tenants below this are turned away", nav: true) { store.run { g.pmAsk("pmcr", "0") } }
         Row(icon: "coin", title: "Rent Markup", sub: Game.pmMk(T.markup) + " vs market rent · higher rent, fewer applicants", nav: true) { store.run { g.pmAsk("pmmk", "0") } }
-        Row(icon: "doc", title: (T.auto ? "☑" : "☐") + " Auto-Adjust Rent", sub: "Every two years your manager raises rents toward market, but only when the tenant is happy and can afford it.") { store.run { g.pmToggleAuto() } }
+        Toggle(isOn: Binding(
+            get: { g.pmTerms.auto },
+            set: { enabled in
+                if g.pmTerms.auto != enabled { store.run { g.pmToggleAuto() } }
+            }
+        )) {
+            HStack(spacing: 12) {
+                IconTile(icon: "doc")
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Auto-Adjust Rent")
+                        .font(Theme.font(16, .semibold))
+                        .foregroundStyle(Theme.text)
+                    Text("Every two years, your manager can raise rent toward market if the tenant is happy and can afford it.")
+                        .font(Theme.font(12))
+                        .foregroundStyle(Theme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .toggleStyle(.switch)
+        .tint(Theme.blue)
+        .padding(.horizontal, 14).padding(.vertical, 10)
+        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 14))
     }
     var body: some View {
         let _ = store.rev
