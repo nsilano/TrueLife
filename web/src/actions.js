@@ -757,7 +757,7 @@ const pwho=p=>({name:p.first+(p.last?" "+p.last:""),rel:relLabel(p)});
 function personForm(a,id){if(a==="gift")return giftPrompt(id);const p=person(id),c=C();if(!p||!p.alive)return R("They're not around anymore.",false);if(!personActions(p).includes(a))return R("You can't do that.",false);
  const n=p.first,ask=o=>R("",true,null,{ask:Object.assign({cat:relLabel(p),who:pwho(p),a:"pact",ctx:{act:a,id},rows:[],buttons:[]},o)});
  if(a==="givemoney"){if(c.money<px(20))return R("You don't have any money to spare.",false);const max=Math.max(px(20),Math.floor(c.money)),mn=px(20),step=Math.max(1,Math.round((max-mn)/200));
-  return ask({title:"Give Money",icon:"wallet",desc:`Give ${n} some money today!`,rows:[["Bank Balance",money(c.money)]],form:[{id:"pf1",label:"Amount",type:"range",min:mn,max,step,val:Math.min(max,Math.max(mn,px(100)))}],buttons:[["Give it to them","go"]]})}
+  return ask({title:"Give Money",icon:"wallet",desc:`Give ${n} some money today!`,rows:[["Bank Balance",money(c.money)]],form:[{id:"pf1",label:"Amount",type:"range",log:true,min:mn,max,step,val:Math.min(max,Math.max(mn,px(100)))}],buttons:[["Give it to them","go"]]})}
  if(a==="deal"){if(p.dealt===c.age)return R(`You already tried to sell something to ${n} this year.`,false);
   const L=DEAL_ITEMS.map((g,i)=>[i,g[0]]);return ask({title:"Deal",icon:"bag",desc:`Sell ${n} something today!`,form:[{id:"pf1",label:"Pick an item:",type:"dd",opts:L,val:0}],buttons:[["Make an offer","go"]]})}
  if(a==="doctor"){if(p.doc===c.age)return R(`You already took ${n} to the doctor this year.`,false);

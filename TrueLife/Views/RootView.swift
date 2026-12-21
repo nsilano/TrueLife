@@ -331,7 +331,11 @@ struct BuyPopup: View {
                         let amt = amount ?? Double(info.rangeVal)
                         VStack(alignment: .leading, spacing: 6) {
                             HStack { Text(info.formLabel).font(Theme.font(15, .bold)).foregroundStyle(Theme.sky); Spacer(); Text(Fmt.money(Int(amt))).font(Theme.font(15, .bold)).foregroundStyle(Theme.text) }
-                            Slider(value: Binding(get: { amt }, set: { amount = $0 }), in: Double(info.rangeMin)...Double(info.rangeMax))
+                            if info.rangeMax > info.rangeMin * 50 {
+                                Slider(value: Binding(get: { Game.betPos(max(info.rangeMin, min(info.rangeMax, Int(amt))), info.rangeMin, info.rangeMax) }, set: { amount = Double(Game.betFromPos($0, info.rangeMin, info.rangeMax)) }), in: 0...1)
+                            } else {
+                                Slider(value: Binding(get: { amt }, set: { amount = $0 }), in: Double(info.rangeMin)...Double(info.rangeMax))
+                            }
                         }.padding(.horizontal, 18)
                     }
                     if !info.warn.isEmpty { Text(info.warn).font(Theme.font(14, .bold)).foregroundStyle(Theme.yellow).multilineTextAlignment(.center).padding(.horizontal, 18) }

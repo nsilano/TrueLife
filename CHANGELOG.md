@@ -135,6 +135,24 @@ _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 ## [Unreleased]
 
+### Fixed (Give Money slider showed one amount and gave another) – 2026-12-21, Claude
+**What the owner asked for:** Screenshots: the Give Money prompt said $100 but the result said "You gave Olivia $20".
+
+**What changed for the player:**
+- The slider is now logarithmic (like the casino and race bet sliders), so with a big bank balance you can pick small amounts and the label always matches what is given. Minimum stays $20 (local equivalent), maximum is your whole balance, default $100.
+
+**How it works (code):**
+- Web: cause was a linear slider with step ≈ balance/200; the browser snapped the starting $100 to the minimum while the label still said $100. `web/src/actions.js` (`givemoney` form has `log:true`), `web/src/ui.js` (range rendering, live label and `pact` read use `betFromPos` when the field is log).
+- Swift: `Views/RootView.swift` person-prompt slider uses `Game.betPos/betFromPos` when max > 50× min (Swift already showed the true amount, now uses the same feel).
+
+**Web ↔ Swift parity:** Done in both (Swift view parse-checked only).
+
+**Tests:** New `web/test/give_money_slider.js` passes.
+
+**Files touched:** web/src/actions.js, web/src/ui.js, web/dist/index.html, web/test/give_money_slider.js, TrueLife/Views/RootView.swift, CHANGELOG.md
+
+**Not done / follow-ups:** None.
+
 ### Added (studio reboot offers as a prompt; a film and a TV show at the same time) – 2026-12-21, Claude
 **What the owner asked for:** Reboots (and similar follow-ups) should arrive as a studio prompt styled like a casting offer: "X studio is rebooting this show you were in", with pay and compensation details, only when the player has no other project. Also let the player work on two projects at once (a movie and a TV show), like real actors.
 
