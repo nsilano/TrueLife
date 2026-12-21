@@ -10,8 +10,8 @@ extension Game {
     }
     static func chargeList(_ k: CourtCase) -> String { let L = k.charges; return L.count < 2 ? L[0] : L.dropLast().joined(separator: ", ") + " and " + L.last! }
     func bribeCost(_ k: CourtCase) -> Int { Pr.px([300, 2000, 12000, 60000, 250000][Game.sevIx(k.years)]) }
-    func setVerdict(_ title: String, _ tone: String, _ rows: [[String]]? = nil, kicker: String? = nil, art: String? = nil) {
-        verdict = (title, tone); verdictRows = rows; verdictKicker = kicker
+    func setVerdict(_ title: String, _ tone: String, _ rows: [[String]]? = nil, kicker: String? = nil, art: String? = nil, meters: [ModalMeter] = []) {
+        verdict = (title, tone); verdictRows = rows; verdictMeters = meters; verdictKicker = kicker
         verdictArt = art ?? (tone == "no" && rows != nil ? "handcuffs" : tone == "yes" ? "gavel" : "handcuffs")
     }
 

@@ -278,7 +278,7 @@ struct PopupMeters: View {
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
                             Rectangle().fill(Color(hex: 0x26292B))
-                            Rectangle().fill(tones[m.0] == "yes" ? Theme.green : tones[m.0] == "no" ? Theme.coral : Theme.barColor(m.0 == "Craziness" ? 100 - m.1 : m.1)).frame(width: max(0, geo.size.width * CGFloat(m.1) / 100))
+                            Rectangle().fill(tones[m.0] == "yes" ? Theme.green : tones[m.0] == "no" ? Theme.coral : tones[m.0] == "intensity" ? Color(hex: 0x59C2FF) : Theme.barColor(m.0 == "Craziness" ? 100 - m.1 : m.1)).frame(width: max(0, geo.size.width * CGFloat(m.1) / 100))
                         }
                     }.frame(height: 14)
                     if let d = deltas[m.0] { Text(Fmt.signed(d)).font(Theme.font(12, .bold)).foregroundStyle(d == 0 ? Theme.muted : (d > 0) != inverted.contains(m.0) ? Theme.green : Theme.coral).frame(width: 34, alignment: .trailing) }

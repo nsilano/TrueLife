@@ -213,7 +213,7 @@ extension Game {
         let rows: [[String]] = lines.map { l -> [String] in [l[0].components(separatedBy: ": ")[1], l[1]] }
         setVerdict(wins > 0 ? "And the winner is..." : "Not this time", wins > 0 ? "yes" : "no", rows, kicker: "Awards", art: "award_trophy")
         if myWin && attend {
-            verdict = nil; verdictRows = nil; verdictArt = nil; verdictKicker = nil
+            verdict = nil; verdictRows = nil; verdictMeters = []; verdictArt = nil; verdictKicker = nil
             var q = Pending(kind: "award", title: "Acceptance Speech", cat: "Awards", text: carpetPick("speech"),
                 choices: opts(["Give the speech"]))
             q.tone = "yes"; q.step = 2; q.ctx = x; q.rows = rows
@@ -242,7 +242,7 @@ extension Game {
         let sw: String = sm >= 70 ? "swaggered and reminded the room you deserved it" : sm <= 25 ? "stayed modest" : "sounded confident"
         buzz(max(1, b)); repAdd(rp); publicFameChange(rp < 0 ? -min(10, 2 - rp) : min(6, rp + 1), before: before)
         write("You \(gw), \(lw) and \(sw)." + (viral ? " Clips of your speech went viral, and not everyone loved it." : rp >= 2 ? " The room loved it." : rp <= -2 ? " It landed badly." : ""))
-        setVerdict(rp >= 0 ? "Standing ovation" : "Mixed reviews", rp >= 0 ? "yes" : "no", [["Gratitude", String(g)], ["Length", String(l)], ["Smugness", String(sm)]], kicker: "Awards", art: "award_trophy")
+        setVerdict(rp >= 0 ? "Standing ovation" : "Mixed reviews", rp >= 0 ? "yes" : "no", nil, kicker: "Awards", art: "award_trophy", meters: [ModalMeter(label: "Gratitude", value: g, tone: "intensity"), ModalMeter(label: "Length", value: l, tone: "intensity"), ModalMeter(label: "Smugness", value: sm, tone: "intensity")])
     }
 
     // MARK: Scandals

@@ -46,6 +46,8 @@ T("premiere seen",kinds.some(k=>k.startsWith("carpet")));
 T("awards prompt appeared",kinds.some(k=>k.startsWith("award")));
 T("sequel offered",(a.fr||[]).some(f=>f.kind==="sequel"));
 T("awards recorded",(a.awards||[]).length>0);
+S.pending=null;S.pq=[];resolveAward({step:2,sl:[100,40,0]},0);
+T("speech verdict has matching intensity meters",JSON.stringify(S.verdict.meters)===JSON.stringify([["Gratitude",100,"intensity"],["Length",40,"intensity"],["Smugness",0,"intensity"]])&&!S.verdict.rows);S.verdict=null;
 // sequel appears on board and can be booked
 const fr=a.fr.find(f=>f.kind==="sequel"),row=castingBoard("film").find(x=>x.fr===fr.id);T("sequel on board",!!row);
 c.yr=newYear();const row2=castingBoard("film").find(x=>x.fr===fr.id);

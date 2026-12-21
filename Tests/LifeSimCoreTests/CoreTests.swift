@@ -2335,6 +2335,20 @@ extension CoreTests {
 }
 
 extension CoreTests {
+    func testAwardSpeechIntensityMeters() throws {
+        let g = try makeGame()
+        g.newLife(nil,nil,nil,country:"United States")
+        g.c.age = 30; g.c.actor = ActorCareer(); g.s.pending = nil
+        var p = Pending(kind:"award",title:"Acceptance Speech",cat:"Awards",text:"Set the tone",choices:[PChoice(id:0,text:"Give the speech")])
+        p.step = 2; p.sl = [100,40,0]
+        g.resolveAward(p,0)
+        XCTAssertNil(g.verdictRows)
+        XCTAssertEqual(g.verdictMeters.map { $0.label },["Gratitude","Length","Smugness"])
+        XCTAssertEqual(g.verdictMeters.map { $0.value },[100,40,0])
+        XCTAssertTrue(g.verdictMeters.allSatisfy { $0.tone == "intensity" && $0.delta == nil })
+        g.setVerdict("Other result","yes")
+        XCTAssertTrue(g.verdictMeters.isEmpty)
+    }
     func testCompetitiveAwardNominationsAndWins() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil, country: "United States")

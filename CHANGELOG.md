@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Awards acceptance speech result (web + Swift): gratitude, length and smugness display three neutral-blue read-only 0–100 intensity bars instead of numeric rows. Speech controls, scoring, narrative and fame/mood deltas unchanged. Acting engine tests passed; Swift/browser verification pending.
 - Rare child actor pathway (web + Swift): eligible ages 6–8 have a 0.5% annual offer; accepted children train, audition for age-appropriate roles, retain 30% of pay, and build credits and fame. Parents run Instagram/YouTube until 16; at 18 the normal acting career opens with all progress and a starter agent after three credits. DEV → Acting forces the real prompt. School navigation now opens from the first enrolled year (including age 11 middle school); all 41 club skill mappings retained. Web engine regression tests passed; Swift and browser verification pending.
 - School clubs and teams (web + Swift): 41 activities, age-up skill gains and saved participation years. Drama grants +6 acting skill/year and up to +7 casting fit; relevant ordinary jobs gain +2 percentage points per completed club year (cap +12), never bypassing qualifications. Membership and two-club cap remain unchanged; earned benefits persist after leaving school. Engine tests passed; Swift/browser verification pending.
 - Acting classes (web + Swift): initial parental approval bases 35% poor, 65% middle, 90% rich, subject to household modifiers. Once a parent has funded a lesson, parental support persists until age 18 while a parent is available; no further approval rolls, three total sessions per year. Before approval, two refusals lock parental funding for that year. Web engine tested; Swift and Playwright not available here.
@@ -124,6 +125,21 @@ _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (award speech result intensity bars) – 2026-12-21, ChatGPT
+**What the owner asked for:** Replace the numeric Gratitude, Length and Smugness rows on the acceptance speech result with intensity sliders.
+
+**What changed for the player:** Three read-only neutral-blue bars show the actual speech settings (empty at 0, full at 100), without visible numerical values. Existing result text, title, speech input sliders, Fame and Mood deltas and scoring are unchanged. Other verdict rows remain unchanged.
+
+**How it works (code):** Web: work.js resolveAward emits verdict meters; ui.js transfers those meters through the result popup and renders them with a neutral intensity tone. Swift: ActingDepth.swift sets verdict meters; Game.swift and Justice.swift carry/reset transient verdict meters; GameStore.swift forwards and clears them; Components.swift draws the neutral-blue tone. No save fields changed.
+
+**Web ↔ Swift parity:** Done in both; Swift not compiled.
+
+**Tests:** acting_depth.js (34 passed), fame_mood.js passed; added testAwardSpeechIntensityMeters and the existing 375×667 acting_depth_ui.js now checks three read-only fills, exact percentages and no numeric rows. Chromium and Swift tools are unavailable here.
+
+**Files touched:** CHANGELOG.md, TrueLife/Core/Game.swift, Justice.swift, ActingDepth.swift, TrueLife/App/GameStore.swift, TrueLife/Views/Components.swift, Tests/LifeSimCoreTests/CoreTests.swift, web/src/work.js, ui.js, web/dist/index.html, web/test/acting_depth.js, acting_depth_ui.js.
+
+**Not done / follow-ups:** Run browser and Swift regression tests when toolchains are available.
 
 ### Added (rare parent-managed childhood acting career) – 2026-12-21, ChatGPT
 **What the owner asked for:** A rare event at ages 6–8 where parents push their child into acting, manage most earnings and social media until 16, and build a portfolio for an easier professional career after school. Add a dev trigger; verify middle/high school clubs and relevant skill links.

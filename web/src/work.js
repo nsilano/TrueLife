@@ -1250,7 +1250,7 @@ function resolveAward(p,i){
  const viral=sm>=70&&ch(.5);if(viral){rp-=3;b+=3}
  const gw=g>=70?"thanked everyone from your agent to the caterers":g<=30?"barely thanked anyone":"thanked the people who mattered",lw=l>=80?"rambled until the orchestra played you off":l<=15?"kept it to a single sentence":l>=30&&l<=70?"kept it a perfect length":l>70?"ran a little long":"kept it brief",sw=sm>=70?"swaggered and reminded the room you deserved it":sm<=25?"stayed modest":"sounded confident";
  buzz(Math.max(1,b));repAdd(rp);publicFameChange(rp<0?-Math.min(10,2-rp):Math.min(6,rp+1),before);write(`You ${gw}, ${lw} and ${sw}.${viral?" Clips of your speech went viral, and not everyone loved it.":rp>=2?" The room loved it.":rp<=-2?" It landed badly.":""}`);
- S.verdict={kicker:"Awards",title:rp>=0?"Standing ovation":"Mixed reviews",tone:rp>=0?"yes":"no",art:"award_trophy",rows:[["Gratitude",g],["Length",l],["Smugness",sm]]}}
+ S.verdict={kicker:"Awards",title:rp>=0?"Standing ovation":"Mixed reviews",tone:rp>=0?"yes":"no",art:"award_trophy",meters:[["Gratitude",g,"intensity"],["Length",l,"intensity"],["Smugness",sm,"intensity"]]}}
 // ---- Scandals ----
 const SCANDALS=[["A Tabloid Photo","A photographer caught you leaving a club at 3 a.m., the night before a shoot."],["Difficult on Set","A trade paper reports you showed up hours late and clashed with the director."],["Leaked Message","A private message you wrote about a co-star leaked online."],["Public Meltdown","A video of you shouting at a fan outside a restaurant went viral."],["Contract Dispute","Word is you walked off a set over a contract fight. Studios are whispering."]];
 function scandalCheck(){

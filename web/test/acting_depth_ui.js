@@ -35,6 +35,9 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
  await p.evaluate(()=>{document.getElementById("sp0").value=95;document.getElementById("sp1").value=50;document.getElementById("sp2").value=5});
  await p.click('#mdl [data-a="speechgo"]');await p.waitForTimeout(200);
  ok("speech resolves and adds standing",await p.evaluate(()=>T.C().actor.rep)>rp0);
+ ok("speech result shows three read-only intensity bars",await p.locator("#mdl .rbar").count()===3&&await p.locator("#mdl input[type=range]").count()===0);
+ ok("speech intensity bars match selected values",await p.locator("#mdl .rbar u").evaluateAll(els=>els.map(e=>e.style.width).join(","))==="95%,50%,5%");
+ ok("speech result has no numeric rows",await p.locator("#mdl .fr").count()===0);await fit("speech result");
  if(await p.locator('#mdl [data-a="okmodal"]:visible').count())await p.click('#mdl [data-a="okmodal"]:visible');
  ok("no page errors",errors.length===0);
  }finally{await browser.close()}

@@ -212,10 +212,10 @@ final class GameStore {
             modal = Modal(kicker: nil, title: "Result", body: e.map { $0.text }.joined(separator: "\n\n"), tone: "", bars: Array(game.statChanges(old, oldFame: fame).prefix(5)), money: 0)
             if let v = game.verdict {
                 modal?.kicker = game.verdictKicker ?? "Justice"; modal?.title = v.0; modal?.tone = v.1
-                modal?.rows = game.verdictRows ?? []; modal?.art = game.verdictArt
+                modal?.rows = game.verdictRows ?? []; modal?.meters = game.verdictMeters; modal?.art = game.verdictArt
             }
         }
-        game.verdict = nil; game.verdictRows = nil; game.verdictArt = nil; game.verdictKicker = nil
+        game.verdict = nil; game.verdictRows = nil; game.verdictMeters = []; game.verdictArt = nil; game.verdictKicker = nil
         changed()
     }
     /// Plays one fight round; when the fight ends, shows the result popup.
