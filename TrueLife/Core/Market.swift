@@ -150,7 +150,8 @@ extension Game {
                 c.money -= price
                 c.garage.append(GarageItem(kind: kind, name: L.name, cls: L.cls, cost: price, value: price, cond: L.cond, bought: c.age, up: kind == "boat" ? 0.05 : 0.035, fix: kind == "boat" ? 900 : kind == "heli" ? 8000 : 6000, dep: kind == "boat" ? 0.06 : 0.04))
                 glow(5); soldOut(sid, lid)
-                return deal(kind == "boat" ? "Anchors aweigh!" : "Cleared for takeoff!", "You bought a \(L.name) for \(Fmt.money(price)).")
+                let needsTraining = kind != "boat" && employee("pilot") != nil && !pilotCertified(L.name)
+                return deal(kind == "boat" ? "Anchors aweigh!" : needsTraining ? "Aircraft acquired!" : "Cleared for takeoff!", "You bought a \(L.name) for \(Fmt.money(price))." + (needsTraining ? " Your pilot must be certified for this model before flying it." : ""))
             }
             if c.items.count >= 30 { return denied("Full house", "You've got too much stuff. Sell something first.") }
             c.money -= price
@@ -222,8 +223,9 @@ extension Game {
         let g = c.garage[i], fuel = max(50, jsRound(Double(g.value) * 0.002))
         let role = staffRole(g), m = employee(role)
         guard c.prison == nil else { return NO("You can't take a vehicle out while incarcerated.") }
+        if withStaff, role == "pilot", m != nil, !pilotCertified(g.name) { return NO("Your pilot needs certification for the " + g.name + ".") }
         guard withStaff ? m != nil : c.lic[role == "pilot" ? "pilot" : "boat"] == true else { return NO("You need the appropriate license or hired crew.") }
-        let cost = fuel + (withStaff ? staffFee(role) : 0)
+        let cost = fuel + (withStaff ? staffFee(role, g) : 0)
         if c.money < cost { return NO("The outing would cost \(Fmt.money(cost)).") }
         if (g.used ?? 0) == c.age && c.age > 0 { return NO("You already took your \(g.name) out this year.") }
         return act(10) {
@@ -296,7 +298,8 @@ extension Game {
             o.cat = kind == "boat" ? "Boat" : "Aircraft"; o.desc = "Take this \(L.name) home today!"
             let up = jsRound(Double(L.price) * (kind == "boat" ? 0.05 : 0.035) + (kind == "boat" ? 900 : kind == "heli" ? 8000 : 6000))
             o.rows += [("Type", L.cls ?? ""), ("Age", "\(L.age ?? 0) years"), ("Condition", condWord(L.cond)), ("Yearly Expense", Fmt.money(up))]
-            o.rows.append(("Requires", kind == "boat" ? "Boating license or captain" : "Pilot’s license or private pilot"))
+            o.rows.append(("Requires", kind == "boat" ? "Boating license or captain" : "Pilot’s license or hired pilot"))
+            if kind != "boat" { o.rows.append(("Crew compensation", Fmt.money(Pr.px(pilotProfile(L.name).salary)) + "/yr")) }
             o.buttons = [("Buy it with cash", "cash")]
         default:
             o.cat = kind == "jewel" || kind == "fake" ? "Jewelry" : kind == "instr" ? "Instrument" : kind == "bike" ? "Bicycle" : "Item"

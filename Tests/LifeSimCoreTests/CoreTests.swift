@@ -650,10 +650,16 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(g.buyListing("air", listing.id, mortgage: false).ok)
         XCTAssertEqual(g.c.garage.count, 1)
         XCTAssertFalse(g.useGarage(0).ok)
+        XCTAssertFalse(g.useGarage(0, withStaff: true).ok)
+        XCTAssertEqual(g.garageTripAsk(0).ask?.act, "pilottrain")
+        let quote = g.pilotTrainCosts(listing.name), beforeTraining = g.c.money
+        XCTAssertTrue(g.pilotTrain(listing.name).ok)
+        XCTAssertEqual(g.c.money, beforeTraining - quote.total)
+        XCTAssertTrue(g.pilotCertified(listing.name))
         let beforeFlight = g.c.money
         let fuel = max(50, jsRound(Double(g.c.garage[0].value) * 0.002))
         XCTAssertTrue(g.useGarage(0, withStaff: true).ok)
-        XCTAssertEqual(g.c.money, beforeFlight - fuel - g.staffFee("pilot"))
+        XCTAssertEqual(g.c.money, beforeFlight - fuel - g.staffFee("pilot", g.c.garage[0]))
         XCTAssertEqual(g.employee("pilot")?.trips, 1)
         XCTAssertTrue(g.staffHire("social").ok)
         var account = SocialAccount(); account.f = 100_000
@@ -665,6 +671,33 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(expenses.count, 2)
         XCTAssertTrue(g.staffFire("pilot").ok)
         XCTAssertFalse(g.useGarage(0, withStaff: true).ok)
+    }
+
+    func testPilotCertificationCostsAndCrew() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States")
+        g.c.age = 35; g.c.money = 1_000_000_000; g.c.lic["pilot"] = false; g.s.pending = nil
+        func aircraft(_ name: String, _ kind: String = "plane") -> GarageItem {
+            GarageItem(kind: kind, name: name, cost: 1_000_000, value: 1_000_000, cond: 100, bought: 35, up: 0.035, fix: 6000, dep: 0.04)
+        }
+        g.c.garage = [aircraft("Skylark Trainer"), aircraft("Long-Range Jet"), aircraft("Robin Light Helicopter", "heli")]
+        XCTAssertTrue(g.staffHire("pilot").ok)
+        XCTAssertEqual(g.staffSalary("pilot"), 100_000)
+        XCTAssertFalse(g.useGarage(1, withStaff: true).ok)
+        XCTAssertTrue(g.pilotTrain("Skylark Trainer").ok)
+        XCTAssertFalse(g.pilotCertified("Long-Range Jet"))
+        XCTAssertEqual(g.pilotTrainCosts("Long-Range Jet").total, 640_000)
+        let pre = g.c.money
+        XCTAssertTrue(g.pilotTrain("Long-Range Jet").ok)
+        XCTAssertEqual(g.c.money, pre - 640_000)
+        XCTAssertEqual(g.staffSalary("pilot"), 620_000)
+        XCTAssertEqual(g.pilotProfile("Long-Range Jet").crew, 2)
+        XCTAssertFalse(g.pilotTrain("Long-Range Jet").ok)
+        XCTAssertFalse(g.useGarage(2, withStaff: true).ok)
+        XCTAssertTrue(g.staffFire("pilot").ok)
+        XCTAssertTrue(g.staffHire("pilot", cert: "Robin Light Helicopter").ok)
+        XCTAssertTrue(g.pilotCertified("Robin Light Helicopter"))
+        XCTAssertFalse(g.pilotCertified("Long-Range Jet"))
     }
 
     func testCollectorCarValueAndMileage() throws {

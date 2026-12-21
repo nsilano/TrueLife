@@ -142,11 +142,12 @@ final class GameStore {
         if b.sid == "lotto" { if mode == "cancel" { changed(); return }; run { game.lotteryBuy(Int(mode) ?? 0) }; return }
         if b.sid == "pet" { run { game.act(5) { game.petBuy(b.lid) } }; return }
         if b.act == "loan" { run { game.loanPayoff(mode) }; return }
+        if b.act == "pilottrain" { run { game.pilotTrain(mode) }; return }
         if b.act == "staff" || b.act == "staffride" {
             let parts = mode.split(separator: "|").map(String.init)
-            guard parts.count == 2 else { changed(); return }
+            guard parts.count >= 2 else { changed(); return }
             if b.act == "staffride" { run { game.useGarage(Int(parts[0]) ?? -1, withStaff: parts[1] == "staff") } }
-            else { run { parts[1] == "fire" ? game.staffFire(parts[0]) : game.staffHire(parts[0]) } }
+            else { run { parts[1] == "fire" ? game.staffFire(parts[0]) : game.staffHire(parts[0], cert: parts.count > 2 ? parts[2] : nil) } }
             return
         }
         if b.act != nil { run { game.propAct(mode) }; return }

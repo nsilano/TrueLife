@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (not merged; `main` is outdated) · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Pilot employees (web + Swift): specific aircraft-model certification, paid training and salary upgrades, aircraft-dependent flight fees and $100k–$620k annual fully loaded compensation; large jets use an abstracted two-pilot crew. Existing pilots must qualify before flying.
 - Asset menu organization: Licenses is in Vehicles and Employees has its own section banner (web + SwiftUI).
 - Employees (web + Swift): Assets → Employees (its own section banner) centralizes the existing property manager and adds paid private pilots, boat captains, finance and social media managers, and fleet mechanics. Crew can operate owned vehicles without the player’s license; annual standby pay plus trip fees. Passive posting uses normal platform monetization; finance invests a small share of surplus, mechanics pay normal maintenance costs.
 - Collector vehicle valuation (web + Swift): purchase mileage now persists; daily driving adds 8,000–12,000 miles/year and Drive adds 100–300. Collector-grade parked/stored cars (condition >=85, mileage <=25,000) retain their value; ordinary and high-mileage cars depreciate. Mileage shown on owned-car details.
@@ -54,6 +55,7 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
 ### Build and test status (updated 2026-12-20)
+- Pilot certification engine, employee engine, asset menu, car value and unique icon regressions pass. Native and browser pilot regression added, Swift/Chromium unavailable.
 - Assets menu section markup regression, employee engine and art uniqueness pass. Playwright/Swift unavailable.
 - Employees: web engine tests cover hires, crew licensing and fees, social payouts, investments, maintenance, payroll and resignation; car storage/value, actor engine and unique icons regressions pass. Native test added; Swift and Chromium unavailable in this environment.
 - **Latest car valuation:** car_value.js (35-year simulation), car_storage.js, actor_engine.js, prompt_consistency.js, actor_mortgage.js and art_unique.js pass. Native regression added; Swift compiler and Chromium unavailable here.
@@ -111,6 +113,29 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (Private pilot pay and aircraft certifications) – 2026-12-20, ChatGPT
+**What the owner asked for:** Increase pilot compensation to realistic game levels and require a paid aircraft-specific qualification when the hired pilot cannot fly a particular owned aircraft.
+
+**What changed for the player:**
+- Hire a general standby pilot for $100,000/year, or recruit a crew already certified for an owned model for its quoted compensation. Every aircraft model has a separate certification; training can be purchased from Employees → Private Pilot or by trying to fly an unqualified aircraft without a personal pilot license.
+- USD base compensation/training/flight fee/crew size: Skylark Trainer $100,000/$8,500/$2,500/1; Cirrus-style Cruiser $125,000/$12,000/$3,000/1; Aerowing Turboprop $180,000/$25,000/$5,000/1; Nimbus Light Jet $195,000/$35,000/$6,000/1; Falcon-class Business Jet $445,000/$75,000/$8,500/2; Long-Range Jet $620,000/$120,000/$12,000/2; Promo Blimp $260,000/$45,000/$6,500/2; Robin Light Helicopter $140,000/$18,000/$3,500/1; Gryphon Executive Chopper $225,000/$40,000/$6,500/1; Rescue Rotor $180,000/$30,000/$5,000/1. Unknown legacy models: $180,000/$25,000/$5,000/1. Existing local price conversion applies.
+- The highest-cost retained model qualification determines annual compensation; multiple qualifications are not added together. Pay training and the difference from salary already paid that year before certification is granted. Quotes display costs; fees and fuel are charged only on individual flights. Two-pilot crews are represented as one managed employee record, not two named hires. No duplicate training for the same model.
+- Ownership eligibility remains unchanged; a pilot may be hired before buying, but cannot fly an unqualified aircraft. Direct flight attempts reject uncertified crew. Personal license mechanics are unchanged. Old pilot hires retain their paid year but start without certifications and must train; annual renewal otherwise increases base to $100,000.
+
+**How it works (code):**
+- Web: `work.js` → pilot profiles, certifications, training quotes/payment, hire and salary/fee helpers; `market.js` → purchase and flight checks/quotes; `screens2.js` → private pilot certification rows, confirmations and dispatch.
+- Swift: `Employees.swift` mirrors profiles and qualification logic; `Market.swift` enforces crew qualifications and type-based fees; `AssetsScreens.swift` and `GameStore.swift` present and handle training/recruitment.
+- Save fields: optional model-name array `certs` and USD base `paidSalary`; older saves without them remain loadable (previously paid $75,000 base used for first salary adjustment).
+
+**Web ↔ Swift parity:** Both updated.
+
+**Tests:** `pilot_certification.js`, `employees.js`, `assets_sections.js`, `car_value.js`, `art_unique.js` pass. Native `CoreTests.swift` and Playwright `pilot_certification_ui.js` added/updated; no Swift/Chromium available.
+
+**Files touched:** `web/src/work.js`, `web/src/market.js`, `web/src/screens2.js`, `web/dist/index.html`, `web/test/employees.js`, `web/test/pilot_certification.js`, `web/test/pilot_certification_ui.js`, `TrueLife/Core/Employees.swift`, `TrueLife/Core/Market.swift`, `TrueLife/Views/AssetsScreens.swift`, `TrueLife/App/GameStore.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Device/browser visual check and Swift compilation; separate named second-pilot management not implemented.
+
 
 ### Changed (Assets menu sections) – 2026-12-20, ChatGPT
 **What the owner asked for:** Give Employees its own subsection banner and move Licenses up into Vehicles.

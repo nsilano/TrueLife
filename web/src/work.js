@@ -1229,26 +1229,43 @@ function resolveActing(p,i){
 
 // ----- Employees: paid standby staff and delegated yearly work -----
 const EMPLOYEES={
- pilot:{title:"Private Pilot",salary:75000,fee:2500,icon:"plane",art:"license_pilot",desc:"A licensed pilot stays on standby for your aircraft. Pay a separate service fee each time they fly you."},
+ pilot:{title:"Private Pilot",salary:100000,fee:0,icon:"plane",art:"license_pilot",desc:"Annual compensation is based on your highest-cost certification. Each aircraft model needs its own certification and flight fee; larger aircraft may require two pilots."},
  finance:{title:"Finance Manager",salary:3000,icon:"chart",art:"growth_green",desc:"Invests 10% of cash above $50,000 (local equivalent) after yearly bills. Investment returns are not guaranteed."},
  social:{title:"Social Media Manager",salary:12000,icon:"phone",art:"social_post",desc:"Schedules up to three posts per existing account yearly, within your post limit. Eligible accounts earn normal platform payouts."},
  captain:{title:"Boat Captain",salary:40000,fee:1000,icon:"vehicle",art:"license_boat",desc:"A licensed captain stays on standby for your boats. Pay a separate service fee on each outing."},
  mechanic:{title:"Fleet Mechanic",salary:10000,icon:"wrench",art:"vehicle_repair",desc:"Services owned cars below 85 condition each year, including stored cars, when you can afford the usual maintenance fee."}
 };
 const employee=k=>C().staff?.[k]||null;
-const staffSalary=k=>px(EMPLOYEES[k].salary);
-const staffFee=k=>px(EMPLOYEES[k].fee||0);
+// [annual crew compensation incl. benefits, type training, flight fee, crew size]
+const PILOT_TYPES={
+ "Skylark Trainer":[100000,8500,2500,1],"Cirrus-style Cruiser":[125000,12000,3000,1],
+ "Aerowing Turboprop":[180000,25000,5000,1],"Nimbus Light Jet":[195000,35000,6000,1],
+ "Falcon-class Business Jet":[445000,75000,8500,2],"Long-Range Jet":[620000,120000,12000,2],
+ "Promo Blimp":[260000,45000,6500,2],"Robin Light Helicopter":[140000,18000,3500,1],
+ "Gryphon Executive Chopper":[225000,40000,6500,1],"Rescue Rotor":[180000,30000,5000,1]};
+const pilotProfile=name=>PILOT_TYPES[name]||[180000,25000,5000,1];
+const pilotModels=()=>[...new Set(C().garage.filter(g=>g.kind==="plane"||g.kind==="heli").map(g=>g.name))];
+const pilotCertified=name=>!!employee("pilot")?.certs?.includes(name);
+const pilotRawSalary=(certs=employee("pilot")?.certs||[])=>Math.max(EMPLOYEES.pilot.salary,...certs.map(n=>pilotProfile(n)[0]));
+const staffSalary=k=>px(k==="pilot"?pilotRawSalary():EMPLOYEES[k].salary);
+const staffFee=(k,g)=>px(k==="pilot"&&g?pilotProfile(g.name)[2]:EMPLOYEES[k].fee||0);
+const staffQualified=g=>!!employee(staffRole(g))&&(staffRole(g)!=="pilot"||pilotCertified(g.name));
+function pilotTrainCosts(name){const m=employee("pilot"),raw=pilotRawSalary([...(m?.certs||[]),name]);const uplift=px(Math.max(0,raw-(m?.paidSalary??75000)));return{training:px(pilotProfile(name)[1]),uplift,salary:px(raw),total:px(pilotProfile(name)[1])+uplift,raw}}
+function pilotTrainAsk(name){const m=employee("pilot");if(!m||!pilotModels().includes(name)||pilotCertified(name))return R("Choose an owned aircraft your pilot is not certified for.",false);
+ const t=pilotTrainCosts(name),crew=pilotProfile(name)[3];return R("",true,null,{ask:{cat:"Pilot Training",icon:"plane",art:"license_pilot",title:name,desc:"Train and certify your crew for this aircraft model. "+(crew===2?"Includes a qualified second pilot. ":"")+"The flight is not included.",rows:[["Certification",money(t.training)],["Salary increase this year",money(t.uplift)],["New annual compensation",money(t.salary)],["Total due",money(t.total)]],buttons:[["Pay and train",name]],a:"pilottrain"}})}
+function pilotTrain(name){const c=C(),m=employee("pilot");if(!m||c.age<18||c.prison||!pilotModels().includes(name)||pilotCertified(name))return R("Choose an owned aircraft your pilot is not certified for.",false);const t=pilotTrainCosts(name);if(c.money<t.total)return R("Training and the salary adjustment cost "+money(t.total)+".",false);
+ return act(0,()=>{c.money-=t.total;(m.certs||(m.certs=[])).push(name);m.paidSalary=t.raw;return R(m.name+" completed certification for the "+name+". Your crew can now fly it.")})}
 const staffRole=g=>g.kind==="boat"?"captain":"pilot";
 const staffCount=()=>Object.keys(C().staff||{}).length+(C().pm?1:0);
-function staffHire(k){const c=C(),D=EMPLOYEES[k];if(!D)return R("Pick an employee.",false);if(c.age<18||c.prison)return R("You can't hire employees right now.",false);if(employee(k))return R("You already employ someone in this role.",false);const cost=staffSalary(k);if(c.money<cost)return R("You need "+money(cost)+" for the first year's salary.",false);
- return act(0,()=>{c.money-=cost;(c.staff||(c.staff={}))[k]={name:fname(ch(.5)?"male":"female")+" "+lname(),paidAge:c.age,trips:0,posts:0,invested:0,services:0};return R(`You hired ${employee(k).name} as your ${D.title.toLowerCase()}. You paid ${money(cost)} for the first year.`)})}
+function staffHire(k,cert){const c=C(),D=EMPLOYEES[k];if(!D)return R("Pick an employee.",false);if(c.age<18||c.prison)return R("You can't hire employees right now.",false);if(employee(k))return R("You already employ someone in this role.",false);if(cert&&(k!=="pilot"||!pilotModels().includes(cert)))return R("Pick an owned aircraft.",false);const cost=cert?px(pilotRawSalary([cert])):staffSalary(k);if(c.money<cost)return R("You need "+money(cost)+" for the first year's salary.",false);
+ return act(0,()=>{c.money-=cost;(c.staff||(c.staff={}))[k]={name:fname(ch(.5)?"male":"female")+" "+lname(),paidAge:c.age,trips:0,posts:0,invested:0,services:0,...(k==="pilot"?{certs:cert?[cert]:[],paidSalary:cert?pilotRawSalary([cert]):EMPLOYEES.pilot.salary}:{})};return R(`You hired ${employee(k).name} as your ${D.title.toLowerCase()}. You paid ${money(cost)} for the first year.`)})}
 function staffFire(k){const m=employee(k);if(!m)return R("You don't employ anyone in this role.",false);return act(0,()=>{delete C().staff[k];return R(`You let ${m.name} go.`)})}
-function staffAsk(k,fire){const D=EMPLOYEES[k],m=employee(k);if(!D||fire&&!m)return R("Pick an employee.",false);
- return R("",true,null,{ask:{cat:"Employees",icon:D.icon,art:D.art,title:fire?"Let "+m.name+" go?":"Hire "+D.title,desc:fire?"Their services will stop immediately. Salary already paid is not refunded.":D.desc,rows:fire?[]:[["Yearly salary",money(staffSalary(k))],...(D.fee?[["Per trip",money(staffFee(k))]]:[])],buttons:[[fire?"Let them go":"Hire",k+"|"+(fire?"fire":"hire")]],a:"staffact"}})}
-function staffRenew(exp){const c=C();let cash=c.money;for(const k of Object.keys(EMPLOYEES)){const m=employee(k);if(!m||m.paidAge===c.age)continue;const salary=staffSalary(k);if(cash<salary){write(`${m.name} left because you couldn't pay their salary.`);delete c.staff[k];continue}cash-=salary;exp.push([EMPLOYEES[k].title+" salary",salary]);m.paidAge=c.age;m.trips=0;m.posts=0;m.invested=0;m.services=0;}}
+function staffAsk(k,fire,cert){const D=EMPLOYEES[k],m=employee(k);if(!D||fire&&!m||cert&&(k!=="pilot"||!pilotModels().includes(cert)))return R("Pick an employee.",false);
+ return R("",true,null,{ask:{cat:"Employees",icon:D.icon,art:D.art,title:fire?"Let "+m.name+" go?":"Hire "+D.title,desc:fire?"Their services will stop immediately. Salary already paid is not refunded.":cert?"Recruit a crew already certified on the "+cert+".":D.desc,rows:fire?[]:[["Yearly salary",money(cert?px(pilotRawSalary([cert])):staffSalary(k))],...(cert?[["Crew size",String(pilotProfile(cert)[3])],["Per flight",money(px(pilotProfile(cert)[2]))]]:D.fee?[["Per trip",money(staffFee(k))]]:[])],buttons:[[fire?"Let them go":"Hire",k+"|"+(fire?"fire":cert?"hire|"+cert:"hire")]],a:"staffact"}})}
+function staffRenew(exp){const c=C();let cash=c.money;for(const k of Object.keys(EMPLOYEES)){const m=employee(k);if(!m||m.paidAge===c.age)continue;const salary=staffSalary(k);if(cash<salary){write(`${m.name} left because you couldn't pay their salary.`);delete c.staff[k];continue}cash-=salary;exp.push([EMPLOYEES[k].title+" salary",salary]);m.paidAge=c.age;if(k==="pilot")m.paidSalary=pilotRawSalary();m.trips=0;m.posts=0;m.invested=0;m.services=0;}}
 function staffSocial(){const c=C(),m=employee("social");if(!m||c.prison||m.socialAge===c.age)return;m.socialAge=c.age;const s=soc();let n=0;for(const pid of PLAT_ORDER){const a=s.acc[pid];if(!a)continue;const count=Math.min(3,Math.max(0,postsLeft(pid)));a.yp=(a.yp||0)+count;a.posts=(a.posts||0)+count;n+=count}s.posts=(s.posts||0)+n;m.posts=n;if(n)write(`${m.name} scheduled ${n} posts across your social media accounts.`)}
 function staffInvest(){const c=C(),m=employee("finance");if(!m||m.investAge===c.age)return;m.investAge=c.age;const n=Math.max(0,Math.floor((c.money-px(50000))*.1));if(n){c.money-=n;c.invest+=n;m.invested=n;write(`${m.name} invested ${money(n)} from your surplus cash.`)}}
 function staffService(k,exp){const m=employee("mechanic"),c=C();if(!m||k.stolen||k.cond>=85)return;const cost=carMaintCost(k);if(c.money-exp.reduce((s,r)=>s+r[1],0)<cost)return;exp.push(["Fleet mechanic service",cost]);k.cond=Math.min(100,k.cond+ri(12,22));m.services=(m.services||0)+1}
 function garageTripAsk(i){const g=C().garage[+i];if(!g)return R("Pick a vehicle.",false);const k=staffRole(g),m=employee(k),licensed=!!C().lic[k==="pilot"?"pilot":"boat"],fuel=Math.max(50,Math.round(g.value*.002)),buttons=[];
- if(licensed)buttons.push(["Operate it yourself",i+"|self"]);if(m)buttons.push(["Go with "+m.name,i+"|staff"]);if(!buttons.length)return R("You need the appropriate license or a hired "+EMPLOYEES[k].title.toLowerCase()+".",false);
- return R("",true,null,{ask:{cat:"Vehicle",icon:EMPLOYEES[k].icon,title:k==="pilot"?"Private flight":"Boat outing",desc:"Take your "+g.name+" out for the day.",rows:[["Fuel",money(fuel)],...(m?[["Crew fee",money(staffFee(k))],["Total with crew",money(fuel+staffFee(k))]]:[])],buttons,a:"staffride"}})}
+ if(k==="pilot"&&m&&!pilotCertified(g.name)&&!licensed)return pilotTrainAsk(g.name);if(licensed)buttons.push(["Operate it yourself",i+"|self"]);if(staffQualified(g))buttons.push(["Go with "+m.name,i+"|staff"]);if(!buttons.length)return R("You need the appropriate license or a hired "+EMPLOYEES[k].title.toLowerCase()+".",false);
+ return R("",true,null,{ask:{cat:"Vehicle",icon:EMPLOYEES[k].icon,title:k==="pilot"?"Private flight":"Boat outing",desc:"Take your "+g.name+" out for the day."+(m&&k==="pilot"&&!pilotCertified(g.name)?" Your pilot needs certification before they can fly it.":""),rows:[["Fuel",money(fuel)],...(staffQualified(g)?[["Crew fee",money(staffFee(k,g))],["Total with crew",money(fuel+staffFee(k,g))]]:[])],buttons,a:"staffride"}})}

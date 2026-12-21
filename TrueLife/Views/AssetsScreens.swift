@@ -348,7 +348,24 @@ struct EmployeeScreen: View {
                 if let m = m {
                     Note(k == "social" ? "Posts scheduled: \(m.posts)" : k == "finance" ? "Invested this year: \(Fmt.money(m.invested))" : k == "mechanic" ? "Cars serviced: \(m.services)" : "Trips this year: \(m.trips)")
                 }
-                Row(icon: m == nil ? "id" : "x", title: m == nil ? "Hire" : "Let them go", sub: m == nil ? "Pay first year's salary" : "End employment") { store.run { g.staffAsk(k, fire: m != nil) } }
+                if k == "pilot" {
+                    if !g.pilotModels.isEmpty { SectionTitle("Aircraft certifications") }
+                    ForEach(g.pilotModels, id: \.self) { name in
+                        let cert = g.pilotCertified(name), profile = g.pilotProfile(name)
+                        if cert {
+                            Row(icon: "plane", title: name, sub: "Certified · \(profile.crew) pilot\(profile.crew == 2 ? "s" : "") · \(Fmt.money(Pr.px(profile.fee)))/flight", tag: "✓")
+                        } else {
+                            Row(icon: "plane", title: name, sub: m == nil ? "Hire certified crew · \(Fmt.money(Pr.px(profile.salary)))/yr" : "Train crew · \(Fmt.money(g.pilotTrainCosts(name).total)) total") {
+                                store.run { m == nil ? g.staffAsk(k, fire: false, cert: name) : g.pilotTrainAsk(name) }
+                            }
+                        }
+                    }
+                    if let other = m?.certs?.filter({ !g.pilotModels.contains($0) }), !other.isEmpty {
+                        SectionTitle("Other certifications")
+                        Note(other.joined(separator: "\n"))
+                    }
+                }
+                Row(icon: m == nil ? "id" : "x", title: m == nil ? (k == "pilot" ? "Hire standby pilot" : "Hire") : "Let them go", sub: m == nil ? (k == "pilot" ? "No aircraft certifications" : "Pay first year's salary") : "End employment") { store.run { g.staffAsk(k, fire: m != nil) } }
             }
         }
     }

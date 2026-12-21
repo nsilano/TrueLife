@@ -4,7 +4,13 @@ public struct Employee: Codable, Equatable {
     public var name: String
     public var paidAge: Int
     public var trips = 0, posts = 0, invested = 0, services = 0
+    public var certs: [String]? = nil
+    public var paidSalary: Int? = nil
     public var socialAge: Int? = nil, investAge: Int? = nil
+}
+
+public struct PilotProfile {
+    public let salary: Int, training: Int, fee: Int, crew: Int
 }
 
 public struct EmployeeRole {
@@ -14,25 +20,70 @@ public struct EmployeeRole {
 extension Game {
     public static let staffRoles = ["pilot", "finance", "social", "captain", "mechanic"]
     public static let staffCatalog: [String: EmployeeRole] = [
-        "pilot": .init(title: "Private Pilot", salary: 75000, fee: 2500, icon: "plane", art: "license_pilot", desc: "A licensed pilot stays on standby for your aircraft. Pay a separate service fee each time they fly you."),
+        "pilot": .init(title: "Private Pilot", salary: 100000, fee: 0, icon: "plane", art: "license_pilot", desc: "Annual compensation is based on your highest-cost certification. Each aircraft model needs its own certification and flight fee; larger aircraft may require two pilots."),
         "finance": .init(title: "Finance Manager", salary: 3000, fee: 0, icon: "chart", art: "growth_green", desc: "Invests 10% of cash above $50,000 (local equivalent) after yearly bills. Investment returns are not guaranteed."),
         "social": .init(title: "Social Media Manager", salary: 12000, fee: 0, icon: "phone", art: "social_post", desc: "Schedules up to three posts per existing account yearly, within your post limit. Eligible accounts earn normal platform payouts."),
         "captain": .init(title: "Boat Captain", salary: 40000, fee: 1000, icon: "vehicle", art: "license_boat", desc: "A licensed captain stays on standby for your boats. Pay a separate service fee on each outing."),
         "mechanic": .init(title: "Fleet Mechanic", salary: 10000, fee: 0, icon: "wrench", art: "vehicle_repair", desc: "Services owned cars below 85 condition each year, including stored cars, when you can afford the usual maintenance fee.")
     ]
     public func employee(_ k: String) -> Employee? { c.staff?[k] }
-    public func staffSalary(_ k: String) -> Int { Pr.px(Game.staffCatalog[k]?.salary ?? 0) }
-    public func staffFee(_ k: String) -> Int { Pr.px(Game.staffCatalog[k]?.fee ?? 0) }
+    static let pilotTypes: [String: PilotProfile] = [
+        "Skylark Trainer": .init(salary: 100000, training: 8500, fee: 2500, crew: 1),
+        "Cirrus-style Cruiser": .init(salary: 125000, training: 12000, fee: 3000, crew: 1),
+        "Aerowing Turboprop": .init(salary: 180000, training: 25000, fee: 5000, crew: 1),
+        "Nimbus Light Jet": .init(salary: 195000, training: 35000, fee: 6000, crew: 1),
+        "Falcon-class Business Jet": .init(salary: 445000, training: 75000, fee: 8500, crew: 2),
+        "Long-Range Jet": .init(salary: 620000, training: 120000, fee: 12000, crew: 2),
+        "Promo Blimp": .init(salary: 260000, training: 45000, fee: 6500, crew: 2),
+        "Robin Light Helicopter": .init(salary: 140000, training: 18000, fee: 3500, crew: 1),
+        "Gryphon Executive Chopper": .init(salary: 225000, training: 40000, fee: 6500, crew: 1),
+        "Rescue Rotor": .init(salary: 180000, training: 30000, fee: 5000, crew: 1)
+    ]
+    public func pilotProfile(_ name: String) -> PilotProfile { Game.pilotTypes[name] ?? .init(salary: 180000, training: 25000, fee: 5000, crew: 1) }
+    public var pilotModels: [String] {
+        var seen = Set<String>()
+        return c.garage.filter { $0.kind == "plane" || $0.kind == "heli" }.map { $0.name }.filter { seen.insert($0).inserted }
+    }
+    public func pilotCertified(_ name: String) -> Bool { employee("pilot")?.certs?.contains(name) == true }
+    func pilotRawSalary(_ certs: [String]? = nil) -> Int { max(Game.staffCatalog["pilot"]!.salary, (certs ?? employee("pilot")?.certs ?? []).map { pilotProfile($0).salary }.max() ?? 0) }
+    public func staffSalary(_ k: String) -> Int { Pr.px(k == "pilot" ? pilotRawSalary() : (Game.staffCatalog[k]?.salary ?? 0)) }
+    public func staffFee(_ k: String, _ g: GarageItem? = nil) -> Int { Pr.px(k == "pilot" && g != nil ? pilotProfile(g!.name).fee : (Game.staffCatalog[k]?.fee ?? 0)) }
+    public func staffQualified(_ g: GarageItem) -> Bool { employee(staffRole(g)) != nil && (staffRole(g) != "pilot" || pilotCertified(g.name)) }
+    public func pilotTrainCosts(_ name: String) -> (training: Int, uplift: Int, salary: Int, total: Int, raw: Int) {
+        let m = employee("pilot"), raw = pilotRawSalary((m?.certs ?? []) + [name])
+        let training = Pr.px(pilotProfile(name).training), uplift = Pr.px(max(0, raw - (m?.paidSalary ?? 75000)))
+        return (training, uplift, Pr.px(raw), training + uplift, raw)
+    }
+    public func pilotTrainAsk(_ name: String) -> Result {
+        guard employee("pilot") != nil, pilotModels.contains(name), !pilotCertified(name) else { return NO("Choose an owned aircraft your pilot is not certified for.") }
+        let t = pilotTrainCosts(name), crew = pilotProfile(name).crew
+        var p = PurchaseInfo(sid: "staff", lid: name, icon: "plane", title: name, cat: "Pilot Training", desc: "Train and certify your crew for this aircraft model. " + (crew == 2 ? "Includes a qualified second pilot. " : "") + "The flight is not included.")
+        p.art = "license_pilot"; p.act = "pilottrain"
+        p.rows = [("Certification", Fmt.money(t.training)), ("Salary increase this year", Fmt.money(t.uplift)), ("New annual compensation", Fmt.money(t.salary)), ("Total due", Fmt.money(t.total))]
+        p.buttons = [("Pay and train", name)]
+        var r = R(""); r.ask = p; return r
+    }
+    public func pilotTrain(_ name: String) -> Result {
+        guard var m = employee("pilot"), c.age >= 18, c.prison == nil, pilotModels.contains(name), !pilotCertified(name) else { return NO("Choose an owned aircraft your pilot is not certified for.") }
+        let t = pilotTrainCosts(name)
+        guard c.money >= t.total else { return NO("Training and the salary adjustment cost \(Fmt.money(t.total)).") }
+        return act(0) {
+            c.money -= t.total; m.certs = (m.certs ?? []) + [name]; m.paidSalary = t.raw; c.staff?["pilot"] = m
+            return R(m.name + " completed certification for the " + name + ". Your crew can now fly it.")
+        }
+    }
     public func staffRole(_ g: GarageItem) -> String { g.kind == "boat" ? "captain" : "pilot" }
     public var staffCount: Int { (c.staff?.count ?? 0) + (c.pm == nil ? 0 : 1) }
 
-    public func staffHire(_ k: String) -> Result {
+    public func staffHire(_ k: String, cert: String? = nil) -> Result {
         guard let d = Game.staffCatalog[k], c.age >= 18, c.prison == nil else { return NO("You can't hire employees right now.") }
         guard employee(k) == nil else { return NO("You already employ someone in this role.") }
-        let cost = staffSalary(k)
+        if let cert, k != "pilot" || !pilotModels.contains(cert) { return NO("Pick an owned aircraft.") }
+        let cost = cert.map { Pr.px(pilotRawSalary([$0])) } ?? staffSalary(k)
         guard c.money >= cost else { return NO("You need \(Fmt.money(cost)) for the first year's salary.") }
         return act(0) {
-            let m = Employee(name: fname(ch(0.5) ? "male" : "female") + " " + lname(), paidAge: c.age)
+            var m = Employee(name: fname(ch(0.5) ? "male" : "female") + " " + lname(), paidAge: c.age)
+            if k == "pilot" { m.certs = cert.map { [$0] } ?? []; m.paidSalary = pilotRawSalary(m.certs) }
             c.money -= cost
             if c.staff == nil { c.staff = [:] }
             c.staff?[k] = m
@@ -43,12 +94,13 @@ extension Game {
         guard let m = employee(k) else { return NO("You don't employ anyone in this role.") }
         return act(0) { c.staff?.removeValue(forKey: k); return R("You let \(m.name) go.") }
     }
-    public func staffAsk(_ k: String, fire: Bool) -> Result {
+    public func staffAsk(_ k: String, fire: Bool, cert: String? = nil) -> Result {
         guard let d = Game.staffCatalog[k], !fire || employee(k) != nil else { return NO("Pick an employee.") }
-        var p = PurchaseInfo(sid: "staff", lid: k, icon: d.icon, title: fire ? "Let \(employee(k)?.name ?? "") go?" : "Hire \(d.title)", cat: "Employees", desc: fire ? "Their services stop immediately. Salary already paid is not refunded." : d.desc)
+        if let cert, k != "pilot" || !pilotModels.contains(cert) { return NO("Pick an owned aircraft.") }
+        var p = PurchaseInfo(sid: "staff", lid: k, icon: d.icon, title: fire ? "Let \(employee(k)?.name ?? "") go?" : "Hire \(d.title)", cat: "Employees", desc: fire ? "Their services stop immediately. Salary already paid is not refunded." : (cert.map { "Recruit a crew already certified on the " + $0 + "." } ?? d.desc))
         p.art = d.art; p.act = "staff"
-        if !fire { p.rows = [("Yearly salary", Fmt.money(staffSalary(k)))]; if d.fee > 0 { p.rows.append(("Per trip", Fmt.money(staffFee(k)))) } }
-        p.buttons = [(fire ? "Let them go" : "Hire", k + "|" + (fire ? "fire" : "hire"))]
+        if !fire { p.rows = [("Yearly salary", Fmt.money(cert.map { Pr.px(pilotRawSalary([$0])) } ?? staffSalary(k)))]; if let cert { let profile = pilotProfile(cert); p.rows += [("Crew size", String(profile.crew)), ("Per flight", Fmt.money(Pr.px(profile.fee)))] } else if d.fee > 0 { p.rows.append(("Per trip", Fmt.money(staffFee(k)))) } }
+        p.buttons = [(fire ? "Let them go" : "Hire", k + "|" + (fire ? "fire" : "hire" + (cert.map { "|" + $0 } ?? "")))]
         var r = R(""); r.ask = p; return r
     }
     func staffRenew(_ exp: inout [FinRow]) {
@@ -58,7 +110,7 @@ extension Game {
             let salary = staffSalary(k)
             if cash < salary { write("\(m.name) left because you couldn't pay their salary."); c.staff?.removeValue(forKey: k); continue }
             cash -= salary; exp.append(FinRow(name: d.title + " salary", amount: salary))
-            m.paidAge = c.age; m.trips = 0; m.posts = 0; m.invested = 0; m.services = 0; c.staff?[k] = m
+            m.paidAge = c.age; if k == "pilot" { m.paidSalary = pilotRawSalary() }; m.trips = 0; m.posts = 0; m.invested = 0; m.services = 0; c.staff?[k] = m
         }
     }
     func staffSocial() {
@@ -87,10 +139,12 @@ extension Game {
     public func garageTripAsk(_ i: Int) -> Result {
         guard c.garage.indices.contains(i) else { return NO("Pick a vehicle.") }
         let g = c.garage[i], k = staffRole(g), m = employee(k), fuel = max(50, jsRound(Double(g.value) * 0.002))
+        if k == "pilot", m != nil, !pilotCertified(g.name), c.lic["pilot"] != true { return pilotTrainAsk(g.name) }
         var p = PurchaseInfo(sid: "staff", lid: String(i), icon: Game.staffCatalog[k]!.icon, title: k == "pilot" ? "Private flight" : "Boat outing", cat: "Vehicle", desc: "Take your \(g.name) out for the day.")
         p.act = "staffride"; p.rows = [("Fuel", Fmt.money(fuel))]
         if c.lic[k == "pilot" ? "pilot" : "boat"] == true { p.buttons.append(("Operate it yourself", "\(i)|self")) }
-        if let m = m { p.rows += [("Crew fee", Fmt.money(staffFee(k))), ("Total with crew", Fmt.money(fuel + staffFee(k)))]; p.buttons.append(("Go with \(m.name)", "\(i)|staff")) }
+        if let m = m, staffQualified(g) { p.rows += [("Crew fee", Fmt.money(staffFee(k,g))), ("Total with crew", Fmt.money(fuel + staffFee(k,g)))]; p.buttons.append(("Go with \(m.name)", "\(i)|staff")) }
+        if k == "pilot", m != nil, !pilotCertified(g.name) { p.desc += " Your pilot needs certification before they can fly it." }
         guard !p.buttons.isEmpty else { return NO("You need the appropriate license or a hired \(Game.staffCatalog[k]!.title.lowercased()).") }
         var r = R(""); r.ask = p; return r
     }
