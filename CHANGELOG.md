@@ -121,6 +121,27 @@ _Last updated: 2026-12-20 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 ## [Unreleased]
 
+### Added (private jet as a vacation travel class) – 2026-12-21, Claude
+**What the owner asked for:** When going on vacation while owning a private jet and a private pilot, offer the jet in the Vacation Planning menu so the pilot flies you.
+
+**What changed for the player:**
+- Vacation Planning's "class of travel" list now also shows "Private jet · <model>" for each owned jet (class Jet) that your hired pilot is certified for. Needs a hired pilot with that model's certification; no pilot or no certification means no option. Cruises are unchanged.
+- Cost = destination base price + 2 × (fuel + pilot fee) for the round trip. Fuel = 0.2% of the jet's value per leg (min $50). Pilot fee is the model's per-flight fee. Example: Lisbon ($2,200) by Gulfstream G650ER ($60M, fee $12,000) = $4,222,800.
+- Mood and stress relief scale at 1.6 (same as First class). Trips still count toward the 2 trips a year limit. The pilot's trip count goes up by 1, and the result text starts with "<pilot> flew you there in your <jet>."
+
+**How it works (code):**
+- Web: `web/src/actions.js` `jetTrips()`, `jetTier()`, `tripCost` and `vacation` handle tier keys `jet<garage index>`. `web/src/ui.js` trip popup adds the jet options for the `vacation` kind.
+- Swift: `Actions.swift` `jetTrips`, `jetTier`, `tripCost`, `vacation`; `Views/EmigrateViews.swift` `TripPopup` adds the options.
+- No save changes.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `web/test/jet_vacation.js` (engine) and `web/test/jet_vacation_ui.js` (taps the dropdown, total, Book it) pass. Swift `testPrivateJetVacation` passes (`swift test --filter`). Views parse/build-checked only, not run.
+
+**Files touched:** web/src/actions.js, web/src/ui.js, web/dist/index.html, web/test/jet_vacation.js, web/test/jet_vacation_ui.js, TrueLife/Core/Actions.swift, TrueLife/Views/EmigrateViews.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Only jets (not turboprops or helicopters) are offered. No breakdown chance on the trip.
+
 ### Removed (6-car parking limit) – 2026-12-21, Claude
 **What the owner asked for:** No limit on cars for a millionaire (they hit "No parking left, you can't keep more than 6 cars" at a car dealer).
 

@@ -272,8 +272,18 @@ extension Game {
         if sk >= 80 && ch(0.2) { m += " People say you're genuinely gifted at \(H["name"].string.lowercased())." }
         return R(m + " (\(H["name"].string) skill \(sk))")
     }
+    /// Private jet option on vacations: an owned jet your hired pilot is certified for. Tier key is "jet<garage index>".
+    public var jetTrips: [(g: GarageItem, i: Int)] {
+        guard employee("pilot") != nil else { return [] }
+        return c.garage.enumerated().filter { $0.element.kind == "plane" && $0.element.cls == "Jet" && pilotCertified($0.element.name) }.map { (g: $0.element, i: $0.offset) }
+    }
+    func jetTier(_ kind: String, _ tier: String) -> (g: GarageItem, fuel: Int, fee: Int)? {
+        guard kind == "vacation", tier.hasPrefix("jet"), let x = jetTrips.first(where: { "jet\($0.i)" == tier }) else { return nil }
+        return (x.g, max(50, jsRound(Double(x.g.value) * 0.002)), staffFee("pilot", x.g))
+    }
     func tripCost(_ kind: String, _ opt: String, _ tier: String) -> Int {
         let K = T("TRIPS")[kind], O = K["opts"][opt], X = K["tiers"][tier]
+        if let J = jetTier(kind, tier), !O.isNull { return jsRound(O["base"].double / 10) * 10 + 2 * (J.fuel + J.fee) }
         if O.isNull || X.isNull { return 0 }
         return jsRound(O["base"].double * X["mult"].double / 10) * 10
     }
@@ -281,15 +291,17 @@ extension Game {
     func vacation(_ arg: String) -> Result {
         let p = arg.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
         guard p.count == 3 else { return NO("Pick a trip.") }
-        let K = T("TRIPS")[p[0]], O = K["opts"][p[1]], X = K["tiers"][p[2]]
-        if O.isNull || X.isNull { return NO("Pick a trip.") }
+        let K = T("TRIPS")[p[0]], O = K["opts"][p[1]], X = K["tiers"][p[2]], J = jetTier(p[0], p[2])
+        if O.isNull || (X.isNull && J == nil) { return NO("Pick a trip.") }
         if c.age < 18 { return NO("You'll need to be 18 to plan your own trips.") }
         let cost = tripCost(p[0], p[1], p[2])
         if c.money < cost { return NO("This trip costs \(Fmt.money(cost)).") }
         if let e = yrLimit("trip", 2, "gone on enough trips") { return e }
         yrBump("trip")
         c.money -= cost
-        let q = X["q"].double
+        let q = J != nil ? 1.6 : X["q"].double
+        var jt = ""
+        if J != nil, var crew = employee("pilot") { crew.trips += 1; c.staff?["pilot"] = crew; jt = "\(crew.name) flew you there in your \(J!.g.name). " }
         add("mood", jsRound(O["mood"].double * q)); calm(jsRound(O["stress"].double * q)); glow(5)
         if O["charm"].int > 0 { add("charm", O["charm"].int) }
         if O["learn"].int > 0 { learn(Double(O["learn"].int)) }
@@ -297,13 +309,13 @@ extension Game {
         if let risk = O["risk"].doubleOpt, ch(risk) {
             let id = O["cond"].string
             if !hasCond(id) { c.conds.append(id) }
-            return R(O["hurt"].string)
+            return R(jt + O["hurt"].string)
         }
         if partner == nil && ch(0.1) {
             let pp = mkPartner(nil); c.people.append(pp)
-            return R(O["text"].string + " You also met \(pp.first) and started a long-distance romance.")
+            return R(jt + O["text"].string + " You also met \(pp.first) and started a long-distance romance.")
         }
-        return R(O["text"].string)
+        return R(jt + O["text"].string)
     }
     /// Lottery: one play a year. Opens a prompt to buy 1 ticket or 10.
     func lottery() -> Result {

@@ -107,14 +107,18 @@ function hobby(k){const c=C(),H=HOBBIES[k];if(!H)return R("Pick a hobby.",false)
  let m=pick(H.lines);const s=c.skills[k];
  if(s>=80&&ch(.2))m+=` People say you're genuinely gifted at ${H.name.toLowerCase()}.`;
  return R(m+` (${H.name} skill ${s})`)}
-const tripCost=(kind,opt,tier)=>{const K=TRIPS[kind],O=K&&K.opts[opt],T2=K&&K.tiers[tier];return O&&T2?Math.round(O.base*T2.mult/10)*10:0};
-function vacation(arg){const c=C(),[kind,opt,tier]=String(arg||"").split("|"),K=TRIPS[kind],O=K&&K.opts[opt],T2=K&&K.tiers[tier];if(!O||!T2)return R("Pick a trip.",false);
+// Private jet option: any owned jet your hired pilot is certified for. Tier key is "jet<garage index>". Cost = destination base + fuel and pilot fee for both legs.
+const jetTrips=()=>{const c=C();return employee("pilot")?c.garage.map((g,i)=>[g,i]).filter(([g])=>g.kind==="plane"&&g.cls==="Jet"&&pilotCertified(g.name)):[]};
+const jetTier=(kind,tier)=>{if(kind!=="vacation"||!/^jet\d+$/.test(tier||""))return null;const x=jetTrips().find(([,i])=>"jet"+i===tier);return x?{g:x[0],q:1.6,fuel:Math.max(50,Math.round(x[0].value*.002)),fee:staffFee("pilot",x[0])}:null};
+const tripCost=(kind,opt,tier)=>{const K=TRIPS[kind],O=K&&K.opts[opt],J=jetTier(kind,tier),T2=J||(K&&K.tiers[tier]);if(!O||!T2)return 0;return J?Math.round(O.base/10)*10+2*(J.fuel+J.fee):Math.round(O.base*T2.mult/10)*10};
+function vacation(arg){const c=C(),[kind,opt,tier]=String(arg||"").split("|"),K=TRIPS[kind],O=K&&K.opts[opt],J=jetTier(kind,tier),T2=J||(K&&K.tiers[tier]);if(!O||!T2)return R("Pick a trip.",false);
  if(c.age<18)return R("You'll need to be 18 to plan your own trips.",false);const cost=tripCost(kind,opt,tier);
- if(c.money<cost)return R(`This trip costs ${money(cost)}.`,false);{const L=yrLimit("trip",2,"gone on enough trips");if(L)return L}c.money-=cost;
+ if(c.money<cost)return R(`This trip costs ${money(cost)}.`,false);{const L=yrLimit("trip",2,"gone on enough trips");if(L)return L}c.money-=cost;let jt="";if(J){const m=employee("pilot");m.trips=(m.trips||0)+1;jt=`${m.name} flew you there in your ${J.g.name}. `}
+ 
  add("mood",Math.round(O.mood*T2.q));calm(Math.round(O.stress*T2.q));glow(5);if(O.charm)add("charm",O.charm);if(O.learn)c.learn=Math.min(40,c.learn+O.learn);if(O.fitness)add("fitness",O.fitness);
- if(O.risk&&ch(O.risk)){if(!hasCond(O.cond))c.conds.push(O.cond);return R(O.hurt)}
- if(!partner()&&ch(.1)){const p=mkPartner(null);c.people.push(p);return R(O.text+` You also met ${p.first} and started a long-distance romance.`)}
- return R(O.text)}
+ if(O.risk&&ch(O.risk)){if(!hasCond(O.cond))c.conds.push(O.cond);return R(jt+O.hurt)}
+ if(!partner()&&ch(.1)){const p=mkPartner(null);c.people.push(p);return R(jt+O.text+` You also met ${p.first} and started a long-distance romance.`)}
+ return R(jt+O.text)}
 // Gambling law by country: casino age and lottery age (null = illegal). Hong Kong allows both at 18.
 function gambleStop(lot){const c=C(),I=CI(),hk=c.city==="Hong Kong",age=hk?18:(lot?I.lotto:I.gamble);
  if(age==null)return`${lot?"Lotteries are":"Gambling is"} illegal in ${c.country}.`;if(c.age<age)return`You must be ${age} to ${lot?"buy lottery tickets":"gamble"} in ${c.country}.`;return null}

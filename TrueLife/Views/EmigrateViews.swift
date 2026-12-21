@@ -77,7 +77,7 @@ struct TripPopup: View {
 
     var body: some View {
         let g = store.game, K = g.T("TRIPS")[kind]
-        let o1 = K["opts"].pairs.map { ($0.0, $0.1["name"].string) }, o2 = K["tiers"].pairs.map { ($0.0, $0.1["name"].string) }
+        let o1 = K["opts"].pairs.map { ($0.0, $0.1["name"].string) }, o2 = K["tiers"].pairs.map { ($0.0, $0.1["name"].string) } + (kind == "vacation" ? g.jetTrips.map { ("jet\($0.i)", "Private jet · " + $0.g.name) } : [])
         let cost = g.tripCost(kind, opt, tier), afford = g.c.money >= cost
         PopupBox(banner: "Travel", title: K["title"].string, icon: K["icon"].string) {
             VStack(spacing: 12) {

@@ -697,6 +697,26 @@ final class CoreTests: XCTestCase {
         XCTAssertNil(g.employeeActions)
     }
 
+    func testPrivateJetVacation() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States")
+        g.c.age = 40; g.c.money = 1_000_000_000
+        var jet = GarageItem(kind: "plane", name: "Gulfstream G650ER", cost: 60_000_000, value: 60_000_000, cond: 90, bought: 35, up: 0.035, fix: 6000, dep: 0.04)
+        jet.cls = "Jet"; g.c.garage = [jet]
+        XCTAssertTrue(g.jetTrips.isEmpty)
+        XCTAssertTrue(g.staffHire("pilot").ok)
+        XCTAssertTrue(g.jetTrips.isEmpty)
+        XCTAssertTrue(g.pilotTrain("Gulfstream G650ER").ok)
+        XCTAssertEqual(g.jetTrips.count, 1)
+        let base = g.T("TRIPS")["vacation"]["opts"]["lisbon"]["base"].int
+        XCTAssertEqual(g.tripCost("vacation", "lisbon", "jet0"), (base / 10) * 10 + 2 * (120_000 + g.staffFee("pilot", jet)))
+        XCTAssertEqual(g.tripCost("cruise", "fjords", "jet0"), 0)
+        let before = g.c.money
+        let r = g.vacation("vacation|lisbon|jet0")
+        XCTAssertTrue(r.ok)
+        XCTAssertTrue(r.m.contains("flew you there in your Gulfstream G650ER"))
+        XCTAssertEqual(before - g.c.money, g.tripCost("vacation", "lisbon", "jet0"))
+    }
     func testPilotCertificationCostsAndCrew() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil, country: "United States")
