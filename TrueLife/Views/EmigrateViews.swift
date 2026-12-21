@@ -74,10 +74,11 @@ struct TripPopup: View {
     var kind: String
     @State private var opt = ""
     @State private var tier = ""
+    @State private var opts: [String] = []
 
     var body: some View {
         let g = store.game, K = g.T("TRIPS")[kind]
-        let o1 = K["opts"].pairs.map { ($0.0, $0.1["name"].string) }, o2 = K["tiers"].pairs.map { ($0.0, $0.1["name"].string) } + (kind == "vacation" ? g.jetTrips.map { ("jet\($0.i)", "Private jet · " + $0.g.name) } : [])
+        let o1 = kind == "vacation" ? opts.map { ($0, g.tripName(kind, $0)) } : K["opts"].pairs.map { ($0.0, $0.1["name"].string) }, o2 = K["tiers"].pairs.map { ($0.0, $0.1["name"].string) } + (kind == "vacation" ? g.jetTrips.map { ("jet\($0.i)", "Private jet · " + $0.g.name) } : [])
         let cost = g.tripCost(kind, opt, tier), afford = g.c.money >= cost
         PopupBox(banner: "Travel", title: K["title"].string, icon: K["icon"].string) {
             VStack(spacing: 12) {
@@ -86,12 +87,13 @@ struct TripPopup: View {
                 Dropdown(selection: $opt, options: o1, boxed: true)
                 Text(K["pick2"].string).font(Theme.font(14, .bold)).foregroundStyle(Theme.blue).frame(maxWidth: .infinity, alignment: .leading)
                 Dropdown(selection: $tier, options: o2, boxed: true)
-                Text("Total: \(Fmt.money(cost))" + (afford ? "" : " · you can't afford this")).font(Theme.font(15, .bold)).foregroundStyle(afford ? Theme.yellow : Theme.coral)
+                Text("Total: \(Fmt.money(cost))" + (g.tripKm(kind, opt) > 0 ? " · \(g.tripKm(kind, opt).formatted()) km from home" : "") + (afford ? "" : " · you can't afford this")).font(Theme.font(15, .bold)).foregroundStyle(afford ? Theme.yellow : Theme.coral)
                 BlueButton(text: "Book it") { let a = "\(kind)|\(opt)|\(tier)"; store.tripKind = nil; store.run { store.game.runActivity("vacation", a) } }
             }.padding(.horizontal, 22)
         }
         .environment(\.popupClose, { store.tripKind = nil })
         .onAppear {
+            if opts.isEmpty && kind == "vacation" { opts = g.tripSample(); opt = opts.first ?? "" }
             if opt.isEmpty { opt = o1.first?.0 ?? "" }
             if tier.isEmpty { tier = o2.count > 1 ? o2[1].0 : (o2.first?.0 ?? "") }
         }

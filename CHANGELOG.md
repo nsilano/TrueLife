@@ -121,6 +121,30 @@ _Last updated: 2026-12-20 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 ## [Unreleased]
 
+### Added (vacation destination bank that refreshes, and distance-based prices) – 2026-12-21, Claude
+**What the owner asked for:** Vacation options should refresh instead of the same 5 places. A big bank of major US, European and Asian cities (Las Vegas, New York and so on), a few shown each time. Prices (including flying private) should scale with the distance from where you live.
+
+**What changed for the player:**
+- Vacation now has a bank of 123 real destinations: US (24), Canada, Mexico/Caribbean/Latin America, Europe, Middle East/Africa, Asia, Oceania. Each time you open Vacation you get 8 random ones (up to 2 within 2,500 km of home, the rest from anywhere, sorted A to Z). Your own city is never offered. Cruises and the fantasy trip are unchanged.
+- Each destination has a type that sets the effects: city, beach, party, culture, ski, nature, luxury (mood 9–12, stress relief 16–24, some give charm, learning or fitness; ski has an 8% broken leg risk, nature 6% flu, as the old Alps and Patagonia trips did). Each type has 3 text lines.
+- Price = lodging (level 1–4: $1,200 / $1,800 / $2,600 / $3,800 × class multiplier 0.5 / 1 / 2.2 / 4) + flight ($60 + $0.14 per km, × class multiplier 0.7 / 1 / 3 / 5 for Budget / Economy / Business / First).
+- Private jet: lodging level price × 2.2, plus 2 legs of fuel scaled by distance (fuel × max(0.5, km/2000)) and pilot fee scaled by distance (fee × max(1, km/4000)).
+- The "Total" line also shows how far away it is ("5,800 km from home").
+- Your home position is your city when it is in the bank, otherwise your country's main city. Old saves and old destination keys (lisbon, bali, cancun, paris, tokyo, alps, patagonia) still work.
+
+**How it works (code):**
+- Web: `web/src/data.js` new `DEST`, `DEST_TYPES`, `LODGE`, `HOMEGEO`, and `fm` (flight multiplier) on the vacation tiers; `web/src/actions.js` `geoHome`, `kmBetween`, `destOf`, `tripSample`, `tripOpt`, `tripCost`, `vacation`; `web/src/ui.js` `tripopen` draws a sample, popup lists it, `tripCostLine` shows km; `web/tools/export_world.js` exports the new tables.
+- Swift: `Actions.swift` `TripDest`, `geoHome`, `kmBetween`, `destOf`, `tripSample`, `tripName`, `tripKm`, `tripCost`, `vacation`; `Views/EmigrateViews.swift` `TripPopup` draws a sample on open and shows km. `world.json` regenerated.
+- No save changes.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** New `web/test/trip_bank.js` (bank size, refresh, distance, class scaling, home position, booking, old keys) and `web/test/trip_bank_ui.js` (8 listed, refreshes on reopen, km shown) pass. `jet_vacation.js` and `jet_vacation_ui.js` updated and pass. Swift `testVacationDestinationBank` plus the updated jet test pass. Views parse/build checked only.
+
+**Files touched:** web/src/data.js, web/src/actions.js, web/src/ui.js, web/tools/export_world.js, web/dist/index.html, web/test/trip_bank.js, web/test/trip_bank_ui.js, web/test/jet_vacation.js, TrueLife/Core/Actions.swift, TrueLife/Views/EmigrateViews.swift, TrueLife/Resources/Content/world.json, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Distances show in km only (no miles toggle). Cruises still use fixed prices. Home position falls back to the country's main city when your city is not in the bank, so a small-city home can be off by a few hundred km.
+
 ### Changed (fewer prompts for premieres and award shows) – 2026-12-21, Claude
 **What the owner asked for:** Too many prompts (red carpet, interviews and so on) when a show or movie airs. Combine or compress them.
 

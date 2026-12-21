@@ -107,18 +107,31 @@ function hobby(k){const c=C(),H=HOBBIES[k];if(!H)return R("Pick a hobby.",false)
  let m=pick(H.lines);const s=c.skills[k];
  if(s>=80&&ch(.2))m+=` People say you're genuinely gifted at ${H.name.toLowerCase()}.`;
  return R(m+` (${H.name} skill ${s})`)}
-// Private jet option: any owned jet your hired pilot is certified for. Tier key is "jet<garage index>". Cost = destination base + fuel and pilot fee for both legs.
+// Vacation destinations come from the DEST bank and cost scales with distance from home: lodging by level and class + flight by distance and class.
+const geoHome=()=>{const c=C(),d=DEST.find(x=>x[1].split(",")[0]===c.city);return d?[d[2],d[3]]:(HOMEGEO[c.country]||[40,-90])};
+const kmBetween=(a,b)=>{const r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return Math.round(12742*Math.asin(Math.sqrt(x)))};
+function destOf(key){const d=DEST.find(x=>x[0]===key);if(!d){const o=TRIPS.vacation.opts[key];return o?{...o,key,km:4000,legacy:1}:null}
+ const T0=DEST_TYPES[d[4]],n=d[1].split(",")[0];return{key,name:d[1],base:LODGE[d[5]],mood:T0.mood,stress:T0.stress,learn:T0.learn,charm:T0.charm,fitness:T0.fitness,risk:T0.risk,cond:T0.cond,hurt:T0.hurt&&T0.hurt.replace("{n}",n),texts:T0.texts,short:n,km:kmBetween(geoHome(),[d[2],d[3]])}}
+// Five or so options each time the menu opens: a couple near home, the rest from anywhere.
+function tripSample(n=8){const h=geoHome(),home=C().city,sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const pool=DEST.filter(d=>d[1].split(",")[0]!==home),near=sh(pool.filter(d=>kmBetween(h,[d[2],d[3]])<2500)).slice(0,2),rest=sh(pool.filter(d=>!near.includes(d))).slice(0,n-near.length);
+ return[...near,...rest].sort((a,b)=>a[1].localeCompare(b[1])).map(d=>d[0])}
 const jetTrips=()=>{const c=C();return employee("pilot")?c.garage.map((g,i)=>[g,i]).filter(([g])=>g.kind==="plane"&&g.cls==="Jet"&&pilotCertified(g.name)):[]};
 const jetTier=(kind,tier)=>{if(kind!=="vacation"||!/^jet\d+$/.test(tier||""))return null;const x=jetTrips().find(([,i])=>"jet"+i===tier);return x?{g:x[0],q:1.6,fuel:Math.max(50,Math.round(x[0].value*.002)),fee:staffFee("pilot",x[0])}:null};
-const tripCost=(kind,opt,tier)=>{const K=TRIPS[kind],O=K&&K.opts[opt],J=jetTier(kind,tier),T2=J||(K&&K.tiers[tier]);if(!O||!T2)return 0;return J?Math.round(O.base/10)*10+2*(J.fuel+J.fee):Math.round(O.base*T2.mult/10)*10};
-function vacation(arg){const c=C(),[kind,opt,tier]=String(arg||"").split("|"),K=TRIPS[kind],O=K&&K.opts[opt],J=jetTier(kind,tier),T2=J||(K&&K.tiers[tier]);if(!O||!T2)return R("Pick a trip.",false);
+const tripOpt=(kind,opt)=>kind==="vacation"?destOf(opt):TRIPS[kind]?.opts[opt];
+const tripCost=(kind,opt,tier)=>{const K=TRIPS[kind],O=K&&tripOpt(kind,opt),J=jetTier(kind,tier),T2=J||(K&&K.tiers[tier]);if(!O||!T2)return 0;
+ if(kind!=="vacation")return Math.round(O.base*T2.mult/10)*10;
+ const km=O.km||0;if(J)return Math.round(O.base*2.2/10)*10+Math.round(2*(J.fuel*Math.max(.5,km/2000)+J.fee*Math.max(1,km/4000)));
+ return Math.round((O.base*T2.mult+(O.legacy?0:(60+km*.14)*(T2.fm||1)))/10)*10};
+function vacation(arg){const c=C(),[kind,opt,tier]=String(arg||"").split("|"),K=TRIPS[kind],O=K&&tripOpt(kind,opt),J=jetTier(kind,tier),T2=J||(K&&K.tiers[tier]);if(!O||!T2)return R("Pick a trip.",false);
  if(c.age<18)return R("You'll need to be 18 to plan your own trips.",false);const cost=tripCost(kind,opt,tier);
  if(c.money<cost)return R(`This trip costs ${money(cost)}.`,false);{const L=yrLimit("trip",2,"gone on enough trips");if(L)return L}c.money-=cost;let jt="";if(J){const m=employee("pilot");m.trips=(m.trips||0)+1;jt=`${m.name} flew you there in your ${J.g.name}. `}
  
  add("mood",Math.round(O.mood*T2.q));calm(Math.round(O.stress*T2.q));glow(5);if(O.charm)add("charm",O.charm);if(O.learn)c.learn=Math.min(40,c.learn+O.learn);if(O.fitness)add("fitness",O.fitness);
  if(O.risk&&ch(O.risk)){if(!hasCond(O.cond))c.conds.push(O.cond);return R(jt+O.hurt)}
- if(!partner()&&ch(.1)){const p=mkPartner(null);c.people.push(p);return R(jt+O.text+` You also met ${p.first} and started a long-distance romance.`)}
- return R(jt+O.text)}
+ const tx=O.text||pick(O.texts).replace("{n}",O.short);
+ if(!partner()&&ch(.1)){const p=mkPartner(null);c.people.push(p);return R(jt+tx+` You also met ${p.first} and started a long-distance romance.`)}
+ return R(jt+tx)}
 // Gambling law by country: casino age and lottery age (null = illegal). Hong Kong allows both at 18.
 function gambleStop(lot){const c=C(),I=CI(),hk=c.city==="Hong Kong",age=hk?18:(lot?I.lotto:I.gamble);
  if(age==null)return`${lot?"Lotteries are":"Gambling is"} illegal in ${c.country}.`;if(c.age<age)return`You must be ${age} to ${lot?"buy lottery tickets":"gamble"} in ${c.country}.`;return null}

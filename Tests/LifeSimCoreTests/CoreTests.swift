@@ -720,6 +720,27 @@ final class CoreTests: XCTestCase {
         var seen = Set<String>(); for _ in 0..<300 { seen.insert(g.carpetPick("q")) }
         XCTAssertGreaterThan(seen.count, 40)
     }
+    func testVacationDestinationBank() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States")
+        g.c.age = 30; g.c.money = 1_000_000_000; g.c.city = "New York"
+        XCTAssertGreaterThanOrEqual(g.T("DEST").array.count, 100)
+        for n in ["Las Vegas", "New York", "Tokyo", "Paris", "Sydney", "Dubai"] { XCTAssertTrue(g.T("DEST").array.contains { $0[1].string.hasPrefix(n) }, n) }
+        let a = g.tripSample()
+        XCTAssertEqual(a.count, 8); XCTAssertEqual(Set(a).count, 8); XCTAssertFalse(a.contains("new_york"))
+        var changed = 0; for _ in 0..<10 where g.tripSample() != a { changed += 1 }
+        XCTAssertGreaterThanOrEqual(changed, 8)
+        XCTAssertTrue(a.contains { (g.destOf($0)?.km ?? 9999) < 2500 })
+        XCTAssertLessThan(try XCTUnwrap(g.destOf("boston")).km, 500); XCTAssertGreaterThan(try XCTUnwrap(g.destOf("tokyo")).km, 9000)
+        XCTAssertGreaterThan(g.tripCost("vacation", "tokyo", "economy"), g.tripCost("vacation", "boston", "economy") + 500)
+        XCTAssertGreaterThan(g.tripCost("vacation", "tokyo", "first"), g.tripCost("vacation", "tokyo", "economy") * 3)
+        XCTAssertLessThan(g.tripCost("vacation", "tokyo", "budget"), g.tripCost("vacation", "tokyo", "economy"))
+        g.c.city = "Tokyo"; XCTAssertLessThan(try XCTUnwrap(g.destOf("tokyo")).km, 50)
+        g.c.city = "New York"
+        let before = g.c.money, r = g.vacation("vacation|las_vegas|economy")
+        XCTAssertTrue(r.ok); XCTAssertEqual(before - g.c.money, g.tripCost("vacation", "las_vegas", "economy"))
+        XCTAssertGreaterThan(g.tripCost("vacation", "lisbon", "economy"), 0); XCTAssertNotNil(g.destOf("alps"))
+    }
     func testPrivateJetVacation() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil, country: "United States")
@@ -731,8 +752,8 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(g.jetTrips.isEmpty)
         XCTAssertTrue(g.pilotTrain("Gulfstream G650ER").ok)
         XCTAssertEqual(g.jetTrips.count, 1)
-        let base = g.T("TRIPS")["vacation"]["opts"]["lisbon"]["base"].int
-        XCTAssertEqual(g.tripCost("vacation", "lisbon", "jet0"), (base / 10) * 10 + 2 * (120_000 + g.staffFee("pilot", jet)))
+        let O = try XCTUnwrap(g.destOf("lisbon")), km = Double(O.km), fee = Double(g.staffFee("pilot", jet))
+        XCTAssertEqual(g.tripCost("vacation", "lisbon", "jet0"), jsRound(O.base * 2.2 / 10) * 10 + jsRound(2 * (120_000 * max(0.5, km / 2000) + fee * max(1, km / 4000))))
         XCTAssertEqual(g.tripCost("cruise", "fjords", "jet0"), 0)
         let before = g.c.money
         let r = g.vacation("vacation|lisbon|jet0")

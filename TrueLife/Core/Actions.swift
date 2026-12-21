@@ -281,18 +281,62 @@ extension Game {
         guard kind == "vacation", tier.hasPrefix("jet"), let x = jetTrips.first(where: { "jet\($0.i)" == tier }) else { return nil }
         return (x.g, max(50, jsRound(Double(x.g.value) * 0.002)), staffFee("pilot", x.g))
     }
+    struct TripDest { var name = "", short = "", base = 0.0, mood = 0.0, stress = 0.0, learn = 0, charm = 0, fitness = 0, risk: Double? = nil, cond = "", hurt = "", texts: [String] = [], km = 0, legacy = false }
+    /// Vacation destinations come from the DEST bank; cost scales with distance from home (lodging by level and class + flight by distance and class).
+    func geoHome() -> (Double, Double) {
+        if let d = T("DEST").array.first(where: { $0[1].string.components(separatedBy: ",")[0] == c.city }) { return (d[2].double, d[3].double) }
+        let g = T("HOMEGEO")[c.country]; return g.isNull ? (40, -90) : (g[0].double, g[1].double)
+    }
+    func kmBetween(_ a: (Double, Double), _ b: (Double, Double)) -> Int {
+        let r = Double.pi / 180, dl = (b.0 - a.0) * r, dn = (b.1 - a.1) * r
+        let x = pow(sin(dl / 2), 2) + cos(a.0 * r) * cos(b.0 * r) * pow(sin(dn / 2), 2)
+        return jsRound(12742 * asin(sqrt(x)))
+    }
+    func destOf(_ key: String) -> TripDest? {
+        if let d = T("DEST").array.first(where: { $0[0].string == key }) {
+            let T0 = T("DEST_TYPES")[d[4].string], n = d[1].string.components(separatedBy: ",")[0]
+            var o = TripDest(); o.name = d[1].string; o.short = n; o.base = Double(T("LODGE")[d[5].int].int)
+            o.mood = T0["mood"].double; o.stress = T0["stress"].double; o.learn = T0["learn"].int; o.charm = T0["charm"].int; o.fitness = T0["fitness"].int
+            o.risk = T0["risk"].doubleOpt; o.cond = T0["cond"].string; o.hurt = T0["hurt"].string.replacingOccurrences(of: "{n}", with: n)
+            o.texts = T0["texts"].strings; o.km = kmBetween(geoHome(), (d[2].double, d[3].double)); return o
+        }
+        let O = T("TRIPS")["vacation"]["opts"][key]; if O.isNull { return nil }
+        var o = TripDest(); o.name = O["name"].string; o.base = O["base"].double; o.mood = O["mood"].double; o.stress = O["stress"].double
+        o.learn = O["learn"].int; o.charm = O["charm"].int; o.fitness = O["fitness"].int; o.risk = O["risk"].doubleOpt; o.cond = O["cond"].string; o.hurt = O["hurt"].string
+        o.texts = [O["text"].string]; o.km = 4000; o.legacy = true; return o
+    }
+    func tripOpt(_ kind: String, _ opt: String) -> TripDest? {
+        if kind == "vacation" { return destOf(opt) }
+        let O = T("TRIPS")[kind]["opts"][opt]; if O.isNull { return nil }
+        var o = TripDest(); o.name = O["name"].string; o.base = O["base"].double; o.mood = O["mood"].double; o.stress = O["stress"].double
+        o.learn = O["learn"].int; o.charm = O["charm"].int; o.fitness = O["fitness"].int; o.risk = O["risk"].doubleOpt; o.cond = O["cond"].string; o.hurt = O["hurt"].string; o.texts = [O["text"].string]; return o
+    }
+    /// A handful of options each time the menu opens: up to two near home, the rest from anywhere.
+    public func tripSample(_ n: Int = 8) -> [String] {
+        let h = geoHome(), home = c.city
+        let pool = T("DEST").array.filter { $0[1].string.components(separatedBy: ",")[0] != home }
+        func km(_ d: JSON) -> Int { kmBetween(h, (d[2].double, d[3].double)) }
+        let near = Array(shuffled(pool.filter { km($0) < 2500 }).prefix(2)), nearKeys = Set(near.map { $0[0].string })
+        let rest = Array(shuffled(pool.filter { !nearKeys.contains($0[0].string) }).prefix(n - near.count))
+        return (near + rest).sorted { $0[1].string < $1[1].string }.map { $0[0].string }
+    }
+    public func tripName(_ kind: String, _ opt: String) -> String { tripOpt(kind, opt)?.name ?? opt }
+    public func tripKm(_ kind: String, _ opt: String) -> Int { kind == "vacation" ? (destOf(opt)?.km ?? 0) : 0 }
     func tripCost(_ kind: String, _ opt: String, _ tier: String) -> Int {
-        let K = T("TRIPS")[kind], O = K["opts"][opt], X = K["tiers"][tier]
-        if let J = jetTier(kind, tier), !O.isNull { return jsRound(O["base"].double / 10) * 10 + 2 * (J.fuel + J.fee) }
-        if O.isNull || X.isNull { return 0 }
-        return jsRound(O["base"].double * X["mult"].double / 10) * 10
+        let K = T("TRIPS")[kind], X = K["tiers"][tier], J = jetTier(kind, tier)
+        guard let O = tripOpt(kind, opt), J != nil || !X.isNull else { return 0 }
+        if kind != "vacation" { return jsRound(O.base * X["mult"].double / 10) * 10 }
+        let km = Double(O.km)
+        if let J = J { return jsRound(O.base * 2.2 / 10) * 10 + jsRound(2 * (Double(J.fuel) * max(0.5, km / 2000) + Double(J.fee) * max(1, km / 4000))) }
+        let fm = X["fm"].doubleOpt ?? 1
+        return jsRound((O.base * X["mult"].double + (O.legacy ? 0 : (60 + km * 0.14) * fm)) / 10) * 10
     }
     /// `arg` is "kind|option|tier", e.g. "cruise|med|suite".
     func vacation(_ arg: String) -> Result {
         let p = arg.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
         guard p.count == 3 else { return NO("Pick a trip.") }
-        let K = T("TRIPS")[p[0]], O = K["opts"][p[1]], X = K["tiers"][p[2]], J = jetTier(p[0], p[2])
-        if O.isNull || (X.isNull && J == nil) { return NO("Pick a trip.") }
+        let K = T("TRIPS")[p[0]], X = K["tiers"][p[2]], J = jetTier(p[0], p[2])
+        guard let O = tripOpt(p[0], p[1]), !(X.isNull && J == nil) else { return NO("Pick a trip.") }
         if c.age < 18 { return NO("You'll need to be 18 to plan your own trips.") }
         let cost = tripCost(p[0], p[1], p[2])
         if c.money < cost { return NO("This trip costs \(Fmt.money(cost)).") }
@@ -302,20 +346,20 @@ extension Game {
         let q = J != nil ? 1.6 : X["q"].double
         var jt = ""
         if J != nil, var crew = employee("pilot") { crew.trips += 1; c.staff?["pilot"] = crew; jt = "\(crew.name) flew you there in your \(J!.g.name). " }
-        add("mood", jsRound(O["mood"].double * q)); calm(jsRound(O["stress"].double * q)); glow(5)
-        if O["charm"].int > 0 { add("charm", O["charm"].int) }
-        if O["learn"].int > 0 { learn(Double(O["learn"].int)) }
-        if O["fitness"].int > 0 { add("fitness", O["fitness"].int) }
-        if let risk = O["risk"].doubleOpt, ch(risk) {
-            let id = O["cond"].string
-            if !hasCond(id) { c.conds.append(id) }
-            return R(jt + O["hurt"].string)
+        add("mood", jsRound(O.mood * q)); calm(jsRound(O.stress * q)); glow(5)
+        if O.charm > 0 { add("charm", O.charm) }
+        if O.learn > 0 { learn(Double(O.learn)) }
+        if O.fitness > 0 { add("fitness", O.fitness) }
+        if let risk = O.risk, ch(risk) {
+            if !hasCond(O.cond) { c.conds.append(O.cond) }
+            return R(jt + O.hurt)
         }
+        let tx = pickS(O.texts).replacingOccurrences(of: "{n}", with: O.short)
         if partner == nil && ch(0.1) {
             let pp = mkPartner(nil); c.people.append(pp)
-            return R(jt + O["text"].string + " You also met \(pp.first) and started a long-distance romance.")
+            return R(jt + tx + " You also met \(pp.first) and started a long-distance romance.")
         }
-        return R(jt + O["text"].string)
+        return R(jt + tx)
     }
     /// Lottery: one play a year. Opens a prompt to buy 1 ticket or 10.
     func lottery() -> Result {
