@@ -162,6 +162,7 @@ public struct Car: Codable, Equatable {
     public var isStolen: Bool { stolen == true }
     public var stored: Bool? = nil
     public var isStored: Bool { stored == true }
+    public var miles: Int? = nil
 }
 
 public struct GarageItem: Codable, Equatable {

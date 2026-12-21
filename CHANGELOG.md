@@ -6,6 +6,8 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (not merged; `main` is outdated) · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Collector vehicle valuation (web + Swift): purchase mileage now persists; daily driving adds 8,000–12,000 miles/year and Drive adds 100–300. Collector-grade parked/stored cars (condition >=85, mileage <=25,000) retain their value; ordinary and high-mileage cars depreciate. Mileage shown on owned-car details.
+- Claude's latest changes retained: property managers (fee by portfolio size, applicant credit minimum, rent markup, cautious automatic rent raises, tenant care), tenant rights and inspection/damage choices, improved rental profitability, and expanded parody film/TV/voice title pools (web + Swift).
 - Car ownership (web + Swift): parked cars can be maintained/repaired, lose 2–4 condition per year versus daily drivers 5–12, and long-term stored cars lose only 0–1. Recommissioning costs 1.5% of current value + $300; stored cars cannot become daily drivers until paid. Dealer links removed from owned-car screens; Go Shopping remains.
 - New icon batches: 125 original transparent assets matching existing art; mirrored in native and web, with 67 mapped in existing menus/prompts/asset thumbnails. 58 remain reserved without new screens. See ICON_GENERATION_PROGRESS.md.
 - Audition menu (web + SwiftUI): fixed outdated Other Acting Work subtitle and assigned distinct existing art to all five rows. Deduplicated current/future icon generation checklist in ICON_GENERATION_PLAN.md; no new art or features added.
@@ -50,6 +52,7 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
 ### Build and test status (updated 2026-12-20)
+- **Latest car valuation:** car_value.js (35-year simulation), car_storage.js, actor_engine.js, prompt_consistency.js, actor_mortgage.js and art_unique.js pass. Native regression added; Swift compiler and Chromium unavailable here.
 - **Latest vehicle changes:** car_storage.js, art_unique.js, prompt_consistency.js, actor_mortgage.js passed. Added mobile UI test and native engine test; Chromium binary and Swift compiler unavailable.
 - **Latest art:** rebuilt web with 495 embedded icons, 377 events; 145 distinct menu/store icon mappings pass. Actor engine and prompt consistency pass; native and browser rendering unverified.
 - **Latest fix:** Audition menu text and unique row art; rebuilt web, static check of five rows and 116 menu/store icons passed. Native UI not compiled; Chromium unavailable.
@@ -104,6 +107,24 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (Collector vehicle value retention and mileage) – 2026-12-20, ChatGPT
+**What the owner asked for:** Well-maintained rare luxury and supercars should retain value over years of storage when low-mileage; ordinary cars should continue depreciating, and daily-driven cars should lose value faster. Begin from Claude's latest dev changes.
+
+**What changed for the player:**
+- Collector grade uses existing catalog classification: hypercar body, luxury/high tier with mood >=6 (Bentley Continental GT, Rolls-Royce Phantom), or sport tier with mood >=7 (top supercars/GTs); stolen cars are excluded. A collector-grade car that is parked or in long-term storage, with condition >=85 after wear and mileage <=25,000, has 0% annual depreciation. No guaranteed appreciation and no retroactive value restoration.
+- Otherwise base annual depreciation is 6% stored, 8% parked, 12% standard daily, 14% collector daily. Below condition 85 add 2 points (below 50 add 5 instead); 50,000+ miles add 3 points (100,000+ add 5 instead). A depreciating car loses at least $1 until zero. Existing collision-related loss, ownership costs, finance, storage/recommissioning and condition wear remain unchanged.
+- Purchased mileage persists; model-year-zero cars start at 0 miles; used collector models list at 1,000–4,000 miles per year of vehicle age plus 0–500, other models use prior 7,000–14,000 miles/year plus 0–5,000. Daily drivers accumulate 8,000–12,000 simulated miles per age-up, plus 100–300 miles per deliberate Drive action. Parked and stored cars do not gain automatic mileage. Owned-car details display mileage. Old saves without mileage estimate purchase-age mileage (2,500/year for collector models; 10,000 for others); past usage is unknown and not reconstructed.
+
+**How it works (code):** Web work.js rareCar/collectorCar/carMileage/initialCarMiles/carAnnualValue and driveCar; engine.js yMoney calculates value after condition/mileage; market.js retains listing miles; actions.js assigns initial miles to gifts, stolen and legacy purchases; screens2.js shows mileage. Swift Core Work.swift/Aging.swift/Market.swift/CarGift.swift/CrimeForms.swift mirror rules; Models.swift adds optional Car.miles; AssetsScreens.swift/WorkplaceScreens.swift show mileage. Existing storage and property/actor changes retained. Source base e20b295.
+
+**Web ↔ Swift parity:** Implemented both. Native compile pending.
+
+**Tests:** web/test/car_value.js passes rarity, mileage, condition, 35-year retention/ordinary depreciation, purchasing, driving and save persistence. Updated car_storage.js regression passes; actor_engine.js, prompt_consistency.js, actor_mortgage.js and art_unique.js pass. Extended car_storage_ui.js with odometer check (Chromium missing). Added testCollectorCarValueAndMileage to Swift tests (Swift compiler unavailable).
+
+**Files touched:** CHANGELOG.md, web/src/work.js, web/src/engine.js, web/src/market.js, web/src/actions.js, web/src/screens2.js, web/dist/index.html, web/test/car_value.js, web/test/car_storage.js, web/test/car_storage_ui.js, TrueLife/Core/Work.swift, TrueLife/Core/Aging.swift, TrueLife/Core/Market.swift, TrueLife/Core/CarGift.swift, TrueLife/Core/CrimeForms.swift, TrueLife/Core/Models.swift, TrueLife/Views/AssetsScreens.swift, TrueLife/Views/WorkplaceScreens.swift, Tests/LifeSimCoreTests/CoreTests.swift.
+
+**Not done / follow-ups:** Swift compilation/mobile browser visual check pending. Historical mileage and depreciation cannot be reconstructed exactly from old saves.
 
 ### Changed (property manager keeps tenants happy and decides raises itself) – 2026-12-21, Claude
 **What the owner asked for:** The manager should maintain satisfaction and not raise rent so much that tenants leave, but still raise it. Let it decide from several factors.

@@ -636,6 +636,52 @@ final class CoreTests: XCTestCase {
         let legacy = try JSONDecoder().decode(Car.self, from: JSONEncoder().encode(daily))
         XCTAssertFalse(legacy.isStored)
     }
+    func testCollectorCarValueAndMileage() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States")
+        g.c.age = 35; g.c.license = true; g.c.money = 1_000_000_000; g.s.pending = nil
+        let rare = Car(id: "x", name: "Collector", mood: 8, value: 100_000, cond: 100, tier: "sport", miles: 1_000)
+        var regular = rare; regular.name = "Regular"; regular.tier = "low"; regular.mood = 0
+        var luxury = rare; luxury.name = "Luxury"; luxury.tier = "high"; luxury.mood = 6
+        var ordinaryLuxury = luxury; ordinaryLuxury.mood = 5
+        var stored = rare; stored.stored = true
+        var storedRegular = regular; storedRegular.stored = true
+        XCTAssertTrue(g.collectorCar(rare)); XCTAssertTrue(g.collectorCar(luxury))
+        XCTAssertFalse(g.collectorCar(regular)); XCTAssertFalse(g.collectorCar(ordinaryLuxury))
+        XCTAssertEqual(g.carAnnualValue(stored, daily: false), 100_000)
+        XCTAssertEqual(g.carAnnualValue(luxury, daily: false), 100_000)
+        XCTAssertEqual(g.carAnnualValue(storedRegular, daily: false), 94_000)
+        XCTAssertEqual(g.carAnnualValue(regular, daily: true), 88_000)
+        XCTAssertEqual(g.carAnnualValue(rare, daily: true), 86_000)
+        var highMiles = stored; highMiles.miles = 25_001
+        XCTAssertEqual(g.carAnnualValue(highMiles, daily: false), 94_000)
+        var poor = stored; poor.cond = 84
+        XCTAssertEqual(g.carAnnualValue(poor, daily: false), 92_000)
+        var legacy = rare; legacy.miles = nil; legacy.yrs0 = 3
+        XCTAssertEqual(g.carMileage(legacy), 7500)
+        let listing = try XCTUnwrap(g.stock("car_hi2").first)
+        XCTAssertTrue(g.buyListing("car_hi2", listing.id, mortgage: false).ok)
+        XCTAssertEqual(g.c.car?.miles, listing.miles)
+        g.c.car = rare; g.c.parked = [stored, luxury, storedRegular]
+        for _ in 0..<35 {
+            g.s.pending = nil; g.c.money = 1_000_000_000
+            for i in 0..<3 where g.c.parked![i].cond < 95 { XCTAssertTrue(g.maintainCar(i).ok) }
+            if g.c.car!.cond < 95 { XCTAssertTrue(g.maintainCar().ok) }
+            g.c.age += 1; g.yMoney()
+            XCTAssertEqual(g.c.parked?[0].value, 100_000)
+            XCTAssertEqual(g.c.parked?[1].value, 100_000)
+            XCTAssertEqual(g.c.parked?[0].miles, 1_000)
+            XCTAssertEqual(g.c.parked?[1].miles, 1_000)
+        }
+        XCTAssertLessThan(g.c.parked![2].value, 15_000)
+        XCTAssertLessThan(g.c.car!.value, g.c.parked![2].value)
+        XCTAssertTrue((281_000...421_000).contains(g.c.car!.miles!))
+        g.s.pending = nil; g.c.money = 1_000_000_000
+        XCTAssertTrue(g.recommissionCar(0).ok); XCTAssertTrue(g.useParked(0).ok)
+        XCTAssertEqual(g.c.car?.miles, 1000)
+        let saved = try JSONDecoder().decode(Car.self, from: JSONEncoder().encode(g.c.car!))
+        XCTAssertEqual(saved.miles, 1000)
+    }
     func testArtIconsMatchTheThing() throws {
         XCTAssertEqual(Art.car(id: nil, name: "Ferrari 488", body: "Coupe", tier: "sport").hasPrefix("sport"), true)
         XCTAssertEqual(Art.car(id: nil, name: "Ford F-150", body: "Pickup Truck", tier: "low").hasPrefix("pickup"), true)

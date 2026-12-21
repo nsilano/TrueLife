@@ -178,7 +178,7 @@ extension Game {
     func keepStolenCar(_ K: StolenCar, _ verb: String) -> Result {
         add("mood", ri(1, 4))
         if allCars.count >= 6 { let t = jsRound(Double(K.value) * (0.15 + rnd() * 0.1)); c.money += t; return R("You managed to \(verb), but you had nowhere to park it, so you sold it to a chop shop for \(Fmt.money(t)).") }
-        let car = Car(id: "x", name: K.name, mood: K.tier >= 2 ? 8 : K.tier > 0 ? 5 : 3, value: K.value, cond: ri(40, 90), bought: c.age, body: K.body, yrs0: K.age, loan: 0, pay: 0, stolen: true)
+        let car = Car(id: "x", name: K.name, mood: K.tier >= 2 ? 8 : K.tier > 0 ? 5 : 3, value: K.value, cond: ri(40, 90), bought: c.age, body: K.body, yrs0: K.age, loan: 0, pay: 0, stolen: true, miles: initialCarMiles(K.age, "low", 0, K.body))
         if c.car != nil { c.parked = (c.parked ?? []) + [car]; return R("You managed to \(verb) and parked it in your garage. It's marked as stolen in your vehicles: drive it at your own risk, or sell it to a chop shop.") }
         c.car = car
         return R("You managed to \(verb). It's your daily driver now, but it's stolen: the police could pull you over. You can also sell it to a chop shop.")

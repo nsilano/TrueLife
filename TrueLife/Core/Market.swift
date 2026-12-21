@@ -24,7 +24,7 @@ extension Game {
                 let age = tier == "low" ? ri(2, 17) : ri(0, 4), cond = tier == "low" ? ri(30, 88) : ri(82, 100)
                 let f = (1 - 0.07 * Double(age)) * (0.65 + Double(cond) / 200) * (0.92 + rnd() * 0.16)
                 L = Listing(id: lid, name: t[0].string, price: max(1500, nearest(Double(t[1].int) * f, tier == "low" ? 50 : 500)), cond: cond, age: age,
-                            miles: jsRound(Double(age * ri(7, 14) + ri(0, 5)) * 1000 / 100) * 100, mood: t[2].int, tier: tier, body: t[3].string)
+                            miles: initialCarMiles(age, tier, t[2].int, t[3].string), mood: t[2].int, tier: tier, body: t[3].string)
             case "home":
                 let t = pick((tier == "std" ? T("HOME_STD") : T("HOME_LUX")).array)!
                 let key = t[1].string
@@ -118,7 +118,7 @@ extension Game {
                 if allCars.count >= 6 { return denied("No parking left", "You can't keep more than 6 cars. Sell one first.") }
                 c.money -= (finance ? price - loan : price) - trade
                 if let old = c.car { c.parked = (c.parked ?? []) + [old] }
-                c.car = Car(id: "x", name: L.name, mood: L.mood ?? 0, value: price, cond: L.cond, tier: L.tier, bought: c.age, body: L.body, yrs0: L.age, loan: loan, pay: pay); glow(4); soldOut(sid, lid)
+                c.car = Car(id: "x", name: L.name, mood: L.mood ?? 0, value: price, cond: L.cond, tier: L.tier, bought: c.age, body: L.body, yrs0: L.age, loan: loan, pay: pay, miles: L.miles ?? initialCarMiles(L.age ?? 0, L.tier, L.mood ?? 0, L.body)); glow(4); soldOut(sid, lid)
                 return deal("Nice ride!", "You bought a \(L.name) for \(Fmt.money(price))\(finance ? " with a car loan (\(Fmt.money(pay)) a year)" : "")\(trade > 0 ? " and traded in your old car for \(Fmt.money(trade))" : "").")
             }
             if kind == "home" {

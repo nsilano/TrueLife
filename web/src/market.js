@@ -38,7 +38,7 @@ const nearest=(x,n)=>Math.round(x/n)*n;
 function makeStock(id){const X=STORES[id],out=[];const n=X.kind==="home"?ri(8,10):X.kind==="car"?ri(6,9):ri(5,8);
  const seen=new Set();for(let i=0;i<n;i++){const lid=id+"-"+i;let L,tries=0;do{L=null;
   if(X.kind==="car"){const T=X.tier==="low"?CAR_LOW:X.tier==="high"?CAR_HIGH:CAR_SPORT,t=pick(T),age=X.tier==="low"?ri(2,17):ri(0,4),cond=X.tier==="low"?ri(30,88):ri(82,100);
-   const f=(1-.07*age)*(.65+cond/200)*(.92+rnd()*.16);L={name:t[0],price:Math.max(1500,nearest(t[1]*f,X.tier==="low"?50:500)),age,cond,miles:Math.round((age*ri(7,14)+ri(0,5))*1000/100)*100,mood:t[2],tier:X.tier,body:t[3]}}
+   const f=(1-.07*age)*(.65+cond/200)*(.92+rnd()*.16);L={name:t[0],price:Math.max(1500,nearest(t[1]*f,X.tier==="low"?50:500)),age,cond,miles:initialCarMiles(age,X.tier,t[2],t[3]),mood:t[2],tier:X.tier,body:t[3]}}
   else if(X.kind==="home"){const T=pick(X.tier==="std"?HOME_STD:HOME_LUX),cond=T[1]==="fixer"?ri(15,45):X.tier==="std"?ri(35,100):ri(70,100),age=T[1]==="fixer"?ri(40,110):X.tier==="std"?ri(0,90):ri(0,200);
    const base=T[2]+rnd()*(T[3]-T[2]);const price=nearest(base*(.72+cond/360),X.tier==="std"?1000:5000);
    L={type:T[1],name:T[0],addr:addrOf(),beds:ri(T[4][0],T[4][1]),baths:ri(T[5][0],T[5][1]),age,cond,price,mood:HMOOD[T[1]]}}
@@ -74,7 +74,7 @@ function buyListing(sid,lid,mode){const X=STORES[sid],c=C();if(!X)return R("Unkn
    if(allCars().length>=6)return denied("No parking left","You can't keep more than 6 cars. Sell one first.");
    it.money-=(fin?price-loan:price)-trade;
    if(it.car)it.cars.push(it.car);
-   it.car={id:"x",name:L.name,mood:L.mood,value:price,cond:L.cond,tier:L.tier,body:L.body,yrs0:L.age,bought:it.age,loan,pay};glow(4);soldOut(sid,lid);
+   it.car={id:"x",name:L.name,mood:L.mood,value:price,cond:L.cond,tier:L.tier,body:L.body,yrs0:L.age,bought:it.age,loan,pay,miles:L.miles??initialCarMiles(L.age||0,L.tier,L.mood,L.body)};glow(4);soldOut(sid,lid);
    return deal("Nice ride!",`You bought a ${L.name} for ${money(price)}${fin?` with a car loan (${money(pay)} a year)`:""}${trade?` and traded in your old car for ${money(trade)}`:""}.`)}
   if(X.kind==="home"){const t=loanTerms(price);
    const reserve=mortgageReserve(t,L),backed=it.money-t.down>=reserve;

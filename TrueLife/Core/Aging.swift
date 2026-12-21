@@ -348,9 +348,11 @@ extension Game {
                 car.loan = loan > 0 ? loan : 0; if loan <= 0 { car.pay = 0 }
             }
             exp.append(FinRow(name: "Car costs", amount: jsRound(Double(car.value) * 0.08) + 1200))
-            car.value = jsRound(Double(car.value) * 0.88)
-            car.cond = max(0, car.cond - (car.isStored ? ri(0, 1) : daily ? ri(5, 12) : ri(2, 4)))
-            if daily && !car.isStored && car.cond < 25 { exp.append(FinRow(name: "Breakdown repairs", amount: jsRound(Double(car.value) * 0.05) + 400)); car.cond = 50 }
+            let driving = daily && !car.isStored
+            car.miles = carMileage(car) + (driving ? ri(8000, 12000) : 0)
+            car.cond = max(0, car.cond - (car.isStored ? ri(0, 1) : driving ? ri(5, 12) : ri(2, 4)))
+            car.value = carAnnualValue(car, daily: driving)
+            if driving && car.cond < 25 { exp.append(FinRow(name: "Breakdown repairs", amount: jsRound(Double(car.value) * 0.05) + 400)); car.cond = 50 }
         }
         if var car = c.car { carYear(&car, daily: true); c.car = car }
         if var p = c.parked { for i in p.indices { carYear(&p[i], daily: false) }; c.parked = p }

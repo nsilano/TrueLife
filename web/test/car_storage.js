@@ -13,7 +13,7 @@ assert(storeParkedCar(1).ok);assert(c.cars[1].stored);assert(!useParkedCar(1).ok
 assert(maintainCar(1).ok);assert(c.cars[1].stored);
 const before=[c.car.cond,c.cars[0].cond,c.cars[1].cond];yMoney();
 assert(before[0]-c.car.cond>=5&&before[0]-c.car.cond<=12);assert(before[1]-c.cars[0].cond>=2&&before[1]-c.cars[0].cond<=4);assert(before[2]-c.cars[1].cond>=0&&before[2]-c.cars[1].cond<=1);
-assert.equal(c.cars[1].value,17600);const f=carRecommissionCost(c.cars[1]);c.money=f-1;assert(!recommissionCar(1).ok);assert(c.cars[1].stored);assert.equal(c.money,f-1);
+assert.equal(c.cars[1].value,c.cars[1].cond>=85?18800:18400);const f=carRecommissionCost(c.cars[1]);c.money=f-1;assert(!recommissionCar(1).ok);assert(c.cars[1].stored);assert.equal(c.money,f-1);
 c.money=f+20;assert(recommissionCar(1).ok);assert.equal(c.money,20);assert(!c.cars[1].stored);assert(!recommissionCar(1).ok);assert(useParkedCar(1).ok);assert.equal(c.car.name,"Collector");assert.equal(c.cars[1].name,"Daily");
 c.cars=[{...car("Stored",10),stored:true},car("Parked",10)];dropCar();assert.equal(c.car.name,"Parked");assert.equal(c.cars.length,1);dropCar();assert.equal(c.car,null);assert(c.cars[0].stored);c.license=false;S.pending=null;for(let i=0;i<200;i++)assert(!noLicenseEvent());
 c.license=true;c.money=100000;let n=c.cars[0].cond;yMoney();assert(c.cars[0].cond<=n&&c.cars[0].cond>=n-1);assert(!c.finance.exp.some(r=>r[0]==="Breakdown repairs"));

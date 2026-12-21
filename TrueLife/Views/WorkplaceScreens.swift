@@ -140,6 +140,7 @@ struct VehicleScreen: View {
                 if k.isStolen { StolenBar() }
                 VStack(alignment: .leading, spacing: 8) {
                     line("Value", Fmt.money(k.value))
+                    line("Mileage", "\(g.carMileage(k).formatted()) mi")
                     if k.isStolen { line("Chop shop pays about", Fmt.money(Game.fenceValue(k))) }
                     if (k.loan ?? 0) > 0 { line("Loan balance", Fmt.money(k.loan ?? 0)); line("Payment", "\(Fmt.money(k.pay ?? 0))/yr") }
                     StatBarRow(label: "Condition", value: k.cond)

@@ -75,10 +75,21 @@ function workInteract(a,id){const c=C(),j=c.job,p=person(id);
 // ----- Vehicle -----
 const carAge=k=>(k.yrs0||0)+(C().age-(k.bought==null?C().age:k.bought));
 const carOwed=k=>k.loan||0;
+// Only the upper-end models in the existing luxury/sports catalog are collector-grade.
+const rareCar=(tier,mood,body)=>body?.toLowerCase()==="hypercar"||(tier==="high"&&mood>=6)||(tier==="sport"&&mood>=7);
+const collectorCar=k=>!k.stolen&&rareCar(k.tier,k.mood,k.body);
+const carMileage=k=>Math.max(0,k.miles??(Math.max(0,k.yrs0||0)*(collectorCar(k)?2500:10000)));
+const initialCarMiles=(age,tier,mood,body)=>age<=0?0:(rareCar(tier,mood,body)?age*ri(1,4)*1000+ri(0,500):age*ri(7,14)*1000+ri(0,5)*1000);
+function carAnnualValue(k,daily){
+ const miles=carMileage(k),cond=k.cond??70,rare=collectorCar(k);
+ if(!daily&&rare&&cond>=85&&miles<=25000)return k.value;
+ const rate=(daily?(rare?.14:.12):k.stored?.06:.08)+(cond<50?.05:cond<85?.02:0)+(miles>=100000?.05:miles>=50000?.03:0);
+ return Math.max(0,Math.min(k.value-1,Math.round(k.value*(1-rate))));
+}
 const carRepairCost=k=>Math.round(k.value*.08)+200,carMaintCost=k=>Math.round(k.value*.03)+120;
 function needCar(){const c=C();return c.car?null:R("You don't have a car.",false)}
 function driveCar(){const c=C(),e=needCar();if(e)return e;{const L=yrLimit("drive",2,"gone for a long drive");if(L)return L}if(c.prison)return R("You're in prison.",false);const k=c.car;if(k.stored)return R("Recommission the car before driving it.",false);
- return act(5,()=>{const nm=carInfo(k).name;
+ return act(5,()=>{const nm=carInfo(k).name;k.miles=carMileage(k)+ri(100,300);
   if(isStolen(k)&&ch(.15))return R(stolenCarCaught(k,"A patrol car ran the plates on the % you were driving. It was reported stolen, and you were arrested."));
   if(!c.license&&ch(.18)){c.record++;add("mood",-6);add("stress",12);startTrial("driving without a license",[0,1],`You were pulled over in your ${nm}. You had no driver's license, so you were arrested.`);return R(`You were pulled over in your ${nm} and arrested for driving without a license.`)}
   if(k.cond<35&&ch(.3)){const fee=Math.round(k.value*.03)+80;c.money-=fee;add("mood",-3);return R(`Your ${nm} broke down on the highway. The tow cost ${money(fee)}.`)}

@@ -188,6 +188,27 @@ extension Game {
     // MARK: Vehicle
 
     public func carAge(_ k: Car) -> Int { (k.yrs0 ?? 0) + (c.age - (k.bought ?? c.age)) }
+    // Collector grade matches the upper end of the existing luxury/sports catalog.
+    func rareCar(_ tier: String?, _ mood: Int, _ body: String?) -> Bool {
+        body?.lowercased() == "hypercar" || (tier == "high" && mood >= 6) || (tier == "sport" && mood >= 7)
+    }
+    func collectorCar(_ car: Car) -> Bool { !car.isStolen && rareCar(car.tier, car.mood, car.body) }
+    public func carMileage(_ car: Car) -> Int {
+        max(0, car.miles ?? (max(0, car.yrs0 ?? 0) * (collectorCar(car) ? 2500 : 10000)))
+    }
+    func initialCarMiles(_ age: Int, _ tier: String?, _ mood: Int, _ body: String?) -> Int {
+        if age <= 0 { return 0 }
+        if rareCar(tier, mood, body) { return age * ri(1, 4) * 1000 + ri(0, 500) }
+        return age * ri(7, 14) * 1000 + ri(0, 5) * 1000
+    }
+    func carAnnualValue(_ car: Car, daily: Bool) -> Int {
+        let miles = carMileage(car), rare = collectorCar(car)
+        if !daily && rare && car.cond >= 85 && miles <= 25000 { return car.value }
+        let base = daily ? (rare ? 0.14 : 0.12) : (car.isStored ? 0.06 : 0.08)
+        let condition = car.cond < 50 ? 0.05 : car.cond < 85 ? 0.02 : 0
+        let mileage = miles >= 100000 ? 0.05 : miles >= 50000 ? 0.03 : 0
+        return max(0, min(car.value - 1, jsRound(Double(car.value) * (1 - base - condition - mileage))))
+    }
     public func carRepairCost(_ k: Car) -> Int { jsRound(Double(k.value) * 0.08) + 200 }
     public func carMaintCost(_ k: Car) -> Int { jsRound(Double(k.value) * 0.03) + 120 }
 
@@ -199,6 +220,7 @@ extension Game {
         return act(5) {
             yrBump("drive")
             let nm = k.name
+            c.car!.miles = carMileage(k) + ri(100, 300)
             if k.isStolen && ch(0.15) { return R(stolenCarCaught(nil, "A patrol car ran the plates on the % you were driving. It was reported stolen, and you were arrested.")) }
             if !c.license && ch(0.18) {
                 c.record += 1; add("mood", -6); add("stress", 12)

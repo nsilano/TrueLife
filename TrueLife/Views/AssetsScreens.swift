@@ -153,7 +153,7 @@ struct ParkedCarScreen: View {
                 let k = list[i]
                 if k.isStolen { StolenBar() }
                 Note("Worth \(Fmt.money(k.value)) · \(condText(k.cond))\((k.loan ?? 0) > 0 ? " · owe \(Fmt.money(k.loan ?? 0))" : "")\(k.isStolen ? " · a chop shop pays about \(Fmt.money(Game.fenceValue(k)))" : "")")
-                Note(k.isStored ? "Long-term storage · preserved" : "Parked")
+                Note("\(store.game.carMileage(k).formatted()) mi · " + (k.isStored ? "Long-term storage · preserved" : "Parked"))
                 if k.isStored {
                     Row(icon: "wrench", art: "car_key", title: "Recommission", sub: "\(Fmt.money(store.game.carRecommissionCost(k))) · return to road-ready condition") { action = "Recommission" }
                 } else {

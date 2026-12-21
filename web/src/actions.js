@@ -165,7 +165,7 @@ function sellHome(){const c=C();if(homeInfo().kind!=="own")return R("You don't o
 function moveHome(){const c=C();if(c.age<18)return R("You live with your family.",false);if(homeInfo().kind==="parents")return R("You already live with family.",false);
  if(!canGoHome())return R("Your family won't take you in right now.",false);if(homeInfo().kind==="own")return R("Sell your home first.",false);
  c.home={type:"parents",value:0,mortgage:0,pay:0};return R("You moved back in with family to save money.")}
-function buyCar(id){const c=C(),K=CARS[id];if(!K)return R("Pick a car.",false);if(c.age<16)return R("You're too young to own a car.",false);if(c.money<K.price)return R(`You need ${money(K.price)}.`,false);const trade=c.car?c.car.value:0;c.money-=K.price-trade;c.car={id,name:K.name,mood:K.mood,value:K.price,cond:id==="beater"?60:100};glow(4);
+function buyCar(id){const c=C(),K=CARS[id];if(!K)return R("Pick a car.",false);if(c.age<16)return R("You're too young to own a car.",false);if(c.money<K.price)return R(`You need ${money(K.price)}.`,false);const trade=c.car?c.car.value:0;c.money-=K.price-trade;c.car={id,name:K.name,mood:K.mood,value:K.price,cond:id==="beater"?60:100,miles:id==="beater"?100000:0};glow(4);
  return R(trade?`You traded in your old car and bought a ${K.name.toLowerCase()}.`:`You bought a ${K.name.toLowerCase()}!`)}
 function sellCar(){const c=C();if(!c.car)return R("You don't have a car.",false);if(isStolen(c.car))return sellStolen(c.car);const v=c.car.value,o=c.car.loan||0,n=carInfo(c.car).name.toLowerCase();c.money+=v-o;dropCar();return R(`You sold your ${n} for ${money(v)}${o?` and paid off the ${money(o)} loan`:""}.`)}
 // Licenses are earned by passing a short quiz: the first call (no score) opens the exam, the second ("right/total") applies the result.
@@ -181,7 +181,7 @@ function parentCarGift(){const c=C();if(c.age>25||c.prison||S.pending)return;con
  if(c.wealth==="rich"){const x=rnd();if(x<.2){T=CAR_SPORT.filter(t=>t[1]<=500000||ch(.15));age=ri(0,1);cond=ri(92,100);step=500}else{T=CAR_HIGH;age=ri(0,3);cond=ri(85,100);step=500}}
  else if(c.wealth==="middle"){age=ri(4,10);cond=ri(55,80)}else{age=ri(9,16);cond=ri(30,55)}
  const t=pick(T),f=(1-.07*age)*(.65+cond/200)*(.92+rnd()*.16),price=Math.max(1500,Math.round(t[1]*f/step)*step);
- const car={id:"x",name:t[0],mood:t[2],value:price,cond,tier:T===CAR_LOW?"low":T===CAR_HIGH?"high":"sport",body:t[3],yrs0:age,bought:c.age,loan:0,pay:0};
+ const car={id:"x",name:t[0],mood:t[2],value:price,cond,tier:T===CAR_LOW?"low":T===CAR_HIGH?"high":"sport",body:t[3],yrs0:age,bought:c.age,loan:0,pay:0,miles:initialCarMiles(age,T===CAR_LOW?"low":T===CAR_HIGH?"high":"sport",t[2],t[3])};
  const who=par.length>1?"Your parents":"Your "+(par[0].rel==="mother"?"mother":"father");
  S.pending={kind:"cargift",id:"cargift",title:"A Surprise!",cat:"Family",gift:car,text:`${who} were so proud of you for passing your driving test that they bought you ${aOrAn(t[0])} ${t[0]}, worth about ${money(price)}!`,
   choices:[{i:0,text:"Hug them and say thank you",ok:true},{i:1,text:"Play it cool and accept the keys",ok:true},{i:2,text:"Politely decline. You'll earn your own",ok:true}]}}
@@ -291,7 +291,7 @@ const isStolen=k=>!!(k&&k.stolen);
 const fenceValue=k=>Math.round(k.value*.25);
 function keepStolenCar(v,verb){const c=C(),K=v.car;add("mood",ri(1,4));
  if(allCars().length>=6){const t=Math.round(K.value*(.15+rnd()*.1));c.money+=t;return R(`You managed to ${verb}, but you had nowhere to park it, so you sold it to a chop shop for ${money(t)}.`)}
- const car={id:"x",name:K.name,mood:K.tier>=2?8:K.tier?5:3,value:K.value,cond:ri(40,90),tier:K.tier,body:K.body,yrs0:K.age,bought:c.age,loan:0,pay:0,stolen:true};
+ const car={id:"x",name:K.name,mood:K.tier>=2?8:K.tier?5:3,value:K.value,cond:ri(40,90),tier:K.tier,body:K.body,yrs0:K.age,bought:c.age,loan:0,pay:0,stolen:true,miles:initialCarMiles(K.age,"low",0,K.body)};
  if(c.car){(c.cars||(c.cars=[])).push(car);return R(`You managed to ${verb} and parked it in your garage. It's marked as stolen in your vehicles: drive it at your own risk, or sell it to a chop shop.`)}
  c.car=car;return R(`You managed to ${verb}. It's your daily driver now, but it's stolen: the police could pull you over. You can also sell it to a chop shop.`)}
 // The police find a stolen car: it's taken back and you're arrested for car theft.

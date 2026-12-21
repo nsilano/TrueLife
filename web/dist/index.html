@@ -1923,8 +1923,8 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  else if(!c.prison&&home.kind!=="parents"&&a>=18)exp.push(["Food",DIETS[c.habits.diet].food]);
  else if(!c.prison&&a>=18&&home.kind==="parents")exp.push(["Chipping in at home",px(1500)]);
  for(const k of allCars()){if(k.loan>0){k.loan=Math.round(k.loan*1.06);const pay=Math.min(k.loan,k.pay||k.loan);exp.push(["Car payment",pay]);k.loan-=pay;if(k.loan<=0){k.loan=0;k.pay=0}}
-  exp.push(["Car costs",Math.round(k.value*.08)+1200]);k.value=Math.round(k.value*.88);
-  k.cond=Math.max(0,(k.cond??70)-(k.stored?ri(0,1):k===c.car?ri(5,12):ri(2,4)));if(k===c.car&&!k.stored&&k.cond<25){exp.push(["Breakdown repairs",Math.round(k.value*.05)+400]);k.cond=50}}
+  exp.push(["Car costs",Math.round(k.value*.08)+1200]);const daily=k===c.car&&!k.stored;k.miles=carMileage(k)+(daily?ri(8000,12000):0);
+  k.cond=Math.max(0,(k.cond??70)-(k.stored?ri(0,1):daily?ri(5,12):ri(2,4)));k.value=carAnnualValue(k,daily);if(daily&&k.cond<25){exp.push(["Breakdown repairs",Math.round(k.value*.05)+400]);k.cond=50}}
  // Keeping a stolen car is a risk every year: more if it's your daily driver.
  if(!c.prison&&!S.pending)for(const k of allCars())if(k.stolen&&ch(k===c.car?.1:.04)){write(stolenCarCaught(k,k===c.car?"The police spotted the stolen % you drive every day and arrested you.":"The police tracked down the stolen % parked in your garage and arrested you."));break}
  noLicenseEvent();
@@ -2301,7 +2301,7 @@ function sellHome(){const c=C();if(homeInfo().kind!=="own")return R("You don't o
 function moveHome(){const c=C();if(c.age<18)return R("You live with your family.",false);if(homeInfo().kind==="parents")return R("You already live with family.",false);
  if(!canGoHome())return R("Your family won't take you in right now.",false);if(homeInfo().kind==="own")return R("Sell your home first.",false);
  c.home={type:"parents",value:0,mortgage:0,pay:0};return R("You moved back in with family to save money.")}
-function buyCar(id){const c=C(),K=CARS[id];if(!K)return R("Pick a car.",false);if(c.age<16)return R("You're too young to own a car.",false);if(c.money<K.price)return R(`You need ${money(K.price)}.`,false);const trade=c.car?c.car.value:0;c.money-=K.price-trade;c.car={id,name:K.name,mood:K.mood,value:K.price,cond:id==="beater"?60:100};glow(4);
+function buyCar(id){const c=C(),K=CARS[id];if(!K)return R("Pick a car.",false);if(c.age<16)return R("You're too young to own a car.",false);if(c.money<K.price)return R(`You need ${money(K.price)}.`,false);const trade=c.car?c.car.value:0;c.money-=K.price-trade;c.car={id,name:K.name,mood:K.mood,value:K.price,cond:id==="beater"?60:100,miles:id==="beater"?100000:0};glow(4);
  return R(trade?`You traded in your old car and bought a ${K.name.toLowerCase()}.`:`You bought a ${K.name.toLowerCase()}!`)}
 function sellCar(){const c=C();if(!c.car)return R("You don't have a car.",false);if(isStolen(c.car))return sellStolen(c.car);const v=c.car.value,o=c.car.loan||0,n=carInfo(c.car).name.toLowerCase();c.money+=v-o;dropCar();return R(`You sold your ${n} for ${money(v)}${o?` and paid off the ${money(o)} loan`:""}.`)}
 // Licenses are earned by passing a short quiz: the first call (no score) opens the exam, the second ("right/total") applies the result.
@@ -2317,7 +2317,7 @@ function parentCarGift(){const c=C();if(c.age>25||c.prison||S.pending)return;con
  if(c.wealth==="rich"){const x=rnd();if(x<.2){T=CAR_SPORT.filter(t=>t[1]<=500000||ch(.15));age=ri(0,1);cond=ri(92,100);step=500}else{T=CAR_HIGH;age=ri(0,3);cond=ri(85,100);step=500}}
  else if(c.wealth==="middle"){age=ri(4,10);cond=ri(55,80)}else{age=ri(9,16);cond=ri(30,55)}
  const t=pick(T),f=(1-.07*age)*(.65+cond/200)*(.92+rnd()*.16),price=Math.max(1500,Math.round(t[1]*f/step)*step);
- const car={id:"x",name:t[0],mood:t[2],value:price,cond,tier:T===CAR_LOW?"low":T===CAR_HIGH?"high":"sport",body:t[3],yrs0:age,bought:c.age,loan:0,pay:0};
+ const car={id:"x",name:t[0],mood:t[2],value:price,cond,tier:T===CAR_LOW?"low":T===CAR_HIGH?"high":"sport",body:t[3],yrs0:age,bought:c.age,loan:0,pay:0,miles:initialCarMiles(age,T===CAR_LOW?"low":T===CAR_HIGH?"high":"sport",t[2],t[3])};
  const who=par.length>1?"Your parents":"Your "+(par[0].rel==="mother"?"mother":"father");
  S.pending={kind:"cargift",id:"cargift",title:"A Surprise!",cat:"Family",gift:car,text:`${who} were so proud of you for passing your driving test that they bought you ${aOrAn(t[0])} ${t[0]}, worth about ${money(price)}!`,
   choices:[{i:0,text:"Hug them and say thank you",ok:true},{i:1,text:"Play it cool and accept the keys",ok:true},{i:2,text:"Politely decline. You'll earn your own",ok:true}]}}
@@ -2427,7 +2427,7 @@ const isStolen=k=>!!(k&&k.stolen);
 const fenceValue=k=>Math.round(k.value*.25);
 function keepStolenCar(v,verb){const c=C(),K=v.car;add("mood",ri(1,4));
  if(allCars().length>=6){const t=Math.round(K.value*(.15+rnd()*.1));c.money+=t;return R(`You managed to ${verb}, but you had nowhere to park it, so you sold it to a chop shop for ${money(t)}.`)}
- const car={id:"x",name:K.name,mood:K.tier>=2?8:K.tier?5:3,value:K.value,cond:ri(40,90),tier:K.tier,body:K.body,yrs0:K.age,bought:c.age,loan:0,pay:0,stolen:true};
+ const car={id:"x",name:K.name,mood:K.tier>=2?8:K.tier?5:3,value:K.value,cond:ri(40,90),tier:K.tier,body:K.body,yrs0:K.age,bought:c.age,loan:0,pay:0,stolen:true,miles:initialCarMiles(K.age,"low",0,K.body)};
  if(c.car){(c.cars||(c.cars=[])).push(car);return R(`You managed to ${verb} and parked it in your garage. It's marked as stolen in your vehicles: drive it at your own risk, or sell it to a chop shop.`)}
  c.car=car;return R(`You managed to ${verb}. It's your daily driver now, but it's stolen: the police could pull you over. You can also sell it to a chop shop.`)}
 // The police find a stolen car: it's taken back and you're arrested for car theft.
@@ -3471,7 +3471,7 @@ const nearest=(x,n)=>Math.round(x/n)*n;
 function makeStock(id){const X=STORES[id],out=[];const n=X.kind==="home"?ri(8,10):X.kind==="car"?ri(6,9):ri(5,8);
  const seen=new Set();for(let i=0;i<n;i++){const lid=id+"-"+i;let L,tries=0;do{L=null;
   if(X.kind==="car"){const T=X.tier==="low"?CAR_LOW:X.tier==="high"?CAR_HIGH:CAR_SPORT,t=pick(T),age=X.tier==="low"?ri(2,17):ri(0,4),cond=X.tier==="low"?ri(30,88):ri(82,100);
-   const f=(1-.07*age)*(.65+cond/200)*(.92+rnd()*.16);L={name:t[0],price:Math.max(1500,nearest(t[1]*f,X.tier==="low"?50:500)),age,cond,miles:Math.round((age*ri(7,14)+ri(0,5))*1000/100)*100,mood:t[2],tier:X.tier,body:t[3]}}
+   const f=(1-.07*age)*(.65+cond/200)*(.92+rnd()*.16);L={name:t[0],price:Math.max(1500,nearest(t[1]*f,X.tier==="low"?50:500)),age,cond,miles:initialCarMiles(age,X.tier,t[2],t[3]),mood:t[2],tier:X.tier,body:t[3]}}
   else if(X.kind==="home"){const T=pick(X.tier==="std"?HOME_STD:HOME_LUX),cond=T[1]==="fixer"?ri(15,45):X.tier==="std"?ri(35,100):ri(70,100),age=T[1]==="fixer"?ri(40,110):X.tier==="std"?ri(0,90):ri(0,200);
    const base=T[2]+rnd()*(T[3]-T[2]);const price=nearest(base*(.72+cond/360),X.tier==="std"?1000:5000);
    L={type:T[1],name:T[0],addr:addrOf(),beds:ri(T[4][0],T[4][1]),baths:ri(T[5][0],T[5][1]),age,cond,price,mood:HMOOD[T[1]]}}
@@ -3507,7 +3507,7 @@ function buyListing(sid,lid,mode){const X=STORES[sid],c=C();if(!X)return R("Unkn
    if(allCars().length>=6)return denied("No parking left","You can't keep more than 6 cars. Sell one first.");
    it.money-=(fin?price-loan:price)-trade;
    if(it.car)it.cars.push(it.car);
-   it.car={id:"x",name:L.name,mood:L.mood,value:price,cond:L.cond,tier:L.tier,body:L.body,yrs0:L.age,bought:it.age,loan,pay};glow(4);soldOut(sid,lid);
+   it.car={id:"x",name:L.name,mood:L.mood,value:price,cond:L.cond,tier:L.tier,body:L.body,yrs0:L.age,bought:it.age,loan,pay,miles:L.miles??initialCarMiles(L.age||0,L.tier,L.mood,L.body)};glow(4);soldOut(sid,lid);
    return deal("Nice ride!",`You bought a ${L.name} for ${money(price)}${fin?` with a car loan (${money(pay)} a year)`:""}${trade?` and traded in your old car for ${money(trade)}`:""}.`)}
   if(X.kind==="home"){const t=loanTerms(price);
    const reserve=mortgageReserve(t,L),backed=it.money-t.down>=reserve;
@@ -4000,10 +4000,21 @@ function workInteract(a,id){const c=C(),j=c.job,p=person(id);
 // ----- Vehicle -----
 const carAge=k=>(k.yrs0||0)+(C().age-(k.bought==null?C().age:k.bought));
 const carOwed=k=>k.loan||0;
+// Only the upper-end models in the existing luxury/sports catalog are collector-grade.
+const rareCar=(tier,mood,body)=>body?.toLowerCase()==="hypercar"||(tier==="high"&&mood>=6)||(tier==="sport"&&mood>=7);
+const collectorCar=k=>!k.stolen&&rareCar(k.tier,k.mood,k.body);
+const carMileage=k=>Math.max(0,k.miles??(Math.max(0,k.yrs0||0)*(collectorCar(k)?2500:10000)));
+const initialCarMiles=(age,tier,mood,body)=>age<=0?0:(rareCar(tier,mood,body)?age*ri(1,4)*1000+ri(0,500):age*ri(7,14)*1000+ri(0,5)*1000);
+function carAnnualValue(k,daily){
+ const miles=carMileage(k),cond=k.cond??70,rare=collectorCar(k);
+ if(!daily&&rare&&cond>=85&&miles<=25000)return k.value;
+ const rate=(daily?(rare?.14:.12):k.stored?.06:.08)+(cond<50?.05:cond<85?.02:0)+(miles>=100000?.05:miles>=50000?.03:0);
+ return Math.max(0,Math.min(k.value-1,Math.round(k.value*(1-rate))));
+}
 const carRepairCost=k=>Math.round(k.value*.08)+200,carMaintCost=k=>Math.round(k.value*.03)+120;
 function needCar(){const c=C();return c.car?null:R("You don't have a car.",false)}
 function driveCar(){const c=C(),e=needCar();if(e)return e;{const L=yrLimit("drive",2,"gone for a long drive");if(L)return L}if(c.prison)return R("You're in prison.",false);const k=c.car;if(k.stored)return R("Recommission the car before driving it.",false);
- return act(5,()=>{const nm=carInfo(k).name;
+ return act(5,()=>{const nm=carInfo(k).name;k.miles=carMileage(k)+ri(100,300);
   if(isStolen(k)&&ch(.15))return R(stolenCarCaught(k,"A patrol car ran the plates on the % you were driving. It was reported stolen, and you were arrested."));
   if(!c.license&&ch(.18)){c.record++;add("mood",-6);add("stress",12);startTrial("driving without a license",[0,1],`You were pulled over in your ${nm}. You had no driver's license, so you were arrested.`);return R(`You were pulled over in your ${nm} and arrested for driving without a license.`)}
   if(k.cond<35&&ch(.3)){const fee=Math.round(k.value*.03)+80;c.money-=fee;add("mood",-3);return R(`Your ${nm} broke down on the highway. The tow cost ${money(fee)}.`)}
@@ -6338,7 +6349,7 @@ function garageScreen(i){const c=C(),g=c.garage[+i];if(!g)return{title:"Garage",
   +li({a:"usegar",x:i,icon:g.kind==="boat"?"vehicle":"plane",title:g.kind==="boat"?"Take It Out":"Take It Up",sub:"Relax and unwind",tag:energyTag(10)})+li({a:"sellgar",x:i,icon:"coin",title:"Sell",sub:`You'd get ${money(g.value)}`,tint:"y"})}}
 function pcarScreen(i){const c=C(),k=(c.cars||[])[+i];if(!k)return{title:"Vehicle",html:card(null,`<div class="muted">It's gone.</div>`)};
  const K=carInfo(k);
- return{title:K.name,html:`<div class="hero">${artImg(carArt(k))}</div>`+stolenBar(k)+card(null,il("Value",money(k.value))+(isStolen(k)?il("Chop shop pays about",money(fenceValue(k)),"var(--coral)"):"")+(k.loan?il("Loan balance",money(k.loan),"var(--coral)")+il("Payment",money(k.pay||0)+"/yr"):"")+statRow("Condition",k.cond??70)+il("Storage",k.stored?"Preserved":"Parked")+il("Yearly costs",money(Math.round(k.value*.08)+1200)))
+ return{title:K.name,html:`<div class="hero">${artImg(carArt(k))}</div>`+stolenBar(k)+card(null,il("Value",money(k.value))+il("Mileage",carMileage(k).toLocaleString()+" mi")+(isStolen(k)?il("Chop shop pays about",money(fenceValue(k)),"var(--coral)"):"")+(k.loan?il("Loan balance",money(k.loan),"var(--coral)")+il("Payment",money(k.pay||0)+"/yr"):"")+statRow("Condition",k.cond??70)+il("Storage",k.stored?"Preserved":"Parked")+il("Yearly costs",money(Math.round(k.value*.08)+1200)))
   +(k.stored?li({a:"pcarask",x:"restore|"+i,icon:"wrench",art:"car_key",title:"Recommission",sub:money(carRecommissionCost(k))+" · return to road-ready condition"}):li({a:"usepcar",x:i,icon:"car",art:carArt(k),title:"Make daily driver",sub:c.car?"Swap it with the car you drive now":"Make it your car for daily use"}))
   +li({a:"pcarask",x:"maint|"+i,icon:"wrench",art:"maintenance_wrench",title:"Maintenance",sub:money(carMaintCost(k))+" · schedule maintenance"})
   +li({a:"pcarask",x:"repair|"+i,icon:"hammer",title:"Repair",sub:money(carRepairCost(k))+" · back to top shape"})
@@ -6616,7 +6627,7 @@ function vehicleScreen(){const c=C(),k=c.car;if(!k)return{title:"Vehicle",html:c
  const K=carInfo(k),ag=carAge(k),body=(k.body||"car").toLowerCase();
  let h=li({a:"noop",icon:"suv",art:carArt(k),title:K.name,sub:`View your ${ag?ag+"-year old":"brand-new"} ${body}`,end:" "})
   +stolenBar(k)
-  +card(null,il("Value",money(k.value))+(isStolen(k)?il("Chop shop pays about",money(fenceValue(k)),"var(--coral)"):"")+(k.loan?il("Loan balance",money(k.loan),"var(--coral)")+il("Payment",money(k.pay||0)+"/yr"):"")+statRow("Condition",k.cond??70)+il("Yearly costs",money(Math.round(k.value*.08)+1200)))
+  +card(null,il("Value",money(k.value))+il("Mileage",carMileage(k).toLocaleString()+" mi")+(isStolen(k)?il("Chop shop pays about",money(fenceValue(k)),"var(--coral)"):"")+(k.loan?il("Loan balance",money(k.loan),"var(--coral)")+il("Payment",money(k.pay||0)+"/yr"):"")+statRow("Condition",k.cond??70)+il("Yearly costs",money(Math.round(k.value*.08)+1200)))
   +sec("Activities")
   +(confirmBox("abandon","Abandon your car?","Abandon")||li({a:"ask",x:"abandon",icon:"trash",title:"Abandon",sub:"Leave it somewhere"}))
   +li({a:"drive",icon:"car",title:"Drive",sub:isStolen(k)?"Take it out for a spin · police could pull you over":"Take it out for a spin",tag:energyTag(5),warn:isStolen(k)})

@@ -519,8 +519,8 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];
  else if(!c.prison&&home.kind!=="parents"&&a>=18)exp.push(["Food",DIETS[c.habits.diet].food]);
  else if(!c.prison&&a>=18&&home.kind==="parents")exp.push(["Chipping in at home",px(1500)]);
  for(const k of allCars()){if(k.loan>0){k.loan=Math.round(k.loan*1.06);const pay=Math.min(k.loan,k.pay||k.loan);exp.push(["Car payment",pay]);k.loan-=pay;if(k.loan<=0){k.loan=0;k.pay=0}}
-  exp.push(["Car costs",Math.round(k.value*.08)+1200]);k.value=Math.round(k.value*.88);
-  k.cond=Math.max(0,(k.cond??70)-(k.stored?ri(0,1):k===c.car?ri(5,12):ri(2,4)));if(k===c.car&&!k.stored&&k.cond<25){exp.push(["Breakdown repairs",Math.round(k.value*.05)+400]);k.cond=50}}
+  exp.push(["Car costs",Math.round(k.value*.08)+1200]);const daily=k===c.car&&!k.stored;k.miles=carMileage(k)+(daily?ri(8000,12000):0);
+  k.cond=Math.max(0,(k.cond??70)-(k.stored?ri(0,1):daily?ri(5,12):ri(2,4)));k.value=carAnnualValue(k,daily);if(daily&&k.cond<25){exp.push(["Breakdown repairs",Math.round(k.value*.05)+400]);k.cond=50}}
  // Keeping a stolen car is a risk every year: more if it's your daily driver.
  if(!c.prison&&!S.pending)for(const k of allCars())if(k.stolen&&ch(k===c.car?.1:.04)){write(stolenCarCaught(k,k===c.car?"The police spotted the stolen % you drive every day and arrested you.":"The police tracked down the stolen % parked in your garage and arrested you."));break}
  noLicenseEvent();

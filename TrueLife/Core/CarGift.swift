@@ -21,7 +21,7 @@ extension Game {
         let f: Double = (1 - 0.07 * Double(age)) * (0.65 + Double(cond) / 200) * (0.92 + rnd() * 0.16)
         let price = max(1500, nearest(Double(t[1].int) * f, step))
         let name = t[0].string
-        let car = Car(id: "x", name: name, mood: t[2].int, value: price, cond: cond, tier: tier, bought: c.age, body: t[3].string, yrs0: age, loan: 0, pay: 0)
+        let car = Car(id: "x", name: name, mood: t[2].int, value: price, cond: cond, tier: tier, bought: c.age, body: t[3].string, yrs0: age, loan: 0, pay: 0, miles: initialCarMiles(age, tier, t[2].int, t[3].string))
         let who = par.count > 1 ? "Your parents" : "Your " + (par[0].rel == "mother" ? "mother" : "father")
         var pd = Pending(kind: "cargift", id: "cargift", title: "A Surprise!", cat: "Family",
                          text: "\(who) were so proud of you for passing your driving test that they bought you \(Fmt.aOrAn(name)) \(name), worth about \(Fmt.money(price))!",
