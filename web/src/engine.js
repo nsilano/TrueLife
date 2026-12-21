@@ -83,9 +83,9 @@ const dropCar=()=>{const c=C(),i=(c.cars||[]).findIndex(k=>!k.stored);c.car=i>=0
 const allCars=()=>{const c=C();return[...(c.car?[c.car]:[]),...(c.cars||[])]};
 const propsEquity=()=>(C().props||[]).reduce((s,p)=>s+Math.round(p.value-p.mortgage),0);
 const garageValue=()=>(C().garage||[]).reduce((s,g)=>s+g.value,0);
-const upkeepOf=p=>Math.round(p.value*(.003+(100-clamp(p.cond??60))*.00005));
+const upkeepOf=p=>Math.round(p.value*(.0008+(100-clamp(p.cond??60))*.000012));
 const propertyTax=p=>Math.round(p.value*CI().ptax);
-const rentOf=p=>p.tn?p.tn.rent*12:(p.rented===false?0:Math.round(p.value*.055*Math.sqrt(Math.max(25,p.cond??60)/100)));
+const rentOf=p=>p.tn?p.tn.rent*12:(p.rented===false?0:Math.round(p.value*.10*Math.sqrt(Math.max(25,p.cond??60)/100)));
 const netWorth=()=>{const c=C();return Math.round(c.money+c.invest+homeEquity()+propsEquity()+garageValue()+allCars().reduce((s,k)=>s+(k.stolen?fenceValue(k):k.value-(k.loan||0)),0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0))};
 const highestDegree=()=>C().ed.degrees.reduce((b,d)=>!b||d.level>=b.level?d:b,null);
 const degLabel=d=>["associate","bachelor","master"].includes(d.id)?`${d.name} in ${d.field}`:d.name;
@@ -491,7 +491,7 @@ function finSummary(){const c=C(),sp=ppl("spouse")[0],f=c.finance;
  const credit=c.age>=18?creditScore()+" ("+creditWord(creditScore())+")":null;
  return{owned,debts,credit,spouse:sp||null,cash:c.money,invest:c.invest,mine,hers,combined:mine+hers,tax:mine>0?Math.round(taxOn(regular)/mine*1000)/10:0,
   outflow:f?Math.round(f.spent/12):Math.round(((homeInfo().kind==="rent"?homeInfo().rent:homeInfo().kind==="own"?(c.home.pay||0):0)+taxOn(regular))/12),assets:nw+liab,liab,net:nw}}
-function yMoney(){const c=C(),a=c.age,inc=[],exp=[];staffRenew(exp);staffSocial();
+function yMoney(){const c=C(),a=c.age,inc=[],exp=[];employeeActions=[];staffRenew(exp);staffSocial();
  if(c.job)inc.push([jobTitle(c.job),c.job.vol?Math.round(c.job.salary*(.35+rnd()*1.5)):c.job.salary]);
  const acting=actingPaid();if(acting)inc.push(["Acting income (after commission)",acting]);
  if(c.retired&&c.pension)inc.push(["Pension",c.pension]);
@@ -502,7 +502,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];staffRenew(exp);staffSocial(
  for(const k of ["art","music","writing"])if(a>=14&&c.skills[k]>=70){const v=ri(0,tr(c.skills[k]*60));if(v>0)inc.push([HOBBIES[k].name+" on the side",v])}
  if(a>=6&&a<18&&parents().length&&!c.prison){const best=Math.max(...parents().map(p=>p.close));
   const al=Math.round(a*(c.wealth==="rich"?ri(40,160):c.wealth==="middle"?ri(8,35):ri(0,8)));if(best>=45&&al>0)inc.push(["Allowance from your parents",al])}
- let pRev=0;const rentalStart=exp.length;pmStart();for(const p of c.props){const cash=c.money,deposit=p.tn?.depHeld||0,rent=tickRental(p);if(rent){inc.push(["Rent: "+p.name,rent]);pRev+=rent}pmManage(p);
+ let pRev=0;const rentalStart=exp.length;pmStart();for(const p of c.props){const cash=c.money,deposit=p.tn?.depHeld||0;let rent=tickRental(p);pmManage(p);if(!rent&&p.tn)rent=p.tn.rent*10;if(rent){inc.push(["Rent: "+p.name,rent]);pRev+=rent}
   // Deposits are refundable cash, not revenue. Move manager-paid repairs/care into the annual ledger exactly once.
   const costs=cash-c.money+(p.tn?.depHeld||0)-deposit;if(costs>0){c.money+=costs;exp.push(["Rental repairs & care: "+p.name,costs])}}pmPay(pRev,exp);const rentalBills=exp.slice(rentalStart),home=homeInfo();
  if(c.home.roomer&&home.kind==="own")inc.push(["Rent: spare room",roomRent(c.home)])
@@ -558,6 +558,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];staffRenew(exp);staffSocial(
   if(src.length&&(a>=18||spent)){L.push("Money in:",...src.map(line))}
   if(top.length&&spent)L.push("Biggest costs:",...top.map(line));
   write(!gross?`Living costs came to ${money(spent)} this year.`:(a<18&&!c.job&&!spent)?`Your parents gave you ${money(gross)} in allowance this year.`:`You brought in ${money(gross)} and spent ${money(spent)}.`,L.join("\n"))}
+ const actions=employeeActions;employeeActions=null;if(actions.length)write("Employee Actions",actions.map(t=>"• "+t).join("\n"));
  if(ret)write(ret>0?`Your investments grew by ${money(ret)}.`:`Your investments lost ${money(-ret)} in a rough market.`)
  bankrupt()}
 function bankrupt(){const c=C();if(c.age<18||c.money>=0)return;

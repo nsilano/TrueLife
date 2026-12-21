@@ -1493,9 +1493,9 @@ const dropCar=()=>{const c=C(),i=(c.cars||[]).findIndex(k=>!k.stored);c.car=i>=0
 const allCars=()=>{const c=C();return[...(c.car?[c.car]:[]),...(c.cars||[])]};
 const propsEquity=()=>(C().props||[]).reduce((s,p)=>s+Math.round(p.value-p.mortgage),0);
 const garageValue=()=>(C().garage||[]).reduce((s,g)=>s+g.value,0);
-const upkeepOf=p=>Math.round(p.value*(.003+(100-clamp(p.cond??60))*.00005));
+const upkeepOf=p=>Math.round(p.value*(.0008+(100-clamp(p.cond??60))*.000012));
 const propertyTax=p=>Math.round(p.value*CI().ptax);
-const rentOf=p=>p.tn?p.tn.rent*12:(p.rented===false?0:Math.round(p.value*.055*Math.sqrt(Math.max(25,p.cond??60)/100)));
+const rentOf=p=>p.tn?p.tn.rent*12:(p.rented===false?0:Math.round(p.value*.10*Math.sqrt(Math.max(25,p.cond??60)/100)));
 const netWorth=()=>{const c=C();return Math.round(c.money+c.invest+homeEquity()+propsEquity()+garageValue()+allCars().reduce((s,k)=>s+(k.stolen?fenceValue(k):k.value-(k.loan||0)),0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0))};
 const highestDegree=()=>C().ed.degrees.reduce((b,d)=>!b||d.level>=b.level?d:b,null);
 const degLabel=d=>["associate","bachelor","master"].includes(d.id)?`${d.name} in ${d.field}`:d.name;
@@ -1901,7 +1901,7 @@ function finSummary(){const c=C(),sp=ppl("spouse")[0],f=c.finance;
  const credit=c.age>=18?creditScore()+" ("+creditWord(creditScore())+")":null;
  return{owned,debts,credit,spouse:sp||null,cash:c.money,invest:c.invest,mine,hers,combined:mine+hers,tax:mine>0?Math.round(taxOn(regular)/mine*1000)/10:0,
   outflow:f?Math.round(f.spent/12):Math.round(((homeInfo().kind==="rent"?homeInfo().rent:homeInfo().kind==="own"?(c.home.pay||0):0)+taxOn(regular))/12),assets:nw+liab,liab,net:nw}}
-function yMoney(){const c=C(),a=c.age,inc=[],exp=[];staffRenew(exp);staffSocial();
+function yMoney(){const c=C(),a=c.age,inc=[],exp=[];employeeActions=[];staffRenew(exp);staffSocial();
  if(c.job)inc.push([jobTitle(c.job),c.job.vol?Math.round(c.job.salary*(.35+rnd()*1.5)):c.job.salary]);
  const acting=actingPaid();if(acting)inc.push(["Acting income (after commission)",acting]);
  if(c.retired&&c.pension)inc.push(["Pension",c.pension]);
@@ -1912,7 +1912,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];staffRenew(exp);staffSocial(
  for(const k of ["art","music","writing"])if(a>=14&&c.skills[k]>=70){const v=ri(0,tr(c.skills[k]*60));if(v>0)inc.push([HOBBIES[k].name+" on the side",v])}
  if(a>=6&&a<18&&parents().length&&!c.prison){const best=Math.max(...parents().map(p=>p.close));
   const al=Math.round(a*(c.wealth==="rich"?ri(40,160):c.wealth==="middle"?ri(8,35):ri(0,8)));if(best>=45&&al>0)inc.push(["Allowance from your parents",al])}
- let pRev=0;const rentalStart=exp.length;pmStart();for(const p of c.props){const cash=c.money,deposit=p.tn?.depHeld||0,rent=tickRental(p);if(rent){inc.push(["Rent: "+p.name,rent]);pRev+=rent}pmManage(p);
+ let pRev=0;const rentalStart=exp.length;pmStart();for(const p of c.props){const cash=c.money,deposit=p.tn?.depHeld||0;let rent=tickRental(p);pmManage(p);if(!rent&&p.tn)rent=p.tn.rent*10;if(rent){inc.push(["Rent: "+p.name,rent]);pRev+=rent}
   // Deposits are refundable cash, not revenue. Move manager-paid repairs/care into the annual ledger exactly once.
   const costs=cash-c.money+(p.tn?.depHeld||0)-deposit;if(costs>0){c.money+=costs;exp.push(["Rental repairs & care: "+p.name,costs])}}pmPay(pRev,exp);const rentalBills=exp.slice(rentalStart),home=homeInfo();
  if(c.home.roomer&&home.kind==="own")inc.push(["Rent: spare room",roomRent(c.home)])
@@ -1968,6 +1968,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];staffRenew(exp);staffSocial(
   if(src.length&&(a>=18||spent)){L.push("Money in:",...src.map(line))}
   if(top.length&&spent)L.push("Biggest costs:",...top.map(line));
   write(!gross?`Living costs came to ${money(spent)} this year.`:(a<18&&!c.job&&!spent)?`Your parents gave you ${money(gross)} in allowance this year.`:`You brought in ${money(gross)} and spent ${money(spent)}.`,L.join("\n"))}
+ const actions=employeeActions;employeeActions=null;if(actions.length)write("Employee Actions",actions.map(t=>"• "+t).join("\n"));
  if(ret)write(ret>0?`Your investments grew by ${money(ret)}.`:`Your investments lost ${money(-ret)} in a rough market.`)
  bankrupt()}
 function bankrupt(){const c=C();if(c.age<18||c.money>=0)return;
@@ -4110,7 +4111,7 @@ const propRentable=ref=>ref!=="home";
 const hasTenant=(ref,p)=>ref==="home"?!!p.roomer:(ensureTenant(p),!!p.tn);
 const amenCost=(p,id)=>{const a=AMEN.find(x=>x.id===id);return Math.round(a.base*Math.min(3.5,Math.max(.6,p.value/600000))/500)*500};
 const partyCost=p=>Math.max(300,Math.round(p.value*.0004/50)*50);
-const roomRent=p=>Math.round(rentOf({value:p.value,cond:p.cond??70})*.3);
+const roomRent=p=>Math.round(Math.round(p.value*.055*Math.sqrt(Math.max(25,p.cond??70)/100))*.3);
 function propRows(p){return[["Property Value",money(p.value)],["Remaining Capacity",String(propCap(p)-(p.amen||[]).length)]]}
 const LOCKMSG="A tenant lives there and has renters' rights. End the lease first (Rent, then Evict Tenant).";
 const tenantLock=(ref,p)=>ref!=="home"&&!!p&&hasTenant(ref,p);
@@ -4155,7 +4156,7 @@ function inspectProp(ref,days){const c=C(),p=propOf(ref);if(!p)return R("You don
   if(tn){tn.close=clamp(tn.close+2);tn.sat=clamp(tn.sat+[-6,-2,1,2][k])}
   if(x<clean){add("mood",1);if(tn)tn.sat=clamp(tn.sat+3);return R(`You dropped in on ${t}${days?` with ${days===1?"a day's":days===7?"a week's":"a month's"} notice`:" unannounced"}. The place was spotless and the rent is always on time.`)}
   if(x<bad){if(!tn){const d=ri(5,15);if(p.cond!=null)p.cond=Math.max(5,p.cond-d);return R(`You dropped in on ${t} and found a hole in the wall the size of a basketball. The condition dropped.`)}
-   const dmg=Math.max(px(300),Math.round(p.value*ri(2,8)/1000)),dep=tn.depHeld||0,first=tn.first,mo={ref:String(c.props.indexOf(p)),dmg,dep,first,days,addr:p.addr},
+   const dmg=Math.max(px(300),Math.round(p.value*ri(5,20)/10000)),dep=tn.depHeld||0,first=tn.first,mo={ref:String(c.props.indexOf(p)),dmg,dep,first,days,addr:p.addr},
    o=(text,sub)=>({text,sub,ok:true}),paySh=Math.round((tn.sat>=50?.7:.5)*100);
    const L=[o(`Charge ${first} for the repair`,`${paySh}% they pay. If they refuse you cover ${money(dmg)}. They won't like it.`)];
    if(dep>0)L.push(o("Take it from the deposit",dep>=dmg?`You use ${money(dmg)} of the ${money(dep)} deposit.`:`You use the ${money(dep)} deposit and pay ${money(dmg-dep)} more.`));
@@ -4251,17 +4252,17 @@ const LS_PET=[["none","No pets",-.03,0],["cats","Cats only",0,.02],["small","Sma
 const LS_DEP=[["0","No deposit",.04],["1","One month's rent",0],["2","Two months' rent",-.02],["3","Three months' rent",-.04]];
 const lsGet=(L,k)=>L.find(x=>x[0]===k)||L[0];
 const rentStep=v=>v<1500?10:v<6000?50:v<30000?250:1000;
-function marketRent(p){const raw=p.value*.065/12*Math.sqrt(Math.max(25,p.cond??60)/100),s=rentStep(raw);return Math.max(s,Math.round(raw/s)*s)}
+function marketRent(p){const raw=p.value*.10/12*Math.sqrt(Math.max(25,p.cond??60)/100),s=rentStep(raw);return Math.max(s,Math.round(raw/s)*s)}
 function rentRange(p){const m=marketRent(p),s=rentStep(m);return{m,s,lo:Math.max(s,Math.round(m*.5/s)*s),hi:Math.max(s*2,Math.round(m*1.6/s)*s)}}
 const propMonthly=(p,rental=true)=>Math.round((upkeepOf(p)+(rental?propertyTax(p):0)+(p.mortgage>0?Math.min(p.pay||0,Math.round(p.mortgage*1.06)):0))/12);
 const listAppeal=L=>lsGet(LS_FEAT,L.feat)[2]+lsGet(LS_LOC,L.loc)[2]+lsGet(LS_PET,L.pet)[2]+lsGet(LS_DEP,L.dep)[2];
 function mkTenant(p,L){const t=mkPerson("tenant",null,ri(21,68),null,ri(20,45));t.occ="Tenant";
- Object.assign(t,{rent:L.rent,feat:L.feat,loc:L.loc,pet:L.pet,dep:L.dep,ap:listAppeal(L),since:C().age,term:ri(1,3),yrs:0,late:false,depHeld:0});t.sat=Math.round(Math.max(30,Math.min(90,tenTarget(p,t))));return t}
+ Object.assign(t,{rent:L.rent,feat:L.feat,loc:L.loc,pet:L.pet,dep:L.dep,ap:listAppeal(L),since:C().age,term:ri(1,3),yrs:0,late:false,depHeld:0,rentBalance:true});t.sat=Math.round(Math.max(30,Math.min(90,tenTarget(p,t))));return t}
 function tenTarget(p,t){const m=marketRent(p);return Math.max(5,Math.min(98,62+t.ap*60-(t.rent/m-1)*70+((p.cond??60)-60)/2.5+(p.maint!=null&&C().age-p.maint<=1?8:0)+(t.close-30)/6))}
 function ensureTenant(p){if(p.tn||p.rented===false||!p.addr||!p.value)return;const L={rent:marketRent(p),feat:"none",loc:p.loc||"quiet",pet:"cats",dep:"1"};p.tn=mkTenant(p,L);p.rented=true}
 const tenantOf=p=>{ensureTenant(p);return p.tn||null};
 // ----- Moving out: the tenant leaves the place perfect, a bit broken, or wrecked. You decide what happens to the deposit. -----
-const BREAKS=[["a broken toilet",.003],["a leaking sink",.0015],["burst pipes",.005],["a hole in the wall",.002],["a cracked window",.001],["stained carpet",.002],["a broken oven",.0025],["a smashed door",.002]];
+const BREAKS=[["a broken toilet",.0006],["a leaking sink",.0003],["burst pipes",.001],["a hole in the wall",.0004],["a cracked window",.0002],["stained carpet",.0004],["a broken oven",.0005],["a smashed door",.0004]];
 const joinList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
 function moveOutLevel(p,t,why){const pWreck=Math.max(.02,Math.min(.6,.04+(60-t.sat)/200+(t.crim||0)*.06+(why==="evict"?.25:0)+(t.late?.05:0))),x=rnd();
  return x<pWreck?"wrecked":x<pWreck+(t.sat>=70?.2:.4)?"minor":"clean"}
@@ -4280,7 +4281,7 @@ function moveOutChoices(mo){const{lvl,dmg,dep,first:n}=mo,o=(text,sub)=>({text,s
  return L.map((x,i)=>Object.assign({i},x))}
 function vacate(p,why){const t=p.tn;if(!t)return;const c=C(),i=c.props.indexOf(p),lvl=moveOutLevel(p,t,why),pre=p.cond??60,dep=t.depHeld||0;
  let dmg=0,items=[];
- if(lvl==="wrecked"){dmg=Math.max(px(2000),Math.round(p.value*ri(30,90)/1000));if(p.cond!=null)p.cond=Math.max(5,p.cond-ri(30,50))}
+ if(lvl==="wrecked"){dmg=Math.max(px(2000),Math.round(p.value*ri(5,15)/1000));if(p.cond!=null)p.cond=Math.max(5,p.cond-ri(30,50))}
  else if(lvl==="minor"){const k=ri(2,3),pool=BREAKS.slice().sort(()=>rnd()-.5).slice(0,k);items=pool.map(x=>x[0]);dmg=Math.max(px(300),Math.round(p.value*pool.reduce((s,x)=>s+x[1],0)));if(p.cond!=null)p.cond=Math.max(5,p.cond-ri(4,10))}
  const n=t.first,full=`${t.first} ${t.last}`,verb=why==="evict"?"was evicted from":"moved out of",rent=t.rent;
  delete p.tn;p.rented=false;
@@ -4324,26 +4325,29 @@ function pmAsk(kind,i){const c=C();
   return R("",true,null,{ask:{cat:"Property",icon:"id",title:cr?"Minimum Credit Score":"Rent Markup",desc:cr?"Your manager will only accept tenants with at least this credit score. A higher bar means better tenants, but more empty months.":"How far above the market rent your manager lists your properties. Higher rents mean fewer applicants. Current tenants are raised toward it a little each year, and they won't like it.",rows:[["Now",cr?pmCr(T.minCr):pmMk(T.markup)]],buttons:(cr?PM_CR:PM_MK).map(v=>[cr?pmCr(v):pmMk(v),(cr?"pmcrset|":"pmmkset|")+v]),a:"propact"}})}
  const ask=o=>R("",true,null,{ask:{cat:"Property",icon:o.icon,title:o.title,desc:o.desc,rows:o.rows,buttons:[[o.btn,kind+"|"+i]],a:"propact"}});
  if(kind==="pmhire"){const m=pmCands()[+i];if(!m)return R("Pick a manager.",false);if(!c.props.length)return R("You need an investment property first.",false);
-  return ask({icon:"id",title:"Hire "+m.name,desc:m.tag+" property manager. "+m.does,rows:[["Cut of the rent",m.pct+"%"],["Yearly fee per property",money(pmRetainer(m))],["Properties managed",String(c.props.length)],["Minimum credit score",pmCr(pmTerms().minCr)],["Rent markup",pmMk(pmTerms().markup)]],btn:"Hire "+m.name})}
+  return ask({icon:"id",title:"Hire "+m.name,desc:m.tag+" property manager. "+m.does,rows:[["Cut of the rent",m.pct+"%"],["Yearly fee per property","Up to "+money(pmRetainer(m))+" (0.1% value cap)"],["Properties managed",String(c.props.length)],["Minimum credit score",pmCr(pmTerms().minCr)],["Rent markup",pmMk(pmTerms().markup)]],btn:"Hire "+m.name})}
  return ask({icon:"x",title:"Let "+c.pm.name+" go?",desc:"You will have to run your rentals yourself again.",rows:[],btn:"Let them go"})}
 function pmFire(){const c=C();if(!c.pm)return R("You have no manager.",false);const n=c.pm.name;return act(0,()=>{c.pm=null;return R(`You let ${n} go. The rentals are yours to run again.`)})}
+// Group automatic work in the annual timeline, but preserve manager actions outside age-up.
+let employeeActions=null;
+function employeeLog(t){if(employeeActions)employeeActions.push(t);else write("Employee Actions","• "+t)}
 function pmManage(p){const c=C(),m=c.pm;if(!m||!p.addr)return;const rep=m.rep||(m.rep={found:0,insp:0,repairs:0,out:0,fee:0,saved:0});
  const T=pmTerms();if(!p.tn&&p.rented===false){const L={rent:pmRent(p),feat:"none",loc:p.loc||"quiet",pet:"cats",dep:"1"},minImp=[30,45,60][m.lvl-1];
-  if(ch((.5+m.skill/200)*Math.min(1,listingChance(p,L)/.97)))for(let k=0;k<3;k++){const t=mkCandidate(p,L);if(t.imp>=minImp&&t.cr>=T.minCr&&t.crim<=(m.lvl>=2?0:1)){moveIn(p,L,t);rep.found++;write(`${m.name} found a tenant for ${p.addr}: ${t.first} ${t.last} at ${money(L.rent)} a month.`);break}}}
+  if(ch(Math.min(.98,.7+m.skill/300)*Math.min(1,listingChance(p,L)/.97)))for(let k=0;k<8;k++){const t=mkCandidate(p,L);if(t.imp>=minImp&&t.cr>=T.minCr&&t.crim<=(m.lvl>=2?0:1)){moveIn(p,L,t);rep.found++;employeeLog(`${m.name} found a tenant for ${p.addr}: ${t.first} ${t.last} at ${money(L.rent)} a month.`);break}}if(!p.tn)employeeLog(`${m.name} could not find a suitable tenant for ${p.addr}.`)}
  const t=p.tn;if(!t)return;
- if(m.lvl>=2){const pen=m.lvl>=3?80:65;if(p.cond!=null&&p.cond<pen&&t.sat<75){const mc=maintCost(p);c.money-=mc;p.cond=Math.min(100,p.cond+ri(6,12));t.sat=clamp(t.sat+3);m.rep.care=(m.rep.care||0)+1}
-  else if(t.sat<65){c.money-=px(200);t.sat=clamp(t.sat+ri(2,4));m.rep.care=(m.rep.care||0)+1}}
- if(T.auto){if(p.pmAdj==null)p.pmAdj=c.age;else if(c.age-p.pmAdj>=2){const target=pmRent(p),d=pmRaise(p,t,m,target);if(d.hold!==undefined)m.rep.held=(m.rep.held||0)+1;else if(d.rent>t.rent){p.pmAdj=c.age;t.rent=d.rent;t.sat=clamp(t.sat-d.hit);m.rep.raised=(m.rep.raised||0)+1;write(`${m.name} raised the rent at ${p.addr} to ${money(d.rent)} a month.`+(d.rent<target?" They kept it gradual so "+t.first+" would stay happy.":""))}else p.pmAdj=c.age}}
+ if(m.lvl>=2){const pen=m.lvl>=3?80:65;if(p.cond!=null&&p.cond<pen&&t.sat<75){const mc=maintCost(p);c.money-=mc;p.cond=Math.min(100,p.cond+ri(6,12));t.sat=clamp(t.sat+3);m.rep.care=(m.rep.care||0)+1;employeeLog(`${m.name} arranged maintenance at ${p.addr} for ${money(mc)}.`)}
+  else if(t.sat<65){c.money-=px(200);t.sat=clamp(t.sat+ri(2,4));m.rep.care=(m.rep.care||0)+1;employeeLog(`${m.name} addressed tenant concerns at ${p.addr} for ${money(px(200))}.`)}}
+ if(T.auto){if(p.pmAdj==null)p.pmAdj=c.age;else if(c.age-p.pmAdj>=2){const target=pmRent(p),d=pmRaise(p,t,m,target);if(d.hold!==undefined){m.rep.held=(m.rep.held||0)+1;employeeLog(`${m.name} held off raising rent at ${p.addr} to protect tenant retention.`)}else if(d.rent>t.rent){p.pmAdj=c.age;t.rent=d.rent;t.sat=clamp(t.sat-d.hit);m.rep.raised=(m.rep.raised||0)+1;employeeLog(`${m.name} raised the rent at ${p.addr} to ${money(d.rent)} a month.`+(d.rent<target?" They kept it gradual so "+t.first+" would stay happy.":""))}else p.pmAdj=c.age}}
  if(m.lvl>=3)t.sat=clamp(t.sat+ri(0,2));
  if(m.lvl>=2&&p.insp!==c.age){p.insp=c.age;rep.insp++;t.sat=clamp(t.sat+1);
-  if(ch(.15)){const dmg=Math.max(px(300),Math.round(p.value*ri(2,8)/1000)),pays=ch(t.sat>=50?.7:.5);if(!pays)c.money-=dmg;t.sat=clamp(t.sat-4);if(p.cond!=null)p.cond=Math.min(100,p.cond+ri(8,14));rep.repairs++;
-   write(`${m.name} found damage at ${p.addr} and had it fixed. ${t.first} ${pays?"paid for it":"refused to pay, so you covered "+money(dmg)}.`)}}}
+  if(ch(.15)){const dmg=Math.max(px(300),Math.round(p.value*ri(5,20)/10000)),pays=ch(t.sat>=50?.7:.5);if(!pays)c.money-=dmg;t.sat=clamp(t.sat-4);if(p.cond!=null)p.cond=Math.min(100,p.cond+ri(8,14));rep.repairs++;
+   employeeLog(`${m.name} found damage at ${p.addr} and had it fixed. ${t.first} ${pays?"paid for it":"refused to pay, so you covered "+money(dmg)}.`)}else employeeLog(`${m.name} inspected ${p.addr} and found no damage.`)}}
 const PM_CR=[300,550,600,650,700,750],PM_MK=[-10,0,5,10,15,20,30];
 const pmTerms=()=>{const c=C();return c.pmset||(c.pmset={minCr:600,markup:0,auto:false})};
 const pmRent=p=>{const mk=pmTerms().markup,raw=marketRent(p)*(1+mk/100),s=rentStep(raw);return Math.max(s,Math.round(raw/s)*s)};
 const pmMk=v=>(v>0?"+":"")+v+"%",pmCr=v=>v<=300?"Any":String(v);
 const pmRetainer=m=>px(1000*m.lvl);
-function pmFee(rev,m=C().pm){return Math.round(rev*m.pct/100)+C().props.length*pmRetainer(m)}
+function pmFee(rev,m=C().pm){return Math.round(rev*m.pct/100)+C().props.reduce((s,p)=>s+Math.min(pmRetainer(m),Math.round(p.value*.001)),0)}
 // The manager decides each raise: they hold off if the tenant is unhappy, late, stretched, or about to renew unhappy; otherwise they raise by a step sized to how happy the tenant is, never below 55 satisfaction.
 function pmRaise(p,t,m,target){const gap=target/t.rent-1;if(gap<=.01)return{rent:t.rent,hit:0};
  if(t.sat<55||t.late||(t.inc&&target*12>t.inc*.5)||(t.term<=1&&t.sat<70))return{hold:"no"};
@@ -4358,8 +4362,10 @@ function pmVacate(p,mo){const c=C(),{lvl,dmg,dep,pre,first:n,addr}=mo,m=c.pm;if(
  if(lvl==="clean"){c.money-=dep;t=`${m.name} handled ${n} moving out of ${addr}. The place was fine and the deposit went back.`}
  else if(lvl==="minor"){const used=Math.min(dep,dmg);c.money-=dep-used+dmg;fixc();t=`${m.name} handled ${n} moving out of ${addr}, and charged ${money(used)} of the deposit for repairs. The repairs cost ${money(dmg)}.`}
  else{c.money-=Math.max(dmg,dep);fixc();t=`${m.name} handled ${n} moving out of ${addr}. The place was wrecked: the deposit went toward the ${money(dmg)} repairs.`}
- write(t)}
+ employeeLog(t)}
 function tickRental(p){const c=C();const t=tenantOf(p);if(!t)return rentOf(p);
+ // One-time saved-game rental economy correction; deposits already held remain unchanged.
+ if(!t.rentBalance){t.rent=Math.round(t.rent*10/6.5);if(t.inc)t.inc=Math.round(t.inc*10/6.5);t.rentBalance=true}
  t.age++;t.yrs++;t.late=false;t.close=clamp(t.close+ri(-4,3));t.sat=clamp(t.sat+Math.round((tenTarget(p,t)-t.sat)/2)+ri(-5,5));
  const pet=lsGet(LS_PET,t.pet);
  if(t.crim&&ch(.08*t.crim)){const d=ri(4,12);if(p.cond!=null)p.cond=Math.max(5,p.cond-d);write(`${t.first} ${t.last} was caught causing trouble at ${p.addr}. The place took a beating.`)}
@@ -4400,7 +4406,7 @@ function rentChoose(k){const D=S.rent;if(!D)return R("Nobody is waiting to be in
 function leaseInfo(ref){const p=propOf(ref),t=p&&tenantOf(p);if(!t)return R("Nobody is renting this place.",false);
  const body=`Tenant: ${t.first} ${t.last}\nRent: ${money(t.rent)} a month (${money(t.rent*12)} a year)\nMarket rent: ${money(marketRent(p))} a month\nDeposit held: ${t.depHeld?money(t.depHeld):"none"}\nPets: ${lsGet(LS_PET,t.pet)[1]}\nLease started: age ${t.since}\nYears left on lease: ${Math.max(1,t.term)}\nSatisfaction: ${t.sat}%`;
  return R("",true,{kicker:"Property",title:"Lease Agreement",tone:"",body,bars:[],money:0})}
-const maintCost=p=>Math.round(p.value*.004)+200;
+const maintCost=p=>Math.round(p.value*.001)+200;
 function maintain(ref){const c=C(),p=propOf(ref);if(!p||p.cond==null)return R("Nothing to maintain.",false);if(p.maint===c.age)return R("You already had maintenance done this year.",false);
  const cost=maintCost(p);if(c.money<cost)return R(`Maintenance would cost ${money(cost)}.`,false);
  return act(0,()=>{c.money-=cost;p.maint=c.age;p.cond=Math.min(100,p.cond+ri(6,12));const t=ref==="home"?null:p.tn;if(t)t.sat=clamp(t.sat+ri(4,9));
@@ -5217,10 +5223,10 @@ function staffHire(k,cert){const c=C(),D=EMPLOYEES[k];if(!D)return R("Pick an em
 function staffFire(k){const m=employee(k);if(!m)return R("You don't employ anyone in this role.",false);return act(0,()=>{delete C().staff[k];return R(`You let ${m.name} go.`)})}
 function staffAsk(k,fire,cert){const D=EMPLOYEES[k],m=employee(k);if(!D||fire&&!m||cert&&(k!=="pilot"||!pilotModels().includes(cert)))return R("Pick an employee.",false);
  return R("",true,null,{ask:{cat:"Employees",icon:D.icon,art:D.art,title:fire?"Let "+m.name+" go?":"Hire "+D.title,desc:fire?"Their services will stop immediately. Salary already paid is not refunded.":cert?"Recruit a crew already certified on the "+cert+".":D.desc,rows:fire?[]:cert?pilotHireRows(cert):[["Yearly salary",money(staffSalary(k))],...(D.fee?[["Per trip",money(staffFee(k))]]:[])],buttons:[[fire?"Let them go":"Hire",k+"|"+(fire?"fire":cert?"hire|"+cert:"hire")]],a:"staffact"}})}
-function staffRenew(exp){const c=C();let cash=c.money;for(const k of Object.keys(EMPLOYEES)){const m=employee(k);if(!m||m.paidAge===c.age)continue;const salary=staffSalary(k);if(cash<salary){write(`${m.name} left because you couldn't pay their salary.`);delete c.staff[k];continue}cash-=salary;exp.push([EMPLOYEES[k].title+" salary",salary]);m.paidAge=c.age;if(k==="pilot")m.paidSalary=pilotRawSalary();m.trips=0;m.posts=0;m.invested=0;m.services=0;}}
-function staffSocial(){const c=C(),m=employee("social");if(!m||c.prison||m.socialAge===c.age)return;m.socialAge=c.age;const s=soc();let n=0;for(const pid of PLAT_ORDER){const a=s.acc[pid];if(!a)continue;const count=Math.min(3,Math.max(0,postsLeft(pid)));a.yp=(a.yp||0)+count;a.posts=(a.posts||0)+count;n+=count}s.posts=(s.posts||0)+n;m.posts=n;if(n)write(`${m.name} scheduled ${n} posts across your social media accounts.`)}
-function staffInvest(){const c=C(),m=employee("finance");if(!m||m.investAge===c.age)return;m.investAge=c.age;const n=Math.max(0,Math.floor((c.money-px(50000))*.1));if(n){c.money-=n;c.invest+=n;m.invested=n;write(`${m.name} invested ${money(n)} from your surplus cash.`)}}
-function staffService(k,exp){const m=employee("mechanic"),c=C();if(!m||k.stolen||k.cond>=85)return;const cost=carMaintCost(k);if(c.money-exp.reduce((s,r)=>s+r[1],0)<cost)return;exp.push(["Fleet mechanic service",cost]);k.cond=Math.min(100,k.cond+ri(12,22));m.services=(m.services||0)+1}
+function staffRenew(exp){const c=C();let cash=c.money;for(const k of Object.keys(EMPLOYEES)){const m=employee(k);if(!m||m.paidAge===c.age)continue;const salary=staffSalary(k);if(cash<salary){employeeLog(`${m.name} left because you couldn't pay their salary.`);delete c.staff[k];continue}cash-=salary;exp.push([EMPLOYEES[k].title+" salary",salary]);m.paidAge=c.age;if(k==="pilot")m.paidSalary=pilotRawSalary();m.trips=0;m.posts=0;m.invested=0;m.services=0;}}
+function staffSocial(){const c=C(),m=employee("social");if(!m||c.prison||m.socialAge===c.age)return;m.socialAge=c.age;const s=soc();let n=0;for(const pid of PLAT_ORDER){const a=s.acc[pid];if(!a)continue;const count=Math.min(3,Math.max(0,postsLeft(pid)));a.yp=(a.yp||0)+count;a.posts=(a.posts||0)+count;n+=count}s.posts=(s.posts||0)+n;m.posts=n;if(n)employeeLog(`${m.name} scheduled ${n} posts across your social media accounts.`)}
+function staffInvest(){const c=C(),m=employee("finance");if(!m||m.investAge===c.age)return;m.investAge=c.age;const n=Math.max(0,Math.floor((c.money-px(50000))*.1));if(n){c.money-=n;c.invest+=n;m.invested=n;employeeLog(`${m.name} invested ${money(n)} from your surplus cash.`)}}
+function staffService(k,exp){const m=employee("mechanic"),c=C();if(!m||k.stolen||k.cond>=85)return;const cost=carMaintCost(k);if(c.money-exp.reduce((s,r)=>s+r[1],0)<cost)return;exp.push(["Fleet mechanic service",cost]);k.cond=Math.min(100,k.cond+ri(12,22));m.services=(m.services||0)+1;employeeLog(`${m.name} serviced your ${k.name} for ${money(cost)}.`)}
 function garageTripAsk(i){const g=C().garage[+i];if(!g)return R("Pick a vehicle.",false);const k=staffRole(g),m=employee(k),licensed=!!C().lic[k==="pilot"?"pilot":"boat"],fuel=Math.max(50,Math.round(g.value*.002)),buttons=[];
  if(k==="pilot"&&m&&!pilotCertified(g.name)&&!licensed)return pilotTrainAsk(g.name);if(licensed)buttons.push(["Operate it yourself",i+"|self"]);if(staffQualified(g))buttons.push(["Go with "+m.name,i+"|staff"]);if(!buttons.length)return R("You need the appropriate license or a hired "+EMPLOYEES[k].title.toLowerCase()+".",false);
  return R("",true,null,{ask:{cat:"Vehicle",icon:EMPLOYEES[k].icon,title:k==="pilot"?"Private flight":"Boat outing",desc:"Take your "+g.name+" out for the day."+(m&&k==="pilot"&&!pilotCertified(g.name)?" Your pilot needs certification before they can fly it.":""),rows:[["Fuel",money(fuel)],...(staffQualified(g)?[["Crew fee",money(staffFee(k,g))],["Total with crew",money(fuel+staffFee(k,g))]]:[])],buttons,a:"staffride"}})}
@@ -6396,9 +6402,9 @@ function listingScreen(arg){const[sid,lid]=split(arg),X=STORES[sid],L=X&&findL(s
 // ----- Properties -----
 function pmTermRows(){const T=pmTerms();return sec("Terms")+li({a:"pmask",x:"pmcr|0",nav:true,icon:"id",title:"Minimum Credit Score",sub:pmCr(T.minCr)+" · tenants below this are turned away"})+li({a:"pmask",x:"pmmk|0",nav:true,icon:"coin",title:"Rent Markup",sub:pmMk(T.markup)+" vs market rent · higher rent, fewer applicants"})+li({a:"pmauto",x:"0",icon:"doc",title:"Auto-Adjust Rent",checked:T.auto,sub:"Every two years, your manager can raise rent toward market if the tenant is happy and can afford it."})}
 function propmgrScreen(){const c=C(),m=c.pm;
- if(!m)return{title:"Property Manager",html:card(null,`<div class="muted">A manager finds tenants, handles move-outs and (from Professional up) inspects and bills tenants for damage. They take a cut of the rent plus a yearly fee for every property you own, so the more you own, the more it costs. You own ${c.props.length}.</div>`)+pmCands().map((x,i)=>li({a:"pmask",x:"pmhire|"+i,icon:"id",title:x.name,t2:`(${x.tag})`,sub:`${x.pct}% of rent + ${money(pmRetainer(x))} per property · ${x.does}`})).join("")+pmTermRows()};
+ if(!m)return{title:"Property Manager",html:card(null,`<div class="muted">A manager finds tenants, handles move-outs and (from Professional up) inspects and bills tenants for damage. They take a cut of the rent plus a yearly fee per property capped at 0.1% of its value. You own ${c.props.length}.</div>`)+pmCands().map((x,i)=>li({a:"pmask",x:"pmhire|"+i,icon:"id",title:x.name,t2:`(${x.tag})`,sub:`${x.pct}% of rent + up to ${money(pmRetainer(x))} per property · ${x.does}`})).join("")+pmTermRows()};
  const r=m.rep||{},rev=c.props.reduce((s,p)=>s+rentOf(p),0);
- return{title:"Property Manager",html:card(null,il("Manager",m.name)+il("Level",m.tag)+il("Cut of the rent",m.pct+"%")+il("Fee per property",money(pmRetainer(m))+"/yr")+il("Properties",String(c.props.length))+il("Estimated yearly cost",money(pmFee(rev,m)),"var(--coral)"))
+ return{title:"Property Manager",html:card(null,il("Manager",m.name)+il("Level",m.tag)+il("Cut of the rent",m.pct+"%")+il("Fee per property","Up to "+money(pmRetainer(m))+"/yr (0.1% value cap)")+il("Properties",String(c.props.length))+il("Estimated yearly cost",money(pmFee(rev,m)),"var(--coral)"))
   +card("Last year",il("Tenants found",String(r.found||0))+il("Move-outs handled",String(r.out||0))+il("Inspections",String(r.insp||0))+il("Repairs",String(r.repairs||0))+il("Rents raised",String(r.raised||0))+il("Raises held back",String(r.held||0))+il("Tenant care visits",String(r.care||0))+il("Fees paid",money(r.fee||0)))
   +pmTermRows()+li({a:"pmask",x:"pmfire|0",icon:"x",title:"Let "+m.name+" Go",sub:"Run the rentals yourself again"})}}
 function propertiesScreen(){const c=C(),hi=homeInfo(),own=hi.kind==="own";

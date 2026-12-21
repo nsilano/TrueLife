@@ -20,7 +20,7 @@ extension Game {
     public func ensureTenantPublic(_ i: Int) { ensureTenant(i) }
     func rentStep(_ v: Double) -> Int { v < 1500 ? 10 : v < 6000 ? 50 : v < 30000 ? 250 : 1000 }
     public func marketRent(_ p: Home) -> Int {
-        let raw = Double(p.value) * 0.065 / 12 * (Double(max(25, p.cond ?? 60)) / 100).squareRoot(), s = rentStep(raw)
+        let raw = Double(p.value) * 0.10 / 12 * (Double(max(25, p.cond ?? 60)) / 100).squareRoot(), s = rentStep(raw)
         return max(s, jsRound(raw / Double(s)) * s)
     }
     public func rentRange(_ p: Home) -> (m: Int, s: Int, lo: Int, hi: Int) {
@@ -32,7 +32,7 @@ extension Game {
         let pay: Int = p.mortgage > 0 ? min(p.pay, jsRound(Double(p.mortgage) * 1.06)) : 0
         return jsRound(Double(up + pay + propertyTax(p)) / 12.0)
     }
-    func maintCost(_ p: Home) -> Int { jsRound(Double(p.value) * 0.004) + 200 }
+    func maintCost(_ p: Home) -> Int { jsRound(Double(p.value) * 0.001) + 200 }
     public func listAppeal(_ L: ListingForm) -> Double {
         let f: Double = Game.lsFeat.first { $0.0 == L.feat }?.2 ?? 0
         let l: Double = Game.lsLoc.first { $0.0 == L.loc }?.2 ?? 0
@@ -59,6 +59,7 @@ extension Game {
     func mkTenant(_ p: Home, _ L: ListingForm) -> Tenant {
         var pr = mkPerson("tenant", nil, ri(21, 68), nil, ri(20, 45)); pr.occ = "Tenant"
         var t = Tenant(p: pr, rent: L.rent, feat: L.feat, loc: L.loc, pet: L.pet, dep: L.dep, ap: listAppeal(L), since: c.age, term: ri(1, 3), yrs: 0, late: false, depHeld: 0, sat: 60)
+        t.rentBalance = true
         t.sat = jsRound(max(30, min(90, tenTarget(p, t))))
         return t
     }
@@ -71,7 +72,7 @@ extension Game {
         c.props[i].tn = mkTenant(p, L); c.props[i].rented = true
     }
     // MARK: Moving out: perfect, a few things broken, or wrecked. You decide what happens to the deposit.
-    static let breaks: [(String, Double)] = [("a broken toilet", 0.003), ("a leaking sink", 0.0015), ("burst pipes", 0.005), ("a hole in the wall", 0.002), ("a cracked window", 0.001), ("stained carpet", 0.002), ("a broken oven", 0.0025), ("a smashed door", 0.002)]
+    static let breaks: [(String, Double)] = [("a broken toilet", 0.0006), ("a leaking sink", 0.0003), ("burst pipes", 0.001), ("a hole in the wall", 0.0004), ("a cracked window", 0.0002), ("stained carpet", 0.0004), ("a broken oven", 0.0005), ("a smashed door", 0.0004)]
     func joinList(_ a: [String]) -> String { a.count < 2 ? a.joined() : a.dropLast().joined(separator: ", ") + " and " + a[a.count - 1] }
     func moveOutLevel(_ t: Tenant, _ why: String) -> String {
         let pWreck = max(0.02, min(0.6, 0.04 + Double(60 - t.sat) / 200 + Double(t.crim) * 0.06 + (why == "evict" ? 0.25 : 0) + (t.late ? 0.05 : 0)))
@@ -115,7 +116,7 @@ extension Game {
         let p = c.props[i], lvl = moveOutLevel(t, why), pre = p.cond ?? 60, dep = t.depHeld
         var dmg = 0, items: [String] = []
         if lvl == "wrecked" {
-            dmg = max(Pr.px(2000), jsRound(Double(p.value) * Double(ri(30, 90)) / 1000))
+            dmg = max(Pr.px(2000), jsRound(Double(p.value) * Double(ri(5, 15)) / 1000))
             if let cd = p.cond { c.props[i].cond = max(5, cd - ri(30, 50)) }
         } else if lvl == "minor" {
             let k = ri(2, 3), pool = Array(Game.breaks.map { ($0, rnd()) }.sorted { $0.1 < $1.1 }.map { $0.0 }.prefix(k))
@@ -202,6 +203,11 @@ extension Game {
         guard i < c.props.count else { return 0 }
         guard var t = c.props[i].tn else { return rentOf(c.props[i]) }
         let p = c.props[i]
+        if t.rentBalance != true {
+            t.rent = jsRound(Double(t.rent) * 10 / 6.5)
+            if t.inc > 0 { t.inc = jsRound(Double(t.inc) * 10 / 6.5) }
+            t.rentBalance = true
+        }
         t.p.age += 1; t.yrs += 1; t.late = false; t.p.close = clamp(t.p.close + ri(-4, 3))
         t.sat = clamp(t.sat + jsRound((tenTarget(p, t) - Double(t.sat)) / 2) + ri(-5, 5))
         c.props[i].tn = t

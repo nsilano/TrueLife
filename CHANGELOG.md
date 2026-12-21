@@ -6,7 +6,8 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-20 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- Rental cash flow (web + Swift): upkeep reduced to 0.3–0.8% of property value annually; lease-end tenants pay for the year they occupied, new tenants do not back-pay, and late/early-exit rent is prorated. The portfolio report includes investment property taxes, upkeep, mortgages, manager fees and uncovered manager-handled repairs, with total expenses shown separately.
+- Rental profitability (web + Swift): annual upkeep now 0.08–0.20% of current value, market rent yield 10% before condition adjustment (old 6.5%), maintenance and damage costs lowered, manager retainer capped at 0.1% per property. Old leases receive a one-time rate and tenant-income correction at age-up; existing deposits unchanged. Managed vacancies filled during the year collect 10 months of rent, and managers screen up to eight applicants. Six-year seeded simulations show net profit grows for larger cash and financed portfolios; exceptional losses still possible.
+- Employee Actions (web + Swift): automatic property manager searches, maintenance, inspections, move-outs, rent decisions, finance investments, social media posts, vehicle service and unpaid staff departures appear in one yearly timeline entry immediately after the income/expenses summary. Outside age-up, delegated actions are logged immediately.
 - Property Manager (web + SwiftUI): Auto-Adjust Rent uses a switch with a wrapped description. The existing rent adjustment rules still apply.
 - Pilot employees (web + Swift): specific aircraft-model certification, paid training and salary upgrades, aircraft-dependent flight fees and $100k–$620k annual fully loaded compensation. Hiring quotes show captain pay, first officer pay for two-pilot crews, and annual employer costs. Existing pilots must qualify before flying.
 - Asset menu organization: Licenses is in Vehicles and Employees has its own section banner (web + SwiftUI).
@@ -57,6 +58,7 @@ _Last updated: 2026-12-20 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
 ### Build and test status (updated 2026-12-20)
+- Rental rebalance and employee action log: web engine regressions pass, including 60 seeds for each 1/2/5/10-property portfolio over six years (cash and mortgages) and new tenant/legacy save handling. Portfolio, employee, actor mortgage and car value regressions pass. Swift changes/tests and web browser rendering unverified here (Swift unavailable, Chromium binary missing).
 - Rental balance, portfolio, actor mortgage, employees and car value web regressions passed; Swift regression added but toolchain unavailable.
 - Chromium Property Manager regression passed, including switch layout at 320, 375 and 430px, tap and keyboard behavior, and rent adjustment terms. Swift tooling is unavailable here.
 - Pilot payroll breakdown, certification and employee web regressions passed, including the Chromium hiring and training flow at 375×667. The Swift toolchain is unavailable in this environment.
@@ -118,6 +120,29 @@ _Last updated: 2026-12-20 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (Rental economy and employee activity timeline) – 2026-12-20, ChatGPT
+**What the owner asked for:** Rental portfolios were still losing money as properties were added; lower upkeep and make normal rental ownership worthwhile. Also list employees’ automated decisions and actions in the main life timeline under the annual financial report.
+
+**What changed for the player:**
+- Routine upkeep is now 0.08% of value at 100 condition, increasing to 0.20% at 0 condition (previously 0.3–0.8%). Scheduled maintenance is 0.1% of value + $200 instead of 0.4% + $200. Personal homes share the upkeep change; spare-room rents stay unchanged.
+- Market rental yield rises from 6.5% to 10% annually before the existing condition adjustment. On the first age-up after the patch, legacy tenant rent and annual income scale by 10/6.5 once, preserving relative affordability; deposits already paid remain unchanged. New leases use the new market rate. Mortgage and tax rates unchanged.
+- Minor damage costs reduced 80%, severe damage from 3–9% to 0.5–1.5%, inspection damage from 0.2–0.8% to 0.05–0.2%; existing cash minimums and chance of each event retained.
+- Manager retainer capped at 0.1% of each property value or the existing tier fee, whichever is lower; percentage commission remains 6/9/12%. Manager search chance increased from roughly 78–96% to 88–98% at market before listing appeal, with up to eight rather than three applicants. Previously vacant properties successfully rented by a manager earn ten months' rent that year (not twelve and no double counting outgoing tenants). Strict credit/rent settings and bad years can still cause vacancies/losses.
+- A new Employee Actions timeline entry immediately follows annual finances; includes tenant search success/failure with address and rent, move-outs, repairs, clean inspections, maintenance, tenant care, rent changes/holds, social posts, investment transfers, vehicle services with cost, and staff resignations due to unpaid salary. No extra popup; previously separate automatic employee entries consolidated. Outside age-up, employee actions log immediately. Entry omitted when there are no actions.
+
+**How it works (code):**
+- Web: engine.js → upkeepOf, rentOf, yMoney (newly leased income and annual employee action collection); work.js → marketRent, mkTenant, tickRental, maintCost, roomRent, BREAKS, vacate, pmManage, pmFee, pmAsk, pmVacate, employeeLog, staffRenew/Social/Invest/Service; screens2.js → manager fee labels. No change to existing loan or tax tables.
+- Swift: Game.swift → upkeepOf, rentOf, employeeLog/transient employeeActions; Property.swift → roomRent; Rental.swift → analogous rent/maintenance/damage/legacy lease logic; Models.swift → optional Tenant.rentBalance; Aging.swift → yMoney; PropManager.swift → fees, applicant selection, repairs, timeline; Employees.swift → employee logging; AssetsScreens.swift → retainer descriptions.
+- Save migration: optional rentBalance on tenants; absent/false scales rent and tenant income once on age-up and sets true. Deposits unchanged. Employee action collection is transient; history uses existing log entries.
+
+**Web ↔ Swift parity:** Done in both, Swift not compiled here.
+
+**Tests:** web/test/rental_balance.js passes 60 seeds × 6 years per portfolio size and financing status; average annual cash net for 1/2/5/10 varied-value properties $9,928/$76,701/$1,284,195/$3,620,672, mortgage net $1,216/$9,909/$174,867/$484,352. 58 of 60 managed vacancies found tenants, all collected ten months; old lease correction applied once. web/test/employees.js verifies one grouped entry directly after finances, with manager, finance, social and mechanic work. Portfolio, actor mortgage, employees, car value regressions passed. Swift regression changes added; neither Swift nor Chromium available.
+
+**Files touched:** web/src/{engine,work,screens2}.js, web/test/{rental_balance,employees}.js, web/dist/index.html, TrueLife/Core/{Game,Property,Rental,Models,Aging,PropManager,Employees}.swift, TrueLife/Views/AssetsScreens.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Native compile and browser/device check; verify user's existing save on its next birthday. No access to their precise mortgage/lease balances.
 
 ### Fixed (Rental profitability and annual accounting) – 2026-12-20, ChatGPT
 **What the owner asked for:** Lower routine property upkeep and make normal rental ownership profitable. Screenshot showed $449,550 gross and −$25,321 net despite two properties rented at year-end.

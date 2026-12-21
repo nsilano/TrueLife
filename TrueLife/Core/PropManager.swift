@@ -28,7 +28,7 @@ extension Game {
         return R(t.auto ? "Your manager will adjust rents every two years to match property values." : "Your manager will leave rents alone.")
     }
     public func pmRetainer(_ lvl: Int) -> Int { Pr.px(1000 * lvl) }
-    public func pmFee(_ rev: Int, _ m: PropManager) -> Int { jsRound(Double(rev) * Double(m.pct) / 100) + c.props.count * pmRetainer(m.lvl) }
+    public func pmFee(_ rev: Int, _ m: PropManager) -> Int { jsRound(Double(rev) * Double(m.pct) / 100) + c.props.reduce(0) { $0 + min(pmRetainer(m.lvl), jsRound(Double($1.value) * 0.001)) } }
     public func pmCands() -> [PMCand] {
         if c.pmc == nil || c.pmc!.age != c.age {
             c.pmc = PMCands(age: c.age, list: Game.pmTiers.map { PMCand(name: fname(rnd() < 0.5 ? "male" : "female") + " " + lname(), tag: $0.1, does: $0.4, lvl: $0.0, pct: $0.2, skill: $0.3) })
@@ -50,7 +50,7 @@ extension Game {
             if c.props.isEmpty { return NO("You need an investment property first.") }
             let m = L[k]
             info.title = "Hire " + m.name; info.desc = m.tag + " property manager. " + m.does
-            info.rows = [("Cut of the rent", "\(m.pct)%"), ("Yearly fee per property", Fmt.money(pmRetainer(m.lvl))), ("Properties managed", String(c.props.count)), ("Minimum credit score", Game.pmCr(pmTerms.minCr)), ("Rent markup", Game.pmMk(pmTerms.markup))]
+            info.rows = [("Cut of the rent", "\(m.pct)%"), ("Yearly fee per property", "Up to " + Fmt.money(pmRetainer(m.lvl)) + " (0.1% value cap)"), ("Properties managed", String(c.props.count)), ("Minimum credit score", Game.pmCr(pmTerms.minCr)), ("Rent markup", Game.pmMk(pmTerms.markup))]
             info.buttons = [("Hire " + m.name, "pmhire|" + i)]
         } else {
             guard let m = c.pm else { return NO("You have no manager.") }
@@ -100,23 +100,25 @@ extension Game {
         if p.tn == nil && p.rented == false {
             var L = ListingForm(ref: String(i)); L.rent = pmRent(p); L.loc = p.loc ?? "quiet"
             let minImp = [30, 45, 60][m.lvl - 1]
-            if rnd() < (0.5 + Double(m.skill) / 200) * min(1, listingChance(p, L) / 0.97) { for _ in 0..<3 {
+            if rnd() < min(0.98, 0.7 + Double(m.skill) / 300) * min(1, listingChance(p, L) / 0.97) { for _ in 0..<8 {
                 var t = mkCandidate(p, L)
                 if t.imp >= minImp && t.cr >= T.minCr && t.crim <= (m.lvl >= 2 ? 0 : 1) {
                     let dep = (Int(L.dep) ?? 1) * L.rent; t.depHeld = dep; c.money += dep
                     c.props[i].tn = t; c.props[i].rented = true; c.props[i].insp = nil
                     c.pm!.found += 1
-                    write("\(m.name) found a tenant for \(addr): \(t.p.first) \(t.p.last) at \(Fmt.money(L.rent)) a month.")
+                    employeeLog("\(m.name) found a tenant for \(addr): \(t.p.first) \(t.p.last) at \(Fmt.money(L.rent)) a month.")
                     break
                 }
             } }
+            if c.props[i].tn == nil { employeeLog("\(m.name) could not find a suitable tenant for \(addr).") }
         }
         guard c.props[i].tn != nil else { return }
         if m.lvl >= 2 {
             let pen = m.lvl >= 3 ? 80 : 65, t0 = c.props[i].tn!
             if let cd = c.props[i].cond, cd < pen, t0.sat < 75 {
-                c.money -= maintCost(c.props[i]); c.props[i].cond = min(100, cd + ri(6, 12)); c.props[i].tn!.sat = clamp(t0.sat + 3); c.pm!.care += 1
-            } else if t0.sat < 65 { c.money -= Pr.px(200); c.props[i].tn!.sat = clamp(t0.sat + ri(2, 4)); c.pm!.care += 1 }
+                let cost = maintCost(c.props[i]); c.money -= cost; c.props[i].cond = min(100, cd + ri(6, 12)); c.props[i].tn!.sat = clamp(t0.sat + 3); c.pm!.care += 1
+                employeeLog("\(m.name) arranged maintenance at \(addr) for \(Fmt.money(cost)).")
+            } else if t0.sat < 65 { c.money -= Pr.px(200); c.props[i].tn!.sat = clamp(t0.sat + ri(2, 4)); c.pm!.care += 1; employeeLog("\(m.name) addressed tenant concerns at \(addr) for \(Fmt.money(Pr.px(200))).") }
         }
         if T.auto {
             if c.props[i].pmAdj == nil { c.props[i].pmAdj = c.age }
@@ -126,9 +128,9 @@ extension Game {
                     if d.rent > t.rent {
                         c.props[i].pmAdj = c.age
                         c.props[i].tn!.rent = d.rent; c.props[i].tn!.sat = clamp(t.sat - d.hit); c.pm!.raised += 1
-                        write("\(m.name) raised the rent at \(addr) to \(Fmt.money(d.rent)) a month." + (d.rent < target ? " They kept it gradual so \(t.p.first) would stay happy." : ""))
+                        employeeLog("\(m.name) raised the rent at \(addr) to \(Fmt.money(d.rent)) a month." + (d.rent < target ? " They kept it gradual so \(t.p.first) would stay happy." : ""))
                     } else { c.props[i].pmAdj = c.age }
-                } else { c.pm!.held += 1 }
+                } else { c.pm!.held += 1; employeeLog("\(m.name) held off raising rent at \(addr) to protect tenant retention.") }
             }
         }
         if m.lvl >= 3 { c.props[i].tn!.sat = clamp(c.props[i].tn!.sat + ri(0, 2)) }
@@ -137,13 +139,13 @@ extension Game {
             c.props[i].tn!.sat = clamp(c.props[i].tn!.sat + 1)
             if rnd() < 0.15 {
                 let t = c.props[i].tn!
-                let dmg = max(Pr.px(300), jsRound(Double(p.value) * Double(ri(2, 8)) / 1000)), pays = ch(t.sat >= 50 ? 0.7 : 0.5)
+                let dmg = max(Pr.px(300), jsRound(Double(p.value) * Double(ri(5, 20)) / 10000)), pays = ch(t.sat >= 50 ? 0.7 : 0.5)
                 if !pays { c.money -= dmg }
                 c.props[i].tn!.sat = clamp(t.sat - 4)
                 if let cd = c.props[i].cond { c.props[i].cond = min(100, cd + ri(8, 14)) }
                 c.pm!.repairs += 1
-                write("\(m.name) found damage at \(addr) and had it fixed. \(t.p.first) \(pays ? "paid for it" : "refused to pay, so you covered " + Fmt.money(dmg)).")
-            }
+                employeeLog("\(m.name) found damage at \(addr) and had it fixed. \(t.p.first) \(pays ? "paid for it" : "refused to pay, so you covered " + Fmt.money(dmg)).")
+            } else { employeeLog("\(m.name) inspected \(addr) and found no damage.") }
         }
     }
     func pmVacate(_ i: Int, lvl: String, dmg: Int, dep: Int, pre: Int, first n: String, addr: String) {
@@ -154,6 +156,6 @@ extension Game {
         if lvl == "clean" { c.money -= dep; t = "\(m.name) handled \(n) moving out of \(addr). The place was fine and the deposit went back." }
         else if lvl == "minor" { let used = min(dep, dmg); c.money -= dep - used + dmg; fixc(); t = "\(m.name) handled \(n) moving out of \(addr), and charged \(Fmt.money(used)) of the deposit for repairs. The repairs cost \(Fmt.money(dmg))." }
         else { c.money -= max(dmg, dep); fixc(); t = "\(m.name) handled \(n) moving out of \(addr). The place was wrecked: the deposit went toward the \(Fmt.money(dmg)) repairs." }
-        write(t)
+        employeeLog(t)
     }
 }

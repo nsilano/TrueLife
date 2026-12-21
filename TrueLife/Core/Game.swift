@@ -65,6 +65,7 @@ public final class Game {
     var actionDepth = 0
     /// Prompts queued by the yearly update (for example a promotion); the store shows the first one after aging.
     public var notices: [Modal] = []
+    var employeeActions: [String]? = nil
     /// The last court verdict (title, tone), read once by the result popup.
     public var verdict: (String, String)? = nil
     /// Extra lines for the verdict popup (sentence, prison, security) and its picture.
@@ -186,9 +187,9 @@ public final class Game {
     var allCars: [Car] { (c.car.map { [$0] } ?? []) + (c.parked ?? []) }
     func dropCar() { if var p = c.parked, let i = p.firstIndex(where: { !$0.isStored }) { c.car = p.remove(at: i); c.parked = p } else { c.car = nil } }
     var garageValue: Int { c.garage.reduce(0) { $0 + $1.value } }
-    func upkeepOf(_ p: Home) -> Int { jsRound(Double(p.value) * (0.003 + Double(100 - clamp(p.cond ?? 60)) * 0.00005)) }
+    func upkeepOf(_ p: Home) -> Int { jsRound(Double(p.value) * (0.0008 + Double(100 - clamp(p.cond ?? 60)) * 0.000012)) }
     func propertyTax(_ p: Home) -> Int { jsRound(Double(p.value) * ci["ptax"].double) }
-    func rentOf(_ p: Home) -> Int { if let t = p.tn { return t.rent * 12 }; return p.rented == false ? 0 : jsRound(Double(p.value) * 0.055 * (Double(max(25, p.cond ?? 60)) / 100).squareRoot()) }
+    func rentOf(_ p: Home) -> Int { if let t = p.tn { return t.rent * 12 }; return p.rented == false ? 0 : jsRound(Double(p.value) * 0.10 * (Double(max(25, p.cond ?? 60)) / 100).squareRoot()) }
     public var netWorth: Int {
         c.money + c.invest + homeEquity + propsEquity + garageValue + allCars.reduce(0) { $0 + ($1.isStolen ? Game.fenceValue($1) : $1.value - ($1.loan ?? 0)) } + c.items.reduce(0) { $0 + itemValue($1) } - c.loan - loanBalances
     }
@@ -234,6 +235,9 @@ public final class Game {
     }
 
     // MARK: Log
+    func employeeLog(_ text: String) {
+        if employeeActions != nil { employeeActions!.append(text) } else { write("Employee Actions", "• " + text) }
+    }
     public func write(_ text: String, _ detail: String? = nil, age: Int? = nil) {
         noteLovers()
         let a = age ?? c.age

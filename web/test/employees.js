@@ -23,5 +23,15 @@ const car={name:"Stored",tier:"sport",mood:8,value:100000,cond:75,miles:1000,sto
 c.age++;exp=[];staffRenew(exp);assert.equal(exp.length,5);assert.equal(exp.reduce((n,r)=>n+r[1],0),Object.keys(EMPLOYEES).reduce((n,k)=>n+staffSalary(k),0));staffRenew(exp);assert.equal(exp.length,5);
 assert(staffFire("pilot").ok);assert(!useGarage(0,true).ok);
 c.age++;c.money=0;staffRenew([]);assert.equal(staffCount(),0);
+// Annual automation is grouped below the financial summary, not duplicated.
+newLife("Test","Employer","female",{country:"Singapore"});const d=C();d.age=35;d.money=9e8;d.people=[];
+for(const k of ["finance","social","mechanic"])assert(staffHire(k).ok);
+d.social.acc={instagram:{f:100000,fake:0,posts:0,yp:0,ver:false}};d.car={name:"Test Car",tier:"sport",mood:8,value:100000,cond:60,miles:1000};
+d.props=[{type:"villa",name:"Villa",addr:"1 Test Road",value:1000000,mortgage:0,pay:0,cond:90,rented:false}];d.pm={lvl:3,pct:12,skill:92,name:"Test Manager"};
+S.rng=123;d.age++;yMoney();const entries=S.log.at(-1).e,idx=entries.findIndex(e=>e[0]==="Employee Actions");
+assert(idx>0);assert(entries[idx-1][0].includes("brought in")||entries[idx-1][0].includes("Living costs"));assert.equal(entries.filter(e=>e[0]==="Employee Actions").length,1);
+for(const phrase of ["scheduled","invested","serviced your Test Car","tenant for 1 Test Road"])assert(entries[idx][1].includes(phrase),phrase);
+assert.equal(employeeActions,null);
+console.log("PASS automated employee actions grouped once below annual finances");
 console.log("PASS employee hire, standby fees, licensing, passive posting, investment, maintenance, payroll and resignation");
 `,{console,assert,Math,JSON});

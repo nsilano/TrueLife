@@ -148,18 +148,18 @@ struct PropMgrScreen: View {
         Page(title: "Property Manager") {
             if let m = c.pm {
                 let rev = c.props.reduce(0) { $0 + g.rentOf($1) }
-                Note("Manager: \(m.name) · \(m.tag)\nCut of the rent: \(m.pct)% · Fee per property: \(Fmt.money(g.pmRetainer(m.lvl)))/yr\nProperties: \(c.props.count) · Estimated yearly cost: \(Fmt.money(g.pmFee(rev, m)))")
+                Note("Manager: \(m.name) · \(m.tag)\nCut of the rent: \(m.pct)% · Fee per property: up to \(Fmt.money(g.pmRetainer(m.lvl)))/yr (0.1% value cap)\nProperties: \(c.props.count) · Estimated yearly cost: \(Fmt.money(g.pmFee(rev, m)))")
                 SectionTitle("Last year")
                 Note("Tenants found: \(m.found) · Move-outs handled: \(m.out)\nInspections: \(m.insp) · Repairs: \(m.repairs) · Rents raised: \(m.raised) · Held back: \(m.held)\nTenant care visits: \(m.care) · Fees paid: \(Fmt.money(m.fee))")
                 SectionTitle("Terms")
                 pmTerms(g)
                 Row(icon: "x", title: "Let \(m.name) Go", sub: "Run the rentals yourself again") { store.run { g.pmAsk("pmfire", "0") } }
             } else {
-                Note("A manager finds tenants, handles move-outs and (from Professional up) inspects and bills tenants for damage. They take a cut of the rent plus a yearly fee for every property you own, so the more you own, the more it costs. You own \(c.props.count).")
+                Note("A manager finds tenants, handles move-outs and (from Professional up) inspects and bills tenants for damage. They take a cut of the rent plus a yearly fee per property capped at 0.1% of its value. You own \(c.props.count).")
                 SectionTitle("Terms")
                 pmTerms(g)
                 ForEach(Array(g.pmCands().enumerated()), id: \.offset) { i, x in
-                    Row(icon: "id", title: x.name, title2: "(\(x.tag))", sub: "\(x.pct)% of rent + \(Fmt.money(g.pmRetainer(x.lvl))) per property · \(x.does)") { store.run { g.pmAsk("pmhire", String(i)) } }
+                    Row(icon: "id", title: x.name, title2: "(\(x.tag))", sub: "\(x.pct)% of rent + up to \(Fmt.money(g.pmRetainer(x.lvl))) per property · \(x.does)") { store.run { g.pmAsk("pmhire", String(i)) } }
                 }
             }
         }

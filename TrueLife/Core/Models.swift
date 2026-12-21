@@ -661,6 +661,7 @@ public struct Tenant: Codable, Equatable {
     public var yrs = 0
     public var late = false
     public var depHeld = 0
+    public var rentBalance: Bool? = nil // Old saves get a one-time market correction.
     public var sat = 60
     // Background-check details (defaults keep older saves loading)
     public var cr = 700

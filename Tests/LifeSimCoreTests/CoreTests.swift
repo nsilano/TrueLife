@@ -673,6 +673,30 @@ final class CoreTests: XCTestCase {
         XCTAssertFalse(g.useGarage(0, withStaff: true).ok)
     }
 
+    func testAnnualEmployeeActionsTimeline() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States")
+        g.c.age = 35; g.c.money = 10_000_000
+        XCTAssertTrue(g.staffHire("finance").ok)
+        XCTAssertTrue(g.staffHire("social").ok)
+        XCTAssertTrue(g.staffHire("mechanic").ok)
+        var account = SocialAccount(); account.f = 100_000
+        g.c.social.acc = ["instagram": account]
+        g.c.car = Car(id: "test", name: "Test Car", mood: 8, value: 100_000, cond: 60)
+        g.c.props = [Home(type: "villa", value: 1_000_000, name: "Villa", addr: "1 Test Road", cond: 90, rented: false)]
+        XCTAssertTrue(g.pmHire("2").ok)
+        g.c.age += 1; g.yMoney()
+        let entries = g.s.log.last?.e ?? []
+        let report = try XCTUnwrap(entries.firstIndex { $0.text == "Employee Actions" })
+        XCTAssertGreaterThan(report, 0)
+        XCTAssertEqual(entries.filter { $0.text == "Employee Actions" }.count, 1)
+        let detail = entries[report].detail ?? ""
+        for phrase in ["scheduled", "invested", "serviced your Test Car", "tenant for 1 Test Road"] {
+            XCTAssertTrue(detail.contains(phrase), phrase)
+        }
+        XCTAssertNil(g.employeeActions)
+    }
+
     func testPilotCertificationCostsAndCrew() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil, country: "United States")
@@ -1107,9 +1131,9 @@ final class CoreTests: XCTestCase {
         let g = try makeGame()
         g.newLife(nil, nil, nil, country: "Singapore")
         g.c.age = 35; g.c.money = 90_000_000
-        XCTAssertEqual(g.upkeepOf(Home(type: "villa", value: 100_000, cond: 100)), 300)
-        XCTAssertEqual(g.upkeepOf(Home(type: "villa", value: 1_000_000, cond: 80)), 4_000)
-        XCTAssertEqual(g.upkeepOf(Home(type: "villa", value: 100_000, cond: 0)), 800)
+        XCTAssertEqual(g.upkeepOf(Home(type: "villa", value: 100_000, cond: 100)), 80)
+        XCTAssertEqual(g.upkeepOf(Home(type: "villa", value: 1_000_000, cond: 80)), 1_040)
+        XCTAssertEqual(g.upkeepOf(Home(type: "villa", value: 100_000, cond: 0)), 200)
         var departed = 0
         for seed in 1...100 {
             g.s.rng = Mulberry(seed: UInt32(seed))
@@ -1124,6 +1148,16 @@ final class CoreTests: XCTestCase {
             if g.c.props[0].tn == nil { departed += 1 }
         }
         XCTAssertGreaterThan(departed, 0)
+        g.c.props = [Home(type: "villa", value: 1_000_000, name: "Villa", addr: "8 Old Rd", cond: 80)]
+        g.ensureTenantPublic(0)
+        guard var old = g.c.props[0].tn else { XCTFail("Tenant missing"); return }
+        old.rentBalance = nil; old.rent = 6_500; old.inc = 195_000; old.depHeld = 6_500
+        old.sat = 90; old.p.close = 90; old.cr = 800; old.crim = 0; old.term = 3; old.pet = "none"
+        g.c.props[0].tn = old
+        XCTAssertEqual(g.tickRental(0), 120_000)
+        XCTAssertEqual(g.tickRental(0), 120_000)
+        XCTAssertEqual(g.c.props[0].tn?.rent, 10_000)
+        XCTAssertEqual(g.c.props[0].tn?.depHeld, 6_500)
         g.c.props = [Home(type: "villa", value: 1_000_000, cond: 80, rented: false)]
         XCTAssertEqual(g.tickRental(0), 0)
     }

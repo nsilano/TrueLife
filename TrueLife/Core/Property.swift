@@ -18,7 +18,7 @@ extension Game {
         return Int((a["base"].double * min(3.5, max(0.6, Double(p.value) / 600000)) / 500).rounded()) * 500
     }
     func partyCost(_ p: Home) -> Int { max(300, Int((Double(p.value) * 0.0004 / 50).rounded()) * 50) }
-    func roomRent(_ p: Home) -> Int { jsRound(Double(rentOf(Home(type: p.type, value: p.value, cond: p.cond ?? 70))) * 0.3) }
+    func roomRent(_ p: Home) -> Int { jsRound(Double(jsRound(Double(p.value) * 0.055 * (Double(max(25, p.cond ?? 70)) / 100).squareRoot())) * 0.3) }
     func renovCost(_ p: Home) -> Int { jsRound(Double(p.value) * 0.045 * Double(100 - (p.cond ?? 60)) / 50) + 500 }
     public func propRows(_ p: Home) -> [(String, String)] { [("Property Value", Fmt.money(p.value)), ("Remaining Capacity", "\(propCap(p) - (p.amen ?? []).count)")] }
     func amenName(_ id: String) -> String { T("AMEN").array.first { $0["id"].string == id }?["name"].string ?? id }

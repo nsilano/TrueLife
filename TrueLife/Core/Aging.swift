@@ -275,7 +275,7 @@ extension Game {
     func yMoney() {
         let a = c.age
         var inc: [FinRow] = [], exp: [FinRow] = []
-        staffRenew(&exp); staffSocial()
+        employeeActions = []; staffRenew(&exp); staffSocial()
         if let j = c.job { inc.append(FinRow(name: jobTitle(j), amount: j.vol ? jsRound(Double(j.salary) * (0.35 + rnd() * 1.5)) : j.salary)) }
         let acting = actingPaid
         if acting > 0 { inc.append(FinRow(name: "Acting income (after commission)", amount: acting)) }
@@ -298,9 +298,10 @@ extension Game {
         pmStart()
         for i in c.props.indices {
             let cash = c.money, deposit = c.props[i].tn?.depHeld ?? 0
-            let r = tickRental(i)
-            if r > 0 { inc.append(FinRow(name: "Rent: " + (c.props[i].name ?? "property"), amount: r)); pRev += r }
+            var r = tickRental(i)
             pmManage(i)
+            if r == 0, let tenant = c.props[i].tn { r = tenant.rent * 10 }
+            if r > 0 { inc.append(FinRow(name: "Rent: " + (c.props[i].name ?? "property"), amount: r)); pRev += r }
             let costs = cash - c.money + (c.props[i].tn?.depHeld ?? 0) - deposit
             if costs > 0 { c.money += costs; exp.append(FinRow(name: "Rental repairs & care: " + (c.props[i].name ?? "property"), amount: costs)) }
         }
@@ -426,6 +427,8 @@ extension Game {
             let detail = L.joined(separator: "\n")
             write(text, detail)
         }
+        let actions = employeeActions ?? []; employeeActions = nil
+        if !actions.isEmpty { write("Employee Actions", actions.map { "• " + $0 }.joined(separator: "\n")) }
         if ret != 0 { write(ret > 0 ? "Your investments grew by \(Fmt.money(ret))." : "Your investments lost \(Fmt.money(-ret)) in a rough market.") }
         bankrupt()
     }

@@ -126,7 +126,7 @@ extension Game {
         for k in Game.staffRoles {
             guard var m = employee(k), m.paidAge != c.age, let d = Game.staffCatalog[k] else { continue }
             let salary = staffSalary(k)
-            if cash < salary { write("\(m.name) left because you couldn't pay their salary."); c.staff?.removeValue(forKey: k); continue }
+            if cash < salary { employeeLog("\(m.name) left because you couldn't pay their salary."); c.staff?.removeValue(forKey: k); continue }
             cash -= salary; exp.append(FinRow(name: d.title + " salary", amount: salary))
             m.paidAge = c.age; if k == "pilot" { m.paidSalary = pilotRawSalary() }; m.trips = 0; m.posts = 0; m.invested = 0; m.services = 0; c.staff?[k] = m
         }
@@ -140,19 +140,20 @@ extension Game {
             a.yp += count; a.posts += count; c.social.acc?[pid] = a; n += count
         }
         c.social.posts += n; m.posts = n; m.socialAge = c.age; c.staff?["social"] = m
-        if n > 0 { write("\(m.name) scheduled \(n) posts across your social media accounts.") }
+        if n > 0 { employeeLog("\(m.name) scheduled \(n) posts across your social media accounts.") }
     }
     func staffInvest() {
         guard var m = employee("finance"), m.investAge != c.age else { return }
         let n = max(0, Int(floor(Double(c.money - Pr.px(50000)) * 0.1)))
         m.investAge = c.age; m.invested = n; c.staff?["finance"] = m
-        if n > 0 { c.money -= n; c.invest += n; write("\(m.name) invested \(Fmt.money(n)) from your surplus cash.") }
+        if n > 0 { c.money -= n; c.invest += n; employeeLog("\(m.name) invested \(Fmt.money(n)) from your surplus cash.") }
     }
     func staffService(_ k: inout Car, _ exp: inout [FinRow]) {
         guard var m = employee("mechanic"), !k.isStolen, k.cond < 85 else { return }
         let cost = carMaintCost(k)
         guard c.money - exp.reduce(0, { $0 + $1.amount }) >= cost else { return }
         exp.append(FinRow(name: "Fleet mechanic service", amount: cost)); k.cond = min(100, k.cond + ri(12, 22)); m.services += 1; c.staff?["mechanic"] = m
+        employeeLog("\(m.name) serviced your \(k.name) for \(Fmt.money(cost)).")
     }
     public func garageTripAsk(_ i: Int) -> Result {
         guard c.garage.indices.contains(i) else { return NO("Pick a vehicle.") }
