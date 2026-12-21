@@ -363,6 +363,8 @@ public struct Character: Codable, Equatable {
     public var fameDev: Int? = nil
     public var fameRep: Int? = nil
     public var actor: ActorCareer? = nil
+    /// Last gift picker, to avoid repeating ordinary gifts between openings.
+    public var giftLast: [Int]? = nil
     public var social = SocialStats()
     public var props: [Home] = []
     public var garage: [GarageItem] = []

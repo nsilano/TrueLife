@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Gift variety (web + Swift): 89 gifts (previously 21), five distinct options each opening, ordinary gifts do not repeat from immediately preceding picker, including after reload. Guaranteed bad gift, affordable handmade choices for under-13s and rare 3% instant-100 Keepsake intact. Relationship and actor gift limits unaffected. Web engine tests passed; Swift/browser verification pending.
 - Awards acceptance speech result (web + Swift): gratitude, length and smugness display three neutral-blue read-only 0–100 intensity bars instead of numeric rows. Speech controls, scoring, narrative and fame/mood deltas unchanged. Acting engine tests passed; Swift/browser verification pending.
 - Rare child actor pathway (web + Swift): eligible ages 6–8 have a 0.5% annual offer; accepted children train, audition for age-appropriate roles, retain 30% of pay, and build credits and fame. Parents run Instagram/YouTube until 16; at 18 the normal acting career opens with all progress and a starter agent after three credits. DEV → Acting forces the real prompt. School navigation now opens from the first enrolled year (including age 11 middle school); all 41 club skill mappings retained. Web engine regression tests passed; Swift and browser verification pending.
 - School clubs and teams (web + Swift): 41 activities, age-up skill gains and saved participation years. Drama grants +6 acting skill/year and up to +7 casting fit; relevant ordinary jobs gain +2 percentage points per completed club year (cap +12), never bypassing qualifications. Membership and two-club cap remain unchanged; earned benefits persist after leaving school. Engine tests passed; Swift/browser verification pending.
@@ -125,6 +126,21 @@ _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (gift variety and rotating choices) – 2026-12-21, ChatGPT
+**What the owner asked for:** More gift options; the same handful of gifts were appearing repeatedly.
+
+**What changed for the player:** Expanded 21 gifts to 89 by adding 68 original gift choices: everyday items, hobby supplies, electronics, vouchers, jewelry, expensive luxury gifts, novelty/negative gifts and handmade options. Prices range from free to $2,400 base (local pricing); new positive bond changes +3 to +23, mild novelty outcomes -12 to +4, strong bad gifts -48 to -8. Original gifts, prices and bond changes retained. Five choices still appear per prompt: adult lists give two good options, one modest/novelty, one strong negative and one wildcard; under-13 lists give two positive free gifts, one negative free gift and two paid options of $60 or less. Ordinary options from the immediately preceding picker are avoided, even after reopening with another recipient or saving/reloading. The independent 3% Keepsake roll remains at slot five and may repeat; its price and instant max bond are unchanged.
+
+**How it works (code):** Web actions.js expands GIFTS and selects by price and bond range while excluding the previous picker; ui.js saves the gift prompt's picker history even if the player cancels. Swift PersonPrompts.swift mirrors the catalog and rotation, Models.swift adds optional giftLast for save compatibility. Existing gift IDs 0–20 retained, including rare index 20, and prompt selection remains bound to the original displayed list. No changes to gift costs/relationship logic for existing items or career-specific limits.
+
+**Web ↔ Swift parity:** Done in both; Swift not compiled.
+
+**Tests:** person.js (56 passes, zero failures) covers all 89 gifts, 500 adult and 300 child lists, no consecutive ordinary repeats, serialization, rare odds, free child gifts and all relationship types; actor_engine.js passed. Added native gift regression and gift_variety_ui.js to tap the actual dropdown, reopen and reload. Swift and actual Chromium executable unavailable.
+
+**Files touched:** CHANGELOG.md, web/src/actions.js, ui.js, web/dist/index.html, web/test/person.js, gift_variety_ui.js, TrueLife/Core/PersonPrompts.swift, Models.swift, Tests/LifeSimCoreTests/CoreTests.swift.
+
+**Not done / follow-ups:** Compile Swift and verify mobile browser taps when available.
 
 ### Changed (award speech result intensity bars) – 2026-12-21, ChatGPT
 **What the owner asked for:** Replace the numeric Gratitude, Length and Smugness rows on the acceptance speech result with intensity sliders.

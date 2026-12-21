@@ -17,6 +17,9 @@ const f1=personForm("gift",id).ask;const m0=c.money;r=personDo("gift",id,"go",{p
 S.rng=910;const rolls=Array.from({length:500},()=>giftOptions());
 ok("every adult list has a guaranteed bad gift",rolls.every(x=>x.some(i=>GIFTS[i][3]<0)));
 ok("five unique randomized gifts",rolls.every(x=>x.length===5&&new Set(x).size===5)&&new Set(rolls.map(x=>x.join())).size>100);
+ok("89 gifts, with every paid ordinary option sampled",GIFTS.length===89&&new Set(rolls.flat()).size===GIFTS.filter((g,i)=>g[1]>0).length);
+ok("consecutive adult lists share no ordinary gifts",rolls.slice(1).every((x,j)=>x.every(i=>i===RARE_GIFT||!rolls[j].includes(i))));
+const savedGiftHistory=JSON.parse(JSON.stringify(c.giftLast));c.giftLast=savedGiftHistory;ok("gift history survives serialization",giftOptions().every(i=>i===RARE_GIFT||!savedGiftHistory.includes(i)));
 const rare=rolls.filter(x=>x.includes(RARE_GIFT)).length;ok("rare keepsake around 3 percent",rare>=5&&rare<=30,rare);
 const oldMoney=c.money,oldBond=p.close;const prompt=interact("gift",id).ask;ok("opening costs nothing",prompt.form[0].opts.length===5&&c.money===oldMoney&&p.close===oldBond);
 const ctx={gifts:[0,12,RARE_GIFT]};p.close=40;
@@ -28,7 +31,10 @@ const skills=act(0,()=>{c.skills.music=15;c.karma=90;return R("Practice")});ok("
 const beforeRare=c.money;r=personDo("gift",id,"go",{pf1:"2"},ctx);ok("keepsake maxes bond for five dollars",r.ok&&p.close===100&&c.money===beforeRare-5&&r.modal.meters[0][3]===100);
 ok("invalid selection rejected",!personDo("gift",id,"go",{pf1:"9"},ctx).ok);
 c.money=0;ok("cannot afford gift",!personDo("gift",id,"go",{pf1:"0"},ctx).ok&&c.money===0);c.age=10;
-ok("every child list has a guaranteed bad gift",Array.from({length:100},()=>giftOptions()).every(x=>x.some(i=>GIFTS[i][3]<0)));
+const childLists=Array.from({length:300},()=>giftOptions());
+ok("every child list has a guaranteed bad gift",childLists.every(x=>x.some(i=>GIFTS[i][3]<0)));
+ok("child lists have three varied free options",childLists.every(x=>x.slice(0,3).every(i=>GIFTS[i][1]===0))&&new Set(childLists.flatMap(x=>x.slice(0,3))).size===GIFTS.filter(g=>g[1]===0).length);
+ok("consecutive child lists share no ordinary gifts",childLists.slice(1).every((x,j)=>x.every(i=>i===RARE_GIFT||!childLists[j].includes(i))));
 const kids=interact("gift",id).ask;ok("kids get free gift options",kids.ctx.gifts.slice(0,3).every(i=>GIFTS[i][1]===0));r=personDo("gift",id,"go",{pf1:"0"},kids.ctx);ok("free child gift",r.ok&&c.money===0);c.age=30;c.money=100000;
 const cw=mkPerson("coworker","male",30,null,40),bossP=mkPerson("boss","female",40,null,40);c.job={team:[cw,bossP],perf:50};
 const mate=mkPerson("classmate","female",30,null,40),teacher=mkPerson("teacher","male",45,null,40);teacher.occ="Professor";c.ed.mates=[mate];c.ed.staff=[teacher];c.ed.stage="college";

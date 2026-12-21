@@ -27,23 +27,102 @@ extension Game {
         ("Friendship bracelet", 0, 5, 10, "loved it"),
         ("Hand-drawn portrait", 0, 3, 9, "was touched"),
         ("Glitter-covered rock", 0, -7, -3, "was puzzled"),
-        ("TrueLife Keepsake", 5, 100, 100, "absolutely adored it")
+        ("TrueLife Keepsake", 5, 100, 100, "absolutely adored it"),
+        ("Fresh fruit basket", 22, 3, 8, "enjoyed it"),
+        ("Personalized coffee mug", 18, 4, 9, "loved the personal touch"),
+        ("Favorite book", 24, 4, 10, "was delighted"),
+        ("Board game", 35, 4, 11, "couldn't wait to play"),
+        ("Gourmet cookie box", 28, 4, 10, "was delighted"),
+        ("Silk scarf", 65, 5, 12, "was impressed"),
+        ("Houseplant", 32, 3, 9, "liked it"),
+        ("Art supplies", 48, 4, 12, "was excited to create something"),
+        ("Watercolor painting", 85, 5, 13, "admired it"),
+        ("Concert tickets", 150, 8, 17, "was thrilled"),
+        ("Restaurant gift card", 100, 6, 14, "was looking forward to dinner"),
+        ("Cooking class voucher", 120, 6, 15, "was excited to try it"),
+        ("Spa day voucher", 180, 8, 18, "was overjoyed"),
+        ("Luxury perfume", 140, 6, 15, "loved the scent"),
+        ("Wireless headphones", 180, 8, 17, "was thrilled"),
+        ("Digital camera", 450, 10, 22, "couldn't wait to use it"),
+        ("Gaming console", 550, 12, 23, "was thrilled"),
+        ("Designer handbag", 1200, 12, 23, "was blown away"),
+        ("Diamond earrings", 2400, 14, 23, "was overjoyed"),
+        ("Gold bracelet", 900, 10, 22, "was thrilled"),
+        ("Luxury fountain pen", 210, 7, 16, "was impressed"),
+        ("Travel luggage set", 350, 9, 19, "was delighted"),
+        ("Home theater system", 1800, 13, 23, "was amazed"),
+        ("Gaming PC", 2200, 13, 23, "was ecstatic"),
+        ("City break voucher", 1600, 12, 23, "was overjoyed"),
+        ("Custom photo album", 55, 5, 12, "was touched"),
+        ("Handwritten recipe book", 38, 4, 11, "was touched"),
+        ("Personalized keychain", 14, 3, 8, "liked it"),
+        ("Movie night basket", 45, 4, 10, "was delighted"),
+        ("Succulent terrarium", 45, 3, 10, "admired it"),
+        ("Knitted winter hat", 30, 3, 9, "loved it"),
+        ("Box of artisan tea", 28, 4, 10, "enjoyed it"),
+        ("Running shoes", 115, 5, 13, "was pleased"),
+        ("Cooking utensil set", 65, 4, 12, "liked it"),
+        ("Puzzle collection", 22, 3, 9, "was pleased"),
+        ("Novelty socks", 10, 0, 3, "laughed a little"),
+        ("Miniature desk bell", 7, -3, 2, "wasn't sure what to do with it"),
+        ("Plastic dinosaur", 5, -2, 3, "gave a puzzled smile"),
+        ("Tiny snow globe", 15, 0, 4, "thought it was cute"),
+        ("Wacky refrigerator magnet", 6, -3, 3, "laughed awkwardly"),
+        ("Roll of bubble wrap", 4, -4, 1, "looked confused"),
+        ("Unusual rubber duck", 8, -5, 1, "was amused and confused"),
+        ("A bag of ordinary pebbles", 3, -12, -5, "was unimpressed"),
+        ("Empty picture frame", 8, -18, -8, "was disappointed"),
+        ("Broken umbrella", 4, -24, -12, "looked annoyed"),
+        ("Mismatched worn socks", 2, -30, -15, "was offended"),
+        ("Half-eaten sandwich", 1, -38, -22, "was appalled"),
+        ("Cracked phone case", 3, -20, -9, "was irritated"),
+        ("Jar of stale popcorn", 3, -22, -10, "was disappointed"),
+        ("Used dish sponge", 2, -48, -30, "was disgusted"),
+        ("Bag of lint", 1, -30, -15, "looked insulted"),
+        ("Expired gift voucher", 5, -35, -18, "felt cheated"),
+        ("Broken alarm clock", 8, -24, -12, "was annoyed"),
+        ("Dusty empty bottle", 2, -19, -8, "was baffled"),
+        ("Tangled old earphones", 5, -25, -12, "was frustrated"),
+        ("Homemade bookmark", 0, 3, 8, "was touched"),
+        ("Origami animal", 0, 3, 8, "smiled"),
+        ("Decorated photo frame", 0, 4, 10, "loved it"),
+        ("Homemade coupon book", 0, 4, 10, "thought it was sweet"),
+        ("Paper crown", 0, 3, 7, "laughed happily"),
+        ("Handwritten poem", 0, 4, 10, "was touched"),
+        ("Painted pebble", 0, 3, 7, "thought it was sweet"),
+        ("Paper collage", 0, 3, 9, "admired it"),
+        ("Crumpled scrap of paper", 0, -8, -3, "looked confused"),
+        ("Empty paper bag", 0, -12, -5, "was disappointed"),
+        ("Scribbled complaint note", 0, -15, -7, "looked offended"),
+        ("Bent paperclip", 0, -8, -3, "was puzzled"),
+        ("Muddy leaf", 0, -10, -4, "was unimpressed")
     ]
     static let rareGift = 20
 
     func giftOptions() -> [Int] {
         var ids: [Int] = []
+        let last = c.giftLast ?? [], paid = Game.gifts.indices.filter { $0 != Game.rareGift && Game.gifts[$0].1 > 0 }
+        let free = Game.gifts.indices.filter { Game.gifts[$0].1 == 0 }
         func take(_ list: [Int], _ n: Int) {
-            var left = list
-            for _ in 0..<n where !left.isEmpty { ids.append(left.remove(at: ri(0, left.count - 1))) }
+            for _ in 0..<n {
+                let available = list.filter { !ids.contains($0) }, fresh = available.filter { !last.contains($0) }
+                let pool = fresh.isEmpty ? available : fresh
+                guard !pool.isEmpty else { break }
+                ids.append(pool[ri(0,pool.count-1)])
+            }
         }
         if c.age < 13 {
-            take([15,16,17,18], 2); ids.append(19); take([0,1,2,3,4,9,10,11,12,13,14], 2)
+            take(free.filter { Game.gifts[$0].2 > 0 }, 2)
+            take(free.filter { Game.gifts[$0].3 < 0 }, 1)
+            take(paid.filter { Game.gifts[$0].1 <= 60 }, 2)
         } else {
-            take(Array(0...8), 2); take([9,10,11], 1); take([12,13,14], 1)
-            take(Array(0...14).filter { !ids.contains($0) }, 1)
+            take(paid.filter { Game.gifts[$0].2 >= 3 }, 2)
+            take(paid.filter { Game.gifts[$0].2 >= -12 && Game.gifts[$0].3 <= 5 }, 1)
+            take(paid.filter { Game.gifts[$0].2 < -12 && Game.gifts[$0].3 < 0 }, 1)
+            take(paid, 1)
         }
         if ch(0.03) { ids[4] = Game.rareGift }
+        c.giftLast = ids
         return ids
     }
 

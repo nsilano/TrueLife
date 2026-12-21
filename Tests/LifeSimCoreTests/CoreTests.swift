@@ -1593,6 +1593,15 @@ final class CoreTests: XCTestCase {
         let rolls = (0..<500).map { _ in g.giftOptions() }
         XCTAssertTrue(rolls.allSatisfy { $0.count == 5 && Set($0).count == 5 })
         XCTAssertGreaterThan(Set(rolls).count, 100)
+        XCTAssertEqual(Game.gifts.count, 89)
+        XCTAssertTrue(zip(rolls,rolls.dropFirst()).allSatisfy { previous, next in
+            Set(previous).intersection(next).subtracting([Game.rareGift]).isEmpty
+        })
+        XCTAssertEqual(Set(rolls.flatMap { $0 }).count,Game.gifts.filter { $0.1 > 0 }.count)
+        let history = try XCTUnwrap(g.c.giftLast)
+        let decoded = try JSONDecoder().decode(Character.self,from:JSONEncoder().encode(g.c))
+        XCTAssertEqual(decoded.giftLast,history)
+        XCTAssertTrue(Set(g.giftOptions()).intersection(history).subtracting([Game.rareGift]).isEmpty)
         XCTAssertTrue(rolls.allSatisfy { $0.contains { Game.gifts[$0].3 < 0 } })
         var form = try XCTUnwrap(g.interact("gift", id).ask)
         XCTAssertEqual(form.options.count, 5)
@@ -1619,6 +1628,11 @@ final class CoreTests: XCTestCase {
         g.c.money = 0
         XCTAssertFalse(g.personDo(form, "go", 0).ok)
         g.c.age = 10
+        let childRolls = (0..<300).map { _ in g.giftOptions() }
+        XCTAssertTrue(childRolls.allSatisfy { $0.prefix(3).allSatisfy { Game.gifts[$0].1 == 0 } && $0.contains { Game.gifts[$0].3 < 0 } })
+        XCTAssertTrue(zip(childRolls,childRolls.dropFirst()).allSatisfy { previous, next in
+            Set(previous).intersection(next).subtracting([Game.rareGift]).isEmpty
+        })
         let kid = try XCTUnwrap(g.interact("gift", id).ask)
         XCTAssertTrue(g.personDo(kid, "go", 0).ok)
         XCTAssertEqual(g.c.money, 0)

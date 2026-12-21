@@ -658,13 +658,82 @@ const TOPICS=["whether pineapple belongs on pizza","the best way to load a dishw
 const COMPLIMENTS=["You told {n} that nobody tells a story quite like they do.","You told {n} they have the kindest laugh you know.","You told {n} you admire how they never give up.","You told {n} they make every room feel warmer.","You told {n} they are one of a kind.","You told {n} they always know exactly what to say."];
 // [name, base price, minimum bond change, maximum bond change, reaction]
 const GIFTS=[
- ["Scented candle",25,3,8,"liked it"],["Box of chocolates",30,5,10,"enjoyed it"],["Bouquet of tulips",40,5,12,"was delighted"],["Cozy blanket",45,5,12,"loved it"],["Leather wallet",60,4,11,"liked it"],["Fancy watch",250,9,18,"was impressed"],["Espresso machine",300,8,18,"was thrilled"],["Tablet computer",500,12,23,"was thrilled"],["Weekend getaway voucher",400,10,22,"was overjoyed"],["Tiny desktop cactus",12,1,5,"thought it was cute"],["Novelty potato trophy",9,-10,-4,"was a little confused"],["Rubber chicken",8,-12,-5,"didn't know what to say"],["Single loose shoelace",2,-18,-8,"looked insulted"],["Empty biscuit tin",4,-30,-15,"was disappointed"],["Used toothbrush",3,-50,-30,"was disgusted"],["Handmade card",0,4,9,"was touched"],["Paper flower",0,3,8,"smiled"],["Friendship bracelet",0,5,10,"loved it"],["Hand-drawn portrait",0,3,9,"was touched"],["Glitter-covered rock",0,-7,-3,"was puzzled"],["TrueLife Keepsake",5,100,100,"absolutely adored it"]];
-const RARE_GIFT=GIFTS.length-1;
-function giftOptions(){const kid=C().age<13,pool=kid?[[15,16,17,18],[0,1,2,3,4,9,10,11,12,13,14]]:[[0,1,2,3,4,5,6,7,8],[9,10,11],[12,13,14]];
- const ids=[];const take=(list,n)=>{const left=list.slice();while(n--&&left.length)ids.push(left.splice(ri(0,left.length-1),1)[0])};
- if(kid){take(pool[0],2);ids.push(19);take(pool[1],2)}else{take(pool[0],2);take(pool[1],1);take(pool[2],1);take(GIFTS.slice(0,15).map((_,i)=>i).filter(i=>!ids.includes(i)),1)}
+ ["Scented candle",25,3,8,"liked it"],["Box of chocolates",30,5,10,"enjoyed it"],["Bouquet of tulips",40,5,12,"was delighted"],["Cozy blanket",45,5,12,"loved it"],["Leather wallet",60,4,11,"liked it"],["Fancy watch",250,9,18,"was impressed"],["Espresso machine",300,8,18,"was thrilled"],["Tablet computer",500,12,23,"was thrilled"],["Weekend getaway voucher",400,10,22,"was overjoyed"],["Tiny desktop cactus",12,1,5,"thought it was cute"],["Novelty potato trophy",9,-10,-4,"was a little confused"],["Rubber chicken",8,-12,-5,"didn't know what to say"],["Single loose shoelace",2,-18,-8,"looked insulted"],["Empty biscuit tin",4,-30,-15,"was disappointed"],["Used toothbrush",3,-50,-30,"was disgusted"],["Handmade card",0,4,9,"was touched"],["Paper flower",0,3,8,"smiled"],["Friendship bracelet",0,5,10,"loved it"],["Hand-drawn portrait",0,3,9,"was touched"],["Glitter-covered rock",0,-7,-3,"was puzzled"],["TrueLife Keepsake",5,100,100,"absolutely adored it"],
+ ["Fresh fruit basket",22,3,8,"enjoyed it"],
+ ["Personalized coffee mug",18,4,9,"loved the personal touch"],
+ ["Favorite book",24,4,10,"was delighted"],
+ ["Board game",35,4,11,"couldn't wait to play"],
+ ["Gourmet cookie box",28,4,10,"was delighted"],
+ ["Silk scarf",65,5,12,"was impressed"],
+ ["Houseplant",32,3,9,"liked it"],
+ ["Art supplies",48,4,12,"was excited to create something"],
+ ["Watercolor painting",85,5,13,"admired it"],
+ ["Concert tickets",150,8,17,"was thrilled"],
+ ["Restaurant gift card",100,6,14,"was looking forward to dinner"],
+ ["Cooking class voucher",120,6,15,"was excited to try it"],
+ ["Spa day voucher",180,8,18,"was overjoyed"],
+ ["Luxury perfume",140,6,15,"loved the scent"],
+ ["Wireless headphones",180,8,17,"was thrilled"],
+ ["Digital camera",450,10,22,"couldn't wait to use it"],
+ ["Gaming console",550,12,23,"was thrilled"],
+ ["Designer handbag",1200,12,23,"was blown away"],
+ ["Diamond earrings",2400,14,23,"was overjoyed"],
+ ["Gold bracelet",900,10,22,"was thrilled"],
+ ["Luxury fountain pen",210,7,16,"was impressed"],
+ ["Travel luggage set",350,9,19,"was delighted"],
+ ["Home theater system",1800,13,23,"was amazed"],
+ ["Gaming PC",2200,13,23,"was ecstatic"],
+ ["City break voucher",1600,12,23,"was overjoyed"],
+ ["Custom photo album",55,5,12,"was touched"],
+ ["Handwritten recipe book",38,4,11,"was touched"],
+ ["Personalized keychain",14,3,8,"liked it"],
+ ["Movie night basket",45,4,10,"was delighted"],
+ ["Succulent terrarium",45,3,10,"admired it"],
+ ["Knitted winter hat",30,3,9,"loved it"],
+ ["Box of artisan tea",28,4,10,"enjoyed it"],
+ ["Running shoes",115,5,13,"was pleased"],
+ ["Cooking utensil set",65,4,12,"liked it"],
+ ["Puzzle collection",22,3,9,"was pleased"],
+ ["Novelty socks",10,0,3,"laughed a little"],
+ ["Miniature desk bell",7,-3,2,"wasn't sure what to do with it"],
+ ["Plastic dinosaur",5,-2,3,"gave a puzzled smile"],
+ ["Tiny snow globe",15,0,4,"thought it was cute"],
+ ["Wacky refrigerator magnet",6,-3,3,"laughed awkwardly"],
+ ["Roll of bubble wrap",4,-4,1,"looked confused"],
+ ["Unusual rubber duck",8,-5,1,"was amused and confused"],
+ ["A bag of ordinary pebbles",3,-12,-5,"was unimpressed"],
+ ["Empty picture frame",8,-18,-8,"was disappointed"],
+ ["Broken umbrella",4,-24,-12,"looked annoyed"],
+ ["Mismatched worn socks",2,-30,-15,"was offended"],
+ ["Half-eaten sandwich",1,-38,-22,"was appalled"],
+ ["Cracked phone case",3,-20,-9,"was irritated"],
+ ["Jar of stale popcorn",3,-22,-10,"was disappointed"],
+ ["Used dish sponge",2,-48,-30,"was disgusted"],
+ ["Bag of lint",1,-30,-15,"looked insulted"],
+ ["Expired gift voucher",5,-35,-18,"felt cheated"],
+ ["Broken alarm clock",8,-24,-12,"was annoyed"],
+ ["Dusty empty bottle",2,-19,-8,"was baffled"],
+ ["Tangled old earphones",5,-25,-12,"was frustrated"],
+ ["Homemade bookmark",0,3,8,"was touched"],
+ ["Origami animal",0,3,8,"smiled"],
+ ["Decorated photo frame",0,4,10,"loved it"],
+ ["Homemade coupon book",0,4,10,"thought it was sweet"],
+ ["Paper crown",0,3,7,"laughed happily"],
+ ["Handwritten poem",0,4,10,"was touched"],
+ ["Painted pebble",0,3,7,"thought it was sweet"],
+ ["Paper collage",0,3,9,"admired it"],
+ ["Crumpled scrap of paper",0,-8,-3,"looked confused"],
+ ["Empty paper bag",0,-12,-5,"was disappointed"],
+ ["Scribbled complaint note",0,-15,-7,"looked offended"],
+ ["Bent paperclip",0,-8,-3,"was puzzled"],
+ ["Muddy leaf",0,-10,-4,"was unimpressed"]];
+const RARE_GIFT=20;
+function giftOptions(){const c=C(),ids=[],last=c.giftLast||[],paid=GIFTS.map((_,i)=>i).filter(i=>i!==RARE_GIFT&&GIFTS[i][1]>0),free=GIFTS.map((_,i)=>i).filter(i=>GIFTS[i][1]===0);
+ const take=(list,n)=>{while(n--){const available=list.filter(i=>!ids.includes(i)),fresh=available.filter(i=>!last.includes(i)),pool=fresh.length?fresh:available;if(!pool.length)break;ids.push(pool[ri(0,pool.length-1)])}};
+ if(c.age<13){take(free.filter(i=>GIFTS[i][2]>0),2);take(free.filter(i=>GIFTS[i][3]<0),1);take(paid.filter(i=>GIFTS[i][1]<=60),2)}
+ else{take(paid.filter(i=>GIFTS[i][2]>=3),2);take(paid.filter(i=>GIFTS[i][2]>=-12&&GIFTS[i][3]<=5),1);take(paid.filter(i=>GIFTS[i][2]<-12&&GIFTS[i][3]<0),1);take(paid,1)}
  if(ch(.03))ids[4]=RARE_GIFT;
- return ids}
+ c.giftLast=ids.slice();return ids}
 function giftAllowed(p){if(!p?.alive||!C().alive||C().prison)return false;
  if(isTeam(p))return workActions(p).includes("gift");if(isSchoolPerson(p))return schoolActions(p).includes("gift");if(isTenant(p))return !!tenantProp(p.id)&&tenantActions(p).includes("gift");
  return personActions(p).includes("gift")}
