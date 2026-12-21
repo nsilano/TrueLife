@@ -518,7 +518,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];employeeActions=[];staffRene
   exp.push(["Upkeep: "+p.name,upkeepOf(p)]);exp.push(["Property tax: "+p.name,propertyTax(p)]);
   p.cond=Math.max(5,p.cond-ri(1,5));appreciate(p,hmkt)}
  rentalBills.push(...exp.slice(propertyStart));
- for(const g of c.garage){exp.push(["Upkeep: "+g.name,Math.round(g.value*g.up+g.fix)]);g.value=Math.round(g.value*(1-g.dep));g.cond=Math.max(5,g.cond-ri(2,6))}
+ for(const g of c.garage){exp.push(["Upkeep: "+g.name,Math.round(g.value*g.up+g.fix)]);g.value=Math.round(g.value*(1-g.dep));g.cond=Math.max(5,g.cond-ri(2,6));staffGarageService(g,exp)}
  if(!c.prison&&home.kind==="none"&&a>=18)exp.push(["Food",px(1200)]);
  else if(!c.prison&&home.kind!=="parents"&&a>=18)exp.push(["Food",DIETS[c.habits.diet].food]);
  else if(!c.prison&&a>=18&&home.kind==="parents")exp.push(["Chipping in at home",px(1500)]);

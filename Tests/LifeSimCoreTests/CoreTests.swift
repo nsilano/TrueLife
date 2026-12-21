@@ -673,6 +673,38 @@ final class CoreTests: XCTestCase {
         XCTAssertFalse(g.useGarage(0, withStaff: true).ok)
     }
 
+    func testEmployeeTerms() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States")
+        g.c.age = 35; g.c.money = 100_000_000
+        for k in Game.staffRoles { XCTAssertTrue(g.staffHire(k).ok) }
+        XCTAssertEqual(g.staffTerm("social","posts"), "3")
+        XCTAssertFalse(g.staffTermSet("social","posts","99").ok)
+        XCTAssertTrue(g.staffTermSet("social","posts","2").ok)
+        XCTAssertTrue(g.staffTermSet("social","scope","youtube").ok)
+        XCTAssertTrue(g.staffTermSet("social","minFollowers","1000").ok)
+        var account = SocialAccount(); account.f = 2000
+        g.c.social.acc = ["instagram": account, "youtube": account]
+        g.staffSocial()
+        XCTAssertEqual(g.c.social.acc?["instagram"]?.yp, 0)
+        XCTAssertEqual(g.c.social.acc?["youtube"]?.yp, 2)
+        XCTAssertTrue(g.staffTermSet("finance","investCap","10000").ok)
+        let invested = g.c.invest; g.staffInvest()
+        XCTAssertEqual(g.c.invest - invested, Pr.px(10000))
+        XCTAssertTrue(g.staffTermSet("captain","tripBudget","1000").ok)
+        XCTAssertNotNil(g.staffTripStop("captain",Pr.px(1001)))
+        XCTAssertTrue(g.staffTermSet("captain","threshold","85").ok)
+        var boat = GarageItem(kind: "boat",name: "Test Boat",cost: 100000,value: 100000,cond: 60,bought: 35,up: 0.01,fix: 0,dep: 0.01)
+        var exp: [FinRow] = []; g.staffGarageService(&boat,&exp)
+        XCTAssertGreaterThan(boat.cond,60); XCTAssertEqual(exp.count,1)
+        let m = try XCTUnwrap(g.employee("social"))
+        let restored = try JSONDecoder().decode(Employee.self, from: JSONEncoder().encode(m))
+        XCTAssertEqual(restored.terms?["scope"],"youtube")
+        g.c.age += 1; g.staffRenew(&exp)
+        XCTAssertEqual(g.employee("captain")?.serviceSpent,0)
+        XCTAssertEqual(g.staffTerm("captain","tripBudget"),"1000")
+    }
+
     func testAnnualEmployeeActionsTimeline() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil, country: "United States")

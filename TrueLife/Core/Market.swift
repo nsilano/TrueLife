@@ -225,6 +225,7 @@ extension Game {
         if withStaff, role == "pilot", m != nil, !pilotCertified(g.name) { return NO("Your pilot needs certification for the " + g.name + ".") }
         guard withStaff ? m != nil : c.lic[role == "pilot" ? "pilot" : "boat"] == true else { return NO("You need the appropriate license or hired crew.") }
         let cost = fuel + (withStaff ? staffFee(role, g) : 0)
+        if withStaff, let stop = staffTripStop(role,cost) { return NO(stop) }
         if c.money < cost { return NO("The outing would cost \(Fmt.money(cost)).") }
         if (g.used ?? 0) == c.age && c.age > 0 { return NO("You already took your \(g.name) out this year.") }
         return act(10) {

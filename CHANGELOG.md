@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Employee management terms (web + Swift): Hired and Available to Hire banners reorganize all roles including property manager. Social posting frequency, managed platform and follower minimum; finance cash reserve, allocation and cap; mechanic condition threshold, storage policy and budget; pilot/captain trip limit, per-trip budget, optional vehicle maintenance and budget. Terms persist per hire and defaults match existing behavior. Employee summary/activity cards are spaced and non-shrinking on web. Web engine regressions pass; Swift/browser verification pending.
 - Gift variety (web + Swift): 89 gifts (previously 21), five distinct options each opening, ordinary gifts do not repeat from immediately preceding picker, including after reload. Guaranteed bad gift, affordable handmade choices for under-13s and rare 3% instant-100 Keepsake intact. Relationship and actor gift limits unaffected. Web engine tests passed; Swift/browser verification pending.
 - Awards acceptance speech result (web + Swift): gratitude, length and smugness display three neutral-blue read-only 0–100 intensity bars instead of numeric rows. Speech controls, scoring, narrative and fame/mood deltas unchanged. Acting engine tests passed; Swift/browser verification pending.
 - Rare child actor pathway (web + Swift): eligible ages 6–8 have a 0.5% annual offer; accepted children train, audition for age-appropriate roles, retain 30% of pay, and build credits and fame. Parents run Instagram/YouTube until 16; at 18 the normal acting career opens with all progress and a starter agent after three credits. DEV → Acting forces the real prompt. School navigation now opens from the first enrolled year (including age 11 middle school); all 41 club skill mappings retained. Web engine regression tests passed; Swift and browser verification pending.
@@ -63,6 +64,7 @@ _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
 ### Build and test status (updated 2026-12-21)
+- Employee terms, employees, portfolio, car value, jet vacation and pilot certification engine regressions pass. Added native regression and browser tap/layout regression; Swift and Chromium runtime unavailable.
 - Child actor pathway: child_actor.js, school_club_skills.js, acting_parent_balance.js and actor_engine.js pass. Added 375×667 child_actor_ui.js and native testChildActorPathway; Chromium wrapper exists but actual binary absent, and Swift compiler unavailable.
 - Rental rebalance and employee action log: web engine regressions pass, including 60 seeds for each 1/2/5/10-property portfolio over six years (cash and mortgages) and new tenant/legacy save handling. Portfolio, employee, actor mortgage and car value regressions pass. Swift changes/tests and web browser rendering unverified here (Swift unavailable, Chromium binary missing).
 - Rental balance, portfolio, actor mortgage, employees and car value web regressions passed; Swift regression added but toolchain unavailable.
@@ -126,6 +128,21 @@ _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (employee terms and hired grouping) – 2026-12-21, ChatGPT
+**What the owner asked for:** More controls for all employee types, fix Social Media Manager layout, and group hired employees separately from available hires.
+
+**What changed for the player:** The Employees screen now separates Hired and Available to Hire; property managers are included. Each hired employee has a Terms section. Social managers can change frequency, managed account and minimum real followers. Finance managers can change cash reserve, surplus allocation and yearly cap. Mechanics can set service condition, annual maintenance budget and whether to include stored cars. Pilots and captains can set annual trip limits, maximum per-trip transport cost, and optional preventive maintenance threshold and annual budget. Aircraft certification remains mandatory for delegated flights and maintenance; self-operated outings are not restricted by staff trip terms. Activity shows maintenance spending. Web employee cards have explicit spacing and non-shrinking layout.
+
+**How it works (code):** Optional terms and annual service spending on Employee, with legacy defaults and validated setting prompts. Payroll resets annual usage/spend but retains terms. Crew maintenance is off by default, costs the greater of $200 local or 0.1% of current vehicle value and restores 12–22 condition; checks cash, budget and certification; logged with other employee actions. Crew trip budget includes direct fuel and crew fees or round-trip private jet transport, not lodging. Unlimited is the default. Rehire restores defaults. Existing property manager logic unchanged.
+
+**Web ↔ Swift parity:** Implemented both. Native build pending.
+
+**Tests:** employee_terms.js, employees.js, portfolio.js, car_value.js, jet_vacation.js, pilot_certification.js passed. Updated the old employees test to match the existing counted Employee Actions heading. Added native and browser tap/layout regressions; runtime unavailable.
+
+**Files touched:** web/src/work.js, screens2.js, shell.html, market.js, actions.js, engine.js, web/dist/index.html, web/test/employee_terms.js, employee_terms_ui.js, employees.js, TrueLife/Core/Employees.swift, Aging.swift, Market.swift, Actions.swift, TrueLife/Views/AssetsScreens.swift, TrueLife/App/GameStore.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Compile Swift, verify mobile browser layout and actual taps when available.
 
 ### Changed (gift variety and rotating choices) – 2026-12-21, ChatGPT
 **What the owner asked for:** More gift options; the same handful of gifts were appearing repeatedly.

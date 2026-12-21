@@ -4,6 +4,8 @@ public struct Employee: Codable, Equatable {
     public var name: String
     public var paidAge: Int
     public var trips = 0, posts = 0, invested = 0, services = 0
+    public var terms: [String: String]? = nil
+    public var serviceSpent: Int? = nil
     public var certs: [String]? = nil
     public var paidSalary: Int? = nil
     public var socialAge: Int? = nil, investAge: Int? = nil
@@ -23,10 +25,10 @@ extension Game {
     public static let staffRoles = ["pilot", "finance", "social", "captain", "mechanic"]
     public static let staffCatalog: [String: EmployeeRole] = [
         "pilot": .init(title: "Private Pilot", salary: 100000, fee: 0, icon: "plane", art: "license_pilot", desc: "Annual compensation is based on your highest-cost certification. Each aircraft model needs its own certification and flight fee; larger aircraft may require two pilots."),
-        "finance": .init(title: "Finance Manager", salary: 3000, fee: 0, icon: "chart", art: "growth_green", desc: "Invests 10% of cash above $50,000 (local equivalent) after yearly bills. Investment returns are not guaranteed."),
-        "social": .init(title: "Social Media Manager", salary: 12000, fee: 0, icon: "phone", art: "social_post", desc: "Schedules up to three posts per existing account yearly, within your post limit. Eligible accounts earn normal platform payouts."),
+        "finance": .init(title: "Finance Manager", salary: 3000, fee: 0, icon: "chart", art: "growth_green", desc: "Invests surplus cash after yearly bills according to your terms. Investment returns are not guaranteed."),
+        "social": .init(title: "Social Media Manager", salary: 12000, fee: 0, icon: "phone", art: "social_post", desc: "Schedules posts on existing accounts according to your terms, within platform limits. Eligible accounts earn normal platform payouts."),
         "captain": .init(title: "Boat Captain", salary: 40000, fee: 1000, icon: "vehicle", art: "license_boat", desc: "A licensed captain stays on standby for your boats. Pay a separate service fee on each outing."),
-        "mechanic": .init(title: "Fleet Mechanic", salary: 10000, fee: 0, icon: "wrench", art: "vehicle_repair", desc: "Services owned cars below 85 condition each year, including stored cars, when you can afford the usual maintenance fee.")
+        "mechanic": .init(title: "Fleet Mechanic", salary: 10000, fee: 0, icon: "wrench", art: "vehicle_repair", desc: "Services owned cars according to your condition threshold and budget.")
     ]
     public func employee(_ k: String) -> Employee? { c.staff?[k] }
     static let pilotTypes: [String: PilotProfile] = [
@@ -150,15 +152,15 @@ extension Game {
             let salary = staffSalary(k)
             if cash < salary { employeeLog("\(m.name) left because you couldn't pay their salary."); c.staff?.removeValue(forKey: k); continue }
             cash -= salary; exp.append(FinRow(name: d.title + " salary", amount: salary))
-            m.paidAge = c.age; if k == "pilot" { m.paidSalary = pilotRawSalary() }; m.trips = 0; m.posts = 0; m.invested = 0; m.services = 0; c.staff?[k] = m
+            m.paidAge = c.age; if k == "pilot" { m.paidSalary = pilotRawSalary() }; m.trips = 0; m.posts = 0; m.invested = 0; m.services = 0; m.serviceSpent = 0; c.staff?[k] = m
         }
     }
     func staffSocial() {
         guard var m = employee("social"), c.prison == nil, m.socialAge != c.age else { return }
         socEnsure(); var n = 0
         for pid in Game.platOrder {
-            guard var a = socAcc(pid) else { continue }
-            let count = min(3, postsLeft(pid))
+            guard var a = socAcc(pid), (staffTerm("social","scope") == "all" || staffTerm("social","scope") == pid), a.f >= staffTermInt("social","minFollowers") else { continue }
+            let count = min(staffTermInt("social","posts"), postsLeft(pid))
             a.yp += count; a.posts += count; c.social.acc?[pid] = a; n += count
         }
         c.social.posts += n; m.posts = n; m.socialAge = c.age; c.staff?["social"] = m
@@ -166,15 +168,16 @@ extension Game {
     }
     func staffInvest() {
         guard var m = employee("finance"), m.investAge != c.age else { return }
-        let n = max(0, Int(floor(Double(c.money - Pr.px(50000)) * 0.1)))
+        let cap = staffTermInt("finance","investCap")
+        let n = min(cap > 0 ? Pr.px(cap) : Int.max, max(0, Int(floor(Double(c.money - Pr.px(staffTermInt("finance","reserve"))) * (Double(staffTermInt("finance","investPercent")) / 100)))))
         m.investAge = c.age; m.invested = n; c.staff?["finance"] = m
         if n > 0 { c.money -= n; c.invest += n; employeeLog("\(m.name) invested \(Fmt.money(n)) from your surplus cash.") }
     }
     func staffService(_ k: inout Car, _ exp: inout [FinRow]) {
-        guard var m = employee("mechanic"), !k.isStolen, k.cond < 85 else { return }
+        guard var m = employee("mechanic"), !k.isStolen, k.cond < staffTermInt("mechanic","threshold"), !k.isStored || staffTerm("mechanic","stored") == "yes" else { return }
         let cost = carMaintCost(k)
-        guard c.money - exp.reduce(0, { $0 + $1.amount }) >= cost else { return }
-        exp.append(FinRow(name: "Fleet mechanic service", amount: cost)); k.cond = min(100, k.cond + ri(12, 22)); m.services += 1; c.staff?["mechanic"] = m
+        guard staffMaintenanceAllowed("mechanic",cost,exp) else { return }
+        exp.append(FinRow(name: "Fleet mechanic service", amount: cost)); k.cond = min(100, k.cond + ri(12, 22)); m.services += 1; m.serviceSpent = (m.serviceSpent ?? 0) + cost; c.staff?["mechanic"] = m
         employeeLog("\(m.name) serviced your \(k.name) for \(Fmt.money(cost)).")
     }
     public func garageTripAsk(_ i: Int) -> Result {
@@ -184,9 +187,107 @@ extension Game {
         var p = PurchaseInfo(sid: "staff", lid: String(i), icon: Game.staffCatalog[k]!.icon, title: k == "pilot" ? "Private flight" : "Boat outing", cat: "Vehicle", desc: "Take your \(g.name) out for the day.")
         p.act = "staffride"; p.rows = [("Fuel", Fmt.money(fuel))]
         if c.lic[k == "pilot" ? "pilot" : "boat"] == true { p.buttons.append(("Operate it yourself", "\(i)|self")) }
-        if let m = m, staffQualified(g) { p.rows += [("Crew fee", Fmt.money(staffFee(k,g))), ("Total with crew", Fmt.money(fuel + staffFee(k,g)))]; p.buttons.append(("Go with \(m.name)", "\(i)|staff")) }
+        let stop = staffQualified(g) ? staffTripStop(k,fuel + staffFee(k,g)) : nil
+        if let stop { p.desc += " " + stop }
+        if let m = m, staffQualified(g), stop == nil { p.rows += [("Crew fee", Fmt.money(staffFee(k,g))), ("Total with crew", Fmt.money(fuel + staffFee(k,g)))]; p.buttons.append(("Go with \(m.name)", "\(i)|staff")) }
         if k == "pilot", m != nil, !pilotCertified(g.name) { p.desc += " Your pilot needs certification before they can fly it." }
-        guard !p.buttons.isEmpty else { return NO("You need the appropriate license or a hired \(Game.staffCatalog[k]!.title.lowercased()).") }
+        guard !p.buttons.isEmpty else { return NO(stop ?? "You need the appropriate license or a hired \(Game.staffCatalog[k]!.title.lowercased()).") }
         var r = R(""); r.ask = p; return r
+    }
+}
+
+public struct EmployeeTerm {
+    public let key: String, title: String, desc: String, base: String, values: [String], format: String
+}
+
+extension Game {
+    static let employeeTerms: [String: [EmployeeTerm]] = [
+        "social": [
+            .init(key: "posts", title: "Posts per account", desc: "Maximum automatic posts per account each year, within normal platform limits.", base: "3", values: ["0", "1", "2", "3", "4", "6"], format: "posts"),
+            .init(key: "scope", title: "Managed accounts", desc: "Choose which existing platform accounts your manager handles.", base: "all", values: ["all", "instagram", "tiktok", "twitter", "youtube", "facebook", "snapchat"], format: "platform"),
+            .init(key: "minFollowers", title: "Minimum followers", desc: "Only schedule posts on accounts with at least this many real followers.", base: "0", values: ["0", "100", "1000", "10000", "100000"], format: "followers")
+        ],
+        "finance": [
+            .init(key: "reserve", title: "Cash reserve", desc: "Keep this amount available after annual bills before investing.", base: "50000", values: ["10000", "50000", "100000", "250000", "1000000"], format: "money"),
+            .init(key: "investPercent", title: "Investment allocation", desc: "Invest this share of cash above your reserve.", base: "10", values: ["0", "5", "10", "20", "30"], format: "percent"),
+            .init(key: "investCap", title: "Annual investment cap", desc: "Maximum amount your manager may invest each year.", base: "0", values: ["0", "10000", "50000", "250000", "1000000"], format: "limitMoney")
+        ],
+        "mechanic": [
+            .init(key: "threshold", title: "Service below", desc: "Automatically service cars below this condition.", base: "85", values: ["0", "70", "85", "95"], format: "condition"),
+            .init(key: "serviceBudget", title: "Annual service budget", desc: "Maximum total delegated maintenance spending each year.", base: "0", values: ["0", "1000", "5000", "25000", "100000"], format: "limitMoney"),
+            .init(key: "stored", title: "Stored cars", desc: "Include cars in long-term storage in automatic service.", base: "yes", values: ["yes", "no"], format: "toggle")
+        ],
+        "pilot": [
+            .init(key: "tripLimit", title: "Annual trip limit", desc: "Maximum crew-operated outings or private round trips each year.", base: "0", values: ["0", "1", "3", "5", "10", "20"], format: "limitCount"),
+            .init(key: "tripBudget", title: "Per-trip budget", desc: "Maximum fuel and crew fees per outing or private round trip.", base: "0", values: ["0", "10000", "50000", "100000", "250000", "1000000"], format: "limitMoney"),
+            .init(key: "threshold", title: "Service below", desc: "Authorize preventive maintenance on qualified vehicles below this condition.", base: "0", values: ["0", "70", "85", "95"], format: "condition"),
+            .init(key: "serviceBudget", title: "Annual service budget", desc: "Maximum total delegated maintenance spending each year.", base: "0", values: ["0", "10000", "50000", "100000", "250000", "1000000"], format: "limitMoney")
+        ],
+        "captain": [
+            .init(key: "tripLimit", title: "Annual trip limit", desc: "Maximum crew-operated outings or private round trips each year.", base: "0", values: ["0", "1", "3", "5", "10", "20"], format: "limitCount"),
+            .init(key: "tripBudget", title: "Per-trip budget", desc: "Maximum fuel and crew fees per outing or private round trip.", base: "0", values: ["0", "1000", "5000", "25000", "100000", "500000"], format: "limitMoney"),
+            .init(key: "threshold", title: "Service below", desc: "Authorize preventive maintenance on qualified vehicles below this condition.", base: "0", values: ["0", "70", "85", "95"], format: "condition"),
+            .init(key: "serviceBudget", title: "Annual service budget", desc: "Maximum total delegated maintenance spending each year.", base: "0", values: ["0", "1000", "5000", "25000", "100000", "500000"], format: "limitMoney")
+        ]
+    ]
+    public func staffTermDefs(_ k: String) -> [EmployeeTerm] { Game.employeeTerms[k] ?? [] }
+    public func staffTerm(_ k: String, _ key: String) -> String {
+        guard let d = staffTermDefs(k).first(where: { $0.key == key }) else { return "" }
+        let v = employee(k)?.terms?[key] ?? d.base
+        return d.values.contains(v) ? v : d.base
+    }
+    func staffTermInt(_ k: String, _ key: String) -> Int { Int(staffTerm(k,key)) ?? 0 }
+    public func staffTermLabel(_ d: EmployeeTerm, _ v: String) -> String {
+        switch d.format {
+        case "money": return Fmt.money(Pr.px(Int(v) ?? 0))
+        case "limitMoney": return v == "0" ? "Unlimited" : Fmt.money(Pr.px(Int(v) ?? 0))
+        case "limitCount": return v == "0" ? "Unlimited" : v + " trips"
+        case "percent": return v + "%"
+        case "condition": return v == "0" ? "Off" : v + "% condition"
+        case "posts": return v == "0" ? "Paused" : v + " per year"
+        case "followers": return v == "0" ? "Any account" : (Int(v) ?? 0).formatted() + " followers"
+        case "platform": return v == "all" ? "All accounts" : ["instagram":"Instagram","tiktok":"TikTok","twitter":"Twitter","youtube":"YouTube","facebook":"Facebook","snapchat":"Snapchat"][v] ?? v
+        case "toggle": return v == "yes" ? "Include" : "Exclude"
+        default: return v
+        }
+    }
+    public func staffTermAsk(_ k: String, _ key: String) -> Result {
+        guard employee(k) != nil, let d = staffTermDefs(k).first(where: { $0.key == key }), let role = Game.staffCatalog[k] else { return NO("Choose a hired employee's term.") }
+        let current = staffTerm(k,key), values = [current] + d.values.filter { $0 != current }
+        var p = PurchaseInfo(sid: "staffterm", lid: k, icon: role.icon, title: d.title, cat: "Employee Terms", desc: d.desc)
+        p.pact = "staffterm"; p.formLabel = "Setting"; p.options = values.map { staffTermLabel(d,$0) }; p.ctx = ["key":key,"values":values.joined(separator:"|")]
+        p.buttons = [("Save terms","save")]
+        var r = R(""); r.ask = p; return r
+    }
+    public func staffTermConfirm(_ p: PurchaseInfo, _ value: Int) -> Result {
+        let values = (p.ctx["values"] ?? "").split(separator: "|").map(String.init)
+        guard values.indices.contains(value) else { return NO("Choose a valid employment term.") }
+        return staffTermSet(p.lid,p.ctx["key"] ?? "",values[value])
+    }
+    public func staffTermSet(_ k: String, _ key: String, _ value: String) -> Result {
+        guard var m = employee(k), let d = staffTermDefs(k).first(where: { $0.key == key }), d.values.contains(value), c.age >= 18, c.prison == nil else { return NO("Choose a valid employment term.") }
+        return act(0) {
+            var terms = m.terms ?? [:]; terms[key] = value; m.terms = terms; c.staff?[k] = m
+            return R(m.name + "'s " + d.title.lowercased() + " is now " + staffTermLabel(d,value) + ".")
+        }
+    }
+    func staffTripStop(_ k: String, _ cost: Int) -> String? {
+        let n = staffTermInt(k,"tripLimit"), b = staffTermInt(k,"tripBudget")
+        if n > 0, (employee(k)?.trips ?? 0) >= n { return "Your crew has reached its annual trip limit." }
+        if b > 0, cost > Pr.px(b) { return "This trip exceeds your crew's per-trip budget." }
+        return nil
+    }
+    func staffMaintenanceAllowed(_ k: String, _ cost: Int, _ exp: [FinRow]) -> Bool {
+        let b = staffTermInt(k,"serviceBudget")
+        return (b == 0 || (employee(k)?.serviceSpent ?? 0) + cost <= Pr.px(b)) && c.money - exp.reduce(0, { $0 + $1.amount }) >= cost
+    }
+    func staffGarageService(_ g: inout GarageItem, _ exp: inout [FinRow]) {
+        let k = staffRole(g)
+        guard var m = employee(k), staffQualified(g), g.cond < staffTermInt(k,"threshold"), let role = Game.staffCatalog[k] else { return }
+        let cost = max(Pr.px(200),jsRound(Double(g.value) * 0.001))
+        guard staffMaintenanceAllowed(k,cost,exp) else { return }
+        exp.append(FinRow(name: role.title + " maintenance", amount: cost))
+        g.cond = min(100,g.cond + ri(12,22)); m.services += 1; m.serviceSpent = (m.serviceSpent ?? 0) + cost; c.staff?[k] = m
+        employeeLog(m.name + " arranged maintenance for your " + g.name + " for " + Fmt.money(cost) + ".")
     }
 }

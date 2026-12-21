@@ -1,0 +1,36 @@
+// Saved employment terms change the actual automated behavior, without changing legacy defaults.
+const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
+const h=fs.readFileSync(__dirname+"/../dist/index.html","utf8");
+vm.runInNewContext(h.slice(h.indexOf("const CONTENT = "),h.indexOf("// ---------- Save ----------"))+`
+newLife("Test","Employer","female",{country:"United States"});
+const c=C();c.age=35;c.money=1e9;c.people=[];c.st.energy=100;
+for(const k of Object.keys(EMPLOYEES))assert(staffHire(k).ok);
+assert.equal(staffTerm("social","posts"),"3");
+assert.equal(staffTerm("pilot","threshold"),"0");
+assert(!staffTermSet("social","posts","99").ok);
+const set=(k,d,v)=>assert(staffTermSet(k,d,v).ok);
+set("social","posts","2");set("social","scope","youtube");set("social","minFollowers","1000");
+assert.equal(staffTermAsk("social","scope").ask.form[0].val,"youtube");
+c.social.acc={instagram:{f:90000,yp:0,posts:0},youtube:{f:1200,yp:0,posts:0}};
+staffSocial();assert.equal(c.social.acc.instagram.yp,0);assert.equal(c.social.acc.youtube.yp,2);
+set("finance","reserve","100000");set("finance","investPercent","20");set("finance","investCap","10000");
+const initial=c.invest;staffInvest();assert.equal(c.invest-initial,px(10000));
+set("mechanic","stored","no");set("mechanic","threshold","95");set("mechanic","serviceBudget","1000");
+const car={name:"Stored",tier:"sport",mood:8,value:10000,cond:80,stored:true};let exp=[];
+staffService(car,exp);assert.equal(exp.length,0);
+set("mechanic","stored","yes");staffService(car,exp);assert.equal(exp.length,1);assert.equal(employee("mechanic").serviceSpent,exp[0][1]);
+employee("mechanic").serviceSpent=px(1000);car.cond=60;staffService(car,exp);assert.equal(exp.length,1);
+const boat={kind:"boat",name:"Test Boat",value:100000,cond:60};c.garage=[boat,{...boat,name:"Second Boat"}];
+set("captain","tripLimit","1");set("captain","tripBudget","1000");assert(!useGarage(0,true).ok);assert(!garageTripAsk(0).ok);
+set("captain","tripBudget","5000");assert(useGarage(0,true).ok);assert(!useGarage(1,true).ok);
+c.lic.boat=true;assert(useGarage(1,false).ok);
+set("captain","threshold","85");set("captain","serviceBudget","1000");exp=[];staffGarageService(boat,exp);assert.equal(exp.length,1);assert(boat.cond>60);
+const plane={kind:"plane",cls:"Jet",name:"Gulfstream G650ER",value:1000000,cond:50};c.garage.push(plane);
+set("pilot","threshold","85");staffGarageService(plane,exp);assert.equal(plane.cond,50);
+employee("pilot").certs=[plane.name];staffGarageService(plane,exp);assert(plane.cond>50);
+set("pilot","tripBudget","10000");assert(!useGarage(2,true).ok);assert(!vacation("vacation|lisbon|jet2").ok);
+const saved=JSON.parse(JSON.stringify(c.staff));c.staff=saved;assert.equal(staffTerm("social","scope"),"youtube");
+c.age++;staffRenew([]);assert.equal(employee("captain").trips,0);assert.equal(employee("mechanic").serviceSpent,0);assert.equal(staffTerm("captain","tripLimit"),"1");
+assert(staffFire("social").ok);assert(!staffTermSet("social","posts","4").ok);assert(staffHire("social").ok);assert.equal(staffTerm("social","posts"),"3");
+console.log("PASS employment terms, saved settings, staff restrictions, budgets, qualifications, reset and rehire");
+`,{console,assert,Math,JSON});

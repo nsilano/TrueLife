@@ -112,6 +112,7 @@ final class GameStore {
         guard let b = buy else { return }
         buy = nil
         if b.sid == "social" { run { game.socDo(b, mode, value) }; return }
+        if b.sid == "staffterm" { run { game.staffTermConfirm(b, value) }; return }
         run { game.personDo(b, mode, value) }
     }
     func confirmBuy(_ mode: String) {

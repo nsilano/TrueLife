@@ -339,6 +339,7 @@ extension Game {
         guard let O = tripOpt(p[0], p[1]), !(X.isNull && J == nil) else { return NO("Pick a trip.") }
         if c.age < 18 { return NO("You'll need to be 18 to plan your own trips.") }
         let cost = tripCost(p[0], p[1], p[2])
+        if let J { let km = Double(O.km), transport = jsRound(2 * (Double(J.fuel) * max(0.5, km / 2000) + Double(J.fee) * max(1, km / 4000))); if let stop = staffTripStop("pilot",transport) { return NO(stop) } }
         if c.money < cost { return NO("This trip costs \(Fmt.money(cost)).") }
         if let e = yrLimit("trip", 2, "gone on enough trips") { return e }
         yrBump("trip")

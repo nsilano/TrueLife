@@ -203,6 +203,10 @@ nav .tab{font-size:11px}
 .pgbody>.card,.pgbody>.banner,.pgbody>.confirm,.pgbody>.prim{margin:12px 16px 0}
 .pgbody>.card+.sec{margin-top:12px}
 .pgbody>.card.actor-summary{margin-bottom:12px}
+.pgbody>.card.employee-card{margin-bottom:12px;flex-shrink:0}
+.pgbody:has(>.employee-card)>.li,.pgbody:has(>.employee-card)>.sec{flex-shrink:0}
+.employee-card .il{align-items:flex-start;flex-wrap:wrap}
+.employee-card .il b{margin-left:auto;text-align:right;overflow-wrap:anywhere}
 .actor-summary .sr{grid-template-columns:minmax(0,44%) minmax(0,1fr) 32px}
 .actor-summary .sr>span{white-space:normal;overflow-wrap:anywhere;min-width:0}
 .actor-summary .il span,.actor-summary .il b{min-width:0;overflow-wrap:anywhere}

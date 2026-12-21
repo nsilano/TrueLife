@@ -378,14 +378,23 @@ struct EmployeesScreen: View {
         let _ = store.rev
         let g = store.game
         Page(title: "Employees") {
-            NavigationLink(value: Route.propMgr) {
-                Row(icon: "id", title: "Property Manager", sub: store.c.pm.map { $0.name + " · " + $0.tag } ?? "Hire someone to run your rentals", nav: true)
-            }.buttonStyle(.plain)
-            ForEach(Game.staffRoles, id: \.self) { k in
-                if let d = Game.staffCatalog[k] {
-                    NavigationLink(value: Route.staff(k)) {
-                        Row(icon: d.icon, art: d.art, title: d.title, sub: (g.employee(k)?.name ?? "Hire") + " · " + Fmt.money(g.staffSalary(k)) + "/yr", nav: true)
-                    }.buttonStyle(.plain)
+            ForEach([true,false], id: \.self) { hired in
+                let roles = Game.staffRoles.filter { (g.employee($0) != nil) == hired }
+                let property = (store.c.pm != nil) == hired
+                if property || !roles.isEmpty {
+                    SectionTitle(hired ? "Hired" : "Available to Hire")
+                    if property {
+                        NavigationLink(value: Route.propMgr) {
+                            Row(icon: "id", title: "Property Manager", sub: store.c.pm.map { $0.name + " · " + $0.tag } ?? "Hire someone to run your rentals", nav: true)
+                        }.buttonStyle(.plain)
+                    }
+                    ForEach(roles, id: \.self) { k in
+                        if let d = Game.staffCatalog[k] {
+                            NavigationLink(value: Route.staff(k)) {
+                                Row(icon: d.icon, art: d.art, title: d.title, sub: (g.employee(k)?.name ?? "Hire") + " · " + Fmt.money(g.staffSalary(k)) + "/yr", nav: true)
+                            }.buttonStyle(.plain)
+                        }
+                    }
                 }
             }
         }
@@ -403,6 +412,7 @@ struct EmployeeScreen: View {
                 let m = g.employee(k)
                 Note((m?.name ?? "Not hired") + " · " + Fmt.money(g.staffSalary(k)) + "/yr" + (d.fee > 0 ? " · " + Fmt.money(g.staffFee(k)) + "/trip" : "") + "\n" + d.desc)
                 if let m = m {
+                    SectionTitle("Activity")
                     Note(k == "social" ? "Posts scheduled: \(m.posts)" : k == "finance" ? "Invested this year: \(Fmt.money(m.invested))" : k == "mechanic" ? "Cars serviced: \(m.services)" : "Trips this year: \(m.trips)")
                 }
                 if k == "pilot" {
@@ -422,6 +432,18 @@ struct EmployeeScreen: View {
                         Note(other.joined(separator: "\n"))
                     }
                 }
+                if m != nil {
+                    SectionTitle("Terms")
+                    ForEach(g.staffTermDefs(k), id: \.key) { d in
+                        Row(icon: Game.staffCatalog[k]!.icon, title: d.title, sub: g.staffTermLabel(d,g.staffTerm(k,d.key)) + " · " + d.desc, nav: true) {
+                            store.run { g.staffTermAsk(k,d.key) }
+                        }
+                    }
+                    if ["pilot","captain","mechanic"].contains(k) {
+                        Note("Maintenance this year: " + Fmt.money(m?.serviceSpent ?? 0))
+                    }
+                }
+                SectionTitle("Employment")
                 Row(icon: m == nil ? "id" : "x", title: m == nil ? (k == "pilot" ? "Hire standby pilot" : "Hire") : "Let them go", sub: m == nil ? (k == "pilot" ? "No aircraft certifications" : "Pay first year's salary") : "End employment") { store.run { g.staffAsk(k, fire: m != nil) } }
             }
         }

@@ -125,6 +125,7 @@ const tripCost=(kind,opt,tier)=>{const K=TRIPS[kind],O=K&&tripOpt(kind,opt),J=je
  return Math.round((O.base*T2.mult+(O.legacy?0:(60+km*.14)*(T2.fm||1)))/10)*10};
 function vacation(arg){const c=C(),[kind,opt,tier]=String(arg||"").split("|"),K=TRIPS[kind],O=K&&tripOpt(kind,opt),J=jetTier(kind,tier),T2=J||(K&&K.tiers[tier]);if(!O||!T2)return R("Pick a trip.",false);
  if(c.age<18)return R("You'll need to be 18 to plan your own trips.",false);const cost=tripCost(kind,opt,tier);
+ if(J){const km=O.km||0,stop=staffTripStop("pilot",Math.round(2*(J.fuel*Math.max(.5,km/2000)+J.fee*Math.max(1,km/4000))));if(stop)return R(stop,false)}
  if(c.money<cost)return R(`This trip costs ${money(cost)}.`,false);{const L=yrLimit("trip",2,"gone on enough trips");if(L)return L}c.money-=cost;let jt="";if(J){const m=employee("pilot");m.trips=(m.trips||0)+1;jt=`${m.name} flew you there in your ${J.g.name}. `}
  
  add("mood",Math.round(O.mood*T2.q));calm(Math.round(O.stress*T2.q));glow(5);if(O.charm)add("charm",O.charm);if(O.learn)c.learn=Math.min(40,c.learn+O.learn);if(O.fitness)add("fitness",O.fitness);

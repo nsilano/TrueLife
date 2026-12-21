@@ -347,6 +347,7 @@ extension Game {
             exp.append(FinRow(name: "Upkeep: " + g.name, amount: jsRound(Double(g.value) * g.up + Double(g.fix))))
             c.garage[i].value = jsRound(Double(g.value) * (1 - g.dep))
             c.garage[i].cond = max(5, g.cond - ri(2, 6))
+            var vehicle = c.garage[i]; staffGarageService(&vehicle, &exp); c.garage[i] = vehicle
         }
         if c.prison == nil && kind == "none" && a >= 18 { exp.append(FinRow(name: "Food", amount: Pr.px(1200))) }
         else if c.prison == nil && kind != "parents" && a >= 18 { exp.append(FinRow(name: "Food", amount: T("DIETS")[c.habits.diet]["food"].int)) }
