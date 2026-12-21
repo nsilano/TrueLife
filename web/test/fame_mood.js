@@ -12,7 +12,7 @@ function scandal(i,seed=4,renown=80){
 }
 let r=scandal(1);assert.equal(r.f,-16);assert.equal(r.m,-13);assert.equal(r.rep,46);
 assert(r.changes.some(x=>x.l==="Fame"&&x.d===-16));assert(r.changes.some(x=>x.l==="Mood"&&x.d===-13));
-assert.equal(scandal(0).f,2);assert.equal(scandal(1,910).f,1);assert.equal(scandal(2).f,-7);assert.equal(scandal(3).f,3);
+assert.equal(scandal(0).f,1);assert.equal(scandal(1,910).f,1);assert.equal(scandal(2).f,-7);assert.equal(scandal(3).f,2);
 assert.equal(scandal(1,4,100).f,-16);
 let c=fresh(100);socJoin("tiktok");socAcc("tiktok").f=1e8;c.st.mood=50;
 assert.equal(fame(),100);assert(fameBase()>100);assert.equal(publicFameChange(-16),-16);assert.equal(fame(),84);
@@ -22,6 +22,6 @@ c=fresh();c.fameDev=80;S.rng=4;a=fameAction("crash|confirm");assert(a.ok);assert
 c=fresh();present(EVENTS.find(e=>e.id==="f_scam_brand"));choose(2);assert.equal(fame(),68);assert.equal(c.st.mood,40);
 c=fresh();S.pending={kind:"carpet",step:1,ctx:{},choices:opts("Humble","Joke","Hype","Gossip")};S.rng=4;choose(3);assert.equal(fame(),72);assert.equal(c.st.mood,44);
 c=fresh();S.pending={kind:"award",step:2,sl:[0,100,100],choices:opts("Speech")};S.rng=4;choose(0);assert(fame()<80&&c.st.mood<50);
-c=fresh(0);act(0,()=>{publicFameChange(3);return R("Publicity")});assert.equal(fame(),3);assert.equal(c.st.mood,52);
+c=fresh(0);act(0,()=>{publicFameChange(3);return R("Publicity")});assert.equal(fame(),2);assert.equal(c.st.mood,51);
 console.log("PASS scandal outcomes, fame/mood bars, 100% fame and multiple sources, crash out, generic scandal, red carpet, awards and first recognition");
 `,{assert,console});

@@ -7,13 +7,13 @@ extension Game {
         if let a = c.actor, a.renown > 0 { out.append(("Acting", a.renown)) }
         func lg(_ x: Int) -> Double { log10(Double(max(1, x))) }
         let f = c.social.acc != nil ? socReal : 0
-        if f >= 10_000 { out.append(("Social media", jsRound(20 * lg(f) - 60))) }
+        if f >= 10_000 { out.append(("Social media", jsRound(12 + 17 * (lg(f) - 4)))) }
         if let j = c.job, j.sector == "special" || j.id.hasPrefix("sp_"), j.titles.count > 1 {
             let lv = Double(min(j.level, j.titles.count - 1)) / Double(j.titles.count - 1)
-            if lv >= 0.4 { out.append((jobTitle(j), jsRound(25 + lv * 65))) }
+            if lv >= 0.4 { out.append((jobTitle(j), jsRound(10 + lv * 80))) }
         }
         let nw = netWorth
-        if nw >= 100_000_000 { out.append(("Wealth", jsRound(20 * lg(nw) - 120))) }
+        if nw >= 100_000_000 { out.append(("Wealth", jsRound(25 + 15 * (lg(nw) - 8)))) }
         return out.map { ($0.0, max(0, min(100, $0.1))) }
     }
     var fameBase: Int {
@@ -23,7 +23,9 @@ extension Game {
     public var fame: Int { c.fameDev ?? clamp(fameBase + (c.fameRep ?? 0)) }
     @discardableResult
     func publicFameChange(_ delta: Int, before: Int? = nil) -> Int {
-        let old = before ?? fame, target = clamp(old + delta)
+        let old = before ?? fame
+        let gain = delta > 0 && old < 90 ? max(1, jsRound(Double(delta) * 0.5)) : delta
+        let target = clamp(old + gain)
         if c.fameDev != nil { c.fameDev = target } else { c.fameRep = target - fameBase }
         return target - old
     }

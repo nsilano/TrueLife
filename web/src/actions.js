@@ -618,7 +618,8 @@ function personActions(p){const c=C();if(!p.alive)return[];
  l.push("compliment","talk");if(c.age>=18)l.push("doctor","deal");l.push("gift");if(c.age>=18)l.push("givemoney");l.push("insult");if(c.age>=13)l.push("movie");l.push("spend");
  if(p.rel==="partner"&&c.age>=18&&!p.liveIn&&homeInfo().kind!=="parents"&&homeInfo().kind!=="none")l.push("movein");
  if(p.rel==="partner"&&c.age>=CI().marry)l.push("propose");
- if(isRomantic(p.rel)&&c.age>=18&&c.age<=50&&p.age>=18)l.push("baby");if(isRomantic(p.rel))l.push("breakup");return l}
+ if(isRomantic(p.rel)&&c.age>=18&&p.age>=18){l.push("anniversary","counsel","intimacy");if(p.g!==c.g)l.push("birthcontrol");if(p.rel==="spouse")l.push("vows");if(c.age<=50)l.push("baby")}
+ if(p.rel==="child"&&c.age>=18&&p.age<18){l.push("parenttime");if(p.age>=6)l.push("allowance");}if(isRomantic(p.rel))l.push("breakup");return l}
 
 // ----- Proposals: needs a ring (or something funny) and a venue; the venue changes how they react -----
 const VENUES=[
@@ -653,7 +654,8 @@ function proposeTo(id,ringI,venueId){const c=C(),p=person(id),V=VENUES.find(v=>v
   add("mood",-10);const leave=.25+(V.mod<-.1?.3:0)+(bad?.15:0);
   if(ch(leave)){c.people=c.people.filter(x=>x.id!==id);return R(V.no.replace(/\{n\}/g,n)+notes+` ${n} ended things.`)}
   closer(id,V.mod<0?-22:-12);return R(V.no.replace(/\{n\}/g,n)+notes)})}
-const PA={spend:["Spend Time","Spend time with them","cup"],talk:["Conversation","Have a conversation","chat"],gift:["Gift","Give them a gift","gift"],insult:["Insult","Insult them","bolt"],ask:["Ask for Money","Ask them for money","coin"],compliment:["Compliment","Pay them a compliment","heart"],doctor:["Doctor","Take them to the doctor","pill"],deal:["Deal","Sell something to them","bag"],givemoney:["Give Money","Give them some money","wallet"],movie:["Movie Theater","Go to the movies with them","film"],movein:["Move In Together","Split the rent","home"],propose:["Propose","Better odds when you're close","ring"],baby:["Have a Baby","Once a year","baby"],breakup:["Break Up",null,"heartx"],play:["Play Together","Both of you get happier","paw"],vet:["Take to the Vet",`${money(px(200))}`,"cross"]};
+const FAMILY_ACTIONS={anniversary:["Celebrate Anniversary","Plan a special day","heart",120,10],counsel:["Counseling","Work on your relationship","chat",200,12],intimacy:["Private Time","Share a romantic moment","heart",0,6],birthcontrol:["Birth Control","Discuss family planning","heart",0,2],vows:["Renew Vows","Celebrate your marriage","ring",500,14],parenttime:["Parenting","Support your child's growth","book",0,9],allowance:["Allowance","Give your child pocket money","wallet",50,5]};
+ const PA={...FAMILY_ACTIONS,spend:["Spend Time","Spend time with them","cup"],talk:["Conversation","Have a conversation","chat"],gift:["Gift","Give them a gift","gift"],insult:["Insult","Insult them","bolt"],ask:["Ask for Money","Ask them for money","coin"],compliment:["Compliment","Pay them a compliment","heart"],doctor:["Doctor","Take them to the doctor","pill"],deal:["Deal","Sell something to them","bag"],givemoney:["Give Money","Give them some money","wallet"],movie:["Movie Theater","Go to the movies with them","film"],movein:["Move In Together","Split the rent","home"],propose:["Propose","Better odds when you're close","ring"],baby:["Have a Baby","Try for a child","baby"],breakup:["Break Up",null,"heartx"],play:["Play Together","Both of you get happier","paw"],vet:["Take to the Vet",`${money(px(200))}`,"cross"]};
 // ----- Person prompts: gift, money, deal, doctor, movie (pick something, then confirm) -----
 const TOPICS=["whether pineapple belongs on pizza","the best way to load a dishwasher","which decade had the best music","whether cereal counts as soup","how early is too early to put up holiday lights","the right way to fold a fitted sheet","whether a hot dog is a sandwich","who really won the last family game night","what the neighbors are up to","the best road trip snack"];
 const COMPLIMENTS=["You told {n} that nobody tells a story quite like they do.","You told {n} they have the kindest laugh you know.","You told {n} you admire how they never give up.","You told {n} they make every room feel warmer.","You told {n} they are one of a kind.","You told {n} they always know exactly what to say."];
@@ -752,10 +754,13 @@ function giveSelectedGift(id,sel,ctx){const p=person(id),c=C();if(!giftAllowed(p
 
 const DEAL_ITEMS=[["A tea cozy",20],["Hand-knit mittens",35],["A jar of homemade jam",15],["A used bicycle",120],["A vintage radio",90],["A painting you made",150],["A fancy pen set",60],["A garden gnome",25],["Your old guitar",200],["A set of encyclopedias",40]];
 const MOVIE_TITLES=[["The Last Lighthouse","Drama"],["Gnome Alone Tonight","Comedy"],["When Harry Met Ronda","Romantic Comedy"],["Midnight at the Marina","Thriller"],["Starfall Academy","Adventure"],["The Long Way Home","Drama"],["Pancake Panic","Comedy"],["Echoes in the Cellar","Horror"],["Orbit of Two","Romantic Comedy"],["The Great Kettle Heist","Comedy"]];
-const FORM_ACTS=["gift","givemoney","deal","doctor","movie"];
+const FORM_ACTS=["gift","givemoney","deal","doctor","movie","baby",...Object.keys(FAMILY_ACTIONS)];
 const pwho=p=>({name:p.first+(p.last?" "+p.last:""),rel:relLabel(p)});
 function personForm(a,id){if(a==="gift")return giftPrompt(id);const p=person(id),c=C();if(!p||!p.alive)return R("They're not around anymore.",false);if(!personActions(p).includes(a))return R("You can't do that.",false);
  const n=p.first,ask=o=>R("",true,null,{ask:Object.assign({cat:relLabel(p),who:pwho(p),a:"pact",ctx:{act:a,id},rows:[],buttons:[]},o)});
+ if(a==="baby")return ask({title:"Have a Baby",icon:"baby",desc:"Discuss starting or growing your family with "+n+".",buttons:[["Try for a child","go"]]});
+ if(FAMILY_ACTIONS[a]){const [title,desc,icon,cost]=FAMILY_ACTIONS[a],k="family:"+a+":"+id;if(yrCount(k))return R("You've already done this this year.",false);
+  return ask({title,icon,desc:desc+" with "+n+".",rows:a==="birthcontrol"?[["Current plan",p.birthControl?"Using birth control":"Not using birth control"]]:cost?[["Cost",money(px(cost))]]:[],buttons:a==="birthcontrol"?[["Use birth control","on"],["Stop birth control","off"]]:[["Go ahead","go"]]})}
  if(a==="givemoney"){if(c.money<px(20))return R("You don't have any money to spare.",false);const max=Math.max(px(20),Math.floor(c.money)),mn=px(20),step=Math.max(1,Math.round((max-mn)/200));
   return ask({title:"Give Money",icon:"wallet",desc:`Give ${n} some money today!`,rows:[["Bank Balance",money(c.money)]],form:[{id:"pf1",label:"Amount",type:"range",log:true,min:mn,max,step,val:Math.min(max,Math.max(mn,px(100)))}],buttons:[["Give it to them","go"]]})}
  if(a==="deal"){if(p.dealt===c.age)return R(`You already tried to sell something to ${n} this year.`,false);
@@ -769,6 +774,12 @@ function personForm(a,id){if(a==="gift")return giftPrompt(id);const p=person(id)
  return null}
 function personDo(a,id,mode,v,ctx){if(a==="gift")return giveSelectedGift(id,v?.pf1==null?NaN:+v.pf1,ctx);const p=person(id),c=C();if(!p||!p.alive)return R("They're not around anymore.",false);if(!personActions(p).includes(a))return R("You can't do that.",false);
  const n=p.first,sel=+(v&&v.pf1);
+ if(a==="baby")return interact(a,id);
+ if(FAMILY_ACTIONS[a]){const [title,desc,icon,price,boost]=FAMILY_ACTIONS[a],cost=px(price),k="family:"+a+":"+id;if(yrCount(k))return R("You've already done this this year.",false);if(c.money<cost)return R("You can't afford this.",false);
+  return act(0,()=>{yrBump(k);if(isRomantic(p.rel)&&!ch(Math.min(.98,.35+p.close/150)))return R(n+" wasn't interested right now.",true,{title:"Not this time",tone:"bad"});c.money-=cost;
+   if(a==="birthcontrol"){p.birthControl=mode==="on";}if(a==="parenttime")p.smarts=clamp((p.smarts||50)+2);closer(id,boost);add("mood",3);calm(3);
+   const msg={anniversary:"You celebrated your anniversary with "+n+".",counsel:"You and "+n+" worked through your differences with a counselor.",intimacy:"You shared a private romantic moment with "+n+".",birthcontrol:"You and "+n+" agreed "+(p.birthControl?"to use":"to stop using")+" birth control.",vows:"You renewed your vows with "+n+".",parenttime:p.age<6?"You read to and played with "+n+".":"You helped "+n+" learn and work toward their goals.",allowance:"You gave "+n+" "+money(cost)+" in pocket money."}[a];return R(msg,true,{title,body:msg,meters:[["Relationship",p.close]]})})}
+
 
  if(a==="givemoney"){const amt=Math.round(+(v&&v.pf1));if(!(amt>0))return R("Pick an amount.",false);if(c.money<amt)return R("You don't have that much.",false);
   return act(0,()=>{c.money-=amt;const rel=amt/Math.max(px(100),1);closer(id,Math.min(15,Math.round(2+Math.log10(1+rel)*4)));add("mood",2);add("karma",1);const t=`You gave ${n} ${money(amt)}.`;return R(t,true,{title:"How generous",body:t,meters:[["Their Appreciation",person(id).close]]})})}
@@ -827,8 +838,8 @@ function interact2(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They
    const amt=Math.round((c.age<13?ri(5,40):c.age<18?ri(20,150):par?ri(200,2000):ri(20,250))*(par?W:1));c.money+=amt;closer(id,-3);return R(`You asked ${n} for money and got ${money(amt)}.`)});
  case"movein":return act(0,()=>{p.liveIn=true;closer(id,ri(4,8));glow(3);return R(`${n} moved in with you. You're splitting the rent now.`)});
  case"propose":return R("Pick a ring and a place first.",false);
- case"baby":if(c.preg)return R("A baby is already on the way.",false);if(c.yr.baby)return R("Give it a year.",false);if(c.sterile&&c.g==="male"&&p.g!==c.g)return R("Your procedure means no kids with a partner.",false);if(ppl("child").length>=6)return R("Your house is full!",false);
-  return act(0,()=>{c.yr.baby=true;const adopt=p.g===c.g;
+ case"baby":if(p.g!==c.g&&p.birthControl)return R("Discuss stopping birth control together first.",false);if(c.preg)return R("A baby is already on the way.",false);if(c.yr.baby)return R("Give it a year.",false);if(c.sterile&&c.g==="male"&&p.g!==c.g)return R("Your procedure means no kids with a partner.",false);if(ppl("child").length>=6)return R("Your house is full!",false);
+  return act(0,()=>{c.yr.baby=true;if(!ch(Math.min(.98,.35+p.close/150)))return R(n+" isn’t ready for a child yet.");const adopt=p.g===c.g;
    const fert=adopt?.6:Math.max(.1,.6-Math.max(0,Math.min(c.age,p.age)-35)*.04);
    if(!ch(fert))return R(adopt?`You and ${n} applied to adopt. Still waiting to be matched.`:`You and ${n} tried for a baby. No luck yet.`);
    if(adopt){const b=mkPerson("child",null,0,c.last,ri(80,100));c.people.push(b);add("mood",12);glow(8);const w=b.g==="male"?"son":"daughter";return R(`You and ${n} adopted a baby ${w}, ${b.first}!`)}

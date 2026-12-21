@@ -17,14 +17,14 @@ function storeScreen(sid){const X=STORES[sid];if(!X)return{title:"Store",html:""
  const L=stock(sid);h+=L.length?L.map(x=>li({a:"shop",x:sid+"|"+x.id,nav:true,icon:X.icon,art:listArt(X,x)||STORE_ART[sid],title:x.name+(x.addr?` (${x.addr})`:""),sub:listingSub(X,x)})).join(""):card(null,`<div class="muted">Everything here sold out. New stock arrives next year.</div>`);
  return{title:X.name,html:h}}
 function listingScreen(arg){const[sid,lid]=split(arg),X=STORES[sid],L=X&&findL(sid,lid),c=C();
- if(!L)return{title:"Sold",html:card(null,`<div class="hero">${artImg("sign_sold")}</div><div class="muted" style="text-align:center">That one just sold.</div>`)};
+ if(!L)return{title:"Sold",html:card(null,`<div class="muted" style="text-align:center">That one just sold.</div>`)};
  const stop=storeStop(X);let d="";
  if(X.kind==="car")d=il("Price",money(L.price))+il("Age",L.age?L.age+" years":"Brand new")+il("Mileage",L.miles.toLocaleString()+" mi")+il("Yearly costs",money(Math.round(L.price*.08)+1200));
  else if(X.kind==="home"){const t=loanTerms(L.price),up=upkeepOf({value:L.price,cond:L.cond});
   d=il("Price",money(L.price))+il("Address",L.addr)+il("Size",`${L.beds}bd/${L.baths}ba`)+il("Age",L.age+" years")+il("Yearly upkeep",money(up))+il("Yearly mortgage",money(t.pay))+il("Down payment (20%)",money(t.down))+(homeInfo().kind==="own"?il("Rents for",money(rentOf({value:L.price,cond:L.cond}))+"/yr","var(--green)"):"")}
  else if(X.kind==="plane"||X.kind==="heli"||X.kind==="boat")d=il("Price",money(L.price))+il("Type",L.cls)+il("Age",L.age+" years")+il("Yearly upkeep",money(Math.round(L.price*(X.kind==="boat"?.05:.035)+(X.kind==="boat"?900:X.kind==="heli"?8000:6000))))+(X.kind!=="boat"?il("Requires","Pilot's license",c.lic.pilot?"var(--green)":"var(--coral)"):"");
  else d=il("Price",money(L.price))+(X.kind==="jewel"?il("Holds its value","Yes","var(--green)"):X.kind==="fake"?il("Resale value","Next to nothing","var(--coral)"):"");
- let h=card(X.kind==="home"?"Property":"Item",`<div class="hero">${artImg(listArt(X,L)||STORE_ART[sid])}</div><div class="big">${esc(L.name)}</div>${d}`+(L.cond!=null&&X.kind!=="jewel"&&X.kind!=="fake"?statRow("Condition",L.cond):""));
+ let h=card(X.kind==="home"?"Property":"Item",`<div class="big">${esc(L.name)}</div>${d}`+(L.cond!=null&&X.kind!=="jewel"&&X.kind!=="fake"?statRow("Condition",L.cond):""));
  if(stop)h+=card(null,`<div style="color:var(--yellow);font-weight:700">${esc(stop)}</div>`);
  else if(X.kind==="home")h+=`<button class="prim" style="margin:0 16px 10px;width:calc(100% - 32px)" data-a="buyl" data-x="${sid}|${lid}|mortgage">Apply for a mortgage</button><button class="prim alt" style="margin:0 16px;width:calc(100% - 32px)" data-a="buyl" data-x="${sid}|${lid}|cash">Buy it with cash</button>`;
  else{h+=`<button class="prim" style="margin:0 16px;width:calc(100% - 32px)" data-a="buyl" data-x="${sid}|${lid}|cash"${c.money<L.price?" disabled":""}>${c.money<L.price?"Can't afford":"Buy it · "+money(L.price)}</button>`;
@@ -62,11 +62,11 @@ function propertiesScreen(){const c=C(),hi=homeInfo(),own=hi.kind==="own";
 function buycarScreen(){const c=C();if(c.age<driveAge())return{title:"Cars",html:card(null,`<div class="muted">You must be ${driveAge()} to drive in ${c.country}.</div>`)};
  return{title:"Cars",html:storesIn("Car Dealers").map(([id,X])=>li({a:"go",x:"store|"+id,nav:true,icon:X.icon,art:STORE_ART[id],title:X.name,sub:X.sub})).join("")}}
 function garageScreen(i){const c=C(),g=c.garage[+i];if(!g)return{title:"Garage",html:card(null,`<div class="muted">It's gone.</div>`)};
- return{title:g.name,html:`<div class="hero">${artImg(rideArt(g.kind,g.name,g.cls))}</div>`+card(null,il("Type",g.cls||cap(g.kind))+il("Value",money(g.value))+il("Yearly upkeep",money(Math.round(g.value*g.up+g.fix)))+statRow("Condition",g.cond))
+ return{title:g.name,html:card(null,il("Type",g.cls||cap(g.kind))+il("Value",money(g.value))+il("Yearly upkeep",money(Math.round(g.value*g.up+g.fix)))+statRow("Condition",g.cond))
   +li({a:"usegar",x:i,icon:g.kind==="boat"?"vehicle":"plane",title:g.kind==="boat"?"Take It Out":"Take It Up",sub:"Relax and unwind",tag:energyTag(10)})+li({a:"sellgar",x:i,icon:"coin",title:"Sell",sub:`You'd get ${money(g.value)}`,tint:"y"})}}
 function pcarScreen(i){const c=C(),k=(c.cars||[])[+i];if(!k)return{title:"Vehicle",html:card(null,`<div class="muted">It's gone.</div>`)};
  const K=carInfo(k);
- return{title:K.name,html:`<div class="hero">${artImg(carArt(k))}</div>`+stolenBar(k)+card(null,il("Value",money(k.value))+il("Mileage",carMileage(k).toLocaleString()+" mi")+(isStolen(k)?il("Chop shop pays about",money(fenceValue(k)),"var(--coral)"):"")+(k.loan?il("Loan balance",money(k.loan),"var(--coral)")+il("Payment",money(k.pay||0)+"/yr"):"")+statRow("Condition",k.cond??70)+il("Storage",k.stored?"Preserved":"Parked")+il("Yearly costs",money(Math.round(k.value*.08)+1200)))
+ return{title:K.name,html:stolenBar(k)+card(null,il("Value",money(k.value))+il("Mileage",carMileage(k).toLocaleString()+" mi")+(isStolen(k)?il("Chop shop pays about",money(fenceValue(k)),"var(--coral)"):"")+(k.loan?il("Loan balance",money(k.loan),"var(--coral)")+il("Payment",money(k.pay||0)+"/yr"):"")+statRow("Condition",k.cond??70)+il("Storage",k.stored?"Preserved":"Parked")+il("Yearly costs",money(Math.round(k.value*.08)+1200)))
   +(k.stored?li({a:"pcarask",x:"restore|"+i,icon:"wrench",art:"car_key",title:"Recommission",sub:money(carRecommissionCost(k))+" · return to road-ready condition"}):li({a:"usepcar",x:i,icon:"car",art:carArt(k),title:"Make daily driver",sub:c.car?"Swap it with the car you drive now":"Make it your car for daily use"}))
   +li({a:"pcarask",x:"maint|"+i,icon:"wrench",art:"maintenance_wrench",title:"Maintenance",sub:money(carMaintCost(k))+" · schedule maintenance"})
   +li({a:"pcarask",x:"repair|"+i,icon:"hammer",title:"Repair",sub:money(carRepairCost(k))+" · back to top shape"})
@@ -163,19 +163,20 @@ function actorScreen(){
  +li({a:"casting",x:"extra",icon:"mask",art:"role_extra",title:"Extra",sub:nextExtra()?"Find paid background work · "+yrCount("background")+"/3 completed":"No more calls this year",off:!nextExtra()});
  if(a&&(a.skill||a.credits.length))html+=sec("Your career")+li({a:"go",x:"credits",nav:true,icon:"film",art:"film_reel",title:"Filmography",sub:a.credits.length+" credits · Honors · Acting skill "+a.skill+"/100",bar:a.skill});
  return{title:"Actor",html}}
-function auditionsScreen(){return{title:"Audition",html:li({a:"go",x:"roles|film",title:"Movie Roles",sub:"Browse film auditions",nav:true,icon:"film",art:"clapperboard"})+li({a:"go",x:"roles|voice",title:"Voice Roles",sub:"Animation, games and audiobooks",nav:true,icon:"mask",art:"microphone"})+li({a:"go",x:"roles|tv",title:"Television Roles",sub:"Browse series auditions",nav:true,icon:"tvScreen",art:"tv_season"})+li({a:"go",x:"otherwork",title:"Other Acting Work",sub:"Cameos, reality TV, stage",nav:true,icon:"mask",art:"acting_mask"})+li({a:"casting",x:"extra",title:"Extra",sub:"Apply for paid background work",icon:"mask",art:"role_extra",off:!nextExtra()})}}
+function actorSlots(){const a=C().actor;return "TV: "+(a?.show||yrCount("screenRoleTV")?"booked":"available")+" · Film/voice: "+(a?.film||yrCount("screenRole")?"booked":"available")}
+function auditionsScreen(){return{title:"Audition",html:card(null,actorSlots())+li({a:"go",x:"roles|film",title:"Movie Roles",sub:"Browse film auditions",nav:true,icon:"film",art:"clapperboard"})+li({a:"go",x:"roles|voice",title:"Voice Roles",sub:"Animation, games and audiobooks",nav:true,icon:"mask",art:"microphone"})+li({a:"go",x:"roles|tv",title:"Television Roles",sub:"Browse series auditions",nav:true,icon:"tvScreen",art:"tv_season"})+li({a:"go",x:"otherwork",title:"Other Acting Work",sub:"Cameos, reality TV, stage",nav:true,icon:"mask",art:"acting_mask"})+li({a:"casting",x:"extra",title:"Extra",sub:"Apply for paid background work",icon:"mask",art:"role_extra",off:!nextExtra()})}}
 function productionScreen(){
  const a=C().actor,s=activeProduction(),agent=CASTING.agent[a?.agent];if(!s)return actorScreen();
  const old=s.cast?.filter(m=>m.id).length||0;ensureCast(s);if(old!==s.cast.length)save();
  const row=(x,title,sub,icon,off=false,bar=null,art)=>li({a:"casting",x,title,sub,icon,off,bar,art});
- return{title:"Actor",html:row("details",s.part,s.role+" · Performance","id",false,s.perf,"acting_part")+row("details",s.title,(a.show?"Season "+s.season:(s.voice?"Recording · releases next year":"In production · releases next year"))+" · Popularity",a.show?"tvScreen":"film",false,s.pop??s.score,a.show?"tv_season":"film_reel")
+ return{title:"Actor",html:row("details",s.part,s.role+" · Performance","id",false,s.perf,"acting_part")+row("details",s.title,(s===a.show?"Season "+s.season:(s.voice?"Recording · releases next year":"In production · releases next year"))+" · Popularity",s===a.show?"tvScreen":"film",false,s.pop??s.score,s===a.show?"tv_season":"film_reel")
  +(a.show&&a.film?row("focus","Switch project","Now: "+s.title+" · tap for "+(s===a.show?a.film:a.show).title,"film",false,null,"film_reel"):"")
- +sec("@on_set_section|On set")+row("agent","Agent",agent?agent[0]+" · "+agent[2]+"% commission":"Find a talent agent","id",false,null,"talent_agent")
+ +li({a:"go",x:"audition",nav:true,icon:"chat",art:"audition",title:"Auditions",sub:actorSlots()})+sec("@on_set_section|On set")+row("agent","Agent",agent?agent[0]+" · "+agent[2]+"% commission":"Find a talent agent","id",false,null,"talent_agent")
  +li({a:"go",x:"castcrew",title:"Cast & Crew",sub:"Relationships",icon:"people",art:"cast_member",nav:true,bar:castBond(s)})
- +(s.voice?row("vlessonPrompt","Voice Lessons","Train your voice · "+(2-yrCount("vlesson"))+" left","mask",yrCount("vlesson")>=2,null,"actor_voice_training"):"")+row("developPrompt","Develop Character","Explore your character’s motivations","book",!!yrCount("developTV"),null,"develop_character")
+ +(s.voice?row("vlessonPrompt","Voice Lessons","Train your voice · "+(2-yrCount("vlesson"))+" left","mask",yrCount("vlesson")>=2,null,"actor_voice_training"):"")+row("developPrompt","Develop Character","Explore your character’s motivations","book",!!yrCount(projectUseKey("developTV",s)),null,"develop_character")
  +li({a:"go",x:"credits",nav:true,title:"Filmography",icon:"film",art:"film_reel",sub:"Review your performances"})
- +row("practicePrompt","Practice","Run lines · "+(3-yrCount("lines"))+" sessions left","mask",yrCount("lines")>=3,null,"run_lines")
- +row("press","Publicity Stunt","Attract attention to the production","star",!!yrCount("promoTV"),null,"publicity_stunt")
+ +row("practicePrompt","Practice","Run lines · "+(3-yrCount(projectUseKey("lines",s)))+" sessions left","mask",yrCount(projectUseKey("lines",s))>=3,null,"run_lines")
+ +row("press","Publicity Stunt","Attract attention to the production","star",!!yrCount(projectUseKey("promoTV",s)),null,"publicity_stunt")
  +row("quit","Quit","Leave the production","exit",false,null,"quit_production")}}
 function castCrewScreen(){
  const s=activeProduction();return{title:"Cast & Crew",html:s?ensureCast(s).map(m=>{const p=person(m.id);return p?.alive?li({a:"go",x:"castperson|"+p.id,title:nameOf(p),sub:m.role+" · Relationship",icon:"people",nav:true,bar:p.close}):""}).join(""):card(null,"No active production.")}}
@@ -207,9 +208,9 @@ function creditScreen(id){
  return{title:tv?"Season "+x.season:"Film credit",html:h}
 }
 function castingScreen(kind){
- const tv=kind==="tv",booked=yrCount(tv?"screenRoleTV":"screenRole");
+ const tv=kind==="tv",booked=yrCount(tv?"screenRoleTV":"screenRole")||(tv?C().actor?.show:C().actor?.film);
  return{title:tv?"Television Roles":kind==="voice"?"Voice Roles":"Movie Roles",html:'<div class="casting-list">'+castingBoard(kind).map(r=>{
-  const status=booked?"Booked this year":yrCount("closed"+r.key)?"Closed":yrCount("offer"+r.key)?"Offer":yrCount("reads")>=actorAuditionLimit()?"Limit reached":"";
+  const status=booked?"Booked this year":yrCount("closed"+r.key)?"Closed":(r.fr||yrCount("offer"+r.key))?"Offer":yrCount("reads")>=actorAuditionLimit()?"Limit reached":"";
   const color=r.score<15?"#ec5848":r.score<35?"#ff952a":"#35bd6a";
   return `<button class="li" data-a="casting" data-x="view|${r.key}" ${status&&status!=="Offer"?"disabled":""}><span class="genre">${GENRE_ART[r.genre]?artImg(GENRE_ART[r.genre]):r.icon}</span><span class="tx"><b>${esc(r.title)} <span class="t2">${ROLE_ART[r.role]?artImg(ROLE_ART[r.role]).replace("<img","<img class=\"mi\"")+" ":""}(${r.role} Role)</span></b><span class="rating">${status?(STATUS_ART[status]?artImg(STATUS_ART[status]).replace("<img","<img class=\"mi\"")+status:status):(r.score?productionLabel(r)+" · "+(tv?"Popularity":"Script Quality"):"NEW!")}${!status&&r.score?`<span class="mb" aria-label="${r.score}%"><i style="background:${color};width:${r.score}%"></i></span>`:""}</span></span><span class="end dots">•••</span></button>`
  }).join("")+"</div>"}}

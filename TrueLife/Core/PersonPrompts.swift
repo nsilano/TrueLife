@@ -1,7 +1,7 @@
 import Foundation
 
 /// Actions that open a prompt (pick something, then confirm) instead of happening right away.
-public let FORM_ACTS: Set<String> = ["gift", "givemoney", "deal", "doctor", "movie"]
+public let FORM_ACTS: Set<String> = ["gift", "givemoney", "deal", "doctor", "movie", "baby", "breakup", "anniversary", "counsel", "intimacy", "birthcontrol", "vows", "parenttime", "allowance"]
 
 extension Game {
     static let topics = ["whether pineapple belongs on pizza", "the best way to load a dishwasher", "which decade had the best music", "whether cereal counts as soup", "how early is too early to put up holiday lights", "the right way to fold a fitted sheet", "whether a hot dog is a sandwich", "who really won the last family game night", "what the neighbors are up to", "the best road trip snack"]
@@ -191,6 +191,16 @@ extension Game {
         var info = PurchaseInfo(sid: "person", lid: id, icon: "gift", title: "", cat: relLabel(p), desc: "")
         info.who = (p.first + (p.last.isEmpty ? "" : " " + p.last), relLabel(p)); info.pact = a; info.pid = id
         switch a {
+        case "baby":
+            info.title = "Have a Baby"; info.icon = "baby"; info.desc = "Discuss starting or growing your family with " + n + "."; info.buttons = [("Try for a child","go")]
+        case "breakup":
+            info.title = p.rel == "spouse" ? "Divorce" : "Break Up"; info.icon = "heartx"; info.desc = p.rel == "spouse" ? "End your marriage? Your partner receives half your cash and investments." : "End this relationship?"; info.buttons = [("Yes, end it","go")]
+        case let k where familyActions[k] != nil:
+            let d = familyActions[k]!, key = "family:" + a + ":" + id
+            if yrCount(key) > 0 { return NO("You've already done this this year.") }
+            info.title = d.title; info.icon = d.icon; info.desc = d.sub + " with " + n + "."
+            info.rows = a == "birthcontrol" ? [("Current plan", p.birthControl == true ? "Using birth control" : "Not using birth control")] : d.cost > 0 ? [("Cost", Fmt.money(Pr.px(d.cost)))] : []
+            info.buttons = a == "birthcontrol" ? [("Use birth control","on"),("Stop birth control","off")] : [("Go ahead","go")]
         case "givemoney":
             if c.money < Pr.px(20) { return NO("You don't have any money to spare.") }
             let mn = Pr.px(20), mx = max(mn, c.money)
@@ -232,6 +242,22 @@ extension Game {
         let n = p.first, id = p.id
         func setP(_ f: (inout Person) -> Void) { if let i = c.people.firstIndex(where: { $0.id == id }) { f(&c.people[i]) } }
         let appreciation = { [self] in [ModalMeter(label: "Their Appreciation", value: person(id)?.close ?? 0)] }
+        if a == "baby" || a == "breakup" { return interact(a,id) }
+        if let d = familyActions[a] {
+            let key = "family:" + a + ":" + id, cost = Pr.px(d.cost)
+            if yrCount(key) > 0 { return NO("You've already done this this year.") }
+            if c.money < cost { return NO("You can't afford this.") }
+            return act(0) {
+                yrBump(key)
+                if isRomantic(p.rel) && !ch(min(0.98,0.35 + Double(p.close)/150)) { return R(n + " wasn't interested right now.",title:"Not this time",tone:"bad") }
+                c.money -= cost
+                if a == "birthcontrol" { setP { $0.birthControl = mode == "on" } }
+                if a == "parenttime" { setP { $0.smarts = clamp(($0.smarts ?? 50) + 2) } }
+                closer(id,d.boost); add("mood",3); calm(3)
+                let msg = ["anniversary":"You celebrated your anniversary with " + n + ".", "counsel":"You and " + n + " worked through your differences with a counselor.", "intimacy":"You shared a private romantic moment with " + n + ".", "birthcontrol":"You and " + n + " agreed " + (mode == "on" ? "to use" : "to stop using") + " birth control.", "vows":"You renewed your vows with " + n + ".", "parenttime":p.age < 6 ? "You read to and played with " + n + "." : "You helped " + n + " learn and work toward their goals.", "allowance":"You gave " + n + " " + Fmt.money(cost) + " in pocket money."][a] ?? d.title
+                return okResult(msg,d.title,meters:appreciation())
+            }
+        }
         switch a {
         case "givemoney":
             let amt = value

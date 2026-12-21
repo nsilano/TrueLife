@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum Route: Hashable {
-    case casting(String), fame
+    case casting(String), fame, love
     case work, assets, people, activities, me
     case group(String), options(String), petshop(String)
     case schoolinfo, sector(String), partTime, military, special, programs, program(String), gigs, fight, social, socAcct(String), fast, licenses, recruiter
@@ -265,6 +265,7 @@ struct PersonCard: View {
                     Text("Age \(person.age)\(person.occ.map { " · \($0)" } ?? "")").font(Theme.font(12)).foregroundStyle(Theme.muted)
                 }
             }
+            if let f = person.actorFame { StatBarRow(label: "Fame", value: f, color: Theme.yellow) }
             if let l = person.looks { StatBarRow(label: "Looks", value: l, color: Theme.pink) }
             if let s = person.smarts { StatBarRow(label: "Smarts", value: s, color: Theme.sky) }
             if let w = person.wealth { StatBarRow(label: "Money", value: w, color: Theme.green) }

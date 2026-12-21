@@ -1,6 +1,16 @@
 import Foundation
 
-public var PERSON_ACTIONS: [String: (title: String, sub: String?, icon: String)] { [
+let familyActions: [String: (title: String, sub: String, icon: String, cost: Int, boost: Int)] = [
+    "anniversary":("Celebrate Anniversary","Plan a special day","heart",120,10),
+    "counsel":("Counseling","Work on your relationship","chat",200,12),
+    "intimacy":("Private Time","Share a romantic moment","heart",0,6),
+    "birthcontrol":("Birth Control","Discuss family planning","heart",0,2),
+    "vows":("Renew Vows","Celebrate your marriage","ring",500,14),
+    "parenttime":("Parenting","Support your child's growth","book",0,9),
+    "allowance":("Allowance","Give your child pocket money","wallet",50,5)
+]
+public var PERSON_ACTIONS: [String: (title: String, sub: String?, icon: String)] {
+    var actions: [String: (title: String, sub: String?, icon: String)] = [
     "spend": ("Spend Time", "Spend time with them", "cup"), "talk": ("Conversation", "Have a conversation", "chat"),
     "gift": ("Gift", "Give them a gift", "gift"), "insult": ("Insult", "Insult them", "bolt"),
     "ask": ("Ask for Money", "Ask them for money", "coin"), "compliment": ("Compliment", "Pay them a compliment", "heart"),
@@ -8,7 +18,10 @@ public var PERSON_ACTIONS: [String: (title: String, sub: String?, icon: String)]
     "givemoney": ("Give Money", "Give them some money", "wallet"), "movie": ("Movie Theater", "Go to the movies with them", "film"),
     "movein": ("Move In Together", "Split the rent", "home"),
     "propose": ("Propose", "Better odds when you're close", "ring"), "baby": ("Have a Baby", "Once a year", "baby"),
-    "breakup": ("Break Up", nil, "heartx"), "play": ("Play Together", "Both of you get happier", "paw"), "vet": ("Take to the Vet", "\(Fmt.money(Pr.px(200)))", "cross")] }
+    "breakup": ("Break Up", nil, "heartx"), "play": ("Play Together", "Both of you get happier", "paw"), "vet": ("Take to the Vet", "\(Fmt.money(Pr.px(200)))", "cross")]
+    for (k,d) in familyActions { actions[k] = (d.title,d.sub,d.icon) }
+    return actions
+}
 
 extension Game {
     /// Not every hangout goes well: the bad ones cost closeness, mood and sometimes money.
@@ -41,7 +54,13 @@ extension Game {
         l.append("spend")
         if p.rel == "partner" && c.age >= 18 && p.liveIn != true && homeKind != "parents" && homeKind != "none" { l.append("movein") }
         if p.rel == "partner" && c.age >= marryAge { l.append("propose") }
-        if isRomantic(p.rel) && c.age >= 18 && c.age <= 50 && p.age >= 18 { l.append("baby") }
+        if isRomantic(p.rel) && c.age >= 18 && p.age >= 18 {
+            l += ["anniversary","counsel","intimacy"]
+            if p.g != c.g { l.append("birthcontrol") }
+            if p.rel == "spouse" { l.append("vows") }
+            if c.age <= 50 { l.append("baby") }
+        }
+        if p.rel == "child" && c.age >= 18 && p.age < 18 { l.append("parenttime"); if p.age >= 6 { l.append("allowance") } }
         if isRomantic(p.rel) { l.append("breakup") }
         return l
     }
@@ -124,12 +143,13 @@ extension Game {
         case "propose":
             return NO("Pick a ring and a place first.")
         case "baby":
+            if p.g != c.g && p.birthControl == true { return NO("Discuss stopping birth control together first.") }
             if c.preg != nil { return NO("A baby is already on the way.") }
             if c.yr.baby { return NO("Give it a year.") }
             if c.sterile == true && c.g == "male" && p.g != c.g { return NO("Your procedure means no kids with a partner.") }
             if ppl("child").count >= 6 { return NO("Your house is full!") }
             return act(0) {
-                c.yr.baby = true; let adopt = p.g == c.g
+                c.yr.baby = true; if !ch(min(0.98, 0.35 + Double(p.close)/150)) { return R(n + " isn’t ready for a child yet.") }; let adopt = p.g == c.g
                 let fert = adopt ? 0.6 : max(0.1, 0.6 - Double(max(0, min(c.age, p.age) - 35)) * 0.04)
                 if !ch(fert) { return R(adopt ? "You and \(n) applied to adopt. Still waiting to be matched." : "You and \(n) tried for a baby. No luck yet.") }
                 if !adopt { c.preg = Pregnancy(text: "The baby you and \(n) were expecting arrived.", twins: false); return R("You and \(n) are expecting a baby! The baby is due in about nine months.") }

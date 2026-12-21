@@ -190,6 +190,7 @@ function normalize(s){const c=s.c,b=blankCharacter();if(!c.country)c.country="Un
  if(c.ed.stage==="college"&&!c.ed.program){c.ed.program="university";c.ed.years=4}
  if(c.car&&c.car.cond==null)c.car.cond=70;if(!c.cars)c.cars=[];
  if(!s.fav)s.fav=DEFAULT_FAV.slice();
+ repairActorNames(c.actor);
  return s}
 // Old saves (v1) get the new fields with sensible defaults.
 function migrate(s){

@@ -17,14 +17,23 @@ function newcomer(rel,g,age){const p=mkPerson(rel,g,age,null,0);p.occ=npcOcc(age
  return p}
 function canMeetLove(){const c=C();return c.age>=14&&!partner()&&!c.prison&&c.alive}
 function canMeetFriend(){const c=C();return c.age>=4&&!c.prison&&ppl("friend").length<9}
-function offerMeet(type,where,scene){const c=C();
- const p=type==="love"?newcomer("partner",loveGender(),loveAge()):newcomer("friend",null,c.age<18?Math.max(4,c.age+ri(-1,1)):Math.max(18,c.age+ri(-8,8)));
+function offerMeet(type,where,scene,mode){const c=C();
+ const p=type==="love"?newcomer("partner",mode==="lgbt"?c.g:loveGender(),loveAge()):newcomer("friend",null,c.age<18?Math.max(4,c.age+ri(-1,1)):Math.max(18,c.age+ri(-8,8)));
+ if(mode==="celebrity"){p.actorFame=ri(30,95);p.occ=pick(["Actor","Singer","TV Host","Athlete"]);p.income=px(ri(80,850)*1000);p.wealth=ri(60,99)}
  const he=p.g==="male"?"he":"she",
   text=type==="love"?(scene||`You noticed someone ${where}. ${cap(he)} noticed you right back.`):(scene||`You got to talking with someone ${where}.`);
  const him=p.g==="male"?"him":"her",kid=c.age<18,cash=kid||c.money>=15;
- const L=type==="love"?[["date",`Ask ${him} on a date`],["chat","Strike up a friendly chat"],["treat",kid?"Share your snacks":`Buy them a coffee (${money(px(15))})`,cash],["show","Try to impress them"],["pass","No, not my type"]]
+ const L=mode==="casual"?[["casual","Meet for a casual date"],["pass","No, not my type"]]:type==="love"?[["date",`Ask ${him} on a date`],["chat","Strike up a friendly chat"],["treat",kid?"Share your snacks":`Buy them a coffee (${money(px(15))})`,cash],["show","Try to impress them"],["pass","No, not my type"]]
   :[["friend","Become friends"],["hang",kid?"Invite them to hang out":`Invite them out (${money(px(15))})`,cash],["nums","Swap numbers"],["pass","Maybe later"]];
  S.pending={kind:"meet",type,person:p,text,choices:L.map((x,i)=>({i,k:x[0],text:x[1],ok:x[2]!==false}))}}
+function loveSearch(mode){
+ const c=C(),places={date:"around town",app:"on a dating app",lgbt:"on an LGBTQ dating app",celebrity:"on a celebrity dating app",casual:"looking for a casual date"};
+ if(!places[mode]||!canMeetLove()||S.pending)return R("You need to be single and free to date.",false);
+ if(mode!=="date"&&c.age<18)return R("Dating apps unlock at 18.",false);
+ if(mode==="celebrity"&&fame()<30)return R("Celebrity dating needs 30 fame.",false);
+ if(yrCount("loveSearch")>=6)return R("You've met enough new matches this year.",false);
+ yrBump("loveSearch");offerMeet("love",places[mode],null,mode);return R("",true)
+}
 // called after an activity succeeds
 function maybeMeet(id){const c=C(),X=SPOTS[id];if(!X||S.pending||c.prison||!c.alive)return;
  const wantLove=canMeetLove(),wantFriend=canMeetFriend();
@@ -42,9 +51,10 @@ function resolveMeet(p,i){const c=C(),x=p.person,k=(p.choices[i]||{}).k,he=x.g==
  if(k==="pass"){write(p.type==="love"?`You decided ${x.first} wasn't your type.`:`You told ${x.first} maybe another time.`);return}
  if(p.type==="love"){
   if(partner()){write(`You were already seeing someone, so you kept your distance from ${x.first}.`);return}
-  const base=.42+(c.st.charm-x.looks)/220+(c.st.mood-50)/300+(c.job||c.age<22?.04:0)-(homeInfo().kind==="none"?.12:0);
+  const base=(x.actorFame?Math.max(-.2,(fame()-x.actorFame)/250):0)+.42+(c.st.charm-x.looks)/220+(c.st.mood-50)/300+(c.job||c.age<22?.04:0)-(homeInfo().kind==="none"?.12:0);
   const date=(odds,how)=>{if(!ch(Math.min(.9,Math.max(.1,odds)))){add("mood",-4);add("charm",-1);write(`${how} ${he} ${pick(DENY)}`);return}
    join("partner",ri(50,70));add("mood",ri(6,10));glow(4);write(`${how} ${he} said yes! You're officially dating ${x.first}.`)};
+  if(k==="casual"){if(c.age<18||x.age<18)return;if(ch(Math.min(.9,Math.max(.1,base+.1)))){add("mood",5);write("You and "+x.first+" enjoyed a casual date and parted on good terms.")}else write(x.first+" wasn’t interested in meeting up.");return}
   if(k==="date")return date(base,`You asked ${x.first} out.`);
   if(k==="treat"){pay();return date(base+.14,`You bought ${x.first} ${kid?"a snack":"a coffee"} and asked about their day.`)}
   if(k==="show"){const bold=c.st.charm>=60||c.fit>=70;if(!bold){add("mood",-8);add("charm",-2);write(`You tried to impress ${x.first} and it fell flat. Everyone saw.`);return}return date(base+.2,`You pulled out all the stops to impress ${x.first}.`)}

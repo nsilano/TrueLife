@@ -346,7 +346,8 @@ extension Game {
     }
     /// A studio approaches a free actor like a casting offer: studio, role, pay and commission, with Accept / Review / Decline.
     func rebootPrompt(_ f: ActorCareer.Franchise) {
-        if s.pending?.kind == "reboot" { return }
+        if f.notified == true || s.pending?.kind == "reboot" || (s.pq ?? []).contains(where: { $0.kind == "reboot" }) { return }
+        if let i = c.actor?.fr?.firstIndex(where: { $0.id == f.id }) { c.actor?.fr?[i].notified = true }
         let a = c.actor ?? ActorCareer(), agent = T("CASTING")["agent"][a.agent ?? -1], cut = agent.isNull ? 0 : agent[2].int
         let gross = f.tv ? f.rate * f.eps : f.rate, fee = (gross * cut + 50) / 100
         let what = f.kind == "reboot" ? "rebooting" : f.kind == "spinoff" ? "developing a spin-off of" : "making a new chapter of"
@@ -363,7 +364,7 @@ extension Game {
         guard var a = c.actor, let id = p.ctx?["id"], let f = (a.fr ?? []).first(where: { $0.id == id }) else { return }
         if i == 2 { a.fr = (a.fr ?? []).filter { $0.id != id }; c.actor = a; write("You turned down " + f.title + "."); return }
         if i == 1 { write("You asked to see the contract for " + f.title + ". It is on your casting board until it expires."); return }
-        let key = (f.tv ? "tv" : "film") + String(c.age) + "-fr" + f.id
+        let key = (f.tv ? "tv" : f.voice == true ? "voice" : "film") + String(c.age) + "-fr" + f.id
         _ = actorAction("view|" + key)
         let r = actorAction("take|" + key)
         write(r.ok ? "You signed on for " + f.title + "." : "The studio withdrew " + f.title + ".")
@@ -490,6 +491,7 @@ extension Game {
             if !c.retired { scandalCheck() }
             tvFranchiseCheck()
             rebootCheck()
+            if c.actor?.film == nil && yrCount("screenRole") == 0 && !c.retired && c.prison == nil, let f = c.actor?.fr?.first(where: { !$0.tv && $0.notified != true && $0.exp >= c.age }) { rebootPrompt(f) }
             if var b = c.actor, let fr = b.fr { b.fr = fr.filter { c.age <= $0.exp }; c.actor = b }
             legacyCheck()
         }

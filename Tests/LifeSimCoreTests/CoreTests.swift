@@ -2451,7 +2451,7 @@ extension CoreTests {
         setup(); scandal(1, 4)
         XCTAssertEqual(g.fame, 64); XCTAssertEqual(g.c.st.mood, 37); XCTAssertEqual(g.actRep(g.c.actor), 46)
         setup(); scandal(0, 4)
-        XCTAssertEqual(g.fame, 82); XCTAssertEqual(g.c.st.mood, 51)
+        XCTAssertEqual(g.fame, 81); XCTAssertEqual(g.c.st.mood, 51)
         setup(100); scandal(1, 4)
         XCTAssertEqual(g.fame, 84); XCTAssertEqual(g.c.st.mood, 37)
         setup(); g.c.fameDev = 80; g.s.rng = Mulberry(seed: 4)
@@ -2665,5 +2665,68 @@ extension CoreTests {
         _ = g.actorAction("take|" + tvRow.key)
         XCTAssertNotNil(g.c.actor?.show); XCTAssertNotNil(g.c.actor?.film)
         _ = g.actorAction("focus"); XCTAssertEqual(g.projFocus, "film")
+        for _ in 0..<3 { XCTAssertTrue(g.actorAction("practice").ok) }
+        XCTAssertFalse(g.actorAction("practice").ok)
+        XCTAssertTrue(g.actorAction("develop").ok)
+        _ = g.actorAction("focus")
+        for _ in 0..<3 { XCTAssertTrue(g.actorAction("practice").ok) }
+        XCTAssertFalse(g.actorAction("practice").ok)
+        XCTAssertTrue(g.actorAction("develop").ok)
+        XCTAssertEqual(g.yrCount("lines"), 3)
+        XCTAssertEqual(g.yrCount("linesFilm"), 3)
     }
+
+    func testLoveAndParentingActions() throws {
+        let g = try makeGame(); g.newLife(nil,nil,"female",country:"United States"); g.s.pending = nil
+        g.c.age = 14
+        XCTAssertFalse(g.loveSearch("app").ok)
+        XCTAssertTrue(g.loveSearch("date").ok)
+        XCTAssertLessThan(g.s.pending?.person?.age ?? 99,18)
+        g.choose(4)
+        g.c.age = 25; g.c.money = 500000; g.c.yr = YearFlags()
+        XCTAssertFalse(g.loveSearch("celebrity").ok)
+        XCTAssertTrue(g.loveSearch("lgbt").ok)
+        XCTAssertEqual(g.s.pending?.person?.g,g.c.g); g.choose(4)
+        g.c.fameDev = 60
+        XCTAssertTrue(g.loveSearch("celebrity").ok)
+        XCTAssertGreaterThanOrEqual(g.s.pending?.person?.actorFame ?? 0,30); g.choose(4)
+        let child = g.mkPerson("child","male",8,nil,50)
+        g.c.people.append(child)
+        let form = try XCTUnwrap(g.personForm("parenttime",child.id)?.ask)
+        XCTAssertTrue(g.personDo(form,"go",0).ok)
+        XCTAssertEqual(g.person(child.id)?.close,59)
+        XCTAssertFalse(g.personDo(form,"go",0).ok)
+        XCTAssertFalse(g.personActions(child).contains("intimacy"))
+    }
+    func testUniqueActorCharacterNames() throws {
+        let g = try makeGame(); g.newLife("Tyler","Brown","male",country:"United States")
+        g.c.age = 31
+        var a = ActorCareer()
+        a.credits = [
+            .init(title:"Frenemies",role:"Regular",age:30,net:10,season:5,part:"Sam Ortiz"),
+            .init(title:"Frenemies",role:"Regular",age:28,net:10,season:2,part:"Sam Ortiz"),
+            .init(title:"The Sopranoes",role:"Regular",age:31,net:10,season:1,part:"Sam Ortiz")
+        ]
+        a.show = .init(title:"The Sopranoes",role:"Regular",part:"Sam Ortiz",genre:"Drama",studio:"S",year:31,season:2,rate:1000,episodes:10,cut:0,pop:80,script:80,perf:80,cast:[])
+        g.c.actor = a; g.repairActorNames()
+        XCTAssertEqual(g.c.actor?.credits[0].part,"Sam Ortiz")
+        XCTAssertEqual(g.c.actor?.credits[1].part,"Sam Ortiz")
+        XCTAssertNotEqual(g.c.actor?.show?.part,"Sam Ortiz")
+        XCTAssertEqual(g.c.actor?.show?.part,g.c.actor?.credits[2].part)
+        let repaired = g.c.actor; g.repairActorNames(); XCTAssertEqual(g.c.actor,repaired)
+        g.c.actor?.show = nil
+        var names: [String:String] = [:]
+        for age in 32...60 {
+            g.c.age = age
+            for kind in ["film","tv","voice"] {
+                for row in g.castingBoard(kind) {
+                    let key = kind + "|" + row.title
+                    if let old = names[key] { XCTAssertEqual(old,row.part) }
+                    names[key] = row.part
+                }
+            }
+        }
+        XCTAssertEqual(Set(names.values).count,names.count)
+    }
+
 }

@@ -29,6 +29,7 @@ public struct ActorCareer: Codable, Equatable {
     /// Franchise lineage: the original title, how many films so far, and a lineage id.
     public struct Lin: Codable, Equatable { public var root: String; public var n: Int; public var ln: String }
     public struct Franchise: Codable, Equatable {
+        public var notified: Bool? = nil
         public var id, kind, title, genre, studio, part, role, root, ln: String
         public var tv: Bool
         public var n, score, script, exp, rate, budget, eps: Int
@@ -204,6 +205,7 @@ extension Game {
             c.people.append(p); members[i].id = p.id; members[i].name = p.first + " " + p.last
         }
     }
+    func projectUseKey(_ k: String, _ tv: Bool) -> String { tv ? k : k + "Film" }
     public func prepareActorCast() {
         guard var a = c.actor else { return }
         if var show = a.show { ensureActorCast(&show.cast); a.show = show }
@@ -224,7 +226,7 @@ extension Game {
     func actorCanContact(_ p: Person, _ action: String) -> Bool {
         guard p.alive, p.actorContact == true else { return false }
         if action == "rehearse" {
-            let members = c.actor?.show?.cast ?? c.actor?.film?.cast ?? []
+            let members = (projFocus == "film" && c.actor?.film != nil ? c.actor?.film?.cast : c.actor?.show?.cast ?? c.actor?.film?.cast) ?? []
             return members.contains { $0.id == p.id && !["Director","Producer"].contains($0.role) }
         }
         if action == "befriend" { return p.rel == "cast" }
@@ -305,9 +307,65 @@ extension Game {
         notices.append(Modal(kicker:"Film earnings",title:"Your final compensation",body:m.title + " · The studio has settled your contract.",tone:"yes",
             art:"final_compensation",rows:[["Guaranteed fee",Fmt.money(m.rate)],["Box office share (\(m.share)%)",Fmt.money(share)],["Gross earnings",Fmt.money(gross)],["Commission (\(m.cut)%)",Fmt.money(fee)],["Take-home pay",Fmt.money(net)]],icon:"film"))
     }
+    private static let actorFirst = "Avery Rowan Morgan Quinn Ellis Reese Harper Jordan Cameron Remy Arden Blair Devon Sage Lane Parker Sidney Rory Casey Emery Drew Taylor Jamie Robin Alex Jesse Lennon Marlow Riley Finley Noel Micah".components(separatedBy:" ")
+    private static let actorLast = "Hale Mercer Voss Brooks Calder Lin Navarro Shaw Bennett Hart Sato Cruz Ward Bishop Reyes Adler Stone Sloane Wells Chen Finch Moss Price Keene Ellis Cross Patel Flores Vale Pierce Reed Quinn".components(separatedBy:" ")
+    private func actorNameKey(_ kind: String, _ title: String) -> String { kind + "|" + title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
+    private func actorNameHash(_ key: String) -> Int { key.utf16.reduce(0) { ($0 * 31 + Int($1)) % 1024 } }
+    private func actorNamed(_ part: String) -> Bool { part.range(of:"^[A-Z][a-z]+ [A-Z][a-z]+$",options:.regularExpression) != nil }
+    private func actorNameAt(_ i: Int) -> String { Game.actorFirst[i % 32] + " " + Game.actorLast[(i / 32) % 32] }
+    private func actorFreeName(_ seed: Int, _ used: Set<String>) -> String {
+        for i in 0..<1024 { let n = actorNameAt((seed + i * 37) % 1024); if !used.contains(n) { return n } }
+        var i = 2; while used.contains(actorNameAt(seed) + " " + String(i)) { i += 1 }; return actorNameAt(seed) + " " + String(i)
+    }
+    private func actorCreditKey(_ x: ActorCareer.Credit) -> String { actorNameKey(x.season != nil ? "tv" : x.voice == true ? "voice" : "film", x.lin?.root ?? x.title) }
+    private func actorCreditNamed(_ x: ActorCareer.Credit) -> Bool { x.child != true && !["Extra","Reality","Stage","Cameo"].contains(x.role) && actorNamed(x.part ?? "") }
+    private func actorNameRecords(_ a: ActorCareer) -> [(String,String)] {
+        var records = a.credits.filter(actorCreditNamed).sorted { $0.age < $1.age }.map { (actorCreditKey($0), $0.part ?? "") }
+        if let x = a.show { records.append((actorNameKey("tv",x.lin?.root ?? x.title),x.part)) }
+        if let x = a.film { records.append((actorNameKey(x.voice == true ? "voice" : "film",x.lin?.root ?? x.title),x.part)) }
+        for x in a.fr ?? [] { records.append((actorNameKey(x.tv ? "tv" : x.voice == true ? "voice" : "film",x.root),x.part)) }
+        return records
+    }
+    public func repairActorNames() {
+        guard var a = c.actor else { return }
+        let records = actorNameRecords(a)
+        var used = Set(records.map { $0.1 }), owners: [String:String] = [:], changes: [String:String] = [:]
+        func repair(_ key: String, _ name: String) -> String {
+            guard actorNamed(name) else { return name }
+            let id = key + "|" + name
+            if let change = changes[id] { return change }
+            if let owner = owners[name], owner != key {
+                let fresh = actorFreeName(actorNameHash(key),used)
+                used.insert(fresh); changes[id] = fresh; owners[fresh] = key
+                return fresh
+            }
+            owners[name] = key; return name
+        }
+        let ordered = a.credits.indices.sorted { a.credits[$0].age == a.credits[$1].age ? $0 < $1 : a.credits[$0].age < a.credits[$1].age }
+        for i in ordered where actorCreditNamed(a.credits[i]) {
+            let x = a.credits[i]; a.credits[i].part = repair(actorCreditKey(x),x.part ?? "")
+        }
+        if var x = a.show { x.part = repair(actorNameKey("tv",x.lin?.root ?? x.title),x.part); a.show = x }
+        if var x = a.film { x.part = repair(actorNameKey(x.voice == true ? "voice" : "film",x.lin?.root ?? x.title),x.part); a.film = x }
+        if var fr = a.fr { for i in fr.indices { let x = fr[i]; fr[i].part = repair(actorNameKey(x.tv ? "tv" : x.voice == true ? "voice" : "film",x.root),x.part) }; a.fr = fr }
+        c.actor = a
+    }
+    private func actorCatalogNames(_ a: ActorCareer) -> [String:String] {
+        let records = actorNameRecords(a)
+        var used = Set(records.map { $0.1 }), out: [String:String] = [:], i = 0
+        for (k,n) in records where actorNamed(n) { out[k] = n }
+        for kind in ["film","tv","voice"] {
+            for item in T("CASTING")[kind].array {
+                let key = actorNameKey(kind,item[0].string), seed = (i * 37 + 17) % 1024; i += 1
+                if out[key] == nil { let name = actorFreeName(seed,used); used.insert(name); out[key] = name }
+            }
+        }
+        return out
+    }
     func castingBoard(_ kind: String) -> [CastingCall] {
         let table = T("CASTING"), age = c.age, tv = kind == "tv", extra = kind == "extra", voice = kind == "voice"
         let pool = table[tv ? "tv" : voice ? "voice" : "film"].array
+        let names = actorCatalogNames(c.actor ?? ActorCareer())
         let normal: [CastingCall] = (0..<(extra ? 3 : voice ? min(8, actorCallCount(kind)) : actorCallCount(kind))).map { i -> CastingCall in
             let n = age * 7 + (tv ? 3 : 0) + (extra ? 10 + i : i)
             let item = pool[n % pool.count]
@@ -324,7 +382,7 @@ extension Game {
             return CastingCall(key: key, title: item[0].string, genre: item[1].string,
                 job: extra ? table["extras"][n % 5].string : item[2].string, role: role, rating: rating,
                 director: table["directors"][(n + age) % 7].string, studio: table["studios"][n % 5].string,
-                part: ["Alex Reed","River Vale","Sam Ortiz","Casey Tan","Jules Daye"][n % 5], season: score > 0 ? 2 + n % 8 : 1, script: 30 + n * 23 % 70,
+                part: extra ? table["extras"][n % 5].string : names[actorNameKey(kind,item[0].string)] ?? item[2].string, season: score > 0 ? 2 + n % 8 : 1, script: 30 + n * 23 % 70,
                 tier: tier, score: score, episodes: episodes, rate: rate, budget: voice ? jsRound(Double(budget0) * 0.4) : budget0, voice: voice, fmt: voice ? item[4].string : "")
         }
         return franchiseRows(kind) + normal.filter { r in !tv || !(c.actor?.credits.contains { $0.season != nil && $0.title == r.title } ?? false) }
@@ -461,13 +519,13 @@ extension Game {
             if action == "askout" { p.rel = "partner"; p.met = c.age; p.income = Pr.px(25000 + ri(0,45000)) }
             if action == "rehearse" {
                 let increase = p.close >= 50 ? 7 : 4
-                if var show = a.show { show.perf = clamp(show.perf + increase); show.teamRehearsals = min(6, (show.teamRehearsals ?? 0) + 1); a.show = show }
-                if var film = a.film { film.perf = clamp(film.perf + increase); film.teamRehearsals = min(6, (film.teamRehearsals ?? 0) + 1); a.film = film }
+                if (a.film == nil || projFocus != "film"), var show = a.show { show.perf = clamp(show.perf + increase); show.teamRehearsals = min(6, (show.teamRehearsals ?? 0) + 1); a.show = show }
+                else if var film = a.film { film.perf = clamp(film.perf + increase); film.teamRehearsals = min(6, (film.teamRehearsals ?? 0) + 1); a.film = film }
                 a.skill = clamp(a.skill + 1)
             }
             c.people[i] = p
             let msg = label + " · " + p.first + ". Relationship \(p.close)/100."
-            return R(msg + (action == "rehearse" ? " Performance \(a.show?.perf ?? a.film?.perf ?? 0)/100." : ""),title:label,tone:action == "insult" ? "no" : "yes")
+            return R(msg + (action == "rehearse" ? " Performance \((projFocus == "film" && a.film != nil ? a.film?.perf : a.show?.perf ?? a.film?.perf) ?? 0)/100." : ""),title:label,tone:action == "insult" ? "no" : "yes")
         }
         let castOps = ["view","read","negotiate","take","pass","roll","shareMenu","share1","share3","share5"]
         if (a.show != nil || a.film != nil) && !(op == "extra" || (!key.isEmpty && castOps.contains(op))) {
@@ -489,12 +547,12 @@ extension Game {
                 if !tv, let film = a.film { rows += [("Release age",String(film.year+1)),("Guaranteed fee",Fmt.money(film.rate)),("Box office share","\(film.share)%"),("Commission","\(film.cut)%")] }
                 return ask(title,genre + " · " + studio,rows,[("Back","cancel")],tv ? "Television" : "Movie",[("Popularity",pop),("Script quality",script),("Performance",perf),("Cast relationships",actorCastBond(members))])
             }
-            if op == "quit" { return ask("Leave the production?","You will forfeit this project's pay and cannot book another main role until next year.",[],[("Leave production","leave"),("Stay","cancel")]) }
-            if op == "focus" { projFocus = tv ? "film" : "show"; return R("Now managing " + (tv ? a.film!.title : a.show!.title) + ".") }
-            if op == "leave" { if tv { a.show = nil } else { a.film = nil }; projFocus = nil; a.professional = clamp((a.professional ?? 0)-4); c.actor = a; repAdd(-8); a = c.actor ?? a; return R("You walked away from " + title + ".",title:"Left the cast") }
-            if op == "press", yrCount("promoTV") == 0 { return ask("Publicity stunt","Try a random stunt to promote your production. The public may love it or turn against you.",[],[("Do it","promote"),("Cancel","cancel")]) }
-            if op == "promote", yrCount("promoTV") == 0 {
-                yrBump("promoTV")
+            if op == "quit" { return ask("Leave the production?","You will forfeit this project's pay and cannot book another role of this type until next year.",[],[("Leave production","leave"),("Stay","cancel")]) }
+            if op == "focus", a.show != nil, a.film != nil { projFocus = tv ? "film" : "show"; return R("Now managing " + (tv ? a.film!.title : a.show!.title) + ".") }
+            if op == "leave" { if yrCount(tv ? "screenRoleTV" : "screenRole") == 0 { yrBump(tv ? "screenRoleTV" : "screenRole") }; if tv { a.show = nil } else { a.film = nil }; projFocus = nil; a.professional = clamp((a.professional ?? 0)-4); c.actor = a; repAdd(-8); a = c.actor ?? a; return R("You walked away from " + title + ".",title:"Left the cast") }
+            if op == "press", yrCount(projectUseKey("promoTV", tv)) == 0 { return ask("Publicity stunt","Try a random stunt to promote your production. The public may love it or turn against you.",[],[("Do it","promote"),("Cancel","cancel")]) }
+            if op == "promote", yrCount(projectUseKey("promoTV", tv)) == 0 {
+                yrBump(projectUseKey("promoTV", tv))
                 let good = ch(0.6), level = ri(0,2)
                 let intensity = ri([15,40,75][level],[39,74,100][level])
                 let stories = good ? [
@@ -527,12 +585,12 @@ extension Game {
                 let practice = op == "practicePrompt"
                 return ask(practice ? "Practice lines" : "Develop your character",practice ? "Set aside time to work through your scenes." : "Study your character's motivations and try a new approach.",[],[("Start",practice ? "practice" : "develop"),("Cancel","cancel")],"On set",[("Performance",perf)])
             }
-            if op == "practice", yrCount("lines") < 3 {
-                yrBump("lines"); awardPrep = min(4, awardPrep + 1); perf = clamp(perf + 9); a.skill = clamp(a.skill + 1)
+            if op == "practice", yrCount(projectUseKey("lines", tv)) < 3 {
+                yrBump(projectUseKey("lines", tv)); awardPrep = min(4, awardPrep + 1); perf = clamp(perf + 9); a.skill = clamp(a.skill + 1)
                 return R("You practiced as \(part). Performance is now \(perf)/100.",title:"Lines rehearsed")
             }
-            if op == "develop", yrCount("developTV") == 0 {
-                yrBump("developTV"); awardPrep = min(4, awardPrep + 1); perf = clamp(perf + 8)
+            if op == "develop", yrCount(projectUseKey("developTV", tv)) == 0 {
+                yrBump(projectUseKey("developTV", tv)); awardPrep = min(4, awardPrep + 1); perf = clamp(perf + 8)
                 return R("You explored \(part)'s motivations. Performance is now \(perf)/100.",title:"In character")
             }
             return NO("That activity is unavailable or already completed this year.")
