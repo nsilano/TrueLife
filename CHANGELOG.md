@@ -121,6 +121,27 @@ _Last updated: 2026-12-20 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 ## [Unreleased]
 
+### Changed (Relationships tab no longer lists every industry contact) – 2026-12-21, Claude
+**What the owner asked for:** The Relationships tab was logging every person met in the acting career. It should only show people you befriended, family, partners and pets.
+
+**What changed for the player:**
+- The "Industry contacts" group is gone from Relationships. Cast and crew you met are not listed (alive or dead, and not under "In memory").
+- Befriending a contact (from the production's cast screen) already turns them into a Friend, so they then appear under Friends. Dating them moves them to Dating/Married as before.
+- Contacts are still kept in the background and are still reachable from the production's cast list, so rehearsals, gifts and befriending are unchanged.
+
+**How it works (code):**
+- Web: `web/src/ui.js` `peopleScreen` filters out `rel==="cast"`, removes the Industry contacts group, and keeps dead contacts out of "In memory".
+- Swift: `Views/PeopleScreens.swift` removes the Industry contacts group; the empty-state check ignores contacts.
+- No save changes.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** New `web/test/relationships_contacts.js` (hidden until befriended; shows under Friends after) passes. `acting_depth.js` passes. Swift view parse-checked only.
+
+**Files touched:** web/src/ui.js, web/dist/index.html, web/test/relationships_contacts.js, TrueLife/Views/PeopleScreens.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Contacts you never befriend still sit in the save data. We could prune old ones to keep saves small.
+
 ### Fixed (crewed outing message showed only the pilot fee) – 2026-12-21, Claude
 **What the owner asked for:** The numbers in the "Time well spent" popup didn't match (it said $14,850 but $136,756 was charged).
 

@@ -10,7 +10,6 @@ struct PeopleScreen: View {
                 ("Family", g.alive.filter { g.isFamily($0.rel) }),
                 ("Partner", g.alive.filter { g.isRomantic($0.rel) }),
                 ("Friends", g.ppl("friend")),
-                ("Industry contacts",g.ppl("cast")),
                 ("Pets", g.pets)]
             ForEach(groups, id: \.0) { (title, list) in
                 if !list.isEmpty {
@@ -31,7 +30,7 @@ struct PeopleScreen: View {
                     }
                 }
             }
-            if g.alive.isEmpty { Note("You're on your own. Friends and partners find you as you live your life.") }
+            if g.alive.filter({ $0.rel != "cast" }).isEmpty { Note("You're on your own. Friends and partners find you as you live your life.") }
         }
     }
 }
