@@ -47,9 +47,10 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
  await fit();assert((await p.innerText("#mdl")).includes("Next season confirmed"));await tap("okmodal");
  await p.evaluate(()=>{T.ui.modal=null;T.ui.mq=[];T.renderMain()});await go("credits");assert((await p.textContent("#pgbody")).includes(show.title));
  assert(!(await p.textContent("#pgbody")).includes("Critical reception"));
- await go("credit|0");const detail=await p.textContent("#pgbody");
+ await go("credit|0");assert.equal(await p.locator("#pgbody > .hero").count(),0);const detail=await p.textContent("#pgbody");
+ for(const width of [320,375,430]){await p.setViewportSize({width,height:667});assert(await p.locator(".credit-meters").evaluate(el=>{const rows=[...el.querySelectorAll(".sr")];return rows.every(r=>{const l=r.querySelector("span"),b=r.querySelector(".bar");return l.getBoundingClientRect().right<=b.getBoundingClientRect().left&&l.scrollWidth<=l.clientWidth+1&&b.getBoundingClientRect().left===rows[0].querySelector(".bar").getBoundingClientRect().left})}))}await p.setViewportSize({width:375,height:667});
  for(const label of ["Critical reception","Audience score","Average per episode","Total episode views","Agent commission","Take-home pay"])assert(detail.includes(label),label);
- await tap("back");await go("credit|1");assert((await p.textContent("#pgbody")).includes("Guaranteed fee"));await tap("back");
+ await tap("back");await go("credit|1");assert.equal(await p.locator("#pgbody > .hero").count(),0);assert((await p.textContent("#pgbody")).includes("Guaranteed fee"));await tap("back");
  assert(await p.evaluate(()=>{const c=T.C(),n=c.money;T.finishSeries();if(c.money!==n)return false;
  c.actor.show.pop=0;c.actor.show.perf=0;c.actor.show.script=0;c.age++;T.S().rng=4;T.finishSeries();return !c.actor.show&&c.money>n&&T.NOTICES.slice(-3).map(m=>m.title).join("|")==="Season results|Payday|Series cancelled"}));
  await p.evaluate(()=>{T.C().yr.uses={};T.ui.stack=[];T.renderMain()});

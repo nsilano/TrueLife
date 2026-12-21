@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Fleet mechanic target condition (web + Swift): routine mode remains the default, or choose 70/80/85/90/95/100%. On age-up eligible cars are restored to the target when affordable, or as close as funds and the existing maintenance budget allow. Target overrides routine threshold; stored-car policy and theft exclusion remain. Charges and actual before/after condition appear in Employee Actions. Film/TV credit and Honors pages no longer have large decorative header art; credit meters align and wrap. Existing item thumbnails, menu art and prompts retained. Engine tests passed; native/browser verification pending.
 - Employee management terms (web + Swift): Hired and Available to Hire banners reorganize all roles including property manager. Social posting frequency, managed platform and follower minimum; finance cash reserve, allocation and cap; mechanic condition threshold, storage policy and budget; pilot/captain trip limit, per-trip budget, optional vehicle maintenance and budget. Terms persist per hire and defaults match existing behavior. Employee summary/activity cards are spaced and non-shrinking on web. Web engine regressions pass; Swift/browser verification pending.
 - Gift variety (web + Swift): 89 gifts (previously 21), five distinct options each opening, ordinary gifts do not repeat from immediately preceding picker, including after reload. Guaranteed bad gift, affordable handmade choices for under-13s and rare 3% instant-100 Keepsake intact. Relationship and actor gift limits unaffected. Web engine tests passed; Swift/browser verification pending.
 - Awards acceptance speech result (web + Swift): gratitude, length and smugness display three neutral-blue read-only 0–100 intensity bars instead of numeric rows. Speech controls, scoring, narrative and fame/mood deltas unchanged. Acting engine tests passed; Swift/browser verification pending.
@@ -64,6 +65,7 @@ _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
 ### Build and test status (updated 2026-12-21)
+- Fleet target: employee_terms.js, employees.js, car_value.js, actor_engine.js all pass; browser regressions updated but Chromium unavailable; native regression added, Swift not compiled.
 - Employee terms, employees, portfolio, car value, jet vacation and pilot certification engine regressions pass. Added native regression and browser tap/layout regression; Swift and Chromium runtime unavailable.
 - Child actor pathway: child_actor.js, school_club_skills.js, acting_parent_balance.js and actor_engine.js pass. Added 375×667 child_actor_ui.js and native testChildActorPathway; Chromium wrapper exists but actual binary absent, and Swift compiler unavailable.
 - Rental rebalance and employee action log: web engine regressions pass, including 60 seeds for each 1/2/5/10-property portfolio over six years (cash and mortgages) and new tenant/legacy save handling. Portfolio, employee, actor mortgage and car value regressions pass. Swift changes/tests and web browser rendering unverified here (Swift unavailable, Chromium binary missing).
@@ -128,6 +130,21 @@ _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (fleet condition target and credit page artwork) – 2026-12-21, ChatGPT
+**What the owner asked for:** Allow a fleet manager to maintain cars at a selected condition percentage; remove oversized decorative icons from the top of pages, as shown on a TV season credit.
+
+**What changed for the player:** Assets → Employees → Fleet Mechanic → Terms → Target condition offers Routine service, 70%, 80%, 85%, 90%, 95% or 100%. Setting a target replaces the routine service threshold; at age-up, the mechanic restores eligible daily, parked and optionally stored cars to that target, without reducing cars already above target. If cash or annual budget is insufficient, the mechanic restores as far as affordable and reports the shortfall. No stolen cars are serviced. The large top-of-page icon is removed from film/TV credit details (web + Swift) and Honors (web; native had no header icon). Credit performance meters align and the text wraps, including Audience impact. Small row/stat art, actual asset thumbnails and popup art remain.
+
+**How it works (code):** web work.js and native Employees.swift add target to the existing saved terms map with default 0 (routine). Exact restoration cost is the minimum of the existing full repair cost and max(120, ceil(normal maintenance cost × condition gain / 17)); the affordable gain decreases by one point until budget and cash permit it. Existing routine service remains a single normal-cost 12–22 point improvement. Expense rows, maintenance spending, and timeline report actual condition and charge. No new save fields. screens2.js, shell.html and WorkScreens.swift remove credit/Honors header art and align credit meters.
+
+**Web ↔ Swift parity:** Done in both. Swift not compiled.
+
+**Tests:** employee_terms.js adds exact target, no duplicate service, partial/no funds, exclusions, age-up daily/parked/stored cars, persistence and correct bookkeeping; employees.js, car_value.js, actor_engine.js also pass. Native testFleetTargetCondition added; employee_terms_ui.js and actor.js assert target picker and no credit hero/overlap, but Chromium missing.
+
+**Files touched:** CHANGELOG.md, web/src/work.js, screens2.js, shell.html, web/dist/index.html, web/test/employee_terms.js, employee_terms_ui.js, actor.js, TrueLife/Core/Employees.swift, TrueLife/Views/WorkScreens.swift, Tests/LifeSimCoreTests/CoreTests.swift.
+
+**Not done / follow-ups:** Compile Swift and verify phone rendering when toolchains are available.
 
 ### Changed (employee terms and hired grouping) – 2026-12-21, ChatGPT
 **What the owner asked for:** More controls for all employee types, fix Social Media Manager layout, and group hired employees separately from available hires.

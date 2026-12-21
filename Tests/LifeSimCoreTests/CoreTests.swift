@@ -705,6 +705,32 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(g.staffTerm("captain","tripBudget"),"1000")
     }
 
+    func testFleetTargetCondition() throws {
+        let g = try makeGame()
+        g.newLife(nil,nil,nil,country:"United States")
+        g.c.age = 35; g.c.money = 100_000_000
+        XCTAssertTrue(g.staffHire("mechanic").ok)
+        XCTAssertEqual(g.staffTerm("mechanic","target"),"0")
+        XCTAssertTrue(g.staffTermSet("mechanic","target","100").ok)
+        XCTAssertTrue(g.staffTermSet("mechanic","threshold","0").ok)
+        var car = Car(id:"target",name:"Test Car",mood:8,value:10000,cond:25)
+        var exp: [FinRow] = []
+        g.staffService(&car,&exp)
+        XCTAssertEqual(car.cond,100); XCTAssertEqual(exp.first?.amount,g.carRepairCost(car))
+        g.staffService(&car,&exp); XCTAssertEqual(exp.count,1)
+        XCTAssertTrue(g.staffTermSet("mechanic","serviceBudget","1000").ok)
+        g.c.staff?["mechanic"]?.serviceSpent = 500
+        car.value = 100000; car.cond = 60; exp = []
+        g.staffService(&car,&exp)
+        XCTAssertGreaterThan(car.cond,60); XCTAssertLessThan(car.cond,100)
+        XCTAssertLessThanOrEqual(g.employee("mechanic")?.serviceSpent ?? 0,1000)
+        XCTAssertTrue(g.staffTermSet("mechanic","stored","no").ok)
+        car.stored = true; let before = car.cond; g.staffService(&car,&exp)
+        XCTAssertEqual(car.cond,before)
+        g.c.age += 1; g.staffRenew(&exp)
+        XCTAssertEqual(g.staffTerm("mechanic","target"),"100")
+    }
+
     func testAnnualEmployeeActionsTimeline() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil, country: "United States")

@@ -20,6 +20,19 @@ const car={name:"Stored",tier:"sport",mood:8,value:10000,cond:80,stored:true};le
 staffService(car,exp);assert.equal(exp.length,0);
 set("mechanic","stored","yes");staffService(car,exp);assert.equal(exp.length,1);assert.equal(employee("mechanic").serviceSpent,exp[0][1]);
 employee("mechanic").serviceSpent=px(1000);car.cond=60;staffService(car,exp);assert.equal(exp.length,1);
+// Exact target supersedes routine threshold but obeys policy and budget.
+assert.equal(staffTerm("mechanic","target"),"0");
+set("mechanic","target","100");set("mechanic","threshold","0");
+set("mechanic","serviceBudget","0");employee("mechanic").serviceSpent=0;
+exp=[];car.cond=25;staffService(car,exp);
+assert.equal(car.cond,100);assert.equal(exp[0][1],carRepairCost(car));
+staffService(car,exp);assert.equal(exp.length,1);
+set("mechanic","stored","no");car.cond=80;staffService(car,exp);assert.equal(car.cond,80);
+set("mechanic","stored","yes");car.stolen=true;staffService(car,exp);assert.equal(car.cond,80);car.stolen=false;
+set("mechanic","serviceBudget","1000");employee("mechanic").serviceSpent=900;exp=[];staffService(car,exp);assert.equal(exp.length,0);
+employee("mechanic").serviceSpent=500;car.value=100000;car.cond=60;staffService(car,exp);assert(car.cond>60&&car.cond<100);assert(employee("mechanic").serviceSpent<=1000);
+set("mechanic","serviceBudget","0");exp=[];const savedCash=c.money;c.money=100;staffService(car,exp);assert.equal(exp.length,0);c.money=savedCash;
+assert.equal(staffTermAsk("mechanic","target").ask.form[0].val,"100");
 const boat={kind:"boat",name:"Test Boat",value:100000,cond:60};c.garage=[boat,{...boat,name:"Second Boat"}];
 set("captain","tripLimit","1");set("captain","tripBudget","1000");assert(!useGarage(0,true).ok);assert(!garageTripAsk(0).ok);
 set("captain","tripBudget","5000");assert(useGarage(0,true).ok);assert(!useGarage(1,true).ok);
@@ -30,7 +43,8 @@ set("pilot","threshold","85");staffGarageService(plane,exp);assert.equal(plane.c
 employee("pilot").certs=[plane.name];staffGarageService(plane,exp);assert(plane.cond>50);
 set("pilot","tripBudget","10000");assert(!useGarage(2,true).ok);assert(!vacation("vacation|lisbon|jet2").ok);
 const saved=JSON.parse(JSON.stringify(c.staff));c.staff=saved;assert.equal(staffTerm("social","scope"),"youtube");
-c.age++;staffRenew([]);assert.equal(employee("captain").trips,0);assert.equal(employee("mechanic").serviceSpent,0);assert.equal(staffTerm("captain","tripLimit"),"1");
+c.age++;staffRenew([]);assert.equal(employee("captain").trips,0);assert.equal(employee("mechanic").serviceSpent,0);assert.equal(staffTerm("captain","tripLimit"),"1");assert.equal(staffTerm("mechanic","target"),"100");
+c.car={name:"Daily",tier:"sport",mood:8,value:50000,cond:55,miles:1000};c.cars=[{...c.car,name:"Stored",stored:true}, {...c.car,name:"Parked"}];c.garage=[];c.license=true;c.age++;yMoney();assert(allCars().every(k=>k.cond===100));assert.equal(employee("mechanic").services,3);assert(c.finance.exp.some(r=>r[0]==="Fleet mechanic service"));
 assert(staffFire("social").ok);assert(!staffTermSet("social","posts","4").ok);assert(staffHire("social").ok);assert.equal(staffTerm("social","posts"),"3");
 console.log("PASS employment terms, saved settings, staff restrictions, budgets, qualifications, reset and rehire");
 `,{console,assert,Math,JSON});

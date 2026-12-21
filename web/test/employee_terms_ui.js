@@ -19,5 +19,10 @@ const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("nod
  await p.click('[data-x="staff|social"]');await p.click('[data-a="staffask"]');await p.click('#mdl [data-a="staffact"]');
  await p.evaluate(()=>{T.ui.out=null;T.ui.buy=null;T.ui.modal=null;T.renderMain()});
  await p.click('#pgb');assert.equal(await section(),"Available to Hire");
+ await p.click('[data-x="staff|mechanic"]');await p.click('[data-a="staffask"]');await p.click('#mdl [data-a="staffact"]');
+ await p.evaluate(()=>{T.ui.out=null;T.ui.buy=null;T.ui.modal=null;T.renderMain()});
+ await p.click('[data-a="stafftermask"][data-x="mechanic|target"]');
+ await p.click('[data-a="ddt"][data-x="staffvalue"]');await p.click('[data-a="ddp"][data-x="staffvalue|100"]');await p.click('[data-a="stafftermset"]');
+ assert.equal(await p.evaluate(()=>T.C().staff.mechanic.terms.target),"100");
  console.log("PASS staff grouping, term picker, firing and employee card spacing");
  }finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

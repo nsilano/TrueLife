@@ -173,12 +173,31 @@ extension Game {
         m.investAge = c.age; m.invested = n; c.staff?["finance"] = m
         if n > 0 { c.money -= n; c.invest += n; employeeLog("\(m.name) invested \(Fmt.money(n)) from your surplus cash.") }
     }
+    func staffTargetServiceCost(_ k: Car, _ gain: Int) -> Int {
+        min(carRepairCost(k), max(120, Int(ceil(Double(carMaintCost(k)) * Double(gain) / 17))))
+    }
     func staffService(_ k: inout Car, _ exp: inout [FinRow]) {
-        guard var m = employee("mechanic"), !k.isStolen, k.cond < staffTermInt("mechanic","threshold"), !k.isStored || staffTerm("mechanic","stored") == "yes" else { return }
-        let cost = carMaintCost(k)
-        guard staffMaintenanceAllowed("mechanic",cost,exp) else { return }
-        exp.append(FinRow(name: "Fleet mechanic service", amount: cost)); k.cond = min(100, k.cond + ri(12, 22)); m.services += 1; m.serviceSpent = (m.serviceSpent ?? 0) + cost; c.staff?["mechanic"] = m
-        employeeLog("\(m.name) serviced your \(k.name) for \(Fmt.money(cost)).")
+        guard var m = employee("mechanic"), !k.isStolen, !k.isStored || staffTerm("mechanic","stored") == "yes" else { return }
+        let target = staffTermInt("mechanic","target"), before = k.cond
+        guard before < (target > 0 ? target : staffTermInt("mechanic","threshold")) else { return }
+        var cost = carMaintCost(k), gain = 0
+        if target > 0 {
+            gain = target - before
+            while gain > 0 && !staffMaintenanceAllowed("mechanic",staffTargetServiceCost(k,gain),exp) { gain -= 1 }
+            guard gain > 0 else {
+                employeeLog("\(m.name) could not service your \(k.name) to \(target)% because of available cash or the maintenance budget.")
+                return
+            }
+            cost = staffTargetServiceCost(k,gain)
+        } else {
+            guard staffMaintenanceAllowed("mechanic",cost,exp) else { return }
+            gain = ri(12,22)
+        }
+        exp.append(FinRow(name: "Fleet mechanic service", amount: cost)); k.cond = min(100,before + gain)
+        m.services += 1; m.serviceSpent = (m.serviceSpent ?? 0) + cost; c.staff?["mechanic"] = m
+        if target > 0 {
+            employeeLog("\(m.name) serviced your \(k.name) from \(before)% to \(k.cond)% for \(Fmt.money(cost))." + (k.cond < target ? " Target \(target)% was limited by available cash or the maintenance budget." : ""))
+        } else { employeeLog("\(m.name) serviced your \(k.name) for \(Fmt.money(cost)).") }
     }
     public func garageTripAsk(_ i: Int) -> Result {
         guard c.garage.indices.contains(i) else { return NO("Pick a vehicle.") }
@@ -213,7 +232,8 @@ extension Game {
             .init(key: "investCap", title: "Annual investment cap", desc: "Maximum amount your manager may invest each year.", base: "0", values: ["0", "10000", "50000", "250000", "1000000"], format: "limitMoney")
         ],
         "mechanic": [
-            .init(key: "threshold", title: "Service below", desc: "Automatically service cars below this condition.", base: "85", values: ["0", "70", "85", "95"], format: "condition"),
+            .init(key: "target", title: "Target condition", desc: "Maintain each eligible car at this condition on age-up, as funds allow. Routine service uses the Service below setting.", base: "0", values: ["0", "70", "80", "85", "90", "95", "100"], format: "target"),
+            .init(key: "threshold", title: "Service below", desc: "Routine service only: automatically service cars below this condition when no target is set.", base: "85", values: ["0", "70", "85", "95"], format: "condition"),
             .init(key: "serviceBudget", title: "Annual service budget", desc: "Maximum total delegated maintenance spending each year.", base: "0", values: ["0", "1000", "5000", "25000", "100000"], format: "limitMoney"),
             .init(key: "stored", title: "Stored cars", desc: "Include cars in long-term storage in automatic service.", base: "yes", values: ["yes", "no"], format: "toggle")
         ],
@@ -244,6 +264,7 @@ extension Game {
         case "limitCount": return v == "0" ? "Unlimited" : v + " trips"
         case "percent": return v + "%"
         case "condition": return v == "0" ? "Off" : v + "% condition"
+        case "target": return v == "0" ? "Routine service" : v + "% condition"
         case "posts": return v == "0" ? "Paused" : v + " per year"
         case "followers": return v == "0" ? "Any account" : (Int(v) ?? 0).formatted() + " followers"
         case "platform": return v == "all" ? "All accounts" : ["instagram":"Instagram","tiktok":"TikTok","twitter":"Twitter","youtube":"YouTube","facebook":"Facebook","snapchat":"Snapchat"][v] ?? v

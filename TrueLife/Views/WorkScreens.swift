@@ -447,15 +447,14 @@ struct ActorCreditContent: View {
     var body: some View {
         let x = credit
         let tv = x.season != nil
-        if let ui = ArtImage.image(tv ? (x.renewed == nil ? "tv_season" : x.renewed! ? "tv_renewed" : "tv_cancelled") : "film_reel") { Image(uiImage: ui).resizable().scaledToFit().frame(height: 90).frame(maxWidth: .infinity) }
         Note(x.title)
         PopupRows(rows:[item("Role",x.part.map { $0 + " (" + x.role + ")" } ?? x.role),item("Age at release",String(x.age)),item("Genre",x.genre),item("Format",x.voice == true ? x.fmt : nil),item("Studio",x.studio),item("Season",x.season.map { String($0) }),item("Episodes",x.episodes.map { String($0) }),item("Outcome",x.renewed.map { $0 ? "Renewed":"Ended" })].compactMap { $0 })
         SectionTitle("Performance & reviews", art: "critic_review")
-        if let v = x.perf { StatBarRow(label:"Performance",value:v,art:"performance_meter") }
-        if let v = tv ? x.retention : x.pop { StatBarRow(label:"Popularity",value:v,art:"popularity_meter") }
-        if let v = x.critical { StatBarRow(label:"Critical reception",value:v,art:"critic_review") }
-        if let v = x.audienceScore { StatBarRow(label:"Audience score",value:v,art:"audience_score") }
-        if let v = x.impact { StatBarRow(label:"Audience impact",value:v) }
+        if let v = x.perf { StatBarRow(label:"Performance",value:v,art:"performance_meter",labelWidth:112) }
+        if let v = tv ? x.retention : x.pop { StatBarRow(label:"Popularity",value:v,art:"popularity_meter",labelWidth:112) }
+        if let v = x.critical { StatBarRow(label:"Critical reception",value:v,art:"critic_review",labelWidth:112) }
+        if let v = x.audienceScore { StatBarRow(label:"Audience score",value:v,art:"audience_score",labelWidth:112) }
+        if let v = x.impact { StatBarRow(label:"Audience impact",value:v,labelWidth:140) }
         if let n = x.noms { SectionTitle("Awards", art: "award_trophy"); PopupRows(rows:[["Nominations",String(n)],["Wins",String(x.wins ?? 0)]]) }
         if let v = x.averageViewers {
             SectionTitle("Viewership", art: "viewership")
