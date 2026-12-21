@@ -307,9 +307,65 @@ extension Game {
         notices.append(Modal(kicker:"Film earnings",title:"Your final compensation",body:m.title + " · The studio has settled your contract.",tone:"yes",
             art:"final_compensation",rows:[["Guaranteed fee",Fmt.money(m.rate)],["Box office share (\(m.share)%)",Fmt.money(share)],["Gross earnings",Fmt.money(gross)],["Commission (\(m.cut)%)",Fmt.money(fee)],["Take-home pay",Fmt.money(net)]],icon:"film"))
     }
+    private static let actorFirst = "Avery Rowan Morgan Quinn Ellis Reese Harper Jordan Cameron Remy Arden Blair Devon Sage Lane Parker Sidney Rory Casey Emery Drew Taylor Jamie Robin Alex Jesse Lennon Marlow Riley Finley Noel Micah".components(separatedBy:" ")
+    private static let actorLast = "Hale Mercer Voss Brooks Calder Lin Navarro Shaw Bennett Hart Sato Cruz Ward Bishop Reyes Adler Stone Sloane Wells Chen Finch Moss Price Keene Ellis Cross Patel Flores Vale Pierce Reed Quinn".components(separatedBy:" ")
+    private func actorNameKey(_ kind: String, _ title: String) -> String { kind + "|" + title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
+    private func actorNameHash(_ key: String) -> Int { key.utf16.reduce(0) { ($0 * 31 + Int($1)) % 1024 } }
+    private func actorNamed(_ part: String) -> Bool { part.range(of:"^[A-Z][a-z]+ [A-Z][a-z]+$",options:.regularExpression) != nil }
+    private func actorNameAt(_ i: Int) -> String { Game.actorFirst[i % 32] + " " + Game.actorLast[(i / 32) % 32] }
+    private func actorFreeName(_ seed: Int, _ used: Set<String>) -> String {
+        for i in 0..<1024 { let n = actorNameAt((seed + i * 37) % 1024); if !used.contains(n) { return n } }
+        var i = 2; while used.contains(actorNameAt(seed) + " " + String(i)) { i += 1 }; return actorNameAt(seed) + " " + String(i)
+    }
+    private func actorCreditKey(_ x: ActorCareer.Credit) -> String { actorNameKey(x.season != nil ? "tv" : x.voice == true ? "voice" : "film", x.lin?.root ?? x.title) }
+    private func actorCreditNamed(_ x: ActorCareer.Credit) -> Bool { x.child != true && !["Extra","Reality","Stage","Cameo"].contains(x.role) && actorNamed(x.part ?? "") }
+    private func actorNameRecords(_ a: ActorCareer) -> [(String,String)] {
+        var records = a.credits.filter(actorCreditNamed).sorted { $0.age < $1.age }.map { (actorCreditKey($0), $0.part ?? "") }
+        if let x = a.show { records.append((actorNameKey("tv",x.lin?.root ?? x.title),x.part)) }
+        if let x = a.film { records.append((actorNameKey(x.voice == true ? "voice" : "film",x.lin?.root ?? x.title),x.part)) }
+        for x in a.fr ?? [] { records.append((actorNameKey(x.tv ? "tv" : x.voice == true ? "voice" : "film",x.root),x.part)) }
+        return records
+    }
+    public func repairActorNames() {
+        guard var a = c.actor else { return }
+        let records = actorNameRecords(a)
+        var used = Set(records.map { $0.1 }), owners: [String:String] = [:], changes: [String:String] = [:]
+        func repair(_ key: String, _ name: String) -> String {
+            guard actorNamed(name) else { return name }
+            let id = key + "|" + name
+            if let change = changes[id] { return change }
+            if let owner = owners[name], owner != key {
+                let fresh = actorFreeName(actorNameHash(key),used)
+                used.insert(fresh); changes[id] = fresh; owners[fresh] = key
+                return fresh
+            }
+            owners[name] = key; return name
+        }
+        let ordered = a.credits.indices.sorted { a.credits[$0].age == a.credits[$1].age ? $0 < $1 : a.credits[$0].age < a.credits[$1].age }
+        for i in ordered where actorCreditNamed(a.credits[i]) {
+            let x = a.credits[i]; a.credits[i].part = repair(actorCreditKey(x),x.part ?? "")
+        }
+        if var x = a.show { x.part = repair(actorNameKey("tv",x.lin?.root ?? x.title),x.part); a.show = x }
+        if var x = a.film { x.part = repair(actorNameKey(x.voice == true ? "voice" : "film",x.lin?.root ?? x.title),x.part); a.film = x }
+        if var fr = a.fr { for i in fr.indices { let x = fr[i]; fr[i].part = repair(actorNameKey(x.tv ? "tv" : x.voice == true ? "voice" : "film",x.root),x.part) }; a.fr = fr }
+        c.actor = a
+    }
+    private func actorCatalogNames(_ a: ActorCareer) -> [String:String] {
+        let records = actorNameRecords(a)
+        var used = Set(records.map { $0.1 }), out: [String:String] = [:], i = 0
+        for (k,n) in records where actorNamed(n) { out[k] = n }
+        for kind in ["film","tv","voice"] {
+            for item in T("CASTING")[kind].array {
+                let key = actorNameKey(kind,item[0].string), seed = (i * 37 + 17) % 1024; i += 1
+                if out[key] == nil { let name = actorFreeName(seed,used); used.insert(name); out[key] = name }
+            }
+        }
+        return out
+    }
     func castingBoard(_ kind: String) -> [CastingCall] {
         let table = T("CASTING"), age = c.age, tv = kind == "tv", extra = kind == "extra", voice = kind == "voice"
         let pool = table[tv ? "tv" : voice ? "voice" : "film"].array
+        let names = actorCatalogNames(c.actor ?? ActorCareer())
         let normal: [CastingCall] = (0..<(extra ? 3 : voice ? min(8, actorCallCount(kind)) : actorCallCount(kind))).map { i -> CastingCall in
             let n = age * 7 + (tv ? 3 : 0) + (extra ? 10 + i : i)
             let item = pool[n % pool.count]
@@ -326,7 +382,7 @@ extension Game {
             return CastingCall(key: key, title: item[0].string, genre: item[1].string,
                 job: extra ? table["extras"][n % 5].string : item[2].string, role: role, rating: rating,
                 director: table["directors"][(n + age) % 7].string, studio: table["studios"][n % 5].string,
-                part: ["Alex Reed","River Vale","Sam Ortiz","Casey Tan","Jules Daye"][n % 5], season: score > 0 ? 2 + n % 8 : 1, script: 30 + n * 23 % 70,
+                part: extra ? table["extras"][n % 5].string : names[actorNameKey(kind,item[0].string)] ?? item[2].string, season: score > 0 ? 2 + n % 8 : 1, script: 30 + n * 23 % 70,
                 tier: tier, score: score, episodes: episodes, rate: rate, budget: voice ? jsRound(Double(budget0) * 0.4) : budget0, voice: voice, fmt: voice ? item[4].string : "")
         }
         return franchiseRows(kind) + normal.filter { r in !tv || !(c.actor?.credits.contains { $0.season != nil && $0.title == r.title } ?? false) }

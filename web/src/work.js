@@ -840,15 +840,34 @@ function actorRecognition(a,role,impact,net){
  if(tier&&!a.xover){a.xover=1;const sf=fameSocialPart();if(sf>=20){const b=renownGain(a,Math.min(30,Math.round(sf*.3)));a.renown=Math.min(100,a.renown+b);write("Your social media following turned out to watch: +"+b+" recognition as an actor.")}}
 }
 function actorFans(n){const c=C();if(!c.social?.acc)return;for(const x of Object.values(c.social.acc))x.f=Math.max(0,x.f+n);c.social.followers=socTotal()}
+// Stable unique character names across the entire catalog; reserve names already played.
+const ACTOR_FIRST="Avery Rowan Morgan Quinn Ellis Reese Harper Jordan Cameron Remy Arden Blair Devon Sage Lane Parker Sidney Rory Casey Emery Drew Taylor Jamie Robin Alex Jesse Lennon Marlow Riley Finley Noel Micah".split(" "),ACTOR_LAST="Hale Mercer Voss Brooks Calder Lin Navarro Shaw Bennett Hart Sato Cruz Ward Bishop Reyes Adler Stone Sloane Wells Chen Finch Moss Price Keene Ellis Cross Patel Flores Vale Pierce Reed Quinn".split(" ");
+const actorNameKey=(kind,title)=>kind+"|"+String(title).trim().toLowerCase();
+const actorNameHash=s=>s.split("").reduce((h,ch)=>(h*31+ch.charCodeAt(0))%1024,0);
+const actorNamed=p=>typeof p==="string"&&/^[A-Z][a-z]+ [A-Z][a-z]+$/.test(p);
+function actorNameAt(i){return ACTOR_FIRST[i%32]+" "+ACTOR_LAST[Math.floor(i/32)%32]}
+function actorFreeName(seed,used){for(let i=0;i<1024;i++){const n=actorNameAt((seed+i*37)%1024);if(!used.has(n))return n}let i=2;while(used.has(actorNameAt(seed)+" "+i))i++;return actorNameAt(seed)+" "+i}
+function actorNameRecords(a){if(!a)return[];const kind=x=>x.season||x.tv?"tv":x.voice?"voice":"film",key=(x,k)=>actorNameKey(k||kind(x),x.lin?.root||x.root||x.title);
+ return [...a.credits.filter(x=>!x.child&&!["Extra","Reality","Stage","Cameo"].includes(x.role)).sort((x,y)=>x.age-y.age).map(x=>({x,k:key(x)})),...(a.show?[{x:a.show,k:key(a.show,"tv")}]:[]),...(a.film?[{x:a.film,k:key(a.film,a.film.voice?"voice":"film")}]:[]),...(a.fr||[]).map(x=>({x,k:key(x)}))]}
+function repairActorNames(a){const records=actorNameRecords(a),used=new Set(records.map(r=>r.x.part)),owners=new Map(),changes=new Map();
+ for(const {x,k} of records){const name=x.part;if(!actorNamed(name))continue;const id=k+"|"+name;
+  if(changes.has(id)){x.part=changes.get(id);continue}
+  if(owners.has(name)&&owners.get(name)!==k){const fresh=actorFreeName(actorNameHash(k),used);used.add(fresh);changes.set(id,fresh);x.part=fresh;owners.set(fresh,k)}else owners.set(name,k)
+ }}
+function actorCatalogNames(a){const records=actorNameRecords(a),used=new Set(records.map(r=>r.x.part)),out=new Map();
+ for(const {x,k} of records)if(actorNamed(x.part))out.set(k,x.part);
+ let i=0;for(const kind of ["film","tv","voice"])for(const item of CASTING[kind]){const k=actorNameKey(kind,item[0]),seed=(i++*37+17)%1024;if(!out.has(k)){const name=actorFreeName(seed,used);used.add(name);out.set(k,name)}}
+ return out
+}
 function castingBoard(kind){
- const age=C().age,tv=kind==="tv",extra=kind==="extra",voice=kind==="voice",pool=tv?CASTING.tv:voice?CASTING.voice:CASTING.film;
+ const age=C().age,tv=kind==="tv",extra=kind==="extra",voice=kind==="voice",pool=tv?CASTING.tv:voice?CASTING.voice:CASTING.film,names=actorCatalogNames(C().actor);
  return franchiseRows(kind).concat(Array.from({length:extra?3:voice?Math.min(8,actorCallCount(kind)):actorCallCount(kind)},(_,i)=>{
   const n=age*7+(tv?3:0)+(extra?10+i:i),[title,genre,part,icon,fmt]=pool[n%pool.length];
   const role=extra?"Extra":i>=10?(i%2?"Lead":tv?"Regular":"Supporting"):CASTING[tv?"tvRoles":"filmRoles"][(i+age)%10],tier=extra?0:["Bit","Ensemble"].includes(role)?1:role==="Lead"?3:2;
   const score=i>=10?70+n%26:tv&&i===9?0:91-9*i+n%9,episodes=tv?(role==="Recurring"?3+n%6:[6,8,10,12,16,22,24][(n+age)%7]):1;
   const key=kind+age+"-"+i,base=[0,1200,5000,16000][tier]*(2+Math.floor(score/10));
   const rate0=extra?Math.round((100+n*71%151)*(C().actor?.guild?1.5:1)):yrCount("rate"+key)||(yrCount("offer"+key)?base*actorPayFactor():Math.round(base*actorRatePercent()/100)),rate=voice&&!extra&&!yrCount("rate"+key)?Math.round(rate0*.5):rate0;
-  return {key,title,genre,job:extra?CASTING.extras[n%5]:part,icon:tv?"📺":icon,role,tier,score,episodes,rate,script:30+n*23%70,season:score?2+n%8:1,part:["Alex Reed","River Vale","Sam Ortiz","Casey Tan","Jules Daye"][n%5],
+  return {key,title,genre,job:extra?CASTING.extras[n%5]:part,icon:tv?"📺":icon,role,tier,score,episodes,rate,script:30+n*23%70,season:score?2+n%8:1,part:extra?CASTING.extras[n%5]:names.get(actorNameKey(kind,title)),
    rating:tv?"TV-14":genre==="Horror"?"R":n%3?"PG-13":"PG",director:CASTING.directors[(n+age)%7],studio:CASTING.studios[n%5],voice,fmt,budget:(voice?.4:1)*(extra?(4+n*13%77)*1000000:score>=75?(40+n*13%111)*1000000:score>=45?(8+n*13%23)*1000000:(1+n%40)*100000)}
  })).filter(r=>!tv||r.fr||!C().actor?.credits.some(x=>x.season&&x.title===r.title))}
 function productionTier(r){return r.score>=75?2:r.score>=45?1:0}

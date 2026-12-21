@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Filmography/full-screen menus (web + Swift source): no giant decorative header icons (global web guard; Swift credit detail already has no hero). Web rows no longer shrink to overlap. 1,024 unique casting character names across film, TV and voice, same season/franchise names preserved; old duplicated names repaired on load/undo, oldest role kept. Seven web engine suites pass; browser and Swift execution unavailable.
 - Concurrent acting (web + Swift source): Actor → Auditions remains reachable while booked; one TV role and one movie/voice role per year, independent 3 practices, 1 character development and 1 publicity stunt per production. Cast rehearsals target selected project; an ongoing TV show blocks another series even after the year resets. Film sequel/spinoff offers get one direct prompt when a film slot is free, even with TV active. Claude's prior slow TV reboot and profit-share logic retained.
 - Love and parenting (web + Swift source): Activities → Love at 14, age-appropriate in-person dating, adult dating/LGBTQ/celebrity/casual matches, six deliberate searches per year; adult celebrity app requires 30 fame. Partner and children link directly to their relationship pages. Marriage, pregnancy, adoption and fertility clinic use existing game systems. New anniversary, counseling, private time, birth-control discussion, renewal of vows, parenting and allowance actions. Existing children age and have relationship costs/events. Web engine tests pass; native compile and browser test pending.
 - Fame balance (web + Swift source): Claude's actor renown taper and studio leverage retained. Public positive fame deltas below 90 are halved (rounded, minimum 1), negative deltas unchanged. Social, wealth and non-acting special-career fame curves reduced; this recalculates source-based fame for old saves without changing followers, money, credits or actor renown.
@@ -113,6 +114,7 @@ _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - **Playable build:** GitHub Pages, https://nsilano.github.io/TrueLife/ (deployed by `.github/workflows/deploy-pages.yml` on every push to the dev branch). The claude.ai artifact is retired and frozen at commit `7029537`.
 
 ### Known bugs and failing tests
+- actor_credit_layout.js cannot launch: Chromium is missing. Swift toolchain unavailable; new native name test not run.
 - Dec 21 current changes: eight targeted Node engine suites pass (love_and_projects, reboot_and_parallel, acting_depth, actor_engine, fame, fame_mood, franchise_credit, preg); previous acting_depth flaky test loop corrected. No Swift or Playwright/Chromium installed in this executor; native tests added/updated but not executed. Claude's immediately previous Swift full-suite failures: testArtIconsMatchTheThing, testSchoolClubCareerSkills and flaky testFameAndFameEvents.
 - Random flakes (not from recent work): `testFameAndFameEvents` (CoreTests.swift:1503, threshold 140 of 200) and `testLotteryOncePerYear` (CoreTests.swift:1204).
 - `testArtIconsMatchTheThing` (CoreTests.swift:656/658) fails; pre-existing from commit `5b42366`, not from the acting work.
@@ -129,6 +131,7 @@ _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 6. Investigate the failing web tests listed above.
 
 ### Owner's standing requests and preferences
+- No oversized standalone decorative icons above any full-screen menu/detail page; normal row icons remain. Do not reintroduce them.
 - Do not show redundant Back and Never mind buttons. A menu or information panel gets Back; a voluntary action confirmation gets Never mind; completed results keep their acknowledgement. Do not add a second fallback dismissal when one already exists.
 - Only make changes explicitly requested by the owner. No unsolicited decorative UI, features, text or layout changes.
 - Players should never tap something and have it just happen. Risky or targeted actions open a prompt that explains the outcome and lets the player choose.
@@ -139,6 +142,28 @@ _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Fixed (oversized menu icons, filmography rows and duplicate character names) – 2026-12-21, ChatGPT
+**What the owner asked for:** Remove the giant standalone icons that still appear above season details and stop unrelated productions from giving the player the same character name.
+
+**What changed for the player:**
+- Full-screen menu/detail content never shows hero artwork; removed remaining asset-detail and listing hero blocks, retaining small row and popup icons. Filmography rows keep their natural height so long titles and bars do not overlap below. Credit stat labels can wrap inside their column.
+- All film, TV and voice catalog roles receive unique names from 32 first names × 32 surnames (1,024 combinations). Names are deterministic across years and persist through bookings and seasons. Franchise follow-ups preserve the original part.
+- Existing duplicate named parts are repaired on save load and undo: the oldest unrelated production keeps its name and later unrelated productions get a new name, consistently across their credits, active bookings and franchise offers. Historical timeline text is unchanged.
+
+**How it works (code):**
+- Web: shell.html prevents full-screen hero rendering and flex shrinking; screens2.js removes remaining hero markup; work.js actorCatalogNames/repairActorNames allocate and reserve unique parts by media kind and lineage root; engine.js normalize applies repair.
+- Swift: Acting.swift mirrors the deterministic allocation and repair; GameStore.swift invokes repair on load and undo. Swift credit details already use no large hero.
+- No save schema changes.
+
+**Web ↔ Swift parity:** Engine changes ported in both; existing Swift credit detail has no giant header artwork.
+
+**Tests:** actor_character_names.js, actor_engine.js, acting_depth.js (39/39), reboot_and_parallel.js, franchise_credit.js, child_actor.js, love_and_projects.js all pass. actor_credit_layout.js added for 320/375/430px menus, but Chromium is unavailable. Swift regression added; Swift was not compiled (toolchain unavailable).
+
+**Files touched:** CHANGELOG.md, web/src/shell.html, web/src/screens2.js, web/src/work.js, web/src/engine.js, web/dist/index.html, web/test/actor_character_names.js, web/test/actor_credit_layout.js, TrueLife/Core/Acting.swift, TrueLife/App/GameStore.swift, Tests/LifeSimCoreTests/CoreTests.swift.
+
+**Not done / follow-ups:** Native compilation and browser visual verification remain pending.
+
 
 ### Added (parallel acting projects, Love and parenting; slower fame) – 2026-12-21, ChatGPT
 **What the owner asked for:** Finish the gaps in Claude’s actor changes, allow one TV and one film production per year with auditions accessible while working, and add Love, relationships and raising children based on the reference functionality.

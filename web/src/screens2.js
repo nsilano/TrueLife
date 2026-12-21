@@ -17,14 +17,14 @@ function storeScreen(sid){const X=STORES[sid];if(!X)return{title:"Store",html:""
  const L=stock(sid);h+=L.length?L.map(x=>li({a:"shop",x:sid+"|"+x.id,nav:true,icon:X.icon,art:listArt(X,x)||STORE_ART[sid],title:x.name+(x.addr?` (${x.addr})`:""),sub:listingSub(X,x)})).join(""):card(null,`<div class="muted">Everything here sold out. New stock arrives next year.</div>`);
  return{title:X.name,html:h}}
 function listingScreen(arg){const[sid,lid]=split(arg),X=STORES[sid],L=X&&findL(sid,lid),c=C();
- if(!L)return{title:"Sold",html:card(null,`<div class="hero">${artImg("sign_sold")}</div><div class="muted" style="text-align:center">That one just sold.</div>`)};
+ if(!L)return{title:"Sold",html:card(null,`<div class="muted" style="text-align:center">That one just sold.</div>`)};
  const stop=storeStop(X);let d="";
  if(X.kind==="car")d=il("Price",money(L.price))+il("Age",L.age?L.age+" years":"Brand new")+il("Mileage",L.miles.toLocaleString()+" mi")+il("Yearly costs",money(Math.round(L.price*.08)+1200));
  else if(X.kind==="home"){const t=loanTerms(L.price),up=upkeepOf({value:L.price,cond:L.cond});
   d=il("Price",money(L.price))+il("Address",L.addr)+il("Size",`${L.beds}bd/${L.baths}ba`)+il("Age",L.age+" years")+il("Yearly upkeep",money(up))+il("Yearly mortgage",money(t.pay))+il("Down payment (20%)",money(t.down))+(homeInfo().kind==="own"?il("Rents for",money(rentOf({value:L.price,cond:L.cond}))+"/yr","var(--green)"):"")}
  else if(X.kind==="plane"||X.kind==="heli"||X.kind==="boat")d=il("Price",money(L.price))+il("Type",L.cls)+il("Age",L.age+" years")+il("Yearly upkeep",money(Math.round(L.price*(X.kind==="boat"?.05:.035)+(X.kind==="boat"?900:X.kind==="heli"?8000:6000))))+(X.kind!=="boat"?il("Requires","Pilot's license",c.lic.pilot?"var(--green)":"var(--coral)"):"");
  else d=il("Price",money(L.price))+(X.kind==="jewel"?il("Holds its value","Yes","var(--green)"):X.kind==="fake"?il("Resale value","Next to nothing","var(--coral)"):"");
- let h=card(X.kind==="home"?"Property":"Item",`<div class="hero">${artImg(listArt(X,L)||STORE_ART[sid])}</div><div class="big">${esc(L.name)}</div>${d}`+(L.cond!=null&&X.kind!=="jewel"&&X.kind!=="fake"?statRow("Condition",L.cond):""));
+ let h=card(X.kind==="home"?"Property":"Item",`<div class="big">${esc(L.name)}</div>${d}`+(L.cond!=null&&X.kind!=="jewel"&&X.kind!=="fake"?statRow("Condition",L.cond):""));
  if(stop)h+=card(null,`<div style="color:var(--yellow);font-weight:700">${esc(stop)}</div>`);
  else if(X.kind==="home")h+=`<button class="prim" style="margin:0 16px 10px;width:calc(100% - 32px)" data-a="buyl" data-x="${sid}|${lid}|mortgage">Apply for a mortgage</button><button class="prim alt" style="margin:0 16px;width:calc(100% - 32px)" data-a="buyl" data-x="${sid}|${lid}|cash">Buy it with cash</button>`;
  else{h+=`<button class="prim" style="margin:0 16px;width:calc(100% - 32px)" data-a="buyl" data-x="${sid}|${lid}|cash"${c.money<L.price?" disabled":""}>${c.money<L.price?"Can't afford":"Buy it · "+money(L.price)}</button>`;
@@ -62,11 +62,11 @@ function propertiesScreen(){const c=C(),hi=homeInfo(),own=hi.kind==="own";
 function buycarScreen(){const c=C();if(c.age<driveAge())return{title:"Cars",html:card(null,`<div class="muted">You must be ${driveAge()} to drive in ${c.country}.</div>`)};
  return{title:"Cars",html:storesIn("Car Dealers").map(([id,X])=>li({a:"go",x:"store|"+id,nav:true,icon:X.icon,art:STORE_ART[id],title:X.name,sub:X.sub})).join("")}}
 function garageScreen(i){const c=C(),g=c.garage[+i];if(!g)return{title:"Garage",html:card(null,`<div class="muted">It's gone.</div>`)};
- return{title:g.name,html:`<div class="hero">${artImg(rideArt(g.kind,g.name,g.cls))}</div>`+card(null,il("Type",g.cls||cap(g.kind))+il("Value",money(g.value))+il("Yearly upkeep",money(Math.round(g.value*g.up+g.fix)))+statRow("Condition",g.cond))
+ return{title:g.name,html:card(null,il("Type",g.cls||cap(g.kind))+il("Value",money(g.value))+il("Yearly upkeep",money(Math.round(g.value*g.up+g.fix)))+statRow("Condition",g.cond))
   +li({a:"usegar",x:i,icon:g.kind==="boat"?"vehicle":"plane",title:g.kind==="boat"?"Take It Out":"Take It Up",sub:"Relax and unwind",tag:energyTag(10)})+li({a:"sellgar",x:i,icon:"coin",title:"Sell",sub:`You'd get ${money(g.value)}`,tint:"y"})}}
 function pcarScreen(i){const c=C(),k=(c.cars||[])[+i];if(!k)return{title:"Vehicle",html:card(null,`<div class="muted">It's gone.</div>`)};
  const K=carInfo(k);
- return{title:K.name,html:`<div class="hero">${artImg(carArt(k))}</div>`+stolenBar(k)+card(null,il("Value",money(k.value))+il("Mileage",carMileage(k).toLocaleString()+" mi")+(isStolen(k)?il("Chop shop pays about",money(fenceValue(k)),"var(--coral)"):"")+(k.loan?il("Loan balance",money(k.loan),"var(--coral)")+il("Payment",money(k.pay||0)+"/yr"):"")+statRow("Condition",k.cond??70)+il("Storage",k.stored?"Preserved":"Parked")+il("Yearly costs",money(Math.round(k.value*.08)+1200)))
+ return{title:K.name,html:stolenBar(k)+card(null,il("Value",money(k.value))+il("Mileage",carMileage(k).toLocaleString()+" mi")+(isStolen(k)?il("Chop shop pays about",money(fenceValue(k)),"var(--coral)"):"")+(k.loan?il("Loan balance",money(k.loan),"var(--coral)")+il("Payment",money(k.pay||0)+"/yr"):"")+statRow("Condition",k.cond??70)+il("Storage",k.stored?"Preserved":"Parked")+il("Yearly costs",money(Math.round(k.value*.08)+1200)))
   +(k.stored?li({a:"pcarask",x:"restore|"+i,icon:"wrench",art:"car_key",title:"Recommission",sub:money(carRecommissionCost(k))+" · return to road-ready condition"}):li({a:"usepcar",x:i,icon:"car",art:carArt(k),title:"Make daily driver",sub:c.car?"Swap it with the car you drive now":"Make it your car for daily use"}))
   +li({a:"pcarask",x:"maint|"+i,icon:"wrench",art:"maintenance_wrench",title:"Maintenance",sub:money(carMaintCost(k))+" · schedule maintenance"})
   +li({a:"pcarask",x:"repair|"+i,icon:"hammer",title:"Repair",sub:money(carRepairCost(k))+" · back to top shape"})

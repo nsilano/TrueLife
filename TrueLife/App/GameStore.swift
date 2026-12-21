@@ -73,7 +73,7 @@ final class GameStore {
         if let d = try? Data(contentsOf: undoURL), let st = try? JSONDecoder().decode([Data].self, from: d) { undoStack = st }
         let g = Game(catalog: catalog)
         if let data = try? Data(contentsOf: saveURL), let st = try? JSONDecoder().decode(State.self, from: data), st.v == State.version {
-            g.s = st; needsSetup = false
+            g.s = st; g.repairActorNames(); needsSetup = false
         } else { needsSetup = true }
         game = g
         form = g.rollSetup()
@@ -180,7 +180,7 @@ final class GameStore {
     /// Reverts everything since the last age-up (the minus button).
     func undo() {
         guard let d = undoStack.last, let st = try? JSONDecoder().decode(State.self, from: d) else { return }
-        game.s = st; statDelta = [:]
+        game.s = st; game.repairActorNames(); statDelta = [:]
         game.s.rng = Mulberry(seed: UInt32.random(in: 1...UInt32.max)) // re-roll: the next year can go differently
         undoStack.removeLast(); saveUndo()
         modal = nil; buy = nil; exam = nil; loanDraft = nil; tripKind = nil; relocateOpen = false; emigrateOpen = false; proposeFor = nil; upgradeFor = nil; toast = nil

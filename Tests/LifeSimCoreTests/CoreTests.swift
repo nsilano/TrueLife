@@ -2698,4 +2698,35 @@ extension CoreTests {
         XCTAssertFalse(g.personDo(form,"go",0).ok)
         XCTAssertFalse(g.personActions(child).contains("intimacy"))
     }
+    func testUniqueActorCharacterNames() throws {
+        let g = try makeGame(); g.newLife("Tyler","Brown","male",country:"United States")
+        g.c.age = 31
+        var a = ActorCareer()
+        a.credits = [
+            .init(title:"Frenemies",role:"Regular",age:30,net:10,season:5,part:"Sam Ortiz"),
+            .init(title:"Frenemies",role:"Regular",age:28,net:10,season:2,part:"Sam Ortiz"),
+            .init(title:"The Sopranoes",role:"Regular",age:31,net:10,season:1,part:"Sam Ortiz")
+        ]
+        a.show = .init(title:"The Sopranoes",role:"Regular",part:"Sam Ortiz",genre:"Drama",studio:"S",year:31,season:2,rate:1000,episodes:10,cut:0,pop:80,script:80,perf:80,cast:[])
+        g.c.actor = a; g.repairActorNames()
+        XCTAssertEqual(g.c.actor?.credits[0].part,"Sam Ortiz")
+        XCTAssertEqual(g.c.actor?.credits[1].part,"Sam Ortiz")
+        XCTAssertNotEqual(g.c.actor?.show?.part,"Sam Ortiz")
+        XCTAssertEqual(g.c.actor?.show?.part,g.c.actor?.credits[2].part)
+        let repaired = g.c.actor; g.repairActorNames(); XCTAssertEqual(g.c.actor,repaired)
+        g.c.actor?.show = nil
+        var names: [String:String] = [:]
+        for age in 32...60 {
+            g.c.age = age
+            for kind in ["film","tv","voice"] {
+                for row in g.castingBoard(kind) {
+                    let key = kind + "|" + row.title
+                    if let old = names[key] { XCTAssertEqual(old,row.part) }
+                    names[key] = row.part
+                }
+            }
+        }
+        XCTAssertEqual(Set(names.values).count,names.count)
+    }
+
 }
