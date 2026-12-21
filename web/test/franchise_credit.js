@@ -14,7 +14,7 @@ c.age=30;a.show=s;S.rng=winning;tvFranchiseCheck();assert.equal(a.fr.length,0);
 c.age=31;a.show=null;S.rng=winning;tvFranchiseCheck();assert.equal(a.fr.length,1);
 const first=a.fr[0];assert.notEqual(first.title,old.title);assert.equal(first.root,s.title);
 a.fr=[];for(c.age=32;c.age<36;c.age++){S.rng=winning;tvFranchiseCheck();assert.equal(a.fr.length,0)}
-c.age=36;S.rng=winning;tvFranchiseCheck();assert.equal(a.fr.length,1);assert.notEqual(a.fr[0].title,first.title);
+c.age=36;S.rng=winning;tvFranchiseCheck();assert.equal(a.fr.length,1);assert.notEqual(a.fr[0].title,first.title);S.pending=null;S.pq=[];
 a.credits.push({title:"Background",role:"Extra"},{title:"Reality",role:"Reality"});assert.equal(speakingCredits(a),3);
 c.cred={ok:2,miss:0};c.home={type:"condo",name:"Condo",value:200000,mortgage:50000,pay:6000,cond:80};c.props=[];c.money=100000;
 assert.equal(homeInfo().kind,"own");const before=creditScore(),nw=netWorth();

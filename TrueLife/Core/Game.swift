@@ -50,6 +50,8 @@ public func clamp(_ v: Int) -> Int { max(0, min(100, v)) }
 /// All the rules of the simulation. One instance owns one life (`s`).
 /// Faithful port of the web version, so both play the same.
 public final class Game {
+    /// Which of a film and a TV show the Actor screen manages when both run at once ("film" or "show").
+    public var projFocus: String? = nil
     public var s: State
     public var events: [LifeEvent]
     public var jobs: [JobDef]

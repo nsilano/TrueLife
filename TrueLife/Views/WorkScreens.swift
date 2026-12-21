@@ -346,17 +346,18 @@ struct CastingScreen: View {
                     link("credits","film","Filmography","Your childhood roles",art:"film_reel")
                     Row(icon:"exit",title:"Stop Acting",sub:"Ask your parents to end your acting career") { choose("childQuit") }
                 } else if a.show != nil || a.film != nil {
-                    let tv = a.show != nil
-                    let members = a.show?.cast ?? a.film?.cast ?? []
-                    Row(icon:"id",art:"acting_part",title:a.show?.part ?? a.film?.part ?? "",sub:(a.show?.role ?? a.film?.role ?? "") + " · Performance",bar:a.show?.perf ?? a.film?.perf) { choose("details") }
-                    Row(icon:tv ? "tv":"film",art:tv ? "tv_season" : "film_reel",title:a.show?.title ?? a.film?.title ?? "",sub:tv ? "Season \(a.show?.season ?? 1) · Popularity" : "In production · releases next year",bar:a.show?.pop ?? a.film?.pop ?? a.film?.score) { choose("details") }
+                    let tv = a.show != nil && (a.film == nil || g.projFocus != "film")
+                    let members = (tv ? a.show?.cast : a.film?.cast) ?? []
+                    Row(icon:"id",art:"acting_part",title:(tv ? a.show?.part : a.film?.part) ?? "",sub:((tv ? a.show?.role : a.film?.role) ?? "") + " · Performance",bar:tv ? a.show?.perf : a.film?.perf) { choose("details") }
+                    Row(icon:tv ? "tv":"film",art:tv ? "tv_season" : "film_reel",title:(tv ? a.show?.title : a.film?.title) ?? "",sub:tv ? "Season \(a.show?.season ?? 1) · Popularity" : "In production · releases next year",bar:tv ? a.show?.pop : (a.film?.pop ?? a.film?.score)) { choose("details") }
+                    if let sh = a.show, let fl = a.film { Row(icon:"film",art:"film_reel",title:"Switch project",sub:"Now: " + (tv ? sh.title : fl.title) + " · tap for " + (tv ? fl.title : sh.title)) { choose("focus") } }
                     SectionTitle("On set", art: "on_set_section")
                     let agent = g.T("CASTING")["agent"][a.agent ?? -1]
                     Row(icon:"id",art:"talent_agent",title:"Agent",sub:agent.isNull ? "Find a talent agent" : "\(agent[0].string) · \(agent[2].int)% commission") { choose("agent") }
                     NavigationLink(value: Route.casting("cast")) { Row(icon:"people",art:"cast_member",title:"Cast & Crew",sub:"Relationships",bar:g.actorCastBond(members),nav:true) }.buttonStyle(.plain)
                     Row(icon:"book",art:"develop_character",title:"Develop Character",sub:"Explore your character’s motivations",off:g.yrCount("developTV") > 0) { choose("developPrompt") }
                     link("credits","film","Filmography","Review your performances", art: "film_reel")
-                    if a.film?.voice == true { Row(icon:"mask",art:"actor_voice_training",title:"Voice Lessons",sub:"Coach · \(2 - g.yrCount("vlesson")) lessons left",off:g.yrCount("vlesson") >= 2) { choose("vlessonPrompt") } }
+                    if !tv, a.film?.voice == true { Row(icon:"mask",art:"actor_voice_training",title:"Voice Lessons",sub:"Coach · \(2 - g.yrCount("vlesson")) lessons left",off:g.yrCount("vlesson") >= 2) { choose("vlessonPrompt") } }
                     Row(icon:"mask",art:"run_lines",title:"Practice",sub:"Run lines · \(3 - g.yrCount("lines")) sessions left",off:g.yrCount("lines") >= 3) { choose("practicePrompt") }
                     Row(icon:"star",art:"publicity_stunt",title:"Publicity Stunt",sub:"Attract attention to the production",off:g.yrCount("promoTV") > 0) { choose("press") }
                     Row(icon:"exit",art:"quit_production",title:"Quit",sub:"Leave the production") { choose("quit") }
@@ -369,7 +370,7 @@ struct CastingScreen: View {
                     let agent = g.T("CASTING")["agent"][a.agent ?? -1]
                     let closed = g.nextExtra() == nil
                     Row(icon: "id", art: "talent_agent", title: "Agent", sub: agent.isNull ? "Find a talent agent" : "\(agent[0].string) · \(agent[2].int)% commission") { choose("agent") }
-                    link("audition","chat","Audition",g.yrCount("screenRole") > 0 ? "Booked for this year" : "\(max(0, g.actorAuditionLimit - g.yrCount("reads"))) auditions left this year", art: "audition")
+                    link("audition","chat","Audition",g.yrCount("screenRole") > 0 && g.yrCount("screenRoleTV") > 0 ? "Booked for this year" : (g.yrCount("screenRole") > 0 || g.yrCount("screenRoleTV") > 0) ? "One project booked · room for a second" : "\(max(0, g.actorAuditionLimit - g.yrCount("reads"))) auditions left this year", art: "audition")
                     Row(icon: "id", art: "actor_guild", title: "Stage & Screen Guild", sub: a.guild == true ? "Member · better pay and residuals" : "Join the actors' union") { choose("guild") }
                     if g.actRep(a) < 60 { Row(icon: "star", art: "paparazzi", title: "Repair Your Image", sub: "Industry standing \(g.actRep(a)) · " + g.repWord(g.actRep(a))) { choose("prRep") } }
                     Row(icon:"mask",art:"role_extra",title:"Extra",sub:closed ? "No more calls this year" : "Find paid background work",off:closed) { choose("extra") }
@@ -435,7 +436,7 @@ struct CastingScreen: View {
     }
     private func roleRow(_ r: CastingCall) -> some View {
         let g = store.game
-        let status = g.yrCount("screenRole") > 0 ? "Booked this year" : g.yrCount("closed" + r.key) > 0 ? "Closed" : g.yrCount("offer" + r.key) > 0 ? "Offer" : g.yrCount("reads") >= g.actorAuditionLimit ? "Limit reached" : ""
+        let status = g.yrCount(page == "tv" ? "screenRoleTV" : "screenRole") > 0 ? "Booked this year" : g.yrCount("closed" + r.key) > 0 ? "Closed" : g.yrCount("offer" + r.key) > 0 ? "Offer" : g.yrCount("reads") >= g.actorAuditionLimit ? "Limit reached" : ""
         let label = r.score == 0 ? "NEW!" : g.productionLabel(r) + " · " + (page == "tv" ? "Popularity" : "Script Quality")
         return Row(icon: page == "tv" ? "tv" : "film", art: Game.genreArt[r.genre], title: r.title, title2: "(\(r.role) Role)", sub: status.isEmpty ? label : status, bar: status.isEmpty && r.score > 0 ? r.score : nil, off: !status.isEmpty && status != "Offer") { choose("view|" + r.key) }
     }

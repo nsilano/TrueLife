@@ -315,7 +315,7 @@ extension Game {
             if !titles.contains(f.title) { titles.append(f.title) }
         }
         a.tvFrAge = ages; a.tvFrTitles = titles; a.fr = validTVOffers(a); c.actor = a
-        if c.retired || c.prison != nil || (a.fr ?? []).contains(where: { $0.tv }) || a.tvFrRoll == c.age { return }
+        if c.retired || c.prison != nil || a.show != nil || a.film != nil || (a.fr ?? []).contains(where: { $0.tv }) || a.tvFrRoll == c.age { return }
         a.tvFrRoll = c.age; c.actor = a
         var latest: [String:ActorCareer.Credit] = [:], hits = Set<String>(), order: [String] = []
         for x in a.credits where x.season != nil {
@@ -342,10 +342,35 @@ extension Game {
         fr.append(.init(id: uid6(), kind: kind, title: title, genre: x.genre ?? "Drama", studio: x.studio ?? "Kite & Key", part: x.part ?? "a returning veteran", role: kind == "spinoff" ? "Regular" : x.role, root: root, ln: x.lin?.ln ?? uid6(), tv: true, n: (x.lin?.n ?? 1) + 1, score: 85, script: 60 + ri(0,30), exp: c.age + 3, rate: rate, budget: ri(40,120) * 1_500_000, eps: [8,10,12][ri(0,2)], cast: []))
         a.fr = fr; c.actor = a
         write("Studio buzz: " + title + " is in development, and they want you back.")
+        if let f = (c.actor?.fr ?? []).last { rebootPrompt(f) }
+    }
+    /// A studio approaches a free actor like a casting offer: studio, role, pay and commission, with Accept / Review / Decline.
+    func rebootPrompt(_ f: ActorCareer.Franchise) {
+        if s.pending?.kind == "reboot" { return }
+        let a = c.actor ?? ActorCareer(), agent = T("CASTING")["agent"][a.agent ?? -1], cut = agent.isNull ? 0 : agent[2].int
+        let gross = f.tv ? f.rate * f.eps : f.rate, fee = (gross * cut + 50) / 100
+        let what = f.kind == "reboot" ? "rebooting" : f.kind == "spinoff" ? "developing a spin-off of" : "making a new chapter of"
+        var p = Pending(kind: "reboot", title: f.title, cat: "Acting", text: f.studio + " is " + what + " " + f.root + ", a project you were part of, and they want you back as " + capFirst(cleanPart(f.part)) + ". Here are the terms.",
+            choices: opts([("Accept the role", true), ("Review the contract", true), ("Decline", true)]))
+        p.tone = "yes"; p.ctx = ["id": f.id]
+        p.rows = [["Studio", f.studio], ["Role", capFirst(cleanPart(f.part)) + " (" + f.role + ")"], [f.tv ? "Per episode" : "Guaranteed fee", Fmt.money(f.rate)]]
+            + (f.tv ? [["Episodes", String(f.eps)]] : [["Box office share", "Ask at contract"]])
+            + [["Agent (\(cut)%)", Fmt.money(fee)], ["You keep", Fmt.money(gross - fee)]]
+        p.meters = [PMeter(label: "Script quality", value: f.script)]
+        queueP(p)
+    }
+    func resolveReboot(_ p: Pending, _ i: Int) {
+        guard var a = c.actor, let id = p.ctx?["id"], let f = (a.fr ?? []).first(where: { $0.id == id }) else { return }
+        if i == 2 { a.fr = (a.fr ?? []).filter { $0.id != id }; c.actor = a; write("You turned down " + f.title + "."); return }
+        if i == 1 { write("You asked to see the contract for " + f.title + ". It is on your casting board until it expires."); return }
+        let key = (f.tv ? "tv" : "film") + String(c.age) + "-fr" + f.id
+        _ = actorAction("view|" + key)
+        let r = actorAction("take|" + key)
+        write(r.ok ? "You signed on for " + f.title + "." : "The studio withdrew " + f.title + ".")
     }
     func rebootCheck() {
         guard var a = c.actor else { return }
-        if (a.rbN ?? 0) >= 2 || (a.rbAge != nil && c.age - a.rbAge! < 15) || !(a.fr ?? []).isEmpty { return }
+        if a.show != nil || a.film != nil || (a.rbN ?? 0) >= 2 || (a.rbAge != nil && c.age - a.rbAge! < 15) || !(a.fr ?? []).isEmpty { return }
         for ix in a.credits.indices {
             let x = a.credits[ix]
             if x.hit == true && x.reb != true && x.season == nil && c.age - x.age >= 12 && Game.mainRoles.contains(x.role) && ch(0.04) {
@@ -356,6 +381,7 @@ extension Game {
                 fr.append(.init(id: uid6(), kind: "reboot", title: root + " (Reboot)", genre: x.genre ?? "Drama", studio: x.studio ?? "Kite & Key", part: x.part ?? "a returning veteran", role: "Supporting", root: root, ln: x.lin?.ln ?? uid6(), tv: false, n: 1, score: 88, script: 70 + ri(0, 20), exp: c.age + 3, rate: rt, budget: ri(60, 160) * 1_000_000, eps: 1, cast: []))
                 a.fr = fr; c.actor = a
                 write("A studio is rebooting \(root) and wants you back as a veteran.")
+                if let f = (c.actor?.fr ?? []).last { rebootPrompt(f) }
                 return
             }
         }
@@ -546,6 +572,7 @@ extension Game {
         case "carpet": resolveCarpet(p, i)
         case "award": resolveAward(p, i)
         case "scandal": resolveScandal(p, i)
+        case "reboot": resolveReboot(p, i)
         case "fan": resolveFan(p, i)
         default: resolveLegacy(p, i)
         }

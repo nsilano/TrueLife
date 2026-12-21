@@ -376,6 +376,7 @@ final class CoreTests: XCTestCase {
             g.c.actor?.tvFrRoll = nil; g.s.rng = Mulberry(seed:UInt32(seed)); g.tvFranchiseCheck()
         }
         XCTAssertNotEqual(try XCTUnwrap(g.c.actor?.fr?.first).title,f.title)
+        g.s.pending = nil; g.s.pq = nil
         g.c.home = Home(type:"condo",value:200000,mortgage:50000,pay:6000)
         g.c.cred = Cred(ok:2,miss:0)
         let before = g.creditScore, worth = g.netWorth
@@ -2635,5 +2636,34 @@ extension CoreTests {
         a.credits = (0..<12).map { _ in .init(title:"T",role:"Lead",age:30,net:1,season:1,impact:90,retention:90,hit:true) }
         let star = g.filmShareOdds(a, r, 5)
         XCTAssertGreaterThan(mid, 0); XCTAssertGreaterThan(star, 70)
+    }
+
+    func testRebootPromptAndParallelProjects() throws {
+        let g = try makeGame(); g.newLife(nil,nil,nil,country:"United States"); g.s.pending = nil
+        g.c.age = 45; g.c.money = 500000
+        var a = ActorCareer(); a.skill = 70; a.renown = 60
+        var old = ActorCareer.Credit(title:"Old Hit",role:"Lead",age:25,net:100000,season:nil,impact:90,retention:90,hit:true)
+        old.genre = "Action"; old.studio = "Kite & Key"; old.rate = 80000; old.part = "Captain Vale"
+        a.credits = [old]; g.c.actor = a
+        // busy: never prompts
+        g.c.actor?.film = ActorCareer.Film(title:"Busy",role:"Lead",part:"X",genre:"Drama",studio:"S",year:45,rate:1000,cut:0,score:50,script:50,perf:40,fame:10,budget:1000000,share:0,cast:[],pop:50)
+        for seed in 0..<300 { g.s.rng = Mulberry(seed: UInt32(seed)); g.c.actor?.rbN = 0; g.c.actor?.rbAge = nil; g.c.actor?.fr = []; g.c.actor?.credits[0].reb = nil; g.rebootCheck() }
+        XCTAssertNil(g.s.pending)
+        g.c.actor?.film = nil
+        var found: Int? = nil
+        for seed in 0..<300 where found == nil {
+            g.s.rng = Mulberry(seed: UInt32(seed)); g.s.pending = nil
+            g.c.actor?.rbN = 0; g.c.actor?.rbAge = nil; g.c.actor?.fr = []; g.c.actor?.credits[0].reb = nil
+            g.rebootCheck(); if g.s.pending != nil { found = seed }
+        }
+        let p = try XCTUnwrap(g.s.pending); XCTAssertEqual(p.kind, "reboot"); XCTAssertEqual(p.choices.count, 3)
+        XCTAssertTrue((p.rows ?? []).contains { $0[0] == "Guaranteed fee" })
+        g.s.pending = nil; g.resolveReboot(p, 0)
+        XCTAssertNotNil(g.c.actor?.film)
+        let tvRow = try XCTUnwrap(g.castingBoard("tv").first(where: { $0.tier > 0 }))
+        var u = g.c.yr.uses ?? [:]; u["offer" + tvRow.key] = 1; g.c.yr.uses = u
+        _ = g.actorAction("take|" + tvRow.key)
+        XCTAssertNotNil(g.c.actor?.show); XCTAssertNotNil(g.c.actor?.film)
+        _ = g.actorAction("focus"); XCTAssertEqual(g.projFocus, "film")
     }
 }

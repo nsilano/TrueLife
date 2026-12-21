@@ -156,7 +156,7 @@ function actorScreen(){
  if(childActorActive())return {title:"Child Actor",html:card(null,il("Representation","Managed by your parents")+statRow("Acting skill",a.skill)+statRow("Recognition",a.renown)+il("Completed credits",a.credits.length)+il("Speaking credits",speakingCredits(a))+il("Your acting earnings",money(a.credits.reduce((n,x)=>n+x.net,0)))+il("Parents' share",money(a.credits.reduce((n,x)=>n+(x.parentShare||0),0))))+li({a:"go",x:"credits",nav:true,icon:"film",art:"film_reel",title:"Filmography",sub:"Your childhood roles"})+li({a:"casting",x:"childQuit",icon:"exit",title:"Stop Acting",sub:"Ask your parents to end your acting career"})};
  if(activeProduction())return productionScreen();
  let html=card(null,il("Career",actorRank(a))+statRow("Recognition",a?.renown||0)+statRow("Industry standing",actRep(a))+il("Reputation",repWord(actRep(a)))+(typecast(a)?il("Typecast",GENRE_TAG[typecast(a)]+" ("+typecast(a)+")"):"")+((a?.residLast)?il("Residuals last year",money(a.residLast),"var(--green)"):"")+il("Completed credits",a?.credits.length||0)+il("Speaking credits",speakingCredits(a))+' <div class="muted">Speaking roles count toward auditions; extra and reality credits do not.</div>'+il("Career earnings",money((a?.credits||[]).reduce((n,x)=>n+x.net,0))),"actor-summary")+li({a:"casting",x:"agent",title:"Agent",icon:"id",art:"talent_agent",sub:agent?agent[0]+" · "+agent[2]+"% commission":"Find a talent agent"})
- +li({a:"go",x:"audition",icon:"chat",art:"audition",title:"Audition",sub:yrCount("screenRole")?"Booked for this year":Math.max(0,actorAuditionLimit()-yrCount("reads"))+" auditions left this year"})
+ +li({a:"go",x:"audition",icon:"chat",art:"audition",title:"Audition",sub:yrCount("screenRole")&&yrCount("screenRoleTV")?"Booked for this year":yrCount("screenRole")||yrCount("screenRoleTV")?"One project booked · room for a second":Math.max(0,actorAuditionLimit()-yrCount("reads"))+" auditions left this year"})
  +li({a:"casting",x:"guild",title:"Stage & Screen Guild",icon:"id",art:"actor_guild",sub:a?.guild?"Member · better pay and residuals":"Join the actors' union"})
 
  +(actRep(a)<60?li({a:"casting",x:"prRep",title:"Repair Your Image",icon:"star",art:"paparazzi",sub:"Industry standing "+actRep(a)+" · "+repWord(actRep(a))}):"")
@@ -169,6 +169,7 @@ function productionScreen(){
  const old=s.cast?.filter(m=>m.id).length||0;ensureCast(s);if(old!==s.cast.length)save();
  const row=(x,title,sub,icon,off=false,bar=null,art)=>li({a:"casting",x,title,sub,icon,off,bar,art});
  return{title:"Actor",html:row("details",s.part,s.role+" · Performance","id",false,s.perf,"acting_part")+row("details",s.title,(a.show?"Season "+s.season:(s.voice?"Recording · releases next year":"In production · releases next year"))+" · Popularity",a.show?"tvScreen":"film",false,s.pop??s.score,a.show?"tv_season":"film_reel")
+ +(a.show&&a.film?row("focus","Switch project","Now: "+s.title+" · tap for "+(s===a.show?a.film:a.show).title,"film",false,null,"film_reel"):"")
  +sec("@on_set_section|On set")+row("agent","Agent",agent?agent[0]+" · "+agent[2]+"% commission":"Find a talent agent","id",false,null,"talent_agent")
  +li({a:"go",x:"castcrew",title:"Cast & Crew",sub:"Relationships",icon:"people",art:"cast_member",nav:true,bar:castBond(s)})
  +(s.voice?row("vlessonPrompt","Voice Lessons","Train your voice · "+(2-yrCount("vlesson"))+" left","mask",yrCount("vlesson")>=2,null,"actor_voice_training"):"")+row("developPrompt","Develop Character","Explore your character’s motivations","book",!!yrCount("developTV"),null,"develop_character")
@@ -206,7 +207,7 @@ function creditScreen(id){
  return{title:tv?"Season "+x.season:"Film credit",html:h}
 }
 function castingScreen(kind){
- const tv=kind==="tv",booked=yrCount("screenRole");
+ const tv=kind==="tv",booked=yrCount(tv?"screenRoleTV":"screenRole");
  return{title:tv?"Television Roles":kind==="voice"?"Voice Roles":"Movie Roles",html:'<div class="casting-list">'+castingBoard(kind).map(r=>{
   const status=booked?"Booked this year":yrCount("closed"+r.key)?"Closed":yrCount("offer"+r.key)?"Offer":yrCount("reads")>=actorAuditionLimit()?"Limit reached":"";
   const color=r.score<15?"#ec5848":r.score<35?"#ff952a":"#35bd6a";

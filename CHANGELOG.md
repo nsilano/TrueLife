@@ -135,6 +135,27 @@ _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 ## [Unreleased]
 
+### Added (studio reboot offers as a prompt; a film and a TV show at the same time) – 2026-12-21, Claude
+**What the owner asked for:** Reboots (and similar follow-ups) should arrive as a studio prompt styled like a casting offer: "X studio is rebooting this show you were in", with pay and compensation details, only when the player has no other project. Also let the player work on two projects at once (a movie and a TV show), like real actors.
+
+**What changed for the player:**
+- When a studio starts a reboot, a spin-off or a new chapter and the player has no active project, a prompt appears: studio, role, guaranteed fee (film) or per-episode pay and episodes (TV), box-office share ("ask at contract" for films), agent commission and take-home pay, plus a script-quality meter. Buttons: **Accept the role** (signs immediately), **Review the contract** (leaves it on the casting board until it expires), **Decline** (offer removed). While a project is active the yearly reboot/TV-follow-up rolls are skipped, so no prompt appears.
+- One film (or voice job) and one TV show can run at once. Booking limit is now one film role and one TV role per year (previously one of either). A second film or second show is still blocked. Audition menu says "One project booked · room for a second" after the first. The TV board shows "Booked this year" only for TV.
+- Actor screen: with two projects a "Switch project" row appears at the top; every action (Practice, Develop Character, Publicity, Cast & Crew, Quit, details) applies to the project currently shown. Quit/leave now removes only that project.
+- Season renewal now counts against the TV slot only.
+
+**How it works (code):**
+- Web: `web/src/work.js` → `activeProduction()` honors `projFocus`; `actorAction` uses `activeProduction()` and no longer swallows casting ops (`view/read/negotiate/take/pass/roll/share*`) when a project exists; new `focus` op; slots `screenRole` (film) / `screenRoleTV`; `rebootPrompt`, `resolveReboot` (new), `rebootCheck` and `tvFranchiseCheck` skip when busy and queue the prompt; `web/src/engine.js` routes `reboot` pendings; `web/src/screens2.js` switcher row, audition subtitle, board "booked" per kind.
+- Swift: `Core/Acting.swift` (project block follows `projFocus`, `focus` op, slots, casting ops bypass), `Core/ActingDepth.swift` (`rebootPrompt`, `resolveReboot`, checks skip when busy), `Core/Events.swift` (routes `reboot`), `Core/Game.swift` (`projFocus`, not saved), `Views/WorkScreens.swift` (switcher row, subtitles).
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** New `web/test/reboot_and_parallel.js` (no prompt when busy, prompt terms, decline, accept signs the film, TV show alongside it, second film blocked, switcher) passes; `franchise_credit.js` updated (clears the new prompt) and passes; `actor`, `actor_engine`, `dismiss_and_moves` pass. Swift `testRebootPromptAndParallelProjects` passes; `testFranchiseCooldownAndCreditHistory` updated. Full `swift test` still shows older failures not caused by this: `testArtIconsMatchTheThing`, `testSchoolClubCareerSkills` (fails on the previous commit too), and random `testFameAndFameEvents`. SwiftUI views parse-checked only.
+
+**Files touched:** web/src/work.js, web/src/engine.js, web/src/screens2.js, web/dist/index.html, web/test/reboot_and_parallel.js, web/test/franchise_credit.js, TrueLife/Core/Acting.swift, ActingDepth.swift, Events.swift, Game.swift, TrueLife/Views/WorkScreens.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Practice, Develop Character and Publicity yearly limits are shared between the two projects (not per project). Sequels rolled right after a film release still appear on the board without a prompt. Other work (cameos, stage, reality) still needs both slots free.
+
 ### Changed (slower fame, studios weigh fame and experience for box-office profit share) – 2026-12-21, Claude
 **What the owner asked for:** Fame goes up too fast; unless the player is a superstar it should climb slower. Studios should be more open to box-office profit sharing at high fame, and chase famous, skilled actors. Take fame and experience into account. (Picked up from ChatGPT, who ran out of usage before changing code.)
 

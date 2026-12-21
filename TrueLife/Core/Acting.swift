@@ -269,7 +269,7 @@ extension Game {
             rows:showRows + [["Seasons aired",String(show.season)]],meters:[.init(label:"Popularity",value:retention),.init(label:"Audience impact",value:impact)],icon:"film"))
         if renewed {
             show.lin = credit.lin; show.year = c.age; show.season += 1; show.pop = retention; show.perf = a.skill * 6 / 10; show.teamRehearsals = 0; show.awardPrep = 0
-            yrBump("screenRole"); a.show = show
+            yrBump("screenRoleTV"); a.show = show
         } else { a.show = nil }
         c.actor = a
     }
@@ -469,27 +469,29 @@ extension Game {
             let msg = label + " · " + p.first + ". Relationship \(p.close)/100."
             return R(msg + (action == "rehearse" ? " Performance \(a.show?.perf ?? a.film?.perf ?? 0)/100." : ""),title:label,tone:action == "insult" ? "no" : "yes")
         }
-        if a.show != nil || a.film != nil {
-            let tv = a.show != nil
-            var members = a.show?.cast ?? a.film?.cast ?? []
+        let castOps = ["view","read","negotiate","take","pass","roll","shareMenu","share1","share3","share5"]
+        if (a.show != nil || a.film != nil) && !(op == "extra" || (!key.isEmpty && castOps.contains(op))) {
+            let tv = a.show != nil && (a.film == nil || projFocus != "film")
+            var members = (tv ? a.show?.cast : a.film?.cast) ?? []
             ensureActorCast(&members)
-            let title = a.show?.title ?? a.film!.title, part = a.show?.part ?? a.film!.part
-            let role = a.show?.role ?? a.film!.role, genre = a.show?.genre ?? a.film!.genre, studio = a.show?.studio ?? a.film!.studio
-            var perf = a.show?.perf ?? a.film!.perf, pop = a.show?.pop ?? a.film?.pop ?? a.film?.score ?? 0
-            let script = a.show?.script ?? a.film!.script
-            var awardPrep = a.show?.awardPrep ?? a.film?.awardPrep ?? 0
+            let title = tv ? a.show!.title : a.film!.title, part = tv ? a.show!.part : a.film!.part
+            let role = tv ? a.show!.role : a.film!.role, genre = tv ? a.show!.genre : a.film!.genre, studio = tv ? a.show!.studio : a.film!.studio
+            var perf = tv ? a.show!.perf : a.film!.perf, pop = tv ? a.show!.pop : (a.film?.pop ?? a.film?.score ?? 0)
+            let script = tv ? a.show!.script : a.film!.script
+            var awardPrep = (tv ? a.show?.awardPrep : a.film?.awardPrep) ?? 0
             defer {
                 if tv { a.show?.cast = members; a.show?.perf = perf; a.show?.pop = pop; a.show?.awardPrep = awardPrep }
                 else { a.film?.cast = members; a.film?.perf = perf; a.film?.pop = pop; a.film?.awardPrep = awardPrep }
             }
             if op == "details" {
                 var rows = [("Character",part + " (" + role + ")")]
-                if let show = a.show { rows += [("Season",String(show.season)),("Episodes","\(show.episodes) × " + Fmt.money(show.rate)),("Commission","\(show.cut)%")] }
-                if let film = a.film { rows += [("Release age",String(film.year+1)),("Guaranteed fee",Fmt.money(film.rate)),("Box office share","\(film.share)%"),("Commission","\(film.cut)%")] }
+                if tv, let show = a.show { rows += [("Season",String(show.season)),("Episodes","\(show.episodes) × " + Fmt.money(show.rate)),("Commission","\(show.cut)%")] }
+                if !tv, let film = a.film { rows += [("Release age",String(film.year+1)),("Guaranteed fee",Fmt.money(film.rate)),("Box office share","\(film.share)%"),("Commission","\(film.cut)%")] }
                 return ask(title,genre + " · " + studio,rows,[("Back","cancel")],tv ? "Television" : "Movie",[("Popularity",pop),("Script quality",script),("Performance",perf),("Cast relationships",actorCastBond(members))])
             }
             if op == "quit" { return ask("Leave the production?","You will forfeit this project's pay and cannot book another main role until next year.",[],[("Leave production","leave"),("Stay","cancel")]) }
-            if op == "leave" { a.show = nil; a.film = nil; a.professional = clamp((a.professional ?? 0)-4); c.actor = a; repAdd(-8); a = c.actor ?? a; return R("You walked away from " + title + ".",title:"Left the cast") }
+            if op == "focus" { projFocus = tv ? "film" : "show"; return R("Now managing " + (tv ? a.film!.title : a.show!.title) + ".") }
+            if op == "leave" { if tv { a.show = nil } else { a.film = nil }; projFocus = nil; a.professional = clamp((a.professional ?? 0)-4); c.actor = a; repAdd(-8); a = c.actor ?? a; return R("You walked away from " + title + ".",title:"Left the cast") }
             if op == "press", yrCount("promoTV") == 0 { return ask("Publicity stunt","Try a random stunt to promote your production. The public may love it or turn against you.",[],[("Do it","promote"),("Cancel","cancel")]) }
             if op == "promote", yrCount("promoTV") == 0 {
                 yrBump("promoTV")
@@ -510,11 +512,11 @@ extension Game {
                 publicFameChange((good ? 1 : -1) * max(1, (intensity * (good ? 6 : 8) + 50) / 100))
                 return R(body,modal:Modal(kicker:"Acting",title:"Publicity stunt",body:body,tone:tone,meters:[ModalMeter(label:good ? "Positive publicity" : "Negative publicity",value:intensity,tone:tone)],icon:"star"))
             }
-            if op == "vlessonPrompt", a.film?.voice == true {
+            if op == "vlessonPrompt", !tv, a.film?.voice == true {
                 let cost = Pr.px(300), left = 2 - yrCount("vlesson")
                 return ask("Voice lessons", "Work with a vocal coach on range, accents and breath control for \(title).", [("Cost",Fmt.money(cost)),("Lessons left",String(left))], left > 0 ? [("Take a lesson · " + Fmt.money(cost),"vlesson"),("Back","cancel")] : [("Back","cancel")], "Mind & Body", [("Performance",perf)])
             }
-            if op == "vlesson", a.film?.voice == true {
+            if op == "vlesson", !tv, a.film?.voice == true {
                 let cost = Pr.px(300)
                 if yrCount("vlesson") >= 2 { return NO("No voice lessons left this year.") }
                 if c.money < cost { return R("You need \(Fmt.money(cost)) for a lesson.", title: "Too expensive", tone: "no") }
@@ -541,8 +543,8 @@ extension Game {
             return ask("Extra", "Find a paid background part on a local film set. Each completed shoot builds your portfolio.", [("Calls left",String(remaining))], [("Search for work","view|" + next.key)])
         }
         guard let r = ["film","tv","voice","extra"].flatMap({ castingBoard($0) }).first(where: { $0.key == key }) else { return NO("That casting call has expired.") }
-        let extra = r.tier == 0, tv = key.hasPrefix("tv"), slot = extra ? "background" : "screenRole"
-        guard (extra || a.film == nil), yrCount(slot) < (extra ? 3 : 1), yrCount("closed" + key) == 0 else { return NO("This casting call is closed.") }
+        let extra = r.tier == 0, tv = key.hasPrefix("tv"), slot = extra ? "background" : (tv ? "screenRoleTV" : "screenRole")
+        guard (extra || (tv ? a.show == nil : a.film == nil)), yrCount(slot) < (extra ? 3 : 1), yrCount("closed" + key) == 0 else { return NO("This casting call is closed.") }
         if r.fr != nil && yrCount("offer" + key) == 0 && yrCount("closed" + key) == 0 {
             var u = c.yr.uses ?? [:]; u["offer" + key] = (agent.isNull ? 0 : agent[2].int) + 1; u["rate" + key] = r.rate; c.yr.uses = u
         }
