@@ -36,7 +36,7 @@ T("other work blocked during voice production",(()=>{const n=a.credits.length;ac
 a.film.year=c.age-1;S.pending=null;finishFilm();S.pending=null;S.pq=[];T("voice credit recorded",a.credits[0].voice===true&&a.credits[0].title===vr.title);a.film=null;c.yr=newYear();
 // film hit -> premiere, awards, sequel (RNG-dependent, so retry with new seeds)
 let kinds=[];
-for(let tries=0;tries<40&&!(a.fr||[]).some(f=>f.kind==="sequel");tries++){
+for(let tries=0;tries<80&&(!kinds.some(k=>k.startsWith("carpet"))||!kinds.some(k=>k.startsWith("award"))||!(a.fr||[]).some(f=>f.kind==="sequel"));tries++){
  c.yr=newYear();S.pending=null;S.pq=[];S.rng=1000+tries;a.fr=[];a.awards=[];kinds=[];
  a.film={title:"Glass Mile",role:"Lead",part:"a getaway driver",genre:"Thriller",studio:"Kite & Key",year:c.age-1,rate:1e6,cut:0,score:90,script:95,perf:95,cast:[],pop:95,fame:80,budget:20e6,share:3};
  finishFilm();T(tries?"retry":"premiere queued",true);let g2=0;while(S.pending&&g2++<20){kinds.push(S.pending.kind+S.pending.step);choose(0)}

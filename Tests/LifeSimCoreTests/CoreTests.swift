@@ -2451,7 +2451,7 @@ extension CoreTests {
         setup(); scandal(1, 4)
         XCTAssertEqual(g.fame, 64); XCTAssertEqual(g.c.st.mood, 37); XCTAssertEqual(g.actRep(g.c.actor), 46)
         setup(); scandal(0, 4)
-        XCTAssertEqual(g.fame, 82); XCTAssertEqual(g.c.st.mood, 51)
+        XCTAssertEqual(g.fame, 81); XCTAssertEqual(g.c.st.mood, 51)
         setup(100); scandal(1, 4)
         XCTAssertEqual(g.fame, 84); XCTAssertEqual(g.c.st.mood, 37)
         setup(); g.c.fameDev = 80; g.s.rng = Mulberry(seed: 4)
@@ -2665,5 +2665,37 @@ extension CoreTests {
         _ = g.actorAction("take|" + tvRow.key)
         XCTAssertNotNil(g.c.actor?.show); XCTAssertNotNil(g.c.actor?.film)
         _ = g.actorAction("focus"); XCTAssertEqual(g.projFocus, "film")
+        for _ in 0..<3 { XCTAssertTrue(g.actorAction("practice").ok) }
+        XCTAssertFalse(g.actorAction("practice").ok)
+        XCTAssertTrue(g.actorAction("develop").ok)
+        _ = g.actorAction("focus")
+        for _ in 0..<3 { XCTAssertTrue(g.actorAction("practice").ok) }
+        XCTAssertFalse(g.actorAction("practice").ok)
+        XCTAssertTrue(g.actorAction("develop").ok)
+        XCTAssertEqual(g.yrCount("lines"), 3)
+        XCTAssertEqual(g.yrCount("linesFilm"), 3)
+    }
+
+    func testLoveAndParentingActions() throws {
+        let g = try makeGame(); g.newLife(nil,nil,"female",country:"United States"); g.s.pending = nil
+        g.c.age = 14
+        XCTAssertFalse(g.loveSearch("app").ok)
+        XCTAssertTrue(g.loveSearch("date").ok)
+        XCTAssertLessThan(g.s.pending?.person?.age ?? 99,18)
+        g.choose(4)
+        g.c.age = 25; g.c.money = 500000; g.c.yr = YearFlags()
+        XCTAssertFalse(g.loveSearch("celebrity").ok)
+        XCTAssertTrue(g.loveSearch("lgbt").ok)
+        XCTAssertEqual(g.s.pending?.person?.g,g.c.g); g.choose(4)
+        g.c.fameDev = 60
+        XCTAssertTrue(g.loveSearch("celebrity").ok)
+        XCTAssertGreaterThanOrEqual(g.s.pending?.person?.actorFame ?? 0,30); g.choose(4)
+        let child = g.mkPerson("child","male",8,nil,50)
+        g.c.people.append(child)
+        let form = try XCTUnwrap(g.personForm("parenttime",child.id)?.ask)
+        XCTAssertTrue(g.personDo(form,"go",0).ok)
+        XCTAssertEqual(g.person(child.id)?.close,59)
+        XCTAssertFalse(g.personDo(form,"go",0).ok)
+        XCTAssertFalse(g.personActions(child).contains("intimacy"))
     }
 }

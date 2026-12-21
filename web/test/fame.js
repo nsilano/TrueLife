@@ -9,12 +9,12 @@ const EVENTS=__fame,JOBS=__jobs.jobs;const res=[];const ok=(n,c,x)=>res.push([c?
 newLife("T","Z","male",{country:"United States"});const c=C();S.pending=null;c.age=25;
 ok("nobody starts famous",fame()===0&&fameWord()==="Unknown");
 ok("no fame events for unknown people",EVENTS.filter(eligible).length===0);
-socJoin("tiktok");const a=socAcc("tiktok");a.f=150000;ok("150K followers: locally known",fame()>=40&&fame()<50,fame());
-a.f=2e6;ok("2M followers: famous",fame()>=60&&fame()<70&&fameWord()==="Famous",fame());
+socJoin("tiktok");const a=socAcc("tiktok");a.f=150000;ok("150K followers: locally known",fame()>=30&&fame()<40,fame());
+a.f=2e6;ok("2M followers: famous",fame()>=50&&fame()<60&&fameWord()==="Famous",fame());
 a.f=0;ok("follower fame goes away",fame()===0);
 const J=JOBS.find(j=>j.id==="sp_actor");c.job={id:J.id,titles:J.titles,level:4,salary:1e6,perf:60,sector:J.sector};ok("screen icon is very famous (not social media)",fame()>=80,fame());
 c.job.level=0;ok("an extra isn't famous",fame()===0);c.job=null;
-c.money=5e8;ok("half a billion dollars makes you known",fame()>=50,fame());c.money=0;
+c.money=5e8;ok("half a billion dollars makes you known",fame()>=30&&fame()<40,fame());c.money=0;
 ok("fame events eligible when famous",(c.fameDev=60,EVENTS.filter(eligible).length>=15),EVENTS.filter(eligible).length);
 ok("dev: set fame",devFame("95").ok&&fame()===95&&fameWord()==="Superstar");
 ok("dev: fame event now",devFameEvent().ok&&S.pending&&S.pending.cat==="Fame",S.pending&&S.pending.title);

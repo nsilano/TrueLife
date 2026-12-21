@@ -7,7 +7,8 @@ struct PeopleScreen: View {
         let g = store.game
         Page(title: "Relationships") {
             let groups: [(String, [Person])] = [
-                ("Family", g.alive.filter { g.isFamily($0.rel) }),
+                ("Family", g.alive.filter { g.isFamily($0.rel) && $0.rel != "child" }),
+                ("Children", g.ppl("child")),
                 ("Partner", g.alive.filter { g.isRomantic($0.rel) }),
                 ("Friends", g.ppl("friend")),
                 ("Pets", g.pets)]
@@ -32,6 +33,41 @@ struct PeopleScreen: View {
             }
             if g.alive.filter({ $0.rel != "cast" }).isEmpty { Note("You're on your own. Friends and partners find you as you live your life.") }
         }
+    }
+}
+
+struct LoveScreen: View {
+    @Environment(GameStore.self) private var store
+    var body: some View {
+        let _ = store.rev
+        let g = store.game, age = store.c.age
+        Page(title:"Love") {
+            if let p = g.partner {
+                SectionTitle("Your partner")
+                NavigationLink(value: Route.person(p.id)) { Row(icon:"heart",title:p.first + " " + p.last,sub:g.relLabel(p),bar:p.close,nav:true) }.buttonStyle(.plain)
+            } else {
+                SectionTitle("Meet someone")
+                match("date","Find a Date","Meet someone in person", !g.canMeetLove)
+                match("app","Dating App",age < 18 ? "Unlocks at 18":"Find a match",age < 18)
+                match("lgbt","LGBTQ Dating App",age < 18 ? "Unlocks at 18":"Meet a same-gender match",age < 18)
+                match("celebrity","Celebrity Dating",age < 18 ? "Unlocks at 18":g.fame < 30 ? "Needs 30 fame":"Meet a famous match",age < 18 || g.fame < 30)
+                match("casual","Casual Dating",age < 18 ? "Unlocks at 18":"Meet without a relationship commitment",age < 18)
+            }
+            if age >= 18 {
+                SectionTitle("Family planning")
+                Row(icon:"baby",title:"Adoption",sub:g.adoptStop() ?? "Apply to adopt a child",off:g.adoptStop() != nil) { if let stop = g.adoptStop() { store.run { .no(stop) } } else { g.adoptOffers(); store.adoptOpen = true } }
+                NavigationLink(value: Route.group("fertility")) { Row(icon:"heart",title:"Fertility Clinic",sub:"Explore fertility options",nav:true) }.buttonStyle(.plain)
+            }
+            if !g.ppl("child").isEmpty {
+                SectionTitle("Your children")
+                ForEach(g.ppl("child")) { p in
+                    NavigationLink(value: Route.person(p.id)) { Row(icon:"baby",title:p.first + " " + p.last,sub:"Age " + String(p.age),bar:p.close,nav:true) }.buttonStyle(.plain)
+                }
+            }
+        }
+    }
+    private func match(_ mode:String,_ title:String,_ sub:String,_ off:Bool) -> some View {
+        Row(icon:"heart",title:title,sub:sub,off:off) { store.run { store.game.loveSearch(mode) } }
     }
 }
 
@@ -68,7 +104,7 @@ struct PersonScreen: View {
                 }.padding(14).background(Theme.panel, in: RoundedRectangle(cornerRadius: 14))
                 ForEach(g.personActions(p), id: \.self) { a in
                     let d = PERSON_ACTIONS[a]!
-                    Row(icon: d.icon, title: d.title, sub: d.sub, warn: a == "insult" || a == "breakup") {
+                    Row(icon: d.icon, title: a == "breakup" && p.rel == "spouse" ? "Divorce" : d.title, sub: d.sub, warn: a == "insult" || a == "breakup") {
                         if a == "propose" { store.proposeFor = id }
                         else if FORM_ACTS.contains(a) { store.run { store.game.personForm(a, id) ?? store.game.interact(a, id) } }
                         else { store.run { store.game.interact(a, id) } }

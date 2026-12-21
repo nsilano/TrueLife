@@ -315,14 +315,14 @@ function continueAs(id){const old=C();if(old.alive)return R("You're still alive.
 const FAME_WORDS=[[90,"Superstar"],[70,"Very famous"],[50,"Famous"],[30,"Locally known"],[0,"Unknown"]];
 function fameParts(){const c=C(),out=[];const lg=x=>Math.log10(Math.max(1,x));
  if(c.actor?.renown)out.push(["Acting",c.actor.renown]);
- const f=c.social&&c.social.acc?socReal():0;if(f>=1e4)out.push(["Social media",Math.round(20*lg(f)-60)]);
- const j=c.job;if(j&&(j.sector==="special"||/^sp_/.test(j.id||""))&&j.titles.length>1){const lv=Math.min(j.level,j.titles.length-1)/(j.titles.length-1);if(lv>=.4)out.push([jobTitle(j),Math.round(25+lv*65)])}
- const nw=netWorth();if(nw>=1e8)out.push(["Wealth",Math.round(20*lg(nw)-120)]);
+ const f=c.social&&c.social.acc?socReal():0;if(f>=1e4)out.push(["Social media",Math.round(12+17*(lg(f)-4))]);
+ const j=c.job;if(j&&(j.sector==="special"||/^sp_/.test(j.id||""))&&j.titles.length>1){const lv=Math.min(j.level,j.titles.length-1)/(j.titles.length-1);if(lv>=.4)out.push([jobTitle(j),Math.round(10+lv*80)])}
+ const nw=netWorth();if(nw>=1e8)out.push(["Wealth",Math.round(25+15*(lg(nw)-8))]);
  return out.map(([k,v])=>[k,Math.max(0,Math.min(100,v))])}
 function fameBase(){const v=fameParts().map(x=>x[1]).sort((a,b)=>b-a);return (v[0]||0)+Math.round((v[1]||0)*.15)}
 function fame(){if(C().fameDev!=null)return C().fameDev;return clamp(fameBase()+(C().fameRep||0))}
 // Apply the actual change to visible fame, even when several sources would otherwise cap it at 100.
-function publicFameChange(delta,before=fame()){const c=C(),target=clamp(before+delta);if(c.fameDev!=null)c.fameDev=target;else c.fameRep=target-fameBase();return target-before}
+function publicFameChange(delta,before=fame()){const c=C(),target=clamp(before+(delta>0&&before<90?Math.max(1,Math.round(delta*.5)):delta));if(c.fameDev!=null)c.fameDev=target;else c.fameRep=target-fameBase();return target-before}
 // Only actual fame movement affects mood, once per completed action, choice or year.
 function fameMood(before){if(!C().alive)return;const d=fame()-before;if(d)add("mood",d<0?-Math.min(25,Math.max(1,Math.round(-d*.8))):Math.min(15,Math.max(1,Math.round(d*.5))))}
 // Fame trickles between careers: acting/other fame feeds your social media; social fame opens doors in acting.

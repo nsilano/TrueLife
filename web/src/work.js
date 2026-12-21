@@ -867,6 +867,7 @@ function agentSearchOdds(a){return Math.min(90,8+Math.floor(a.skill*35/100)+Math
 // Cast members are real persistent people; older saves keep their original names and bonds.
 // An actor can run one film (or voice job) and one TV show at the same time; projFocus picks which one the Actor screen manages.
 let projFocus=null;
+function projectUseKey(k,s){return s===C().actor?.show?k:k+"Film"}
 function activeProduction(){const a=C().actor;if(a?.show&&a?.film)return projFocus==="film"?a.film:a.show;return a?.show||a?.film}
 function ensureCast(s){
  if(!s)return [];
@@ -1080,12 +1081,12 @@ function actorAction(command){return act(0,()=>{
  if(s&&!(op==="extra"||key&&["view","read","negotiate","take","pass","roll","shareMenu","share1","share3","share5"].includes(op))){
   const tv=s===a.show,pop=s.pop??s.score;
   if(op==="details")return ask(s.title,s.genre+" · "+s.studio,[["Character",s.part+" ("+s.role+")"],...(tv?[["Season",s.season],["Episodes",s.episodes+" × "+money(s.rate)]]:[["Release age",s.year+1],["Guaranteed fee",money(s.rate)],["Box office share",s.share+"%"]]),["Commission",s.cut+"%"]],[["Back","cancel"]],tv?"Television":"Movie",[["Popularity",pop],["Script quality",s.script],["Performance",s.perf],["Cast relationships",castBond(s)]]);
-  if(op==="quit")return ask("Leave the production?","You will forfeit this project's pay and cannot book another main role until next year.",[],[["Leave production","leave"],["Stay","cancel"]]);
-  if(op==="focus"){projFocus=tv?"film":"show";return R("Now managing "+activeProduction().title+".",true)}
-  if(op==="leave"){if(tv)a.show=null;else a.film=null;projFocus=null;a.professional=clamp((a.professional||0)-4);repAdd(-8);return done("Left the cast","You walked away from "+s.title+".","")}
-  if(op==="press"&&!yrCount("promoTV"))return ask("Publicity stunt","Try a random stunt to promote your production. The public may love it or turn against you.",[],[["Do it","promote"],["Cancel","cancel"]]);
-  if(op==="promote"&&!yrCount("promoTV")){
-   yrBump("promoTV");const good=ch(.6),level=ri(0,2),intensity=ri([15,40,75][level],[39,74,100][level]);
+  if(op==="quit")return ask("Leave the production?","You will forfeit this project's pay and cannot book another role of this type until next year.",[],[["Leave production","leave"],["Stay","cancel"]]);
+  if(op==="focus"&&a.show&&a.film){projFocus=tv?"film":"show";return R("Now managing "+activeProduction().title+".",true)}
+  if(op==="leave"){if(!yrCount(tv?"screenRoleTV":"screenRole"))yrBump(tv?"screenRoleTV":"screenRole");if(tv)a.show=null;else a.film=null;projFocus=null;a.professional=clamp((a.professional||0)-4);repAdd(-8);return done("Left the cast","You walked away from "+s.title+".","")}
+  if(op==="press"&&!yrCount(projectUseKey("promoTV",s)))return ask("Publicity stunt","Try a random stunt to promote your production. The public may love it or turn against you.",[],[["Do it","promote"],["Cancel","cancel"]]);
+  if(op==="promote"&&!yrCount(projectUseKey("promoTV",s))){
+   yrBump(projectUseKey("promoTV",s));const good=ch(.6),level=ri(0,2),intensity=ri([15,40,75][level],[39,74,100][level]);
    const stories=good?[
     ["You surprised a small cinema audience with free popcorn. Fans shared a few cheerful photos.","You handed out handwritten thank-you notes at a fan gathering. The gesture earned warm reactions."],
     ["You performed an improvised scene in a public plaza. A video of it spread across fan pages.","You served coffee in character at a neighborhood café. The surprise drew enthusiastic local coverage."],
@@ -1102,8 +1103,8 @@ function actorAction(command){return act(0,()=>{
   if(op==="vlessonPrompt"&&s.voice){const cost=px(300);return ask("Voice lessons","Work with a vocal coach on range, accents and breath control for "+s.title+".",[["Cost",money(cost)],["Lessons left",2-yrCount("vlesson")]],yrCount("vlesson")<2?[["Take a lesson · "+money(cost),"vlesson"],["Back","cancel"]]:[["Back","cancel"]],"Mind & Body",[["Performance",s.perf]])}
   if(op==="vlesson"&&s.voice){const cost=px(300);if(yrCount("vlesson")>=2)return R("No voice lessons left this year.",false);if(c.money<cost)return done("Too expensive","You need "+money(cost)+" for a lesson.","no");c.money-=cost;yrBump("vlesson");s.awardPrep=Math.min(4,(s.awardPrep||0)+1);s.perf=clamp(s.perf+7);a.skill=clamp(a.skill+1);return done("Voice lesson","Your coach worked on your range. Performance is now "+s.perf+"/100.")}
   if(op==="practicePrompt"||op==="developPrompt")return ask(op==="practicePrompt"?"Practice lines":"Develop your character",op==="practicePrompt"?"Set aside time to work through your scenes.":"Study your character's motivations and try a new approach.",[],[["Start",op==="practicePrompt"?"practice":"develop"],["Cancel","cancel"]],"On set",[["Performance",s.perf]]);
-  if(op==="practice"&&yrCount("lines")<3){yrBump("lines");s.awardPrep=Math.min(4,(s.awardPrep||0)+1);s.perf=clamp(s.perf+9);a.skill=clamp(a.skill+1);return done("Lines rehearsed","You practiced as "+s.part+". Performance is now "+s.perf+"/100.")}
-  if(op==="develop"&&!yrCount("developTV")){yrBump("developTV");s.awardPrep=Math.min(4,(s.awardPrep||0)+1);s.perf=clamp(s.perf+8);return done("In character","You explored "+s.part+"'s motivations. Performance is now "+s.perf+"/100.")}
+  if(op==="practice"&&yrCount(projectUseKey("lines",s))<3){yrBump(projectUseKey("lines",s));s.awardPrep=Math.min(4,(s.awardPrep||0)+1);s.perf=clamp(s.perf+9);a.skill=clamp(a.skill+1);return done("Lines rehearsed","You practiced as "+s.part+". Performance is now "+s.perf+"/100.")}
+  if(op==="develop"&&!yrCount(projectUseKey("developTV",s))){yrBump(projectUseKey("developTV",s));s.awardPrep=Math.min(4,(s.awardPrep||0)+1);s.perf=clamp(s.perf+8);return done("In character","You explored "+s.part+"'s motivations. Performance is now "+s.perf+"/100.")}
   return R("That activity is unavailable or already completed this year.",false)}
  if(op==="extra"){const next=nextExtra();return !next||yrCount("background")>=3?R("No more background calls this year.",false):ask("Extra","Find a paid background part on a local film set. Each completed shoot builds your portfolio.",[["Calls left",castingBoard("extra").filter(r=>!yrCount("closed"+r.key)).length]],[["Search for work","view|"+next.key]])}
  const r=["film","tv","voice","extra"].flatMap(castingBoard).find(x=>x.key===key);
@@ -1314,7 +1315,7 @@ function tvFranchiseCheck(){
 }
 // A studio approaches a free actor, shown like a casting offer: studio, role, pay and commission, with Accept / Review / Decline.
 function rebootPrompt(f){
- if(!f||S.pending&&S.pending.kind==="reboot")return;const c=C(),a=c.actor,cut=CASTING.agent[a.agent]?.[2]||0,gross=f.tv?f.rate*f.eps:f.rate,fee=Math.round(gross*cut/100),what=f.kind==="reboot"?"rebooting":f.kind==="spinoff"?"developing a spin-off of":"making a new chapter of";
+ if(!f||f.notified||S.pending&&S.pending.kind==="reboot"||(S.pq||[]).some(p=>p.kind==="reboot"))return;f.notified=true;const c=C(),a=c.actor,cut=CASTING.agent[a.agent]?.[2]||0,gross=f.tv?f.rate*f.eps:f.rate,fee=Math.round(gross*cut/100),what=f.kind==="reboot"?"rebooting":f.kind==="spinoff"?"developing a spin-off of":"making a new chapter of";
  queueP({kind:"reboot",cat:"Acting",title:f.title,tone:"yes",ctx:{id:f.id},text:f.studio+" is "+what+" "+f.root+", a project you were part of, and they want you back as "+cap(cleanPart(f.part))+". Here are the terms.",
   rows:[["Studio",f.studio],["Role",cap(cleanPart(f.part))+" ("+f.role+")"],[f.tv?"Per episode":"Guaranteed fee",money(f.rate)],...(f.tv?[["Episodes",f.eps]]:[["Box office share","Ask at contract"]]),["Agent ("+cut+"%)",money(fee)],["You keep",money(gross-fee)]],meters:[["Script quality",f.script]],
   choices:opts("Accept the role","Review the contract","Decline")})}
@@ -1322,7 +1323,7 @@ function resolveReboot(p,i){
  const c=C(),a=c.actor,f=(a.fr||[]).find(x=>x.id===p.ctx.id);if(!f)return;
  if(i===2){a.fr=a.fr.filter(x=>x!==f);write("You turned down "+f.title+".");return}
  if(i===1){write("You asked to see the contract for "+f.title+". It is on your casting board until it expires.");return}
- const key=(f.tv?"tv":"film")+c.age+"-fr"+f.id;actorAction("view|"+key);const r=actorAction("take|"+key);write(r.ok===false?"The studio withdrew "+f.title+".":"You signed on for "+f.title+".")}
+ const key=(f.tv?"tv":f.voice?"voice":"film")+c.age+"-fr"+f.id;actorAction("view|"+key);const r=actorAction("take|"+key);write(r.ok===false?"The studio withdrew "+f.title+".":"You signed on for "+f.title+".")}
 function rebootCheck(){
  const c=C(),a=c.actor;a.fr=a.fr||[];
  if(activeProduction()||(a.rbN||0)>=2||(a.rbAge!=null&&c.age-a.rbAge<15)||a.fr.length)return;
@@ -1385,7 +1386,7 @@ function actorYear(){
   if(a.guild){const due=px(400);if(c.money>=due){c.money-=due}else{a.guild=0;write("You couldn't pay your guild dues, so your membership lapsed.")}
    if(c.age>=60&&speakingCredits(a)>=10){const pn=px(15000);c.money+=pn;write("Your guild pension paid "+money(pn)+".")}}
   if(actRep(a)<60)a.rep=clamp(actRep(a)+2);
-  if(!c.retired)scandalCheck();tvFranchiseCheck();rebootCheck();
+  if(!c.retired)scandalCheck();tvFranchiseCheck();rebootCheck();if(!a.film&&!yrCount("screenRole")&&!c.retired&&!c.prison)rebootPrompt((a.fr||[]).find(f=>!f.tv&&!f.notified&&f.exp>=c.age));
   if(a.fr)a.fr=a.fr.filter(f=>c.age<=f.exp);
   legacyCheck()}
  fanCheck()}

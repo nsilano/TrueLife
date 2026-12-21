@@ -146,7 +146,7 @@ function logTone(d){if(!d)return"";const m=/\$/.test(d);const neg=/(^|, )-/.test
  if(/Got |-\d+ (Health|Mood)/.test(d))return"bad";if(m)return/-\$/.test(d)?"bad":"good";if(/\+\d/.test(d))return"good";return""}
 const traitBar=(l,v,col)=>`<div class="tb"><span>${l}</span><div class="bar"><i style="width:${v}%;background:${col}"></i></div></div>`;
 function personCard(p){traitsOf(p);const ic=p.g==="male"?"♂":"♀";
- return`<div class="mp">${avatar(initials(p.first,p.last),64,relColor[p.rel])}<div class="mpn"><b>${esc(p.first+" "+p.last)}</b><span>${ic} · Age ${p.age}</span><span>${esc(p.occ||"")}</span></div></div>
+ return`<div class="mp">${avatar(initials(p.first,p.last),64,relColor[p.rel])}<div class="mpn"><b>${esc(p.first+" "+p.last)}</b><span>${ic} · Age ${p.age}</span><span>${esc(p.occ||"")}</span>${p.actorFame?`<span>Fame: ${esc(fameWord(p.actorFame))}</span>`:""}</div></div>
  <div class="tbs">${traitBar("Looks",p.looks,"#FF7AB6")}${traitBar("Smarts",p.smarts,"#59C2FF")}${traitBar("Money",p.wealth,"#5EE6A8")}${traitBar("Wild",p.crazy,"#FFC857")}</div>`}
 const rbars=L=>{const w=Math.min(150,Math.round(Math.max(...L.map(x=>String(x[0]).length))*7.4+4));return L.map(([l,v,tone,d,inv])=>`<div class="rbar"><span style="width:${w}px">${esc(l)}</span><i><u style="width:${Math.max(0,v)}%;background:${tone==="yes"?"var(--green)":tone==="no"?"var(--coral)":tone==="intensity"?"#59C2FF":barColor(l==="Craziness"?100-v:v)}"></u></i>${d==null?"":`<b class="delta ${d===0?"":(d>0)!==!!inv?"up":"dn"}">${signed(d)}</b>`}</div>`).join("")};
 function modalBars(m){let h="";
@@ -362,7 +362,7 @@ const SCREEN_ITEMS=[
  {key:"s:relocate",t:"Relocate",s:"Move to another city",icon:"home",min:18,pop:"reloopen"},
  {key:"s:emigrate",t:"Emigrate",s:"Move to another country",icon:"globe",min:18,pop:"emiopen"},
  {key:"s:anything",t:"Try Anything",s:"Type any action and see what happens",icon:"spark",min:3,go:"anything",needsSample:true}];
-function activityItems(){const c=C(),L=[];
+function activityItems(){const c=C(),L=[{key:"s:love",t:"Love",s:"Dating and family life",icon:"heart",go:"love",nav:true,lock:14}];
  if(fameAvailable())L.push({key:"s:fame",t:"Fame",s:"Celebrity opportunities",icon:"star",go:"fame",nav:true,lock:0});
  for(const[k,g]of Object.entries(GRPS))if(!g.hidden)L.push({key:"g:"+k,t:g.t,s:g.s,icon:g.icon,go:"group|"+k,nav:true,lock:g.min});
  for(const A of ACTS)if(A.grp===null&&!A.hidden&&(!A.show||A.show()))L.push({key:"a:"+A.id,t:A.t(c.age),s:A.s(c.age),icon:A.icon,act:A.id,e:A.e,lock:A.min});
@@ -481,6 +481,11 @@ function peopleScreen(){const c=C(),a=alive().filter(p=>p.rel!=="cast");let h=""
  if(gone.length)h+=sec("In memory")+card(null,gone.map(p=>`<div class="muted">${esc(p.first+(p.last?" "+p.last:""))} · ${esc(relLabel(p))} · died at ${p.age}</div>`).join(""));
  if(!a.length)h+=card(null,`<div class="muted">No one in your life right now.</div>`);
  return{title:"Relationships",html:h}}
+function loveScreen(){const c=C(),p=partner(),kids=ppl("child"),row=(x,title,sub,off)=>li({a:"lovesearch",x,title,sub,off,icon:"heart"});
+ let h=p?sec("Your partner")+personRow(p):sec("Meet someone")+row("date","Find a Date","Meet someone in person",!canMeetLove())+row("app","Dating App",c.age<18?"Unlocks at 18":"Find a match",c.age<18)+row("lgbt","LGBTQ Dating App",c.age<18?"Unlocks at 18":"Meet a same-gender match",c.age<18)+row("celebrity","Celebrity Dating",c.age<18?"Unlocks at 18":fame()<30?"Needs 30 fame":"Meet a famous match",c.age<18||fame()<30)+row("casual","Casual Dating",c.age<18?"Unlocks at 18":"Meet without a relationship commitment",c.age<18);
+ if(c.age>=18)h+=sec("Family planning")+li({a:"do",x:"adopt",title:"Adoption",sub:adoptStop()||"Apply to adopt a child",icon:"baby",off:!!adoptStop()})+li({a:"go",x:"group|fertility",title:"Fertility Clinic",sub:"Explore fertility options",icon:"heart",nav:true});
+ if(kids.length)h+=sec("Your children")+kids.map(personRow).join("");
+ return {title:"Love",html:h}}
 function personScreen(id){const p=person(id),c=C();
  if(!p||!p.alive)return{title:"People",html:card(null,`<div class="muted">They're no longer in your life.</div>`)};
  if(p.rel==="cast"&&p.actorContact)return castPersonScreen(id);
@@ -492,7 +497,7 @@ function personScreen(id){const p=person(id),c=C();
  return{title:p.first,html:h}}
 
 function fameScreen(){return {title:"Fame",html:fameAvailable()?card(null,statRow("Fame",fame())+il("Status",fameWord()))+FAME_ACTS.map(([k,title,sub,icon])=>li({a:"fameact",x:k,title,sub:yrCount("fame:"+k)?"Done this year":sub,icon,art:{book:"memoir_book",commercial:"commercial_shoot",crash:"crash_out",photo:"photo_shoot",talk:"talk_show"}[k],off:!!yrCount("fame:"+k)})).join(""):card(null,"Celebrity opportunities require fame of 10 or more.")}}
-const SCREENS={fame:fameScreen,schoolinfo:schoolInfoScreen,me:meScreen,work:workScreen,assets:assetsScreen,people:peopleScreen,activities:activitiesScreen,
+const SCREENS={love:loveScreen,fame:fameScreen,schoolinfo:schoolInfoScreen,me:meScreen,work:workScreen,assets:assetsScreen,people:peopleScreen,activities:activitiesScreen,
  jobs:jobsScreen,sector:sectorScreen,education:educationScreen,program:programScreen,finances:financesScreen,investments:investmentsScreen,properties:propertiesScreen,
  vehicle:vehicleScreen,buycar:buycarScreen,belongings:belongingsScreen,licenses:licensesScreen,group:groupScreen,lifestyle:lifestyleScreen,crime:crimeScreen,pmind:pmindScreen,pjobs:pjobsScreen,pgangs:pgangsScreen,pletter:pletterScreen,pyard:pyardScreen,inmate:inmateScreen,relocate:relocateScreen,
  anything:anythingScreen,person:personScreen,petshop:petShopScreen};
@@ -706,6 +711,7 @@ const logCount=()=>S.log.reduce((n,y)=>n+y.e.length,0);
 function newLogText(n){const all=[];S.log.forEach(y=>y.e.forEach(e=>all.push(e[0])));return all.slice(n).join("\n")}
 const split=x=>{const i=String(x).indexOf("|");return i<0?[x,""]:[x.slice(0,i),x.slice(i+1)]};
 const H={
+ lovesearch:x=>out(loveSearch(x)),
  age:()=>{if(!S.pending&&C().alive)undoPush(JSON.stringify(S));const before=clone(C()),oldFame=fame();NOTICES.length=0;ageUp();setStatDelta(statChanges(before,C(),oldFame));ui.out=null;ui.why=null;ui.mq=C().alive?NOTICES.splice(0):[];ui.modal=ui.mq.shift()||null;save();renderMain()},
  mopick:x=>{const p=S.pending;if(!p||p.kind!=="moveout"||p.sel===+x)return;p.sel=+x;renderMain()},
  moconfirm:()=>{const p=S.pending;if(!p||p.kind!=="moveout")return;const k=p.choices.some(o=>o.i===p.sel)?p.sel:0;H.choose(String(k))},

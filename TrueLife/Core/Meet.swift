@@ -22,18 +22,27 @@ extension Game {
     var canMeetLove: Bool { c.age >= 14 && partner == nil && c.prison == nil && c.alive }
     var canMeetFriend: Bool { c.age >= 4 && c.prison == nil && ppl("friend").count < 9 }
 
-    func offerMeet(_ type: String, _ at: String, _ scene: String? = nil) {
-        let p = type == "love" ? newcomer("partner", loveGender(), loveAge()) : newcomer("friend", nil, c.age < 18 ? max(4, c.age + ri(-1, 1)) : max(18, c.age + ri(-8, 8)))
+    func offerMeet(_ type: String, _ at: String, _ scene: String? = nil, mode: String? = nil) {
+        var p = type == "love" ? newcomer("partner", mode == "lgbt" ? c.g : loveGender(), loveAge()) : newcomer("friend", nil, c.age < 18 ? max(4, c.age + ri(-1, 1)) : max(18, c.age + ri(-8, 8)))
+        if mode == "celebrity" { p.actorFame = ri(30,95); p.occ = pickS(["Actor","Singer","TV Host","Athlete"]); p.income = Pr.px(ri(80,850)*1000); p.wealth = ri(60,99) }
         let he = p.g == "male" ? "he" : "she", him = p.g == "male" ? "him" : "her"
         let text = type == "love" ? (scene ?? "You noticed someone \(at). \(Fmt.cap(he)) noticed you right back.") : (scene ?? "You got to talking with someone \(at).")
         let kid = c.age < 18, cash = kid || c.money >= 15
-        let L: [(String, String, Bool)] = type == "love"
+        let L: [(String, String, Bool)] = mode == "casual" ? [("casual","Meet for a casual date",true),("pass","No, not my type",true)] : type == "love"
             ? [("date", "Ask \(him) on a date", true), ("chat", "Strike up a friendly chat", true), ("treat", kid ? "Share your snacks" : "Buy them a coffee (\(Fmt.money(Pr.px(15))))", cash), ("show", "Try to impress them", true), ("pass", "No, not my type", true)]
             : [("friend", "Become friends", true), ("hang", kid ? "Invite them to hang out" : "Invite them out (\(Fmt.money(Pr.px(15))))", cash), ("nums", "Swap numbers", true), ("pass", "Maybe later", true)]
         s.pending = Pending(kind: "meet", title: type == "love" ? "Someone Caught Your Eye" : "Meet Someone New", cat: type == "love" ? "Love Interest" : "New Friend", text: text,
                             choices: L.enumerated().map { PChoice(id: $0.offset, text: $0.element.1, ok: $0.element.2, k: $0.element.0) }, type: type, person: p)
     }
 
+    public func loveSearch(_ mode: String) -> Result {
+        let places = ["date":"around town","app":"on a dating app","lgbt":"on an LGBTQ dating app","celebrity":"on a celebrity dating app","casual":"looking for a casual date"]
+        guard let place = places[mode], canMeetLove, s.pending == nil else { return NO("You need to be single and free to date.") }
+        if mode != "date" && c.age < 18 { return NO("Dating apps unlock at 18.") }
+        if mode == "celebrity" && fame < 30 { return NO("Celebrity dating needs 30 fame.") }
+        if yrCount("loveSearch") >= 6 { return NO("You've met enough new matches this year.") }
+        yrBump("loveSearch"); offerMeet("love", place, mode: mode); return Result(m:"")
+    }
     /// Called after an activity succeeds: a chance to bump into someone.
     func maybeMeet(_ id: String) {
         let X = T("SPOTS")[id]
@@ -63,12 +72,14 @@ extension Game {
         if k == "pass" { write(p.type == "love" ? "You decided \(x.first) wasn't your type." : "You told \(x.first) maybe another time."); return }
         if p.type == "love" {
             if partner != nil { write("You were already seeing someone, so you kept your distance from \(x.first)."); return }
-            let base = 0.42 + Double(c.st.charm - (x.looks ?? 50)) / 220 + Double(c.st.mood - 50) / 300 + (c.job != nil || c.age < 22 ? 0.04 : 0) - (homeKind == "none" ? 0.12 : 0)
+            let base = (x.actorFame.map { max(-0.2, Double(fame - $0)/250) } ?? 0) + 0.42 + Double(c.st.charm - (x.looks ?? 50)) / 220 + Double(c.st.mood - 50) / 300 + (c.job != nil || c.age < 22 ? 0.04 : 0) - (homeKind == "none" ? 0.12 : 0)
             func date(_ odds: Double, _ how: String) {
                 if !ch(min(0.9, max(0.1, odds))) { add("mood", -4); add("charm", -1); write("\(how) \(he) \(pickS(DENY))"); return }
                 join("partner", ri(50, 70)); add("mood", ri(6, 10)); glow(4); write("\(how) \(he) said yes! You're officially dating \(x.first).")
             }
             switch k {
+            case "casual":
+                if c.age >= 18 && x.age >= 18 { if ch(min(0.9,max(0.1,base+0.1))) { add("mood",5); write("You and " + x.first + " enjoyed a casual date and parted on good terms.") } else { write(x.first + " wasn’t interested in meeting up.") } }
             case "date": date(base, "You asked \(x.first) out.")
             case "treat": pay(); date(base + 0.14, "You bought \(x.first) \(kid ? "a snack" : "a coffee") and asked about their day.")
             case "show":
