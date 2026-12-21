@@ -104,6 +104,29 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 
 ## [Unreleased]
 
+### Added (tenant rights, inspection notice, damage options) – 2026-12-21, Claude
+**What the owner asked for:** You shouldn't be able to gift, party at, renovate, sell or move into a property while a tenant lives there. Inspections should let you choose the notice, and when you find damage you should be able to charge the tenant, use the deposit, or go to court.
+
+**What changed for the player:**
+- On a rented investment property, Gift, Party, Renovate, Sell and Make This My Home are greyed out ("Locked · a tenant lives here"). The engine refuses them too, with: "A tenant lives there and has renters' rights. End the lease first (Rent, then Evict Tenant)." Your own home with a roommate is unchanged.
+- Inspect now opens a prompt: Drop in today (no notice), 1 day, 1 week or 1 month notice. Once per year per property, as before.
+  - Chance the place is spotless: 30% / 45% / 60% / 70%. Chance of damage (hole in the wall): 30% / 25% / 18% / 12%. Then 12% behind on rent (rent collected as before), the rest an iguana.
+  - Tenant satisfaction change from the visit: -6 / -2 / +1 / +2 (plus the old +3 when spotless, -3 when behind on rent).
+- Damage found opens a prompt (repair cost = 0.2% to 0.8% of value, minimum $300 local) with options: **Charge the tenant** (70% pay if satisfaction >= 50, else 50%; they are annoyed: satisfaction -6, closeness -4; if they refuse you pay), **Take it from the deposit** (only if a deposit is held; satisfaction -5), **Fix it yourself** (satisfaction +2, karma +1), **Take them to court** (same odds table as move-out suits, about 95%, x0.8 if you gave no notice; win: they pay repair and fees, satisfaction -12; lose: you pay repair plus fees, mood -4), **Let it go** (condition drops 5 to 15). Any option except "Let it go" repairs the condition by 8 to 14.
+- Max listings per property per year are 5 (changed in the previous entry); the Market Is Quiet message now says five.
+
+**How it works (code):**
+- Web: `work.js` `tenantLock`, `LOCKMSG`, guards in `propAsk`, `propAct`, `giftProp`; `inspectProp(ref,days)` (asks when days is missing), `resolveInspDmg`; `engine.js` `choose0` dispatches kind `inspdmg`; `screens2.js` property rows use `lock`.
+- Swift: `Property.swift` `tenantLock`, `Game.lockMsg`, `inspectProp(_:days:)`, `resolveInspDmg`, `inspNotice`; `Events.swift` dispatch; `PropertyScreens.swift` locked rows. Damage prompt data is stored in `Pending.ref` and `Pending.ids`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** new `web/test/tenant_rights.js` (taps locked rows, notice buttons, all five damage options, prompt fits 375x667): all pass. New Swift `testTenantRightsAndInspectionNotice`: pass. Updated `quietmarket.js` and `testRentalListingsTenantsAndMaintenance` for the 5-listing limit. SwiftUI Views only parse-checked.
+
+**Files touched:** web/src/work.js, web/src/engine.js, web/src/screens2.js, web/dist/index.html, web/test/tenant_rights.js, web/test/quietmarket.js, TrueLife/Core/Property.swift, TrueLife/Core/Events.swift, TrueLife/Views/PropertyScreens.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Roommate (own home) inspections still use the old no-prompt outcome. The old "Make this my home" eviction text in `liveHere` is now unreachable while a tenant lives there.
+
 ### Fixed (rental properties now make money; easier to find tenants) – 2026-12-21, Claude
 **What the owner asked for:** Owned, rented-out properties kept losing money. Lower upkeep a little so a rental profits and scales with more properties (no extra bills line on the report). Make finding tenants easier; raising the rent slider slightly dropped the chance a lot.
 

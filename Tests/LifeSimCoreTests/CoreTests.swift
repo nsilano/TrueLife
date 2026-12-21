@@ -856,6 +856,25 @@ final class CoreTests: XCTestCase {
         XCTAssertNil(g.s.pending)
     }
 
+    func testTenantRightsAndInspectionNotice() throws {
+        let g = try makeGame()
+        g.newLife(nil, nil, nil, country: "United States")
+        g.s.pending = nil; g.c.age = 35; g.c.money = 5_000_000; g.c.st.energy = 100
+        g.c.home = Home(type: "colonial", value: 400000, name: "Colonial", addr: "1 Home St", beds: 3, baths: 2, cond: 80)
+        g.c.props = [Home(type: "ranch", value: 300000, name: "Ranch", addr: "7 Old Rd", beds: 3, baths: 2, cond: 60)]
+        g.ensureTenantPublic(0); XCTAssertNotNil(g.c.props[0].tn)
+        for k in ["party", "renov", "sell", "live"] { XCTAssertEqual(g.propAsk(k, "0").ok, false, k); XCTAssertEqual(g.propAct(k + "|0").ok, false, k) }
+        XCTAssertEqual(g.giftProp("0", "x").ok, false); XCTAssertEqual(g.c.props.count, 1)
+        let r = g.inspectProp("0"); XCTAssertEqual(r.ask?.buttons.count, 4)
+        g.c.props[0].tn!.depHeld = 2000
+        var found = false
+        for _ in 0..<60 where !found {
+            g.s.pending = nil; g.s.pq = nil; g.c.props[0].insp = nil; g.c.st.energy = 100
+            _ = g.inspectProp("0", days: 0)
+            if let pd = g.s.pending, pd.kind == "inspdmg" { found = true; XCTAssertEqual(pd.choices.count, 5); g.s.pending = pd; g.choose(4); XCTAssertNil(g.s.pending) }
+        }
+        XCTAssertTrue(found)
+    }
     func testRentalListingsTenantsAndMaintenance() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil, country: "United States")
@@ -867,7 +886,7 @@ final class CoreTests: XCTestCase {
         g.ensureTenantPublic(1); XCTAssertNotNil(g.c.props[1].tn); XCTAssertEqual(g.rentOf(g.c.props[1]), g.c.props[1].tn!.rent * 12)
         XCTAssertNil(g.listingStop("0"))
         var L = g.listingState("0"); L.dep = "2"
-        g.c.props[0].listYr = g.c.age; g.c.props[0].listN = 3
+        g.c.props[0].listYr = g.c.age; g.c.props[0].listN = 5
         let quiet = g.postListing(L); XCTAssertFalse(quiet.ok); XCTAssertEqual(quiet.modal?.title, "Market Is Quiet")
         g.c.props[0].listN = 0
         XCTAssertGreaterThan(g.listingChance(g.c.props[0], L), 0.5)

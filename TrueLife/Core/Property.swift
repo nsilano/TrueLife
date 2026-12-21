@@ -25,8 +25,11 @@ extension Game {
     func newTenant() -> String { fname(rnd() < 0.5 ? "male" : "female") + " " + lname() }
 
     /// Builds the confirmation prompt for a money-spending property action (or explains why it can't be done).
+    public static let lockMsg = "A tenant lives there and has renters' rights. End the lease first (Rent, then Evict Tenant)."
+    public func tenantLock(_ ref: String, _ p: Home) -> Bool { ref != "home" && hasTenant(ref, p) }
     public func propAsk(_ kind: String, _ ref: String) -> Result {
         guard let p = propOf(ref) else { return NO("You don't own that.") }
+        if ["party", "renov", "sell", "live"].contains(kind), tenantLock(ref, p) { return NO(Game.lockMsg) }
         let w = propWord(p)
         func ask(_ icon: String, _ title: String, _ desc: String, _ rows: [(String, String)], _ btn: String) -> Result {
             var i = PurchaseInfo(sid: "prop", lid: ref, icon: icon, title: title, cat: "Property", desc: desc)
@@ -71,6 +74,8 @@ extension Game {
     public func propAct(_ token: String) -> Result {
         let parts = token.split(separator: "|").map(String.init); guard parts.count == 2 else { return NO("Unknown.") }
         let k = parts[0], ref = parts[1]
+        if k.hasPrefix("insp"), let d = Int(k.dropFirst(4)) { return inspectProp(ref, days: d) }
+        if ["party", "renov", "sell", "live"].contains(k), let p = propOf(ref), tenantLock(ref, p) { return NO(Game.lockMsg) }
         switch k {
         case "party": return throwParty(ref)
         case "renov": return renovate(ref == "home" ? -1 : (Int(ref) ?? 0))
@@ -110,22 +115,78 @@ extension Game {
         }
     }
 
-    public func inspectProp(_ ref: String) -> Result {
+    public static let inspNotice: [(Int, String, String)] = [(0, "Drop in today", "no notice"), (1, "1 day notice", "short notice"), (7, "1 week notice", "polite notice"), (30, "1 month notice", "plenty of notice")]
+    public func inspectProp(_ ref: String, days: Int? = nil) -> Result {
         guard let p = propOf(ref) else { return NO("You don't own that.") }
         if !hasTenant(ref, p) { return NO("Nobody is renting this place.") }
         if p.insp == c.age { return NO("You already inspected this year.") }
+        guard let days else {
+            let tn = ref == "home" ? nil : propOf(ref)?.tn
+            let t = tn.map { $0.p.first + " " + $0.p.last } ?? (p.tenant ?? "your tenant")
+            var i = PurchaseInfo(sid: "prop", lid: ref, icon: "id", title: "Inspect the Property", cat: "Landlord", desc: "How much notice will you give \(t)? More notice keeps them happy and the place tidy, but they can hide problems. A surprise visit upsets them, and a court takes a dim view of it.")
+            i.rows = [("Tenant", t), ("Satisfaction", tn.map { "\($0.sat)/100" } ?? "Unknown")]
+            i.buttons = Game.inspNotice.map { ($0.1 + " · " + $0.2, "insp\($0.0)|" + ref) }; i.act = "prop"
+            var r = R(""); r.ask = i; return r
+        }
         return act(0) {
             let tn = ref == "home" ? nil : propOf(ref)?.tn
             var name = p.tenant ?? ""
             if ref == "home" && name.isEmpty { name = newTenant() }
             if let tn { name = tn.p.first + " " + tn.p.last }
-            setProp(ref) { $0.insp = c.age; if ref == "home" { $0.tenant = name }; if $0.tn != nil { $0.tn!.p.close = clamp($0.tn!.p.close + 2) } }
+            let k = days >= 30 ? 3 : days >= 7 ? 2 : days >= 1 ? 1 : 0
+            setProp(ref) { $0.insp = c.age; if ref == "home" { $0.tenant = name }; if $0.tn != nil { $0.tn!.p.close = clamp($0.tn!.p.close + 2); $0.tn!.sat = clamp($0.tn!.sat + [-6, -2, 1, 2][k]) } }
             let x = rnd()
-            if x < 0.5 { add("mood", 1); setProp(ref) { if $0.tn != nil { $0.tn!.sat = clamp($0.tn!.sat + 3) } }; return R("You dropped in on \(name). The place was spotless and the rent is always on time.") }
-            if x < 0.75 { let d = ri(5, 15); setProp(ref) { if let cd = $0.cond { $0.cond = max(5, cd - d) } }; return R("You dropped in on \(name) and found a hole in the wall the size of a basketball. The condition dropped.") }
-            if x < 0.9 { let a = ri(max(200, jsRound(Double(p.value) * 0.0004)), max(900, jsRound(Double(p.value) * 0.002))); c.money += a; add("stress", 2); setProp(ref) { if $0.tn != nil { $0.tn!.sat = clamp($0.tn!.sat - 3) } }; return R("\(name) was behind on rent. After a firm chat, you collected \(Fmt.money(a)).") }
+            let clean = [0.3, 0.45, 0.6, 0.7][k], bad = clean + [0.3, 0.25, 0.18, 0.12][k], late = bad + 0.12
+            if x < clean { add("mood", 1); setProp(ref) { if $0.tn != nil { $0.tn!.sat = clamp($0.tn!.sat + 3) } }
+                return R("You dropped in on \(name)\(days > 0 ? " with \(days == 1 ? "a day's" : days == 7 ? "a week's" : "a month's") notice" : " unannounced"). The place was spotless and the rent is always on time.") }
+            if x < bad {
+                guard let tn, let pi = Int(ref) else { let d = ri(5, 15); setProp(ref) { if let cd = $0.cond { $0.cond = max(5, cd - d) } }; return R("You dropped in on \(name) and found a hole in the wall the size of a basketball. The condition dropped.") }
+                let dmg = max(Pr.px(300), jsRound(Double(p.value) * Double(ri(2, 8)) / 1000)), dep = tn.depHeld, first = tn.p.first
+                let paySh = tn.sat >= 50 ? 70 : 50
+                var L: [(String, String)] = [("Charge \(first) for the repair", "\(paySh)% they pay. If they refuse you cover \(Fmt.money(dmg)). They won't like it.")]
+                if dep > 0 { L.append(("Take it from the deposit", dep >= dmg ? "You use \(Fmt.money(dmg)) of the \(Fmt.money(dep)) deposit." : "You use the \(Fmt.money(dep)) deposit and pay \(Fmt.money(dmg - dep)) more.")) }
+                let odds = jsRound(Game.suitOdds(dmg, dmg) * 100 * (days == 0 ? 0.8 : 1))
+                L.append(("Fix it yourself", "You pay \(Fmt.money(dmg)). Tenant is grateful."))
+                L.append(("Take \(first) to court", "\(odds)% chance to win. Lose and you pay \(Fmt.money(Game.suitFee(dmg))) in fees." + (days == 0 ? " A surprise visit weakens your case." : "")))
+                L.append(("Let it go", "The damage stays and the condition drops."))
+                var pd = Pending(kind: "inspdmg", id: "inspdmg", title: "Damage Found", cat: "Landlord", text: "You dropped in on \(name) and found a hole in the wall the size of a basketball. Repairs will cost about \(Fmt.money(dmg)).", choices: L.enumerated().map { PChoice(id: $0.offset, text: $0.element.0, sub: $0.element.1) })
+                pd.rows = [["Repair Cost", Fmt.money(dmg)], ["Security Deposit", dep > 0 ? Fmt.money(dep) : "None"]]; pd.who = name; pd.whoRel = "Tenant"
+                pd.ref = String(pi); pd.ids = ["dmg": String(dmg), "dep": String(dep), "days": String(days), "first": first]
+                if s.pending != nil { s.pq = (s.pq ?? []) + [pd] } else { s.pending = pd }
+                return R("You dropped in on \(name) and found damage that will cost about \(Fmt.money(dmg)) to fix.")
+            }
+            if x < late { let a = ri(max(200, jsRound(Double(p.value) * 0.0004)), max(900, jsRound(Double(p.value) * 0.002))); c.money += a; add("stress", 2); setProp(ref) { if $0.tn != nil { $0.tn!.sat = clamp($0.tn!.sat - 3) } }; return R("\(name) was behind on rent. After a firm chat, you collected \(Fmt.money(a)).") }
             add("mood", -1); return R("You dropped in on \(name) and discovered an unapproved iguana. It seems happy.")
         }
+    }
+    func resolveInspDmg(_ pd: Pending, _ k: Int) {
+        guard let ref = pd.ref, let pi = Int(ref), c.props.indices.contains(pi), pd.choices.indices.contains(k) else { return }
+        let dmg = Int(pd.ids["dmg"] ?? "") ?? 0, dep = Int(pd.ids["dep"] ?? "") ?? 0, days = Int(pd.ids["days"] ?? "") ?? 0, n = pd.ids["first"] ?? "The tenant"
+        let label = pd.choices[k].text, before = c
+        func fix() { if let cd = c.props[pi].cond { c.props[pi].cond = min(100, cd + ri(8, 14)) } }
+        func sat(_ d: Int) { if c.props[pi].tn != nil { c.props[pi].tn!.sat = clamp(c.props[pi].tn!.sat + d) } }
+        var t = ""
+        if label.hasPrefix("Charge") {
+            let hi = (c.props[pi].tn?.sat ?? 0) >= 50, pays = ch(hi ? 0.7 : 0.5)
+            sat(-6); if c.props[pi].tn != nil { c.props[pi].tn!.p.close = clamp(c.props[pi].tn!.p.close - 4) }; fix()
+            if pays { t = "\(n) agreed to pay for the repair, and you had it fixed. It cost you nothing, but \(n) is annoyed." }
+            else { c.money -= dmg; add("stress", 2); t = "\(n) refused to pay. You covered the \(Fmt.money(dmg)) repair yourself." }
+        } else if label.hasPrefix("Take it") {
+            let used = min(dep, dmg); c.money -= dmg
+            if c.props[pi].tn != nil { c.props[pi].tn!.depHeld = max(0, c.props[pi].tn!.depHeld - used) }
+            sat(-5); fix(); t = "You used \(Fmt.money(used)) of the deposit toward the \(Fmt.money(dmg)) repair."
+        } else if label.hasPrefix("Fix") {
+            c.money -= dmg; sat(2); fix(); add("karma", 1); t = "You paid \(Fmt.money(dmg)) to fix it. \(n) appreciated it."
+        } else if label.hasPrefix("Take") {
+            let f = Game.suitFee(dmg), win = ch(Game.suitOdds(dmg, dmg) * (days == 0 ? 0.8 : 1))
+            sat(-12); fix()
+            if win { add("mood", 3); t = "You took \(n) to court and won. They paid the \(Fmt.money(dmg)) repair and your \(Fmt.money(f)) fees. \(n) is furious." }
+            else { c.money -= dmg + f; add("mood", -4); add("stress", 4); t = "You took \(n) to court and lost. You paid \(Fmt.money(f)) in fees and \(Fmt.money(dmg)) for the repair." }
+        } else {
+            if let cd = c.props[pi].cond { c.props[pi].cond = max(5, cd - ri(5, 15)) }
+            t = "You let it go. The hole in the wall stays, and the condition dropped."
+        }
+        write(t, diff(before, c))
     }
 
     public func upgradeQuote(_ ref: String) -> (p: Home, left: Int, list: [(id: String, name: String, cost: Int)])? {
@@ -198,6 +259,7 @@ extension Game {
 
     public func giftProp(_ ref: String, _ pid: String) -> Result {
         guard let p = propOf(ref) else { return NO("You don't own that.") }
+        if tenantLock(ref, p) { return NO(Game.lockMsg) }
         guard let q = person(pid), q.alive, q.rel != "pet", q.age >= 18 else { return NO("Pick an adult.") }
         let w = propWord(p)
         return act(0) {

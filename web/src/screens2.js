@@ -217,22 +217,22 @@ function relocateScreen(){const c=C();if(c.age<18)return{title:"Relocate",html:c
   +li({a:"emiopen",icon:"globe",title:"Emigrate",sub:"Move to another country",nav:true})}}
 // ----- Property page (owned home or investment property) -----
 function propertyScreen(ref){const c=C(),p=propOf(ref);if(!p)return{title:"Property",html:card(null,`<div class="muted">You don't own this anymore.</div>`)};
- const have=(p.amen||[]).length,ten=hasTenant(ref,p);
+ const have=(p.amen||[]).length,ten=hasTenant(ref,p),lock=ref!=="home"&&ten;
  let h=li({a:"go",x:"propinfo|"+ref,nav:true,icon:"home",art:homeArt(p.type||C().home.type),title:p.addr||homeName(),sub:`View your ${p.beds?p.beds+"br/"+p.baths+"ba ":""}${propWord(p)}`});
  if(ref!=="home"&&p.tn)h+=li({a:"go",x:"person|"+p.tn.id,nav:true,art:"tenant",icon:"people",title:nameOf(p.tn),t2:"(Tenant)",sub:"Satisfaction",bar:p.tn.sat});
  h+=sec("Property Management")
   +li({a:"go",x:"amenities|"+ref,nav:have>0,icon:"star",title:"Amenities",sub:"Enjoy your home's luxury add-ons",off:!have})
-  +li({a:"propinspect",x:ref,icon:"id",title:"Inspect",sub:"Drop in on your tenant",off:!ten})
+  +li({a:"propinspect",x:ref,icon:"id",title:"Inspect",sub:"Drop in on your tenant, you choose the notice",off:!ten})
   +(ref==="home"?li({a:"proprent",x:ref,nav:true,icon:"doc",title:p.roomer?"End Lease":"Rent a Room",sub:"Rent out a spare room"})
    :ten?li({a:"propLease",x:ref,art:"lease_agreement",icon:"doc",title:"Lease",sub:"View your lease agreement"}):li({a:"proprent",x:ref,nav:true,icon:"doc",title:"Rent",sub:"Put it on the rental market"}))
-  +(ref!=="home"?li({a:"proplive",x:ref,nav:true,icon:"home",title:"Make This My Home",sub:"Move in and live here"}):"")
+  +(ref!=="home"?li({a:"proplive",x:ref,nav:true,icon:"home",title:"Make This My Home",sub:lock?"Locked · a tenant lives here":"Move in and live here",off:lock}):"")
   +li({a:"propmaint",x:ref,nav:true,art:"maintenance_wrench",icon:"hammer",title:"Maintenance",sub:"Perform maintenance on your property"})
   +li({a:"propupg",x:ref,nav:true,icon:"wrench",title:"Upgrade",sub:"Add amenities to your home"})
   +sec("Activities")
-  +li({a:"go",x:"giftprop|"+ref,nav:true,icon:"gift",title:"Gift",sub:"Give it to someone"})
-  +li({a:"propparty",x:ref,nav:true,icon:"party",title:"Party",sub:"Throw a house party"})
-  +li({a:"proprenov",x:ref,nav:true,icon:"wrench",title:"Renovate",sub:"Undertake a renovation project"})
-  +li({a:"propsell",x:ref,nav:true,icon:"wave",title:"Sell",sub:"Put it on the market"});
+  +li({a:"go",x:"giftprop|"+ref,nav:true,icon:"gift",title:"Gift",sub:lock?"Locked · a tenant lives here":"Give it to someone",off:lock})
+  +li({a:"propparty",x:ref,nav:true,icon:"party",title:"Party",sub:lock?"Locked · a tenant lives here":"Throw a house party",off:lock})
+  +li({a:"proprenov",x:ref,nav:true,icon:"wrench",title:"Renovate",sub:lock?"Locked · a tenant lives here":"Undertake a renovation project",off:lock})
+  +li({a:"propsell",x:ref,nav:true,icon:"wave",title:"Sell",sub:lock?"Locked · a tenant lives here":"Put it on the market",off:lock});
  return{title:(p.name||homeName()).replace(/\b\w/g,m=>m.toUpperCase()),html:h}}
 function propinfoScreen(ref){const p=propOf(ref);if(!p)return{title:"Property",html:""};
  return{title:"Details",html:card(p.addr||homeName(),il("Type",p.name||homeName())+(ref==="home"?il("City",C().city):"")+(p.beds?il("Size",`${p.beds}bd/${p.baths}ba`):"")+il("Value",money(p.value))+il("Mortgage",money(p.mortgage))+il("Equity",money(Math.round(p.value-p.mortgage)),"var(--green)")

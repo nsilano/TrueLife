@@ -200,6 +200,7 @@ extension Game {
         if p.kind == "party" { resolveParty(p, i); return }
         if p.kind == "tenant" { resolveTenant(p, i); return }
         if p.kind == "moveout" { resolveMoveOut(p, i); return }
+        if p.kind == "inspdmg" { resolveInspDmg(p, i); return }
         if p.kind == "cargift" { resolveCarGift(p, i); return }
         if p.kind == "kid" { resolveKid(p, i); return }
         if p.kind == "trial" { resolveTrial(p, i); return }

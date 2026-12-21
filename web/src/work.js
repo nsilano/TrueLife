@@ -166,7 +166,10 @@ const amenCost=(p,id)=>{const a=AMEN.find(x=>x.id===id);return Math.round(a.base
 const partyCost=p=>Math.max(300,Math.round(p.value*.0004/50)*50);
 const roomRent=p=>Math.round(rentOf({value:p.value,cond:p.cond??70})*.3);
 function propRows(p){return[["Property Value",money(p.value)],["Remaining Capacity",String(propCap(p)-(p.amen||[]).length)]]}
+const LOCKMSG="A tenant lives there and has renters' rights. End the lease first (Rent, then Evict Tenant).";
+const tenantLock=(ref,p)=>ref!=="home"&&!!p&&hasTenant(ref,p);
 function propAsk(kind,ref){const c=C(),p=propOf(ref);if(!p)return R("You don't own that.",false);const w=propWord(p);
+ if(["party","renov","sell","live"].includes(kind)&&tenantLock(ref,p))return R(LOCKMSG,false);
  const ask=o=>R("",true,null,{ask:{cat:"Property",icon:o.icon,title:o.title,desc:o.desc,rows:o.rows||[],buttons:[[o.btn,kind+"|"+ref]],a:"propact"}});
  if(kind==="party"){if(p.partyYr===c.age)return R("You already threw a party here this year.",false);const cost=partyCost(p);if(c.money<cost)return R(`A party would cost ${money(cost)}.`,false);
   return ask({icon:"party",title:"House Party",desc:`Throw a house party at your ${w}!`,rows:[["Cost",money(cost)],["Expected Guests",GUEST_SIZE[0]+"–"+GUEST_SIZE[1]]],btn:"Throw the party"})}
@@ -182,6 +185,8 @@ function propAsk(kind,ref){const c=C(),p=propOf(ref);if(!p)return R("You don't o
  return R("Unknown.",false)}
 const renovCost=p=>Math.round(p.value*.045*(100-p.cond)/50)+500;
 function propAct(token){const [k,ref]=String(token).split("|");
+ if(/^insp\d+$/.test(k))return inspectProp(ref,+k.slice(4));
+ if(["party","renov","sell","live"].includes(k)&&tenantLock(ref,propOf(ref)))return R(LOCKMSG,false);
  if(k==="party")return throwParty(ref);if(k==="renov")return renovate(ref);if(k==="sell")return ref==="home"?sellHome():sellProp(ref);if(k==="rent")return toggleRent(ref);if(k==="maint")return maintain(ref);if(k==="live")return liveHere(ref);return R("Unknown.",false)}
 function liveHere(ref){const c=C(),i=+ref,p=c.props[i];if(ref==="home"||!p)return R("You can't move in there.",false);if(c.age<18)return R("You live with your family.",false);
  return act(0,()=>{const old=c.home,own=homeInfo().kind==="own",evicted=p.tn;
@@ -193,14 +198,35 @@ function toggleRent(ref){const c=C(),p=propOf(ref);if(!p)return R("You don't own
  return act(0,()=>{if(ref==="home"){if(p.roomer){p.roomer=false;delete p.tenant;return R("Your roommate moved out. You have the place to yourself again.")}
    p.roomer=true;p.tenant=fname(ch(.5)?"male":"female")+" "+lname();add("stress",3);return R(`${p.tenant} moved into your spare room and will pay ${money(roomRent(p))} a year.`)}
   return R("Use the listing to rent this property.",false)})}
-function inspectProp(ref){const c=C(),p=propOf(ref);if(!p)return R("You don't own that.",false);if(ref!=="home")ensureTenant(p);if(!hasTenant(ref,p))return R("Nobody is renting this place.",false);
+const INSP_NOTICE=[[0,"Drop in today","No notice"],[1,"1 day notice","Short notice"],[7,"1 week notice","Polite notice"],[30,"1 month notice","Plenty of notice"]];
+function inspectProp(ref,days){const c=C(),p=propOf(ref);if(!p)return R("You don't own that.",false);if(ref!=="home")ensureTenant(p);if(!hasTenant(ref,p))return R("Nobody is renting this place.",false);
  if(p.insp===c.age)return R("You already inspected this year.",false);
- return act(0,()=>{p.insp=c.age;const tn=ref==="home"?null:p.tn;if(ref==="home"&&!p.tenant)p.tenant=fname(ch(.5)?"male":"female")+" "+lname();const t=tn?tn.first+" "+tn.last:p.tenant,x=rnd();
-  if(tn)tn.close=clamp(tn.close+2);
-  if(x<.5){add("mood",1);if(tn)tn.sat=clamp(tn.sat+3);return R(`You dropped in on ${t}. The place was spotless and the rent is always on time.`)}
-  if(x<.75){const d=ri(5,15);if(p.cond!=null)p.cond=Math.max(5,p.cond-d);return R(`You dropped in on ${t} and found a hole in the wall the size of a basketball. The condition dropped.`)}
-  if(x<.9){const a=ri(Math.max(200,Math.round(p.value*.0004)),Math.max(900,Math.round(p.value*.002)));c.money+=a;add("stress",2);if(tn)tn.sat=clamp(tn.sat-3);return R(`${t} was behind on rent. After a firm chat, you collected ${money(a)}.`)}
+ if(days==null){const tn=ref==="home"?null:p.tn,t=tn?tn.first+" "+tn.last:(p.tenant||"your tenant");
+  return R("",true,null,{ask:{cat:"Landlord",icon:"id",title:"Inspect the Property",desc:`How much notice will you give ${t}? More notice keeps them happy and the place tidy, but they can hide problems. A surprise visit upsets them, and a court takes a dim view of it.`,rows:[["Tenant",t],["Satisfaction",tn?tn.sat+"/100":"Unknown"]],buttons:INSP_NOTICE.map(n=>[n[1]+" · "+n[2].toLowerCase(),"insp"+n[0]+"|"+ref]),a:"propact"}})}
+ return act(0,()=>{p.insp=c.age;const tn=ref==="home"?null:p.tn;if(ref==="home"&&!p.tenant)p.tenant=fname(ch(.5)?"male":"female")+" "+lname();const t=tn?tn.first+" "+tn.last:p.tenant,x=rnd(),k=days>=30?3:days>=7?2:days>=1?1:0;
+  const clean=[.3,.45,.6,.7][k],bad=clean+[.3,.25,.18,.12][k],late=bad+.12;
+  if(tn){tn.close=clamp(tn.close+2);tn.sat=clamp(tn.sat+[-6,-2,1,2][k])}
+  if(x<clean){add("mood",1);if(tn)tn.sat=clamp(tn.sat+3);return R(`You dropped in on ${t}${days?` with ${days===1?"a day's":days===7?"a week's":"a month's"} notice`:" unannounced"}. The place was spotless and the rent is always on time.`)}
+  if(x<bad){if(!tn){const d=ri(5,15);if(p.cond!=null)p.cond=Math.max(5,p.cond-d);return R(`You dropped in on ${t} and found a hole in the wall the size of a basketball. The condition dropped.`)}
+   const dmg=Math.max(px(300),Math.round(p.value*ri(2,8)/1000)),dep=tn.depHeld||0,first=tn.first,mo={ref:String(c.props.indexOf(p)),dmg,dep,first,days,addr:p.addr},
+   o=(text,sub)=>({text,sub,ok:true}),paySh=Math.round((tn.sat>=50?.7:.5)*100);
+   const L=[o(`Charge ${first} for the repair`,`${paySh}% they pay. If they refuse you cover ${money(dmg)}. They won't like it.`)];
+   if(dep>0)L.push(o("Take it from the deposit",dep>=dmg?`You use ${money(dmg)} of the ${money(dep)} deposit.`:`You use the ${money(dep)} deposit and pay ${money(dmg-dep)} more.`));
+   L.push(o("Fix it yourself",`You pay ${money(dmg)}. Tenant is grateful.`),o(`Take ${first} to court`,suitLine(dmg,dmg,0).replace(/\d+%/,m=>Math.round(suitOdds(dmg,dmg)*100*(days===0?.8:1))+"%")+(days===0?" A surprise visit weakens your case.":"")),o("Let it go","The damage stays and the condition drops."));
+   const pd={kind:"inspdmg",id:"inspdmg",title:"Damage Found",cat:"Landlord",text:`You dropped in on ${t} and found a hole in the wall the size of a basketball. Repairs will cost about ${money(dmg)}.`,rows:[["Repair Cost",money(dmg)],["Security Deposit",dep?money(dep):"None"]],who:{name:t,rel:"Tenant"},mo,choices:L.map((y,i)=>Object.assign({i},y))};
+   if(S.pending)(S.pq||(S.pq=[])).push(pd);else S.pending=pd;
+   return R(`You dropped in on ${t} and found damage that will cost about ${money(dmg)} to fix.`)}
+  if(x<late){const a=ri(Math.max(200,Math.round(p.value*.0004)),Math.max(900,Math.round(p.value*.002)));c.money+=a;add("stress",2);if(tn)tn.sat=clamp(tn.sat-3);return R(`${t} was behind on rent. After a firm chat, you collected ${money(a)}.`)}
   add("mood",-1);return R(`You dropped in on ${t} and discovered an unapproved iguana. It seems happy.`)})}
+function resolveInspDmg(pd,k){const c=C(),m=pd.mo,p=c.props[+m.ref],tn=p&&p.tn,n=m.first,dmg=m.dmg,before=clone(c);if(!p){return}
+ const label=pd.choices[k]?.text||"",fix=()=>{if(p.cond!=null)p.cond=Math.min(100,p.cond+ri(8,14))};let t="";
+ if(label.startsWith("Charge")){const pays=ch((tn&&tn.sat>=50)?.7:.5);if(tn){tn.sat=clamp(tn.sat-6);tn.close=clamp(tn.close-4)}fix();if(pays)t=`${n} agreed to pay for the repair, and you had it fixed. It cost you nothing, but ${n} is annoyed.`;else{c.money-=dmg;add("stress",2);t=`${n} refused to pay. You covered the ${money(dmg)} repair yourself.`}}
+ else if(label.startsWith("Take it")){const used=Math.min(m.dep,dmg);c.money-=dmg;if(tn){tn.depHeld=Math.max(0,(tn.depHeld||0)-used);tn.sat=clamp(tn.sat-5)}fix();t=`You used ${money(used)} of the deposit toward the ${money(dmg)} repair.`}
+ else if(label.startsWith("Fix")){c.money-=dmg;if(tn)tn.sat=clamp(tn.sat+2);fix();add("karma",1);t=`You paid ${money(dmg)} to fix it. ${n} appreciated it.`}
+ else if(label.startsWith("Take")){const f=suitFee(dmg),win=ch(suitOdds(dmg,dmg)*(m.days===0?.8:1));if(tn)tn.sat=clamp(tn.sat-12);fix();
+  if(win){add("mood",3);t=`You took ${n} to court and won. They paid the ${money(dmg)} repair and your ${money(f)} fees. ${n} is furious.`}else{c.money-=dmg+f;add("mood",-4);add("stress",4);t=`You took ${n} to court and lost. You paid ${money(f)} in fees and ${money(dmg)} for the repair.`}}
+ else{if(p.cond!=null)p.cond=Math.max(5,p.cond-ri(5,15));t="You let it go. The hole in the wall stays, and the condition dropped."}
+ write(t,diff(before,c))}
 function upgradeQuote(ref){const p=propOf(ref);if(!p)return null;const have=p.amen||[];return{p,left:propCap(p)-have.length,list:AMEN.filter(a=>!have.includes(a.id)).map(a=>({id:a.id,name:a.name,cost:amenCost(p,a.id)}))}}
 function buildAmen(ref,id){const c=C(),p=propOf(ref),a=AMEN.find(x=>x.id===id);if(!p||!a)return R("Pick a project.",false);p.amen=p.amen||[];
  if(p.amen.includes(id))return R("You already have that.",false);if(p.amen.length>=propCap(p))return R("You're out of room for amenities.",false);
@@ -218,7 +244,7 @@ function throwParty(ref){const c=C(),p=propOf(ref);if(!p)return R("You don't own
    choices:E.c.map((x,i)=>({i,text:x.t,ok:true}))};return R(`You threw a house party at your ${propWord(p)}.`)})}
 function resolveParty(pd,i){const c=C(),p=propOf(pd.ref),x=PARTY[pd.eid].c[i];if(!x)return;const worked=ch(x.chance??1),fx=worked?x.fx:(x.failFx||x.fx);
  const before=clone(c);applyFx(fx,p);write(evt(worked?x.r:(x.failR||x.r)),diff(before,C()))}
-function giftProp(ref,pid){const c=C(),p=propOf(ref),q=person(pid);if(!p)return R("You don't own that.",false);if(!q||!q.alive||q.rel==="pet"||q.age<18)return R("Pick an adult.",false);
+function giftProp(ref,pid){const c=C(),p=propOf(ref),q=person(pid);if(!p)return R("You don't own that.",false);if(tenantLock(ref,p))return R(LOCKMSG,false);if(!q||!q.alive||q.rel==="pet"||q.age<18)return R("Pick an adult.",false);
  const w=propWord(p);return act(0,()=>{if(ref==="home")c.home={type:canGoHome()?"parents":"studio",value:0,mortgage:0,pay:0};else c.props.splice(+ref,1);
   closer(pid,ri(25,40));add("mood",6);add("karma",3);return R(`You gave your ${w} to ${q.first}. ${q.g==="male"?"He":"She"} was speechless.${ref==="home"?" You moved into a rental for now.":""}`)})}
 

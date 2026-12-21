@@ -9,7 +9,7 @@ struct PropertyScreen: View {
         let _ = store.rev
         let g = store.game
         if let p = g.propOf(ref) {
-            let have = (p.amen ?? []).count, ten = g.hasTenant(ref, p)
+            let have = (p.amen ?? []).count, ten = g.hasTenant(ref, p), lock = ref != "home" && ten
             Page(title: (p.name ?? g.homeName).capitalized) {
                 NavigationLink(value: Route.propInfo(ref)) {
                     Row(icon: "home", art: Art.home(p.type), title: p.addr ?? g.homeName, sub: "View your \(p.beds.map { "\($0)br/\(p.baths ?? 1)ba " } ?? "")\(g.propWord(p))", nav: true)
@@ -21,7 +21,7 @@ struct PropertyScreen: View {
                 if have > 0 {
                     NavigationLink(value: Route.amenities(ref)) { Row(icon: "star", title: "Amenities", sub: "Enjoy your home's luxury add-ons", nav: true) }.buttonStyle(.plain)
                 } else { Row(icon: "star", title: "Amenities", sub: "Enjoy your home's luxury add-ons", off: true) }
-                Row(icon: "id", title: "Inspect", sub: "Drop in on your tenant", off: !ten) { store.run { g.inspectProp(ref) } }
+                Row(icon: "id", title: "Inspect", sub: "Drop in on your tenant, you choose the notice", off: !ten) { store.run { g.inspectProp(ref) } }
                 if ref == "home" {
                     Row(icon: "doc", title: p.roomer == true ? "End Lease" : "Rent a Room", sub: "Rent out a spare room", nav: true) { store.run { g.propAsk("rent", ref) } }
                 } else if ten {
@@ -31,16 +31,16 @@ struct PropertyScreen: View {
                         if let s = g.listingStop(ref) { store.toast = s } else { store.listing = g.listingState(ref) }
                     }
                 }
-                if ref != "home" { Row(icon: "home", title: "Make This My Home", sub: "Move in and live here", nav: true) { store.run { g.propAsk("live", ref) } } }
+                if ref != "home" { Row(icon: "home", title: "Make This My Home", sub: lock ? "Locked · a tenant lives here" : "Move in and live here", nav: true, off: lock) { store.run { g.propAsk("live", ref) } } }
                 Row(icon: "hammer", art: "maintenance_wrench", title: "Maintenance", sub: "Perform maintenance on your property", nav: true) { store.run { g.propAsk("maint", ref) } }
                 Row(icon: "wrench", title: "Upgrade", sub: "Add amenities to your home", nav: true) {
                     if g.upgradeQuote(ref)?.left ?? 0 > 0 { store.upgradeFor = ref } else { store.toast = "You're out of room for amenities." }
                 }
                 SectionTitle("Activities")
-                NavigationLink(value: Route.giftProp(ref)) { Row(icon: "gift", title: "Gift", sub: "Give it to someone", nav: true) }.buttonStyle(.plain)
-                Row(icon: "party", title: "Party", sub: "Throw a house party", nav: true) { store.run { g.propAsk("party", ref) } }
-                Row(icon: "wrench", title: "Renovate", sub: "Undertake a renovation project", nav: true) { store.run { g.propAsk("renov", ref) } }
-                Row(icon: "wave", title: "Sell", sub: "Put it on the market", nav: true) { store.run { g.propAsk("sell", ref) } }
+                if lock { Row(icon: "gift", title: "Gift", sub: "Locked · a tenant lives here", off: true) } else { NavigationLink(value: Route.giftProp(ref)) { Row(icon: "gift", title: "Gift", sub: "Give it to someone", nav: true) }.buttonStyle(.plain) }
+                Row(icon: "party", title: "Party", sub: lock ? "Locked · a tenant lives here" : "Throw a house party", nav: true, off: lock) { store.run { g.propAsk("party", ref) } }
+                Row(icon: "wrench", title: "Renovate", sub: lock ? "Locked · a tenant lives here" : "Undertake a renovation project", nav: true, off: lock) { store.run { g.propAsk("renov", ref) } }
+                Row(icon: "wave", title: "Sell", sub: lock ? "Locked · a tenant lives here" : "Put it on the market", nav: true, off: lock) { store.run { g.propAsk("sell", ref) } }
             }
         } else {
             Page(title: "Property") { Note("You don't own this anymore.") }.onAppear { dismiss() }
