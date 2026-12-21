@@ -324,6 +324,7 @@ extension Game {
                 let pay = min(c.home.pay, jsRound(Double(c.home.mortgage) * 1.06))
                 exp.append(FinRow(name: "Mortgage", amount: pay))
                 c.home.mortgage = max(0, jsRound(Double(c.home.mortgage) * 1.06 - Double(pay)))
+                if c.home.mortgage == 0 { c.home.pay = 0 }
             }
             exp.append(FinRow(name: "Home upkeep", amount: upkeepOf(c.home)))
         }
@@ -335,6 +336,7 @@ extension Game {
                 let pay = min(p.pay, jsRound(Double(p.mortgage) * 1.06))
                 exp.append(FinRow(name: "Mortgage: " + nm, amount: pay))
                 c.props[i].mortgage = max(0, jsRound(Double(p.mortgage) * 1.06 - Double(pay)))
+                if c.props[i].mortgage == 0 { c.props[i].pay = 0 }
             }
             exp.append(FinRow(name: "Upkeep: " + nm, amount: upkeepOf(p)))
             exp.append(FinRow(name: "Property tax: " + nm, amount: propertyTax(p)))
@@ -398,7 +400,7 @@ extension Game {
         c.money = c.money + gross - acting - spent // Production payouts were already deposited.
         // Only landlords get the yearly report: at least one property rented out (or rent collected this year).
         if (pRev > 0 || c.props.contains { $0.tn != nil }) && c.prison == nil { notices.append(portfolioReport(pRev, rentalBills)) }
-        loanAfterYear()
+        loanAfterYear(exp)
         if tuition > 0 && c.money < 0 {
             let b = min(-c.money, tuition); c.loan += b; c.money += b
             write("You took out a \(Fmt.money(b)) student loan to cover tuition.")

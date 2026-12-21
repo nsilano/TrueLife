@@ -82,6 +82,9 @@ public struct ActorCareer: Codable, Equatable {
     public var guild: Bool?
     public var awards: [Award]?
     public var fr: [Franchise]?
+    public var tvFrAge: [String:Int]?
+    public var tvFrTitles: [String]?
+    public var tvFrRoll: Int?
     public var legacy: [Honor]?
     public var residLast: Int?
     public var rbN, rbAge: Int?
@@ -114,7 +117,7 @@ extension Game {
         let earned = (c.actor?.credits ?? []).filter { $0.age < c.age }.reduce(0) { $0 + $1.net }
         return earned >= 10_000_000 ? 8 : earned >= 2_000_000 ? 4 : earned >= 500_000 ? 2 : earned >= 100_000 ? 1.5 : 1
     }
-    func speakingCredits(_ a: ActorCareer?) -> Int {
+    public func speakingCredits(_ a: ActorCareer?) -> Int {
         (a?.credits ?? []).filter { $0.role != "Extra" && $0.role != "Reality" }.count
     }
     var actorRatePercent: Int {
@@ -145,7 +148,7 @@ extension Game {
         var reason = ""
         if r.tier > 0 && blackballed { reason = "Your reputation is in ruins. No studio will hire you until you repair it." }
         else if a.credits.isEmpty { reason = "Build a portfolio as an extra first." }
-        else if spoken < required { reason = "This \(productionLabel(r).lowercased()) production requires \(required) speaking credits." }
+        else if spoken < required { reason = "This \(productionLabel(r).lowercased()) production requires \(required) speaking credits. You have \(spoken). Extra and reality roles do not count." }
         else if r.tier == 2 && spoken == 0 && a.credits.count < 2 { reason = "Complete at least two background jobs first." }
         else if a.skill < need { reason = "Reach \(need) acting skill with Acting Classes." }
         let base1: Int = a.skill * 65 / 100
@@ -257,7 +260,7 @@ extension Game {
         notices.append(Modal(kicker:"Television",title:renewed ? "Next season confirmed" : "Series cancelled",body:renewed ? "\(show.title) will return for season \(show.season + 1)." : "\(show.title) will not return next season." + (cancelReason.isEmpty ? "" : " " + cancelReason + " This was outside your control."),tone:renewed ? "yes" : "no",
             rows:showRows + [["Seasons aired",String(show.season)]],meters:[.init(label:"Popularity",value:retention),.init(label:"Audience impact",value:impact)],icon:"film"))
         if renewed {
-            show.year = c.age; show.season += 1; show.pop = retention; show.perf = a.skill * 6 / 10; show.teamRehearsals = 0; show.awardPrep = 0
+            show.lin = credit.lin; show.year = c.age; show.season += 1; show.pop = retention; show.perf = a.skill * 6 / 10; show.teamRehearsals = 0; show.awardPrep = 0
             yrBump("screenRole"); a.show = show
         } else { a.show = nil }
         c.actor = a
@@ -314,7 +317,7 @@ extension Game {
                 part: ["Alex Reed","River Vale","Sam Ortiz","Casey Tan","Jules Daye"][n % 5], season: score > 0 ? 2 + n % 8 : 1, script: 30 + n * 23 % 70,
                 tier: tier, score: score, episodes: episodes, rate: rate, budget: voice ? jsRound(Double(budget0) * 0.4) : budget0, voice: voice, fmt: voice ? item[4].string : "")
         }
-        return franchiseRows(kind) + normal
+        return franchiseRows(kind) + normal.filter { r in !tv || !(c.actor?.credits.contains { $0.season != nil && $0.title == r.title } ?? false) }
     }
 
     func actingParentOdds() -> Int {

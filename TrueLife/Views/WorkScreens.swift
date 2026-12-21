@@ -341,6 +341,7 @@ struct CastingScreen: View {
                     Note("Child actor · Managed by your parents")
                     StatBarRow(label:"Acting skill",value:a.skill,labelWidth:132)
                     StatBarRow(label:"Recognition",value:a.renown,labelWidth:132)
+                    Note("\(g.speakingCredits(a)) speaking credits")
                     Note("\(a.credits.count) completed credits · Your earnings: \(Fmt.money(a.credits.reduce(0) { $0 + $1.net })) · Parents’ share: \(Fmt.money(a.credits.reduce(0) { $0 + ($1.parentShare ?? 0) }))")
                     link("credits","film","Filmography","Your childhood roles",art:"film_reel")
                     Row(icon:"exit",title:"Stop Acting",sub:"Ask your parents to end your acting career") { choose("childQuit") }
@@ -360,6 +361,7 @@ struct CastingScreen: View {
                     Row(icon:"star",art:"publicity_stunt",title:"Publicity Stunt",sub:"Attract attention to the production",off:g.yrCount("promoTV") > 0) { choose("press") }
                     Row(icon:"exit",art:"quit_production",title:"Quit",sub:"Leave the production") { choose("quit") }
                 } else {
+                    Note("\(g.speakingCredits(a)) speaking credits · Extra and reality credits do not count toward auditions.")
                     Note(g.actorRank + " · \(a.credits.count) completed credits · " + Fmt.money(a.credits.reduce(0) { $0 + $1.net }) + " career earnings")
                     StatBarRow(label:"Recognition",value:a.renown,labelWidth:132)
                     StatBarRow(label:"Industry standing",value:g.actRep(a),labelWidth:132)

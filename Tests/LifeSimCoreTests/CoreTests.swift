@@ -355,6 +355,41 @@ final class CoreTests: XCTestCase {
         XCTAssertFalse(g.loanAsk().ok)
     }
 
+    func testFranchiseCooldownAndCreditHistory() throws {
+        let g = try makeGame()
+        g.newLife(nil,nil,nil,country:"United States")
+        g.s.pending = nil; g.c.age = 25; g.c.money = 100000
+        var a = ActorCareer(); a.skill = 90; a.renown = 90
+        a.credits = [.init(title:"Test Series",role:"Recurring",age:25,net:10000,season:3,impact:100,retention:100,hit:true)]
+        g.c.actor = a
+        for age in 25...29 { g.c.age = age; g.tvFranchiseCheck(); XCTAssertTrue(g.franchiseRows("tv").isEmpty) }
+        g.c.age = 30
+        for seed in 0..<100 where (g.c.actor?.fr ?? []).isEmpty {
+            g.c.actor?.tvFrRoll = nil; g.s.rng = Mulberry(seed:UInt32(seed)); g.tvFranchiseCheck()
+        }
+        let f = try XCTUnwrap(g.c.actor?.fr?.first)
+        XCTAssertEqual(f.root,"Test Series")
+        g.c.actor?.fr = []
+        for age in 31...34 { g.c.age = age; g.tvFranchiseCheck(); XCTAssertTrue(g.franchiseRows("tv").isEmpty) }
+        g.c.age = 35
+        for seed in 0..<100 where (g.c.actor?.fr ?? []).isEmpty {
+            g.c.actor?.tvFrRoll = nil; g.s.rng = Mulberry(seed:UInt32(seed)); g.tvFranchiseCheck()
+        }
+        XCTAssertNotEqual(try XCTUnwrap(g.c.actor?.fr?.first).title,f.title)
+        g.c.home = Home(type:"condo",value:200000,mortgage:50000,pay:6000)
+        g.c.cred = Cred(ok:2,miss:0)
+        let before = g.creditScore, worth = g.netWorth
+        XCTAssertEqual(g.propAsk("payoff","home").ask?.title,"Pay Off Mortgage")
+        XCTAssertTrue(g.propAct("payoff|home").ok)
+        XCTAssertEqual(g.c.money,50000); XCTAssertEqual(g.c.home.mortgage,0); XCTAssertEqual(g.c.home.pay,0)
+        XCTAssertEqual(g.netWorth,worth); XCTAssertEqual(g.creditScore,before-6)
+        g.loanAfterYear([FinRow(name:"Mortgage",amount:5000),FinRow(name:"Car payment",amount:1000)])
+        XCTAssertEqual(g.c.cred?.ok,3)
+        let score = g.creditScore; g.creditInquiry(); XCTAssertEqual(g.creditScore,score-7)
+        g.c.money = -1; g.loanAfterYear([FinRow(name:"Student loan payment",amount:500)])
+        XCTAssertEqual(g.creditScore,score-47)
+    }
+
     func testEmergencyTriage() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil, country: "United States")

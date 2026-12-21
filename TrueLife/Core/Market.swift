@@ -109,6 +109,7 @@ extension Game {
                 let trade = 0
                 var loan = 0, pay = 0
                 if finance {
+                    creditInquiry()
                     let t = loanTerms(price); loan = t.loan; pay = jsRound(Double(loan) * 0.24)
                     let need = jsRound(Double(pay) * 2.5)
                     if t.income < need {
@@ -121,6 +122,7 @@ extension Game {
                 return deal("Nice ride!", "You bought a \(L.name) for \(Fmt.money(price))\(finance ? " with a car loan (\(Fmt.money(pay)) a year)" : "")\(trade > 0 ? " and traded in your old car for \(Fmt.money(trade))" : "").")
             }
             if kind == "home" {
+                if mortgage { creditInquiry() }
                 let t = loanTerms(price)
                 let reserve = mortgageReserve(t, L)
                 let backed = c.money - t.down >= reserve

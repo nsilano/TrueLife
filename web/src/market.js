@@ -72,13 +72,13 @@ function buyListing(sid,lid,mode){const X=STORES[sid],c=C();if(!X)return R("Unkn
  if(c.money<(mode==="mortgage"||mode==="loan"?Math.round(L.price*.2):L.price))return R(mode==="mortgage"?`You need ${money(Math.round(L.price*.2))} for the down payment.`:`You can't afford ${L.name} (${money(L.price)}).`,false);
  return act(0,()=>{const price=L.price,it=C();_art=listArt(X,L)||STORE_ART[sid]||null;
   if(X.kind==="car"){const trade=0,fin=mode==="loan";let loan=0,pay=0;
-   if(fin){const t=loanTerms(price);loan=t.loan;pay=Math.round(loan*.24);if(t.income<pay*2.5)return denied("Loan denied",pick([`The finance manager slid your application back across the desk. They'd want ${money(Math.round(pay*2.5))} a year in income for this one.`,`Declined. The lender wants to see about ${money(Math.round(pay*2.5))} a year in income before financing ${money(loan)}.`]))}
+   if(fin){creditInquiry();const t=loanTerms(price);loan=t.loan;pay=Math.round(loan*.24);if(t.income<pay*2.5)return denied("Loan denied",pick([`The finance manager slid your application back across the desk. They'd want ${money(Math.round(pay*2.5))} a year in income for this one.`,`Declined. The lender wants to see about ${money(Math.round(pay*2.5))} a year in income before financing ${money(loan)}.`]))}
    it.money-=(fin?price-loan:price)-trade;
    if(it.car)it.cars.push(it.car);
    it.car={id:"x",name:L.name,mood:L.mood,value:price,cond:L.cond,tier:L.tier,body:L.body,yrs0:L.age,bought:it.age,loan,pay,miles:L.miles??initialCarMiles(L.age||0,L.tier,L.mood,L.body)};glow(4);soldOut(sid,lid);
    return deal("Nice ride!",`You bought a ${L.name} for ${money(price)}${fin?` with a car loan (${money(pay)} a year)`:""}${trade?` and traded in your old car for ${money(trade)}`:""}.`)}
   if(X.kind==="home"){const t=loanTerms(price);
-   const reserve=mortgageReserve(t,L),backed=it.money-t.down>=reserve;
+   if(mode==="mortgage")creditInquiry();const reserve=mortgageReserve(t,L),backed=it.money-t.down>=reserve;
    if(mode==="mortgage"&&t.income<t.need&&!backed)return denied("Mortgage denied",`The bank needs ${money(t.need)} in yearly income or ${money(reserve)} in cash reserves after the down payment. You have ${money(t.income)} in qualifying income and ${money(Math.max(0,it.money-t.down))} left after the down payment.`);
    it.money-=mode==="mortgage"?t.down:price;const rec={type:L.type,name:L.name,addr:L.addr,beds:L.beds,baths:L.baths,age:L.age,cond:L.cond,value:price,mortgage:mode==="mortgage"?t.loan:0,pay:mode==="mortgage"?t.pay:0,bought:it.age,paid:price,rented:false};
    soldOut(sid,lid);glow(6);

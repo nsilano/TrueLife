@@ -182,6 +182,7 @@ const tenantLock=(ref,p)=>ref!=="home"&&!!p&&hasTenant(ref,p);
 function propAsk(kind,ref){const c=C(),p=propOf(ref);if(!p)return R("You don't own that.",false);const w=propWord(p);
  if(["party","renov","sell","live"].includes(kind)&&tenantLock(ref,p))return R(LOCKMSG,false);
  const ask=o=>R("",true,null,{ask:{cat:"Property",icon:o.icon,title:o.title,desc:o.desc,rows:o.rows||[],buttons:[[o.btn,kind+"|"+ref]],a:"propact"}});
+ if(kind==="payoff"){if(!(p.mortgage>0))return R("This property is mortgage-free.",false);return ask({icon:"coin",title:"Pay Off Mortgage",desc:"Pay the remaining balance in full and stop future mortgage payments. Closing a loan may temporarily lower your credit score.",rows:[["Balance",money(p.mortgage)],["Yearly payment",money(p.pay)],["Your cash",money(c.money)]],btn:"Pay off · "+money(p.mortgage)})}
  if(kind==="party"){if(p.partyYr===c.age)return R("You already threw a party here this year.",false);const cost=partyCost(p);if(c.money<cost)return R(`A party would cost ${money(cost)}.`,false);
   return ask({icon:"party",title:"House Party",desc:`Throw a house party at your ${w}!`,rows:[["Cost",money(cost)],["Expected Guests",GUEST_SIZE[0]+"–"+GUEST_SIZE[1]]],btn:"Throw the party"})}
  if(kind==="renov"){if(p.cond==null)return R("Nothing to renovate.",false);if(p.cond>=90)return R("It's in great shape already.",false);const cost=renovCost(p);if(c.money<cost)return R(`Renovations would cost ${money(cost)}.`,false);
@@ -199,6 +200,8 @@ function propAct(token){const [k,ref]=String(token).split("|");
  if(k==="pmauto")return pmToggleAuto();if(k==="pmcrset"){pmTerms().minCr=+ref;return R(`Minimum credit score: ${pmCr(+ref)}.`)}if(k==="pmmkset"){pmTerms().markup=+ref;return R(`Rent markup: ${pmMk(+ref)}.`)}if(k==="pmhire")return pmHire(ref);if(k==="pmfire")return pmFire();
  if(/^insp\d+$/.test(k))return inspectProp(ref,+k.slice(4));
  if(["party","renov","sell","live"].includes(k)&&tenantLock(ref,propOf(ref)))return R(LOCKMSG,false);
+ if(k==="payoff"){const p=propOf(ref),c=C();if(!p||!(p.mortgage>0))return R("This property is mortgage-free.",false);if(c.money<p.mortgage)return R("You need "+money(p.mortgage)+" in cash.",false);
+  return act(0,()=>{const before=creditScore(),amt=p.mortgage;creditRecord();c.money-=amt;p.mortgage=0;p.pay=0;return R("You paid off the mortgage for "+money(amt)+"."+creditDelta(before),true,null,{title:"Mortgage free!",tone:"yes"})})}
  if(k==="party")return throwParty(ref);if(k==="renov")return renovate(ref);if(k==="sell")return ref==="home"?sellHome():sellProp(ref);if(k==="rent")return toggleRent(ref);if(k==="maint")return maintain(ref);if(k==="live")return liveHere(ref);return R("Unknown.",false)}
 function liveHere(ref){const c=C(),i=+ref,p=c.props[i];if(ref==="home"||!p)return R("You can't move in there.",false);if(c.age<18)return R("You live with your family.",false);
  return act(0,()=>{const old=c.home,own=homeInfo().kind==="own",evicted=p.tn;
@@ -844,14 +847,14 @@ function castingBoard(kind){
   const rate0=extra?Math.round((100+n*71%151)*(C().actor?.guild?1.5:1)):yrCount("rate"+key)||(yrCount("offer"+key)?base*actorPayFactor():Math.round(base*actorRatePercent()/100)),rate=voice&&!extra&&!yrCount("rate"+key)?Math.round(rate0*.5):rate0;
   return {key,title,genre,job:extra?CASTING.extras[n%5]:part,icon:tv?"📺":icon,role,tier,score,episodes,rate,script:30+n*23%70,season:score?2+n%8:1,part:["Alex Reed","River Vale","Sam Ortiz","Casey Tan","Jules Daye"][n%5],
    rating:tv?"TV-14":genre==="Horror"?"R":n%3?"PG-13":"PG",director:CASTING.directors[(n+age)%7],studio:CASTING.studios[n%5],voice,fmt,budget:(voice?.4:1)*(extra?(4+n*13%77)*1000000:score>=75?(40+n*13%111)*1000000:score>=45?(8+n*13%23)*1000000:(1+n%40)*100000)}
- }))}
+ })).filter(r=>!tv||r.fr||!C().actor?.credits.some(x=>x.season&&x.title===r.title))}
 function productionTier(r){return r.score>=75?2:r.score>=45?1:0}
 function productionLabel(r){return ["Independent","Studio","Major studio"][productionTier(r)]}
 function castingOdds(a,r){
  const bonus=CASTING.agent[a.agent]?.[3]||0,spoken=speakingCredits(a),f=fame(),social=fameSocialPart(),level=productionTier(r);
  const need=Math.max(8,[0,12,35,65][r.tier]-Math.min(15,Math.floor(social/5)),level===2?[0,45,60,75][r.tier]:level===1?[0,25,40,65][r.tier]:0);
  const required=[[0,0,0,2],[0,1,2,3],[0,3,4,5]][level][r.tier];
- const reason=r.tier&&blackballed()?"Your reputation is in ruins. No studio will hire you until you repair it.":!a.credits.length?"Build a portfolio as an extra first.":spoken<required?"This "+productionLabel(r).toLowerCase()+" production requires "+required+" speaking credits.":r.tier===2&&spoken===0&&a.credits.length<2?"Complete at least two background jobs first.":a.skill<need?"Reach "+need+" acting skill with Acting Classes.":"";
+ const reason=r.tier&&blackballed()?"Your reputation is in ruins. No studio will hire you until you repair it.":!a.credits.length?"Build a portfolio as an extra first.":spoken<required?"This "+productionLabel(r).toLowerCase()+" production requires "+required+" speaking credits. You have "+spoken+". Extra and reality roles do not count.":r.tier===2&&spoken===0&&a.credits.length<2?"Complete at least two background jobs first.":a.skill<need?"Reach "+need+" acting skill with Acting Classes.":"";
  const tc=typecast(a),fit=clamp((tc?(r.genre===tc?12:-10):0)+Math.floor(a.skill*65/100)+Math.min(20,2*a.credits.length+3*spoken)+Math.floor(f/5)+Math.floor(social/8)+Math.floor((a.professional||0)/8)+Math.min(7,C().ed.clubYears?.drama||0)-8*(r.tier-1));
  const callback=bonus?Math.min(98,38+2*bonus+Math.floor(fit*45/100)+Math.floor(f/5)):Math.min(90,1+Math.floor(fit/12)+Math.floor(f*55/100)+Math.min(18,3*spoken));
  return {fit,reason,callback,book:reason?0:Math.min(97,Math.max(2,fit+Math.floor(f/10)-Math.floor(r.score/5)-8))}
@@ -1269,11 +1272,36 @@ function resolveScandal(p,i){
 // ---- Franchises: sequels, spin-offs, reboots ----
 function franchiseCheck(credit,s,tv){
  const c=C(),a=c.actor;a.fr=a.fr||[];const hit=tv?(credit.retention>=85&&credit.impact>=80):(credit.box>=credit.budget*3&&credit.pop>=80&&credit.critical>=60);
+ if(tv){credit.hit=hit;credit.lin=s.lin||{root:s.title,n:1,ln:uid()};s.lin=credit.lin;return}
  if(!hit)return;credit.hit=true;const root=s.lin?.root||s.title,n=(s.lin?.n||1)+1,ln=s.lin?.ln||uid();credit.lin={root,n:n-1,ln};
  const cast=(s.cast||[]).filter(m=>m.id&&person(m.id)?.alive).map(m=>({role:m.role,id:m.id,name:m.name})),base={tv,voice:!!s.voice,fmt:s.fmt,genre:s.genre,studio:s.studio,score:85,script:60+ri(0,30),exp:c.age+3,cast,ln,root,rate:Math.round(s.rate*1.35),budget:Math.round((s.budget||ri(40,120)*1e6)*1.5),eps:tv?pick([8,10,12]):1};
  if(a.fr.length<2&&(!tv?ch(.5):ch(.35))){if(n<=5)a.fr.push({...base,id:uid(),kind:"sequel",n,title:tv?root+" (New Chapter)":root+" "+n,part:s.part,role:s.role});}
  if(s.role==="Supporting"||s.role==="Recurring"){if(a.fr.length<2&&ch(.2))a.fr.push({...base,id:uid(),kind:"spinoff",n:1,title:root+": "+cap(cleanPart(s.part)),part:s.part,role:tv?"Regular":"Lead",rate:Math.round(s.rate*1.8)})}
  const f=a.fr.filter(x=>x.ln===ln&&x.exp===c.age+3);if(f.length)write("Studio buzz: "+f.map(x=>x.title).join(" and ")+" "+(f.length>1?"are":"is")+" in development, and they want you back.")}
+// TV follow-ups are an annual industry opportunity, not a reward rolled after every season.
+const tvRoot=x=>(x.lin?.root||x.root||x.title).toLowerCase().trim();
+function validTVOffers(a,age){
+ const seen=new Set(),played=new Set(a.credits.map(x=>x.title.toLowerCase()));
+ return (a.fr||[]).filter(f=>{if(!f.tv)return true;const k=tvRoot(f),last=Math.max(-100,...a.credits.filter(x=>x.season&&tvRoot(x)===k).map(x=>x.age));
+  if(age>f.exp||f.exp-3-last<5||played.has(f.title.toLowerCase())||seen.has(k)||(a.show&&tvRoot(a.show)===k))return false;seen.add(k);return true})
+}
+function tvFranchiseCheck(){
+ const c=C(),a=c.actor;if(!a)return;
+ a.tvFrAge??={};a.tvFrTitles??=[];
+ for(const f of a.fr||[])if(f.tv){const k=tvRoot(f);a.tvFrAge[k]=Math.max(a.tvFrAge[k]??-100,f.exp-3);if(!a.tvFrTitles.includes(f.title))a.tvFrTitles.push(f.title)}
+ a.fr=validTVOffers(a,c.age);
+ if(c.retired||c.prison||a.fr.some(f=>f.tv)||a.tvFrRoll===c.age)return;
+ a.tvFrRoll=c.age;
+ const groups=new Map();for(const x of a.credits)if(x.season){const k=tvRoot(x),g=groups.get(k);if(!g)groups.set(k,{last:x,hit:x.hit||x.retention>=85&&x.impact>=80});else{if(x.age>g.last.age)g.last=x;g.hit||=x.hit||x.retention>=85&&x.impact>=80}}
+ const eligible=[...groups.entries()].filter(([k,g])=>g.hit&&c.age-g.last.age>=5&&c.age-(a.tvFrAge[k]??-100)>=5&&(!a.show||tvRoot(a.show)!==k));
+ if(!eligible.length||!ch(.10))return;
+ const [k,g]=pick(eligible),x=g.last,root=x.lin?.root||x.title,kind=c.age-x.age>=12&&ch(.35)?"reboot":(x.role==="Recurring"||x.role==="Supporting")&&ch(.25)?"spinoff":"sequel";
+ const base=kind==="reboot"?root+" (Reboot)":kind==="spinoff"?root+": "+cap(cleanPart(x.part||"the next generation")):root+" (New Chapter)";
+ const used=new Set([...a.credits.map(x=>x.title),...a.tvFrTitles,...a.fr.map(f=>f.title)].map(t=>t.toLowerCase()));let title=base,n=2;while(used.has(title.toLowerCase()))title=base+" "+n++;
+ a.tvFrTitles.push(title);a.tvFrAge[k]=c.age;
+ a.fr.push({id:uid(),kind,n:(x.lin?.n||1)+1,tv:true,title,genre:x.genre||"Drama",studio:x.studio||pick(CASTING.studios),score:85,script:60+ri(0,30),exp:c.age+3,cast:[],ln:x.lin?.ln||uid(),root,rate:Math.round((x.rate||x.net||50000)*(kind==="spinoff"?1.8:1.35)),budget:ri(40,120)*1500000,eps:pick([8,10,12]),part:x.part||"a returning veteran",role:kind==="spinoff"?"Regular":x.role});
+ write("Studio buzz: "+title+" is in development, and they want you back.")
+}
 function rebootCheck(){
  const c=C(),a=c.actor;a.fr=a.fr||[];
  if((a.rbN||0)>=2||(a.rbAge!=null&&c.age-a.rbAge<15)||a.fr.length)return;
@@ -1283,7 +1311,7 @@ function rebootCheck(){
 }
 function franchiseRows(kind){
  const a=C().actor,c=C();if(!a?.fr?.length||blackballed()||kind==="extra")return[];
- return a.fr.filter(f=>f.tv===(kind==="tv")&&!!f.voice===(kind==="voice")&&c.age<=f.exp).map(f=>({key:kind+c.age+"-fr"+f.id,voice:!!f.voice,fmt:f.fmt,title:f.title,genre:f.genre,job:f.part,icon:kind==="tv"?"📺":"🎬",role:f.role,tier:f.role==="Lead"||f.role==="Regular"?3:2,score:f.score,episodes:f.eps,rate:f.rate,script:f.script,season:1,part:cap(cleanPart(f.part)),
+ return validTVOffers(a,c.age).filter(f=>f.tv===(kind==="tv")&&!!f.voice===(kind==="voice")&&c.age<=f.exp).map(f=>({key:kind+c.age+"-fr"+f.id,voice:!!f.voice,fmt:f.fmt,title:f.title,genre:f.genre,job:f.part,icon:kind==="tv"?"📺":"🎬",role:f.role,tier:f.role==="Lead"||f.role==="Regular"?3:2,score:f.score,episodes:f.eps,rate:f.rate,script:f.script,season:1,part:cap(cleanPart(f.part)),
   rating:f.tv?"TV-14":"PG-13",director:pick(CASTING.directors),studio:f.studio,budget:f.budget,fr:f.id}))}
 function seedCast(s,fr){
  const old=(fr.cast||[]).filter(m=>person(m.id)?.alive).map(m=>({role:m.role,id:m.id,name:m.name}));
@@ -1336,7 +1364,7 @@ function actorYear(){
   if(a.guild){const due=px(400);if(c.money>=due){c.money-=due}else{a.guild=0;write("You couldn't pay your guild dues, so your membership lapsed.")}
    if(c.age>=60&&speakingCredits(a)>=10){const pn=px(15000);c.money+=pn;write("Your guild pension paid "+money(pn)+".")}}
   if(actRep(a)<60)a.rep=clamp(actRep(a)+2);
-  if(!c.retired)scandalCheck();rebootCheck();
+  if(!c.retired)scandalCheck();tvFranchiseCheck();rebootCheck();
   if(a.fr)a.fr=a.fr.filter(f=>c.age<=f.exp);
   legacyCheck()}
  fanCheck()}

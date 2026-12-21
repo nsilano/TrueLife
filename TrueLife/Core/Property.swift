@@ -37,6 +37,9 @@ extension Game {
             var r = R(""); r.ask = i; return r
         }
         switch kind {
+        case "payoff":
+            guard p.mortgage > 0 else { return NO("This property is mortgage-free.") }
+            return ask("coin", "Pay Off Mortgage", "Pay the remaining balance in full and stop future mortgage payments. Closing a loan may temporarily lower your credit score.", [("Balance",Fmt.money(p.mortgage)),("Yearly payment",Fmt.money(p.pay)),("Your cash",Fmt.money(c.money))], "Pay off · " + Fmt.money(p.mortgage))
         case "party":
             if p.partyYr == c.age { return NO("You already threw a party here this year.") }
             let cost = partyCost(p); if c.money < cost { return NO("A party would cost \(Fmt.money(cost)).") }
@@ -82,6 +85,14 @@ extension Game {
         if k.hasPrefix("insp"), let d = Int(k.dropFirst(4)) { return inspectProp(ref, days: d) }
         if ["party", "renov", "sell", "live"].contains(k), let p = propOf(ref), tenantLock(ref, p) { return NO(Game.lockMsg) }
         switch k {
+        case "payoff":
+            guard let p = propOf(ref), p.mortgage > 0 else { return NO("This property is mortgage-free.") }
+            guard c.money >= p.mortgage else { return NO("You need " + Fmt.money(p.mortgage) + " in cash.") }
+            return act(0) {
+                let before = creditScore; c.cred = creditRecord(); c.money -= p.mortgage
+                setProp(ref) { $0.mortgage = 0; $0.pay = 0 }
+                return R("You paid off the mortgage for " + Fmt.money(p.mortgage) + "." + creditDelta(before), title:"Mortgage free!", tone:"yes")
+            }
         case "party": return throwParty(ref)
         case "renov": return renovate(ref == "home" ? -1 : (Int(ref) ?? 0))
         case "sell": return ref == "home" ? sellHome() : sellProp(Int(ref) ?? 0)

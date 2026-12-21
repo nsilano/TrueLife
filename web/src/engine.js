@@ -512,9 +512,9 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];employeeActions=[];staffRene
  const soc=payrollOn(c.job?c.job.salary:0);if(soc)exp.push(["Social contributions",soc]);
  if(a>=18&&CI().ins>0&&(c.job||c.retired)&&!c.prison&&homeInfo().kind!=="parents")exp.push(["Health insurance",CI().ins]);
  if(home.kind==="rent")exp.push(["Rent",home.rent*(ppl("spouse").length||ppl("partner").some(p=>p.liveIn)?.5:1)]);
- if(home.kind==="own"){if(c.home.mortgage>0){const pay=Math.min(c.home.pay,Math.round(c.home.mortgage*1.06));exp.push(["Mortgage",pay]);c.home.mortgage=Math.max(0,Math.round(c.home.mortgage*1.06-pay))}exp.push(["Home upkeep",upkeepOf(c.home)])}
+ if(home.kind==="own"){if(c.home.mortgage>0){const pay=Math.min(c.home.pay,Math.round(c.home.mortgage*1.06));exp.push(["Mortgage",pay]);c.home.mortgage=Math.max(0,Math.round(c.home.mortgage*1.06-pay));if(!c.home.mortgage)c.home.pay=0}exp.push(["Home upkeep",upkeepOf(c.home)])}
  const propertyStart=exp.length;const hmkt=(rnd()-.5)*.05;// the housing market: booms and busts that hit every property alike
- for(const p of c.props){if(p.mortgage>0){const pay=Math.min(p.pay,Math.round(p.mortgage*1.06));exp.push(["Mortgage: "+p.name,pay]);p.mortgage=Math.max(0,Math.round(p.mortgage*1.06-pay))}
+ for(const p of c.props){if(p.mortgage>0){const pay=Math.min(p.pay,Math.round(p.mortgage*1.06));exp.push(["Mortgage: "+p.name,pay]);p.mortgage=Math.max(0,Math.round(p.mortgage*1.06-pay));if(!p.mortgage)p.pay=0}
   exp.push(["Upkeep: "+p.name,upkeepOf(p)]);exp.push(["Property tax: "+p.name,propertyTax(p)]);
   p.cond=Math.max(5,p.cond-ri(1,5));appreciate(p,hmkt)}
  rentalBills.push(...exp.slice(propertyStart));
@@ -545,7 +545,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];employeeActions=[];staffRene
  c.money=Math.round(c.money+gross-acting-spent); // Acting payouts were deposited when productions settled.
  // Only landlords get the yearly report: at least one property rented out (or rent collected this year).
  if((pRev>0||c.props.some(p=>p.tn))&&!c.prison)NOTICES.push(portfolioReport(pRev,rentalBills));
- loanAfterYear();
+ loanAfterYear(exp);
  if(tuition&&c.money<0){const b=Math.min(-c.money,tuition);c.loan+=b;c.money+=b;write(`You took out a ${money(b)} student loan to cover tuition.`)}
  // Investments
  let ret=0;if(c.invest>0){const r=.07+(rnd()+rnd()+rnd()-1.5)*.28;ret=Math.round(c.invest*r);c.invest=Math.max(0,c.invest+ret)}

@@ -12,7 +12,7 @@ public struct Loan: Codable, Equatable, Identifiable {
     public var taken: Int
 }
 /// Credit history: on-time years and missed years.
-public struct Cred: Codable, Equatable { public var ok = 0, miss = 0 }
+public struct Cred: Codable, Equatable { public var ok = 0, miss = 0; public var firstAge: Int?; public var misses, inquiries: [Int]?; public var rentReporting: Bool? }
 /// What the borrow popup is showing.
 public struct LoanDraft: Equatable { public var amt: Int; public var yrs: Int }
 public struct LoanQuote: Equatable { public var rate: Double, pay: Int, total: Int, interest: Int }
@@ -26,15 +26,40 @@ extension Game {
     public var incomeNow: Int { (c.job?.salary ?? 0) + (c.retired ? c.pension : 0) + actingIncome + c.props.reduce(0) { $0 + rentOf($1) } }
     var netBeforeLoans: Int { netWorth + loanBalances }
 
+    public var creditMix: Int {
+        let mortgages = c.home.mortgage > 0 || c.props.contains { $0.mortgage > 0 }
+        let cars = allCars.contains { ($0.loan ?? 0) > 0 }
+        return (mortgages ? 1 : 0) + (cars ? 1 : 0) + (c.loan > 0 ? 1 : 0) + (loanList.isEmpty ? 0 : 1)
+    }
+    public var recentCreditMisses: Int { c.cred?.misses?.filter { c.age - $0 < 7 }.count ?? c.cred?.miss ?? 0 }
+    public var recentCreditInquiries: Int { (c.cred?.inquiries ?? []).filter { c.age - $0 < 2 }.count }
     public var creditScore: Int {
-        let cr = c.cred ?? Cred(), inc = Double(max(incomeNow, 1))
-        var s = 540.0 + Double(min(60, max(0, c.age - 18) * 3)) + Double(min(60, cr.ok * 8))
-        let w = Double(max(1, netBeforeLoans))
-        s += max(0, min(150, (log10(w) - 3) * 38))
-        s -= min(90, Double(loanTotal) / inc * 35)
-        s -= Double(cr.miss * 40); s -= Double(c.record * 25)
-        if netWorth < 0 { s -= 60 }
-        return Int(max(300, min(850, s)).rounded())
+        let cr = c.cred ?? Cred(), first = cr.firstAge ?? (cr.ok > 0 ? max(18,c.age-cr.ok) : c.age)
+        let positive = 620 + min(165,cr.ok * 15) + min(45,max(0,c.age-first)*3) + creditMix*6
+        return max(300,min(850,positive - min(60,recentCreditInquiries*7) - recentCreditMisses*40))
+    }
+    func creditRecord() -> Cred {
+        var cr = c.cred ?? Cred()
+        if cr.firstAge == nil { cr.firstAge = max(18,c.age-cr.ok) }
+        if cr.misses == nil { cr.misses = Array(repeating:c.age,count:max(0,cr.miss)) }
+        if cr.inquiries == nil { cr.inquiries = [] }
+        return cr
+    }
+    func creditInquiry() {
+        var cr = creditRecord()
+        cr.inquiries = (cr.inquiries ?? []).filter { c.age - $0 < 2 } + [c.age]
+        c.cred = cr
+    }
+    func creditDelta(_ before: Int) -> String {
+        let now = creditScore, d = now-before
+        return " Credit score: \(now)" + (d == 0 ? " (unchanged)." : " (\(d>0 ? "+" : "")\(d)).")
+    }
+    public func rentReporting() -> Result {
+        if c.age < 18 || c.prison != nil { return NO("Rent reporting is unavailable.") }
+        return act(0) {
+            var cr = creditRecord(); cr.rentReporting = !(cr.rentReporting ?? false); c.cred = cr
+            return R(cr.rentReporting == true ? "Rent reporting enabled. Your future rent payments can build credit; missed payments can hurt it." : "Rent reporting disabled. Your past payment history remains.")
+        }
     }
     public static func creditWord(_ s: Int) -> String { s >= 800 ? "Exceptional" : s >= 740 ? "Very good" : s >= 670 ? "Good" : s >= 580 ? "Fair" : "Poor" }
     public var loanLimit: Int {
@@ -66,7 +91,7 @@ extension Game {
         if c.prison != nil { return NO("Not from in here.") }
         if c.fugitive { return NO("No bank will lend to someone on the run.") }
         let sc = creditScore
-        if sc < 560 { return NO("The bank turned you down. Your credit score is \(sc) (\(Game.creditWord(sc))). Pay down debts and keep your record clean.") }
+        if sc < 560 { return NO("The bank turned you down. Your credit score is \(sc) (\(Game.creditWord(sc))). Build a history of on-time payments.") }
         if loanAvail < 500 { return NO("The bank says you've borrowed all you can for now. Your limit is \(Fmt.money(loanLimit)).") }
         let am = loanAmounts
         var r = R(""); r.loan = LoanDraft(amt: am[min(am.count - 1, 2)], yrs: 3); return r
@@ -77,7 +102,7 @@ extension Game {
         if amt < 500 || amt > loanAvail { return NO("The most you can borrow right now is \(Fmt.money(loanAvail)).") }
         let q = loanQuote(amt, yrs)
         return act(0) {
-            c.money += amt
+            creditInquiry(); c.money += amt
             s.nextLoan = (s.nextLoan ?? 0) + 1
             var L = c.loans ?? []
             L.append(Loan(id: "L\(s.nextLoan!)", name: (amt >= 100000 ? "Large" : amt >= 10000 ? "Personal" : "Small") + " loan", orig: amt, bal: amt, rate: q.rate, pay: q.pay, left: yrs, taken: c.age))
@@ -101,12 +126,12 @@ extension Game {
         let l = loanList[i], amt = t[0] == "all" ? l.bal : jsRound(Double(l.bal) / 2)
         if c.money < amt { return NO("You need \(Fmt.money(amt)) in cash.") }
         return act(0) {
-            c.money -= amt
+            let before = creditScore; c.cred = creditRecord(); c.money -= amt
             var L = c.loans ?? []; L[i].bal -= amt
             if L[i].bal <= 0 {
                 L.remove(at: i); c.loans = L
-                var cr = c.cred ?? Cred(); cr.ok += 1; c.cred = cr; add("mood", 5)
-                return R("You paid off your loan. Your credit score will thank you.", title: "Debt free!", tone: "yes")
+                add("mood", 5)
+                return R("You paid off your loan." + creditDelta(before), title: "Debt free!", tone: "yes")
             }
             L[i].pay = loanPay(L[i].bal, L[i].rate, max(1, L[i].left)); c.loans = L
             return R("You paid \(Fmt.money(amt)) toward your loan. \(Fmt.money(L[i].bal)) to go.")
@@ -115,21 +140,30 @@ extension Game {
     /// Once a year from the finance step: interest, scheduled payments, credit history.
     func loanYear(_ exp: inout [FinRow]) {
         guard var rows = c.loans, !rows.isEmpty else { return }
-        var cr = c.cred ?? Cred()
         for i in stride(from: rows.count - 1, through: 0, by: -1) {
             var l = rows[i]
             l.bal = jsRound(Double(l.bal) * (1 + l.rate))
             let pay = min(l.pay, l.bal)
             exp.append(FinRow(name: "Loan payment: " + l.name, amount: pay)); l.bal -= pay; l.left -= 1
-            if l.bal <= 0 { rows.remove(at: i); cr.ok += 1; write("You made the final payment on your \(l.name.lowercased()).") }
+            if l.bal <= 0 { rows.remove(at: i); write("You made the final payment on your \(l.name.lowercased()).") }
             else { if l.left <= 0 { l.left = 2; l.pay = loanPay(l.bal, l.rate, 2) }; rows[i] = l }
         }
-        c.loans = rows; c.cred = cr
+        c.loans = rows
     }
-    func loanAfterYear() {
-        if loanList.isEmpty { return }
-        var cr = c.cred ?? Cred()
-        if c.money < 0 { cr.miss += 1; write("You fell behind on your loan payments. Your credit score took a hit.") } else { cr.ok = min(20, cr.ok + 1) }
-        c.cred = cr
+    func loanAfterYear(_ exp: [FinRow]) {
+        let reported = exp.contains { r in
+            r.amount > 0 && (r.name.hasPrefix("Mortgage") || r.name == "Car payment" || r.name == "Student loan payment" || r.name.hasPrefix("Loan payment:") || (r.name == "Rent" && c.cred?.rentReporting == true))
+        }
+        guard reported, c.age >= 18 else { return }
+        let before = creditScore; var cr = creditRecord()
+        cr.misses = (cr.misses ?? []).filter { c.age-$0 < 7 }
+        cr.inquiries = (cr.inquiries ?? []).filter { c.age-$0 < 2 }
+        if c.money < 0 {
+            cr.misses?.append(c.age); cr.miss = cr.misses?.count ?? 0; c.cred = cr
+            write("You fell behind on reported payments." + creditDelta(before))
+        } else {
+            cr.ok = min(20,cr.ok+1); c.cred = cr
+            write("Your on-time payments built your credit history." + creditDelta(before))
+        }
     }
 }

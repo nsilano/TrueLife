@@ -21,6 +21,13 @@ struct LoansScreen: View {
                     }
                 }.frame(height: 8)
             }.padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Theme.panel, in: RoundedRectangle(cornerRadius: 14))
+            SectionTitle("Credit history")
+            Row(icon:"doc",title:"On-time years",tag:String(c.cred?.ok ?? 0))
+            Row(icon:"doc",title:"Recent missed years",tag:String(g.recentCreditMisses))
+            Row(icon:"doc",title:"Recent inquiries",tag:String(g.recentCreditInquiries))
+            Row(icon:"doc",title:"Active loan types",tag:String(g.creditMix))
+            Note("On-time mortgage, car, student and personal loan payments build credit. Missed payments and new applications can lower it.")
+            Row(icon:"doc",title:"Rent Reporting",sub:c.cred?.rentReporting == true ? "Enabled · tap to disable" : "Disabled · tap to report future rent payments",off:c.age < 18) { store.run { g.rentReporting() } }
             SectionTitle("Borrowing power")
             Row(icon: "coin", title: "Limit", tag: Fmt.money(g.loanLimit))
             Row(icon: "coin", title: "Borrowed", tag: Fmt.money(g.loanTotal))

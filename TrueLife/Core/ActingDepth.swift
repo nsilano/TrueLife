@@ -277,6 +277,7 @@ extension Game {
         guard var a = c.actor else { return }
         var fr: [ActorCareer.Franchise] = a.fr ?? []
         let hit: Bool = tv ? ((credit.retention ?? 0) >= 85 && (credit.impact ?? 0) >= 80) : ((credit.box ?? 0) >= (credit.budget ?? 0) * 3 && (credit.pop ?? 0) >= 80 && (credit.critical ?? 0) >= 60)
+        if tv { credit.hit = hit; credit.lin = lin ?? .init(root: title, n: 1, ln: uid6()); return }
         if !hit { return }
         credit.hit = true
         let root: String = lin?.root ?? title, n: Int = (lin?.n ?? 1) + 1, ln: String = lin?.ln ?? uid6()
@@ -292,6 +293,55 @@ extension Game {
         let fresh = fr.filter { $0.ln == ln && $0.exp == c.age + 3 }
         a.fr = fr; c.actor = a
         if !fresh.isEmpty { write("Studio buzz: " + fresh.map { $0.title }.joined(separator: " and ") + (fresh.count > 1 ? " are" : " is") + " in development, and they want you back.") }
+    }
+    func tvRoot(_ title: String, _ lin: ActorCareer.Lin?) -> String { (lin?.root ?? title).lowercased().trimmingCharacters(in: .whitespacesAndNewlines) }
+    func validTVOffers(_ a: ActorCareer) -> [ActorCareer.Franchise] {
+        var seen = Set<String>()
+        let played = Set(a.credits.map { $0.title.lowercased() })
+        return (a.fr ?? []).filter { f in
+            if !f.tv { return true }
+            let k = tvRoot(f.root, nil)
+            let last = a.credits.filter { $0.season != nil && tvRoot($0.title, $0.lin) == k }.map { $0.age }.max() ?? -100
+            if c.age > f.exp || f.exp - 3 - last < 5 || played.contains(f.title.lowercased()) || seen.contains(k) { return false }
+            if let show = a.show, tvRoot(show.title, show.lin) == k { return false }
+            seen.insert(k); return true
+        }
+    }
+    func tvFranchiseCheck() {
+        guard var a = c.actor else { return }
+        var ages = a.tvFrAge ?? [:], titles = a.tvFrTitles ?? []
+        for f in a.fr ?? [] where f.tv {
+            let k = tvRoot(f.root, nil); ages[k] = max(ages[k] ?? -100, f.exp - 3)
+            if !titles.contains(f.title) { titles.append(f.title) }
+        }
+        a.tvFrAge = ages; a.tvFrTitles = titles; a.fr = validTVOffers(a); c.actor = a
+        if c.retired || c.prison != nil || (a.fr ?? []).contains(where: { $0.tv }) || a.tvFrRoll == c.age { return }
+        a.tvFrRoll = c.age; c.actor = a
+        var latest: [String:ActorCareer.Credit] = [:], hits = Set<String>(), order: [String] = []
+        for x in a.credits where x.season != nil {
+            let k = tvRoot(x.title, x.lin)
+            if latest[k] == nil { order.append(k) }
+            if latest[k] == nil || x.age > latest[k]!.age { latest[k] = x }
+            if x.hit == true || ((x.retention ?? 0) >= 85 && (x.impact ?? 0) >= 80) { hits.insert(k) }
+        }
+        let eligible = order.filter { k in
+            guard let x = latest[k], hits.contains(k), c.age - x.age >= 5, c.age - (ages[k] ?? -100) >= 5 else { return false }
+            if let show = a.show, tvRoot(show.title, show.lin) == k { return false }
+            return true
+        }
+        guard !eligible.isEmpty, ch(0.10) else { return }
+        let k = pickS(eligible), x = latest[k]!, root = x.lin?.root ?? x.title
+        let kind = c.age - x.age >= 12 && ch(0.35) ? "reboot" : ((x.role == "Recurring" || x.role == "Supporting") && ch(0.25) ? "spinoff" : "sequel")
+        let base = kind == "reboot" ? root + " (Reboot)" : kind == "spinoff" ? root + ": " + capFirst(cleanPart(x.part ?? "the next generation")) : root + " (New Chapter)"
+        let used = Set((a.credits.map { $0.title } + titles + (a.fr ?? []).map { $0.title }).map { $0.lowercased() })
+        var title = base, n = 2
+        while used.contains(title.lowercased()) { title = base + " " + String(n); n += 1 }
+        titles.append(title); ages[k] = c.age; a.tvFrTitles = titles; a.tvFrAge = ages
+        let rate = jsRound(Double(x.rate ?? (x.net > 0 ? x.net : 50000)) * (kind == "spinoff" ? 1.8 : 1.35))
+        var fr = a.fr ?? []
+        fr.append(.init(id: uid6(), kind: kind, title: title, genre: x.genre ?? "Drama", studio: x.studio ?? "Kite & Key", part: x.part ?? "a returning veteran", role: kind == "spinoff" ? "Regular" : x.role, root: root, ln: x.lin?.ln ?? uid6(), tv: true, n: (x.lin?.n ?? 1) + 1, score: 85, script: 60 + ri(0,30), exp: c.age + 3, rate: rate, budget: ri(40,120) * 1_500_000, eps: [8,10,12][ri(0,2)], cast: []))
+        a.fr = fr; c.actor = a
+        write("Studio buzz: " + title + " is in development, and they want you back.")
     }
     func rebootCheck() {
         guard var a = c.actor else { return }
@@ -311,9 +361,9 @@ extension Game {
         }
     }
     func franchiseRows(_ kind: String) -> [CastingCall] {
-        guard let a = c.actor, let fr = a.fr, !blackballed, kind != "extra" else { return [] }
+        guard let a = c.actor, a.fr != nil, !blackballed, kind != "extra" else { return [] }
         let tv = kind == "tv"
-        return fr.filter { $0.tv == tv && ($0.voice == true) == (kind == "voice") && c.age <= $0.exp }.map { f -> CastingCall in
+        return validTVOffers(a).filter { $0.tv == tv && ($0.voice == true) == (kind == "voice") && c.age <= $0.exp }.map { f -> CastingCall in
             let tier: Int = (f.role == "Lead" || f.role == "Regular") ? 3 : 2
             return CastingCall(key: "\(kind)\(c.age)-fr\(f.id)", title: f.title, genre: f.genre, job: f.part, role: f.role, rating: tv ? "TV-14" : "PG-13",
                 director: pickS(T("CASTING")["directors"].array.map { $0.string }), studio: f.studio, part: capFirst(cleanPart(f.part)), season: 1, script: f.script,
@@ -412,6 +462,7 @@ extension Game {
             if actRep(a) < 60 { a.rep = clamp(actRep(a) + 2) }
             c.actor = a
             if !c.retired { scandalCheck() }
+            tvFranchiseCheck()
             rebootCheck()
             if var b = c.actor, let fr = b.fr { b.fr = fr.filter { c.age <= $0.exp }; c.actor = b }
             legacyCheck()

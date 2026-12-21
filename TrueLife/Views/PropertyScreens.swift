@@ -18,6 +18,7 @@ struct PropertyScreen: View {
                     NavigationLink(value: Route.person(t.p.id)) { Row(icon: "people", art: "tenant", title: "\(t.p.first) \(t.p.last)", title2: "(Tenant)", sub: "Satisfaction", bar: t.sat, nav: true) }.buttonStyle(.plain)
                 }
                 SectionTitle("Property Management")
+                if p.mortgage > 0 { Row(icon:"coin",title:"Pay Off Mortgage",sub:Fmt.money(p.mortgage) + " remaining") { store.run { g.propAsk("payoff",ref) } } }
                 if have > 0 {
                     NavigationLink(value: Route.amenities(ref)) { Row(icon: "star", title: "Amenities", sub: "Enjoy your home's luxury add-ons", nav: true) }.buttonStyle(.plain)
                 } else { Row(icon: "star", title: "Amenities", sub: "Enjoy your home's luxury add-ons", off: true) }
