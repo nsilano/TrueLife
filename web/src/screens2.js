@@ -74,7 +74,7 @@ function vehiclesBlock(){const c=C();let h=sec("Vehicles");const cars=allCars();
  const boats=c.garage.map((g,i)=>[g,i]).filter(([g])=>isBoat(g)),air=c.garage.map((g,i)=>[g,i]).filter(([g])=>isAir(g));
  if(boats.length>=2){const t=boats.map(x=>x[0]);h+=li({a:"go",x:"dock",nav:true,icon:"vehicle",art:rideArt("boat",t.sort((x,y)=>y.value-x.value)[0].name,t[0].cls),title:"Dock",sub:`${boats.length} boats · ${moneyShort(sumV(boats.map(x=>x[0])))}`})}else boats.forEach(([g,i])=>h+=row(g,i));
  if(air.length>=2){const t=air.map(x=>x[0]).sort((x,y)=>y.value-x.value)[0];h+=li({a:"go",x:"hangar",nav:true,icon:"plane",art:rideArt(t.kind,t.name,t.cls),title:"Hangar",sub:`${air.length} aircraft · ${moneyShort(sumV(air.map(x=>x[0])))}`})}else air.forEach(([g,i])=>h+=row(g,i));
- return h}
+ return h+li({a:"go",x:"licenses",nav:true,icon:"id",title:"Licenses",sub:"Manage your licenses"})}
 function fleetCarsScreen(){const c=C(),cars=allCars();
  if(!cars.length)return{title:"Garage",html:card(null,`<div class="muted">You don't own a car.</div>`)};
  const owed=cars.reduce((t,k)=>t+(k.loan||0),0);
@@ -97,9 +97,9 @@ function assetsScreen(){const c=C(),hi=homeInfo();
  +(c.age>=18?li({a:"go",x:"investments",nav:true,icon:"chart",title:"Investments",sub:c.invest?`${moneyShort(c.invest)} invested`:"Grow your money"}):"")
  +sec("Real Estate")+(c.prison?li({a:"noop",icon:"home",title:"Properties",sub:"Inmate · you live in prison"+(c.props.length||hi.kind==="own"?` · ${c.props.length+(hi.kind==="own"?1:0)} owned`:""),off:true,end:"🔒"}):li({a:"go",x:"properties",nav:true,icon:"home",title:"Properties",sub:homeName()+(hi.kind==="own"?` · ${moneyShort(c.home.value)}`:hi.kind==="rent"?` · ${moneyShort(hi.rent)}/yr`:"")+(c.props.length?` · +${c.props.length} owned`:"")}))
  +vehiclesBlock()
- +(c.age>=18&&!c.prison?li({a:"go",x:"employees",nav:true,icon:"people",art:"job_admin_assistant",title:"Employees",sub:staffCount()?staffCount()+" employed":"Hire and manage staff"}):"")
+ +(c.age>=18&&!c.prison?sec("Employees")+li({a:"go",x:"employees",nav:true,icon:"people",art:"job_admin_assistant",title:"Employees",sub:staffCount()?staffCount()+" employed":"Hire and manage staff"}):"")
  +sec("Collectibles")+li({a:"go",x:"belongings",nav:true,icon:"bag",title:"Belongings",sub:c.items.length?`${c.items.length} item${c.items.length>1?"s":""}`:"View your possessions"})
- +sec("Misc.")+li({a:"go",x:"licenses",nav:true,icon:"id",title:"Licenses",sub:"Manage your licenses"})
+ +sec("Misc.")
  +(c.age<13?li({a:"noop",key:"s:social",icon:"chat",title:"Social Media",sub:"Unlocks at age 13",off:true,end:"🔒"}):li({a:"go",x:"social",key:"s:social",nav:true,icon:"chat",title:"Social Media",sub:socTotal()?`${fmtK(socTotal())} followers`:"Your accounts and followers"}))
  +`<div style="padding:16px"><button class="shopbtn" data-a="go" data-x="shopping">${svg("bag")}<span>Go Shopping…</span></button></div>`;
  return{title:"Assets",html:h}}

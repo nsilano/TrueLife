@@ -11,6 +11,7 @@ struct AssetsScreen: View {
             if c.prison != nil { lockedRow("home", "Home", sub: "Inmate · you live in prison") }
             else { link(.home, "home", g.homeName, g.homeKind == "own" ? "Worth \(Fmt.money(c.home.value))" : "Where you live", show: true) }
             if !c.props.isEmpty { link(.properties, "home", "Properties", "\(c.props.count) rental propert\(c.props.count == 1 ? "y" : "ies")") }
+            SectionTitle("Vehicles")
             let cars = g.allCars
             if cars.count >= 2 || (c.car == nil && !cars.isEmpty), let best = cars.max(by: { $0.value < $1.value }) {
                 let ns = cars.filter { $0.isStolen }.count
@@ -25,7 +26,12 @@ struct AssetsScreen: View {
             if !air.isEmpty, let a = air.max(by: { $0.value < $1.value }) {
                 link(.hangar, "plane", air.count >= 2 ? "Hangar" : a.name, "\(air.count) aircraft · \(Fmt.moneyShort(air.reduce(0) { $0 + $1.value }))", art: Art.ride(a.kind, a.name, a.cls))
             }
-            if c.age >= 18 && c.prison == nil { link(.employees, "people", "Employees", g.staffCount > 0 ? "\(g.staffCount) employed" : "Hire and manage staff", art: "job_admin_assistant") }
+            link(.licenses, "id", "Licenses", "Manage your licenses")
+            if c.age >= 18 && c.prison == nil {
+                SectionTitle("Employees")
+                link(.employees, "people", "Employees", g.staffCount > 0 ? "\(g.staffCount) employed" : "Hire and manage staff", art: "job_admin_assistant")
+            }
+            SectionTitle("Misc.")
             if !c.items.isEmpty { link(.items, "gift", "Belongings", "\(c.items.count) item(s)") }
             if c.age >= 18 { lockedRow("chart", "Investments") }
             if c.age < 13 { Row(icon: "chat", key: "s:social", title: "Social Media", sub: "Unlocks at age 13", off: true) }

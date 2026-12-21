@@ -314,7 +314,6 @@ function assetsScreen(){const c=C(),hi=homeInfo();let h=sec("Finances")
  +sec("Real Estate")+li({a:"go",x:"properties",nav:true,icon:"home",title:"Properties",sub:hi.name+(hi.kind==="own"?` · ${moneyShort(c.home.value)}`:hi.kind==="rent"?` · ${moneyShort(hi.rent)}/yr`:"")})
  +vehiclesBlock()
  +sec("Collectibles")+li({a:"go",x:"belongings",nav:true,icon:"bag",title:"Belongings",sub:c.items.length?`${c.items.length} item${c.items.length>1?"s":""}`:"View your possessions"})
- +sec("Misc.")+li({a:"go",x:"licenses",nav:true,icon:"id",title:"Licenses",sub:"Manage your licenses"})
  +`<div style="padding:16px"><button class="shopbtn" data-a="go" data-x="shopping">${svg("bag")}<span>Go Shopping…</span></button></div>`;
  return{title:"Assets",html:h}}
 function financesScreen(){const c=C(),f=c.finance;

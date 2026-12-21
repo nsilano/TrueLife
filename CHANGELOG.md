@@ -6,7 +6,8 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `claude/youthful-edison-smj6nu`** (not merged; `main` is outdated) · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- Employees (web + Swift): Assets → Employees centralizes the existing property manager and adds paid private pilots, boat captains, finance and social media managers, and fleet mechanics. Crew can operate owned vehicles without the player’s license; annual standby pay plus trip fees. Passive posting uses normal platform monetization; finance invests a small share of surplus, mechanics pay normal maintenance costs.
+- Asset menu organization: Licenses is in Vehicles and Employees has its own section banner (web + SwiftUI).
+- Employees (web + Swift): Assets → Employees (its own section banner) centralizes the existing property manager and adds paid private pilots, boat captains, finance and social media managers, and fleet mechanics. Crew can operate owned vehicles without the player’s license; annual standby pay plus trip fees. Passive posting uses normal platform monetization; finance invests a small share of surplus, mechanics pay normal maintenance costs.
 - Collector vehicle valuation (web + Swift): purchase mileage now persists; daily driving adds 8,000–12,000 miles/year and Drive adds 100–300. Collector-grade parked/stored cars (condition >=85, mileage <=25,000) retain their value; ordinary and high-mileage cars depreciate. Mileage shown on owned-car details.
 - Claude's latest changes retained: property managers (fee by portfolio size, applicant credit minimum, rent markup, cautious automatic rent raises, tenant care), tenant rights and inspection/damage choices, improved rental profitability, and expanded parody film/TV/voice title pools (web + Swift).
 - Car ownership (web + Swift): parked cars can be maintained/repaired, lose 2–4 condition per year versus daily drivers 5–12, and long-term stored cars lose only 0–1. Recommissioning costs 1.5% of current value + $300; stored cars cannot become daily drivers until paid. Dealer links removed from owned-car screens; Go Shopping remains.
@@ -53,6 +54,7 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
 ### Build and test status (updated 2026-12-20)
+- Assets menu section markup regression, employee engine and art uniqueness pass. Playwright/Swift unavailable.
 - Employees: web engine tests cover hires, crew licensing and fees, social payouts, investments, maintenance, payroll and resignation; car storage/value, actor engine and unique icons regressions pass. Native test added; Swift and Chromium unavailable in this environment.
 - **Latest car valuation:** car_value.js (35-year simulation), car_storage.js, actor_engine.js, prompt_consistency.js, actor_mortgage.js and art_unique.js pass. Native regression added; Swift compiler and Chromium unavailable here.
 - **Latest vehicle changes:** car_storage.js, art_unique.js, prompt_consistency.js, actor_mortgage.js passed. Added mobile UI test and native engine test; Chromium binary and Swift compiler unavailable.
@@ -109,6 +111,24 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (Assets menu sections) – 2026-12-20, ChatGPT
+**What the owner asked for:** Give Employees its own subsection banner and move Licenses up into Vehicles.
+
+**What changed for the player:** The Assets tab now shows Licenses at the end of Vehicles, even without owned vehicles. Employees has its own Employees banner and existing menu link. Social Media remains in Misc. No gameplay, costs or employee rules changed.
+
+**How it works (code):**
+- Web: `screens2.js` → `vehiclesBlock` renders the Licenses link; `assetsScreen` adds the Employees section title and removes Licenses from Misc. Removed the obsolete duplicate Licenses link in `ui.js`.
+- Swift: `AssetsScreens.swift` → Vehicles and Employees section headings and an Assets Licenses link; Misc. separates remaining rows. No save fields or migrations.
+
+**Web ↔ Swift parity:** Both updated.
+
+**Tests:** `assets_sections.js` verifies generated asset menu markup with/without a car and the existing age gate. Employee engine and icon uniqueness passed. `prop_manager.js` now checks section placement and opens both menus; Chromium unavailable. Swift not compiled.
+
+**Files touched:** `web/src/screens2.js`, `web/src/ui.js`, `web/dist/index.html`, `TrueLife/Views/AssetsScreens.swift`, `web/test/assets_sections.js`, `web/test/prop_manager.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Device/browser visual check pending.
+
 
 ### 2026-12-20 — Employees and delegated asset management
 - Added Assets → Employees and moved the existing property management menu here with its rules unchanged.
