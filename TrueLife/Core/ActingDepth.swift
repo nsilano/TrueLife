@@ -326,12 +326,78 @@ extension Game {
     }
 
     // MARK: Yearly tick: residuals, dues, pension, reputation drift, scandals, reboots, honors
+    public var childActorActive: Bool { c.actor?.childActive == true && c.age < 18 }
+    public var parentSocial: Bool { c.actor?.childStarted == true && c.age < 16 }
+    @discardableResult func childActorOffer(_ force: Bool = false) -> Bool {
+        guard c.alive, c.prison == nil, (6...8).contains(c.age), !parents.isEmpty,
+              c.actor?.childOffered != true, s.pending == nil, force || ch(0.005) else { return false }
+        var a = c.actor ?? ActorCareer(); a.childOffered = true; c.actor = a
+        s.pending = Pending(kind:"childactor",id:"childactor",title:"A Shot at the Screen",cat:"Acting",text:"Your parents think you have a talent for performing. They want to arrange coaching, auditions and fan accounts for you. They'll keep 70% of your acting pay for managing your career.",choices:opts(["Give acting a try","I'd rather not"]))
+        return true
+    }
+    func resolveChildActor(_ i: Int) {
+        guard i == 0, var a = c.actor else { write("You decided not to pursue acting as a child."); return }
+        a.childActive = true; a.childStarted = true; a.familyPaid = max(1,a.familyPaid ?? 0); a.skill = clamp(a.skill+4); c.actor = a
+        socEnsure()
+        for pid in ["instagram","youtube"] where socAcc(pid) == nil { var acc = SocialAccount(); acc.f = ri(15,60); c.social.acc?[pid] = acc }
+        _ = socHandle(); c.social.followers = socTotal()
+        write("Your parents enrolled you in acting coaching and opened two supervised fan accounts. They will manage your social media until age 16.")
+    }
+    func childActorYear() {
+        guard var a = c.actor, a.childStarted == true else { return }
+        if c.age == 16 { write("Your parents handed over your social media accounts. You now manage your own following.") }
+        if c.age >= 18 {
+            if a.childActive == true {
+                a.childActive = false
+                if speakingCredits(a) >= 3 && a.agent == nil { a.agent = 0 }
+                c.actor = a
+                write("Your childhood acting career is complete. Your credits, acting skill, recognition and fans carry over to professional auditions." + (a.agent != nil ? " A starter talent agency agreed to represent you." : ""))
+            }
+            return
+        }
+        if c.prison != nil { return }
+        if parents.isEmpty {
+            if a.childActive == true { a.childActive = false; c.actor = a; write("Without a parent to manage auditions, your childhood acting career has ended.") }
+            return
+        }
+        var booked = false
+        if a.childActive == true {
+            let gain = ri(3,6); a.skill = clamp(a.skill+gain)
+            booked = ch(min(0.85,0.35+Double(a.skill)*0.006))
+            if booked {
+                let roles = ["an educational short","a commercial","a guest role on a family series","a small role in a family film"]
+                let titles = ["The Lantern Club","Puddle Jumpers","Maple Street Mysteries","A Pocketful of Stars","Paper Moon Picnic","The Backyard Detectives","The Little Harbor","Sunday at the Treehouse"]
+                let type = ri(0,3), title = titles[(c.age+ri(0,titles.count-1))%titles.count], role = type < 2 ? "Bit" : "Supporting"
+                let gross = Pr.px(ri(400,1200)+a.skill*ri(20,80)+(c.age>=13 ? ri(500,3500) : 0))
+                let net = jsRound(Double(gross)*0.3), share = gross-net, perf = clamp(a.skill+ri(-12,15))
+                var credit = ActorCareer.Credit(title:title,role:role,age:c.age,net:net,perf:perf,rate:gross,part:roles[type])
+                credit.child = true; credit.parentShare = share; a.credits.append(credit); c.money += net
+                a.renown = max(a.renown,min(40,a.renown+ri(1,4))); c.actor = a
+                actorFans(ri(100,450)+a.renown*ri(8,25))
+                write("Your parents booked \(roles[type]) (“\(title)”). You earned \(Fmt.money(gross)); your parents kept \(Fmt.money(share)) and you received \(Fmt.money(net)).","+\(gain) Acting skill")
+                if ch(0.25) { c.ed.grades = clamp(c.ed.grades-ri(1,4)); add("stress",ri(2,5)); write("Balancing schoolwork with rehearsals was exhausting this year.") }
+            } else { write("Your parents took you to auditions, but you didn't book a role this year. You kept training.","+\(gain) Acting skill") }
+            c.actor = a
+        }
+        if parentSocial {
+            var grew = 0
+            for pid in ["instagram","youtube"] {
+                guard var acc = socAcc(pid) else { continue }
+                let n = ri(25,150)+(booked ? ri(100,500) : 0), posts = ri(2,4)
+                acc.f += n; grew += n; acc.posts += posts; acc.yp += posts; c.social.posts += posts; c.social.acc?[pid] = acc
+            }
+            c.social.followers = socTotal()
+            write("Your parents shared supervised career updates and gained \(grew) followers for your fan accounts.")
+        }
+    }
+
     func actorYear() {
+        if c.actor?.childActive == true { return }
         if var a = c.actor {
             var r: Double = 0
             for x in a.credits {
                 let d = c.age - x.age
-                if d >= 1 && d <= 10 && x.net > 0 && !Game.skipGenre.contains(x.role) {
+                if d >= 1 && d <= 10 && x.net > 0 && x.child != true && !Game.skipGenre.contains(x.role) {
                     r += Double(x.net) * 0.03 * pow(0.75, Double(d - 1)) * (0.6 + Double(x.audienceScore ?? 50) / 100)
                 }
             }

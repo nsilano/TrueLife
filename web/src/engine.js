@@ -322,12 +322,12 @@ function ageUp(){const c=C();if(!c.alive||S.pending)return;const oldFame=fame();
  c.age++;c.yr=newYear();if(c.age>=16&&c.held&&c.held.length){const h=c.held;c.held=[];if(!c.car){const i=h.findIndex(k=>!k.stored);if(i>=0)c.car=h.splice(i,1)[0]}c.cars=(c.cars||[]).concat(h);write("The cars your parent left you are finally yours to drive.")}S.log.push({age:c.age,e:[]});
  finishFilm();finishSeries();actorYear();
  if(c.prison)yPrison();else yFugitive();
- yPeople();
+ yPeople();childActorYear();
  if(!c.prison){ySchool();yWork()}
  yBirth();yHabits();yDisease();yConditions();yMoney();ySocial();yHome();
  yStats();
  yVisa();
- drivePrompt();
+ childActorOffer();drivePrompt();
  if(!c.prison||ch(.5))rollEvents();
  rollTenantEvent();rollKidEvent();
  if(c.alive&&!S.pending&&!c.prison)yearMeet(c.age<5?null:c.age<18?"school":c.job?"work":"town");
@@ -690,6 +690,7 @@ function present(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf
  S.pending={kind:"event",id:e.id,title:e.title||"Something happened",cat:e.cat||"Life",text:render(e.text,b.words,true),choices:e.choices.map((x,i)=>({i,text:render(x.text,b.words),ok:meets(x.requires)})),ids:b.ids,words:b.words}}
 function choose(i){const oldFame=fame();choose0(i);fameMood(oldFame);if(!S.pending&&S.pq&&S.pq.length)S.pending=S.pq.shift()}
 function choose0(i){const p=S.pending;if(!p)return;S.pending=null;
+ if(p.kind==="childactor")return resolveChildActor(i);
  if(p.kind==="drive"){if(i===1)write("You put off the driving test for now. You can take it any time from Licenses.");return}
  if(p.kind==="grad"){if(p.id==="gradc"){write(["You decided to keep studying.","You started looking for a job in your field.","You decided to take some time off and enjoy it."][i]||"You took a breath.");if(i===2)add("mood",3);return}write(["You decided to go to college.","You decided to join the workforce and start earning.","You decided to join the military.","You decided to take some time off and figure things out."][i]||"You took a breath.");if(i===3)add("mood",3);return}
  if(p.kind==="party")return resolveParty(p,i);if(p.kind==="tenant")return resolveTenant(p,i);if(p.kind==="moveout")return resolveMoveOut(p,i);if(p.kind==="inspdmg")return resolveInspDmg(p,i);if(p.kind==="cargift")return resolveCarGift(p,i);if(p.kind==="kid")return resolveKid(p,i);

@@ -18,6 +18,7 @@ function devClearEvent(){if(!S.pending)return R("No event is waiting.",false);S.
 function devSocTier(k){if(!SOC_TIERS[k])return R("Pick a level.",false);const s=soc();s.tier=k;return R(`Social media potential set to ${SOC_TIERS[k].name}.`)}
 function devSocBreak(){const s=soc();s.broke=false;s.forceBreak=true;return R("Your next post will blow up.")}
 function devFame(v){const c=C();if(v==="off"){delete c.fameDev;return R(`Fame is back to normal: ${fameWord()} (${fame()}/100).`)}c.fameDev=Math.max(0,Math.min(100,+v||0));return R(`Fame set to ${fameWord()} (${fame()}/100).`)}
+function devChildActor(){return childActorOffer(true)?R("Child actor event ready."):R("Requires age 6–8, a living parent and no previous offer or waiting event.",false)}
 function devActorSkill(){const c=C();const a=c.actor??={skill:0,renown:0,credits:[],agent:null};a.skill=100;return R("Acting skill set to 100/100.")}
 function devFameEvent(){const c=C();if(S.pending)return R("Answer the event that's waiting first.",false);if(fame()<30)return R("You need to be at least locally known (30). Set fame first.",false);
  const pool=EVENTS.filter(e=>e.requires&&e.requires.minFame!=null&&e.choices&&C().age>=e.minAge&&C().age<=e.maxAge&&meets(e.requires)&&[...tokensOf(e)].every(canBind));if(!pool.length)return R("No fame events fit right now.",false);present(pick(pool));return R("A fame event is waiting.")}

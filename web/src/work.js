@@ -953,7 +953,11 @@ function actingParentOdds(){
  return Math.min(98,Math.max(20,({poor:35,middle:65,rich:90}[c.wealth]??65)+Math.trunc((bond-50)/5)+Math.trunc((wealth-50)/10)-(p.length===1?4:0)-Math.min(9,3*ppl("sibling").length)))
 }
 function actorAction(command){return act(0,()=>{
- const c=C();if(c.prison||(["lesson","train","paylesson"].includes(command)?c.age<8:c.age<14||(c.retired&&!command.startsWith("contact"))))return R("Acting is unavailable right now.",false);
+ const c=C();if(childActorActive()&&!["lesson","train","paylesson"].includes(command)){
+  if(command==="childQuit")return R("",false,null,{ask:{a:"casting",title:"Step away from acting?",cat:"Acting",icon:"mask",desc:"Stop parent-arranged auditions and coaching. You keep your credits and skills; your fan accounts stay supervised until 16.",buttons:[["Stop acting","childQuitConfirm"],["Keep acting","cancel"]]}});
+  if(command==="childQuitConfirm"){c.actor.childActive=false;return R("You asked your parents to stop arranging acting work.")}
+  return R("Your parents manage auditions until adulthood.",false)}
+ if(c.prison||(["lesson","train","paylesson"].includes(command)?c.age<8:c.age<14||(c.retired&&!command.startsWith("contact"))))return R("Acting is unavailable right now.",false);
  const a=c.actor??={skill:0,renown:0,credits:[],agent:null},[op,key]=command.split("|"),agent=CASTING.agent[a.agent];
  const ask=(title,desc,rows,buttons,cat="Acting",meters=[])=>R("",false,null,{ask:{meters,a:"casting",noclose:buttons.length>1&&title!=="Talent agents",icon:"film",art:{"Acting Classes":"acting_mask","Contract offer":"contract_offer","Film contract":"contract_offer","Box office participation":"box_office_share","Extra":"role_extra","Leave the production?":"quit_production","Publicity stunt":"publicity_stunt","Talent agent search":"agent_search"}[(/declined|held its price/.test(desc)?"@decline":/15% raise/.test(desc)?"@negotiate":"")||title]||{"@decline":"decline_offer","@negotiate":"negotiate"}[/declined|held its price/.test(desc)?"@decline":/15% raise/.test(desc)?"@negotiate":""],title,desc,rows,buttons,cat}});
  const done=(title,m,tone="yes")=>R(m,true,null,{title,tone});
@@ -1285,10 +1289,49 @@ function seedCast(s,fr){
  const old=(fr.cast||[]).filter(m=>person(m.id)?.alive).map(m=>({role:m.role,id:m.id,name:m.name}));
  s.cast=[...old,{role:"Supporting",bond:ri(30,55)},{role:"Extra",bond:ri(30,55)}];s.lin={root:fr.root,n:fr.n,ln:fr.ln}}
 // ---- Yearly acting tick: residuals, dues, pension, reputation drift, scandals, reboots, honors ----
+// Rare parent-sponsored childhood career; ordinary casting resumes at 18.
+function childActorActive(){return !!C().actor?.childActive&&C().age<18}
+function parentSocial(){return !!C().actor?.childStarted&&C().age<16}
+function childActorOffer(force=false){
+ const c=C();if(!c.alive||c.prison||c.age<6||c.age>8||!parents().length||c.actor?.childOffered||S.pending||(!force&&!ch(.005)))return false;
+ const a=c.actor??={skill:0,renown:0,credits:[],agent:null};a.childOffered=true;
+ S.pending={kind:"childactor",id:"childactor",title:"A Shot at the Screen",cat:"Acting",text:"Your parents think you have a talent for performing. They want to arrange coaching, auditions and fan accounts for you. They'll keep 70% of your acting pay for managing your career.",choices:opts("Give acting a try","I'd rather not")};return true
+}
+function resolveChildActor(i){
+ const c=C(),a=c.actor;if(!a||i!==0){write("You decided not to pursue acting as a child.");return}
+ a.childActive=true;a.childStarted=true;a.familyPaid=Math.max(1,a.familyPaid||0);a.skill=clamp(a.skill+4);
+ const s=soc();for(const pid of ["instagram","youtube"])if(!s.acc[pid])s.acc[pid]={f:ri(15,60),fake:0,posts:0,yp:0,ver:false,vreq:-1,sp:0,vir:0};
+ socHandle();s.followers=socTotal();write("Your parents enrolled you in acting coaching and opened two supervised fan accounts. They will manage your social media until age 16.");
+}
+function childActorYear(){
+ const c=C(),a=c.actor;if(!a?.childStarted)return;
+ if(c.age===16)write("Your parents handed over your social media accounts. You now manage your own following.");
+ if(c.age>=18){if(a.childActive){a.childActive=false;if(speakingCredits(a)>=3&&a.agent==null)a.agent=0;write("Your childhood acting career is complete. Your credits, acting skill, recognition and fans carry over to professional auditions."+(a.agent!=null?" A starter talent agency agreed to represent you.":""))}return}
+ if(c.prison)return;
+ if(!parents().length){if(a.childActive){a.childActive=false;write("Without a parent to manage auditions, your childhood acting career has ended.")}return}
+ let booked=false;
+ if(a.childActive){
+  const gain=ri(3,6);a.skill=clamp(a.skill+gain);
+  booked=ch(Math.min(.85,.35+a.skill*.006));
+  if(booked){
+   const roles=["an educational short","a commercial","a guest role on a family series","a small role in a family film"],titles=["The Lantern Club","Puddle Jumpers","Maple Street Mysteries","A Pocketful of Stars","Paper Moon Picnic","The Backyard Detectives","The Little Harbor","Sunday at the Treehouse"];
+   const type=ri(0,3),title=titles[(c.age+ri(0,titles.length-1))%titles.length],role=type<2?"Bit":"Supporting",gross=px(ri(400,1200)+a.skill*ri(20,80)+(c.age>=13?ri(500,3500):0)),net=Math.round(gross*.3),parentShare=gross-net,perf=clamp(a.skill+ri(-12,15));
+   a.credits.push({title,role,age:c.age,net,perf,part:roles[type],child:true,parentShare,rate:gross});c.money+=net;
+   a.renown=Math.max(a.renown,Math.min(40,a.renown+ri(1,4)));actorFans(ri(100,450)+a.renown*ri(8,25));
+   write("Your parents booked "+roles[type]+" (“"+title+"”). You earned "+money(gross)+"; your parents kept "+money(parentShare)+" and you received "+money(net)+".","+"+gain+" Acting skill");
+   if(ch(.25)){c.ed.grades=clamp(c.ed.grades-ri(1,4));add("stress",ri(2,5));write("Balancing schoolwork with rehearsals was exhausting this year.")}
+  }else write("Your parents took you to auditions, but you didn't book a role this year. You kept training.","+"+gain+" Acting skill");
+ }
+ if(parentSocial()){
+  const s=soc();let grew=0;for(const pid of ["instagram","youtube"]){const x=s.acc[pid];if(!x)continue;const n=ri(25,150)+(booked?ri(100,500):0),posts=ri(2,4);x.f+=n;grew+=n;x.posts+=posts;x.yp+=posts;s.posts+=posts}
+  s.followers=socTotal();write("Your parents shared supervised career updates and gained "+grew+" followers for your fan accounts.");
+ }
+}
 function actorYear(){
+ if(C().actor?.childActive)return;
  const c=C(),a=c.actor;
  if(a){
-  let r=0;for(const x of a.credits){const d=c.age-x.age;if(d>=1&&d<=10&&x.net>0&&!SKIP_G.includes(x.role))r+=x.net*.03*Math.pow(.75,d-1)*(.6+(creditAudience(x)||50)/100)}
+  let r=0;for(const x of a.credits){const d=c.age-x.age;if(d>=1&&d<=10&&x.net>0&&!x.child&&!SKIP_G.includes(x.role))r+=x.net*.03*Math.pow(.75,d-1)*(.6+(creditAudience(x)||50)/100)}
   r=Math.min(px(750000),Math.round(r*(a.guild?1.5:1)));a.residLast=r;if(r>=100){c.money+=r;write("Residuals from your past work paid "+money(r)+" this year.")}
   if(a.guild){const due=px(400);if(c.money>=due){c.money-=due}else{a.guild=0;write("You couldn't pay your guild dues, so your membership lapsed.")}
    if(c.age>=60&&speakingCredits(a)>=10){const pn=px(15000);c.money+=pn;write("Your guild pension paid "+money(pn)+".")}}

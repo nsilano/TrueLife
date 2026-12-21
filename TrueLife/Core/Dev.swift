@@ -44,6 +44,7 @@ extension Game {
         guard let v else { c.fameDev = nil; return R("Fame is back to normal: \(fameWord) (\(fame)/100).") }
         c.fameDev = max(0, min(100, v)); return R("Fame set to \(fameWord) (\(fame)/100).")
     }
+    public func devChildActor() -> Result { childActorOffer(true) ? R("Child actor event ready.") : NO("Requires age 6–8, a living parent and no previous offer or waiting event.") }
     public func devActorSkill() -> Result {
         var a = c.actor ?? ActorCareer()
         a.skill = 100

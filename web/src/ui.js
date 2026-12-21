@@ -271,6 +271,7 @@ function meScreen(){const c=C(),h=c.habits;
 function workScreen(){const c=C();let h="";
  if(c.prison){const p=c.prison;return{title:"Prison",html:card("Prison",`<div class="big">Inmate</div>`+il("Crime",p.crime)+il("Sentence",`${p.total} years`)+il("Served",`${p.served} years`)+il("Left",`${p.left} years`)+statRow("Behavior",p.behave)+`<div class="muted">Prison activities are in the Activities tab.</div>`)}}
  if(c.age<5)h+=card(null,`<div class="muted">You're too young for school or work. Enjoy naptime.</div>`);
+ if(childActorActive())h+=li({a:"go",x:"actor",nav:true,icon:"film",art:"actor_career",title:"Child Actor",sub:"Parent-managed career · Acting skill",bar:c.actor.skill});
  if(activeProduction()){const s=activeProduction();h+=li({a:"go",x:"actor",nav:true,icon:"film",title:s.title,sub:s.part+" · Performance",bar:s.perf})}
  if(c.job){const j=c.job;teamOf();
   h+=li({a:"go",x:"job",nav:true,icon:"briefcase",title:jobTitle(j),sub:`${j.emp||"Your job"} · ${money(j.salary)}/yr`,bar:j.perf})}

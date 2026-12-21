@@ -183,7 +183,7 @@ extension Game {
         func t(_ x: Double, _ p: Int) -> String { var s = String(format: "%.\(p)f", x); if s.hasSuffix(".0") { s.removeLast(2) }; return s }
         return n >= 1_000_000 ? t(Double(n) / 1e6, 1) + "M" : n >= 1000 ? t(Double(n) / 1e3, n >= 10000 ? 0 : 1) + "K" : String(n)
     }
-    public func socialStop() -> String? { c.prison != nil ? "No internet in here." : c.age < 13 ? "You have to be 13 to sign up for social media." : nil }
+    public func socialStop() -> String? { c.prison != nil ? "No internet in here." : parentSocial ? "Your parents manage these accounts until age 16." : c.age < 13 ? "You have to be 13 to sign up for social media." : nil }
     /// Makes sure the account table exists; moves an old single follower count onto Instagram.
     func socEnsure() {
         if c.social.acc == nil {
@@ -547,6 +547,7 @@ extension Game {
     }
     /// Yearly income from social media, row by row (creator payouts, subscriptions, merch, ambassador deal).
     public func socialIncomeRows() -> [(String, Int)] {
+        if parentSocial { return [] }
         var L: [(String, Int)] = [], t = 0.0
         for (pid, a) in c.social.acc ?? [:] { guard let P = Game.platforms[pid], a.f >= 10000 else { continue }; t += Double(min(a.f, 20_000_000)) * 0.03 * P.pay * (a.yp > 0 ? 1 : 0.25) }
         if t > 0 { L.append(("Social media payouts", Pr.px(jsRound(t)))) }

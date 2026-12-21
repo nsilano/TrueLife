@@ -112,7 +112,7 @@ function assetsScreen(){const c=C(),hi=homeInfo();
  +(c.age>=18&&!c.prison?sec("Employees")+li({a:"go",x:"employees",nav:true,icon:"people",art:"job_admin_assistant",title:"Employees",sub:staffCount()?staffCount()+" employed":"Hire and manage staff"}):"")
  +sec("Collectibles")+li({a:"go",x:"belongings",nav:true,icon:"bag",title:"Belongings",sub:c.items.length?`${c.items.length} item${c.items.length>1?"s":""}`:"View your possessions"})
  +sec("Misc.")
- +(c.age<13?li({a:"noop",key:"s:social",icon:"chat",title:"Social Media",sub:"Unlocks at age 13",off:true,end:"🔒"}):li({a:"go",x:"social",key:"s:social",nav:true,icon:"chat",title:"Social Media",sub:socTotal()?`${fmtK(socTotal())} followers`:"Your accounts and followers"}))
+ +(c.age<13&&!parentSocial()?li({a:"noop",key:"s:social",icon:"chat",title:"Social Media",sub:"Unlocks at age 13",off:true,end:"🔒"}):li({a:"go",x:"social",key:"s:social",nav:true,icon:"chat",title:"Social Media",sub:socTotal()?`${fmtK(socTotal())} followers`:"Your accounts and followers"}))
  +`<div style="padding:16px"><button class="shopbtn" data-a="go" data-x="shopping">${svg("bag")}<span>Go Shopping…</span></button></div>`;
  return{title:"Assets",html:h}}
 // ----- Occupation -----
@@ -121,13 +121,13 @@ function workMenu(){const c=C(),on=!c.retired;
  const row=(min,o,retiredBlocks)=>c.age<min?li({...o,a:"noop",nav:false,off:true,end:"🔒",sub:`Unlocks at age ${min}`,warn:false,bar:null}):retiredBlocks&&!on?li({...o,a:"noop",nav:false,off:true,end:"🔒",sub:"Not while retired"}):li(o);
  let h="";
  h+=sec("All");
- h+=row(12,{a:"go",x:"education",nav:true,icon:"cap",title:"Education",sub:c.age>=17?"Go back to school":eduSummary()});
+ h+=row(inSchool()?5:12,{a:"go",x:"education",nav:true,icon:"cap",title:"Education",sub:c.age>=17?"Go back to school":eduSummary()});
  h+=row(12,{a:"go",x:"gigs",nav:true,icon:"wrench",title:"Freelance Gigs",sub:"Make some quick money"});
  h+=row(18,{a:"go",x:"recruiter",nav:true,icon:"id",title:"Job Recruiter",sub:c.yr.rec?"Your leads are in":"Visit the job recruiter"},1);
  h+=row(16,{a:"go",x:"jobs",nav:true,icon:"wallet",title:"Jobs",sub:c.job&&!c.job.partTime?"Look for a different job":"Browse full-time job listings"},1);
  h+=row(17,{a:"go",x:"military",nav:true,icon:"shield",title:"Military",sub:"Join the military"},1);
  h+=row(14,{a:"go",x:"ptjobs",nav:true,icon:"clock",title:"Part-Time Jobs",sub:"Browse hourly job listings"},1);
- h+=row(14,{a:"go",x:"special",nav:true,icon:"star",title:"Special Careers",sub:"Acting for film and TV"},1);
+ h+=row(childActorActive()?6:14,{a:"go",x:"special",nav:true,icon:"star",title:"Special Careers",sub:"Acting for film and TV"},1);
  return h}
 function fieldsScreen(){return{title:"Careers",html:Object.entries(SECTORS).filter(([k])=>careersIn(k).length&&k!=="military").map(([k,v])=>li({a:"go",x:"sector|"+k,nav:true,key:"sec:"+k,icon:v.icon,title:v.name,sub:v.sub})).join("")}}
 function jobsScreen(){const js=listings(false);return{title:"Jobs",html:sec("Full-time openings")+(js.length?bySalary(js).map(jobRow).join(""):card(null,`<div class="muted">No openings right now. Check back next year.</div>`))}}
@@ -151,6 +151,7 @@ const SPEC_NAME={sp_actor:"Acting",sp_singer:"Music Career",sp_model:"Modeling",
 function specialScreen(){return{title:"Special Careers",html:sec("Available careers")+li({a:"go",x:"actor",nav:true,icon:"mask",art:"actor_career",title:"Actor",sub:"Build a career in movies and television"})}}
 function actorScreen(){
  const a=C().actor,agent=CASTING.agent[a?.agent];
+ if(childActorActive())return {title:"Child Actor",html:card(null,il("Representation","Managed by your parents")+statRow("Acting skill",a.skill)+statRow("Recognition",a.renown)+il("Completed credits",a.credits.length)+il("Your acting earnings",money(a.credits.reduce((n,x)=>n+x.net,0)))+il("Parents' share",money(a.credits.reduce((n,x)=>n+(x.parentShare||0),0))))+li({a:"go",x:"credits",nav:true,icon:"film",art:"film_reel",title:"Filmography",sub:"Your childhood roles"})+li({a:"casting",x:"childQuit",icon:"exit",title:"Stop Acting",sub:"Ask your parents to end your acting career"})};
  if(activeProduction())return productionScreen();
  let html=card(null,il("Career",actorRank(a))+statRow("Recognition",a?.renown||0)+statRow("Industry standing",actRep(a))+il("Reputation",repWord(actRep(a)))+(typecast(a)?il("Typecast",GENRE_TAG[typecast(a)]+" ("+typecast(a)+")"):"")+((a?.residLast)?il("Residuals last year",money(a.residLast),"var(--green)"):"")+il("Completed credits",a?.credits.length||0)+il("Career earnings",money((a?.credits||[]).reduce((n,x)=>n+x.net,0))),"actor-summary")+li({a:"casting",x:"agent",title:"Agent",icon:"id",art:"talent_agent",sub:agent?agent[0]+" · "+agent[2]+"% commission":"Find a talent agent"})
  +li({a:"go",x:"audition",icon:"chat",art:"audition",title:"Audition",sub:yrCount("screenRole")?"Booked for this year":Math.max(0,actorAuditionLimit()-yrCount("reads"))+" auditions left this year"})
@@ -199,7 +200,7 @@ function creditScreen(id){
  if(x.noms)h+=card("@award_trophy|Awards",il("Nominations",x.noms)+il("Wins",x.wins||0));
  if(viewers!=null)h+=card("@viewership|Viewership",il("Average per episode",num(viewers))+item("Total episode views",x.episodes==null?null:num(viewers*x.episodes)));
  if(x.box!=null)h+=card("@box_office|Box office",amt("@production_budget|Production budget",x.budget)+amt("Worldwide box office",x.box)+item("Gross / budget",x.budget>0?(x.box/x.budget).toFixed(2)+"×":null));
- h+=card("@payday|Earnings",amt(tv?"@guaranteed_fee|Per episode":"@guaranteed_fee|Guaranteed fee",x.rate)+amt(x.share!=null?"Box office share ("+x.share+"%)":"Box office share",x.sharePay)+amt("Gross earnings",x.fee!=null?x.net+x.fee:null)+amt(x.cut!=null?"@agent_commission|Agent commission ("+x.cut+"%)":"@agent_commission|Agent commission",x.fee)+amt("@take_home_pay|Take-home pay",x.net));
+ if(x.child)h+=card("@payday|Earnings",amt("Gross earnings",x.rate)+amt("Parents’ share (70%)",x.parentShare)+amt("Your share (30%)",x.net));else h+=card("@payday|Earnings",amt(tv?"@guaranteed_fee|Per episode":"@guaranteed_fee|Guaranteed fee",x.rate)+amt(x.share!=null?"Box office share ("+x.share+"%)":"Box office share",x.sharePay)+amt("Gross earnings",x.fee!=null?x.net+x.fee:null)+amt(x.cut!=null?"@agent_commission|Agent commission ("+x.cut+"%)":"@agent_commission|Agent commission",x.fee)+amt("@take_home_pay|Take-home pay",x.net));
  return{title:tv?"Season "+x.season:"Film credit",html:h}
 }
 function castingScreen(kind){
@@ -212,7 +213,7 @@ function castingScreen(kind){
 function specScreen(id){const j=JOBS.find(x=>x.id===id);if(!j)return{title:"Career",html:""};
  return{title:SPEC_NAME[id]||j.titles[0],html:card("The ladder",j.titles.map((t,i)=>il(t,i===0?moneyShort(j.salary)+"/yr":"×"+(j.mult||1.3).toFixed(1)+" per step")).join(""))+`<button class="prim" style="margin:0 16px;width:calc(100% - 32px)" data-a="apply" data-x="${id}">Try to break in</button>`}}
 function socialScreen(){const c=C(),s=soc(),mine=PLAT_ORDER.filter(k=>s.acc[k]),rest=PLAT_ORDER.filter(k=>!s.acc[k]),inc=socialIncome(),stop=socialStop();
- let h=card(null,`<div class="big">${fmtK(socTotal())} followers</div>`+il("Handle",s.handle||"Not signed up yet")+il("Posts",String(s.posts||0))+(s.ft?il("Career",creatorTitle()):"")+il("Fame",fame()?`${fameWord()} (${fame()}/100)`:"Unknown")+(fame()&&C().fameDev==null?il("Known for",fameParts().sort((a,b)=>b[1]-a[1]).map(x=>x[0]).join(", ")):"")+il("Social media income",inc?money(inc)+"/yr":"Needs 10K followers","var(--green)"));
+ let h=card(null,`<div class="big">${fmtK(socTotal())} followers</div>`+(parentSocial()?il("Account management","Parents · until age 16"):"")+il("Handle",s.handle||"Not signed up yet")+il("Posts",String(s.posts||0))+(s.ft?il("Career",creatorTitle()):"")+il("Fame",fame()?`${fameWord()} (${fame()}/100)`:"Unknown")+(fame()&&C().fameDev==null?il("Known for",fameParts().sort((a,b)=>b[1]-a[1]).map(x=>x[0]).join(", ")):"")+il("Social media income",inc?money(inc)+"/yr":"Needs 10K followers","var(--green)"));
  if(mine.length)h+=sec("Your accounts")+mine.map(k=>{const P=PLATFORMS[k],a=s.acc[k];return li({a:"go",x:"socacct|"+k,nav:true,icon:P.icon,art:PLAT_ART[k],title:P.name,t2:a.ver?"✓ Verified":"",sub:`${fmtK(accTotal(a))} followers · ${a.posts} posts`})}).join("");
  if(rest.length)h+=sec("Sign up")+rest.map(k=>li({a:"socjoin",x:k,icon:PLATFORMS[k].icon,art:PLAT_ART[k],title:PLATFORMS[k].name,sub:stop||"Make an account",off:!!stop})).join("");
  if(mine.length){const fs=fullTimeStop(),ms=s.merch?null:(stop||(c.age<16?"You have to be 16":socReal()<merchMin?`Needs ${fmtK(merchMin)} real followers`:null)),as=ambStop(),ps=appearStop();
@@ -300,14 +301,14 @@ function renderDev(){let el=document.getElementById("dev");const app=$("app");
   <label class="dvc"><input type="checkbox" id="devsafe" ${dev.safe?"checked":""}> Stay healthy on the way (no dying)</label>
   <div class="dvm">Events on the way are auto-answered with the first available choice.</div>
   <h5>Fame</h5><div class="dvm">Now: ${esc(fameWord())} (${fame()}/100)${c.fameDev!=null?" · forced":""}</div><div class="dvg">${[["0","Unknown"],["55","Famous"],["75","Very famous"],["95","Superstar"],["off","Real fame"]].map(([v,l])=>btn("dev","fame|"+v,l)).join("")}${btn("dev","fameev","Fame event now")}</div>
-  <h5>Acting</h5><div class="dvm">Acting skill: ${c.actor?.skill||0}/100</div><div class="dvg">${btn("dev","actorskill","Max acting skill (100%)")}</div>
+  <h5>Acting</h5><div class="dvm">Acting skill: ${c.actor?.skill||0}/100</div><div class="dvg">${btn("dev","actorskill","Max acting skill (100%)")}${btn("dev","childactor","Force child actor event")}</div>
   <h5>Social media potential</h5><div class="dvm">Now: ${esc(c.social&&SOC_TIERS[c.social.tier]?SOC_TIERS[c.social.tier].name:"Not rolled yet")}${c.social&&c.social.broke?" · big break used":""}</div><div class="dvg">${Object.keys(SOC_TIERS).map(k=>btn("dev","soctier|"+k,SOC_TIERS[k].name)).join("")}${btn("dev","socbreak","Blow up next post")}</div>
   <h5>Quick fixes</h5><div class="dvg">${btn("dev","stats","Max stats")}${btn("dev","license","Get license")}${btn("dev","diploma","Diploma")}${btn("dev","record","Clear record")}${btn("dev","event","Dismiss event")}</div>`}
 Object.assign(H,{devtoggle:()=>{dev.open=!dev.open;renderDev()},
  dev:x=>{const[k,v]=split(x);let r;const cb=document.getElementById("devsafe");if(cb)dev.safe=cb.checked;
   if(k==="money")r=devMoney(+v);else if(k==="moneyin")r=devMoney(+document.getElementById("devmoney").value);else if(k==="setmoney")r=devSetMoney(document.getElementById("devmoney").value);
   else if(k==="age")r=devJump(+v,dev.safe);else if(k==="agein")r=devJump(+document.getElementById("devage").value,dev.safe);
-  else if(k==="stats")r=devMaxStats();else if(k==="license")r=devLicense();else if(k==="diploma")r=devDiploma();else if(k==="record")r=devClearRecord();else if(k==="event")r=devClearEvent();else if(k==="soctier")r=devSocTier(v);else if(k==="socbreak")r=devSocBreak();else if(k==="fame")r=devFame(v);else if(k==="fameev")r=devFameEvent();else if(k==="actorskill")r=devActorSkill();
+  else if(k==="stats")r=devMaxStats();else if(k==="license")r=devLicense();else if(k==="diploma")r=devDiploma();else if(k==="record")r=devClearRecord();else if(k==="event")r=devClearEvent();else if(k==="soctier")r=devSocTier(v);else if(k==="socbreak")r=devSocBreak();else if(k==="fame")r=devFame(v);else if(k==="fameev")r=devFameEvent();else if(k==="actorskill")r=devActorSkill();else if(k==="childactor"){r=devChildActor();if(r.ok)dev.open=false;}
   if(!r)return;ui.out=null;ui.modal=null;save();renderMain();renderDev();const s=document.querySelector("#dev .dvs");if(s){const m=document.createElement("div");m.className="dvm "+(r.ok?"ok":"no");m.textContent=r.m;s.after(m)}}});
 {const _rm=renderMain;renderMain=function(){_rm.apply(this,arguments);renderDev()}}
 // ----- Job menu, coworkers, vehicle menu -----

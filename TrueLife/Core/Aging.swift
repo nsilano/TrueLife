@@ -11,12 +11,12 @@ extension Game {
         if c.age >= 16, var h = c.held, !h.isEmpty { c.held = nil; if c.car == nil, let i = h.firstIndex(where: { !$0.isStored }) { c.car = h.remove(at: i) }; c.parked = (c.parked ?? []) + h; write("The cars your parent left you are finally yours to drive.") }
         finishFilm(); finishSeries(); actorYear()
         if c.prison != nil { yPrison() } else { yFugitive() }
-        yPeople(); yBirth()
+        yPeople(); childActorYear(); yBirth()
         if c.prison == nil { ySchool(); yWork() }
         yHabits(); yDisease(); yConditions(); yMoney(); ySocial(); yHome()
         yStats()
         yVisa()
-        drivePrompt()
+        childActorOffer(); drivePrompt()
         if c.prison == nil || ch(0.5) { rollEvents() }
         rollTenantEvent(); rollKidEvent()
         if c.alive && s.pending == nil && c.prison == nil { yearMeet(c.age < 5 ? nil : c.age < 18 ? "school" : c.job != nil ? "work" : "town") }

@@ -40,6 +40,7 @@ public struct ActorCareer: Codable, Equatable {
     public struct Honor: Codable, Equatable { public var k, t: String; public var age: Int; public var done: Bool }
     public var show: Show?
     public var film: Film?
+    public var childOffered, childStarted, childActive: Bool?
     public var familyPaid: Int?
     public var professional: Int?
     public struct Credit: Codable, Equatable {
@@ -54,6 +55,8 @@ public struct ActorCareer: Codable, Equatable {
         public var cut, audience, viewers: Int?
         public var noms, wins: Int?
         public var hit, reb, voice: Bool?
+        public var child: Bool? = nil
+        public var parentShare: Int? = nil
         public var fmt: String?
         public var lin: Lin?
         public var audienceScore: Int? {
@@ -330,6 +333,17 @@ extension Game {
     }
     private func cast(_ command: String) -> Result {
         let lesson = ["lesson","train","paylesson"].contains(command)
+        if childActorActive && !lesson {
+            if command == "childQuit" {
+                let info = PurchaseInfo(sid:"casting",lid:"",icon:"mask",title:"Step away from acting?",cat:"Acting",desc:"Stop parent-arranged auditions and coaching. You keep your credits and skills; your fan accounts stay supervised until 16.",buttons:[("Stop acting","childQuitConfirm"),("Keep acting","cancel")])
+                return Result(m:"",ok:false,ask:info)
+            }
+            if command == "childQuitConfirm" {
+                c.actor?.childActive = false
+                return R("You asked your parents to stop arranging acting work.")
+            }
+            return NO("Your parents manage auditions until adulthood.")
+        }
         guard c.prison == nil, (lesson ? c.age >= 8 : c.age >= 14 && (!c.retired || command.hasPrefix("contact"))) else { return NO("Acting is unavailable right now.") }
         var a = c.actor ?? ActorCareer()
         defer { c.actor = a }

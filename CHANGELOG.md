@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Rare child actor pathway (web + Swift): eligible ages 6–8 have a 0.5% annual offer; accepted children train, audition for age-appropriate roles, retain 30% of pay, and build credits and fame. Parents run Instagram/YouTube until 16; at 18 the normal acting career opens with all progress and a starter agent after three credits. DEV → Acting forces the real prompt. School navigation now opens from the first enrolled year (including age 11 middle school); all 41 club skill mappings retained. Web engine regression tests passed; Swift and browser verification pending.
 - School clubs and teams (web + Swift): 41 activities, age-up skill gains and saved participation years. Drama grants +6 acting skill/year and up to +7 casting fit; relevant ordinary jobs gain +2 percentage points per completed club year (cap +12), never bypassing qualifications. Membership and two-club cap remain unchanged; earned benefits persist after leaving school. Engine tests passed; Swift/browser verification pending.
 - Acting classes (web + Swift): initial parental approval bases 35% poor, 65% middle, 90% rich, subject to household modifiers. Once a parent has funded a lesson, parental support persists until age 18 while a parent is available; no further approval rolls, three total sessions per year. Before approval, two refusals lock parental funding for that year. Web engine tested; Swift and Playwright not available here.
 - Rental profitability (web + Swift): annual upkeep now 0.08–0.20% of current value, market rent yield 10% before condition adjustment (old 6.5%), maintenance and damage costs lowered, manager retainer capped at 0.1% per property. Old leases receive a one-time rate and tenant-income correction at age-up; existing deposits unchanged. Managed vacancies filled during the year collect 10 months of rent, and managers screen up to eight applicants. Six-year seeded simulations show net profit grows for larger cash and financed portfolios; exceptional losses still possible.
@@ -59,7 +60,8 @@ _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - **Riot mini-game:** planned as a snake-style game where you gather 10 inmates and then the riot happens (injuries, deaths, extended sentence). For now it is a prompt (`riotPrompt`/`resolveRiot` in `web/src/actions.js`; `Core/PrisonLife.swift`). Build the game once portraits exist.
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
-### Build and test status (updated 2026-12-20)
+### Build and test status (updated 2026-12-21)
+- Child actor pathway: child_actor.js, school_club_skills.js, acting_parent_balance.js and actor_engine.js pass. Added 375×667 child_actor_ui.js and native testChildActorPathway; Chromium wrapper exists but actual binary absent, and Swift compiler unavailable.
 - Rental rebalance and employee action log: web engine regressions pass, including 60 seeds for each 1/2/5/10-property portfolio over six years (cash and mortgages) and new tenant/legacy save handling. Portfolio, employee, actor mortgage and car value regressions pass. Swift changes/tests and web browser rendering unverified here (Swift unavailable, Chromium binary missing).
 - Rental balance, portfolio, actor mortgage, employees and car value web regressions passed; Swift regression added but toolchain unavailable.
 - Chromium Property Manager regression passed, including switch layout at 320, 375 and 430px, tap and keyboard behavior, and rent adjustment terms. Swift tooling is unavailable here.
@@ -122,6 +124,26 @@ _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (rare parent-managed childhood acting career) – 2026-12-21, ChatGPT
+**What the owner asked for:** A rare event at ages 6–8 where parents push their child into acting, manage most earnings and social media until 16, and build a portfolio for an easier professional career after school. Add a dev trigger; verify middle/high school clubs and relevant skill links.
+
+**What changed for the player:**
+- 0.5% chance each eligible birthday from 6–8 (at most ~1.5% across all three), once offered per life, with a living parent and no pending event. Accept or decline; accepting gives +4 skill, permanent parent-funded classes and two supervised fan accounts.
+- On subsequent birthdays through age 17, +3–6 acting skill, 35% + 0.6 percentage points per current skill point booking odds (85% cap), original educational shorts, commercials, family TV and movie roles. Gross is local-priced $400–1,200 + skill × $20–80, plus $500–3,500 at 13+. Parents retain 70%, player receives 30%. Paid credits, recognition (+1–4, childhood acting recognition capped at 40), fans and performance persist; 25% of booked years cost 1–4 grades and 2–5 stress. Unsuccessful auditions still train. Child credits show the actual split in Filmography rather than agent commission; no duplicate annual pay or residuals.
+- Parents create Instagram and YouTube accounts, initially 15–60 followers each; supervised annual posts (2–4/account) add 25–150 followers plus 100–500 in a booked year, in addition to role fan gains and standard passive growth. Manual social actions and social income are unavailable until 16; accounts and followers transfer intact. Player can stop acting with confirmation; supervision remains until 16. Without living parents, child acting stops.
+- Child Actor appears in Occupation and Special Careers during the pathway; adult auditions and fame activities are parent-managed/locked during it. Age 18 retains credits, fame, skill and fans, and provides the entry-level agency if at least three speaking credits; ordinary career gates and auditions still apply. No automatic superstar status.
+- DEV → Acting → Force child actor event (ages 6–8 with eligible parent and no existing offer). Fixed enrolled school navigation at age 5+ so 11-year-old middle-school students can actually access existing clubs. All 41 club/skill and career mappings from previous commit remain unchanged.
+
+**How it works (code):** Web work.js childActorOffer, resolveChildActor, childActorYear, actorYear/actorAction; engine.js birthday/choice routing; extras.js social/fame restrictions and income; dev.js developer trigger; screens2.js/ui.js career, school, social and credit rows. Swift ActorCareer adds optional childOffered, childStarted, childActive and optional credit child/parentShare fields for old-save compatibility; ActingDepth.swift mirrors yearly/prompt logic; Aging.swift, Events.swift, Extras.swift, Fame.swift, Dev.swift and SwiftUI routes/rows mirror web. No new global content tables.
+
+**Web ↔ Swift parity:** Implemented in both; Swift not compiled.
+
+**Tests:** child_actor.js passes forced/declined/rare (12 offers in 3,000 seeded eligible birthdays), parent split, annual skill growth, real age-up, supervised social access, quit/orphan, save persistence and adult transition; school_club_skills.js, acting_parent_balance.js and actor_engine.js pass. Added child_actor_ui.js for 375×667 taps, but Chromium binary unavailable; added testChildActorPathway in Swift, compiler unavailable.
+
+**Files touched:** TrueLife/Core/Acting.swift, ActingDepth.swift, Aging.swift, Dev.swift, Events.swift, Extras.swift, Fame.swift, TrueLife/Views/AssetsScreens.swift, DevConsole.swift, WorkScreens.swift, Tests/LifeSimCoreTests/CoreTests.swift, web/src/dev.js, engine.js, extras.js, screens2.js, ui.js, work.js, web/dist/index.html, web/test/child_actor.js, child_actor_ui.js, CHANGELOG.md.
+
+**Not done / follow-ups:** Compile Swift and verify mobile prompt layout/tap flow when toolchains are available; tune childhood career balance after playtesting.
 
 ### Added (school club skill and career progression) – 2026-12-21, ChatGPT
 **What the owner asked for:** Middle/high school extracurriculars should passively develop skills and improve access to applicable careers, especially drama and acting.

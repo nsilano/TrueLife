@@ -34,7 +34,7 @@ struct AssetsScreen: View {
             SectionTitle("Misc.")
             if !c.items.isEmpty { link(.items, "gift", "Belongings", "\(c.items.count) item(s)") }
             if c.age >= 18 { lockedRow("chart", "Investments") }
-            if c.age < 13 { Row(icon: "chat", key: "s:social", title: "Social Media", sub: "Unlocks at age 13", off: true) }
+            if c.age < 13 && !store.game.parentSocial { Row(icon: "chat", key: "s:social", title: "Social Media", sub: "Unlocks at age 13", off: true) }
             else { NavigationLink(value: Route.social) { Row(icon: "chat", key: "s:social", title: "Social Media", sub: g.socTotal() > 0 ? "\(Game.fmtK(g.socTotal())) followers" : "Your accounts and followers", nav: true) }.buttonStyle(.plain) }
             if c.age >= 13 { link(.shopping, "bag", "Shopping", "Cars, homes, jewelry, boats and more") }
         }

@@ -743,6 +743,43 @@ final class CoreTests: XCTestCase {
         g.c.ed.stage = "finished"; g.schoolYear()
         XCTAssertTrue((g.c.ed.clubs ?? []).isEmpty); XCTAssertNil(g.c.ed.clique)
     }
+    func testChildActorPathway() throws {
+        let g = try makeGame()
+        g.newLife("Child","Actor","female",country:"United States")
+        g.c.age = 5; g.s.pending = nil
+        XCTAssertFalse(g.devChildActor().ok)
+        g.c.age = 6
+        XCTAssertTrue(g.devChildActor().ok)
+        XCTAssertEqual(g.s.pending?.kind,"childactor")
+        g.choose(0)
+        XCTAssertTrue(g.childActorActive); XCTAssertTrue(g.parentSocial)
+        XCTAssertEqual(g.c.actor?.skill,4)
+        XCTAssertEqual(g.c.social.acc?.count,2)
+        XCTAssertFalse(g.socJoin("tiktok").ok)
+        XCTAssertFalse(g.actorAction("agent").ok)
+        for age in 7...17 {
+            g.c.age = age; g.c.yr = YearFlags()
+            let cash = g.c.money, skill = g.c.actor?.skill ?? 0
+            g.childActorYear()
+            XCTAssertEqual(g.c.money-cash,g.actingPaid)
+            XCTAssertGreaterThanOrEqual(g.c.actor?.skill ?? 0,skill+3)
+            XCTAssertEqual(g.parentSocial,age<16)
+        }
+        let a = try XCTUnwrap(g.c.actor)
+        for credit in a.credits {
+            XCTAssertTrue(credit.child == true)
+            XCTAssertEqual((credit.parentShare ?? 0)+credit.net,credit.rate)
+            XCTAssertEqual(credit.net,jsRound(Double(credit.rate ?? 0)*0.3))
+        }
+        g.c.age = 18; g.childActorYear()
+        XCTAssertFalse(g.childActorActive); XCTAssertNil(g.socialStop())
+        XCTAssertEqual(g.c.actor?.credits,a.credits)
+        XCTAssertEqual(g.c.actor?.skill,a.skill)
+        if a.credits.count >= 3 { XCTAssertEqual(g.c.actor?.agent,0) }
+        let saved = try JSONEncoder().encode(g.c)
+        let decoded = try JSONDecoder().decode(Character.self,from:saved)
+        XCTAssertEqual(decoded.actor,g.c.actor)
+    }
     func testSchoolClubCareerSkills() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil, country: "United States")

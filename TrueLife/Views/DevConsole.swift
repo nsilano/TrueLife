@@ -63,7 +63,7 @@ struct DevConsole: View {
 
                 head("Acting")
                 Text("Acting skill: \(store.c.actor?.skill ?? 0)/100").font(Theme.font(12)).foregroundStyle(Theme.muted)
-                FlowRow { chip("Max acting skill (100%)") { go { g.devActorSkill() } } }
+                FlowRow { chip("Max acting skill (100%)") { go { g.devActorSkill() } }; chip("Force child actor event") { go { g.devChildActor(); }; if g.s.pending?.kind == "childactor" { open = false } } }
 
                 head("Social media potential")
                 Text("Now: \(store.c.social.tier.flatMap { Game.socTiers[$0]?.name } ?? "Not rolled yet")\(store.c.social.broke == true ? " · big break used" : "")").font(Theme.font(12)).foregroundStyle(Theme.muted)

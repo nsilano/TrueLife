@@ -67,6 +67,7 @@ extension Game {
     }
     public func fameAction(_ cmd: String) -> Result {
         act(0) {
+            if childActorActive { return NO("Your parents manage your public appearances until adulthood.") }
             let parts = cmd.components(separatedBy:"|"), k = parts[0], mode = parts.count > 1 ? parts[1] : "", v = fame
             guard let row = Self.fameActs.first(where: { $0.0 == k }), fameAvailable else { return NO("You need at least 10% fame to do that.") }
             guard yrCount("fame:" + k) == 0 else { return NO("You've already done this activity this year.") }

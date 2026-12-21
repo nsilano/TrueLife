@@ -6,6 +6,7 @@ struct WorkScreen: View {
         let _ = store.rev
         let g = store.game, c = store.c
         Page(title: "Occupation") {
+            if g.childActorActive { NavigationLink(value: Route.casting("actor")) { Row(icon:"film",art:"actor_career",title:"Child Actor",sub:"Parent-managed career · Acting skill",bar:c.actor?.skill ?? 0,nav:true) }.buttonStyle(.plain) }
             if let actor = c.actor, actor.show != nil || actor.film != nil {
                 NavigationLink(value: Route.casting("actor")) { Row(icon:"film",title:actor.show?.title ?? actor.film?.title ?? "Actor",sub:"Current role · Performance",bar:actor.show?.perf ?? actor.film?.perf,nav:true) }.buttonStyle(.plain)
             }
@@ -25,13 +26,13 @@ struct WorkScreen: View {
 
             // every option is listed; ones you are too young for (or retired from) are greyed out with the reason
             SectionTitle("All")
-            gate(c, 12, "cap", "Education") { AnyView(NavigationLink(value: Route.programs) { Row(icon: "cap", title: "Education", sub: c.age >= 17 ? "Go back to school" : g.eduSummary, nav: true) }.buttonStyle(.plain)) }
+            gate(c, g.inSchool ? 5 : 12, "cap", "Education") { AnyView(NavigationLink(value: Route.programs) { Row(icon: "cap", title: "Education", sub: c.age >= 17 ? "Go back to school" : g.eduSummary, nav: true) }.buttonStyle(.plain)) }
             gate(c, 12, "wrench", "Freelance Gigs") { AnyView(NavigationLink(value: Route.gigs) { Row(icon: "wrench", title: "Freelance Gigs", sub: "Make some quick money", nav: true) }.buttonStyle(.plain)) }
             gate(c, 18, "id", "Job Recruiter", retired: true) { AnyView(NavigationLink(value: Route.recruiter) { Row(icon: "id", title: "Job Recruiter", sub: "Visit the job recruiter", nav: true) }.buttonStyle(.plain)) }
             gate(c, 16, "wallet", "Jobs", retired: true) { AnyView(NavigationLink(value: Route.sector("board")) { Row(icon: "wallet", title: "Jobs", sub: c.job != nil && c.job?.partTime == false ? "Look for a different job" : "Browse full-time job listings", nav: true) }.buttonStyle(.plain)) }
             gate(c, 17, "shield", "Military", retired: true) { AnyView(NavigationLink(value: Route.military) { Row(icon: "shield", title: "Military", sub: "Join the military", nav: true) }.buttonStyle(.plain)) }
             gate(c, 14, "clock", "Part-Time Jobs", retired: true) { AnyView(NavigationLink(value: Route.partTime) { Row(icon: "clock", title: "Part-Time Jobs", sub: "Browse hourly job listings", nav: true) }.buttonStyle(.plain)) }
-            gate(c, 14, "star", "Special Careers", retired: true) { AnyView(NavigationLink(value: Route.special) { Row(icon: "star", title: "Special Careers", sub: "Acting for film and TV", nav: true) }.buttonStyle(.plain)) }
+            gate(c, g.childActorActive ? 6 : 14, "star", "Special Careers", retired: true) { AnyView(NavigationLink(value: Route.special) { Row(icon: "star", title: "Special Careers", sub: "Acting for film and TV", nav: true) }.buttonStyle(.plain)) }
         }
     }
     /// A menu row that is locked until `min` age (or while retired) and otherwise shows what `open` builds.
@@ -186,6 +187,7 @@ struct SocialScreen: View {
         let g = store.game, s = store.c.social, accs = s.acc ?? [:], inc = g.socialIncome(), stop = g.socialStop()
         let mine = Game.platOrder.filter { accs[$0] != nil }, rest = Game.platOrder.filter { accs[$0] == nil }
         Page(title: "Social Media") {
+            if g.parentSocial { Note("Account management: Parents · until age 16") }
             Note("\(Game.fmtK(g.socTotal())) followers · \(s.handle ?? "Not signed up yet") · \(s.posts) posts\(s.ft == true ? " · " + g.creatorTitle : "") · Fame: \(g.fame > 0 ? "\(g.fameWord) (\(g.fame)/100)" + (store.c.fameDev == nil ? ", known for " + g.fameParts.sorted { $0.1 > $1.1 }.map { $0.0 }.joined(separator: ", ") : "") : "Unknown") · Social media income: \(inc > 0 ? Fmt.money(inc) + "/yr" : "needs 10K followers")")
             if !mine.isEmpty {
                 SectionTitle("Your accounts")
@@ -335,7 +337,14 @@ struct CastingScreen: View {
                 SectionTitle("Available careers")
                 link("actor","mask","Actor","Build a career in movies and television", art: "actor_career")
             case "actor", "production":
-                if a.show != nil || a.film != nil {
+                if g.childActorActive {
+                    Note("Child actor · Managed by your parents")
+                    StatBarRow(label:"Acting skill",value:a.skill,labelWidth:132)
+                    StatBarRow(label:"Recognition",value:a.renown,labelWidth:132)
+                    Note("\(a.credits.count) completed credits · Your earnings: \(Fmt.money(a.credits.reduce(0) { $0 + $1.net })) · Parents’ share: \(Fmt.money(a.credits.reduce(0) { $0 + ($1.parentShare ?? 0) }))")
+                    link("credits","film","Filmography","Your childhood roles",art:"film_reel")
+                    Row(icon:"exit",title:"Stop Acting",sub:"Ask your parents to end your acting career") { choose("childQuit") }
+                } else if a.show != nil || a.film != nil {
                     let tv = a.show != nil
                     let members = a.show?.cast ?? a.film?.cast ?? []
                     Row(icon:"id",art:"acting_part",title:a.show?.part ?? a.film?.part ?? "",sub:(a.show?.role ?? a.film?.role ?? "") + " · Performance",bar:a.show?.perf ?? a.film?.perf) { choose("details") }
@@ -457,7 +466,9 @@ struct ActorCreditContent: View {
             PopupRows(rows:[amount("Production budget",x.budget),amount("Worldwide box office",box),item("Gross / budget",x.budget.flatMap { $0 > 0 ? String(format:"%.2f×",Double(box)/Double($0)) : nil })].compactMap { $0 })
         }
         SectionTitle("Earnings", art: "payday")
+        if x.child == true { PopupRows(rows:[amount("Gross earnings",x.rate),amount("Parents’ share (70%)",x.parentShare),amount("Your share (30%)",x.net)].compactMap { $0 }) } else {
         PopupRows(rows:[amount(tv ? "Per episode":"Guaranteed fee",x.rate),amount(x.share.map { "Box office share (\($0)%)" } ?? "Box office share",x.sharePay),amount("Gross earnings",x.fee.map { x.net + $0 }),amount(x.cut.map { "Agent commission (\($0)%)" } ?? "Agent commission",x.fee),amount("Take-home pay",x.net)].compactMap { $0 })
+        }
     }
 }
 

@@ -73,7 +73,7 @@ const FOLLOWER_PACKS=[[1000,15],[10000,120],[100000,1000],[1000000,9000]];
 const SPONSORS=["Brightbean Coffee","Zipwave Energy","Nestwell Mattresses","Glowmint Toothpaste","Pocketpal Phone Cases","Fernwood Skincare","Crunchwise Snacks","Pulseband Fitness","Tidewater Swimwear","Snugpaw Pet Treats","Cloudnest Pillows","Saltbay Sunglasses","Hearthbox Meal Kits","Velvet Lane Candles","Trailmark Backpacks","Sparkfizz Soda"];
 const FAMILY_RELS=new Set(["mother","father","sibling","brother","sister","spouse","partner","fiance","child","grandmother","grandfather","grandchild","stepparent","stepchild"]);
 const fmtK=n=>n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,"")+"M":n>=1e3?(n/1e3).toFixed(n>=1e4?0:1).replace(/\.0$/,"")+"K":String(n);
-function socialStop(){const c=C();if(c.prison)return"No internet in here.";if(c.age<13)return"You have to be 13 to sign up for social media.";return null}
+function socialStop(){const c=C();if(c.prison)return"No internet in here.";if(parentSocial())return"Your parents manage these accounts until age 16.";if(c.age<13)return"You have to be 13 to sign up for social media.";return null}
 function soc(){const c=C(),s=c.social||(c.social={followers:0,posts:0});if(!s.acc){s.acc={};if(s.followers>0)s.acc.instagram={f:s.followers,fake:0,posts:s.posts||0,yp:0,ver:false,vreq:-1,sp:0,vir:0}}return s}
 const socAcc=pid=>soc().acc[pid]||null;
 const accTotal=a=>a.f+a.fake;
@@ -204,7 +204,7 @@ function socAppear(){const st=appearStop();if(st)return R(st,false);const s=soc(
  return act(15,()=>{s.appear=true;const pay=Math.round(px(Math.min(socReal(),1e8)*.01*(.7+rnd()*.6)));C().money+=pay;add("mood",4);
   return R(pick([`You hosted a meet-and-greet and got paid ${money(pay)}.`,`You showed up at a launch party for an hour and got paid ${money(pay)}.`,`You presented an award at a show and got paid ${money(pay)}.`]))})}
 // Yearly income from social media, row by row (creator payouts, subscriptions, merch, ambassador deal).
-function socialIncomeRows(){const c=C(),s=c.social;if(!s||!s.acc)return[];const L=[];let t=0;
+function socialIncomeRows(){const c=C(),s=c.social;if(parentSocial()||!s||!s.acc)return[];const L=[];let t=0;
  for(const pid in s.acc){const a=s.acc[pid],P=PLATFORMS[pid];if(!P||a.f<10000)continue;t+=Math.min(a.f,2e7)*.03*P.pay*(a.yp?1:.25)}
  if(t)L.push(["Social media payouts",Math.round(px(t))]);
  const sub=Object.keys(s.acc).reduce((x,pid)=>x+subsYear(pid),0);if(sub)L.push(["Fan subscriptions",sub]);
@@ -341,7 +341,7 @@ const FAME_ACTS=[["book","Book","Publish a memoir","book"],["commercial","Commer
 function fameAvailable(){return fame()>=10&&!C().prison}
 function fameQuote(k,v=fame()){const t=Math.max(0,(v-10)/90),mult=t*t*t;return px(k==="commercial"?2500+Math.round(1500000*mult):k==="photo"?1500+Math.round(150000*mult):4000+Math.round(75000*mult))}
 function fameAction(cmd){return act(0,()=>{
- const c=C(),[k,mode]=cmd.split("|"),row=FAME_ACTS.find(x=>x[0]===k),v=fame();
+ const c=C();if(childActorActive())return R("Your parents manage your public appearances until adulthood.",false);const [k,mode]=cmd.split("|"),row=FAME_ACTS.find(x=>x[0]===k),v=fame();
  if(!row||!fameAvailable())return R("You need at least 10% fame to do that.",false);
  if(yrCount("fame:"+k))return R("You've already done this activity this year.",false);
  const cost=px(1000),copies=1000+v*v*2,royalty=px(3),quote=fameQuote(k,v);
