@@ -231,7 +231,7 @@ extension Game {
             c.garage[i].used = c.age
             c.money -= cost; if withStaff, var crew = m { crew.trips += 1; c.staff?[role] = crew }; add("mood", ri(5, 9)); calm(12); add("stress", -8); glow(2)
             if g.cond < 30 && ch(0.3) { add("mood", -4); return R("Your \(g.name) broke down halfway. You spent the day waiting for help.") }
-            if withStaff, let crew = m { return R("\(crew.name) took you out in your \(g.name). You paid \(Fmt.money(cost)) for fuel and crew.") }
+            if withStaff, let crew = m { return R("\(crew.name) took you out in your \(g.name). You paid \(Fmt.money(cost)) in total: \(Fmt.money(cost - fuel)) for their service and \(Fmt.money(fuel)) for fuel.") }
             return R(pickS(g.kind == "boat" ? ["You spent the day on the water in your \(g.name).", "You cruised out at sunrise and watched the sea turn gold."] : ["You took your \(g.name) up for a spin and the world looked tiny.", "You flew somewhere just for lunch. Because you can."]))
         }
     }

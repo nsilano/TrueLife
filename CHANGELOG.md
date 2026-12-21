@@ -121,6 +121,23 @@ _Last updated: 2026-12-20 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 ## [Unreleased]
 
+### Fixed (crewed outing message showed only the pilot fee) – 2026-12-21, Claude
+**What the owner asked for:** The numbers in the "Time well spent" popup didn't match (it said $14,850 but $136,756 was charged).
+
+**What changed for the player:**
+- Taking a jet, plane or boat out with your hired crew now says the total and the split, e.g. "You paid $X in total: $fee for their service and $fuel for fuel." The charge itself is unchanged (fuel 0.2% of value, min $50, plus the crew fee). The old text showed only the crew fee.
+
+**How it works (code):**
+- Web: `web/src/market.js` `useGarage` message. Swift: `TrueLife/Core/Market.swift` `useGarage` message (it showed the total as "fuel and crew"; now also split out).
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** No test checked the old text. `swift build` OK.
+
+**Files touched:** web/src/market.js, web/dist/index.html, TrueLife/Core/Market.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Fuel for big jets is large (0.2% of value per outing); say if it should be lower.
+
 ### Changed (bigger red carpet, interview and awards text banks) – 2026-12-21, Claude
 **What the owner asked for:** More prompts for the red carpet, premiere interviews and award shows, because the same questions came up every time.
 
