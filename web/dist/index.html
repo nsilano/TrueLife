@@ -6436,10 +6436,9 @@ function peopleScreen(){const c=C(),a=alive().filter(p=>p.rel!=="cast");let h=""
  if(gone.length)h+=sec("In memory")+card(null,gone.map(p=>`<div class="muted">${esc(p.first+(p.last?" "+p.last:""))} · ${esc(relLabel(p))} · died at ${p.age}</div>`).join(""));
  if(!a.length)h+=card(null,`<div class="muted">No one in your life right now.</div>`);
  return{title:"Relationships",html:h}}
-function loveScreen(){const c=C(),p=partner(),kids=ppl("child"),row=(x,title,sub,off)=>li({a:"lovesearch",x,title,sub,off,icon:"heart"});
+function loveScreen(){const c=C(),p=partner(),row=(x,title,sub,off)=>li({a:"lovesearch",x,title,sub,off,icon:"heart"});
  let h=p?sec("Your partner")+personRow(p):sec("Meet someone")+row("date","Find a Date","Meet someone in person",!canMeetLove())+row("app","Dating App",c.age<18?"Unlocks at 18":"Find a match",c.age<18)+row("lgbt","LGBTQ Dating App",c.age<18?"Unlocks at 18":"Meet a same-gender match",c.age<18)+row("celebrity","Celebrity Dating",c.age<18?"Unlocks at 18":fame()<30?"Needs 30 fame":"Meet a famous match",c.age<18||fame()<30)+row("casual","Casual Dating",c.age<18?"Unlocks at 18":"Meet without a relationship commitment",c.age<18);
  if(c.age>=18)h+=sec("Family planning")+li({a:"do",x:"adopt",title:"Adoption",sub:adoptStop()||"Apply to adopt a child",icon:"baby",off:!!adoptStop()})+li({a:"go",x:"group|fertility",title:"Fertility Clinic",sub:"Explore fertility options",icon:"heart",nav:true});
- if(kids.length)h+=sec("Your children")+kids.map(personRow).join("");
  return {title:"Love",html:h}}
 function personScreen(id){const p=person(id),c=C();
  if(!p||!p.alive)return{title:"People",html:card(null,`<div class="muted">They're no longer in your life.</div>`)};

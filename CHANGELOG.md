@@ -8,7 +8,7 @@ _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 ### State of the game right now
 - Filmography/full-screen menus (web + Swift source): no giant decorative header icons (global web guard; Swift credit detail already has no hero). Web rows no longer shrink to overlap. 1,024 unique casting character names across film, TV and voice, same season/franchise names preserved; old duplicated names repaired on load/undo, oldest role kept. Seven web engine suites pass; browser and Swift execution unavailable.
 - Concurrent acting (web + Swift source): Actor → Auditions remains reachable while booked; one TV role and one movie/voice role per year, independent 3 practices, 1 character development and 1 publicity stunt per production. Cast rehearsals target selected project; an ongoing TV show blocks another series even after the year resets. Film sequel/spinoff offers get one direct prompt when a film slot is free, even with TV active. Claude's prior slow TV reboot and profit-share logic retained.
-- Love and parenting (web + Swift source): Activities → Love at 14, age-appropriate in-person dating, adult dating/LGBTQ/celebrity/casual matches, six deliberate searches per year; adult celebrity app requires 30 fame. Partner and children link directly to their relationship pages. Marriage, pregnancy, adoption and fertility clinic use existing game systems. New anniversary, counseling, private time, birth-control discussion, renewal of vows, parenting and allowance actions. Existing children age and have relationship costs/events. Web engine tests pass; native compile and browser test pending.
+- Love and parenting (web + Swift source): Activities → Love at 14, age-appropriate in-person dating, adult dating/LGBTQ/celebrity/casual matches, six deliberate searches per year; adult celebrity app requires 30 fame. The partner links directly from Love; children are listed only in Relationships. Marriage, pregnancy, adoption and fertility clinic use existing game systems. New anniversary, counseling, private time, birth-control discussion, renewal of vows, parenting and allowance actions. Existing children age and have relationship costs/events. Web engine tests pass; native compile and browser test pending.
 - Fame balance (web + Swift source): Claude's actor renown taper and studio leverage retained. Public positive fame deltas below 90 are halved (rounded, minimum 1), negative deltas unchanged. Social, wealth and non-acting special-career fame curves reduced; this recalculates source-based fame for old saves without changing followers, money, credits or actor renown.
 - TV franchise cooldown, speaking credits, mortgages and credit (web + Swift): successful TV seasons no longer spawn immediate sequels. Annual follow-up roll 10% across eligible franchises, five years since last completed season and last offer, no active same-lineage production, one active TV offer at a time. Reboots only after 12 years; duplicate/too-early legacy offers suppressed, title history prevents identical new offers. Actor page and eligibility text distinguish speaking from all credits. Primary and investment homes have confirmed full mortgage payoff, closing the last loan of a type may lower score 6 points. Credit builds via on-time mortgage/car/student/personal/rent-reporting payments; inquiries and missed years wear off. Web engine regressions passed, native/browser verification pending.
 - Prompt dismissal and martial labels (web + Swift): shared purchase/action popup rendering now uses one explicit dismissal (Back for read-only menus, Never mind for cancellable actions, existing result acknowledgments retained), instead of duplicating it with the generic close button. Mandatory choices and real contract return navigation remain. The fight dropdown labels each trained move with its existing martial style (e.g. Armbar (Jiu-Jitsu), Jab (Boxing)); basic moves and all mechanics/IDs unchanged. Engine tests passed; native/browser verification pending.
@@ -131,6 +131,7 @@ _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 6. Investigate the failing web tests listed above.
 
 ### Owner's standing requests and preferences
+- Children belong only in Relationships, never in the Love menu. Do not add unsolicited menu entries or gameplay beyond the owner's explicit requests.
 - No oversized standalone decorative icons above any full-screen menu/detail page; normal row icons remain. Do not reintroduce them.
 - Do not show redundant Back and Never mind buttons. A menu or information panel gets Back; a voluntary action confirmation gets Never mind; completed results keep their acknowledgement. Do not add a second fallback dismissal when one already exists.
 - Only make changes explicitly requested by the owner. No unsolicited decorative UI, features, text or layout changes.
@@ -142,6 +143,27 @@ _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Removed (children list from Love) – 2026-12-21, ChatGPT
+**What the owner asked for:** Remove the unsolicited children listing in Love; change only what is requested.
+
+**What changed for the player:**
+- The "Your children" section and its child rows are gone from Love. Children and their existing actions remain under Relationships → Children.
+- Dating, partner, adoption and fertility controls are unchanged. No save data or mechanics altered.
+
+**How it works (code):**
+- Web: ui.js loveScreen no longer loads or renders child rows.
+- Swift: PeopleScreens.swift LoveScreen no longer renders the child section.
+- No data/schema changes.
+
+**Web ↔ Swift parity:** Done in both source trees.
+
+**Tests:** love_children.js passes (rendered Love and Relationships with an existing child and with/without spouse); love_and_projects.js passes. Swift not compiled; toolchain unavailable. Browser execution unavailable; no new interactive controls added.
+
+**Files touched:** web/src/ui.js, web/dist/index.html, web/test/love_children.js, TrueLife/Views/PeopleScreens.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Native build verification.
+
 
 ### Fixed (Give Money slider showed one amount and gave another) – 2026-12-21, Claude
 **What the owner asked for:** Screenshots: the Give Money prompt said $100 but the result said "You gave Olivia $20".

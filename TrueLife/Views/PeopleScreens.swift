@@ -58,12 +58,6 @@ struct LoveScreen: View {
                 Row(icon:"baby",title:"Adoption",sub:g.adoptStop() ?? "Apply to adopt a child",off:g.adoptStop() != nil) { if let stop = g.adoptStop() { store.run { .no(stop) } } else { g.adoptOffers(); store.adoptOpen = true } }
                 NavigationLink(value: Route.group("fertility")) { Row(icon:"heart",title:"Fertility Clinic",sub:"Explore fertility options",nav:true) }.buttonStyle(.plain)
             }
-            if !g.ppl("child").isEmpty {
-                SectionTitle("Your children")
-                ForEach(g.ppl("child")) { p in
-                    NavigationLink(value: Route.person(p.id)) { Row(icon:"baby",title:p.first + " " + p.last,sub:"Age " + String(p.age),bar:p.close,nav:true) }.buttonStyle(.plain)
-                }
-            }
         }
     }
     private func match(_ mode:String,_ title:String,_ sub:String,_ off:Bool) -> some View {
