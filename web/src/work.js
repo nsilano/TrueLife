@@ -385,7 +385,9 @@ function pmManage(p){const c=C(),m=c.pm;if(!m||!p.addr)return;const rep=m.rep||(
  const T=pmTerms();if(!p.tn&&p.rented===false){const L={rent:pmRent(p),feat:"none",loc:p.loc||"quiet",pet:"cats",dep:"1"},minImp=[30,45,60][m.lvl-1];
   if(ch((.5+m.skill/200)*Math.min(1,listingChance(p,L)/.97)))for(let k=0;k<3;k++){const t=mkCandidate(p,L);if(t.imp>=minImp&&t.cr>=T.minCr&&t.crim<=(m.lvl>=2?0:1)){moveIn(p,L,t);rep.found++;write(`${m.name} found a tenant for ${p.addr}: ${t.first} ${t.last} at ${money(L.rent)} a month.`);break}}}
  const t=p.tn;if(!t)return;
- if(T.auto){if(p.pmAdj==null)p.pmAdj=c.age;else if(c.age-p.pmAdj>=2){p.pmAdj=c.age;const target=pmRent(p);if(target>t.rent){t.rent=target;t.sat=clamp(t.sat-3);m.rep.raised=(m.rep.raised||0)+1;write(`${m.name} raised the rent at ${p.addr} to ${money(target)} a month to match the property value.`)}}}
+ if(m.lvl>=2){const pen=m.lvl>=3?80:65;if(p.cond!=null&&p.cond<pen&&t.sat<75){const mc=maintCost(p);c.money-=mc;p.cond=Math.min(100,p.cond+ri(6,12));t.sat=clamp(t.sat+3);m.rep.care=(m.rep.care||0)+1}
+  else if(t.sat<65){c.money-=px(200);t.sat=clamp(t.sat+ri(2,4));m.rep.care=(m.rep.care||0)+1}}
+ if(T.auto){if(p.pmAdj==null)p.pmAdj=c.age;else if(c.age-p.pmAdj>=2){const target=pmRent(p),d=pmRaise(p,t,m,target);if(d.hold!==undefined)m.rep.held=(m.rep.held||0)+1;else if(d.rent>t.rent){p.pmAdj=c.age;t.rent=d.rent;t.sat=clamp(t.sat-d.hit);m.rep.raised=(m.rep.raised||0)+1;write(`${m.name} raised the rent at ${p.addr} to ${money(d.rent)} a month.`+(d.rent<target?" They kept it gradual so "+t.first+" would stay happy.":""))}else p.pmAdj=c.age}}
  if(m.lvl>=3)t.sat=clamp(t.sat+ri(0,2));
  if(m.lvl>=2&&p.insp!==c.age){p.insp=c.age;rep.insp++;t.sat=clamp(t.sat+1);
   if(ch(.15)){const dmg=Math.max(px(300),Math.round(p.value*ri(2,8)/1000)),pays=ch(t.sat>=50?.7:.5);if(!pays)c.money-=dmg;t.sat=clamp(t.sat-4);if(p.cond!=null)p.cond=Math.min(100,p.cond+ri(8,14));rep.repairs++;
@@ -396,6 +398,13 @@ const pmRent=p=>{const mk=pmTerms().markup,raw=marketRent(p)*(1+mk/100),s=rentSt
 const pmMk=v=>(v>0?"+":"")+v+"%",pmCr=v=>v<=300?"Any":String(v);
 const pmRetainer=m=>px(1000*m.lvl);
 function pmFee(rev,m=C().pm){return Math.round(rev*m.pct/100)+C().props.length*pmRetainer(m)}
+// The manager decides each raise: they hold off if the tenant is unhappy, late, stretched, or about to renew unhappy; otherwise they raise by a step sized to how happy the tenant is, never below 55 satisfaction.
+function pmRaise(p,t,m,target){const gap=target/t.rent-1;if(gap<=.01)return{rent:t.rent,hit:0};
+ if(t.sat<55||t.late||(t.inc&&target*12>t.inc*.5)||(t.term<=1&&t.sat<70))return{hold:"no"};
+ let step=Math.min(gap,(t.sat>=80?.10:t.sat>=70?.06:.03)*(.7+m.skill/150));let hit=Math.round(1+step*40);
+ while(hit>t.sat-55&&step>.01){step*=.7;hit=Math.round(1+step*40)}
+ if(hit>t.sat-55)return{hold:"no"};
+ const rent=Math.max(t.rent+1,Math.round(t.rent*(1+step)/rentStep(t.rent))*rentStep(t.rent));return{rent:Math.min(rent,target),hit}}
 function pmPay(rev,exp){const c=C(),m=c.pm;if(!m)return;const fee=pmFee(rev,m);m.rep=m.rep||{};m.rep.fee=fee;if(fee)exp.push(["Property manager",fee])}
 function pmStart(){const m=C().pm;if(m)m.rep={found:0,insp:0,repairs:0,out:0,fee:0,saved:0}}
 function pmVacate(p,mo){const c=C(),{lvl,dmg,dep,pre,first:n,addr}=mo,m=c.pm;if(m.rep)m.rep.out++;

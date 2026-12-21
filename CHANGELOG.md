@@ -105,6 +105,25 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 
 ## [Unreleased]
 
+### Changed (property manager keeps tenants happy and decides raises itself) – 2026-12-21, Claude
+**What the owner asked for:** The manager should maintain satisfaction and not raise rent so much that tenants leave, but still raise it. Let it decide from several factors.
+
+**What changed for the player:**
+- With **Auto-Adjust Rent** on, every 2 years per property the manager considers a raise toward market rent plus your markup, and **holds off** if any of these is true: tenant satisfaction under 55, tenant late on rent, the new rent would pass 50% of the tenant's income, or the lease ends within a year and satisfaction is under 70. A held raise is retried the next year.
+- Otherwise the raise is a step sized by satisfaction and manager skill: up to 10% (satisfaction 80+), 6% (70+) or 3% (below 70), times (0.7 + skill/150), never more than the gap to target. The step shrinks until the satisfaction hit (1 + 4 per 10% of raise) would leave the tenant at 55 or above; if it can't, they hold. Example: skill 75, satisfaction 85, rent 1,000, target 1,500 raises to 1,120 and satisfaction drops 6.
+- **Care** (Professional and Elite): each year, if the property is below condition 65 (Elite: 80) and the tenant is under 75 satisfaction, the manager pays for maintenance (condition +6 to 12, satisfaction +3). Otherwise a tenant under 65 gets a care visit ($200 local, satisfaction +2 to 4).
+- "Last year" card shows Raises held back and Tenant care visits.
+
+**How it works (code):** Web `work.js` `pmRaise`, `pmManage`; `screens2.js` card and checkbox text. Swift `PropManager.swift` `pmRaise`, `pmManage`, `PropManager.held`/`care`; `AssetsScreens.swift`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `prop_manager.js` now checks hold-off cases and a happy-tenant raise (pass); Swift `testPropertyManager` checks the same (pass). Views parse-checked only.
+
+**Files touched:** web/src/work.js, web/src/screens2.js, web/dist/index.html, web/test/prop_manager.js, TrueLife/Core/PropManager.swift, TrueLife/Views/AssetsScreens.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Basic managers do no care visits. Tenants never get rent cuts.
+
 ### Added (property manager terms: min credit score, rent markup, auto-adjust) – 2026-12-21, Claude
 **What the owner asked for:** Presets for the manager: a minimum tenant credit score, a percentage rent upcharge, and a checkbox to have them adjust rent every couple of years as property values rise.
 

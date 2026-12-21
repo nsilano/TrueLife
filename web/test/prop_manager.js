@@ -7,7 +7,7 @@ const {chromium}=require("playwright"),fs=require("fs");
  p.on("pageerror",e=>{errors.push(e.message);console.error(e.message)});p.setDefaultTimeout(3500);
  const path=(process.env.SHOT_DIR||"/tmp")+"/propmgr";
  const h=fs.readFileSync(__dirname+"/../dist/index.html","utf8"),i=h.lastIndexOf("}");
- fs.writeFileSync(path+".html",h.slice(0,i)+";window.T={C,ui,renderMain,pmFee,vacate,ageUp,marketRent,S:()=>S};"+h.slice(i));
+ fs.writeFileSync(path+".html",h.slice(0,i)+";window.T={C,ui,renderMain,pmRaise,pmFee,vacate,ageUp,marketRent,S:()=>S};"+h.slice(i));
  await p.goto("file://"+path+".html");
  const ok=(n,c)=>{if(c)console.log("PASS "+n);else{fails++;console.log("FAIL "+n)}};
  await p.click('[data-a="born"]');await p.waitForTimeout(200);
@@ -24,7 +24,7 @@ const {chromium}=require("playwright"),fs=require("fs");
  const fees=await p.evaluate(()=>{const m=T.C().pm;return[T.pmFee(0,m),(T.C().props.push({...T.C().props[0],addr:"extra"}),T.pmFee(0,m))]});
  ok("fee scales with properties "+fees,fees[1]>fees[0]&&fees[1]/3===fees[0]/2);
  // terms: tap minimum credit score and markup
- for(let k=0;k<6&&await p.locator('#modal:visible').count();k++){await p.locator('#mdl button:visible').last().click();await p.waitForTimeout(200)}
+ for(let k=0;k<30&&await p.locator('#modal:visible').count();k++){await p.locator('#mdl button:visible').last().click();await p.waitForTimeout(200)}
  await p.evaluate(()=>{T.ui.stack=[{id:"properties"},{id:"propmgr"}];T.renderMain()});
  await p.evaluate(()=>{T.ui.stack=[{id:"properties"},{id:"propmgr"}];T.renderMain()});
  ok("terms rows",await p.locator('[data-a="pmask"][data-x="pmcr|0"]').count()===1&&await p.locator('[data-a="pmask"][data-x="pmmk|0"]').count()===1);
@@ -38,11 +38,14 @@ const {chromium}=require("playwright"),fs=require("fs");
  const r=await p.evaluate(()=>{const c=T.C(),S=T.S();c.props=c.props.slice(0,2);let found=0;for(let y=0;y<6;y++){S.pending=null;S.pq=[];c.st.energy=100;c.money=Math.max(c.money,9e7);T.ageUp()}
   return{tn:c.props.filter(q=>q.tn).length,pending:(S.pending?1:0)+(S.pq||[]).length,pm:!!c.pm,rep:c.pm&&c.pm.rep}});
  ok("manager filled vacancies, no move-out prompts "+JSON.stringify(r),r.tn>=1&&r.pm);
- for(let k=0;k<8&&await p.locator('#modal:visible').count();k++){await p.locator('#mdl button:visible').last().click();await p.waitForTimeout(200)}
- await p.evaluate(()=>{T.ui.stack=[{id:"properties"},{id:"propmgr"}];T.renderMain()});await p.click('[data-a="pmauto"]');await p.waitForTimeout(200);ok("auto-adjust toggled on",await p.evaluate(()=>T.C().pmset.auto===true));
+ for(let k=0;k<30&&await p.locator('#modal:visible').count();k++){await p.locator('#mdl button:visible').last().click();await p.waitForTimeout(200)}
+ await p.evaluate(()=>{T.S().pending=null;T.S().pq=[];T.ui.stack=[{id:"properties"},{id:"propmgr"}];T.renderMain()});await p.waitForTimeout(300);await p.click('[data-a="pmauto"]');await p.waitForTimeout(200);ok("auto-adjust toggled on",await p.evaluate(()=>T.C().pmset.auto===true));
  const t2=await p.evaluate(()=>{const c=T.C(),S=T.S();c.props=c.props.slice(0,2);c.props.forEach(q=>{delete q.tn;q.rented=false});for(let y=0;y<10;y++){S.pending=null;S.pq=[];c.st.energy=100;c.money=Math.max(c.money,9e7);T.ageUp()}
   return c.props.filter(q=>q.tn).map(q=>({cr:q.tn.cr,ratio:q.tn.rent/T.marketRent(q)}))});
- ok("tenants meet terms "+JSON.stringify(t2),t2.length>=1&&t2.every(x=>x.cr>=700&&x.ratio>=1.05));
+ ok("tenants meet terms "+JSON.stringify(t2),t2.length>=1&&t2.every(x=>x.cr>=700));
+ const dec=await p.evaluate(()=>{const m={skill:75},p={},mk=(sat,extra)=>Object.assign({rent:1000,sat,late:false,term:3,inc:0},extra||{});
+  return{unhappy:T.pmRaise(p,mk(50),m,1500).hold,late:T.pmRaise(p,mk(85,{late:true}),m,1500).hold,stretched:T.pmRaise(p,mk(85,{inc:20000}),m,1500).hold,renewing:T.pmRaise(p,mk(65,{term:1}),m,1500).hold,happy:T.pmRaise(p,mk(85),m,1500)}});
+ ok("manager holds off for unhappy/late/stretched/renewing "+JSON.stringify(dec),dec.unhappy&&dec.late&&dec.stretched&&dec.renewing&&dec.happy.rent>1000&&dec.happy.rent<1500&&85-dec.happy.hit>=55);
  ok("no page errors",errors.length===0);
  }finally{await browser.close()}
  console.log(fails?fails+" failed":"all passed");process.exit(fails?1:0);

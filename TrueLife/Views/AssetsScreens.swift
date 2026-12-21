@@ -114,7 +114,7 @@ struct PropMgrScreen: View {
         let T = g.pmTerms
         Row(icon: "id", title: "Minimum Credit Score", sub: Game.pmCr(T.minCr) + " · tenants below this are turned away", nav: true) { store.run { g.pmAsk("pmcr", "0") } }
         Row(icon: "coin", title: "Rent Markup", sub: Game.pmMk(T.markup) + " vs market rent · higher rent, fewer applicants", nav: true) { store.run { g.pmAsk("pmmk", "0") } }
-        Row(icon: "doc", title: (T.auto ? "☑" : "☐") + " Auto-Adjust Rent", sub: "Every two years, raise rents to match property values. Tenants won't like it.") { store.run { g.pmToggleAuto() } }
+        Row(icon: "doc", title: (T.auto ? "☑" : "☐") + " Auto-Adjust Rent", sub: "Every two years your manager raises rents toward market, but only when the tenant is happy and can afford it.") { store.run { g.pmToggleAuto() } }
     }
     var body: some View {
         let _ = store.rev
@@ -124,7 +124,7 @@ struct PropMgrScreen: View {
                 let rev = c.props.reduce(0) { $0 + g.rentOf($1) }
                 Note("Manager: \(m.name) · \(m.tag)\nCut of the rent: \(m.pct)% · Fee per property: \(Fmt.money(g.pmRetainer(m.lvl)))/yr\nProperties: \(c.props.count) · Estimated yearly cost: \(Fmt.money(g.pmFee(rev, m)))")
                 SectionTitle("Last year")
-                Note("Tenants found: \(m.found) · Move-outs handled: \(m.out)\nInspections: \(m.insp) · Repairs: \(m.repairs) · Rents raised: \(m.raised)\nFees paid: \(Fmt.money(m.fee))")
+                Note("Tenants found: \(m.found) · Move-outs handled: \(m.out)\nInspections: \(m.insp) · Repairs: \(m.repairs) · Rents raised: \(m.raised) · Held back: \(m.held)\nTenant care visits: \(m.care) · Fees paid: \(Fmt.money(m.fee))")
                 SectionTitle("Terms")
                 pmTerms(g)
                 Row(icon: "x", title: "Let \(m.name) Go", sub: "Run the rentals yourself again") { store.run { g.pmAsk("pmfire", "0") } }

@@ -876,6 +876,14 @@ final class CoreTests: XCTestCase {
         for q in g.c.props.indices { g.c.props[q].tn = nil; g.c.props[q].rented = false }
         for _ in 0..<10 { g.s.pending = nil; g.s.pq = nil; g.c.st.energy = 100; g.c.money = max(g.c.money, 90_000_000); g.ageUp() }
         for q in g.c.props { if let t = q.tn { XCTAssertGreaterThanOrEqual(t.cr, 700) } }
+        let m0 = PropManager(name: "T", tag: "Professional", lvl: 2, pct: 9, skill: 75, since: 35)
+        var tt = g.c.props[0].tn ?? Tenant(p: g.mkPerson("tenant", nil, 30, nil, 30), rent: 1000)
+        tt.rent = 1000; tt.late = false; tt.term = 3; tt.inc = 0
+        tt.sat = 50; XCTAssertNil(g.pmRaise(tt, m0, 1500))
+        tt.sat = 85; tt.late = true; XCTAssertNil(g.pmRaise(tt, m0, 1500)); tt.late = false
+        tt.inc = 20000; XCTAssertNil(g.pmRaise(tt, m0, 1500)); tt.inc = 0
+        tt.sat = 65; tt.term = 1; XCTAssertNil(g.pmRaise(tt, m0, 1500)); tt.term = 3
+        tt.sat = 85; let d = g.pmRaise(tt, m0, 1500)!; XCTAssertTrue(d.rent > 1000 && d.rent < 1500 && 85 - d.hit >= 55)
         g.s.pending = nil; g.s.pq = nil; g.c.st.energy = 100; _ = g.pmFire(); XCTAssertNil(g.c.pm)
     }
     func testTenantRightsAndInspectionNotice() throws {
