@@ -27,6 +27,11 @@ extension Game {
     }
     static let basicMoves = [FightMove(key: "basic|Jab", name: "Jab", pow: 4, acc: 0.1), FightMove(key: "basic|Punch", name: "Punch", pow: 6, acc: 0), FightMove(key: "basic|Kick", name: "Kick", pow: 7, acc: -0.06)]
     public func allMoves() -> [FightMove] { Game.basicMoves + martialKnown() }
+    public func fightMoveLabel(_ move: FightMove) -> String {
+        let style = String(move.key.split(separator: "|", maxSplits: 1).first ?? "")
+        let name = martialName(style)
+        return name.isEmpty ? move.name : move.name + " (" + name + ")"
+    }
 
     func martialRows() -> [(key: String, title: String, sub: String)] {
         T("MARTIAL").pairs.map { (k, m) in

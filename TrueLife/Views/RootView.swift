@@ -337,8 +337,8 @@ struct BuyPopup: View {
                     if !info.warn.isEmpty { Text(info.warn).font(Theme.font(14, .bold)).foregroundStyle(Theme.yellow).multilineTextAlignment(.center).padding(.horizontal, 18) }
                     if !info.note.isEmpty { Text(info.note).font(Theme.font(14, .bold)).foregroundStyle(Theme.yellow).multilineTextAlignment(.center).padding(.horizontal, 18) }
                     VStack(spacing: 12) {
-                        ForEach(Array(info.buttons.enumerated()), id: \.offset) { (_, b) in
-                            BlueButton(text: b.0, enabled: info.note.isEmpty) {
+                        ForEach(Array(info.displayButtons.enumerated()), id: \.offset) { (_, b) in
+                            BlueButton(text: b.0, enabled: info.note.isEmpty || info.isDismissal(b)) {
                                 if info.pact != nil { store.confirmPerson(b.1, info.rangeMax > info.rangeMin ? Int(amount ?? Double(info.rangeVal)) : pick) }
                                 else { store.confirmBuy(b.1) }
                             }
@@ -347,7 +347,7 @@ struct BuyPopup: View {
                 }
             }.scrollBounceBehavior(.basedOnSize)
         }
-        .environment(\.popupClose, (!info.noClose) ? Optional<() -> Void>({ store.buy = nil }) : nil)
+        .environment(\.popupClose, info.allowsAutomaticDismissal ? Optional<() -> Void>({ store.buy = nil }) : nil)
     }
 }
 

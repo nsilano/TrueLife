@@ -7,7 +7,7 @@ struct FightPopup: View {
     @State private var move = ""
 
     var body: some View {
-        let opts = store.game.allMoves().map { ($0.key, $0.name) }
+        let opts = store.game.allMoves().map { ($0.key, store.game.fightMoveLabel($0)) }
         PopupBox(banner: "Fight!", title: "Throw down", icon: "bolt") {
             VStack(spacing: 12) {
                 Text("You're in a fight with \(f.foe). Pick your move.").font(Theme.font(15)).foregroundStyle(Theme.text).multilineTextAlignment(.center)

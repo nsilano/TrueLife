@@ -112,6 +112,11 @@ const storesIn=cat=>Object.entries(STORES).filter(([,X])=>X.cat===cat);
 const CAR_COLORS=["White","Black","Silver","Gray","Red","Blue","Green","Yellow","Orange","Burgundy"];
 const idSum=s=>[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0);
 const racingClass=m=>m<=1?"D":m<=4?"C":m===5?"B":m===6?"A":"S";
+// Preserve every action ID; only standardize the way the player dismisses an ask.
+const promptDismissal=([label,mode])=>/^cancel(?:\||$)/.test(String(mode))||/^(Back|Cancel|Never mind)$/i.test(label);
+function promptButtons(b){const actions=b.buttons.filter(x=>!promptDismissal(x)),label=actions.length?"Never mind":"Back";let seen=false;
+ return b.buttons.flatMap(([l,m])=>{if(!promptDismissal([l,m]))return [[l,m]];if(seen)return [];seen=true;return [[/^(Got it|OK)$/i.test(l)?l:label,m]]})}
+const promptAutoClose=b=>!b.noclose&&!b.buttons.some(promptDismissal);
 function purchaseInfo(sid,lid){const X=STORES[sid],L=X&&findL(sid,lid),c=C();if(!L)return null;
  const o={sid,lid,icon:X.icon,art:listArt(X,L)||STORE_ART[sid],title:L.name,cat:"Item",desc:"",rows:[["Price",money(L.price)]],buttons:[["Buy it","cash"]],note:storeStop(X)||"",warn:X.kind==="car"&&!c.license?"Careful: you don't have a driver's license. If you get pulled over, you could be arrested.":""};
  const R=(l,v)=>o.rows.push([l,v]);

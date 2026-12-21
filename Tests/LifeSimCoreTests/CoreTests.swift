@@ -476,6 +476,30 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(g.activities.first { $0.id == "surrender" }!.show!(g))
     }
 
+    func testPromptDismissalsAndMoveLabels() throws {
+        var p = PurchaseInfo(sid:"casting",lid:"",icon:"film",title:"Details",cat:"TV",desc:"Info",buttons:[("Back","cancel")])
+        XCTAssertEqual(p.displayButtons.map { $0.0 },["Back"])
+        XCTAssertFalse(p.allowsAutomaticDismissal)
+        p.buttons = [("Do it","promote"),("Back","cancel")]
+        XCTAssertEqual(p.displayButtons.map { $0.0 },["Do it","Never mind"])
+        XCTAssertEqual(p.displayButtons.map { $0.1 },["promote","cancel"])
+        XCTAssertFalse(p.allowsAutomaticDismissal)
+        p.buttons = [("Got it","cancel")]
+        XCTAssertEqual(p.displayButtons.map { $0.0 },["Got it"])
+        XCTAssertFalse(p.allowsAutomaticDismissal)
+        p.buttons = [("Buy","cash")]
+        XCTAssertTrue(p.allowsAutomaticDismissal)
+        p.noClose = true
+        XCTAssertFalse(p.allowsAutomaticDismissal)
+        let g = try makeGame()
+        g.newLife(nil,nil,nil,country:"United States")
+        XCTAssertEqual(g.allMoves().map { g.fightMoveLabel($0) },["Jab","Punch","Kick"])
+        g.c.mart = ["jiujitsu":330,"boxing":330]
+        let moves = g.allMoves()
+        XCTAssertEqual(moves.first(where: { $0.key == "jiujitsu|Armbar" }).map { g.fightMoveLabel($0) },"Armbar (Jiu-Jitsu)")
+        XCTAssertEqual(moves.first(where: { $0.key == "boxing|Jab" }).map { g.fightMoveLabel($0) },"Jab (Boxing)")
+    }
+
     func testMartialArtsAndFights() throws {
         let g = try makeGame()
         g.newLife(nil, nil, nil, country: "United States")

@@ -263,6 +263,21 @@ public struct PurchaseInfo: Equatable {
     public var act: String? = nil
     /// Extra values a prompt carries to its confirm step (social media: platform, brand, pay).
     public var ctx: [String: String] = [:]
+    /// Display-only dismissal policy: underlying action modes are unchanged.
+    public func isDismissal(_ button: (String, String)) -> Bool {
+        button.1 == "cancel" || button.1.hasPrefix("cancel|") || ["back","cancel","never mind"].contains(button.0.lowercased())
+    }
+    public var displayButtons: [(String, String)] {
+        let label = buttons.contains(where: { !isDismissal($0) }) ? "Never mind" : "Back"
+        var seen = false
+        return buttons.compactMap { b in
+            guard isDismissal(b) else { return b }
+            guard !seen else { return nil }
+            seen = true
+            return (["got it","ok"].contains(b.0.lowercased()) ? b.0 : label, b.1)
+        }
+    }
+    public var allowsAutomaticDismissal: Bool { !noClose && !buttons.contains(where: { isDismissal($0) }) }
     public static func == (a: PurchaseInfo, b: PurchaseInfo) -> Bool { a.sid == b.sid && a.lid == b.lid && a.title == b.title }
 }
 

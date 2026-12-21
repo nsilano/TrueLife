@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Prompt dismissal and martial labels (web + Swift): shared purchase/action popup rendering now uses one explicit dismissal (Back for read-only menus, Never mind for cancellable actions, existing result acknowledgments retained), instead of duplicating it with the generic close button. Mandatory choices and real contract return navigation remain. The fight dropdown labels each trained move with its existing martial style (e.g. Armbar (Jiu-Jitsu), Jab (Boxing)); basic moves and all mechanics/IDs unchanged. Engine tests passed; native/browser verification pending.
 - Fleet mechanic target condition (web + Swift): routine mode remains the default, or choose 70/80/85/90/95/100%. On age-up eligible cars are restored to the target when affordable, or as close as funds and the existing maintenance budget allow. Target overrides routine threshold; stored-car policy and theft exclusion remain. Charges and actual before/after condition appear in Employee Actions. Film/TV credit and Honors pages no longer have large decorative header art; credit meters align and wrap. Existing item thumbnails, menu art and prompts retained. Engine tests passed; native/browser verification pending.
 - Employee management terms (web + Swift): Hired and Available to Hire banners reorganize all roles including property manager. Social posting frequency, managed platform and follower minimum; finance cash reserve, allocation and cap; mechanic condition threshold, storage policy and budget; pilot/captain trip limit, per-trip budget, optional vehicle maintenance and budget. Terms persist per hire and defaults match existing behavior. Employee summary/activity cards are spaced and non-shrinking on web. Web engine regressions pass; Swift/browser verification pending.
 - Gift variety (web + Swift): 89 gifts (previously 21), five distinct options each opening, ordinary gifts do not repeat from immediately preceding picker, including after reload. Guaranteed bad gift, affordable handmade choices for under-13s and rare 3% instant-100 Keepsake intact. Relationship and actor gift limits unaffected. Web engine tests passed; Swift/browser verification pending.
@@ -65,6 +66,7 @@ _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
 
 ### Build and test status (updated 2026-12-21)
+- Dismissal and move label regression, actor_engine.js and employee_terms.js passed. Added native and mobile tap tests; Swift and Chromium runtime unavailable.
 - Fleet target: employee_terms.js, employees.js, car_value.js, actor_engine.js all pass; browser regressions updated but Chromium unavailable; native regression added, Swift not compiled.
 - Employee terms, employees, portfolio, car value, jet vacation and pilot certification engine regressions pass. Added native regression and browser tap/layout regression; Swift and Chromium runtime unavailable.
 - Child actor pathway: child_actor.js, school_club_skills.js, acting_parent_balance.js and actor_engine.js pass. Added 375×667 child_actor_ui.js and native testChildActorPathway; Chromium wrapper exists but actual binary absent, and Swift compiler unavailable.
@@ -121,6 +123,7 @@ _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 6. Investigate the failing web tests listed above.
 
 ### Owner's standing requests and preferences
+- Do not show redundant Back and Never mind buttons. A menu or information panel gets Back; a voluntary action confirmation gets Never mind; completed results keep their acknowledgement. Do not add a second fallback dismissal when one already exists.
 - Only make changes explicitly requested by the owner. No unsolicited decorative UI, features, text or layout changes.
 - Players should never tap something and have it just happen. Risky or targeted actions open a prompt that explains the outcome and lets the player choose.
 - Prompts must fit a phone screen without scrolling. Menus can scroll.
@@ -130,6 +133,21 @@ _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Fixed (duplicate dismissal buttons and learned fighting move labels) – 2026-12-21, ChatGPT
+**What the owner asked for:** Do not show both Back and Never mind; use Back for menus and Never mind when abandoning a choice. Label special moves with the martial arts class where they were learned.
+
+**What changed for the player:** The actor's read-only production detail prompt has exactly one Back button; voluntary prompts such as publicity, training, quitting and fame actions have exactly one Never mind button. Generic fallback close buttons are suppressed when an explicit dismissal exists, including ER acknowledgement and school prompts. Existing meaningful offer choices, contract sub-navigation, forced event choices, result OK/Got it controls and the Finances X exception are retained. Learned fighting moves show the style from the existing catalog in parentheses for all nine martial arts; basic Jab/Punch/Kick are still unlabelled. Boxing Jab and basic Jab are distinguishable. No change to combat probabilities, outcomes, move IDs, unlocks or saves.
+
+**How it works (code):** web market.js promptDismissal/promptButtons/promptAutoClose identify cancellation modes and generic dismissal labels; ui.js renders normalized labels without adding another close button, retaining the actual mode and callback. Swift PurchaseInfo provides equivalent presentation-only displayButtons/isDismissal/allowsAutomaticDismissal properties used by RootView BuyPopup. martial.js fightMoveLabel uses the move's style ID to get its display name; Martial.swift mirrors by deriving style from the existing move key, used in FightViews.swift. No new save fields.
+
+**Web ↔ Swift parity:** Done in both. Swift not compiled.
+
+**Tests:** dismiss_and_moves.js verifies real actor details, publicity and quitting prompts; school-style, ER, lottery, mandatory and contract variants; all 54 trained labels plus three basics and preserved IDs. actor_engine.js and employee_terms.js passed. Added dismiss_and_moves_ui.js for actual button taps and move dropdown; Chromium executable missing. Native testPromptDismissalsAndMoveLabels added; toolchain unavailable.
+
+**Files touched:** CHANGELOG.md, web/src/market.js, martial.js, ui.js, web/dist/index.html, web/test/dismiss_and_moves.js, dismiss_and_moves_ui.js, TrueLife/Core/Market.swift, Martial.swift, TrueLife/Views/RootView.swift, FightViews.swift, Tests/LifeSimCoreTests/CoreTests.swift.
+
+**Not done / follow-ups:** Compile Swift and verify mobile visual/tap test when available.
 
 ### Changed (fleet condition target and credit page artwork) – 2026-12-21, ChatGPT
 **What the owner asked for:** Allow a fleet manager to maintain cars at a selected condition percentage; remove oversized decorative icons from the top of pages, as shown on a TV season credit.

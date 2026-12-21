@@ -31,6 +31,7 @@ const martialRank=k=>MARTIAL[k].ranks[martialLevel(k)];
 const martialKnown=()=>{const o=[];for(const k in martialMap())for(const m of MARTIAL[k]?.moves||[])if(martialLevel(k)>=m[1])o.push({key:k+"|"+m[0],name:m[0],style:k,pow:m[2],acc:m[3]});return o};
 const BASIC_MOVES=[{key:"basic|Jab",name:"Jab",style:"",pow:4,acc:.1},{key:"basic|Punch",name:"Punch",style:"",pow:6,acc:0},{key:"basic|Kick",name:"Kick",style:"",pow:7,acc:-.06}];
 const allMoves=()=>BASIC_MOVES.concat(martialKnown());
+const fightMoveLabel=m=>MARTIAL[m.style]?m.name+" ("+MARTIAL[m.style].name+")":m.name;
 function martialRows(){return Object.entries(MARTIAL).map(([k,m])=>{const x=martialXp(k);const t=m.flag+" "+m.name;
  const s=x>0?`${martialRank(k)} · ${martialKnown().filter(y=>y.style===k).length} moves`:(C().age>=18?`Start training · ${money(px(80))}`:"Start training");return[k,t,s]})}
 function martialClass(k){const c=C(),m=MARTIAL[k];if(!m)return R("Pick a style.",false);if(c.age<8)return R("You're too young.",false);
