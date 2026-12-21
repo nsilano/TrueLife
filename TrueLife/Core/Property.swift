@@ -74,6 +74,9 @@ extension Game {
     public func propAct(_ token: String) -> Result {
         let parts = token.split(separator: "|").map(String.init); guard parts.count == 2 else { return NO("Unknown.") }
         let k = parts[0], ref = parts[1]
+        if k == "pmcrset" { var t = pmTerms; t.minCr = Int(ref) ?? 600; c.pmset = t; return R("Minimum credit score: \(Game.pmCr(t.minCr)).") }
+        if k == "pmmkset" { var t = pmTerms; t.markup = Int(ref) ?? 0; c.pmset = t; return R("Rent markup: \(Game.pmMk(t.markup)).") }
+        if k == "pmauto" { return pmToggleAuto() }
         if k == "pmhire" { return pmHire(ref) }
         if k == "pmfire" { return pmFire() }
         if k.hasPrefix("insp"), let d = Int(k.dropFirst(4)) { return inspectProp(ref, days: d) }

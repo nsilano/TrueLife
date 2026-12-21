@@ -141,6 +141,7 @@ public struct Home: Codable, Equatable {
     public var trend: Double? = nil
     public var listYr: Int? = nil
     public var listN: Int? = nil
+    public var pmAdj: Int? = nil
     public static func simple(_ type: String) -> Home { Home(type: type) }
 }
 
@@ -394,6 +395,7 @@ public struct Character: Codable, Equatable {
     public var stalk: Bool? = nil
     public var pm: PropManager? = nil
     public var pmc: PMCands? = nil
+    public var pmset: PMSet? = nil
     public var finance: Finance? = nil
     public var lic: [String: Bool] = [:]
     public var exp: [String: Double] = [:]

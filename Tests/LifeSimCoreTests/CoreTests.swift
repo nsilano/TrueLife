@@ -870,7 +870,13 @@ final class CoreTests: XCTestCase {
         for _ in 0..<6 { g.s.pending = nil; g.s.pq = nil; g.c.st.energy = 100; g.c.money = max(g.c.money, 90_000_000); g.ageUp() }
         XCTAssertGreaterThanOrEqual(g.c.props.filter { $0.tn != nil }.count, 1)
         XCTAssertNotNil(g.c.pm)
-        _ = g.pmFire(); XCTAssertNil(g.c.pm)
+        _ = g.propAct("pmcrset|700"); _ = g.propAct("pmmkset|10"); XCTAssertEqual(g.pmTerms.minCr, 700); XCTAssertEqual(g.pmTerms.markup, 10)
+        XCTAssertEqual(g.pmAsk("pmcr", "0").ask?.buttons.count, 6); XCTAssertEqual(g.pmAsk("pmmk", "0").ask?.buttons.count, 7)
+        XCTAssertFalse(g.pmTerms.auto); _ = g.propAct("pmauto|0"); XCTAssertTrue(g.pmTerms.auto)
+        for q in g.c.props.indices { g.c.props[q].tn = nil; g.c.props[q].rented = false }
+        for _ in 0..<10 { g.s.pending = nil; g.s.pq = nil; g.c.st.energy = 100; g.c.money = max(g.c.money, 90_000_000); g.ageUp() }
+        for q in g.c.props { if let t = q.tn { XCTAssertGreaterThanOrEqual(t.cr, 700) } }
+        g.s.pending = nil; g.s.pq = nil; g.c.st.energy = 100; _ = g.pmFire(); XCTAssertNil(g.c.pm)
     }
     func testTenantRightsAndInspectionNotice() throws {
         let g = try makeGame()

@@ -110,6 +110,12 @@ struct PropertiesScreen: View {
 
 struct PropMgrScreen: View {
     @Environment(GameStore.self) private var store
+    @ViewBuilder private func pmTerms(_ g: Game) -> some View {
+        let T = g.pmTerms
+        Row(icon: "id", title: "Minimum Credit Score", sub: Game.pmCr(T.minCr) + " · tenants below this are turned away", nav: true) { store.run { g.pmAsk("pmcr", "0") } }
+        Row(icon: "coin", title: "Rent Markup", sub: Game.pmMk(T.markup) + " vs market rent · higher rent, fewer applicants", nav: true) { store.run { g.pmAsk("pmmk", "0") } }
+        Row(icon: "doc", title: (T.auto ? "☑" : "☐") + " Auto-Adjust Rent", sub: "Every two years, raise rents to match property values. Tenants won't like it.") { store.run { g.pmToggleAuto() } }
+    }
     var body: some View {
         let _ = store.rev
         let g = store.game, c = store.c
@@ -118,10 +124,14 @@ struct PropMgrScreen: View {
                 let rev = c.props.reduce(0) { $0 + g.rentOf($1) }
                 Note("Manager: \(m.name) · \(m.tag)\nCut of the rent: \(m.pct)% · Fee per property: \(Fmt.money(g.pmRetainer(m.lvl)))/yr\nProperties: \(c.props.count) · Estimated yearly cost: \(Fmt.money(g.pmFee(rev, m)))")
                 SectionTitle("Last year")
-                Note("Tenants found: \(m.found) · Move-outs handled: \(m.out)\nInspections: \(m.insp) · Repairs: \(m.repairs)\nFees paid: \(Fmt.money(m.fee))")
+                Note("Tenants found: \(m.found) · Move-outs handled: \(m.out)\nInspections: \(m.insp) · Repairs: \(m.repairs) · Rents raised: \(m.raised)\nFees paid: \(Fmt.money(m.fee))")
+                SectionTitle("Terms")
+                pmTerms(g)
                 Row(icon: "x", title: "Let \(m.name) Go", sub: "Run the rentals yourself again") { store.run { g.pmAsk("pmfire", "0") } }
             } else {
                 Note("A manager finds tenants, handles move-outs and (from Professional up) inspects and bills tenants for damage. They take a cut of the rent plus a yearly fee for every property you own, so the more you own, the more it costs. You own \(c.props.count).")
+                SectionTitle("Terms")
+                pmTerms(g)
                 ForEach(Array(g.pmCands().enumerated()), id: \.offset) { i, x in
                     Row(icon: "id", title: x.name, title2: "(\(x.tag))", sub: "\(x.pct)% of rent + \(Fmt.money(g.pmRetainer(x.lvl))) per property · \(x.does)") { store.run { g.pmAsk("pmhire", String(i)) } }
                 }

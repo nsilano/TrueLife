@@ -105,6 +105,28 @@ _Last updated: 2026-12-20 by ChatGPT · **active dev branch / source of truth: `
 
 ## [Unreleased]
 
+### Added (property manager terms: min credit score, rent markup, auto-adjust) – 2026-12-21, Claude
+**What the owner asked for:** Presets for the manager: a minimum tenant credit score, a percentage rent upcharge, and a checkbox to have them adjust rent every couple of years as property values rise.
+
+**What changed for the player:**
+- Property Manager page has a **Terms** section (shown before and after hiring; the hire prompt lists the current terms):
+  - **Minimum Credit Score**: Any, 550, 600 (default), 650, 700, 750. The manager only accepts tenants at or above it, so a higher bar means better tenants but more empty months.
+  - **Rent Markup**: -10%, 0 (default), +5, +10, +15, +20, +30 over market rent for new listings. Fill chance is scaled by the normal listing-chance curve (about -7 points per +10%).
+  - **Auto-Adjust Rent** checkbox (off by default, tap to toggle): every 2 years per property the manager raises the current tenant's rent to the markup-adjusted market rent (which follows property value), never lowering it. Tenant satisfaction -3 each time, and a log line says so. Off means existing tenants' rents are left alone (this replaces the always-on 8% yearly creep in the first version).
+- "Last year" card now also shows Rents raised.
+
+**How it works (code):**
+- Web: `work.js` `PM_CR`, `PM_MK`, `pmTerms`, `pmRent`, `pmToggleAuto`, `pmAsk` kinds `pmcr`/`pmmk`, `propAct` kinds `pmcrset|v`, `pmmkset|v`, `pmauto`; `pmManage` uses the terms; `screens2.js` `pmTermRows`, `H.pmauto`. Save fields: `c.pmset {minCr,markup,auto}`, `p.pmAdj`.
+- Swift: `PropManager.swift` (`PMSet`, `pmTerms`, `pmRent`, `pmToggleAuto`, terms in `pmAsk`/`pmManage`), `Models.swift` (`Character.pmset`, `Home.pmAdj`, optional), `Property.swift` `propAct`, `AssetsScreens.swift` terms rows.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `web/test/prop_manager.js` extended (terms rows, both prompts fit 375x667, saved terms, tenants meet credit and markup, auto toggle): pass. Swift `testPropertyManager` extended: pass. SwiftUI Views only parse-checked.
+
+**Files touched:** web/src/work.js, web/src/screens2.js, web/dist/index.html, web/test/prop_manager.js, TrueLife/Core/PropManager.swift, TrueLife/Core/Models.swift, TrueLife/Core/Property.swift, TrueLife/Views/AssetsScreens.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Terms are global to all properties (not per property). Existing tenants never get a rent cut.
+
 ### Added (property manager) – 2026-12-21, Claude
 **What the owner asked for:** Let big landlords hire someone to manage their properties: do inspections, charge tenants, find new tenants, handle move-outs. It should cost a lot and scale with how many properties you own. Put it somewhere sensible in the Properties tab.
 

@@ -185,7 +185,7 @@ function propAsk(kind,ref){const c=C(),p=propOf(ref);if(!p)return R("You don't o
  return R("Unknown.",false)}
 const renovCost=p=>Math.round(p.value*.045*(100-p.cond)/50)+500;
 function propAct(token){const [k,ref]=String(token).split("|");
- if(k==="pmhire")return pmHire(ref);if(k==="pmfire")return pmFire();
+ if(k==="pmauto")return pmToggleAuto();if(k==="pmcrset"){pmTerms().minCr=+ref;return R(`Minimum credit score: ${pmCr(+ref)}.`)}if(k==="pmmkset"){pmTerms().markup=+ref;return R(`Rent markup: ${pmMk(+ref)}.`)}if(k==="pmhire")return pmHire(ref);if(k==="pmfire")return pmFire();
  if(/^insp\d+$/.test(k))return inspectProp(ref,+k.slice(4));
  if(["party","renov","sell","live"].includes(k)&&tenantLock(ref,propOf(ref)))return R(LOCKMSG,false);
  if(k==="party")return throwParty(ref);if(k==="renov")return renovate(ref);if(k==="sell")return ref==="home"?sellHome():sellProp(ref);if(k==="rent")return toggleRent(ref);if(k==="maint")return maintain(ref);if(k==="live")return liveHere(ref);return R("Unknown.",false)}
@@ -372,19 +372,28 @@ const PM_TIERS=[{lvl:1,tag:"Basic",pct:6,skill:55,does:"Finds tenants and handle
 function pmCands(){const c=C();if(!c.pmc||c.pmc.age!==c.age)c.pmc={age:c.age,list:PM_TIERS.map(t=>({...t,name:fname(ch(.5)?"male":"female")+" "+lname()}))};return c.pmc.list}
 function pmHire(i){const c=C(),m=pmCands()[+i];if(!m)return R("Pick a manager.",false);if(c.pm)return R("You already have a property manager.",false);if(!c.props.length)return R("You need an investment property first.",false);
  return act(0,()=>{c.pm={name:m.name,tag:m.tag,lvl:m.lvl,pct:m.pct,skill:m.skill,since:c.age,rep:{found:0,insp:0,repairs:0,out:0,fee:0,saved:0}};add("stress",-3);return R(`${m.name} is now your property manager. They keep ${m.pct}% of the rent and run your rentals.`)})}
-function pmAsk(kind,i){const c=C(),ask=o=>R("",true,null,{ask:{cat:"Property",icon:o.icon,title:o.title,desc:o.desc,rows:o.rows,buttons:[[o.btn,kind+"|"+i]],a:"propact"}});
+function pmToggleAuto(){const T=pmTerms();T.auto=!T.auto;return R(T.auto?"Your manager will adjust rents every two years to match property values.":"Your manager will leave rents alone.")}
+function pmAsk(kind,i){const c=C();
+ if(kind==="pmcr"||kind==="pmmk"){const T=pmTerms(),cr=kind==="pmcr";
+  return R("",true,null,{ask:{cat:"Property",icon:"id",title:cr?"Minimum Credit Score":"Rent Markup",desc:cr?"Your manager will only accept tenants with at least this credit score. A higher bar means better tenants, but more empty months.":"How far above the market rent your manager lists your properties. Higher rents mean fewer applicants. Current tenants are raised toward it a little each year, and they won't like it.",rows:[["Now",cr?pmCr(T.minCr):pmMk(T.markup)]],buttons:(cr?PM_CR:PM_MK).map(v=>[cr?pmCr(v):pmMk(v),(cr?"pmcrset|":"pmmkset|")+v]),a:"propact"}})}
+ const ask=o=>R("",true,null,{ask:{cat:"Property",icon:o.icon,title:o.title,desc:o.desc,rows:o.rows,buttons:[[o.btn,kind+"|"+i]],a:"propact"}});
  if(kind==="pmhire"){const m=pmCands()[+i];if(!m)return R("Pick a manager.",false);if(!c.props.length)return R("You need an investment property first.",false);
-  return ask({icon:"id",title:"Hire "+m.name,desc:m.tag+" property manager. "+m.does,rows:[["Cut of the rent",m.pct+"%"],["Yearly fee per property",money(pmRetainer(m))],["Properties managed",String(c.props.length)]],btn:"Hire "+m.name})}
+  return ask({icon:"id",title:"Hire "+m.name,desc:m.tag+" property manager. "+m.does,rows:[["Cut of the rent",m.pct+"%"],["Yearly fee per property",money(pmRetainer(m))],["Properties managed",String(c.props.length)],["Minimum credit score",pmCr(pmTerms().minCr)],["Rent markup",pmMk(pmTerms().markup)]],btn:"Hire "+m.name})}
  return ask({icon:"x",title:"Let "+c.pm.name+" go?",desc:"You will have to run your rentals yourself again.",rows:[],btn:"Let them go"})}
 function pmFire(){const c=C();if(!c.pm)return R("You have no manager.",false);const n=c.pm.name;return act(0,()=>{c.pm=null;return R(`You let ${n} go. The rentals are yours to run again.`)})}
 function pmManage(p){const c=C(),m=c.pm;if(!m||!p.addr)return;const rep=m.rep||(m.rep={found:0,insp:0,repairs:0,out:0,fee:0,saved:0});
- if(!p.tn&&p.rented===false&&ch(.5+m.skill/200)){const L={rent:marketRent(p),feat:"none",loc:p.loc||"quiet",pet:"cats",dep:"1"},minImp=[30,45,60][m.lvl-1];
-  for(let k=0;k<3;k++){const t=mkCandidate(p,L);if(t.imp>=minImp&&t.crim<=(m.lvl>=2?0:1)){moveIn(p,L,t);rep.found++;write(`${m.name} found a tenant for ${p.addr}: ${t.first} ${t.last} at ${money(L.rent)} a month.`);break}}}
+ const T=pmTerms();if(!p.tn&&p.rented===false){const L={rent:pmRent(p),feat:"none",loc:p.loc||"quiet",pet:"cats",dep:"1"},minImp=[30,45,60][m.lvl-1];
+  if(ch((.5+m.skill/200)*Math.min(1,listingChance(p,L)/.97)))for(let k=0;k<3;k++){const t=mkCandidate(p,L);if(t.imp>=minImp&&t.cr>=T.minCr&&t.crim<=(m.lvl>=2?0:1)){moveIn(p,L,t);rep.found++;write(`${m.name} found a tenant for ${p.addr}: ${t.first} ${t.last} at ${money(L.rent)} a month.`);break}}}
  const t=p.tn;if(!t)return;
+ if(T.auto){if(p.pmAdj==null)p.pmAdj=c.age;else if(c.age-p.pmAdj>=2){p.pmAdj=c.age;const target=pmRent(p);if(target>t.rent){t.rent=target;t.sat=clamp(t.sat-3);m.rep.raised=(m.rep.raised||0)+1;write(`${m.name} raised the rent at ${p.addr} to ${money(target)} a month to match the property value.`)}}}
  if(m.lvl>=3)t.sat=clamp(t.sat+ri(0,2));
  if(m.lvl>=2&&p.insp!==c.age){p.insp=c.age;rep.insp++;t.sat=clamp(t.sat+1);
   if(ch(.15)){const dmg=Math.max(px(300),Math.round(p.value*ri(2,8)/1000)),pays=ch(t.sat>=50?.7:.5);if(!pays)c.money-=dmg;t.sat=clamp(t.sat-4);if(p.cond!=null)p.cond=Math.min(100,p.cond+ri(8,14));rep.repairs++;
    write(`${m.name} found damage at ${p.addr} and had it fixed. ${t.first} ${pays?"paid for it":"refused to pay, so you covered "+money(dmg)}.`)}}}
+const PM_CR=[300,550,600,650,700,750],PM_MK=[-10,0,5,10,15,20,30];
+const pmTerms=()=>{const c=C();return c.pmset||(c.pmset={minCr:600,markup:0,auto:false})};
+const pmRent=p=>{const mk=pmTerms().markup,raw=marketRent(p)*(1+mk/100),s=rentStep(raw);return Math.max(s,Math.round(raw/s)*s)};
+const pmMk=v=>(v>0?"+":"")+v+"%",pmCr=v=>v<=300?"Any":String(v);
 const pmRetainer=m=>px(1000*m.lvl);
 function pmFee(rev,m=C().pm){return Math.round(rev*m.pct/100)+C().props.length*pmRetainer(m)}
 function pmPay(rev,exp){const c=C(),m=c.pm;if(!m)return;const fee=pmFee(rev,m);m.rep=m.rep||{};m.rep.fee=fee;if(fee)exp.push(["Property manager",fee])}

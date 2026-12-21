@@ -3,8 +3,9 @@ import Foundation
 public struct PropManager: Codable, Equatable {
     public var name: String, tag: String
     public var lvl: Int, pct: Int, skill: Int, since: Int
-    public var found = 0, out = 0, insp = 0, repairs = 0, fee = 0
+    public var found = 0, out = 0, insp = 0, repairs = 0, fee = 0, raised = 0
 }
+public struct PMSet: Codable, Equatable { public var minCr = 600, markup = 0; public var auto = false }
 public struct PMCand: Codable, Equatable { public var name: String, tag: String, does: String; public var lvl: Int, pct: Int, skill: Int }
 public struct PMCands: Codable, Equatable { public var age: Int; public var list: [PMCand] }
 
@@ -14,6 +15,18 @@ extension Game {
         (1, "Basic", 6, 55, "Finds tenants and handles move-outs."),
         (2, "Professional", 9, 75, "Also inspects every year (1 week notice) and bills tenants for damage."),
         (3, "Elite", 12, 92, "Also screens for the best tenants and keeps them happy.")]
+    public static let pmCrOpts = [300, 550, 600, 650, 700, 750], pmMkOpts = [-10, 0, 5, 10, 15, 20, 30]
+    public var pmTerms: PMSet { c.pmset ?? PMSet() }
+    public static func pmCr(_ v: Int) -> String { v <= 300 ? "Any" : String(v) }
+    public static func pmMk(_ v: Int) -> String { (v > 0 ? "+" : "") + "\(v)%" }
+    func pmRent(_ p: Home) -> Int {
+        let raw = Double(marketRent(p)) * (1 + Double(pmTerms.markup) / 100), s = rentStep(raw)
+        return max(s, jsRound(raw / Double(s)) * s)
+    }
+    public func pmToggleAuto() -> Result {
+        var t = pmTerms; t.auto.toggle(); c.pmset = t
+        return R(t.auto ? "Your manager will adjust rents every two years to match property values." : "Your manager will leave rents alone.")
+    }
     public func pmRetainer(_ lvl: Int) -> Int { Pr.px(1000 * lvl) }
     public func pmFee(_ rev: Int, _ m: PropManager) -> Int { jsRound(Double(rev) * Double(m.pct) / 100) + c.props.count * pmRetainer(m.lvl) }
     public func pmCands() -> [PMCand] {
@@ -23,13 +36,21 @@ extension Game {
         return c.pmc!.list
     }
     public func pmAsk(_ kind: String, _ i: String) -> Result {
+        if kind == "pmcr" || kind == "pmmk" {
+            let cr = kind == "pmcr", T = pmTerms
+            var info = PurchaseInfo(sid: "prop", lid: i, icon: "id", title: cr ? "Minimum Credit Score" : "Rent Markup", cat: "Property", desc: cr ? "Your manager will only accept tenants with at least this credit score. A higher bar means better tenants, but more empty months." : "How far above the market rent your manager lists your properties. Higher rents mean fewer applicants. Current tenants are raised toward it a little each year, and they won't like it.")
+            info.rows = [("Now", cr ? Game.pmCr(T.minCr) : Game.pmMk(T.markup))]
+            info.buttons = cr ? Game.pmCrOpts.map { (Game.pmCr($0), "pmcrset|\($0)") } : Game.pmMkOpts.map { (Game.pmMk($0), "pmmkset|\($0)") }
+            info.act = "prop"
+            var r = R(""); r.ask = info; return r
+        }
         var info = PurchaseInfo(sid: "prop", lid: i, icon: "id", title: "", cat: "Property", desc: "")
         if kind == "pmhire" {
             let L = pmCands(); guard let k = Int(i), L.indices.contains(k) else { return NO("Pick a manager.") }
             if c.props.isEmpty { return NO("You need an investment property first.") }
             let m = L[k]
             info.title = "Hire " + m.name; info.desc = m.tag + " property manager. " + m.does
-            info.rows = [("Cut of the rent", "\(m.pct)%"), ("Yearly fee per property", Fmt.money(pmRetainer(m.lvl))), ("Properties managed", String(c.props.count))]
+            info.rows = [("Cut of the rent", "\(m.pct)%"), ("Yearly fee per property", Fmt.money(pmRetainer(m.lvl))), ("Properties managed", String(c.props.count)), ("Minimum credit score", Game.pmCr(pmTerms.minCr)), ("Rent markup", Game.pmMk(pmTerms.markup))]
             info.buttons = [("Hire " + m.name, "pmhire|" + i)]
         } else {
             guard let m = c.pm else { return NO("You have no manager.") }
@@ -54,7 +75,7 @@ extension Game {
         guard let m = c.pm else { return NO("You have no manager.") }
         return act(0) { c.pm = nil; return R("You let \(m.name) go. The rentals are yours to run again.") }
     }
-    func pmStart() { if c.pm != nil { c.pm!.found = 0; c.pm!.out = 0; c.pm!.insp = 0; c.pm!.repairs = 0; c.pm!.fee = 0 } }
+    func pmStart() { if c.pm != nil { c.pm!.found = 0; c.pm!.out = 0; c.pm!.insp = 0; c.pm!.repairs = 0; c.pm!.fee = 0; c.pm!.raised = 0 } }
     func pmPay(_ rev: Int, _ exp: inout [FinRow]) {
         guard let m = c.pm else { return }
         let fee = pmFee(rev, m); c.pm!.fee = fee
@@ -63,21 +84,33 @@ extension Game {
     func pmManage(_ i: Int) {
         guard let m = c.pm, c.props.indices.contains(i), c.props[i].addr != nil else { return }
         let p = c.props[i], addr = p.addr ?? "the property"
-        if p.tn == nil && p.rented == false && rnd() < 0.5 + Double(m.skill) / 200 {
-            var L = ListingForm(ref: String(i)); L.rent = marketRent(p); L.loc = p.loc ?? "quiet"
+        let T = pmTerms
+        if p.tn == nil && p.rented == false {
+            var L = ListingForm(ref: String(i)); L.rent = pmRent(p); L.loc = p.loc ?? "quiet"
             let minImp = [30, 45, 60][m.lvl - 1]
-            for _ in 0..<3 {
+            if rnd() < (0.5 + Double(m.skill) / 200) * min(1, listingChance(p, L) / 0.97) { for _ in 0..<3 {
                 var t = mkCandidate(p, L)
-                if t.imp >= minImp && t.crim <= (m.lvl >= 2 ? 0 : 1) {
+                if t.imp >= minImp && t.cr >= T.minCr && t.crim <= (m.lvl >= 2 ? 0 : 1) {
                     let dep = (Int(L.dep) ?? 1) * L.rent; t.depHeld = dep; c.money += dep
                     c.props[i].tn = t; c.props[i].rented = true; c.props[i].insp = nil
                     c.pm!.found += 1
                     write("\(m.name) found a tenant for \(addr): \(t.p.first) \(t.p.last) at \(Fmt.money(L.rent)) a month.")
                     break
                 }
-            }
+            } }
         }
         guard c.props[i].tn != nil else { return }
+        if T.auto {
+            if c.props[i].pmAdj == nil { c.props[i].pmAdj = c.age }
+            else if c.age - c.props[i].pmAdj! >= 2 {
+                c.props[i].pmAdj = c.age
+                let target = pmRent(c.props[i])
+                if target > c.props[i].tn!.rent {
+                    c.props[i].tn!.rent = target; c.props[i].tn!.sat = clamp(c.props[i].tn!.sat - 3); c.pm!.raised += 1
+                    write("\(m.name) raised the rent at \(addr) to \(Fmt.money(target)) a month to match the property value.")
+                }
+            }
+        }
         if m.lvl >= 3 { c.props[i].tn!.sat = clamp(c.props[i].tn!.sat + ri(0, 2)) }
         if m.lvl >= 2 && c.props[i].insp != c.age {
             c.props[i].insp = c.age; c.pm!.insp += 1
