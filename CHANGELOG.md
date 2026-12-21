@@ -135,6 +135,25 @@ _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 ## [Unreleased]
 
+### Changed (slower fame, studios weigh fame and experience for box-office profit share) – 2026-12-21, Claude
+**What the owner asked for:** Fame goes up too fast; unless the player is a superstar it should climb slower. Studios should be more open to box-office profit sharing at high fame, and chase famous, skilled actors. Take fame and experience into account. (Picked up from ChatGPT, who ran out of usage before changing code.)
+
+**What changed for the player:**
+- Actor recognition (the part of fame earned from acting) gains are scaled by current recognition: ×0.7 below 30, ×0.5 at 30–59, ×0.35 at 60–89, full speed at 90+ (superstar). Fractions are rolled randomly, so small gains still land sometimes. Applies to role recognition, publicity buzz, award wins/nominations and the social-media crossover bonus.
+- Box-office share ("Ask for box office share") used to need recognition 85+, fame 85+, skill 80+ and 8 speaking credits. Now it uses a studio leverage score = fame×0.35 + recognition×0.25 + skill×0.25 + min(15, speaking credits×1.5). Needs leverage 52+, fame 30+, skill 45+, 3 speaking credits and a supporting-or-bigger role, otherwise the studio laughs. Odds = (leverage−50)×2.4 − (share%−1)×12, +5 for a lead, +15 if fame 80+, skill 70+ and 8+ credits (studios court them), capped 95%. A superstar usually gets a yes even at 5%; a mid-level actor may get 1% sometimes.
+
+**How it works (code):**
+- Web: `web/src/work.js` → `renownScale`, `renownGain` (new), `actorRecognition`, `buzz`, award renown, `actorLeverage` (new), `filmShareOdds` (rewritten).
+- Swift: `Core/Acting.swift` → same functions; `Core/ActingDepth.swift` → `buzz`, award renown use `renownGain`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** Existing `actor.js`, `actor_engine.js`, `dismiss_and_moves.js` pass. New Swift `testSlowFameAndStudioProfitShare` passes.
+
+**Files touched:** web/src/work.js, web/dist/index.html, TrueLife/Core/Acting.swift, TrueLife/Core/ActingDepth.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Other (non-acting) fame sources (social media, wealth) are not slowed.
+
 ### Fixed (rare TV follow-ups, speaking credits, mortgage payoff and credit history) – 2026-12-21, ChatGPT
 **What the owner asked for:** Stop repeatedly rebooting the same TV show under the exact same name, clarify speaking credits, let players pay off home mortgages, and make credit scores respond realistically to financial behavior.
 

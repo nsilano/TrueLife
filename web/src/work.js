@@ -829,12 +829,15 @@ function actorCallCount(kind){
  for(let i=count;i<16;i++)if(yrCount("offer"+kind+C().age+"-"+i))count=i+1;
  return count
 }
+// Recognition (the actor part of fame) climbs slowly until true superstardom (90+): gains are scaled by current renown, with random rounding so small gains still land sometimes.
+function renownScale(r){return r>=90?1:r>=60?.35:r>=30?.5:.7}
+function renownGain(a,g){if(g<=0)return 0;const k=g*renownScale(a.renown),w=Math.floor(k);return w+(ch(k-w)?1:0)}
 function actorRecognition(a,role,impact,net){
  const tier=role==="Extra"?0:["Bit","Ensemble"].includes(role)?1:role==="Lead"?3:2;
- const gain=tier?Math.max(1,tier*2+Math.floor(impact/20)+Math.min(5,Math.floor(Math.log10(Math.max(1,net)))-2)):1;
+ const raw=tier?Math.max(1,tier*2+Math.floor(impact/20)+Math.min(5,Math.floor(Math.log10(Math.max(1,net)))-2)):1,gain=tier?renownGain(a,raw):raw;
  a.renown=Math.max(a.renown,Math.min(tier?100:12,a.renown+gain));
  if(tier)actorFans(gain*gain*25+Math.floor(net/50));
- if(tier&&!a.xover){a.xover=1;const sf=fameSocialPart();if(sf>=20){const b=Math.min(30,Math.round(sf*.3));a.renown=Math.min(100,a.renown+b);write("Your social media following turned out to watch: +"+b+" recognition as an actor.")}}
+ if(tier&&!a.xover){a.xover=1;const sf=fameSocialPart();if(sf>=20){const b=renownGain(a,Math.min(30,Math.round(sf*.3)));a.renown=Math.min(100,a.renown+b);write("Your social media following turned out to watch: +"+b+" recognition as an actor.")}}
 }
 function actorFans(n){const c=C();if(!c.social?.acc)return;for(const x of Object.values(c.social.acc))x.f=Math.max(0,x.f+n);c.social.followers=socTotal()}
 function castingBoard(kind){
@@ -930,9 +933,13 @@ function finishSeries(){
  s.year=c.age;s.season++;s.pop=retention;s.perf=Math.floor(a.skill*.6);s.teamRehearsals=0;s.awardPrep=0;yrBump("screenRole")
 }
 // Feature films settle once, on the first birthday after filming.
+// Studio leverage: fame, recognition, acting skill and experience (speaking credits). Big names who are also good get courted and rarely refused.
+function actorLeverage(a=C().actor){return Math.round(fame()*.35+a.renown*.25+a.skill*.25+Math.min(15,speakingCredits(a)*1.5))}
 function filmShareOdds(a,r,pct){
- if(a.renown<85||fame()<85||a.skill<80||speakingCredits(a)<8||r.tier<2)return 0;
- return Math.min(95,75+a.renown-85+Math.floor((a.skill-80)/2)-(pct-1)*12+(r.tier===3?5:0))
+ const lev=actorLeverage(a),sc=speakingCredits(a);
+ if(lev<52||fame()<30||a.skill<45||sc<3||r.tier<2)return 0;
+ const star=fame()>=80&&a.skill>=70&&sc>=8;
+ return Math.max(0,Math.min(95,Math.round((lev-50)*2.4-(pct-1)*12+(r.tier===3?5:0)+(star?15:0))))
 }
 function finishFilm(){
  const c=C(),a=c.actor,m=a?.film;if(!m||m.year>=c.age)return;
@@ -1168,7 +1175,7 @@ function genreCounts(a=C().actor){const g={};for(const x of a?.credits||[])if(x.
 function typecast(a=C().actor){const rec=(a?.credits||[]).filter(x=>x.genre&&!SKIP_G.includes(x.role)).slice(0,6);if(rec.length<3)return null;const g={};for(const x of rec)g[x.genre]=(g[x.genre]||0)+1;const [k,n]=Object.entries(g).sort((x,y)=>y[1]-x[1])[0];return n>=3&&n*2>=rec.length?k:null}
 const queueP=pd=>{if(S.pending)(S.pq||(S.pq=[])).push(pd);else S.pending=pd};
 const opts=(...t)=>t.map((x,i)=>({i,text:typeof x==="string"?x:x[0],ok:typeof x==="string"?true:x[1]!==false}));
-const buzz=n=>{const a=C().actor;if(a)a.renown=Math.min(100,a.renown+Math.max(0,Math.round(n/2)));actorFans(Math.max(0,n)*n*60)};
+const buzz=n=>{const a=C().actor;if(a)a.renown=Math.min(100,a.renown+renownGain(a,Math.max(0,Math.round(n/2))));actorFans(Math.max(0,n)*n*60)};
 const cleanPart=p=>String(p||"").replace(/^an? /,"");
 const uid=()=>Math.random().toString(36).slice(2,8);
 // ---- Premiere and red carpet ----
@@ -1239,7 +1246,7 @@ function awardCheck(s,tv,credit){
 function awardResolve(p,attend){
  const c=C(),a=c.actor,x=p.ctx;a.awards=a.awards||[];const lines=[];let wins=0,myWin=false;const priorWins=a.awards.filter(w=>w.won).length;
  for(const n of x.noms){const win=ch(awardWinChance(n.odds,n.kind,priorWins,attend));if(win)wins++;
-  if(n.kind==="mine"){a.awards.push({title:x.t,cat:n.cat,age:c.age,won:win,mine:true,nm:x.nm});repAdd(win?6:2);a.renown=Math.min(100,a.renown+(win?5:2));if(win){myWin=true;buzz(8)}}
+  if(n.kind==="mine"){a.awards.push({title:x.t,cat:n.cat,age:c.age,won:win,mine:true,nm:x.nm});repAdd(win?6:2);a.renown=Math.min(100,a.renown+renownGain(a,win?5:2));if(win){myWin=true;buzz(8)}}
   else if(n.kind==="show"){a.awards.push({title:x.t,cat:n.cat,age:c.age,won:win,mine:false,nm:x.nm});if(win){repAdd(2);buzz(4)}}
   lines.push((win?"WON":"Lost")+": "+n.cat+" ("+(n.kind==="show"?x.t:n.kind==="mine"?"you":n.who)+")")}
  const cr=a.credits.find(k=>k.title===x.t&&k.age===c.age);if(cr){cr.noms=x.noms.length;cr.wins=wins}

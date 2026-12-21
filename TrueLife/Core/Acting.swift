@@ -161,15 +161,23 @@ extension Game {
         let book = reason.isEmpty ? min(97, max(2, fit + f / 10 - r.score / 5 - 8)) : 0
         return (fit, reason, callback, book)
     }
+    func renownScale(_ r: Int) -> Double { r >= 90 ? 1 : r >= 60 ? 0.35 : r >= 30 ? 0.5 : 0.7 }
+    func renownGain(_ a: ActorCareer, _ g: Int) -> Int {
+        if g <= 0 { return 0 }
+        let k = Double(g) * renownScale(a.renown), w = Int(k.rounded(.down))
+        return w + (ch(k - Double(w)) ? 1 : 0)
+    }
+    func actorLeverage(_ a: ActorCareer) -> Int { jsRound(Double(fame) * 0.35 + Double(a.renown) * 0.25 + Double(a.skill) * 0.25 + min(15, Double(speakingCredits(a)) * 1.5)) }
     func actorRecognition(_ a: inout ActorCareer, role: String, impact: Int, net: Int) {
         let tier = role == "Extra" ? 0 : ["Bit","Ensemble"].contains(role) ? 1 : role == "Lead" ? 3 : 2
-        let gain = tier > 0 ? max(1, tier * 2 + impact / 20 + min(5, Int(log10(Double(max(1,net)))) - 2)) : 1
+        let raw = tier > 0 ? max(1, tier * 2 + impact / 20 + min(5, Int(log10(Double(max(1,net)))) - 2)) : 1
+        let gain = tier > 0 ? renownGain(a, raw) : raw
         a.renown = max(a.renown, min(tier > 0 ? 100 : 12, a.renown + gain))
         if tier > 0 { actorFans(gain * gain * 25 + net / 50) }
         if tier > 0, a.xover != true {
             a.xover = true
             let sf = fameSocialPart
-            if sf >= 20 { let b = min(30, jsRound(Double(sf) * 0.3)); a.renown = min(100, a.renown + b); write("Your social media following turned out to watch: +\(b) recognition as an actor.") }
+            if sf >= 20 { let b = renownGain(a, min(30, jsRound(Double(sf) * 0.3))); a.renown = min(100, a.renown + b); write("Your social media following turned out to watch: +\(b) recognition as an actor.") }
         }
     }
     func actorFans(_ n: Int) {
@@ -266,8 +274,10 @@ extension Game {
         c.actor = a
     }
     func filmShareOdds(_ a: ActorCareer, _ r: CastingCall, _ pct: Int) -> Int {
-        guard a.renown >= 85, fame >= 85, a.skill >= 80, speakingCredits(a) >= 8, r.tier >= 2 else { return 0 }
-        return min(95, 75 + a.renown - 85 + (a.skill - 80) / 2 - (pct - 1) * 12 + (r.tier == 3 ? 5 : 0))
+        let lev = actorLeverage(a), sc = speakingCredits(a)
+        guard lev >= 52, fame >= 30, a.skill >= 45, sc >= 3, r.tier >= 2 else { return 0 }
+        let star = fame >= 80 && a.skill >= 70 && sc >= 8
+        return max(0, min(95, jsRound(Double(lev - 50) * 2.4 - Double((pct - 1) * 12) + (r.tier == 3 ? 5 : 0) + (star ? 15 : 0))))
     }
     func finishFilm() {
         guard var a = c.actor, let m = a.film, m.year < c.age else { return }

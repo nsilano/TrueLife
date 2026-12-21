@@ -2618,4 +2618,22 @@ extension CoreTests {
         XCTAssertTrue(g.eligible(grandchild))
         g.happen(grandchild); XCTAssertTrue(g.eligible(visit))
     }
+
+    func testSlowFameAndStudioProfitShare() throws {
+        let g = try makeGame(); g.newLife(nil,nil,nil,country:"United States"); g.s.pending = nil
+        var a = ActorCareer(); a.renown = 40
+        var total = 0
+        for _ in 0..<400 { total += g.renownGain(a, 10) }
+        XCTAssertLessThan(total, 400 * 6); XCTAssertGreaterThan(total, 400 * 3)   // ~5 per 10 below superstar
+        a.renown = 95; XCTAssertEqual(g.renownGain(a, 10), 10)
+        let r = CastingCall(key:"k",title:"T",genre:"Drama",job:"actor",role:"Lead",rating:"PG",director:"D",studio:"S",part:"P",season:1,script:50,tier:2,score:50,episodes:1,rate:1000,budget:1000000)
+        g.c.fameDev = 20; a.skill = 80; XCTAssertEqual(g.filmShareOdds(a, r, 1), 0)
+        a.renown = 60; a.skill = 70; g.c.fameDev = 60
+        a.credits = (0..<5).map { _ in .init(title:"T",role:"Supporting",age:30,net:1,season:1,impact:50,retention:50,hit:false) }
+        let mid = g.filmShareOdds(a, r, 1)
+        a.renown = 95; a.skill = 95; g.c.fameDev = 95
+        a.credits = (0..<12).map { _ in .init(title:"T",role:"Lead",age:30,net:1,season:1,impact:90,retention:90,hit:true) }
+        let star = g.filmShareOdds(a, r, 5)
+        XCTAssertGreaterThan(mid, 0); XCTAssertGreaterThan(star, 70)
+    }
 }

@@ -34,7 +34,7 @@ extension Game {
     func opts(_ t: [(String, Bool)]) -> [PChoice] { t.enumerated().map { PChoice(id: $0.offset, text: $0.element.0, ok: $0.element.1) } }
     func opts(_ t: [String]) -> [PChoice] { opts(t.map { ($0, true) }) }
     func buzz(_ n: Int) {
-        if var a = c.actor { a.renown = min(100, a.renown + max(0, jsRound(Double(n) / 2))); c.actor = a }
+        if var a = c.actor { a.renown = min(100, a.renown + renownGain(a, max(0, jsRound(Double(n) / 2)))); c.actor = a }
         actorFans(max(0, n) * n * 60)
     }
     func cleanPart(_ p: String) -> String { p.hasPrefix("an ") ? String(p.dropFirst(3)) : p.hasPrefix("a ") ? String(p.dropFirst(2)) : p }
@@ -198,7 +198,7 @@ extension Game {
             if f[1] == "mine" {
                 aw.append(.init(title: t, cat: f[0], nm: nm, age: c.age, won: win, mine: true))
                 c.actor = a; repAdd(win ? 6 : 2); a = c.actor ?? a
-                a.renown = min(100, a.renown + (win ? 5 : 2))
+                a.renown = min(100, a.renown + renownGain(a, win ? 5 : 2))
                 if win { myWin = true; c.actor = a; buzz(8); a = c.actor ?? a }
             } else if f[1] == "show" {
                 aw.append(.init(title: t, cat: f[0], nm: nm, age: c.age, won: win, mine: false))
