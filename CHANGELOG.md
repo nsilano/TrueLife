@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-22 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- 3. Commit to the role (web + Swift source): On set includes Commit to the role: method acting +12 performance/−8 mood; body transformation +15 performance/−8 health; own stunts +10 performance, 30% injury roll (−15 health/−5 mood). Choice persists for entire project, including TV renewals, and is independent for concurrent productions. Native build pending.
 - 2. Contract terms and renewal holdouts (web + Swift source): Contract Terms opens pay-or-play negotiation and optional exclusivity (+10% fees, blocks simultaneous screen work); box-office negotiation lives here. Renewal prompts from season 3 at fame 40 allow a 20% raise request, stay or leave, with leverage-based odds and 15% conditional recast risk. Pay-or-play settlement will be exercised by mid-shoot cancellations in item 6. Native build pending.
 - 1. Multi-picture superhero franchises (web + Swift source): Three original universes; eligible adults with skill 65, fame 45, four speaking credits and standing 55 receive a 6–25% annual offer when free. Screen tests use average skill, fame and standing capped at 95. 3–6 films, 18% fee increase per film, 1% or 3% share, exclusive film/voice work; solo and team titles. Character popularity and fans build with releases. Holdout requests +25%; failure may recast. Leave costs 12 standing; comeback after eight years at 8% annual chance. Franchise page appears only after offer. Native build pending.
 - Filmography/full-screen menus (web + Swift source): no giant decorative header icons (global web guard; Swift credit detail already has no hero). Web rows no longer shrink to overlap. 1,024 unique casting character names across film, TV and voice, same season/franchise names preserved; old duplicated names repaired on load/undo, oldest role kept. Seven web engine suites pass; browser and Swift execution unavailable.
@@ -145,6 +146,22 @@ _Last updated: 2026-12-22 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (3. Commit to the role) – 2026-12-22, ChatGPT
+**What the owner asked for:** One meaningful role preparation choice per production.
+
+**What changed for the player:** On set includes Commit to the role: method acting +12 performance/−8 mood; body transformation +15 performance/−8 health; own stunts +10 performance, 30% injury roll (−15 health/−5 mood). Choice persists for entire project, including TV renewals, and is independent for concurrent productions.
+
+**How it works (code):** work.js actorAction, screens2.js productionScreen and corresponding Acting.swift/WorkScreens.swift optional commitment field; existing outcome modal records stat changes.
+
+**Web ↔ Swift parity:** Implemented in both source trees.
+
+**Tests:** actor_commitment.js and actor_engine.js pass. Swift toolchain and browser runtime unavailable; native compilation and mobile layout unverified.
+
+**Files touched:** TrueLife/Core/Acting.swift, TrueLife/Views/WorkScreens.swift, web/dist/index.html, web/src/screens2.js, web/src/work.js, web/test/actor_commitment.js, CHANGELOG.md.
+
+**Not done / follow-ups:** Items 4–9 pending.
+
 
 ### Added (2. Contract terms and renewal holdouts) – 2026-12-22, ChatGPT
 **What the owner asked for:** Pay-or-play, exclusivity and TV raise requests at renewal.

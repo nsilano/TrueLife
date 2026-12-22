@@ -8,6 +8,7 @@ public struct ActorCareer: Codable, Equatable {
     }
     public struct Show: Codable, Equatable {
         public var payOrPlay, exclusive: Bool? = nil
+        public var commitment: String? = nil
         public var title, role, part, genre, studio: String
         public var year, season, rate, episodes, cut, pop, script, perf: Int
         public var cast: [Member]
@@ -17,6 +18,7 @@ public struct ActorCareer: Codable, Equatable {
     }
     public struct Film: Codable, Equatable {
         public var payOrPlay, exclusive: Bool? = nil
+        public var commitment: String? = nil
         public var universe: Bool? = nil
         public var title, role, part, genre, studio: String
         public var year, rate, cut, score, script, perf, fame, budget, share: Int
@@ -559,6 +561,20 @@ extension Game {
             defer {
                 if tv { a.show?.cast = members; a.show?.perf = perf; a.show?.pop = pop; a.show?.awardPrep = awardPrep }
                 else { a.film?.cast = members; a.film?.perf = perf; a.film?.pop = pop; a.film?.awardPrep = awardPrep }
+            }
+            let committed = tv ? a.show?.commitment : a.film?.commitment
+            if op == "commitRole" {
+                guard committed == nil else { return NO("Already committed to this project.") }
+                return ask("Commit to the role","Choose one approach for this production. Demanding preparation comes with trade-offs.",[("Method acting","+12 performance · −8 mood"),("Transformation","+15 performance · −8 health"),("Own stunts","+10 performance · 30% injury risk")],[("Method acting","commitMethod"),("Body transformation","commitBody"),("Own stunts","commitStunts"),("Never mind","cancel")],"On set",[("Performance",perf)])
+            }
+            if ["commitMethod","commitBody","commitStunts"].contains(op) {
+                guard committed == nil else { return NO("Already committed to this project.") }
+                let old = perf; var message = ""
+                if op == "commitMethod" { perf = clamp(perf+12); add("mood",-8); message = "You immersed yourself in the role. Mood −8." }
+                else if op == "commitBody" { perf = clamp(perf+15); add("health",-8); message = "You worked with the production team on a demanding physical transformation. Health −8." }
+                else { perf = clamp(perf+10); let hurt = ch(0.3); if hurt { add("health",-15); add("mood",-5) }; message = hurt ? "You were injured performing a stunt. Health −15, mood −5.":"You completed the stunt safely." }
+                if tv { a.show?.commitment = op } else { a.film?.commitment = op }
+                return R(message+" Performance +"+String(perf-old)+".",title:"Committed to the role")
             }
             if op == "details" {
                 var rows = [("Character",part + " (" + role + ")")]

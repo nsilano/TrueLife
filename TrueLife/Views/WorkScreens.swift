@@ -360,6 +360,7 @@ struct CastingScreen: View {
                     Row(icon:"book",art:"develop_character",title:"Develop Character",sub:"Explore your character’s motivations",off:g.yrCount(g.projectUseKey("developTV", tv)) > 0) { choose("developPrompt") }
                     link("credits","film","Filmography","Review your performances", art: "film_reel")
                     if !tv, a.film?.voice == true { Row(icon:"mask",art:"actor_voice_training",title:"Voice Lessons",sub:"Coach · \(2 - g.yrCount("vlesson")) lessons left",off:g.yrCount("vlesson") >= 2) { choose("vlessonPrompt") } }
+                    Row(icon:"mask",art:"develop_character",title:"Commit to the role",sub:(tv ? a.show?.commitment : a.film?.commitment) != nil ? "Already committed":"Method acting, transformation or stunts",off:(tv ? a.show?.commitment : a.film?.commitment) != nil) { choose("commitRole") }
                     Row(icon:"mask",art:"run_lines",title:"Practice",sub:"Run lines · \(3 - g.yrCount(g.projectUseKey("lines", tv))) sessions left",off:g.yrCount(g.projectUseKey("lines", tv)) >= 3) { choose("practicePrompt") }
                     Row(icon:"star",art:"publicity_stunt",title:"Publicity Stunt",sub:"Attract attention to the production",off:g.yrCount(g.projectUseKey("promoTV", tv)) > 0) { choose("press") }
                     Row(icon:"exit",art:"quit_production",title:"Quit",sub:"Leave the production") { choose("quit") }

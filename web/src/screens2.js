@@ -183,7 +183,7 @@ function productionScreen(){
  +li({a:"go",x:"castcrew",title:"Cast & Crew",sub:"Relationships",icon:"people",art:"cast_member",nav:true,bar:castBond(s)})
  +(s.voice?row("vlessonPrompt","Voice Lessons","Train your voice · "+(2-yrCount("vlesson"))+" left","mask",yrCount("vlesson")>=2,null,"actor_voice_training"):"")+row("developPrompt","Develop Character","Explore your character’s motivations","book",!!yrCount(projectUseKey("developTV",s)),null,"develop_character")
  +li({a:"go",x:"credits",nav:true,title:"Filmography",icon:"film",art:"film_reel",sub:"Review your performances"})
- +row("practicePrompt","Practice","Run lines · "+(3-yrCount(projectUseKey("lines",s)))+" sessions left","mask",yrCount(projectUseKey("lines",s))>=3,null,"run_lines")
+ +row("commitRole","Commit to the role",s.commitment?"Already committed":"Method acting, transformation or stunts","mask",!!s.commitment,null,"develop_character")+row("practicePrompt","Practice","Run lines · "+(3-yrCount(projectUseKey("lines",s)))+" sessions left","mask",yrCount(projectUseKey("lines",s))>=3,null,"run_lines")
  +row("press","Publicity Stunt","Attract attention to the production","star",!!yrCount(projectUseKey("promoTV",s)),null,"publicity_stunt")
  +row("quit","Quit","Leave the production","exit",false,null,"quit_production")}}
 function castCrewScreen(){
