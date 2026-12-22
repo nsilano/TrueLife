@@ -877,7 +877,7 @@ function castingOdds(a,r){
  const need=Math.max(8,[0,12,35,65][r.tier]-Math.min(15,Math.floor(social/5)),level===2?[0,45,60,75][r.tier]:level===1?[0,25,40,65][r.tier]:0);
  const required=[[0,0,0,2],[0,1,2,3],[0,3,4,5]][level][r.tier];
  const reason=r.tier&&blackballed()?"Your reputation is in ruins. No studio will hire you until you repair it.":!a.credits.length?"Build a portfolio as an extra first.":spoken<required?"This "+productionLabel(r).toLowerCase()+" production requires "+required+" speaking credits. You have "+spoken+". Extra and reality roles do not count.":r.tier===2&&spoken===0&&a.credits.length<2?"Complete at least two background jobs first.":a.skill<need?"Reach "+need+" acting skill with Acting Classes.":"";
- const tc=typecast(a),fit=clamp((tc?(r.genre===tc?12:-10):0)+Math.floor(a.skill*65/100)+Math.min(20,2*a.credits.length+3*spoken)+Math.floor(f/5)+Math.floor(social/8)+Math.floor((a.professional||0)/8)+Math.min(7,C().ed.clubYears?.drama||0)-8*(r.tier-1));
+ const tc=typecast(a),fit=clamp((tc?(r.genre===tc?12:-10):0)+Math.floor(a.skill*65/100)+Math.min(20,2*a.credits.length+3*spoken)+Math.floor(f/5)+Math.floor(social/8)+Math.floor((a.professional||0)/8)+Math.min(7,C().ed.clubYears?.drama||0)+teamBonus(a,"manager")-8*(r.tier-1));
  const callback=bonus?Math.min(98,38+2*bonus+Math.floor(fit*45/100)+Math.floor(f/5)):Math.min(90,1+Math.floor(fit/12)+Math.floor(f*55/100)+Math.min(18,3*spoken));
  return {fit,reason,callback,book:reason?0:Math.min(97,Math.max(2,fit+Math.floor(f/10)-Math.floor(r.score/5)-8))}
 }
@@ -956,7 +956,7 @@ function finishSeries(){
 }
 // Feature films settle once, on the first birthday after filming.
 // Studio leverage: fame, recognition, acting skill and experience (speaking credits). Big names who are also good get courted and rarely refused.
-function actorLeverage(a=C().actor){return Math.round(fame()*.35+a.renown*.25+a.skill*.25+Math.min(15,speakingCredits(a)*1.5))}
+function actorLeverage(a=C().actor){return Math.round(fame()*.35+a.renown*.25+a.skill*.25+Math.min(15,speakingCredits(a)*1.5)+teamBonus(a,"lawyer"))}
 function filmShareOdds(a,r,pct){
  const lev=actorLeverage(a),sc=speakingCredits(a);
  if(lev<52||fame()<30||a.skill<45||sc<3||r.tier<2)return 0;
@@ -994,6 +994,7 @@ function actorAction(command){return act(0,()=>{
  const ask=(title,desc,rows,buttons,cat="Acting",meters=[])=>R("",false,null,{ask:{meters,a:"casting",noclose:buttons.length>1&&title!=="Talent agents",icon:"film",art:{"Acting Classes":"acting_mask","Contract offer":"contract_offer","Film contract":"contract_offer","Box office participation":"box_office_share","Extra":"role_extra","Leave the production?":"quit_production","Publicity stunt":"publicity_stunt","Talent agent search":"agent_search"}[(/declined|held its price/.test(desc)?"@decline":/15% raise/.test(desc)?"@negotiate":"")||title]||{"@decline":"decline_offer","@negotiate":"negotiate"}[/declined|held its price/.test(desc)?"@decline":/15% raise/.test(desc)?"@negotiate":""],title,desc,rows,buttons,cat}});
  const done=(title,m,tone="yes")=>R(m,true,null,{title,tone});
  if(op.startsWith("universe"))return universeAction(op,a,ask,done);
+ if(op.startsWith("team"))return actorTeamOp(op,key,a,ask,done);
  const searchCost=px(750),offerAgent=yrCount("agentOffer")-1;
  const profile=(i,signed)=>{const [name,agency,cut,bonus,rep,age,years,clients]=CASTING.agent[i];
   return ask(name,signed?"Your current representative. Ending representation affects future auditions only.":"This agent is interested in representing you.",[["Agency",agency],["Age / experience",age+" years old · "+years+" in business"],["Clients",clients.join(", ")],["Commission",cut+"% of acting pay"],["Callback bonus","+"+(2*bonus)+" points"]],signed?[["End representation","fire"],["Keep agent","cancel"]]:[["Sign with "+name,"sign|"+i],["Decline","declineAgent|"+i]],"Representation",[["Reputation",rep]])};
@@ -1309,7 +1310,7 @@ function resolveScandal(p,i){
  else if(i===1){if(ch(.5)){d=1;repAdd(-1);write("You denied it, and it blew over.")}else{d=-16;repAdd(-14);actorFans(-20000);write("You denied it, then proof surfaced. The backlash was brutal.")}}
  else if(i===2){d=-7;repAdd(-7);write("You laid low and let the story run. It hurt your name.")}
  else{d=3;c.money-=p.ctx.cost;repAdd(-1);write("The PR firm spun the story. Barely a ripple.")}
- publicFameChange(d,before);S.verdict={kicker:"Scandal",title:"The dust settles",tone:d>0?"yes":"no",art:"paparazzi",rows:[["Industry standing",actRep(a)+" ("+repWord(actRep(a))+")"]]}}
+ publicFameChange(d<0?Math.min(0,d+teamBonus(a,"publicist")):d,before);S.verdict={kicker:"Scandal",title:"The dust settles",tone:d>0?"yes":"no",art:"paparazzi",rows:[["Industry standing",actRep(a)+" ("+repWord(actRep(a))+")"]]}}
 // ---- Franchises: sequels, spin-offs, reboots ----
 function franchiseCheck(credit,s,tv){
  const c=C(),a=c.actor;a.fr=a.fr||[];const hit=tv?(credit.retention>=85&&credit.impact>=80):(credit.box>=credit.budget*3&&credit.pop>=80&&credit.critical>=60);
@@ -1445,6 +1446,18 @@ function universeRelease(a,m,credit){const u=a.universe;if(!m.universe||!u)retur
  else if(credit.pop<35||credit.perf<35){u.stage="recast";write("The studio wrote "+UNIVERSES[u.i].hero+" out after disappointing reviews.")}
  else write("Franchise: film "+u.n+" of "+u.total+" completed. Character popularity "+u.pop+"/100.")}
 
+const ACTOR_TEAM={manager:["Manager",["Maren Tallow","Ivo Penn","Tess Arden"],"Improves casting fit"],publicist:["Publicist",["Nell Vane","Bram Keel","Liora Frost"],"Reduces negative scandal fallout"],lawyer:["Lawyer",["Ari Vale","Mina Thorn","Cato Wren"],"Improves contract leverage"]};
+const teamSkill=i=>[45,70,95][i]||0,teamFee=i=>px([8000,24000,65000][i]||0),teamBonus=(a,k)=>a?.team?.[k]!=null?[3,5,8][a.team[k]]:0;
+function actorTeamOp(op,key,a,ask,done){const [k,n]=key.split(":"),i=Number(n),c=C(),agent=k==="agent",data=ACTOR_TEAM[k],hired=agent?a.agent:a.team?.[k],candidate=agent?CASTING.agent[i]:data?.[1][i];if(!candidate)return R("Candidate unavailable.",false);
+ const name=agent?candidate[0]:candidate,cost=agent?px(750):teamFee(i),fee=agent?candidate[2]+"% acting commission":money(cost)+"/year",skill=agent?candidate[4]:teamSkill(i),effect=agent?"Improves callbacks":data[2];
+ if(op==="teamCandidate"){if(hired!=null&&hired!==i)return R("End your current representation first.",false);return ask(name,effect,[["Fee",fee],...(agent&&hired==null?[["Search fee",money(cost)]]:[])],[[hired==null?"Contact candidate":"End representation",(hired==null?"teamHire|":"teamFire|")+key],["Never mind","cancel"]],"My team",[["Skill",skill]])}
+ if(op==="teamFire"&&hired===i){if(agent)a.agent=null;else delete a.team[k];return done("Representation ended","You parted ways with "+name+".")}
+ if(op!=="teamHire"||hired!=null)return R("Candidate unavailable.",false);if((!agent&&c.age<18)||c.money<cost)return R("You do not meet the age or fee requirement.",false);
+ if(agent){if(yrCount("agentSearch")>=3)return R("No searches left this year.",false);if(i===1&&!(a.skill>=45&&speakingCredits(a)>=1||a.skill>=20&&fame()>=25)||i===2&&!(a.skill>=75&&speakingCredits(a)>=4&&fame()>=40))return R("Build experience and fame first.",false);c.money-=cost;yrBump("agentSearch");if(!ch(agentSearchOdds(a)/100))return done("Not interested","The agent declined representation.","no");a.agent=i}
+ else{c.money-=cost;(a.team||={})[k]=i}
+ return done("Hired","You hired "+name+". "+(agent?fee:"Paid "+money(cost)+" for the first year."))}
+function actorTeamYear(a){for(const [k,i] of Object.entries(a.team||{})){const fee=teamFee(i);if(C().money>=fee){C().money-=fee;write(ACTOR_TEAM[k][1][i]+" received "+money(fee)+" in annual fees.")}else{delete a.team[k];write(ACTOR_TEAM[k][1][i]+" left because you could not pay their fees.")}}}
+
 function actorYear(){
  if(C().actor?.childActive)return;
  const c=C(),a=c.actor;
@@ -1454,7 +1467,7 @@ function actorYear(){
   if(a.guild){const due=px(400);if(c.money>=due){c.money-=due}else{a.guild=0;write("You couldn't pay your guild dues, so your membership lapsed.")}
    if(c.age>=60&&speakingCredits(a)>=10){const pn=px(15000);c.money+=pn;write("Your guild pension paid "+money(pn)+".")}}
   if(actRep(a)<60)a.rep=clamp(actRep(a)+2);
-  universeOffer(a);if(!c.retired)scandalCheck();tvFranchiseCheck();rebootCheck();if(!a.film&&!yrCount("screenRole")&&!c.retired&&!c.prison)rebootPrompt((a.fr||[]).find(f=>!f.tv&&!f.notified&&f.exp>=c.age));
+  actorTeamYear(a);universeOffer(a);if(!c.retired)scandalCheck();tvFranchiseCheck();rebootCheck();if(!a.film&&!yrCount("screenRole")&&!c.retired&&!c.prison)rebootPrompt((a.fr||[]).find(f=>!f.tv&&!f.notified&&f.exp>=c.age));
   if(a.fr)a.fr=a.fr.filter(f=>c.age<=f.exp);
   legacyCheck()}
  fanCheck()}

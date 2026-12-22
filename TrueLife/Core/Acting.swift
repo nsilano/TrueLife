@@ -54,6 +54,7 @@ public struct ActorCareer: Codable, Equatable {
         public var comeback: Bool? = nil
     }
     public var universe: Universe?
+    public var team: [String:Int]?
     public var show: Show?
     public var film: Film?
     public var childOffered, childStarted, childActive: Bool?
@@ -173,7 +174,7 @@ extension Game {
         let base3: Int = f / 5 + social / 8 + (a.professional ?? 0) / 8
         let tc: String? = typecast(a)
         let tcAdj: Int = tc == nil ? 0 : (r.genre == tc ? 12 : -10)
-        let fit = clamp(tcAdj + base1 + base2 + base3 + min(7, c.ed.clubYears?["drama"] ?? 0) - 8 * (r.tier - 1))
+        let fit = clamp(tcAdj + base1 + base2 + base3 + min(7, c.ed.clubYears?["drama"] ?? 0) + teamBonus(a,"manager") - 8 * (r.tier - 1))
         let callback = bonus > 0 ? min(98, 38 + 2 * bonus + fit * 45 / 100 + f / 5) : min(90, 1 + fit / 12 + f * 55 / 100 + min(18, 3 * spoken))
         let book = reason.isEmpty ? min(97, max(2, fit + f / 10 - r.score / 5 - 8)) : 0
         return (fit, reason, callback, book)
@@ -184,7 +185,7 @@ extension Game {
         let k = Double(g) * renownScale(a.renown), w = Int(k.rounded(.down))
         return w + (ch(k - Double(w)) ? 1 : 0)
     }
-    func actorLeverage(_ a: ActorCareer) -> Int { jsRound(Double(fame) * 0.35 + Double(a.renown) * 0.25 + Double(a.skill) * 0.25 + min(15, Double(speakingCredits(a)) * 1.5)) }
+    func actorLeverage(_ a: ActorCareer) -> Int { jsRound(Double(fame) * 0.35 + Double(a.renown) * 0.25 + Double(a.skill) * 0.25 + min(15, Double(speakingCredits(a)) * 1.5) + Double(teamBonus(a,"lawyer"))) }
     func actorRecognition(_ a: inout ActorCareer, role: String, impact: Int, net: Int) {
         let tier = role == "Extra" ? 0 : ["Bit","Ensemble"].contains(role) ? 1 : role == "Lead" ? 3 : 2
         let raw = tier > 0 ? max(1, tier * 2 + impact / 20 + min(5, Int(log10(Double(max(1,net)))) - 2)) : 1
@@ -447,6 +448,7 @@ extension Game {
             info.noClose = buttons.count > 1 && title != "Talent agents"
             return Result(m: "", ok: false, ask: info)
         }
+        if op.hasPrefix("team") { return teamOp(op,key,&a,ask:ask) }
         if op.hasPrefix("universe") { return universeOp(op, &a, agent.isNull ? 0 : agent[2].int, ask: ask) }
         if let r = actorDepthOp(op, key, &a, agent.isNull ? 0 : agent[2].int, ask: { rows, title, desc, buttons, cat, meters in ask(title, desc, rows, buttons, cat, meters) }) { return r }
         let searchCost = Pr.px(750), offerAgent = yrCount("agentOffer") - 1
