@@ -35,3 +35,40 @@ extension Game {
         c.actor = a
     }
 }
+
+extension Game {
+    static let actorBrands = [("Velora Thread","Fashion"),("Morrow Weave","Fashion"),("Avenrest","Watches"),("Orivell","Watches"),("Kestrel Sip","Beverages"),("Brindle Bloom","Beverages")]
+    func endorsementOffer(_ i: Int) -> ActorCareer.Endorsement {
+        let d = Game.actorBrands[i], f = fame
+        return .init(i:i,brand:d.0,category:d.1,pay:Pr.px(jsRound(Double(12000+f*f*110)*(1+Double(i)*0.08))),left:1+i%3)
+    }
+    func endorsementStop(_ a: ActorCareer,_ i: Int) -> String? {
+        if c.age < 18 || fame < 30 { return "Requires age 18 and fame 30" }
+        if actRep(a)<50 { return "Requires standing 50" }
+        if (a.endorsements ?? []).contains(where: { $0.category == Game.actorBrands[i].1 }) { return "Competing brand agreement" }
+        if yrCount("endorse"+String(i))>0 { return "Offer closed this year" }; return nil
+    }
+    func endorsementOp(_ op: String,_ key: String,_ a: inout ActorCareer,ask:(String,String,[(String,String)],[(String,String)],String,[(String,Int)])->Result) -> Result {
+        guard let i = Int(key), Game.actorBrands.indices.contains(i) else { return NO("Offer unavailable.") }
+        let e = endorsementOffer(i), signed = a.endorsements?.first(where: { $0.i == i })
+        if op == "endorseView" {
+            if let x = signed { return ask(x.brand,"Your campaign is active.",[("Annual fee",Fmt.money(x.pay)),("Years remaining",String(x.left)),("Morals clause","May cancel after serious scandal")],[("End deal","endorseEnd|"+key),("Back","cancel")],"Endorsements",[]) }
+            if let stop = endorsementStop(a,i) { return NO(stop) }
+            return ask(e.brand,"The brand wants you as its public face.",[("Annual fee",Fmt.money(e.pay)),("Length","\(e.left) years"),("Exclusivity",e.category),("Morals clause","May cancel after serious scandal")],[("Accept","endorseSign|"+key),("Decline","endorseDecline|"+key),("Never mind","cancel")],"Endorsements",[])
+        }
+        if op == "endorseEnd", signed != nil { a.endorsements = a.endorsements?.filter { $0.i != i }; yrBump("endorse"+key); return R("You ended your campaign with "+e.brand+".",title:"Deal ended") }
+        if let stop = endorsementStop(a,i) { return NO(stop) }
+        if op == "endorseDecline" { yrBump("endorse"+key); return R("You declined "+e.brand+".") }
+        if op == "endorseSign" { yrBump("endorse"+key); a.endorsements = (a.endorsements ?? [])+[e]; return R(e.brand+" will pay "+Fmt.money(e.pay)+"/yr for \(e.left) years.",title:"Deal signed") }
+        return NO("Offer unavailable.")
+    }
+    func endorsementYear() {
+        guard var a = c.actor else { return }; var total = 0, list = a.endorsements ?? []
+        for i in list.indices where list[i].left > 0 { let pay = list[i].pay; total += pay; c.money += pay; list[i].left -= 1; write(list[i].brand+" endorsement paid "+Fmt.money(pay)+". \(list[i].left) years remaining.") }
+        a.endorsementLast = total; a.endorsements = list.filter { $0.left > 0 }; c.actor = a
+    }
+    func endorsementScandal(_ d: Int) {
+        guard d <= -7, var a = c.actor else { return }
+        a.endorsements = (a.endorsements ?? []).filter { e in if ch(d <= -15 ? 0.95:0.65) { write(e.brand+" dropped your endorsement under its morals clause."); return false }; return true }; c.actor = a
+    }
+}

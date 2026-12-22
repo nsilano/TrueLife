@@ -995,6 +995,7 @@ function actorAction(command){return act(0,()=>{
  const done=(title,m,tone="yes")=>R(m,true,null,{title,tone});
  if(op.startsWith("universe"))return universeAction(op,a,ask,done);
  if(op.startsWith("team"))return actorTeamOp(op,key,a,ask,done);
+ if(op.startsWith("endorse"))return endorsementOp(op,key,a,ask,done);
  const searchCost=px(750),offerAgent=yrCount("agentOffer")-1;
  const profile=(i,signed)=>{const [name,agency,cut,bonus,rep,age,years,clients]=CASTING.agent[i];
   return ask(name,signed?"Your current representative. Ending representation affects future auditions only.":"This agent is interested in representing you.",[["Agency",agency],["Age / experience",age+" years old · "+years+" in business"],["Clients",clients.join(", ")],["Commission",cut+"% of acting pay"],["Callback bonus","+"+(2*bonus)+" points"]],signed?[["End representation","fire"],["Keep agent","cancel"]]:[["Sign with "+name,"sign|"+i],["Decline","declineAgent|"+i]],"Representation",[["Reputation",rep]])};
@@ -1310,7 +1311,7 @@ function resolveScandal(p,i){
  else if(i===1){if(ch(.5)){d=1;repAdd(-1);write("You denied it, and it blew over.")}else{d=-16;repAdd(-14);actorFans(-20000);write("You denied it, then proof surfaced. The backlash was brutal.")}}
  else if(i===2){d=-7;repAdd(-7);write("You laid low and let the story run. It hurt your name.")}
  else{d=3;c.money-=p.ctx.cost;repAdd(-1);write("The PR firm spun the story. Barely a ripple.")}
- publicFameChange(d<0?Math.min(0,d+teamBonus(a,"publicist")):d,before);S.verdict={kicker:"Scandal",title:"The dust settles",tone:d>0?"yes":"no",art:"paparazzi",rows:[["Industry standing",actRep(a)+" ("+repWord(actRep(a))+")"]]}}
+ publicFameChange(d<0?Math.min(0,d+teamBonus(a,"publicist")):d,before);endorsementScandal(a,d);S.verdict={kicker:"Scandal",title:"The dust settles",tone:d>0?"yes":"no",art:"paparazzi",rows:[["Industry standing",actRep(a)+" ("+repWord(actRep(a))+")"]]}}
 // ---- Franchises: sequels, spin-offs, reboots ----
 function franchiseCheck(credit,s,tv){
  const c=C(),a=c.actor;a.fr=a.fr||[];const hit=tv?(credit.retention>=85&&credit.impact>=80):(credit.box>=credit.budget*3&&credit.pop>=80&&credit.critical>=60);
@@ -1458,6 +1459,19 @@ function actorTeamOp(op,key,a,ask,done){const [k,n]=key.split(":"),i=Number(n),c
  return done("Hired","You hired "+name+". "+(agent?fee:"Paid "+money(cost)+" for the first year."))}
 function actorTeamYear(a){for(const [k,i] of Object.entries(a.team||{})){const fee=teamFee(i);if(C().money>=fee){C().money-=fee;write(ACTOR_TEAM[k][1][i]+" received "+money(fee)+" in annual fees.")}else{delete a.team[k];write(ACTOR_TEAM[k][1][i]+" left because you could not pay their fees.")}}}
 
+const ACTOR_BRANDS=[["Velora Thread","Fashion"],["Morrow Weave","Fashion"],["Avenrest","Watches"],["Orivell","Watches"],["Kestrel Sip","Beverages"],["Brindle Bloom","Beverages"]];
+function endorsementOffer(i){const [brand,category]=ACTOR_BRANDS[i],f=fame();return {i,brand,category,pay:px(Math.round((12000+f*f*110)*(1+i*.08))),left:1+i%3}}
+function endorsementStop(a,i){if(C().age<18||fame()<30)return "Requires age 18 and fame 30";if(actRep(a)<50)return "Requires standing 50";if((a.endorsements||[]).some(x=>x.category===ACTOR_BRANDS[i][1]))return "Competing brand agreement";if(yrCount("endorse"+i))return "Offer closed this year";return ""}
+function endorsementOp(op,key,a,ask,done){const i=Number(key);if(!ACTOR_BRANDS[i])return R("Offer unavailable.",false);const e=endorsementOffer(i),signed=(a.endorsements||[]).find(x=>x.i===i);
+ if(op==="endorseView"){if(signed)return ask(signed.brand,"Your campaign is active.",[["Annual fee",money(signed.pay)],["Years remaining",signed.left],["Morals clause","Studio may cancel after serious scandal"]],[["End deal","endorseEnd|"+i],["Back","cancel"]],"Endorsements");const stop=endorsementStop(a,i);if(stop)return R(stop,false);return ask(e.brand,"The brand wants you as its public face.",[["Annual fee",money(e.pay)],["Length",e.left+" years"],["Exclusivity",e.category],["Morals clause","May cancel after serious scandal"]],[["Accept","endorseSign|"+i],["Decline","endorseDecline|"+i],["Never mind","cancel"]],"Endorsements")}
+ if(op==="endorseEnd"&&signed){a.endorsements=a.endorsements.filter(x=>x!==signed);yrBump("endorse"+i);return done("Deal ended","You ended your campaign with "+signed.brand+".")}
+ if(endorsementStop(a,i))return R(endorsementStop(a,i),false);
+ if(op==="endorseDecline"){yrBump("endorse"+i);return done("Offer declined","You declined "+e.brand+".")}
+ if(op==="endorseSign"){yrBump("endorse"+i);(a.endorsements||=[]).push(e);return done("Deal signed",e.brand+" will pay "+money(e.pay)+"/yr for "+e.left+" years.")}
+ return R("Offer unavailable.",false)}
+function endorsementYear(a){a.endorsementLast=0;for(const e of a.endorsements||[]){if(e.left<=0)continue;C().money+=e.pay;a.endorsementLast+=e.pay;e.left--;write(e.brand+" endorsement paid "+money(e.pay)+". "+e.left+" years remaining.")}a.endorsements=(a.endorsements||[]).filter(x=>x.left>0)}
+function endorsementScandal(a,d){if(d>-7)return;a.endorsements=(a.endorsements||[]).filter(e=>{if(ch(d<=-15?.95:.65)){write(e.brand+" dropped your endorsement under its morals clause.");return false}return true})}
+
 function actorYear(){
  if(C().actor?.childActive)return;
  const c=C(),a=c.actor;
@@ -1467,7 +1481,7 @@ function actorYear(){
   if(a.guild){const due=px(400);if(c.money>=due){c.money-=due}else{a.guild=0;write("You couldn't pay your guild dues, so your membership lapsed.")}
    if(c.age>=60&&speakingCredits(a)>=10){const pn=px(15000);c.money+=pn;write("Your guild pension paid "+money(pn)+".")}}
   if(actRep(a)<60)a.rep=clamp(actRep(a)+2);
-  actorTeamYear(a);universeOffer(a);if(!c.retired)scandalCheck();tvFranchiseCheck();rebootCheck();if(!a.film&&!yrCount("screenRole")&&!c.retired&&!c.prison)rebootPrompt((a.fr||[]).find(f=>!f.tv&&!f.notified&&f.exp>=c.age));
+  actorTeamYear(a);endorsementYear(a);universeOffer(a);if(!c.retired)scandalCheck();tvFranchiseCheck();rebootCheck();if(!a.film&&!yrCount("screenRole")&&!c.retired&&!c.prison)rebootPrompt((a.fr||[]).find(f=>!f.tv&&!f.notified&&f.exp>=c.age));
   if(a.fr)a.fr=a.fr.filter(f=>c.age<=f.exp);
   legacyCheck()}
  fanCheck()}

@@ -268,7 +268,7 @@ extension Game {
         } else if i == 2 { d = -7; repAdd(-7); write("You laid low and let the story run. It hurt your name.") }
         else { d = 3; c.money -= Int(p.ctx?["cost"] ?? "0") ?? 0; repAdd(-1); write("The PR firm spun the story. Barely a ripple.") }
         let r = actRep(c.actor)
-        publicFameChange(d < 0 ? min(0,d+teamBonus(c.actor,"publicist")) : d, before: before)
+        publicFameChange(d < 0 ? min(0,d+teamBonus(c.actor,"publicist")) : d, before: before); endorsementScandal(d)
         setVerdict("The dust settles", d > 0 ? "yes" : "no", [["Industry standing", "\(r) (\(repWord(r)))"]], kicker: "Scandal", art: "paparazzi")
     }
 
@@ -489,6 +489,7 @@ extension Game {
             if actRep(a) < 60 { a.rep = clamp(actRep(a) + 2) }
             c.actor = a
             actorTeamYear()
+            endorsementYear()
             universeOffer()
             if !c.retired { scandalCheck() }
             tvFranchiseCheck()

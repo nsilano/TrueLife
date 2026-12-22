@@ -55,6 +55,9 @@ public struct ActorCareer: Codable, Equatable {
     }
     public var universe: Universe?
     public var team: [String:Int]?
+    public struct Endorsement: Codable, Equatable { public var i: Int; public var brand, category: String; public var pay,left: Int }
+    public var endorsements: [Endorsement]?
+    public var endorsementLast: Int?
     public var show: Show?
     public var film: Film?
     public var childOffered, childStarted, childActive: Bool?
@@ -448,6 +451,7 @@ extension Game {
             info.noClose = buttons.count > 1 && title != "Talent agents"
             return Result(m: "", ok: false, ask: info)
         }
+        if op.hasPrefix("endorse") { return endorsementOp(op,key,&a,ask:ask) }
         if op.hasPrefix("team") { return teamOp(op,key,&a,ask:ask) }
         if op.hasPrefix("universe") { return universeOp(op, &a, agent.isNull ? 0 : agent[2].int, ask: ask) }
         if let r = actorDepthOp(op, key, &a, agent.isNull ? 0 : agent[2].int, ask: { rows, title, desc, buttons, cat, meters in ask(title, desc, rows, buttons, cat, meters) }) { return r }

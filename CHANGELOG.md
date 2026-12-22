@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-22 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- 5. Endorsement deals (web + Swift source): Business → Endorsements offers six original brands in three categories, fame 30 and standing 50, adulthood. Pay scales quadratically with fame and offer tier; 1–3 years, competing category blocked, annual settlement and expiration. Severe scandal may cancel deals (65%, or 95% for −15 or worse). Active deals can be terminated after review. Native build pending.
 - 4. My Team and actor menu grouping (web + Swift source): Three candidates per role; existing agent commission/search odds and qualifications retained, managers improve fit +3/5/8, publicists reduce scandal fame losses by 3/5/8, lawyers improve leverage +3/5/8. Retainers $8k/$24k/$65k annually, pay at hire and age-up, unpaid advisers leave. Summary, Current work, Franchise, Find work, My team, Your career organized; other work disabled while booked. Native build pending.
 - 3. Commit to the role (web + Swift source): On set includes Commit to the role: method acting +12 performance/−8 mood; body transformation +15 performance/−8 health; own stunts +10 performance, 30% injury roll (−15 health/−5 mood). Choice persists for entire project, including TV renewals, and is independent for concurrent productions. Native build pending.
 - 2. Contract terms and renewal holdouts (web + Swift source): Contract Terms opens pay-or-play negotiation and optional exclusivity (+10% fees, blocks simultaneous screen work); box-office negotiation lives here. Renewal prompts from season 3 at fame 40 allow a 20% raise request, stay or leave, with leverage-based odds and 15% conditional recast risk. Pay-or-play settlement will be exercised by mid-shoot cancellations in item 6. Native build pending.
@@ -147,6 +148,22 @@ _Last updated: 2026-12-22 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (5. Endorsement deals) – 2026-12-22, ChatGPT
+**What the owner asked for:** Brand offers, compensation, length, exclusivity and morals clauses.
+
+**What changed for the player:** Business → Endorsements offers six original brands in three categories, fame 30 and standing 50, adulthood. Pay scales quadratically with fame and offer tier; 1–3 years, competing category blocked, annual settlement and expiration. Severe scandal may cancel deals (65%, or 95% for −15 or worse). Active deals can be terminated after review.
+
+**How it works (code):** Saved optional endorsements list and yearly payout; work.js/ActorTeam.swift settlement and scandal hooks and matching menu routes.
+
+**Web ↔ Swift parity:** Implemented in both source trees.
+
+**Tests:** actor_endorsement.js, actor_team.js and actor_engine.js pass. Swift toolchain and browser runtime unavailable; native compilation and mobile layout unverified.
+
+**Files touched:** TrueLife/Core/Acting.swift, TrueLife/Core/ActingDepth.swift, TrueLife/Core/ActorTeam.swift, TrueLife/Views/WorkScreens.swift, web/dist/index.html, web/src/screens2.js, web/src/ui.js, web/src/work.js, web/test/actor_endorsement.js, CHANGELOG.md.
+
+**Not done / follow-ups:** Items 6–9 pending.
+
 
 ### Added (4. My Team and actor menu grouping) – 2026-12-22, ChatGPT
 **What the owner asked for:** Agent, Manager, Publicist, Lawyer candidates, skill and fee; organize actor menu.

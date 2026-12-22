@@ -330,7 +330,7 @@ struct CastingScreen: View {
     var body: some View {
         let _ = store.rev
         let g = store.game, a = store.c.actor ?? ActorCareer()
-        let title = ["cast":"Cast & Crew","production":"Actor","special":"Special Careers","actor":"Actor","audition":"Audition","film":"Movie Roles","tv":"Television Roles","voice":"Voice Roles","credits":"Filmography","otherwork":"Other Acting Work","honors":"Honors","genres":"Genre Reputation","universe":"Franchise","actorteam":"My Team"]
+        let title = ["cast":"Cast & Crew","production":"Actor","special":"Special Careers","actor":"Actor","audition":"Audition","film":"Movie Roles","tv":"Television Roles","voice":"Voice Roles","credits":"Filmography","otherwork":"Other Acting Work","honors":"Honors","genres":"Genre Reputation","universe":"Franchise","actorteam":"My Team","endorsements":"Endorsements"]
         Page(title: page.hasPrefix("credit|") ? "Credit details" : title[page] ?? "Actor") {
             switch page {
             case "special":
@@ -374,8 +374,21 @@ struct CastingScreen: View {
                     Row(icon:"mask",art:"role_extra",title:"Extra",sub:g.nextExtra() == nil ? "No more calls this year":"Find paid background work",off:g.nextExtra() == nil) { choose("extra") }
                     SectionTitle("My team")
                     link("actorteam","id","My Team","Representation and advisers",art:"talent_agent")
+                    SectionTitle("Business")
+                    if g.fame >= 30 || !(a.endorsements ?? []).isEmpty { link("endorsements","wallet","Endorsements","Brand offers and active deals",art:"contract_offer") } else { Row(icon:"wallet",title:"Endorsements",sub:"Requires fame 30",off:true) }
                     SectionTitle("Your career")
                     link("credits","film","Filmography","\(a.credits.count) credits · Honors · Acting skill",art:"film_reel")
+                }
+            case "endorsements":
+                let list = a.endorsements ?? []
+                if !list.isEmpty {
+                    SectionTitle("Active deals")
+                    ForEach(list,id:\.i) { e in Row(icon:"wallet",art:"contract_offer",title:e.brand,sub:Fmt.money(e.pay)+"/yr · \(e.left) years left") { choose("endorseView|"+String(e.i)) } }
+                }
+                SectionTitle("Offers")
+                ForEach(Game.actorBrands.indices.filter { i in !list.contains(where: { $0.i == i }) },id:\.self) { i in
+                    let e = g.endorsementOffer(i), stop = g.endorsementStop(a,i)
+                    Row(icon:"wallet",art:"contract_offer",title:e.brand,sub:stop ?? Fmt.money(e.pay)+"/yr · \(e.left) years · Morals clause",off:stop != nil) { choose("endorseView|"+String(i)) }
                 }
             case "actorteam":
                 ForEach(["agent","manager","publicist","lawyer"],id:\.self) { k in
