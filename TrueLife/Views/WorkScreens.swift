@@ -330,7 +330,7 @@ struct CastingScreen: View {
     var body: some View {
         let _ = store.rev
         let g = store.game, a = store.c.actor ?? ActorCareer()
-        let title = ["cast":"Cast & Crew","production":"Actor","special":"Special Careers","actor":"Actor","audition":"Audition","film":"Movie Roles","tv":"Television Roles","voice":"Voice Roles","credits":"Filmography","otherwork":"Other Acting Work","honors":"Honors","genres":"Genre Reputation"]
+        let title = ["cast":"Cast & Crew","production":"Actor","special":"Special Careers","actor":"Actor","audition":"Audition","film":"Movie Roles","tv":"Television Roles","voice":"Voice Roles","credits":"Filmography","otherwork":"Other Acting Work","honors":"Honors","genres":"Genre Reputation","universe":"Franchise"]
         Page(title: page.hasPrefix("credit|") ? "Credit details" : title[page] ?? "Actor") {
             switch page {
             case "special":
@@ -351,6 +351,7 @@ struct CastingScreen: View {
                     Row(icon:"id",art:"acting_part",title:(tv ? a.show?.part : a.film?.part) ?? "",sub:((tv ? a.show?.role : a.film?.role) ?? "") + " · Performance",bar:tv ? a.show?.perf : a.film?.perf) { choose("details") }
                     Row(icon:tv ? "tv":"film",art:tv ? "tv_season" : "film_reel",title:(tv ? a.show?.title : a.film?.title) ?? "",sub:tv ? "Season \(a.show?.season ?? 1) · Popularity" : "In production · releases next year",bar:tv ? a.show?.pop : (a.film?.pop ?? a.film?.score)) { choose("details") }
                     if let sh = a.show, let fl = a.film { Row(icon:"film",art:"film_reel",title:"Switch project",sub:"Now: " + (tv ? sh.title : fl.title) + " · tap for " + (tv ? fl.title : sh.title)) { choose("focus") } }
+                    if let u = a.universe { SectionTitle("Franchise"); link("universe","star",Game.universes[u.i].world,"Film \(u.n) of \(u.total) · "+u.stage,art:"fame_star") }
                     link("audition","chat","Auditions","TV: " + (a.show != nil || g.yrCount("screenRoleTV") > 0 ? "booked" : "available") + " · Film/voice: " + (a.film != nil || g.yrCount("screenRole") > 0 ? "booked" : "available"),art:"audition")
                     SectionTitle("On set", art: "on_set_section")
                     let agent = g.T("CASTING")["agent"][a.agent ?? -1]
@@ -368,6 +369,7 @@ struct CastingScreen: View {
                     StatBarRow(label:"Recognition",value:a.renown,labelWidth:132)
                     StatBarRow(label:"Industry standing",value:g.actRep(a),labelWidth:132)
                     Note("Reputation: " + g.repWord(g.actRep(a)) + (g.typecast(a).map { " · Typecast: " + (Game.genreTag[$0] ?? $0) + " (" + $0 + ")" } ?? "") + ((a.residLast ?? 0) > 0 ? " · Residuals last year " + Fmt.money(a.residLast ?? 0) : ""))
+                    if let u = a.universe { SectionTitle("Franchise"); link("universe","star",Game.universes[u.i].world,"Film \(u.n) of \(u.total) · "+u.stage,art:"fame_star") }
                     let agent = g.T("CASTING")["agent"][a.agent ?? -1]
                     let closed = g.nextExtra() == nil
                     Row(icon: "id", art: "talent_agent", title: "Agent", sub: agent.isNull ? "Find a talent agent" : "\(agent[0].string) · \(agent[2].int)% commission") { choose("agent") }
@@ -376,6 +378,24 @@ struct CastingScreen: View {
                     if g.actRep(a) < 60 { Row(icon: "star", art: "paparazzi", title: "Repair Your Image", sub: "Industry standing \(g.actRep(a)) · " + g.repWord(g.actRep(a))) { choose("prRep") } }
                     Row(icon:"mask",art:"role_extra",title:"Extra",sub:closed ? "No more calls this year" : "Find paid background work",off:closed) { choose("extra") }
                     if a.skill > 0 { link("credits","film","Filmography","\(a.credits.count) credits · Honors · Acting skill \(a.skill)/100", art: "film_reel") }
+                }
+            case "universe":
+                if let u = a.universe {
+                    let d = Game.universes[u.i]
+                    Note(d.hero + " · " + d.world + " · Film \(u.n) of \(u.total)")
+                    StatBarRow(label:"Popularity",value:u.pop)
+                    StatBarRow(label:"Fan base",value:min(100,Int((Double(u.fans)/100000).rounded())))
+                    Note("\(u.fans) fans")
+                    SectionTitle("Contract terms")
+                    Note(u.stage + " · Next fee " + Fmt.money(g.universeRate(u)) + " · 18% raise per film · \(u.share)% box office · " + (u.exclusive ? "Exclusive for films":"Non-exclusive"))
+                    if u.stage == "offered" { Row(icon:"film",title:"Screen Test",sub:"Audition for the character") { choose("universeTest") } }
+                    if u.stage == "tested" { Row(icon:"film",title:"Review Contract",sub:"Multi-picture agreement") { choose("universeContract") } }
+                    if u.stage == "signed" {
+                        Row(icon:"film",title:"Next Film",sub:g.universeBusy(a) ? "Film slot booked this year":g.universeTitle(u),off:g.universeBusy(a)) { choose("universeBook") }
+                        Row(icon:"film",title:"Hold Out",sub:"Negotiate a raise",off:a.film?.universe == true || g.yrCount("universeHoldout") > 0) { choose("universeHoldout") }
+                        Row(icon:"exit",title:"Leave Franchise",sub:"End your agreement") { choose("universeLeave") }
+                    }
+                    if !u.history.isEmpty { SectionTitle("Film history"); ForEach(Array(u.history.reversed()),id:\.self) { t in if let i = a.credits.firstIndex(where: { $0.title == t }) { link("credit|"+String(i),"film",t,"Completed film",art:"film_reel") } } }
                 }
             case "cast":
                 let members = (g.projFocus == "film" && a.film != nil ? a.film?.cast : a.show?.cast ?? a.film?.cast) ?? []

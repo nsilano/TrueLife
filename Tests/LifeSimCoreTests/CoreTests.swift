@@ -2729,4 +2729,19 @@ extension CoreTests {
         XCTAssertEqual(Set(names.values).count,names.count)
     }
 
+    func testMultiPictureAgreement() throws {
+        let g = try makeGame(); g.newLife("Tyler","Brown","male",country:"United States"); g.c.age = 30
+        var a = ActorCareer(); a.skill = 100; a.renown = 90
+        a.universe = .init(i:0,stage:"tested",n:0,total:3,rate:1000000,share:1,exclusive:true,pop:90,fans:0,last:30,history:[])
+        g.c.actor = a
+        XCTAssertTrue(g.actorAction("universeSign").ok)
+        XCTAssertTrue(g.actorAction("universeBookDo").ok)
+        XCTAssertFalse(g.actorAction("universeBookDo").ok)
+        g.c.actor?.film?.perf = 100; g.c.age += 1; g.c.yr = YearFlags()
+        g.finishFilm()
+        XCTAssertEqual(g.c.actor?.universe?.n,1)
+        XCTAssertEqual(g.c.actor?.credits.first?.universe,true)
+        XCTAssertEqual(g.universeRate(g.c.actor!.universe!),1180000)
+    }
+
 }

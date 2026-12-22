@@ -488,6 +488,7 @@ extension Game {
             }
             if actRep(a) < 60 { a.rep = clamp(actRep(a) + 2) }
             c.actor = a
+            universeOffer()
             if !c.retired { scandalCheck() }
             tvFranchiseCheck()
             rebootCheck()
@@ -571,6 +572,7 @@ extension Game {
     public func giveSpeech(_ g: Int, _ l: Int, _ sm: Int) { if s.pending?.kind == "award" { s.pending?.sl = [g, l, sm]; choose(0) } }
     func resolveActing(_ p: Pending, _ i: Int) {
         switch p.kind {
+        case "universe": resolveUniverse(i)
         case "carpet": resolveCarpet(p, i)
         case "award": resolveAward(p, i)
         case "scandal": resolveScandal(p, i)

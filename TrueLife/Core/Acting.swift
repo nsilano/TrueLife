@@ -15,6 +15,7 @@ public struct ActorCareer: Codable, Equatable {
         public var awardPrep: Int? = nil
     }
     public struct Film: Codable, Equatable {
+        public var universe: Bool? = nil
         public var title, role, part, genre, studio: String
         public var year, rate, cut, score, script, perf, fame, budget, share: Int
         public var cast: [Member]? = nil
@@ -39,12 +40,23 @@ public struct ActorCareer: Codable, Equatable {
     }
     public struct Award: Codable, Equatable { public var title, cat, nm: String; public var age: Int; public var won, mine: Bool }
     public struct Honor: Codable, Equatable { public var k, t: String; public var age: Int; public var done: Bool }
+    public struct Universe: Codable, Equatable {
+        public var i: Int
+        public var stage: String
+        public var n, total, rate, share: Int
+        public var exclusive: Bool
+        public var pop, fans, last: Int
+        public var history: [String]
+        public var comeback: Bool? = nil
+    }
+    public var universe: Universe?
     public var show: Show?
     public var film: Film?
     public var childOffered, childStarted, childActive: Bool?
     public var familyPaid: Int?
     public var professional: Int?
     public struct Credit: Codable, Equatable {
+        public var universe: Bool? = nil
         public var title, role: String
         public var age, net: Int
         public var perf, season, impact, retention, episodes, rate, fee: Int?
@@ -297,7 +309,7 @@ extension Game {
         c.actor = a
         repAdd(jsRound(Double(m.perf - 50) / 12)); if m.voice != true { premierePrompt(title: m.title, part: m.part, role: m.role, tv: false, season: 1, cast: m.cast ?? []) }
         awardCheck(title: m.title, role: m.role, perf: m.perf, cast: m.cast ?? [], tv: false, credit: credit, teamRehearsals: m.teamRehearsals ?? 0, awardPrep: m.awardPrep ?? 0)
-        franchiseCheck(&credit, title: m.title, role: m.role, part: m.part, genre: m.genre, studio: m.studio, rate: m.rate, budget: m.budget, cast: m.cast ?? [], lin: m.lin, tv: false, voice: m.voice == true, fmt: m.fmt ?? "")
+        if m.universe == true { universeRelease(m, &credit) } else { franchiseCheck(&credit, title: m.title, role: m.role, part: m.part, genre: m.genre, studio: m.studio, rate: m.rate, budget: m.budget, cast: m.cast ?? [], lin: m.lin, tv: false, voice: m.voice == true, fmt: m.fmt ?? "") }
         if var a2 = c.actor, !a2.credits.isEmpty { a2.credits[0] = credit; c.actor = a2 }
         let isVoice = m.voice == true, fmtName = m.fmt ?? "Film"
         write(isVoice ? "\(m.title) (\(fmtName.lowercased())) was released and earned \(Fmt.money(box)). You received \(Fmt.money(net)) after commission." : "\(m.title) opened in cinemas with \(Fmt.money(box)) worldwide box office. You received \(Fmt.money(net)) after commission.")
@@ -427,6 +439,7 @@ extension Game {
             info.noClose = buttons.count > 1 && title != "Talent agents"
             return Result(m: "", ok: false, ask: info)
         }
+        if op.hasPrefix("universe") { return universeOp(op, &a, agent.isNull ? 0 : agent[2].int, ask: ask) }
         if let r = actorDepthOp(op, key, &a, agent.isNull ? 0 : agent[2].int, ask: { rows, title, desc, buttons, cat, meters in ask(title, desc, rows, buttons, cat, meters) }) { return r }
         let searchCost = Pr.px(750), offerAgent = yrCount("agentOffer") - 1
         func profile(_ i: Int, _ signed: Bool) -> Result {
@@ -549,7 +562,7 @@ extension Game {
             }
             if op == "quit" { return ask("Leave the production?","You will forfeit this project's pay and cannot book another role of this type until next year.",[],[("Leave production","leave"),("Stay","cancel")]) }
             if op == "focus", a.show != nil, a.film != nil { projFocus = tv ? "film" : "show"; return R("Now managing " + (tv ? a.film!.title : a.show!.title) + ".") }
-            if op == "leave" { if yrCount(tv ? "screenRoleTV" : "screenRole") == 0 { yrBump(tv ? "screenRoleTV" : "screenRole") }; if tv { a.show = nil } else { a.film = nil }; projFocus = nil; a.professional = clamp((a.professional ?? 0)-4); c.actor = a; repAdd(-8); a = c.actor ?? a; return R("You walked away from " + title + ".",title:"Left the cast") }
+            if op == "leave" { if yrCount(tv ? "screenRoleTV" : "screenRole") == 0 { yrBump(tv ? "screenRoleTV" : "screenRole") }; if tv { a.show = nil } else { if a.film?.universe == true { a.universe?.stage = "left"; a.universe?.last = c.age }; a.film = nil }; projFocus = nil; a.professional = clamp((a.professional ?? 0)-4); c.actor = a; repAdd(-8); a = c.actor ?? a; return R("You walked away from " + title + ".",title:"Left the cast") }
             if op == "press", yrCount(projectUseKey("promoTV", tv)) == 0 { return ask("Publicity stunt","Try a random stunt to promote your production. The public may love it or turn against you.",[],[("Do it","promote"),("Cancel","cancel")]) }
             if op == "promote", yrCount(projectUseKey("promoTV", tv)) == 0 {
                 yrBump(projectUseKey("promoTV", tv))
@@ -601,6 +614,7 @@ extension Game {
             return ask("Extra", "Find a paid background part on a local film set. Each completed shoot builds your portfolio.", [("Calls left",String(remaining))], [("Search for work","view|" + next.key)])
         }
         guard let r = ["film","tv","voice","extra"].flatMap({ castingBoard($0) }).first(where: { $0.key == key }) else { return NO("That casting call has expired.") }
+        if r.tier > 0 && !key.hasPrefix("tv") && a.universe?.stage == "signed" && a.universe?.exclusive == true { return NO("Your franchise contract is exclusive for films and voice work.") }
         let extra = r.tier == 0, tv = key.hasPrefix("tv"), slot = extra ? "background" : (tv ? "screenRoleTV" : "screenRole")
         guard (extra || (tv ? a.show == nil : a.film == nil)), yrCount(slot) < (extra ? 3 : 1), yrCount("closed" + key) == 0 else { return NO("This casting call is closed.") }
         if r.fr != nil && yrCount("offer" + key) == 0 && yrCount("closed" + key) == 0 {

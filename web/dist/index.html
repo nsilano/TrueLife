@@ -2121,7 +2121,7 @@ function choose0(i){const p=S.pending;if(!p)return;S.pending=null;
  if(p.kind==="grad"){if(p.id==="gradc"){write(["You decided to keep studying.","You started looking for a job in your field.","You decided to take some time off and enjoy it."][i]||"You took a breath.");if(i===2)add("mood",3);return}write(["You decided to go to college.","You decided to join the workforce and start earning.","You decided to join the military.","You decided to take some time off and figure things out."][i]||"You took a breath.");if(i===3)add("mood",3);return}
  if(p.kind==="party")return resolveParty(p,i);if(p.kind==="tenant")return resolveTenant(p,i);if(p.kind==="moveout")return resolveMoveOut(p,i);if(p.kind==="inspdmg")return resolveInspDmg(p,i);if(p.kind==="cargift")return resolveCarGift(p,i);if(p.kind==="kid")return resolveKid(p,i);
  if(p.kind==="trial")return resolveTrial(p,i);if(p.kind==="arrest")return resolveArrest(p,i);if(p.kind==="riot")return resolveRiot(p,i);if(p.kind==="nolicense")return resolveNoLicense(p,i);if(p.kind==="lawyer")return resolveLawyer(p,i);if(p.kind==="plea")return resolvePlea(p,i);
- if(p.kind==="visa")return resolveVisa(p,i);if(["carpet","award","scandal","fan","legacy","reboot"].includes(p.kind))return resolveActing(p,i);
+ if(p.kind==="visa")return resolveVisa(p,i);if(["carpet","award","scandal","fan","legacy","reboot","universe"].includes(p.kind))return resolveActing(p,i);
  if(p.kind==="meet")return resolveMeet(p,i);
  const e=EVENTS.find(x=>x.id===p.id);
  if(!e||!e.choices[i]||!p.choices[i].ok)return;
@@ -5038,7 +5038,7 @@ function finishFilm(){
  const share=Math.round(box*m.share/100),gross=m.rate+share,fee=Math.round(gross*m.cut/100),net=gross-fee;
  a.film=null;c.money+=net;a.skill=clamp(a.skill+4);actorRecognition(a,m.role,pop,net);actorProfessional(a,m.perf,bond);
  const credit={voice:m.voice,fmt:m.fmt,title:m.title,role:m.role,age:c.age,net,perf:m.perf,critical,pop,box,budget:m.budget,genre:m.genre,rate:m.rate,share:m.share,sharePay:share,fee,part:m.part,studio:m.studio,cut:m.cut};
- credit.audience=creditAudience(credit);credit.lin=m.lin;a.credits.unshift(credit);repAdd(Math.round((m.perf-50)/12));if(!m.voice)premierePrompt(m,false);awardCheck(m,false,credit);franchiseCheck(credit,m,false);
+ credit.audience=creditAudience(credit);credit.lin=m.lin;a.credits.unshift(credit);repAdd(Math.round((m.perf-50)/12));if(!m.voice)premierePrompt(m,false);awardCheck(m,false,credit);if(m.universe)universeRelease(a,m,credit);else franchiseCheck(credit,m,false);
  write(m.voice?m.title+" ("+m.fmt.toLowerCase()+") was released and earned "+money(box)+". You received "+money(net)+" after commission.":m.title+" opened in cinemas with "+money(box)+" worldwide box office. You received "+money(net)+" after commission.");
  NOTICES.push({kicker:m.voice?"Voice acting":"Cinema",title:m.voice?"Release":"Film release",tone:"yes",art:"film_premiere",icon:"film",body:m.title+(m.voice?" has been released.":" has completed its theatrical run."),
  rows:[[m.voice?m.fmt:"Film",m.title+" · "+m.genre],["Role",m.part+" ("+m.role+")"],["Studio",m.studio],["Production budget",money(m.budget)],[m.voice&&m.fmt!=="Animated feature"?"Lifetime sales":"Worldwide box office",money(box)]],meters:[["Popularity",pop],["Critical reception",critical],["Your performance",m.perf]]},
@@ -5060,6 +5060,7 @@ function actorAction(command){return act(0,()=>{
  const a=c.actor??={skill:0,renown:0,credits:[],agent:null},[op,key]=command.split("|"),agent=CASTING.agent[a.agent];
  const ask=(title,desc,rows,buttons,cat="Acting",meters=[])=>R("",false,null,{ask:{meters,a:"casting",noclose:buttons.length>1&&title!=="Talent agents",icon:"film",art:{"Acting Classes":"acting_mask","Contract offer":"contract_offer","Film contract":"contract_offer","Box office participation":"box_office_share","Extra":"role_extra","Leave the production?":"quit_production","Publicity stunt":"publicity_stunt","Talent agent search":"agent_search"}[(/declined|held its price/.test(desc)?"@decline":/15% raise/.test(desc)?"@negotiate":"")||title]||{"@decline":"decline_offer","@negotiate":"negotiate"}[/declined|held its price/.test(desc)?"@decline":/15% raise/.test(desc)?"@negotiate":""],title,desc,rows,buttons,cat}});
  const done=(title,m,tone="yes")=>R(m,true,null,{title,tone});
+ if(op.startsWith("universe"))return universeAction(op,a,ask,done);
  const searchCost=px(750),offerAgent=yrCount("agentOffer")-1;
  const profile=(i,signed)=>{const [name,agency,cut,bonus,rep,age,years,clients]=CASTING.agent[i];
   return ask(name,signed?"Your current representative. Ending representation affects future auditions only.":"This agent is interested in representing you.",[["Agency",agency],["Age / experience",age+" years old · "+years+" in business"],["Clients",clients.join(", ")],["Commission",cut+"% of acting pay"],["Callback bonus","+"+(2*bonus)+" points"]],signed?[["End representation","fire"],["Keep agent","cancel"]]:[["Sign with "+name,"sign|"+i],["Decline","declineAgent|"+i]],"Representation",[["Reputation",rep]])};
@@ -5169,7 +5170,7 @@ function actorAction(command){return act(0,()=>{
   if(op==="details")return ask(s.title,s.genre+" · "+s.studio,[["Character",s.part+" ("+s.role+")"],...(tv?[["Season",s.season],["Episodes",s.episodes+" × "+money(s.rate)]]:[["Release age",s.year+1],["Guaranteed fee",money(s.rate)],["Box office share",s.share+"%"]]),["Commission",s.cut+"%"]],[["Back","cancel"]],tv?"Television":"Movie",[["Popularity",pop],["Script quality",s.script],["Performance",s.perf],["Cast relationships",castBond(s)]]);
   if(op==="quit")return ask("Leave the production?","You will forfeit this project's pay and cannot book another role of this type until next year.",[],[["Leave production","leave"],["Stay","cancel"]]);
   if(op==="focus"&&a.show&&a.film){projFocus=tv?"film":"show";return R("Now managing "+activeProduction().title+".",true)}
-  if(op==="leave"){if(!yrCount(tv?"screenRoleTV":"screenRole"))yrBump(tv?"screenRoleTV":"screenRole");if(tv)a.show=null;else a.film=null;projFocus=null;a.professional=clamp((a.professional||0)-4);repAdd(-8);return done("Left the cast","You walked away from "+s.title+".","")}
+  if(op==="leave"){if(!yrCount(tv?"screenRoleTV":"screenRole"))yrBump(tv?"screenRoleTV":"screenRole");if(tv)a.show=null;else {if(a.film?.universe&&a.universe){a.universe.stage="left";a.universe.last=c.age}a.film=null}projFocus=null;a.professional=clamp((a.professional||0)-4);repAdd(-8);return done("Left the cast","You walked away from "+s.title+".","")}
   if(op==="press"&&!yrCount(projectUseKey("promoTV",s)))return ask("Publicity stunt","Try a random stunt to promote your production. The public may love it or turn against you.",[],[["Do it","promote"],["Cancel","cancel"]]);
   if(op==="promote"&&!yrCount(projectUseKey("promoTV",s))){
    yrBump(projectUseKey("promoTV",s));const good=ch(.6),level=ri(0,2),intensity=ri([15,40,75][level],[39,74,100][level]);
@@ -5195,6 +5196,7 @@ function actorAction(command){return act(0,()=>{
  if(op==="extra"){const next=nextExtra();return !next||yrCount("background")>=3?R("No more background calls this year.",false):ask("Extra","Find a paid background part on a local film set. Each completed shoot builds your portfolio.",[["Calls left",castingBoard("extra").filter(r=>!yrCount("closed"+r.key)).length]],[["Search for work","view|"+next.key]])}
  const r=["film","tv","voice","extra"].flatMap(castingBoard).find(x=>x.key===key);
  if(!r)return R("That casting call has expired.",false);
+ if(r.tier&&!key.startsWith("tv")&&universeExclusive(a))return R("Your franchise contract is exclusive to this studio for films and voice work.",false);
  const extra=!r.tier,tv=key.startsWith("tv"),slot=extra?"background":tv?"screenRoleTV":"screenRole";
  if((!extra&&(tv?a.show:a.film))||yrCount(slot)>=(extra?3:1)||yrCount("closed"+key))return R("This casting call is closed.",false);
 if(r.fr&&!yrCount("offer"+key)&&!yrCount("closed"+key)){c.yr.uses["offer"+key]=(agent?.[2]||0)+1;c.yr.uses["rate"+key]=r.rate}
@@ -5463,6 +5465,44 @@ function childActorYear(){
   s.followers=socTotal();write("Your parents shared supervised career updates and gained "+grew+" followers for your fan accounts.");
  }
 }
+// Multi-picture studio agreements share the normal film slot and release pipeline.
+const UNIVERSES=[
+ {world:"The Asterwake Saga",hero:"Vesper Quill",studio:"Lantern Forge Pictures",films:["Vesper Quill: First Ember","Asterwake: The Hollow Alliance","Vesper Quill: Folded Sky","Asterwake: Rift of Suns","Vesper Quill: Silent Orbit","Asterwake: Last Meridian"]},
+ {world:"The Lumenward Cycle",hero:"Sable Prism",studio:"Cinderlight Cinema",films:["Sable Prism: Glass Horizon","Lumenward: The Beacon Pact","Sable Prism: Night of Mirrors","Lumenward: The Broken Crown","Sable Prism: The Pale Signal","Lumenward: Dawn Unbound"]},
+ {world:"The Tideglass Chronicle",hero:"Orin Flux",studio:"Gilded Harbor Filmworks",films:["Orin Flux: Blue Fire","Tideglass: The Current Guard","Orin Flux: Deep Echo","Tideglass: The Sunken Gate","Orin Flux: Storm Atlas","Tideglass: The Final Current"]}
+];
+function universeBusy(a){return !!(a.film||yrCount("screenRole"))}
+function universeExclusive(a){return a?.universe?.stage==="signed"&&a.universe.exclusive}
+function universeRate(u){return Math.round(u.rate*Math.pow(1.18,u.n))}
+function universeOffer(a){
+ const c=C();if(c.age<18||c.prison||c.retired||a.film||yrCount("screenRole")||a.skill<65||fame()<45||speakingCredits(a)<4||actRep(a)<55)return;
+ const old=a.universe;
+ if(old){if(!["completed","recast","left","declined"].includes(old.stage)||c.age-old.last<8||!ch(.08))return;old.stage="offered";old.total=old.n+3;old.last=c.age;old.rate=Math.max(old.rate,px(800000));old.comeback=true}
+ else {if(!ch(Math.min(.25,.06+(fame()-45)*.003)))return;const i=ri(0,UNIVERSES.length-1);a.universe={i,stage:"offered",n:0,total:ri(3,6),rate:px(250000+fame()*10000+speakingCredits(a)*12000),share:fame()>=80?3:1,exclusive:true,pop:50,fans:0,last:c.age,history:[]}}
+ const u=a.universe,d=UNIVERSES[u.i];queueP({kind:"universe",title:"A call from the studio",cat:"Franchise",tone:"friend",text:d.studio+" wants you to screen test as "+d.hero+" in "+d.world+".",rows:[["Pictures",u.total-u.n],["Starting fee",money(universeRate(u))],["Character",d.hero]],meters:[["Casting fit",Math.min(95,Math.round((a.skill+fame()+actRep(a))/3))]],choices:opts("Consider the offer","Decline")})
+}
+function universeResolve(i){const u=C().actor?.universe;if(!u||u.stage!=="offered")return;if(i===1){u.stage="declined";u.last=C().age;write("You declined the studio's franchise offer.")}else write("The franchise screen test is available under Actor → Franchise.")}
+function universeTitle(u){const d=UNIVERSES[u.i];return u.n<d.films.length?d.films[u.n]:d.world+": Return "+(u.n-d.films.length+1)}
+function universeAction(op,a,ask,done){
+ const c=C(),u=a.universe;if(!u)return R("No franchise offer.",false);const d=UNIVERSES[u.i],fit=Math.min(95,Math.round((a.skill+fame()+actRep(a))/3)),rows=[["Character",d.hero],["Pictures remaining",u.total-u.n],["Next fee",money(universeRate(u))],["Annual increases","18%"],["Box office share",u.share+"%"],["Exclusivity",u.exclusive?"No outside films":"Non-exclusive"]];
+ if(op==="universeTest")return u.stage!=="offered"?R("No screen test available.",false):ask("Screen test","The studio wants to see you in character.",[["Character",d.hero],["Studio",d.studio]],[["Perform screen test","universeTestDo"],["Never mind","cancel"]],"Franchise",[["Casting fit",fit]]);
+ if(op==="universeTestDo"){if(u.stage!=="offered")return R("Offer no longer available.",false);if(!ch(fit/100)){u.stage="declined";u.last=c.age;return done("Not cast","The studio chose another actor.","no")}u.stage="tested";return universeAction("universeContract",a,ask,done)}
+ if(op==="universeContract")return ["tested","offered"].includes(u.stage)&&u.stage==="tested"?ask("Multi-picture contract","The studio is offering a long-term role. Your own films and ensemble appearances count toward the deal.",rows,[["Sign the agreement","universeSign"],["Decline","universeDecline"],["Never mind","cancel"]],"Franchise"):R("Complete the screen test first.",false);
+ if(op==="universeDecline"){if(!["tested","offered"].includes(u.stage))return R("No unsigned deal.",false);u.stage="declined";u.last=c.age;return done("Offer declined","You passed on "+d.world+".")}
+ if(op==="universeSign"){if(u.stage!=="tested")return R("No contract available.",false);u.stage="signed";u.last=c.age;return done("Franchise signed","You signed for "+(u.total-u.n)+" pictures as "+d.hero+".")}
+ if(op==="universeBook"){if(u.stage!=="signed"||universeBusy(a)||u.n>=u.total)return R("Your film slot is already booked or the contract ended.",false);return ask("Next franchise film",universeTitle(u),[["Character",d.hero],["Fee",money(universeRate(u))],["Box office share",u.share+"%"]],[["Begin production","universeBookDo"],["Never mind","cancel"]],"Franchise",[["Character popularity",u.pop]])}
+ if(op==="universeBookDo"){if(u.stage!=="signed"||universeBusy(a)||u.n>=u.total)return R("No available film slot.",false);const cast=CASTING.agent[a.agent];a.film={title:universeTitle(u),part:d.hero,role:"Lead",genre:"Action",studio:d.studio,year:c.age,rate:universeRate(u),cut:cast?.[2]||0,score:u.pop,script:ri(65,92),perf:Math.floor(a.skill*.6),cast:[],pop:u.pop,fame:fame(),budget:px(85000000+u.n*15000000),share:u.share,lin:{root:d.world,n:u.n+1,ln:"universe:"+u.i},universe:true};yrBump("screenRole");ensureCast(a.film);return done("Booked",a.film.title+" is in production.")}
+ if(op==="universeHoldout"){if(u.stage!=="signed"||a.film?.universe||yrCount("universeHoldout"))return R("Holdouts are available once a year between films.",false);return ask("Hold out for more","Ask for another 25% on future fees. The studio could recast you.",[["Next fee",money(universeRate(u))],["Requested",money(Math.round(universeRate(u)*1.25))]],[["Demand a raise","universeHoldoutDo"],["Never mind","cancel"]],"Franchise",[["Leverage",actorLeverage(a)]])}
+ if(op==="universeHoldoutDo"){if(u.stage!=="signed"||a.film?.universe||yrCount("universeHoldout"))return R("Holdout unavailable.",false);yrBump("universeHoldout");if(ch(actorLeverage(a)/125)){u.rate=Math.round(u.rate*1.25);return done("Raise agreed","Future franchise fees increased 25%.")}if(ch(.35)){u.stage="recast";u.last=c.age;repAdd(-8);return done("Recast","The studio replaced you. Standing −8.","no")}return done("Raise refused","The existing contract remains in force.","no")}
+ if(op==="universeLeave")return u.stage==="signed"?ask("Leave the franchise?","The studio may recast your character. You forfeit future films and lose standing.",[["Standing","−12"]],[["Leave","universeLeaveDo"],["Never mind","cancel"]],"Franchise"):R("No active agreement.",false);
+ if(op==="universeLeaveDo"){if(u.stage!=="signed")return R("No active agreement.",false);if(a.film?.universe)a.film=null;u.stage="left";u.last=c.age;repAdd(-12);return done("Contract ended","The studio is free to recast "+d.hero+". Standing −12.","no")}
+ return R("Unavailable.",false)
+}
+function universeRelease(a,m,credit){const u=a.universe;if(!m.universe||!u)return;u.n++;u.last=C().age;u.pop=clamp(Math.round((u.pop+credit.pop)/2));u.fans+=Math.round(credit.pop*credit.pop*150);u.history.push(m.title);credit.universe=true;
+ if(u.n>=u.total){u.stage="completed";write("You completed "+UNIVERSES[u.i].world+". Your character became part of its legacy.")}
+ else if(credit.pop<35||credit.perf<35){u.stage="recast";write("The studio wrote "+UNIVERSES[u.i].hero+" out after disappointing reviews.")}
+ else write("Franchise: film "+u.n+" of "+u.total+" completed. Character popularity "+u.pop+"/100.")}
+
 function actorYear(){
  if(C().actor?.childActive)return;
  const c=C(),a=c.actor;
@@ -5472,7 +5512,7 @@ function actorYear(){
   if(a.guild){const due=px(400);if(c.money>=due){c.money-=due}else{a.guild=0;write("You couldn't pay your guild dues, so your membership lapsed.")}
    if(c.age>=60&&speakingCredits(a)>=10){const pn=px(15000);c.money+=pn;write("Your guild pension paid "+money(pn)+".")}}
   if(actRep(a)<60)a.rep=clamp(actRep(a)+2);
-  if(!c.retired)scandalCheck();tvFranchiseCheck();rebootCheck();if(!a.film&&!yrCount("screenRole")&&!c.retired&&!c.prison)rebootPrompt((a.fr||[]).find(f=>!f.tv&&!f.notified&&f.exp>=c.age));
+  universeOffer(a);if(!c.retired)scandalCheck();tvFranchiseCheck();rebootCheck();if(!a.film&&!yrCount("screenRole")&&!c.retired&&!c.prison)rebootPrompt((a.fr||[]).find(f=>!f.tv&&!f.notified&&f.exp>=c.age));
   if(a.fr)a.fr=a.fr.filter(f=>c.age<=f.exp);
   legacyCheck()}
  fanCheck()}
@@ -5506,7 +5546,7 @@ function resolveLegacy(p,i){
  if(i===0){h.done=true;buzz(p.ctx.b);repAdd(4);add("mood",8);write("You were honored with "+p.ctx.t+". Your family and fans were moved.");S.verdict={kicker:"Legacy",title:p.ctx.t,tone:"yes",art:p.k==="star"?"fame_star":"award_trophy"}}
  else{repAdd(2);add("mood",2);write("You politely declined "+p.ctx.t+". People admired your humility.")}}
 function resolveActing(p,i){
- if(p.kind==="carpet")return resolveCarpet(p,i);if(p.kind==="award")return resolveAward(p,i);if(p.kind==="scandal")return resolveScandal(p,i);if(p.kind==="fan")return resolveFan(p,i);if(p.kind==="legacy")return resolveLegacy(p,i);if(p.kind==="reboot")return resolveReboot(p,i)}
+ if(p.kind==="universe")return universeResolve(i);if(p.kind==="carpet")return resolveCarpet(p,i);if(p.kind==="award")return resolveAward(p,i);if(p.kind==="scandal")return resolveScandal(p,i);if(p.kind==="fan")return resolveFan(p,i);if(p.kind==="legacy")return resolveLegacy(p,i);if(p.kind==="reboot")return resolveReboot(p,i)}
 
 // ----- Employees: paid standby staff and delegated yearly work -----
 const EMPLOYEES={
@@ -6451,7 +6491,7 @@ function personScreen(id){const p=person(id),c=C();
  return{title:p.first,html:h}}
 
 function fameScreen(){return {title:"Fame",html:fameAvailable()?card(null,statRow("Fame",fame())+il("Status",fameWord()))+FAME_ACTS.map(([k,title,sub,icon])=>li({a:"fameact",x:k,title,sub:yrCount("fame:"+k)?"Done this year":sub,icon,art:{book:"memoir_book",commercial:"commercial_shoot",crash:"crash_out",photo:"photo_shoot",talk:"talk_show"}[k],off:!!yrCount("fame:"+k)})).join(""):card(null,"Celebrity opportunities require fame of 10 or more.")}}
-const SCREENS={love:loveScreen,fame:fameScreen,schoolinfo:schoolInfoScreen,me:meScreen,work:workScreen,assets:assetsScreen,people:peopleScreen,activities:activitiesScreen,
+const SCREENS={universe:universeScreen,love:loveScreen,fame:fameScreen,schoolinfo:schoolInfoScreen,me:meScreen,work:workScreen,assets:assetsScreen,people:peopleScreen,activities:activitiesScreen,
  jobs:jobsScreen,sector:sectorScreen,education:educationScreen,program:programScreen,finances:financesScreen,investments:investmentsScreen,properties:propertiesScreen,
  vehicle:vehicleScreen,buycar:buycarScreen,belongings:belongingsScreen,licenses:licensesScreen,group:groupScreen,lifestyle:lifestyleScreen,crime:crimeScreen,pmind:pmindScreen,pjobs:pjobsScreen,pgangs:pgangsScreen,pletter:pletterScreen,pyard:pyardScreen,inmate:inmateScreen,relocate:relocateScreen,
  anything:anythingScreen,person:personScreen,petshop:petShopScreen};
@@ -6926,11 +6966,19 @@ function fightScreen(){const c=C(),f=fightF(),stop=fightStop(),nxt=f.rank<4?WINS
  return{title:"Fight",html:h}}
 const SPEC_NAME={sp_actor:"Acting",sp_singer:"Music Career",sp_model:"Modeling",sp_basketball:"Pro Basketball",sp_soccer:"Pro Soccer",sp_tennis:"Pro Tennis",sp_racer:"Racing",sp_creator:"Content Creator",sp_comedian:"Comedy",sp_author:"Writing",sp_politician:"Politics",sp_astronaut:"Astronaut",sp_dj:"DJ"};
 function specialScreen(){return{title:"Special Careers",html:sec("Available careers")+li({a:"go",x:"actor",nav:true,icon:"mask",art:"actor_career",title:"Actor",sub:"Build a career in movies and television"})}}
+function universeRow(a){return a?.universe?sec("Franchise")+li({a:"go",x:"universe",icon:"star",art:"fame_star",title:UNIVERSES[a.universe.i].world,sub:a.universe.stage==="signed"?"Film "+a.universe.n+" of "+a.universe.total:a.universe.stage,nav:true}):""}
+function universeScreen(){const a=C().actor,u=a?.universe;if(!u)return{title:"Franchise",html:card(null,"No studio agreement.")};const d=UNIVERSES[u.i],row=(x,t,sub,off=false)=>li({a:"casting",x,title:t,sub,icon:"film",art:"contract_offer",off});
+ let h=card(null,'<div class="big" style="color:var(--yellow)">'+esc(d.hero)+'</div><div class="muted">'+esc(d.world)+'</div>'+il("Film",u.n+" of "+u.total)+statRow("Popularity",u.pop)+statRow("Fan base",Math.min(100,Math.round(u.fans/100000)))+il("Fans",fmtK(u.fans)))+card("Contract terms",il("Status",u.stage)+il("Next fee",money(universeRate(u)))+il("Raise each film","18%")+il("Box office share",u.share+"%")+il("Exclusivity",u.exclusive?"Outside films blocked":"None"));
+ if(u.stage==="offered")h+=row("universeTest","Screen Test","Audition for the character");
+ if(u.stage==="tested")h+=row("universeContract","Review Contract","Multi-picture agreement");
+ if(u.stage==="signed")h+=row("universeBook","Next Film",universeBusy(a)?"Film slot booked this year":universeTitle(u),universeBusy(a))+row("universeHoldout","Hold Out","Negotiate a raise",!!a.film?.universe||!!yrCount("universeHoldout"))+row("universeLeave","Leave Franchise","End your agreement");
+ if(u.history.length)h+=sec("Film history")+u.history.slice().reverse().map(t=>{const i=a.credits.findIndex(x=>x.title===t);return li({a:"go",x:"credit|"+i,title:t,sub:"Completed film",nav:true,icon:"film",art:"film_reel"})}).join("");
+ return{title:"Franchise",html:h}}
 function actorScreen(){
  const a=C().actor,agent=CASTING.agent[a?.agent];
  if(childActorActive())return {title:"Child Actor",html:card(null,il("Representation","Managed by your parents")+statRow("Acting skill",a.skill)+statRow("Recognition",a.renown)+il("Completed credits",a.credits.length)+il("Speaking credits",speakingCredits(a))+il("Your acting earnings",money(a.credits.reduce((n,x)=>n+x.net,0)))+il("Parents' share",money(a.credits.reduce((n,x)=>n+(x.parentShare||0),0))))+li({a:"go",x:"credits",nav:true,icon:"film",art:"film_reel",title:"Filmography",sub:"Your childhood roles"})+li({a:"casting",x:"childQuit",icon:"exit",title:"Stop Acting",sub:"Ask your parents to end your acting career"})};
  if(activeProduction())return productionScreen();
- let html=card(null,il("Career",actorRank(a))+statRow("Recognition",a?.renown||0)+statRow("Industry standing",actRep(a))+il("Reputation",repWord(actRep(a)))+(typecast(a)?il("Typecast",GENRE_TAG[typecast(a)]+" ("+typecast(a)+")"):"")+((a?.residLast)?il("Residuals last year",money(a.residLast),"var(--green)"):"")+il("Completed credits",a?.credits.length||0)+il("Speaking credits",speakingCredits(a))+' <div class="muted">Speaking roles count toward auditions; extra and reality credits do not.</div>'+il("Career earnings",money((a?.credits||[]).reduce((n,x)=>n+x.net,0))),"actor-summary")+li({a:"casting",x:"agent",title:"Agent",icon:"id",art:"talent_agent",sub:agent?agent[0]+" · "+agent[2]+"% commission":"Find a talent agent"})
+ let html=card(null,il("Career",actorRank(a))+statRow("Recognition",a?.renown||0)+statRow("Industry standing",actRep(a))+il("Reputation",repWord(actRep(a)))+(typecast(a)?il("Typecast",GENRE_TAG[typecast(a)]+" ("+typecast(a)+")"):"")+((a?.residLast)?il("Residuals last year",money(a.residLast),"var(--green)"):"")+il("Completed credits",a?.credits.length||0)+il("Speaking credits",speakingCredits(a))+' <div class="muted">Speaking roles count toward auditions; extra and reality credits do not.</div>'+il("Career earnings",money((a?.credits||[]).reduce((n,x)=>n+x.net,0))),"actor-summary")+universeRow(a)+li({a:"casting",x:"agent",title:"Agent",icon:"id",art:"talent_agent",sub:agent?agent[0]+" · "+agent[2]+"% commission":"Find a talent agent"})
  +li({a:"go",x:"audition",icon:"chat",art:"audition",title:"Audition",sub:yrCount("screenRole")&&yrCount("screenRoleTV")?"Booked for this year":yrCount("screenRole")||yrCount("screenRoleTV")?"One project booked · room for a second":Math.max(0,actorAuditionLimit()-yrCount("reads"))+" auditions left this year"})
  +li({a:"casting",x:"guild",title:"Stage & Screen Guild",icon:"id",art:"actor_guild",sub:a?.guild?"Member · better pay and residuals":"Join the actors' union"})
 
@@ -6946,7 +6994,7 @@ function productionScreen(){
  const row=(x,title,sub,icon,off=false,bar=null,art)=>li({a:"casting",x,title,sub,icon,off,bar,art});
  return{title:"Actor",html:row("details",s.part,s.role+" · Performance","id",false,s.perf,"acting_part")+row("details",s.title,(s===a.show?"Season "+s.season:(s.voice?"Recording · releases next year":"In production · releases next year"))+" · Popularity",s===a.show?"tvScreen":"film",false,s.pop??s.score,s===a.show?"tv_season":"film_reel")
  +(a.show&&a.film?row("focus","Switch project","Now: "+s.title+" · tap for "+(s===a.show?a.film:a.show).title,"film",false,null,"film_reel"):"")
- +li({a:"go",x:"audition",nav:true,icon:"chat",art:"audition",title:"Auditions",sub:actorSlots()})+sec("@on_set_section|On set")+row("agent","Agent",agent?agent[0]+" · "+agent[2]+"% commission":"Find a talent agent","id",false,null,"talent_agent")
+ +universeRow(a)+li({a:"go",x:"audition",nav:true,icon:"chat",art:"audition",title:"Auditions",sub:actorSlots()})+sec("@on_set_section|On set")+row("agent","Agent",agent?agent[0]+" · "+agent[2]+"% commission":"Find a talent agent","id",false,null,"talent_agent")
  +li({a:"go",x:"castcrew",title:"Cast & Crew",sub:"Relationships",icon:"people",art:"cast_member",nav:true,bar:castBond(s)})
  +(s.voice?row("vlessonPrompt","Voice Lessons","Train your voice · "+(2-yrCount("vlesson"))+" left","mask",yrCount("vlesson")>=2,null,"actor_voice_training"):"")+row("developPrompt","Develop Character","Explore your character’s motivations","book",!!yrCount(projectUseKey("developTV",s)),null,"develop_character")
  +li({a:"go",x:"credits",nav:true,title:"Filmography",icon:"film",art:"film_reel",sub:"Review your performances"})

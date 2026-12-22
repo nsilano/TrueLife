@@ -3,9 +3,10 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
+_Last updated: 2026-12-22 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- 1. Multi-picture superhero franchises (web + Swift source): Three original universes; eligible adults with skill 65, fame 45, four speaking credits and standing 55 receive a 6–25% annual offer when free. Screen tests use average skill, fame and standing capped at 95. 3–6 films, 18% fee increase per film, 1% or 3% share, exclusive film/voice work; solo and team titles. Character popularity and fans build with releases. Holdout requests +25%; failure may recast. Leave costs 12 standing; comeback after eight years at 8% annual chance. Franchise page appears only after offer. Native build pending.
 - Filmography/full-screen menus (web + Swift source): no giant decorative header icons (global web guard; Swift credit detail already has no hero). Web rows no longer shrink to overlap. 1,024 unique casting character names across film, TV and voice, same season/franchise names preserved; old duplicated names repaired on load/undo, oldest role kept. Seven web engine suites pass; browser and Swift execution unavailable.
 - Concurrent acting (web + Swift source): Actor → Auditions remains reachable while booked; one TV role and one movie/voice role per year, independent 3 practices, 1 character development and 1 publicity stunt per production. Cast rehearsals target selected project; an ongoing TV show blocks another series even after the year resets. Film sequel/spinoff offers get one direct prompt when a film slot is free, even with TV active. Claude's prior slow TV reboot and profit-share logic retained.
 - Love and parenting (web + Swift source): Activities → Love at 14, age-appropriate in-person dating, adult dating/LGBTQ/celebrity/casual matches, six deliberate searches per year; adult celebrity app requires 30 fame. The partner links directly from Love; children are listed only in Relationships. Marriage, pregnancy, adoption and fertility clinic use existing game systems. New anniversary, counseling, private time, birth-control discussion, renewal of vows, parenting and allowance actions. Existing children age and have relationship costs/events. Web engine tests pass; native compile and browser test pending.
@@ -143,6 +144,22 @@ _Last updated: 2026-12-21 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (1. Multi-picture superhero franchises) – 2026-12-22, ChatGPT
+**What the owner asked for:** Original superhero universe studio offers, tests, deals, career page, recasting and comeback.
+
+**What changed for the player:** Three original universes; eligible adults with skill 65, fame 45, four speaking credits and standing 55 receive a 6–25% annual offer when free. Screen tests use average skill, fame and standing capped at 95. 3–6 films, 18% fee increase per film, 1% or 3% share, exclusive film/voice work; solo and team titles. Character popularity and fans build with releases. Holdout requests +25%; failure may recast. Leave costs 12 standing; comeback after eight years at 8% annual chance. Franchise page appears only after offer.
+
+**How it works (code):** Existing film slot, normal release/earnings and genre typecasting; dedicated optional universe state and franchise-tagged credits in work.js, ActorUniverse.swift, acting menus, and pending event dispatch.
+
+**Web ↔ Swift parity:** Implemented in both source trees.
+
+**Tests:** universe.js, actor_engine.js and love_and_projects.js pass, Swift test added. Swift toolchain and browser runtime unavailable; native compilation and mobile layout unverified.
+
+**Files touched:** Tests/LifeSimCoreTests/CoreTests.swift, TrueLife/Core/Acting.swift, TrueLife/Core/ActingDepth.swift, TrueLife/Core/Events.swift, TrueLife/Views/RootView.swift, TrueLife/Views/WorkScreens.swift, web/dist/index.html, web/src/engine.js, web/src/screens2.js, web/src/ui.js, web/src/work.js, TrueLife/Core/ActorUniverse.swift, web/test/universe.js, CHANGELOG.md.
+
+**Not done / follow-ups:** Items 2–9 still pending; scope includes prompt budget and full menu grouping.
+
 
 ### Removed (children list from Love) – 2026-12-21, ChatGPT
 **What the owner asked for:** Remove the unsolicited children listing in Love; change only what is requested.
