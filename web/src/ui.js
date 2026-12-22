@@ -473,10 +473,10 @@ const anythingScreen=()=>({title:"Try Anything",html:anythingBlock()||card(null,
 // ----- People -----
 function personRow(p){return`<button class="pr" data-a="go" data-x="person|${p.id}">${p.rel==="pet"?petAv(p,40):avatar(initials(p.first,p.last),40,relColor[p.rel])}<span class="tx"><span class="top"><b>${esc(p.first+(p.last?" "+p.last:""))}</b><span>${esc(relLabel(p))} · ${p.rel==="pet"?petAgeLabel(p):p.age}</span></span><span class="bar" style="display:block"><i style="width:${p.close}%;background:${barColor(p.close)}"></i></span></span><span style="color:var(--mut)">›</span></button>`}
 function group(t,ps){return ps.length?sec(t)+`<div class="plist">${ps.map(personRow).join("")}</div>`:""}
-function peopleScreen(){const c=C(),a=alive().filter(p=>p.rel!=="cast");let h="";
+function peopleScreen(){const c=C(),a=alive().filter(p=>p.rel!=="cast"||p.actorBonded||p.close>=70);let h="";
  
  const love=a.filter(p=>isRomantic(p.rel));
- h+=group("Family",a.filter(p=>["mother","father","sibling"].includes(p.rel)))+group(love[0]?.rel==="spouse"?"Married":"Dating",love)+group("Children",a.filter(p=>p.rel==="child"))+group("Pets",a.filter(p=>p.rel==="pet"))+group("Friends",a.filter(p=>p.rel==="friend"));
+ h+=group("Family",a.filter(p=>["mother","father","sibling"].includes(p.rel)))+group(love[0]?.rel==="spouse"?"Married":"Dating",love)+group("Children",a.filter(p=>p.rel==="child"))+group("Pets",a.filter(p=>p.rel==="pet"))+group("Friends",a.filter(p=>p.rel==="friend"))+group("Industry contacts",a.filter(p=>p.rel==="cast"&&p.actorContact));
  const gone=c.people.filter(p=>!p.alive&&p.rel!=="friend"&&p.rel!=="cast");
  if(gone.length)h+=sec("In memory")+card(null,gone.map(p=>`<div class="muted">${esc(p.first+(p.last?" "+p.last:""))} · ${esc(relLabel(p))} · died at ${p.age}</div>`).join(""));
  if(!a.length)h+=card(null,`<div class="muted">No one in your life right now.</div>`);
@@ -496,7 +496,7 @@ function personScreen(id){const p=person(id),c=C();
  return{title:p.first,html:h}}
 
 function fameScreen(){return {title:"Fame",html:fameAvailable()?card(null,statRow("Fame",fame())+il("Status",fameWord()))+FAME_ACTS.map(([k,title,sub,icon])=>li({a:"fameact",x:k,title,sub:yrCount("fame:"+k)?"Done this year":sub,icon,art:{book:"memoir_book",commercial:"commercial_shoot",crash:"crash_out",photo:"photo_shoot",talk:"talk_show"}[k],off:!!yrCount("fame:"+k)})).join(""):card(null,"Celebrity opportunities require fame of 10 or more.")}}
-const SCREENS={endorsements:endorsementsScreen,actorteam:actorTeamScreen,teamrole:actorTeamRole,universe:universeScreen,love:loveScreen,fame:fameScreen,schoolinfo:schoolInfoScreen,me:meScreen,work:workScreen,assets:assetsScreen,people:peopleScreen,activities:activitiesScreen,
+const SCREENS={actorcontacts:actorContactsScreen,endorsements:endorsementsScreen,actorteam:actorTeamScreen,teamrole:actorTeamRole,universe:universeScreen,love:loveScreen,fame:fameScreen,schoolinfo:schoolInfoScreen,me:meScreen,work:workScreen,assets:assetsScreen,people:peopleScreen,activities:activitiesScreen,
  jobs:jobsScreen,sector:sectorScreen,education:educationScreen,program:programScreen,finances:financesScreen,investments:investmentsScreen,properties:propertiesScreen,
  vehicle:vehicleScreen,buycar:buycarScreen,belongings:belongingsScreen,licenses:licensesScreen,group:groupScreen,lifestyle:lifestyleScreen,crime:crimeScreen,pmind:pmindScreen,pjobs:pjobsScreen,pgangs:pgangsScreen,pletter:pletterScreen,pyard:pyardScreen,inmate:inmateScreen,relocate:relocateScreen,
  anything:anythingScreen,person:personScreen,petshop:petShopScreen};

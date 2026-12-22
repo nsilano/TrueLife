@@ -214,6 +214,7 @@ extension Game {
             members = ["Lead","Supporting","Recurring","Extra","Director","Producer"].map { .init(name:"",role:$0,bond:ri(25,55)) }
         }
         for i in members.indices where members[i].id == nil {
+            if members[i].role == "Director", members[i].name.isEmpty, ch(0.35), let old = alive.first(where: { p in p.actorContact == true && p.occ == "Director" && p.close >= 60 && !members.contains(where: { $0.id == p.id }) }) { members[i].id = old.id; members[i].name = old.first+" "+old.last; continue }
             var p = mkPerson("cast",nil,max(18,c.age + ri(-12,18)),nil,members[i].bond)
             if !members[i].name.isEmpty {
                 let parts = members[i].name.split(separator:" ")
@@ -245,6 +246,8 @@ extension Game {
     }
     func actorCanContact(_ p: Person, _ action: String) -> Bool {
         guard p.alive, p.actorContact == true else { return false }
+        if action == "mentor" { return p.occ == "Director" && p.close >= 60 && p.actorRelation == nil }
+        if action == "rival" { return p.occ == "Actor" && p.rel == "cast" && p.actorRelation == nil }
         if action == "rehearse" {
             let members = (projFocus == "film" && c.actor?.film != nil ? c.actor?.film?.cast : c.actor?.show?.cast ?? c.actor?.film?.cast) ?? []
             return members.contains { $0.id == p.id && !["Director","Producer"].contains($0.role) }
@@ -530,7 +533,7 @@ extension Game {
         }
         if op.hasPrefix("contact:") || op.hasPrefix("contactDo:") {
             let action = String(op.split(separator:":").last ?? "")
-            let choices = ["askout":"Ask Out","befriend":"Befriend","compliment":"Compliment","talk":"Conversation","gift":"Gift","hookup":"Hook Up","insult":"Insult","rehearse":"Rehearse","spend":"Spend Time"]
+            let choices = ["mentor":"Ask for Mentorship","rival":"Declare Rivalry","askout":"On-set Romance","befriend":"Befriend","compliment":"Compliment","talk":"Conversation","gift":"Gift","hookup":"Hook Up","insult":"Insult","rehearse":"Rehearse","spend":"Spend Time"]
             guard let label = choices[action], let i = c.people.firstIndex(where: { $0.id == key }), actorCanContact(c.people[i],action) else { return NO("That interaction is unavailable.") }
             if action == "gift" { return op.hasPrefix("contact:") ? giftPrompt(key) : NO("Choose a gift first.") }
             var p = c.people[i]
@@ -539,9 +542,12 @@ extension Game {
             if op.hasPrefix("contact:") { return ask(label,label + " with " + p.first + "?",cost > 0 ? [("Cost",Fmt.money(cost))] : [],[("Go ahead","contactDo:" + action + "|" + key),("Cancel","cancel")],"Industry contact",[("Relationship",p.close)]) }
             guard c.money >= cost else { return NO("You cannot afford that gift.") }
             yrBump(count); c.money -= cost
-            let accepted = action == "insult" || ch(min(0.98,0.3 + Double(p.close)/115 + (action == "rehearse" ? 0.22 : 0)))
+            let accepted = ["insult","rival"].contains(action) || ch(min(0.98,0.3 + Double(p.close)/115 + (action == "rehearse" ? 0.22 : 0)))
             guard accepted else { p.close = clamp(p.close - 3); c.people[i] = p; return R(p.first + " wasn't interested today.",title:"Not this time",tone:"no") }
-            p.close = clamp(p.close + (["askout":12,"befriend":12,"compliment":7,"talk":6,"gift":9,"hookup":7,"insult":-15,"rehearse":8,"spend":10][action] ?? 0))
+            p.close = clamp(p.close + (["mentor":10,"rival":-15,"askout":12,"befriend":12,"compliment":7,"talk":6,"gift":9,"hookup":7,"insult":-15,"rehearse":8,"spend":10][action] ?? 0))
+            p.actorBonded = true
+            if action == "mentor" { p.actorRelation = "Mentor"; a.skill = clamp(a.skill+4); a.rep = clamp(actRep(a)+2) }
+            if action == "rival" { p.actorRelation = "Rival"; a.rep = clamp(actRep(a)-2) }
             if action == "befriend" { p.rel = "friend"; s.friendsMade += 1 }
             if action == "askout" { p.rel = "partner"; p.met = c.age; p.income = Pr.px(25000 + ri(0,45000)) }
             if action == "rehearse" {

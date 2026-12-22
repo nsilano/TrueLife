@@ -747,7 +747,7 @@ function giftPrompt(id){const p=person(id);if(!giftAllowed(p))return R("You can'
 function giveSelectedGift(id,sel,ctx){const p=person(id),c=C();if(!giftAllowed(p))return R("You can't give them a gift right now.",false);
  const key="cast:gift:"+id;if(p.actorContact&&yrCount(key))return R("You've already given them a gift this year.",false);
  const i=ctx?.gifts?.[sel],g=GIFTS[i];if(!Number.isInteger(sel)||!g)return R("Pick a gift first.",false);const cost=px(g[1]);if(c.money<cost)return R(g[0]+" costs "+money(cost)+".",false);
- return act(0,()=>{c.money-=cost;if(p.actorContact)yrBump(key);const old=p.close,d=ri(g[2],g[3]);closer(id,d);if(d>0){add("mood",1);if(p.rel==="boss"&&c.job)c.job.perf=clamp(c.job.perf+3);if(p.rel==="teacher")c.ed.grades=clamp(c.ed.grades+ri(0,2));if(isTenant(p))p.sat=clamp(p.sat+ri(3,7))}
+ return act(0,()=>{c.money-=cost;if(p.actorContact){yrBump(key);p.actorBonded=true}const old=p.close,d=ri(g[2],g[3]);closer(id,d);if(d>0){add("mood",1);if(p.rel==="boss"&&c.job)c.job.perf=clamp(c.job.perf+3);if(p.rel==="teacher")c.ed.grades=clamp(c.ed.grades+ri(0,2));if(isTenant(p))p.sat=clamp(p.sat+ri(3,7))}
  else if(d<0){add("mood",-1);if(isTenant(p))p.sat=clamp(p.sat-3)}
  const t="You gave "+p.first+" "+g[0]+". "+p.first+" "+g[4]+".";
  return R(t,true,{title:d>0?"Gift well received":d<0?"Bad gift":"A strange gift",body:t,tone:d<0?"no":d>0?"yes":"",meters:[["Relationship",p.close,null,p.close-old]]})})}

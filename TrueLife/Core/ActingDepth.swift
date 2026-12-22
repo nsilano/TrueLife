@@ -487,6 +487,7 @@ extension Game {
                 if c.age >= 60 && speakingCredits(a) >= 10 { let pn = Pr.px(15000); c.money += pn; write("Your guild pension paid \(Fmt.money(pn)).") }
             }
             if actRep(a) < 60 { a.rep = clamp(actRep(a) + 2) }
+            if alive.contains(where: { $0.actorRelation == "Mentor" && $0.close >= 60 }) { a.skill = clamp(a.skill+2); write("Your mentor helped you refine your acting skills. +2 acting skill.") }
             c.actor = a
             actorTeamYear()
             endorsementYear()

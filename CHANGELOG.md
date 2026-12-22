@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-22 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- 7. Industry relationships (web + Swift source): Director contacts can return when their bond is at least 60. Mentors improve skill annually; rivalries affect standing. Career contacts stay separate from main relationships until bonded. Native build pending.
 - 6. Industry events (web + Swift source): Industry news delays a project or cancels it before release; pay-or-play pays the contracted fee less commission. Release details go to timeline and filmography; contracts and industry news have priority. Native build pending.
 - 5. Endorsement deals (web + Swift source): Business → Endorsements offers six original brands in three categories, fame 30 and standing 50, adulthood. Pay scales quadratically with fame and offer tier; 1–3 years, competing category blocked, annual settlement and expiration. Severe scandal may cancel deals (65%, or 95% for −15 or worse). Active deals can be terminated after review. Native build pending.
 - 4. My Team and actor menu grouping (web + Swift source): Three candidates per role; existing agent commission/search odds and qualifications retained, managers improve fit +3/5/8, publicists reduce scandal fame losses by 3/5/8, lawyers improve leverage +3/5/8. Retainers $8k/$24k/$65k annually, pay at hire and age-up, unpaid advisers leave. Summary, Current work, Franchise, Find work, My team, Your career organized; other work disabled while booked. Native build pending.
@@ -149,6 +150,22 @@ _Last updated: 2026-12-22 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (7. Industry relationships) – 2026-12-22, ChatGPT
+**What the owner asked for:** Returning directors, mentors, rivals, on-set romance and bonded contacts.
+
+**What changed for the player:** Director contacts can return when their bond is at least 60. Mentors improve skill annually; rivalries affect standing. Career contacts stay separate from main relationships until bonded.
+
+**How it works (code):** Persistent Person metadata and existing relationship actions; web and native career contact lists.
+
+**Web ↔ Swift parity:** Implemented in both source trees.
+
+**Tests:** Actor contacts and actor engine regression pass. Swift toolchain and browser runtime unavailable; native compilation and mobile layout unverified.
+
+**Files touched:** TrueLife/Core/Acting.swift, TrueLife/Core/ActingDepth.swift, TrueLife/Core/Models.swift, TrueLife/Views/PeopleScreens.swift, TrueLife/Views/WorkScreens.swift, web/dist/index.html, web/src/actions.js, web/src/screens2.js, web/src/ui.js, web/src/work.js, web/test/actor_contacts.js, CHANGELOG.md.
+
+**Not done / follow-ups:** Native runtime unavailable.
+
 
 ### Added (6. Industry events) – 2026-12-22, ChatGPT
 **What the owner asked for:** Strikes, mergers, cancellations and one career prompt per year.

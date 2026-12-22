@@ -26,6 +26,8 @@ public struct Person: Codable, Identifiable, Equatable {
     public var sm: Int? = nil
     public var cz: Int? = nil
     public var actorContact: Bool? = nil
+    public var actorBonded: Bool? = nil
+    public var actorRelation: String? = nil
     public var actorFame: Int? = nil
     public var birthControl: Bool? = nil
     public var occ: String? = nil

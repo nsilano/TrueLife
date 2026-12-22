@@ -330,7 +330,7 @@ struct CastingScreen: View {
     var body: some View {
         let _ = store.rev
         let g = store.game, a = store.c.actor ?? ActorCareer()
-        let title = ["cast":"Cast & Crew","production":"Actor","special":"Special Careers","actor":"Actor","audition":"Audition","film":"Movie Roles","tv":"Television Roles","voice":"Voice Roles","credits":"Filmography","otherwork":"Other Acting Work","honors":"Honors","genres":"Genre Reputation","universe":"Franchise","actorteam":"My Team","endorsements":"Endorsements"]
+        let title = ["cast":"Cast & Crew","production":"Actor","special":"Special Careers","actor":"Actor","audition":"Audition","film":"Movie Roles","tv":"Television Roles","voice":"Voice Roles","credits":"Filmography","otherwork":"Other Acting Work","honors":"Honors","genres":"Genre Reputation","universe":"Franchise","actorteam":"My Team","endorsements":"Endorsements","actorcontacts":"Industry Relationships"]
         Page(title: page.hasPrefix("credit|") ? "Credit details" : title[page] ?? "Actor") {
             switch page {
             case "special":
@@ -378,7 +378,12 @@ struct CastingScreen: View {
                     if g.fame >= 30 || !(a.endorsements ?? []).isEmpty { link("endorsements","wallet","Endorsements","Brand offers and active deals",art:"contract_offer") } else { Row(icon:"wallet",title:"Endorsements",sub:"Requires fame 30",off:true) }
                     SectionTitle("Your career")
                     link("credits","film","Filmography","\(a.credits.count) credits · Honors · Acting skill",art:"film_reel")
+                    link("actorcontacts","people","Relationships","Your industry contacts")
                 }
+            case "actorcontacts":
+                let list = g.alive.filter { $0.actorContact == true }
+                if list.isEmpty { Note("Meet cast and crew through a production.") }
+                ForEach(list) { p in NavigationLink(value: Route.person(p.id)) { Row(icon:"people",title:p.first+" "+p.last,sub:p.actorRelation ?? p.occ ?? "Industry contact",bar:p.close,nav:true) }.buttonStyle(.plain) }
             case "endorsements":
                 let list = a.endorsements ?? []
                 if !list.isEmpty {
@@ -534,10 +539,11 @@ struct ActorContactContent: View {
     var body: some View {
         let g = store.game
         Note(p.first + " " + p.last + " · " + (p.occ ?? "Industry contact") + " · Age \(p.age)")
+        if let relation = p.actorRelation { Note(relation) }
         StatBarRow(label:"Relationship",value:p.close)
         StatBarRow(label:"Fame",value:p.actorFame ?? 0)
         SectionTitle("Activities")
-        let actions = [("askout","Ask Out","Invite them on a date","heart"),("befriend","Befriend","Make a lasting friendship","people"),("compliment","Compliment","Say something kind","chat"),("talk","Conversation","Catch up","chat"),("gift","Gift","Give a small present","gift"),("hookup","Hook Up","Spend the night together","heart"),("insult","Insult","Risk damaging your relationship","bolt"),("rehearse","Rehearse","Run lines together","film"),("spend","Spend Time","Hang out away from work","clock")]
+        let actions = [("mentor","Ask for Mentorship","Learn from an experienced director","book"),("rival","Declare Rivalry","Challenge an industry peer","bolt"),("askout","On-set Romance","Invite them on a date","heart"),("befriend","Befriend","Make a lasting friendship","people"),("compliment","Compliment","Say something kind","chat"),("talk","Conversation","Catch up","chat"),("gift","Gift","Give a small present","gift"),("hookup","Hook Up","Spend the night together","heart"),("insult","Insult","Risk damaging your relationship","bolt"),("rehearse","Rehearse","Run lines together","film"),("spend","Spend Time","Hang out away from work","clock")]
         ForEach(actions.indices,id:\.self) { i in
             let (action,title,sub,icon) = actions[i]
             if g.actorCanContact(p,action) {

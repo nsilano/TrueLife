@@ -11,6 +11,7 @@ struct PeopleScreen: View {
                 ("Children", g.ppl("child")),
                 ("Partner", g.alive.filter { g.isRomantic($0.rel) }),
                 ("Friends", g.ppl("friend")),
+                ("Industry contacts", g.alive.filter { $0.rel == "cast" && $0.actorContact == true && ($0.actorBonded == true || $0.close >= 70) }),
                 ("Pets", g.pets)]
             ForEach(groups, id: \.0) { (title, list) in
                 if !list.isEmpty {

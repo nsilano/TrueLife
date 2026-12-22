@@ -893,6 +893,7 @@ function ensureCast(s){
  if(!s.cast?.length)s.cast=["Lead","Supporting","Recurring","Extra","Director","Producer"].map(role=>({role,bond:ri(25,55)}));
  for(const m of s.cast){
   if(m.id)continue;
+  const returning=m.role==="Director"&&!m.name&&ch(.35)?alive().find(p=>p.actorContact&&p.occ==="Director"&&p.close>=60&&!s.cast.some(x=>x.id===p.id)):null;if(returning){m.id=returning.id;m.name=nameOf(returning);continue}
   const p=mkPerson("cast",null,Math.max(18,C().age+ri(-12,18)),null,m.bond??40);
   if(m.name){const [first,...last]=m.name.split(" ");p.first=first;p.last=last.join(" ")}
   p.occ=["Director","Producer"].includes(m.role)?m.role:"Actor";p.actorContact=true;
@@ -907,9 +908,11 @@ function castBond(s){
 function actorProfessional(a,perf,bond){a.professional=clamp((a.professional||0)+Math.round((perf-45)/9+(bond-50)/14))}
 function castMember(id){return activeProduction()?.cast?.find(m=>m.id===id)}
 function castCanRehearse(id){const m=castMember(id);return !!m&& !["Director","Producer"].includes(m.role)}
-const CAST_CONTACT_ACTIONS=[["askout","Ask Out","Invite them on a date","heart"],["befriend","Befriend","Make a lasting friendship","people"],["compliment","Compliment","Say something kind","chat"],["talk","Conversation","Catch up between scenes","chat"],["gift","Gift","Give a small present","gift"],["hookup","Hook Up","Ask about spending the night together","heart"],["insult","Insult","Risk damaging your relationship","bolt"],["rehearse","Rehearse","Run lines together","film"],["spend","Spend Time","Hang out away from work","clock"]];
+const CAST_CONTACT_ACTIONS=[["askout","On-set Romance","Invite them on a date","heart"],["mentor","Ask for Mentorship","Learn from an experienced director","book"],["rival","Declare Rivalry","Challenge an industry peer","bolt"],["befriend","Befriend","Make a lasting friendship","people"],["compliment","Compliment","Say something kind","chat"],["talk","Conversation","Catch up between scenes","chat"],["gift","Gift","Give a small present","gift"],["hookup","Hook Up","Ask about spending the night together","heart"],["insult","Insult","Risk damaging your relationship","bolt"],["rehearse","Rehearse","Run lines together","film"],["spend","Spend Time","Hang out away from work","clock"]];
 function castContactAvailable(p,action){
  if(!p?.alive||!p.actorContact)return false;
+ if(action==="mentor")return p.occ==="Director"&&p.close>=60&&!p.actorRelation;
+ if(action==="rival")return p.occ==="Actor"&&!p.actorRelation&&p.rel==="cast";
  if(action==="rehearse")return castCanRehearse(p.id);
  if(action==="befriend")return p.rel==="cast";
  if(["askout","hookup"].includes(action))return C().age>=18&&p.age>=18&&attracted(p)&&!partner()&&["cast","friend"].includes(p.rel);
@@ -1090,15 +1093,16 @@ function actorAction(command){return act(0,()=>{
   if(op.startsWith("contact:"))return ask(info[1],info[2]+" with "+p.first+"?",cost?[["Cost",money(cost)]]:[],[["Go ahead","contactDo:"+action+"|"+key],["Cancel","cancel"]],"Industry contact",[["Relationship",p.close]]);
   if(c.money<cost)return R("You cannot afford that gift.",false);
   yrBump(count);c.money-=cost;
-  const accepted=action==="insult"?true:ch(Math.min(.98,.3+p.close/115+(action==="rehearse"?.22:0)));
+  const accepted=["insult","rival"].includes(action)?true:ch(Math.min(.98,.3+p.close/115+(action==="rehearse"?.22:0)));
   if(!accepted){p.close=clamp(p.close-3);return done("Not this time",p.first+" wasn't interested today.","no")}
-  const delta={askout:12,befriend:12,compliment:7,talk:6,gift:9,hookup:7,insult:-15,rehearse:8,spend:10}[action];
-  p.close=clamp(p.close+delta);
+  const delta={mentor:10,rival:-15,askout:12,befriend:12,compliment:7,talk:6,gift:9,hookup:7,insult:-15,rehearse:8,spend:10}[action];
+  p.close=clamp(p.close+delta);p.actorBonded=true;
+  if(action==="mentor"){p.actorRelation="Mentor";a.skill=clamp(a.skill+4);repAdd(2)}if(action==="rival"){p.actorRelation="Rival";repAdd(-2)}
   if(action==="befriend"){p.rel="friend";S.friendsMade=(S.friendsMade||0)+1}
   if(action==="askout"){p.rel="partner";p.met=c.age;p.income=px(25000+ri(0,45000));}
   if(action==="rehearse"){s.perf=clamp(s.perf+(p.close>=50?7:4));a.skill=clamp(a.skill+1);s.teamRehearsals=Math.min(6,(s.teamRehearsals||0)+1)}
-  const msg={askout:"You started dating "+p.first,befriend:"You became friends with "+p.first,compliment:"You complimented "+p.first,talk:"You caught up with "+p.first,gift:"You gave "+p.first+" a present",hookup:"You spent the night with "+p.first,insult:"You insulted "+p.first,rehearse:"You ran lines with "+p.first,spend:"You hung out with "+p.first}[action];
-  return done(info[1],msg+". Relationship "+p.close+"/100."+(action==="rehearse"?" Performance "+s.perf+"/100.":""),action==="insult"?"no":"yes")
+  const msg={mentor:"You gained a mentor in "+p.first+". Acting skill +4, standing +2",rival:"You started a rivalry with "+p.first+". Standing −2",askout:"You started dating "+p.first,befriend:"You became friends with "+p.first,compliment:"You complimented "+p.first,talk:"You caught up with "+p.first,gift:"You gave "+p.first+" a present",hookup:"You spent the night with "+p.first,insult:"You insulted "+p.first,rehearse:"You ran lines with "+p.first,spend:"You hung out with "+p.first}[action];
+  return done(info[1],msg+". Relationship "+p.close+"/100."+(action==="rehearse"?" Performance "+s.perf+"/100.":""),["insult","rival"].includes(action)?"no":"yes")
  }
  if(s&&!(op==="extra"||key&&["view","read","negotiate","take","pass","roll","shareMenu","share1","share3","share5","terms","termPay","termExclusive"].includes(op))){
   const tv=s===a.show,pop=s.pop??s.score;
@@ -1481,6 +1485,7 @@ function actorYear(){
   if(a.guild){const due=px(400);if(c.money>=due){c.money-=due}else{a.guild=0;write("You couldn't pay your guild dues, so your membership lapsed.")}
    if(c.age>=60&&speakingCredits(a)>=10){const pn=px(15000);c.money+=pn;write("Your guild pension paid "+money(pn)+".")}}
   if(actRep(a)<60)a.rep=clamp(actRep(a)+2);
+  if(alive().some(p=>p.actorRelation==="Mentor"&&p.close>=60)){a.skill=clamp(a.skill+2);write("Your mentor helped you refine your acting skills. +2 acting skill.")}
   actorTeamYear(a);endorsementYear(a);universeOffer(a);if(!c.retired)scandalCheck();tvFranchiseCheck();rebootCheck();if(!a.film&&!yrCount("screenRole")&&!c.retired&&!c.prison)rebootPrompt((a.fr||[]).find(f=>!f.tv&&!f.notified&&f.exp>=c.age));
   if(a.fr)a.fr=a.fr.filter(f=>c.age<=f.exp);
   legacyCheck()}
