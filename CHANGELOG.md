@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-22 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- 6. Industry events (web + Swift source): Industry news delays a project or cancels it before release; pay-or-play pays the contracted fee less commission. Release details go to timeline and filmography; contracts and industry news have priority. Native build pending.
 - 5. Endorsement deals (web + Swift source): Business → Endorsements offers six original brands in three categories, fame 30 and standing 50, adulthood. Pay scales quadratically with fame and offer tier; 1–3 years, competing category blocked, annual settlement and expiration. Severe scandal may cancel deals (65%, or 95% for −15 or worse). Active deals can be terminated after review. Native build pending.
 - 4. My Team and actor menu grouping (web + Swift source): Three candidates per role; existing agent commission/search odds and qualifications retained, managers improve fit +3/5/8, publicists reduce scandal fame losses by 3/5/8, lawyers improve leverage +3/5/8. Retainers $8k/$24k/$65k annually, pay at hire and age-up, unpaid advisers leave. Summary, Current work, Franchise, Find work, My team, Your career organized; other work disabled while booked. Native build pending.
 - 3. Commit to the role (web + Swift source): On set includes Commit to the role: method acting +12 performance/−8 mood; body transformation +15 performance/−8 health; own stunts +10 performance, 30% injury roll (−15 health/−5 mood). Choice persists for entire project, including TV renewals, and is independent for concurrent productions. Native build pending.
@@ -148,6 +149,22 @@ _Last updated: 2026-12-22 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (6. Industry events) – 2026-12-22, ChatGPT
+**What the owner asked for:** Strikes, mergers, cancellations and one career prompt per year.
+
+**What changed for the player:** Industry news delays a project or cancels it before release; pay-or-play pays the contracted fee less commission. Release details go to timeline and filmography; contracts and industry news have priority.
+
+**How it works (code):** actorAnnual and actorIndustryEvent in both engines.
+
+**Web ↔ Swift parity:** Implemented in both source trees.
+
+**Tests:** Industry and actor engine tests pass. Swift toolchain and browser runtime unavailable; native compilation and mobile layout unverified.
+
+**Files touched:** TrueLife/Core/ActingDepth.swift, TrueLife/Core/Aging.swift, TrueLife/Core/Events.swift, web/dist/index.html, web/src/engine.js, web/src/work.js, web/test/actor_industry.js, CHANGELOG.md.
+
+**Not done / follow-ups:** Native and mobile runtime not available.
+
 
 ### Added (5. Endorsement deals) – 2026-12-22, ChatGPT
 **What the owner asked for:** Brand offers, compensation, length, exclusivity and morals clauses.

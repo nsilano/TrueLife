@@ -574,6 +574,7 @@ extension Game {
     public func giveSpeech(_ g: Int, _ l: Int, _ sm: Int) { if s.pending?.kind == "award" { s.pending?.sl = [g, l, sm]; choose(0) } }
     func resolveActing(_ p: Pending, _ i: Int) {
         switch p.kind {
+        case "industry": return
         case "tvraise":
             guard let a = c.actor, let sh = a.show else { return }
             if i == 2 { c.actor?.show = nil; repAdd(-4); write("You left "+sh.title+" during renewal negotiations. Standing −4.") }
@@ -669,5 +670,67 @@ extension Game {
         if crit >= 75 { sync { repAdd(2) } }
         addCredit(plays[c.age % 3] + " (Stage)", "Stage", net, pay, fee, "Drama", "The lead", "Riverside Playhouse", agentCut, crit)
         return done("Curtain call", (crit >= 75 ? "Critics raved. " : "The run was solid. ") + "You took home \(Fmt.money(net)) and your skill is now \(a.skill)/100.")
+    }
+}
+
+extension Game {
+    func actorIndustryEvent(_ kind: String, _ tv: Bool) {
+        guard var a = c.actor else { return }
+        let title: String, gross: Int, cut: Int, protected: Bool
+        let delay = kind != "cancel"
+        if tv {
+            guard var p = a.show, p.year < c.age else { return }
+            title = p.title; gross = p.rate * p.episodes; cut = p.cut; protected = p.payOrPlay == true
+            if delay { p.year = c.age; a.show = p; yrBump("screenRoleTV") } else { a.show = nil }
+        } else {
+            guard var p = a.film, p.year < c.age else { return }
+            title = p.title; gross = p.rate; cut = p.cut; protected = p.payOrPlay == true
+            if delay { p.year = c.age; a.film = p; yrBump("screenRole") } else { a.film = nil }
+        }
+        let paid = !delay && protected ? gross - (gross * cut + 50)/100 : 0
+        c.actor = a; c.money += paid
+        let headline = kind == "strike" ? "Industry strike" : kind == "merger" ? "Studio merger" : "Production cancelled"
+        let desc = kind == "strike" ? "A labor dispute halted production." : kind == "merger" ? "New studio ownership paused the shoot." : "Funding disappeared mid-shoot."
+        write(headline + ": " + title + ". " + desc + (delay ? " Delayed one year; payment deferred." : paid > 0 ? " Pay-or-play protected " + Fmt.money(paid) + "." : " Your guaranteed fee was lost."))
+        var p = Pending(kind:"industry", title:headline, cat:"Industry news", text:desc, choices:opts(["Acknowledge"]))
+        p.tone = "no"; p.rows = [["Project",title],["Unpaid fee",Fmt.money(gross-paid)],["Paid now",Fmt.money(paid)]]; queueP(p)
+    }
+    func actorAnnual() {
+        let start = notices.count
+        if let a = c.actor, c.prison == nil, !c.retired {
+            let roll = rnd()
+            if roll < 0.045 {
+                let k = roll < 0.015 ? "strike" : roll < 0.03 ? "merger" : "cancel"
+                let tv = a.show != nil && (a.film == nil || ch(0.5))
+                actorIndustryEvent(k,tv)
+                if k == "strike", a.show != nil, a.film != nil {
+                    if tv { c.actor?.film?.year = c.age; yrBump("screenRole") }
+                    else { c.actor?.show?.year = c.age; yrBump("screenRoleTV") }
+                    write("The strike also delayed your other production.")
+                }
+            }
+        }
+        finishFilm(); finishSeries(); actorYear()
+        notices.removeSubrange(start..<notices.count)
+        let all = [s.pending].compactMap { $0 } + (s.pq ?? [])
+        let priority = ["industry","tvraise","universe","reboot","pressTour","scandal","fan"]
+        let chosen = priority.compactMap { k in all.firstIndex { $0.kind == k } }.first
+        s.pending = nil; s.pq = []
+        for (index,p) in all.enumerated() where index != chosen {
+            switch p.kind {
+            case "award": resolveAward(p,1)
+            case "legacy": resolveLegacy(p,0)
+            case "universe": resolveUniverse(0)
+            case "reboot": resolveReboot(p,1)
+            case "scandal": resolveScandal(p,0)
+            case "fan": resolveFan(p,p.type == "mail" ? 2 : 0)
+            case "carpet": write("You skipped the press event.")
+            case "tvraise": write("Your renewal continued on the existing terms.")
+            default: s.pq?.append(p)
+            }
+        }
+        verdict = nil; verdictRows = nil; verdictMeters = []; verdictArt = nil; verdictKicker = nil
+        if let chosen = chosen { s.pending = all[chosen] }
+        else if let p = s.pq?.first { s.pending = p; s.pq?.removeFirst() }
     }
 }

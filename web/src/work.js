@@ -1515,7 +1515,7 @@ function resolveLegacy(p,i){
  if(i===0){h.done=true;buzz(p.ctx.b);repAdd(4);add("mood",8);write("You were honored with "+p.ctx.t+". Your family and fans were moved.");S.verdict={kicker:"Legacy",title:p.ctx.t,tone:"yes",art:p.k==="star"?"fame_star":"award_trophy"}}
  else{repAdd(2);add("mood",2);write("You politely declined "+p.ctx.t+". People admired your humility.")}}
 function resolveTVRaise(i){const a=C().actor,s=a?.show;if(!s)return;if(i===2){a.show=null;repAdd(-4);write("You left "+s.title+" during renewal negotiations. Standing −4.");return}if(i===1){if(ch(actorLeverage(a)/125)){s.rate=Math.round(s.rate*1.2);write("The studio agreed to a 20% raise: "+money(s.rate)+" per episode.")}else if(ch(.15)){a.show=null;repAdd(-5);write("The studio recast your role after the holdout. Standing −5.")}else write("The studio refused your raise; your original deal remains.")}}
-function resolveActing(p,i){if(p.kind==="tvraise")return resolveTVRaise(i);
+function resolveActing(p,i){if(p.kind==="industry")return;if(p.kind==="tvraise")return resolveTVRaise(i);
  if(p.kind==="universe")return universeResolve(i);if(p.kind==="carpet")return resolveCarpet(p,i);if(p.kind==="award")return resolveAward(p,i);if(p.kind==="scandal")return resolveScandal(p,i);if(p.kind==="fan")return resolveFan(p,i);if(p.kind==="legacy")return resolveLegacy(p,i);if(p.kind==="reboot")return resolveReboot(p,i)}
 
 // ----- Employees: paid standby staff and delegated yearly work -----
@@ -1628,3 +1628,25 @@ function staffService(k,exp){const m=employee("mechanic");if(!m||k.stolen||(k.st
 function garageTripAsk(i){const g=C().garage[+i];if(!g)return R("Pick a vehicle.",false);const k=staffRole(g),m=employee(k),licensed=!!C().lic[k==="pilot"?"pilot":"boat"],fuel=Math.max(50,Math.round(g.value*.002)),buttons=[];
  if(k==="pilot"&&m&&!pilotCertified(g.name)&&!licensed)return pilotTrainAsk(g.name);if(licensed)buttons.push(["Operate it yourself",i+"|self"]);const stop=staffQualified(g)?staffTripStop(k,fuel+staffFee(k,g)):null;if(staffQualified(g)&&!stop)buttons.push(["Go with "+m.name,i+"|staff"]);if(!buttons.length)return R(stop||"You need the appropriate license or a hired "+EMPLOYEES[k].title.toLowerCase()+".",false);
  return R("",true,null,{ask:{cat:"Vehicle",icon:EMPLOYEES[k].icon,title:k==="pilot"?"Private flight":"Boat outing",desc:"Take your "+g.name+" out for the day."+(stop?" "+stop:"")+(m&&k==="pilot"&&!pilotCertified(g.name)?" Your pilot needs certification before they can fly it.":""),rows:[["Fuel",money(fuel)],...(staffQualified(g)?[["Crew fee",money(staffFee(k,g))],["Total with crew",money(fuel+staffFee(k,g))]]:[])],buttons,a:"staffride"}})}
+
+// Annual industry interruptions happen before settlement; only one career prompt is surfaced.
+function actorIndustryEvent(kind,tv){
+ const c=C(),a=c.actor,p=tv?a?.show:a?.film;if(!p||p.year>=c.age)return;
+ const gross=p.rate*(tv?p.episodes:1),delay=kind!=="cancel",paid=delay?0:p.payOrPlay?gross-Math.round(gross*p.cut/100):0;
+ if(delay){p.year=c.age;yrBump(tv?"screenRoleTV":"screenRole")}else{if(tv)a.show=null;else a.film=null;c.money+=paid}
+ const title=kind==="strike"?"Industry strike":kind==="merger"?"Studio merger":"Production cancelled";
+ const desc=kind==="strike"?"A labor dispute halted production.":kind==="merger"?"New studio ownership paused the shoot.":"Funding disappeared mid-shoot.";
+ write(title+": "+p.title+". "+desc+" "+(delay?"Delayed one year; payment deferred.":paid?"Pay-or-play protected "+money(paid)+" of your income.":"Your guaranteed fee was lost."));
+ queueP({kind:"industry",cat:"Industry news",title,tone:"no",text:desc,rows:[["Project",p.title],["Unpaid fee",money(gross-paid)],["Paid now",money(paid)]],choices:opts("Acknowledge")})
+}
+function actorAnnual(){
+ const start=NOTICES.length,a=C().actor;
+ if(a&&!C().prison&&!C().retired){const roll=rnd();if(roll<.045){const kind=roll<.015?"strike":roll<.03?"merger":"cancel";const tv=!!a.show&&(!a.film||ch(.5));actorIndustryEvent(kind,tv);if(kind==="strike"&&a.show&&a.film){const p=tv?a.film:a.show;p.year=C().age;yrBump(tv?"screenRole":"screenRoleTV");write("The strike also delayed "+p.title+".")}}}
+ finishFilm();finishSeries();actorYear();
+ NOTICES.splice(start);
+ const all=[S.pending,...(S.pq||[])].filter(Boolean),priority=["industry","tvraise","universe","reboot","pressTour","scandal","fan"];
+ let chosen=null;for(const k of priority){chosen=all.find(p=>p.kind===k);if(chosen)break}
+ S.pending=null;S.pq=[];
+ for(const p of all){if(p===chosen)continue;switch(p.kind){case "award":resolveAward(p,1);break;case "legacy":resolveLegacy(p,0);break;case "universe":universeResolve(0);break;case "reboot":resolveReboot(p,1);break;case "scandal":resolveScandal(p,0);break;case "fan":resolveFan(p,p.type==="mail"?2:0);break;case "carpet":write("You skipped the press event for "+p.ctx.t+".");break;case "tvraise":write("Your renewal continued on the existing terms.");break;case "pressTour":write("You skipped the press tour for "+p.ctx.t+".");break;default:S.pq.push(p)}}
+ S.verdict=null;S.pending=chosen||S.pq.shift()||null;
+}
