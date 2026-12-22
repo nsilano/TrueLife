@@ -307,6 +307,10 @@ struct TombView: View {
                 .overlay(alignment: .topLeading) { if let b = g.graveBadge { TombSash(badge: b) } }
                 .clipShape(TombShape())
                 .shadow(color: .black.opacity(0.5), radius: 14, y: 8)
+                if !g.actorCareerFacts.isEmpty {
+                    SectionTitle("Acting career")
+                    ForEach(g.actorCareerFacts,id:\.0) { f in Note(f.0+": "+f.1) }
+                }
                 Button(action: onContinue) {
                     Text("Continue").font(Theme.font(21, .black)).foregroundStyle(.white).frame(maxWidth: 360, minHeight: 54)
                         .background(LinearGradient(colors: [Color(hex: 0x2FB24B), Color(hex: 0x1E9638)], startPoint: .top, endPoint: .bottom), in: Capsule())

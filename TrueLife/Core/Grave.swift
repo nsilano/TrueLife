@@ -16,7 +16,7 @@ extension Game {
         return GraveBadge(key: k, name: b.0, color: b.1, icon: b.2)
     }
     var graveCareer: String {
-        if c.prison != nil { return "Inmate" }; if let j = c.job { return jobTitle(j) }; if c.retired { return "Retired" }
+        if c.prison != nil { return "Inmate" }; if let a = c.actor, !a.credits.isEmpty { return "Actor" }; if let j = c.job { return jobTitle(j) }; if c.retired { return "Retired" }
         if c.age < 18 { return inSchool ? "Student" : "None" }; return "Unemployed"
     }
     var graveEdu: String {

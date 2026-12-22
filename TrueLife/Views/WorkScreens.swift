@@ -330,7 +330,7 @@ struct CastingScreen: View {
     var body: some View {
         let _ = store.rev
         let g = store.game, a = store.c.actor ?? ActorCareer()
-        let title = ["cast":"Cast & Crew","production":"Actor","special":"Special Careers","actor":"Actor","audition":"Audition","film":"Movie Roles","tv":"Television Roles","voice":"Voice Roles","credits":"Filmography","otherwork":"Other Acting Work","honors":"Honors","genres":"Genre Reputation","universe":"Franchise","actorteam":"My Team","endorsements":"Endorsements","actorcontacts":"Industry Relationships"]
+        let title = ["cast":"Cast & Crew","production":"Actor","special":"Special Careers","actor":"Actor","audition":"Audition","film":"Movie Roles","tv":"Television Roles","voice":"Voice Roles","credits":"Filmography","otherwork":"Other Acting Work","honors":"Honors","genres":"Genre Reputation","universe":"Franchise","actorteam":"My Team","endorsements":"Endorsements","actorcontacts":"Industry Relationships","actorlegacy":"Legacy"]
         Page(title: page.hasPrefix("credit|") ? "Credit details" : title[page] ?? "Actor") {
             switch page {
             case "special":
@@ -379,7 +379,19 @@ struct CastingScreen: View {
                     SectionTitle("Your career")
                     link("credits","film","Filmography","\(a.credits.count) credits · Honors · Acting skill",art:"film_reel")
                     link("actorcontacts","people","Relationships","Your industry contacts")
+                    link("actorlegacy","star","Legacy","Honors, teaching and farewell tour")
                 }
+            case "actorlegacy":
+                SectionTitle("Career")
+                ForEach(g.actorCareerFacts,id:\.0) { x in Note(x.0+": "+x.1) }
+                SectionTitle("Honors")
+                if (a.legacy ?? []).isEmpty { Note("Lifetime Achievement · Age 60 · 25 speaking credits · standing 80") }
+                ForEach(a.legacy ?? [],id:\.k) { h in Note(h.t+" · "+(h.done ? "Received at age \(h.age)":"Declined")) }
+                SectionTitle("Activities")
+                let sp = g.speakingCredits(a), teach = store.c.age >= 40 && sp >= 10 && a.skill >= 70 && g.yrCount("legacyTeach") == 0
+                let tour = store.c.age >= 60 && sp >= 20 && a.farewell != true
+                Row(icon:"book",title:"Teach Acting",sub:teach ? "Host a paid masterclass":g.yrCount("legacyTeach") > 0 ? "Completed this year":"Age 40 · 10 speaking credits · skill 70",off:!teach) { choose("legacyTeach") }
+                Row(icon:"star",title:"Farewell Tour",sub:a.farewell == true ? "Completed":tour ? "Celebrate your career":"Age 60 · 20 speaking credits",off:!tour) { choose("legacyFarewell") }
             case "actorcontacts":
                 let list = g.alive.filter { $0.actorContact == true }
                 if list.isEmpty { Note("Meet cast and crew through a production.") }

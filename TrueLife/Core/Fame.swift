@@ -31,6 +31,7 @@ extension Game {
     }
     /// Actual fame changes affect mood once per completed action, choice or year.
     func fameMood(_ before: Int) {
+        if let a = c.actor { c.actor?.peakFame = max(a.peakFame ?? 0,max(before,fame)) }
         guard c.alive else { return }
         let d = fame - before
         if d != 0 { add("mood", d < 0 ? -min(25, max(1, jsRound(Double(-d) * 0.8))) : min(15, max(1, jsRound(Double(d) * 0.5)))) }

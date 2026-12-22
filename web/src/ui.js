@@ -496,7 +496,7 @@ function personScreen(id){const p=person(id),c=C();
  return{title:p.first,html:h}}
 
 function fameScreen(){return {title:"Fame",html:fameAvailable()?card(null,statRow("Fame",fame())+il("Status",fameWord()))+FAME_ACTS.map(([k,title,sub,icon])=>li({a:"fameact",x:k,title,sub:yrCount("fame:"+k)?"Done this year":sub,icon,art:{book:"memoir_book",commercial:"commercial_shoot",crash:"crash_out",photo:"photo_shoot",talk:"talk_show"}[k],off:!!yrCount("fame:"+k)})).join(""):card(null,"Celebrity opportunities require fame of 10 or more.")}}
-const SCREENS={actorcontacts:actorContactsScreen,endorsements:endorsementsScreen,actorteam:actorTeamScreen,teamrole:actorTeamRole,universe:universeScreen,love:loveScreen,fame:fameScreen,schoolinfo:schoolInfoScreen,me:meScreen,work:workScreen,assets:assetsScreen,people:peopleScreen,activities:activitiesScreen,
+const SCREENS={actorlegacy:actorLegacyScreen,actorcontacts:actorContactsScreen,endorsements:endorsementsScreen,actorteam:actorTeamScreen,teamrole:actorTeamRole,universe:universeScreen,love:loveScreen,fame:fameScreen,schoolinfo:schoolInfoScreen,me:meScreen,work:workScreen,assets:assetsScreen,people:peopleScreen,activities:activitiesScreen,
  jobs:jobsScreen,sector:sectorScreen,education:educationScreen,program:programScreen,finances:financesScreen,investments:investmentsScreen,properties:propertiesScreen,
  vehicle:vehicleScreen,buycar:buycarScreen,belongings:belongingsScreen,licenses:licensesScreen,group:groupScreen,lifestyle:lifestyleScreen,crime:crimeScreen,pmind:pmindScreen,pjobs:pjobsScreen,pgangs:pgangsScreen,pletter:pletterScreen,pyard:pyardScreen,inmate:inmateScreen,relocate:relocateScreen,
  anything:anythingScreen,person:personScreen,petshop:petShopScreen};
@@ -550,7 +550,7 @@ function tombHtml(){const c=C(),b=graveBadge(),ob=obituary();
   <h1 class="tname">${esc(c.first)} ${esc(c.last)}</h1><div class="tage">Aged ${c.age} year${c.age===1?"":"s"}</div>
   <div class="tfacts">${graveFacts().map(([k,v])=>`<div><b>${esc(k)}:</b> ${esc(v)}</div>`).join("")}</div>
   ${ob.map(t=>`<p class="tobit">${esc(t)}</p>`).join("")}${tombGrass()}</div>
-  <button class="tgo" data-a="graveok">Continue</button>${ui.undo?`<button class="tundo" data-a="undo">Turn back the clock one year</button>`:""}</div>`}
+  ${actorCareerFacts().length?card("Acting career",actorCareerFacts().map(([k,v])=>il(k,v)).join("")):""}<button class="tgo" data-a="graveok">Continue</button>${ui.undo?`<button class="tundo" data-a="undo">Turn back the clock one year</button>`:""}</div>`}
 
 // ----- Handlers -----
 // In-game dropdown (replaces the native <select>): a hidden input keeps the value, the list opens inline.

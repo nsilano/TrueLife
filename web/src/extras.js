@@ -254,7 +254,7 @@ function gpick(a,salt){const c=C();return a[graveHash(`${c.first}|${c.last}|${c.
 const GRAVE_BADGES={famous:["Famous","#C9472F","star"],billionaire:["Billionaire","#2E8B57","coin"],millionaire:["Millionaire","#3A9D64","coin"],inmate:["Inmate","#5B6270","lock"],outlaw:["Outlaw","#7A3B2E","mask"],centenarian:["Centenarian","#7B5EA7","clock"],young:["Gone Too Soon","#3F6FA8","heart"],saint:["Kind Soul","#C58A1D","heart"]};
 function graveBadge(){const c=C();const k=fame()>=50?"famous":S.peakNet>=1e9?"billionaire":c.prison?"inmate":S.peakNet>=1e6?"millionaire":c.record>=3?"outlaw":c.age>=100?"centenarian":c.age<18?"young":c.karma>=85?"saint":null;
  return k?{k,n:GRAVE_BADGES[k][0],col:GRAVE_BADGES[k][1],icon:GRAVE_BADGES[k][2]}:null}
-function graveCareer(){const c=C();if(c.prison)return"Inmate";if(c.job)return jobTitle(c.job);if(c.retired)return"Retired";if(c.age<18)return inSchool()?"Student":"None";return"Unemployed"}
+function graveCareer(){const c=C();if(c.prison)return"Inmate";if(c.actor?.credits.length)return"Actor";if(c.job)return jobTitle(c.job);if(c.retired)return"Retired";if(c.age<18)return inSchool()?"Student":"None";return"Unemployed"}
 function graveEdu(){const c=C(),d=highestDegree();if(d)return({associate:"Community college",bachelor:"University",master:"Graduate school"})[d.id]||d.name;
  if(c.ed.stage==="college")return"College (unfinished)";if(c.ed.diploma)return"High school";if(c.ed.dropped)return"Dropped out";return c.age<6?"None":"Some school"}
 function graveFacts(){const c=C();return[["Net worth",money(netWorth())],["Residence",c.prison?(c.prison.name||"Prison"):`${c.city}, ${c.country}`],["Career",graveCareer()],["Education",graveEdu()],["Lovers",String((c.loves||[]).length)]]}
@@ -324,7 +324,7 @@ function fame(){if(C().fameDev!=null)return C().fameDev;return clamp(fameBase()+
 // Apply the actual change to visible fame, even when several sources would otherwise cap it at 100.
 function publicFameChange(delta,before=fame()){const c=C(),target=clamp(before+(delta>0&&before<90?Math.max(1,Math.round(delta*.5)):delta));if(c.fameDev!=null)c.fameDev=target;else c.fameRep=target-fameBase();return target-before}
 // Only actual fame movement affects mood, once per completed action, choice or year.
-function fameMood(before){if(!C().alive)return;const d=fame()-before;if(d)add("mood",d<0?-Math.min(25,Math.max(1,Math.round(-d*.8))):Math.min(15,Math.max(1,Math.round(d*.5))))}
+function fameMood(before){if(C().actor)C().actor.peakFame=Math.max(C().actor.peakFame||0,before,fame());if(!C().alive)return;const d=fame()-before;if(d)add("mood",d<0?-Math.min(25,Math.max(1,Math.round(-d*.8))):Math.min(15,Math.max(1,Math.round(d*.5))))}
 // Fame trickles between careers: acting/other fame feeds your social media; social fame opens doors in acting.
 const fameSocialPart=()=>{const p=fameParts().find(x=>x[0]==="Social media");return p?p[1]:0};
 const fameOther=()=>{if(C().fameDev!=null)return C().fameDev;const v=fameParts().filter(x=>x[0]!=="Social media").map(x=>x[1]);return v.length?Math.max(...v):0};

@@ -775,3 +775,30 @@ extension Game {
         verdictRows = [["Popularity",signed(actual)],["Fame",signed(fd)],["Standing",signed(rd)]]
     }
 }
+
+extension Game {
+    public var actorCareerFacts: [(String,String)] {
+        guard let a = c.actor, !a.credits.isEmpty else { return [] }
+        var seen = Set<String>(), roles: [String] = []
+        let sorted = a.credits.filter { !Game.skipGenre.contains($0.role) }.sorted { ($0.perf ?? 0) == ($1.perf ?? 0) ? $0.net > $1.net : ($0.perf ?? 0) > ($1.perf ?? 0) }
+        for cr in sorted where !seen.contains(cr.title) { seen.insert(cr.title); roles.append(cr.title+(cr.part.map { " · "+$0 } ?? "")); if roles.count == 3 { break } }
+        let wins = (a.awards ?? []).filter { $0.won && $0.mine }.count, honors = (a.legacy ?? []).filter { $0.done }.count
+        let run = a.credits.filter { $0.universe == true }.count
+        return [("Top roles",roles.isEmpty ? "Background work" : roles.joined(separator:"; ")),("Awards","\(wins) wins · \(honors) honors"),("Franchise run","\(run) films"+(a.universe.map { " · "+Game.universes[$0.i].world } ?? "")),("Acting earnings",Fmt.money(a.credits.reduce(0) { $0+$1.net }+(a.legacyEarnings ?? 0))),("Peak fame","\(max(a.peakFame ?? 0,fame)) / 100")]
+    }
+    func actorLegacyOp(_ op: String, _ a: inout ActorCareer, ask: (String,String,[(String,String)],[(String,String)],String,[(String,Int)]) -> Result) -> Result {
+        let sp = speakingCredits(a)
+        if op.hasPrefix("legacyTeach") {
+            guard c.age >= 40, sp >= 10, a.skill >= 70, yrCount("legacyTeach") == 0 else { return NO("Requires age 40, 10 speaking credits, skill 70 and one session per year.") }
+            let pay = Pr.px(3000+a.skill*50)
+            if op == "legacyTeach" { return ask("Teach acting","Share your screen experience with aspiring actors.",[("Fee",Fmt.money(pay)),("Standing","+2")],[("Teach","legacyTeachDo"),("Never mind","cancel")],"Legacy",[]) }
+            yrBump("legacyTeach"); c.money += pay; a.legacyEarnings = (a.legacyEarnings ?? 0)+pay; a.rep = clamp(actRep(a)+2)
+            return R("Your students learned from your experience. You earned "+Fmt.money(pay)+". Standing +2.",title:"Masterclass")
+        }
+        guard c.age >= 60, sp >= 20, a.farewell != true else { return NO("Requires age 60, 20 speaking credits and an unused farewell tour.") }
+        let pay = Pr.px(25000+fame*1500)
+        if op == "legacyFarewell" { return ask("Farewell tour","Reflect on your career with fans. This does not retire you.",[("Pay",Fmt.money(pay)),("Standing","+4"),("Mood","+5")],[("Go on tour","legacyFarewellDo"),("Never mind","cancel")],"Legacy",[]) }
+        a.farewell = true; c.money += pay; a.legacyEarnings = (a.legacyEarnings ?? 0)+pay; a.rep = clamp(actRep(a)+4); add("mood",5)
+        return R("Fans celebrated your work. You earned "+Fmt.money(pay)+". Standing +4.",title:"A final curtain call")
+    }
+}

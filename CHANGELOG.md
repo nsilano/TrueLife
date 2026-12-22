@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-22 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- 9. Legacy and original casting catalog (web + Swift source): Legacy lists existing honors, paid yearly masterclasses, one farewell tour, and a career summary on the death screen. Peak fame is tracked going forward. The 318 new casting catalog titles are original; existing saved credits remain intact. Native build pending.
 - 8. Press tours (web + Swift source): Released movies and seasons can trigger a three-question tour; answers adjust the actual credit popularity, fame and standing. Industry news and contracts take priority. Native build pending.
 - 7. Industry relationships (web + Swift source): Director contacts can return when their bond is at least 60. Mentors improve skill annually; rivalries affect standing. Career contacts stay separate from main relationships until bonded. Native build pending.
 - 6. Industry events (web + Swift source): Industry news delays a project or cancels it before release; pay-or-play pays the contracted fee less commission. Release details go to timeline and filmography; contracts and industry news have priority. Native build pending.
@@ -151,6 +152,22 @@ _Last updated: 2026-12-22 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (9. Legacy and original casting catalog) – 2026-12-22, ChatGPT
+**What the owner asked for:** Lifetime achievement, teaching, farewell tour, death career summary and original names.
+
+**What changed for the player:** Legacy lists existing honors, paid yearly masterclasses, one farewell tour, and a career summary on the death screen. Peak fame is tracked going forward. The 318 new casting catalog titles are original; existing saved credits remain intact.
+
+**How it works (code):** Actor legacy actions, career facts, peak fame tracking, and mirrored catalog data.
+
+**Web ↔ Swift parity:** Implemented in both source trees.
+
+**Tests:** Legacy, press tour and actor engine tests pass. Browser test attempted but Chromium executable unavailable. Swift toolchain and browser runtime unavailable; native compilation and mobile layout unverified.
+
+**Files touched:** TrueLife/Core/Acting.swift, TrueLife/Core/ActingDepth.swift, TrueLife/Core/Fame.swift, TrueLife/Core/Grave.swift, TrueLife/Resources/Content/world.json, TrueLife/Views/MainView.swift, TrueLife/Views/WorkScreens.swift, web/dist/index.html, web/src/extras.js, web/src/screens2.js, web/src/ui.js, web/src/work.js, web/test/actor_legacy.js, CHANGELOG.md.
+
+**Not done / follow-ups:** Historical credits retain their saved titles. Swift compilation unavailable.
+
 
 ### Added (8. Press tours) – 2026-12-22, ChatGPT
 **What the owner asked for:** One release interview with three questions or skip.

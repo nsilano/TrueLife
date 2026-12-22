@@ -58,6 +58,8 @@ public struct ActorCareer: Codable, Equatable {
     public struct Endorsement: Codable, Equatable { public var i: Int; public var brand, category: String; public var pay,left: Int }
     public var endorsements: [Endorsement]?
     public var endorsementLast: Int?
+    public var peakFame, legacyEarnings: Int?
+    public var farewell: Bool?
     public var show: Show?
     public var film: Film?
     public var childOffered, childStarted, childActive: Bool?
@@ -442,7 +444,7 @@ extension Game {
             }
             return NO("Your parents manage auditions until adulthood.")
         }
-        guard c.prison == nil, (lesson ? c.age >= 8 : c.age >= 14 && (!c.retired || command.hasPrefix("contact"))) else { return NO("Acting is unavailable right now.") }
+        guard c.prison == nil, (lesson ? c.age >= 8 : c.age >= 14 && (!c.retired || command.hasPrefix("contact") || command.hasPrefix("legacy"))) else { return NO("Acting is unavailable right now.") }
         var a = c.actor ?? ActorCareer()
         defer { c.actor = a }
         let parts = command.components(separatedBy: "|"), op = parts[0], key = parts.count > 1 ? parts[1] : ""
@@ -454,6 +456,7 @@ extension Game {
             info.noClose = buttons.count > 1 && title != "Talent agents"
             return Result(m: "", ok: false, ask: info)
         }
+        if op.hasPrefix("legacy") { return actorLegacyOp(op,&a,ask:ask) }
         if op.hasPrefix("endorse") { return endorsementOp(op,key,&a,ask:ask) }
         if op.hasPrefix("team") { return teamOp(op,key,&a,ask:ask) }
         if op.hasPrefix("universe") { return universeOp(op, &a, agent.isNull ? 0 : agent[2].int, ask: ask) }
