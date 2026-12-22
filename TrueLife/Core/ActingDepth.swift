@@ -572,6 +572,14 @@ extension Game {
     public func giveSpeech(_ g: Int, _ l: Int, _ sm: Int) { if s.pending?.kind == "award" { s.pending?.sl = [g, l, sm]; choose(0) } }
     func resolveActing(_ p: Pending, _ i: Int) {
         switch p.kind {
+        case "tvraise":
+            guard let a = c.actor, let sh = a.show else { return }
+            if i == 2 { c.actor?.show = nil; repAdd(-4); write("You left "+sh.title+" during renewal negotiations. Standing −4.") }
+            else if i == 1 {
+                if ch(Double(actorLeverage(a))/125) { c.actor?.show?.rate = jsRound(Double(sh.rate)*1.2); write("The studio agreed to a 20% raise.") }
+                else if ch(0.15) { c.actor?.show = nil; repAdd(-5); write("The studio recast your role after the holdout. Standing −5.") }
+                else { write("The studio refused your raise; your original deal remains.") }
+            }
         case "universe": resolveUniverse(i)
         case "carpet": resolveCarpet(p, i)
         case "award": resolveAward(p, i)

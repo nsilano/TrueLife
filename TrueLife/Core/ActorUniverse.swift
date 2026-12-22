@@ -5,7 +5,7 @@ extension Game {
         ("The Asterwake Saga","Vesper Quill","Lantern Forge Pictures",["Vesper Quill: First Ember","Asterwake: The Hollow Alliance","Vesper Quill: Folded Sky","Asterwake: Rift of Suns","Vesper Quill: Silent Orbit","Asterwake: Last Meridian"]),
         ("The Lumenward Cycle","Sable Prism","Cinderlight Cinema",["Sable Prism: Glass Horizon","Lumenward: The Beacon Pact","Sable Prism: Night of Mirrors","Lumenward: The Broken Crown","Sable Prism: The Pale Signal","Lumenward: Dawn Unbound"]),
         ("The Tideglass Chronicle","Orin Flux","Gilded Harbor Filmworks",["Orin Flux: Blue Fire","Tideglass: The Current Guard","Orin Flux: Deep Echo","Tideglass: The Sunken Gate","Orin Flux: Storm Atlas","Tideglass: The Final Current"])]
-    func universeBusy(_ a: ActorCareer) -> Bool { a.film != nil || yrCount("screenRole") > 0 }
+    func universeBusy(_ a: ActorCareer) -> Bool { a.film != nil || a.show?.exclusive == true || yrCount("screenRole") > 0 }
     func universeRate(_ u: ActorCareer.Universe) -> Int { jsRound(Double(u.rate) * pow(1.18,Double(u.n))) }
     func universeTitle(_ u: ActorCareer.Universe) -> String { let d = Game.universes[u.i]; return u.n < d.films.count ? d.films[u.n] : d.world + ": Return " + String(u.n - d.films.count + 1) }
     func universeFit(_ a: ActorCareer) -> Int { min(95,jsRound(Double(a.skill + fame + actRep(a))/3)) }

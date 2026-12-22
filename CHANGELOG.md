@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-22 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- 2. Contract terms and renewal holdouts (web + Swift source): Contract Terms opens pay-or-play negotiation and optional exclusivity (+10% fees, blocks simultaneous screen work); box-office negotiation lives here. Renewal prompts from season 3 at fame 40 allow a 20% raise request, stay or leave, with leverage-based odds and 15% conditional recast risk. Pay-or-play settlement will be exercised by mid-shoot cancellations in item 6. Native build pending.
 - 1. Multi-picture superhero franchises (web + Swift source): Three original universes; eligible adults with skill 65, fame 45, four speaking credits and standing 55 receive a 6–25% annual offer when free. Screen tests use average skill, fame and standing capped at 95. 3–6 films, 18% fee increase per film, 1% or 3% share, exclusive film/voice work; solo and team titles. Character popularity and fans build with releases. Holdout requests +25%; failure may recast. Leave costs 12 standing; comeback after eight years at 8% annual chance. Franchise page appears only after offer. Native build pending.
 - Filmography/full-screen menus (web + Swift source): no giant decorative header icons (global web guard; Swift credit detail already has no hero). Web rows no longer shrink to overlap. 1,024 unique casting character names across film, TV and voice, same season/franchise names preserved; old duplicated names repaired on load/undo, oldest role kept. Seven web engine suites pass; browser and Swift execution unavailable.
 - Concurrent acting (web + Swift source): Actor → Auditions remains reachable while booked; one TV role and one movie/voice role per year, independent 3 practices, 1 character development and 1 publicity stunt per production. Cast rehearsals target selected project; an ongoing TV show blocks another series even after the year resets. Film sequel/spinoff offers get one direct prompt when a film slot is free, even with TV active. Claude's prior slow TV reboot and profit-share logic retained.
@@ -144,6 +145,22 @@ _Last updated: 2026-12-22 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (2. Contract terms and renewal holdouts) – 2026-12-22, ChatGPT
+**What the owner asked for:** Pay-or-play, exclusivity and TV raise requests at renewal.
+
+**What changed for the player:** Contract Terms opens pay-or-play negotiation and optional exclusivity (+10% fees, blocks simultaneous screen work); box-office negotiation lives here. Renewal prompts from season 3 at fame 40 allow a 20% raise request, stay or leave, with leverage-based odds and 15% conditional recast risk. Pay-or-play settlement will be exercised by mid-shoot cancellations in item 6.
+
+**How it works (code):** Existing contract offer UI, per-offer yearly flags, optional project fields and renewal event in work.js/Acting.swift/ActingDepth.swift; role boards show exclusive contract.
+
+**Web ↔ Swift parity:** Implemented in both source trees.
+
+**Tests:** actor_terms.js, actor_engine.js, universe.js and tv_renewal.js pass. Swift toolchain and browser runtime unavailable; native compilation and mobile layout unverified.
+
+**Files touched:** TrueLife/Core/Acting.swift, TrueLife/Core/ActingDepth.swift, TrueLife/Core/ActorUniverse.swift, TrueLife/Core/Events.swift, TrueLife/Views/WorkScreens.swift, web/dist/index.html, web/src/engine.js, web/src/screens2.js, web/src/work.js, web/test/actor_engine.js, web/test/actor_terms.js, CHANGELOG.md.
+
+**Not done / follow-ups:** Pay-or-play settlement and career prompt cap in item 6; items 3–9 pending.
+
 
 ### Added (1. Multi-picture superhero franchises) – 2026-12-22, ChatGPT
 **What the owner asked for:** Original superhero universe studio offers, tests, deals, career page, recasting and comeback.

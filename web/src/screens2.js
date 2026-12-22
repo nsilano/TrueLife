@@ -218,7 +218,7 @@ function creditScreen(id){
 function castingScreen(kind){
  const tv=kind==="tv",booked=yrCount(tv?"screenRoleTV":"screenRole")||(tv?C().actor?.show:C().actor?.film);
  return{title:tv?"Television Roles":kind==="voice"?"Voice Roles":"Movie Roles",html:'<div class="casting-list">'+castingBoard(kind).map(r=>{
-  const status=booked?"Booked this year":yrCount("closed"+r.key)?"Closed":(r.fr||yrCount("offer"+r.key))?"Offer":yrCount("reads")>=actorAuditionLimit()?"Limit reached":"";
+  const status=(!tv&&universeExclusive(C().actor)|| (tv?C().actor?.film?.exclusive:C().actor?.show?.exclusive))?"Exclusive contract":booked?"Booked this year":yrCount("closed"+r.key)?"Closed":(r.fr||yrCount("offer"+r.key))?"Offer":yrCount("reads")>=actorAuditionLimit()?"Limit reached":"";
   const color=r.score<15?"#ec5848":r.score<35?"#ff952a":"#35bd6a";
   return `<button class="li" data-a="casting" data-x="view|${r.key}" ${status&&status!=="Offer"?"disabled":""}><span class="genre">${GENRE_ART[r.genre]?artImg(GENRE_ART[r.genre]):r.icon}</span><span class="tx"><b>${esc(r.title)} <span class="t2">${ROLE_ART[r.role]?artImg(ROLE_ART[r.role]).replace("<img","<img class=\"mi\"")+" ":""}(${r.role} Role)</span></b><span class="rating">${status?(STATUS_ART[status]?artImg(STATUS_ART[status]).replace("<img","<img class=\"mi\"")+status:status):(r.score?productionLabel(r)+" · "+(tv?"Popularity":"Script Quality"):"NEW!")}${!status&&r.score?`<span class="mb" aria-label="${r.score}%"><i style="background:${color};width:${r.score}%"></i></span>`:""}</span></span><span class="end dots">•••</span></button>`
  }).join("")+"</div>"}}

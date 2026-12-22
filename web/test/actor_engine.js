@@ -48,7 +48,8 @@ assert.equal(d.actor.show,null);assert.equal(NOTICES.slice(-3).map(n=>n.title).j
 d.yr.uses={};d.actor.skill=80;d.actor.renown=20;d.fameDev=20;
 const novice=castingBoard("film").find(r=>r.tier===1);
 d.yr.uses["offer"+novice.key]=1;d.yr.uses["rate"+novice.key]=novice.rate;
-assert(actorAction("view|"+novice.key).ask.buttons.some(b=>b[1]==="shareMenu|"+novice.key));
+assert(actorAction("view|"+novice.key).ask.buttons.some(b=>b[1]==="terms|"+novice.key));
+assert(actorAction("terms|"+novice.key).ask.buttons.some(b=>b[1]==="shareMenu|"+novice.key));
 assert(actorAction("shareMenu|"+novice.key).ask);
 const starting=d.money;
 assert.equal(actorAction("share1|"+novice.key).title,"Offer withdrawn");

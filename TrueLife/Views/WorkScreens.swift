@@ -460,7 +460,8 @@ struct CastingScreen: View {
     private func roleRow(_ r: CastingCall) -> some View {
         let g = store.game
         let busy = page == "tv" ? store.c.actor?.show != nil : store.c.actor?.film != nil
-        let status = busy || g.yrCount(page == "tv" ? "screenRoleTV" : "screenRole") > 0 ? "Booked this year" : g.yrCount("closed" + r.key) > 0 ? "Closed" : (r.fr != nil || g.yrCount("offer" + r.key) > 0) ? "Offer" : g.yrCount("reads") >= g.actorAuditionLimit ? "Limit reached" : ""
+        let exclusive = page == "tv" ? store.c.actor?.film?.exclusive == true : store.c.actor?.show?.exclusive == true || (store.c.actor?.universe?.stage == "signed" && store.c.actor?.universe?.exclusive == true)
+        let status = exclusive ? "Exclusive contract" : busy || g.yrCount(page == "tv" ? "screenRoleTV" : "screenRole") > 0 ? "Booked this year" : g.yrCount("closed" + r.key) > 0 ? "Closed" : (r.fr != nil || g.yrCount("offer" + r.key) > 0) ? "Offer" : g.yrCount("reads") >= g.actorAuditionLimit ? "Limit reached" : ""
         let label = r.score == 0 ? "NEW!" : g.productionLabel(r) + " · " + (page == "tv" ? "Popularity" : "Script Quality")
         return Row(icon: page == "tv" ? "tv" : "film", art: Game.genreArt[r.genre], title: r.title, title2: "(\(r.role) Role)", sub: status.isEmpty ? label : status, bar: status.isEmpty && r.score > 0 ? r.score : nil, off: !status.isEmpty && status != "Offer") { choose("view|" + r.key) }
     }
