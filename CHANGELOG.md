@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-22 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- 8. Press tours (web + Swift source): Released movies and seasons can trigger a three-question tour; answers adjust the actual credit popularity, fame and standing. Industry news and contracts take priority. Native build pending.
 - 7. Industry relationships (web + Swift source): Director contacts can return when their bond is at least 60. Mentors improve skill annually; rivalries affect standing. Career contacts stay separate from main relationships until bonded. Native build pending.
 - 6. Industry events (web + Swift source): Industry news delays a project or cancels it before release; pay-or-play pays the contracted fee less commission. Release details go to timeline and filmography; contracts and industry news have priority. Native build pending.
 - 5. Endorsement deals (web + Swift source): Business → Endorsements offers six original brands in three categories, fame 30 and standing 50, adulthood. Pay scales quadratically with fame and offer tier; 1–3 years, competing category blocked, annual settlement and expiration. Severe scandal may cancel deals (65%, or 95% for −15 or worse). Active deals can be terminated after review. Native build pending.
@@ -150,6 +151,22 @@ _Last updated: 2026-12-22 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (8. Press tours) – 2026-12-22, ChatGPT
+**What the owner asked for:** One release interview with three questions or skip.
+
+**What changed for the player:** Released movies and seasons can trigger a three-question tour; answers adjust the actual credit popularity, fame and standing. Industry news and contracts take priority.
+
+**How it works (code):** pressTour state carries project title, release age, season and score; uses existing prompt UI and credit data.
+
+**Web ↔ Swift parity:** Implemented in both source trees.
+
+**Tests:** Press tour, industry and actor engine regression pass. Swift toolchain and browser runtime unavailable; native compilation and mobile layout unverified.
+
+**Files touched:** TrueLife/Core/Acting.swift, TrueLife/Core/ActingDepth.swift, TrueLife/Core/Events.swift, web/dist/index.html, web/src/engine.js, web/src/ui.js, web/src/work.js, web/test/actor_press_tour.js, CHANGELOG.md.
+
+**Not done / follow-ups:** Native layout remains unverified.
+
 
 ### Added (7. Industry relationships) – 2026-12-22, ChatGPT
 **What the owner asked for:** Returning directors, mentors, rivals, on-set romance and bonded contacts.

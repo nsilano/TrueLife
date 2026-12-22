@@ -262,7 +262,7 @@ extension Game {
         let audience = (2 * retention + impact + critical) / 4
         return Double(min(95, (2 * impact + 2 * retention + audience) / 5)) / 100 * pow(0.95, Double(max(0, season - 9)))
     }
-    func finishSeries() {
+    func finishSeries(annual: Bool = false) {
         guard var a = c.actor, var show = a.show, show.year < c.age else { return }
         let gross = show.rate * show.episodes, fee = (gross * show.cut + 50) / 100, net = gross - fee
         let bond = actorCastBond(show.cast)
@@ -278,7 +278,7 @@ extension Game {
                                impact: impact, retention: retention, episodes: show.episodes, rate: show.rate, fee: fee, renewed: renewed, critical: critical, genre: show.genre, part: show.part, studio: show.studio, cut: show.cut)
         credit.audience = credit.audienceScore; credit.viewers = credit.averageViewers; credit.lin = show.lin
         a.credits.insert(credit, at: 0)
-        c.actor = a; repAdd(jsRound(Double(show.perf - 50) / 12)); premierePrompt(title: show.title, part: show.part, role: show.role, tv: true, season: show.season, cast: show.cast)
+        c.actor = a; repAdd(jsRound(Double(show.perf - 50) / 12)); if annual { pressTourPrompt(show.title, true, show.season) } else { premierePrompt(title: show.title, part: show.part, role: show.role, tv: true, season: show.season, cast: show.cast) }
         awardCheck(title: show.title, role: show.role, perf: show.perf, cast: show.cast, tv: true, credit: credit, teamRehearsals: show.teamRehearsals ?? 0, awardPrep: show.awardPrep ?? 0)
         franchiseCheck(&credit, title: show.title, role: show.role, part: show.part, genre: show.genre, studio: show.studio, rate: show.rate, budget: 0, cast: show.cast, lin: show.lin, tv: true)
         a = c.actor ?? a; if !a.credits.isEmpty { a.credits[0] = credit }
@@ -308,7 +308,7 @@ extension Game {
         let star = fame >= 80 && a.skill >= 70 && sc >= 8
         return max(0, min(95, jsRound(Double(lev - 50) * 2.4 - Double((pct - 1) * 12) + (r.tier == 3 ? 5 : 0) + (star ? 15 : 0))))
     }
-    func finishFilm() {
+    func finishFilm(annual: Bool = false) {
         guard var a = c.actor, let m = a.film, m.year < c.age else { return }
         let bond = actorCastBond(m.cast ?? [])
         let critical = clamp((m.script * 2 + m.perf) / 3 + (bond - 50)/5 + ri(-15,15))
@@ -322,7 +322,7 @@ extension Game {
         if m.voice == true { credit.voice = true; credit.fmt = m.fmt }
         a.credits.insert(credit,at:0)
         c.actor = a
-        repAdd(jsRound(Double(m.perf - 50) / 12)); if m.voice != true { premierePrompt(title: m.title, part: m.part, role: m.role, tv: false, season: 1, cast: m.cast ?? []) }
+        repAdd(jsRound(Double(m.perf - 50) / 12)); if m.voice != true { if annual { pressTourPrompt(m.title, false, 0) } else { premierePrompt(title: m.title, part: m.part, role: m.role, tv: false, season: 1, cast: m.cast ?? []) } }
         awardCheck(title: m.title, role: m.role, perf: m.perf, cast: m.cast ?? [], tv: false, credit: credit, teamRehearsals: m.teamRehearsals ?? 0, awardPrep: m.awardPrep ?? 0)
         if m.universe == true { universeRelease(m, &credit) } else { franchiseCheck(&credit, title: m.title, role: m.role, part: m.part, genre: m.genre, studio: m.studio, rate: m.rate, budget: m.budget, cast: m.cast ?? [], lin: m.lin, tv: false, voice: m.voice == true, fmt: m.fmt ?? "") }
         if var a2 = c.actor, !a2.credits.isEmpty { a2.credits[0] = credit; c.actor = a2 }

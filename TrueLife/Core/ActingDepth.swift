@@ -576,6 +576,7 @@ extension Game {
     func resolveActing(_ p: Pending, _ i: Int) {
         switch p.kind {
         case "industry": return
+        case "pressTour": resolvePressTour(p,i)
         case "tvraise":
             guard let a = c.actor, let sh = a.show else { return }
             if i == 2 { c.actor?.show = nil; repAdd(-4); write("You left "+sh.title+" during renewal negotiations. Standing −4.") }
@@ -711,7 +712,7 @@ extension Game {
                 }
             }
         }
-        finishFilm(); finishSeries(); actorYear()
+        finishFilm(annual:true); finishSeries(annual:true); actorYear()
         notices.removeSubrange(start..<notices.count)
         let all = [s.pending].compactMap { $0 } + (s.pq ?? [])
         let priority = ["industry","tvraise","universe","reboot","pressTour","scandal","fan"]
@@ -725,7 +726,7 @@ extension Game {
             case "reboot": resolveReboot(p,1)
             case "scandal": resolveScandal(p,0)
             case "fan": resolveFan(p,p.type == "mail" ? 2 : 0)
-            case "carpet": write("You skipped the press event.")
+            case "carpet", "pressTour": write("You skipped the press event.")
             case "tvraise": write("Your renewal continued on the existing terms.")
             default: s.pq?.append(p)
             }
@@ -733,5 +734,44 @@ extension Game {
         verdict = nil; verdictRows = nil; verdictMeters = []; verdictArt = nil; verdictKicker = nil
         if let chosen = chosen { s.pending = all[chosen] }
         else if let p = s.pq?.first { s.pending = p; s.pq?.removeFirst() }
+    }
+}
+
+extension Game {
+    static let pressQuestions = [
+        ["The host asks what drew you to the role.","Praise the script","Talk about your craft","Say it was the money"],
+        ["A reporter asks about your castmates.","Credit the team","Share a funny story","Claim you carried the film"],
+        ["The audience asks why they should watch.","Highlight the story","Make a bold prediction","Take a shot at rival productions"]
+    ]
+    func pressTourPrompt(_ title: String, _ tv: Bool, _ season: Int) {
+        guard c.prison == nil, !c.retired else { return }
+        queueP(pressTourStage(["t":title,"tv":tv ? "1":"0","season":String(season),"age":String(c.age),"score":"0"],0))
+    }
+    func pressTourStage(_ ctx: [String:String], _ step: Int) -> Pending {
+        let q = Game.pressQuestions[step]
+        var p = Pending(kind:"pressTour",title:ctx["t"] ?? "",cat:"Press tour",text:q[0],choices:opts(Array(q.dropFirst())+["Skip tour"]))
+        p.step = step; p.ctx = ctx; p.tone = "yes"; p.rows = [["Interview","Question \(step+1) of 3"]]; return p
+    }
+    func resolvePressTour(_ p: Pending, _ i: Int) {
+        guard var ctx = p.ctx, var a = c.actor, let step = p.step else { return }
+        let t = ctx["t"] ?? ""
+        if i == 3 { write("You skipped the press tour for "+t+"."); return }
+        let score = (Int(ctx["score"] ?? "0") ?? 0) + (i == 0 ? 2 : i == 1 ? (ch(0.7) ? 3 : -1) : -3)
+        ctx["score"] = String(score)
+        if step < 2 { s.pending = pressTourStage(ctx,step+1); return }
+        let tv = ctx["tv"] == "1", age = Int(ctx["age"] ?? "") ?? c.age, season = Int(ctx["season"] ?? "") ?? 0
+        let pop = score < 0 ? -min(9,-score) : min(8,score), rep = actRep(a)
+        var actual = 0
+        if let n = a.credits.firstIndex(where: { $0.title == t && $0.age == age && ($0.season ?? 0) == season }) {
+            var cr = a.credits[n]; let old = (tv ? cr.retention : cr.pop) ?? 0, new = clamp(old+pop); actual = new-old
+            if tv { cr.retention = new; if a.show?.title == t { a.show?.pop = new } } else { cr.pop = new }
+            cr.audience = nil; cr.viewers = nil; cr.audience = cr.audienceScore; if tv { cr.viewers = cr.averageViewers }; a.credits[n] = cr
+        }
+        c.actor = a; let fd = publicFameChange(score < 0 ? -5 : max(1,score)); repAdd(score < 0 ? -4 : 3)
+        func signed(_ n: Int) -> String { (n >= 0 ? "+" : "")+String(n) }
+        let rd = actRep(c.actor ?? a)-rep
+        write("Your press tour for "+t+(score < 0 ? " drew criticism." : " went over well.")+" Popularity "+signed(actual)+", fame "+signed(fd)+", standing "+signed(rd)+".")
+        verdict = (score < 0 ? "Mixed headlines" : "Good publicity", score < 0 ? "no":"yes"); verdictKicker = "Press tour"
+        verdictRows = [["Popularity",signed(actual)],["Fame",signed(fd)],["Standing",signed(rd)]]
     }
 }

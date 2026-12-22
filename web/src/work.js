@@ -934,7 +934,7 @@ function creditViewers(x){
 function seriesRenewalChance(season,impact,retention,critical){
  const audience=creditAudience({season,impact,retention,critical});
  return Math.min(95,Math.floor((2*impact+2*retention+audience)/5))/100*Math.pow(.95,Math.max(0,season-9))}
-function finishSeries(){
+function finishSeries(annual=false){
  const c=C(),a=c.actor,s=a?.show;if(!s||s.year>=c.age)return;
  const gross=s.rate*s.episodes,fee=Math.round(gross*s.cut/100),net=gross-fee;
  const bond=castBond(s),impact=clamp(Math.floor((s.perf*2+s.script+s.pop)/4)+Math.trunc((bond-50)/5)+ri(-12,12));
@@ -945,7 +945,7 @@ function finishSeries(){
  const cancelReason=external?pick(["The network cut its programming budget.","The studio lost its financing.","The distributor pulled out of the next season.","New network leadership dropped the show."]):"";
  c.money+=net;a.skill=clamp(a.skill+4);actorRecognition(a,s.role,impact,net);actorProfessional(a,s.perf,bond);
  const credit={title:s.title,role:s.role,age:c.age,net,perf:s.perf,season:s.season,impact,retention,critical,renewed,episodes:s.episodes,rate:s.rate,fee,genre:s.genre,part:s.part,studio:s.studio,cut:s.cut};
- credit.audience=creditAudience(credit);credit.viewers=creditViewers(credit);credit.lin=s.lin;a.credits.unshift(credit);repAdd(Math.round((s.perf-50)/12));premierePrompt(s,true);awardCheck(s,true,credit);franchiseCheck(credit,s,true);
+ credit.audience=creditAudience(credit);credit.viewers=creditViewers(credit);credit.lin=s.lin;a.credits.unshift(credit);repAdd(Math.round((s.perf-50)/12));(annual?pressTourPrompt(s,true):premierePrompt(s,true));awardCheck(s,true,credit);franchiseCheck(credit,s,true);
  write(s.title+" season "+s.season+" paid you "+money(net)+" after "+money(fee)+" commission for "+s.episodes+" episodes. Audience impact "+impact+"/100, retention "+retention+"%. "+(renewed?"Renewed for season "+(s.season+1)+"!":"The show ended."+(cancelReason?" "+cancelReason:"")));
  const showRows=[["Series",s.title+" · "+s.genre],["Role",s.part+" ("+s.role+")"],["Studio",s.studio]];
  NOTICES.push({kicker:"Television",title:"Season results",tone:"yes",art:"season_finale",icon:"film",body:s.title+" has finished airing.",
@@ -966,7 +966,7 @@ function filmShareOdds(a,r,pct){
  const star=fame()>=80&&a.skill>=70&&sc>=8;
  return Math.max(0,Math.min(95,Math.round((lev-50)*2.4-(pct-1)*12+(r.tier===3?5:0)+(star?15:0))))
 }
-function finishFilm(){
+function finishFilm(annual=false){
  const c=C(),a=c.actor,m=a?.film;if(!m||m.year>=c.age)return;
  const bond=castBond(m),critical=clamp(Math.floor((m.script*2+m.perf)/3)+Math.trunc((bond-50)/5)+ri(-15,15));
  const pop=clamp(Math.floor(((m.pop??m.score)+m.perf+critical+m.fame)/4)+ri(-25,25));
@@ -974,7 +974,7 @@ function finishFilm(){
  const share=Math.round(box*m.share/100),gross=m.rate+share,fee=Math.round(gross*m.cut/100),net=gross-fee;
  a.film=null;c.money+=net;a.skill=clamp(a.skill+4);actorRecognition(a,m.role,pop,net);actorProfessional(a,m.perf,bond);
  const credit={voice:m.voice,fmt:m.fmt,title:m.title,role:m.role,age:c.age,net,perf:m.perf,critical,pop,box,budget:m.budget,genre:m.genre,rate:m.rate,share:m.share,sharePay:share,fee,part:m.part,studio:m.studio,cut:m.cut};
- credit.audience=creditAudience(credit);credit.lin=m.lin;a.credits.unshift(credit);repAdd(Math.round((m.perf-50)/12));if(!m.voice)premierePrompt(m,false);awardCheck(m,false,credit);if(m.universe)universeRelease(a,m,credit);else franchiseCheck(credit,m,false);
+ credit.audience=creditAudience(credit);credit.lin=m.lin;a.credits.unshift(credit);repAdd(Math.round((m.perf-50)/12));if(!m.voice)(annual?pressTourPrompt(m,false):premierePrompt(m,false));awardCheck(m,false,credit);if(m.universe)universeRelease(a,m,credit);else franchiseCheck(credit,m,false);
  write(m.voice?m.title+" ("+m.fmt.toLowerCase()+") was released and earned "+money(box)+". You received "+money(net)+" after commission.":m.title+" opened in cinemas with "+money(box)+" worldwide box office. You received "+money(net)+" after commission.");
  NOTICES.push({kicker:m.voice?"Voice acting":"Cinema",title:m.voice?"Release":"Film release",tone:"yes",art:"film_premiere",icon:"film",body:m.title+(m.voice?" has been released.":" has completed its theatrical run."),
  rows:[[m.voice?m.fmt:"Film",m.title+" · "+m.genre],["Role",m.part+" ("+m.role+")"],["Studio",m.studio],["Production budget",money(m.budget)],[m.voice&&m.fmt!=="Animated feature"?"Lifetime sales":"Worldwide box office",money(box)]],meters:[["Popularity",pop],["Critical reception",critical],["Your performance",m.perf]]},
@@ -1520,7 +1520,7 @@ function resolveLegacy(p,i){
  if(i===0){h.done=true;buzz(p.ctx.b);repAdd(4);add("mood",8);write("You were honored with "+p.ctx.t+". Your family and fans were moved.");S.verdict={kicker:"Legacy",title:p.ctx.t,tone:"yes",art:p.k==="star"?"fame_star":"award_trophy"}}
  else{repAdd(2);add("mood",2);write("You politely declined "+p.ctx.t+". People admired your humility.")}}
 function resolveTVRaise(i){const a=C().actor,s=a?.show;if(!s)return;if(i===2){a.show=null;repAdd(-4);write("You left "+s.title+" during renewal negotiations. Standing −4.");return}if(i===1){if(ch(actorLeverage(a)/125)){s.rate=Math.round(s.rate*1.2);write("The studio agreed to a 20% raise: "+money(s.rate)+" per episode.")}else if(ch(.15)){a.show=null;repAdd(-5);write("The studio recast your role after the holdout. Standing −5.")}else write("The studio refused your raise; your original deal remains.")}}
-function resolveActing(p,i){if(p.kind==="industry")return;if(p.kind==="tvraise")return resolveTVRaise(i);
+function resolveActing(p,i){if(p.kind==="industry")return;if(p.kind==="pressTour")return resolvePressTour(p,i);if(p.kind==="tvraise")return resolveTVRaise(i);
  if(p.kind==="universe")return universeResolve(i);if(p.kind==="carpet")return resolveCarpet(p,i);if(p.kind==="award")return resolveAward(p,i);if(p.kind==="scandal")return resolveScandal(p,i);if(p.kind==="fan")return resolveFan(p,i);if(p.kind==="legacy")return resolveLegacy(p,i);if(p.kind==="reboot")return resolveReboot(p,i)}
 
 // ----- Employees: paid standby staff and delegated yearly work -----
@@ -1647,11 +1647,35 @@ function actorIndustryEvent(kind,tv){
 function actorAnnual(){
  const start=NOTICES.length,a=C().actor;
  if(a&&!C().prison&&!C().retired){const roll=rnd();if(roll<.045){const kind=roll<.015?"strike":roll<.03?"merger":"cancel";const tv=!!a.show&&(!a.film||ch(.5));actorIndustryEvent(kind,tv);if(kind==="strike"&&a.show&&a.film){const p=tv?a.film:a.show;p.year=C().age;yrBump(tv?"screenRole":"screenRoleTV");write("The strike also delayed "+p.title+".")}}}
- finishFilm();finishSeries();actorYear();
+ finishFilm(true);finishSeries(true);actorYear();
  NOTICES.splice(start);
  const all=[S.pending,...(S.pq||[])].filter(Boolean),priority=["industry","tvraise","universe","reboot","pressTour","scandal","fan"];
  let chosen=null;for(const k of priority){chosen=all.find(p=>p.kind===k);if(chosen)break}
  S.pending=null;S.pq=[];
  for(const p of all){if(p===chosen)continue;switch(p.kind){case "award":resolveAward(p,1);break;case "legacy":resolveLegacy(p,0);break;case "universe":universeResolve(0);break;case "reboot":resolveReboot(p,1);break;case "scandal":resolveScandal(p,0);break;case "fan":resolveFan(p,p.type==="mail"?2:0);break;case "carpet":write("You skipped the press event for "+p.ctx.t+".");break;case "tvraise":write("Your renewal continued on the existing terms.");break;case "pressTour":write("You skipped the press tour for "+p.ctx.t+".");break;default:S.pq.push(p)}}
  S.verdict=null;S.pending=chosen||S.pq.shift()||null;
+}
+
+const PRESS_QUESTIONS=[
+ ["The host asks what drew you to the role.","Praise the script","Talk about your craft","Say it was the money"],
+ ["A reporter asks about your castmates.","Credit the team","Share a funny story","Claim you carried the film"],
+ ["The audience asks why they should watch.","Highlight the story","Make a bold prediction","Take a shot at rival productions"]
+];
+function pressTourPrompt(s,tv){
+ if(C().prison||C().retired)return;
+ queueP(pressTourStage({t:s.title,tv,season:s.season||0,age:C().age,score:0},0))
+}
+function pressTourStage(ctx,step){const q=PRESS_QUESTIONS[step];return{kind:"pressTour",step,ctx,cat:"Press tour",title:ctx.t,tone:"yes",text:q[0],rows:[["Interview","Question "+(step+1)+" of 3"]],choices:opts(...q.slice(1),"Skip tour")}}
+function resolvePressTour(p,i){
+ const x=p.ctx,a=C().actor;if(i===3){write("You skipped the press tour for "+x.t+".");return}
+ x.score+=(i===0?2:i===1?(ch(.7)?3:-1):-3);
+ if(p.step<2){S.pending=pressTourStage(x,p.step+1);return}
+ const cr=a.credits.find(c=>c.title===x.t&&c.age===x.age&&(c.season||0)===x.season),rep=actRep(a),oldFame=fame();
+ const score=x.score,pop=score<0?-Math.min(9,-score):Math.min(8,score),r=score<0?-4:3;
+ let actual=0;
+ if(cr){const k=x.tv?"retention":"pop",old=cr[k]||0;cr[k]=clamp(old+pop);actual=cr[k]-old;delete cr.audience;cr.audience=creditAudience(cr);if(x.tv){delete cr.viewers;cr.viewers=creditViewers(cr);if(a.show?.title===x.t)a.show.pop=cr.retention}}
+ const fd=publicFameChange(score<0?-5:Math.max(1,score),oldFame);repAdd(r);
+ const signed=n=>(n>=0?"+":"")+n;
+ write("Your press tour for "+x.t+(score<0?" drew criticism.":" went over well.")+" Popularity "+signed(actual)+", fame "+signed(fd)+", standing "+signed(actRep(a)-rep)+".");
+ S.verdict={kicker:"Press tour",title:score<0?"Mixed headlines":"Good publicity",tone:score<0?"no":"yes",rows:[["Popularity",signed(actual)],["Fame",signed(fd)],["Standing",signed(actRep(a)-rep)]]}
 }
