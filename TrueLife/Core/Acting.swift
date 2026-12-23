@@ -151,9 +151,10 @@ extension Game {
         let wins = (a.awards ?? []).filter { $0.won && $0.mine }.count
         let craft: Double = 0.25 + 0.35 * skill
         let star: Double = 1 + 100 * f * f * (0.4 + 0.6 * xp)
+        let aList: Double = 1 + 1.2 * f * f * f * f * xp
         let past: Double = 1 + (actorPayFactor - 1) * 0.2
         let extra: Double = (a.guild == true ? 1.15 : 1.0) * (1 + min(0.4, Double(wins) * 0.08))
-        return jsRound(100 * craft * star * past * extra)
+        return jsRound(100 * craft * star * aList * past * extra)
     }
     // Big parts go to proven names: fame and speaking credits needed, by production level and role size.
     func roleGate(_ r: CastingCall) -> (fame: Int, credits: Int)? {
@@ -419,7 +420,7 @@ extension Game {
             let key = "\(kind)\(age)-\(i)", base = [0,1200,5000,16000][tier] * (2 + score / 10)
             let locked = yrCount("rate" + key)
             let rate0 = extra ? Int(Double(100 + n * 71 % 151) * (c.actor?.guild == true ? 1.5 : 1.0) + 0.5) : locked > 0 ? locked : (base * actorRatePercent + 50) / 100
-            let rate = locked > 0 || extra ? rate0 : voice ? jsRound(max(Double(tier) * 2000, Double(rate0) * 0.4)) : tv ? jsRound(max(Double(tier) * 800, Double(rate0) * 0.06)) : jsRound(max(Double(tier) * 3000, Double(rate0) * 0.9))
+            let rate = locked > 0 || extra ? rate0 : voice ? jsRound(max(Double(tier) * 2000, Double(rate0) * 0.4)) : tv ? jsRound(max(Double(tier) * 1500, Double(rate0) * 0.06)) : jsRound(max(Double(tier) * 3000, Double(rate0) * 0.9))
             let budget0 = extra ? (4 + n * 13 % 77) * 1000000 : score >= 75 ? (40 + n * 13 % 111) * 1000000 : score >= 45 ? (8 + n * 13 % 23) * 1000000 : (1 + n % 40) * 100000
             let rating = tv ? "TV-14" : (item[1].string == "Horror" ? "R" : (n % 3 != 0 ? "PG-13" : "PG"))
             return CastingCall(key: key, title: item[0].string, genre: item[1].string,

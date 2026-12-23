@@ -160,6 +160,23 @@ _Last updated: 2026-12-23 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 ## [Unreleased]
 
+### Changed (A-list pay matches real-world figures) – 2026-12-23, Claude
+**What the owner asked for:** Research what real A-list actors make and match it, while still letting actors work up to it.
+
+**What changed for the player:**
+- Maxed actor: about $27M a film and $2M a TV episode (before box office share). Star: about $6.7M and $490k. Lower rungs as before; minimum TV episode now $1,500 × role tier.
+- Reference (2026 reports): A-list $20–30M up front per film plus backend; top TV about $2M an episode.
+
+**How it works (code):** `actorRatePercent` also × (1+1.2·fame⁴·min(1,credits/25)). Web `work.js`, Swift `Acting.swift`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `swift test` 111/111; acting web tests pass.
+
+**Files touched:** web/src/work.js, web/dist/index.html, TrueLife/Core/Acting.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Playtest restarted on these numbers.
+
 ### Changed (Acting pay is a career ladder) – 2026-12-23, Claude
 **What the owner asked for:** The last balance pass cut too far. New actors earn little and can't take big jobs; with experience, fame and followers they take bigger jobs and become millionaires.
 
