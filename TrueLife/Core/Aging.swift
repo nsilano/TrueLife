@@ -125,6 +125,8 @@ extension Game {
         if c.st.mood < 30 { d -= 4 }; if c.st.energy < 25 { d -= 4 }; if c.addict.alcohol > 60 { d -= 6 }
         if j.hours == "heavy" { add("stress", 4); d += 2 } else if j.hours == "light" { add("stress", -2) }
         j = c.job!
+        if c.ed.degree != nil || c.ed.grades >= 85 { d += 1 }
+        if let mate = alive.first(where: { $0.rel == "spouse" || $0.rel == "partner" }) { if mate.close >= 70 { d += 2 } else if mate.close < 35 { d -= 3 } }
         j.perf = clamp(j.perf + d)
         // Pay follows performance: strong years earn real raises, average years only keep up with living costs, bad years earn nothing.
         let pr = j.perf >= 80 ? ri(4, 6) : j.perf >= 65 ? 3 : j.perf >= 45 ? 2 : j.perf >= 30 ? ri(0, 1) : 0
@@ -147,7 +149,7 @@ extension Game {
                 endJob(); add("mood", -12); write("You were fired from your job as \(jobTitle(j).lowercased()) for poor performance.", MINUS + "12 Mood"); return
             } else { c.job = j; write("Your boss is watching your performance closely. Your job is on the line.") }
         } else { j.low = 0; c.job = j }
-        if j.perf >= 75 && j.yal >= 2 && canPromote(j) && ch(min(0.9, j.promo * (j.perf >= 90 ? 1.4 : 1))) {
+        if j.perf >= 75 && j.yal >= 2 && canPromote(j) && ch(min(0.9, j.promo * (j.perf >= 90 ? 1.4 : 1) * (c.ed.diploma ? 1 : 0.7) * (c.ed.degree != nil || c.ed.grades >= 85 ? 1.15 : 1))) {
             let ot = jobTitle(j), os = j.salary
             j.level += 1; j.yal = 0; j.salary = Int(Double(j.salary) * j.mult); c.job = j
             notices.append(payModal("promo", j, ot, os))
@@ -185,6 +187,20 @@ extension Game {
         }
         c.people.removeAll { leaving.contains($0.id) }
         add("mood", -hit); notes.forEach { write($0) }
+        yFamily()
+    }
+
+    /// Family and partners carry weight every year: a good home steadies you, a bad one or nobody at all wears you down.
+    func yFamily() {
+        guard c.age >= 18, c.prison == nil, c.alive else { return }
+        let living = alive, mate = living.first { $0.rel == "spouse" || $0.rel == "partner" }, kids = living.filter { $0.rel == "child" }, close = living.filter { $0.close >= 60 }
+        if let m = mate, m.close >= 70 { add("mood", 4); add("stress", -4); add("health", 1); write("Life with \(m.first) kept you steady this year.", "+Mood · less stress") }
+        else if let m = mate, m.close < 35 { add("mood", -5); add("stress", 6); write("Things are tense with \(m.first), and it is following you to work.", "−Mood · more stress") }
+        if kids.contains(where: { $0.close >= 70 }) { add("mood", 2) } else if !kids.isEmpty && kids.allSatisfy({ $0.close < 30 }) { add("mood", -3); write("Your children barely speak to you.", "−3 Mood") }
+        if close.isEmpty { add("mood", -4); add("stress", 3); add("health", -1); write("You felt alone this year. There was nobody you could really lean on.", "−Mood · −Health") }
+        if c.money < Pr.px(500), let h = close.first(where: { $0.close >= 75 && $0.rel != "child" && $0.rel != "pet" }), c.helpAge == nil || c.age - c.helpAge! >= 5 {
+            c.helpAge = c.age; c.money += Pr.px(2000); write("\(h.first) saw you were struggling and helped out with \(Fmt.money(Pr.px(2000))).")
+        }
     }
 
     func inherit(_ p: Person, _ notes: inout [String]) {

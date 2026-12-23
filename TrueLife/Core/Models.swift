@@ -390,6 +390,7 @@ public struct Character: Codable, Equatable {
     public var petBeg: Int? = nil
     public var calm = 0
     public var glow = 0
+    public var helpAge: Int?
     public var habits = Habits()
     public var addict = Addictions()
     public var smokeYears = 0

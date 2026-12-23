@@ -60,6 +60,12 @@ function rejectLine(j,miss,emp){
  else if(j.sector==="medical"&&ch(.7))pool=REJECT.medical;else if(j.sector==="legal"&&ch(.7))pool=REJECT.legal;else if(j.sector==="finance"&&ch(.5))pool=REJECT.finance;
  else pool=REJECT.generic;
  return fill(pick(pool),emp)}
+// What school gives you in the job market: grades, a diploma and a degree move both your odds and your starting pay.
+function schoolEdge(){const c=C(),e=c.ed;let pay=0,odds=0,why=[];
+ if(e.grades>=85){pay+=12;odds+=.12;why.push("honor grades")}else if(e.grades>=70){pay+=5;odds+=.05;why.push("good grades")}else if(e.grades<45){pay-=8;odds-=.08;why.push("poor grades")}
+ if(e.degree||e.degrees?.length){pay+=10;odds+=.06;why.push("your degree")}
+ if(c.age>=18&&!e.diploma){pay-=15;odds-=.12;why.push("no diploma")}
+ return{pay,odds,why}}
 function applyJob(id){const j=JOBS.find(x=>x.id===id);if(!j)return R("Pick a job.",false);const stop=jobStop(j);if(stop)return R(stop,false);
  return act(0,()=>{const c=C();c.yr.applied.push(j.id);
   const emp=pick(EMP[j.emp]||["the company"]),title=j.titles[0],miss=jobReqs(j).filter(r=>r.hard&&!r.ok);
@@ -67,12 +73,12 @@ function applyJob(id){const j=JOBS.find(x=>x.id===id);if(!j)return R("Pick a job
   if(miss.length)return reject(rejectLine(j,miss,emp),miss.map(r=>r.t).join("; "));
   let p=.4+(c.st.smarts-j.minSmarts)/100+(c.st.charm-j.minCharm)/150;
   if(c.st.smarts<j.minSmarts||c.st.charm<j.minCharm)p*=.3;if(c.record>0)p-=.08*Math.min(3,c.record);
-  if(homeInfo().kind==="none")p-=.15;if(c.addict.alcohol>60)p-=.1;if((c.yr.rec||[]).includes(j.id))p+=.2;p+=clubCareerBonus(j)/100;p=Math.min(.95,Math.max(.03,p));
+  if(homeInfo().kind==="none")p-=.15;if(c.addict.alcohol>60)p-=.1;if((c.yr.rec||[]).includes(j.id))p+=.2;p+=clubCareerBonus(j)/100+schoolEdge().odds;p=Math.min(.95,Math.max(.03,p));
   if(!ch(p))return reject(rejectLine(j,null,emp));
-  const old=c.job;recordJob(old);c.job={since:c.age,id:j.id,titles:j.titles,partTime:j.partTime,level:0,salary:tr(j.salary*ri(92,108)/100),perf:55,years:0,yal:0,asked:false,emp,sector:j.sector,grants:j.grants||null,vol:!!j.vol,mult:j.mult||1.3,promo:j.promo??.35};
+  const old=c.job;recordJob(old);c.job={since:c.age,id:j.id,titles:j.titles,partTime:j.partTime,level:0,salary:tr(j.salary*ri(92,108)/100*(100+schoolEdge().pay)/100),perf:55,years:0,yal:0,asked:false,emp,sector:j.sector,grants:j.grants||null,vol:!!j.vol,mult:j.mult||1.3,promo:j.promo??.35};
   c.job.hours="normal";c.job.team=makeTeam(c.job);c.retired=false;S.jobsHeld++;add("mood",6);glow(3);
   const m=(old?`You left your job as ${jobTitle(old).toLowerCase()}. `:"")+`You got hired as ${aOrAn(title)} ${title.toLowerCase()} at ${emp}!`;
-  return R(m,true,{title:"Hired!",tone:"yes",body:`${emp} offered you the position of ${title}.\n\nYour salary will be ${money(c.job.salary)} a year.`})})}
+  return R(m,true,{title:"Hired!",tone:"yes",body:`${emp} offered you the position of ${title}.\n\nYour salary will be ${money(c.job.salary)} a year.`+(schoolEdge().why.length?`\n\nYour schooling changed the offer by ${schoolEdge().pay>=0?"+":""}${schoolEdge().pay}% (${schoolEdge().why.join(", ")}).`:"")})})}
 
 // ----- School programs -----
 function progNeedOK(P){const c=C();const n=P.needs;

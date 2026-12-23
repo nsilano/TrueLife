@@ -381,6 +381,8 @@ function yWork(){const c=C(),j=c.job;if(!j)return;
  if(j.danger&&ch(j.danger*6)){if(ch(.1)){die("injuries sustained in the line of duty");return}add("health",-ri(6,14));add("mood",-6);write(pick(["You were hurt during a training exercise.","A deployment left you with scars you can't see and a few you can.","You took a hard hit on duty and spent weeks recovering."]),"Health down")}
  let d=ri(-8,5)+tr((c.st.smarts-50)/15);if(c.st.mood<30)d-=4;if(c.st.energy<25)d-=4;if(c.addict.alcohol>60)d-=6;
  if(j.hours==="heavy"){add("stress",4);d+=2}else if(j.hours==="light")add("stress",-2);
+ if(c.ed.degree||c.ed.grades>=85)d+=1;
+ const mate=alive().find(p=>p.rel==="spouse"||p.rel==="partner");if(mate){if(mate.close>=70)d+=2;else if(mate.close<35)d-=3}
  j.perf=clamp(j.perf+d);
  // Pay follows performance: strong years earn real raises, average years only keep up with living costs, bad years earn nothing.
  {const pr=j.perf>=80?ri(4,6):j.perf>=65?3:j.perf>=45?2:j.perf>=30?ri(0,1):0;
@@ -397,9 +399,16 @@ function yWork(){const c=C(),j=c.job;if(!j)return;
   else if(ch(Math.min(.85,.12+(35-j.perf)/50+.2*(j.low-1)))){endJob();add("mood",-12);write(`You were fired from your job as ${jobTitle(j).toLowerCase()} for poor performance.`,MINUS+"12 Mood");return}
   else write("Your boss is watching your performance closely. Your job is on the line.")
  }else j.low=0;
- if(j.perf>=75&&j.yal>=2&&canPromote(j)&&ch(Math.min(.9,(j.promo??.35)*(j.perf>=90?1.4:1)))){const ot=jobTitle(j),os=j.salary;j.level++;j.yal=0;j.salary=tr(j.salary*(j.mult||1.3));NOTICES.push(payModal("promo",j,ot,os));add("mood",8);c.glow+=3;write(`You were promoted to ${jobTitle(j)}!`,`Salary ${money(j.salary)} · +8 Mood`)}
+ if(j.perf>=75&&j.yal>=2&&canPromote(j)&&ch(Math.min(.9,(j.promo??.35)*(j.perf>=90?1.4:1)*(c.ed.diploma?1:.7)*(c.ed.degree||c.ed.grades>=85?1.15:1)))){const ot=jobTitle(j),os=j.salary;j.level++;j.yal=0;j.salary=tr(j.salary*(j.mult||1.3));NOTICES.push(payModal("promo",j,ot,os));add("mood",8);c.glow+=3;write(`You were promoted to ${jobTitle(j)}!`,`Salary ${money(j.salary)} · +8 Mood`)}
 }
 
+// Family and partners carry weight every year: a good home steadies you, a bad one or nobody at all wears you down.
+function yFamily(){const c=C();if(c.age<18||c.prison||!c.alive)return;const L=alive(),mate=L.find(p=>p.rel==="spouse"||p.rel==="partner"),kids=L.filter(p=>p.rel==="child"),close=L.filter(p=>p.close>=60);
+ if(mate&&mate.close>=70){add("mood",4);add("stress",-4);add("health",1);write(`Life with ${mate.first} kept you steady this year.`,"+Mood · less stress")}
+ else if(mate&&mate.close<35){add("mood",-5);add("stress",6);write(`Things are tense with ${mate.first}, and it is following you to work.`,"−Mood · more stress")}
+ if(kids.some(k=>k.close>=70))add("mood",2);else if(kids.length&&kids.every(k=>k.close<30)){add("mood",-3);write("Your children barely speak to you.","−3 Mood")}
+ if(!close.length){add("mood",-4);add("stress",3);add("health",-1);write("You felt alone this year. There was nobody you could really lean on.","−Mood · −Health")}
+ if(c.money<px(500)){const h=close.find(p=>p.close>=75&&p.rel!=="child"&&p.rel!=="pet");if(h&&(c.helpAge==null||c.age-c.helpAge>=5)){c.helpAge=c.age;c.money+=px(2000);write(`${h.first} saw you were struggling and helped out with ${money(px(2000))}.`)}}}
 function yPeople(){const c=C(),notes=[];let hit=0;
  for(const p of c.people){if(!p.alive)continue;p.age++;
   const dies=p.rel==="pet"?p.age>=p.life:ch(mortality(p.age));
@@ -414,7 +423,7 @@ function yPeople(){const c=C(),notes=[];let hit=0;
  for(const p of alive()){
   if(p.rel==="friend"&&p.close<=5){leaving.add(p.id);notes.push(`You and ${p.first} drifted apart.`)}
   else if(isRomantic(p.rel)&&(p.close<=12||(c.prison&&ch(.25)))&&ch(.5)){leaving.add(p.id);hit+=10;notes.push(p.rel==="spouse"?`${p.first} filed for divorce.`:`${p.first} broke up with you.`)}}
- c.people=c.people.filter(p=>!leaving.has(p.id));add("mood",-hit);notes.forEach(n=>write(n))}
+ c.people=c.people.filter(p=>!leaving.has(p.id));add("mood",-hit);notes.forEach(n=>write(n));yFamily()}
 
 function inherit(p,notes){const c=C();if(c.wealth==="poor")return;
  if(c.age<18){notes.push(`${p.first}'s estate was left in the care of your family until you grow up.`);return}

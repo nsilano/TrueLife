@@ -153,6 +153,29 @@ _Last updated: 2026-12-22 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 ## [Unreleased]
 
+### Changed (school and family now affect the rest of life) – 2026-12-23, Claude
+**What the owner asked for:** Fix the playtest findings that studying barely matters and partners/family change almost nothing.
+
+**What changed for the player:**
+- Job applications: grades 85+ → +12% starting pay and +12 points hire chance; 70+ → +5%/+5; under 45 → −8%/−8; a degree +10%/+6; no diploma at 18+ → −15%/−12. The "Hired!" card says how schooling changed the offer.
+- At work: a degree or 85+ grades +1 performance a year and ×1.15 promotion chance; no diploma ×0.7 promotion chance.
+- Partner 70+ closeness: +2 work performance, +4 mood, −4 stress, +1 health a year. Under 35: −3 performance, −5 mood, +6 stress.
+- Children: one close child +2 mood; all under 30 closeness −3 mood.
+- Nobody at 60+ closeness (adults): −4 mood, +3 stress, −1 health.
+- Under $500 with someone 75+ close: they give $2,000, at most once per 5 years.
+
+**How it works (code):**
+- Web: `activities.js` `schoolEdge`, `applyJob`; `engine.js` `yWork`, new `yFamily` called from `yPeople`.
+- Swift: `Careers.swift`, `Aging.swift` same names; optional save field `helpAge` in `Models.swift`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `crime_hits_acting`, `school_life`, `actor_engine`, `reboot_and_parallel`, `franchise_credit` pass; 60-life playtest found no errors. Swift suite: only the failures listed in the previous entry.
+
+**Files touched:** web/src/activities.js, engine.js, web/dist/index.html, TrueLife/Core/Careers.swift, Aging.swift, Models.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Story chains, real names in events, childhood actions, grudges, job arcs, crime heat.
+
 ### Changed (crime hits the acting career; acting pays and fames far less) – 2026-12-23, Claude
 **What the owner asked for:** Fix the big playtest findings (acting far too strong) and add arrest fallout.
 

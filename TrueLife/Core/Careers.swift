@@ -111,6 +111,14 @@ extension Game {
         return fill(pickS(pool), emp)
     }
 
+    /// What school gives you in the job market: grades, a diploma and a degree move both your odds and your starting pay.
+    var schoolEdge: (pay: Int, odds: Double, why: [String]) {
+        let e = c.ed; var pay = 0, odds = 0.0, why: [String] = []
+        if e.grades >= 85 { pay += 12; odds += 0.12; why.append("honor grades") } else if e.grades >= 70 { pay += 5; odds += 0.05; why.append("good grades") } else if e.grades < 45 { pay -= 8; odds -= 0.08; why.append("poor grades") }
+        if e.degree != nil || !e.degrees.isEmpty { pay += 10; odds += 0.06; why.append("your degree") }
+        if c.age >= 18 && !e.diploma { pay -= 15; odds -= 0.12; why.append("no diploma") }
+        return (pay, odds, why)
+    }
     public func applyJob(_ id: String) -> Result {
         guard let j = jobs.first(where: { $0.id == id }) else { return NO("Pick a job.") }
         if let stop = jobStop(j) { return NO(stop) }
@@ -128,15 +136,15 @@ extension Game {
             if c.st.smarts < j.minSmarts || c.st.charm < j.minCharm { p *= 0.3 }
             if c.record > 0 { p -= 0.08 * Double(min(3, c.record)) }
             if homeKind == "none" { p -= 0.15 }; if c.addict.alcohol > 60 { p -= 0.1 }; if (c.yr.rec ?? []).contains(j.id) { p += 0.2 }
-            p += Double(clubCareerBonus(j)) / 100
+            p += Double(clubCareerBonus(j)) / 100 + schoolEdge.odds
             p = min(0.95, max(0.03, p))
             if !ch(p) { return reject(rejectLine(j, nil, emp), nil) }
             let old = c.job; if let o = old { recordJob(o) }
-            c.job = Job(id: j.id, titles: j.titles, partTime: j.partTime, salary: j.salary * ri(92, 108) / 100, emp: emp, sector: j.sector, grants: j.grants, vol: j.vol ?? false, mult: j.mult ?? 1.3, promo: j.promo ?? 0.35, danger: j.danger)
+            c.job = Job(id: j.id, titles: j.titles, partTime: j.partTime, salary: j.salary * ri(92, 108) / 100 * (100 + schoolEdge.pay) / 100, emp: emp, sector: j.sector, grants: j.grants, vol: j.vol ?? false, mult: j.mult ?? 1.3, promo: j.promo ?? 0.35, danger: j.danger)
             c.job!.hours = "normal"; c.job!.since = c.age; c.job!.team = makeTeam(c.job!)
             c.retired = false; s.jobsHeld += 1; add("mood", 6); glow(3)
             let m = (old != nil ? "You left your job as \(jobTitle(old!).lowercased()). " : "") + "You got hired as \(Fmt.aOrAn(title)) \(title.lowercased()) at \(emp)!"
-            return R(m, modal: Modal(kicker: nil, title: "Hired!", body: "\(emp) offered you the position of \(title).\n\nYour salary will be \(Fmt.money(c.job!.salary)) a year.", tone: "yes"))
+            return R(m, modal: Modal(kicker: nil, title: "Hired!", body: "\(emp) offered you the position of \(title).\n\nYour salary will be \(Fmt.money(c.job!.salary)) a year." + (schoolEdge.why.isEmpty ? "" : "\n\nYour schooling changed the offer by \(schoolEdge.pay >= 0 ? "+" : "")\(schoolEdge.pay)% (\(schoolEdge.why.joined(separator: ", ")))."), tone: "yes"))
         }
     }
 
