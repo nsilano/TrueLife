@@ -272,9 +272,9 @@ function workScreen(){const c=C();let h="";
  if(c.prison){const p=c.prison;return{title:"Prison",html:card("Prison",`<div class="big">Inmate</div>`+il("Crime",p.crime)+il("Sentence",`${p.total} years`)+il("Served",`${p.served} years`)+il("Left",`${p.left} years`)+statRow("Behavior",p.behave)+`<div class="muted">Prison activities are in the Activities tab.</div>`)}}
  if(c.age<5)h+=card(null,`<div class="muted">You're too young for school or work. Enjoy naptime.</div>`);
  if(childActorActive())h+=li({a:"go",x:"actor",nav:true,icon:"film",art:"actor_career",title:"Child Actor",sub:"Parent-managed career · Acting skill",bar:c.actor.skill});
- if(activeProduction()){const s=activeProduction();h+=li({a:"go",x:"actor",nav:true,icon:"film",title:s.title,sub:s.part+" · Performance",bar:s.perf})}
+ if(activeProduction()){const s=activeProduction();h+=li({a:"go",x:"actor",nav:true,icon:"film",art:s===c.actor.show?"tv_season":"film_reel",title:s.title,sub:s.part+" · Performance",bar:s.perf})}
  if(c.job){const j=c.job;teamOf();
-  h+=li({a:"go",x:"job",nav:true,icon:"briefcase",title:jobTitle(j),sub:`${j.emp||"Your job"} · ${money(j.salary)}/yr`,bar:j.perf})}
+  h+=li({a:"go",x:"job",nav:true,icon:"briefcase",art:JOB_ART[j.id],title:jobTitle(j),sub:`${j.emp||"Your job"} · ${money(j.salary)}/yr`,bar:j.perf})}
  else if(c.retired)h+=card("Retired",`<div>${c.pension?`Your pension pays ${money(c.pension)} a year.`:"You're enjoying retirement."}</div>`);
  if(c.age>=55&&!c.retired&&!c.job)h+=li({a:"retire",icon:"sun",title:"Retire",sub:c.job?"Pension: 40% of your salary":"Stop looking for work"});
  h+=workMenu();
@@ -445,7 +445,7 @@ function groupScreen(id){const c=C(),G=GRPS[id];if(!G)return{title:"Activities",
     if(A.bets&&GAMES[k]&&GAMES[k].table){h+=li({a:"casino",x:k,art:ROW_ART["gamble|"+k],icon:A.icon,title:t,sub:"Take a seat at the table",tag:energyTag(A.e),nav:true});continue}
     if(A.bets){h+=li({a:"menu",x:k,art:ROW_ART["gamble|"+k],icon:A.icon,title:t,sub:s,tag:energyTag(A.e)});if(ui.menu===k)h+=card(null,chips([["100","$100"],["1000","$1,000"],["10000","$10,000"],["all","Everything"]].map(([v,l])=>[`${A.id}|${k}|${v}`,l]),"bet")+ghost("cancel",null,"Cancel"));continue}
     const bar=id==="hobbies"?c.skills[k]:null;
-    const ra=ROW_ART[A.id+"|"+k];h+=li({a:"do",x:`${A.id}|${k}`,art:ra,noart:ra?0:1,icon:A.icon,title:t,sub:bar!=null?"Tap to practice":s,bar,tag:energyTag(A.e),off:c.age<A.min})}}
+    const ra=ROW_ART[A.id+"|"+k]||menuArt({title:t});h+=li({a:"do",x:`${A.id}|${k}`,art:ra,noart:ra?0:1,icon:A.icon,title:t,sub:bar!=null?"Tap to practice":s,bar,tag:energyTag(A.e),off:c.age<A.min})}}
   else h+=li({a:"do",x:A.id,key:"a:"+A.id,icon:A.icon,title:A.t(c.age),sub:c.age<A.min?`Age ${A.min}+`:A.s(c.age),tag:energyTag(A.e),off:c.age<A.min})}
  return{title:G.t,html:h}}
 function lifestyleScreen(){const c=C(),h=c.habits;

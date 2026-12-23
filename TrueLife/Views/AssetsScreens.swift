@@ -120,7 +120,7 @@ extension PropertiesScreen {
         let tot = L.reduce(0) { $0 + ($1.element.tn?.rent ?? 0) }
         let avg = L.isEmpty ? 0 : L.reduce(0) { $0 + (rented ? ($1.element.tn?.sat ?? 0) : ($1.element.cond ?? 60)) } / L.count
         NavigationLink(value: Route.propList(kind)) {
-            Row(icon: "home", art: "house_garage", title: rented ? "Rented Properties" : "Owned Properties", title2: "(\(L.count))", sub: rented ? "\(Fmt.money(tot))/mo total rent · average satisfaction" : "Average condition", bar: avg, nav: true)
+            Row(icon: "home", art: rented ? "real_estate_portfolio" : "house_garage", title: rented ? "Rented Properties" : "Owned Properties", title2: "(\(L.count))", sub: rented ? "\(Fmt.money(tot))/mo total rent · average satisfaction" : "Average condition", bar: avg, nav: true)
         }.buttonStyle(.plain)
     }
 }

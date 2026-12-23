@@ -1,5 +1,5 @@
 # TrueLife — remaining icon generation checklist
-Audit: 2026-12-20. **Update:** Sections A–D (125 icons) have been generated. See [ICON_GENERATION_PROGRESS.md](ICON_GENERATION_PROGRESS.md) for the 67 mapped icons and 58 reserve assets. Do not regenerate these. This is the **new-art-only list**, not a replacement for the existing icon inventory.
+Audit: 2026-12-20. **2026-12-23 update:** owner approved and integrated 180 more designs, tracked in `web/test/approved_icon_keys.json`. Both web and native now contain 850 identical PNGs (716 web-embedded). The checklist below is historical; check the actual files before generating anything. **Update:** Sections A–D (125 icons) have been generated. See [ICON_GENERATION_PROGRESS.md](ICON_GENERATION_PROGRESS.md) for the 67 mapped icons and 58 reserve assets. Do not regenerate these. This is the **new-art-only list**, not a replacement for the existing icon inventory.
 
 ## Generation specification
 - 512×512 PNG per icon, transparent background; centered subject with generous padding.
@@ -9,7 +9,7 @@ Audit: 2026-12-20. **Update:** Sections A–D (125 icons) have been generated. S
 - Same action or same subject keeps its existing icon across screens; distinct options on a single menu need distinct art.
 
 ## Already available — DO NOT REDRAW
-The web inventory contains 545 PNGs, all unique by file hash. The native inventory has 442 of those same filenames; 103 are web-only and can be copied if needed, not regenerated. In particular: `prison_cell`, `role_extra`, `acting_mask`, `microphone`, `clapperboard`, `tv_season`, `award_trophy`, all 44 delivered actor icons, `public_defender`, `family_tree`, `inheritance`, `estate_tax`, `candle`, all existing pet faces, and all current social app tiles are already drawn. See [web/assets/icons](web/assets/icons/) for the actual inventory. [ICONS_NEEDED.md](ICONS_NEEDED.md) contains historical lists, some of which are stale.
+The web and native inventories now match (850 PNGs each); the prior 103 web-only files were mirrored on 2026-12-23. In particular: `prison_cell`, `role_extra`, `acting_mask`, `microphone`, `clapperboard`, `tv_season`, `award_trophy`, all 44 delivered actor icons, `public_defender`, `family_tree`, `inheritance`, `estate_tax`, `candle`, all existing pet faces, and all current social app tiles are already drawn. See [web/assets/icons](web/assets/icons/) for the actual inventory. [ICONS_NEEDED.md](ICONS_NEEDED.md) contains historical lists, some of which are stale.
 
 Audition assignment: Movie Roles = clapperboard; Voice Roles = microphone; Television Roles = tv_season; Other Acting Work = acting_mask; Extra = role_extra. No new images required.
 

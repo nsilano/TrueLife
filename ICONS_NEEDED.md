@@ -1,5 +1,7 @@
 # Icons still needed
 
+**2026-12-23 update:** The approved audit added 180 original designs and mirrored 103 existing files to Swift. The two inventories now match at 850 PNGs. Use `web/test/approved_icon_keys.json` and the actual asset files to avoid redrawing any delivered icon; older entries below are historical.
+
 **Current deduplicated generation checklist: [ICON_GENERATION_PLAN.md](ICON_GENERATION_PLAN.md).** This file is historical. The prison cell already exists in web assets; do not redraw it.
 
 All 99 icons from the first list and all 79 from the pet/extras list have been delivered, added to `web/assets/icons` and `TrueLife/Resources/Icons`, and placed (`ROW_ART`, `PET_FACES`/`petArt`, `MENU_ART` on web; `Art.swift` on Swift).
