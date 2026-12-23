@@ -16,8 +16,8 @@ c=mk("United Kingdom");ok("UK healthcare ~free",hx(300)<us.doc/5,hx(300));ok("UK
 c=mk("Germany");ok("Germany drinking 16",CI().drink===16);
 c=mk("United States");ok("US casino 21",!!gambleStop()&&c.age>=21&&gambleStop()===null?false:true);c.age=19;ok("US 19 can't gamble",!!gambleStop());c.age=30;
 // sentences
-S.pending=null;startTrial("test",[10,10],"x");const usYears=S.pending.years[1];
-c=mk("Norway");S.pending=null;startTrial("test",[10,10],"x");const noYears=S.pending.years[1];ok("Norway sentences shorter than US",noYears<usYears,[noYears,usYears]);
+S.pending=null;startTrial("test",[10,10],"x");const usYears=S.case.years[1];S.case=null;
+c=mk("Norway");S.pending=null;startTrial("test",[10,10],"x");const noYears=S.case.years[1];S.case=null;ok("Norway sentences shorter than US",noYears<usYears,[noYears,usYears]);
 // yearly money with country
 c=mk("Sweden");c.job={id:"x",titles:["Clerk"],level:0,salary:40000,emp:"A",sector:"office",years:0,perf:60,mult:1.3,promo:.3};c.money=0;yMoney();const y=c.finance;const names=y.exp.map(e=>e[0]);
 ok("Sweden pays social contributions",names.includes("Social contributions"),names.join());

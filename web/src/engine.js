@@ -385,9 +385,10 @@ function yWork(){const c=C(),j=c.job;if(!j)return;
  const mate=alive().find(p=>p.rel==="spouse"||p.rel==="partner");if(mate){if(mate.close>=70)d+=2;else if(mate.close<35)d-=3}
  j.perf=clamp(j.perf+d);
  // Pay follows performance: strong years earn real raises, average years only keep up with living costs, bad years earn nothing.
- {const pr=j.perf>=80?ri(4,6):j.perf>=65?3:j.perf>=45?2:j.perf>=30?ri(0,1):0;
+ {const base=JOBS.find(x=>x.id===j.id),capped=base&&j.salary>=base.salary*Math.pow(j.mult||1.3,j.level)*1.4;
+  const pr=capped?0:j.perf>=80?ri(2,3):j.perf>=65?ri(1,2):j.perf>=45?1:0;
   if(pr>0){j.salary=tr(j.salary*(100+pr)/100);if(pr>=3)write(j.perf>=80?`Your boss was thrilled with your work. You got a ${pr}% raise and now earn ${money(j.salary)} a year.`:`Solid reviews earned you a ${pr}% raise. You now earn ${money(j.salary)} a year.`)}
-  else if(j.perf<30)write("Your pay didn't change this year. Your reviews were poor.")}
+  else if(j.perf<30&&!capped)write("Your pay didn't change this year. Your reviews were poor.")}
  // Poor performance has consequences: a warning first, then discipline (military, because you're under contract) or the sack (civilian jobs).
  if(j.perf<35){j.low=(j.low||0)+1;const mil=j.sector==="military";
   if(mil){

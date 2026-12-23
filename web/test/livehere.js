@@ -11,7 +11,7 @@ c.home=mk("1 Old Rd");c.home.type=Object.keys(HOMES).find(k=>HOMES[k].kind==="ow
 const castle=mk("2 Castle Ct");castle.type=c.home.type;castle.tn=null;c.props=[castle];
 delete castle.rented;ensureTenant(castle);
 ok("castle has a tenant",!!castle.tn);
-const q=propAsk("live","0");ok("asks first",q.ask&&q.ask.buttons[0][1]==="live|0",q.m);
+ok("tenant blocks moving in",propAsk("live","0").ok===false);delete castle.tn;castle.rented=false;const q=propAsk("live","0");ok("asks first",q.ask&&q.ask.buttons[0][1]==="live|0",q.m);
 ok("can't move into your own home",propAsk("live","home").ok===false);
 const r=propAct("live|0");ok("moved",r.ok&&c.home.addr==="2 Castle Ct"&&c.props.length===1&&c.props[0].addr==="1 Old Rd",r.m);
 ok("old home is a property, not auto-rented",c.props[0].rented===false&&!c.props[0].tn);

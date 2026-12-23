@@ -19,5 +19,5 @@ const r=await pg.evaluate(()=>{const T=window.__T,c=T.C();c.age=30;c.alive=true;
 console.log(JSON.stringify(r));
 const ok=(n,x)=>console.log((x?"PASS ":"FAIL ")+n);
 ok("no fame, no trickle",r.t0===0);ok("star fame trickles",r.t80>.7);ok("acting fame grows followers in a year",r.acting_year_gain>150);
-ok("social followers raise casting fit",r.fit_social>r.fit_nosocial);ok("first big credit gets a crossover bump",r.renown_after>10);
+ok("social followers raise casting fit",r.fit_social>r.fit_nosocial);ok("first big credit gets a crossover bump",r.renown_after>3);
 console.log("errors",errs);await b.close()})();

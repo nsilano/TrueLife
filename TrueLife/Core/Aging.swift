@@ -129,11 +129,13 @@ extension Game {
         if let mate = alive.first(where: { $0.rel == "spouse" || $0.rel == "partner" }) { if mate.close >= 70 { d += 2 } else if mate.close < 35 { d -= 3 } }
         j.perf = clamp(j.perf + d)
         // Pay follows performance: strong years earn real raises, average years only keep up with living costs, bad years earn nothing.
-        let pr = j.perf >= 80 ? ri(4, 6) : j.perf >= 65 ? 3 : j.perf >= 45 ? 2 : j.perf >= 30 ? ri(0, 1) : 0
+        let base = jobs.first { $0.id == j.id }
+        let capped = base.map { Double(j.salary) >= Double($0.salary) * pow(j.mult, Double(j.level)) * 1.4 } ?? false
+        let pr = capped ? 0 : j.perf >= 80 ? ri(2, 3) : j.perf >= 65 ? ri(1, 2) : j.perf >= 45 ? 1 : 0
         if pr > 0 {
             j.salary = j.salary * (100 + pr) / 100; c.job = j
             if pr >= 3 { write(j.perf >= 80 ? "Your boss was thrilled with your work. You got a \(pr)% raise and now earn \(Fmt.money(j.salary)) a year." : "Solid reviews earned you a \(pr)% raise. You now earn \(Fmt.money(j.salary)) a year.") }
-        } else if j.perf < 30 { c.job = j; write("Your pay didn't change this year. Your reviews were poor.") }
+        } else if j.perf < 30 && !capped { c.job = j; write("Your pay didn't change this year. Your reviews were poor.") }
         c.job = j
         // Poor performance has consequences: a warning first, then discipline (military, because you're under contract) or the sack.
         if j.perf < 35 {

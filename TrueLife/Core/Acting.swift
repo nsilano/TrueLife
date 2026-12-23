@@ -149,7 +149,7 @@ extension Game {
         let base = 45 + skill * 9 / 10 + fame * 16 / 10 + min(12, speakingCredits(c.actor)) * 4
         let wins: Int = (c.actor?.awards ?? []).filter { $0.won && $0.mine }.count
         let scaled: Double = Double(base) * (1 + (actorPayFactor - 1) * 0.45) * (c.actor?.guild == true ? 1.2 : 1.0)
-        return min(600, jsRound(scaled + Double(min(80, wins * 20))))
+        return min(300, jsRound(scaled + Double(min(80, wins * 20))))
     }
     public var actorAuditionLimit: Int {
         5 + fame / 20 + min(3, speakingCredits(c.actor) / 2) + (c.actor?.agent != nil ? 2 : 0) + (c.actor?.guild == true ? 1 : 0)
@@ -185,7 +185,7 @@ extension Game {
         let book = reason.isEmpty ? min(85, max(2, fit + f / 10 - r.score / 5 - 16)) : 0
         return (fit, reason, callback, book)
     }
-    func renownScale(_ r: Int) -> Double { r >= 90 ? 0.6 : r >= 60 ? 0.2 : r >= 30 ? 0.3 : 0.5 }
+    func renownScale(_ r: Int) -> Double { r >= 90 ? 0.25 : r >= 60 ? 0.07 : r >= 30 ? 0.12 : 0.22 }
     func renownGain(_ a: ActorCareer, _ g: Int) -> Int {
         if g <= 0 { return 0 }
         let k = Double(g) * renownScale(a.renown), w = Int(k.rounded(.down))
@@ -406,7 +406,7 @@ extension Game {
             let key = "\(kind)\(age)-\(i)", base = [0,1200,5000,16000][tier] * (2 + score / 10)
             let locked = yrCount("rate" + key)
             let rate0 = extra ? Int(Double(100 + n * 71 % 151) * (c.actor?.guild == true ? 1.5 : 1.0) + 0.5) : locked > 0 ? locked : yrCount("offer" + key) > 0 ? Int(Double(base) * actorPayFactor) : (base * actorRatePercent + 50) / 100
-            let rate = locked > 0 || extra ? rate0 : voice ? jsRound(Double(rate0) * 0.5) : tv ? jsRound(Double(rate0) * 0.6) : rate0
+            let rate = locked > 0 || extra ? rate0 : voice ? jsRound(Double(rate0) * 0.5) : tv ? jsRound(Double(rate0) * 0.12) : jsRound(Double(rate0) * 0.6)
             let budget0 = extra ? (4 + n * 13 % 77) * 1000000 : score >= 75 ? (40 + n * 13 % 111) * 1000000 : score >= 45 ? (8 + n * 13 % 23) * 1000000 : (1 + n % 40) * 100000
             let rating = tv ? "TV-14" : (item[1].string == "Horror" ? "R" : (n % 3 != 0 ? "PG-13" : "PG"))
             return CastingCall(key: key, title: item[0].string, genre: item[1].string,

@@ -16,7 +16,7 @@ extension Game {
             u.stage = "offered"; u.total = u.n + 3; u.last = c.age; u.rate = max(u.rate,Pr.px(800000)); u.comeback = true; a.universe = u
         } else {
             guard ch(min(0.25,0.06 + Double(fame-45)*0.003)) else { return }
-            a.universe = .init(i:ri(0,2),stage:"offered",n:0,total:ri(3,6),rate:Pr.px(250000+fame*10000+speakingCredits(a)*12000),share:fame >= 80 ? 3 : 1,exclusive:true,pop:50,fans:0,last:c.age,history:[])
+            a.universe = .init(i:ri(0,2),stage:"offered",n:0,total:ri(3,6),rate:Pr.px(120000+fame*5000+speakingCredits(a)*6000),share:fame >= 80 ? 2 : 1,exclusive:true,pop:50,fans:0,last:c.age,history:[])
         }
         c.actor = a
         guard let u = a.universe else { return }

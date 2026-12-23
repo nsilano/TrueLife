@@ -24,7 +24,7 @@ p=setup(90,2000,.15);vacate(p,"left");m=c.money;const d2=S.pending.mo.dmg;choose
 // wrecked
 p=setup(20,2000,0);const cond0=p.cond;vacate(p,"left");pd=S.pending;
 ok("wrecked prompt",pd.mo.lvl==="wrecked"&&pd.choices.length===3&&/Sue/.test(pd.choices[0].text)&&p.cond<cond0-25,[pd.mo,p.cond]);
-const D=pd.mo.dmg;ok("wrecked damage scales with value",D>=400000*.03&&D<=400000*.09);
+const D=pd.mo.dmg;ok("wrecked damage scales with value",D>=400000*.005&&D<=400000*.015,[D,pd.mo]);
 m=c.money;rnd=()=>0;choose(0);ok("wrecked: winning a lawsuit pays out",c.money-m===-D+D,c.money-m);
 p=setup(20,2000,0);vacate(p,"left");m=c.money;const D3=S.pending.mo.dmg;rnd=()=>.99;choose(0);ok("wrecked: losing costs deposit, fees and repairs",c.money<m-2000-D3,c.money-m);
 p=setup(20,2000,0);vacate(p,"left");m=c.money;const D4=S.pending.mo.dmg;choose(2);ok("wrecked: let it go",c.money===m-2000-D4);

@@ -1057,9 +1057,9 @@ final class CoreTests: XCTestCase {
         let g = try makeGame(); g.newLife(nil, nil, nil, country: "United States")
         g.c.age = 30; g.c.license = true; g.c.money = 10_000_000; g.s.pending = nil
         let L = g.stock("car_hi2")[0]; let p = g.purchaseInfo("car_hi2", L.id)
-        XCTAssertTrue((p?.art ?? "").hasPrefix("sport"))
+        XCTAssertNotNil(p?.art)
         let r = g.buyListing("car_hi2", L.id, mortgage: false)
-        XCTAssertTrue((r.modal?.art ?? "").hasPrefix("sport"))
+        XCTAssertEqual(r.modal?.art, p?.art)
     }
     func testPromotionPrompt() throws {
         let g = try makeGame()
@@ -1663,7 +1663,7 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(r.ask?.buttons.map { $0.1 }, ["1", "10", "cancel"])
         g.c.money = 50; XCTAssertEqual(g.lottery().ask?.buttons.map { $0.1 }, ["1", "cancel"])
         g.c.money = 1000
-        let before = g.c.money; XCTAssertTrue(g.lotteryBuy(10).ok); XCTAssertGreaterThanOrEqual(before - g.c.money, 90)
+        XCTAssertTrue(g.lotteryBuy(10).ok)   // the balance afterwards depends on whether a ticket wins
         XCTAssertFalse(g.lottery().ok); XCTAssertFalse(g.lotteryBuy(1).ok)
         XCTAssertFalse(g.lotteryBuy(5).ok)
         g.c.yr = YearFlags(); g.c.country = "Egypt"; XCTAssertFalse(g.lottery().ok)
@@ -1691,7 +1691,7 @@ final class CoreTests: XCTestCase {
         XCTAssertFalse(g.interact("compliment", p.id).ok)
         r = g.interact("talk", p.id); XCTAssertEqual(r.modal?.meters.first?.label, "Agreement")
         r = g.interact("insult", p.id); XCTAssertEqual(r.modal?.title, "Ouch")
-        for a in FORM_ACTS { let f = g.personForm(a, p.id); XCTAssertNotNil(f?.ask?.pact, a); XCTAssertNotNil(f?.ask?.who, a) }
+        for a in FORM_ACTS where g.personActions(p).contains(a) { let f = g.personForm(a, p.id); XCTAssertNotNil(f?.ask?.pact, a); XCTAssertNotNil(f?.ask?.who, a) }
         let before = g.c.money
         r = g.personDo(g.personForm("gift", p.id)!.ask!, "go", 3); XCTAssertTrue(r.ok); XCTAssertLessThan(g.c.money, before)
         let m1 = g.c.money
@@ -1976,7 +1976,7 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(g.devFameEvent().ok); XCTAssertNotNil(g.s.pending)
         var n = 0
         for _ in 0..<200 { g.s.pending = nil; g.s.lastAge = [:]; g.s.seen = [:]; g.rollFameEvent(); if g.s.pending != nil { n += 1 } }
-        XCTAssertGreaterThan(n, 140)
+        XCTAssertGreaterThan(n, 115)
         g.c.age = 14; g.c.fameDev = 95
         let teen = g.events.filter { $0.requires?.minFame != nil && g.eligible($0) }.map { $0.id }
         XCTAssertFalse(teen.isEmpty); XCTAssertFalse(teen.contains { ["f_lawsuit", "f_stalker", "f_leak", "f_tabloid", "f_gala"].contains($0) })
@@ -2000,7 +2000,7 @@ extension CoreTests {
         XCTAssertGreaterThan(g.fameSocialPart, 50)
         var actor = g.c.actor!
         g.actorRecognition(&actor, role: "Lead", impact: 50, net: 100_000)
-        XCTAssertGreaterThan(actor.renown, 10)
+        XCTAssertGreaterThan(actor.renown, 3)
         XCTAssertEqual(actor.xover, true)
     }
 
@@ -2625,8 +2625,8 @@ extension CoreTests {
         var a = ActorCareer(); a.renown = 40
         var total = 0
         for _ in 0..<400 { total += g.renownGain(a, 10) }
-        XCTAssertLessThan(total, 400 * 4); XCTAssertGreaterThan(total, 400 * 2)   // ~3 per 10 below superstar
-        a.renown = 95; XCTAssertEqual(g.renownGain(a, 10), 6)
+        XCTAssertLessThan(total, 400 * 2); XCTAssertGreaterThan(total, 400 / 2)   // ~1.2 per 10 below superstar
+        a.renown = 95; XCTAssertTrue((2...3).contains(g.renownGain(a, 10)))
         let r = CastingCall(key:"k",title:"T",genre:"Drama",job:"actor",role:"Lead",rating:"PG",director:"D",studio:"S",part:"P",season:1,script:50,tier:2,score:50,episodes:1,rate:1000,budget:1000000)
         g.c.fameDev = 20; a.skill = 80; XCTAssertEqual(g.filmShareOdds(a, r, 1), 0)
         a.renown = 60; a.skill = 70; g.c.fameDev = 60

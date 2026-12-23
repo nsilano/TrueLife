@@ -124,7 +124,7 @@ _Last updated: 2026-12-23 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **Playable build:** GitHub Pages, https://nsilano.github.io/TrueLife/ (deployed by `.github/workflows/deploy-pages.yml` on every push to the dev branch). The claude.ai artifact is retired and frozen at commit `7029537`.
 
 ### Known bugs and failing tests
-- 2026-12-23: `swift build` works on Linux again (fixed a compile error in Acting.swift). Full `swift test`: 110 tests, 22 failures, mostly `testPersonPrompts`, plus testArtIconsMatchTheThing, testSchoolClubCareerSkills and random testLotteryOncePerYear / testFameAndFameEvents. Web `test/child_actor_ui.js` fails (it did before these changes).
+- 2026-12-23: `swift test` passes 110/110 on Linux. Web tests failing: actor, acting_depth_ui, child_actor_ui, franchise_credit_ui, gift_variety_ui, play, shop (older UI walkthroughs).
 - Web `test/actor.js` times out waiting for the agent row (Dec 23).
 - actor_credit_layout.js cannot launch: Chromium is missing. Swift toolchain unavailable; new native name test not run.
 - Dec 21 current changes: eight targeted Node engine suites pass (love_and_projects, reboot_and_parallel, acting_depth, actor_engine, fame, fame_mood, franchise_credit, preg); previous acting_depth flaky test loop corrected. No Swift or Playwright/Chromium installed in this executor; native tests added/updated but not executed. Claude's immediately previous Swift full-suite failures: testArtIconsMatchTheThing, testSchoolClubCareerSkills and flaky testFameAndFameEvents.
@@ -134,7 +134,7 @@ _Last updated: 2026-12-23 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - See the build and test status above.
 
 ### Next steps (in priority order)
-- Balance: in an 800-life playtest, acting lives were still millionaires 74% vs 21% without acting, famous 66% vs 11%. Ask the owner before tuning further.
+- Balance changed again on Dec 23 (see newest entry); check the 100,000-life playtest results.
 0. On deployment, test Actor → Auditions while filming/working on a TV season, both projects' preparation and cast, and Activities → Love → dating, marriage, family actions in a mobile browser. Compile and run the Swift tests and native UI in Xcode. The screenshots' unrelated disabled spying, cult recruitment, character editing, mail-order and group intimacy options were not implemented; no new systems outside dating/parenting.
 1. Run updated Playwright actor test and Swift actor tests when their toolchains are available. Verify the new Filmography list and credit detail page, active production, cast/contact interactions and persistent relationships; film release and payment, contract/share prompts, agent and three season notice layouts at 375×667 and on iPhone. Play-test fame and earnings balance over a full career (especially progression from background jobs to independent films and major studios); check actor/fame menus on iPhone in Xcode. Investigate the Swift tests listed above.
 2. Character portrait system, once the art exists.
@@ -156,6 +156,27 @@ _Last updated: 2026-12-23 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (acting and salary balance, Swift degree bug, stale tests) – 2026-12-23, Claude
+**What the owner asked for:** "Fix acting and studying balance" and "Balance and fix everything".
+
+**What changed for the player:**
+- TV pay is 12% of the old per-episode rate base (was 60%), film pay 60% (was 100%), pay-rate cap 300% (was 600%). Franchise offers are about half, with a 2% box office share for superstars (was 3%).
+- Acting recognition grows more slowly: gain scale .22 / .12 / .07 / .25 by renown band (was .5 / .3 / .2 / .6).
+- Yearly job raises are 2–3% (perf 80+), 1–2% (65+), 1% (45+), and stop at 40% above the pay for that level (was 2–6% forever).
+- Swift only bug fixed: jobs needing a degree level accepted anyone, because `EDU_LEVEL` was never exported to `world.json`.
+
+**How it works (code):**
+- `web/src/work.js`, `engine.js`; `TrueLife/Core/Acting.swift`, `ActorUniverse.swift`, `Aging.swift`; `web/tools/export_world.js`; `world.json`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `swift test` 110 of 110 pass (stale expectations updated). Updated web tests: acting_depth, celebrity, country, fame_trickle, livehere, moveout, tenantev. Still failing, as they did before this session: actor, acting_depth_ui, child_actor_ui, franchise_credit_ui, gift_variety_ui, play, shop.
+- Test-bot measurement (not a player): a worker who studies ends with a best salary of about $167k against $97k without (60-year lives). Dedicated acting careers gross about 6x less than before.
+
+**Files touched:** web/src/{work,engine}.js, web/dist/index.html, web/tools/export_world.js, web/test/*.js (listed above), TrueLife/Core/{Acting,ActorUniverse,Aging}.swift, TrueLife/Resources/Content/world.json, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** The seven old web UI tests; the 100,000-life playtest on this build.
 
 ### Fixed (repeat event, unqualified job openings, "1 yrs") – 2026-12-23, Claude
 **What the owner asked for:** "Push all fixes while we wait for the playtests to be finished."

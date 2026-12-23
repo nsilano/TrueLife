@@ -816,7 +816,7 @@ function actorPayFactor(){const earned=(C().actor?.credits||[]).filter(x=>x.age<
 function speakingCredits(a=C().actor){return (a?.credits||[]).filter(x=>!["Extra","Reality"].includes(x.role)).length}
 function actorRatePercent(){
  const a=C().actor,skill=a?.skill||0,f=fame();
- return Math.min(600,Math.round((45+Math.floor(skill*9/10)+Math.floor(f*16/10)+Math.min(12,speakingCredits(a))*4)*(1+(actorPayFactor()-1)*.45)*(a?.guild?1.2:1)+Math.min(80,(a?.awards||[]).filter(w=>w.won&&w.mine).length*20)))
+ return Math.min(300,Math.round((45+Math.floor(skill*9/10)+Math.floor(f*16/10)+Math.min(12,speakingCredits(a))*4)*(1+(actorPayFactor()-1)*.45)*(a?.guild?1.2:1)+Math.min(80,(a?.awards||[]).filter(w=>w.won&&w.mine).length*20)))
 }
 function actorAuditionLimit(){
  const a=C().actor;
@@ -830,7 +830,7 @@ function actorCallCount(kind){
  return count
 }
 // Recognition (the actor part of fame) climbs slowly until true superstardom (90+): gains are scaled by current renown, with random rounding so small gains still land sometimes.
-function renownScale(r){return r>=90?.6:r>=60?.2:r>=30?.3:.5}
+function renownScale(r){return r>=90?.25:r>=60?.07:r>=30?.12:.22}
 function renownGain(a,g){if(g<=0)return 0;const k=g*renownScale(a.renown),w=Math.floor(k);return w+(ch(k-w)?1:0)}
 function actorRecognition(a,role,impact,net){
  const tier=role==="Extra"?0:["Bit","Ensemble"].includes(role)?1:role==="Lead"?3:2;
@@ -866,7 +866,7 @@ function castingBoard(kind){
   const role=extra?"Extra":i>=10?(i%2?"Lead":tv?"Regular":"Supporting"):CASTING[tv?"tvRoles":"filmRoles"][(i+age)%10],tier=extra?0:["Bit","Ensemble"].includes(role)?1:role==="Lead"?3:2;
   const score=i>=10?70+n%26:tv&&i===9?0:91-9*i+n%9,episodes=tv?(role==="Recurring"?3+n%6:[6,8,10,12,16,22,24][(n+age)%7]):1;
   const key=kind+age+"-"+i,base=[0,1200,5000,16000][tier]*(2+Math.floor(score/10));
-  const rate0=extra?Math.round((100+n*71%151)*(C().actor?.guild?1.5:1)):yrCount("rate"+key)||(yrCount("offer"+key)?base*actorPayFactor():Math.round(base*actorRatePercent()/100)),rate=yrCount("rate"+key)||extra?rate0:voice?Math.round(rate0*.5):tv?Math.round(rate0*.6):rate0;
+  const rate0=extra?Math.round((100+n*71%151)*(C().actor?.guild?1.5:1)):yrCount("rate"+key)||(yrCount("offer"+key)?base*actorPayFactor():Math.round(base*actorRatePercent()/100)),rate=yrCount("rate"+key)||extra?rate0:voice?Math.round(rate0*.5):tv?Math.round(rate0*.12):Math.round(rate0*.6);
   return {key,title,genre,job:extra?CASTING.extras[n%5]:part,icon:tv?"📺":icon,role,tier,score,episodes,rate,script:30+n*23%70,season:score?2+n%8:1,part:extra?CASTING.extras[n%5]:names.get(actorNameKey(kind,title)),
    rating:tv?"TV-14":genre==="Horror"?"R":n%3?"PG-13":"PG",director:CASTING.directors[(n+age)%7],studio:CASTING.studios[n%5],voice,fmt,budget:(voice?.4:1)*(extra?(4+n*13%77)*1000000:score>=75?(40+n*13%111)*1000000:score>=45?(8+n*13%23)*1000000:(1+n%40)*100000)}
  })).filter(r=>!tv||r.fr||!C().actor?.credits.some(x=>x.season&&x.title===r.title))}
@@ -1427,7 +1427,7 @@ function universeOffer(a){
  const c=C();if(c.age<18||c.prison||c.retired||legalHeat(a)||a.film||yrCount("screenRole")||a.skill<65||fame()<45||speakingCredits(a)<4||actRep(a)<55)return;
  const old=a.universe;
  if(old){if(!["completed","recast","left","declined"].includes(old.stage)||c.age-old.last<8||!ch(.08))return;old.stage="offered";old.total=old.n+3;old.last=c.age;old.rate=Math.max(old.rate,px(800000));old.comeback=true}
- else {if(!ch(Math.min(.25,.06+(fame()-45)*.003)))return;const i=ri(0,UNIVERSES.length-1);a.universe={i,stage:"offered",n:0,total:ri(3,6),rate:px(250000+fame()*10000+speakingCredits(a)*12000),share:fame()>=80?3:1,exclusive:true,pop:50,fans:0,last:c.age,history:[]}}
+ else {if(!ch(Math.min(.25,.06+(fame()-45)*.003)))return;const i=ri(0,UNIVERSES.length-1);a.universe={i,stage:"offered",n:0,total:ri(3,6),rate:px(120000+fame()*5000+speakingCredits(a)*6000),share:fame()>=80?2:1,exclusive:true,pop:50,fans:0,last:c.age,history:[]}}
  const u=a.universe,d=UNIVERSES[u.i];queueP({kind:"universe",title:"A call from the studio",cat:"Franchise",tone:"friend",text:d.studio+" wants you to screen test as "+d.hero+" in "+d.world+".",rows:[["Pictures",u.total-u.n],["Starting fee",money(universeRate(u))],["Character",d.hero]],meters:[["Casting fit",Math.min(95,Math.round((a.skill+fame()+actRep(a))/3))]],choices:opts("Consider the offer","Decline")})
 }
 function universeResolve(i){const u=C().actor?.universe;if(!u||u.stage!=="offered")return;if(i===1){u.stage="declined";u.last=C().age;write("You declined the studio's franchise offer.")}else write("The franchise screen test is available under Actor → Franchise.")}
