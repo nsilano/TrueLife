@@ -153,6 +153,23 @@ _Last updated: 2026-12-22 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 ## [Unreleased]
 
+### Changed (playtest harness for a 100,000-life run) – 2026-12-23, Claude
+**What the owner asked for:** Run a huge playtest of 100k lives across as many paths as possible, check that systems connect and choices matter, and have two agents give feedback.
+
+**What changed for the player:** None. Test tooling only.
+
+**How it works (code):**
+- Web: `web/test/playtest.js` now also drives school life, franchise universe, team, endorsements, legacy and role commitment; `PT_MEGA=1` mixes strategy, acting, chaos and randomized-habit lives, and reports each habit's off/on effect on age, money, fame, record, degree, marriage and credits. Adjusted invariants for parent-run child acting.
+- Two review agents reported (not all verified): prison does not stop an acting career (verified: `sendToPrison` leaves `actor.film/show`, `actorAnnual` still finishes them); crime does not affect acting; looks/health do not affect casting; few events remember childhood choices.
+
+**Web ↔ Swift parity:** Not applicable (test tooling).
+
+**Tests:** Short smoke runs of the harness completed with no game crashes. The 100k run was still going at commit time; no results yet.
+
+**Files touched:** web/test/playtest.js, CHANGELOG.md
+
+**Not done / follow-ups:** Report the 100k results; fix prison and crime links to acting.
+
 ### Added (9. Legacy and original casting catalog) – 2026-12-22, ChatGPT
 **What the owner asked for:** Lifetime achievement, teaching, farewell tour, death career summary and original names.
 
