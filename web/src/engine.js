@@ -423,7 +423,7 @@ function yPeople(){const c=C(),notes=[];let hit=0;
  for(const p of alive()){
   if(p.rel==="friend"&&p.close<=5){leaving.add(p.id);notes.push(`You and ${p.first} drifted apart.`)}
   else if(isRomantic(p.rel)&&(p.close<=12||(c.prison&&ch(.25)))&&ch(.5)){leaving.add(p.id);hit+=10;notes.push(p.rel==="spouse"?`${p.first} filed for divorce.`:`${p.first} broke up with you.`)}}
- c.people=c.people.filter(p=>!leaving.has(p.id));add("mood",-hit);notes.forEach(n=>write(n));yFamily()}
+ c.people=c.people.filter(p=>!leaving.has(p.id));add("mood",-hit);notes.forEach(n=>write(n));for(const p of alive())if(p.grudge){p.close=clamp(p.close-3);if(ch(.25))delete p.grudge}yHeat();yFamily()}
 
 function inherit(p,notes){const c=C();if(c.wealth==="poor")return;
  if(c.age<18){notes.push(`${p.first}'s estate was left in the care of your family until you grow up.`);return}
@@ -677,7 +677,7 @@ function meets(r){if(!r)return true;const c=C();
  if(r.home&&homeInfo().kind!==r.home)return false;
  if(r.wealth&&c.wealth!==r.wealth)return false;
  if(r.minMoney!=null&&c.money<r.minMoney)return false;if(r.maxMoney!=null&&c.money>r.maxMoney)return false;
- if(r.minFame!=null&&fame()<r.minFame)return false;if(r.maxFame!=null&&fame()>r.maxFame)return false;
+ if(r.minHeat!=null&&(c.heat||0)<r.minHeat)return false;if(r.minFame!=null&&fame()<r.minFame)return false;if(r.maxFame!=null&&fame()>r.maxFame)return false;
  if(r.hasCondition&&!hasCond(r.hasCondition))return false;if(r.lacksCondition&&hasCond(r.lacksCondition))return false;
  return true}
 function tokensOf(e){const t=[e.text];for(const c of e.choices||[])t.push(c.text,c.result,c.failResult||"");const s=new Set();for(const x of t)for(const m of x.matchAll(/\{(\w+)\}/g))s.add(m[1]);return s}

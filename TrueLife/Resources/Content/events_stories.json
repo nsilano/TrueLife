@@ -1108,6 +1108,174 @@
    },
    "once": true,
    "weight": 4
+  },
+  {
+   "id": "cr_detective",
+   "title": "A Detective Calls",
+   "cat": "Crime",
+   "text": "A detective who has been following your name stops you outside your door.",
+   "minAge": 16,
+   "maxAge": 75,
+   "choices": [
+    {
+     "text": "Stay quiet",
+     "result": "They left with nothing, for now.",
+     "effects": {
+      "stress": 8
+     }
+    },
+    {
+     "text": "Call a lawyer",
+     "result": "The lawyer made it clear you are not to be bothered.",
+     "effects": {
+      "money": -2500,
+      "stress": -4
+     }
+    },
+    {
+     "text": "Talk your way out",
+     "result": "It worked.",
+     "effects": {
+      "stats": {
+       "charm": 2
+      }
+     },
+     "chance": 0.5,
+     "failResult": "You contradicted yourself and were charged.",
+     "failEffects": {
+      "criminalRecord": true,
+      "stats": {
+       "mood": -12
+      },
+      "stress": 15
+     }
+    }
+   ],
+   "requires": {
+    "minHeat": 40
+   },
+   "cooldown": 3,
+   "weight": 3
+  },
+  {
+   "id": "cr_family",
+   "title": "{sibling} Heard Things",
+   "cat": "Crime",
+   "text": "{sibling} has heard what people are saying about you and wants the truth.",
+   "minAge": 16,
+   "maxAge": 70,
+   "choices": [
+    {
+     "text": "Tell the truth",
+     "result": "{sibling} was shaken but stayed.",
+     "effects": {
+      "karma": 3,
+      "relationship": {
+       "sibling": -4
+      }
+     }
+    },
+    {
+     "text": "Lie",
+     "result": "{sibling} did not believe you.",
+     "effects": {
+      "karma": -4,
+      "relationship": {
+       "sibling": -14
+      }
+     }
+    }
+   ],
+   "requires": {
+    "minHeat": 40
+   },
+   "cooldown": 6,
+   "weight": 3
+  },
+  {
+   "id": "cr_crew",
+   "title": "An Invitation",
+   "cat": "Crime",
+   "text": "A small crew that has noticed your work wants you in.",
+   "minAge": 17,
+   "maxAge": 55,
+   "choices": [
+    {
+     "text": "Join them",
+     "result": "You have people watching your back now.",
+     "effects": {
+      "mem": "crew",
+      "karma": -8,
+      "money": 1500
+     }
+    },
+    {
+     "text": "Stay solo",
+     "result": "You keep your own counsel.",
+     "effects": {
+      "mem": "no_crew"
+     }
+    }
+   ],
+   "requires": {
+    "minHeat": 25,
+    "noMem": "crew"
+   },
+   "cooldown": 8,
+   "weight": 3
+  },
+  {
+   "id": "cr_score",
+   "title": "The Crew Has a Job",
+   "cat": "Crime",
+   "text": "The crew wants you on a warehouse job this weekend.",
+   "minAge": 17,
+   "maxAge": 60,
+   "choices": [
+    {
+     "text": "Go",
+     "result": "Your cut was generous.",
+     "effects": {
+      "money": 9000,
+      "karma": -6,
+      "stress": 10
+     },
+     "chance": 0.7,
+     "failResult": "Sirens. You were arrested at the gate.",
+     "failEffects": {
+      "criminalRecord": true,
+      "stats": {
+       "mood": -15
+      },
+      "stress": 20
+     }
+    },
+    {
+     "text": "Back out",
+     "result": "They did not take it well.",
+     "effects": {
+      "stats": {
+       "health": -8,
+       "mood": -6
+      }
+     }
+    },
+    {
+     "text": "Leave the crew",
+     "result": "You walked away for good.",
+     "effects": {
+      "mem": "left_crew",
+      "stress": -8,
+      "karma": 4
+     }
+    }
+   ],
+   "requires": {
+    "mem": "crew",
+    "noMem": "left_crew"
+   },
+   "cooldown": 3,
+   "weight": 3
   }
  ]
 }

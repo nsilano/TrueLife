@@ -153,6 +153,28 @@ _Last updated: 2026-12-22 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 ## [Unreleased]
 
+### Added (At Home activities for children, grudges, police heat and crew) – 2026-12-23, Claude
+**What the owner asked for:** More to do in childhood, relationships that remember grudges, and crime with heat, a crew and a detective.
+
+**What changed for the player:**
+- Activities → At Home (ages 5–17): Tidy/Mow/Babysit (11+) for money and family closeness (2 a year); Ask for Money, Bike, Console or Family Trip (1 each a year, odds by closeness and wealth); Play, Help with Homework or Prank a sibling (30% grounded).
+- Insulted people hold a grudge: −3 closeness a year (25% chance it fades) and an **Apologise** action (55% + closeness/300).
+- Police heat: +15 per crime (+40 murder, +12/+20 menu crimes), −15 per year, shown on the Crime screen. At 60+: stress +6, work performance −4, partner −4. Prison clears it.
+- New events: a detective (heat 40+), a sibling who has heard things, a crew invitation (heat 25+) and repeat crew jobs you can quit.
+
+**How it works (code):**
+- Web: `actions.js` `homeAct`, `addHeat`, `yHeat`, apologise; `activities.js` group `home` (`max` age) and rows; `engine.js` yearly calls and `requires.minHeat`; `ui.js`.
+- Swift: `Aging.swift`, `People.swift`, `Menu.swift`, `CrimeForms.swift`, `Events.swift`, `Content.swift`, `Models.swift` (optional `grudge`, `heat`), `Views/Screens.swift`.
+- `world.json` re-exported; `events_stories.json` updated.
+
+**Web ↔ Swift parity:** Done in both (SwiftUI only parse-checked).
+
+**Tests:** New `home_grudge_heat.js`, `home_rows_ui.js` and Swift `testHomeActionsGrudgesAndHeat` pass; 100-life playtest found no errors. Swift suite: already-known failures, plus the random `testLotteryOncePerYear`.
+
+**Files touched:** web/src/actions.js, activities.js, engine.js, ui.js, web/content/events_stories.json, web/dist/index.html, web/test/home_grudge_heat.js, home_rows_ui.js, TrueLife/Core/{Aging,People,Menu,CrimeForms,Events,Content,Models}.swift, TrueLife/Views/Screens.swift, TrueLife/Resources/Content/{world,events_stories}.json, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Balance has not been re-measured with a large playtest. Year recap was not requested.
+
 ### Added (story chains, named people in events, job career events) – 2026-12-23, Claude
 **What the owner asked for:** Early choices should come back years later; events should use real names; ordinary jobs need arcs with bosses, rivals and burnout.
 

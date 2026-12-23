@@ -36,6 +36,7 @@ public struct Person: Codable, Identifiable, Equatable {
     public var met: Int? = nil
     public var talked: Int? = nil
     public var dealt: Int? = nil
+    public var grudge: Bool? = nil
     public var comp: Int? = nil
     public var doc: Int? = nil
     public var movied: Int? = nil
@@ -391,6 +392,7 @@ public struct Character: Codable, Equatable {
     public var calm = 0
     public var glow = 0
     public var helpAge: Int?
+    public var heat: Int?
     public var habits = Habits()
     public var addict = Addictions()
     public var smokeYears = 0

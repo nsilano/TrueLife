@@ -187,10 +187,50 @@ extension Game {
         }
         c.people.removeAll { leaving.contains($0.id) }
         add("mood", -hit); notes.forEach { write($0) }
+        for i in c.people.indices where c.people[i].alive && c.people[i].grudge == true { c.people[i].close = clamp(c.people[i].close - 3); if ch(0.25) { c.people[i].grudge = nil } }
+        yHeat()
         yFamily()
     }
 
     /// Family and partners carry weight every year: a good home steadies you, a bad one or nobody at all wears you down.
+    func yHeat() {
+        guard let h = c.heat, h > 0 else { return }
+        if c.prison != nil { c.heat = nil; return }
+        if h >= 60 {
+            add("stress", 6); if c.job?.perf != nil { c.job?.perf = clamp((c.job?.perf ?? 0) - 4) }
+            if let m = alive.first(where: { $0.rel == "spouse" || $0.rel == "partner" }), let i = c.people.firstIndex(where: { $0.id == m.id }) { c.people[i].close = clamp(c.people[i].close - 4) }
+            write("The police have been asking about you. People around you are nervous.", "+Stress")
+        }
+        c.heat = max(0, h - 15)
+    }
+    func addHeat(_ n: Int) { c.heat = min(100, (c.heat ?? 0) + n) }
+
+    // MARK: Home life for children
+    func homeAct(_ kind: String, _ k: String) -> Result {
+        if c.age > 17 { return NO("You've outgrown that.") }
+        let par = parents, sib = ppl("sibling")
+        if kind == "chores" {
+            if k == "babysit" && c.age < 11 { return NO("You're too young to babysit.") }
+            let pay = Pr.px(k == "babysit" ? ri(20, 40) : k == "lawn" ? ri(10, 25) : ri(3, 10))
+            c.money += pay; for x in par { closer(x.id, 3) }; add("mood", -1); add("karma", 1)
+            return R("You " + (k == "babysit" ? "babysat" : k == "lawn" ? "mowed the lawn" : "tidied up") + " and earned \(Fmt.money(pay)). Your family noticed.")
+        }
+        guard let p = par.first else { return NO("There's nobody at home to ask.") }
+        if kind == "ask" {
+            let rich = c.wealth == "rich" ? 0.2 : c.wealth == "poor" ? -0.2 : 0, big = k != "allowance"
+            if ch((big ? 0.15 : 0.5) + Double(p.close) / (big ? 300 : 200) + rich) {
+                if big { add("mood", k == "trip" ? 14 : 10); if k == "bike" { add("health", 3) }; if k == "console" { add("smarts", 1) }; return R("\(p.first) said yes to the \(k == "trip" ? "family trip" : k == "bike" ? "new bike" : "game console")!") }
+                let amt = Pr.px(c.wealth == "rich" ? ri(60, 150) : c.wealth == "poor" ? ri(5, 20) : ri(20, 60)); c.money += amt; return R("\(p.first) gave you \(Fmt.money(amt)).")
+            }
+            closer(p.id, -3); add("mood", big ? -6 : -3); return NO("\(p.first) said no.")
+        }
+        if sib.isEmpty { return NO("You don't have a brother or sister.") }
+        let s = sib[ri(0, sib.count - 1)]
+        if k == "prank" { closer(s.id, -6); add("mood", 5); if ch(0.3) { closer(p.id, -6); return NO("You pranked \(s.first), got caught and were grounded.") }; return R("You pranked \(s.first). It was worth it.") }
+        closer(s.id, 8); add("karma", 2); add(k == "teach" ? "smarts" : "mood", 2)
+        return R(k == "teach" ? "You helped \(s.first) with homework." : "You and \(s.first) spent the afternoon playing.")
+    }
+
     func yFamily() {
         guard c.age >= 18, c.prison == nil, c.alive else { return }
         let living = alive, mate = living.first { $0.rel == "spouse" || $0.rel == "partner" }, kids = living.filter { $0.rel == "child" }, close = living.filter { $0.close >= 60 }

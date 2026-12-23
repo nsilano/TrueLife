@@ -2755,4 +2755,14 @@ extension CoreTests {
         XCTAssertNil(g.c.actor?.film); XCTAssertEqual(g.c.actor?.rep, 55); XCTAssertEqual(g.c.actor?.crimeAge, 30)
         XCTAssertEqual(g.legalHeat(g.c.actor!), 6)
     }
+
+    func testHomeActionsGrudgesAndHeat() throws {
+        let g = try makeGame(); g.newLife(nil,nil,nil,country:"United States"); g.s.pending = nil; g.c.age = 12
+        XCTAssertTrue(g.homeAct("chores","lawn").ok); XCTAssertGreaterThan(g.c.money, 0)
+        let p = try XCTUnwrap(g.parents.first)
+        _ = g.interact("insult", p.id)
+        XCTAssertTrue(g.personActions(try XCTUnwrap(g.person(p.id))).contains("apologise"))
+        g.addHeat(70); g.yHeat(); XCTAssertEqual(g.c.heat, 55)
+        g.c.age = 20; XCTAssertFalse(g.homeAct("chores","lawn").ok)
+    }
 }

@@ -61,6 +61,7 @@ extension Game {
         if let m = r.minMoney, c.money < m { return false }
         if let m = r.maxMoney, c.money > m { return false }
         if let m = r.minFame, fame < m { return false }
+        if let m = r.minHeat, (c.heat ?? 0) < m { return false }
         if let m = r.maxFame, fame > m { return false }
         if let x = r.hasCondition, !hasCond(x) { return false }
         if let x = r.lacksCondition, hasCond(x) { return false }

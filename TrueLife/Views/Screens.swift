@@ -105,7 +105,7 @@ struct ActivitiesScreen: View {
         let age = g.c.age; var L: [Item] = []
         L.append(Item(key:"s:love",title:"Love",sub:"Dating and family life",icon:"heart",route:.love,act:nil,energy:0,lock:14))
         if g.fameAvailable { L.append(Item(key:"s:fame",title:"Fame",sub:"Celebrity opportunities",icon:"star",route:.fame,act:nil,energy:0)) }
-        for (k, v) in g.groups.pairs where !v["hidden"].bool { L.append(Item(key: "g:" + k, title: v["t"].string, sub: v["s"].string, icon: v["icon"].string, route: .group(k), act: nil, energy: 0, lock: v["min"].int)) }
+        for (k, v) in g.groups.pairs where !v["hidden"].bool && !(v["max"].int > 0 && g.c.age > v["max"].int) { L.append(Item(key: "g:" + k, title: v["t"].string, sub: v["s"].string, icon: v["icon"].string, route: .group(k), act: nil, energy: 0, lock: v["min"].int)) }
         for a in g.activities where a.grp == nil && !a.hidden && (a.show?(g) ?? true) { L.append(Item(key: "a:" + a.id, title: a.title(age), sub: a.sub(age), icon: a.icon, route: nil, act: a.id, energy: a.energy, lock: a.minAge)) }
         let screens: [(String, String, String, String, Int, Route)] = [("s:licenses", "Licenses", "Manage your licenses", "doc", 16, .licenses), ("s:lifestyle", "Lifestyle", "Diet, exercise, sleep and habits", "leaf", 12, .lifestyle),
             ("s:crime", "Crime", "Commit a crime", "mask", 10, .crime), ("s:loans", "Loans", "Borrow money and build credit", "wallet", 18, .loans)]
@@ -215,6 +215,7 @@ struct CrimeScreen: View {
         let _ = store.rev
         let g = store.game, age = store.c.age
         Page(title: "Crime") {
+            if let h = g.c.heat, h > 0 { StatBarRow(label: "Police heat", value: h) }
             ForEach(Array(g.T("CRIMES").array.sorted { $0["name"].string < $1["name"].string }.enumerated()), id: \.offset) { (_, K) in
                 let young = age < K["minAge"].int, nojob = K["needJob"].bool && store.c.job == nil
                 let take = K["take"].ints, yrs = K["years"].ints

@@ -286,6 +286,7 @@ function setWill(id){const c=C(),p=c.people.find(x=>x.id===id);if(!p)return R("P
 // grp: submenu it belongs to (null = top level). rows: expands into one row per option, called with the option key.
 const GRPS={
  mindbody:{t:"Mind & Body",s:"Work on self-improvement",icon:"leaf",min:3},
+ home:{t:"At Home",s:"Chores, allowance and family",icon:"home",min:5,max:17},
  salon:{t:"Salon & Spa",s:"Take time for yourself",icon:"spark",min:13},
  vacation:{t:"Vacation",s:"Go on a vacation",icon:"plane",min:18},
  outdoor:{t:"Outdoor",s:"Spend time with nature",icon:"leaf",min:6},
@@ -304,6 +305,9 @@ const GRPS={
  pets:{t:"Pets",s:"Get a pet",icon:"paw",min:5},
  shopping:{t:"Shopping",s:"Go shopping",icon:"bag",min:13}};
 const ACTS=[
+ {id:"chores",lim:2,grp:"home",rows:()=>[["tidy","Tidy Your Room","Earn a little"],["lawn","Mow the Lawn","Earn some money"]].concat(C().age>=11?[["babysit","Babysit","Best pay"]]:[]),e:10,min:5,icon:"home",fn:k=>homeAct("chores",k)},
+ {id:"askfor",lim:1,grp:"home",rows:()=>[["allowance","Ask for Money","Likely, if you get along"],["bike","Ask for a Bike","A long shot"],["console","Ask for a Game Console","A long shot"],["trip","Ask for a Family Trip","A long shot"]],e:0,min:5,icon:"gift",fn:k=>homeAct("ask",k)},
+ {id:"sibtime",lim:2,grp:"home",rows:()=>ppl("sibling").length?[["play","Play Together","Grow closer"],["teach","Help with Homework","Grow closer and smarter"],["prank","Play a Prank","Fun, with a risk of being grounded"]]:[],e:5,min:5,icon:"people",fn:k=>homeAct("sib",k)},
  {id:"gym",lim:2,grp:"mindbody",t:a=>a<13?"Play Outside":"Work Out",s:()=>"Fitness and health",e:20,min:3,icon:"run",fn:gym},
  {id:"run",lim:2,grp:"mindbody",t:()=>"Go for a Run",s:()=>"Fitness, less stress",e:15,min:10,icon:"run",fn:run},
  {id:"martiallink",grp:"mindbody",link:"martial",t:()=>"Martial Arts",s:()=>"Belts, moves and self-defense",e:0,min:8,icon:"bolt"},

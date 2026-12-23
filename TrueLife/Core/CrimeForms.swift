@@ -96,7 +96,7 @@ extension Game {
             let v = T("CRIME_OPTS")[x.key][ex[x.key] ?? 0]
             o.c += v["c"].double; if let m = v["m"].doubleOpt { o.m *= m }; if let k = v["kill"].doubleOpt { o.kill = k }; if let h = v["t"].stringOpt { o.how = h }
         }
-        return act(20) { f.id == "murder" ? murder(t.id, o) : crime(f.id, t, o) }
+        return act(20) { addHeat(f.id == "murder" ? 40 : 15); return f.id == "murder" ? murder(t.id, o) : crime(f.id, t, o) }
     }
 
     // MARK: Murder

@@ -348,7 +348,7 @@ function crimeForm(id){const K=CRIMES.find(x=>x.id===id),F=CRIME_FORMS[id];if(!K
 // Commits the crime from the popup: ti is the target, ex the extra picks ({weapon:2,...}).
 function crimeCommit(f,ti,ex){ex=ex||{};const t=f.T[ti];if(!t)return R("Pick a target.",false);const o={c:0,m:1,kill:.8,how:null};
  for(const x of f.extra){const v=CRIME_OPTS[x.key][ex[x.key]|0];o.c+=v.c||0;if(v.m)o.m*=v.m;if(v.kill)o.kill=v.kill;if(v.t)o.how=v.t}
- return act(20,()=>f.id==="murder"?murder(t.id,o):crime(f.id,t,o))}
+ return act(20,()=>{addHeat(f.id==="murder"?40:15);return f.id==="murder"?murder(t.id,o):crime(f.id,t,o)})}
 // ----- Murder: pick who. Family, your partner, friends, coworkers, classmates, tenants or a stranger. -----
 const MURDER_REL={mother:.68,father:.68,sibling:.66,partner:.7,spouse:.72,child:.7,friend:.58,boss:.6,coworker:.56,classmate:.55,teacher:.58,tenant:.55};
 function strangers(){const c=C();if(!S.mstr||S.mstr.age!==c.age||S.mstr.who!==c.first+c.last)S.mstr={age:c.age,who:c.first+c.last,list:shuffled(STRANGERS.filter(x=>!x.rich)).slice(0,ch(.35)?2:3).concat(ch(.35)?[pick(STRANGERS.filter(x=>x.rich))]:[]).map(x=>({...x,first:fname(ch(.5)?"male":"female"),last:lname()}))};return S.mstr.list}
@@ -616,7 +616,7 @@ function personActions(p){const c=C();if(!p.alive)return[];
  if(c.prison)return p.rel==="friend"?["spend"]:["spend","insult"];
  const l=[];
  if(c.age>=3&&p.age>=10)l.push("ask");
- l.push("compliment","talk");if(c.age>=18)l.push("doctor","deal");l.push("gift");if(c.age>=18)l.push("givemoney");l.push("insult");if(c.age>=13)l.push("movie");l.push("spend");
+ if(p.grudge)l.push("apologise");l.push("compliment","talk");if(c.age>=18)l.push("doctor","deal");l.push("gift");if(c.age>=18)l.push("givemoney");l.push("insult");if(c.age>=13)l.push("movie");l.push("spend");
  if(p.rel==="partner"&&c.age>=18&&!p.liveIn&&homeInfo().kind!=="parents"&&homeInfo().kind!=="none")l.push("movein");
  if(p.rel==="partner"&&c.age>=CI().marry)l.push("propose");
  if(isRomantic(p.rel)&&c.age>=18&&p.age>=18){l.push("anniversary","counsel","intimacy");if(p.g!==c.g)l.push("birthcontrol");if(p.rel==="spouse")l.push("vows");if(c.age<=50)l.push("baby")}
@@ -656,7 +656,7 @@ function proposeTo(id,ringI,venueId){const c=C(),p=person(id),V=VENUES.find(v=>v
   if(ch(leave)){c.people=c.people.filter(x=>x.id!==id);return R(V.no.replace(/\{n\}/g,n)+notes+` ${n} ended things.`)}
   closer(id,V.mod<0?-22:-12);return R(V.no.replace(/\{n\}/g,n)+notes)})}
 const FAMILY_ACTIONS={anniversary:["Celebrate Anniversary","Plan a special day","heart",120,10],counsel:["Counseling","Work on your relationship","chat",200,12],intimacy:["Private Time","Share a romantic moment","heart",0,6],birthcontrol:["Birth Control","Discuss family planning","heart",0,2],vows:["Renew Vows","Celebrate your marriage","ring",500,14],parenttime:["Parenting","Support your child's growth","book",0,9],allowance:["Allowance","Give your child pocket money","wallet",50,5]};
- const PA={...FAMILY_ACTIONS,spend:["Spend Time","Spend time with them","cup"],talk:["Conversation","Have a conversation","chat"],gift:["Gift","Give them a gift","gift"],insult:["Insult","Insult them","bolt"],ask:["Ask for Money","Ask them for money","coin"],compliment:["Compliment","Pay them a compliment","heart"],doctor:["Doctor","Take them to the doctor","pill"],deal:["Deal","Sell something to them","bag"],givemoney:["Give Money","Give them some money","wallet"],movie:["Movie Theater","Go to the movies with them","film"],movein:["Move In Together","Split the rent","home"],propose:["Propose","Better odds when you're close","ring"],baby:["Have a Baby","Try for a child","baby"],breakup:["Break Up",null,"heartx"],play:["Play Together","Both of you get happier","paw"],vet:["Take to the Vet",`${money(px(200))}`,"cross"]};
+ const PA={...FAMILY_ACTIONS,spend:["Spend Time","Spend time with them","cup"],talk:["Conversation","Have a conversation","chat"],gift:["Gift","Give them a gift","gift"],insult:["Insult","Insult them","bolt"],apologise:["Apologise","They are still upset with you","heart"],ask:["Ask for Money","Ask them for money","coin"],compliment:["Compliment","Pay them a compliment","heart"],doctor:["Doctor","Take them to the doctor","pill"],deal:["Deal","Sell something to them","bag"],givemoney:["Give Money","Give them some money","wallet"],movie:["Movie Theater","Go to the movies with them","film"],movein:["Move In Together","Split the rent","home"],propose:["Propose","Better odds when you're close","ring"],baby:["Have a Baby","Try for a child","baby"],breakup:["Break Up",null,"heartx"],play:["Play Together","Both of you get happier","paw"],vet:["Take to the Vet",`${money(px(200))}`,"cross"]};
 // ----- Person prompts: gift, money, deal, doctor, movie (pick something, then confirm) -----
 const TOPICS=["whether pineapple belongs on pizza","the best way to load a dishwasher","which decade had the best music","whether cereal counts as soup","how early is too early to put up holiday lights","the right way to fold a fitted sheet","whether a hot dog is a sandwich","who really won the last family game night","what the neighbors are up to","the best road trip snack"];
 const COMPLIMENTS=["You told {n} that nobody tells a story quite like they do.","You told {n} they have the kindest laugh you know.","You told {n} you admire how they never give up.","You told {n} they make every room feel warmer.","You told {n} they are one of a kind.","You told {n} they always know exactly what to say."];
@@ -828,7 +828,8 @@ function interact2(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They
   return act(0,()=>{p.comp=c.age;const good=ch(Math.min(.9,.78+(c.st.charm-50)/400));closer(id,good?ri(2,6):-ri(2,6));add("mood",good?1:-1);
    const t=good?pick(COMPLIMENTS).replace(/\{n\}/g,n):pick([`You tried to compliment ${n}, but it came out strange.`,`${n} thought you were being sarcastic and got upset.`,`${n} took the compliment the wrong way and gave you a cold look.`]);
    return R(t,true,{title:good?"So sweet":"Oops",body:t,meters:[["Their Appreciation",person(id).close]]})});
- case"insult":return act(0,()=>{closer(id,-ri(6,15));add("stress",4);const t=ch(.5)?`You insulted ${n} and walked away feeling oddly powerful.`:`You insulted ${n}. The silence afterwards was loud.`;add("mood",ch(.5)?2:-4);
+ case"apologise":return act(0,()=>{if(ch(.55+p.close/300)){delete p.grudge;closer(id,ri(8,14));add("karma",2);return R(`${n} accepted your apology.`)}closer(id,-2);return R(`${n} isn't ready to forgive you yet.`,false)});
+ case"insult":return act(0,()=>{p.grudge=1;closer(id,-ri(6,15));add("stress",4);const t=ch(.5)?`You insulted ${n} and walked away feeling oddly powerful.`:`You insulted ${n}. The silence afterwards was loud.`;add("mood",ch(.5)?2:-4);
    return R(t,true,{title:"Ouch",tone:"bad",body:t,meters:[["Their Appreciation",person(id).close]]})});
  case"gift":return giftPrompt(id);
  case"givemoney":case"deal":case"doctor":case"movie":return R("Choose from the prompt first.",false);
@@ -896,8 +897,23 @@ function kidPaySettle(kp,r){if(!kp||!kp.cost)return;const c=C();
  if(!kp.paid)r.m="Your parents covered it. "+r.m}
 function lifestyleAct(k,v){QUIET=true;try{return act(0,()=>setHabit(k,v))}finally{QUIET=false}}
 function moneyAct(fn,...args){return act(0,()=>fn(...args))}
-function crimeAct(id){const K=CRIMES.find(x=>x.id===id);return act(K&&K.years[1]>=4?20:10,()=>crime(id))}
+function crimeAct(id){const K=CRIMES.find(x=>x.id===id);return act(K&&K.years[1]>=4?20:10,()=>{addHeat(K&&K.years[1]>=4?20:12);return crime(id)})}
 
+// ----- Police heat: every job raises it; it fades with quiet years. High heat follows you home and to work. -----
+function addHeat(n){const c=C();c.heat=Math.min(100,(c.heat||0)+n)}
+function yHeat(){const c=C();if(!c.heat)return;if(c.prison){delete c.heat;return}
+ if(c.heat>=60){add("stress",6);if(c.job)c.job.perf=clamp(c.job.perf-4);const m=alive().find(p=>p.rel==="spouse"||p.rel==="partner");if(m)m.close=clamp(m.close-4);write("The police have been asking about you. People around you are nervous.","+Stress")}
+ c.heat=Math.max(0,c.heat-15)}
+// ----- Home life for children -----
+function homeAct(kind,k){const c=C();if(c.age>17)return R("You've outgrown that.",false);const par=parents(),sib=ppl("sibling"),p=par[0];
+ if(kind==="chores"){if(k==="babysit"&&c.age<11)return R("You're too young to babysit.",false);const pay=px(k==="babysit"?ri(20,40):k==="lawn"?ri(10,25):ri(3,10));c.money+=pay;for(const x of par)closer(x.id,3);add("mood",-1);add("karma",1);return R(`You ${k==="babysit"?"babysat":k==="lawn"?"mowed the lawn":"tidied up"} and earned ${money(pay)}. Your family noticed.`)}
+ if(!p)return R("There's nobody at home to ask.",false);
+ if(kind==="ask"){const rich=c.wealth==="rich"?.2:c.wealth==="poor"?-.2:0,big=k!=="allowance",odds=(big?.15:.5)+p.close/(big?300:200)+rich;
+  if(ch(odds)){if(big){add("mood",k==="trip"?14:10);if(k==="bike")add("health",3);if(k==="console")add("smarts",1);return R(`${p.first} said yes to the ${k==="trip"?"family trip":k==="bike"?"new bike":"game console"}!`)}const amt=px(c.wealth==="rich"?ri(60,150):c.wealth==="poor"?ri(5,20):ri(20,60));c.money+=amt;return R(`${p.first} gave you ${money(amt)}.`)}
+  closer(p.id,-3);add("mood",big?-6:-3);return R(`${p.first} said no.`,false)}
+ if(!sib.length)return R("You don't have a brother or sister.",false);const s=pick(sib);
+ if(k==="prank"){closer(s.id,-6);add("mood",5);if(ch(.3)){closer(p.id,-6);return R(`You pranked ${s.first}, got caught and were grounded.`,false)}return R(`You pranked ${s.first}. It was worth it.`)}
+ closer(s.id,8);add("karma",2);add(k==="teach"?"smarts":"mood",2);return R(k==="teach"?`You helped ${s.first} with homework.`:`You and ${s.first} spent the afternoon playing.`)}
 // ----- Fugitive life -----
 function yFugitive(){const c=C();if(!c.fugitive||c.prison)return;
  if(ch(.25)){write("The police finally tracked you down.");recapture(ri(2,4))}}

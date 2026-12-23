@@ -35,6 +35,9 @@ extension Game {
         }
         let adult = { (g: Game) in g.c.age >= 18 }
         return [
+            rows("chores", "home", 10, 5, "home", lim: 2) { g in [("tidy", "Tidy Your Room", "Earn a little"), ("lawn", "Mow the Lawn", "Earn some money")] + (g.c.age >= 11 ? [("babysit", "Babysit", "Best pay")] : []) },
+            rows("askfor", "home", 0, 5, "gift", lim: 1) { _ in [("allowance", "Ask for Money", "Likely, if you get along"), ("bike", "Ask for a Bike", "A long shot"), ("console", "Ask for a Game Console", "A long shot"), ("trip", "Ask for a Family Trip", "A long shot")] },
+            rows("sibtime", "home", 5, 5, "people", lim: 2) { g in g.ppl("sibling").isEmpty ? [] : [("play", "Play Together", "Grow closer"), ("teach", "Help with Homework", "Grow closer and smarter"), ("prank", "Play a Prank", "Fun, with a risk of being grounded")] },
             A("gym", "mindbody", { $0 < 13 ? "Play Outside" : "Work Out" }, { _ in "Fitness and health" }, 20, 3, "run", lim: 2),
             A("run", "mindbody", { _ in "Go for a Run" }, { _ in "Fitness, less stress" }, 15, 10, "run", lim: 2),
             A("martiallink", "mindbody", { _ in "Martial Arts" }, { _ in "Belts, moves and self-defense" }, 0, 8, "bolt", link: "martial"),
@@ -126,6 +129,9 @@ extension Game {
         var r = act(A.energy) { () -> Result in
             switch id {
             case "gym": return gym()
+            case "chores": return homeAct("chores", a)
+            case "askfor": return homeAct("ask", a)
+            case "sibtime": return homeAct("sib", a)
             case "run": return run()
             case "martial": return martialClass(a)
             case "meditate": return meditate()
@@ -181,7 +187,7 @@ extension Game {
     }
     public func crimeAct(_ id: String) -> Result {
         let K = T("CRIMES").array.first { $0["id"].string == id }
-        return act((K?["years"][1].int ?? 0) >= 4 ? 20 : 10) { crime(id) }
+        return act((K?["years"][1].int ?? 0) >= 4 ? 20 : 10) { addHeat((K?["years"][1].int ?? 0) >= 4 ? 20 : 12); return crime(id) }
     }
     public func moneyAct(_ f: () -> Result) -> Result { act(0, f) }
 }

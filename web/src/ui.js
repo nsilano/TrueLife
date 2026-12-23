@@ -364,7 +364,7 @@ const SCREEN_ITEMS=[
  {key:"s:anything",t:"Try Anything",s:"Type any action and see what happens",icon:"spark",min:3,go:"anything",needsSample:true}];
 function activityItems(){const c=C(),L=[{key:"s:love",t:"Love",s:"Dating and family life",icon:"heart",go:"love",nav:true,lock:14}];
  if(fameAvailable())L.push({key:"s:fame",t:"Fame",s:"Celebrity opportunities",icon:"star",go:"fame",nav:true,lock:0});
- for(const[k,g]of Object.entries(GRPS))if(!g.hidden)L.push({key:"g:"+k,t:g.t,s:g.s,icon:g.icon,go:"group|"+k,nav:true,lock:g.min});
+ for(const[k,g]of Object.entries(GRPS))if(!g.hidden&&!(g.max&&c.age>g.max))L.push({key:"g:"+k,t:g.t,s:g.s,icon:g.icon,go:"group|"+k,nav:true,lock:g.min});
  for(const A of ACTS)if(A.grp===null&&!A.hidden&&(!A.show||A.show()))L.push({key:"a:"+A.id,t:A.t(c.age),s:A.s(c.age),icon:A.icon,act:A.id,e:A.e,lock:A.min});
  for(const s of SCREEN_ITEMS)if(!(s.needsSample&&ui.sample===null))L.push({key:s.key,t:s.t,s:s.s,icon:s.icon,go:s.go,pop:s.pop,nav:!s.pop,lock:s.min});
  return L}
@@ -460,7 +460,7 @@ function crimeScreen(){const c=C();let s="";
  if(c.fugitive)s+=li({a:"surrender",icon:"lock",art:"wanted_poster",title:"Turn Yourself In",sub:"Stop running. You'll serve a shorter sentence.",tint:"y"});
 
  s+=CRIMES.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(K=>{const young=c.age<K.minAge,nojob=K.needJob&&!c.job;return li({a:"crime",x:K.id,art:CRIME_ART[K.id],icon:"mask2",title:K.name,sub:young?`Age ${K.minAge}+`:nojob?"You need a job":K.needJob?"Steal from your employer":K.id==="murder"?`Pick who · up to life`:hasTargets(K.id)?"Pick a target"+(K.years[1]?` · up to ${K.years[1]} yrs`:" · fines"):K.take[1]?`Take ${money(K.take[0])}–${money(K.take[1])}`+(K.years[1]?` · up to ${K.years[1]} yrs`:" · fines"):K.years[1]?`Up to ${K.years[1]} yrs`:"Harmless fun, mostly",tag:energyTag(K.years[1]>=4?20:10),tint:"y",off:young||nojob})}).join("");
- return{title:"Crime",html:s}}
+ return{title:"Crime",html:(c.heat?card(null,statRow("Police heat",c.heat)):"")+s}}
 function relocateScreen(){const c=C();
  return{title:"Relocate",html:c.age<18?card(null,`<div class="muted">You can't move on your own yet.</div>`):card(null,`<div class="muted">Moving costs about ${money(px(3000))}. Friends back home will drift.</div>`+chips(CITIES.filter(x=>x!==c.city).map(x=>[x,x]),"city"))}}
 function anythingBlock(){if(ui.sample===null)return"";if(LOCKED.has("anything"))return li({a:"noop",off:true,icon:"spark",title:"Try Anything",sub:"Locked · coming soon",end:"🔒"});const c=C();

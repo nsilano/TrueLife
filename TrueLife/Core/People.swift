@@ -12,7 +12,7 @@ let familyActions: [String: (title: String, sub: String, icon: String, cost: Int
 public var PERSON_ACTIONS: [String: (title: String, sub: String?, icon: String)] {
     var actions: [String: (title: String, sub: String?, icon: String)] = [
     "spend": ("Spend Time", "Spend time with them", "cup"), "talk": ("Conversation", "Have a conversation", "chat"),
-    "gift": ("Gift", "Give them a gift", "gift"), "insult": ("Insult", "Insult them", "bolt"),
+    "gift": ("Gift", "Give them a gift", "gift"), "insult": ("Insult", "Insult them", "bolt"), "apologise": ("Apologise", "They are still upset with you", "heart"),
     "ask": ("Ask for Money", "Ask them for money", "coin"), "compliment": ("Compliment", "Pay them a compliment", "heart"),
     "doctor": ("Doctor", "Take them to the doctor", "pill"), "deal": ("Deal", "Sell something to them", "bag"),
     "givemoney": ("Give Money", "Give them some money", "wallet"), "movie": ("Movie Theater", "Go to the movies with them", "film"),
@@ -44,6 +44,7 @@ extension Game {
         if p.rel == "pet" { return ["play", "vet"] }
         if c.prison != nil { return p.rel == "friend" ? ["spend"] : ["spend", "insult"] }
         var l: [String] = []
+        if p.grudge == true { l.append("apologise") }
         if c.age >= 3 && p.age >= 10 { l.append("ask") }
         l += ["compliment", "talk"]
         if c.age >= 18 { l += ["doctor", "deal"] }
@@ -118,8 +119,17 @@ extension Game {
                 let t = good ? pickS(Game.compliments).replacingOccurrences(of: "{n}", with: n) : pickS(["You tried to compliment \(n), but it came out strange.", "\(n) thought you were being sarcastic and got upset.", "\(n) took the compliment the wrong way and gave you a cold look."])
                 return R(t, modal: Modal(kicker: nil, title: good ? "So sweet" : "Oops", body: t, tone: "", meters: [ModalMeter(label: "Their Appreciation", value: person(id)?.close ?? 0)]))
             }
+        case "apologise":
+            return act(0) {
+                if ch(0.55 + Double(person(id)?.close ?? 0) / 300) {
+                    if let i = c.people.firstIndex(where: { $0.id == id }) { c.people[i].grudge = nil }
+                    closer(id, ri(8, 14)); add("karma", 2); return R("\(n) accepted your apology.")
+                }
+                closer(id, -2); return NO("\(n) isn't ready to forgive you yet.")
+            }
         case "insult":
             return act(0) {
+                if let i = c.people.firstIndex(where: { $0.id == id }) { c.people[i].grudge = true }
                 closer(id, -ri(6, 15)); add("stress", 4)
                 let t = ch(0.5) ? "You insulted \(n) and walked away feeling oddly powerful." : "You insulted \(n). The silence afterwards was loud."
                 add("mood", ch(0.5) ? 2 : -4)

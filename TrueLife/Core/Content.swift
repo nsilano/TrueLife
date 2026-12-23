@@ -31,6 +31,7 @@ public struct Requirements: Codable, Equatable {
     public var noMem: String?
     /// Fame score range (0-100) for fame events.
     public var minFame: Int?
+    public var minHeat: Int?
     public var maxFame: Int?
 }
 
