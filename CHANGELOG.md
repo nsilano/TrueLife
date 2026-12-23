@@ -160,6 +160,26 @@ _Last updated: 2026-12-23 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 ## [Unreleased]
 
+### Added (Business special career, web) – 2026-12-23, Claude
+**What the owner asked for:** Start the Business special career, mirroring how the reference game lays it out; our own version and additions come later.
+
+**What changed for the player:**
+- Special Careers → **Business**: start a company (14 industries, $90k to $9M, with demand) or buy one (8 listings a year with revenue, net, margin, capital, staff, and an offer slider; low offers can be refused). Then pick your CEO salary. Age 18+, replaces a full-time job.
+- Company page: CEO performance, industry demand, products with sales, annual reports, balance sheet, bonus, consultant, employees, facilities, invest, payroll, salary, team building, valuation, sell, new product.
+- Products: customer rating, supplier search, production plan (units and price), rebrand, retire. Employees: hire, compliment, recognize, bonus, spy, warn, yell, fire.
+- Yearly results: sales against demand and competition, costs, 20% tax on profit, staff morale and quitting, debt and bankruptcy. Occupation shows "CEO of …". The company counts toward net worth and is sold into the estate on death.
+- Flow and features follow the reference; all names, wording and art are original. The adult-toy industry was left out.
+
+**How it works (code):** web `work.js` (`BIZ_IND`, `bizMarket`, `bizYear`, `bizAction`, screens); hooks in `engine.js`, `screens2.js`, `ui.js` (`H.biz`), `activities.js` (`jobStop`), `extras.js` (estate). New save fields `c.biz`, `S.bizM`.
+
+**Web ↔ Swift parity:** Web only (Swift port next).
+
+**Tests:** new `web/test/business.js` passes: every row taps and fits 375x667, buy/sell, a year passing, no quick flip, median 5-year return about 12% a year, under 1% bankrupt with untouched settings.
+
+**Files touched:** web/src/{work,engine,screens2,ui,activities,extras}.js, web/dist/index.html, web/test/business.js, CHANGELOG.md
+
+**Not done / follow-ups:** Swift port; business icons.
+
 ### Fixed (Audit of the new acting features) – 2026-12-23, Claude
 **What the owner asked for:** Audit the new features and make sure they make sense.
 

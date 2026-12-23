@@ -86,7 +86,7 @@ const garageValue=()=>(C().garage||[]).reduce((s,g)=>s+g.value,0);
 const upkeepOf=p=>Math.round(p.value*(.0008+(100-clamp(p.cond??60))*.000012));
 const propertyTax=p=>Math.round(p.value*CI().ptax);
 const rentOf=p=>p.tn?p.tn.rent*12:(p.rented===false?0:Math.round(p.value*.10*Math.sqrt(Math.max(25,p.cond??60)/100)));
-const netWorth=()=>{const c=C();return Math.round(c.money+c.invest+homeEquity()+propsEquity()+garageValue()+allCars().reduce((s,k)=>s+(k.stolen?fenceValue(k):k.value-(k.loan||0)),0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0))};
+const netWorth=()=>{const c=C();return Math.round(c.money+c.invest+bizValue(c.biz||null)+homeEquity()+propsEquity()+garageValue()+allCars().reduce((s,k)=>s+(k.stolen?fenceValue(k):k.value-(k.loan||0)),0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0))};
 const highestDegree=()=>C().ed.degrees.reduce((b,d)=>!b||d.level>=b.level?d:b,null);
 const degLabel=d=>["associate","bachelor","master"].includes(d.id)?`${d.name} in ${d.field}`:d.name;
 const eduLevel=()=>{const c=C(),t=highestDegree();return t?t.level:c.ed.diploma?1:0};
@@ -98,6 +98,7 @@ function occupation(){const c=C();
  if(c.actor?.show)return c.actor.show.part+" in "+c.actor.show.title;
  if(c.actor?.film)return c.actor.film.part+" in "+c.actor.film.title;
  if(!c.retired&&c.actor?.credits.some(x=>x.role!=="Extra"&&(x.age===c.age||!c.job&&x.age===c.age-1)))return c.actor.renown>=50?"Famous Actor":"Actor";
+ if(c.biz)return"CEO of "+c.biz.name;
  if(c.job&&(!c.job.partTime||!inSchool()))return jobTitle(c.job);
  if(c.retired)return"Retired";
  if(inSchool()||inCollege())return"Student";
@@ -321,7 +322,7 @@ function mortality(a){if(a<1)return.002;if(a<50)return.0006;return.0012*Math.exp
 
 function ageUp(){const c=C();if(!c.alive||S.pending)return;const oldFame=fame();
  c.age++;c.yr=newYear();if(c.age>=16&&c.held&&c.held.length){const h=c.held;c.held=[];if(!c.car){const i=h.findIndex(k=>!k.stored);if(i>=0)c.car=h.splice(i,1)[0]}c.cars=(c.cars||[]).concat(h);write("The cars your parent left you are finally yours to drive.")}S.log.push({age:c.age,e:[]});
- actorAnnual();
+ actorAnnual();bizYear();
  if(c.prison)yPrison();else yFugitive();
  yPeople();childActorYear();
  if(!c.prison){ySchool();yWork()}

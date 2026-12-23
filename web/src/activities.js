@@ -31,6 +31,7 @@ function jobReqs(j){const c=C(),r=j.req||{},L=[];
  return L}
 const jobQualified=j=>jobReqs(j).every(r=>r.ok||r.soft);
 function jobStop(j){const c=C();
+ if(c.biz&&!j.partTime)return"You're running a company. Sell it first.";
  if(c.prison)return"You can't apply for jobs from prison.";if(c.fugitive)return"No employer will hire someone who is on the run.";if(c.age<j.minAge)return`You must be ${j.minAge} to apply.`;if(c.retired)return"You're retired.";
  if(inSchool()&&!j.partTime)return"You can only take part-time jobs while you're in school.";
  if(inCollege()&&PROGRAMS[c.ed.program||"university"].ft!==false&&!PROGRAMS[c.ed.program||"university"].keepJob&&!j.partTime)return"Full-time students can only take part-time jobs.";
