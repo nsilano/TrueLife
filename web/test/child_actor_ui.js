@@ -11,7 +11,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
  await tap("choose","0");if(await p.locator('[data-a="okmodal"]').isVisible())await tap("okmodal");
  assert(await p.evaluate(()=>T.C().actor.childStarted));
  await tap("tab","work");await tap("go","special");await tap("go","actor");assert((await p.locator("body").innerText()).includes("Managed by your parents"));
- await tap("casting","childQuit");assert((await p.innerText("#mdl")).includes("Step away from acting"));await tap("casting","cancel");
+ await p.waitForTimeout(800);for(let i=0;i<5&&await p.isVisible("#modal");i++){await p.locator('#modal button:visible').last().click();await p.waitForTimeout(150)}await tap("casting","childQuit");assert((await p.innerText("#mdl")).includes("Step away from acting"));await tap("casting","cancel");
  await p.evaluate(()=>{T.ui.stack=[];T.renderMain()});await tap("tab","assets");await tap("go","social");assert((await p.locator("body").innerText()).includes("Parents · until age 16"));
  await tap("go","socacct|instagram");assert((await p.locator("body").innerText()).includes("Your parents manage these accounts until age 16"));
  await p.evaluate(()=>T.save());await p.reload();assert(await p.evaluate(()=>T.C().actor.childStarted));assert.deepEqual(errors,[]);console.log("PASS mobile child actor prompt, career/quit prompt, social restrictions and save reload");

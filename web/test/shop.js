@@ -2,8 +2,8 @@ const {chromium}=require("playwright");const path=require("path");
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:420,height:860}});
  const errs=[];pg.on("pageerror",e=>errs.push(e.message));
  await pg.goto("file://"+path.join(__dirname,"../dist/index.html"));
- const dismiss=async()=>{for(let i=0;i<8;i++){if(!(await pg.isVisible("#modal")))break;const c=pg.locator('#modal [data-a="choose"]:not([disabled])');if(await c.count())await c.first().click();else await pg.locator('#modal [data-a="okmodal"]').click();await pg.waitForTimeout(20)}};
- const click=async s=>{try{await pg.click(s,{timeout:3000})}catch(e){await dismiss();await pg.click(s,{timeout:5000})}await pg.waitForTimeout(40)};
+ const dismiss=async()=>{for(let i=0;i<8;i++){if(!(await pg.isVisible("#modal")))break;const c=pg.locator('#modal [data-a="choose"]:not([disabled])');if(await c.count())await c.first().click();else await pg.locator('#modal button:visible').last().click();await pg.waitForTimeout(20)}};
+ const click=async s=>{try{await pg.click(s,{timeout:3000})}catch(e){await dismiss();for(let i=0;i<4&&await pg.isVisible('#page [data-a="back"]');i++){await pg.locator('#page [data-a="back"]').first().click();await dismiss()}await pg.click(s,{timeout:5000})}await pg.waitForTimeout(40)};
  const shot=async n=>{await pg.waitForTimeout(250);await pg.screenshot({path:`test/shot_${n}.png`})};
  await pg.fill("#fn","Robin");await click('[data-a="born"]');
  for(let i=0;i<22;i++){await click("#age");await dismiss()}

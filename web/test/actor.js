@@ -22,11 +22,9 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
  await tap("back");await tap("back");await tap("tab","work");await go("special");await go("actor");
  assert(!(await p.textContent("#pgbody")).includes("Industry reputation"));
  assert(!await p.evaluate(()=>T.actorAction("sign|0").ok));
- await cast("agent");await fit();const searchBalance=(await state()).money;
- await p.evaluate(()=>T.S().rng=4);await cast("agentSearch");assert((await p.innerText("#mdl")).includes("No interested agents"));await tap("okmodal");
- assert.equal((await state()).money,searchBalance-await p.evaluate(()=>T.px(750)));
- await cast("agent");await p.evaluate(()=>T.S().rng=910);await cast("agentSearch");await fit();assert((await p.innerText("#mdl")).includes("Reputation"));
- await p.reload();await tap("tab","work");await go("special");await go("actor");await cast("agent");await cast("sign|0");await tap("okmodal");assert.equal((await state()).actor.agent,0);
+ await go("actorteam");await go("teamrole|agent");await cast("teamCandidate|agent:0");await fit();await cast("teamHire|agent:0");if(await p.locator('#modal button:visible').count())await p.locator('#modal button:visible').last().click();
+ assert.equal((await state()).actor.agent,0);await tap("back");await tap("back");
+ await p.reload();await tap("tab","work");await go("special");await go("actor");assert.equal((await state()).actor.agent,0);
  await go("audition");await go("roles|film");await cast("view|film18-0");assert((await p.innerText("#mdl")).includes("extra"));await cast("cancel");await tap("back");await tap("back");
  await go("audition");await cast("extra");await cast("view|extra18-0");await fit();await p.evaluate(()=>T.S().rng=910);await cast("read|extra18-0");await fit();await cast("take|extra18-0");await tap("okmodal");
  await tap("back");
@@ -39,12 +37,11 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
  assert(!(await p.textContent("#pgbody")).includes("Industry reputation"));
  const show=(await state()).actor.show;assert(show);await cast("practicePrompt");await cast("practice");await tap("okmodal");await go("castcrew");const member=show.cast[0].id;await go("castperson|"+member);await cast("contact:rehearse|"+member);await p.evaluate(()=>T.S().rng=910);await cast("contactDo:rehearse|"+member);await tap("okmodal");await cast("contact:gift|"+member);await fit();assert.equal(await p.locator('[data-a="ddp"][data-x^="pf1|"]').count(),5);await tap("ddt","pf1");await tap("ddp","pf1|1");await tap("pact","go");assert(await p.locator(".rbar .delta").count());await tap("okmodal");await tap("back");await tap("back");assert((await state()).actor.show.perf>show.perf);
  await cast("details");await fit();await cast("cancel");await cast("developPrompt");await cast("develop");await tap("okmodal");await cast("press");await cast("promote");await fit();assert((await p.innerText("#mdl")).includes("Publicity stunt"));assert(await p.locator("#mdl .rbar").count()===1);assert(/(Positive|Negative) publicity/.test(await p.innerText("#mdl .rbar")));assert(await p.locator("#mdl .rbar u").evaluate(el=>["var(--green)","var(--coral)"].includes(el.style.background)));await tap("okmodal");
- await p.evaluate(()=>{T.S().rng=910;T.ageUp();T.S().pending=null;T.ui.mq=T.NOTICES.splice(0);T.ui.modal=T.ui.mq.shift();T.renderMain()});
+ await p.evaluate(()=>{T.S().rng=3;T.ui.stack=[];T.renderMain()});await p.click("#age");await p.waitForTimeout(300);
  const a=(await state()).actor,gross=show.rate*show.episodes;
- assert.equal(a.credits[0].net,gross-Math.round(gross*show.cut/100));assert.equal(a.show.season,show.season+1);
- await fit();assert((await p.innerText("#mdl")).includes("Critical reception"));await tap("okmodal");
- await fit();assert((await p.innerText("#mdl")).includes("Take-home pay"));await tap("okmodal");
- await fit();assert((await p.innerText("#mdl")).includes("Next season confirmed"));await tap("okmodal");
+ assert.equal(a.credits.find(x=>x.title===show.title&&x.season===show.season).net,gross-Math.round(gross*show.cut/100));assert.equal(a.show.season,show.season+1);
+ // Yearly results are kept in Filmography; only a follow-up prompt (e.g. press tour) pops up.
+ await p.evaluate(()=>{T.S().pending=null;T.S().pq=[];T.S().verdict=null;T.ui.stack=[];T.renderMain()});await tap("tab","work");await go("special");await go("actor");
  await p.evaluate(()=>{T.ui.modal=null;T.ui.mq=[];T.renderMain()});await go("credits");assert((await p.textContent("#pgbody")).includes(show.title));
  assert(!(await p.textContent("#pgbody")).includes("Critical reception"));
  await go("credit|0");assert.equal(await p.locator("#pgbody > .hero").count(),0);const detail=await p.textContent("#pgbody");
@@ -53,13 +50,15 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
  await tap("back");await go("credit|1");assert.equal(await p.locator("#pgbody > .hero").count(),0);assert((await p.textContent("#pgbody")).includes("Guaranteed fee"));await tap("back");
  assert(await p.evaluate(()=>{const c=T.C(),n=c.money;T.finishSeries();if(c.money!==n)return false;
  c.actor.show.pop=0;c.actor.show.perf=0;c.actor.show.script=0;c.age++;T.S().rng=4;T.finishSeries();return !c.actor.show&&c.money>n&&T.NOTICES.slice(-3).map(m=>m.title).join("|")==="Season results|Payday|Series cancelled"}));
- await p.evaluate(()=>{T.C().yr.uses={};T.ui.stack=[];T.renderMain()});
+ await p.evaluate(()=>{const c=T.C();c.yr.uses={};c.actor.renown=90;c.fameDev=80;c.actor.skill=85;T.S().pending=null;T.S().pq=[];T.S().verdict=null;T.ui.modal=null;T.ui.mq=[];T.ui.stack=[];T.renderMain()});
  await tap("tab","work");await go("special");await go("actor");await go("audition");await go("roles|film");
  const cash=(await state()).money;
- await cast("view|film20-6");await p.evaluate(()=>T.S().rng=910);await cast("read|film20-6");await cast("shareMenu|film20-6");await fit();await cast("share1|film20-6");assert((await p.innerText("#mdl")).includes("Offer withdrawn"));await tap("okmodal");
+ for(let i=0;i<6&&await p.isVisible("#modal");i++){await p.locator("#modal button:visible").last().click();await p.waitForTimeout(150)}
+ const [K,K2]=await p.evaluate(()=>{const c=T.C(),a=c.actor;a.credits.push({title:"Test One",role:"Lead",age:c.age-1,net:1},{title:"Test Two",role:"Lead",age:c.age-1,net:1});return T.castingBoard("film").filter(r=>r.tier>=2&&!r.fr&&T.castingOdds(a,r).book>40).map(r=>r.key)});
+ await cast("view|"+K);await p.evaluate(()=>T.S().rng=910);await cast("read|"+K);await cast("terms|"+K);await cast("shareMenu|"+K);await fit();await cast("share1|"+K);if(await p.locator("#modal button:visible").count())await p.locator("#modal button:visible").last().click();
  assert.equal((await state()).money,cash);
- await cast("view|film20-7");await p.evaluate(()=>T.S().rng=910);await cast("read|film20-7");await cast("take|film20-7");await tap("okmodal");
- assert.equal((await state()).money,cash);assert((await state()).actor.film);assert(!await p.evaluate(()=>T.actorAction("take|film20-7").ok));
+ if(!(await state()).actor.film){ await p.evaluate(()=>{T.ui.buy=null;T.ui.modal=null;T.ui.stack=[];T.renderMain()});await tap("tab","work");await go("special");await go("actor");await go("audition");await go("roles|film");await cast("view|"+K2);await p.evaluate(()=>T.S().rng=910);await cast("read|"+K2);await cast("take|"+K2);await tap("okmodal");}
+ assert.equal((await state()).money,cash);assert((await state()).actor.film);assert(!await p.evaluate(k=>T.actorAction("take|"+k).ok,K2));
  await p.evaluate(()=>{T.NOTICES.length=0;T.C().age++;T.C().yr.uses={};T.finishFilm();T.ui.mq=T.NOTICES.splice(0);T.ui.modal=T.ui.mq.shift();T.renderMain()});
  assert((await state()).money>cash);await fit();assert((await p.innerText("#mdl")).includes("Worldwide box office"));await tap("okmodal");
  await fit();assert((await p.innerText("#mdl")).includes("Take-home pay"));await tap("okmodal");

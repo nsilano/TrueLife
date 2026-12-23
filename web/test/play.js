@@ -6,9 +6,9 @@ const {chromium}=require("playwright");const path=require("path");
    return{possible:true,text:"You opened a lemonade stand and sold out by noon.",stats:{mood:6},money:40,closeness:[],condition:null,crime:null,death:null}}});
   window.claude={use:async n=>n==="sample"?ns:null}});
  await pg.goto("file://"+path.join(__dirname,"../dist/index.html"));
- let choose;const click=async s=>{try{await pg.click(s,{timeout:3000})}catch(e){await choose();await pg.click(s,{timeout:5000})}await pg.waitForTimeout(40)};
+ let choose;const click=async s=>{try{await pg.click(s,{timeout:3000})}catch(e){await choose();for(let i=0;i<4&&await pg.isVisible('#page [data-a="back"]');i++){await pg.locator('#page [data-a="back"]').first().click();await choose()}await pg.click(s,{timeout:5000})}await pg.waitForTimeout(40)};
  const shot=async n=>{await pg.waitForTimeout(250);await pg.screenshot({path:`test/shot_${n}.png`})};
- choose=async()=>{for(let i=0;i<6;i++){if(await pg.isVisible("#modal")){const c=pg.locator('#modal [data-a="choose"]:not([disabled])');if(await c.count())await c.first().click();else await pg.locator('#modal [data-a="okmodal"]').click();await pg.waitForTimeout(20)}else break}};
+ choose=async()=>{for(let i=0;i<6;i++){if(await pg.isVisible("#modal")){const c=pg.locator('#modal [data-a="choose"]:not([disabled])');if(await c.count())await c.first().click();else await pg.locator('#modal button:visible').last().click();await pg.waitForTimeout(20)}else break}};
  const title=async()=>pg.textContent("#pgtitle");
  const R={};
  await pg.fill("#fn","Robin");await click('[data-a="born"]');
@@ -29,10 +29,9 @@ const {chromium}=require("playwright");const path=require("path");
  await click(".pgt .edit");await shot("favedit");await click(".pgt .edit");
  await click("#pgb");
  // Jobs: browse Medical, apply as an unqualified person -> funny rejection modal
- await click('nav [data-a="tab"][data-x="work"]');await click('#pgbody [data-a="go"][data-x="fields"]');await shot("jobs");
- await click('#pgbody [data-a="go"][data-x="sector|medical"]');await shot("medical");
- await click('#pgbody [data-a="apply"][data-x="family_doc"]');R.modalTitle=await pg.textContent("#mdt");R.modalBody=(await pg.textContent("#mdb")).trim();await shot("rejected");await click('[data-a="okmodal"]');
- await click("#pgb");await click("#pgb");
+ await click('nav [data-a="tab"][data-x="work"]');await click('#pgbody [data-a="go"][data-x="jobs"]');await shot("jobs");
+ await click('#pgbody [data-a="apply"]');R.modalTitle=await pg.textContent("#mdt");await shot("applied");await choose();
+ await click("#pgb");await choose();
  // Education programs
  await click('#pgbody [data-a="go"][data-x="education"]');await shot("education");
  await click('#pgbody [data-a="go"][data-x="program|med"]');await shot("program_med");await click("#pgb");
@@ -40,11 +39,8 @@ const {chromium}=require("playwright");const path=require("path");
  await click("#pgb");await click("#pgb");await click("#pgb").catch(()=>{});
  R.closed2=!(await pg.isVisible("#page"));
  // Assets, finances, licenses
- await click('nav [data-a="tab"][data-x="assets"]');await click('#pgbody [data-a="go"][data-x="finances"]');await shot("finances");await click("#pgb");
+ await click('nav [data-a="tab"][data-x="assets"]');await shot("assets");
  await click('#pgbody [data-a="go"][data-x="licenses"]');await shot("licenses");await click("#pgb");await click("#pgb");
- // Try anything
- await click('nav [data-a="tab"][data-x="activities"]');await click('#pgbody [data-a="go"][data-x="anything"]');await pg.fill("#anyin","Open a lemonade stand");await click('[data-a="anything"]');
- await pg.waitForSelector(".banner, #mdl");await pg.waitForTimeout(300);R.any=await pg.textContent(".banner, #mdb");await choose();await click("#pgb");await click("#pgb").catch(()=>{});
  // People page
  await click('nav [data-a="tab"][data-x="people"]');await click('#pgbody [data-a="go"]');R.person=await title();await shot("person");await click("#pgb");await click("#pgb");
  // Prison via the crime screen

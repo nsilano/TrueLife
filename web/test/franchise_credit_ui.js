@@ -10,6 +10,6 @@ const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("nod
  await p.click('[data-a="proppayoff"]');await p.getByRole("button",{name:/Pay off ·/}).click();
  assert.equal(await p.evaluate(()=>T.C().home.mortgage),0);
  await p.evaluate(()=>{T.ui.stack=[{id:"loans"}];T.renderMain()});
- await p.click('[data-a="rentreport"]');assert.equal(await p.evaluate(()=>T.C().cred.rentReporting),true);
+ if(await p.isVisible('#modal [data-a="okmodal"]'))await p.click('#modal [data-a="okmodal"]');await p.click('[data-a="rentreport"]');assert.equal(await p.evaluate(()=>T.C().cred.rentReporting),true);
  console.log("PASS mortgage confirmation, cancellation, payoff, rent reporting");
  }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});

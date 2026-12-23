@@ -989,7 +989,7 @@ function actingParentOdds(){
 }
 function actorAction(command){return act(0,()=>{
  const c=C();if(childActorActive()&&!["lesson","train","paylesson"].includes(command)){
-  if(command==="childQuit")return R("",false,null,{ask:{a:"casting",title:"Step away from acting?",cat:"Acting",icon:"mask",desc:"Stop parent-arranged auditions and coaching. You keep your credits and skills; your fan accounts stay supervised until 16.",buttons:[["Stop acting","childQuitConfirm"],["Keep acting","cancel"]]}});
+  if(command==="childQuit")return R("",false,null,{ask:{a:"casting",title:"Step away from acting?",cat:"Acting",icon:"mask",desc:"Stop parent-arranged auditions and coaching. You keep your credits and skills; your fan accounts stay supervised until 16.",rows:[],buttons:[["Stop acting","childQuitConfirm"],["Keep acting","cancel"]]}});
   if(command==="childQuitConfirm"){c.actor.childActive=false;return R("You asked your parents to stop arranging acting work.")}
   return R("Your parents manage auditions until adulthood.",false)}
  if(c.prison||(["lesson","train","paylesson"].includes(command)?c.age<8:c.age<14||(c.retired&&!command.startsWith("contact")&&!command.startsWith("legacy"))))return R("Acting is unavailable right now.",false);

@@ -126,9 +126,8 @@ _Last updated: 2026-12-23 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - **Playable build:** GitHub Pages, https://nsilano.github.io/TrueLife/ (deployed by `.github/workflows/deploy-pages.yml` on every push to the dev branch). The claude.ai artifact is retired and frozen at commit `7029537`.
 
 ### Known bugs and failing tests
-- 2026-12-23: `swift test` passes 110/110 on Linux. Web tests failing: actor, acting_depth_ui, child_actor_ui, franchise_credit_ui, gift_variety_ui, play, shop (older UI walkthroughs).
+- 2026-12-23: `swift test` passes 110/110 on Linux. Web walkthrough tests updated and passing; `nolicense.js` is random, and screenshot scripts meet.js, shot2.js, shot3.js expect old screens.
 - 2026-12-23 ChatGPT: icon audit Node mapping, parity, source-rendered rows, existing icon and targeted engine regressions pass. New `web/test/icon_audit_ui.js` cannot launch Chromium (missing executable); native `testApprovedIconMappings` not run (no Swift compiler). Not a known gameplay failure.
-- Web `test/actor.js` times out waiting for the agent row (Dec 23).
 - actor_credit_layout.js cannot launch: Chromium is missing. Swift toolchain unavailable; new native name test not run.
 - Dec 21 current changes: eight targeted Node engine suites pass (love_and_projects, reboot_and_parallel, acting_depth, actor_engine, fame, fame_mood, franchise_credit, preg); previous acting_depth flaky test loop corrected. No Swift or Playwright/Chromium installed in this executor; native tests added/updated but not executed. Claude's immediately previous Swift full-suite failures: testArtIconsMatchTheThing, testSchoolClubCareerSkills and flaky testFameAndFameEvents.
 - Random flakes (not from recent work): `testFameAndFameEvents` (CoreTests.swift:1503, threshold 140 of 200) and `testLotteryOncePerYear` (CoreTests.swift:1204).
@@ -160,6 +159,23 @@ _Last updated: 2026-12-23 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Fixed (child actor "Stop Acting" button, old web tests) – 2026-12-23, Claude
+**What the owner asked for:** "Balance and fix everything."
+
+**What changed for the player:**
+- A child actor tapping **Stop Acting** now gets the confirmation prompt. Before, it crashed and nothing happened.
+
+**How it works (code):**
+- `web/src/work.js` `childQuit` prompt has `rows:[]`; `web/src/ui.js` prompt rendering tolerates a missing `rows`.
+
+**Web ↔ Swift parity:** Web only bug.
+
+**Tests:** Updated the walkthroughs to the current screens: actor, acting_depth_ui, child_actor_ui, franchise_credit_ui, gift_variety_ui, play, shop; all seven pass. `nolicense.js` can fail at random; `undo.js` and `work.js` timed out once while the big playtest was running and pass alone. `shot2.js` (screenshot script, not a test) still walks removed screens, like meet.js and shot3.js.
+
+**Files touched:** web/src/{work,ui}.js, web/dist/index.html, web/test/{actor,acting_depth_ui,child_actor_ui,franchise_credit_ui,gift_variety_ui,play,shop}.js, CHANGELOG.md
+
+**Not done / follow-ups:** 100,000-life playtest still running.
 
 ### Changed (acting and salary balance, Swift degree bug, stale tests) – 2026-12-23, Claude
 **What the owner asked for:** "Fix acting and studying balance" and "Balance and fix everything".
@@ -209,7 +225,7 @@ _Last updated: 2026-12-23 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 **What changed for the player:**
 - "Playground Fall" now happens at most once a life.
-- Job openings no longer list jobs that need work experience you don't have (they're still under Browse careers).
+- Job openings no longer list jobs that need work experience you don't have; they appear once you qualify. (Corrected: the game has no separate Browse careers screen.)
 - Crime rows say "1 yr", not "1 yrs".
 
 **How it works (code):**
