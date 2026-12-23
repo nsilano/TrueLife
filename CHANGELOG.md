@@ -3,9 +3,10 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-22 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
+_Last updated: 2026-12-23 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- 2026-12-23 Claude (web + Swift): arrests and prison hit acting careers; acting pay and fame reduced; school results affect jobs, pay and promotions; family and partners affect mood, work and money; story chains and named people in events; job career events; At Home actions (ages 5-17); grudges with Apologise; police heat, detective and crew events. SwiftUI views are only parse-checked.
 - 9. Legacy and original casting catalog (web + Swift source): Legacy lists existing honors, paid yearly masterclasses, one farewell tour, and a career summary on the death screen. Peak fame is tracked going forward. The 318 new casting catalog titles are original; existing saved credits remain intact. Native build pending.
 - 8. Press tours (web + Swift source): Released movies and seasons can trigger a three-question tour; answers adjust the actual credit popularity, fame and standing. Industry news and contracts take priority. Native build pending.
 - 7. Industry relationships (web + Swift source): Director contacts can return when their bond is at least 60. Mentors improve skill annually; rivalries affect standing. Career contacts stay separate from main relationships until bonded. Native build pending.
@@ -123,6 +124,8 @@ _Last updated: 2026-12-22 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - **Playable build:** GitHub Pages, https://nsilano.github.io/TrueLife/ (deployed by `.github/workflows/deploy-pages.yml` on every push to the dev branch). The claude.ai artifact is retired and frozen at commit `7029537`.
 
 ### Known bugs and failing tests
+- 2026-12-23: `swift build` works on Linux again (fixed a compile error in Acting.swift). Full `swift test`: 110 tests, 22 failures, mostly `testPersonPrompts`, plus testArtIconsMatchTheThing, testSchoolClubCareerSkills and random testLotteryOncePerYear / testFameAndFameEvents. Web `test/child_actor_ui.js` fails (it did before these changes).
+- Seen in playtests, not fixed: "Playground Fall" can repeat years apart; high-paying surgeon job listed to unqualified 22-year-olds; "1 yrs" in pickpocket text.
 - actor_credit_layout.js cannot launch: Chromium is missing. Swift toolchain unavailable; new native name test not run.
 - Dec 21 current changes: eight targeted Node engine suites pass (love_and_projects, reboot_and_parallel, acting_depth, actor_engine, fame, fame_mood, franchise_credit, preg); previous acting_depth flaky test loop corrected. No Swift or Playwright/Chromium installed in this executor; native tests added/updated but not executed. Claude's immediately previous Swift full-suite failures: testArtIconsMatchTheThing, testSchoolClubCareerSkills and flaky testFameAndFameEvents.
 - Random flakes (not from recent work): `testFameAndFameEvents` (CoreTests.swift:1503, threshold 140 of 200) and `testLotteryOncePerYear` (CoreTests.swift:1204).
@@ -131,6 +134,7 @@ _Last updated: 2026-12-22 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - See the build and test status above.
 
 ### Next steps (in priority order)
+- Balance: in an 800-life playtest, acting lives were still millionaires 74% vs 21% without acting, famous 66% vs 11%. Ask the owner before tuning further.
 0. On deployment, test Actor → Auditions while filming/working on a TV season, both projects' preparation and cast, and Activities → Love → dating, marriage, family actions in a mobile browser. Compile and run the Swift tests and native UI in Xcode. The screenshots' unrelated disabled spying, cult recruitment, character editing, mail-order and group intimacy options were not implemented; no new systems outside dating/parenting.
 1. Run updated Playwright actor test and Swift actor tests when their toolchains are available. Verify the new Filmography list and credit detail page, active production, cast/contact interactions and persistent relationships; film release and payment, contract/share prompts, agent and three season notice layouts at 375×667 and on iPhone. Play-test fame and earnings balance over a full career (especially progression from background jobs to independent films and major studios); check actor/fame menus on iPhone in Xcode. Investigate the Swift tests listed above.
 2. Character portrait system, once the art exists.
