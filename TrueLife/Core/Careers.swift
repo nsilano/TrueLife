@@ -47,6 +47,7 @@ extension Game {
     func jobQualified(_ j: JobDef) -> Bool { jobReqs(j).allSatisfy { $0.ok || $0.soft } }
 
     public func jobStop(_ j: JobDef) -> String? {
+        if c.biz != nil && !j.partTime { return "You're running a company. Sell it first." }
         if c.prison != nil { return "You can't apply for jobs from prison." }
         if c.fugitive { return "No employer will hire someone who is on the run." }
         if c.age < j.minAge { return "You must be \(j.minAge) to apply." }

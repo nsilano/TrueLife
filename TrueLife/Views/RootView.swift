@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum Route: Hashable {
-    case casting(String), fame, love
+    case casting(String), biz(String), fame, love
     case work, assets, people, activities, me
     case group(String), options(String), petshop(String)
     case schoolinfo, sector(String), partTime, military, special, programs, program(String), gigs, fight, social, socAcct(String), fast, licenses, recruiter
@@ -304,6 +304,7 @@ struct BuyPopup: View {
     @Environment(GameStore.self) private var store
     var info: PurchaseInfo
     @State private var pick = 0
+    @State private var pick2 = 0
     @State private var amount: Double? = nil
 
     var body: some View {
@@ -328,6 +329,15 @@ struct BuyPopup: View {
                                 .padding(.horizontal, 10).background(Color.black, in: RoundedRectangle(cornerRadius: 6))
                         }.padding(.horizontal, 18)
                     }
+                    if !info.options2.isEmpty {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(info.formLabel2).font(Theme.font(15, .bold)).foregroundStyle(Theme.sky)
+                            Picker(info.formLabel2, selection: $pick2) {
+                                ForEach(Array(info.options2.enumerated()), id: \.offset) { (i, o) in Text(o).tag(i) }
+                            }.pickerStyle(.menu).tint(.white).frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, 10).background(Color.black, in: RoundedRectangle(cornerRadius: 6))
+                        }.padding(.horizontal, 18)
+                    }
                     if info.rangeMax > info.rangeMin {
                         let amt = amount ?? Double(info.rangeVal)
                         VStack(alignment: .leading, spacing: 6) {
@@ -344,7 +354,7 @@ struct BuyPopup: View {
                     VStack(spacing: 12) {
                         ForEach(Array(info.displayButtons.enumerated()), id: \.offset) { (_, b) in
                             BlueButton(text: b.0, enabled: info.note.isEmpty || info.isDismissal(b)) {
-                                if info.pact != nil { store.confirmPerson(b.1, info.rangeMax > info.rangeMin ? Int(amount ?? Double(info.rangeVal)) : pick) }
+                                if info.pact != nil { store.confirmPerson(b.1, info.rangeMax > info.rangeMin ? Int(amount ?? Double(info.rangeVal)) : pick + 100 * pick2) }
                                 else { store.confirmBuy(b.1) }
                             }
                         }
@@ -353,6 +363,8 @@ struct BuyPopup: View {
             }.scrollBounceBehavior(.basedOnSize)
         }
         .environment(\.popupClose, info.allowsAutomaticDismissal ? Optional<() -> Void>({ store.buy = nil }) : nil)
+        .onAppear { pick = info.pickVal; pick2 = info.pick2Val }
+        .onChange(of: info) { _, n in pick = n.pickVal; pick2 = n.pick2Val; amount = nil }
     }
 }
 

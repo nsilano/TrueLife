@@ -258,6 +258,10 @@ public struct PurchaseInfo: Equatable {
     public var pid = ""
     public var formLabel = ""
     public var options: [String] = []
+    /// Starting choice, and an optional second dropdown (business production plan).
+    public var pickVal = 0, pick2Val = 0
+    public var formLabel2 = ""
+    public var options2: [String] = []
     public var rangeMin = 0, rangeMax = 0, rangeVal = 0
     public var docs: [(String, Int)] = []
     public var movie = ""

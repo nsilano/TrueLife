@@ -367,6 +367,7 @@ public struct Character: Codable, Equatable {
     public var fameDev: Int? = nil
     public var fameRep: Int? = nil
     public var actor: ActorCareer? = nil
+    public var biz: Business? = nil
     /// Last gift picker, to avoid repeating ordinary gifts between openings.
     public var giftLast: [Int]? = nil
     public var social = SocialStats()
@@ -548,6 +549,7 @@ public struct State: Codable, Equatable {
     public var pq: [Pending]? = nil
     /// A street fight in progress (nil when not fighting).
     public var fight: FightState? = nil
+    public var bizM: BizMarket? = nil
     public var rent: RentState? = nil
     public var seen: [String: Bool] = [:]
     public var lastAge: [String: Int] = [:]

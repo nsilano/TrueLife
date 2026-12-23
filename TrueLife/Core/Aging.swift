@@ -10,6 +10,7 @@ extension Game {
         c.age += 1; c.yr = YearFlags(); s.log.append(LogYear(age: c.age))
         if c.age >= 16, var h = c.held, !h.isEmpty { c.held = nil; if c.car == nil, let i = h.firstIndex(where: { !$0.isStored }) { c.car = h.remove(at: i) }; c.parked = (c.parked ?? []) + h; write("The cars your parent left you are finally yours to drive.") }
         actorAnnual()
+        bizYear()
         if c.prison != nil { yPrison() } else { yFugitive() }
         yPeople(); childActorYear(); yBirth()
         if c.prison == nil { ySchool(); yWork() }

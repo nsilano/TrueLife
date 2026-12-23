@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-23 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Business career (start or buy a company, run it, sell it): web + Swift (SwiftUI views not compiled).
 - Icon audit (web + Swift source): owner approved 180 original designs; individual transparent 256px PNGs installed in both platforms, 103 older web-only PNGs copied to Swift. Both inventories now contain 850 matching files. 716 web art keys embedded. Distinct art for all 147 job definitions, 41 clubs, 8 cliques, 15 gigs and 15 amenities, improved actor/team/franchise/TV, Love, school, staff, property and social rows. No gameplay or UI layout changes.
 - 2026-12-23 Claude (web + Swift): arrests and prison hit acting careers; acting pay and fame reduced; school results affect jobs, pay and promotions; family and partners affect mood, work and money; story chains and named people in events; job career events; At Home actions (ages 5-17); grudges with Apologise; police heat, detective and crew events. SwiftUI views are only parse-checked.
 - 9. Legacy and original casting catalog (web + Swift source): Legacy lists existing honors, paid yearly masterclasses, one farewell tour, and a career summary on the death screen. Peak fame is tracked going forward. The 318 new casting catalog titles are original; existing saved credits remain intact. Native build pending.
@@ -159,6 +160,21 @@ _Last updated: 2026-12-23 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (Business career on iPhone) – 2026-12-23, Claude
+**What the owner asked for:** Same Business career request as the entry below; AGENTS.md wants big features in both.
+
+**What changed for the player:** The iPhone app now has the Business career with the same industries, numbers and screens as web.
+
+**How it works (code):** new `Core/Business.swift`, `Views/BusinessScreens.swift`; hooks in Models, Game, Aging, Careers, Generations, Market (`PurchaseInfo` gains a default choice and a second dropdown), RootView, Screens, WorkScreens, GameStore. New optional save fields `biz`, `bizM`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `testBusinessStartRunSell` passes; `swift build` succeeds; SwiftUI views parse-checked only. `testPropertyManager` failed once in the full run (random) and passed 3 of 3 alone.
+
+**Files touched:** TrueLife/Core/{Business,Acting,Aging,Careers,Game,Generations,Market,Models}.swift, TrueLife/Views/{BusinessScreens,RootView,Screens,WorkScreens}.swift, TrueLife/App/GameStore.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Check in Xcode; business icons; added products and features the owner wants next.
 
 ### Added (Business special career, web) – 2026-12-23, Claude
 **What the owner asked for:** Start the Business special career, mirroring how the reference game lays it out; our own version and additions come later.

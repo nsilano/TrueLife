@@ -351,8 +351,8 @@ extension Game {
         notices.append(Modal(kicker:"Film earnings",title:"Your final compensation",body:m.title + " · The studio has settled your contract.",tone:"yes",
             art:"final_compensation",rows:[["Guaranteed fee",Fmt.money(m.rate)],["Box office share (\(m.share)%)",Fmt.money(share)],["Gross earnings",Fmt.money(gross)],["Commission (\(m.cut)%)",Fmt.money(fee)],["Take-home pay",Fmt.money(net)]],icon:"film"))
     }
-    private static let actorFirst = "Avery Rowan Morgan Quinn Ellis Reese Harper Jordan Cameron Remy Arden Blair Devon Sage Lane Parker Sidney Rory Casey Emery Drew Taylor Jamie Robin Alex Jesse Lennon Marlow Riley Finley Noel Micah".components(separatedBy:" ")
-    private static let actorLast = "Hale Mercer Voss Brooks Calder Lin Navarro Shaw Bennett Hart Sato Cruz Ward Bishop Reyes Adler Stone Sloane Wells Chen Finch Moss Price Keene Ellis Cross Patel Flores Vale Pierce Reed Quinn".components(separatedBy:" ")
+    static let actorFirst = "Avery Rowan Morgan Quinn Ellis Reese Harper Jordan Cameron Remy Arden Blair Devon Sage Lane Parker Sidney Rory Casey Emery Drew Taylor Jamie Robin Alex Jesse Lennon Marlow Riley Finley Noel Micah".components(separatedBy:" ")
+    static let actorLast = "Hale Mercer Voss Brooks Calder Lin Navarro Shaw Bennett Hart Sato Cruz Ward Bishop Reyes Adler Stone Sloane Wells Chen Finch Moss Price Keene Ellis Cross Patel Flores Vale Pierce Reed Quinn".components(separatedBy:" ")
     private func actorNameKey(_ kind: String, _ title: String) -> String { kind + "|" + title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
     private func actorNameHash(_ key: String) -> Int { key.utf16.reduce(0) { ($0 * 31 + Int($1)) % 1024 } }
     private func actorNamed(_ part: String) -> Bool { part.range(of:"^[A-Z][a-z]+ [A-Z][a-z]+$",options:.regularExpression) != nil }

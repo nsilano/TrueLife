@@ -2782,3 +2782,22 @@ extension CoreTests {
         g.c.age = 20; XCTAssertFalse(g.homeAct("chores","lawn").ok)
     }
 }
+
+extension CoreTests {
+    func testBusinessStartRunSell() throws {
+        let g = try makeGame(); g.newLife(nil, nil, nil); g.c.age = 30; g.c.money = 50_000_000; g.c.job = nil; g.s.pending = nil
+        XCTAssertNotNil(g.bizAction("found|coffee").ask)
+        XCTAssertNotNil(g.bizAction("foundDo|coffee").ask)
+        XCTAssertEqual(g.c.biz?.ind, "coffee"); XCTAssertEqual(g.c.biz?.staff.count, 4); XCTAssertTrue(g.occupation.hasPrefix("CEO of"))
+        _ = g.bizAction("salaryDo", 10_000); XCTAssertEqual(g.c.biz?.salary, 10_000)
+        XCTAssertFalse(g.bizAction("sell").ok); XCTAssertNil(g.bizAction("sell").ask)
+        g.c.age += 1; g.c.yr = YearFlags(); g.bizYear()
+        XCTAssertEqual(g.c.biz?.reports.count, 1)
+        XCTAssertNotNil(g.bizAction("sell").ask); XCTAssertTrue(g.bizAction("sellDo").ok); XCTAssertNil(g.c.biz)
+        g.c.age += 1; g.c.yr = YearFlags()
+        let listing = g.bizMarket().sale[0]
+        XCTAssertNotNil(g.bizAction("buy|\(listing.id)", listing.price).ask)
+        XCTAssertEqual(g.c.biz?.name, listing.name)
+        XCTAssertLessThan(Double(g.bizValue(g.c.biz)), Double(listing.price) * 1.15)
+    }
+}

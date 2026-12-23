@@ -15,6 +15,7 @@ enum Screens {
         case .military: SectorScreen(sector: "military")
         case .special: CastingScreen(page: "special")
         case .casting(let page): CastingScreen(page: page)
+        case .biz(let page): BizScreen(page: page)
         case .programs: ProgramsScreen()
         case .program(let k): ProgramScreen(key: k)
         case .gigs: GigsScreen()
