@@ -125,7 +125,7 @@ _Last updated: 2026-12-23 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ### Known bugs and failing tests
 - 2026-12-23: `swift build` works on Linux again (fixed a compile error in Acting.swift). Full `swift test`: 110 tests, 22 failures, mostly `testPersonPrompts`, plus testArtIconsMatchTheThing, testSchoolClubCareerSkills and random testLotteryOncePerYear / testFameAndFameEvents. Web `test/child_actor_ui.js` fails (it did before these changes).
-- Seen in playtests, not fixed: "Playground Fall" can repeat years apart; high-paying surgeon job listed to unqualified 22-year-olds; "1 yrs" in pickpocket text.
+- Web `test/actor.js` times out waiting for the agent row (Dec 23).
 - actor_credit_layout.js cannot launch: Chromium is missing. Swift toolchain unavailable; new native name test not run.
 - Dec 21 current changes: eight targeted Node engine suites pass (love_and_projects, reboot_and_parallel, acting_depth, actor_engine, fame, fame_mood, franchise_credit, preg); previous acting_depth flaky test loop corrected. No Swift or Playwright/Chromium installed in this executor; native tests added/updated but not executed. Claude's immediately previous Swift full-suite failures: testArtIconsMatchTheThing, testSchoolClubCareerSkills and flaky testFameAndFameEvents.
 - Random flakes (not from recent work): `testFameAndFameEvents` (CoreTests.swift:1503, threshold 140 of 200) and `testLotteryOncePerYear` (CoreTests.swift:1204).
@@ -156,6 +156,27 @@ _Last updated: 2026-12-23 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Fixed (repeat event, unqualified job openings, "1 yrs") – 2026-12-23, Claude
+**What the owner asked for:** "Push all fixes while we wait for the playtests to be finished."
+
+**What changed for the player:**
+- "Playground Fall" now happens at most once a life.
+- Job openings no longer list jobs that need work experience you don't have (they're still under Browse careers).
+- Crime rows say "1 yr", not "1 yrs".
+
+**How it works (code):**
+- `events_child.json` (both copies): `c_playground_fall` is `once`.
+- `listings` in `web/src/activities.js` and `TrueLife/Core/Careers.swift` filter on `req.exp`.
+- `web/src/ui.js`, `TrueLife/Views/Screens.swift`: singular year.
+
+**Web ↔ Swift parity:** Done in both (SwiftUI parse-checked only).
+
+**Tests:** 100-life playtest: no errors. Swift: 110 tests, 21 known failures. `test/actor.js` times out on the agent row, the same without this change.
+
+**Files touched:** web/content/events_child.json, web/src/activities.js, web/src/ui.js, web/dist/index.html, TrueLife/Resources/Content/events_child.json, TrueLife/Core/Careers.swift, TrueLife/Views/Screens.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Older failing tests (`testPersonPrompts`, `testArtIconsMatchTheThing`, `testSchoolClubCareerSkills`, `actor.js`, `child_actor_ui.js`).
 
 ### Added (At Home activities for children, grudges, police heat and crew) – 2026-12-23, Claude
 **What the owner asked for:** More to do in childhood, relationships that remember grudges, and crime with heat, a crew and a detective.

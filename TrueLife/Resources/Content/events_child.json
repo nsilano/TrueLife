@@ -1997,7 +1997,7 @@
    "text": "You tripped and scraped your knee on the playground. Everyone is looking.",
    "minAge": 4,
    "maxAge": 10,
-   "cooldown": 6,
+   "once": true,
    "choices": [
     {
      "text": "Shake it off",

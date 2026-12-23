@@ -81,7 +81,7 @@ extension Game {
     }
     public func listings(partTime pt: Bool) -> [JobDef] {
         if (pt ? c.yr.ptl : c.yr.list) == nil {
-            var open = jobs.filter { $0.minAge <= c.age && $0.id != c.job?.id && $0.partTime == pt && $0.sector != "military" && $0.sector != "special" }
+            var open = jobs.filter { ($0.req?.exp == nil || jobQualified($0)) && $0.minAge <= c.age && $0.id != c.job?.id && $0.partTime == pt && $0.sector != "military" && $0.sector != "special" }
             if open.count > 1 { for i in stride(from: open.count - 1, to: 0, by: -1) { let k = ri(0, i); open.swapAt(i, k) } }
             let n = pt ? 12 : 10
             let fit = open.filter { studyFits($0) }.sorted { (jobQualified($0) ? 1 : 0) > (jobQualified($1) ? 1 : 0) }

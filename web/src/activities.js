@@ -43,7 +43,7 @@ function studyFits(j){const c=C(),e=c.ed,qs=(j.req&&j.req.qual)||[];if(!qs.lengt
  if(e.degree)fields.add(e.degree);
  return qs.some(q=>q.deg?ids.has(q.deg):(q.fields&&q.fields.some(f=>fields.has(f))))}
 function listings(pt){const c=C(),key=pt?"ptl":"list";if(!c.yr[key]){
-  const open=JOBS.filter(j=>j.minAge<=c.age&&j.id!==c.job?.id&&!!j.partTime===!!pt&&j.sector!=="military"&&j.sector!=="special").slice();
+  const open=JOBS.filter(j=>(!j.req?.exp||jobQualified(j))&&j.minAge<=c.age&&j.id!==c.job?.id&&!!j.partTime===!!pt&&j.sector!=="military"&&j.sector!=="special").slice();
   for(let i=open.length-1;i>0;i--){const k=ri(0,i);[open[i],open[k]]=[open[k],open[i]]}
   const n=pt?12:10,fit=open.filter(studyFits).sort((a,b)=>jobQualified(b)-jobQualified(a)),rest=open.filter(j=>!studyFits(j));
   const pick6=fit.slice(0,Math.min(fit.length,Math.ceil(n*.7)));

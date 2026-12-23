@@ -219,7 +219,7 @@ struct CrimeScreen: View {
             ForEach(Array(g.T("CRIMES").array.sorted { $0["name"].string < $1["name"].string }.enumerated()), id: \.offset) { (_, K) in
                 let young = age < K["minAge"].int, nojob = K["needJob"].bool && store.c.job == nil
                 let take = K["take"].ints, yrs = K["years"].ints
-                let sub = young ? "Age \(K["minAge"].int)+" : nojob ? "You need a job" : K["needJob"].bool ? "Steal from your employer" : K["id"].string == "murder" ? "Pick who · up to life" : g.hasCrimeForm(K["id"].string) ? "Pick a target" + (yrs[1] > 0 ? " · up to \(yrs[1]) yrs" : " · fines") : take[1] > 0 ? "Take \(Fmt.money(take[0]))–\(Fmt.money(take[1]))" + (yrs[1] > 0 ? " · up to \(yrs[1]) yrs" : " · fines") : yrs[1] > 0 ? "Up to \(yrs[1]) yrs" : "Harmless fun, mostly"
+                let sub = young ? "Age \(K["minAge"].int)+" : nojob ? "You need a job" : K["needJob"].bool ? "Steal from your employer" : K["id"].string == "murder" ? "Pick who · up to life" : g.hasCrimeForm(K["id"].string) ? "Pick a target" + (yrs[1] > 0 ? " · up to \(yrs[1]) yr\(yrs[1] == 1 ? "" : "s")" : " · fines") : take[1] > 0 ? "Take \(Fmt.money(take[0]))–\(Fmt.money(take[1]))" + (yrs[1] > 0 ? " · up to \(yrs[1]) yr\(yrs[1] == 1 ? "" : "s")" : " · fines") : yrs[1] > 0 ? "Up to \(yrs[1]) yr\(yrs[1] == 1 ? "" : "s")" : "Harmless fun, mostly"
                 Row(icon: "mask", art: Art.crime[K["id"].string], title: K["name"].string, sub: sub, tag: energyTag(yrs[1] >= 4 ? 20 : 10), warn: true, off: young || nojob) { store.openCrime(K["id"].string) }
             }
             if store.c.fugitive { Row(icon: "exit", title: "Turn yourself in") { store.run { store.game.surrender() } } }
