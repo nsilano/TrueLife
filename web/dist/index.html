@@ -6653,6 +6653,7 @@ function workScreen(){const c=C();let h="";
  if(c.age<5)h+=card(null,`<div class="muted">You're too young for school or work. Enjoy naptime.</div>`);
  if(childActorActive())h+=li({a:"go",x:"actor",nav:true,icon:"film",art:"actor_career",title:"Child Actor",sub:"Parent-managed career · Acting skill",bar:c.actor.skill});
  for(const[k,p]of[["tv",c.actor?.show],["film",c.actor?.film]])if(p)h+=li({a:"go",x:"project|"+k,nav:true,icon:k==="tv"?"tv":"film",art:k==="tv"?"tv_season":"film_reel",title:p.title,sub:p.part+" · Performance",bar:p.perf});
+ if(!childActorActive()&&c.actor&&(c.actor.show||c.actor.film||c.actor.credits.length))h+=li({a:"go",x:"actor",nav:true,icon:"mask",art:"actor_career",title:"Actor",sub:"Your acting career"});
  if(c.job){const j=c.job;teamOf();
   h+=li({a:"go",x:"job",nav:true,icon:"briefcase",art:JOB_ART[j.id],title:jobTitle(j),sub:`${j.emp||"Your job"} · ${money(j.salary)}/yr`,bar:j.perf})}
  else if(c.retired)h+=card("Retired",`<div>${c.pension?`Your pension pays ${money(c.pension)} a year.`:"You're enjoying retirement."}</div>`);

@@ -8,6 +8,9 @@ await p.evaluate(b=>{const c=T.C();c.age=30;T.S().pending=null;T.S().pq=[];c.act
 let f=0;const ok=(n,v)=>{console.log((v?"PASS ":"FAIL ")+n);if(!v)f++};const body=()=>p.textContent("#pgbody");
 ok("actor page lists both projects and no on-set actions",await p.locator('[data-x^="project|"]').count()===2&&await p.locator('[data-x="practicePrompt"],[data-x="focus"],[data-x="quit"]').count()===0);
 await p.screenshot({path:(process.env.SHOT_DIR||"/tmp")+"/actor_hub.png"});
+await p.evaluate(()=>{T.ui.stack=[{id:"work"}];T.renderMain()});
+ok("occupation shows projects then an Actor button",await p.locator('#pgbody [data-x^="project|"]').count()===2&&await p.locator('#pgbody [data-x="actor"]').count()===1);
+await p.click('#pgbody [data-x="actor"]');ok("Actor button opens the actor menu",(await p.textContent("#pgtitle")).includes("Actor"));
 for(const [k,t] of [["tv","Show One"],["film","Film Two"]]){await p.click(`[data-x="project|${k}"]`);ok(t+" page has on-set actions",(await p.textContent("#pgtitle")).includes(t)&&await p.locator('[data-x="practicePrompt"]').count()===1);
  await p.click('[data-x="practicePrompt"]');await p.click('#mdl [data-x="practice"]');await p.waitForTimeout(200);for(let j=0;j<3&&await p.isVisible("#modal");j++){await p.locator("#modal button:visible").last().click();await p.waitForTimeout(150)}
  ok(t+" practice used on its own project",(await body()).includes("2 sessions left"));await p.click('[data-a="back"]')}

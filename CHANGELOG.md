@@ -160,6 +160,23 @@ _Last updated: 2026-12-23 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 ## [Unreleased]
 
+### Added (Actor button on the Occupation screen) – 2026-12-23, Claude
+**What the owner asked for:** Put the main actor menu career button on the Occupation tab, under the current project.
+
+**What changed for the player:**
+- Occupation shows an **Actor** row ("Your acting career") below the current project rows. It opens the main Actor page. It appears once you have an acting project or credit; child actors keep their existing row.
+
+**How it works (code):**
+- Web: `web/src/ui.js` work screen. Swift: `TrueLife/Views/WorkScreens.swift`.
+
+**Web ↔ Swift parity:** Done in both (SwiftUI parse-checked only).
+
+**Tests:** `actor_project_pages.js` taps it; all pass.
+
+**Files touched:** web/src/ui.js, web/dist/index.html, web/test/actor_project_pages.js, TrueLife/Views/WorkScreens.swift, CHANGELOG.md
+
+**Not done / follow-ups:** None.
+
 ### Changed (Actor menu: one page per project) – 2026-12-23, Claude
 **What the owner asked for:** The actor screen is a mess. Current work should just list the projects; tapping one opens its on-set items, so there's no switching shows.
 
