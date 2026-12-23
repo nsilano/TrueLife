@@ -164,7 +164,7 @@ _Last updated: 2026-12-23 by ChatGPT Â· branch `claude/youthful-edison-smj6nu` Â
 **What the owner asked for:** Put the main actor menu career button on the Occupation tab, under the current project.
 
 **What changed for the player:**
-- Occupation shows an **Actor** row ("Your acting career") below the current project rows. It opens the main Actor page. It appears once you have an acting project or credit; child actors keep their existing row.
+- Occupation shows an **Actor** row ("Your acting career") below the current project rows. It opens the main Actor page. It shows only while you are acting: with a current project, or with no other job (and not retired) and a role in the last two years. With a different job, that job's row is there instead. Child actors keep their existing row.
 
 **How it works (code):**
 - Web: `web/src/ui.js` work screen. Swift: `TrueLife/Views/WorkScreens.swift`.

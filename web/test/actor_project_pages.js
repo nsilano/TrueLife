@@ -16,4 +16,7 @@ for(const [k,t] of [["tv","Show One"],["film","Film Two"]]){await p.click(`[data
  ok(t+" practice used on its own project",(await body()).includes("2 sessions left"));await p.click('[data-a="back"]')}
 await p.click('[data-x="project|film"]');await p.click('#pgbody [data-x="quit"]');await p.locator("#modal button:visible").first().click();await p.waitForTimeout(300);
 ok("quitting returns to the actor page",await p.evaluate(()=>!T.C().actor.film&&T.ui.stack.at(-1).id==="actor"));
+const shown=(patch)=>p.evaluate(x=>{const c=T.C();c.job=null;c.retired=false;c.actor.show=c.actor.film=null;c.actor.credits=[{title:"Old",role:"Lead",age:c.age-x.ago,net:1}];if(x.job)c.job={id:"cashier",titles:["Cashier"],level:0,salary:20000,perf:50,emp:"Shop",sector:"retail",years:1};T.ui.stack=[{id:"work"}];T.renderMain();return !!document.querySelector('#pgbody [data-x="actor"]')},patch);
+ok("Actor button stays between recent roles",await shown({ago:1}));ok("gone when the last role is old",!await shown({ago:5}));
+ok("gone with a different job, which shows instead",!await shown({ago:1,job:1})&&await p.locator('#pgbody [data-x="job"]').count()===1);
 ok("no page errors",!errs.length);if(errs.length)console.log(errs);await b.close();process.exit(f?1:0)})();

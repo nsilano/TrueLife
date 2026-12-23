@@ -13,7 +13,7 @@ struct WorkScreen: View {
             if let p = c.actor?.film {
                 NavigationLink(value: Route.casting("project|film")) { Row(icon:"film",art:"film_reel",title:p.title,sub:p.part + " · Performance",bar:p.perf,nav:true) }.buttonStyle(.plain)
             }
-            if !g.childActorActive, let actor = c.actor, actor.show != nil || actor.film != nil || !actor.credits.isEmpty {
+            if !g.childActorActive, let actor = c.actor, actor.show != nil || actor.film != nil || (c.job == nil && !c.retired && actor.credits.contains { $0.age >= c.age - 2 }) {
                 NavigationLink(value: Route.casting("actor")) { Row(icon:"mask",art:"actor_career",title:"Actor",sub:"Your acting career",nav:true) }.buttonStyle(.plain)
             }
             if let j = c.job {
