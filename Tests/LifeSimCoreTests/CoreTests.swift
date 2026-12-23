@@ -2329,7 +2329,7 @@ extension CoreTests {
         let famedRate = role().rate
         XCTAssertGreaterThan(famedRate,skilledRate)
         XCTAssertGreaterThan(g.castingOdds(g.c.actor!,role()).callback,skilled.callback)
-        g.c.actor?.credits += (0..<5).map { _ in .init(title:"Credit",role:"Supporting",age:29,net:1000) }
+        g.c.actor?.credits += (0..<10).map { _ in .init(title:"Credit",role:"Supporting",age:29,net:1000) }
         XCTAssertGreaterThan(role().rate,famedRate)
         XCTAssertEqual(g.castingBoard("film").count,16)
         XCTAssertGreaterThan(g.actorAuditionLimit,5)

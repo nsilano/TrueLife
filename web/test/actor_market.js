@@ -24,7 +24,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
    a.agent=1;out.agent=castingOdds(a,r());a.agent=null;
    a.skill=90;out.skill=castingOdds(a,r());out.skillRate=r().rate;out.majorGate=castingOdds(a,castingBoard("film")[0]).book;
    c.fameDev=80;out.fameRate=r().rate;out.fameOdds=castingOdds(a,r());
-   a.credits.push(...Array.from({length:5},()=>({role:"Supporting",age:29,net:1000})));
+   a.credits.push(...Array.from({length:10},()=>({role:"Supporting",age:29,net:1000})));
    out.star=castingOdds(a,r());out.starRate=r().rate;out.starCalls=castingBoard("film").length;out.starLimit=actorAuditionLimit();
    a.agent=2;out.starAgent=castingOdds(a,r());
    const premium=castingBoard("film")[15];S().rng=910;

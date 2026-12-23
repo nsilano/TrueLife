@@ -144,12 +144,24 @@ extension Game {
     public func speakingCredits(_ a: ActorCareer?) -> Int {
         (a?.credits ?? []).filter { $0.role != "Extra" && $0.role != "Reality" }.count
     }
+    // Pay is a ladder: newcomers earn little, and fame (which includes followers) multiplies it steeply, helped by skill, experience, past earnings, the guild and awards.
     var actorRatePercent: Int {
-        let skill = c.actor?.skill ?? 0
-        let base = 45 + skill * 9 / 10 + fame * 16 / 10 + min(12, speakingCredits(c.actor)) * 4
-        let wins: Int = (c.actor?.awards ?? []).filter { $0.won && $0.mine }.count
-        let scaled: Double = Double(base) * (1 + (actorPayFactor - 1) * 0.45) * (c.actor?.guild == true ? 1.2 : 1.0)
-        return min(300, jsRound(scaled + Double(min(80, wins * 20))))
+        let a = c.actor ?? ActorCareer()
+        let skill = Double(a.skill) / 100, f = Double(fame) / 100, xp = min(1.0, Double(speakingCredits(a)) / 25)
+        let wins = (a.awards ?? []).filter { $0.won && $0.mine }.count
+        let craft: Double = 0.25 + 0.35 * skill
+        let star: Double = 1 + 100 * f * f * (0.4 + 0.6 * xp)
+        let past: Double = 1 + (actorPayFactor - 1) * 0.2
+        let extra: Double = (a.guild == true ? 1.15 : 1.0) * (1 + min(0.4, Double(wins) * 0.08))
+        return jsRound(100 * craft * star * past * extra)
+    }
+    // Big parts go to proven names: fame and speaking credits needed, by production level and role size.
+    func roleGate(_ r: CastingCall) -> (fame: Int, credits: Int)? {
+        let l = productionTier(r)
+        if l == 2 && r.tier == 3 { return (45, 8) }
+        if l == 2 && r.tier == 2 { return (25, 4) }
+        if l == 1 && r.tier == 3 { return (20, 4) }
+        return nil
     }
     public var actorAuditionLimit: Int {
         5 + fame / 20 + min(3, speakingCredits(c.actor) / 2) + (c.actor?.agent != nil ? 2 : 0) + (c.actor?.guild == true ? 1 : 0)
@@ -175,6 +187,7 @@ extension Game {
         else if spoken < required { reason = "This \(productionLabel(r).lowercased()) production requires \(required) speaking credits. You have \(spoken). Extra and reality roles do not count." }
         else if r.tier == 2 && spoken == 0 && a.credits.count < 2 { reason = "Complete at least two background jobs first." }
         else if a.skill < need { reason = "Reach \(need) acting skill with Acting Classes." }
+        else if r.fr == nil, let g = roleGate(r), f < g.fame || spoken < g.credits { reason = "A part this big goes to proven names: fame \(g.fame) and \(g.credits) speaking credits. You have fame \(f) and \(spoken)." }
         let base1: Int = a.skill * 65 / 100
         let base2: Int = min(20, 2 * a.credits.count + 3 * spoken)
         let base3: Int = f / 5 + social / 8 + (a.professional ?? 0) / 8
@@ -405,8 +418,8 @@ extension Game {
             let episodes = tv ? (role == "Recurring" ? 3 + n % 6 : [6,8,10,12,16,22,24][(n + age) % 7]) : 1
             let key = "\(kind)\(age)-\(i)", base = [0,1200,5000,16000][tier] * (2 + score / 10)
             let locked = yrCount("rate" + key)
-            let rate0 = extra ? Int(Double(100 + n * 71 % 151) * (c.actor?.guild == true ? 1.5 : 1.0) + 0.5) : locked > 0 ? locked : yrCount("offer" + key) > 0 ? Int(Double(base) * actorPayFactor) : (base * actorRatePercent + 50) / 100
-            let rate = locked > 0 || extra ? rate0 : voice ? jsRound(Double(rate0) * 0.5) : tv ? jsRound(Double(rate0) * 0.12) : jsRound(Double(rate0) * 0.6)
+            let rate0 = extra ? Int(Double(100 + n * 71 % 151) * (c.actor?.guild == true ? 1.5 : 1.0) + 0.5) : locked > 0 ? locked : (base * actorRatePercent + 50) / 100
+            let rate = locked > 0 || extra ? rate0 : voice ? jsRound(max(Double(tier) * 2000, Double(rate0) * 0.4)) : tv ? jsRound(max(Double(tier) * 800, Double(rate0) * 0.06)) : jsRound(max(Double(tier) * 3000, Double(rate0) * 0.9))
             let budget0 = extra ? (4 + n * 13 % 77) * 1000000 : score >= 75 ? (40 + n * 13 % 111) * 1000000 : score >= 45 ? (8 + n * 13 % 23) * 1000000 : (1 + n % 40) * 100000
             let rating = tv ? "TV-14" : (item[1].string == "Horror" ? "R" : (n % 3 != 0 ? "PG-13" : "PG"))
             return CastingCall(key: key, title: item[0].string, genre: item[1].string,

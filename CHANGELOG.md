@@ -160,6 +160,27 @@ _Last updated: 2026-12-23 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 ## [Unreleased]
 
+### Changed (Acting pay is a career ladder) – 2026-12-23, Claude
+**What the owner asked for:** The last balance pass cut too far. New actors earn little and can't take big jobs; with experience, fame and followers they take bigger jobs and become millionaires.
+
+**What changed for the player:**
+- Rough best film / TV episode: newcomer $3k / $800; working $85k / $4k; established $1.2M / $78k; star $5M / $390k; maxed $12M / $900k. Franchise first film $250k to $11M+, then +18% a film; box office share 3% at fame 80+.
+- Minimums by role size (tier 1–3): film $3k, voice $2k, TV episode $800, each times the tier.
+- Big parts are locked: major studio lead needs fame 45 and 8 speaking credits; major supporting fame 25 and 4; studio lead fame 20 and 4. Reboots of your own titles are exempt.
+- Contracts already signed keep their old rate.
+
+**How it works (code):**
+- `actorRatePercent` = 100 × (0.25+0.35·skill) × (1+100·fame²·(0.4+0.6·min(1,credits/25))) × past earnings (1+0.2·(factor−1)) × guild 1.15 × awards (up to 1.4). Film ×0.9, TV ×0.06, voice ×0.4. New `roleGate`. Franchise rate 250000 + fame²×1000 + credits×40000.
+- Web `work.js`; Swift `Acting.swift`, `ActorUniverse.swift`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `swift test` 111/111; acting web tests pass (credits raised in `actor_market.js`, `testActorMarket`). `icon_audit_render.js` and `icon_audit_ui.js` fail with and without this change.
+
+**Files touched:** web/src/work.js, web/dist/index.html, web/test/actor_market.js, TrueLife/Core/{Acting,ActorUniverse}.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Playtest restarted on this balance.
+
 ### Added (Actor button on the Occupation screen) – 2026-12-23, Claude
 **What the owner asked for:** Put the main actor menu career button on the Occupation tab, under the current project.
 
