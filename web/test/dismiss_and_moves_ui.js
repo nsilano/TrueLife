@@ -4,7 +4,7 @@ const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("nod
  const url="http://localhost/dismiss-and-moves",h=fs.readFileSync(__dirname+"/../dist/index.html","utf8"),i=h.lastIndexOf("}");
  await p.route(url,r=>r.fulfill({contentType:"text/html",body:h.slice(0,i)+";window.T={C,ui,renderMain,startFight,S:()=>S};"+h.slice(i)}));
  await p.goto(url);await p.click('[data-a="born"]');
- await p.evaluate(()=>{const c=T.C();c.age=25;c.money=1e7;c.actor={skill:100,renown:60,credits:[],agent:null,show:{title:"Test Series",genre:"Comedy",studio:"Test",part:"Actor",role:"Regular",season:2,episodes:10,rate:1000,cut:8,pop:80,perf:80,script:80,cast:[]}};T.S().pending=null;T.S().pq=[];T.ui.stack=[{id:"work"},{id:"actor"}];T.renderMain()});
+ await p.evaluate(()=>{const c=T.C();c.age=25;c.money=1e7;c.actor={skill:100,renown:60,credits:[],agent:null,show:{title:"Test Series",genre:"Comedy",studio:"Test",part:"Actor",role:"Regular",season:2,episodes:10,rate:1000,cut:8,pop:80,perf:80,script:80,cast:[]}};T.S().pending=null;T.S().pq=[];T.ui.stack=[{id:"work"},{id:"actor"},{id:"project",arg:"tv"}];T.renderMain()});
  await p.click('[data-a="casting"][data-x="details"]');
  assert.deepEqual(await p.locator('#mdl .opts button').allTextContents(),["Back"]);
  await p.locator('#mdl .opts button').click();assert.equal(await p.locator('#modal:visible').count(),0);

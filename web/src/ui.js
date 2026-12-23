@@ -272,7 +272,7 @@ function workScreen(){const c=C();let h="";
  if(c.prison){const p=c.prison;return{title:"Prison",html:card("Prison",`<div class="big">Inmate</div>`+il("Crime",p.crime)+il("Sentence",`${p.total} years`)+il("Served",`${p.served} years`)+il("Left",`${p.left} years`)+statRow("Behavior",p.behave)+`<div class="muted">Prison activities are in the Activities tab.</div>`)}}
  if(c.age<5)h+=card(null,`<div class="muted">You're too young for school or work. Enjoy naptime.</div>`);
  if(childActorActive())h+=li({a:"go",x:"actor",nav:true,icon:"film",art:"actor_career",title:"Child Actor",sub:"Parent-managed career · Acting skill",bar:c.actor.skill});
- if(activeProduction()){const s=activeProduction();h+=li({a:"go",x:"actor",nav:true,icon:"film",art:s===c.actor.show?"tv_season":"film_reel",title:s.title,sub:s.part+" · Performance",bar:s.perf})}
+ for(const[k,p]of[["tv",c.actor?.show],["film",c.actor?.film]])if(p)h+=li({a:"go",x:"project|"+k,nav:true,icon:k==="tv"?"tv":"film",art:k==="tv"?"tv_season":"film_reel",title:p.title,sub:p.part+" · Performance",bar:p.perf});
  if(c.job){const j=c.job;teamOf();
   h+=li({a:"go",x:"job",nav:true,icon:"briefcase",art:JOB_ART[j.id],title:jobTitle(j),sub:`${j.emp||"Your job"} · ${money(j.salary)}/yr`,bar:j.perf})}
  else if(c.retired)h+=card("Retired",`<div>${c.pension?`Your pension pays ${money(c.pension)} a year.`:"You're enjoying retirement."}</div>`);
@@ -496,7 +496,7 @@ function personScreen(id){const p=person(id),c=C();
  return{title:p.first,html:h}}
 
 function fameScreen(){return {title:"Fame",html:fameAvailable()?card(null,statRow("Fame",fame())+il("Status",fameWord()))+FAME_ACTS.map(([k,title,sub,icon])=>li({a:"fameact",x:k,title,sub:yrCount("fame:"+k)?"Done this year":sub,icon,art:{book:"memoir_book",commercial:"commercial_shoot",crash:"crash_out",photo:"photo_shoot",talk:"talk_show"}[k],off:!!yrCount("fame:"+k)})).join(""):card(null,"Celebrity opportunities require fame of 10 or more.")}}
-const SCREENS={actorlegacy:actorLegacyScreen,actorcontacts:actorContactsScreen,endorsements:endorsementsScreen,actorteam:actorTeamScreen,teamrole:actorTeamRole,universe:universeScreen,love:loveScreen,fame:fameScreen,schoolinfo:schoolInfoScreen,me:meScreen,work:workScreen,assets:assetsScreen,people:peopleScreen,activities:activitiesScreen,
+const SCREENS={project:projectScreen,actorlegacy:actorLegacyScreen,actorcontacts:actorContactsScreen,endorsements:endorsementsScreen,actorteam:actorTeamScreen,teamrole:actorTeamRole,universe:universeScreen,love:loveScreen,fame:fameScreen,schoolinfo:schoolInfoScreen,me:meScreen,work:workScreen,assets:assetsScreen,people:peopleScreen,activities:activitiesScreen,
  jobs:jobsScreen,sector:sectorScreen,education:educationScreen,program:programScreen,finances:financesScreen,investments:investmentsScreen,properties:propertiesScreen,
  vehicle:vehicleScreen,buycar:buycarScreen,belongings:belongingsScreen,licenses:licensesScreen,group:groupScreen,lifestyle:lifestyleScreen,crime:crimeScreen,pmind:pmindScreen,pjobs:pjobsScreen,pgangs:pgangsScreen,pletter:pletterScreen,pyard:pyardScreen,inmate:inmateScreen,relocate:relocateScreen,
  anything:anythingScreen,person:personScreen,petshop:petShopScreen};
@@ -725,7 +725,7 @@ const H={
   ui.stack=[{id:x}];ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain();$("pgbody").scrollTop=0},
  go:x=>{const[id,arg]=split(x);push(id,arg||undefined)},
  fameact:x=>{ui.buy=null;if(x==="cancel"){renderMain();return}out(fameAction(x))},
- casting:x=>{ui.buy=null;if(x==="cancel"){renderMain();return}const was=activeProduction(),r=actorAction(x);if(r.ok&&!was&&activeProduction()){ui.stack=[{id:"work"},{id:"actor"}];$("pgbody").scrollTop=0}if(r.ask)save();out(r)},
+ casting:x=>{ui.buy=null;if(x==="cancel"){renderMain();return}const was=activeProduction(),r=actorAction(x);const top=ui.stack[ui.stack.length-1];if(top?.id==="project"&&!(top.arg==="tv"?C().actor?.show:C().actor?.film))ui.stack.pop();if(r.ok&&!was&&activeProduction()){ui.stack=[{id:"work"},{id:"actor"}];$("pgbody").scrollTop=0}if(r.ask)save();out(r)},
  erchoice:x=>{ui.buy=null;if(x==="cancel")renderMain();else out(runAct("er",x))},
  kidpay:x=>{const q=x.split("|");ui.buy=null;if(q[0]==="cancel"){renderMain();return}KIDPAY=q[0];try{out(runAct(q[1],q.slice(2).join("|")||undefined))}finally{KIDPAY=null}},
  petopen:x=>{ui.buy=petInfo(x);renderMain()},petbuy:x=>{ui.buy=null;out(act(5,()=>petBuy(x)))},

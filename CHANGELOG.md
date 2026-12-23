@@ -160,6 +160,26 @@ _Last updated: 2026-12-23 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 ## [Unreleased]
 
+### Changed (Actor menu: one page per project) – 2026-12-23, Claude
+**What the owner asked for:** The actor screen is a mess. Current work should just list the projects; tapping one opens its on-set items, so there's no switching shows.
+
+**What changed for the player:**
+- Actor page: career summary, Current work (one row per TV show and film), Franchise, Find work, My team, Business, Your career.
+- Each project has its own page: performance, popularity, Cast & Crew, Voice Lessons (voice jobs), Develop Character, Commit to the role, Practice, Publicity Stunt, Quit.
+- "Switch project" is gone. The Occupation screen lists each project and opens its page directly.
+
+**How it works (code):**
+- Web: `screens2.js` `projectRows`, `projectScreen('tv'|'film')` (sets `projFocus`), replaces `productionScreen`; `ui.js` screen map, Occupation rows, and return to Actor when a project ends.
+- Swift: `Views/WorkScreens.swift` pages `project|tv`, `project|film`, Occupation rows.
+
+**Web ↔ Swift parity:** Done in both (SwiftUI parse-checked only).
+
+**Tests:** New `actor_project_pages.js`; updated `actor.js`, `dismiss_and_moves_ui.js`; related actor tests pass.
+
+**Files touched:** web/src/{screens2,ui}.js, web/dist/index.html, web/test/{actor_project_pages,actor,dismiss_and_moves_ui}.js, TrueLife/Views/WorkScreens.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Check in Xcode.
+
 ### Fixed (child actor "Stop Acting" button, old web tests) – 2026-12-23, Claude
 **What the owner asked for:** "Balance and fix everything."
 
