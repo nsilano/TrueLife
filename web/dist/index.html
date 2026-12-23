@@ -5151,7 +5151,7 @@ function speakingCredits(a=C().actor){return (a?.credits||[]).filter(x=>!["Extra
 // Pay is a ladder: newcomers earn little, and fame (which includes followers) multiplies it steeply, helped by skill, experience, past earnings, the guild and awards.
 function actorRatePercent(){
  const a=C().actor,skill=(a?.skill||0)/100,f=fame()/100,xp=Math.min(1,speakingCredits(a)/25),wins=(a?.awards||[]).filter(w=>w.won&&w.mine).length;
- return Math.round(100*(.25+.35*skill)*(1+100*f*f*(.4+.6*xp))*(1+1.2*f*f*f*f*xp)*(1+(actorPayFactor()-1)*.2)*(a?.guild?1.15:1)*(1+Math.min(.4,wins*.08)))
+ return Math.round(100*(.25+.35*skill)*(1+100*f*f*(.4+.6*xp))*(1+1.2*f*f*f*f*xp)*(1+(actorPayFactor()-1)*.2)*(a?.guild?1.2:1)*(1+Math.min(.4,wins*.08)))
 }
 // Big parts go to proven names: [fame, speaking credits] needed, by production level and role size.
 function roleGate(r){const l=productionTier(r);return l===2&&r.tier===3?[45,8]:l===2&&r.tier===2?[25,4]:l===1&&r.tier===3?[20,4]:null}
@@ -5204,8 +5204,11 @@ function castingBoard(kind){
   const score=i>=10?70+n%26:tv&&i===9?0:91-9*i+n%9,episodes=tv?(role==="Recurring"?3+n%6:[6,8,10,12,16,22,24][(n+age)%7]):1;
   const key=kind+age+"-"+i,base=[0,1200,5000,16000][tier]*(2+Math.floor(score/10));
   const rate0=extra?Math.round((100+n*71%151)*(C().actor?.guild?1.5:1)):yrCount("rate"+key)||Math.round(base*actorRatePercent()/100),rate=yrCount("rate"+key)||extra?rate0:voice?Math.round(Math.max(tier*2000,rate0*.4)):tv?Math.round(Math.max(tier*1500,rate0*.06)):Math.round(Math.max(tier*3000,rate0*.9));
-  return {key,title,genre,job:extra?CASTING.extras[n%5]:part,icon:tv?"📺":icon,role,tier,score,episodes,rate,script:30+n*23%70,season:score?2+n%8:1,part:extra?CASTING.extras[n%5]:names.get(actorNameKey(kind,title)),
-   rating:tv?"TV-14":genre==="Horror"?"R":n%3?"PG-13":"PG",director:CASTING.directors[(n+age)%7],studio:CASTING.studios[n%5],voice,fmt,budget:(voice?.4:1)*(extra?(4+n*13%77)*1000000:score>=75?(40+n*13%111)*1000000:score>=45?(8+n*13%23)*1000000:(1+n%40)*100000)}
+  const budget=(voice?.4:1)*(extra?(4+n*13%77)*1000000:score>=75?(40+n*13%111)*1000000:score>=45?(8+n*13%23)*1000000:(1+n%40)*100000);
+  // Fresh offers never pay more than the production could afford.
+  const paid=extra||yrCount("rate"+key)?rate:Math.min(rate,Math.round(budget*(tv?.015:.2)));
+  return {key,title,genre,job:extra?CASTING.extras[n%5]:part,icon:tv?"📺":icon,role,tier,score,episodes,rate:paid,script:30+n*23%70,season:score?2+n%8:1,part:extra?CASTING.extras[n%5]:names.get(actorNameKey(kind,title)),
+   rating:tv?"TV-14":genre==="Horror"?"R":n%3?"PG-13":"PG",director:CASTING.directors[(n+age)%7],studio:CASTING.studios[n%5],voice,fmt,budget}
  })).filter(r=>!tv||r.fr||!C().actor?.credits.some(x=>x.season&&x.title===r.title))}
 function productionTier(r){return r.score>=75?2:r.score>=45?1:0}
 function productionLabel(r){return ["Independent","Studio","Major studio"][productionTier(r)]}
@@ -5531,7 +5534,7 @@ if(r.fr&&!yrCount("offer"+key)&&!yrCount("closed"+key)){c.yr.uses["offer"+key]=(
  if(tv){
   a.show={...r,payOrPlay:yrCount(payKey)===2,exclusive:!!yrCount(exKey),year:c.age,cut,pop:r.score||45,perf:Math.floor(a.skill*.6),cast:[]};
   const fo=r.fr&&a.fr.find(x=>x.id===r.fr);if(fo){seedCast(a.show,fo);a.fr=a.fr.filter(x=>x!==fo)}
-  ensureCast(a.show);return done("Contract signed","You play "+r.part+" in "+r.title+". Practice from Actor before aging up. You'll earn "+money(r.rate)+" per episode for "+r.episodes+" episodes at season end.")}
+  ensureCast(a.show);return done("Contract signed","You play "+r.part+" in "+r.title+". Practice from the project's page before aging up. You'll earn "+money(r.rate)+" per episode for "+r.episodes+" episodes at season end.")}
  if(!extra){
   a.film={payOrPlay:yrCount(payKey)===2,exclusive:!!yrCount(exKey),voice:!!r.voice,fmt:r.fmt,title:r.title,role:r.role,part:r.part,genre:r.genre,studio:r.studio,year:c.age,rate:r.rate,cut,score:r.score,script:r.script,perf:Math.floor(a.skill*.6),cast:[],pop:r.score,fame:fame(),budget:r.budget,share:Math.max(0,yrCount("filmShare"+key)-1)};
   const fo=r.fr&&a.fr.find(x=>x.id===r.fr);if(fo){seedCast(a.film,fo);a.fr=a.fr.filter(x=>x!==fo)}

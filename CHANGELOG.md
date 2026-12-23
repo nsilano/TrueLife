@@ -160,6 +160,24 @@ _Last updated: 2026-12-23 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 ## [Unreleased]
 
+### Fixed (Audit of the new acting features) – 2026-12-23, Claude
+**What the owner asked for:** Audit the new features and make sure they make sense.
+
+**What changed for the player:**
+- A new offer never pays more than the production can afford: film at most 20% of its budget, a TV episode at most 1.5%. A small indie can no longer pay millions. Franchise returns and already-quoted offers are exempt.
+- Guild members' new contracts pay 20% more again, as the Guild screen says (it had dropped to 15%).
+- Signing a TV contract now says to practice from the project's page.
+
+**How it works (code):** web `work.js` `castingBoard`, `actorRatePercent`; Swift `Acting.swift`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `swift test` 111/111; web suite run. `roul.js` fails (it did before today's changes); `casino.js` and `jet_vacation_ui.js` failed once under load and pass alone.
+
+**Files touched:** web/src/work.js, web/dist/index.html, TrueLife/Core/Acting.swift, CHANGELOG.md
+
+**Not done / follow-ups:** iPhone screens not compiled.
+
 ### Changed (A-list pay matches real-world figures) – 2026-12-23, Claude
 **What the owner asked for:** Research what real A-list actors make and match it, while still letting actors work up to it.
 

@@ -153,7 +153,7 @@ extension Game {
         let star: Double = 1 + 100 * f * f * (0.4 + 0.6 * xp)
         let aList: Double = 1 + 1.2 * f * f * f * f * xp
         let past: Double = 1 + (actorPayFactor - 1) * 0.2
-        let extra: Double = (a.guild == true ? 1.15 : 1.0) * (1 + min(0.4, Double(wins) * 0.08))
+        let extra: Double = (a.guild == true ? 1.2 : 1.0) * (1 + min(0.4, Double(wins) * 0.08))
         return jsRound(100 * craft * star * aList * past * extra)
     }
     // Big parts go to proven names: fame and speaking credits needed, by production level and role size.
@@ -422,12 +422,15 @@ extension Game {
             let rate0 = extra ? Int(Double(100 + n * 71 % 151) * (c.actor?.guild == true ? 1.5 : 1.0) + 0.5) : locked > 0 ? locked : (base * actorRatePercent + 50) / 100
             let rate = locked > 0 || extra ? rate0 : voice ? jsRound(max(Double(tier) * 2000, Double(rate0) * 0.4)) : tv ? jsRound(max(Double(tier) * 1500, Double(rate0) * 0.06)) : jsRound(max(Double(tier) * 3000, Double(rate0) * 0.9))
             let budget0 = extra ? (4 + n * 13 % 77) * 1000000 : score >= 75 ? (40 + n * 13 % 111) * 1000000 : score >= 45 ? (8 + n * 13 % 23) * 1000000 : (1 + n % 40) * 100000
+            // Fresh offers never pay more than the production could afford.
+            let budget1: Int = voice ? jsRound(Double(budget0) * 0.4) : budget0
+            let paid: Int = extra || locked > 0 ? rate : min(rate, jsRound(Double(budget1) * (tv ? 0.015 : 0.2)))
             let rating = tv ? "TV-14" : (item[1].string == "Horror" ? "R" : (n % 3 != 0 ? "PG-13" : "PG"))
             return CastingCall(key: key, title: item[0].string, genre: item[1].string,
                 job: extra ? table["extras"][n % 5].string : item[2].string, role: role, rating: rating,
                 director: table["directors"][(n + age) % 7].string, studio: table["studios"][n % 5].string,
                 part: extra ? table["extras"][n % 5].string : names[actorNameKey(kind,item[0].string)] ?? item[2].string, season: score > 0 ? 2 + n % 8 : 1, script: 30 + n * 23 % 70,
-                tier: tier, score: score, episodes: episodes, rate: rate, budget: voice ? jsRound(Double(budget0) * 0.4) : budget0, voice: voice, fmt: voice ? item[4].string : "")
+                tier: tier, score: score, episodes: episodes, rate: paid, budget: budget1, voice: voice, fmt: voice ? item[4].string : "")
         }
         return franchiseRows(kind) + normal.filter { r in !tv || !(c.actor?.credits.contains { $0.season != nil && $0.title == r.title } ?? false) }
     }
@@ -779,7 +782,7 @@ extension Game {
             var list: [ActorCareer.Member] = []
             if let fid = r.fr, let fo = a.fr?.first(where: { $0.id == fid }) { list = seedActorCast(fo); a.show?.lin = .init(root: fo.root, n: fo.n, ln: fo.ln); a.fr = a.fr?.filter { $0.id != fid } }
             ensureActorCast(&list); a.show?.cast = list; a.show?.payOrPlay = yrCount(payKey)==2; a.show?.exclusive = yrCount(exKey)>0
-            return R("You play \(r.part) in \(r.title). Practice from Actor before aging up. You'll earn \(Fmt.money(rate)) per episode for \(r.episodes) episodes at season end.",title:"Contract signed")
+            return R("You play \(r.part) in \(r.title). Practice from the project's page before aging up. You'll earn \(Fmt.money(rate)) per episode for \(r.episodes) episodes at season end.",title:"Contract signed")
         }
         if !extra {
             a.film = .init(title:r.title,role:r.role,part:r.part,genre:r.genre,studio:r.studio,year:c.age,rate:rate,cut:cut,score:r.score,script:r.script,perf:a.skill * 6 / 10,fame:fame,budget:r.budget,share:max(0,yrCount("filmShare" + key) - 1),pop:r.score)
