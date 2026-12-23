@@ -1740,7 +1740,7 @@ const garageValue=()=>(C().garage||[]).reduce((s,g)=>s+g.value,0);
 const upkeepOf=p=>Math.round(p.value*(.0008+(100-clamp(p.cond??60))*.000012));
 const propertyTax=p=>Math.round(p.value*CI().ptax);
 const rentOf=p=>p.tn?p.tn.rent*12:(p.rented===false?0:Math.round(p.value*.10*Math.sqrt(Math.max(25,p.cond??60)/100)));
-const netWorth=()=>{const c=C();return Math.round(c.money+c.invest+bizValue(c.biz||null)+homeEquity()+propsEquity()+garageValue()+allCars().reduce((s,k)=>s+(k.stolen?fenceValue(k):k.value-(k.loan||0)),0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0))};
+const netWorth=()=>{const c=C();return Math.round(c.money+c.invest+bizStake(c.biz||null)+homeEquity()+propsEquity()+garageValue()+allCars().reduce((s,k)=>s+(k.stolen?fenceValue(k):k.value-(k.loan||0)),0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0))};
 const highestDegree=()=>C().ed.degrees.reduce((b,d)=>!b||d.level>=b.level?d:b,null);
 const degLabel=d=>["associate","bachelor","master"].includes(d.id)?`${d.name} in ${d.field}`:d.name;
 const eduLevel=()=>{const c=C(),t=highestDegree();return t?t.level:c.ed.diploma?1:0};
@@ -2362,7 +2362,7 @@ function choose0(i){const p=S.pending;if(!p)return;S.pending=null;
  if(p.kind==="grad"){if(p.id==="gradc"){write(["You decided to keep studying.","You started looking for a job in your field.","You decided to take some time off and enjoy it."][i]||"You took a breath.");if(i===2)add("mood",3);return}write(["You decided to go to college.","You decided to join the workforce and start earning.","You decided to join the military.","You decided to take some time off and figure things out."][i]||"You took a breath.");if(i===3)add("mood",3);return}
  if(p.kind==="party")return resolveParty(p,i);if(p.kind==="tenant")return resolveTenant(p,i);if(p.kind==="moveout")return resolveMoveOut(p,i);if(p.kind==="inspdmg")return resolveInspDmg(p,i);if(p.kind==="cargift")return resolveCarGift(p,i);if(p.kind==="kid")return resolveKid(p,i);
  if(p.kind==="trial")return resolveTrial(p,i);if(p.kind==="arrest")return resolveArrest(p,i);if(p.kind==="riot")return resolveRiot(p,i);if(p.kind==="nolicense")return resolveNoLicense(p,i);if(p.kind==="lawyer")return resolveLawyer(p,i);if(p.kind==="plea")return resolvePlea(p,i);
- if(p.kind==="visa")return resolveVisa(p,i);if(["carpet","award","scandal","fan","legacy","reboot","universe","tvraise","industry","pressTour"].includes(p.kind))return resolveActing(p,i);
+ if(p.kind==="visa")return resolveVisa(p,i);if(p.kind==="bizev")return bizResolve(p,i);if(["carpet","award","scandal","fan","legacy","reboot","universe","tvraise","industry","pressTour"].includes(p.kind))return resolveActing(p,i);
  if(p.kind==="meet")return resolveMeet(p,i);
  const e=EVENTS.find(x=>x.id===p.id);
  if(!e||!e.choices[i]||!p.choices[i].ok)return;
@@ -4195,7 +4195,7 @@ const willHeir=()=>{const c=C();return c.heir&&c.people.find(p=>p.id===c.heir&&p
 const estRule=()=>CI().est||[0,0];
 // What's left after debts and estate tax. Assets are sold (cars and toys first, homes last) when the cash can't cover the tax.
 function estatePlan(){const c=C(),E=estRule(),gross=netWorth(),tax=Math.max(0,Math.round((gross-E[0])*E[1]));
- let cash=c.money+c.invest+bizValue(c.biz||null)-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0);
+ let cash=c.money+c.invest+bizStake(c.biz||null)-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0);
  const home=homeInfo().kind==="own"?[{k:"home",o:c.home,v:Math.round(c.home.value-c.home.mortgage),n:homeName()}]:[];
  const sell=[...allCars().map(o=>({k:"car",o,v:Math.round(o.value-(o.loan||0)),n:carInfo(o).name})),...(c.garage||[]).map(o=>({k:"garage",o,v:o.value,n:o.name})),...c.items.map(o=>({k:"item",o,v:itemValue(o),n:o.name})),
   ...(c.props||[]).map(o=>({k:"prop",o,v:Math.round(o.value-o.mortgage),n:o.addr||o.name})).sort((a,b)=>a.v-b.v),...home];
@@ -6079,7 +6079,7 @@ const bizName=()=>pick(BIZ_A)+" "+pick(BIZ_B);
 // Demand and competition move each year and are shared by the industry list, listings and your company.
 function bizMarket(){
  const c=C();let m=S.bizM;
- if(!m||m.age!==c.age||m.who!==c.first+c.last){m=S.bizM={age:c.age,who:c.first+c.last,d:{},c:{},sale:[]};
+ if(!m||m.age!==c.age||m.who!==c.first+c.last){m=S.bizM={age:c.age,who:c.first+c.last,d:{},c:{},sale:[],mood:ri(10,90)};
   for(const i of BIZ_IND){m.d[i.id]=ri(8,98);m.c[i.id]=ri(10,92)}
   const pool=BIZ_IND.slice();for(let n=0;n<8;n++){const i=pool.splice(ri(0,pool.length-1),1)[0],locs=pick([1,1,1,2,2,3,5]),net=Math.round(px(i.cost)*(.08+m.d[i.id]/100*.18)*locs*(ri(75,125)/100));
    m.sale.push({id:n,ind:i.id,name:bizName(),locs,net,rev:Math.round(net*(ri(24,34)/10)),price:Math.round(Math.max(px(i.cost)*locs*1.1,net*ri(70,90)/10)/1000)*1000,capital:Math.round(px(i.cost)*.25*locs),sold:false})}}
@@ -6099,7 +6099,7 @@ function bizDemandUnits(b,p){
  const i=bizInd(b.ind),m=bizMarket(),d=m.d[i.id],comp=m.c[i.id],n=b.products.length;
  const market=px(i.cost)*.7*(.3+d/100*1.4)*(1.3-comp/100*.6)*(1+(b.locs-1)*.85);
  const crew=b.staff.length?b.staff.reduce((t,s)=>t+s.skill*.5+s.morale*.5,0)/b.staff.length/100:0,staffed=Math.min(1,b.staff.length/(b.locs*4));
- const run=(.7+crew*.6)*(.35+staffed*.65)*(.85+b.perf/100*.3)*(.6+p.sup.q/100*.8);
+ const known=1+(b.brand||0)/100*.3,run=known*(.7+crew*.6)*(.35+staffed*.65)*(.85+b.perf/100*.3)*(.6+p.sup.q/100*.8);
  const price=Math.min(1.8,Math.pow(px(bizPrice(p.type))/p.price,2));
  return Math.max(0,Math.round(market*Math.pow(n,.25)/n*run*price/px(bizPrice(p.type))))
 }
@@ -6107,7 +6107,75 @@ function bizDemandUnits(b,p){
 function bizForecast(b){let rev=0,cogs=0;for(const p of b.products){const sold=Math.min(p.units,bizDemandUnits(b,p));rev+=sold*p.price;cogs+=p.units*p.sup.cost}
  return{rev:Math.round(rev),cogs:Math.round(cogs),payroll:bizPayroll(b),rent:bizRent(b),salary:b.salary}}
 // Buyers pay more for a longer track record, so flipping a new company doesn't pay. "track" is the history a bought company came with.
-function bizValue(b=C().biz){return b?Math.max(0,Math.round(b.capital+Math.max(0,b.net)*Math.min(5,(b.years+(b.track||0))*1.5)+px(bizInd(b.ind).cost)*b.locs*.3)):0}
+function bizValue(b=C().biz){return b?Math.max(0,Math.round(b.capital-(b.loan||0)+Math.max(0,b.net)*Math.min(5,(b.years+(b.track||0))*1.5)+px(bizInd(b.ind).cost)*b.locs*.3)):0}
+// ---- Ownership: outside investors, the stock market and your stake ----
+const bizOwn=b=>b.own??100;
+const bizCap=b=>b.pub?Math.round(b.pub.price*b.pub.shares):bizValue(b);
+function bizStake(b=C().biz){return b?Math.round(bizCap(b)*bizOwn(b)/100):0}
+const bizOutside=b=>bizOwn(b)<99.5;
+const bizSharePrice=p=>money(Math.round(p*100)/100);
+// New shares dilute everyone who already owns a piece; the newcomer gets pct of the company.
+function bizDilute(b,pct,name){const k=1-pct/100;b.own=bizOwn(b)*k;b.holders=(b.holders||[]).map(h=>({name:h.name,pct:h.pct*k}));const h=b.holders.find(x=>x.name===name);if(h)h.pct+=pct;else b.holders.push({name,pct})}
+// With shareholders in the room, the board limits what you can take out.
+function bizPayCap(b){return Math.max(px(20000),Math.round(Math.max(0,b.net)*.15))}
+function bizBonusCap(b){const half=Math.floor(Math.max(0,b.capital-(b.loan||0))*.5);return bizOutside(b)?Math.min(half,Math.floor(Math.max(0,b.net)*.25)):half}
+const BIZ_FUNDS=["Quillon Capital","Brightwater Partners","Ashgrove Ventures","Tallow Street Fund","Mrs. Oyelaran","The Pemberton Trust","Sandpiper Angels","Kestrel Holdings"];
+// name, cost as a share of startup cost, brand gained
+const BIZ_ADS=[["Flyers and posters",.01,6],["Local ads",.03,14],["Creator partnership",.05,20],["TV spot",.12,35]];
+const BIZ_GUIDE=[["Cautious",.9,.06,8,10],["Steady",1.1,.1,12,12],["Bold",1.35,.18,16,22]];
+const bizMood=()=>bizMarket().mood??50;
+function bizIpoStop(b){return b.pub?"You're already public.":b.years<3?"Banks want three years of results under you.":b.net<=0?"You need a profitable year first.":bizValue(b)<px(1000000)?"The company needs to be worth at least "+money(px(1000000))+".":null}
+// Cash out of the whole company at a given total price: you get your share.
+function bizExit(total,line){const c=C(),b=c.biz,n=Math.round(total*bizOwn(b)/100);c.money+=n;c.biz=null;write(line+" Your share was "+money(n)+".");return n}
+// ---- Yearly dilemmas ----
+// id: [title, text, choices]
+const BIZ_EV={
+ inspect:["Inspector at the door","A safety inspector found problems at your company.",["Fix everything properly","Offer a quiet \"fee\"","Ignore the report"]],
+ review:["A bad review goes viral","Thousands of people are reading about a terrible visit.",["Apologize publicly","Clap back","Say nothing"]],
+ shortage:["Supply shortage","Your main material is suddenly hard to get.",["Pay the premium","Sell what you have","Use a cheaper source"]],
+ pricewar:["A rival slashes prices","A competitor opened nearby and is undercutting you.",["Cut your prices","Out-advertise them","Hold firm"]],
+ raise:["The staff want more","Your team has asked for better pay.",["Give raises","One-time bonus","Say no"]],
+ lawsuit:["You're being sued","A customer says your product hurt them.",["Settle","Fight it in court"]],
+ breakin:["Customer data leaked","Someone got into your payment system.",["Come clean and upgrade","Hush it up"]],
+ abroad:["An overseas offer","A partner wants to open your business abroad with you.",["Fund the expansion","Pass"]],
+ poach:["A rival wants your best worker","Your strongest employee has another offer.",["Make a counter-offer","Wish them well"]],
+ takeover:["A takeover offer","A larger company wants to buy yours.",["Accept the offer","Turn it down"]],
+ vote:["The board calls a vote","Shareholders have lost confidence and want a new CEO.",["Make your case","Step down"]]
+};
+function bizEvent(id,rows,meters){const c=C(),E=BIZ_EV[id];queueP({kind:"bizev",ctx:{id,n:rows?.n},cat:"Business",title:E[0],tone:"friend",text:E[1],rows:rows?.r,meters,choices:opts(...E[2])})}
+function bizRollEvent(){
+ const c=C(),b=c.biz;if(!b||b.years<1||c.prison)return;
+ if(b.pub&&b.pub.conf<25&&bizOwn(b)<50&&ch(.6))return bizEvent("vote",{r:[["Your stake",Math.round(bizOwn(b))+"%"]]},[["Shareholder confidence",b.pub.conf]]);
+ if(b.years>=3&&ch(b.pub?.07:.04)){const total=Math.round(bizCap(b)*ri(125,160)/100);return bizEvent("takeover",{n:total,r:[["Offer for the company",money(total)],["Your share",money(Math.round(total*bizOwn(b)/100))]]})}
+ if(!ch(.35))return;
+ const pool=["inspect","review","shortage","pricewar","raise","lawsuit","breakin"];if(b.years>=2&&b.capital>=px(bizInd(b.ind).cost))pool.push("abroad");if(b.staff.length)pool.push("poach");
+ bizEvent(pick(pool))}
+function bizResolve(p,i){
+ const c=C(),b=c.biz;if(!b)return;const K=px(bizInd(b.ind).cost),id=p.ctx.id;
+ const pay=f=>{const n=Math.round(K*f);b.capital-=n;return money(n)},brand=d=>{b.brand=clamp((b.brand||0)+d)},conf=d=>{if(b.pub)b.pub.conf=clamp(b.pub.conf+d)},mor=d=>{for(const s of b.staff)s.morale=clamp(s.morale+d)};
+ let msg="";
+ if(id==="inspect"){if(i===0)msg="You fixed every item for "+pay(.03)+". The inspector signed off.";else if(i===1){const f=pay(.01);if(ch(.25)){pay(.08);brand(-20);conf(-15);c.record++;msg="The inspector reported the bribe. Fines and the news story hurt badly."}else msg="The problem quietly went away for "+f+"."}else if(ch(.4)){msg="Ignoring it cost you a "+pay(.06)+" fine.";brand(-10)}else msg="Nothing came of it, this time."}
+ if(id==="review"){if(i===0){brand(ri(3,10));msg="Your apology landed well."}else if(i===1){if(ch(.5)){brand(18);msg="Your comeback went viral. People love it."}else{brand(-20);conf(-8);msg="It looked petty. People are boycotting."}}else{brand(-6);msg="The story faded, slowly."}}
+ if(id==="shortage"){if(i===0)msg="You paid "+pay(.03)+" to keep the shelves full.";else if(i===1){brand(-10);msg="Empty shelves sent customers elsewhere."}else{const x=b.products[0];if(x)x.sup={name:"Backlot Supply",q:Math.max(5,x.sup.q-20),cost:Math.round(x.sup.cost*85)/100};msg="The cheaper source is noticeably worse."}}
+ if(id==="pricewar"){if(i===0){for(const x of b.products)x.price=Math.round(x.price*85)/100;msg="Your prices are down 15%."}else if(i===1){msg="You spent "+pay(.04)+" on advertising.";brand(8)}else if(bizMarket().c[b.ind]>50){brand(-12);msg="Customers drifted to the cheaper rival."}else msg="Your regulars stayed. The rival is struggling."}
+ if(id==="raise"){if(i===0){b.comp=Math.min(4,b.comp+1);mor(10);msg="Raises all round. The mood lifted."}else if(i===1){const n=Math.round(bizPayroll(b)*.08);b.capital-=n;mor(5);msg="You shared "+money(n)+" in bonuses."}else{mor(-12);if(b.staff.length&&ch(.3)){const s=b.staff.splice(ri(0,b.staff.length-1),1)[0];msg=s.name+" quit over it."}else msg="The team is not happy."}}
+ if(id==="lawsuit"){if(i===0)msg="You settled for "+pay(.04)+".";else if(ch(.6))msg="You won. Legal fees were "+pay(.01)+".";else{msg="You lost and paid "+pay(.12)+".";brand(-8);conf(-10)}}
+ if(id==="breakin"){if(i===0){msg="You told customers and spent "+pay(.03)+" on security.";brand(-3)}else if(ch(.3)){brand(-25);conf(-20);msg="The cover-up leaked. It's a scandal."}else msg="Nobody found out."}
+ if(id==="abroad"){if(i===0){if(b.capital<K)msg="The company no longer has the money.";else{pay(1);if(ch(.3)){msg="The overseas launch flopped."; conf(-10)}else{b.locs++;brand(10);conf(8);msg="You're international now. Hire staff to fill the new "+bizInd(b.ind).place+"."}}}else msg="You stayed close to home."}
+ if(id==="poach"){const s=b.staff.slice().sort((x,y)=>y.skill-x.skill)[0];if(!s)msg="They had already left.";else if(i===0){const n=Math.round(bizWage(b)*.2);b.capital-=n;s.morale=clamp(s.morale+10);msg=s.name+" stayed for a "+money(n)+" sweetener."}else{b.staff=b.staff.filter(x=>x!==s);msg=s.name+" left for the rival."}}
+ if(id==="takeover"){if(i===0){bizExit(p.ctx.n,"You sold "+b.name+" to a larger rival.");return}conf(bizOwn(b)<50?-10:0);msg="You turned the buyer away."}
+ if(id==="vote"){if(i===0&&ch(Math.min(.85,b.pub.conf/100+b.perf/200+.1))){b.pub.conf=40;msg="You won the vote. You keep the job, for now."}else{bizExit(Math.round(bizCap(b)*.85),i===0?"The board removed you from "+b.name+".":"You stepped down from "+b.name+".");return}}
+ write(msg)}
+// The market reprices a public company once a year, and shareholders react.
+function bizPublicYear(b,net){
+ const P=b.pub,mood=bizMood(),old=P.price;
+ const fair=Math.max(px(bizInd(b.ind).cost)*.2,bizValue(b))*(1.1+mood/100*.5)/P.shares;
+ let price=(old*.4+fair*.6)*ri(88,112)/100;
+ if(P.guide!=null){const g=BIZ_GUIDE[P.guide],hit=net>=P.target;price*=hit?1+g[2]:1-g[2];P.conf=clamp(P.conf+(hit?g[3]:-g[4]));write((hit?"You beat your "+g[0].toLowerCase()+" forecast.":"You missed your "+g[0].toLowerCase()+" forecast."));P.guide=null}else P.conf=clamp(P.conf-3);
+ if(net<0)P.conf=clamp(P.conf-15);
+ if(net>0&&P.payout){const total=Math.round(net*P.payout/100),mine=Math.round(total*bizOwn(b)/100);b.capital-=total;C().money+=mine;P.conf=clamp(P.conf+Math.round(P.payout/5)-2);write("Dividends paid. Your share: "+money(mine)+".")}
+ P.price=Math.max(.01,price);P.change=Math.round((P.price/old-1)*100);P.hist=[...(P.hist||[]),Math.round(P.price*100)/100].slice(-8);
+ write(b.name+" shares "+(P.change>=0?"rose ":"fell ")+Math.abs(P.change)+"% to "+bizSharePrice(P.price)+".")}
 function bizCreate(ind,name,locs,capital,paid){
  const c=C(),i=bizInd(ind),used=new Set();
  const b=c.biz={ind,name,locs,capital,invest:paid,salary:0,perf:ri(30,55),comp:2,years:0,net:0,rev:0,reports:[],staff:bizStaff(ind,4*locs),products:[]};
@@ -6123,14 +6191,16 @@ function bizYear(){
  for(const p of b.products){const want=Math.round(bizDemandUnits(b,p)*ri(85,115)/100),sold=Math.min(p.units,want);p.sales=Math.round(sold*p.price);rev+=p.sales;cogs+=p.units*p.sup.cost;
   p.rating=clamp(Math.round(p.sup.q*.7+(px(bizPrice(p.type))/p.price-1)*40+ri(0,30)));p.short=want>p.units;p.left=Math.max(0,p.units-sold)}
  const salary=Math.min(b.salary,Math.max(0,b.capital+rev-cogs)),payroll=bizPayroll(b),rent=bizRent(b);
- const pre=Math.round(rev-cogs-payroll-rent-salary),tax=Math.max(0,Math.round(pre*.2)),net=pre-tax;
- b.capital+=net;b.net=net+salary;b.rev=Math.round(rev);b.years++;c.money+=salary;
- b.reports.unshift({age:c.age,rev:Math.round(rev),cogs:Math.round(cogs),payroll,rent,salary,tax,net});b.reports.length=Math.min(10,b.reports.length);
+ const interest=Math.round((b.loan||0)*.09),pre=Math.round(rev-cogs-payroll-rent-salary-interest),tax=Math.max(0,Math.round(pre*.2)),net=pre-tax;
+ b.capital+=net;b.net=net+salary;b.brand=Math.round((b.brand||0)*.7);b.rev=Math.round(rev);b.years++;c.money+=salary;
+ b.reports.unshift({age:c.age,rev:Math.round(rev),cogs:Math.round(cogs),payroll,rent,salary,tax,net,interest});b.reports.length=Math.min(10,b.reports.length);
  const drift=(b.comp-2)*4;for(const s of b.staff)s.morale=clamp(s.morale+drift+ri(-8,6));
  const quit=b.staff.filter(s=>s.morale<20&&ch(.5));if(quit.length){b.staff=b.staff.filter(s=>!quit.includes(s));write(quit.map(s=>s.name).join(", ")+" quit "+b.name+".")}
  b.perf=clamp(b.perf-(c.prison?20:ri(2,8)));
  write(b.name+(net>=0?" made "+money(net)+" after costs":" lost "+money(-net))+" this year."+(salary?" You drew a "+money(salary)+" salary.":""));
+ if(b.pub)bizPublicYear(b,net);
  if(b.capital<0){if(b.capital<-px(bizInd(b.ind).cost)*.25){c.biz=null;write(b.name+" went bankrupt and closed its doors.")}else write(b.name+" is in debt. Invest or cut costs before it goes under.")}
+ bizRollEvent()
 }
 // ---- Actions ----
 const bizAsk=(title,desc,rows,buttons,x)=>R("",false,null,{ask:Object.assign({a:"biz",title,cat:"Business",icon:"wallet",desc,rows,buttons},x||{})});
@@ -6154,15 +6224,15 @@ function bizAction(cmd,v){v=v||{};return act(0,()=>{
  if(c.prison)return bizNo("You can't run the company from a cell.");
  const i=bizInd(b.ind),once=k=>{if(yrCount("biz"+k))return false;yrBump("biz"+k);return true};
  if(op==="salary")return bizSalaryAsk(b);
- if(op==="salaryDo"){b.salary=Math.max(0,Math.round(+v.pf1||0));return bizDone("Salary set","You'll pay yourself "+money(b.salary)+" a year from company money.")}
+ if(op==="salaryDo"){b.salary=Math.max(0,Math.round(+v.pf1||0));if(bizOutside(b))b.salary=Math.min(b.salary,bizPayCap(b));return bizDone("Salary set","You'll pay yourself "+money(b.salary)+" a year from company money.")}
  if(op==="me")return bizAsk("CEO",b.name+" ("+i.name+")",[["Years in position",b.years||"<1"],["Salary",money(b.salary)],["Total investment",money(b.invest)]],[["Put in extra hours","work"],["Back","cancel"]],{meters:[["Your performance",b.perf]]});
  if(op==="work"){if(!once("work"))return bizNo("You've already pushed hard this year.");b.perf=clamp(b.perf+ri(10,18));add("mood",-4);return bizDone("Extra hours","You stayed late all year. Your performance is up.")}
  if(op==="industry")return bizAsk(i.name,"How the industry looks this year.",[["Companies for sale",m.sale.filter(x=>x.ind===i.id&&!x.sold).length]],[["Back","cancel"]],{meters:[["Demand",m.d[i.id]],["Competition",m.c[i.id]]]});
  if(op==="reports"){const r=b.reports[0];if(!r)return bizNo("Your first annual report arrives after a year.");
   return bizAsk("Annual report","Age "+r.age+" at "+b.name+".",[["Revenue",money(r.rev)],["Cost of goods",money(r.cogs)],["Payroll",money(r.payroll)],["Rent",money(r.rent)],["Salary and tax",money(r.salary+r.tax)],["Net income",money(r.net)]],[["Back","cancel"]])}
  if(op==="sheet"){const f=bizForecast(b);return bizAsk("Balance sheet","Money in the company and what a year costs at today's settings.",[["Capital",money(b.capital)],["Payroll",money(f.payroll)],["Rent",money(f.rent)],["Cost of goods",money(f.cogs)],["Your salary",money(f.salary)]],[["Back","cancel"]])}
- if(op==="bonus"){const max=Math.max(0,Math.floor(b.capital*.5));if(max<1)return bizNo("There's no spare money for a bonus.");return bizAsk("Take a bonus","Up to half of the company's capital.",[["Company capital",money(b.capital)]],[["Take it","bonusDo"],["Never mind","cancel"]],{form:[{id:"pf1",type:"range",label:"Bonus",min:0,max,step:Math.max(1,Math.round(max/100)),val:Math.round(max/4)}]})}
- if(op==="bonusDo"){if(!once("bonus"))return bizNo("One bonus a year.");const n=Math.min(Math.max(0,Math.round(+v.pf1||0)),Math.floor(Math.max(0,b.capital)*.5));b.capital-=n;c.money+=n;const sting=n>bizPayroll(b)*.5;if(sting)for(const s of b.staff)s.morale=clamp(s.morale-10);return bizDone("Bonus paid","You took "+money(n)+"."+(sting?" The staff noticed and aren't thrilled.":""))}
+ if(op==="bonus"){const max=bizBonusCap(b);if(max<1)return bizNo(bizOutside(b)?"The board only pays bonuses out of profit.":"There's no spare money for a bonus.");return bizAsk("Take a bonus",bizOutside(b)?"With shareholders, up to a quarter of last year's profit.":"Up to half of the company's spare capital.",[["Company capital",money(b.capital)]],[["Take it","bonusDo"],["Never mind","cancel"]],{form:[{id:"pf1",type:"range",label:"Bonus",min:0,max,step:Math.max(1,Math.round(max/100)),val:Math.round(max/4)}]})}
+ if(op==="bonusDo"){if(!once("bonus"))return bizNo("One bonus a year.");const n=Math.min(Math.max(0,Math.round(+v.pf1||0)),bizBonusCap(b));b.capital-=n;c.money+=n;const sting=n>bizPayroll(b)*.5;if(sting)for(const s of b.staff)s.morale=clamp(s.morale-10);return bizDone("Bonus paid","You took "+money(n)+"."+(sting?" The staff noticed and aren't thrilled.":""))}
  if(op==="consult"){const fee=Math.max(px(2500),Math.round(px(i.cost)*.02));return bizAsk("Consultant","An outside expert will look at your company.",[["Fee",money(fee)]],[["Hire them","consultDo"],["Never mind","cancel"]])}
  if(op==="consultDo"){const fee=Math.max(px(2500),Math.round(px(i.cost)*.02));if(b.capital<fee)return bizNo("The company can't afford the fee.");if(!once("consult"))return bizNo("You've had advice this year.");b.capital-=fee;
   const low=b.products.find(p=>p.units<bizDemandUnits(b,p)*.8),over=b.products.find(p=>p.units>bizDemandUnits(b,p)*1.2),bad=b.products.find(p=>p.sup.q<45);
@@ -6179,8 +6249,43 @@ function bizAction(cmd,v){v=v||{};return act(0,()=>{
  if(op==="teamDo"){const k=clamp(Math.round(+v.bzact||0),0,BIZ_TEAM.length-1),[name,each]=BIZ_TEAM[k],cost=px(each)*b.staff.length;if(b.capital<cost)return bizNo("The company can't afford it.");if(!once("team"))return bizNo("One outing a year is enough.");b.capital-=cost;
   const hurt=each>=650&&b.staff.length&&ch(.08),lift=Math.round(5+Math.min(14,each/60))+ri(-3,3);for(const s of b.staff)s.morale=clamp(s.morale+(hurt?-8:lift));
   return bizDone(name,hurt?pick(b.staff).name+" got hurt on the outing. Morale took a hit.":"The crew had a great time. Morale +"+lift+".")}
+ if(op==="market")return bizAsk("Marketing","Get your name out there. Brand fades every year.",[["Company capital",money(b.capital)]],[["Run the campaign","marketDo"],["Never mind","cancel"]],{meters:[["Brand",b.brand||0]],form:[{id:"bzad",label:"Campaign",opts:[...BIZ_ADS.map((x,k)=>[k,x[0]+" · "+money(Math.round(px(i.cost)*x[1]))]),...(fame()>=30?[[4,"Be the face yourself · "+money(Math.round(px(i.cost)*.01))]]:[])],val:0}]});
+ if(op==="marketDo"){const k=Math.round(+v.bzad||0),ad=k===4&&fame()>=30?["your own face",.01,Math.round(fame()/3)]:BIZ_ADS[clamp(k)]||BIZ_ADS[0],cost=Math.round(px(i.cost)*ad[1]);if(b.capital<cost)return bizNo("The company can't afford it.");if(!once("ad"))return bizNo("One big campaign a year.");b.capital-=cost;const gain=Math.max(1,ad[2]+ri(-4,4));b.brand=clamp((b.brand||0)+gain);return bizDone("Campaign launched","Brand +"+gain+" with "+ad[0].toLowerCase()+".")}
+ if(op==="loan"){const room=Math.max(0,Math.round((bizValue(b)+(b.loan||0))*.5)-(b.loan||0));return bizAsk("Company loan","The bank lends to the company at 9% a year.",[["Owed now",money(b.loan||0)],["Company capital",money(b.capital)],["Can borrow",money(room)]],[...(room>=1?[["Borrow","loanDo"]]:[]),...((b.loan||0)>0?[["Repay what you can","loanPay"]]:[]),["Back","cancel"]],room>=1?{form:[{id:"pf1",type:"range",label:"Amount",min:1,max:room,step:Math.max(1,Math.round(room/100)),val:Math.round(room/2)||1}]}:undefined)}
+ if(op==="loanDo"){const room=Math.max(0,Math.round((bizValue(b)+(b.loan||0))*.5)-(b.loan||0)),n=Math.min(room,Math.max(0,Math.round(+v.pf1||0)));if(n<1)return bizNo("The bank won't lend more.");b.loan=(b.loan||0)+n;b.capital+=n;return bizDone("Loan approved",money(n)+" added to company capital.")}
+ if(op==="loanPay"){const n=Math.min(b.loan||0,Math.max(0,b.capital));if(n<1)return bizNo("There's no spare capital to repay with.");b.loan-=n;b.capital-=n;return bizDone("Loan payment","You repaid "+money(n)+". "+money(b.loan)+" left.")}
+ if(op==="raiseCap"){if(b.pub)return bizNo("Public companies issue shares instead.");if(b.years<1)return bizNo("Investors want to see a year of results first.");if(bizOwn(b)<=40)return bizNo("You've sold as much as you safely can.");if(!once("raise"))return bizNo("One pitch a year.");
+  if(!ch(Math.min(.9,.35+b.perf/200+(b.net>0?.2:0))))return bizNo("The investors passed this year.");const pct=ri(10,25),amt=Math.round(Math.max(px(i.cost)*.3,bizValue(b))*pct/(100-pct)*ri(80,130)/100),who=pick(BIZ_FUNDS);ui.bizDeal={pct,amt,who};
+  return bizAsk("Investor offer",who+" wants to buy in.",[["Money into the company",money(amt)],["Their stake",pct+"%"],["You'd keep",Math.round(bizOwn(b)*(1-pct/100))+"%"]],[["Take the deal","dealDo"],["Turn it down","cancel"]])}
+ if(op==="dealDo"){const d=ui.bizDeal;if(!d)return bizNo("That offer has expired.");ui.bizDeal=null;bizDilute(b,d.pct,d.who);b.capital+=d.amt;b.salary=Math.min(b.salary,bizPayCap(b));return bizDone("Deal done",d.who+" now owns "+d.pct+"% of "+b.name+".")}
+ if(op==="ipo"){const stop=bizIpoStop(b);if(stop)return bizNo(stop);return bizAsk("Go public","Sell new shares on the stock market. Underwriters take 7%.",[["Company value",money(bizValue(b))],["You own",Math.round(bizOwn(b))+"%"]],[["File the IPO","ipoDo"],["Not yet","cancel"]],{meters:[["Market appetite",bizMood()]],form:[{id:"bzfloat",label:"Shares to sell",opts:[15,25,35,50].map(x=>[x,x+"% of the company"]),val:25}]})}
+ if(op==="ipoDo"){const stop=bizIpoStop(b);if(stop)return bizNo(stop);const f=[15,25,35,50].includes(+v.bzfloat)?+v.bzfloat:25,mood=bizMood(),pre=Math.round(bizValue(b)*(1.1+mood/100*.6)),raise=Math.round(pre*f/(100-f)),shares=1000000;
+  bizDilute(b,f,"Public shareholders");b.capital+=Math.round(raise*.93);const offer=(pre+raise)/shares,pop=Math.round((mood-50)/2+ri(-10,15));b.pub={shares,price:offer*(1+pop/100),change:pop,conf:65,payout:0,hist:[Math.round(offer*100)/100],year:c.age,guide:null,target:0};b.salary=Math.min(b.salary,bizPayCap(b));
+  write(b.name+" went public.");return bizDone("Opening bell","You raised "+money(raise)+" at "+bizSharePrice(offer)+" a share. The first day closed "+(pop>=0?"up ":"down ")+Math.abs(pop)+"%.")}
+ if(op==="holders"){const P=b.pub;return bizAsk("Shareholders",P?"Who owns "+b.name+", and how they feel.":"Who owns "+b.name+".",[["You",Math.round(bizOwn(b))+"% · "+money(bizStake(b))],...(b.holders||[]).slice().sort((x,y)=>y.pct-x.pct).slice(0,4).map(h=>[h.name,Math.round(h.pct)+"%"]),...(P?[["Last 4 prices",(P.hist||[]).slice(-4).map(x=>bizSharePrice(x)).join(", ")]]:[])],[["Back","cancel"]],P?{meters:[["Confidence",P.conf]]}:undefined)}
+ if(op==="stock"){const P=b.pub;if(!P)return bizNo("The company isn't public.");return bizAsk(b.name+" stock",P.change>=0?"Up "+P.change+"% last time.":"Down "+-P.change+"% last time.",[["Share price",bizSharePrice(P.price)],["Market value",money(bizCap(b))],["Your stake",Math.round(bizOwn(b))+"% · "+money(bizStake(b))],["Dividend",P.payout+"% of profit"]],[["Back","cancel"]],{meters:[["Market appetite",bizMood()]]})}
+ if(["meeting","meetingDo","divs","divsDo","sellShares","sellSharesDo","buyShares","buySharesDo","buyback","buybackDo","issue","issueDo","private","privateDo","resign","resignDo"].includes(op)){const P=b.pub;if(!P)return bizNo("The company isn't public.");const cap_=bizCap(b),pcts=[1,5,10],free=100-bizOwn(b);
+  const pctForm=(label,f)=>({form:[{id:"bzpct",label,opts:pcts.map(x=>[x,x+"% of the company · "+money(Math.round(cap_*x/100*f))]),val:1}]}),pct=pcts.includes(+v.bzpct)?+v.bzpct:1,locked=c.age-P.year<1;
+  const fix=own=>{const before=100-bizOwn(b),after=100-own;b.holders=(b.holders||[]).map(h=>({name:h.name,pct:before>0?h.pct*after/before:0}));b.own=own};
+  if(op==="meeting"){if(yrCount("bizmeet"))return bizNo("You've held this year's meeting.");return bizAsk("Shareholder meeting","Tell them what profit to expect next year. Beat it and the stock jumps. Miss it and they turn on you.",[["Last year's profit",money(Math.max(0,b.net))]],[["Make the forecast","meetingDo"],["Skip it","cancel"]],{meters:[["Confidence",P.conf]],form:[{id:"bzguide",label:"Forecast",opts:BIZ_GUIDE.map((g,k)=>[k,g[0]+" · "+money(Math.round(Math.max(px(i.cost)*.05,b.net)*g[1]))]),val:1}]})}
+  if(op==="meetingDo"){if(!once("meet"))return bizNo("You've held this year's meeting.");const k=Math.max(0,Math.min(2,Math.round(+v.bzguide||0)));P.guide=k;P.target=Math.round(Math.max(px(i.cost)*.05,b.net)*BIZ_GUIDE[k][1]);return bizDone("Meeting held","You forecast "+money(P.target)+" in profit next year.")}
+  if(op==="divs")return bizAsk("Dividends","Share profits with owners, or keep the cash to grow.",[["Now",P.payout+"% of profit"]],[["Set policy","divsDo"],["Never mind","cancel"]],{form:[{id:"bzdiv",label:"Pay out",opts:[0,10,25,50].map(x=>[x,x?x+"% of profit":"No dividend"]),val:P.payout}]});
+  if(op==="divsDo"){P.payout=[0,10,25,50].includes(+v.bzdiv)?+v.bzdiv:0;return bizDone("Dividend set",P.payout?"You'll pay out "+P.payout+"% of profit.":"No dividend. All profit stays in the company.")}
+  if(op==="sellShares")return locked?bizNo("Your shares are locked up for a year after the IPO."):bizAsk("Sell your shares","Cash out part of your stake. Big sales push the price down.",[["You own",Math.round(bizOwn(b))+"%"],["Share price",bizSharePrice(P.price)]],[["Sell","sellSharesDo"],["Never mind","cancel"]],pctForm("How much",1));
+  if(op==="sellSharesDo"){if(locked)return bizNo("Your shares are locked up.");if(bizOwn(b)<pct)return bizNo("You don't own that much.");if(!once("sellsh"))return bizNo("One sale a year.");const n=Math.round(cap_*pct/100);b.own=bizOwn(b)-pct;const h=(b.holders||(b.holders=[])).find(x=>x.name==="Public shareholders");if(h)h.pct+=pct;else b.holders.push({name:"Public shareholders",pct});c.money+=n;P.price*=1-pct/200;P.conf=clamp(P.conf-pct);return bizDone("Shares sold","You sold "+pct+"% for "+money(n)+".")}
+  if(op==="buyShares")return free<1?bizNo("You already own it all."):bizAsk("Buy shares","Buy more of your own company with your own money.",[["You own",Math.round(bizOwn(b))+"%"],["Your cash",money(c.money)]],[["Buy","buySharesDo"],["Never mind","cancel"]],pctForm("How much",1.02));
+  if(op==="buySharesDo"){const k=Math.min(pct,free),n=Math.round(cap_*k/100*1.02);if(k<=0)return bizNo("Nothing left to buy.");if(c.money<n)return bizNo("You need "+money(n)+".");if(!once("buysh"))return bizNo("One purchase a year.");c.money-=n;fix(bizOwn(b)+k);P.price*=1+k/300;P.conf=clamp(P.conf+Math.round(k));return bizDone("Shares bought","You bought "+Math.round(k)+"% for "+money(n)+".")}
+  if(op==="buyback")return free<5?bizNo("Too few shares are left outside your hands."):bizAsk("Share buyback","The company buys back 5% of its shares, so everyone left owns more.",[["Cost",money(Math.round(cap_*.05*1.05))],["Company capital",money(b.capital)]],[["Buy them back","buybackDo"],["Never mind","cancel"]]);
+  if(op==="buybackDo"){const n=Math.round(cap_*.05*1.05);if(free<5)return bizNo("Too few shares are left.");if(b.capital<n)return bizNo("The company can't afford it.");if(!once("buyback"))return bizNo("One buyback a year.");b.capital-=n;fix(Math.min(100,bizOwn(b)/.95));P.shares*=.95;P.price*=1.03;P.conf=clamp(P.conf+5);return bizDone("Buyback complete","The company retired 5% of its shares.")}
+  if(op==="issue")return bizAsk("Issue new shares","Raise cash by creating 10% more shares. Your slice gets smaller.",[["Cash raised",money(Math.round(cap_*.1*.93))],["You'd keep",Math.round(bizOwn(b)/1.1)+"%"]],[["Issue them","issueDo"],["Never mind","cancel"]]);
+  if(op==="issueDo"){if(!once("issue"))return bizNo("One offering a year.");const n=Math.round(cap_*.1*.93);bizDilute(b,100/11,"Public shareholders");b.capital+=n;P.shares*=1.1;P.price*=.96;P.conf=clamp(P.conf-8);return bizDone("Shares issued",money(n)+" raised for the company.")}
+  const buyout=Math.round(cap_*free/100*1.3);
+  if(op==="private")return bizAsk("Take it private","Buy out every other shareholder at a 30% premium.",[["Cost to you",money(buyout)],["Your cash",money(c.money)]],[["Buy them out","privateDo"],["Never mind","cancel"]]);
+  if(op==="privateDo"){if(c.money<buyout)return bizNo("You need "+money(buyout)+".");c.money-=buyout;b.own=100;b.holders=[];b.pub=null;return bizDone("Private again",b.name+" is all yours.")}
+  if(op==="resign")return locked?bizNo("You can't leave during the first year after the IPO."):bizAsk("Step down","Leave as CEO and sell your shares on the way out, at 10% under the market.",[["You'd receive",money(Math.round(bizStake(b)*.9))]],[["Step down","resignDo"],["Stay","cancel"]]);
+  if(op==="resignDo"){if(locked)return bizNo("Not yet.");const n=bizExit(Math.round(cap_*.9),"You stepped down from "+b.name+".");return bizDone("Stepped down","You walked away with "+money(n)+".")}}
  if(op==="valuation")return bizAsk("How are we doing?","A fair market value for your company.",[["Valuation",money(bizValue(b))],["Company",b.name+" ("+i.name+")"],["Total investment",money(b.invest)]],[["Back","cancel"]]);
- if(op==="sell"){if(b.years<1)return bizNo("Buyers want to see a full year under your ownership first.");if(yrCount("bizsell"))return bizNo("No buyers will bid again this year.");const offer=Math.round(bizValue(b)*ri(80,115)/100);yrBump("bizsell");ui.bizOffer=offer;return bizAsk("A buyer's offer","Sell "+b.name+"? This ends your time as CEO.",[["Offer",money(offer)],["You invested",money(b.invest)]],[["Sell the company","sellDo"],["Keep it","cancel"]])}
+ if(op==="sell"){if(b.pub)return bizNo("A public company is sold through its shares.");if(b.years<1)return bizNo("Buyers want to see a full year under your ownership first.");if(yrCount("bizsell"))return bizNo("No buyers will bid again this year.");const offer=Math.round(bizValue(b)*ri(80,115)/100*bizOwn(b)/100);yrBump("bizsell");ui.bizOffer=offer;return bizAsk("A buyer's offer","Sell "+b.name+"? This ends your time as CEO.",[["Offer",money(offer)],["You invested",money(b.invest)]],[["Sell the company","sellDo"],["Keep it","cancel"]])}
  if(op==="sellDo"){const n=ui.bizOffer;if(n==null)return bizNo("That offer has expired.");ui.bizOffer=null;c.money+=n;const name=b.name;c.biz=null;return bizDone("Sold","You sold "+name+" for "+money(n)+".")}
  // ---- Products ----
  const pr=b.products.find(p=>p.id===arg);
@@ -6212,7 +6317,7 @@ function bizAction(cmd,v){v=v||{};return act(0,()=>{
  if(op==="fireDo"){const x=b.staff.find(e=>e.id===arg);if(!x)return bizNo("They've already left.");b.capital-=Math.round(bizWage(b)*.15);b.staff=b.staff.filter(e=>e!==x);for(const o of b.staff)o.morale=clamp(o.morale-ri(2,6));return bizDone("Let go","You fired "+x.name+".")}
  return bizNo("That isn't available.")
 })}
-function bizSalaryAsk(b,lead){const max=Math.max(px(20000),Math.round(px(bizInd(b.ind).cost)*.2));
+function bizSalaryAsk(b,lead){const max=bizOutside(b)?bizPayCap(b):Math.max(px(20000),Math.round(px(bizInd(b.ind).cost)*.2));
  return bizAsk("Salary",(lead?lead+" ":"")+"What will you pay yourself as CEO of "+b.name+"?",[["Company capital",money(b.capital)]],[["Select salary","salaryDo"]],{form:[{id:"pf1",type:"range",label:"Salary",min:0,max,step:Math.max(1,Math.round(max/200)),val:Math.min(max,b.salary||Math.round(max/4))}]})}
 // ---- Screens ----
 const bizRow=(x,title,sub,icon,o={})=>li(Object.assign({a:"biz",x,title,sub,icon},o));
@@ -6221,14 +6326,19 @@ function bizHomeScreen(){const c=C();if(c.biz)return bizScreen();
 function bizIndustriesScreen(){const m=bizMarket();return{title:"Industries",html:BIZ_IND.map(i=>bizRow("found|"+i.id,i.name+" ("+money(px(i.cost))+")","Demand",i.icon,{bar:m.d[i.id]})).join("")}}
 function bizSaleScreen(){const m=bizMarket();return{title:"Companies for Sale",html:m.sale.filter(x=>!x.sold).sort((a,b)=>b.price-a.price).map(x=>bizRow("buyView|"+x.id,x.name,bizInd(x.ind).name+" · "+money(x.price),bizInd(x.ind).icon)).join("")||card(null,"Nothing on the market this year.")}}
 function bizScreen(){const c=C(),b=c.biz;if(!b)return bizHomeScreen();const i=bizInd(b.ind),m=bizMarket();
- return{title:"Company",html:bizRow("me","CEO of "+b.name,"Performance","briefcase",{bar:b.perf})+bizRow("industry",i.name+" (Industry)","Demand",i.icon,{bar:m.d[i.id]})
+ const P=b.pub,market=sec("Growth")+bizRow("market","Marketing","Brand","party",{bar:b.brand||0})+bizRow("loan","Company Loan",b.loan?money(b.loan)+" owed":"Borrow to grow","wallet")
+  +sec("Ownership")+bizRow("holders","Shareholders","You own "+Math.round(bizOwn(b))+"%","people")
+  +(P?bizRow("meeting","Shareholder Meeting",P.guide!=null?"Forecast "+money(P.target):"Set next year's forecast","chat")+bizRow("divs","Dividends",P.payout+"% of profit","coin")+bizRow("sellShares","Sell Shares","Cash out part of your stake","exit")+bizRow("buyShares","Buy Shares","Own more of it","wallet")+bizRow("buyback","Buyback","Company buys its own shares","star")+bizRow("issue","Issue Shares","Raise more money","spark")+bizRow("private","Take Private","Buy everyone out","lock")
+   :bizRow("raiseCap","Find Investors","Sell a slice for cash","people")+bizRow("ipo","Go Public",bizIpoStop(b)||"Ready for an IPO","chart"));
+ return{title:"Company",html:bizRow("me","CEO of "+b.name,"Performance","briefcase",{bar:b.perf})
+ +(P?bizRow("stock","Stock "+bizSharePrice(P.price)+" ("+(P.change>=0?"+":"")+P.change+"%)","Shareholder confidence","chart",{bar:P.conf}):"")+bizRow("industry",i.name+" (Industry)","Demand",i.icon,{bar:m.d[i.id]})
  +sec("Products")+b.products.map(p=>li({a:"go",x:"bizproduct|"+p.id,nav:true,icon:i.icon,title:p.name,t2:"("+p.type+")",sub:money(p.sales)+" annual sales"+(p.short?" · sold out":p.left?" · "+p.left.toLocaleString()+" unsold":"")})).join("")
  +sec("Activities")+bizRow("reports","Annual Reports",b.reports.length?"Last year's numbers":"Ready after your first year","doc",{off:!b.reports.length})
  +bizRow("sheet","Balance Sheet ("+money(b.capital)+")","Company money and costs","chart")+bizRow("bonus","Bonus","Take a bonus","coin")+bizRow("consult","Consultant","Get expert advice","chat")
  +li({a:"go",x:"bizstaff",nav:true,icon:"people",title:"Employees",sub:"Morale",bar:bizMorale(b)})
  +bizRow("facilities","Facilities ("+b.locs+" "+i.place+(b.locs>1?"s":"")+")","Open or close locations","home")+bizRow("invest","Invest","Put more money in","wallet")+bizRow("payroll","Payroll ("+b.staff.length+" employees)","Manage pay","id")
- +bizRow("salary","Salary",money(b.salary)+" a year","coin")+bizRow("team","Team Building","Sponsor an activity","party")+bizRow("valuation","Valuation","What is it worth?","scale")+bizRow("sell","Sell","Sell the company","exit")
- +bizRow("newProduct","Add New Product…","Develop something new","spark")}}
+ +bizRow("salary","Salary",money(b.salary)+" a year","coin")+bizRow("team","Team Building","Sponsor an activity","party")+bizRow("valuation","Valuation","What is it worth?","scale")+(P?bizRow("resign","Step Down","Sell out and leave","exit"):bizRow("sell","Sell","Sell the company","exit"))
+ +bizRow("newProduct","Add New Product…","Develop something new","spark")+market}}
 function bizProductScreen(id){const b=C().biz,p=b?.products.find(x=>x.id===id);if(!p)return bizScreen();const i=bizInd(b.ind);
  return{title:"Product",html:bizRow("rating|"+p.id,p.name,p.rating==null?"No customer rating yet":"Customer rating",i.icon,{bar:p.rating})+bizRow("rating|"+p.id,p.sup.name+" ("+money(p.sup.cost)+"/unit)","Supplier quality","home",{bar:p.sup.q})
  +sec("Activities")+bizRow("supplier|"+p.id,"New Supplier","Look for a new supplier","spark")+bizRow("plan|"+p.id,"Production Plan",p.units.toLocaleString()+" units at "+money(p.price),"doc")+bizRow("rebrand|"+p.id,"Rebrand","Give it a new name","pencil")+bizRow("retire|"+p.id,"Retire","Stop making it","exit")}}

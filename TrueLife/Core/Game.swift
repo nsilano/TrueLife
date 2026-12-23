@@ -53,7 +53,7 @@ public final class Game {
     /// Which of a film and a TV show the Actor screen manages when both run at once ("film" or "show").
     public var projFocus: String? = nil
     // Business prompts waiting for a yes (not saved).
-    var bizDraftName: String? = nil, bizDraftOffer: Int? = nil, bizDraftHire: BizWorker? = nil, bizDraftSupplier: (String, BizSupplier)? = nil, bizDraftNames: [String] = []
+    var bizDraftName: String? = nil, bizDraftOffer: Int? = nil, bizDraftHire: BizWorker? = nil, bizDraftSupplier: (String, BizSupplier)? = nil, bizDraftNames: [String] = [], bizDraftDeal: (Int, Int, String)? = nil
     public var s: State
     public var events: [LifeEvent]
     public var jobs: [JobDef]
@@ -196,7 +196,7 @@ public final class Game {
     func propertyTax(_ p: Home) -> Int { jsRound(Double(p.value) * ci["ptax"].double) }
     func rentOf(_ p: Home) -> Int { if let t = p.tn { return t.rent * 12 }; return p.rented == false ? 0 : jsRound(Double(p.value) * 0.10 * (Double(max(25, p.cond ?? 60)) / 100).squareRoot()) }
     public var netWorth: Int {
-        c.money + c.invest + bizValue(c.biz) + homeEquity + propsEquity + garageValue + allCars.reduce(0) { $0 + ($1.isStolen ? Game.fenceValue($1) : $1.value - ($1.loan ?? 0)) } + c.items.reduce(0) { $0 + itemValue($1) } - c.loan - loanBalances
+        c.money + c.invest + bizStake(c.biz) + homeEquity + propsEquity + garageValue + allCars.reduce(0) { $0 + ($1.isStolen ? Game.fenceValue($1) : $1.value - ($1.loan ?? 0)) } + c.items.reduce(0) { $0 + itemValue($1) } - c.loan - loanBalances
     }
     var highestDegree: Degree? { c.ed.degrees.reduce(nil) { b, d in (b == nil || d.level >= b!.level) ? d : b } }
     func degLabel(_ d: Degree) -> String { ["associate", "bachelor", "master"].contains(d.id) ? "\(d.name) in \(d.field)" : d.name }

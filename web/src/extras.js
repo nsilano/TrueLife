@@ -219,7 +219,7 @@ const willHeir=()=>{const c=C();return c.heir&&c.people.find(p=>p.id===c.heir&&p
 const estRule=()=>CI().est||[0,0];
 // What's left after debts and estate tax. Assets are sold (cars and toys first, homes last) when the cash can't cover the tax.
 function estatePlan(){const c=C(),E=estRule(),gross=netWorth(),tax=Math.max(0,Math.round((gross-E[0])*E[1]));
- let cash=c.money+c.invest+bizValue(c.biz||null)-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0);
+ let cash=c.money+c.invest+bizStake(c.biz||null)-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0);
  const home=homeInfo().kind==="own"?[{k:"home",o:c.home,v:Math.round(c.home.value-c.home.mortgage),n:homeName()}]:[];
  const sell=[...allCars().map(o=>({k:"car",o,v:Math.round(o.value-(o.loan||0)),n:carInfo(o).name})),...(c.garage||[]).map(o=>({k:"garage",o,v:o.value,n:o.name})),...c.items.map(o=>({k:"item",o,v:itemValue(o),n:o.name})),
   ...(c.props||[]).map(o=>({k:"prop",o,v:Math.round(o.value-o.mortgage),n:o.addr||o.name})).sort((a,b)=>a.v-b.v),...home];

@@ -50,6 +50,7 @@ struct BizScreen: View {
                     Row(icon: "exit", title: "Retire", sub: "Stop making it") { act("retire|" + p.id) }
                 } else {
                     Row(icon: "briefcase", title: "CEO of \(b.name)", sub: "Performance", bar: b.perf) { act("me") }
+                    if let p = b.pub { Row(icon: "chart", title: "Stock \(Fmt.money(jsRound(p.price))) (\(p.change >= 0 ? "+" : "")\(p.change)%)", sub: "Shareholder confidence", bar: p.conf) { act("stock") } }
                     Row(icon: i.icon, title: "\(i.name) (Industry)", sub: "Demand", bar: g.bizMarket().d[i.id]) { act("industry") }
                     SectionTitle("Products")
                     ForEach(b.products) { p in link("product|" + p.id, i.icon, "\(p.name) (\(p.type))", "\(Fmt.money(p.sales)) annual sales" + (p.short == true ? " · sold out" : (p.left ?? 0) > 0 ? " · \(p.left ?? 0) unsold" : "")) }
@@ -65,8 +66,26 @@ struct BizScreen: View {
                     Row(icon: "coin", title: "Salary", sub: "\(Fmt.money(b.salary)) a year") { act("salary") }
                     Row(icon: "party", title: "Team Building", sub: "Sponsor an activity") { act("team") }
                     Row(icon: "scale", title: "Valuation", sub: "What is it worth?") { act("valuation") }
-                    Row(icon: "exit", title: "Sell", sub: "Sell the company") { act("sell") }
+                    if b.pub != nil { Row(icon: "exit", title: "Step Down", sub: "Sell out and leave") { act("resign") } }
+                    else { Row(icon: "exit", title: "Sell", sub: "Sell the company") { act("sell") } }
                     Row(icon: "spark", title: "Add New Product…", sub: "Develop something new") { act("newProduct") }
+                    SectionTitle("Growth")
+                    Row(icon: "party", title: "Marketing", sub: "Brand", bar: b.brand ?? 0) { act("market") }
+                    Row(icon: "wallet", title: "Company Loan", sub: (b.loan ?? 0) > 0 ? "\(Fmt.money(b.loan ?? 0)) owed" : "Borrow to grow") { act("loan") }
+                    SectionTitle("Ownership")
+                    Row(icon: "people", title: "Shareholders", sub: "You own \(jsRound(b.stake))%") { act("holders") }
+                    if let p = b.pub {
+                        Row(icon: "chat", title: "Shareholder Meeting", sub: p.guide != nil ? "Forecast \(Fmt.money(p.target))" : "Set next year's forecast") { act("meeting") }
+                        Row(icon: "coin", title: "Dividends", sub: "\(p.payout)% of profit") { act("divs") }
+                        Row(icon: "exit", title: "Sell Shares", sub: "Cash out part of your stake") { act("sellShares") }
+                        Row(icon: "wallet", title: "Buy Shares", sub: "Own more of it") { act("buyShares") }
+                        Row(icon: "star", title: "Buyback", sub: "Company buys its own shares") { act("buyback") }
+                        Row(icon: "spark", title: "Issue Shares", sub: "Raise more money") { act("issue") }
+                        Row(icon: "lock", title: "Take Private", sub: "Buy everyone out") { act("private") }
+                    } else {
+                        Row(icon: "people", title: "Find Investors", sub: "Sell a slice for cash") { act("raiseCap") }
+                        Row(icon: "chart", title: "Go Public", sub: g.bizIpoStop(b) ?? "Ready for an IPO") { act("ipo") }
+                    }
                 }
             } else {
                 SectionTitle("Get started")

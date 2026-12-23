@@ -15,7 +15,7 @@ extension Game {
         var P = EstatePlan(); let E = estRule
         P.gross = netWorth; P.free = jsRound(E.0); P.rate = E.1
         P.tax = max(0, jsRound(Double(P.gross - P.free) * E.1))
-        var cash = c.money + c.invest + bizValue(c.biz) - c.loan - loanBalances
+        var cash = c.money + c.invest + bizStake(c.biz) - c.loan - loanBalances
         var sell: [EstateAsset] = []
         for (i, k) in allCars.enumerated() { sell.append(EstateAsset(k: "car", v: k.value - (k.loan ?? 0), n: k.name, idx: i)) }
         for (i, g) in c.garage.enumerated() { sell.append(EstateAsset(k: "garage", v: g.value, n: g.name, idx: i)) }

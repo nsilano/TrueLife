@@ -2800,4 +2800,22 @@ extension CoreTests {
         XCTAssertEqual(g.c.biz?.name, listing.name)
         XCTAssertLessThan(Double(g.bizValue(g.c.biz)), Double(listing.price) * 1.15)
     }
+    func testBusinessGoesPublic() throws {
+        let g = try makeGame(); g.newLife(nil, nil, nil); g.c.age = 35; g.c.money = 5_000_000_000; g.c.job = nil; g.s.pending = nil; g.s.pq = nil
+        _ = g.bizAction("foundDo|jewelry")
+        g.c.biz?.years = 4; g.c.biz?.net = 900_000; g.c.biz?.capital = 4_000_000
+        func adds() { let b = g.c.biz!; XCTAssertEqual(b.stake + (b.holders ?? []).reduce(0) { $0 + $1.pct }, 100, accuracy: 0.01) }
+        XCTAssertTrue(g.bizAction("ipoDo", 1).ok); XCTAssertNotNil(g.c.biz?.pub); XCTAssertEqual(g.c.biz!.stake, 75, accuracy: 0.01); adds()
+        XCTAssertTrue(g.bizAction("meetingDo", 1).ok); XCTAssertTrue(g.bizAction("divsDo", 2).ok)
+        XCTAssertFalse(g.bizAction("sellSharesDo", 1).ok)
+        g.c.age += 1; g.c.yr = YearFlags()
+        XCTAssertTrue(g.bizAction("sellSharesDo", 1).ok); adds()
+        XCTAssertTrue(g.bizAction("buySharesDo", 0).ok); XCTAssertTrue(g.bizAction("buybackDo").ok); XCTAssertTrue(g.bizAction("issueDo").ok); adds()
+        XCTAssertTrue(g.bizAction("privateDo").ok); XCTAssertNil(g.c.biz?.pub); XCTAssertEqual(g.c.biz?.stake, 100)
+        // Every dilemma choice resolves.
+        for (id, e) in Game.bizEvents { for i in e.2.indices {
+            g.c.biz = nil; g.c.yr = YearFlags(); g.s.pending = nil; g.s.pq = nil; _ = g.bizAction("foundDo|coffee")
+            g.bizEvent(id, total: 1_000_000); XCTAssertEqual(g.s.pending?.kind, "bizev"); g.choose(i); XCTAssertNotEqual(g.s.pending?.kind, "bizev")
+        } }
+    }
 }

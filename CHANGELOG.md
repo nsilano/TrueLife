@@ -6,7 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-23 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- Business career (start or buy a company, run it, sell it): web + Swift (SwiftUI views not compiled).
+- Business career (start or buy, run, sell, investors, IPO, shareholders, yearly dilemmas): web + Swift (SwiftUI views not compiled).
 - Icon audit (web + Swift source): owner approved 180 original designs; individual transparent 256px PNGs installed in both platforms, 103 older web-only PNGs copied to Swift. Both inventories now contain 850 matching files. 716 web art keys embedded. Distinct art for all 147 job definitions, 41 clubs, 8 cliques, 15 gigs and 15 amenities, improved actor/team/franchise/TV, Love, school, staff, property and social rows. No gameplay or UI layout changes.
 - 2026-12-23 Claude (web + Swift): arrests and prison hit acting careers; acting pay and fame reduced; school results affect jobs, pay and promotions; family and partners affect mood, work and money; story chains and named people in events; job career events; At Home actions (ages 5-17); grudges with Apologise; police heat, detective and crew events. SwiftUI views are only parse-checked.
 - 9. Legacy and original casting catalog (web + Swift source): Legacy lists existing honors, paid yearly masterclasses, one farewell tour, and a career summary on the death screen. Peak fame is tracked going forward. The 318 new casting catalog titles are original; existing saved credits remain intact. Native build pending.
@@ -160,6 +160,29 @@ _Last updated: 2026-12-23 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (Business: investors, IPO, shareholders, growth and dilemmas) – 2026-12-23, Claude
+**What the owner asked for:** "Expand on it. Make more options for the player to play through... make the company public and start an IPO. Having shareholders... let me know what you add."
+
+**What changed for the player:**
+- Marketing: 4 campaigns (1/3/5/12% of startup cost, brand +6/14/20/35 ±4), plus "Be the face yourself" at fame 30+ (1%, brand +fame/3). Brand adds up to 30% demand and keeps 70% each year. One a year.
+- Company loan: up to 50% of company value, 9% interest a year; repay from capital.
+- Find Investors (1+ year, own more than 40%, once a year): chance .35+performance/200+.2 if profitable (max 90%); sells 10–25% for money into the company.
+- Go Public (3+ years, profitable, value ≥ $1M scaled): float 15/25/35/50%, 7% fee, first-day move from market appetite, 1,000,000 shares.
+- Public company: stock row, confidence, yearly repricing, shareholder meeting forecast (Cautious/Steady/Bold), dividends 0/10/25/50%, sell shares (1-year lock-up), buy shares (2% premium), buyback 5%, issue 10% new shares, take private (30% premium), step down (10% under market).
+- With outside owners: salary capped at 15% of profit (min $20k scaled), bonus at 25% of profit.
+- Yearly dilemmas with choices: inspector, bad review, shortage, price war, staff raise, lawsuit, data leak, overseas offer, rival poaching, takeover offer, board vote to remove you (confidence under 25 and you own under 50%).
+- Net worth and estate count only your share.
+
+**How it works (code):** web `work.js` (bizPublicYear, bizRollEvent, bizEvent, bizResolve, bizExit, bizDilute, new bizAction ops), `engine.js` (kind `bizev`, net worth), `extras.js`. Swift `Business.swift`, `BusinessScreens.swift`, `Events.swift`, `Game.swift`, `Generations.swift`. New optional save fields: business loan, brand, own, holders, pub; market mood.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `web/test/business.js` 99 checks pass (taps the new rows, every dilemma choice, 60 public companies over 15 years). `swift test` 113/113 pass. SwiftUI views parse-checked only.
+
+**Files touched:** web/src/{work,engine,extras}.js, web/dist/index.html, web/test/business.js, TrueLife/Core/{Business,Events,Game,Generations}.swift, TrueLife/Views/BusinessScreens.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** balance of public companies not tuned by playtest; getting hired as CEO of someone else's company; rival companies and acquisitions.
 
 ### Added (Business career on iPhone) – 2026-12-23, Claude
 **What the owner asked for:** Same Business career request as the entry below; AGENTS.md wants big features in both.

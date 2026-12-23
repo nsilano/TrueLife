@@ -186,6 +186,7 @@ extension Game {
         s.pending = nil
         if p.kind == "childactor" { resolveChildActor(i); return }
         if p.kind == "visa" { resolveVisa(p, i); return }
+        if p.kind == "bizev" { bizResolve(p, i); return }
         if ["carpet","award","scandal","fan","legacy","reboot","universe","tvraise","industry","pressTour"].contains(p.kind) { resolveActing(p, i); return }
         if p.kind == "drive" { if i == 1 { write("You put off the driving test for now. You can take it any time from Licenses.") }; return }
         if p.kind == "grad" {
