@@ -86,6 +86,7 @@ extension Game {
     func canBind(_ t: String) -> Bool {
         switch t {
         case "name", "city", "stranger": return true
+        case "boss", "coworker": return teamOf().contains { $0.rel == t }
         case "job": return c.job != nil
         case "partner": return partner != nil
         case "parent": return !parents.isEmpty
@@ -103,7 +104,7 @@ extension Game {
             case "car": words[t] = c.car?.name.lowercased() ?? "car"
             case "stranger": words[t] = fname(ch(0.5) ? "male" : "female")
             default:
-                let cand: [Person] = t == "partner" ? (partner.map { [$0] } ?? []) : t == "parent" ? parents : Game.personTok.contains(t) ? ppl(t) : []
+                let cand: [Person] = t == "boss" || t == "coworker" ? teamOf().filter { $0.rel == t } : t == "partner" ? (partner.map { [$0] } ?? []) : t == "parent" ? parents : Game.personTok.contains(t) ? ppl(t) : []
                 if let p = pick(eventId == "s_grandkid" && t == "child" ? cand.filter { $0.age >= 18 } : cand) {
                     ids[t] = p.id; words[t] = p.first
                     roles[t] = (p.rel == "pet" ? (p.species ?? "pet") : relLabel(p)).lowercased()

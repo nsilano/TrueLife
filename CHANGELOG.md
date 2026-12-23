@@ -153,6 +153,26 @@ _Last updated: 2026-12-22 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 ## [Unreleased]
 
+### Added (story chains, named people in events, job career events) – 2026-12-23, Claude
+**What the owner asked for:** Early choices should come back years later; events should use real names; ordinary jobs need arcs with bosses, rivals and burnout.
+
+**What changed for the player:**
+- 30 new events. Ten childhood or teen choices pay off (or bite) as adults: a dare, a bully, a vape, a lost wallet, a garage band, an old neighbor, a stolen test, a stray dog, covering for a sibling, lending a friend money.
+- Events name your friend, sibling, partner, boss and coworker.
+- Job events: boss favor, a rival who takes your idea and a later promotion rematch, burnout, a mentor and your turn to mentor. They change job performance, stress and relationships.
+
+**How it works (code):**
+- New `events_stories.json` in `web/content/` and `TrueLife/Resources/Content/`; payoffs use `requires.mem`, `once` and higher `weight`.
+- `{boss}` and `{coworker}` tokens: web `engine.js` `canBind`/`bind`; Swift `Events.swift`, `Content.swift` `eventFiles`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** 100-life playtest found no errors; Swift suite shows only the already-known failures.
+
+**Files touched:** web/content/events_stories.json, web/src/engine.js, web/dist/index.html, TrueLife/Resources/Content/events_stories.json, TrueLife/Core/Events.swift, Content.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Childhood actions, grudges, crime heat.
+
 ### Changed (school and family now affect the rest of life) – 2026-12-23, Claude
 **What the owner asked for:** Fix the playtest findings that studying barely matters and partners/family change almost nothing.
 

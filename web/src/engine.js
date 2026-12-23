@@ -682,14 +682,14 @@ function meets(r){if(!r)return true;const c=C();
  return true}
 function tokensOf(e){const t=[e.text];for(const c of e.choices||[])t.push(c.text,c.result,c.failResult||"");const s=new Set();for(const x of t)for(const m of x.matchAll(/\{(\w+)\}/g))s.add(m[1]);return s}
 const PERSON_TOK={mother:"mother",father:"father",sibling:"sibling",friend:"friend",child:"child",pet:"pet"};
-function canBind(t){switch(t){case"name":case"city":case"stranger":return true;case"job":return!!C().job;case"partner":return!!partner();case"parent":return parents().length>0;case"car":return!!C().car}
+function canBind(t){switch(t){case"boss":case"coworker":return teamOf().some(p=>p.rel===t);case"name":case"city":case"stranger":return true;case"job":return!!C().job;case"partner":return!!partner();case"parent":return parents().length>0;case"car":return!!C().car}
  return PERSON_TOK[t]?ppl(PERSON_TOK[t]).length>0:false}
 function bind(tokens,eventId){const c=C(),ids={},words={};
  for(const t of [...tokens].sort()){
   if(t==="name")words[t]=c.first;else if(t==="city")words[t]=c.city;else if(t==="job")words[t]=c.job?jobTitle(c.job).toLowerCase():"job";
   else if(t==="car")words[t]=c.car?carInfo(c.car).name.toLowerCase():"car";
   else if(t==="stranger")words[t]=fname(ch(.5)?"male":"female");
-  else{const cand=t==="partner"?(partner()?[partner()]:[]):t==="parent"?parents():PERSON_TOK[t]?ppl(PERSON_TOK[t]):[];const p=pick(eventId==="s_grandkid"&&t==="child"?cand.filter(p=>p.age>=18):cand);if(p){ids[t]=p.id;words[t]=p.first;(words.__role=words.__role||{})[t]=(p.rel==="pet"?p.species:relLabel(p)).toLowerCase()}}}
+  else{const cand=t==="boss"||t==="coworker"?teamOf().filter(p=>p.rel===t):t==="partner"?(partner()?[partner()]:[]):t==="parent"?parents():PERSON_TOK[t]?ppl(PERSON_TOK[t]):[];const p=pick(eventId==="s_grandkid"&&t==="child"?cand.filter(p=>p.age>=18):cand);if(p){ids[t]=p.id;words[t]=p.first;(words.__role=words.__role||{})[t]=(p.rel==="pet"?p.species:relLabel(p)).toLowerCase()}}}
  return{ids,words}}
 const render=(s,w,label)=>{const used=new Set();return s.replace(/\{(\w+)\}/g,(m,k,off,str)=>{const n=w[k];if(n==null)return m;
  const role=label&&w.__role&&w.__role[k];if(!role||used.has(k))return n;used.add(k);

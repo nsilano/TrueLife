@@ -1,0 +1,1113 @@
+{
+ "events": [
+  {
+   "id": "st_dare",
+   "title": "The Dare",
+   "cat": "Life",
+   "text": "{friend} dares you to jump off the tall wall behind the school.",
+   "minAge": 7,
+   "maxAge": 13,
+   "choices": [
+    {
+     "text": "Jump",
+     "result": "You landed it and everyone talked about it for a week.",
+     "effects": {
+      "stats": {
+       "mood": 6,
+       "health": -3
+      },
+      "mem": "daredevil",
+      "relationship": {
+       "friend": 6
+      }
+     }
+    },
+    {
+     "text": "Walk away",
+     "result": "You shrugged it off and went home in one piece.",
+     "effects": {
+      "stats": {
+       "smarts": 2
+      }
+     }
+    }
+   ],
+   "once": true,
+   "weight": 3
+  },
+  {
+   "id": "st_dare_back",
+   "title": "One More Jump",
+   "cat": "Life",
+   "text": "{friend} still tells the wall story and has booked two skydives.",
+   "minAge": 20,
+   "maxAge": 45,
+   "choices": [
+    {
+     "text": "Jump again",
+     "result": "The free fall was the best minute of your year.",
+     "effects": {
+      "stats": {
+       "mood": 12
+      },
+      "money": -350,
+      "relationship": {
+       "friend": 10
+      }
+     },
+     "chance": 0.93,
+     "failResult": "You landed badly and broke your ankle.",
+     "failEffects": {
+      "stats": {
+       "mood": -8,
+       "health": -18
+      },
+      "money": -1500
+     }
+    },
+    {
+     "text": "Stay on the ground",
+     "result": "{friend} jumped alone and teased you for it.",
+     "effects": {
+      "stats": {
+       "mood": -2
+      },
+      "relationship": {
+       "friend": -5
+      }
+     }
+    }
+   ],
+   "requires": {
+    "mem": "daredevil"
+   },
+   "once": true,
+   "weight": 5
+  },
+  {
+   "id": "st_bully",
+   "title": "Lunch Line",
+   "cat": "Life",
+   "text": "An older kid keeps taking a quiet classmate's lunch money.",
+   "minAge": 8,
+   "maxAge": 15,
+   "choices": [
+    {
+     "text": "Stand up for them",
+     "result": "It cost you a shove, but it stopped.",
+     "effects": {
+      "stats": {
+       "mood": 4,
+       "health": -2
+      },
+      "karma": 8,
+      "mem": "stood_up"
+     }
+    },
+    {
+     "text": "Join in",
+     "result": "It felt powerful for about a day.",
+     "effects": {
+      "karma": -10,
+      "mem": "bullied"
+     }
+    },
+    {
+     "text": "Look away",
+     "result": "You pretended not to see.",
+     "effects": {
+      "stats": {
+       "mood": -3
+      }
+     }
+    }
+   ],
+   "once": true,
+   "weight": 3
+  },
+  {
+   "id": "st_stood",
+   "title": "An Old Favor",
+   "cat": "Life",
+   "text": "The classmate you defended years ago now runs a company, and they remember you.",
+   "minAge": 24,
+   "maxAge": 55,
+   "choices": [
+    {
+     "text": "Meet for coffee",
+     "result": "They insisted on returning the favor with a generous consulting fee.",
+     "effects": {
+      "stats": {
+       "mood": 10,
+       "charm": 2
+      },
+      "money": 6000
+     }
+    },
+    {
+     "text": "Ask them to help your career",
+     "result": "They made a call and your name is suddenly known at work.",
+     "effects": {
+      "stats": {
+       "mood": 6
+      },
+      "performance": 12
+     }
+    }
+   ],
+   "requires": {
+    "mem": "stood_up"
+   },
+   "once": true,
+   "weight": 5
+  },
+  {
+   "id": "st_bullied",
+   "title": "Across the Table",
+   "cat": "Life",
+   "text": "The kid you once bullied is now the person deciding on your application for a local program.",
+   "minAge": 22,
+   "maxAge": 50,
+   "choices": [
+    {
+     "text": "Apologise",
+     "result": "They heard you out. It was not easy for either of you.",
+     "effects": {
+      "stats": {
+       "mood": 2
+      },
+      "karma": 8
+     }
+    },
+    {
+     "text": "Pretend not to remember",
+     "result": "They remembered. Your application went nowhere.",
+     "effects": {
+      "stats": {
+       "mood": -10
+      },
+      "karma": -4,
+      "stress": 8
+     }
+    }
+   ],
+   "requires": {
+    "mem": "bullied"
+   },
+   "once": true,
+   "weight": 5
+  },
+  {
+   "id": "st_vape",
+   "title": "Behind the Gym",
+   "cat": "Life",
+   "text": "Someone offers you a vape behind the gym.",
+   "minAge": 12,
+   "maxAge": 17,
+   "choices": [
+    {
+     "text": "Try it",
+     "result": "You coughed, then pretended you liked it.",
+     "effects": {
+      "stats": {
+       "health": -3
+      },
+      "mem": "vaped"
+     }
+    },
+    {
+     "text": "No thanks",
+     "result": "You passed it on and left.",
+     "effects": {
+      "stats": {
+       "health": 1
+      },
+      "karma": 2
+     }
+    }
+   ],
+   "once": true,
+   "weight": 3
+  },
+  {
+   "id": "st_vape_back",
+   "title": "That Cough",
+   "cat": "Life",
+   "text": "A cough you have had for months finally sends you to a doctor, who asks when you first smoked.",
+   "minAge": 28,
+   "maxAge": 60,
+   "choices": [
+    {
+     "text": "Get the full tests",
+     "result": "Caught early. You are on treatment and feeling better.",
+     "effects": {
+      "stats": {
+       "health": -4
+      },
+      "money": -900,
+      "stress": 6
+     }
+    },
+    {
+     "text": "Ignore it",
+     "result": "It got worse before it got better.",
+     "effects": {
+      "stats": {
+       "mood": -6,
+       "health": -14
+      }
+     }
+    }
+   ],
+   "requires": {
+    "mem": "vaped"
+   },
+   "once": true,
+   "weight": 4
+  },
+  {
+   "id": "st_wallet",
+   "title": "Lost Wallet",
+   "cat": "Life",
+   "text": "You find a wallet with cash in it on the sidewalk.",
+   "minAge": 8,
+   "maxAge": 17,
+   "choices": [
+    {
+     "text": "Return it",
+     "result": "The owner was so grateful they wrote down your name.",
+     "effects": {
+      "stats": {
+       "mood": 4
+      },
+      "karma": 10,
+      "mem": "honest"
+     }
+    },
+    {
+     "text": "Keep the cash",
+     "result": "Nobody saw. Probably.",
+     "effects": {
+      "money": 60,
+      "karma": -8,
+      "mem": "kept_cash"
+     }
+    }
+   ],
+   "once": true,
+   "weight": 3
+  },
+  {
+   "id": "st_honest",
+   "title": "A Reference",
+   "cat": "Life",
+   "text": "The owner of that wallet you returned turns out to be well connected and offers to vouch for you.",
+   "minAge": 18,
+   "maxAge": 40,
+   "choices": [
+    {
+     "text": "Accept",
+     "result": "Their letter opened a door.",
+     "effects": {
+      "stats": {
+       "mood": 8
+      },
+      "money": 1500,
+      "performance": 10
+     }
+    },
+    {
+     "text": "Just say hello",
+     "result": "A warm afternoon and a good story.",
+     "effects": {
+      "stats": {
+       "mood": 6
+      },
+      "karma": 3
+     }
+    }
+   ],
+   "requires": {
+    "mem": "honest"
+   },
+   "once": true,
+   "weight": 5
+  },
+  {
+   "id": "st_kept",
+   "title": "It Comes Around",
+   "cat": "Life",
+   "text": "Someone from the old neighborhood says loudly, at a party, that you once pocketed a stranger's money.",
+   "minAge": 19,
+   "maxAge": 45,
+   "choices": [
+    {
+     "text": "Own up",
+     "result": "People respected the honesty more than you expected.",
+     "effects": {
+      "stats": {
+       "mood": -2
+      },
+      "karma": 6
+     }
+    },
+    {
+     "text": "Deny it",
+     "result": "Nobody quite believed you.",
+     "effects": {
+      "stats": {
+       "mood": -7,
+       "charm": -3
+      },
+      "karma": -3
+     }
+    }
+   ],
+   "requires": {
+    "mem": "kept_cash"
+   },
+   "once": true,
+   "weight": 5
+  },
+  {
+   "id": "st_band",
+   "title": "Garage Days",
+   "cat": "Life",
+   "text": "{friend} wants to start a band in the garage.",
+   "minAge": 12,
+   "maxAge": 19,
+   "choices": [
+    {
+     "text": "Join the band",
+     "result": "You were loud and mostly in tune.",
+     "effects": {
+      "stats": {
+       "mood": 8,
+       "charm": 3
+      },
+      "mem": "band",
+      "relationship": {
+       "friend": 8
+      }
+     }
+    },
+    {
+     "text": "Skip it",
+     "result": "You had other things to do.",
+     "effects": {
+      "stats": {
+       "smarts": 2
+      }
+     }
+    }
+   ],
+   "once": true,
+   "weight": 3
+  },
+  {
+   "id": "st_band_back",
+   "title": "Reunion Show",
+   "cat": "Life",
+   "text": "The old garage band is getting back together for one night.",
+   "minAge": 30,
+   "maxAge": 65,
+   "choices": [
+    {
+     "text": "Play the show",
+     "result": "The crowd was small and perfect.",
+     "effects": {
+      "stats": {
+       "mood": 14
+      },
+      "money": 300,
+      "stress": -8
+     }
+    },
+    {
+     "text": "Watch from the back",
+     "result": "It was strange to hear your old songs without you.",
+     "effects": {
+      "stats": {
+       "mood": 2
+      }
+     }
+    }
+   ],
+   "requires": {
+    "mem": "band"
+   },
+   "once": true,
+   "weight": 4
+  },
+  {
+   "id": "st_neighbor",
+   "title": "Next Door",
+   "cat": "Life",
+   "text": "The old man next door struggles with his groceries every week.",
+   "minAge": 9,
+   "maxAge": 18,
+   "choices": [
+    {
+     "text": "Help him every week",
+     "result": "He taught you chess and a lot more.",
+     "effects": {
+      "stats": {
+       "smarts": 4
+      },
+      "karma": 8,
+      "mem": "kind_neighbor"
+     }
+    },
+    {
+     "text": "Wave and keep walking",
+     "result": "He waved back.",
+     "effects": {}
+    }
+   ],
+   "once": true,
+   "weight": 3
+  },
+  {
+   "id": "st_neighbor_back",
+   "title": "A Letter from a Lawyer",
+   "cat": "Life",
+   "text": "Your old neighbor has passed away and left you something in his will.",
+   "minAge": 25,
+   "maxAge": 55,
+   "choices": [
+    {
+     "text": "Accept it",
+     "result": "A small fortune and a note: 'For the only one who stopped.'",
+     "effects": {
+      "stats": {
+       "mood": 6
+      },
+      "money": 18000
+     }
+    },
+    {
+     "text": "Give it to charity",
+     "result": "You did it in his name.",
+     "effects": {
+      "stats": {
+       "mood": 10
+      },
+      "karma": 15
+     }
+    }
+   ],
+   "requires": {
+    "mem": "kind_neighbor"
+   },
+   "once": true,
+   "weight": 5
+  },
+  {
+   "id": "st_cheat",
+   "title": "The Answer Sheet",
+   "cat": "Life",
+   "text": "A copy of tomorrow's test is going around.",
+   "minAge": 12,
+   "maxAge": 18,
+   "choices": [
+    {
+     "text": "Use it",
+     "result": "Top marks, and a knot in your stomach.",
+     "effects": {
+      "karma": -7,
+      "mem": "cheated",
+      "grades": 6
+     }
+    },
+    {
+     "text": "Study instead",
+     "result": "It was a long night, and the marks were yours.",
+     "effects": {
+      "stats": {
+       "smarts": 3
+      },
+      "grades": 2
+     }
+    }
+   ],
+   "once": true,
+   "weight": 2
+  },
+  {
+   "id": "st_cheat_back",
+   "title": "Old Screenshots",
+   "cat": "Life",
+   "text": "Old messages about a stolen test surface, with your name in them.",
+   "minAge": 21,
+   "maxAge": 40,
+   "choices": [
+    {
+     "text": "Explain it honestly",
+     "result": "It stung, but it passed.",
+     "effects": {
+      "stats": {
+       "mood": -5
+      },
+      "karma": 4
+     }
+    },
+    {
+     "text": "Call it fake",
+     "result": "The messages were real and your boss saw them.",
+     "effects": {
+      "stats": {
+       "mood": -10
+      },
+      "stress": 10,
+      "performance": -15
+     }
+    }
+   ],
+   "requires": {
+    "mem": "cheated"
+   },
+   "once": true,
+   "weight": 3
+  },
+  {
+   "id": "st_stray",
+   "title": "The Stray",
+   "cat": "Life",
+   "text": "A skinny stray dog follows you home.",
+   "minAge": 7,
+   "maxAge": 16,
+   "choices": [
+    {
+     "text": "Feed and shelter it",
+     "result": "You found it a good home on your street.",
+     "effects": {
+      "stats": {
+       "mood": 8
+      },
+      "karma": 6,
+      "mem": "saved_stray"
+     }
+    },
+    {
+     "text": "Shoo it away",
+     "result": "It looked back once.",
+     "effects": {
+      "stats": {
+       "mood": -3
+      }
+     }
+    }
+   ],
+   "once": true,
+   "weight": 2
+  },
+  {
+   "id": "st_stray_back",
+   "title": "A Familiar Face",
+   "cat": "Life",
+   "text": "The family who took in that stray you saved run a clinic now. They recognise you.",
+   "minAge": 20,
+   "maxAge": 50,
+   "choices": [
+    {
+     "text": "Stop by",
+     "result": "They treated you like family and waved away the bill.",
+     "effects": {
+      "stats": {
+       "mood": 10,
+       "health": 8
+      }
+     }
+    },
+    {
+     "text": "Send a card",
+     "result": "They pinned it by the front desk.",
+     "effects": {
+      "stats": {
+       "mood": 5
+      }
+     }
+    }
+   ],
+   "requires": {
+    "mem": "saved_stray"
+   },
+   "once": true,
+   "weight": 4
+  },
+  {
+   "id": "st_sib_secret",
+   "title": "Covering For {sibling}",
+   "cat": "Life",
+   "text": "{sibling} broke something expensive and asks you to take the blame.",
+   "minAge": 8,
+   "maxAge": 17,
+   "choices": [
+    {
+     "text": "Take the blame",
+     "result": "You were grounded. {sibling} will not forget it.",
+     "effects": {
+      "stats": {
+       "mood": -4
+      },
+      "karma": 4,
+      "mem": "covered",
+      "relationship": {
+       "sibling": 15
+      }
+     }
+    },
+    {
+     "text": "Tell the truth",
+     "result": "{sibling} did not speak to you for days.",
+     "effects": {
+      "relationship": {
+       "sibling": -10,
+       "mother": 3
+      }
+     }
+    }
+   ],
+   "once": true,
+   "weight": 3
+  },
+  {
+   "id": "st_sib_back",
+   "title": "{sibling} Remembers",
+   "cat": "Life",
+   "text": "{sibling} shows up with a cheque: 'You took the fall for me once. My turn.'",
+   "minAge": 25,
+   "maxAge": 60,
+   "choices": [
+    {
+     "text": "Accept",
+     "result": "It meant more than the money.",
+     "effects": {
+      "stats": {
+       "mood": 10
+      },
+      "money": 4000,
+      "relationship": {
+       "sibling": 8
+      }
+     }
+    },
+    {
+     "text": "Tell them to keep it",
+     "result": "You both laughed about the old days.",
+     "effects": {
+      "stats": {
+       "mood": 8
+      },
+      "relationship": {
+       "sibling": 15
+      }
+     }
+    }
+   ],
+   "requires": {
+    "mem": "covered"
+   },
+   "once": true,
+   "weight": 4
+  },
+  {
+   "id": "nm_friend_move",
+   "title": "{friend} Is Moving",
+   "cat": "Life",
+   "text": "{friend} is packing a truck and could use a second pair of hands.",
+   "minAge": 18,
+   "maxAge": 60,
+   "choices": [
+    {
+     "text": "Help all weekend",
+     "result": "Your back ached and {friend} was grateful.",
+     "effects": {
+      "stats": {
+       "health": -2
+      },
+      "karma": 3,
+      "relationship": {
+       "friend": 12
+      }
+     }
+    },
+    {
+     "text": "Say you're busy",
+     "result": "{friend} said it was fine, in a flat voice.",
+     "effects": {
+      "relationship": {
+       "friend": -9
+      }
+     }
+    }
+   ],
+   "cooldown": 9
+  },
+  {
+   "id": "nm_friend_loan",
+   "title": "A Loan for {friend}",
+   "cat": "Life",
+   "text": "{friend} is short on rent and asks to borrow money.",
+   "minAge": 19,
+   "maxAge": 65,
+   "choices": [
+    {
+     "text": "Lend it",
+     "result": "{friend} promised to pay you back.",
+     "effects": {
+      "money": -800,
+      "mem": "lent_friend",
+      "relationship": {
+       "friend": 10
+      }
+     }
+    },
+    {
+     "text": "Refuse",
+     "result": "It was awkward for both of you.",
+     "effects": {
+      "relationship": {
+       "friend": -12
+      }
+     }
+    }
+   ],
+   "cooldown": 10
+  },
+  {
+   "id": "nm_friend_repay",
+   "title": "{friend} Pays Up",
+   "cat": "Life",
+   "text": "{friend} finally has the money they borrowed, and then some.",
+   "minAge": 20,
+   "maxAge": 75,
+   "choices": [
+    {
+     "text": "Take it",
+     "result": "A nice surprise.",
+     "effects": {
+      "stats": {
+       "mood": 6
+      },
+      "money": 1100
+     }
+    },
+    {
+     "text": "Forgive the debt",
+     "result": "{friend} nearly cried.",
+     "effects": {
+      "karma": 8,
+      "relationship": {
+       "friend": 18
+      }
+     }
+    }
+   ],
+   "requires": {
+    "mem": "lent_friend"
+   },
+   "once": true,
+   "weight": 4
+  },
+  {
+   "id": "nm_partner_dream",
+   "title": "{partner}'s Big Idea",
+   "cat": "Life",
+   "text": "{partner} wants to quit and chase a dream, and asks what you think.",
+   "minAge": 22,
+   "maxAge": 60,
+   "choices": [
+    {
+     "text": "Back them",
+     "result": "{partner} lit up. Money will be tight for a while.",
+     "effects": {
+      "money": -2500,
+      "stress": 5,
+      "relationship": {
+       "partner": 15
+      }
+     }
+    },
+    {
+     "text": "Talk them out of it",
+     "result": "{partner} agreed, quietly.",
+     "effects": {
+      "relationship": {
+       "partner": -12
+      }
+     }
+    }
+   ],
+   "cooldown": 12
+  },
+  {
+   "id": "jb_boss_late",
+   "title": "{boss} Needs a Favor",
+   "cat": "Work",
+   "text": "{boss} asks you to stay late all week to rescue a project.",
+   "minAge": 18,
+   "maxAge": 70,
+   "choices": [
+    {
+     "text": "Stay late",
+     "result": "It worked, and {boss} told people who did it.",
+     "effects": {
+      "stress": 10,
+      "relationship": {
+       "boss": 10
+      },
+      "performance": 10
+     }
+    },
+    {
+     "text": "Protect your evenings",
+     "result": "The project limped through without you.",
+     "effects": {
+      "stress": -4,
+      "relationship": {
+       "boss": -8
+      },
+      "performance": -5
+     }
+    }
+   ],
+   "requires": {
+    "hasJob": true
+   },
+   "cooldown": 4,
+   "weight": 2
+  },
+  {
+   "id": "jb_rival",
+   "title": "A Rival at Work",
+   "cat": "Work",
+   "text": "{coworker} presents your idea as their own in a meeting.",
+   "minAge": 18,
+   "maxAge": 70,
+   "choices": [
+    {
+     "text": "Call it out",
+     "result": "The room went quiet, then {boss} asked you to continue.",
+     "effects": {
+      "mem": "rival",
+      "relationship": {
+       "coworker": -15
+      },
+      "performance": 8
+     },
+     "chance": 0.65,
+     "failResult": "It looked petty, and {coworker} played innocent.",
+     "failEffects": {
+      "stats": {
+       "mood": -6
+      },
+      "mem": "rival",
+      "relationship": {
+       "coworker": -15
+      },
+      "performance": -6
+     }
+    },
+    {
+     "text": "Let it go",
+     "result": "{coworker} got the praise.",
+     "effects": {
+      "stats": {
+       "mood": -7
+      },
+      "stress": 5,
+      "mem": "rival"
+     }
+    },
+    {
+     "text": "Talk privately",
+     "result": "{coworker} apologised, mostly.",
+     "effects": {
+      "stats": {
+       "charm": 2
+      },
+      "relationship": {
+       "coworker": 5
+      }
+     }
+    }
+   ],
+   "requires": {
+    "hasJob": true
+   },
+   "cooldown": 7,
+   "weight": 2
+  },
+  {
+   "id": "jb_rival_back",
+   "title": "Rematch",
+   "cat": "Work",
+   "text": "The same promotion is open to you and your old rival.",
+   "minAge": 20,
+   "maxAge": 70,
+   "choices": [
+    {
+     "text": "Out-work them",
+     "result": "You earned it, and it showed.",
+     "effects": {
+      "stress": 12,
+      "performance": 18
+     },
+     "chance": 0.6,
+     "failResult": "They edged you out this time.",
+     "failEffects": {
+      "stats": {
+       "mood": -10
+      },
+      "stress": 8
+     }
+    },
+    {
+     "text": "Team up instead",
+     "result": "Turns out you work well together.",
+     "effects": {
+      "stats": {
+       "mood": 6
+      },
+      "relationship": {
+       "coworker": 20
+      },
+      "performance": 8
+     }
+    }
+   ],
+   "requires": {
+    "mem": "rival",
+    "hasJob": true
+   },
+   "cooldown": 8,
+   "weight": 4
+  },
+  {
+   "id": "jb_burnout",
+   "title": "Running on Empty",
+   "cat": "Work",
+   "text": "You have been waking up tired and dreading work for weeks.",
+   "minAge": 22,
+   "maxAge": 68,
+   "choices": [
+    {
+     "text": "Take real time off",
+     "result": "You came back a different person.",
+     "effects": {
+      "stats": {
+       "mood": 10
+      },
+      "money": -600,
+      "stress": -20,
+      "performance": -3
+     }
+    },
+    {
+     "text": "Push through",
+     "result": "You made it, barely.",
+     "effects": {
+      "stats": {
+       "mood": -10,
+       "health": -7
+      },
+      "stress": 8,
+      "mem": "burnout",
+      "performance": 6
+     }
+    },
+    {
+     "text": "Talk to {boss}",
+     "result": "{boss} moved two deadlines. It helped.",
+     "effects": {
+      "stress": -10,
+      "relationship": {
+       "boss": 4
+      }
+     }
+    }
+   ],
+   "requires": {
+    "hasJob": true,
+    "minStats": {
+     "stress": 55
+    }
+   },
+   "cooldown": 6,
+   "weight": 3
+  },
+  {
+   "id": "jb_mentor",
+   "title": "A Hand Up",
+   "cat": "Work",
+   "text": "{boss} offers to mentor you one morning a week.",
+   "minAge": 18,
+   "maxAge": 45,
+   "choices": [
+    {
+     "text": "Say yes",
+     "result": "The lessons stuck.",
+     "effects": {
+      "stats": {
+       "smarts": 4
+      },
+      "mem": "mentored",
+      "relationship": {
+       "boss": 12
+      },
+      "performance": 10
+     }
+    },
+    {
+     "text": "Politely decline",
+     "result": "{boss} did not offer again.",
+     "effects": {
+      "relationship": {
+       "boss": -5
+      }
+     }
+    }
+   ],
+   "requires": {
+    "hasJob": true
+   },
+   "once": true,
+   "weight": 2
+  },
+  {
+   "id": "jb_mentor_back",
+   "title": "Your Turn",
+   "cat": "Work",
+   "text": "A new hire asks you to show them the ropes, the way someone once did for you.",
+   "minAge": 26,
+   "maxAge": 70,
+   "choices": [
+    {
+     "text": "Mentor them",
+     "result": "Watching them grow was its own reward.",
+     "effects": {
+      "stats": {
+       "mood": 9
+      },
+      "karma": 8,
+      "performance": 6
+     }
+    },
+    {
+     "text": "You're too busy",
+     "result": "They found someone else.",
+     "effects": {
+      "karma": -3
+     }
+    }
+   ],
+   "requires": {
+    "mem": "mentored",
+    "hasJob": true
+   },
+   "once": true,
+   "weight": 4
+  }
+ ]
+}
