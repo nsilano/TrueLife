@@ -1040,6 +1040,22 @@ final class CoreTests: XCTestCase {
         let saved = try JSONDecoder().decode(Car.self, from: JSONEncoder().encode(g.c.car!))
         XCTAssertEqual(saved.miles, 1000)
     }
+    func testApprovedIconMappings() {
+        XCTAssertEqual(Art.menuIcon("s:fame", "Fame"), "fame_star")
+        XCTAssertEqual(Art.menuIcon("s:love", "Love"), "heart_pink")
+        XCTAssertEqual(Art.menuIcon("a:meditate", "Yoga & Meditation"), "yoga")
+        XCTAssertEqual(Art.menuIcon("a:journal", "Write in a Journal"), "journal")
+        XCTAssertEqual(Art.menuIcon("a:gym", "Play Outside"), "hobby_sports")
+        XCTAssertEqual(Art.tvArt("Crime", "Example"), "tv_crime")
+        XCTAssertNotEqual(Art.tvArt("Comedy", "A"), Art.tvArt("Comedy", "B"))
+        XCTAssertEqual(Art.club.count, 41)
+        XCTAssertEqual(Art.clique.count, 8)
+        XCTAssertEqual(Art.amenity.count, 15)
+        XCTAssertEqual(Art.job.count, 147)
+        XCTAssertEqual(Set(Art.job.values).count, Art.job.count)
+        XCTAssertEqual(Set(Art.team.values).count, 4)
+    }
+
     func testArtIconsMatchTheThing() throws {
         XCTAssertEqual(Art.car(id: nil, name: "Ferrari 488", body: "Coupe", tier: "sport").hasPrefix("sport"), true)
         XCTAssertEqual(Art.car(id: nil, name: "Ford F-150", body: "Pickup Truck", tier: "low").hasPrefix("pickup"), true)

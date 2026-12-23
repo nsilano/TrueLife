@@ -147,7 +147,7 @@ struct GroupScreen: View {
                     ForEach(g.optionRows(A), id: \.key) { o in
                         if A.trip { Row(icon: g.T("TRIPS")[o.key]["icon"].string, key: "trip:" + o.key, title: o.title, sub: o.sub, nav: true) { store.tripKind = o.key } } else
                         if A.bets && g.T("GAMES")[o.key]["prem"].int == 1 && g.optionRows(A).first(where: { g.T("GAMES")[$0.key]["prem"].int == 1 })?.key == o.key { SectionTitle("Premium Casino Games") }
-                        Row(icon: A.icon, art: Art.row[A.id + "|" + o.key], key: "-", title: o.title, sub: o.sub, tag: energyTag(A.energy), nav: A.bets) {
+                        Row(icon: A.icon, art: Art.row[A.id + "|" + o.key] ?? Art.menuIcon(nil, o.title), key: "-", title: o.title, sub: o.sub, tag: energyTag(A.energy), nav: A.bets) {
                             if A.bets && g.T("GAMES")[o.key]["table"].int == 1 { store.casinoOpen(o.key) } else if A.bets { game = o.key } else { store.run { store.game.runActivity(A.id, o.key) } }
                         }
                     }

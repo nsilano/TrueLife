@@ -3,9 +3,10 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-23 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
+_Last updated: 2026-12-23 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Icon audit (web + Swift source): owner approved 180 original designs; individual transparent 256px PNGs installed in both platforms, 103 older web-only PNGs copied to Swift. Both inventories now contain 850 matching files. 716 web art keys embedded. Distinct art for all 147 job definitions, 41 clubs, 8 cliques, 15 gigs and 15 amenities, improved actor/team/franchise/TV, Love, school, staff, property and social rows. No gameplay or UI layout changes.
 - 2026-12-23 Claude (web + Swift): arrests and prison hit acting careers; acting pay and fame reduced; school results affect jobs, pay and promotions; family and partners affect mood, work and money; story chains and named people in events; job career events; At Home actions (ages 5-17); grudges with Apologise; police heat, detective and crew events. SwiftUI views are only parse-checked.
 - 9. Legacy and original casting catalog (web + Swift source): Legacy lists existing honors, paid yearly masterclasses, one farewell tour, and a career summary on the death screen. Peak fame is tracked going forward. The 318 new casting catalog titles are original; existing saved credits remain intact. Native build pending.
 - 8. Press tours (web + Swift source): Released movies and seasons can trigger a three-question tour; answers adjust the actual credit popularity, fame and standing. Industry news and contracts take priority. Native build pending.
@@ -78,7 +79,8 @@ _Last updated: 2026-12-23 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - 2026-12-20 Claude: playtest bugs fixed in web + Swift (Swift uncompiled); `node web/test/playtest.js 200 <seed>` is the 200-life stress test (see newest entry). Balance (lung cancer deaths, long prison years) not tuned.
 - **Character portraits:** the owner is generating layered, shoulders-up avatar art in ChatGPT. Parts: base face in 10 skin tones, eyes, brows, nose, mouth, facial hair, 30+ hairstyles in front and back layers, 20+ shirts and accessories, all on one 1024×1024 transparent canvas. When the PNGs arrive, build a random portrait composer (web first, then Swift) and show the portraits on people and inmates.
 - **Riot mini-game:** planned as a snake-style game where you gather 10 inmates and then the riot happens (injuries, deaths, extended sentence). For now it is a prompt (`riotPrompt`/`resolveRiot` in `web/src/actions.js`; `Core/PrisonLife.swift`). Build the game once portraits exist.
-- Icon art is still needed for the entries in `ICONS_NEEDED.md` (including `prison_cell`).
+- Icon work: approved 180 designs integrated; remaining artwork checklist is historical and should be reconciled against the actual 850-file inventory. Do not redraw `prison_cell` (already present). Dynamic named-person selectors intentionally retain generic symbols pending portrait system.
+- Icon UI Playwright and Swift build remain unverified due to missing browser executable and Swift toolchain in this executor.
 
 ### Build and test status (updated 2026-12-21)
 - Dismissal and move label regression, actor_engine.js and employee_terms.js passed. Added native and mobile tap tests; Swift and Chromium runtime unavailable.
@@ -124,6 +126,7 @@ _Last updated: 2026-12-23 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **Playable build:** GitHub Pages, https://nsilano.github.io/TrueLife/ (deployed by `.github/workflows/deploy-pages.yml` on every push to the dev branch). The claude.ai artifact is retired and frozen at commit `7029537`.
 
 ### Known bugs and failing tests
+- 2026-12-23 ChatGPT: icon audit Node mapping, parity, source-rendered rows, existing icon and targeted engine regressions pass. New `web/test/icon_audit_ui.js` cannot launch Chromium (missing executable); native `testApprovedIconMappings` not run (no Swift compiler). Not a known gameplay failure.
 - 2026-12-23: `swift build` works on Linux again (fixed a compile error in Acting.swift). Full `swift test`: 110 tests, 22 failures, mostly `testPersonPrompts`, plus testArtIconsMatchTheThing, testSchoolClubCareerSkills and random testLotteryOncePerYear / testFameAndFameEvents. Web `test/child_actor_ui.js` fails (it did before these changes).
 - Web `test/actor.js` times out waiting for the agent row (Dec 23).
 - actor_credit_layout.js cannot launch: Chromium is missing. Swift toolchain unavailable; new native name test not run.
@@ -134,6 +137,7 @@ _Last updated: 2026-12-23 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - See the build and test status above.
 
 ### Next steps (in priority order)
+- Test the icon refresh on deployed web and native: Occupation active TV, Activities → Love/Fame/Mind & Body, school clubs, actor team and TV casting, then Employees and properties. Run the new native and browser icon tests in a usable environment.
 - Balance: in an 800-life playtest, acting lives were still millionaires 74% vs 21% without acting, famous 66% vs 11%. Ask the owner before tuning further.
 0. On deployment, test Actor → Auditions while filming/working on a TV season, both projects' preparation and cast, and Activities → Love → dating, marriage, family actions in a mobile browser. Compile and run the Swift tests and native UI in Xcode. The screenshots' unrelated disabled spying, cult recruitment, character editing, mail-order and group intimacy options were not implemented; no new systems outside dating/parenting.
 1. Run updated Playwright actor test and Swift actor tests when their toolchains are available. Verify the new Filmography list and credit detail page, active production, cast/contact interactions and persistent relationships; film release and payment, contract/share prompts, agent and three season notice layouts at 375×667 and on iPhone. Play-test fame and earnings balance over a full career (especially progression from background jobs to independent films and major studios); check actor/fame menus on iPhone in Xcode. Investigate the Swift tests listed above.
@@ -156,6 +160,28 @@ _Last updated: 2026-12-23 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (approved icon audit and artwork integration) – 2026-12-23, ChatGPT
+**What the owner asked for:** Audit the entire game for missing or duplicated icons, generate matching art and install it only after their approval. The owner approved all nine sheets.
+
+**What changed for the player:**
+- Installed 180 distinct original transparent 256×256 PNGs in the existing small row-icon style, plus assigned already-drawn Fame, Love, yoga, journal and active film/TV art.
+- TV rows and TV filmography use genre-specific television illustrations; comedy and drama have deterministic alternative designs by title. Repeated versions of the same genre/entity/action and role/status badges are intentional.
+- Distinct images for all 147 job definitions, all 41 clubs, 8 cliques, 15 gigs, 15 property amenities, actor team/franchise actions/endorsements and additional relationship, child, employee terms, bike, credit, social and prison actions. No layout, gameplay, save, balance or prompt changes.
+- 103 existing web-only images copied to Swift. Both inventories now have 850 byte-identical matching PNGs; 716 art keys embedded in web. Generic dynamic person selectors remain pending the portrait system, rather than inventing portraits; back/chevron glyphs are unchanged.
+
+**How it works (code):**
+- Web: `web/src/art_fn.js` adds common title/key and ID mappings, deterministic television genre variations, job/club/gig/amenity/bike/actor-team/franchise selectors; `ui.js`, `screens2.js` wire explicit row art without changing handlers. `make_art.py` regenerates embedded art and `build.py` regenerates the bundle.
+- Swift: `TrueLife/Core/Art.swift` mirrors the mappings and TV selection; Row uses the shared resolver, casting/job/club/gig/amenity views pass explicit art. New assets in existing synced Resources/Icons folder.
+- No game data/save fields or migration.
+
+**Web ↔ Swift parity:** Implemented both; verified matching static map tables and all 850 PNGs. Swift not compiled in this executor.
+
+**Tests:** `icon_audit.js`, `icon_audit_render.js`, `art_unique.js`, `icon_batches.js`, `audition_icons.js`, `actor_team.js`, `actor_endorsement.js`, `school_club_skills.js`, `employee_terms.js` pass. Five-age fixture sampled 86 registered screens; remaining fallback rows were dynamically named people/candidates only in that audit, not fixed action labels. Added `icon_audit_ui.js` for actual taps at 375×667; cannot launch Chromium (binary absent). Added Swift `testApprovedIconMappings`, not run (no Swift toolchain). Existing broader test failures remain as previously logged.
+
+**Files touched:** `web/assets/icons/*.png` (180 approved designs listed in `web/test/approved_icon_keys.json`); `TrueLife/Resources/Icons/*.png` (180 new + 103 previously web-only); `web/src/{art.js,art_fn.js,ui.js,screens2.js}`, `web/dist/index.html`, `web/test/{approved_icon_keys.json,icon_audit.js,icon_audit_render.js,icon_audit_ui.js,icon_batches.js,audition_icons.js}`, `TrueLife/Core/Art.swift`, `TrueLife/Views/{AssetsScreens,Components,PropertyScreens,Screens,WorkScreens}.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `ICON_GENERATION_PLAN.md`, `ICONS_NEEDED.md`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Actual mobile UI and Swift build verification; randomized named-person pickers still have generic symbols, and same-genre/status/action art may intentionally repeat. Audit is not a guarantee of every rare state or popup.
 
 ### Fixed (repeat event, unqualified job openings, "1 yrs") – 2026-12-23, Claude
 **What the owner asked for:** "Push all fixes while we wait for the playtests to be finished."

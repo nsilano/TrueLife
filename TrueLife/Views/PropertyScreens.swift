@@ -74,7 +74,7 @@ struct AmenitiesScreen: View {
                 if (p.amen ?? []).isEmpty { Note("No amenities yet. Try Upgrade.") }
                 ForEach(p.amen ?? [], id: \.self) { id in
                     let used = p.used?[id] == store.c.age
-                    Row(icon: "star", title: g.amenName(id), sub: used ? "Enjoyed this year" : "Enjoy it", tag: used ? nil : energyTag(5), off: used) { store.run { g.useAmen(ref, id) } }
+                    Row(icon: "star", art: Art.amenity[id], title: g.amenName(id), sub: used ? "Enjoyed this year" : "Enjoy it", tag: used ? nil : energyTag(5), off: used) { store.run { g.useAmen(ref, id) } }
                 }
             }
         }

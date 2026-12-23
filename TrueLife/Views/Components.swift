@@ -54,7 +54,7 @@ struct Row: View {
 
     var body: some View {
         let content = HStack(spacing: 12) {
-            IconTile(icon: icon, art: art ?? Art.menu[key ?? title], warn: warn)
+            IconTile(icon: icon, art: art ?? (key == "-" ? nil : Art.menuIcon(key, title)), warn: warn)
             VStack(alignment: .leading, spacing: 1) {
                 (Text(title).font(Theme.font(16, .semibold)) + Text(title2.map { " \($0)" } ?? "").font(Theme.font(14)))
                     .foregroundStyle(Theme.text)

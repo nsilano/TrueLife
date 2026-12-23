@@ -1,0 +1,25 @@
+const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=require("node:fs");
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:["--no-sandbox"]});try{
+const p=await b.newPage({viewport:{width:375,height:667},reducedMotion:"reduce"}),errors=[];p.on("pageerror",e=>errors.push(e.message));p.setDefaultTimeout(4000);
+const url="http://localhost/icon-audit",h=fs.readFileSync(__dirname+"/../dist/index.html","utf8"),i=h.lastIndexOf("}");
+await p.route(url,r=>r.fulfill({contentType:"text/html",body:h.slice(0,i)+";window.T={C,ui,renderMain,S:()=>S,ART};"+h.slice(i)}));
+await p.goto(url);await p.click('[data-a="born"]');
+await p.evaluate(()=>{const c=T.C();c.age=30;c.fameDev=80;c.money=1000000;c.actor={skill:90,renown:85,rep:80,credits:[],show:{title:"Silver Shore",role:"Lead",part:"Rae Moss",season:2,pop:80,perf:90,script:80,episodes:10,rate:10000,cut:8,genre:"Drama",studio:"Kite & Key",cast:[]}};T.S().pending=null;T.renderMain()});
+const tap=(a,x)=>p.locator('#pgbody [data-a="'+a+'"][data-x="'+x+'"]').first().click();
+const art=async(sel,key)=>{const im=p.locator(sel+" img").first();assert(await im.count(),sel+" missing image");assert.equal(await im.getAttribute("src"),await p.evaluate(k=>T.ART[k],key),key);assert(await im.evaluate(x=>x.complete&&x.naturalWidth>0),"image decode "+key);const r=await im.boundingBox();assert(r.width<=65&&r.height<=65,"oversized "+key)};
+const menu=async(id,arg)=>p.evaluate(([id,arg])=>{T.ui.stack=[{id,arg}];T.renderMain()},[id,arg]);
+await p.locator('nav [data-x="work"]').click();
+await art('#pgbody [data-x="actor"]','tv_season');
+await tap("go","actor");await tap("go","actorteam");
+for(const [k,v] of Object.entries({agent:"talent_agent",manager:"actor_manager",publicist:"actor_publicist",lawyer:"lawyer"}))await art('#pgbody [data-x="teamrole|'+k+'"]',v);
+await tap("go","teamrole|manager");assert(await p.locator("#pgbody .li").count()>=3);
+await menu("activities");await art('#pgbody [data-x="fame"]','fame_star');await art('#pgbody [data-x="love"]','heart_pink');
+await tap("go","love");await art('#pgbody [data-x="app"]','dating_app');await art('#pgbody [data-x="lgbt"]','dating_lgbt');await art('#pgbody [data-x="celebrity"]','dating_celebrity');
+await menu("group","mindbody");await art('#pgbody [data-x="meditate"]','yoga');await art('#pgbody [data-x="journal"]','journal');
+await p.screenshot({path:"/tmp/truelife-icon-mindbody.png"});
+await menu("roles","tv");const genres=await p.locator("#pgbody .genre img").evaluateAll(es=>es.map(e=>({src:e.src,ok:e.complete&&e.naturalWidth>0})));assert(genres.length>2&&genres.every(x=>x.ok));assert(new Set(genres.map(x=>x.src)).size>1);assert.equal(await p.locator("#pgbody .hero").count(),0);
+await p.screenshot({path:"/tmp/truelife-icon-tv.png"});
+await p.evaluate(()=>{T.C().age=13;T.C().ed.stage="middle";T.C().actor=null});await menu("schoolclubs");assert.equal(await p.locator("#pgbody .li .ic img").count(),41);await art('#pgbody [data-x="club|drama"]','acting_mask');await tap("schoolask","club|anime");assert(await p.locator("#modal").isVisible(),"club choice opens prompt");
+assert.equal(errors.length,0,errors.join("\n"));
+console.log("PASS actual 375x667 menu taps, existing fallback fixes, acting team, TV genres, all 41 school club images, no giant header icons");
+}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
