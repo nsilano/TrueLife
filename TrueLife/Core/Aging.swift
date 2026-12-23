@@ -507,6 +507,7 @@ extension Game {
         var pr = Prison(total: years, left: years, served: 0, crime: crime, behave: 50); pr.respect = ri(10, 30); pr.sec = sec; pr.name = name
         c.prison = pr; c.fugitive = false
         if let j = c.job { write("You lost your job as \(jobTitle(j).lowercased())."); endJob() }
+        actorArrestFallout(true)
         if inSchool || inCollege { c.ed.stage = "finished"; c.ed.dropped = true }
         if homeKind == "rent" { c.home = Home.simple("parents") }
         write("You were sentenced to \(years >= 60 ? "life" : "\(years) year\(years > 1 ? "s" : "")") in prison for \(crime). They sent you to \(name).")

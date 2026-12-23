@@ -153,6 +153,30 @@ _Last updated: 2026-12-22 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 ## [Unreleased]
 
+### Changed (crime hits the acting career; acting pays and fames far less) – 2026-12-23, Claude
+**What the owner asked for:** Fix the big playtest findings (acting far too strong) and add arrest fallout.
+
+**What changed for the player:**
+- Any arrest that can carry jail time: industry standing −6, brand deals may drop (morals clause), 15% chance the current production lets you go.
+- Prison: current film and TV show are cancelled, franchise hero recast, all endorsements end, standing −25, pending offers cleared. Projects no longer finish and pay while inside.
+- For 6 years after an offense: casting fit −5 per remaining year (up to −30) and no new universe offers.
+- Pay: actor rate cap 1200% → 600%; earnings multiplier 1.5/2/4/8 → 1.25/1.6/2/3; TV per-episode pay ×0.6.
+- Booking: callback caps 98/90 → 85/75 (agent base 38 → 25); booking cap 97 → 85 and 8 points harder.
+- Fame: recognition gain scale below 30 ×0.5, 30–59 ×0.3, 60–89 ×0.2, 90+ ×0.6. Recognition −3 a year after 2+ years with no speaking work and no project.
+
+**How it works (code):**
+- Web: `work.js` `legalHeat`, `actorArrestFallout`; `actions.js` `startTrial`; `engine.js` `sendToPrison`.
+- Swift: same names in `ActingDepth.swift`; `Acting.swift`, `ActorUniverse.swift`, `Justice.swift`, `Aging.swift`. New optional save field `crimeAge`.
+- Also fixed a Swift compile error already on the branch (`payOrPlay, exclusive: Bool? = nil` in `Acting.swift`).
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** New `web/test/crime_hits_acting.js` and Swift `testArrestAndPrisonHitActingCareer` pass. Updated two fame/pay expectations. Still failing and not caused by this: `testPersonPrompts`, `testArtIconsMatchTheThing`, `testSchoolClubCareerSkills`, random `testFameAndFameEvents`, `web/test/child_actor_ui.js`. SwiftUI views not compiled.
+
+**Files touched:** web/src/work.js, actions.js, engine.js, web/dist/index.html, web/test/crime_hits_acting.js, TrueLife/Core/Acting.swift, ActingDepth.swift, ActorUniverse.swift, Justice.swift, Aging.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** School and family effects, story chains, real names, childhood actions, grudges, job arcs, crime heat. Balance not yet re-measured by playtest.
+
 ### Changed (playtest harness for a 100,000-life run) – 2026-12-23, Claude
 **What the owner asked for:** Run a huge playtest of 100k lives across as many paths as possible, check that systems connect and choices matter, and have two agents give feedback.
 

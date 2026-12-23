@@ -469,6 +469,7 @@ extension Game {
     }
 
     func actorYear() {
+        if var a = c.actor, a.renown > 0, a.film == nil, a.show == nil, !a.credits.contains(where: { $0.age >= c.age - 2 && $0.role != "Extra" }) { a.renown = max(0, a.renown - 3); c.actor = a }
         if c.actor?.childActive == true { return }
         if var a = c.actor {
             var r: Double = 0
@@ -697,6 +698,27 @@ extension Game {
         var p = Pending(kind:"industry", title:headline, cat:"Industry news", text:desc, choices:opts(["Acknowledge"]))
         p.tone = "no"; p.rows = [["Project",title],["Unpaid fee",Fmt.money(gross-paid)],["Paid now",Fmt.money(paid)]]; queueP(p)
     }
+    /// Trouble with the law follows an actor: an arrest costs standing and brand deals; prison ends every project.
+    func legalHeat(_ a: ActorCareer) -> Int { a.crimeAge.map { max(0, 6 - (c.age - $0)) } ?? 0 }
+    func actorArrestFallout(_ prison: Bool) {
+        guard var a = c.actor, !a.credits.isEmpty || a.film != nil || a.show != nil else { return }
+        a.crimeAge = c.age
+        if prison {
+            let lost = [a.film?.title, a.show?.title].compactMap { $0 }
+            a.film = nil; a.show = nil; a.fr = []
+            if !lost.isEmpty { write("You were dropped from " + lost.joined(separator: " and ") + ". The role was recast while you were locked up.") }
+            if !(a.endorsements ?? []).isEmpty { write("Every brand you worked with ended your deal."); a.endorsements = [] }
+            if var u = a.universe, ["signed","offered","tested"].contains(u.stage) { u.stage = "recast"; u.last = c.age; a.universe = u; write("The studio recast your franchise hero.") }
+            c.actor = a; repAdd(-25)
+        } else {
+            c.actor = a; repAdd(-6); endorsementScandal(-10)
+            if var b = c.actor, b.film != nil || b.show != nil, ch(0.15) {
+                let title = b.film?.title ?? b.show!.title
+                if b.film != nil { b.film = nil } else { b.show = nil }
+                c.actor = b; write("The producers of " + title + " let you go after your arrest.")
+            }
+        }
+    }
     func actorAnnual() {
         let start = notices.count
         if let a = c.actor, c.prison == nil, !c.retired {
@@ -712,7 +734,8 @@ extension Game {
                 }
             }
         }
-        finishFilm(annual:true); finishSeries(annual:true); actorYear()
+        if c.prison == nil { finishFilm(annual:true); finishSeries(annual:true) }
+        actorYear()
         notices.removeSubrange(start..<notices.count)
         let all = [s.pending].compactMap { $0 } + (s.pq ?? [])
         let priority = ["industry","tvraise","universe","reboot","pressTour","scandal","fan"]

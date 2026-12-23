@@ -811,12 +811,12 @@ function actingPaid(){const c=C();return (c.actor?.credits||[]).filter(x=>x.age=
 function actingIncome(){const a=C().actor,s=a?.show,m=a?.film;
  const net=(gross,cut)=>gross-Math.round(gross*(cut||0)/100);
  return Math.max(actingPaid(),(s?net(s.rate*s.episodes,s.cut):0)+(m?net(m.rate,m.cut):0))}
-function actorPayFactor(){const earned=(C().actor?.credits||[]).filter(x=>x.age<C().age).reduce((n,x)=>n+x.net,0);return earned>=10000000?8:earned>=2000000?4:earned>=500000?2:earned>=100000?1.5:1}
+function actorPayFactor(){const earned=(C().actor?.credits||[]).filter(x=>x.age<C().age).reduce((n,x)=>n+x.net,0);return earned>=10000000?3:earned>=2000000?2:earned>=500000?1.6:earned>=100000?1.25:1}
 // Market value combines craft, public recognition, credits and past earnings.
 function speakingCredits(a=C().actor){return (a?.credits||[]).filter(x=>!["Extra","Reality"].includes(x.role)).length}
 function actorRatePercent(){
  const a=C().actor,skill=a?.skill||0,f=fame();
- return Math.min(1200,Math.round((45+Math.floor(skill*9/10)+Math.floor(f*16/10)+Math.min(12,speakingCredits(a))*4)*(1+(actorPayFactor()-1)*.45)*(a?.guild?1.2:1)+Math.min(80,(a?.awards||[]).filter(w=>w.won&&w.mine).length*20)))
+ return Math.min(600,Math.round((45+Math.floor(skill*9/10)+Math.floor(f*16/10)+Math.min(12,speakingCredits(a))*4)*(1+(actorPayFactor()-1)*.45)*(a?.guild?1.2:1)+Math.min(80,(a?.awards||[]).filter(w=>w.won&&w.mine).length*20)))
 }
 function actorAuditionLimit(){
  const a=C().actor;
@@ -830,7 +830,7 @@ function actorCallCount(kind){
  return count
 }
 // Recognition (the actor part of fame) climbs slowly until true superstardom (90+): gains are scaled by current renown, with random rounding so small gains still land sometimes.
-function renownScale(r){return r>=90?1:r>=60?.35:r>=30?.5:.7}
+function renownScale(r){return r>=90?.6:r>=60?.2:r>=30?.3:.5}
 function renownGain(a,g){if(g<=0)return 0;const k=g*renownScale(a.renown),w=Math.floor(k);return w+(ch(k-w)?1:0)}
 function actorRecognition(a,role,impact,net){
  const tier=role==="Extra"?0:["Bit","Ensemble"].includes(role)?1:role==="Lead"?3:2;
@@ -866,7 +866,7 @@ function castingBoard(kind){
   const role=extra?"Extra":i>=10?(i%2?"Lead":tv?"Regular":"Supporting"):CASTING[tv?"tvRoles":"filmRoles"][(i+age)%10],tier=extra?0:["Bit","Ensemble"].includes(role)?1:role==="Lead"?3:2;
   const score=i>=10?70+n%26:tv&&i===9?0:91-9*i+n%9,episodes=tv?(role==="Recurring"?3+n%6:[6,8,10,12,16,22,24][(n+age)%7]):1;
   const key=kind+age+"-"+i,base=[0,1200,5000,16000][tier]*(2+Math.floor(score/10));
-  const rate0=extra?Math.round((100+n*71%151)*(C().actor?.guild?1.5:1)):yrCount("rate"+key)||(yrCount("offer"+key)?base*actorPayFactor():Math.round(base*actorRatePercent()/100)),rate=voice&&!extra&&!yrCount("rate"+key)?Math.round(rate0*.5):rate0;
+  const rate0=extra?Math.round((100+n*71%151)*(C().actor?.guild?1.5:1)):yrCount("rate"+key)||(yrCount("offer"+key)?base*actorPayFactor():Math.round(base*actorRatePercent()/100)),rate=yrCount("rate"+key)||extra?rate0:voice?Math.round(rate0*.5):tv?Math.round(rate0*.6):rate0;
   return {key,title,genre,job:extra?CASTING.extras[n%5]:part,icon:tv?"📺":icon,role,tier,score,episodes,rate,script:30+n*23%70,season:score?2+n%8:1,part:extra?CASTING.extras[n%5]:names.get(actorNameKey(kind,title)),
    rating:tv?"TV-14":genre==="Horror"?"R":n%3?"PG-13":"PG",director:CASTING.directors[(n+age)%7],studio:CASTING.studios[n%5],voice,fmt,budget:(voice?.4:1)*(extra?(4+n*13%77)*1000000:score>=75?(40+n*13%111)*1000000:score>=45?(8+n*13%23)*1000000:(1+n%40)*100000)}
  })).filter(r=>!tv||r.fr||!C().actor?.credits.some(x=>x.season&&x.title===r.title))}
@@ -877,9 +877,9 @@ function castingOdds(a,r){
  const need=Math.max(8,[0,12,35,65][r.tier]-Math.min(15,Math.floor(social/5)),level===2?[0,45,60,75][r.tier]:level===1?[0,25,40,65][r.tier]:0);
  const required=[[0,0,0,2],[0,1,2,3],[0,3,4,5]][level][r.tier];
  const reason=r.tier&&blackballed()?"Your reputation is in ruins. No studio will hire you until you repair it.":!a.credits.length?"Build a portfolio as an extra first.":spoken<required?"This "+productionLabel(r).toLowerCase()+" production requires "+required+" speaking credits. You have "+spoken+". Extra and reality roles do not count.":r.tier===2&&spoken===0&&a.credits.length<2?"Complete at least two background jobs first.":a.skill<need?"Reach "+need+" acting skill with Acting Classes.":"";
- const tc=typecast(a),fit=clamp((tc?(r.genre===tc?12:-10):0)+Math.floor(a.skill*65/100)+Math.min(20,2*a.credits.length+3*spoken)+Math.floor(f/5)+Math.floor(social/8)+Math.floor((a.professional||0)/8)+Math.min(7,C().ed.clubYears?.drama||0)+teamBonus(a,"manager")-8*(r.tier-1));
- const callback=bonus?Math.min(98,38+2*bonus+Math.floor(fit*45/100)+Math.floor(f/5)):Math.min(90,1+Math.floor(fit/12)+Math.floor(f*55/100)+Math.min(18,3*spoken));
- return {fit,reason,callback,book:reason?0:Math.min(97,Math.max(2,fit+Math.floor(f/10)-Math.floor(r.score/5)-8))}
+ const tc=typecast(a),fit=clamp((tc?(r.genre===tc?12:-10):0)+Math.floor(a.skill*65/100)+Math.min(20,2*a.credits.length+3*spoken)+Math.floor(f/5)+Math.floor(social/8)+Math.floor((a.professional||0)/8)+Math.min(7,C().ed.clubYears?.drama||0)+teamBonus(a,"manager")-8*(r.tier-1)-legalHeat(a)*5);
+ const callback=bonus?Math.min(85,25+2*bonus+Math.floor(fit*45/100)+Math.floor(f/5)):Math.min(75,1+Math.floor(fit/12)+Math.floor(f*55/100)+Math.min(18,3*spoken));
+ return {fit,reason,callback,book:reason?0:Math.min(85,Math.max(2,fit+Math.floor(f/10)-Math.floor(r.score/5)-16))}
 }
 function nextExtra(){return castingBoard("extra").find(r=>!yrCount("closed"+r.key))}
 function agentSearchOdds(a){return Math.min(90,8+Math.floor(a.skill*35/100)+Math.min(25,a.credits.length*4)+Math.floor(fame()*30/100))}
@@ -1424,7 +1424,7 @@ function universeBusy(a){return !!(a.film||a.show?.exclusive||yrCount("screenRol
 function universeExclusive(a){return a?.universe?.stage==="signed"&&a.universe.exclusive}
 function universeRate(u){return Math.round(u.rate*Math.pow(1.18,u.n))}
 function universeOffer(a){
- const c=C();if(c.age<18||c.prison||c.retired||a.film||yrCount("screenRole")||a.skill<65||fame()<45||speakingCredits(a)<4||actRep(a)<55)return;
+ const c=C();if(c.age<18||c.prison||c.retired||legalHeat(a)||a.film||yrCount("screenRole")||a.skill<65||fame()<45||speakingCredits(a)<4||actRep(a)<55)return;
  const old=a.universe;
  if(old){if(!["completed","recast","left","declined"].includes(old.stage)||c.age-old.last<8||!ch(.08))return;old.stage="offered";old.total=old.n+3;old.last=c.age;old.rate=Math.max(old.rate,px(800000));old.comeback=true}
  else {if(!ch(Math.min(.25,.06+(fame()-45)*.003)))return;const i=ri(0,UNIVERSES.length-1);a.universe={i,stage:"offered",n:0,total:ri(3,6),rate:px(250000+fame()*10000+speakingCredits(a)*12000),share:fame()>=80?3:1,exclusive:true,pop:50,fans:0,last:c.age,history:[]}}
@@ -1478,6 +1478,7 @@ function endorsementYear(a){a.endorsementLast=0;for(const e of a.endorsements||[
 function endorsementScandal(a,d){if(d>-7)return;a.endorsements=(a.endorsements||[]).filter(e=>{if(ch(d<=-15?.95:.65)){write(e.brand+" dropped your endorsement under its morals clause.");return false}return true})}
 
 function actorYear(){
+ {const c=C(),a=c.actor;if(a&&a.renown>0&&!a.film&&!a.show&&!a.credits.some(x=>x.age>=c.age-2&&x.role!=="Extra"))a.renown=Math.max(0,a.renown-3)}
  if(C().actor?.childActive)return;
  const c=C(),a=c.actor;
  if(a){
@@ -1645,10 +1646,19 @@ function actorIndustryEvent(kind,tv){
  write(title+": "+p.title+". "+desc+" "+(delay?"Delayed one year; payment deferred.":paid?"Pay-or-play protected "+money(paid)+" of your income.":"Your guaranteed fee was lost."));
  queueP({kind:"industry",cat:"Industry news",title,tone:"no",text:desc,rows:[["Project",p.title],["Unpaid fee",money(gross-paid)],["Paid now",money(paid)]],choices:opts("Acknowledge")})
 }
+// Trouble with the law follows an actor: an arrest costs standing and brand deals; prison ends every project.
+function legalHeat(a=C().actor){return a?.crimeAge==null?0:Math.max(0,6-(C().age-a.crimeAge))}
+function actorArrestFallout(prison){const c=C(),a=c.actor;if(!a||!(a.credits.length||a.film||a.show))return;a.crimeAge=c.age;
+ if(prison){const lost=[a.film,a.show].filter(Boolean).map(x=>x.title);a.film=null;a.show=null;a.fr=[];
+  if(lost.length)write("You were dropped from "+lost.join(" and ")+". The role was recast while you were locked up.");
+  if(a.endorsements?.length){write("Every brand you worked with ended your deal.");a.endorsements=[]}
+  if(a.universe&&["signed","offered","tested"].includes(a.universe.stage)){a.universe.stage="recast";a.universe.last=c.age;write("The studio recast your franchise hero.")}
+  repAdd(-25)}
+ else{repAdd(-6);endorsementScandal(a,-10);const p=a.film||a.show;if(p&&ch(.15)){if(p===a.film)a.film=null;else a.show=null;write("The producers of "+p.title+" let you go after your arrest.")}}}
 function actorAnnual(){
  const start=NOTICES.length,a=C().actor;
  if(a&&!C().prison&&!C().retired){const roll=rnd();if(roll<.045){const kind=roll<.015?"strike":roll<.03?"merger":"cancel";const tv=!!a.show&&(!a.film||ch(.5));actorIndustryEvent(kind,tv);if(kind==="strike"&&a.show&&a.film){const p=tv?a.film:a.show;p.year=C().age;yrBump(tv?"screenRole":"screenRoleTV");write("The strike also delayed "+p.title+".")}}}
- finishFilm(true);finishSeries(true);actorYear();
+ if(!C().prison){finishFilm(true);finishSeries(true)}actorYear();
  NOTICES.splice(start);
  const all=[S.pending,...(S.pq||[])].filter(Boolean),priority=["industry","tvraise","universe","reboot","pressTour","scandal","fan"];
  let chosen=null;for(const k of priority){chosen=all.find(p=>p.kind===k);if(chosen)break}

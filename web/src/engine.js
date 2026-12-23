@@ -606,6 +606,7 @@ function sendToPrison(years,crime){const c=C();
  const sec=c.age<18?"juvenile":years<=2?"minimum":years<=10?"medium":"maximum",name=`${pick(PRISON_PLACES)} ${PRISON_KINDS[sec]}`;
  c.prison={total:years,left:years,served:0,crime,behave:50,respect:ri(10,30),sec,name};c.fugitive=false;
  if(c.job){write(`You lost your job as ${jobTitle(c.job).toLowerCase()}.`);endJob()}
+ actorArrestFallout(true);
  if(inSchool()||inCollege()){c.ed.stage="finished";c.ed.dropped=true}
  if(homeInfo().kind==="rent")c.home={type:"parents",value:0,mortgage:0,pay:0};
  write(`You were sentenced to ${years>=60?"life":years+" year"+(years>1?"s":"")} in prison for ${crime}. They sent you to ${name}.`);return c.prison}

@@ -10,7 +10,7 @@ extension Game {
     func universeTitle(_ u: ActorCareer.Universe) -> String { let d = Game.universes[u.i]; return u.n < d.films.count ? d.films[u.n] : d.world + ": Return " + String(u.n - d.films.count + 1) }
     func universeFit(_ a: ActorCareer) -> Int { min(95,jsRound(Double(a.skill + fame + actRep(a))/3)) }
     func universeOffer() {
-        guard var a = c.actor, c.age >= 18, c.prison == nil, !c.retired, !universeBusy(a), a.skill >= 65, fame >= 45, speakingCredits(a) >= 4, actRep(a) >= 55 else { return }
+        guard var a = c.actor, c.age >= 18, c.prison == nil, !c.retired, legalHeat(a) == 0, !universeBusy(a), a.skill >= 65, fame >= 45, speakingCredits(a) >= 4, actRep(a) >= 55 else { return }
         if var u = a.universe {
             guard ["completed","recast","left","declined"].contains(u.stage), c.age-u.last >= 8, ch(0.08) else { return }
             u.stage = "offered"; u.total = u.n + 3; u.last = c.age; u.rate = max(u.rate,Pr.px(800000)); u.comeback = true; a.universe = u

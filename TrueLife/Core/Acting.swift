@@ -7,7 +7,7 @@ public struct ActorCareer: Codable, Equatable {
         public var id: String? = nil
     }
     public struct Show: Codable, Equatable {
-        public var payOrPlay, exclusive: Bool? = nil
+        public var payOrPlay: Bool? = nil, exclusive: Bool? = nil
         public var commitment: String? = nil
         public var title, role, part, genre, studio: String
         public var year, season, rate, episodes, cut, pop, script, perf: Int
@@ -17,7 +17,7 @@ public struct ActorCareer: Codable, Equatable {
         public var awardPrep: Int? = nil
     }
     public struct Film: Codable, Equatable {
-        public var payOrPlay, exclusive: Bool? = nil
+        public var payOrPlay: Bool? = nil, exclusive: Bool? = nil
         public var commitment: String? = nil
         public var universe: Bool? = nil
         public var title, role, part, genre, studio: String
@@ -105,6 +105,7 @@ public struct ActorCareer: Codable, Equatable {
     public var guild: Bool?
     public var awards: [Award]?
     public var fr: [Franchise]?
+    public var crimeAge: Int?
     public var tvFrAge: [String:Int]?
     public var tvFrTitles: [String]?
     public var tvFrRoll: Int?
@@ -138,7 +139,7 @@ extension Game {
     }
     var actorPayFactor: Double {
         let earned = (c.actor?.credits ?? []).filter { $0.age < c.age }.reduce(0) { $0 + $1.net }
-        return earned >= 10_000_000 ? 8 : earned >= 2_000_000 ? 4 : earned >= 500_000 ? 2 : earned >= 100_000 ? 1.5 : 1
+        return earned >= 10_000_000 ? 3 : earned >= 2_000_000 ? 2 : earned >= 500_000 ? 1.6 : earned >= 100_000 ? 1.25 : 1
     }
     public func speakingCredits(_ a: ActorCareer?) -> Int {
         (a?.credits ?? []).filter { $0.role != "Extra" && $0.role != "Reality" }.count
@@ -148,7 +149,7 @@ extension Game {
         let base = 45 + skill * 9 / 10 + fame * 16 / 10 + min(12, speakingCredits(c.actor)) * 4
         let wins: Int = (c.actor?.awards ?? []).filter { $0.won && $0.mine }.count
         let scaled: Double = Double(base) * (1 + (actorPayFactor - 1) * 0.45) * (c.actor?.guild == true ? 1.2 : 1.0)
-        return min(1200, jsRound(scaled + Double(min(80, wins * 20))))
+        return min(600, jsRound(scaled + Double(min(80, wins * 20))))
     }
     public var actorAuditionLimit: Int {
         5 + fame / 20 + min(3, speakingCredits(c.actor) / 2) + (c.actor?.agent != nil ? 2 : 0) + (c.actor?.guild == true ? 1 : 0)
@@ -179,12 +180,12 @@ extension Game {
         let base3: Int = f / 5 + social / 8 + (a.professional ?? 0) / 8
         let tc: String? = typecast(a)
         let tcAdj: Int = tc == nil ? 0 : (r.genre == tc ? 12 : -10)
-        let fit = clamp(tcAdj + base1 + base2 + base3 + min(7, c.ed.clubYears?["drama"] ?? 0) + teamBonus(a,"manager") - 8 * (r.tier - 1))
-        let callback = bonus > 0 ? min(98, 38 + 2 * bonus + fit * 45 / 100 + f / 5) : min(90, 1 + fit / 12 + f * 55 / 100 + min(18, 3 * spoken))
-        let book = reason.isEmpty ? min(97, max(2, fit + f / 10 - r.score / 5 - 8)) : 0
+        let fit = clamp(tcAdj + base1 + base2 + base3 + min(7, c.ed.clubYears?["drama"] ?? 0) + teamBonus(a,"manager") - 8 * (r.tier - 1) - legalHeat(a) * 5)
+        let callback = bonus > 0 ? min(85, 25 + 2 * bonus + fit * 45 / 100 + f / 5) : min(75, 1 + fit / 12 + f * 55 / 100 + min(18, 3 * spoken))
+        let book = reason.isEmpty ? min(85, max(2, fit + f / 10 - r.score / 5 - 16)) : 0
         return (fit, reason, callback, book)
     }
-    func renownScale(_ r: Int) -> Double { r >= 90 ? 1 : r >= 60 ? 0.35 : r >= 30 ? 0.5 : 0.7 }
+    func renownScale(_ r: Int) -> Double { r >= 90 ? 0.6 : r >= 60 ? 0.2 : r >= 30 ? 0.3 : 0.5 }
     func renownGain(_ a: ActorCareer, _ g: Int) -> Int {
         if g <= 0 { return 0 }
         let k = Double(g) * renownScale(a.renown), w = Int(k.rounded(.down))
@@ -405,7 +406,7 @@ extension Game {
             let key = "\(kind)\(age)-\(i)", base = [0,1200,5000,16000][tier] * (2 + score / 10)
             let locked = yrCount("rate" + key)
             let rate0 = extra ? Int(Double(100 + n * 71 % 151) * (c.actor?.guild == true ? 1.5 : 1.0) + 0.5) : locked > 0 ? locked : yrCount("offer" + key) > 0 ? Int(Double(base) * actorPayFactor) : (base * actorRatePercent + 50) / 100
-            let rate = voice && !extra && locked == 0 ? jsRound(Double(rate0) * 0.5) : rate0
+            let rate = locked > 0 || extra ? rate0 : voice ? jsRound(Double(rate0) * 0.5) : tv ? jsRound(Double(rate0) * 0.6) : rate0
             let budget0 = extra ? (4 + n * 13 % 77) * 1000000 : score >= 75 ? (40 + n * 13 % 111) * 1000000 : score >= 45 ? (8 + n * 13 % 23) * 1000000 : (1 + n % 40) * 100000
             let rating = tv ? "TV-14" : (item[1].string == "Horror" ? "R" : (n % 3 != 0 ? "PG-13" : "PG"))
             return CastingCall(key: key, title: item[0].string, genre: item[1].string,

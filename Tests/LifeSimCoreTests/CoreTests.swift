@@ -2210,7 +2210,7 @@ extension CoreTests {
         a.credits = [.init(title:"Test",role:"Lead",age:24,net:600_000)]
         g.c.actor = a
         XCTAssertTrue(g.fameAvailable)
-        XCTAssertEqual(g.actorPayFactor,2)
+        XCTAssertEqual(g.actorPayFactor,1.6)
         XCTAssertGreaterThan(g.socReal,0)
         XCTAssertEqual(g.fameQuote("commercial",10),Pr.px(2500))
         XCTAssertGreaterThan(g.fameQuote("commercial",100),Pr.px(1_000_000))
@@ -2625,8 +2625,8 @@ extension CoreTests {
         var a = ActorCareer(); a.renown = 40
         var total = 0
         for _ in 0..<400 { total += g.renownGain(a, 10) }
-        XCTAssertLessThan(total, 400 * 6); XCTAssertGreaterThan(total, 400 * 3)   // ~5 per 10 below superstar
-        a.renown = 95; XCTAssertEqual(g.renownGain(a, 10), 10)
+        XCTAssertLessThan(total, 400 * 4); XCTAssertGreaterThan(total, 400 * 2)   // ~3 per 10 below superstar
+        a.renown = 95; XCTAssertEqual(g.renownGain(a, 10), 6)
         let r = CastingCall(key:"k",title:"T",genre:"Drama",job:"actor",role:"Lead",rating:"PG",director:"D",studio:"S",part:"P",season:1,script:50,tier:2,score:50,episodes:1,rate:1000,budget:1000000)
         g.c.fameDev = 20; a.skill = 80; XCTAssertEqual(g.filmShareOdds(a, r, 1), 0)
         a.renown = 60; a.skill = 70; g.c.fameDev = 60
@@ -2744,4 +2744,15 @@ extension CoreTests {
         XCTAssertEqual(g.universeRate(g.c.actor!.universe!),1180000)
     }
 
+
+    func testArrestAndPrisonHitActingCareer() throws {
+        let g = try makeGame(); g.newLife(nil,nil,nil,country:"United States"); g.s.pending = nil; g.c.age = 30
+        var a = ActorCareer(); a.skill = 80; a.rep = 80
+        a.credits = [.init(title:"T",role:"Lead",age:29,net:1000)]
+        a.film = ActorCareer.Film(title:"Busy",role:"Lead",part:"X",genre:"Drama",studio:"S",year:30,rate:1000,cut:0,score:50,script:50,perf:40,fame:10,budget:1000000,share:0,cast:[],pop:50)
+        g.c.actor = a
+        g.sendToPrison(3,"theft")
+        XCTAssertNil(g.c.actor?.film); XCTAssertEqual(g.c.actor?.rep, 55); XCTAssertEqual(g.c.actor?.crimeAge, 30)
+        XCTAssertEqual(g.legalHeat(g.c.actor!), 6)
+    }
 }

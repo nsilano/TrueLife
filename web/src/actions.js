@@ -414,6 +414,7 @@ function startTrial(crimeName,years,text,o){o=o||{};const c=C();
  let juv=c.age<18,adult="";if(juv&&years[1]>=12&&c.age>=16){juv=false;adult=" Because of how serious it is, you'll be tried as an adult."}
  if(juv)years=years[1]<=0?[0,0]:[0,Math.min(3,Math.ceil(years[1]/3))];
  const pr=priors(crimeName);if(pr){let up="";if(!juv&&years[1]<=0&&pr>=3){years=pr>=6?[1,2]:[0,1];up=" Prosecutors are pushing for jail time this time."}adult+=`\n\nYour record shows ${priorWord(crimeName,pr)}.${up}`}
+ if(years[1]>0)actorArrestFallout(false);
  S.case={crime:crimeName,charges:[crimeName],years,juv,fine:years[1]<=0,adult,text,pat:ri(25,90)};arrestPrompt()}
 // The police scene: go quietly, bribe, mouth off or run. The last three can add charges.
 function arrestPrompt(){const k=S.case,c=C(),sv=SEV_IX(k.years),n=[2,3,ri(4,8),ri(9,16),ri(14,24)][sv],b=bribeCost(k);

@@ -20,6 +20,7 @@ extension Game {
         if c.fugitive { let y = recapture(ri(0, 1)); write("The police caught you while you were on the run. You're back in prison for \(y) years."); return }
         logCrime(crimeName)
         var years = years0.map { $0 > 0 ? max(1, jsRound(Double($0) * ci["pun"].double)) : 0 }
+        if years[1] > 0 { actorArrestFallout(false) }
         var juv = c.age < 18, adult = ""
         if juv && years[1] >= 12 && c.age >= 16 { juv = false; adult = " Because of how serious it is, you'll be tried as an adult." }
         if juv { years = years[1] <= 0 ? [0, 0] : [0, min(3, Int((Double(years[1]) / 3).rounded(.up)))] }
