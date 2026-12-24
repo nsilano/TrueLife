@@ -556,7 +556,7 @@ function tombHtml(){const c=C(),b=graveBadge(),ob=obituary();
 
 // ----- Handlers -----
 // In-game dropdown (replaces the native <select>): a hidden input keeps the value, the list opens inline.
-function dd(id,opts,sel){const cur=opts.find(o=>String(o[0])===String(sel))||opts[0];
+function dd(id,opts,sel){const cur=opts.find(o=>String(o[0])===String(sel))||opts[0]||["",""];
  return`<div class="dd"><input type="hidden" id="${id}" value="${esc(cur[0])}"><button type="button" class="ddb" data-a="ddt" data-x="${id}"><span>${esc(cur[1])}</span><i></i></button><div class="ddl" hidden>${opts.map(o=>`<button type="button" class="ddo${String(o[0])===String(cur[0])?" on":""}" data-a="ddp" data-x="${id}|${esc(o[0])}">${esc(o[1])}</button>`).join("")}</div></div>`}
 function ddToggle(id){const inp=document.getElementById(id);if(!inp)return;const box=inp.parentElement,l=box.querySelector(".ddl"),open=l.hidden;
  document.querySelectorAll(".ddl").forEach(x=>{x.hidden=true;x.parentElement.classList.remove("open")});l.hidden=!open;box.classList.toggle("open",open);
@@ -788,7 +788,7 @@ const H={
  closepro:()=>{ui.pro=null;renderMain()},
  fightgo:()=>{const b=clone(C()),n=logCount(),r=fightMove(ui.fmv);fightAfter(r,b,n)},
  tripopen:x=>{ui.trip={kind:x,opts:x==="vacation"?tripSample():null};renderMain()},tripclose:()=>{ui.trip=null;renderMain()},tripgo:()=>{const k=ui.trip.kind,a=$("tp1").value,b=$("tp2").value;ui.trip=null;out(runAct("vacation",`${k}|${a}|${b}`));renderMain()},
- finopen:()=>{ui.fin=true;renderMain()},finclose:()=>{ui.fin=null;renderMain()},reloclose:()=>{ui.rel=null;renderMain()},reloopen:()=>{ui.rel={};renderMain()},relogo:()=>{const k=$("rlc")?$("rlc").value:null;ui.rel=null;out(moveCity(k));renderMain()},
+ finopen:()=>{ui.fin=true;renderMain()},finclose:()=>{ui.fin=null;renderMain()},reloclose:()=>{ui.rel=null;renderMain()},reloopen:()=>{const c=C();if(!COUNTRIES[c.country].some(x=>x!==c.city))return out(R(`${c.country} is one city, so there's nowhere else to move inside the country. Try Emigrate.`,true,{title:"Nowhere to move"}));ui.rel={};renderMain()},relogo:()=>{const k=$("rlc")?$("rlc").value:null;ui.rel=null;out(moveCity(k));renderMain()},
  emiclose:()=>{ui.emi=null;renderMain()},emiopen:()=>{ui.emi={};renderMain()},emigo:()=>{const k=$("emc")?$("emc").value:null,kd=$("emk")?$("emk").value:"perm";ui.emi=null;out(emigrate(k,kd));renderMain()},
  doprop:()=>{const id=ui.pro.id,r=+$("prg").value,v=$("pvn").value;const res=proposeTo(id,r,v);out(res)},
  view:x=>{readForm();ui.form.view=x;renderMain()},rerollform:()=>{ui.form=rollForm();renderMain()},

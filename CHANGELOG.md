@@ -6,7 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-24 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- Two small bugs found by the big playtest are fixed (web + Swift, newest entry): empty "undefined" popups and siblings with the same name.
+- Bugs found by the big playtest are fixed (web + Swift, newest entries): Relocate in Singapore, empty "undefined" popups and siblings with the same name.
 - Bugs and money exploits from the 25,000-life actor and CEO playtest are fixed (web + Swift, newest entry). Balance and new features were left for the owner.
 - Business/CEO path matched to the reference game's feature list as far as public guides describe it (web + Swift, newest entry): 25 industries, hired CEO with a board, Cook the Books, staff bonuses, 20 more yearly prompts, and your own stat bars now drive CEO performance.
 - Playtest bug fixes (web + Swift): 0 health is fatal, CEOs must sell or step down before retiring, no CEO salary in prison, out-of-date prompts are skipped, prompt titles show names.
@@ -173,6 +173,24 @@ _Last updated: 2026-12-24 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Fixed (Relocate broke the game in a one-city country) – 2026-12-24, Claude
+**What the owner asked for:** A big playtest of the whole game, and to fix and push plain bugs without asking.
+
+**What changed for the player:**
+- In Singapore, the only country with one city, tapping Relocate now says "Singapore is one city, so there's nowhere else to move inside the country. Try Emigrate." Before, the web game stopped updating until the page was reloaded.
+
+**How it works (code):**
+- Web: `ui.js` `reloopen` checks for another city first, and `dd` no longer fails on an empty list.
+- Swift: `RelocatePopup` in `EmigrateViews.swift` shows the same message with an Okay button. `moveCity` already refused an unknown city.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** new `web/test/one_city.js` taps Relocate in Singapore and France. The SwiftUI view was only parse-checked (no Xcode here). No Swift engine code changed.
+
+**Files touched:** `CHANGELOG.md`, `TrueLife/Views/EmigrateViews.swift`, `web/dist/index.html`, `web/src/ui.js`, `web/test/one_city.js`
+
+**Not done / follow-ups:** None.
 
 ### Fixed (undefined popups and siblings with the same name) – 2026-12-24, Claude
 **What the owner asked for:** A big playtest of the whole game, and to fix and push plain bugs without asking.

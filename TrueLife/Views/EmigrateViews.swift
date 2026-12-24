@@ -56,11 +56,17 @@ struct RelocatePopup: View {
         let list = g.T("COUNTRIES")[g.c.country].strings.filter { $0 != g.c.city }
         PopupBox(banner: "Moving", title: "Relocate", icon: "home") {
             VStack(spacing: 12) {
+                if list.isEmpty {
+                    Text("\(g.c.country) is one city, so there's nowhere else to move inside the country. Try Emigrate.")
+                        .font(Theme.font(15)).foregroundStyle(Theme.text).multilineTextAlignment(.center)
+                    BlueButton(text: "Okay") { store.relocateOpen = false }
+                } else {
                 Text("You live in \(g.c.city), \(g.c.country). Moving costs about \(Fmt.money(Pr.px(3000))) and friends back home will drift.")
                     .font(Theme.font(15)).foregroundStyle(Theme.text).multilineTextAlignment(.center)
                 Text("Pick your city").font(Theme.font(14, .bold)).foregroundStyle(Theme.blue).frame(maxWidth: .infinity, alignment: .leading)
                 Dropdown(selection: $city, options: list.map { ($0, $0) }, boxed: true)
                 BlueButton(text: "Move · \(Fmt.money(Pr.px(3000)))") { let k = city; store.relocateOpen = false; store.run { store.game.moveCity(k) } }
+                }
             }.padding(.horizontal, 22)
         }
         .environment(\.popupClose, { store.relocateOpen = false })
