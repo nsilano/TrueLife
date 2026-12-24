@@ -159,13 +159,13 @@ extension Game {
     // Big parts go to proven names: fame and speaking credits needed, by production level and role size.
     func roleGate(_ r: CastingCall) -> (fame: Int, credits: Int)? {
         let l = productionTier(r)
-        if l == 2 && r.tier == 3 { return (45, 8) }
-        if l == 2 && r.tier == 2 { return (25, 4) }
-        if l == 1 && r.tier == 3 { return (20, 4) }
+        if l == 2 && r.tier == 3 { return (35, 6) }
+        if l == 2 && r.tier == 2 { return (15, 3) }
+        if l == 1 && r.tier == 3 { return (12, 3) }
         return nil
     }
     public var actorAuditionLimit: Int {
-        5 + fame / 20 + min(3, speakingCredits(c.actor) / 2) + (c.actor?.agent != nil ? 2 : 0) + (c.actor?.guild == true ? 1 : 0)
+        8 + fame / 20 + min(3, speakingCredits(c.actor) / 2) + (c.actor?.agent != nil ? 2 : 0) + (c.actor?.guild == true ? 1 : 0)
     }
     func actorCallCount(_ kind: String) -> Int {
         let skill = c.actor?.skill ?? 0, credits = speakingCredits(c.actor), f = fame
@@ -181,12 +181,12 @@ extension Game {
         let bonus = T("CASTING")["agent"][a.agent ?? -1][3].int
         let spoken = speakingCredits(a), f = fame, social = fameSocialPart, level = productionTier(r)
         let need = max(8, [0,12,35,65][r.tier] - min(15, social / 5), level == 2 ? [0,45,60,75][r.tier] : level == 1 ? [0,25,40,65][r.tier] : 0)
-        let required = [[0,0,0,2],[0,1,2,3],[0,3,4,5]][level][r.tier]
+        let required = [[0,0,0,1],[0,0,1,3],[0,2,3,5]][level][r.tier]
         var reason = ""
         if r.tier > 0 && blackballed { reason = "Your reputation is in ruins. No studio will hire you until you repair it." }
-        else if a.credits.isEmpty { reason = "Build a portfolio as an extra first." }
+        else if a.credits.isEmpty && a.skill < 40 { reason = "Build a portfolio as an extra first, or reach 40 acting skill." }
         else if spoken < required { reason = "This \(productionLabel(r).lowercased()) production requires \(required) speaking credits. You have \(spoken). Extra and reality roles do not count." }
-        else if r.tier == 2 && spoken == 0 && a.credits.count < 2 { reason = "Complete at least two background jobs first." }
+        else if r.tier == 2 && spoken == 0 && a.credits.count < 2 && a.skill < 70 { reason = "Complete two background jobs first, or reach 70 acting skill." }
         else if a.skill < need { reason = "Reach \(need) acting skill with Acting Classes." }
         else if r.fr == nil, let g = roleGate(r), f < g.fame || spoken < g.credits { reason = "A part this big goes to proven names: fame \(g.fame) and \(g.credits) speaking credits. You have fame \(f) and \(spoken)." }
         let base1: Int = a.skill * 65 / 100
@@ -195,8 +195,8 @@ extension Game {
         let tc: String? = typecast(a)
         let tcAdj: Int = tc == nil ? 0 : (r.genre == tc ? 12 : -10)
         let fit = clamp(tcAdj + base1 + base2 + base3 + min(7, c.ed.clubYears?["drama"] ?? 0) + teamBonus(a,"manager") - 8 * (r.tier - 1) - legalHeat(a) * 5)
-        let callback = bonus > 0 ? min(85, 25 + 2 * bonus + fit * 45 / 100 + f / 5) : min(75, 1 + fit / 12 + f * 55 / 100 + min(18, 3 * spoken))
-        let book = reason.isEmpty ? min(85, max(2, fit + f / 10 - r.score / 5 - 16)) : 0
+        let callback = bonus > 0 ? min(90, 35 + 2 * bonus + fit * 45 / 100 + f / 5) : min(80, 15 + fit * 40 / 100 + f * 30 / 100 + min(15, 3 * spoken))
+        let book = reason.isEmpty ? min(90, max(5, fit + f / 10 - r.score / 5 - 6)) : 0
         return (fit, reason, callback, book)
     }
     func renownScale(_ r: Int) -> Double { r >= 90 ? 0.25 : r >= 60 ? 0.07 : r >= 30 ? 0.12 : 0.22 }
@@ -223,8 +223,9 @@ extension Game {
         for (k, a) in acc { var b = a; b.f = max(0, b.f + n); acc[k] = b }
         c.social.acc = acc; c.social.followers = socTotal()
     }
+    func extraOdds(_ a: ActorCareer) -> Int { min(100, 85 + a.credits.count * 3 + a.skill / 5) }
     func agentSearchOdds(_ a: ActorCareer) -> Int {
-        min(90, 8 + a.skill * 35 / 100 + min(25, a.credits.count * 4) + fame * 30 / 100)
+        min(95, 20 + a.skill * 40 / 100 + min(25, a.credits.count * 4) + fame * 30 / 100)
     }
     func ensureActorCast(_ members: inout [ActorCareer.Member]) {
         if members.isEmpty {
@@ -699,7 +700,7 @@ extension Game {
         }
         if op == "read", extra, offer == 0 {
             yrBump("extraRead" + key)
-            if !ch(Double(min(95, 80 + a.credits.count * 3 + a.skill / 10)) / 100) {
+            if !ch(Double(extraOdds(a)) / 100) {
                 yrBump("closed" + key)
                 return R("The background casting team filled the available places.",title:"Not selected",tone:"no")
             }
@@ -771,7 +772,7 @@ extension Game {
             rows.append(("You keep",Fmt.money(net)))
             let text = extra ? "Join the background cast for a day." : "Film now. This fills your main role for the year."
             let buttons = ready ? [("Accept role","take|" + key),("Pass","pass|" + key),("🎲 Surprise me","roll|" + key)] : request
-            return ask(extra ? "Extra role" : (ready ? "You got the part!" : r.title), ready ? text : extra ? "Apply for a day of background work." : odds, rows, buttons, tv ? "Television" : "Movie")
+            return ask(extra ? "Extra role" : (ready ? "You got the part!" : r.title), ready ? text : extra ? "Apply for a day of background work. \(extraOdds(a))% chance of being picked." : odds, rows, buttons, tv ? "Television" : "Movie")
         }
         guard ready, ["pass","take","roll"].contains(op) else { return NO("No offer available.") }
         yrBump("closed" + key)

@@ -35,7 +35,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
    return out;
   });
   assert(result.extrasOK);assert.equal(result.zero,0);assert.equal(result.agentZero,0);
-  assert(result.agent.callback>result.low.callback*5);assert(result.skill.book>result.low.book);assert(result.skillRate>result.lowRate);assert.equal(result.majorGate,0);
+  assert(result.agent.callback>result.low.callback*1.2);assert(result.skill.book>result.low.book);assert(result.skillRate>result.lowRate);assert.equal(result.majorGate,0);
   assert(result.fameRate>result.skillRate);assert(result.fameOdds.callback>result.skill.callback);
   assert(result.starRate>result.fameRate);assert(result.star.book>=result.fameOdds.book);
   assert.equal(result.baseCalls,10);assert.equal(result.starCalls,16);assert(result.starLimit>result.baseLimit);

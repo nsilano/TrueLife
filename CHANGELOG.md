@@ -161,6 +161,30 @@ _Last updated: 2026-12-23 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 ## [Unreleased]
 
+### Changed (Acting is easier to break into) – 2026-12-24, Claude
+**What the owner asked for:** "Acting is too hard and strict to get into. Loosen up the requirements a little bit. I have 100% acting skill but I can't seem to get any jobs even extra work."
+
+**What changed for the player:**
+- Extra work: chance 85 + 3 per credit + skill/5 (max 100, was max 95), shown on the prompt.
+- Callback without an agent: 15 + 40% of fit + 30% of fame + 3 per speaking credit (max 15), cap 80 (was 1 + fit/12 + 55% of fame + 3 per speaking credit (max 18), cap 75). With an agent: base 35 (was 25), cap 90.
+- Booking: 10 points higher, range 5-90 (was 2-85).
+- Auditions a year: base 8 (was 5). Agent search: 20 + 40% of skill (was 8 + 35%), cap 95.
+- No extra work needed first at 40+ skill; supporting roles skip the two-background-jobs rule at 70+ skill.
+- Speaking credits needed [bit, supporting, lead]: indie 0/0/1 (was 0/0/2), studio 0/1/3 (was 1/2/3), major 2/3/5 (was 3/4/5).
+- Big-role gates (fame, credits): major lead 35/6 (was 45/8), major supporting 15/3 (was 25/4), studio lead 12/3 (was 20/4). Skill requirements and pay unchanged.
+
+**How it works (code):** web `work.js` roleGate, castingOdds, actorAuditionLimit, agentSearchOdds, new extraOdds; Swift twins in `Acting.swift`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** 400 newcomers each: chance of a speaking role in a year went 0% to 83% (skill 100, no agent, no credits) and 2% to 28% (skill 50, one extra credit). 8 acting web tests pass; `swift test` 114/114. Expected values updated in `actor.js`, `actor_market.js`, `testActorMarket`.
+
+**Files touched:** web/src/work.js, web/dist/index.html, web/test/actor.js, web/test/actor_market.js, TrueLife/Core/Acting.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups (from two playtest agents, not fixed yet):**
+- Acting: award, red carpet, speech and legacy prompts never show (`actorAnnual` priority); a career prompt blocks ordinary yearly events; acting income untaxed and working actors get unemployment benefit; co-star deaths cost 12 mood each; comeback roles use the old rate; gravestone ignores acting.
+- Business: demand and competition are re-rolled at year end, so plans use discarded numbers; CEOs count as unemployed and pay no tax on salary; free-money loops (borrow then pay yourself, IPO then step down, unpaid personal loan); personal bankruptcy leaves `c.loans`; dilemmas hide their cost; obituary ignores the company; no heir takeover; divorce ignores the company.
+
 ### Changed (Business: no earnings caps) – 2026-12-24, Claude
 **What the owner asked for:** "there shouldn't be any soft limits to how much a business can make."
 

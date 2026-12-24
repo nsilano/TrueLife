@@ -820,10 +820,10 @@ function actorRatePercent(){
  return Math.round(100*(.25+.35*skill)*(1+100*f*f*(.4+.6*xp))*(1+1.2*f*f*f*f*xp)*(1+(actorPayFactor()-1)*.2)*(a?.guild?1.2:1)*(1+Math.min(.4,wins*.08)))
 }
 // Big parts go to proven names: [fame, speaking credits] needed, by production level and role size.
-function roleGate(r){const l=productionTier(r);return l===2&&r.tier===3?[45,8]:l===2&&r.tier===2?[25,4]:l===1&&r.tier===3?[20,4]:null}
+function roleGate(r){const l=productionTier(r);return l===2&&r.tier===3?[35,6]:l===2&&r.tier===2?[15,3]:l===1&&r.tier===3?[12,3]:null}
 function actorAuditionLimit(){
  const a=C().actor;
- return 5+Math.floor(fame()/20)+Math.min(3,Math.floor(speakingCredits(a)/2))+(a?.agent!=null?2:0)+(a?.guild?1:0)
+ return 8+Math.floor(fame()/20)+Math.min(3,Math.floor(speakingCredits(a)/2))+(a?.agent!=null?2:0)+(a?.guild?1:0)
 }
 function actorCallCount(kind){
  const a=C().actor,skill=a?.skill||0,credits=speakingCredits(a),f=fame();
@@ -881,14 +881,15 @@ function productionLabel(r){return ["Independent","Studio","Major studio"][produ
 function castingOdds(a,r){
  const bonus=CASTING.agent[a.agent]?.[3]||0,spoken=speakingCredits(a),f=fame(),social=fameSocialPart(),level=productionTier(r),gate=roleGate(r);
  const need=Math.max(8,[0,12,35,65][r.tier]-Math.min(15,Math.floor(social/5)),level===2?[0,45,60,75][r.tier]:level===1?[0,25,40,65][r.tier]:0);
- const required=[[0,0,0,2],[0,1,2,3],[0,3,4,5]][level][r.tier];
- const reason=r.tier&&blackballed()?"Your reputation is in ruins. No studio will hire you until you repair it.":!a.credits.length?"Build a portfolio as an extra first.":spoken<required?"This "+productionLabel(r).toLowerCase()+" production requires "+required+" speaking credits. You have "+spoken+". Extra and reality roles do not count.":r.tier===2&&spoken===0&&a.credits.length<2?"Complete at least two background jobs first.":a.skill<need?"Reach "+need+" acting skill with Acting Classes.":gate&&!r.fr&&(f<gate[0]||spoken<gate[1])?"A part this big goes to proven names: fame "+gate[0]+" and "+gate[1]+" speaking credits. You have fame "+f+" and "+spoken+".":"";
+ const required=[[0,0,0,1],[0,0,1,3],[0,2,3,5]][level][r.tier];
+ const reason=r.tier&&blackballed()?"Your reputation is in ruins. No studio will hire you until you repair it.":!a.credits.length&&a.skill<40?"Build a portfolio as an extra first, or reach 40 acting skill.":spoken<required?"This "+productionLabel(r).toLowerCase()+" production requires "+required+" speaking credits. You have "+spoken+". Extra and reality roles do not count.":r.tier===2&&spoken===0&&a.credits.length<2&&a.skill<70?"Complete two background jobs first, or reach 70 acting skill.":a.skill<need?"Reach "+need+" acting skill with Acting Classes.":gate&&!r.fr&&(f<gate[0]||spoken<gate[1])?"A part this big goes to proven names: fame "+gate[0]+" and "+gate[1]+" speaking credits. You have fame "+f+" and "+spoken+".":"";
  const tc=typecast(a),fit=clamp((tc?(r.genre===tc?12:-10):0)+Math.floor(a.skill*65/100)+Math.min(20,2*a.credits.length+3*spoken)+Math.floor(f/5)+Math.floor(social/8)+Math.floor((a.professional||0)/8)+Math.min(7,C().ed.clubYears?.drama||0)+teamBonus(a,"manager")-8*(r.tier-1)-legalHeat(a)*5);
- const callback=bonus?Math.min(85,25+2*bonus+Math.floor(fit*45/100)+Math.floor(f/5)):Math.min(75,1+Math.floor(fit/12)+Math.floor(f*55/100)+Math.min(18,3*spoken));
- return {fit,reason,callback,book:reason?0:Math.min(85,Math.max(2,fit+Math.floor(f/10)-Math.floor(r.score/5)-16))}
+ const callback=bonus?Math.min(90,35+2*bonus+Math.floor(fit*45/100)+Math.floor(f/5)):Math.min(80,15+Math.floor(fit*40/100)+Math.floor(f*30/100)+Math.min(15,3*spoken));
+ return {fit,reason,callback,book:reason?0:Math.min(90,Math.max(5,fit+Math.floor(f/10)-Math.floor(r.score/5)-6))}
 }
+const extraOdds=a=>Math.min(100,85+Math.floor(a.credits.length*3)+Math.floor(a.skill/5));
 function nextExtra(){return castingBoard("extra").find(r=>!yrCount("closed"+r.key))}
-function agentSearchOdds(a){return Math.min(90,8+Math.floor(a.skill*35/100)+Math.min(25,a.credits.length*4)+Math.floor(fame()*30/100))}
+function agentSearchOdds(a){return Math.min(95,20+Math.floor(a.skill*40/100)+Math.min(25,a.credits.length*4)+Math.floor(fame()*30/100))}
 // Cast members are real persistent people; older saves keep their original names and bonds.
 // An actor can run one film (or voice job) and one TV show at the same time; projFocus picks which one the Actor screen manages.
 let projFocus=null;
@@ -1160,7 +1161,7 @@ if(r.fr&&!yrCount("offer"+key)&&!yrCount("closed"+key)){c.yr.uses["offer"+key]=(
   if(!ch(book/100)){yrBump("closed"+key);return done("Not cast","You auditioned for "+r.title+", but the part went to someone else.","no")}
   c.yr.uses["offer"+key]=cut+1;c.yr.uses["rate"+key]=r.rate}
  if(op==="read"&&extra&&!offer){
-  yrBump("extraRead"+key);if(!ch(Math.min(95,80+Math.floor(a.credits.length*3)+Math.floor(a.skill/10))/100)){yrBump("closed"+key);return done("Not selected","The background casting team filled the available places.","no")}
+  yrBump("extraRead"+key);if(!ch(extraOdds(a)/100)){yrBump("closed"+key);return done("Not selected","The background casting team filled the available places.","no")}
   c.yr.uses["offer"+key]=cut+1;c.yr.uses["rate"+key]=r.rate}
  const ready=!!yrCount("offer"+key);
  const payKey="termPay"+key,exKey="termExclusive"+key;
@@ -1191,7 +1192,7 @@ if(r.fr&&!yrCount("offer"+key)&&!yrCount("closed"+key)){c.yr.uses["offer"+key]=(
  if(op==="view"||op==="read"){
   const rows=[["Role",cap(r.job)+" ("+r.role+")"],[tv?"Series":"Film",r.title+" · "+r.genre],["Rating",r.rating],["Director",r.director],["Producer",r.studio+(extra?"":" · "+productionLabel(r))],["Budget",money(r.budget)],[tv?"Episodes":"Gross pay",tv?r.episodes+" × "+money(r.rate):money(gross)]];
   if(cut)rows.push(["Agent ("+cut+"%)",money(fee)]);rows.push(["You keep",money(net)]);
-  return ask(extra?"Extra role":ready?"You got the part!":r.title,ready?(extra?"Join the background cast for a day.":"Film now. This fills your main role for the year."):extra?"Apply for a day of background work.":reason||("Callback "+callback+"% · If seen, "+book+"% chance of booking"),rows,
+  return ask(extra?"Extra role":ready?"You got the part!":r.title,ready?(extra?"Join the background cast for a day.":"Film now. This fills your main role for the year."):extra?"Apply for a day of background work. "+extraOdds(a)+"% chance of being picked.":reason||("Callback "+callback+"% · If seen, "+book+"% chance of booking"),rows,
    ready?[["Accept role","take|"+key],["Pass","pass|"+key],["🎲 Surprise me","roll|"+key]]:(!extra&&reason)?[["Back","cancel"]]:[[extra?"Apply for background work":"Request audition","read|"+key],["Back","cancel"]],tv?"Television":"Movie")}
  if(!ready||!["pass","take","roll"].includes(op))return R("No offer available.",false);
  yrBump("closed"+key);

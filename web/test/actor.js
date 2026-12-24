@@ -28,7 +28,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
  await go("audition");await go("roles|film");await cast("view|film18-0");assert((await p.innerText("#mdl")).includes("extra"));await cast("cancel");await tap("back");await tap("back");
  await go("audition");await cast("extra");await cast("view|extra18-0");await fit();await p.evaluate(()=>T.S().rng=910);await cast("read|extra18-0");await fit();await cast("take|extra18-0");await tap("okmodal");
  await tap("back");
- assert(await p.evaluate(()=>{const a=T.C().actor,r=T.castingBoard("film").find(r=>r.tier===1&&r.score<45);return T.castingOdds({...a,skill:0},r).reason&&T.castingOdds(a,r).callback>T.castingOdds({...a,agent:null},r).callback*5}));
+ assert(await p.evaluate(()=>{const a=T.C().actor,r=T.castingBoard("film").find(r=>r.tier===1&&r.score<45);return T.castingOdds({...a,skill:0},r).reason&&T.castingOdds(a,r).callback>T.castingOdds({...a,agent:null},r).callback*1.2}));
  await p.evaluate(()=>T.C().actor.skill=78);
  await go("audition");await go("roles|tv");await cast("view|tv18-8");await fit();
  await p.evaluate(()=>T.S().rng=910);await cast("read|tv18-8");await fit();await cast("negotiate|tv18-8");

@@ -2297,7 +2297,7 @@ extension CoreTests {
         g.c.fameDev = 0; g.c.money = 100_000; g.c.actor = ActorCareer()
         func role() -> CastingCall { g.castingBoard("film").first { $0.tier == 1 && $0.score < 45 }! }
         XCTAssertEqual(g.castingBoard("film").count,10)
-        XCTAssertEqual(g.actorAuditionLimit,5)
+        XCTAssertEqual(g.actorAuditionLimit,8)
         let extras = g.castingBoard("extra"), cashBefore = g.c.money
         XCTAssertEqual(extras.count,3)
         for x in extras {
@@ -2320,7 +2320,7 @@ extension CoreTests {
         g.c.actor?.skill = 15
         let low = g.castingOdds(g.c.actor!,role()), lowRate = role().rate
         g.c.actor?.agent = 1
-        XCTAssertGreaterThan(g.castingOdds(g.c.actor!,role()).callback,low.callback * 5)
+        XCTAssertGreaterThan(g.castingOdds(g.c.actor!,role()).callback,low.callback * 12 / 10)
         g.c.actor?.agent = nil; g.c.actor?.skill = 90
         let skilled = g.castingOdds(g.c.actor!,role()), skilledRate = role().rate
         XCTAssertEqual(g.castingOdds(g.c.actor!,g.castingBoard("film")[0]).book,0)
