@@ -30,7 +30,7 @@ await stack([{id:"work"},{id:"special"},{id:"business"},{id:"bizsale"}]);ok("com
 await p.locator('#pgbody [data-x^="buyView|"]').last().click();await fits("buy");await p.screenshot({path:dir+"/b_buy.png"});await p.locator('#mdl [data-x^="buy|"]').click();await p.waitForTimeout(200);
 ok("full-price offer is accepted",await p.evaluate(()=>!!T.C().biz));await clear();
 const flip=await p.evaluate(()=>{const out=[];for(let n=0;n<300;n++){const c=T.C();T.S().pending=null;T.S().pq=[];c.biz=null;c.job=null;c.age=30;c.yr.uses={};c.money=1e9;T.S().bizM=null;const id=T.BIZ_IND[n%14].id;T.bizAction("foundDo|"+id);const paid=c.biz.invest;c.age++;T.S().bizM=null;(0,eval)("bizYear")();out.push(c.biz?T.bizValue(c.biz)/paid:0)}
- const buy=[];for(let n=0;n<300;n++){const c=T.C();c.biz=null;c.age++;c.yr.uses={};c.money=1e12;T.S().bizM=null;const L=T.bizMarket().sale[n%8];T.bizAction("buy|"+L.id,{pf1:L.price});if(c.biz)buy.push(T.bizValue(c.biz)/L.price)}
+ const buy=[];for(let n=0;n<300;n++){const c=T.C();T.S().pending=null;T.S().pq=[];c.biz=null;c.age++;c.yr.uses={};c.money=1e12;T.S().bizM=null;const L=T.bizMarket().sale[n%8];T.bizAction("buy|"+L.id,{pf1:L.price});if(c.biz)buy.push(T.bizValue(c.biz)/L.price)}
  const med=a=>a.sort((x,y)=>x-y)[a.length>>1];return{start:med(out),buy:med(buy)}});
 console.log("value after one year / cost:",JSON.stringify(flip));ok("no quick flip",flip.start<1.3&&flip.buy<1.15);
 // Balance: ten untouched years at typical settings should neither print money nor always die.
@@ -64,4 +64,7 @@ const yrs=await p.evaluate(()=>{let pub=0,dead=0;for(let n=0;n<60;n++){const c=T
  for(let y=0;y<15&&c.biz;y++){c.age++;c.yr.uses={};T.S().bizM=null;(0,eval)("bizYear")();while(T.S().pending){const q=T.S().pending;T.S().pending=T.S().pq.shift()||null;(0,eval)("bizResolve")(q,Math.floor(Math.random()*q.choices.length))}if(c.biz)for(const pr of c.biz.products)pr.units=(0,eval)("bizDemandUnits")(c.biz,pr)}
  if(!c.biz)dead++;else if(c.biz.pub)pub++;if(!(c.money>=0||c.money<0))return"NaN money"}return{pub,gone:dead}});
 ok("15 public years run cleanly "+JSON.stringify(yrs),typeof yrs==="object");
+await fresh();await p.evaluate(()=>{T.C().biz.capital=1e11});await run("facilities");await p.evaluate(()=>{document.querySelector("#mdl #bzn").value="100"});await go("openDo");ok("open 100 locations at once",await p.evaluate(()=>T.C().biz.locs===101));
+ok("no product cap",await p.evaluate(()=>{for(let k=0;k<14;k++)T.bizAction("newDo",{});const n=T.C().biz.products.length;T.ui.modal=null;return n===16}));
+ok("payroll counts every crew",await p.evaluate(()=>{const b=T.C().biz;T.renderMain();return document.querySelector("#pgbody").textContent.includes("Payroll ("+(b.staff.length+4*95)+" employees)")}));
 ok("no page errors",!errs.length);if(errs.length)console.log(errs.slice(0,3));await b.close();process.exit(f?1:0)})();

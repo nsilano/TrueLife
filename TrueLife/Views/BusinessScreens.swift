@@ -62,7 +62,7 @@ struct BizScreen: View {
                     link("staff", "id", "Employees", "Morale", bar: g.bizMorale(b))
                     Row(icon: "home", title: "Facilities (\(b.locs) \(i.place)\(b.locs > 1 ? "s" : ""))", sub: "Open or close locations") { act("facilities") }
                     Row(icon: "wallet", title: "Invest", sub: "Put more money in") { act("invest") }
-                    Row(icon: "id", title: "Payroll (\(b.staff.count) employees)", sub: "Manage pay") { act("payroll") }
+                    Row(icon: "id", title: "Payroll (\(g.bizHeads(b)) employees)", sub: "Manage pay") { act("payroll") }
                     Row(icon: "coin", title: "Salary", sub: "\(Fmt.money(b.salary)) a year") { act("salary") }
                     Row(icon: "party", title: "Team Building", sub: "Sponsor an activity") { act("team") }
                     Row(icon: "scale", title: "Valuation", sub: "What is it worth?") { act("valuation") }

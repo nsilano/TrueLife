@@ -2791,7 +2791,7 @@ extension CoreTests {
         XCTAssertEqual(g.c.biz?.ind, "coffee"); XCTAssertEqual(g.c.biz?.staff.count, 4); XCTAssertTrue(g.occupation.hasPrefix("CEO of"))
         _ = g.bizAction("salaryDo", 10_000); XCTAssertEqual(g.c.biz?.salary, 10_000)
         XCTAssertFalse(g.bizAction("sell").ok); XCTAssertNil(g.bizAction("sell").ask)
-        g.c.age += 1; g.c.yr = YearFlags(); g.bizYear()
+        g.c.age += 1; g.c.yr = YearFlags(); g.bizYear(); g.s.pending = nil; g.s.pq = nil
         XCTAssertEqual(g.c.biz?.reports.count, 1)
         XCTAssertNotNil(g.bizAction("sell").ask); XCTAssertTrue(g.bizAction("sellDo").ok); XCTAssertNil(g.c.biz)
         g.c.age += 1; g.c.yr = YearFlags()
@@ -2799,6 +2799,17 @@ extension CoreTests {
         XCTAssertNotNil(g.bizAction("buy|\(listing.id)", listing.price).ask)
         XCTAssertEqual(g.c.biz?.name, listing.name)
         XCTAssertLessThan(Double(g.bizValue(g.c.biz)), Double(listing.price) * 1.15)
+    }
+    func testBusinessHasNoEarningsCap() throws {
+        let g = try makeGame(); g.newLife(nil, nil, nil); g.c.age = 35; g.c.money = 5_000_000_000; g.c.job = nil; g.s.pending = nil; g.s.pq = nil
+        _ = g.bizAction("foundDo|coffee"); g.c.biz?.capital = 1_000_000_000
+        let p = g.c.biz!.products[0], one = g.bizDemandUnits(g.c.biz!, p)
+        XCTAssertTrue(g.bizAction("openDo", 3).ok); XCTAssertEqual(g.c.biz?.locs, 101)
+        XCTAssertTrue(g.bizAction("openDo", 0).ok); XCTAssertEqual(g.c.biz?.locs, 102)
+        XCTAssertGreaterThan(g.bizDemandUnits(g.c.biz!, p), one * 40)
+        XCTAssertEqual(g.bizHeads(g.c.biz!), g.c.biz!.staff.count + 4 * 96)
+        for _ in 0..<12 { XCTAssertTrue(g.bizAction("newDo", 0).ok) }
+        XCTAssertEqual(g.c.biz?.products.count, 14)
     }
     func testBusinessGoesPublic() throws {
         let g = try makeGame(); g.newLife(nil, nil, nil); g.c.age = 35; g.c.money = 5_000_000_000; g.c.job = nil; g.s.pending = nil; g.s.pq = nil

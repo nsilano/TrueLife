@@ -161,6 +161,27 @@ _Last updated: 2026-12-23 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 ## [Unreleased]
 
+### Changed (Business: no earnings caps) – 2026-12-24, Claude
+**What the owner asked for:** "there shouldn't be any soft limits to how much a business can make."
+
+**What changed for the player:**
+- Every location now adds full demand (was 85% after the first).
+- Open 1, 5, 25, 100 or as many locations as capital allows, any number of times a year (was one a year). Technical ceiling 1,000,000.
+- No 5-product limit; total sales grow with the square root of product count; launch fee rises with each product.
+- Past 6 locations each new one brings its own crew of 4 (paid in payroll); you manage a core team of up to 36.
+- Sole owner: salary up to all company capital; bonus up to all spare capital. With shareholders: bonus up to 25% of profit and half of spare capital, salary cap unchanged.
+- Bankruptcy debt limit scales with location count.
+
+**How it works (code):** web `work.js` (bizHeads, bizCore, BIZ_MAXLOC); Swift `Business.swift`, `BusinessScreens.swift`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `web/test/business.js` 104 pass; `swift test` 114/114.
+
+**Files touched:** web/src/work.js, web/dist/index.html, web/test/business.js, TrueLife/Core/Business.swift, TrueLife/Views/BusinessScreens.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** fortunes can now reach the trillions; balance to be reviewed from the playtest.
+
 ### Added (Business: investors, IPO, shareholders, growth and dilemmas) – 2026-12-23, Claude
 **What the owner asked for:** "Expand on it. Make more options for the player to play through... make the company public and start an IPO. Having shareholders... let me know what you add."
 
