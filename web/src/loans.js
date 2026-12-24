@@ -2,7 +2,7 @@
 const LOAN_TERMS=[1,3,5,10];
 const loanList=()=>C().loans||(C().loans=[]);
 const loanTotal=()=>loanList().reduce((s,l)=>s+l.bal,0)+(C().loan||0);
-const incomeNow=()=>{const c=C();return(c.job?c.job.salary:0)+(c.retired?c.pension:0)+actingIncome()+(c.props||[]).reduce((s,p)=>s+rentOf(p),0)};
+const incomeNow=()=>{const c=C();return(c.job?c.job.salary:0)+(c.biz?bizTake(c.biz):0)+(c.retired?c.pension:0)+actingIncome()+(c.props||[]).reduce((s,p)=>s+rentOf(p),0)};
 const netBeforeLoans=()=>netWorth()+loanList().reduce((s,l)=>s+l.bal,0);
 function creditMix(){const c=C();return Number(c.home.mortgage>0||c.props.some(p=>p.mortgage>0))+Number(allCars().some(k=>k.loan>0))+Number(c.loan>0)+Number(loanList().length>0)}
 function creditScore(){const c=C(),cr=c.cred||{ok:0,miss:0},first=cr.firstAge??(cr.ok>0?Math.max(18,c.age-cr.ok):c.age);
@@ -13,7 +13,7 @@ function creditInquiry(){const cr=creditRecord();cr.inquiries=cr.inquiries.filte
 function creditDelta(before){const now=creditScore(),d=now-before;return " Credit score: "+now+(d?" ("+(d>0?"+":"")+d+").":" (unchanged).")}
 function rentReporting(){const c=C();if(c.age<18||c.prison)return R("Rent reporting is unavailable.",false);return act(0,()=>{const cr=creditRecord();cr.rentReporting=!cr.rentReporting;return R(cr.rentReporting?"Rent reporting enabled. Your future rent payments can build credit; missed payments can hurt it.":"Rent reporting disabled. Your past payment history remains.")})}
 const creditWord=s=>s>=800?"Exceptional":s>=740?"Very good":s>=670?"Good":s>=580?"Fair":"Poor";
-function loanLimit(){const c=C();if(c.age<18)return 0;const sc=creditScore(),base=incomeNow()*.8+Math.max(0,netBeforeLoans())*.3,mult=Math.min(1.2,Math.max(0,(sc-540)/250));
+function loanLimit(){const c=C();if(c.age<18)return 0;if(c.brAge!=null&&c.age-c.brAge<7)return 0;const sc=creditScore(),base=incomeNow()*.8+Math.max(0,netBeforeLoans())*.3,mult=Math.min(1.2,Math.max(0,(sc-540)/250));
  return Math.round(base*mult/100)*100}
 const loanAvail=()=>Math.max(0,loanLimit()-loanTotal());
 const loanRate=(sc,yrs)=>Math.round(Math.max(.06,Math.min(.35,.30-(sc-540)/310*.22+(yrs>5?.01:0)))*1000)/1000;

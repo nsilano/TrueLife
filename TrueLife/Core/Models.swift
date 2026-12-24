@@ -368,6 +368,16 @@ public struct Character: Codable, Equatable {
     public var fameRep: Int? = nil
     public var actor: ActorCareer? = nil
     public var biz: Business? = nil
+    /// Company pay already deposited this year, still to be listed and taxed.
+    public var bizPay: Int? = nil
+    public var bizDiv: Int? = nil
+    public var bizPast: [BizPast]? = nil
+    /// A famous parent's residuals and name.
+    public var royal: Royalty? = nil
+    public var famName: FamousName? = nil
+    /// Ages: last "home or the set" prompt, and last bankruptcy.
+    public var setAge: Int? = nil
+    public var brAge: Int? = nil
     /// Last gift picker, to avoid repeating ordinary gifts between openings.
     public var giftLast: [Int]? = nil
     public var social = SocialStats()

@@ -3,9 +3,10 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-23 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
+_Last updated: 2026-12-24 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Acting and Business now connect to work status, taxes, stress, family, prison, credit, death and heirs (web + Swift, newest entry). Up to one career prompt a year, plus honors and your own nominations, shown beside ordinary life events.
 - Business career (start or buy, run, sell, investors, IPO, shareholders, yearly dilemmas): web + Swift (SwiftUI views not compiled).
 - Icon audit (web + Swift source): owner approved 180 original designs; individual transparent 256px PNGs installed in both platforms, 103 older web-only PNGs copied to Swift. Both inventories now contain 850 matching files. 716 web art keys embedded. Distinct art for all 147 job definitions, 41 clubs, 8 cliques, 15 gigs and 15 amenities, improved actor/team/franchise/TV, Love, school, staff, property and social rows. No gameplay or UI layout changes.
 - 2026-12-23 Claude (web + Swift): arrests and prison hit acting careers; acting pay and fame reduced; school results affect jobs, pay and promotions; family and partners affect mood, work and money; story chains and named people in events; job career events; At Home actions (ages 5-17); grudges with Apologise; police heat, detective and crew events. SwiftUI views are only parse-checked.
@@ -127,6 +128,7 @@ _Last updated: 2026-12-23 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - **Playable build:** GitHub Pages, https://nsilano.github.io/TrueLife/ (deployed by `.github/workflows/deploy-pages.yml` on every push to the dev branch). The claude.ai artifact is retired and frozen at commit `7029537`.
 
 ### Known bugs and failing tests
+- 2026-12-24 Claude: `swift test` passes 119/119 on Linux. Web suite: these fail and failed before this work: icon_audit_render, icon_audit_ui, meet, shot2, shot3. Some timing-based browser tests fail only when several run at once.
 - 2026-12-23: `swift test` passes 110/110 on Linux. Web walkthrough tests updated and passing; `nolicense.js` is random, and screenshot scripts meet.js, shot2.js, shot3.js expect old screens.
 - 2026-12-23 ChatGPT: icon audit Node mapping, parity, source-rendered rows, existing icon and targeted engine regressions pass. New `web/test/icon_audit_ui.js` cannot launch Chromium (missing executable); native `testApprovedIconMappings` not run (no Swift compiler). Not a known gameplay failure.
 - actor_credit_layout.js cannot launch: Chromium is missing. Swift toolchain unavailable; new native name test not run.
@@ -137,7 +139,8 @@ _Last updated: 2026-12-23 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - See the build and test status above.
 
 ### Next steps (in priority order)
-- Balance changed again on Dec 23 (see newest entry); check the 100,000-life playtest results.
+- Owner picks the next Acting/Business ideas from the list Claude sends in chat (new features, not fixes). Then build the owner's own version of the Business career.
+- The 100,000-life playtest was stopped by the owner; the two career playtests replaced it.
 - Test the icon refresh on deployed web and native: Occupation active TV, Activities → Love/Fame/Mind & Body, school clubs, actor team and TV casting, then Employees and properties. Run the new native and browser icon tests in a usable environment.
 0. On deployment, test Actor → Auditions while filming/working on a TV season, both projects' preparation and cast, and Activities → Love → dating, marriage, family actions in a mobile browser. Compile and run the Swift tests and native UI in Xcode. The screenshots' unrelated disabled spying, cult recruitment, character editing, mail-order and group intimacy options were not implemented; no new systems outside dating/parenting.
 1. Run updated Playwright actor test and Swift actor tests when their toolchains are available. Verify the new Filmography list and credit detail page, active production, cast/contact interactions and persistent relationships; film release and payment, contract/share prompts, agent and three season notice layouts at 375×667 and on iPhone. Play-test fame and earnings balance over a full career (especially progression from background jobs to independent films and major studios); check actor/fame menus on iPhone in Xcode. Investigate the Swift tests listed above.
@@ -161,6 +164,38 @@ _Last updated: 2026-12-23 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 ## [Unreleased]
 
+### Fixed (Acting and Business connect to the rest of life) – 2026-12-24, Claude
+**What the owner asked for:** "Fix everything make sure it all connects and make sense fix both career issues" (the problems two playtest agents found in the Actor and Business careers).
+
+**What changed for the player:**
+- **Prompts:** a career prompt no longer cancels that year's ordinary events. Each year shows the biggest acting prompt (industry news, universe, reboot, renewal, scandal, stalker, red carpet, press tour, other awards, fan mail). Your own award nominations and legacy honors always show. Half of releases get a red carpet, half a press tour.
+- **Work and money:** acting and running a company count as work (no "Unemployed" mood, no unemployment benefit, health insurance applies). Acting pay, residuals, endorsements, CEO salary, dividends and bonuses are listed in the yearly money report and taxed like any income; CEO salary also pays social contributions. Pay itself was not lowered.
+- **Stress and energy:** running a company: stress 18 (+5 if it loses money, +8 if in the red), energy −15. On set: stress 10, energy −5. Mood: "Your company" +4/+1/−5, "Acting career" +4/+1/−5.
+- **New life prompts:** Fit to film? (health under 40, stress over 75 or heavy drinking), Schedule clash (day job or company), Home or the set (family), Married to the business, Dividing the company (divorce: 30% of your stake), Who runs it now? (prison or on the run: family, caretaker for 10% of profit, or quick sale at 60%), The bank wants a meeting (before any collapse), The last payroll (after a collapse), The family name (child of an actor).
+- **Acting:** cast deaths only hurt if you were close (−5), and strangers leave your people list after the project. Sequels, spin-offs and reboots pay at least 80% of today's rate. TV pay +5% per renewed season. Better agents quote +8% / +18%. Looks matter for romance and fitness for action (±5 fit). The same film title can't be offered within 4 years. Negotiating: 55% raise, about 8% the offer is withdrawn (shown on the offer). Raise refusals say your leverage. Practice and character work cost +3 stress. No commit actions at 100 performance, no body work or stunts for voice roles. No acting while on the run. Press tours have 12 questions (was 3); the daring answer is 35% +6, otherwise −4.
+- **Scandals:** apologize fame −2, standing −3; lay low 50% −1/−1, 50% −8/−8. A bad scandal costs your company 10 brand and 8 confidence. An arrest costs it 8 brand and 10 confidence, prison 15 and 20.
+- **Business market:** demand drifts from last year (up to about ±20) instead of being re-rolled, your year is settled at the demand you planned for, and swings of 10+ are announced. The consultant tells you which way demand is heading and gives +4 performance.
+- **Business brand:** −50 to 100, moved by customer ratings, overcharging (25%+ over typical for quality under 75), cheap prices and fame over 30. Rebrand +4 (+12 if negative). New campaign: put your company in the film or show you're making (3% of startup cost, brand +15, project popularity +4).
+- **Business choices:** every dilemma shows its costs and odds, and costs grow with company size. A caught bribe leads to a trial. Hushing up a leak: 45% leaks, 10% fine. Settling 5%. Small prices show cents. Price options say if they hurt or help the brand. Yelling adds 4 to 10 competence. A staff mix covering all three roles sells up to 6% more.
+- **Free-money loops closed:** one company loan a year; with a loan, salary is capped at half of profit and never comes from borrowed money (no cap without debt or outside owners); IPO prices are close to real value (.9 to 1.3×, moved by appetite and confidence); owners under 20% always face the vote when confidence is under 25.
+- **Bankruptcy:** personal bankruptcy sells your company stake, clears bank loans and blocks new ones for 7 years. A company collapse costs 20 mood, +20 stress and a credit miss.
+- **Running it well:** performance slips less with 75+ smarts (+2) or a business degree (+3), more with mood under 30 or stress over 80 (−5).
+- **Death and heirs:** gravestone, accomplishments, summary and obituary mention acting and companies. The studio pays your estate for an unreleased film. An adult heir takes over the company (performance 40, morale −10); a child heir gets 90% of the stake in cash. Children of actors get half the residuals for 5 years and the family-name choice.
+- Three event texts said "Your {mother}" twice over ("Your Your mother"); fixed. "A easygoing woman" in obituaries now reads "An".
+
+**How it works (code):**
+- Web: `engine.js` hasWork, actorWorking, takePrompts, ageUp (held prompts, lifeLink), yMoney, bankrupt, die, factors; `work.js` releasePrompt, comebackRate, lookFit, actingUntaxed, actorAnnual, PRESS_QUESTIONS, bizMarket, bizPayMax, bizTake, bizBrand, bizOdds, bizK, bizBank, bizCollapse, bizGone, bizFallout, bizYear, and the "Career and life" block (linkP, actorLink, lifeLink, splitCompany, bizCareAsk, resolveLink); `extras.js` lifeCareers, estatePlan, continueAs; `loans.js`, `actions.js`.
+- Swift: new `Core/CareerLife.swift` (life prompts, hasWork, lifeCareers); same-named changes in Business, Acting, ActingDepth, ActorUniverse, Aging, Factors, FinanceSummary, Generations, Grave, Loans, People, Events, Models.
+- New optional save fields: character bizPay, bizDiv, bizPast, royal, famName, setAge, brAge; company pxr, care, careFit, wed, warned; market n; actor nep; credit tx; project clash. Old saves need no migration.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** new `web/test/career_life.js` (engine, plus taps every choice of every life prompt at 375×667); 180 simulated lives with no errors, bad numbers or stuck prompts. `business.js` and `fame_mood.js` updated for the new rules. Five new Swift tests; `testDoctorsAndYearlyLimits` had an old random failure (gym injury blocking the next visit), now fixed. `swift test` passes 119/119 on Linux. Full web suite: only the old failures in the Handoff list. SwiftUI views parse-checked only, not built in Xcode.
+
+**Files touched:** web/src/{engine,work,extras,loans,actions}.js, web/content/events_{adult,child,teen}.json, web/dist/index.html, web/test/{career_life,business,fame_mood}.js, TrueLife/Core/{CareerLife,Business,Acting,ActingDepth,ActorUniverse,Aging,Factors,FinanceSummary,Generations,Grave,Loans,People,Events,Models}.swift, TrueLife/Views/BusinessScreens.swift, TrueLife/Resources/Content/events_{adult,child,teen}.json, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** acting pay uses the same dollar scale in every country; the visa screens don't count running a company as a job. New-feature ideas (family on the payroll, a rival's storyline, celebrity trials) wait for the owner to choose.
+
 ### Changed (Acting is easier to break into) – 2026-12-24, Claude
 **What the owner asked for:** "Acting is too hard and strict to get into. Loosen up the requirements a little bit. I have 100% acting skill but I can't seem to get any jobs even extra work."
 
@@ -181,9 +216,7 @@ _Last updated: 2026-12-23 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 **Files touched:** web/src/work.js, web/dist/index.html, web/test/actor.js, web/test/actor_market.js, TrueLife/Core/Acting.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
 
-**Not done / follow-ups (from two playtest agents, not fixed yet):**
-- Acting: award, red carpet, speech and legacy prompts never show (`actorAnnual` priority); a career prompt blocks ordinary yearly events; acting income untaxed and working actors get unemployment benefit; co-star deaths cost 12 mood each; comeback roles use the old rate; gravestone ignores acting.
-- Business: demand and competition are re-rolled at year end, so plans use discarded numbers; CEOs count as unemployed and pay no tax on salary; free-money loops (borrow then pay yourself, IPO then step down, unpaid personal loan); personal bankruptcy leaves `c.loans`; dilemmas hide their cost; obituary ignores the company; no heir takeover; divorce ignores the company.
+**Not done / follow-ups:** the problems two playtest agents found are fixed in the entry above.
 
 ### Changed (Business: no earnings caps) – 2026-12-24, Claude
 **What the owner asked for:** "there shouldn't be any soft limits to how much a business can make."

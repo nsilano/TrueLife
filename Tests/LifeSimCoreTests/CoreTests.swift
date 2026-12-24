@@ -426,7 +426,7 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(g.runActivity("altdoc", "chiro").ok)
         XCTAssertTrue(g.runActivity("witch").ok); XCTAssertTrue(g.runActivity("optom").ok)
         g.c.conds = []; g.s.pending = nil
-        XCTAssertTrue(g.runActivity("gym").ok); g.s.pending = nil; XCTAssertTrue(g.runActivity("gym").ok); g.s.pending = nil; XCTAssertFalse(g.runActivity("gym").ok)
+        XCTAssertTrue(g.runActivity("gym").ok); g.s.pending = nil; g.c.conds = [] /* a gym injury would block the next visit */; XCTAssertTrue(g.runActivity("gym").ok); g.s.pending = nil; XCTAssertFalse(g.runActivity("gym").ok)
         g.ageUp(); g.s.pending = nil; g.c.money = 100000; g.c.alive = true; g.c.prison = nil; g.c.conds = []; g.c.age = 31
         XCTAssertTrue(g.runActivity("blood").ok)   // limits reset each year
     }
@@ -2467,7 +2467,7 @@ extension CoreTests {
         setup(); scandal(1, 4)
         XCTAssertEqual(g.fame, 64); XCTAssertEqual(g.c.st.mood, 37); XCTAssertEqual(g.actRep(g.c.actor), 46)
         setup(); scandal(0, 4)
-        XCTAssertEqual(g.fame, 81); XCTAssertEqual(g.c.st.mood, 51)
+        XCTAssertEqual(g.fame, 78); XCTAssertEqual(g.c.st.mood, 48)   // an apology still costs a little
         setup(100); scandal(1, 4)
         XCTAssertEqual(g.fame, 84); XCTAssertEqual(g.c.st.mood, 37)
         setup(); g.c.fameDev = 80; g.s.rng = Mulberry(seed: 4)
@@ -2828,5 +2828,101 @@ extension CoreTests {
             g.c.biz = nil; g.c.yr = YearFlags(); g.s.pending = nil; g.s.pq = nil; _ = g.bizAction("foundDo|coffee")
             g.bizEvent(id, total: 1_000_000); XCTAssertEqual(g.s.pending?.kind, "bizev"); g.choose(i); XCTAssertNotEqual(g.s.pending?.kind, "bizev")
         } }
+    }
+}
+
+extension CoreTests {
+    /// Acting and business connect to the rest of life (twin of web/test/career_life.js).
+    private func adult(_ g: Game) {
+        g.newLife(nil, nil, nil, country: "United States"); g.s.pending = nil; g.s.pq = nil; g.s.bizM = nil
+        g.c.age = 30; g.c.money = 50_000_000; g.c.job = nil; g.c.people = []; g.c.ed.stage = "finished"; g.c.home = Home.simple("studio"); g.c.drvAsked = true; g.c.actor = nil
+    }
+    private func star(_ g: Game) { g.c.actor = ActorCareer(); g.c.actor?.skill = 80; g.c.actor?.renown = 60; g.c.actor?.rep = 80 }
+    private func film(_ g: Game) -> ActorCareer.Film {
+        .init(title: "Glass Harbor", role: "Lead", part: "Mara Vale", genre: "Drama", studio: "Test", year: g.c.age, rate: 1_000_000, cut: 0, score: 80, script: 80, perf: 50, fame: 50, budget: 40_000_000, share: 0, cast: [], pop: 60)
+    }
+    private func kinds(_ g: Game) -> [String] { ([g.s.pending].compactMap { $0 } + (g.s.pq ?? [])).map { $0.kind } }
+
+    func testCareersCountAsWorkAndAreTaxed() throws {
+        let g = try makeGame(); adult(g)
+        func has(_ k: String, _ n: String) -> Bool { g.factors().F[k]?.contains { $0.0 == n } ?? false }
+        XCTAssertFalse(g.hasWork); XCTAssertTrue(has("mood", "Unemployed"))
+        _ = g.bizAction("foundDo|coffee")
+        XCTAssertTrue(g.hasWork); XCTAssertFalse(has("mood", "Unemployed")); XCTAssertTrue(has("stress", "Running a company"))
+        g.c.biz?.capital = 1_000_000; g.c.biz?.salary = 200_000; g.c.age += 1; g.bizYear(); g.s.pending = nil; g.s.pq = nil
+        XCTAssertEqual(g.c.bizPay, 200_000)
+        var before = g.c.money; g.yMoney()
+        XCTAssertTrue(g.c.finance!.inc.contains { $0.name == "CEO salary" && $0.amount == 200_000 }); XCTAssertLessThan(g.c.money, before)
+        XCTAssertNil(g.c.bizPay)
+        adult(g); star(g); g.c.actor?.credits = [.init(title: "A", role: "Lead", age: 30, net: 1_000_000)]; g.c.money = 1_000_000
+        before = g.c.money; g.yMoney()
+        XCTAssertTrue(g.c.finance!.exp.contains { $0.name == "Income tax" && $0.amount > 100_000 }); XCTAssertLessThan(g.c.money, before)
+        g.yMoney(); XCTAssertFalse(g.c.finance!.inc.contains { $0.name.hasPrefix("Acting") })
+    }
+    func testCareerPromptsLeaveRoomForLife() throws {
+        let g = try makeGame(); var life = 0, career = 0
+        for _ in 0..<60 {
+            adult(g); star(g); g.c.actor?.film = film(g); g.ageUp()
+            let k = kinds(g)
+            if k.contains(where: { ["pressTour","carpet","award","industry","scandal","fan"].contains($0) }) { career += 1 }
+            if k.contains(where: { ["event","meet"].contains($0) }) { life += 1 }
+        }
+        XCTAssertGreaterThan(career, 40); XCTAssertGreaterThan(life, 15)
+        adult(g); star(g); g.c.people = [g.mkPerson("cast", nil, 40, nil, 30)]; g.yPeople(); XCTAssertTrue(g.c.people.isEmpty)
+    }
+    func testCompanyTroubleAndLimits() throws {
+        let g = try makeGame(); adult(g); _ = g.bizAction("foundDo|coffee"); g.c.biz?.capital = 1_000_000
+        XCTAssertTrue(g.bizAction("loanDo", 100_000).ok); XCTAssertFalse(g.bizAction("loanDo", 100_000).ok)
+        _ = g.bizAction("salaryDo", 1_000_000_000); XCTAssertLessThanOrEqual(g.c.biz!.salary, max(Pr.px(20000), g.c.biz!.capital - g.c.biz!.loan!))
+        g.c.biz?.loan = 0; g.c.biz?.capital = 1_000_000_000_000; _ = g.bizAction("salaryDo", 500_000_000_000); XCTAssertEqual(g.c.biz?.salary, 500_000_000_000)
+        // Demand drifts
+        var was = g.bizMarket().d["coffee"]!
+        for _ in 0..<200 { g.c.age += 1; let d = g.bizMarket().d["coffee"]!; XCTAssertLessThanOrEqual(abs(d - was), 30); was = d }
+        // The bank steps in, then the collapse has consequences
+        adult(g); _ = g.bizAction("foundDo|coffee"); g.c.biz?.capital = -1_000_000_000; g.c.age += 1; g.bizYear()
+        XCTAssertEqual(g.s.pending?.id, "bank"); XCTAssertNotNil(g.c.biz); g.choose(3); g.s.pending = nil; g.s.pq = nil
+        let score = g.creditScore; g.c.age += 1; g.bizYear()
+        XCTAssertNil(g.c.biz); XCTAssertEqual(g.s.pending?.id, "wages"); XCTAssertLessThan(g.creditScore, score); XCTAssertEqual(g.c.bizPast?.count, 1)
+        // Prison, divorce, arrest
+        adult(g); _ = g.bizAction("foundDo|coffee"); g.c.biz?.capital = 10_000_000; g.c.people = [g.mkPerson("spouse", nil, 30, nil, 80)]
+        g.c.fugitive = true; g.c.age += 1; g.bizYear(); XCTAssertEqual(g.s.pending?.id, "care"); g.choose(0); XCTAssertEqual(g.c.biz?.care, "family")
+        g.c.fugitive = false; g.s.pending = nil; g.s.pq = nil; g.splitCompany(g.c.people[0]); XCTAssertEqual(g.s.pending?.id, "split"); g.choose(0)
+        XCTAssertEqual(g.c.biz!.stake, 70, accuracy: 0.01)
+        g.c.biz?.brand = 20; g.actorArrestFallout(true); XCTAssertEqual(g.c.biz?.brand, 5)
+        // Bankruptcy sells the company, clears loans and blocks new ones
+        g.c.money = -500_000_000; g.c.loans = [Loan(id: "L", name: "x", orig: 1, bal: 5_000_000, rate: 0.1, pay: 1, left: 3, taken: 1)]; g.bankrupt()
+        XCTAssertNil(g.c.biz); XCTAssertTrue(g.loanList.isEmpty); XCTAssertEqual(g.loanLimit, 0)
+    }
+    func testLifePromptsAllResolve() throws {
+        let g = try makeGame(); var seen: [String: Set<Int>] = [:]
+        for n in 0..<900 {
+            adult(g); g.s.rng = Mulberry(seed: UInt32(n))
+            switch n % 5 {
+            case 0: g.c.stress = 95; star(g); g.c.actor?.film = film(g); g.actorLink(false)
+            case 1: star(g); _ = g.bizAction("foundDo|coffee"); g.s.pending = nil; g.c.actor?.film = film(g); g.actorLink(false)
+            case 2: g.c.people = [g.mkPerson("spouse", nil, 30, nil, 80)]; star(g); g.c.actor?.film = film(g); g.actorLink(false)
+            case 3: _ = g.bizAction("foundDo|coffee"); g.c.biz?.years = 3; g.c.people = [g.mkPerson("spouse", nil, 30, nil, 40)]; g.lifeLink(0)
+            default: g.c.famName = FamousName(from: "Ada", fame: 12); g.lifeLink(0)
+            }
+            guard let p = g.s.pending, p.kind == "link", let id = p.id else { continue }
+            let i = (n / 5) % p.choices.count
+            if !p.choices[i].ok { continue }
+            let before = g.c; g.choose(i); XCTAssertNotEqual(before, g.c, "\(id) \(i)"); seen[id, default: []].insert(i)
+        }
+        for k in ["fit","clash","set","wed","name"] { XCTAssertGreaterThanOrEqual(seen[k]?.count ?? 0, 2, k) }
+    }
+    func testCareersReachTheNextGeneration() throws {
+        let g = try makeGame(); adult(g); _ = g.bizAction("foundDo|coffee"); g.c.biz?.years = 9; g.c.age = 70; star(g)
+        g.c.actor?.credits = (0..<6).map { .init(title: "F\($0)", role: "Lead", age: 60 + $0, net: 100_000, perf: 70 + $0) }; g.c.actor?.residLast = 9000
+        let kid = g.mkPerson("child", nil, 30, nil, 80); g.c.people = [kid]; let name = g.c.biz!.name
+        XCTAssertTrue(g.lifeAccomplishments().contains("Acted in 6 productions")); XCTAssertTrue(g.lifeAccomplishments().contains("Ran \(name) for 9 years"))
+        XCTAssertEqual(g.graveCareer, "CEO of " + name)
+        g.die("old age"); XCTAssertFalse(g.obituary().joined().contains("steady job"))
+        XCTAssertTrue(g.continueAs(kid.id).ok); XCTAssertEqual(g.c.biz?.name, name); XCTAssertEqual(g.c.royal?.pay, 4500); XCTAssertNotNil(g.c.famName)
+        g.ageUp(); XCTAssertTrue(g.s.pending?.id == "name" || (g.s.pq ?? []).contains { $0.id == "name" })
+        adult(g); _ = g.bizAction("foundDo|coffee"); let young = g.mkPerson("child", nil, 9, nil, 80); g.c.people = [young]; let stake = g.bizStake(g.c.biz)
+        g.die("old age"); _ = g.continueAs(young.id); XCTAssertNil(g.c.biz); XCTAssertGreaterThan(Double(g.c.money), Double(stake) * 0.85)
+        // Old saves without any of the new fields still load.
+        let data = try JSONEncoder().encode(g.s); XCTAssertEqual(try JSONDecoder().decode(type(of: g.s), from: data).c, g.c)
     }
 }

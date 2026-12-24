@@ -42,10 +42,10 @@ struct BizScreen: View {
                     }
                 } else if page.hasPrefix("product|"), let p = b.products.first(where: { $0.id == id }) {
                     Row(icon: i.icon, title: p.name, sub: p.rating == nil ? "No customer rating yet" : "Customer rating", bar: p.rating) { act("rating|" + p.id) }
-                    Row(icon: "home", title: "\(p.sup.name) (\(Fmt.money(jsRound(p.sup.cost)))/unit)", sub: "Supplier quality", bar: p.sup.q) { act("rating|" + p.id) }
+                    Row(icon: "home", title: "\(p.sup.name) (\(g.bizUnit(p.sup.cost))/unit)", sub: "Supplier quality", bar: p.sup.q) { act("rating|" + p.id) }
                     SectionTitle("Activities")
                     Row(icon: "spark", title: "New Supplier", sub: "Look for a new supplier") { act("supplier|" + p.id) }
-                    Row(icon: "doc", title: "Production Plan", sub: "\(p.units) units at \(Fmt.money(jsRound(p.price)))") { act("plan|" + p.id) }
+                    Row(icon: "doc", title: "Production Plan", sub: "\(p.units) units at \(g.bizUnit(p.price))") { act("plan|" + p.id) }
                     Row(icon: "pencil", title: "Rebrand", sub: "Give it a new name") { act("rebrand|" + p.id) }
                     Row(icon: "exit", title: "Retire", sub: "Stop making it") { act("retire|" + p.id) }
                 } else {
@@ -70,7 +70,7 @@ struct BizScreen: View {
                     else { Row(icon: "exit", title: "Sell", sub: "Sell the company") { act("sell") } }
                     Row(icon: "spark", title: "Add New Product…", sub: "Develop something new") { act("newProduct") }
                     SectionTitle("Growth")
-                    Row(icon: "party", title: "Marketing", sub: "Brand", bar: b.brand ?? 0) { act("market") }
+                    Row(icon: "party", title: "Marketing", sub: (b.brand ?? 0) < 0 ? "Your name is mud right now" : "Brand", bar: max(0, b.brand ?? 0)) { act("market") }
                     Row(icon: "wallet", title: "Company Loan", sub: (b.loan ?? 0) > 0 ? "\(Fmt.money(b.loan ?? 0)) owed" : "Borrow to grow") { act("loan") }
                     SectionTitle("Ownership")
                     Row(icon: "people", title: "Shareholders", sub: "You own \(jsRound(b.stake))%") { act("holders") }

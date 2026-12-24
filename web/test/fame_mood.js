@@ -12,7 +12,7 @@ function scandal(i,seed=4,renown=80){
 }
 let r=scandal(1);assert.equal(r.f,-16);assert.equal(r.m,-13);assert.equal(r.rep,46);
 assert(r.changes.some(x=>x.l==="Fame"&&x.d===-16));assert(r.changes.some(x=>x.l==="Mood"&&x.d===-13));
-assert.equal(scandal(0).f,1);assert.equal(scandal(1,910).f,1);assert.equal(scandal(2).f,-7);assert.equal(scandal(3).f,2);
+assert.equal(scandal(0).f,-2);assert.equal(scandal(1,910).f,1);for(let s=1;s<30;s++)assert([-1,-8].includes(scandal(2,s).f));assert.equal(scandal(3).f,2);
 assert.equal(scandal(1,4,100).f,-16);
 let c=fresh(100);socJoin("tiktok");socAcc("tiktok").f=1e8;c.st.mood=50;
 assert.equal(fame(),100);assert(fameBase()>100);assert.equal(publicFameChange(-16),-16);assert.equal(fame(),84);

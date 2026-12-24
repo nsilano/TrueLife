@@ -1291,7 +1291,7 @@
   },
   {
    "id": "a_sibling_call",
-   "text": "Your {sibling} called just to chat for an hour.",
+   "text": "{sibling} called just to chat for an hour.",
    "minAge": 18,
    "maxAge": 80,
    "effects": {
@@ -1307,7 +1307,7 @@
   },
   {
    "id": "a_parent_visit",
-   "text": "You visited your {mother} for the weekend and ate way too much.",
+   "text": "You visited {mother} for the weekend and ate way too much.",
    "minAge": 18,
    "maxAge": 60,
    "effects": {

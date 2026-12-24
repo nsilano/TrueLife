@@ -15,12 +15,13 @@ extension Game {
         var P = EstatePlan(); let E = estRule
         P.gross = netWorth; P.free = jsRound(E.0); P.rate = E.1
         P.tax = max(0, jsRound(Double(P.gross - P.free) * E.1))
-        var cash = c.money + c.invest + bizStake(c.biz) - c.loan - loanBalances
+        var cash = c.money + c.invest - c.loan - loanBalances
         var sell: [EstateAsset] = []
         for (i, k) in allCars.enumerated() { sell.append(EstateAsset(k: "car", v: k.value - (k.loan ?? 0), n: k.name, idx: i)) }
         for (i, g) in c.garage.enumerated() { sell.append(EstateAsset(k: "garage", v: g.value, n: g.name, idx: i)) }
         for (i, it) in c.items.enumerated() { sell.append(EstateAsset(k: "item", v: itemValue(it), n: it.name, idx: i)) }
         sell += c.props.enumerated().map { EstateAsset(k: "prop", v: $0.element.value - $0.element.mortgage, n: $0.element.addr ?? $0.element.name ?? "a property", idx: $0.offset) }.sorted { $0.v < $1.v }
+        if let b = c.biz { sell.append(EstateAsset(k: "biz", v: bizStake(b), n: "your shares in " + b.name, idx: 0)) }
         if homeKind == "own" { sell.append(EstateAsset(k: "home", v: c.home.value - c.home.mortgage, n: homeName, idx: 0)) }
         while cash < P.tax && !sell.isEmpty { let a = sell.removeFirst(); cash += a.v; P.sold.append(a) }
         P.taxPaid = max(0, min(P.tax, cash)); P.cash = max(0, cash - P.tax); P.kept = sell
@@ -41,6 +42,11 @@ extension Game {
         var a: [String] = []
         if s.peakNet >= 1_000_000_000 { a.append("Became a billionaire") } else if s.peakNet >= 1_000_000 { a.append("Became a millionaire") }
         if let j = c.job { a.append("\(c.retired ? "Retired as" : "Worked as") \(jobTitle(j))") } else if c.retired { a.append("Retired") }
+        let L = lifeCareers
+        if L.actor { a.append("Acted in \(L.sp) productions") }
+        if L.wins > 0 { a.append("Won \(L.wins) acting award\(L.wins == 1 ? "" : "s")") }
+        if L.actor, let t = L.best { a.append("Best known for \(t)") }
+        if let co = L.co { a.append("Ran \(co.name)\(co.years > 1 ? " for \(co.years) years" : "")") }
         if c.social.acc != nil, socReal >= 100_000 { a.append("\(creatorTitle) with \(Game.fmtK(socReal)) followers") }
         if let d = highestDegree { a.append(degLabel(d)) } else if c.ed.diploma { a.append("High school graduate") }
         if let sp = c.people.first(where: { $0.rel == "spouse" && $0.alive }) { a.append("Married to \(sp.first) \(sp.last)") }
@@ -56,7 +62,8 @@ extension Game {
         let g = s.gen ?? 1, kids = c.people.filter { $0.rel == "child" }.count, he = c.g == "male" ? "He" : "She"
         let kidT = "raised \(kids) \(kids == 1 ? "child" : "children")"
         var t = "\(c.first) was born in \(c.born.isEmpty ? c.city : c.born), \(c.country)\(g > 1 ? ", the \(Game.genOrd(g)) generation of the \(c.last) family" : "")."
-        if c.retired || c.job != nil { t += " \(he) \(c.retired ? "was retired" : "worked as a \(jobTitle(c.job!).lowercased())")\(kids > 0 ? " and \(kidT)" : "")." } else if kids > 0 { t += " \(he) \(kidT)." }
+        let L = lifeCareers, occ: String? = c.retired ? "retired" : c.job.map { jobTitle($0).lowercased() } ?? (L.co != nil ? "business owner" : L.actor ? "professional actor" : nil)
+        if let occ { t += " \(he) \(c.retired ? "was retired" : "worked as a \(occ)")\(kids > 0 ? " and \(kidT)" : "")." } else if kids > 0 { t += " \(he) \(kidT)." }
         if c.record > 0 { t += " \(he) had \(c.record) criminal conviction\(c.record == 1 ? "" : "s")\(s.yearsInPrison > 0 ? " and spent \(s.yearsInPrison) year\(s.yearsInPrison == 1 ? "" : "s") in prison" : "")." }
         return t + " \(he) died of \(c.cause ?? "natural causes") at \(c.age)."
     }
@@ -108,17 +115,32 @@ extension Game {
             if !n.garage.isEmpty { got.append("\(n.garage.count) vehicle\(n.garage.count == 1 ? "" : "s") in the garage") }
         }
         if n.home.type == "parents" && a >= 18 { n.home = Home.simple("studio") }
-        n.money = sh.cash
-        let tot = sh.cash + (sh.assets ? P.kept.reduce(0) { $0 + max(0, $1.v) } : 0)
+        // The company passes to an adult heir; a child's shares are sold and held for them.
+        var extra = 0, firm: String? = nil
+        if sh.assets, var b = old.biz, !P.sold.contains(where: { $0.k == "biz" }) {
+            if a >= 18 {
+                b.perf = 40; b.care = nil; b.wed = nil; b.salary = 0
+                for i in b.staff.indices { b.staff[i].morale = clamp(b.staff[i].morale - 10) }
+                n.biz = b; firm = b.name; got.append("control of " + b.name)
+            } else { extra = jsRound(Double(bizStake(b)) * 0.9); got.append(Fmt.money(extra) + " from the sale of " + b.name) }
+        }
+        if let oa = old.actor, speakingCredits(oa) >= 5 {
+            let pay = jsRound(Double(oa.residLast ?? 0) * 0.5)
+            if sh.assets && pay >= 100 { n.royal = Royalty(pay: pay, left: 5, from: old.first + "'s old films") }
+            n.famName = FamousName(from: old.first, fame: jsRound(Double(max(oa.peakFame ?? 0, oa.renown)) * 0.15))
+        }
+        n.money = sh.cash + extra
+        let tot = n.money + (sh.assets ? P.kept.reduce(0) { $0 + max(0, $1.v) } : 0)
         n.wealth = tot >= 1_000_000 ? "rich" : tot >= 50_000 ? "middle" : old.wealth == "rich" ? "middle" : old.wealth
         // New life, same save: keep the family line and favorites, reset per-life stats.
-        s.c = n; s.gen = gen; s.pending = nil; s.log = [LogYear(age: n.age)]; s.lastAge = [:]
+        s.c = n; s.gen = gen; s.pending = nil; s.pq = nil; s.bizM?.who = n.first + n.last; s.log = [LogYear(age: n.age)]; s.lastAge = [:]
         s.friendsMade = 0; s.jobsHeld = 0; s.peak = n.money; s.peakNet = 0; s.yearsInPrison = 0
         write("You are \(n.first) \(n.last), the \(n.g == "male" ? "son" : "daughter") of \(old.first) \(old.last). \(old.first) died of \(old.cause ?? "natural causes") at \(old.age).")
         if P.tax > 0 { write(P.taxPaid < P.tax ? "The estate couldn't cover the full \(Fmt.money(P.tax)) estate tax." : "The estate paid \(Fmt.money(P.taxPaid)) in estate tax (\(jsRound(P.rate * 100))% above \(Fmt.money(P.free))).") }
         if !P.sold.isEmpty { write("To pay \(P.tax > 0 ? "the tax and debts" : "the debts"), the estate sold \(Fmt.list(P.sold.map { $0.n })).") }
         if !sh.assets, let w = sh.to { write("\(old.first)'s will left everything to \(w.first) \(w.last). You inherited nothing.") }
         else { write("You inherited \(Fmt.money(sh.cash))\(got.isEmpty ? "" : " plus \(Fmt.list(got))")\(sh.split > 1 ? " (the cash was split \(sh.split) ways)" : "").") }
+        if let firm { write("The staff at \(firm) are watching to see if you can fill \(old.first)'s shoes.") }
         return R("You are now \(n.first) \(n.last), generation \(gen).")
     }
 }

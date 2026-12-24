@@ -848,7 +848,7 @@ function interact2(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They
    c.preg={text:`The baby you and ${n} were expecting arrived.`,twins:false};
    return R(`You and ${n} are expecting a baby! The baby is due in about nine months.`)});
  case"breakup":return act(0,()=>{c.people=c.people.filter(x=>x.id!==id);add("mood",p.rel==="spouse"?-12:-6);add("stress",10);
-  if(p.rel==="spouse"){const half=Math.max(0,tr((c.money+c.invest)/2));const fromInv=Math.min(c.invest,half);c.invest-=fromInv;c.money-=half-fromInv;return R(`You divorced ${n}.`+(half>0?` They got ${money(half)} in the settlement.`:""))}
+  if(p.rel==="spouse"){splitCompany(p);const half=Math.max(0,tr((c.money+c.invest)/2));const fromInv=Math.min(c.invest,half);c.invest-=fromInv;c.money-=half-fromInv;return R(`You divorced ${n}.`+(half>0?` They got ${money(half)} in the settlement.`:""))}
   return R(`You broke up with ${n}.`)});
  case"play":if(p.played===c.age)return R(`You already played with ${n} this year.`,false);return act(5,()=>{p.played=c.age;
   if(ch(.15)){const k=ri(0,2);closer(id,-2);add("mood",-ri(1,3));

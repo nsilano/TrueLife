@@ -638,7 +638,7 @@
   },
   {
    "id": "t_embarrass_parent",
-   "text": "Your {mother} embarrassed you in front of your friends. You wanted to vanish.",
+   "text": "{mother} embarrassed you in front of your friends. You wanted to vanish.",
    "minAge": 13,
    "maxAge": 17,
    "effects": {
@@ -906,7 +906,7 @@
   },
   {
    "id": "t_parent_curfew",
-   "text": "Your {father} moved your curfew an hour earlier. You were not happy.",
+   "text": "{father} moved your curfew an hour earlier. You were not happy.",
    "minAge": 14,
    "maxAge": 17,
    "effects": {

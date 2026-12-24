@@ -58,7 +58,7 @@ extension Game {
             a.film = .init(title:universeTitle(u),role:"Lead",part:d.hero,genre:"Action",studio:d.studio,year:c.age,rate:universeRate(u),cut:cut,score:u.pop,script:ri(65,92),perf:a.skill*6/10,fame:fame,budget:Pr.px(85000000+u.n*15000000),share:u.share,pop:u.pop,lin:.init(root:d.world,n:u.n+1,ln:"universe:\(u.i)"))
             a.film?.universe = true
             var list: [ActorCareer.Member] = []; ensureActorCast(&list); a.film?.cast = list
-            yrBump("screenRole"); return R(universeTitle(u)+" is in production.",title:"Booked")
+            yrBump("screenRole"); c.actor = a; actorLink(false); a = c.actor ?? a; return R(universeTitle(u)+" is in production.",title:"Booked")
         case "universeHoldout":
             guard u.stage == "signed", a.film?.universe != true, yrCount("universeHoldout") == 0 else { return NO("Holdouts are available once a year between films.") }
             return ask("Hold out for more","Ask for another 25% on future fees. The studio could recast you.",[("Next fee",Fmt.money(universeRate(u))),("Requested",Fmt.money(jsRound(Double(universeRate(u))*1.25)))],[("Demand a raise","universeHoldoutDo"),("Never mind","cancel")],"Franchise",[("Leverage",actorLeverage(a))])

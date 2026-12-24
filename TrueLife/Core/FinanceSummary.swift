@@ -15,7 +15,7 @@ public struct FinSummary: Equatable {
 extension Game {
     public func finSummary() -> FinSummary {
         let sp = ppl("spouse").first
-        let regular = (c.job?.salary ?? 0) + (c.retired ? c.pension : 0) + statePension + socialIncome()
+        let regular = (c.job?.salary ?? 0) + (c.biz.map { bizTake($0) } ?? 0) + (c.retired ? c.pension : 0) + statePension + socialIncome()
         let mine = regular + actingIncome
         let hers = (sp != nil && sp!.age >= 18 && (sp!.income ?? 0) > 0) ? jsRound(Double(sp!.income!) * 0.4) : 0
         let carLoans = allCars.reduce(0) { $0 + ($1.loan ?? 0) }
@@ -26,9 +26,9 @@ extension Game {
         if let f = c.finance { outflow = jsRound(Double(f.spent) / 12) }
         else {
             let housing = homeKind == "rent" ? homeJSON["rent"].int : homeKind == "own" ? c.home.pay : 0
-            outflow = jsRound(Double(housing + taxOn(regular)) / 12)
+            outflow = jsRound(Double(housing + taxOn(mine)) / 12)
         }
-        let tax = mine > 0 ? (Double(taxOn(regular)) / Double(mine) * 1000).rounded() / 10 : 0
+        let tax = mine > 0 ? (Double(taxOn(mine)) / Double(mine) * 1000).rounded() / 10 : 0
         let homeV = homeKind == "own" ? c.home.value : 0
         let propV = c.props.reduce(0) { $0 + $1.value }
         var rentY = 0

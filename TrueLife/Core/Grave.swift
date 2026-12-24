@@ -16,7 +16,10 @@ extension Game {
         return GraveBadge(key: k, name: b.0, color: b.1, icon: b.2)
     }
     var graveCareer: String {
-        if c.prison != nil { return "Inmate" }; if let a = c.actor, !a.credits.isEmpty { return "Actor" }; if let j = c.job { return jobTitle(j) }; if c.retired { return "Retired" }
+        if c.prison != nil { return "Inmate" }
+        let L = lifeCareers
+        if let b = c.biz { return "CEO of " + b.name }; if L.actor { return "Actor" }; if let j = c.job { return jobTitle(j) }
+        if let co = L.co, co.years >= 3 { return "Founder of " + co.name }; if L.sp > 0 { return "Actor" }; if c.retired { return "Retired" }
         if c.age < 18 { return inSchool ? "Student" : "None" }; return "Unemployed"
     }
     var graveEdu: String {
@@ -52,11 +55,13 @@ extension Game {
         let edu: String
         if let d = highestDegree { edu = "studied \((d.field.isEmpty ? d.name : d.field).lowercased()) at \(d.id == "associate" ? "community college" : "university")" }
         else { edu = c.ed.diploma ? "finished high school" : c.ed.dropped ? "dropped out of school" : "never finished school" }
-        let job: String
+        let job: String, L0 = lifeCareers
         if let pr = c.prison { job = "spent \(his) final days behind bars at \(pr.name ?? "prison")" }
         else if let j = c.job { let t = jobTitle(j); job = "\(c.retired ? "retired" : "worked") as \("aeiouAEIOU".contains(t.prefix(1)) ? "an" : "a") \(t.lowercased())" }
+        else if L0.actor { job = "acted in \(L0.sp) productions" + (L0.best.map { ", most famously " + $0 } ?? "") }
+        else if let co = L0.co { job = "built \(co.name) " + (co.years > 1 ? "over \(co.years) years" : "from nothing") }
         else { job = c.retired ? "enjoyed a long retirement" : c.age < 18 ? "had a whole life ahead of \(male ? "him" : "her")" : "never held a steady job" }
-        var b = "A \(adj) \(male ? "man" : "woman")\(c.age < 18 ? " (well, \(male ? "boy" : "girl"))" : ""), \(he) \(edu) and \(job)."
+        var b = "\("aeiou".contains(adj.prefix(1)) ? "An" : "A") \(adj) \(male ? "man" : "woman")\(c.age < 18 ? " (well, \(male ? "boy" : "girl"))" : ""), \(he) \(edu) and \(job)."
         var L: [String] = []
         let kids = c.people.filter { $0.rel == "child" }.count, sp = c.people.first { $0.rel == "spouse" && $0.alive }, pets = c.people.filter { $0.rel == "pet" && $0.alive }
         if s.yearsInPrison > 0 { L.append("\(He) never liked to talk about the \(s.yearsInPrison) year\(s.yearsInPrison == 1 ? "" : "s") \(he) spent locked up.") }

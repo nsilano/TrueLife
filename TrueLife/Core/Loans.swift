@@ -23,7 +23,7 @@ extension Game {
     public var loanList: [Loan] { c.loans ?? [] }
     var loanBalances: Int { loanList.reduce(0) { $0 + $1.bal } }
     public var loanTotal: Int { loanBalances + c.loan }
-    public var incomeNow: Int { (c.job?.salary ?? 0) + (c.retired ? c.pension : 0) + actingIncome + c.props.reduce(0) { $0 + rentOf($1) } }
+    public var incomeNow: Int { (c.job?.salary ?? 0) + (c.biz.map { bizTake($0) } ?? 0) + (c.retired ? c.pension : 0) + actingIncome + c.props.reduce(0) { $0 + rentOf($1) } }
     var netBeforeLoans: Int { netWorth + loanBalances }
 
     public var creditMix: Int {
@@ -64,6 +64,7 @@ extension Game {
     public static func creditWord(_ s: Int) -> String { s >= 800 ? "Exceptional" : s >= 740 ? "Very good" : s >= 670 ? "Good" : s >= 580 ? "Fair" : "Poor" }
     public var loanLimit: Int {
         if c.age < 18 { return 0 }
+        if let b = c.brAge, c.age - b < 7 { return 0 }
         let sc = Double(creditScore), base = Double(incomeNow) * 0.8 + Double(max(0, netBeforeLoans)) * 0.3
         let mult = min(1.2, max(0, (sc - 540) / 250))
         return Int((base * mult / 100).rounded()) * 100

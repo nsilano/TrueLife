@@ -9,8 +9,10 @@ extension Game {
         let oldFame = fame
         c.age += 1; c.yr = YearFlags(); s.log.append(LogYear(age: c.age))
         if c.age >= 16, var h = c.held, !h.isEmpty { c.held = nil; if c.car == nil, let i = h.firstIndex(where: { !$0.isStored }) { c.car = h.remove(at: i) }; c.parked = (c.parked ?? []) + h; write("The cars your parent left you are finally yours to drive.") }
-        actorAnnual()
-        bizYear()
+        // Career prompts are held back so ordinary life still happens in the same year.
+        var held: [Pending] = []
+        actorAnnual(); held += takePrompts()
+        bizYear(); held += takePrompts()
         if c.prison != nil { yPrison() } else { yFugitive() }
         yPeople(); childActorYear(); yBirth()
         if c.prison == nil { ySchool(); yWork() }
@@ -20,7 +22,12 @@ extension Game {
         childActorOffer(); drivePrompt()
         if c.prison == nil || ch(0.5) { rollEvents() }
         rollTenantEvent(); rollKidEvent()
-        if c.alive && s.pending == nil && c.prison == nil { yearMeet(c.age < 5 ? nil : c.age < 18 ? "school" : c.job != nil ? "work" : "town") }
+        if c.alive && s.pending == nil && c.prison == nil { yearMeet(c.age < 5 ? nil : c.age < 18 ? "school" : hasWork ? "work" : "town") }
+        if c.alive {
+            let own = takePrompts()
+            lifeLink(held.count); held += takePrompts() + own
+            if !held.isEmpty { s.pending = held.removeFirst(); s.pq = held.isEmpty ? nil : held }
+        }
         checkDeath(); fameMood(oldFame)
         s.peak = max(s.peak, c.money); s.peakNet = max(s.peakNet, netWorth)
     }
@@ -164,6 +171,13 @@ extension Game {
     // MARK: People
     func yPeople() {
         var notes: [String] = []; var hit = 0
+        // Castmates you never got to know leave your life once the project ends.
+        if c.people.contains(where: { $0.rel == "cast" }) {
+            let a = c.actor
+            let members = (a?.film?.cast ?? []) + (a?.show?.cast ?? []) + (a?.fr ?? []).flatMap { $0.cast }
+            let keep = Set(members.compactMap { $0.id })
+            c.people.removeAll { $0.rel == "cast" && $0.actorBonded != true && $0.close < 60 && !keep.contains($0.id) }
+        }
         for i in c.people.indices {
             guard c.people[i].alive else { continue }
             c.people[i].age += 1
@@ -171,7 +185,8 @@ extension Game {
             let dies = p.rel == "pet" ? p.age >= (p.life ?? 99) : ch(mortality(p.age))
             if dies {
                 c.people[i].alive = false
-                hit += p.rel == "friend" ? 5 : p.rel == "pet" ? 8 : 12
+                if p.rel == "cast" && p.actorBonded != true && p.close < 60 { continue }
+                hit += p.rel == "friend" || p.rel == "cast" ? 5 : p.rel == "pet" ? 8 : 12
                 notes.append(p.rel == "pet" ? "Your \(p.species ?? "pet") \(p.first) passed away at \(p.age)." : "Your \(relLabel(p).lowercased()) \(p.first) passed away at \(p.age).")
                 if p.rel == "mother" || p.rel == "father" { inherit(p, &notes) }
                 continue
@@ -186,6 +201,7 @@ extension Game {
             else if isRomantic(p.rel) && (p.close <= 12 || (c.prison != nil && ch(0.25))) && ch(0.5) {
                 leaving.insert(p.id); hit += 10
                 notes.append(p.rel == "spouse" ? "\(p.first) filed for divorce." : "\(p.first) broke up with you.")
+                if p.rel == "spouse" { splitCompany(p) }
             }
         }
         c.people.removeAll { leaving.contains($0.id) }
@@ -337,11 +353,19 @@ extension Game {
         var inc: [FinRow] = [], exp: [FinRow] = []
         employeeActions = []; staffRenew(&exp); staffSocial()
         if let j = c.job { inc.append(FinRow(name: jobTitle(j), amount: j.vol ? jsRound(Double(j.salary) * (0.35 + rnd() * 1.5)) : j.salary)) }
-        let acting = actingPaid
+        let acting = actingUntaxed()
         if acting > 0 { inc.append(FinRow(name: "Acting income (after commission)", amount: acting)) }
+        // These were deposited when they were earned; here they are listed and taxed.
+        let ceo = c.bizPay ?? 0
+        let early: [(String, Int)] = [("Residuals", c.actor?.residLast ?? 0), ("Endorsements", c.actor?.endorsementLast ?? 0), ("CEO salary", ceo), ("Dividends and bonuses", c.bizDiv ?? 0)].filter { $0.1 > 0 }
+        let paid = acting + early.reduce(0) { $0 + $1.1 }
+        for x in early { inc.append(FinRow(name: x.0, amount: x.1)) }
+        c.bizPay = nil; c.bizDiv = nil
+        var royal = 0
+        if var y = c.royal { royal = y.pay; inc.append(FinRow(name: "Residuals from " + y.from, amount: royal)); y.left -= 1; c.royal = y.left <= 0 ? nil : y }
         if c.retired && c.pension > 0 { inc.append(FinRow(name: "Pension", amount: c.pension)) }
         if statePension > 0 { inc.append(FinRow(name: a >= 65 ? "Senior benefits" : "State pension", amount: statePension)) }
-        else if a >= 18 && ci["un"].int > 0 && c.job == nil && !c.retired && !inCollege && c.prison == nil && homeKind != "parents" && a < ci["pen"][0].int { inc.append(FinRow(name: "Unemployment assistance", amount: ci["un"].int)) }
+        else if a >= 18 && ci["un"].int > 0 && !hasWork && !c.retired && !inCollege && c.prison == nil && homeKind != "parents" && a < ci["pen"][0].int { inc.append(FinRow(name: "Unemployment assistance", amount: ci["un"].int)) }
         if let sp = ppl("spouse").first, sp.age >= 18, let i = sp.income, i > 0 { inc.append(FinRow(name: sp.first + "'s income", amount: Int(Double(i) * 0.4))) }
         for r in socialIncomeRows() { inc.append(FinRow(name: r.0, amount: r.1)) }
         for k in ["art", "music", "writing"] where a >= 14 && (c.skills[k] ?? 0) >= 70 {
@@ -369,10 +393,10 @@ extension Game {
         var rentalBills = Array(exp.dropFirst(rentalStart))
         if c.home.roomer == true && homeKind == "own" { inc.append(FinRow(name: "Rent: spare room", amount: roomRent(c.home))) }
         let gross = inc.reduce(0) { $0 + $1.amount }
-        let taxable = (c.job?.salary ?? 0) + (c.retired ? c.pension : 0)
+        let taxable = (c.job?.salary ?? 0) + (c.retired ? c.pension : 0) + paid + royal
         let tax = taxOn(taxable); if tax > 0 { exp.append(FinRow(name: "Income tax", amount: tax)) }
-        let soc = payrollOn(c.job?.salary ?? 0); if soc > 0 { exp.append(FinRow(name: "Social contributions", amount: soc)) }
-        if a >= 18 && ci["ins"].int > 0 && (c.job != nil || c.retired) && c.prison == nil && homeKind != "parents" { exp.append(FinRow(name: "Health insurance", amount: ci["ins"].int)) }
+        let soc = payrollOn((c.job?.salary ?? 0) + ceo); if soc > 0 { exp.append(FinRow(name: "Social contributions", amount: soc)) }
+        if a >= 18 && ci["ins"].int > 0 && (hasWork || c.retired) && c.prison == nil && homeKind != "parents" { exp.append(FinRow(name: "Health insurance", amount: ci["ins"].int)) }
         let home = homeJSON, kind = homeKind
         if kind == "rent" {
             let split = (!ppl("spouse").isEmpty || ppl("partner").contains { $0.liveIn == true }) ? 0.5 : 1.0
@@ -456,7 +480,7 @@ extension Game {
         loanYear(&exp)
         if c.money < 0 && a >= 18 { exp.append(FinRow(name: "Debt interest", amount: jsRound(Double(-c.money) * 0.12))) }
         let spent = exp.reduce(0) { $0 + $1.amount }
-        c.money = c.money + gross - acting - spent // Production payouts were already deposited.
+        c.money = c.money + gross - paid - spent // Acting and company pay was deposited when it was earned.
         // Only landlords get the yearly report: at least one property rented out (or rent collected this year).
         if (pRev > 0 || c.props.contains { $0.tn != nil }) && c.prison == nil { notices.append(portfolioReport(pRev, rentalBills)) }
         loanAfterYear(exp)
@@ -498,14 +522,18 @@ extension Game {
 
     func bankrupt() {
         if c.age < 18 || c.money >= 0 { return }
-        let income = (c.job?.salary ?? 0) + (c.retired ? c.pension : 0)
+        let income = (c.job?.salary ?? 0) + (c.retired ? c.pension : 0) + (c.biz.map { bizTake($0) } ?? 0) + actingIncome
         if Double(-c.money) < max(40000, Double(income) * 1.5) { return }
         c.money += c.invest; c.invest = 0
+        if c.money < 0, let b = c.biz {
+            let n = bizStake(b); c.money += n; bizGone("sold to pay your debts")
+            write("Your share of \(b.name) was sold for \(Fmt.money(n)) to pay your debts.")
+        }
         for car in allCars { c.money += car.value - (car.loan ?? 0) }; c.car = nil; c.parked = nil
         c.money += propsEquity + garageValue; c.props = []; c.garage = []
         if homeKind == "own" { c.money += homeEquity; c.home = Home.simple(canGoHome ? "parents" : "studio") }
         if c.money < 0 {
-            c.money = 0; c.bankrupt += 1; add("mood", -10); c.stress = clamp(c.stress + 15)
+            c.money = 0; c.bankrupt += 1; c.loans = nil; c.brAge = c.age; add("mood", -10); c.stress = clamp(c.stress + 15)
             write("Buried in debt, you declared bankruptcy. Your debts were wiped out, along with your credit.", MINUS + "10 Mood · Assets sold")
         }
     }
@@ -608,7 +636,12 @@ extension Game {
 
     func die(_ cause: String) {
         if !c.alive { return }
-        c.alive = false; c.cause = cause; c.st.health = 0; s.pending = nil; s.courtCase = nil
+        c.alive = false; c.cause = cause; c.st.health = 0; s.pending = nil; s.pq = nil; s.courtCase = nil
+        if let m = c.actor?.film {
+            let n = jsRound(Double(m.rate) * (1 - Double(m.cut) / 100))
+            c.money += n; c.actor?.film = nil
+            write("The studio paid your estate \(Fmt.money(n)) for \(m.title).")
+        }
         write("You died of \(cause) at age \(c.age).")
     }
 }

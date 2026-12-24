@@ -762,7 +762,7 @@
   },
   {
    "id": "c_bug_collection",
-   "text": "You started a bug collection. Your {mother} asked you to keep it outside.",
+   "text": "You started a bug collection. {mother} asked you to keep it outside.",
    "minAge": 5,
    "maxAge": 11,
    "effects": {
@@ -1313,7 +1313,7 @@
   },
   {
    "id": "c_sibling_toy",
-   "text": "Your {sibling} grabbed your favorite toy and won't give it back.",
+   "text": "{sibling} grabbed your favorite toy and won't give it back.",
    "minAge": 3,
    "maxAge": 10,
    "cooldown": 6,
