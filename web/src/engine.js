@@ -328,7 +328,7 @@ function factors(){
 function mortality(a){if(a<1)return.002;if(a<50)return.0006;return.0012*Math.exp((a-50)/9.5)}
 
 const takePrompts=()=>{const r=[S.pending,...(S.pq||[])].filter(Boolean);S.pending=null;S.pq=[];return r};
-function ageUp(){const c=C();if(!c.alive||S.pending)return;const oldFame=fame();
+function ageUp(){const c=C();if(!c.alive||S.pending)return;if(zeroHealth())return;const oldFame=fame();
  c.age++;c.yr=newYear();if(c.age>=16&&c.held&&c.held.length){const h=c.held;c.held=[];if(!c.car){const i=h.findIndex(k=>!k.stored);if(i>=0)c.car=h.splice(i,1)[0]}c.cars=(c.cars||[]).concat(h);write("The cars your parent left you are finally yours to drive.")}S.log.push({age:c.age,e:[]});
  // Career prompts are held back so ordinary life still happens in the same year.
  const held=[];actorAnnual();held.push(...takePrompts());bizYear();held.push(...takePrompts());
@@ -596,7 +596,7 @@ function bankrupt(){const c=C();if(c.age<18||c.money>=0)return;
  c.money+=c.invest;c.invest=0;if(c.money<0&&c.biz){const b=c.biz,n=bizStake(b);c.money+=n;bizGone("sold to pay your debts");write("Your share of "+b.name+" was sold for "+money(n)+" to pay your debts.")}for(const k of allCars())c.money+=k.stolen?0:k.value-(k.loan||0);c.car=null;c.cars=[]
  c.money+=propsEquity()+garageValue();c.props=[];c.garage=[];
  if(homeInfo().kind==="own"){c.money+=homeEquity();c.home={type:canGoHome()?"parents":"studio",value:0,mortgage:0,pay:0}}
- if(c.money<0){c.money=0;c.bankrupt=(c.bankrupt||0)+1;c.loans=[];c.brAge=c.age;add("mood",-10);c.stress=clamp(c.stress+15);write("Buried in debt, you declared bankruptcy. Your debts were wiped out, along with your credit.",MINUS+"10 Mood · Assets sold")}}
+ if(c.money<0){c.money=0;c.bankrupt=(c.bankrupt||0)+1;c.loans=[];c.brAge=c.age;add("mood",-10);c.stress=clamp(c.stress+15);write(c.loan>0?"Buried in debt, you declared bankruptcy. Everything except your student loan was wiped out, along with your credit.":"Buried in debt, you declared bankruptcy. Your debts were wiped out, along with your credit.",MINUS+"10 Mood · Assets sold")}}
 
 /** Yearly value change: about 3% a year, plus or minus the housing market. A well-kept place gains more; a neglected one slides. */
 function appreciate(p,mkt){const cd=p.cond!=null?p.cond:60,g=.03+(cd-60)/1000+(cd<40?(cd-40)/500:0)+(mkt||0)+(rnd()-.5)*.05;
@@ -638,9 +638,12 @@ function sendToPrison(years,crime){const c=C();
  write(`You were sentenced to ${years>=60?"life":years+" year"+(years>1?"s":"")} in prison for ${crime}. They sent you to ${name}.`);return c.prison}
 
 function deathCause(a){return pick(a<5?["a rare childhood illness","a sudden infection","a household accident"]:a<13?["a bicycle accident","a drowning accident","a rare illness","a playground accident"]:a<25?["a car accident","a freak accident","a sports injury","a sudden illness"]:a<40?["a car accident","an aneurysm","a freak accident","a sudden illness"]:["a sudden heart attack","a car accident","a stroke","an aneurysm"])}
+const worstCond=()=>C().conds.map(id=>CONDS[id]).sort((a,b)=>b.h-a.h)[0];
+// Nobody recovers from 0 health: whatever took you there was the end.
+function zeroHealth(){const c=C();if(!c.alive||c.st.health>0)return false;const w=worstCond();die(w?"complications from "+w.name.toLowerCase():"failing health");return true}
 function checkDeath(){const c=C();if(!c.alive)return;
- const worst=c.conds.map(id=>CONDS[id]).sort((a,b)=>b.h-a.h)[0];
- if(c.st.health<=0){die(worst?"complications from "+worst.name.toLowerCase():"failing health");return}
+ const worst=worstCond();
+ if(zeroHealth())return;
  let p=mortality(c.age);if(c.st.health<25)p+=(25-c.st.health)*.007;
  if(c.habits.drink==="heavy"&&c.car&&c.age>=16)p+=.004;
  if(c.home.type==="homeless")p+=.01;
@@ -679,6 +682,8 @@ function eligible(e){const c=C();
  if(fx.addCondition&&hasCond(fx.addCondition))return false;
  if(fx.addSibling){const m=ppl("mother")[0];if(!m||m.age>44||!ppl("father").length)return false}
  if(fx.addFriend&&ppl("friend").length>=8)return false;
+ // Where homes cost less than the down payment, there is no mortgage to offer.
+ if((e.choices||[]).some(x=>x.effects?.buyHome&&HOMES[x.effects.buyHome.type]?.price<=x.effects.buyHome.down))return false;
  return true}
 function meets(r){if(!r)return true;const c=C();
  const val=k=>k==="fitness"?c.fit:k==="stress"?c.stress:k==="karma"?c.karma:c.st[k];
@@ -697,7 +702,7 @@ function meets(r){if(!r)return true;const c=C();
  if(r.minHeat!=null&&(c.heat||0)<r.minHeat)return false;if(r.minFame!=null&&fame()<r.minFame)return false;if(r.maxFame!=null&&fame()>r.maxFame)return false;
  if(r.hasCondition&&!hasCond(r.hasCondition))return false;if(r.lacksCondition&&hasCond(r.lacksCondition))return false;
  return true}
-function tokensOf(e){const t=[e.text];for(const c of e.choices||[])t.push(c.text,c.result,c.failResult||"");const s=new Set();for(const x of t)for(const m of x.matchAll(/\{(\w+)\}/g))s.add(m[1]);return s}
+function tokensOf(e){const t=[e.text,e.title||""];for(const c of e.choices||[])t.push(c.text,c.result,c.failResult||"");const s=new Set();for(const x of t)for(const m of x.matchAll(/\{(\w+)\}/g))s.add(m[1]);return s}
 const PERSON_TOK={mother:"mother",father:"father",sibling:"sibling",friend:"friend",child:"child",pet:"pet"};
 function canBind(t){switch(t){case"boss":case"coworker":return teamOf().some(p=>p.rel===t);case"name":case"city":case"stranger":return true;case"job":return!!C().job;case"partner":return!!partner();case"parent":return parents().length>0;case"car":return!!C().car}
  return PERSON_TOK[t]?ppl(PERSON_TOK[t]).length>0:false}
@@ -715,8 +720,15 @@ const render=(s,w,label)=>{const used=new Set();return s.replace(/\{(\w+)\}/g,(m
 function happen(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf(e),e.id),before=clone(C());
  if(e.effects)apply(e.effects,b.ids);write(render(e.text,b.words,true),diff(before,C()),before.age);if(e.effects?.death)die(e.effects.death)}
 function present(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf(e),e.id);
- S.pending={kind:"event",id:e.id,title:e.title||"Something happened",cat:e.cat||"Life",text:render(e.text,b.words,true),choices:e.choices.map((x,i)=>({i,text:render(x.text,b.words),ok:meets(x.requires)})),ids:b.ids,words:b.words}}
-function choose(i){const oldFame=fame();choose0(i);fameMood(oldFame);if(!S.pending&&S.pq&&S.pq.length)S.pending=S.pq.shift()}
+ S.pending={kind:"event",id:e.id,title:cap(render(e.title||"Something happened",b.words)),cat:e.cat||"Life",text:render(e.text,b.words,true),choices:e.choices.map((x,i)=>({i,text:render(x.text,b.words),ok:meets(x.requires)})),ids:b.ids,words:b.words}}
+function choose(i){const oldFame=fame();choose0(i);fameMood(oldFame);if(zeroHealth())return;while(!S.pending&&S.pq&&S.pq.length){const p=S.pq.shift();if(!stalePrompt(p))S.pending=p}}
+// An earlier answer this year can make a waiting prompt pointless: you quit the job, lost the person or went to prison.
+function stalePrompt(p){const c=C(),x=p.ctx||{};
+ if(Object.values(p.ids||{}).some(id=>{const q=person(id);return!q||!q.alive}))return true;
+ if(p.kind==="event"){const e=EVENTS.find(q=>q.id===p.id),r=e?.requires||{};return!e||!!e.prison!==!!c.prison||!!r.hasJob&&!c.job||!!r.hasPartner&&!partner()||!!r.hasCar&&!c.car}
+ if(p.kind==="bizev")return!c.biz;
+ if(p.kind==="link"){if(["care","split","wed"].includes(x.id)&&!c.biz)return true;if(x.id==="wed"&&!person(x.who)?.alive)return true;if(x.slot&&!c.actor?.[x.slot])return true;if(x.id==="clash"&&(x.job?!c.job:!c.biz))return true;return!!c.prison&&["fit","clash","set","wed"].includes(x.id)}
+ return!!c.prison&&["meet","drive","carpet","pressTour","party","nolicense","cargift"].includes(p.kind)}
 function choose0(i){const p=S.pending;if(!p)return;S.pending=null;
  if(p.kind==="childactor")return resolveChildActor(i);
  if(p.kind==="drive"){if(i===1)write("You put off the driving test for now. You can take it any time from Licenses.");return}
@@ -754,7 +766,7 @@ function apply(fx,ids){const c=C(),oldFame=fx.fame!=null?fame():0;
  if(fx.prison)startTrial(fx.prisonFor||"your crimes",[1,fx.prison],"You were arrested.");
  if(fx.prisonDelta&&c.prison){c.prison.left=Math.max(1,c.prison.left+fx.prisonDelta);c.prison.total+=fx.prisonDelta}
  if(fx.behave&&c.prison)c.prison.behave=clamp(c.prison.behave+fx.behave)
- if(fx.buyHome&&HOMES[fx.buyHome.type]&&homeInfo().kind!=="own"){const pr=HOMES[fx.buyHome.type].price,loan=pr-fx.buyHome.down;c.home={type:fx.buyHome.type,value:pr,mortgage:loan,pay:Math.round(loan*.0726)}}
+ if(fx.buyHome&&HOMES[fx.buyHome.type]&&homeInfo().kind!=="own"){const pr=HOMES[fx.buyHome.type].price,loan=Math.max(0,pr-fx.buyHome.down);c.home={type:fx.buyHome.type,value:pr,mortgage:loan,pay:Math.round(loan*.0726)}}
  if(fx.addPet&&PETS[fx.addPet]&&pets().length<PET_MAX)c.people.push(mkPet(fx.addPet));
  if(fx.petDies){const p=person(ids.pet);if(p&&p.rel==="pet")p.alive=false}}
 function targets(t,ids){if(ids[t])return[ids[t]];

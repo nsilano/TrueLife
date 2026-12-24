@@ -6,6 +6,7 @@ extension Game {
     /// One birthday: everything that happens in a year, in order.
     public func ageUp() {
         guard c.alive, s.pending == nil else { return }
+        if zeroHealth() { return }
         let oldFame = fame
         c.age += 1; c.yr = YearFlags(); s.log.append(LogYear(age: c.age))
         if c.age >= 16, var h = c.held, !h.isEmpty { c.held = nil; if c.car == nil, let i = h.firstIndex(where: { !$0.isStored }) { c.car = h.remove(at: i) }; c.parked = (c.parked ?? []) + h; write("The cars your parent left you are finally yours to drive.") }
@@ -534,7 +535,7 @@ extension Game {
         if homeKind == "own" { c.money += homeEquity; c.home = Home.simple(canGoHome ? "parents" : "studio") }
         if c.money < 0 {
             c.money = 0; c.bankrupt += 1; c.loans = nil; c.brAge = c.age; add("mood", -10); c.stress = clamp(c.stress + 15)
-            write("Buried in debt, you declared bankruptcy. Your debts were wiped out, along with your credit.", MINUS + "10 Mood · Assets sold")
+            write(c.loan > 0 ? "Buried in debt, you declared bankruptcy. Everything except your student loan was wiped out, along with your credit." : "Buried in debt, you declared bankruptcy. Your debts were wiped out, along with your credit.", MINUS + "10 Mood · Assets sold")
         }
     }
 
@@ -616,11 +617,17 @@ extension Game {
               : ["a sudden heart attack", "a car accident", "a stroke", "an aneurysm"])
     }
 
+    var worstCond: JSON? { let conds = T("CONDS"); return c.conds.map { conds[$0] }.sorted { $0["h"].int > $1["h"].int }.first }
+    /// Nobody recovers from 0 health: whatever took you there was the end.
+    @discardableResult func zeroHealth() -> Bool {
+        if !c.alive || c.st.health > 0 { return false }
+        die(worstCond.map { "complications from " + $0["name"].string.lowercased() } ?? "failing health")
+        return true
+    }
     func checkDeath() {
         if !c.alive { return }
-        let conds = T("CONDS")
-        let worst = c.conds.map { conds[$0] }.sorted { $0["h"].int > $1["h"].int }.first
-        if c.st.health <= 0 { die(worst != nil ? "complications from " + worst!["name"].string.lowercased() : "failing health"); return }
+        let worst = worstCond
+        if zeroHealth() { return }
         var p = mortality(c.age)
         if c.st.health < 25 { p += Double(25 - c.st.health) * 0.007 }
         if c.habits.drink == "heavy" && c.car != nil && c.age >= 16 { p += 0.004 }

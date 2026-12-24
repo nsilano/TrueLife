@@ -64,7 +64,7 @@ extension Game {
     }
     func endorsementYear() {
         guard var a = c.actor else { return }; var total = 0, list = a.endorsements ?? []
-        for i in list.indices where list[i].left > 0 { let pay = list[i].pay; total += pay; c.money += pay; list[i].left -= 1; write(list[i].brand+" endorsement paid "+Fmt.money(pay)+". \(list[i].left) years remaining.") }
+        for i in list.indices where list[i].left > 0 { let pay = list[i].pay; total += pay; c.money += pay; list[i].left -= 1; write(list[i].brand+" endorsement paid "+Fmt.money(pay)+". \(list[i].left) year\(list[i].left == 1 ? "" : "s") remaining.") }
         a.endorsementLast = total; a.endorsements = list.filter { $0.left > 0 }; c.actor = a
     }
     func endorsementScandal(_ d: Int) {

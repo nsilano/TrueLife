@@ -2925,4 +2925,41 @@ extension CoreTests {
         // Old saves without any of the new fields still load.
         let data = try JSONEncoder().encode(g.s); XCTAssertEqual(try JSONDecoder().decode(type(of: g.s), from: data).c, g.c)
     }
+    // MARK: Bugs found by the 20,000-life playtest
+    func testZeroHealthIsFatal() throws {
+        let g = try makeGame(); adult(g); g.c.people = []; g.c.st.health = 0; g.ageUp(); XCTAssertFalse(g.c.alive); XCTAssertEqual(g.c.cause, "failing health")
+        adult(g); g.c.alive = true; g.c.st.health = 0
+        g.s.pending = Pending(kind: "drive", text: "", choices: [PChoice(id: 0, text: "a", ok: true), PChoice(id: 1, text: "b", ok: true)]); g.choose(1)
+        XCTAssertFalse(g.c.alive); XCTAssertNil(g.s.pending)
+    }
+    func testRetiringAndPrisonStopTheCEO() throws {
+        let g = try makeGame(); adult(g); _ = g.bizAction("foundDo|coffee"); g.s.pending = nil; g.c.age = 60
+        XCTAssertFalse(g.retire().ok); XCTAssertFalse(g.c.retired)
+        g.c.biz?.capital = 10_000_000; g.c.biz?.salary = 200_000; g.c.biz?.care = "hire"; g.c.bizPay = 0
+        g.c.prison = Prison(total: 5, left: 5, served: 1, crime: "x"); g.c.age += 1; g.bizYear()
+        XCTAssertEqual(g.c.bizPay ?? 0, 0); XCTAssertEqual(g.bizTake(g.c.biz!), 0); XCTAssertEqual(g.c.biz?.salary, 200_000)
+        g.c.prison = nil; g.s.pending = nil; g.s.pq = nil; g.c.age += 1; g.bizYear(); XCTAssertEqual(g.c.bizPay, 200_000)
+        g.s.pending = nil; g.s.pq = nil; g.c.biz = nil; XCTAssertTrue(g.retire().ok); XCTAssertEqual(g.bizStop(), "You're retired.")
+    }
+    func testBankruptcySaysStudentLoansStay() throws {
+        let g = try makeGame(); adult(g); g.c.loan = 20_000; g.c.money = -900_000; g.bankrupt()
+        XCTAssertEqual(g.c.loan, 20_000); XCTAssertTrue(g.s.log.last!.e.contains { $0.text.contains("Everything except your student loan") })
+    }
+    func testStalePromptsAreSkipped() throws {
+        let g = try makeGame(); adult(g); let friend = g.mkPerson("friend", "male", 30, nil, 60); g.c.people = [friend]
+        let loan = g.events.first { $0.id == "nm_friend_loan" }!; g.s.pending = nil; g.present(loan)
+        XCTAssertEqual(g.s.pending?.title, "A Loan for " + friend.first)
+        let p = g.s.pending!; XCTAssertFalse(g.stalePrompt(p)); g.c.prison = Prison(total: 3, left: 3, served: 0, crime: "x"); XCTAssertTrue(g.stalePrompt(p))
+        g.c.prison = nil; g.c.people = []; XCTAssertTrue(g.stalePrompt(p))
+        g.s.pending = Pending(kind: "drive", text: "", choices: [PChoice(id: 0, text: "a", ok: true), PChoice(id: 1, text: "b", ok: true)]); g.s.pq = [p]
+        g.choose(1); XCTAssertNil(g.s.pending)
+    }
+    func testNoRawTitlesAndNoNegativeMortgage() throws {
+        let g = try makeGame(); adult(g)
+        for e in g.events where (e.title ?? "").contains("{") { XCTAssertTrue(g.tokensOf(e).contains { (e.title ?? "").contains("{\($0)}") }) }
+        g.c.actor = nil; for _ in 0..<60 { let t = g.carpetPick("arrive", ["t": "The Last Dinner"]).lowercased(); XCTAssertFalse(t.contains("the the "), t); XCTAssertTrue(t.contains("last dinner"), t) }
+        g.newLife("A", "B", "male", country: "Nigeria"); adult(g); g.c.country = "Nigeria"; g.c.money = 1_000_000; g.c.home = Home.simple("studio")
+        let house = g.events.first { $0.id == "a_house" }!
+        g.apply(house.choices![0].effects!, [:]); XCTAssertGreaterThanOrEqual(g.c.home.mortgage, 0)
+    }
 }

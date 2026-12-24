@@ -104,6 +104,7 @@ extension Game {
         if c.age < 18 { return "You must be 18 to run a company." }
         if c.prison != nil { return "You can't run a new company from prison." }
         if c.fugitive { return "Nobody will do business with a fugitive." }
+        if c.retired { return "You're retired." }
         if c.biz != nil { return "You already run a company. Sell it first." }
         return nil
     }
@@ -133,7 +134,8 @@ extension Game {
     func bizRoles(_ b: Business) -> Int { Set(b.staff.map { $0.role }).count }
     func bizBrand(_ b: inout Business, _ d: Double) { b.brand = max(-50, min(100, jsRound(Double(b.brand ?? 0) + d))) }
     /// What you really take home each year, for banks and the money screen.
-    public func bizTake(_ b: Business) -> Int { min(b.salary, bizPayMax(b)) }
+    /// No salary while you're in prison. Dividends still reach you as an owner.
+    public func bizTake(_ b: Business) -> Int { c.prison != nil ? 0 : min(b.salary, bizPayMax(b)) }
     public func bizUnit(_ n: Double) -> String {
         let cents = jsRound(n * 100)
         return cents % 100 == 0 ? Fmt.money(cents / 100) : Fmt.money(cents / 100) + "." + (cents % 100 < 10 ? "0" : "") + String(cents % 100)
@@ -427,7 +429,7 @@ extension Game {
             b.products[k].short = want > p.units; b.products[k].left = max(0, p.units - sold)
         }
         let limit = bizOutside(b) || (b.loan ?? 0) > 0 ? bizPayMax(b) : Int.max
-        let salary = min(limit, Int(min(Double(b.salary), max(0, Double(b.capital) + rev - cogs))))
+        let salary = c.prison != nil ? 0 : min(limit, Int(min(Double(b.salary), max(0, Double(b.capital) + rev - cogs))))
         let payroll = bizPayroll(b), rent = bizRent(b)
         let interest = jsRound(Double(b.loan ?? 0) * 0.09)
         let pre = jsRound(rev - cogs - Double(payroll + rent + salary + interest)), tax = max(0, jsRound(Double(pre) * 0.2)), net = pre - tax

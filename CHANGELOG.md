@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-24 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Playtest bug fixes (web + Swift, newest entry): 0 health is fatal, CEOs must sell or step down before retiring, no CEO salary in prison, out-of-date prompts are skipped, prompt titles show names.
 - Acting and Business now connect to work status, taxes, stress, family, prison, credit, death and heirs (web + Swift, newest entry). Up to one career prompt a year, plus honors and your own nominations, shown beside ordinary life events.
 - Business career (start or buy, run, sell, investors, IPO, shareholders, yearly dilemmas): web + Swift (SwiftUI views not compiled).
 - Icon audit (web + Swift source): owner approved 180 original designs; individual transparent 256px PNGs installed in both platforms, 103 older web-only PNGs copied to Swift. Both inventories now contain 850 matching files. 716 web art keys embedded. Distinct art for all 147 job definitions, 41 clubs, 8 cliques, 15 gigs and 15 amenities, improved actor/team/franchise/TV, Love, school, staff, property and social rows. No gameplay or UI layout changes.
@@ -128,6 +129,7 @@ _Last updated: 2026-12-24 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **Playable build:** GitHub Pages, https://nsilano.github.io/TrueLife/ (deployed by `.github/workflows/deploy-pages.yml` on every push to the dev branch). The claude.ai artifact is retired and frozen at commit `7029537`.
 
 ### Known bugs and failing tests
+- 2026-12-24 Claude: `swift test` passes 124/124 on Linux (SwiftUI views not built). Web suite: icon_audit_render, icon_audit_ui, meet, moveout_shot, shot2, shot3 fail, and fail the same without the newest change. `play.js` needs about two minutes.
 - 2026-12-24 Claude: `swift test` passes 119/119 on Linux. Web suite: these fail and failed before this work: icon_audit_render, icon_audit_ui, meet, shot2, shot3. Some timing-based browser tests fail only when several run at once.
 - 2026-12-23: `swift test` passes 110/110 on Linux. Web walkthrough tests updated and passing; `nolicense.js` is random, and screenshot scripts meet.js, shot2.js, shot3.js expect old screens.
 - 2026-12-23 ChatGPT: icon audit Node mapping, parity, source-rendered rows, existing icon and targeted engine regressions pass. New `web/test/icon_audit_ui.js` cannot launch Chromium (missing executable); native `testApprovedIconMappings` not run (no Swift compiler). Not a known gameplay failure.
@@ -139,6 +141,7 @@ _Last updated: 2026-12-24 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - See the build and test status above.
 
 ### Next steps (in priority order)
+- Owner decides two balance questions from the 20,000-life playtest: acting pays far more than any other path, and some prompts repeat a lot ("Fit to film?", prison contraband).
 - Owner picks the next Acting/Business ideas from the list Claude sends in chat (new features, not fixes). Then build the owner's own version of the Business career.
 - The 100,000-life playtest was stopped by the owner; the two career playtests replaced it.
 - Test the icon refresh on deployed web and native: Occupation active TV, Activities → Love/Fame/Mind & Body, school clubs, actor team and TV casting, then Employees and properties. Run the new native and browser icon tests in a usable environment.
@@ -163,6 +166,31 @@ _Last updated: 2026-12-24 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Fixed (bugs found by a 20,000-life playtest) – 2026-12-24, Claude
+**What the owner asked for:** "Ya fix the bugs and also run a playtest that runs 20k playthroughs and report back to me the bugs or logic errors"
+
+**What changed for the player:**
+- **0 health is fatal.** If an answer to a prompt takes you to 0 health you die then. Reaching 0 any other way ends your life on the next Age tap. Before, you recovered first.
+- **Retiring as a CEO:** Retire now says to sell the company first (or step down first if it is public). Retired people can't start or buy a company, the same rule as jobs.
+- **Prison:** your CEO salary stops while you are locked up and starts again when you are out. Dividends still pay. The "Who runs it now?" prompt says so.
+- **Bankruptcy:** the message says everything except your student loan was wiped out, when you have one. The loan itself still stays.
+- **Out-of-date prompts are skipped:** a waiting prompt no longer appears if an earlier answer that year cost you the job, person, company or project it is about, or sent you to prison.
+- **Starter Home event:** no longer offered where the home costs $30,000 or less, which left a negative mortgage.
+- **Text:** eight prompt titles show the person's name instead of {friend}, {boss} and so on; "the Last Dinner premiere" instead of "the The Last Dinner premiere"; "1 year"; "worked as an illustrator".
+
+**How it works (code):**
+- Web: `engine.js` zeroHealth, worstCond, ageUp, checkDeath, choose, stalePrompt, tokensOf (reads titles), present, eligible, apply (mortgage never below 0), bankrupt; `actions.js` retire, prison text; `work.js` bizStop, bizTake, bizYear, bizCareAsk, cfill, endorsementYear; `extras.js` lifeSummary.
+- Swift: the same functions in Aging, Events, Actions, Business, CareerLife, ActingDepth (carpetPick), ActorTeam and Generations.
+- No new save fields.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** new `web/test/playtest_fixes.js` and five Swift tests. `swift test` 124/124. Web suite: only failures that also happen without this change. `web/test/playtest.js` now also runs companies, marriage, divorce, children and retirement, and checks the story's logic and wording. 20,000 lives before the fixes, 2,040 after: no crashes, and none of the fixed problems came back. SwiftUI views not built.
+
+**Files touched:** web/src/{engine,actions,work,extras}.js, web/dist/index.html, web/test/{playtest,playtest_fixes}.js, TrueLife/Core/{Aging,Events,Actions,Business,CareerLife,ActingDepth,ActorTeam,Generations,Justice}.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** balance questions listed under Next steps.
 
 ### Fixed (Acting and Business connect to the rest of life) – 2026-12-24, Claude
 **What the owner asked for:** "Fix everything make sure it all connects and make sense fix both career issues" (the problems two playtest agents found in the Actor and Business careers).

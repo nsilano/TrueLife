@@ -63,7 +63,7 @@ extension Game {
         let kidT = "raised \(kids) \(kids == 1 ? "child" : "children")"
         var t = "\(c.first) was born in \(c.born.isEmpty ? c.city : c.born), \(c.country)\(g > 1 ? ", the \(Game.genOrd(g)) generation of the \(c.last) family" : "")."
         let L = lifeCareers, occ: String? = c.retired ? "retired" : c.job.map { jobTitle($0).lowercased() } ?? (L.co != nil ? "business owner" : L.actor ? "professional actor" : nil)
-        if let occ { t += " \(he) \(c.retired ? "was retired" : "worked as a \(occ)")\(kids > 0 ? " and \(kidT)" : "")." } else if kids > 0 { t += " \(he) \(kidT)." }
+        if let occ { t += " \(he) \(c.retired ? "was retired" : "worked as \("aeiouAEIOU".contains(occ.prefix(1)) ? "an" : "a") \(occ)")\(kids > 0 ? " and \(kidT)" : "")." } else if kids > 0 { t += " \(he) \(kidT)." }
         if c.record > 0 { t += " \(he) had \(c.record) criminal conviction\(c.record == 1 ? "" : "s")\(s.yearsInPrison > 0 ? " and spent \(s.yearsInPrison) year\(s.yearsInPrison == 1 ? "" : "s") in prison" : "")." }
         return t + " \(he) died of \(c.cause ?? "natural causes") at \(c.age)."
     }

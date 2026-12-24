@@ -35,6 +35,8 @@ extension Game {
         for t in tokensOf(e) where !canBind(t) { return false }
         let fx = e.effects
         if let ac = fx?.addCondition, hasCond(ac) { return false }
+        // Where homes cost less than the down payment, there is no mortgage to offer.
+        if (e.choices ?? []).contains(where: { x in x.effects?.buyHome.map { T("HOMES")[$0.type]["price"].int <= $0.down } ?? false }) { return false }
         if fx?.addSibling == true {
             guard let m = ppl("mother").first, m.age <= 44, !ppl("father").isEmpty else { return false }
         }
@@ -79,7 +81,7 @@ extension Game {
         return out
     }
     func tokensOf(_ e: LifeEvent) -> Set<String> {
-        var t = [e.text]
+        var t = [e.text, e.title ?? ""]
         for c in e.choices ?? [] { t.append(c.text); t.append(c.result); t.append(c.failResult ?? "") }
         return Set(t.flatMap { tokensIn($0) })
     }
@@ -171,7 +173,7 @@ extension Game {
         s.seen[e.id] = true; s.lastAge[e.id] = c.age
         let b = bind(tokensOf(e), eventId: e.id)
         let cs = (e.choices ?? []).enumerated().map { (i, x) in PChoice(id: i, text: render(x.text, b.words), ok: meets(x.requires)) }
-        s.pending = Pending(kind: "event", id: e.id, title: e.title ?? "Something happened", cat: e.cat ?? "Life",
+        s.pending = Pending(kind: "event", id: e.id, title: Fmt.cap(render(e.title ?? "Something happened", b.words)), cat: e.cat ?? "Life",
                             text: render(e.text, b.words, b.roles, label: true), choices: cs, ids: b.ids, words: b.words, roles: b.roles)
     }
 
@@ -179,7 +181,31 @@ extension Game {
     public func choose(_ i: Int) {
         let oldFame = fame
         choose0(i); fameMood(oldFame)
-        if s.pending == nil, var q = s.pq, !q.isEmpty { s.pending = q.removeFirst(); s.pq = q.isEmpty ? nil : q }
+        if zeroHealth() { return }
+        while s.pending == nil, var q = s.pq, !q.isEmpty {
+            let p = q.removeFirst(); s.pq = q.isEmpty ? nil : q
+            if !stalePrompt(p) { s.pending = p }
+        }
+    }
+    /// An earlier answer this year can make a waiting prompt pointless: you quit the job, lost the person or went to prison.
+    func stalePrompt(_ p: Pending) -> Bool {
+        let x = p.ctx ?? [:], jailed = c.prison != nil
+        if p.ids.values.contains(where: { person($0)?.alive != true }) { return true }
+        if p.kind == "event" {
+            guard let e = events.first(where: { $0.id == p.id }) else { return true }
+            let r = e.requires
+            return (e.prison ?? false) != jailed || (r?.hasJob == true && c.job == nil) || (r?.hasPartner == true && partner == nil) || (r?.hasCar == true && c.car == nil)
+        }
+        if p.kind == "bizev" { return c.biz == nil }
+        if p.kind == "link" {
+            let id = p.id ?? ""
+            if ["care", "split", "wed"].contains(id) && c.biz == nil { return true }
+            if id == "wed", person(x["who"] ?? "")?.alive != true { return true }
+            if let slot = x["slot"], slot == "show" ? c.actor?.show == nil : c.actor?.film == nil { return true }
+            if id == "clash", x["job"] == "1" ? c.job == nil : c.biz == nil { return true }
+            return jailed && ["fit", "clash", "set", "wed"].contains(id)
+        }
+        return jailed && ["meet", "drive", "carpet", "pressTour", "party", "nolicense", "cargift"].contains(p.kind)
     }
     func choose0(_ i: Int) {
         guard let p = s.pending else { return }
@@ -256,7 +282,7 @@ extension Game {
         if let d = fx.prisonDelta, c.prison != nil { c.prison!.left = max(1, c.prison!.left + d); c.prison!.total += d }
         if let b = fx.behave, c.prison != nil { c.prison!.behave = clamp(c.prison!.behave + b) }
         if let bh = fx.buyHome, T("HOMES").has(bh.type), homeKind != "own" {
-            let pr = T("HOMES")[bh.type]["price"].int, loan = pr - bh.down
+            let pr = T("HOMES")[bh.type]["price"].int, loan = max(0, pr - bh.down)
             c.home = Home(type: bh.type, value: pr, mortgage: loan, pay: jsRound(Double(loan) * 0.0726))
         }
         if let ap = fx.addPet, T("PETS").has(ap), pets.count < 6 { c.people.append(mkPet(ap)) }

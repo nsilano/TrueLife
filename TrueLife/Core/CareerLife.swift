@@ -45,7 +45,7 @@ extension Game {
     func bizCareAsk(_ b: Business) {
         let d = bizDeputy, n = jsRound(Double(bizStake(b)) * 0.6)
         linkP("care", "Business", "Who runs it now?", "You can't run \(b.name) from \(c.prison != nil ? "a cell" : "hiding"). Somebody has to.",
-              [["Family", d.map { "\($0.first) · smarts \($0.smarts ?? 0)/100" } ?? "Nobody close enough"], ["Caretaker", "10% of profit"], ["Quick sale", Fmt.money(n)]],
+              [["Family", d.map { "\($0.first) · smarts \($0.smarts ?? 0)/100" } ?? "Nobody close enough"], ["Caretaker", "10% of profit"], ["Quick sale", Fmt.money(n)]] + (c.prison != nil && b.salary > 0 ? [["Your salary", "Paused until you're out"]] : []),
               opts([(d.map { "Ask " + $0.first } ?? "Ask family", d != nil), ("Hire a caretaker", true), ("Sell it cheap", true)]), ["who": d?.id ?? ""])
     }
     /// A project is starting: does the rest of your life have room for it?

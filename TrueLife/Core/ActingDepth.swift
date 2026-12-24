@@ -63,7 +63,14 @@ extension Game {
     /// Text banks live in world.json (`CARPET`). {t} = title, {nm} = awards name.
     func carpetPick(_ key: String, _ vars: [String: String] = [:]) -> String {
         var t = pickS(T("CARPET")[key].strings)
-        for (k, v) in vars { t = t.replacingOccurrences(of: "{\(k)}", with: v) }
+        for (k, v) in vars {
+            // "the {t} premiere" already has its article: The Last Dinner reads "the Last Dinner premiere".
+            for article in ["The ", "An ", "A "] where v.hasPrefix(article) {
+                for the in ["the ", "The "] { t = t.replacingOccurrences(of: "\(the){\(k)}", with: the + v.dropFirst(article.count)) }
+                break
+            }
+            t = t.replacingOccurrences(of: "{\(k)}", with: v)
+        }
         return t
     }
     /// One prompt per event: intro + a reporter's question. The arrival look is rolled automatically (`carpetArrival`).

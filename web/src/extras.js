@@ -250,7 +250,7 @@ function lifeAccomplishments(){const c=C(),a=[],d=highestDegree(),sp=c.people.fi
  return a}
 function lifeSummary(){const c=C(),g=S.gen||1,kids=c.people.filter(p=>p.rel==="child").length,occ=c.retired?"retired":c.job?jobTitle(c.job).toLowerCase():lifeCareers().co?"business owner":lifeCareers().actor?"professional actor":null;
  let t=`${c.first} was born in ${c.born||c.city}, ${c.country}${g>1?`, the ${genOrd(g)} generation of the ${c.last} family`:""}.`;
- if(occ)t+=` ${c.g==="male"?"He":"She"} ${c.retired?"was retired":`worked as a ${occ}`}${kids?` and raised ${kids} ${kids===1?"child":"children"}`:""}.`;else if(kids)t+=` ${c.g==="male"?"He":"She"} raised ${kids} ${kids===1?"child":"children"}.`;
+ if(occ)t+=` ${c.g==="male"?"He":"She"} ${c.retired?"was retired":`worked as ${/^[aeiou]/i.test(occ)?"an":"a"} ${occ}`}${kids?` and raised ${kids} ${kids===1?"child":"children"}`:""}.`;else if(kids)t+=` ${c.g==="male"?"He":"She"} raised ${kids} ${kids===1?"child":"children"}.`;
  if(c.record)t+=` ${c.g==="male"?"He":"She"} had ${c.record} criminal conviction${c.record===1?"":"s"}${S.yearsInPrison?` and spent ${S.yearsInPrison} year${S.yearsInPrison===1?"":"s"} in prison`:""}.`;
  return t+` ${c.g==="male"?"He":"She"} died of ${c.cause||"natural causes"} at ${c.age}.`}
 // ----- Gravestone: badge, facts and obituary (stable per life: picks are seeded by the name and age) -----

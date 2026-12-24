@@ -1982,7 +1982,7 @@ function factors(){
 function mortality(a){if(a<1)return.002;if(a<50)return.0006;return.0012*Math.exp((a-50)/9.5)}
 
 const takePrompts=()=>{const r=[S.pending,...(S.pq||[])].filter(Boolean);S.pending=null;S.pq=[];return r};
-function ageUp(){const c=C();if(!c.alive||S.pending)return;const oldFame=fame();
+function ageUp(){const c=C();if(!c.alive||S.pending)return;if(zeroHealth())return;const oldFame=fame();
  c.age++;c.yr=newYear();if(c.age>=16&&c.held&&c.held.length){const h=c.held;c.held=[];if(!c.car){const i=h.findIndex(k=>!k.stored);if(i>=0)c.car=h.splice(i,1)[0]}c.cars=(c.cars||[]).concat(h);write("The cars your parent left you are finally yours to drive.")}S.log.push({age:c.age,e:[]});
  // Career prompts are held back so ordinary life still happens in the same year.
  const held=[];actorAnnual();held.push(...takePrompts());bizYear();held.push(...takePrompts());
@@ -2250,7 +2250,7 @@ function bankrupt(){const c=C();if(c.age<18||c.money>=0)return;
  c.money+=c.invest;c.invest=0;if(c.money<0&&c.biz){const b=c.biz,n=bizStake(b);c.money+=n;bizGone("sold to pay your debts");write("Your share of "+b.name+" was sold for "+money(n)+" to pay your debts.")}for(const k of allCars())c.money+=k.stolen?0:k.value-(k.loan||0);c.car=null;c.cars=[]
  c.money+=propsEquity()+garageValue();c.props=[];c.garage=[];
  if(homeInfo().kind==="own"){c.money+=homeEquity();c.home={type:canGoHome()?"parents":"studio",value:0,mortgage:0,pay:0}}
- if(c.money<0){c.money=0;c.bankrupt=(c.bankrupt||0)+1;c.loans=[];c.brAge=c.age;add("mood",-10);c.stress=clamp(c.stress+15);write("Buried in debt, you declared bankruptcy. Your debts were wiped out, along with your credit.",MINUS+"10 Mood · Assets sold")}}
+ if(c.money<0){c.money=0;c.bankrupt=(c.bankrupt||0)+1;c.loans=[];c.brAge=c.age;add("mood",-10);c.stress=clamp(c.stress+15);write(c.loan>0?"Buried in debt, you declared bankruptcy. Everything except your student loan was wiped out, along with your credit.":"Buried in debt, you declared bankruptcy. Your debts were wiped out, along with your credit.",MINUS+"10 Mood · Assets sold")}}
 
 /** Yearly value change: about 3% a year, plus or minus the housing market. A well-kept place gains more; a neglected one slides. */
 function appreciate(p,mkt){const cd=p.cond!=null?p.cond:60,g=.03+(cd-60)/1000+(cd<40?(cd-40)/500:0)+(mkt||0)+(rnd()-.5)*.05;
@@ -2292,9 +2292,12 @@ function sendToPrison(years,crime){const c=C();
  write(`You were sentenced to ${years>=60?"life":years+" year"+(years>1?"s":"")} in prison for ${crime}. They sent you to ${name}.`);return c.prison}
 
 function deathCause(a){return pick(a<5?["a rare childhood illness","a sudden infection","a household accident"]:a<13?["a bicycle accident","a drowning accident","a rare illness","a playground accident"]:a<25?["a car accident","a freak accident","a sports injury","a sudden illness"]:a<40?["a car accident","an aneurysm","a freak accident","a sudden illness"]:["a sudden heart attack","a car accident","a stroke","an aneurysm"])}
+const worstCond=()=>C().conds.map(id=>CONDS[id]).sort((a,b)=>b.h-a.h)[0];
+// Nobody recovers from 0 health: whatever took you there was the end.
+function zeroHealth(){const c=C();if(!c.alive||c.st.health>0)return false;const w=worstCond();die(w?"complications from "+w.name.toLowerCase():"failing health");return true}
 function checkDeath(){const c=C();if(!c.alive)return;
- const worst=c.conds.map(id=>CONDS[id]).sort((a,b)=>b.h-a.h)[0];
- if(c.st.health<=0){die(worst?"complications from "+worst.name.toLowerCase():"failing health");return}
+ const worst=worstCond();
+ if(zeroHealth())return;
  let p=mortality(c.age);if(c.st.health<25)p+=(25-c.st.health)*.007;
  if(c.habits.drink==="heavy"&&c.car&&c.age>=16)p+=.004;
  if(c.home.type==="homeless")p+=.01;
@@ -2333,6 +2336,8 @@ function eligible(e){const c=C();
  if(fx.addCondition&&hasCond(fx.addCondition))return false;
  if(fx.addSibling){const m=ppl("mother")[0];if(!m||m.age>44||!ppl("father").length)return false}
  if(fx.addFriend&&ppl("friend").length>=8)return false;
+ // Where homes cost less than the down payment, there is no mortgage to offer.
+ if((e.choices||[]).some(x=>x.effects?.buyHome&&HOMES[x.effects.buyHome.type]?.price<=x.effects.buyHome.down))return false;
  return true}
 function meets(r){if(!r)return true;const c=C();
  const val=k=>k==="fitness"?c.fit:k==="stress"?c.stress:k==="karma"?c.karma:c.st[k];
@@ -2351,7 +2356,7 @@ function meets(r){if(!r)return true;const c=C();
  if(r.minHeat!=null&&(c.heat||0)<r.minHeat)return false;if(r.minFame!=null&&fame()<r.minFame)return false;if(r.maxFame!=null&&fame()>r.maxFame)return false;
  if(r.hasCondition&&!hasCond(r.hasCondition))return false;if(r.lacksCondition&&hasCond(r.lacksCondition))return false;
  return true}
-function tokensOf(e){const t=[e.text];for(const c of e.choices||[])t.push(c.text,c.result,c.failResult||"");const s=new Set();for(const x of t)for(const m of x.matchAll(/\{(\w+)\}/g))s.add(m[1]);return s}
+function tokensOf(e){const t=[e.text,e.title||""];for(const c of e.choices||[])t.push(c.text,c.result,c.failResult||"");const s=new Set();for(const x of t)for(const m of x.matchAll(/\{(\w+)\}/g))s.add(m[1]);return s}
 const PERSON_TOK={mother:"mother",father:"father",sibling:"sibling",friend:"friend",child:"child",pet:"pet"};
 function canBind(t){switch(t){case"boss":case"coworker":return teamOf().some(p=>p.rel===t);case"name":case"city":case"stranger":return true;case"job":return!!C().job;case"partner":return!!partner();case"parent":return parents().length>0;case"car":return!!C().car}
  return PERSON_TOK[t]?ppl(PERSON_TOK[t]).length>0:false}
@@ -2369,8 +2374,15 @@ const render=(s,w,label)=>{const used=new Set();return s.replace(/\{(\w+)\}/g,(m
 function happen(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf(e),e.id),before=clone(C());
  if(e.effects)apply(e.effects,b.ids);write(render(e.text,b.words,true),diff(before,C()),before.age);if(e.effects?.death)die(e.effects.death)}
 function present(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf(e),e.id);
- S.pending={kind:"event",id:e.id,title:e.title||"Something happened",cat:e.cat||"Life",text:render(e.text,b.words,true),choices:e.choices.map((x,i)=>({i,text:render(x.text,b.words),ok:meets(x.requires)})),ids:b.ids,words:b.words}}
-function choose(i){const oldFame=fame();choose0(i);fameMood(oldFame);if(!S.pending&&S.pq&&S.pq.length)S.pending=S.pq.shift()}
+ S.pending={kind:"event",id:e.id,title:cap(render(e.title||"Something happened",b.words)),cat:e.cat||"Life",text:render(e.text,b.words,true),choices:e.choices.map((x,i)=>({i,text:render(x.text,b.words),ok:meets(x.requires)})),ids:b.ids,words:b.words}}
+function choose(i){const oldFame=fame();choose0(i);fameMood(oldFame);if(zeroHealth())return;while(!S.pending&&S.pq&&S.pq.length){const p=S.pq.shift();if(!stalePrompt(p))S.pending=p}}
+// An earlier answer this year can make a waiting prompt pointless: you quit the job, lost the person or went to prison.
+function stalePrompt(p){const c=C(),x=p.ctx||{};
+ if(Object.values(p.ids||{}).some(id=>{const q=person(id);return!q||!q.alive}))return true;
+ if(p.kind==="event"){const e=EVENTS.find(q=>q.id===p.id),r=e?.requires||{};return!e||!!e.prison!==!!c.prison||!!r.hasJob&&!c.job||!!r.hasPartner&&!partner()||!!r.hasCar&&!c.car}
+ if(p.kind==="bizev")return!c.biz;
+ if(p.kind==="link"){if(["care","split","wed"].includes(x.id)&&!c.biz)return true;if(x.id==="wed"&&!person(x.who)?.alive)return true;if(x.slot&&!c.actor?.[x.slot])return true;if(x.id==="clash"&&(x.job?!c.job:!c.biz))return true;return!!c.prison&&["fit","clash","set","wed"].includes(x.id)}
+ return!!c.prison&&["meet","drive","carpet","pressTour","party","nolicense","cargift"].includes(p.kind)}
 function choose0(i){const p=S.pending;if(!p)return;S.pending=null;
  if(p.kind==="childactor")return resolveChildActor(i);
  if(p.kind==="drive"){if(i===1)write("You put off the driving test for now. You can take it any time from Licenses.");return}
@@ -2408,7 +2420,7 @@ function apply(fx,ids){const c=C(),oldFame=fx.fame!=null?fame():0;
  if(fx.prison)startTrial(fx.prisonFor||"your crimes",[1,fx.prison],"You were arrested.");
  if(fx.prisonDelta&&c.prison){c.prison.left=Math.max(1,c.prison.left+fx.prisonDelta);c.prison.total+=fx.prisonDelta}
  if(fx.behave&&c.prison)c.prison.behave=clamp(c.prison.behave+fx.behave)
- if(fx.buyHome&&HOMES[fx.buyHome.type]&&homeInfo().kind!=="own"){const pr=HOMES[fx.buyHome.type].price,loan=pr-fx.buyHome.down;c.home={type:fx.buyHome.type,value:pr,mortgage:loan,pay:Math.round(loan*.0726)}}
+ if(fx.buyHome&&HOMES[fx.buyHome.type]&&homeInfo().kind!=="own"){const pr=HOMES[fx.buyHome.type].price,loan=Math.max(0,pr-fx.buyHome.down);c.home={type:fx.buyHome.type,value:pr,mortgage:loan,pay:Math.round(loan*.0726)}}
  if(fx.addPet&&PETS[fx.addPet]&&pets().length<PET_MAX)c.people.push(mkPet(fx.addPet));
  if(fx.petDies){const p=person(ids.pet);if(p&&p.rel==="pet")p.alive=false}}
 function targets(t,ids){if(ids[t])return[ids[t]];
@@ -2830,7 +2842,7 @@ function chargeList(k){const L=k.charges;return L.length<2?L[0]:L.slice(0,-1).jo
 const bribeCost=k=>px([300,2000,12000,60000,250000][SEV_IX(k.years)]);
 function startTrial(crimeName,years,text,o){o=o||{};const c=C();
  if(c.prison){c.prison.behave=Math.max(0,c.prison.behave-10);write("The guards wrote you up for it. No new trial: you're already inside.");return}
- if(c.fugitive){const y=recapture(ri(0,1));write(`The police caught you while you were on the run. You're back in prison for ${y} years.`);return}
+ if(c.fugitive){const y=recapture(ri(0,1));write(`The police caught you while you were on the run. You're back in prison for ${y} year${y===1?"":"s"}.`);return}
  years=years.map(y=>y>0?Math.max(1,Math.round(y*CI().pun)):0);logCrime(crimeName);
  let juv=c.age<18,adult="";if(juv&&years[1]>=12&&c.age>=16){juv=false;adult=" Because of how serious it is, you'll be tried as an adult."}
  if(juv)years=years[1]<=0?[0,0]:[0,Math.min(3,Math.ceil(years[1]/3))];
@@ -3025,7 +3037,7 @@ function promo(bonus){const j=C().job;if(!j)return R("You don't have a job.",fal
   if(ch(p)){const ot=jobTitle(j),os=j.salary;j.level++;j.yal=0;j.salary=tr(j.salary*130/100);add("mood",8);glow(3);return R(`You asked for a promotion and got it! You're now a ${jobTitle(j).toLowerCase()}.`,true,payModal("promo",j,ot,os))}
   j.perf=clamp(j.perf-3);add("mood",-4);return R(`You asked for a promotion. Your boss said "not this year."`)})}
 function quit(){const j=C().job;if(!j)return R("You don't have a job.",false);return act(0,()=>{endJob();calm(8);return R(`You quit your job as ${jobTitle(j).toLowerCase()}.`)})}
-function retire(){const c=C();if(c.age<55)return R("You can retire at 55.",false);if(c.retired)return R("You're already retired.",false);
+function retire(){const c=C();if(c.age<55)return R("You can retire at 55.",false);if(c.retired)return R("You're already retired.",false);if(c.biz)return R(c.biz.pub?`You still run ${c.biz.name}. Step down first, then retire.`:`You still run ${c.biz.name}. Sell the company first, then retire.`,false);
  return act(0,()=>{const sal=c.job?c.job.salary:0;c.pension=tr(sal*40/100);endJob();c.retired=true;add("mood",10);
   return R(sal>0?`You retired! Your pension pays ${money(c.pension)} a year.`:"You retired. No pension, but plenty of free time.")})}
 
@@ -4241,7 +4253,7 @@ function lifeAccomplishments(){const c=C(),a=[],d=highestDegree(),sp=c.people.fi
  return a}
 function lifeSummary(){const c=C(),g=S.gen||1,kids=c.people.filter(p=>p.rel==="child").length,occ=c.retired?"retired":c.job?jobTitle(c.job).toLowerCase():lifeCareers().co?"business owner":lifeCareers().actor?"professional actor":null;
  let t=`${c.first} was born in ${c.born||c.city}, ${c.country}${g>1?`, the ${genOrd(g)} generation of the ${c.last} family`:""}.`;
- if(occ)t+=` ${c.g==="male"?"He":"She"} ${c.retired?"was retired":`worked as a ${occ}`}${kids?` and raised ${kids} ${kids===1?"child":"children"}`:""}.`;else if(kids)t+=` ${c.g==="male"?"He":"She"} raised ${kids} ${kids===1?"child":"children"}.`;
+ if(occ)t+=` ${c.g==="male"?"He":"She"} ${c.retired?"was retired":`worked as ${/^[aeiou]/i.test(occ)?"an":"a"} ${occ}`}${kids?` and raised ${kids} ${kids===1?"child":"children"}`:""}.`;else if(kids)t+=` ${c.g==="male"?"He":"She"} raised ${kids} ${kids===1?"child":"children"}.`;
  if(c.record)t+=` ${c.g==="male"?"He":"She"} had ${c.record} criminal conviction${c.record===1?"":"s"}${S.yearsInPrison?` and spent ${S.yearsInPrison} year${S.yearsInPrison===1?"":"s"} in prison`:""}.`;
  return t+` ${c.g==="male"?"He":"She"} died of ${c.cause||"natural causes"} at ${c.age}.`}
 // ----- Gravestone: badge, facts and obituary (stable per life: picks are seeded by the name and age) -----
@@ -5594,7 +5606,8 @@ const uid=()=>Math.random().toString(36).slice(2,8);
 // ---- Premiere and red carpet ----
 // Text banks (also exported to world.json): arrival prompts, reporter questions, answers and speech intros. {t}=title, {nm}=awards name.
 const CARPET={"arrive": ["{t} premieres tonight. Flashbulbs pop along the red carpet and fans scream your name.", "A black car pulls up outside the theater for the premiere of {t}. The carpet is lined with photographers.", "The premiere of {t} is tonight, and the crowd behind the barricades is already chanting.", "Cameras are rolling at the {t} premiere. Your publicist points at you and mouths \"go\".", "It's opening night for {t}. Fans hold up signs and the photographers shout your name.", "Spotlights sweep the sky above the {t} premiere. A host with a microphone waves you over.", "The {t} premiere is a madhouse of flashbulbs and velvet ropes. Your publicist says you have ninety seconds.", "Everyone who matters is at the {t} premiere. The carpet is long and the crowd is loud.", "A line of limousines idles outside the {t} premiere and the whole street is blocked off. Your door opens.", "Tonight is the {t} premiere. A teenager in the crowd is holding a poster with your face on it.", "The {t} premiere has sold out and the lobby is buzzing. Photographers are three deep along the carpet.", "Confetti cannons, a marching band and a crowd of thousands: the {t} premiere does not do things quietly."], "wave": ["You waved and smiled. The crowd loved it.", "You stopped to wave at every barricade. Fans left delighted.", "You signed a dozen posters and smiled for every camera. The crowd adored you.", "A warm wave and an easy grin made you the picture of the night."], "fashionHit": ["Your outfit stole the night. Fashion blogs can't stop talking about it.", "The look was daring and it worked. Stylists were calling it the outfit of the year.", "Photographers screamed for a second pose. Your outfit was the talk of the carpet.", "Every camera swung toward you. Magazines are already calling it a classic."], "fashionMiss": ["The outfit was a miss. A few critics mocked it.", "Your daring look backfired. The worst-dressed lists were quick to notice.", "The cut was bold and the fit was not. Social media had a field day.", "Someone said you looked like a lampshade. The clip is making the rounds."], "cast": ["You posed with the cast and laughed with them. Everyone looked close.", "You pulled the cast into a group shot. The photos made the whole team look like family.", "You and your co-stars hammed it up for the cameras. The chemistry showed.", "You linked arms with the cast and waved together. It was a lovely moment."], "q": ["What drew you to this role?", "How did you prepare for the part?", "Fans say this is your best work. Do you agree?", "There are rumors about trouble on set. Anything to say?", "What was the hardest scene to shoot?", "Who was your favorite person to work with on this project?", "Did you keep any souvenirs from the set?", "What would you say to someone who's on the fence about seeing this?", "Was there a moment on set that you will never forget?", "How much of yourself did you put into this character?", "Did you do your own stunts, or is that a secret?", "What did your family say when they saw it?", "Is it true you almost turned this part down?", "How has your life changed since you took this role?", "What's the one thing you hope the audience takes away?", "Critics are already talking. Do you read the reviews?", "What was the funniest thing that happened behind the scenes?", "Did you and your co-stars get along as well as it looks?", "Who are you wearing tonight?", "Who did you bring as your date?", "Is there a sequel in the works? Any hints?", "What's next for you after this?", "How long did the shoot take, and did it break you?", "Did you have to learn any new skills for the part?", "Tell us honestly: did you cry watching it?", "What's your favorite line from the script?", "Rumor has it the director was a nightmare. Care to comment?", "Was there ever a day you wanted to quit?", "What do you say to the people who said you couldn't pull this off?", "What was the audition like?", "If you could swap roles with anyone in the cast, who would it be?", "Do you ever get recognized in public now?", "There's talk of an award run. Are you thinking about that?", "How did you get into character each morning?", "What was the strangest request on set?", "Did the costume feel comfortable, or was it torture?", "A fan outside says they have seen your last film ten times. What do you say to them?", "What's your favorite memory from this shoot?", "How do you handle the pressure of a big opening weekend?", "Who inspired you to become an actor?", "Is the rivalry between you and your co-star real?", "What does your pre-premiere routine look like?", "How are you feeling right now, honestly?", "What was it like watching yourself on the big screen?", "Did you improvise any of your lines?", "What do you want to say to the crew who made this possible?", "Any advice for young actors starting out?", "Are you nervous about tonight?", "Which scene should the audience watch for?", "Was it hard to leave the character behind?", "Everyone wants to know: what's with the rumors about you and your co-star?", "How do you stay grounded with all this attention?", "What was the weirdest fan encounter you've had this week?", "Did you pull any pranks on set?", "What was the food like on location?", "Do you think this will do well at the box office?"], "qAward": ["Who are you wearing tonight?", "Are you nervous about the envelope?", "Do you have a speech ready, or will you wing it?", "Who's your date for the evening?", "Who do you think should win tonight?", "Did you ever imagine you'd be nominated?", "What does an award like this mean to you?", "Who would you thank first if you won?", "Is there a rival in your category you're worried about?", "How did you spend the day getting ready?", "Any good luck charms with you tonight?", "Does it feel different from last time you were here?", "What's the best part of attending an awards show?", "Is there anyone in the room you are dying to meet?", "What would you say to the people who voted for you?", "Do you have a plan if you lose?", "What's your prediction for the big prize of the night?", "Which nominee in your category do you admire most?", "Did you have to fight for your outfit tonight?", "What do your family think about tonight?", "A lot of people are talking about the snubs this year. Any thoughts?", "Do you think awards matter, honestly?", "What would you tell your younger self watching tonight?", "Who is the most surprising person you've met on the carpet?", "If you win, where does the trophy go?", "Is it true you rehearsed your reaction face?", "Will you be staying for the afterparty?", "How are you holding up with all the cameras?", "What do you think the host will say tonight?", "What was your favorite film or show of the year, besides your own?", "Do you have a message for the fans who voted?", "Is there anything you want to get off your chest tonight?"], "ansLabels": [["Answer humbly", "Crack a joke", "Hype the project", "Stir up some gossip"], ["Be gracious", "Make a quip", "Sell the project", "Spill some tea"], ["Keep it sincere", "Go for the laugh", "Plug the project", "Drop a juicy rumor"], ["Stay humble", "Tease the reporter", "Hype it up", "Dish the dirt"], ["Speak from the heart", "Deflect with humor", "Talk up the project", "Fan the rumors"]], "ansHumble": ["You answered humbly and sincerely. People called you refreshing.", "You thanked the reporter and kept it genuine. The clip was shared as a model of grace.", "You gave an honest, quiet answer. A few people got a little teary watching it.", "Your modest answer made the whole line of reporters smile. Fans loved it."], "ansJokeOk": ["You cracked a joke and the whole line laughed.", "Your quip had the reporters in stitches. It was quoted in every recap.", "You teased the reporter back and the crowd roared. Great energy.", "The joke landed and a clip of it was posted a thousand times by morning."], "ansJokeBad": ["Your joke fell flat and drew criticism.", "The joke went too far. A few outlets called it tone-deaf.", "You tried a quip and got silence. Someone filmed it.", "The reporter did not laugh. The clip was not kind."], "ansHype": ["You hyped the project. The studio was thrilled.", "You sold the project hard and ticket sales ticked up. The studio sent flowers.", "You called it the best thing you've ever done. Marketing used the clip in an ad.", "You rattled off every reason to see it. The studio's publicist was beaming."], "ansGossipOk": ["Your gossip became a viral sensation.", "You dropped a hint about a feud and the internet melted down.", "The rumor you dropped was all anyone could talk about by morning."], "ansGossipBad": ["Your gossip caused a public backlash.", "The rumor turned out to hurt someone and your name took the blame.", "You said too much. Your agent was furious and the clip spread fast."], "arriveAward": ["The {nm} red carpet is packed with stars.", "The {nm} begins in an hour and the carpet is a river of gowns and tuxedos.", "Photographers are shouting for every nominee at the {nm}. Your car door opens.", "Hosts, fans and flashbulbs: the {nm} carpet is chaos.", "A swell of applause greets each arrival at the {nm}. It's your turn.", "A stylist adjusts your collar one last time before the {nm}. The carpet awaits.", "The {nm} crowd is deafening tonight and the velvet ropes are bulging.", "Every nominee at the {nm} has to face the carpet. Cameras find you."], "speech": ["You won! The room rises and the orchestra waits. Set the tone of your speech.", "They said your name. The room is on its feet and a trophy is being placed in your hands. How do you want your speech to feel?", "The envelope opens and you hear your name. Applause crashes over you. What kind of speech will you give?", "You won! A hush falls as you step up to the microphone. What tone are you going for?", "Your name echoes through the hall and the cameras swing to you. You have about thirty seconds before the music starts. What is your speech like?", "The trophy is heavy in your hands. The crowd is waiting. Set the tone of your speech.", "The audience is cheering and someone is crying in the front row. You take the stage. How do you shape your speech?", "You won! The host hands you the statue and steps aside. What kind of speech will this be?"]};
-const cfill=(t,o)=>t.replace(/\{(\w+)\}/g,(m,k)=>o[k]??m);
+// "the {t} premiere" already has its article: The Last Dinner reads "the Last Dinner premiere".
+const cfill=(t,o)=>t.replace(/\b(the )\{(\w+)\}/gi,(m,the,k)=>o[k]==null?m:the+String(o[k]).replace(/^(The|An?) /,"")).replace(/\{(\w+)\}/g,(m,k)=>o[k]??m);
 // Half of releases get a red carpet, the other half a press tour.
 function releasePrompt(s,tv,annual){if(!annual)premierePrompt(s,tv);else if(ch(.5)||!premierePrompt(s,tv))pressTourPrompt(s,tv)}
 function premierePrompt(s,tv){
@@ -5850,7 +5863,7 @@ function endorsementOp(op,key,a,ask,done){const i=Number(key);if(!ACTOR_BRANDS[i
  if(op==="endorseDecline"){yrBump("endorse"+i);return done("Offer declined","You declined "+e.brand+".")}
  if(op==="endorseSign"){yrBump("endorse"+i);(a.endorsements||=[]).push(e);return done("Deal signed",e.brand+" will pay "+money(e.pay)+"/yr for "+e.left+" years.")}
  return R("Offer unavailable.",false)}
-function endorsementYear(a){a.endorsementLast=0;for(const e of a.endorsements||[]){if(e.left<=0)continue;C().money+=e.pay;a.endorsementLast+=e.pay;e.left--;write(e.brand+" endorsement paid "+money(e.pay)+". "+e.left+" years remaining.")}a.endorsements=(a.endorsements||[]).filter(x=>x.left>0)}
+function endorsementYear(a){a.endorsementLast=0;for(const e of a.endorsements||[]){if(e.left<=0)continue;C().money+=e.pay;a.endorsementLast+=e.pay;e.left--;write(e.brand+" endorsement paid "+money(e.pay)+". "+e.left+" year"+(e.left===1?"":"s")+" remaining.")}a.endorsements=(a.endorsements||[]).filter(x=>x.left>0)}
 function endorsementScandal(a,d){if(d>-7)return;a.endorsements=(a.endorsements||[]).filter(e=>{if(ch(d<=-15?.95:.65)){write(e.brand+" dropped your endorsement under its morals clause.");return false}return true})}
 
 function actorYear(){
@@ -6134,7 +6147,7 @@ function bizMarket(){
    m.sale.push({id:n,ind:i.id,name:bizName(),locs,net,rev:Math.round(net*(ri(24,34)/10)),price:Math.round(Math.max(px(i.cost)*locs*1.1,net*ri(70,90)/10)/1000)*1000,capital:Math.round(px(i.cost)*.25*locs),sold:false})}}
  return m
 }
-function bizStop(){const c=C();return c.age<18?"You must be 18 to run a company.":c.prison?"You can't run a new company from prison.":c.fugitive?"Nobody will do business with a fugitive.":c.biz?"You already run a company. Sell it first.":null}
+function bizStop(){const c=C();return c.age<18?"You must be 18 to run a company.":c.prison?"You can't run a new company from prison.":c.fugitive?"Nobody will do business with a fugitive.":c.retired?"You're retired.":c.biz?"You already run a company. Sell it first.":null}
 const bizPrice=i=>({Tacos:12,Burgers:11,"Loaded Fries":8,Candles:18,Keepsakes:25,"Greeting Cards":6,Smoothies:9,Granola:8,Vitamins:22,Gummies:28,Brownies:12,"Pre-rolls":15,Lager:8,"Pale Ale":9,Cider:8,Espresso:5,"Cold Brew":6,Pastries:5,Robes:60,Sleepwear:45,"Intimates Set":70,"Prank Kit":14,"Party Hats":7,"Magic Set":30,Kibble:35,"Chew Toys":12,"Pet Beds":55,Rackets:90,"Running Shoes":110,"Yoga Mats":30,Guitars:450,Keyboards:380,"Drum Kits":700,Rings:900,Watches:600,Necklaces:700,Skillets:60,Blenders:90,"Knife Sets":130,"Home Helper":4000,"Delivery Bot":6500,"Robot Arm":9000})[i]||20;
 function bizSupplier(type){const q=ri(25,98),base=px(bizPrice(type));return{name:pick(BIZ_SUP)+" "+pick(["Wholesale","Supply","Makers","Trading"]),q,cost:Math.round(base*(.27+q/100*.2+ri(-4,4)/100)*100)/100}}
 function bizProduct(type,used){let brand,tries=0;do{brand=pick(BIZ_BRAND)+" "+type;if(++tries>30)brand+=" "+(tries-29)}while(used.has(brand));used.add(brand);return{id:uid(),name:brand,type,price:px(bizPrice(type)),sup:bizSupplier(type),units:0,sales:0,rating:null,q:0}}
@@ -6150,7 +6163,8 @@ const bizRoles=b=>new Set(b.staff.map(s=>s.role)).size;
 const bizBrand=(b,d)=>{b.brand=Math.max(-50,Math.min(100,Math.round((b.brand||0)+d)))};
 const bizConf=(b,d)=>{if(b.pub)b.pub.conf=clamp(b.pub.conf+d)};
 // What you really take home each year, for banks and the money screen.
-const bizTake=b=>Math.min(b.salary,bizPayMax(b));
+// No salary while you're in prison. Dividends still reach you as an owner.
+const bizTake=b=>C().prison?0:Math.min(b.salary,bizPayMax(b));
 const bizUnit=n=>n%1?money(Math.floor(n))+"."+String(Math.round(n%1*100)).padStart(2,"0"):money(n);
 // Every company you have run is remembered on your gravestone.
 function bizGone(how){const c=C(),b=c.biz;if(!b)return;(c.bizPast||(c.bizPast=[])).push({name:b.name,ind:b.ind,years:b.years,how,age:c.age});c.biz=null}
@@ -6278,7 +6292,7 @@ function bizYear(){
  let rev=0,cogs=0;
  for(const p of b.products){const want=Math.round(bizDemandUnits(b,p,M)*ri(85,115)/100),sold=Math.min(p.units,want);p.sales=Math.round(sold*p.price);rev+=p.sales;cogs+=p.units*p.sup.cost;
   p.rating=clamp(Math.round(p.sup.q*.7+(px(bizPrice(p.type))/p.price-1)*40+ri(0,30)));p.short=want>p.units;p.left=Math.max(0,p.units-sold)}
- const salary=Math.min(b.salary,Math.max(0,b.capital+rev-cogs),bizOutside(b)||b.loan>0?bizPayMax(b):Infinity),payroll=bizPayroll(b),rent=bizRent(b);
+ const salary=c.prison?0:Math.min(b.salary,Math.max(0,b.capital+rev-cogs),bizOutside(b)||b.loan>0?bizPayMax(b):Infinity),payroll=bizPayroll(b),rent=bizRent(b);
  const interest=Math.round((b.loan||0)*.09),pre=Math.round(rev-cogs-payroll-rent-salary-interest),tax=Math.max(0,Math.round(pre*.2)),net=pre-tax;
  b.capital+=net;b.net=net+salary;b.brand=Math.round((b.brand||0)*.7);b.rev=Math.round(rev);b.years++;c.money+=salary;c.bizPay=(c.bizPay||0)+salary;
  b.reports.unshift({age:c.age,rev:Math.round(rev),cogs:Math.round(cogs),payroll,rent,salary,tax,net,interest});b.reports.length=Math.min(10,b.reports.length);
@@ -6306,7 +6320,7 @@ const linkFamily=()=>{const m=partner(),k=ppl("child").filter(x=>x.alive&&x.age<
 // Who could keep the company running while you're gone.
 const bizDeputy=()=>alive().filter(p=>["spouse","partner","child","sibling","mother","father"].includes(p.rel)&&p.age>=18&&p.age<75&&p.close>=50).sort((a,b)=>b.smarts-a.smarts)[0];
 function bizCareAsk(b){const d=bizDeputy(),n=Math.round(bizStake(b)*.6);
- linkP("care","Business","Who runs it now?","You can't run "+b.name+" from "+(C().prison?"a cell":"hiding")+". Somebody has to.",[["Family",d?d.first+" · smarts "+d.smarts+"/100":"Nobody close enough"],["Caretaker","10% of profit"],["Quick sale",money(n)]],opts([d?"Ask "+d.first:"Ask family",!!d],"Hire a caretaker","Sell it cheap"),{who:d?.id})}
+ linkP("care","Business","Who runs it now?","You can't run "+b.name+" from "+(C().prison?"a cell":"hiding")+". Somebody has to.",[["Family",d?d.first+" · smarts "+d.smarts+"/100":"Nobody close enough"],["Caretaker","10% of profit"],["Quick sale",money(n)],...(C().prison&&b.salary?[["Your salary","Paused until you're out"]]:[])],opts([d?"Ask "+d.first:"Ask family",!!d],"Hire a caretaker","Sell it cheap"),{who:d?.id})}
 // A project is starting: does the rest of your life have room for it?
 function actorLink(s,tv){const c=C(),a=c.actor;if(!s||s.voice||c.age<18||c.prison||a.childActive)return;const gross=s.rate*(tv?s.episodes:1),slot=tv?"show":"film";
  if((c.st.health<40||c.stress>75||c.addict.alcohol>60)&&ch(.6)){const cost=Math.max(px(2000),Math.round(gross*.05));

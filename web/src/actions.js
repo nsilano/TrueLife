@@ -409,7 +409,7 @@ function chargeList(k){const L=k.charges;return L.length<2?L[0]:L.slice(0,-1).jo
 const bribeCost=k=>px([300,2000,12000,60000,250000][SEV_IX(k.years)]);
 function startTrial(crimeName,years,text,o){o=o||{};const c=C();
  if(c.prison){c.prison.behave=Math.max(0,c.prison.behave-10);write("The guards wrote you up for it. No new trial: you're already inside.");return}
- if(c.fugitive){const y=recapture(ri(0,1));write(`The police caught you while you were on the run. You're back in prison for ${y} years.`);return}
+ if(c.fugitive){const y=recapture(ri(0,1));write(`The police caught you while you were on the run. You're back in prison for ${y} year${y===1?"":"s"}.`);return}
  years=years.map(y=>y>0?Math.max(1,Math.round(y*CI().pun)):0);logCrime(crimeName);
  let juv=c.age<18,adult="";if(juv&&years[1]>=12&&c.age>=16){juv=false;adult=" Because of how serious it is, you'll be tried as an adult."}
  if(juv)years=years[1]<=0?[0,0]:[0,Math.min(3,Math.ceil(years[1]/3))];
@@ -604,7 +604,7 @@ function promo(bonus){const j=C().job;if(!j)return R("You don't have a job.",fal
   if(ch(p)){const ot=jobTitle(j),os=j.salary;j.level++;j.yal=0;j.salary=tr(j.salary*130/100);add("mood",8);glow(3);return R(`You asked for a promotion and got it! You're now a ${jobTitle(j).toLowerCase()}.`,true,payModal("promo",j,ot,os))}
   j.perf=clamp(j.perf-3);add("mood",-4);return R(`You asked for a promotion. Your boss said "not this year."`)})}
 function quit(){const j=C().job;if(!j)return R("You don't have a job.",false);return act(0,()=>{endJob();calm(8);return R(`You quit your job as ${jobTitle(j).toLowerCase()}.`)})}
-function retire(){const c=C();if(c.age<55)return R("You can retire at 55.",false);if(c.retired)return R("You're already retired.",false);
+function retire(){const c=C();if(c.age<55)return R("You can retire at 55.",false);if(c.retired)return R("You're already retired.",false);if(c.biz)return R(c.biz.pub?`You still run ${c.biz.name}. Step down first, then retire.`:`You still run ${c.biz.name}. Sell the company first, then retire.`,false);
  return act(0,()=>{const sal=c.job?c.job.salary:0;c.pension=tr(sal*40/100);endJob();c.retired=true;add("mood",10);
   return R(sal>0?`You retired! Your pension pays ${money(c.pension)} a year.`:"You retired. No pension, but plenty of free time.")})}
 
