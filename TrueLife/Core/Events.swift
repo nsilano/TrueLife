@@ -206,7 +206,8 @@ extension Game {
             if id == "clash", x["job"] == "1" ? c.job == nil : c.biz == nil { return true }
             return jailed && ["fit", "clash", "set", "wed"].contains(id)
         }
-        return jailed && ["meet", "drive", "carpet", "pressTour", "party", "nolicense", "cargift"].contains(p.kind)
+        if ["carpet", "pressTour", "scandal", "reboot", "universe", "tvraise", "fan"].contains(p.kind) && (jailed || c.fugitive) { return true }
+        return jailed && ["meet", "drive", "party", "nolicense", "cargift"].contains(p.kind)
     }
     func choose0(_ i: Int) {
         guard let p = s.pending else { return }

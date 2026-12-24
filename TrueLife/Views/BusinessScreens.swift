@@ -38,7 +38,7 @@ struct BizScreen: View {
             if page == "industries" {
                 let m = g.bizMarket()
                 ForEach(Game.bizIndustries) { i in
-                    Row(icon: i.icon, title: "\(i.name) (\(Fmt.money(Pr.px(i.cost))))", sub: "Demand", bar: m.d[i.id]) { act("found|" + i.id) }
+                    Row(icon: i.icon, title: "\(i.name) (\(Fmt.money(g.bizPx(i.cost))))", sub: "Demand", bar: m.d[i.id]) { act("found|" + i.id) }
                 }
             } else if page == "sale" {
                 let list = g.bizMarket().sale.filter { !$0.sold }.sorted { $0.price > $1.price }
@@ -79,7 +79,7 @@ struct BizScreen: View {
                     Row(icon: "doc", title: "Cook the Books", sub: (b.fudge ?? 0) > 0 ? "Reported \(Fmt.money(b.net + (b.fudge ?? 0)))" : "Fake a better year", off: b.reports.isEmpty || g.yrCount("bizcook") > 0) { act("cook") }
                     Row(icon: "chat", title: "Consultant", sub: "Get expert advice") { act("consult") }
                     link("staff", "id", "Employees", "Morale", bar: g.bizMorale(b))
-                    Row(icon: "home", title: "Facilities (\(b.locs) \(i.place)\(b.locs > 1 ? "s" : ""))", sub: "Open or close locations") { act("facilities") }
+                    Row(icon: "home", title: "Facilities (\(b.locs) \(b.locs > 1 ? g.bizPlaces(i) : i.place))", sub: "Open or close locations") { act("facilities") }
                     if b.hired != true { Row(icon: "wallet", title: "Invest", sub: "Put more money in") { act("invest") } }
                     Row(icon: "id", title: "Payroll (\(g.bizHeads(b)) employees)", sub: "Manage pay") { act("payroll") }
                     Row(icon: "coin", title: "Salary", sub: "\(Fmt.money(b.salary)) a year") { act("salary") }

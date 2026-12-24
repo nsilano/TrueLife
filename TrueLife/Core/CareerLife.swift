@@ -3,7 +3,7 @@ import Foundation
 // Ties acting and business to family, health, work and the law. Mirrors the "Career and life" block in web/src/work.js.
 
 public struct BizPast: Codable, Equatable { public var name: String, ind: String, years: Int, how: String, age: Int; public var hired: Bool? = nil }
-public struct BizHeat: Codable, Equatable { public var name: String, age: Int }
+public struct BizHeat: Codable, Equatable { public var name: String, age: Int; public var hired: Bool? = nil }
 public struct Royalty: Codable, Equatable { public var pay: Int, left: Int, from: String }
 public struct FamousName: Codable, Equatable { public var from: String, fame: Int }
 
@@ -46,7 +46,7 @@ extension Game {
     func bizCareAsk(_ b: Business) {
         let d = bizDeputy, n = jsRound(Double(bizStake(b)) * 0.6)
         linkP("care", "Business", "Who runs it now?", "You can't run \(b.name) from \(c.prison != nil ? "a cell" : "hiding"). Somebody has to.",
-              [["Family", d.map { "\($0.first) · smarts \($0.smarts ?? 0)/100" } ?? "Nobody close enough"], ["Caretaker", "10% of profit"], ["Quick sale", Fmt.money(n)]] + (c.prison != nil && b.salary > 0 ? [["Your salary", "Paused until you're out"]] : []),
+              [["Family", d.map { "\($0.first) · smarts \($0.smarts ?? 0)/100" } ?? "Nobody close enough"], ["Caretaker", "10% of profit"], ["Quick sale", Fmt.money(n)]] + (b.salary > 0 ? [["Your salary", c.prison != nil ? "Paused until you're out" : "Paused while you hide"]] : []),
               opts([(d.map { "Ask " + $0.first } ?? "Ask family", d != nil), ("Hire a caretaker", true), ("Sell it cheap", true)]), ["who": d?.id ?? ""])
     }
     /// A project is starting: does the rest of your life have room for it?
@@ -135,7 +135,7 @@ extension Game {
             else { c.biz?.care = "hire"; write("A caretaker is running \(b.name) for 10% of the profit.") }
         case "split":
             guard var b = c.biz else { return }
-            if i == 1 { c.money -= n; write("You paid \(Fmt.money(n)) to keep all of your shares.") }
+            if i == 1 && c.money >= n { c.money -= n; write("You paid \(Fmt.money(n)) to keep all of your shares.") }
             else if i == 2 { c.biz?.loan = (b.loan ?? 0) + n; write("\(b.name) borrowed \(Fmt.money(n)) to settle the divorce.") }
             else {
                 let cut = b.stake * 0.3, name = x["who"] ?? "Your ex"

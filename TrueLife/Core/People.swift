@@ -171,8 +171,8 @@ extension Game {
             return act(0) {
                 c.people.removeAll { $0.id == id }; add("mood", p.rel == "spouse" ? -12 : -6); add("stress", 10)
                 if p.rel == "spouse" {
-                    splitCompany(p)
                     let half = max(0, (c.money + c.invest) / 2); let fromInv = min(c.invest, half); c.invest -= fromInv; c.money -= half - fromInv
+                    splitCompany(p)
                     return R("You divorced \(n)." + (half > 0 ? " They got \(Fmt.money(half)) in the settlement." : ""))
                 }
                 return R("You broke up with \(n).")

@@ -27,6 +27,7 @@ extension Game {
         if c.alive {
             let own = takePrompts()
             lifeLink(held.count); held += takePrompts() + own
+            while let p = held.first, stalePrompt(p) { held.removeFirst() }
             if !held.isEmpty { s.pending = held.removeFirst(); s.pq = held.isEmpty ? nil : held }
         }
         checkDeath(); fameMood(oldFame)
@@ -177,7 +178,7 @@ extension Game {
             let a = c.actor
             let members = (a?.film?.cast ?? []) + (a?.show?.cast ?? []) + (a?.fr ?? []).flatMap { $0.cast }
             let keep = Set(members.compactMap { $0.id })
-            c.people.removeAll { $0.rel == "cast" && $0.actorBonded != true && $0.close < 60 && !keep.contains($0.id) }
+            c.people.removeAll { $0.rel == "cast" && !keep.contains($0.id) && $0.actorRelation == nil && $0.close < ($0.actorBonded == true ? 40 : 60) }
         }
         for i in c.people.indices {
             guard c.people[i].alive else { continue }
@@ -187,7 +188,7 @@ extension Game {
             if dies {
                 c.people[i].alive = false
                 if p.rel == "cast" && p.actorBonded != true && p.close < 60 { continue }
-                hit += p.rel == "friend" || p.rel == "cast" ? 5 : p.rel == "pet" ? 8 : 12
+                hit += p.rel == "cast" ? (p.close >= 60 || p.actorRelation != nil ? 5 : 0) : p.rel == "friend" ? 5 : p.rel == "pet" ? 8 : 12
                 notes.append(p.rel == "pet" ? "Your \(p.species ?? "pet") \(p.first) passed away at \(p.age)." : "Your \(relLabel(p).lowercased()) \(p.first) passed away at \(p.age).")
                 if p.rel == "mother" || p.rel == "father" { inherit(p, &notes) }
                 continue
@@ -358,10 +359,10 @@ extension Game {
         if acting > 0 { inc.append(FinRow(name: "Acting income (after commission)", amount: acting)) }
         // These were deposited when they were earned; here they are listed and taxed.
         let ceo = c.bizPay ?? 0
-        let early: [(String, Int)] = [("Residuals", c.actor?.residLast ?? 0), ("Endorsements", c.actor?.endorsementLast ?? 0), ("CEO salary", ceo), ("Dividends and bonuses", c.bizDiv ?? 0)].filter { $0.1 > 0 }
+        let early: [(String, Int)] = [("Residuals", c.actor?.residLast ?? 0), ("Endorsements", c.actor?.endorsementLast ?? 0), ("Teaching and tours", c.actor?.legacyPay ?? 0), ("CEO salary", ceo), ("Dividends and bonuses", c.bizDiv ?? 0)].filter { $0.1 > 0 }
         let paid = acting + early.reduce(0) { $0 + $1.1 }
         for x in early { inc.append(FinRow(name: x.0, amount: x.1)) }
-        c.bizPay = nil; c.bizDiv = nil
+        c.bizPay = nil; c.bizDiv = nil; c.actor?.legacyPay = nil
         var royal = 0
         if var y = c.royal { royal = y.pay; inc.append(FinRow(name: "Residuals from " + y.from, amount: royal)); y.left -= 1; c.royal = y.left <= 0 ? nil : y }
         if c.retired && c.pension > 0 { inc.append(FinRow(name: "Pension", amount: c.pension)) }
@@ -526,6 +527,26 @@ extension Game {
         let income = (c.job?.salary ?? 0) + (c.retired ? c.pension : 0) + (c.biz.map { bizTake($0) } ?? 0) + actingIncome
         if Double(-c.money) < max(40000, Double(income) * 1.5) { return }
         c.money += c.invest; c.invest = 0
+        // A healthy company covers its owner: shares are sold if it's public, otherwise it borrows. Only a debt it can't carry costs you the company.
+        if c.money < 0, var b = c.biz, b.hired != true {
+            let n = -c.money, cap = bizCapValue(b)
+            let fits = Double(n) <= Double(bizStake(b)) * 0.5 && (b.pub != nil || Double((b.loan ?? 0) + n) <= Double(bizValue(b)) * 0.6)
+            if fits {
+                c.money = 0
+                if b.pub != nil {
+                    let pct = Double(n) / Double(cap) * 100
+                    b.own = b.stake - pct
+                    var list = b.holders ?? []
+                    if let j = list.firstIndex(where: { $0.name == "Public shareholders" }) { list[j].pct += pct } else { list.append(.init(name: "Public shareholders", pct: pct)) }
+                    b.holders = list; c.biz = b
+                    write("You were \(Fmt.money(n)) in debt, so shares in \(b.name) worth that much were sold to cover it. If it happens again and your stake can't cover it, you lose the company.")
+                } else {
+                    b.loan = (b.loan ?? 0) + n; b.salary = min(b.salary, bizPayMax(b)); c.biz = b
+                    write("You were \(Fmt.money(n)) in debt, so \(b.name) took out a loan to cover it. If the company can't carry the next one, it will be sold.")
+                }
+                return
+            }
+        }
         if c.money < 0, let b = c.biz, b.hired != true {
             let n = bizStake(b); c.money += n; bizGone("sold to pay your debts")
             write("Your share of \(b.name) was sold for \(Fmt.money(n)) to pay your debts.")

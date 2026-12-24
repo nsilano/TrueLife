@@ -446,7 +446,7 @@ struct CastingScreen: View {
                     if u.stage == "tested" { Row(icon:"film",title:"Review Contract",sub:"Multi-picture agreement") { choose("universeContract") } }
                     if u.stage == "signed" {
                         Row(icon:"film",title:"Next Film",sub:g.universeBusy(a) ? "Film slot booked this year":g.universeTitle(u),off:g.universeBusy(a)) { choose("universeBook") }
-                        Row(icon:"film",title:"Hold Out",sub:"Negotiate a raise",off:a.film?.universe == true || g.yrCount("universeHoldout") > 0) { choose("universeHoldout") }
+                        Row(icon:"film",title:"Hold Out",sub:"Negotiate a raise",off:!g.universeCanHold(a)) { choose("universeHoldout") }
                         Row(icon:"exit",title:"Leave Franchise",sub:"End your agreement") { choose("universeLeave") }
                     }
                     if !u.history.isEmpty { SectionTitle("Film history"); ForEach(Array(u.history.reversed()),id:\.self) { t in if let i = a.credits.firstIndex(where: { $0.title == t }) { link("credit|"+String(i),"film",t,"Completed film",art:"film_reel") } } }

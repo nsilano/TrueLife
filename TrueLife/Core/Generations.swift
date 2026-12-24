@@ -119,7 +119,10 @@ extension Game {
         var extra = 0, firm: String? = nil
         if sh.assets, var b = old.biz, b.hired != true, !P.sold.contains(where: { $0.k == "biz" }) {
             if a >= 18 {
-                b.perf = 40; b.care = nil; b.wed = nil; b.salary = 0
+                b.perf = 40; b.care = nil; b.wed = nil; b.salary = 0; b.heat = nil; b.fudge = nil; b.at = b.at ?? old.country
+                // Dates on the company were counted in the parent's age.
+                let d = n.age - old.age
+                b.pub?.year += d; b.seen = b.seen?.mapValues { $0 + d }
                 for i in b.staff.indices { b.staff[i].morale = clamp(b.staff[i].morale - 10) }
                 n.biz = b; firm = b.name; got.append("control of " + b.name)
             } else { extra = jsRound(Double(bizStake(b)) * 0.9); got.append(Fmt.money(extra) + " from the sale of " + b.name) }

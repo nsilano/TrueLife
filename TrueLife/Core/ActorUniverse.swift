@@ -9,8 +9,10 @@ extension Game {
     func universeRate(_ u: ActorCareer.Universe) -> Int { jsRound(Double(u.rate) * pow(1.18,Double(u.n))) }
     func universeTitle(_ u: ActorCareer.Universe) -> String { let d = Game.universes[u.i]; return u.n < d.films.count ? d.films[u.n] : d.world + ": Return " + String(u.n - d.films.count + 1) }
     func universeFit(_ a: ActorCareer) -> Int { min(95,jsRound(Double(a.skill + fame + actRep(a))/3)) }
+    /// One raise demand per film: the studio has to see you work before it hears another.
+    public func universeCanHold(_ a: ActorCareer) -> Bool { guard let u = a.universe else { return false }; return u.stage == "signed" && a.film?.universe != true && u.held != u.n && u.n < u.total }
     func universeOffer() {
-        guard var a = c.actor, c.age >= 18, c.prison == nil, !c.retired, legalHeat(a) == 0, !universeBusy(a), a.skill >= 65, fame >= 45, speakingCredits(a) >= 4, actRep(a) >= 55 else { return }
+        guard var a = c.actor, c.age >= 18, c.prison == nil, !c.fugitive, !c.retired, legalHeat(a) == 0, !universeBusy(a), a.skill >= 65, fame >= 45, speakingCredits(a) >= 4, actRep(a) >= 55 else { return }
         if var u = a.universe {
             guard ["completed","recast","left","declined"].contains(u.stage), c.age-u.last >= 8, ch(0.08) else { return }
             u.stage = "offered"; u.total = u.n + 3; u.last = c.age; u.rate = max(u.rate,Pr.px(800000)); u.comeback = true; a.universe = u
@@ -60,10 +62,10 @@ extension Game {
             var list: [ActorCareer.Member] = []; ensureActorCast(&list); a.film?.cast = list
             yrBump("screenRole"); c.actor = a; actorLink(false); a = c.actor ?? a; return R(universeTitle(u)+" is in production.",title:"Booked")
         case "universeHoldout":
-            guard u.stage == "signed", a.film?.universe != true, yrCount("universeHoldout") == 0 else { return NO("Holdouts are available once a year between films.") }
+            guard universeCanHold(a) else { return NO("You can hold out once before each film.") }
             return ask("Hold out for more","Ask for another 25% on future fees. The studio could recast you.",[("Next fee",Fmt.money(universeRate(u))),("Requested",Fmt.money(jsRound(Double(universeRate(u))*1.25)))],[("Demand a raise","universeHoldoutDo"),("Never mind","cancel")],"Franchise",[("Leverage",actorLeverage(a))])
         case "universeHoldoutDo":
-            guard u.stage == "signed", a.film?.universe != true, yrCount("universeHoldout") == 0 else { return NO("Holdout unavailable.") }; yrBump("universeHoldout")
+            guard universeCanHold(a) else { return NO("Holdout unavailable.") }; u.held = u.n
             if ch(Double(actorLeverage(a))/125) { u.rate = jsRound(Double(u.rate)*1.25); return R("Future franchise fees increased 25%.",title:"Raise agreed") }
             if ch(0.35) { u.stage = "recast"; u.last = c.age; a.rep = clamp(actRep(a)-8); return R("The studio replaced you. Standing −8.",title:"Recast",tone:"no") }
             return R("The existing contract remains in force.",title:"Raise refused",tone:"no")

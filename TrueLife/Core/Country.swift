@@ -183,6 +183,7 @@ extension Game {
         let nm = Game.visaName(v.kind).lowercased()
         if v.left <= 0 {
             let from = c.country
+            if c.biz != nil && c.biz?.at == nil { c.biz?.at = from }
             c.country = v.home; c.city = v.homeCity
             let j = c.job != nil ? leaveJobForMove() : ""
             c.home = Home.simple("studio"); c.visa = nil; add("mood", -8); add("stress", 12)

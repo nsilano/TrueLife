@@ -342,7 +342,7 @@ function ageUp(){const c=C();if(!c.alive||S.pending)return;if(zeroHealth())retur
  if(!c.prison||ch(.5))rollEvents();
  rollTenantEvent();rollKidEvent();
  if(c.alive&&!S.pending&&!c.prison)yearMeet(c.age<5?null:c.age<18?"school":hasWork()?"work":"town");
- if(c.alive){const own=takePrompts();lifeLink(held.length);held.push(...takePrompts(),...own);S.pending=held.shift()||null;S.pq=held}
+ if(c.alive){const own=takePrompts();lifeLink(held.length);held.push(...takePrompts(),...own);let p=held.shift();while(p&&stalePrompt(p))p=held.shift();S.pending=p||null;S.pq=held}
  checkDeath();fameMood(oldFame);
  S.peak=Math.max(S.peak,c.money);S.peakNet=Math.max(S.peakNet,netWorth());
  if(c.alive)c.why=factors()}
@@ -423,10 +423,10 @@ function yFamily(){const c=C();if(c.age<18||c.prison||!c.alive)return;const L=al
  if(c.money<px(500)){const h=close.find(p=>p.close>=75&&p.rel!=="child"&&p.rel!=="pet");if(h&&(c.helpAge==null||c.age-c.helpAge>=5)){c.helpAge=c.age;c.money+=px(2000);write(`${h.first} saw you were struggling and helped out with ${money(px(2000))}.`)}}}
 function yPeople(){const c=C(),notes=[];let hit=0;
  // Castmates you never got to know leave your life once the project ends.
- {const a=c.actor,keep=new Set([a?.film,a?.show,...(a?.fr||[])].flatMap(s=>s?.cast||[]).map(m=>m.id));c.people=c.people.filter(p=>p.rel!=="cast"||p.actorBonded||p.close>=60||keep.has(p.id))}
+ {const a=c.actor,keep=new Set([a?.film,a?.show,...(a?.fr||[])].flatMap(s=>s?.cast||[]).map(m=>m.id));c.people=c.people.filter(p=>p.rel!=="cast"||keep.has(p.id)||p.actorRelation||p.close>=(p.actorBonded?40:60))}
  for(const p of c.people){if(!p.alive)continue;p.age++;
   const dies=p.rel==="pet"?p.age>=p.life:ch(mortality(p.age));
-  if(dies){p.alive=false;if(p.rel==="cast"&&!p.actorBonded&&p.close<60)continue;hit+=p.rel==="cast"?5:p.rel==="friend"?5:p.rel==="pet"?8:12;
+  if(dies){p.alive=false;if(p.rel==="cast"&&!p.actorBonded&&p.close<60)continue;hit+=p.rel==="cast"?(p.close>=60||p.actorRelation?5:0):p.rel==="friend"?5:p.rel==="pet"?8:12;
    notes.push(p.rel==="pet"?`Your ${p.species} ${p.first} passed away at ${p.age}.`:`Your ${relLabel(p).toLowerCase()} ${p.first} passed away at ${p.age}.`);
    if((p.rel==="mother"||p.rel==="father"))inherit(p,notes);
    continue}
@@ -520,7 +520,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];employeeActions=[];staffRene
  if(c.job)inc.push([jobTitle(c.job),c.job.vol?Math.round(c.job.salary*(.35+rnd()*1.5)):c.job.salary]);
  const acting=actingUntaxed();if(acting)inc.push(["Acting income (after commission)",acting]);
  // These were deposited when they were earned; here they are listed and taxed.
- const A=c.actor||{},early=[["Residuals",A.residLast||0],["Endorsements",A.endorsementLast||0],["CEO salary",c.bizPay||0],["Dividends and bonuses",c.bizDiv||0]].filter(x=>x[1]>0),paid=acting+early.reduce((n,x)=>n+x[1],0),ceo=c.bizPay||0;for(const x of early)inc.push(x);c.bizPay=0;c.bizDiv=0;
+ const A=c.actor||{},early=[["Residuals",A.residLast||0],["Endorsements",A.endorsementLast||0],["Teaching and tours",A.legacyPay||0],["CEO salary",c.bizPay||0],["Dividends and bonuses",c.bizDiv||0]].filter(x=>x[1]>0),paid=acting+early.reduce((n,x)=>n+x[1],0),ceo=c.bizPay||0;for(const x of early)inc.push(x);c.bizPay=0;c.bizDiv=0;if(A.legacyPay)A.legacyPay=0;
  let royal=0;if(c.royal){royal=c.royal.pay;inc.push(["Residuals from "+c.royal.from,royal]);if(--c.royal.left<=0)c.royal=null}
  if(c.retired&&c.pension)inc.push(["Pension",c.pension]);
  if(statePension()>0)inc.push([a>=65?"Senior benefits":"State pension",statePension()]);
@@ -593,7 +593,14 @@ function bankrupt(){const c=C();if(c.age<18||c.money>=0)return;
  const income=(c.job?c.job.salary:0)+(c.retired?c.pension:0)+(c.biz?bizTake(c.biz):0)+actingIncome();
  if(-c.money<Math.max(40000,income*1.5))return;
  // Assets go first, then whatever is left is discharged.
- c.money+=c.invest;c.invest=0;if(c.money<0&&c.biz&&!c.biz.hired){const b=c.biz,n=bizStake(b);c.money+=n;bizGone("sold to pay your debts");write("Your share of "+b.name+" was sold for "+money(n)+" to pay your debts.")}for(const k of allCars())c.money+=k.stolen?0:k.value-(k.loan||0);c.car=null;c.cars=[]
+ c.money+=c.invest;c.invest=0;
+ // A healthy company covers its owner: shares are sold if it's public, otherwise it borrows. Only a debt it can't carry costs you the company.
+ if(c.money<0&&c.biz&&!c.biz.hired){const b=c.biz,n=-c.money,cap_=bizCap(b);
+  if(b.pub?n<=bizStake(b)*.5:n<=bizStake(b)*.5&&(b.loan||0)+n<=bizValue(b)*.6){c.money=0;
+   if(b.pub){const pct=n/cap_*100,h=(b.holders||(b.holders=[])).find(x=>x.name==="Public shareholders");b.own=bizOwn(b)-pct;if(h)h.pct+=pct;else b.holders.push({name:"Public shareholders",pct});write("You were "+money(n)+" in debt, so shares in "+b.name+" worth that much were sold to cover it. If it happens again and your stake can't cover it, you lose the company.")}
+   else{b.loan=(b.loan||0)+n;b.salary=Math.min(b.salary,bizPayMax(b));write("You were "+money(n)+" in debt, so "+b.name+" took out a loan to cover it. If the company can't carry the next one, it will be sold.")}
+   return}}
+ if(c.money<0&&c.biz&&!c.biz.hired){const b=c.biz,n=bizStake(b);c.money+=n;bizGone("sold to pay your debts");write("Your share of "+b.name+" was sold for "+money(n)+" to pay your debts.")}for(const k of allCars())c.money+=k.stolen?0:k.value-(k.loan||0);c.car=null;c.cars=[]
  c.money+=propsEquity()+garageValue();c.props=[];c.garage=[];
  if(homeInfo().kind==="own"){c.money+=homeEquity();c.home={type:canGoHome()?"parents":"studio",value:0,mortgage:0,pay:0}}
  if(c.money<0){c.money=0;c.bankrupt=(c.bankrupt||0)+1;c.loans=[];c.brAge=c.age;add("mood",-10);c.stress=clamp(c.stress+15);write(c.loan>0?"Buried in debt, you declared bankruptcy. Everything except your student loan was wiped out, along with your credit.":"Buried in debt, you declared bankruptcy. Your debts were wiped out, along with your credit.",MINUS+"10 Mood · Assets sold")}}
@@ -728,7 +735,8 @@ function stalePrompt(p){const c=C(),x=p.ctx||{};
  if(p.kind==="event"){const e=EVENTS.find(q=>q.id===p.id),r=e?.requires||{};return!e||!!e.prison!==!!c.prison||!!r.hasJob&&!c.job||!!r.hasPartner&&!partner()||!!r.hasCar&&!c.car}
  if(p.kind==="bizev")return!c.biz||!!c.prison&&x.id!=="bank";if(x.id==="ceo"&&(c.biz||c.prison||c.fugitive||c.retired))return true;
  if(p.kind==="link"){if(["care","split","wed"].includes(x.id)&&!c.biz)return true;if(x.id==="wed"&&!person(x.who)?.alive)return true;if(x.slot&&!c.actor?.[x.slot])return true;if(x.id==="clash"&&(x.job?!c.job:!c.biz))return true;return!!c.prison&&["fit","clash","set","wed"].includes(x.id)}
- return!!c.prison&&["meet","drive","carpet","pressTour","party","nolicense","cargift"].includes(p.kind)}
+ if(["carpet","pressTour","scandal","reboot","universe","tvraise","fan"].includes(p.kind)&&(c.prison||c.fugitive))return true;
+ return!!c.prison&&["meet","drive","party","nolicense","cargift"].includes(p.kind)}
 function choose0(i){const p=S.pending;if(!p)return;S.pending=null;
  if(p.kind==="childactor")return resolveChildActor(i);
  if(p.kind==="drive"){if(i===1)write("You put off the driving test for now. You can take it any time from Licenses.");return}

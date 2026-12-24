@@ -54,13 +54,15 @@ public struct ActorCareer: Codable, Equatable {
         public var pop, fans, last: Int
         public var history: [String]
         public var comeback: Bool? = nil
+        /// Films made when you last held out; one demand per film.
+        public var held: Int? = nil
     }
     public var universe: Universe?
     public var team: [String:Int]?
     public struct Endorsement: Codable, Equatable { public var i: Int; public var brand, category: String; public var pay,left: Int }
     public var endorsements: [Endorsement]?
     public var endorsementLast: Int?
-    public var peakFame, legacyEarnings: Int?
+    public var peakFame, legacyEarnings, legacyPay: Int?
     public var farewell: Bool?
     public var show: Show?
     public var film: Film?
@@ -314,7 +316,7 @@ extension Game {
                                impact: impact, retention: retention, episodes: show.episodes, rate: show.rate, fee: fee, renewed: renewed, critical: critical, genre: show.genre, part: show.part, studio: show.studio, cut: show.cut)
         credit.audience = credit.audienceScore; credit.viewers = credit.averageViewers; credit.lin = show.lin
         a.credits.insert(credit, at: 0)
-        c.actor = a; repAdd(jsRound(Double(show.perf - 50) / 12)); releasePrompt(title: show.title, part: show.part, role: show.role, tv: true, season: show.season, cast: show.cast, annual: annual)
+        c.actor = a; repAdd(jsRound(Double(show.perf - 50) / 12)); if renewed { releasePrompt(title: show.title, part: show.part, role: show.role, tv: true, season: show.season, cast: show.cast, annual: annual) }
         awardCheck(title: show.title, role: show.role, perf: show.perf, cast: show.cast, tv: true, credit: credit, teamRehearsals: show.teamRehearsals ?? 0, awardPrep: show.awardPrep ?? 0)
         franchiseCheck(&credit, title: show.title, role: show.role, part: show.part, genre: show.genre, studio: show.studio, rate: show.rate, budget: 0, cast: show.cast, lin: show.lin, tv: true)
         a = c.actor ?? a; if !a.credits.isEmpty { a.credits[0] = credit }
@@ -329,7 +331,7 @@ extension Game {
         notices.append(Modal(kicker:"Television",title:renewed ? "Next season confirmed" : "Series cancelled",body:renewed ? "\(show.title) will return for season \(show.season + 1)." : "\(show.title) will not return next season." + (cancelReason.isEmpty ? "" : " " + cancelReason + " This was outside your control."),tone:renewed ? "yes" : "no",
             rows:showRows + [["Seasons aired",String(show.season)]],meters:[.init(label:"Popularity",value:retention),.init(label:"Audience impact",value:impact)],icon:"film"))
         if renewed {
-            show.lin = credit.lin; show.year = c.age; show.season += 1; show.pop = retention; show.perf = a.skill * 6 / 10; show.teamRehearsals = 0; show.awardPrep = 0; show.rate = jsRound(Double(show.rate) * 1.05)
+            show.lin = credit.lin; show.year = c.age; show.season += 1; show.pop = retention; show.perf = a.skill * 6 / 10; show.teamRehearsals = 0; show.awardPrep = 0; show.commitment = nil; show.rate = jsRound(Double(show.rate) * 1.05)
             yrBump("screenRoleTV"); a.show = show
         } else { a.show = nil }
         c.actor = a
@@ -425,6 +427,12 @@ extension Game {
         }
         return out
     }
+    /// Screen parts are written for one face; these swap the ones that can't fit yours. Voice work has no such limits.
+    func castPart(_ part: String) -> String {
+        let t = T("CASTING")["swap"]
+        if c.age >= 30, t["grown"].has(part) { return t["grown"][part].string }
+        return t[c.g].has(part) ? t[c.g][part].string : part
+    }
     func castingBoard(_ kind: String) -> [CastingCall] {
         let table = T("CASTING"), age = c.age, tv = kind == "tv", extra = kind == "extra", voice = kind == "voice"
         let pool = table[tv ? "tv" : voice ? "voice" : "film"].array
@@ -447,7 +455,7 @@ extension Game {
             let paid: Int = extra || locked > 0 ? rate : min(rate, jsRound(Double(budget1) * (tv ? 0.015 : 0.2)))
             let rating = tv ? "TV-14" : (item[1].string == "Horror" ? "R" : (n % 3 != 0 ? "PG-13" : "PG"))
             return CastingCall(key: key, title: item[0].string, genre: item[1].string,
-                job: extra ? table["extras"][n % 5].string : item[2].string, role: role, rating: rating,
+                job: extra ? table["extras"][n % 5].string : voice ? item[2].string : castPart(item[2].string), role: role, rating: rating,
                 director: table["directors"][(n + age) % 7].string, studio: table["studios"][n % 5].string,
                 part: extra ? table["extras"][n % 5].string : names[actorNameKey(kind,item[0].string)] ?? item[2].string, season: score > 0 ? 2 + n % 8 : 1, script: 30 + n * 23 % 70,
                 tier: tier, score: score, episodes: episodes, rate: paid, budget: budget1, voice: voice, fmt: voice ? item[4].string : "")
@@ -771,20 +779,20 @@ extension Game {
             }
         }
         if !tv && !extra && ready {
-            let bidKey = "bid" + key, shareKey = "filmShare" + key
+            let bidKey = "bid" + key, shareKey = "filmShare" + key, tickets = !["Audiobook","Video game"].contains(r.fmt)
             if op == "negotiate", yrCount(bidKey) == 0 {
                 let won = ch(0.55)
                 if !won && ch(0.18) { yrBump("closed" + key); return R("The studio didn't like being pushed and gave the part to someone else.",title:"Offer withdrawn",tone:"no") }
                 c.yr.uses?[bidKey] = won ? 2 : 1
             }
             if op == "shareMenu", yrCount(shareKey) == 0 {
-                return ask("Box office participation","Ask for a percentage of worldwide ticket sales, on top of your fee. An unreasonable demand can cost you the role.",[],[("Request 1%","share1|" + key),("Request 3%","share3|" + key),("Request 5%","share5|" + key),("Back to contract","view|" + key)],"Movie")
+                return ask(tickets ? "Box office participation" : "Sales participation","Ask for a percentage of worldwide \(tickets ? "ticket " : "")sales, on top of your fee. An unreasonable demand can cost you the role.",[],[("Request 1%","share1|" + key),("Request 3%","share3|" + key),("Request 5%","share5|" + key),("Back to contract","view|" + key)],"Movie")
             }
             if ["share1","share3","share5"].contains(op), yrCount(shareKey) == 0, let pct = Int(op.dropFirst(5)) {
                 let odds = filmShareOdds(a,r,pct)
                 if odds == 0 {
                     yrBump("closed" + key)
-                    return R("The producer laughed: ‘You want a slice of our box office? We haven't even put your name on the poster.’ They withdrew the offer.",title:"Offer withdrawn",tone:"no")
+                    return R("The producer laughed: ‘You want a slice of our \(tickets ? "box office" : "sales")? We haven't even put your name on the poster.’ They withdrew the offer.",title:"Offer withdrawn",tone:"no")
                 }
                 c.yr.uses?[shareKey] = ch(Double(odds)/100) ? pct + 1 : 1
             }
@@ -795,8 +803,8 @@ extension Game {
                 if bid == 0 { choices.append(("Negotiate fee","negotiate|" + key)) }
                 choices.append(("Terms","terms|" + key))
                 choices.append(("Pass","pass|" + key))
-                let message = decision == 1 ? "They declined ticket-sale participation. The guaranteed fee still stands." : pct > 0 ? "The studio agreed to \(pct)% of worldwide ticket sales." : bid == 2 ? "They agreed to a 15% raise." : bid > 0 ? "The studio held its price." : "Film this year; the contract pays when the film is released next year. Asking for more carries an 8% risk of losing the part."
-                return ask("Film contract",message,[("Film",r.title + " · " + r.genre),("Role",r.part + " · " + r.role),("Guaranteed fee",Fmt.money(rate)),("Box office share","\(pct)%"),("Agent commission","\(cut)%")],choices,"Movie")
+                let message = decision == 1 ? "They declined to share \(tickets ? "ticket " : "")sales. The guaranteed fee still stands." : pct > 0 ? "The studio agreed to \(pct)% of worldwide \(tickets ? "ticket " : "")sales." : bid == 2 ? "They agreed to a 15% raise." : bid > 0 ? "The studio held its price." : (tickets ? "Film this year; the contract pays when the film is released next year." : "Record this year; the contract pays when it comes out next year.") + " Asking for more carries an 8% risk of losing the part."
+                return ask(tickets ? "Film contract" : "Voice contract",message,[(tickets ? "Film" : r.fmt,r.title + " · " + r.genre),("Role",r.part + " · " + r.role),("Guaranteed fee",Fmt.money(rate)),(tickets ? "Box office share" : "Sales share","\(pct)%"),("Agent commission","\(cut)%")],choices,"Movie")
             }
         }
         if op == "view" || op == "read" {

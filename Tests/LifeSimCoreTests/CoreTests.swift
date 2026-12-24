@@ -2821,6 +2821,8 @@ extension CoreTests {
         XCTAssertFalse(g.bizAction("sellSharesDo", 1).ok)
         g.c.age += 1; g.c.yr = YearFlags()
         XCTAssertTrue(g.bizAction("sellSharesDo", 1).ok); adds()
+        // Selling and buying back in the same year isn't allowed.
+        XCTAssertFalse(g.bizAction("buySharesDo", 0).ok); g.c.age += 1; g.c.yr = YearFlags()
         XCTAssertTrue(g.bizAction("buySharesDo", 0).ok); XCTAssertTrue(g.bizAction("buybackDo").ok); XCTAssertTrue(g.bizAction("issueDo").ok); adds()
         XCTAssertTrue(g.bizAction("privateDo").ok); XCTAssertNil(g.c.biz?.pub); XCTAssertEqual(g.c.biz?.stake, 100)
         // Every dilemma choice resolves.
@@ -3019,5 +3021,102 @@ extension CoreTests {
         g.newLife("A", "B", "male", country: "Nigeria"); adult(g); g.c.country = "Nigeria"; g.c.money = 1_000_000; g.c.home = Home.simple("studio")
         let house = g.events.first { $0.id == "a_house" }!
         g.apply(house.choices![0].effects!, [:]); XCTAssertGreaterThanOrEqual(g.c.home.mortgage, 0)
+    }
+    // MARK: Bugs found by the 25,000-life actor and company playtest
+    private func quiet(_ g: Game) { g.s.pending = nil; g.s.pq = nil }
+    private func credit(_ title: String, _ role: String, _ age: Int) -> ActorCareer.Credit { ActorCareer.Credit(title: title, role: role, age: age, net: 1) }
+    func testInterviewsHelpTheReleasedProject() throws {
+        let g = try makeGame(); adult(g); star(g); let mate = g.mkPerson("cast", nil, 30, nil, 50); g.c.people = [mate]
+        var cr = credit("Test Film", "Lead", g.c.age); cr.pop = 60; cr.critical = 60; g.c.actor?.credits = [cr]; var f = film(g); f.title = "Other"; g.c.actor?.film = f
+        var x = g.releaseRef(0, [.init(name: mate.first, role: "Lead", bond: 50, id: mate.id)]); x["t"] = "Test Film"
+        XCTAssertEqual(g.creditPop(x, 4), 4); XCTAssertEqual(g.c.actor?.credits[0].pop, 64); XCTAssertEqual(g.c.actor?.film?.pop, 60)
+        g.castCloser(x, 3); XCTAssertEqual(g.person(mate.id)?.close, 53)
+    }
+    func testAwayActorsGetNoWorkPrompts() throws {
+        let g = try makeGame()
+        for why in 0..<3 {
+            adult(g); star(g); g.c.age = 50; g.c.prison = nil; g.c.fugitive = false; g.c.retired = false
+            var hit = credit("Hit", "Lead", 30); hit.hit = true; hit.part = "Jo Hale"; hit.genre = "Drama"; g.c.actor?.credits = [hit]
+            if why == 0 { g.c.prison = Prison(total: 5, left: 5, served: 1, crime: "x") } else if why == 1 { g.c.fugitive = true } else { g.c.retired = true }
+            for _ in 0..<300 { g.rebootCheck(); g.scandalCheck(); g.premierePrompt(title: "A", part: "Jo Hale", role: "Lead", tv: false, season: 0, cast: []); g.pressTourPrompt("A", false, 0) }
+            XCTAssertNil(g.s.pending); XCTAssertTrue((g.s.pq ?? []).isEmpty)
+            if why < 2 { XCTAssertTrue(g.stalePrompt(Pending(kind: "reboot", text: "", choices: []))); XCTAssertTrue(g.stalePrompt(Pending(kind: "carpet", text: "", choices: []))) }
+        }
+        g.c.retired = false
+        for (age, role, at) in [(15, "Lead", 14), (35, "Extra", 34), (70, "Lead", 20)] { adult(g); star(g); g.c.age = age; g.c.actor?.renown = 5; g.c.actor?.credits = [credit("x", role, at)]; for _ in 0..<500 { g.scandalCheck() }; XCTAssertNil(g.s.pending, "\(age)") }
+        adult(g); star(g); g.c.actor?.credits = [credit("x", "Lead", 29)]; for _ in 0..<800 where g.s.pending == nil { g.scandalCheck() }; XCTAssertEqual(g.s.pending?.kind, "scandal")
+    }
+    func testOneHoldoutPerFilm() throws {
+        let g = try makeGame(); adult(g); star(g); g.c.actor?.universe = .init(i: 0, stage: "signed", n: 1, total: 4, rate: 1_000_000, share: 3, exclusive: false, pop: 50, fans: 0, last: 30, history: [])
+        XCTAssertTrue(g.universeCanHold(g.c.actor!)); _ = g.actorAction("universeHoldoutDo"); g.c.actor?.universe?.stage = "signed"; let fee = g.c.actor!.universe!.rate
+        for _ in 0..<10 { g.c.age += 1; g.c.yr = YearFlags(); quiet(g); XCTAssertFalse(g.actorAction("universeHoldoutDo").ok) }
+        XCTAssertEqual(g.c.actor?.universe?.rate, fee); g.c.actor?.universe?.n = 2; XCTAssertTrue(g.universeCanHold(g.c.actor!))
+    }
+    func testDeadCoStarsAreNotNominated() throws {
+        let g = try makeGame()
+        for _ in 0..<150 {
+            adult(g); star(g); var mate = g.mkPerson("cast", nil, 60, nil, 50); mate.alive = false; g.c.people = [mate]
+            var cr = credit("A", "Lead", 30); cr.critical = 95; cr.pop = 95; cr.audience = 95
+            g.awardCheck(title: "A", role: "Lead", perf: 95, cast: [.init(name: "Gone Person", role: "Supporting", bond: 50, id: mate.id)], tv: false, credit: cr)
+            XCTAssertFalse(g.s.pending?.ctx?["noms"]?.contains("|co|") ?? false)
+        }
+    }
+    func testCastPartsFitAndTeachingIsTaxed() throws {
+        let g = try makeGame(); adult(g); g.c.g = "male"; g.c.age = 80; XCTAssertEqual(g.castPart("a clever kid"), "a clever inventor"); XCTAssertEqual(g.castPart("a maid of honor"), "a best man")
+        g.c.g = "female"; g.c.age = 20; XCTAssertEqual(g.castPart("a farm boy"), "a farm girl"); XCTAssertEqual(g.castPart("a clever kid"), "a clever kid"); g.c.age = 40; XCTAssertEqual(g.castPart("a farm boy"), "a farm hand")
+        star(g); g.c.age = 65; g.c.actor?.credits = (0..<15).map { credit("Z\($0)", "Lead", 40) }; XCTAssertTrue(g.actorAction("legacyTeachDo").ok)
+        let pay = try XCTUnwrap(g.c.actor?.legacyPay); XCTAssertGreaterThan(pay, 0); g.yMoney()
+        XCTAssertTrue(g.c.finance?.inc.contains { $0.name == "Teaching and tours" && $0.amount == pay } ?? false); XCTAssertNil(g.c.actor?.legacyPay)
+    }
+    func testDistantCastFade() throws {
+        let g = try makeGame(); adult(g); g.c.people = [(30, false), (70, false), (20, true)].map { var p = g.mkPerson("cast", nil, 30, nil, $0.0); p.actorBonded = true; p.actorRelation = $0.1 ? "Rival" : nil; return p }
+        g.yPeople(); XCTAssertEqual(g.c.people.count, 2)
+    }
+    func testSmallDebtsDontCostYouTheCompany() throws {
+        let g = try makeGame(); company(g); g.c.invest = 0; g.c.biz?.locs = 50; g.c.biz?.net = 20_000_000; g.c.money = -45_000; g.bankrupt()
+        XCTAssertNotNil(g.c.biz); XCTAssertEqual(g.c.money, 0); XCTAssertEqual(g.c.biz?.loan, 45_000)
+        company(g); g.c.invest = 0; g.c.biz?.years = 5; g.c.biz?.net = 20_000_000; XCTAssertTrue(g.bizAction("ipoDo", 1).ok); let own = g.c.biz!.stake; g.c.money = -45_000; g.bankrupt()
+        XCTAssertLessThan(g.c.biz!.stake, own); XCTAssertEqual(g.c.biz!.stake + (g.c.biz!.holders ?? []).reduce(0) { $0 + $1.pct }, 100, accuracy: 0.01)
+        company(g); g.c.invest = 0; g.c.biz?.capital = 1000; g.c.money = -90_000_000; g.bankrupt(); XCTAssertNil(g.c.biz)
+    }
+    func testCompanyKeepsItsHomePrices() throws {
+        let g = try makeGame(); company(g); XCTAssertEqual(g.c.biz?.at, "United States"); let cost = g.bizPx(380_000); g.c.country = "Nigeria"
+        XCTAssertEqual(g.bizPx(380_000), cost); g.c.biz = nil; XCTAssertLessThan(g.bizPx(380_000), cost); g.c.country = "United States"
+        // Listings cost about what the company is worth.
+        var total = 0.0, n = 0.0
+        for _ in 0..<60 { adult(g); g.c.money = 2_000_000_000; let m = g.bizMarket(); for L in m.sale { g.c.biz = nil; g.c.yr = YearFlags(); quiet(g); _ = g.bizAction("buy|\(L.id)", L.price); guard let b = g.c.biz else { continue }; var q = b; q.net = L.net; total += Double(g.bizValue(q)) / Double(L.price); n += 1; g.s.bizM = m }; g.c.biz = nil }
+        XCTAssertGreaterThan(n, 20); XCTAssertLessThan(total / n, 1.05); XCTAssertGreaterThan(total / n, 0.8)
+    }
+    func testBankClosesACompanyThatNeverPaysDown() throws {
+        let g = try makeGame(); company(g); g.c.biz?.staff = []; g.c.biz?.salary = 0; for k in g.c.biz!.products.indices { g.c.biz?.products[k].units = 0 }; g.c.biz?.capital = -38_000
+        g.c.age += 1; g.bizYear(); XCTAssertEqual(g.s.pending?.id, "bank"); g.choose(3); XCTAssertGreaterThan(g.c.biz?.owed ?? 0, 0)
+        quiet(g); g.c.age += 1; g.c.yr = YearFlags(); g.bizYear(); XCTAssertNil(g.c.biz)
+    }
+    func testPlanUsesTheNewPriceAndCutsKeepPace() throws {
+        let g = try makeGame(); company(g); let id = g.c.biz!.products[0].id
+        for k in [0, 5] { XCTAssertTrue(g.bizAction("planDo|" + id, 3 + 100 * k).ok); let b = g.c.biz!; XCTAssertEqual(b.products[0].units, g.bizDemandUnits(b, b.products[0])) }
+        var b = g.c.biz!; b.locs = 9; for k in b.products.indices { b.products[k].units = g.bizDemandUnits(b, b.products[k]) }
+        g.bizReplan(&b) { $0.locs = 6 }; for p in b.products { XCTAssertEqual(Double(p.units), Double(g.bizDemandUnits(b, p)), accuracy: 2) }
+    }
+    func testFugitiveCEOAndOwnMoneyBack() throws {
+        let g = try makeGame(); company(g); g.c.biz?.salary = 200_000; g.c.fugitive = true; XCTAssertFalse(g.bizAction("work").ok); XCTAssertEqual(g.bizTake(g.c.biz!), 0)
+        g.c.biz?.care = "hire"; g.c.bizPay = nil; g.c.age += 1; g.bizYear(); XCTAssertEqual(g.c.bizPay ?? 0, 0); g.c.fugitive = false
+        company(g); g.c.bizDiv = nil; g.c.biz?.paidIn = 1_000_000; let m = g.c.money; XCTAssertTrue(g.bizAction("bonusDo", 1_500_000).ok); let got = g.c.money - m
+        XCTAssertGreaterThan(got, 0); XCTAssertEqual(g.c.bizDiv ?? 0, max(0, got - 1_000_000)); XCTAssertEqual(g.c.biz?.paidIn, max(0, 1_000_000 - got))
+    }
+    func testHeirAndDivorceKeepTheBooksStraight() throws {
+        let g = try makeGame(); company(g); g.c.biz?.net = 4_000_000; g.c.biz?.years = 5; XCTAssertTrue(g.bizAction("ipoDo", 1).ok); quiet(g); g.c.age = 70; g.c.biz?.pub?.year = 69; g.c.biz?.seen = ["strike": 68]; g.c.biz?.heat = 3; g.c.biz?.fudge = 5
+        let kid = g.mkPerson("child", nil, 30, g.c.last, 80); g.c.people = [kid]; g.c.alive = false; XCTAssertTrue(g.continueAs(kid.id).ok)
+        XCTAssertEqual(g.c.biz?.pub?.year, 29); XCTAssertEqual(g.c.biz?.seen?["strike"], 28); XCTAssertEqual(g.c.biz?.heat ?? 0, 0); XCTAssertEqual(g.c.biz?.fudge ?? 0, 0)
+        company(g); g.c.money = 2_600_000; g.c.invest = 0; let sp = g.mkPerson("spouse", nil, 40, nil, 20); g.c.people = [sp]; _ = g.interact("breakup", sp.id)
+        XCTAssertEqual(g.c.money, 1_300_000); let p = try XCTUnwrap(g.s.pending); XCTAssertEqual(p.choices[1].ok, g.c.money >= jsRound(Double(g.bizStake(g.c.biz!)) * 0.3))
+        XCTAssertEqual(g.bizKind(Game.bizIndustries.first { $0.id == "pharma" }!), "a Pharmaceuticals company"); XCTAssertEqual(g.bizPlaces(Game.bizIndustries.first { $0.id == "cars" }!), "factories")
+    }
+    func testBlockedComebackCantBeAccepted() throws {
+        let g = try makeGame(); adult(g); star(g); let fr = ActorCareer.Franchise(id: "x", kind: "reboot", title: "Hit (Reboot)", genre: "Drama", studio: "Test", part: "Jo Hale", role: "Lead", root: "Hit", ln: "", tv: false, n: 1, score: 80, script: 70, exp: 99, rate: 1_000_000, budget: 1, eps: 0, cast: [])
+        for on in [true, false] {
+            quiet(g); g.c.actor?.fr = [fr]; g.c.actor?.universe = .init(i: 0, stage: "signed", n: 1, total: 4, rate: 1_000_000, share: 3, exclusive: on, pop: 50, fans: 0, last: 30, history: [])
+            g.rebootPrompt(fr); let p = try XCTUnwrap(g.s.pending ?? g.s.pq?.first); XCTAssertEqual(p.choices[0].ok, !on); XCTAssertEqual(p.text.contains("can't sign yet"), on)
+        }
     }
 }

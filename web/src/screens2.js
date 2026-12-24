@@ -156,7 +156,7 @@ function universeScreen(){const a=C().actor,u=a?.universe;if(!u)return{title:"Fr
  let h=card(null,'<div class="big" style="color:var(--yellow)">'+esc(d.hero)+'</div><div class="muted">'+esc(d.world)+'</div>'+il("Film",u.n+" of "+u.total)+statRow("Popularity",u.pop)+statRow("Fan base",Math.min(100,Math.round(u.fans/100000)))+il("Fans",fmtK(u.fans)))+card("Contract terms",il("Status",u.stage)+il("Next fee",money(universeRate(u)))+il("Raise each film","18%")+il("Box office share",u.share+"%")+il("Exclusivity",u.exclusive?"Outside films blocked":"None"));
  if(u.stage==="offered")h+=row("universeTest","Screen Test","Audition for the character");
  if(u.stage==="tested")h+=row("universeContract","Review Contract","Multi-picture agreement");
- if(u.stage==="signed")h+=row("universeBook","Next Film",universeBusy(a)?"Film slot booked this year":universeTitle(u),universeBusy(a))+row("universeHoldout","Hold Out","Negotiate a raise",!!a.film?.universe||!!yrCount("universeHoldout"))+row("universeLeave","Leave Franchise","End your agreement");
+ if(u.stage==="signed")h+=row("universeBook","Next Film",universeBusy(a)?"Film slot booked this year":universeTitle(u),universeBusy(a))+row("universeHoldout","Hold Out","Negotiate a raise",!universeCanHold(a))+row("universeLeave","Leave Franchise","End your agreement");
  if(u.history.length)h+=sec("Film history")+u.history.slice().reverse().map(t=>{const i=a.credits.findIndex(x=>x.title===t);return li({a:"go",x:"credit|"+i,title:t,sub:"Completed film",nav:true,icon:"film",art:"film_reel"})}).join("");
  return{title:"Franchise",html:h}}
 function actorScreen(){

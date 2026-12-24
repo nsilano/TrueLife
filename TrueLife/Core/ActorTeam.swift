@@ -54,12 +54,12 @@ extension Game {
         if op == "endorseView" {
             if let x = signed { return ask(x.brand,"Your campaign is active.",[("Annual fee",Fmt.money(x.pay)),("Years remaining",String(x.left)),("Morals clause","May cancel after serious scandal")],[("End deal","endorseEnd|"+key),("Back","cancel")],"Endorsements",[]) }
             if let stop = endorsementStop(a,i) { return NO(stop) }
-            return ask(e.brand,"The brand wants you as its public face.",[("Annual fee",Fmt.money(e.pay)),("Length","\(e.left) years"),("Exclusivity",e.category),("Morals clause","May cancel after serious scandal")],[("Accept","endorseSign|"+key),("Decline","endorseDecline|"+key),("Never mind","cancel")],"Endorsements",[])
+            return ask(e.brand,"The brand wants you as its public face.",[("Annual fee",Fmt.money(e.pay)),("Length","\(e.left) year\(e.left == 1 ? "" : "s")"),("Exclusivity",e.category),("Morals clause","May cancel after serious scandal")],[("Accept","endorseSign|"+key),("Decline","endorseDecline|"+key),("Never mind","cancel")],"Endorsements",[])
         }
         if op == "endorseEnd", signed != nil { a.endorsements = a.endorsements?.filter { $0.i != i }; yrBump("endorse"+key); return R("You ended your campaign with "+e.brand+".",title:"Deal ended") }
         if let stop = endorsementStop(a,i) { return NO(stop) }
         if op == "endorseDecline" { yrBump("endorse"+key); return R("You declined "+e.brand+".") }
-        if op == "endorseSign" { yrBump("endorse"+key); a.endorsements = (a.endorsements ?? [])+[e]; return R(e.brand+" will pay "+Fmt.money(e.pay)+"/yr for \(e.left) years.",title:"Deal signed") }
+        if op == "endorseSign" { yrBump("endorse"+key); a.endorsements = (a.endorsements ?? [])+[e]; return R(e.brand+" will pay "+Fmt.money(e.pay)+"/yr for \(e.left) year\(e.left == 1 ? "" : "s").",title:"Deal signed") }
         return NO("Offer unavailable.")
     }
     func endorsementYear() {

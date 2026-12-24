@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-24 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Bugs and money exploits from the 25,000-life actor and CEO playtest are fixed (web + Swift, newest entry). Balance and new features were left for the owner.
 - Business/CEO path matched to the reference game's feature list as far as public guides describe it (web + Swift, newest entry): 25 industries, hired CEO with a board, Cook the Books, staff bonuses, 20 more yearly prompts, and your own stat bars now drive CEO performance.
 - Playtest bug fixes (web + Swift): 0 health is fatal, CEOs must sell or step down before retiring, no CEO salary in prison, out-of-date prompts are skipped, prompt titles show names.
 - Acting and Business now connect to work status, taxes, stress, family, prison, credit, death and heirs (web + Swift, newest entry). Up to one career prompt a year, plus honors and your own nominations, shown beside ordinary life events.
@@ -130,6 +131,7 @@ _Last updated: 2026-12-24 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **Playable build:** GitHub Pages, https://nsilano.github.io/TrueLife/ (deployed by `.github/workflows/deploy-pages.yml` on every push to the dev branch). The claude.ai artifact is retired and frozen at commit `7029537`.
 
 ### Known bugs and failing tests
+- 2026-12-24 Claude: `swift test` 142/142 on Linux (SwiftUI views not built). These tests fail at random, and also did before this change: web `work.js` (`yrs0` of null), `race.js`, `jet_vacation_ui.js` (depends on the birth country), `celebrity.js`; Swift `testVisasAndDualCitizenship` (about 1 in 200).
 - 2026-12-24 Claude: `swift test` passes 124/124 on Linux (SwiftUI views not built). Web suite: icon_audit_render, icon_audit_ui, meet, moveout_shot, shot2, shot3 fail, and fail the same without the newest change. `play.js` needs about two minutes.
 - 2026-12-24 Claude: `swift test` passes 119/119 on Linux. Web suite: these fail and failed before this work: icon_audit_render, icon_audit_ui, meet, shot2, shot3. Some timing-based browser tests fail only when several run at once.
 - 2026-12-23: `swift test` passes 110/110 on Linux. Web walkthrough tests updated and passing; `nolicense.js` is random, and screenshot scripts meet.js, shot2.js, shot3.js expect old screens.
@@ -142,6 +144,7 @@ _Last updated: 2026-12-24 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - See the build and test status above.
 
 ### Next steps (in priority order)
+- Owner decides from the 25,000-life playtest: how much acting and companies should pay, whether stats should affect casting, whether acting pay follows the cost of living, limits on company products, whether industries should play differently, how often prompts repeat, and what a death mid-season pays.
 - Owner decides two balance questions from the 20,000-life playtest: acting pays far more than any other path, and some prompts repeat a lot ("Fit to film?", prison contraband).
 - Owner picks the next Acting/Business ideas from the list Claude sends in chat (new features, not fixes). Then build the owner's own version of the Business career.
 - The 100,000-life playtest was stopped by the owner; the two career playtests replaced it.
@@ -167,6 +170,52 @@ _Last updated: 2026-12-24 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Fixed (bugs and exploits found by the 25,000-life actor and CEO playtest) – 2026-12-24, Claude
+**What the owner asked for:** A 25,000-life playtest of the actor and CEO paths with a report on bugs and logic flaws. The project coordinator then asked for fixes to the confirmed bugs and exploits only, kept unpushed until the owner approves. Money and fame balance, stats in casting, and new features were left alone.
+
+**What changed for the player (acting):**
+- Interview answers, red carpets and press tours now help the project being released and its cast, not whatever is filming now (hype answer +4 popularity, cast arrival +3 closeness).
+- Cancelled shows no longer get a "premieres tonight" or press tour. Later seasons say "Season Premiere".
+- No premieres, press tours, awards, scandals, comeback, franchise or legacy offers while in prison, on the run or retired. Waiting ones are dropped.
+- A comeback you can't sign because another contract is exclusive says so and greys out Accept. If signing fails, the log gives the reason. Skipped offers read "is waiting on your casting board".
+- Scandals need age 18+ and a current project, a speaking credit in the last 5 years, or fame 40+ with a speaking credit.
+- Franchise holdout: once before each film, not every year.
+- "Commit to the role" can be chosen again each season.
+- Industry contacts fade: bonded ones stay at closeness 40+, others at 60+, or while you share a project or special relationship. A distant contact's death no longer costs mood.
+- Co-stars who have already died aren't nominated. One can still die between the nomination and the ceremony.
+- Teaching and farewell tour pay is listed as "Teaching and tours" and taxed.
+- Parts fit your age and gender (a "farm boy" part becomes "farm girl", or "farm hand" from 30). Voice parts are unchanged.
+- Text: award results keep titles with a colon; "1 year"; audiobook and game contracts talk about sales, not the box office; the guild card says the pension needs 10 speaking credits; the awards count includes shared wins; "Too Many Weddings" and four similar titles; no "your publicist" or "your agent" when you have none.
+
+**What changed for the player (companies):**
+- Moving abroad no longer reprices the company. It keeps the prices of the country it was started in.
+- Companies for sale cost (profit × 5 + 55% of startup cost per location) × 1.00–1.18, so buying and reselling at once isn't free money.
+- You can't buy and sell your own shares in the same year.
+- Money you put in comes back untaxed first when you own the whole company, and the popup says so.
+- A forecast is judged on profit before your salary, the same as when it was set.
+- Production plan: pick a share of demand, worked out at the new price. A price war cut or closing locations scales production to match.
+- Bank: if the debt hasn't shrunk one year after "Take your chances", the company closes.
+- Personal debt: a healthy company covers it (public: shares are sold, up to half your stake; private: a company loan, up to 60% of value). Only a bigger debt sells the company.
+- Divorce: cash is split first, then the company, so the buyout button matches what you have.
+- Heirs: company dates move to the heir's age and the parent's fake accounts don't follow them.
+- A hired CEO who cooks the books can be caught after leaving.
+- On the run you can't give orders and draw no salary.
+- Takeover offers need a company worth something, the raise prompt needs staff, and relatives who died leave the staff.
+- Text: "a Pharmaceuticals company", "factories", "refunded the customer".
+
+**How it works (code):**
+- Web `work.js`: `castPart`, `releaseRef`, `creditPop`, `castCloser`, `actorAway`, `offerBlock`, `universeCanHold`, `yearsWord`, `bizPx`, `bizReplan`, `bizKind`, `bizPlaces`. `engine.js`: `ageUp` checks the first waiting prompt too, `stalePrompt`, `yPeople`, `yMoney`, `bankrupt`. `actions.js`, `extras.js`: divorce order, home country lock, heir.
+- Swift: same names in `Acting.swift`, `ActingDepth.swift`, `ActorUniverse.swift`, `Business.swift`, `Aging.swift`, `Events.swift`, `People.swift`, `Generations.swift`, `Country.swift`.
+- `CASTING.swap` is a new table in `world.json`. New optional save fields: `Business.at, owed, paidIn`, `BizMarket.at`, `BizHeat.hired`, `Universe.held`, `ActorCareer.legacyPay`. Old saves load; `pxr` is no longer used.
+
+**Web ↔ Swift parity:** Done in both. SwiftUI views were not compiled (needs Xcode).
+
+**Tests:** new `web/test/playtest25k_fixes.js` and 13 new Swift tests. `swift test`: 142/142. Web: 152 suites run, all pass, but `caanim`, `celebrity`, `jet_vacation_ui` and `work` failed at least once at random; `celebrity`, `jet_vacation_ui` and `work` do the same on the old build, `caanim` timed out once under load and passed 3 of 3 reruns. Six known failures skipped: `icon_audit_render, icon_audit_ui, meet, moveout_shot, shot2, shot3`. Fresh playthroughs on the web build: 1,720 actor and 3,600 CEO lives, no crashes.
+
+**Files touched:** `CHANGELOG.md`, `Tests/LifeSimCoreTests/CoreTests.swift`, `TrueLife/Core/Acting.swift`, `TrueLife/Core/ActingDepth.swift`, `TrueLife/Core/Actions.swift`, `TrueLife/Core/ActorTeam.swift`, `TrueLife/Core/ActorUniverse.swift`, `TrueLife/Core/Aging.swift`, `TrueLife/Core/Business.swift`, `TrueLife/Core/CareerLife.swift`, `TrueLife/Core/Country.swift`, `TrueLife/Core/Events.swift`, `TrueLife/Core/Generations.swift`, `TrueLife/Core/People.swift`, `TrueLife/Resources/Content/world.json`, `TrueLife/Views/BusinessScreens.swift`, `TrueLife/Views/WorkScreens.swift`, `web/dist/index.html`, `web/src/actions.js`, `web/src/engine.js`, `web/src/extras.js`, `web/src/screens2.js`, `web/src/work.js`, `web/test/playtest25k_fixes.js`
+
+**Not done / follow-ups:** The balance questions in the Handoff block. Press tours still ask why people should watch after the film is out.
 
 ### Added (CEO paths match the reference game's basics) – 2026-12-23, Claude
 **What the owner asked for:** Fully audit the new CEO paths, connect them to all the stat bars, make sure random prompts show up, and match BitLife's business features one for one as the bare-bones base before adding more depth.

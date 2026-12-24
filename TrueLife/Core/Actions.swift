@@ -579,7 +579,7 @@ extension Game {
         let oldC = c.country, oldCity = c.city, prev = c.visa
         var z = citizens
         return act(0) {
-            c.money -= fee; let city = pickS(cs[country].strings); c.country = country; c.city = city
+            c.money -= fee; let city = pickS(cs[country].strings); if c.biz != nil && c.biz?.at == nil { c.biz?.at = c.country }; c.country = country; c.city = city
             let jl = leaveJobForMove()
             for i in c.people.indices where c.people[i].alive && c.people[i].rel == "friend" { c.people[i].close = clamp(c.people[i].close - 30) }
             for i in c.people.indices where c.people[i].alive && (c.people[i].rel == "mother" || c.people[i].rel == "father") { c.people[i].close = clamp(c.people[i].close - 10) }

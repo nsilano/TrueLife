@@ -242,7 +242,7 @@ function emigrate(country,kind){const c=C();if(!COUNTRIES[country])return R("Pic
  const edu=c.ed.degrees&&c.ed.degrees.length?.12:0,job=c.job?.08:0;
  if(!cz&&ch((kind==="perm"?.3:.15)-edu-job-Math.min(.1,netWorth()/1e7)))return R(`Immigration officials reviewed your ${kind==="perm"?"application":"visa application"} and politely declined it.`,false);
  const oldC=c.country,oldCity=c.city,prev=c.visa;
- return act(0,()=>{c.money-=fee;const city=pick(COUNTRIES[country]);c.country=country;c.city=city;const j=leaveJobForMove();for(const p of ppl("friend"))p.close=clamp(p.close-30);for(const p of parents())p.close=clamp(p.close-10);
+ return act(0,()=>{c.money-=fee;const city=pick(COUNTRIES[country]);if(c.biz)c.biz.at=c.biz.at||c.country;c.country=country;c.city=city;const j=leaveJobForMove();for(const p of ppl("friend"))p.close=clamp(p.close-30);for(const p of parents())p.close=clamp(p.close-10);
   const dp=ppl("partner")[0];if(dp)dp.close=clamp(dp.close-25);
   c.home={type:"studio",value:0,mortgage:0,pay:0};add("mood",ri(-4,8));add("stress",8);glow(3);
   let note="";
@@ -256,7 +256,7 @@ function citizenOdds(){const c=C();if(c.record>0)return .1;return Math.min(.95,.
 function yVisa(){const c=C(),v=c.visa;if(!v||!c.alive)return;
  if(citizens().includes(c.country)){c.visa=null;return}
  v.left--;
- if(v.left<=0){const from=c.country;c.country=v.home;c.city=v.homeCity;const j=c.job?leaveJobForMove():"";c.home={type:"studio",value:0,mortgage:0,pay:0};c.visa=null;add("mood",-8);add("stress",12);
+ if(v.left<=0){const from=c.country;if(c.biz)c.biz.at=c.biz.at||from;c.country=v.home;c.city=v.homeCity;const j=c.job?leaveJobForMove():"";c.home={type:"studio",value:0,mortgage:0,pay:0};c.visa=null;add("mood",-8);add("stress",12);
   write(`Your ${VISA_NAME[v.kind].toLowerCase()} for ${from} ran out and you were sent back to ${c.city}, ${c.country}.${j}`);
   if(!S.pending)S.pending={kind:"visa",id:"deported",title:"Deported",cat:"Immigration",text:`Your ${VISA_NAME[v.kind].toLowerCase()} for ${from} has expired and you didn't become a citizen. You were sent back to ${c.city}, ${c.country}.${j}`,choices:[{i:0,text:"Head home",ok:true}]};return}
  if(v.left<=1&&!v.asked&&!S.pending){v.asked=true;const fee=citizenFee();
@@ -848,7 +848,7 @@ function interact2(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They
    c.preg={text:`The baby you and ${n} were expecting arrived.`,twins:false};
    return R(`You and ${n} are expecting a baby! The baby is due in about nine months.`)});
  case"breakup":return act(0,()=>{c.people=c.people.filter(x=>x.id!==id);add("mood",p.rel==="spouse"?-12:-6);add("stress",10);
-  if(p.rel==="spouse"){splitCompany(p);const half=Math.max(0,tr((c.money+c.invest)/2));const fromInv=Math.min(c.invest,half);c.invest-=fromInv;c.money-=half-fromInv;return R(`You divorced ${n}.`+(half>0?` They got ${money(half)} in the settlement.`:""))}
+  if(p.rel==="spouse"){const half=Math.max(0,tr((c.money+c.invest)/2));const fromInv=Math.min(c.invest,half);c.invest-=fromInv;c.money-=half-fromInv;splitCompany(p);return R(`You divorced ${n}.`+(half>0?` They got ${money(half)} in the settlement.`:""))}
   return R(`You broke up with ${n}.`)});
  case"play":if(p.played===c.age)return R(`You already played with ${n} this year.`,false);return act(5,()=>{p.played=c.age;
   if(ch(.15)){const k=ri(0,2);closer(id,-2);add("mood",-ri(1,3));
