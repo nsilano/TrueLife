@@ -6,7 +6,8 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-24 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- Playtest bug fixes (web + Swift, newest entry): 0 health is fatal, CEOs must sell or step down before retiring, no CEO salary in prison, out-of-date prompts are skipped, prompt titles show names.
+- Business/CEO path matched to the reference game's feature list as far as public guides describe it (web + Swift, newest entry): 25 industries, hired CEO with a board, Cook the Books, staff bonuses, 20 more yearly prompts, and your own stat bars now drive CEO performance.
+- Playtest bug fixes (web + Swift): 0 health is fatal, CEOs must sell or step down before retiring, no CEO salary in prison, out-of-date prompts are skipped, prompt titles show names.
 - Acting and Business now connect to work status, taxes, stress, family, prison, credit, death and heirs (web + Swift, newest entry). Up to one career prompt a year, plus honors and your own nominations, shown beside ordinary life events.
 - Business career (start or buy, run, sell, investors, IPO, shareholders, yearly dilemmas): web + Swift (SwiftUI views not compiled).
 - Icon audit (web + Swift source): owner approved 180 original designs; individual transparent 256px PNGs installed in both platforms, 103 older web-only PNGs copied to Swift. Both inventories now contain 850 matching files. 716 web art keys embedded. Distinct art for all 147 job definitions, 41 clubs, 8 cliques, 15 gigs and 15 amenities, improved actor/team/franchise/TV, Love, school, staff, property and social rows. No gameplay or UI layout changes.
@@ -166,6 +167,32 @@ _Last updated: 2026-12-24 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (CEO paths match the reference game's basics) – 2026-12-23, Claude
+**What the owner asked for:** Fully audit the new CEO paths, connect them to all the stat bars, make sure random prompts show up, and match BitLife's business features one for one as the bare-bones base before adding more depth.
+
+**What changed for the player:**
+- **25 industries** (was 14). New: Toy Maker $520k, Romance Shop $560k, Beauty Supply $780k, Clothing Outlet $1.1M, Furniture Store $1.9M, Distillery $2.8M, Winery $6M, Consumer Electronics $14M, Pharmaceuticals $32M, Semiconductors $70M, Car Manufacturer $80M. Starting a company now asks for its main product.
+- **Hired CEO:** at ages 28–68 an owner may ask you to run their company. President-level executives (performance 65+, a year in the role) get a 22% chance a year; former CEOs with 2+ years in charge get 8% a year, from two years after leaving. Take it, ask for 20% more (45% ± charm; a refusal has a 40% chance of losing the offer) or decline. The board sets your pay (Salary → ask for a raise once a year, +8–22%), has a confidence bar, and can vote you out below 25 with half a year's pay. No investing, IPO or selling. Prison ends the job. It is not inherited and doesn't count as wealth.
+- The executive job ladder now ends Vice President → Executive Vice President → President (was Executive).
+- **Cook the Books:** once a year after the first report, adds 15–40% fake profit, which raises company value until the next report. Karma −6, stress +5. Audit chance 10% + 8% per year of faking (+10% if public, 60% max): fine, brand −25, confidence −30 and a trial (1–5 years). After a sale the buyer can find out for three years, 15% a year.
+- **Bonus** can go to the staff: morale up to +20, karma up.
+- **20 new prompts** with odds and costs shown: strike, faulty batch, tax office, fire, theft, reporter, viral product, charity, a relative who needs a job, burnout, office romance, complaint, big order, neighbors, copycat, staff idea, award, health scare, student, board cuts. Chance of a prompt is 65% a year (was 35%), and the same one can't return within five years (bank, board vote and takeover excepted).
+- Answering any company prompt now shows a result popup with the change to performance, brand, morale, confidence, staff and company money, beside your own bars.
+- **Your bars drive performance:** smarts 75+ +2, business degree +3, charm 70+ +1, mood under 30 −3, stress over 80 −4, health under 35 −4, drinking −4, profit +3, loss −5, growth +2, unsold stock −3, happy staff +2, unhappy staff −3, against a base of −6 ± 2 a year. The CEO popup lists what helps and what holds you back. Before, performance could only fall unless you worked extra hours or hired a consultant.
+- **The company drives your bars:** choices move mood, stress, karma, smarts, health, charm, fame and family closeness. Company value above about $10M adds fame. Extra hours +6 stress; team outings +3 mood, −3 stress; firing, yelling and spying cost karma. Charm helps with investors and board votes, a criminal record hurts with investors.
+
+**How it works (code):**
+- Web `work.js`: `BIZ_PROMPTS` and `BIZ_FEEL` (data tables), `bizPrompt`, `bizFits`, `bizChance`, `bizFx`, `bizResolve` (popup wrapper) + `bizResolve0`, `bizDrive`, `ceoOffer`, `ceoAnswer`, `bizLeave`, `bizAudit`, `bizCaught`; actions `cook`, `cookDo`, `bonusStaff`, `raiseMe`. `engine.js` calls `ceoOffer` in `ageUp`; `extras.js` has the Business fame part, estate and gravestone rules.
+- Swift: same names in `Business.swift`; both tables are read from `world.json`. Optional save fields: `Business.hired, board, seen, fudge, heat`, `BizWorker.kin`, `BizPast.hired`, `Character.bizHeat`. Old saves load.
+
+**Web ↔ Swift parity:** Done in both. SwiftUI views are parse-checked only.
+
+**Tests:** new `web/test/ceo_paths.js` (every prompt, choice and outcome, prompt fit at 375×667, hired CEO, audits, all industries); 5 new Swift tests. Web: all 151 suites run passed (`icon_audit_render, icon_audit_ui, meet, moveout_shot, shot2, shot3` skipped: they already failed before this change). `swift test`: 129/129. Playtest: 1,600 business lives and 360 mixed lives, no crashes; new `PT_ONLY=owner,exec` option.
+
+**Files touched:** `Tests/LifeSimCoreTests/CoreTests.swift`, `TrueLife/Core/Actions.swift`, `TrueLife/Core/Aging.swift`, `TrueLife/Core/Business.swift`, `TrueLife/Core/CareerLife.swift`, `TrueLife/Core/Careers.swift`, `TrueLife/Core/Events.swift`, `TrueLife/Core/Fame.swift`, `TrueLife/Core/Game.swift`, `TrueLife/Core/Generations.swift`, `TrueLife/Core/Grave.swift`, `TrueLife/Core/Models.swift`, `TrueLife/Resources/Content/jobs.json`, `TrueLife/Resources/Content/world.json`, `TrueLife/Views/BusinessScreens.swift`, `web/content/jobs.json`, `web/dist/index.html`, `web/src/actions.js`, `web/src/activities.js`, `web/src/engine.js`, `web/src/extras.js`, `web/src/work.js`, `web/test/business.js`, `web/test/playtest.js`, `web/tools/export_world.js`, `web/test/ceo_paths.js`, `CHANGELOG.md`
+
+**Not done / follow-ups:** The wiki and guide pages could not be opened, only search summaries, so the reference game's exact prompt list and formulas are unconfirmed; ours are original. Two of the 25 industries (Toy Maker, Furniture Store) are our own picks. Startup costs are lower than the reference game's. IPO, shares and dividends already existed and were left as they are.
 
 ### Fixed (bugs found by a 20,000-life playtest) – 2026-12-24, Claude
 **What the owner asked for:** "Ya fix the bugs and also run a playtest that runs 20k playthroughs and report back to me the bugs or logic errors"

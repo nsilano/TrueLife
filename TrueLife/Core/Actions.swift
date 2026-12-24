@@ -839,7 +839,7 @@ extension Game {
     func retire() -> Result {
         if c.age < 55 { return NO("You can retire at 55.") }
         if c.retired { return NO("You're already retired.") }
-        if let b = c.biz { return NO(b.pub != nil ? "You still run \(b.name). Step down first, then retire." : "You still run \(b.name). Sell the company first, then retire.") }
+        if let b = c.biz { return NO(b.pub != nil || b.hired == true ? "You still run \(b.name). Step down first, then retire." : "You still run \(b.name). Sell the company first, then retire.") }
         return act(0) {
             let sal = c.job?.salary ?? 0; c.pension = sal * 40 / 100; endJob(); c.retired = true; add("mood", 10)
             return R(sal > 0 ? "You retired! Your pension pays \(Fmt.money(c.pension)) a year." : "You retired. No pension, but plenty of free time.")

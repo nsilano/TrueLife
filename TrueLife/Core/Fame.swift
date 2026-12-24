@@ -12,6 +12,10 @@ extension Game {
             let lv = Double(min(j.level, j.titles.count - 1)) / Double(j.titles.count - 1)
             if lv >= 0.4 { out.append((jobTitle(j), jsRound(10 + lv * 80))) }
         }
+        if let b = c.biz {
+            let v = jsRound(12 * (log10(max(1, Double(bizCapValue(b)) / Double(Pr.px(10000)) * 10000)) - 7) + (b.pub != nil ? 6 : 0))
+            if v >= 1 { out.append(("Business", v)) }
+        }
         let nw = netWorth
         if nw >= 100_000_000 { out.append(("Wealth", jsRound(25 + 15 * (lg(nw) - 8)))) }
         return out.map { ($0.0, max(0, min(100, $0.1))) }

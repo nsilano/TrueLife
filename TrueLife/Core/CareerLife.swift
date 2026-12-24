@@ -2,7 +2,8 @@ import Foundation
 
 // Ties acting and business to family, health, work and the law. Mirrors the "Career and life" block in web/src/work.js.
 
-public struct BizPast: Codable, Equatable { public var name: String, ind: String, years: Int, how: String, age: Int }
+public struct BizPast: Codable, Equatable { public var name: String, ind: String, years: Int, how: String, age: Int; public var hired: Bool? = nil }
+public struct BizHeat: Codable, Equatable { public var name: String, age: Int }
 public struct Royalty: Codable, Equatable { public var pay: Int, left: Int, from: String }
 public struct FamousName: Codable, Equatable { public var from: String, fame: Int }
 
@@ -22,7 +23,7 @@ extension Game {
     var lifeCareers: (sp: Int, co: BizPast?, actor: Bool, best: String?, wins: Int) {
         let sp = speakingCredits(c.actor)
         var all = c.bizPast ?? []
-        if let b = c.biz { all.append(.init(name: b.name, ind: b.ind, years: b.years, how: "", age: c.age)) }
+        if let b = c.biz { all.append(.init(name: b.name, ind: b.ind, years: b.years, how: "", age: c.age, hired: b.hired)) }
         var co: BizPast? = nil
         for x in all where co == nil || x.years > co!.years { co = x }
         if let x = co, x.years < 1, c.biz == nil { co = nil }
@@ -116,6 +117,7 @@ extension Game {
         func later() { if tv { c.actor?.show?.year = c.age + 1 } else { c.actor?.film?.year = c.age + 1 } }
         func bp(_ d: Int) { if let v = c.biz?.perf { c.biz?.perf = clamp(v + d) } }
         switch p.id ?? "" {
+        case "ceo": ceoAnswer(x, i)
         case "wages":
             let name = x["name"] ?? "the company"
             if i == 0 { c.money -= n; add("karma", 10); write("You paid the last wages at \(name) out of your own pocket. The staff won't forget it.", "+Karma") }

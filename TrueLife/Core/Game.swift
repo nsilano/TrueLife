@@ -53,7 +53,7 @@ public final class Game {
     /// Which of a film and a TV show the Actor screen manages when both run at once ("film" or "show").
     public var projFocus: String? = nil
     // Business prompts waiting for a yes (not saved).
-    var bizDraftName: String? = nil, bizDraftOffer: Int? = nil, bizDraftHire: BizWorker? = nil, bizDraftSupplier: (String, BizSupplier)? = nil, bizDraftNames: [String] = [], bizDraftDeal: (Int, Int, String)? = nil
+    var bizDraftName: String? = nil, bizDraftOffer: Int? = nil, bizDraftHire: BizWorker? = nil, bizDraftSupplier: (String, BizSupplier)? = nil, bizDraftNames: [String] = [], bizDraftDeal: (Int, Int, String)? = nil, bizDraftCook: (String, Int, Int)? = nil
     public var s: State
     public var events: [LifeEvent]
     public var jobs: [JobDef]

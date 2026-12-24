@@ -222,7 +222,7 @@ function estatePlan(){const c=C(),E=estRule(),gross=netWorth(),tax=Math.max(0,Ma
  let cash=c.money+c.invest-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0);
  const home=homeInfo().kind==="own"?[{k:"home",o:c.home,v:Math.round(c.home.value-c.home.mortgage),n:homeName()}]:[];
  const sell=[...allCars().map(o=>({k:"car",o,v:Math.round(o.value-(o.loan||0)),n:carInfo(o).name})),...(c.garage||[]).map(o=>({k:"garage",o,v:o.value,n:o.name})),...c.items.map(o=>({k:"item",o,v:itemValue(o),n:o.name})),
-  ...(c.props||[]).map(o=>({k:"prop",o,v:Math.round(o.value-o.mortgage),n:o.addr||o.name})).sort((a,b)=>a.v-b.v),...(c.biz?[{k:"biz",o:c.biz,v:bizStake(c.biz),n:"your shares in "+c.biz.name}]:[]),...home];
+  ...(c.props||[]).map(o=>({k:"prop",o,v:Math.round(o.value-o.mortgage),n:o.addr||o.name})).sort((a,b)=>a.v-b.v),...(c.biz&&!c.biz.hired?[{k:"biz",o:c.biz,v:bizStake(c.biz),n:"your shares in "+c.biz.name}]:[]),...home];
  const sold=[];while(cash<tax&&sell.length){const a=sell.shift();cash+=a.v;sold.push(a)}
  const taxPaid=Math.max(0,Math.min(tax,cash));cash=Math.max(0,cash-tax);
  return{gross,free:E[0],rate:E[1],tax,taxPaid,sold,cash:Math.round(cash),kept:sell}}
@@ -259,7 +259,7 @@ function gpick(a,salt){const c=C();return a[graveHash(`${c.first}|${c.last}|${c.
 const GRAVE_BADGES={famous:["Famous","#C9472F","star"],billionaire:["Billionaire","#2E8B57","coin"],millionaire:["Millionaire","#3A9D64","coin"],inmate:["Inmate","#5B6270","lock"],outlaw:["Outlaw","#7A3B2E","mask"],centenarian:["Centenarian","#7B5EA7","clock"],young:["Gone Too Soon","#3F6FA8","heart"],saint:["Kind Soul","#C58A1D","heart"]};
 function graveBadge(){const c=C();const k=fame()>=50?"famous":S.peakNet>=1e9?"billionaire":c.prison?"inmate":S.peakNet>=1e6?"millionaire":c.record>=3?"outlaw":c.age>=100?"centenarian":c.age<18?"young":c.karma>=85?"saint":null;
  return k?{k,n:GRAVE_BADGES[k][0],col:GRAVE_BADGES[k][1],icon:GRAVE_BADGES[k][2]}:null}
-function graveCareer(){const c=C();if(c.prison)return"Inmate";const L=lifeCareers();if(c.biz)return"CEO of "+c.biz.name;if(L.actor)return"Actor";if(c.job)return jobTitle(c.job);if(L.co&&L.co.years>=3)return"Founder of "+L.co.name;if(L.sp)return"Actor";if(c.retired)return"Retired";if(c.age<18)return inSchool()?"Student":"None";return"Unemployed"}
+function graveCareer(){const c=C();if(c.prison)return"Inmate";const L=lifeCareers();if(c.biz)return"CEO of "+c.biz.name;if(L.actor)return"Actor";if(c.job)return jobTitle(c.job);if(L.co&&L.co.years>=3)return(L.co.hired?"Former CEO of ":"Founder of ")+L.co.name;if(L.sp)return"Actor";if(c.retired)return"Retired";if(c.age<18)return inSchool()?"Student":"None";const q=(c.bizPast||[]).at(-1);return q?"Former CEO of "+q.name:"Unemployed"}
 function graveEdu(){const c=C(),d=highestDegree();if(d)return({associate:"Community college",bachelor:"University",master:"Graduate school"})[d.id]||d.name;
  if(c.ed.stage==="college")return"College (unfinished)";if(c.ed.diploma)return"High school";if(c.ed.dropped)return"Dropped out";return c.age<6?"None":"Some school"}
 function graveFacts(){const c=C();return[["Net worth",money(netWorth())],["Residence",c.prison?(c.prison.name||"Prison"):`${c.city}, ${c.country}`],["Career",graveCareer()],["Education",graveEdu()],["Lovers",String((c.loves||[]).length)]]}
@@ -306,7 +306,7 @@ function continueAs(id){const old=C();if(old.alive)return R("You're still alive.
   const cars=allCars().filter(x=>!sold.has(x));const daily=a>=16?cars.findIndex(k=>!k.stored):-1;n.car=daily>=0?cars[daily]:null;n.cars=a>=16?cars.filter((_,i)=>i!==daily):[];n.held=a>=16?[]:cars;n.garage=(old.garage||[]).filter(x=>!sold.has(x));n.items=old.items.filter(x=>!sold.has(x)).map(x=>({...x,bought:n.age}));
   if(n.props.length)got.push(`${n.props.length} propert${n.props.length===1?"y":"ies"}`);if(cars.length)got.push(`${cars.length} car${cars.length===1?"":"s"}`);if(n.garage.length)got.push(`${n.garage.length} vehicle${n.garage.length===1?"":"s"} in the garage`)}
  // The company passes to an adult heir; a child's shares are sold and held for them.
- let extra=0,firm=null;if(sh.assets&&old.biz&&!sold.has(old.biz)){if(a>=18){firm=n.biz=old.biz;firm.perf=40;firm.care=null;firm.wed=null;firm.salary=0;for(const s of firm.staff)s.morale=clamp(s.morale-10);got.push("control of "+firm.name)}else{extra=Math.round(bizStake(old.biz)*.9);got.push(money(extra)+" from the sale of "+old.biz.name)}}
+ let extra=0,firm=null;if(sh.assets&&old.biz&&!old.biz.hired&&!sold.has(old.biz)){if(a>=18){firm=n.biz=old.biz;firm.perf=40;firm.care=null;firm.wed=null;firm.salary=0;for(const s of firm.staff)s.morale=clamp(s.morale-10);got.push("control of "+firm.name)}else{extra=Math.round(bizStake(old.biz)*.9);got.push(money(extra)+" from the sale of "+old.biz.name)}}
  if(speakingCredits(old.actor)>=5){const pay=Math.round((old.actor.residLast||0)*.5);if(sh.assets&&pay>=100)n.royal={pay,left:5,from:old.first+"'s old films"};n.famName={from:old.first,fame:Math.round(Math.max(old.actor.peakFame||0,old.actor.renown||0)*.15)}}
  if(n.home.type==="parents"&&a>=18)n.home={type:"studio",value:0,mortgage:0,pay:0};
  n.money=sh.cash+extra;const tot=n.money+(sh.assets?P.kept.reduce((s,x)=>s+Math.max(0,x.v),0):0);n.wealth=tot>=1e6?"rich":tot>=5e4?"middle":old.wealth==="rich"?"middle":old.wealth;
@@ -326,6 +326,7 @@ function fameParts(){const c=C(),out=[];const lg=x=>Math.log10(Math.max(1,x));
  if(c.actor?.renown)out.push(["Acting",c.actor.renown]);
  const f=c.social&&c.social.acc?socReal():0;if(f>=1e4)out.push(["Social media",Math.round(12+17*(lg(f)-4))]);
  const j=c.job;if(j&&(j.sector==="special"||/^sp_/.test(j.id||""))&&j.titles.length>1){const lv=Math.min(j.level,j.titles.length-1)/(j.titles.length-1);if(lv>=.4)out.push([jobTitle(j),Math.round(10+lv*80)])}
+ if(c.biz){const v=Math.round(12*(lg(bizCap(c.biz)/px(10000)*10000)-7)+(c.biz.pub?6:0));if(v>=1)out.push(["Business",v])}
  const nw=netWorth();if(nw>=1e8)out.push(["Wealth",Math.round(25+15*(lg(nw)-8))]);
  return out.map(([k,v])=>[k,Math.max(0,Math.min(100,v))])}
 function fameBase(){const v=fameParts().map(x=>x[1]).sort((a,b)=>b-a);return (v[0]||0)+Math.round((v[1]||0)*.15)}

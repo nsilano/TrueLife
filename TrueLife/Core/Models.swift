@@ -372,6 +372,8 @@ public struct Character: Codable, Equatable {
     public var bizPay: Int? = nil
     public var bizDiv: Int? = nil
     public var bizPast: [BizPast]? = nil
+    /// A company sold with faked accounts: the buyer may still find out.
+    public var bizHeat: BizHeat? = nil
     /// A famous parent's residuals and name.
     public var royal: Royalty? = nil
     public var famName: FamousName? = nil

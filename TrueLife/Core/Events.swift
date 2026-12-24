@@ -196,7 +196,8 @@ extension Game {
             let r = e.requires
             return (e.prison ?? false) != jailed || (r?.hasJob == true && c.job == nil) || (r?.hasPartner == true && partner == nil) || (r?.hasCar == true && c.car == nil)
         }
-        if p.kind == "bizev" { return c.biz == nil }
+        if p.kind == "bizev" { return c.biz == nil || (jailed && p.id != "bank") }
+        if p.id == "ceo" && (c.biz != nil || jailed || c.fugitive || c.retired) { return true }
         if p.kind == "link" {
             let id = p.id ?? ""
             if ["care", "split", "wed"].contains(id) && c.biz == nil { return true }

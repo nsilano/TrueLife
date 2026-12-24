@@ -2925,6 +2925,64 @@ extension CoreTests {
         // Old saves without any of the new fields still load.
         let data = try JSONEncoder().encode(g.s); XCTAssertEqual(try JSONDecoder().decode(type(of: g.s), from: data).c, g.c)
     }
+    // MARK: CEO paths (hired CEO, new prompts, cooking the books)
+    private func company(_ g: Game, _ ind: String = "coffee") { adult(g); g.c.bizPast = nil; g.c.bizHeat = nil; g.c.record = 0; g.c.stress = 30; _ = g.bizAction("foundDo|" + ind); g.c.biz?.capital = 10_000_000; g.c.biz?.years = 3; g.s.pending = nil; g.s.pq = nil }
+    func testEveryCompanyPromptResolves() throws {
+        let g = try makeGame(), table = g.T("BIZ_PROMPTS").array; XCTAssertEqual(table.count, 20); XCTAssertEqual(Game.bizIndustries.count, 25)
+        for x in table { for i in x["c"].array.indices { for n in 0..<12 {
+            company(g); g.s.rng = Mulberry(seed: UInt32(n * 31 + i)); g.c.people = [g.mkPerson("sibling", nil, 35, nil, 70)]
+            if x["need"].string == "hired" { g.c.biz?.hired = true; g.c.biz?.own = 0; g.c.biz?.board = 60 }
+            g.bizPrompt(x); let p = try XCTUnwrap(g.s.pending); let all = p.title + p.text + (p.rows ?? []).joined().joined() + p.choices.map { $0.text }.joined()
+            XCTAssertFalse(all.contains("{"), all)
+            let before = g.c; g.verdict = nil; g.choose(i)
+            if x["id"].string != "mentor" || i != 2 { XCTAssertNotEqual(before, g.c, "\(p.id ?? "") \(i)") }
+            XCTAssertNotNil(g.verdict); let line = g.s.log.last!.e.last!.text; XCTAssertFalse(line.contains("{") || line.isEmpty, line)
+        } } }
+    }
+    func testPromptsDoNotRepeatWithinFiveYears() throws {
+        let g = try makeGame()
+        for n in 0..<20 {
+            company(g); g.s.rng = Mulberry(seed: UInt32(n)); var at: [String: Int] = [:]
+            for _ in 0..<15 {
+                g.c.age += 1; g.s.pending = nil; g.s.pq = nil; g.bizRollEvent()
+                guard let id = g.s.pending?.id, id != "takeover", id != "vote" else { continue }
+                if let a = at[id] { XCTAssertGreaterThanOrEqual(g.c.age - a, 5, id) }; at[id] = g.c.age
+            }
+        }
+    }
+    func testYourBarsDriveCEOPerformance() throws {
+        let g = try makeGame(); company(g); for k in g.c.biz!.staff.indices { g.c.biz!.staff[k].morale = 50 }
+        g.c.ed.degrees = []; g.c.addict.alcohol = 0; g.c.st.smarts = 90; g.c.st.charm = 90; g.c.st.mood = 60; g.c.st.health = 80
+        let sum = { g.bizDrive(g.c.biz!).reduce(0) { $0 + $1.1 } }
+        XCTAssertEqual(sum(), 3); g.c.st.smarts = 40; g.c.st.charm = 40; g.c.st.mood = 10; g.c.st.health = 20; g.c.stress = 95; g.c.addict.alcohol = 90; XCTAssertEqual(sum(), -15)
+        g.c.biz?.capital = 1_000_000_000; XCTAssertTrue(g.fameParts.contains { $0.0 == "Business" })
+    }
+    func testHiredCEO() throws {
+        let g = try makeGame(); let def = try XCTUnwrap(g.jobs.first { $0.id == "exec" }); XCTAssertEqual(def.titles.last, "President")
+        adult(g); g.c.bizPast = [BizPast(name: "Q", ind: "coffee", years: 5, how: "sold", age: 27)]; g.c.age = 40
+        var tries = 0; while g.s.pending == nil && tries < 2000 { g.ceoOffer(); tries += 1 }
+        XCTAssertEqual(g.s.pending?.id, "ceo"); let worth = g.netWorth; g.choose(0)
+        let b = try XCTUnwrap(g.c.biz); XCTAssertEqual(b.hired, true); XCTAssertEqual(g.bizStake(b), 0); XCTAssertEqual(g.netWorth, worth); XCTAssertEqual(g.bizTake(b), b.salary); XCTAssertGreaterThan(b.salary, 0)
+        for k in ["invest","raiseCap","ipo","sell","salaryDo"] { let r = g.bizAction(k, 100); XCTAssertFalse(r.ok); XCTAssertNil(r.ask, k) }
+        XCTAssertFalse(g.estatePlan().kept.contains { $0.k == "biz" })
+        // The board can fire you, with half a year's pay.
+        g.c.biz?.board = 0; g.c.biz?.perf = 0; g.c.st.charm = 0; g.bizEvent("vote"); tries = 0
+        while g.c.biz != nil && tries < 50 { let m = g.c.money, pay = g.c.biz!.salary; g.choose(0); if g.c.biz == nil { XCTAssertEqual(g.c.money - m, jsRound(Double(pay) * 0.5)) } else { g.c.biz?.board = 0; g.c.biz?.perf = 0; g.s.pending = nil; g.bizEvent("vote") }; tries += 1 }
+        XCTAssertNil(g.c.biz); XCTAssertEqual(g.c.bizPast?.last?.how, "fired"); XCTAssertEqual(g.c.bizPast?.last?.hired, true)
+        // Prison ends the job.
+        company(g); g.c.biz?.hired = true; g.c.biz?.own = 0; g.c.prison = Prison(total: 5, left: 5, served: 1, crime: "x"); g.bizYear(); XCTAssertNil(g.c.biz)
+    }
+    func testCookingTheBooks() throws {
+        let g = try makeGame(); company(g); XCTAssertNil(g.bizAction("cook").ask)
+        g.c.biz?.reports = [BizReport(age: 29, rev: 900_000, cogs: 0, payroll: 0, rent: 0, salary: 0, tax: 0, net: 200_000)]; g.c.biz?.net = 200_000
+        let v = g.bizValue(g.c.biz); XCTAssertNotNil(g.bizAction("cook").ask); XCTAssertTrue(g.bizAction("cookDo").ok); XCTAssertGreaterThan(g.bizValue(g.c.biz), v); XCTAssertEqual(g.c.biz?.net, 200_000); XCTAssertFalse(g.bizAction("cookDo").ok)
+        var caught = 0
+        for n in 0..<300 { company(g); g.s.rng = Mulberry(seed: UInt32(n)); g.c.biz?.heat = 2; g.c.biz?.fudge = 100_000; g.c.age += 1; g.bizYear(); XCTAssertEqual(g.c.biz?.fudge ?? 0, 0); if g.c.biz?.heat == nil { caught += 1 } }
+        XCTAssertGreaterThan(caught, 45); XCTAssertLessThan(caught, 120)
+        // Selling doesn't make it go away.
+        company(g); g.c.biz?.heat = 1; g.bizGone("sold"); XCTAssertNotNil(g.c.bizHeat)
+        company(g); let m = g.bizMorale(g.c.biz!); XCTAssertTrue(g.bizAction("bonusStaff", 50_000).ok); XCTAssertGreaterThan(g.bizMorale(g.c.biz!), m); XCTAssertEqual(g.c.biz?.capital, 9_950_000)
+    }
     // MARK: Bugs found by the 20,000-life playtest
     func testZeroHealthIsFatal() throws {
         let g = try makeGame(); adult(g); g.c.people = []; g.c.st.health = 0; g.ageUp(); XCTAssertFalse(g.c.alive); XCTAssertEqual(g.c.cause, "failing health")

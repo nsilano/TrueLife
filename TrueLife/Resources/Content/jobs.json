@@ -817,7 +817,8 @@
     "Business Manager",
     "Director",
     "Vice President",
-    "Executive"
+    "Executive Vice President",
+    "President"
    ],
    "sector": "finance",
    "emp": "corporate",

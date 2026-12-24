@@ -10,7 +10,7 @@ const tap=async x=>{await p.click(`#pgbody [data-x="${x}"]`);await p.waitForTime
 const fits=async n=>{const r=await p.evaluate(()=>{const m=document.getElementById("mdl");return{h:m.scrollHeight,c:m.clientHeight,b:m.getBoundingClientRect().bottom}});ok(n+" prompt fits the screen",r.h<=r.c+2&&r.b<=668)};
 await p.evaluate(()=>{const c=T.C();c.age=30;c.money=5e7;c.job=null;T.S().pending=null;T.S().pq=[]});
 await stack([{id:"work"},{id:"special"}]);await tap("business");await tap("bizindustries");
-ok("industry list",await p.locator('#pgbody [data-a="biz"]').count()===14);await p.screenshot({path:dir+"/b_ind.png"});
+ok("industry list",await p.locator('#pgbody [data-a="biz"]').count()===25);await p.screenshot({path:dir+"/b_ind.png"});
 await tap("found|coffee");await fits("start");await p.screenshot({path:dir+"/b_start.png"});
 await p.click('#mdl [data-x="foundDo|coffee"]');await p.waitForTimeout(200);await fits("salary");await p.click('#mdl [data-x="salaryDo"]');await clear();
 ok("company created",await p.evaluate(()=>!!T.C().biz&&T.C().biz.ind==="coffee"&&T.ui.stack.at(-1).id==="biz"));await p.screenshot({path:dir+"/b_company.png"});

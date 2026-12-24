@@ -21,7 +21,7 @@ extension Game {
         for (i, g) in c.garage.enumerated() { sell.append(EstateAsset(k: "garage", v: g.value, n: g.name, idx: i)) }
         for (i, it) in c.items.enumerated() { sell.append(EstateAsset(k: "item", v: itemValue(it), n: it.name, idx: i)) }
         sell += c.props.enumerated().map { EstateAsset(k: "prop", v: $0.element.value - $0.element.mortgage, n: $0.element.addr ?? $0.element.name ?? "a property", idx: $0.offset) }.sorted { $0.v < $1.v }
-        if let b = c.biz { sell.append(EstateAsset(k: "biz", v: bizStake(b), n: "your shares in " + b.name, idx: 0)) }
+        if let b = c.biz, b.hired != true { sell.append(EstateAsset(k: "biz", v: bizStake(b), n: "your shares in " + b.name, idx: 0)) }
         if homeKind == "own" { sell.append(EstateAsset(k: "home", v: c.home.value - c.home.mortgage, n: homeName, idx: 0)) }
         while cash < P.tax && !sell.isEmpty { let a = sell.removeFirst(); cash += a.v; P.sold.append(a) }
         P.taxPaid = max(0, min(P.tax, cash)); P.cash = max(0, cash - P.tax); P.kept = sell
@@ -117,7 +117,7 @@ extension Game {
         if n.home.type == "parents" && a >= 18 { n.home = Home.simple("studio") }
         // The company passes to an adult heir; a child's shares are sold and held for them.
         var extra = 0, firm: String? = nil
-        if sh.assets, var b = old.biz, !P.sold.contains(where: { $0.k == "biz" }) {
+        if sh.assets, var b = old.biz, b.hired != true, !P.sold.contains(where: { $0.k == "biz" }) {
             if a >= 18 {
                 b.perf = 40; b.care = nil; b.wed = nil; b.salary = 0
                 for i in b.staff.indices { b.staff[i].morale = clamp(b.staff[i].morale - 10) }

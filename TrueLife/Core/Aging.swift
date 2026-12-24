@@ -20,7 +20,7 @@ extension Game {
         yHabits(); yDisease(); yConditions(); yMoney(); ySocial(); yHome()
         yStats()
         yVisa()
-        childActorOffer(); drivePrompt()
+        childActorOffer(); drivePrompt(); ceoOffer()
         if c.prison == nil || ch(0.5) { rollEvents() }
         rollTenantEvent(); rollKidEvent()
         if c.alive && s.pending == nil && c.prison == nil { yearMeet(c.age < 5 ? nil : c.age < 18 ? "school" : hasWork ? "work" : "town") }
@@ -526,7 +526,7 @@ extension Game {
         let income = (c.job?.salary ?? 0) + (c.retired ? c.pension : 0) + (c.biz.map { bizTake($0) } ?? 0) + actingIncome
         if Double(-c.money) < max(40000, Double(income) * 1.5) { return }
         c.money += c.invest; c.invest = 0
-        if c.money < 0, let b = c.biz {
+        if c.money < 0, let b = c.biz, b.hired != true {
             let n = bizStake(b); c.money += n; bizGone("sold to pay your debts")
             write("Your share of \(b.name) was sold for \(Fmt.money(n)) to pay your debts.")
         }

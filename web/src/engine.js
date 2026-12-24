@@ -338,7 +338,7 @@ function ageUp(){const c=C();if(!c.alive||S.pending)return;if(zeroHealth())retur
  yBirth();yHabits();yDisease();yConditions();yMoney();ySocial();yHome();
  yStats();
  yVisa();
- childActorOffer();drivePrompt();
+ childActorOffer();drivePrompt();ceoOffer();
  if(!c.prison||ch(.5))rollEvents();
  rollTenantEvent();rollKidEvent();
  if(c.alive&&!S.pending&&!c.prison)yearMeet(c.age<5?null:c.age<18?"school":hasWork()?"work":"town");
@@ -593,7 +593,7 @@ function bankrupt(){const c=C();if(c.age<18||c.money>=0)return;
  const income=(c.job?c.job.salary:0)+(c.retired?c.pension:0)+(c.biz?bizTake(c.biz):0)+actingIncome();
  if(-c.money<Math.max(40000,income*1.5))return;
  // Assets go first, then whatever is left is discharged.
- c.money+=c.invest;c.invest=0;if(c.money<0&&c.biz){const b=c.biz,n=bizStake(b);c.money+=n;bizGone("sold to pay your debts");write("Your share of "+b.name+" was sold for "+money(n)+" to pay your debts.")}for(const k of allCars())c.money+=k.stolen?0:k.value-(k.loan||0);c.car=null;c.cars=[]
+ c.money+=c.invest;c.invest=0;if(c.money<0&&c.biz&&!c.biz.hired){const b=c.biz,n=bizStake(b);c.money+=n;bizGone("sold to pay your debts");write("Your share of "+b.name+" was sold for "+money(n)+" to pay your debts.")}for(const k of allCars())c.money+=k.stolen?0:k.value-(k.loan||0);c.car=null;c.cars=[]
  c.money+=propsEquity()+garageValue();c.props=[];c.garage=[];
  if(homeInfo().kind==="own"){c.money+=homeEquity();c.home={type:canGoHome()?"parents":"studio",value:0,mortgage:0,pay:0}}
  if(c.money<0){c.money=0;c.bankrupt=(c.bankrupt||0)+1;c.loans=[];c.brAge=c.age;add("mood",-10);c.stress=clamp(c.stress+15);write(c.loan>0?"Buried in debt, you declared bankruptcy. Everything except your student loan was wiped out, along with your credit.":"Buried in debt, you declared bankruptcy. Your debts were wiped out, along with your credit.",MINUS+"10 Mood · Assets sold")}}
@@ -726,7 +726,7 @@ function choose(i){const oldFame=fame();choose0(i);fameMood(oldFame);if(zeroHeal
 function stalePrompt(p){const c=C(),x=p.ctx||{};
  if(Object.values(p.ids||{}).some(id=>{const q=person(id);return!q||!q.alive}))return true;
  if(p.kind==="event"){const e=EVENTS.find(q=>q.id===p.id),r=e?.requires||{};return!e||!!e.prison!==!!c.prison||!!r.hasJob&&!c.job||!!r.hasPartner&&!partner()||!!r.hasCar&&!c.car}
- if(p.kind==="bizev")return!c.biz;
+ if(p.kind==="bizev")return!c.biz||!!c.prison&&x.id!=="bank";if(x.id==="ceo"&&(c.biz||c.prison||c.fugitive||c.retired))return true;
  if(p.kind==="link"){if(["care","split","wed"].includes(x.id)&&!c.biz)return true;if(x.id==="wed"&&!person(x.who)?.alive)return true;if(x.slot&&!c.actor?.[x.slot])return true;if(x.id==="clash"&&(x.job?!c.job:!c.biz))return true;return!!c.prison&&["fit","clash","set","wed"].includes(x.id)}
  return!!c.prison&&["meet","drive","carpet","pressTour","party","nolicense","cargift"].includes(p.kind)}
 function choose0(i){const p=S.pending;if(!p)return;S.pending=null;

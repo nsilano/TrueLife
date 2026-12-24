@@ -1756,6 +1756,17 @@ const BIZ_IND=[
  ["music","Music Store","music",950000,"store",["Luthier","Clerk","Teacher"],["Guitars","Keyboards","Drum Kits"]],
  ["jewelry","Jeweler","ring",1600000,"showroom",["Goldsmith","Sales Associate","Appraiser"],["Rings","Watches","Necklaces"]],
  ["kitchen","Kitchenware","wrench",2200000,"warehouse",["Designer","Packer","Sales Rep"],["Skillets","Blenders","Knife Sets"]],
+ ["toys","Toy Maker","gift",520000,"workshop",["Toymaker","Painter","Packer"],["Wooden Trains","Plush Animals","Puzzles"]],
+ ["romance","Romance Shop","heart",560000,"shop",["Clerk","Stylist","Buyer"],["Massage Oils","Couples Games","Silk Blindfolds"]],
+ ["beauty","Beauty Supply","spark",780000,"store",["Colorist","Clerk","Stocker"],["Shampoo","Lipstick","Face Cream"]],
+ ["clothing","Clothing Outlet","bag",1100000,"outlet",["Cashier","Tailor","Stocker"],["Jeans","Hoodies","Winter Coats"]],
+ ["furniture","Furniture Store","home",1900000,"showroom",["Carpenter","Mover","Salesperson"],["Sofas","Dining Tables","Bookshelves"]],
+ ["distillery","Distillery","cup",2800000,"distillery",["Distiller","Cooper","Bottler"],["Whiskey","Gin","Spiced Rum"]],
+ ["winery","Winery","leaf",6000000,"vineyard",["Winemaker","Picker","Taster"],["Red Wine","White Wine","Sparkling Wine"]],
+ ["electronics","Consumer Electronics","bolt",14000000,"factory",["Engineer","Assembler","Tester"],["Headphones","Tablets","Smart Speakers"]],
+ ["pharma","Pharmaceuticals","heart",32000000,"plant",["Chemist","Lab Tech","Sales Rep"],["Allergy Pills","Pain Relief","Sleep Aid"]],
+ ["chips","Semiconductors","bolt",70000000,"plant",["Chip Designer","Technician","Tester"],["Phone Chips","Memory Chips","Car Chips"]],
+ ["cars","Car Manufacturer","car",80000000,"factory",["Engineer","Welder","Designer"],["Compact Cars","Pickup Trucks","Electric Cars"]],
  ["robotics","Robotics","bolt",9000000,"lab",["Engineer","Assembler","Programmer"],["Home Helper","Delivery Bot","Robot Arm"]]
 ].map(([id,name,icon,cost,place,roles,types])=>({id,name,icon,cost,place,roles,types}));
 const bizInd=id=>BIZ_IND.find(x=>x.id===id);
@@ -1775,8 +1786,8 @@ function bizMarket(){
    m.sale.push({id:n,ind:i.id,name:bizName(),locs,net,rev:Math.round(net*(ri(24,34)/10)),price:Math.round(Math.max(px(i.cost)*locs*1.1,net*ri(70,90)/10)/1000)*1000,capital:Math.round(px(i.cost)*.25*locs),sold:false})}}
  return m
 }
-function bizStop(){const c=C();return c.age<18?"You must be 18 to run a company.":c.prison?"You can't run a new company from prison.":c.fugitive?"Nobody will do business with a fugitive.":c.retired?"You're retired.":c.biz?"You already run a company. Sell it first.":null}
-const bizPrice=i=>({Tacos:12,Burgers:11,"Loaded Fries":8,Candles:18,Keepsakes:25,"Greeting Cards":6,Smoothies:9,Granola:8,Vitamins:22,Gummies:28,Brownies:12,"Pre-rolls":15,Lager:8,"Pale Ale":9,Cider:8,Espresso:5,"Cold Brew":6,Pastries:5,Robes:60,Sleepwear:45,"Intimates Set":70,"Prank Kit":14,"Party Hats":7,"Magic Set":30,Kibble:35,"Chew Toys":12,"Pet Beds":55,Rackets:90,"Running Shoes":110,"Yoga Mats":30,Guitars:450,Keyboards:380,"Drum Kits":700,Rings:900,Watches:600,Necklaces:700,Skillets:60,Blenders:90,"Knife Sets":130,"Home Helper":4000,"Delivery Bot":6500,"Robot Arm":9000})[i]||20;
+function bizStop(){const c=C();return c.age<18?"You must be 18 to run a company.":c.prison?"You can't run a new company from prison.":c.fugitive?"Nobody will do business with a fugitive.":c.retired?"You're retired.":c.biz?C().biz.hired?"You already run a company. Step down first.":"You already run a company. Sell it first.":null}
+const bizPrice=i=>({"Wooden Trains":28,"Plush Animals":20,Puzzles:16,"Massage Oils":18,"Couples Games":24,"Silk Blindfolds":15,Shampoo:12,Lipstick:16,"Face Cream":30,Jeans:50,Hoodies:42,"Winter Coats":120,Sofas:900,"Dining Tables":650,Bookshelves:180,Whiskey:45,Gin:32,"Spiced Rum":28,"Red Wine":24,"White Wine":20,"Sparkling Wine":35,Headphones:130,Tablets:380,"Smart Speakers":90,"Allergy Pills":18,"Pain Relief":14,"Sleep Aid":16,"Phone Chips":60,"Memory Chips":40,"Car Chips":85,"Compact Cars":24000,"Pickup Trucks":42000,"Electric Cars":48000,Tacos:12,Burgers:11,"Loaded Fries":8,Candles:18,Keepsakes:25,"Greeting Cards":6,Smoothies:9,Granola:8,Vitamins:22,Gummies:28,Brownies:12,"Pre-rolls":15,Lager:8,"Pale Ale":9,Cider:8,Espresso:5,"Cold Brew":6,Pastries:5,Robes:60,Sleepwear:45,"Intimates Set":70,"Prank Kit":14,"Party Hats":7,"Magic Set":30,Kibble:35,"Chew Toys":12,"Pet Beds":55,Rackets:90,"Running Shoes":110,"Yoga Mats":30,Guitars:450,Keyboards:380,"Drum Kits":700,Rings:900,Watches:600,Necklaces:700,Skillets:60,Blenders:90,"Knife Sets":130,"Home Helper":4000,"Delivery Bot":6500,"Robot Arm":9000})[i]||20;
 function bizSupplier(type){const q=ri(25,98),base=px(bizPrice(type));return{name:pick(BIZ_SUP)+" "+pick(["Wholesale","Supply","Makers","Trading"]),q,cost:Math.round(base*(.27+q/100*.2+ri(-4,4)/100)*100)/100}}
 function bizProduct(type,used){let brand,tries=0;do{brand=pick(BIZ_BRAND)+" "+type;if(++tries>30)brand+=" "+(tries-29)}while(used.has(brand));used.add(brand);return{id:uid(),name:brand,type,price:px(bizPrice(type)),sup:bizSupplier(type),units:0,sales:0,rating:null,q:0}}
 function bizStaff(ind,n){return Array.from({length:n},(_,k)=>({id:uid(),name:pick(ACTOR_FIRST)+" "+pick(ACTOR_LAST),role:bizInd(ind).roles[k%3],morale:ri(35,75),skill:ri(30,90)}))}
@@ -1789,13 +1800,13 @@ const bizMorale=b=>b.staff.length?Math.round(b.staff.reduce((n,s)=>n+s.morale,0)
 // How many units a year the market will take of one product at its current price.
 const bizRoles=b=>new Set(b.staff.map(s=>s.role)).size;
 const bizBrand=(b,d)=>{b.brand=Math.max(-50,Math.min(100,Math.round((b.brand||0)+d)))};
-const bizConf=(b,d)=>{if(b.pub)b.pub.conf=clamp(b.pub.conf+d)};
+const bizConf=(b,d)=>{if(b.pub)b.pub.conf=clamp(b.pub.conf+d);if(b.hired)b.board=clamp((b.board??60)+d)};
 // What you really take home each year, for banks and the money screen.
 // No salary while you're in prison. Dividends still reach you as an owner.
 const bizTake=b=>C().prison?0:Math.min(b.salary,bizPayMax(b));
 const bizUnit=n=>n%1?money(Math.floor(n))+"."+String(Math.round(n%1*100)).padStart(2,"0"):money(n);
 // Every company you have run is remembered on your gravestone.
-function bizGone(how){const c=C(),b=c.biz;if(!b)return;(c.bizPast||(c.bizPast=[])).push({name:b.name,ind:b.ind,years:b.years,how,age:c.age});c.biz=null}
+function bizGone(how){const c=C(),b=c.biz;if(!b)return;(c.bizPast||(c.bizPast=[])).push({name:b.name,ind:b.ind,years:b.years,how,age:c.age,...(b.hired?{hired:1}:{})});if(b.heat&&!b.hired&&how==="sold")c.bizHeat={name:b.name,age:c.age};c.biz=null}
 function bizFallout(d,conf,line){const b=C().biz;if(!b)return;bizBrand(b,d);bizConf(b,conf);write(line+b.name+". Brand "+(d>0?"+":"−")+Math.abs(d)+(b.pub?", confidence −"+Math.abs(conf):"")+".")}
 function bizDemandUnits(b,p,m=bizMarket()){
  const i=bizInd(b.ind),d=m.d[i.id],comp=m.c[i.id],n=b.products.length;
@@ -1809,7 +1820,7 @@ function bizDemandUnits(b,p,m=bizMarket()){
 function bizForecast(b){let rev=0,cogs=0;for(const p of b.products){const sold=Math.min(p.units,bizDemandUnits(b,p));rev+=sold*p.price;cogs+=p.units*p.sup.cost}
  return{rev:Math.round(rev),cogs:Math.round(cogs),payroll:bizPayroll(b),rent:bizRent(b),salary:b.salary}}
 // Buyers pay more for a longer track record, so flipping a new company doesn't pay. "track" is the history a bought company came with.
-function bizValue(b=C().biz){return b?Math.max(0,Math.round(b.capital-(b.loan||0)+Math.max(0,b.net)*Math.min(5,(b.years+(b.track||0))*1.5)+px(bizInd(b.ind).cost)*b.locs*.3)):0}
+function bizValue(b=C().biz){return b?Math.max(0,Math.round(b.capital-(b.loan||0)+(Math.max(0,b.net)+(b.fudge||0))*Math.min(5,(b.years+(b.track||0))*1.5)+px(bizInd(b.ind).cost)*b.locs*.3)):0}
 // ---- Ownership: outside investors, the stock market and your stake ----
 const bizOwn=b=>b.own??100;
 const bizCap=b=>b.pub?Math.round(b.pub.price*b.pub.shares):bizValue(b);
@@ -1821,8 +1832,8 @@ function bizDilute(b,pct,name){const k=1-pct/100;b.own=bizOwn(b)*k;b.holders=(b.
 // With shareholders in the room, the board limits what you can take out.
 function bizPayCap(b){return Math.max(px(20000),Math.round(Math.max(0,b.net)*.15))}
 // You can't pay yourself out of money the company borrowed. A profitable company with no debt has no limit.
-function bizPayMax(b){return bizOutside(b)?bizPayCap(b):b.loan>0?Math.max(px(20000),Math.min(Math.max(0,b.capital-b.loan),Math.round(Math.max(0,b.net)*.5))):Math.max(px(20000),Math.round(b.capital))}
-function bizBonusCap(b){const spare=Math.floor(Math.max(0,b.capital-(b.loan||0)));return bizOutside(b)?Math.min(Math.floor(spare*.5),Math.floor(Math.max(0,b.net)*.25)):spare}
+function bizPayMax(b){return b.hired?b.salary:bizOutside(b)?bizPayCap(b):b.loan>0?Math.max(px(20000),Math.min(Math.max(0,b.capital-b.loan),Math.round(Math.max(0,b.net)*.5))):Math.max(px(20000),Math.round(b.capital))}
+function bizBonusCap(b){const spare=Math.floor(Math.max(0,b.capital-(b.loan||0)));return bizOutside(b)?Math.min(Math.floor(spare*.5),Math.floor(Math.max(0,b.net)*(b.hired?.1:.25))):spare}
 const BIZ_FUNDS=["Quillon Capital","Brightwater Partners","Ashgrove Ventures","Tallow Street Fund","Mrs. Oyelaran","The Pemberton Trust","Sandpiper Angels","Kestrel Holdings"];
 // name, cost as a share of startup cost, brand gained
 const BIZ_ADS=[["Flyers and posters",.01,6],["Local ads",.03,14],["Creator partnership",.05,20],["TV spot",.12,35]];
@@ -1847,6 +1858,32 @@ const BIZ_EV={
  bank:["The bank wants a meeting","The company account is empty and the bank is worried. If it stays this deep in the red, it closes for good.",[]],
  vote:["The board calls a vote","Shareholders have lost confidence and want a new CEO.",["Make your case","Step down"]]
 };
+// More yearly prompts, as data so both engines read the same table (world.json).
+// c: choices. b label, r hint, cost share of company size, p odds of "ok", ps the stat that moves those odds; ok/bad effects.
+const BIZ_PROMPTS=[
+ {"id":"strike","t":"The staff walked out","x":"Your workers are outside {co} with signs. They want better conditions.","c":[{"b":"Sit down and negotiate","r":"morale up","cost":0.04,"ok":{"t":"You met them halfway and the signs came down.","mor":14,"perf":2,"stress":3,"karma":3}},{"b":"Replace them","r":"morale and brand down","ok":{"t":"You brought in new people. Nobody has forgotten it.","mor":-15,"brand":-8,"karma":-8}},{"b":"Wait it out","p":0.4,"ps":"smarts","ok":{"t":"They came back after two weeks. You gave nothing away.","mor":-4,"stress":4},"bad":{"t":"The strike dragged on and orders were lost.","mor":-10,"cap":-0.06,"stress":8}}],"need":"unhappy"},
+ {"id":"recall","t":"A faulty batch","x":"A batch of {prod} left the {place} with a defect. Nobody outside knows yet.","c":[{"b":"Recall all of it","r":"brand up","cost":0.05,"ok":{"t":"You recalled every one. Customers noticed the honesty.","brand":5,"karma":6,"stress":3}},{"b":"Fix it quietly","p":0.55,"ok":{"t":"You swapped the bad ones out and nobody asked.","karma":-3},"bad":{"t":"The defect made the news before you did.","brand":-18,"conf":-12,"karma":-6,"stress":6}},{"b":"Blame the supplier","p":0.5,"ps":"charm","ok":{"t":"The supplier took the blame and the bill.","cap":0.01,"karma":-2},"bad":{"t":"The supplier had proof. You looked dishonest.","brand":-10,"conf":-6,"mood":-3}}]},
+ {"id":"taxman","t":"The tax office calls","x":"They want to go through three years of receipts from {co}.","c":[{"b":"Hire an accountant","r":"no surprises","cost":0.015,"ok":{"t":"Your accountant handled it. Every page checked out.","stress":1}},{"b":"Handle it yourself","p":0.5,"ps":"smarts","ok":{"t":"You sorted it all out and learned a lot doing it.","smarts":1,"perf":3,"stress":3},"bad":{"t":"You missed a form. The penalty was painful.","cap":-0.05,"stress":7}}]},
+ {"id":"fire","t":"Fire at the {place}","x":"A fire broke out overnight. Everyone is safe, but the damage is real.","c":[{"b":"Rebuild it better","r":"morale up","cost":0.05,"ok":{"t":"The new {place} is safer and nicer than the old one.","mor":7,"karma":2,"brand":2}},{"b":"Patch it up","r":"morale −6","cost":0.02,"ok":{"t":"You're open again. The staff can still smell smoke.","mor":-6}},{"b":"Close for a while","r":"lost sales, some rest","ok":{"t":"The doors stayed shut for two months.","cap":-0.035,"brand":-5,"stress":-4}}]},
+ {"id":"theft","t":"Stock keeps vanishing","x":"Shelves come up short every week. {n} was on shift each time.","c":[{"b":"Install cameras","r":"morale −4","cost":0.01,"ok":{"t":"The thefts stopped the day the cameras went up.","cap":0.01,"mor":-4}},{"b":"Confront {n}","p":0.5,"ps":"charm","ok":{"t":"{n} admitted it and paid back what was taken.","cap":0.02,"stress":2},"bad":{"t":"It wasn't {n}. The whole team heard about it.","mor":-10,"karma":-3}},{"b":"Let it go","r":"losses continue","ok":{"t":"It kept happening, a little at a time.","cap":-0.02}}],"need":"staff"},
+ {"id":"interview","t":"A reporter wants your story","x":"A magazine wants to profile the person behind {co}.","c":[{"b":"Turn on the charm","p":0.55,"ps":"charm","ok":{"t":"The piece made you sound like a visionary.","brand":14,"fame":4,"mood":5},"bad":{"t":"The piece made you sound full of yourself.","brand":-8,"fame":1,"mood":-5}},{"b":"Praise the team","r":"morale and brand up","ok":{"t":"The staff framed the article.","mor":10,"brand":4}},{"b":"Say no","r":"less stress","ok":{"t":"You kept your head down and your evening free.","stress":-2}}]},
+ {"id":"viral","t":"{prod} is everywhere","x":"A video of {prod} has millions of views. Orders are pouring in.","c":[{"b":"Go all in","cost":0.03,"p":0.6,"ps":"perf","ok":{"t":"You kept up with every order. What a year.","cap":0.1,"brand":15,"fame":3,"mood":6,"stress":5},"bad":{"t":"By the time you caught up, the trend was over.","mood":-4,"stress":6}},{"b":"Enjoy the moment","r":"a small boost","ok":{"t":"Sales got a nice bump and life stayed calm.","cap":0.03,"brand":6,"mood":3}}]},
+ {"id":"charity","t":"A cause close to home","x":"A local shelter asks {co} for help before winter.","c":[{"b":"Write a check","r":"karma and brand up","cost":0.02,"ok":{"t":"The shelter named a room after {co}.","karma":8,"brand":5,"mood":3}},{"b":"Send the staff to help","r":"morale up, performance −2","ok":{"t":"The team spent a week helping out and came back closer.","karma":5,"mor":6,"perf":-2}},{"b":"Decline","r":"karma down","ok":{"t":"You said it wasn't the right time.","karma":-3}}]},
+ {"id":"kinjob","t":"A job for {kin}?","x":"{kin} needs work and asks if there is a place at {co}.","c":[{"b":"Hire {kin}","r":"closer, one more employee","ok":{"t":"{kin} starts on Monday and has already told everyone.","kin":1,"close":12,"mor":-2}},{"b":"Pay for training","r":"closer","cost":0.005,"ok":{"t":"You paid for a course instead. {kin} was touched.","close":6,"karma":3}},{"b":"Say no","r":"relationship −10","ok":{"t":"{kin} said it was fine. It didn't sound fine.","close":-10,"stress":2}}],"need":"family"},
+ {"id":"burnout","t":"Running on empty","x":"You fell asleep in a meeting. Your team pretended not to see.","c":[{"b":"Take a month off","r":"stress −18, performance −6","ok":{"t":"You slept, walked and forgot what day it was.","stress":-18,"health":3,"mood":4,"perf":-6}},{"b":"Hand off some work","r":"stress −8","cost":0.01,"ok":{"t":"Somebody else runs the morning meeting now.","stress":-8,"mor":3}},{"b":"Push through","p":0.5,"ok":{"t":"You got it all done. It was close.","perf":8,"stress":4},"bad":{"t":"Your body made the decision for you.","health":-12,"stress":8,"mood":-6}}],"need":"stress"},
+ {"id":"romance","t":"Two employees are dating","x":"{n} and a coworker are not hiding it very well.","c":[{"b":"Congratulate them","r":"morale up","ok":{"t":"The whole {place} is rooting for them.","mor":5,"mood":2}},{"b":"Set some ground rules","r":"performance up, morale down","ok":{"t":"They rolled their eyes and got back to work.","mor":-3,"perf":2}},{"b":"Split them up","r":"morale −9","ok":{"t":"You moved one of them to nights. It felt petty.","mor":-9,"karma":-3}}],"need":"staff"},
+ {"id":"complaint","t":"A complaint lands on your desk","x":"Someone reports that {n} has been treating people badly.","c":[{"b":"Investigate it properly","r":"morale and karma up","cost":0.015,"ok":{"t":"You heard everyone out and dealt with it fairly.","mor":8,"karma":5,"stress":3}},{"b":"Make it go away","p":0.55,"ok":{"t":"Nobody mentioned it again, at least to you.","mor":-8,"karma":-8},"bad":{"t":"The story got out, and so did your part in it.","brand":-15,"conf":-10,"cap":-0.05,"karma":-8,"stress":6}},{"b":"Fire {n}","r":"one fewer employee","ok":{"t":"{n} was gone by lunch. The room breathed out.","fire":1,"mor":3}}],"need":"staff"},
+ {"id":"bigorder","t":"The biggest order yet","x":"A hotel chain wants more than {co} has ever made at once.","c":[{"b":"Take the order","p":0.58,"ps":"perf","ok":{"t":"You delivered on the last possible day. They paid in full.","cap":0.09,"perf":4,"stress":5,"mood":4},"bad":{"t":"You couldn't deliver, and they told people.","brand":-8,"cap":-0.03,"stress":7}},{"b":"Ask for half up front","p":0.5,"ps":"charm","ok":{"t":"They agreed, and it paid for everything.","cap":0.06,"perf":2,"stress":2},"bad":{"t":"They found somebody less cautious.","mood":-2}},{"b":"Turn it down","r":"no risk","ok":{"t":"You stuck to what you could do well.","stress":-1}}]},
+ {"id":"neighbors","t":"The neighbors are angry","x":"People living near your {place} say it is loud and dirty.","c":[{"b":"Clean it up","r":"karma and brand up","cost":0.025,"ok":{"t":"You fixed the noise and planted some trees.","karma":6,"brand":4}},{"b":"Send free {prod}","r":"a small gesture","cost":0.008,"ok":{"t":"It bought you some goodwill.","brand":2}},{"b":"Ignore them","p":0.55,"ok":{"t":"They got tired of complaining.","karma":-6},"bad":{"t":"They took it to the evening news.","brand":-12,"conf":-5,"karma":-6,"stress":4}}]},
+ {"id":"copycat","t":"Somebody copied {prod}","x":"A rival is selling something that looks exactly like yours.","c":[{"b":"Take them to court","cost":0.03,"p":0.5,"ps":"smarts","ok":{"t":"The judge agreed with you. They paid up.","cap":0.08,"mood":4,"stress":4},"bad":{"t":"The judge didn't see the resemblance.","stress":7,"mood":-3}},{"b":"Make yours better","r":"brand up","cost":0.015,"ok":{"t":"The new version left the copy behind.","brand":8,"perf":2}},{"b":"Shrug it off","r":"brand −6","ok":{"t":"Some customers can't tell the difference.","brand":-6}}]},
+ {"id":"idea","t":"An idea from the floor","x":"{n} has a plan to change how things are done at {co}.","c":[{"b":"Try it","cost":0.015,"p":0.55,"ps":"smarts","ok":{"t":"It worked. Everyone wants to know who thought of it.","cap":0.04,"mor":6,"perf":4},"bad":{"t":"It didn't work, but people liked being asked.","mor":3,"perf":-2}},{"b":"Say thanks","r":"morale +2","ok":{"t":"You wrote it down and meant it.","mor":2}},{"b":"Take the credit","r":"performance up, karma down","ok":{"t":"The idea is yours now. {n} knows it isn't.","perf":5,"mor":-7,"karma":-6}}],"need":"staff"},
+ {"id":"award","t":"Boss of the year?","x":"You're up for a local business award.","c":[{"b":"Go and work the room","p":0.5,"ps":"perf","ok":{"t":"They called your name. You even remembered your speech.","fame":5,"brand":10,"mood":8},"bad":{"t":"Somebody else won. The dinner was good.","mood":-2,"charm":1}},{"b":"Send the team instead","r":"morale up","ok":{"t":"They had the best night of the year.","mor":9,"karma":2}}],"need":"good"},
+ {"id":"checkup","t":"Your body is asking for help","x":"You had to sit down halfway through the stairs at {co}.","c":[{"b":"See a doctor","r":"health up, performance −3","ok":{"t":"You got help early and made some changes.","health":8,"perf":-3,"stress":-4}},{"b":"Blame the coffee","p":0.5,"ok":{"t":"It passed. You're fine, probably.","stress":2},"bad":{"t":"It wasn't the coffee.","health":-12,"mood":-4}}],"need":"health"},
+ {"id":"mentor","t":"A student asks for an hour","x":"A business student wants to learn how you run {co}.","c":[{"b":"Take them under your wing","r":"karma up","ok":{"t":"Explaining it made you better at it.","karma":5,"smarts":1,"mood":3,"perf":-1}},{"b":"Put them to work","r":"a little money, karma down","ok":{"t":"Free help for a summer. They learned to make coffee.","cap":0.005,"karma":-3}},{"b":"No time","r":"nothing changes","ok":{"t":"You never answered the email."}}]},
+ {"id":"cuts","t":"The board wants cuts","x":"The owners of {co} think it costs too much to run.","c":[{"b":"Cut jobs","r":"board happy, morale −16","ok":{"t":"The numbers look better. The {place} feels empty.","fire":1,"cap":0.04,"conf":12,"mor":-16,"karma":-7,"stress":4}},{"b":"Show them another plan","p":0.5,"ps":"smarts","ok":{"t":"They liked your plan more than theirs.","conf":9,"perf":3},"bad":{"t":"They called it wishful thinking.","conf":-10,"stress":4}},{"b":"Stand by your staff","r":"morale up, board −12","ok":{"t":"Word got around that you had their backs.","mor":9,"karma":5,"conf":-12}}],"need":"hired"}
+];
+// How each choice in the older prompts lands on you personally.
+const BIZ_FEEL={"inspect":[{"stress":3},{"karma":-6,"stress":4},{"karma":-4}],"review":[{"karma":2},{"stress":5},{"mood":-2}],"shortage":[{"stress":2},{"mood":-2},{"karma":-2}],"pricewar":[{"stress":3},{"stress":3},{"stress":5}],"raise":[{"karma":4,"mood":2},{"karma":2},{"karma":-4,"stress":4}],"lawsuit":[{"stress":3},{"stress":9}],"breakin":[{"karma":5},{"karma":-8,"stress":4}],"abroad":[{"stress":6,"mood":3},{}],"poach":[{},{"mood":-2}],"bank":[{"stress":5},{"mood":-5,"stress":5},{"mood":-3},{"stress":10}],"vote":[{"stress":8},{}]};
 // One-off costs grow with the company, but slower than it does.
 const bizK=b=>px(bizInd(b.ind).cost)*Math.sqrt(b.locs);
 // The known costs and odds behind each choice, shown before you pick.
@@ -1862,20 +1899,50 @@ function bizOdds(id,b){const K=bizK(b),m=f=>money(Math.round(K*f));
 function bizEvent(id,rows,meters){const b=C().biz,E=BIZ_EV[id];queueP({kind:"bizev",ctx:{id,n:rows?.n},cat:"Business",title:E[0],tone:"friend",text:E[1],rows:rows?.r||bizOdds(id,b),meters,choices:rows?.o||opts(...E[2])})}
 // In the red, the bank steps in before anything collapses.
 function bizBank(b){const need=-b.capital,shut=Math.floor(b.locs/3);
- bizEvent("bank",{n:need,r:[["The company owes",money(need)],["Close a third",shut?shut+" locations · morale −15":"Not enough locations"],["Give the bank 30%",bizOwn(b)>40?"They clear the shortfall":"You own too little"]],o:opts(["Put in your own cash",C().money>=need],["Close a third of locations",shut>0],["Give the bank 30%",bizOwn(b)>40],"Take your chances")})}
-function bizCollapse(b){const c=C(),name=b.name,n=Math.round(bizWage(b)*b.staff.length*.1);bizGone("went under");add("mood",-20);add("stress",20);creditRecord().misses.push(c.age);
+ bizEvent("bank",{n:need,r:[["The company owes",money(need)],["Close a third",shut?shut+" locations · morale −15":"Not enough locations"],["Give the bank 30%",bizOwn(b)>40?"They clear the shortfall":"You own too little"]],o:opts(["Put in your own cash",!b.hired&&C().money>=need],["Close a third of locations",shut>0],["Give the bank 30%",bizOwn(b)>40],"Take your chances")})}
+function bizCollapse(b){const c=C(),name=b.name,n=Math.round(bizWage(b)*b.staff.length*.1);bizGone("went under");add("mood",-20);add("stress",20);if(b.hired){write(name+" went bankrupt while you were in charge. You're out of a job.","−20 Mood · +20 Stress");return}creditRecord().misses.push(c.age);
  write(name+" went bankrupt and closed its doors. Your credit took a hit.","−20 Mood · +20 Stress");
  queueP({kind:"link",ctx:{id:"wages",n,name},cat:"Business",title:"The last payroll",tone:"no",text:name+" is gone and the staff never got their final checks. The law says you don't have to pay them yourself.",rows:[["Final wages",money(n)],["Your cash",money(c.money)]],choices:opts(["Pay them yourself",c.money>=n],"Walk away")})}
+// Who and what a prompt can mention, and whether it makes sense for this company and this life.
+function bizFits(x,b){const c=C(),w=x.need||"";
+ return w==="staff"?b.staff.length>1:w==="unhappy"?b.staff.length>1&&bizMorale(b)<55:w==="big"?b.locs>1:w==="family"?!!bizKin(b):w==="stress"?c.stress>=65:w==="health"?c.st.health<50:w==="good"?b.perf>=60&&b.net>0:w==="hired"?!!b.hired:true}
+const bizKin=b=>alive().filter(p=>["sibling","child","mother","father","spouse","partner"].includes(p.rel)&&p.age>=18&&p.age<70&&!b.staff.some(s=>s.kin===p.id)).sort((x,y)=>y.close-x.close)[0];
+const bizStat=(b,k)=>k==="perf"?b.perf:k==="morale"?bizMorale(b):C().st[k]??50;
+const bizChance=(b,o)=>o.p==null?1:Math.min(.92,Math.max(.08,o.p+(o.ps?(bizStat(b,o.ps)-50)/250:0)));
+const bizFill=(t,w)=>t.replace(/\{(\w+)\}/g,(m,k)=>w[k]??m);
+function bizPrompt(x){const b=C().biz,s=b.staff.length?pick(b.staff):null,k=x.need==="family"?bizKin(b):null,w={co:b.name,n:s?.name||"a worker",prod:pick(b.products).name,place:bizInd(b.ind).place,kin:k?.first||"",kid:k?.id||"",sid:s?.id||""};
+ const K=bizK(b),rows=x.c.map(o=>[bizFill(o.b,w),[o.cost?money(Math.round(K*o.cost)):"",o.p==null?"":Math.round(bizChance(b,o)*100)+"% it works"+(o.ps?" ("+({perf:"performance"}[o.ps]||o.ps)+")":""),o.r||""].filter(Boolean).join(" · ")]);
+ queueP({kind:"bizev",ctx:{id:x.id,...w},cat:"Business",title:cap(bizFill(x.t,w)),tone:"friend",text:bizFill(x.x,w),rows,choices:opts(...x.c.map(o=>bizFill(o.b,w)))})}
 function bizRollEvent(){
  const c=C(),b=c.biz;if(!b||b.years<1||c.prison)return;
+ if(b.hired&&b.board<25&&ch(.7))return bizEvent("vote",{r:[["If you lose","You're out, with half a year's pay"]]},[["Board confidence",b.board]]);
  if(b.pub&&b.pub.conf<25&&bizOwn(b)<50&&(bizOwn(b)<20||ch(.6)))return bizEvent("vote",{r:[["Your stake",Math.round(bizOwn(b))+"%"]]},[["Shareholder confidence",b.pub.conf]]);
- if(b.years>=3&&ch(b.pub?.07:.04)){const total=Math.round(bizCap(b)*ri(125,160)/100);return bizEvent("takeover",{n:total,r:[["Offer for the company",money(total)],["Your share",money(Math.round(total*bizOwn(b)/100))]]})}
- if(!ch(.35))return;
+ if(!b.hired&&b.years>=3&&ch(b.pub?.07:.04)){const total=Math.round(bizCap(b)*ri(125,160)/100);return bizEvent("takeover",{n:total,r:[["Offer for the company",money(total)],["Your share",money(Math.round(total*bizOwn(b)/100))]]})}
+ if(!ch(.65))return;
  const pool=["inspect","review","shortage","pricewar","raise","lawsuit","breakin"];if(b.years>=2&&b.capital>=px(bizInd(b.ind).cost))pool.push("abroad");if(b.staff.length)pool.push("poach");
- bizEvent(pick(pool))}
-function bizResolve(p,i){
+ // The same prompt never comes back within five years.
+ const seen=b.seen||(b.seen={}),fresh=id=>seen[id]==null||c.age-seen[id]>=5,all=[...pool,...BIZ_PROMPTS.filter(x=>bizFits(x,b)).map(x=>x.id)].filter(fresh);if(!all.length)return;
+ const id=pick(all),x=BIZ_PROMPTS.find(q=>q.id===id);seen[id]=c.age;if(x)bizPrompt(x);else bizEvent(id)}
+// Everything a choice can touch: the company's bars and yours.
+function bizFx(b,e,w={}){const K=bizK(b);
+ if(e.brand)bizBrand(b,e.brand);if(e.perf)b.perf=clamp(b.perf+e.perf);if(e.conf)bizConf(b,e.conf);if(e.mor)for(const s of b.staff)s.morale=clamp(s.morale+e.mor);if(e.cap)b.capital+=Math.round(K*e.cap);
+ for(const k of ["mood","stress","karma","smarts","health","charm"])if(e[k])add(k,e[k]);if(e.fame)publicFameChange(e.fame);
+ if(e.close&&w.kid)closer(w.kid,e.close);if(e.fire)b.staff=b.staff.filter(s=>s.id!==w.sid);
+ if(e.kin){const p=person(w.kid);if(p)b.staff.push({id:uid(),name:p.first+" "+p.last,role:pick(bizInd(b.ind).roles),morale:80,skill:clamp(Math.round((p.smarts??50)*.6+20)),kin:p.id})}}
+const bizBars=b=>({Performance:b.perf,Brand:b.brand||0,Morale:bizMorale(b),Confidence:b.pub?b.pub.conf:b.hired?b.board:null});
+// Shows what the choice did to the company; your own bars are shown by the normal result popup.
+function bizResolve(p,i){const b=C().biz;if(!b)return;const was=bizBars(b),cap0=b.capital,jobs=b.staff.length;S.verdict=null;
+ const good=bizResolve0(p,i);if(S.verdict||["lawyer","trial","plea"].includes(S.pending?.kind)||!C().alive)return;
+ if(C().biz!==b){S.verdict={kicker:"Business",title:p.title,tone:good===false?"no":"yes",art:"briefcase"};return}
+ const now=bizBars(b),rows=[];let sum=0;for(const k in now)if(now[k]!=null&&now[k]!==was[k]){rows.push([k,signed(now[k]-was[k])]);sum+=now[k]-was[k]}
+ if(b.staff.length!==jobs)rows.push(["Employees",signed(b.staff.length-jobs)]);const d=b.capital-cap0;if(d)rows.push(["Company capital",(d>0?"+":"−")+money(Math.abs(d))]);
+ S.verdict={kicker:"Business",title:p.title,tone:(good??sum>=0)?"yes":"no",rows:rows.length?rows:undefined,art:"briefcase"}}
+function bizResolve0(p,i){
  const c=C(),b=c.biz;if(!b)return;const K=bizK(b),id=p.ctx.id;
  const pay=f=>{const n=Math.round(K*f);b.capital-=n;return money(n)},brand=d=>bizBrand(b,d),conf=d=>bizConf(b,d),mor=d=>{for(const s of b.staff)s.morale=clamp(s.morale+d)};
+ const x=BIZ_PROMPTS.find(q=>q.id===id);
+ if(x){const o=x.c[i],ok=ch(bizChance(b,o));if(o.cost)pay(o.cost);const e=ok?o.ok:o.bad;bizFx(b,e,p.ctx);write(bizFill(e.t,p.ctx));return o.p==null?undefined:ok}
+ bizFx(b,BIZ_FEEL[id]?.[i]||{});
  let msg="";
  if(id==="inspect"){if(i===0)msg="You fixed every item for "+pay(.03)+". The inspector signed off.";else if(i===1){const f=pay(.01);if(ch(.25)){pay(.08);brand(-20);conf(-15);c.record++;msg="The inspector reported the bribe. There is a fine, a news story and a court date.";write(msg);startTrial("bribing an official",[0,2],"You were charged with bribing a safety inspector.");return}else msg="The problem quietly went away for "+f+"."}else if(ch(.4)){msg="Ignoring it cost you a "+pay(.06)+" fine.";brand(-10)}else msg="Nothing came of it, this time."}
  if(id==="review"){if(i===0){const f=pay(.01);brand(ri(2,6));msg="You apologized and refunded the table. It cost "+f+" and landed well."}else if(i===1){if(ch(.5)){brand(18);msg="Your comeback went viral. People love it."}else{brand(-20);conf(-8);msg="It looked petty. People are boycotting."}}else{brand(-6);msg="The story faded, slowly."}}
@@ -1891,8 +1958,26 @@ function bizResolve(p,i){
   else if(i===2){bizDilute(b,30,"The bank");b.capital=Math.max(0,b.capital);msg="The bank cleared the shortfall and now owns 30% of "+b.name+"."}
   else msg="You asked the bank for one more year."}
  if(id==="takeover"){if(i===0){bizExit(p.ctx.n,"You sold "+b.name+" to a larger rival.");return}conf(bizOwn(b)<50?-10:0);msg="You turned the buyer away."}
- if(id==="vote"){if(i===0&&ch(Math.min(.85,b.pub.conf/100+b.perf/200+.1))){b.pub.conf=40;msg="You won the vote. You keep the job, for now."}else{bizExit(Math.round(bizCap(b)*.85),i===0?"The board removed you from "+b.name+".":"You stepped down from "+b.name+".");return}}
+ if(id==="vote"){if(i===0&&ch(Math.min(.85,(b.hired?b.board:b.pub.conf)/100+b.perf/200+.1+(c.st.charm-50)/300))){if(b.hired)b.board=45;else b.pub.conf=40;msg="You won the vote. You keep the job, for now."}else if(b.hired){bizLeave(i===0?"fired":"resigned",.5);return false}else{bizExit(Math.round(bizCap(b)*.85),i===0?"The board removed you from "+b.name+".":"You stepped down from "+b.name+".");return false}}
  write(msg)}
+// ---- A company somebody else owns ----
+// Leaving a hired job: severance is a share of your yearly pay.
+function bizLeave(how,part){const c=C(),b=c.biz,n=Math.round(b.salary*part);c.money+=n;bizGone(how);if(how==="fired")add("mood",-12);write((how==="fired"?"The board of "+b.name+" fired you.":"You stepped down as CEO of "+b.name+".")+(n?" You left with "+money(n)+" in severance.":""));return n}
+// Three roads to the top: start one, buy one, or be asked. Boards want a senior executive or someone who has done it before.
+function ceoOffer(){const c=C();if(c.biz||c.prison||c.fugitive||c.retired||!c.alive||c.age<28||c.age>68||inCollege()||c.record>1)return;
+ const j=c.job,top=j?.id==="exec"&&j.level>=j.titles.length-1&&j.perf>=65&&j.yal>=1,past=(c.bizPast||[]).filter(x=>x.years>=2&&!["went under","fired"].includes(x.how)).at(-1);
+ if(!(top&&ch(.22)||past&&c.age-past.age>=2&&ch(.08)))return;
+ const i=pick(BIZ_IND),locs=Math.max(ri(2,8),Math.ceil(3000000/i.cost)),size=i.cost*locs,m=bizMarket(),net=Math.round(px(size)*(.08+m.d[i.id]/100*.18)*ri(75,125)/100),salary=Math.round(px(150000)*(1+Math.log10(size/1000000))/1000)*1000,name=bizName(),own=pick(BIZ_FUNDS);
+ linkP("ceo","Business","They want you as CEO",own+" owns "+name+" and is looking for someone to run it."+(j?" You would leave your job as "+jobTitle(j).toLowerCase()+".":""),[["Industry",i.name],["Locations",locs.toLocaleString()],["Last year's profit",money(net)],["Salary",money(salary)],["Ask for more",Math.round(ceoPush()*100)+"% they agree (charm)"]],opts("Take the job","Ask for 20% more","Turn it down"),{ind:i.id,name,own,locs,net,salary})}
+const ceoPush=()=>Math.min(.85,Math.max(.15,.45+(C().st.charm-50)/150));
+function ceoAnswer(x,i){const c=C();const no=t=>{write(t);S.verdict={kicker:"Business",title:"No deal",tone:"no",art:"briefcase"}};
+ if(i===2){write("You turned down the top job at "+x.name+".");return}
+ let pay=x.salary;if(i===1){if(ch(ceoPush()))pay=Math.round(pay*1.2);else if(ch(.4))return no(x.own+" didn't like the counter-offer and hired somebody else.")}
+ const cost=px(bizInd(x.ind).cost),b=bizCreate(x.ind,x.name,x.locs,Math.round(cost*.25*x.locs),0);Object.assign(b,{hired:1,own:0,holders:[{name:x.own,pct:100}],salary:pay,board:60,net:x.net,rev:Math.round(x.net*2.9),track:4});
+ add("mood",10);write("You became CEO of "+b.name+" on "+money(pay)+" a year.","+10 Mood");S.verdict={kicker:"Business",title:"You got the corner office",tone:"yes",art:"briefcase",rows:[["Company",b.name],["Salary",money(pay)],["Board confidence","60"]]}}
+// ---- Cooking the books ----
+const bizCaught=b=>Math.min(.6,.1+.08*(b.heat||0)+(b.pub?.1:0));
+function bizAudit(b){const fine=Math.round((b.fudge||0)*.5+bizK(b)*.03);b.fudge=0;b.heat=0;b.capital-=fine;bizBrand(b,-25);bizConf(b,-30);const name=b.name;write("Auditors found the fake numbers at "+name+". The fine was "+money(fine)+".","Brand −25");if(b.hired)bizLeave("fired",0);startTrial("cooking the books",[1,5],"You were charged with faking the accounts of "+name+".")}
 // The market reprices a public company once a year, and shareholders react.
 function bizPublicYear(b,net){
  const P=b.pub,mood=bizMood(),old=P.price;
@@ -1903,16 +1988,28 @@ function bizPublicYear(b,net){
  if(net>0&&P.payout){const total=Math.round(net*P.payout/100),mine=Math.round(total*bizOwn(b)/100);b.capital-=total;C().money+=mine;C().bizDiv=(C().bizDiv||0)+mine;P.conf=clamp(P.conf+Math.round(P.payout/5)-2);write("Dividends paid. Your share: "+money(mine)+".")}
  P.price=Math.max(.01,price);P.change=Math.round((P.price/old-1)*100);P.hist=[...(P.hist||[]),Math.round(P.price*100)/100].slice(-8);
  write(b.name+" shares "+(P.change>=0?"rose ":"fell ")+Math.abs(P.change)+"% to "+bizSharePrice(P.price)+".")}
-function bizCreate(ind,name,locs,capital,paid){
+function bizCreate(ind,name,locs,capital,paid,first){
  const c=C(),i=bizInd(ind),used=new Set();
- const b=c.biz={ind,name,locs,capital,invest:paid,salary:0,perf:ri(30,55),comp:2,years:0,net:0,rev:0,reports:[],staff:bizStaff(ind,4*locs),products:[]};
- for(const t of i.types.slice(0,2))b.products.push(bizProduct(t,used));
+ const b=c.biz={ind,name,locs,capital,invest:paid,salary:0,perf:ri(30,55),comp:2,years:0,net:0,rev:0,reports:[],staff:bizStaff(ind,4*Math.min(6,locs)),products:[]};
+ for(const t of [...i.types].sort((x,y)=>(y===first)-(x===first)).slice(0,2))b.products.push(bizProduct(t,used));
  for(const p of b.products)p.units=Math.max(1,Math.round(bizDemandUnits(b,p)*.9));
  if(c.job)endJob();
  return b
 }
+// Your side of it: what lifts or drags your performance as CEO each year. The CEO popup shows the same list.
+function bizDrive(b){const c=C(),L=[],r=b.reports,put=(k,t,n)=>{if(k)L.push([t,n])},mor=bizMorale(b);
+ put(c.st.smarts>=75,"Smarts",2);put(c.ed.degrees.some(d=>/business|mba|economics|accounting/i.test((d.field||"")+(d.name||""))),"Business degree",3);put(c.st.charm>=70,"Charm",1);
+ put(c.st.mood<30,"Low mood",-3);put(c.stress>80,"Stress",-4);put(c.st.health<35,"Poor health",-4);put(c.addict.alcohol>60,"Drinking",-4);
+ if(r[0]){put(r[0].net>0,"Profit",3);put(r[0].net<0,"Losses",-5);put(r[1]&&r[0].net>0&&r[0].net>r[1].net,"Growth",2);put(b.products.some(p=>(p.left||0)>p.units*.25),"Unsold stock",-3)}
+ put(b.staff.length&&mor>=65,"Happy staff",2);put(b.staff.length&&mor<35,"Unhappy staff",-3);return L}
 function bizYear(){
- const c=C(),b=c.biz;if(!b)return;
+ const c=C(),b=c.biz;
+ // A buyer can still find the fake numbers after you've sold.
+ if(c.bizHeat&&!c.prison){const h=c.bizHeat;if(c.age-h.age>3)c.bizHeat=null;else if(ch(.15)){c.bizHeat=null;write("The new owners of "+h.name+" found the fake numbers and called the police.");startTrial("cooking the books",[1,5],"You were charged with faking the accounts of "+h.name+" before you sold it.");return}}
+ if(!b)return;
+ if(b.hired&&(c.prison||c.fugitive))return bizLeave("fired",0);
+ if(b.heat&&!c.prison&&!c.fugitive&&ch(bizCaught(b)))return bizAudit(b);
+ if(b.fudge)b.fudge=0;else if(b.heat)b.heat--;
  // The year that just ended is settled at the demand you planned for; then the market moves.
  const last=S.bizM&&S.bizM.who===c.first+c.last?S.bizM:null,M=last||bizMarket(),was=M.d[b.ind];
  // A move abroad changes local prices.
@@ -1926,15 +2023,16 @@ function bizYear(){
  b.reports.unshift({age:c.age,rev:Math.round(rev),cogs:Math.round(cogs),payroll,rent,salary,tax,net,interest});b.reports.length=Math.min(10,b.reports.length);
  // Word of mouth: happy customers build the brand, and overcharging for ordinary quality burns it.
  const n=b.products.length;bizBrand(b,b.products.reduce((t,p)=>{const k=p.price/px(bizPrice(p.type));return t+(p.rating-50)/10+(k>=1.25&&p.sup.q<75?-20*(k-1):k<=.9?4:0)},0)/n+(fame()>30?(fame()-30)/10:0));
- const drift=(b.comp-2)*4;for(const s of b.staff)s.morale=clamp(s.morale+drift+ri(-8,6));
+ const drift=(b.comp-2)*4+(c.st.charm>=70?1:0)-(c.karma<25?2:0);for(const s of b.staff)s.morale=clamp(s.morale+drift+ri(-8,6));
  const quit=b.staff.filter(s=>s.morale<20&&ch(.5));if(quit.length){b.staff=b.staff.filter(s=>!quit.includes(s));write(quit.map(s=>s.name).join(", ")+" quit "+b.name+".")}
  // How well you run it depends on you: sharp, trained and rested leaders slip less.
- const away=c.prison||c.fugitive,biz=c.ed.degrees.some(d=>/business|mba|economics|accounting/i.test((d.field||"")+(d.name||"")));
- if(!away){b.care=null;b.perf=clamp(b.perf-ri(2,8)+(c.st.smarts>=75?2:0)+(biz?3:0)-(c.st.mood<30||c.stress>80?5:0))}
+ const away=c.prison||c.fugitive;
+ if(!away){b.care=null;b.perf=clamp(b.perf+ri(-2,2)+bizDrive(b).reduce((t,x)=>t+x[1],-6));if(b.perf>=60&&net>0&&ch(.3))add("smarts",1)}
  else if(b.care==="family")b.perf=clamp(Math.round((b.perf+(b.careFit||50))/2));
  else if(b.care==="hire"){b.perf=clamp(Math.round((b.perf+45)/2));const fee=Math.round(Math.max(0,net)*.1);b.capital-=fee;if(fee)write("The caretaker running "+b.name+" was paid "+money(fee)+".")}
  else b.perf=clamp(b.perf-20);
  write(b.name+(net>=0?" made "+money(net)+" after costs":" lost "+money(-net))+" this year."+(salary?" You drew a "+money(salary)+" salary.":""));
+ if(b.hired){const r=b.reports;b.board=clamp((b.board??60)+(net<0?-15:r[1]&&r[0].net<r[1].net*.9?-4:5)+(b.perf>=65?4:b.perf<35?-8:0))}
  if(b.pub)bizPublicYear(b,net);
  const now=bizMarket().d[b.ind];if(Math.abs(now-was)>=10)write("Demand for "+bizInd(b.ind).name.toLowerCase()+" is "+(now>was?"up":"down")+" to "+now+"/100. Check your production plan.");
  if(b.capital<0){if(b.warned&&b.capital<-px(bizInd(b.ind).cost)*.25*b.locs)return bizCollapse(b);b.warned=true;return bizBank(b)}
@@ -1968,6 +2066,7 @@ function lifeLink(n){const c=C();if(!c.alive||c.age<16)return;
 function splitCompany(p){const c=C(),b=c.biz;if(!b||bizOwn(b)<5)return;const share=Math.round(bizStake(b)*.3);if(share<1)return;
  linkP("split","Business","Dividing the company",p.first+"'s lawyer wants a piece of "+b.name+".",[["Hand over shares","30% of your stake"],["Buy them out",money(share)],["Company borrows it",money(share)]],opts("Hand over shares",["Pay from your own money",c.money>=share],["Let the company borrow it",(b.loan||0)+share<=bizValue(b)*.6]),{n:share,who:p.first+" "+p.last})}
 function resolveLink(p,i){const c=C(),a=c.actor,b=c.biz,x=p.ctx,s=x.slot&&a?.[x.slot],perf=n=>{if(s)s.perf=clamp(s.perf+n)},bp=n=>{if(b)b.perf=clamp(b.perf+n)},pay=n=>{c.money-=n;return money(n)};
+ if(x.id==="ceo")return ceoAnswer(x,i);
  if(x.id==="wages"){if(i===0){pay(x.n);add("karma",10);write("You paid the last wages at "+x.name+" out of your own pocket. The staff won't forget it.","+Karma")}else{add("karma",-10);add("mood",-3);write("You walked away from the last payroll at "+x.name+".","−Karma")}return}
  if(x.id==="name"){const A=c.actor??={skill:0,renown:0,credits:[],agent:null};if(i===0){A.nep=1;A.renown=Math.max(A.renown||0,x.fame);repAdd(-8);write("You'll audition under the family name. Doors open faster, and people whisper.")}else{repAdd(6);write("You decided any credit you earn will be your own.")}return}
  if(x.id==="care"&&b){const d=person(x.who);if(i===0&&d){b.care="family";b.careFit=30+Math.round(d.smarts*.5);closer(d.id,4);write(d.first+" is running "+b.name+" while you're away.")}else if(i===2){bizExit(Math.round(bizCap(b)*.6),"You sold "+b.name+" in a hurry.")}else{b.care="hire";write("A caretaker is running "+b.name+" for 10% of the profit.")}return}
@@ -1987,9 +2086,9 @@ function bizAction(cmd,v){v=v||{};return act(0,()=>{
  const c=C(),[op,arg]=String(cmd).split("|"),m=bizMarket(),b=c.biz,cash=n=>c.money>=n;
  if(op==="found"||op==="foundName"){const i=bizInd(arg),stop=bizStop(),cost=px(i.cost);if(stop)return bizNo(stop);
   const name=op==="foundName"&&ui.bizName?bizName():ui.bizName||bizName();ui.bizName=name;
-  return bizAsk("Start a "+i.name,"Open \""+name+"\"."+(c.job?" You'll leave your job.":""),[["Startup cost",money(cost)],["Includes","1 "+i.place+", 4 staff, "+money(Math.round(cost*.25))+" capital"]],[["Start the company","foundDo|"+i.id],["Another name","foundName|"+i.id],["Never mind","cancel"]],{meters:[["Demand",m.d[i.id]],["Competition",m.c[i.id]]]})}
+  return bizAsk("Start a "+i.name,"Open \""+name+"\"."+(c.job?" You'll leave your job.":""),[["Startup cost",money(cost)],["Includes","1 "+i.place+", 4 staff, "+money(Math.round(cost*.25))+" capital"]],[["Start the company","foundDo|"+i.id],["Another name","foundName|"+i.id],["Never mind","cancel"]],{meters:[["Demand",m.d[i.id]],["Competition",m.c[i.id]]],form:[{id:"bzfirst",label:"Main product",opts:i.types.map(t=>[t,t+" · "+bizUnit(px(bizPrice(t)))]),val:v.bzfirst||i.types[0]}]})}
  if(op==="foundDo"){const i=bizInd(arg),stop=bizStop(),cost=px(i.cost);if(stop)return bizNo(stop);if(!cash(cost))return bizNo("You need "+money(cost)+" to start this company.");
-  c.money-=cost;const nb=bizCreate(i.id,ui.bizName||bizName(),1,Math.round(cost*.25),cost);ui.bizName=null;write("You opened "+nb.name+", a "+i.name+".");return bizSalaryAsk(nb,"You opened "+nb.name+"!")}
+  c.money-=cost;const nb=bizCreate(i.id,ui.bizName||bizName(),1,Math.round(cost*.25),cost,v.bzfirst);ui.bizName=null;write("You opened "+nb.name+", a "+i.name+".");return bizSalaryAsk(nb,"You opened "+nb.name+"!")}
  if(op==="buyView"){const L=m.sale[+arg],stop=bizStop();if(!L||L.sold)return bizNo("That company is no longer for sale.");if(stop)return bizNo(stop);const i=bizInd(L.ind),lo=Math.round(L.price*.7);
   return bizAsk(L.name,i.name+" business."+(c.job?" You'll leave your job.":""),[["Price",money(L.price)],["Owner's claim, revenue / net",money(L.rev)+" / "+money(L.net)],["Profit margin",Math.round(L.net/L.rev*100)+"%"],["Company capital",money(L.capital)],["Staff / "+i.place+"s",L.locs*4+" / "+L.locs]],[["Make an offer","buy|"+L.id]],{meters:[["Demand",m.d[i.id]],["Competition",m.c[i.id]]],form:[{id:"pf1",type:"range",label:"Offer",min:lo,max:L.price,step:Math.max(1,Math.round((L.price-lo)/100)),val:L.price}]})}
  if(op==="buy"){const L=m.sale[+arg],stop=bizStop();if(!L||L.sold)return bizNo("That company is no longer for sale.");if(stop)return bizNo(stop);const offer=Math.min(L.price,Math.max(0,Math.round(+v.pf1||L.price)));
@@ -1999,16 +2098,29 @@ function bizAction(cmd,v){v=v||{};return act(0,()=>{
  if(!b)return bizNo("You don't run a company.");
  if(c.prison)return bizNo("You can't run the company from a cell.");
  const i=bizInd(b.ind),once=k=>{if(yrCount("biz"+k))return false;yrBump("biz"+k);return true};
+ if(b.hired){
+  if(["salaryDo","invest","investDo","raiseCap","dealDo","ipo","ipoDo","sell","sellDo"].includes(op))return bizNo("You run this company, but you don't own it.");
+  const odds=Math.min(.9,Math.max(.05,.25+b.perf/250+(c.st.charm-50)/250+(b.net>0?.1:-.2)));
+  if(op==="salary")return bizAsk("Ask for a raise","The board sets your pay.",[["Salary",money(b.salary)],["Chance they agree",Math.round(odds*100)+"%"],["If they say no","Board confidence −6"]],[["Ask the board","raiseMe"],["Never mind","cancel"]],{meters:[["Board confidence",b.board],["Your performance",b.perf]]});
+  if(op==="raiseMe"){if(!once("payme"))return bizNo("You've asked this year.");if(ch(odds)){b.salary=Math.round(b.salary*ri(108,122)/100);bizConf(b,-3);add("mood",5);return bizDone("Raise approved","You now earn "+money(b.salary)+" a year.")}bizConf(b,-6);add("mood",-3);return bizNo("The board said no to a raise.")}
+  if(op==="resign")return bizAsk("Step down","Leave "+b.name+" and look for something else.",[["Years in charge",b.years||"<1"],["Severance","None"]],[["Step down","resignDo"],["Stay","cancel"]]);
+  if(op==="resignDo"){bizLeave("resigned",0);return bizDone("Stepped down","You're no longer CEO of "+b.name+".")}
+ }
  if(op==="salary")return bizSalaryAsk(b);
+ if(op==="cook"||op==="cookDo"){if(!b.reports.length)return bizNo("There's no annual report to change yet.");if(yrCount("bizcook"))return bizNo("This year's numbers are already filed.");
+  const add_=ui.bizCook?.co===b.name&&ui.bizCook.age===c.age?ui.bizCook.n:Math.round(Math.max(b.net,px(i.cost)*.05)*ri(15,40)/100),next={heat:(b.heat||0)+1,pub:b.pub};ui.bizCook={co:b.name,age:c.age,n:add_};
+  if(op==="cook")return bizAsk("Cook the books","Report more profit than you made. The company looks more valuable until the next report. It's a crime.",[["Real profit",money(b.net)],["You'd report",money(b.net+add_)],["Value today",money(bizValue(b))],["Caught next year",Math.round(bizCaught(next)*100)+"%, up to 5 years"]],[["File the fake numbers","cookDo"],["Keep it honest","cancel"]]);
+  yrBump("bizcook");b.heat=next.heat;b.fudge=add_;bizConf(b,6);add("karma",-6);add("stress",5);ui.bizCook=null;return bizDone("Numbers filed","On paper, "+b.name+" is now worth "+money(bizValue(b))+". Every year you do this makes an audit more likely.")}
  if(op==="salaryDo"){b.salary=Math.max(0,Math.round(+v.pf1||0));b.salary=Math.min(b.salary,bizPayMax(b));return bizDone("Salary set","You'll pay yourself "+money(b.salary)+" a year from company money.")}
- if(op==="me")return bizAsk("CEO",b.name+" ("+i.name+")",[["Years in position",b.years||"<1"],["Salary",money(b.salary)],["Total investment",money(b.invest)]],[["Put in extra hours","work"],["Back","cancel"]],{meters:[["Your performance",b.perf]]});
- if(op==="work"){if(!once("work"))return bizNo("You've already pushed hard this year.");b.perf=clamp(b.perf+ri(10,18));add("mood",-4);return bizDone("Extra hours","You stayed late all year. Your performance is up.")}
+ if(op==="me")return bizAsk("CEO",b.name+" ("+i.name+")",[["Years in position",b.years||"<1"],["Salary",money(b.salary)],...(b.hired?[]:[["Total investment",money(b.invest)]]),...[["Helping you",1],["Holding you back",-1]].map(([t,k])=>[t,bizDrive(b).filter(x=>x[1]*k>0).map(x=>x[0]+" "+signed(x[1])).join(", ")||"Nothing"])],[["Put in extra hours","work"],["Back","cancel"]],{meters:[["Your performance",b.perf],...(b.hired?[["Board confidence",b.board]]:[])]});
+ if(op==="work"){if(!once("work"))return bizNo("You've already pushed hard this year.");b.perf=clamp(b.perf+ri(10,18));add("mood",-4);add("stress",6);return bizDone("Extra hours","You stayed late all year. Your performance is up.")}
  if(op==="industry")return bizAsk(i.name,"How the industry looks this year.",[["Companies for sale",m.sale.filter(x=>x.ind===i.id&&!x.sold).length]],[["Back","cancel"]],{meters:[["Demand",m.d[i.id]],["Competition",m.c[i.id]]]});
  if(op==="reports"){const r=b.reports[0];if(!r)return bizNo("Your first annual report arrives after a year.");
   return bizAsk("Annual report","Age "+r.age+" at "+b.name+".",[["Revenue",money(r.rev)],["Cost of goods",money(r.cogs)],["Payroll",money(r.payroll)],["Rent",money(r.rent)],["Salary and tax",money(r.salary+r.tax)],["Net income",money(r.net)]],[["Back","cancel"]])}
  if(op==="sheet"){const f=bizForecast(b);return bizAsk("Balance sheet","Money in the company and what a year costs at today's settings.",[["Capital",money(b.capital)],["Payroll",money(f.payroll)],["Rent",money(f.rent)],["Cost of goods",money(f.cogs)],["Your salary",money(f.salary)]],[["Back","cancel"]])}
- if(op==="bonus"){const max=bizBonusCap(b);if(max<1)return bizNo(bizOutside(b)?"The board only pays bonuses out of profit.":"There's no spare money for a bonus.");return bizAsk("Take a bonus",bizOutside(b)?"With shareholders, up to a quarter of last year's profit.":"Any spare capital is yours to take.",[["Company capital",money(b.capital)]],[["Take it","bonusDo"],["Never mind","cancel"]],{form:[{id:"pf1",type:"range",label:"Bonus",min:0,max,step:Math.max(1,Math.round(max/100)),val:Math.round(max/4)}]})}
+ if(op==="bonus"){const max=bizBonusCap(b);if(max<1)return bizNo(bizOutside(b)?"The board only pays bonuses out of profit.":"There's no spare money for a bonus.");return bizAsk("Take a bonus",b.hired?"The board allows up to a tenth of last year's profit.":bizOutside(b)?"With shareholders, up to a quarter of last year's profit.":"Any spare capital is yours to take.",[["Company capital",money(b.capital)]],[["Take it yourself","bonusDo"],["Give it to the staff","bonusStaff"],["Never mind","cancel"]],{form:[{id:"pf1",type:"range",label:"Bonus",min:0,max,step:Math.max(1,Math.round(max/100)),val:Math.round(max/4)}]})}
  if(op==="bonusDo"){if(!once("bonus"))return bizNo("One bonus a year.");const n=Math.min(Math.max(0,Math.round(+v.pf1||0)),bizBonusCap(b));b.capital-=n;c.money+=n;c.bizDiv=(c.bizDiv||0)+n;const sting=n>bizPayroll(b)*.5;if(sting)for(const s of b.staff)s.morale=clamp(s.morale-10);return bizDone("Bonus paid","You took "+money(n)+"."+(sting?" The staff noticed and aren't thrilled.":""))}
+ if(op==="bonusStaff"){if(!b.staff.length)return bizNo("There's nobody to give it to.");const n=Math.min(Math.max(0,Math.round(+v.pf1||0)),bizBonusCap(b));if(n<1)return bizNo("Choose an amount.");if(!once("sbonus"))return bizNo("One staff bonus a year.");b.capital-=n;const lift=Math.max(1,Math.min(20,Math.round(n/Math.max(1,bizPayroll(b))*60)));for(const s of b.staff)s.morale=clamp(s.morale+lift);add("karma",Math.min(5,lift));add("mood",2);return bizDone("Bonuses paid","The staff shared "+money(n)+". Morale +"+lift+".")}
  if(op==="consult"){const fee=Math.max(px(2500),Math.round(px(i.cost)*.02));return bizAsk("Consultant","An outside expert will look at your company.",[["Fee",money(fee)]],[["Hire them","consultDo"],["Never mind","cancel"]])}
  if(op==="consultDo"){const fee=Math.max(px(2500),Math.round(px(i.cost)*.02));if(b.capital<fee)return bizNo("The company can't afford the fee.");if(!once("consult"))return bizNo("You've had advice this year.");b.capital-=fee;
   const low=b.products.find(p=>p.units<bizDemandUnits(b,p)*.8),over=b.products.find(p=>p.units>bizDemandUnits(b,p)*1.2),bad=b.products.find(p=>p.sup.q<45);
@@ -2023,7 +2135,7 @@ function bizAction(cmd,v){v=v||{};return act(0,()=>{
  if(op==="payrollDo"){const k=clamp(Math.round(+v.bzcomp),0,4),delta=k-b.comp;b.comp=k;for(const s of b.staff)s.morale=clamp(s.morale+delta*7);return bizDone("Payroll saved","Compensation is now "+BIZ_COMP[k][0].toLowerCase()+". Annual payroll: "+money(bizPayroll(b))+".")}
  if(op==="team")return bizAsk("Team building","Treat the whole crew. The company pays per person.",[["Employees",bizHeads(b)]],[["Book it","teamDo"],["Never mind","cancel"]],{form:[{id:"bzact",label:"Pick your activity",opts:BIZ_TEAM.map((x,k)=>[k,x[0]+" · "+money(px(x[1])*bizHeads(b))]),val:0}]});
  if(op==="teamDo"){const k=clamp(Math.round(+v.bzact||0),0,BIZ_TEAM.length-1),[name,each]=BIZ_TEAM[k],cost=px(each)*bizHeads(b);if(b.capital<cost)return bizNo("The company can't afford it.");if(!once("team"))return bizNo("One outing a year is enough.");b.capital-=cost;
-  const hurt=each>=650&&b.staff.length&&ch(.08),lift=Math.round(5+Math.min(14,each/60))+ri(-3,3);for(const s of b.staff)s.morale=clamp(s.morale+(hurt?-8:lift));
+  const hurt=each>=650&&b.staff.length&&ch(.08),lift=Math.round(5+Math.min(14,each/60))+ri(-3,3);for(const s of b.staff)s.morale=clamp(s.morale+(hurt?-8:lift));if(!hurt){add("mood",3);add("stress",-3)}
   return bizDone(name,hurt?pick(b.staff).name+" got hurt on the outing. Morale took a hit.":"The crew had a great time. Morale +"+lift+".")}
  if(op==="market")return bizAsk("Marketing","Get your name out there. Brand fades every year.",[["Company capital",money(b.capital)]],[["Run the campaign","marketDo"],["Never mind","cancel"]],{meters:[["Brand",Math.max(0,b.brand||0)]],form:[{id:"bzad",label:"Campaign",opts:[...BIZ_ADS.map((x,k)=>[k,x[0]+" · "+money(Math.round(px(i.cost)*x[1]))]),...(fame()>=30?[[4,"Be the face yourself · "+money(Math.round(px(i.cost)*.01))]]:[]),...(activeProduction()?[[5,"Put it in "+activeProduction().title+" · "+money(Math.round(px(i.cost)*.03))]]:[])],val:0}]});
  if(op==="marketDo"){const k=Math.round(+v.bzad||0),film=k===5?activeProduction():null,ad=film?["a spot in "+film.title,.03,15]:k===4&&fame()>=30?["your own face",.01,Math.round(fame()/3)]:BIZ_ADS[clamp(k)]||BIZ_ADS[0],cost=Math.round(px(i.cost)*ad[1]);if(b.capital<cost)return bizNo("The company can't afford it.");if(!once("ad"))return bizNo("One big campaign a year.");b.capital-=cost;const gain=Math.max(1,ad[2]+ri(-4,4));bizBrand(b,gain);if(film)film.pop=clamp((film.pop??film.score)+4);return bizDone("Campaign launched","Brand +"+gain+" with "+(film?ad[0]+". The film got a boost too":ad[0].toLowerCase())+".")}
@@ -2031,7 +2143,7 @@ function bizAction(cmd,v){v=v||{};return act(0,()=>{
  if(op==="loanDo"){const room=Math.max(0,Math.round((bizValue(b)+(b.loan||0))*.5)-(b.loan||0)),n=Math.min(room,Math.max(0,Math.round(+v.pf1||0)));if(n<1)return bizNo("The bank won't lend more.");if(!once("loan"))return bizNo("One company loan a year.");b.loan=(b.loan||0)+n;b.capital+=n;return bizDone("Loan approved",money(n)+" added to company capital.")}
  if(op==="loanPay"){const n=Math.min(b.loan||0,Math.max(0,b.capital));if(n<1)return bizNo("There's no spare capital to repay with.");b.loan-=n;b.capital-=n;return bizDone("Loan payment","You repaid "+money(n)+". "+money(b.loan)+" left.")}
  if(op==="raiseCap"){if(b.pub)return bizNo("Public companies issue shares instead.");if(b.years<1)return bizNo("Investors want to see a year of results first.");if(bizOwn(b)<=40)return bizNo("You've sold as much as you safely can.");if(!once("raise"))return bizNo("One pitch a year.");
-  if(!ch(Math.min(.9,.35+b.perf/200+(b.net>0?.2:0))))return bizNo("The investors passed this year.");const pct=ri(10,25),amt=Math.round(Math.max(px(i.cost)*.3,bizValue(b))*pct/(100-pct)*ri(80,130)/100),who=pick(BIZ_FUNDS);ui.bizDeal={pct,amt,who};
+  if(!ch(Math.min(.9,.35+b.perf/200+(b.net>0?.2:0)+(c.st.charm-50)/300-(c.record>0?.1:0))))return bizNo("The investors passed this year.");const pct=ri(10,25),amt=Math.round(Math.max(px(i.cost)*.3,bizValue(b))*pct/(100-pct)*ri(80,130)/100),who=pick(BIZ_FUNDS);ui.bizDeal={pct,amt,who};
   return bizAsk("Investor offer",who+" wants to buy in.",[["Money into the company",money(amt)],["Their stake",pct+"%"],["You'd keep",Math.round(bizOwn(b)*(1-pct/100))+"%"]],[["Take the deal","dealDo"],["Turn it down","cancel"]])}
  if(op==="dealDo"){const d=ui.bizDeal;if(!d)return bizNo("That offer has expired.");ui.bizDeal=null;bizDilute(b,d.pct,d.who);b.capital+=d.amt;b.salary=Math.min(b.salary,bizPayCap(b));return bizDone("Deal done",d.who+" now owns "+d.pct+"% of "+b.name+".")}
  if(op==="ipo"){const stop=bizIpoStop(b);if(stop)return bizNo(stop);return bizAsk("Go public","Sell new shares on the stock market. Underwriters take 7%.",[["Company value",money(bizValue(b))],["You own",Math.round(bizOwn(b))+"%"]],[["File the IPO","ipoDo"],["Not yet","cancel"]],{meters:[["Market appetite",bizMood()]],form:[{id:"bzfloat",label:"Shares to sell",opts:[15,25,35,50].map(x=>[x,x+"% of the company"]),val:25}]})}
@@ -2062,7 +2174,7 @@ function bizAction(cmd,v){v=v||{};return act(0,()=>{
   if(op==="resignDo"){if(locked)return bizNo("Not yet.");const n=bizExit(Math.round(cap_*.9),"You stepped down from "+b.name+".");return bizDone("Stepped down","You walked away with "+money(n)+".")}}
  if(op==="valuation")return bizAsk("How are we doing?","A fair market value for your company.",[["Valuation",money(bizValue(b))],["Company",b.name+" ("+i.name+")"],["Total investment",money(b.invest)]],[["Back","cancel"]]);
  if(op==="sell"){if(b.pub)return bizNo("A public company is sold through its shares.");if(b.years<1)return bizNo("Buyers want to see a full year under your ownership first.");if(yrCount("bizsell"))return bizNo("No buyers will bid again this year.");const offer=Math.round(bizValue(b)*ri(80,115)/100*bizOwn(b)/100);yrBump("bizsell");ui.bizOffer=offer;return bizAsk("A buyer's offer","Sell "+b.name+"? This ends your time as CEO.",[["Offer",money(offer)],["You invested",money(b.invest)]],[["Sell the company","sellDo"],["Keep it","cancel"]])}
- if(op==="sellDo"){const n=ui.bizOffer;if(n==null)return bizNo("That offer has expired.");ui.bizOffer=null;c.money+=n;const name=b.name;bizGone("sold");return bizDone("Sold","You sold "+name+" for "+money(n)+".")}
+ if(op==="sellDo"){const n=ui.bizOffer;if(n==null)return bizNo("That offer has expired.");ui.bizOffer=null;c.money+=n;const name=b.name;add("mood",n>b.invest?8:-4);add("stress",-6);bizGone("sold");return bizDone("Sold","You sold "+name+" for "+money(n)+".")}
  // ---- Products ----
  const pr=b.products.find(p=>p.id===arg);
  if(op==="rating"&&pr)return bizAsk(pr.name,pr.type,[["Price",bizUnit(pr.price)],["Made a year",pr.units.toLocaleString()],["Demand at this price",bizDemandUnits(b,pr).toLocaleString()],["Annual sales",money(pr.sales)]],[["Back","cancel"]],{meters:pr.rating!=null?[["Customer rating",pr.rating]]:undefined});
@@ -2083,14 +2195,14 @@ function bizAction(cmd,v){v=v||{};return act(0,()=>{
  if(op==="hireDo"){const x=ui.bizHire;if(!x||b.staff.length>=bizCore(b)*6)return bizNo("That candidate is gone.");ui.bizHire=null;b.staff.push(x);return bizDone("Hired",x.name+" joined "+b.name+".")}
  const [kind,sid]=[op.replace("emp_",""),arg],s=op.startsWith("emp_")&&b.staff.find(x=>x.id===sid);
  if(s){const key="e"+kind+s.id;if(kind!=="fire"&&!once(key))return bizNo("You've already done that this year.");
-  if(kind==="compliment"){s.morale=clamp(s.morale+ri(3,9));return bizDone("Compliment","You told "+s.name+" their work matters.")}
+  if(kind==="compliment"){add("karma",1);s.morale=clamp(s.morale+ri(3,9));return bizDone("Compliment","You told "+s.name+" their work matters.")}
   if(kind==="recognize"){s.morale=clamp(s.morale+ri(6,12));for(const o of b.staff)if(o!==s&&ch(.2))o.morale=clamp(o.morale-3);return bizDone("Recognized","You named "+s.name+" employee of the year.")}
   if(kind==="bonus"){const n=Math.round(bizWage(b)*.1);if(b.capital<n)return bizNo("The company can't afford it.");b.capital-=n;s.morale=clamp(s.morale+ri(12,22));return bizDone("Bonus","You gave "+s.name+" a "+money(n)+" bonus.")}
   if(kind==="warn"){s.morale=clamp(s.morale-ri(4,10));s.skill=clamp(s.skill+ri(2,7));return bizDone("Warning","You put "+s.name+" on notice.")}
-  if(kind==="yell"){s.morale=clamp(s.morale-ri(12,25));const up=ri(4,10);s.skill=clamp(s.skill+up);if(ch(.08)){const n=Math.round(bizWage(b)*.5);b.capital-=n;return bizDone("Complaint",s.name+" filed a complaint about your shouting. It cost "+money(n)+" to settle.")}return bizDone("Yelling","You shouted at "+s.name+". The room went quiet. Competence +"+up+".")}
-  if(kind==="spy"){if(ch(.15)){const n=Math.round(bizWage(b)*ri(2,8)/10);b.capital+=n;s.morale=clamp(s.morale-20);return bizDone("Caught",s.name+" was skimming. You recovered "+money(n)+".")}if(ch(.3)){s.morale=clamp(s.morale-12);return bizDone("Noticed",s.name+" caught you snooping and isn't happy.")}return bizDone("Nothing","You watched "+s.name+" all week. Just ordinary work.")}
+  if(kind==="yell"){add("karma",-2);add("stress",-2);s.morale=clamp(s.morale-ri(12,25));const up=ri(4,10);s.skill=clamp(s.skill+up);if(ch(.08)){const n=Math.round(bizWage(b)*.5);b.capital-=n;return bizDone("Complaint",s.name+" filed a complaint about your shouting. It cost "+money(n)+" to settle.")}return bizDone("Yelling","You shouted at "+s.name+". The room went quiet. Competence +"+up+".")}
+  if(kind==="spy"){add("karma",-2);if(ch(.15)){const n=Math.round(bizWage(b)*ri(2,8)/10);b.capital+=n;s.morale=clamp(s.morale-20);return bizDone("Caught",s.name+" was skimming. You recovered "+money(n)+".")}if(ch(.3)){s.morale=clamp(s.morale-12);return bizDone("Noticed",s.name+" caught you snooping and isn't happy.")}return bizDone("Nothing","You watched "+s.name+" all week. Just ordinary work.")}
   if(kind==="fire")return bizAsk("Fire "+s.name+"?","Severance comes out of company money.",[["Severance",money(Math.round(bizWage(b)*.15))]],[["Fire them","fireDo|"+s.id],["Never mind","cancel"]]);}
- if(op==="fireDo"){const x=b.staff.find(e=>e.id===arg);if(!x)return bizNo("They've already left.");b.capital-=Math.round(bizWage(b)*.15);b.staff=b.staff.filter(e=>e!==x);for(const o of b.staff)o.morale=clamp(o.morale-ri(2,6));return bizDone("Let go","You fired "+x.name+".")}
+ if(op==="fireDo"){const x=b.staff.find(e=>e.id===arg);if(!x)return bizNo("They've already left.");b.capital-=Math.round(bizWage(b)*.15);b.staff=b.staff.filter(e=>e!==x);for(const o of b.staff)o.morale=clamp(o.morale-ri(2,6));add("karma",-2);add("mood",-2);if(x.kin)closer(x.kin,-25);return bizDone("Let go","You fired "+x.name+".")}
  return bizNo("That isn't available.")
 })}
 function bizSalaryAsk(b,lead){const max=bizPayMax(b);
@@ -2098,22 +2210,22 @@ function bizSalaryAsk(b,lead){const max=bizPayMax(b);
 // ---- Screens ----
 const bizRow=(x,title,sub,icon,o={})=>li(Object.assign({a:"biz",x,title,sub,icon},o));
 function bizHomeScreen(){const c=C();if(c.biz)return bizScreen();
- return{title:"Business",html:sec("Get started")+li({a:"go",x:"bizindustries",nav:true,icon:"spark",title:"Start a company",sub:"Pick an industry and open your doors"})+li({a:"go",x:"bizsale",nav:true,icon:"wallet",title:"Companies for sale",sub:"Buy a running business"})+card(null,`<div class="muted">You must be 18. Running a company takes the place of a regular job.</div>`)}}
+ return{title:"Business",html:sec("Get started")+li({a:"go",x:"bizindustries",nav:true,icon:"spark",title:"Start a company",sub:"Pick an industry and open your doors"})+li({a:"go",x:"bizsale",nav:true,icon:"wallet",title:"Companies for sale",sub:"Buy a running business"})+card(null,`<div class="muted">You must be 18. Running a company takes the place of a regular job. Senior executives and former CEOs are sometimes asked to run one, too.</div>`)}}
 function bizIndustriesScreen(){const m=bizMarket();return{title:"Industries",html:BIZ_IND.map(i=>bizRow("found|"+i.id,i.name+" ("+money(px(i.cost))+")","Demand",i.icon,{bar:m.d[i.id]})).join("")}}
 function bizSaleScreen(){const m=bizMarket();return{title:"Companies for Sale",html:m.sale.filter(x=>!x.sold).sort((a,b)=>b.price-a.price).map(x=>bizRow("buyView|"+x.id,x.name,bizInd(x.ind).name+" · "+money(x.price),bizInd(x.ind).icon)).join("")||card(null,"Nothing on the market this year.")}}
 function bizScreen(){const c=C(),b=c.biz;if(!b)return bizHomeScreen();const i=bizInd(b.ind),m=bizMarket();
- const P=b.pub,market=sec("Growth")+bizRow("market","Marketing",(b.brand||0)<0?"Your name is mud right now":"Brand","party",{bar:Math.max(0,b.brand||0)})+bizRow("loan","Company Loan",b.loan?money(b.loan)+" owed":"Borrow to grow","wallet")
-  +sec("Ownership")+bizRow("holders","Shareholders","You own "+Math.round(bizOwn(b))+"%","people")
+ const P=b.pub,H=b.hired,market=sec("Growth")+bizRow("market","Marketing",(b.brand||0)<0?"Your name is mud right now":"Brand","party",{bar:Math.max(0,b.brand||0)})+bizRow("loan","Company Loan",b.loan?money(b.loan)+" owed":"Borrow to grow","wallet")
+  +(H?"":sec("Ownership")+bizRow("holders","Shareholders","You own "+Math.round(bizOwn(b))+"%","people")
   +(P?bizRow("meeting","Shareholder Meeting",P.guide!=null?"Forecast "+money(P.target):"Set next year's forecast","chat")+bizRow("divs","Dividends",P.payout+"% of profit","coin")+bizRow("sellShares","Sell Shares","Cash out part of your stake","exit")+bizRow("buyShares","Buy Shares","Own more of it","wallet")+bizRow("buyback","Buyback","Company buys its own shares","star")+bizRow("issue","Issue Shares","Raise more money","spark")+bizRow("private","Take Private","Buy everyone out","lock")
-   :bizRow("raiseCap","Find Investors","Sell a slice for cash","people")+bizRow("ipo","Go Public",bizIpoStop(b)||"Ready for an IPO","chart"));
+   :bizRow("raiseCap","Find Investors","Sell a slice for cash","people")+bizRow("ipo","Go Public",bizIpoStop(b)||"Ready for an IPO","chart")));
  return{title:"Company",html:bizRow("me","CEO of "+b.name,"Performance","briefcase",{bar:b.perf})
- +(P?bizRow("stock","Stock "+bizSharePrice(P.price)+" ("+(P.change>=0?"+":"")+P.change+"%)","Shareholder confidence","chart",{bar:P.conf}):"")+bizRow("industry",i.name+" (Industry)","Demand",i.icon,{bar:m.d[i.id]})
+ +(P?bizRow("stock","Stock "+bizSharePrice(P.price)+" ("+(P.change>=0?"+":"")+P.change+"%)","Shareholder confidence","chart",{bar:P.conf}):H?bizRow("me","Owned by "+b.holders[0].name,"Board confidence","people",{bar:b.board}):"")+bizRow("industry",i.name+" (Industry)","Demand",i.icon,{bar:m.d[i.id]})
  +sec("Products")+b.products.map(p=>li({a:"go",x:"bizproduct|"+p.id,nav:true,icon:i.icon,title:p.name,t2:"("+p.type+")",sub:money(p.sales)+" annual sales"+(p.short?" · sold out":p.left?" · "+p.left.toLocaleString()+" unsold":"")})).join("")
  +sec("Activities")+bizRow("reports","Annual Reports",b.reports.length?"Last year's numbers":"Ready after your first year","doc",{off:!b.reports.length})
- +bizRow("sheet","Balance Sheet ("+money(b.capital)+")","Company money and costs","chart")+bizRow("bonus","Bonus","Take a bonus","coin")+bizRow("consult","Consultant","Get expert advice","chat")
+ +bizRow("sheet","Balance Sheet ("+money(b.capital)+")","Company money and costs","chart")+bizRow("bonus","Bonus","For you or the staff","coin")+bizRow("cook","Cook the Books",b.fudge?"Reported "+money(b.net+b.fudge):"Fake a better year","doc",{off:!b.reports.length||!!yrCount("bizcook")})+bizRow("consult","Consultant","Get expert advice","chat")
  +li({a:"go",x:"bizstaff",nav:true,icon:"people",title:"Employees",sub:"Morale",bar:bizMorale(b)})
- +bizRow("facilities","Facilities ("+b.locs+" "+i.place+(b.locs>1?"s":"")+")","Open or close locations","home")+bizRow("invest","Invest","Put more money in","wallet")+bizRow("payroll","Payroll ("+bizHeads(b)+" employees)","Manage pay","id")
- +bizRow("salary","Salary",money(b.salary)+" a year","coin")+bizRow("team","Team Building","Sponsor an activity","party")+bizRow("valuation","Valuation","What is it worth?","scale")+(P?bizRow("resign","Step Down","Sell out and leave","exit"):bizRow("sell","Sell","Sell the company","exit"))
+ +bizRow("facilities","Facilities ("+b.locs+" "+i.place+(b.locs>1?"s":"")+")","Open or close locations","home")+(H?"":bizRow("invest","Invest","Put more money in","wallet"))+bizRow("payroll","Payroll ("+bizHeads(b)+" employees)","Manage pay","id")
+ +bizRow("salary","Salary",money(b.salary)+" a year","coin")+bizRow("team","Team Building","Sponsor an activity","party")+bizRow("valuation","Valuation","What is it worth?","scale")+(P||H?bizRow("resign","Step Down",H?"Leave the company":"Sell out and leave","exit"):bizRow("sell","Sell","Sell the company","exit"))
  +bizRow("newProduct","Add New Product…","Develop something new","spark")+market}}
 function bizProductScreen(id){const b=C().biz,p=b?.products.find(x=>x.id===id);if(!p)return bizScreen();const i=bizInd(b.ind);
  return{title:"Product",html:bizRow("rating|"+p.id,p.name,p.rating==null?"No customer rating yet":"Customer rating",i.icon,{bar:p.rating})+bizRow("rating|"+p.id,p.sup.name+" ("+bizUnit(p.sup.cost)+"/unit)","Supplier quality","home",{bar:p.sup.q})
