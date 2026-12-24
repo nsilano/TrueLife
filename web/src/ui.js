@@ -392,9 +392,9 @@ function sentenceModal(){const c=C(),pr=prisonOf();return{kicker:`${c.first} ${c
  meters:[["Behavior",pr.behave],["Respect",pr.respect]]}}
 function pmindScreen(){const A=PRISON_ACTS,row=(k,ic,art)=>li({a:"prison",x:k,icon:ic,art,title:A[k].name,sub:A[k].sub});
  return{title:"Mind & Body",html:row("yard","run","prison_yard")+row("library","book","prison_library")+row("meditate","leaf","prison_meditate")+(C().ed.diploma?"":row("ged","doc","diploma"))}}
-function pjobsScreen(){const pr=prisonOf();
+function pjobsScreen(){const pr=prisonOf();if(!pr)return{title:"Prison Jobs",html:""};
  return{title:"Prison Jobs",html:PRISON_JOBS.map((J,i)=>li({a:"pjob",x:i,icon:"wrench",title:J.n,sub:pr.job===i?"Your job":`Pays ${money(px(J.pay))} a year`,end:pr.job===i?"✓":undefined})).join("")+(pr.job!=null?li({a:"pquit",icon:"x",title:"Quit your job",sub:PRISON_JOBS[pr.job].n,tint:"y"}):"")}}
-function pgangsScreen(){const pr=prisonOf();
+function pgangsScreen(){const pr=prisonOf();if(!pr)return{title:"Gangs",html:""};
  return{title:"Gangs",html:card(null,`<div class="muted">Gangs protect their own, but the guards notice. Each gang wants a certain amount of respect before they'll take you.</div>`)
   +PRISON_GANGS.map((G,i)=>li({a:"pgang",x:i,icon:"shield",title:G.n,sub:pr.gang===i?"Your gang":`Needs respect ${G.need}+`,end:pr.gang===i?"✓":undefined})).join("")+(pr.gang!=null?li({a:"pleave",icon:"x",title:"Leave your gang",sub:PRISON_GANGS[pr.gang].n,tint:"y"}):"")}}
 function pletterScreen(){const L=alive().filter(p=>p.rel!=="pet"&&!["boss","coworker","classmate","teacher","tenant"].includes(p.rel));

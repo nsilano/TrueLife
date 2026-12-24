@@ -70,5 +70,8 @@ c=firm({capital:1e6});c.money=5e6;c.bizDiv=0;bizAction("investDo",{pf1:1e6});biz
 c=firm();goPublic(c);c.age+=2;c.yr=newYear();bizAction("sellSharesDo",{bzpct:10});own=bizOwn(c.biz);bizAction("buySharesDo",{bzpct:10});assert.equal(bizOwn(c.biz),own);
 c=firm({staff:[],years:2});for(let i=0;i<300;i++){c.biz.seen={};clear();bizRollEvent();assert.notEqual(S.pending?.ctx.id,"raise")}
 assert.equal(bizKind(bizInd("pharma")),"a Pharmaceuticals company");assert.equal(bizKind(bizInd("brewery")),"a Brewery");assert.equal(bizPlaces(bizInd("cars")),"factories");
+// Living brothers and sisters never share a first name.
+c.people=[];for(let i=0;i<5;i++)c.people.push(mkPerson("child","male",0,c.last,90));assert.equal(new Set(c.people.map(p=>p.first)).size,5);
+for(let i=0;i<60;i++){const L=[...adoptOffers()||c.adoptPool||[]];assert.equal(new Set([...L.map(x=>x.first),...c.people.map(p=>p.first)]).size,L.length+5)}
 console.log("PASS 25k playtest fixes");
 `,{console,assert,Math,JSON,setTimeout});

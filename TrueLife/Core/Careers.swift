@@ -302,7 +302,7 @@ extension Game {
     }
     @discardableResult public func adoptOffers() -> [AdoptKid] {
         var L: [AdoptKid] = []
-        for _ in 0..<ri(4, 5) { let g = ch(0.5) ? "male" : "female"; L.append(AdoptKid(id: 0, first: fname(g), g: g, age: ri(0, 12), close: ri(60, 90))) }
+        for _ in 0..<ri(4, 5) { let g = ch(0.5) ? "male" : "female"; L.append(AdoptKid(id: 0, first: kidName(g, L.map { $0.first }), g: g, age: ri(0, 12), close: ri(60, 90))) }
         L.sort { $0.age < $1.age }
         for i in L.indices { L[i].id = i }
         c.adoptPool = L; return L

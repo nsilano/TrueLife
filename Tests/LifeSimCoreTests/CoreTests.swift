@@ -3068,6 +3068,12 @@ extension CoreTests {
         let pay = try XCTUnwrap(g.c.actor?.legacyPay); XCTAssertGreaterThan(pay, 0); g.yMoney()
         XCTAssertTrue(g.c.finance?.inc.contains { $0.name == "Teaching and tours" && $0.amount == pay } ?? false); XCTAssertNil(g.c.actor?.legacyPay)
     }
+    func testSiblingsDoNotShareAName() throws {
+        let g = try makeGame(); adult(g); g.c.people = []
+        for _ in 0..<5 { g.c.people.append(g.mkPerson("child", "male", 0, g.c.last, 90)) }
+        XCTAssertEqual(Set(g.c.people.map { $0.first }).count, 5)
+        for _ in 0..<60 { let L = g.adoptOffers(); XCTAssertEqual(Set(L.map { $0.first } + g.c.people.map { $0.first }).count, L.count + 5) }
+    }
     func testDistantCastFade() throws {
         let g = try makeGame(); adult(g); g.c.people = [(30, false), (70, false), (20, true)].map { var p = g.mkPerson("cast", nil, 30, nil, $0.0); p.actorBonded = true; p.actorRelation = $0.1 ? "Rival" : nil; return p }
         g.yPeople(); XCTAssertEqual(g.c.people.count, 2)

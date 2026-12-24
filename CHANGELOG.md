@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-24 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Two small bugs found by the big playtest are fixed (web + Swift, newest entry): empty "undefined" popups and siblings with the same name.
 - Bugs and money exploits from the 25,000-life actor and CEO playtest are fixed (web + Swift, newest entry). Balance and new features were left for the owner.
 - Business/CEO path matched to the reference game's feature list as far as public guides describe it (web + Swift, newest entry): 25 industries, hired CEO with a board, Cook the Books, staff bonuses, 20 more yearly prompts, and your own stat bars now drive CEO performance.
 - Playtest bug fixes (web + Swift): 0 health is fatal, CEOs must sell or step down before retiring, no CEO salary in prison, out-of-date prompts are skipped, prompt titles show names.
@@ -131,6 +132,7 @@ _Last updated: 2026-12-24 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **Playable build:** GitHub Pages, https://nsilano.github.io/TrueLife/ (deployed by `.github/workflows/deploy-pages.yml` on every push to the dev branch). The claude.ai artifact is retired and frozen at commit `7029537`.
 
 ### Known bugs and failing tests
+- 2026-12-24 Claude (small fixes on the live version): `swift test` 143/143 on Linux. Web `work.js` still fails at random.
 - 2026-12-24 Claude: `swift test` 142/142 on Linux (SwiftUI views not built). These tests fail at random, and also did before this change: web `work.js` (`yrs0` of null), `race.js`, `jet_vacation_ui.js` (depends on the birth country), `celebrity.js`; Swift `testVisasAndDualCitizenship` (about 1 in 200).
 - 2026-12-24 Claude: `swift test` passes 124/124 on Linux (SwiftUI views not built). Web suite: icon_audit_render, icon_audit_ui, meet, moveout_shot, shot2, shot3 fail, and fail the same without the newest change. `play.js` needs about two minutes.
 - 2026-12-24 Claude: `swift test` passes 119/119 on Linux. Web suite: these fail and failed before this work: icon_audit_render, icon_audit_ui, meet, shot2, shot3. Some timing-based browser tests fail only when several run at once.
@@ -171,6 +173,26 @@ _Last updated: 2026-12-24 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Fixed (undefined popups and siblings with the same name) – 2026-12-24, Claude
+**What the owner asked for:** A big playtest of the whole game, and to fix and push plain bugs without asking.
+
+**What changed for the player:**
+- When a partner turns down Anniversary, Counseling, Private Time, Birth Control or Renew Vows, the popup says "<Name> wasn't interested right now." instead of "undefined".
+- Popups for bad outcomes with friends and family now use the game's red "no" style. They had a style name that didn't exist.
+- A new child (born, twin, adopted or on the adoption list) never gets the first name of a living brother or sister, unless the country's name list runs out.
+
+**How it works (code):**
+- Web: `actions.js` `R` uses the result line as popup text when a popup has none; tone `"bad"` is now `"no"`. `engine.js` new `kidName(g, taken)`, used by `mkPerson("child")` and `adoptOffers` in `activities.js`. `ui.js` `pjobsScreen` and `pgangsScreen` return an empty page outside prison.
+- Swift: `Game.kidName`, used by `mkPerson` and `adoptOffers`; tone `"no"` in `People.swift` and `PersonPrompts.swift`.
+
+**Web ↔ Swift parity:** Done in both. The empty popup and the prison screens were web only.
+
+**Tests:** new `web/test/turned_down.js` (reads all five popups), sibling checks in `web/test/playtest25k_fixes.js` and `testSiblingsDoNotShareAName`. `swift test` 143/143. SwiftUI views unchanged.
+
+**Files touched:** `CHANGELOG.md`, `Tests/LifeSimCoreTests/CoreTests.swift`, `TrueLife/Core/Careers.swift`, `TrueLife/Core/Game.swift`, `TrueLife/Core/People.swift`, `TrueLife/Core/PersonPrompts.swift`, `web/dist/index.html`, `web/src/actions.js`, `web/src/activities.js`, `web/src/engine.js`, `web/src/ui.js`, `web/test/playtest25k_fixes.js`, `web/test/turned_down.js`
+
+**Not done / follow-ups:** None.
 
 ### Fixed (bugs and exploits found by the 25,000-life actor and CEO playtest) – 2026-12-24, Claude
 **What the owner asked for:** A 25,000-life playtest of the actor and CEO paths with a report on bugs and logic flaws. The project coordinator then asked for fixes to the confirmed bugs and exploits only. The owner then said plain bug fixes can be pushed without asking. Money and fame balance, stats in casting, and new features were left alone.

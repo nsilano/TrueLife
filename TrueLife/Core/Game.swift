@@ -308,10 +308,17 @@ public final class Game {
         if let N = nameTable(key) { return pickS(N["l"].strings) }
         return pickS(T("LAST").strings)
     }
+    /// No two living brothers or sisters share a first name.
+    func kidName(_ g: String, _ taken: [String] = []) -> String {
+        let used = taken + c.people.filter { $0.rel == "child" && $0.alive }.map { $0.first }
+        var n = fname(g)
+        for _ in 0..<40 where used.contains(n) { n = fname(g) }
+        return n
+    }
     func mkPerson(_ rel: String, _ g: String?, _ age: Int, _ last: String?, _ close: Int) -> Person {
         let gg = g ?? (ch(0.5) ? "male" : "female")
         let id = "p\(s.nid)"; s.nid += 1
-        return Person(id: id, first: fname(gg), last: last ?? lname(), g: gg, rel: rel, age: max(0, age), close: close,
+        return Person(id: id, first: rel == "child" ? kidName(gg) : fname(gg), last: last ?? lname(), g: gg, rel: rel, age: max(0, age), close: close,
                       looks: ri(15, 95), smarts: ri(15, 95), wealth: ri(10, 90), crazy: ri(5, 95))
     }
     func mkPet(_ species: String, breed: String? = nil, first: String? = nil, g: String? = nil, age: Int = 0, color: String? = nil, mo: Int? = nil, pk: String? = nil, life: Int? = nil, hl: Int? = nil, hp: Int? = nil, sm: Int? = nil, cz: Int? = nil) -> Person {

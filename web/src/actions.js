@@ -1,6 +1,7 @@
 // ---------- Player actions ----------
 // Every action returns {m: message, ok}. ok=false means nothing happened.
-const R=(m,ok=true,modal,extra)=>Object.assign({m,ok,modal},extra||{});
+// A popup with no text of its own shows the result line.
+const R=(m,ok=true,modal,extra)=>Object.assign({m,ok,modal:modal?.title&&modal.body==null&&!modal.rows&&!modal.meters?{...modal,body:m}:modal},extra||{});
 const TIRED="You're too tired. Age up to recharge your energy.";
 let KICK=null,QUIET=false,actionDepth=0;
 const POS=["Pure gains","Nice work!","That felt good","Time well spent","Feeling great"],NEG=["Ouch","That stung","Not your day","Rough one"];
@@ -777,7 +778,7 @@ function personDo(a,id,mode,v,ctx){if(a==="gift")return giveSelectedGift(id,v?.p
  const n=p.first,sel=+(v&&v.pf1);
  if(a==="baby")return interact(a,id);
  if(FAMILY_ACTIONS[a]){const [title,desc,icon,price,boost]=FAMILY_ACTIONS[a],cost=px(price),k="family:"+a+":"+id;if(yrCount(k))return R("You've already done this this year.",false);if(c.money<cost)return R("You can't afford this.",false);
-  return act(0,()=>{yrBump(k);if(isRomantic(p.rel)&&!ch(Math.min(.98,.35+p.close/150)))return R(n+" wasn't interested right now.",true,{title:"Not this time",tone:"bad"});c.money-=cost;
+  return act(0,()=>{yrBump(k);if(isRomantic(p.rel)&&!ch(Math.min(.98,.35+p.close/150)))return R(n+" wasn't interested right now.",true,{title:"Not this time",tone:"no"});c.money-=cost;
    if(a==="birthcontrol"){p.birthControl=mode==="on";}if(a==="parenttime")p.smarts=clamp((p.smarts||50)+2);closer(id,boost);add("mood",3);calm(3);
    const msg={anniversary:"You celebrated your anniversary with "+n+".",counsel:"You and "+n+" worked through your differences with a counselor.",intimacy:"You shared a private romantic moment with "+n+".",birthcontrol:"You and "+n+" agreed "+(p.birthControl?"to use":"to stop using")+" birth control.",vows:"You renewed your vows with "+n+".",parenttime:p.age<6?"You read to and played with "+n+".":"You helped "+n+" learn and work toward their goals.",allowance:"You gave "+n+" "+money(cost)+" in pocket money."}[a];return R(msg,true,{title,body:msg,meters:[["Relationship",p.close]]})})}
 
@@ -787,11 +788,11 @@ function personDo(a,id,mode,v,ctx){if(a==="gift")return giveSelectedGift(id,v?.p
  if(a==="deal"){const it=DEAL_ITEMS[sel];if(!it)return R("Pick an item first.",false);
   return act(0,()=>{p.dealt=c.age;const price=px(it[1]),ok=ch(Math.min(.9,.2+p.close/150));
    if(ok){c.money+=price;closer(id,-1);const t=`${n} bought your ${it[0].replace(/^(A|An) /,"").toLowerCase()} for ${money(price)}.`;return R(t,true,{title:"Sold!",body:t})}
-   closer(id,-ri(2,5));const t=`${n} politely declined your ${it[0].replace(/^(A|An) /,"").toLowerCase()}.`;return R(t,true,{title:"No sale",tone:"bad",body:t})})}
+   closer(id,-ri(2,5));const t=`${n} politely declined your ${it[0].replace(/^(A|An) /,"").toLowerCase()}.`;return R(t,true,{title:"No sale",tone:"no",body:t})})}
  if(a==="doctor"){const d=ctx&&ctx.docs&&ctx.docs[+mode];if(!d)return R("Pick a doctor.",false);const fee=px(100);if(c.money<fee)return R(`The consultation costs ${money(fee)}.`,false);
   return act(0,()=>{c.money-=fee;p.doc=c.age;closer(id,ri(2,5));const rep=d[1],found=ch(Math.min(.5,Math.max(0,p.age-40)/120+.05));
    if(found){if(ch(rep/110)){add("karma",2);return R(`${d[0]} spotted a problem early and ${n} got the right treatment.`,true,{title:"Caught in time",body:`${d[0]} spotted a problem early and ${n} got the right treatment.`})}
-    closer(id,-1);return R(`${d[0]} wasn't sure what was wrong with ${n}. It might be worth a second opinion.`,true,{title:"Hmm",tone:"bad",body:`${d[0]} wasn't sure what was wrong with ${n}. It might be worth a second opinion.`})}
+    closer(id,-1);return R(`${d[0]} wasn't sure what was wrong with ${n}. It might be worth a second opinion.`,true,{title:"Hmm",tone:"no",body:`${d[0]} wasn't sure what was wrong with ${n}. It might be worth a second opinion.`})}
    const t=`${d[0]} determined that ${n} is not currently suffering from any conditions.`;return R(t,true,{title:"All good",body:t})})}
  if(a==="movie"){const mv=ctx&&ctx.mv;if(!mv)return R("Pick something first.",false);const cost=c.age>=18?px(30):0;if(c.money<cost)return R(`Tickets cost ${money(cost)}.`,false);
   return act(0,()=>{p.movied=c.age;c.money-=cost;closer(id,ri(4,9));add("mood",ri(2,4));calm(3);const t=pick([`You and ${n} watched ${mv[0]} and shared a giant bucket of popcorn.`,`${n} cried at the end of ${mv[0]}. You pretended not to.`,`You and ${n} argued about the plot of ${mv[0]} all the way home.`]);return R(t,true,{title:"Good times",body:t})})}
@@ -806,7 +807,7 @@ function badHangout(p,id){const c=C(),n=p.first,rom=isRomantic(p.rel),par=p.rel=
  else if(kid)t=pick([`${n} threw a tantrum in public and you had to leave.`,`${n} wouldn't listen and the whole outing fell apart.`]);
  else t=pick([`${n} spent the whole time complaining.`,`${n} got a bit too drunk and embarrassed you.`,`You and ${n} had a falling-out over something stupid.`]);
  closer(id,-ri(2,8));add("mood",-ri(1,4));add("stress",ri(3,7));
- return R(t,true,{title:"That Went Badly",tone:"bad",body:t,meters:[["Their Appreciation",person(id).close]]})}
+ return R(t,true,{title:"That Went Badly",tone:"no",body:t,meters:[["Their Appreciation",person(id).close]]})}
 function interact2(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They're not around anymore.",false);if(!personActions(p).includes(a))return R("You can't do that.",false);
  const n=p.first,kid=c.age<13;
  switch(a){
@@ -823,14 +824,14 @@ function interact2(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They
    closer(id,good?ri(3,7):blow?-ri(8,15):-ri(2,6));if(good)calm(3);else{add("mood",-ri(2,5));add("stress",ri(3,blow?12:8))}
    const topic=pick(TOPICS),agree=good?ri(62,96):blow?ri(0,14):ri(8,42);
    const res=good?"You saw eye to eye.":blow?pick(["It turned into a shouting match.","They brought up something from years ago and stormed off.","You said something you couldn't take back."]):pick(["It got awkward.","Neither of you would back down.","They seemed distracted and short with you."]);
-   return R(`You and ${n} talked about ${topic}. ${res}`,true,{title:blow?"Blowup":"Let's talk",tone:good?"":"bad",body:`You and ${n} talked about ${topic}. ${res}`,meters:[["Agreement",agree]]})});
+   return R(`You and ${n} talked about ${topic}. ${res}`,true,{title:blow?"Blowup":"Let's talk",tone:good?"":"no",body:`You and ${n} talked about ${topic}. ${res}`,meters:[["Agreement",agree]]})});
  case"compliment":if(p.comp===c.age)return R(`You already complimented ${n} this year. Don't overdo it.`,false);
   return act(0,()=>{p.comp=c.age;const good=ch(Math.min(.9,.78+(c.st.charm-50)/400));closer(id,good?ri(2,6):-ri(2,6));add("mood",good?1:-1);
    const t=good?pick(COMPLIMENTS).replace(/\{n\}/g,n):pick([`You tried to compliment ${n}, but it came out strange.`,`${n} thought you were being sarcastic and got upset.`,`${n} took the compliment the wrong way and gave you a cold look.`]);
    return R(t,true,{title:good?"So sweet":"Oops",body:t,meters:[["Their Appreciation",person(id).close]]})});
  case"apologise":return act(0,()=>{if(ch(.55+p.close/300)){delete p.grudge;closer(id,ri(8,14));add("karma",2);return R(`${n} accepted your apology.`)}closer(id,-2);return R(`${n} isn't ready to forgive you yet.`,false)});
  case"insult":return act(0,()=>{p.grudge=1;closer(id,-ri(6,15));add("stress",4);const t=ch(.5)?`You insulted ${n} and walked away feeling oddly powerful.`:`You insulted ${n}. The silence afterwards was loud.`;add("mood",ch(.5)?2:-4);
-   return R(t,true,{title:"Ouch",tone:"bad",body:t,meters:[["Their Appreciation",person(id).close]]})});
+   return R(t,true,{title:"Ouch",tone:"no",body:t,meters:[["Their Appreciation",person(id).close]]})});
  case"gift":return giftPrompt(id);
  case"givemoney":case"deal":case"doctor":case"movie":return R("Choose from the prompt first.",false);
  case"ask":if(c.yr.asked.includes(id))return R(`You already asked ${n} this year.`,false);

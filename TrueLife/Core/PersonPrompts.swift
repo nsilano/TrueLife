@@ -249,7 +249,7 @@ extension Game {
             if c.money < cost { return NO("You can't afford this.") }
             return act(0) {
                 yrBump(key)
-                if isRomantic(p.rel) && !ch(min(0.98,0.35 + Double(p.close)/150)) { return R(n + " wasn't interested right now.",title:"Not this time",tone:"bad") }
+                if isRomantic(p.rel) && !ch(min(0.98,0.35 + Double(p.close)/150)) { return R(n + " wasn't interested right now.",title:"Not this time",tone:"no") }
                 c.money -= cost
                 if a == "birthcontrol" { setP { $0.birthControl = mode == "on" } }
                 if a == "parenttime" { setP { $0.smarts = clamp(($0.smarts ?? 50) + 2) } }

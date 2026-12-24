@@ -37,7 +37,7 @@ extension Game {
         else if kid { t = pickS(["\(n) threw a tantrum in public and you had to leave.", "\(n) wouldn't listen and the whole outing fell apart."]) }
         else { t = pickS(["\(n) spent the whole time complaining.", "\(n) got a bit too drunk and embarrassed you.", "You and \(n) had a falling-out over something stupid."]) }
         closer(id, -ri(2, 8)); add("mood", -ri(1, 4)); add("stress", ri(3, 7))
-        return R(t, modal: Modal(kicker: nil, title: "That Went Badly", body: t, tone: "bad", meters: [ModalMeter(label: "Their Appreciation", value: person(id)?.close ?? 0)]))
+        return R(t, modal: Modal(kicker: nil, title: "That Went Badly", body: t, tone: "no", meters: [ModalMeter(label: "Their Appreciation", value: person(id)?.close ?? 0)]))
     }
     public func personActions(_ p: Person) -> [String] {
         if !p.alive { return [] }
@@ -109,7 +109,7 @@ extension Game {
                 let topic = pickS(Game.topics), agree = good ? ri(62, 96) : blow ? ri(0, 14) : ri(8, 42)
                 let res = good ? "You saw eye to eye." : blow ? pickS(["It turned into a shouting match.", "They brought up something from years ago and stormed off.", "You said something you couldn't take back."]) : pickS(["It got awkward.", "Neither of you would back down.", "They seemed distracted and short with you."])
                 let t = "You and \(n) talked about \(topic). \(res)"
-                return R(t, modal: Modal(kicker: nil, title: blow ? "Blowup" : "Let's talk", body: t, tone: good ? "" : "bad", meters: [ModalMeter(label: "Agreement", value: agree)]))
+                return R(t, modal: Modal(kicker: nil, title: blow ? "Blowup" : "Let's talk", body: t, tone: good ? "" : "no", meters: [ModalMeter(label: "Agreement", value: agree)]))
             }
         case "compliment":
             if p.comp == c.age { return NO("You already complimented \(n) this year. Don't overdo it.") }

@@ -146,7 +146,9 @@ let NK=null;
 const nameKey=k=>k||NK||(S&&S.c&&S.c.country)||null;
 function fname(g,k){const N=NAMES[nameKey(k)];return N?pick(g==="male"?N.m:N.f):pick(g==="male"?MALE:FEMALE)}
 function lname(k){const N=NAMES[nameKey(k)];return N?pick(N.l):pick(LAST)}
-function mkPerson(rel,g,age,last,close){g=g||(ch(.5)?"male":"female");return{id:"p"+(S.nid++),first:fname(g),last:last||lname(),g,rel,age:Math.max(0,age),close,alive:true,looks:ri(15,95),smarts:ri(15,95),wealth:ri(10,90),crazy:ri(5,95)}}
+// No two living brothers or sisters share a first name.
+function kidName(g,taken=[]){const used=[...taken,...C().people.filter(p=>p.rel==="child"&&p.alive).map(p=>p.first)];let n=fname(g);for(let i=0;i<40&&used.includes(n);i++)n=fname(g);return n}
+function mkPerson(rel,g,age,last,close){g=g||(ch(.5)?"male":"female");return{id:"p"+(S.nid++),first:rel==="child"&&C()?.people?kidName(g):fname(g),last:last||lname(),g,rel,age:Math.max(0,age),close,alive:true,looks:ri(15,95),smarts:ri(15,95),wealth:ri(10,90),crazy:ri(5,95)}}
 function traitsOf(p){if(p.looks==null){p.looks=ri(20,90);p.smarts=ri(20,90);p.wealth=ri(10,80);p.crazy=ri(5,90)}return p}
 function mkPet(species,o){o=o||{};const P=PETS[species];const br=o.breed||(PET_BREEDS[species]?pick(PET_BREEDS[species]):P.noun);
  return{id:"p"+(S.nid++),first:o.first||pick(PET_NAMES),last:"",g:o.g||(ch(.5)?"male":"female"),rel:"pet",species,breed:br,color:o.color||pick(PET_COLORS[species]||PET_COLORS.other),age:o.age||0,life:o.life||ri(P.life[0],P.life[1]),mo:o.mo||P.mo,pk:o.pk||null,close:ri(70,90),hl:o.hl??ri(55,95),hp:o.hp??ri(55,95),sm:o.sm??ri(20,90),cz:o.cz??ri(10,80),alive:true}}
