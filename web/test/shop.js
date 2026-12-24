@@ -1,0 +1,22 @@
+const {chromium}=require("playwright");const path=require("path");
+(async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:420,height:860}});
+ const errs=[];pg.on("pageerror",e=>errs.push(e.message));
+ await pg.goto("file://"+path.join(__dirname,"../dist/index.html"));
+ const dismiss=async()=>{for(let i=0;i<8;i++){if(!(await pg.isVisible("#modal")))break;const c=pg.locator('#modal [data-a="choose"]:not([disabled])');if(await c.count())await c.first().click();else await pg.locator('#modal button:visible').last().click();await pg.waitForTimeout(20)}};
+ const click=async s=>{try{await pg.click(s,{timeout:3000})}catch(e){await dismiss();for(let i=0;i<4&&await pg.isVisible('#page [data-a="back"]');i++){await pg.locator('#page [data-a="back"]').first().click();await dismiss()}await pg.click(s,{timeout:5000})}await pg.waitForTimeout(40)};
+ const shot=async n=>{await pg.waitForTimeout(250);await pg.screenshot({path:`test/shot_${n}.png`})};
+ await pg.fill("#fn","Robin");await click('[data-a="born"]');
+ for(let i=0;i<22;i++){await click("#age");await dismiss()}
+ await click('nav [data-a="tab"][data-x="assets"]');await shot("assets2");
+ await click('#pgbody [data-a="go"][data-x="shopping"]');await shot("shopping");
+ await click('#pgbody [data-a="go"][data-x="store|re_std"]');await shot("store");
+ await click('#pgbody [data-a="shop"][data-x^="re_std|"]');await shot("listing");
+ await click('#modal [data-a="buyl"][data-x$="mortgage"]');await shot("denied");await dismiss();
+ await click("#pgb");await click('#pgbody [data-a="go"][data-x="store|car_hi1"]');await shot("cars");await click('#pgbody [data-a="shop"]');await shot("carprompt");await click('#modal [data-a="closebuy"]');
+ await click("#pgb");await click("#pgb");await click("#pgb").catch(()=>{});
+ await click('nav [data-a="tab"][data-x="work"]');await shot("work2");
+ await click('#pgbody [data-a="go"][data-x="gigs"]');await shot("gigs");await click('#pgbody [data-a="gig"][data-x="lawn"]');await shot("gigdone");await dismiss();await click("#pgb");
+ await click('#pgbody [data-a="go"][data-x="military"]');await shot("military");await click("#pgb");
+ await click('#pgbody [data-a="go"][data-x="ptjobs"]');await shot("ptjobs");await click("#pgb");
+ await click('#pgbody [data-a="go"][data-x="education"]');await shot("edu2");
+ console.log(JSON.stringify({errs}));await b.close()})();

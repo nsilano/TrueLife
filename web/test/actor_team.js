@@ -1,0 +1,4 @@
+const vm=require("node:vm"),fs=require("node:fs"),assert=require("node:assert/strict");const h=fs.readFileSync(__dirname+"/../dist/index.html","utf8");
+vm.runInNewContext(h.slice(h.indexOf("const CONTENT = "),h.indexOf("// ---------- Save ----------"))+`
+newLife("T","B","male",{country:"United States"});const c=C();c.age=30;c.money=1e6;S.pending=null;c.actor={skill:70,renown:60,credits:[]};const a=c.actor,bal=c.money;assert(actorAction("teamCandidate|manager:2").ask);assert(actorAction("teamHire|manager:2").ok);assert.equal(teamBonus(a,"manager"),8);assert.equal(c.money,bal-teamFee(2));assert(!actorAction("teamHire|manager:1").ok);actorTeamYear(a);assert.equal(c.money,bal-teamFee(2)*2);assert(actorAction("teamFire|manager:2").ok);assert.equal(teamBonus(a,"manager"),0);console.log("PASS team candidates, fees, bonus, duplicate prevention and dismissal");
+`,{assert,console});

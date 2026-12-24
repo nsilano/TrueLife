@@ -1,0 +1,3621 @@
+# Changelog
+
+Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
+
+## Handoff (keep this block current; rewrite it on every push)
+_Last updated: 2026-12-24 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
+
+### State of the game right now
+- Business/CEO path matched to the reference game's feature list as far as public guides describe it (web + Swift, newest entry): 25 industries, hired CEO with a board, Cook the Books, staff bonuses, 20 more yearly prompts, and your own stat bars now drive CEO performance.
+- Playtest bug fixes (web + Swift): 0 health is fatal, CEOs must sell or step down before retiring, no CEO salary in prison, out-of-date prompts are skipped, prompt titles show names.
+- Acting and Business now connect to work status, taxes, stress, family, prison, credit, death and heirs (web + Swift, newest entry). Up to one career prompt a year, plus honors and your own nominations, shown beside ordinary life events.
+- Business career (start or buy, run, sell, investors, IPO, shareholders, yearly dilemmas): web + Swift (SwiftUI views not compiled).
+- Icon audit (web + Swift source): owner approved 180 original designs; individual transparent 256px PNGs installed in both platforms, 103 older web-only PNGs copied to Swift. Both inventories now contain 850 matching files. 716 web art keys embedded. Distinct art for all 147 job definitions, 41 clubs, 8 cliques, 15 gigs and 15 amenities, improved actor/team/franchise/TV, Love, school, staff, property and social rows. No gameplay or UI layout changes.
+- 2026-12-23 Claude (web + Swift): arrests and prison hit acting careers; acting pay and fame reduced; school results affect jobs, pay and promotions; family and partners affect mood, work and money; story chains and named people in events; job career events; At Home actions (ages 5-17); grudges with Apologise; police heat, detective and crew events. SwiftUI views are only parse-checked.
+- 9. Legacy and original casting catalog (web + Swift source): Legacy lists existing honors, paid yearly masterclasses, one farewell tour, and a career summary on the death screen. Peak fame is tracked going forward. The 318 new casting catalog titles are original; existing saved credits remain intact. Native build pending.
+- 8. Press tours (web + Swift source): Released movies and seasons can trigger a three-question tour; answers adjust the actual credit popularity, fame and standing. Industry news and contracts take priority. Native build pending.
+- 7. Industry relationships (web + Swift source): Director contacts can return when their bond is at least 60. Mentors improve skill annually; rivalries affect standing. Career contacts stay separate from main relationships until bonded. Native build pending.
+- 6. Industry events (web + Swift source): Industry news delays a project or cancels it before release; pay-or-play pays the contracted fee less commission. Release details go to timeline and filmography; contracts and industry news have priority. Native build pending.
+- 5. Endorsement deals (web + Swift source): Business → Endorsements offers six original brands in three categories, fame 30 and standing 50, adulthood. Pay scales quadratically with fame and offer tier; 1–3 years, competing category blocked, annual settlement and expiration. Severe scandal may cancel deals (65%, or 95% for −15 or worse). Active deals can be terminated after review. Native build pending.
+- 4. My Team and actor menu grouping (web + Swift source): Three candidates per role; existing agent commission/search odds and qualifications retained, managers improve fit +3/5/8, publicists reduce scandal fame losses by 3/5/8, lawyers improve leverage +3/5/8. Retainers $8k/$24k/$65k annually, pay at hire and age-up, unpaid advisers leave. Summary, Current work, Franchise, Find work, My team, Your career organized; other work disabled while booked. Native build pending.
+- 3. Commit to the role (web + Swift source): On set includes Commit to the role: method acting +12 performance/−8 mood; body transformation +15 performance/−8 health; own stunts +10 performance, 30% injury roll (−15 health/−5 mood). Choice persists for entire project, including TV renewals, and is independent for concurrent productions. Native build pending.
+- 2. Contract terms and renewal holdouts (web + Swift source): Contract Terms opens pay-or-play negotiation and optional exclusivity (+10% fees, blocks simultaneous screen work); box-office negotiation lives here. Renewal prompts from season 3 at fame 40 allow a 20% raise request, stay or leave, with leverage-based odds and 15% conditional recast risk. Pay-or-play settlement will be exercised by mid-shoot cancellations in item 6. Native build pending.
+- 1. Multi-picture superhero franchises (web + Swift source): Three original universes; eligible adults with skill 65, fame 45, four speaking credits and standing 55 receive a 6–25% annual offer when free. Screen tests use average skill, fame and standing capped at 95. 3–6 films, 18% fee increase per film, 1% or 3% share, exclusive film/voice work; solo and team titles. Character popularity and fans build with releases. Holdout requests +25%; failure may recast. Leave costs 12 standing; comeback after eight years at 8% annual chance. Franchise page appears only after offer. Native build pending.
+- Filmography/full-screen menus (web + Swift source): no giant decorative header icons (global web guard; Swift credit detail already has no hero). Web rows no longer shrink to overlap. 1,024 unique casting character names across film, TV and voice, same season/franchise names preserved; old duplicated names repaired on load/undo, oldest role kept. Seven web engine suites pass; browser and Swift execution unavailable.
+- Concurrent acting (web + Swift source): Actor → Auditions remains reachable while booked; one TV role and one movie/voice role per year, independent 3 practices, 1 character development and 1 publicity stunt per production. Cast rehearsals target selected project; an ongoing TV show blocks another series even after the year resets. Film sequel/spinoff offers get one direct prompt when a film slot is free, even with TV active. Claude's prior slow TV reboot and profit-share logic retained.
+- Love and parenting (web + Swift source): Activities → Love at 14, age-appropriate in-person dating, adult dating/LGBTQ/celebrity/casual matches, six deliberate searches per year; adult celebrity app requires 30 fame. The partner links directly from Love; children are listed only in Relationships. Marriage, pregnancy, adoption and fertility clinic use existing game systems. New anniversary, counseling, private time, birth-control discussion, renewal of vows, parenting and allowance actions. Existing children age and have relationship costs/events. Web engine tests pass; native compile and browser test pending.
+- Fame balance (web + Swift source): Claude's actor renown taper and studio leverage retained. Public positive fame deltas below 90 are halved (rounded, minimum 1), negative deltas unchanged. Social, wealth and non-acting special-career fame curves reduced; this recalculates source-based fame for old saves without changing followers, money, credits or actor renown.
+- TV franchise cooldown, speaking credits, mortgages and credit (web + Swift): successful TV seasons no longer spawn immediate sequels. Annual follow-up roll 10% across eligible franchises, five years since last completed season and last offer, no active same-lineage production, one active TV offer at a time. Reboots only after 12 years; duplicate/too-early legacy offers suppressed, title history prevents identical new offers. Actor page and eligibility text distinguish speaking from all credits. Primary and investment homes have confirmed full mortgage payoff, closing the last loan of a type may lower score 6 points. Credit builds via on-time mortgage/car/student/personal/rent-reporting payments; inquiries and missed years wear off. Web engine regressions passed, native/browser verification pending.
+- Prompt dismissal and martial labels (web + Swift): shared purchase/action popup rendering now uses one explicit dismissal (Back for read-only menus, Never mind for cancellable actions, existing result acknowledgments retained), instead of duplicating it with the generic close button. Mandatory choices and real contract return navigation remain. The fight dropdown labels each trained move with its existing martial style (e.g. Armbar (Jiu-Jitsu), Jab (Boxing)); basic moves and all mechanics/IDs unchanged. Engine tests passed; native/browser verification pending.
+- Fleet mechanic target condition (web + Swift): routine mode remains the default, or choose 70/80/85/90/95/100%. On age-up eligible cars are restored to the target when affordable, or as close as funds and the existing maintenance budget allow. Target overrides routine threshold; stored-car policy and theft exclusion remain. Charges and actual before/after condition appear in Employee Actions. Film/TV credit and Honors pages no longer have large decorative header art; credit meters align and wrap. Existing item thumbnails, menu art and prompts retained. Engine tests passed; native/browser verification pending.
+- Employee management terms (web + Swift): Hired and Available to Hire banners reorganize all roles including property manager. Social posting frequency, managed platform and follower minimum; finance cash reserve, allocation and cap; mechanic condition threshold, storage policy and budget; pilot/captain trip limit, per-trip budget, optional vehicle maintenance and budget. Terms persist per hire and defaults match existing behavior. Employee summary/activity cards are spaced and non-shrinking on web. Web engine regressions pass; Swift/browser verification pending.
+- Gift variety (web + Swift): 89 gifts (previously 21), five distinct options each opening, ordinary gifts do not repeat from immediately preceding picker, including after reload. Guaranteed bad gift, affordable handmade choices for under-13s and rare 3% instant-100 Keepsake intact. Relationship and actor gift limits unaffected. Web engine tests passed; Swift/browser verification pending.
+- Awards acceptance speech result (web + Swift): gratitude, length and smugness display three neutral-blue read-only 0–100 intensity bars instead of numeric rows. Speech controls, scoring, narrative and fame/mood deltas unchanged. Acting engine tests passed; Swift/browser verification pending.
+- Rare child actor pathway (web + Swift): eligible ages 6–8 have a 0.5% annual offer; accepted children train, audition for age-appropriate roles, retain 30% of pay, and build credits and fame. Parents run Instagram/YouTube until 16; at 18 the normal acting career opens with all progress and a starter agent after three credits. DEV → Acting forces the real prompt. School navigation now opens from the first enrolled year (including age 11 middle school); all 41 club skill mappings retained. Web engine regression tests passed; Swift and browser verification pending.
+- School clubs and teams (web + Swift): 41 activities, age-up skill gains and saved participation years. Drama grants +6 acting skill/year and up to +7 casting fit; relevant ordinary jobs gain +2 percentage points per completed club year (cap +12), never bypassing qualifications. Membership and two-club cap remain unchanged; earned benefits persist after leaving school. Engine tests passed; Swift/browser verification pending.
+- Acting classes (web + Swift): initial parental approval bases 35% poor, 65% middle, 90% rich, subject to household modifiers. Once a parent has funded a lesson, parental support persists until age 18 while a parent is available; no further approval rolls, three total sessions per year. Before approval, two refusals lock parental funding for that year. Web engine tested; Swift and Playwright not available here.
+- Rental profitability (web + Swift): annual upkeep now 0.08–0.20% of current value, market rent yield 10% before condition adjustment (old 6.5%), maintenance and damage costs lowered, manager retainer capped at 0.1% per property. Old leases receive a one-time rate and tenant-income correction at age-up; existing deposits unchanged. Managed vacancies filled during the year collect 10 months of rent, and managers screen up to eight applicants. Six-year seeded simulations show net profit grows for larger cash and financed portfolios; exceptional losses still possible.
+- Employee Actions (web + Swift): automatic property manager searches, maintenance, inspections, move-outs, rent decisions, finance investments, social media posts, vehicle service and unpaid staff departures appear in one yearly timeline entry immediately after the income/expenses summary. Outside age-up, delegated actions are logged immediately.
+- Property Manager (web + SwiftUI): Auto-Adjust Rent uses a switch with a wrapped description. The existing rent adjustment rules still apply.
+- Pilot employees (web + Swift): specific aircraft-model certification, paid training and salary upgrades, aircraft-dependent flight fees and $100k–$620k annual fully loaded compensation. Hiring quotes show captain pay, first officer pay for two-pilot crews, and annual employer costs. Existing pilots must qualify before flying.
+- Asset menu organization: Licenses is in Vehicles and Employees has its own section banner (web + SwiftUI).
+- Employees (web + Swift): Assets → Employees (its own section banner) centralizes the existing property manager and adds paid private pilots, boat captains, finance and social media managers, and fleet mechanics. Crew can operate owned vehicles without the player’s license; annual standby pay plus trip fees. Passive posting uses normal platform monetization; finance invests a small share of surplus, mechanics pay normal maintenance costs.
+- Collector vehicle valuation (web + Swift): purchase mileage now persists; daily driving adds 8,000–12,000 miles/year and Drive adds 100–300. Collector-grade parked/stored cars (condition >=85, mileage <=25,000) retain their value; ordinary and high-mileage cars depreciate. Mileage shown on owned-car details.
+- Claude's latest changes retained: property managers (fee by portfolio size, applicant credit minimum, rent markup, cautious automatic rent raises, tenant care), tenant rights and inspection/damage choices, improved rental profitability, and expanded parody film/TV/voice title pools (web + Swift).
+- Car ownership (web + Swift): parked cars can be maintained/repaired, lose 2–4 condition per year versus daily drivers 5–12, and long-term stored cars lose only 0–1. Recommissioning costs 1.5% of current value + $300; stored cars cannot become daily drivers until paid. Dealer links removed from owned-car screens; Go Shopping remains.
+- New icon batches: 125 original transparent assets matching existing art; mirrored in native and web, with 67 mapped in existing menus/prompts/asset thumbnails. 58 remain reserved without new screens. See ICON_GENERATION_PROGRESS.md.
+- Audition menu (web + SwiftUI): fixed outdated Other Acting Work subtitle and assigned distinct existing art to all five rows. Deduplicated current/future icon generation checklist in ICON_GENERATION_PLAN.md; no new art or features added.
+- Event prompt consistency (web + Swift content/engine; Swift compile pending): audited 377 random event definitions and 343 choices; corrected 34 definitions plus event eligibility/binding for driving, prison appeals and grandchildren. Verified-false tabloid lawsuit has 95% favorable settlement odds, with an explicitly explained rare procedural dismissal. No new menus or events.
+- Actor summary layout (web + SwiftUI): long meter labels now have aligned, wider columns and wrap instead of overflowing into the meters; web card has separation from the first action row. No gameplay/menu content changes.
+- **Competitive acting awards (web + Swift; Swift compile pending):** qualifying performances roll for nominations; personal fame contributes up to +8 percentage points to nomination and +4 points to conditional win odds, in addition to acting performance, reception and industry standing. Cast and crew chemistry (including directors/producers), successful co-star rehearsals and individual preparation add up to +8 nomination and +5 conditional win points, scaled by completed performance/reception. Individual win odds cap at 47% including attendance; prior recorded wins beyond two taper player award odds by 15% per additional win (minimum quarter multiplier). No hard cap or UI changes.
+- Audition menu: removed the large decorative casting-board icon and its entire container on web; Swift already has no such header. All five menu rows are unchanged.
+- **Fame and mood consequences (web + Swift; Swift compile pending):** actor scandal answers, red-carpet remarks, award speeches, publicity stunts and image repair now change public fame in addition to existing industry standing/production metrics. Shared celebrity events can directly change fame, even without social accounts. Actual fame gains lift mood and losses lower it, across completed actions, choices and birthdays. Signed deltas use existing result bars.
+- **TV renewals (web + Swift; Swift compile pending):** reception, performance and audience/viewership still influence renewal; season 10 onward has a 5% relative reduction per additional season past nine, and every eligible season has an independent 15% external cancellation chance with a studio/network reason. No fixed season cap.
+- **Voice acting is a full production (web + Swift, Swift engine compiled, `swift test` 78 pass; Views only `swiftc -parse` checked):** Audition → Voice Roles board (animated features, video games, audiobooks) → same cast/crew, Develop Character, Practice, Publicity, Quit as a film, plus Voice Lessons ($300 local, 2/year, performance +7, skill +1). Voice credits get awards and franchises, no red-carpet premiere. Other Acting Work (cameo, reality TV, theatre) lives only in Audition and refuses mid-production. Honors & Genre Reputation moved to the top of the Filmography page.
+- **Acting career depth (web + Swift, Swift engine compiled, `swift test` 78 pass):** industry standing (0-100, <20 = blackballed), typecasting by genre, premiere red carpet, awards shows, scandals, sequels/spin-offs/reboots with the same cast, residuals, the Stage & Screen Guild, other work (voice, cameo, reality TV, theatre), fan mail and stalkers, and legacy honors (Boulevard star, Hall of Fame, Lifetime Achievement). See the newest entry. SwiftUI Views are not compiled (only parse-checked).
+- Mortgage and other lender underwriting now recognizes paid and guaranteed acting compensation; mortgage applicants can qualify using liquid cash reserves after the 20% deposit. Finances and yearly reports show acting earnings, without paying the same money twice (web + Swift; Swift compile pending).
+- Shared action results now show actual signed stat changes across relationships, career/acting and school performance, hobbies, health, fame, pets, prison and tracked asset condition. Main status bars also display the latest action or age-up delta. Gift pickers always include a guaranteed bad gift; a used toothbrush can cost 30–50 bond points.
+- All human relationship Gift actions now open the same five-option randomized picker, including work, school, tenants and industry contacts. TrueLife Keepsake is a rare 3% roll, costs $5 US base, and maxes the bond. Children under 13 can choose free handmade gifts; pets and separate asset transfers are unchanged.
+- Filmography now lists completed movies and individual TV seasons by title/role and performance, with separate detail pages for earnings, commissions, production metrics, simulated audience scores, TV viewership and film box office. Web engine tested; Swift parity implemented but uncompiled.
+- Active film and TV jobs now have an interactive production hub: separate popularity and performance, persistent cast/crew contacts, rehearsals, character development, practice and publicity. Real relationships and hidden professional reputation affect release/season results and future casting; the reputation bar is removed from both actor menus. Publicity stunts now show randomized descriptions and a single reaction-intensity meter, colored by outcome. Web engine tested; Swift port not yet compiled.
+- Feature films now release and pay once on the next birthday; filmography retains box office, reception, popularity and compensation. Movie offers support fee negotiation and 1%, 3% or 5% worldwide box-office participation; only established superstars are eligible. Background work still pays immediately. Web verified, Swift port awaiting compilation.
+- Fame progression (web + Swift): actor ranks, skill/fame/credit/earnings-based quotes, follower growth from completed roles, Fame activities at 10%, gold main-screen meter at any positive fame (1%+). Five confirmed activities with yearly limits.
+- Actor agent searches now cost $750 (local price), can fail, and reveal one interested agent at a time with profile and reputation; TV age-up produces consecutive season results, net earnings and renewal/cancellation notices (web + Swift; Swift compilation pending).
+- Actor is the first playable Special Career at age 14. Acting classes from 8 with household-dependent parental approval or self-funding, production-tier skill and portfolio gates, separate callback/booking rolls (agent affects callback only), up to three paid background applications per year, progressive audition limits and premium listings, negotiated TV seasons, cast rehearsal, publicity, annual checks and audience renewals work on web and in the Swift engine. SwiftUI added, device check pending.
+- Emergency Room (web + Swift) checks active conditions and quotes treatment before charging. Web tested at 375×667. Swift engine test passed.
+- Core life sim works: aging, events, school, jobs, money, health and death (web + Swift).
+- Relationships, dating and proposals, kids, pets, and generations (continue as your child, with estate tax by country) (web + Swift).
+- Assets: homes, rentals with tenants, cars, a car-gift event, loans, finances and a yearly portfolio report (web + Swift).
+- Social media: six apps, post types, verification, sponsorships and fame events (web + Swift).
+- Casino, races, martial arts, fights and gigs (web + Swift).
+- Crime: every crime opens a target-picking popup first (e.g. murder anyone you know; burglary victims by occupation, with matching loot) (web + Swift).
+- Justice: arrest → hire a lawyer → plea → verdict, and crime severity sets the sentence (web + Swift).
+- Prison:
+  - The prison menu has sentence, appeal, bribe a guard, cry, escape, gangs, infirmary, a letter home, Mind & Body, prison jobs, the yard and a riot prompt (web + Swift).
+  - While in prison, the Occupation/Assets/Relationships tabs are locked and read "Inmate", and Activities becomes "Prison".
+  - Inmates have names in the form First "Nick" Last.
+- Stolen cars: car theft puts the car in your vehicles, marked STOLEN. Driving it risks being pulled over, or you can sell it to a chop shop (web + Swift).
+- Death screen: an original headstone with an obituary (web + Swift).
+- Hit animation, screen shake and haptics (web + Swift).
+- Dev console for testing (web + Swift), including a dedicated maximum acting skill command that does not alter fame, credits or representation.
+
+### In progress / half-done
+- 2026-12-20 Claude: playtest bugs fixed in web + Swift (Swift uncompiled); `node web/test/playtest.js 200 <seed>` is the 200-life stress test (see newest entry). Balance (lung cancer deaths, long prison years) not tuned.
+- **Character portraits:** the owner is generating layered, shoulders-up avatar art in ChatGPT. Parts: base face in 10 skin tones, eyes, brows, nose, mouth, facial hair, 30+ hairstyles in front and back layers, 20+ shirts and accessories, all on one 1024×1024 transparent canvas. When the PNGs arrive, build a random portrait composer (web first, then Swift) and show the portraits on people and inmates.
+- **Riot mini-game:** planned as a snake-style game where you gather 10 inmates and then the riot happens (injuries, deaths, extended sentence). For now it is a prompt (`riotPrompt`/`resolveRiot` in `web/src/actions.js`; `Core/PrisonLife.swift`). Build the game once portraits exist.
+- Icon work: approved 180 designs integrated; remaining artwork checklist is historical and should be reconciled against the actual 850-file inventory. Do not redraw `prison_cell` (already present). Dynamic named-person selectors intentionally retain generic symbols pending portrait system.
+- Icon UI Playwright and Swift build remain unverified due to missing browser executable and Swift toolchain in this executor.
+
+### Build and test status (updated 2026-12-21)
+- Dismissal and move label regression, actor_engine.js and employee_terms.js passed. Added native and mobile tap tests; Swift and Chromium runtime unavailable.
+- Fleet target: employee_terms.js, employees.js, car_value.js, actor_engine.js all pass; browser regressions updated but Chromium unavailable; native regression added, Swift not compiled.
+- Employee terms, employees, portfolio, car value, jet vacation and pilot certification engine regressions pass. Added native regression and browser tap/layout regression; Swift and Chromium runtime unavailable.
+- Child actor pathway: child_actor.js, school_club_skills.js, acting_parent_balance.js and actor_engine.js pass. Added 375×667 child_actor_ui.js and native testChildActorPathway; Chromium wrapper exists but actual binary absent, and Swift compiler unavailable.
+- Rental rebalance and employee action log: web engine regressions pass, including 60 seeds for each 1/2/5/10-property portfolio over six years (cash and mortgages) and new tenant/legacy save handling. Portfolio, employee, actor mortgage and car value regressions pass. Swift changes/tests and web browser rendering unverified here (Swift unavailable, Chromium binary missing).
+- Rental balance, portfolio, actor mortgage, employees and car value web regressions passed; Swift regression added but toolchain unavailable.
+- Chromium Property Manager regression passed, including switch layout at 320, 375 and 430px, tap and keyboard behavior, and rent adjustment terms. Swift tooling is unavailable here.
+- Pilot payroll breakdown, certification and employee web regressions passed, including the Chromium hiring and training flow at 375×667. The Swift toolchain is unavailable in this environment.
+- Pilot certification engine, employee engine, asset menu, car value and unique icon regressions pass. Native and browser pilot regression added, Swift/Chromium unavailable.
+- Assets menu section markup regression, employee engine and art uniqueness pass. Playwright/Swift unavailable.
+- Employees: web engine tests cover hires, crew licensing and fees, social payouts, investments, maintenance, payroll and resignation; car storage/value, actor engine and unique icons regressions pass. Native test added; Swift and Chromium unavailable in this environment.
+- **Latest car valuation:** car_value.js (35-year simulation), car_storage.js, actor_engine.js, prompt_consistency.js, actor_mortgage.js and art_unique.js pass. Native regression added; Swift compiler and Chromium unavailable here.
+- **Latest vehicle changes:** car_storage.js, art_unique.js, prompt_consistency.js, actor_mortgage.js passed. Added mobile UI test and native engine test; Chromium binary and Swift compiler unavailable.
+- **Latest art:** rebuilt web with 495 embedded icons, 377 events; 145 distinct menu/store icon mappings pass. Actor engine and prompt consistency pass; native and browser rendering unverified.
+- **Latest fix:** Audition menu text and unique row art; rebuilt web, static check of five rows and 116 menu/store icons passed. Native UI not compiled; Chromium unavailable.
+- **Latest fix:** prompt consistency audit. Rebuilt 377-event web build; prompt_consistency.js (377 IDs, 343 choices, 55 chance branches and forced outcomes), fame_mood.js, fame.js, actor_engine.js and acting_depth.js (32/32) pass. Swift test added; Swift executable and Playwright Chromium unavailable.
+- **Latest fix:** Actor summary label/meter overlap. Web rebuilt; syntax, scoped CSS, unchanged menu content and 320/375/430px column calculations passed. Added actor_layout.js; Playwright Chromium is missing. SwiftUI not compiled.
+- **Latest fix:** directors and producers now count explicitly in the award teamwork bonus. award_teamwork.js, award_balance.js, acting_depth.js (32/32), actor_engine.js, tv_renewal.js and fame_mood.js pass. Swift regression updated; compiler unavailable.
+- **Latest feature:** production teamwork boosts personal award odds. award_teamwork.js, award_balance.js, acting_depth.js (32/32), actor_engine.js, tv_renewal.js and fame_mood.js pass. Swift regression added; compiler unavailable.
+- **Latest feature:** personal fame boosts individual acting award nomination/win chances; award_balance.js, acting_depth.js (32/32), actor_engine.js, tv_renewal.js and fame_mood.js pass. Swift regression updated, compiler unavailable.
+- **Latest feature:** competitive acting awards. award_balance.js, acting_depth.js (32/32, three runs), actor_engine.js, tv_renewal.js and fame_mood.js pass. Swift regression added; Swift compiler unavailable.
+- **Latest fix:** Audition decorative header removed. Web rebuilt; static regression confirms exact previous menu minus hero. Playwright acting_depth_ui.js cannot launch (Chromium missing). Swift unchanged.
+- **Latest feature:** fame and mood consequences. fame_mood.js, fame.js, actor_engine.js, acting_depth.js (34/34), tv_renewal.js and actor_mortgage.js pass. Swift test added but unavailable Swift compiler; fame_trickle.js and curveballs.js blocked by missing Chromium.
+- **Latest feature:** TV renewal balancing and outside cancellations. web/test/tv_renewal.js, actor_engine.js, acting_depth.js (34/34) and actor_mortgage.js pass. Swift test added but Swift executable unavailable here; Chromium missing so mobile UI not verified.
+- **Latest feature:** Actor income and cash-reserve mortgages. Built web engine passes the new actor_mortgage.js regression and actor_engine.js. Chromium and Swift unavailable; loan/rental Playwright launch blocked by their stale temporary paths.
+- **Latest feature:** Shared signed stat deltas and stronger negative gifts (web and Swift). Web person, actor engine and work regression passed (work vehicle checks were flaky on earlier runs); Playwright Chromium and Swift executable unavailable. See newest changelog entry.
+- **Previous feature:** Shared randomized gift selection (web and Swift). Web build and person, work and actor engine tests pass; Playwright and Swift unavailable here. See newest changelog entry.
+- **Previous feature:** DEV → Acting → Max acting skill (100%) sets only persistent acting skill; web build and engine regression tests pass. Also includes randomized actor publicity outcomes and color-coded intensity meters on web and Swift. Web build succeeds (2139 KB, 336 events); built-engine actor tests pass, including 120 seeded publicity trials and previous reputation, viewership, release and contract checks. 375×667 Playwright launch blocked by missing Chromium; Swift executable absent. Prior UI tests remain historical.
+- The following older baseline is retained for regression history (2026-12-18, commit `1ccfe64`).
+- **Web build:** `python3 web/build.py` succeeds: `dist/index.html` is 2092 KB, with 336 events.
+- **Web tests:** 81 Playwright files in `web/test/`. One full run in a row gave 69 passing and 12 failing. On a rerun:
+  - **Passed when re-run alone, so flaky under load (timeouts):** `caanim`, `casino`, `lottery`, `roul`, `work`.
+  - **Fail with a real error:**
+    - `country.js`: TypeError, reading '1' of undefined.
+    - `tenantev.js`: TypeError, reading 'tn' of undefined.
+  - **Fail on a timeout waiting for UI** (probably stale selectors after UI changes; not investigated):
+    - `play.js`, `shop.js`, `shot2.js`.
+    - `meet.js` and `shot3.js`, which were already known to expect older UI.
+  - None of these failures has been investigated to see whether it is a test problem or a game bug. That is a review item.
+- **Historical Swift status (superseded by Linux core tests above).** At that point the Swift code had not been compiled: Claude's container has no Swift toolchain. Every Swift file Claude wrote (including `CrimeForms.swift`, `Justice.swift`, `PrisonLife.swift`, `Grave.swift` and `Views/CrimeViews.swift`) is unbuilt. Expect compile errors.
+- **Playable build:** GitHub Pages, https://nsilano.github.io/TrueLife/ (deployed by `.github/workflows/deploy-pages.yml` on every push to the dev branch). The claude.ai artifact is retired and frozen at commit `7029537`.
+
+### Known bugs and failing tests
+- 2026-12-24 Claude: `swift test` passes 124/124 on Linux (SwiftUI views not built). Web suite: icon_audit_render, icon_audit_ui, meet, moveout_shot, shot2, shot3 fail, and fail the same without the newest change. `play.js` needs about two minutes.
+- 2026-12-24 Claude: `swift test` passes 119/119 on Linux. Web suite: these fail and failed before this work: icon_audit_render, icon_audit_ui, meet, shot2, shot3. Some timing-based browser tests fail only when several run at once.
+- 2026-12-23: `swift test` passes 110/110 on Linux. Web walkthrough tests updated and passing; `nolicense.js` is random, and screenshot scripts meet.js, shot2.js, shot3.js expect old screens.
+- 2026-12-23 ChatGPT: icon audit Node mapping, parity, source-rendered rows, existing icon and targeted engine regressions pass. New `web/test/icon_audit_ui.js` cannot launch Chromium (missing executable); native `testApprovedIconMappings` not run (no Swift compiler). Not a known gameplay failure.
+- actor_credit_layout.js cannot launch: Chromium is missing. Swift toolchain unavailable; new native name test not run.
+- Dec 21 current changes: eight targeted Node engine suites pass (love_and_projects, reboot_and_parallel, acting_depth, actor_engine, fame, fame_mood, franchise_credit, preg); previous acting_depth flaky test loop corrected. No Swift or Playwright/Chromium installed in this executor; native tests added/updated but not executed. Claude's immediately previous Swift full-suite failures: testArtIconsMatchTheThing, testSchoolClubCareerSkills and flaky testFameAndFameEvents.
+- Random flakes (not from recent work): `testFameAndFameEvents` (CoreTests.swift:1503, threshold 140 of 200) and `testLotteryOncePerYear` (CoreTests.swift:1204).
+- `testArtIconsMatchTheThing` (CoreTests.swift:656/658) fails; pre-existing from commit `5b42366`, not from the acting work.
+- Updated Dec 18 after the older baseline above. LifeSimCore now builds with Swift 6.0.3 on Linux. Tests/LifeSimCoreTests/CoreTests.swift has failures in testArrestThenLawyerThenPlea and testPortfolioReportKidEventsAndLateRent, an index crash in testTenantEventsOnlyForLandlords and testFuzzLives passed in 79 seconds after exceeding the isolated 15-second limit. These tests predate acting. Previous compile blockers prevented establishing a passing baseline.
+- See the build and test status above.
+
+### Next steps (in priority order)
+- Owner decides two balance questions from the 20,000-life playtest: acting pays far more than any other path, and some prompts repeat a lot ("Fit to film?", prison contraband).
+- Owner picks the next Acting/Business ideas from the list Claude sends in chat (new features, not fixes). Then build the owner's own version of the Business career.
+- The 100,000-life playtest was stopped by the owner; the two career playtests replaced it.
+- Test the icon refresh on deployed web and native: Occupation active TV, Activities → Love/Fame/Mind & Body, school clubs, actor team and TV casting, then Employees and properties. Run the new native and browser icon tests in a usable environment.
+0. On deployment, test Actor → Auditions while filming/working on a TV season, both projects' preparation and cast, and Activities → Love → dating, marriage, family actions in a mobile browser. Compile and run the Swift tests and native UI in Xcode. The screenshots' unrelated disabled spying, cult recruitment, character editing, mail-order and group intimacy options were not implemented; no new systems outside dating/parenting.
+1. Run updated Playwright actor test and Swift actor tests when their toolchains are available. Verify the new Filmography list and credit detail page, active production, cast/contact interactions and persistent relationships; film release and payment, contract/share prompts, agent and three season notice layouts at 375×667 and on iPhone. Play-test fame and earnings balance over a full career (especially progression from background jobs to independent films and major studios); check actor/fame menus on iPhone in Xcode. Investigate the Swift tests listed above.
+2. Character portrait system, once the art exists.
+3. Riot snake mini-game, using the portraits.
+4. Replace the placeholder car names and social app names with original ones before release.
+5. ChatGPT reviews `claude/youthful-edison-smj6nu`. Merge it into `main` only after that review and the owner's approval: a normal merge, with no squash or rebase.
+6. Investigate the failing web tests listed above.
+
+### Owner's standing requests and preferences
+- Children belong only in Relationships, never in the Love menu. Do not add unsolicited menu entries or gameplay beyond the owner's explicit requests.
+- No oversized standalone decorative icons above any full-screen menu/detail page; normal row icons remain. Do not reintroduce them.
+- Do not show redundant Back and Never mind buttons. A menu or information panel gets Back; a voluntary action confirmation gets Never mind; completed results keep their acknowledgement. Do not add a second fallback dismissal when one already exists.
+- Only make changes explicitly requested by the owner. No unsolicited decorative UI, features, text or layout changes.
+- Players should never tap something and have it just happen. Risky or targeted actions open a prompt that explains the outcome and lets the player choose.
+- Prompts must fit a phone screen without scrolling. Menus can scroll.
+- No main menu screen.
+- Screenshots the owner shares from other games are layout references only. Make original versions.
+- Crying in prison must cost a lot of respect.
+- The owner is on a tight usage budget. Be efficient, and keep chat replies short.
+
+## [Unreleased]
+
+### Added (CEO paths match the reference game's basics) – 2026-12-23, Claude
+**What the owner asked for:** Fully audit the new CEO paths, connect them to all the stat bars, make sure random prompts show up, and match BitLife's business features one for one as the bare-bones base before adding more depth.
+
+**What changed for the player:**
+- **25 industries** (was 14). New: Toy Maker $520k, Romance Shop $560k, Beauty Supply $780k, Clothing Outlet $1.1M, Furniture Store $1.9M, Distillery $2.8M, Winery $6M, Consumer Electronics $14M, Pharmaceuticals $32M, Semiconductors $70M, Car Manufacturer $80M. Starting a company now asks for its main product.
+- **Hired CEO:** at ages 28–68 an owner may ask you to run their company. President-level executives (performance 65+, a year in the role) get a 22% chance a year; former CEOs with 2+ years in charge get 8% a year, from two years after leaving. Take it, ask for 20% more (45% ± charm; a refusal has a 40% chance of losing the offer) or decline. The board sets your pay (Salary → ask for a raise once a year, +8–22%), has a confidence bar, and can vote you out below 25 with half a year's pay. No investing, IPO or selling. Prison ends the job. It is not inherited and doesn't count as wealth.
+- The executive job ladder now ends Vice President → Executive Vice President → President (was Executive).
+- **Cook the Books:** once a year after the first report, adds 15–40% fake profit, which raises company value until the next report. Karma −6, stress +5. Audit chance 10% + 8% per year of faking (+10% if public, 60% max): fine, brand −25, confidence −30 and a trial (1–5 years). After a sale the buyer can find out for three years, 15% a year.
+- **Bonus** can go to the staff: morale up to +20, karma up.
+- **20 new prompts** with odds and costs shown: strike, faulty batch, tax office, fire, theft, reporter, viral product, charity, a relative who needs a job, burnout, office romance, complaint, big order, neighbors, copycat, staff idea, award, health scare, student, board cuts. Chance of a prompt is 65% a year (was 35%), and the same one can't return within five years (bank, board vote and takeover excepted).
+- Answering any company prompt now shows a result popup with the change to performance, brand, morale, confidence, staff and company money, beside your own bars.
+- **Your bars drive performance:** smarts 75+ +2, business degree +3, charm 70+ +1, mood under 30 −3, stress over 80 −4, health under 35 −4, drinking −4, profit +3, loss −5, growth +2, unsold stock −3, happy staff +2, unhappy staff −3, against a base of −6 ± 2 a year. The CEO popup lists what helps and what holds you back. Before, performance could only fall unless you worked extra hours or hired a consultant.
+- **The company drives your bars:** choices move mood, stress, karma, smarts, health, charm, fame and family closeness. Company value above about $10M adds fame. Extra hours +6 stress; team outings +3 mood, −3 stress; firing, yelling and spying cost karma. Charm helps with investors and board votes, a criminal record hurts with investors.
+
+**How it works (code):**
+- Web `work.js`: `BIZ_PROMPTS` and `BIZ_FEEL` (data tables), `bizPrompt`, `bizFits`, `bizChance`, `bizFx`, `bizResolve` (popup wrapper) + `bizResolve0`, `bizDrive`, `ceoOffer`, `ceoAnswer`, `bizLeave`, `bizAudit`, `bizCaught`; actions `cook`, `cookDo`, `bonusStaff`, `raiseMe`. `engine.js` calls `ceoOffer` in `ageUp`; `extras.js` has the Business fame part, estate and gravestone rules.
+- Swift: same names in `Business.swift`; both tables are read from `world.json`. Optional save fields: `Business.hired, board, seen, fudge, heat`, `BizWorker.kin`, `BizPast.hired`, `Character.bizHeat`. Old saves load.
+
+**Web ↔ Swift parity:** Done in both. SwiftUI views are parse-checked only.
+
+**Tests:** new `web/test/ceo_paths.js` (every prompt, choice and outcome, prompt fit at 375×667, hired CEO, audits, all industries); 5 new Swift tests. Web: all 151 suites run passed (`icon_audit_render, icon_audit_ui, meet, moveout_shot, shot2, shot3` skipped: they already failed before this change). `swift test`: 129/129. Playtest: 1,600 business lives and 360 mixed lives, no crashes; new `PT_ONLY=owner,exec` option.
+
+**Files touched:** `Tests/LifeSimCoreTests/CoreTests.swift`, `TrueLife/Core/Actions.swift`, `TrueLife/Core/Aging.swift`, `TrueLife/Core/Business.swift`, `TrueLife/Core/CareerLife.swift`, `TrueLife/Core/Careers.swift`, `TrueLife/Core/Events.swift`, `TrueLife/Core/Fame.swift`, `TrueLife/Core/Game.swift`, `TrueLife/Core/Generations.swift`, `TrueLife/Core/Grave.swift`, `TrueLife/Core/Models.swift`, `TrueLife/Resources/Content/jobs.json`, `TrueLife/Resources/Content/world.json`, `TrueLife/Views/BusinessScreens.swift`, `web/content/jobs.json`, `web/dist/index.html`, `web/src/actions.js`, `web/src/activities.js`, `web/src/engine.js`, `web/src/extras.js`, `web/src/work.js`, `web/test/business.js`, `web/test/playtest.js`, `web/tools/export_world.js`, `web/test/ceo_paths.js`, `CHANGELOG.md`
+
+**Not done / follow-ups:** The wiki and guide pages could not be opened, only search summaries, so the reference game's exact prompt list and formulas are unconfirmed; ours are original. Two of the 25 industries (Toy Maker, Furniture Store) are our own picks. Startup costs are lower than the reference game's. IPO, shares and dividends already existed and were left as they are.
+
+### Fixed (bugs found by a 20,000-life playtest) – 2026-12-24, Claude
+**What the owner asked for:** "Ya fix the bugs and also run a playtest that runs 20k playthroughs and report back to me the bugs or logic errors"
+
+**What changed for the player:**
+- **0 health is fatal.** If an answer to a prompt takes you to 0 health you die then. Reaching 0 any other way ends your life on the next Age tap. Before, you recovered first.
+- **Retiring as a CEO:** Retire now says to sell the company first (or step down first if it is public). Retired people can't start or buy a company, the same rule as jobs.
+- **Prison:** your CEO salary stops while you are locked up and starts again when you are out. Dividends still pay. The "Who runs it now?" prompt says so.
+- **Bankruptcy:** the message says everything except your student loan was wiped out, when you have one. The loan itself still stays.
+- **Out-of-date prompts are skipped:** a waiting prompt no longer appears if an earlier answer that year cost you the job, person, company or project it is about, or sent you to prison.
+- **Starter Home event:** no longer offered where the home costs $30,000 or less, which left a negative mortgage.
+- **Text:** eight prompt titles show the person's name instead of {friend}, {boss} and so on; "the Last Dinner premiere" instead of "the The Last Dinner premiere"; "1 year"; "worked as an illustrator".
+
+**How it works (code):**
+- Web: `engine.js` zeroHealth, worstCond, ageUp, checkDeath, choose, stalePrompt, tokensOf (reads titles), present, eligible, apply (mortgage never below 0), bankrupt; `actions.js` retire, prison text; `work.js` bizStop, bizTake, bizYear, bizCareAsk, cfill, endorsementYear; `extras.js` lifeSummary.
+- Swift: the same functions in Aging, Events, Actions, Business, CareerLife, ActingDepth (carpetPick), ActorTeam and Generations.
+- No new save fields.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** new `web/test/playtest_fixes.js` and five Swift tests. `swift test` 124/124. Web suite: only failures that also happen without this change. `web/test/playtest.js` now also runs companies, marriage, divorce, children and retirement, and checks the story's logic and wording. 20,000 lives before the fixes, 2,040 after: no crashes, and none of the fixed problems came back. SwiftUI views not built.
+
+**Files touched:** web/src/{engine,actions,work,extras}.js, web/dist/index.html, web/test/{playtest,playtest_fixes}.js, TrueLife/Core/{Aging,Events,Actions,Business,CareerLife,ActingDepth,ActorTeam,Generations,Justice}.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** balance questions listed under Next steps.
+
+### Fixed (Acting and Business connect to the rest of life) – 2026-12-24, Claude
+**What the owner asked for:** "Fix everything make sure it all connects and make sense fix both career issues" (the problems two playtest agents found in the Actor and Business careers).
+
+**What changed for the player:**
+- **Prompts:** a career prompt no longer cancels that year's ordinary events. Each year shows the biggest acting prompt (industry news, universe, reboot, renewal, scandal, stalker, red carpet, press tour, other awards, fan mail). Your own award nominations and legacy honors always show. Half of releases get a red carpet, half a press tour.
+- **Work and money:** acting and running a company count as work (no "Unemployed" mood, no unemployment benefit, health insurance applies). Acting pay, residuals, endorsements, CEO salary, dividends and bonuses are listed in the yearly money report and taxed like any income; CEO salary also pays social contributions. Pay itself was not lowered.
+- **Stress and energy:** running a company: stress 18 (+5 if it loses money, +8 if in the red), energy −15. On set: stress 10, energy −5. Mood: "Your company" +4/+1/−5, "Acting career" +4/+1/−5.
+- **New life prompts:** Fit to film? (health under 40, stress over 75 or heavy drinking), Schedule clash (day job or company), Home or the set (family), Married to the business, Dividing the company (divorce: 30% of your stake), Who runs it now? (prison or on the run: family, caretaker for 10% of profit, or quick sale at 60%), The bank wants a meeting (before any collapse), The last payroll (after a collapse), The family name (child of an actor).
+- **Acting:** cast deaths only hurt if you were close (−5), and strangers leave your people list after the project. Sequels, spin-offs and reboots pay at least 80% of today's rate. TV pay +5% per renewed season. Better agents quote +8% / +18%. Looks matter for romance and fitness for action (±5 fit). The same film title can't be offered within 4 years. Negotiating: 55% raise, about 8% the offer is withdrawn (shown on the offer). Raise refusals say your leverage. Practice and character work cost +3 stress. No commit actions at 100 performance, no body work or stunts for voice roles. No acting while on the run. Press tours have 12 questions (was 3); the daring answer is 35% +6, otherwise −4.
+- **Scandals:** apologize fame −2, standing −3; lay low 50% −1/−1, 50% −8/−8. A bad scandal costs your company 10 brand and 8 confidence. An arrest costs it 8 brand and 10 confidence, prison 15 and 20.
+- **Business market:** demand drifts from last year (up to about ±20) instead of being re-rolled, your year is settled at the demand you planned for, and swings of 10+ are announced. The consultant tells you which way demand is heading and gives +4 performance.
+- **Business brand:** −50 to 100, moved by customer ratings, overcharging (25%+ over typical for quality under 75), cheap prices and fame over 30. Rebrand +4 (+12 if negative). New campaign: put your company in the film or show you're making (3% of startup cost, brand +15, project popularity +4).
+- **Business choices:** every dilemma shows its costs and odds, and costs grow with company size. A caught bribe leads to a trial. Hushing up a leak: 45% leaks, 10% fine. Settling 5%. Small prices show cents. Price options say if they hurt or help the brand. Yelling adds 4 to 10 competence. A staff mix covering all three roles sells up to 6% more.
+- **Free-money loops closed:** one company loan a year; with a loan, salary is capped at half of profit and never comes from borrowed money (no cap without debt or outside owners); IPO prices are close to real value (.9 to 1.3×, moved by appetite and confidence); owners under 20% always face the vote when confidence is under 25.
+- **Bankruptcy:** personal bankruptcy sells your company stake, clears bank loans and blocks new ones for 7 years. A company collapse costs 20 mood, +20 stress and a credit miss.
+- **Running it well:** performance slips less with 75+ smarts (+2) or a business degree (+3), more with mood under 30 or stress over 80 (−5).
+- **Death and heirs:** gravestone, accomplishments, summary and obituary mention acting and companies. The studio pays your estate for an unreleased film. An adult heir takes over the company (performance 40, morale −10); a child heir gets 90% of the stake in cash. Children of actors get half the residuals for 5 years and the family-name choice.
+- Three event texts said "Your {mother}" twice over ("Your Your mother"); fixed. "A easygoing woman" in obituaries now reads "An".
+
+**How it works (code):**
+- Web: `engine.js` hasWork, actorWorking, takePrompts, ageUp (held prompts, lifeLink), yMoney, bankrupt, die, factors; `work.js` releasePrompt, comebackRate, lookFit, actingUntaxed, actorAnnual, PRESS_QUESTIONS, bizMarket, bizPayMax, bizTake, bizBrand, bizOdds, bizK, bizBank, bizCollapse, bizGone, bizFallout, bizYear, and the "Career and life" block (linkP, actorLink, lifeLink, splitCompany, bizCareAsk, resolveLink); `extras.js` lifeCareers, estatePlan, continueAs; `loans.js`, `actions.js`.
+- Swift: new `Core/CareerLife.swift` (life prompts, hasWork, lifeCareers); same-named changes in Business, Acting, ActingDepth, ActorUniverse, Aging, Factors, FinanceSummary, Generations, Grave, Loans, People, Events, Models.
+- New optional save fields: character bizPay, bizDiv, bizPast, royal, famName, setAge, brAge; company pxr, care, careFit, wed, warned; market n; actor nep; credit tx; project clash. Old saves need no migration.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** new `web/test/career_life.js` (engine, plus taps every choice of every life prompt at 375×667); 180 simulated lives with no errors, bad numbers or stuck prompts. `business.js` and `fame_mood.js` updated for the new rules. Five new Swift tests; `testDoctorsAndYearlyLimits` had an old random failure (gym injury blocking the next visit), now fixed. `swift test` passes 119/119 on Linux. Full web suite: only the old failures in the Handoff list. SwiftUI views parse-checked only, not built in Xcode.
+
+**Files touched:** web/src/{engine,work,extras,loans,actions}.js, web/content/events_{adult,child,teen}.json, web/dist/index.html, web/test/{career_life,business,fame_mood}.js, TrueLife/Core/{CareerLife,Business,Acting,ActingDepth,ActorUniverse,Aging,Factors,FinanceSummary,Generations,Grave,Loans,People,Events,Models}.swift, TrueLife/Views/BusinessScreens.swift, TrueLife/Resources/Content/events_{adult,child,teen}.json, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** acting pay uses the same dollar scale in every country; the visa screens don't count running a company as a job. New-feature ideas (family on the payroll, a rival's storyline, celebrity trials) wait for the owner to choose.
+
+### Changed (Acting is easier to break into) – 2026-12-24, Claude
+**What the owner asked for:** "Acting is too hard and strict to get into. Loosen up the requirements a little bit. I have 100% acting skill but I can't seem to get any jobs even extra work."
+
+**What changed for the player:**
+- Extra work: chance 85 + 3 per credit + skill/5 (max 100, was max 95), shown on the prompt.
+- Callback without an agent: 15 + 40% of fit + 30% of fame + 3 per speaking credit (max 15), cap 80 (was 1 + fit/12 + 55% of fame + 3 per speaking credit (max 18), cap 75). With an agent: base 35 (was 25), cap 90.
+- Booking: 10 points higher, range 5-90 (was 2-85).
+- Auditions a year: base 8 (was 5). Agent search: 20 + 40% of skill (was 8 + 35%), cap 95.
+- No extra work needed first at 40+ skill; supporting roles skip the two-background-jobs rule at 70+ skill.
+- Speaking credits needed [bit, supporting, lead]: indie 0/0/1 (was 0/0/2), studio 0/1/3 (was 1/2/3), major 2/3/5 (was 3/4/5).
+- Big-role gates (fame, credits): major lead 35/6 (was 45/8), major supporting 15/3 (was 25/4), studio lead 12/3 (was 20/4). Skill requirements and pay unchanged.
+
+**How it works (code):** web `work.js` roleGate, castingOdds, actorAuditionLimit, agentSearchOdds, new extraOdds; Swift twins in `Acting.swift`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** 400 newcomers each: chance of a speaking role in a year went 0% to 83% (skill 100, no agent, no credits) and 2% to 28% (skill 50, one extra credit). 8 acting web tests pass; `swift test` 114/114. Expected values updated in `actor.js`, `actor_market.js`, `testActorMarket`.
+
+**Files touched:** web/src/work.js, web/dist/index.html, web/test/actor.js, web/test/actor_market.js, TrueLife/Core/Acting.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** the problems two playtest agents found are fixed in the entry above.
+
+### Changed (Business: no earnings caps) – 2026-12-24, Claude
+**What the owner asked for:** "there shouldn't be any soft limits to how much a business can make."
+
+**What changed for the player:**
+- Every location now adds full demand (was 85% after the first).
+- Open 1, 5, 25, 100 or as many locations as capital allows, any number of times a year (was one a year). Technical ceiling 1,000,000.
+- No 5-product limit; total sales grow with the square root of product count; launch fee rises with each product.
+- Past 6 locations each new one brings its own crew of 4 (paid in payroll); you manage a core team of up to 36.
+- Sole owner: salary up to all company capital; bonus up to all spare capital. With shareholders: bonus up to 25% of profit and half of spare capital, salary cap unchanged.
+- Bankruptcy debt limit scales with location count.
+
+**How it works (code):** web `work.js` (bizHeads, bizCore, BIZ_MAXLOC); Swift `Business.swift`, `BusinessScreens.swift`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `web/test/business.js` 104 pass; `swift test` 114/114.
+
+**Files touched:** web/src/work.js, web/dist/index.html, web/test/business.js, TrueLife/Core/Business.swift, TrueLife/Views/BusinessScreens.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** fortunes can now reach the trillions; balance to be reviewed from the playtest.
+
+### Added (Business: investors, IPO, shareholders, growth and dilemmas) – 2026-12-23, Claude
+**What the owner asked for:** "Expand on it. Make more options for the player to play through... make the company public and start an IPO. Having shareholders... let me know what you add."
+
+**What changed for the player:**
+- Marketing: 4 campaigns (1/3/5/12% of startup cost, brand +6/14/20/35 ±4), plus "Be the face yourself" at fame 30+ (1%, brand +fame/3). Brand adds up to 30% demand and keeps 70% each year. One a year.
+- Company loan: up to 50% of company value, 9% interest a year; repay from capital.
+- Find Investors (1+ year, own more than 40%, once a year): chance .35+performance/200+.2 if profitable (max 90%); sells 10–25% for money into the company.
+- Go Public (3+ years, profitable, value ≥ $1M scaled): float 15/25/35/50%, 7% fee, first-day move from market appetite, 1,000,000 shares.
+- Public company: stock row, confidence, yearly repricing, shareholder meeting forecast (Cautious/Steady/Bold), dividends 0/10/25/50%, sell shares (1-year lock-up), buy shares (2% premium), buyback 5%, issue 10% new shares, take private (30% premium), step down (10% under market).
+- With outside owners: salary capped at 15% of profit (min $20k scaled), bonus at 25% of profit.
+- Yearly dilemmas with choices: inspector, bad review, shortage, price war, staff raise, lawsuit, data leak, overseas offer, rival poaching, takeover offer, board vote to remove you (confidence under 25 and you own under 50%).
+- Net worth and estate count only your share.
+
+**How it works (code):** web `work.js` (bizPublicYear, bizRollEvent, bizEvent, bizResolve, bizExit, bizDilute, new bizAction ops), `engine.js` (kind `bizev`, net worth), `extras.js`. Swift `Business.swift`, `BusinessScreens.swift`, `Events.swift`, `Game.swift`, `Generations.swift`. New optional save fields: business loan, brand, own, holders, pub; market mood.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `web/test/business.js` 99 checks pass (taps the new rows, every dilemma choice, 60 public companies over 15 years). `swift test` 113/113 pass. SwiftUI views parse-checked only.
+
+**Files touched:** web/src/{work,engine,extras}.js, web/dist/index.html, web/test/business.js, TrueLife/Core/{Business,Events,Game,Generations}.swift, TrueLife/Views/BusinessScreens.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** balance of public companies not tuned by playtest; getting hired as CEO of someone else's company; rival companies and acquisitions.
+
+### Added (Business career on iPhone) – 2026-12-23, Claude
+**What the owner asked for:** Same Business career request as the entry below; AGENTS.md wants big features in both.
+
+**What changed for the player:** The iPhone app now has the Business career with the same industries, numbers and screens as web.
+
+**How it works (code):** new `Core/Business.swift`, `Views/BusinessScreens.swift`; hooks in Models, Game, Aging, Careers, Generations, Market (`PurchaseInfo` gains a default choice and a second dropdown), RootView, Screens, WorkScreens, GameStore. New optional save fields `biz`, `bizM`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `testBusinessStartRunSell` passes; `swift build` succeeds; SwiftUI views parse-checked only. `testPropertyManager` failed once in the full run (random) and passed 3 of 3 alone.
+
+**Files touched:** TrueLife/Core/{Business,Acting,Aging,Careers,Game,Generations,Market,Models}.swift, TrueLife/Views/{BusinessScreens,RootView,Screens,WorkScreens}.swift, TrueLife/App/GameStore.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Check in Xcode; business icons; added products and features the owner wants next.
+
+### Added (Business special career, web) – 2026-12-23, Claude
+**What the owner asked for:** Start the Business special career, mirroring how the reference game lays it out; our own version and additions come later.
+
+**What changed for the player:**
+- Special Careers → **Business**: start a company (14 industries, $90k to $9M, with demand) or buy one (8 listings a year with revenue, net, margin, capital, staff, and an offer slider; low offers can be refused). Then pick your CEO salary. Age 18+, replaces a full-time job.
+- Company page: CEO performance, industry demand, products with sales, annual reports, balance sheet, bonus, consultant, employees, facilities, invest, payroll, salary, team building, valuation, sell, new product.
+- Products: customer rating, supplier search, production plan (units and price), rebrand, retire. Employees: hire, compliment, recognize, bonus, spy, warn, yell, fire.
+- Yearly results: sales against demand and competition, costs, 20% tax on profit, staff morale and quitting, debt and bankruptcy. Occupation shows "CEO of …". The company counts toward net worth and is sold into the estate on death.
+- Flow and features follow the reference; all names, wording and art are original. The adult-toy industry was left out.
+
+**How it works (code):** web `work.js` (`BIZ_IND`, `bizMarket`, `bizYear`, `bizAction`, screens); hooks in `engine.js`, `screens2.js`, `ui.js` (`H.biz`), `activities.js` (`jobStop`), `extras.js` (estate). New save fields `c.biz`, `S.bizM`.
+
+**Web ↔ Swift parity:** Web only (Swift port next).
+
+**Tests:** new `web/test/business.js` passes: every row taps and fits 375x667, buy/sell, a year passing, no quick flip, median 5-year return about 12% a year, under 1% bankrupt with untouched settings.
+
+**Files touched:** web/src/{work,engine,screens2,ui,activities,extras}.js, web/dist/index.html, web/test/business.js, CHANGELOG.md
+
+**Not done / follow-ups:** Swift port; business icons.
+
+### Fixed (Audit of the new acting features) – 2026-12-23, Claude
+**What the owner asked for:** Audit the new features and make sure they make sense.
+
+**What changed for the player:**
+- A new offer never pays more than the production can afford: film at most 20% of its budget, a TV episode at most 1.5%. A small indie can no longer pay millions. Franchise returns and already-quoted offers are exempt.
+- Guild members' new contracts pay 20% more again, as the Guild screen says (it had dropped to 15%).
+- Signing a TV contract now says to practice from the project's page.
+
+**How it works (code):** web `work.js` `castingBoard`, `actorRatePercent`; Swift `Acting.swift`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `swift test` 111/111; web suite run. `roul.js` fails (it did before today's changes); `casino.js` and `jet_vacation_ui.js` failed once under load and pass alone.
+
+**Files touched:** web/src/work.js, web/dist/index.html, TrueLife/Core/Acting.swift, CHANGELOG.md
+
+**Not done / follow-ups:** iPhone screens not compiled.
+
+### Changed (A-list pay matches real-world figures) – 2026-12-23, Claude
+**What the owner asked for:** Research what real A-list actors make and match it, while still letting actors work up to it.
+
+**What changed for the player:**
+- Maxed actor: about $27M a film and $2M a TV episode (before box office share). Star: about $6.7M and $490k. Lower rungs as before; minimum TV episode now $1,500 × role tier.
+- Reference (2026 reports): A-list $20–30M up front per film plus backend; top TV about $2M an episode.
+
+**How it works (code):** `actorRatePercent` also × (1+1.2·fame⁴·min(1,credits/25)). Web `work.js`, Swift `Acting.swift`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `swift test` 111/111; acting web tests pass.
+
+**Files touched:** web/src/work.js, web/dist/index.html, TrueLife/Core/Acting.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Playtest restarted on these numbers.
+
+### Changed (Acting pay is a career ladder) – 2026-12-23, Claude
+**What the owner asked for:** The last balance pass cut too far. New actors earn little and can't take big jobs; with experience, fame and followers they take bigger jobs and become millionaires.
+
+**What changed for the player:**
+- Rough best film / TV episode: newcomer $3k / $800; working $85k / $4k; established $1.2M / $78k; star $5M / $390k; maxed $12M / $900k. Franchise first film $250k to $11M+, then +18% a film; box office share 3% at fame 80+.
+- Minimums by role size (tier 1–3): film $3k, voice $2k, TV episode $800, each times the tier.
+- Big parts are locked: major studio lead needs fame 45 and 8 speaking credits; major supporting fame 25 and 4; studio lead fame 20 and 4. Reboots of your own titles are exempt.
+- Contracts already signed keep their old rate.
+
+**How it works (code):**
+- `actorRatePercent` = 100 × (0.25+0.35·skill) × (1+100·fame²·(0.4+0.6·min(1,credits/25))) × past earnings (1+0.2·(factor−1)) × guild 1.15 × awards (up to 1.4). Film ×0.9, TV ×0.06, voice ×0.4. New `roleGate`. Franchise rate 250000 + fame²×1000 + credits×40000.
+- Web `work.js`; Swift `Acting.swift`, `ActorUniverse.swift`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `swift test` 111/111; acting web tests pass (credits raised in `actor_market.js`, `testActorMarket`). `icon_audit_render.js` and `icon_audit_ui.js` fail with and without this change.
+
+**Files touched:** web/src/work.js, web/dist/index.html, web/test/actor_market.js, TrueLife/Core/{Acting,ActorUniverse}.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Playtest restarted on this balance.
+
+### Added (Actor button on the Occupation screen) – 2026-12-23, Claude
+**What the owner asked for:** Put the main actor menu career button on the Occupation tab, under the current project.
+
+**What changed for the player:**
+- Occupation shows an **Actor** row ("Your acting career") below the current project rows. It opens the main Actor page. It shows only while you are acting: with a current project, or with no other job (and not retired) and a role in the last two years. With a different job, that job's row is there instead. Child actors keep their existing row.
+
+**How it works (code):**
+- Web: `web/src/ui.js` work screen. Swift: `TrueLife/Views/WorkScreens.swift`.
+
+**Web ↔ Swift parity:** Done in both (SwiftUI parse-checked only).
+
+**Tests:** `actor_project_pages.js` taps it; all pass.
+
+**Files touched:** web/src/ui.js, web/dist/index.html, web/test/actor_project_pages.js, TrueLife/Views/WorkScreens.swift, CHANGELOG.md
+
+**Not done / follow-ups:** None.
+
+### Changed (Actor menu: one page per project) – 2026-12-23, Claude
+**What the owner asked for:** The actor screen is a mess. Current work should just list the projects; tapping one opens its on-set items, so there's no switching shows.
+
+**What changed for the player:**
+- Actor page: career summary, Current work (one row per TV show and film), Franchise, Find work, My team, Business, Your career.
+- Each project has its own page: performance, popularity, Cast & Crew, Voice Lessons (voice jobs), Develop Character, Commit to the role, Practice, Publicity Stunt, Quit.
+- "Switch project" is gone. The Occupation screen lists each project and opens its page directly.
+
+**How it works (code):**
+- Web: `screens2.js` `projectRows`, `projectScreen('tv'|'film')` (sets `projFocus`), replaces `productionScreen`; `ui.js` screen map, Occupation rows, and return to Actor when a project ends.
+- Swift: `Views/WorkScreens.swift` pages `project|tv`, `project|film`, Occupation rows.
+
+**Web ↔ Swift parity:** Done in both (SwiftUI parse-checked only).
+
+**Tests:** New `actor_project_pages.js`; updated `actor.js`, `dismiss_and_moves_ui.js`; related actor tests pass.
+
+**Files touched:** web/src/{screens2,ui}.js, web/dist/index.html, web/test/{actor_project_pages,actor,dismiss_and_moves_ui}.js, TrueLife/Views/WorkScreens.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Check in Xcode.
+
+### Fixed (child actor "Stop Acting" button, old web tests) – 2026-12-23, Claude
+**What the owner asked for:** "Balance and fix everything."
+
+**What changed for the player:**
+- A child actor tapping **Stop Acting** now gets the confirmation prompt. Before, it crashed and nothing happened.
+
+**How it works (code):**
+- `web/src/work.js` `childQuit` prompt has `rows:[]`; `web/src/ui.js` prompt rendering tolerates a missing `rows`.
+
+**Web ↔ Swift parity:** Web only bug.
+
+**Tests:** Updated the walkthroughs to the current screens: actor, acting_depth_ui, child_actor_ui, franchise_credit_ui, gift_variety_ui, play, shop; all seven pass. `nolicense.js` can fail at random; `undo.js` and `work.js` timed out once while the big playtest was running and pass alone. `shot2.js` (screenshot script, not a test) still walks removed screens, like meet.js and shot3.js.
+
+**Files touched:** web/src/{work,ui}.js, web/dist/index.html, web/test/{actor,acting_depth_ui,child_actor_ui,franchise_credit_ui,gift_variety_ui,play,shop}.js, CHANGELOG.md
+
+**Not done / follow-ups:** 100,000-life playtest still running.
+
+### Changed (acting and salary balance, Swift degree bug, stale tests) – 2026-12-23, Claude
+**What the owner asked for:** "Fix acting and studying balance" and "Balance and fix everything".
+
+**What changed for the player:**
+- TV pay is 12% of the old per-episode rate base (was 60%), film pay 60% (was 100%), pay-rate cap 300% (was 600%). Franchise offers are about half, with a 2% box office share for superstars (was 3%).
+- Acting recognition grows more slowly: gain scale .22 / .12 / .07 / .25 by renown band (was .5 / .3 / .2 / .6).
+- Yearly job raises are 2–3% (perf 80+), 1–2% (65+), 1% (45+), and stop at 40% above the pay for that level (was 2–6% forever).
+- Swift only bug fixed: jobs needing a degree level accepted anyone, because `EDU_LEVEL` was never exported to `world.json`.
+
+**How it works (code):**
+- `web/src/work.js`, `engine.js`; `TrueLife/Core/Acting.swift`, `ActorUniverse.swift`, `Aging.swift`; `web/tools/export_world.js`; `world.json`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `swift test` 110 of 110 pass (stale expectations updated). Updated web tests: acting_depth, celebrity, country, fame_trickle, livehere, moveout, tenantev. Still failing, as they did before this session: actor, acting_depth_ui, child_actor_ui, franchise_credit_ui, gift_variety_ui, play, shop.
+- Test-bot measurement (not a player): a worker who studies ends with a best salary of about $167k against $97k without (60-year lives). Dedicated acting careers gross about 6x less than before.
+
+**Files touched:** web/src/{work,engine}.js, web/dist/index.html, web/tools/export_world.js, web/test/*.js (listed above), TrueLife/Core/{Acting,ActorUniverse,Aging}.swift, TrueLife/Resources/Content/world.json, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** The seven old web UI tests; the 100,000-life playtest on this build.
+
+### Changed (approved icon audit and artwork integration) – 2026-12-23, ChatGPT
+**What the owner asked for:** Audit the entire game for missing or duplicated icons, generate matching art and install it only after their approval. The owner approved all nine sheets.
+
+**What changed for the player:**
+- Installed 180 distinct original transparent 256×256 PNGs in the existing small row-icon style, plus assigned already-drawn Fame, Love, yoga, journal and active film/TV art.
+- TV rows and TV filmography use genre-specific television illustrations; comedy and drama have deterministic alternative designs by title. Repeated versions of the same genre/entity/action and role/status badges are intentional.
+- Distinct images for all 147 job definitions, all 41 clubs, 8 cliques, 15 gigs, 15 property amenities, actor team/franchise actions/endorsements and additional relationship, child, employee terms, bike, credit, social and prison actions. No layout, gameplay, save, balance or prompt changes.
+- 103 existing web-only images copied to Swift. Both inventories now have 850 byte-identical matching PNGs; 716 art keys embedded in web. Generic dynamic person selectors remain pending the portrait system, rather than inventing portraits; back/chevron glyphs are unchanged.
+
+**How it works (code):**
+- Web: `web/src/art_fn.js` adds common title/key and ID mappings, deterministic television genre variations, job/club/gig/amenity/bike/actor-team/franchise selectors; `ui.js`, `screens2.js` wire explicit row art without changing handlers. `make_art.py` regenerates embedded art and `build.py` regenerates the bundle.
+- Swift: `TrueLife/Core/Art.swift` mirrors the mappings and TV selection; Row uses the shared resolver, casting/job/club/gig/amenity views pass explicit art. New assets in existing synced Resources/Icons folder.
+- No game data/save fields or migration.
+
+**Web ↔ Swift parity:** Implemented both; verified matching static map tables and all 850 PNGs. Swift not compiled in this executor.
+
+**Tests:** `icon_audit.js`, `icon_audit_render.js`, `art_unique.js`, `icon_batches.js`, `audition_icons.js`, `actor_team.js`, `actor_endorsement.js`, `school_club_skills.js`, `employee_terms.js` pass. Five-age fixture sampled 86 registered screens; remaining fallback rows were dynamically named people/candidates only in that audit, not fixed action labels. Added `icon_audit_ui.js` for actual taps at 375×667; cannot launch Chromium (binary absent). Added Swift `testApprovedIconMappings`, not run (no Swift toolchain). Existing broader test failures remain as previously logged.
+
+**Files touched:** `web/assets/icons/*.png` (180 approved designs listed in `web/test/approved_icon_keys.json`); `TrueLife/Resources/Icons/*.png` (180 new + 103 previously web-only); `web/src/{art.js,art_fn.js,ui.js,screens2.js}`, `web/dist/index.html`, `web/test/{approved_icon_keys.json,icon_audit.js,icon_audit_render.js,icon_audit_ui.js,icon_batches.js,audition_icons.js}`, `TrueLife/Core/Art.swift`, `TrueLife/Views/{AssetsScreens,Components,PropertyScreens,Screens,WorkScreens}.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `ICON_GENERATION_PLAN.md`, `ICONS_NEEDED.md`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Actual mobile UI and Swift build verification; randomized named-person pickers still have generic symbols, and same-genre/status/action art may intentionally repeat. Audit is not a guarantee of every rare state or popup.
+
+### Fixed (repeat event, unqualified job openings, "1 yrs") – 2026-12-23, Claude
+**What the owner asked for:** "Push all fixes while we wait for the playtests to be finished."
+
+**What changed for the player:**
+- "Playground Fall" now happens at most once a life.
+- Job openings no longer list jobs that need work experience you don't have; they appear once you qualify. (Corrected: the game has no separate Browse careers screen.)
+- Crime rows say "1 yr", not "1 yrs".
+
+**How it works (code):**
+- `events_child.json` (both copies): `c_playground_fall` is `once`.
+- `listings` in `web/src/activities.js` and `TrueLife/Core/Careers.swift` filter on `req.exp`.
+- `web/src/ui.js`, `TrueLife/Views/Screens.swift`: singular year.
+
+**Web ↔ Swift parity:** Done in both (SwiftUI parse-checked only).
+
+**Tests:** 100-life playtest: no errors. Swift: 110 tests, 21 known failures. `test/actor.js` times out on the agent row, the same without this change.
+
+**Files touched:** web/content/events_child.json, web/src/activities.js, web/src/ui.js, web/dist/index.html, TrueLife/Resources/Content/events_child.json, TrueLife/Core/Careers.swift, TrueLife/Views/Screens.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Older failing tests (`testPersonPrompts`, `testArtIconsMatchTheThing`, `testSchoolClubCareerSkills`, `actor.js`, `child_actor_ui.js`).
+
+### Added (At Home activities for children, grudges, police heat and crew) – 2026-12-23, Claude
+**What the owner asked for:** More to do in childhood, relationships that remember grudges, and crime with heat, a crew and a detective.
+
+**What changed for the player:**
+- Activities → At Home (ages 5–17): Tidy/Mow/Babysit (11+) for money and family closeness (2 a year); Ask for Money, Bike, Console or Family Trip (1 each a year, odds by closeness and wealth); Play, Help with Homework or Prank a sibling (30% grounded).
+- Insulted people hold a grudge: −3 closeness a year (25% chance it fades) and an **Apologise** action (55% + closeness/300).
+- Police heat: +15 per crime (+40 murder, +12/+20 menu crimes), −15 per year, shown on the Crime screen. At 60+: stress +6, work performance −4, partner −4. Prison clears it.
+- New events: a detective (heat 40+), a sibling who has heard things, a crew invitation (heat 25+) and repeat crew jobs you can quit.
+
+**How it works (code):**
+- Web: `actions.js` `homeAct`, `addHeat`, `yHeat`, apologise; `activities.js` group `home` (`max` age) and rows; `engine.js` yearly calls and `requires.minHeat`; `ui.js`.
+- Swift: `Aging.swift`, `People.swift`, `Menu.swift`, `CrimeForms.swift`, `Events.swift`, `Content.swift`, `Models.swift` (optional `grudge`, `heat`), `Views/Screens.swift`.
+- `world.json` re-exported; `events_stories.json` updated.
+
+**Web ↔ Swift parity:** Done in both (SwiftUI only parse-checked).
+
+**Tests:** New `home_grudge_heat.js`, `home_rows_ui.js` and Swift `testHomeActionsGrudgesAndHeat` pass; 100-life playtest found no errors. Swift suite: already-known failures, plus the random `testLotteryOncePerYear`.
+
+**Files touched:** web/src/actions.js, activities.js, engine.js, ui.js, web/content/events_stories.json, web/dist/index.html, web/test/home_grudge_heat.js, home_rows_ui.js, TrueLife/Core/{Aging,People,Menu,CrimeForms,Events,Content,Models}.swift, TrueLife/Views/Screens.swift, TrueLife/Resources/Content/{world,events_stories}.json, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Balance has not been re-measured with a large playtest. Year recap was not requested.
+
+### Added (story chains, named people in events, job career events) – 2026-12-23, Claude
+**What the owner asked for:** Early choices should come back years later; events should use real names; ordinary jobs need arcs with bosses, rivals and burnout.
+
+**What changed for the player:**
+- 30 new events. Ten childhood or teen choices pay off (or bite) as adults: a dare, a bully, a vape, a lost wallet, a garage band, an old neighbor, a stolen test, a stray dog, covering for a sibling, lending a friend money.
+- Events name your friend, sibling, partner, boss and coworker.
+- Job events: boss favor, a rival who takes your idea and a later promotion rematch, burnout, a mentor and your turn to mentor. They change job performance, stress and relationships.
+
+**How it works (code):**
+- New `events_stories.json` in `web/content/` and `TrueLife/Resources/Content/`; payoffs use `requires.mem`, `once` and higher `weight`.
+- `{boss}` and `{coworker}` tokens: web `engine.js` `canBind`/`bind`; Swift `Events.swift`, `Content.swift` `eventFiles`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** 100-life playtest found no errors; Swift suite shows only the already-known failures.
+
+**Files touched:** web/content/events_stories.json, web/src/engine.js, web/dist/index.html, TrueLife/Resources/Content/events_stories.json, TrueLife/Core/Events.swift, Content.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Childhood actions, grudges, crime heat.
+
+### Changed (school and family now affect the rest of life) – 2026-12-23, Claude
+**What the owner asked for:** Fix the playtest findings that studying barely matters and partners/family change almost nothing.
+
+**What changed for the player:**
+- Job applications: grades 85+ → +12% starting pay and +12 points hire chance; 70+ → +5%/+5; under 45 → −8%/−8; a degree +10%/+6; no diploma at 18+ → −15%/−12. The "Hired!" card says how schooling changed the offer.
+- At work: a degree or 85+ grades +1 performance a year and ×1.15 promotion chance; no diploma ×0.7 promotion chance.
+- Partner 70+ closeness: +2 work performance, +4 mood, −4 stress, +1 health a year. Under 35: −3 performance, −5 mood, +6 stress.
+- Children: one close child +2 mood; all under 30 closeness −3 mood.
+- Nobody at 60+ closeness (adults): −4 mood, +3 stress, −1 health.
+- Under $500 with someone 75+ close: they give $2,000, at most once per 5 years.
+
+**How it works (code):**
+- Web: `activities.js` `schoolEdge`, `applyJob`; `engine.js` `yWork`, new `yFamily` called from `yPeople`.
+- Swift: `Careers.swift`, `Aging.swift` same names; optional save field `helpAge` in `Models.swift`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `crime_hits_acting`, `school_life`, `actor_engine`, `reboot_and_parallel`, `franchise_credit` pass; 60-life playtest found no errors. Swift suite: only the failures listed in the previous entry.
+
+**Files touched:** web/src/activities.js, engine.js, web/dist/index.html, TrueLife/Core/Careers.swift, Aging.swift, Models.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Story chains, real names in events, childhood actions, grudges, job arcs, crime heat.
+
+### Changed (crime hits the acting career; acting pays and fames far less) – 2026-12-23, Claude
+**What the owner asked for:** Fix the big playtest findings (acting far too strong) and add arrest fallout.
+
+**What changed for the player:**
+- Any arrest that can carry jail time: industry standing −6, brand deals may drop (morals clause), 15% chance the current production lets you go.
+- Prison: current film and TV show are cancelled, franchise hero recast, all endorsements end, standing −25, pending offers cleared. Projects no longer finish and pay while inside.
+- For 6 years after an offense: casting fit −5 per remaining year (up to −30) and no new universe offers.
+- Pay: actor rate cap 1200% → 600%; earnings multiplier 1.5/2/4/8 → 1.25/1.6/2/3; TV per-episode pay ×0.6.
+- Booking: callback caps 98/90 → 85/75 (agent base 38 → 25); booking cap 97 → 85 and 8 points harder.
+- Fame: recognition gain scale below 30 ×0.5, 30–59 ×0.3, 60–89 ×0.2, 90+ ×0.6. Recognition −3 a year after 2+ years with no speaking work and no project.
+
+**How it works (code):**
+- Web: `work.js` `legalHeat`, `actorArrestFallout`; `actions.js` `startTrial`; `engine.js` `sendToPrison`.
+- Swift: same names in `ActingDepth.swift`; `Acting.swift`, `ActorUniverse.swift`, `Justice.swift`, `Aging.swift`. New optional save field `crimeAge`.
+- Also fixed a Swift compile error already on the branch (`payOrPlay, exclusive: Bool? = nil` in `Acting.swift`).
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** New `web/test/crime_hits_acting.js` and Swift `testArrestAndPrisonHitActingCareer` pass. Updated two fame/pay expectations. Still failing and not caused by this: `testPersonPrompts`, `testArtIconsMatchTheThing`, `testSchoolClubCareerSkills`, random `testFameAndFameEvents`, `web/test/child_actor_ui.js`. SwiftUI views not compiled.
+
+**Files touched:** web/src/work.js, actions.js, engine.js, web/dist/index.html, web/test/crime_hits_acting.js, TrueLife/Core/Acting.swift, ActingDepth.swift, ActorUniverse.swift, Justice.swift, Aging.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** School and family effects, story chains, real names, childhood actions, grudges, job arcs, crime heat. Balance not yet re-measured by playtest.
+
+### Changed (playtest harness for a 100,000-life run) – 2026-12-23, Claude
+**What the owner asked for:** Run a huge playtest of 100k lives across as many paths as possible, check that systems connect and choices matter, and have two agents give feedback.
+
+**What changed for the player:** None. Test tooling only.
+
+**How it works (code):**
+- Web: `web/test/playtest.js` now also drives school life, franchise universe, team, endorsements, legacy and role commitment; `PT_MEGA=1` mixes strategy, acting, chaos and randomized-habit lives, and reports each habit's off/on effect on age, money, fame, record, degree, marriage and credits. Adjusted invariants for parent-run child acting.
+- Two review agents reported (not all verified): prison does not stop an acting career (verified: `sendToPrison` leaves `actor.film/show`, `actorAnnual` still finishes them); crime does not affect acting; looks/health do not affect casting; few events remember childhood choices.
+
+**Web ↔ Swift parity:** Not applicable (test tooling).
+
+**Tests:** Short smoke runs of the harness completed with no game crashes. The 100k run was still going at commit time; no results yet.
+
+**Files touched:** web/test/playtest.js, CHANGELOG.md
+
+**Not done / follow-ups:** Report the 100k results; fix prison and crime links to acting.
+
+### Added (9. Legacy and original casting catalog) – 2026-12-22, ChatGPT
+**What the owner asked for:** Lifetime achievement, teaching, farewell tour, death career summary and original names.
+
+**What changed for the player:** Legacy lists existing honors, paid yearly masterclasses, one farewell tour, and a career summary on the death screen. Peak fame is tracked going forward. The 318 new casting catalog titles are original; existing saved credits remain intact.
+
+**How it works (code):** Actor legacy actions, career facts, peak fame tracking, and mirrored catalog data.
+
+**Web ↔ Swift parity:** Implemented in both source trees.
+
+**Tests:** Legacy, press tour and actor engine tests pass. Browser test attempted but Chromium executable unavailable. Swift toolchain and browser runtime unavailable; native compilation and mobile layout unverified.
+
+**Files touched:** TrueLife/Core/Acting.swift, TrueLife/Core/ActingDepth.swift, TrueLife/Core/Fame.swift, TrueLife/Core/Grave.swift, TrueLife/Resources/Content/world.json, TrueLife/Views/MainView.swift, TrueLife/Views/WorkScreens.swift, web/dist/index.html, web/src/extras.js, web/src/screens2.js, web/src/ui.js, web/src/work.js, web/test/actor_legacy.js, CHANGELOG.md.
+
+**Not done / follow-ups:** Historical credits retain their saved titles. Swift compilation unavailable.
+
+
+### Added (8. Press tours) – 2026-12-22, ChatGPT
+**What the owner asked for:** One release interview with three questions or skip.
+
+**What changed for the player:** Released movies and seasons can trigger a three-question tour; answers adjust the actual credit popularity, fame and standing. Industry news and contracts take priority.
+
+**How it works (code):** pressTour state carries project title, release age, season and score; uses existing prompt UI and credit data.
+
+**Web ↔ Swift parity:** Implemented in both source trees.
+
+**Tests:** Press tour, industry and actor engine regression pass. Swift toolchain and browser runtime unavailable; native compilation and mobile layout unverified.
+
+**Files touched:** TrueLife/Core/Acting.swift, TrueLife/Core/ActingDepth.swift, TrueLife/Core/Events.swift, web/dist/index.html, web/src/engine.js, web/src/ui.js, web/src/work.js, web/test/actor_press_tour.js, CHANGELOG.md.
+
+**Not done / follow-ups:** Native layout remains unverified.
+
+
+### Added (7. Industry relationships) – 2026-12-22, ChatGPT
+**What the owner asked for:** Returning directors, mentors, rivals, on-set romance and bonded contacts.
+
+**What changed for the player:** Director contacts can return when their bond is at least 60. Mentors improve skill annually; rivalries affect standing. Career contacts stay separate from main relationships until bonded.
+
+**How it works (code):** Persistent Person metadata and existing relationship actions; web and native career contact lists.
+
+**Web ↔ Swift parity:** Implemented in both source trees.
+
+**Tests:** Actor contacts and actor engine regression pass. Swift toolchain and browser runtime unavailable; native compilation and mobile layout unverified.
+
+**Files touched:** TrueLife/Core/Acting.swift, TrueLife/Core/ActingDepth.swift, TrueLife/Core/Models.swift, TrueLife/Views/PeopleScreens.swift, TrueLife/Views/WorkScreens.swift, web/dist/index.html, web/src/actions.js, web/src/screens2.js, web/src/ui.js, web/src/work.js, web/test/actor_contacts.js, CHANGELOG.md.
+
+**Not done / follow-ups:** Native runtime unavailable.
+
+
+### Added (6. Industry events) – 2026-12-22, ChatGPT
+**What the owner asked for:** Strikes, mergers, cancellations and one career prompt per year.
+
+**What changed for the player:** Industry news delays a project or cancels it before release; pay-or-play pays the contracted fee less commission. Release details go to timeline and filmography; contracts and industry news have priority.
+
+**How it works (code):** actorAnnual and actorIndustryEvent in both engines.
+
+**Web ↔ Swift parity:** Implemented in both source trees.
+
+**Tests:** Industry and actor engine tests pass. Swift toolchain and browser runtime unavailable; native compilation and mobile layout unverified.
+
+**Files touched:** TrueLife/Core/ActingDepth.swift, TrueLife/Core/Aging.swift, TrueLife/Core/Events.swift, web/dist/index.html, web/src/engine.js, web/src/work.js, web/test/actor_industry.js, CHANGELOG.md.
+
+**Not done / follow-ups:** Native and mobile runtime not available.
+
+
+### Added (5. Endorsement deals) – 2026-12-22, ChatGPT
+**What the owner asked for:** Brand offers, compensation, length, exclusivity and morals clauses.
+
+**What changed for the player:** Business → Endorsements offers six original brands in three categories, fame 30 and standing 50, adulthood. Pay scales quadratically with fame and offer tier; 1–3 years, competing category blocked, annual settlement and expiration. Severe scandal may cancel deals (65%, or 95% for −15 or worse). Active deals can be terminated after review.
+
+**How it works (code):** Saved optional endorsements list and yearly payout; work.js/ActorTeam.swift settlement and scandal hooks and matching menu routes.
+
+**Web ↔ Swift parity:** Implemented in both source trees.
+
+**Tests:** actor_endorsement.js, actor_team.js and actor_engine.js pass. Swift toolchain and browser runtime unavailable; native compilation and mobile layout unverified.
+
+**Files touched:** TrueLife/Core/Acting.swift, TrueLife/Core/ActingDepth.swift, TrueLife/Core/ActorTeam.swift, TrueLife/Views/WorkScreens.swift, web/dist/index.html, web/src/screens2.js, web/src/ui.js, web/src/work.js, web/test/actor_endorsement.js, CHANGELOG.md.
+
+**Not done / follow-ups:** Items 6–9 pending.
+
+
+### Added (4. My Team and actor menu grouping) – 2026-12-22, ChatGPT
+**What the owner asked for:** Agent, Manager, Publicist, Lawyer candidates, skill and fee; organize actor menu.
+
+**What changed for the player:** Three candidates per role; existing agent commission/search odds and qualifications retained, managers improve fit +3/5/8, publicists reduce scandal fame losses by 3/5/8, lawyers improve leverage +3/5/8. Retainers $8k/$24k/$65k annually, pay at hire and age-up, unpaid advisers leave. Summary, Current work, Franchise, Find work, My team, Your career organized; other work disabled while booked.
+
+**How it works (code):** ActorTeam.swift/work.js team operations and bonuses, saved optional team dictionary, existing action result flow and actor menu routes.
+
+**Web ↔ Swift parity:** Implemented in both source trees.
+
+**Tests:** actor_team.js and actor_engine.js pass. Swift toolchain and browser runtime unavailable; native compilation and mobile layout unverified.
+
+**Files touched:** TrueLife/Core/Acting.swift, TrueLife/Core/ActingDepth.swift, TrueLife/Views/WorkScreens.swift, web/dist/index.html, web/src/screens2.js, web/src/ui.js, web/src/work.js, TrueLife/Core/ActorTeam.swift, web/test/actor_team.js, CHANGELOG.md.
+
+**Not done / follow-ups:** Business and remaining career sections in items 5–9.
+
+
+### Added (3. Commit to the role) – 2026-12-22, ChatGPT
+**What the owner asked for:** One meaningful role preparation choice per production.
+
+**What changed for the player:** On set includes Commit to the role: method acting +12 performance/−8 mood; body transformation +15 performance/−8 health; own stunts +10 performance, 30% injury roll (−15 health/−5 mood). Choice persists for entire project, including TV renewals, and is independent for concurrent productions.
+
+**How it works (code):** work.js actorAction, screens2.js productionScreen and corresponding Acting.swift/WorkScreens.swift optional commitment field; existing outcome modal records stat changes.
+
+**Web ↔ Swift parity:** Implemented in both source trees.
+
+**Tests:** actor_commitment.js and actor_engine.js pass. Swift toolchain and browser runtime unavailable; native compilation and mobile layout unverified.
+
+**Files touched:** TrueLife/Core/Acting.swift, TrueLife/Views/WorkScreens.swift, web/dist/index.html, web/src/screens2.js, web/src/work.js, web/test/actor_commitment.js, CHANGELOG.md.
+
+**Not done / follow-ups:** Items 4–9 pending.
+
+
+### Added (2. Contract terms and renewal holdouts) – 2026-12-22, ChatGPT
+**What the owner asked for:** Pay-or-play, exclusivity and TV raise requests at renewal.
+
+**What changed for the player:** Contract Terms opens pay-or-play negotiation and optional exclusivity (+10% fees, blocks simultaneous screen work); box-office negotiation lives here. Renewal prompts from season 3 at fame 40 allow a 20% raise request, stay or leave, with leverage-based odds and 15% conditional recast risk. Pay-or-play settlement will be exercised by mid-shoot cancellations in item 6.
+
+**How it works (code):** Existing contract offer UI, per-offer yearly flags, optional project fields and renewal event in work.js/Acting.swift/ActingDepth.swift; role boards show exclusive contract.
+
+**Web ↔ Swift parity:** Implemented in both source trees.
+
+**Tests:** actor_terms.js, actor_engine.js, universe.js and tv_renewal.js pass. Swift toolchain and browser runtime unavailable; native compilation and mobile layout unverified.
+
+**Files touched:** TrueLife/Core/Acting.swift, TrueLife/Core/ActingDepth.swift, TrueLife/Core/ActorUniverse.swift, TrueLife/Core/Events.swift, TrueLife/Views/WorkScreens.swift, web/dist/index.html, web/src/engine.js, web/src/screens2.js, web/src/work.js, web/test/actor_engine.js, web/test/actor_terms.js, CHANGELOG.md.
+
+**Not done / follow-ups:** Pay-or-play settlement and career prompt cap in item 6; items 3–9 pending.
+
+
+### Added (1. Multi-picture superhero franchises) – 2026-12-22, ChatGPT
+**What the owner asked for:** Original superhero universe studio offers, tests, deals, career page, recasting and comeback.
+
+**What changed for the player:** Three original universes; eligible adults with skill 65, fame 45, four speaking credits and standing 55 receive a 6–25% annual offer when free. Screen tests use average skill, fame and standing capped at 95. 3–6 films, 18% fee increase per film, 1% or 3% share, exclusive film/voice work; solo and team titles. Character popularity and fans build with releases. Holdout requests +25%; failure may recast. Leave costs 12 standing; comeback after eight years at 8% annual chance. Franchise page appears only after offer.
+
+**How it works (code):** Existing film slot, normal release/earnings and genre typecasting; dedicated optional universe state and franchise-tagged credits in work.js, ActorUniverse.swift, acting menus, and pending event dispatch.
+
+**Web ↔ Swift parity:** Implemented in both source trees.
+
+**Tests:** universe.js, actor_engine.js and love_and_projects.js pass, Swift test added. Swift toolchain and browser runtime unavailable; native compilation and mobile layout unverified.
+
+**Files touched:** Tests/LifeSimCoreTests/CoreTests.swift, TrueLife/Core/Acting.swift, TrueLife/Core/ActingDepth.swift, TrueLife/Core/Events.swift, TrueLife/Views/RootView.swift, TrueLife/Views/WorkScreens.swift, web/dist/index.html, web/src/engine.js, web/src/screens2.js, web/src/ui.js, web/src/work.js, TrueLife/Core/ActorUniverse.swift, web/test/universe.js, CHANGELOG.md.
+
+**Not done / follow-ups:** Items 2–9 still pending; scope includes prompt budget and full menu grouping.
+
+
+### Removed (children list from Love) – 2026-12-21, ChatGPT
+**What the owner asked for:** Remove the unsolicited children listing in Love; change only what is requested.
+
+**What changed for the player:**
+- The "Your children" section and its child rows are gone from Love. Children and their existing actions remain under Relationships → Children.
+- Dating, partner, adoption and fertility controls are unchanged. No save data or mechanics altered.
+
+**How it works (code):**
+- Web: ui.js loveScreen no longer loads or renders child rows.
+- Swift: PeopleScreens.swift LoveScreen no longer renders the child section.
+- No data/schema changes.
+
+**Web ↔ Swift parity:** Done in both source trees.
+
+**Tests:** love_children.js passes (rendered Love and Relationships with an existing child and with/without spouse); love_and_projects.js passes. Swift not compiled; toolchain unavailable. Browser execution unavailable; no new interactive controls added.
+
+**Files touched:** web/src/ui.js, web/dist/index.html, web/test/love_children.js, TrueLife/Views/PeopleScreens.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Native build verification.
+
+
+### Fixed (Give Money slider showed one amount and gave another) – 2026-12-21, Claude
+**What the owner asked for:** Screenshots: the Give Money prompt said $100 but the result said "You gave Olivia $20".
+
+**What changed for the player:**
+- The slider is now logarithmic (like the casino and race bet sliders), so with a big bank balance you can pick small amounts and the label always matches what is given. Minimum stays $20 (local equivalent), maximum is your whole balance, default $100.
+
+**How it works (code):**
+- Web: cause was a linear slider with step ≈ balance/200; the browser snapped the starting $100 to the minimum while the label still said $100. `web/src/actions.js` (`givemoney` form has `log:true`), `web/src/ui.js` (range rendering, live label and `pact` read use `betFromPos` when the field is log).
+- Swift: `Views/RootView.swift` person-prompt slider uses `Game.betPos/betFromPos` when max > 50× min (Swift already showed the true amount, now uses the same feel).
+
+**Web ↔ Swift parity:** Done in both (Swift view parse-checked only).
+
+**Tests:** New `web/test/give_money_slider.js` passes.
+
+**Files touched:** web/src/actions.js, web/src/ui.js, web/dist/index.html, web/test/give_money_slider.js, TrueLife/Views/RootView.swift, CHANGELOG.md
+
+**Not done / follow-ups:** None.
+
+### Fixed (oversized menu icons, filmography rows and duplicate character names) – 2026-12-21, ChatGPT
+**What the owner asked for:** Remove the giant standalone icons that still appear above season details and stop unrelated productions from giving the player the same character name.
+
+**What changed for the player:**
+- Full-screen menu/detail content never shows hero artwork; removed remaining asset-detail and listing hero blocks, retaining small row and popup icons. Filmography rows keep their natural height so long titles and bars do not overlap below. Credit stat labels can wrap inside their column.
+- All film, TV and voice catalog roles receive unique names from 32 first names × 32 surnames (1,024 combinations). Names are deterministic across years and persist through bookings and seasons. Franchise follow-ups preserve the original part.
+- Existing duplicate named parts are repaired on save load and undo: the oldest unrelated production keeps its name and later unrelated productions get a new name, consistently across their credits, active bookings and franchise offers. Historical timeline text is unchanged.
+
+**How it works (code):**
+- Web: shell.html prevents full-screen hero rendering and flex shrinking; screens2.js removes remaining hero markup; work.js actorCatalogNames/repairActorNames allocate and reserve unique parts by media kind and lineage root; engine.js normalize applies repair.
+- Swift: Acting.swift mirrors the deterministic allocation and repair; GameStore.swift invokes repair on load and undo. Swift credit details already use no large hero.
+- No save schema changes.
+
+**Web ↔ Swift parity:** Engine changes ported in both; existing Swift credit detail has no giant header artwork.
+
+**Tests:** actor_character_names.js, actor_engine.js, acting_depth.js (39/39), reboot_and_parallel.js, franchise_credit.js, child_actor.js, love_and_projects.js all pass. actor_credit_layout.js added for 320/375/430px menus, but Chromium is unavailable. Swift regression added; Swift was not compiled (toolchain unavailable).
+
+**Files touched:** CHANGELOG.md, web/src/shell.html, web/src/screens2.js, web/src/work.js, web/src/engine.js, web/dist/index.html, web/test/actor_character_names.js, web/test/actor_credit_layout.js, TrueLife/Core/Acting.swift, TrueLife/App/GameStore.swift, Tests/LifeSimCoreTests/CoreTests.swift.
+
+**Not done / follow-ups:** Native compilation and browser visual verification remain pending.
+
+
+### Added (parallel acting projects, Love and parenting; slower fame) – 2026-12-21, ChatGPT
+**What the owner asked for:** Finish the gaps in Claude’s actor changes, allow one TV and one film production per year with auditions accessible while working, and add Love, relationships and raising children based on the reference functionality.
+
+**What changed for the player:**
+- Actor always exposes Auditions when working; TV and film/voice slots show booked or available. Multiple audition attempts still use the existing annual shared read allowance; the cap is one booked production of each type. Each project gets 3 practice sessions (+9 performance, +1 skill each), 1 development (+8) and 1 publicity stunt/year; quitting a continued TV show uses its slot. Selected project shows its correct season/film information and cast. Other acting work still requires both slots free.
+- Existing hit-film follow-ups appear as a studio offer once when the film slot is free; Accept/Review/Decline use the existing contract flow, including voice follow-ups. TV reboot cooldown and duplicate prevention unchanged.
+- Activities → Love: in-person dates from 14, apps at 18, LGBTQ same-gender matching, celebrity matches from fame 30 with generated celebrity fame 30–95 and fame-sensitive acceptance; casual dates for adults without starting a relationship. Limit 6 initiated searches per year, single players only. Existing partner and children link to their pages; adoption and fertility clinic from adulthood with existing eligibility rules.
+- New adult couple actions once/person/year: anniversary ($120 local, bond +10), counseling ($200, +12), private time (free, +6), birth-control discussion (free, +2), spouse vow renewal ($500, +14). Agreement odds min(98%, 35% + bond/150); a declined activity isn't charged. Family planning setting blocks trying for a baby while using birth control; prospective partner must agree to have a child. Existing proposal, divorce, gifts, conversations and movies remain. Swift breakup/divorce now asks confirmation.
+- Parenting for under-18 children once/year (free, bond +9, smarts +2), allowance from child age 6 ($50, bond +5). Successful new actions grant +3 mood and calm +3. Children appear separately in Relationships and in Love.
+- Positive visible fame changes below 90 ×0.5 (minimum one point), full at 90+, negatives unchanged. Social fame = round(12 + 17 × (log10(followers) − 4)) from 10k followers; wealth = round(25 + 15 × (log10(net worth) − 8)) from $100m; special-career fame = round(10 + rank fraction × 80) from fraction 0.4. Existing source-based fame recalculates; actor recognition unaffected by this change to the source curves.
+
+**How it works (code):**
+- Web: work.js projectUseKey, actorAction, rebootPrompt/resolveReboot/actorYear; screens2.js productionScreen, auditionsScreen, castingScreen; meet.js loveSearch/offerMeet/resolveMeet; actions.js FAMILY_ACTIONS/personForm/personDo/personActions/baby; ui.js activityItems/loveScreen, relationship and match rows; extras.js fameParts/publicFameChange.
+- Swift: Acting.swift, ActingDepth.swift, WorkScreens.swift parallel project handling and prompts; Meet.swift deliberate dating; Models.swift Person.birthControl optional; People.swift/PersonPrompts.swift family interactions; Screens.swift/RootView.swift/PeopleScreens.swift navigation and UI; Fame.swift matching source curves. Franchise.notified optional and person.birthControl optional are backward-compatible; per-film yearly counters use a Film suffix; old shared counters stay with TV until next age-up.
+- No new external assets. Existing TrueLife styling retained rather than copying reference game.
+
+**Web ↔ Swift parity:** Implemented in both source trees; native execution not verified.
+
+**Tests:** Node love_and_projects.js (new), reboot_and_parallel.js, acting_depth.js (39/0, corrected seed retry), actor_engine.js, fame.js, fame_mood.js, franchise_credit.js, preg.js all exit 0. Swift CoreTests adds testLoveAndParentingActions and extends testRebootPromptAndParallelProjects; fame expectation updated. Swift toolchain and Playwright/Chromium unavailable here, so not compiled or browser tested.
+
+**Files touched:** Tests/LifeSimCoreTests/CoreTests.swift, TrueLife/Core/Acting.swift, TrueLife/Core/ActingDepth.swift, TrueLife/Core/Fame.swift, TrueLife/Core/Meet.swift, TrueLife/Core/Models.swift, TrueLife/Core/People.swift, TrueLife/Core/PersonPrompts.swift, TrueLife/Views/PeopleScreens.swift, TrueLife/Views/RootView.swift, TrueLife/Views/Screens.swift, TrueLife/Views/WorkScreens.swift, web/dist/index.html, web/src/actions.js, web/src/extras.js, web/src/meet.js, web/src/screens2.js, web/src/ui.js, web/src/work.js, web/test/acting_depth.js, web/test/fame.js, web/test/fame_mood.js, web/test/love_and_projects.js, CHANGELOG.md
+
+**Not done / follow-ups:** Browser and native build verification; other screenshot options (group intimacy, mail-order matching, spy, cult recruitment and paid character editing) not implemented. Casual dating is non-explicit and single-only. Old shared on-set usage flags remain assigned to TV for the current year.
+
+### Added (studio reboot offers as a prompt; a film and a TV show at the same time) – 2026-12-21, Claude
+**What the owner asked for:** Reboots (and similar follow-ups) should arrive as a studio prompt styled like a casting offer: "X studio is rebooting this show you were in", with pay and compensation details, only when the player has no other project. Also let the player work on two projects at once (a movie and a TV show), like real actors.
+
+**What changed for the player:**
+- When a studio starts a reboot, a spin-off or a new chapter and the player has no active project, a prompt appears: studio, role, guaranteed fee (film) or per-episode pay and episodes (TV), box-office share ("ask at contract" for films), agent commission and take-home pay, plus a script-quality meter. Buttons: **Accept the role** (signs immediately), **Review the contract** (leaves it on the casting board until it expires), **Decline** (offer removed). While a project is active the yearly reboot/TV-follow-up rolls are skipped, so no prompt appears.
+- One film (or voice job) and one TV show can run at once. Booking limit is now one film role and one TV role per year (previously one of either). A second film or second show is still blocked. Audition menu says "One project booked · room for a second" after the first. The TV board shows "Booked this year" only for TV.
+- Actor screen: with two projects a "Switch project" row appears at the top; every action (Practice, Develop Character, Publicity, Cast & Crew, Quit, details) applies to the project currently shown. Quit/leave now removes only that project.
+- Season renewal now counts against the TV slot only.
+
+**How it works (code):**
+- Web: `web/src/work.js` → `activeProduction()` honors `projFocus`; `actorAction` uses `activeProduction()` and no longer swallows casting ops (`view/read/negotiate/take/pass/roll/share*`) when a project exists; new `focus` op; slots `screenRole` (film) / `screenRoleTV`; `rebootPrompt`, `resolveReboot` (new), `rebootCheck` and `tvFranchiseCheck` skip when busy and queue the prompt; `web/src/engine.js` routes `reboot` pendings; `web/src/screens2.js` switcher row, audition subtitle, board "booked" per kind.
+- Swift: `Core/Acting.swift` (project block follows `projFocus`, `focus` op, slots, casting ops bypass), `Core/ActingDepth.swift` (`rebootPrompt`, `resolveReboot`, checks skip when busy), `Core/Events.swift` (routes `reboot`), `Core/Game.swift` (`projFocus`, not saved), `Views/WorkScreens.swift` (switcher row, subtitles).
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** New `web/test/reboot_and_parallel.js` (no prompt when busy, prompt terms, decline, accept signs the film, TV show alongside it, second film blocked, switcher) passes; `franchise_credit.js` updated (clears the new prompt) and passes; `actor`, `actor_engine`, `dismiss_and_moves` pass. Swift `testRebootPromptAndParallelProjects` passes; `testFranchiseCooldownAndCreditHistory` updated. Full `swift test` still shows older failures not caused by this: `testArtIconsMatchTheThing`, `testSchoolClubCareerSkills` (fails on the previous commit too), and random `testFameAndFameEvents`. SwiftUI views parse-checked only.
+
+**Files touched:** web/src/work.js, web/src/engine.js, web/src/screens2.js, web/dist/index.html, web/test/reboot_and_parallel.js, web/test/franchise_credit.js, TrueLife/Core/Acting.swift, ActingDepth.swift, Events.swift, Game.swift, TrueLife/Views/WorkScreens.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Practice, Develop Character and Publicity yearly limits are shared between the two projects (not per project). Sequels rolled right after a film release still appear on the board without a prompt. Other work (cameos, stage, reality) still needs both slots free.
+
+### Changed (slower fame, studios weigh fame and experience for box-office profit share) – 2026-12-21, Claude
+**What the owner asked for:** Fame goes up too fast; unless the player is a superstar it should climb slower. Studios should be more open to box-office profit sharing at high fame, and chase famous, skilled actors. Take fame and experience into account. (Picked up from ChatGPT, who ran out of usage before changing code.)
+
+**What changed for the player:**
+- Actor recognition (the part of fame earned from acting) gains are scaled by current recognition: ×0.7 below 30, ×0.5 at 30–59, ×0.35 at 60–89, full speed at 90+ (superstar). Fractions are rolled randomly, so small gains still land sometimes. Applies to role recognition, publicity buzz, award wins/nominations and the social-media crossover bonus.
+- Box-office share ("Ask for box office share") used to need recognition 85+, fame 85+, skill 80+ and 8 speaking credits. Now it uses a studio leverage score = fame×0.35 + recognition×0.25 + skill×0.25 + min(15, speaking credits×1.5). Needs leverage 52+, fame 30+, skill 45+, 3 speaking credits and a supporting-or-bigger role, otherwise the studio laughs. Odds = (leverage−50)×2.4 − (share%−1)×12, +5 for a lead, +15 if fame 80+, skill 70+ and 8+ credits (studios court them), capped 95%. A superstar usually gets a yes even at 5%; a mid-level actor may get 1% sometimes.
+
+**How it works (code):**
+- Web: `web/src/work.js` → `renownScale`, `renownGain` (new), `actorRecognition`, `buzz`, award renown, `actorLeverage` (new), `filmShareOdds` (rewritten).
+- Swift: `Core/Acting.swift` → same functions; `Core/ActingDepth.swift` → `buzz`, award renown use `renownGain`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** Existing `actor.js`, `actor_engine.js`, `dismiss_and_moves.js` pass. New Swift `testSlowFameAndStudioProfitShare` passes.
+
+**Files touched:** web/src/work.js, web/dist/index.html, TrueLife/Core/Acting.swift, TrueLife/Core/ActingDepth.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Other (non-acting) fame sources (social media, wealth) are not slowed.
+
+### Fixed (rare TV follow-ups, speaking credits, mortgage payoff and credit history) – 2026-12-21, ChatGPT
+**What the owner asked for:** Stop repeatedly rebooting the same TV show under the exact same name, clarify speaking credits, let players pay off home mortgages, and make credit scores respond realistically to financial behavior.
+
+**What changed for the player:**
+- TV franchises wait at least five years after the last completed season and previous offer; a single 10% annual opportunity roll across all eligible franchises, one active TV opportunity, no offers during an active production from the same franchise. A reboot can be selected after 12 years; eligible returning supporting/recurring roles can get spin-offs. Existing duplicate and premature offers are hidden and removed at age-up. Previously completed titles cannot appear as normal television auditions; fresh follow-up titles are unique, with numbered suffixes only if needed. Ordinary season renewal and film franchises are unchanged.
+- Actor career displays completed and speaking credits separately, and a blocked audition states the actual speaking count and explains that background and reality work don't qualify.
+- Property Management → Pay Off Mortgage shows balance, annual payment and cash; confirming pays the balance on primary or rental property, stops payments and preserves ownership/tenant. Credit score change is shown. Closing the last active loan of a type can reduce score by 6.
+- Loans shows on-time years, recent missed years, recent inquiries and active loan types. Rent Reporting is optional. Base 620; +15 per on-time year capped +165, credit history +3 per year capped +45, +6 per active loan type, -7 per inquiry (two years, capped -60), -40 per missed year (seven years). No direct wealth/criminal-record score adjustment. Income and assets still determine borrowing capacity. The annual cash-flow model treats an overall cash shortfall during reported payment years as delinquency; not a real bureau formula. Paying multiple instalments in one year does not multiply the history bonus.
+
+**How it works (code):**
+- Web: work.js → franchiseCheck, tvFranchiseCheck, validTVOffers, castingBoard, propAsk/propAct and castingOdds; loans.js → creditMix, creditScore, creditRecord, creditInquiry, creditDelta, rentReporting and loanAfterYear; engine.js and market.js → annual expense reporting, paid-off balances and financed purchase inquiries; screens2.js → actor, property and loan rows.
+- Swift: Acting.swift and ActingDepth.swift implement the same eligibility, root tracking and offer history; Property.swift, Loans.swift, Aging.swift, Market.swift and corresponding SwiftUI screens implement payoff and credit changes. Optional tvFrAge/tvFrTitles/tvFrRoll, credit history firstAge/misses/inquiries/rentReporting preserve older saves. Existing pending TV offers initialize cooldown and title history.
+- No new content art, no change to normal season renewal, and no stable branch merge.
+
+**Web ↔ Swift parity:** Done in both; Swift not compiled.
+
+**Tests:** PASS web franchise_credit.js, actor_engine.js, tv_renewal.js, acting_depth.js (34/34), actor_mortgage.js, dismiss_and_moves.js. Added Playwright franchise_credit_ui.js; launch blocked by absent Chromium. Added Swift testFranchiseCooldownAndCreditHistory; Swift toolchain unavailable, not compiled or run. Rebuilt dist.
+
+**Files touched:** CHANGELOG.md, Tests/LifeSimCoreTests/CoreTests.swift, TrueLife/Core/Acting.swift, TrueLife/Core/ActingDepth.swift, TrueLife/Core/Aging.swift, TrueLife/Core/Loans.swift, TrueLife/Core/Market.swift, TrueLife/Core/Property.swift, TrueLife/Views/LoansScreens.swift, TrueLife/Views/PropertyScreens.swift, TrueLife/Views/WorkScreens.swift, web/src/engine.js, web/src/loans.js, web/src/market.js, web/src/screens2.js, web/src/work.js, web/dist/index.html, web/test/franchise_credit.js, web/test/franchise_credit_ui.js.
+
+**Not done / follow-ups:** Native build and phone browser tap verification. Credit is a simplified gameplay model, not a lender scoring algorithm. Existing legitimate film franchise mechanics are unchanged.
+
+### Fixed (duplicate dismissal buttons and learned fighting move labels) – 2026-12-21, ChatGPT
+**What the owner asked for:** Do not show both Back and Never mind; use Back for menus and Never mind when abandoning a choice. Label special moves with the martial arts class where they were learned.
+
+**What changed for the player:** The actor's read-only production detail prompt has exactly one Back button; voluntary prompts such as publicity, training, quitting and fame actions have exactly one Never mind button. Generic fallback close buttons are suppressed when an explicit dismissal exists, including ER acknowledgement and school prompts. Existing meaningful offer choices, contract sub-navigation, forced event choices, result OK/Got it controls and the Finances X exception are retained. Learned fighting moves show the style from the existing catalog in parentheses for all nine martial arts; basic Jab/Punch/Kick are still unlabelled. Boxing Jab and basic Jab are distinguishable. No change to combat probabilities, outcomes, move IDs, unlocks or saves.
+
+**How it works (code):** web market.js promptDismissal/promptButtons/promptAutoClose identify cancellation modes and generic dismissal labels; ui.js renders normalized labels without adding another close button, retaining the actual mode and callback. Swift PurchaseInfo provides equivalent presentation-only displayButtons/isDismissal/allowsAutomaticDismissal properties used by RootView BuyPopup. martial.js fightMoveLabel uses the move's style ID to get its display name; Martial.swift mirrors by deriving style from the existing move key, used in FightViews.swift. No new save fields.
+
+**Web ↔ Swift parity:** Done in both. Swift not compiled.
+
+**Tests:** dismiss_and_moves.js verifies real actor details, publicity and quitting prompts; school-style, ER, lottery, mandatory and contract variants; all 54 trained labels plus three basics and preserved IDs. actor_engine.js and employee_terms.js passed. Added dismiss_and_moves_ui.js for actual button taps and move dropdown; Chromium executable missing. Native testPromptDismissalsAndMoveLabels added; toolchain unavailable.
+
+**Files touched:** CHANGELOG.md, web/src/market.js, martial.js, ui.js, web/dist/index.html, web/test/dismiss_and_moves.js, dismiss_and_moves_ui.js, TrueLife/Core/Market.swift, Martial.swift, TrueLife/Views/RootView.swift, FightViews.swift, Tests/LifeSimCoreTests/CoreTests.swift.
+
+**Not done / follow-ups:** Compile Swift and verify mobile visual/tap test when available.
+
+### Changed (fleet condition target and credit page artwork) – 2026-12-21, ChatGPT
+**What the owner asked for:** Allow a fleet manager to maintain cars at a selected condition percentage; remove oversized decorative icons from the top of pages, as shown on a TV season credit.
+
+**What changed for the player:** Assets → Employees → Fleet Mechanic → Terms → Target condition offers Routine service, 70%, 80%, 85%, 90%, 95% or 100%. Setting a target replaces the routine service threshold; at age-up, the mechanic restores eligible daily, parked and optionally stored cars to that target, without reducing cars already above target. If cash or annual budget is insufficient, the mechanic restores as far as affordable and reports the shortfall. No stolen cars are serviced. The large top-of-page icon is removed from film/TV credit details (web + Swift) and Honors (web; native had no header icon). Credit performance meters align and the text wraps, including Audience impact. Small row/stat art, actual asset thumbnails and popup art remain.
+
+**How it works (code):** web work.js and native Employees.swift add target to the existing saved terms map with default 0 (routine). Exact restoration cost is the minimum of the existing full repair cost and max(120, ceil(normal maintenance cost × condition gain / 17)); the affordable gain decreases by one point until budget and cash permit it. Existing routine service remains a single normal-cost 12–22 point improvement. Expense rows, maintenance spending, and timeline report actual condition and charge. No new save fields. screens2.js, shell.html and WorkScreens.swift remove credit/Honors header art and align credit meters.
+
+**Web ↔ Swift parity:** Done in both. Swift not compiled.
+
+**Tests:** employee_terms.js adds exact target, no duplicate service, partial/no funds, exclusions, age-up daily/parked/stored cars, persistence and correct bookkeeping; employees.js, car_value.js, actor_engine.js also pass. Native testFleetTargetCondition added; employee_terms_ui.js and actor.js assert target picker and no credit hero/overlap, but Chromium missing.
+
+**Files touched:** CHANGELOG.md, web/src/work.js, screens2.js, shell.html, web/dist/index.html, web/test/employee_terms.js, employee_terms_ui.js, actor.js, TrueLife/Core/Employees.swift, TrueLife/Views/WorkScreens.swift, Tests/LifeSimCoreTests/CoreTests.swift.
+
+**Not done / follow-ups:** Compile Swift and verify phone rendering when toolchains are available.
+
+### Changed (employee terms and hired grouping) – 2026-12-21, ChatGPT
+**What the owner asked for:** More controls for all employee types, fix Social Media Manager layout, and group hired employees separately from available hires.
+
+**What changed for the player:** The Employees screen now separates Hired and Available to Hire; property managers are included. Each hired employee has a Terms section. Social managers can change frequency, managed account and minimum real followers. Finance managers can change cash reserve, surplus allocation and yearly cap. Mechanics can set service condition, annual maintenance budget and whether to include stored cars. Pilots and captains can set annual trip limits, maximum per-trip transport cost, and optional preventive maintenance threshold and annual budget. Aircraft certification remains mandatory for delegated flights and maintenance; self-operated outings are not restricted by staff trip terms. Activity shows maintenance spending. Web employee cards have explicit spacing and non-shrinking layout.
+
+**How it works (code):** Optional terms and annual service spending on Employee, with legacy defaults and validated setting prompts. Payroll resets annual usage/spend but retains terms. Crew maintenance is off by default, costs the greater of $200 local or 0.1% of current vehicle value and restores 12–22 condition; checks cash, budget and certification; logged with other employee actions. Crew trip budget includes direct fuel and crew fees or round-trip private jet transport, not lodging. Unlimited is the default. Rehire restores defaults. Existing property manager logic unchanged.
+
+**Web ↔ Swift parity:** Implemented both. Native build pending.
+
+**Tests:** employee_terms.js, employees.js, portfolio.js, car_value.js, jet_vacation.js, pilot_certification.js passed. Updated the old employees test to match the existing counted Employee Actions heading. Added native and browser tap/layout regressions; runtime unavailable.
+
+**Files touched:** web/src/work.js, screens2.js, shell.html, market.js, actions.js, engine.js, web/dist/index.html, web/test/employee_terms.js, employee_terms_ui.js, employees.js, TrueLife/Core/Employees.swift, Aging.swift, Market.swift, Actions.swift, TrueLife/Views/AssetsScreens.swift, TrueLife/App/GameStore.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Compile Swift, verify mobile browser layout and actual taps when available.
+
+### Changed (gift variety and rotating choices) – 2026-12-21, ChatGPT
+**What the owner asked for:** More gift options; the same handful of gifts were appearing repeatedly.
+
+**What changed for the player:** Expanded 21 gifts to 89 by adding 68 original gift choices: everyday items, hobby supplies, electronics, vouchers, jewelry, expensive luxury gifts, novelty/negative gifts and handmade options. Prices range from free to $2,400 base (local pricing); new positive bond changes +3 to +23, mild novelty outcomes -12 to +4, strong bad gifts -48 to -8. Original gifts, prices and bond changes retained. Five choices still appear per prompt: adult lists give two good options, one modest/novelty, one strong negative and one wildcard; under-13 lists give two positive free gifts, one negative free gift and two paid options of $60 or less. Ordinary options from the immediately preceding picker are avoided, even after reopening with another recipient or saving/reloading. The independent 3% Keepsake roll remains at slot five and may repeat; its price and instant max bond are unchanged.
+
+**How it works (code):** Web actions.js expands GIFTS and selects by price and bond range while excluding the previous picker; ui.js saves the gift prompt's picker history even if the player cancels. Swift PersonPrompts.swift mirrors the catalog and rotation, Models.swift adds optional giftLast for save compatibility. Existing gift IDs 0–20 retained, including rare index 20, and prompt selection remains bound to the original displayed list. No changes to gift costs/relationship logic for existing items or career-specific limits.
+
+**Web ↔ Swift parity:** Done in both; Swift not compiled.
+
+**Tests:** person.js (56 passes, zero failures) covers all 89 gifts, 500 adult and 300 child lists, no consecutive ordinary repeats, serialization, rare odds, free child gifts and all relationship types; actor_engine.js passed. Added native gift regression and gift_variety_ui.js to tap the actual dropdown, reopen and reload. Swift and actual Chromium executable unavailable.
+
+**Files touched:** CHANGELOG.md, web/src/actions.js, ui.js, web/dist/index.html, web/test/person.js, gift_variety_ui.js, TrueLife/Core/PersonPrompts.swift, Models.swift, Tests/LifeSimCoreTests/CoreTests.swift.
+
+**Not done / follow-ups:** Compile Swift and verify mobile browser taps when available.
+
+### Changed (award speech result intensity bars) – 2026-12-21, ChatGPT
+**What the owner asked for:** Replace the numeric Gratitude, Length and Smugness rows on the acceptance speech result with intensity sliders.
+
+**What changed for the player:** Three read-only neutral-blue bars show the actual speech settings (empty at 0, full at 100), without visible numerical values. Existing result text, title, speech input sliders, Fame and Mood deltas and scoring are unchanged. Other verdict rows remain unchanged.
+
+**How it works (code):** Web: work.js resolveAward emits verdict meters; ui.js transfers those meters through the result popup and renders them with a neutral intensity tone. Swift: ActingDepth.swift sets verdict meters; Game.swift and Justice.swift carry/reset transient verdict meters; GameStore.swift forwards and clears them; Components.swift draws the neutral-blue tone. No save fields changed.
+
+**Web ↔ Swift parity:** Done in both; Swift not compiled.
+
+**Tests:** acting_depth.js (34 passed), fame_mood.js passed; added testAwardSpeechIntensityMeters and the existing 375×667 acting_depth_ui.js now checks three read-only fills, exact percentages and no numeric rows. Chromium and Swift tools are unavailable here.
+
+**Files touched:** CHANGELOG.md, TrueLife/Core/Game.swift, Justice.swift, ActingDepth.swift, TrueLife/App/GameStore.swift, TrueLife/Views/Components.swift, Tests/LifeSimCoreTests/CoreTests.swift, web/src/work.js, ui.js, web/dist/index.html, web/test/acting_depth.js, acting_depth_ui.js.
+
+**Not done / follow-ups:** Run browser and Swift regression tests when toolchains are available.
+
+### Added (rare parent-managed childhood acting career) – 2026-12-21, ChatGPT
+**What the owner asked for:** A rare event at ages 6–8 where parents push their child into acting, manage most earnings and social media until 16, and build a portfolio for an easier professional career after school. Add a dev trigger; verify middle/high school clubs and relevant skill links.
+
+**What changed for the player:**
+- 0.5% chance each eligible birthday from 6–8 (at most ~1.5% across all three), once offered per life, with a living parent and no pending event. Accept or decline; accepting gives +4 skill, permanent parent-funded classes and two supervised fan accounts.
+- On subsequent birthdays through age 17, +3–6 acting skill, 35% + 0.6 percentage points per current skill point booking odds (85% cap), original educational shorts, commercials, family TV and movie roles. Gross is local-priced $400–1,200 + skill × $20–80, plus $500–3,500 at 13+. Parents retain 70%, player receives 30%. Paid credits, recognition (+1–4, childhood acting recognition capped at 40), fans and performance persist; 25% of booked years cost 1–4 grades and 2–5 stress. Unsuccessful auditions still train. Child credits show the actual split in Filmography rather than agent commission; no duplicate annual pay or residuals.
+- Parents create Instagram and YouTube accounts, initially 15–60 followers each; supervised annual posts (2–4/account) add 25–150 followers plus 100–500 in a booked year, in addition to role fan gains and standard passive growth. Manual social actions and social income are unavailable until 16; accounts and followers transfer intact. Player can stop acting with confirmation; supervision remains until 16. Without living parents, child acting stops.
+- Child Actor appears in Occupation and Special Careers during the pathway; adult auditions and fame activities are parent-managed/locked during it. Age 18 retains credits, fame, skill and fans, and provides the entry-level agency if at least three speaking credits; ordinary career gates and auditions still apply. No automatic superstar status.
+- DEV → Acting → Force child actor event (ages 6–8 with eligible parent and no existing offer). Fixed enrolled school navigation at age 5+ so 11-year-old middle-school students can actually access existing clubs. All 41 club/skill and career mappings from previous commit remain unchanged.
+
+**How it works (code):** Web work.js childActorOffer, resolveChildActor, childActorYear, actorYear/actorAction; engine.js birthday/choice routing; extras.js social/fame restrictions and income; dev.js developer trigger; screens2.js/ui.js career, school, social and credit rows. Swift ActorCareer adds optional childOffered, childStarted, childActive and optional credit child/parentShare fields for old-save compatibility; ActingDepth.swift mirrors yearly/prompt logic; Aging.swift, Events.swift, Extras.swift, Fame.swift, Dev.swift and SwiftUI routes/rows mirror web. No new global content tables.
+
+**Web ↔ Swift parity:** Implemented in both; Swift not compiled.
+
+**Tests:** child_actor.js passes forced/declined/rare (12 offers in 3,000 seeded eligible birthdays), parent split, annual skill growth, real age-up, supervised social access, quit/orphan, save persistence and adult transition; school_club_skills.js, acting_parent_balance.js and actor_engine.js pass. Added child_actor_ui.js for 375×667 taps, but Chromium binary unavailable; added testChildActorPathway in Swift, compiler unavailable.
+
+**Files touched:** TrueLife/Core/Acting.swift, ActingDepth.swift, Aging.swift, Dev.swift, Events.swift, Extras.swift, Fame.swift, TrueLife/Views/AssetsScreens.swift, DevConsole.swift, WorkScreens.swift, Tests/LifeSimCoreTests/CoreTests.swift, web/src/dev.js, engine.js, extras.js, screens2.js, ui.js, work.js, web/dist/index.html, web/test/child_actor.js, child_actor_ui.js, CHANGELOG.md.
+
+**Not done / follow-ups:** Compile Swift and verify mobile prompt layout/tap flow when toolchains are available; tune childhood career balance after playtesting.
+
+### Added (school club skill and career progression) – 2026-12-21, ChatGPT
+**What the owner asked for:** Middle/high school extracurriculars should passively develop skills and improve access to applicable careers, especially drama and acting.
+
+**What changed for the player:** All 30 existing clubs/teams (including the reference list) remain; 11 new career-related activities cover coding, art, journalism, business, science, first aid, aviation, automotive, student leadership, community service and dance. Join/tryout and quit prompts show yearly skills, relevant careers and completed years. Each completed school year grants skill growth (drama +6 acting, band/choir +6 music, robotics/coding +6 coding, sports +5 sports, wrestling additionally +3 fighting, etc.), alongside existing stat effects. No automatic professional credits, fame, licenses or degrees. Drama adds one point of casting fit per completed year, capped at seven. Matching jobs gain two percentage points of hiring probability per year, capped at twelve, after hard requirements are met. Previously earned years and skills stay with the character; no retroactive awards for older saves. The existing two-activity limit, team tryouts, and middle-to-high carryover remain.
+
+**How it works (code):** SCHOOLX.benefits contains skill increments, job/sector selectors and descriptions; shared exported world data drives both versions. Education.clubYears is optional for save compatibility. schoolYear applies training before school transitions, including graduation year. Existing casting fit and job hiring probability consume these bonuses. Future placeholder special careers are not unlocked or implemented by this change.
+
+**Web ↔ Swift parity:** Implemented; Swift compilation unavailable.
+
+**Tests:** node web/test/school_club_skills.js, actor_engine.js and acting_parent_balance.js passed. Native regression added and existing school test row counts updated; Playwright and Swift unavailable here.
+
+**Files touched:** web/src/work.js, activities.js, screens2.js, web/test/school_life.js, school_club_skills.js, web/dist/index.html, TrueLife/Core/SchoolLife.swift, Models.swift, Careers.swift, Acting.swift, TrueLife/Views/WorkScreens.swift, TrueLife/Resources/Content/world.json, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Verify menu and prompts on phone and compile Swift. Tune long-term progression after playtesting.
+
+### Changed (permanent parental acting support) – 2026-12-21, ChatGPT
+**What the owner asked for:** Once parents agree to fund lessons, they support the child's acting career throughout childhood without any further refusals. Keep the limit of three lessons per year.
+
+**What changed for the player:**
+- Initial odds remain 35%, 65%, 90% by family wealth, modified by household situation. A successful funding request permanently approves parental payment through age 17, while a living parent remains available. The lesson button becomes Attend lesson. No additional random approval checks after first approval, even after aging up, a change in family wealth/relationship, or reloading.
+- Before approval, two refusals still block funding for that year. Three total sessions per year, $150 base cost, +6 skill per session, self-funding and adult payment remain unchanged. Only completed lessons incur expense; no prepayment.
+
+**How it works (code):**
+- Web: `web/src/work.js` → actingParentOdds and actorAction: persistent positive actor.familyPaid identifies prior approval; return 100% eligibility with living parent, bypass random roll, remove obsolete per-funded-lesson odds penalty. Prior refusal counts cannot override earlier approval.
+- Swift: `TrueLife/Core/Acting.swift` → matching behavior in actingParentOdds and cast.
+- Existing saves with any previously parent-funded lesson automatically gain permanent support. No new fields.
+
+**Web ↔ Swift parity:** Done in both, Swift uncompiled.
+
+**Tests:** `web/test/acting_parent_balance.js` and `web/test/actor_engine.js` passed. 3,000 seeded initial approvals retain rates, second and third lessons bypass refusing seeds, age-up/save reload retains support, cap and self-funding/adult payment checked. Updated Playwright `web/test/actingparents.js` and native testActingParentFunding; browser and Swift toolchains unavailable.
+
+**Files touched:** `web/src/work.js`, `web/test/acting_parent_balance.js`, `web/test/actingparents.js`, `web/dist/index.html`, `TrueLife/Core/Acting.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Native and Playwright verification.
+ 
+### Changed (fine-tune acting class approval rates) – 2026-12-21, ChatGPT
+**What the owner asked for:** Lower the newly increased parental approval base rates to 35% poor, 65% middle, and 90% wealthy.
+
+**What changed for the player:**
+- The base rates are now exactly 35%, 65%, 90% respectively (previously 55%, 90%, 97%). Existing family relationship/wealth modifiers, 3-point funded-lesson penalty, two-refusal lockout, self-funding and lesson limits unchanged.
+
+**How it works (code):**
+- Web: `web/src/work.js` → actingParentOdds base table and middle-class fallback.
+- Swift: `TrueLife/Core/Acting.swift` → matching base table and fallback.
+- No new data or migration.
+
+**Web ↔ Swift parity:** Done in both; Swift uncompiled.
+
+**Tests:** `web/test/acting_parent_balance.js` passes (1,000 seeded years per tier: 35.9%, 65.6%, 89.5% first approval); `web/test/actor_engine.js` passes. Swift testActingParentFunding updated; Swift toolchain and browser executable unavailable.
+
+**Files touched:** `web/src/work.js`, `web/test/acting_parent_balance.js`, `web/dist/index.html`, `TrueLife/Core/Acting.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Native and Playwright tests remain unverified.
+
+### Changed (acting class parental approval balance) – 2026-12-21, ChatGPT
+**What the owner asked for:** Parents always say no to acting classes; rebalance the funding chance.
+
+**What changed for the player:**
+- Base approval chances for a neutral family are 55% poor, 90% middle-class and 97% wealthy (previously 18%, 60%, 88%). Parent relationship and wealth still affect the outcome; single-parent and sibling penalties are smaller. Each already parent-funded lesson costs 3 percentage points of approval (previously 12).
+- One refusal allows another request; two refusals lock parental funding until the next age-up. Self-funding remains available. First and second refusal messages explain the distinction. $150 base price, +6 skill per session, ages 8+, three annual sessions and adult payment unchanged.
+
+**How it works (code):**
+- Web: `web/src/work.js` → actingParentOdds, actorAction training branch. Odds = base + trunc((average bond−50)/5) + trunc((average parent wealth−50)/10) − 4 for one parent − min(9, 3 × siblings) − 3 × funded lessons, clamped to 20–98; no parent or two refusals yields zero.
+- Swift: `TrueLife/Core/Acting.swift` → actingParentOdds and cast mirror formula and messages.
+- No new save fields; an existing single refusal now permits a retry without migration.
+
+**Web ↔ Swift parity:** Done in both; native compile pending.
+
+**Tests:** New engine-only `web/test/acting_parent_balance.js` passes (1,000 seeds per tier: 56.1%, 89.5%, 97.3% first approval; 34.6%, 93%, 97.9% complete three lessons); checks retry, lockout, family pressure, self-funding and adult payment. `web/test/actor_engine.js` passes. Updated `web/test/actingparents.js` UI scenario and `testActingParentFunding` in Swift; Playwright browser executable absent and Swift not installed, so these two were not run successfully. Rebuilt web.
+
+**Files touched:** `web/src/work.js`, `web/test/acting_parent_balance.js`, `web/test/actingparents.js`, `web/dist/index.html`, `TrueLife/Core/Acting.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Run Playwright and Swift tests when toolchains are available.
+
+### Added (school life: activities, cliques, dance, house party, nurse, private school) – 2026-12-21, Claude
+**What the owner asked for:** The school options from the reference screenshots (study, drop out, classmates, faculty, plus clubs and cliques in middle and high school), under the Occupation tab.
+
+**What changed for the player:**
+- Education already had Class, Faculty, Drop Out, Skip School and Study Harder. New rows (names and numbers are our own, not copied):
+  - **Change Schools** (all school years): ask your parents for a private school. They say yes with chance 30% + (average parent closeness ÷ 2.5)%, you get new classmates and teachers, +3 grades a year. A second tap switches back to public. One ask per year. Title now reads "Public/Private <stage>".
+  - **Activities** (middle and high): 30 clubs and teams, up to 2 at a time. Teams hold tryouts (once a year each): 45% + (fitness − 50)/120 + (health − 60)/400, clamped 15–90%. Clubs accept you; Honor Society needs grades 75+. Joining: mood +4, classmates +2 closeness. Each school year: stat gains per activity (fitness, smarts, charm, mood, karma), classmates +0–3 closeness, contact sports 4% chance of a broken leg. Rows show "Joined" and open a confirm prompt (Quit when joined).
+  - **Cliques** (middle and high): Jocks, Nerds, Artists, Popular Kids, Gamers, Rebels, Theater Kids, Outdoor Crew. One at a time; the prompt shows your chance from your own stats (for example Jocks 25% + (fitness − 50)/90). Yearly effects per group (for example Nerds +2 smarts and +4 grades; Rebels −4 grades and −2 karma). One try per group per year.
+  - **House Party** (age 12+, once a year): 55% great (mood +6 to +10, classmates +2 to +7), 30% fine (mood +3), 15% parents find out (parents −8 to −15 closeness, mood −4, karma −2).
+  - **School Dance** (age 12+, once a year): go with friends (mood +3 to +6) or ask a classmate (chance 35% + charm/200 + looks/300 + closeness/400; yes: mood +8, closeness +15; no: mood −3).
+  - **Nurse** (all school years, 2 visits a year): health +3 to +7, mood +2, 50% to clear the flu.
+- Everything opens a confirm prompt first. Activities and clubs are cleared when school ends.
+
+**How it works (code):**
+- Web: `web/src/work.js` new `SCHOOLX` table (30 clubs, 8 cliques) and `schoolAsk`, `schoolAct`, `schoolYear`, `cliqueOdds`, `clubOdds`; `web/src/engine.js` `ySchool` calls `schoolYear()`; `web/src/ui.js` Education screen rows; `web/src/screens2.js` `schoolclubs` and `cliques` screens and `schoolask`/`schoolact` handlers; `web/tools/export_world.js` exports `SCHOOLX`.
+- Swift: new `Core/SchoolLife.swift` (same functions); `Models.swift` `Education.clubs`, `clique`, `priv` (optional); `Aging.swift` `ySchool`; `App/GameStore.swift` routes prompt buttons (`act == "school"`); `Views/WorkScreens.swift` rows and `SchoolClubsScreen`/`SchoolCliquesScreen`; `Route.schoolClubs`/`schoolCliques`.
+- Old saves load (new fields optional).
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** New `web/test/school_life.js` taps every new row and prompt (rows by stage, join, quit, 2-activity cap, clique prompt fits 375×667, yearly effects, change school, party, dance once a year, nurse) and passes. Swift `testSchoolLifeActivitiesCliquesAndMore` passes; full `swift test` shows only the older `testArtIconsMatchTheThing` and a random `testFameAndFameEvents` flake. SwiftUI views were parse-checked only, not compiled.
+
+**Files touched:** web/src/work.js, web/src/engine.js, web/src/ui.js, web/src/screens2.js, web/tools/export_world.js, web/dist/index.html, web/test/school_life.js, TrueLife/Core/SchoolLife.swift, Models.swift, Aging.swift, TrueLife/App/GameStore.swift, TrueLife/Views/WorkScreens.swift, RootView.swift, Screens.swift, TrueLife/Resources/Content/world.json, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** No icon art for clubs yet (generic icons). Activities do not yet feed into college applications or the school team news. Private school tuition is not charged to anyone (parents pay).
+
+### Added (vacation destination bank that refreshes, and distance-based prices) – 2026-12-21, Claude
+**What the owner asked for:** Vacation options should refresh instead of the same 5 places. A big bank of major US, European and Asian cities (Las Vegas, New York and so on), a few shown each time. Prices (including flying private) should scale with the distance from where you live.
+
+**What changed for the player:**
+- Vacation now has a bank of 123 real destinations: US (24), Canada, Mexico/Caribbean/Latin America, Europe, Middle East/Africa, Asia, Oceania. Each time you open Vacation you get 8 random ones (up to 2 within 2,500 km of home, the rest from anywhere, sorted A to Z). Your own city is never offered. Cruises and the fantasy trip are unchanged.
+- Each destination has a type that sets the effects: city, beach, party, culture, ski, nature, luxury (mood 9–12, stress relief 16–24, some give charm, learning or fitness; ski has an 8% broken leg risk, nature 6% flu, as the old Alps and Patagonia trips did). Each type has 3 text lines.
+- Price = lodging (level 1–4: $1,200 / $1,800 / $2,600 / $3,800 × class multiplier 0.5 / 1 / 2.2 / 4) + flight ($60 + $0.14 per km, × class multiplier 0.7 / 1 / 3 / 5 for Budget / Economy / Business / First).
+- Private jet: lodging level price × 2.2, plus 2 legs of fuel scaled by distance (fuel × max(0.5, km/2000)) and pilot fee scaled by distance (fee × max(1, km/4000)).
+- The "Total" line also shows how far away it is ("5,800 km from home").
+- Your home position is your city when it is in the bank, otherwise your country's main city. Old saves and old destination keys (lisbon, bali, cancun, paris, tokyo, alps, patagonia) still work.
+
+**How it works (code):**
+- Web: `web/src/data.js` new `DEST`, `DEST_TYPES`, `LODGE`, `HOMEGEO`, and `fm` (flight multiplier) on the vacation tiers; `web/src/actions.js` `geoHome`, `kmBetween`, `destOf`, `tripSample`, `tripOpt`, `tripCost`, `vacation`; `web/src/ui.js` `tripopen` draws a sample, popup lists it, `tripCostLine` shows km; `web/tools/export_world.js` exports the new tables.
+- Swift: `Actions.swift` `TripDest`, `geoHome`, `kmBetween`, `destOf`, `tripSample`, `tripName`, `tripKm`, `tripCost`, `vacation`; `Views/EmigrateViews.swift` `TripPopup` draws a sample on open and shows km. `world.json` regenerated.
+- No save changes.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** New `web/test/trip_bank.js` (bank size, refresh, distance, class scaling, home position, booking, old keys) and `web/test/trip_bank_ui.js` (8 listed, refreshes on reopen, km shown) pass. `jet_vacation.js` and `jet_vacation_ui.js` updated and pass. Swift `testVacationDestinationBank` plus the updated jet test pass. Views parse/build checked only.
+
+**Files touched:** web/src/data.js, web/src/actions.js, web/src/ui.js, web/tools/export_world.js, web/dist/index.html, web/test/trip_bank.js, web/test/trip_bank_ui.js, web/test/jet_vacation.js, TrueLife/Core/Actions.swift, TrueLife/Views/EmigrateViews.swift, TrueLife/Resources/Content/world.json, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Distances show in km only (no miles toggle). Cruises still use fixed prices. Home position falls back to the country's main city when your city is not in the bank, so a small-city home can be off by a few hundred km.
+
+### Changed (fewer prompts for premieres and award shows) – 2026-12-21, Claude
+**What the owner asked for:** Too many prompts (red carpet, interviews and so on) when a show or movie airs. Combine or compress them.
+
+**What changed for the player:**
+- Premiere: one prompt instead of two. The scene text and the reporter's question are in the same popup and you pick your answer (4 buttons). Then the result popup. Before: arrival prompt, interview prompt, result.
+- Award show: "Nominated!" then one red carpet prompt (same combined style) instead of arrival plus a separate interview (which I had added last time), then results/speech as before. That removes two taps on every ceremony you attend.
+- The arrival look is no longer a choice. It is rolled automatically and logged: 40% wave and smile (fame +2), 30% outfit (60% hit: fame +4; 40% miss: fame −3), 30% cast photo (fame +3, cast closeness +3). The old "skip the carpet" option is gone (it cost fame −1).
+- Interview answers and their odds are unchanged (humble, joke 70% lands, hype raises the show's popularity, gossip 50% viral).
+
+**How it works (code):**
+- Web: `web/src/work.js` `premierePrompt` queues a step-1 `carpet` prompt with `ctx.auto`; `carpetText`, `carpetArrival` new; `resolveCarpet` runs the arrival first when `ctx.auto`; `resolveAward` goes straight to the combined prompt. Old step-0 prompts in existing saves still resolve. `CARPET` bank: arrival intros no longer end in a question; unused arrival label sets removed.
+- Swift: `ActingDepth.swift` `carpetText`, `carpetArrival`; `premierePrompt`, `resolveCarpet`, `resolveAward` mirror the web. `world.json` regenerated.
+- No save changes.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `web/test/carpet_banks.js` now also checks the single combined premiere prompt ends with no extra prompt; `acting_depth.js` passes (33). Swift `testCarpetBanksAreLargeAndVaried` (extended with the same flow check) and acting tests pass.
+
+**Files touched:** web/src/work.js, web/dist/index.html, web/test/carpet_banks.js, TrueLife/Core/ActingDepth.swift, TrueLife/Resources/Content/world.json, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Other pop-ups around a release (scandals, fan mail, legacy honors) are separate events and unchanged. Say if you want those cut or merged too.
+
+### Changed (Relationships tab no longer lists every industry contact) – 2026-12-21, Claude
+**What the owner asked for:** The Relationships tab was logging every person met in the acting career. It should only show people you befriended, family, partners and pets.
+
+**What changed for the player:**
+- The "Industry contacts" group is gone from Relationships. Cast and crew you met are not listed (alive or dead, and not under "In memory").
+- Befriending a contact (from the production's cast screen) already turns them into a Friend, so they then appear under Friends. Dating them moves them to Dating/Married as before.
+- Contacts are still kept in the background and are still reachable from the production's cast list, so rehearsals, gifts and befriending are unchanged.
+
+**How it works (code):**
+- Web: `web/src/ui.js` `peopleScreen` filters out `rel==="cast"`, removes the Industry contacts group, and keeps dead contacts out of "In memory".
+- Swift: `Views/PeopleScreens.swift` removes the Industry contacts group; the empty-state check ignores contacts.
+- No save changes.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** New `web/test/relationships_contacts.js` (hidden until befriended; shows under Friends after) passes. `acting_depth.js` passes. Swift view parse-checked only.
+
+**Files touched:** web/src/ui.js, web/dist/index.html, web/test/relationships_contacts.js, TrueLife/Views/PeopleScreens.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Contacts you never befriend still sit in the save data. We could prune old ones to keep saves small.
+
+### Fixed (crewed outing message showed only the pilot fee) – 2026-12-21, Claude
+**What the owner asked for:** The numbers in the "Time well spent" popup didn't match (it said $14,850 but $136,756 was charged).
+
+**What changed for the player:**
+- Taking a jet, plane or boat out with your hired crew now says the total and the split, e.g. "You paid $X in total: $fee for their service and $fuel for fuel." The charge itself is unchanged (fuel 0.2% of value, min $50, plus the crew fee). The old text showed only the crew fee.
+
+**How it works (code):**
+- Web: `web/src/market.js` `useGarage` message. Swift: `TrueLife/Core/Market.swift` `useGarage` message (it showed the total as "fuel and crew"; now also split out).
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** No test checked the old text. `swift build` OK.
+
+**Files touched:** web/src/market.js, web/dist/index.html, TrueLife/Core/Market.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Fuel for big jets is large (0.2% of value per outing); say if it should be lower.
+
+### Changed (bigger red carpet, interview and awards text banks) – 2026-12-21, Claude
+**What the owner asked for:** More prompts for the red carpet, premiere interviews and award shows, because the same questions came up every time.
+
+**What changed for the player:**
+- Premiere interview questions: 4 → 56. Award-show interview questions (new): 32. The reporter intro varies too ("A host leans in with a microphone", etc.).
+- Premiere arrival prompt: 1 → 12 versions. Award arrival prompt: 1 → 8 versions. Acceptance speech intro: 1 → 8 versions.
+- Button labels vary: 5 sets for premiere arrival, 4 for awards arrival, 5 for interview answers. Same four outcomes behind them (humble / joke / hype / gossip; wave / fashion / cast / skip).
+- Result lines have 3 to 4 versions each (wave, fashion hit and miss, cast photo, skipped carpet, each interview answer).
+- Award shows now include a red carpet interview step after you arrive (before: arrive then straight to the results). Odds and fame effects are unchanged.
+
+**How it works (code):**
+- Web: `web/src/work.js` new `CARPET` table and `cfill()`; `premierePrompt`, `resolveCarpet` (awards now continue to `awardResolve` after the interview), `resolveAward` and `awardResolve` pick from it. Old `REPORTER_Q` removed. `web/tools/export_world.js` exports `CARPET`.
+- Swift: `ActingDepth.swift` `carpetPick`, `carpetLabels`; `premierePrompt`, `resolveCarpet`, `resolveAward`, `awardResolve` use `T("CARPET")`. `world.json` regenerated.
+- No save changes.
+
+**Web ↔ Swift parity:** Done in both (same table).
+
+**Tests:** New `web/test/carpet_banks.js` (sizes, no duplicates, placeholders, variety) passes. `acting_depth.js` 33/33 pass. Swift `testCarpetBanksAreLargeAndVaried` and the acting tests pass. `acting_depth_ui.js` fails in the speech-slider step both with and without this change (older).
+
+**Files touched:** web/src/work.js, web/tools/export_world.js, web/dist/index.html, web/test/carpet_banks.js, TrueLife/Core/ActingDepth.swift, TrueLife/Resources/Content/world.json, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Questions are generic, not tied to the film's genre or your co-stars yet. `acting_depth_ui.js` speech sliders need a look.
+
+### Added (private jet as a vacation travel class) – 2026-12-21, Claude
+**What the owner asked for:** When going on vacation while owning a private jet and a private pilot, offer the jet in the Vacation Planning menu so the pilot flies you.
+
+**What changed for the player:**
+- Vacation Planning's "class of travel" list now also shows "Private jet · <model>" for each owned jet (class Jet) that your hired pilot is certified for. Needs a hired pilot with that model's certification; no pilot or no certification means no option. Cruises are unchanged.
+- Cost = destination base price + 2 × (fuel + pilot fee) for the round trip. Fuel = 0.2% of the jet's value per leg (min $50). Pilot fee is the model's per-flight fee. Example: Lisbon ($2,200) by Gulfstream G650ER ($60M, fee $12,000) = $4,222,800.
+- Mood and stress relief scale at 1.6 (same as First class). Trips still count toward the 2 trips a year limit. The pilot's trip count goes up by 1, and the result text starts with "<pilot> flew you there in your <jet>."
+
+**How it works (code):**
+- Web: `web/src/actions.js` `jetTrips()`, `jetTier()`, `tripCost` and `vacation` handle tier keys `jet<garage index>`. `web/src/ui.js` trip popup adds the jet options for the `vacation` kind.
+- Swift: `Actions.swift` `jetTrips`, `jetTier`, `tripCost`, `vacation`; `Views/EmigrateViews.swift` `TripPopup` adds the options.
+- No save changes.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `web/test/jet_vacation.js` (engine) and `web/test/jet_vacation_ui.js` (taps the dropdown, total, Book it) pass. Swift `testPrivateJetVacation` passes (`swift test --filter`). Views parse/build-checked only, not run.
+
+**Files touched:** web/src/actions.js, web/src/ui.js, web/dist/index.html, web/test/jet_vacation.js, web/test/jet_vacation_ui.js, TrueLife/Core/Actions.swift, TrueLife/Views/EmigrateViews.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md
+
+**Not done / follow-ups:** Only jets (not turboprops or helicopters) are offered. No breakdown chance on the trip.
+
+### Removed (6-car parking limit) – 2026-12-21, Claude
+**What the owner asked for:** No limit on cars for a millionaire (they hit "No parking left, you can't keep more than 6 cars" at a car dealer).
+
+**What changed for the player:**
+- Removed the "No parking left" denial (max 6 cars). You can now own any number of cars. The earlier vehicle cap (8 planes/boats/helicopters) was already removed.
+
+**How it works (code):**
+- Web: `web/src/market.js` `buyListing` car branch: the `allCars().length>=6` check deleted.
+- Swift: `TrueLife/Core/Market.swift`: the `allCars.count >= 6` guard deleted.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** No test referenced the cap. `swift build` OK. Not re-run in full.
+
+**Files touched:** web/src/market.js, web/dist/index.html, TrueLife/Core/Market.swift, CHANGELOG.md
+
+**Not done / follow-ups:** None.
+
+### Added (real aircraft, basic and luxury plane dealers, no vehicle cap) – 2026-12-21, Claude
+**What the owner asked for:** Real planes (Cessnas, Gulfstreams, 737s, 747s) in two dealers, one basic and one luxury, priced accordingly, replacing the made-up jet names. Then: remove the limit on vehicles for a millionaire.
+
+**What changed for the player:**
+- Specialty Vehicle Dealers now has two plane dealers: "Skyline Light Aircraft" (Cessnas and small planes) and "Summit Executive Aviation" (jets and airliners). Helicopters and boats are unchanged.
+- Basic (price range): Cessna 152 $40k-110k, Piper PA-28 Cherokee $80k-300k, Cessna 172 Skyhawk $120k-450k, Cessna 182 Skylane $200k-650k, Cirrus SR22 $400k-1M, Beechcraft Bonanza G36 $600k-1.3M, Cessna 208 Caravan $1.8M-3.2M.
+- Luxury: Pilatus PC-12 NGX $4M-6.5M, HondaJet Elite II $3.5M-7.5M, Embraer Phenom 300E $5M-10M, Cessna Citation Latitude $9M-17M, Learjet 75 $6M-11M, Gulfstream G280 $14M-26M, Bombardier Challenger 350 $13M-28M, Gulfstream G500 $30M-50M, Gulfstream G650ER $45M-72M, Bombardier Global 7500 $55M-78M, Gulfstream G700 $60M-80M, Boeing 737 BBJ $60M-110M, Boeing 787 Dreamliner $110M-250M, Boeing 747-8 Intercontinental $200M-420M, Promo Blimp $40M-72M (unchanged).
+- Each model has its own pilot certification, crew and fee (same bands as before: light piston $55k-100k captain, business jets add a first officer, airliners $400k-550k captain plus first officer).
+- Removed the "Too many toys" cap (8 vehicles in the garage). Cars never had a cap of their own; this cap covered planes, helicopters and boats.
+- Old saves keep their old made-up aircraft names and pilot profiles.
+
+**How it works (code):**
+- Web: `market.js` `PLANES` (basic, rewritten) and new `PLANES_LUX`; new store `air_lux` (`tier:"lux"`), `air` now `tier:"std"`; `makeStock` picks the table by tier; garage cap line removed from `buyListing`. `work.js` `PILOT_TYPES` has all new models (old names kept for old saves). `art_fn.js` `rideArt` matches models by name; `STORE_ART.air_lux`. `tools/export_world.js` exports `PLANES_LUX`.
+- Swift: `Market.swift` picks `PLANES_LUX` for `tier == "lux"`, garage cap removed; `Employees.swift` `pilotTypes` adds all models; `Art.swift` `ride` name matching and `air_lux` store art. `world.json` regenerated.
+- No save changes.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** New `web/test/aircraft_dealers.js` (dealer split, price bands, art, no cap) passes. `pilot_certification.js`, `pilot_certification_ui.js`, `icon_batches.js` and the Swift pilot tests were renamed to the new models with identical numbers and pass. Fixed `testAnnualEmployeeActionsTimeline` (header is now "Employee Actions · N actions", test used exact match). `swift test`: 92 run; the only other failure is the older `testArtIconsMatchTheThing` (CoreTests.swift ~798-800, since `5b42366`). Views not compiled.
+
+**Files touched:** AGENTS.md, CHANGELOG.md, web/src/market.js, web/src/work.js, web/src/art_fn.js, web/tools/export_world.js, web/dist/index.html, web/test/aircraft_dealers.js, web/test/pilot_certification.js, web/test/pilot_certification_ui.js, web/test/icon_batches.js, TrueLife/Resources/Content/world.json, TrueLife/Core/Market.swift, Employees.swift, Art.swift, Tests/LifeSimCoreTests/CoreTests.swift
+
+**Not done / follow-ups:** Real aircraft names are placeholders under the same temporary rule as the real car names (AGENTS.md §6). Airliners reuse the existing jet art; no model-specific art. Upkeep is still 3.5% of price plus $6,000 a year, so a 747 costs about $10M a year to keep.
+
+### Added (purchase price vs current value on property details) – 2026-12-21, Claude
+**What the owner asked for:** On a property's information screen, show what the player paid compared with the current value, so they can see how much it has gone up.
+
+**What changed for the player:**
+- Property details (View details) now show "Purchased for" and "Since purchase" (+/- amount and percent, green for a gain, coral for a loss) right under Value.
+- Properties bought before this update have no price recorded, so those lines are simply not shown.
+
+**How it works (code):**
+- Web: `web/src/market.js` purchase record stores `paid:price`; `web/src/screens2.js` `propinfoScreen` adds the two lines when `p.paid` exists.
+- Swift: `Models.swift` `Home.paid: Int?` (optional, old saves load); `Market.swift` sets `rec.paid = price`; `PropertyScreens.swift` `PropInfoScreen` prints "Purchased for" and "Since purchase" then Mortgage/Equity.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `web/test/properties_group.js` has a new check for the lines (currency-agnostic because the test character's country is random); passes with the others. `swift build` OK. Views were parse-checked only, not compiled.
+
+**Files touched:** web/src/market.js, web/src/screens2.js, web/dist/index.html, web/test/properties_group.js, TrueLife/Core/Models.swift, TrueLife/Core/Market.swift, TrueLife/Views/PropertyScreens.swift, CHANGELOG.md
+
+**Not done / follow-ups:** None.
+
+### Changed (three or more properties collapse into a list row) – 2026-12-21, Claude
+**What the owner asked for:** After owning 3 or more rented-out properties, show one "Rented Properties" menu instead of listing every property; tapping it lists them.
+
+**What changed for the player:**
+- Properties tab: with 3 or more rented-out properties, the "Rented out" section is a single row **Rented Properties (N)** showing total monthly rent and average satisfaction (with a bar). Tap it for the full list; each property opens as before. Same rule for 3 or more unrented properties: one **Owned Properties (N)** row showing average condition. With 1 or 2 in a group they are still listed individually.
+
+**How it works (code):** Web `screens2.js` `propGroupRow`, `propRowOwned`, `propRowRented`, new `proplistScreen` (registered as `proplist`, arg `rented` or `owned`). Swift `AssetsScreens.swift` `propGroupRow`, `PropListScreen`, `Route.propList` in `RootView.swift`, case in `Screens.swift`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** new `web/test/properties_group.js` (2 rented stay listed, 4 collapse, tap opens list of 4, property opens, 3 vacant collapse): pass. Swift views parse-checked only (not compiled).
+
+**Files touched:** web/src/screens2.js, web/dist/index.html, web/test/properties_group.js, TrueLife/Views/AssetsScreens.swift, TrueLife/Views/RootView.swift, TrueLife/Views/Screens.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Threshold is fixed at 3.
+
+### Changed (employee actions are summarized, details collapsed) – 2026-12-21, Claude
+**What the owner asked for:** The yearly Employee Actions list was already huge with 4 properties and would explode with 50 to 100. Summarize it and offer a drop-down for the details.
+
+**What changed for the player:**
+- The yearly entry is now headed "Employee Actions · N actions" and shows one line per employee with counts, for example "Aisyah Chua: 1 move-out, 2 tenants found, 4 inspections, 1 rent raise" and "Siti Koh: 18 posts scheduled". It stays a few lines no matter how many properties you own.
+- Under it a **Show all N actions** toggle (collapsed by default) reveals the full bullet list (web: a `details` drop-down; Swift: a "Show all / Hide details" button).
+- Counted kinds: posts scheduled, tenants found, searches without luck, inspections, damage fixed, rent raises, raises held back, tenant care visits, maintenance jobs, move-outs, investments, car services, quit unpaid; anything else counts as tasks. Immediate (non-age-up) employee log lines are unchanged.
+
+**How it works (code):** Web `work.js` `EMP_KINDS`, `summarizeEmployeeActions` (summary and details split by a `\u0001` character in the log detail); `engine.js` yearly flush; `ui.js` log renderer builds the `details.emp` element; `shell.html` styles. Swift `Game.swift` `summarizeEmployeeActions`, `empKinds`; `Aging.swift` flush; `MainView.swift` new `LogEntryRow` with the toggle.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `prop_manager.js` checks the collapsed toggle renders (pass). New Swift `testEmployeeActionSummary` (pass). SwiftUI views only parse-checked.
+
+**Files touched:** web/src/work.js, web/src/engine.js, web/src/ui.js, web/src/shell.html, web/dist/index.html, web/test/prop_manager.js, TrueLife/Core/Game.swift, TrueLife/Core/Aging.swift, TrueLife/Views/MainView.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** The income entry's own detail list is unchanged. Property addresses in the summary are not broken down per property.
+
+### Changed (Rental economy and employee activity timeline) – 2026-12-20, ChatGPT
+**What the owner asked for:** Rental portfolios were still losing money as properties were added; lower upkeep and make normal rental ownership worthwhile. Also list employees’ automated decisions and actions in the main life timeline under the annual financial report.
+
+**What changed for the player:**
+- Routine upkeep is now 0.08% of value at 100 condition, increasing to 0.20% at 0 condition (previously 0.3–0.8%). Scheduled maintenance is 0.1% of value + $200 instead of 0.4% + $200. Personal homes share the upkeep change; spare-room rents stay unchanged.
+- Market rental yield rises from 6.5% to 10% annually before the existing condition adjustment. On the first age-up after the patch, legacy tenant rent and annual income scale by 10/6.5 once, preserving relative affordability; deposits already paid remain unchanged. New leases use the new market rate. Mortgage and tax rates unchanged.
+- Minor damage costs reduced 80%, severe damage from 3–9% to 0.5–1.5%, inspection damage from 0.2–0.8% to 0.05–0.2%; existing cash minimums and chance of each event retained.
+- Manager retainer capped at 0.1% of each property value or the existing tier fee, whichever is lower; percentage commission remains 6/9/12%. Manager search chance increased from roughly 78–96% to 88–98% at market before listing appeal, with up to eight rather than three applicants. Previously vacant properties successfully rented by a manager earn ten months' rent that year (not twelve and no double counting outgoing tenants). Strict credit/rent settings and bad years can still cause vacancies/losses.
+- A new Employee Actions timeline entry immediately follows annual finances; includes tenant search success/failure with address and rent, move-outs, repairs, clean inspections, maintenance, tenant care, rent changes/holds, social posts, investment transfers, vehicle services with cost, and staff resignations due to unpaid salary. No extra popup; previously separate automatic employee entries consolidated. Outside age-up, employee actions log immediately. Entry omitted when there are no actions.
+
+**How it works (code):**
+- Web: engine.js → upkeepOf, rentOf, yMoney (newly leased income and annual employee action collection); work.js → marketRent, mkTenant, tickRental, maintCost, roomRent, BREAKS, vacate, pmManage, pmFee, pmAsk, pmVacate, employeeLog, staffRenew/Social/Invest/Service; screens2.js → manager fee labels. No change to existing loan or tax tables.
+- Swift: Game.swift → upkeepOf, rentOf, employeeLog/transient employeeActions; Property.swift → roomRent; Rental.swift → analogous rent/maintenance/damage/legacy lease logic; Models.swift → optional Tenant.rentBalance; Aging.swift → yMoney; PropManager.swift → fees, applicant selection, repairs, timeline; Employees.swift → employee logging; AssetsScreens.swift → retainer descriptions.
+- Save migration: optional rentBalance on tenants; absent/false scales rent and tenant income once on age-up and sets true. Deposits unchanged. Employee action collection is transient; history uses existing log entries.
+
+**Web ↔ Swift parity:** Done in both, Swift not compiled here.
+
+**Tests:** web/test/rental_balance.js passes 60 seeds × 6 years per portfolio size and financing status; average annual cash net for 1/2/5/10 varied-value properties $9,928/$76,701/$1,284,195/$3,620,672, mortgage net $1,216/$9,909/$174,867/$484,352. 58 of 60 managed vacancies found tenants, all collected ten months; old lease correction applied once. web/test/employees.js verifies one grouped entry directly after finances, with manager, finance, social and mechanic work. Portfolio, actor mortgage, employees, car value regressions passed. Swift regression changes added; neither Swift nor Chromium available.
+
+**Files touched:** web/src/{engine,work,screens2}.js, web/test/{rental_balance,employees}.js, web/dist/index.html, TrueLife/Core/{Game,Property,Rental,Models,Aging,PropManager,Employees}.swift, TrueLife/Views/AssetsScreens.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Native compile and browser/device check; verify user's existing save on its next birthday. No access to their precise mortgage/lease balances.
+
+### Fixed (Rental profitability and annual accounting) – 2026-12-20, ChatGPT
+**What the owner asked for:** Lower routine property upkeep and make normal rental ownership profitable. Screenshot showed $449,550 gross and −$25,321 net despite two properties rented at year-end.
+
+**What changed for the player:**
+- Routine annual upkeep now ranges from 0.3% of current property value at perfect condition to 0.8% at zero condition (previously 0.8–2.3% for investment properties, 1% for older personal homes). Existing saves use the new calculation automatically.
+- Lease expiry no longer deletes past rent. Occupied leases collect 12 months, 10 with late rent; early departures collect six months, four if late. Vacant properties collect nothing, and a replacement tenant starts paying next year.
+- Annual portfolio report shows revenue, total expenses and net earnings, including management fees and net uncovered manager-paid repairs/care. Security deposits are not rent revenue; no double deduction of repair expenses. Personal-home and unrelated asset costs are excluded. Monthly investment property costs now include property tax.
+- Country tax rates, rent pricing, mortgage terms, exceptional damage and vacancies are unchanged. Losses remain possible in adverse or heavily financed years.
+
+**How it works:** tickRental returns earned rent before vacating; the annual money ledger records that rent and snapshots actual portfolio expense rows, with deposit-adjusted manager cash movements reconciled once. upkeepOf is shared by the yearly ledger and monthly estimate. No save schema changes.
+
+**Tests:** node web/test/rental_balance.js passed (100 seeds each for lease expiry, delinquency and early exits; two luxury rentals earned $1,668,000 gross and $1,162,520 net). Portfolio, actor mortgage, employees and car value regressions also passed. Swift parity and regression added; native compilation not available here.
+
+**Files touched:** web/src/engine.js, web/src/work.js, web/src/actions.js, web/src/screens2.js, web/test/rental_balance.js, web/dist/index.html, TrueLife/Core/{Game,Aging,Rental,Family}.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Follow-up:** Compile native and verify real existing rental saves after aging up; exact screenshot properties, mortgage balances and lease histories were unavailable.
+
+### Fixed (Property Manager rent switch layout) – 2026-12-21, ChatGPT
+**What the owner asked for:** Fix the Auto-Adjust Rent button and the clipped text visible on mobile.
+
+**What changed for the player:**
+- Auto-Adjust Rent has a trailing on/off switch, with room for the description to wrap inside its row. The web row retains keyboard focus after a toggle and exposes its checked state to assistive technology.
+
+**How it works (code):**
+- Web: `pmTermRows` renders a switch row through `li`. The row keeps its natural height inside the scrolling menu.
+- Swift: `PropMgrScreen` uses a SwiftUI switch bound to the existing setting and routes changes through `pmToggleAuto`. No save changes.
+
+**Web ↔ Swift parity:** Implemented in both.
+
+**Tests:** `web/test/prop_manager.js` passed in Chromium, including three phone widths, tap and keyboard toggles, and the existing manager and tenant checks. Swift was not compiled because the toolchain is unavailable.
+
+**Files touched:** `CHANGELOG.md`, `TrueLife/Views/AssetsScreens.swift`, `web/dist/index.html`, `web/src/screens2.js`, `web/src/shell.html`, `web/src/ui.js`, `web/test/prop_manager.js`.
+
+**Not done / follow-ups:** Verify the SwiftUI layout on an iPhone build.
+
+### Changed (Aircraft crew pay breakdown) – 2026-12-21, ChatGPT
+**What the owner asked for:** Make private pilot costs realistic for the aircraft and require pilots to qualify on each model they fly.
+
+**What changed for the player:**
+- Certified hiring quotes show annual captain and first officer base pay, employer taxes, benefits and recurrent training, the annual crew cost, and the per-flight fee. Dealer quotes identify the need for a model-certified crew when hiring and show the annual crew cost.
+- USD base pay and annual employer costs: Skylark Trainer $65,000/$35,000, Cirrus-style Cruiser $95,000/$30,000, Aerowing Turboprop $130,000/$50,000, Nimbus Light Jet $141,000/$54,000, Falcon-class Business Jet $220,000 captain + $110,000 first officer + $115,000 employer costs, Long-Range Jet $350,000 + $125,000 + $145,000, Promo Blimp $120,000 + $65,000 + $75,000, Robin Light Helicopter $100,000/$40,000, Gryphon Executive Chopper $165,000/$60,000, Rescue Rotor $130,000/$50,000. Unknown legacy models use $130,000/$50,000.
+- The existing model-specific rating, initial certification training charges, annual totals, and per-flight fees carry forward. Two-pilot crews use one employee record.
+
+**How it works (code):**
+- Web: `pilotProfile` derives annual pay and crew size from the compensation components. `pilotHireRows`, the dealer quote, and the Employees screen use the same profile.
+- Swift: `PilotProfile` computes the same totals, and the certified hire and aircraft dealer prompts use them. Existing saves retain their qualifications and paid compensation fields.
+
+**Web ↔ Swift parity:** Implemented in both.
+
+**Tests:** Web pilot certification, employee engine, and Chromium pilot hiring and training passed. Swift regression updated. Swift was not compiled because the toolchain is unavailable.
+
+**Files touched:** `CHANGELOG.md`, `Tests/LifeSimCoreTests/CoreTests.swift`, `TrueLife/Core/Employees.swift`, `TrueLife/Core/Market.swift`, `web/dist/index.html`, `web/src/market.js`, `web/src/screens2.js`, `web/src/work.js`, `web/test/pilot_certification.js`, `web/test/pilot_certification_ui.js`.
+
+**Not done / follow-ups:** Run the updated Swift test on a machine with Swift.
+
+### Changed (Private pilot pay and aircraft certifications) – 2026-12-20, ChatGPT
+**What the owner asked for:** Increase pilot compensation to realistic game levels and require a paid aircraft-specific qualification when the hired pilot cannot fly a particular owned aircraft.
+
+**What changed for the player:**
+- Hire a general standby pilot for $100,000/year, or recruit a crew already certified for an owned model for its quoted compensation. Every aircraft model has a separate certification; training can be purchased from Employees → Private Pilot or by trying to fly an unqualified aircraft without a personal pilot license.
+- USD base compensation/training/flight fee/crew size: Skylark Trainer $100,000/$8,500/$2,500/1; Cirrus-style Cruiser $125,000/$12,000/$3,000/1; Aerowing Turboprop $180,000/$25,000/$5,000/1; Nimbus Light Jet $195,000/$35,000/$6,000/1; Falcon-class Business Jet $445,000/$75,000/$8,500/2; Long-Range Jet $620,000/$120,000/$12,000/2; Promo Blimp $260,000/$45,000/$6,500/2; Robin Light Helicopter $140,000/$18,000/$3,500/1; Gryphon Executive Chopper $225,000/$40,000/$6,500/1; Rescue Rotor $180,000/$30,000/$5,000/1. Unknown legacy models: $180,000/$25,000/$5,000/1. Existing local price conversion applies.
+- The highest-cost retained model qualification determines annual compensation; multiple qualifications are not added together. Pay training and the difference from salary already paid that year before certification is granted. Quotes display costs; fees and fuel are charged only on individual flights. Two-pilot crews are represented as one managed employee record, not two named hires. No duplicate training for the same model.
+- Ownership eligibility remains unchanged; a pilot may be hired before buying, but cannot fly an unqualified aircraft. Direct flight attempts reject uncertified crew. Personal license mechanics are unchanged. Old pilot hires retain their paid year but start without certifications and must train; annual renewal otherwise increases base to $100,000.
+
+**How it works (code):**
+- Web: `work.js` → pilot profiles, certifications, training quotes/payment, hire and salary/fee helpers; `market.js` → purchase and flight checks/quotes; `screens2.js` → private pilot certification rows, confirmations and dispatch.
+- Swift: `Employees.swift` mirrors profiles and qualification logic; `Market.swift` enforces crew qualifications and type-based fees; `AssetsScreens.swift` and `GameStore.swift` present and handle training/recruitment.
+- Save fields: optional model-name array `certs` and USD base `paidSalary`; older saves without them remain loadable (previously paid $75,000 base used for first salary adjustment).
+
+**Web ↔ Swift parity:** Both updated.
+
+**Tests:** `pilot_certification.js`, `employees.js`, `assets_sections.js`, `car_value.js`, `art_unique.js` pass. Native `CoreTests.swift` and Playwright `pilot_certification_ui.js` added/updated; no Swift/Chromium available.
+
+**Files touched:** `web/src/work.js`, `web/src/market.js`, `web/src/screens2.js`, `web/dist/index.html`, `web/test/employees.js`, `web/test/pilot_certification.js`, `web/test/pilot_certification_ui.js`, `TrueLife/Core/Employees.swift`, `TrueLife/Core/Market.swift`, `TrueLife/Views/AssetsScreens.swift`, `TrueLife/App/GameStore.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Device/browser visual check and Swift compilation; separate named second-pilot management not implemented.
+
+
+### Changed (Assets menu sections) – 2026-12-20, ChatGPT
+**What the owner asked for:** Give Employees its own subsection banner and move Licenses up into Vehicles.
+
+**What changed for the player:** The Assets tab now shows Licenses at the end of Vehicles, even without owned vehicles. Employees has its own Employees banner and existing menu link. Social Media remains in Misc. No gameplay, costs or employee rules changed.
+
+**How it works (code):**
+- Web: `screens2.js` → `vehiclesBlock` renders the Licenses link; `assetsScreen` adds the Employees section title and removes Licenses from Misc. Removed the obsolete duplicate Licenses link in `ui.js`.
+- Swift: `AssetsScreens.swift` → Vehicles and Employees section headings and an Assets Licenses link; Misc. separates remaining rows. No save fields or migrations.
+
+**Web ↔ Swift parity:** Both updated.
+
+**Tests:** `assets_sections.js` verifies generated asset menu markup with/without a car and the existing age gate. Employee engine and icon uniqueness passed. `prop_manager.js` now checks section placement and opens both menus; Chromium unavailable. Swift not compiled.
+
+**Files touched:** `web/src/screens2.js`, `web/src/ui.js`, `web/dist/index.html`, `TrueLife/Views/AssetsScreens.swift`, `web/test/assets_sections.js`, `web/test/prop_manager.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Device/browser visual check pending.
+
+
+### 2026-12-20 — Employees and delegated asset management
+- Added Assets → Employees and moved the existing property management menu here with its rules unchanged.
+- Private pilot ($75,000/year + $2,500 per flight) and boat captain ($40,000/year + $1,000 per outing) allow buying and operating the relevant vehicles without the player holding the license; fuel is extra. Existing once-a-year outings remain; no destination/vacation integration yet.
+- Social media manager ($12,000/year) schedules up to three posts per owned account within existing yearly limits, enabling normal platform payouts. Finance manager ($3,000/year) invests 10% of cash above the local equivalent of $50,000 after bills. Fleet mechanic ($10,000/year) services eligible owned cars under 85 condition, with normal servicing fees and no change to storage or odometer.
+- First year's salary is paid at hire; annual payroll is in finances; unpaid staff resign and can be dismissed anytime without refunds. Optional employee save fields preserve older saves. Costs use existing local price conversion.
+- Web and Swift sources updated, generated web build refreshed. Web employee engine and existing regressions pass; updated property-manager UI regression and added native regression, but browser and Swift executions unavailable here.
+
+
+### Changed (Collector vehicle value retention and mileage) – 2026-12-20, ChatGPT
+**What the owner asked for:** Well-maintained rare luxury and supercars should retain value over years of storage when low-mileage; ordinary cars should continue depreciating, and daily-driven cars should lose value faster. Begin from Claude's latest dev changes.
+
+**What changed for the player:**
+- Collector grade uses existing catalog classification: hypercar body, luxury/high tier with mood >=6 (Bentley Continental GT, Rolls-Royce Phantom), or sport tier with mood >=7 (top supercars/GTs); stolen cars are excluded. A collector-grade car that is parked or in long-term storage, with condition >=85 after wear and mileage <=25,000, has 0% annual depreciation. No guaranteed appreciation and no retroactive value restoration.
+- Otherwise base annual depreciation is 6% stored, 8% parked, 12% standard daily, 14% collector daily. Below condition 85 add 2 points (below 50 add 5 instead); 50,000+ miles add 3 points (100,000+ add 5 instead). A depreciating car loses at least $1 until zero. Existing collision-related loss, ownership costs, finance, storage/recommissioning and condition wear remain unchanged.
+- Purchased mileage persists; model-year-zero cars start at 0 miles; used collector models list at 1,000–4,000 miles per year of vehicle age plus 0–500, other models use prior 7,000–14,000 miles/year plus 0–5,000. Daily drivers accumulate 8,000–12,000 simulated miles per age-up, plus 100–300 miles per deliberate Drive action. Parked and stored cars do not gain automatic mileage. Owned-car details display mileage. Old saves without mileage estimate purchase-age mileage (2,500/year for collector models; 10,000 for others); past usage is unknown and not reconstructed.
+
+**How it works (code):** Web work.js rareCar/collectorCar/carMileage/initialCarMiles/carAnnualValue and driveCar; engine.js yMoney calculates value after condition/mileage; market.js retains listing miles; actions.js assigns initial miles to gifts, stolen and legacy purchases; screens2.js shows mileage. Swift Core Work.swift/Aging.swift/Market.swift/CarGift.swift/CrimeForms.swift mirror rules; Models.swift adds optional Car.miles; AssetsScreens.swift/WorkplaceScreens.swift show mileage. Existing storage and property/actor changes retained. Source base e20b295.
+
+**Web ↔ Swift parity:** Implemented both. Native compile pending.
+
+**Tests:** web/test/car_value.js passes rarity, mileage, condition, 35-year retention/ordinary depreciation, purchasing, driving and save persistence. Updated car_storage.js regression passes; actor_engine.js, prompt_consistency.js, actor_mortgage.js and art_unique.js pass. Extended car_storage_ui.js with odometer check (Chromium missing). Added testCollectorCarValueAndMileage to Swift tests (Swift compiler unavailable).
+
+**Files touched:** CHANGELOG.md, web/src/work.js, web/src/engine.js, web/src/market.js, web/src/actions.js, web/src/screens2.js, web/dist/index.html, web/test/car_value.js, web/test/car_storage.js, web/test/car_storage_ui.js, TrueLife/Core/Work.swift, TrueLife/Core/Aging.swift, TrueLife/Core/Market.swift, TrueLife/Core/CarGift.swift, TrueLife/Core/CrimeForms.swift, TrueLife/Core/Models.swift, TrueLife/Views/AssetsScreens.swift, TrueLife/Views/WorkplaceScreens.swift, Tests/LifeSimCoreTests/CoreTests.swift.
+
+**Not done / follow-ups:** Swift compilation/mobile browser visual check pending. Historical mileage and depreciation cannot be reconstructed exactly from old saves.
+
+### Changed (property manager keeps tenants happy and decides raises itself) – 2026-12-21, Claude
+**What the owner asked for:** The manager should maintain satisfaction and not raise rent so much that tenants leave, but still raise it. Let it decide from several factors.
+
+**What changed for the player:**
+- With **Auto-Adjust Rent** on, every 2 years per property the manager considers a raise toward market rent plus your markup, and **holds off** if any of these is true: tenant satisfaction under 55, tenant late on rent, the new rent would pass 50% of the tenant's income, or the lease ends within a year and satisfaction is under 70. A held raise is retried the next year.
+- Otherwise the raise is a step sized by satisfaction and manager skill: up to 10% (satisfaction 80+), 6% (70+) or 3% (below 70), times (0.7 + skill/150), never more than the gap to target. The step shrinks until the satisfaction hit (1 + 4 per 10% of raise) would leave the tenant at 55 or above; if it can't, they hold. Example: skill 75, satisfaction 85, rent 1,000, target 1,500 raises to 1,120 and satisfaction drops 6.
+- **Care** (Professional and Elite): each year, if the property is below condition 65 (Elite: 80) and the tenant is under 75 satisfaction, the manager pays for maintenance (condition +6 to 12, satisfaction +3). Otherwise a tenant under 65 gets a care visit ($200 local, satisfaction +2 to 4).
+- "Last year" card shows Raises held back and Tenant care visits.
+
+**How it works (code):** Web `work.js` `pmRaise`, `pmManage`; `screens2.js` card and checkbox text. Swift `PropManager.swift` `pmRaise`, `pmManage`, `PropManager.held`/`care`; `AssetsScreens.swift`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `prop_manager.js` now checks hold-off cases and a happy-tenant raise (pass); Swift `testPropertyManager` checks the same (pass). Views parse-checked only.
+
+**Files touched:** web/src/work.js, web/src/screens2.js, web/dist/index.html, web/test/prop_manager.js, TrueLife/Core/PropManager.swift, TrueLife/Views/AssetsScreens.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Basic managers do no care visits. Tenants never get rent cuts.
+
+### Added (property manager terms: min credit score, rent markup, auto-adjust) – 2026-12-21, Claude
+**What the owner asked for:** Presets for the manager: a minimum tenant credit score, a percentage rent upcharge, and a checkbox to have them adjust rent every couple of years as property values rise.
+
+**What changed for the player:**
+- Property Manager page has a **Terms** section (shown before and after hiring; the hire prompt lists the current terms):
+  - **Minimum Credit Score**: Any, 550, 600 (default), 650, 700, 750. The manager only accepts tenants at or above it, so a higher bar means better tenants but more empty months.
+  - **Rent Markup**: -10%, 0 (default), +5, +10, +15, +20, +30 over market rent for new listings. Fill chance is scaled by the normal listing-chance curve (about -7 points per +10%).
+  - **Auto-Adjust Rent** checkbox (off by default, tap to toggle): every 2 years per property the manager raises the current tenant's rent to the markup-adjusted market rent (which follows property value), never lowering it. Tenant satisfaction -3 each time, and a log line says so. Off means existing tenants' rents are left alone (this replaces the always-on 8% yearly creep in the first version).
+- "Last year" card now also shows Rents raised.
+
+**How it works (code):**
+- Web: `work.js` `PM_CR`, `PM_MK`, `pmTerms`, `pmRent`, `pmToggleAuto`, `pmAsk` kinds `pmcr`/`pmmk`, `propAct` kinds `pmcrset|v`, `pmmkset|v`, `pmauto`; `pmManage` uses the terms; `screens2.js` `pmTermRows`, `H.pmauto`. Save fields: `c.pmset {minCr,markup,auto}`, `p.pmAdj`.
+- Swift: `PropManager.swift` (`PMSet`, `pmTerms`, `pmRent`, `pmToggleAuto`, terms in `pmAsk`/`pmManage`), `Models.swift` (`Character.pmset`, `Home.pmAdj`, optional), `Property.swift` `propAct`, `AssetsScreens.swift` terms rows.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `web/test/prop_manager.js` extended (terms rows, both prompts fit 375x667, saved terms, tenants meet credit and markup, auto toggle): pass. Swift `testPropertyManager` extended: pass. SwiftUI Views only parse-checked.
+
+**Files touched:** web/src/work.js, web/src/screens2.js, web/dist/index.html, web/test/prop_manager.js, TrueLife/Core/PropManager.swift, TrueLife/Core/Models.swift, TrueLife/Core/Property.swift, TrueLife/Views/AssetsScreens.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Terms are global to all properties (not per property). Existing tenants never get a rent cut.
+
+### Added (property manager) – 2026-12-21, Claude
+**What the owner asked for:** Let big landlords hire someone to manage their properties: do inspections, charge tenants, find new tenants, handle move-outs. It should cost a lot and scale with how many properties you own. Put it somewhere sensible in the Properties tab.
+
+**What changed for the player:**
+- Properties tab: new **Management** section at the top with a **Property Manager** row (shown once you own an investment property).
+- Hire page lists 3 candidates (names change each year): **Basic** (6% of rent, skill 55: finds tenants and handles move-outs), **Professional** (9%, skill 75: also inspects every property once a year with a week's notice and bills tenants for damage), **Elite** (12%, skill 92: also only accepts top tenants and raises tenant satisfaction 0 to 2 a year).
+- Cost each year = the percentage of all rent collected **plus** a per-property retainer (Basic $1,000, Professional $2,000, Elite $3,000, local money) for every property you own, so 2 properties cost 2/3 of what 3 do on the retainer. Shown as a "Property manager" expense row on the yearly finances; the hire page shows the estimated yearly cost.
+- Manager behaviour each year: an empty property gets a tenant with chance 0.5 + skill/200 (up to 3 candidates screened, minimum background score 30/45/60, no criminal record for Professional and up); inspections find damage 15% of the time (tenant pays 70% if satisfied, else 50%, otherwise you pay; condition +8 to 14; satisfaction -4); move-outs never open a prompt (clean: deposit returned; minor: repairs come out of the deposit; wrecked: deposit goes to repairs, you pay any excess).
+- "Last year" card on the manager page: tenants found, move-outs handled, inspections, repairs, fees paid. Let Go row fires them (with a confirm prompt). The yearly report popup has no extra rows.
+
+**How it works (code):**
+- Web: `work.js` `PM_TIERS`, `pmCands`, `pmAsk`, `pmHire`, `pmFire`, `pmManage`, `pmPay`, `pmFee`, `pmStart`, `pmVacate` (hooked into `vacate`); `engine.js` `yMoney` loop calls `pmStart`, `pmManage`, `pmPay`; `screens2.js` `propmgrScreen`, Management row on `propertiesScreen`; `propAct` handles `pmhire|i` and `pmfire|0`. Save fields: `c.pm`, `c.pmc`.
+- Swift: new `TrueLife/Core/PropManager.swift` (same function names, `PropManager`, `PMCands`), `Models.swift` (`Character.pm`, `pmc`, optional), `Aging.swift` yearly loop, `Rental.swift` `vacate`, `Property.swift` `propAct`; Views `AssetsScreens.swift` (`PropMgrScreen`, Management row), `RootView.swift` (`Route.propMgr`), `Screens.swift`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** new `web/test/prop_manager.js` (taps Management row, hire prompt fits 375x667, hire, fee scales, vacancies filled over 6 years): pass. New Swift `testPropertyManager`: pass. Full `swift test`: 85 tests; failing are `testArtIconsMatchTheThing` (pre-existing, commit 5b42366) and two random flakes unrelated to this change: `testFameAndFameEvents` (needs more than 140 of 200 fame events, actual 110 to 140) and `testLotteryOncePerYear`. SwiftUI Views only parse-checked.
+
+**Files touched:** web/src/work.js, web/src/engine.js, web/src/screens2.js, web/dist/index.html, web/test/prop_manager.js, TrueLife/Core/PropManager.swift, TrueLife/Core/Models.swift, TrueLife/Core/Aging.swift, TrueLife/Core/Rental.swift, TrueLife/Core/Property.swift, TrueLife/Views/AssetsScreens.swift, TrueLife/Views/RootView.swift, TrueLife/Views/Screens.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** The manager does not adjust rents. Heirs do not inherit the manager. Owner mentioned "Also," and may have more to add.
+
+### Added (tenant rights, inspection notice, damage options) – 2026-12-21, Claude
+**What the owner asked for:** You shouldn't be able to gift, party at, renovate, sell or move into a property while a tenant lives there. Inspections should let you choose the notice, and when you find damage you should be able to charge the tenant, use the deposit, or go to court.
+
+**What changed for the player:**
+- On a rented investment property, Gift, Party, Renovate, Sell and Make This My Home are greyed out ("Locked · a tenant lives here"). The engine refuses them too, with: "A tenant lives there and has renters' rights. End the lease first (Rent, then Evict Tenant)." Your own home with a roommate is unchanged.
+- Inspect now opens a prompt: Drop in today (no notice), 1 day, 1 week or 1 month notice. Once per year per property, as before.
+  - Chance the place is spotless: 30% / 45% / 60% / 70%. Chance of damage (hole in the wall): 30% / 25% / 18% / 12%. Then 12% behind on rent (rent collected as before), the rest an iguana.
+  - Tenant satisfaction change from the visit: -6 / -2 / +1 / +2 (plus the old +3 when spotless, -3 when behind on rent).
+- Damage found opens a prompt (repair cost = 0.2% to 0.8% of value, minimum $300 local) with options: **Charge the tenant** (70% pay if satisfaction >= 50, else 50%; they are annoyed: satisfaction -6, closeness -4; if they refuse you pay), **Take it from the deposit** (only if a deposit is held; satisfaction -5), **Fix it yourself** (satisfaction +2, karma +1), **Take them to court** (same odds table as move-out suits, about 95%, x0.8 if you gave no notice; win: they pay repair and fees, satisfaction -12; lose: you pay repair plus fees, mood -4), **Let it go** (condition drops 5 to 15). Any option except "Let it go" repairs the condition by 8 to 14.
+- Max listings per property per year are 5 (changed in the previous entry); the Market Is Quiet message now says five.
+
+**How it works (code):**
+- Web: `work.js` `tenantLock`, `LOCKMSG`, guards in `propAsk`, `propAct`, `giftProp`; `inspectProp(ref,days)` (asks when days is missing), `resolveInspDmg`; `engine.js` `choose0` dispatches kind `inspdmg`; `screens2.js` property rows use `lock`.
+- Swift: `Property.swift` `tenantLock`, `Game.lockMsg`, `inspectProp(_:days:)`, `resolveInspDmg`, `inspNotice`; `Events.swift` dispatch; `PropertyScreens.swift` locked rows. Damage prompt data is stored in `Pending.ref` and `Pending.ids`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** new `web/test/tenant_rights.js` (taps locked rows, notice buttons, all five damage options, prompt fits 375x667): all pass. New Swift `testTenantRightsAndInspectionNotice`: pass. Updated `quietmarket.js` and `testRentalListingsTenantsAndMaintenance` for the 5-listing limit. SwiftUI Views only parse-checked.
+
+**Files touched:** web/src/work.js, web/src/engine.js, web/src/screens2.js, web/dist/index.html, web/test/tenant_rights.js, web/test/quietmarket.js, TrueLife/Core/Property.swift, TrueLife/Core/Events.swift, TrueLife/Views/PropertyScreens.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Roommate (own home) inspections still use the old no-prompt outcome. The old "Make this my home" eviction text in `liveHere` is now unreachable while a tenant lives there.
+
+### Fixed (rental properties now make money; easier to find tenants) – 2026-12-21, Claude
+**What the owner asked for:** Owned, rented-out properties kept losing money. Lower upkeep a little so a rental profits and scales with more properties (no extra bills line on the report). Make finding tenants easier; raising the rent slider slightly dropped the chance a lot.
+
+**What changed for the player:**
+- Upkeep neglect factor 0.04% to 0.015% of value per missing condition point (base 0.8% unchanged). Example, US, fully owned, rented at market: net yield after upkeep and 1.1% property tax is about +4.1% at condition 90, +3.1% at 70, +2.0% at 50, +0.6% at 30 (it used to go negative below about 45).
+- Market rent uses a condition floor of 25 (was 5), so a run-down property still earns about 3.3% a year.
+- Listing chance: 97% at market rent, minus 0.7 per 100% over market (was 95% minus 1.6, so +10% rent now costs 7 points, not 16); floor 12% (was 5%), cap 99%.
+- Listings per property per year: 5 (was 3).
+- Portfolio report unchanged (no bills row added).
+
+**How it works (code):** Web `engine.js` `upkeepOf`, `rentOf`; `work.js` `marketRent`, `listingChance`, `postListing`. Swift `Game.swift` `upkeepOf`, `rentOf`; `Rental.swift` `marketRent`, `listingChance`, listing limit.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** web `rental.js`, `prop.js` clean. `swift test` 84 tests, only the known `testArtIconsMatchTheThing` fails (pre-existing).
+
+**Files touched:** web/src/engine.js, web/src/work.js, web/dist/index.html, TrueLife/Core/Game.swift, TrueLife/Core/Rental.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Existing tenants keep their current rent. Tenant damage events can still cost money.
+
+### Changed (hundreds of parody titles, so projects rarely repeat) – 2026-12-21, Claude
+**What the owner asked for:** "I need tons and tons of movie titles, TV and voice acting titles so people never get the same one."
+
+**What changed for the player:**
+- Film pool 16 → 153 titles (11 genres, interleaved so the board mixes genres), TV 16 → 90 (11 genres), Voice 10 → 75 (video games, animated features, audiobooks). All are parody names (e.g. "Hairy Trotter", "Game of Phones", "Finding Memo", "Grand Theft Avocado"). Pay, odds and genres unchanged.
+- Pool sizes are not multiples of 7, because the board indexes `age*7+i`; this makes different years show different calls.
+
+**How it works (code):** Web `web/src/work.js` `CASTING.film/tv/voice` only; Swift reads the same data from `world.json` (re-exported).
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** web `acting_depth` 33/33, `actor`, `actor_engine`, `actor_market` clean. `swift test`: `testArtIconsMatchTheThing` fails at CoreTests.swift:656/658 (sport car art prefix). It also fails with my changes stashed, so it comes from ChatGPT commit `5b42366` (parked cars), not from this work.
+
+**Files touched:** web/src/work.js, web/dist/index.html, TrueLife/Resources/Content/world.json, CHANGELOG.md.
+
+**Not done / follow-ups:** Fix `testArtIconsMatchTheThing`. Some puns are weak; owner may want rewrites. Studios and directors are still only 5 and 7 names. Pool is deterministic by age, not random.
+
+### Changed (parody titles for movies, TV and voice projects) – 2026-12-21, Claude
+**What the owner asked for:** Audit the movie, TV and voice-acting names and rename them as recognizable parodies of real movies, shows and cartoons.
+
+**What changed for the player:**
+- Film board (16): Drivel, The Shiver, Gravy, The Notepad, Top Gum, Clutter Island, Rocky Road, True Grits, Mad Maxine, Hairy Trotter, Blah Blah Land, Indiana Bones, Ghostbluffers, The Mattress, Burnt Toast, Fast & Curious. Genres, pay and odds unchanged; some part descriptions changed to fit (e.g. "a young wizard").
+- TV board (16): Gory's Anatomy, Parks and Wreckreation, True Defective, Better Call Phil, Rescue 9-1-2, Frenemies, Star Trick, Stranger Sings, Game of Phones, The Beard, Bridgetown Manor, The Newzroom, Law & Disorder, Silly-con Valley, All Creatures Great and Smallish, Chicago Fired.
+- Voice board (10): How to Train Your Dragonfly, Zootopiary, Finding Memo, Wall-Eh, Grand Theft Avocado, Eldin Ring, Red Dead Re-Decoration, The Da Vinci Cod, Little Wimmin, The Hobbity.
+
+**How it works (code):**
+- Web: `web/src/work.js` `CASTING.film/tv/voice` names and part text only. Swift: same data via `world.json` (re-exported). AGENTS.md §6 gained the owner exception for parody titles.
+
+**Web ↔ Swift parity:** Done in both (shared JSON table).
+
+**Tests:** Web rebuilt; tests use their own fixture title and are unaffected. Swift not re-run (data only).
+
+**Files touched:** web/src/work.js, web/dist/index.html, TrueLife/Resources/Content/world.json, AGENTS.md, CHANGELOG.md.
+
+**Not done / follow-ups:** Fictional studios, directors, agents and the 50k acting playtest (still running, started before this change) unchanged.
+
+### Added (Parked car maintenance and long-term storage; dealer shortcuts removed) – 2026-12-20, ChatGPT
+**What the owner asked for:** Maintain parked cars, preserve collector vehicles with long-term storage and pay to put them back on the road. Parked cars should deteriorate more slowly than daily drivers. Remove dealer links from car ownership pages; shopping is the only purchase entry point.
+
+**What changed for the player:**
+- Assets → Garage → Parked car now offers Maintenance (existing price 3% of current value + $120; restores 12–22 condition up to 100), Repair (existing 8% + $200; restores 100 condition), and Long-term Storage (free preparation). Storage is labeled in the car and garage list.
+- Daily cars still lose 5–12 condition per year; parked cars lose 2–4; preserved cars lose 0–1. Automatic breakdown repair applies only to daily drivers, never inactive cars. Existing annual operating charges, depreciation, loan payments, and stolen-car seizure odds unchanged.
+- Stored cars cannot be made daily drivers until Recommission is confirmed and paid (1.5% of current value rounded + $300); this returns them to ordinary parked condition. Maintenance and repair don't remove storage. Selling, gifting or losing a daily driver cannot auto-promote a stored car; inherited stored cars also remain parked. The garage remains reachable even when there is no daily driver. License pull-over events exclude preserved cars.
+- Removed Dealers on the owned daily-car page and direct Buy another car / Buy a car links in the car ownership area; Go Shopping keeps car dealerships.
+
+**How it works (code):** Web: work.js ownedCar, maintainCar, storeParkedCar, recommissionCar, useParkedCar, parkedCarAsk; activities.js repairCar; screens2.js parked/fleet/assets/vehicle rows and handlers; engine.js annual wear and dropCar; extras.js inheritance; actions.js license checks. Swift: Work.swift, Actions.swift, Aging.swift, Game.swift, Generations.swift, Market.swift, CrimeForms.swift implement corresponding behavior; Models.swift adds optional Car.stored (absent means false) and AssetsScreens.swift/WorkplaceScreens.swift implement UI. Web stores optional Boolean stored on each car, old saves are unaffected.
+
+**Web ↔ Swift parity:** Both implemented; Swift compiler unavailable.
+**Tests:** web/test/car_storage.js passed (service costs, wear, fee, no auto-promotion, no stored-only pull-over); art_unique.js, prompt_consistency.js and actor_mortgage.js passed. web/test/car_storage_ui.js and existing nolicense.js blocked by missing working Chromium. Added testParkedCarStorageAndWear in Tests/LifeSimCoreTests/CoreTests.swift; uncompiled.
+**Files touched:** CHANGELOG.md, web/src/work.js, web/src/activities.js, web/src/screens2.js, web/src/engine.js, web/src/extras.js, web/src/actions.js, web/dist/index.html, web/test/car_storage.js, web/test/car_storage_ui.js, TrueLife/Core/Work.swift, TrueLife/Core/Actions.swift, TrueLife/Core/Aging.swift, TrueLife/Core/Game.swift, TrueLife/Core/Generations.swift, TrueLife/Core/Market.swift, TrueLife/Core/CrimeForms.swift, TrueLife/Core/Models.swift, TrueLife/Views/AssetsScreens.swift, TrueLife/Views/WorkplaceScreens.swift, Tests/LifeSimCoreTests/CoreTests.swift.
+**Not done / follow-ups:** Native compilation and mobile UI tests need working toolchains. No other features changed.
+
+### Added (125 original icon assets and existing-menu placements) – 2026-12-20, ChatGPT
+**What the owner asked for:** Generate missing game icons in batches using the existing TrueLife art style, avoiding repeated art except for the same action or subject; implement as many as possible.
+
+**What changed for the player:** 67 new icon mappings cover actor guild, legacy honors, voice coaching, fans, career actions, relationships, school, vehicles, properties, boats, aircraft and instruments. Existing UI rows and gameplay are otherwise unchanged. 58 additional condition, exam and event illustrations are prepared but not placed in new UI.
+
+**How it works (code):** Eight generated sheets use existing original TrueLife artwork as references. Individual transparent 256×256 PNGs are extracted and copied identically into both asset folders. Existing web and Swift art selectors choose specific images by title, vehicle type/model, home type, and existing event kind. No new game feature or header added.
+
+**Web ↔ Swift parity:** Art selectors and assets updated in both; native build unavailable.
+
+**Tests:** art_unique.js (145 distinct menu/store mappings), audition_icons.js and icon_batches.js; actor_engine.js and prompt_consistency.js passed. Web build regenerated. Swift compiler and Chromium unavailable.
+
+**Files touched:** ICON_GENERATION_PLAN.md, ICON_GENERATION_PROGRESS.md, CHANGELOG.md, web/src/art_fn.js, web/src/art.js, web/src/screens2.js, web/src/ui.js, web/dist/index.html, web/test/audition_icons.js, web/test/icon_batches.js, TrueLife/Core/Art.swift, TrueLife/Views/RootView.swift, TrueLife/Views/WorkScreens.swift. Added the 125 PNGs listed in ICON_GENERATION_PROGRESS.md at both web/assets/icons/<name>.png and TrueLife/Resources/Icons/<name>.png.
+
+**Not done / follow-ups:** Reserve assets are intentionally not placed in new UI; 176 optional future/job concepts remain in the checklist. Native and mobile visual test pending.
+
+### Fixed (Audition menu text and distinct icons; remaining art checklist) – 2026-12-20, ChatGPT
+**What the owner asked for:** Remove misleading Voice wording from Other Acting Work, fix matching icons, and provide one deduplicated list of missing current and future game art.
+
+**What changed for the player:**
+- Other Acting Work subtitle is now “Cameos, reality TV, stage” and uses the existing acting_mask icon. Extra uses the existing role_extra instead of clapperboard. Movie, Voice and Television retain their own clapperboard, microphone and tv_season respectively; all five are distinct. No new menu rows, decorations or gameplay.
+- ICON_GENERATION_PLAN.md separates priority current gaps, optional assets/health/exam/job art and future ideas; excludes 545 existing web assets and identifies 103 web-only existing icons that don't need regeneration. ICONS_NEEDED.md links to the current checklist.
+
+**How it works (code):** web/src/screens2.js auditionsScreen; SwiftUI TrueLife/Views/WorkScreens.swift audition case. Existing assets only. Checklist audited against actual asset filenames, current job catalog and existing maps.
+
+**Web ↔ Swift parity:** Both menu versions updated; SwiftUI compilation pending.
+
+**Tests:** New static audition regression verifies exact five distinct existing asset keys and subtitles, matching SwiftUI and rebuilt web. art_unique.js passed (116 unique menu/store icons); icon checklist filename uniqueness and absence from existing web asset folder checked. Swift and Chromium unavailable.
+
+**Files touched:** web/src/screens2.js, TrueLife/Views/WorkScreens.swift, ICON_GENERATION_PLAN.md, ICONS_NEEDED.md, web/test/audition_icons.js, web/dist/index.html, CHANGELOG.md.
+
+**Not done / follow-ups:** Artwork generation and placements are separate work; future suggestions are not implemented. SwiftUI and mobile browser render testing pending.
+
+### Fixed (Random event prompt and outcome consistency) – 2026-12-20, ChatGPT
+**What the owner asked for:** Double-check game prompts to make sure the results and stat changes actually follow from what happened; a clearly false tabloid story should be an easy lawsuit, not an unexplained loss.
+
+**What changed for the player:**
+- Tabloid lawsuit: explicitly verified fabricated story, favorable $75,000 settlement/retraction chance raised from 55% to 95%. The remaining 5% is an explicitly explained missed filing deadline and dismissal without a merits decision; the story stays online, $40,000 fees, +10 stress and −3 fame. Success retains +6 mood and +3 fame; existing fame-to-mood effects remain. Other fame prompts clarify paparazzi escape without assuming a car, police report and protective order, leaving a fan fight without assuming private security, remaining reputation damage after deleting scam posts, neutral cameo refusal, celebrity public-choice award (not an acting award) and a leaked dispute after a quiet settlement.
+- Sibling loan ($1,000) and friend loan ($100) now have zero net cash change on full repayment; failure still deducts the entire principal. Losing an already purchased scratch ticket costs $5 even if saved for later; minimum cash $5. Keying a car retains 30% caught/charged $600 and 70% escaping, with the risk branch named consistently. Card fraud specifies the $150 unrecovered loss; free curbside item is sold for the recorded $25. DUI failure narration specifies convictions and $3,000/$2,500 fines, matching existing record and money effects.
+- Rent prompts describe threatened future increases rather than claiming rent already rose without updating finances. Flat tire commuting and workplace flu shot require employment; 5 child/teen school events now require actual school enrollment where missing. Burnout, burst pipe, market tip, gym invitation and trash-duty text avoids assuming employment or a particular housemate. Chickenpox prompt describes the temporary symptoms modeled. Driving lessons and driving test respect the country's licensing age, and lessons require no license; the lesson no longer claims an unmodeled learner's permit. A prison appeal cannot promise a shorter sentence with only one year remaining. Grandchild birth selects an adult child and records a memory; grandchild visit requires that memory.
+
+**How it works (code):**
+- Web: web/content/events_*.json → 34 existing event definitions updated; web/src/engine.js eligible checks driving age, appeal length and adult child, bind selects the adult child for the grandchild birth event. Uses existing mem effect/requirement for subsequent visit.
+- Swift: mirrored all seven content files exactly; TrueLife/Core/Events.swift eligible, bind, happen and present mirror web. No new save schema; existing mem dictionary stores grandparent event history.
+- No extra interface, new event types, or unrelated career/award/renewal balance changes.
+
+**Web ↔ Swift parity:** Both content and engine implemented, Swift compilation pending.
+
+**Tests:** web/test/prompt_consistency.js checked 377 event definitions, 343 choices, 55 randomized branches, byte-identical content, forced favorable/adverse lawsuit outcomes and fame/mood/cash, loans, lottery, licensing age, employment and grandchild requirements. fame_mood.js, fame.js, actor_engine.js and acting_depth.js (32/32) passed. Swift CoreTests.testEventPromptConsistency added, not compiled (Swift unavailable). Playwright Chromium unavailable. Web rebuilt.
+
+**Files touched:** web/content/events_adult.json, web/content/events_child.json, web/content/events_curveball.json, web/content/events_fame.json, web/content/events_life.json, web/content/events_senior.json, web/content/events_teen.json, TrueLife/Resources/Content/events_adult.json, TrueLife/Resources/Content/events_child.json, TrueLife/Resources/Content/events_curveball.json, TrueLife/Resources/Content/events_fame.json, TrueLife/Resources/Content/events_life.json, TrueLife/Resources/Content/events_senior.json, TrueLife/Resources/Content/events_teen.json, web/src/engine.js, TrueLife/Core/Events.swift, web/test/prompt_consistency.js, Tests/LifeSimCoreTests/CoreTests.swift, web/dist/index.html, CHANGELOG.md.
+
+**Not done / follow-ups:** Random event library audited; separate procedurally generated feature-specific prompts were spot-checked for fame/scandal but not exhaustively play-tested across every action. Swift and browser UI testing pending.
+
+### Fixed (Actor career summary layout) – 2026-12-20, ChatGPT
+**What the owner asked for:** Fix the visual issue shown in the Actor menu screenshot, especially the Industry standing label overlapping its meter.
+
+**What changed for the player:**
+- Recognition and Industry standing now use aligned, wider label columns on the Actor career card only, with safe wrapping at narrow widths. Long summary data wraps inside the card rather than overflowing. Added a 12px gap below the card before Agent.
+- All existing information, action rows, navigation, art and game mechanics remain unchanged. SwiftUI Actor Recognition and Industry standing get a matching wider label width and can wrap.
+
+**How it works (code):** web/src/ui.js card helper accepts an optional CSS class; web/src/screens2.js actorScreen marks its career summary actor-summary. Scoped CSS in shell.html sets the meter grid to 44% label / flexible meter / 32px value, allows wrapping, and adds spacing under the card. SwiftUI Components.swift StatBarRow gets an optional labelWidth with two-line support; WorkScreens.swift specifies 132pt for the two Actor summary bars only.
+
+**Web ↔ Swift parity:** Implemented both UI variants; SwiftUI preserves its existing structure.
+
+**Tests:** Rebuilt web/dist/index.html (2485 KB, 377 events). JavaScript syntax checks, unchanged menu contents, scoped CSS and layout arithmetic at 320/375/430px passed. Added web/test/actor_layout.js to measure actual label/meter bounds, wrapping, row alignment and card containment at those widths; cannot launch because Chromium binary is absent. SwiftUI not compiled (Swift unavailable). No engine changes.
+
+**Files touched:** web/src/ui.js, web/src/screens2.js, web/src/shell.html, web/dist/index.html, web/test/actor_layout.js, TrueLife/Views/Components.swift, TrueLife/Views/WorkScreens.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Visual browser/device verification and SwiftUI compile pending.
+
+
+### Changed (director and crew relationships count toward award effort) – 2026-12-20, ChatGPT
+**What the owner asked for:** Make award chances reflect the effort beyond high performance: positive relationships with co-stars and directors, successful rehearsals, character development and good behavior on set.
+
+**What changed for the player:**
+- The existing relationship share (40%) of the award teamwork bonus now uses the entire live cast and crew average, including director and producer; it previously excluded those two roles. Neutral or poor average relationships give zero chemistry bonus. Positive relationships, rehearsals and preparation continue to help even at 100% performance.
+- All previous caps and probabilities remain unchanged: team rehearsal share 40%, preparation share 20%, up to +8 personal nomination points and +5 conditional win points scaled by finished quality; fame, performance, audience, industry standing and career-win taper remain. At perfect fame/performance/reception/standing but zero teamwork, overall personal win odds with attendance before the taper are 27.24%; full teamwork raises that to 34.24%. No extra bonuses or changes to UI or other systems.
+
+**How it works (code):** web/src/work.js awardTeamwork now uses castBond(s) for the full production; Swift ActingDepth.swift awardTeamwork uses actorCastBond(cast). Existing gifts, conversation, spending time, complimenting and negative interactions already change live relationship values, so good on-set conduct matters without a new morality stat or save fields.
+
+**Web ↔ Swift parity:** Implemented both.
+
+**Tests:** Rebuilt web/dist/index.html (2485 KB, 377 events). Updated award_teamwork.js verifies actual director/producer interactions increase the bonus at perfect performance; neutral bonds provide no bonus, full effort improves combined odds, and weakening the director relationship reduces it. award_teamwork.js, award_balance.js, acting_depth.js (32/32), actor_engine.js, tv_renewal.js, fame_mood.js pass. Swift testActingAwardTeamwork updated; Swift compiler unavailable.
+
+**Files touched:** web/src/work.js, web/dist/index.html, web/test/award_teamwork.js, TrueLife/Core/ActingDepth.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Swift compilation and live deployment verification.
+
+
+### Changed (on-set teamwork and preparation affect awards) – 2026-12-20, ChatGPT
+**What the owner asked for:** Reward good relationships with co-stars, practicing and rehearsing together, and strong performances together with additional personal award bonuses.
+
+**What changed for the player:**
+- Personal award odds receive an additional teamwork/preparation bonus. Current living acting cast relationship average above 50 contributes up to 40% of the bonus; successful co-star rehearsals (six for full credit) up to 40%; individual practice, developing character and voice lessons (four combined for full credit) up to 20%.
+- Multiply the weighted score by the lesser of acting performance and average critical/audience reception, divided by 100. At maximum teamwork and quality the bonus is +8 percentage points to personal nominations and +5 points to conditional win odds before rounding. The personal nomination cap is now 73%, conditional base cap 44% (47% with attendance). Quality gates, fame, industry standing, production/co-star award odds and repeat-win taper are unchanged. At perfect stats with no repeat-win penalty, maximum teamwork takes the overall personal win probability from 27.24% to 34.24%. Awards remain competitive.
+- All successful relationship activities (gifts, conversations, befriending, spending time, etc.) feed the existing live cast bonds; failed rehearsals don't count. No new screen or action. The game has no independent co-star performance scores, so finished production performance, critical and audience reception measure the results of teamwork.
+- Successful sessions persist through saves and the birthday reset, but counters reset for each new season or production. Old saves have neutral preparation/rehearsal counters until new successful actions; existing performance and cast relationships are retained.
+
+**How it works (code):** web/src/work.js and Swift Acting.swift persist optional teamRehearsals (cap six) and awardPrep (cap four) fields on active show/film. Only successful rehearsals and preparation actions increment them. finishSeries/finishFilm pass data from the completed production to awardCheck before reset. awardTeamwork excludes directors/producers from the chemistry component, uses live relationship values, and computes bounded strength. awardNominationChance and awardBaseOdds add the scaled bonus only for personal categories; awardWinChance retains previous career taper and updated cap. No migration required.
+
+**Web ↔ Swift parity:** Implemented both.
+
+**Tests:** Rebuilt web/dist/index.html (2485 KB, 377 events). New award_teamwork.js passes real successful/failed rehearsals, preparation, relationship and quality effects, caps, save and age-up persistence, actual nomination at favorable odds, and next-season reset. award_balance.js, acting_depth.js (32/32), actor_engine.js, tv_renewal.js, fame_mood.js pass. Swift testActingAwardTeamwork added and competitive award cap test updated; Swift compiler unavailable.
+
+**Files touched:** web/src/work.js, web/dist/index.html, web/test/award_teamwork.js, web/test/award_balance.js, TrueLife/Core/Acting.swift, TrueLife/Core/ActingDepth.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Swift compilation and live deployment check.
+
+
+### Changed (personal fame influences acting awards) – 2026-12-20, ChatGPT
+**What the owner asked for:** Account for the player's own fame, so more famous actors are more likely to be nominated and win.
+
+**What changed for the player:**
+- Linear bonus from the actual public fame score (0–100): +0.08 percentage points per fame point to personal nomination odds (maximum +8), and +0.04 points per fame point to personal conditional win odds before rounding (maximum +4). Personal nomination cap is now 65%; conditional win base cap is 39% (42% including attendance). At zero fame the original quality-based odds are unchanged. All existing quality/role thresholds, review, industry standing, audience factors and career repeat-win taper remain.
+- At 90 performance/critical/audience, 80 industry standing, and before the repeat-win taper, 0 fame gives 41.95% nomination and 29% win if nominated with attendance (12.17% overall); 100 fame gives 49.95% nomination and 33% win if nominated with attendance (16.48% overall). Perfect scores and 100 fame give 64.85% × 42% = 27.24% overall. Production and co-star odds unaffected.
+
+**How it works (code):** web/src/work.js and TrueLife/Core/ActingDepth.swift pass current public fame from awardCheck into awardNominationChance and awardBaseOdds; apply bonus only to personal categories. Store resulting win odds in existing nomination context so odds aren't rerolled. awardWinChance respects new personal cap and existing career taper. No new save fields or UI changes.
+
+**Web ↔ Swift parity:** Implemented both.
+
+**Tests:** Rebuilt web/dist/index.html (2484 KB, 377 events). Updated award_balance.js tests same-quality fame comparisons, cap, actual nomination using visible fame, production/co-star invariance and performance gate. award_balance.js, acting_depth.js (32/32), actor_engine.js, tv_renewal.js and fame_mood.js passed. Swift testCompetitiveAwardNominationsAndWins updated; compiler unavailable.
+
+**Files touched:** web/src/work.js, web/dist/index.html, web/test/award_balance.js, TrueLife/Core/ActingDepth.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Swift compilation and live deployment verification.
+
+
+### Changed (competitive acting nominations and awards) – 2026-12-20, ChatGPT
+**What the owner asked for:** Make award nominations and wins difficult but fair. Higher performance should increase both chances, even outstanding performers can miss out, and repeated wins should become harder without a hard career cap.
+
+**What changed for the player:**
+- Preserve eligibility: critical score 75+, audience 65+, and personal acting nominations also require a main role and performance 68+. Qualifying no longer guarantees nominations. Independent category rolls; no ceremony if no nominations.
+- Personal nomination chance = 10 + 0.9 × (performance − 68) + 0.35 × (critical − 75) + 0.18 × (audience − 65) + 0.03 × industry standing, capped at 60%. Production nomination chance = 8 + 0.85 × (critical − 75) + 0.45 × (audience − 65), cap 45%. Co-star nomination chance = 6 + 0.2 × (critical − 75) + 0.1 × (audience − 65), cap 15%.
+- Nominated personal win odds = round(7 + 0.55 × (performance − 68) + 0.28 × (critical − 75) + 0.035 × industry standing), bounded 1–35%; attendance adds 3 points (previously 8). Production win odds = round(8 + 0.65 × (critical − 75) + 0.3 × (audience − 65)), bounded 1–35%; co-stars 12%.
+- After the first two recorded career wins (personal or production), multiply player award win odds by 0.85 per additional prior win, with a 0.25 minimum multiplier and no hard cap. Co-stars unaffected. Previous awards and nominations preserved.
+- For perfect critical/audience/industry scores, 100 performance gives 56.85% nomination × 38% conditional win = 21.60% overall personal award probability with attendance before the taper. 80 performance gives 38.85% nomination × 27% conditional win ≈ 10.49% overall. No new UI or unrelated changes.
+
+**How it works (code):** web/src/work.js and TrueLife/Core/ActingDepth.swift add awardNominationChance, awardBaseOdds and awardWinChance. awardCheck rolls nominations and skips empty ceremonies; awardResolve applies history-based taper at resolution, including previously queued awards with old (now capped) base odds. No new save fields; existing awards history and production results used.
+
+**Web ↔ Swift parity:** Implemented both.
+
+**Tests:** Rebuilt web/dist/index.html (2484 KB, 377 events). New web/test/award_balance.js verifies real nomination/resolution flow, no-nomination cases, higher-performance advantage, cap including pending legacy awards, taper and no career cap. 100,000 trials per performance level: 68/80/90/100 performance had 6.0%/10.4%/15.7%/21.7% overall personal wins with perfect reception and attendance before taper. Existing acting_depth.js passed three times (32/32), actor_engine.js, tv_renewal.js and fame_mood.js passed. Swift testCompetitiveAwardNominationsAndWins added; Swift compiler unavailable. No UI changes; browser test unavailable because Chromium absent.
+
+**Files touched:** web/src/work.js, web/dist/index.html, web/test/award_balance.js, TrueLife/Core/ActingDepth.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Swift compilation, live deployment verification.
+
+
+### Removed (Audition decorative header) – 2026-12-20, ChatGPT
+**What the owner asked for:** Remove the oversized casting-board icon and wasted space beneath the Audition title. Do not add anything else without explicit instruction.
+
+**What changed for the player:** The five existing Audition rows now begin immediately below the title. Removed only the standalone icon and its container.
+
+**How it works (code):** Web: removed the hero prefix from auditionsScreen() in web/src/screens2.js. No changes to rows, artwork assets, navigation, save data or mechanics. Swift: the existing Audition view already has no decorative header, so no code change needed.
+
+**Web ↔ Swift parity:** Both have no decorative Audition header.
+
+**Tests:** Rebuilt web/dist/index.html (2483 KB, 377 events). JavaScript syntax checks passed; static built-function regression verifies exactly the previous output minus the decorative header. Added a no-hero assertion to acting_depth_ui.js; Playwright could not launch because Chromium is missing. Swift unchanged and not compiled.
+
+**Files touched:** web/src/screens2.js, web/dist/index.html, web/test/acting_depth_ui.js, CHANGELOG.md.
+
+**Not done / follow-ups:** Live deployment and device check pending.
+
+
+### Changed (fame choices and linked mood) – 2026-12-20, ChatGPT
+**What the owner asked for:** Controversial actor choices should affect public fame positively or negatively according to the response, big losses should lower mood, and other relevant gameplay should connect the same mechanics.
+
+**What changed for the player:**
+- Scandal answers now change visible public fame: apologize +2, deny successfully +1 or be exposed -16, lay low -7, hire PR +3. Existing industry standing changes and follower consequences stay intact.
+- Red-carpet arrival/interviews, good or bad jokes and gossip, speech reception, publicity intensity, and successful image campaigns affect public fame. Scandal and carpet verdict colors follow the reaction. Scandal prompt displays current fame as well as industry standing.
+- Celebrity events (brand scandals, old posts, tabloids, paparazzi, talk shows, lawsuits, fan encounters, charity, cameos) and two curveballs have explicit fame effects, independent of social-media followers. Existing event stats, costs, RNG, relationship and career effects remain.
+- Every completed action, event choice and birthday compares actual displayed fame before/after, so gains add roughly half the change to mood (max +15) and losses subtract roughly 80% (max -25), clamped 0–100. A 16-point fame loss reduces mood by 13 points. A clamped zero-point fame change adds no mood effect. Existing signed stat bars show actual changes, not theoretical gains.
+
+**How it works (code):** Web extras.js and Swift Fame.swift calculate combined base fame separately from persistent public reputation. Explicit changes target the current visible score (including developer-forced values and capped fame); the existing fameRep field stores the offset from current sources, even for actors without an account or previous recognition. No new save fields. Shared act/choose/ageUp boundaries apply fameMood; nested actions do not count the same change twice. Generic event effects support an optional fame integer; mirrored JSON and Swift Effects decoding. Actor-specific changes in work.js / ActingDepth.swift and Acting.swift. Fame activities report actual clamped changes.
+
+**Tests:** Web build 2483 KB, 377 events. New web/test/fame_mood.js covers scandal choices and seeded denial outcomes, visible fame/mood deltas, multiple sources at 100%, crash out, general brand scandal, gossip, speech and first recognition. Existing fame.js, actor_engine.js, acting_depth.js (34/34), tv_renewal.js and actor_mortgage.js passed. Swift testPublicFameAndMoodConsequences added; Swift unavailable. Playwright fame_trickle.js and curveballs.js could not launch (Chromium absent). UI still uses existing result bars; device/viewport verification pending.
+
+**Files touched:** web/src/{actions,engine,extras,work}.js, both content copies of events_fame.json and events_curveball.json, web/dist/index.html, web/test/fame_mood.js, TrueLife/Core/{Acting,ActingDepth,Actions,Aging,Content,Events,Fame,Game}.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+
+
+### Changed (TV series longevity and unexpected cancellation) – 2026-12-20, ChatGPT
+**What the owner asked for:** Keep audience reaction, performance, viewership and other reception factors relevant to renewals. Gradually taper renewal odds after season nine, with no maximum season count, and give even beloved shows an independent 15% chance of cancellation for reasons outside the player's control.
+
+**What changed for the player:**
+- Quality-based renewal chance uses 40% audience impact (which includes acting performance), 40% retention and 20% audience score (the basis for simulated viewership and informed by critical reception); round down and cap at 95%. Before and through season 9 there is no longevity penalty. Beginning at the end of season 10 multiply by 0.95 for every season beyond 9, compounding rather than subtracting flat percentage points. There is no scripted maximum season count.
+- An independent 15% outside-cancellation roll occurs for every eligible season, including hit shows. If it hits, the network cancels regardless of quality. Possible reasons: network programming budget cut, studio financing lost, distributor withdrawal, new network leadership dropping the series. The existing cancellation popup and life log explain the reason; the popup explicitly says it was outside your control.
+- Actual combined renewal ceiling: season 9 80.75%, season 10 76.71%, season 12 69.24%, season 15 59.36%, season 20 45.93%. A less successful show has lower odds. Existing prison/retirement restrictions, earnings, credits, cast, notices and production interactions are retained. Player is paid for completed season even if cancelled.
+
+**How it works (code):**
+- Web: web/src/work.js seriesRenewalChance derives the audience score from impact, retention and critical response via creditAudience; finishSeries rolls the quality outcome and independent external cancellation, records actual renewed status and prints the selected reason when applicable.
+- Swift: TrueLife/Core/Acting.swift seriesRenewalChance and finishSeries mirror odds, ordering, text and behavior. No additional save fields.
+
+**Web ↔ Swift parity:** Implemented in both.
+
+**Tests:** Rebuilt web/dist/index.html (2481 KB, 377 events). web/test/tv_renewal.js passes quality/age comparisons, cancellation with an excellent show, renewal past 25 seasons, nonzero odds beyond 50, pay/credit persistence, external cancellation reasoning. 100,000 synthetic perfect-quality shows: 14,977 outside cancellations on season one; 50 reached season 21. actor_engine.js, acting_depth.js (34/34), and actor_mortgage.js pass. Swift testSeriesRenewalLongevityAndExternalCancellation added but Swift executable unavailable. Playwright actor_market.js unable to launch (Chromium missing; system wrapper also has no browser binary). git diff --check clean.
+
+**Files touched:** CHANGELOG.md, web/src/work.js, web/dist/index.html, web/test/tv_renewal.js, TrueLife/Core/Acting.swift, Tests/LifeSimCoreTests/CoreTests.swift.
+
+**Not done / follow-ups:** Run Swift unit tests and verify the longer cancellation notice fits the iPhone and 375×667 viewport when toolchains are available. Full career simulation remains separate from the synthetic perfect-show probability test.
+
+
+### Changed (voice acting is a real production; honors moved to Filmography) – 2026-12-20, Claude
+**What the owner asked for:** Voice acting should work exactly like a movie or TV job (cast, develop character, lessons), not a one-off paid prompt. Confirm Other Work only shows between projects in the Audition menu. Find a better home for Honors.
+
+**What changed for the player:**
+- Audition menu: Movie Roles, **Voice Roles**, Television Roles, Other Acting Work, Extra. Voice board: up to 8 calls, pay x0.5, budget x0.4; formats Animated feature / Video game / Audiobook.
+- Booking a voice role starts a production with Cast & Crew, Develop Character, Practice, Publicity Stunt, Quit and new **Voice Lessons** ($300, 2 per year, performance +7, skill +1). Release next year, no premiere; sales label "Lifetime sales" for games and audiobooks.
+- Voice credits show "(Voice · Role)" and a Format row; can be nominated, and can spawn sequel offers on the Voice board.
+- Other Acting Work now has only Cameo, Reality TV and Theatre, is only in the Audition menu and says "Finish your project" mid-production. The old one-off voice action is gone.
+- Honors & Awards and Genre Reputation rows are now at the top of the Filmography page; removed from the Actor and production menus.
+
+**How it works (code):**
+- Web: `work.js` (CASTING.voice, castingBoard kind voice, booking, finishFilm voice branch, vlessonPrompt/vlesson ops, franchise voice/fmt), `screens2.js` (menus, voice board, production row, credits page).
+- Swift: `Acting.swift` (Film/Credit/CastingCall voice+fmt, board, finishFilm, vlesson ops), `ActingDepth.swift` (Franchise voice/fmt, old voice op removed), `WorkScreens.swift`, `world.json` (CASTING.voice). Old saves load (new fields optional).
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `acting_depth.js` 34/34, `acting_depth_ui.js`, `actor_engine.js` pass; `swift test` 78 tests, 0 failures. SwiftUI Views only parse-checked.
+
+**Files touched:** web/src/work.js, web/src/screens2.js, web/dist/index.html, web/test/acting_depth.js, web/test/acting_depth_ui.js, web/test/playtest.js, TrueLife/Core/Acting.swift, TrueLife/Core/ActingDepth.swift, TrueLife/Resources/Content/world.json, TrueLife/Views/WorkScreens.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** The 50,000-life PT_ACT playtest has not completed on this final code; relaunch it. Producing/directing and festivals still on hold.
+
+### Changed (acting balance: reboots, franchises, residuals; other work moved to the Audition menu) – 2026-12-20, Claude
+**What the owner asked for:** Balance reboots, franchises and residuals ("I don't wanna be annoyed by reboots the entire life"), and show cameos/voice acting only when you are not working on a project, listed in the audition menu as movies, TV shows or other acting work.
+
+**What changed for the player:**
+- **Reboots:** 4% a year (was 10%), at most 2 per career, at least 15 years apart, and none while any franchise offer is waiting. A 50,000-life style run went from about 4.5 reboot offers per actor to about 1.2.
+- **Sequels/spin-offs:** film sequel chance 50% (was 70%), TV 35% (was 50%), spin-off 20% (was 30%); never more than 2 franchise offers waiting at once.
+- **Residuals:** 3% of a credit's net (was 5%), fading x0.75 a year (was x0.82) for 10 years (was 12), capped at 750,000 local a year (guild bonus applies before the cap).
+- **Other Acting Work** (voice, cameo, reality TV, theatre) now lives in the Audition menu next to Movie Roles, Television Roles and Extra. It is gone from the Actor main menu and from the production screen. The actions themselves also refuse with "Finish your project" while you have an active film or series.
+
+**How it works (code):**
+- Web: `work.js` `rebootCheck` (`a.rbN`, `a.rbAge`), `franchiseCheck`, `actorYear` residual constants and cap, other-work guard in `actorAction`; `screens2.js` rows moved, page renamed "Other Acting Work".
+- Swift: `ActingDepth.swift` same changes; `Acting.swift` `ActorCareer.rbN/rbAge`; `WorkScreens.swift` rows moved.
+- New saved fields optional.
+
+**Web <-> Swift parity:** Done in both.
+
+**Tests:** `acting_depth.js` (28 pass, new check that other work is blocked mid-production), `acting_depth_ui.js` (all pass; checks the Actor menu no longer lists other work and the Audition menu does), `testActingDepth` passes. A 40-life acting run: 0 bugs, 1.23 reboot offers per life.
+
+**Files touched:** `web/src/work.js`, `web/src/screens2.js`, `web/dist/index.html`, `web/test/acting_depth.js`, `web/test/acting_depth_ui.js`, `TrueLife/Core/ActingDepth.swift`, `Acting.swift`, `TrueLife/Views/WorkScreens.swift`, `CHANGELOG.md`
+
+**Not done / follow-ups:** The 50,000-life acting run was restarted on this balance; results go in the next entry.
+
+
+### Added (playtest harness: acting-depth mode) – 2026-12-20, Claude
+**What the owner asked for:** "Run 50,000 play tests focused mainly on all these new features."
+
+**What changed for the player:** None (test tooling only).
+
+**How it works (code):**
+- Web: `web/test/playtest.js` new mode `PT_ACT=1` (`node test/playtest.js <lives> <seed>`): every life is an actor with a random recipe (starting cash, skill boost at 14, random starting industry standing incl. under 20, agent, guild, other work, optional crime/social/fame). `doActDepth` books roles (franchise offers first), uses guild, voice/cameo/reality/stage, PR repair; prompts are answered randomly, with random speech sliders. No heirs in this mode; yearly acting work stops at 72. Counters under `stats.act` (premieres, nominations, wins, speeches, sequels/spin-offs/reboots booked, scandals by choice, fan/stalker, legacy, guild years, residuals, blackballed years, typecast years). New invariants: rep 0-100, award and franchise entry shape, wins <= nominations, no open roles or franchise offers while blackballed.
+- Swift: None.
+
+**Web <-> Swift parity:** Not applicable (tooling).
+
+**Tests:** 60-, 200- and 60-life smoke runs: 0 bugs. The 50,000-life run is in progress; results will be in the next entry.
+
+**Files touched:** `web/test/playtest.js`, `CHANGELOG.md`
+
+**Not done / follow-ups:** Report the 50,000-life results.
+
+
+### Changed (award acceptance speech uses three sliders) – 2026-12-20, Claude
+**What the owner asked for:** When the player's own character wins an individual award (not just the show), they give a speech and choose how with three sliders: gratitude, length and smugness.
+
+**What changed for the player:**
+- After you win a performance award and attended the ceremony, the "Acceptance Speech" prompt shows three sliders (0-100, default 50): Gratitude (Modest to Grateful), Length (Short to Long), Smugness (Humble to Smug), and a "Give the speech" button. It replaces the four choice buttons.
+- Outcome: standing change = round((gratitude-50)/20 - max(0, smugness-50)/12) + length adjustment (+2 if length 30-70, -3 if 80+, -2 if 15 or less). Buzz = 3 + round(smugness/25) + 1 (gratitude 70+) - 1 (length 80+ or 15 or less). Smugness 70+ has a 50% chance of going viral (+3 buzz, -3 standing). The result popup shows the three values and a line describing the speech; title "Standing ovation" (standing change 0 or more) or "Mixed reviews".
+
+**How it works (code):**
+- Web: `work.js` `resolveAward` step 2 reads `p.sl`; `ui.js` pending renderer draws the sliders for `kind==="award"&&step===2`, `H.speechgo` reads them and calls `H.choose`.
+- Swift: `ActingDepth.swift` `resolveAward` and `giveSpeech`; `Pending.sl`; `RootView.swift` `SpeechPopup`; `GameStore.giveSpeech`.
+
+**Web <-> Swift parity:** Done in both.
+
+**Tests:** `acting_depth_ui.js` checks the 3 sliders, that the prompt fits 375x667 and that a grateful, humble speech raises standing (pass). `testActingDepth` still passes. Swift Views parse-checked only.
+
+**Files touched:** `web/src/work.js`, `web/src/ui.js`, `web/dist/index.html`, `web/test/acting_depth_ui.js`, `TrueLife/Core/ActingDepth.swift`, `Models.swift`, `TrueLife/Views/RootView.swift`, `TrueLife/App/GameStore.swift`, `CHANGELOG.md`
+
+**Not done / follow-ups:** None.
+
+
+### Added (acting career depth: awards, premieres, reputation, franchises, guild, other work, fans, legacy) – 2026-12-20, Claude
+**What the owner asked for:** Awards shows (nominations only for really strong shows, show and actors nominated, a couple of prompts), premieres with a short red carpet and interviews on age-up, typecasting by genre, career-hurting scandals and blackballing, sequels/spin-offs/reboots only for big hits with the same cast plus new people, residuals, a guild menu with benefits, other work (voice acting, cameos, reality TV), fan mail and stalker prompts, and legacy honors (Hollywood star, Hall of Fame) in the 40s-50s. Producing/directing and film festivals were put on hold (future special career).
+
+**What changed for the player:**
+- **Industry standing** (0-100, starts at 60; shown in the Actor menu). Finishing a project moves it by (performance-50)/12; quitting a production -8; scandals lower it; it recovers +2/yr while under 60. Under 20 = **blackballed**: every non-Extra casting call is locked and franchise offers vanish (Extras, reality TV and the "Repair Your Image" button still work). Repair Your Image: PR campaign, 25,000 local cost (`px`), +9 to +15 standing, once a year, appears below 60.
+- **Typecasting:** if 3 of your last 6 speaking credits share a genre you are typecast ("Horror icon", "Comedy favorite", ...). That genre gets +12 audition fit, other genres -10. New Genre Reputation page lists credits by genre.
+- **Premiere (red carpet):** the age-up when a film releases (any Lead/Supporting/Regular/Recurring role, or fame 40+) or a series starts season 1 (or you are the Lead), once a year. Prompt 1: wave and smile / bold fashion statement (60% big buzz, 40% flop) / pose with the cast (cast closeness +3) / skip (-1 standing). Prompt 2: a reporter's question: humble / joke / hype the project (+4 popularity) / stir gossip. Then a result popup. Buzz raises recognition and social followers.
+- **Awards:** only when critical >= 75 and audience >= 65. Golden Lantern Awards (films), Prime Beacon Awards (TV). Nominations: show (Best Picture / Best Series, win odds 12-62%), you (if Lead/Supporting/Regular/Recurring with performance >= 68 and critical >= 72; odds 8-65%, +8 if you attend) and up to 2 co-stars. Prompts: nominated -> attend or watch from home -> (attend) red-carpet pose -> result popup -> (if you won and attended) acceptance speech. Wins/nominations are saved on the credit, shown on the credit page and a new Honors page. Your win: standing +6, recognition +5; nomination only: +2. Each of your wins also adds 20 points of pay rate (max 80).
+- **Scandals:** each year ~3% (+4% if professionalism < 15, +2% if fame >= 40). Choices: apologize (-3), deny (50% -1, 50% -14 and lost followers), lay low (-7), PR firm (cost 25,000, -1).
+- **Franchises:** a hit (film: box office >= 3x budget, popularity >= 80, critical >= 60; TV: retention >= 85 and impact >= 80) gives a 70% (TV 50%) sequel offer, max 5 films, pay 1.35x, same role; a Supporting/Recurring hit also 30% a spin-off where you are the Lead/Regular (1.8x pay). Hits 12+ years old: 10% a year a reboot offer (Supporting veteran, 2x pay). Offers appear on the Movie/TV roles board (no audition), last 3 years, and keep the old surviving cast plus 2 new people.
+- **Residuals:** every year each speaking credit older than a year pays 5% of its net, decaying x0.82 per year for 12 years, scaled by audience score (0.6-1.6x). Guild +50%. Shown as "Residuals last year".
+- **Stage & Screen Guild** (Actor menu): needs 3 speaking credits, standing 55+, age 18+, initiation fee 2,500. Benefits: +20% on new contract pay, +50% residuals, +1 audition a year, +50% extra day rate, pension at 60+ (10+ credits) 15,000/yr, dues 400/yr (lapses if unpaid).
+- **Other Work** page: Voice acting (3 tries a year; animated feature 1.6x, game 1.2x, audiobook 0.7x; odds 35+skill/2+fame/3, max 90%), Cameo (fame 25+, once a year, pay 20,000+3,000 per fame point), Reality TV (age 18+, once a year, pay 5,000+600 per fame point; 55% fan favorite, 30% villain edit; -2 standing for serious actors, +4 if standing is under 30), Theatre (skill 25+, once a year, skill +5, critical praise +2 standing). All become credits (roles Voice, Cameo, Reality, Stage). Reality credits do not count as speaking credits or genres.
+- **Fan mail and stalkers** (fame 35+): 30% a year a fan-mail prompt (reply: more followers; signed photos cost 500; ignore). Fame 55+: 6% a year a stalker prompt (police 65% works; security cost 15,000; confront 40% works else -15 health; ignore escalates). A stalker you did not stop returns at 35% a year.
+- **Legacy honors:** Star on the Boulevard (age 40+, standing 75+, recognition 75+, 8+ credits), Screen Hall of Fame (50+, standing 85+, recognition 85+, 15+ credits or 2 wins), Lifetime Achievement (60+, standing 80+, 25+ credits). Attend (+mood, big buzz) or decline (small standing gain). Listed on Honors.
+
+**How it works (code):**
+- Web: `web/src/work.js` new block "Acting career depth" at the end (premierePrompt/resolveCarpet, awardCheck/awardResolve/resolveAward, scandalCheck/resolveScandal, franchiseCheck/rebootCheck/franchiseRows/seedCast, actorYear, fanCheck/resolveFan, legacyCheck/resolveLegacy, resolveActing, typecast, repAdd) plus edits to castingOdds, castingBoard, actorRatePercent, finishSeries, finishFilm, and new actorAction ops prRep, guild*, voice*, cameo*, reality*, stage*. `engine.js`: `actorYear()` after finishSeries, `resolveActing` in `choose0`. `ui.js`: `JUST_ART` for the new prompt kinds; carpet/award steps skip the in-between popup. `screens2.js`: new rows and pages otherwork, honors, genres; awards card on the credit page.
+- Swift: new `Core/ActingDepth.swift` (same function names) with the extra `ActorCareer` fields (`rep`, `guild`, `awards`, `fr`, `legacy`, `residLast`), `Credit.noms/wins/hit/reb/lin`, `Pending.step/mode/ctx`, `Character.stalk`; hooks in `Acting.swift` (castingOdds, castingBoard, rates, finishSeries/Film, franchise booking, leave), `Aging.swift`, `Events.swift`; Views: `WorkScreens.swift` rows and pages, `RootView.swift` prompt art, `GameStore.swift` (no popup between carpet/award steps).
+- New saved fields are all optional, so old saves load.
+
+**Web <-> Swift parity:** Done in both. Swift Views only parse-checked.
+
+**Tests:** `web/test/acting_depth.js` (engine: 27 pass; retries seeds because sequel offers are random), `web/test/acting_depth_ui.js` (taps the new rows and prompt chain, every prompt fits 375x667: all pass), `testActingDepth` in `CoreTests.swift`. `actor_engine.js` updated to clear queued prompts after finishing a project. `swift test`: 78 tests pass (one older random-seed test, `testPortfolioReportKidEventsAndLateRent`, failed once in a full run and passes alone; pre-existing flake). Chaos playtests (3 x 400 lives) found 0 bugs.
+
+**Files touched:** `web/src/work.js`, `engine.js`, `ui.js`, `screens2.js`, `web/dist/index.html`, `web/test/acting_depth.js`, `web/test/acting_depth_ui.js`, `web/test/actor_engine.js`, `TrueLife/Core/ActingDepth.swift`, `Acting.swift`, `Aging.swift`, `Events.swift`, `Models.swift`, `TrueLife/Views/WorkScreens.swift`, `RootView.swift`, `TrueLife/App/GameStore.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `CHANGELOG.md`
+
+**Not done / follow-ups:** Producing/directing and film festivals (owner: later, with the special career for making your own films). The premiere buzz does not change box office already rolled at release. No union strike events yet. Awards ceremony has no seasonal calendar: it happens the same age-up the project releases.
+
+
+### Changed (filmography rows show the genre picture) – 2026-12-20, Claude
+**What the owner asked for:** "Better icons for the filmography page so they're not all the same."
+
+**What changed for the player:**
+- Each Filmography row now shows its genre picture (Drama, Comedy, Horror, Sci-fi, Romance, Action, Thriller, Mystery, Western, Fantasy, Adventure, Medical, Crime, Family). Credits with no stored genre fall back to the TV season or film reel picture.
+
+**How it works (code):**
+- Web: `screens2.js` credits screen row `art:GENRE_ART[x.genre]||(...)`.
+- Swift: `Views/WorkScreens.swift` credits `Row` gets `art: Game.genreArt[x.genre ?? ""] ?? ...` (Views not compiled).
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `web/test/art.js` 0 FAIL. Swift view not compiled.
+
+**Files touched:** `web/src/screens2.js`, `web/dist/index.html`, `TrueLife/Views/WorkScreens.swift`, `CHANGELOG.md`
+
+**Not done / follow-ups:** Owner asked what the acting career is missing; suggestions given in chat (agent, awards, press, typecasting, auditions with chemistry reads, scandals, producing).
+
+### Fixed (66,000-life chaos playtest: heir item value blow-up, follower cap, free proposal) – 2026-12-20, Claude
+**What the owner asked for:** "Run 50000 playtests and every one I want focused on different character paths and features, report any bug you come across... also provide any stats that may be interesting."
+
+**What changed for the player:**
+- Heirs no longer inherit belongings worth trillions: an item bought by the parent at 65 was valued as if bought 42 years in the future for a 23-year-old heir (value = cost x 0.6^negative years). Item age now starts at the heir's age and can never go below 0.
+- Follower counts are capped: 2 billion real and 100 million fake followers per account (they were reaching 161 trillion).
+- You can propose at a free venue (the beach, cost $0) even when your cash is below zero (it said "You can't afford the beach at sunset ($0)").
+
+**How it works (code):**
+- Web: `activities.js` `itemValue` clamps years to 0; `extras.js` `continueAs` resets inherited items' `bought` to the heir's age, `socTotal` clamps follower fields (`FOLLOWER_MAX`); `actions.js` `proposeTo` only checks affordability when the venue costs money; `test/playtest.js` adds modules (loans, school, adoption, emigration, driving licence exam, romance and proposal), a net-worth-over-$1T invariant, a per-life stats summary (`fun`) and a loop guard of 2500.
+- Swift: `Game.swift` `itemValue`, `Generations.swift` inherited items, `Extras.swift` `socTotal`, `Propose.swift`. Engine package compiled and tested.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** 66,000 chaos lives (50 shards x 1,000 and 16 x 1,000, four processes in parallel, different recipe per life). Real bugs found: the 3 above; everything else was 0 bugs (the "life never ended" reports were the harness loop guard on long heir chains). After the fixes: seeds 2001 and 2002 (1,000 lives each): 0 bugs, max net worth $197-306 million, max followers 12 billion across six apps. `swift test`: 77 tests, 0 failures.
+
+**Files touched:** `web/src/activities.js, extras.js, actions.js`, `web/test/playtest.js`, `web/dist/index.html`, `TrueLife/Core/Game.swift, Generations.swift, Extras.swift, Propose.swift`, `CHANGELOG.md`
+
+**Not done / follow-ups:** About half of bot lives end homeless or with negative net worth because the bots rarely hold jobs; a human player would not. Marriage and licence paths are only lightly covered by the bots (about 1% of lives marry).
+
+### Added (slots for the remaining actor icons) – 2026-12-20, Claude
+**What the owner asked for:** "Yes, add those slots" (places for the 23 actor icons that had none).
+
+**What changed for the player:**
+- Casting board rows show a small role badge (Lead, Supporting, Bit, Ensemble, Extra; TV Regular = lead, Recurring = supporting, Guest = bit) and status badges (Booked, Closed, Limit reached, Offer).
+- Credit pages open with a big picture (film reel, TV season, renewed or cancelled TV) and have icons on the Performance, Popularity, Critical reception, Audience score, Viewership, Box office, Budget, Earnings, Fee, Commission and Take-home rows.
+- The Audition page has a casting-board picture; the "On set" section has an icon; contract popups show the negotiate picture after a raise and the decline picture after a refusal or a held price.
+
+**How it works (code):**
+- Web: `ui.js` new label helper `lab` so `il`, `statRow`, `card` and `sec` accept `"@icon|Label"` (inline 22 px picture; the name must be listed in `MI_ART` in `art_fn.js` so `make_art.py` embeds it), `screens2.js` (credit hero and labels, casting-list badges, audition hero), `art_fn.js` (`ROLE_ART`, `STATUS_ART`, `MI_ART`), `work.js` (`ask` art override by text), `shell.html` (`.mi`, `.sr.mic`).
+- Swift: `Components.swift` (`SectionTitle` and `StatBarRow` take `art:`), `WorkScreens.swift` (credit hero, card and meter pictures, "On set" icon).
+
+**Web ↔ Swift parity:** Partly. Swift has the credit pictures and On set icon. Swift is missing the casting-list role/status badges, the Audition page picture and the contract popup negotiate/decline pictures (Swift `Row` has no inline badge slot yet).
+
+**Tests:** actor, celebrity, menus, art, fame_trickle: 0 failures; screenshots of the credit page and TV roles checked. Swift engine builds; the changed Views files pass a syntax parse only (`swiftc -parse`), they were not type-checked.
+
+**Files touched:** `web/src/ui.js, screens2.js, art_fn.js, work.js, shell.html, art.js`, `web/dist/index.html`, `TrueLife/Views/Components.swift, WorkScreens.swift`, `ICONS_NEEDED.md`, `CHANGELOG.md`
+
+**Not done / follow-ups:** Swift parity items above. `award_trophy` has no slot until awards exist.
+
+### Added (44 actor career icons, placed) – 2026-12-20, Claude
+**What the owner asked for:** the actor icon sheet (from the ChatGPT prompt) to be implemented.
+
+**What changed for the player:**
+- 44 new actor icons exist. Placed now: Actor row in Special Careers, the production screen (your part, show or film, Agent, Cast & Crew, Develop Character, Practice, Publicity Stunt, Quit), a genre picture on every casting-board row (Thriller, Mystery, Western, Fantasy, Adventure, Medical, Crime and Family are new; the rest reuse the `movie_*` icons), pictures on the Acting Classes, contract offer, film contract, box office participation, extra, leave production, publicity stunt and agent search popups, and on the film release, season results, payday and final compensation notices.
+- 23 are in the folders but have no slot yet (role tier badges, status badges, credit detail cards, TV renewed/cancelled): listed in `ICONS_NEEDED.md`.
+
+**How it works (code):**
+- Art: cut from the sheet (rembg plus a colour mask for three icons that lost pieces), 256x256 transparent PNGs in `web/assets/icons` and `TrueLife/Resources/Icons`.
+- Web: `screens2.js` (production rows take an art argument, genre pictures on the casting list), `art_fn.js` (`GENRE_ART`), `work.js` (`ask` popup art by title, notice art), `shell.html` (genre image size), `art.js` regenerated (408 icons).
+- Swift: `WorkScreens.swift` rows and role rows, `Acting.swift` (`ask` sets `info.art`, notice `art:`), `Extras.swift` (`Game.genreArt`).
+
+**Web ↔ Swift parity:** Done in both for the placements above. Swift Views not built (only the engine package builds on Linux).
+
+**Tests:** actor, celebrity, menus, art: 0 failures. `swift test`: 77 tests, 0 failures. Screenshot of Movie Roles checked.
+
+**Files touched:** 44 PNGs in both icon folders, `web/src/screens2.js, art_fn.js, work.js, shell.html, art.js`, `web/dist/index.html`, `TrueLife/Core/Acting.swift, Extras.swift`, `TrueLife/Views/WorkScreens.swift`, `ICONS_NEEDED.md`, `CHANGELOG.md`
+
+**Not done / follow-ups:** Place the 23 remaining actor icons once their slots exist.
+
+### Added (actor career icon audit) – 2026-12-20, Claude
+**What the owner asked for:** "A lot of the actor career icons are missing still, I need a full list."
+
+**What changed for the player:** Nothing in the game. `ICONS_NEEDED.md` has a new section, "Actor career: full icon audit", listing every actor row, card and popup, with the 7 icons already drawn but not placed and 43 new icons still needed.
+
+**How it works (code):** Docs only. Audit read from `web/src/screens2.js` (actor, production, credits, casting screens) and `web/src/work.js` (ask popups, casting pool genres, release and season popups).
+
+**Web ↔ Swift parity:** N/A (docs).
+
+**Tests:** None needed.
+
+**Files touched:** `ICONS_NEEDED.md`, `CHANGELOG.md`
+
+**Not done / follow-ups:** Draw the 43 icons; then place them and the 7 drawn-but-unplaced ones.
+
+### Added (64 new icons from the owner's sprite sheet, first placements) – 2026-12-20, Claude
+**What the owner asked for:** "Icons to implement" (image of a sprite sheet with the ~64 icons from the wishlist).
+
+**What changed for the player:**
+- 64 new icons exist (file names as in `ICONS_NEEDED.md`). Placed now: Prison menu rows (Appeal, Bribe a guard, Cry, Escape, Gangs, Infirmary, Letter, Mind & Body, Prison Jobs, Prison Yard, Riot, Keep your head down, Work out, Library, Meditate), arrest/lawyer/plea/riot/Pulled Over popup pictures, the five Fame menu rows, Acting Classes, the Actor screens (Agent, Audition, Extra, Filmography, Movie/TV Roles, credits), the six social app tiles (list, sign-up and New Post), the Stolen vehicle strip, the chop-shop Sell row and Turn Yourself In (wanted poster).
+- Not placed yet (files are in the folders): see `ICONS_NEEDED.md` "Delivered but not placed yet".
+
+**How it works (code):**
+- Art: cut from the sheet with background removal (rembg), trimmed, centred on a transparent 256x256 canvas; the mugshot and wanted poster were cropped as rounded rectangles because their paper background was being removed.
+- Web: `ui.js` (`JUST_ART`, `prisonMenu`, `pmindScreen`, `fameScreen`, Acting Classes row, Turn Yourself In), `screens2.js` (actor rows, social rows, stolen strip, chop-shop sell row), `extras.js` (`PLAT_ART`, New Post popup art). `tools/make_art.py` re-run: 384 icons embedded.
+- Swift: `CrimeViews.swift`, `RootView.swift`, `Screens.swift`, `WorkScreens.swift` pass the same `art:` names; `Game.platArt` added in `Extras.swift`.
+
+**Web ↔ Swift parity:** Done in both for the placements above. Swift Views were not compiled (the Linux toolchain only builds the `LifeSimCore` engine package, which still builds).
+
+**Tests:** art, menus, prison_buttons, justice_shot, actor, celebrity, fame_trickle, nolicense: 0 failures. Screenshot of the prison menu checked.
+
+**Files touched:** `web/assets/icons/*` and `TrueLife/Resources/Icons/*` (64 new PNGs), `web/src/ui.js, screens2.js, extras.js, art.js`, `web/dist/index.html`, `TrueLife/Views/CrimeViews.swift, RootView.swift, Screens.swift, WorkScreens.swift`, `TrueLife/Core/Extras.swift`, `ICONS_NEEDED.md`, `CHANGELOG.md`
+
+**Not done / follow-ups:** Place the remaining icons (list in `ICONS_NEEDED.md`). `prison_cell` and tombstone emblems are not drawn.
+
+### Fixed (Swift compiled for the first time by Claude: 2 compile errors, 2 test fixes) – 2026-12-20, Claude
+**What the owner asked for:** "Compile in swift."
+
+**What changed for the player:** None.
+
+**How it works (code):**
+- Tooling: installed Swift 6.0.3 (Ubuntu 24.04 toolchain from download.swift.org, kept in the session scratchpad, not in the repo) after the owner allowed that host in a new personal environment named `truelife`. `swift build` and `swift test` now run in Claude's container.
+- Swift: `Events.swift` `rollEvents` (the curveball weighting) was too complex for the type-checker and used a non-existent type name; rewritten with explicit types (`LifeEvent`, `curveMul` copied to a local). `Acting.swift` casting-fit expression split into three typed parts (it also timed out the type-checker).
+- Tests: `testArrestThenLawyerThenPlea` expected "a felony", but the country punishment scaling makes [4,8] years become "a serious felony", so it now checks for "felony". `testTenantEventsOnlyForLandlords` crashed (index out of range) when a tenant event choice removed the only property; the test now restores it.
+
+**Web ↔ Swift parity:** Swift compiles and matches web logic; no behavior change.
+
+**Tests:** `swift build`: success. `swift test`: 77 tests, 0 failures (79 s, including the long fuzz test). Earlier ChatGPT run reported 65 of 68 passing. Still not done: a full Xcode/iPhone build of the SwiftUI views (`TrueLife/Views`, `App`, `Theme`), which the Linux toolchain cannot build.
+
+**Files touched:** `TrueLife/Core/Events.swift`, `TrueLife/Core/Acting.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `CHANGELOG.md`
+
+**Not done / follow-ups:** Build the app target in Xcode (SwiftUI views were not compiled). The swift toolchain must be reinstalled each new session unless the environment gets a setup script.
+
+### Changed (balance: lung cancer, sentence severity, getting away from police) – 2026-12-20, Claude
+**What the owner asked for:** "Rebalance the lung cancer deaths and I do want prison time to depend on the severity of the crime but... make it a tiny bit easier to get away from cops."
+
+**What changed for the player:**
+- Lung cancer yearly risk (smokers, age 30+): base 0.0015 → 0.0006, smoking-years factor now `1+min(30,years)/20` (was `1+years/15`, uncapped), and halved for people who have quit. Liver disease (heavy drinkers): 0.004×(1+years/6) → 0.0025×(1+min(30,years)/8).
+- Repeat-offender sentences are capped by crime severity: at most 1.25× the crime's top sentence if it tops out at 4 years or less, 1.4× up to 8 years, 1.5× above (was 1.5× for all). Priors and record still raise the sentence within that cap.
+- Running from the police: base chance 0.12 → 0.20, clamped 0.08–0.70 (was 0.05–0.60). Fitness, health and crime severity still change it.
+
+**How it works (code):**
+- Web: `engine.js` `diseaseRisks` (lung_cancer, liver_disease); `actions.js` `sentenceAt`, `resolveArrest` run chance; `test/playtest.js` adds sentence-size buckets.
+- Swift: `Aging.swift` `diseaseRisks`, `Actions.swift` `sentenceAt`, `Justice.swift` run chance. Not compiled.
+
+**Web ↔ Swift parity:** Done in both (Swift uncompiled).
+
+**Tests:** Classic 500 lives seed 12 and chaos 500 lives seed 13: 0 bugs. Lung cancer deaths fell from about 35% to about 11% of deaths (174 → 53-55 of 500); liver disease is about 13%, heart disease now first. Chaos sentences average 15 years per sentence (382 of 1-2, 468 of 3-7, 319 of 8-14, 694 of 15+, 35 life, including recaptures); the bots pick crimes at random so murder and bank robbery are overrepresented. Per-life prison years barely moved (bots commit 1-3 crimes a year).
+
+**Files touched:** `web/src/engine.js`, `web/src/actions.js`, `web/test/playtest.js`, `web/dist/index.html`, `TrueLife/Core/Aging.swift`, `Actions.swift`, `Justice.swift`, `CHANGELOG.md`
+
+**Not done / follow-ups:** Liver disease is still about 13% of deaths. Compile Swift. `priors`, `court`, `justice_shot`, `crimepick`: 0 failures after the change.
+
+### Fixed (death drops an open court case; chaos playtest mode) – 2026-12-20, Claude
+**What the owner asked for:** "Run the test with 500 lives and pursue different paths for every single life... report back."
+
+**What changed for the player:** If you die in the same year you are arrested (for example the stolen-car catch), the court case is cleared instead of lingering.
+
+**How it works (code):**
+- Web: `engine.js` `die()` also sets `S.case=null`. `test/playtest.js` gains chaos mode (`PT_CHAOS=1 node test/playtest.js 500 <seed>`): each life builds its own recipe (2-6 random modules, repeats, smoking/drinking, no-license, starting cash, optional early stop, ~470 unique recipes per 500 lives) and a new check that guilty verdicts add a prior and acquittals add none.
+- Swift: `Aging.swift` `die()` clears `s.courtCase`. Not compiled.
+
+**Web ↔ Swift parity:** Done in both (Swift uncompiled).
+
+**Tests:** Chaos seeds 1-4 and 11 (500 lives each, 466-478 unique recipes): 0 bugs. Classic strategies seeds 9, 10 (500 each): 0 bugs after the fix (1 before). Verdict probe: 1499 Guilty and 117 Not Guilty in seed 4, no prior mismatches.
+
+**Files touched:** `web/src/engine.js`, `web/test/playtest.js`, `web/dist/index.html`, `TrueLife/Core/Aging.swift`, `CHANGELOG.md`
+
+**Not done / follow-ups:** Balance: lung cancer is about 35% of deaths, criminal and thief lives average 25-41 years in prison, wild lives about 30. The stats counters `gifts` and `tvSeasons` in playtest.js are unused placeholders (always 0).
+
+### Fixed (playtest bugs: prison, court, heirs) – 2026-12-20, Claude
+**What the owner asked for:** "Fix everything please and re run the test with 200 lives now."
+
+**What changed for the player:**
+- Teens under 18 who leave prison (parole, appeal, bribe, escape) go back to their parents instead of being homeless. Adults are unchanged (a parent with closeness 35+ is still needed).
+- An arrest while you are in prison or on the run no longer opens a second trial. In prison the guards just write you up (prison behavior −10). On the run you are recaptured and sent back (rest of the old sentence + 0–1 years).
+- A graduation, tenant or kid prompt no longer overwrites an arrest prompt created earlier in the same year, so no court case is left hanging.
+- An heir under 16 no longer owns cars. They are held and handed over at 16 ("The cars your parent left you are finally yours to drive").
+
+**How it works (code):**
+- Web: `actions.js` `startTrial` (prison/fugitive guards), appeal/bribe/escape home type; `engine.js` release home type, grad prompt guard, ageUp releases `c.held` at 16; `work.js` tenant and kid prompts only set if `!S.pending`; `extras.js` `continueAs` stores cars in `n.held` when age<16; `test/playtest.js` loop guard 140→400 (multi-generation lives hit it; the earlier "life never ended" reports were this harness artifact, not an engine stall).
+- Swift: `Game.homeAfterJail`, `Justice.startTrial` guards, `Aging` grad/held cars/release home, `PrisonLife`, `Actions` escape, `Family`/`Rental` pending guards, `Models.held`, `Generations.continueAs`. NOT compiled.
+
+**Web ↔ Swift parity:** Done in both (Swift uncompiled).
+
+**Tests:** playtest 200 lives, seeds 1–8: 0 bugs after the fixes (before: 5 issue types). justice_shot, prison_buttons, priors, nolicense, generations, court, crimepick and fuzz: 0 failures. `swift test` not run.
+
+**Files touched:** `web/src/actions.js, engine.js, work.js, extras.js`, `web/test/playtest.js`, `web/dist/index.html`, `TrueLife/Core/Game.swift, Aging.swift, PrisonLife.swift, Actions.swift, Justice.swift, Family.swift, Rental.swift, Models.swift, Generations.swift`, `CHANGELOG.md`
+
+**Not done / follow-ups:** Held heir cars are not counted in net worth until age 16. Balance still open: lung cancer is the top cause of death and criminal lives spend 26–40 years in prison on average. Compile Swift.
+
+### Added (100-life headless playtest harness) – 2026-12-20, Claude
+**What the owner asked for:** Play-test the newest features, run 100 different lives down different paths, check the engines and logic, and report bugs.
+
+**What changed for the player:** None (test tooling only).
+
+**How it works (code):**
+- Web: `web/test/playtest.js` runs the engine in Node `vm` with no DOM. `node test/playtest.js [lives] [seed]` plays N lives across 10 strategies (actor, influencer, criminal, nolicense, thief, social, tycoon, student, wild, mixed) with a seeded `Math.random`, checks invariants after every action and age-up, and prints a JSON bug and stats report. `PT_TRACE="#<life>"` prints a per-year trace. About 12 s per 100 lives; the same seed gives the same output.
+- Swift: None.
+
+**Findings (seeds 1-6; not yet fixed):**
+- Teens (13-17) released from prison or escaped end up `home=homeless` (`canGoHome()` needs a parent with close>=35; escapes always set homeless). Probably a design gap for minors.
+- Seen in seed 1: `c.prison` and `c.fugitive` both set (thief). Seed 2 did not repeat it.
+- A court case (`S.case`) was left open after an age-up with no pending prompt (thief, mixed).
+- `continueAs` heirs aged 10-13 own a daily-driver car (`web/src/extras.js` near line 284).
+- Some lives stalled at age 44-78 (loop guard hit). Cause not found; could be a harness artifact.
+- Balance: lung cancer is the top cause of death (36 of 100); criminal-type lives average 26-40 years in prison.
+
+**Web ↔ Swift parity:** Web test tooling only.
+
+**Tests:** playtest.js added. It reports findings, not pass/fail. Swift not compiled.
+
+**Files touched:** `web/test/playtest.js`, `CHANGELOG.md`
+
+**Not done / follow-ups:** Triage and fix the findings above (web first, then Swift). Handoff block is otherwise unchanged.
+
+### Fixed (Acting income and cash-reserve mortgage qualification) – 2026-12-19, ChatGPT
+**What the owner asked for:** Recognize movie/TV pay as income for property mortgages and account for large bank balances so wealthy characters need not pay the entire property price in cash.
+
+**What changed for the player:**
+- Acting income is included in mortgage/car lending, bank loan limits/credit calculation and Finances income. Lenders count the higher of net credits paid at the current age or guaranteed active TV season and film fees after agent commission, not both; unearned box-office participation and older credits do not count.
+- Mortgages retain the 20% down payment, 7.26% annual payment on principal, and income requirement of 2.5× annual payment. An alternative approval requires remaining liquid cash to cover 5 years of the new annual mortgage payment, new property upkeep and existing annual mortgage/car/bank/student debt payments. Cash is not confiscated or frozen; only the down payment is spent. Denial explains both income and reserve requirements and the player's qualifying amounts. Cash-backed approvals say why.
+- Yearly finance report now includes actual net acting credits paid at that age; already-deposited production compensation is subtracted from the report's cash reconciliation to prevent double payment. Existing taxation rules unchanged. This is a game-specific approximation, not a simulation of actual bank underwriting.
+
+**How it works (code):**
+- Web: work.js adds actingPaid/actingIncome from existing credit and contract fields; loans.js incomeNow includes it; market.js loanTerms uses shared incomeNow plus spouse contribution, mortgageReserve calculates the alternative, buyListing checks both; engine.js finSummary and yMoney report acting earnings and avoid duplicate credit.
+- Swift: Acting.swift, Loans.swift, Market.swift, FinanceSummary.swift, Aging.swift mirror the same logic.
+- No new save fields; existing filmography and contracts supply the data.
+
+**Web ↔ Swift parity:** Implemented in both; Swift compilation pending.
+
+**Tests:** Rebuilt web/dist/index.html (2146 KB, 336 events). New web/test/actor_mortgage.js passes active TV and film compensation, old-credit expiry, no double-counting, exact screenshot loan ($5,929,200 against $5,936,614 bank balance), denial and reserve approval with only the down payment deducted, existing debt reserve and annual-report reconciliation. actor_engine.js passes. Playwright actor_market.js cannot launch (Chromium absent); loan.js and rental.js blocked by stale temp paths in this environment. Swift testActorMortgageIncomeAndReserves added but swift executable unavailable. git diff --check clean.
+
+**Files touched:** CHANGELOG.md, web/src/work.js, web/src/loans.js, web/src/market.js, web/src/engine.js, web/test/actor_mortgage.js, web/dist/index.html, TrueLife/Core/Acting.swift, TrueLife/Core/Loans.swift, TrueLife/Core/Market.swift, TrueLife/Core/FinanceSummary.swift, TrueLife/Core/Aging.swift, Tests/LifeSimCoreTests/CoreTests.swift.
+
+**Not done / follow-ups:** Verify mobile popup and Swift compilation; no overhaul of tax rules, existing income-based debt ratios, or other lending thresholds.
+
+
+### Added (curveballs: bad conversations, bad hangouts and 41 setback events) – 2026-12-20, Claude
+**What the owner asked for:** conversations with other characters shouldn't always end well. Most should still go well, but the game should mix in bad ones and throw curveballs at the player, in other systems as well, so the player's situation isn't always good.
+
+**What changed for the player:**
+- **Conversations (family, friends, partner):** the chance of a good one is now 72% at average charm and closeness (was about 50%). Charm adds up to ±8 points and closeness ±8, and it's clamped to 40–90%. A bad one costs closeness −2 to −6, mood −2 to −5 and stress +3 to +8. One in four bad ones is a **blowup** (shouting match, they storm off): closeness −8 to −15, stress up to +12, agreement meter near 0, title "Blowup". Bad results show in the red "bad" style.
+- **Spending time:** 15% of hangouts now go badly (+10% if you're barely close, under 30; +5% if your stress is over 70). Closeness −2 to −8, mood −1 to −4, stress +3 to +7, with text by relationship: partner (argument, cancelled date, phone all night), parent (lecture, bad mood), child (tantrum), friend (complaining, embarrassing you). 30% of the bad friend hangouts cost money: you cover the bill or they "borrow" $40–$200 (country-scaled). Visits in prison always go fine.
+- **Compliments:** a good one is 78% at average charm (was 85%). A bad one now costs closeness −2 to −6 (was −1) and mood −1, with three different texts (sarcasm, wrong way, strange).
+- **Pets:** playing goes wrong 15% of the time (chewed cable or lamp costing $40–$200, a bite costing 1–3 health, or a runaway costing stress +6), with closeness −2 and mood −1 to −3. A vet visit finds a problem 30% of the time and costs another $100–$600.
+- **41 new "Curveball" events** (new file `events_curveball.json`, in both versions), each only possible when it applies: 
+  - Car owners: pothole ($420), hit and run ($650), towed ($280), speed camera ($220, needs a license), and a transmission choice (pay $1,800 now, or gamble: 50% it holds, 50% it dies for $3,200 and mood −8).
+  - Homes: burst pipe for owners ($2,400), water leak for renters ($300), burglary ($900), noisy neighbors, lost wallet ($200), cracked phone ($300).
+  - Work: blamed for a mistake, forced overtime, stolen idea, a raise freeze (take it, or ask: 30% bonus of $1,500 / 70% performance −6), layoff rumors.
+  - Money: scam text ($700), tax surprise ($1,200), card fraud ($150), bad investment tip ($2,500).
+  - People: a friend borrows $500 (40% they repay, 60% you lose the money and the friend), a friend ghosts you, a parent's health scare, a parent asks for $800, a sibling blowup.
+  - Partners: a big argument, they go distant, you forget your anniversary (make it up for $150: 60% works), strange messages on their phone (confront: 55% harmless / 45% breakup).
+  - Pets: sick pet ($450), runaway pet.
+  - School: pop quiz, rumors, a bad group project. Kids: lost toy, grounded.
+  - Health: flu, sprained ankle, food poisoning.
+  - Fame: a post taken out of context (−5% followers), a tabloid story (−3% followers).
+- **Life going too well makes curveballs likelier:** Curveball events get weight × (1 + (mood − 60) / 40 + 0.3 if your family is rich): up to about ×2.3 at mood 100 for a rich player. Base weight is 0.8 each, and they join the normal pool of 336 events (now 377).
+
+**How it works (code):**
+- Web: `web/src/actions.js` adds `badHangout(p,id)` and changes the `spend`, `talk`, `compliment`, `play` and `vet` cases of `interact2`. `web/src/engine.js` adds `curveMul()` and uses it in `rollEvents`. New `web/content/events_curveball.json` (picked up automatically by `build.py`).
+- Swift: `Core/People.swift` adds `badHangout` and changes the same five cases. `Core/Events.swift` adds `curveMul` and uses it in `rollEvents`. `Core/Content.swift` adds `events_curveball` to `eventFiles`. New `TrueLife/Resources/Content/events_curveball.json` (a copy of the web file).
+- No new save fields.
+
+**Web ↔ Swift parity:** Done in both. The Swift part was not compiled (no Swift in Claude's container).
+
+**Tests:** new `web/test/curveballs.js` passes: of 400 conversations about 75% go well, 25% bad and 7% are blowups; 19% of hangouts go badly; 20% of compliments backfire; 41 events load; curveballs are 2.3× likelier at mood 100 for a rich player; car, job, partner and pet curveballs can't fire without those things; an adult-only event can't hit a 5-year-old. `court.js` was fixed: its 300-trial loops now reset `c.hist` per trial, because convictions in the loop piled up priors (from the criminal history change). `actor`, `celebrity`, `menus`, `fame_trickle`, `nolicense`, `priors`, `prison_buttons`, `fuzz`, `crimepick` and `adopt` pass. No Swift test added.
+
+**Files touched:** `web/src/actions.js`, `web/src/engine.js`, `web/content/events_curveball.json` (new), `web/dist/index.html`, `web/test/curveballs.js` (new), `web/test/court.js`, `TrueLife/Core/People.swift`, `TrueLife/Core/Events.swift`, `TrueLife/Core/Content.swift`, `TrueLife/Resources/Content/events_curveball.json` (new), `CHANGELOG.md`.
+
+**Not done / follow-ups:**
+- Coworker and tenant conversations (`web/src/work.js`) already fail about 40% of the time, so they were not changed. Dates, gifts and the other systems still need their own bad outcomes.
+- The numbers are untuned: check how it feels. The easiest dials are the 0.72 conversation base, the 0.15 hangout chance and the 0.8 event weight.
+- Possible later: curveballs for shopping (lemon cars), dating, side gigs, investments (market crashes) and social media posts that flop.
+
+### Added (new icon wishlist for the latest features) – 2026-12-20, Claude
+**What the owner asked for:** a fresh list of the icons needed for all the new features, so the app can be filled in.
+
+**What changed for the player:** None (documentation only).
+
+**How it works (code):** `ICONS_NEEDED.md` has a new section with about 70 icons in 7 groups: acting, the Fame menu, social media (six original app tiles plus post and verification icons), crime and court, the prison menu, generations and the death screen, and a few extras. Each has a snake_case file name, what it shows and where it is used. `prison_cell` is already delivered and is not repeated. The list was built from the features' code and the existing icons in `web/assets/icons`, so a few rows may still be using a generic symbol rather than being missing. Please compare the file names against that folder before drawing.
+
+**Web ↔ Swift parity:** N/A. **Tests:** None. **Files touched:** `ICONS_NEEDED.md`, `CHANGELOG.md`. **Not done / follow-ups:** nothing is wired up. When PNGs arrive, add them to `web/assets/icons` and `TrueLife/Resources/Icons` and place them in `ROW_ART` (`web/src/art_fn.js`) and the Swift equivalent.
+
+### Added (criminal history engine: priors escalate tickets, charges and sentences) – 2026-12-20, Claude
+**What the owner asked for:** take some ideas from the owner's judge game and add a very basic court system. The game should keep a criminal history. For example, if someone is pulled over with no license and already has several driving-without-a-license priors, the game should treat them accordingly: tickets that keep getting bigger, and then arrest and jail. Keep it broad for now, and expand it later as crimes get deeper.
+
+**What changed for the player:**
+- **History is kept per offense** (the charge name, e.g. "driving without a license"). A **prior** is counted when you are convicted (guilty, no contest, or lost at trial, whether the result is a fine, probation or jail), and when you get a traffic ticket. Being found not guilty, getting charges dropped, bribing your way out or getting away doesn't add one. The older overall `record` number still exists and still drives its old effects (jobs, citizenship, etc.).
+- **Court gets tougher for the same offense:** each prior for the same charge adds 25% to the sentence or fine, up to +150% (so ×1.25 at 1 prior, ×1.75 at 3, ×2.5 at 6 or more). This stacks with the old general repeat-offender bonus. Sentences are still capped at 1.5× the crime's maximum.
+- **Fine-only crimes become jail crimes:** with 3–5 priors for the same offense, the charge is raised to up to 1 year in jail (probation still possible). With 6 or more priors it becomes **1–2 years, so some jail time is certain**. The arrest screen says so: "Your record shows N priors for X. Prosecutors are pushing for jail time this time." Any prior shows that line.
+- **The verdict screen** shows a "Priors for this offense" row when you have any.
+- **Pulled-over event (driving with no license) now uses the history:**
+  - The prompt text and a new "Priors for this" row show your count.
+  - **Admit it:** ticket chance 85% with no priors, 73% with 1, 61% with 2, and **0% from the 3rd prior on (always arrested)**. Ticket price is $150–$600 (country-scaled) × (1 + 0.6 × priors): about ×1.6 at 1 prior and ×2.2 at 2. The ticket text says it's higher because of your priors. Each ticket adds a prior.
+  - **Talk your way out:** the success chance drops by 8 points per prior (minimum 5%).
+  - **Drive off:** the chance to get away drops by 5 points per prior (minimum 10%).
+- The dev "clear criminal record" command now also clears the history.
+
+**How it works (code):**
+- Web: `web/src/actions.js` adds `offKey`, `priors(offense)`, `addPrior(offense, how)`, `priorMult(charges)` and `priorWord`. `sentenceAt(years, pos, pm)` takes a prior multiplier. `startTrial` adds the priors line and the jail upgrade. `resolvePlea` applies the multiplier, records priors with `conv()` and adds the verdict row. `resolveNoLicense` and `noLicenseEvent` use priors. `web/src/dev.js` clears `c.hist`. The old `resolveTrial` path (legacy saves) was not changed.
+- Swift: `Core/Actions.swift` has the same helpers (`Game.offKey`, `priors`, `addPrior`, `priorMult`, `priorWord`, `sentenceAt(_:_:_:)`). `Core/Justice.swift` has `startTrial` and `resolvePlea`. `Core/CrimeForms.swift` has the pulled-over event. `Core/Dev.swift` clears the history. `Core/Models.swift` adds `Character.hist: [String: PriorEntry]?` and `PriorEntry {n, fines, jail, last}`.
+- Save data: new optional `hist` (map of offense → `{n, fines, jail, last}`). Old saves start with no priors.
+- I also fixed a bug from the previous commit in the Swift pulled-over code: it called `Game.px`, which doesn't exist. It's `Pr.px`.
+
+**Web ↔ Swift parity:** Done in both. The Swift part was not compiled (no Swift in Claude's container).
+
+**Tests:** new `web/test/priors.js` passes: offense names are matched ignoring "a/an/the" and case; the multiplier goes ×1 → ×2.5 and caps; with no priors about 85% of stops are tickets, average ticket cost goes up ×1.7 at 1 prior and ×2.4 at 2; from 3 priors every stop is an arrest; 3 priors raises a fine-only charge to 0–1 years and 6 priors to 1–2 years; priors lengthen real sentences (12 → 15 years in the sample). `nolicense.js` (fixed so tickets don't leak priors between its rolls), `prison_buttons`, `crimepick`, `justice_shot` and `fuzz` pass. No Swift test added.
+
+**Files touched:** `web/src/actions.js`, `web/src/dev.js`, `web/dist/index.html`, `web/test/priors.js`, `web/test/nolicense.js`, `TrueLife/Core/Actions.swift`, `TrueLife/Core/Justice.swift`, `TrueLife/Core/CrimeForms.swift`, `TrueLife/Core/Dev.swift`, `TrueLife/Core/Models.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:**
+- No screen shows your criminal history yet; only the arrest text, verdict row and pulled-over prompt do.
+- Other crimes (theft, murder, etc.) already record priors by their charge name and get the sentence multiplier, but have no custom escalation like tickets.
+- Priors never expire or get sealed.
+- The old `resolveTrial` (legacy saves) doesn't record priors.
+- Ideas for later: a record screen, parole and probation violations, expungement, judges and bail.
+- Process note: the first push of this feature (`e55aa33`) went out without this entry because of a scripting mistake; this entry was added right after.
+
+### Added (random "Pulled Over" event for unlicensed car owners) – 2026-12-20, Claude
+**What the owner asked for:** a random event for people who own a car but have no driver's license. It should only happen when they have no license and own a car, and it can end in a ticket, an arrest or jail, going through the normal court process.
+
+**What changed for the player:**
+- **When it can fire:** once per age-up, only if you have **no driver's license**, own a car, are at least 14, and aren't in prison or in the middle of another prompt. It never fires if you have a license, or if you don't own a car. Having the license or no car turns it off completely.
+- **Chance:** 12% a year if the car is your daily driver; 4% a year if the car is only parked in your garage.
+- **The prompt "Pulled Over":** shows the car, "License: None" and your criminal record. Three choices:
+  - **Admit you have no license:** 60% a ticket of $150–$600 (scaled to your country's prices) and a warning (mood −3). Otherwise you're arrested for driving without a license (0–1 years).
+  - **Talk your way out of it:** success chance 20% + charm/250 (so 20–60%), with a warning only (stress +4). Failure: you're arrested for driving without a license and giving false information (0–2 years).
+  - **Drive off:** 30% you lose the patrol car (stress +10, mood −2). Otherwise you're arrested for evading police while unlicensed (1–3 years).
+- **Arrests** add 1 to your criminal record (mood −6, stress +12) and go through the normal arrest → lawyer → plea → verdict flow. They use the country's punishment scaling, like any crime.
+- The existing 18% pull-over chance when you tap Drive without a license is unchanged.
+
+**How it works (code):**
+- Web: `web/src/actions.js` adds `noLicenseEvent()` (the yearly roll and prompt, `S.pending.kind = "nolicense"`) and `resolveNoLicense(p,i)`. `web/src/engine.js` calls `noLicenseEvent()` in the yearly money step, next to the stolen-car check, and dispatches the choice in `choose0`. `web/src/ui.js` adds the handcuffs art for the new kind.
+- Swift: `Core/CrimeForms.swift` adds `noLicenseEvent()` and `resolveNoLicense(_:)`. `Core/Aging.swift` calls it yearly. `Core/Events.swift` dispatches the choice. `Views/RootView.swift` adds the handcuffs art. No new save fields.
+
+**Web ↔ Swift parity:** Done in both. The Swift part was not compiled (no Swift in Claude's container).
+
+**Tests:** new `web/test/nolicense.js` passes: never fires without a car, never fires with a license, never fires at age 10, fires about 11% of years for an unlicensed daily driver, and each of the three choices resolves, with arrests starting the court flow. `actor`, `celebrity`, `menus`, `fame_trickle`, `prison_buttons` and `crimepick` still pass. No Swift test added.
+
+**Files touched:** `web/src/actions.js`, `web/src/engine.js`, `web/src/ui.js`, `web/dist/index.html`, `web/test/nolicense.js`, `TrueLife/Core/CrimeForms.swift`, `TrueLife/Core/Aging.swift`, `TrueLife/Core/Events.swift`, `TrueLife/Views/RootView.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** no impound, fine or license-suspension mechanics. The ticket outcome never takes the car away.
+
+### Changed (Signed stat changes and negative gifts) – 2026-12-19, ChatGPT
+**What the owner asked for:** Display the actual positive or negative change beside intensity/stat bars throughout the game and ensure gag gifts genuinely damage the relationship.
+
+**What changed:** Common actions compare pre/post stored stats and show signed changes in green/red, with actual clamped differences (e.g. a bond falling from 2 to 0 shows −2, not the attempted −50). Generic popups show up to five largest changes to fit mobile; existing custom meters receive their matching signed delta and additional changed stats appear below, without duplicating the relationship meter. Main health/mood/smarts/charm/fitness/fame bars show the latest action or birthday changes until the next action. One-off ratings (agreement, publicity intensity, casting fit, etc.) remain ratings rather than falsely showing change; publicity shows the actual popularity delta separately. Covered stats include relationships across family, school, work, tenants and cast, acting skill/performance/popularity, grades, job performance, hobbies, karma, stress, addictions, traits, prison respect/behavior, pets and tracked property/car condition. No save migration required.
+
+**Gift tuning:** Adult and child dropdowns always contain at least one guaranteed negative gift. Novelty potato trophy −4 to −10, rubber chicken −5 to −12, loose shoelace −8 to −18, empty tin −15 to −30, used toothbrush −30 to −50, glitter rock −3 to −7. Good/rare gifts unchanged. Children retain three free choices including the glitter rock.
+
+**Implementation:** web/src/actions.js statChanges/attachStatChanges in shared act wrapper, ui.js rbars/modalBars/statRow and age/choice/out handlers, shell CSS; Swift Core/Actions.swift statChanges/attachStatChanges, ModalMeter delta, PopupMeters/StatBarRow, GameStore main deltas, PersonPrompts gift parity. Fixed previous Playwright gift dropdown selector (custom dropdown, not native select).
+
+**Tests:** Web build (2144 KB, 336 events); person.js passes clamped signed delta, all six gag gifts, guaranteed bad option for both age groups, skill/karma changes, and all relationship routes. actor_engine.js passes; work.js passed including 60-life fuzz after earlier flaky vehicle loan failures. Playwright actor/actingparents/fame_trickle/actor_market launches blocked by missing Chromium. Swift unit test added, Swift toolchain unavailable. git diff --check clean.
+
+**Follow-up:** Verify exact signed label styling and popup fit on 375×667/iPhone, especially actions with many changed stats; run Swift tests and Playwright when available. The five-bar summary intentionally omits smaller secondary changes when many stats change at once. Historical filmography, one-off ratings and unchanged values are not treated as deltas.
+
+### Changed (Randomized relationship gifts across the game) – 2026-12-19, ChatGPT
+**What the owner asked for:** Replace fixed gift actions with a small dropdown of random good, silly and bad gifts everywhere, including acting contacts. Add a rare inexpensive relationship-maxing gift.
+
+**What changed for the player:** Every existing human Gift action opens a confirmation popup with five distinct priced options rolled on each opening. Adults/teens receive two good gifts, one novelty gift, one bad gift and one other regular option. Under 13 receives three free handmade and two low-priced options. The original TrueLife Keepsake replaces the fifth option on 3% of openings; $5 US base (local cost-of-living adjustment, as with other gifts) immediately raises the relationship to 100. Regular prices range from $2 to $500, with good relationships improving 3–23 points, novelties ranging from −4 to +5, bad gifts reducing 3–15, and handmade gifts varying −3 to +10. Selection is held while the popup is open; payment and relationship changes occur only on confirmation. Insufficient funds block purchase. Result includes the recipient's reaction and current relationship meter. Positive boss/teacher gifts retain work/grades bonuses, tenant gifts affect satisfaction, and cast contacts retain the once-per-year limit even when accessed through Relationships.
+
+**How it works (code):** Shared GIFTS/giftOptions/giftPrompt/giveSelectedGift in web/src/actions.js; work.js forwards work, school, tenant and acting Gift actions. ui.js uses the same Gift label for children and existing pact dropdown/confirmation handler. Swift mirrors this via Core/PersonPrompts.swift, People.swift, Work.swift, School.swift, Rental.swift and Acting.swift, including tenant-specific bond storage. Existing save structures unchanged. Pets (no Gift action), cash/vehicle/property transfers and scripted event gifts intentionally unchanged.
+
+**Web ↔ Swift parity:** Both implemented, Swift awaits compilation. No new assets or proprietary game content.
+
+**Tests:** Rebuilt web/dist/index.html (2141 KB, 336 events). person.js passes five-option uniqueness and variation over 500 seeded rolls (12 rare), opening without payment, good/bad outcomes, rare $5 max bond, invalid selection, insufficient funds, child free gift, coworker, boss, classmate, teacher, tenant, industry contact, cast annual limit and tenant satisfaction. work.js and actor_engine.js pass. Added actual cast Gift dropdown tap/selection assertions to actor.js, updated school/rental test expectations, and added Swift testRandomizedGifts. Playwright launch blocked by missing Chromium; swift executable unavailable. git diff --check passes.
+
+**Files:** web/src/actions.js, web/src/work.js, web/src/ui.js, web/dist/index.html, web/test/person.js, web/test/work.js, web/test/actor.js, web/test/school.js, web/test/rental.js, TrueLife/Core/PersonPrompts.swift, TrueLife/Core/People.swift, TrueLife/Core/Work.swift, TrueLife/Core/School.swift, TrueLife/Core/Rental.swift, TrueLife/Core/Acting.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Follow-up:** Verify dropdown and confirmation on mobile in each relationship category, and run Swift tests when toolchains are available. Tune gift costs and 3% rarity if owner requests.
+
+
+### Added (Acting skill developer command) – 2026-12-19, ChatGPT
+**What the owner asked for:** Allow the developer console to force acting skill to 100% without needing to force superstar fame, for faster feature testing.
+
+**What changed for the player:** DEV → Acting displays current skill and includes a Max acting skill (100%) button. It persists skill immediately and leaves fame, credits, agent, active productions and other character stats alone. Normal casting portfolio and callback requirements remain in force.
+
+**How it works (code):** web/src/dev.js adds devActorSkill, creating a default actor career if missing; screens2.js wires the button into the existing saved dev action path. Swift mirrors this in Core/Dev.swift and Views/DevConsole.swift. No save migration.
+
+**Web ↔ Swift parity:** Both engines and developer drawers provide the same command.
+
+**Tests:** Rebuilt web/dist/index.html; actor_engine.js passes (includes initial actor, existing actor, preservation of fame/credits/agent/renown). dev.js UI test checks the displayed value and reload persistence; browser unavailable due missing Chromium. Swift testDevActorSkill checks creation, isolation and JSON round trip; Swift toolchain unavailable here.
+
+**Files:** web/src/dev.js, web/src/screens2.js, web/test/dev.js, web/test/actor_engine.js, web/dist/index.html, TrueLife/Core/Dev.swift, TrueLife/Views/DevConsole.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Follow-up:** Run dev drawer browser and Swift tests when toolchains are available; verify mobile layout.
+
+### Changed (Random publicity stunt results) – 2026-12-19, ChatGPT
+**What the owner asked for:** Replace the bare positive/negative publicity result with a randomly selected stunt description and one intensity bar, green for positive publicity or red for negative publicity.
+
+**What changed for the player:**
+- Active movie and TV actors can confirm a random publicity stunt, without choosing the scenario. A result popup describes the stunt and public reaction, with one labeled positive or negative publicity meter (not a signed percentage).
+- Twelve original scenarios, six per polarity. Retained 60% positive / 40% negative chance and one attempt per year. Three equally likely intensity tiers: 15–39, 40–74, 75–100, two scenarios per tier. Even a strong negative reaction fills the meter red; a weak positive reaction remains green.
+- Popularity changes according to intensity (positive +2 to +12, negative −2 to −10, clamped 0–100) instead of the former flat +12/−10. Confirmation shows risk, and cancel has no impact.
+
+**How it works (code):**
+- Web: work.js actorAction chooses polarity, intensity tier, magnitude and scenario using seeded RNG; returns a structured modal with a third meter element for explicit color polarity. ui.js rbars honors optional yes/no tones without changing other meters.
+- Swift: Core/Acting.swift cast uses the same scenarios and integer-rounded popularity changes. ModalMeter gains optional tone (not saved); PopupMeters supports explicit tones passed by ResultPopup. No save migration.
+
+**Web ↔ Swift parity:** Both implemented; Swift not compiled.
+
+**Tests:** Rebuilt web bundle (2139 KB, 336 events). actor_engine.js passes 120 seeded scenarios, both polarities, intensity variation, popularity scaling, once-per-year guard, built meter HTML color overrides and prior actor tests. actor.js adds mobile popup/meter assertions and passes syntax check; Playwright cannot launch because Chromium is unavailable. CoreTests.swift adds testActorPublicityStunt; Swift executable unavailable. git diff --check passes.
+
+**Files touched:** web/src/work.js, web/src/ui.js, web/dist/index.html, web/test/actor.js, web/test/actor_engine.js, TrueLife/Core/Acting.swift, TrueLife/Core/Models.swift, TrueLife/Views/Components.swift, TrueLife/Views/RootView.swift, Tests/LifeSimCoreTests/CoreTests.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Run Playwright and Swift tests when tools are available; verify in-game popup on iPhone. GitHub Pages can cache the prior HTML for 600 seconds; after deployment use a commit-specific query parameter and verify served bytes match the rebuilt bundle.
+
+
+### Changed (Cleaner actor menu) – 2026-12-19, ChatGPT
+**What the owner asked for:** Remove the cut-off industry reputation bar at the bottom of the actor menu; it clutters the action list.
+
+**What changed for the player:**
+- Removed the industry reputation bar from both the active-production and idle actor menus. All actions, performance, cast relationships, recognition and agent reputation remain unchanged.
+- Industry reputation still develops behind the scenes and affects career progression; no additional menu or visible statistic was added.
+
+**How it works (code):**
+- Removed only the two web stat-row render calls in screens2.js and their SwiftUI counterparts. The actor state, professional reputation calculations and casting rules are unchanged.
+
+**Web ↔ Swift parity:** Both interfaces updated; Swift compilation remains unverified.
+
+**Tests:** Rebuilt web bundle (2137 KB, 336 events); actor_engine.js passes all four test groups, including reputation and casting; actor.js syntax check and git diff --check pass. Added UI regression assertions for both menus; Playwright launch blocked by missing Chromium. Swift executable unavailable.
+
+**Files touched:** web/src/screens2.js, web/dist/index.html, web/test/actor.js, TrueLife/Views/WorkScreens.swift, CHANGELOG.md.
+
+**Not done / follow-ups:** Verify the result at 375×667 and on iPhone when browser and Swift toolchains are available.
+
+
+### Changed (Organized filmography and audience analytics) – 2026-12-19, ChatGPT
+**What the owner asked for:** Make filmography a simple list of movies and individual TV seasons with performance bars, and show all other statistics when a credit is tapped. Add viewership and review data.
+
+**What changed for the player:**
+- Filmography now displays only completed credits, newest first: title, film role or TV season number, performance bar, film/TV icon and navigation chevron. Each row opens a scrollable detail page; no award icons imply awards that have not been earned.
+- Detail sections: role, character, release age, genre, studio, season, episodes and renewal outcome when known; performance, popularity (retention for TV), critic reception, audience score and audience impact; TV average viewers per episode and total episode views (not unique people); films show budget, worldwide box office and gross-to-budget multiple (not profit); pay rate, box office share, gross earnings, agent commission and take-home pay. Extras now record their exact fee and commission. No unrecorded historical earnings or review scores are invented.
+- Simulated audience score = floor((2*retention + impact + critical)/4) for TV, floor((3*popularity + critical)/4) for movies, clamped 0–100. Average TV viewership = 25,000 + 2,200*score², yielding 25K–22.025M per episode; total episode views = average * number of episodes. These are fictional in-game estimates, not a real review site's data. They reflect reception and popularity; no RNG or effect on existing balance/renewal formulas.
+
+**How it works (code):**
+- Web: work.js adds creditAudience/creditViewers, stores audience, viewers, genre, part, studio and commission percentage upon settlement; record actual background gross/commission. screens2.js creditsScreen renders navigation rows; creditScreen renders grouped metrics, registered as credit|index.
+- Swift: Core/Acting.swift Credit gains optional part/studio/cut/audience/viewers and computed audienceScore/averageViewers; finishSeries/finishFilm/background settlement capture the same metrics. Views/WorkScreens.swift uses Route.casting("credit|index") and ActorCreditContent.
+- Legacy saves use deterministic derived reviews/viewership when original metrics suffice; for TV lacking critic score, use impact in the audience formula. Unknown fields are omitted, not shown as zero. Existing pay, recognition, history and settlement unchanged.
+
+**Web ↔ Swift parity:** Implemented both; Swift not compiled.
+
+**Tests:** python3 web/build.py, node web/test/actor_engine.js and git diff --check pass. Tests assert stable audience and viewer calculations, stronger reception increases viewers, legacy fallback, film scores, persisted metadata, background commission, and prior settlement cases. Updated Playwright actor.js taps individual TV and extra credits; cannot launch (Chromium missing). Added CoreTests assertions; Swift executable unavailable.
+
+**Files touched:** CHANGELOG.md, web/src/work.js, web/src/screens2.js, web/dist/index.html, web/test/actor_engine.js, web/test/actor.js, TrueLife/Core/Acting.swift, TrueLife/Views/WorkScreens.swift, Tests/LifeSimCoreTests/CoreTests.swift.
+
+**Not done / follow-ups:** Verify device/browser UI and Swift compile when available; play-test viewership scale. No award system was added. Git pull is blocked by SSL certificate; verified remote head and tree via GitHub connector, using leased branch update.
+
+
+### 2026-12-19 — Interactive actor production and lasting industry relationships (ChatGPT)
+- Owner request: replace passive awaiting-release state with a working actor job, distinct show popularity and player performance, character development, rehearsal, cast friendships and dating, and career benefit from good performances and reputation. Implemented in TrueLife's existing UI rather than copying another game's art or layout exactly.
+- Active Actor/Occupation hub opens when a contract is signed and shows current part, production, performance and popularity separately; includes agent, Cast & Crew, Develop Character, Filmography, Practice, Publicity and Quit. Runs before next birthday for films and before each TV season. Film starts at floor(skill * .6) instead of near-max performance; practice adds 9 performance (+1 skill, three/year), development adds 8 (once/year), publicity varies popularity (once/year), quit forfeits unfinished pay and costs 4 reputation. Film skill reward is now 4 on completion, not 10 at signing.
+- Each production generates six persistent NPCs (lead, supporting, recurring, extra, director, producer) connected to real relationship records; legacy cast names/bonds migrate lazily. Contacts can be opened from production and Relationships even after production ends. Confirmed actions include conversation, compliment, spending time, gift, insult, befriending, asking out and adult consensual hookup where eligible; rehearsal is available only with current actor cast. NPCs may refuse. Existing relationship eligibility rules apply; gift costs local equivalent of $100; one attempt per action/contact/year except two rehearsals; rehearsal improves performance and skill. Friends and partners remain real relationships. No separate duplicated relationship meter.
+- Team chemistry is mean living cast relationship; it contributes to TV audience impact and film critical reception. Completed production adds or subtracts permanent professional reputation based on performance and cast bonds; reputation improves casting fit, but does not bypass existing portfolio gates. Existing agent callback/booking separation, locked fees and annual settlement retained. Active films occupy the main acting slot; background work waits until wrap.
+- Web: work.js (production/cast/actions and settlement), screens2.js (actor hub and cast/contact pages), ui.js (navigation/occupation labels), engine.js (relationship lifecycle), built dist. Swift parity: Core/Acting.swift, Aging.swift, Game.swift, Models.swift; Views/WorkScreens.swift, PeopleScreens.swift; App/GameStore.swift. New optional Codable cast contact/film cast/pop/reputation fields preserve old saves.
+- Verification: python3 web/build.py; node web/test/actor_engine.js; JS syntax and git diff --check pass. Added engine coverage for film cast persistence, confirmation, rehearsal, relationship continuity and reputation, updated 375x667 Playwright actor test and Swift CoreTests. Chromium and Swift unavailable this session: no claim of mobile UI fit or Swift compilation. Next: run browser and Swift tests, check contact and production popups on iPhone; play-test annual limits and relationship/season balance.
+
+
+### 2026-12-19 — Delayed feature film releases and box-office contracts (ChatGPT)
+- Web first: `web/src/work.js`, `engine.js`, `screens2.js`; Swift mirrors in `Core/Acting.swift`, `Core/Aging.swift`, `Core/Game.swift`, `Views/WorkScreens.swift`.
+- Speaking film acceptance records pending `actor.film` (title, role/character, genre, studio, production budget, filming age, locked fee/agent cut, score/script/performance/fame, participation%). +10 acting skill for filming, no money, credit or fame until the following birthday. Actor page shows pending film; main occupation displays character and title. Main role slot stays closed until next year, but background work is unchanged.
+- Film contract: negotiate guaranteed fee once (50% chance of +15%), and separately request 1%, 3% or 5% of worldwide ticket sales on top of fee. Any actor with an offer may ask. Below 85 acting recognition, 85 overall fame, 80 skill, eight speaking credits, or supporting/lead role, the studio withdraws the offer with a humorous rejection. Eligible stars have odds capped at 95: 75 + (renown-85) + floor((skill-80)/2) - 12*(share%-1) + 5 for leads. A failed eligible demand preserves the base offer. Decisions persist in annual flags; no rerolls. Representation commission is locked when offer is secured and applies to gross including share.
+- On first age-up after filming, critical = clamp(floor((2*script+performance)/3)+random(-15,15)); popularity = clamp(floor((score+performance+critical+fame)/4)+random(-25,25)); worldwide gross = round(budget*max(5,20+4*popularity+random(-50,50))/100). Pay = guaranteed fee + rounded share of worldwide gross minus rounded agent commission. Clear pending film, insert completed credit, award recognition and followers, queue two separate notices: Film release (film/genre/role/studio/budget/box office, popularity, critical reception, performance), then Your final compensation (fee, share, gross, commission, net). No duplicate payout.
+- Filmography retains new metrics. Older completed credits remain unchanged; optional Swift Codable fields and absent JS fields remain compatible with existing saves. TV workflow untouched.
+- Tests: rebuilt web/dist/index.html; node web/test/actor_engine.js passes novice withdrawal, superstar contract, no repeated negotiation, agent firing, no early payout, save/reload, exact payout mathematics and no duplicate settlement. Updated actor.js and actor_market.js plus Swift CoreTests for deferred payment and participation. Browser and Swift toolchains unavailable in this session, so those tests are not verified. Next handoff: run Swift compilation and 375×667 popup checks; play-test threshold and box office balance.
+
+
+### Changed (Agent scouting and yearly television notices) – 2026-12-19, ChatGPT
+**What the owner asked for:** Replace guaranteed agent hiring with a search that may return no interested agent, and present individual agents with reputation, age, tenure and clients. When aging up in a TV role, show three separate notices for season performance, earnings and renewal/cancellation.
+
+**What changed for the player:**
+- Agent search is available under Actor and On set. Confirm the local equivalent of $750 per search, maximum three searches/year; insufficient funds do not consume an attempt. Failed searches cost the fee. Base interest chance is min(90, 8 + floor(skill × .35) + min(25, 4 × completed credits) + floor(total fame × .30))%. Searches may fail even at maximum fame.
+- One candidate per successful search; existing agents Rae Benton, Leo Vale and Nia Park retain commission 8/12/16% and callbacks +12/22/32 points. Reputation 38/67/93, ages 34/47/58, tenure 6/18/30 years, two original fictional client names each. These are fixed profiles for now. Starter always eligible; middle agent requires skill 45+ and one speaking credit OR skill 20+ and fame 25+; elite requires skill 75+, four speaking credits and fame 40+. Fame 40+ prioritizes best available; otherwise random among eligible. Previously surfaced agents do not reappear in the same year. Players can sign or decline; reopening an outstanding offer is free; existing signed agents can be fired. Agents still affect callbacks, not conditional booking.
+- Annual TV settlement produces three consecutive notices: Season results (series/genre, part, studio, season, episode count; popularity, critical reception, performance); Payday (rate, episode count, gross, locked commission and take-home); Next season confirmed/Series cancelled (series, part, studio, seasons aired, popularity and audience impact). Critical reception = floor((2 × script + performance + impact)/4), clamped 0–100. Popularity is the existing audience retention score. Renewal odds unchanged (average impact and retention, capped at 95%). Settlement credits money once at age-up before notices; existing per-episode rates and locked commissions stay intact. Filmography retains critical reception for new seasons.
+
+**How it works (code):**
+- Web: `work.js` extends CASTING.agent, adds agentSearchOdds and profile/search/sign/decline actions; `finishSeries` pushes three ordered NOTICES; `screens2.js` adds agent row to On set and shows critical reception in filmography. Existing modal queue is reused.
+- Swift: `Core/Acting.swift` mirrors the new actions, odds and three notices; `Views/WorkScreens.swift` mirrors the On set row and credit meter. Exported shared CASTING table to world.json. New optional Credit.critical field is backwards-compatible; agentOffer (index+1), agentSeenN and agentSearch are existing annual-use flags, no save migration needed. Signed agent indices unchanged.
+
+**Web ↔ Swift parity:** Implemented in both; Swift compilation unverified this session.
+
+**Tests:** `node web/test/actor_engine.js` passed against actual built JS: verifies unauthorized signing, unsuccessful paid search, successful profile persistence, fire, high-fame agent access, decline, insufficient funds, ordered notices, exact net payment, duplicate-payment protection, renewal and cancellation. Updated `web/test/actor.js` exercises search UI, save/reload, three notice screens and sizes; Chromium executable absent in this session so not run. Updated Swift testActorCareer verifies agent search and persisted offer, season notices and no double pay; swift command absent so not compiled. Web build and git diff --check pass.
+
+**Files touched:** `web/src/work.js`, `web/src/screens2.js`, `web/dist/index.html`, `web/test/actor.js`, `web/test/actor_engine.js`, `TrueLife/Core/Acting.swift`, `TrueLife/Views/WorkScreens.swift`, `TrueLife/Resources/Content/world.json`, `Tests/LifeSimCoreTests/CoreTests.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Run actual browser size tests and compile Swift when tools are available; iPhone validation and full-career balancing remain outstanding. Agent names, ages, clients and reputation are fixed rather than generated. Git pull SSL certificate failure; verified branch via GitHub connector before edits and push using expected parent.
+
+### Changed (Agents get auditions, portfolios win roles; background work) – 2026-12-19, ChatGPT
+**What the owner asked for:** Agents should significantly improve the chance of securing auditions, not the chance of winning a role once seen. Even highly trained newcomers must build a portfolio on smaller projects before major productions. Make extra work a cheap, accessible way to gain experience, and keep firing agents and commissions.
+
+**What changed for the player:**
+- The agent's former booking bonus is removed; an eligible actor's conditional booking percentage is identical with or without an agent. Agents still improve callback odds and add two audition requests/year. Agent terms identify the callback bonus: 12/22/32 points within the represented callback formula; commission is still 8/12/16%. Fire the agent from the Actor page, even during a TV contract. Existing offers and contracted commission remain honored.
+- Casting calls display Independent / Studio / Major studio. Score below 45 = independent, 45–74 = studio, 75+ = major; film budgets are 0.1–4m, 8–30m and 40–150m respectively. New TV pilots (0 popularity) are independent. Even with an agent and 100 skill/fame, no speaking credits means no major studio roles. All speaking roles first need a portfolio credit.
+- Speaking credits needed for minor/supporting/lead: independent 0/0/2 (independent supporting requires two background credits if no speaking credit); studio 1/2/3; major studio 3/4/5. Existing filmography and completed TV seasons count. Skill requirements: independent base 12/35/65 minus existing social discount (max 15, floor 8); studio floor 25/40/65; major floor 45/60/75. No agent can override gates. Booking still depends on skill, credits, fame and production competition; new formula removes +agent bonus from previous one.
+- Extra is accessible under Actor and under Audition. There are three distinct film background calls each year (formerly one); apply, receive selection/rejection, and accept or decline. Selection chance is min(95,80+3×completed credits+floor(skill/10))%; unaffected by agent. Gross pay $100–250, plus 3 acting skill and one background credit on completion, +1 recognition capped at 12 as before. Extra jobs do not use the main audition budget or speaking role slot, and failed/declined calls cannot be retried in the same year. Existing completed credits retain their original pay and skill.
+- Once selected, the pay and applicable commission are locked. Agent commission is deducted from background jobs too. No extra work while currently filming an ongoing TV role (existing constraint).
+
+**How it works (code):**
+- Web: `work.js` changes `castingBoard`, `castingOdds`, `actorAction`, adds `productionTier`, `productionLabel`, `nextExtra`. `screens2.js` adds the audition route's Extra row and shows the production tier. `yr.uses` keeps extra offers using existing offer/rate flags; `extraRead<key>` records submissions. No new save schema.
+- Swift: same in `Core/Acting.swift` and `Views/WorkScreens.swift`, including initializing optional annual use flags before persisting first extra offer. Existing credits and old saves are retained.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** 375×667 `web/test/actor.js` exercises the extra menu, application, acceptance, TV contract and renewal, film casting. `web/test/actor_market.js` asserts all three extra payouts and credits, requires an explicit offer, checks no major role with high skill but no speaking credits, verifies identical booking and improved callback with an agent, and preserves quote/commission after firing. Both pass. Swift `testActorCareer` and `testActorMarket` mirror these checks; celebrity and crossover tests included in targeted run. All four targeted Swift tests passed. SwiftUI parse only, not built on iPhone.
+
+**Files touched:** `web/src/work.js`, `web/src/screens2.js`, `web/dist/index.html`, `web/test/actor.js`, `web/test/actor_market.js`, `TrueLife/Core/Acting.swift`, `TrueLife/Views/WorkScreens.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Full-career balance play-test and native iPhone UI check. Git pull SSL certificate error persists; verified latest branch via GitHub connector before editing and pushing with expected head.
+
+### Changed (Acting market and career progression) – 2026-12-19, ChatGPT
+**What the owner asked for:** Actor pay, casting access and success should respond to acting skill, fame, professional experience and representation. Unknown untrained actors should struggle, established actors should have more opportunities and make more money.
+
+**What changed for the player:**
+- Speaking parts still require a background credit, minimum skill (12/35/65 for minor/supporting/lead, reduced by social fame by at most 15 but never below 8), and a prior speaking credit for lead. No agent or fame can bypass training and experience. Background work remains a paid entry point.
+- Callback and booking are separate. A low-skill unknown independent actor can have about 1% callback and 2% booking if seen; representation greatly improves access but does not guarantee a role. Skilled, recognized actors with completed speaking credits can get callbacks even without an agent; representation still improves both stages.
+- New gross offers scale directly with skill, total fame, speaking credits, and previous earned income. Extras' rates are unchanged. Annual audition limit starts at 5, adds 2 for representation, 1 per 20 fame, and 1 per 2 speaking credits (up to 3); max 15. Standard 10 film and TV listings each expand to 13 with skill 65+, fame 30+, and 2 speaking credits; to 16 at skill 85+, fame 65+, and 4 speaking credits. Bonus listings are high-quality supporting/regular and lead calls.
+- Gross rate and agent commission are locked when a role is offered; signed TV seasons retain the agreed per-episode rate, including renewals. A drop in skill/fame or changing agents cannot invalidate an already-open offer or alter its terms. Old outstanding offers use the former earnings-only quote; existing show contracts are unchanged. Negotiate still adds 15% if accepted. Fame meter/menu thresholds are unchanged.
+
+**Implementation details / tuning:** `actorPayFactor` retains the previous-year earnings brackets (1/1.5/2/4/8). The new gross quote percent is round((45 + floor(skill×0.9) + floor(fame×1.6) + 4×min(12,speaking credits)) × (1 + 0.45×(actorPayFactor−1))), capped at 1200. Role base pay is multiplied by this percentage. Fit = clamp(floor(skill×0.65) + min(20,2×all credits+3×speaking credits) + floor(fame/5) + floor(social fame/8) − 8×(tier−1)). Independent callback = min(90,1+floor(fit/12)+floor(fame×0.55)+min(18,3×speaking credits)); represented callback = min(98,38+2×agent bonus+floor(fit×0.45)+floor(fame/5)). Booking = clamp 2–97 of fit+agent bonus+floor(fame/10)−floor(score/5)−8 when eligible, otherwise 0. Annual flags store `rate<call key>` alongside existing `offer<call key>`; no schema migration. Premium listing length preserves any outstanding offer. Social crossover bonus and growth from Claude's previous commit retained; fit now uses total fame plus social-specific bonus.
+
+**Tests:** `web/test/actor_market.js` tests no-skill gate, agent advantage, skill/fame/experience pay increase, extra calls and audition budget, offer access/rate/commission after losing fame and agent. Example same minor role with low skill: 6,264 gross; high skill 13,608; high skill/fame 27,432; plus experience 29,160 (test fixture, not fixed payouts). Existing actor, celebrity, acting-parent and fame-crossover tests passed at 375×667. Swift `testActorMarket` additionally round-trips the save; updated `testActorCareer` to assert the quote at the moment of audition. All four targeted Swift tests pass; WorkScreens.swift parses, not yet tested on iPhone.
+
+**Files:** `web/src/work.js`, `web/src/screens2.js`, `web/test/actor_market.js`, `web/dist/index.html`, `TrueLife/Core/Acting.swift`, `TrueLife/Views/WorkScreens.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `CHANGELOG.md`.
+
+**Follow-up:** Balance needs full-career play-testing. Existing signed TV contracts do not get automatic raises; future deals quote the current actor's market value. No unrelated fixes in this change. Git HTTPS pull blocked by certificate error; synced exact branch tree at Claude commit `35a86aa` and used GitHub connector fast-forward with expected head.
+
+### Added (fame trickles between acting and social media) – 2026-12-18, Claude
+**What the owner asked for:** fame should spread to other parts of the game. A social media star can use that following to get into acting, and the other way round. A famous actor's social following should creep up slowly every year, and a post should go up a lot.
+
+**What changed for the player:**
+- **Acting → social media (any non-social fame, mostly acting).** "Trickle" = (fame − 5) / 95, so it is 0 below 5 fame and about 0.79 at 80.
+  - Every age-up, each account gains (200 × trickle + 5% of its followers × trickle) × the app's growth factor × a random 0.7–1.3. At 80 fame, a 10,000-follower account gains about 600 a year on top of the normal growth. The yearly social line adds "N of them followed you because you're famous."
+  - Signing up for a new app gives trickle² × 8,000 × the app's growth factor extra fans, mentioned in the signup text when it's 100 or more.
+  - Every post and live stream gets × (1 + trickle^1.5 × 6): about ×1.9 at 30 fame, ×2.9 at 50 fame and ×5 at 80 fame.
+  - Social media fame itself doesn't count here, so a creator can't boost themselves in a loop.
+- **Social media → acting.** The social media fame score (0–100, from real followers) counts as follows:
+  - Casting fit gets + floor(score / 6), which raises both callback and booking odds.
+  - The skill needed for each role tier drops by floor(score / 5), up to 15. The "first credit as an extra" rule stays.
+  - The first speaking credit gets a one-time crossover bonus of round(score × 0.3), up to +30 acting recognition, when the score is 20 or more. The log says "Your social media following turned out to watch."
+
+**How it works (code):**
+- Web: `extras.js` adds `fameSocialPart`, `fameOther` and `fameTrickle`, and changes `socJoin`, `socPost` and `ySocial`. `work.js` changes `castingOdds` and `actorRecognition`, and adds a one-time `actor.xover` flag.
+- Swift: the same changes in `Core/Fame.swift`, `Extras.swift` and `Acting.swift`, plus an optional `ActorCareer.xover: Bool?` field so old saves load.
+
+**Web ↔ Swift parity:** Done in both. The Swift part was not compiled (no Swift in Claude's container).
+
+**Tests:** new `web/test/fame_trickle.js` passes: no fame gives no trickle, 80 fame gives a trickle of about 0.79, an actor's accounts gain about 600 followers more than a non-famous one, social followers raise casting fit from 38 to 49, and the crossover bonus works. `actor.js`, `celebrity.js` and `menus.js` still pass. New Swift test `testFameTrickleBetweenActingAndSocialMedia` is written but not run.
+
+**Files touched:** `web/src/extras.js`, `web/src/work.js`, `web/dist/index.html`, `web/test/fame_trickle.js`, `TrueLife/Core/Fame.swift`, `TrueLife/Core/Extras.swift`, `TrueLife/Core/Acting.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** other fame sources (music, sports) already count as "non-social fame" and trickle too, but have no own crossover bonus. Numbers are untuned: check how it plays.
+
+### Changed (Parents can decline acting lessons) – 2026-12-18, ChatGPT
+**What the owner asked for:** Under-18 actors should ask parents to pay when they cannot afford acting classes. Parents should sometimes refuse based on family finances and overall well-being rather than always funding lessons.
+
+**What changed for the player:**
+- Acting Classes (age 8+) shows session cost, personal balance, remaining classes and cumulative family spending. Minors who can afford it can pay themselves; otherwise they can ask a living parent. Adults still self-pay. Local base cost 150 and gain 6 skill per completed class, up to 3 classes per year.
+- Approval is random and takes household wealth, parent relationships, individual parent wealth, living parent count, siblings and previously funded sessions this year into account. Base poor/middle/rich chances 18/60/88%; adjust by floor(mean parent bond/4)−12, floor(mean parent wealth/10)−5 (missing wealth defaults 50), −10 if one living parent, −4 per living sibling, −12 per previous parent-funded class this year. Clamp 3–95%; no parent or a prior refusal that year yields 0. Example two parents with 50 bond/wealth and no siblings: 18/60/88% initially.
+- On approval the family pays and cumulative family spending increases, player balance unchanged. On refusal there is a distinct response, no charge or skill gain, no completed class consumed, and requests are blocked until next age-up (prevents reroll spam). Self-funded classes remain available if affordable even after refusal. With no living parent, only self-funding is possible.
+
+**How it works (code):**
+- Web work.js: actingParentOdds checks household/parent data and yearly uses; actorAction handles lesson/train/paylesson and existing modal routing.
+- Swift Acting.swift: mirrors approval calculation and flows; existing casting purchase popup handles the buttons.
+- No new save fields. Existing optional actor.familyPaid tracks cumulative approved fees; year uses actingParentPaid and actingParentNo track yearly pressure and refusal. Family finances are an approximation via existing household wealth tier and parent wealth/bonds; individual parents do not have separate cash accounts.
+
+**Web ↔ Swift parity:** Both engines and existing popup flows implemented.
+
+**Tests:** Chromium 375×667 actingparents.js passed poor vs rich odds, bond effects, no self-pay button when broke, refusal, annual cooldown, self-funding, family approval, spending pressure and save reload. actor.js child approval fixture seeded, regression passed. Swift 6.0.3 testActingParentFunding, testActorCareer and testCelebrityProgression passed; native iPhone UI not built. Full suite not rerun.
+
+**Files touched:** CHANGELOG.md, web/src/work.js, web/dist/index.html, web/test/actor.js, web/test/actingparents.js, TrueLife/Core/Acting.swift, Tests/LifeSimCoreTests/CoreTests.swift.
+
+**Not done / follow-ups:** Individual parent bank accounts and dynamic household budget not yet modeled; other paid childhood outings retain their existing rules. Normal git pull blocked by SSL certificate; checked remote head and matched local base tree, then pushed with guarded connector.
+
+### Changed (Show fame meter at first recognition) – 2026-12-18, ChatGPT
+**What the owner asked for:** Main-screen fame meter should appear as soon as the player has any amount of fame, not at 50%.
+
+**What changed for the player:**
+- Gold Fame stat appears alongside other main stats at 1% or more and hides at zero. Fame activities still unlock at 10%. No change to fame ranks, payout rates or progression.
+
+**How it works (code):**
+- Web: ui.js renderMain checks fame() > 0.
+- Swift: MainView.swift StatsPanel checks game.fame > 0.
+- No new save fields or migration.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** Chromium 375×667 celebrity.js passed assertions for 0% hidden, 1% visible with menu locked, 9% menu locked, 10% both visible, and return to zero hidden, plus existing celebrity flow. SwiftUI syntax parsed; existing testCelebrityProgression engine test passed; native UI not built.
+
+**Files touched:** CHANGELOG.md, web/src/ui.js, web/dist/index.html, web/test/celebrity.js, TrueLife/Views/MainView.swift.
+
+**Not done / follow-ups:** iOS device check remains pending. Normal git pull still blocked by SSL certificate; verified remote head and local base tree and used guarded connector push.
+
+### Added (Actor progression and celebrity activities) – 2026-12-18, ChatGPT
+**What the owner asked for:** Let actors progress from small-time performers to stars through roles, pay and followers; show a main-screen fame meter when famous; unlock a Fame activities menu at 10% with book, commercial, crash out, photo shoot and talk show.
+
+**What changed for the player:**
+- Actor career card shows rank, recognition, completed credits and lifetime net acting earnings. Aspiring before first credit, Small-time below 25 recognition, Working at 25, Established star at 50, Major star at 70, Screen superstar at 90. Extras add one recognition each, capped at 12 without reducing existing recognition. Speaking credits and completed TV seasons gain max(1, 2 × role tier + floor(impact/20) + min(5, floor(log10(max(1,net pay))) − 2)); tiers 1 bit/ensemble, 2 supporting/regular/recurring, 3 lead. Film impact averages script score and skill; TV uses audience impact. Real followers per joined platform increase by 25 × gain² + floor(net pay/50).
+- New film and TV offers scale by prior-year cumulative net acting credits: 1× below 100k, 1.5× at 100k, 2× at 500k, 4× at 2m, 8× at 10m. Same-year credits excluded so quotes stay fixed for that age. Existing signed television contracts keep their rate.
+- Fame activities appear in Activities at overall fame 10/100 (hidden below 10 or in prison). The gold main-screen stat appears only at 50/100, the established Famous threshold. The Fame menu shows current score and status at any unlocked level, with five rows in the owner's requested order using TrueLife styling.
+- All five actions require confirmation and are each limited to once per year. Book (memoir): local base 1000 publishing cost, per-copy royalty base 3, copies = rounded (1000 + 2 × fame²) × random integer 50–150 / 100. Net profit paid immediately, +2 reputation. Commercial: base 2500 + round(1.5m × t³), +1 reputation. Photo shoot: 1500 + round(150k × t³), +3. Talk show: 4000 + round(75k × t³), +3. All localized via px/Pr.px; t = max(0,(fame−10)/90). Commercial pays base 1,502,500 at 100 fame. Non-crash actions also add fame × 20 real followers to each existing account.
+- Crash Out: 45% chance fans support the rant (+6 reputation, +12% real followers); otherwise −10 reputation and −15% real followers. No cash payout. Reputation adjustment capped −30…+30, applies to existing overall fame sources; dropping below 10 hides the menu. Dev fame override remains exact.
+
+**How it works (code):**
+- Web work.js: actorRank, actorPayFactor, actorRecognition, actorFans; use in castingBoard, finishSeries and actorAction. extras.js: fame adjustment, fameAvailable, fameQuote, fameAction and FAME_ACTS. screens2.js: career card. ui.js: gold meter, Fame menu/favorite item, handler and camera icon.
+- Swift Acting.swift and Fame.swift mirror progression/pay/followers/activities. Models.swift optional fameRep preserves old saves; web uses absent value as zero. Year flags already reset each year. MainView/Screens/RootView/WorkScreens/Components plus GameStore wire menus, stats, icon and confirmations.
+- Existing renown and credits preserved; no new migration required. Career income is cumulative take-home pay, not gross. Book sales are one-time, not ongoing royalties.
+
+**Web ↔ Swift parity:** Both engines and menus implemented; SwiftUI parsed only, not device-built.
+
+**Tests:** Playwright 375×667 celebrity.js covers fame hidden at 9/unlocked at 10, main meter threshold, extra cap, career pay factor, follower gains, all five confirmations, payouts, popup fit, yearly limits and persistence. actor.js, fame.js and menus.js regression checks passed. Swift 6.0.3 testCelebrityProgression, testActorCareer and testFameAndFameEvents passed. Full suite not rerun.
+
+**Files touched:** CHANGELOG.md, Tests/LifeSimCoreTests/CoreTests.swift, TrueLife/App/GameStore.swift, TrueLife/Core/{Acting,Fame,Models}.swift, TrueLife/Views/{Components,MainView,RootView,Screens,WorkScreens}.swift, web/src/{extras,screens2,ui,work}.js, web/test/celebrity.js, web/dist/index.html.
+
+**Not done / follow-ups:** Longer career balance testing and the iOS device build. No passive book royalties, custom book titles or advanced celebrity events yet. Normal git pull is blocked by certificate error in this environment; checked active remote head and matched local staged base tree, then pushed via GitHub connector with expected-head protection.
+
+### Changed (Acting classes, auditions and ongoing TV seasons) – 2026-12-18, ChatGPT
+**What the owner asked for:** Make the industry hard to enter, require skill and experience, let children train with parental funding and adults pay for lessons, and make TV contracts last across years with practice, pay and audience-driven renewals.
+
+**What changed for the player:**
+- Activities → Mind & Body → Acting Classes starts at 8. Three sessions per year at a local base price of $150 each add 6 skill each, capped at 100. A living parent covers minors and the family spending total is shown. Adults pay their own balance. Parents have no individual cash account in this game.
+- At 14, get a credit as an extra before requesting speaking roles. Bit/ensemble requires skill 12, supporting/regular/recurring 35, lead 65 plus a prior speaking credit. Failed requests give no skill. The five requests per year now check callback and casting separately. Fit = skill + up to 15 for credits (3 each) − 12 per tier above entry, clamped 0–100. Callback is 1 + floor(fit/10)% independent or 64 + agent bonus + floor(fit/4)% capped at 98 with an agent. If seen, booking is fit + bonus − floor(score/5) − 5, clamped 2–95%. Agents still take 8/12/16% and give 6/11/16 points.
+- TV shows display character, producer, role, years running, popularity, script quality and fit. Recurring deals cover 3–8 episodes, others 6/8/10/12/16/22/24. One negotiation per offer has a 50% chance of +15% per episode. Accepting starts a season without immediate pay. The contract keeps the quoted commission across renewals. Movie and extra pay stays immediate.
+- Tap the current show under Actor. Starting performance is 60% of skill. Practice up to 3 times per season (+9 performance, +1 skill), develop the character once (+8 performance), or try publicity once (60% +12 popularity, otherwise −10). Talk and rehearse once each per cast member for +10 relationship each. Rehearsal adds 4 performance or 7 at relationship 50+. Quitting forfeits current pay and keeps the main booking slot occupied for this year.
+- Each age-up pays rate × episodes less rounded commission, even on cancellation. Performance, audience impact, retention and earnings are shown at the finale and recorded in filmography. Impact averages performance twice, script and popularity with ±12 variation. Retention averages impact twice and popularity with ±10. Renewal uses the average of impact and retention capped at 95%, with no renewal while retired or in prison. Each completed season adds 4 skill and floor(impact/8) fame.
+
+**How it works (code):**
+- Web work.js adds castingOdds and finishSeries, changes castingBoard and actorAction. engine.js calls settlement after annual reset and displays the character and show. ui.js adds training and screens2.js adds production management and season credits.
+- Swift Acting.swift mirrors the engine. Aging.swift and Game.swift handle settlement and occupation. Screens.swift and WorkScreens.swift expose the controls.
+- Optional actor.show stores the active contract, season year, performance, popularity and cast. Optional familyPaid and credit details preserve old saves. Existing paid TV credits stay historical to avoid paying twice. Annual uses reset practice, outreach, negotiation, and class limits.
+
+**Web ↔ Swift parity:** Both engines and menus implemented. SwiftUI syntax checked, no iPhone build.
+
+**Tests:** Chromium 375×667 web/test/actor.js passed class payments, entry barriers, agent advantage, offer negotiation, save reload, practice, rehearsal, publicity, annual pay, renewal, cancellation, film pass/accept and duplicate payment checks. menus.js passed. Swift 6.0.3 passed testActorCareer, testFameAndFameEvents, testTeenPaysOrAsksParents and testUndoRestoresEverythingBeforeAgeUp. Full suite not rerun.
+
+**Files touched:** `Tests/LifeSimCoreTests/CoreTests.swift`, `TrueLife/Core/Acting.swift`, `TrueLife/Core/Aging.swift`, `TrueLife/Core/Game.swift`, `TrueLife/Views/Screens.swift`, `TrueLife/Views/WorkScreens.swift`, `web/dist/index.html`, `web/src/engine.js`, `web/src/screens2.js`, `web/src/ui.js`, `web/src/work.js`, `web/test/actor.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Check iPhone layout in Xcode. Cast interactions cover conversation and rehearsal. Broader co-star relationships and random on-set events remain future work.
+
+### Added (Actor special career) – 2026-12-18, ChatGPT
+**What the owner asked for:** Make Actor the first special career with agents, movie and television auditions, extra work and a phone layout based on seven supplied screenshots.
+
+**What changed for the player:**
+- Occupation → Special Careers → Actor opens at age 14 unless retired or imprisoned. Paid projects can coexist with a day job. The header shows Actor for a booked year and the following year if jobless. At 50 acting fame it shows Famous Actor.
+- Agent offers three choices. Rae takes 8% for +6 percentage points, Leo 12% for +11, Nia 16% for +16. Signing and dismissal are free. An existing audition offer keeps its quoted cut after dismissal.
+- Each age brings 10 film calls and 10 TV calls. Film shows script quality and TV shows popularity, including one new show. Tap for the part, genre, rating, director, producer, budget, pay, commission, net and odds. Five auditions, one speaking project and one separate extra opportunity per year. A failed audition closes that call. Pass, accept or let a 50/50 roll choose. A background search always finds one role until accepted or passed.
+- Per-project pay is immediate. Extras earn $300–$1,900. Film and TV rates use $1,200 for bit/ensemble, $5,000 for supporting/recurring/regular, $16,000 for lead, multiplied by 2 + floor(score/10). Recurring TV pays 3 episodes, all other TV roles pay 8. The agent takes a rounded percentage of the gross. Filmography records net pay, title, role and age.
+- Odds start at 87 minus 20 per tier (1–3) minus floor(score/5), plus floor(skill/2), floor(fame/5) and agent bonus, capped at 5–95%. Each audition adds 2 skill. A background shoot adds 6 skill and 1 fame. A speaking project adds 10 skill and 3 × tier + floor(score/10) fame. Both cap at 100.
+
+**How it works (code):**
+- Web work.js contains CASTING, castingBoard and actorAction. screens2.js renders the menu, boards and credits. ui.js routes taps and persists offers. shell.html styles the lists and offers. engine.js and extras.js integrate occupation and fame.
+- Swift Acting.swift implements the same engine using CASTING exported to world.json. Preserved the existing unrelated PRISON_ACTS table. WorkScreens, RootView, Screens and GameStore handle navigation and choices. Models, Game and Fame integrate character state.
+- Optional actor holds skill, renown, credits and agent index. Existing annual uses store reads, closed calls, offers (commission + 1), screenRole and background. Old saves need no migration.
+
+**Web ↔ Swift parity:** Both engines and menus implemented. iOS layout still needs a device check.
+
+**Tests:** Chromium at 375×667 passed web/test/actor.js (menu taps, rejection, agent, extra, cancellation, TV quote across reload and dismissal, replay rejection, film pay, pass and age rollover) and menus.js. Swift 6.0.3 compiled LifeSimCore. testActorCareer and testEmergencyTriage passed. SwiftUI syntax passed swiftc -parse, no Xcode build. See below for unrelated suite issues.
+
+**Files touched:** `Tests/LifeSimCoreTests/CoreTests.swift`, `TrueLife/App/GameStore.swift`, `TrueLife/Core/Fame.swift`, `TrueLife/Core/Game.swift`, `TrueLife/Core/Models.swift`, `TrueLife/Resources/Content/world.json`, `TrueLife/Views/RootView.swift`, `TrueLife/Views/Screens.swift`, `TrueLife/Views/WorkScreens.swift`, `web/dist/index.html`, `web/src/engine.js`, `web/src/extras.js`, `web/src/screens2.js`, `web/src/shell.html`, `web/src/ui.js`, `web/src/work.js`, `web/tools/export_world.js`, `TrueLife/Core/Acting.swift`, `web/test/actor.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** This first version resolves shoots on acceptance. Multi-year renewals, on-set events and awards are outside this pass.
+
+### Fixed (Swift build blockers found during Actor verification) – 2026-12-18, ChatGPT
+**What the owner asked for:** Implement the actor career in the shared project. Existing compiler errors blocked Swift verification.
+
+**What changed for the player:** None.
+
+**How it works (code):**
+- Swift now calls the existing Fmt.cap and Fmt.list helpers, renames the riot variable using the reserved word guard and closes the missing scopes in ExamPopup and FinancesPopup.
+- Web and save changes are unrelated to these fixes.
+
+**Web ↔ Swift parity:** Swift only.
+
+**Tests:** The engine builds. SwiftUI files parse. 65 of 68 tests passed consistently or finished successfully with a longer timeout. testPortfolioReportKidEventsAndLateRent failed in isolation but passed in the full run. The arrest assertion failed and the tenant test crashed in both runs.
+
+**Files touched:** `TrueLife/Core/CrimeForms.swift`, `TrueLife/Core/Generations.swift`, `TrueLife/Core/Grave.swift`, `TrueLife/Core/Justice.swift`, `TrueLife/Core/PrisonLife.swift`, `TrueLife/Views/RootView.swift`, `TrueLife/Views/FinancesPopup.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Investigate the unrelated tests and build the iOS target in Xcode.
+
+### Fixed (Emergency Room triage and treatment) – 2026-12-18, ChatGPT
+**What the owner asked for:** Require an actual emergency, refer routine problems to a doctor and explain what happened during treatment.
+
+**What changed for the player:**
+- No active diagnosis or injury → “ER admission declined” even at 1 health. A stale confirmation cannot start care. Routine conditions → Doctor or, for adults with a first condition rated h ≥ 5, Specialist. No charge, stat change or visit used for triage or cancellation.
+- Concussion, broken leg and broken arm qualify directly. Heart disease, asthma, pneumonia and diabetes trigger acute symptoms at health ≤ 25, once per condition per year. The first eligible case in that order gets a symptom prompt, exact quote, Go to the ER and Cancel.
+- Confirmed care keeps the two visits/year limit, adult local price based on $1,500–$6,000, free care under 18, +8–15 health and +4 stress. Replaces the roll on every condition with treatment of the selected injury only. Stabilized illnesses remain for follow-up.
+
+**How it works (code):**
+- Web: activities.js → ER_CASES and er(arg) check eligibility on both taps. ui.js → erchoice passes the selected case and quote through runAct. Only completed care logs a result.
+- Swift: Doctors.swift → er(_:) mirrors triage. Menu.swift passes the argument and GameStore.confirmBuy handles ER responses.
+- Uses existing yearly counters er and er:<condition>. No save migration.
+
+**Web ↔ Swift parity:** Implemented in both.
+
+**Tests:** web/test/menus.js taps through repeated refusals at 1 health, a cleared injury before confirmation, all seven cases, referrals, cancellation, free minor care, insufficient funds, unrelated conditions and prompt fit at 375×667 in Chromium. Passed. CoreTests.swift adds testEmergencyTriage and removes the unconditional ER success expectation in testDoctorsAndYearlyLimits. Swift was not compiled because the toolchain is unavailable.
+
+**Files touched:** `web/src/activities.js`, `web/src/ui.js`, `web/test/menus.js`, `web/dist/index.html`, `TrueLife/Core/Doctors.swift`, `TrueLife/Core/Menu.swift`, `TrueLife/App/GameStore.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Run Swift tests and check the prompt in Xcode.
+
+### Added (GitHub Actions runner diagnostic) – 2026-12-18, ChatGPT
+**What the owner asked for:** Diagnose why the GitHub Pages workflow fails before any job steps run.
+
+**What changed for the player:**
+- No game changes.
+
+**How it works (code):**
+- Added a minimal runner-only workflow that runs on pushes to the active development branch. It uses `ubuntu-latest`, has no Pages environment, no deployment permissions, and no build commands. This isolates hosted-runner startup from the Pages deployment configuration.
+
+**Web ↔ Swift parity:** N/A; CI diagnostic only.
+
+**Tests:** Awaiting GitHub Actions result. The diagnostic has not yet been observed running.
+
+**Files touched:** `.github/workflows/runner-diagnostic.yml`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** If this minimal job also fails before assigning a runner, the problem is outside the Pages deployment workflow. If it succeeds, compare the Pages environment and permissions configuration.
+
+
+### Added (automatic GitHub Pages deployment) – 2026-12-18, ChatGPT
+**What the owner asked for:** Make the playable web build accessible from an iPhone browser and keep it updated from the active development branch.
+
+**What changed for the player:**
+- None in the game itself. The web build will be published as a website after the first successful GitHub Actions deployment.
+
+**How it works (code):**
+- Added `.github/workflows/deploy-pages.yml`. On pushes to `claude/youthful-edison-smj6nu`, GitHub Actions checks out the branch, runs `python3 web/build.py`, uploads `web/dist/` as the Pages artifact, and deploys it.
+- The repository Pages source was manually switched by the owner to **GitHub Actions**.
+
+**Web ↔ Swift parity:** N/A; hosting workflow only.
+
+**Tests:** The workflow has not run yet. The build command is executed by the workflow; ChatGPT could not run the local build or Playwright suite in this session.
+
+**Files touched:** `.github/workflows/deploy-pages.yml`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Wait for the first GitHub Actions run to complete. The expected site URL is `https://nsilano.github.io/TrueLife/`. The claude.ai artifact is not updated by this workflow.
+
+## [Unreleased] – Social media: six apps, post types, verification, sponsorships (web + Swift)
+
+### Changed (remove stale artifact wording from the rules) – 2026-12-18, Claude
+**What the owner asked for:** make sure Claude's standing workflow reflects the ChatGPT + GitHub Pages setup.
+
+**What changed for the player:** None.
+
+**How it works (code):** `CLAUDE.md` now says the web version is played on GitHub Pages and has a "Workflow with ChatGPT" section (one branch, pull first, build and commit `web/dist/index.html`, changelog and Handoff on every push, no artifacts, no merging into `main`, and don't claim a deployment until the run succeeds). `AGENTS.md` §7 no longer says Claude updates a claude.ai artifact.
+
+**Web ↔ Swift parity:** N/A. **Tests:** None (docs only). **Files touched:** `CLAUDE.md`, `AGENTS.md`, `CHANGELOG.md`. **Not done / follow-ups:** None.
+
+### Changed (GitHub Pages is the only shared playable build) – 2026-12-18, Claude
+**What the owner asked for:** push web updates to the GitHub Pages build that ChatGPT set up, instead of the claude.ai artifact, so that everyone can see what is being worked on.
+
+**What changed for the player:** None. The game is now played at https://nsilano.github.io/TrueLife/ . The claude.ai artifact (`f3743bc2-…`, last version `1797612754-1e21`) is retired and no longer updated.
+
+**How it works (code):** `AGENTS.md` §8 is rewritten to describe the Pages workflow: build, commit `web/dist/index.html`, push, and don't claim the live page is updated until the workflow succeeds. The Handoff block's playable-build line was updated. ChatGPT's commits `4fdd21e` (Pages workflow) and `fc58f38` (runner diagnostic) were pulled in. I haven't looked at the Actions run results, because this container can't reach the Actions API, so **deployment success is not confirmed by Claude**.
+
+**Web ↔ Swift parity:** N/A.
+
+**Tests:** None (docs only).
+
+**Files touched:** `AGENTS.md`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the owner or ChatGPT should confirm the first Pages run succeeded. `.github/workflows/runner-diagnostic.yml` can be deleted once Pages works.
+
+### Changed (every task ends with a playable web build in chat) – 2026-12-18, Claude
+**What the owner asked for:** ChatGPT should put web builds in the chat so the owner can monitor progress.
+
+**What changed for the player:** None (process only).
+
+**How it works (code):** `AGENTS.md` has a new §8: rebuild and commit `web/dist/index.html`, attach or preview it in the final chat message, list what to tap to test, and say so if it can't be shown. The Handoff block notes whether the claude.ai artifact is behind the branch.
+
+**Web ↔ Swift parity:** N/A.
+
+**Tests:** None (docs only).
+
+**Files touched:** `AGENTS.md`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** it is untested whether ChatGPT can preview a 2 MB HTML file inline. If it can't, use the file attachment.
+
+### Changed (branch policy and verified build/test status) – 2026-12-18, Claude
+**What the owner asked for:** don't merge into `main` yet. Keep the Claude dev branch as the source of truth until ChatGPT has reviewed it. `main` will become the stable version. Never rewrite history. Confirm the build and test status, including what hasn't been verified.
+
+**What changed for the player:** None.
+
+**How it works (code):**
+- `AGENTS.md` §7 now has the branch policy: the dev branch is the source of truth, `main` is stable-only, merges happen only after review and approval, and history is never squashed or rebased.
+- The Handoff block now has a verified build and test status section.
+
+**Web ↔ Swift parity:** N/A.
+
+**Tests:** full web run: 69/81 files pass in one run. After rerunning, 7 fail for real and 5 are flaky (see Handoff). Swift is not compiled.
+
+**Files touched:** `AGENTS.md`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** fix or update the 7 failing web tests; compile Swift.
+
+### Added (shared rules for Claude + ChatGPT, handoff block) – 2026-12-18, Claude
+**What the owner asked for:** the owner will split work between Claude and ChatGPT (Codex). Every push must update a very detailed, consistently formatted changelog, so either AI can pick up exactly where the other left off.
+
+**What changed for the player:** None (process only).
+
+**How it works (code):**
+- New `AGENTS.md`: the shared rules file, which Codex reads automatically. It covers:
+  - The start-of-session routine.
+  - The mandatory changelog rule and exact entry template.
+  - The project layout, and the web-first-then-Swift workflow.
+  - The coding style for web and Swift.
+  - The originality rules and git rules.
+- `CLAUDE.md` now imports `AGENTS.md` and repeats the changelog rule.
+- `CHANGELOG.md` now starts with a **Handoff** block (state, half-done work, bugs, next steps, owner preferences). It is rewritten on every push.
+
+**Web ↔ Swift parity:** N/A.
+
+**Tests:** None (docs only).
+
+**Files touched:** `AGENTS.md` (new), `CLAUDE.md`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** None.
+
+
+### Fixed (prison buttons did nothing)
+- **Every one-tap prison action works again.** The button handler for prison actions was lost when the crime handler was rewritten for target popups, so tapping these did nothing on the web:
+  - Appeal, Bribe a guard, Cry, Attempt escape and Infirmary.
+  - The Mind & Body rows: Work out, Library and Meditate.
+  - Keep your head down.
+  - "Turn yourself in" (shown while you're on the run) was broken for the same reason.
+- Riot still worked because it has its own handler. The Swift app was not affected, because its prison rows call the engine directly.
+- **Crying in prison now costs a lot of respect** (web + Swift):
+  - You lose 12–20 yard respect, and about half the inmates in your block like you a little less.
+  - The result is titled "Everyone Saw" and shows your respect before and after.
+  - The row's subtitle now warns: "Let it all out · the yard will hear about it."
+- **Tests:**
+  - New `test/prison_buttons.js` taps every prison and Mind & Body row and checks each one responds. It also checks that crying drops respect and that "Turn yourself in" works.
+  - `test/escape.js` no longer uses a stale hard-coded scratch path. It also re-sends you to prison if the random escape succeeded, so it passes reliably.
+
+### Changed (stolen cars go to your vehicles instead of being sold right away)
+- **A successful car theft now gives you the car.** The car you picked (year, make and model) goes into your vehicles. It becomes your daily driver if you don't have one; otherwise it's parked in your garage. If you already have 6 cars, you sell it to a chop shop on the spot as before.
+- **Stolen cars are clearly marked:**
+  - A red **STOLEN** tag in the Garage list.
+  - "Stolen ·" on the Assets row, and "N stolen" on the Garage row.
+  - A red **Stolen vehicle** status bar at the top of the car's page, explaining the risk.
+- **The same options as a car you bought:** drive, make daily driver, maintenance, repair, scrap, abandon and sell. There are four differences:
+  - **Sell** goes to a chop shop for about a quarter of the car's value, and about 1 in 10 buyers is an undercover cop.
+  - **Gift** is grayed out.
+  - There's no loan to pay off.
+  - The page shows what a chop shop would pay.
+- **Keeping it is a risk.** Each drive in a stolen car has a 15% chance of a patrol car running the plates. Each year, the police find a stolen daily driver 10% of the time, or a parked one 4%. Either way the car is taken back, and you go through the arrest → lawyer → plea flow for car theft.
+- Net worth counts a stolen car at what a chop shop would pay. In a bankruptcy stolen cars are seized for nothing.
+- **Swift:** the same (`Car.stolen`, `keepStolenCar`, `sellStolen`, `stolenCarCaught`, `stolenCarYear`, a `StolenBar` view, tags and chop-shop sell on the vehicle, parked-car and garage screens), plus `testStolenCarsGoToYourVehicles`. Not compiled yet.
+- **Tests:** new `web/test/stolen_car.js`.
+
+### Fixed (prison icon was a gold necklace)
+- The prison Sentence row and popup, the "You're in prison" popup on locked tabs, and guilty verdicts used the `chain` art, which is the gold jewelry chain. They now use `handcuffs` (web and Swift). A proper `prison_cell` icon is added to `ICONS_NEEDED.md`.
+
+### Changed (riots are a prompt for now; inmates have real names)
+- **Starting a riot is now a prompt instead of the snake mini-game.** The mini-game is parked, not deleted: it comes back once character portraits exist, so the inmates you round up can show their faces.
+  - The prompt shows your respect, how many friends you have in the yard and your gang.
+  - **Three ways to start it, plus Never mind:**
+    - **Rally the yard:** the safest.
+    - **Start a brawl in the cafeteria.**
+    - **Set a mattress on fire:** pulls in the most people, and is the most likely to get someone killed.
+  - **You need 10 inmates to join.** How many join depends on your respect, friends in the yard, gang membership and the method, plus luck.
+  - **Not enough join:** the guards shut it down. "Sound the Alarm": respect drops, and maybe a year is added.
+  - **The riot breaks out:**
+    - People are injured, and you can take hits yourself (red pulses).
+    - Inmates can be **killed**, and new arrivals take their bunks. Rarely, a guard dies.
+    - Your **sentence goes up**: 1–3 years, more if someone died, and a lot more for a guard.
+    - Respect jumps. About 1 in 12 times you slip away in the chaos and become a fugitive.
+  - The result popup (kicker "Riot") lists inmates who joined, injured, killed and years added. One riot attempt a year; Never mind doesn't use it up.
+- **Inmates have real names now:** first name, nickname in quotes, last name, e.g. Ricardo "Knuckles" Pérez. First and last names fit the country, so a Mexican prison gets Spanish names. The yard list and riot results use the full name. The inmate's page keeps the nickname as its title, with the full name inside. Inmates in older saves get a surname filled in.
+- **Swift:** the same riot prompt (`riotPrompt` and `resolveRiot` in `PrisonLife.swift`, the "riot" pending kind, verdict kicker and art), inmate surnames (`Inmate.last`, `Game.inmateName`, new arrivals via `replaceInmate`), and the snake popup no longer opens. Tests updated. Not compiled yet.
+- **Tests:** `web/test/prison_shot.js` now covers the yard names, the riot prompt (fits without scrolling), full riots (sentences extended, deaths, rare escape), Never mind and the once-a-year limit.
+
+### Changed (prison locks the outside world)
+- **In prison, the Occupation, Assets and Relationships tabs lock.** They're grayed out with a small padlock and read **"Inmate"**. Tapping one explains that it has to wait until you're out (with years left) and points you to Prison. The **Activities** tab turns coral and reads **"Prison"**; it opens the prison menu (sentence, appeal, gangs, letters, jobs, yard, riot…).
+- Any Occupation, Assets or Relationships page you had open closes when you're sent to prison. Everything comes back when you're released or escape.
+- **Swift:** the same in `BottomBar` (locked tabs, the "Inmate" and "Prison" labels, the explanation popup, open pages closing). The Activities page title reads "Prison" while you're inside. Not compiled yet.
+- **Tests:** new `web/test/jail_tabs.js`. `prison_assets.js` now checks that the Assets tab is locked in prison and opens normally again once you're out.
+
+### Changed (death screen: a headstone first)
+- **Dying now shows a full headstone first.** Continue then opens the existing life summary (accomplishments, estate, family line, Continue as a Child, Start a New Life, Main Menu). The art and text are original. The headstone has:
+  - A rough-topped gray stone with a lit candle emblem, plus grass and pebbles at its foot.
+  - The name and "Aged N years".
+  - Five facts: Net worth, Residence (the prison's name if you died inside), Career, Education and Lovers.
+  - A two-paragraph obituary:
+    - The first paragraph says how you died and how many people came to the funeral. That depends on how many loved ones were close to you; famous people get fans' tributes.
+    - The second paragraph says what kind of person you were, your schooling and work, and one memorable detail: time in prison, a dark secret, your fortune, your fights, a pet waiting at home, your spouse and children, or your generation.
+  - **A diagonal badge sash** across the corner when it fits: Famous, Billionaire, Millionaire, Inmate, Outlaw, Centenarian, Gone Too Soon or Kind Soul, each in its own color.
+  - A big green **Continue** button, and a "Turn back the clock one year" link when undo is available.
+- **The obituary stays the same every time it's drawn.** Its random picks are seeded by the name and age.
+- **Lovers are now tracked.** Everyone you've ever dated or married is remembered (`c.loves`), so breakups still count.
+- **Swift:** new `Core/Grave.swift` (badge, facts, obituary, lover tracking; same seeded picks as the web version) and a `TombView` with its own shape, sash, candle and grass, shown before the existing summary. There's a new `testHeadstoneFactsBadgeAndObituary`. Not compiled yet.
+- **Tests:** `web/test/grave_shot.js` now checks the headstone first (facts, sash, obituary stable across renders, Continue fits on 375×667), then the summary.
+
+### Added (crime popups, arrest → lawyer → plea → verdict, a full prison menu, and the Swift screen shake)
+- **Every crime opens a popup before anything happens.** You pick your target from a dropdown, plus extra choices for some crimes. Nothing happens on a single tap any more.
+  - **Pickpocketing, burglary, scams, porch theft, mischief, hacking and contract jobs:** pick a victim by who they are (a pastor, a bodybuilder, a junkie, a retired surgeon…). What you can take matches the victim: a junkie has pocket change, and about a third of the time one rich target shows up. Each target says how well off they are, and whether they might fight back or have tight security.
+  - **Shoplifting:** pick an item, with its price. **Car theft:** pick a car (year, make and model). Fancier cars are worth more to a fence but are watched more closely.
+  - **Bank robbery:** pick a bank, a weapon, a disguise and a getaway. Each changes your odds of getting caught and how much you get away with.
+  - **Murder (16+):** pick anyone: family, partner, friends, coworkers, classmates and teachers, tenants, or a stranger (rolled once a year). Pick a method too; each method has its own chance of actually killing. Victims can survive, strangers can fight back, and family deaths trigger inheritance.
+  - Victims who fight back can hit you, which plays the red hit pulses.
+- **Arrest → lawyer → plea → verdict, for every crime.** This replaces the single court prompt.
+  - **Police scene:** go quietly, offer a bribe, mouth off or make a run for it, with an officers' Patience meter. The scene gets bigger with the crime: one security guard for petty theft, up to a squad of officers, detectives and the police chief for violent felonies.
+  - Bribes can work, depending on how serious the crime is. A refused bribe gets an **"Add That to the Charges"** popup (bribing an officer). Mouthing off can get you roughed up or charged with resisting arrest. Running can make you a fugitive, or add evading arrest when they tackle you.
+  - **Lawyer:** two law firms with original names and their fees, or the public defender. Parents pay for teens who can't.
+  - **Plea:** guilty (lighter), no contest (a bit heavier) or not guilty (a trial: win and walk, lose and get a heavier sentence).
+  - **Verdict popup:** the sentence, the prison's name and its security level.
+  - A life sentence now needs a near-worst outcome on a murder case, so it's rare.
+- **Prisons have names and security levels.** Juvenile, minimum, medium or maximum, depending on the sentence and your age.
+- **The prison menu** replaces Activities while you're locked up:
+  - **Sentence:** a popup with your sentence, years left, prison, security, crimes and gang, plus Behavior and Respect meters.
+  - **Appeal** (once a year, with a fee): can cut your sentence or overturn the conviction.
+  - **Bribe a guard:** the price and odds depend on the security level.
+  - **Cry; Escape; Infirmary** (twice a year).
+  - **Gangs:** three original gangs, each needing a certain respect. They protect you, but leaving can get you jumped.
+  - **Letter:** write to family and friends, up to 3 a year.
+  - **Mind & Body:** work out, library, meditate, earn a diploma.
+  - **Prison Jobs:** five jobs that pay every year and improve behavior.
+  - **Prison Yard:** 10 inmates with nicknames, each with a relationship bar. You can talk, compliment, ask for a favor, insult or attack. Attacking starts a fight, and winning or losing changes your respect.
+  - **Riot:** a mini-game. Steer through the cell block (swipe, arrow keys or on-screen arrows) and round up 10 inmates, avoiding walls, guards and your own crowd. Win and you might escape in the chaos; lose and the alarms sound, and you might get extra years.
+  - **Keep your head down.**
+  - Respect moves a little each year, and more in a gang.
+- **Swift port** of everything above (not compiled yet: Swift isn't installed in the build container):
+  - New engine files `Core/CrimeForms.swift`, `Core/Justice.swift` and `Core/PrisonLife.swift`.
+  - New views in `Views/CrimeViews.swift`: the crime popup with dropdowns, the prison menu and its pages, the inmate screen and the riot game.
+  - Arrest, lawyer and plea prompts show their meters and art. The result popup shows the verdict rows and art.
+- **Screen shake in Swift:** the whole screen shakes once per hit, in step with the red pulses.
+- **Content:** the new tables (`CRIME_VICTIMS`, `CRIME_VERB`, `CRIME_FORMS`, `CRIME_OPTS`, `SHOP_ITEMS`, `BANK_NAMES`, `STRANGERS`, `LAW_FIRMS`, `PRISON_PLACES`, `PRISON_KINDS`, `INMATE_NICKS`, `PRISON_GANGS`, `PRISON_JOBS`) are exported to `world.json`. All names and text are original.
+- **Tests:**
+  - New web tests: `crimepick.js`, `justice_shot.js` and `prison_shot.js`. `court.js` is rewritten for the new flow. `trial.js` and `court_shot.js` are removed, since the old court prompt is gone (old saves still resolve).
+  - Swift: `testArrestThenLawyerThenPlea` and `testCrimeFormsAndPrisonLife` are new; the driving arrest test now expects the arrest prompt.
+
+### Added (getting hit: red screen pulses and haptic taps; prison Assets fix)
+- **Hit feedback.** When you get hit, the edges of the screen pulse red once per punch, the screen gives a small shake, and the phone buzzes once per punch.
+  - **Lost fights** now roll how many punches landed (1–3), and the fight text says so ("…hit you twice").
+  - **Any other injury** at the same age, such as an accident, a prison fight or a risky activity, gives one pulse, or two for a big hit (15+ health). Aging up never triggers it.
+  - **Web:** a red `#hurt` overlay plus `navigator.vibrate`. The red flash still plays with reduced motion turned on, but without the shake. iPhone Safari has no web vibration, so the buzz only works on Android browsers and in the iOS app.
+  - **Swift:** `FightEnd.hits`, a `HurtFlash` red overlay in `RootView`, and heavy `UIImpactFeedbackGenerator` taps, one per punch. (Not compiled yet: Swift isn't installed in the build container.)
+- **Prison no longer says "Living with family".** In prison, the Assets tab shows Properties grayed out and locked as "Inmate · you live in prison". The profile's Home line says "Prison". In Swift, the Home row is locked the same way.
+- **Tests:** `web/test/hurt_shot.js` checks the hit counts and that the text matches, pulses and buzzes for 1, 2 and 3 punches, the Strike button path, injuries and aging up. `web/test/prison_assets.js` covers the prison fix. The Swift `testMartialArtsAndFights` now checks hit counts and text.
+
+### Changed (crime and court: every arrest goes through court, and sentences follow the crime's severity)
+- **Every arrest from age 13 now goes to court.** Before, teens went straight to juvenile detention or probation, and small adult crimes were just fined. The court prompt names the charge and its severity (petty offense, misdemeanor, felony, serious felony, violent felony), says what you're facing, and offers four choices:
+  - **Take the plea deal:** plead guilty for a sure outcome near the low end of the range, with no chance of a dismissal.
+  - **Public defender:** free, with the worst odds and the longest sentences.
+  - **Cheap lawyer.**
+  - **Expensive lawyer:** the best odds of a dismissal and the lightest sentence.
+- **Lawyer fees scale with the case.**
+  - Petty offenses: about $400 or $2,500.
+  - Misdemeanors: about $1,500 or $8,000.
+  - Felonies: as before (2% and 10% of your money).
+  - Juvenile cases: about $1,500 or $6,000. If a teen can't afford a lawyer, their parents pay (and they're a little less close afterwards).
+- **The verdict shows as a court popup:** "Charges Dismissed!" or "Not Guilty!" (green), "Guilty" (red), "Guilty: Probation" or "Plea Deal". It replaces the generic "Moving on" title.
+- **Sentences follow severity.** Each crime keeps its sentence range (scaled by country), and the defense only moves you within it, never below the crime's minimum. Before, an expensive lawyer could cut a murder sentence below the legal minimum.
+  - Public defenders land in the top half of the range, cheap lawyers in the middle and expensive lawyers in the bottom half.
+  - Bigger crimes are harder to get dismissed.
+  - Repeat offenders get 15% more per prior conviction (up to double, capped at half again the maximum).
+  - Murder and contract killing can bring **life in prison**, about 15% of the time with a public defender and never with an expensive lawyer.
+- **Juvenile court:**
+  - Teens face up to 3 years of juvenile detention, or probation.
+  - A 16- or 17-year-old charged with a violent felony is tried as an adult.
+- **Other routes:**
+  - Petty crimes go to court too: the plea is a smaller fine, and lawyers can get it dismissed or lowered.
+  - Crimes from "Do anything" go to court the same way, including minor ones.
+  - Old saves with a three-option trial still resolve.
+- **Money amounts no longer break after the "$"** in any popup (for example "$ 150,000" on two lines). Every amount now uses a word joiner instead of a zero-width space.
+- Fixed "a expensive lawyer" to "an expensive lawyer".
+- Web and Swift (`Core/Actions.swift`, new court fields on `Pending`, the verdict popup in `GameStore`). Swift has not been compiled yet. Tests:
+  - `web/test/court.js` (new, 17 checks: severity names, sentences stay in range, better lawyer means a shorter sentence, worse crime means a longer one, repeat offenders, the plea deal, life sentences, petty fines, teens in court with parents paying, a 16-year-old tried as an adult, old saves).
+  - `web/test/court_shot.js` (new: the court prompt with four choices fits a 375×667 phone without scrolling for murder, shoplifting, a teen burglary and a contract killing; the verdict popup).
+  - Swift `testArrestPromptsForLawyer` (updated for four choices, severity floor and juvenile court).
+
+### Fixed (fame events: age limits)
+- A 14-year-old got the "Lawsuit" fame event (a former assistant suing them). The fame check itself works: replaying 700 lives (400 in the engine, 300 in a browser) never showed a fame event to anyone below the fame needed. The likely cause is a teen who really was famous, for example from a big-break social media post or the dev console. Adult-themed fame events still shouldn't reach kids, so they now have age limits:
+  - **18+:** lawsuit, stalker, leaked photos, tabloid story, charity gala.
+  - **16+:** scam brand, reporters digging into your partner, free meal, movie cameo, impostor, old post, award nomination.
+  - **13+:** autographs, paparazzi, young fan, talk show, photo scramble, hospital visit and the short events.
+- The dev console's "Fame event now" also respects age.
+- The Social Media screen now shows what you're **known for** (for example "Social media" or "Screen Icon") next to your fame, so it's clear where fame comes from.
+- Web and Swift. Tests: `web/test/fame.js` (now 23 checks: a famous 14-year-old gets no 18+ events from either roll or the dev console, and unknown adults get no fame events at all), Swift `testFameAndFameEvents`.
+
+### Added (fame: famous people get fame events)
+- **Fame score (0–100)** from any source. The strongest source counts, plus a little for a second one.
+  - **Social media:** from 10K real followers (about 40 at 100K, 60 at 1M, 80 at 10M).
+  - **Famous careers:** the "special" careers once you're partway up (actor, singer, model, athletes, comedian, author, DJ, politician, astronaut and so on). A Screen Icon is about 90.
+  - **Wealth:** from $100M net worth (about 40, and 60 at $1B).
+  - **Levels:** Unknown, Locally known (30), Famous (50), Very famous (70), Superstar (90). The Social Media screen shows your fame.
+- **21 new fame events** (`content/events_fame.json`, original text). Most have choices with a chance to go well or badly, for example:
+  - a fan asks for an autograph
+  - paparazzi swarm you
+  - a tabloid prints a fake story (sue, laugh it off or ignore it)
+  - a stalker
+  - hosting a charity gala
+  - a kid who waited hours to meet you
+  - a scam brand you once promoted
+  - a late-night talk show
+  - leaked photos
+  - fans fighting over a photo
+  - a free meal for a post
+  - a movie cameo
+  - an impostor account
+  - reporters digging into your partner
+  - an embarrassing old post
+  - an award nomination
+  - a children's hospital visit
+  - a lawsuit from a former assistant
+  - a few short events with no choice
+  - Paid choices only show when you can afford them.
+- **Rules:**
+  - Events can require a fame range with the new `minFame`/`maxFame` requirements.
+  - The new `followers` effect grows or shrinks every social media account by a percentage.
+  - Fame events are mixed into the normal yearly events, and on top of that famous people get an extra fame event most years: about 45% of years at 30 fame, rising to almost every year for superstars.
+  - Not in prison.
+- **Dev console "Fame" section:** shows your fame, lets you force Unknown, Famous, Very famous or Superstar (or go back to real fame), and has a "Fame event now" button.
+- Web and Swift (`Core/Fame.swift`; `minFame`, `maxFame` and `followers` added to the event types; `events_fame` added to the event files; dev console chips). Swift has not been compiled yet. Tests: `web/test/fame.js` (19 checks; every choice of every fame event resolves), `web/test/fame_shot.js` (all 18 fame prompts with choices fit on a 375×667 phone without scrolling), and Swift `testFameAndFameEvents`.
+
+### Added (generations: continue as your child, estate tax, gravestone death screen)
+- **Continue as a child.** When you die with living children, the death screen offers "Continue as a Child". Pick any of them to keep playing as them, then their child, and so on, until you choose to stop.
+  - **The heir:** keeps the child's age, looks and smarts. School is set to match their age, and adults get their own place.
+  - **Family:** the parent you played is listed as deceased, your spouse becomes the child's other parent, your other children become their siblings, and your pets come along.
+  - **Generations:** each new life shows a generation number, and the family line (every past generation with their age and net worth) is listed on the death screen.
+- **Inheritance.** A will leaves everything to the person you named. If that person isn't the child you continue as, that child inherits nothing.
+  - Without a will, the cash is split evenly between your spouse and your living children.
+  - The child you continue as also keeps the homes, rental properties (with their tenants), cars, garage vehicles and belongings.
+  - Debts are paid from the estate first. A home you owned becomes the heir's home if they're an adult, or a property they own if they're a minor.
+  - The child picker shows what each child would inherit.
+  - The old line "Your will left 80% of your money to…" is gone.
+- **Estate (death) tax by country**, as a new `est` field in `COUNTRY_INFO`: [amount passed on tax-free, rate on the rest]. Simplified from each country's real rules for children inheriting:
+
+  | Country | Tax-free amount | Rate above it |
+  |---|---|---|
+  | United States | $13.99M | 40% |
+  | United Kingdom | ~$410K | 40% |
+  | Ireland | ~$365K | 33% |
+  | Germany | ~$435K | 19% |
+  | France | ~$110K | 30% |
+  | Spain | ~$17K | 15% |
+  | Italy | ~$1.09M | 4% |
+  | Netherlands | ~$27K | 15% |
+  | Brazil | none | 6% |
+  | Japan | ~$400K | 30% |
+  | South Korea | ~$370K | 40% |
+  | South Africa | ~$195K | 20% |
+
+  - All other countries have no estate tax.
+  - If the cash can't cover the tax, the estate sells assets until it can: cars and belongings first, then rental properties (cheapest first), then the home.
+  - The heir's first log entries explain the tax, anything sold and what they inherited.
+- **New death screen.**
+  - A gravestone shows the name, where they were born, the age they lived to, the cause of death, net worth and the generation.
+  - Below it: a short life summary, accomplishments (millionaire or billionaire, job, creator fame, degree, marriage, children, rental properties, fights won, lived to 100, known for kindness), life in numbers, the estate (value, estate tax, left to heirs), the family line and the final year.
+  - Three choices: **Continue as a Child**, **Start a New Life** (a random life right away) and **Main Menu** (the Create a New Life screen). Undo last year is still there.
+- Web and Swift (`Core/Generations.swift`, `DeathView`, `GameStore.continueAs`/`quickLife`). `world.json` re-exported. Swift has not been compiled yet. Tests: `web/test/generations.js` (20 checks), `web/test/grave_shot.js` (gravestone, three choices, the child picker, continuing, Main Menu, Start a New Life), and Swift `testGenerationsAndEstateTax`.
+
+### Fixed (Real Estate Portfolio report only for landlords)
+- The yearly "Real Estate Portfolio" popup (rent earned, tenant satisfaction) showed up for anyone who owned an extra house, even with nobody renting. It now shows only when at least one property is rented out, or rent came in that year. Owning empty houses no longer brings it up. Web (`engine.js`) and Swift (`Aging.swift`). Tests: `web/test/portfolio.js` (new) and Swift `testPortfolioReportKidEventsAndLateRent`.
+
+### Fixed (rental listings: "market is quiet" warning hidden behind the prompt)
+- After three listings for the same property in one year, posting again showed "The market is quiet. Try again next year." behind the listing prompt, so you had to close the prompt to read it. Posting now closes the listing prompt and shows a "Market Is Quiet" popup on top. You can still list up to three times a year, as before. Web (`lspost`, `postListing`) and Swift (`postListing` returns the popup and `GameStore.run` now shows a popup even when the action didn't go through). Tests: `web/test/quietmarket.js` (new) and Swift `testRentalListingsTenantsAndMaintenance`.
+
+### Changed (social media: every life has a different shot at fame, and spam is a soft lock)
+- **Hidden social media potential, rolled at random each life.** Most lives can't become stars no matter how much they post:
+  - **Flop**, 30% of lives: slow growth that stalls around 50K followers per app.
+  - **Normal**, 55%: steady growth that stalls around 500K.
+  - **Rising**, 10%: faster growth up to about 5M, plus one smaller break.
+  - **Star**, 5%: the fastest growth and no ceiling.
+- Growth slows down smoothly as you pass your ceiling instead of stopping dead. This applies to posts, viral posts, yearly growth, followers spilling over from your other apps, and fans who follow you to a new app. The player never sees which potential they rolled.
+- **The big break.** Star lives, and Rising ones to a smaller degree, get one post that blows up once they have posted a few times: "Overnight sensation!", with 300K–1.5M new followers for a Star (30K–200K for Rising), part of which spill onto your other apps. It happens once per life.
+- **Spam is now a soft lock, not a hard stop.** The yearly allowance stays at 6 posts and 2 live streams per app (12 and 4 as a full-time creator), but you can keep going past it:
+  - Extra posts reach only a fraction of the usual audience (less with every extra post).
+  - Extra live streams earn no tips.
+  - Each extra post may make followers tired of you, and 1–4% of them unfollow ("Too much posting").
+  - The account screen warns "Posted a lot this year · fewer people will see it", and the Post prompt says "0 (extra posts reach fewer people)".
+  - This replaces the hard yearly limit described in the entry below.
+- **Dev console:** a new "Social media potential" section shows the current life's level and lets you force Flop, Normal, Rising or Star, plus a "Blow up next post" button that forces the big break.
+- Web and Swift. Swift has not been compiled yet. Tests: `web/test/social.js` (now 57 checks; covers the potential roll, the ceilings, the dev forcing, the big break and the soft lock), and the Swift tests `testSocialPostLimits` (rewritten for the soft lock) and `testSocialPotential` (new).
+
+### Fixed (social media: no more spam posting for unlimited followers and money)
+- Posting and going live had no limit, so you could tap them over and over for endless followers and live tips. Each app now allows **6 posts a year** (12 as a full-time creator) and **2 live streams a year** (4 full-time); a live stream counts as one of your posts. The account screen shows how many you have left, the Post prompt shows "Posts left this year", and the counts reset every year. Gains still shrink a little with each post in the same year.
+- Web and Swift. Tests: `web/test/social.js` (now 51 checks), Swift `testSocialPostLimits`.
+
+### Added (social media: fame spills across apps, influencer career, more ways to earn)
+- **Followers spill over between apps.** Being big on one app now pulls fans onto your others, like in real life:
+  - Joining a new app when you're already known brings 3–8% of your biggest audience with you ("12K of your TikTok fans followed you there").
+  - Every year each account gains about 2% of your real followers on your other apps, more on fast-growing apps like TikTok.
+  - A viral post also adds 5–10% of its new followers to each of your other accounts.
+- **Full-time creator career.** "Go Full-Time" (16+, 10K real followers, no full-time job) makes social media your job. The header shows a title that grows with your real followers: Content Creator, Influencer (100K), Social Media Star (1M), Internet Celebrity (10M). Full-time creators get four sponsorship pitches a year per app instead of two, 50% more yearly growth, and less drop-off from posting a lot. It replaces the "Unemployed" mood hit with a small "Creator life" boost. Taking a full-time job ends it.
+- **New ways to earn**, so an influencer career can make you rich:
+  - **Fan subscriptions** on any app with 25K real followers: about 0.2% of followers pay $5 a month (the app keeps 30%). A few people unfollow when you turn it on.
+  - **Merch line** from 50K real followers: $20,000 to launch, then about $0.08 per real follower a year in sales (less in years you don't post).
+  - **Brand ambassador**: a verified account with 500K real followers can look for a 3-year deal, once a year, paying about $0.05 per follower a year.
+  - **Paid appearances** from 1M real followers: once a year, about $0.01 per real follower.
+  - **Live tips**: going live with 1K+ followers earns tips.
+  - Platform payouts are no longer capped at 2M followers per account (now 20M).
+  - As a guide, a creator with about 3M followers earns roughly $350K a year from social media.
+- The yearly money summary lists each source separately: Social media payouts, Fan subscriptions, Merch sales, and the ambassador deal.
+- The Social Media screen has new **Career** and **Make Money** sections, and each app screen has a **Fan Subscriptions** row. Web and Swift (Swift not compiled yet).
+- Tests: `web/test/social.js` (now 46 checks), `web/test/social_shot.js` (merch and ambassador popups fit on a 375×667 phone, the header shows the creator title), Swift `testSocialSpilloverAndCreatorCareer`.
+
+### Changed (social media moved to Assets)
+- The Social Media entry moved from Activities to the Assets tab, in the Misc. section under Licenses and just above the Go Shopping button. It shows your total followers (or "Your accounts and followers" before you join any apps), and is greyed out with "Unlocks at age 13" for younger players. The app list and per-app screens open from there as before. Web (`assetsScreen`) and Swift (`AssetsScreen`).
+
+### Added (social media: platforms, post types, verification, sponsorships)
+- **Social Media is unlocked** (from age 13). Sign up for any of six apps: Instagram, TikTok, Twitter, YouTube, Facebook and Snapchat (real names as temporary placeholders, see `CLAUDE.md`). You get one handle for all of them, and people you know follow you when you join.
+- **Posting.** Each account has a Post button that opens a prompt with a dropdown of post types for that app: a TrueLife meme, a selfie, a family photo, a food photo, a pet photo, a vacation photo, an outfit of the day, a workout video, a TikTok trend, a dance video, a prank, a lip sync, a hot take, a long thread, a rant, a vlog, a gaming video, a product review or a tutorial. Pet photos need a pet and family photos need family. Followers gained depend on the app, the post type and your charm, looks, smarts or fitness. Each post can go viral (thousands of followers at once) or cause a backlash (you lose some). Each extra post in the same year earns a little less. Instagram, TikTok, YouTube and Facebook also have Go Live, with bigger gains and bigger risks.
+- **Passive followers.** Every year each account grows on its own, faster the more you posted that year. Accounts you ignore lose about 6% of their followers.
+- **Buy Followers** (18+): 1K to 1M followers for $15 to $9,000. They're fake: they pad the count but hurt verification and sponsorship odds, and each year there's a chance the app purges a big chunk of them.
+- **Request Verification**, once a year per app, from 10K followers or after a viral post (or with 250K followers across all apps). The odds grow with real followers and viral posts and drop with bought followers. The account screen tells you how good your chances look. Getting verified adds a 10% follower bump and better sponsor pay.
+- **Request a Sponsorship**, two pitches a year per app from 5K followers. A brand (all fictional, for example Brightbean Coffee or Snugpaw Pet Treats) offers a payment of about $10 per 1,000 real followers, half again more if you're verified. You take the deal or turn it down. Sometimes followers call you a sellout.
+- **Creator payouts.** Accounts with 10K+ real followers earn yearly payouts (YouTube pays most, Snapchat least), much less in years you didn't post. They show in the yearly money summary as "Social media payouts" (this replaces the old "Sponsorships" line).
+- Replaces the old single-account screen (post, go live, buy a promotion, collab). Old saves move any followers onto Instagram.
+- Web (`PLATFORMS`, `POSTS`, `socJoin`, `socPost`, `socBuy`, `socVerify`, `socSponsor`, `ySocial`, `socialIncome`, Social Media and per-app screens) and Swift port (`Game.platforms`, `SocialAccount`, the same functions, `SocialScreen`, `SocialAccountScreen`, `Route.socAcct`, popups through `socDo`). The Swift port is not compiled or tested yet; that waits for the full Swift pass.
+- Tests: `web/test/social.js` (engine, 28 checks), `web/test/social_shot.js` (screens and prompts on a 375×667 phone, prompts must fit without scrolling), Swift `testSocialMedia`. `web/test/careers.js` and `web/test/fuzz.js` now use the new social functions.
+
+## Pets: six places to get one, listings, and a Pets section in Relationships (web + Swift)
+
+### Changed (move-out prompt: flat option list and fairer lawsuits)
+- **New layout (concept B).** The move-out prompt is now a flat list: each choice is a row with a radio dot and a one-line note saying what it does ("95% chance to win. Lose and you pay $1,440 in fees and return the deposit."), with one Confirm button at the bottom. Used for all three move-out cases (perfect, a few things broken, wrecked). Prompts never scroll: the whole thing fits on a small phone screen.
+- **One lawsuit option.** On a wrecked unit the choices are now: sue for the repair cost, keep the deposit and cover the rest, or let it go. The "repairs plus three months' rent" lawsuit is gone. (A custom claim amount was tried and removed in the same session.) Old saves with the four-row prompt still resolve correctly.
+- **Lawsuits favor fair claims.** Suing for the repair cost used to be a coin flip (50%). It now wins 95% of the time. The odds come from `suitOdds(claim, damage)`, which drops for claims above the repair cost (1.5× 80%, 2× 60%, 3× 30%, 5× 8%), ready for future lawsuits that ask for more.
+- Web (`suitOdds`, `moveOutChoices`, `moveOutHtml`) and Swift (`Game.suitOdds`, `moveOutChoices`, `MoveOutPopup`, `PChoice.sub`). Tests: `web/test/moveout.js`, `web/test/moveout_shot.js` (fails if the prompt doesn't fit or would scroll at 375×667 and 390×844; screenshots go to `$SHOT_DIR` or the system temp folder), Swift `testLawsuitOddsFavorFairClaims`.
+
+### Added (landlord: tenant move-outs and more tenant events)
+- **Move-out prompt.** When a tenant leaves (lease ends, unhappy, an event, or you evict them) the game now asks what to do, in the same popup style as the other landlord prompts. The tenant leaves the place one of three ways, more likely wrecked when they were unhappy, have a record, or were evicted:
+  - **Perfect:** return the full deposit, or keep it anyway (against the law, so they sue you and win: you repay the deposit plus a penalty and legal fees). No lawsuit option, since there's nothing to sue over.
+  - **A few things broken** (for example a broken toilet, burst pipes, a hole in the wall): charge the repairs to the deposit and return the rest, return everything and pay yourself, or keep the whole deposit (they may sue and win). With no deposit you pay the repairs yourself or bill them.
+  - **Wrecked and unlivable:** sue for the repair cost, sue for repairs plus three months' rent (a bigger claim with worse odds), keep the deposit and cover the rest, or let it go and pay the damages yourself. Damage scales with the property value, and a win or loss changes your money and mood. Repairs restore the property's condition.
+  - If two tenants leave in the same year the prompts queue up (`S.pq`).
+- **12 new landlord events** (32 in all): a tenant invites you to dinner or a housewarming party, wants to repaint, adopt a dog, get a rent reduction, add a fiancé to the lease, sends a baby photo, a noise complaint, a surprise inspection, a lease extension request, and an offer to buy the property from you (accepting sells it and pays off the mortgage).
+- Web and Swift (`vacate`, `resolveMoveOut`, `TEN_EVENTS` data via `export_world.js`). Tests: `web/test/moveout.js`, `web/test/moveout_shot.js`, Swift `testTenantMoveOutPrompts`.
+
+### Removed (explanatory side notes)
+- Took out the little tip and help notes that sat on screens: the Relationships "You can't go looking for people here…" and prison notes, Crime, Favorites edit, Personality, Lifestyle (diet, exercise, sleep, drinking), Addictions, Pets, Hours, Human Resources, Loans, Investments, Student loans, Social Media, School and college tuition, "Tap a job to apply", prison parole, and the Swift equivalents. Empty-state and "you can't do that yet" messages, and notes that carry real numbers, stay.
+
+### Changed (yearly money summary is readable)
+- The small text under "You brought in X and spent Y." used to be one long run-on line. It's now a short list: "Net …", "Money in:" with up to four bullets, and "Biggest costs:" with the top three bullets. Property lines read naturally ("Rent from Chateau", "Chateau upkeep", "Chateau property tax", "Chateau mortgage"). Web and Swift.
+
+### Changed (property values follow upkeep)
+- Homes and rental properties now gain or lose value every year like a real housing market: about 3% a year, plus or minus a market swing that hits every property alike. A well-kept place (high condition) gains more, around 5 to 7%. A neglected one (below about 40 condition) slides, down to roughly minus 5% or worse. Condition drops a little each year, so maintenance and renovation are what keep the value growing.
+- The property Details page shows "Value last year" (green or red) and a warning when neglect is lowering the value. Web and Swift (`appreciate`).
+- Tests: `web/test/homevalue.js`, Swift `testPropertyValueFollowsUpkeep`.
+
+### Changed (properties: choose where you live)
+- New "Make This My Home" on any other property you own. It asks first, then moves you in. Your old home (if you owned it) goes back to being a property you can rent out whole, any tenant in the new home has to move out, and a rental or family home is given up. Web (`liveHere`, `propAsk("live")`) and Swift (`liveHere`).
+- Web: the "Where you live" stat card no longer sits in the middle of the Properties list when you own your home. The same details are on the home's own Details page (with the city added). Renters and people living with family still see the card.
+- Tests: `web/test/livehere.js`, `web/test/livehere_shot.js`, Swift `testMakePropertyMyHome`.
+
+### Fixed (popup meter labels)
+- Long meter labels in popups (for example two double-barreled doctor names) wrap onto a second line instead of running into the bar.
+
+### Changed (relationships: person options)
+- The option list for a family member, friend or partner now follows the BitLife reference screenshots, in original wording: Ask for Money, Compliment, Conversation, Doctor, Deal, Gift, Give Money, Insult, Movie Theater, Spend Time (plus Move In, Propose, Have a Baby and Break Up where they apply). "Argue" became "Insult". Recruit and Spy are left out on purpose (no cult or spy expansion yet).
+- Compliment, Conversation and Insult show a result popup with a meter (Their Appreciation / Agreement). Compliment and Conversation are once a year per person.
+- New prompts, each with the person's name and relationship in the header and a "Never mind" button: Gift (dropdown of gifts with prices), Give Money (slider), Deal (dropdown of items to sell, they may decline), Doctor (two local doctors with reputation bars and a fee), Movie Theater (a random original film and genre, tickets for two). Unlocks by age: Movie 13+, Doctor, Deal and Give Money 18+. Kids still just make a card.
+- Web and Swift (`PersonPrompts.swift`, `BuyPopup` form fields). Tests: `web/test/person.js`, `web/test/person_shot.js`, Swift `testPersonPrompts`.
+
+### Fixed (pregnancy, unlicensed car buying)
+- Surrogates, IVF, clinic treatment and "Have a Baby" with a partner no longer deliver instantly. The baby is due in about nine months and arrives at your next birthday (`c.preg`, `yBirth`). You can't start another attempt while one is under way. Web and Swift.
+- Buying a car without a driver's license works again. The license caution is now a separate non-blocking `warn` line (yellow) in the purchase popup; `note` still blocks for real reasons. Web and Swift.
+- Tests: `web/test/preg.js`, Swift `testPregnancyTakesAYear`.
+
+### Changed (lottery)
+- **Lottery moved out of the Casino menu** into the main Activities list (web + Swift), next to Race Tracks.
+- **One play per year.** Tapping it opens a prompt: **Buy 1 ticket** or **Buy 10 tickets** (the 10 option only shows if you can afford it), with a "Never mind" button instead of an X. Ten tickets give ten chances at the same odds; the result summarises every winner. Still follows each country's lottery age and legality, and prizes scale with local prices.
+- Tests: web `lottery.js`, Swift `testLotteryOncePerYear`.
+
+### Added (casino animations)
+- **Cards are dealt, not just shown** (web + Swift). Hold'em deals you, dealer, you, dealer from the shoe with a flying, rotating motion; the flop drops in one card after another, then the turn and river; the dealer's cards flip over at the showdown. High-Low's first card is dealt and every next card flips over. Result text and buttons wait until the motion finishes.
+- Slot machine now has a lever that pulls down as the reels spin.
+
+### Added (casino mini games)
+- **Every casino game is now a real mini game** (web + Swift), not a one-tap result:
+  - **Slot Machines**: place a bet, then pull the lever yourself and watch the reels spin.
+  - **High-Low**: call higher or lower on a streak, the payout grows with each right call, and you can cash out any time (a tie loses).
+  - **Three-Card Shuffle**: the queen is shown, the cards flip and swap places, then you tap where she ended up.
+  - **Keno**: mark 10 of 80 numbers (or quick pick), then watch the 20 draw balls light up your hits.
+  - **Texas Hold'em**: heads-up against the dealer. Fold, see the flop, turn and river, or raise once to double the stake. The dealer sometimes folds to a raise.
+  - **Sports Betting**: three matchups with odds on each side, a quarter-by-quarter scoreboard reveals the result.
+  - **Fight Betting** (was locked): pick a fighter from three bouts, round-by-round action, KO or decision.
+- Odds and payouts are tuned so the house keeps a small edge in all of them (simulated in tests).
+- All seven are table games now, so they share the same bet slider, session total, "Play again" and "Leave the table".
+
+### Fixed (casino screen layout)
+- The casino box was taller than a phone screen and pushed buttons off the bottom. It is now compact (smaller table, felt, dice, wheel, help text only on the bet screen), the red banner and duplicate X/"Leave" button are gone, and the box automatically shrinks to fit whatever the screen height is, so nothing goes offscreen.
+- "Place bet" is full width; craps, roulette and blackjack were tightened too.
+- Tests: web `casino2.js` (edge simulation + UI flows for each new game) and `casino_shot.js` (screenshots every game and phase at phone sizes and fails on overflow); Swift `testCasinoMiniGames`.
+
+### Added (visas and dual citizenship)
+- **Work and student visas** (web + Swift). Emigrating now asks *how* you want to go: a permanent move (full fee, gives citizenship), a **work visa** (3 years, about 40% of the fee, needs a job or degree, any country with a decent wage level) or a **student visa** (4 years, about 30% of the fee, only in university countries such as the US, UK, Germany, Japan, Canada and Australia). Fees, requirements and approval odds follow the destination.
+- **Visa clock**: your visa counts down each year. A year before it ends a prompt asks whether to apply for citizenship (a fee and odds shown: better with a degree, a job and money, poor with a criminal record) or let it expire. If it runs out and you never became a citizen you are **deported** back to your original country and city, lose your job and home, and get a "Deported" prompt.
+- **Dual citizenship**: you keep your birth citizenship when you move or naturalise. Citizens of a country can move there any time, free, with no visa or approval. A "Citizenship" row (and a "Visa" row with years left) shows in the Me screen's "Living in" card.
+- `COUNTRY_INFO` gains a `uni` flag (re-exported to `world.json`).
+- Tests: web `visa.js`, Swift `testVisasAndDualCitizenship`.
+
+### Fixed (country follow-ups)
+- Fixed event money (house parties, kids' events and doctor visits, tenant events) now scales with the country's price and wage levels, and `$` amounts in party results are localized.
+- Swift: existing emigration test now uses a country you aren't already a citizen of.
+
+### Added (country economy, laws and currency)
+- **Every country now plays differently** (web + Swift). A new `COUNTRY_INFO` table covers all 26 countries with approximate real-world figures: currency and exchange rate, wage level, cost of living, income-tax brackets, payroll/social contributions, property tax, state pension (age + amount), unemployment benefit, health insurance premium, out-of-pocket healthcare, tuition, and prison sentence severity.
+- **Currency display**: money shows in the local currency (¥, £, ₦, kr, R$, AED…). The engine keeps base units and converts for display.
+- **Cost of living and wages**: rents, home prices, food, pets, cars, shopping, surgeries, trips, gigs, job salaries, tuition and random-event amounts all scale per country. `applyCountry()` rebuilds the tables whenever the country changes (emigration, new life).
+- **Laws**: drinking, smoking, marriage and adoption ages; gambling/lottery legality and age (illegal in e.g. Japan, China, Brazil, UAE, Egypt); sentence length by country.
+- **Emigration**: pick a destination first; the visa fee and requirements follow it (skilled-worker countries want a degree or a job).
+- **Me screen**: a "Living in <country>" card summarizing tax, pension, healthcare, laws. Finances now show income tax, social contributions, health insurance, state pension and unemployment per country.
+- Figures are approximations, not legal or financial advice.
+- Tests: web `country.js` and `currency.js`; Swift `testCountryEconomyAndLaws`. Existing Swift tests now pin the United States. Fixed the market stock cache being cleared mid-build on a country switch.
+- Swift: `Country.swift` (`Pr`, `applyCountry`, tax/pension/laws), `Fmt.money` localizes, `emigrateReqs(dest)`, world.json re-exported (85 keys).
+
+### Added (study-based jobs)
+- **Jobs now follow your degree** (web + Swift): the Jobs tab fills about 70% of the full-time openings with roles that fit what you studied (or are studying), preferring ones you already qualify for, and mixes in other jobs. The Job Recruiter ranks study-matched leads first.
+- **13 new careers** so every major leads somewhere with a ladder to climb: Investigator, Probation Officer, Federal Agent (Criminal Justice), Counselor (Psychology), Policy Analyst (Law & Policy), Research Scientist (Biology/Chemistry), Chemist, Management Trainee (Business), Economist, Art Director (Fine Arts), PR Specialist (Journalism), School Counselor (Education), Mechanical Engineer (Engineering). A Criminal Justice bachelor's now also qualifies for Police Officer. Lawyer-track jobs still need a law degree.
+
+### Changed (notes removed)
+- Removed the small advice notes on the job screens ("Tap any job to apply…", part-time, recruiter, careers, military, fight, special careers) and the Education note on Swift.
+
+### Added (resume, school info, criminal history)
+- **Resume on the Me screen** (web + Swift): Work history (current job plus every past job with employer and ages), Education (current school with tuition, degrees with school, previous schools, high school status) and Criminal history (each offense with age and outcome: fined, probation, dismissed, years in prison). Past jobs and crimes are now stored (`jobHist`, `crimeLog`; old saves just start empty).
+- **School information screen**: the current school row in the Education tab is now tappable and opens the school's details (program, major, year, tuition, degree you earn, student loans, grades, popularity).
+- Buying a car without a license is allowed. The buy popup warns that being pulled over without a license could get you arrested, and driving unlicensed has a risk of arrest and a court case.
+
+### Changed
+- Education tab no longer shows the tuition card or the "Your education" list (moved to the resume).
+- Removed the "Inventory changes every year" note from shops and the license note and Licenses row from the Cars page (Licenses stays under Assets).
+- Removed the old one-line "Criminal record" entry from Life (now in Criminal history).
+
+### Fixed
+- "Relationship"/"Satisfaction" labels overlapped their bars on classmate and tenant screens; long labels now get a wider column (web + Swift).
+
+### Added
+- **Pets menu** now matches the reference screenshots: Animal Shelter, Cat Breeders, Dog Breeders, Exotic Pet Dealer, Horse Ranch and Pet Store. Horse Ranch and Exotic Pet Dealer are locked under 18 (shown as locked, not hidden).
+- **Listings**: each venue has a fresh stock every birthday. Cat and dog breeders list breeds first (10 cats, 12 dogs each year), then 2–4 animals of that breed. Shelter animals are cheap, the store sells small pets plus puppies and kittens, the ranch sells horses, and the dealer has one exotic animal a year (tiger, lion, monkey, python, fennec fox and more).
+- **Listing popup** with age, gender, colour, price, monthly expense and Health / Happiness / Smarts / Craziness bars. Buying (or adopting) removes the animal from the shelf.
+- **Kids have to beg**: under 18 the button reads "Beg your parents". The chance depends on how close you are to your parents and how pricey the pet is; a refusal costs a little closeness and mood, and you can only beg once a year.
+- **Relationships → Pets**: every pet you get (bought, adopted, or from the random "Free Puppies" / "ask for a goldfish" events) shows in a Pets section with its own animal icon, breed and age ("Puppy", "3-Year Old Dog"). The pet page now shows breed, bond, health, happiness, smarts, craziness, colour and monthly cost.
+- New species: guinea pig, fish, rat, horse and exotic. Up to 6 pets.
+
+### Changed
+- Pets cost their own monthly upkeep (a goldfish is not a horse) instead of a flat $800 a year each.
+- The random "ask for a goldfish instead" choice now actually gives you a fish, and both pet events point you to Relationships.
+- The old flat "adopt a dog/cat/rabbit…" list is gone.
+
+### Added (Finances popup)
+- The Finances popup now shows everything financial you have: **Credit Score** (with its rating, from 18), **Real Estate** value, **Rental Income**, **Vehicles** value, and a debt breakdown (Mortgages, Bank Loans, Student Loans, Car Loans) before the Liabilities total. Lines only appear when they apply, and rows are compact so the popup still never scrolls.
+
+### Changed (no X on prompts)
+- Popups no longer have a website-style X. Every prompt that used one (pet listing, finances, relocate, emigrate, travel, property listing, home improvement, proposal, loan, license exam, buy prompts) now has a **Never mind** button at the bottom instead (the info-only Finances popup keeps its X, **Leave** at the casino table and race track). Forced prompts (teen pay prompt, events) still have no way out except their choices. Web: `renderModal` swaps the X for a button; Swift: `PopupBox` shows it from the `popupClose` environment value.
+
+### Fixed (prompt meters)
+- Meter bars in prompts (pet listings, Real Estate Portfolio, tenant applicant and background check) now line up like BitLife: labels share one right-aligned width so every bar starts at the same spot, spacing between bars is tighter, and the stray white outline boxes are gone (a horse-race style was leaking onto them). Swift gets a shared `PopupMeters` view used by the buy and result popups.
+
+### Added (79 new icons)
+- **Every pet breed has its own face**: 13 cats, 25 dogs, 6 horses, 5 small pets and 12 exotics, shown in listings, breed lists, the listing popup and Relationships (`petArt`; a breed without a face falls back to its species icon).
+- **Pets menu and venues** each have their own icon (Pets, Animal Shelter, Cat/Dog Breeders, Exotic Pet Dealer, Horse Ranch, Pet Store).
+- **Other rows**: Quit Drinking, Stop Gambling, Class (classmates), Faculty, Tenant, Lease, property Maintenance, the Real Estate Portfolio popup, and distinct Craps, Texas Hold'em and Slots icons.
+- `ICONS_NEEDED.md` updated to what is left.
+
+### Added (teen spending prompts)
+- Under 18, paid outings (movie, concert, zoo, camping, fishing, salon and spa, shopping, accessories) now open a prompt: **Pay $X** (only if you have the money) or **Ask your parents**. If you're broke the prompt says "You're broke" and the only choice is to ask. Asking is a 50/50: yes means your parents pay and your wallet doesn't move; no costs a little closeness. Every prompt also has a **Never mind** button, and it has no X because it's a forced choice. Adults just pay. Web `kidPayGate` in `actions.js`, Swift `Core/KidPay.swift`; new web test `kidpay.js`, Swift test `testTeenPaysOrAsksParents` (45 tests).
+
+### Fixed (kids' money, martial arts)
+- **Under 18 your money no longer moves.** Parents pay for everything: pet upkeep, cigarettes and alcohol are only billed from 18, and random events can no longer take money from a child (the pet upkeep I added last time was charging kids up to ~$1,000 a year). The only way a minor loses money is owning something that needs upkeep (property, cars). Bills start at 18.
+- **Martial arts:** a class is worth 115–130 XP, so three classes in a year (the yearly cap) reach Black Belt in one year in a single style. No soft lock.
+
+### Fixed
+- Prompt boxes: the pet portrait no longer crowds the title, and the close (X) button sits inside the top-left corner of the box (web CSS and Swift `PopupBox`/overlay padding).
+
+### Tooling
+- New `web/src/pets.js` and Swift `Core/Pets.swift` (`PetListing`, `PetMarket`); `world.json` exports `PET_BREEDS`, `PET_COLORS`, `PET_COST_RANGE`, `EXOTICS` (84 keys).
+- New web test `web/test/pets.js` and Swift test `testPetsMarketBuyAndRelationships` (44 tests total).
+
+## v49 – 99 new icons placed across the menus (web + Swift)
+- **New art:** all 99 icons from the supplied sprite sheets were sliced, cleaned and added (`web/assets/icons`, `TrueLife/Resources/Icons`).
+- **Where they went:** top-level menus (Salon & Spa, Martial Arts, Pray, Zoo Trip, Licenses, Buy a car, Fight, Coast Guard); each license (driver, boat, law, medical, pilot); all 12 crimes; the 9 martial arts styles; the 9 salon services; hobbies, movie genres, alternative doctors, fertility, all plastic surgeries, casino games, pets, accessories and shopping rows; and the 10 job listings (surgeon, judge, data analyst, elevator mechanic, loan officer, student teacher, sales rep, reporter, administrative assistant, receptionist). New per-row tables `ROW_ART`, `CRIME_ART`, `LIC_ART`, `JOB_ART` in `art_fn.js`, mirrored in `Art.swift`; the Swift rows pass them through. `art_unique` test still passes (no two menus share an icon). `ICONS_NEEDED.md` updated.
+
+## v48 – Assets "Go Shopping…" opens the real shopping screen (web)
+- The **Go Shopping…** button on the Assets screen opened the old general "Westgate Mall" item list (new wardrobe, gadget, etc.). It now opens the main Shopping screen with the car dealers, jewelers, music stores, real estate brokers and more. The mall is still reachable from inside Shopping under General Stores. Swift already routed to the main screen.
+
+## v47 – Culturally matched random names, one-screen New Life menu (web + Swift)
+- **Names match the country:** random first names and surnames now come from per-country lists (26 countries, e.g. Sato/Haruto in Japan, Hernández/Santiago in Mexico, Okafor/Chinedu in Nigeria). It applies to you, your parents and siblings, children, friends, coworkers, classmates, tenants and love interests (using the country you currently live in, so it follows you if you emigrate). Names a player types are never changed; on the setup screen, rolled names re-match when you change the country or gender, until you edit them yourself. New `NAMES` table in `data.js` → `world.json`.
+- **Create a New Life screen fits on one screen:** compact preview card (avatar beside the name/location and Baby/Adult toggle), first/last name, gender/family and country/city side by side, smaller fields and buttons, dropdown lists open as an overlay. Same layout and colors, no scrolling. Swift `NewLifeView` matches; test `testRandomNamesMatchCountry`.
+
+## v46 – Yearly Real Estate Portfolio report, Late Rent event, kid events (web + Swift)
+- **Real Estate Portfolio report every year:** while you own any investment property you get an annual popup (from your BitLife-style reference): properties rented, total revenue, net earnings after mortgage/upkeep/property tax, plus Property Condition and Tenant Satisfaction bars and a one-line tenant mood summary. New **property tax** (0.8% of value per year) is now charged per investment property. Several end-of-year popups (e.g. promotion + portfolio report) now queue and show one after another instead of only the first.
+- **Late Rent tenant event:** "Your tenant is N months behind on rent!" with Rent and Amount Owed rows; choices Demand payment (may recover what is owed), Come back later, Evict. All landlord events now show the tenant's name and "Tenant" in the banner.
+- **Kid events:** random yearly events for your children under 18 with a banner showing their name and relation (Son/Daughter): illnesses (Mumps, Chickenpox, Flu, Ear Infection, Strep Throat, Broken Arm; OK-only with a doctor bill), proud moments (first steps/word, winning goal) and age-appropriate choices (report card, school scuffle, bullying, homework help, bike, sleepover, dating, school trip) that change how close you are to the child.
+- Popups with only one option hide "What will you do?"; good-news popups use a green border/button. Swift: new `Core/Family.swift`, `KID_EVENTS` table in `world.json`, `Pending.who/rows/tone/owed`, `Modal.rows/meters`, popups no longer scroll; test `testPortfolioReportKidEventsAndLateRent`.
+
+## v45 – Smaller prompt boxes (web + Swift)
+- **Prompt boxes never scroll:** dropdowns, text, table rows, slider and buttons inside popups are smaller so even the tallest ones (property listing, background check) fit fully on screen with no scrolling; dropdown option lists now open as an overlay instead of stretching the box. Swift `Dropdown`, listing/applicant/adoption popups match.
+- Event/prompt popups are now smaller and sit in the middle of the screen: narrower (about 72% width, max 320pt instead of 400), smaller title, text and buttons, tighter padding, and they scroll if a long one would overflow. Swift `PopupBox` matches.
+
+## v44 – Parents sometimes gift a car for passing the driving test (web + Swift)
+- **New family event:** after you pass your driving test (age 25 or younger), your parents may surprise you with a car. It depends on the family: about a 10% chance if poor, 30% if middle class, 55% if rich (scaled by how close you are to them), so most lives don't get one.
+- **The car scales with wealth:** poor families give a cheap, beat-up used car (a few thousand dollars); middle-class families a decent used car; rich families a nearly new luxury car, and about 1 in 5 rich families go for a sports car, with the occasional supercar. You choose how to react: hug them (+12 mood, bigger bond), play it cool, or politely decline and earn your own (karma).
+- Web `parentCarGift`/`resolveCarGift`, Swift `Core/CarGift.swift`; tests `test/cargift.js` and `testParentsRewardNewDriversByWealth`.
+
+## v43 – Random landlord (tenant) events (web + Swift)
+- **20 new tenant events with choices**, e.g. a tenant wants to do repairs (Sure, go ahead / You break it, you buy it / No), a burst pipe, a tenant who lost their job asking for lower rent, a pet request, noise complaints, an early lease renewal, an unapproved roommate, bugs or mold, a bounced rent check (grace period, late fee, or start eviction), a break-in, solar panels, a wrecked party, short-term rental requests, early move-outs and more. Choices change tenant satisfaction and relationship, the property's condition or value, rent, lease length and your cash (scaled to that property's rent).
+- **Only landlords see them:** events fire only when at least one of your properties has a tenant (about a 30% chance per year, one at a time). Owning vacant property, or only your own home, never triggers them.
+- Table `TEN_EVENTS` (exported to `world.json` for Swift); tests `test/tenantev.js` and `testTenantEventsOnlyForLandlords`.
+
+## v42 – Tenant interviews and background checks (web + Swift)
+- **Posting a listing now leads to interviews.** If someone applies, an **Applicant** popup shows their name, gender, age, household and a First Impression bar, with: Approve on the spot, Do a background check, Pass and look for another candidate, Pass and stop looking, and Surprise me!
+- **Background Check** popup adds employment, income, net worth, past evictions, criminal record and a Credit Score bar, with Approve / Look for another candidate / Pass and stop looking / Surprise me!. Up to 5 candidates per listing.
+- Candidate quality matters: low credit or income too small for the rent makes late payments more likely; a criminal record can mean property damage. Approving collects the deposit and starts the lease as before.
+- Swift: `RentState` on the game state, `rentChoose`, `ApplicantPopup`; web `rentChoose`, `mkCandidate`; tests extended in `test/rental.js` and `testRentalListingsTenantsAndMaintenance`.
+
+## v41 – Rental property management (web + Swift)
+- **Investment properties no longer rent themselves.** New purchases start vacant; open the property and tap **Rent** to post a listing. Existing saves keep their income: old properties that were "rented" get a real tenant at market rent the first time you look.
+- **Property Listing popup** (BitLife-style): Key Feature, Location, Pet Policy and Deposit dropdowns plus a Rent Per Month slider, with Property Value, Monthly Expenses and Market Rent shown. A live line shows your chance of finding a tenant. You can post up to 3 times a year per property.
+- **Rent scales with value and condition**: market rent is about 6.5% of the property's value a year (adjusted for condition), shown per month; the slider runs from 50% to 160% of market. Overpriced or unappealing listings can get no applicants; good features, locations, pet-friendly and low-deposit policies raise your odds.
+- **Tenants are real people** with a Satisfaction bar (driven by rent vs market, condition, recent maintenance, listing quality and your relationship). Each year they age, may fall behind on rent (half-year rent), pets can damage the place, they renew the lease or move out, and unhappy tenants leave early. Security deposit is collected up front and returned (or kept after an eviction or damage).
+- **Properties page** is split into **Owned** (vacant, with a Condition bar) and **Rented out** (tenant, Satisfaction bar, rent/month). **Property page** shows the tenant row, then Amenities, Inspect, **Lease** (view the lease agreement), **Maintenance** (pay to restore condition and keep the tenant happy), Upgrade, then Gift, Party, Renovate, Sell.
+- **Tenant page**: Relationship and Satisfaction bars with Ask Out, Befriend, Compliment, Conversation, Evict, Gift and Hook Up.
+- Swift: new `Core/Rental.swift`, `Tenant` on `Home` (optional, old saves load), `ListingPopup`/`TenantPersonView`, store flag `listing`; tests `test/rental.js` and `testRentalListingsTenantsAndMaintenance`.
+
+## v40 – College graduation prompt (web + Swift)
+- **Finishing any school program now pops up a graduation prompt** that names your school and the degree you earned (e.g. "You graduated from Test U and earned a bachelor's degree in Business!"). Choices: Study even more (opens Education), Start job hunting (opens Jobs), Take some time off. Works for every program (associate, master's, medical, trade, etc.). Not shown in prison. Web `finishProgram()` and Swift `finishProgram()`; test in `test/grad.js` and `testCollegeGraduationPromptsWithDegree`.
+
+## v39 – Country name next to the character (web + Swift)
+- The header now shows the country the character lives in (it already had the flag) on the line under the name: "🇸🇪 Name / Sweden · Age 30 · Job". It follows relocation.
+
+## v38 – Choose which child to adopt; Fighter moved behind Special Careers (web + Swift)
+- **Adoption now lets you choose.** Tapping Adoption opens a popup where the agency introduces 4–5 children (name, age from baby to 12, boy or girl) in a dropdown; you pick one and Adopt ($15,000, still not guaranteed to be matched). The adopted child keeps the chosen name, age and gender. Web `adoptOffers()`/`adoptChild(i)`, Swift `AdoptKid`, `adoptOffers()`, `AdoptPopup`; tests `test/adopt.js` and `testAdoptionLetsYouPickTheChild`.
+- **Fighter removed from the main Occupation list.** The standalone "Fight" row is gone; it will live under the (still locked) Special Careers, which now says "Fighter and more".
+
+## v37 – School screen with classmates and faculty; easier college admission (web + Swift)
+- **Easier to get into college.** Admission odds are much higher: roughly 80% at the entry requirement, never below 35% or above 98% (was 50%, 4%–95%). Hard requirements (degrees, clean record, fitness) still apply. The soft requirement now reads "Smarts N+ to improve your odds".
+- **Education tab rebuilt to match BitLife's School screen.** When enrolled, it shows the school with a Grades bar and an **Activities** list: Class (Popularity bar), Drop Out, Faculty, Skip School, Study Harder. Drop Out is shown locked under 16 instead of hidden. No fast-track row. Credentials, student loans, equivalency exam and the programs list are kept.
+- **Classmates and faculty are real people.** 8 classmates plus a Dean and 3 professors (college) or a Principal and 3 teachers (school), generated per school, aged each year, with a Relationship bar each. Tap anyone for their page: Befriend, Compliment, Disrespect, Flirt (classmates 16+), Gift ($20), Insult, and Report a Classmate / Report a Teacher. Classmates can become friends or partners; reports and insults affect grades and relationships but never cause arrests.
+- Swift: new `Core/School.swift`, optional `mates/staff/pkey` on `Education` (old saves still load), new `classmates`/`faculty` routes and school person page, `SCHOOL_ACTS` in `world.json`, test `testSchoolClassmatesFacultyAndEasierAdmission`. Web test `test/school.js`.
+
+## v36 – Undo goes back up to 10 years (web + Swift)
+- **The "−" undo button now steps back more than one year.** Every age-up pushes a full snapshot onto a stack of up to 10 (oldest dropped); each tap restores the most recent one and the button stays until the stack is empty. The death screen button shows how many years you can still undo. The stack is saved to disk (web localStorage, falling back to fewer snapshots if storage is full; Swift file) and cleared when you start a new life.
+- Web test `test/undo.js` (five years forward, three back, survives reload) and Swift `testSeveralSnapshotsCanBeRestoredInOrder`.
+
+## v35 – Finances popup (web + Swift)
+- **Finances is now a summary popup** like BitLife's: Marriage (names), Bank Balance, Investment Portfolio, Combined Income, Your Income, Her/His Income, Tax Rate, Monthly Outflow, Assets, Liabilities and Net Worth (spouse lines only when married). Assets minus Liabilities always equals Net Worth; liabilities include student and other loans, mortgages and car loans. The Assets tab's Finances row opens it; the Student loans row still opens the old page with payoff chips and last year's breakdown.
+- There is no prenuptial agreement in the game yet, so that line is left out.
+- New `finSummary()` in the web engine and `Core/FinanceSummary.swift`; Swift `FinancesPopup`; tests `test/fin.js` and `testFinancesSummaryBalances`.
+
+## v34 – Fast-Track Degree removed, full cash amount in the header
+- **Removed the Fast-Track Degree option** from the Occupation menu and from the Education page (web), and its locked row in Swift. The underlying engine function is kept for the dev console and tests.
+- **Header cash shows the full amount to the dollar** (e.g. $144,880,123 instead of $144.88M) on web and Swift; the text shrinks slightly for 8-digit amounts so it fits.
+
+## v33 – Icon wish list
+- Added `ICONS_NEEDED.md`: every menu row that still has no custom icon, grouped by priority, with suggested file names and notes on which ones already have a fitting unused icon in `web/assets/icons`.
+
+## v32 – Undo last year (minus button) (web + Swift)
+- **De-age / undo button:** a small round "−" button next to AGE. Every time you age up, the game snapshots the entire state (all stats, money, people, log, assets, traits…). Tapping "−" reverts everything back to just before that age-up, including anything you did afterwards, and re-rolls the dice so the year can go differently. It disappears once used, and also appears on the death screen ("Undo last year") so a bad death can be undone. Starting a new life clears it.
+- The "−" is now a small red circle with a minus and "Age" under it, tucked onto the lower-right edge of the big AGE button (web and Swift).
+- The snapshot is saved to disk (web localStorage, Swift file) so undo survives closing the app. Web test `test/undo.js`, Swift test `testUndoRestoresEverythingBeforeAgeUp`.
+
+## v31 – Graduation prompt (web + Swift)
+- **High school graduation now asks what's next.** When you graduate, a popup congratulates you and offers: Go to college (opens Education), Join the workforce (opens Jobs), Join the military (opens Military), or Take some time off (small mood boost, stays on the main screen). The result popup is skipped so you land straight on the page you picked.
+- Swift: `GameStore.navRequest` lets popups open a screen; new test `testGraduationAsksWhatsNext`, web test `test/grad.js`.
+
+## v30 – Childhood choices shape your personality for life (web + Swift)
+- **Personality system:** five traits (Calm, Temper, Bravery, Kindness, Honesty) that start at 50 and move with how you react in prompts. They show on the Me screen (web and Swift) with a word summary such as "Jumpy · Explosive · Cautious" and appear as "+6 Calm" style changes in the timeline. They are saved on the character (optional fields, old saves still load).
+- **Memories:** some choices leave a memory (for example `bit_doctor`, `needle_fit`) that later events can echo.
+- **They carry through your life:** high Calm adds a Calm nature mood bonus, high Temper adds a Short temper mood penalty, Bravery changes your odds in fights, and new adult events only appear for certain personalities (cool head at work, speaking up, kindness reputation, fibbing caught at work, short fuse in line, nerves before big conversations) or certain memories (flu shot after a childhood needle meltdown, the "bit the doctor" family story).
+- **28 new reaction prompts, always choice-based:** shots at the doctor (stay calm, cry, throw a fit, bite the doctor, hide), school booster shots, the dentist, first day of school, sharing toys with a sibling, a broken vase (confess, lie, blame), the candy aisle, monsters in the closet, reading aloud, copying on a test, getting lost, haircuts, a new neighbor, teacher scoldings, playground falls, broccoli standoffs, dares, teasing, found toys, a grumpy parent, bad gifts and losing a game; plus teen prompts (group projects, scary movies, a broken window, curfew fights, keeping secrets, assembly speeches).
+- First day of school and shot prompts are weighted up so they reliably appear. Standing up to the bully and winning or losing a fight also change your traits.
+- **Age fixes:** pet surgery bills now only happen at 18+.
+- Generated by `web/tools/gen_trait_events.py`; Swift test `testChildhoodChoicesShapePersonality`, web test `test/traits.js`. Total events: 315.
+
+## v29 – Smaller timeline text and 127 more random events (web + Swift)
+- **Timeline text is smaller** (entries 16 → 14, age headings 18 → 16, detail lines 13 → 12 / 12 → 11) on web and Swift.
+- **127 new random events** across every age band: 25 child, 23 teen, 35 adult, 10 senior timeline moments (puddles, spelling bees, group chats, traffic, tax refunds, garden seasons…) and 34 new choice prompts (found cash, stray animal, borrowing money, karaoke, blind date, office gossip, study or play, volunteer day…). Nothing in the new batch causes an arrest or turns your life around. Total: 276 events, up from 149.
+- Generated by `web/tools/gen_more_events.py` (skips ids that exist); JSON copied into the Swift resources.
+
+## v28 – Simpler one-move fights, country flag by your name (web + Swift)
+- **Fights are now one move, no health bars:** the fight popup is just a dropdown of moves and a Strike button. Everyone has Jab, Punch and Kick; trained fighters also get the moves learned in their classes. Your training decides how it goes: a lucky or skilled hit can badly hurt or knock out the other person, a miss can get you hit back or just fizzle out. Removed the rounds, health bars, Guard and Run away.
+- New fight events: a hallway shove at school and a homeless man swinging at you (alongside the bully, mugger, bar and dark-street events).
+- **Header:** the character's country flag now sits next to their name at the top of the main screen (web and Swift).
+
+## v27 – Martial arts, belts, moves and street fights (web + Swift)
+- **Martial Arts submenu** under Mind & Body (age 8+): Boxing, Jiu-Jitsu, Judo, Karate, Krav Maga, Kung Fu, Muay Thai, Taekwondo and Wrestling, each with a flag. Classes cost $80 at 18+ and can be taken 3 times a year per style.
+- **Ranks and moves:** every class earns XP toward 7 ranks (white to black belt for belt styles, own rank names for Boxing, Jiu-Jitsu, Krav Maga, Muay Thai and Wrestling). Each rank can unlock a new move (6 per style, with a master move at the top rank). A rank-up popup names the new belt and moves.
+- **Turn-based fights:** a fight popup with health bars and a dropdown of the moves you know (plus Punch, Shove and Guard up), with Strike and Run away buttons. Trained fighters hit more, get hit far less and take less damage, so a black belt barely gets touched. Fights never cause arrests or death, only bruises, lost mood and, against muggers, some stolen cash.
+- **Where fights start:** event choices can now carry a `fight` foe. Standing up to the schoolyard bully, and new events (mugger, bar trouble, dark street), start a fight; prison "Pick a fight" now uses the same fight popup. Winning a fight also trains your best style a little. Martial arts rank improves pro fight odds.
+- Dev console age jumps auto-resolve any fight.
+- Engine: new `web/src/martial.js` and `Core/Martial.swift`; `MARTIAL`, `MXP`, `FOES` exported through `export_world.js`; saved fields `mart` and `fight` are optional so old saves load. New Medal icon for the menu, test `web/test/martial.js` and Swift `testMartialArtsAndFights`.
+
+## v26 – Locked menus instead of blank pages (web + Swift)
+
+### Changed
+- **Occupation is no longer blank for young characters.** Every option (Fast-Track Degree, Education, Fight, Freelance Gigs, Job Recruiter, Jobs, Military, Part-Time Jobs, Special Careers) is listed and greyed out with a lock and "Unlocks at age N". Retired characters see the job options locked with "Not while retired".
+- **Activities does the same:** every group, activity and screen (Licenses, Crime, Loans, Relocate, Emigrate and so on) is listed, locked until the age it opens.
+- **"Coming later" is now "Coming soon"** on every feature that is still being built (Social Media, Fast-Track Degree, Fight, Special Careers, fight betting, Investments). Web test `test/young.js`.
+
+## v25 – Second icon batch: one picture per menu (web + Swift)
+
+### Added
+- **About 160 more icons** from four new sprite sheets (pets, crime, health, school, jobs, sports, travel, money and more) saved in `web/assets/icons/` (unused ones stay there for later; only icons the code names are embedded in the page, about 540 KB, and bundled in the app).
+- **Every menu has its own icon, and no two menus share one.** A single table (`MENU_ART` in `web/src/art_fn.js`, `Art.menu` in Swift) maps each menu to its picture: Activities groups and activities (Doctor stethoscope, Emergency Room siren, Donate Blood drip, Psychiatrist brain, Night Out wine, Go Out beer, Hobbies guitar, Pets dog, Movie Theater popcorn, Gamble slot machine, Race Tracks horse, Will contract, Plastic Surgery bandage, Rehab pills, Fertility baby, Adoption parent and child, Vacation beach chair, Cruise ship, Fantasy island, Outdoor mountains and more), Occupation (Education, Jobs, Part-Time, Gigs headset, Recruiter résumé, Military helmet, Special Careers star), every career field, every school program, every military branch, Licenses, Lifestyle, Social Media, Crime, Loans, Relocate map, Emigrate passport, and Assets (Finances wallet, Investments chart, Properties house, Belongings suitcase).
+- Tests: web `test/art_unique.js` fails if two menus share an icon or a file is missing; Swift `testArtIconsMatchTheThing` checks the same.
+
+### Changed
+- **Removed the old catch-all icon defaults** that gave the same house, car or bag to many different menus. Menus without a unique picture keep their line icon. Pictures of actual things (a car, boat or house in a listing, your garage) still use the matching vehicle or home art.
+- Option rows inside submenus (casino games, salon treatments, hobbies) keep line icons so they do not repeat one picture; "Buy a car" rows no longer reuse the blue car.
+
+## v24 – Garage, Dock and Hangar submenus (web + Swift)
+
+### Changed
+- **Assets no longer lists every vehicle.** With two or more cars you get one **Garage** row (count and combined value) that opens a screen with the total value, loans owed, yearly costs, your daily driver and every parked car. Boats collect under **Dock** and planes/helicopters under **Hangar**, each showing how many you own, their combined value and yearly upkeep. With only one of something it still shows directly.
+- The vehicle screen's old "Garage" shortcut (specialty dealers) is now called **Dealers** so the name is free.
+- Swift: the old single Garage & Hangar screen is split into Dock and Hangar, plus a new Garage screen for cars. Web test `test/fleet.js`.
+
+## v23 – First batch of real icons (web + Swift)
+
+### Added
+- **96 sprite-sheet icons** (`web/assets/icons/*.png`, copied to `TrueLife/Resources/Icons/`): houses, cars, boats and aircraft, jewelry, instruments, shopping, school, money, law and more. The web build embeds them from `web/src/art.js` (generated by `web/tools/make_art.py`, palette-quantised so the page grows by about 330 KB).
+- **Icons are chosen to fit the thing shown** (`web/src/art_fn.js`, Swift `Core/Art.swift`, kept in step):
+  - Cars by type and tier: sports cars and hypercars get the red or yellow sports car, luxury sedans the black car, luxury SUVs and ordinary SUVs the white SUV, pickups the pickup, minivans/wagons/hatchbacks their own picture, budget sedans a blue or red car.
+  - Homes by type: fixer-uppers get the boarded-up house, condos and townhouses the apartment block, penthouses the tower, villas, chateaus and oceanfront homes the mansion, the hilltop castle the castle, everything else a house.
+  - Boats and aircraft: jet ski, sailboat, speedboat, yacht, propeller plane, jet, blimp, helicopter. Jewelry by name (ring, watch, crown, chain, necklace) and instruments (electric guitar, acoustic guitar, piano).
+- **Where they show:** store lists and shop rows (each dealer, jeweler, broker, music store), listing screens (big picture on top), the buy popup and the purchase result popup, Assets (daily driver, parked cars, garage and hangar, home, properties, rentals), the vehicle, parked-car and garage screens, "Sell Home" (for-sale sign), a sold-out listing (SOLD sign), Military (helmet), Belongings (clothes, gadgets, jewelry, instruments), and the sold or promotion/raise popups (medal and cash). Courtroom popups use the gavel, love-interest popups the heart.
+- **Plain icon names pick up art automatically** (home, car, paw, gift, star, heart, coin, wallet, bag, cap, briefcase, plane, ring, SUV), and a few activities have their own: Gym (dumbbell), Crime (handcuffs), Loans (card), Shopping (cart), Accessories (watch), Vacation (plane).
+- Tests: web `test/art.js`, `test/art2.js`; Swift `testArtIconsMatchTheThing` (also checks every icon file the code names exists). 29 Swift tests pass.
+
+### Changed
+- Test harnesses load the new `art.js` and `art_fn.js` engine files. The Xcode project picks the PNGs up automatically (synchronized folder).
+
+## v22 – Own several cars (web + Swift)
+
+### Fixed
+- **You can now own more than one car.** Buying a car used to replace (trade in) the one you had, so five purchases left only the last in Assets. Your old car now stays parked at home (up to 6 cars). Assets lists every car; tap a parked one to make it your daily driver or sell it. "Buy another car" appears under Vehicles.
+- Every car costs money each year (loan payment, upkeep, depreciation, breakdowns), counts toward net worth, and is cashed out if you go bankrupt. Selling, scrapping, abandoning, gifting or wrecking your daily driver moves the next parked car into its place. The automatic trade-in line was removed from listings.
+- Tests: web `test/cars.js`, Swift `testOwningSeveralCars` (28 tests pass).
+
+## v21 – New Activities submenus and smooth menu animations (web + Swift)
+
+**Menu animations**
+- Fix (jitter): the page used to replay a fade at the end of every open, and rows restarted their animation whenever the screen re-rendered in the first second. Each screen now animates exactly once (the whole list rises as one block, no per-row restarts), the slide distances are smaller, and Swift popups use a plain ease-out instead of a bouncy spring so casino and race animations are no longer disturbed. `web/test/anim.js` checks each animation fires once.
+- Web: screens now ease in instead of snapping. Opening a menu rises up, going deeper slides in from the right, going back slides in from the left, and rows fade and rise in a quick stagger. Popups spring in with a small overshoot. Respects reduced-motion.
+- Swift: screens fade and rise in (`Page`), popups spring up from slightly smaller with a fading backdrop (`Theme.popupIn`, spring on the popup host).
+
+**Emigration rules and a cross-menu audit**
+- Golden Passport removed. Emigrating now has real requirements, shown as a checklist in the popup and enforced by the engine: 18+, clean criminal record, not on the run or in prison, $15,000 on hand, no owned home or investment property (sell first: it used to silently wipe your properties), and no outstanding loans. The Apply button is disabled until all are met, and approval is still not guaranteed (education, a job and net worth help). Moving abroad costs you your job, and a dating partner drifts.
+- Moving city now ends your local job (and its coworkers) and is blocked in prison.
+- On the run: no job applications, no school enrollment, no bank loans, no vacations or race track. Embezzle: getting caught also gets you fired.
+- Injuries now matter: a broken leg, broken arm or concussion blocks workouts, runs, martial arts, outdoor trips and the sports hobby until healed. No pets without a home.
+- A vasectomy only blocks fathering while you are male (gender affirmation surgery no longer leaves a leftover block).
+- New `web/test/audit.js` plays 120 random lives and checks that tied-together things stay tied together (prison vs job, retired vs job, home type, city vs country, loans, one partner, emigration blockers). It found no violations. Swift test extended with the emigration blockers and injury block.
+
+**Prison escapes fixed**
+- You can only attempt one escape per year (it was unlimited), and each failed attempt makes the next one harder. Failed attempts still add years to your sentence.
+- If you escape and then turn yourself in (or get caught), you now serve what was left of your old sentence plus extra time for the escape, instead of being given a fresh random 3-6 years. The crime on your record becomes "<crime> and escaping prison". Web and Swift.
+- Also fixed in Swift: the new two-trips-a-year vacation limit and the escape limit never actually counted (the Swift limit helper doesn't count by itself); both now do. Tests added: web `test/escape.js`, Swift `testEscapeLimitsAndRecaptureKeepsSentence`, and trip limit checks. Stabilised another flaky Swift test (a leftover prison state).
+
+**Job performance drives raises, promotions, warnings and firing**
+- Yearly pay now follows your performance review instead of a flat 2%: 80+ earns a 4-6% raise, 65+ earns 3%, 45+ keeps up with living costs (2%), 30-44 earns 0-1%, below that nothing. Raises of 3% or more show up as a line in the main life log, with no popup. Promotions still get their popup.
+- Great performance (90+) makes a promotion more likely. Poor performance (under 35) has consequences: the first bad year is a written warning, later years carry a growing chance of being fired. Military jobs (you're under contract) never fire you: you get extra duty, then docked pay, then a demotion, and only a repeat offender at the lowest rank is administratively discharged.
+- Web `test/perf.js` and Swift `testPerformanceDrivesPromotionFiringAndDiscipline` check each path (26 Swift tests pass).
+
+**Arrests, lawyers and random crime**
+- Removed the random "getaway driver for an old friend" event that could send you to prison for armed robbery. No random event sends you straight to prison any more. Anything that does lead to an arrest (a crime you commit, or a risky choice you make in an event) now goes to court.
+- Every arrest now prompts you to choose a defense: Public defender (free, 12% base chance of getting off, full sentence plus a little), Cheap lawyer (about 2% of your cash, $3,000 to $25,000, 30% chance, normal sentence) or Expensive lawyer (about 10% of your cash, $25,000 to $1,000,000, 55% chance, sentence cut to 60%). Dismissals, probation and lighter sentences all depend on what you pay; options you can't afford are greyed out. The old "plead guilty" option is gone.
+- Web `test/trial.js` and Swift `testArrestPromptsForLawyer` check the better-lawyer-means-shorter-sentence ordering (web average sentence 6.1 / 3.8 / 1.5 years across the three).
+
+**Promotion and raise prompts**
+- Promotions no longer happen quietly in the background. Whether it comes at year end or you ask your boss, a popup shows your new title, previous title, employer, old and new salary, and the percentage raise. Approved raises get the same kind of prompt (title, old and new salary, percent). Web and Swift (`payModal`; the Swift store shows the prompt right after aging).
+- New `web/test/promo.js` and Swift `testPromotionPrompt`; stabilised a flaky Swift test that sometimes started with a dead or jailed character.
+
+**Simpler Vacation menu**
+- Vacation is now three rows (Cruise, Fantasy Vacation, Vacation). Each opens a planning popup with two dropdowns and a live total: Vacation = destination + class of travel (Budget, Economy, Business, First); Cruise = cruise + cabin (Interior, Ocean View, Balcony, Suite); Fantasy = fantasy + package (Classic, Deluxe, Ultimate). Higher classes cost more and give bigger mood and calm gains. Skiing and hiking destinations keep their injury risk. Up to two trips a year. Web and Swift (`TripPopup`).
+- Tests: Swift covers every destination and class combination; fixed two flaky Swift tests (random pending events and Keno's rare huge payouts).
+
+**Favorites**
+- A favorited activity now moves up into Favorites and is removed from the list below it (the lower list is titled "More" when you have favorites), instead of appearing twice. In edit mode every row still shows so you can un-star things. Web and Swift.
+
+**Removed**
+- Time Machine activity removed (web and Swift).
+
+**Prompts instead of menus**
+- Relocate and Emigrate are now popups opened straight from the Activities list (city or country dropdown plus a button), not a Relocate page with a list inside. Web and Swift. Anything that is just "pick one option and confirm" should be a prompt like this, not a menu.
+
+**New submenus and options (built from the reference screenshots, original names)**
+- Salon & Spa: Barber, Dye Job, Facial, Massage, Nail Salon, Shave, Tanning Salon (small sunburn risk), Waxing Salon, Spa Day. Now table-driven (`SALON`).
+- Movie Theater is its own submenu with genres (Comedy, Documentary, Drama, Horror, Romance, Action, Sci-Fi), each with its own effects (`MOVIES`). Removed from Night Out.
+- Vacation: added Fantasy vacation ($40,000) alongside the cruise and other trips.
+- Fertility is now a submenu: Donate Sperm, IVF (better odds, twins possible), Surrogate, Vasectomy (permanent, blocks fathering with a partner), and the standard treatment. Options are filtered by gender.
+- Plastic Surgery: added Wrinkle Injections, Eyelid Surgery, Liposuction, Tummy Tuck, Enhancement Surgery (male only) and Gender Affirmation Surgery. "Face lift" and "Nose job" renamed to match.
+- Crime: added Porch Pirate, Mischief, Hack, Embezzle (needs a job, greyed out otherwise), Hitman and Murder (heavy karma and mood cost). Steal a car is now Grand Theft Auto, Rob a bank is Bank Robbery. The list is alphabetical and shows what each crime pays.
+- Casino Games: Blackjack first, then a "Premium Casino Games" section with Craps, Fight Betting (still locked), High-Low, Keno, Roulette, Slot Machines, Sports Betting, Texas Hold'em and Three-Card Shuffle. The five new games resolve instantly with a short result line; each has a small house edge (checked in tests). Hold'em uses a real hand evaluator.
+- Emigrate is now a popup: pick a country from the dropdown, then Request Approval ($15,000, may be refused) or Golden Passport ($250,000, always approved).
+- More Activities rows: Accessories (watch, shades, handbag, hat, gold chain), Pray, Zoo Trip, Will & Testament (choose an heir, mentioned in the log at death) and Surrender… (only while on the run).
+- Social Media stays locked, as before.
+
+**Engine, tooling and tests**
+- New tables exported to `world.json`: `SALON`, `MOVIES`, `ACCS`, `KENO_PAY`; `GRPS`, `SURGERIES`, `TRIPS`, `CRIMES`, `GAMES` extended. New `Quick.swift` mirrors the quick casino games; `EmigrateViews.swift` is the new popup.
+- New saved fields are optional (`sterile`, `heir`) so older saves still load.
+- Web: `test/menus.js` exercises every new option, the games' house edge and screenshots the new screens; `test/fuzz.js` now skips option groups that are empty.
+- Swift: `testNewMenusAndQuickGames` (23 tests pass). The SwiftUI layer still has not been compiled in Xcode.
+
+## v20 – Horse races at the race track (web v20 + Swift)
+
+- **Race Tracks** is now its own Activities item (18+, twice a year) instead of a quick bet inside Gamble. It follows the reference screenshots: a gate popup ("Go to the horse races today!", $10 admission, Let's go!), a "Track" betting popup (Bank Balance, Pick your horse dropdown with odds, a Bet slider, "Place a bet!" or "I just want to watch"), then an animated race: five colored lanes from START to FINISH, little jockeys racing along while colored trails grow behind them, your horse marked with a 💵, and "You have $X riding on <horse> to win." Results list every horse's finishing place (🏆 for the winner) and "You Won!" / "You Lost!" with Continue.
+- The track is named after your city ("<city> Downs"). Five original horse names are drawn each visit with their own odds (the payout is about 86% fair, so the house keeps an edge). The winner is picked from those odds and the race is animated to match; each horse speeds up and slows down along the way. Winnings, mood and gambling addiction update when the race ends and a log line is written.
+- Web: `races.js`, `raceHtml`/`raceAnim` in `ui.js`, `test/race.js`. Swift: `Core/Races.swift`, `Views/RaceViews.swift` (TimelineView animation), `testHorseRaces` (22 tests pass). The SwiftUI layer still has not been compiled in Xcode.
+
+## v19 – Driving age prompt, craps table, how-to-play, fight betting locked (web v19 + Swift)
+
+- **Driving license prompt by country.** Every country now has its own minimum driving age (US/Canada/NZ 16, UK/Ireland/Australia/Argentina 17, most others 18) with a flavor note. The year you reach it without a license, the game asks "Time to Drive?" with Take the driving test / Maybe later (asked once; the test stays available in Licenses). The driving test, Licenses screen and Cars screens all use the country's age instead of a flat 16.
+- **Craps is a real table.** A felt layout with a wooden rail: the 4 5 SIX 8 NINE 10 boxes (an ON puck marks the point), Field, Come, Don't Pass Bar and Pass Line (tap one to choose your side; your chip sits on it), a dice tray with an OFF puck on the come-out roll, and white dice with real pips that tumble when rolled.
+- **How to play.** Each casino table shows a short plain-English explanation (blackjack, craps, roulette, slots) under its title.
+- **Fight Betting is locked** ("Locked · coming later") until it's built properly; the engine refuses it too.
+- No new menus were added: everything above lives inside existing screens and popups.
+- Web: `DRIVE` table + `drivePrompt` (`data.js`, `engine.js`), `crapsTable`/`dieHtml` (`ui.js`), `test/drive.js`. Swift: `Core/Driving.swift`, `DRIVE` in `world.json`, `RollingDie`/`DieView`/craps table in `RootView.swift`, `testDriveAgeAndFightLock` (21 tests pass). The SwiftUI layer still has not been compiled in Xcode.
+
+## v18 – Bet slider and a real roulette table (web v18 + Swift)
+
+- **Betting is a slider.** Instead of fixed chip buttons you drag a slider from the table minimum ($10) to all your cash, with a big live amount, Min / ¼ / ½ / All in shortcuts and a "Place bet" button. The slider is logarithmic so small bets stay easy to pick and amounts round to tidy numbers. Used by every table game.
+- **Roulette is a real wheel and table.** A proper European wheel (37 numbered pockets in the real order, red/black/green) with a ball that keeps circling the rim while you choose. The felt layout has 0, the 36 numbers in three rows, 1st/2nd/3rd 12 and 1–18, Even, red, black, Odd, 19–36; tap to place your chip, then press "Lock in bet". The wheel spins up, the ball slows down and drops into the winning pocket; the winning number lights up on the table when the result appears.
+- Web: `wheelSvg`/`rTable`/`roulAnim` in `ui.js` (requestAnimationFrame drives the wheel and ball), `test/roul.js`. Swift: `RouletteWheel` (Canvas + TimelineView), `RouletteSpin`, slider and table in `CasinoPopup`, `Game.betFromPos`/`rouletteOrder`, new test (20 tests pass). The SwiftUI layer still has not been compiled in Xcode.
+
+## v17 – Casino animations (web v17 + Swift)
+
+- **Casino tables are animated like a real table.** Blackjack cards fly in from the shoe one by one (you, dealer, you, dealer), hits and double-downs deal a new card, and the dealer's hole card flips over before the dealer draws. Craps dice tumble through faces before landing; roulette spins a wheel with a ball and reveals the number as it stops; slot reels spin and stop one after another. The table sits on green felt. The result message and buttons appear only after the animation ends so nothing is spoiled or double-clicked.
+- Web: card/dice/reel/wheel CSS animations in `shell.html`, `casinoHtml` tracks which cards are new (`round` counter), `test/caanim.js` captures mid-animation frames. Swift: `CasinoPopup` uses insertion transitions (`DealFX`, `FlipFX`) plus `Tumble` and `RouletteWheel` views; `CasinoSession` gains `round`/`rolls`. The SwiftUI layer still has not been compiled in Xcode.
+
+## v16 – Doctors menu, no energy, yearly limits, loans & credit (web v16 + Swift)
+
+- **Energy is gone.** You can do whatever you want, whenever you want. The energy bar, the Energy factor, the energy costs/tags, the "too tired" blocks and the dev "Refill energy" button are removed. "Take It Easy" now gives calm and a little mood (once a year).
+- **Yearly soft limits instead.** Because a year is one turn, activities now cap how often they can be done per year so nothing can be spammed: workouts, runs, martial arts, meditation, journaling and studying 2×; goOut, movies 2×; party, concert, salon, vacation, outdoor trips, volunteering 1×; hobbies 2×; fight training 2×; Study Harder and Work Harder 2×; driving 2×; each pet/person "Spend time"/"Play" once per person per year; each vehicle outing once a year. The limits reset on your birthday.
+- **Bigger Doctors menu** (modelled on the reference screenshots): Alternative Doctor (opens a submenu: Acupuncturist $120, Chiropractor $90, Colon Hydrotherapy $200, Homeopathic Doctor $80, each with its own funny/risky outcomes), Doctor, Donate Blood (16+, free, karma), Donate Plasma (18+, pays $40–70), Emergency Room ($1,500–$6,000, big health boost), Optometrist ($120), Psychiatrist ($250; "School Counselor" under 18), Specialist and Witch Doctor ($400, wild random outcomes). Each has a yearly limit.
+- **Loans & credit** (Activities → Loans, 18+). A credit score (300–850) built from age, on-time payment history, net worth, current debt vs. income, criminal record and missed payments. You can only borrow up to a limit that scales with income and net worth, multiplied by your credit score; under 560 the bank turns you down. Pick an amount and a term (1, 3, 5 or 10 years) from in-game dropdowns with a live quote (rate from ~6% for great credit to 35%, yearly payment, total repaid). Interest compounds and the yearly payment comes out of your finances; skip them (going broke) and you get a missed payment and lower credit. Pay a loan down half or in full any time from the Loans screen. Loans count against your net worth.
+- Web: new `loans.js`, Loans screen and borrow popup, `test/loan.js`. Swift: new `Core/Loans.swift` and `Core/Doctors.swift`, `LoansScreens.swift` (screen and borrow popup), optional new save fields (`loans`, `cred`, `yr.uses`, person `spent`/`played`, garage `used`) so older saves still load, `altdoc` group exported to `world.json`, new tests `testLoansAndCredit` and `testDoctorsAndYearlyLimits` (19 tests pass). The SwiftUI layer still has not been compiled in Xcode.
+
+## v15 – In-game dropdown menus (web v15 + Swift)
+
+- **No more Apple/browser dropdowns.** Every dropdown is now drawn by the game in its own style: a header row with a chevron that expands into a scrollable list right inside the screen or popup (selected item highlighted, scrolls to it when opened). Used on the New Life screen (gender, country, city, family background), the proposal popup (ring, venue) and the Home Improvement popup (project).
+- Web: reusable `dd()` component in `ui.js` (hidden input keeps the value, so form code is unchanged) plus CSS; Swift: reusable `Dropdown` view in `Components.swift` replacing every `Picker`. Tests updated to click the new lists.
+
+## v14 – Playable casino tables (web v14 + Swift)
+
+- **Casino games are real minigames now.** Gamble → pick a table and sit down (10 energy once per sitting). Money moves hand by hand and the session total is tracked. Leaving logs a summary and nudges your mood.
+  - **Blackjack:** two cards each, hole card hidden; Hit, Stand, Double down; blackjack pays 3:2; dealer stands on 17; push on ties.
+  - **Craps:** Pass line or Don't pass, with a come-out roll, a point and "seven out", rolled with dice faces.
+  - **Roulette:** pick Red/Black, Even/Odd, 1–18/19–36, a dozen (2:1) or a single number 0–36 (35:1) and watch where the ball lands (0 is green).
+  - **Slots:** spin three reels (cherries to 💎 jackpot), with a house edge.
+  - You can't walk out of a hand in progress, so no quitting to dodge a loss. Gambling addiction and stress still build with play. Horse Races and Fight Betting stay as quick bets.
+- Web: `casino.js`, table UI in `ui.js`, `test/casino.js` (house edge checked over thousands of hands). Swift: `Core/Casino.swift`, `CasinoPopup` in `RootView.swift`, `testCasinoTables` (17 tests pass).
+
+## v13 – Property ownership menu (web v13 + Swift)
+
+- **Every owned property (your home or an investment property) now has its own page** with the options from the BitLife reference: a header row with the address ("View your 5br/7ba villa" → details), **Property Management** (Amenities, Inspect, Rent, Upgrade) and **Activities** (Gift, Party, Renovate, Sell). Properties → tap your home or an investment property to open it.
+- **Upgrade** opens a "Home Improvement" prompt with Property Value, Remaining Capacity (grows with bedrooms) and a "Pick your project" dropdown of 15 amenities (sauna, cocktail bar, tennis court, smokehouse, tetherball court, pool, home theater, gym, hot tub, library, game room, wine cellar, greenhouse, bowling alley, spa room). Prices scale with the property's value; each build adds to the property's value.
+- **Amenities** lists what you built; each can be enjoyed once a year for mood/health/fitness/stress effects. Greyed out until you own one.
+- **Rent / Inspect.** Investment properties can be rented out or the tenant evicted (rent only counts while rented); your own home can rent a spare room for a smaller income. Inspect (greyed unless there's a tenant) is a once-a-year surprise: spotless, damage, late rent or an unapproved iguana.
+- **Party** shows a prompt with the cost, then a "House Party" event (guests came to the party at your villa…) with a random incident and choices (overdose, fight, police at the door, drunk driver, thief, influencer crashes it, and more), each with its own outcome, plus Surprise me. Once a year per property.
+- **Gift** gives the property to someone (you move out if it was your home); **Renovate** and **Sell** now show a confirmation prompt with the cost or what you'd get.
+- Web: property engine in `work.js`, screens in `screens2.js`, prompts in `ui.js`, `test/prop.js`. Swift: `Core/Property.swift`, `Views/PropertyScreens.swift`, new `Home` fields (all optional), `AMEN`/`PARTY` exported to `world.json`, `testPropertyOwnership` (16 tests pass).
+
+## v12 – License exams (web v12 + Swift)
+
+- **Licenses now need a quiz.** Tapping Driving Test, Flight Test or Bar Exam opens a multiple-choice popup (like BitLife's Boating Test): one question at a time with shuffled answers, drawn from a bank of original questions. Driving and Boating are 3 questions (pass with 2), Flight 4 (pass with 3), Bar Exam 5 (pass with 4). The old random smarts roll is gone. Closing the popup mid-test costs nothing; money and energy are only spent when the test is finished, and the result popup says "You passed!" / "You failed" with your score.
+- **New Boating License** ($100, age 16+) in the Licenses menu and Activities. Buying a boat now requires it (the dealer turns you away otherwise); the boat purchase prompt lists "Requires: Boating license".
+- Fixed flight training charging energy twice on the web.
+- Web: `EXAMS` bank in `data.js`, `examStart`/`boatingTest` in `actions.js`, quiz popup in `ui.js`, `test/exam.js`. Swift: exam logic in `Actions.swift`/`Careers.swift`, `Exam` types in `Models.swift`, `ExamPopup` in `RootView.swift`, `EXAMS` exported to `world.json`, new `testLicenseExams` (15 tests pass).
+
+## v11 – Proposals need a ring and a venue (web v11 + Swift)
+
+- **Propose now opens a prompt** (it did nothing visible before). It has a **Ring dropdown** listing the jewelry you own (fine and costume), and a **Venue dropdown** with 11 places: hot-air balloon, beach at sunset, fancy restaurant, family dinner, park bench, home, stadium jumbotron, their workplace, fast-food drive-thru, public restroom and a funeral. If you own no jewelry the only choice is a funny **onion ring** and a note to visit a jeweler.
+- **Reactions depend on the venue and ring.** Romantic venues raise the odds of yes; bad ones lower them sharply and make a breakup more likely, each with its own funny yes/no text. A pricier ring helps, a non-ring piece (necklace etc.) hurts a little, a costume ring has a chance of being noticed ("Is this… plastic?"), and an onion ring is a big hit to your odds. A ring is used up when they say yes; venue costs are charged up front.
+- The fake jeweler (Glitterbox Gem Mart, cheap costume jewelry) is already in the Jewelers store list next to Aurelle Fine Jewelers, so cheap rings can be bought there.
+- Web: `proposeTo`, `proposalRings`, `VENUES` in `actions.js`, popup in `ui.js`, `test/propose.js`. Swift: `Core/Propose.swift`, `ProposePopup` in `RootView.swift`, `VENUES` exported to `world.json`, new `testProposalNeedsRingAndVenue` (14 tests pass).
+
+## v10 – Developer console (web v10 + Swift)
+
+- **Dev console side menu.** A small "DEV" tab on the left edge opens a drawer with testing cheats: add money (+$1K … +$100M, custom Add/Set, Zero it); jump ahead to an age (presets 5–80 or any age) with a "stay healthy on the way" option, answering events on the way with the first available choice; quick fixes (max stats, refill energy, driver's license, high-school diploma, clear criminal record, dismiss a pending event).
+- Web: new `web/src/dev.js` engine + drawer UI in `screens2.js`, CSS in `shell.html`, `test/dev.js`. Swift: `Core/Dev.swift`, `Views/DevConsole.swift` (drawer opened from `MainView`), new `testDevConsole` (13 tests pass).
+
+## v9 – Locked special features, BitLife-style job listings and Occupation menu, no duplicate stock (web v9 + Swift)
+
+- **Duplicate listings fixed.** Stores no longer stock the same car (or jewel, bike, home address…) twice; small catalogs (helicopters, costume jewelry, bikes) simply stock fewer items instead of repeating.
+- **Special features locked, not removed.** Special Careers, Fight, Investments, Social Media, Fast-Track Degree and (web) Try Anything now show greyed out with a padlock and "Locked · coming later" and cannot be tapped. All their code and screens are still in place. Web: one `LOCKED` list in `ui.js` (rows and navigation both honour it); Swift: `lockedRow` helper.
+- **Job listings laid out like the reference.** Each row is an icon, a bold job title with the employer type in lighter text, e.g. "Web Designer (Studio)", the full salary underneath, and the "•••" on the right. Lists are sorted from highest to lowest salary (Jobs, Part-Time Jobs, career fields, recruiter). Part-time jobs use a clock icon. New `EMP_LABEL` table (moved into `data.js`, exported to `world.json`).
+- **Occupation menu laid out like the reference.** Your current job (with performance bar) at the top, then the locked Fast-Track Degree, an "All" section, then alphabetical rows: Education, Fight (locked), Freelance Gigs, Job Recruiter, Jobs, Military, Part-Time Jobs, Special Careers (locked). The old per-field career rows and Job Board are no longer on this page.
+- Swift: new `title2` on `Row`, `JobRow` and `WorkScreen` rewritten to match; Core `makeStock` removes duplicates; new test `testStoresHaveNoDuplicateListings` (12 tests pass).
+
+## [Unreleased] – Purchase popups and real car names as placeholders (web v8 + Swift)
+
+- **Every purchase now shows a popup first** instead of a separate listing page, matching the reference: coloured category banner (Car, Property, Aircraft, Boat, Jewelry, Instrument, Bicycle), icon and title, "Buy this brand new … today!" line, a striped details table, blue buttons and a round close X (Esc and tapping outside also close it). Menus still use full pages for navigation; only the act of buying uses a popup.
+  - **Cars:** Price, Status (New/Used), Color, Type, Racing Class (D–S), Mileage (used), Condition, Yearly Expense, Trade-in value; buttons "Apply for a car loan" and "Buy it with cash".
+  - **Properties:** address, size, age, condition, yearly upkeep and mortgage, down payment, rent if you already own a home; "Apply for a mortgage" / "Buy it with cash".
+  - **Aircraft and boats, jewelry, instruments, bicycles** get their own rows; a store restriction (for example no license) shows as a yellow note with the buttons disabled.
+- **Real car makes and models as placeholders (temporary, by request):** 12 everyday cars (Toyota Corolla, Honda Civic, Ford F-150, Mazda CX-5…), 10 luxury (Mercedes-Benz S-Class, BMW 7 Series, Lincoln Continental…) and 10 sports/hyper cars (Chevrolet Corvette, Porsche 911, Ferrari 488, Bugatti Chiron…), each with a body type. These are to be replaced with original names before release; `CLAUDE.md` now says so.
+- Swift: `Game.purchaseInfo` builds the prompt (new `BuyPopup` view, `GameStore.buy`/`confirmBuy`); store pages are now plain tappable rows. New unit test `testPurchasePrompt` (11 tests pass). World tables re-exported to `world.json`.
+- Web: `purchaseInfo` in `market.js`, popup styling in `shell.html`; `web/test/shop.js` updated and now captures the car prompt.
+
+## Job menu, co-workers, vehicle menu and a new "Create a New Life" screen (web v7 + Swift)
+
+Built from the new reference screenshots (new-life screen, SUV, supervisor, team and job menus). Names, text and art are all original.
+
+### Both web and Swift
+- **"Create a New Life" screen rebuilt** to match the reference layout: header with app tile, "TRUELIFE" eyebrow, title and an X button (only when a life exists); an appearance-preview card (avatar, Baby/Adult toggle, "New life", full name, flag + city and country); Identity (first name, last name, gender menu); Birthplace (country menu with flags, city menu); a Family background menu; and fixed **Start Life** and **Randomize Details** buttons. The form opens pre-filled with a random identity and birthplace, and picking a country picks a new random city. Flag emoji come from a new `CODES` table.
+- **Job menu (new full page).** The Occupation page now shows your job as a row with a performance bar that opens the Job page: Co-Workers (popularity bar), Hours, Human Resources, Resign, Retire (greyed out until 55) and Work Harder. Resign asks for confirmation.
+- **Co-workers and supervisor.** Every job you get has a team: a supervisor and 3–8 co-workers with names, ages, titles and a relationship bar. The team changes over the years (people leave and are replaced). Your supervisor sits at the top of the Co-Workers page, the team below.
+- **Workplace activities** on any co-worker or supervisor: Befriend (a close co-worker becomes a real friend in your Relationships), Compliment, Conversation (once a year), Deal (sell something, once a year), Gift ($100), Insult (can get you written up, or fired by a supervisor), Prank (funny or backfires), Rumor (can get them let go, or backfire), Seduce (18+, respects orientation, can turn into a partner, can get you reported), Spend Time. Supervisors also have **Promotion** (odds improve with a good bond) and **Raise** (once a year).
+- **Hours.** Reduced hours (pay −25%, less stress), Standard, Overtime (pay +20%, more stress, better performance). Switching back restores your pay.
+- **Human Resources.** Report a team member: people you dislike may be let go; reporting someone you get on with backfires.
+- **Vehicle menu (new full page)** with a header like "View your 4-year old crossover" and a stats card (value, loan balance, payment, condition bar, yearly costs). Activities: Abandon, Drive (road trip, breakdown, fender bender or speeding ticket), Garage (opens specialty vehicle shopping), Gift (give it to a relative or friend), Maintenance, Pay Off (greyed out without a loan), Repair, Sell, Scrap. Abandon, Sell and Scrap ask for confirmation.
+- **Car loans.** Car listings now have a **Finance it** button (20% down, 24% of the loan per year, needs income to qualify, 6% interest). Payments show up in your yearly finances; loans reduce net worth, trade-in value, sale price and estate. Cars remember their age and body type (hatchback, SUV…).
+- **Kids no longer inherit.** A parent dying while you are under 18 now leaves their estate with the family instead of paying a toddler (found by the Swift fuzz test).
+- **Icons.** New placeholder icons for the new rows (handshake, wink, shades, angry, clown, devil, clock, megaphone, hourglass, flag, muscle, tire, trash, hammer, SUV, people). Added to `ICON_LIST.md` section 27.
+
+### Web artifact (v7, published)
+- New engine file `web/src/work.js`; new screens in `screens2.js`; new-life CSS in `shell.html`; `web/test/work.js` (35 checks: team, supervisor actions, hours, HR, befriend-to-friend, car loans, gift/scrap/abandon, 60-life fuzz) and `web/test/shot4.js` (screenshots).
+- `web/tools/export_world.js` also exports the new `CODES`, `HOURS` and `WORK_ACTS` tables to `world.json`.
+
+### Swift app
+- New `Core/Work.swift` (team, supervisor actions, hours, HR, vehicle actions, setup helpers); edits to `Models`, `Game`, `Aging`, `Actions`, `Careers`, `Market`, `People`.
+- New SwiftUI files `Views/WorkplaceScreens.swift` (Job, Co-Workers, Hours, HR, supervisor/co-worker page, Vehicle, Gift) and a rewritten `Views/NewLifeView.swift`; `Row` gained progress bars and a disabled state; new routes `job`, `coworkers`, `hours`, `hr`, `vehicle`, `giftCar`.
+- Three new unit tests (team and supervisor, vehicle menu, setup helpers); all 10 tests pass, fuzz average age 76.
+- **Still not compiled on a Mac.** The new SwiftUI files pass a syntax check only.
+
+## Swift app brought up to date with the web game (first full Swift build, pushed as 15a8511)
+
+### Swift app (iOS)
+- **Core rewritten as a faithful port of the web engine.** Same rules, same RNG (mulberry32), same numbers, so the iPhone app and the artifact play alike. Static tables (names, 26 countries with real cities, conditions, homes, programs, stores, gigs, crimes…) load from `TrueLife/Resources/Content/world.json`, generated from the web source by `web/tools/export_world.js`.
+- New Core files: `JSON`, `Rng`, `Models`, `Content`, `Game`, `Factors`, `Aging`, `Events`, `Actions`, `People`, `Careers`, `Extras`, `Market`, `Meet`, `Menu`.
+- New SwiftUI layer: main screen with log and stat bars, bottom bar with the AGE button, full-page menus for Occupation, Assets, Relationships, Activities and Me, event popups styled after the reference (banner, icon, blue buttons, "Surprise me!"), result popups, death summary, and a new-life screen with country, city/town and family-wealth pickers.
+- Unit tests: content loads, country/city/wealth honoured, save round-trip, no income for toddlers, no "heart attack" for kids, funny rejection for unqualified applicants, and a 150-life fuzz run (average age at death 78, matching the web build).
+- **Not yet compiled on a Mac.** The Core is verified with `swift test` on Linux; the SwiftUI views have not been built in Xcode yet, so expect a few compile fixes on first build.
+- "Try Anything" (free-text actions judged by Claude) is web-only for now.
+
+### Process
+- Added this changelog and the standing rule in `CLAUDE.md`.
+
+## Web artifact v6 (published to the artifact, source in `web/`)
+- **Birth setup:** choose country (26), city/town and family wealth when starting a life.
+- **Moving:** relocate within your country ($3,000) or emigrate ($15,000, 18+, a record can get you refused; friends and parents fade).
+- **Death logic:** causes of death are age-appropriate (no heart attack at 14). Kids: rare illness, bicycle or drowning accident. Teens/young adults: car or freak accident, sports injury. Heart attacks and strokes from 40.
+- **Kid money:** toddlers earn nothing. Ages 6–17 get an allowance only from a parent you're close to, sized to family wealth. The yearly log now says where money came from and went.
+- **Parent labels:** first mention in an event reads "your mother Sara…".
+- **Event popups:** every random event has a title, a category banner, a placeholder icon, a "What will you do?" line, blue buttons and a "Surprise me!" link, sized to match the reference image.
+- Added `ICON_LIST.md` section 26 for event icons.
+
+## Web artifact v5
+- **Fight scene** (train, three match tiers, ranks, purses), **special careers**, **social media** (followers, sponsorships, viral/cancel events), **fast-track degrees**; Education rows hide their requirements.
+- **Icon list** (`ICON_LIST.md`, 317 icons in 25 sections) for houses, cars, jewelry and everything else.
+
+## Web artifact v4
+- **Shopping:** 13 stores — low-end and high-end car dealers, fine and costume jewelry, music, bikes, standard and luxury real estate, aircraft, helicopters, boats. Yearly stock with condition, age, mileage and price.
+- **Properties** with their own conditions, prices, beds/baths, mortgages, rent, upkeep and renovation; vehicles in a garage/hangar (a pilot's license is required for aircraft).
+- **Occupation menu:** 134 jobs across sectors, part-time jobs, freelance gigs (small cash, no commitment), recruiter, military, education programs.
+- Love-interest and friend encounters gained more choices (5 and 4).
+
+## Web artifact v3
+- **BitLife-style menus:** full-page screens for Occupation, Assets, Relationships, Activities and Me, with sub-menus, instead of a text box at the bottom.
+- **Real-life gating:** jobs and programs need the right degrees, licenses, experience, charm, fitness or a clean record. Applying without qualifying shows a funny "Rejected" popup; requirements are no longer listed under the jobs.
+- **Popups for actions:** every activity shows an outcome popup (title, text, stat changes, money) like the gym "Pure gains" reference.
+- **Organic relationships:** no "make a friend" button; love interests and friends turn up randomly after activities and each year (gym, parties, school, work…).
+- UI polish pass (richer colors, depth, animations).
+
+## Web artifact v2
+- **Causal stats:** health, mood, smarts, charm, fitness, stress and energy move toward targets built from named factors (age, habits, money, job, relationships, health conditions…); the Me screen explains why.
+- Lifestyle (diet, exercise, sleep, drinking, smoking), addictions, diseases driven by lifestyle, money (taxes, rent, mortgage, loans, investments, bankruptcy), crime, courts and prison, pets, hobbies, vacations, and a "Try Anything" box judged by Claude.
+
+## Web artifact v1 and Swift app v1
+- Ported the original SwiftUI app to a single-file web page so it could run as an artifact.
+- Original SwiftUI app: Concept H "Midnight" layout, Baloo 2 font, new life, Age Up with 1–4 events, choice events, tabs, death summary, save/load, events as JSON, seeded RNG and engine tests (from `LIFESIM_SPEC.md`).

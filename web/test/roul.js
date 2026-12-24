@@ -1,0 +1,16 @@
+const {chromium}=require("playwright");const fs=require("fs");
+(async()=>{let h=fs.readFileSync(__dirname+"/../dist/index.html","utf8");const i=h.lastIndexOf("}");
+h=h.slice(0,i)+";window.__T={C,ui,out,casinoOpen,H};"+h.slice(i);
+const P="/tmp/claude-0/s/982147823756/scratchpad/";fs.writeFileSync(P+"rx.html",h);
+const b=await chromium.launch(),pg=await b.newPage({viewport:{width:420,height:860}}),errs=[];pg.on("pageerror",e=>errs.push(e.message));
+await pg.goto("file://"+P+"rx.html");await pg.waitForTimeout(300);await pg.click('[data-a="born"]');await pg.waitForTimeout(200);
+await pg.evaluate(()=>{const c=__T.C();c.age=30;c.money=58283});
+await pg.evaluate(()=>__T.out(__T.casinoOpen("roulette")));await pg.waitForTimeout(200);
+await pg.screenshot({path:P+"rl_0.png"});
+await pg.evaluate(()=>{const s=document.getElementById("betsl");s.value=700;s.dispatchEvent(new Event("input",{bubbles:true}))});
+console.log("amt",await pg.textContent("#bamt"),await pg.textContent("#bplace"));
+await pg.click("#bplace");await pg.waitForTimeout(500);await pg.screenshot({path:P+"rl_1.png"});
+await pg.click('.rtab [data-x="n17"]');await pg.waitForTimeout(200);await pg.click('[data-a="rlock"]');
+await pg.waitForTimeout(1200);await pg.screenshot({path:P+"rl_2.png"});
+await pg.waitForTimeout(3200);await pg.screenshot({path:P+"rl_3.png"});
+console.log(await pg.evaluate(()=>[__T.ui.casino.phase,__T.ui.casino.spin,__T.ui.casino.msg]),errs);await b.close()})();

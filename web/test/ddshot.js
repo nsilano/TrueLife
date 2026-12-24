@@ -1,0 +1,11 @@
+const {chromium}=require("playwright");const fs=require("fs");const P="/tmp/claude-0/s/982147823756/scratchpad/";
+(async()=>{const b=await chromium.launch(),pg=await b.newPage({viewport:{width:420,height:860}}),errs=[];pg.on("pageerror",e=>errs.push(e.message));
+await pg.goto("file://"+P+"pp.html");await pg.waitForTimeout(300);
+await pg.click('[data-x="cty"]');await pg.waitForTimeout(200);await pg.screenshot({path:P+"s_dd1.png"});
+await pg.click('[data-x="cty|Japan"]');await pg.waitForTimeout(200);
+console.log("city list after country:",await pg.evaluate(()=>[...document.querySelectorAll('[data-x^="cit|"]')].map(x=>x.textContent).slice(0,3)),await pg.evaluate(()=>document.getElementById("cty").value));
+await pg.click('[data-a="born"]');await pg.waitForTimeout(200);
+await pg.evaluate(()=>{const T=__T,c=T.C();c.age=40;c.money=5e8;const L=T.stock("re_lux")[0];T.buyListing("re_lux",L.id,"cash");T.ui.stack=[{id:"assets"},{id:"properties"},{id:"property",arg:"home"}];T.renderMain()});
+await pg.click('[data-a="propupg"]');await pg.waitForTimeout(300);await pg.click('[data-x="upgsel"]');await pg.waitForTimeout(200);await pg.screenshot({path:P+"s_dd2.png"});
+await pg.click('[data-x="upgsel|pool"]');console.log(await pg.evaluate(()=>document.getElementById("upgsel").value));
+await pg.click('[data-a="upgdo"]');await pg.waitForTimeout(300);console.log((await pg.textContent("#mdb")).slice(0,90),errs);await b.close()})();

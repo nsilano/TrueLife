@@ -1,0 +1,117 @@
+import SwiftUI
+
+/// Side drawer with testing cheats (money, jump to age, quick fixes).
+struct DevConsole: View {
+    @Environment(GameStore.self) private var store
+    @Binding var open: Bool
+    @State private var amount = ""
+    @State private var age = ""
+    @State private var safe = true
+    @State private var status = ""
+
+    private func go(_ f: () -> Result) {
+        let r = f(); status = r.m; store.changed()
+    }
+    private func chip(_ t: String, _ f: @escaping () -> Void) -> some View {
+        Button(action: f) {
+            Text(t).font(Theme.font(14, .semibold)).foregroundStyle(Theme.text)
+                .padding(.horizontal, 12).padding(.vertical, 8)
+                .background(Theme.panel, in: RoundedRectangle(cornerRadius: 8))
+        }.buttonStyle(.plain)
+    }
+    private func head(_ t: String) -> some View {
+        Text(t.uppercased()).font(Theme.font(12, .bold)).foregroundStyle(Theme.yellow).padding(.top, 8)
+    }
+
+    var body: some View {
+        let g = store.game
+        ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Text("Developer console").font(Theme.font(20, .bold)).foregroundStyle(Theme.text)
+                    Spacer()
+                    Button { open = false } label: { Image(systemName: "xmark").foregroundStyle(Theme.text) }
+                }
+                Text("\(g.c.first) \(g.c.last) · age \(g.c.age) · \(Fmt.money(g.c.money))").font(Theme.font(13)).foregroundStyle(Theme.muted)
+                if !status.isEmpty { Text(status).font(Theme.font(13)).foregroundStyle(Theme.green) }
+
+                head("Money")
+                FlowRow { for (t, v) in [("+$1K", 1_000), ("+$10K", 10_000), ("+$100K", 100_000), ("+$1M", 1_000_000), ("+$100M", 100_000_000)] { chip(t) { go { g.devMoney(v) } } }
+                    chip("Zero it") { go { g.devSetMoney(0) } } }
+                HStack {
+                    TextField("Amount", text: $amount).keyboardType(.numberPad).textFieldStyle(.roundedBorder)
+                    chip("Add") { go { g.devMoney(Int(amount) ?? 0) } }
+                    chip("Set") { go { g.devSetMoney(Int(amount) ?? 0) } }
+                }
+
+                head("Jump to age")
+                FlowRow { for a in [5, 13, 16, 18, 22, 30, 45, 55, 65, 80] { chip("\(a)") { go { g.devJump(a, safe: safe) } } } }
+                HStack {
+                    TextField("Age", text: $age).keyboardType(.numberPad).textFieldStyle(.roundedBorder)
+                    chip("Go") { go { g.devJump(Int(age) ?? 0, safe: safe) } }
+                }
+                Toggle("Stay healthy on the way (no dying)", isOn: $safe).font(Theme.font(14)).foregroundStyle(Theme.text)
+                Text("Events on the way are auto-answered with the first available choice.").font(Theme.font(12)).foregroundStyle(Theme.muted)
+
+                head("Fame")
+                Text("Now: \(g.fameWord) (\(g.fame)/100)\(store.c.fameDev != nil ? " · forced" : "")").font(Theme.font(12)).foregroundStyle(Theme.muted)
+                FlowRow {
+                    for (t, v) in [("Unknown", 0), ("Famous", 55), ("Very famous", 75), ("Superstar", 95)] { chip(t) { go { g.devFame(v) } } }
+                    chip("Real fame") { go { g.devFame(nil) } }
+                    chip("Fame event now") { go { g.devFameEvent() } }
+                }
+
+                head("Acting")
+                Text("Acting skill: \(store.c.actor?.skill ?? 0)/100").font(Theme.font(12)).foregroundStyle(Theme.muted)
+                FlowRow { chip("Max acting skill (100%)") { go { g.devActorSkill() } }; chip("Force child actor event") { go { g.devChildActor(); }; if g.s.pending?.kind == "childactor" { open = false } } }
+
+                head("Social media potential")
+                Text("Now: \(store.c.social.tier.flatMap { Game.socTiers[$0]?.name } ?? "Not rolled yet")\(store.c.social.broke == true ? " · big break used" : "")").font(Theme.font(12)).foregroundStyle(Theme.muted)
+                FlowRow {
+                    for k in Game.socTierOrder { chip(Game.socTiers[k]!.name) { go { g.devSocTier(k) } } }
+                    chip("Blow up next post") { go { g.devSocBreak() } }
+                }
+
+                head("Quick fixes")
+                FlowRow {
+                    chip("Max stats") { go { g.devMaxStats() } }
+                    chip("Get license") { go { g.devLicense() } }
+                    chip("Diploma") { go { g.devDiploma() } }
+                    chip("Clear record") { go { g.devClearRecord() } }
+                    chip("Dismiss event") { go { g.devClearEvent() } }
+                }
+            }.padding(16)
+        }
+        .frame(width: 310).frame(maxHeight: .infinity)
+        .background(Theme.background.ignoresSafeArea())
+        .overlay(alignment: .trailing) { Rectangle().fill(Theme.divider).frame(width: 1) }
+    }
+}
+
+/// Simple wrapping layout for chips.
+struct FlowRow<Content: View>: View {
+    @ViewBuilder var content: Content
+    var body: some View { WrapLayout(spacing: 8) { content } }
+}
+struct WrapLayout: Layout {
+    var spacing: CGFloat = 8
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let w = proposal.width ?? 300
+        var x: CGFloat = 0, y: CGFloat = 0, rowH: CGFloat = 0
+        for v in subviews {
+            let s = v.sizeThatFits(.unspecified)
+            if x + s.width > w { x = 0; y += rowH + spacing; rowH = 0 }
+            x += s.width + spacing; rowH = max(rowH, s.height)
+        }
+        return CGSize(width: w, height: y + rowH)
+    }
+    func placeSubviews(in b: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = b.minX, y = b.minY, rowH: CGFloat = 0
+        for v in subviews {
+            let s = v.sizeThatFits(.unspecified)
+            if x + s.width > b.maxX { x = b.minX; y += rowH + spacing; rowH = 0 }
+            v.place(at: CGPoint(x: x, y: y), proposal: .unspecified)
+            x += s.width + spacing; rowH = max(rowH, s.height)
+        }
+    }
+}

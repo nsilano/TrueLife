@@ -1,0 +1,2479 @@
+{
+ "events": [
+  {
+   "id": "c_first_word",
+   "text": "You said your first word: \"no.\" Your parents were thrilled anyway.",
+   "minAge": 1,
+   "maxAge": 2,
+   "once": true,
+   "effects": {
+    "relationship": {
+     "parents": 3
+    },
+    "stats": {
+     "smarts": 2
+    }
+   },
+   "title": "First Word",
+   "cat": "Family"
+  },
+  {
+   "id": "c_first_steps",
+   "text": "You took your first wobbly steps across the living room.",
+   "minAge": 1,
+   "maxAge": 1,
+   "once": true,
+   "effects": {
+    "stats": {
+     "health": 2,
+     "mood": 3
+    }
+   },
+   "title": "First Steps",
+   "cat": "Family"
+  },
+  {
+   "id": "c_ate_crayon",
+   "text": "You ate a blue crayon. Your tongue was blue for a day.",
+   "minAge": 1,
+   "maxAge": 4,
+   "effects": {
+    "stats": {
+     "health": -1,
+     "mood": 2
+    }
+   },
+   "title": "Crayon Snack",
+   "cat": "Family"
+  },
+  {
+   "id": "c_tantrum",
+   "text": "You threw an epic tantrum in the cereal aisle.",
+   "minAge": 2,
+   "maxAge": 5,
+   "effects": {
+    "relationship": {
+     "parent": -3
+    },
+    "stats": {
+     "mood": -2
+    }
+   },
+   "title": "Cereal Aisle Tantrum",
+   "cat": "Family"
+  },
+  {
+   "id": "c_imaginary_friend",
+   "text": "You invented an imaginary friend named Captain Pickles.",
+   "minAge": 3,
+   "maxAge": 6,
+   "once": true,
+   "effects": {
+    "stats": {
+     "mood": 4,
+     "smarts": 1
+    }
+   },
+   "title": "Imaginary Friend",
+   "cat": "Family"
+  },
+  {
+   "id": "c_lost_tooth",
+   "text": "You lost your first tooth and found a coin under your pillow.",
+   "minAge": 5,
+   "maxAge": 7,
+   "once": true,
+   "effects": {
+    "money": 1,
+    "stats": {
+     "mood": 4
+    }
+   },
+   "title": "Tooth Fairy",
+   "cat": "Family"
+  },
+  {
+   "id": "c_new_sibling",
+   "text": "Your mom {mother} had a baby! You have a new little sibling.",
+   "minAge": 2,
+   "maxAge": 12,
+   "weight": 0.35,
+   "effects": {
+    "addSibling": true,
+    "stats": {
+     "mood": 3
+    }
+   },
+   "title": "New Sibling",
+   "cat": "Family"
+  },
+  {
+   "id": "c_sibling_fight",
+   "text": "You and {sibling} fought over the TV remote.",
+   "minAge": 3,
+   "maxAge": 12,
+   "effects": {
+    "relationship": {
+     "sibling": -5
+    },
+    "stats": {
+     "mood": -2
+    }
+   },
+   "title": "Remote Control War",
+   "cat": "Family"
+  },
+  {
+   "id": "c_sibling_fort",
+   "text": "You and {sibling} built a blanket fort that took over the living room.",
+   "minAge": 3,
+   "maxAge": 12,
+   "effects": {
+    "relationship": {
+     "sibling": 6
+    },
+    "stats": {
+     "mood": 4
+    }
+   },
+   "title": "Blanket Fort",
+   "cat": "Family"
+  },
+  {
+   "id": "c_birthday_party",
+   "text": "{parent} threw you a birthday party with a giant dinosaur cake.",
+   "minAge": 3,
+   "maxAge": 10,
+   "effects": {
+    "relationship": {
+     "parent": 4
+    },
+    "stats": {
+     "mood": 6
+    }
+   },
+   "title": "Birthday Party",
+   "cat": "Family"
+  },
+  {
+   "id": "c_chickenpox",
+   "text": "You broke out in itchy spots and felt miserable for a few days.",
+   "minAge": 2,
+   "maxAge": 10,
+   "once": true,
+   "effects": {
+    "stats": {
+     "health": -4,
+     "mood": -4
+    }
+   },
+   "title": "Chickenpox",
+   "cat": "Health"
+  },
+  {
+   "id": "c_spelling_bee",
+   "text": "You made it to the final round of the class spelling bee.",
+   "minAge": 7,
+   "maxAge": 12,
+   "requires": {
+    "inSchool": true
+   },
+   "effects": {
+    "grades": 4,
+    "stats": {
+     "smarts": 3,
+     "mood": 3
+    }
+   },
+   "title": "Spelling Bee",
+   "cat": "School"
+  },
+  {
+   "id": "c_new_friend_school",
+   "text": "You traded snacks at lunch with a classmate and became friends.",
+   "minAge": 5,
+   "maxAge": 12,
+   "requires": {
+    "inSchool": true
+   },
+   "effects": {
+    "addFriend": true,
+    "stats": {
+     "mood": 4
+    }
+   },
+   "title": "Lunchtime Trade",
+   "cat": "School"
+  },
+  {
+   "id": "c_friend_sleepover",
+   "text": "You had a sleepover at {friend}'s house and stayed up past midnight.",
+   "minAge": 6,
+   "maxAge": 12,
+   "effects": {
+    "relationship": {
+     "friend": 7
+    },
+    "stats": {
+     "mood": 5,
+     "energy": -10
+    }
+   },
+   "title": "Sleepover",
+   "cat": "Friends"
+  },
+  {
+   "id": "c_broken_arm",
+   "text": "You fell out of a tree and broke your arm.",
+   "minAge": 4,
+   "maxAge": 12,
+   "weight": 0.6,
+   "effects": {
+    "addCondition": "broken_arm",
+    "stats": {
+     "health": -6,
+     "mood": -4
+    }
+   },
+   "title": "Tree Fall",
+   "cat": "Health"
+  },
+  {
+   "id": "c_asthma",
+   "text": "You were diagnosed with asthma after a coughing fit at recess.",
+   "minAge": 3,
+   "maxAge": 12,
+   "weight": 0.3,
+   "once": true,
+   "effects": {
+    "addCondition": "asthma",
+    "stats": {
+     "health": -3
+    }
+   },
+   "title": "Coughing Fit",
+   "cat": "Health"
+  },
+  {
+   "id": "c_science_fair",
+   "text": "Your baking-soda volcano won second place at the science fair.",
+   "minAge": 8,
+   "maxAge": 12,
+   "requires": {
+    "inSchool": true
+   },
+   "effects": {
+    "grades": 5,
+    "stats": {
+     "smarts": 4,
+     "mood": 4
+    }
+   },
+   "title": "Science Fair",
+   "cat": "School"
+  },
+  {
+   "id": "c_bully",
+   "text": "A kid at school keeps knocking your lunch tray over.",
+   "minAge": 7,
+   "maxAge": 12,
+   "requires": {
+    "inSchool": true
+   },
+   "choices": [
+    {
+     "text": "Stand up to them",
+     "result": "You stood up to the bully. They backed off.",
+     "effects": {
+      "stats": {
+       "mood": 6,
+       "charm": 2
+      },
+      "traits": {
+       "bravery": 5,
+       "temper": 2
+      }
+     },
+     "chance": 0.6,
+     "failResult": "You stood up to the bully and got a black eye.",
+     "failEffects": {
+      "stats": {
+       "health": -4,
+       "mood": -4
+      }
+     },
+     "fight": "bully"
+    },
+    {
+     "text": "Tell a teacher",
+     "result": "You told a teacher, and the bully got detention.",
+     "effects": {
+      "stats": {
+       "mood": 2
+      }
+     }
+    },
+    {
+     "text": "Avoid them",
+     "result": "You started taking the long way home to avoid the bully.",
+     "effects": {
+      "stats": {
+       "mood": -4
+      }
+     }
+    }
+   ],
+   "title": "Lunch Tray Bully",
+   "cat": "School"
+  },
+  {
+   "id": "c_found_wallet",
+   "text": "You found a wallet on the sidewalk with $40 inside.",
+   "minAge": 6,
+   "maxAge": 12,
+   "choices": [
+    {
+     "text": "Turn it in",
+     "result": "You turned in the wallet. The owner sent you a thank-you card and $20.",
+     "effects": {
+      "money": 20,
+      "stats": {
+       "mood": 5
+      }
+     }
+    },
+    {
+     "text": "Keep the cash",
+     "result": "You kept the $40. It didn't feel great.",
+     "effects": {
+      "money": 40,
+      "stats": {
+       "mood": -2
+      }
+     }
+    }
+   ],
+   "title": "Found Wallet",
+   "cat": "Life"
+  },
+  {
+   "id": "c_pet_puppy",
+   "text": "A neighbor's dog had puppies and they're giving them away.",
+   "minAge": 5,
+   "maxAge": 12,
+   "once": true,
+   "choices": [
+    {
+     "text": "Beg for a puppy",
+     "result": "You begged until your parents caved. You have a puppy! Find your new pet under Relationships.",
+     "effects": {
+      "relationship": {
+       "parents": 2
+      },
+      "stats": {
+       "mood": 10
+      },
+      "addPet": "dog"
+     },
+     "chance": 0.5,
+     "failResult": "Your parents said no puppy. You sulked for a week.",
+     "failEffects": {
+      "stats": {
+       "mood": -5
+      }
+     }
+    },
+    {
+     "text": "Ask for a goldfish instead",
+     "result": "You got a goldfish. Find your new pet under Relationships.",
+     "effects": {
+      "addPet": "fish",
+      "stats": {
+       "mood": 4
+      }
+     }
+    }
+   ],
+   "title": "Free Puppies",
+   "cat": "Pets"
+  },
+  {
+   "id": "c_piano",
+   "text": "{parent} wants to sign you up for piano lessons.",
+   "minAge": 6,
+   "maxAge": 11,
+   "once": true,
+   "choices": [
+    {
+     "text": "Take lessons",
+     "result": "You started piano lessons and learned three whole songs.",
+     "effects": {
+      "stats": {
+       "smarts": 3,
+       "charm": 2,
+       "energy": -10
+      }
+     }
+    },
+    {
+     "text": "No thanks",
+     "result": "You skipped music lessons. More time for cartoons.",
+     "effects": {
+      "stats": {
+       "mood": 2
+      }
+     }
+    }
+   ],
+   "title": "Piano Lessons",
+   "cat": "Family"
+  },
+  {
+   "id": "c_detention",
+   "text": "You got detention for passing notes in class.",
+   "minAge": 7,
+   "maxAge": 12,
+   "requires": {
+    "inSchool": true
+   },
+   "effects": {
+    "grades": -2,
+    "relationship": {
+     "parents": -2
+    },
+    "stats": {
+     "mood": -3
+    }
+   },
+   "title": "Detention",
+   "cat": "School"
+  },
+  {
+   "id": "c_family_trip",
+   "text": "Your family took a road trip to the coast.",
+   "minAge": 3,
+   "maxAge": 12,
+   "effects": {
+    "relationship": {
+     "family": 4
+    },
+    "stats": {
+     "mood": 7
+    }
+   },
+   "title": "Family Road Trip",
+   "cat": "Family"
+  },
+  {
+   "id": "c_parents_argue",
+   "text": "You heard {mother} and {father} arguing late at night.",
+   "minAge": 4,
+   "maxAge": 12,
+   "effects": {
+    "stats": {
+     "mood": -5
+    }
+   },
+   "title": "Late-Night Argument",
+   "cat": "Family"
+  },
+  {
+   "id": "c_stage_play",
+   "text": "You played a tree in the school play. You were a very convincing tree.",
+   "minAge": 6,
+   "maxAge": 11,
+   "requires": {
+    "inSchool": true
+   },
+   "effects": {
+    "stats": {
+     "charm": 3,
+     "mood": 3
+    }
+   },
+   "title": "School Play",
+   "cat": "School"
+  },
+  {
+   "id": "c_honor_roll",
+   "text": "You made the honor roll.",
+   "minAge": 8,
+   "maxAge": 12,
+   "requires": {
+    "inSchool": true,
+    "minStats": {
+     "smarts": 65
+    }
+   },
+   "effects": {
+    "relationship": {
+     "parents": 4
+    },
+    "stats": {
+     "mood": 5,
+     "smarts": 2
+    }
+   },
+   "title": "Honor Roll",
+   "cat": "School"
+  },
+  {
+   "id": "c_lemonade",
+   "text": "You ran a lemonade stand and cleared a tidy profit.",
+   "minAge": 6,
+   "maxAge": 12,
+   "effects": {
+    "money": 15,
+    "stats": {
+     "mood": 3,
+     "charm": 1
+    }
+   },
+   "title": "Lemonade Stand",
+   "cat": "Money"
+  },
+  {
+   "id": "c_flu_school",
+   "text": "Half your class got the flu, and so did you.",
+   "minAge": 5,
+   "maxAge": 12,
+   "weight": 0.5,
+   "effects": {
+    "addCondition": "flu",
+    "stats": {
+     "health": -3
+    }
+   },
+   "title": "Class Flu",
+   "cat": "Health",
+   "requires": {
+    "inSchool": true
+   }
+  },
+  {
+   "id": "c_cheat_test",
+   "text": "The kid next to you has the answers to today's test.",
+   "minAge": 9,
+   "maxAge": 12,
+   "requires": {
+    "inSchool": true
+   },
+   "choices": [
+    {
+     "text": "Copy their answers",
+     "result": "You copied off your neighbor and got an A.",
+     "effects": {
+      "grades": 5,
+      "stats": {
+       "mood": 2
+      }
+     },
+     "chance": 0.65,
+     "failResult": "The teacher caught you copying. Zero on the test.",
+     "failEffects": {
+      "grades": -8,
+      "relationship": {
+       "parents": -6
+      },
+      "stats": {
+       "mood": -5
+      }
+     }
+    },
+    {
+     "text": "Do your best",
+     "result": "You did your best on the test on your own.",
+     "effects": {
+      "grades": 2,
+      "stats": {
+       "smarts": 2
+      }
+     }
+    }
+   ],
+   "title": "Peeking Neighbor",
+   "cat": "School"
+  },
+  {
+   "id": "c_bike",
+   "text": "{father} taught you to ride a bike without training wheels.",
+   "minAge": 4,
+   "maxAge": 8,
+   "once": true,
+   "effects": {
+    "relationship": {
+     "father": 5
+    },
+    "stats": {
+     "mood": 5,
+     "health": 1
+    }
+   },
+   "title": "Training Wheels Off",
+   "cat": "Family"
+  },
+  {
+   "id": "c_hallway",
+   "title": "Hallway Trouble",
+   "cat": "School",
+   "text": "Someone shoves you in the school hallway and everyone gathers to watch.",
+   "minAge": 9,
+   "maxAge": 18,
+   "weight": 0.5,
+   "cooldown": 6,
+   "requires": {
+    "inSchool": true
+   },
+   "choices": [
+    {
+     "text": "Fight back",
+     "result": "",
+     "fight": "classmate"
+    },
+    {
+     "text": "Walk away",
+     "result": "You walked away. A few kids laughed.",
+     "effects": {
+      "stats": {
+       "mood": -3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "c_puddle",
+   "text": "You jumped in every puddle on the way home and got soaked.",
+   "minAge": 2,
+   "maxAge": 9,
+   "effects": {
+    "stats": {
+     "mood": 4,
+     "health": -1
+    }
+   },
+   "title": "Puddle Jumper",
+   "cat": "Family"
+  },
+  {
+   "id": "c_tooth",
+   "text": "You lost a baby tooth and left it under the pillow. A coin showed up overnight.",
+   "minAge": 5,
+   "maxAge": 9,
+   "effects": {
+    "stats": {
+     "mood": 5
+    },
+    "money": 5
+   },
+   "title": "Tooth Fairy",
+   "cat": "Family"
+  },
+  {
+   "id": "c_pillow_fort",
+   "text": "You built a giant blanket fort and refused to come out for dinner.",
+   "minAge": 3,
+   "maxAge": 10,
+   "effects": {
+    "stats": {
+     "mood": 5,
+     "smarts": 1
+    }
+   },
+   "title": "Fort Builder",
+   "cat": "Family"
+  },
+  {
+   "id": "c_show_tell",
+   "text": "You brought a weird rock to show and tell. It was a hit.",
+   "minAge": 5,
+   "maxAge": 9,
+   "effects": {
+    "stats": {
+     "mood": 4,
+     "charm": 1
+    }
+   },
+   "title": "Show and Tell",
+   "cat": "School"
+  },
+  {
+   "id": "c_spelling",
+   "text": "You won the class spelling bee by one word.",
+   "minAge": 7,
+   "maxAge": 12,
+   "effects": {
+    "stats": {
+     "mood": 6,
+     "smarts": 2
+    },
+    "grades": 2
+   },
+   "title": "Spelling Bee",
+   "cat": "School",
+   "requires": {
+    "inSchool": true
+   }
+  },
+  {
+   "id": "c_lost_mitten",
+   "text": "You lost a mitten for the third time this winter.",
+   "minAge": 3,
+   "maxAge": 10,
+   "effects": {
+    "stats": {
+     "mood": -2
+    }
+   },
+   "title": "Lost Mitten",
+   "cat": "Family"
+  },
+  {
+   "id": "c_swim",
+   "text": "You passed your swimming level and got a little badge.",
+   "minAge": 5,
+   "maxAge": 11,
+   "effects": {
+    "stats": {
+     "mood": 5,
+     "health": 1
+    },
+    "fitness": 1
+   },
+   "title": "Swim Badge",
+   "cat": "Health"
+  },
+  {
+   "id": "c_nightmare",
+   "text": "You woke up from a nightmare and slept in your parents' room.",
+   "minAge": 3,
+   "maxAge": 8,
+   "effects": {
+    "stats": {
+     "mood": -2,
+     "energy": -5
+    },
+    "relationship": {
+     "parents": 2
+    }
+   },
+   "title": "Bad Dream",
+   "cat": "Family"
+  },
+  {
+   "id": "c_bug_collection",
+   "text": "You started a bug collection. {mother} asked you to keep it outside.",
+   "minAge": 5,
+   "maxAge": 11,
+   "effects": {
+    "stats": {
+     "mood": 3,
+     "smarts": 2
+    }
+   },
+   "title": "Bug Collector",
+   "cat": "Family"
+  },
+  {
+   "id": "c_school_play",
+   "text": "You were a tree in the school play and took it very seriously.",
+   "minAge": 5,
+   "maxAge": 10,
+   "effects": {
+    "stats": {
+     "mood": 4,
+     "charm": 2
+    }
+   },
+   "title": "Tree in the Play",
+   "cat": "School",
+   "requires": {
+    "inSchool": true
+   }
+  },
+  {
+   "id": "c_field_trip",
+   "text": "The class went on a field trip and you got to sit next to your best friend.",
+   "minAge": 6,
+   "maxAge": 12,
+   "effects": {
+    "stats": {
+     "mood": 5,
+     "smarts": 1
+    }
+   },
+   "title": "Field Trip",
+   "cat": "School",
+   "requires": {
+    "inSchool": true
+   }
+  },
+  {
+   "id": "c_cartoon",
+   "text": "You watched your favorite cartoon so much you could recite it.",
+   "minAge": 3,
+   "maxAge": 10,
+   "effects": {
+    "stats": {
+     "mood": 4,
+     "energy": -3
+    }
+   },
+   "title": "Cartoon Marathon",
+   "cat": "Family"
+  },
+  {
+   "id": "c_sleepover",
+   "text": "You had your first sleepover and stayed up way too late.",
+   "minAge": 6,
+   "maxAge": 12,
+   "effects": {
+    "stats": {
+     "mood": 7,
+     "energy": -8
+    }
+   },
+   "title": "First Sleepover",
+   "cat": "Friends",
+   "requires": {
+    "inSchool": true
+   }
+  },
+  {
+   "id": "c_scraped_knee",
+   "text": "You fell off the swing and scraped both knees. Brave face, though.",
+   "minAge": 3,
+   "maxAge": 10,
+   "effects": {
+    "stats": {
+     "mood": -2,
+     "health": -2
+    }
+   },
+   "title": "Scraped Knees",
+   "cat": "Health"
+  },
+  {
+   "id": "c_birthday_cake",
+   "text": "Your birthday cake had too many candles and a lot of frosting on your face.",
+   "minAge": 3,
+   "maxAge": 12,
+   "effects": {
+    "stats": {
+     "mood": 7
+    }
+   },
+   "title": "Cake Face",
+   "cat": "Family"
+  },
+  {
+   "id": "c_pet_rock",
+   "text": "You adopted a pet rock and gave it a name.",
+   "minAge": 4,
+   "maxAge": 9,
+   "effects": {
+    "stats": {
+     "mood": 3
+    }
+   },
+   "title": "Pet Rock",
+   "cat": "Family"
+  },
+  {
+   "id": "c_recess_game",
+   "text": "You invented a recess game that the whole class started playing.",
+   "minAge": 6,
+   "maxAge": 12,
+   "effects": {
+    "stats": {
+     "mood": 6,
+     "charm": 2
+    }
+   },
+   "title": "Recess Inventor",
+   "cat": "School",
+   "requires": {
+    "inSchool": true
+   }
+  },
+  {
+   "id": "c_broken_vase",
+   "text": "You broke a vase and hid the pieces. Nobody has noticed yet.",
+   "minAge": 4,
+   "maxAge": 10,
+   "effects": {
+    "stats": {
+     "mood": -2
+    },
+    "karma": -1
+   },
+   "title": "Broken Vase",
+   "cat": "Family"
+  },
+  {
+   "id": "c_library_card",
+   "text": "You got your own library card and checked out five books at once.",
+   "minAge": 5,
+   "maxAge": 11,
+   "effects": {
+    "stats": {
+     "mood": 4,
+     "smarts": 3
+    }
+   },
+   "title": "Library Card",
+   "cat": "School"
+  },
+  {
+   "id": "c_snow_day",
+   "text": "School was cancelled for a snow day. You built a snowman the size of your dad.",
+   "minAge": 5,
+   "maxAge": 12,
+   "effects": {
+    "stats": {
+     "mood": 8
+    },
+    "fitness": 1
+   },
+   "title": "Snow Day",
+   "cat": "Family",
+   "requires": {
+    "inSchool": true
+   }
+  },
+  {
+   "id": "c_grandparent_cookies",
+   "text": "Your grandparent baked you a whole tray of cookies. You shared maybe two.",
+   "minAge": 3,
+   "maxAge": 12,
+   "effects": {
+    "stats": {
+     "mood": 6
+    }
+   },
+   "title": "Cookie Day",
+   "cat": "Family"
+  },
+  {
+   "id": "c_talent_show",
+   "text": "You joined the school talent show. Your act was loud and mostly on time.",
+   "minAge": 7,
+   "maxAge": 12,
+   "effects": {
+    "stats": {
+     "mood": 5,
+     "charm": 2
+    }
+   },
+   "title": "Talent Show",
+   "cat": "School",
+   "requires": {
+    "inSchool": true
+   }
+  },
+  {
+   "id": "c_lost_in_store",
+   "text": "You got lost in the grocery store for ten minutes. A friendly cashier helped you find your family.",
+   "minAge": 3,
+   "maxAge": 8,
+   "effects": {
+    "stats": {
+     "mood": -3
+    },
+    "stress": 3
+   },
+   "title": "Lost in the Store",
+   "cat": "Family"
+  },
+  {
+   "id": "c_gold_star",
+   "text": "Your teacher gave you a gold star for being helpful.",
+   "minAge": 5,
+   "maxAge": 10,
+   "effects": {
+    "stats": {
+     "mood": 5
+    },
+    "grades": 1
+   },
+   "title": "Gold Star",
+   "cat": "School",
+   "requires": {
+    "inSchool": true
+   }
+  },
+  {
+   "id": "c_dentist",
+   "text": "The dentist said your teeth look great and gave you a tiny toy.",
+   "minAge": 4,
+   "maxAge": 12,
+   "effects": {
+    "stats": {
+     "mood": 3,
+     "health": 1
+    }
+   },
+   "title": "Dentist Visit",
+   "cat": "Health"
+  },
+  {
+   "id": "c_shots",
+   "text": "The doctor says it's time for your shots. The nurse walks in holding a tiny needle.",
+   "minAge": 2,
+   "maxAge": 5,
+   "cooldown": 99,
+   "choices": [
+    {
+     "text": "Stay calm and squeeze your parent's hand",
+     "result": "You squeezed tight, took a deep breath and barely flinched. The nurse gave you a sticker.",
+     "effects": {
+      "stats": {
+       "mood": 3
+      },
+      "relationship": {
+       "parents": 2
+      },
+      "traits": {
+       "calm": 6,
+       "bravery": 5
+      }
+     }
+    },
+    {
+     "text": "Cry loudly",
+     "result": "You wailed the whole time. It was over in a second.",
+     "effects": {
+      "stats": {
+       "mood": -3
+      },
+      "traits": {
+       "calm": -3,
+       "bravery": -2
+      }
+     }
+    },
+    {
+     "text": "Throw a full tantrum",
+     "result": "You screamed, kicked and wrestled the whole waiting room. It took three adults to hold you.",
+     "effects": {
+      "stats": {
+       "mood": -4
+      },
+      "relationship": {
+       "parents": -1
+      },
+      "traits": {
+       "temper": 5,
+       "calm": -5
+      },
+      "mem": "needle_fit"
+     }
+    },
+    {
+     "text": "Bite the doctor",
+     "result": "You bit the doctor right on the arm! Your parents were mortified and the nurse had to get an extra bandage.",
+     "effects": {
+      "stats": {
+       "mood": -3
+      },
+      "relationship": {
+       "parents": -3
+      },
+      "karma": -2,
+      "traits": {
+       "temper": 8,
+       "calm": -6,
+       "kindness": -4
+      },
+      "mem": "bit_doctor"
+     }
+    },
+    {
+     "text": "Hide under the chair",
+     "result": "You wouldn't come out until the doctor promised a lollipop.",
+     "effects": {
+      "stats": {
+       "mood": -2
+      },
+      "traits": {
+       "bravery": -5
+      },
+      "mem": "needle_fit"
+     }
+    }
+   ],
+   "title": "Shots Today",
+   "cat": "Health",
+   "once": true,
+   "weight": 5
+  },
+  {
+   "id": "c_booster",
+   "text": "It's school shot day. The line is long and the kid in front of you is already crying.",
+   "minAge": 5,
+   "maxAge": 8,
+   "cooldown": 99,
+   "choices": [
+    {
+     "text": "Go first and get it over with",
+     "result": "You walked right up. The nurse called you a champ.",
+     "effects": {
+      "stats": {
+       "mood": 4
+      },
+      "traits": {
+       "bravery": 6,
+       "calm": 3
+      }
+     }
+    },
+    {
+     "text": "Stay calm and breathe",
+     "result": "You breathed slowly while it happened. It barely hurt.",
+     "effects": {
+      "stats": {
+       "mood": 2
+      },
+      "traits": {
+       "calm": 6
+      }
+     }
+    },
+    {
+     "text": "Refuse and run",
+     "result": "You bolted down the hall. A teacher caught you by the backpack.",
+     "effects": {
+      "stats": {
+       "mood": -4
+      },
+      "traits": {
+       "bravery": -5,
+       "temper": 2
+      }
+     }
+    },
+    {
+     "text": "Faint dramatically",
+     "result": "You flopped to the floor. Everyone gasped. You were fine in a minute.",
+     "effects": {
+      "stats": {
+       "mood": -2
+      },
+      "traits": {
+       "bravery": -3,
+       "calm": -3
+      }
+     }
+    }
+   ],
+   "title": "Booster Shot",
+   "cat": "Health",
+   "requires": {
+    "inSchool": true
+   },
+   "once": true,
+   "weight": 5
+  },
+  {
+   "id": "c_dentist_kid",
+   "text": "It's time for your dental checkup. The dentist smiles and asks you to open wide.",
+   "minAge": 3,
+   "maxAge": 10,
+   "cooldown": 4,
+   "choices": [
+    {
+     "text": "Open wide like a pro",
+     "result": "You opened wide and counted the ceiling lights. No cavities!",
+     "effects": {
+      "stats": {
+       "mood": 3,
+       "health": 1
+      },
+      "traits": {
+       "calm": 4,
+       "bravery": 2
+      }
+     }
+    },
+    {
+     "text": "Clamp your mouth shut",
+     "result": "You refused to open for ten minutes. The dentist gave up and told your parent to try again.",
+     "effects": {
+      "stats": {
+       "mood": -2
+      },
+      "traits": {
+       "temper": 3,
+       "calm": -2
+      }
+     }
+    },
+    {
+     "text": "Cry the whole time",
+     "result": "You cried through the whole checkup, but you finished it.",
+     "effects": {
+      "stats": {
+       "mood": -2,
+       "health": 1
+      },
+      "traits": {
+       "calm": -3
+      }
+     }
+    },
+    {
+     "text": "Bite down on the tools",
+     "result": "Crunch! The dentist yelped and your parent apologized three times.",
+     "effects": {
+      "stats": {
+       "mood": -3
+      },
+      "relationship": {
+       "parents": -2
+      },
+      "traits": {
+       "temper": 5,
+       "kindness": -3
+      },
+      "mem": "bit_doctor"
+     }
+    }
+   ],
+   "title": "Open Wide",
+   "cat": "Health"
+  },
+  {
+   "id": "c_first_day",
+   "text": "It's your first day of school. Your parent waves goodbye at the classroom door.",
+   "minAge": 4,
+   "maxAge": 6,
+   "cooldown": 99,
+   "choices": [
+    {
+     "text": "March in bravely",
+     "result": "You waved and walked right in. Your parent teared up.",
+     "effects": {
+      "stats": {
+       "mood": 4
+      },
+      "traits": {
+       "bravery": 6,
+       "calm": 2
+      }
+     }
+    },
+    {
+     "text": "Cling and cry",
+     "result": "You held onto your parent's leg until the teacher gently pried you off.",
+     "effects": {
+      "stats": {
+       "mood": -4
+      },
+      "traits": {
+       "bravery": -4,
+       "calm": -2
+      }
+     }
+    },
+    {
+     "text": "Hide in the cubby",
+     "result": "You hid in the cubby until snack time.",
+     "effects": {
+      "stats": {
+       "mood": -2
+      },
+      "traits": {
+       "bravery": -5
+      }
+     }
+    },
+    {
+     "text": "Make a friend right away",
+     "result": "You plopped next to another kid and started sharing crayons.",
+     "effects": {
+      "stats": {
+       "mood": 6,
+       "charm": 1
+      },
+      "traits": {
+       "kindness": 3,
+       "bravery": 3
+      },
+      "addFriend": true
+     }
+    }
+   ],
+   "title": "First Day",
+   "cat": "School",
+   "requires": {
+    "inSchool": true
+   },
+   "once": true,
+   "weight": 5
+  },
+  {
+   "id": "c_sibling_toy",
+   "text": "{sibling} grabbed your favorite toy and won't give it back.",
+   "minAge": 3,
+   "maxAge": 10,
+   "cooldown": 6,
+   "choices": [
+    {
+     "text": "Share it",
+     "result": "You let them play and got a turn later.",
+     "effects": {
+      "stats": {
+       "mood": 2
+      },
+      "relationship": {
+       "sibling": 3
+      },
+      "traits": {
+       "kindness": 5,
+       "calm": 2
+      }
+     }
+    },
+    {
+     "text": "Grab it back",
+     "result": "You yanked it back and they cried.",
+     "effects": {
+      "stats": {
+       "mood": -1
+      },
+      "relationship": {
+       "sibling": -2
+      },
+      "traits": {
+       "temper": 3,
+       "kindness": -2
+      }
+     }
+    },
+    {
+     "text": "Hit your sibling",
+     "result": "You smacked them and got a time-out.",
+     "effects": {
+      "stats": {
+       "mood": -4
+      },
+      "relationship": {
+       "sibling": -4,
+       "parents": -2
+      },
+      "karma": -1,
+      "traits": {
+       "temper": 6,
+       "kindness": -5,
+       "calm": -3
+      }
+     }
+    },
+    {
+     "text": "Tell a parent",
+     "result": "You called a parent and they sorted it out.",
+     "effects": {
+      "stats": {
+       "mood": 1
+      },
+      "traits": {
+       "calm": 3
+      }
+     }
+    }
+   ],
+   "title": "Toy Tug-of-War",
+   "cat": "Family"
+  },
+  {
+   "id": "c_vase_lie",
+   "text": "You knocked over something fragile and it shattered. Your parent walks in and asks what happened.",
+   "minAge": 4,
+   "maxAge": 11,
+   "cooldown": 6,
+   "choices": [
+    {
+     "text": "Confess right away",
+     "result": "You said it was you. Your parent was upset, but proud you told the truth.",
+     "effects": {
+      "stats": {
+       "mood": -1
+      },
+      "relationship": {
+       "parents": 2
+      },
+      "karma": 2,
+      "traits": {
+       "honesty": 6,
+       "bravery": 3
+      }
+     }
+    },
+    {
+     "text": "Lie and say it fell by itself",
+     "result": "Your parent gave you a long look. You got away with it, mostly.",
+     "effects": {
+      "stats": {
+       "mood": 1
+      },
+      "karma": -2,
+      "traits": {
+       "honesty": -5
+      }
+     },
+     "chance": 0.5,
+     "failResult": "Your parent saw through it and you lost your dessert.",
+     "failEffects": {
+      "stats": {
+       "mood": -4
+      },
+      "relationship": {
+       "parents": -2
+      },
+      "karma": -3,
+      "traits": {
+       "honesty": -6
+      }
+     }
+    },
+    {
+     "text": "Blame someone else",
+     "result": "You pointed at your sibling or pet. Everyone knew it wasn't them.",
+     "effects": {
+      "stats": {
+       "mood": -4
+      },
+      "relationship": {
+       "parents": -3
+      },
+      "karma": -4,
+      "traits": {
+       "honesty": -7,
+       "kindness": -4
+      }
+     }
+    }
+   ],
+   "title": "Who Did This?",
+   "cat": "Family"
+  },
+  {
+   "id": "c_candy",
+   "text": "You're in the checkout line and a row of candy sits right at your eye level.",
+   "minAge": 4,
+   "maxAge": 10,
+   "cooldown": 6,
+   "choices": [
+    {
+     "text": "Ask nicely",
+     "result": "You asked politely and got a small treat.",
+     "effects": {
+      "stats": {
+       "mood": 4
+      },
+      "traits": {
+       "calm": 3,
+       "honesty": 2
+      }
+     }
+    },
+    {
+     "text": "Throw a fit until they buy it",
+     "result": "You screamed in the middle of the store. Everyone stared.",
+     "effects": {
+      "stats": {
+       "mood": -2
+      },
+      "relationship": {
+       "parents": -2
+      },
+      "traits": {
+       "temper": 5,
+       "calm": -4
+      }
+     }
+    },
+    {
+     "text": "Sneak one into your pocket",
+     "result": "You hid a candy in your pocket. Your conscience hurt more than your stomach.",
+     "effects": {
+      "stats": {
+       "mood": -1
+      },
+      "karma": -3,
+      "traits": {
+       "honesty": -5
+      }
+     },
+     "chance": 0.4,
+     "failResult": "Your parent found it and marched you back to apologize.",
+     "failEffects": {
+      "stats": {
+       "mood": -5
+      },
+      "relationship": {
+       "parents": -2
+      },
+      "karma": -1,
+      "traits": {
+       "honesty": -3,
+       "bravery": 2
+      }
+     }
+    },
+    {
+     "text": "Say no thanks",
+     "result": "You turned away from the candy. Your parent was impressed.",
+     "effects": {
+      "stats": {
+       "mood": 1
+      },
+      "traits": {
+       "calm": 4,
+       "honesty": 2
+      }
+     }
+    }
+   ],
+   "title": "Candy Aisle",
+   "cat": "Family"
+  },
+  {
+   "id": "c_monster",
+   "text": "It's bedtime and something looks scary in the shadows of your room.",
+   "minAge": 3,
+   "maxAge": 7,
+   "cooldown": 6,
+   "choices": [
+    {
+     "text": "Call for your parent",
+     "result": "You called out and your parent came to check. All clear.",
+     "effects": {
+      "stats": {
+       "mood": 1
+      },
+      "relationship": {
+       "parents": 2
+      }
+     }
+    },
+    {
+     "text": "Be brave and look",
+     "result": "You climbed out of bed and checked the closet. Just clothes.",
+     "effects": {
+      "stats": {
+       "mood": 3
+      },
+      "traits": {
+       "bravery": 6,
+       "calm": 2
+      }
+     }
+    },
+    {
+     "text": "Hide under the blanket",
+     "result": "You hid under the blanket until morning.",
+     "effects": {
+      "stats": {
+       "mood": -2,
+       "energy": -6
+      },
+      "traits": {
+       "bravery": -4
+      }
+     }
+    },
+    {
+     "text": "Scream",
+     "result": "You screamed until the whole house came running.",
+     "effects": {
+      "stats": {
+       "mood": -2
+      },
+      "traits": {
+       "calm": -3,
+       "bravery": -2
+      }
+     }
+    }
+   ],
+   "title": "Monster in the Closet",
+   "cat": "Family"
+  },
+  {
+   "id": "c_read_aloud",
+   "text": "Your teacher picks you to read out loud to the whole class.",
+   "minAge": 6,
+   "maxAge": 12,
+   "cooldown": 6,
+   "choices": [
+    {
+     "text": "Read confidently",
+     "result": "You read the whole page without a mistake.",
+     "effects": {
+      "stats": {
+       "mood": 5,
+       "smarts": 1
+      },
+      "grades": 1,
+      "traits": {
+       "bravery": 5,
+       "calm": 2
+      }
+     }
+    },
+    {
+     "text": "Freeze up",
+     "result": "You froze and your face went red. The teacher moved on kindly.",
+     "effects": {
+      "stats": {
+       "mood": -4
+      },
+      "traits": {
+       "bravery": -4,
+       "calm": -2
+      }
+     }
+    },
+    {
+     "text": "Refuse",
+     "result": "You shook your head and stared at the floor.",
+     "effects": {
+      "stats": {
+       "mood": -3
+      },
+      "grades": -1,
+      "traits": {
+       "bravery": -3,
+       "temper": 2
+      }
+     }
+    },
+    {
+     "text": "Turn it into a joke",
+     "result": "You read it in a silly voice and the class roared.",
+     "effects": {
+      "stats": {
+       "mood": 4,
+       "charm": 2
+      },
+      "traits": {
+       "bravery": 3,
+       "calm": -1
+      }
+     }
+    }
+   ],
+   "title": "Read Aloud",
+   "cat": "School",
+   "requires": {
+    "inSchool": true
+   }
+  },
+  {
+   "id": "c_copy_friend",
+   "text": "Your friend leans over during a test and whispers, 'Can I copy yours?'",
+   "minAge": 8,
+   "maxAge": 12,
+   "cooldown": 6,
+   "choices": [
+    {
+     "text": "Say no",
+     "result": "You covered your paper. Your friend was annoyed but got over it.",
+     "effects": {
+      "stats": {
+       "mood": -1
+      },
+      "karma": 2,
+      "traits": {
+       "honesty": 5,
+       "bravery": 3,
+       "kindness": -1
+      }
+     }
+    },
+    {
+     "text": "Let them copy",
+     "result": "You let them copy. The teacher didn't notice, but you felt weird.",
+     "effects": {
+      "stats": {
+       "mood": -1
+      },
+      "karma": -2,
+      "traits": {
+       "honesty": -5,
+       "kindness": 2
+      }
+     }
+    },
+    {
+     "text": "Copy their answers instead",
+     "result": "You peeked at their paper. It turned out they were wrong.",
+     "effects": {
+      "stats": {
+       "mood": -3
+      },
+      "karma": -3,
+      "grades": -2,
+      "traits": {
+       "honesty": -6
+      }
+     }
+    },
+    {
+     "text": "Tell the teacher",
+     "result": "You told the teacher. Your friend wasn't happy with you.",
+     "effects": {
+      "stats": {
+       "mood": -2
+      },
+      "karma": 3,
+      "traits": {
+       "honesty": 6,
+       "kindness": -3,
+       "bravery": 3
+      }
+     }
+    }
+   ],
+   "title": "Copy Request",
+   "cat": "School",
+   "requires": {
+    "inSchool": true
+   }
+  },
+  {
+   "id": "c_lost_store",
+   "text": "You turned around in the store and your parent is nowhere to be seen.",
+   "minAge": 3,
+   "maxAge": 8,
+   "cooldown": 10,
+   "choices": [
+    {
+     "text": "Stay put and wait",
+     "result": "You stayed exactly where you were. Your parent found you in a minute.",
+     "effects": {
+      "stats": {
+       "mood": 1
+      },
+      "traits": {
+       "calm": 6,
+       "bravery": 2
+      }
+     }
+    },
+    {
+     "text": "Scream for your parent",
+     "result": "You screamed their name until they came running.",
+     "effects": {
+      "stats": {
+       "mood": -3
+      },
+      "traits": {
+       "calm": -4
+      }
+     }
+    },
+    {
+     "text": "Ask a cashier for help",
+     "result": "You walked up to a cashier and asked for help. They called your parent over the speaker.",
+     "effects": {
+      "stats": {
+       "mood": 3
+      },
+      "traits": {
+       "bravery": 5,
+       "calm": 3
+      }
+     }
+    },
+    {
+     "text": "Wander off to find them",
+     "result": "You wandered through three aisles. Your parent found you eating a free sample.",
+     "effects": {
+      "stats": {
+       "mood": -1
+      },
+      "traits": {
+       "calm": -2,
+       "bravery": 1
+      }
+     }
+    }
+   ],
+   "title": "Lost!",
+   "cat": "Family"
+  },
+  {
+   "id": "c_haircut_kid",
+   "text": "It's time for a haircut. The barber lifts the scissors and you start to wiggle.",
+   "minAge": 3,
+   "maxAge": 8,
+   "cooldown": 6,
+   "choices": [
+    {
+     "text": "Sit perfectly still",
+     "result": "You sat still the whole time and got a lollipop.",
+     "effects": {
+      "stats": {
+       "mood": 3,
+       "charm": 1
+      },
+      "traits": {
+       "calm": 5
+      }
+     }
+    },
+    {
+     "text": "Throw a tantrum",
+     "result": "You kicked and screamed. The haircut ended up crooked.",
+     "effects": {
+      "stats": {
+       "mood": -3,
+       "charm": -1
+      },
+      "relationship": {
+       "parents": -1
+      },
+      "traits": {
+       "temper": 4,
+       "calm": -4
+      }
+     }
+    },
+    {
+     "text": "Hide behind the chair",
+     "result": "You hid behind the chair until the barber coaxed you out.",
+     "effects": {
+      "stats": {
+       "mood": -2
+      },
+      "traits": {
+       "bravery": -3
+      }
+     }
+    }
+   ],
+   "title": "Haircut Day",
+   "cat": "Family"
+  },
+  {
+   "id": "c_new_neighbor",
+   "text": "A new kid moves in next door and is standing in the yard watching you play.",
+   "minAge": 4,
+   "maxAge": 10,
+   "cooldown": 12,
+   "choices": [
+    {
+     "text": "Wave hello",
+     "result": "You waved and they waved back. You played all afternoon.",
+     "effects": {
+      "stats": {
+       "mood": 6,
+       "charm": 1
+      },
+      "traits": {
+       "kindness": 4,
+       "bravery": 3
+      },
+      "addFriend": true
+     }
+    },
+    {
+     "text": "Invite them to play",
+     "result": "You asked them to join your game and they loved it.",
+     "effects": {
+      "stats": {
+       "mood": 7,
+       "charm": 2
+      },
+      "traits": {
+       "kindness": 6,
+       "bravery": 3
+      },
+      "addFriend": true
+     }
+    },
+    {
+     "text": "Hide behind your parent",
+     "result": "You hid and peeked out. They went inside.",
+     "effects": {
+      "stats": {
+       "mood": -2
+      },
+      "traits": {
+       "bravery": -4
+      }
+     }
+    },
+    {
+     "text": "Ignore them",
+     "result": "You pretended not to see them.",
+     "effects": {
+      "traits": {
+       "kindness": -3
+      }
+     }
+    }
+   ],
+   "title": "New Kid Next Door",
+   "cat": "Friends"
+  },
+  {
+   "id": "c_teacher_scold",
+   "text": "Your teacher scolds you in front of the class for something you did.",
+   "minAge": 6,
+   "maxAge": 12,
+   "cooldown": 6,
+   "choices": [
+    {
+     "text": "Say sorry",
+     "result": "You apologized and the teacher softened.",
+     "effects": {
+      "stats": {
+       "mood": -1
+      },
+      "grades": 1,
+      "traits": {
+       "calm": 4,
+       "honesty": 3
+      }
+     }
+    },
+    {
+     "text": "Talk back",
+     "result": "You argued with the teacher and got sent to the hallway.",
+     "effects": {
+      "stats": {
+       "mood": -3
+      },
+      "relationship": {
+       "parents": -1
+      },
+      "grades": -1,
+      "traits": {
+       "temper": 6,
+       "calm": -4,
+       "bravery": 2
+      }
+     }
+    },
+    {
+     "text": "Cry quietly",
+     "result": "You cried at your desk. A classmate passed you a tissue.",
+     "effects": {
+      "stats": {
+       "mood": -3
+      },
+      "traits": {
+       "calm": -2,
+       "bravery": -2
+      }
+     }
+    },
+    {
+     "text": "Blame a classmate",
+     "result": "You pointed at someone else. The teacher wasn't fooled.",
+     "effects": {
+      "stats": {
+       "mood": -4
+      },
+      "karma": -3,
+      "traits": {
+       "honesty": -6,
+       "kindness": -4
+      }
+     }
+    }
+   ],
+   "title": "Scolded",
+   "cat": "School",
+   "requires": {
+    "inSchool": true
+   }
+  },
+  {
+   "id": "c_playground_fall",
+   "text": "You tripped and scraped your knee on the playground. Everyone is looking.",
+   "minAge": 4,
+   "maxAge": 10,
+   "once": true,
+   "choices": [
+    {
+     "text": "Shake it off",
+     "result": "You hopped back up and kept playing.",
+     "effects": {
+      "stats": {
+       "mood": 3,
+       "health": -1
+      },
+      "traits": {
+       "bravery": 5,
+       "calm": 3
+      }
+     }
+    },
+    {
+     "text": "Burst into tears",
+     "result": "You cried until a teacher came with a bandage.",
+     "effects": {
+      "stats": {
+       "mood": -3,
+       "health": -1
+      },
+      "traits": {
+       "calm": -3
+      }
+     }
+    },
+    {
+     "text": "Blame the swing",
+     "result": "You kicked the swing set and yelled at it.",
+     "effects": {
+      "stats": {
+       "mood": -2,
+       "health": -1
+      },
+      "traits": {
+       "temper": 4
+      }
+     }
+    },
+    {
+     "text": "Ask for help",
+     "result": "You walked up to a grown-up and asked for a bandage.",
+     "effects": {
+      "stats": {
+       "mood": 1,
+       "health": -1
+      },
+      "traits": {
+       "calm": 3,
+       "bravery": 2
+      }
+     }
+    }
+   ],
+   "title": "Playground Fall",
+   "cat": "Health"
+  },
+  {
+   "id": "c_veggies",
+   "text": "Your parent put a pile of broccoli on your plate and says you can't leave the table until it's gone.",
+   "minAge": 3,
+   "maxAge": 8,
+   "cooldown": 6,
+   "choices": [
+    {
+     "text": "Eat it quickly",
+     "result": "You held your nose and ate it. Not as bad as expected.",
+     "effects": {
+      "stats": {
+       "mood": -1,
+       "health": 1
+      },
+      "traits": {
+       "calm": 3
+      }
+     }
+    },
+    {
+     "text": "Refuse and cross your arms",
+     "result": "You sat there for an hour. The broccoli won.",
+     "effects": {
+      "stats": {
+       "mood": -3
+      },
+      "traits": {
+       "temper": 3,
+       "calm": -1
+      }
+     }
+    },
+    {
+     "text": "Hide it in your napkin",
+     "result": "You wrapped it up and pocketed it. Your parent found it in the wash.",
+     "effects": {
+      "stats": {
+       "mood": -1
+      },
+      "karma": -1,
+      "traits": {
+       "honesty": -4
+      }
+     }
+    },
+    {
+     "text": "Make a deal",
+     "result": "You negotiated: two bites for dessert. Deal.",
+     "effects": {
+      "stats": {
+       "mood": 2,
+       "smarts": 1
+      },
+      "traits": {
+       "calm": 2
+      }
+     }
+    }
+   ],
+   "title": "Broccoli Standoff",
+   "cat": "Family"
+  },
+  {
+   "id": "c_high_swing",
+   "text": "Some bigger kids dare you to jump off the highest part of the playground.",
+   "minAge": 7,
+   "maxAge": 12,
+   "cooldown": 6,
+   "choices": [
+    {
+     "text": "Jump!",
+     "result": "You jumped and landed like a cat. The big kids cheered.",
+     "effects": {
+      "stats": {
+       "mood": 7,
+       "charm": 1
+      },
+      "traits": {
+       "bravery": 6
+      }
+     },
+     "chance": 0.7,
+     "failResult": "You jumped and landed hard. A scraped palm and a bruised pride.",
+     "failEffects": {
+      "stats": {
+       "mood": -3,
+       "health": -4
+      },
+      "traits": {
+       "bravery": 2
+      }
+     }
+    },
+    {
+     "text": "Say no and walk away",
+     "result": "You said no. Some kids laughed, but you felt fine.",
+     "effects": {
+      "traits": {
+       "calm": 4,
+       "bravery": 1
+      }
+     }
+    },
+    {
+     "text": "Climb down carefully",
+     "result": "You climbed down and showed them the slide instead.",
+     "effects": {
+      "stats": {
+       "mood": 2
+      },
+      "traits": {
+       "calm": 3
+      }
+     }
+    }
+   ],
+   "title": "The Dare",
+   "cat": "Friends"
+  },
+  {
+   "id": "c_teased_kid",
+   "text": "You see a classmate being teased by a group of kids.",
+   "minAge": 6,
+   "maxAge": 12,
+   "cooldown": 6,
+   "choices": [
+    {
+     "text": "Stand up for them",
+     "result": "You told the kids to stop. The classmate looked at you like a hero.",
+     "effects": {
+      "stats": {
+       "mood": 5
+      },
+      "karma": 4,
+      "traits": {
+       "kindness": 7,
+       "bravery": 6
+      },
+      "addFriend": true
+     }
+    },
+    {
+     "text": "Go get a teacher",
+     "result": "You got a teacher and the teasing stopped.",
+     "effects": {
+      "stats": {
+       "mood": 3
+      },
+      "karma": 3,
+      "traits": {
+       "kindness": 4,
+       "calm": 3
+      }
+     }
+    },
+    {
+     "text": "Join in",
+     "result": "You laughed along with the others and felt awful later.",
+     "effects": {
+      "stats": {
+       "mood": -3
+      },
+      "karma": -4,
+      "traits": {
+       "kindness": -7
+      }
+     }
+    },
+    {
+     "text": "Look away",
+     "result": "You kept walking and pretended not to notice.",
+     "effects": {
+      "stats": {
+       "mood": -2
+      },
+      "karma": -1,
+      "traits": {
+       "bravery": -2,
+       "kindness": -2
+      }
+     }
+    }
+   ],
+   "title": "Teasing",
+   "cat": "School",
+   "requires": {
+    "inSchool": true
+   }
+  },
+  {
+   "id": "c_found_toy",
+   "text": "You find a toy on the playground. Someone clearly lost it.",
+   "minAge": 4,
+   "maxAge": 9,
+   "cooldown": 6,
+   "choices": [
+    {
+     "text": "Take it to a teacher",
+     "result": "You turned it in. Someone's tearful face lit up that afternoon.",
+     "effects": {
+      "stats": {
+       "mood": 4
+      },
+      "karma": 3,
+      "traits": {
+       "honesty": 5,
+       "kindness": 4
+      }
+     }
+    },
+    {
+     "text": "Keep it",
+     "result": "It's yours now. Sort of.",
+     "effects": {
+      "stats": {
+       "mood": 2
+      },
+      "karma": -2,
+      "traits": {
+       "honesty": -4
+      }
+     }
+    },
+    {
+     "text": "Ask around to find the owner",
+     "result": "You asked a bunch of kids until you found who it belonged to.",
+     "effects": {
+      "stats": {
+       "mood": 5
+      },
+      "karma": 4,
+      "traits": {
+       "honesty": 4,
+       "kindness": 5,
+       "bravery": 2
+      }
+     }
+    }
+   ],
+   "title": "Lost Toy",
+   "cat": "Life"
+  },
+  {
+   "id": "c_parent_mood",
+   "text": "Your parent had a rough day and is in a really bad mood.",
+   "minAge": 4,
+   "maxAge": 10,
+   "cooldown": 6,
+   "choices": [
+    {
+     "text": "Give them a hug",
+     "result": "You hugged them and they softened.",
+     "effects": {
+      "stats": {
+       "mood": 3
+      },
+      "relationship": {
+       "parents": 4
+      },
+      "traits": {
+       "kindness": 6,
+       "calm": 2
+      }
+     }
+    },
+    {
+     "text": "Stay out of the way",
+     "result": "You played quietly in your room.",
+     "effects": {
+      "traits": {
+       "calm": 3
+      }
+     }
+    },
+    {
+     "text": "Act out for attention",
+     "result": "You got louder and louder until they snapped.",
+     "effects": {
+      "stats": {
+       "mood": -3
+      },
+      "relationship": {
+       "parents": -3
+      },
+      "traits": {
+       "temper": 4,
+       "kindness": -3
+      }
+     }
+    }
+   ],
+   "title": "Grumpy Parent",
+   "cat": "Family"
+  },
+  {
+   "id": "c_bad_gift",
+   "text": "Your relative gives you a birthday present that is not at all what you wanted.",
+   "minAge": 5,
+   "maxAge": 11,
+   "cooldown": 6,
+   "choices": [
+    {
+     "text": "Say thank you warmly",
+     "result": "You smiled and said thank you. Your relative beamed.",
+     "effects": {
+      "stats": {
+       "mood": 1
+      },
+      "karma": 2,
+      "traits": {
+       "kindness": 5,
+       "honesty": -2
+      }
+     }
+    },
+    {
+     "text": "Say honestly that you don't like it",
+     "result": "You said it wasn't your favorite. Everyone went quiet.",
+     "effects": {
+      "stats": {
+       "mood": -2
+      },
+      "relationship": {
+       "parents": -1
+      },
+      "traits": {
+       "honesty": 6,
+       "kindness": -4
+      }
+     }
+    },
+    {
+     "text": "Pout in silence",
+     "result": "You stared at the floor. Your parent pulled you aside later.",
+     "effects": {
+      "stats": {
+       "mood": -3
+      },
+      "traits": {
+       "temper": 2,
+       "kindness": -3
+      }
+     }
+    }
+   ],
+   "title": "Bad Gift",
+   "cat": "Family"
+  },
+  {
+   "id": "c_lose_game",
+   "text": "You lost a game to your friend by one point.",
+   "minAge": 6,
+   "maxAge": 12,
+   "cooldown": 6,
+   "choices": [
+    {
+     "text": "Be a good sport",
+     "result": "You shook hands and asked for a rematch.",
+     "effects": {
+      "stats": {
+       "mood": 3,
+       "charm": 1
+      },
+      "traits": {
+       "calm": 5,
+       "kindness": 3
+      }
+     }
+    },
+    {
+     "text": "Flip the board",
+     "result": "You flipped the game over. Pieces flew everywhere.",
+     "effects": {
+      "stats": {
+       "mood": -4,
+       "charm": -1
+      },
+      "relationship": {
+       "parents": -1
+      },
+      "traits": {
+       "temper": 7,
+       "calm": -5,
+       "kindness": -3
+      }
+     }
+    },
+    {
+     "text": "Cry",
+     "result": "You cried a little. Your friend patted your back.",
+     "effects": {
+      "stats": {
+       "mood": -2
+      },
+      "traits": {
+       "calm": -2
+      }
+     }
+    },
+    {
+     "text": "Accuse them of cheating",
+     "result": "You said they cheated. They hadn't.",
+     "effects": {
+      "stats": {
+       "mood": -3
+      },
+      "karma": -2,
+      "traits": {
+       "honesty": -4,
+       "temper": 3
+      }
+     }
+    }
+   ],
+   "title": "Sore Loser?",
+   "cat": "Friends"
+  }
+ ]
+}

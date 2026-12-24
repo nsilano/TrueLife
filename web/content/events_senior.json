@@ -1,0 +1,386 @@
+{
+ "events": [
+  {
+   "id": "s_grandkid",
+   "text": "{child} had a baby. You're a grandparent!",
+   "minAge": 50,
+   "maxAge": 90,
+   "weight": 0.6,
+   "effects": {
+    "relationship": {
+     "child": 6
+    },
+    "stats": {
+     "mood": 10
+    },
+    "mem": "became_grandparent"
+   },
+   "title": "Grandchild",
+   "cat": "Family"
+  },
+  {
+   "id": "s_fall",
+   "text": "You slipped on the bathroom tile and took a hard fall.",
+   "minAge": 65,
+   "maxAge": 110,
+   "weight": 0.6,
+   "effects": {
+    "stats": {
+     "health": -7,
+     "mood": -4
+    }
+   },
+   "title": "Bathroom Fall",
+   "cat": "Health"
+  },
+  {
+   "id": "s_book_club",
+   "text": "You joined a book club. Mostly it's wine and gossip.",
+   "minAge": 60,
+   "maxAge": 95,
+   "effects": {
+    "addFriend": true,
+    "stats": {
+     "mood": 5,
+     "smarts": 1
+    }
+   },
+   "title": "Book Club",
+   "cat": "Friends"
+  },
+  {
+   "id": "s_garden",
+   "text": "Your tomato garden produced a record harvest.",
+   "minAge": 60,
+   "maxAge": 100,
+   "effects": {
+    "stats": {
+     "mood": 5,
+     "health": 1
+    }
+   },
+   "title": "Tomato Harvest",
+   "cat": "Life"
+  },
+  {
+   "id": "s_scam_call",
+   "text": "Someone called claiming to be from \"the bank\" and asked for your account number.",
+   "minAge": 62,
+   "maxAge": 110,
+   "choices": [
+    {
+     "text": "Hang up",
+     "result": "You hung up. Nice try, scammers.",
+     "effects": {
+      "stats": {
+       "smarts": 1,
+       "mood": 2
+      }
+     }
+    },
+    {
+     "text": "Give them the number",
+     "result": "You gave them your number. They drained $2,000.",
+     "effects": {
+      "money": -2000,
+      "stats": {
+       "mood": -10
+      }
+     },
+     "requires": {
+      "minMoney": 2000
+     }
+    }
+   ],
+   "title": "Bank Impersonator",
+   "cat": "Money"
+  },
+  {
+   "id": "s_cruise",
+   "text": "A travel agent is pitching you a cruise.",
+   "minAge": 60,
+   "maxAge": 90,
+   "requires": {
+    "minMoney": 4000
+   },
+   "choices": [
+    {
+     "text": "Book it ($4,000)",
+     "result": "You went on a cruise and won the shuffleboard tournament.",
+     "effects": {
+      "money": -4000,
+      "stats": {
+       "mood": 12,
+       "health": 2
+      }
+     }
+    },
+    {
+     "text": "Stay home",
+     "result": "You stayed home and watched travel shows instead."
+    }
+   ],
+   "title": "Cruise Pitch",
+   "cat": "Money"
+  },
+  {
+   "id": "s_tech",
+   "text": "{child} tried to teach you how to video call. It went okay.",
+   "minAge": 60,
+   "maxAge": 100,
+   "effects": {
+    "relationship": {
+     "child": 4
+    },
+    "stats": {
+     "smarts": 1,
+     "mood": 2
+    }
+   },
+   "title": "Video Call Lesson",
+   "cat": "Family"
+  },
+  {
+   "id": "s_memory",
+   "text": "You walked into a room and forgot why. Third time today.",
+   "minAge": 70,
+   "maxAge": 110,
+   "effects": {
+    "stats": {
+     "smarts": -2,
+     "mood": -2
+    }
+   },
+   "title": "Forgetful",
+   "cat": "Health"
+  },
+  {
+   "id": "s_old_friend",
+   "text": "An old friend called out of the blue and you talked for hours.",
+   "minAge": 60,
+   "maxAge": 105,
+   "effects": {
+    "stats": {
+     "mood": 7
+    }
+   },
+   "title": "Old Friend Calls",
+   "cat": "Friends"
+  },
+  {
+   "id": "s_volunteer",
+   "text": "You started volunteering at the library.",
+   "minAge": 60,
+   "maxAge": 90,
+   "requires": {
+    "retired": true
+   },
+   "effects": {
+    "stats": {
+     "mood": 6,
+     "smarts": 1
+    }
+   },
+   "title": "Library Volunteer",
+   "cat": "Life"
+  },
+  {
+   "id": "s_birthday",
+   "text": "{child} threw you a surprise birthday party.",
+   "minAge": 60,
+   "maxAge": 110,
+   "effects": {
+    "relationship": {
+     "child": 5
+    },
+    "stats": {
+     "mood": 9
+    }
+   },
+   "title": "Surprise Party",
+   "cat": "Family"
+  },
+  {
+   "id": "s_will",
+   "text": "It's time to think about writing a will.",
+   "minAge": 65,
+   "maxAge": 100,
+   "once": true,
+   "choices": [
+    {
+     "text": "Write it now",
+     "result": "You wrote your will. A weight off your shoulders.",
+     "effects": {
+      "money": -500,
+      "stats": {
+       "mood": 3
+      }
+     },
+     "requires": {
+      "minMoney": 500
+     }
+    },
+    {
+     "text": "Put it off",
+     "result": "You decided you'll get to it later."
+    }
+   ],
+   "title": "Writing a Will",
+   "cat": "Money"
+  },
+  {
+   "id": "s_centenarian",
+   "text": "You turned 100! The mayor sent a letter.",
+   "minAge": 100,
+   "maxAge": 100,
+   "once": true,
+   "effects": {
+    "stats": {
+     "mood": 15
+    }
+   },
+   "title": "100th Birthday",
+   "cat": "Life"
+  },
+  {
+   "id": "s_crossword",
+   "text": "You finished the hardest crossword of the week without help.",
+   "minAge": 60,
+   "maxAge": 95,
+   "effects": {
+    "stats": {
+     "mood": 5,
+     "smarts": 2
+    }
+   },
+   "title": "Crossword Champion",
+   "cat": "Life"
+  },
+  {
+   "id": "s_old_photos",
+   "text": "You went through old photo albums and smiled at every page.",
+   "minAge": 60,
+   "maxAge": 95,
+   "effects": {
+    "stats": {
+     "mood": 6
+    }
+   },
+   "title": "Old Photos",
+   "cat": "Family"
+  },
+  {
+   "id": "s_bad_knee",
+   "text": "Your knee acted up and stairs became an adventure.",
+   "minAge": 60,
+   "maxAge": 95,
+   "effects": {
+    "stats": {
+     "mood": -4,
+     "health": -2
+    }
+   },
+   "title": "Creaky Knee",
+   "cat": "Health"
+  },
+  {
+   "id": "s_grandkid_visit",
+   "text": "Your grandchildren visited and the house was full of noise and joy.",
+   "minAge": 60,
+   "maxAge": 95,
+   "effects": {
+    "stats": {
+     "mood": 9,
+     "energy": -8
+    }
+   },
+   "title": "Grandkid Weekend",
+   "cat": "Family",
+   "requires": {
+    "mem": "became_grandparent"
+   }
+  },
+  {
+   "id": "s_park_bench",
+   "text": "You spent an afternoon on a park bench, watching the world go by.",
+   "minAge": 60,
+   "maxAge": 95,
+   "effects": {
+    "stats": {
+     "mood": 4
+    },
+    "stress": -5
+   },
+   "title": "Park Bench",
+   "cat": "Life"
+  },
+  {
+   "id": "s_new_friend_class",
+   "text": "You joined a community class and met someone fun.",
+   "minAge": 60,
+   "maxAge": 95,
+   "effects": {
+    "stats": {
+     "mood": 6,
+     "charm": 1
+    }
+   },
+   "title": "Community Class",
+   "cat": "Friends"
+  },
+  {
+   "id": "s_afternoon_nap",
+   "text": "A long afternoon nap fixed everything.",
+   "minAge": 62,
+   "maxAge": 95,
+   "effects": {
+    "stats": {
+     "mood": 3,
+     "energy": 10
+    }
+   },
+   "title": "Perfect Nap",
+   "cat": "Health"
+  },
+  {
+   "id": "s_memory_slip",
+   "text": "You forgot why you walked into the kitchen. Again.",
+   "minAge": 62,
+   "maxAge": 95,
+   "effects": {
+    "stats": {
+     "mood": -2
+    }
+   },
+   "title": "Senior Moment",
+   "cat": "Health"
+  },
+  {
+   "id": "s_old_song",
+   "text": "An old song came on the radio and took you back fifty years.",
+   "minAge": 60,
+   "maxAge": 95,
+   "effects": {
+    "stats": {
+     "mood": 6
+    }
+   },
+   "title": "Old Song",
+   "cat": "Life"
+  },
+  {
+   "id": "s_dr_checkup",
+   "text": "Your checkup went well. The doctor said to keep doing what you're doing.",
+   "minAge": 60,
+   "maxAge": 95,
+   "effects": {
+    "stats": {
+     "mood": 5,
+     "health": 2
+    }
+   },
+   "title": "Clean Checkup",
+   "cat": "Health"
+  }
+ ]
+}
