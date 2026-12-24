@@ -158,6 +158,7 @@ _Last updated: 2026-12-24 by Claude · branch `claude/youthful-edison-smj6nu` ·
 6. Investigate the failing web tests listed above.
 
 ### Owner's standing requests and preferences
+- 2026-12-24: plain bug fixes can be fixed and pushed without asking. Major balance changes and additions still need the owner's approval first.
 - Children belong only in Relationships, never in the Love menu. Do not add unsolicited menu entries or gameplay beyond the owner's explicit requests.
 - No oversized standalone decorative icons above any full-screen menu/detail page; normal row icons remain. Do not reintroduce them.
 - Do not show redundant Back and Never mind buttons. A menu or information panel gets Back; a voluntary action confirmation gets Never mind; completed results keep their acknowledgement. Do not add a second fallback dismissal when one already exists.
@@ -172,7 +173,7 @@ _Last updated: 2026-12-24 by Claude · branch `claude/youthful-edison-smj6nu` ·
 ## [Unreleased]
 
 ### Fixed (bugs and exploits found by the 25,000-life actor and CEO playtest) – 2026-12-24, Claude
-**What the owner asked for:** A 25,000-life playtest of the actor and CEO paths with a report on bugs and logic flaws. The project coordinator then asked for fixes to the confirmed bugs and exploits only, kept unpushed until the owner approves. Money and fame balance, stats in casting, and new features were left alone.
+**What the owner asked for:** A 25,000-life playtest of the actor and CEO paths with a report on bugs and logic flaws. The project coordinator then asked for fixes to the confirmed bugs and exploits only. The owner then said plain bug fixes can be pushed without asking. Money and fame balance, stats in casting, and new features were left alone.
 
 **What changed for the player (acting):**
 - Interview answers, red carpets and press tours now help the project being released and its cast, not whatever is filming now (hype answer +4 popularity, cast arrival +3 closeness).
