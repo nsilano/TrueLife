@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Main menu, saved lives, past lives and settings (web + Swift, newest entry):** opened from the ☰ in the new bar at the top. On branch `claude/project-thread-emwuxz` until the owner approves it.
 - **Button icons (web + Swift, newest entry):** a picture belongs to one feature only, and a button with no fitting picture is blank. Older lines below about distinct art for all jobs, clubs and gigs are out of date.
 - Tall popups shrink to fit short screens (web, newest entry), so the last button is always reachable.
 - **The iPhone app compiles (Swift, newest entry).** Built with Xcode 26.6 on a GitHub Mac on 2026-12-25, and an automatic tour opened 190 screens and popups in the iPhone simulator with 0 crashes. Nobody has looked at the pictures yet, so layout is unchecked. Older lines below that say "SwiftUI views not compiled" or "native build pending" are out of date on compiling only.
@@ -183,6 +184,32 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Added (Main menu, saved lives, past lives and settings) – 2026-12-25, Claude
+**What the owner asked for:** "a fully retrofitted menu. Keep it basic for now … just some kind of menu/setting page would be sweet." The owner's screenshots of another game were references only.
+
+**What changed for the player:**
+- A slim TRUELIFE bar at the top of the main screen with a ☰ button that opens the Main Menu.
+- New Life keeps the life you're playing instead of losing it. The profile page's "Start a New Life" does the same, so its "Abandon this life" question is gone. The setup screen's X always goes back, also at age 0 and from the gravestone, and closing it no longer clears your undo steps.
+- Saved Lives (up to 20): tap one to play it or delete it. Switching keeps the life you leave.
+- Past Lives (newest 100): finished lives with birthplace, cause of death, career, net worth, story and accomplishments. Counts lives finished from now on, including a parent when you continue as their child.
+- Settings: Bigger Text (life story 14 → 18, small print 12 → 15), Animations, Undo Button (the red minus), Vibration (web shows it only where the browser can vibrate, so not on iPhone Safari).
+- The gravestone's "Main Menu" button opens the Main Menu; closing it returns to the gravestone.
+
+**How it works (code):**
+- Web: `ui.js` → `SET`, `LIVES`, `PAST`, `lifeId`, `lifeInfo`, `pastInfo`, `pastLives`, `keepLife`, `playLife`, `freshUi`; `save()` now drops old undo steps when the browser's storage is full instead of losing the save, and returns false if it still can't. `screens2.js` → `menuScreen`, `livesScreen`, `pastScreen`, `pastLifeScreen`, `settingsScreen`. `shell.html` → `#topbar`, `.bigtext`, `.still`. Keys: `truelife.settings.v1`, `truelife.lives.v1`, `truelife.past.v1`.
+- Swift: `Core/Library.swift` (`GameLibrary`, `SavedLife`, `PastLife`, `GameSettings`), `Views/MenuScreens.swift`, `App/GameStore.swift` (`keepLife`, `openLife`, `lifeAct`, `freshLife`). File: `truelife-library-v1.json`; settings in UserDefaults.
+- New save field `lid` (optional): the life's own id. Old saves get one when first needed. The save format is otherwise unchanged.
+- Any new motion code should also stay still when `SET.anim` is false (web) or `settings.animations` is false (Swift).
+- Icons: `new_life_identity` (New Life) and `tombstone` (Past Lives), both drawn for this earlier and unused until now. Saved Lives and Settings are blank.
+
+**Web ↔ Swift parity:** Done in both. Android gets it from the web game.
+
+**Tests:** new `web/test/main_menu.js`; `web/test/grave_shot.js` follows the new Main Menu button; `testLibraryKeepsLives` in `CoreTests.swift`; the screen tour opens the new pages. Results are in the commit's GitHub run.
+
+**Files touched:** `web/src/ui.js`, `web/src/screens2.js`, `web/src/shell.html`, `web/src/art.js`, `web/src/art_fn.js`, `web/dist/index.html`, `web/test/main_menu.js`, `web/test/grave_shot.js`, `TrueLife/Core/Library.swift`, `TrueLife/Core/Models.swift`, `TrueLife/Core/Art.swift`, `TrueLife/App/GameStore.swift`, `TrueLife/Views/MenuScreens.swift`, `TrueLife/Views/MainView.swift`, `TrueLife/Views/RootView.swift`, `TrueLife/Views/Screens.swift`, `TrueLife/Views/PeopleScreens.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `Tests/ScreenTour/ScreenTour.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the game has no sound, so there is no sound setting.
+
 ### Changed (Button icons: only pictures that fit, one feature per picture, blank otherwise) – 2026-12-25, Claude
 **What the owner asked for:** "If there are new features that don't have icons leave them blank right now there are loads of icons that don't make sense for the button." and "Also no repeats I don't want repeated icons".
 

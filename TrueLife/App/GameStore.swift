@@ -58,7 +58,22 @@ final class GameStore {
     // New-life setup choices
     var form = SetupForm()
     /// True when there is a life to go back to (so the setup screen shows a close button).
-    var canCancelSetup: Bool { game.c.alive && game.c.age > 0 }
+    var canCancelSetup: Bool { !blank }
+    /// True until the first life is started: the game holds a placeholder nobody is playing.
+    private var blank = true
+
+    // Main menu: kept lives and settings
+    private(set) var library = GameLibrary()
+    var settings = GameSettings() { didSet { if let d = try? JSONEncoder().encode(settings) { UserDefaults.standard.set(d, forKey: GameStore.settingsKey) } } }
+    private static let settingsKey = "truelife-settings-v1"
+    private let libraryURL: URL
+    /// The gravestone already read to the end, so coming back from the menu doesn't start it over.
+    var graveSeen = ""
+    var graveKey: String { "\(c.first)|\(c.last)|\(c.age)|\(game.s.gen ?? 1)" }
+    /// True while the main menu is open over a finished life.
+    var menuOverGrave = false
+    /// Bumped when another life takes over, so the open pages close.
+    private(set) var homeTick = 0
 
     init() {
         var error: String?
@@ -70,10 +85,13 @@ final class GameStore {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         saveURL = dir.appendingPathComponent("truelife-save-v3.json")
         undoURL = dir.appendingPathComponent("truelife-undo-v3.json")
+        libraryURL = dir.appendingPathComponent("truelife-library-v1.json")
+        if let d = try? Data(contentsOf: libraryURL), let l = try? JSONDecoder().decode(GameLibrary.self, from: d) { library = l }
+        if let d = UserDefaults.standard.data(forKey: GameStore.settingsKey), let x = try? JSONDecoder().decode(GameSettings.self, from: d) { settings = x }
         if let d = try? Data(contentsOf: undoURL), let st = try? JSONDecoder().decode([Data].self, from: d) { undoStack = st }
         let g = Game(catalog: catalog)
         if let data = try? Data(contentsOf: saveURL), let st = try? JSONDecoder().decode(GameState.self, from: data), st.v == GameState.version {
-            g.s = st; g.repairActorNames(); needsSetup = false
+            g.s = st; g.repairActorNames(); needsSetup = false; blank = false
         } else { needsSetup = true }
         game = g
         form = g.rollSetup()
@@ -122,6 +140,7 @@ final class GameStore {
     func confirmBuy(_ mode: String) {
         guard let b = buy else { return }
         buy = nil
+        if b.sid == "life" { lifeAct(b.lid, mode); return }
         if b.sid == "fame" {
             if mode == "cancel" { changed(); return }
             run { game.fameAction(mode) }; return
@@ -184,7 +203,8 @@ final class GameStore {
     /// Reverts everything since the last age-up (the minus button).
     func undo() {
         guard let d = undoStack.last, let st = try? JSONDecoder().decode(GameState.self, from: d) else { return }
-        game.s = st; game.repairActorNames(); statDelta = [:]
+        let lid = game.s.lid
+        game.s = st; game.s.lid = st.lid ?? lid; game.repairActorNames(); statDelta = [:]
         game.s.rng = Mulberry(seed: UInt32.random(in: 1...UInt32.max)) // re-roll: the next year can go differently
         undoStack.removeLast(); saveUndo()
         modal = nil; buy = nil; exam = nil; loanDraft = nil; tripKind = nil; relocateOpen = false; emigrateOpen = false; proposeFor = nil; upgradeFor = nil; toast = nil
@@ -250,29 +270,85 @@ final class GameStore {
         if let pick = ok.randomElement() { choose(pick.id) }
     }
     func startLife() {
-        statDelta = [:]
+        guard keepLife() else { return }
         let f = form
         game.newLife(f.first.trimmingCharacters(in: .whitespaces), f.last.trimmingCharacters(in: .whitespaces), f.gender,
                      country: f.country, city: f.city, wealth: f.wealth.isEmpty ? nil : f.wealth)
-        needsSetup = false; modal = nil; clearUndo(); changed()
+        freshLife(); changed()
     }
     func randomizeForm() { let w = form.wealth, v = form.adultPreview; form = game.rollSetup(); form.wealth = w; form.adultPreview = v; rev += 1 }
     /// Death screen: continue the family as one of your children.
     func continueAs(_ id: String) {
         statDelta = [:]
-        let r = game.continueAs(id)
+        let gone = game.pastInfo, r = game.continueAs(id)
         if !r.ok { toast = r.m; rev += 1; return }
+        library.remember(gone); saveLibrary(); game.s.lid = nil
         clearUndo(); modal = nil; modalQueue = []; changed()
     }
     /// Death screen: start a random new life right away.
-    func quickLife() { statDelta = [:]; game.newLife(nil, nil, nil); needsSetup = false; modal = nil; clearUndo(); changed() }
-    func startOver() { clearUndo(); form = game.rollSetup(); needsSetup = true; rev += 1 }
-    func cancelSetup() { needsSetup = false; rev += 1 }
+    func quickLife() { guard keepLife() else { return }; game.newLife(nil, nil, nil); freshLife(); changed() }
+    func startOver() { form = game.rollSetup(); needsSetup = true; rev += 1 }
+    func cancelSetup() { needsSetup = false; menuOverGrave = false; rev += 1 }
     func changed() {
         rev += 1
         hurtCheck()
         if let data = try? JSONEncoder().encode(game.s) { try? data.write(to: saveURL, options: .atomic) }
     }
+}
+
+// MARK: - Main menu: saved lives and past lives
+extension GameStore {
+    /// Past lives, newest first. A life that just ended counts as soon as you open the list, and can still be undone until you leave it.
+    var pastLives: [PastLife] {
+        guard !blank, !game.c.alive else { return library.past }
+        var now = game.pastInfo; now.info.id = "now"
+        return [now] + library.past
+    }
+    @discardableResult private func saveLibrary() -> Bool {
+        guard let d = try? JSONEncoder().encode(library) else { return false }
+        return (try? d.write(to: libraryURL, options: .atomic)) != nil
+    }
+    private func noRoom(_ m: String) { modal = Modal(kicker: "My Lives", title: "No room", body: m, tone: "no"); rev += 1 }
+    /// Keeps the current life before another one takes its place. False (with a popup) if it couldn't be kept.
+    private func keepLife(swapping: Bool = false) -> Bool {
+        if blank { return true }
+        let old = library
+        if let m = library.keep(game, swapping: swapping) { noRoom(m); return false }
+        if !saveLibrary() { library = old; noRoom("There is no room left to save this life. Delete a saved life first."); return false }
+        return true
+    }
+    /// Another life is on screen now: drop every prompt and page of the last one.
+    private func freshLife() {
+        statDelta = [:]; clearUndo(); blank = false; needsSetup = false; menuOverGrave = false; graveSeen = ""
+        game.casino = nil; game.race = nil; game.notices = []; modalQueue = []; modal = nil; buy = nil; exam = nil; loanDraft = nil; tripKind = nil; crimeForm = nil; listing = nil
+        relocateOpen = false; emigrateOpen = false; financesOpen = false; adoptOpen = false; proposeFor = nil; upgradeFor = nil; toast = nil; navRequest = nil
+        homeTick += 1
+    }
+    func openLife(_ id: String) {
+        guard let l = library.lives.first(where: { $0.id == id }) else { return }
+        var b = PurchaseInfo(sid: "life", lid: id, icon: "id", title: l.info.name, cat: "My Lives", desc: game.c.alive ? "Pick up where you left off? The life you're playing now is saved." : "Pick up where you left off?")
+        b.rows = [("Age", "\(l.info.age)"), ("Occupation", l.info.occ), ("Cash", Fmt.money(l.info.money))]
+        b.buttons = [("Play this life", "play"), ("Delete this life", "ask")]
+        buy = b; rev += 1
+    }
+    func lifeAct(_ id: String, _ mode: String) {
+        guard let l = library.lives.first(where: { $0.id == id }) else { rev += 1; return }
+        switch mode {
+        case "ask":
+            var b = PurchaseInfo(sid: "life", lid: id, icon: "x", title: "Delete this life?", cat: "My Lives", desc: "\(l.info.name), age \(l.info.age), will be gone for good.")
+            b.buttons = [("Delete for good", "del")]
+            buy = b
+        case "del":
+            library.lives.removeAll { $0.id == id }; saveLibrary()
+        case "play":
+            guard keepLife(swapping: true) else { return }
+            game.s = l.s; game.s.lid = id; game.repairActorNames(); freshLife(); changed()
+            library.lives.removeAll { $0.id == id }; saveLibrary()
+        default: break
+        }
+        rev += 1
+    }
+    func openMenuFromGrave() { menuOverGrave = true; navRequest = .menu; rev += 1 }
 }
 
 extension GameStore {
@@ -289,6 +365,7 @@ extension GameStore {
     func hurt(_ n: Int) {
         hurtHits = max(1, min(3, n)); hurtTick += 1
         #if canImport(UIKit)
+        guard settings.buzz else { return }
         let gen = UIImpactFeedbackGenerator(style: .heavy)
         gen.prepare()
         for i in 0..<hurtHits {

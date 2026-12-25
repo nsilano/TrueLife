@@ -73,6 +73,11 @@ enum Screens {
         case .vehicle: VehicleScreen()
         case .giftCar: GiftCarScreen()
         case .loans: LoansScreen()
+        case .menu: MenuScreen()
+        case .lives: SavedLivesScreen()
+        case .pastLives: PastLivesScreen()
+        case .pastLife(let id): PastLifeScreen(id: id)
+        case .settings: SettingsScreen()
         }
     }
 }

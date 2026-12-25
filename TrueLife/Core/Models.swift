@@ -581,6 +581,8 @@ public struct GameState: Codable, Equatable {
     /// The court case you are in the middle of (police → lawyer → plea → verdict).
     public var courtCase: CourtCase? = nil
     public var tree: [Grave]? = nil
+    /// Names this life for as long as it lasts: through saves, switches and undo (see `Game.lifeId`).
+    public var lid: String? = nil
     public var yearsInPrison = 0
     public var market: Market? = nil
     public var c = Character()
