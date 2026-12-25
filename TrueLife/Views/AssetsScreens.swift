@@ -361,7 +361,7 @@ struct StoreScreen: View {
     func detail(_ L: Listing, _ X: JSON) -> String {
         switch X["kind"].string {
         case "car": return "\(L.age ?? 0) yrs old · \((L.miles ?? 0).formatted()) mi · \(condText(L.cond))"
-        case "home": return "\(L.addr ?? "") · \(L.beds ?? 0) bed \(L.baths ?? 0) bath · built \(L.age ?? 0) yrs ago · \(condText(L.cond))"
+        case "home": return "\(L.beds ?? 0) bed \(L.baths ?? 0) bath · built \(L.age ?? 0) yrs ago · \(condText(L.cond))"
         case "plane", "heli", "boat": return "\(L.cls ?? "") · \(L.age ?? 0) yrs old · \(condText(L.cond))"
         default: return condText(L.cond)
         }

@@ -279,6 +279,8 @@ struct PopupBox<Inner: View>: View {
     var title: String
     var icon: String = "sparkles"
     var art: String? = nil
+    /// Turn off when the content uses its own swipes.
+    var scrolls = true
     @ViewBuilder var content: () -> Inner
     /// The ribbon and the picture come in after the box.
     @State private var opened = false
@@ -301,8 +303,8 @@ struct PopupBox<Inner: View>: View {
                     .animation(.spring(response: 0.4, dampingFraction: 0.55).delay(Motion.swapWait + 0.12), value: opened)
                 Text(title).font(Theme.font(18, .bold)).foregroundStyle(Theme.sky).multilineTextAlignment(.center)
             }.padding(.horizontal, 14).padding(.top, banner == nil ? 24 : 2)
-            content().modifier(RiseIn(delay: 0.11))
-            if let popupClose { BlueButton(text: popupCloseLabel, action: popupClose).padding(.horizontal, 28).modifier(RiseIn(delay: 0.2)) }
+            Group { if scrolls { PopupScroll { VStack(spacing: 12) { content() }.padding(.bottom, 4) } } else { content() } }.modifier(RiseIn(delay: 0.11))
+            if let popupClose { BlueButton(text: popupCloseLabel, action: popupClose).padding(.horizontal, 22).modifier(RiseIn(delay: 0.2)) }
         }
         .environment(\.barsFill, true)
         .onAppear { opened = true }
@@ -314,6 +316,28 @@ struct PopupBox<Inner: View>: View {
         .padding(.horizontal, 36)
         .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
     }
+}
+
+/// Popup body that is only as tall as its content, and scrolls when the content is taller than the screen.
+struct PopupScroll<Content: View>: View {
+    @ViewBuilder var content: () -> Content
+    @State private var height: CGFloat? = nil
+    var body: some View {
+        ScrollView {
+            content().frame(maxWidth: .infinity).background(GeometryReader { g in Color.clear.preference(key: PopupHeightKey.self, value: g.size.height) })
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(maxHeight: height)
+        .onPreferenceChange(PopupHeightKey.self) { h in
+            // The first measurement applies at once, so the box doesn't visibly shrink from full height while it opens.
+            var t = Transaction(); t.disablesAnimations = height == nil
+            withTransaction(t) { height = h }
+        }
+    }
+}
+private struct PopupHeightKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
 struct BlueButton: View {

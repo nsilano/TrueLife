@@ -282,8 +282,8 @@ struct SchoolInfoScreen: View {
                     Row(icon: "cap", title: "You earn", sub: P["degName"].string)
                     if c.loan > 0 { Row(icon: "wallet", title: "Student loans", sub: Fmt.money(c.loan), warn: true) }
                 } else { Row(icon: "coin", title: "Tuition", sub: "Free · public school") }
-                StatBarRow(label: "Grades", value: c.ed.grades)
-                StatBarRow(label: "Popularity", value: g.schoolPopularity)
+                StatBarRow(label: "Grades", value: c.ed.grades, labelWidth: 100)
+                StatBarRow(label: "Popularity", value: g.schoolPopularity, labelWidth: 100)
             }
         }
     }
@@ -425,12 +425,12 @@ struct CastingScreen: View {
                 let list = a.endorsements ?? []
                 if !list.isEmpty {
                     SectionTitle("Active deals")
-                    ForEach(list,id:\.i) { e in Row(icon:"wallet",art:"-",title:e.brand,sub:Fmt.money(e.pay)+"/yr · \(e.left) years left") { choose("endorseView|"+String(e.i)) } }
+                    ForEach(list,id:\.i) { e in Row(icon:"wallet",art:"-",title:e.brand,sub:Fmt.money(e.pay)+"/yr · \(e.left) \(e.left == 1 ? "year" : "years") left") { choose("endorseView|"+String(e.i)) } }
                 }
                 SectionTitle("Offers")
                 ForEach(Game.actorBrands.indices.filter { i in !list.contains(where: { $0.i == i }) },id:\.self) { i in
                     let e = g.endorsementOffer(i), stop = g.endorsementStop(a,i)
-                    Row(icon:"wallet",art:"-",title:e.brand,sub:stop ?? Fmt.money(e.pay)+"/yr · \(e.left) years · Morals clause",off:stop != nil) { choose("endorseView|"+String(i)) }
+                    Row(icon:"wallet",art:"-",title:e.brand,sub:stop ?? Fmt.money(e.pay)+"/yr · \(e.left) \(e.left == 1 ? "year" : "years") · Morals clause",off:stop != nil) { choose("endorseView|"+String(i)) }
                 }
             case "actorteam":
                 ForEach(["agent","manager","publicist","lawyer"],id:\.self) { k in

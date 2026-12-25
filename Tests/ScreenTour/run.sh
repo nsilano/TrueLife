@@ -8,6 +8,7 @@ if [ "$1" = prepare ]; then
 fi
 APP=$2; OUT=$3; ID=com.example.truelife
 DEV=$(xcrun simctl list devices available | grep -E "iPhone" | head -1 | grep -oE "[0-9A-F-]{36}")
+[ "${TOUR_SMALL:-}" = true ] && DEV=$(xcrun simctl create "Small iPhone" com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation)
 xcrun simctl list devices available | grep "$DEV"
 xcrun simctl bootstatus "$DEV" -b >/dev/null
 xcrun simctl install "$DEV" "$APP"

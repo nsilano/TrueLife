@@ -124,7 +124,7 @@ const STAGE={none:"Not in school",elementary:"Elementary School",middle:"Middle 
 
 // Everyone you've ever dated or married, for the gravestone's "Lovers" count.
 function noteLovers(){const c=C();if(!c||!c.people)return;const L=c.loves||(c.loves=[]);c.people.forEach(p=>{if((p.rel==="partner"||p.rel==="spouse")&&!L.includes(p.id))L.push(p.id)})}
-function write(text,detail,age){noteLovers();const a=age??C().age;let y=S.log[S.log.length-1];if(!y||y.age!==a){y={age:a,e:[]};S.log.push(y)}y.e.push(detail?[text,detail]:[text])}
+function write(text,detail,age){noteLovers();if(!text)return;const a=age??C().age;let y=S.log[S.log.length-1];if(!y||y.age!==a){y={age:a,e:[]};S.log.push(y)}y.e.push(detail?[text,detail]:[text])}
 // ----- Personality: traits shaped by how you react in prompts, and memories that echo later -----
 const TRAITS={calm:"Calm",temper:"Temper",bravery:"Bravery",kindness:"Kindness",honesty:"Honesty"};
 const TRAIT_WORDS={calm:["Hot-wired","Jumpy","Steady","Calm","Zen"],temper:["Placid","Easygoing","Average","Short fuse","Explosive"],bravery:["Timid","Cautious","Average","Bold","Fearless"],kindness:["Selfish","Reserved","Average","Kind","Generous"],honesty:["Fibber","Bends the truth","Average","Honest","Painfully honest"]};

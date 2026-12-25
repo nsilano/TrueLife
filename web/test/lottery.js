@@ -14,6 +14,7 @@ const r2=lottery();ok("one play per year",r2.ok===false&&/already/.test(r2.m),r2
 ok("second buy refused",lotteryBuy(1).ok===false);
 c.yr=newYear();c.money=1000;const m1=c.money;lotteryBuy(1);ok("1 ticket",m1-c.money<=10&&c.yr.lottery===1);
 ok("bad count refused",(c.yr=newYear(),lotteryBuy(5).ok===false));
+c.yr=newYear();c.money=1000;{const n=S.log.reduce((a,y)=>a+y.e.length,0);act(0,()=>lottery());ok("opening the prompt adds nothing to the life log",S.log.reduce((a,y)=>a+y.e.length,0)===n)}
 c=mk("Egypt");c.age=30;ok("illegal in Egypt",lottery().ok===false);
 ok("lottery is a top-level activity",ACTS.find(a=>a.id==="lottery").grp===null);
 res`;
