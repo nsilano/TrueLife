@@ -2988,7 +2988,7 @@ function dirYear(){const c=C(),d=c.dir;if(!d)return;const p=d.proj;
 function dirArrest(prison){const c=C(),d=c.dir;if(!d||!(d.credits.length||d.proj))return;d.crimeAge=c.age;dirRep(d,prison?-20:-6);if(prison)dirLose(d.proj?.tier?"The studio gave "+d.proj.title+" to another director.":"Your short film was never finished.",0)}
 /** For the obituary and the career summary. */
 function dirFacts(){const d=C().dir;if(!d?.credits.length)return[];const best=[...d.credits].sort((x,y)=>dirMerit(y)-dirMerit(x)).slice(0,3).map(x=>x.title),box=d.credits.reduce((n,x)=>n+(x.box||0),0);
- return[["Directed",d.credits.length+" title"+(d.credits.length>1?"s":"")],["Best work",[...new Set(best)].join("; ")],["Awards",d.awards.filter(x=>x.won).length+" wins"],...(box?[["Ticket sales",money(box)]]:[]),["Directing earnings",money(d.credits.reduce((n,x)=>n+x.pay,0))]]}
+ return[["Directed",d.credits.length+" title"+(d.credits.length>1?"s":"")],["Best work",[...new Set(best)].join("; ")],["Awards",d.awards.filter(x=>x.won).length+(d.awards.filter(x=>x.won).length===1?" win":" wins")],...(box?[["Ticket sales",money(box)]]:[]),["Directing earnings",money(d.credits.reduce((n,x)=>n+x.pay,0))]]}
 
 // ---- Popups ----
 const dirAsk=(title,desc,rows,buttons,x)=>R("",false,null,{ask:Object.assign({a:"dir",title,cat:"Directing",icon:"film",art:null,desc,rows,buttons},x||{})});
@@ -3083,7 +3083,7 @@ function dirScreen(){const c=C(),d=c.dir||dirNew(),p=d.proj,stop=dirStop();if(st
   +(prep?dirRow("film","Start Filming",r||"Everything is ready",{off:!!r}):dirRow("project","Filming","Out "+(p.due-c.age>1?"in "+(p.due-c.age)+" years":"next year")+" · Crew morale",{bar:p.mor}))
   +dirRow("quit",p.tier?"Resign":"Abandon Your Film",p.tier?"Leave the project":"Stop and lose the money")}
  else h+=sec("Find work")+li({a:"go",x:"dirscripts",nav:true,icon:"film",art:null,title:"Find a Project",sub:c.age<18?"Unlocks at age 18":4-yrCount("dirPitch")+" pitches left this year",off:c.age<18})+dirRow("short","Make a Short Film","Your story, your money");
- h+=sec("Your career")+dirRow("learn","Learn the Craft","Film craft",{bar:d.skill})+li({a:"go",x:"dirfilms",nav:true,icon:"film",art:null,title:"Your Films",sub:d.credits.length+" released · "+d.awards.filter(x=>x.won).length+" awards",off:!d.credits.length});
+ h+=sec("Your career")+dirRow("learn","Learn the Craft","Film craft",{bar:d.skill})+li({a:"go",x:"dirfilms",nav:true,icon:"film",art:null,title:"Your Films",sub:d.credits.length+" released · "+d.awards.filter(x=>x.won).length+(d.awards.filter(x=>x.won).length===1?" award":" awards"),off:!d.credits.length});
  return{title:"Movie Director",html:h}}
 function dirScriptsScreen(){if(dirStop()||C().dir?.proj)return dirScreen();const d=dirD(),fresh=!d.off||d.off.age!==C().age,L=dirOffers();if(fresh)save();
  return{title:"Find a Project",html:card(null,'<div class="muted">New scripts every birthday. You can pitch for four a year.</div>')+L.map(r=>{const g=dirGap(d,r.tier);return dirRow("view|"+r.k,r.title,r.st==="closed"?"Gone":r.st==="won"?"They want you":dirKind(r)+" · "+moneyShort(r.budget)+(g?" · out of reach for now":" · Script"),{t2:"("+r.genre+")",art:(r.tv?TV_GENRE_ART:GENRE_ART)[r.genre]||null,bar:r.st==="open"&&!g?r.est:null,off:r.st==="closed"})}).join("")}}

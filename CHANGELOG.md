@@ -6,10 +6,11 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- **Movie director career (web + Swift, newest entry): waiting for the owner to look at it. It is on `claude/project-thread-1yfdym`, not live.** Scripts, casting with pay talks, four budget sliders, set trouble, releases, awards, TV seasons, and links to acting. Older lines below that say producing/directing is not started are out of date.
+- **Movie director career (web + Swift engine, newest entry): waiting for the owner to look at it. It is on `claude/project-thread-1yfdym`, not live.** The iPhone screens are written but not built in Xcode; they wait for the next iPhone batch. Scripts, casting with pay talks, four budget sliders, set trouble, releases, awards, TV seasons, and links to acting. Older lines below that say producing/directing is not started are out of date.
+- Motion (web + Swift, newest entry): prompts, pages, stat bars and log lines ease in and out. Timings live in `MOTION` (`web/src/ui.js`) and `Motion` (`TrueLife/Theme/Theme.swift`); keep them the same.
 - **Button icons (web + Swift, newest entry):** a picture belongs to one feature only, and a button with no fitting picture is blank. Older lines below about distinct art for all jobs, clubs and gigs are out of date.
-- Tall popups shrink to fit short screens (web, newest entry), so the last button is always reachable.
-- **The iPhone app compiles (Swift, newest entry).** Built with Xcode 26.6 on a GitHub Mac on 2026-12-25, and an automatic tour opened 190 screens and popups in the iPhone simulator with 0 crashes. Nobody has looked at the pictures yet, so layout is unchecked. Older lines below that say "SwiftUI views not compiled" or "native build pending" are out of date on compiling only.
+- Tall popups shrink to fit short screens (web), so the last button is always reachable.
+- **The iPhone app builds, and its screens have been checked by eye (Swift, newest entry).** Built with Xcode 26.6 on a GitHub Mac on 2026-12-25. An automatic tour opened 189 screens and popups in the simulator with 0 crashes, on a normal iPhone and on an iPhone SE, and the layout bugs in the pictures are fixed. Not run on a real iPhone. The tour ran before the button icon cleanup was merged, so blank icons have not been looked at on iPhone. Older lines below that say "SwiftUI views not compiled" or "native build pending" are out of date on compiling only.
 - Deeper actor path (web + Swift, newest entry; SwiftUI views not compiled): stat-based casting with age brackets, safe or risky auditions, new casting lists every year, flops and cold streaks, slower and fading fame, set events, one awards season a year with a rival, and long franchise contracts with contract talks, a final film and spoiler prompts. Running a company yourself while under a franchise contract now costs stress and company performance. Pushed 2026-12-25 with the owner's approval.
 - Quarterly earnings and activist investors for public companies, stats and karma shaping a CEO's results and odds, and ten CEO stress-test fixes (web + Swift, newest entry; SwiftUI views only parse-checked).
 - Deeper CEO path (web + Swift, newest entry; SwiftUI views not compiled): 90 industries in 13 groups, private vs public growth, IPO roadshow, insider trading, yearly checks, drug trials, succession, health effects, 20% tax on gains.
@@ -154,7 +155,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - See the build and test status above.
 
 ### Next steps (in priority order)
-0. Look at the simulator pictures (the `screens` download on the GitHub run, kept 7 days) and fix any layout problems; the app builds, but no one has checked how it looks. Producing and directing will be a separate special career (owner asked for it to start on 2026-12-25); burnout and sabbaticals are not wanted.
+0. Run the iPhone tour again (`[tour]` in a commit message, `[tour small]` for an iPhone SE) after the next big screen change. A real iPhone or TestFlight needs an Apple developer account, signing and a real bundle id. Producing and directing will be a separate special career (owner asked for it to start on 2026-12-25); burnout and sabbaticals are not wanted.
 - Owner decides two balance questions from the 20,000-life playtest: acting pays far more than any other path, and some prompts repeat a lot ("Fit to film?", prison contraband).
 - Owner picks the next Acting/Business ideas from the list Claude sends in chat (new features, not fixes). Then build the owner's own version of the Business career.
 - The 100,000-life playtest was stopped by the owner; the two career playtests replaced it.
@@ -208,13 +209,64 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - Swift: `Directing.swift` (same names), `DirectorScreens.swift`, `PurchaseInfo.split` with `SplitSliders` in `RootView.swift`, `Route.director`, and the matching hooks.
 - New save fields, all optional: `c.dir`, `c.dirPay`, and `actSkill` on people. `DIR` is exported to `world.json`.
 
-**Web ↔ Swift parity:** Done in both. 150 simulated careers each with the same careful player and average stats: web 34.9 releases, 13% flops, 45% hits, reputation 90; Swift 34, 13%, 47%, 90.
+**Web ↔ Swift parity:** Rules done in both. The iPhone screens are written but have not been compiled in Xcode or looked at; the owner asked on 2026-12-25 for iPhone updates in batches, so they wait for the next one. 150 simulated careers each with the same careful player and average stats: web 34.9 releases, 13% flops, 45% hits, reputation 90; Swift 34, 13%, 47%, 90.
 
-**Tests:** new `web/test/director.js` (taps every new row and button, checks popups fit 375×667, and checks the rules): pass. 138 of 150 older web tests pass; the other 12 stop at once because they write to a folder from an old session. Ten new Swift tests; all 178 engine tests pass on Linux. Random play, 106,000 commands: no crashes, broken numbers or free money. Screen tour has 13 new director steps.
+**Tests:** new `web/test/director.js` (taps every new row and button, checks popups fit 375×667, and checks the rules): pass. Rerun after merging the motion work: 140 older web tests pass. 12 others stop at once because they write to a folder from an old session, and the screenshot-only scripts were not rerun. Ten new Swift tests; all 178 engine tests pass on Linux. Random play, 106,000 commands: no crashes, broken numbers or free money. Screen tour has 13 new director steps.
 
 **Files touched:** `web/src/{work,engine,extras,actions,loans,screens2,ui,dev}.js`, `web/src/shell.html`, `web/tools/export_world.js`, `web/test/director.js`, `web/dist/index.html`, `TrueLife/Core/{Directing,ActingDepth,Actions,Aging,CareerLife,Dev,Events,Factors,Fame,FinanceSummary,Game,Generations,Grave,Loans,Market,Models}.swift`, `TrueLife/Views/{DirectorScreens,DevConsole,MainView,RootView,Screens,WorkScreens}.swift`, `TrueLife/App/GameStore.swift`, `TrueLife/Resources/Content/world.json`, `Tests/LifeSimCoreTests/CoreTests.swift`, `Tests/ScreenTour/ScreenTour.swift`, `CHANGELOG.md`.
 
-**Not done / follow-ups:** The owner has not approved the release. New buttons have no pictures yet because none of the existing ones fit. Producing and owning a studio are not built.
+**Not done / follow-ups:** The owner has not approved the release. iPhone batch: build in Xcode, run the 13 new screen-tour steps, and check the look, above all the budget sliders. New buttons have no pictures yet because none of the existing ones fit. Producing and owning a studio are not built.
+
+### Added (smooth motion for prompts and stat bars) – 2026-12-25, Claude
+**What the owner asked for:** more animations for popups "and stuff", nothing snappy, cool animations of the stat bars going up or down and of the prompt boxes themselves.
+
+**What changed for the player:**
+- Prompt boxes arrive by mood, in about 0.44 s: good news springs up from below, bad news drops in from above and settles, love interests pop in with a beat, everything else rises. The ribbon wipes in from the right, the picture pops, and the lines and buttons follow one by one (45 ms apart; on iPhone the content follows as one block).
+- One prompt after another: the old box lifts away (0.2 s) as the next arrives. Closing fades and sinks the box (0.24 s). Before, both were instant.
+- Stat bars: a gain shows a pale green strip first, then the bar runs into it (0.75 s). A loss drops the bar, leaves a red strip for 0.35 s, then drains it. The number counts along and the +/− hops in.
+- While a prompt or page covers the stats they keep the old value and move once it closes (0.22 s later), so the change is seen. Bars in result popups run from the old value to the new one, and other bars in popups fill from empty. On web the bars in result popups are also longer.
+- All stat bars now line up: a stat that had just changed used to get a shorter bar and a shifted number, because only its row made room for the +/−. Every row keeps that room now (main screen, and popup meters when any of them changed).
+- Pages and the new-life screen fade out when closed, new log lines rise in, and dropdowns unfold.
+- Buttons work from the first moment and nothing closing blocks a tap. Reduce Motion turns the movement off.
+
+**How it works (code):**
+- Web: `web/src/ui.js` → `MOTION` (all timings, ms), `motionBefore`/`motionAfter` around `drawMain` (the old `renderMain` body), `popEnter`, `barMove`, `barsAfter`, `countTo`, `ghostOf`/`ghostOut` (a closing box is a copy in `#ghosts`; the real one is hidden at once). `web/src/shell.html` → `#ghosts`, `.trail`, `ddOpen`; the old `pop` keyframes are gone; `#pgb`/`#cover` styles became classes; `.mbars` is one grid. `#stats .sr` has four fixed columns (`.sr.changed` is gone).
+- Swift: `Theme.swift` → `Motion` (same timings, seconds). `Components.swift` → `LiveBar`, `LiveNumber`, `DeltaChip`, `RiseIn`, `barsHeld`/`barsFill` environment values. `StatBarRow.deltaColumn` keeps the +/− room. `GameStore.popupKey` names the prompt on screen; `PopupHost` animates on it, which also fixes result popups vanishing at once when closed.
+- New data: None.
+
+**Web ↔ Swift parity:** Done in both. The Swift springs are chosen to match and have not been seen running.
+
+**Tests:** new `web/test/motion.js` (bars wait behind a prompt, swap once, taps go through, every bar lines up before, during and after a move, quick taps end on true values, reduced motion). All 159 other web tests in the suite pass, plus a 40-life playtest. `swift test` 168/168 and the iPhone app compiles on a GitHub Mac.
+
+**Files touched:** `web/src/ui.js`, `web/src/shell.html`, `web/dist/index.html`, `web/test/motion.js`, `TrueLife/Theme/Theme.swift`, `TrueLife/App/GameStore.swift`, `TrueLife/Views/Components.swift`, `TrueLife/Views/MainView.swift`, `TrueLife/Views/RootView.swift`, `TrueLife/Views/WorkplaceScreens.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** check the feel on a real iPhone. The merge with the newest iPhone popup fixes was still compiling on GitHub when this was pushed (run 51841170056); before that merge the app compiled and opened 190 screens in the simulator with 0 crashes.
+
+### Fixed (iPhone popups and lists that looked wrong, and a blank line in the life log) – 2026-12-25, Claude
+**What the owner asked for:** "Tackle all of that now", which included the iPhone version, then "Try it now I added that" to let the simulator pictures be reviewed.
+
+**What changed for the player:**
+- iPhone: popups are only as tall as what's in them. Finances, casino, race track, license tests, loans, proposals, home improvement and every purchase or lottery popup used to stretch to the full screen with a big empty area.
+- iPhone: a popup taller than the screen now scrolls, so its last button can always be reached (Emigrate on an iPhone SE).
+- iPhone: Cruise, Fantasy Vacation and Vacation are listed once, not twice.
+- iPhone: the Emigrate requirement "A degree or a job (they only take skilled workers)" wraps instead of being cut off.
+- iPhone: the casino shows one way to leave ("Leave the table"), and its rules only while you are betting, as on the web. Adoption has a "Never mind" button. "Never mind" is as wide as the button above it. The Grades and Popularity bars line up. Home listings no longer repeat the address under the title.
+- Web and iPhone: opening the lottery no longer leaves a blank line in the life log. Endorsements say "1 year", not "1 years".
+
+**How it works (code):**
+- Web: `engine.js` `write` ignores empty text. `screens2.js` `endorsementsScreen` picks "year" or "years".
+- Swift: `Core/Game.swift` `write` ignores empty text. `Views/Components.swift` adds `PopupScroll`, which measures its content, and `PopupBox` uses it for everything inside; pass `scrolls: false` when the content has its own swipes (the prison riot). `Views/Screens.swift` `GroupScreen` had a missing `else` block around the second row.
+- Tooling: `[tour small]` in a commit message runs the screen tour on an iPhone SE. The tour now opens the loan popup.
+- New data, save fields or migrations: None.
+
+**Web ↔ Swift parity:** The life log and endorsement fixes are in both. The rest were iPhone-only bugs.
+
+**Tests:** `swift test` 168/168 pass on GitHub before the icon cleanup was merged in. New checks in `testLotteryOncePerYear` and `web/test/lottery.js`: opening the lottery adds nothing to the life log. The simulator build passed and the tour had 0 crashes on both sizes; the changed screens were checked in the pictures. The `scrolls: false` riot change and the merge with the icon cleanup were made after those runs.
+
+**Files touched:** `.github/workflows/ios-build.yml`, `Tests/ScreenTour/ScreenTour.swift`, `Tests/ScreenTour/run.sh`, `Tests/LifeSimCoreTests/CoreTests.swift`, `TrueLife/Core/Game.swift`, `TrueLife/Views/AdoptPopup.swift`, `TrueLife/Views/AssetsScreens.swift`, `TrueLife/Views/Components.swift`, `TrueLife/Views/CrimeViews.swift`, `TrueLife/Views/EmigrateViews.swift`, `TrueLife/Views/FinancesPopup.swift`, `TrueLife/Views/LoansScreens.swift`, `TrueLife/Views/PropertyScreens.swift`, `TrueLife/Views/RaceViews.swift`, `TrueLife/Views/RootView.swift`, `TrueLife/Views/Screens.swift`, `TrueLife/Views/WorkScreens.swift`, `web/src/engine.js`, `web/src/screens2.js`, `web/dist/index.html`, `web/test/lottery.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Not run on a real iPhone; that needs Apple signing and a real bundle id.
+
 ### Changed (Button icons: only pictures that fit, one feature per picture, blank otherwise) – 2026-12-25, Claude
 **What the owner asked for:** "If there are new features that don't have icons leave them blank right now there are loads of icons that don't make sense for the button." and "Also no repeats I don't want repeated icons".
 

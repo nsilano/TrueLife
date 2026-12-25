@@ -76,7 +76,7 @@ struct Tour {
         for p in plain { open(p.0, p.1) }
         for k in g.groups.pairs.map({ $0.0 }) { open("group_" + k, .group(k)) }
         for k in g.T("STORES").pairs.map({ $0.0 }) { open("store_" + k, .store(k)) }
-        for k in ["finance", "chef", "mechanic", "pilot", "captain", "social"] { open("staff_" + k, .staff(k)) }
+        for k in ["finance", "mechanic", "pilot", "captain", "social"] { open("staff_" + k, .staff(k)) }
         for k in ["instagram", "tiktok"] { open("account_" + k, .socAcct(k)) }
         if let p = g.T("PROGRAMS").pairs.first?.0 { open("program", .program(p)) }
         add("person") { if let p = store.c.people.first { store.navRequest = .person(p.id); store.changed() } }
@@ -89,7 +89,7 @@ struct Tour {
         add("pop_casino") { store.casinoOpen("blackjack") }
         add("pop_race") { store.run { g.raceOpen() } }
         add("pop_license") { g.c.license = false; store.run { g.runActivity("license") } }
-        add("pop_loan") { store.run { g.runActivity("loan") } }
+        add("pop_loan") { store.run { g.loanAsk() } }
         for K in ["burglary", "murder", "cartheft"] { add("pop_crime_" + K) { store.openCrime(K) } }
         add("pop_fight") { g.startFight("bar"); store.changed() }
         for a in g.activities where a.rows == nil && a.link == nil { add("act_" + a.id) { g.c.yr = YearFlags(); store.run { g.runActivity(a.id) } } }

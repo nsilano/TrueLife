@@ -488,7 +488,7 @@ extension Game {
         var best: [String] = []
         for k in d.credits.sorted(by: { dirMerit($0) > dirMerit($1) }).prefix(3) where !best.contains(k.title) { best.append(k.title) }
         let box = d.credits.reduce(0) { $0 + $1.box }
-        return [("Directed", "\(d.credits.count) title\(d.credits.count > 1 ? "s" : "")"), ("Best work", best.joined(separator: "; ")), ("Awards", "\(d.awards.filter { $0.won }.count) wins")]
+        return [("Directed", "\(d.credits.count) title\(d.credits.count > 1 ? "s" : "")"), ("Best work", best.joined(separator: "; ")), ("Awards", "\(d.awards.filter { $0.won }.count) win\(d.awards.filter { $0.won }.count == 1 ? "" : "s")")]
             + (box > 0 ? [("Ticket sales", Fmt.money(box))] : []) + [("Directing earnings", Fmt.money(d.credits.reduce(0) { $0 + $1.pay }))]
     }
 

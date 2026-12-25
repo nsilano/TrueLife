@@ -44,7 +44,7 @@ struct DirectorScreen: View {
         }
         SectionTitle("Your career")
         Row(icon: "film", art: "-", title: "Learn the Craft", sub: "Film craft", bar: d.skill) { act("learn") }
-        link("films", "Your Films", "\(d.credits.count) released · \(d.awards.filter { $0.won }.count) awards", off: d.credits.isEmpty)
+        link("films", "Your Films", "\(d.credits.count) released · \(d.awards.filter { $0.won }.count) award\(d.awards.filter { $0.won }.count == 1 ? "" : "s")", off: d.credits.isEmpty)
     }
 
     @ViewBuilder private func project(_ g: Game, _ p: DirProject) -> some View {
