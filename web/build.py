@@ -19,12 +19,16 @@ def content():
 def engine_js():
     return "\n".join((W / "src" / f).read_text() for f in ENGINE)
 
-if __name__ == "__main__":
+def page():
+    """The whole game as one HTML page. The Android app's build uses this too (android/tools/build_page.py)."""
     data = json.dumps(content(), ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     ui = (W / "src" / "ui.js").read_text().replace("// ---- EXTRA_SCREENS ----", (W / "src" / "screens2.js").read_text(), 1)
     js = engine_js() + "\n" + ui
     shell = (W / "src" / "shell.html").read_text()
-    out = shell.replace("/*CONTENT*/", data, 1).replace("/*JS*/", js, 1)
+    return shell.replace("/*CONTENT*/", data, 1).replace("/*JS*/", js, 1)
+
+if __name__ == "__main__":
+    out = page()
     (W / "dist").mkdir(exist_ok=True)
     (W / "dist" / "index.html").write_text(out)
-    print(f"dist/index.html  {len(out)//1024} KB  {len(json.loads(data)['events'])} events")
+    print(f"dist/index.html  {len(out)//1024} KB  {len(content()['events'])} events")

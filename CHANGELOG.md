@@ -8,6 +8,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 ### State of the game right now
 - Turn back the clock (web only, newest entry): the minus button opens a prompt that returns a life to 1, 3, 5, 10, 15 or 20 years ago.
 - **Main menu, saved lives, past lives and settings (web + Swift, newest entry):** opened from the ☰ in the new bar at the top. On branch `claude/project-thread-emwuxz` until the owner approves it.
+- **Android app, batches 1 to 4 of 5 (newest entries).** `android/` holds a small app that packs the current web game and runs it offline. A web change reaches Android with no porting. GitHub builds and plays it on every push (`.github/workflows/android-build.yml`).
 - Motion (web + Swift, newest entry): prompts, pages, stat bars and log lines ease in and out. Timings live in `MOTION` (`web/src/ui.js`) and `Motion` (`TrueLife/Theme/Theme.swift`); keep them the same.
 - **Button icons (web + Swift, newest entry):** a picture belongs to one feature only, and a button with no fitting picture is blank. Older lines below about distinct art for all jobs, clubs and gigs are out of date.
 - Tall popups shrink to fit short screens (web), so the last button is always reachable.
@@ -91,6 +92,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ### In progress / half-done
 - Turn back the clock on iPhone: waits for the next iPhone batch (owner, 2026-12-25: web first, iPhone in batches). The iPhone app still goes back one year per tap, ten at most. There, past years must also be kept per saved life (`lid`), as on the web.
+- 2026-12-25 Claude: Android port. Batches 1 (app shell), 2 (saves), 3 (every screen) and 4 (speed) are done and batch 5 (Google Play) is started; what is left is listed in `android/README.md`.
 - 2026-12-24 Claude: the deeper actor and CEO paths are combined in one commit on top of the live playtest fixes. The code is finished in web and Swift; a stress test with odd play and the owner's approval come before the push.
 - 2026-12-20 Claude: playtest bugs fixed in web + Swift (Swift uncompiled); `node web/test/playtest.js 200 <seed>` is the 200-life stress test (see newest entry). Balance (lung cancer deaths, long prison years) not tuned.
 - **Character portraits:** the owner is generating layered, shoulders-up avatar art in ChatGPT. Parts: base face in 10 skin tones, eyes, brows, nose, mouth, facial hair, 30+ hairstyles in front and back layers, 20+ shirts and accessories, all on one 1024×1024 transparent canvas. When the PNGs arrive, build a random portrait composer (web first, then Swift) and show the portraits on people and inmates.
@@ -187,6 +189,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
 ### Added (turn back the clock: choose how many years to go back) – 2026-12-25, Claude
 **What the owner asked for:** "Add a pop up when someone wants to de-age and basically just mirror this picture", with a screenshot of a panel of checkbox rows and one big button.
 
@@ -239,6 +242,125 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 **Files touched:** `web/src/ui.js`, `web/src/screens2.js`, `web/src/shell.html`, `web/src/art.js`, `web/src/art_fn.js`, `web/dist/index.html`, `web/test/main_menu.js`, `web/test/grave_shot.js`, `TrueLife/Core/Library.swift`, `TrueLife/Core/Models.swift`, `TrueLife/Core/Art.swift`, `TrueLife/App/GameStore.swift`, `TrueLife/Views/MenuScreens.swift`, `TrueLife/Views/MainView.swift`, `TrueLife/Views/RootView.swift`, `TrueLife/Views/Screens.swift`, `TrueLife/Views/PeopleScreens.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `Tests/ScreenTour/ScreenTour.swift`, `CHANGELOG.md`.
 
 **Not done / follow-ups:** the game has no sound, so there is no sound setting.
+
+### Added (Android app joins the dev branch, with the new animations and icons) – 2026-12-25, Claude
+**What the owner asked for:** the Android port, passively and in batches.
+
+**What changed for the player:**
+- Android: the new popup and stat bar animations and the button icon cleanup, straight from the web game.
+
+**How it works (code):**
+- The Android work (five entries below) moves from its own branch to the dev branch, approved by the owner on 2026-12-25. Back ignores the fading copies in `#ghosts`, which have no ids or `data-a`.
+
+**Web ↔ Swift parity:** Not affected.
+
+**Tests:** `android/test/page.js` passes; `android/test/screens.js` looked at 11,355 screens and popups with 0 problems. GitHub run 51841589535: all 6 emulator tests pass.
+
+**Files touched:** `CHANGELOG.md`.
+
+**Not done / follow-ups:** None.
+
+### Changed (Android app uses the web game's own popup fit) – 2026-12-25, Claude
+**What the owner asked for:** the Android port, passively and in batches.
+
+**What changed for the player:**
+- Nothing. Tall popups still shrink to fit on Android; the web game now does it itself (`fitPop`, commit `fac0f50`), so the Android copy is gone.
+
+**How it works (code):**
+- Android: the popup block in `android/page/android.js` and the `#modal` CSS in `android/tools/build_page.py` are removed. The dev branch is merged in.
+- Web and Swift: None.
+
+**Web ↔ Swift parity:** Not affected.
+
+**Tests:** `node android/test/page.js` and `node android/test/screens.js` pass with the web fix alone.
+
+**Files touched:** `android/page/android.js`, `android/tools/build_page.py`, `android/README.md`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the rest of batch 5 in `android/README.md`.
+
+### Added (Android app, batch 4 and the start of batch 5: speed check and release build) – 2026-12-25, Claude
+**What the owner asked for:** the Android port, passively and in batches.
+
+**What changed for the player:**
+- Nothing in the web or iPhone game.
+- Android release version only: the DEV tab and console are hidden. The test version keeps them.
+
+**How it works (code):**
+- Android: `build_page.py --players` hides the console. `app/build.gradle.kts` packs the page once per build type (`packDebugGame`, `packReleaseGame`) and shrinks the release build. GitHub makes the unsigned release build on every push.
+- Web and Swift: None.
+
+**Web ↔ Swift parity:** Not affected.
+
+**Tests:** desktop Chromium slowed six times: start 1.1 to 2.4 s, ageing up 0.14 to 0.20 s from age 25 to 95, opening a menu 0.05 to 0.21 s. No speed change was needed. `page.js` and `screens.js` pass. Not measured on a real phone.
+
+**Files touched:** `android/app/build.gradle.kts`, `android/tools/build_page.py`, `android/README.md`, `.github/workflows/android-build.yml`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the rest of batch 5 in `android/README.md`. The owner needs a Google Play developer account and must choose the permanent app ID.
+
+### Added (Android app, batch 3: every screen fits every phone) – 2026-12-25, Claude
+**What the owner asked for:** the Android port, passively and in batches.
+
+**What changed for the player:**
+- Nothing in the web or iPhone game.
+- Android only: a popup taller than the screen shrinks until all of its buttons show (down to 60%, then it scrolls). Before this, 29 kinds of popup (cars, homes, businesses for sale, Emigrate, dating, Rent Markup and others) were cut off on small phones or in split screen.
+- Android only: a phone whose Android System WebView is older than version 108 gets an "Update needed" message with an "Open Play Store" button.
+
+**How it works (code):**
+- Android: `android/page/android.js` measures the popup after each change and sets its zoom. `MainActivity.askForUpdateIfTooOld()` shows the update message.
+- Web and Swift: None.
+
+**Web ↔ Swift parity:** Not affected. The web page in a browser still has the tall popups on screens shorter than about 660, which is outside the 375×667 rule.
+
+**Tests:** new `android/test/screens.js` opens about 11,350 menus and popups across six kinds of life (child, teen, grown, rich and famous, prisoner, old) at 320×520, 360×592, 412×843, 600×912 and 412×480. It fails on anything cut off, a button with no handler or a script error. Seeds 7 and 11: 0 problems. It now runs on GitHub too. Batches 1 and 2 passed all 6 emulator tests on GitHub (run 51835211795). The "Update needed" message has not been seen on an old phone.
+
+**Files touched:** `android/` (`page/android.js`, `tools/build_page.py`, `test/screens.js`, `MainActivity.kt`, `strings.xml`, `GameTest.kt`, `README.md`, `.gitignore`), `.github/workflows/android-build.yml`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** batches 4 and 5 in `android/README.md`.
+
+### Added (Android app, batch 2: safer saves) – 2026-12-25, Claude
+**What the owner asked for:** the Android port, passively and in batches.
+
+**What changed for the player:**
+- Nothing in the web or iPhone game.
+- Android only: a life is kept in the app's own files, so it is still there after the app is closed, killed or updated. Android's own backup includes it, so it can move to a new phone. Undo is kept the same way.
+
+**How it works (code):**
+- Android: `android/page/saves.js` runs before the game and sends `localStorage` calls for `truelife.` keys to `SaveStore.kt`, which writes one file per key under `files/saves` in order, on its own thread, and keeps the previous save if a write is cut short. `MainActivity.onStop` waits for writes to finish. `backup_rules.xml` and `data_extraction_rules.xml` back up only that folder.
+- `theme.xml`: a comment that stopped the first build is fixed.
+- Web and Swift: None. Save format unchanged.
+
+**Web ↔ Swift parity:** Not affected.
+
+**Tests:** `android/test/page.js` also checks that saves reach the app's files, and that the life and Undo work after reopening: all pass. `GameTest.kt` adds `lifeSurvivesReopening` (wipes the browser storage first) and `saveStoreKeepsTheNewestValue`; see the "Android app build" run for this commit. Restoring a backup on a second phone has not been tried.
+
+**Files touched:** `android/` (`page/saves.js`, `SaveStore.kt`, `MainActivity.kt`, `AndroidManifest.xml`, `res/xml/`, `res/values/theme.xml`, `tools/build_page.py`, `test/page.js`, `GameTest.kt`, `README.md`), `CHANGELOG.md`.
+
+**Not done / follow-ups:** batches 3 to 5 in `android/README.md`.
+
+### Added (Android app, batch 1: the game runs in an Android app) – 2026-12-25, Claude
+**What the owner asked for:** "start porting over an Android version as well ... passively port an Android version so when it comes to it we don't have to do it all at once", in batches, with Claude taking the lead.
+
+**What changed for the player:**
+- Nothing in the web or iPhone game.
+- New Android app (Android 8 and later): the same game and look as the web version, fully offline, with the iPhone app's icon and the game's own font inside the app.
+- The phone's Back button closes the open popup, then steps back one menu at a time, then puts the app in the background. An event that needs an answer stays on screen.
+- The game sits clear of the status bar, camera cutout, navigation bar and keyboard. Portrait only on phones, like the iPhone app.
+
+**How it works (code):**
+- Approach: a WebView shell, not a Kotlin rewrite, so new features never need a third port.
+- Web: `web/build.py` → the page-making steps moved into `page()`, which the Android build also calls. `web/dist/index.html` is unchanged.
+- Android: `MainActivity.kt` opens the packed page, pads for the system bars, passes Back to the page, and reopens the game if Android stops the page to free memory. `android/tools/build_page.py` swaps the Google font links for `TrueLife/Resources/Fonts`, turns off the browser's blue tap box and text selection, and adds `android/page/android.js` (`androidBack()`). The Gradle task `packGame` runs it on every build.
+- Swift: None.
+- No save changes. Saves use the same browser storage as the web game until batch 2.
+
+**Web ↔ Swift parity:** Not affected. Popups added to the web game need a way out that Back can find; see `android/README.md`.
+
+**Tests:** `node android/test/page.js` plays the packed page at 360×592, 360×752, 412×843 and 600×912: all pass. `GameTest.kt` plays the real app in an Android 15 emulator on GitHub (offline start and fonts, ten years of life, Back, system bars); see the "Android app build" run for this commit. The app can't be compiled in Claude's container, only on GitHub.
+
+**Files touched:** `android/` (new), `.github/workflows/android-build.yml` (new), `web/build.py`, `CHANGELOG.md`, `AGENTS.md`.
+
+**Not done / follow-ups:** batches 2 to 5 in `android/README.md`. Before Google Play: a permanent app ID (still `com.example.truelife`), signing, and hiding the DEV console.
+
 ### Added (smooth motion for prompts and stat bars) – 2026-12-25, Claude
 **What the owner asked for:** more animations for popups "and stuff", nothing snappy, cool animations of the stat bars going up or down and of the prompt boxes themselves.
 
@@ -1475,6 +1597,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 **Not done / follow-ups:** Native and Playwright verification.
  
+
 ### Changed (fine-tune acting class approval rates) – 2026-12-21, ChatGPT
 **What the owner asked for:** Lower the newly increased parental approval base rates to 35% poor, 65% middle, and 90% wealthy.
 
