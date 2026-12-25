@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Main menu, saved lives, past lives and settings (web only, newest entry):** opened from the ☰ in the new bar at the top. The Swift twin is written on branch `claude/project-thread-emwuxz` (engine tests pass) and waits there until its Mac build passes.
 - **Android app, batches 1 to 4 of 5 (newest entries).** `android/` holds a small app that packs the current web game and runs it offline. A web change reaches Android with no porting. GitHub builds and plays it on every push (`.github/workflows/android-build.yml`).
 - Motion (web + Swift, newest entry): prompts, pages, stat bars and log lines ease in and out. Timings live in `MOTION` (`web/src/ui.js`) and `Motion` (`TrueLife/Theme/Theme.swift`); keep them the same.
 - **Button icons (web + Swift, newest entry):** a picture belongs to one feature only, and a button with no fitting picture is blank. Older lines below about distinct art for all jobs, clubs and gigs are out of date.
@@ -203,6 +204,31 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 **Files touched:** `SaveStore.kt`, `GameTest.kt`, `CHANGELOG.md`.
 
 **Not done / follow-ups:** check Android saves and the Back button with the main menu and the go-back-in-age popup once both are on the dev branch.
+### Added (Main menu, saved lives, past lives and settings) – 2026-12-25, Claude
+**What the owner asked for:** "a fully retrofitted menu. Keep it basic for now … just some kind of menu/setting page would be sweet." The owner's screenshots of another game were references only.
+
+**What changed for the player:**
+- A slim TRUELIFE bar at the top of the main screen with a ☰ button that opens the Main Menu.
+- New Life keeps the life you're playing instead of losing it. The profile page's "Start a New Life" does the same, so its "Abandon this life" question is gone. The setup screen's X always goes back, also at age 0 and from the gravestone, and closing it no longer clears your undo steps.
+- Saved Lives (up to 20): tap one to play it or delete it. Switching keeps the life you leave.
+- Past Lives (newest 100): finished lives with birthplace, cause of death, career, net worth, story and accomplishments. Counts lives finished from now on, including a parent when you continue as their child.
+- Settings: Bigger Text (life story 14 → 18, small print 12 → 15), Animations, Undo Button (the red minus), Vibration (web shows it only where the browser can vibrate, so not on iPhone Safari).
+- The gravestone's "Main Menu" button opens the Main Menu; closing it returns to the gravestone.
+
+**How it works (code):**
+- Web: `ui.js` → `SET`, `LIVES`, `PAST`, `lifeId`, `lifeInfo`, `pastInfo`, `pastLives`, `keepLife`, `playLife`, `freshUi`; `save()` now drops old undo steps when the browser's storage is full instead of losing the save, and returns false if it still can't. `screens2.js` → `menuScreen`, `livesScreen`, `pastScreen`, `pastLifeScreen`, `settingsScreen`. `shell.html` → `#topbar`, `.bigtext`, `.still`. Keys: `truelife.settings.v1`, `truelife.lives.v1`, `truelife.past.v1`.
+- Swift (not in this push, on `claude/project-thread-emwuxz`): `Core/Library.swift` (`GameLibrary`, `SavedLife`, `PastLife`, `GameSettings`), `Views/MenuScreens.swift`, `App/GameStore.swift` (`keepLife`, `openLife`, `lifeAct`, `freshLife`). File: `truelife-library-v1.json`; settings in UserDefaults.
+- New save field `lid` (optional, `S.lid`): the life's own id. Old saves get one when first needed. The save format is otherwise unchanged.
+- The Animations switch turns off the prompt, bar and page motion too: `calmMotion()` (web) and `Motion.calm` (Swift) are also true when it is off. New motion code should check those.
+- Icons: `new_life_identity` (New Life) and `tombstone` (Past Lives), both drawn for this earlier and unused until now. Saved Lives and Settings are blank.
+
+**Web ↔ Swift parity:** web only (Swift TODO: merge `claude/project-thread-emwuxz` once the iPhone app build passes there; the owner wants iPhone updates in batches). Android gets it from the web game.
+
+**Tests:** new `web/test/main_menu.js` (29 checks: taps through every page, restarts, deleting, dying, continuing as a child, a full list, full storage, two phone sizes): pass. `web/test/grave_shot.js` follows the new Main Menu button: pass. The other web tests passed before the last small edits and the merge of the motion work; the ones closest to it were run again after and pass. The long playtest simulations were not run. No Swift changed in this push.
+
+**Files touched:** `web/src/ui.js`, `web/src/screens2.js`, `web/src/shell.html`, `web/src/art.js`, `web/src/art_fn.js`, `web/dist/index.html`, `web/test/main_menu.js`, `web/test/grave_shot.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the game has no sound, so there is no sound setting.
 
 ### Added (Android app joins the dev branch, with the new animations and icons) – 2026-12-25, Claude
 **What the owner asked for:** the Android port, passively and in batches.

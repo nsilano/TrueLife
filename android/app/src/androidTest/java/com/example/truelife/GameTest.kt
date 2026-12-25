@@ -119,6 +119,29 @@ class GameTest {
         assertEquals(name, js("document.querySelector('#hdr b').textContent"))
     }
 
+    /** Starts a second life from the main menu; after reopening, the first must be under Saved Lives and playable. */
+    @Test fun savedLivesSurviveReopening() {
+        val name = "document.querySelector('#hdr b').textContent"
+        startLife()
+        val first = js(name)
+        tap("#menub")
+        tap("""#pgbody [data-a="newlife"]""")
+        startLife()
+        val second = js(name)
+        app.moveToState(Lifecycle.State.CREATED)
+        app.close()
+        instrumentation.runOnMainSync { WebStorage.getInstance().deleteAllData() }
+        app = ActivityScenario.launch(MainActivity::class.java)
+        waitFor("document.querySelectorAll('#log .yr').length > 0 && document.getElementById('cover').hidden")
+        assertEquals(second, js(name))
+        tap("#menub")
+        tap("""#pgbody [data-x="lives"]""")
+        picture("saved-lives")
+        tap("""[data-a="lifeopen"]""")
+        tap("""#modal [data-x^="play|"]""")
+        waitFor("$name === $first")
+    }
+
     @Test fun saveStoreKeepsTheNewestValue() {
         val folder = File(instrumentation.targetContext.cacheDir, "save-test").apply { deleteRecursively() }
         val store = SaveStore(folder)

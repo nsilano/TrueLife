@@ -9,7 +9,7 @@ The app is a small Android shell around the web game. Every build packs the curr
 | `page/saves.js`, `SaveStore.kt` | Keep the saved life in the app's files |
 | `tools/build_page.py` | Makes the Android page from the web source (uses `web/build.py`), with the fonts from `TrueLife/Resources/Fonts` |
 | `test/page.js` | Quick check in desktop Chromium at four phone sizes: `node android/test/page.js` |
-| `test/screens.js` | Opens every menu and popup in six kinds of life at five sizes and fails if one doesn't fit: `node android/test/screens.js [seed]`, about 75 seconds |
+| `test/screens.js` | Opens every menu and popup in seven kinds of life at five sizes and fails if one doesn't fit: `node android/test/screens.js [seed]`, about 75 seconds |
 | `app/src/androidTest/` | Plays the app in an Android emulator |
 
 Build: `cd android && ./gradlew assembleDebug` (needs Python 3, Java 17 and the Android SDK), or open `android/` in Android Studio. GitHub builds and tests every push: `.github/workflows/android-build.yml`. The installable app is that run's `TrueLife-debug-apk` file.

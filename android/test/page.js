@@ -38,5 +38,18 @@ const {chromium}=require("playwright"),{execFileSync}=require("child_process"),f
   await st(()=>{__T.C().money=4321;__T.H.tab("activities")});await pg.tap("#age",{timeout:1500}).catch(()=>{});await st(()=>{__T.H.back();__T.H.age()});
   const m=await st(()=>__T.C().age);T("saves go to the app's files, not the browser"+s,!!files["truelife.save.v2"]&&!!files["truelife.undo.v3"]&&await st(()=>!Object.keys(localStorage).length));await pg.reload();await pg.waitForSelector("#age");T("the life is still there after reopening"+s,await st(()=>__T.C().age)===m&&m===31,String(m));
   await st(()=>{localStorage.clear()});await st(()=>__T.H.undo());T("undo still works after reopening"+s,await st(()=>__T.C().age)===m-1);
+  // The main menu: two lives and a finished one must all come back, and Back must step out of every page.
+  await st(()=>{const T=__T;T.ui.modal=null;T.S().pending=null;T.renderMain()});const one=await st(()=>__T.C().first+" "+__T.C().age);
+  await pg.tap("#menub");await pg.tap('[data-x="lives"]');
+  T("Back steps from Saved Lives to the menu"+s,await back()===true&&await st(()=>__T.ui.stack.length===1&&__T.ui.stack[0].id==="menu"));
+  T("then closes the menu"+s,await back()===true&&await st(()=>!__T.ui.stack.length));T("then leaves the app"+s,await back()===false);
+  await pg.tap("#menub");await pg.waitForTimeout(500);await pg.tap('[data-a="newlife"]');await pg.tap('[data-a="born"]');const two=await st(()=>__T.C().first+" "+__T.C().age);
+  await pg.tap("#menub");await pg.tap('[data-x="settings"]');await pg.waitForTimeout(500);await pg.tap('[data-a="set_big"]');await back();await back();
+  T("lives and settings go to the app's files"+s,JSON.parse(files["truelife.lives.v1"]||"[]").length===1&&JSON.parse(files["truelife.settings.v1"]||"{}").big===true&&await st(()=>!Object.keys(localStorage).length));
+  await pg.reload();await pg.waitForSelector("#menub");T("the new life and the setting are back after reopening"+s,await st(()=>__T.C().first+" "+__T.C().age)===two&&await st(()=>document.getElementById("app").classList.contains("bigtext")));
+  await pg.tap("#menub");await pg.tap('[data-x="lives"]');await pg.waitForTimeout(500);await pg.tap('[data-a="lifeopen"]');T("Back closes the saved life popup"+s,await back()===true&&await st(()=>!__T.ui.buy));
+  await pg.waitForTimeout(500);await pg.tap('[data-a="lifeopen"]');await pg.waitForTimeout(500);await pg.tap('#modal [data-x^="play|"]');T("the first life can be played again"+s,await st(()=>__T.C().first+" "+__T.C().age)===one);
+  await st(()=>{__T.C().alive=false;__T.C().cause="old age";__T.H.quicklife()});await pg.reload();await pg.waitForSelector("#menub");
+  T("a finished life is remembered after reopening"+s,JSON.parse(files["truelife.past.v1"]||"[]").length===1&&JSON.parse(files["truelife.lives.v1"]).length===1);
   T("nothing is asked from the internet"+s,!outside.length,outside.join(" "));T("no script errors"+s,!errs.length,errs.join(" | "));await cx.close()}
  await b.close();srv.close();fs.rmSync(dir,{recursive:true});console.log(bad?bad+" failed":"all passed");process.exit(bad?1:0)})();
