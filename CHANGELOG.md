@@ -3,10 +3,12 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
+_Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- Stat changes made in a menu are added up and play once on the main bars when the player leaves (web only, newest entry; branch `claude/project-thread-58uie0` until the owner has seen it).
+- Inside a menu, result popups keep their bars still; the total plays once on the main bars when the player leaves (web only, newest entry; branch `claude/project-thread-58uie0` until the owner has seen it).
+- Stat bars always move the way their +/- says (web only, newest entry). The +/- is the total since the player last saw the bars.
+- Family portraits look related (web only, newest entry): faces are saved as `dna` on the player and everyone in Relationships, and children inherit from both parents.
 - Headstone screen: Continue and Turn back the clock stay on screen on every phone size (web only, newest entry).
 - Garage sales log once (web and Android source). Swift already called sellGarage directly.
 - Web + Swift source: newborns have one of four short styles and Adult previews show age 25.
@@ -100,7 +102,7 @@ _Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - 2026-12-25 Claude: Android port. Batches 1 (app shell), 2 (saves), 3 (every screen) and 4 (speed) are done and batch 5 (Google Play) is started; what is left is listed in `android/README.md`.
 - 2026-12-24 Claude: the deeper actor and CEO paths are combined in one commit on top of the live playtest fixes. The code is finished in web and Swift; a stress test with odd play and the owner's approval come before the push.
 - 2026-12-20 Claude: playtest bugs fixed in web + Swift (Swift uncompiled); `node web/test/playtest.js 200 <seed>` is the 200-life stress test (see newest entry). Balance (lung cancer deaths, long prison years) not tuned.
-- Character portraits: standalone studio remains at /TrueLife/portraits/. In-game faces use the v4 layers. Unstructured narrative mentions may lack a face or match the wrong person. No full eight-stage aging, ancestry or inheritance system yet.
+- Character portraits: standalone studio remains at /TrueLife/portraits/. In-game faces use the v4 layers. Unstructured narrative mentions may lack a face or match the wrong person. Family faces are inherited on the web (Swift still draws every face from the name). No full eight-stage aging or country-based looks yet.
 - **Riot mini-game:** planned as a snake-style game where you gather 10 inmates and then the riot happens (injuries, deaths, extended sentence). For now it is a prompt (`riotPrompt`/`resolveRiot` in `web/src/actions.js`; `Core/PrisonLife.swift`). Build the game once portraits exist.
 - Icon work: approved 180 designs integrated; remaining artwork checklist is historical and should be reconciled against the actual 850-file inventory. Do not redraw `prison_cell` (already present). Dynamic named-person selectors intentionally retain generic symbols pending portrait system.
 - Icon UI Playwright and Swift build remain unverified due to missing browser executable and Swift toolchain in this executor.
@@ -194,29 +196,68 @@ _Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
-### Changed (stat changes wait until you leave a menu) – 2026-12-25, Claude
+### Changed (stat animations wait until you leave a menu) – 2026-12-25, Claude
 **What the owner asked for:** while the player is in any menu, not just Activities, hold the stat increase or decrease animation until they leave, then add up everything they did and change the stats.
 
 **What changed for the player:**
-- The main stat bars and numbers stay at their old values for the whole visit to a menu, including deeper pages. On leaving, each bar moves once by the total.
-- The green or red +/- beside a bar is now the total of the visit. Before, it showed only the last thing done.
-- A result popup opened inside a menu still shows the new value and its +/-, but its stat bars stand still. Popups on the main screen (yearly events) move as before.
-- Changes that cancel out show no number. Opening and closing a menu without doing anything keeps the numbers that were there.
-- Several prompts in a row on the main screen are also added up into one move.
-- Bars that exist only inside a menu (a person's relationship, grades) still move there, since they are not on the main screen.
+- A result popup opened inside a menu still shows the new value and its +/-, but its stat bars stand still. The movement plays once, as a total, on the main bars after leaving (the total itself is in the entry below).
+- Popups on the main screen (yearly events) move as before. Bars that exist only inside a menu (a person's relationship, grades) still move there.
 
 **How it works (code):**
-- Web: `web/src/ui.js` → `statNet()` runs in `drawMain` after the page, prompt and cover are drawn. It compares the stats with `ui.statSeen`, the values at the last redraw with nothing covering the bars, and writes `ui.statDelta`. `setStatDelta(L)` now only marks that something was done; `resetStatDelta()` clears it all (new life, switched life, heir, turning back the clock). `popEnter` skips bars with a known change while `ui.stack` is not empty. `ui.barWho` uses the life id, so a name change in a menu no longer loses the held bars.
-- Swift: none yet.
-- No new save fields.
+- Web: `web/src/ui.js` → `popEnter` skips bars with a known change while `ui.stack` is not empty.
+- Swift: none yet. No new save fields.
 
-**Web ↔ Swift parity:** web only (Swift TODO: the same total in `StatBarRow`'s delta and still bars in popups over a menu). Android gets it from the web game.
+**Web ↔ Swift parity:** web only (Swift TODO: still bars in popups over a menu, and the total from the entry below). Android gets it from the web game.
 
-**Tests:** new `web/test/menu_stats.js` (three actions across two pages, all four tabs, a menu that closes itself, a name change, cancelling out, Reduce Motion): pass. `motion.js`, `undo`, `main_menu`, `menus`, `generations`, `popup_fit`, `hurt_shot`, `fame`: pass. `grave_shot.js` passes with the headstone fix below. Swift not touched.
+**Tests:** new `web/test/menu_stats.js` (three actions across two pages, all four tabs, a menu that closes itself, a name change, cancelling out, Reduce Motion): pass. `motion.js`, `bar_direction.js`, `grave_shot.js`: pass.
 
 **Files touched:** `web/src/ui.js`, `web/dist/index.html`, `web/test/menu_stats.js`, `CHANGELOG.md`.
 
 **Not done / follow-ups:** iPhone port, in the next batch.
+
+### Fixed (a stat bar went down in red beside a "+") – 2026-12-25, Claude
+**What the owner asked for:** "when I gain a stat, like if my mood goes up, the bar will go down ... It'll say plus whatever, but then the bar will go down and red. So fix that."
+
+**What changed for the player:**
+- The +/- beside a main stat bar is now the total change since the bars were last in view, so it always matches the bar. Before, the bar moved by everything that had happened, but the number was only from the last action or choice (lose 20, then gain 5: "+5" beside a red falling bar).
+- Tapping quickly while a bar was still dropping no longer makes the next gain look like a loss. The bar starts from the true value.
+- Changes that cancel out show no number. Looking around without doing anything keeps the numbers that were there.
+- On pages with bars where lower is better (stress, addictions, temper), a drop now shows green and a rise red.
+
+**How it works (code):**
+- Web: `web/src/ui.js` → `statNet()` runs in `drawMain` after the page, prompt and cover are drawn. It compares the stats with `ui.statSeen`, the values at the last redraw with nothing covering the bars, and writes `ui.statDelta`. `setStatDelta(L)` now only marks that something was done; `resetStatDelta()` clears it (new life, switched life, heir, turning back the clock). `barsAfter` starts from the real old value when the halfway position would make the bar run backwards. `statRow` marks inverted rows with `inv`. `ui.barWho` uses the life id, so a name change no longer loses held bars.
+- Swift: unchanged. No new save fields.
+
+**Web ↔ Swift parity:** web only (Swift TODO: check `StatBarRow`/`LiveBar` for the same mismatch). Android gets it from the web game.
+
+**Tests:** new `web/test/bar_direction.js`: pass. A random player over three seeds found 12 wrong-way bars in about 340 taps before the fix and 0 after. `motion`, `undo`, `main_menu`, `menus`, `generations`, `popup_fit`, `portraits`: pass.
+
+**Files touched:** `web/src/ui.js`, `web/dist/index.html`, `web/test/bar_direction.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** iPhone check, in the next batch.
+
+### Fixed (family portraits did not look related) – 2026-12-25, Claude
+**What the owner asked for:** "Im white but my entire family is black. That needs to be fixed please."
+
+**What changed for the player:**
+- Parents, brothers, sisters and children now look related. A child's skin tone is always between their parents' tones, and hair and eye color come from one of the two parents. Each facial feature has a 40% chance of coming from one parent, 40% from the other and 20% of being new.
+- The player's own face does not change. For a new life or an older save, the parents are worked out from the player: the same skin tone, or (1 in 4) one step lighter and one step darker.
+- Partners, friends and everyone else keep the face they had. A child blends the player and the partner from the time of the pregnancy. Adopted children keep their own look, the same one shown in the adoption prompt.
+- Existing saves are corrected when they load. After that a face stays the same, also when a name changes or someone else has the same name. Continuing as your child keeps every face, and the family line shows the same faces.
+
+**How it works (code):**
+- Web: `engine.js` → `DNA_MAX`, `SKIN_ORDER`, `faceName` (moved from ui.js), `faceDraws`, `ownDna` (the old draw from the name, same results), `childDna`, `parentDna`, `settleFaces`, `wasAdopted`, `dnaOf`. `newLife` and `normalize` call `settleFaces`. `ui.js` → `faceModel` reads `p.dna`; `save` settles new people first; `lifeInfo` carries `dna`. `activities.js` → `birth(c,text,twins,dna)`, `adoptChild`, `fertility`, `yBirth`. `actions.js` → the baby action. `extras.js` → `graveOf`, `continueAs`.
+- Swift: nothing yet.
+- New save field `dna` (14 small numbers) on the player, people in Relationships, `c.preg`, `S.tree` entries and saved-life rows. It is filled in on load, and no draw uses the simulation RNG. In an older save a child from a past relationship is blended with the current partner, because the save does not say who the other parent was.
+
+**Web ↔ Swift parity:** web only (Swift TODO: the same functions, `dna` as an optional field, and `LifePortrait` reading it).
+
+**Tests:** `web/test/portraits.js` adds 400 random families, the reported Larsen family, older saves, name changes, 200 births, adoption and heirs: pass. `web/test/love_children.js` had been failing since portraits were added (its stand-in page had no `portrait`), now passes. All other web test files pass except `play.js` and `playtest.js`, which were not run; `business`, `ddshot`, `social_shot` and `meet` failed once while several ran together and passed when run again.
+
+**Files touched:** CHANGELOG.md, web/src/engine.js, web/src/actions.js, web/src/activities.js, web/src/extras.js, web/src/ui.js, web/dist/index.html, web/test/portraits.js, web/test/love_children.js.
+
+**Not done / follow-ups:** Swift port. About a third of boys and men get the long straight hair or the bob, because only six hairstyles exist. Friends and strangers do not reflect their country.
+
 ### Fixed (Continue cut off on the headstone on small phones) – 2026-12-25, Claude
 **What the owner asked for:** bugs that are found can be fixed and pushed without asking. The headstone's Continue button ran off the bottom of a 375x667 screen after portraits were added to it.
 
