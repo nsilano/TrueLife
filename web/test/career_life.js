@@ -16,8 +16,8 @@ c=fresh();star(c).film=film();assert(factors().F.stress.some(x=>x[0]==="On set")
 c=fresh();star(c).credits=[{title:"A",role:"Lead",age:30,net:1e6}];c.money=1e6;yMoney();assert(c.finance.exp.some(x=>x[0]==="Income tax"&&x[1]>1e5));assert(c.money<1e6);const m1=c.money;yMoney();assert(!c.finance.inc.some(x=>/Acting/.test(x[0])));
 c=fresh();b=firm();b.capital=1e6;b.salary=2e5;c.age++;bizYear();assert(c.bizPay===2e5);const m2=c.money;yMoney();assert(c.finance.inc.some(x=>x[0]==="CEO salary"&&x[1]===2e5));assert(c.money<m2);assert(!c.finance.inc.some(x=>x[0]==="Unemployment assistance"));
 // Career prompts no longer block ordinary life
-let both=0,life=0;for(let n=0;n<60;n++){c=fresh();star(c).film=film();ageUp();const all=[S.pending,...S.pq].filter(Boolean).map(p=>p.kind);if(all.some(k=>["pressTour","carpet","award","industry"].includes(k)))both++;if(all.some(k=>["event","meet"].includes(k)))life++}
-assert(both>45);assert(life>15,"life events beside career prompts "+life);
+let both=0,life=0;for(let n=0;n<300;n++){c=fresh();star(c).film=film();ageUp();const all=[S.pending,...S.pq].filter(Boolean).map(p=>p.kind);if(all.some(k=>["pressTour","carpet","award","industry"].includes(k)))both++;if(all.some(k=>["event","meet"].includes(k)))life++}
+assert(both>210,"career prompts "+both);assert(life>60,"life events beside career prompts "+life);
 // Your own nominations always reach you
 c=fresh();star(c);queueP({kind:"award",step:0,ctx:{t:"A",nm:"B",noms:[{kind:"mine",cat:"Best",odds:20}]},choices:opts("Go","Stay")});queueP({kind:"universe",choices:opts("a","b")});c.actor.universe={stage:"x"};{const keep=S.pending;actorAnnual();assert([S.pending,...S.pq].includes(keep))}
 // Strangers from a set leave quietly

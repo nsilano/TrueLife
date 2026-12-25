@@ -196,12 +196,12 @@ extension Game {
             return
         }
         c.visa = v
-        if v.left <= 1 && !v.asked && s.pending == nil {
+        if v.left <= 1 && !v.asked {
             c.visa!.asked = true
             let fee = citizenFee()
-            s.pending = Pending(kind: "visa", id: "citizen", title: "Your Visa Is Almost Up", cat: "Immigration",
+            queueP(Pending(kind: "visa", id: "citizen", title: "Your Visa Is Almost Up", cat: "Immigration",
                 text: "Your \(nm) for \(c.country) ends in about a year. Apply for citizenship (\(Fmt.money(fee)), about \(jsRound(citizenOdds() * 100))% chance) or you'll be deported back to \(v.home).",
-                choices: [PChoice(id: 0, text: "Apply for citizenship · \(Fmt.money(fee))", ok: c.money >= fee), PChoice(id: 1, text: "Let it expire")])
+                choices: [PChoice(id: 0, text: "Apply for citizenship · \(Fmt.money(fee))", ok: c.money >= fee), PChoice(id: 1, text: "Let it expire")]))
         }
     }
     func resolveVisa(_ p: Pending, _ i: Int) {

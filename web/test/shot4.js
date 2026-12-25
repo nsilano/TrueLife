@@ -2,7 +2,7 @@
 const {chromium}=require("playwright");const path=require("path");
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:420,height:860},deviceScaleFactor:1});
  const errs=[];pg.on("pageerror",e=>errs.push(e.message));
- const fs=require("fs");let html=fs.readFileSync(path.join(__dirname,"../dist/index.html"),"utf8");const k=html.lastIndexOf("}",html.lastIndexOf("</script>"));html=html.slice(0,k)+";window.__T={get C(){return C},get S(){return S},push,renderMain,boss,applyJob,listings,buyListing,stock,save,ui};"+html.slice(k);fs.writeFileSync("/tmp/claude-0/s/982147823756/scratchpad/dbg.html",html);await pg.goto("file:///tmp/claude-0/s/982147823756/scratchpad/dbg.html");await pg.waitForTimeout(500);
+ const fs=require("fs");let html=fs.readFileSync(path.join(__dirname,"../dist/index.html"),"utf8");const k=html.lastIndexOf("}",html.lastIndexOf("</script>"));html=html.slice(0,k)+";window.__T={get C(){return C},get S(){return S},push,renderMain,boss,applyJob,listings,buyListing,stock,save,ui};"+html.slice(k);fs.writeFileSync("/tmp/claude-0/s/982147823756/scratchpad/shot4.html",html);await pg.goto("file:///tmp/claude-0/s/982147823756/scratchpad/shot4.html");await pg.waitForTimeout(500);
  await pg.screenshot({path:"/tmp/claude-0/s/982147823756/scratchpad/s_setup.png"});
  await pg.click('[data-a="rerollform"]');await pg.waitForTimeout(100);
  await pg.click('[data-a="born"]');await pg.waitForTimeout(300);

@@ -260,8 +260,8 @@ function yVisa(){const c=C(),v=c.visa;if(!v||!c.alive)return;
  if(v.left<=0){const from=c.country;if(c.biz)c.biz.at=c.biz.at||from;c.country=v.home;c.city=v.homeCity;const j=c.job?leaveJobForMove():"";c.home={type:"studio",value:0,mortgage:0,pay:0};c.visa=null;add("mood",-8);add("stress",12);
   write(`Your ${VISA_NAME[v.kind].toLowerCase()} for ${from} ran out and you were sent back to ${c.city}, ${c.country}.${j}`);
   if(!S.pending)S.pending={kind:"visa",id:"deported",title:"Deported",cat:"Immigration",text:`Your ${VISA_NAME[v.kind].toLowerCase()} for ${from} has expired and you didn't become a citizen. You were sent back to ${c.city}, ${c.country}.${j}`,choices:[{i:0,text:"Head home",ok:true}]};return}
- if(v.left<=1&&!v.asked&&!S.pending){v.asked=true;const fee=citizenFee();
-  S.pending={kind:"visa",id:"citizen",title:"Your Visa Is Almost Up",cat:"Immigration",text:`Your ${VISA_NAME[v.kind].toLowerCase()} for ${c.country} ends in about a year. Apply for citizenship (${money(fee)}, about ${Math.round(citizenOdds()*100)}% chance) or you'll be deported back to ${v.home}.`,choices:[{i:0,text:`Apply for citizenship · ${money(fee)}`,ok:c.money>=fee},{i:1,text:"Let it expire",ok:true}]}}}
+ if(v.left<=1&&!v.asked){v.asked=true;const fee=citizenFee();
+  queueP({kind:"visa",id:"citizen",title:"Your Visa Is Almost Up",cat:"Immigration",text:`Your ${VISA_NAME[v.kind].toLowerCase()} for ${c.country} ends in about a year. Apply for citizenship (${money(fee)}, about ${Math.round(citizenOdds()*100)}% chance) or you'll be deported back to ${v.home}.`,choices:[{i:0,text:`Apply for citizenship · ${money(fee)}`,ok:c.money>=fee},{i:1,text:"Let it expire",ok:true}]})}}
 function resolveVisa(p,i){const c=C(),v=c.visa;if(p.id==="deported")return;if(!v)return;
  if(i===1){write(`You decided to let your visa expire and go back to ${v.home}.`);return}
  const fee=citizenFee();if(c.money<fee){write("You couldn't afford the citizenship fee.");return}

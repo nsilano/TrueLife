@@ -35,6 +35,6 @@ const drv=await pg.evaluate(()=>{let caught=0;for(let k=0;k<300;k++){const c=__T
   c.car={id:"x",name:"2018 Test Car",mood:3,value:20000,cond:90,stolen:true,loan:0,pay:0};c.cars=[];__T.driveCar();if(__T.S().pending&&__T.S().pending.kind==="arrest"&&!c.car)caught++}return caught});
 ok("driving a stolen car gets you pulled over sometimes (car taken back)",drv>20&&drv<80,drv);
 const own=await pg.evaluate(()=>{let caught=0;for(let k=0;k<200;k++){const c=__T.C();c.prison=null;c.fugitive=false;__T.S().pending=null;c.alive=true;c.age=30;c.st.health=100;
-  c.car={id:"x",name:"2018 Test Car",mood:3,value:20000,cond:90,stolen:true,loan:0,pay:0};c.cars=[];__T.ageUp();if(!c.alive)break;if(!__T.allCars().some(k=>k.stolen))caught++;c.age=30}return caught});
+  c.car={id:"x",name:"2018 Test Car",mood:3,value:20000,cond:90,stolen:true,loan:0,pay:0};c.cars=[];c.conds=[];__T.ageUp();if(!c.alive)continue;if(!__T.allCars().some(k=>k.stolen))caught++;c.age=30}return caught});
 ok("owning one is a risk each year",own>5&&own<50,own);
 console.log("errors",errs);await b.close();process.exit(bad||errs.length?1:0)})();

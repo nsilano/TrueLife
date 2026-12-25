@@ -5,7 +5,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
  fs.writeFileSync(path,h.slice(0,i)+";window.T={C,ui,renderMain,actorAction,actorRecognition,actorRank,actorPayFactor,fameAction,fameQuote,fame,px,socJoin,S:()=>S,save};"+h.slice(i));
  await p.goto("file://"+path);
  const tap=(a,x)=>p.click('[data-a="'+a+'"]'+(x?'[data-x="'+x+'"]':''));
- await tap("born");await p.evaluate(()=>{T.C().age=25;T.C().money=100000;T.renderMain()});
+ await tap("born");await p.evaluate(()=>{T.C().age=25;T.C().country="Egypt";T.C().money=100000;T.renderMain()});
  assert(!await p.locator('#stats').textContent().then(t=>t.includes("Fame")));
  await tap("tab","activities");assert.equal(await p.locator('[data-x="fame"]').count(),0);
  await p.evaluate(()=>{T.C().fameDev=1;T.renderMain()});assert(await p.locator("#stats").textContent().then(t=>t.includes("Fame")));assert.equal(await p.locator('[data-x="fame"]').count(),0);

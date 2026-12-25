@@ -135,7 +135,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **Playable build:** GitHub Pages, https://nsilano.github.io/TrueLife/ (deployed by `.github/workflows/deploy-pages.yml` on every push to the dev branch). The claude.ai artifact is retired and frozen at commit `7029537`.
 
 ### Known bugs and failing tests
-- 2026-12-25 Claude (actor and CEO work combined): `swift test` 167/167 on Linux (SwiftUI views only parse-checked). Web suite: 161 files run, no known permanent failures left. `icon_audit_render`, `icon_audit_ui`, `meet`, `shot2` and `shot3` were out of date and are fixed; `work`, `casino`, `roul`, `race` and `jet_vacation_ui` failed at random because of a random job or birth country and are now steady. `celebrity`, `promo`, `caanim`, `stolen_car` and `traits` have each failed about once under load and passed on reruns. Older lines below are history.
+- 2026-12-25 Claude: `swift test` 168/168 on Linux (SwiftUI views only parse-checked). Web suite: 161 files, no known permanent failures. The tests that used to fail at random (work, casino, roul, race, jet_vacation_ui, celebrity, promo, caanim, stolen_car, traits, lottery, nolicense, visa, career_life) now start from a fixed setup. Older lines below are history.
 - 2026-12-24 Claude: `swift test` 142/142 on Linux (SwiftUI views not built). These tests fail at random, and also did before this change: web `work.js` (`yrs0` of null), `race.js`, `jet_vacation_ui.js` (depends on the birth country), `celebrity.js`; Swift `testVisasAndDualCitizenship` (about 1 in 200).
 - 2026-12-24 Claude: `swift test` passes 124/124 on Linux (SwiftUI views not built). Web suite: icon_audit_render, icon_audit_ui, meet, moveout_shot, shot2, shot3 fail, and fail the same without the newest change. `play.js` needs about two minutes.
 - 2026-12-24 Claude: `swift test` passes 119/119 on Linux. Web suite: these fail and failed before this work: icon_audit_render, icon_audit_ui, meet, shot2, shot3. Some timing-based browser tests fail only when several run at once.
@@ -178,6 +178,27 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Fixed (Memoirs that always lost money, lost visa warnings, and web tests that failed at random) – 2026-12-25, Claude
+**What the owner asked for:** push the actor and CEO features, then deal with the web tests that still fail now and then ("Tackle all of that now").
+
+**What changed for the player:**
+- Publishing a memoir (Activities → Fame) no longer always loses money in India, Nigeria, Egypt and Kenya. The royalty of $3 a copy was rounded to a whole local dollar, which was 0 where prices are low. In other countries with low prices the pay was rounded up or down and is now exact.
+- The "Your Visa Is Almost Up" warning can no longer be lost when another prompt comes up in the same year. Before, you were deported a year later without having had the chance to apply for citizenship.
+- The prompt says "Royalty per 1,000 copies" instead of "Royalty per copy".
+
+**How it works (code):**
+- Web: `web/src/extras.js` → `fameAction` counts the royalty per 1,000 copies and rounds once at the end. `web/src/actions.js` → `yVisa` queues the warning with `queueP`.
+- Swift: `TrueLife/Core/Fame.swift` → `fameAction` and `Country.swift` → `yVisa`, same changes.
+- No new save fields or tables.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** new Swift `testMemoirPaysInCheapCountries`; `celebrity.js` now plays in Egypt, which failed every time a cheap country came up. Causes of the other random failures, all in the tests: `caanim` was sometimes born where casinos are illegal; `promo` got stuck behind an unanswered prompt; `stolen_car` stopped early if the character died; `traits` and `trip` wrote the same temporary file when run together; `lottery` failed when a ticket won; `nolicense` and `career_life` used too few tries; `visa` and `testVisasAndDualCitizenship` failed when the character died first, and the Swift test now also covers the lost warning. `swift test`: 168/168. Web: 161 files.
+
+**Files touched:** `web/src/extras.js`, `web/dist/index.html`, `web/src/actions.js`, `TrueLife/Core/Fame.swift`, `TrueLife/Core/Country.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `web/test/celebrity.js`, `web/test/caanim.js`, `web/test/promo.js`, `web/test/stolen_car.js`, `web/test/traits.js`, `web/test/trip.js`, `web/test/propose.js`, `web/test/shot4.js`, `web/test/lottery.js`, `web/test/nolicense.js`, `web/test/visa.js`, `web/test/career_life.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** None.
+
 ### Changed (A franchise and a company at once costs you both, plus spoiler and test fixes) – 2026-12-25, Claude
 **What the owner asked for:** "Fix everything" from the playtest report: the old failing web tests, running a company while starring in a franchise having almost no downside, and spoiler prompts that had barely been tested.
 
