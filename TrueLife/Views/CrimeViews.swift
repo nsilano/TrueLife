@@ -192,7 +192,7 @@ struct RiotPopup: View {
     let timer = Timer.publish(every: 0.24, on: .main, in: .common).autoconnect()
 
     var body: some View {
-        PopupBox(banner: "Prison", title: "Prison Riot", icon: "bolt") {
+        PopupBox(banner: "Prison", title: "Prison Riot", icon: "bolt", scrolls: false) {
             VStack(spacing: 10) {
                 Text("Round up \(RiotGame.goal) inmates. Don't hit the walls, the guards (blue) or your own crowd. Swipe or use the arrows.")
                     .font(Theme.font(13)).foregroundStyle(Theme.text).multilineTextAlignment(.center)
