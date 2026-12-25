@@ -3,9 +3,11 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
+_Last updated: 2026-12-25 by Claude, before that by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Family portraits look related (web only, newest entry): faces are saved as `dna` on the player and everyone in Relationships, and children inherit from both parents.
+- Headstone screen: Continue and Turn back the clock stay on screen on every phone size (web only, newest entry).
 - Garage sales log once (web and Android source). Swift already called sellGarage directly.
 - Web + Swift source: newborns have one of four short styles and Adult previews show age 25.
 - Web + Swift source: Style C portraits in the header, relationships, person cards and prompts. Android packs the web version. Native build needs verification.
@@ -98,7 +100,7 @@ _Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - 2026-12-25 Claude: Android port. Batches 1 (app shell), 2 (saves), 3 (every screen) and 4 (speed) are done and batch 5 (Google Play) is started; what is left is listed in `android/README.md`.
 - 2026-12-24 Claude: the deeper actor and CEO paths are combined in one commit on top of the live playtest fixes. The code is finished in web and Swift; a stress test with odd play and the owner's approval come before the push.
 - 2026-12-20 Claude: playtest bugs fixed in web + Swift (Swift uncompiled); `node web/test/playtest.js 200 <seed>` is the 200-life stress test (see newest entry). Balance (lung cancer deaths, long prison years) not tuned.
-- Character portraits: standalone studio remains at /TrueLife/portraits/. In-game faces use the v4 layers. Unstructured narrative mentions may lack a face or match the wrong person. No full eight-stage aging, ancestry or inheritance system yet.
+- Character portraits: standalone studio remains at /TrueLife/portraits/. In-game faces use the v4 layers. Unstructured narrative mentions may lack a face or match the wrong person. Family faces are inherited on the web (Swift still draws every face from the name). No full eight-stage aging or country-based looks yet.
 - **Riot mini-game:** planned as a snake-style game where you gather 10 inmates and then the riot happens (injuries, deaths, extended sentence). For now it is a prompt (`riotPrompt`/`resolveRiot` in `web/src/actions.js`; `Core/PrisonLife.swift`). Build the game once portraits exist.
 - Icon work: approved 180 designs integrated; remaining artwork checklist is historical and should be reconciled against the actual 850-file inventory. Do not redraw `prison_cell` (already present). Dynamic named-person selectors intentionally retain generic symbols pending portrait system.
 - Icon UI Playwright and Swift build remain unverified due to missing browser executable and Swift toolchain in this executor.
@@ -208,6 +210,48 @@ _Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 **Files touched:** `.github/workflows/android-build.yml`, `GameTest.kt`, `CHANGELOG.md`.
 
 **Not done / follow-ups:** portraits have not been seen on a real Android phone.
+
+### Fixed (family portraits did not look related) – 2026-12-25, Claude
+**What the owner asked for:** "Im white but my entire family is black. That needs to be fixed please."
+
+**What changed for the player:**
+- Parents, brothers, sisters and children now look related. A child's skin tone is always between their parents' tones, and hair and eye color come from one of the two parents. Each facial feature has a 40% chance of coming from one parent, 40% from the other and 20% of being new.
+- The player's own face does not change. For a new life or an older save, the parents are worked out from the player: the same skin tone, or (1 in 4) one step lighter and one step darker.
+- Partners, friends and everyone else keep the face they had. A child blends the player and the partner from the time of the pregnancy. Adopted children keep their own look, the same one shown in the adoption prompt.
+- Existing saves are corrected when they load. After that a face stays the same, also when a name changes or someone else has the same name. Continuing as your child keeps every face, and the family line shows the same faces.
+
+**How it works (code):**
+- Web: `engine.js` → `DNA_MAX`, `SKIN_ORDER`, `faceName` (moved from ui.js), `faceDraws`, `ownDna` (the old draw from the name, same results), `childDna`, `parentDna`, `settleFaces`, `wasAdopted`, `dnaOf`. `newLife` and `normalize` call `settleFaces`. `ui.js` → `faceModel` reads `p.dna`; `save` settles new people first; `lifeInfo` carries `dna`. `activities.js` → `birth(c,text,twins,dna)`, `adoptChild`, `fertility`, `yBirth`. `actions.js` → the baby action. `extras.js` → `graveOf`, `continueAs`.
+- Swift: nothing yet.
+- New save field `dna` (14 small numbers) on the player, people in Relationships, `c.preg`, `S.tree` entries and saved-life rows. It is filled in on load, and no draw uses the simulation RNG. In an older save a child from a past relationship is blended with the current partner, because the save does not say who the other parent was.
+
+**Web ↔ Swift parity:** web only (Swift TODO: the same functions, `dna` as an optional field, and `LifePortrait` reading it).
+
+**Tests:** `web/test/portraits.js` adds 400 random families, the reported Larsen family, older saves, name changes, 200 births, adoption and heirs: pass. `web/test/love_children.js` had been failing since portraits were added (its stand-in page had no `portrait`), now passes. All other web test files pass except `play.js` and `playtest.js`, which were not run; `business`, `ddshot`, `social_shot` and `meet` failed once while several ran together and passed when run again.
+
+**Files touched:** CHANGELOG.md, web/src/engine.js, web/src/actions.js, web/src/activities.js, web/src/extras.js, web/src/ui.js, web/dist/index.html, web/test/portraits.js, web/test/love_children.js.
+
+**Not done / follow-ups:** Swift port. About a third of boys and men get the long straight hair or the bob, because only six hairstyles exist. Friends and strangers do not reflect their country.
+
+### Fixed (Continue cut off on the headstone on small phones) – 2026-12-25, Claude
+**What the owner asked for:** bugs that are found can be fixed and pushed without asking. The headstone's Continue button ran off the bottom of a 375x667 screen after portraits were added to it.
+
+**What changed for the player:**
+- Continue and Turn back the clock stay fixed at the bottom of the headstone screen. A long obituary or acting career scrolls behind them.
+- On screens up to 740 tall the stone is tighter: smaller candle and grass, closer lines.
+
+**How it works (code):**
+- Web: `web/src/ui.js` → `tombHtml` wraps the two buttons in `.tfoot`; `web/src/shell.html` → `.tfoot` is sticky, plus a `max-height:740px` rule.
+- Swift: unchanged.
+
+**Web ↔ Swift parity:** web only. The iPhone headstone was not checked for this. Android gets it from the web game.
+
+**Tests:** `web/test/grave_shot.js` now checks both buttons at five sizes from 320x568 to 430x932, with a normal and a very long obituary: pass. `undo`, `main_menu`, `generations`, `actor_legacy`: pass.
+
+**Files touched:** `web/src/ui.js`, `web/src/shell.html`, `web/dist/index.html`, `web/test/grave_shot.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** check the iPhone headstone with a portrait on an iPhone SE in the next batch.
+
 
 ### Fixed (Gulfstream sale appeared twice) – 2026-12-25, ChatGPT
 **What the owner asked for:** A Gulfstream G500 sale appeared twice in the life summary.
