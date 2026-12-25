@@ -108,12 +108,21 @@ final class GameStore {
         exam = nil
         run { game.runActivity(e.act, "\(e.right)/\(e.qs.count)") }
     }
-    func confirmPerson(_ mode: String, _ value: Int) {
+    func confirmPerson(_ mode: String, _ value: Int, split: [Int] = []) {
         guard let b = buy else { return }
         buy = nil
         if b.sid == "biz" {
             if mode == "cancel" { changed(); return }
             run { game.bizAction(mode, value) }; return
+        }
+        if b.sid == "dir" {
+            if mode == "cancel" { changed(); return }
+            let had = game.c.dir?.proj != nil
+            run {
+                let r = game.dirAction(mode, split.isEmpty ? [value] : split)
+                if !had && game.c.dir?.proj != nil { navRequest = .director("home") }
+                return r
+            }; return
         }
         if b.sid == "social" { run { game.socDo(b, mode, value) }; return }
         if b.sid == "staffterm" { run { game.staffTermConfirm(b, value) }; return }

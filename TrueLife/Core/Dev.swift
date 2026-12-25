@@ -76,6 +76,13 @@ extension Game {
         u.star = true; u.long = ri(10, 12); a.universe = u; c.actor = a
         return R("A franchise offer is waiting under Actor → Franchise.")
     }
+    public func devMaxDir() -> Result {
+        var d = dirD(); d.skill = 100; d.rep = 100; d.renown = max(d.renown, 90); d.cold = 0
+        while d.features < 3 { d.credits.append(DirCredit(title: ["First Light", "Second Wind", "Third Rail"][d.features], genre: "Drama", tv: false, season: 0, tier: 1, age: c.age - 1, q: 80, pop: 70, box: Pr.px(4_000_000), budget: Pr.px(1_500_000), take: Pr.px(500_000), hit: true, cast: [DirCast(role: "Lead", n: "Avery Hale", perf: 80)])) }
+        if var p = d.proj { p.mor = 100; for i in p.cast.indices { p.cast[i].a?.perf = 100 }; d.proj = p }
+        c.dir = d
+        return R("Director bars maxed out. Three past films were added so every script is open.")
+    }
     public func devActorSkill() -> Result {
         var a = c.actor ?? ActorCareer()
         a.skill = 100

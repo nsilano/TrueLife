@@ -606,6 +606,7 @@ function promo(bonus){const j=C().job;if(!j)return R("You don't have a job.",fal
   j.perf=clamp(j.perf-3);add("mood",-4);return R(`You asked for a promotion. Your boss said "not this year."`)})}
 function quit(){const j=C().job;if(!j)return R("You don't have a job.",false);return act(0,()=>{endJob();calm(8);return R(`You quit your job as ${jobTitle(j).toLowerCase()}.`)})}
 function retire(){const c=C();if(c.age<55)return R("You can retire at 55.",false);if(c.retired)return R("You're already retired.",false);if(c.biz&&!c.biz.run)return R(c.biz.hired?`You still run ${c.biz.name}. Step down first, then retire.`:c.biz.pub?`You still run ${c.biz.name}. Hand it over or step down first, then retire.`:`You still run ${c.biz.name}. Hand it over or sell it first, then retire.`,false);
+ if(c.dir?.proj?.tier)return R(`You're still directing ${c.dir.proj.title}. Finish it or resign first, then retire.`,false);
  return act(0,()=>{const sal=c.job?c.job.salary:0;c.pension=tr(sal*40/100);endJob();c.retired=true;add("mood",10);
   return R(sal>0?`You retired! Your pension pays ${money(c.pension)} a year.`:"You retired. No pension, but plenty of free time.")})}
 

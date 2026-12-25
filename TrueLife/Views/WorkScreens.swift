@@ -16,6 +16,9 @@ struct WorkScreen: View {
             if !g.childActorActive, let actor = c.actor, actor.show != nil || actor.film != nil || (c.job == nil && !c.retired && actor.credits.contains { $0.age >= c.age - 2 }) {
                 NavigationLink(value: Route.casting("actor")) { Row(icon:"mask",art:"actor_career",title:"Actor",sub:"Your acting career",nav:true) }.buttonStyle(.plain)
             }
+            if let d = c.dir, !c.retired, d.proj != nil || (c.job == nil && d.credits.contains { $0.age >= c.age - 2 }) {
+                NavigationLink(value: Route.director("home")) { Row(icon: "film", art: "-", title: d.proj?.title ?? "Movie Director", sub: d.proj.map { $0.stage == "prep" ? "Directing · Getting ready" : "Directing · Filming" } ?? "Your directing career", nav: true) }.buttonStyle(.plain)
+            }
             if let b = c.biz {
                 NavigationLink(value: Route.biz("company")) { Row(icon:"briefcase",title:"\(b.run == true ? "Owner" : "CEO") of \(b.name)",sub:"Performance",bar:b.perf,nav:true) }.buttonStyle(.plain)
             }
@@ -354,6 +357,8 @@ struct CastingScreen: View {
             case "special":
                 SectionTitle("Available careers")
                 link("actor","mask","Actor","Build a career in movies and television", art: "actor_career")
+                let p = store.c.dir?.proj, young = store.c.age < 14
+                NavigationLink(value: Route.director("home")) { Row(icon: "film", art: "-", title: "Movie Director", sub: young ? "Unlocks at age 14" : p.map { ($0.stage == "prep" ? "Getting ready: " : "Filming: ") + $0.title } ?? "Cast it, budget it, film it", nav: true, off: young) }.buttonStyle(.plain).disabled(young)
                 NavigationLink(value: Route.biz(store.c.biz == nil ? "home" : "company")) { Row(icon:"wallet",title:"Business",sub:store.c.biz.map { ($0.run == true ? "Owner of " : "CEO of ") + $0.name } ?? "Start, buy or run a company",nav:true) }.buttonStyle(.plain)
             case "actor", "production":
                 if g.childActorActive {

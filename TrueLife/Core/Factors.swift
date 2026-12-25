@@ -38,6 +38,7 @@ extension Game {
             st.append((j.partTime ? "Part-time job" : "Full-time job", j.partTime ? 6 : 20))
             if j.perf < 35 { st.append(("Struggling at work", 12)) }
         }
+        if let p = c.dir?.proj, c.prison == nil { st.append(p.stage == "shoot" ? ("Directing " + (p.tier == 0 ? "a short" : p.tv ? "a show" : "a film"), [4, 10, 14, 20][p.tier]) : ("Planning a film", p.tier > 0 ? 5 : 2)) }
         if let b = c.biz, b.run != true, c.prison == nil { st.append(("Running a company", 18 + (b.net < 0 ? 5 : 0) + (b.capital < 0 ? 8 : 0))) }
         let onSet = c.actor?.film != nil || c.actor?.show != nil
         if onSet && c.prison == nil { st.append(("On set", 10)) }
@@ -89,6 +90,7 @@ extension Game {
         if adult && !hasWork && c.biz == nil && !c.retired && !inCollege && c.prison == nil { mo.append(c.social.ft == true ? ("Creator life", 2) : ("Unemployed", -8)) }
         if let j = c.job, !j.partTime { mo.append(("Job", j.perf >= 70 ? 4 : j.perf < 35 ? -5 : 1)) }
         if let b = c.biz, b.run != true { mo.append(("Your company", b.perf >= 70 ? 4 : b.perf < 35 ? -5 : 1)) }
+        else if c.job == nil && dirWorking, let d = c.dir { mo.append(("Directing career", d.cold >= 2 ? -5 : d.rep >= 70 ? 4 : 1)) }
         else if c.job == nil && actorWorking { let r = actRep(c.actor); mo.append(("Acting career", r >= 75 ? 4 : r < 35 ? -5 : 1)) }
         if c.st.health < 45 { mo.append(("Poor health", -rr(Double(45 - c.st.health) / 3))) }
         for id in c.conds { let k = conds[id]; if k["m"].int != 0 { mo.append((k["name"].string, -k["m"].int)) } }
@@ -145,6 +147,7 @@ extension Game {
         if let j = c.job { en.append((j.partTime ? "Part-time job" : "Full-time job", j.partTime ? -5 : -15)) }
         if c.biz != nil && c.biz?.run != true && c.prison == nil { en.append(("Running a company", -15)) }
         if onSet && c.prison == nil { en.append(("On set", -5)) }
+        if let p = c.dir?.proj, p.stage == "shoot", c.prison == nil { en.append(("Directing", [-3, -7, -9, -12][p.tier])) }
         if inSchool || inCollege { en.append(("School", -10)) }
         if kidsYoung > 0 { en.append(("Young kids", -min(15, kidsYoung * 5))) }
         if c.stress > 60 { en.append(("Stress", -rr(Double(c.stress - 60) / 2))) }

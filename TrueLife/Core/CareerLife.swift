@@ -13,7 +13,7 @@ extension Game {
         guard let a = c.actor, !c.retired else { return false }
         return a.film != nil || a.show != nil || a.credits.contains { $0.role != "Extra" && $0.age >= c.age - 1 }
     }
-    public var hasWork: Bool { c.job != nil || (c.biz != nil && c.biz?.run != true) || actorWorking }
+    public var hasWork: Bool { c.job != nil || (c.biz != nil && c.biz?.run != true) || actorWorking || dirWorking }
     func takePrompts() -> [Pending] {
         let r = [s.pending].compactMap { $0 } + (s.pq ?? [])
         s.pending = nil; s.pq = nil

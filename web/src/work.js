@@ -1848,7 +1848,7 @@ function actorIndustryEvent(kind,tv){
 }
 // Trouble with the law follows an actor: an arrest costs standing and brand deals; prison ends every project.
 function legalHeat(a=C().actor){return a?.crimeAge==null?0:Math.max(0,6-(C().age-a.crimeAge))}
-function actorArrestFallout(prison){const c=C(),a=c.actor;bizFallout(prison?-15:-8,prison?-20:-10,"Your arrest made headlines and hurt ");if(!a||!(a.credits.length||a.film||a.show))return;a.crimeAge=c.age;
+function actorArrestFallout(prison){const c=C(),a=c.actor;bizFallout(prison?-15:-8,prison?-20:-10,"Your arrest made headlines and hurt ");dirArrest(prison);if(!a||!(a.credits.length||a.film||a.show))return;a.crimeAge=c.age;
  if(prison){const lost=[a.film,a.show].filter(Boolean).map(x=>x.title);a.film=null;a.show=null;a.fr=[];
   if(lost.length)write("You were dropped from "+lost.join(" and ")+". The role was recast while you were locked up.");
   if(a.endorsements?.length){write("Every brand you worked with ended your deal.");a.endorsements=[]}
@@ -2881,7 +2881,7 @@ function dirMakePool(p,slot){const m=p.cast[slot],t=p.tier,L=[],R=[[0,14],[4,48]
  for(const q of alive().filter(q=>q.actorContact&&q.occ==="Actor"&&q.close>=40&&q.age>=18&&(q.kept||q.actorRelation||q.rel!=="cast")&&!taken.has(q.first+" "+q.last)).sort((x,y)=>y.close-x.close).slice(slot,slot+2)){if(q.actSkill==null)q.actSkill=clamp(30+Math.round((q.actorFame||20)*.4)+ri(0,25));const f=q.actorFame||10;taken.add(q.first+" "+q.last);
   L.push({n:q.first+" "+q.last,g:q.g,age:q.age,skill:q.actSkill,fame:f,quirk:q.close>=70?"kind":"steady",ask:Math.round(dirPrice(f,t,m.role)*(1-Math.max(0,q.close-40)/150)),pid:q.id})}
  p.pool[slot]=L;return L}
-const dirPool=(p,slot)=>p.pool[slot]||dirMakePool(p,slot);
+const dirPool=(p,slot)=>p.pool[slot]||(p.cast[slot]?dirMakePool(p,slot):[]);
 /** Chance they say yes. Big names want a director with a name, a good script and a fair price. k: 0 less, 1 their price, 2 more. */
 function dirYes(p,x,k){const c=C(),d=dirD(),q=x.pid&&person(x.pid);
  return Math.max(3,Math.min(97,Math.round(78+Math.min(20,(d.rep-x.fame)*.7)+(p.script-55)*.3+(c.st.charm-50)*.25+(c.karma-50)*.15-d.cold*3+(q?(q.close-50)*.4:0)+[-30,0,16][k])))}
@@ -2913,13 +2913,13 @@ const dirOverPct=p=>Math.max(0,Math.round((p.sunk+p.cast.reduce((n,m)=>n+(m.a?.p
 function dirResolve(p,i){const d=dirD(),s=d.proj,x=p.ctx;
  if(x.id==="award")return dirAwardResolve(p,i);
  const e=DIR.ev.find(k=>k.id===x.ev),o=e?.c[i];if(!s||s.stage!=="shoot"||!o)return;const n=dirOdds(o),ok=ch(n/100),fx=ok?o[3]:o[5];dirApply(s,fx);write(dirFill(ok?o[4]:o[6],s));
- S.verdict={kicker:s.title,title:ok&&n<100?"It worked":ok?"Back to work":"Trouble on set",tone:ok?"yes":"no",rows:Object.entries(fx).filter(y=>y[1]).map(([k,v])=>k==="cost"?["Budget",(v<0?"+":"−")+money(Math.abs(Math.round(s.budget*v/100)))]:[cap(DIR_FX[k]||k),(v<0?"−":"+")+Math.abs(v)]),meters:[["Crew morale",s.mor]]}}
+ S.verdict={kicker:"On set",title:ok&&n<100?"It worked":ok?"Back to work":"Trouble on set",tone:ok?"yes":"no",rows:Object.entries(fx).filter(y=>y[1]).map(([k,v])=>k==="cost"?["Budget",(v<0?"+":"−")+money(Math.abs(Math.round(s.budget*v/100)))]:[cap(DIR_FX[k]||k),(v<0?"−":"+")+Math.abs(v)]),meters:[["Crew morale",s.mor]]}}
 
 // ---- Release ----
 const DIR_FLOP=["It opened against a bigger title and nobody noticed.","The trailers gave away the ending.","Critics called it two films stitched together.","Word got around that it was long. It was very long.","Audiences liked the poster more."];
-const dirFlopChance=(q,cold)=>Math.max(.03,(.18+(q<45?.15:q>=75?-.08:q>=62?-.04:0))*Math.pow(.6,cold));
-function dirResult(d,p){const q=clamp(Math.round(.27*p.script+.27*dirCastScore(p)+.26*dirYou(d,p.genre)+.2*dirFit(p)+p.q+(p.mor-50)/8)+ri(-9,9)),flopped=p.tier>0&&ch(dirFlopChance(q,d.cold)),lucky=!flopped&&ch(.07);
- let pop=Math.round(.4*q+.2*dirMarket(p)+.18*dirStar(p)+.12*(d.heat?.[p.genre]??50)+.1*d.rep+p.buzz)+ri(-12,12);if(flopped)pop=Math.min(pop-ri(20,35),ri(14,32));else if(lucky)pop+=ri(10,20);pop=clamp(pop);
+const dirFlopChance=(q,cold)=>Math.max(.03,(.2+(q<45?.15:q>=75?-.08:q>=62?-.04:0))*Math.pow(.6,cold));
+function dirResult(d,p){const q=clamp(Math.round(.27*p.script+.27*dirCastScore(p)+.26*dirYou(d,p.genre)+.2*dirFit(p)+p.q+(p.mor-50)/8+(p.tier?0:Math.min(8,p.budget/px(3000))))-4+ri(-10,10)),flopped=p.tier>0&&ch(dirFlopChance(q,d.cold)),lucky=!flopped&&ch(.07);
+ let pop=Math.round(.4*q+.2*dirMarket(p)+.18*dirStar(p)+.12*(d.heat?.[p.genre]??50)+.1*d.rep+p.buzz)-2+ri(-14,14);if(flopped)pop=Math.min(pop-ri(20,35),ri(14,32));else if(lucky)pop+=ri(10,20);pop=clamp(pop);
  const mult=p.tv||flopped?1:p.tier===1&&pop>=68&&ch(.14)?ri(30,110)/10:pop>=80&&ch(.08)?ri(20,30)/10:1;
  return{q,pop,box:p.tv||!p.tier?0:Math.round(p.budget*Math.max(5,3.4*pop-15+ri(-40,40))/100*mult),mult,why:flopped?pick(DIR_FLOP):mult>1?"It became a phenomenon, and people went back to see it three and four times.":lucky?"Word of mouth turned it into a surprise hit.":""}}
 function dirRelease(){const c=C(),d=c.dir,p=d.proj,r=dirResult(d,p),{q,pop,box}=r,over=dirOverPct(p),you=p.cast.find(m=>m.a?.self);
@@ -2930,7 +2930,7 @@ function dirRelease(){const c=C(),d=c.dir,p=d.proj,r=dirResult(d,p),{q,pop,box}=
  d.cold=flop?d.cold+1:p.tier?0:d.cold;
  if(p.tier&&!flop)d.renown=Math.min(100,d.renown+renownGain({renown:d.renown},(p.tier*3+pop/15+(hit?4:0))*2));
  let prize="",won=0;if(!p.tier&&ch((q-38)*.014)){won=px(ri(2,14)*500);c.money+=won;c.dirPay+=won;prize=pick(["Brass Heron Festival","Lowlight Shorts Week","Tin Roof Film Festival"]);dirRep(d,3,24)}
- const renewed=p.tv&&!c.retired&&ch(Math.min(.95,(pop*.7+q*.3+6)/100)*Math.pow(.95,Math.max(0,p.season-8)));
+ const renewed=p.tv&&!c.retired&&ch(Math.min(.95,(pop*.7+q*.3+6)/100)*Math.pow(.95,Math.max(0,p.season-5)));
  const k={title:p.title,genre:p.genre,tv:p.tv,season:p.season,tier:p.tier,age:c.age,q,pop,box,budget:p.budget,take,fee:p.fee,share:p.share,sharePay:share,pay:pay+won,flop,hit,over,studio:p.studio,renewed:p.tv?renewed:null,cast:p.cast.map(m=>({role:m.role,n:m.a.n,perf:dirPerfOf(m)})),prize};
  d.credits.unshift(k);add("mood",hit?6:flop?-8:prize?5:1);
  for(const m of p.cast)if(m.a?.id){const w=person(m.a.id);if(w?.alive){w.close=clamp(w.close+(hit?6:flop?-3:2));w.actorFame=clamp((w.actorFame||0)+(hit?ri(3,8):0))}}
@@ -3002,13 +3002,13 @@ function dirAction(cmd,v){v=v||{};return act(0,()=>{
  // ---- Learning ----
  if(op==="learn"){const cost=px(600),pay=px(9000);return dirAsk("Learn the Craft","Study it in a classroom, or carry coffee and watch how it's really done.",[["Workshop",money(cost)+" · craft +5"],["Assist on a set","Earn "+money(pay)+" · craft +6"],["Workshops left",Math.max(0,2-yrCount("dirClass"))+" this year"]],[...(yrCount("dirClass")<2&&d.skill<60?[["Take a workshop","class"]]:[]),...(!yrCount("dirAssist")&&!dirShooting()&&c.age>=16?[["Assist on a set","assist"]]:[]),["Back","cancel"]],{note:"",warn:d.skill>=60?"Workshops can't teach you any more. Only making films will.":"",meters:[["Film craft",d.skill]]})}
  if(op==="class"){const cost=px(600);if(yrCount("dirClass")>=2||d.skill>=60)return dirNo("There's no workshop left for you this year.");if(c.money<cost)return dirNo("You need "+money(cost)+" for a workshop.");c.money-=cost;yrBump("dirClass");d.skill=Math.min(60,d.skill+(c.st.smarts>=70?6:c.st.smarts<35?4:5));return dirDone("Workshop",pick(["You spent a week learning where to put the camera.","You learned to edit, mostly by ruining things.","You took apart a famous scene, shot by shot."])+" Film craft is now "+d.skill+"/100.")}
- if(op==="assist"){if(yrCount("dirAssist")||dirShooting()||c.age<16)return dirNo("You can't take a set job right now.");yrBump("dirAssist");const pay=px(9000),good=ch(.5+(c.st.charm-50)/200);c.money+=pay;c.dirPay=(c.dirPay||0)+pay;d.skill=Math.min(70,d.skill+6);add("stress",4);if(good)dirRep(d,2,20);
+ if(op==="assist"){if(yrCount("dirAssist")||dirShooting()||c.age<16)return dirNo("You can't take a set job right now.");yrBump("dirAssist");const pay=px(9000),good=ch(.5+(c.st.charm-50)/200);c.money+=pay;c.dirPay=(c.dirPay||0)+pay;d.skill=Math.max(d.skill,Math.min(70,d.skill+6));add("stress",4);if(good)dirRep(d,2,20);
   return dirDone("Assistant on set",pick(["You fetched coffee for four months and watched everything.","You held a light until your arm shook, and learned why it was there.","You kept the call sheet, the peace and a list of every mistake."])+" You earned "+money(pay)+"."+(good?" The director remembered your name.":"")+" Film craft is now "+d.skill+"/100.")}
  // ---- Finding a project ----
  if(op==="short"){if(p)return dirNo("Finish "+p.title+" first.");if(c.money<px(2000))return dirNo("Even a short film costs "+money(px(2000))+".");
   return dirAsk("Make a Short Film","It's your story and your money. A good one gets you noticed at festivals.",[["Costs from",money(px(2000))],["Can lift reputation to","22"]],[["Next","shortCost"],["Never mind","cancel"]],{form:[{type:"select",id:"dg",label:"What kind of story?",opts:DIR_GENRES.map((g,i)=>[i,g]),val:0}]})}
  if(op==="shortCost"||op==="shortDo"){if(p)return dirNo("Finish "+p.title+" first.");const g=DIR_GENRES[op==="shortDo"?+arg:+(v.dg||0)]||"Drama",lo=px(2000),hi=Math.max(lo,Math.min(c.money,px(25000)));if(c.money<lo)return dirNo("You need "+money(lo)+".");
-  if(op==="shortCost")return dirAsk("Pay for Your Film","How much of your own money goes into this "+g.toLowerCase()+" short?",[["Your money",money(c.money)]],[["Start the film","shortDo|"+DIR_GENRES.indexOf(g)],["Never mind","cancel"]],{form:[{type:"range",id:"pf1",label:"Budget",min:lo,max:hi,step:Math.max(1,px(100)),val:Math.min(hi,px(6000))}]});
+  if(op==="shortCost")return dirAsk("Pay for Your Film","How much of your own money goes into this "+g.toLowerCase()+" short? More money shows on screen.",[["Your money",money(c.money)]],[["Start the film","shortDo|"+DIR_GENRES.indexOf(g)],["Never mind","cancel"]],{form:[{type:"range",id:"pf1",label:"Budget",min:lo,max:hi,step:Math.max(1,px(100)),val:Math.min(hi,px(6000))}]});
   const n=Math.max(lo,Math.min(hi,Math.round(+v.pf1||lo))),used=new Set(d.credits.map(x=>x.title)),L=DIR.film[g],x=L.find(x=>!used.has(x[0]))||pick(L);c.money-=n;dirOffers();
   dirStart({title:x[0],line:x[1],genre:g,tier:0,budget:n,script:clamp(Math.round(25+c.st.smarts*.35+d.skill*.2)+ri(-8,14)),fee:0,studio:"You"});return dirDone("Your own film","You wrote "+x[0]+". "+x[1]+" Now find a lead and split up the "+money(n)+".","yes",{started:1})}
  if(op==="view"||op==="pitch"||op==="bid"||op==="take"){const r=dirOffers().find(x=>x.k===arg);if(p)return dirNo("Finish "+p.title+" first.");if(!r)return dirNo("That script is gone.");if(c.age<18)return dirNo("Studios only hire adults. Make short films until you're 18.");
@@ -3061,16 +3061,14 @@ function dirAction(cmd,v){v=v||{};return act(0,()=>{
   if(!a.self){p.sunk+=half;p.mor=clamp(p.mor-6);add("karma",-4);closer(a.id,-25)}m.a=null;p.alloc=null;return dirDone("Part open",(a.self?"You gave up the lead.":a.n+" is off the project.")+" You need to recast the part and redo the budget.","")}
  // ---- Filming ----
  if(op==="film"||op==="filmDo"){const s=prep?dirReady(p):"You're already filming";if(s)return dirNo(s+".");const yrs=p.tier===3&&!p.tv?2:1;
-  if(op==="film")return dirAsk("Start Filming","Once the cameras roll, the cast and the budget are locked. How will you run the set?",[["Stay on schedule","No surprises from you"],["Chase the perfect shot","Quality +6, morale −8, stress +8, costs 4%"],["Shoot fast","Quality −5, morale +6, saves 4%"],["Kept for surprises",money(dirReserve(p))],["In "+(p.tv?"living rooms":"theaters"),yrs>1?"In two years":"Next year"]],[["Stay on schedule","filmDo|0"],["Chase the perfect shot","filmDo|1"],["Shoot fast","filmDo|2"],["Never mind","cancel"]],{cat:p.title,meters:[["Script",p.script],["Cast",dirCastScore(p)],["Budget fit",dirFit(p)],["Crew morale",p.mor]]});
+  if(op==="film")return dirAsk("Start Filming","Once the cameras roll, the cast and the budget are locked. How will you run the set?",[["Stay on schedule","No surprises from you"],["Chase the perfect shot","Quality +6, morale −8, stress +8, costs 4%"],["Shoot fast","Quality −5, morale +6, saves 4%"],["Kept for surprises",money(dirReserve(p))],["In "+(p.tv?"living rooms":"theaters"),yrs>1?"In two years":"Next year"]],[["Stay on schedule","filmDo|0"],["Chase the perfect shot","filmDo|1"],["Shoot fast","filmDo|2"],["Never mind","cancel"]],{cat:"Filming",meters:[["Script",p.script],["Cast",dirCastScore(p)],["Budget fit",dirFit(p)],["Crew morale",p.mor]]});
   const k=+arg;if(k===1){p.q+=6;p.mor=clamp(p.mor-8);p.sunk+=Math.round(p.budget*.04);add("stress",8)}else if(k===2){p.q-=5;p.mor=clamp(p.mor+6);p.sunk-=Math.round(p.budget*.04)}
   p.stage="shoot";p.due=c.age+yrs;p.pool={};if(c.job&&!c.job.partTime){c.job.perf=clamp(c.job.perf-10);add("stress",5)}
-  const r=dirDone("Action!","You started filming "+p.title+"."+(c.job&&!c.job.partTime?" Your day job is suffering for it.":""));if(p.tier&&ch(.75))p.trouble=1;return r}
+  const r=dirDone("Action!","You started filming "+p.title+"."+(c.job&&!c.job.partTime?" Your day job is suffering for it.":""));if(p.tier&&ch(.75))dirSetEvent(p);return r}
  if(op==="quit"||op==="quitDo"){const loss=!p.tier?0:prep?4:12;
   if(op==="quit")return dirAsk(p.tier?"Resign":"Abandon Your Film",p.tier?"Walk away from "+p.title+". You won't be paid.":"Stop making "+p.title+". The money you've spent is gone.",loss?[["Reputation","−"+loss]]:[],[[p.tier?"Resign":"Abandon it","quitDo"],["Never mind","cancel"]]);
   dirRep(d,-loss);d.proj=null;return dirDone(p.tier?"You resigned":"Abandoned",p.tier?p.studio+" is looking for a new director for "+p.title+".":"You put "+p.title+" in a drawer.","")}
  return dirNo("That isn't available.")})}
-/** Trouble on set waits until the "Action!" popup is out of the way. */
-function dirAfter(){const p=C().dir?.proj;if(!p?.trouble)return;delete p.trouble;if(!S.pending)dirSetEvent(p)}
 
 // ---- Screens ----
 const dirRow=(x,title,sub,o={})=>li({a:"dir",x,title,sub,icon:"film",art:null,...o});

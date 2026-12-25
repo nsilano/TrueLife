@@ -18,7 +18,7 @@ extension Game {
     var graveCareer: String {
         if c.prison != nil { return "Inmate" }
         let L = lifeCareers
-        if let b = c.biz, b.run != true { return "CEO of " + b.name }; if L.actor { return "Actor" }; if let j = c.job { return jobTitle(j) }
+        if let b = c.biz, b.run != true { return "CEO of " + b.name }; if (c.dir?.features ?? 0) * 2 > L.sp { return "Movie Director" }; if L.actor { return "Actor" }; if let j = c.job { return jobTitle(j) }
         if let co = L.co, co.years >= 3 { return (co.hired == true ? "Former CEO of " : "Founder of ") + co.name }; if L.sp > 0 { return "Actor" }; if c.retired { return "Retired" }
         if c.age < 18 { return inSchool ? "Student" : "None" }
         return c.bizPast?.last.map { "Former CEO of " + $0.name } ?? "Unemployed"
@@ -59,6 +59,7 @@ extension Game {
         let job: String, L0 = lifeCareers
         if let pr = c.prison { job = "spent \(his) final days behind bars at \(pr.name ?? "prison")" }
         else if let j = c.job { let t = jobTitle(j); job = "\(c.retired ? "retired" : "worked") as \("aeiouAEIOU".contains(t.prefix(1)) ? "an" : "a") \(t.lowercased())" }
+        else if let d = c.dir, d.features * 2 > L0.sp, let k = d.credits.max(by: { dirMerit($0) < dirMerit($1) }) { job = "directed \(d.features) \(d.features == 1 ? "title" : "titles"), most famously \(k.title)" }
         else if L0.actor { job = "acted in \(L0.sp) productions" + (L0.best.map { ", most famously " + $0 } ?? "") }
         else if let co = L0.co { job = "built \(co.name) " + (co.years > 1 ? "over \(co.years) years" : "from nothing") }
         else { job = c.retired ? "enjoyed a long retirement" : c.age < 18 ? "had a whole life ahead of \(male ? "him" : "her")" : "never held a steady job" }

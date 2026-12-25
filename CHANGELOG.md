@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Movie director career (web + Swift, newest entry): waiting for the owner to look at it. It is on `claude/project-thread-1yfdym`, not live.** Scripts, casting with pay talks, four budget sliders, set trouble, releases, awards, TV seasons, and links to acting. Older lines below that say producing/directing is not started are out of date.
 - **Button icons (web + Swift, newest entry):** a picture belongs to one feature only, and a button with no fitting picture is blank. Older lines below about distinct art for all jobs, clubs and gigs are out of date.
 - Tall popups shrink to fit short screens (web, newest entry), so the last button is always reachable.
 - **The iPhone app compiles (Swift, newest entry).** Built with Xcode 26.6 on a GitHub Mac on 2026-12-25, and an automatic tour opened 190 screens and popups in the iPhone simulator with 0 crashes. Nobody has looked at the pictures yet, so layout is unchecked. Older lines below that say "SwiftUI views not compiled" or "native build pending" are out of date on compiling only.
@@ -183,6 +184,37 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (Movie director career) – 2026-12-25, Claude
+**What the owner asked for:** "Let's start with the movie director career. Lets link this into the actor career in areas that make the most sense... let's build our own twist on it. We find our own cast that have they're own reputation and pay needs. You allocate the budget with sliders but obv there's a budget that needs to be followed. You win awards for having high performing titles and shows. I think it would be cool to manage budgets as well."
+
+**What changed for the player:**
+- Occupation → Special Careers → **Movie Director** (age 14). The page shows You (reputation), the current project, and Your career (Learn the Craft, Your Films).
+- **Make a Short Film** (from 14): pick a genre, pay $2,000 to $25,000 of your own money. Can win a festival prize of $1,000 to $7,000. Shorts lift reputation to 22 at most (24 with a prize).
+- **Find a Project** (from 18): six scripts a year (four films, two shows), four pitches a year. Sizes: indie film $300K to $5M, studio film $12M to $60M, blockbuster $90M to $240M; shows $2M to $8M, $20M to $60M, $80M to $180M a season. Needs [reputation, craft, features released]: 8/15/0, 35/35/1, 65/55/3. One script is usually out of reach and says why. The script bar is an estimate; smarter directors read scripts more accurately.
+- **Pay:** indie 4% of the budget (at least $15K); studio film $225K up to about $2.5M; blockbuster $1M up to $20M (never over 10% of the budget); shows $30K, $75K, or $100K to $225K an episode. One push for better terms: 20% more, or a share of ticket sales (3%, 2%, 1 to 8%). A refusal has a 15% chance of losing the job.
+- **Cast:** five actors a part, each with a reputation, acting skill, price and habit (8 kinds). Offer their price, 20% less or 25% more, with the odds shown. Kept contacts and friends from acting show up at a discount. New auditions cost 1% of the budget. Coach once a year, spend time together, or fire them (half their pay, crew morale −6, karma −4).
+- **Budget:** four sliders (visual effects, sets and costumes, crew, marketing) share what is left after the cast is paid. A slider stops when the money runs out. What you keep back pays for surprises. Each genre wants a different mix. Going over budget costs up to 10 reputation.
+- **Work on the Script** (once), **Talk to the Press** (once a year), **Start Filming** on schedule, chasing the perfect shot (quality +6, morale −8, stress +8, costs 4%) or fast (quality −5, morale +6, saves 4%).
+- **On set:** 15 kinds of trouble that fit the genre, three answers each, with odds and effects shown.
+- **Release** next birthday (blockbusters take two years): reviews, audience, ticket sales, studio profit or loss, your pay and reputation. Flops are about 20% before quality helps, and each flop in a row cuts the chance by 40%. Shows can be renewed, and you plan the next season with the same cast.
+- **Awards:** Best Director, Best Picture or Series, and your actors, with a recurring rival. Go, take your lead as a guest, or stay home.
+- **Links to acting:** acting fame and skill give a head start; acting contacts are easier to hire; play the lead in your own film for a real acting credit, skill, fame and nominations; a hit lifts your acting standing by 2.
+- **Links to the rest of life:** charm, smarts, looks, mood, health, fitness, karma and stress change odds or quality. Directing adds stress and uses energy, counts as work and fame, is taxed once, counts for loans, and appears on the gravestone. Prison and going on the run end the project. You can't retire mid-film. Your estate gets half the fee.
+- Developer console: "Max director bars".
+
+**How it works (code):**
+- Web: `work.js` → `DIR` tables, `dirAction` (all buttons), `dirYear`, `dirRelease`, `dirResolve`, `dirNominate`, and the screens `dirScreen`, `dirScriptsScreen`, `dirCastScreen`, `dirPartScreen`, `dirFilmsScreen`. `ui.js` → `H.dir`, and a new popup form type `split` (`splitHtml`, `splitMove`) for sliders that share one pot. `engine.js`, `extras.js`, `loans.js`, `actions.js` → hooks for age-up, stress, mood, energy, tax, fame, death and retirement. `dirYear` runs before `actorAnnual` so a role in your own film reaches the same awards season.
+- Swift: `Directing.swift` (same names), `DirectorScreens.swift`, `PurchaseInfo.split` with `SplitSliders` in `RootView.swift`, `Route.director`, and the matching hooks.
+- New save fields, all optional: `c.dir`, `c.dirPay`, and `actSkill` on people. `DIR` is exported to `world.json`.
+
+**Web ↔ Swift parity:** Done in both. 150 simulated careers each with the same careful player and average stats: web 34.9 releases, 13% flops, 45% hits, reputation 90; Swift 34, 13%, 47%, 90.
+
+**Tests:** new `web/test/director.js` (taps every new row and button, checks popups fit 375×667, and checks the rules): pass. 138 of 150 older web tests pass; the other 12 stop at once because they write to a folder from an old session. Ten new Swift tests; all 178 engine tests pass on Linux. Random play, 106,000 commands: no crashes, broken numbers or free money. Screen tour has 13 new director steps.
+
+**Files touched:** `web/src/{work,engine,extras,actions,loans,screens2,ui,dev}.js`, `web/src/shell.html`, `web/tools/export_world.js`, `web/test/director.js`, `web/dist/index.html`, `TrueLife/Core/{Directing,ActingDepth,Actions,Aging,CareerLife,Dev,Events,Factors,Fame,FinanceSummary,Game,Generations,Grave,Loans,Market,Models}.swift`, `TrueLife/Views/{DirectorScreens,DevConsole,MainView,RootView,Screens,WorkScreens}.swift`, `TrueLife/App/GameStore.swift`, `TrueLife/Resources/Content/world.json`, `Tests/LifeSimCoreTests/CoreTests.swift`, `Tests/ScreenTour/ScreenTour.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** The owner has not approved the release. New buttons have no pictures yet because none of the existing ones fit. Producing and owning a studio are not built.
 ### Changed (Button icons: only pictures that fit, one feature per picture, blank otherwise) – 2026-12-25, Claude
 **What the owner asked for:** "If there are new features that don't have icons leave them blank right now there are loads of icons that don't make sense for the button." and "Also no repeats I don't want repeated icons".
 
