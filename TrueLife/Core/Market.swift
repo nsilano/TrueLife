@@ -104,7 +104,7 @@ extension Game {
         }
         return act(0) {
             let price = L.price
-            dealArt = Art.listing(kind, L) ?? Art.store[sid]
+            dealArt = Art.listing(kind, L)
             if kind == "car" {
                 let trade = 0
                 var loan = 0, pay = 0
@@ -297,7 +297,7 @@ extension Game {
         guard !X.isNull, let L = findL(sid, lid) else { return nil }
         let kind = X["kind"].string
         var o = PurchaseInfo(sid: sid, lid: lid, icon: X["icon"].string, title: L.name, cat: "Item", desc: "")
-        o.art = Art.listing(kind, L) ?? Art.store[sid]
+        o.art = Art.listing(kind, L)
         o.rows = [("Price", Fmt.money(L.price))]; o.buttons = [("Buy it", "cash")]; o.note = storeStop(X) ?? ""; o.warn = X["kind"].string == "car" && !c.license ? "Careful: you don't have a driver's license. If you get pulled over, you could be arrested." : ""
         switch kind {
         case "car":

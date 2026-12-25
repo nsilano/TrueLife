@@ -128,12 +128,12 @@ struct StatsPanel: View {
         let _ = store.rev
         let c = store.c
         VStack(spacing: 6) {
-            StatBarRow(label: "Health", value: c.st.health, delta: store.statDelta["Health"])
-            StatBarRow(label: "Mood", value: c.st.mood, delta: store.statDelta["Mood"])
-            StatBarRow(label: "Smarts", value: c.st.smarts, delta: store.statDelta["Smarts"])
-            StatBarRow(label: "Charm", value: c.st.charm, delta: store.statDelta["Charm"])
-            StatBarRow(label: "Fitness", value: c.fit, delta: store.statDelta["Fitness"])
-            if store.game.fame > 0 { StatBarRow(label: "Fame", value: store.game.fame, color: Theme.yellow, delta: store.statDelta["Fame"]) }
+            StatBarRow(label: "Health", value: c.st.health, delta: store.statDelta["Health"], deltaColumn: true)
+            StatBarRow(label: "Mood", value: c.st.mood, delta: store.statDelta["Mood"], deltaColumn: true)
+            StatBarRow(label: "Smarts", value: c.st.smarts, delta: store.statDelta["Smarts"], deltaColumn: true)
+            StatBarRow(label: "Charm", value: c.st.charm, delta: store.statDelta["Charm"], deltaColumn: true)
+            StatBarRow(label: "Fitness", value: c.fit, delta: store.statDelta["Fitness"], deltaColumn: true)
+            if store.game.fame > 0 { StatBarRow(label: "Fame", value: store.game.fame, color: Theme.yellow, delta: store.statDelta["Fame"], deltaColumn: true) }
         }.padding(.horizontal, 16).padding(.vertical, 10).background(Theme.statsBackground)
     }
 }

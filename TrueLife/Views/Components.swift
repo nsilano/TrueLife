@@ -11,6 +11,7 @@ extension Theme {
 enum ArtImage {
     private static var cache: [String: UIImage] = [:]
     static func image(_ name: String) -> UIImage? {
+        guard !name.isEmpty, name != "-" else { return nil }
         if let i = cache[name] { return i }
         let path = Bundle.main.path(forResource: name, ofType: "png", inDirectory: "Icons") ?? Bundle.main.path(forResource: name, ofType: "png")
         guard let path, let i = UIImage(contentsOfFile: path) else { return nil }
@@ -52,7 +53,8 @@ struct Row: View {
 
     var body: some View {
         let content = HStack(spacing: 12) {
-            IconTile(icon: icon, art: art ?? (key == "-" ? nil : Art.menuIcon(key, title)), warn: warn)
+            // A row shows its own picture or a blank space, never a stand-in symbol. Pass art "-" to force a blank.
+            if let k = art ?? (key == "-" ? nil : Art.menuIcon(key, title)), ArtImage.image(k) != nil { IconTile(icon: icon, art: k, warn: warn) } else { Color.clear.frame(width: 34, height: 34) }
             VStack(alignment: .leading, spacing: 1) {
                 (Text(title).font(Theme.font(16, .semibold)) + Text(title2.map { " \($0)" } ?? "").font(Theme.font(14)))
                     .foregroundStyle(Theme.text)
@@ -223,6 +225,8 @@ struct StatBarRow: View {
     var color: Color? = nil
     var delta: Int? = nil
     var labelWidth: CGFloat? = nil
+    /// Keeps the room for the +/− even when this row has none, so every bar in the group has the same length.
+    var deltaColumn = false
     /// Prompts that know what changed: where the bar starts, and whether the change is good news.
     var from: Int? = nil
     var good: Bool? = nil
@@ -232,7 +236,7 @@ struct StatBarRow: View {
             Text(label).font(Theme.font(14, .semibold)).foregroundStyle(Theme.text).lineLimit(labelWidth == nil ? 1 : 2).minimumScaleFactor(0.8).frame(width: labelWidth ?? (label.count > 8 ? 100 : 72), alignment: .leading)
             LiveBar(value: value, color: color, from: from, good: good).frame(height: 10)
             LiveNumber(value: value, from: from).font(Theme.font(14, .bold)).foregroundStyle(Theme.text).frame(width: 34, alignment: .trailing)
-            if let delta { DeltaChip(value: value, delta: delta).frame(width: 34, alignment: .trailing) }
+            if let delta { DeltaChip(value: value, delta: delta).frame(width: 34, alignment: .trailing) } else if deltaColumn { Color.clear.frame(width: 34, height: 1) }
         }
     }
 }
@@ -391,7 +395,7 @@ struct PopupMeters: View {
                     let d = deltas[m.0]
                     LiveBar(value: m.1, color: tones[m.0] == "yes" ? Theme.green : tones[m.0] == "no" ? Theme.coral : tones[m.0] == "intensity" ? Color(hex: 0x59C2FF) : Theme.barColor(m.0 == "Craziness" ? 100 - m.1 : m.1),
                             from: d.map { m.1 - $0 }, good: d.map { ($0 > 0) != inverted.contains(m.0) }, track: Color(hex: 0x26292B), square: true).frame(height: 14)
-                    if let d { Text(Fmt.signed(d)).font(Theme.font(12, .bold)).foregroundStyle(d == 0 ? Theme.muted : (d > 0) != inverted.contains(m.0) ? Theme.green : Theme.coral).frame(width: 34, alignment: .trailing) }
+                    if let d { Text(Fmt.signed(d)).font(Theme.font(12, .bold)).foregroundStyle(d == 0 ? Theme.muted : (d > 0) != inverted.contains(m.0) ? Theme.green : Theme.coral).frame(width: 34, alignment: .trailing) } else if !deltas.isEmpty { Color.clear.frame(width: 34, height: 1) }
                 }
             }
         }.padding(.horizontal, 18)
