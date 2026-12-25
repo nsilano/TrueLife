@@ -3,9 +3,10 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
+_Last updated: 2026-12-25 by Claude · branch `claude/project-thread-1oapj4` (Android work, based on `claude/youthful-edison-smj6nu`) · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Android app, batch 1 of 5 (newest entry).** `android/` holds a small app that packs the current web game and runs it offline. A web change reaches Android with no porting. GitHub builds and plays it on every push (`.github/workflows/android-build.yml`).
 - **The iPhone app compiles (Swift, newest entry).** Built with Xcode 26.6 on a GitHub Mac on 2026-12-25, and an automatic tour opened 190 screens and popups in the iPhone simulator with 0 crashes. Nobody has looked at the pictures yet, so layout is unchecked. Older lines below that say "SwiftUI views not compiled" or "native build pending" are out of date on compiling only.
 - Deeper actor path (web + Swift, newest entry; SwiftUI views not compiled): stat-based casting with age brackets, safe or risky auditions, new casting lists every year, flops and cold streaks, slower and fading fame, set events, one awards season a year with a rival, and long franchise contracts with contract talks, a final film and spoiler prompts. Running a company yourself while under a franchise contract now costs stress and company performance. Pushed 2026-12-25 with the owner's approval.
 - Quarterly earnings and activist investors for public companies, stats and karma shaping a CEO's results and odds, and ten CEO stress-test fixes (web + Swift, newest entry; SwiftUI views only parse-checked).
@@ -85,6 +86,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - Dev console for testing (web + Swift), including a dedicated maximum acting skill command that does not alter fame, credits or representation.
 
 ### In progress / half-done
+- 2026-12-25 Claude: Android port. Batch 1 (app shell) is written; batches 2 to 5 (saves, every screen, feel and speed, Google Play) are listed in `android/README.md`.
 - 2026-12-24 Claude: the deeper actor and CEO paths are combined in one commit on top of the live playtest fixes. The code is finished in web and Swift; a stress test with odd play and the owner's approval come before the push.
 - 2026-12-20 Claude: playtest bugs fixed in web + Swift (Swift uncompiled); `node web/test/playtest.js 200 <seed>` is the 200-life stress test (see newest entry). Balance (lung cancer deaths, long prison years) not tuned.
 - **Character portraits:** the owner is generating layered, shoulders-up avatar art in ChatGPT. Parts: base face in 10 skin tones, eyes, brows, nose, mouth, facial hair, 30+ hairstyles in front and back layers, 20+ shirts and accessories, all on one 1024×1024 transparent canvas. When the PNGs arrive, build a random portrait composer (web first, then Swift) and show the portraits on people and inmates.
@@ -180,6 +182,30 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Added (Android app, batch 1: the game runs in an Android app) – 2026-12-25, Claude
+**What the owner asked for:** "start porting over an Android version as well ... passively port an Android version so when it comes to it we don't have to do it all at once", in batches, with Claude taking the lead.
+
+**What changed for the player:**
+- Nothing in the web or iPhone game.
+- New Android app (Android 8 and later): the same game and look as the web version, fully offline, with the iPhone app's icon and the game's own font inside the app.
+- The phone's Back button closes the open popup, then steps back one menu at a time, then puts the app in the background. An event that needs an answer stays on screen.
+- The game sits clear of the status bar, camera cutout, navigation bar and keyboard. Portrait only on phones, like the iPhone app.
+
+**How it works (code):**
+- Approach: a WebView shell, not a Kotlin rewrite, so new features never need a third port.
+- Web: `web/build.py` → the page-making steps moved into `page()`, which the Android build also calls. `web/dist/index.html` is unchanged.
+- Android: `MainActivity.kt` opens the packed page, pads for the system bars, passes Back to the page, and reopens the game if Android stops the page to free memory. `android/tools/build_page.py` swaps the Google font links for `TrueLife/Resources/Fonts`, turns off the browser's blue tap box and text selection, and adds `android/page/android.js` (`androidBack()`). The Gradle task `packGame` runs it on every build.
+- Swift: None.
+- No save changes. Saves use the same browser storage as the web game until batch 2.
+
+**Web ↔ Swift parity:** Not affected. Popups added to the web game need a way out that Back can find; see `android/README.md`.
+
+**Tests:** `node android/test/page.js` plays the packed page at 360×592, 360×752, 412×843 and 600×912: all pass. `GameTest.kt` plays the real app in an Android 15 emulator on GitHub (offline start and fonts, ten years of life, Back, system bars); see the "Android app build" run for this commit. The app can't be compiled in Claude's container, only on GitHub.
+
+**Files touched:** `android/` (new), `.github/workflows/android-build.yml` (new), `web/build.py`, `CHANGELOG.md`, `AGENTS.md`.
+
+**Not done / follow-ups:** batches 2 to 5 in `android/README.md`. Before Google Play: a permanent app ID (still `com.example.truelife`), signing, and hiding the DEV console.
+
 ### Fixed (The iPhone app compiles for the first time) – 2026-12-25, Claude
 **What the owner asked for:** "Tackle all of that now", which included the iPhone version: its screens had never been built or tested.
 
