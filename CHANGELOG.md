@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Stat changes made in a menu are added up and play once on the main bars when the player leaves (web only, newest entry; branch `claude/project-thread-58uie0` until the owner has seen it).
 - Garage sales log once (web and Android source). Swift already called sellGarage directly.
 - Web + Swift source: newborns have one of four short styles and Adult previews show age 25.
 - Web + Swift source: Style C portraits in the header, relationships, person cards and prompts. Android packs the web version. Native build needs verification.
@@ -192,6 +193,30 @@ _Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Changed (stat changes wait until you leave a menu) – 2026-12-25, Claude
+**What the owner asked for:** while the player is in any menu, not just Activities, hold the stat increase or decrease animation until they leave, then add up everything they did and change the stats.
+
+**What changed for the player:**
+- The main stat bars and numbers stay at their old values for the whole visit to a menu, including deeper pages. On leaving, each bar moves once by the total.
+- The green or red +/- beside a bar is now the total of the visit. Before, it showed only the last thing done.
+- A result popup opened inside a menu still shows the new value and its +/-, but its stat bars stand still. Popups on the main screen (yearly events) move as before.
+- Changes that cancel out show no number. Opening and closing a menu without doing anything keeps the numbers that were there.
+- Several prompts in a row on the main screen are also added up into one move.
+- Bars that exist only inside a menu (a person's relationship, grades) still move there, since they are not on the main screen.
+
+**How it works (code):**
+- Web: `web/src/ui.js` → `statNet()` runs in `drawMain` after the page, prompt and cover are drawn. It compares the stats with `ui.statSeen`, the values at the last redraw with nothing covering the bars, and writes `ui.statDelta`. `setStatDelta(L)` now only marks that something was done; `resetStatDelta()` clears it all (new life, switched life, heir, turning back the clock). `popEnter` skips bars with a known change while `ui.stack` is not empty. `ui.barWho` uses the life id, so a name change in a menu no longer loses the held bars.
+- Swift: none yet.
+- No new save fields.
+
+**Web ↔ Swift parity:** web only (Swift TODO: the same total in `StatBarRow`'s delta and still bars in popups over a menu). Android gets it from the web game.
+
+**Tests:** new `web/test/menu_stats.js` (three actions across two pages, all four tabs, a menu that closes itself, a name change, cancelling out, Reduce Motion): pass. `motion.js`, `undo`, `main_menu`, `menus`, `generations`, `popup_fit`, `hurt_shot`, `fame`: pass. `grave_shot.js` fails its "Continue fits on a 375x667 screen" check, and fails the same without this change. Swift not touched.
+
+**Files touched:** `web/src/ui.js`, `web/dist/index.html`, `web/test/menu_stats.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** iPhone port, in the next batch.
+
 ### Fixed (Gulfstream sale appeared twice) – 2026-12-25, ChatGPT
 **What the owner asked for:** A Gulfstream G500 sale appeared twice in the life summary.
 

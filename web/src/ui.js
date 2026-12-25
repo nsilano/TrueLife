@@ -49,7 +49,7 @@ function keepLife(swap){if(ui.blank)return"";
  const st=ui.undoStack||[];undoClear();if(!writeKey(LIVES_KEY,L)){ui.undoStack=st;undoSave();return"There is no room left to save this life. Delete a saved life first."}
  LIVES=L;yearsKeep(L[0].id,st);return""}
 /** Another life is on screen now: drop every prompt and page of the last one. */
-function freshUi(){undoClear();setStatDelta([]);NOTICES.length=0;
+function freshUi(){undoClear();resetStatDelta();NOTICES.length=0;
  Object.assign(ui,{back:null,blank:false,setup:false,form:null,heirPick:false,graveFor:null,modal:null,mq:[],out:null,why:null,buy:null,exam:null,trip:null,rel:null,emi:null,loan:null,race:null,casino:null,pro:null,upg:null,confirm:null,stack:[],lastLogLen:-1})}
 function playLife(id){const L=LIVES.find(x=>x.id===id);if(!L)return"";const old=S,had=LIVES,e=keepLife(true);if(e)return e;
  S=clone(L.s);S.lid=id;normalize(S);S.c.why=factors();
@@ -272,8 +272,9 @@ function popEnter(m,swap){const w=swap?MOTION.swapWait:0,k=popKind(m),o=(d,easin
  if(band)band.animate([{clipPath:"inset(0 0 0 100%)"},{clipPath:"inset(0 0 0 0)"}],o(MOTION.open,EASE.out));
  if(pic)pic.animate([{transform:"scale(.3) rotate(-14deg)",opacity:0},{transform:"none",opacity:1}],{...o(MOTION.open,EASE.spring),delay:w+120});
  [...m.children].filter(e=>!e.matches(".band,.ttl,.hero,.kick,h2,.pclose")).flatMap(e=>e.classList.contains("opts")?[...e.children]:[e]).forEach((e,i)=>e.animate([{transform:"translateY(12px)",opacity:0},{transform:"none",opacity:1}],{duration:MOTION.row,delay:w+110+Math.min(i,MOTION.rowMax)*MOTION.rowGap,easing:EASE.out,fill:"backwards"}));
+ // Inside a menu a result shows its new values and +/- standing still: the move is saved for the main bars, once, when the player leaves.
  // Bars inside a prompt run from the old value when the change is known, otherwise they fill up from empty.
- for(const f of m.querySelectorAll(BARS)){const r=barRow(f),d=r.querySelector(":scope>.up,:scope>.dn"),b=parseFloat(f.style.width)||0,n=d?parseInt(d.textContent.replace("\u2212","-")):0;barMove(f,d?b-n:0,b,w+300,d&&n?d.classList.contains("up"):null)}}
+ for(const f of m.querySelectorAll(BARS)){const r=barRow(f),d=r.querySelector(":scope>.up,:scope>.dn"),b=parseFloat(f.style.width)||0,n=d?parseInt(d.textContent.replace("\u2212","-")):0;if(d&&ui.stack.length)continue;barMove(f,d?b-n:0,b,w+300,d&&n?d.classList.contains("up"):null)}}
 /** A picture of something that is closing or being replaced. It fades out in its own layer, so the real one is truly closed: it takes no taps and nothing can read it. */
 function ghostOf(el){const g=el.cloneNode(true);for(const e of[g,...g.querySelectorAll("*")]){for(const a of["id","data-a","data-x"])e.removeAttribute(a)}g.hidden=false;g.inert=true;return g}
 function ghostOut(g,frames,dur,scroll){$("ghosts").appendChild(g);if(scroll)scroll(g);g.animate(frames,{duration:dur,easing:"ease-in",fill:"forwards"}).finished.then(()=>g.remove(),()=>g.remove())}
@@ -282,7 +283,7 @@ function shutPage(){const top=$("pgbody").scrollTop;ghostOut(ghostOf($("page")),
 function shutCover(){const top=$("cover").scrollTop;ghostOut(ghostOf($("cover")),[{opacity:1},{opacity:0}],MOTION.close,g=>g.scrollTop=top)}
 const MOVERS=[["page",shutPage],["modal",shutModal],["cover",shutCover]];
 function motionBefore(){if(calmMotion())return null;const m=$("mdl"),open=!$("modal").hidden,c=S.c,o={open,shut:MOVERS.map(([k])=>$(k).hidden),stats:barSnap($("stats")),who:ui.barWho,pgKey:ui.pgKey,page:$("page").hidden?null:barSnap($("pgbody")),out:ui.bannerFor,log:$("log").querySelectorAll(".en").length};
- ui.barWho=c?`${c.first}|${c.last}|${S.gen||1}`:null;
+ ui.barWho=c?lifeId()+"|"+(S.gen||1):null;
  if(open){o.key=popKey(m);o.bars=barSnap(m);o.ghost=ghostOf(m)}return o}
 function motionAfter(o){if(!o)return;const m=$("mdl"),open=!$("modal").hidden;let shutting=false;
  MOVERS.forEach(([k,shut],i)=>{if($(k).hidden&&!o.shut[i]){shut();shutting=true}});
@@ -321,10 +322,11 @@ function drawMain(){const c=C();
  if(L!==ui.lastLogLen){
   $("log").innerHTML=S.log.map(y=>`<div class="yr"><h3>Age ${y.age}</h3>${y.e.map(e=>`<p class="en ${logTone(e[1])}">${esc(e[0])}${e[1]?(e[1].includes("\u0001")?(d=>`<small>${esc(d[0])}</small><details class="emp"><summary>Show all ${esc(d[1].split("\n").length+"")} actions</summary><small>${esc(d[1])}</small></details>`)(e[1].split("\u0001")):`<small>${esc(e[1])}</small>`):""}</p>`).join("")}</div>`).join("");
   ui.lastLogLen=L;requestAnimationFrame(()=>{$("log").scrollTop=$("log").scrollHeight})}
- $("stats").innerHTML=["health","mood","smarts","charm","fitness"].map(k=>statRow(STAT_LABEL[k],statVal(k),{a:"whyopen",x:k,d:ui.statDelta?.[STAT_LABEL[k]]})).join("")+(fame()>0?statRow("Fame",fame(),{d:ui.statDelta?.Fame}):"");
  $("age").disabled=!c.alive||!!S.pending||ui.setup||ui.busy;$("undo").hidden=!SET.undo||!ui.undo||!c.alive||ui.setup;
  $("choice").hidden=true;
- renderPage();renderModal();renderCover();hurtCheck()}
+ renderPage();renderModal();renderCover();statNet();
+ $("stats").innerHTML=["health","mood","smarts","charm","fitness"].map(k=>statRow(STAT_LABEL[k],statVal(k),{a:"whyopen",x:k,d:ui.statDelta?.[STAT_LABEL[k]]})).join("")+(fame()>0?statRow("Fame",fame(),{d:ui.statDelta?.Fame}):"");
+ hurtCheck()}
 
 // ---------- Pages (full-screen menus) ----------
 const top=()=>ui.stack[ui.stack.length-1];
@@ -900,7 +902,14 @@ function shufAnim(){const cs=ui.casino;if(!cs||cs.game!=="shuffle"||cs.phase!=="
  setTimeout(()=>{if(!w.isConnected)return;cards.forEach(e=>e.classList.remove("face"));let i=0;const step=()=>{if(!w.isConnected)return;if(i>=cs.swaps.length){ui.caBusy=false;if(lbl)lbl.textContent="Where's the queen? Tap a card.";return}
    const[a,b]=cs.swaps[i++],ca=slot.indexOf(a),cb=slot.indexOf(b);slot[ca]=b;slot[cb]=a;cards[ca].style.left=b*33.33+"%";cards[cb].style.left=a*33.33+"%";cards[ca].dataset.slot=b;cards[cb].dataset.slot=a;cards[ca].dataset.x="pick|"+b;cards[cb].dataset.x="pick|"+a;setTimeout(step,300)};step()},1300)}
 function fightAfter(r,b,n){if(r&&r.done){if(r.hits)ui.hits=r.hits;const t=newLogText(n),m=outcomeModal({m:t},b,"Fight");m.title=r.draw?"It fizzled out":r.win?"You won!":"You lost";m.tone=r.draw?"":r.win?"yes":"no";ui.modal=m}save();renderMain()}
-function setStatDelta(L){ui.statDelta=Object.fromEntries((L||[]).map(b=>[b.l,b.d]))}
+// The +/- next to the main stat bars. Everything done while a menu or prompt covers the bars is added up from what the player last saw,
+// so leaving shows one net change. A turn that changed nothing clears the old numbers; only looking around keeps them.
+function setStatDelta(L){if(L)ui.statActed=true}
+function resetStatDelta(){ui.statDelta={};ui.statSeen=null;ui.statActed=false}
+function statNet(){const now={Fame:Math.round(fame())};for(const k of ["health","mood","smarts","charm","fitness"])now[STAT_LABEL[k]]=Math.round(statVal(k));
+ const was=ui.statSeen||now,d={};for(const l in now)if(now[l]!==was[l])d[l]=now[l]-was[l];
+ if(Object.keys(d).length)ui.statActed=true;if(ui.statActed)ui.statDelta=d;
+ if(!ui.statSeen)ui.statSeen=now;if($("page").hidden&&$("modal").hidden&&$("cover").hidden){ui.statSeen=now;ui.statActed=false}}
 function out(r){if(r.changes&&!r.ask)setStatDelta(r.changes);if(r.race){ui.race=r.race;ui.modal=null;ui.buy=null;renderMain();return}if(r.loan){ui.loan=r.loan;ui.modal=null;ui.buy=null;renderMain();return}if(r.casino){ui.casino=r.casino;ui.modal=null;ui.buy=null;renderMain();return}if(r.ask){ui.buy=r.ask;ui.modal=null;if(r.ask.ctx?.act==="gift")save();renderMain();return}if(r.exam){ui.exam=r.exam;ui.modal=null;ui.buy=null;ui.pro=null;renderMain();return}ui.exam=null;ui.upg=null;ui.buy=null;ui.pro=null;ui.out=r;ui.modal=r.modal||null;ui.confirm=null;if(r.ok)save();renderMain()}
 async function doAnything(){const c=C(),inp=$("anyin"),text=(inp?inp.value:"").trim();ui.draft=text;
  if(!text){out(R("Type what you want to do first.",false));return}
@@ -1006,12 +1015,12 @@ const H={
  undo:()=>{const L=backChoices();if(!L.length)return;ui.back=L[0][0];renderMain()},
  backpick:x=>{ui.back=+x;renderMain()},backclose:()=>{ui.back=null;renderMain()},
  backgo:()=>{const age=C().age-ui.back,st=ui.undoStack||[],i=st.findIndex(e=>e.a===age);if(!ui.back||i<0)return;
-  let s;try{s=undoUnpack(st[i])}catch(e){return}s.lid=s.lid||S.lid;S=s;setStatDelta([]);normalize(s);S.rng=(Math.random()*4294967296)|0;S.c.why=factors();
+  let s;try{s=undoUnpack(st[i])}catch(e){return}s.lid=s.lid||S.lid;S=s;resetStatDelta();normalize(s);S.rng=(Math.random()*4294967296)|0;S.c.why=factors();
   st.length=i;undoSave();Object.assign(ui,{back:null,modal:null,mq:[],out:null,why:null,buy:null,exam:null,trip:null,rel:null,emi:null,loan:null,race:null,casino:null,pro:null,upg:null,confirm:null,cf:null,ls:null,adopt:false,fin:false,heirPick:false,stack:[],lastLogLen:-1});NOTICES.length=0;save();renderMain()},
  cancelSetup:()=>{ui.setup=false;renderMain()},
  graveok:()=>{ui.graveFor=graveKey();renderMain();$("cover").scrollTop=0},
  heirs:()=>{ui.heirPick=true;renderMain();$("cover").scrollTop=0},heirback:()=>{ui.heirPick=false;renderMain()},
- heir:x=>{const gone=pastInfo(),r=continueAs(x);if(!r.ok)return out(r);PAST=[gone,...PAST].slice(0,PAST_MAX);S.lid=null;writeKey(PAST_KEY,PAST);setStatDelta([]);undoClear();ui.heirPick=false;ui.stack=[];ui.out=null;ui.modal=null;ui.lastLogLen=-1;save();renderMain();$("cover").scrollTop=0},
+ heir:x=>{const gone=pastInfo(),r=continueAs(x);if(!r.ok)return out(r);PAST=[gone,...PAST].slice(0,PAST_MAX);S.lid=null;writeKey(PAST_KEY,PAST);resetStatDelta();undoClear();ui.heirPick=false;ui.stack=[];ui.out=null;ui.modal=null;ui.lastLogLen=-1;save();renderMain();$("cover").scrollTop=0},
  quicklife:()=>{const e=keepLife();if(e)return noRoom(e);newLife(null,null,null,{});freshUi();save();renderMain()}};
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;const f=H[b.dataset.a];if(f)f(b.dataset.x)});
 document.addEventListener("input",ev=>{const t=ev.target;if(t.id==="pf1"&&t.type==="range"){const e=$("pfamt");if(e)e.textContent=money(t.dataset.mn?betFromPos(t.value,+t.dataset.mn,+t.dataset.mx):+t.value)}if(t.id==="lsrent"&&ui.ls){ui.ls.rent=+t.value;$("lsamt").textContent=money(ui.ls.rent);lsNote();return}if(t.id==="rbsl"&&ui.race){const v=betFromPos(t.value,+t.dataset.mn,+t.dataset.mx);ui.race.bet=v;$("rbamt").textContent=money(v);return}if(t.id==="betsl"&&ui.casino){const v=betFromPos(t.value,+t.dataset.mn,+t.dataset.mx);ui.caBet=v;$("bamt").textContent=money(v);$("bplace").textContent="Place bet · "+money(v)}});
