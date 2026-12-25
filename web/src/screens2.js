@@ -459,6 +459,6 @@ Object.assign(H,{mainmenu:()=>{ui.stack=[];push("menu")},
   ui.buy={a:"lifeact",cat:"My Lives",icon:"id",title:L.first+" "+L.last,desc:C().alive?"Pick up where you left off? The life you're playing now is saved.":"Pick up where you left off?",rows:[["Age",L.age],["Occupation",L.occ],["Cash",money(L.money)]],buttons:[["Play this life","play|"+id],["Delete this life","ask|"+id]]};renderMain()},
  lifeact:x=>{const[k,id]=split(x),L=LIVES.find(x=>x.id===id);ui.buy=null;if(!L)return renderMain();
   if(k==="ask")ui.buy={a:"lifeact",cat:"My Lives",icon:"x",title:"Delete this life?",desc:`${L.first} ${L.last}, age ${L.age}, will be gone for good.`,buttons:[["Delete for good","del|"+id]]};
-  else if(k==="del"){LIVES=LIVES.filter(x=>x!==L);writeKey(LIVES_KEY,LIVES)}
+  else if(k==="del"){LIVES=LIVES.filter(x=>x!==L);yearsDrop(id);writeKey(LIVES_KEY,LIVES)}
   else{const e=playLife(id);if(e)return noRoom(e)}
   renderMain()}});

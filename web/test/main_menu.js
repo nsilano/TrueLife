@@ -60,7 +60,7 @@ await tap('[data-a="okmodal"]');await tap('[data-a="cancelSetup"]');
 await pg.evaluate(()=>{__T.H.mainmenu();});await tap('.li[data-x="lives"]');await tap('.li >> nth=3');await tap('.opt:has-text("Play this life")');
 ok("switching still works with a full list",await pg.evaluate(()=>__T.C().first==="Ben"&&__T.lives().length===20),await name());
 // Storage full: old undo steps make room for the save
-const q=await pg.evaluate(()=>{__T.lives().length=1;localStorage.removeItem("truelife.lives.v1");__T.ui.modal=null;__T.S().pending=null;const big="x".repeat(4e5);__T.ui.undoStack=[big,big,big];localStorage.setItem("truelife.undo.v3",JSON.stringify(__T.ui.undoStack));
+const q=await pg.evaluate(()=>{__T.lives().length=1;localStorage.removeItem("truelife.lives.v1");__T.ui.modal=null;__T.S().pending=null;const old=a=>({a,r:"x".repeat(4e5),y:[]});__T.ui.undoStack=[old(1),old(2),old(3)];localStorage.setItem("truelife.undo.v3",JSON.stringify({y:[],st:__T.ui.undoStack.map(e=>[e.a,e.r,[]])}));
  let n=1e6;let pad="";while(n>50){try{localStorage.setItem("pad",pad+"y".repeat(n));pad+="y".repeat(n)}catch(e){n=n>>1}}
  __T.C().money=1234567;__T.S().note="z".repeat(5e4);const r=__T.save();const o={r,left:__T.ui.undoStack.length,saved:JSON.parse(localStorage["truelife.save.v2"]).c.money};localStorage.removeItem("pad");return o});
 ok("full storage drops old undo steps instead of losing the save",q.r&&q.left<3&&q.saved===1234567,q);
