@@ -58,7 +58,7 @@ public final class Game {
     lazy var bizSectors: [BizSector] = bizLoadSectors()
     public lazy var bizIndustries: [BizIndustry] = bizLoadIndustries()
     lazy var bizPrices: [String: Int] = Dictionary(bizIndustries.flatMap { zip($0.types, $0.prices) }) { a, _ in a }
-    public var s: State
+    public var s: GameState
     public var events: [LifeEvent]
     public var jobs: [JobDef]
     public var W: JSON
@@ -96,7 +96,7 @@ public final class Game {
 
     public init(catalog: Catalog, seed: UInt32? = nil) {
         events = catalog.events; jobs = catalog.jobs; W = catalog.world; W0 = catalog.world; events0 = catalog.events; jobs0 = catalog.jobs
-        s = State(rng: Mulberry(seed: seed ?? UInt32.random(in: 1...UInt32.max)))
+        s = GameState(rng: Mulberry(seed: seed ?? UInt32.random(in: 1...UInt32.max)))
         newLife(nil, nil, nil)
     }
 
@@ -364,7 +364,7 @@ public final class Game {
     // MARK: New life
     public func newLife(_ first: String?, _ last: String?, _ gender: String?, country: String? = nil, city: String? = nil, wealth: String? = nil) {
         let fav = s.fav
-        s = State(rng: Mulberry(seed: UInt32.random(in: 1...UInt32.max)))
+        s = GameState(rng: Mulberry(seed: UInt32.random(in: 1...UInt32.max)))
         s.fav = fav
         newLifeSeeded(first, last, gender, country: country, city: city, wealth: wealth)
     }

@@ -27,7 +27,7 @@ final class CoreTests: XCTestCase {
         let g = try makeGame()
         for _ in 0..<20 { g.s.pending = nil; g.ageUp() }
         let data = try JSONEncoder().encode(g.s)
-        let back = try JSONDecoder().decode(State.self, from: data)
+        let back = try JSONDecoder().decode(GameState.self, from: data)
         XCTAssertEqual(back, g.s)
     }
 
@@ -101,7 +101,7 @@ final class CoreTests: XCTestCase {
         if g.c.job != nil, let w = g.teamOf().first(where: { $0.rel == "coworker" }) { XCTAssertFalse(g.reportHR(w.id).m.isEmpty) }
         // Team survives a save round trip.
         let data = try JSONEncoder().encode(g.s)
-        let back = try JSONDecoder().decode(State.self, from: data)
+        let back = try JSONDecoder().decode(GameState.self, from: data)
         XCTAssertEqual(back.c.job?.team?.count, g.c.job?.team?.count)
     }
 
@@ -256,7 +256,7 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(g.devActorSkill().ok)
         XCTAssertEqual(g.c.actor, expected)
         XCTAssertEqual(g.c.fameDev, 42)
-        g.s = try JSONDecoder().decode(State.self, from: JSONEncoder().encode(g.s))
+        g.s = try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(g.s))
         XCTAssertEqual(g.c.actor, expected)
     }
 
@@ -611,7 +611,7 @@ final class CoreTests: XCTestCase {
         let before = g.c
         g.ageUp()
         XCTAssertNotEqual(g.c.age, before.age)
-        g.s = try JSONDecoder().decode(State.self, from: snap)
+        g.s = try JSONDecoder().decode(GameState.self, from: snap)
         XCTAssertEqual(g.c, before)
     }
 
@@ -632,7 +632,7 @@ final class CoreTests: XCTestCase {
         var snaps: [Data] = [], ages: [Int] = []
         for _ in 0..<4 { snaps.append(try JSONEncoder().encode(g.s)); ages.append(g.c.age); g.s.pending = nil; g.ageUp() }
         for i in stride(from: 3, through: 0, by: -1) {
-            g.s = try JSONDecoder().decode(State.self, from: snaps[i])
+            g.s = try JSONDecoder().decode(GameState.self, from: snaps[i])
             XCTAssertEqual(g.c.age, ages[i])
         }
     }
@@ -2139,7 +2139,7 @@ extension CoreTests {
         XCTAssertEqual(g.c.money, initialCash - Pr.px(750))
         g.s.rng = Mulberry(seed:910)
         XCTAssertEqual(g.actorAction("agentSearch").ask?.title, "Rae Benton")
-        g.s = try JSONDecoder().decode(State.self, from: JSONEncoder().encode(g.s))
+        g.s = try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(g.s))
         XCTAssertEqual(g.actorAction("agent").ask?.title, "Rae Benton")
         XCTAssertTrue(g.actorAction("sign|0").ok)
         let agentBalance = g.c.money
@@ -2161,7 +2161,7 @@ extension CoreTests {
         g.s.rng = Mulberry(seed: 910)
         XCTAssertEqual(g.actorAction("read|" + role.key).ask?.title, "Contract offer")
         XCTAssertNotNil(g.actorAction("negotiate|" + role.key).ask)
-        g.s = try JSONDecoder().decode(State.self, from: JSONEncoder().encode(g.s))
+        g.s = try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(g.s))
         XCTAssertTrue(g.actorAction("fire").ok)
         let cash = g.c.money
         XCTAssertTrue(g.actorAction("take|" + role.key).ok)
@@ -2240,7 +2240,7 @@ extension CoreTests {
             if key != "crash" { XCTAssertGreaterThan(g.c.money,before) }
             XCTAssertFalse(g.fameAction(key + "|confirm").ok)
         }
-        g.s = try JSONDecoder().decode(State.self,from:JSONEncoder().encode(g.s))
+        g.s = try JSONDecoder().decode(GameState.self,from:JSONEncoder().encode(g.s))
         XCTAssertNotNil(g.c.fameRep)
         XCTAssertEqual(g.yrCount("fame:book"),1)
     }
@@ -2283,7 +2283,7 @@ extension CoreTests {
         XCTAssertEqual(g.c.actor?.skill,24)
         XCTAssertFalse(g.actorAction("train").ok)
         g.c.age += 1; g.c.yr = YearFlags(); g.c.wealth = "poor"
-        g.s = try JSONDecoder().decode(State.self,from:JSONEncoder().encode(g.s))
+        g.s = try JSONDecoder().decode(GameState.self,from:JSONEncoder().encode(g.s))
         g.s.rng = Mulberry(seed:4)
         XCTAssertEqual(g.actingParentOdds(),100)
         XCTAssertEqual(g.actorAction("train").title,"Acting class")
@@ -2345,7 +2345,7 @@ extension CoreTests {
         g.s.rng = Mulberry(seed:910)
         XCTAssertNotNil(g.actorAction("read|" + premium.key).ask)
         // Save and reload the offer, then lose reputation and representation.
-        g.s = try JSONDecoder().decode(State.self, from: JSONEncoder().encode(g.s))
+        g.s = try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(g.s))
         g.c.fameDev = 0; g.c.actor?.skill = 0; g.c.actor?.agent = nil
         XCTAssertEqual(g.castingBoard("film").first { $0.key == premium.key }?.rate,premium.rate)
         let cash = g.c.money
@@ -2385,7 +2385,7 @@ extension CoreTests {
         XCTAssertEqual(g.c.money,cash)
         XCTAssertEqual(g.c.actor?.film?.cut,16)
         g.finishFilm(); XCTAssertEqual(g.c.money,cash)
-        g.s = try JSONDecoder().decode(State.self,from:JSONEncoder().encode(g.s))
+        g.s = try JSONDecoder().decode(GameState.self,from:JSONEncoder().encode(g.s))
         g.c.age += 1; g.c.yr = YearFlags(); g.notices.removeAll(); g.finishFilm()
         let credit = try XCTUnwrap(g.c.actor?.credits.first)
         XCTAssertEqual(credit.sharePay,((credit.box ?? 0)+50)/100)
@@ -3311,7 +3311,7 @@ extension CoreTests {
                 g.universeMiss()
             }
             let u = g.c.actor!.universe!; XCTAssertEqual(u.stage, "completed"); XCTAssertEqual(u.dead, true); XCTAssertEqual(u.history.count, 12); XCTAssertTrue(g.c.alive)
-            _ = try JSONDecoder().decode(State.self, from: JSONEncoder().encode(g.s))
+            _ = try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(g.s))
         }
         g.forcedLuck = nil
     }

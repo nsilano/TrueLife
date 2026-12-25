@@ -555,9 +555,9 @@ public struct Market: Codable, Equatable {
 
 // MARK: - Whole save
 
-public struct State: Codable, Equatable {
+public struct GameState: Codable, Equatable {
     public static let version = 3
-    public var v = State.version
+    public var v = GameState.version
     public var fav: [String] = ["s:licenses", "g:mindbody", "g:pets", "g:salon", "g:vacation"]
     public var rng: Mulberry
     public var nid = 1
