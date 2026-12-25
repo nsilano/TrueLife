@@ -264,8 +264,8 @@ function adoptChild(i){const c=C(),stop=adoptStop();if(stop)return R(stop,false)
  c.yr.baby=true;c.money-=px(15000);c.adoptPool=null;if(!ch(.65))return R("Your adoption application is still pending. The agency said to check back.");
  const b=mkPerson("child",x.g,x.age,c.last,x.close);b.first=x.first;b.dna=ownDna(b);c.people.push(b);add("mood",12);glow(8);return R(`You adopted ${b.first}, a ${b.age?b.age+"-year-old":"baby"} ${b.g==="male"?"boy":"girl"}!`)}
 function babyOk(){const c=C();if(c.preg)return R("A baby is already on the way.",false);if(c.yr.baby)return R("Give it a year.",false);if(ppl("child").length>=6)return R("Your house is full!",false);return null}
-function birth(c,text,twins,dna){const b=mkPerson("child",null,0,c.last,ri(80,100)),face=p=>{const d=dna||dnaOf(partner());p.dna=childDna(p,dnaOf(c),d)};face(b);c.people.push(b);let t=`${text} You welcomed a baby ${b.g==="male"?"son":"daughter"}, ${b.first}!`;
- if(twins&&ch(.12)&&ppl("child").length<6){const b2=mkPerson("child",null,0,c.last,ri(80,100));face(b2);c.people.push(b2);t+=` And a surprise: twins! Meet ${b2.first}, your ${b2.g==="male"?"son":"daughter"}.`}
+function birth(c,text,twins,dna){const b=mkPerson("child",null,0,c.last,ri(80,100)),face=p=>{const d=dna||dnaOf(partner());p.dna=childDna(p,dnaOf(c),d)};face(b);c.people.push(b);let t=`${text} You welcomed a baby ${b.g==="male"?"son":"daughter"}!`;
+ if(twins&&ch(.12)&&ppl("child").length<6){const b2=mkPerson("child",null,0,c.last,ri(80,100));face(b2);c.people.push(b2);t+=` And a surprise: twins! You also have a ${b.g===b2.g?"second ":""}${b2.g==="male"?"son":"daughter"}.`}
  add("mood",12);glow(8);return R(t)}
 function fertility(kind){const c=C();kind=kind||"treat";
  if(kind==="donate"){if(c.g!=="male")return R("This one isn't available to you.",false);if(c.age<18)return R("You must be 18.",false);const pay=ri(150,500);c.money+=pay;add("mood",2);add("karma",2);return R(`You made a donation at the clinic and earned ${money(pay)}. Someone's family will be grateful.`)}
@@ -278,7 +278,13 @@ function fertility(kind){const c=C();kind=kind||"treat";
  c.preg={text:kind==="surrogate"?"A surrogate carried your child to term.":kind==="ivf"?"The IVF cycle worked.":"The clinic's treatment worked.",twins:kind==="ivf",dna:dnaOf(partner())};
  return R(kind==="surrogate"?"A surrogate is carrying your child. The baby is due in about nine months.":kind==="ivf"?"The IVF cycle worked! The baby is due in about nine months.":"The treatment worked! The baby is due in about nine months.")}
 /** Births happen at the next birthday: conception takes the rest of this year, the baby arrives with the new one. */
-function yBirth(){const c=C(),p=c.preg;if(!p||!c.alive)return;c.preg=null;c.yr.baby=true;const n=c.people.length,r=birth(c,p.text,p.twins,p.dna);tell("family",r.m,{h:c.people.length-n>1?"Twins!":"A new baby!",p:85,tone:"yes",ic:"baby",who:c.people.slice(n).map(clone)})}
+function yBirth(){const c=C(),p=c.preg;if(!p||!c.alive)return;c.preg=null;c.yr.baby=true;const n=c.people.length,r=birth(c,p.text,p.twins,p.dna),L=c.people.slice(n);write(r.m);
+ queueP({kind:"babyname",id:"babyname",cat:"Family",icon:"baby",tone:"yes",title:L.length>1?"Twins!":"A New Baby!",text:r.m+(L.length>1?" What will you name them?":" What will you name "+(L[0].g==="male"?"him?":"her?")),ids:Object.fromEntries(L.map((b,i)=>["b"+i,b.id])),folks:L.map(clone),names:L.map(b=>b.first),choices:[{i:0,text:L.length>1?"Name them":"Name "+(L[0].g==="male"?"him":"her"),ok:true}]})}
+/** Why these baby names can't be used, or "". An empty box means the suggested name. */
+function babyNameStop(p){const n=babyNames(p).map(x=>x.toLowerCase()),ids=Object.values(p.ids);if(new Set(n).size<n.length)return"Give each baby a different name.";
+ const k=ppl("child").find(x=>!ids.includes(x.id)&&n.includes(x.first.toLowerCase()));return k?`You already have a child named ${k.first}.`:""}
+const babyNames=p=>p.folks.map((b,i)=>{const s=String(p.names[i]||"").replace(/[<>{}\s]+/g," ").trim().slice(0,20);return s?s[0].toUpperCase()+s.slice(1):b.first});
+function resolveBabyName(p){const n=babyNames(p),L=Object.values(p.ids).map(person);L.forEach((b,i)=>b.first=n[i]);write(L.length>1?`You named the twins ${n.join(" and ")}.`:`You named your ${L[0].g==="male"?"son":"daughter"} ${n[0]}.`)}
 
 function pray(){const c=C();add("mood",ri(2,4));calm(6);add("karma",2);return R(ch(.05)?"You prayed, and for a moment felt certain someone was listening.":pick(["You said a quiet prayer and felt lighter.","You sat in silence and asked for guidance.","You prayed for the people you love."]))}
 function zoo(){const c=C();const cost=c.age>=18?px(40):0;if(c.money<cost)return R(`Tickets cost ${money(px(40))}.`,false);c.money-=cost;add("mood",ri(4,7));calm(4);if(c.age<12)c.learn=Math.min(40,c.learn+1);return R(pick(["You watched the penguins waddle around for an hour.","You fed a giraffe. It was enormous and delighted.","A monkey stole a stranger's hat. Best day ever."]))}

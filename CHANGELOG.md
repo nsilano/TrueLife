@@ -6,7 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-25 by Claude · branch `claude/project-thread-txomn3` (not live) · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- News cards (web only, newest entry, on `claude/project-thread-txomn3` until the owner approves): major things that happen at a birthday show a card, one per topic, three at most. Tuition loans, moving out and leaving the streets are now the player's choice.
+- News cards (web only, newest entry, on `claude/project-thread-txomn3` until the owner approves): major things that happen at a birthday show a card, one per topic, three at most. Tuition loans, moving out and leaving the streets are now the player's choice, and the player names their babies.
 - Family portraits look related (web only, newest entry): faces are saved as `dna` on the player and everyone in Relationships, and children inherit from both parents.
 - Headstone screen: Continue and Turn back the clock stay on screen on every phone size (web only, newest entry).
 - Garage sales log once (web and Android source). Swift already called sellGarage directly.
@@ -197,6 +197,29 @@ _Last updated: 2026-12-25 by Claude · branch `claude/project-thread-txomn3` (no
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (Name your own baby) – 2026-12-25, Claude
+**What the owner asked for:** "When a partner of yours has a baby, I want you to be able to name the baby. That makes the most sense."
+
+**What changed for the player:**
+- A birth opens "A New Baby!" (or "Twins!") with the baby's face, a First name box that starts with a suggestion, a "Name him / her / them" button and "Suggest another name". It replaces the birth news card, so there is no extra popup.
+- It covers every birth of the player's own child: partner, fertility clinic, IVF and surrogate. Adopted children keep the name they come with.
+- Names are up to 20 characters. An empty box keeps the suggestion. Twins need different names, and a name one of your living children already has is refused with a note.
+- The life story gets "You welcomed a baby daughter!" and then "You named your daughter Amina." (twins: "You named the twins Max and Li."). No second popup follows.
+- Pressing Enter in this box names the baby. Before, Enter in any text box except the new life page's could have started a new life; now only that page's two name boxes do.
+
+**How it works (code):**
+- Web: `activities.js` → `birth` (text without names), `yBirth` (queues a `babyname` prompt), `babyNames`, `babyNameStop`, `resolveBabyName`. `engine.js` → `choose0`. `ui.js` → the prompt's page in the popup drawing code, `namego`, `namenew`, input and Enter handling. `shell.html` → `.bname`.
+- Swift: none.
+- The typed names live on the prompt (`names`), so nothing new is saved on people. The face is fixed at birth and does not change with the name.
+
+**Web ↔ Swift parity:** web only (Swift TODO: the prompt and its rules). Android packs the web version.
+
+**Tests:** `web/test/news_cards.js` now covers naming (one baby, twins, repeated, empty and odd names, Enter, reload, unchanged face, fit at 375×667) and passes. `preg`, `love_and_projects`, `love_children`, `portraits`, `motion`, `popup_fit`, `prompt_consistency` and `main_menu` pass. `undo` failed once (its random life lost the undo button by age 46) and then passed three times in a row. `playtest.js 40 5` ran to the end. `android/test/screens.js`: 13,885 screens and popups, 0 problems. Swift not touched.
+
+**Files touched:** `web/src/activities.js`, `web/src/engine.js`, `web/src/ui.js`, `web/src/shell.html`, `web/dist/index.html`, `web/test/news_cards.js`, `CHANGELOG.md`
+
+**Not done / follow-ups:** Swift port. Waiting for the owner's OK with the news cards.
 
 ### Added (Cards for major things that used to happen without a prompt) – 2026-12-25, Claude
 **What the owner asked for:** "Just build any prompt cards that are missing." The rule behind it: nothing major happens in the background and then just turns up in the life story, and the player isn't overloaded with prompts.
