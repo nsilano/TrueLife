@@ -258,11 +258,11 @@ function repairCar(i=null){const c=C(),k=ownedCar(i);if(!k)return R("Pick a car.
  c.money-=cost;k.cond=100;return R(`You paid ${money(cost)} to get your car back in top shape.`)}
 function adoptStop(){const c=C();if(c.age<CI().adopt)return`You must be ${CI().adopt} to adopt in ${c.country}.`;if(ppl("child").length>=6)return"Your house is full!";if(c.money<px(15000))return`Adoption costs about ${money(px(15000))}.`;if(c.yr.baby)return"Give it a year.";return null}
 function adoptOffers(){const c=C(),n=ri(4,5),L=[];for(let i=0;i<n;i++){const g=ch(.5)?"male":"female";L.push({first:kidName(g,L.map(x=>x.first)),g,age:ri(0,12),close:ri(60,90)})}
- L.sort((a,b)=>a.age-b.age);c.adoptPool=L;return L}
+ for(const x of L)x.dna=cultureDna({...x,last:c.last},true);L.sort((a,b)=>a.age-b.age);c.adoptPool=L;return L}
 const adoptLabel=x=>`${x.first} · ${x.age?x.age+"-year-old":"baby"} ${x.g==="male"?"boy":"girl"}`;
 function adoptChild(i){const c=C(),stop=adoptStop();if(stop)return R(stop,false);const x=(c.adoptPool||[])[+i];if(!x)return R("Pick a child to adopt.",false);
  c.yr.baby=true;c.money-=px(15000);c.adoptPool=null;if(!ch(.65))return R("Your adoption application is still pending. The agency said to check back.");
- const b=mkPerson("child",x.g,x.age,c.last,x.close);b.first=x.first;b.dna=ownDna(b);c.people.push(b);add("mood",12);glow(8);return R(`You adopted ${b.first}, a ${b.age?b.age+"-year-old":"baby"} ${b.g==="male"?"boy":"girl"}!`)}
+ const b=mkPerson("child",x.g,x.age,c.last,x.close);b.first=x.first;b.dna=x.dna||cultureDna(b,true);c.people.push(b);add("mood",12);glow(8);return R(`You adopted ${b.first}, a ${b.age?b.age+"-year-old":"baby"} ${b.g==="male"?"boy":"girl"}!`)}
 function babyOk(){const c=C();if(c.preg)return R("A baby is already on the way.",false);if(c.yr.baby)return R("Give it a year.",false);if(ppl("child").length>=6)return R("Your house is full!",false);return null}
 function birth(c,text,twins,dna){const b=mkPerson("child",null,0,c.last,ri(80,100)),face=p=>{const d=dna||dnaOf(partner());p.dna=childDna(p,dnaOf(c),d)};face(b);c.people.push(b);let t=`${text} You welcomed a baby ${b.g==="male"?"son":"daughter"}!`;
  if(twins&&ch(.12)&&ppl("child").length<6){const b2=mkPerson("child",null,0,c.last,ri(80,100));face(b2);c.people.push(b2);t+=` And a surprise: twins! You also have a ${b.g===b2.g?"second ":""}${b2.g==="male"?"son":"daughter"}.`}

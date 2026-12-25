@@ -73,8 +73,9 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Play it in the emulator
+        # The usual software renderer, swiftshader_indirect, crashes the emulator itself once portraits are on screen.
         run: |
-          ./gradlew --no-daemon phoneDebugAndroidTest -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect
+          ./gradlew --no-daemon phoneDebugAndroidTest -Pandroid.testoptions.manageddevices.emulator.gpu=swangle_indirect
           python3 tools/show_results.py
 
       - name: Show what failed
