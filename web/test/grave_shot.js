@@ -21,6 +21,11 @@ const a1=await pg.evaluate(()=>document.querySelector(".tstone").innerText);ok("
 await pg.screenshot({path:path.join(P,"tomb.png")});
 await pg.setViewportSize({width:375,height:667});await pg.waitForTimeout(100);await pg.screenshot({path:path.join(P,"tomb_se.png")});
 ok("Continue fits on a 375x667 screen",await pg.evaluate(()=>document.querySelector(".tgo").getBoundingClientRect().bottom<=innerHeight));
+// The whole footer (Continue and Turn back the clock) stays on screen, on top and tappable, at every size, even under a very long stone, and the stone's end can still be scrolled clear of it
+const foot=()=>pg.evaluate(()=>{const c=document.getElementById("cover"),q=()=>[...document.querySelectorAll(".tfoot button")].every(b=>{const r=b.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&b.contains(document.elementFromPoint(r.left+r.width/2,r.bottom-4))});
+ c.scrollTop=0;const top=q();c.scrollTop=99999;const end=q(),gap=document.querySelector(".tfoot").getBoundingClientRect().top-document.querySelector(".tstone").getBoundingClientRect().bottom;c.scrollTop=0;return{n:document.querySelectorAll(".tfoot button").length,top,end,gap}});
+for(const long of[false,true]){await pg.evaluate(l=>{__T.ui.undo=true;__T.renderMain();if(l)document.querySelector(".tobit").textContent="A long and busy life. ".repeat(40)},long);
+ for(const[w,hh]of[[320,568],[375,667],[390,664],[390,844],[430,932]]){await pg.setViewportSize({width:w,height:hh});await pg.waitForTimeout(80);const f=await foot();ok(`footer reachable ${w}x${hh}${long?" long":""}`,f.n===2&&f.top&&f.end&&f.gap>=0,f);await pg.screenshot({path:path.join(P,`tomb_${w}x${hh}${long?"_long":""}.png`)})}}
 await pg.setViewportSize({width:390,height:844});
 await pg.click('[data-a="graveok"]');await pg.waitForTimeout(200);
 const g=await pg.evaluate(()=>({stone:!!document.querySelector(".stone"),txt:document.getElementById("cover").innerText,btns:[...document.querySelectorAll(".gbtns button")].map(b=>b.textContent)}));

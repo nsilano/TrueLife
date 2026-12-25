@@ -133,6 +133,9 @@ hr{border:0;border-top:1px solid var(--div);margin:0}
 .tgrass{display:block;width:calc(100% + 44px);height:52px;margin:10px -22px 0}
 .tgo{width:min(360px,100%);min-height:54px;border-radius:30px;background:linear-gradient(#2FB24B,#1E9638);border:4px solid #fff;box-shadow:0 0 0 3px #1E9638,0 6px 14px #0007;color:#fff;font-size:21px;font-weight:900}
 .tundo{background:none;color:#F6D24A;font-size:16px;font-weight:700;text-decoration:underline;padding:4px}
+/* Continue stays on screen however long the headstone is; short phones get a tighter stone. */
+.tfoot{position:sticky;bottom:-20px;z-index:3;width:100%;margin:0 0 -30px;padding:6px 0 max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;background:linear-gradient(transparent,var(--bg) 14px)}
+@media(max-height:740px){.cover:has(.tomb){padding-top:8px}.cv.tomb{gap:6px;padding-top:0}.tstone{gap:3px;padding-top:16px}.temb svg{width:38px;height:44px}.tfacts{line-height:1.35;padding-top:4px}.tobit{line-height:1.3}.tgrass{height:34px;margin-top:4px}.tgo{min-height:50px}}
 .stone{margin:18px auto 0;width:min(320px,88%);padding:34px 22px 26px;text-align:center;border-radius:150px 150px 14px 14px;background:linear-gradient(180deg,#6E7787,#4B5363 70%,#3E4554);border:3px solid #8C95A5;box-shadow:inset 0 -10px 22px #0005,0 10px 0 #2A303B,0 14px 24px #0008;color:#EEF1F6;display:flex;flex-direction:column;align-items:center;gap:6px}
 .stone .rip{color:#DCE2EC;opacity:.85;font-size:13px}
 .stone h1{font-size:30px;text-shadow:0 2px 0 #0006;letter-spacing:.01em}
@@ -8290,7 +8293,7 @@ function tombHtml(){const c=C(),b=graveBadge(),ob=obituary();
   ${portrait(c,54)}<h1 class="tname">${esc(c.first)} ${esc(c.last)}</h1><div class="tage">Aged ${c.age} year${c.age===1?"":"s"}</div>
   <div class="tfacts">${graveFacts().map(([k,v])=>`<div><b>${esc(k)}:</b> ${esc(v)}</div>`).join("")}</div>
   ${ob.map(t=>`<p class="tobit">${esc(t)}</p>`).join("")}${tombGrass()}</div>
-  ${actorCareerFacts().length?card("Acting career",actorCareerFacts().map(([k,v])=>il(k,v)).join("")):""}<button class="tgo" data-a="graveok">Continue</button>${ui.undo?`<button class="tundo" data-a="undo">Turn back the clock</button>`:""}</div>`}
+  ${actorCareerFacts().length?card("Acting career",actorCareerFacts().map(([k,v])=>il(k,v)).join("")):""}<div class="tfoot"><button class="tgo" data-a="graveok">Continue</button>${ui.undo?`<button class="tundo" data-a="undo">Turn back the clock</button>`:""}</div></div>`}
 
 // ----- Handlers -----
 // In-game dropdown (replaces the native <select>): a hidden input keeps the value, the list opens inline.
