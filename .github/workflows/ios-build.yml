@@ -1,0 +1,40 @@
+name: iPhone app build
+
+# Compiles the SwiftUI app for the iPhone simulator, so the screens are never
+# "parse-checked only". Standard macOS runners are free because this repository is public.
+on:
+  push:
+    branches:
+      - claude/youthful-edison-smj6nu
+      - claude/project-thread-jjuidy
+    paths:
+      - "TrueLife/**"
+      - "TrueLife.xcodeproj/**"
+      - "Tests/**"
+      - "Package.swift"
+      - ".github/workflows/ios-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build for the iPhone simulator
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild -project TrueLife.xcodeproj -scheme TrueLife -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build > build.log 2>&1 \
+            || { grep -E "(error|warning: unre)" build.log | sort -u | head -200; tail -30 build.log; exit 1; }
+          grep -E "warning:" build.log | sort -u | head -40 || true
