@@ -1,0 +1,135 @@
+import SwiftUI
+import UIKit
+
+/// CI only: opens every screen of the app in the simulator and saves a picture of each one.
+/// Not part of the app. `Tests/ScreenTour/run.sh` copies this file into the app target and
+/// swaps RootView() for TourView() before building, so nothing here ships.
+struct TourView: View {
+    @Environment(GameStore.self) private var store
+    @State private var n = 0
+    var body: some View {
+        RootView().id(n)
+            .task { await Tour(store: store) { n += 1 }.run() }
+    }
+}
+
+@MainActor
+struct Tour {
+    let store: GameStore
+    let reset: () -> Void
+    typealias Step = (name: String, go: () -> Void)
+
+    static let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("tour")
+    private func note(_ s: String, _ file: String = "log.txt") {
+        let u = Tour.dir.appendingPathComponent(file)
+        let old = (try? String(contentsOf: u, encoding: .utf8)) ?? ""
+        try? (old + s + "\n").write(to: u, atomically: true, encoding: .utf8)
+    }
+
+    private func pause(_ s: Double) async { try? await Task.sleep(nanoseconds: UInt64(s * 1e9)) }
+    private var window: UIWindow? { UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.windows.first }.first }
+    private func shoot(_ name: String) {
+        guard let w = window else { note("NO WINDOW \(name)"); return }
+        let f = UIGraphicsImageRendererFormat(); f.scale = 2
+        let img = UIGraphicsImageRenderer(bounds: w.bounds, format: f).image { _ in w.drawHierarchy(in: w.bounds, afterScreenUpdates: true) }
+        try? img.jpegData(compressionQuality: 0.8)?.write(to: Tour.dir.appendingPathComponent(name + ".jpg"))
+    }
+    private func scrolls(_ v: UIView) -> [UIScrollView] { (v as? UIScrollView).map { [$0] } ?? v.subviews.flatMap(scrolls) }
+
+    /// Clears every popup and gives a healthy adult with money.
+    private func clean() {
+        let g = store.game
+        g.s.pending = nil; g.s.pq = nil; g.s.fight = nil; g.s.rent = nil; g.casino = nil; g.race = nil; g.notices = []; g.verdict = nil
+        store.modalQueue = []; store.modal = nil; store.buy = nil; store.exam = nil; store.loanDraft = nil; store.tripKind = nil
+        store.relocateOpen = false; store.emigrateOpen = false; store.proposeFor = nil; store.upgradeFor = nil; store.toast = nil
+        store.financesOpen = false; store.adoptOpen = false; store.listing = nil; store.crimeForm = nil; store.navRequest = nil
+    }
+    private func life(_ age: Int, money: Int = 90_000_000) {
+        clean(); store.form.country = "United States"; store.form.city = "New York"; store.startLife()
+        let g = store.game
+        while g.c.alive && g.c.age < age { g.s.pending = nil; g.c.st.health = 90; g.ageUp() }
+        g.c.alive = true; g.c.cause = nil; g.c.prison = nil; g.c.fugitive = false; g.c.retired = false; g.c.money = money; g.c.st.health = 90; g.c.yr = YearFlags()
+        clean(); store.changed()
+    }
+
+    private func steps() -> [Step] {
+        var L: [Step] = []
+        func add(_ n: String, _ f: @escaping () -> Void) { L.append((n, f)) }
+        func open(_ n: String, _ r: Route) { L.append((n, { store.navRequest = r; store.changed() })) }
+        let g = store.game
+        add("setup") { store.startOver() }
+        add("child_main") { life(8, money: 40) }
+        for (n, r) in [("work", Route.work), ("activities", .activities), ("people", .people), ("schoolinfo", .schoolinfo), ("classmates", .classmates), ("faculty", .faculty)] { open("child_" + n, r) }
+        add("teen_main") { life(15, money: 400) }
+        for (n, r) in [("work", Route.work), ("clubs", .schoolClubs), ("cliques", .schoolCliques), ("parttime", .partTime), ("gigs", .gigs)] { open("teen_" + n, r) }
+        add("adult_main") {
+            life(30); g.c.ed.diploma = true; g.c.license = true; g.c.fameDev = 70; g.c.lic["boat"] = true; g.c.lic["pilot"] = true
+            for d in g.listings(partTime: false) where g.c.job == nil { _ = g.applyJob(d.id); g.s.pending = nil }
+            g.c.yr = YearFlags(); store.changed()
+        }
+        let plain: [(String, Route)] = [("work", .work), ("assets", .assets), ("people", .people), ("activities", .activities), ("me", .me), ("fame", .fame), ("love", .love),
+            ("special", .special), ("military", .military), ("programs", .programs), ("gigs", .gigs), ("fight", .fight), ("social", .social), ("fast", .fast), ("licenses", .licenses),
+            ("recruiter", .recruiter), ("finances", .finances), ("home", .home), ("properties", .properties), ("items", .items), ("invest", .invest), ("shopping", .shopping),
+            ("crime", .crime), ("lifestyle", .lifestyle), ("conditions", .conditions), ("relocate", .relocate), ("skills", .skills), ("job", .job), ("coworkers", .coworkers),
+            ("hours", .hours), ("hr", .hr), ("vehicle", .vehicle), ("giftcar", .giftCar), ("loans", .loans), ("dock", .dock), ("hangar", .hangar), ("fleet", .fleetCars),
+            ("propmgr", .propMgr), ("employees", .employees), ("proplist_rented", .propList("rented")), ("factors_health", .factors("health"))]
+        for p in plain { open(p.0, p.1) }
+        for k in g.groups.pairs.map({ $0.0 }) { open("group_" + k, .group(k)) }
+        for k in g.T("STORES").pairs.map({ $0.0 }) { open("store_" + k, .store(k)) }
+        for k in ["finance", "chef", "mechanic", "pilot", "captain", "social"] { open("staff_" + k, .staff(k)) }
+        for k in ["instagram", "tiktok"] { open("account_" + k, .socAcct(k)) }
+        if let p = g.T("PROGRAMS").pairs.first?.0 { open("program", .program(p)) }
+        add("person") { if let p = store.c.people.first { store.navRequest = .person(p.id); store.changed() } }
+        // Popups
+        add("pop_finances") { store.financesOpen = true; store.changed() }
+        add("pop_relocate") { store.relocateOpen = true; store.changed() }
+        add("pop_emigrate") { store.emigrateOpen = true; store.changed() }
+        for t in ["vacation", "cruise", "fantasy"] { add("pop_trip_" + t) { store.tripKind = t; store.changed() } }
+        add("pop_adopt") { g.adoptOffers(); store.adoptOpen = true; store.changed() }
+        add("pop_casino") { store.casinoOpen("blackjack") }
+        add("pop_race") { store.run { g.raceOpen() } }
+        add("pop_license") { g.c.license = false; store.run { g.runActivity("license") } }
+        add("pop_loan") { store.run { g.runActivity("loan") } }
+        for K in ["burglary", "murder", "cartheft"] { add("pop_crime_" + K) { store.openCrime(K) } }
+        add("pop_fight") { g.startFight("bar"); store.changed() }
+        for a in g.activities where a.rows == nil && a.link == nil { add("act_" + a.id) { g.c.yr = YearFlags(); store.run { g.runActivity(a.id) } } }
+        for i in 0..<10 { add("event_\(i)") { let e = g.events.filter { !($0.choices ?? []).isEmpty && $0.minAge <= 30 && $0.maxAge >= 30 }; if let x = e[safe: (i * 37) % max(1, e.count)] { g.present(x) }; store.changed() } }
+        for i in 0..<6 { add("ageup_\(i)") { g.c.st.health = 90; store.ageUp() } }
+        add("choose") { if let x = g.events.first(where: { !($0.choices ?? []).isEmpty && $0.minAge <= 30 && $0.maxAge >= 30 }) { g.present(x); store.choose(0) } }
+        // Actor
+        for p in ["actor", "audition", "tv", "film", "voice", "actorteam", "universe", "endorsements", "actorcontacts", "actorlegacy", "honors", "genres", "credits", "otherwork"] {
+            add("actor_" + p) { g.c.job = nil; if g.c.actor == nil { _ = g.devActorSkill(); _ = g.devSaga() }; store.navRequest = .casting(p); store.changed() }
+        }
+        // Company
+        open("biz_industries", .biz("industries")); open("biz_sale", .biz("sale"))
+        add("biz_company") { g.c.money = 90_000_000; g.c.job = nil; _ = g.bizAction("found|coffee"); _ = g.bizAction("foundDo|coffee"); clean(); store.navRequest = .biz("company"); store.changed() }
+        open("biz_staff", .biz("staff"))
+        for i in 0..<3 { add("biz_year_\(i)") { g.c.st.health = 90; store.ageUp() } }
+        // Prison and death
+        add("prison_main") { life(32); g.c.prison = Prison(total: 9, left: 7, crime: "burglary"); store.changed() }
+        for (n, r) in [("activities", Route.activities), ("prison", .prison), ("mind", .pmind), ("jobs", .pjobs), ("gangs", .pgangs), ("letter", .pletter), ("yard", .pyard)] { open("prison_" + n, r) }
+        add("death_stone") { life(70); g.c.alive = false; g.c.cause = "old age"; store.changed() }
+        return L
+    }
+
+    func run() async {
+        guard ProcessInfo.processInfo.environment["TOUR"] != nil else { return }
+        try? FileManager.default.createDirectory(at: Tour.dir, withIntermediateDirectories: true)
+        await pause(1)
+        let L = steps(), start = Int(ProcessInfo.processInfo.environment["TOUR_START"] ?? "0") ?? 0
+        if start > 0 { life(30); g30() }
+        for (i, s) in L.enumerated() where i >= start {
+            note("\(i) \(s.name)")   // the last line names the step that crashed
+            clean(); reset(); await pause(0.15)
+            s.go(); await pause(0.9)
+            let id = String(format: "%03d_", i) + s.name
+            shoot(id)
+            if let w = window, let sv = scrolls(w).filter({ $0.contentSize.height > $0.bounds.height + 60 }).max(by: { $0.bounds.height < $1.bounds.height }) {
+                sv.setContentOffset(CGPoint(x: 0, y: sv.contentSize.height - sv.bounds.height + sv.adjustedContentInset.bottom), animated: false)
+                await pause(0.3); shoot(id + "_end")
+            }
+        }
+        note("DONE \(L.count)")
+    }
+    private func g30() { store.game.c.ed.diploma = true; store.game.c.fameDev = 70 }
+}
