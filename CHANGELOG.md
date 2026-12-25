@@ -192,6 +192,21 @@ _Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Added (Temporary Android emulator diagnosis, work branch only) – 2026-12-25, Claude
+**What the owner asked for:** the Android port; the emulator check has failed since the character portraits were added.
+
+**What changed for the player:** None.
+
+**How it works (code):** `.github/workflows/android-diagnosis.yml` runs the emulator tests with and without portraits and with another graphics renderer. It is removed before anything goes to the dev branch.
+
+**Web ↔ Swift parity:** Not affected.
+
+**Tests:** it is one.
+
+**Files touched:** `.github/workflows/android-diagnosis.yml`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the fix, once the cause is known.
+
 ### Fixed (Gulfstream sale appeared twice) – 2026-12-25, ChatGPT
 **What the owner asked for:** A Gulfstream G500 sale appeared twice in the life summary.
 

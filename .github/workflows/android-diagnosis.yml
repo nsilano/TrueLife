@@ -1,0 +1,51 @@
+name: Android emulator diagnosis
+
+# Temporary, on the Android work branch only: finds out why the emulator dies once portraits are on screen.
+on:
+  push:
+    branches: ['claude/project-thread-1oapj4']
+    paths: ['.github/workflows/android-diagnosis.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: as-is-1, gpu: swiftshader_indirect, portraits: 'on' }
+          - { name: as-is-2, gpu: swiftshader_indirect, portraits: 'on' }
+          - { name: no-portraits-1, gpu: swiftshader_indirect, portraits: 'off' }
+          - { name: no-portraits-2, gpu: swiftshader_indirect, portraits: 'off' }
+          - { name: other-renderer-1, gpu: swangle_indirect, portraits: 'on' }
+          - { name: other-renderer-2, gpu: swangle_indirect, portraits: 'on' }
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Take the portraits out
+        if: matrix.portraits == 'off'
+        run: |
+          sed -i 's/^ if(!p)return "";$/ return "";/' web/src/ui.js
+          git diff --stat; git diff --quiet && exit 1 || true
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Play it
+        working-directory: android
+        run: |
+          (while sleep 5; do echo "$(date +%T) $(free -m | awk 'NR==2{print "free "$7}') $(ps -eo rss,comm --sort=-rss | awk 'NR<=4{printf "%s %dMB; ",$2,$1/1024}')"; done) > /tmp/mem.txt &
+          ./gradlew --no-daemon phoneDebugAndroidTest -Pandroid.testoptions.manageddevices.emulator.gpu=${{ matrix.gpu }}
+      - name: What happened
+        if: always()
+        run: |
+          python3 android/tools/show_results.py || true
+          echo "== memory"; awk 'NR%4==0' /tmp/mem.txt | tail -40
+          echo "== kernel"; sudo dmesg | grep -iE 'qemu|oom|killed|segfault|trap' | tail -10
+          echo "== crash files"; find ~/.android /tmp/android* -iname '*crash*' -o -iname '*.dmp' 2>/dev/null | head
