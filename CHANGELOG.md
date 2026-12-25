@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Web + Swift source: newborns have one of four short styles and Adult previews show age 25.
 - Web + Swift source: Style C portraits in the header, relationships, person cards and prompts. Android packs the web version. Native build needs verification.
 - Turn back the clock (web only, newest entry): the minus button opens a prompt that returns a life to 1, 3, 5, 10, 15 or 20 years ago.
 - **Main menu, saved lives, past lives and settings (web + Swift):** opened from the ☰ in the new bar at the top. The Swift screens were built on a GitHub Mac and their pictures checked by eye.
@@ -145,6 +146,7 @@ _Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - **Playable build:** GitHub Pages, https://nsilano.github.io/TrueLife/ (deployed by `.github/workflows/deploy-pages.yml` on every push to the dev branch). The claude.ai artifact is retired and frozen at commit `7029537`.
 
 ### Known bugs and failing tests
+- Before the newborn hair change, Android emulator disconnected at GameTest.backStepsOutOfAMenuThenLeavesTheApp twice on 43d046b. The five-size screen test passed. iPhone build was cancelled, 169 Swift engine tests passed.
 - 2026-12-25 Claude: `swift test` 168/168 on Linux, now also run by GitHub on every Swift push (`.github/workflows/ios-build.yml`). Two harmless "will never be executed" compiler warnings: `Acting.swift:642`, `Market.swift:122`.
 - 2026-12-25 Claude: `swift test` 168/168 on Linux (SwiftUI views only parse-checked). Web suite: 161 files, no known permanent failures. The tests that used to fail at random (work, casino, roul, race, jet_vacation_ui, celebrity, promo, caanim, stolen_car, traits, lottery, nolicense, visa, career_life) now start from a fixed setup. Older lines below are history.
 - 2026-12-24 Claude: `swift test` 142/142 on Linux (SwiftUI views not built). These tests fail at random, and also did before this change: web `work.js` (`yrs0` of null), `race.js`, `jet_vacation_ui.js` (depends on the birth country), `celebrity.js`; Swift `testVisasAndDualCitizenship` (about 1 in 200).
@@ -189,6 +191,24 @@ _Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Fixed (random newborns always bald and Adult preview stuck at birth) – 2026-12-25, ChatGPT
+**What the owner asked for:** Fix bald portraits on every random life.
+
+**What changed for the player:**
+- Birth and age one show a short sweep, wave, curl or coils. The tuft grows at one. The usual hairstyle appears at two. Adult previews show age 25 without changing the birth age.
+
+**How it works (code):**
+- Web: faceModel maps the existing style to a baby variant. portrait anchors it to the crown. previewPortrait respects the toggle on redraw and when editing names.
+- Swift: LifePortrait uses matching vector layers and NewLifeView reads adultPreview. No new random draws, save changes or migration.
+
+**Web ↔ Swift parity:** Both implemented. Android uses the web source.
+
+**Tests:** Rebuilt web. node web/test/portraits.js passed for 300 randomized preview pairs and 50 births. Rendered all four variants for visual inspection. Swift was not compiled locally.
+
+**Files touched:** CHANGELOG.md, web/src/ui.js, web/test/portraits.js, web/dist/index.html, TrueLife/Views/NewLifeView.swift, TrueLife/Views/LifePortrait.swift, TrueLife/Resources/PortraitVectors.json.
+
+**Not done / follow-ups:** Full lifetime aging remains separate.
+
 ### Added (portraits in the game) – 2026-12-25, ChatGPT
 **What the owner asked for:** Show the player beside their name, the family in Relationships and characters wherever they appear, including new people in prompts.
 

@@ -32,6 +32,23 @@ S.pending={kind:"event",ids:{mother:mother.id}};drawPromptFaces();assert.equal(i
 S.pending=null;
 assert.ok(image(memberRow(testFriend)));assert.ok(image(schoolRow(testFriend)));
 assert.ok(image(lifeRow("load","0",lifeInfo(),"Saved")));
+const babies=new Set(),grown=new Set();
+for(let i=0;i<300;i++){
+ const form=rollForm(),adult={...form,view:"adult"},baby={...form,age:0};
+ const model=faceModel(baby),later=faceModel({...baby,age:25});
+ babies.add(model.hair);grown.add(later.hair);
+ assert.ok(FACE_KIT.groups.hair[model.hair].startsWith("baby_"));
+ assert.equal(faceModel({...baby,age:1}).hair,model.hair);
+ assert.equal(faceModel({...baby,age:2}).hair,later.hair);
+ assert.equal(model.face,later.face);assert.equal(model.tone,later.tone);
+ assert.equal(image(previewPortrait(form)),image(portrait(baby,54)));
+ assert.equal(image(previewPortrait(adult)),image(portrait({...baby,age:25},54)));
+ assert.notEqual(image(previewPortrait(form)),image(previewPortrait(adult)));
+ assert.ok(decodeURIComponent(image(previewPortrait(form))).includes("translate(256 "+FACE_KIT.crowns[model.face]+") scale(0.78)"));
+}
+assert.equal(babies.size,4);assert.equal(grown.size,6);
+for(let i=0;i<50;i++){newLife();assert.ok(faceModel(C()).hair>=7);assert.equal(image(headerHtml()),image(portrait(C(),54)))}
+console.log("PASS: 300 preview pairs and 50 random births, four baby styles and six grown styles");
 const seen=new Set();
 for(let i=0;i<300;i++){const p={first:"T"+i,last:"Smith",age:i%92,g:i%2?"male":"female"};
  const a=image(portrait(p,40));assert.ok(a&&!a.includes("undefined"));assert.equal(a,image(portrait(JSON.parse(JSON.stringify(p)),54)));seen.add(a)}

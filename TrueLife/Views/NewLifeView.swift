@@ -66,7 +66,7 @@ struct NewLifeView: View {
         let f = store.form
         let name = "\(f.first) \(f.last)".trimmingCharacters(in: .whitespaces)
         return HStack(spacing: 14) {
-            LifePortrait(PortraitIdentity(name, f.gender, 0), 84)
+            LifePortrait(PortraitIdentity(name, f.gender, f.adultPreview ? 25 : 0), 84)
                 .padding(4).background(Color(hex: 0x12294A), in: Circle()).overlay(Circle().stroke(Color(hex: 0x3B5A86), lineWidth: 3))
             VStack(alignment: .leading, spacing: 2) {
                 Text("New life").font(Theme.font(13, .bold)).foregroundStyle(Theme.sky)

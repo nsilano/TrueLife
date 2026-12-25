@@ -89,7 +89,7 @@ private struct PortraitArt: Decodable {
         let face = draw(16), eyes = draw(24), brows = draw(16), ears = draw(8), nose = draw(16), mouth = draw(16)
         let age = subject.age
         let style = (subject.sex == "female" ? [2,3,3,4,4,5] : [0,1,1,2,3,4])[draw(6)]
-        let hair = age < 2 ? 6 : style
+        let hair = age < 2 ? [10,7,9,10,8,9][style] : style
         let shirt = draw(2), beard = draw(4) == 0 && subject.sex == "male" && age >= 18
         let picks = [draw(6),draw(6),draw(6),draw(6)]
         let gray = min(1.0, max(0.0, Double(age - 34 - draw(24)) / 32))
@@ -114,6 +114,10 @@ private struct PortraitArt: Decodable {
         for key in order {
             guard let shapes = layers[key] else { continue }
             var group = context
+            if key.hasPrefix("baby_") {
+                group.translateBy(x: 256, y: outlines[face][2])
+                if age < 1 { group.scaleBy(x: 0.78, y: 0.78) }
+            }
             if key.hasPrefix("beard") || key.hasPrefix("hair_01") { group.clip(to: Self.path(outlines[face])) }
             if age < 13 && ["eyes","nose","mouth","brows"].contains(where: { key.hasPrefix($0) }) {
                 group.translateBy(x: 0, y: age < 3 ? 14 : 7)
