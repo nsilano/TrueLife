@@ -287,7 +287,7 @@ function obituary(){const c=C(),he=c.g==="male"?"he":"she",his=c.g==="male"?"his
  if(!L.length)L.push(gpick([`${He} always said ${he}'d get around to the big stuff someday.`,`${His} favorite chair is still by the window.`,`Neighbors remember ${his} terrible singing in the shower.`],"tail"));
  b+=" "+gpick(L,"fact");
  return[a,b]}
-function graveOf(){const c=C();return{first:c.first,last:c.last,g:c.g,born:c.born||c.city,country:c.country,age:c.age,cause:c.cause,net:netWorth(),gen:S.gen||1}}
+function graveOf(){const c=C();return{first:c.first,last:c.last,g:c.g,look:c.look,born:c.born||c.city,country:c.country,age:c.age,cause:c.cause,net:netWorth(),gen:S.gen||1}}
 function continueAs(id){const old=C();if(old.alive)return R("You're still alive.",false);const k=heirKids().find(p=>p.id===id);if(!k)return R("Pick one of your children.",false);
  const sh=heirShare(id),P=sh.P,sold=new Set(P.sold.map(a=>a.o)),gen=(S.gen||1)+1,parentRel=old.g==="male"?"father":"mother";
  S.tree=(S.tree||[]).concat([graveOf()]);

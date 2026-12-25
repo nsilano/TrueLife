@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **New life: choose attributes (web only, newest entry, NOT live).** On branch `claude/project-thread-mao0r8`, waiting for the owner's OK. The Appearance page is built but locked by `LOOK_LOCKED` in `web/src/ui.js`.
 - Garage sales log once (web and Android source). Swift already called sellGarage directly.
 - Web + Swift source: newborns have one of four short styles and Adult previews show age 25.
 - Web + Swift source: Style C portraits in the header, relationships, person cards and prompts. Android packs the web version. Native build needs verification.
@@ -94,6 +95,7 @@ _Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - Dev console for testing (web + Swift), including a dedicated maximum acting skill command that does not alter fame, credits or representation.
 
 ### In progress / half-done
+- New-life attributes and locked appearance: web done on `claude/project-thread-mao0r8`; left: the owner's OK, merge into the development branch, then the iPhone batch.
 - Turn back the clock on iPhone: waits for the next iPhone batch (owner, 2026-12-25: web first, iPhone in batches). The iPhone app still goes back one year per tap, ten at most. There, past years must also be kept per saved life (`lid`), as on the web.
 - 2026-12-25 Claude: Android port. Batches 1 (app shell), 2 (saves), 3 (every screen) and 4 (speed) are done and batch 5 (Google Play) is started; what is left is listed in `android/README.md`.
 - 2026-12-24 Claude: the deeper actor and CEO paths are combined in one commit on top of the live playtest fixes. The code is finished in web and Swift; a stress test with odd play and the owner's approval come before the push.
@@ -192,6 +194,34 @@ _Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Added (choose attributes for a new life, locked appearance page) – 2026-12-25, Claude
+**What the owner asked for:** When creating a character, let the player set percentages for certain attributes, plus character portrait customization. Bare bones for now, just the framework; appearance stays locked. "Keep the screen the same I like it but just add those features."
+
+**What changed for the player:**
+- Create a New Life keeps its look and gains one row, CUSTOMIZE, under BIRTHPLACE: Attributes (reads "Random" or "3 chosen") and Appearance ("Coming soon" with a lock, cannot be tapped).
+- Attributes opens a page with six sliders, in the stat colors: Health (10 to 100), Mood, Smarts, Charm, Fitness and Karma (0 to 100). Each reads "Random" until it is moved. Buttons: Done, Set All to Random. The ‹ at the top also returns.
+- Left alone, a stat starts as before: Health 75-100, Mood 60-90, Smarts 20-85, Charm 20-90. Fitness and Karma are not rolled: they start at 55 and 50.
+- Smarts and Charm also set the natural level those stats return to for life. The others move with the years as they always have. Health stops at 10 because 0 is fatal.
+- Randomize Details changes name, gender and place, and keeps chosen attributes.
+- The line at the bottom now reads "Your parents, siblings and anything set to Random are left to chance."
+- Pressing Enter starts the life only from the name boxes, not from a slider.
+
+**How it works (code):**
+- Web: `engine.js` `START_STATS` is the list of choosable stats (key, name, lowest, setter); a new stat is one more line. `newLife` takes `opts.stats` and `opts.look`; random draws are unchanged and chosen values replace them after.
+- Web: `ui.js` `setupPage` draws both pages; `ui.form` holds `stats`, `look`, `page`, `part`. Actions `nlpage`, `nlreset`, `nlpart`, `nllook`. New line icons `sliders` and `face`.
+- Web: Appearance is finished behind `LOOK_LOCKED` (`ui.js`). `LOOKS` lists the parts: eyes 24, eye color 6, skin 6, brows 16, hair 7, hair color 6, all from the v4 kit. `faceModel` lets `p.look` win over the drawn part. Set `LOOK_LOCKED=false` to open it.
+- Swift: none.
+- New save field: `c.look`, only present when a face was chosen; copied to saved lives, past lives and the family line. Old saves need nothing.
+- Android: Back leaves the two new pages (`android/page/android.js`).
+
+**Web ↔ Swift parity:** web only (Swift TODO: `newLife` stats and look, the CUSTOMIZE row, the Attributes page, `look` in LifePortrait).
+
+**Tests:** new `web/test/new_life_setup.js` (sliders, limits, random ranges over 400 lives, small screens, and the Appearance page unlocked). `portraits.js`, `main_menu.js`, `motion.js`, `art_unique.js`, `popup_fit.js`, `undo.js`, `generations.js` and `android/test/page.js` pass. No Swift change.
+
+**Files touched:** CHANGELOG.md, web/src/engine.js, web/src/extras.js, web/src/ui.js, web/src/shell.html, web/dist/index.html, web/test/new_life_setup.js, android/page/android.js, android/test/page.js.
+
+**Not done / follow-ups:** The owner decides when Appearance unlocks (portraits arrived the same day). Face choices are not passed on to children. On a 375×667 screen the new-life page now scrolls a little.
+
 ### Fixed (Gulfstream sale appeared twice) – 2026-12-25, ChatGPT
 **What the owner asked for:** A Gulfstream G500 sale appeared twice in the life summary.
 
