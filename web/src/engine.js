@@ -151,6 +151,85 @@ function lname(k){const N=NAMES[nameKey(k)];return N?pick(N.l):pick(LAST)}
 // No two living brothers or sisters share a first name.
 function kidName(g,taken=[]){const used=[...taken,...C().people.filter(p=>p.rel==="child"&&p.alive).map(p=>p.first)];let n=fname(g);for(let i=0;i<40&&used.includes(n);i++)n=fname(g);return n}
 function mkPerson(rel,g,age,last,close){g=g||(ch(.5)?"male":"female");return{id:"p"+(S.nid++),first:rel==="child"&&C()?.people?kidName(g):fname(g),last:last||lname(),g,rel,age:Math.max(0,age),close,alive:true,looks:ri(15,95),smarts:ri(15,95),wealth:ri(10,90),crazy:ri(5,95)}}
+// ---------- Inherited faces ----------
+// dna is a person's 15 portrait picks: face, eyes, brows, ears, nose, mouth, hairstyle, shirt, beard, skin, hair color, eye color, cloth, graying, hair type (0 straight, 1 wavy, 2 coily).
+// It is saved on the player and on everyone they know, so a face never changes afterward. These draws never touch the simulation RNG.
+const DNA_MAX=[16,24,16,8,16,16,6,2,4,6,6,6,6,24],SKIN_ORDER=[2,4,0,5,1,3];//palette numbers from lightest to darkest
+// What people of one background look like: weights for the six skin tones (lightest first), then hair colors, eye colors, hair types and, if set, eye shapes to draw from.
+// Hair colors: 0 1 3 black, 5 dark brown, 4 brown, 6 blond, 2 red. Eye colors: 0 1 3 brown, 5 amber, 2 green, 4 blue.
+const DARK_HAIR=[0,1,3],BROWN_EYES=[0,1,3];
+const LOOKS_OF={
+ nordic:{skin:[6,4,0,0,0,0],hair:[6,6,6,6,4,4,4,5,2],eye:[4,4,4,4,2,2,0,5],type:[0,0,0,1]},
+ british:{skin:[5,5,0,0,0,0],hair:[4,4,4,4,5,5,6,6,2,0],eye:[4,4,4,2,2,0,3,5],type:[0,0,1]},
+ irish:{skin:[7,3,0,0,0,0],hair:[4,4,4,5,5,6,2,2,0],eye:[4,4,4,2,2,2,0,5],type:[0,0,1]},
+ european:{skin:[4,6,0,0,0,0],hair:[4,4,4,5,5,6,6,6,0],eye:[4,4,2,2,0,3,5],type:[0,0,0,1]},
+ mediterranean:{skin:[1,6,3,0,0,0],hair:[5,5,5,4,4,0,0,1,6],eye:[0,0,3,3,5,2,4],type:[0,1,1]},
+ mexican:{skin:[0,3,6,3,0,0],hair:[...DARK_HAIR,5],eye:[...BROWN_EYES,5],type:[0,0,1]},
+ brazilian:{skin:[1,3,3,2,1,1],hair:[...DARK_HAIR,5,5,4],eye:[...BROWN_EYES,5],type:[0,1,1]},
+ eastAsian:{skin:[3,6,2,0,0,0],hair:DARK_HAIR,eye:BROWN_EYES,type:[0],eyes:[1,2,3,9,12,20]},
+ malay:{skin:[0,2,6,2,0,0],hair:DARK_HAIR,eye:BROWN_EYES,type:[0,0,0,1],eyes:[1,3,8,12,17,20]},
+ southAsian:{skin:[0,1,4,4,1,0],hair:DARK_HAIR,eye:BROWN_EYES,type:[0,0,1]},
+ arab:{skin:[0,4,5,1,0,0],hair:[...DARK_HAIR,5],eye:[...BROWN_EYES,5],type:[0,1,1]},
+ egyptian:{skin:[0,2,5,3,0,0],hair:[...DARK_HAIR,5],eye:[...BROWN_EYES,5],type:[0,1,1]},
+ african:{skin:[0,0,0,1,4,5],hair:DARK_HAIR,eye:BROWN_EYES,type:[2]},
+ blackAmerican:{skin:[0,0,0,3,4,3],hair:DARK_HAIR,eye:BROWN_EYES,type:[2]},
+ maori:{skin:[0,1,4,4,0,0],hair:[...DARK_HAIR,5],eye:BROWN_EYES,type:[0,1,1]}};
+// Each country's usual backgrounds (listed more than once: more common), then names that point to another one.
+const COUNTRY_LOOKS={"United States":[["british","european","british","blackAmerican"],{blackAmerican:["Jamal"]}],Canada:[["british","european"],{southAsian:["Singh"],eastAsian:["Lee"]}],
+ "United Kingdom":[["british","british","british","british","british","british","british","blackAmerican"]],Ireland:[["irish"]],Australia:[["british"],{eastAsian:["Nguyen"]}],
+ "New Zealand":[["british"],{maori:["Ngata","Tamati","Henare","Parata"]}],Germany:[["european"]],France:[["european","mediterranean"]],Spain:[["mediterranean"]],Italy:[["mediterranean"]],Netherlands:[["european","nordic"]],
+ Sweden:[["nordic"]],Norway:[["nordic"]],Mexico:[["mexican"]],Brazil:[["brazilian"]],Argentina:[["mediterranean"]],Japan:[["eastAsian"]],"South Korea":[["eastAsian"]],China:[["eastAsian"]],India:[["southAsian"]],
+ Singapore:[["eastAsian"],{malay:["Rahman","Abdullah"],southAsian:["Singh","Kumar"]}],"United Arab Emirates":[["arab"],{southAsian:["Khan","Hussain"]}],
+ "South Africa":[["african"],{southAsian:["Naidoo","Pillay","Naicker"],european:["Botha","van der Merwe","Pretorius","Smith","Venter","du Plessis","Coetzee"]}],Nigeria:[["african"]],Egypt:[["egyptian"]],Kenya:[["african"]]};
+// Named characters who are in no country's name list.
+const NAMED_WOMEN=["Rae","Nia","Maren","Tess","Nell","Liora","Mina"],NAMED_MEN=["Leo","Ivo","Bram","Ari","Cato"];
+const DAUGHTER_HAIR=[[3,4,3,4,3,3],[3,4,3,2,3,4],[2,5,2,5,4,3]],SON_HAIR=[[0,1,1,1,0,1],[1,1,2,0,1,2],[0,2,0,2,2,0]];
+/** The hair art for a hairstyle pick. A face from before hair types keeps its old style, except that long hair and the bob are for women. */
+const hairOf=(d,sex)=>d[14]==null?(sex==="female"?[2,3,3,4,4,5]:[0,1,1,2,0,2])[d[6]]:(sex==="female"?DAUGHTER_HAIR:SON_HAIR)[d[14]][d[6]];
+function faceName(p){return p.first?[p.first,p.last].filter(Boolean).join(" "):p.name||p.nick||"Unknown"}
+function faceDraws(text){let seed=2166136261;for(const b of unescape(encodeURIComponent(text.trim().normalize("NFC").replace(/[\ud800-\udfff]/gu,"\ufffd"))))seed=Math.imul(seed^b.charCodeAt(0),16777619);//UTF-8 bytes
+ return n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n)}}
+/** What a face is drawn from: the name, plus the id for a second person with the same name. */
+function faceText(p){const name=faceName(p),same=S?.c?.people?.filter(x=>x.rel!=="pet"&&faceName(x)===name)||[];return p.id&&same.length>1&&same[0].id!==p.id?name+"|"+p.id:name}
+function ownDna(p){const draw=faceDraws(faceText(p));return DNA_MAX.map(n=>draw(n))}
+/** Male or female for someone known only by name. */
+function sexOf(p){const s=p.g||p.gender||(p.nick?"male":"");if(s)return s;const name=faceName(p),f=name.split(" ")[0],here=NAMES[S?.c?.country],has=(L,k)=>L?.[k].some(n=>n===f||name.startsWith(n+" "));
+ for(const L of [here,...Object.values(NAMES),{m:MALE,f:FEMALE},{m:NAMED_MEN,f:NAMED_WOMEN}]){const m=has(L,"m"),w=has(L,"f");if(m!==w)return m?"male":"female"}
+ return faceDraws(name+"|sex")(2)?"male":"female"}
+/** The background a name points to: the surname first, then the country the person lives in. */
+function lookOf(p,draw){const name=faceName(p),here=p.country||S?.c?.country,ends=n=>name.endsWith(" "+n),homes=Object.keys(NAMES).filter(k=>NAMES[k].l.some(ends));
+ const k=homes.includes(here)||!homes.length?here:homes[0],[usual,special]=COUNTRY_LOOKS[k]||COUNTRY_LOOKS["United States"],i=draw(usual.length);
+ return LOOKS_OF[Object.keys(special||{}).find(g=>special[g].some(n=>ends(n)||name.startsWith(n+" ")))||usual[i]]}
+/** The face of anyone who is not blood family: features from the name, coloring and hair from the background the name points to. An adopted child's surname says nothing, so theirs comes from the country. */
+function cultureDna(p,adopted){const out=ownDna(p),draw=faceDraws(faceText(p)+"|look"),L=lookOf(adopted?{first:p.first,country:p.country}:p,draw),any=a=>a[draw(a.length)];
+ let n=draw(L.skin.reduce((a,b)=>a+b,0)),r=0;while(n>=L.skin[r])n-=L.skin[r++];
+ out[9]=SKIN_ORDER[r];out[10]=any(L.hair);out[11]=any(L.eye);out[14]=any(L.type);if(L.eyes)out[1]=any(L.eyes);else if(out[1]===2)out[1]=0;return out}
+const skinRank=d=>SKIN_ORDER.indexOf(d[9]),hairType=d=>d[14]??(skinRank(d)>3?2:1),darkPick=(i,v)=>i===10?v!==2&&v!==6:v!==2&&v!==4;
+/** A child of a and b: features from either parent or new ones, a skin tone between theirs, hair and eye color and hair type from one of them. With one known parent, coloring follows that parent. */
+function childDna(p,a,b){const own=cultureDna(p),draw=faceDraws(faceName(p)+"|kin"),out=own.map((v,i)=>{if(i>5)return v;const r=draw(5);return r<2?a[i]:r<4&&b?b[i]:v}),o=b||a;
+ const [lo,hi]=[skinRank(a),skinRank(o)].sort((x,y)=>x-y),r=(hi-lo)%2?lo+(hi-lo-1)/2+draw(2):(lo+hi)/2;out[9]=SKIN_ORDER[r];
+ for(const i of [10,11]){const [x,y]=draw(2)?[a,o]:[o,a];out[i]=r>2&&!darkPick(i,x[i])?y[i]:x[i]}
+ out[14]=hairType(draw(2)?a:o);return out}
+/** A parent worked out from their child k: the two parents split the child's features, and their skin tones sit evenly around the child's. */
+function parentDna(p,k,father){const own=cultureDna(p),draw=faceDraws(faceName(k)+"|parents"),out=own.map((v,i)=>i<6||i===10||i===11?(draw(2)===+father?k.dna[i]:v):v);
+ const r=skinRank(k.dna),gap=draw(4)===0&&r>0&&r<5?(draw(2)===+father?1:-1):0;out[9]=SKIN_ORDER[r+gap];out[14]=hairType(k.dna);
+ for(const i of [10,11])if(r+gap>2&&!darkPick(i,out[i]))out[i]=k.dna[i];return out}
+/** Gives a face to the player and everyone they know who has none yet: new people, and saves from before faces were saved. */
+function settleFaces(c){if(!c?.people)return;const line=S?.tree||[],last=line[line.length-1],played=p=>last&&/^(mother|father)$/.test(p.rel)&&faceName(p)===faceName(last);
+ // Faces saved before looks followed names are drawn once more. The player, and a parent you once played, keep theirs.
+ const redo=c.looksV!==2;if(redo){c.looksV=2;for(const p of c.people)if(!(p.dna&&played(p)))delete p.dna}
+ if(!c.dna)c.dna=ownDna(c);
+ const need=c.people.filter(p=>!p.dna&&p.rel!=="pet");
+ for(const p of need)if(p.rel==="mother"||p.rel==="father")p.dna=parentDna(p,c,p.rel==="father");else if(p.rel!=="sibling"&&p.rel!=="child")p.dna=cultureDna(p);
+ const par=father=>c.people.find(p=>p.rel===(father?"father":"mother"))?.dna||parentDna({name:faceName(c)+(father?"|father":"|mother")},c,father);
+ const other=c.people.find(p=>p.rel==="spouse"&&p.alive)||c.people.find(p=>isRomantic(p.rel));
+ for(const p of need)if(p.rel==="sibling")p.dna=childDna(p,par(false),par(true));else if(p.rel==="child")p.dna=wasAdopted(p)?cultureDna(p,true):childDna(p,c.dna,other?.dna);
+ if(redo&&c.preg?.dna&&other)c.preg.dna=other.dna;
+ for(const p of [...(c.ed?.mates||[]),...(c.ed?.staff||[]),...(c.job?.team||[]),...(c.props||[]).map(x=>x.tn),...(c.prison?.inmates||[]),...Object.values(c.staff||{}),c.pm])if(p&&!p.dna)p.dna=cultureDna(p);
+ if(last&&!last.dna)for(let i=line.length-1,k=c;i>=0&&!line[i].dna;k=line[i--])line[i].dna=(k===c&&c.people.find(played)?.dna)||parentDna(line[i],k,line[i].g==="male")}
+// Older saves only say in the life story that a child was adopted.
+function wasAdopted(p){const said=["You adopted "+p.first+",","adopted a baby son, "+p.first+"!","adopted a baby daughter, "+p.first+"!"];return S.log.some(y=>y.e.some(e=>{const t=Array.isArray(e)?e[0]:e;return typeof t==="string"&&said.some(s=>t.includes(s))}))}
+const dnaOf=p=>{if(p&&!p.dna)settleFaces(C());return p?.dna};
 function traitsOf(p){if(p.looks==null){p.looks=ri(20,90);p.smarts=ri(20,90);p.wealth=ri(10,80);p.crazy=ri(5,90)}return p}
 function mkPet(species,o){o=o||{};const P=PETS[species];const br=o.breed||(PET_BREEDS[species]?pick(PET_BREEDS[species]):P.noun);
  return{id:"p"+(S.nid++),first:o.first||pick(PET_NAMES),last:"",g:o.g||(ch(.5)?"male":"female"),rel:"pet",species,breed:br,color:o.color||pick(PET_COLORS[species]||PET_COLORS.other),age:o.age||0,life:o.life||ri(P.life[0],P.life[1]),mo:o.mo||P.mo,pk:o.pk||null,close:ri(70,90),hl:o.hl??ri(55,95),hp:o.hp??ri(55,95),sm:o.sm??ri(20,90),cz:o.cz??ri(10,80),alive:true}}
@@ -187,7 +266,7 @@ function newLife(first,last,gender,opts){opts=opts||{};
  const sibs=ppl("sibling").map(p=>`${relLabel(p).toLowerCase()} ${p.first} (${p.age})`);
  if(sibs.length)write(`You have an older ${list(sibs)}.`);
  if(hasCond("asthma"))write("You were born with asthma.");
- c.why=factors();NK=null;
+ c.dna=cultureDna(c);settleFaces(c);c.why=factors();NK=null;
 }
 
 // Fill in any fields a saved game is missing (older versions).
@@ -198,7 +277,7 @@ function normalize(s){const c=s.c,b=blankCharacter();if(!c.country)c.country="Un
  if(c.ed.stage==="college"&&!c.ed.program){c.ed.program="university";c.ed.years=4}
  if(c.car&&c.car.cond==null)c.car.cond=70;if(!c.cars)c.cars=[];
  if(!s.fav)s.fav=DEFAULT_FAV.slice();
- repairActorNames(c.actor);
+ repairActorNames(c.actor);settleFaces(c);
  return s}
 // Old saves (v1) get the new fields with sensible defaults.
 function migrate(s){

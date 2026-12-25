@@ -287,15 +287,15 @@ function obituary(){const c=C(),he=c.g==="male"?"he":"she",his=c.g==="male"?"his
  if(!L.length)L.push(gpick([`${He} always said ${he}'d get around to the big stuff someday.`,`${His} favorite chair is still by the window.`,`Neighbors remember ${his} terrible singing in the shower.`],"tail"));
  b+=" "+gpick(L,"fact");
  return[a,b]}
-function graveOf(){const c=C();return{first:c.first,last:c.last,g:c.g,born:c.born||c.city,country:c.country,age:c.age,cause:c.cause,net:netWorth(),gen:S.gen||1}}
+function graveOf(){const c=C();return{first:c.first,last:c.last,g:c.g,born:c.born||c.city,country:c.country,age:c.age,cause:c.cause,net:netWorth(),gen:S.gen||1,dna:dnaOf(c)}}
 function continueAs(id){const old=C();if(old.alive)return R("You're still alive.",false);const k=heirKids().find(p=>p.id===id);if(!k)return R("Pick one of your children.",false);
  const sh=heirShare(id),P=sh.P,sold=new Set(P.sold.map(a=>a.o)),gen=(S.gen||1)+1,parentRel=old.g==="male"?"father":"mother";
  S.tree=(S.tree||[]).concat([graveOf()]);
- const n=blankCharacter();Object.assign(n,{first:k.first,last:k.last||old.last,g:k.g,age:k.age,country:old.country,cit:[old.country],city:old.city,born:old.city,orient:rnd()<.86?"straight":rnd()<.5?"gay":"bi"});
+ const n=blankCharacter();Object.assign(n,{first:k.first,last:k.last||old.last,g:k.g,dna:dnaOf(k),looksV:2,age:k.age,country:old.country,cit:[old.country],city:old.city,born:old.city,orient:rnd()<.86?"straight":rnd()<.5?"gay":"bi"});
  n.iq=k.smarts??ri(20,85);n.looks=k.looks??ri(20,90);n.st={health:ri(75,100),mood:ri(40,65),smarts:n.iq,charm:n.looks,energy:100};
  const a=k.age,e=n.ed;if(a>=18){e.stage="finished";e.diploma=true}else if(a>=5){e.stage=a>=14?"high":a>=11?"middle":"elementary";e.grades=Math.min(95,Math.max(35,n.iq+ri(-10,15)))}
  // Family: the parent you played is gone, your spouse is now the child's other parent, your other children are their siblings, and the pets come along.
- const ppl0=[{id:"p"+(S.nid++),first:old.first,last:old.last,g:old.g,rel:parentRel,age:old.age,close:Math.max(50,k.close||70),alive:false,looks:old.looks,smarts:old.st.smarts,wealth:50,crazy:30}];
+ const ppl0=[{id:"p"+(S.nid++),first:old.first,last:old.last,g:old.g,rel:parentRel,age:old.age,close:Math.max(50,k.close||70),alive:false,looks:old.looks,smarts:old.st.smarts,wealth:50,crazy:30,dna:dnaOf(old)}];
  const sp=old.people.find(p=>p.rel==="spouse"&&p.alive);if(sp)ppl0.push({...sp,rel:sp.g==="male"?"father":"mother",close:ri(55,90),liveIn:false});
  for(const p of old.people){if(p.id===k.id||!p.alive)continue;if(p.rel==="child")ppl0.push({...p,rel:"sibling",close:ri(45,85)});else if(p.rel==="pet")ppl0.push({...p})}
  n.people=ppl0;n.wealth=old.wealth;

@@ -7,6 +7,10 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ### State of the game right now
 - **Movie director career (newest entries): waiting for the owner to look at it. It is on `claude/project-thread-1yfdym`, not live.** Web has round two: your own scripts, five big studios, paying for films yourself, five rated budget sliders, one awards season shared with acting, and a writing talent built in Activities > Mind & Body > Writing. The iPhone has round one only (scripts, casting, four sliders, releases, awards); its screens build but have not been looked at. Older lines below that say producing/directing is not started are out of date.
+- Looks fit names, countries and gender (web only, newest entry): `COUNTRY_LOOKS` and `LOOKS_OF` in `web/src/engine.js`. A new country needs a line in `COUNTRY_LOOKS`.
+- Family portraits look related (web only): faces are saved as `dna` on the player and everyone in Relationships, and children inherit from both parents.
+- Stat bars always move the way their +/- says (web only). The +/- is the total since the player last saw the bars.
+- Headstone screen: Continue and Turn back the clock stay on screen on every phone size (web only, newest entry).
 - Garage sales log once (web and Android source). Swift already called sellGarage directly.
 - Web + Swift source: newborns have one of four short styles and Adult previews show age 25.
 - Web + Swift source: Style C portraits in the header, relationships, person cards and prompts. Android packs the web version. Native build needs verification.
@@ -100,7 +104,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - 2026-12-25 Claude: Android port. Batches 1 (app shell), 2 (saves), 3 (every screen) and 4 (speed) are done and batch 5 (Google Play) is started; what is left is listed in `android/README.md`.
 - 2026-12-24 Claude: the deeper actor and CEO paths are combined in one commit on top of the live playtest fixes. The code is finished in web and Swift; a stress test with odd play and the owner's approval come before the push.
 - 2026-12-20 Claude: playtest bugs fixed in web + Swift (Swift uncompiled); `node web/test/playtest.js 200 <seed>` is the 200-life stress test (see newest entry). Balance (lung cancer deaths, long prison years) not tuned.
-- Character portraits: standalone studio remains at /TrueLife/portraits/. In-game faces use the v4 layers. Unstructured narrative mentions may lack a face or match the wrong person. No full eight-stage aging, ancestry or inheritance system yet.
+- Character portraits: standalone studio remains at /TrueLife/portraits/. In-game faces use the v4 layers. Unstructured narrative mentions may lack a face or match the wrong person. Family faces are inherited on the web (Swift still draws every face from the name). Looks follow names and countries on the web only. No full eight-stage aging yet. Only six hairstyles exist: there are no long styles for men, no braids or locs, no wavy or tied-back hair, no headscarves and no gray-haired styles.
 - **Riot mini-game:** planned as a snake-style game where you gather 10 inmates and then the riot happens (injuries, deaths, extended sentence). For now it is a prompt (`riotPrompt`/`resolveRiot` in `web/src/actions.js`; `Core/PrisonLife.swift`). Build the game once portraits exist.
 - Icon work: approved 180 designs integrated; remaining artwork checklist is historical and should be reconciled against the actual 850-file inventory. Do not redraw `prison_cell` (already present). Dynamic named-person selectors intentionally retain generic symbols pending portrait system.
 - Icon UI Playwright and Swift build remain unverified due to missing browser executable and Swift toolchain in this executor.
@@ -285,6 +289,109 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 **Files touched:** `web/src/{work,engine,extras,actions,loans,screens2,ui,dev}.js`, `web/src/shell.html`, `web/tools/export_world.js`, `web/test/director.js`, `web/dist/index.html`, `TrueLife/Core/{Directing,ActingDepth,Actions,Aging,CareerLife,Dev,Events,Factors,Fame,FinanceSummary,Game,Generations,Grave,Loans,Market,Models}.swift`, `TrueLife/Views/{DirectorScreens,DevConsole,MainView,RootView,Screens,WorkScreens}.swift`, `TrueLife/App/GameStore.swift`, `TrueLife/Resources/Content/world.json`, `Tests/LifeSimCoreTests/CoreTests.swift`, `Tests/ScreenTour/ScreenTour.swift`, `CHANGELOG.md`.
 
 **Not done / follow-ups:** The owner has not approved the release. iPhone batch: build in Xcode, run the 13 new screen-tour steps, and check the look, above all the budget sliders. New buttons have no pictures yet because none of the existing ones fit. Producing and owning a studio are not built.
+### Fixed (Android emulator check fails since the portraits) – 2026-12-25, Claude
+**What the owner asked for:** the Android port; its automatic check has failed since the character portraits went in.
+
+**What changed for the player:** None. The game was not at fault.
+
+**How it works (code):**
+- `.github/workflows/android-build.yml`: the emulator now uses the `swangle_indirect` graphics renderer. With the old one (`swiftshader_indirect`) the emulator program itself crashed once portraits were on screen: 4 of 4 runs with portraits, 0 of 2 without. With the new one, 2 of 2 runs with portraits passed. Memory was not the cause (over 7 GB free).
+- `GameTest.kt`: the ten-year test tapped a dropdown for ever when a fight popup came up. It now skips dropdowns, and allows more time because the new renderer is slower.
+
+**Web ↔ Swift parity:** Not affected.
+
+**Tests:** GitHub run 51858581220: all 7 emulator tests pass with portraits on.
+
+**Files touched:** `.github/workflows/android-build.yml`, `GameTest.kt`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** portraits have not been seen on a real Android phone.
+
+### Changed (looks fit each character's name, culture and gender) – 2026-12-25, Claude
+**What the owner asked for:** "Make sure the hairstyles match the gender, the culture, the race, all of that stuff. It should make sense. I want the characters' looks and feels and everything to match their names and their cultures and where they live."
+
+**What changed for the player:**
+- Skin, hair color, eye color, hair type and hairstyle now fit the character's surname and country. The surname decides first (Chioma Okafor looks Nigerian wherever you live); an unknown surname uses the country the player lives in. Some countries have more than one background, split by surname (South Africa, Singapore, Canada, New Zealand, Australia, United Arab Emirates) or by chance (United States: 1 in 4 people Black; United Kingdom: 1 in 8).
+- Long hair, the bob and the puffs are only for women. Men get the buzz cut, the quiff or curls. Women get long hair, the bob, curls or puffs. Straight hair never gets curls or puffs, and men with coily hair never get the quiff.
+- New blond hair color. Red and blond hair and blue and green eyes no longer appear on friends and strangers with dark skin.
+- People known only by name (staff, tenants, strangers in prompts) are drawn as the gender their first name or role suggests.
+- New lives get a face that fits the chosen country. In existing saves the player's own face stays; only a man or boy with long hair or a bob gets a short style. Friends, partners and coloring in the family are drawn once more. Parents and siblings keep the skin tone from the first family fix. Children are blended again if the partner changed.
+
+**How it works (code):**
+- Web: `engine.js` → `LOOKS_OF` (weights per background), `COUNTRY_LOOKS` (backgrounds per country and surname exceptions), `lookOf`, `cultureDna` (replaces `ownDna` for everyone but old players), `sexOf`, `hairOf` with `DAUGHTER_HAIR` / `SON_HAIR`, `faceText`; `childDna` and `parentDna` also pass on hair type; `settleFaces` redraws old saves once and also covers classmates, teachers, coworkers, tenants, inmates and staff. `newLife` uses `cultureDna`. `ui.js` → `faceModel`, `previewPortrait`, roles in `promptPeople`, a seventh palette (used only for blond hair). `activities.js` → adoption offers carry their face. `actions.js` → adopted baby. `extras.js` → `continueAs`.
+- Swift: nothing yet.
+- Save: `dna` has a 15th number (0 straight, 1 wavy, 2 coily); `c.looksV` = 2 marks a save whose faces were redrawn. No draw uses the simulation RNG.
+
+**Web ↔ Swift parity:** web only (Swift TODO: all of the above, together with the family fix, plus the blond palette in `PortraitVectors.json`).
+
+**Tests:** `web/test/portraits.js` adds looks per country, name lookups, hairstyles for each gender in all 26 countries, gender from names, and saves from the first family fix: pass. The other web test files pass (`business` and `social_shot` ran out of time in the big run and passed when run again). `play.js` and `playtest.js` were not run. A page of 12 countries was checked by eye.
+
+**Files touched:** CHANGELOG.md, web/src/engine.js, web/src/actions.js, web/src/activities.js, web/src/extras.js, web/src/ui.js, web/dist/index.html, web/test/portraits.js.
+
+**Not done / follow-ups:** Swift port. Art still missing: more men's styles, braids, locs, afro, wavy and tied-back hair, older styles, headscarves and turbans, more skin tones.
+### Fixed (a stat bar went down in red beside a "+") – 2026-12-25, Claude
+**What the owner asked for:** "when I gain a stat, like if my mood goes up, the bar will go down ... It'll say plus whatever, but then the bar will go down and red. So fix that."
+
+**What changed for the player:**
+- The +/- beside a main stat bar is now the total change since the bars were last in view, so it always matches the bar. Before, the bar moved by everything that had happened, but the number was only from the last action or choice (lose 20, then gain 5: "+5" beside a red falling bar).
+- Tapping quickly while a bar was still dropping no longer makes the next gain look like a loss. The bar starts from the true value.
+- Changes that cancel out show no number. Looking around without doing anything keeps the numbers that were there.
+- On pages with bars where lower is better (stress, addictions, temper), a drop now shows green and a rise red.
+
+**How it works (code):**
+- Web: `web/src/ui.js` → `statNet()` runs in `drawMain` after the page, prompt and cover are drawn. It compares the stats with `ui.statSeen`, the values at the last redraw with nothing covering the bars, and writes `ui.statDelta`. `setStatDelta(L)` now only marks that something was done; `resetStatDelta()` clears it (new life, switched life, heir, turning back the clock). `barsAfter` starts from the real old value when the halfway position would make the bar run backwards. `statRow` marks inverted rows with `inv`. `ui.barWho` uses the life id, so a name change no longer loses held bars.
+- Swift: unchanged. No new save fields.
+
+**Web ↔ Swift parity:** web only (Swift TODO: check `StatBarRow`/`LiveBar` for the same mismatch). Android gets it from the web game.
+
+**Tests:** new `web/test/bar_direction.js`: pass. A random player over three seeds found 12 wrong-way bars in about 340 taps before the fix and 0 after. `motion`, `undo`, `main_menu`, `menus`, `generations`, `popup_fit`, `portraits`: pass.
+
+**Files touched:** `web/src/ui.js`, `web/dist/index.html`, `web/test/bar_direction.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** iPhone check, in the next batch.
+
+
+### Fixed (family portraits did not look related) – 2026-12-25, Claude
+**What the owner asked for:** "Im white but my entire family is black. That needs to be fixed please."
+
+**What changed for the player:**
+- Parents, brothers, sisters and children now look related. A child's skin tone is always between their parents' tones, and hair and eye color come from one of the two parents. Each facial feature has a 40% chance of coming from one parent, 40% from the other and 20% of being new.
+- The player's own face does not change. For a new life or an older save, the parents are worked out from the player: the same skin tone, or (1 in 4) one step lighter and one step darker.
+- Partners, friends and everyone else keep the face they had. A child blends the player and the partner from the time of the pregnancy. Adopted children keep their own look, the same one shown in the adoption prompt.
+- Existing saves are corrected when they load. After that a face stays the same, also when a name changes or someone else has the same name. Continuing as your child keeps every face, and the family line shows the same faces.
+
+**How it works (code):**
+- Web: `engine.js` → `DNA_MAX`, `SKIN_ORDER`, `faceName` (moved from ui.js), `faceDraws`, `ownDna` (the old draw from the name, same results), `childDna`, `parentDna`, `settleFaces`, `wasAdopted`, `dnaOf`. `newLife` and `normalize` call `settleFaces`. `ui.js` → `faceModel` reads `p.dna`; `save` settles new people first; `lifeInfo` carries `dna`. `activities.js` → `birth(c,text,twins,dna)`, `adoptChild`, `fertility`, `yBirth`. `actions.js` → the baby action. `extras.js` → `graveOf`, `continueAs`.
+- Swift: nothing yet.
+- New save field `dna` (14 small numbers) on the player, people in Relationships, `c.preg`, `S.tree` entries and saved-life rows. It is filled in on load, and no draw uses the simulation RNG. In an older save a child from a past relationship is blended with the current partner, because the save does not say who the other parent was.
+
+**Web ↔ Swift parity:** web only (Swift TODO: the same functions, `dna` as an optional field, and `LifePortrait` reading it).
+
+**Tests:** `web/test/portraits.js` adds 400 random families, the reported Larsen family, older saves, name changes, 200 births, adoption and heirs: pass. `web/test/love_children.js` had been failing since portraits were added (its stand-in page had no `portrait`), now passes. All other web test files pass except `play.js` and `playtest.js`, which were not run; `business`, `ddshot`, `social_shot` and `meet` failed once while several ran together and passed when run again.
+
+**Files touched:** CHANGELOG.md, web/src/engine.js, web/src/actions.js, web/src/activities.js, web/src/extras.js, web/src/ui.js, web/dist/index.html, web/test/portraits.js, web/test/love_children.js.
+
+**Not done / follow-ups:** Swift port. About a third of boys and men get the long straight hair or the bob, because only six hairstyles exist. Friends and strangers do not reflect their country.
+
+### Fixed (Continue cut off on the headstone on small phones) – 2026-12-25, Claude
+**What the owner asked for:** bugs that are found can be fixed and pushed without asking. The headstone's Continue button ran off the bottom of a 375x667 screen after portraits were added to it.
+
+**What changed for the player:**
+- Continue and Turn back the clock stay fixed at the bottom of the headstone screen. A long obituary or acting career scrolls behind them.
+- On screens up to 740 tall the stone is tighter: smaller candle and grass, closer lines.
+
+**How it works (code):**
+- Web: `web/src/ui.js` → `tombHtml` wraps the two buttons in `.tfoot`; `web/src/shell.html` → `.tfoot` is sticky, plus a `max-height:740px` rule.
+- Swift: unchanged.
+
+**Web ↔ Swift parity:** web only. The iPhone headstone was not checked for this. Android gets it from the web game.
+
+**Tests:** `web/test/grave_shot.js` now checks both buttons at five sizes from 320x568 to 430x932, with a normal and a very long obituary: pass. `undo`, `main_menu`, `generations`, `actor_legacy`: pass.
+
+**Files touched:** `web/src/ui.js`, `web/src/shell.html`, `web/dist/index.html`, `web/test/grave_shot.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** check the iPhone headstone with a portrait on an iPhone SE in the next batch.
+
+
 ### Fixed (Gulfstream sale appeared twice) – 2026-12-25, ChatGPT
 **What the owner asked for:** A Gulfstream G500 sale appeared twice in the life summary.
 
