@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **The iPhone app compiles (Swift, newest entry).** Built with Xcode 26.6 on a GitHub Mac on 2026-12-25, and an automatic tour opened 190 screens and popups in the iPhone simulator with 0 crashes. Nobody has looked at the pictures yet, so layout is unchecked. Older lines below that say "SwiftUI views not compiled" or "native build pending" are out of date on compiling only.
 - Deeper actor path (web + Swift, newest entry; SwiftUI views not compiled): stat-based casting with age brackets, safe or risky auditions, new casting lists every year, flops and cold streaks, slower and fading fame, set events, one awards season a year with a rival, and long franchise contracts with contract talks, a final film and spoiler prompts. Running a company yourself while under a franchise contract now costs stress and company performance. Pushed 2026-12-25 with the owner's approval.
 - Quarterly earnings and activist investors for public companies, stats and karma shaping a CEO's results and odds, and ten CEO stress-test fixes (web + Swift, newest entry; SwiftUI views only parse-checked).
 - Deeper CEO path (web + Swift, newest entry; SwiftUI views not compiled): 90 industries in 13 groups, private vs public growth, IPO roadshow, insider trading, yearly checks, drug trials, succession, health effects, 20% tax on gains.
@@ -135,6 +136,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **Playable build:** GitHub Pages, https://nsilano.github.io/TrueLife/ (deployed by `.github/workflows/deploy-pages.yml` on every push to the dev branch). The claude.ai artifact is retired and frozen at commit `7029537`.
 
 ### Known bugs and failing tests
+- 2026-12-25 Claude: `swift test` 168/168 on Linux, now also run by GitHub on every Swift push (`.github/workflows/ios-build.yml`). Two harmless "will never be executed" compiler warnings: `Acting.swift:642`, `Market.swift:122`.
 - 2026-12-25 Claude: `swift test` 168/168 on Linux (SwiftUI views only parse-checked). Web suite: 161 files, no known permanent failures. The tests that used to fail at random (work, casino, roul, race, jet_vacation_ui, celebrity, promo, caanim, stolen_car, traits, lottery, nolicense, visa, career_life) now start from a fixed setup. Older lines below are history.
 - 2026-12-24 Claude: `swift test` 142/142 on Linux (SwiftUI views not built). These tests fail at random, and also did before this change: web `work.js` (`yrs0` of null), `race.js`, `jet_vacation_ui.js` (depends on the birth country), `celebrity.js`; Swift `testVisasAndDualCitizenship` (about 1 in 200).
 - 2026-12-24 Claude: `swift test` passes 124/124 on Linux (SwiftUI views not built). Web suite: icon_audit_render, icon_audit_ui, meet, moveout_shot, shot2, shot3 fail, and fail the same without the newest change. `play.js` needs about two minutes.
@@ -149,7 +151,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - See the build and test status above.
 
 ### Next steps (in priority order)
-0. Build in Xcode to check the changed SwiftUI screens (franchise page, person page, dev console). Producing and directing will be a separate special career (owner asked for it to start on 2026-12-25); burnout and sabbaticals are not wanted.
+0. Look at the simulator pictures (the `screens` download on the GitHub run, kept 7 days) and fix any layout problems; the app builds, but no one has checked how it looks. Producing and directing will be a separate special career (owner asked for it to start on 2026-12-25); burnout and sabbaticals are not wanted.
 - Owner decides two balance questions from the 20,000-life playtest: acting pays far more than any other path, and some prompts repeat a lot ("Fit to film?", prison contraband).
 - Owner picks the next Acting/Business ideas from the list Claude sends in chat (new features, not fixes). Then build the owner's own version of the Business career.
 - The 100,000-life playtest was stopped by the owner; the two career playtests replaced it.
@@ -178,6 +180,27 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Fixed (The iPhone app compiles for the first time) – 2026-12-25, Claude
+**What the owner asked for:** "Tackle all of that now", which included the iPhone version: its screens had never been built or tested.
+
+**What changed for the player:**
+- The iPhone app now builds and opens. No text, numbers, odds or layout were changed on purpose. Web: none.
+
+**How it works (code):**
+- Web: None.
+- Swift: `Core/Models.swift` renames the save type `State` to `GameState`, because it hid SwiftUI's `@State` and broke every screen that used it. Saves are unaffected (the name is not stored). `Core/Game.swift` splits `person(_:)`, and `Core/Acting.swift` splits `seriesRenewalChance`, into shorter expressions Xcode can type-check, with the same results.
+- Swift views: `RootView.swift` has one `@State` per line in `SpeechPopup`, drops an unused older `RouletteWheel` that had the same name as the current one, and `rouletteTable` returns its view directly. `WorkScreens.swift` moves the actor team text to `teamDesc`. `DevConsole.swift` uses `ForEach` instead of `for` for its chips.
+- Tooling: `.github/workflows/ios-build.yml` runs `swift test` on Linux and builds the app on a GitHub Mac on every push that touches Swift (free while the repository is public). Put `[tour]` in a commit message to also open every screen in the simulator and keep the pictures for 7 days (`Tests/ScreenTour/`; it is copied into the app only for that run and never ships).
+- New data, save fields or migrations: None.
+
+**Web ↔ Swift parity:** Swift only; the web version did not have these problems.
+
+**Tests:** `swift test` 168/168 pass. Xcode 26.6 simulator build passes. The tour opened 190 screens and popups with 0 crashes and saved 279 pictures; the pictures have not been reviewed. The `Acting.swift` split was made after that run.
+
+**Files touched:** `.github/workflows/ios-build.yml`, `Tests/ScreenTour/ScreenTour.swift`, `Tests/ScreenTour/run.sh`, `Tests/LifeSimCoreTests/CoreTests.swift`, `TrueLife/App/GameStore.swift`, `TrueLife/Core/Models.swift`, `TrueLife/Core/Game.swift`, `TrueLife/Core/Acting.swift`, `TrueLife/Views/RootView.swift`, `TrueLife/Views/WorkScreens.swift`, `TrueLife/Views/DevConsole.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Review the pictures for layout problems. Not run on a real iPhone; that and TestFlight need Apple signing and a real bundle id (it is still `com.example.truelife`).
+
 ### Fixed (Memoirs that always lost money, lost visa warnings, and web tests that failed at random) – 2026-12-25, Claude
 **What the owner asked for:** push the actor and CEO features, then deal with the web tests that still fail now and then ("Tackle all of that now").
 

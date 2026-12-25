@@ -6,7 +6,7 @@ on:
   push:
     branches:
       - claude/youthful-edison-smj6nu
-      - claude/project-thread-jjuidy
+      - 'claude/project-thread-*'
     paths:
       - "TrueLife/**"
       - "TrueLife.xcodeproj/**"
@@ -52,9 +52,9 @@ jobs:
           grep -E "warning:" build.log | sort -u | head -40 || true
 
       # Opens every screen in the simulator and keeps a picture of each one.
-      # Runs when started by hand (Actions tab) or on the side branch.
+      # Runs when the pushed commit's message contains [tour], or when started by hand.
       - name: Screen tour
-        if: github.event_name == 'workflow_dispatch' || github.ref_name == 'claude/project-thread-jjuidy'
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[tour]')
         run: |
           set -o pipefail
           Tests/ScreenTour/run.sh prepare

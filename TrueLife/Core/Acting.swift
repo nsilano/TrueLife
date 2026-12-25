@@ -329,7 +329,8 @@ extension Game {
     // After season nine the discount compounds, without a fixed season limit.
     func seriesRenewalChance(_ season: Int, _ impact: Int, _ retention: Int, _ critical: Int) -> Double {
         let audience = (2 * retention + impact + critical) / 4
-        return Double(min(95, (2 * impact + 2 * retention + audience) / 5)) / 100 * pow(0.95, Double(max(0, season - 9)))
+        let base = Double(min(95, (2 * impact + 2 * retention + audience) / 5)) / 100
+        return base * pow(0.95, Double(max(0, season - 9)))
     }
     func finishSeries(annual: Bool = false) {
         guard var a = c.actor, var show = a.show, show.year < c.age else { return }
