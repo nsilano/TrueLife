@@ -20,6 +20,8 @@ const {chromium}=require("playwright"),{execFileSync}=require("child_process"),f
   const back=()=>pg.evaluate(()=>androidBack()),st=f=>pg.evaluate(f),shot=async n=>{if(process.env.SHOT_DIR){await pg.waitForTimeout(700);await pg.screenshot({path:path.join(process.env.SHOT_DIR,`android_${w}x${hh}_${n}.png`)})}},s=` (${w}x${hh})`;
   await pg.goto(base+"/game/index.html");await pg.waitForSelector('[data-a="born"]');await shot("new");
   T("first start: Back leaves the app"+s,await back()===false);
+  await pg.tap('[data-a="nlpage"][data-x="stats"]');T("Back leaves the attributes page"+s,await back()===true&&await pg.isVisible('[data-a="born"]'));
+  await pg.tap('[data-a="nlpage"][data-x="look"]');T("Back leaves the appearance page"+s,await back()===true&&await pg.isVisible('[data-a="born"]'));
   await pg.tap('[data-a="born"]');
   T("fonts load from the app"+s,await st(async()=>{const l=await Promise.all([500,600,700,800].map(x=>document.fonts.load(x+' 16px "Baloo 2"')));return l.every(x=>x.length===1)}));
   await st(()=>{const c=__T.C();c.age=30;c.money=100000;__T.S().pending=null;Object.assign(__T.ui,{modal:null,mq:[]});__T.renderMain()});

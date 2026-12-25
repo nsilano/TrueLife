@@ -16,7 +16,7 @@ window.androidBack = function () {
     if (out) out.click();
     return true;
   }
-  if (cover) return tap(cover, '[data-a="heirback"]', '[data-a="cancelSetup"]');
+  if (cover) return tap(cover, '[data-a="heirback"]', '.nlx[data-a="nlpage"]', '[data-a="cancelSetup"]');
   if (page) return tap(page, "#pgb");
   return false;
 };
