@@ -7,6 +7,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ### State of the game right now
 - **Movie director career (newest entries): waiting for the owner to look at it. It is on `claude/project-thread-1yfdym`, not live.** Web has round two: your own scripts, five big studios, paying for films yourself, five rated budget sliders, one awards season shared with acting, and a writing talent built in Activities > Mind & Body > Writing. The iPhone has round one only (scripts, casting, four sliders, releases, awards); its screens build but have not been looked at. Older lines below that say producing/directing is not started are out of date.
+- Inside a menu, result popups keep their bars still; the total plays once on the main bars when the player leaves (web only, newest entry).
 - Looks fit names, countries and gender (web only, newest entry): `COUNTRY_LOOKS` and `LOOKS_OF` in `web/src/engine.js`. A new country needs a line in `COUNTRY_LOOKS`.
 - Family portraits look related (web only): faces are saved as `dna` on the player and everyone in Relationships, and children inherit from both parents.
 - Stat bars always move the way their +/- says (web only). The +/- is the total since the player last saw the bars.
@@ -296,6 +297,25 @@ _Last updated: 2026-12-25 by Claude · branch `claude/project-thread-txomn3` (no
 **Files touched:** `web/src/{work,engine,extras,actions,loans,screens2,ui,dev}.js`, `web/src/shell.html`, `web/tools/export_world.js`, `web/test/director.js`, `web/dist/index.html`, `TrueLife/Core/{Directing,ActingDepth,Actions,Aging,CareerLife,Dev,Events,Factors,Fame,FinanceSummary,Game,Generations,Grave,Loans,Market,Models}.swift`, `TrueLife/Views/{DirectorScreens,DevConsole,MainView,RootView,Screens,WorkScreens}.swift`, `TrueLife/App/GameStore.swift`, `TrueLife/Resources/Content/world.json`, `Tests/LifeSimCoreTests/CoreTests.swift`, `Tests/ScreenTour/ScreenTour.swift`, `CHANGELOG.md`.
 
 **Not done / follow-ups:** The owner has not approved the release. iPhone batch: build in Xcode, run the 13 new screen-tour steps, and check the look, above all the budget sliders. New buttons have no pictures yet because none of the existing ones fit. Producing and owning a studio are not built.
+### Changed (stat animations wait until you leave a menu) – 2026-12-25, Claude
+**What the owner asked for:** while the player is in any menu, not just Activities, hold the stat increase or decrease animation until they leave, then add up everything they did and change the stats. Approved to go live on 2026-12-25.
+
+**What changed for the player:**
+- A result popup opened inside a menu still shows the new value and its +/-, but its stat bars stand still. The movement plays once, as a total, on the main bars after leaving (the total itself is in the entry below).
+- Popups on the main screen (yearly events) move as before. Bars that exist only inside a menu (a person's relationship, grades) still move there.
+
+**How it works (code):**
+- Web: `web/src/ui.js` → `popEnter` skips bars with a known change while `ui.stack` is not empty.
+- Swift: none yet. No new save fields.
+
+**Web ↔ Swift parity:** web only (Swift TODO: still bars in popups over a menu, and the total from the entry below). Android gets it from the web game.
+
+**Tests:** new `web/test/menu_stats.js` (three actions across two pages, all four tabs, a menu that closes itself, a name change, cancelling out, Reduce Motion): pass. `motion.js`, `bar_direction.js`, `grave_shot.js`: pass.
+
+**Files touched:** `web/src/ui.js`, `web/dist/index.html`, `web/test/menu_stats.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** iPhone port, in the next batch.
+
 ### Fixed (Android emulator check fails since the portraits) – 2026-12-25, Claude
 **What the owner asked for:** the Android port; its automatic check has failed since the character portraits went in.
 
