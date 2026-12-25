@@ -212,7 +212,7 @@ _Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 
 **Web ↔ Swift parity:** web only (Swift TODO: the same total in `StatBarRow`'s delta and still bars in popups over a menu). Android gets it from the web game.
 
-**Tests:** new `web/test/menu_stats.js` (three actions across two pages, all four tabs, a menu that closes itself, a name change, cancelling out, Reduce Motion): pass. `motion.js`, `undo`, `main_menu`, `menus`, `generations`, `popup_fit`, `hurt_shot`, `fame`: pass. `grave_shot.js` fails its "Continue fits on a 375x667 screen" check, and fails the same without this change. Swift not touched.
+**Tests:** new `web/test/menu_stats.js` (three actions across two pages, all four tabs, a menu that closes itself, a name change, cancelling out, Reduce Motion): pass. `motion.js`, `undo`, `main_menu`, `menus`, `generations`, `popup_fit`, `hurt_shot`, `fame`: pass. `grave_shot.js` passes with the headstone fix below. Swift not touched.
 
 **Files touched:** `web/src/ui.js`, `web/dist/index.html`, `web/test/menu_stats.js`, `CHANGELOG.md`.
 
