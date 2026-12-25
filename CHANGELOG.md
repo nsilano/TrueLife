@@ -6,7 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- **New life: choose attributes (web only, newest entry, NOT live).** On branch `claude/project-thread-mao0r8`, waiting for the owner's OK. The Appearance page is built but locked by `LOOK_LOCKED` in `web/src/ui.js`.
+- **New life: choose attributes and appearance (web only, newest entry).** The CUSTOMIZE row on the new-life screen. Approved by the owner on 2026-12-25.
 - Family portraits look related (web only, newest entry): faces are saved as `dna` on the player and everyone in Relationships, and children inherit from both parents.
 - Looks fit names, countries and gender (web only, newest entry): `COUNTRY_LOOKS` and `LOOKS_OF` in `web/src/engine.js`. A new country needs a line in `COUNTRY_LOOKS`.
 - Family portraits look related (web only): faces are saved as `dna` on the player and everyone in Relationships, and children inherit from both parents.
@@ -100,7 +100,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - Dev console for testing (web + Swift), including a dedicated maximum acting skill command that does not alter fame, credits or representation.
 
 ### In progress / half-done
-- New-life attributes and locked appearance: web done on `claude/project-thread-mao0r8`; left: the owner's OK, merge into the development branch, then the iPhone batch.
+- New-life attributes and appearance on iPhone: waits for the next iPhone batch.
 - Turn back the clock on iPhone: waits for the next iPhone batch (owner, 2026-12-25: web first, iPhone in batches). The iPhone app still goes back one year per tap, ten at most. There, past years must also be kept per saved life (`lid`), as on the web.
 - 2026-12-25 Claude: Android port. Batches 1 (app shell), 2 (saves), 3 (every screen) and 4 (speed) are done and batch 5 (Google Play) is started; what is left is listed in `android/README.md`.
 - 2026-12-24 Claude: the deeper actor and CEO paths are combined in one commit on top of the live playtest fixes. The code is finished in web and Swift; a stress test with odd play and the owner's approval come before the push.
@@ -199,33 +199,51 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
-### Added (choose attributes for a new life, locked appearance page) – 2026-12-25, Claude
-**What the owner asked for:** When creating a character, let the player set percentages for certain attributes, plus character portrait customization. Bare bones for now, just the framework; appearance stays locked. "Keep the screen the same I like it but just add those features."
+### Added (choose attributes and appearance for a new life) – 2026-12-25, Claude
+**What the owner asked for:** When creating a character, let the player set percentages for certain attributes, plus character portrait customization. Bare bones for now, just the framework. "Keep the screen the same I like it but just add those features." Appearance was first to stay locked until portraits existed; they arrived the same day and the owner approved unlocking it.
 
 **What changed for the player:**
-- Create a New Life keeps its look and gains one row, CUSTOMIZE, under BIRTHPLACE: Attributes (reads "Random" or "3 chosen") and Appearance ("Coming soon" with a lock, cannot be tapped).
+- Create a New Life keeps its look and gains one row, CUSTOMIZE, under BIRTHPLACE: Attributes (reads "Random" or "3 chosen") and Appearance ("Random" or "Custom").
+- Appearance opens a page with a large face and six tabs: Eyes, Eye color, Skin, Brows, Hair, Hair color. Each choice is a small picture of the same face with that part. Faces are shown as an adult there, because babies have baby hair. Buttons: Done, Leave It to Chance. Parents and siblings are matched to the chosen face.
 - Attributes opens a page with six sliders, in the stat colors: Health (10 to 100), Mood, Smarts, Charm, Fitness and Karma (0 to 100). Each reads "Random" until it is moved. Buttons: Done, Set All to Random. The ‹ at the top also returns.
 - Left alone, a stat starts as before: Health 75-100, Mood 60-90, Smarts 20-85, Charm 20-90. Fitness and Karma are not rolled: they start at 55 and 50.
 - Smarts and Charm also set the natural level those stats return to for life. The others move with the years as they always have. Health stops at 10 because 0 is fatal.
-- Randomize Details changes name, gender and place, and keeps chosen attributes.
+- Randomize Details changes name, gender and place, and keeps chosen attributes and appearance.
 - The line at the bottom now reads "Your parents, siblings and anything set to Random are left to chance."
 - Pressing Enter starts the life only from the name boxes, not from a slider.
 
 **How it works (code):**
 - Web: `engine.js` `START_STATS` is the list of choosable stats (key, name, lowest, setter); a new stat is one more line. `newLife` takes `opts.stats` and `opts.look`; random draws are unchanged and chosen values replace them after.
 - Web: `ui.js` `setupPage` draws both pages; `ui.form` holds `stats`, `look`, `page`, `part`. Actions `nlpage`, `nlreset`, `nlpart`, `nllook`. New line icons `sliders` and `face`.
-- Web: Appearance is finished behind `LOOK_LOCKED` (`ui.js`). `LOOKS` lists the parts: eyes 24, eye color 6, skin 6, brows 16, hair 7, hair color 7 (the seventh is blond), all from the v4 kit. `lookDna` (`engine.js`, slots in `LOOK_SLOT`) writes the picks into the player's `dna` before `settleFaces`, so the family matches the chosen face. The hairstyle is an index into the hair art, not a `dna` slot, so it stays in `look.hair` and `faceModel` lets it win. Set `LOOK_LOCKED=false` to open it.
+- Web: `LOOKS` (`ui.js`) lists the Appearance parts: eyes 24, eye color 6, skin 6, brows 16, hair 7, hair color 7 (the seventh is blond), all from the v4 kit. `lookDna` (`engine.js`, slots in `LOOK_SLOT`) writes the picks into the player's `dna` before `settleFaces`, so the family matches the chosen face. The hairstyle is an index into the hair art, not a `dna` slot, so it stays in `look.hair` and `faceModel` lets it win.
 - Swift: none.
 - New save field: `c.look` (`{hair}`), only present when a hairstyle was chosen; copied to saved lives, past lives and the family line. Old saves need nothing.
 - Android: Back leaves the two new pages (`android/page/android.js`).
 
 **Web ↔ Swift parity:** web only (Swift TODO: `newLife` stats and look, the CUSTOMIZE row, the Attributes page, `look` in LifePortrait).
 
-**Tests:** new `web/test/new_life_setup.js` (sliders, limits, random ranges over 400 lives, small screens, and the Appearance page unlocked). `portraits.js`, `main_menu.js`, `motion.js`, `art_unique.js`, `popup_fit.js`, `undo.js`, `generations.js` and `android/test/page.js` pass. No Swift change.
+**Tests:** new `web/test/new_life_setup.js` (sliders, limits, random ranges over 400 lives, small screens, the Appearance page, and 300 families matched to a chosen face). `portraits.js`, `main_menu.js`, `motion.js`, `art_unique.js`, `popup_fit.js`, `undo.js`, `generations.js` and `android/test/page.js` pass. No Swift change.
 
 **Files touched:** CHANGELOG.md, web/src/engine.js, web/src/extras.js, web/src/ui.js, web/src/shell.html, web/dist/index.html, web/test/new_life_setup.js, android/page/android.js, android/test/page.js.
 
-**Not done / follow-ups:** The owner decides when Appearance unlocks (portraits arrived the same day). A chosen hairstyle is not passed on to children; the other choices are, like any face. On a 375×667 screen the new-life page now scrolls a little.
+**Not done / follow-ups:** A chosen hairstyle is not passed on to children; the other choices are, like any face. On a 375×667 screen the new-life page now scrolls a little.
+
+### Fixed (Android emulator check fails since the portraits) – 2026-12-25, Claude
+**What the owner asked for:** the Android port; its automatic check has failed since the character portraits went in.
+
+**What changed for the player:** None. The game was not at fault.
+
+**How it works (code):**
+- `.github/workflows/android-build.yml`: the emulator now uses the `swangle_indirect` graphics renderer. With the old one (`swiftshader_indirect`) the emulator program itself crashed once portraits were on screen: 4 of 4 runs with portraits, 0 of 2 without. With the new one, 2 of 2 runs with portraits passed. Memory was not the cause (over 7 GB free).
+- `GameTest.kt`: the ten-year test tapped a dropdown for ever when a fight popup came up. It now skips dropdowns, and allows more time because the new renderer is slower.
+
+**Web ↔ Swift parity:** Not affected.
+
+**Tests:** GitHub run 51858581220: all 7 emulator tests pass with portraits on.
+
+**Files touched:** `.github/workflows/android-build.yml`, `GameTest.kt`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** portraits have not been seen on a real Android phone.
 
 ### Changed (looks fit each character's name, culture and gender) – 2026-12-25, Claude
 **What the owner asked for:** "Make sure the hairstyles match the gender, the culture, the race, all of that stuff. It should make sense. I want the characters' looks and feels and everything to match their names and their cultures and where they live."
@@ -270,6 +288,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 **Not done / follow-ups:** iPhone check, in the next batch.
 
+
 ### Fixed (family portraits did not look related) – 2026-12-25, Claude
 **What the owner asked for:** "Im white but my entire family is black. That needs to be fixed please."
 
@@ -310,6 +329,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 **Files touched:** `web/src/ui.js`, `web/src/shell.html`, `web/dist/index.html`, `web/test/grave_shot.js`, `CHANGELOG.md`.
 
 **Not done / follow-ups:** check the iPhone headstone with a portrait on an iPhone SE in the next batch.
+
 
 ### Fixed (Gulfstream sale appeared twice) – 2026-12-25, ChatGPT
 **What the owner asked for:** A Gulfstream G500 sale appeared twice in the life summary.
