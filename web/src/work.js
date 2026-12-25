@@ -1007,7 +1007,10 @@ function finishSeries(annual=false){
  c.money+=net;a.skill=clamp(a.skill+4);actorProfessional(a,s.perf,bond);
  const credit={title:s.title,role:s.role,age:c.age,net,perf:s.perf,season:s.season,impact,retention,critical,renewed:uni?null:renewed,episodes:s.episodes,rate:s.rate,fee,genre:s.genre,part:s.part,studio:s.studio,cut:s.cut};
  credit.audience=creditAudience(credit);credit.viewers=creditViewers(credit);credit.lin=s.lin;const after=settleResult(a,s,credit,flop,impact,net);a.credits.unshift(credit);repAdd(Math.round((s.perf-50)/12));if(renewed)releasePrompt(s,true,annual);awardCheck(s,true,credit);if(uni)universeRelease(a,s,credit);else franchiseCheck(credit,s,true);
- write(s.title+" season "+s.season+" paid you "+money(net)+" after "+money(fee)+" commission for "+s.episodes+" episodes. Audience impact "+impact+"/100, retention "+retention+"%."+(uni?"":renewed?" Renewed for season "+(s.season+1)+"!":" The show ended."+(cancelReason?" "+cancelReason:""))+(luck.why?" "+luck.why:"")+after);
+ tell("act",s.title+" season "+s.season+" paid you "+money(net)+" after "+money(fee)+" commission for "+s.episodes+" episodes. Audience impact "+impact+"/100, retention "+retention+"%."+(uni?"":renewed?" Renewed for season "+(s.season+1)+"!":" The show ended."+(cancelReason?" "+cancelReason:""))+(luck.why?" "+luck.why:"")+after,
+  {film:s.title,h:uni?"Season results":renewed?"Renewed!":"Series canceled",p:65,tone:uni||renewed?"yes":"no",b:s.title+" has finished season "+s.season+"."+(uni?"":renewed?" It will return for another.":" It won't be back."+(cancelReason?" "+cancelReason:""))+(luck.why?" "+luck.why:"")+after,
+   rows:[["Role",s.part+" ("+s.role+")"],["You earned",money(net)]],sum:(uni?"Season "+s.season+" aired":renewed?"Renewed for season "+(s.season+1):"Canceled")+" · you earned "+money(net),brief:[...(renewed?[["Renewed","Season "+(s.season+1)]]:[]),["You earned",money(net)]],
+   meters:[["Popularity",retention],["Critical reception",critical],["Your performance",s.perf]]});
  const showRows=[["Series",s.title+" · "+s.genre],["Role",s.part+" ("+s.role+")"],["Studio",s.studio]];
  NOTICES.push({kicker:"Television",title:"Season results",tone:"yes",art:"season_finale",icon:"film",body:s.title+" has finished airing.",
   rows:[...showRows,["Season",s.season],["Episodes",s.episodes]],meters:[["Popularity",retention],["Critical reception",critical],["Your performance",s.perf]]},
@@ -1043,7 +1046,10 @@ function finishFilm(annual=false){
  a.film=null;c.money+=net;a.skill=clamp(a.skill+4);actorProfessional(a,m.perf,bond);
  const credit={voice:m.voice,fmt:m.fmt,title:m.title,role:m.role,age:c.age,net,perf:m.perf,critical,pop,box,budget:m.budget,genre:m.genre,rate:m.rate,share:m.share,sharePay:share,fee,part:m.part,studio:m.studio,cut:m.cut};
  credit.audience=creditAudience(credit);credit.lin=m.lin;const after=(smash>1?" It became a phenomenon, and people went back to see it three and four times.":luck.why?" "+luck.why:"")+settleResult(a,m,credit,flop,pop,net);a.credits.unshift(credit);repAdd(Math.round((m.perf-50)/12));if(!m.voice)releasePrompt(m,false,annual);awardCheck(m,false,credit);if(m.universe)universeRelease(a,m,credit);else franchiseCheck(credit,m,false);
- write((m.voice?m.title+" ("+m.fmt.toLowerCase()+") was released and earned "+money(box)+". You received "+money(net)+" after commission.":m.title+" opened in cinemas with "+money(box)+" worldwide box office"+(flop?", less than it cost to make":"")+". You received "+money(net)+" after commission.")+after);
+ tell("act",(m.voice?m.title+" ("+m.fmt.toLowerCase()+") was released and earned "+money(box)+". You received "+money(net)+" after commission.":m.title+" opened in cinemas with "+money(box)+" worldwide box office"+(flop?", less than it cost to make":"")+". You received "+money(net)+" after commission.")+after,
+  {film:m.title,h:flop?"A flop":smash>1?"A phenomenon!":m.voice?"It's out!":"In cinemas",p:65,tone:flop?"no":"yes",b:m.title+(m.voice?" has been released.":" has finished its run in cinemas.")+(flop&&!m.voice?" It didn't earn back its budget.":"")+after,
+   rows:[["Role",m.part+" ("+m.role+")"],["Budget",money(m.budget)],[m.voice&&m.fmt!=="Animated feature"?"Lifetime sales":"Worldwide box office",money(box)],["You earned",money(net)]],sum:money(box)+(m.voice?" earned":" box office")+" · you earned "+money(net),brief:[["Worldwide box office",money(box)],["You earned",money(net)]],
+   meters:[["Popularity",pop],["Critical reception",critical],["Your performance",m.perf]]});
  NOTICES.push({kicker:m.voice?"Voice acting":"Cinema",title:m.voice?"Release":"Film release",tone:"yes",art:"film_premiere",icon:"film",body:m.title+(m.voice?" has been released.":" has completed its theatrical run."),
  rows:[[m.voice?m.fmt:"Film",m.title+" · "+m.genre],["Role",m.part+" ("+m.role+")"],["Studio",m.studio],["Production budget",money(m.budget)],[m.voice&&m.fmt!=="Animated feature"?"Lifetime sales":"Worldwide box office",money(box)]],meters:[["Popularity",pop],["Critical reception",critical],["Your performance",m.perf]]},
  {kicker:"Film earnings",title:"Your final compensation",tone:"yes",art:"final_compensation",icon:"film",body:m.title+" · The studio has settled your contract.",
@@ -1284,7 +1290,7 @@ if(r.fr&&!yrCount("offer"+key)&&!yrCount("closed"+key)){c.yr.uses["offer"+key]=(
 const GENRE_TAG={Horror:"Horror icon",Comedy:"Comedy favorite",Drama:"Dramatic actor","Sci-fi":"Sci-fi veteran",Romance:"Romantic lead",Action:"Action hero",Thriller:"Thriller regular",Mystery:"Mystery regular",Western:"Western regular",Fantasy:"Fantasy veteran",Adventure:"Adventure regular",Medical:"Medical-drama regular",Crime:"Crime-drama regular",Family:"Family favorite"};
 const SKIP_G=["Extra","Reality"],MAIN_ROLES=["Lead","Supporting","Regular","Recurring"];
 const actRep=a=>a?.rep??60;
-function repAdd(n){const a=C().actor;if(!a)return;const was=actRep(a)<20;a.rep=clamp(actRep(a)+n);if(!was&&a.rep<20)write("Your reputation is in ruins. Studios have stopped returning your calls.")}
+function repAdd(n){const a=C().actor;if(!a)return;const was=actRep(a)<20;a.rep=clamp(actRep(a)+n);if(!was&&a.rep<20)tell("act","Your reputation is in ruins. Studios have stopped returning your calls.",{h:"Shut out",p:72,tone:"no"})}
 const blackballed=()=>actRep(C().actor)<20;
 const repWord=v=>v>=85?"Respected":v>=65?"Solid":v>=45?"Shaky":v>=20?"Damaged":"Blackballed";
 function genreCounts(a=C().actor){const g={};for(const x of a?.credits||[])if(x.genre&&!SKIP_G.includes(x.role))g[x.genre]=(g[x.genre]||0)+1;return g}
@@ -1451,7 +1457,7 @@ function franchiseCheck(credit,s,tv){
  const cast=(s.cast||[]).filter(m=>m.id&&person(m.id)?.alive).map(m=>({role:m.role,id:m.id,name:m.name})),base={tv,voice:!!s.voice,fmt:s.fmt,genre:s.genre,studio:s.studio,score:85,script:60+ri(0,30),exp:c.age,cast,ln,root,rate:comebackRate(s.rate*1.35,s.role,tv),budget:Math.round((s.budget||px(ri(40,120)*1e6))*1.5),eps:tv?pick([8,10,12]):1};
  if(a.fr.length<2&&(!tv?ch(.5):ch(.35))){if(n<=5)a.fr.push({...base,id:uid(),kind:"sequel",n,title:tv?root+" (New Chapter)":root+" "+n,part:s.part,role:s.role});}
  if(s.role==="Supporting"||s.role==="Recurring"){if(a.fr.length<2&&ch(.2))a.fr.push({...base,id:uid(),kind:"spinoff",n:1,title:root+": "+cap(cleanPart(s.part)),part:s.part,role:tv?"Regular":"Lead",rate:comebackRate(s.rate*1.8,"Lead",tv)})}
- const f=a.fr.filter(x=>x.ln===ln&&x.exp===c.age);if(f.length)write("Studio buzz: "+f.map(x=>x.title).join(" and ")+" "+(f.length>1?"are":"is")+" in development, and they want you back. The part goes to someone else if you don't sign this year.")}
+ const f=a.fr.filter(x=>x.ln===ln&&x.exp===c.age);if(f.length)tell("act","Studio buzz: "+f.map(x=>x.title).join(" and ")+" "+(f.length>1?"are":"is")+" in development, and they want you back. The part goes to someone else if you don't sign this year.",{h:"They want you back",p:55,tone:"yes",offer:1})}
 // Studios bringing you back pay close to what you are worth today, not what you earned years ago.
 function comebackRate(old,role,tv){const tier=["Lead","Regular"].includes(role)?3:2,now=px([0,1200,5000,16000][tier])*10*actorRatePercent()/100*(tv?.06:.9);return Math.round(Math.min(Math.max(old,.8*now),1.5*now))}
 // TV follow-ups are an annual industry opportunity, not a reward rolled after every season.
@@ -1490,7 +1496,7 @@ function rebootPrompt(f){
 function resolveReboot(p,i){
  const c=C(),a=c.actor,f=(a.fr||[]).find(x=>x.id===p.ctx.id);if(!f)return;
  if(i===2){a.fr=a.fr.filter(x=>x!==f);write("You turned down "+f.title+".");return}
- if(i===1){write((p.auto?f.title+" is waiting":"You asked to see the contract for "+f.title+". It is")+" on your casting board this year.");return}
+ if(i===1){tell("act",(p.auto?f.title+" is waiting":"You asked to see the contract for "+f.title+". It is")+" on your casting board this year.",{h:"They want you back",p:55,tone:"yes"});return}
  const key=(f.tv?"tv":f.voice?"voice":"film")+c.age+"-fr"+f.id;actorAction("view|"+key);const r=actorAction("take|"+key);if(r.ok===false)write("You couldn't sign on for "+f.title+" yet. "+r.m+" The offer stays on your casting board this year.");else write("You signed on for "+f.title+".")}
 function rebootCheck(){
  const c=C(),a=c.actor;a.fr=a.fr||[];
@@ -1523,10 +1529,10 @@ function resolveChildActor(i){
 }
 function childActorYear(){
  const c=C(),a=c.actor;if(!a?.childStarted)return;
- if(c.age===16)write("Your parents handed over your social media accounts. You now manage your own following.");
- if(c.age>=18){if(a.childActive){a.childActive=false;if(speakingCredits(a)>=3&&a.agent==null)a.agent=0;write("Your childhood acting career is complete. Your credits, acting skill, recognition and fans carry over to professional auditions."+(a.agent!=null?" A starter talent agency agreed to represent you.":""))}return}
+ if(c.age===16)tell("act","Your parents handed over your social media accounts. You now manage your own following.",{h:"Your accounts, your call",p:52});
+ if(c.age>=18){if(a.childActive){a.childActive=false;if(speakingCredits(a)>=3&&a.agent==null)a.agent=0;tell("act","Your childhood acting career is complete. Your credits, acting skill, recognition and fans carry over to professional auditions."+(a.agent!=null?" A starter talent agency agreed to represent you.":""),{h:"No longer a child star",p:60,tone:"yes"})}return}
  if(c.prison)return;
- if(!parents().length){if(a.childActive){a.childActive=false;write("Without a parent to manage auditions, your childhood acting career has ended.")}return}
+ if(!parents().length){if(a.childActive){a.childActive=false;tell("act","Without a parent to manage auditions, your childhood acting career has ended.",{h:"The auditions stop",p:60,tone:"no"})}return}
  let booked=false;
  if(a.childActive){
   const gain=ri(3,6);a.skill=clamp(a.skill+gain);
@@ -1536,7 +1542,7 @@ function childActorYear(){
    const type=ri(0,3),title=titles[(c.age+ri(0,titles.length-1))%titles.length],role=type<2?"Bit":"Supporting",gross=px(ri(400,1200)+a.skill*ri(20,80)+(c.age>=13?ri(500,3500):0)),net=Math.round(gross*.3),parentShare=gross-net,perf=clamp(a.skill+ri(-12,15));
    a.credits.push({title,role,age:c.age,net,perf,part:roles[type],child:true,parentShare,rate:gross});c.money+=net;
    a.renown=Math.max(a.renown,Math.min(40,a.renown+ri(1,4)));actorFans(ri(100,450)+a.renown*ri(8,25));
-   write("Your parents booked "+roles[type]+" (“"+title+"”). You earned "+money(gross)+"; your parents kept "+money(parentShare)+" and you received "+money(net)+".","+"+gain+" Acting skill");
+   tell("act","Your parents booked "+roles[type]+" (“"+title+"”). You earned "+money(gross)+"; your parents kept "+money(parentShare)+" and you received "+money(net)+".",{d:"+"+gain+" Acting skill",h:"You booked a part!",tone:"yes"});
    if(ch(.25)){c.ed.grades=clamp(c.ed.grades-ri(1,4));add("stress",ri(2,5));write("Balancing schoolwork with rehearsals was exhausting this year.")}
   }else write("Your parents took you to auditions, but you didn't book a role this year. You kept training.","+"+gain+" Acting skill");
  }
@@ -1602,7 +1608,7 @@ function universeOffer(a){
   a.universe={i,h:star?null:ri(0,2),star,open,stage:"offered",n:0,total:0,long:ri(10,12),rate:open?px(150000):px(250000+fame()*fame()*500+speakingCredits(a)*30000),share:UNIVERSES[i].tv||open?0:fame()>=80?3:1,exclusive:false,pop:50,fans:0,last:c.age,history:[]}}
  const u=a.universe,d=uDef(u);queueP({kind:"universe",title:u.open?"An open casting call":"A call from the studio",cat:"Franchise",tone:"friend",text:u.open?d.studio+" is seeing thousands of unknowns for a lead. The pages only say \""+d.code+"\", and nobody will tell you what it is.":u.comeback?d.studio+" wants you back as "+uHero(u)[0]+" in "+d.world+".":d.studio+" has a secret project called \""+d.code+"\". "+(u.star?"They want you, and you can choose your character.":"They see you as "+uHero(u)[0]+"."),rows:[["Genre",u.open?"They won't say":d.kind],["Kind of work",d.tv?"Series, one season a year":"Films, one a year"],["Length",u.comeback?uPlural(u,u.total-u.n):"3 to "+u.long+" "+uWord(u)+"s"],["First fee","About "+uFee(u)]],choices:opts("Consider the offer","Decline")})
 }
-function universeResolve(i){const u=C().actor?.universe;if(!u||u.stage!=="offered")return;if(i===1){u.stage="declined";u.last=C().age;write("You declined the studio's franchise offer.")}else write("The franchise offer is under Actor → Franchise until your next birthday.")}
+function universeResolve(i){const u=C().actor?.universe;if(!u||u.stage!=="offered")return;if(i===1){u.stage="declined";u.last=C().age;write("You declined the studio's franchise offer.")}else tell("act","The franchise offer is under Actor → Franchise until your next birthday.",{h:"A franchise wants you",p:66,tone:"yes",b:"A studio wants to talk to you about a franchise. The offer is under Actor → Franchise until your next birthday."})}
 // The deal opens up after every third film you make, so asking again and again gets you nowhere.
 const universeCanHold=a=>{const u=a.universe;return u?.stage==="signed"&&!uFilming(a)&&u.history.length-(u.talk||0)>=3&&u.n<u.total};
 const sevenYears=u=>u.signed!=null&&C().age-u.signed>=7;
@@ -1611,9 +1617,9 @@ const talkOdds=(a,k)=>Math.max(5,Math.min(95,Math.round(actorLeverage(a)*.7+(a.u
 // The signing bonus is paid for films. Whatever you don't make goes back, even if that puts you in debt.
 const uOwed=u=>sevenYears(u)||!u.bonus?0:Math.round(u.bonus*Math.max(0,u.total-u.n)/Math.max(1,u.total-(u.n0||0)));
 function universeMiss(a){const c=C(),u=a.universe;if(!u||c.prison)return;
- if(["offered","tested"].includes(u.stage)&&c.age>u.last){u.stage="declined";u.last=c.age;write("The studio cast someone else in "+uDef(u).world+".");return}
+ if(["offered","tested"].includes(u.stage)&&c.age>u.last){u.stage="declined";u.last=c.age;tell("act","The studio cast someone else in "+uDef(u).world+".",{h:"The offer is gone",p:52});return}
  if(u.stage!=="signed"||uFilming(a))return;if(u.due==null)u.due=c.age;if(c.age<=u.due)return;
- const t=universeTitle(u)+(uDef(u).tv?" season "+(u.n+1):""),end=universeFinale(u),all=uOwed(u);u.n++;u.due=c.age;u.missed=(u.missed||0)+1;u.pop=clamp(u.pop-8);const left=u.total-u.n,fired=u.missed>=2&&left>0,back=fired?all:all-uOwed(u);c.money-=back;repAdd(-6);write("You didn't film "+t+", so the studio shot it with another actor. "+(end?uHero(u)[0]+" was killed off without you.":fired?"That's two in a row, so they ended your contract.":left>0?uPlural(u,left)+" left on your contract. Miss another and they'll end it.":"Your contract is over.")+(back?" They took back "+money(back)+" of your signing bonus.":""),"Standing −6");if(left<=0||fired){u.stage="recast";u.last=c.age;if(end)u.dead=true}}
+ const t=universeTitle(u)+(uDef(u).tv?" season "+(u.n+1):""),end=universeFinale(u),all=uOwed(u);u.n++;u.due=c.age;u.missed=(u.missed||0)+1;u.pop=clamp(u.pop-8);const left=u.total-u.n,fired=u.missed>=2&&left>0,back=fired?all:all-uOwed(u);c.money-=back;repAdd(-6);tell("act","You didn't film "+t+", so the studio shot it with another actor. "+(end?uHero(u)[0]+" was killed off without you.":fired?"That's two in a row, so they ended your contract.":left>0?uPlural(u,left)+" left on your contract. Miss another and they'll end it.":"Your contract is over.")+(back?" They took back "+money(back)+" of your signing bonus.":""),{d:"Standing −6",h:left<=0||fired?"Your contract is over":"They filmed without you",p:72,tone:"no"});if(left<=0||fired){u.stage="recast";u.last=c.age;if(end)u.dead=true}}
 function universeSigned(a,u,done){const c=C(),D=SAGA_DEALS[u.deal??1];let bonus=0;
  if(u.deal!=null){u.rate=Math.round(universeRate(u)*D[2]);u.n0=u.n;u.raise=D[3];u.exclusive=D[4];u.total=u.comeback?Math.min(SAGA_END,u.n+3):D[1]||u.long;bonus=u.bonus=u.deal===2?universeRate(u)*2:0;c.money+=bonus}delete u.missed;
  u.stage="signed";u.last=u.signed=c.age;u.due=c.age+1;u.talk=u.history.length;repAdd(3);buzz(u.open?6:4);
@@ -1649,10 +1655,10 @@ function universeAction(op,a,ask,done,key){
 }
 function universeRelease(a,m,credit){const u=a.universe;if(!m.universe||!u)return;const pop=credit.pop??credit.retention,hero=uHero(u)[0],W=uWord(u),bad=pop<35||credit.perf<35;
  u.n++;u.last=u.due=C().age;u.pop=clamp(Math.round((u.pop+pop)/2));u.fans+=Math.round(pop*pop*150);u.history.push(m.title+(uDef(u).tv?" season "+m.season:""));credit.universe=true;delete u.missed;u.weak=bad?(u.weak||0)+1:0;
- if(m.finale==="die"){u.stage="completed";u.dead=true;a.renown=Math.min(100,a.renown+renownGain(a,6));repAdd(5);buzz(8);add("mood",5);write(hero+" died a hero, and audiences everywhere went quiet. "+u.history.length+" "+W+"s as one character made you part of "+uDef(u).world+" for good.")}
- else if(u.n>=u.total){u.stage="completed";if(m.finale)repAdd(3);write(m.finale?hero+" handed the fight to someone younger and walked away. The door is open if you ever want to return.":"You completed your contract for "+uDef(u).world+". The studio may call again.")}
- else if(u.weak>=2){u.stage="recast";write("After two weak "+W+"s in a row, the studio didn't pick up your option and wrote "+hero+" out.")}
- else{const was=universeArc(u,u.n-1)[0],now=universeArc(u)[0];write("Franchise: "+W+" "+u.n+" of "+u.total+" done. "+hero+"'s popularity is "+u.pop+"/100."+(bad?" One more like that and the studio may drop you.":"")+(now!==was&&now==="At their peak"?" "+hero+" is at the height of their fame.":"")+(universeCanHold(a)?" Your contract is open for talks.":""))}
+ if(m.finale==="die"){u.stage="completed";u.dead=true;a.renown=Math.min(100,a.renown+renownGain(a,6));repAdd(5);buzz(8);add("mood",5);tell("act",hero+" died a hero, and audiences everywhere went quiet. "+u.history.length+" "+W+"s as one character made you part of "+uDef(u).world+" for good.",{h:"The end of "+hero,p:70,tone:"yes"})}
+ else if(u.n>=u.total){u.stage="completed";if(m.finale)repAdd(3);tell("act",m.finale?hero+" handed the fight to someone younger and walked away. The door is open if you ever want to return.":"You completed your contract for "+uDef(u).world+". The studio may call again.",{h:"Contract complete",p:70,tone:"yes"})}
+ else if(u.weak>=2){u.stage="recast";tell("act","After two weak "+W+"s in a row, the studio didn't pick up your option and wrote "+hero+" out.",{h:"Written out",p:72,tone:"no"})}
+ else{const was=universeArc(u,u.n-1)[0],now=universeArc(u)[0];tell("act","Franchise: "+W+" "+u.n+" of "+u.total+" done. "+hero+"'s popularity is "+u.pop+"/100."+(bad?" One more like that and the studio may drop you.":"")+(now!==was&&now==="At their peak"?" "+hero+" is at the height of their fame.":"")+(universeCanHold(a)?" Your contract is open for talks.":""),{soft:1})}
 }
 
 // Under a franchise contract, somebody is always after the ending. {t} is the next title, {h} your character.
@@ -1694,7 +1700,7 @@ function actorTeamOp(op,key,a,ask,done){const [k,n]=key.split(":"),i=Number(n),c
  if(agent){if(yrCount("agentSearch")>=3)return R("No searches left this year.",false);if(i===1&&!(a.skill>=45&&speakingCredits(a)>=1||a.skill>=20&&fame()>=25)||i===2&&!(a.skill>=75&&speakingCredits(a)>=4&&fame()>=40))return R("Build experience and fame first.",false);c.money-=cost;yrBump("agentSearch");if(!ch(agentSearchOdds(a)/100))return done("Not interested","The agent declined representation.","no");a.agent=i}
  else{c.money-=cost;(a.team||={})[k]=i}
  return done("Hired","You hired "+name+". "+(agent?fee:"Paid "+money(cost)+" for the first year."))}
-function actorTeamYear(a){for(const [k,i] of Object.entries(a.team||{})){const fee=teamFee(i);if(C().money>=fee){C().money-=fee;write(ACTOR_TEAM[k][1][i]+" received "+money(fee)+" in annual fees.")}else{delete a.team[k];write(ACTOR_TEAM[k][1][i]+" left because you could not pay their fees.")}}}
+function actorTeamYear(a){for(const [k,i] of Object.entries(a.team||{})){const fee=teamFee(i);if(C().money>=fee){C().money-=fee;write(ACTOR_TEAM[k][1][i]+" received "+money(fee)+" in annual fees.")}else{delete a.team[k];tell("act",ACTOR_TEAM[k][1][i]+" left because you could not pay their fees.",{h:"Your team is shrinking",tone:"no"})}}}
 
 const ACTOR_BRANDS=[["Velora Thread","Fashion"],["Morrow Weave","Fashion"],["Avenrest","Watches"],["Orivell","Watches"],["Kestrel Sip","Beverages"],["Brindle Bloom","Beverages"]];
 function endorsementOffer(i){const [brand,category]=ACTOR_BRANDS[i],f=fame();return {i,brand,category,pay:px(Math.round((12000+f*f*110)*(1+i*.08))),left:1+i%3}}
@@ -1708,7 +1714,7 @@ function endorsementOp(op,key,a,ask,done){const i=Number(key);if(!ACTOR_BRANDS[i
  if(op==="endorseSign"){yrBump("endorse"+i);(a.endorsements||=[]).push(e);return done("Deal signed",e.brand+" will pay "+money(e.pay)+"/yr for "+yearsWord(e.left)+".")}
  return R("Offer unavailable.",false)}
 function endorsementYear(a){a.endorsementLast=0;for(const e of a.endorsements||[]){if(e.left<=0)continue;C().money+=e.pay;a.endorsementLast+=e.pay;e.left--;write(e.brand+" endorsement paid "+money(e.pay)+". "+e.left+" year"+(e.left===1?"":"s")+" remaining.")}a.endorsements=(a.endorsements||[]).filter(x=>x.left>0)}
-function endorsementScandal(a,d){if(d>-7)return;a.endorsements=(a.endorsements||[]).filter(e=>{if(ch(d<=-15?.95:.65)){write(e.brand+" dropped your endorsement under its morals clause.");return false}return true})}
+function endorsementScandal(a,d){if(d>-7)return;a.endorsements=(a.endorsements||[]).filter(e=>{if(ch(d<=-15?.95:.65)){tell("act",e.brand+" dropped your endorsement under its morals clause.",{h:"Dropped by a brand",p:60,tone:"no"});return false}return true})}
 
 function actorYear(){
  {const c=C(),a=c.actor;if(a&&a.renown>0&&!a.film&&!a.show&&!a.credits.some(x=>x.age>=c.age-2&&x.role!=="Extra"))a.renown=Math.max(Math.min(a.renown,Math.floor((a.peakFame||0)*.15)),a.renown-3)}
@@ -1717,7 +1723,7 @@ function actorYear(){
  if(a){
   let r=0;for(const x of a.credits){const d=c.age-x.age;if(d>=1&&d<=10&&x.net>0&&!x.child&&!SKIP_G.includes(x.role))r+=x.net*.03*Math.pow(.75,d-1)*(.6+(creditAudience(x)||50)/100)}
   r=Math.min(px(750000),Math.round(r*(a.guild?1.5:1)));a.residLast=r;if(r>=100){c.money+=r;write("Residuals from your past work paid "+money(r)+" this year.")}
-  if(a.guild){const due=px(400);if(c.money>=due){c.money-=due}else{a.guild=0;write("You couldn't pay your guild dues, so your membership lapsed.")}
+  if(a.guild){const due=px(400);if(c.money>=due){c.money-=due}else{a.guild=0;tell("act","You couldn't pay your guild dues, so your membership lapsed.",{h:"Out of the guild",tone:"no"})}
    if(c.age>=60&&speakingCredits(a)>=10){const pn=px(15000);c.money+=pn;write("Your guild pension paid "+money(pn)+".")}}
   if(actRep(a)<60)a.rep=clamp(actRep(a)+2);
   if(alive().some(p=>p.actorRelation==="Mentor"&&p.close>=60)){a.skill=clamp(a.skill+2);write("Your mentor helped you refine your acting skills. +2 acting skill.")}
@@ -2264,7 +2270,7 @@ function bizEvent(id,rows,meters){const b=C().biz,E=BIZ_EV[id];queueP({kind:"biz
 // In the red, the bank steps in before anything collapses.
 function bizBank(b){const need=-b.capital,shut=Math.floor(b.locs/3);
  bizEvent("bank",{n:need,r:[["The company owes",money(need)],["Close a third",shut?shut+" locations · morale −15":"Not enough locations"],["Give the bank 30%",bizOwn(b)>40?"They clear the shortfall":"You own too little"]],o:opts(["Put in your own cash",!b.hired&&C().money>=need],["Close a third of locations",shut>0],["Give the bank 30%",bizOwn(b)>40],"Take your chances")})}
-function bizCollapse(b){const c=C(),name=b.name,n=Math.round(bizWage(b)*b.staff.length*.1);bizGone("went under");add("mood",-20);add("stress",20);if(b.hired){write(name+" went bankrupt while you were in charge. You're out of a job.","−20 Mood · +20 Stress");return}creditRecord().misses.push(c.age);
+function bizCollapse(b){const c=C(),name=b.name,n=Math.round(bizWage(b)*b.staff.length*.1);bizGone("went under");add("mood",-20);add("stress",20);if(b.hired){tell("biz",name+" went bankrupt while you were in charge. You're out of a job.",{d:"−20 Mood · +20 Stress",h:"Bankrupt",p:86,tone:"no"});return}creditRecord().misses.push(c.age);
  write(name+" went bankrupt and closed its doors. Your credit took a hit.","−20 Mood · +20 Stress");
  queueP({kind:"link",ctx:{id:"wages",n,name},cat:"Business",title:"The last payroll",tone:"no",text:name+" is gone and the staff never got their final checks. The law says you don't have to pay them yourself.",rows:[["Final wages",money(n)],["Your cash",money(c.money)]],choices:opts(["Pay them yourself",c.money>=n],"Walk away")})}
 // Who and what a prompt can mention, and whether it makes sense for this company and this life.
@@ -2336,7 +2342,7 @@ function bizResolve0(p,i){
  write(msg)}
 // ---- A company somebody else owns ----
 // Leaving a hired job: severance is a share of your yearly pay.
-function bizLeave(how,part){const c=C(),b=c.biz,n=Math.round(b.salary*part);c.money+=n;bizGone(how);if(how==="fired")add("mood",-12);write((how==="fired"?"The board of "+b.name+" fired you.":"You stepped down as CEO of "+b.name+".")+(n?" You left with "+money(n)+" in severance.":""));return n}
+function bizLeave(how,part){const c=C(),b=c.biz,n=Math.round(b.salary*part);c.money+=n;bizGone(how);if(how==="fired")add("mood",-12);tell("biz",(how==="fired"?"The board of "+b.name+" fired you.":"You stepped down as CEO of "+b.name+".")+(n?" You left with "+money(n)+" in severance.":""),{h:how==="fired"?"The board fired you":"You stepped down",p:80,tone:"no"});return n}
 // Three roads to the top: start one, buy one, or be asked. Boards want a senior executive or someone who has done it before.
 function ceoOffer(){const c=C();if(c.biz||c.prison||c.fugitive||c.retired||!c.alive||c.age<28||c.age>68||inCollege()||c.record>1)return;
  const j=c.job,top=j?.id==="exec"&&j.level>=j.titles.length-1&&j.perf>=65&&j.yal>=1,past=(c.bizPast||[]).filter(x=>x.years>=2&&!["went under","fired"].includes(x.how)).at(-1);
@@ -2357,14 +2363,14 @@ function bizPublicYear(b,net){
  const P=b.pub,mood=bizMood(),old=P.price;
  const fair=Math.max(bizPx(bizInd(b.ind).cost)*.2,bizCash(b)+bizPart(b)*BIZ_PUBX*(.9+mood/100*.4)*(1+(P.conf-50)/500))/P.shares;
  let price=(old*.4+fair*.6)*ri(88,112)/100;
- if(P.guide!=null){const g=BIZ_GUIDE[P.guide],hit=b.net>=P.target;price*=hit?1+g[2]:1-g[2];P.conf=clamp(P.conf+(hit?g[3]:-g[4]));write((hit?"You beat your "+g[0].toLowerCase()+" forecast.":"You missed your "+g[0].toLowerCase()+" forecast."));P.guide=null}else P.conf=clamp(P.conf-3);
- if(b.good>=3){price*=1.04;P.conf=clamp(P.conf+3);write(b.good+" good years in a row. Investors now expect more from "+b.name+".")}
+ if(P.guide!=null){const g=BIZ_GUIDE[P.guide],hit=b.net>=P.target;price*=hit?1+g[2]:1-g[2];P.conf=clamp(P.conf+(hit?g[3]:-g[4]));tell("biz",(hit?"You beat your "+g[0].toLowerCase()+" forecast.":"You missed your "+g[0].toLowerCase()+" forecast."),{b:"",rep:1,row:["Your "+g[0].toLowerCase()+" forecast",hit?"Beaten":"Missed"]});P.guide=null}else P.conf=clamp(P.conf-3);
+ if(b.good>=3){price*=1.04;P.conf=clamp(P.conf+3);tell("biz",b.good+" good years in a row. Investors now expect more from "+b.name+".",{rep:1})}
  if(net<0)P.conf=clamp(P.conf-15);
- if(net>0&&P.payout){const total=Math.round(net*P.payout/100),mine=Math.round(total*bizOwn(b)/100);b.capital-=total;C().money+=mine;C().bizDiv=(C().bizDiv||0)+mine;P.conf=clamp(P.conf+Math.round(P.payout/5)-2);write("Dividends paid. Your share: "+money(mine)+".")}
- if(P.tip){price*=1+P.tip.d;write("The news about "+b.name+" is out. "+P.tip.out);P.tip=null}
+ if(net>0&&P.payout){const total=Math.round(net*P.payout/100),mine=Math.round(total*bizOwn(b)/100);b.capital-=total;C().money+=mine;C().bizDiv=(C().bizDiv||0)+mine;P.conf=clamp(P.conf+Math.round(P.payout/5)-2);tell("biz","Dividends paid. Your share: "+money(mine)+".",{b:"",rep:1,row:["Your dividends",money(mine)]})}
+ if(P.tip){price*=1+P.tip.d;tell("biz","The news about "+b.name+" is out. "+P.tip.out,{rep:1});P.tip=null}
  P.price=Math.max(.01,price);P.change=Math.round((P.price/old-1)*100);P.hist=[...(P.hist||[]),Math.round(P.price*100)/100].slice(-8);
- write(b.name+" shares "+(P.change>=0?"rose ":"fell ")+Math.abs(P.change)+"% to "+bizSharePrice(P.price)+".");
- if(!b.run&&ch(.35)){const t=pick(BIZ_TIPS);P.tip={t:t[0],out:t[1],d:ri(t[2],t[3])/100};write("You heard something about "+b.name+" that the market doesn't know yet. Your trading window is closed.")}}
+ tell("biz",b.name+" shares "+(P.change>=0?"rose ":"fell ")+Math.abs(P.change)+"% to "+bizSharePrice(P.price)+".",{b:"",rep:1,p:55,row:["Share price",bizSharePrice(P.price)+" ("+(P.change>=0?"+":"−")+Math.abs(P.change)+"%)"]});
+ if(!b.run&&ch(.35)){const t=pick(BIZ_TIPS);P.tip={t:t[0],out:t[1],d:ri(t[2],t[3])/100};tell("biz","You heard something about "+b.name+" that the market doesn't know yet. Your trading window is closed.",{rep:1,p:45})}}
 function bizCreate(ind,name,locs,capital,paid,first,at){
  const c=C(),i=bizInd(ind),used=new Set();
  const b=c.biz={ind,name,at:at||c.country,locs,capital,invest:paid,salary:0,perf:ri(30,55),comp:2,up:60,years:0,net:0,rev:0,reports:[],staff:bizStaff(ind,4*Math.min(6,locs)),products:[]};
@@ -2406,18 +2412,18 @@ function bizYear(){
  // Word of mouth: happy customers build the brand, and overcharging for ordinary quality burns it.
  const n=b.products.length;bizBrand(b,b.products.reduce((t,p)=>{const k=p.price/bizBase(p.type);return t+(p.rating-50)/10+(k>=1.25&&p.sup.q<75?-20*(k-1):k<=.9?4:0)},0)/n+(fame()>30?(fame()-30)/10:0));
  const drift=(b.comp-2)*4+(c.st.charm>=70?1:0)+Math.round((c.karma-50)/15);for(const s of b.staff)s.morale=clamp(s.morale+drift+ri(-8,6));
- const quit=b.staff.filter(s=>s.morale<20&&ch(.5));if(quit.length){b.staff=b.staff.filter(s=>!quit.includes(s));write(quit.map(s=>s.name).join(", ")+" quit "+b.name+".")}
+ const quit=b.staff.filter(s=>s.morale<20&&ch(.5));if(quit.length){b.staff=b.staff.filter(s=>!quit.includes(s));tell("biz",quit.map(s=>s.name).join(", ")+" quit "+b.name+".",{b:"",rep:1,row:["Quit",quit.map(s=>s.name).join(", ")]})}
  // How well you run it depends on you: sharp, trained and rested leaders slip less.
  const away=c.prison||c.fugitive;
- if(b.run){const h=b.heir;b.perf=clamp(Math.round((b.perf+bizRunFit(b))/2)+ri(-4,4));h.ready=clamp(h.ready+2);const fee=Math.round(Math.max(0,net)*bizRunCut(b));b.capital-=fee;if(fee)write(h.name+" was paid "+money(fee)+" for running "+b.name+".")}
- else if(!away){b.care=null;if(!bothJobs())delete b.both;else if(!b.both){b.both=1;write("You ran "+b.name+" from a trailer between takes this year. You're worn out, and the company feels it.","Stress up")}b.perf=clamp(b.perf+Math.round((bizLevel()-b.perf)*.3)+ri(-2,2)+bizDrive(b).reduce((t,x)=>t+x[1],-6));if(b.perf>=60&&net>0&&ch(.3))add("smarts",1)}
+ if(b.run){const h=b.heir;b.perf=clamp(Math.round((b.perf+bizRunFit(b))/2)+ri(-4,4));h.ready=clamp(h.ready+2);const fee=Math.round(Math.max(0,net)*bizRunCut(b));b.capital-=fee;if(fee)tell("biz",h.name+" was paid "+money(fee)+" for running "+b.name+".",{b:"",rep:1,row:["Paid to "+h.name,money(fee)]})}
+ else if(!away){b.care=null;if(!bothJobs())delete b.both;else if(!b.both){b.both=1;tell("biz","You ran "+b.name+" from a trailer between takes this year. You're worn out, and the company feels it.",{d:"Stress up",rep:1,p:46})}b.perf=clamp(b.perf+Math.round((bizLevel()-b.perf)*.3)+ri(-2,2)+bizDrive(b).reduce((t,x)=>t+x[1],-6));if(b.perf>=60&&net>0&&ch(.3))add("smarts",1)}
  else if(b.care==="family")b.perf=clamp(Math.round((b.perf+(b.careFit||50))/2));
- else if(b.care==="hire"){b.perf=clamp(Math.round((b.perf+45)/2));const fee=Math.round(Math.max(0,net)*.1);b.capital-=fee;if(fee)write("The caretaker running "+b.name+" was paid "+money(fee)+".")}
+ else if(b.care==="hire"){b.perf=clamp(Math.round((b.perf+45)/2));const fee=Math.round(Math.max(0,net)*.1);b.capital-=fee;if(fee)tell("biz","The caretaker running "+b.name+" was paid "+money(fee)+".",{b:"",rep:1,row:["Paid to the caretaker",money(fee)]})}
  else b.perf=clamp(b.perf-20);
- write(b.name+(net>=0?" made "+money(net)+" after costs":" lost "+money(-net))+" this year."+(salary?" You drew a "+money(salary)+" salary.":""));
+ tell("biz",b.name+(net>=0?" made "+money(net)+" after costs":" lost "+money(-net))+" this year."+(salary?" You drew a "+money(salary)+" salary.":""),{h:"Yearly report",b:"The numbers for "+b.name+" are in.",rep:1,p:62,tone:net>=0?"yes":"no",rows:[[net>=0?"Profit":"Loss",money(Math.abs(net))],...(salary?[["Your salary",money(salary)]]:[])],meters:[["Performance",b.perf],...(b.hired?[]:[["Reputation",b.brand||0]])]});
  if(b.hired){const r=b.reports;b.board=clamp((b.board??60)+(net<0?-15:r[1]&&r[0].net<r[1].net*.9?-4:5)+(b.perf>=65?4:b.perf<35?-8:0))}
  bizQuarters(b);if(b.pub)bizPublicYear(b,net);
- const now=bizMarket().d[b.ind];if(Math.abs(now-was)>=10)write("Demand for "+bizInd(b.ind).name.toLowerCase()+" is "+(now>was?"up":"down")+" to "+now+"/100. Check your production plan.");
+ const now=bizMarket().d[b.ind];if(Math.abs(now-was)>=10)tell("biz","Demand for "+bizInd(b.ind).name.toLowerCase()+" is "+(now>was?"up":"down")+" to "+now+"/100. Check your production plan.",{b:"",rep:1,row:["Demand",(now>was?"Up":"Down")+" to "+now+"/100"]});
  if(b.capital<0){if(b.warned&&(b.capital<-bizPx(bizInd(b.ind).cost)*.25*b.locs||b.owed>0&&-b.capital>=b.owed))return bizCollapse(b);b.warned=true;b.owed=0;return bizBank(b)}
  b.warned=false;b.owed=0;
  if(b.run)return bizRunLate(b);
@@ -2443,7 +2449,7 @@ function bizQuarters(b){const P=b.pub,was=b.reports[1];if(!P&&!b.hired)return;
  const vol=bizT(bizInd(b.ind),"vol")*(bizSeat(b)?.7:1),wob=[0,1,2,3].map(()=>ri(-10,10)*vol/100),mid=wob.reduce((t,x)=>t+x,0)/4,own=BIZ_QTR[bizInd(b.ind).sect],pools=[[own[0],...BIZ_QTR.up],[own[1],...BIZ_QTR.down]];
  const p=wob.map((x,k)=>Math.max(-100,Math.min(200,Math.round((b.net/aim-1+x-mid-(behind&&k===0?.5:0))*100)))),w=p.map((x,k)=>{const L=pools[x<0?1:0];return behind&&k===0&&x<0?"Last year's early sales left a hole":L.splice(ri(0,L.length-1),1)[0]}),m=p.filter(x=>x<-3).length;
  b.qr={age:C().age,p,w,m};b.bad=m>=2?(b.bad||0)+1:0;b.good=m<2&&b.net>0?(b.good||0)+1:0;
- write("Quarter by quarter, "+b.name+": "+p.map(bizQtrWord).join(", ")+".")}
+ tell("biz","Quarter by quarter, "+b.name+": "+p.map(bizQtrWord).join(", ")+".",{b:"",rep:1,qtr:1,p:54,row:["Quarters",cap(p.map(bizQtrWord).join(", "))]})}
 const bizQtrRows=b=>b.qr.p.map((x,k)=>["Q"+(k+1),(x<=-100?"Lost money":x<-3?"Missed by "+-x+"%":x>3?"Beat it by "+x+"%":"On target")+" · "+b.qr.w[k]]);
 const bizExplain=()=>Math.min(.92,Math.max(.15,.6+(C().st.charm-50)/125+(C().karma-50)/300));
 function bizQtrAsk(b){const caught=Math.min(.6,.1+.08*((b.heat||0)+1)+(b.pub?.1:0));
@@ -2504,18 +2510,18 @@ function bizRxLeak(b){const bad=(b.pat||[]).find(x=>x.hid),r=b.rx?.hid?b.rx:null
 const bizHeirs=()=>ppl("child").filter(p=>p.age>=18&&p.age<70),bizRunFit=b=>Math.round(20+b.heir.ready*.65),bizRunCut=b=>b.heir.id?.05:.1;
 const bizFit=c=>c.fit<30||c.st.health<50;
 // The person in charge plans production, keeps the team full, looks after the place and opens new locations when there's money.
-function bizRunYear(b){const h=b.heir;if(h.id&&!person(h.id)?.alive){b.heir={name:pick(ACTOR_FIRST)+" "+pick(ACTOR_LAST),ready:45,smarts:60};write(b.heir.name+" stepped in to run "+b.name+".")}
+function bizRunYear(b){const h=b.heir;if(h.id&&!person(h.id)?.alive){b.heir={name:pick(ACTOR_FIRST)+" "+pick(ACTOR_LAST),ready:45,smarts:60};tell("biz",b.heir.name+" stepped in to run "+b.name+".",{rep:1})}
  const i=bizInd(b.ind),need=bizCore(b)*4;if(b.staff.length<need)b.staff.push(...bizStaff(b.ind,need-b.staff.length));b.up=Math.max(bizUp(b),Math.round(45+b.heir.ready*.35));
- const cost=bizOpenCost(b),n=b.heir.ready>=50&&b.net>0?Math.min(bizOpenLeft(b),Math.floor(b.capital*.5/cost)):0;if(n>0){bizOpen(b,n,cost);write(b.heir.name+" opened "+n+" new "+(n===1?i.place:bizPlaces(i))+".")}
+ const cost=bizOpenCost(b),n=b.heir.ready>=50&&b.net>0?Math.min(bizOpenLeft(b),Math.floor(b.capital*.5/cost)):0;if(n>0){bizOpen(b,n,cost);tell("biz",b.heir.name+" opened "+n+" new "+(n===1?i.place:bizPlaces(i))+".",{b:"",rep:1,row:["Opened",n+" new "+(n===1?i.place:bizPlaces(i))]})}
  for(const p of b.products)p.units=Math.round(bizDemandUnits(b,p)*.95)}
 // They pay down the company loan out of spare money, and see drug trials through honestly.
 function bizRunLate(b){const h=b.heir,pay=Math.min(b.loan||0,Math.floor(Math.max(0,b.capital)/2)),x=b.rx;
- if(pay>0){b.loan-=pay;b.capital-=pay;write(h.name+" repaid "+money(pay)+" of the company loan.")}
+ if(pay>0){b.loan-=pay;b.capital-=pay;tell("biz",h.name+" repaid "+money(pay)+" of the company loan.",{b:"",rep:1,row:["Loan repaid",money(pay)]})}
  if(!x||x.age>=C().age)return;const w=x.w,ok=ch(bizRxOdds(b,x));x.age=C().age;
- if(!ok){b.rx=null;return write(h.name+" stopped the "+w+" trial after phase "+x.ph+" failed.")}
- if(x.ph>=3){bizReplan(b,()=>(b.pat||(b.pat=[])).push({w,b:BIZ_RX[x.k].b,until:C().age+8,...(x.hid?{hid:1}:{}),...(x.old?{old:1}:{})}));b.rx=null;return write("The treatment for "+w+" was approved, and "+h.name+" set a fair price.")}
- const n=bizRxCost(b,x.k,x.ph+1);if(b.capital<n){const sell=Math.round(bizK(b)*BIZ_RX[x.k].b*(x.ph*.35));b.rx=null;b.capital+=sell;return write(h.name+" sold the "+w+" research for "+money(sell)+".")}
- b.capital-=n;x.ph++;write("The "+w+" trial passed phase "+(x.ph-1)+", and "+h.name+" paid for the next one.")}
+ if(!ok){b.rx=null;return tell("biz",h.name+" stopped the "+w+" trial after phase "+x.ph+" failed.",{rep:1})}
+ if(x.ph>=3){bizReplan(b,()=>(b.pat||(b.pat=[])).push({w,b:BIZ_RX[x.k].b,until:C().age+8,...(x.hid?{hid:1}:{}),...(x.old?{old:1}:{})}));b.rx=null;return tell("biz","The treatment for "+w+" was approved, and "+h.name+" set a fair price.",{rep:1})}
+ const n=bizRxCost(b,x.k,x.ph+1);if(b.capital<n){const sell=Math.round(bizK(b)*BIZ_RX[x.k].b*(x.ph*.35));b.rx=null;b.capital+=sell;return tell("biz",h.name+" sold the "+w+" research for "+money(sell)+".",{rep:1})}
+ b.capital-=n;x.ph++;tell("biz","The "+w+" trial passed phase "+(x.ph-1)+", and "+h.name+" paid for the next one.",{rep:1})}
 // ---- Trading on what you know ----
 const bizNews=b=>1+(b.pub?.tip?.d||0),bizTradeOdds=pct=>Math.min(.85,.2+pct*.02+.12*(C().bizTrades||0));
 function bizTraded(b,pct,n){const c=C(),h=c.bizInside,p=bizTradeOdds(pct);c.bizInside={name:b.name,age:c.age,p:Math.min(.9,p+(h?h.p*.5:0)),fine:Math.max(bizPx(10000),Math.round(n*Math.abs(b.pub.tip.d)*3))+(h?.fine||0)};c.bizTrades=(c.bizTrades||0)+1;add("karma",-6);add("stress",6)}
@@ -3086,12 +3092,14 @@ function dirRelease(route){const c=C(),d=c.dir,p=d.proj,own=!!p.own&&p.tier>0,r=
  for(const m of p.cast)if(m.a?.id){const w=person(m.a.id);if(w?.alive){w.close=clamp(w.close+(hit?6:flop?-3:2));w.actorFame=clamp((w.actorFame||0)+(hit?ri(3,8):0))}}
  if(c.actor&&hit&&speakingCredits(c.actor))repAdd(2);
  if(you)dirActed(p,k,you.a);
- write(p.tv?p.title+" season "+p.season+" aired. Audience "+pop+"/100, critics "+q+"/100. You were paid "+money(pay)+"."+(renewed?" It's coming back for season "+(p.season+1)+".":" It won't be back.")+(r.why?" "+r.why:"")
+ const log=p.tv?p.title+" season "+p.season+" aired. Audience "+pop+"/100, critics "+q+"/100. You were paid "+money(pay)+"."+(renewed?" It's coming back for season "+(p.season+1)+".":" It won't be back.")+(r.why?" "+r.why:"")
   :own?p.title+", which you paid for yourself, "+(sale?"was sold to "+p.buyer+" for "+money(whole):"sold "+money(box)+" in tickets")+". You put in "+money(put)+" and got back "+money(got)+"."+(r.why&&!sale?" "+r.why:"")
   :p.tier?p.title+", directed by you, sold "+money(box)+" in tickets. The studio "+(take>0?"made":"lost")+" "+money(Math.abs(take))+", and you were paid "+money(pay)+"."+(r.why?" "+r.why:"")
-  :"Your short film "+p.title+" was shown "+(prize?"at the "+prize+" and won "+money(won)+".":"to a small room. Some of them stayed for the end."));
- NOTICES.push({kicker:p.tv?"Television":"Cinema",title:prize?"Festival winner":flop?"A flop":hit?"A hit":p.tier?"Your film is out":"Your short is out",tone:flop?"no":"yes",art:null,icon:"film",body:(p.tv?p.title+", season "+p.season+".":p.title+".")+(r.why?" "+r.why:"")+(said?" "+said:"")+(prize?" It won a prize at the "+prize+".":"")+(r.free||""),
-  rows:[["Genre",p.genre+(name(p.tone)?" · "+name(p.tone):"")],...(p.theme?[["Theme",p.theme]]:[]),["Starring",k.cast.map(m=>m.n).slice(0,2).join(", ")],...(p.tier&&!p.tv?[["Budget",money(k.budget)],...(sale?[["Sold for",money(whole)]]:[["Ticket sales",money(box)]]),...(own?[]:[[take>0?"Studio's profit":"Studio's loss",money(Math.abs(take))]])]:[]),...(p.tv?[["Next season",renewed?"Renewed":"Canceled"]]:[]),...(k.over?[["Over budget",over+"%"]]:[]),...(own?[["You put in",money(put)],["You got back",money(got)]]:pay+won?[["Your pay",money(pay+won)+(bonus?" with the hit bonus":share?" ("+money(share)+" from tickets)":"")]]:[]),["Reputation",(d.rep-was<0?"−":"+")+Math.abs(d.rep-was)]],meters:[["Critics",q],["Audience",pop]]});
+  :"Your short film "+p.title+" was shown "+(prize?"at the "+prize+" and won "+money(won)+".":"to a small room. Some of them stayed for the end.");
+ const card={kicker:p.tv?"Television":"Cinema",title:prize?"Festival winner":flop?"A flop":hit?"A hit":p.tier?"Your film is out":"Your short is out",tone:flop?"no":"yes",art:null,icon:"film",body:(p.tv?p.title+", season "+p.season+".":p.title+".")+(r.why?" "+r.why:"")+(said?" "+said:"")+(prize?" It won a prize at the "+prize+".":"")+(r.free||""),
+  rows:[["Genre",p.genre+(name(p.tone)?" · "+name(p.tone):"")],...(p.theme?[["Theme",p.theme]]:[]),["Starring",k.cast.map(m=>m.n).slice(0,2).join(", ")],...(p.tier&&!p.tv?[["Budget",money(k.budget)],...(sale?[["Sold for",money(whole)]]:[["Ticket sales",money(box)]]),...(own?[]:[[take>0?"Studio's profit":"Studio's loss",money(Math.abs(take))]])]:[]),...(p.tv?[["Next season",renewed?"Renewed":"Canceled"]]:[]),...(k.over?[["Over budget",over+"%"]]:[]),...(own?[["You put in",money(put)],["You got back",money(got)]]:pay+won?[["Your pay",money(pay+won)+(bonus?" with the hit bonus":share?" ("+money(share)+" from tickets)":"")]]:[]),["Reputation",(d.rep-was<0?"−":"+")+Math.abs(d.rep-was)]],meters:[["Critics",q],["Audience",pop]]};
+ // During the year it joins the news cards. Otherwise (you just chose how to sell it) the card comes straight up.
+ if(NEWS)tell("act",log,{film:p.title,k:card.kicker,h:card.title,p:68,tone:card.tone,b:card.body,rows:card.rows,meters:card.meters,sum:(hit?"A hit":flop?"A flop":"Released")+" · you earned "+money(pay+won),brief:[["Your pay as director",money(pay+won)]]});else{write(log);NOTICES.push(card)}
  dirNominate(d,p,k);
  if(!renewed){d.proj=null;return}
  const next=Object.assign(p,{season:p.season+1,stage:"prep",made:c.age,q:0,buzz:Math.round((pop-50)/8),mor:clamp(Math.round((p.mor+60)/2)),alloc:null,sunk:0,script:Math.max(25,Math.min(97,p.script+ri(-10,8))),budget:Math.round(p.budget*(pop>=75?1.12:1)),fee:Math.round(Math.min(p.fee*1.06,Math.max(p.fee,dirFee(d,p.tier,true,p.budget,p.eps)*1.5))),pool:{},wrote:0,pressed:0});
@@ -3130,13 +3138,13 @@ function dirAwardWon(n,win){const d=dirD(),c=C(),cr=d.credits.find(k=>k.title===
  if(win){dirRep(d,n.minor?1:n.kind==="mine"?6:n.kind==="show"||n.kind==="write"?4:1);if(n.kind!=="co")d.renown=Math.min(100,d.renown+renownGain({renown:d.renown},n.minor?4:n.kind==="mine"?24:n.kind==="tech"?5:14));else if(person(n.id))closer(n.id,n.minor?2:6)}}
 
 // ---- The year ----
-function dirDropProj(why,rep){const d=C().dir,p=d?.proj;if(!p)return;if(p.stage==="cut")return dirRelease(0);const n=dirRefund(p);write(why+(n?" You got "+money(n)+" of your money back.":""));if(rep)dirRep(d,rep);d.proj=null}
+function dirDropProj(why,rep){const d=C().dir,p=d?.proj;if(!p)return;if(p.stage==="cut")return dirRelease(0);const n=dirRefund(p);tell("act",why+(n?" You got "+money(n)+" of your money back.":""),{k:"Directing",h:"You lost the project",p:72,tone:"no"});if(rep)dirRep(d,rep);d.proj=null}
 /** Runs before the acting year, so a role in your own film reaches the same awards season. */
-function dirYear(){const c=C(),d=c.dir;if(!d)return;const p=d.proj,note=(title,body,tone="no")=>NOTICES.push({kicker:"Directing",title,tone,body,art:null,icon:"film"}),dirLose=(why,rep)=>{const n=S.log.at(-1).e.length,cut=p?.stage==="cut";dirDropProj(why,rep);if(!cut)note(cut?"Sold":"You lost the project",S.log.at(-1).e.slice(n).map(e=>e[0]).join(" "))};
+function dirYear(){const c=C(),d=c.dir;if(!d)return;const p=d.proj,note=(h,t,tone="no",x)=>tell("act",t,{k:"Directing",h,p:60,tone,...x}),dirLose=dirDropProj;
  if(p&&c.prison)return dirLose(p.tier&&!p.own?"The studio gave "+p.title+" to another director while you were locked up.":"Your "+(p.tier?"":"short ")+"film "+p.title+" was never finished.",0);
  if(p&&c.fugitive)return dirLose(p.own||!p.tier?p.title+" was never finished. You can't run a set while you're on the run.":p.title+" went ahead without you. You can't run a set while you're on the run.",p.own||!p.tier?0:-8);
- if(d.deal&&(c.age-d.deal.age>7||c.retired)){const t="Your three-film deal with "+d.deal.studio+" ran out. You're free to work with anyone.";write(t);note("The deal is over",t,"");d.deal=null}
- for(const s of (d.sold||[]).filter(s=>s.due<=c.age)){const pop=clamp(Math.round(s.q*.6+s.app*.25+ri(-15,30)));const t=s.title+", the script you sold, came out with another director. "+(pop>=70?"It was a hit, and your name is on it.":pop<40?"It flopped. They changed everything but the title.":"It did fine without you.");write(t);NOTICES.push({kicker:"Cinema",title:s.title,tone:pop>=70?"yes":pop<40?"no":"",body:t,art:null,icon:"film",meters:[["Audience",pop]]});dirRep(d,pop>=70?2:0,45);if(pop>=70)add("mood",-1)}
+ if(d.deal&&(c.age-d.deal.age>7||c.retired)){const t="Your three-film deal with "+d.deal.studio+" ran out. You're free to work with anyone.";note("The deal is over",t,"");d.deal=null}
+ for(const s of (d.sold||[]).filter(s=>s.due<=c.age)){const pop=clamp(Math.round(s.q*.6+s.app*.25+ri(-15,30)));const t=s.title+", the script you sold, came out with another director. "+(pop>=70?"It was a hit, and your name is on it.":pop<40?"It flopped. They changed everything but the title.":"It did fine without you.");note(s.title,t,pop>=70?"yes":pop<40?"no":"",{k:"Cinema",meters:[["Audience",pop]]});dirRep(d,pop>=70?2:0,45);if(pop>=70)add("mood",-1)}
  if(d.sold)d.sold=d.sold.filter(s=>s.due>c.age);
  if(c.prison||c.retired)return;
  if(!p){dirCall();const last=d.credits[0]?.age;if(last!=null&&c.age-last>4&&d.rep>40)d.rep--;if(last!=null&&c.age-last>2&&d.renown>0&&ch(.5))d.renown--;return}

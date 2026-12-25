@@ -54,7 +54,9 @@ function freshUi(){undoClear();resetStatDelta();NOTICES.length=0;
 function playLife(id){const L=LIVES.find(x=>x.id===id);if(!L)return"";const old=S,had=LIVES,e=keepLife(true);if(e)return e;
  S=clone(L.s);S.lid=id;normalize(S);S.c.why=factors();
  if(!save()){S=old;LIVES=had;writeKey(LIVES_KEY,had);yearsTake(lifeId());return"There is no room left to switch lives. Delete a saved life first."}
- LIVES=LIVES.filter(x=>x.id!==id);writeKey(LIVES_KEY,LIVES);freshUi();yearsTake(id);return""}
+ LIVES=LIVES.filter(x=>x.id!==id);writeKey(LIVES_KEY,LIVES);freshUi();unreadCards();yearsTake(id);return""}
+/** Cards from the last birthday that were still unread when the game closed. */
+function unreadCards(){ui.mq=C().alive&&S.mq?[...S.mq]:[];ui.modal=ui.mq.shift()||null}
 const noRoom=m=>{ui.modal={kicker:"My Lives",title:"No room",body:m,tone:"no"};renderMain()};
 
 // ---------- Icons & small components ----------
@@ -106,6 +108,7 @@ const ICONS={
  wrench:'<path d="M14 6a4 4 0 0 0 5 5l-9 9a2.5 2.5 0 0 1-3.5-3.5l9-9a4 4 0 0 0-1.5-1.5z"/>',
  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
  scissors:'<circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5L20 18M8 15.5L20 6"/>',
+ briefcase:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/>',
  wallet:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14h2"/>',
  id:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-2 5.5-2 6 0M14 10h4M14 13h3"/>',
  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'};
@@ -158,7 +161,7 @@ function portrait(p,size){
  return '<img class="av portrait" alt="" width="'+size+'" height="'+size+'" style="width:'+size+'px;height:'+size+'px;background:#192e49;object-fit:contain;flex:none" src="'+src+'">'
 }
 function promptPeople(q){
- if(!q||q.kind==="meet")return [];
+ if(!q||q.kind==="meet")return [];if(q.folks)return q.folks;
  const c=S.c;if(!c)return [];
  const pool=[...c.people,...(c.ed?.mates||[]),...(c.ed?.staff||[]),...(c.job?.team||[]),...(c.props||[]).map(v=>v.tn),...(c.prison?.inmates||[]),...Object.values(c.staff||{}),...(S.mstr?.list||[]),...(c.home?.tenant?[{name:c.home.tenant}]:[]),c.pm,...(c.pmc?.list||[])].filter(x=>x&&x.rel!=="pet"&&(x.first||x.name));
  const out=[],add=p=>{if(p&&p.rel!=="pet"&&!out.some(x=>faceName(x)===faceName(p)))out.push(p)};
@@ -409,13 +412,15 @@ function renderModal0(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==
  if(m&&(m.rows||m.meters)){$("mdl").className="mdl ev "+(m.tone||"");$("mdl").innerHTML=`<div class="band"><span>${esc(m.kicker||"")}</span></div><div class="ttl"><span class="evi${m.art?" art":""}">${m.art&&ART[m.art]?artImg(m.art):svg(m.icon||"spark")}</span><h2 id="mdt">${esc(m.title)}</h2></div><p id="mdb">${esc(m.body).replace(/\n/g,"<br>")}</p>${m.rows?.length?`<div class="frs" style="text-align:center">${m.rows.map(r=>`<div class="fr"><b>${esc(r[0])}:</b> ${esc(r[1])}</div>`).join("")}</div>`:""}${(m.meters&&m.meters.length?rbars(m.meters):"")}${modalBars(m)}<button class="prim" data-a="okmodal">OK</button>`;return}
  if(m){$("mdl").className="mdl "+(m.tone||"");
   $("mdl").innerHTML=`${m.art&&ART[m.art]?`<div class="hero">${artImg(m.art)}</div>`:""}${m.kicker?`<div class="kick">${esc(m.kicker)}</div>`:""}<h2 id="mdt">${esc(m.title)}</h2><p id="mdb">${esc(m.body).replace(/\n/g,"<br>")}</p>${modalBars(m)}<button class="prim" data-a="okmodal">OK</button>`;return}
+ if(p.kind==="babyname"){const two=p.folks.length>1;$("mdl").className="mdl ev yes";
+  $("mdl").innerHTML=`<div class="band"><span>Family</span></div><div class="ttl"><span class="evi">${svg("baby")}</span><h2 id="mdt">${esc(p.title)}</h2></div><p id="mdb">${esc(p.text)}</p><div class="pform">${p.folks.map((b,i)=>`<label for="bn${i}">${two?(b.g==="male"?"Your son's":"Your daughter's")+" name":"First name"}</label><input type="text" id="bn${i}" class="bname" value="${esc(p.names[i])}" placeholder="${esc(b.first)}" maxlength="20" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">`).join("")}<p class="pnote" id="bnote" role="alert" hidden></p></div><div class="opts"><button class="opt" data-a="namego">${esc(p.choices[0].text)}</button></div><button class="dice" data-a="namenew">${svg("dice")}<span>Suggest ${two?"other names":"another name"}</span></button>`;return}
  if(p.kind==="moveout"&&p.mo){$("mdl").className="mdl ev ask moveout";$("mdl").innerHTML=moveOutHtml(p);return}
  if(p.kind==="award"&&p.step===2){const sl=(i,a,b,c)=>`<label class="rbl" style="display:flex;justify-content:space-between"><span>${a}</span><b>${b}</b></label><input type="range" id="sp${i}" class="rsl" min="0" max="100" value="50" aria-label="${c}">`;
   $("mdl").className="mdl ev yes";$("mdl").innerHTML=`<div class="band"><span>Awards</span></div><div class="ttl"><span class="evi art">${artImg("award_trophy")}</span><h2 id="mdt">Acceptance Speech</h2></div><p id="mdb">${esc(p.text)}</p><div class="pform">${sl(0,"Modest","Grateful","Gratitude")}${sl(1,"Short","Long","Length")}${sl(2,"Humble","Smug","Smugness")}</div><div class="opts"><button class="opt" data-a="speechgo">Give the speech</button></div>`;return}
  const meet=p.kind==="meet",band=meet?(p.type==="love"?"Love Interest":"New Friend"):(p.kind==="trial"?"Court":p.cat||"Life"),
   title=meet?(p.type==="love"?"Someone Caught Your Eye":"Meet Someone New"):(p.kind==="trial"?"Your Day in Court":p.title||"Something Happened");
  $("mdl").className="mdl ev "+(meet?(p.type==="love"?"love":"friend"):(p.tone||"ask"));
- $("mdl").innerHTML=`${p.who?`<div class="band" style="justify-content:space-between;margin-left:60px!important"><b style="color:#fff;font-weight:700;font-size:15px;padding-left:16px">${esc(p.who.name)}</b><span>${esc(p.who.rel)}</span></div>`:`<div class="band"><span>${esc(band)}</span></div>`}<div class="ttl"><span class="evi${pendingArt(p)||meet&&p.type==="love"?" art":""}" data-icon="${esc(p.id||p.kind||"event")}">${pendingArt(p)?artImg(pendingArt(p)):meet&&p.type==="love"?artImg("heart"):svg("spark")}</span><h2 id="mdt">${esc(title)}</h2></div><p id="mdb">${esc(p.text).replace(/\n/g,"<br>")}</p>${p.rows?`<div class="frs" style="text-align:center">${p.rows.map(r=>`<div class="fr"><b>${esc(r[0])}:</b> ${esc(r[1])}</div>`).join("")}</div>`:""}${p.meters?rbars(p.meters):""}${meet?personCard(p.person):""}${p.choices.length>1?'<p class="wd">What will you do?</p>':""}<div class="opts">${p.choices.map(o=>`<button class="opt" data-a="choose" data-x="${o.i}"${o.ok?"":" disabled"}>${esc(o.text)}</button>`).join("")}</div>${p.kind==="event"?`<button class="dice" data-a="surprise">${svg("dice")}<span>Surprise me!</span></button>`:""}`}
+ $("mdl").innerHTML=`${p.who?`<div class="band" style="justify-content:space-between;margin-left:60px!important"><b style="color:#fff;font-weight:700;font-size:15px;padding-left:16px">${esc(p.who.name)}</b><span>${esc(p.who.rel)}</span></div>`:`<div class="band"><span>${esc(band)}</span></div>`}<div class="ttl"><span class="evi${pendingArt(p)||meet&&p.type==="love"?" art":""}" data-icon="${esc(p.id||p.kind||"event")}">${pendingArt(p)?artImg(pendingArt(p)):meet&&p.type==="love"?artImg("heart"):svg(p.icon||"spark")}</span><h2 id="mdt">${esc(title)}</h2></div><p id="mdb">${esc(p.text).replace(/\n/g,"<br>")}</p>${p.rows?`<div class="frs" style="text-align:center">${p.rows.map(r=>`<div class="fr"><b>${esc(r[0])}:</b> ${esc(r[1])}</div>`).join("")}</div>`:""}${p.meters?rbars(p.meters):""}${meet?personCard(p.person):""}${p.choices.length>1?'<p class="wd">What will you do?</p>':""}<div class="opts">${p.choices.map(o=>`<button class="opt" data-a="choose" data-x="${o.i}"${o.ok?"":" disabled"}>${esc(o.text)}</button>`).join("")}</div>${p.kind==="event"?`<button class="dice" data-a="surprise">${svg("dice")}<span>Surprise me!</span></button>`:""}`}
 
 // ----- Tenant move-out: a flat option list. Each row says what it does; one Confirm at the bottom. -----
 const nob=x=>String(x).replace(/\u200b/g,"\u2060");
@@ -932,10 +937,12 @@ function newLogText(n){const all=[];S.log.forEach(y=>y.e.forEach(e=>all.push(e[0
 const split=x=>{const i=String(x).indexOf("|");return i<0?[x,""]:[x.slice(0,i),x.slice(i+1)]};
 const H={
  lovesearch:x=>out(loveSearch(x)),
- age:()=>{if(!S.pending&&C().alive)undoPush();const before=clone(C()),oldFame=fame();NOTICES.length=0;ageUp();setStatDelta(statChanges(before,C(),oldFame));ui.out=null;ui.why=null;ui.mq=C().alive?NOTICES.splice(0):[];ui.modal=ui.mq.shift()||null;save();renderMain()},
+ age:()=>{if(!S.pending&&C().alive)undoPush();const before=clone(C()),oldFame=fame();NOTICES.length=0;ageUp();setStatDelta(statChanges(before,C(),oldFame));ui.out=null;ui.why=null;ui.mq=C().alive?NOTICES.splice(0):[];S.mq=ui.mq.length?[...ui.mq]:null;ui.modal=ui.mq.shift()||null;save();renderMain()},
  mopick:x=>{const p=S.pending;if(!p||p.kind!=="moveout"||p.sel===+x)return;p.sel=+x;renderMain()},
  moconfirm:()=>{const p=S.pending;if(!p||p.kind!=="moveout")return;const k=p.choices.some(o=>o.i===p.sel)?p.sel:0;H.choose(String(k))},
  speechgo:()=>{const p=S.pending;if(!p||p.kind!=="award"||p.step!==2)return;p.sl=[0,1,2].map(i=>+$("sp"+i).value);H.choose("0")},
+ namego:()=>{const p=S.pending;if(p?.kind!=="babyname")return;const no=babyNameStop(p);if(no){$("bnote").textContent=no;$("bnote").hidden=false;return}choose(0);save();renderMain()},
+ namenew:()=>{const p=S.pending;if(p?.kind!=="babyname")return;p.names=p.folks.reduce((L,b)=>[...L,kidName(b.g,L)],[]);p.names.forEach((n,i)=>$("bn"+i).value=n);$("bnote").hidden=true;save()},
  surprise:()=>{const p=S.pending;if(!p)return;const ok=p.choices.filter(x=>x.ok);if(ok.length)H.choose(String(ok[Math.floor(Math.random()*ok.length)].i))},
  choose:x=>{if(S.pending&&S.pending.kind==="grad"){const to=(S.pending.id==="gradc"?["education","jobs",null]:["education","jobs","military",null])[+x];choose(+x);ui.modal=null;save();renderMain();if(to)push(to);return}
   const dr=S.pending&&S.pending.kind==="drive"&&+x===0;if(dr){S.pending=null;ui.modal=null;save();out(runAct("license"));return}const b=clone(C()),f=fame(),n=logCount();choose(+x);const changes=statChanges(b,C(),f);setStatDelta(changes);const t=newLogText(n);
@@ -959,7 +966,7 @@ const H={
  back:()=>{ui.stack.pop();ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain()},
  whyopen:x=>{ui.stack=[{id:"me"}];ui.out=null;ui.why=x;renderMain()},
  why:x=>{ui.why=ui.why===x?null:x;renderMain()},
- okmodal:()=>{ui.modal=(ui.mq&&ui.mq.shift())||null;renderMain()},
+ okmodal:()=>{const m=ui.modal;ui.modal=(ui.mq&&ui.mq.shift())||null;if(S.mq?.includes(m)){S.mq=ui.modal?[ui.modal,...ui.mq]:null;save()}renderMain()},
  noop:()=>{},
  favedit:()=>{ui.favEdit=!ui.favEdit;renderMain()},
  fav:x=>{const i=S.fav.indexOf(x);if(i>=0)S.fav.splice(i,1);else if(S.fav.length<8)S.fav.push(x);save();renderMain()},
@@ -1030,12 +1037,12 @@ const H={
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;const f=H[b.dataset.a];if(f)f(b.dataset.x)});
 document.addEventListener("input",ev=>{const t=ev.target;if(t.dataset?.split)return splitMove(t);if(t.id==="pf1"&&t.type==="range"){const e=$("pfamt");if(e)e.textContent=money(t.dataset.mn?betFromPos(t.value,+t.dataset.mn,+t.dataset.mx):+t.value)}if(t.id==="lsrent"&&ui.ls){ui.ls.rent=+t.value;$("lsamt").textContent=money(ui.ls.rent);lsNote();return}if(t.id==="rbsl"&&ui.race){const v=betFromPos(t.value,+t.dataset.mn,+t.dataset.mx);ui.race.bet=v;$("rbamt").textContent=money(v);return}if(t.id==="betsl"&&ui.casino){const v=betFromPos(t.value,+t.dataset.mn,+t.dataset.mx);ui.caBet=v;$("bamt").textContent=money(v);$("bplace").textContent="Place bet · "+money(v)}});
 document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="emc"&&ui.emi){ui.emi.country=t.value;ui.emi.kind="perm";renderMain();return}if(t.id==="emk"&&ui.emi){ui.emi.kind=t.value;renderMain();return}if(t.id==="fmv"){ui.fmv=t.value;return}if(ui.ls&&/^ls(feat|loc|pet|dep)$/.test(t.id)){ui.ls[t.id.slice(2)]=t.value;lsNote();return}if((t.id==="tp1"||t.id==="tp2")&&ui.trip){tripCostLine();return}if(t.id==="rhorse"&&ui.race){ui.race.pick=+t.value;return}if(t.id==="lnamt"&&ui.loan){ui.loan.amt=+t.value;renderMain()}else if(t.id==="lnterm"&&ui.loan){ui.loan.yrs=+t.value;renderMain()}else if(t.id==="cty"){readForm();ui.form.country=t.value;ui.form.city=pick(COUNTRIES[t.value]);if(ui.form.auto){ui.form.first=fname(ui.form.gender,t.value);ui.form.last=lname(t.value)}renderMain()}else if(t.id==="cit")ui.form.city=t.value;else if(t.id==="gen"){readForm();ui.form.gender=t.value;if(ui.form.auto)ui.form.first=fname(t.value,ui.form.country);renderMain()}else if(t.id==="wlt")ui.form.wealth=t.value;else if(t.id==="fn"||t.id==="ln"){readForm();const preview=document.querySelector(".prevav");if(preview)preview.innerHTML=previewPortrait(ui.form);const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
-document.addEventListener("input",ev=>{if(ev.target.id==="anyin")ui.draft=ev.target.value;else if(ev.target.id==="fn"||ev.target.id==="ln"){readForm();const preview=document.querySelector(".prevav");if(preview)preview.innerHTML=previewPortrait(ui.form);const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
+document.addEventListener("input",ev=>{if(ev.target.id==="anyin")ui.draft=ev.target.value;else if(ev.target.className==="bname"&&S.pending?.names){S.pending.names[+ev.target.id.slice(2)]=ev.target.value;$("bnote").hidden=true}else if(ev.target.id==="fn"||ev.target.id==="ln"){readForm();const preview=document.querySelector(".prevav");if(preview)preview.innerHTML=previewPortrait(ui.form);const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("keydown",ev=>{
  if(ui.riot){const d={ArrowUp:"u",ArrowDown:"d",ArrowLeft:"l",ArrowRight:"r",w:"u",s:"d",a:"l",d:"r"}[ev.key];if(d){ev.preventDefault();riotDir(d);return}}
  if(ev.key==="Escape"){if(ui.back)H.backclose();else if(ui.loan&&!ui.modal){ui.loan=null;renderMain()}else if(ui.casino&&ui.casino.phase!=="play"&&ui.casino.phase!=="pick"&&!ui.modal){H.caleave()}else if((ui.buy||ui.pro||ui.exam||ui.upg)&&!ui.modal){ui.buy=null;ui.pro=null;ui.exam=null;ui.upg=null;renderMain()}else if(ui.modal)H.okmodal();else if(ui.stack.length)H.back()}
  if((ev.key===" "||ev.key==="Enter")&&ev.target===document.body&&!ui.stack.length&&!ui.modal&&!S.pending&&!ui.setup&&!ui.busy&&C().alive){ev.preventDefault();H.age()}
- if(ev.key==="Enter"&&ev.target.tagName==="INPUT")H.born();
+ if(ev.key==="Enter"&&ev.target.className==="bname")H.namego();else if(ev.key==="Enter"&&["fn","ln"].includes(ev.target.id))H.born();
  if(ev.key==="Enter"&&ev.target.id==="anyin"&&!ev.shiftKey){ev.preventDefault();doAnything()}});
 
 // ---- Currency: the engine writes base dollars; every "$1,234" shown on screen is converted to the country's currency here. ----
@@ -1050,7 +1057,7 @@ if(typeof MutationObserver!=="undefined"){new MutationObserver(ms=>{for(const m 
 // ---- EXTRA_SCREENS ----
 try{
  S=load();applySettings();undoLoad();
- if(!S){newLife();ui.blank=true;openSetup()}
+ if(!S){newLife();ui.blank=true;openSetup()}else unreadCards();
  renderMain();
 }catch(err){const d=document.createElement("div");d.className="err";d.textContent="Something went wrong: "+err.message;$("app").appendChild(d);console.error(err)}
 (async()=>{try{const cl=window.claude;const s=cl&&cl.use?await cl.use("sample"):null;ui.sample=s||null}catch(e){ui.sample=null}

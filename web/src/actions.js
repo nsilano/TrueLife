@@ -918,7 +918,7 @@ function homeAct(kind,k){const c=C();if(c.age>17)return R("You've outgrown that.
  closer(s.id,8);add("karma",2);add(k==="teach"?"smarts":"mood",2);return R(k==="teach"?`You helped ${s.first} with homework.`:`You and ${s.first} spent the afternoon playing.`)}
 // ----- Fugitive life -----
 function yFugitive(){const c=C();if(!c.fugitive||c.prison)return;
- if(ch(.25)){write("The police finally tracked you down.");recapture(ri(2,4))}}
+ if(ch(.25)){tell("law","The police finally tracked you down.",{h:"Caught!",p:89,tone:"no"});recapture(ri(2,4))}}
 
 // ----- "Try anything": Claude judges a free-form action, the engine clamps it -----
 function anythingContext(){const c=C(),p=partner();

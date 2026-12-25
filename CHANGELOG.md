@@ -10,6 +10,11 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - Looks fit names, countries and gender (web only, newest entry): `COUNTRY_LOOKS` and `LOOKS_OF` in `web/src/engine.js`. A new country needs a line in `COUNTRY_LOOKS`.
 - Family portraits look related (web only): faces are saved as `dna` on the player and everyone in Relationships, and children inherit from both parents.
 - Stat bars always move the way their +/- says (web only). The +/- is the total since the player last saw the bars.
+_Last updated: 2026-12-25 by Claude · branch `claude/project-thread-txomn3` (not live) · commit after this push: see `git log -1`_
+
+### State of the game right now
+- News cards (web only, newest entry, on `claude/project-thread-txomn3` until the owner approves): major things that happen at a birthday show a card, one per topic, three at most. Tuition loans, moving out and leaving the streets are now the player's choice, and the player names their babies.
+- Family portraits look related (web only, newest entry): faces are saved as `dna` on the player and everyone in Relationships, and children inherit from both parents.
 - Headstone screen: Continue and Turn back the clock stay on screen on every phone size (web only, newest entry).
 - Garage sales log once (web and Android source). Swift already called sellGarage directly.
 - Web + Swift source: newborns have one of four short styles and Adult previews show age 25.
@@ -100,6 +105,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ### In progress / half-done
 - Movie director round two on iPhone: not started; the entries "Movie director, round two" and "Writing talent" list what to port. Do not remove `DIR.spend` or `DIR.mix` until then.
+- News cards: built and tested on web, waiting for the owner to see the screenshots before merging into the dev branch. Swift not started. The movie director career (its own branch) must use `tell("act",…)` for its yearly results once both are merged.
 - Turn back the clock on iPhone: waits for the next iPhone batch (owner, 2026-12-25: web first, iPhone in batches). The iPhone app still goes back one year per tap, ten at most. There, past years must also be kept per saved life (`lid`), as on the web.
 - 2026-12-25 Claude: Android port. Batches 1 (app shell), 2 (saves), 3 (every screen) and 4 (speed) are done and batch 5 (Google Play) is started; what is left is listed in `android/README.md`.
 - 2026-12-24 Claude: the deeper actor and CEO paths are combined in one commit on top of the live playtest fixes. The code is finished in web and Swift; a stress test with odd play and the owner's approval come before the push.
@@ -185,6 +191,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 ### Owner's standing requests and preferences
 - 2026-12-25: nothing major happens in the background. A life story line should come from a prompt the player saw, with small exceptions. Keep prompts few by putting related news on one card.
 - 2026-12-25: build on web first; bring the iPhone up to date in batches.
+- Owner, 2026-12-25: nothing major happens in the background. A big life story line comes from a prompt the player saw. Use `tell(topic, line, options)` for it, not `write`. Don't flood the player: group and spread prompts.
 - Icons (2026-12-25): leave a new button blank unless a picture really fits it, and never use one picture for two features.
 - 2026-12-24: Franchises must cover many kinds, not only superheroes, and use invented names. Nothing in the game is answered for the player. Casting lists refresh every year. The player decides which castmates to keep.
 - Private companies have no size limit; they just grow slowly. Going public is the way to get really big.
@@ -349,6 +356,56 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 **Not done / follow-ups:** iPhone check, in the next batch.
 
+### Added (Name your own baby) – 2026-12-25, Claude
+**What the owner asked for:** "When a partner of yours has a baby, I want you to be able to name the baby. That makes the most sense."
+
+**What changed for the player:**
+- A birth opens "A New Baby!" (or "Twins!") with the baby's face, a First name box that starts with a suggestion, a "Name him / her / them" button and "Suggest another name". It replaces the birth news card, so there is no extra popup.
+- It covers every birth of the player's own child: partner, fertility clinic, IVF and surrogate. Adopted children keep the name they come with.
+- Names are up to 20 characters. An empty box keeps the suggestion. Twins need different names, and a name one of your living children already has is refused with a note.
+- The life story gets "You welcomed a baby daughter!" and then "You named your daughter Amina." (twins: "You named the twins Max and Li."). No second popup follows.
+- Pressing Enter in this box names the baby. Before, Enter in any text box except the new life page's could have started a new life; now only that page's two name boxes do.
+
+**How it works (code):**
+- Web: `activities.js` → `birth` (text without names), `yBirth` (queues a `babyname` prompt), `babyNames`, `babyNameStop`, `resolveBabyName`. `engine.js` → `choose0`. `ui.js` → the prompt's page in the popup drawing code, `namego`, `namenew`, input and Enter handling. `shell.html` → `.bname`.
+- Swift: none.
+- The typed names live on the prompt (`names`), so nothing new is saved on people. The face is fixed at birth and does not change with the name.
+
+**Web ↔ Swift parity:** web only (Swift TODO: the prompt and its rules). Android packs the web version.
+
+**Tests:** `web/test/news_cards.js` now covers naming (one baby, twins, repeated, empty and odd names, Enter, reload, unchanged face, fit at 375×667) and passes. `preg`, `love_and_projects`, `love_children`, `portraits`, `motion`, `popup_fit`, `prompt_consistency` and `main_menu` pass. `undo` failed once (its random life lost the undo button by age 46) and then passed three times in a row. `playtest.js 40 5` ran to the end. `android/test/screens.js`: 13,885 screens and popups, 0 problems. Swift not touched.
+
+**Files touched:** `web/src/activities.js`, `web/src/engine.js`, `web/src/ui.js`, `web/src/shell.html`, `web/dist/index.html`, `web/test/news_cards.js`, `CHANGELOG.md`
+
+**Not done / follow-ups:** Swift port. Waiting for the owner's OK with the news cards.
+
+### Added (Cards for major things that used to happen without a prompt) – 2026-12-25, Claude
+**What the owner asked for:** "Just build any prompt cards that are missing." The rule behind it: nothing major happens in the background and then just turns up in the life story, and the player isn't overloaded with prompts.
+
+**What changed for the player:**
+- After a birthday, major news is shown on a card before (and besides) its life story line. Topics: Family, Health, Work, School, Money & home, Justice, Acting, Business.
+- One card per topic. Two cards at most plus one shared "Also this year" card for the rest; one plus the shared card if the year already has two or more prompts.
+- Family: deaths (with faces and inheritance), breakups, divorce, births and twins, children moving out, new sibling, grandchild. Health: diagnoses with their Health, Mood and Energy effect, recoveries, relapses, accidents, duty injuries. Work and school: firing, military discipline, kicked out, no diploma. Money and home: bankruptcy, forced sales, eviction, foreclosure, homelessness, break-in, storm damage, burst pipe, bad investment. Justice: caught while on the run, sentence, release.
+- Acting: film, voice and season results (role, budget, sales, your pay, three bars), awards for the show, franchise misses and endings, offers on the casting board, ruined reputation, team and brand losses, guild lapse, child-actor bookings. If the film or show has its own premiere or press tour prompt, the results are rows on that prompt instead.
+- Business: one yearly report (profit, salary, demand, share price, dividends, forecast, quits, performance and reputation bars), bankruptcy as a hired CEO, being fired by the board.
+- New choice "Tuition Is Due": take out the loan (covers the rest of that program without asking again) or leave school (the loan is undone and this year's tuition refunded; Mood −4).
+- New choice "Time to Move Out": rent a studio, rent an apartment (needs cash of half a year's rent, or a salary of twice the rent) or sleep rough.
+- New choice "A Roof Again" when homeless with over $6,000 or a $22,000 salary: studio, apartment or keep saving. Asked every 3 years at most.
+- Both graduation prompts now wait their turn instead of being lost when another prompt is open.
+- Popups per year, before and now: ordinary adult 0.7–0.9 → 1.16, actor 1.53 → 2.13, company owner 1.26 → 2.48.
+
+**How it works (code):**
+- Web: `engine.js` → `tell`, `newsCard`, `newsCards`, `NEWS`, `NEWS_CAT`, `NEWS_ICON`, `NEWS_EV` (choice-less events), `housePrompt`, `resolveHouse`, `resolveTuition`; `ageUp` collects and shows; `stalePrompt` and `choose0` know the two new kinds. `work.js`, `activities.js` (`yBirth`) and `actions.js` (`yFugitive`) use `tell` in place of `write` for major lines. `ui.js` → `unreadCards`, `promptPeople` (faces on cards; `newsCards` settles a newborn's `dna` first), `briefcase` icon, prompts may set `icon`.
+- Swift: none.
+- New save fields, all optional: `S.mq` (unread cards, kept over a reload), `c.ed.loanOk`, `c.roofAsk`. No migration needed.
+
+**Web ↔ Swift parity:** web only (Swift TODO: all of the above). Android packs the web version.
+
+**Tests:** new `web/test/news_cards.js` (grouping, limits, reload, taps on all three choices, fit at 375×667) passes. All web test files outside the fuzz, perf, playtest and `_shot` ones were run: `audition_icons`, `icon_batches` and `love_children` fail and fail the same without this change; `social` failed once and passed on the rerun (random). After the last merge and icon tweak, `business`, `popup_fit`, `motion`, `prompt_consistency`, `grad`, `promo`, `child_actor`, `portraits`, `person`, `undo`, `main_menu` and `love_children` (repaired by the portraits fix) passed again. `play` passes but needs over 100 seconds. `android/test/screens.js`: 13,885 screens and popups, 0 problems. 350 simulated lives without an error. Swift not touched.
+
+**Files touched:** `web/src/engine.js`, `web/src/work.js`, `web/src/activities.js`, `web/src/actions.js`, `web/src/ui.js`, `web/dist/index.html`, `web/test/news_cards.js`, `CHANGELOG.md`
+
+**Not done / follow-ups:** Swift port in the next iPhone batch. The movie director career is on its own branch and needs the same cards. "Drifted apart" and other small lines stay life-story only on purpose.
 
 ### Fixed (family portraits did not look related) – 2026-12-25, Claude
 **What the owner asked for:** "Im white but my entire family is black. That needs to be fixed please."
