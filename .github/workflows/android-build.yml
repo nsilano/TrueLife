@@ -54,6 +54,11 @@ jobs:
       - name: Build the app
         run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest lintDebug
 
+      - name: Build the version for players
+        run: |
+          ./gradlew --no-daemon bundleRelease assembleRelease
+          ls -l app/build/outputs/bundle/release app/build/outputs/apk/release
+
       - name: Keep the installable app
         uses: actions/upload-artifact@v4
         with:

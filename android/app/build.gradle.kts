@@ -10,28 +10,18 @@ abstract class PackGame : DefaultTask() {
     @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val sources: ConfigurableFileCollection
     @get:Internal abstract val script: RegularFileProperty
+    @get:Input abstract val forPlayers: Property<Boolean>
     @get:OutputDirectory abstract val out: DirectoryProperty
     @get:Inject abstract val exec: ExecOperations
 
     @TaskAction
     fun pack() {
-        exec.exec { commandLine("python3", script.get().asFile.path, out.get().asFile.path) }
+        val command = listOf("python3", script.get().asFile.path, out.get().asFile.path)
+        exec.exec { commandLine(if (forPlayers.get()) command + "--players" else command) }
     }
 }
 
 val repo = rootProject.projectDir.parentFile
-val packGame = tasks.register<PackGame>("packGame") {
-    script.set(rootProject.file("tools/build_page.py"))
-    sources.from(
-        script,
-        rootProject.fileTree("page"),
-        fileTree("$repo/web/src"),
-        fileTree("$repo/web/content"),
-        file("$repo/web/build.py"),
-        fileTree("$repo/TrueLife/Resources/Fonts"),
-    )
-}
-
 android {
     namespace = "com.example.truelife"
     compileSdk = 36
@@ -43,6 +33,14 @@ android {
         versionCode = 1
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
     }
 
     compileOptions {
@@ -66,7 +64,21 @@ android {
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 
 androidComponents {
-    onVariants { it.sources.assets?.addGeneratedSourceDirectory(packGame, PackGame::out) }
+    onVariants { variant ->
+        val packGame = tasks.register<PackGame>("pack${variant.name.replaceFirstChar(Char::uppercase)}Game") {
+            script.set(rootProject.file("tools/build_page.py"))
+            forPlayers.set(variant.buildType == "release")
+            sources.from(
+                script,
+                rootProject.fileTree("page"),
+                fileTree("$repo/web/src"),
+                fileTree("$repo/web/content"),
+                file("$repo/web/build.py"),
+                fileTree("$repo/TrueLife/Resources/Fonts"),
+            )
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(packGame, PackGame::out)
+    }
 }
 
 dependencies {
