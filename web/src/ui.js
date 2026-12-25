@@ -271,8 +271,9 @@ function popEnter(m,swap){const w=swap?MOTION.swapWait:0,k=popKind(m),o=(d,easin
  if(band)band.animate([{clipPath:"inset(0 0 0 100%)"},{clipPath:"inset(0 0 0 0)"}],o(MOTION.open,EASE.out));
  if(pic)pic.animate([{transform:"scale(.3) rotate(-14deg)",opacity:0},{transform:"none",opacity:1}],{...o(MOTION.open,EASE.spring),delay:w+120});
  [...m.children].filter(e=>!e.matches(".band,.ttl,.hero,.kick,h2,.pclose")).flatMap(e=>e.classList.contains("opts")?[...e.children]:[e]).forEach((e,i)=>e.animate([{transform:"translateY(12px)",opacity:0},{transform:"none",opacity:1}],{duration:MOTION.row,delay:w+110+Math.min(i,MOTION.rowMax)*MOTION.rowGap,easing:EASE.out,fill:"backwards"}));
+ // Inside a menu a result shows its new values and +/- standing still: the move is saved for the main bars, once, when the player leaves.
  // Bars inside a prompt run from the old value when the change is known, otherwise they fill up from empty.
- for(const f of m.querySelectorAll(BARS)){const r=barRow(f),d=r.querySelector(":scope>.up,:scope>.dn"),b=parseFloat(f.style.width)||0,n=d?parseInt(d.textContent.replace("\u2212","-")):0;barMove(f,d?b-n:0,b,w+300,d&&n?d.classList.contains("up"):null)}}
+ for(const f of m.querySelectorAll(BARS)){const r=barRow(f),d=r.querySelector(":scope>.up,:scope>.dn"),b=parseFloat(f.style.width)||0,n=d?parseInt(d.textContent.replace("\u2212","-")):0;if(d&&ui.stack.length)continue;barMove(f,d?b-n:0,b,w+300,d&&n?d.classList.contains("up"):null)}}
 /** A picture of something that is closing or being replaced. It fades out in its own layer, so the real one is truly closed: it takes no taps and nothing can read it. */
 function ghostOf(el){const g=el.cloneNode(true);for(const e of[g,...g.querySelectorAll("*")]){for(const a of["id","data-a","data-x"])e.removeAttribute(a)}g.hidden=false;g.inert=true;return g}
 function ghostOut(g,frames,dur,scroll){$("ghosts").appendChild(g);if(scroll)scroll(g);g.animate(frames,{duration:dur,easing:"ease-in",fill:"forwards"}).finished.then(()=>g.remove(),()=>g.remove())}

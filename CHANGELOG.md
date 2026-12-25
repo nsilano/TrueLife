@@ -7,7 +7,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ### State of the game right now
 - **New life: choose attributes and appearance (web only, newest entry).** The CUSTOMIZE row on the new-life screen. Approved by the owner on 2026-12-25.
-- Family portraits look related (web only, newest entry): faces are saved as `dna` on the player and everyone in Relationships, and children inherit from both parents.
+- Inside a menu, result popups keep their bars still; the total plays once on the main bars when the player leaves (web only, newest entry).
 - Looks fit names, countries and gender (web only, newest entry): `COUNTRY_LOOKS` and `LOOKS_OF` in `web/src/engine.js`. A new country needs a line in `COUNTRY_LOOKS`.
 - Family portraits look related (web only): faces are saved as `dna` on the player and everyone in Relationships, and children inherit from both parents.
 - Stat bars always move the way their +/- says (web only). The +/- is the total since the player last saw the bars.
@@ -227,6 +227,25 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 **Files touched:** CHANGELOG.md, web/src/engine.js, web/src/extras.js, web/src/ui.js, web/src/shell.html, web/dist/index.html, web/test/new_life_setup.js, android/page/android.js, android/test/page.js.
 
 **Not done / follow-ups:** A chosen hairstyle is not passed on to children; the other choices are, like any face. On a 375×667 screen the new-life page now scrolls a little.
+
+### Changed (stat animations wait until you leave a menu) – 2026-12-25, Claude
+**What the owner asked for:** while the player is in any menu, not just Activities, hold the stat increase or decrease animation until they leave, then add up everything they did and change the stats. Approved to go live on 2026-12-25.
+
+**What changed for the player:**
+- A result popup opened inside a menu still shows the new value and its +/-, but its stat bars stand still. The movement plays once, as a total, on the main bars after leaving (the total itself is in the entry below).
+- Popups on the main screen (yearly events) move as before. Bars that exist only inside a menu (a person's relationship, grades) still move there.
+
+**How it works (code):**
+- Web: `web/src/ui.js` → `popEnter` skips bars with a known change while `ui.stack` is not empty.
+- Swift: none yet. No new save fields.
+
+**Web ↔ Swift parity:** web only (Swift TODO: still bars in popups over a menu, and the total from the entry below). Android gets it from the web game.
+
+**Tests:** new `web/test/menu_stats.js` (three actions across two pages, all four tabs, a menu that closes itself, a name change, cancelling out, Reduce Motion): pass. `motion.js`, `bar_direction.js`, `grave_shot.js`: pass.
+
+**Files touched:** `web/src/ui.js`, `web/dist/index.html`, `web/test/menu_stats.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** iPhone port, in the next batch.
 
 ### Fixed (Android emulator check fails since the portraits) – 2026-12-25, Claude
 **What the owner asked for:** the Android port; its automatic check has failed since the character portraits went in.
