@@ -211,9 +211,9 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 **Web ↔ Swift parity:** web only (Swift TODO: the prompt, 20 kept years and the new labels).
 
-**Tests:** `web/test/undo.js` rewritten: choices by age, X and Escape, reload, five screen sizes from 320×520 to 430×932, a full restore ten years back, the headstone, switching and deleting saved lives, old saves and full storage. `web/test/main_menu.js`: its full-storage check uses the new past-year format. Both PASS. motion, popup_fit, art_unique, icon_audit, icon_audit_ui, grave_shot, generations and playtest_fixes also pass.
+**Tests:** `web/test/undo.js` rewritten: choices by age, X and Escape, reload, five screen sizes from 320×520 to 430×932, a full restore ten years back, the headstone, switching and deleting saved lives, old saves and full storage. `web/test/main_menu.js`: its full-storage check uses the new past-year format. `android/test/page.js`: the phone's Back button closes the prompt, and going back works from the app's own files. All PASS. motion, popup_fit, art_unique, icon_audit, icon_audit_ui, grave_shot, generations and playtest_fixes also pass.
 
-**Files touched:** `web/src/ui.js`, `web/src/screens2.js`, `web/src/shell.html`, `web/src/art.js`, `web/dist/index.html`, `web/test/undo.js`, `web/test/main_menu.js`, `web/assets/icons/turn_back_clock.png`, `TrueLife/Resources/Icons/turn_back_clock.png`, `CHANGELOG.md`.
+**Files touched:** `web/src/ui.js`, `web/src/screens2.js`, `web/src/shell.html`, `web/src/art.js`, `web/dist/index.html`, `web/test/undo.js`, `web/test/main_menu.js`, `android/test/page.js`, `web/assets/icons/turn_back_clock.png`, `TrueLife/Resources/Icons/turn_back_clock.png`, `CHANGELOG.md`.
 
 **Not done / follow-ups:** the iPhone version, in the next iPhone batch.
 

@@ -37,6 +37,6 @@ const {chromium}=require("playwright"),{execFileSync}=require("child_process"),f
   T("Back cancels a new life"+s,await back()===true&&await st(()=>!__T.ui.setup));
   await st(()=>{__T.C().money=4321;__T.H.tab("activities")});await pg.tap("#age",{timeout:1500}).catch(()=>{});await st(()=>{__T.H.back();__T.H.age()});
   const m=await st(()=>__T.C().age);T("saves go to the app's files, not the browser"+s,!!files["truelife.save.v2"]&&!!files["truelife.undo.v3"]&&await st(()=>!Object.keys(localStorage).length));await pg.reload();await pg.waitForSelector("#age");T("the life is still there after reopening"+s,await st(()=>__T.C().age)===m&&m===31,String(m));
-  await st(()=>{localStorage.clear()});await st(()=>__T.H.undo());T("undo still works after reopening"+s,await st(()=>__T.C().age)===m-1);
+  await st(()=>{localStorage.clear()});await st(()=>__T.H.undo());T("Back closes the go-back prompt"+s,await st(()=>!document.getElementById("modal").hidden&&window.androidBack()&&document.getElementById("modal").hidden&&__T.C().age===31));await st(()=>{__T.H.undo();__T.H.backgo()});T("going back a year still works after reopening"+s,await st(()=>__T.C().age)===m-1);
   T("nothing is asked from the internet"+s,!outside.length,outside.join(" "));T("no script errors"+s,!errs.length,errs.join(" | "));await cx.close()}
  await b.close();srv.close();fs.rmSync(dir,{recursive:true});console.log(bad?bad+" failed":"all passed");process.exit(bad?1:0)})();
