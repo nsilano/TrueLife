@@ -7,6 +7,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/project-thread-txomn3` (no
 
 ### State of the game right now
 - News cards (web only, newest entry, on `claude/project-thread-txomn3` until the owner approves): major things that happen at a birthday show a card, one per topic, three at most. Tuition loans, moving out and leaving the streets are now the player's choice.
+- Family portraits look related (web only, newest entry): faces are saved as `dna` on the player and everyone in Relationships, and children inherit from both parents.
 - Headstone screen: Continue and Turn back the clock stay on screen on every phone size (web only, newest entry).
 - Garage sales log once (web and Android source). Swift already called sellGarage directly.
 - Web + Swift source: newborns have one of four short styles and Adult previews show age 25.
@@ -101,7 +102,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/project-thread-txomn3` (no
 - 2026-12-25 Claude: Android port. Batches 1 (app shell), 2 (saves), 3 (every screen) and 4 (speed) are done and batch 5 (Google Play) is started; what is left is listed in `android/README.md`.
 - 2026-12-24 Claude: the deeper actor and CEO paths are combined in one commit on top of the live playtest fixes. The code is finished in web and Swift; a stress test with odd play and the owner's approval come before the push.
 - 2026-12-20 Claude: playtest bugs fixed in web + Swift (Swift uncompiled); `node web/test/playtest.js 200 <seed>` is the 200-life stress test (see newest entry). Balance (lung cancer deaths, long prison years) not tuned.
-- Character portraits: standalone studio remains at /TrueLife/portraits/. In-game faces use the v4 layers. Unstructured narrative mentions may lack a face or match the wrong person. No full eight-stage aging, ancestry or inheritance system yet.
+- Character portraits: standalone studio remains at /TrueLife/portraits/. In-game faces use the v4 layers. Unstructured narrative mentions may lack a face or match the wrong person. Family faces are inherited on the web (Swift still draws every face from the name). No full eight-stage aging or country-based looks yet.
 - **Riot mini-game:** planned as a snake-style game where you gather 10 inmates and then the riot happens (injuries, deaths, extended sentence). For now it is a prompt (`riotPrompt`/`resolveRiot` in `web/src/actions.js`; `Core/PrisonLife.swift`). Build the game once portraits exist.
 - Icon work: approved 180 designs integrated; remaining artwork checklist is historical and should be reconciled against the actual 850-file inventory. Do not redraw `prison_cell` (already present). Dynamic named-person selectors intentionally retain generic symbols pending portrait system.
 - Icon UI Playwright and Swift build remain unverified due to missing browser executable and Swift toolchain in this executor.
@@ -213,17 +214,40 @@ _Last updated: 2026-12-25 by Claude · branch `claude/project-thread-txomn3` (no
 - Popups per year, before and now: ordinary adult 0.7–0.9 → 1.16, actor 1.53 → 2.13, company owner 1.26 → 2.48.
 
 **How it works (code):**
-- Web: `engine.js` → `tell`, `newsCard`, `newsCards`, `NEWS`, `NEWS_CAT`, `NEWS_ICON`, `NEWS_EV` (choice-less events), `housePrompt`, `resolveHouse`, `resolveTuition`; `ageUp` collects and shows; `stalePrompt` and `choose0` know the two new kinds. `work.js`, `activities.js` (`yBirth`) and `actions.js` (`yFugitive`) use `tell` in place of `write` for major lines. `ui.js` → `unreadCards`, `promptPeople` (faces on cards), `briefcase` icon, prompts may set `icon`.
+- Web: `engine.js` → `tell`, `newsCard`, `newsCards`, `NEWS`, `NEWS_CAT`, `NEWS_ICON`, `NEWS_EV` (choice-less events), `housePrompt`, `resolveHouse`, `resolveTuition`; `ageUp` collects and shows; `stalePrompt` and `choose0` know the two new kinds. `work.js`, `activities.js` (`yBirth`) and `actions.js` (`yFugitive`) use `tell` in place of `write` for major lines. `ui.js` → `unreadCards`, `promptPeople` (faces on cards; `newsCards` settles a newborn's `dna` first), `briefcase` icon, prompts may set `icon`.
 - Swift: none.
 - New save fields, all optional: `S.mq` (unread cards, kept over a reload), `c.ed.loanOk`, `c.roofAsk`. No migration needed.
 
 **Web ↔ Swift parity:** web only (Swift TODO: all of the above). Android packs the web version.
 
-**Tests:** new `web/test/news_cards.js` (grouping, limits, reload, taps on all three choices, fit at 375×667) passes. All web test files outside the fuzz, perf, playtest and `_shot` ones were run: `audition_icons`, `icon_batches` and `love_children` fail and fail the same without this change; `social` failed once and passed on the rerun (random). After the last merge and icon tweak, `business`, `popup_fit`, `motion`, `prompt_consistency`, `grad`, `promo` and `child_actor` passed again. `play` passes but needs over 100 seconds. `android/test/screens.js`: 13,885 screens and popups, 0 problems. 350 simulated lives without an error. Swift not touched.
+**Tests:** new `web/test/news_cards.js` (grouping, limits, reload, taps on all three choices, fit at 375×667) passes. All web test files outside the fuzz, perf, playtest and `_shot` ones were run: `audition_icons`, `icon_batches` and `love_children` fail and fail the same without this change; `social` failed once and passed on the rerun (random). After the last merge and icon tweak, `business`, `popup_fit`, `motion`, `prompt_consistency`, `grad`, `promo`, `child_actor`, `portraits`, `person`, `undo`, `main_menu` and `love_children` (repaired by the portraits fix) passed again. `play` passes but needs over 100 seconds. `android/test/screens.js`: 13,885 screens and popups, 0 problems. 350 simulated lives without an error. Swift not touched.
 
 **Files touched:** `web/src/engine.js`, `web/src/work.js`, `web/src/activities.js`, `web/src/actions.js`, `web/src/ui.js`, `web/dist/index.html`, `web/test/news_cards.js`, `CHANGELOG.md`
 
 **Not done / follow-ups:** Swift port in the next iPhone batch. The movie director career is on its own branch and needs the same cards. "Drifted apart" and other small lines stay life-story only on purpose.
+
+### Fixed (family portraits did not look related) – 2026-12-25, Claude
+**What the owner asked for:** "Im white but my entire family is black. That needs to be fixed please."
+
+**What changed for the player:**
+- Parents, brothers, sisters and children now look related. A child's skin tone is always between their parents' tones, and hair and eye color come from one of the two parents. Each facial feature has a 40% chance of coming from one parent, 40% from the other and 20% of being new.
+- The player's own face does not change. For a new life or an older save, the parents are worked out from the player: the same skin tone, or (1 in 4) one step lighter and one step darker.
+- Partners, friends and everyone else keep the face they had. A child blends the player and the partner from the time of the pregnancy. Adopted children keep their own look, the same one shown in the adoption prompt.
+- Existing saves are corrected when they load. After that a face stays the same, also when a name changes or someone else has the same name. Continuing as your child keeps every face, and the family line shows the same faces.
+
+**How it works (code):**
+- Web: `engine.js` → `DNA_MAX`, `SKIN_ORDER`, `faceName` (moved from ui.js), `faceDraws`, `ownDna` (the old draw from the name, same results), `childDna`, `parentDna`, `settleFaces`, `wasAdopted`, `dnaOf`. `newLife` and `normalize` call `settleFaces`. `ui.js` → `faceModel` reads `p.dna`; `save` settles new people first; `lifeInfo` carries `dna`. `activities.js` → `birth(c,text,twins,dna)`, `adoptChild`, `fertility`, `yBirth`. `actions.js` → the baby action. `extras.js` → `graveOf`, `continueAs`.
+- Swift: nothing yet.
+- New save field `dna` (14 small numbers) on the player, people in Relationships, `c.preg`, `S.tree` entries and saved-life rows. It is filled in on load, and no draw uses the simulation RNG. In an older save a child from a past relationship is blended with the current partner, because the save does not say who the other parent was.
+
+**Web ↔ Swift parity:** web only (Swift TODO: the same functions, `dna` as an optional field, and `LifePortrait` reading it).
+
+**Tests:** `web/test/portraits.js` adds 400 random families, the reported Larsen family, older saves, name changes, 200 births, adoption and heirs: pass. `web/test/love_children.js` had been failing since portraits were added (its stand-in page had no `portrait`), now passes. All other web test files pass except `play.js` and `playtest.js`, which were not run; `business`, `ddshot`, `social_shot` and `meet` failed once while several ran together and passed when run again.
+
+**Files touched:** CHANGELOG.md, web/src/engine.js, web/src/actions.js, web/src/activities.js, web/src/extras.js, web/src/ui.js, web/dist/index.html, web/test/portraits.js, web/test/love_children.js.
+
+**Not done / follow-ups:** Swift port. About a third of boys and men get the long straight hair or the bob, because only six hairstyles exist. Friends and strangers do not reflect their country.
+
 ### Fixed (Continue cut off on the headstone on small phones) – 2026-12-25, Claude
 **What the owner asked for:** bugs that are found can be fixed and pushed without asking. The headstone's Continue button ran off the bottom of a 375x667 screen after portraits were added to it.
 

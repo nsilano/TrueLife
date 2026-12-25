@@ -13,6 +13,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
  // Real years
  await fresh(40,'c.home={type:"apartment",value:0,mortgage:0,pay:0};c.job=null;c.money=-9000;');await age();let L=await cards();assert(L.some(x=>x[1]==="Evicted"),JSON.stringify(L));assert((await log()).includes("evicted"));await fits("evicted");console.log("PASS eviction gets a card and a life story line");
  await fresh(30,'for(const q of parents())q.age=130;mortality=a=>a>=100?1:0;');await age();L=await cards();assert.equal(L.filter(x=>x[0]==="Family").length,1,JSON.stringify(L));assert(/father[^]*mother|mother[^]*father/.test(L[0][2]));assert(await p.locator("#mdl .prm, #mdl [class*=port], #mdl svg").count()>0);await fits("deaths");console.log("PASS two deaths share one card");
+ await fresh(30,'c.preg={text:"Your partner had a baby.",twins:false};');await age();assert(await ev("(()=>{const q=ui.modal.folks[0],r=C().people.find(x=>x.id===q.id);return ui.modal.kicker==='Family'&&!!q.dna&&JSON.stringify(q.dna)===JSON.stringify(r.dna)})()"),await log());await fits("baby");console.log("PASS a newborn has the same face on the card and in Relationships");
  await fresh(30);await age();L=await cards();assert.equal(L.length,0,JSON.stringify(L));console.log("PASS a quiet year has no cards");
 
  // Grouping
