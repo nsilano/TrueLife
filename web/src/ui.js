@@ -64,7 +64,7 @@ const ICONS={
  id:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-2 5.5-2 6 0M14 10h4M14 13h3"/>',
  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]||ICONS.spark}</svg>`;
-const icoHtml=o=>{const k=o.noart?null:menuArt(o);return k&&ART[k]?{cls:" art",html:artImg(k)}:{cls:"",html:svg(o.icon)}};
+const icoHtml=o=>{const k=o.noart?null:menuArt(o);return k&&ART[k]?{cls:" art",html:artImg(k)}:{cls:" none",html:""}};
 const barColor=v=>v>=50?"var(--green)":v>=25?"var(--yellow)":"var(--coral)";
 const barColorInv=v=>v<=40?"var(--green)":v<=65?"var(--yellow)":"var(--coral)";
 const HUE={Health:"#FF5C7A",Mood:"#FFC857",Smarts:"#59C2FF",Charm:"#FF7AB6",Fitness:"#4FE0A0",Energy:"#B48CFF",Karma:"#9AA9FF",Bond:"#FF7AB6",Fame:"#FFC857"};
@@ -159,7 +159,7 @@ function renderModal(){renderModal0();const m=$("mdl"),x=m&&m.querySelector(".pc
  let o=m.querySelector(".opts");if(!o){o=document.createElement("div");o.className="opts";m.appendChild(o)}
  const b=document.createElement("button");b.className="opt nm";b.setAttribute("data-a",act);b.textContent=label;o.appendChild(b)}
 const pendingArt=p=>p.kind==="legacy"?legacyArt(p.k):p.kind==="fan"?(p.type==="mail"?"actor_fan_mail":"actor_private_security"):JUST_ART[p.kind];
-const JUST_ART={trial:"gavel",arrest:"police_badge",lawyer:"lawyer",plea:"plea",riot:"riot",nolicense:"pulled_over",carpet:"red_carpet",award:"award_trophy",scandal:"paparazzi",fan:"fame_star",legacy:"award_trophy"};
+const JUST_ART={trial:"gavel",arrest:"police_badge",lawyer:"lawyer",plea:"plea",riot:"riot",nolicense:"pulled_over",carpet:"red_carpet",award:"award_trophy",scandal:"paparazzi",fan:"fame_star"};
 function renderModal0(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null,b=!m&&!p?ui.buy:null,pr=!m&&!p&&!b?ui.pro:null,ex=!m&&!p&&!b&&!pr?ui.exam:null,up=!m&&!p&&!b&&!pr&&!ex?ui.upg:null,ca=!m&&!p&&!b&&!pr&&!ex&&!up?ui.casino:null,ln=!m&&!p&&!b&&!pr&&!ex&&!up&&!ca?ui.loan:null,rc=!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln?ui.race:null;
  if(ui.riot&&!m&&!p){if(!$("rboard")){$("mdl").className="mdl ev riot";$("mdl").innerHTML=riotHtml(ui.riot)}el.hidden=false;return}
  if(ui.cf&&!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln&&!rc){const f=ui.cf;$("mdl").className="mdl ev ask buy crimef";
@@ -272,7 +272,7 @@ function workScreen(){const c=C();let h="";
  if(c.prison){const p=c.prison;return{title:"Prison",html:card("Prison",`<div class="big">Inmate</div>`+il("Crime",p.crime)+il("Sentence",`${p.total} years`)+il("Served",`${p.served} years`)+il("Left",`${p.left} years`)+statRow("Behavior",p.behave)+`<div class="muted">Prison activities are in the Activities tab.</div>`)}}
  if(c.age<5)h+=card(null,`<div class="muted">You're too young for school or work. Enjoy naptime.</div>`);
  if(childActorActive())h+=li({a:"go",x:"actor",nav:true,icon:"film",art:"actor_career",title:"Child Actor",sub:"Parent-managed career · Acting skill",bar:c.actor.skill});
- for(const[k,p]of[["tv",c.actor?.show],["film",c.actor?.film]])if(p)h+=li({a:"go",x:"project|"+k,nav:true,icon:k==="tv"?"tv":"film",art:k==="tv"?"tv_season":"film_reel",title:p.title,sub:p.part+" · Performance",bar:p.perf});
+ for(const[k,p]of[["tv",c.actor?.show],["film",c.actor?.film]])if(p)h+=li({a:"go",x:"project|"+k,nav:true,icon:k==="tv"?"tv":"film",art:null,title:p.title,sub:p.part+" · Performance",bar:p.perf});
  if(!childActorActive()&&c.actor&&(c.actor.show||c.actor.film||(!c.job&&!c.retired&&c.actor.credits.some(x=>x.age>=c.age-2))))h+=li({a:"go",x:"actor",nav:true,icon:"mask",art:"actor_career",title:"Actor",sub:"Your acting career"});
  if(c.biz)h+=li({a:"go",x:"biz",nav:true,icon:"briefcase",title:(c.biz.run?"Owner of ":"CEO of ")+c.biz.name,sub:"Performance",bar:c.biz.perf});
  if(c.job){const j=c.job;teamOf();
@@ -346,7 +346,7 @@ function propertiesScreen(){const c=C(),hi=homeInfo();
 function buycarScreen(){const c=C();
  return{title:"Cars",html:(c.age<driveAge()?card(null,`<div class="muted">You must be ${driveAge()} to drive in ${c.country}.</div>`):!c.license?card(null,`<div class="muted">You need a driver's license first.</div>`)+li({a:"go",x:"licenses",nav:true,icon:"id",title:"Licenses"}):Object.entries(CARS).map(([k,K])=>li({a:"car",x:k,icon:"car",title:K.name,sub:money(K.price)+(c.car?` · trade-in ${money(c.car.value)}`:""),off:c.car&&c.car.id===k})).join(""))}}
 function belongingsScreen(){const c=C();
- return{title:"Belongings",html:c.items.length?c.items.map((it,i)=>li({a:"sellitem",x:i,icon:"bag",art:/wardrobe|cloth/i.test(it.name)?"shirt_blue":/gadget|tech|laptop|phone/i.test(it.name)?"laptop":/jewel|ring|watch|chain|necklace|tiara/i.test(it.name)?itemArt("jewel",it.name):/guitar|piano|keyboard|ukulele/i.test(it.name)?itemArt("instr",it.name):null,title:it.name,sub:`Worth about ${money(itemValue(it))} · tap to sell`})).join(""):card(null,`<div class="muted">You don't own anything notable. Try some shopping.</div>`)+li({a:"go",x:"shopping",nav:true,icon:"bag",title:"Go Shopping"})}}
+ return{title:"Belongings",html:c.items.length?c.items.map((it,i)=>li({a:"sellitem",x:i,icon:"bag",art:/jewel|ring|watch|chain|necklace|tiara/i.test(it.name)?itemArt("jewel",it.name):/guitar|piano|keyboard|ukulele/i.test(it.name)?itemArt("instr",it.name):null,title:it.name,sub:`Worth about ${money(itemValue(it))} · tap to sell`})).join(""):card(null,`<div class="muted">You don't own anything notable. Try some shopping.</div>`)+li({a:"go",x:"shopping",nav:true,icon:"bag",title:"Go Shopping"})}}
 function licensesScreen(){const c=C();
  const rowL=(k,owned,sub,act,label)=>li({a:owned?"noop":act?"do":"noop",x:act||"",art:LIC_ART[k],icon:k==="boat"?"vehicle":k==="pilot"?"plane":k==="law"?"scale":k==="medical"?"cross":"car",title:LICENSES[k].name,sub:owned?"You have this license":sub,tag:owned?"Owned":null,end:owned?"✓":"•••",off:!owned&&!act});
  return{title:"Licenses",html:rowL("driver",c.license,c.age<driveAge()?`You must be ${driveAge()} in ${c.country}`:`${money(px(50))} · driving test`,c.age>=driveAge()?"license":null)
@@ -377,12 +377,12 @@ if(it.lock>C().age)return li({a:"noop",off:true,key:it.key,icon:it.icon,title:it
  return it.nav?li({a:"go",x:it.go,nav:true,key:it.key,icon:it.icon,title:it.t,sub:it.s}):li({a:"do",x:it.act,key:it.key,icon:it.icon,title:it.t,sub:it.s,tag:energyTag(it.e)})}
 // ----- Prison menu (the Activities tab while you're locked up) -----
 function prisonMenu(){const c=C(),pr=prisonOf(),A=PRISON_ACTS,row=(k,ic,art,tint)=>li({a:"prison",x:k,icon:ic,art,title:A[k].name,sub:A[k].sub,tint:tint||""});
- let h=li({a:"psent",icon:"lock",art:"handcuffs",title:"Sentence",sub:`Behavior · ${pr.left>=60?"life":pr.left+" year"+(pr.left===1?"":"s")+" left"}`,bar:pr.behave,nav:false})
+ let h=li({a:"psent",icon:"lock",art:null,title:"Sentence",sub:`Behavior · ${pr.left>=60?"life":pr.left+" year"+(pr.left===1?"":"s")+" left"}`,bar:pr.behave,nav:false})
   +sec("Activities")+row("appeal","scale","prison_appeal")+row("bribe","coin","bribe_guard","y")+row("cry","moon","prison_cry")+row("escape","exit","prison_escape","y")
   +li({a:"go",x:"pgangs",nav:true,icon:"shield",art:"prison_gang",title:"Gangs",sub:pr.gang!=null?PRISON_GANGS[pr.gang].n:"Join a gang"})
   +row("infirmary","cross","prison_infirmary")
   +li({a:"go",x:"pletter",nav:true,icon:"pencil",art:"prison_letter",title:"Letter",sub:"Write to someone"})
-  +li({a:"go",x:"pmind",nav:true,icon:"leaf",art:"prison_meditate",title:"Mind & Body",sub:"Pass the time productively"})
+  +li({a:"go",x:"pmind",nav:true,icon:"leaf",art:null,title:"Mind & Body",sub:"Pass the time productively"})
   +li({a:"go",x:"pjobs",nav:true,icon:"wrench",art:"prison_job",title:"Prison Jobs",sub:pr.job!=null?`Working: ${PRISON_JOBS[pr.job].n}`:"Get a prison job"})
   +li({a:"go",x:"pyard",nav:true,icon:"run",art:"prison_yard",title:"Prison Yard",sub:"Respect",bar:pr.respect})
   +li({a:"riot",icon:"bolt",art:"riot",title:"Riot",sub:"Start a riot",tint:"y"})+row("behave","leaf","head_down");
@@ -391,7 +391,7 @@ function sentenceModal(){const c=C(),pr=prisonOf();return{kicker:`${c.first} ${c
  rows:[["Sentence",pr.total>=60?"Life":`${pr.total} year${pr.total>1?"s":""}`],["Years left",pr.total>=60?"Life":String(pr.left)],["Prison",pr.name],["Security",SEC_WORD[pr.sec]],["Crimes",cap(pr.crime)]].concat(pr.gang!=null?[["Gang",PRISON_GANGS[pr.gang].n]]:[]),
  meters:[["Behavior",pr.behave],["Respect",pr.respect]]}}
 function pmindScreen(){const A=PRISON_ACTS,row=(k,ic,art)=>li({a:"prison",x:k,icon:ic,art,title:A[k].name,sub:A[k].sub});
- return{title:"Mind & Body",html:row("yard","run","prison_yard")+row("library","book","prison_library")+row("meditate","leaf","prison_meditate")+(C().ed.diploma?"":row("ged","doc","diploma"))}}
+ return{title:"Mind & Body",html:row("yard","run",null)+row("library","book","prison_library")+row("meditate","leaf","prison_meditate")+(C().ed.diploma?"":row("ged","doc","diploma"))}}
 function pjobsScreen(){const pr=prisonOf();if(!pr)return{title:"Prison Jobs",html:""};
  return{title:"Prison Jobs",html:PRISON_JOBS.map((J,i)=>li({a:"pjob",x:i,icon:"wrench",title:J.n,sub:pr.job===i?"Your job":`Pays ${money(px(J.pay))} a year`,end:pr.job===i?"✓":undefined})).join("")+(pr.job!=null?li({a:"pquit",icon:"x",title:"Quit your job",sub:PRISON_JOBS[pr.job].n,tint:"y"}):"")}}
 function pgangsScreen(){const pr=prisonOf();if(!pr)return{title:"Gangs",html:""};
@@ -720,7 +720,7 @@ const H={
  surprise:()=>{const p=S.pending;if(!p)return;const ok=p.choices.filter(x=>x.ok);if(ok.length)H.choose(String(ok[Math.floor(Math.random()*ok.length)].i))},
  choose:x=>{if(S.pending&&S.pending.kind==="grad"){const to=(S.pending.id==="gradc"?["education","jobs",null]:["education","jobs","military",null])[+x];choose(+x);ui.modal=null;save();renderMain();if(to)push(to);return}
   const dr=S.pending&&S.pending.kind==="drive"&&+x===0;if(dr){S.pending=null;ui.modal=null;save();out(runAct("license"));return}const b=clone(C()),f=fame(),n=logCount();choose(+x);const changes=statChanges(b,C(),f);setStatDelta(changes);const t=newLogText(n);
-  if(t&&C().alive){const m=outcomeModal({m:t},b,"Age "+C().age,changes);if(m.title==="Age "+C().age)m.title="Moving on";if(S.verdict){m.kicker=S.verdict.kicker||"Justice";m.title=S.verdict.title;m.tone=S.verdict.tone;if(S.verdict.rows)m.rows=S.verdict.rows;if(S.verdict.meters)m.meters=S.verdict.meters;m.art=S.verdict.art}if(S.verdict||!S.pending||!["lawyer","plea","carpet","award","pressTour"].includes(S.pending.kind))ui.modal=m}S.verdict=null;
+  if(t&&C().alive){const m=outcomeModal({m:t},b,"Age "+C().age,changes);if(m.title==="Age "+C().age)m.title="Moving on";if(S.verdict){m.kicker=S.verdict.kicker||"Justice";m.title=S.verdict.title;m.tone=S.verdict.tone;if(S.verdict.rows)m.rows=S.verdict.rows;if(S.verdict.meters)m.meters=S.verdict.meters;m.art=S.verdict.art;if(S.verdict.icon)m.icon=S.verdict.icon}if(S.verdict||!S.pending||!["lawyer","plea","carpet","award","pressTour"].includes(S.pending.kind))ui.modal=m}S.verdict=null;
   save();renderMain()},
  tab:x=>{const c=C();if(c.prison&&c.alive&&JAIL_TABS.includes(x)){ui.modal={kicker:"Inmate",title:"You're in prison",tone:"no",art:"handcuffs",
   body:`Your ${TAB_NAMES[x].toLowerCase()} will have to wait until you're out. ${c.prison.left>=60?"You're serving life.":`${c.prison.left} year${c.prison.left===1?"":"s"} left.`} Everything you can do inside is under Prison.`};renderMain();return}
