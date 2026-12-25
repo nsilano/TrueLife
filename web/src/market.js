@@ -70,7 +70,7 @@ const denied=(title,body)=>R(body,true,{kicker:"Denied",title,tone:"no",body,bar
 function buyListing(sid,lid,mode){const X=STORES[sid],c=C();if(!X)return R("Unknown store.",false);const L=findL(sid,lid);if(!L)return R("That one just sold.",false);
  const stop=storeStop(X);if(stop)return R(stop,false);
  if(c.money<(mode==="mortgage"||mode==="loan"?Math.round(L.price*.2):L.price))return R(mode==="mortgage"?`You need ${money(Math.round(L.price*.2))} for the down payment.`:`You can't afford ${L.name} (${money(L.price)}).`,false);
- return act(0,()=>{const price=L.price,it=C();_art=listArt(X,L)||STORE_ART[sid]||null;
+ return act(0,()=>{const price=L.price,it=C();_art=listArt(X,L);
   if(X.kind==="car"){const trade=0,fin=mode==="loan";let loan=0,pay=0;
    if(fin){creditInquiry();const t=loanTerms(price);loan=t.loan;pay=Math.round(loan*.24);if(t.income<pay*2.5)return denied("Loan denied",pick([`The finance manager slid your application back across the desk. They'd want ${money(Math.round(pay*2.5))} a year in income for this one.`,`Declined. The lender wants to see about ${money(Math.round(pay*2.5))} a year in income before financing ${money(loan)}.`]))}
    it.money-=(fin?price-loan:price)-trade;
@@ -118,7 +118,7 @@ function promptButtons(b){const actions=b.buttons.filter(x=>!promptDismissal(x))
  return b.buttons.flatMap(([l,m])=>{if(!promptDismissal([l,m]))return [[l,m]];if(seen)return [];seen=true;return [[/^(Got it|OK)$/i.test(l)?l:label,m]]})}
 const promptAutoClose=b=>!b.noclose&&!b.buttons.some(promptDismissal);
 function purchaseInfo(sid,lid){const X=STORES[sid],L=X&&findL(sid,lid),c=C();if(!L)return null;
- const o={sid,lid,icon:X.icon,art:listArt(X,L)||STORE_ART[sid],title:L.name,cat:"Item",desc:"",rows:[["Price",money(L.price)]],buttons:[["Buy it","cash"]],note:storeStop(X)||"",warn:X.kind==="car"&&!c.license?"Careful: you don't have a driver's license. If you get pulled over, you could be arrested.":""};
+ const o={sid,lid,icon:X.icon,art:listArt(X,L),title:L.name,cat:"Item",desc:"",rows:[["Price",money(L.price)]],buttons:[["Buy it","cash"]],note:storeStop(X)||"",warn:X.kind==="car"&&!c.license?"Careful: you don't have a driver's license. If you get pulled over, you could be arrested.":""};
  const R=(l,v)=>o.rows.push([l,v]);
  if(X.kind==="car"){const used=L.age>0;o.cat="Car";o.desc=`Buy this ${used?L.age+"-year old":"brand new"} ${L.name} today!`;
   R("Status",used?"Used":"New");R("Color",CAR_COLORS[idSum(lid)%CAR_COLORS.length]);R("Type",L.body||"Car");R("Racing Class",racingClass(L.mood||0));

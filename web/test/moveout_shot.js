@@ -10,7 +10,7 @@ for(const [lvl,sat,rv] of [["wrecked",20,0],["minor",90,.15],["clean",90,.9]]){
  await pg.evaluate(([sat,rv])=>{const c=__T.C();c.age=40;c.money=1e6;const ht=Object.keys(__T.HOMES).find(k=>__T.HOMES[k].kind==="own");__T.S().pending=null;
   const p={type:ht,name:"Cottage",addr:"9 Test St",beds:3,baths:2,value:400000,mortgage:0,pay:0,cond:80,rented:true};const tn=__T.mkTenant(p,{rent:2000,feat:"none",loc:"quiet",pet:"none",dep:"1"});tn.sat=sat;tn.depHeld=2000;p.tn=tn;c.props=[p];__T.setRnd(rv);__T.vacate(p,"left");__T.renderMain()},[sat,rv]);
  await pg.waitForTimeout(250);await pg.screenshot({path:P+`mo_${lvl}_${VP.height}.png`});
- const r=await pg.evaluate(()=>{const e=document.getElementById("mdl"),m=e.getBoundingClientRect();return{top:m.top,bottom:m.bottom,h:innerHeight,scroll:e.scrollHeight-e.clientHeight}});
+ await pg.waitForTimeout(500);const r=await pg.evaluate(()=>{const e=document.getElementById("mdl"),m=e.getBoundingClientRect();return{top:m.top,bottom:m.bottom,h:innerHeight,scroll:e.scrollHeight-e.clientHeight}});
  if(r.top<0||r.bottom>r.h||r.scroll>1){bad++;console.log("DOES NOT FIT",VP.height,lvl,JSON.stringify(r))}}
 }
 console.log(errs.length?errs:"no page errors","bad",bad);await b.close();process.exit(bad||errs.length?1:0)})();

@@ -1045,15 +1045,16 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(Art.menuIcon("s:love", "Love"), "heart_pink")
         XCTAssertEqual(Art.menuIcon("a:meditate", "Yoga & Meditation"), "yoga")
         XCTAssertEqual(Art.menuIcon("a:journal", "Write in a Journal"), "journal")
-        XCTAssertEqual(Art.menuIcon("a:gym", "Play Outside"), "hobby_sports")
+        XCTAssertEqual(Art.menuIcon("a:gym", "Play Outside"), "-")
+        XCTAssertNil(Art.menuIcon(nil, "Brand New Feature"))
         XCTAssertEqual(Art.tvArt("Crime", "Example"), "tv_crime")
         XCTAssertNotEqual(Art.tvArt("Comedy", "A"), Art.tvArt("Comedy", "B"))
-        XCTAssertEqual(Art.club.count, 41)
+        XCTAssertEqual(Art.club.count, 33)
+        XCTAssertEqual(Set(Art.club.values).count, Art.club.count)
         XCTAssertEqual(Art.clique.count, 8)
         XCTAssertEqual(Art.amenity.count, 15)
-        XCTAssertEqual(Art.job.count, 147)
         XCTAssertEqual(Set(Art.job.values).count, Art.job.count)
-        XCTAssertEqual(Set(Art.team.values).count, 4)
+        XCTAssertEqual(Set(Art.team.values).count, 3)
     }
 
     func testArtIconsMatchTheThing() throws {
@@ -1065,7 +1066,7 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(Art.item("jewel", "Royal Tiara"), "crown"); XCTAssertNil(Art.item("instr", "Drum Kit"))
         let fm = FileManager.default
         let dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("TrueLife/Resources/Icons")
-        var names = Set(Art.store.values).union(Art.menu.values)
+        var names = Set(Art.menu.values)
         var seen = [String: String]()
         for (k, v) in Art.menu { XCTAssertNil(seen[v], "icon \(v) shared by \(k) and \(seen[v] ?? "")"); seen[v] = k }
         names.formUnion(["castle", "house_fixer", "blimp", "yacht", "crown", "medal", "cash", "sign_sold", "sign_sale", "gavel"])

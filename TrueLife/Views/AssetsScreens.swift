@@ -15,21 +15,21 @@ struct AssetsScreen: View {
             let cars = g.allCars
             if cars.count >= 2 || (c.car == nil && !cars.isEmpty), let best = cars.max(by: { $0.value < $1.value }) {
                 let ns = cars.filter { $0.isStolen }.count
-                link(.fleetCars, "car", "Garage", "\(cars.count) cars · \(Fmt.moneyShort(cars.reduce(0) { $0 + $1.value }))\(ns > 0 ? " · \(ns) stolen" : "")", art: Art.car(best))
+                link(.fleetCars, "car", "Garage", "\(cars.count) cars · \(Fmt.moneyShort(cars.reduce(0) { $0 + $1.value }))\(ns > 0 ? " · \(ns) stolen" : "")", art: "-")
             } else if let car = c.car {
                 link(.vehicle, "car", car.name, "\(car.isStolen ? "Stolen · " : "")Worth \(Fmt.money(car.value)) · \(condText(car.cond))\((car.loan ?? 0) > 0 ? " · owe \(Fmt.money(car.loan ?? 0))" : "")", art: Art.car(car))
             }
             let boats = c.garage.filter { $0.kind == "boat" }, air = c.garage.filter { $0.kind != "boat" }
             if !boats.isEmpty, let b = boats.max(by: { $0.value < $1.value }) {
-                link(.dock, "vehicle", boats.count >= 2 ? "Dock" : b.name, "\(boats.count) boat\(boats.count == 1 ? "" : "s") · \(Fmt.moneyShort(boats.reduce(0) { $0 + $1.value }))", art: Art.ride(b.kind, b.name, b.cls))
+                link(.dock, "vehicle", boats.count >= 2 ? "Dock" : b.name, "\(boats.count) boat\(boats.count == 1 ? "" : "s") · \(Fmt.moneyShort(boats.reduce(0) { $0 + $1.value }))", art: boats.count >= 2 ? "-" : Art.ride(b.kind, b.name, b.cls))
             }
             if !air.isEmpty, let a = air.max(by: { $0.value < $1.value }) {
-                link(.hangar, "plane", air.count >= 2 ? "Hangar" : a.name, "\(air.count) aircraft · \(Fmt.moneyShort(air.reduce(0) { $0 + $1.value }))", art: Art.ride(a.kind, a.name, a.cls))
+                link(.hangar, "plane", air.count >= 2 ? "Hangar" : a.name, "\(air.count) aircraft · \(Fmt.moneyShort(air.reduce(0) { $0 + $1.value }))", art: air.count >= 2 ? "-" : Art.ride(a.kind, a.name, a.cls))
             }
             link(.licenses, "id", "Licenses", "Manage your licenses")
             if c.age >= 18 && c.prison == nil {
                 SectionTitle("Employees")
-                link(.employees, "people", "Employees", g.staffCount > 0 ? "\(g.staffCount) employed" : "Hire and manage staff", art: "job_admin_assistant")
+                link(.employees, "people", "Employees", g.staffCount > 0 ? "\(g.staffCount) employed" : "Hire and manage staff", art: "-")
             }
             SectionTitle("Misc.")
             if !c.items.isEmpty { link(.items, "gift", "Belongings", "\(c.items.count) item(s)") }
@@ -120,7 +120,7 @@ extension PropertiesScreen {
         let tot = L.reduce(0) { $0 + ($1.element.tn?.rent ?? 0) }
         let avg = L.isEmpty ? 0 : L.reduce(0) { $0 + (rented ? ($1.element.tn?.sat ?? 0) : ($1.element.cond ?? 60)) } / L.count
         NavigationLink(value: Route.propList(kind)) {
-            Row(icon: "home", art: rented ? "real_estate_portfolio" : "house_garage", title: rented ? "Rented Properties" : "Owned Properties", title2: "(\(L.count))", sub: rented ? "\(Fmt.money(tot))/mo total rent · average satisfaction" : "Average condition", bar: avg, nav: true)
+            Row(icon: "home", art: rented ? "real_estate_portfolio" : "-", title: rented ? "Rented Properties" : "Owned Properties", title2: "(\(L.count))", sub: rented ? "\(Fmt.money(tot))/mo total rent · average satisfaction" : "Average condition", bar: avg, nav: true)
         }.buttonStyle(.plain)
     }
 }
@@ -215,14 +215,14 @@ struct ParkedCarScreen: View {
                 Note("Worth \(Fmt.money(k.value)) · \(condText(k.cond))\((k.loan ?? 0) > 0 ? " · owe \(Fmt.money(k.loan ?? 0))" : "")\(k.isStolen ? " · a chop shop pays about \(Fmt.money(Game.fenceValue(k)))" : "")")
                 Note("\(store.game.carMileage(k).formatted()) mi · " + (k.isStored ? "Long-term storage · preserved" : "Parked"))
                 if k.isStored {
-                    Row(icon: "wrench", art: "car_key", title: "Recommission", sub: "\(Fmt.money(store.game.carRecommissionCost(k))) · return to road-ready condition") { action = "Recommission" }
+                    Row(icon: "wrench", art: "-", title: "Recommission", sub: "\(Fmt.money(store.game.carRecommissionCost(k))) · return to road-ready condition") { action = "Recommission" }
                 } else {
-                    Row(icon: "car", art: Art.car(k), title: "Make daily driver", sub: store.c.car == nil ? "Make it your car for daily use" : "Swap it with the car you drive now") { store.run { store.game.useParked(i) }; if store.c.car == k { dismiss() } }
+                    Row(icon: "car", art: "-", title: "Make daily driver", sub: store.c.car == nil ? "Make it your car for daily use" : "Swap it with the car you drive now") { store.run { store.game.useParked(i) }; if store.c.car == k { dismiss() } }
                 }
                 Row(icon: "wrench", art: "maintenance_wrench", title: "Maintenance", sub: "\(Fmt.money(store.game.carMaintCost(k))) · schedule maintenance") { action = "Maintenance" }
                 Row(icon: "hammer", title: "Repair", sub: "\(Fmt.money(store.game.carRepairCost(k))) · back to top shape") { action = "Repair" }
                 if !k.isStored { Row(icon: "lock", title: "Long-term Storage", sub: "Preserve the car for extended storage") { action = "Long-term Storage" } }
-                Row(icon: "coin", title: "Sell", sub: k.isStolen ? "To a chop shop · about \(Fmt.money(Game.fenceValue(k))) · small risk of a sting" : "You'd get \(Fmt.money(k.value - (k.loan ?? 0)))", warn: k.isStolen) { store.run { store.game.sellParked(i) }; dismiss() }
+                Row(icon: "coin", art: "-", title: "Sell", sub: k.isStolen ? "To a chop shop · about \(Fmt.money(Game.fenceValue(k))) · small risk of a sting" : "You'd get \(Fmt.money(k.value - (k.loan ?? 0)))", warn: k.isStolen) { store.run { store.game.sellParked(i) }; dismiss() }
             }
         }
         .confirmationDialog(action ?? "", isPresented: Binding(get: { action != nil }, set: { if !$0 { action = nil } }), titleVisibility: .visible) {
@@ -266,8 +266,8 @@ struct GarageScreen: View {
                 Note("\(list.count) · Total value \(Fmt.money(total))")
                 ForEach(list, id: \.offset) { (i, v) in
                     Note("\(v.name)\(v.cls.map { " · \($0)" } ?? "") · \(condText(v.cond)) · Worth \(Fmt.money(v.value))")
-                    Row(icon: v.kind == "boat" ? "vehicle" : "plane", art: Art.ride(v.kind, v.name, v.cls), title: "Take it out", tag: energyTag(10)) { store.run { store.game.garageTripAsk(i) } }
-                    Row(icon: "coin", title: "Sell") { store.run { store.game.sellGarage(i) } }
+                    Row(icon: v.kind == "boat" ? "vehicle" : "plane", art: "-", title: "Take it out", tag: energyTag(10)) { store.run { store.game.garageTripAsk(i) } }
+                    Row(icon: "coin", art: "-", title: "Sell") { store.run { store.game.sellGarage(i) } }
                 }
             }
         }
@@ -336,7 +336,7 @@ struct ShoppingScreen: View {
             ForEach(g.T("STORE_CATS").strings, id: \.self) { cat in
                 SectionTitle(cat)
                 ForEach(g.storesIn(cat), id: \.id) { s in
-                    NavigationLink(value: Route.store(s.id)) { Row(icon: s.X["icon"].string, art: Art.store[s.id], title: s.X["name"].string, sub: s.X["sub"].string, nav: true) }.buttonStyle(.plain)
+                    NavigationLink(value: Route.store(s.id)) { Row(icon: s.X["icon"].string, art: s.X["kind"].string == "bike" ? "bike_shop" : "-", title: s.X["name"].string, sub: s.X["sub"].string, nav: true) }.buttonStyle(.plain)
                 }
             }
         }
@@ -353,7 +353,7 @@ struct StoreScreen: View {
             if let stop = g.storeStop(X) { Note(stop) }
             else {
                 ForEach(g.stock(id)) { L in
-                    Row(icon: X["icon"].string, art: Art.listing(X["kind"].string, L) ?? Art.store[id], title: L.name + (L.addr.map { " (\($0))" } ?? ""), sub: detail(L, X), tag: Fmt.money(L.price), nav: true) { store.buy = g.purchaseInfo(id, L.id) }
+                    Row(icon: X["icon"].string, art: Art.listing(X["kind"].string, L) ?? "-", title: L.name + (L.addr.map { " (\($0))" } ?? ""), sub: detail(L, X), tag: Fmt.money(L.price), nav: true) { store.buy = g.purchaseInfo(id, L.id) }
                 }
             }
         }
@@ -391,7 +391,7 @@ struct EmployeesScreen: View {
                     ForEach(roles, id: \.self) { k in
                         if let d = Game.staffCatalog[k] {
                             NavigationLink(value: Route.staff(k)) {
-                                Row(icon: d.icon, art: d.art, title: d.title, sub: (g.employee(k)?.name ?? "Hire") + " · " + Fmt.money(g.staffSalary(k)) + "/yr", nav: true)
+                                Row(icon: d.icon, art: "-", title: d.title, sub: (g.employee(k)?.name ?? "Hire") + " · " + Fmt.money(g.staffSalary(k)) + "/yr", nav: true)
                             }.buttonStyle(.plain)
                         }
                     }

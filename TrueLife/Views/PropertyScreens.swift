@@ -15,7 +15,7 @@ struct PropertyScreen: View {
                     Row(icon: "home", art: Art.home(p.type), title: p.addr ?? g.homeName, sub: "View your \(p.beds.map { "\($0)br/\(p.baths ?? 1)ba " } ?? "")\(g.propWord(p))", nav: true)
                 }.buttonStyle(.plain)
                 if ref != "home", let t = p.tn {
-                    NavigationLink(value: Route.person(t.p.id)) { Row(icon: "people", art: "tenant", title: "\(t.p.first) \(t.p.last)", title2: "(Tenant)", sub: "Satisfaction", bar: t.sat, nav: true) }.buttonStyle(.plain)
+                    NavigationLink(value: Route.person(t.p.id)) { Row(icon: "people", art: "-", title: "\(t.p.first) \(t.p.last)", title2: "(Tenant)", sub: "Satisfaction", bar: t.sat, nav: true) }.buttonStyle(.plain)
                 }
                 SectionTitle("Property Management")
                 if p.mortgage > 0 { Row(icon:"coin",title:"Pay Off Mortgage",sub:Fmt.money(p.mortgage) + " remaining") { store.run { g.propAsk("payoff",ref) } } }
@@ -33,7 +33,7 @@ struct PropertyScreen: View {
                     }
                 }
                 if ref != "home" { Row(icon: "home", title: "Make This My Home", sub: lock ? "Locked · a tenant lives here" : "Move in and live here", nav: true, off: lock) { store.run { g.propAsk("live", ref) } } }
-                Row(icon: "hammer", art: "maintenance_wrench", title: "Maintenance", sub: "Perform maintenance on your property", nav: true) { store.run { g.propAsk("maint", ref) } }
+                Row(icon: "hammer", art: "-", title: "Maintenance", sub: "Perform maintenance on your property", nav: true) { store.run { g.propAsk("maint", ref) } }
                 Row(icon: "wrench", title: "Upgrade", sub: "Add amenities to your home", nav: true) {
                     if g.upgradeQuote(ref)?.left ?? 0 > 0 { store.upgradeFor = ref } else { store.toast = "You're out of room for amenities." }
                 }
