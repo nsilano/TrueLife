@@ -7,6 +7,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ### State of the game right now
 - **Button icons (web + Swift, newest entry):** a picture belongs to one feature only, and a button with no fitting picture is blank. Older lines below about distinct art for all jobs, clubs and gigs are out of date.
+- Tall popups shrink to fit short screens (web, newest entry), so the last button is always reachable.
 - **The iPhone app compiles (Swift, newest entry).** Built with Xcode 26.6 on a GitHub Mac on 2026-12-25, and an automatic tour opened 190 screens and popups in the iPhone simulator with 0 crashes. Nobody has looked at the pictures yet, so layout is unchecked. Older lines below that say "SwiftUI views not compiled" or "native build pending" are out of date on compiling only.
 - Deeper actor path (web + Swift, newest entry; SwiftUI views not compiled): stat-based casting with age brackets, safe or risky auditions, new casting lists every year, flops and cold streaks, slower and fading fame, set events, one awards season a year with a rival, and long franchise contracts with contract talks, a final film and spoiler prompts. Running a company yourself while under a franchise contract now costs stress and company performance. Pushed 2026-12-25 with the owner's approval.
 - Quarterly earnings and activist investors for public companies, stats and karma shaping a CEO's results and odds, and ten CEO stress-test fixes (web + Swift, newest entry; SwiftUI views only parse-checked).
@@ -204,11 +205,32 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 **Web ↔ Swift parity:** Done in both.
 
-**Tests:** `art_unique.js` rewritten: it fails if a picture is on two features or a row without art isn't blank. `icon_audit.js`, `icon_audit_ui.js`, `icon_audit_render.js`, `audition_icons.js` and `testApprovedIconMappings` updated for the blanks. All web tests except the long playtest, fuzz and perf runs pass. Swift is compiled and tested by the `iPhone app build` run on this commit; it could not be compiled locally.
+**Tests:** `art_unique.js` rewritten: it fails if a picture is on two features or a row without art isn't blank. `icon_audit.js`, `icon_audit_ui.js`, `icon_audit_render.js`, `audition_icons.js` and `testApprovedIconMappings` updated for the blanks. All web tests except the long playtest, fuzz and perf runs pass. The iPhone app compiles and the Swift engine tests pass (`iPhone app build` run 51836625513). `ceo_deep.js` and `moveout_shot.js` now wait for the popup's opening animation before measuring it; they failed at random when the computer was busy.
 
-**Files touched:** `Tests/LifeSimCoreTests/CoreTests.swift`, `TrueLife/Core/ActingDepth.swift`, `TrueLife/Core/Art.swift`, `TrueLife/Core/Business.swift`, `TrueLife/Core/Employees.swift`, `TrueLife/Core/Market.swift`, `TrueLife/Resources/Content/world.json`, `TrueLife/Views/AssetsScreens.swift`, `TrueLife/Views/BusinessScreens.swift`, `TrueLife/Views/Components.swift`, `TrueLife/Views/CrimeViews.swift`, `TrueLife/Views/PropertyScreens.swift`, `TrueLife/Views/RootView.swift`, `TrueLife/Views/WorkScreens.swift`, `TrueLife/Views/WorkplaceScreens.swift`, `web/dist/index.html`, `web/src/art_fn.js`, `web/src/market.js`, `web/src/screens2.js`, `web/src/shell.html`, `web/src/ui.js`, `web/src/work.js`, `web/test/art_unique.js`, `web/test/audition_icons.js`, `web/test/icon_audit.js`, `web/test/icon_audit_render.js`, `web/test/icon_audit_ui.js`, `AGENTS.md`, `CHANGELOG.md`.
+**Files touched:** `Tests/LifeSimCoreTests/CoreTests.swift`, `TrueLife/Core/ActingDepth.swift`, `TrueLife/Core/Art.swift`, `TrueLife/Core/Business.swift`, `TrueLife/Core/Employees.swift`, `TrueLife/Core/Market.swift`, `TrueLife/Resources/Content/world.json`, `TrueLife/Views/AssetsScreens.swift`, `TrueLife/Views/BusinessScreens.swift`, `TrueLife/Views/Components.swift`, `TrueLife/Views/CrimeViews.swift`, `TrueLife/Views/PropertyScreens.swift`, `TrueLife/Views/RootView.swift`, `TrueLife/Views/WorkScreens.swift`, `TrueLife/Views/WorkplaceScreens.swift`, `web/dist/index.html`, `web/src/art_fn.js`, `web/src/market.js`, `web/src/screens2.js`, `web/src/shell.html`, `web/src/ui.js`, `web/src/work.js`, `web/test/art_unique.js`, `web/test/audition_icons.js`, `web/test/icon_audit.js`, `web/test/icon_audit_render.js`, `web/test/icon_audit_ui.js`, `web/test/ceo_deep.js`, `web/test/moveout_shot.js`, `AGENTS.md`, `CHANGELOG.md`.
 
 **Not done / follow-ups:** The blank buttons need new art if the owner wants pictures there later.
+
+### Fixed (tall popups cut off on short screens) – 2026-12-25, Claude
+**What the owner asked for:** bugs can be fixed and pushed as they are found. The Android work found that 29 kinds of popup were taller than a short phone screen.
+
+**What changed for the player:**
+- A popup taller than the visible screen (browser bars showing, small phone, split screen) now shrinks until all of it fits, down to 60% size. Before, its top and bottom were cut off and the last button could not be reached (tallest: Someone Caught Your Eye 648 px, Rent Markup 643, Emigrate 633, car purchase 599).
+- On a screen too short even for that, the popup scrolls.
+- Popups that already fit look exactly the same. The casino still shrinks down to 45%.
+
+**How it works (code):**
+- Web: `web/src/ui.js` → `fitPop` replaces `fitCasino` and runs after every popup draw (`renderModal`), on resize and when the fonts load. `web/src/shell.html` → `.mdlwrap` uses `align-items:safe center;overflow-y:auto`.
+- Swift: no change.
+- New data: None.
+
+**Web ↔ Swift parity:** web only (the layout is specific to the web page).
+
+**Tests:** new `web/test/popup_fit.js` (Emigrate at 360 wide and 560, 600, 640, 300 and 812 high) passes. Casino, roulette, caanim, exam, moveout, prompt_consistency, rental, meet and actor_path_ui pass.
+
+**Files touched:** `web/src/ui.js`, `web/src/shell.html`, `web/dist/index.html`, `web/test/popup_fit.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the Android page can drop its own copy of this fix.
 
 ### Fixed (The iPhone app compiles for the first time) – 2026-12-25, Claude
 **What the owner asked for:** "Tackle all of that now", which included the iPhone version: its screens had never been built or tested.
