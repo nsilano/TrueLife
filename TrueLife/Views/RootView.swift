@@ -311,57 +311,55 @@ struct BuyPopup: View {
 
     var body: some View {
         PopupBox(banner: info.who?.1 ?? info.cat, bannerName: info.who?.0, title: info.title, icon: info.icon, art: info.art) {
-            PopupScroll {
-                VStack(spacing: 12) {
-                    Text(info.desc).font(Theme.font(16)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 18)
-                    VStack(spacing: 0) {
-                        ForEach(Array(info.rows.enumerated()), id: \.offset) { (i, r) in
-                            (Text("\(r.0): ").bold() + Text(r.1)).font(Theme.font(17)).foregroundStyle(Theme.text)
-                                .frame(maxWidth: .infinity).padding(.vertical, 9)
-                                .background(i % 2 == 0 ? Color(hex: 0x1D1F21) : Color(hex: 0x26292B))
+            VStack(spacing: 12) {
+                Text(info.desc).font(Theme.font(16)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 18)
+                VStack(spacing: 0) {
+                    ForEach(Array(info.rows.enumerated()), id: \.offset) { (i, r) in
+                        (Text("\(r.0): ").bold() + Text(r.1)).font(Theme.font(17)).foregroundStyle(Theme.text)
+                            .frame(maxWidth: .infinity).padding(.vertical, 9)
+                            .background(i % 2 == 0 ? Color(hex: 0x1D1F21) : Color(hex: 0x26292B))
+                    }
+                }.padding(.horizontal, 18)
+                PopupMeters(items: info.meters.map { ($0.0, $0.1) })
+                if !info.options.isEmpty {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(info.formLabel).font(Theme.font(15, .bold)).foregroundStyle(Theme.sky)
+                        Picker(info.formLabel, selection: $pick) {
+                            ForEach(Array(info.options.enumerated()), id: \.offset) { (i, o) in Text(o).tag(i) }
+                        }.pickerStyle(.menu).tint(.white).frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 10).background(Color.black, in: RoundedRectangle(cornerRadius: 6))
+                    }.padding(.horizontal, 18)
+                }
+                if !info.options2.isEmpty {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(info.formLabel2).font(Theme.font(15, .bold)).foregroundStyle(Theme.sky)
+                        Picker(info.formLabel2, selection: $pick2) {
+                            ForEach(Array(info.options2.enumerated()), id: \.offset) { (i, o) in Text(o).tag(i) }
+                        }.pickerStyle(.menu).tint(.white).frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 10).background(Color.black, in: RoundedRectangle(cornerRadius: 6))
+                    }.padding(.horizontal, 18)
+                }
+                if info.rangeMax > info.rangeMin {
+                    let amt = amount ?? Double(info.rangeVal)
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack { Text(info.formLabel).font(Theme.font(15, .bold)).foregroundStyle(Theme.sky); Spacer(); Text(Fmt.money(Int(amt))).font(Theme.font(15, .bold)).foregroundStyle(Theme.text) }
+                        if info.rangeMax > info.rangeMin * 50 {
+                            Slider(value: Binding(get: { Game.betPos(max(info.rangeMin, min(info.rangeMax, Int(amt))), info.rangeMin, info.rangeMax) }, set: { amount = Double(Game.betFromPos($0, info.rangeMin, info.rangeMax)) }), in: 0...1)
+                        } else {
+                            Slider(value: Binding(get: { amt }, set: { amount = $0 }), in: Double(info.rangeMin)...Double(info.rangeMax))
                         }
                     }.padding(.horizontal, 18)
-                    PopupMeters(items: info.meters.map { ($0.0, $0.1) })
-                    if !info.options.isEmpty {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(info.formLabel).font(Theme.font(15, .bold)).foregroundStyle(Theme.sky)
-                            Picker(info.formLabel, selection: $pick) {
-                                ForEach(Array(info.options.enumerated()), id: \.offset) { (i, o) in Text(o).tag(i) }
-                            }.pickerStyle(.menu).tint(.white).frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.horizontal, 10).background(Color.black, in: RoundedRectangle(cornerRadius: 6))
-                        }.padding(.horizontal, 18)
-                    }
-                    if !info.options2.isEmpty {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(info.formLabel2).font(Theme.font(15, .bold)).foregroundStyle(Theme.sky)
-                            Picker(info.formLabel2, selection: $pick2) {
-                                ForEach(Array(info.options2.enumerated()), id: \.offset) { (i, o) in Text(o).tag(i) }
-                            }.pickerStyle(.menu).tint(.white).frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.horizontal, 10).background(Color.black, in: RoundedRectangle(cornerRadius: 6))
-                        }.padding(.horizontal, 18)
-                    }
-                    if info.rangeMax > info.rangeMin {
-                        let amt = amount ?? Double(info.rangeVal)
-                        VStack(alignment: .leading, spacing: 6) {
-                            HStack { Text(info.formLabel).font(Theme.font(15, .bold)).foregroundStyle(Theme.sky); Spacer(); Text(Fmt.money(Int(amt))).font(Theme.font(15, .bold)).foregroundStyle(Theme.text) }
-                            if info.rangeMax > info.rangeMin * 50 {
-                                Slider(value: Binding(get: { Game.betPos(max(info.rangeMin, min(info.rangeMax, Int(amt))), info.rangeMin, info.rangeMax) }, set: { amount = Double(Game.betFromPos($0, info.rangeMin, info.rangeMax)) }), in: 0...1)
-                            } else {
-                                Slider(value: Binding(get: { amt }, set: { amount = $0 }), in: Double(info.rangeMin)...Double(info.rangeMax))
-                            }
-                        }.padding(.horizontal, 18)
-                    }
-                    if !info.warn.isEmpty { Text(info.warn).font(Theme.font(14, .bold)).foregroundStyle(Theme.yellow).multilineTextAlignment(.center).padding(.horizontal, 18) }
-                    if !info.note.isEmpty { Text(info.note).font(Theme.font(14, .bold)).foregroundStyle(Theme.yellow).multilineTextAlignment(.center).padding(.horizontal, 18) }
-                    VStack(spacing: 12) {
-                        ForEach(Array(info.displayButtons.enumerated()), id: \.offset) { (_, b) in
-                            BlueButton(text: b.0, enabled: info.note.isEmpty || info.isDismissal(b)) {
-                                if info.pact != nil { store.confirmPerson(b.1, info.rangeMax > info.rangeMin ? Int(amount ?? Double(info.rangeVal)) : pick + 100 * pick2) }
-                                else { store.confirmBuy(b.1) }
-                            }
-                        }
-                    }.padding(.horizontal, 22)
                 }
+                if !info.warn.isEmpty { Text(info.warn).font(Theme.font(14, .bold)).foregroundStyle(Theme.yellow).multilineTextAlignment(.center).padding(.horizontal, 18) }
+                if !info.note.isEmpty { Text(info.note).font(Theme.font(14, .bold)).foregroundStyle(Theme.yellow).multilineTextAlignment(.center).padding(.horizontal, 18) }
+                VStack(spacing: 12) {
+                    ForEach(Array(info.displayButtons.enumerated()), id: \.offset) { (_, b) in
+                        BlueButton(text: b.0, enabled: info.note.isEmpty || info.isDismissal(b)) {
+                            if info.pact != nil { store.confirmPerson(b.1, info.rangeMax > info.rangeMin ? Int(amount ?? Double(info.rangeVal)) : pick + 100 * pick2) }
+                            else { store.confirmBuy(b.1) }
+                        }
+                    }
+                }.padding(.horizontal, 22)
             }
         }
         .environment(\.popupClose, info.allowsAutomaticDismissal ? Optional<() -> Void>({ store.buy = nil }) : nil)
@@ -381,22 +379,20 @@ struct ProposePopup: View {
         let g = store.game, rings = g.proposalRings(), venues = g.venues()
         let name = g.person(personID)?.first ?? "them"
         PopupBox(banner: "Proposal", title: "Pop the Question", icon: "ring") {
-            PopupScroll {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Choose a ring and a place to propose to \(name). Where you do it matters.")
-                        .font(Theme.font(16)).foregroundStyle(Theme.text).multilineTextAlignment(.center).frame(maxWidth: .infinity)
-                    Text("Ring").font(Theme.font(14, .bold)).foregroundStyle(Theme.muted)
-                    Dropdown(selection: Binding(get: { String(ring) }, set: { ring = Int($0) ?? ring }),
-                             options: rings.map { (String($0.idx), $0.name + ($0.cost > 0 ? " · \(Fmt.money($0.cost))" : "") + ($0.fake ? " (costume)" : "")) }, boxed: true)
-                    if rings.first?.onion == true {
-                        Text("You don't own any jewelry. Go to a jeweler and buy a ring first, or... improvise.")
-                            .font(Theme.font(14, .bold)).foregroundStyle(Theme.yellow)
-                    }
-                    Text("Venue").font(Theme.font(14, .bold)).foregroundStyle(Theme.muted)
-                    Dropdown(selection: $venue, options: venues.map { ($0.id, $0.name + ($0.cost > 0 ? " · \(Fmt.money($0.cost))" : "")) }, boxed: true)
-                    BlueButton(text: "Propose") { store.confirmPropose(ring: rings.contains { $0.idx == ring } ? ring : rings[0].idx, venue: venue.isEmpty ? venues[0].id : venue) }
-                }.padding(.horizontal, 22)
-            }
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Choose a ring and a place to propose to \(name). Where you do it matters.")
+                    .font(Theme.font(16)).foregroundStyle(Theme.text).multilineTextAlignment(.center).frame(maxWidth: .infinity)
+                Text("Ring").font(Theme.font(14, .bold)).foregroundStyle(Theme.muted)
+                Dropdown(selection: Binding(get: { String(ring) }, set: { ring = Int($0) ?? ring }),
+                         options: rings.map { (String($0.idx), $0.name + ($0.cost > 0 ? " · \(Fmt.money($0.cost))" : "") + ($0.fake ? " (costume)" : "")) }, boxed: true)
+                if rings.first?.onion == true {
+                    Text("You don't own any jewelry. Go to a jeweler and buy a ring first, or... improvise.")
+                        .font(Theme.font(14, .bold)).foregroundStyle(Theme.yellow)
+                }
+                Text("Venue").font(Theme.font(14, .bold)).foregroundStyle(Theme.muted)
+                Dropdown(selection: $venue, options: venues.map { ($0.id, $0.name + ($0.cost > 0 ? " · \(Fmt.money($0.cost))" : "")) }, boxed: true)
+                BlueButton(text: "Propose") { store.confirmPropose(ring: rings.contains { $0.idx == ring } ? ring : rings[0].idx, venue: venue.isEmpty ? venues[0].id : venue) }
+            }.padding(.horizontal, 22)
         }
         .environment(\.popupClose, { store.proposeFor = nil })
         .onAppear { ring = g.proposalRings()[0].idx; venue = g.venues().first?.id ?? "" }
@@ -412,14 +408,12 @@ struct ExamPopup: View {
         let q = exam.qs[exam.i]
         let icon = ["driver": "car", "boat": "vehicle", "pilot": "plane", "law": "scale"][exam.lic] ?? "car"
         PopupBox(banner: "License", title: exam.title, icon: icon) {
-            PopupScroll {
-                VStack(spacing: 14) {
-                    Text("Question \(exam.i + 1) of \(exam.qs.count)").font(Theme.font(14, .bold)).foregroundStyle(Theme.muted)
-                    Text(q.q).font(Theme.font(18)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 18)
-                    VStack(spacing: 12) {
-                        ForEach(Array(q.o.enumerated()), id: \.offset) { (i, t) in BlueButton(text: t) { store.answerExam(i) } }
-                    }.padding(.horizontal, 22)
-                }
+            VStack(spacing: 14) {
+                Text("Question \(exam.i + 1) of \(exam.qs.count)").font(Theme.font(14, .bold)).foregroundStyle(Theme.muted)
+                Text(q.q).font(Theme.font(18)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 18)
+                VStack(spacing: 12) {
+                    ForEach(Array(q.o.enumerated()), id: \.offset) { (i, t) in BlueButton(text: t) { store.answerExam(i) } }
+                }.padding(.horizontal, 22)
             }
         }
         .environment(\.popupClose, { store.exam = nil })
@@ -481,25 +475,23 @@ struct CasinoPopup: View {
     var body: some View {
         let g = store.game, c = store.c
         PopupBox(banner: "Casino", title: cs.name, icon: "dice") {
-            PopupScroll {
-                VStack(spacing: 8) {
-                    (Text("Cash ") + Text(Fmt.money(c.money)).bold() + Text(" · Session ") + Text((cs.net >= 0 ? "+" : "−") + Fmt.money(abs(cs.net))).bold().foregroundColor(cs.net >= 0 ? Theme.green : Theme.coral))
-                        .font(Theme.font(14)).foregroundStyle(Theme.muted)
-                    if cs.phase == "bet" { Text(Game.casinoHelp(cs.game)).font(Theme.font(12)).foregroundStyle(Color(hex: 0x8FA6C4)).multilineTextAlignment(.center).padding(.horizontal, 16) }
-                    table
-                    if !cs.msg.isEmpty {
-                        Text(cs.msg).font(Theme.font(16, .bold)).multilineTextAlignment(.center).padding(.horizontal, 16)
-                            .opacity(ready ? 1 : 0).animation(.easeIn(duration: 0.25), value: ready)
-                            .foregroundStyle(cs.phase == "done" ? (cs.last > 0 ? Theme.green : cs.last < 0 ? Theme.coral : Theme.text) : Theme.text)
-                    }
-                    VStack(spacing: 10) { buttons(g, c.money) }.padding(.horizontal, 24)
-                        .opacity(ready ? 1 : 0).allowsHitTesting(ready).animation(.easeIn(duration: 0.25), value: ready)
+            VStack(spacing: 8) {
+                (Text("Cash ") + Text(Fmt.money(c.money)).bold() + Text(" · Session ") + Text((cs.net >= 0 ? "+" : "−") + Fmt.money(abs(cs.net))).bold().foregroundColor(cs.net >= 0 ? Theme.green : Theme.coral))
+                    .font(Theme.font(14)).foregroundStyle(Theme.muted)
+                if cs.phase == "bet" { Text(Game.casinoHelp(cs.game)).font(Theme.font(12)).foregroundStyle(Color(hex: 0x8FA6C4)).multilineTextAlignment(.center).padding(.horizontal, 16) }
+                table
+                if !cs.msg.isEmpty {
+                    Text(cs.msg).font(Theme.font(16, .bold)).multilineTextAlignment(.center).padding(.horizontal, 16)
+                        .opacity(ready ? 1 : 0).animation(.easeIn(duration: 0.25), value: ready)
+                        .foregroundStyle(cs.phase == "done" ? (cs.last > 0 ? Theme.green : cs.last < 0 ? Theme.coral : Theme.text) : Theme.text)
                 }
-                .task(id: animKey) {
-                    let key = animKey, t = animTime
-                    if t > 0 { try? await Task.sleep(nanoseconds: UInt64(t * 1_000_000_000)) }
-                    if !Task.isCancelled { settledKey = key }
-                }
+                VStack(spacing: 10) { buttons(g, c.money) }.padding(.horizontal, 24)
+                    .opacity(ready ? 1 : 0).allowsHitTesting(ready).animation(.easeIn(duration: 0.25), value: ready)
+            }
+            .task(id: animKey) {
+                let key = animKey, t = animTime
+                if t > 0 { try? await Task.sleep(nanoseconds: UInt64(t * 1_000_000_000)) }
+                if !Task.isCancelled { settledKey = key }
             }
         }
     }

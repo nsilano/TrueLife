@@ -52,9 +52,11 @@ jobs:
           grep -E "warning:" build.log | sort -u | head -40 || true
 
       # Opens every screen in the simulator and keeps a picture of each one.
-      # Runs when the pushed commit's message contains [tour], or when started by hand.
+      # Runs when the pushed commit's message contains [tour] (or [tour small] for the smallest iPhone screen), or when started by hand.
       - name: Screen tour
-        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[tour]')
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[tour')
+        env:
+          TOUR_SMALL: ${{ contains(github.event.head_commit.message, '[tour small]') }}
         run: |
           set -o pipefail
           Tests/ScreenTour/run.sh prepare

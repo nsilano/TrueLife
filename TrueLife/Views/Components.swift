@@ -186,7 +186,7 @@ struct PopupBox<Inner: View>: View {
                     .frame(width: 30, height: 30).background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 9)) }
                 Text(title).font(Theme.font(18, .bold)).foregroundStyle(Theme.sky).multilineTextAlignment(.center)
             }.padding(.horizontal, 14).padding(.top, banner == nil ? 24 : 2)
-            content()
+            PopupScroll { VStack(spacing: 12) { content() }.padding(.bottom, 4) }
             if let popupClose { BlueButton(text: popupCloseLabel, action: popupClose).padding(.horizontal, 22) }
         }
         .padding(.bottom, 16)

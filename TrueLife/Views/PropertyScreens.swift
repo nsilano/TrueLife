@@ -106,27 +106,25 @@ struct UpgradePopup: View {
         let g = store.game
         if let q = g.upgradeQuote(ref) {
             PopupBox(banner: "Property", title: "Home Improvement", icon: "wrench") {
-                PopupScroll {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Get a quote for a home improvement project for your \(g.propWord(q.p))\(q.p.addr.map { " at " + $0 } ?? "") today!")
-                            .font(Theme.font(16)).foregroundStyle(Theme.text).multilineTextAlignment(.center).frame(maxWidth: .infinity)
-                        VStack(spacing: 0) {
-                            ForEach(Array(g.propRows(q.p).enumerated()), id: \.offset) { (i, r) in
-                                (Text("\(r.0): ").bold() + Text(r.1)).font(Theme.font(17)).foregroundStyle(Theme.text)
-                                    .frame(maxWidth: .infinity).padding(.vertical, 9)
-                                    .background(i % 2 == 0 ? Color(hex: 0x1D1F21) : Color(hex: 0x26292B))
-                            }
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Get a quote for a home improvement project for your \(g.propWord(q.p))\(q.p.addr.map { " at " + $0 } ?? "") today!")
+                        .font(Theme.font(16)).foregroundStyle(Theme.text).multilineTextAlignment(.center).frame(maxWidth: .infinity)
+                    VStack(spacing: 0) {
+                        ForEach(Array(g.propRows(q.p).enumerated()), id: \.offset) { (i, r) in
+                            (Text("\(r.0): ").bold() + Text(r.1)).font(Theme.font(17)).foregroundStyle(Theme.text)
+                                .frame(maxWidth: .infinity).padding(.vertical, 9)
+                                .background(i % 2 == 0 ? Color(hex: 0x1D1F21) : Color(hex: 0x26292B))
                         }
-                        Text("Pick your project:").font(Theme.font(14, .bold)).foregroundStyle(Theme.blue)
-                        Dropdown(selection: $pick, options: q.list.map { ($0.id, "\($0.name) · \(Fmt.money($0.cost))") }, boxed: true)
-                        BlueButton(text: "Start the project") {
-                            let id = pick.isEmpty ? (q.list.first?.id ?? "") : pick
-                            let r = g.buildAmen(ref, id)
-                            if r.ok { store.upgradeFor = nil }
-                            store.run { r }
-                        }
-                    }.padding(.horizontal, 22)
-                }
+                    }
+                    Text("Pick your project:").font(Theme.font(14, .bold)).foregroundStyle(Theme.blue)
+                    Dropdown(selection: $pick, options: q.list.map { ($0.id, "\($0.name) · \(Fmt.money($0.cost))") }, boxed: true)
+                    BlueButton(text: "Start the project") {
+                        let id = pick.isEmpty ? (q.list.first?.id ?? "") : pick
+                        let r = g.buildAmen(ref, id)
+                        if r.ok { store.upgradeFor = nil }
+                        store.run { r }
+                    }
+                }.padding(.horizontal, 22)
             }
             .environment(\.popupClose, { store.upgradeFor = nil })
             .onAppear { pick = q.list.first?.id ?? "" }
