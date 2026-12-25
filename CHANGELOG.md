@@ -3,7 +3,7 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
+_Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
 - Turn back the clock (web only, newest entry): the minus button opens a prompt that returns a life to 1, 3, 5, 10, 15 or 20 years ago.
@@ -95,7 +95,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - 2026-12-25 Claude: Android port. Batches 1 (app shell), 2 (saves), 3 (every screen) and 4 (speed) are done and batch 5 (Google Play) is started; what is left is listed in `android/README.md`.
 - 2026-12-24 Claude: the deeper actor and CEO paths are combined in one commit on top of the live playtest fixes. The code is finished in web and Swift; a stress test with odd play and the owner's approval come before the push.
 - 2026-12-20 Claude: playtest bugs fixed in web + Swift (Swift uncompiled); `node web/test/playtest.js 200 <seed>` is the 200-life stress test (see newest entry). Balance (lung cancer deaths, long prison years) not tuned.
-- **Character portraits:** the owner is generating layered, shoulders-up avatar art in ChatGPT. Parts: base face in 10 skin tones, eyes, brows, nose, mouth, facial hair, 30+ hairstyles in front and back layers, 20+ shirts and accessories, all on one 1024×1024 transparent canvas. When the PNGs arrive, build a random portrait composer (web first, then Swift) and show the portraits on people and inmates.
+- **Character portraits (web only):** approved standalone Style C v4 creator at /TrueLife/portraits/ with 109 SVG parts on 512×512 canvases. No game integration yet. The age, inheritance and full wardrobe work is outstanding.
 - **Riot mini-game:** planned as a snake-style game where you gather 10 inmates and then the riot happens (injuries, deaths, extended sentence). For now it is a prompt (`riotPrompt`/`resolveRiot` in `web/src/actions.js`; `Core/PrisonLife.swift`). Build the game once portraits exist.
 - Icon work: approved 180 designs integrated; remaining artwork checklist is historical and should be reconciled against the actual 850-file inventory. Do not redraw `prison_cell` (already present). Dynamic named-person selectors intentionally retain generic symbols pending portrait system.
 - Icon UI Playwright and Swift build remain unverified due to missing browser executable and Swift toolchain in this executor.
@@ -166,7 +166,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - Test the icon refresh on deployed web and native: Occupation active TV, Activities → Love/Fame/Mind & Body, school clubs, actor team and TV casting, then Employees and properties. Run the new native and browser icon tests in a usable environment.
 0. On deployment, test Actor → Auditions while filming/working on a TV season, both projects' preparation and cast, and Activities → Love → dating, marriage, family actions in a mobile browser. Compile and run the Swift tests and native UI in Xcode. The screenshots' unrelated disabled spying, cult recruitment, character editing, mail-order and group intimacy options were not implemented; no new systems outside dating/parenting.
 1. Run updated Playwright actor test and Swift actor tests when their toolchains are available. Verify the new Filmography list and credit detail page, active production, cast/contact interactions and persistent relationships; film release and payment, contract/share prompts, agent and three season notice layouts at 375×667 and on iPhone. Play-test fame and earnings balance over a full career (especially progression from background jobs to independent films and major studios); check actor/fame menus on iPhone in Xcode. Investigate the Swift tests listed above.
-2. Character portrait system, once the art exists.
+2. Continue the portrait system from web/dist/portraits/manifest.json when requested.
 3. Riot snake mini-game, using the portraits.
 4. Replace the placeholder car names and social app names with original ones before release.
 5. ChatGPT reviews `claude/youthful-edison-smj6nu`. Merge it into `main` only after that review and the owner's approval: a normal merge, with no squash or rebase.
@@ -188,6 +188,24 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Added (standalone portrait creator v4) – 2026-12-25, ChatGPT
+**What the owner asked for:** Push the approved creator as it is.
+
+**What changed for the player:**
+- Open /TrueLife/portraits/ directly. Choose among 16 face shapes, 24 eyes, 16 brows, 8 ear pairs, 16 noses, 16 mouths, 6 hairstyles or bald, 2 tops and an optional beard. Try 6 examples, shuffle or save SVG.
+
+**How it works (code):**
+- Web only. index.html uses draw() and preset() to stack SVG layers with palette variables and masks for the beard and buzz cut. Pages publishes this standalone directory alongside the unchanged game. No save changes.
+- Swift changes are pending.
+
+**Web ↔ Swift parity:** Web only. Swift TODO when integrated.
+
+**Tests:** Local preset and face/hair selector checks passed. ZIP contents matched staged files. No new test files. Game build unchanged. Swift was not compiled.
+
+**Files touched:** CHANGELOG.md and web/dist/portraits/ containing README.txt, index.html, manifest.json, parts/nose_05_bridge.svg, parts/nose_10_bridge.svg, parts/eyes_23_low_lid.svg, parts/ears_07_pair.svg, parts/hair_04_quiff_front.svg, parts/nose_13_bridge.svg, parts/eyes_17_sleepy.svg, parts/brows_11_pair.svg, parts/ears_05_pair.svg, parts/face_02_Heart.svg, parts/top_02_collar.svg, parts/mouth_16_smile.svg, parts/ears_01_pair.svg, parts/nose_12_bridge.svg, parts/ears_04_pair.svg, parts/mouth_07_smile.svg, parts/hair_21_puffs_back.svg, parts/brows_07_pair.svg, parts/nose_04_bridge.svg, parts/eyes_14_open.svg, parts/mouth_10_smile.svg, parts/nose_07_bridge.svg, parts/hair_12_bob_back.svg, parts/brows_12_pair.svg, parts/brows_15_pair.svg, parts/mouth_13_smile.svg, parts/mouth_06_smile.svg, parts/nose_16_bridge.svg, parts/brows_10_pair.svg, parts/nose_03_bridge.svg, parts/nose_11_bridge.svg, parts/eyes_15_slanted.svg, parts/brows_14_pair.svg, parts/ears_08_pair.svg, parts/brows_04_pair.svg, parts/hair_21_puffs_front.svg, parts/eyes_06_upturned.svg, parts/eyes_01_round.svg, parts/eyes_08_wide.svg, parts/mouth_01_smile.svg, parts/mouth_08_smile.svg, parts/hair_06_curly_front.svg, parts/eyes_19_compact.svg, parts/nose_15_bridge.svg, parts/face_05_Diamond.svg, parts/mouth_11_smile.svg, parts/brows_16_pair.svg, parts/face_01_Round.svg, parts/eyes_11_arched.svg, parts/eyes_12_bright.svg, parts/face_07_Broad.svg, parts/top_01_crew.svg, parts/face_06_Oval.svg, parts/face_12_Short.svg, parts/mouth_12_smile.svg, parts/brows_03_pair.svg, parts/brows_13_pair.svg, parts/mouth_02_smile.svg, parts/eyes_20_swept.svg, parts/face_14_Rectangular.svg, parts/eyes_18_gentle.svg, parts/eyes_02_almond.svg, parts/nose_14_bridge.svg, parts/mouth_09_smile.svg, parts/eyes_21_level.svg, parts/ears_02_pair.svg, parts/eyes_10_narrow.svg, parts/eyes_07_downturned.svg, parts/eyes_03_monolid.svg, parts/hair_01_buzz_front.svg, parts/neck.svg, parts/ears_03_pair.svg, parts/mouth_04_smile.svg, parts/eyes_22_full.svg, parts/face_13_Angular.svg, parts/brows_01_pair.svg, parts/eyes_13_relaxed.svg, parts/mouth_05_smile.svg, parts/face_03_Square.svg, parts/ears_06_pair.svg, parts/hair_12_bob_front.svg, parts/mouth_15_smile.svg, parts/hair_08_straight_back.svg, parts/face_09_Soft_square.svg, parts/nose_01_bridge.svg, parts/eyes_09_soft.svg, parts/face_15_Full.svg, parts/face_11_Pear.svg, parts/face_16_Fine.svg, parts/nose_08_bridge.svg, parts/eyes_24_leaf.svg, parts/brows_02_pair.svg, parts/brows_09_pair.svg, parts/nose_06_bridge.svg, parts/face_08_Tapered.svg, parts/eyes_05_deep_set.svg, parts/brows_05_pair.svg, parts/brows_06_pair.svg, parts/nose_02_bridge.svg, parts/beard_01_trim.svg, parts/brows_08_pair.svg, parts/nose_09_bridge.svg, parts/face_10_Narrow.svg, parts/mouth_14_smile.svg, parts/hair_08_straight_front.svg, parts/mouth_03_smile.svg, parts/eyes_16_petal.svg, parts/face_04_Long.svg, parts/eyes_04_hooded.svg, examples/0.svg, examples/2.svg, examples/1.svg, examples/5.svg, examples/3.svg, examples/4.svg.
+
+**Not done / follow-ups:** In-game character creation, NPCs, aging, inheritance, expanded art and native support.
+
 ### Changed (Android keeps every saved life and its past years) – 2026-12-25, Claude
 **What the owner asked for:** the Android port; the main menu and the go-back popup must work there too.
 
