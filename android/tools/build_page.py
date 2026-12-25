@@ -4,7 +4,8 @@
     python3 android/tools/build_page.py <output folder>
 
 Runs web/build.py's own steps on the current web/src, then changes only what a phone app needs:
-fonts come from the app instead of the internet, and page/android.js is added (Back button)."""
+fonts come from the app instead of the internet, page/saves.js runs before the game (saves go to app files)
+and page/android.js after it (Back button)."""
 import json, pathlib, shutil, sys
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -30,8 +31,9 @@ def page():
     # A tap shows the game's own pressed look, not the browser's blue box, and holding a button doesn't select its text.
     faces += "*{-webkit-tap-highlight-color:transparent}\nbody{-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}\n"
     html = "\n".join(lines) + "\n<style>\n" + faces + body
-    script = (REPO / "android" / "page" / "android.js").read_text()
-    html = swap(html, "</body>", f"<script>\n{script}</script>\n</body>")
+    extra = {n: f"<script>\n{(REPO / 'android' / 'page' / n).read_text()}</script>\n" for n in ("saves.js", "android.js")}
+    html = swap(html, "<script>\n{\nconst CONTENT", extra["saves.js"] + "<script>\n{\nconst CONTENT")
+    html = swap(html, "</body>", extra["android.js"] + "</body>")
     assert "fonts.g" not in html, "the page still asks the internet for a font"
     return html
 

@@ -20,15 +20,19 @@ import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
+import java.io.File
 
 /** Shows the web game, which is packed inside the app by the packGame build step. */
 class MainActivity : ComponentActivity() {
     lateinit var web: WebView
         private set
+    lateinit var saves: SaveStore
+        private set
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
+        saves = SaveStore(File(filesDir, "saves"))
         val frame = FrameLayout(this)
         setContentView(frame)
         keepClearOfSystemBars(frame)
@@ -52,11 +56,12 @@ class MainActivity : ComponentActivity() {
         web.isVerticalScrollBarEnabled = false
         web.settings.apply {
             javaScriptEnabled = true
-            domStorageEnabled = true // saved lives
+            domStorageEnabled = true
             allowFileAccess = false
             allowContentAccess = false
             textZoom = 100 // popups are laid out to fit without scrolling
         }
+        web.addJavascriptInterface(saves, "TrueLifeSaves")
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
                 files.shouldInterceptRequest(request.url)
@@ -87,6 +92,11 @@ class MainActivity : ComponentActivity() {
             strips.setLayerInsetBottom(1, (view.height - safe.top).coerceAtLeast(0))
             WindowInsetsCompat.CONSUMED
         }
+    }
+
+    override fun onStop() {
+        saves.flush()
+        super.onStop()
     }
 
     override fun onDestroy() {

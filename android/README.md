@@ -6,6 +6,7 @@ The app is a small Android shell around the web game. Every build packs the curr
 |---|---|
 | `app/src/main/java/.../MainActivity.kt` | Opens the packed game, pads it clear of the system bars and keyboard, passes Back to the page |
 | `page/android.js` | Added to the game only on Android: decides which on-screen button Back presses |
+| `page/saves.js`, `SaveStore.kt` | Keep the saved life in the app's files |
 | `tools/build_page.py` | Makes the Android page from the web source (uses `web/build.py`), with the fonts from `TrueLife/Resources/Fonts` |
 | `test/page.js` | Quick check in desktop Chromium at four phone sizes: `node android/test/page.js` |
 | `app/src/androidTest/` | Plays the app in an Android emulator |
@@ -16,7 +17,7 @@ Build: `cd android && ./gradlew assembleDebug` (needs Python 3, Java 17 and the 
 
 ## Batches
 1. **App shell** (done): packed game, fonts, icon, Back, system bars, build and emulator check.
-2. **Saves:** a second copy outside the browser storage, safe if the app is killed; Android backup to a new phone; import and export.
+2. **Saves** (done): kept in the app's own files instead of browser storage, safe if the app is killed; included in Android's backup.
 3. **Screens:** every screen on small, large and old phones, tablets, and large system text.
 4. **Feel and speed:** vibration, start-up time, long lives.
 5. **Google Play:** permanent app ID (still `com.example.truelife`), signing, release build, developer console hidden, placeholder car, plane and social app names replaced, store page, privacy form.

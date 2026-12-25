@@ -3,6 +3,7 @@ package com.example.truelife
 import android.graphics.Bitmap
 import android.os.SystemClock
 import android.view.KeyEvent
+import android.webkit.WebStorage
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -24,6 +25,8 @@ class GameTest {
     private lateinit var app: ActivityScenario<MainActivity>
 
     @Before fun open() {
+        File(instrumentation.targetContext.filesDir, "saves").deleteRecursively()
+        instrumentation.runOnMainSync { WebStorage.getInstance().deleteAllData() }
         app = ActivityScenario.launch(MainActivity::class.java)
         waitFor("""!!document.querySelector('[data-a="born"], #age')""")
     }
@@ -100,6 +103,33 @@ class GameTest {
         val end = SystemClock.uptimeMillis() + 15_000
         while (app.state == Lifecycle.State.RESUMED && SystemClock.uptimeMillis() < end) SystemClock.sleep(100)
         assertTrue("Back on the main screen should put the app away", app.state != Lifecycle.State.RESUMED)
+    }
+
+    /** Closes the app, wipes the browser's own storage, and opens it again: the life must come from the app's files. */
+    @Test fun lifeSurvivesReopening() {
+        startLife()
+        val name = js("document.querySelector('#hdr b').textContent")
+        app.moveToState(Lifecycle.State.CREATED)
+        val saved = File(instrumentation.targetContext.filesDir, "saves/truelife.save.v2")
+        assertTrue("the life was not on disk when the app left the screen", saved.length() > 1000)
+        app.close()
+        instrumentation.runOnMainSync { WebStorage.getInstance().deleteAllData() }
+        app = ActivityScenario.launch(MainActivity::class.java)
+        waitFor("document.querySelectorAll('#log .yr').length > 0 && document.getElementById('cover').hidden")
+        assertEquals(name, js("document.querySelector('#hdr b').textContent"))
+    }
+
+    @Test fun saveStoreKeepsTheNewestValue() {
+        val folder = File(instrumentation.targetContext.cacheDir, "save-test").apply { deleteRecursively() }
+        val store = SaveStore(folder)
+        for (i in 1..200) store.save("truelife.test", "é$i")
+        assertEquals("é200", store.load("truelife.test"))
+        store.flush()
+        assertEquals("é200", SaveStore(folder).load("truelife.test"))
+        store.remove("truelife.test")
+        assertEquals(null, store.load("truelife.test"))
+        store.flush()
+        assertEquals(null, SaveStore(folder).load("truelife.test"))
     }
 
     /** The bars at the top and bottom of the phone must never cover the game. */

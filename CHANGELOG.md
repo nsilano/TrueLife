@@ -6,7 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-25 by Claude · branch `claude/project-thread-1oapj4` (Android work, based on `claude/youthful-edison-smj6nu`) · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- **Android app, batch 1 of 5 (newest entry).** `android/` holds a small app that packs the current web game and runs it offline. A web change reaches Android with no porting. GitHub builds and plays it on every push (`.github/workflows/android-build.yml`).
+- **Android app, batches 1 and 2 of 5 (newest entries).** `android/` holds a small app that packs the current web game and runs it offline. A web change reaches Android with no porting. GitHub builds and plays it on every push (`.github/workflows/android-build.yml`).
 - **The iPhone app compiles (Swift, newest entry).** Built with Xcode 26.6 on a GitHub Mac on 2026-12-25, and an automatic tour opened 190 screens and popups in the iPhone simulator with 0 crashes. Nobody has looked at the pictures yet, so layout is unchecked. Older lines below that say "SwiftUI views not compiled" or "native build pending" are out of date on compiling only.
 - Deeper actor path (web + Swift, newest entry; SwiftUI views not compiled): stat-based casting with age brackets, safe or risky auditions, new casting lists every year, flops and cold streaks, slower and fading fame, set events, one awards season a year with a rival, and long franchise contracts with contract talks, a final film and spoiler prompts. Running a company yourself while under a franchise contract now costs stress and company performance. Pushed 2026-12-25 with the owner's approval.
 - Quarterly earnings and activist investors for public companies, stats and karma shaping a CEO's results and odds, and ten CEO stress-test fixes (web + Swift, newest entry; SwiftUI views only parse-checked).
@@ -86,7 +86,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/project-thread-1oapj4` (An
 - Dev console for testing (web + Swift), including a dedicated maximum acting skill command that does not alter fame, credits or representation.
 
 ### In progress / half-done
-- 2026-12-25 Claude: Android port. Batch 1 (app shell) is written; batches 2 to 5 (saves, every screen, feel and speed, Google Play) are listed in `android/README.md`.
+- 2026-12-25 Claude: Android port. Batches 1 (app shell) and 2 (saves) are written; batches 3 to 5 (every screen, feel and speed, Google Play) are listed in `android/README.md`.
 - 2026-12-24 Claude: the deeper actor and CEO paths are combined in one commit on top of the live playtest fixes. The code is finished in web and Swift; a stress test with odd play and the owner's approval come before the push.
 - 2026-12-20 Claude: playtest bugs fixed in web + Swift (Swift uncompiled); `node web/test/playtest.js 200 <seed>` is the 200-life stress test (see newest entry). Balance (lung cancer deaths, long prison years) not tuned.
 - **Character portraits:** the owner is generating layered, shoulders-up avatar art in ChatGPT. Parts: base face in 10 skin tones, eyes, brows, nose, mouth, facial hair, 30+ hairstyles in front and back layers, 20+ shirts and accessories, all on one 1024×1024 transparent canvas. When the PNGs arrive, build a random portrait composer (web first, then Swift) and show the portraits on people and inmates.
@@ -182,6 +182,26 @@ _Last updated: 2026-12-25 by Claude · branch `claude/project-thread-1oapj4` (An
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Added (Android app, batch 2: safer saves) – 2026-12-25, Claude
+**What the owner asked for:** the Android port, passively and in batches.
+
+**What changed for the player:**
+- Nothing in the web or iPhone game.
+- Android only: a life is kept in the app's own files, so it is still there after the app is closed, killed or updated. Android's own backup includes it, so it can move to a new phone. Undo is kept the same way.
+
+**How it works (code):**
+- Android: `android/page/saves.js` runs before the game and sends `localStorage` calls for `truelife.` keys to `SaveStore.kt`, which writes one file per key under `files/saves` in order, on its own thread, and keeps the previous save if a write is cut short. `MainActivity.onStop` waits for writes to finish. `backup_rules.xml` and `data_extraction_rules.xml` back up only that folder.
+- `theme.xml`: a comment that stopped the first build is fixed.
+- Web and Swift: None. Save format unchanged.
+
+**Web ↔ Swift parity:** Not affected.
+
+**Tests:** `android/test/page.js` also checks that saves reach the app's files, and that the life and Undo work after reopening: all pass. `GameTest.kt` adds `lifeSurvivesReopening` (wipes the browser storage first) and `saveStoreKeepsTheNewestValue`; see the "Android app build" run for this commit. Restoring a backup on a second phone has not been tried.
+
+**Files touched:** `android/` (`page/saves.js`, `SaveStore.kt`, `MainActivity.kt`, `AndroidManifest.xml`, `res/xml/`, `res/values/theme.xml`, `tools/build_page.py`, `test/page.js`, `GameTest.kt`, `README.md`), `CHANGELOG.md`.
+
+**Not done / follow-ups:** batches 3 to 5 in `android/README.md`.
+
 ### Added (Android app, batch 1: the game runs in an Android app) – 2026-12-25, Claude
 **What the owner asked for:** "start porting over an Android version as well ... passively port an Android version so when it comes to it we don't have to do it all at once", in batches, with Claude taking the lead.
 

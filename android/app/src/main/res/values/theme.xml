@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The same colors as --bg, --panel and --sbg in web/src/shell.html. -->
+    <!-- The same colors as bg, panel and sbg in web/src/shell.html. -->
     <color name="background">#0E1A2B</color>
     <color name="panel">#13233A</color>
     <color name="stats">#0A1422</color>

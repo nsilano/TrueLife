@@ -14,6 +14,9 @@ const {chromium}=require("playwright"),{execFileSync}=require("child_process"),f
  for(const [w,hh] of [[360,592],[360,752],[412,843],[600,912]]){
   const cx=await b.newContext({viewport:{width:w,height:hh},hasTouch:true,isMobile:true}),pg=await cx.newPage(),errs=[],outside=[];
   pg.on("pageerror",e=>errs.push(e.message));pg.on("request",q=>{if(!q.url().startsWith(base)&&!q.url().startsWith("data:"))outside.push(q.url())});
+  // Stand-in for SaveStore.kt that outlives a reload.
+  const files={};await pg.exposeFunction("fileSave",(k,v)=>{v===null?delete files[k]:files[k]=v});
+  await pg.route("**/game/index.html",r=>r.fulfill({contentType:"text/html",body:fs.readFileSync(file,"utf8").replace("<head>",()=>"<head><script>(()=>{const f="+JSON.stringify(files).replace(/</g,"\\u003c")+";window.TrueLifeSaves={load:k=>k in f?f[k]:null,save:(k,v)=>{f[k]=v;fileSave(k,v)},remove:k=>{delete f[k];fileSave(k,null)}}})()</script>")}));
   const back=()=>pg.evaluate(()=>androidBack()),st=f=>pg.evaluate(f),shot=async n=>{if(process.env.SHOT_DIR){await pg.waitForTimeout(700);await pg.screenshot({path:path.join(process.env.SHOT_DIR,`android_${w}x${hh}_${n}.png`)})}},s=` (${w}x${hh})`;
   await pg.goto(base+"/game/index.html");await pg.waitForSelector('[data-a="born"]');await shot("new");
   T("first start: Back leaves the app"+s,await back()===false);
@@ -33,6 +36,7 @@ const {chromium}=require("playwright"),{execFileSync}=require("child_process"),f
   await st(()=>{__T.S().pending=null;__T.H.newlife()});
   T("Back cancels a new life"+s,await back()===true&&await st(()=>!__T.ui.setup));
   await st(()=>{__T.C().money=4321;__T.H.tab("activities")});await pg.tap("#age",{timeout:1500}).catch(()=>{});await st(()=>{__T.H.back();__T.H.age()});
-  const m=await st(()=>__T.C().age);await pg.reload();await pg.waitForSelector("#age");T("the life is still there after reopening"+s,await st(()=>__T.C().age)===m&&m===31,String(m));
+  const m=await st(()=>__T.C().age);T("saves go to the app's files, not the browser"+s,!!files["truelife.save.v2"]&&!!files["truelife.undo.v3"]&&await st(()=>!Object.keys(localStorage).length));await pg.reload();await pg.waitForSelector("#age");T("the life is still there after reopening"+s,await st(()=>__T.C().age)===m&&m===31,String(m));
+  await st(()=>{localStorage.clear()});await st(()=>__T.H.undo());T("undo still works after reopening"+s,await st(()=>__T.C().age)===m-1);
   T("nothing is asked from the internet"+s,!outside.length,outside.join(" "));T("no script errors"+s,!errs.length,errs.join(" | "));await cx.close()}
  await b.close();srv.close();fs.rmSync(dir,{recursive:true});console.log(bad?bad+" failed":"all passed");process.exit(bad?1:0)})();
