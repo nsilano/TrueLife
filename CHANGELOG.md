@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Garage sales log once (web and Android source). Swift already called sellGarage directly.
 - Web + Swift source: newborns have one of four short styles and Adult previews show age 25.
 - Web + Swift source: Style C portraits in the header, relationships, person cards and prompts. Android packs the web version. Native build needs verification.
 - Turn back the clock (web only, newest entry): the minus button opens a prompt that returns a life to 1, 3, 5, 10, 15 or 20 years ago.
@@ -191,6 +192,24 @@ _Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Fixed (Gulfstream sale appeared twice) – 2026-12-25, ChatGPT
+**What the owner asked for:** A Gulfstream G500 sale appeared twice in the life summary.
+
+**What changed for the player:**
+- Selling a plane or boat now adds one timeline entry per sale. Cash was already credited once.
+
+**How it works (code):**
+- Web: screens2.js H.sellgar calls sellGarage directly. market.js already wraps the sale in act, so the extra moneyAct wrote another log line. No save changes.
+- Swift: AssetsScreens.swift already calls sellGarage directly.
+
+**Web ↔ Swift parity:** Web fix only. Android packs the web code.
+
+**Tests:** web/test/garage_sale.js reproduced two entries before the fix. Passed after rebuilding for two separate $37,346,786 Gulfstream sales, a boat sale and stale requests. web/test/portraits.js passed. Swift not compiled locally.
+
+**Files touched:** CHANGELOG.md, web/src/screens2.js, web/dist/index.html, web/test/garage_sale.js.
+
+**Not done / follow-ups:** Existing saved timeline entries remain unchanged to avoid removing legitimate repeated sales.
+
 ### Fixed (random newborns always bald and Adult preview stuck at birth) – 2026-12-25, ChatGPT
 **What the owner asked for:** Fix bald portraits on every random life.
 
