@@ -668,7 +668,7 @@ function checkDeath(){const c=C();if(!c.alive)return;
  else if(c.habits.drink==="heavy"&&c.car&&ch(.5))cause="a drunk-driving crash";
  else cause=deathCause(c.age);
  die(cause)}
-function die(cause){const c=C();if(!c.alive)return;c.alive=false;c.cause=cause;c.st.health=0;S.pending=null;S.pq=[];S.case=null;for(const k of ["film","show"]){const m=c.actor?.[k];if(!m)continue;const n=Math.round(m.rate*(k==="show"?m.episodes:1)*(1-(m.cut||0)/100)/2);c.money+=n;c.actor[k]=null;write(`The studio paid your estate ${money(n)}, half the fee for ${m.title}, which you didn't finish.`)}{const p=c.dir?.proj;if(p){if(p.tier&&p.stage==="shoot"){const n=Math.round(p.fee/2);c.money+=n;write(`${p.studio} paid your estate ${money(n)}, half your fee for ${p.title}. Another director will finish it.`)}c.dir.proj=null}}write(`You died of ${cause} at age ${c.age}.`)}
+function die(cause){const c=C();if(!c.alive)return;c.alive=false;c.cause=cause;c.st.health=0;S.pending=null;S.pq=[];S.case=null;for(const k of ["film","show"]){const m=c.actor?.[k];if(!m)continue;const n=Math.round(m.rate*(k==="show"?m.episodes:1)*(1-(m.cut||0)/100)/2);c.money+=n;c.actor[k]=null;write(`The studio paid your estate ${money(n)}, half the fee for ${m.title}, which you didn't finish.`)}{const p=c.dir?.proj;if(p){if(p.own&&p.tier){const n=p.stage==="cut"?Math.round((p.sale||0)*(p.mine<1?.4:1)):dirRefund(p);if(p.stage==="cut")c.money+=n;if(n)write(`Your estate got ${money(n)} for ${p.title}, the film you were paying for.`)}else if(p.tier&&p.stage==="shoot"){const n=Math.round(p.fee/2);c.money+=n;write(`${p.studio} paid your estate ${money(n)}, half your fee for ${p.title}. Another director will finish it.`)}c.dir.proj=null}}write(`You died of ${cause} at age ${c.age}.`)}
 
 // ---------- Events ----------
 // Auto-prompt for the driving test the year a player reaches the driving age of their country.
@@ -740,7 +740,7 @@ function choose(i){const oldFame=fame();choose0(i);fameMood(oldFame);if(zeroHeal
 function stalePrompt(p){const c=C(),x=p.ctx||{};
  if(Object.values(p.ids||{}).some(id=>{const q=person(id);return!q||!q.alive}))return true;
  if(p.kind==="event"){const e=EVENTS.find(q=>q.id===p.id),r=e?.requires||{};return!e||!!e.prison!==!!c.prison||!!r.hasJob&&!c.job||!!r.hasPartner&&!partner()||!!r.hasCar&&!c.car}
- if(p.kind==="dirp")return!!c.prison||!!c.fugitive||x.id==="set"&&!dirShooting();
+ if(p.kind==="dirp")return!!c.prison||!!c.fugitive||x.id==="set"&&!dirShooting()||x.id==="call"&&!!C().dir?.proj;
  if(p.kind==="bizev")return!c.biz||!!c.prison&&x.id!=="bank";if(x.id==="ceo"&&(c.biz||c.prison||c.fugitive||c.retired))return true;
  // A co-star can die between the nomination and the ceremony.
  if(p.kind==="award"&&p.step===0&&x.noms){const live=x.noms.map(n=>n.kind!=="co"||n.id==null||!!person(n.id)?.alive);if(live.includes(false)){p.rows=p.rows.filter((_,i)=>live[i]);x.noms=x.noms.filter((_,i)=>live[i])}}
