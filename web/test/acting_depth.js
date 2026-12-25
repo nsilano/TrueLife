@@ -30,8 +30,8 @@ T("reality not speaking",speakingCredits(a)===a.credits.filter(x=>!["Extra","Rea
 c.yr=newYear();a.show={title:"X",role:"Lead",part:"p",genre:"Drama",studio:"s",year:c.age,season:1,rate:1,episodes:1,cut:0,pop:50,script:50,perf:50,cast:[]};const nv=a.credits.length;actorAction("voiceDo|0");actorAction("cameoDo");actorAction("realityDo");actorAction("stageDo");T("other work blocked mid-production",a.credits.length===nv);a.show=null;c.yr=newYear();
 // voice role: a full production like a film
 c.yr=newYear();a.film=null;a.show=null;const vr=castingBoard("voice").find(x=>x.tier);T("voice board exists",!!vr&&vr.voice===true&&!!vr.fmt);
-c.yr.uses["offer"+vr.key]=1;c.yr.uses["rate"+vr.key]=vr.rate;actorAction("take|"+vr.key);T("voice role booked as production",!!a.film&&a.film.voice===true);
-T("voice production has cast",ensureCast(a.film).length>=2);const p0=a.film.perf;T("voice lessons prompt",!!actorAction("vlessonPrompt").ask);actorAction("vlesson");T("voice lesson raises performance",a.film.perf>p0);
+c.yr.uses["offer"+vr.key]=1;c.yr.uses["rate"+vr.key]=vr.rate;actorAction("take|"+vr.key);S.pending=null;S.pq=[];T("voice role booked as production",!!a.film&&a.film.voice===true);
+T("voice production has cast",ensureCast(a.film).length>=2);const p0=a.film.perf;T("voice lessons prompt",!!actorAction("vlessonPrompt").ask);S.pending=null;S.pq=[];actorAction("vlesson");T("voice lesson raises performance",a.film.perf>p0);
 T("other work blocked during voice production",(()=>{const n=a.credits.length;actorAction("cameoDo");return a.credits.length===n})());
 a.film.year=c.age-1;S.pending=null;finishFilm();S.pending=null;S.pq=[];T("voice credit recorded",a.credits[0].voice===true&&a.credits[0].title===vr.title);a.film=null;c.yr=newYear();
 // film hit -> premiere, awards, sequel (RNG-dependent, so retry with new seeds)
@@ -39,7 +39,7 @@ let kinds=[];
 for(let tries=0;tries<80&&(!kinds.some(k=>k.startsWith("carpet"))||!kinds.some(k=>k.startsWith("award"))||!(a.awards||[]).length||!(a.fr||[]).some(f=>f.kind==="sequel"));tries++){
  c.yr=newYear();S.pending=null;S.pq=[];S.rng=1000+tries;a.fr=[];a.awards=[];kinds=[];
  a.film={title:"Glass Mile",role:"Lead",part:"a getaway driver",genre:"Thriller",studio:"Kite & Key",year:c.age-1,rate:1e6,cut:0,score:90,script:95,perf:95,cast:[],pop:95,fame:80,budget:20e6,share:3};
- finishFilm();T(tries?"retry":"premiere queued",true);let g2=0;while(S.pending&&g2++<20){kinds.push(S.pending.kind+S.pending.step);choose(0)}
+ finishFilm();awardSeason();T(tries?"retry":"premiere queued",true);let g2=0;while(S.pending&&g2++<20){kinds.push(S.pending.kind+S.pending.step);choose(0)}
 }
 T("premiere flow ends",!S.pending);console.log(kinds.join(","));
 T("premiere seen",kinds.some(k=>k.startsWith("carpet")));

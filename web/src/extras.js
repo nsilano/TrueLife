@@ -259,7 +259,7 @@ function gpick(a,salt){const c=C();return a[graveHash(`${c.first}|${c.last}|${c.
 const GRAVE_BADGES={famous:["Famous","#C9472F","star"],billionaire:["Billionaire","#2E8B57","coin"],millionaire:["Millionaire","#3A9D64","coin"],inmate:["Inmate","#5B6270","lock"],outlaw:["Outlaw","#7A3B2E","mask"],centenarian:["Centenarian","#7B5EA7","clock"],young:["Gone Too Soon","#3F6FA8","heart"],saint:["Kind Soul","#C58A1D","heart"]};
 function graveBadge(){const c=C();const k=fame()>=50?"famous":S.peakNet>=1e9?"billionaire":c.prison?"inmate":S.peakNet>=1e6?"millionaire":c.record>=3?"outlaw":c.age>=100?"centenarian":c.age<18?"young":c.karma>=85?"saint":null;
  return k?{k,n:GRAVE_BADGES[k][0],col:GRAVE_BADGES[k][1],icon:GRAVE_BADGES[k][2]}:null}
-function graveCareer(){const c=C();if(c.prison)return"Inmate";const L=lifeCareers();if(c.biz)return"CEO of "+c.biz.name;if(L.actor)return"Actor";if(c.job)return jobTitle(c.job);if(L.co&&L.co.years>=3)return(L.co.hired?"Former CEO of ":"Founder of ")+L.co.name;if(L.sp)return"Actor";if(c.retired)return"Retired";if(c.age<18)return inSchool()?"Student":"None";const q=(c.bizPast||[]).at(-1);return q?"Former CEO of "+q.name:"Unemployed"}
+function graveCareer(){const c=C();if(c.prison)return"Inmate";const L=lifeCareers();if(c.biz&&!c.biz.run)return"CEO of "+c.biz.name;if(L.actor)return"Actor";if(c.job)return jobTitle(c.job);if(L.co&&L.co.years>=3)return(L.co.hired?"Former CEO of ":"Founder of ")+L.co.name;if(L.sp)return"Actor";if(c.retired)return"Retired";if(c.age<18)return inSchool()?"Student":"None";const q=(c.bizPast||[]).at(-1);return q?"Former CEO of "+q.name:"Unemployed"}
 function graveEdu(){const c=C(),d=highestDegree();if(d)return({associate:"Community college",bachelor:"University",master:"Graduate school"})[d.id]||d.name;
  if(c.ed.stage==="college")return"College (unfinished)";if(c.ed.diploma)return"High school";if(c.ed.dropped)return"Dropped out";return c.age<6?"None":"Some school"}
 function graveFacts(){const c=C();return[["Net worth",money(netWorth())],["Residence",c.prison?(c.prison.name||"Prison"):`${c.city}, ${c.country}`],["Career",graveCareer()],["Education",graveEdu()],["Lovers",String((c.loves||[]).length)]]}
@@ -306,7 +306,7 @@ function continueAs(id){const old=C();if(old.alive)return R("You're still alive.
   const cars=allCars().filter(x=>!sold.has(x));const daily=a>=16?cars.findIndex(k=>!k.stored):-1;n.car=daily>=0?cars[daily]:null;n.cars=a>=16?cars.filter((_,i)=>i!==daily):[];n.held=a>=16?[]:cars;n.garage=(old.garage||[]).filter(x=>!sold.has(x));n.items=old.items.filter(x=>!sold.has(x)).map(x=>({...x,bought:n.age}));
   if(n.props.length)got.push(`${n.props.length} propert${n.props.length===1?"y":"ies"}`);if(cars.length)got.push(`${cars.length} car${cars.length===1?"":"s"}`);if(n.garage.length)got.push(`${n.garage.length} vehicle${n.garage.length===1?"":"s"} in the garage`)}
  // The company passes to an adult heir; a child's shares are sold and held for them.
- let extra=0,firm=null;if(sh.assets&&old.biz&&!old.biz.hired&&!sold.has(old.biz)){if(a>=18){firm=n.biz=old.biz;firm.perf=40;firm.care=null;firm.wed=null;firm.salary=0;firm.heat=0;firm.fudge=0;firm.at=firm.at||old.country;{const d=n.age-old.age;if(firm.pub)firm.pub.year+=d;for(const k in firm.seen||{})firm.seen[k]+=d}for(const s of firm.staff)s.morale=clamp(s.morale-10);got.push("control of "+firm.name)}else{extra=Math.round(bizStake(old.biz)*.9);got.push(money(extra)+" from the sale of "+old.biz.name)}}
+ let extra=0,firm=null,groomed=false;if(sh.assets&&old.biz&&!old.biz.hired&&!sold.has(old.biz)){if(a>=18){firm=n.biz=old.biz;{const h=firm.heir,own=h?.id===k.id;firm.perf=own?40+Math.round(h.ready*.4):40;groomed=own&&h.ready>=50;firm.heir=null;firm.run=null;firm.road=null;firm.qr=null;firm.pull=null;firm.bad=0;firm.out=null;firm.actAt=null;firm.based=firm.invest-bizStake(firm);if(firm.pub){firm.pub.tip=null;firm.pub.ban=null;firm.pub.lock=null}}firm.care=null;firm.wed=null;firm.salary=0;firm.heat=0;firm.fudge=0;firm.at=firm.at||old.country;{const d=n.age-old.age;if(firm.pub)firm.pub.year+=d;for(const p of [...(firm.pat||[]),...(firm.rx?[firm.rx]:[])])if(p.hid)p.old=1;for(const p of firm.pat||[])p.until+=d;if(firm.rx)firm.rx.age+=d;if(firm.openAge!=null)firm.openAge+=d;if(firm.seat)firm.seat+=d;for(const k in firm.seen||{})firm.seen[k]+=d}if(!groomed)for(const s of firm.staff)s.morale=clamp(s.morale-10);got.push("control of "+firm.name)}else{extra=Math.round(bizStake(old.biz)*.9);got.push(money(extra)+" from the sale of "+old.biz.name)}}
  if(speakingCredits(old.actor)>=5){const pay=Math.round((old.actor.residLast||0)*.5);if(sh.assets&&pay>=100)n.royal={pay,left:5,from:old.first+"'s old films"};n.famName={from:old.first,fame:Math.round(Math.max(old.actor.peakFame||0,old.actor.renown||0)*.15)}}
  if(n.home.type==="parents"&&a>=18)n.home={type:"studio",value:0,mortgage:0,pay:0};
  n.money=sh.cash+extra;const tot=n.money+(sh.assets?P.kept.reduce((s,x)=>s+Math.max(0,x.v),0):0);n.wealth=tot>=1e6?"rich":tot>=5e4?"middle":old.wealth==="rich"?"middle":old.wealth;
@@ -317,7 +317,7 @@ function continueAs(id){const old=C();if(old.alive)return R("You're still alive.
  if(P.sold.length)write(`To pay ${P.tax?"the tax and debts":"the debts"}, the estate sold ${list(P.sold.map(x=>x.n))}.`);
  if(!sh.assets)write(`${old.first}'s will left everything to ${sh.to.first} ${sh.to.last}. You inherited nothing.`);
  else write(`You inherited ${money(sh.cash)}${got.length?` plus ${list(got)}`:""}${sh.split>1?` (the cash was split ${sh.split} ways)`:""}.`);
- if(S.bizM)S.bizM.who=n.first+n.last;if(firm)write(`The staff at ${firm.name} are watching to see if you can fill ${old.first}'s shoes.`);
+ if(S.bizM)S.bizM.who=n.first+n.last;if(firm)write(groomed?`${old.first} got you ready for this. The staff at ${firm.name} already trust you.`:`The staff at ${firm.name} are watching to see if you can fill ${old.first}'s shoes.`);
  n.why=factors();return R(`You are now ${n.first} ${n.last}, generation ${gen}.`)}
 
 // ===== Fame: how well-known you are (0-100), from any source. Famous people get fame events (fans, paparazzi, tabloids). =====
@@ -332,7 +332,12 @@ function fameParts(){const c=C(),out=[];const lg=x=>Math.log10(Math.max(1,x));
 function fameBase(){const v=fameParts().map(x=>x[1]).sort((a,b)=>b-a);return (v[0]||0)+Math.round((v[1]||0)*.15)}
 function fame(){if(C().fameDev!=null)return C().fameDev;return clamp(fameBase()+(C().fameRep||0))}
 // Apply the actual change to visible fame, even when several sources would otherwise cap it at 100.
-function publicFameChange(delta,before=fame()){const c=C(),target=clamp(before+(delta>0&&before<90?Math.max(1,Math.round(delta*.5)):delta));if(c.fameDev!=null)c.fameDev=target;else c.fameRep=target-fameBase();return target-before}
+// The better known you are, the less one good headline adds. Publicity alone never puts you more than 25 above what you've earned.
+function publicFameChange(delta,before=fame()){const c=C();let d=delta;if(delta>0){const k=delta*(before<30?.5:before<60?.35:before<85?.22:.15),w=Math.floor(k);d=w+(ch(k-w)?1:0)}
+ let target=clamp(before+d);if(c.fameDev!=null){c.fameDev=target;return target-before}
+ if(d>0)target=Math.max(before,Math.min(target,fameBase()+25));c.fameRep=target-fameBase();return target-before}
+/** Headlines fade every year, slower while you're on screen. */
+function fameFade(){const c=C(),a=c.actor;if(!c.fameRep)return;const on=a&&(a.film||a.show||a.credits.some(x=>x.age>=c.age-2&&x.role!=="Extra"));c.fameRep=Math.trunc(c.fameRep*(on?.92:.85))}
 // Only actual fame movement affects mood, once per completed action, choice or year.
 function fameMood(before){if(C().actor)C().actor.peakFame=Math.max(C().actor.peakFame||0,before,fame());if(!C().alive)return;const d=fame()-before;if(d)add("mood",d<0?-Math.min(25,Math.max(1,Math.round(-d*.8))):Math.min(15,Math.max(1,Math.round(d*.5))))}
 // Fame trickles between careers: acting/other fame feeds your social media; social fame opens doors in acting.

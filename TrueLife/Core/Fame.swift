@@ -27,10 +27,14 @@ extension Game {
     public var fame: Int { c.fameDev ?? clamp(fameBase + (c.fameRep ?? 0)) }
     @discardableResult
     func publicFameChange(_ delta: Int, before: Int? = nil) -> Int {
+        // The better known you are, the less one good headline adds. Publicity alone never puts you more than 25 above what you've earned.
         let old = before ?? fame
-        let gain = delta > 0 && old < 90 ? max(1, jsRound(Double(delta) * 0.5)) : delta
-        let target = clamp(old + gain)
-        if c.fameDev != nil { c.fameDev = target } else { c.fameRep = target - fameBase }
+        var gain = delta
+        if delta > 0 { let k = Double(delta) * (old < 30 ? 0.5 : old < 60 ? 0.35 : old < 85 ? 0.22 : 0.15), w = Int(k); gain = w + (ch(k - Double(w)) ? 1 : 0) }
+        var target = clamp(old + gain)
+        if c.fameDev != nil { c.fameDev = target; return target - old }
+        if gain > 0 { target = max(old, min(target, fameBase + 25)) }
+        c.fameRep = target - fameBase
         return target - old
     }
     /// Actual fame changes affect mood once per completed action, choice or year.

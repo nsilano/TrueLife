@@ -27,6 +27,7 @@ extension Game {
         if c.alive {
             let own = takePrompts()
             lifeLink(held.count); held += takePrompts() + own
+            held = held.map(livingNominees)
             while let p = held.first, stalePrompt(p) { held.removeFirst() }
             if !held.isEmpty { s.pending = held.removeFirst(); s.pq = held.isEmpty ? nil : held }
         }
@@ -173,12 +174,15 @@ extension Game {
     // MARK: People
     func yPeople() {
         var notes: [String] = []; var hit = 0
-        // Castmates you never got to know leave your life once the project ends.
+        // Castmates drift away a year after the project wraps, unless you chose to stay in touch.
         if c.people.contains(where: { $0.rel == "cast" }) {
             let a = c.actor
             let members = (a?.film?.cast ?? []) + (a?.show?.cast ?? []) + (a?.fr ?? []).flatMap { $0.cast }
             let keep = Set(members.compactMap { $0.id })
-            c.people.removeAll { $0.rel == "cast" && !keep.contains($0.id) && $0.actorRelation == nil && $0.close < ($0.actorBonded == true ? 40 : 60) }
+            for i in c.people.indices where c.people[i].rel == "cast" {
+                if keep.contains(c.people[i].id) { c.people[i].wrapAge = nil } else if c.people[i].wrapAge == nil { c.people[i].wrapAge = c.age }
+            }
+            c.people.removeAll { $0.rel == "cast" && $0.kept != true && $0.actorRelation == nil && c.age > ($0.wrapAge ?? c.age) }
         }
         for i in c.people.indices {
             guard c.people[i].alive else { continue }
@@ -187,8 +191,8 @@ extension Game {
             let dies = p.rel == "pet" ? p.age >= (p.life ?? 99) : ch(mortality(p.age))
             if dies {
                 c.people[i].alive = false
-                if p.rel == "cast" && p.actorBonded != true && p.close < 60 { continue }
-                hit += p.rel == "cast" ? (p.close >= 60 || p.actorRelation != nil ? 5 : 0) : p.rel == "friend" ? 5 : p.rel == "pet" ? 8 : 12
+                if p.rel == "cast" && p.kept != true && p.actorRelation == nil { continue }
+                hit += p.rel == "cast" ? (p.close >= 60 ? 5 : 0) : p.rel == "friend" ? 5 : p.rel == "pet" ? 8 : 12
                 notes.append(p.rel == "pet" ? "Your \(p.species ?? "pet") \(p.first) passed away at \(p.age)." : "Your \(relLabel(p).lowercased()) \(p.first) passed away at \(p.age).")
                 if p.rel == "mother" || p.rel == "father" { inherit(p, &notes) }
                 continue
@@ -367,7 +371,7 @@ extension Game {
         if var y = c.royal { royal = y.pay; inc.append(FinRow(name: "Residuals from " + y.from, amount: royal)); y.left -= 1; c.royal = y.left <= 0 ? nil : y }
         if c.retired && c.pension > 0 { inc.append(FinRow(name: "Pension", amount: c.pension)) }
         if statePension > 0 { inc.append(FinRow(name: a >= 65 ? "Senior benefits" : "State pension", amount: statePension)) }
-        else if a >= 18 && ci["un"].int > 0 && !hasWork && !c.retired && !inCollege && c.prison == nil && homeKind != "parents" && a < ci["pen"][0].int { inc.append(FinRow(name: "Unemployment assistance", amount: ci["un"].int)) }
+        else if a >= 18 && ci["un"].int > 0 && !hasWork && c.biz == nil && !c.retired && !inCollege && c.prison == nil && homeKind != "parents" && a < ci["pen"][0].int { inc.append(FinRow(name: "Unemployment assistance", amount: ci["un"].int)) }
         if let sp = ppl("spouse").first, sp.age >= 18, let i = sp.income, i > 0 { inc.append(FinRow(name: sp.first + "'s income", amount: Int(Double(i) * 0.4))) }
         for r in socialIncomeRows() { inc.append(FinRow(name: r.0, amount: r.1)) }
         for k in ["art", "music", "writing"] where a >= 14 && (c.skills[k] ?? 0) >= 70 {
@@ -548,7 +552,7 @@ extension Game {
             }
         }
         if c.money < 0, let b = c.biz, b.hired != true {
-            let n = bizStake(b); c.money += n; bizGone("sold to pay your debts")
+            let n = bizStake(b) - bizGainTax(bizStake(b), bizBasis(b)); c.money += n; bizGone("sold to pay your debts")
             write("Your share of \(b.name) was sold for \(Fmt.money(n)) to pay your debts.")
         }
         for car in allCars { c.money += car.value - (car.loan ?? 0) }; c.car = nil; c.parked = nil
@@ -665,11 +669,11 @@ extension Game {
     func die(_ cause: String) {
         if !c.alive { return }
         c.alive = false; c.cause = cause; c.st.health = 0; s.pending = nil; s.pq = nil; s.courtCase = nil
-        if let m = c.actor?.film {
-            let n = jsRound(Double(m.rate) * (1 - Double(m.cut) / 100))
-            c.money += n; c.actor?.film = nil
-            write("The studio paid your estate \(Fmt.money(n)) for \(m.title).")
+        for (title, gross, cut) in [c.actor?.film.map { ($0.title, $0.rate, $0.cut) }, c.actor?.show.map { ($0.title, $0.rate * $0.episodes, $0.cut) }].compactMap({ $0 }) {
+            let n = jsRound(Double(gross) * (1 - Double(cut) / 100) / 2)
+            c.money += n; write("The studio paid your estate \(Fmt.money(n)), half the fee for \(title), which you didn't finish.")
         }
+        c.actor?.film = nil; c.actor?.show = nil
         write("You died of \(cause) at age \(c.age).")
     }
 }

@@ -9,7 +9,7 @@ const tap=(a,x)=>p.locator('#pgbody [data-a="'+a+'"][data-x="'+x+'"]').first().c
 const art=async(sel,key)=>{const im=p.locator(sel+" img").first();assert(await im.count(),sel+" missing image");assert.equal(await im.getAttribute("src"),await p.evaluate(k=>T.ART[k],key),key);assert(await im.evaluate(x=>x.complete&&x.naturalWidth>0),"image decode "+key);const r=await im.boundingBox();assert(r.width<=65&&r.height<=65,"oversized "+key)};
 const menu=async(id,arg)=>p.evaluate(([id,arg])=>{T.ui.stack=[{id,arg}];T.renderMain()},[id,arg]);
 await p.locator('nav [data-x="work"]').click();
-await art('#pgbody [data-x="actor"]','tv_season');
+await art('#pgbody [data-x="project|tv"]','tv_season');await art('#pgbody [data-x="actor"]','actor_career');
 await tap("go","actor");await tap("go","actorteam");
 for(const [k,v] of Object.entries({agent:"talent_agent",manager:"actor_manager",publicist:"actor_publicist",lawyer:"lawyer"}))await art('#pgbody [data-x="teamrole|'+k+'"]',v);
 await tap("go","teamrole|manager");assert(await p.locator("#pgbody .li").count()>=3);

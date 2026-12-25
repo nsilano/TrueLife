@@ -3,12 +3,14 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-24 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
+_Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- Bugs found by the big playtest are fixed (web + Swift, newest entries): Relocate in Singapore, empty "undefined" popups and siblings with the same name.
-- Bugs and money exploits from the 25,000-life actor and CEO playtest are fixed (web + Swift, newest entry). Balance and new features were left for the owner.
-- Business/CEO path matched to the reference game's feature list as far as public guides describe it (web + Swift, newest entry): 25 industries, hired CEO with a board, Cook the Books, staff bonuses, 20 more yearly prompts, and your own stat bars now drive CEO performance.
+- Deeper actor path (web + Swift, newest entry; SwiftUI views not compiled): stat-based casting with age brackets, safe or risky auditions, new casting lists every year, flops and cold streaks, slower and fading fame, set events, one awards season a year with a rival, and long franchise contracts with contract talks, a final film and spoiler prompts. Running a company yourself while under a franchise contract now costs stress and company performance. Pushed 2026-12-25 with the owner's approval.
+- Quarterly earnings and activist investors for public companies, stats and karma shaping a CEO's results and odds, and ten CEO stress-test fixes (web + Swift, newest entry; SwiftUI views only parse-checked).
+- Deeper CEO path (web + Swift, newest entry; SwiftUI views not compiled): 90 industries in 13 groups, private vs public growth, IPO roadshow, insider trading, yearly checks, drug trials, succession, health effects, 20% tax on gains.
+- Bugs and money exploits from the 25,000-life actor and CEO playtest are fixed (web + Swift).
+- Business/CEO path matched to the reference game's feature list as far as public guides describe it (web + Swift): hired CEO with a board, Cook the Books, staff bonuses, 20 more yearly prompts, and your own stat bars now drive CEO performance.
 - Playtest bug fixes (web + Swift): 0 health is fatal, CEOs must sell or step down before retiring, no CEO salary in prison, out-of-date prompts are skipped, prompt titles show names.
 - Acting and Business now connect to work status, taxes, stress, family, prison, credit, death and heirs (web + Swift, newest entry). Up to one career prompt a year, plus honors and your own nominations, shown beside ordinary life events.
 - Business career (start or buy, run, sell, investors, IPO, shareholders, yearly dilemmas): web + Swift (SwiftUI views not compiled).
@@ -82,6 +84,7 @@ _Last updated: 2026-12-24 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - Dev console for testing (web + Swift), including a dedicated maximum acting skill command that does not alter fame, credits or representation.
 
 ### In progress / half-done
+- 2026-12-24 Claude: the deeper actor and CEO paths are combined in one commit on top of the live playtest fixes. The code is finished in web and Swift; a stress test with odd play and the owner's approval come before the push.
 - 2026-12-20 Claude: playtest bugs fixed in web + Swift (Swift uncompiled); `node web/test/playtest.js 200 <seed>` is the 200-life stress test (see newest entry). Balance (lung cancer deaths, long prison years) not tuned.
 - **Character portraits:** the owner is generating layered, shoulders-up avatar art in ChatGPT. Parts: base face in 10 skin tones, eyes, brows, nose, mouth, facial hair, 30+ hairstyles in front and back layers, 20+ shirts and accessories, all on one 1024×1024 transparent canvas. When the PNGs arrive, build a random portrait composer (web first, then Swift) and show the portraits on people and inmates.
 - **Riot mini-game:** planned as a snake-style game where you gather 10 inmates and then the riot happens (injuries, deaths, extended sentence). For now it is a prompt (`riotPrompt`/`resolveRiot` in `web/src/actions.js`; `Core/PrisonLife.swift`). Build the game once portraits exist.
@@ -132,7 +135,7 @@ _Last updated: 2026-12-24 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **Playable build:** GitHub Pages, https://nsilano.github.io/TrueLife/ (deployed by `.github/workflows/deploy-pages.yml` on every push to the dev branch). The claude.ai artifact is retired and frozen at commit `7029537`.
 
 ### Known bugs and failing tests
-- 2026-12-24 Claude (small fixes on the live version): `swift test` 143/143 on Linux. Web `work.js` still fails at random.
+- 2026-12-25 Claude (actor and CEO work combined): `swift test` 167/167 on Linux (SwiftUI views only parse-checked). Web suite: 161 files run, no known permanent failures left. `icon_audit_render`, `icon_audit_ui`, `meet`, `shot2` and `shot3` were out of date and are fixed; `work`, `casino`, `roul`, `race` and `jet_vacation_ui` failed at random because of a random job or birth country and are now steady. `celebrity`, `promo`, `caanim`, `stolen_car` and `traits` have each failed about once under load and passed on reruns. Older lines below are history.
 - 2026-12-24 Claude: `swift test` 142/142 on Linux (SwiftUI views not built). These tests fail at random, and also did before this change: web `work.js` (`yrs0` of null), `race.js`, `jet_vacation_ui.js` (depends on the birth country), `celebrity.js`; Swift `testVisasAndDualCitizenship` (about 1 in 200).
 - 2026-12-24 Claude: `swift test` passes 124/124 on Linux (SwiftUI views not built). Web suite: icon_audit_render, icon_audit_ui, meet, moveout_shot, shot2, shot3 fail, and fail the same without the newest change. `play.js` needs about two minutes.
 - 2026-12-24 Claude: `swift test` passes 119/119 on Linux. Web suite: these fail and failed before this work: icon_audit_render, icon_audit_ui, meet, shot2, shot3. Some timing-based browser tests fail only when several run at once.
@@ -146,7 +149,7 @@ _Last updated: 2026-12-24 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - See the build and test status above.
 
 ### Next steps (in priority order)
-- Owner decides from the 25,000-life playtest: how much acting and companies should pay, whether stats should affect casting, whether acting pay follows the cost of living, limits on company products, whether industries should play differently, how often prompts repeat, and what a death mid-season pays.
+0. Build in Xcode to check the changed SwiftUI screens (franchise page, person page, dev console). Producing and directing will be a separate special career (owner asked for it to start on 2026-12-25); burnout and sabbaticals are not wanted.
 - Owner decides two balance questions from the 20,000-life playtest: acting pays far more than any other path, and some prompts repeat a lot ("Fit to film?", prison contraband).
 - Owner picks the next Acting/Business ideas from the list Claude sends in chat (new features, not fixes). Then build the owner's own version of the Business career.
 - The 100,000-life playtest was stopped by the owner; the two career playtests replaced it.
@@ -157,9 +160,11 @@ _Last updated: 2026-12-24 by Claude · branch `claude/youthful-edison-smj6nu` ·
 3. Riot snake mini-game, using the portraits.
 4. Replace the placeholder car names and social app names with original ones before release.
 5. ChatGPT reviews `claude/youthful-edison-smj6nu`. Merge it into `main` only after that review and the owner's approval: a normal merge, with no squash or rebase.
-6. Investigate the failing web tests listed above.
 
 ### Owner's standing requests and preferences
+- 2026-12-24: Franchises must cover many kinds, not only superheroes, and use invented names. Nothing in the game is answered for the player. Casting lists refresh every year. The player decides which castmates to keep.
+- Private companies have no size limit; they just grow slowly. Going public is the way to get really big.
+- Stats and karma should affect choices and odds across the game. Strong stats help clearly; weak ones must not make a job hopeless.
 - 2026-12-24: plain bug fixes can be fixed and pushed without asking. Major balance changes and additions still need the owner's approval first.
 - Children belong only in Relationships, never in the Love menu. Do not add unsolicited menu entries or gameplay beyond the owner's explicit requests.
 - No oversized standalone decorative icons above any full-screen menu/detail page; normal row icons remain. Do not reintroduce them.
@@ -173,6 +178,131 @@ _Last updated: 2026-12-24 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Changed (A franchise and a company at once costs you both, plus spoiler and test fixes) – 2026-12-25, Claude
+**What the owner asked for:** "Fix everything" from the playtest report: the old failing web tests, running a company while starring in a franchise having almost no downside, and spoiler prompts that had barely been tested.
+
+**What changed for the player:**
+- While you're under a signed franchise contract and run a company yourself, yearly stress has a new +15 line, "Company and franchise at once", and your performance as CEO drops by 8 a year ("Franchise schedule" under Holding you back). Applies to your own company and to a hired CEO job.
+- It stops when the contract ends or when someone else runs the company (Succession, hand over). Prison and being on the run don't count.
+- In simulations a franchise lowers settled company performance from about 55 to 30, yearly profit by about 9%, and raises settled stress from about 33 to 48.
+- You're warned first: a "Your company: Stress +15, performance −8/yr" row on the franchise contract prompt, a sentence on the start, buy, CEO offer and take-back prompts, a line on the Franchise page, and one diary line in the first year.
+- Being recast for leaking while you're filming now takes you off that film or season. Before, you were replaced and still made it.
+- The co-star couch spoiler question now says "which of you isn't coming back after ..." because "isn't in the film after ... season 3" was wrong for series.
+- The contract prompt says "Short deal only" for other films or shows, so the prompt still fits with the new row.
+
+**How it works (code):**
+- Web: `web/src/work.js` → `uSigned`, `bothJobs`, `bothWarn` (new), `bizDrive`, `bizYear` (first-year diary line), `spoilerResolve`, `CASTING.spoilers`, `universeAction` contract rows, and the found, buyView, ceo and takeback prompts. `web/src/engine.js` → stress factor in `factors`. `web/src/screens2.js` → `universeScreen`.
+- Swift: `ActorPath.swift` → `uSigned`, `bothJobs`, `bothWarn`, `spoilerResolve`; `Business.swift` → `bizDrive`, `bizYear`, prompts; `BusinessDepth.swift` → take-back prompt; `ActorUniverse.swift` → contract rows; `Factors.swift` → stress; `WorkScreens.swift` → franchise page note.
+- New optional save field `both` on the company (told once). Old saves load unchanged. `world.json` regenerated.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `actor_path.js` now plays all 14 franchises x 3 leads x 10 situations x 3 answers x 0 to 3 earlier leaks (5,040 prompts) and checks text, fines, bonus paid back, standing, recasting and that the dodge chance on the button is the real one, plus 600 whole contracts. `actor_path_ui.js` taps 36 more spoiler prompts and results at 375×667. Swift: `testEverySpoilerPromptInEveryFranchise` (1,680 prompts) and `testFranchiseAndCompanyCostBoth`. `swift test`: 167/167. Web: 161 files run; the only failures were random tests that passed on reruns. `icon_audit_render`, `icon_audit_ui`, `meet`, `shot2` and `shot3` expected screens that had moved; the game was right and the tests now tap today's screens. `work`, `casino`, `roul`, `race` and `jet_vacation_ui` no longer depend on a random job or birth country.
+
+**Files touched:** `web/src/work.js`, `web/src/engine.js`, `web/src/screens2.js`, `web/dist/index.html`, `web/test/actor_path.js`, `web/test/actor_path_ui.js`, `web/test/icon_audit_render.js`, `web/test/icon_audit_ui.js`, `web/test/meet.js`, `web/test/shot2.js`, `web/test/shot3.js`, `web/test/work.js`, `web/test/casino.js`, `web/test/roul.js`, `web/test/race.js`, `web/test/jet_vacation_ui.js`, `TrueLife/Core/ActorPath.swift`, `TrueLife/Core/ActorUniverse.swift`, `TrueLife/Core/Business.swift`, `TrueLife/Core/BusinessDepth.swift`, `TrueLife/Core/Factors.swift`, `TrueLife/Views/WorkScreens.swift`, `TrueLife/Resources/Content/world.json`, `Tests/LifeSimCoreTests/CoreTests.swift`, `CHANGELOG.md`, `AGENTS.md`.
+
+**Not done / follow-ups:** Pushed 2026-12-25 with the rest of the actor and CEO work, approved by the owner. SwiftUI views need a build in Xcode.
+
+### Added (Quarterly earnings, activist investors, and stats that matter to a CEO) – 2026-12-24, Claude
+**What the owner asked for:** Yes to building quarterly earnings and activist investors with the three suggested settings: the earnings popup only appears in years with two or more misses, an activist can only remove you if you own less than half, and the same rules apply to a hired CEO. Private companies stay uncapped. "Make sure the overall stats effect certain choices and possibilities." Bugs from the odd-play stress test are fixed here too. Nothing pushed before approval.
+
+**What changed for the player:**
+- **Quarterly results (public companies, owner or hired CEO):** each year has four quarters, each a beat, on target (within 3%) or a miss against a target set from your forecast, or 80% of last year's profit without one. The Annual Report has a "By quarter" section.
+- **Earnings popup, only after two or more misses:** explain it to investors (odds from charm and karma: confidence +10 or −4, and the shares lose 4% if it fails), cut costs (+4% profit margin, morale −12, quality −6, confidence +3), or count sales early (+3% revenue, confidence +6, karma −6, more risk of being caught, and next year's first quarter starts 50 points down).
+- **Activist investors:** can appear after two bad years or with investor confidence under 35, at most every 3 years, and less often the more you own. Six original names. They ask for one of four things: bigger dividends (50% of profit for 3 years), closing 20% of locations, a board seat for 5 years (owner pay limit 15% → 10% of profit, hired CEO pay −10%, steadier share price), or a new CEO. You can agree, fight it in a shareholder vote, or buy them out at 1.25× the share price.
+- An activist can take your CEO job only if you own less than half. A removed owner keeps the shares and can return after 1 year if they agreed, 3 if they lost the vote.
+- **Stats:** each year performance drifts 30% of the way to a level set by all your stats (smarts 30%, charm 20%, mood 15%, health 15%, karma 10%, energy 10%, and at least 10). The CEO page shows it as "Settles near". Extra hours give more with high smarts and energy. Karma affects raising money, pitches and staff morale. Every CEO prompt choice with odds and every roadshow pitch now uses a stat.
+- **Fixes:** the yearly growth limit counts from the year's starting locations; cash is worth its face value when you go public; a bonus takes its cash out of the share price; Buy Shares stops at 90% and the rest needs Take Private; the insider trading fine is owed in full; drug trials and company loans carry on while someone else runs the company; owners can see and repay the loan; one handover or takeback a year; one search for a professional successor a year; an heir pays the fine for an inherited cover-up but isn't put on trial for it.
+
+**How it works (code):**
+- Web: `web/src/work.js` → tables `BIZ_QTR`, `BIZ_ACTV`, `BIZ_DEMAND`; quarters `bizQuarters`, `bizAim`, `bizQtrWord`, `bizQtrRows`, `bizExplain`, `bizQtrAsk`, `bizQtrDo`; activists `bizActOdds`, `bizActTry`, `bizActCost`, `bizActShut`, `bizActAsk`, `bizActGive`, `bizActDo`, `bizOust`, `bizFold`; stats `bizLevel`, `bizHours`, `bizPitch`, `bizStat`, `bizStatName`; value `bizCash`, `bizPart`, `bizHype`, `bizFair`; `bizRunLate`, `bizOpened`, `bizPace`. `bizRollEvent` order: votes, activist, drug trial, quarterly popup, takeover, yearly check, other prompts. `web/src/extras.js` → heir resets.
+- Swift: `Core/BusinessDepth.swift` and `Core/Business.swift` → twins with the same names, plus the `BizQuarterly` struct. `Core/Generations.swift` → heir resets. `Views/BusinessScreens.swift` → Company Loan row for owners.
+- New optional save fields on the company: `qr`, `bad`, `good`, `pull`, `seat`, `out`, `actAt`, `lure`, `pub.lock`, and `old` on inherited drug records. Old saves load with none of them set, so no migration is needed. The three tables are exported to `world.json`.
+
+**Web ↔ Swift parity:** Done in both. All 243 changed text strings in the web source exist in the Swift source or `world.json`.
+
+**Tests:** `web/test/ceo_deep.js` has new sections for quarters, activists, the stress-test fixes and stats, with taps at 375×667 (pass). Swift: new `testQuarterlyResults`, `testActivistInvestors`, `testStressTestCompanyFixes`, `testStatsMatterToTheCEO`; `testBusinessStartRunSell` no longer depends on luck; `swift test` 151/151. SwiftUI views were only parse-checked. 480 simulated CEO lives across eight play styles: no crashes. Same company after 15 years with every stat at 15 / 45 / 75: worth about $25M / $35M / $49M, and none collapsed.
+
+**Files touched:** `web/src/work.js`, `web/src/extras.js`, `web/tools/export_world.js`, `web/test/ceo_deep.js`, `web/dist/index.html`, `TrueLife/Resources/Content/world.json`, `TrueLife/Core/Business.swift`, `TrueLife/Core/BusinessDepth.swift`, `TrueLife/Core/Generations.swift`, `TrueLife/Views/BusinessScreens.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** build the SwiftUI views in Xcode; combine with the actor half; the owner approves before any push.
+
+### Added (Deeper CEO path: 90 industries, a real reason to go public, roadshow, insider trading, drug trials, succession) – 2026-12-24, Claude
+**What the owner asked for:** "Just fix all of the bugs. All of the bugs." and, for the CEO path: make growth slower and costlier as a private company "so an IPO is how you get really big", an IPO roadshow, insider trading and trading windows with real legal risk, industries with their own personality plus "a bunch" more industry types, succession (a child or a hired CEO), and health and fitness that affect the job. Also a developer button to max out the bars. Built locally; the owner asked for no pushes before approval.
+
+**What changed for the player (growth and money):**
+- Private companies: each new location costs 8% more than the last (startup cost × (1 + 0.08 × (locations − 1))), and at most 25% more locations a year (minimum 2).
+- Public companies: startup cost × (locations ÷ 10)^0.25 (never below 1×), and can double in size every year (minimum 10). The market also values them 1.35× higher than a private buyer.
+- There is no ceiling on earnings (owner, earlier: "there shouldn't be any soft limits to how much a business can make"). Private growth is slow, not capped.
+- Ads, new products, consultants, rebrands, prompts and repairs scale with locations^0.8 (was a square root). Extra products add less (exponent 0.3, was 0.5).
+- Selling a company or shares is taxed 20% on the gain only. Popups show it. Heirs start from the value they inherit.
+- Companies for sale and hired-CEO offers claim profits the company can really make.
+- Choices that would put the company in debt say "(debt)", risky ones say "or lose $X", and prompts show the company's capital.
+- In low-cost countries cheap goods were priced at $0, which made Soft Drinks and Farm companies unplayable. The lowest price is now $1.
+
+**What changed for the player (new features):**
+- 90 industries (was 25) in 13 groups: food 10, licensed venues 5, shops 12, fashion and beauty 8, services 12, tech 7, digital 6, drugs 4, factories 7, building sites 4, farms 4, transport 5, entertainment 6. You pick a group, then an industry. Each has its own demand, rent, wages, swings, and how much quality and brand matter, with a "What matters" line.
+- Each group has one thing to look after (kitchen hygiene, chip stock, lab standards and so on). It slips every year. Looking after it once a year adds 28–38. A yearly check then goes well, fine or badly; when it goes badly you pay to halve the damage or take the hit.
+- 22 new yearly prompts, many only for one group (rats in the kitchen, a chip deal, a hot battery, a bad update, a permit, a dry summer and more).
+- Drug trials (drug companies): three yearly phases for an everyday problem (+15% sales), a serious illness (+30%) or a long shot (+70%), then an 8-year patent. Set a fair price or charge 1.4× the lift for less brand and karma. A failed phase can be buried: 25% a year that it comes out, with a fine, lost brand and a trial (2–8 years).
+- IPO roadshow: choose 15, 25, 35 or 50% to sell, answer three investors, then price it Low, Fair, High or Sky-high with the odds shown. Too high and the deal is off for the year. Underwriters keep 7%. The first day moves with price and demand.
+- Insider trading: some years you learn news early and the trading window closes. Trading anyway shows the odds: 20% + 2 points per 1% traded + 12 per earlier trade, 85% at most. If caught the next year (even after leaving): a fine of 3× the gain, a five-year ban on trading your shares, and a trial (1–5 years). Buybacks, share issues and going private are blocked while the window is closed.
+- Succession: name an adult child (5% of profit) or hire a professional (10%). Mentor once a year. Hand over and you stay the owner while they run it near 20 + 0.65 × readiness performance; you can retire, take a job or take back control. Children passed over lose 6 closeness. A groomed heir who inherits starts at 40 + 0.4 × readiness performance and keeps staff morale.
+- Health and fitness count in "What drives your performance"; working extra hours when unfit or unwell costs health and helps less. New prompts for being run-down or in great shape.
+- Owners who handed over read "Owner of …", get no unemployment pay and no "Unemployed" mood penalty. A hired CEO is told to step down before retiring; other owners can also hand over.
+- Developer console: "Max company bars" sets performance, brand, upkeep, readiness, confidence, board, morale and skill to 100.
+
+**How it works (code):**
+- Web `work.js`: tables `BIZ_SECT`, `BIZ_IND` (old 25 ids kept), `BIZ_ROAD`, `BIZ_OFFER`, `BIZ_TIPS`, `BIZ_RX`, `BIZ_PROMPTS` (42). Functions `bizOpenCost`, `bizPace`, `bizOpenLeft`, `bizOpen`, `bizK`, `bizTypical`, `bizBase`, `bizBasis`, `bizGainTax`, `bizCheck(Do)`, `bizRxTurn/Do/Leak`, `bizRunYear`, `bizRunFit`, `bizTradeOdds`, `bizInsideYear`, `bizSellOdds`, `bizFair`. Ops `ipo, roadGo, pitch|k, offerDo, roadStop, window, tend(Do), rx(Do), succ(Do), mentor, unheir(Do), handover, handDo, takeback, takeDo`. The old `ipoDo` op is gone.
+- Web `engine.js`, `actions.js`, `activities.js`, `extras.js`, `ui.js`, `screens2.js`: `hasWork` and titles for owners who handed over, retiring, forced-sale tax, heirs. `dev.js`: `devMaxBiz`.
+- Swift: new `Core/BusinessDepth.swift` with the same names; `Core/Business.swift` and the matching parts of the other Core files; `Views/BusinessScreens.swift`, `WorkScreens.swift`, `DevConsole.swift`. `bizIndustries` is now an instance property loaded from `world.json`.
+- New optional save fields. Business: `up, heir, run, road, rx, pat, openAge, openN, based`. Public company: `tip, ban`. Character: `bizInside, bizTrades`. Old saves load.
+
+**Web ↔ Swift parity:** Done in both; every text string in the web business code was checked against Swift by script. The SwiftUI screens were only parse-checked (needs Xcode).
+
+**Tests:** new `web/test/ceo_deep.js`; `business.js`, `ceo_paths.js`, `playtest25k_fixes.js` and `playtest_fixes.js` updated. Five new Swift tests. Web: 154 files run, all pass after fixes (icon_audit_render, icon_audit_ui, meet, moveout_shot, shot2 and shot3 left out: they already failed before). `swift test`: 147/147 (`testFameAndFameEvents` failed once at random, a known flake). 1,840 simulated CEO lives in 8 play styles, no crashes. Median net worth at death: steady private owner $836M (was $118B), going public $5.8B (was $32B), starting from nothing $48M (was $9.4B). Best single life $6.9T (was $67.5T).
+
+**Files touched:** `CHANGELOG.md`, `Tests/LifeSimCoreTests/CoreTests.swift`, `TrueLife/Core/{Actions,Aging,Business,BusinessDepth,CareerLife,Careers,Dev,Factors,Game,Generations,Grave,Models}.swift`, `TrueLife/Resources/Content/world.json`, `TrueLife/Views/{BusinessScreens,DevConsole,WorkScreens}.swift`, `web/dist/index.html`, `web/src/{actions,activities,dev,engine,extras,screens2,ui,work}.js`, `web/test/{business,ceo_deep,ceo_paths,playtest25k_fixes,playtest_fixes}.js`, `web/tools/export_world.js`.
+
+**Not done / follow-ups:** Quarterly earnings and activist investors are only planned (the owner said "maybe"). Recessions and named rivals were not requested. A careful owner still almost never goes bankrupt.
+
+
+### Added (Deeper actor path and long franchise contracts) – 2026-12-24, Claude
+**What the owner asked for:** Fix everything the 25,000-life report listed for actors: fame a bit harder and not exploitable, every stat bar and karma matter in casting, casting lists that refresh yearly, choose which castmates to keep, pay by cost of living, far fewer repeated prompts, stat-based roles, fair flops, age brackets, safe or risky auditions, set events, one awards season with a rival, and dev tools to max the bars. Also 10 to 12-year franchise contracts modeled on how Marvel and Lucasfilm sign and find actors (not only superheroes), and random prompts to spoil the film, say no comment or dance around it.
+
+**What changed for the player:**
+- Casting: each part wants one stat at a level (tier 25/40/50, +6 per production level), worth −24 to +10. Leads are closed if you're more than 25 short. Craft and fame count for at most 85 points. Charm, smarts, karma, health, mood, stress and energy each add or cost points, and the audition prompt names what is holding you back.
+- Audition: "Play it safe" uses the shown odds. "Take a risk" works 20 to 75% of the time: +20 to booking and +8 starting performance if it lands, −20 if not.
+- Every casting list (film, TV, voice) is new each birthday. Franchise offers last one year.
+- Age brackets: from middle age fewer leads are open to you and more parts are written for your age. To switch them off, set "leads kept" to 10 and empty the part lists in `CASTING.ages`.
+- Pay, minimums, extras and budgets follow the cost of living of your country. Star pay curve lowered (24 instead of 100). TV raises stop at twice today's rate for the part; a raise is offered every fourth season.
+- Flops: about 15% base chance, changed by script and performance, multiplied by 0.6 for each flop in a row, 3% minimum. Two in a row is a cold streak: pay down 15% per flop (floor 55%), 8 calls instead of 10, −8 casting fit. 7% chance of a surprise hit.
+- Fame: gains are multiplied by .5/.35/.22/.15 by current fame, publicity never lifts you more than 25 above earned fame, and it fades 8% a year (15% if idle).
+- Set events: 18 events matched to genre, TV, voice or franchise, at most one every three years, three choices with the odds and effects shown.
+- Repeats: "Fit to film?" at least 6 years apart, work clash 4 years, set and home 6 years.
+- Awards: nominations need performance and reviews of 75; chance is 0.4 of the old formula, capped at 36%. One prompt a year covering every release, only if you are nominated: attend, watch from home, or take a shot at your rival (fame +4, standing −4). The rival is remembered, with a running score.
+- Contacts: castmates leave a year after the project unless you tap Stay in Touch (or befriend, mentor, date or feud with them).
+- The very top: with fame 90+, 15 speaking credits and 5 hit leads you can ask for 10% of the box office on a lead (odds 84 points lower than the base, instead of 48 for 5%). A film with popularity 80+ has a 6% chance to become a phenomenon and take 2 to 3 times as much. Best single films now pay over $100M; strong careers in test lives earned a median of about $550M and at most about $1.5B.
+- Dying mid-project pays the estate half the fee.
+- From the big playtest: company popups no longer show "Readiness −NaN" (web only).
+- Franchises: 14 invented ones of 10 kinds (superhero, space adventure, fantasy epic, desert epic, spy thriller, monster adventure, street racing, magic school, survival, crime saga), as films or series. Stars (fame 60+) choose their character. Actors under 36 with little fame can be found at an open casting call for $150,000. Terms are agreed before the screen test and only count if you win the part: 3 films (+10% each, not exclusive), 6 films (+15%) or 10 to 12 films (+18%, signing bonus of two fees).
+- Contract talks open after every third film: 15% more, 40% more or 1% more box office. A refusal can mean being recast. After seven years you can leave free.
+- The character goes from origin to rising, peak (box office ×1.4), final chapter and farewell (×1.6). In the last film you choose to die a hero or pass the mantle. Skipping a year means the studio films without you: standing −6, that film's share of the signing bonus back, and a second miss in a row ends the contract and takes the rest. The bonus is owed even without cash on hand, and also when you are recast for leaks or prison. A shoot the studio cancels does not count as a miss. Two weak films in a row and you are written out.
+- Spoiler prompts under contract (40% a year, at least 2 years apart): spoil it (character popularity +8, standing −8), no comment (standing +2), dance around it (20 to 90% by charm; popularity +5 or a slip worth −4 standing). From the second leak a fine of 10% of the next fee; from the third a 40% chance of being recast.
+- Dev console: max each casting bar, max all, zero all, and force a franchise offer.
+
+**How it works (code):**
+- Web: `work.js` casting (`castNeed`, `castGap`, `castPartFit`, `castLife`, `riskOdds`, `startPerf`, `ageBracket`), luck (`flopChance`, `projectLuck`, `settleResult`, `tvCap`), set events (`onsetPrompt`, `onsetResolve`), awards (`awardCheck`, `awardSeason`, `awardResolve`, `awardRival`), franchises (`universe*`, `sevenYears`, `talkOdds`, `UNIVERSES`, `SAGA_DEALS`), spoilers (`spoilerPrompt`, `spoilerResolve`). `extras.js` `publicFameChange`, `fameFade`. `engine.js` castmates leaving, death pay. `dev.js` `devCastBar`, `devSaga`. `screens2.js` franchise page and contact row.
+- Swift: new `Core/ActorPath.swift` (casting stats, luck, set events, spoilers, awards season), rewritten `Core/ActorUniverse.swift` (now reads `UNIVERSES` from world.json instead of a static list), changes in `Acting.swift`, `ActingDepth.swift`, `CareerLife.swift`, `Aging.swift`, `Fame.swift`, `Dev.swift` and the views. `Game.forcedLuck` is for tests only.
+- New save fields, all optional: `actor.cold, onset, onsetAge, fitAge, clashAge, noms, rival, sagas`, universe `h, star, open, long, n0, raise, deal, bonus, signed, due, talk, weak, dead, leaks, spoils, spoilAge, missed`, `person.kept, wrapAge`, `credit.flop`, film and show `arc, finale, universe`. World tables: `UNIVERSES`, `SAGA_DEALS`, `FLOP_WHY`, and new keys in `CASTING`. Old saves load; an old franchise contract keeps its terms.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** New `web/test/actor_path.js` (engine) and `actor_path_ui.js` (taps every new row and checks prompts fit 375×667), and 15 updated web tests. Swift: 11 new tests in `CoreTests.swift` and the affected old ones updated; `swift test` 153/153. The SwiftUI views were not compiled (no Xcode here).
+
+**Files touched:** CHANGELOG.md, Tests/LifeSimCoreTests/CoreTests.swift, TrueLife/Core/Acting.swift, TrueLife/Core/ActingDepth.swift, TrueLife/Core/ActorPath.swift, TrueLife/Core/ActorUniverse.swift, TrueLife/Core/Aging.swift, TrueLife/Core/Art.swift, TrueLife/Core/CareerLife.swift, TrueLife/Core/Dev.swift, TrueLife/Core/Events.swift, TrueLife/Core/Fame.swift, TrueLife/Core/Game.swift, TrueLife/Core/Models.swift, TrueLife/Resources/Content/world.json, TrueLife/Views/DevConsole.swift, TrueLife/Views/PeopleScreens.swift, TrueLife/Views/WorkScreens.swift, web/dist/index.html, web/src/actions.js, web/src/dev.js, web/src/engine.js, web/src/extras.js, web/src/screens2.js, web/src/ui.js, web/src/work.js, web/test/acting_depth.js, web/test/actor.js, web/test/actor_engine.js, web/test/actor_path.js, web/test/actor_path_ui.js, web/test/award_balance.js, web/test/award_teamwork.js, web/test/career_life.js, web/test/dev.js, web/test/fame_mood.js, web/test/franchise_credit.js, web/test/love_and_projects.js, web/test/playtest25k_fixes.js, web/test/prompt_consistency.js, web/test/reboot_and_parallel.js, web/test/tv_renewal.js, web/test/universe.js, web/tools/export_world.js
+
+**Not done / follow-ups:** SwiftUI screens need an Xcode build. No producing or directing by the owner's decision.
 
 ### Fixed (Relocate broke the game in a one-city country) – 2026-12-24, Claude
 **What the owner asked for:** A big playtest of the whole game, and to fix and push plain bugs without asking.

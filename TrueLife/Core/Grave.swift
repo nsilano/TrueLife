@@ -18,7 +18,7 @@ extension Game {
     var graveCareer: String {
         if c.prison != nil { return "Inmate" }
         let L = lifeCareers
-        if let b = c.biz { return "CEO of " + b.name }; if L.actor { return "Actor" }; if let j = c.job { return jobTitle(j) }
+        if let b = c.biz, b.run != true { return "CEO of " + b.name }; if L.actor { return "Actor" }; if let j = c.job { return jobTitle(j) }
         if let co = L.co, co.years >= 3 { return (co.hired == true ? "Former CEO of " : "Founder of ") + co.name }; if L.sp > 0 { return "Actor" }; if c.retired { return "Retired" }
         if c.age < 18 { return inSchool ? "Student" : "None" }
         return c.bizPast?.last.map { "Former CEO of " + $0.name } ?? "Unemployed"

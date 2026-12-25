@@ -21,14 +21,14 @@ for(const [age,credits] of [[15,[{role:"Lead",age:14}]],[35,[{role:"Extra",age:3
 c=star();for(let i=0;i<600&&!S.pending;i++)scandalCheck();assert.equal(S.pending.kind,"scandal");
 // A comeback you can't sign yet says so
 for(const on of [true,false]){c=star();const f={id:"x",kind:"reboot",tv:false,title:"Hit (Reboot)",root:"Hit",studio:"X",role:"Lead",part:"Jo Hale",genre:"Drama",rate:1e6,eps:0,script:70,cast:[]};c.actor.fr=[f];c.actor.universe={i:0,stage:"signed",exclusive:on,n:1,total:4,rate:1e6,share:3,pop:50,fans:0,last:30,history:[]};rebootPrompt(f);const p=S.pending||S.pq[0];assert.equal(p.choices[0].ok,!on);assert.equal(/can't sign yet/.test(p.text),on)}
-// One holdout per film
-c=star();c.actor.universe={i:0,stage:"signed",n:1,total:4,rate:1e6,share:3,pop:50,fans:0,last:30,history:[]};actorAction("universeHoldoutDo");clear();c.actor.universe.stage="signed";const fee=c.actor.universe.rate;for(let i=0;i<20;i++){c.age++;c.yr=newYear();clear();actorAction("universeHoldoutDo")}assert.equal(c.actor.universe.rate,fee);assert(!universeCanHold(c.actor));c.actor.universe.n=2;assert(universeCanHold(c.actor));
+// Contract talks open only after every third film you make
+c=star();c.actor.universe={i:0,stage:"signed",n:1,total:4,rate:1e6,share:3,pop:50,fans:0,last:30,history:[]};actorAction("universeHoldoutDo");clear();c.actor.universe.stage="signed";const fee=c.actor.universe.rate;for(let i=0;i<20;i++){c.age++;c.yr=newYear();clear();actorAction("universeHoldoutDo")}assert.equal(c.actor.universe.rate,fee);assert(!universeCanHold(c.actor));c.actor.universe.history=["a","b"];assert(!universeCanHold(c.actor));c.actor.universe.history.push("c");assert(universeCanHold(c.actor));
 // Dead co-stars aren't nominated
-for(let i=0;i<300;i++){c=star();const s=film(c,{season:3});ensureCast(s);for(const m of s.cast)person(m.id).alive=false;awardCheck(s,true,{critical:95,impact:90,retention:95,season:3});assert(!S.pending||!S.pending.ctx.noms.some(n=>n.kind==="co"))}
+for(let i=0;i<300;i++){c=star();const s=film(c,{season:3});ensureCast(s);for(const m of s.cast)person(m.id).alive=false;awardCheck(s,true,{critical:95,impact:90,retention:95,season:3});awardSeason();assert(!S.pending||!S.pending.ctx.noms.some(n=>n.kind==="co"))}
 // A renewed show lets you commit again; a cancelled one has no premiere
 let renewed=0,ended=0;for(let i=0;i<300;i++){c=star();c.actor.show=film(c,{season:1,episodes:8,year:c.age-1,commitment:"commitMethod"});finishSeries(true);const all=[S.pending,...S.pq||[]].filter(Boolean);if(c.actor.show){renewed++;assert(!c.actor.show.commitment)}else{ended++;assert(!all.some(p=>["carpet","pressTour"].includes(p.kind)&&p.mode!=="awards"))}clear()}assert(renewed&&ended);
 // Contacts you barely know fade and don't cost mood
-c=star(40);c.people=[mkPerson("cast",null,30,null,30),mkPerson("cast",null,30,null,70),mkPerson("cast",null,30,null,20)];for(const p of c.people)p.actorBonded=true;c.people[2].actorRelation="Rival";yPeople();assert.equal(c.people.length,2);
+c=star(40);c.people=[mkPerson("cast",null,30,null,30),mkPerson("cast",null,30,null,70),mkPerson("cast",null,30,null,20)];c.people[1].kept=true;c.people[2].actorRelation="Rival";yPeople();assert.equal(c.people.length,3);c.age++;yPeople();assert.equal(c.people.length,2);assert(c.people.every(p=>p.kept||p.actorRelation));
 // Teaching is taxed, text is right
 c=star(65);c.actor.credits.push(...Array.from({length:15},(_,i)=>({title:"Z"+i,role:"Lead",age:40,net:1,tx:1})));actorAction("legacyTeachDo");const lp=c.actor.legacyPay;assert(lp>0);yMoney();assert(c.finance.inc.some(x=>x[0]==="Teaching and tours"&&x[1]===lp));assert.equal(c.actor.legacyPay,0);
 assert.equal(yearsWord(1),"1 year");assert.equal(yearsWord(3),"3 years");
@@ -36,7 +36,7 @@ c=fresh("male");c.age=80;assert.equal(castPart("a clever kid"),"a clever invento
 for(const m of Object.values(CASTING.swap))for(const k in m)assert([...CASTING.film,...CASTING.tv].some(x=>x[2]===k),k);
 // ---- Companies ----
 const firm=(o={})=>{const c=fresh();bizAction("foundDo|coffee");Object.assign(c.biz,{staff:bizStaff("coffee",4)},o);clear();return c};
-const goPublic=c=>{Object.assign(c.biz,{locs:10,capital:2e6,years:5,net:4e6});bizAction("ipoDo",{bzfloat:25});clear()};
+const goPublic=c=>{Object.assign(c.biz,{locs:10,capital:2e6,years:5,net:4e6});c.yr=newYear();bizAction("roadGo",{bzfloat:25});c.biz.road.dem=100;c.biz.road.i=3;while(!c.biz.pub){c.yr=newYear();if(!c.biz.road)bizAction("roadGo",{bzfloat:25});c.biz.road.dem=100;c.biz.road.i=3;bizAction("offerDo",{bzoffer:1})}clear()};
 // A small personal debt no longer sells a big company
 c=firm({locs:50,capital:3e7,net:2e7,years:9});c.money=-45000;bankrupt();assert(c.biz);assert.equal(c.money,0);assert.equal(c.biz.loan,45000);assert(!c.bankrupt);
 c=firm({locs:50});goPublic(c);c.biz.net=2e7;let own=bizOwn(c.biz);c.money=-45000;bankrupt();assert(c.biz.pub&&bizOwn(c.biz)<own&&bizOwn(c.biz)>own-1);assert(Math.abs(bizOwn(c.biz)+c.biz.holders.reduce((n,h)=>n+h.pct,0)-100)<.001);
@@ -70,6 +70,8 @@ c=firm({capital:1e6});c.money=5e6;c.bizDiv=0;bizAction("investDo",{pf1:1e6});biz
 c=firm();goPublic(c);c.age+=2;c.yr=newYear();bizAction("sellSharesDo",{bzpct:10});own=bizOwn(c.biz);bizAction("buySharesDo",{bzpct:10});assert.equal(bizOwn(c.biz),own);
 c=firm({staff:[],years:2});for(let i=0;i<300;i++){c.biz.seen={};clear();bizRollEvent();assert.notEqual(S.pending?.ctx.id,"raise")}
 assert.equal(bizKind(bizInd("pharma")),"a Pharmaceuticals company");assert.equal(bizKind(bizInd("brewery")),"a Brewery");assert.equal(bizPlaces(bizInd("cars")),"factories");
+// A bar that only appears after the choice is left out, not shown as NaN.
+c=firm({staff:[],years:2});b=c.biz;clear();bizEvent("pricewar");{const heir={name:"A B",ready:20,smarts:50};let n=0;Object.defineProperty(b,"heir",{configurable:true,get:()=>n++?heir:undefined});choose(0);assert(!JSON.stringify(S.verdict?.rows||[]).includes("NaN"));delete b.heir}
 // Living brothers and sisters never share a first name.
 c.people=[];for(let i=0;i<5;i++)c.people.push(mkPerson("child","male",0,c.last,90));assert.equal(new Set(c.people.map(p=>p.first)).size,5);
 for(let i=0;i<60;i++){const L=[...adoptOffers()||c.adoptPool||[]];assert.equal(new Set([...L.map(x=>x.first),...c.people.map(p=>p.first)]).size,L.length+5)}

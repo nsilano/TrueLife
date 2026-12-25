@@ -22,7 +22,7 @@ S.pending=null;resolveReboot(p,2);assert.equal(a.fr.length,0);
 S.rng=hit-1;a.credits[0].reb=0;a.rbN=0;a.rbAge=null;a.fr=[];S.pending=null;rebootCheck();const p2=S.pending;assert(p2);c.yr.uses={};
 S.pending=null;const key0="film"+c.age+"-fr"+p2.ctx.id;const v=actorAction("view|"+key0);const tk=actorAction("take|"+key0);resolveReboot(p2,0);assert(a.film,"film signed "+JSON.stringify([v.m,tk.m,v.ask&&v.ask.title,a.fr.length,yrCount("offer"+key0)]));assert(/Reboot/.test(a.film.title));
 // a TV show can run alongside the film in the same year
-const tvRows=castingBoard("tv");assert(tvRows.length);const tvr=tvRows.find(r=>r.tier)||tvRows[0];
+S.pending=null;S.pq=[];const tvRows=castingBoard("tv");assert(tvRows.length);const tvr=tvRows.find(r=>r.tier)||tvRows[0];
 c.yr.uses["offer"+tvr.key]=1;
 const rr=actorAction("take|"+tvr.key);assert(a.show,"tv show signed next to the film: "+JSON.stringify(rr.m));assert(a.film);
 // a second film is still blocked

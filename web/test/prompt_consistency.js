@@ -28,7 +28,7 @@ function answer(id,i,roll){
 }
 let c=fresh();
 assert.equal(event("f_tabloid").choices[0].chance,.95);
-assert.match(answer("f_tabloid",0,.94),/settled/);assert.equal(c.money,175000);assert(fame()>70&&c.st.mood>50);
+assert.match(answer("f_tabloid",0,.94),/settled/);assert.equal(c.money,175000);assert(fame()>=70&&c.st.mood>50);
 c=fresh();assert.match(answer("f_tabloid",0,.96),/filing deadline/);assert.equal(c.money,60000);assert(fame()<70&&c.st.mood<50);
 c=fresh();assert.match(answer("p_borrow",0,.1),/paid you back in full/);assert.equal(c.money,100000);
 c=fresh();answer("p_borrow",0,.99);assert.equal(c.money,99900);

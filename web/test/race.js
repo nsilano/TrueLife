@@ -4,7 +4,7 @@ h=h.slice(0,i)+";window.__T={S:()=>S,C,ui,out,runAct,H};"+h.slice(i);
 const P="/tmp/claude-0/s/982147823756/scratchpad/";fs.writeFileSync(P+"rc.html",h);
 const b=await chromium.launch(),pg=await b.newPage({viewport:{width:420,height:860}}),errs=[];pg.on("pageerror",e=>errs.push(e.message));
 await pg.goto("file://"+P+"rc.html");await pg.waitForTimeout(300);await pg.click('[data-a="born"]');await pg.waitForTimeout(200);
-await pg.evaluate(()=>{const c=__T.C();c.age=30;c.money=50000;__T.S().pending=null});
+await pg.evaluate(()=>{const c=__T.C();c.country="United States";c.age=30;c.money=50000;__T.S().pending=null});
 await pg.evaluate(()=>__T.out(__T.runAct("track")));await pg.waitForTimeout(200);await pg.screenshot({path:P+"rc_1.png"});
 await pg.click('[data-a="racego"]');await pg.waitForTimeout(200);await pg.screenshot({path:P+"rc_2.png"});
 await pg.click('[data-a="racebet"]');await pg.waitForTimeout(3000);await pg.screenshot({path:P+"rc_3.png"});

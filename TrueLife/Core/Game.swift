@@ -54,6 +54,10 @@ public final class Game {
     public var projFocus: String? = nil
     // Business prompts waiting for a yes (not saved).
     var bizDraftName: String? = nil, bizDraftOffer: Int? = nil, bizDraftHire: BizWorker? = nil, bizDraftSupplier: (String, BizSupplier)? = nil, bizDraftNames: [String] = [], bizDraftDeal: (Int, Int, String)? = nil, bizDraftCook: (String, Int, Int)? = nil
+    /// Kinds of business and industries, read once from world.json.
+    lazy var bizSectors: [BizSector] = bizLoadSectors()
+    public lazy var bizIndustries: [BizIndustry] = bizLoadIndustries()
+    lazy var bizPrices: [String: Int] = Dictionary(bizIndustries.flatMap { zip($0.types, $0.prices) }) { a, _ in a }
     public var s: State
     public var events: [LifeEvent]
     public var jobs: [JobDef]
@@ -114,6 +118,8 @@ public final class Game {
     }
 
     // MARK: Table access
+    /// Tests set this to take luck out of a release.
+    var forcedLuck: Luck? = nil
     func T(_ name: String) -> JSON { if appliedCountry != s.c.country { applyCountry() }; return W[name] }
     var homeJSON: JSON { T("HOMES")[c.home.type] }
     var homeKind: String { homeJSON["kind"].string }
@@ -213,11 +219,12 @@ public final class Game {
     }
     public var occupation: String {
         if c.prison != nil { return "Inmate" }
-        if let b = c.biz { return "CEO of " + b.name }
+        if let b = c.biz, b.run != true { return "CEO of " + b.name }
         if let film = c.actor?.film { return film.part + " in " + film.title }
         if let show = c.actor?.show { return show.part + " in " + show.title }
         if !c.retired, let a = c.actor, a.credits.contains(where: { $0.role != "Extra" && ($0.age == c.age || (c.job == nil && $0.age == c.age - 1)) }) { return a.renown >= 50 ? "Famous Actor" : "Actor" }
         if let j = c.job, !j.partTime || !inSchool { return jobTitle(j) }
+        if let b = c.biz, !c.retired { return "Owner of " + b.name }
         if c.retired { return "Retired" }
         if inSchool || inCollege { return "Student" }
         if c.age < 5 { return c.age < 2 ? "Baby" : "Toddler" }

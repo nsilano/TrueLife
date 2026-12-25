@@ -5,6 +5,7 @@ const {chromium}=require("playwright");const path=require("path"),assert=require
  await pg.click("#devtab");await pg.waitForTimeout(300);
  await pg.click('#dev [data-x="actorskill"]');assert((await pg.textContent("#dev")).includes("Acting skill: 100/100"));
  await pg.reload();await pg.click("#devtab");assert((await pg.textContent("#dev")).includes("Acting skill: 100/100"));
+ for(const k of ["cast|none","cast|all","cast|karma","cast|stress"])await pg.click('#dev [data-x="'+k+'"]');assert.deepEqual(errs,[]);
  await pg.click('#dev [data-x="money|1000000"]');
  await pg.fill("#devage","30");await pg.click('#dev [data-x="agein"]');await pg.waitForTimeout(500);
  await pg.screenshot({path:"/tmp/claude-0/s/982147823756/scratchpad/s_dev.png"});

@@ -17,7 +17,7 @@ struct WorkScreen: View {
                 NavigationLink(value: Route.casting("actor")) { Row(icon:"mask",art:"actor_career",title:"Actor",sub:"Your acting career",nav:true) }.buttonStyle(.plain)
             }
             if let b = c.biz {
-                NavigationLink(value: Route.biz("company")) { Row(icon:"briefcase",title:"CEO of \(b.name)",sub:"Performance",bar:b.perf,nav:true) }.buttonStyle(.plain)
+                NavigationLink(value: Route.biz("company")) { Row(icon:"briefcase",title:"\(b.run == true ? "Owner" : "CEO") of \(b.name)",sub:"Performance",bar:b.perf,nav:true) }.buttonStyle(.plain)
             }
             if let j = c.job {
                 NavigationLink(value: Route.job) { Row(icon: "briefcase", art: Art.job[j.id], title: g.jobTitle(j), sub: "\(j.emp) · \(Fmt.money(j.salary)) a year", bar: j.perf, nav: true) }.buttonStyle(.plain)
@@ -347,7 +347,7 @@ struct CastingScreen: View {
             case "special":
                 SectionTitle("Available careers")
                 link("actor","mask","Actor","Build a career in movies and television", art: "actor_career")
-                NavigationLink(value: Route.biz(store.c.biz == nil ? "home" : "company")) { Row(icon:"wallet",title:"Business",sub:store.c.biz.map { "CEO of " + $0.name } ?? "Start, buy or run a company",nav:true) }.buttonStyle(.plain)
+                NavigationLink(value: Route.biz(store.c.biz == nil ? "home" : "company")) { Row(icon:"wallet",title:"Business",sub:store.c.biz.map { ($0.run == true ? "Owner of " : "CEO of ") + $0.name } ?? "Start, buy or run a company",nav:true) }.buttonStyle(.plain)
             case "actor", "production":
                 if g.childActorActive {
                     Note("Child actor · Managed by your parents")
@@ -363,12 +363,14 @@ struct CastingScreen: View {
                     StatBarRow(label:"Recognition",value:a.renown,labelWidth:132)
                     StatBarRow(label:"Industry standing",value:g.actRep(a),labelWidth:132)
                     Note("Reputation: " + g.repWord(g.actRep(a)) + (g.typecast(a).map { " · Typecast: " + (Game.genreTag[$0] ?? $0) + " (" + $0 + ")" } ?? "") + ((a.residLast ?? 0) > 0 ? " · Residuals last year " + Fmt.money(a.residLast ?? 0) : ""))
+                    if (a.cold ?? 0) >= 2 { Note("Cold streak: \(a.cold!) flops in a row") }
+                    if let r = a.rival { Note("Rival: \(r.name) · you lead \(r.l) to \(r.w)") }
                     if a.show != nil || a.film != nil {
                         SectionTitle("Current work")
                         if let sh = a.show { link("project|tv","tv",sh.title,"\(sh.part) (\(sh.role)) · Season \(sh.season)",art:"tv_season") }
                         if let fl = a.film { link("project|film","film",fl.title,"\(fl.part) (\(fl.role)) · " + (fl.voice == true ? "Recording" : "In production"),art:"film_reel") }
                     }
-                    if let u = a.universe { SectionTitle("Franchise"); link("universe","star",Game.universes[u.i].world,"Film \(u.n) of \(u.total) · "+u.stage,art:"franchise_shield") }
+                    if let u = a.universe { SectionTitle("Franchise"); link("universe","star",u.stage == "offered" && u.comeback != true ? "\"" + g.uDef(u)["code"].string + "\"" : g.uDef(u)["world"].string,u.stage == "signed" ? g.uHero(u)[0].string + " · \(g.uPlural(u,u.n)) of \(u.total)" : u.stage == "offered" ? "Offer closes on your birthday" : g.uStage(u),art:"franchise_shield") }
                     SectionTitle("Find work")
                     link("audition","chat","Audition","Browse screen roles",art:"audition")
                     if a.show == nil && a.film == nil { link("otherwork","mask","Other Acting Work","Cameos, reality TV, stage",art:"acting_mask") }
@@ -435,21 +437,27 @@ struct CastingScreen: View {
                 if g.actRep(a)<60 { Row(icon:"star",art:"paparazzi",title:"Repair Your Image",sub:"Industry standing \(g.actRep(a))") { choose("prRep") } }
             case "universe":
                 if let u = a.universe {
-                    let d = Game.universes[u.i]
-                    Note(d.hero + " · " + d.world + " · Film \(u.n) of \(u.total)")
+                    let d = g.uDef(u), W = g.uWord(u), tv = g.uTV(u), free = u.star == true && u.h == nil, busy = g.universeBusy(a), held = u.history.count - (u.talk ?? 0)
+                    Note((free ? "Your choice of character" : g.uHero(u)[0].string + " · " + g.uHero(u)[1].string) + " · " + d["world"].string + " · " + d["kind"].string)
+                    if u.total > 0 { Note(Fmt.cap(W) + " \(u.n) of \(u.total) · Story: " + (u.dead == true ? "Died" : u.n < u.total ? g.universeArc(u).name : "Finished")) }
                     StatBarRow(label:"Popularity",value:u.pop)
-                    StatBarRow(label:"Fan base",value:min(100,Int((Double(u.fans)/100000).rounded())))
-                    Note("\(u.fans) fans")
+                    Note(Fmt.grp(u.fans) + " fans")
                     SectionTitle("Contract terms")
-                    Note(u.stage + " · Next fee " + Fmt.money(g.universeRate(u)) + " · 18% raise per film · \(u.share)% box office · " + (u.exclusive ? "Exclusive for films":"Non-exclusive"))
-                    if u.stage == "offered" { Row(icon:"film",title:"Screen Test",sub:"Audition for the character") { choose("universeTest") } }
-                    if u.stage == "tested" { Row(icon:"film",title:"Review Contract",sub:"Multi-picture agreement") { choose("universeContract") } }
-                    if u.stage == "signed" {
-                        Row(icon:"film",title:"Next Film",sub:g.universeBusy(a) ? "Film slot booked this year":g.universeTitle(u),off:g.universeBusy(a)) { choose("universeBook") }
-                        Row(icon:"film",title:"Hold Out",sub:"Negotiate a raise",off:!g.universeCanHold(a)) { choose("universeHoldout") }
-                        Row(icon:"exit",title:"Leave Franchise",sub:"End your agreement") { choose("universeLeave") }
+                    Note(g.uStage(u) + (u.stage == "signed" ? " · Next fee " : " · First fee ") + g.uFee(u) + (tv ? "" : " · \(u.share)% box office"))
+                    if u.stage == "signed" { Note("\(Int(((u.raise ?? 0.18) * 100).rounded()))% raise each \(W) · Next talks: " + (g.universeCanHold(a) ? "open now" : "after " + g.uPlural(u,max(1,3-held))) + " · " + (u.exclusive ? "No other " + (tv ? "shows" : "films") : "Non-exclusive") + (g.bothJobs ? " · Running \(g.c.biz?.name ?? "") too: stress +15, company −8 a year" : "")) }
+                    if u.stage == "offered", u.star == true, u.comeback != true { Row(icon:"star",title:"Choose Your Character",sub:free ? "Three leads to pick from" : g.uHero(u)[0].string) { choose("universeHero") } }
+                    if ["offered","tested"].contains(u.stage) {
+                        if !free { Row(icon:"film",art:"contract_offer",title:"Agree Terms",sub:u.deal.map { "Agreed: " + g.sagaDeal($0)[0].string.lowercased() } ?? "Pick how long to sign for") { choose("universeContract") } }
+                        if u.stage == "offered", u.deal != nil { Row(icon:"film",art:"audition",title:"Screen Test",sub:"Casting fit \(g.universeFit(a))%") { choose("universeTest") } }
+                        Row(icon:"exit",title:"Turn It Down",sub:"The studio moves on to someone else") { choose("universeDecline") }
                     }
-                    if !u.history.isEmpty { SectionTitle("Film history"); ForEach(Array(u.history.reversed()),id:\.self) { t in if let i = a.credits.firstIndex(where: { $0.title == t }) { link("credit|"+String(i),"film",t,"Completed film",art:"film_reel") } } }
+                    if u.stage == "signed" {
+                        Row(icon:"film",art:"franchise_next",title:(g.universeFinale(u) ? "The Last " : "Next ") + Fmt.cap(W),sub:busy ? Fmt.cap(W) + " slot booked this year" : g.universeTitle(u) + (tv ? " season \(u.n + 1)" : ""),off:busy) { choose("universeBook") }
+                        Row(icon:"film",art:"contract_holdout",title:"Contract Talks",sub:g.universeCanHold(a) ? "Ask for better terms" : "Opens after every third " + W,off:!g.universeCanHold(a)) { choose("universeHoldout") }
+                        Row(icon:"exit",art:"franchise_leave",title:"Leave Franchise",sub:g.sevenYears(u) ? "Free to go after seven years" : "End your agreement") { choose("universeLeave") }
+                    }
+                    if !u.history.isEmpty { SectionTitle(Fmt.cap(W) + " history"); ForEach(Array(u.history.reversed()),id:\.self) { t in if let i = a.credits.firstIndex(where: { $0.universe == true && $0.title + ($0.season.map { " season \($0)" } ?? "") == t }) { link("credit|"+String(i),"film",t,"Completed " + W,art:tv ? "tv_season" : "film_reel") } } }
+                    if let past = a.sagas, !past.isEmpty { SectionTitle("Past franchises"); ForEach(past,id:\.world) { x in Note(x.hero + " · \(x.n) releases" + (x.dead ? " · died a hero" : "")) } }
                 }
             case "cast":
                 let members = (g.projFocus == "film" && a.film != nil ? a.film?.cast : a.show?.cast ?? a.film?.cast) ?? []
@@ -506,6 +514,7 @@ struct CastingScreen: View {
                 } else if page.hasPrefix("contact|"), let p = g.person(String(page.dropFirst(8))), p.alive {
                     ActorContactContent(p:p)
                 } else {
+                    Note("New calls every birthday. Any part you don't book this year goes to someone else." + (page != "voice" && store.c.age >= 40 ? " At your age, most calls are for \(g.ageBracket(store.c.age)[0].string.lowercased()) parts." : ""))
                     ForEach(g.castingBoard(page), id: \.key) { role in roleRow(role) }
                 }
             }
@@ -522,8 +531,8 @@ struct CastingScreen: View {
     private func roleRow(_ r: CastingCall) -> some View {
         let g = store.game
         let busy = page == "tv" ? store.c.actor?.show != nil : store.c.actor?.film != nil
-        let exclusive = page == "tv" ? store.c.actor?.film?.exclusive == true : store.c.actor?.show?.exclusive == true || (store.c.actor?.universe?.stage == "signed" && store.c.actor?.universe?.exclusive == true)
-        let status = exclusive ? "Exclusive contract" : busy || g.yrCount(page == "tv" ? "screenRoleTV" : "screenRole") > 0 ? "Booked this year" : g.yrCount("closed" + r.key) > 0 ? "Closed" : (r.fr != nil || g.yrCount("offer" + r.key) > 0) ? "Offer" : g.yrCount("reads") >= g.actorAuditionLimit ? "Limit reached" : ""
+        let exclusive = page == "tv" ? store.c.actor?.film?.exclusive == true : store.c.actor?.show?.exclusive == true
+        let status = exclusive || g.universeExclusive(store.c.actor, page == "tv") ? "Exclusive contract" : busy || g.yrCount(page == "tv" ? "screenRoleTV" : "screenRole") > 0 ? "Booked this year" : g.yrCount("closed" + r.key) > 0 ? "Closed" : (r.fr != nil || g.yrCount("offer" + r.key) > 0) ? "Offer" : g.yrCount("reads") >= g.actorAuditionLimit ? "Limit reached" : ""
         let label = r.score == 0 ? "NEW!" : g.productionLabel(r) + " · " + (page == "tv" ? "Popularity" : "Script Quality")
         return Row(icon: page == "tv" ? "tv" : "film", art: page == "tv" ? Art.tvArt(r.genre, r.title) : Game.genreArt[r.genre], title: r.title, title2: "(\(r.role) Role)", sub: status.isEmpty ? label : status, bar: status.isEmpty && r.score > 0 ? r.score : nil, off: !status.isEmpty && status != "Offer") { choose("view|" + r.key) }
     }
@@ -538,7 +547,7 @@ struct ActorCreditContent: View {
         let x = credit
         let tv = x.season != nil
         Note(x.title)
-        PopupRows(rows:[item("Role",x.part.map { $0 + " (" + x.role + ")" } ?? x.role),item("Age at release",String(x.age)),item("Genre",x.genre),item("Format",x.voice == true ? x.fmt : nil),item("Studio",x.studio),item("Season",x.season.map { String($0) }),item("Episodes",x.episodes.map { String($0) }),item("Outcome",x.renewed.map { $0 ? "Renewed":"Ended" })].compactMap { $0 })
+        PopupRows(rows:[item("Role",x.part.map { $0 + " (" + x.role + ")" } ?? x.role),item("Age at release",String(x.age)),item("Genre",x.genre),item("Format",x.voice == true ? x.fmt : nil),item("Studio",x.studio),item("Season",x.season.map { String($0) }),item("Episodes",x.episodes.map { String($0) }),item("Outcome",x.renewed.map { ($0 ? "Renewed":"Ended") + (x.flop == true ? " · Flop" : "") } ?? (x.flop == true ? "Flop" : x.hit == true ? "Hit" : nil))].compactMap { $0 })
         SectionTitle("Performance & reviews", art: "critic_review")
         if let v = x.perf { StatBarRow(label:"Performance",value:v,art:"performance_meter",labelWidth:112) }
         if let v = tv ? x.retention : x.pop { StatBarRow(label:"Popularity",value:v,art:"popularity_meter",labelWidth:112) }
@@ -570,6 +579,10 @@ struct ActorContactContent: View {
         if let relation = p.actorRelation { Note(relation) }
         StatBarRow(label:"Relationship",value:p.close)
         StatBarRow(label:"Fame",value:p.actorFame ?? 0)
+        if p.rel == "cast" {
+            SectionTitle("After the project")
+            Row(icon:"handshake",title:p.kept == true ? "Lose Touch" : "Stay in Touch",sub:p.kept == true ? "You're staying in contact" : "You'll drift apart after the project unless you do") { store.run { g.actorAction("keep|" + p.id) } }
+        }
         SectionTitle("Activities")
         let actions = [("mentor","Ask for Mentorship","Learn from an experienced director","book"),("rival","Declare Rivalry","Challenge an industry peer","bolt"),("askout","On-set Romance","Invite them on a date","heart"),("befriend","Befriend","Make a lasting friendship","people"),("compliment","Compliment","Say something kind","chat"),("talk","Conversation","Catch up","chat"),("gift","Gift","Give a small present","gift"),("hookup","Hook Up","Spend the night together","heart"),("insult","Insult","Risk damaging your relationship","bolt"),("rehearse","Rehearse","Run lines together","film"),("spend","Spend Time","Hang out away from work","clock")]
         ForEach(actions.indices,id:\.self) { i in

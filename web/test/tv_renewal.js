@@ -2,6 +2,7 @@
 const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
 const h=fs.readFileSync(__dirname+"/../dist/index.html","utf8");
 vm.runInNewContext(h.slice(h.indexOf("const CONTENT = "),h.indexOf("// ---------- Save ----------"))+`
+projectLuck=()=>({pop:0,crit:0,why:""});onsetPrompt=()=>{};
 const chance=(s,q)=>seriesRenewalChance(s,q,q,q);
 assert.equal(chance(1,100),.95);assert.equal(chance(9,100),.95);
 assert(Math.abs(chance(10,100)-.95*.95)<1e-10);

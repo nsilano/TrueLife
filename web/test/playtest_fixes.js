@@ -13,8 +13,8 @@ for(let i=0;i<50;i++){c=fresh();c.st.health=0;ageUp();assert(!c.alive)}
 c=fresh();c.st.health=0;S.pending={kind:"drive",choices:two};choose(1);assert(!c.alive);assert.equal(S.pending,null);
 c=fresh();c.st.health=1;S.pending={kind:"drive",choices:two};choose(1);assert(c.alive);
 // Retiring as a CEO, and starting a company in retirement
-c=fresh();c.age=60;bizAction("foundDo|coffee");let r=retire();assert(!r.ok&&/Sell the company first/.test(r.m),JSON.stringify(r));assert(!c.retired);
-c.biz.pub={price:1,shares:1};assert(/Step down first/.test(retire().m));c.biz=null;assert(retire().ok);assert.equal(bizStop(),"You're retired.");
+c=fresh();c.age=60;bizAction("foundDo|coffee");let r=retire();assert(!r.ok&&/Hand it over or sell it first/.test(r.m),JSON.stringify(r));assert(!c.retired);
+c.biz.pub={price:1,shares:1};assert(/step down first/.test(retire().m));c.biz.pub=null;c.biz.hired=1;assert(/\. Step down first/.test(retire().m));c.biz=null;assert(retire().ok);assert.equal(bizStop(),"You're retired.");
 // No salary in prison, and it comes back
 c=fresh();bizAction("foundDo|coffee");c.biz.capital=1e7;c.biz.salary=2e5;c.biz.care="hire";c.bizPay=0;jail(c);c.age++;bizYear();assert.equal(c.bizPay,0);assert.equal(bizTake(c.biz),0);
 c.prison=null;S.pending=null;S.pq=[];c.age++;bizYear();assert.equal(c.bizPay,2e5);

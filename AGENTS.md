@@ -70,7 +70,6 @@ Also log tooling, process and documentation changes (like this file) the same wa
   - Static tables are exported with `node web/tools/export_world.js TrueLife/Resources/Content/world.json`. The path argument is required.
   - The web file order is fixed in `web/build.py` (`ENGINE` list), and many tests hard-code it, so put new code in an existing file rather than adding a new `.js` file.
 - `web/test/*.js` are Playwright tests. Run one with `cd web && SHOT_DIR=/tmp node test/<name>.js`. Each prints PASS/FAIL lines.
-  - Known pre-existing failures: `meet.js` and `shot3.js` expect old UI. Don't count them as regressions.
 - `ICONS_NEEDED.md` and `ICON_LIST.md` track icon art that still needs drawing.
 
 ## 4. Workflow rule: web first, then Swift

@@ -3,6 +3,7 @@ const vm=require("node:vm"),fs=require("node:fs"),assert=require("node:assert/st
 const h=fs.readFileSync(__dirname+"/../dist/index.html","utf8");
 const engine=h.slice(h.indexOf("const CONTENT = "),h.indexOf("// ---------- Save ----------"));
 vm.runInNewContext(engine+`
+projectLuck=()=>({pop:0,crit:0,why:""});onsetPrompt=()=>{};
 newLife("Test","Actor","female",{country:"United States"});S.pending=null;
 const c=C();c.age=18;c.money=5000;c.actor={skill:12,renown:0,credits:[],agent:null};
 const fee=px(750);
@@ -65,7 +66,7 @@ assert.equal(d.money,starting);assert.equal(d.actor.credits.length,8);assert.equ
 assert.equal(d.actor.film.rate,Math.round(star.rate*1.15));
 const film=d.actor.film, initialPerf=film.perf, member=film.cast[0].id,p=person(member);
 assert.equal(film.cast.length,6);assert.equal(new Set(film.cast.map(m=>m.id)).size,6);
-assert.equal(initialPerf,Math.floor(d.actor.skill*.6));assert(p.actorContact&&p.rel==="cast");
+assert.equal(initialPerf,startPerf(d.actor,star,star.key));assert(p.actorContact&&p.rel==="cast");
 assert(actorAction("practicePrompt").ask);assert.equal(film.perf,initialPerf);
 assert(actorAction("practice").ok);assert(actorAction("develop").ok);
 p.close=70;let prior=film.perf;

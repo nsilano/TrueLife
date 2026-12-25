@@ -6,7 +6,7 @@ c.age=25;c.money=200000;c.actor={skill:90,renown:90,credits:[],agent:null};
 const a=c.actor,s={title:"Test Series",part:"River",genre:"Drama",role:"Recurring",rate:10000,studio:"Studio",cast:[]};
 for(let i=0;i<3;i++){let x={...s,age:23+i,season:i+1,retention:100,impact:100};franchiseCheck(x,s,true);a.credits.unshift(x)}
 assert.equal(a.fr.length,0);assert.equal(a.credits[0].lin.ln,a.credits[1].lin.ln);
-const old={id:"old",tv:true,root:s.title,title:s.title+" (New Chapter)",exp:28};a.fr=[old,{...old,id:"duplicate"}];assert.equal(franchiseRows("tv").length,0);
+const old={id:"old",tv:true,root:s.title,title:s.title+" (New Chapter)",exp:25};a.fr=[old,{...old,id:"duplicate"}];assert.equal(franchiseRows("tv").length,0);
 tvFranchiseCheck();assert.equal(a.fr.length,0);
 let winning=0;while(winning<1000){S.rng=winning;if(rnd()<.1)break;winning++}
 for(c.age=26;c.age<30;c.age++){S.rng=winning;tvFranchiseCheck();assert.equal(a.fr.length,0)}

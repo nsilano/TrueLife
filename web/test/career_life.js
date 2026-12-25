@@ -21,7 +21,7 @@ assert(both>45);assert(life>15,"life events beside career prompts "+life);
 // Your own nominations always reach you
 c=fresh();star(c);queueP({kind:"award",step:0,ctx:{t:"A",nm:"B",noms:[{kind:"mine",cat:"Best",odds:20}]},choices:opts("Go","Stay")});queueP({kind:"universe",choices:opts("a","b")});c.actor.universe={stage:"x"};{const keep=S.pending;actorAnnual();assert([S.pending,...S.pq].includes(keep))}
 // Strangers from a set leave quietly
-c=fresh();star(c);c.people=[mkPerson("cast",null,95,null,30)];c.people[0].actorContact=true;const mood=c.st.mood;yPeople();assert.equal(c.people.length,0);
+c=fresh();star(c);c.people=[mkPerson("cast",null,95,null,30)];c.people[0].actorContact=true;const mood=c.st.mood;yPeople();c.age++;yPeople();assert.equal(c.people.length,0);
 // Salary cannot drain a loan, one loan a year, bankruptcy clears loans and blocks new ones
 c=fresh();b=firm();b.capital=1e6;bizAction("loanDo",{pf1:1e5});assert(b.loan>0);const owed=b.loan;S.pending=null;bizAction("loanDo",{pf1:1e5});assert.equal(b.loan,owed);bizAction("salaryDo",{pf1:1e9});assert(b.salary<=Math.max(px(20000),b.capital-b.loan));
 b.loan=0;b.net=1e9;b.capital=1e12;bizAction("salaryDo",{pf1:5e11});assert.equal(b.salary,5e11,"no limit without debt");

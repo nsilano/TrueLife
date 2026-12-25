@@ -5,15 +5,15 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
   const p=await browser.newPage({viewport:{width:375,height:667}}),errors=[];
   p.on("pageerror",e=>errors.push(e.message));
   const path=(process.env.SHOT_DIR||"/tmp")+"/actor_market.html",h=fs.readFileSync(__dirname+"/../dist/index.html","utf8"),i=h.lastIndexOf("}");
-  fs.writeFileSync(path,h.slice(0,i)+";window.T={C,S:()=>S,castingBoard,castingOdds,actorAuditionLimit,actorRatePercent,actorAction,finishFilm};"+h.slice(i));
+  fs.writeFileSync(path,h.slice(0,i)+";window.T={C,px,S:()=>S,castingBoard,castingOdds,actorAuditionLimit,actorRatePercent,actorAction,finishFilm};"+h.slice(i));
   await p.goto("file://"+path);
   const result=await p.evaluate(()=>{
-   const {C,S,castingBoard,castingOdds,actorAuditionLimit,actorRatePercent,actorAction,finishFilm}=T,c=C();
-   c.age=30;c.alive=true;c.money=100000;c.yr.uses={};c.fameDev=0;
+   const {C,px,S,castingBoard,castingOdds,actorAuditionLimit,actorRatePercent,actorAction,finishFilm}=T,c=C();
+   c.age=30;c.alive=true;c.money=100000;for(const k in c.st)c.st[k]=70;c.karma=60;c.stress=20;c.yr.uses={};c.fameDev=0;
    const a=c.actor={skill:0,renown:0,credits:[],agent:null};
    const extras=castingBoard("extra");
    const startCash=c.money, results=[];
-   for(const x of extras){S().rng=910;const blocked=!actorAction("take|"+x.key).ok, offered=!!actorAction("read|"+x.key).ask, accepted=actorAction("take|"+x.key).ok;results.push(blocked&&offered&&accepted&&x.rate>=100&&x.rate<=250)}
+   for(const x of extras){S().rng=910;const blocked=!actorAction("take|"+x.key).ok, offered=!!actorAction("read|"+x.key).ask, accepted=actorAction("take|"+x.key).ok;results.push(blocked&&offered&&accepted&&x.rate>=px(100)&&x.rate<=px(250))}
    const extrasOK=results.length===3&&results.every(Boolean)&&a.credits.length===3&&a.skill===9&&c.money-startCash===extras.reduce((v,x)=>v+x.rate,0)&&!actorAction("extra").ask;
    c.yr.uses={};a.credits=[];a.skill=0;a.renown=0;
    const r=()=>castingBoard("film").find(x=>x.tier===1&&x.score<45);

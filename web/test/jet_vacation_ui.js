@@ -4,7 +4,7 @@ const fs=require("fs"),h=fs.readFileSync(__dirname+"/../dist/index.html","utf8")
 await p.evaluate(()=>{const c=T.C();c.age=40;c.money=1e9;T.S().pending=null;T.S().pq=[];c.garage=[{kind:"plane",name:"Gulfstream G650ER",cls:"Jet",cost:6e7,value:6e7,cond:90,bought:35,up:.035,fix:6000,dep:.04}];c.staff=c.staff||{};c.staff.pilot={name:"Cap",paidAge:c.age,trips:0,certs:["Gulfstream G650ER"]};T.ui.trip={kind:"vacation"};T.renderMain()});await p.waitForTimeout(300);
 ok("class list has the private jet",await p.locator('[data-a="ddp"][data-x="tp2|jet0"]').count()===1&&/Private jet · Gulfstream G650ER/.test(await p.locator('[data-x="tp2|jet0"]').textContent()));
 await p.click('[data-a="ddt"][data-x="tp2"]');await p.click('[data-x="tp2|jet0"]');await p.waitForTimeout(200);
-ok("total updates for the jet",/\d,\d{3},\d{3}/.test(await p.locator("#tpcost").textContent()));
+ok("total updates for the jet",Number((await p.locator("#tpcost").textContent()).replace(/\D/g,""))>1e5);
 const m0=await p.evaluate(()=>T.C().money);await p.click('[data-a="tripgo"]');await p.waitForTimeout(400);
 ok("booking charges the money",await p.evaluate(m=>T.C().money<m,m0));
 ok("no page errors",errs.length===0);await b.close();process.exit(f?1:0)})();

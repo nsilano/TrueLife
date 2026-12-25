@@ -38,11 +38,12 @@ extension Game {
             st.append((j.partTime ? "Part-time job" : "Full-time job", j.partTime ? 6 : 20))
             if j.perf < 35 { st.append(("Struggling at work", 12)) }
         }
-        if let b = c.biz, c.prison == nil { st.append(("Running a company", 18 + (b.net < 0 ? 5 : 0) + (b.capital < 0 ? 8 : 0))) }
+        if let b = c.biz, b.run != true, c.prison == nil { st.append(("Running a company", 18 + (b.net < 0 ? 5 : 0) + (b.capital < 0 ? 8 : 0))) }
         let onSet = c.actor?.film != nil || c.actor?.show != nil
         if onSet && c.prison == nil { st.append(("On set", 10)) }
+        if bothJobs { st.append(("Company and franchise at once", 15)) }
         if adult && c.money < 0 { st.append(("Debt", min(25, 8 + rr(Double(-c.money) / 5000)))) }
-        if adult && !hasWork && !c.retired && !inCollege && c.prison == nil && c.money < 20000 { st.append(("Money worries", 10)) }
+        if adult && !hasWork && c.biz == nil && !c.retired && !inCollege && c.prison == nil && c.money < 20000 { st.append(("Money worries", 10)) }
         if kidsYoung > 0 { st.append(("Young kids", min(15, kidsYoung * 5))) }
         if c.st.health < 40 { st.append(("Poor health", 10)) }
         if c.prison != nil { st.append(("Prison", 30)) }
@@ -85,9 +86,9 @@ extension Game {
         if !pets.isEmpty { mo.append(("Pets", min(6, 2 + pets.count * 2))) }
         if adult && c.money < 0 { mo.append(("In debt", -min(12, 6 + rr(Double(-c.money) / 20000)))) }
         if adult && netWorth > 250000 { mo.append(("Financial security", netWorth > 2_000_000 ? 8 : 4)) }
-        if adult && !hasWork && !c.retired && !inCollege && c.prison == nil { mo.append(c.social.ft == true ? ("Creator life", 2) : ("Unemployed", -8)) }
+        if adult && !hasWork && c.biz == nil && !c.retired && !inCollege && c.prison == nil { mo.append(c.social.ft == true ? ("Creator life", 2) : ("Unemployed", -8)) }
         if let j = c.job, !j.partTime { mo.append(("Job", j.perf >= 70 ? 4 : j.perf < 35 ? -5 : 1)) }
-        if let b = c.biz { mo.append(("Your company", b.perf >= 70 ? 4 : b.perf < 35 ? -5 : 1)) }
+        if let b = c.biz, b.run != true { mo.append(("Your company", b.perf >= 70 ? 4 : b.perf < 35 ? -5 : 1)) }
         else if c.job == nil && actorWorking { let r = actRep(c.actor); mo.append(("Acting career", r >= 75 ? 4 : r < 35 ? -5 : 1)) }
         if c.st.health < 45 { mo.append(("Poor health", -rr(Double(45 - c.st.health) / 3))) }
         for id in c.conds { let k = conds[id]; if k["m"].int != 0 { mo.append((k["name"].string, -k["m"].int)) } }
@@ -142,7 +143,7 @@ extension Game {
         // Energy
         var en: [Factor] = [("Age \(a)", energyBase(a)), ("Fitness", rr(Double(c.fit - 50) / 5))]
         if let j = c.job { en.append((j.partTime ? "Part-time job" : "Full-time job", j.partTime ? -5 : -15)) }
-        if c.biz != nil && c.prison == nil { en.append(("Running a company", -15)) }
+        if c.biz != nil && c.biz?.run != true && c.prison == nil { en.append(("Running a company", -15)) }
         if onSet && c.prison == nil { en.append(("On set", -5)) }
         if inSchool || inCollege { en.append(("School", -10)) }
         if kidsYoung > 0 { en.append(("Young kids", -min(15, kidsYoung * 5))) }

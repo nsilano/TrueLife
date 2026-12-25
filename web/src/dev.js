@@ -11,6 +11,7 @@ function devJump(target,safe){const c=C();target=Math.min(120,Math.round(+target
  S.pending=null;
  return R(c.alive?`Jumped ahead to age ${c.age}.`:`You died at ${c.age} on the way.`)}
 function devMaxStats(){const c=C();for(const k of["health","mood","smarts","charm","energy"])c.st[k]=100;c.fit=100;c.stress=0;return R("Stats maxed out.")}
+function devMaxBiz(){const c=C(),b=c.biz;if(!b)return R("You don't run a company.",false);b.perf=100;b.brand=100;b.up=100;if(b.hired)b.board=100;if(b.pub)b.pub.conf=100;if(b.heir)b.heir.ready=100;for(const s of b.staff){s.morale=100;s.skill=100}return R("Company bars maxed out.")}
 function devLicense(){const c=C();c.license=true;return R("You now have a driver's license.")}
 function devClearRecord(){const c=C();c.record=0;c.hist={};c.fugitive=false;return R("Criminal record cleared.")}
 function devDiploma(){const c=C();c.ed.diploma=true;if(c.ed.stage!=="college")c.ed.stage="finished";return R("High school diploma granted.")}
@@ -19,6 +20,13 @@ function devSocTier(k){if(!SOC_TIERS[k])return R("Pick a level.",false);const s=
 function devSocBreak(){const s=soc();s.broke=false;s.forceBreak=true;return R("Your next post will blow up.")}
 function devFame(v){const c=C();if(v==="off"){delete c.fameDev;return R(`Fame is back to normal: ${fameWord()} (${fame()}/100).`)}c.fameDev=Math.max(0,Math.min(100,+v||0));return R(`Fame set to ${fameWord()} (${fame()}/100).`)}
 function devChildActor(){return childActorOffer(true)?R("Child actor event ready."):R("Requires age 6–8, a living parent and no previous offer or waiting event.",false)}
+function devSaga(){const c=C(),a=c.actor??={skill:0,renown:0,credits:[],agent:null};if(a.universe?.stage==="signed")return R("You're already under a franchise contract.",false);if(c.age<18)return R("You need to be 18.",false);
+ a.universe={i:ri(0,UNIVERSES.length-1),h:null,star:true,open:false,stage:"offered",n:0,total:0,long:ri(10,12),rate:px(2000000),share:1,exclusive:false,pop:50,fans:0,last:c.age,history:[]};return R("A franchise offer is waiting under Actor → Franchise.")}
+// Every bar casting looks at, for testing parts that ask for one.
+const DEV_BARS={charm:"Max charm",smarts:"Max smarts",fit:"Max fitness",health:"Max health",mood:"Max mood",karma:"Max karma",energy:"Max energy",looks:"Max looks",stress:"No stress",rep:"Max standing"};
+function devCastBar(k){const c=C(),all=k==="all"||k==="none",v=k==="none"?0:100;
+ for(const b of all?Object.keys(DEV_BARS):[k]){if(["fit","karma","looks"].includes(b))c[b]=v;else if(b==="stress")c.stress=100-v;else if(b==="rep"){if(k!=="none")(c.actor??={skill:0,renown:0,credits:[],agent:null}).rep=100}else if(!(k==="none"&&b==="health"))c.st[b]=v}
+ if(k==="none")c.st.health=20;return R(k==="all"?"Every casting bar is maxed out.":k==="none"?"Casting bars are at their lowest. Health is 20 so you survive.":DEV_BARS[k]+": done.")}
 function devActorSkill(){const c=C();const a=c.actor??={skill:0,renown:0,credits:[],agent:null};a.skill=100;return R("Acting skill set to 100/100.")}
 function devFameEvent(){const c=C();if(S.pending)return R("Answer the event that's waiting first.",false);if(fame()<30)return R("You need to be at least locally known (30). Set fame first.",false);
  const pool=EVENTS.filter(e=>e.requires&&e.requires.minFame!=null&&e.choices&&C().age>=e.minAge&&C().age<=e.maxAge&&meets(e.requires)&&[...tokensOf(e)].every(canBind));if(!pool.length)return R("No fame events fit right now.",false);present(pick(pool));return R("A fame event is waiting.")}

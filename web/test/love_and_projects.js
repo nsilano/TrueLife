@@ -2,6 +2,7 @@
 const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
 const h=fs.readFileSync(__dirname+"/../dist/index.html","utf8");
 vm.runInNewContext(h.slice(h.indexOf("const CONTENT = "),h.indexOf("// ---------- Save ----------"))+`
+projectLuck=()=>({pop:0,crit:0,why:""});onsetPrompt=()=>{};
 newLife("Taylor","Test","female",{country:"United States"});
 const c=C();c.age=14;S.pending=null;c.money=2e6;S.rng=4;
 assert(!loveSearch("app").ok);assert(loveSearch("date").ok);assert(S.pending.person.age>=13&&S.pending.person.age<=17);choose(4);
@@ -21,7 +22,7 @@ const kid=mkPerson("child","male",8,c.last,50);c.people.push(kid);const smart=ki
 assert(personDo("allowance",kid.id,"go",{},{}).ok);assert.equal(kid.close,64);assert(!personActions(kid).includes("intimacy"));
 c.yr=newYear();S.pending=null;S.pq=[];c.actor={skill:80,renown:50,credits:[{title:"Past",role:"Lead",age:23,net:1000}],agent:null};
 const a=c.actor, tv=castingBoard("tv")[0], film=castingBoard("film")[0];c.yr.uses["offer"+tv.key]=1;c.yr.uses["offer"+film.key]=1;
-assert(actorAction("take|"+tv.key).ok);assert(actorAction("take|"+film.key).ok);
+assert(actorAction("take|"+tv.key).ok);S.pending=null;S.pq=[];assert(actorAction("take|"+film.key).ok);
 for(let i=0;i<3;i++)assert(actorAction("practice").ok);assert(!actorAction("practice").ok);assert(actorAction("develop").ok);assert(actorAction("promote").ok);
 const showPerf=a.show.perf;actorAction("focus");assert.equal(activeProduction(),a.film);
 for(let i=0;i<3;i++)assert(actorAction("practice").ok);assert(!actorAction("practice").ok);assert(actorAction("develop").ok);assert(actorAction("promote").ok);assert.equal(a.show.perf,showPerf);

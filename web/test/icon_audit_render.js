@@ -13,7 +13,7 @@ art("activities",null,"Love","heart_pink");
 art("group","mindbody","Yoga & Meditation","yoga");
 art("group","mindbody","Write in a Journal","journal");
 art("love",null,"Dating App","dating_app");
-art("actor",null,"Commit to the role","role_commitment");
+art("project","tv","Commit to the role","role_commitment");
 art("actorteam",null,"Manager","actor_manager");
 art("actorteam",null,"Publicist","actor_publicist");
 art("actorteam",null,"Lawyer","lawyer");

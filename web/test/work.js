@@ -28,8 +28,9 @@ for(let i=0;i<30&&!C().job;i++){c.yr.applied=[];applyJob(j0.id)}
 let conv=false;for(let i=0;i<80&&C().job&&!conv;i++){const cw2=C().job.team.find(p=>p.rel==="coworker");if(!cw2)break;cw2.close=62;c.st.energy=100;const n0=c.people.length;interact("befriend",cw2.id);conv=c.people.length>n0}
 ok("befriending a close coworker makes them a friend",conv);
 // vehicle
-c.car=null;c.age=30;c.money=900000;const L=stock("car_lo1")[0];
-r=buyListing("car_lo1",L.id,"loan");ok("financed purchase",c.car&&c.car.loan>0&&c.car.body,JSON.stringify(c.car));
+c.car=null;c.age=30;c.money=900000;c.job={...(c.job||{}),salary:250000,partTime:false}; // the lender checks income, and the random job may pay too little
+const L=stock("car_lo1")[0];
+r=buyListing("car_lo1",L.id,"loan");ok("financed purchase",c.car&&c.car.loan>0&&c.car.body,r.m);
 const k=c.car;ok("car age/body",carAge(k)===L.age&&k.body===L.body,carAge(k)+" "+k.body);
 r=driveCar();ok("drive runs",r&&r.m);r=maintainCar();ok("maintenance runs",r&&r.m);
 const owed=k.loan;r=payOffCar();ok("pay off clears loan",c.car.loan===0,r.m);

@@ -605,7 +605,7 @@ function promo(bonus){const j=C().job;if(!j)return R("You don't have a job.",fal
   if(ch(p)){const ot=jobTitle(j),os=j.salary;j.level++;j.yal=0;j.salary=tr(j.salary*130/100);add("mood",8);glow(3);return R(`You asked for a promotion and got it! You're now a ${jobTitle(j).toLowerCase()}.`,true,payModal("promo",j,ot,os))}
   j.perf=clamp(j.perf-3);add("mood",-4);return R(`You asked for a promotion. Your boss said "not this year."`)})}
 function quit(){const j=C().job;if(!j)return R("You don't have a job.",false);return act(0,()=>{endJob();calm(8);return R(`You quit your job as ${jobTitle(j).toLowerCase()}.`)})}
-function retire(){const c=C();if(c.age<55)return R("You can retire at 55.",false);if(c.retired)return R("You're already retired.",false);if(c.biz)return R(c.biz.pub||c.biz.hired?`You still run ${c.biz.name}. Step down first, then retire.`:`You still run ${c.biz.name}. Sell the company first, then retire.`,false);
+function retire(){const c=C();if(c.age<55)return R("You can retire at 55.",false);if(c.retired)return R("You're already retired.",false);if(c.biz&&!c.biz.run)return R(c.biz.hired?`You still run ${c.biz.name}. Step down first, then retire.`:c.biz.pub?`You still run ${c.biz.name}. Hand it over or step down first, then retire.`:`You still run ${c.biz.name}. Hand it over or sell it first, then retire.`,false);
  return act(0,()=>{const sal=c.job?c.job.salary:0;c.pension=tr(sal*40/100);endJob();c.retired=true;add("mood",10);
   return R(sal>0?`You retired! Your pension pays ${money(c.pension)} a year.`:"You retired. No pension, but plenty of free time.")})}
 
@@ -749,7 +749,7 @@ function giftPrompt(id){const p=person(id);if(!giftAllowed(p))return R("You can'
 function giveSelectedGift(id,sel,ctx){const p=person(id),c=C();if(!giftAllowed(p))return R("You can't give them a gift right now.",false);
  const key="cast:gift:"+id;if(p.actorContact&&yrCount(key))return R("You've already given them a gift this year.",false);
  const i=ctx?.gifts?.[sel],g=GIFTS[i];if(!Number.isInteger(sel)||!g)return R("Pick a gift first.",false);const cost=px(g[1]);if(c.money<cost)return R(g[0]+" costs "+money(cost)+".",false);
- return act(0,()=>{c.money-=cost;if(p.actorContact){yrBump(key);p.actorBonded=true}const old=p.close,d=ri(g[2],g[3]);closer(id,d);if(d>0){add("mood",1);if(p.rel==="boss"&&c.job)c.job.perf=clamp(c.job.perf+3);if(p.rel==="teacher")c.ed.grades=clamp(c.ed.grades+ri(0,2));if(isTenant(p))p.sat=clamp(p.sat+ri(3,7))}
+ return act(0,()=>{c.money-=cost;if(p.actorContact){yrBump(key)}const old=p.close,d=ri(g[2],g[3]);closer(id,d);if(d>0){add("mood",1);if(p.rel==="boss"&&c.job)c.job.perf=clamp(c.job.perf+3);if(p.rel==="teacher")c.ed.grades=clamp(c.ed.grades+ri(0,2));if(isTenant(p))p.sat=clamp(p.sat+ri(3,7))}
  else if(d<0){add("mood",-1);if(isTenant(p))p.sat=clamp(p.sat-3)}
  const t="You gave "+p.first+" "+g[0]+". "+p.first+" "+g[4]+".";
  return R(t,true,{title:d>0?"Gift well received":d<0?"Bad gift":"A strange gift",body:t,tone:d<0?"no":d>0?"yes":"",meters:[["Relationship",p.close,null,p.close-old]]})})}

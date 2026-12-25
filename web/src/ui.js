@@ -274,7 +274,7 @@ function workScreen(){const c=C();let h="";
  if(childActorActive())h+=li({a:"go",x:"actor",nav:true,icon:"film",art:"actor_career",title:"Child Actor",sub:"Parent-managed career · Acting skill",bar:c.actor.skill});
  for(const[k,p]of[["tv",c.actor?.show],["film",c.actor?.film]])if(p)h+=li({a:"go",x:"project|"+k,nav:true,icon:k==="tv"?"tv":"film",art:k==="tv"?"tv_season":"film_reel",title:p.title,sub:p.part+" · Performance",bar:p.perf});
  if(!childActorActive()&&c.actor&&(c.actor.show||c.actor.film||(!c.job&&!c.retired&&c.actor.credits.some(x=>x.age>=c.age-2))))h+=li({a:"go",x:"actor",nav:true,icon:"mask",art:"actor_career",title:"Actor",sub:"Your acting career"});
- if(c.biz)h+=li({a:"go",x:"biz",nav:true,icon:"briefcase",title:"CEO of "+c.biz.name,sub:"Performance",bar:c.biz.perf});
+ if(c.biz)h+=li({a:"go",x:"biz",nav:true,icon:"briefcase",title:(c.biz.run?"Owner of ":"CEO of ")+c.biz.name,sub:"Performance",bar:c.biz.perf});
  if(c.job){const j=c.job;teamOf();
   h+=li({a:"go",x:"job",nav:true,icon:"briefcase",art:JOB_ART[j.id],title:jobTitle(j),sub:`${j.emp||"Your job"} · ${money(j.salary)}/yr`,bar:j.perf})}
  else if(c.retired)h+=card("Retired",`<div>${c.pension?`Your pension pays ${money(c.pension)} a year.`:"You're enjoying retirement."}</div>`);
@@ -475,7 +475,7 @@ const anythingScreen=()=>({title:"Try Anything",html:anythingBlock()||card(null,
 // ----- People -----
 function personRow(p){return`<button class="pr" data-a="go" data-x="person|${p.id}">${p.rel==="pet"?petAv(p,40):avatar(initials(p.first,p.last),40,relColor[p.rel])}<span class="tx"><span class="top"><b>${esc(p.first+(p.last?" "+p.last:""))}</b><span>${esc(relLabel(p))} · ${p.rel==="pet"?petAgeLabel(p):p.age}</span></span><span class="bar" style="display:block"><i style="width:${p.close}%;background:${barColor(p.close)}"></i></span></span><span style="color:var(--mut)">›</span></button>`}
 function group(t,ps){return ps.length?sec(t)+`<div class="plist">${ps.map(personRow).join("")}</div>`:""}
-function peopleScreen(){const c=C(),a=alive().filter(p=>p.rel!=="cast"||p.actorBonded||p.close>=70);let h="";
+function peopleScreen(){const c=C(),a=alive().filter(p=>p.rel!=="cast"||p.kept||p.actorRelation);let h="";
  
  const love=a.filter(p=>isRomantic(p.rel));
  h+=group("Family",a.filter(p=>["mother","father","sibling"].includes(p.rel)))+group(love[0]?.rel==="spouse"?"Married":"Dating",love)+group("Children",a.filter(p=>p.rel==="child"))+group("Pets",a.filter(p=>p.rel==="pet"))+group("Friends",a.filter(p=>p.rel==="friend"))+group("Industry contacts",a.filter(p=>p.rel==="cast"&&p.actorContact));

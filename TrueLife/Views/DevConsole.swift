@@ -63,7 +63,7 @@ struct DevConsole: View {
 
                 head("Acting")
                 Text("Acting skill: \(store.c.actor?.skill ?? 0)/100").font(Theme.font(12)).foregroundStyle(Theme.muted)
-                FlowRow { chip("Max acting skill (100%)") { go { g.devActorSkill() } }; chip("Force child actor event") { go { g.devChildActor(); }; if g.s.pending?.kind == "childactor" { open = false } } }
+                FlowRow { chip("Max acting skill (100%)") { go { g.devActorSkill() } }; chip("Franchise offer") { go { g.devSaga() } }; chip("Max all casting bars") { go { g.devCastBar("all") } }; chip("Zero casting bars") { go { g.devCastBar("none") } }; ForEach(Game.devBars, id: \.0) { b in chip(b.1) { go { g.devCastBar(b.0) } } }; chip("Force child actor event") { go { g.devChildActor(); }; if g.s.pending?.kind == "childactor" { open = false } } }
 
                 head("Social media potential")
                 Text("Now: \(store.c.social.tier.flatMap { Game.socTiers[$0]?.name } ?? "Not rolled yet")\(store.c.social.broke == true ? " · big break used" : "")").font(Theme.font(12)).foregroundStyle(Theme.muted)
@@ -75,6 +75,7 @@ struct DevConsole: View {
                 head("Quick fixes")
                 FlowRow {
                     chip("Max stats") { go { g.devMaxStats() } }
+                    chip("Max company bars") { go { g.devMaxBiz() } }
                     chip("Get license") { go { g.devLicense() } }
                     chip("Diploma") { go { g.devDiploma() } }
                     chip("Clear record") { go { g.devClearRecord() } }

@@ -4,7 +4,7 @@ h=h.slice(0,i)+";window.__T={S:()=>S,C,ui,casinoOpen,casinoBet,casinoAct,casinoA
 const P="/tmp/claude-0/s/982147823756/scratchpad/";fs.writeFileSync(P+"ca.html",h);
 const b=await chromium.launch(),pg=await b.newPage({viewport:{width:420,height:860}}),errs=[];pg.on("pageerror",e=>errs.push(e.message));
 await pg.goto("file://"+P+"ca.html");await pg.waitForTimeout(300);await pg.click('[data-a="born"]');await pg.waitForTimeout(200);
-await pg.evaluate(()=>{const c=__T.C();c.age=30;c.money=100000;c.st.energy=100});
+await pg.evaluate(()=>{const c=__T.C();c.country="United States";c.age=30;c.money=100000;c.st.energy=100});
 // engine stats
 const r=await pg.evaluate(()=>{const T=__T,c=T.C(),o={};
  for(const g of ["blackjack","craps","roulette","slots"]){let net=0,n=0;for(let k=0;k<3000;k++){c.money=1e6;c.st.energy=100;const cs=T.casinoOpen(g).casino;cs.seated=true;

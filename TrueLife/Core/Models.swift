@@ -27,6 +27,9 @@ public struct Person: Codable, Identifiable, Equatable {
     public var cz: Int? = nil
     public var actorContact: Bool? = nil
     public var actorBonded: Bool? = nil
+    /// You chose to stay in touch after the project, and the age the project wrapped.
+    public var kept: Bool? = nil
+    public var wrapAge: Int? = nil
     public var actorRelation: String? = nil
     public var actorFame: Int? = nil
     public var birthControl: Bool? = nil
@@ -374,6 +377,9 @@ public struct Character: Codable, Equatable {
     public var bizPast: [BizPast]? = nil
     /// A company sold with faked accounts: the buyer may still find out.
     public var bizHeat: BizHeat? = nil
+    /// Trades made on company secrets that could still be found out, and how many there have been.
+    public var bizInside: BizInside? = nil
+    public var bizTrades: Int? = nil
     /// A famous parent's residuals and name.
     public var royal: Royalty? = nil
     public var famName: FamousName? = nil

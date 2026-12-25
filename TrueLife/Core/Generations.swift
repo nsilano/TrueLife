@@ -116,14 +116,16 @@ extension Game {
         }
         if n.home.type == "parents" && a >= 18 { n.home = Home.simple("studio") }
         // The company passes to an adult heir; a child's shares are sold and held for them.
-        var extra = 0, firm: String? = nil
+        var extra = 0, firm: String? = nil, groomed = false
         if sh.assets, var b = old.biz, b.hired != true, !P.sold.contains(where: { $0.k == "biz" }) {
             if a >= 18 {
-                b.perf = 40; b.care = nil; b.wed = nil; b.salary = 0; b.heat = nil; b.fudge = nil; b.at = b.at ?? old.country
+                let own = b.heir != nil && b.heir?.id == k.id; groomed = own && (b.heir?.ready ?? 0) >= 50
+                b.perf = own ? 40 + jsRound(Double(b.heir?.ready ?? 0) * 0.4) : 40; b.heir = nil; b.run = nil; b.road = nil; b.qr = nil; b.pull = nil; b.bad = nil; b.out = nil; b.actAt = nil; b.pub?.lock = nil; b.based = b.invest - bizStake(b); b.pub?.tip = nil; b.pub?.ban = nil; b.care = nil; b.wed = nil; b.salary = 0; b.heat = nil; b.fudge = nil; b.at = b.at ?? old.country
                 // Dates on the company were counted in the parent's age.
                 let d = n.age - old.age
-                b.pub?.year += d; b.seen = b.seen?.mapValues { $0 + d }
-                for i in b.staff.indices { b.staff[i].morale = clamp(b.staff[i].morale - 10) }
+                b.pub?.year += d; b.seen = b.seen?.mapValues { $0 + d }; b.rx?.age += d; b.openAge = b.openAge.map { $0 + d }; b.seat = b.seat.map { $0 + d }
+                b.pat = b.pat?.map { var x = $0; x.until += d; if x.hid == true { x.old = true }; return x }; if b.rx?.hid == true { b.rx?.old = true }
+                if !groomed { for i in b.staff.indices { b.staff[i].morale = clamp(b.staff[i].morale - 10) } }
                 n.biz = b; firm = b.name; got.append("control of " + b.name)
             } else { extra = jsRound(Double(bizStake(b)) * 0.9); got.append(Fmt.money(extra) + " from the sale of " + b.name) }
         }
@@ -143,7 +145,7 @@ extension Game {
         if !P.sold.isEmpty { write("To pay \(P.tax > 0 ? "the tax and debts" : "the debts"), the estate sold \(Fmt.list(P.sold.map { $0.n })).") }
         if !sh.assets, let w = sh.to { write("\(old.first)'s will left everything to \(w.first) \(w.last). You inherited nothing.") }
         else { write("You inherited \(Fmt.money(sh.cash))\(got.isEmpty ? "" : " plus \(Fmt.list(got))")\(sh.split > 1 ? " (the cash was split \(sh.split) ways)" : "").") }
-        if let firm { write("The staff at \(firm) are watching to see if you can fill \(old.first)'s shoes.") }
+        if let firm { write(groomed ? "\(old.first) got you ready for this. The staff at \(firm) already trust you." : "The staff at \(firm) are watching to see if you can fill \(old.first)'s shoes.") }
         return R("You are now \(n.first) \(n.last), generation \(gen).")
     }
 }

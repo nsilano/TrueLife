@@ -29,6 +29,13 @@ extension Game {
         c.fit = 100; c.stress = 0
         return R("Stats maxed out.")
     }
+    public func devMaxBiz() -> Result {
+        guard var b = c.biz else { return NO("You don't run a company.") }
+        b.perf = 100; b.brand = 100; b.up = 100; b.heir?.ready = 100; b.pub?.conf = 100
+        if b.hired == true { b.board = 100 }
+        for k in b.staff.indices { b.staff[k].morale = 100; b.staff[k].skill = 100 }
+        c.biz = b; return R("Company bars maxed out.")
+    }
     public func devLicense() -> Result { c.license = true; return R("You now have a driver's license.") }
     public func devClearRecord() -> Result { c.record = 0; c.hist = nil; c.fugitive = false; return R("Criminal record cleared.") }
     public func devDiploma() -> Result {
@@ -45,6 +52,30 @@ extension Game {
         c.fameDev = max(0, min(100, v)); return R("Fame set to \(fameWord) (\(fame)/100).")
     }
     public func devChildActor() -> Result { childActorOffer(true) ? R("Child actor event ready.") : NO("Requires age 6–8, a living parent and no previous offer or waiting event.") }
+    /// Every bar casting looks at, for testing parts that ask for one.
+    public static let devBars: [(String, String)] = [("charm","Max charm"),("smarts","Max smarts"),("fit","Max fitness"),("health","Max health"),("mood","Max mood"),("karma","Max karma"),("energy","Max energy"),("looks","Max looks"),("stress","No stress"),("rep","Max standing")]
+    public func devCastBar(_ k: String) -> Result {
+        let all = k == "all" || k == "none", v = k == "none" ? 0 : 100
+        for b in all ? Game.devBars.map({ $0.0 }) : [k] {
+            switch b {
+            case "fit": c.fit = v
+            case "karma": c.karma = v
+            case "looks": c.looks = v
+            case "stress": c.stress = 100 - v
+            case "rep": if k != "none" { var a = c.actor ?? ActorCareer(); a.rep = 100; c.actor = a }
+            default: c.st[b] = k == "none" && b == "health" ? 20 : v
+            }
+        }
+        return R(k == "all" ? "Every casting bar is maxed out." : k == "none" ? "Casting bars are at their lowest. Health is 20 so you survive." : (Game.devBars.first { $0.0 == k }?.1 ?? k) + ": done.")
+    }
+    public func devSaga() -> Result {
+        var a = c.actor ?? ActorCareer()
+        if a.universe?.stage == "signed" { return NO("You're already under a franchise contract.") }
+        if c.age < 18 { return NO("You need to be 18.") }
+        var u = ActorCareer.Universe(i: ri(0, T("UNIVERSES").array.count - 1), stage: "offered", n: 0, total: 0, rate: Pr.px(2_000_000), share: 1, exclusive: false, pop: 50, fans: 0, last: c.age, history: [])
+        u.star = true; u.long = ri(10, 12); a.universe = u; c.actor = a
+        return R("A franchise offer is waiting under Actor → Franchise.")
+    }
     public func devActorSkill() -> Result {
         var a = c.actor ?? ActorCareer()
         a.skill = 100

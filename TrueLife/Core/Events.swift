@@ -200,6 +200,7 @@ extension Game {
         if p.id == "ceo" && (c.biz != nil || jailed || c.fugitive || c.retired) { return true }
         if p.kind == "link" {
             let id = p.id ?? ""
+            if id == "spoil", c.actor?.universe?.stage != "signed" || jailed || c.fugitive { return true }
             if ["care", "split", "wed"].contains(id) && c.biz == nil { return true }
             if id == "wed", person(x["who"] ?? "")?.alive != true { return true }
             if let slot = x["slot"], slot == "show" ? c.actor?.show == nil : c.actor?.film == nil { return true }

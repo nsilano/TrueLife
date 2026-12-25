@@ -13,7 +13,7 @@ extension Game {
         guard let a = c.actor, !c.retired else { return false }
         return a.film != nil || a.show != nil || a.credits.contains { $0.role != "Extra" && $0.age >= c.age - 1 }
     }
-    public var hasWork: Bool { c.job != nil || c.biz != nil || actorWorking }
+    public var hasWork: Bool { c.job != nil || (c.biz != nil && c.biz?.run != true) || actorWorking }
     func takePrompts() -> [Pending] {
         let r = [s.pending].compactMap { $0 } + (s.pq ?? [])
         s.pending = nil; s.pq = nil
@@ -51,12 +51,13 @@ extension Game {
     }
     /// A project is starting: does the rest of your life have room for it?
     func actorLink(_ tv: Bool) {
-        guard let a = c.actor, c.age >= 18, c.prison == nil, a.childActive != true else { return }
+        guard let a = c.actor, c.prison == nil, a.childActive != true else { return }
         if tv ? a.show == nil : a.film == nil { return }
-        if !tv && a.film?.voice == true { return }
+        if c.age < 18 || (!tv && a.film?.voice == true) { if ch(0.5) { onsetPrompt(tv) }; return }
         let title = tv ? a.show!.title : a.film!.title, gross = tv ? a.show!.rate * a.show!.episodes : a.film!.rate
         let slot = tv ? "show" : "film", cost = max(Pr.px(2000), jsRound(Double(gross) * 0.05))
-        if (c.st.health < 40 || c.stress > 75 || c.addict.alcohol > 60) && ch(0.6) {
+        if (c.st.health < 40 || c.stress > 75 || c.addict.alcohol > 60) && (a.fitAge == nil || c.age - a.fitAge! >= 6) && ch(0.5) {
+            c.actor?.fitAge = c.age
             let why = c.addict.alcohol > 60 ? "The drinking is starting to show." : c.st.health < 40 ? "Your body is telling you to stop." : "You haven't slept properly in weeks."
             linkP("fit", "Acting", "Fit to film?", why + " The first day on \(title) is close.",
                   [["Push through", "35% chance you collapse"], ["Ask for a delay", "Standing −3, a year later"], ["Get help", Fmt.money(cost)]],
@@ -65,7 +66,8 @@ extension Game {
             return
         }
         let clashed = tv ? a.show!.clash == true : a.film!.clash == true, fullTime = c.job.map { !$0.partTime } ?? false
-        if !clashed && (fullTime || c.biz != nil) && ch(0.7) {
+        if !clashed && (fullTime || (c.biz != nil && c.biz?.run != true)) && (a.clashAge == nil || c.age - a.clashAge! >= 4) && ch(0.6) {
+            c.actor?.clashAge = c.age
             if tv { c.actor?.show?.clash = true } else { c.actor?.film?.clash = true }
             let j = c.job
             let rows: [[String]] = j != nil ? [["Unpaid leave", "−" + Fmt.money(jsRound(Double(j!.salary) * 0.4))], ["Do both", "Stress +15, job −15"]]
@@ -75,12 +77,14 @@ extension Game {
             return
         }
         let F = linkFamily
-        if !F.isEmpty, c.setAge == nil || c.age - c.setAge! >= 2, ch(0.35) {
+        if !F.isEmpty, c.setAge == nil || c.age - c.setAge! >= 6, ch(0.35) {
             c.setAge = c.age
             linkP("set", "Acting", "Home or the set", "\(title) films far from home for months. \(Fmt.list(F.prefix(2).map { $0.first })) \(F.count > 1 ? "want" : "wants") to know what the plan is.",
                   [["Bring them along", Fmt.money(cost) + " · closer"], ["Fly home a lot", "Performance −6, stress +5"], ["Stay on set", "Performance +6, family −10"]],
                   opts([("Bring them along", c.money >= cost), ("Fly home whenever you can", true), ("Stay focused on the work", true)]), ["slot": slot, "cost": String(cost)])
+            return
         }
+        if ch(0.5) { onsetPrompt(tv) }
     }
     /// Once a year, if there is room among this year's prompts.
     func lifeLink(_ n: Int) {
@@ -94,7 +98,7 @@ extension Game {
         if n >= 2 || c.prison != nil { return }
         if let sh = c.actor?.show, sh.year == c.age { actorLink(true); if s.pending != nil { return } }
         guard let b = c.biz else { return }
-        if b.years >= 2, b.wed == nil, let m = partner, ch(m.close < 50 ? 0.25 : 0.12) {
+        if b.run != true, b.years >= 2, b.wed == nil, let m = partner, ch(m.close < 50 ? 0.25 : 0.12) {
             let cost = Pr.px(8000); c.biz?.wed = c.age
             linkP("wed", "Business", "Married to the business", "\(m.first) says you're married to \(b.name), not to \(m.g == "male" ? "him" : "her").",
                   [["Cut back", "Company performance −12"], ["Take a trip", Fmt.money(cost)], ["Keep going", "\(m.first) −15, performance +4"]],
@@ -118,6 +122,8 @@ extension Game {
         func bp(_ d: Int) { if let v = c.biz?.perf { c.biz?.perf = clamp(v + d) } }
         switch p.id ?? "" {
         case "ceo": ceoAnswer(x, i)
+        case "onset": onsetResolve(x, i)
+        case "spoil": spoilerResolve(x, i)
         case "wages":
             let name = x["name"] ?? "the company"
             if i == 0 { c.money -= n; add("karma", 10); write("You paid the last wages at \(name) out of your own pocket. The staff won't forget it.", "+Karma") }
