@@ -1,9 +1,13 @@
 package com.example.truelife
 
 import android.annotation.SuppressLint
+import android.app.AlertDialog
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.LayerDrawable
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -20,6 +24,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
+import androidx.webkit.WebViewCompat
 import java.io.File
 
 /** Shows the web game, which is packed inside the app by the packGame build step. */
@@ -37,6 +42,7 @@ class MainActivity : ComponentActivity() {
         setContentView(frame)
         keepClearOfSystemBars(frame)
         openGame(frame)
+        askForUpdateIfTooOld()
 
         onBackPressedDispatcher.addCallback(this) {
             web.evaluateJavascript("window.androidBack ? androidBack() : false") { handled ->
@@ -80,6 +86,24 @@ class MainActivity : ComponentActivity() {
         web.loadUrl(GAME_URL)
     }
 
+    /** The game's page needs a 2022 or later WebView, which older phones get through the Play Store like any app. */
+    private fun askForUpdateIfTooOld() {
+        val engine = WebViewCompat.getCurrentWebViewPackage(this) ?: return
+        val version = engine.versionName?.substringBefore('.')?.toIntOrNull() ?: return
+        if (version >= OLDEST_WEBVIEW) return
+        AlertDialog.Builder(this)
+            .setTitle(R.string.update_title)
+            .setMessage(R.string.update_message)
+            .setPositiveButton(R.string.update_button) { _, _ ->
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${engine.packageName}")))
+                } catch (e: ActivityNotFoundException) {
+                    // No Play Store on this phone; the message already says what to update.
+                }
+            }
+            .show()
+    }
+
     /** Pads the game away from the status bar, camera cutout, navigation bar and keyboard, and colors those strips to match. */
     private fun keepClearOfSystemBars(frame: FrameLayout) {
         val strips = LayerDrawable(arrayOf(ColorDrawable(getColor(R.color.stats)), ColorDrawable(getColor(R.color.panel))))
@@ -105,6 +129,7 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
+        private const val OLDEST_WEBVIEW = 108 // first with the dvh unit used by web/src/shell.html
         const val GAME_URL = "https://${WebViewAssetLoader.DEFAULT_DOMAIN}/game/index.html"
     }
 }

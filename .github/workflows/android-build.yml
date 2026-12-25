@@ -23,6 +23,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the test browser
+        run: |
+          npm install --prefix android --no-save --no-package-lock playwright
+          npx --prefix android playwright install --with-deps chromium
+      - name: Back button, saves and offline use
+        run: node android/test/page.js
+      - name: Every menu and popup on five screen sizes
+        run: node android/test/screens.js
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 40

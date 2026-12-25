@@ -29,7 +29,7 @@ def page():
         f'@font-face{{font-family:"Baloo 2";font-weight:{w};src:url(fonts/Baloo2-{n}.ttf)}}\n' for w, n in WEIGHTS.items()
     )
     # A tap shows the game's own pressed look, not the browser's blue box, and holding a button doesn't select its text.
-    faces += "*{-webkit-tap-highlight-color:transparent}\nbody{-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}\n"
+    faces += "*{-webkit-tap-highlight-color:transparent}\nbody{-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}\n#modal{align-items:safe center;overflow-y:auto}\n"
     html = "\n".join(lines) + "\n<style>\n" + faces + body
     extra = {n: f"<script>\n{(REPO / 'android' / 'page' / n).read_text()}</script>\n" for n in ("saves.js", "android.js")}
     html = swap(html, "<script>\n{\nconst CONTENT", extra["saves.js"] + "<script>\n{\nconst CONTENT")

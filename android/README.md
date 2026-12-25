@@ -9,6 +9,7 @@ The app is a small Android shell around the web game. Every build packs the curr
 | `page/saves.js`, `SaveStore.kt` | Keep the saved life in the app's files |
 | `tools/build_page.py` | Makes the Android page from the web source (uses `web/build.py`), with the fonts from `TrueLife/Resources/Fonts` |
 | `test/page.js` | Quick check in desktop Chromium at four phone sizes: `node android/test/page.js` |
+| `test/screens.js` | Opens every menu and popup in six kinds of life at five sizes and fails if one doesn't fit: `node android/test/screens.js [seed]`, about 75 seconds |
 | `app/src/androidTest/` | Plays the app in an Android emulator |
 
 Build: `cd android && ./gradlew assembleDebug` (needs Python 3, Java 17 and the Android SDK), or open `android/` in Android Studio. GitHub builds and tests every push: `.github/workflows/android-build.yml`. The installable app is that run's `TrueLife-debug-apk` file.
@@ -18,6 +19,6 @@ Build: `cd android && ./gradlew assembleDebug` (needs Python 3, Java 17 and the 
 ## Batches
 1. **App shell** (done): packed game, fonts, icon, Back, system bars, build and emulator check.
 2. **Saves** (done): kept in the app's own files instead of browser storage, safe if the app is killed; included in Android's backup.
-3. **Screens:** every screen on small, large and old phones, tablets, and large system text.
+3. **Screens** (done): every menu and popup opened at five sizes from 320×520 to 600×912; popups taller than the screen shrink to fit; phones with an old WebView are asked to update it. Text size follows the game, not the phone's large-text setting.
 4. **Feel and speed:** vibration, start-up time, long lives.
 5. **Google Play:** permanent app ID (still `com.example.truelife`), signing, release build, developer console hidden, placeholder car, plane and social app names replaced, store page, privacy form.

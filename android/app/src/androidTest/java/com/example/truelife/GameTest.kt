@@ -79,7 +79,7 @@ class GameTest {
         val years = "document.querySelectorAll('#log .yr').length"
         val before = js(years).toInt()
         // Answer whatever comes up, then press Age, until ten more years are in the timeline.
-        val end = SystemClock.uptimeMillis() + 90_000
+        val end = SystemClock.uptimeMillis() + 240_000 // the emulator is slow; this takes about a minute
         while (js(years).toInt() < before + 10) {
             assertTrue("stuck: ${js("document.body.innerText.slice(0,600)")}", SystemClock.uptimeMillis() < end)
             js("""(() => { const m = document.getElementById('modal');

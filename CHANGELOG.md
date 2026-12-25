@@ -6,7 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-25 by Claude · branch `claude/project-thread-1oapj4` (Android work, based on `claude/youthful-edison-smj6nu`) · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- **Android app, batches 1 and 2 of 5 (newest entries).** `android/` holds a small app that packs the current web game and runs it offline. A web change reaches Android with no porting. GitHub builds and plays it on every push (`.github/workflows/android-build.yml`).
+- **Android app, batches 1 to 3 of 5 (newest entries).** `android/` holds a small app that packs the current web game and runs it offline. A web change reaches Android with no porting. GitHub builds and plays it on every push (`.github/workflows/android-build.yml`).
 - **The iPhone app compiles (Swift, newest entry).** Built with Xcode 26.6 on a GitHub Mac on 2026-12-25, and an automatic tour opened 190 screens and popups in the iPhone simulator with 0 crashes. Nobody has looked at the pictures yet, so layout is unchecked. Older lines below that say "SwiftUI views not compiled" or "native build pending" are out of date on compiling only.
 - Deeper actor path (web + Swift, newest entry; SwiftUI views not compiled): stat-based casting with age brackets, safe or risky auditions, new casting lists every year, flops and cold streaks, slower and fading fame, set events, one awards season a year with a rival, and long franchise contracts with contract talks, a final film and spoiler prompts. Running a company yourself while under a franchise contract now costs stress and company performance. Pushed 2026-12-25 with the owner's approval.
 - Quarterly earnings and activist investors for public companies, stats and karma shaping a CEO's results and odds, and ten CEO stress-test fixes (web + Swift, newest entry; SwiftUI views only parse-checked).
@@ -86,7 +86,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/project-thread-1oapj4` (An
 - Dev console for testing (web + Swift), including a dedicated maximum acting skill command that does not alter fame, credits or representation.
 
 ### In progress / half-done
-- 2026-12-25 Claude: Android port. Batches 1 (app shell) and 2 (saves) are written; batches 3 to 5 (every screen, feel and speed, Google Play) are listed in `android/README.md`.
+- 2026-12-25 Claude: Android port. Batches 1 (app shell), 2 (saves) and 3 (every screen) are written; batches 4 (feel and speed) and 5 (Google Play) are listed in `android/README.md`.
 - 2026-12-24 Claude: the deeper actor and CEO paths are combined in one commit on top of the live playtest fixes. The code is finished in web and Swift; a stress test with odd play and the owner's approval come before the push.
 - 2026-12-20 Claude: playtest bugs fixed in web + Swift (Swift uncompiled); `node web/test/playtest.js 200 <seed>` is the 200-life stress test (see newest entry). Balance (lung cancer deaths, long prison years) not tuned.
 - **Character portraits:** the owner is generating layered, shoulders-up avatar art in ChatGPT. Parts: base face in 10 skin tones, eyes, brows, nose, mouth, facial hair, 30+ hairstyles in front and back layers, 20+ shirts and accessories, all on one 1024×1024 transparent canvas. When the PNGs arrive, build a random portrait composer (web first, then Swift) and show the portraits on people and inmates.
@@ -182,6 +182,26 @@ _Last updated: 2026-12-25 by Claude · branch `claude/project-thread-1oapj4` (An
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Added (Android app, batch 3: every screen fits every phone) – 2026-12-25, Claude
+**What the owner asked for:** the Android port, passively and in batches.
+
+**What changed for the player:**
+- Nothing in the web or iPhone game.
+- Android only: a popup taller than the screen shrinks until all of its buttons show (down to 60%, then it scrolls). Before this, 29 kinds of popup (cars, homes, businesses for sale, Emigrate, dating, Rent Markup and others) were cut off on small phones or in split screen.
+- Android only: a phone whose Android System WebView is older than version 108 gets an "Update needed" message with an "Open Play Store" button.
+
+**How it works (code):**
+- Android: `android/page/android.js` measures the popup after each change and sets its zoom. `MainActivity.askForUpdateIfTooOld()` shows the update message.
+- Web and Swift: None.
+
+**Web ↔ Swift parity:** Not affected. The web page in a browser still has the tall popups on screens shorter than about 660, which is outside the 375×667 rule.
+
+**Tests:** new `android/test/screens.js` opens about 11,350 menus and popups across six kinds of life (child, teen, grown, rich and famous, prisoner, old) at 320×520, 360×592, 412×843, 600×912 and 412×480. It fails on anything cut off, a button with no handler or a script error. Seeds 7 and 11: 0 problems. It now runs on GitHub too. Batches 1 and 2 passed all 6 emulator tests on GitHub (run 51835211795). The "Update needed" message has not been seen on an old phone.
+
+**Files touched:** `android/` (`page/android.js`, `tools/build_page.py`, `test/screens.js`, `MainActivity.kt`, `strings.xml`, `GameTest.kt`, `README.md`, `.gitignore`), `.github/workflows/android-build.yml`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** batches 4 and 5 in `android/README.md`.
+
 ### Added (Android app, batch 2: safer saves) – 2026-12-25, Claude
 **What the owner asked for:** the Android port, passively and in batches.
 

@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">TrueLife</string>
+    <string name="update_title">Update needed</string>
+    <string name="update_message">TrueLife needs a newer version of Android System WebView. Update it in the Play Store, then open the game again.</string>
+    <string name="update_button">Open Play Store</string>
 </resources>
