@@ -9,8 +9,6 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - Motion (web + Swift, newest entry): prompts, pages, stat bars and log lines ease in and out. Timings live in `MOTION` (`web/src/ui.js`) and `Motion` (`TrueLife/Theme/Theme.swift`); keep them the same.
 - **Button icons (web + Swift, newest entry):** a picture belongs to one feature only, and a button with no fitting picture is blank. Older lines below about distinct art for all jobs, clubs and gigs are out of date.
 - Tall popups shrink to fit short screens (web), so the last button is always reachable.
-- **The iPhone app compiles (Swift, newest entry).** Built with Xcode 26.6 on a GitHub Mac on 2026-12-25, and an automatic tour opened 190 screens and popups in the iPhone simulator with 0 crashes. Nobody has looked at the pictures yet, so layout is unchecked. Older lines below that say "SwiftUI views not compiled" or "native build pending" are out of date on compiling only.
-- Tall popups shrink to fit short screens (web, newest entry), so the last button is always reachable.
 - **The iPhone app builds, and its screens have been checked by eye (Swift, newest entry).** Built with Xcode 26.6 on a GitHub Mac on 2026-12-25. An automatic tour opened 189 screens and popups in the simulator with 0 crashes, on a normal iPhone and on an iPhone SE, and the layout bugs in the pictures are fixed. Not run on a real iPhone. The tour ran before the button icon cleanup was merged, so blank icons have not been looked at on iPhone. Older lines below that say "SwiftUI views not compiled" or "native build pending" are out of date on compiling only.
 - Deeper actor path (web + Swift, newest entry; SwiftUI views not compiled): stat-based casting with age brackets, safe or risky auditions, new casting lists every year, flops and cold streaks, slower and fading fame, set events, one awards season a year with a rival, and long franchise contracts with contract talks, a final film and spoiler prompts. Running a company yourself while under a franchise contract now costs stress and company performance. Pushed 2026-12-25 with the owner's approval.
 - Quarterly earnings and activist investors for public companies, stats and karma shaping a CEO's results and odds, and ten CEO stress-test fixes (web + Swift, newest entry; SwiftUI views only parse-checked).
@@ -209,7 +207,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 **Files touched:** `web/src/ui.js`, `web/src/shell.html`, `web/dist/index.html`, `web/test/motion.js`, `TrueLife/Theme/Theme.swift`, `TrueLife/App/GameStore.swift`, `TrueLife/Views/Components.swift`, `TrueLife/Views/MainView.swift`, `TrueLife/Views/RootView.swift`, `TrueLife/Views/WorkplaceScreens.swift`, `CHANGELOG.md`.
 
-**Not done / follow-ups:** check the feel on a real iPhone.
+**Not done / follow-ups:** check the feel on a real iPhone. The merge with the newest iPhone popup fixes was still compiling on GitHub when this was pushed (run 51841170056); before that merge the app compiled and opened 190 screens in the simulator with 0 crashes.
 
 ### Fixed (iPhone popups and lists that looked wrong, and a blank line in the life log) – 2026-12-25, Claude
 **What the owner asked for:** "Tackle all of that now", which included the iPhone version, then "Try it now I added that" to let the simulator pictures be reviewed.
