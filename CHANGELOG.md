@@ -6,9 +6,10 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- Inside a menu, result popups keep their bars still; the total plays once on the main bars when the player leaves (web only, newest entry; branch `claude/project-thread-58uie0` until the owner has seen it).
-- Stat bars always move the way their +/- says (web only, newest entry). The +/- is the total since the player last saw the bars.
-- Family portraits look related (web only, newest entry): faces are saved as `dna` on the player and everyone in Relationships, and children inherit from both parents.
+- Inside a menu, result popups keep their bars still; the total plays once on the main bars when the player leaves (web only, newest entry).
+- Looks fit names, countries and gender (web only, newest entry): `COUNTRY_LOOKS` and `LOOKS_OF` in `web/src/engine.js`. A new country needs a line in `COUNTRY_LOOKS`.
+- Family portraits look related (web only): faces are saved as `dna` on the player and everyone in Relationships, and children inherit from both parents.
+- Stat bars always move the way their +/- says (web only). The +/- is the total since the player last saw the bars.
 - Headstone screen: Continue and Turn back the clock stay on screen on every phone size (web only, newest entry).
 - Garage sales log once (web and Android source). Swift already called sellGarage directly.
 - Web + Swift source: newborns have one of four short styles and Adult previews show age 25.
@@ -102,7 +103,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - 2026-12-25 Claude: Android port. Batches 1 (app shell), 2 (saves), 3 (every screen) and 4 (speed) are done and batch 5 (Google Play) is started; what is left is listed in `android/README.md`.
 - 2026-12-24 Claude: the deeper actor and CEO paths are combined in one commit on top of the live playtest fixes. The code is finished in web and Swift; a stress test with odd play and the owner's approval come before the push.
 - 2026-12-20 Claude: playtest bugs fixed in web + Swift (Swift uncompiled); `node web/test/playtest.js 200 <seed>` is the 200-life stress test (see newest entry). Balance (lung cancer deaths, long prison years) not tuned.
-- Character portraits: standalone studio remains at /TrueLife/portraits/. In-game faces use the v4 layers. Unstructured narrative mentions may lack a face or match the wrong person. Family faces are inherited on the web (Swift still draws every face from the name). No full eight-stage aging or country-based looks yet.
+- Character portraits: standalone studio remains at /TrueLife/portraits/. In-game faces use the v4 layers. Unstructured narrative mentions may lack a face or match the wrong person. Family faces are inherited on the web (Swift still draws every face from the name). Looks follow names and countries on the web only. No full eight-stage aging yet. Only six hairstyles exist: there are no long styles for men, no braids or locs, no wavy or tied-back hair, no headscarves and no gray-haired styles.
 - **Riot mini-game:** planned as a snake-style game where you gather 10 inmates and then the riot happens (injuries, deaths, extended sentence). For now it is a prompt (`riotPrompt`/`resolveRiot` in `web/src/actions.js`; `Core/PrisonLife.swift`). Build the game once portraits exist.
 - Icon work: approved 180 designs integrated; remaining artwork checklist is historical and should be reconciled against the actual 850-file inventory. Do not redraw `prison_cell` (already present). Dynamic named-person selectors intentionally retain generic symbols pending portrait system.
 - Icon UI Playwright and Swift build remain unverified due to missing browser executable and Swift toolchain in this executor.
@@ -197,7 +198,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ## [Unreleased]
 ### Changed (stat animations wait until you leave a menu) – 2026-12-25, Claude
-**What the owner asked for:** while the player is in any menu, not just Activities, hold the stat increase or decrease animation until they leave, then add up everything they did and change the stats.
+**What the owner asked for:** while the player is in any menu, not just Activities, hold the stat increase or decrease animation until they leave, then add up everything they did and change the stats. Approved to go live on 2026-12-25.
 
 **What changed for the player:**
 - A result popup opened inside a menu still shows the new value and its +/-, but its stat bars stand still. The movement plays once, as a total, on the main bars after leaving (the total itself is in the entry below).
@@ -215,6 +216,45 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 **Not done / follow-ups:** iPhone port, in the next batch.
 
+### Fixed (Android emulator check fails since the portraits) – 2026-12-25, Claude
+**What the owner asked for:** the Android port; its automatic check has failed since the character portraits went in.
+
+**What changed for the player:** None. The game was not at fault.
+
+**How it works (code):**
+- `.github/workflows/android-build.yml`: the emulator now uses the `swangle_indirect` graphics renderer. With the old one (`swiftshader_indirect`) the emulator program itself crashed once portraits were on screen: 4 of 4 runs with portraits, 0 of 2 without. With the new one, 2 of 2 runs with portraits passed. Memory was not the cause (over 7 GB free).
+- `GameTest.kt`: the ten-year test tapped a dropdown for ever when a fight popup came up. It now skips dropdowns, and allows more time because the new renderer is slower.
+
+**Web ↔ Swift parity:** Not affected.
+
+**Tests:** GitHub run 51858581220: all 7 emulator tests pass with portraits on.
+
+**Files touched:** `.github/workflows/android-build.yml`, `GameTest.kt`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** portraits have not been seen on a real Android phone.
+
+### Changed (looks fit each character's name, culture and gender) – 2026-12-25, Claude
+**What the owner asked for:** "Make sure the hairstyles match the gender, the culture, the race, all of that stuff. It should make sense. I want the characters' looks and feels and everything to match their names and their cultures and where they live."
+
+**What changed for the player:**
+- Skin, hair color, eye color, hair type and hairstyle now fit the character's surname and country. The surname decides first (Chioma Okafor looks Nigerian wherever you live); an unknown surname uses the country the player lives in. Some countries have more than one background, split by surname (South Africa, Singapore, Canada, New Zealand, Australia, United Arab Emirates) or by chance (United States: 1 in 4 people Black; United Kingdom: 1 in 8).
+- Long hair, the bob and the puffs are only for women. Men get the buzz cut, the quiff or curls. Women get long hair, the bob, curls or puffs. Straight hair never gets curls or puffs, and men with coily hair never get the quiff.
+- New blond hair color. Red and blond hair and blue and green eyes no longer appear on friends and strangers with dark skin.
+- People known only by name (staff, tenants, strangers in prompts) are drawn as the gender their first name or role suggests.
+- New lives get a face that fits the chosen country. In existing saves the player's own face stays; only a man or boy with long hair or a bob gets a short style. Friends, partners and coloring in the family are drawn once more. Parents and siblings keep the skin tone from the first family fix. Children are blended again if the partner changed.
+
+**How it works (code):**
+- Web: `engine.js` → `LOOKS_OF` (weights per background), `COUNTRY_LOOKS` (backgrounds per country and surname exceptions), `lookOf`, `cultureDna` (replaces `ownDna` for everyone but old players), `sexOf`, `hairOf` with `DAUGHTER_HAIR` / `SON_HAIR`, `faceText`; `childDna` and `parentDna` also pass on hair type; `settleFaces` redraws old saves once and also covers classmates, teachers, coworkers, tenants, inmates and staff. `newLife` uses `cultureDna`. `ui.js` → `faceModel`, `previewPortrait`, roles in `promptPeople`, a seventh palette (used only for blond hair). `activities.js` → adoption offers carry their face. `actions.js` → adopted baby. `extras.js` → `continueAs`.
+- Swift: nothing yet.
+- Save: `dna` has a 15th number (0 straight, 1 wavy, 2 coily); `c.looksV` = 2 marks a save whose faces were redrawn. No draw uses the simulation RNG.
+
+**Web ↔ Swift parity:** web only (Swift TODO: all of the above, together with the family fix, plus the blond palette in `PortraitVectors.json`).
+
+**Tests:** `web/test/portraits.js` adds looks per country, name lookups, hairstyles for each gender in all 26 countries, gender from names, and saves from the first family fix: pass. The other web test files pass (`business` and `social_shot` ran out of time in the big run and passed when run again). `play.js` and `playtest.js` were not run. A page of 12 countries was checked by eye.
+
+**Files touched:** CHANGELOG.md, web/src/engine.js, web/src/actions.js, web/src/activities.js, web/src/extras.js, web/src/ui.js, web/dist/index.html, web/test/portraits.js.
+
+**Not done / follow-ups:** Swift port. Art still missing: more men's styles, braids, locs, afro, wavy and tied-back hair, older styles, headscarves and turbans, more skin tones.
 ### Fixed (a stat bar went down in red beside a "+") – 2026-12-25, Claude
 **What the owner asked for:** "when I gain a stat, like if my mood goes up, the bar will go down ... It'll say plus whatever, but then the bar will go down and red. So fix that."
 
@@ -235,6 +275,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 **Files touched:** `web/src/ui.js`, `web/dist/index.html`, `web/test/bar_direction.js`, `CHANGELOG.md`.
 
 **Not done / follow-ups:** iPhone check, in the next batch.
+
 
 ### Fixed (family portraits did not look related) – 2026-12-25, Claude
 **What the owner asked for:** "Im white but my entire family is black. That needs to be fixed please."
@@ -276,6 +317,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 **Files touched:** `web/src/ui.js`, `web/src/shell.html`, `web/dist/index.html`, `web/test/grave_shot.js`, `CHANGELOG.md`.
 
 **Not done / follow-ups:** check the iPhone headstone with a portrait on an iPhone SE in the next batch.
+
 
 ### Fixed (Gulfstream sale appeared twice) – 2026-12-25, ChatGPT
 **What the owner asked for:** A Gulfstream G500 sale appeared twice in the life summary.
