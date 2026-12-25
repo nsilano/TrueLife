@@ -92,7 +92,7 @@ class GameTest {
 
     @Test fun backStepsOutOfAMenuThenLeavesTheApp() {
         startLife()
-        js("(() => { let b; while (!document.getElementById('modal').hidden && (b = document.querySelector('#modal [data-a]:not(:disabled):not([data-a="ddt"])'))) b.click() })()")
+        js("(() => { let b; while (!document.getElementById('modal').hidden && (b = document.querySelector('#modal [data-a]:not(:disabled):not([data-a=ddt])'))) b.click() })()")
         tap("""nav [data-x="activities"]""")
         waitFor("!document.getElementById('page').hidden")
         picture("activities")
@@ -124,9 +124,9 @@ class GameTest {
         val name = "document.querySelector('#hdr b').textContent"
         startLife()
         val first = js(name)
-        js("(() => { let b; while (!document.getElementById('modal').hidden && (b = document.querySelector('#modal [data-a]:not(:disabled):not([data-a="ddt"])'))) b.click(); document.getElementById('age').click() })()")
+        js("(() => { let b; while (!document.getElementById('modal').hidden && (b = document.querySelector('#modal [data-a]:not(:disabled):not([data-a=ddt])'))) b.click(); document.getElementById('age').click() })()")
         waitFor("document.querySelectorAll('#log .yr').length > 1")
-        js("(() => { let b; while (!document.getElementById('modal').hidden && (b = document.querySelector('#modal [data-a]:not(:disabled):not([data-a="ddt"])'))) b.click() })()")
+        js("(() => { let b; while (!document.getElementById('modal').hidden && (b = document.querySelector('#modal [data-a]:not(:disabled):not([data-a=ddt])'))) b.click() })()")
         tap("#menub")
         tap("""#pgbody [data-a="newlife"]""")
         startLife()
