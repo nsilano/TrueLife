@@ -18,17 +18,17 @@ public struct PilotProfile {
 }
 
 public struct EmployeeRole {
-    public let title: String, salary: Int, fee: Int, icon: String, art: String, desc: String
+    public let title: String, salary: Int, fee: Int, icon: String, art: String?, desc: String
 }
 
 extension Game {
     public static let staffRoles = ["pilot", "finance", "social", "captain", "mechanic"]
     public static let staffCatalog: [String: EmployeeRole] = [
-        "pilot": .init(title: "Private Pilot", salary: 100000, fee: 0, icon: "plane", art: "license_pilot", desc: "Annual compensation is based on your highest-cost certification. Each aircraft model needs its own certification and flight fee; larger aircraft may require two pilots."),
-        "finance": .init(title: "Finance Manager", salary: 3000, fee: 0, icon: "chart", art: "growth_green", desc: "Invests surplus cash after yearly bills according to your terms. Investment returns are not guaranteed."),
-        "social": .init(title: "Social Media Manager", salary: 12000, fee: 0, icon: "phone", art: "social_post", desc: "Schedules posts on existing accounts according to your terms, within platform limits. Eligible accounts earn normal platform payouts."),
-        "captain": .init(title: "Boat Captain", salary: 40000, fee: 1000, icon: "vehicle", art: "license_boat", desc: "A licensed captain stays on standby for your boats. Pay a separate service fee on each outing."),
-        "mechanic": .init(title: "Fleet Mechanic", salary: 10000, fee: 0, icon: "wrench", art: "vehicle_repair", desc: "Services owned cars according to your condition threshold and budget.")
+        "pilot": .init(title: "Private Pilot", salary: 100000, fee: 0, icon: "plane", art: nil, desc: "Annual compensation is based on your highest-cost certification. Each aircraft model needs its own certification and flight fee; larger aircraft may require two pilots."),
+        "finance": .init(title: "Finance Manager", salary: 3000, fee: 0, icon: "chart", art: nil, desc: "Invests surplus cash after yearly bills according to your terms. Investment returns are not guaranteed."),
+        "social": .init(title: "Social Media Manager", salary: 12000, fee: 0, icon: "phone", art: nil, desc: "Schedules posts on existing accounts according to your terms, within platform limits. Eligible accounts earn normal platform payouts."),
+        "captain": .init(title: "Boat Captain", salary: 40000, fee: 1000, icon: "vehicle", art: nil, desc: "A licensed captain stays on standby for your boats. Pay a separate service fee on each outing."),
+        "mechanic": .init(title: "Fleet Mechanic", salary: 10000, fee: 0, icon: "wrench", art: nil, desc: "Services owned cars according to your condition threshold and budget.")
     ]
     public func employee(_ k: String) -> Employee? { c.staff?[k] }
     static let pilotTypes: [String: PilotProfile] = [
@@ -84,7 +84,7 @@ extension Game {
         guard employee("pilot") != nil, pilotModels.contains(name), !pilotCertified(name) else { return NO("Choose an owned aircraft your pilot is not certified for.") }
         let t = pilotTrainCosts(name), crew = pilotProfile(name).crew
         var p = PurchaseInfo(sid: "staff", lid: name, icon: "plane", title: name, cat: "Pilot Training", desc: "Train and certify your crew for this aircraft model. " + (crew == 2 ? "Includes a qualified second pilot. " : "") + "The flight is not included.")
-        p.art = "license_pilot"; p.act = "pilottrain"
+        p.act = "pilottrain"
         p.rows = [("Certification", Fmt.money(t.training)), ("Payroll increase this year", Fmt.money(t.uplift)), ("New annual compensation", Fmt.money(t.salary)), ("Total due", Fmt.money(t.total))]
         p.buttons = [("Pay and train", name)]
         var r = R(""); r.ask = p; return r

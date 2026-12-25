@@ -13,6 +13,7 @@ extension Theme {
 enum ArtImage {
     private static var cache: [String: UIImage] = [:]
     static func image(_ name: String) -> UIImage? {
+        guard !name.isEmpty, name != "-" else { return nil }
         if let i = cache[name] { return i }
         let path = Bundle.main.path(forResource: name, ofType: "png", inDirectory: "Icons") ?? Bundle.main.path(forResource: name, ofType: "png")
         guard let path, let i = UIImage(contentsOfFile: path) else { return nil }
@@ -54,7 +55,8 @@ struct Row: View {
 
     var body: some View {
         let content = HStack(spacing: 12) {
-            IconTile(icon: icon, art: art ?? (key == "-" ? nil : Art.menuIcon(key, title)), warn: warn)
+            // A row shows its own picture or a blank space, never a stand-in symbol. Pass art "-" to force a blank.
+            if let k = art ?? (key == "-" ? nil : Art.menuIcon(key, title)), ArtImage.image(k) != nil { IconTile(icon: icon, art: k, warn: warn) } else { Color.clear.frame(width: 34, height: 34) }
             VStack(alignment: .leading, spacing: 1) {
                 (Text(title).font(Theme.font(16, .semibold)) + Text(title2.map { " \($0)" } ?? "").font(Theme.font(14)))
                     .foregroundStyle(Theme.text)
