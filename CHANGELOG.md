@@ -192,20 +192,22 @@ _Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
-### Added (Temporary Android emulator diagnosis, work branch only) – 2026-12-25, Claude
-**What the owner asked for:** the Android port; the emulator check has failed since the character portraits were added.
+### Fixed (Android emulator check fails since the portraits) – 2026-12-25, Claude
+**What the owner asked for:** the Android port; its automatic check has failed since the character portraits went in.
 
-**What changed for the player:** None.
+**What changed for the player:** None. The game was not at fault.
 
-**How it works (code):** `.github/workflows/android-diagnosis.yml` runs the emulator tests with and without portraits and with another graphics renderer. It is removed before anything goes to the dev branch.
+**How it works (code):**
+- `.github/workflows/android-build.yml`: the emulator now uses the `swangle_indirect` graphics renderer. With the old one (`swiftshader_indirect`) the emulator program itself crashed once portraits were on screen: 4 of 4 runs with portraits, 0 of 2 without. With the new one, 2 of 2 runs with portraits passed. Memory was not the cause (over 7 GB free).
+- `GameTest.kt`: the ten-year test tapped a dropdown for ever when a fight popup came up. It now skips dropdowns, and allows more time because the new renderer is slower.
 
 **Web ↔ Swift parity:** Not affected.
 
-**Tests:** it is one.
+**Tests:** see the "Android app build" run for this commit.
 
-**Files touched:** `.github/workflows/android-diagnosis.yml`, `CHANGELOG.md`.
+**Files touched:** `.github/workflows/android-build.yml`, `GameTest.kt`, `CHANGELOG.md`.
 
-**Not done / follow-ups:** the fix, once the cause is known.
+**Not done / follow-ups:** portraits have not been seen on a real Android phone.
 
 ### Fixed (Gulfstream sale appeared twice) – 2026-12-25, ChatGPT
 **What the owner asked for:** A Gulfstream G500 sale appeared twice in the life summary.
