@@ -301,7 +301,7 @@ struct SchoolPeopleScreen: View {
             if L.isEmpty { Note("You're not in school.") }
             ForEach(L) { p in
                 NavigationLink(value: Route.person(p.id)) {
-                    Row(icon: "people", title: "\(p.first) \(p.last)\(staff ? " (\(p.occ ?? "Teacher"))" : "")", sub: "Relationship", bar: p.close, nav: true)
+                    Row(portrait: PortraitIdentity(p), icon: "people", title: "\(p.first) \(p.last)\(staff ? " (\(p.occ ?? "Teacher"))" : "")", sub: "Relationship", bar: p.close, nav: true)
                 }.buttonStyle(.plain)
             }
         }
@@ -316,6 +316,7 @@ struct SchoolPersonView: View {
         let g = store.game
         Page(title: p.first) {
             VStack(alignment: .leading, spacing: 8) {
+                LifePortrait(PortraitIdentity(p), 56)
                 Text("\(p.first) \(p.last)").font(Theme.font(22, .heavy)).foregroundStyle(Theme.text)
                 Text("\(p.occ ?? "Classmate") · Age \(p.age)").font(Theme.font(14)).foregroundStyle(Theme.muted)
                 StatBarRow(label: "Relationship", value: p.close)
@@ -420,7 +421,7 @@ struct CastingScreen: View {
             case "actorcontacts":
                 let list = g.alive.filter { $0.actorContact == true }
                 if list.isEmpty { Note("Meet cast and crew through a production.") }
-                ForEach(list) { p in NavigationLink(value: Route.person(p.id)) { Row(icon:"people",title:p.first+" "+p.last,sub:p.actorRelation ?? p.occ ?? "Industry contact",bar:p.close,nav:true) }.buttonStyle(.plain) }
+                ForEach(list) { p in NavigationLink(value: Route.person(p.id)) { Row(portrait: PortraitIdentity(p), icon:"people",title:p.first+" "+p.last,sub:p.actorRelation ?? p.occ ?? "Industry contact",bar:p.close,nav:true) }.buttonStyle(.plain) }
             case "endorsements":
                 let list = a.endorsements ?? []
                 if !list.isEmpty {
@@ -470,7 +471,7 @@ struct CastingScreen: View {
                 ForEach(members.indices,id:\.self) { i in
                     let m = members[i]
                     if let id = m.id, let p = g.person(id), p.alive {
-                        NavigationLink(value:Route.casting("contact|" + id)) { Row(icon:"people",title:p.first + " " + p.last,sub:m.role + " · Relationship",bar:p.close,nav:true) }.buttonStyle(.plain)
+                        NavigationLink(value:Route.casting("contact|" + id)) { Row(portrait: PortraitIdentity(p), icon:"people",title:p.first + " " + p.last,sub:m.role + " · Relationship",bar:p.close,nav:true) }.buttonStyle(.plain)
                     }
                 }
             case "audition":
@@ -512,7 +513,8 @@ struct CastingScreen: View {
                     if agent || data != nil {
                         ForEach(0..<3,id:\.self) { i in
                             let c = g.T("CASTING")["agent"][i]
-                            Row(icon:"id",art:"-",title:agent ? c[0].string:data!.1[i],sub:(hired == i ? "Hired · ":"")+(agent ? String(c[2].int)+"% commission":Fmt.money(g.teamFee(i))+"/yr")+" · "+(agent ? "Callbacks":data!.2),bar:agent ? c[4].int:g.teamSkill(i),off:hired != nil && hired != i) { choose("teamCandidate|"+k+":"+String(i)) }
+                            let face = PortraitIdentity(agent ? c[0].string : data!.1[i], "", agent ? c[5].int : 30)
+                            Row(portrait: face, icon:"id",art:"-",title:agent ? c[0].string:data!.1[i],sub:(hired == i ? "Hired · ":"")+(agent ? String(c[2].int)+"% commission":Fmt.money(g.teamFee(i))+"/yr")+" · "+(agent ? "Callbacks":data!.2),bar:agent ? c[4].int:g.teamSkill(i),off:hired != nil && hired != i) { choose("teamCandidate|"+k+":"+String(i)) }
                         }
                     }
                 } else if page.hasPrefix("credit|"), let i = Int(page.dropFirst(7)), a.credits.indices.contains(i) {
@@ -581,6 +583,7 @@ struct ActorContactContent: View {
     let p: Person
     var body: some View {
         let g = store.game
+        LifePortrait(PortraitIdentity(p), 56)
         Note(p.first + " " + p.last + " · " + (p.occ ?? "Industry contact") + " · Age \(p.age)")
         if let relation = p.actorRelation { Note(relation) }
         StatBarRow(label:"Relationship",value:p.close)

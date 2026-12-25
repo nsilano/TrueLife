@@ -66,9 +66,7 @@ struct NewLifeView: View {
         let f = store.form
         let name = "\(f.first) \(f.last)".trimmingCharacters(in: .whitespaces)
         return HStack(spacing: 14) {
-            Text(String((f.first.first.map(String.init) ?? "?") + (f.last.first.map(String.init) ?? "")).uppercased())
-                .font(Theme.font(30, .heavy)).foregroundStyle(Color(hex: 0x0E1A2B))
-                .frame(width: 84, height: 84).background(f.gender == "male" ? Color(hex: 0xBFE0F8) : Color(hex: 0xF8C9DA), in: Circle())
+            LifePortrait(PortraitIdentity(name, f.gender, 0), 84)
                 .padding(4).background(Color(hex: 0x12294A), in: Circle()).overlay(Circle().stroke(Color(hex: 0x3B5A86), lineWidth: 3))
             VStack(alignment: .leading, spacing: 2) {
                 Text("New life").font(Theme.font(13, .bold)).foregroundStyle(Theme.sky)

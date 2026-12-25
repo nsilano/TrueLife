@@ -36,7 +36,7 @@ struct MemberRow: View {
         let g = store.game
         NavigationLink(value: Route.person(p.id)) {
             HStack(spacing: 12) {
-                Text(p.first.prefix(1)).font(Theme.font(16, .bold)).foregroundStyle(Theme.background).frame(width: 38, height: 38).background(p.g == "male" ? Theme.sky : Theme.pink, in: Circle())
+                LifePortrait(PortraitIdentity(p), 38)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("\(p.first) \(p.last) (\(p.rel == "boss" ? "Supervisor" : (p.occ ?? g.relLabel(p))))").font(Theme.font(15, .semibold)).foregroundStyle(Theme.text)
                     LiveBar(value: p.close).frame(height: 7)
@@ -89,7 +89,7 @@ struct HRScreen: View {
         let g = store.game
         Page(title: "Human Resources") {
             ForEach(g.teamOf()) { p in
-                Row(icon: "megaphone", title: "\(p.first) \(p.last)", sub: p.rel == "boss" ? "Supervisor" : p.occ) { store.run { store.game.reportHR(p.id) } }
+                Row(portrait: PortraitIdentity(p), icon: "megaphone", title: "\(p.first) \(p.last)", sub: p.rel == "boss" ? "Supervisor" : p.occ) { store.run { store.game.reportHR(p.id) } }
             }
         }
         .onChange(of: store.rev) { _, _ in if store.c.job == nil { dismiss() } }
@@ -104,6 +104,7 @@ struct TeamPersonView: View {
         let g = store.game
         Page(title: p.rel == "boss" ? "Supervisor" : p.first) {
             VStack(alignment: .leading, spacing: 8) {
+                LifePortrait(PortraitIdentity(p), 56)
                 Text("\(p.first) \(p.last)").font(Theme.font(22, .heavy)).foregroundStyle(Theme.text)
                 Text("\(p.rel == "boss" ? "Supervisor" : (p.occ ?? "Co-worker")) · Age \(p.age)").font(Theme.font(14)).foregroundStyle(Theme.muted)
                 StatBarRow(label: "Bond", value: p.close)
@@ -181,7 +182,7 @@ struct GiftCarScreen: View {
         Page(title: "Gift") {
             let list = g.alive.filter { $0.rel != "pet" && $0.age >= 16 }
             if list.isEmpty { Note("There's nobody old enough to drive your car.") }
-            ForEach(list) { p in Row(icon: "gift", title: "\(p.first) \(p.last)", sub: g.relLabel(p)) { store.run { store.game.giftCar(p.id) } } }
+            ForEach(list) { p in Row(portrait: PortraitIdentity(p), icon: "gift", title: "\(p.first) \(p.last)", sub: g.relLabel(p)) { store.run { store.game.giftCar(p.id) } } }
         }
         .onChange(of: store.rev) { _, _ in if store.c.car == nil { dismiss() } }
     }

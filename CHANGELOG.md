@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Web + Swift source: Style C portraits in the header, relationships, person cards and prompts. Android packs the web version. Native build needs verification.
 - Turn back the clock (web only, newest entry): the minus button opens a prompt that returns a life to 1, 3, 5, 10, 15 or 20 years ago.
 - **Main menu, saved lives, past lives and settings (web + Swift):** opened from the ☰ in the new bar at the top. The Swift screens were built on a GitHub Mac and their pictures checked by eye.
 - **Android app, batches 1 to 4 of 5 (newest entries).** `android/` holds a small app that packs the current web game and runs it offline. A web change reaches Android with no porting. GitHub builds and plays it on every push (`.github/workflows/android-build.yml`).
@@ -95,7 +96,7 @@ _Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - 2026-12-25 Claude: Android port. Batches 1 (app shell), 2 (saves), 3 (every screen) and 4 (speed) are done and batch 5 (Google Play) is started; what is left is listed in `android/README.md`.
 - 2026-12-24 Claude: the deeper actor and CEO paths are combined in one commit on top of the live playtest fixes. The code is finished in web and Swift; a stress test with odd play and the owner's approval come before the push.
 - 2026-12-20 Claude: playtest bugs fixed in web + Swift (Swift uncompiled); `node web/test/playtest.js 200 <seed>` is the 200-life stress test (see newest entry). Balance (lung cancer deaths, long prison years) not tuned.
-- **Character portraits (web only):** approved standalone Style C v4 creator at /TrueLife/portraits/ with 109 SVG parts on 512×512 canvases. No game integration yet. The age, inheritance and full wardrobe work is outstanding.
+- Character portraits: standalone studio remains at /TrueLife/portraits/. In-game faces use the v4 layers. Unstructured narrative mentions may lack a face or match the wrong person. No full eight-stage aging, ancestry or inheritance system yet.
 - **Riot mini-game:** planned as a snake-style game where you gather 10 inmates and then the riot happens (injuries, deaths, extended sentence). For now it is a prompt (`riotPrompt`/`resolveRiot` in `web/src/actions.js`; `Core/PrisonLife.swift`). Build the game once portraits exist.
 - Icon work: approved 180 designs integrated; remaining artwork checklist is historical and should be reconciled against the actual 850-file inventory. Do not redraw `prison_cell` (already present). Dynamic named-person selectors intentionally retain generic symbols pending portrait system.
 - Icon UI Playwright and Swift build remain unverified due to missing browser executable and Swift toolchain in this executor.
@@ -166,7 +167,7 @@ _Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - Test the icon refresh on deployed web and native: Occupation active TV, Activities → Love/Fame/Mind & Body, school clubs, actor team and TV casting, then Employees and properties. Run the new native and browser icon tests in a usable environment.
 0. On deployment, test Actor → Auditions while filming/working on a TV season, both projects' preparation and cast, and Activities → Love → dating, marriage, family actions in a mobile browser. Compile and run the Swift tests and native UI in Xcode. The screenshots' unrelated disabled spying, cult recruitment, character editing, mail-order and group intimacy options were not implemented; no new systems outside dating/parenting.
 1. Run updated Playwright actor test and Swift actor tests when their toolchains are available. Verify the new Filmography list and credit detail page, active production, cast/contact interactions and persistent relationships; film release and payment, contract/share prompts, agent and three season notice layouts at 375×667 and on iPhone. Play-test fame and earnings balance over a full career (especially progression from background jobs to independent films and major studios); check actor/fame menus on iPhone in Xcode. Investigate the Swift tests listed above.
-2. Continue the portrait system from web/dist/portraits/manifest.json when requested.
+2. Test portrait layout on phone and native builds. Prefer explicit person references over text matching for additional prompt types.
 3. Riot snake mini-game, using the portraits.
 4. Replace the placeholder car names and social app names with original ones before release.
 5. ChatGPT reviews `claude/youthful-edison-smj6nu`. Merge it into `main` only after that review and the owner's approval: a normal merge, with no squash or rebase.
@@ -188,6 +189,25 @@ _Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Added (portraits in the game) – 2026-12-25, ChatGPT
+**What the owner asked for:** Show the player beside their name, the family in Relationships and characters wherever they appear, including new people in prompts.
+
+**What changed for the player:**
+- The header, profiles, relationship lists, first meetings, selected prompt subjects, adoption, saved lives, school, coworkers, tenants, staff, actors and inmates use v4 portraits. Pets retain their art. The web header uses 54 pixels and relationship rows use 40. Native sizes are 48 and 38.
+- Babies under 2 have no hair, children have adjusted feature placement, some adult men have beards and gray builds gradually. No changes to gameplay odds, money or saves.
+
+**How it works (code):**
+- Web: ui.js embeds the kit for offline play. faceModel uses a private name-based generator with an ID tie-break for duplicate relationships. portrait stacks and caches isolated SVG images. promptPeople and drawPromptFaces resolve people from records, names and role descriptions. screens2.js adds portraits to secondary lists and profiles.
+- Swift: LifePortrait paints converted vector paths in Canvas using PortraitVectors.json. PortraitIdentity supplies a matching seed. Row and PopupBox accept portraits and individual views pass through their subjects.
+
+**Web ↔ Swift parity:** Both implemented. Swift uses simplified flat fills and shows one subject in event headers. Text matching and same-name handling differ.
+
+**Tests:** Rebuilt web with build.py after reproducing the prior committed build byte for byte. node web/test/portraits.js passed for header, family, coworker and school rows, first meetings, prompt selection, duplicate names and 300 deterministic redraws. Node syntax checks passed. Validated 1042 native shape command streams. No working Chromium or Swift compiler locally. No Playwright or native build run.
+
+**Files touched:** CHANGELOG.md, TrueLife/Views/NewLifeView.swift, TrueLife/Views/WorkScreens.swift, TrueLife/Views/PeopleScreens.swift, TrueLife/Views/CrimeViews.swift, TrueLife/Views/WorkplaceScreens.swift, TrueLife/Views/AdoptPopup.swift, TrueLife/Views/Components.swift, TrueLife/Views/RentalViews.swift, TrueLife/Views/RootView.swift, TrueLife/Views/FightViews.swift, TrueLife/Views/LifePortrait.swift, TrueLife/Views/AssetsScreens.swift, TrueLife/Views/PropertyScreens.swift, TrueLife/Views/MenuScreens.swift, TrueLife/Views/MainView.swift, TrueLife/Resources/PortraitVectors.json, web/src/ui.js, web/src/screens2.js, web/dist/index.html, web/test/portraits.js.
+
+**Not done / follow-ups:** Verify layouts on devices. Mentions without structured person data are best effort. A name change can change a face. Full aging and inherited traits are separate work.
+
 ### Added (standalone portrait creator v4) – 2026-12-25, ChatGPT
 **What the owner asked for:** Push the approved creator as it is.
 

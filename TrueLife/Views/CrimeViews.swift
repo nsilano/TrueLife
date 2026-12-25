@@ -115,7 +115,7 @@ struct PrisonLetterScreen: View {
         Page(title: "Letter") {
             if L.isEmpty { Note("There's nobody to write to.") }
             ForEach(L, id: \.id) { p in
-                Row(icon: "pencil", title: "\(p.first) \(p.last)", sub: g.relLabel(p), bar: p.close) { store.run { store.game.prisonLetter(p.id) } }
+                Row(portrait: PortraitIdentity(p), icon: "pencil", title: "\(p.first) \(p.last)", sub: g.relLabel(p), bar: p.close) { store.run { store.game.prisonLetter(p.id) } }
             }
         }
     }
@@ -127,7 +127,7 @@ struct PrisonYardScreen: View {
         let _ = store.rev
         Page(title: "Prison Yard") {
             ForEach(store.game.inmates()) { m in
-                NavigationLink(value: Route.inmate(m.id)) { Row(icon: "mask", title: Game.inmateName(m), sub: "Relationship", bar: m.close, nav: true) }.buttonStyle(.plain)
+                NavigationLink(value: Route.inmate(m.id)) { Row(portrait: PortraitIdentity(m), icon: "mask", title: Game.inmateName(m), sub: "Relationship", bar: m.close, nav: true) }.buttonStyle(.plain)
             }
         }
     }
@@ -141,6 +141,7 @@ struct InmateScreen: View {
         let g = store.game
         if let m = g.inmates().first(where: { $0.id == id }) {
             Page(title: m.nick) {
+                LifePortrait(PortraitIdentity(m), 56)
                 PopupRows(rows: [["Name", Game.inmateName(m)], ["Age", "\(m.age)"], ["Reputation", m.tough >= 75 ? "Dangerous" : m.tough >= 45 ? "Tough" : "Soft"],
                                  ["Gang", m.gang.map { g.T("PRISON_GANGS")[$0]["n"].string } ?? "None"]])
                 StatBarRow(label: "Relationship", value: m.close)

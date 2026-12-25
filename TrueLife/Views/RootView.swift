@@ -149,11 +149,19 @@ struct PopupHost: View {
 struct EventPopup: View {
     @Environment(GameStore.self) private var store
     var p: Pending
+    private var eventFace: PortraitIdentity? {
+        if p.person != nil { return nil }
+        for key in p.ids.keys.sorted() {
+            if let id = p.ids[key], let person = store.game.person(id), person.rel != "pet" { return PortraitIdentity(person) }
+        }
+        if let stranger = p.words["stranger"] { return PortraitIdentity(stranger) }
+        return PortraitIdentity.speaker(p.who, p.text, store.c.people)
+    }
 
     var body: some View {
         let isLove = p.type == "love", isMeet = p.kind == "meet"
         let border = isMeet ? (isLove ? Theme.pink : Theme.yellow) : (p.tone == "friend" ? Theme.yellow : p.tone == "yes" ? Color(hex: 0x2FB36B) : Theme.ember)
-        PopupBox(border: border, banner: p.who != nil ? (p.whoRel ?? "") : (p.cat.isEmpty ? "Life" : p.cat), bannerName: p.who, bannerColor: border, title: p.title.isEmpty ? "Something happened" : p.title, icon: isMeet ? (isLove ? "heart" : "chat") : "spark",
+        PopupBox(border: border, banner: p.who != nil ? (p.whoRel ?? "") : (p.cat.isEmpty ? "Life" : p.cat), bannerName: p.who, portrait: eventFace, bannerColor: border, title: p.title.isEmpty ? "Something happened" : p.title, icon: isMeet ? (isLove ? "heart" : "chat") : "spark",
                  art: p.kind == "legacy" ? Art.legacy(p.mode) : p.kind == "fan" ? (p.mode == "mail" ? "actor_fan_mail" : "actor_private_security") : ["trial": "gavel", "arrest": "police_badge", "lawyer": "lawyer", "plea": "plea", "riot": "riot", "nolicense": "pulled_over", "carpet": "red_carpet", "award": "award_trophy", "scandal": "paparazzi", "fan": "fame_star"][p.kind]) {
             VStack(spacing: 9) {
                     Text(p.text).font(Theme.font(14)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 14)
@@ -210,7 +218,7 @@ struct MoveOutPopup: View {
     @State private var sel = 0
 
     var body: some View {
-        PopupBox(border: Theme.ember, banner: p.whoRel ?? "Tenant", bannerName: p.who, bannerColor: Theme.ember, title: p.title.isEmpty ? "Tenant Moved Out" : p.title, icon: "house.fill") {
+        PopupBox(border: Theme.ember, banner: p.whoRel ?? "Tenant", bannerName: p.who, portrait: PortraitIdentity.speaker(p.who, p.text, store.c.people), bannerColor: Theme.ember, title: p.title.isEmpty ? "Tenant Moved Out" : p.title, icon: "house.fill") {
             VStack(spacing: 9) {
                 Text(p.text).font(Theme.font(14)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 14)
                 if let rows = p.rows { PopupRows(rows: rows) }
@@ -268,8 +276,7 @@ struct PersonCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 12) {
-                Text(person.first.prefix(1) + person.last.prefix(1)).font(Theme.font(18, .bold)).foregroundStyle(Theme.background)
-                    .frame(width: 46, height: 46).background(person.g == "male" ? Theme.sky : Theme.pink, in: Circle())
+                LifePortrait(PortraitIdentity(person), 46)
                 VStack(alignment: .leading) {
                     Text("\(person.first) \(person.last)").font(Theme.font(17, .bold)).foregroundStyle(Theme.text)
                     Text("Age \(person.age)\(person.occ.map { " · \($0)" } ?? "")").font(Theme.font(12)).foregroundStyle(Theme.muted)
@@ -291,7 +298,7 @@ struct ResultPopup: View {
 
     var body: some View {
         let border = m.tone == "yes" ? Color(hex: 0x2FB36B) : m.tone == "no" ? Theme.ember : Theme.ember
-        PopupBox(border: border, banner: m.kicker, bannerColor: border, title: m.title, icon: m.icon ?? (m.tone == "no" ? "x" : "spark"), art: m.art) {
+        PopupBox(border: border, banner: m.kicker, portrait: PortraitIdentity.speaker(nil, m.body, store.c.people), bannerColor: border, title: m.title, icon: m.icon ?? (m.tone == "no" ? "x" : "spark"), art: m.art) {
             VStack(spacing: 12) {
                 Text(m.body).font(Theme.font(16)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 18)
                 ForEach(m.bars) { b in
@@ -318,7 +325,7 @@ struct BuyPopup: View {
     @State private var amount: Double? = nil
 
     var body: some View {
-        PopupBox(banner: info.who?.1 ?? info.cat, bannerName: info.who?.0, title: info.title, icon: info.icon, art: info.art) {
+        PopupBox(banner: info.who?.1 ?? info.cat, bannerName: info.who?.0, portrait: PortraitIdentity.speaker(info.who?.0, info.title + " " + info.desc, store.c.people), title: info.title, icon: info.icon, art: info.art) {
             VStack(spacing: 12) {
                 Text(info.desc).font(Theme.font(16)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 18)
                 VStack(spacing: 0) {

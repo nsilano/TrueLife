@@ -38,6 +38,7 @@ struct IconTile: View {
 
 /// One tappable row: icon, title, subtitle and a trailing chevron or tag.
 struct Row: View {
+    var portrait: PortraitIdentity? = nil
     var icon: String = "sparkle"
     var art: String? = nil
     var key: String? = nil
@@ -54,7 +55,7 @@ struct Row: View {
     var body: some View {
         let content = HStack(spacing: 12) {
             // A row shows its own picture or a blank space, never a stand-in symbol. Pass art "-" to force a blank.
-            if let k = art ?? (key == "-" ? nil : Art.menuIcon(key, title)), ArtImage.image(k) != nil { IconTile(icon: icon, art: k, warn: warn) } else { Color.clear.frame(width: 34, height: 34) }
+            if let portrait { LifePortrait(portrait, 36) } else if let k = art ?? (key == "-" ? nil : Art.menuIcon(key, title)), ArtImage.image(k) != nil { IconTile(icon: icon, art: k, warn: warn) } else { Color.clear.frame(width: 34, height: 34) }
             VStack(alignment: .leading, spacing: 1) {
                 (Text(title).font(Theme.font(16, .semibold)) + Text(title2.map { " \($0)" } ?? "").font(Theme.font(14)))
                     .foregroundStyle(Theme.text)
@@ -275,6 +276,7 @@ struct PopupBox<Inner: View>: View {
     var border: Color = Theme.ember
     var banner: String? = nil
     var bannerName: String? = nil
+    var portrait: PortraitIdentity? = nil
     var bannerColor: Color = Theme.ember
     var title: String
     var icon: String = "sparkles"
@@ -296,7 +298,7 @@ struct PopupBox<Inner: View>: View {
                 }.padding(.top, 34).padding(.leading, 70).padding(.trailing, -5)
             }
             HStack(spacing: 10) {
-                Group { if art != nil { IconTile(icon: icon, art: art, size: 34) } else {
+                Group { if let portrait { LifePortrait(portrait, 38) } else if art != nil { IconTile(icon: icon, art: art, size: 34) } else {
                 Image(systemName: Row.symbol(icon)).font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.yellow)
                     .frame(width: 30, height: 30).background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 9)) } }
                     .scaleEffect(on ? 1 : 0.3).rotationEffect(.degrees(on ? 0 : -14)).opacity(on ? 1 : 0)

@@ -58,8 +58,7 @@ struct LifeAvatar: View {
     var life: LifeInfo
     var size: CGFloat
     var body: some View {
-        Text(store.game.initials(life.first, life.last)).font(Theme.font(size * 0.38, .heavy)).foregroundStyle(.white)
-            .frame(width: size, height: size).background(life.g == "male" ? Color(hex: 0x6C8CFF) : Theme.pink, in: Circle())
+        LifePortrait(PortraitIdentity(life.first + " " + life.last, life.g, life.age), size)
     }
 }
 

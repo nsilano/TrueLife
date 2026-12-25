@@ -66,8 +66,7 @@ struct Header: View {
         let c = store.c, g = store.game
         Button(action: onTap) {
             HStack(spacing: 12) {
-                Text(g.initials(c.first, c.last)).font(Theme.font(18, .heavy)).foregroundStyle(.white)
-                    .frame(width: 48, height: 48).background(Theme.coral, in: Circle())
+                LifePortrait(PortraitIdentity(c.first + " " + c.last, c.g, c.age), 48)
                 VStack(alignment: .leading, spacing: 0) {
                     Text("\(g.flag(c.country)) \(c.first) \(c.last)").font(Theme.font(20, .bold)).foregroundStyle(Theme.text)
                     Text("\(c.country) · Age \(c.age) · \(g.occupation)").font(Theme.font(13)).foregroundStyle(Theme.muted)
@@ -275,7 +274,7 @@ struct DeathView: View {
                 .font(Theme.font(13)).foregroundStyle(Theme.muted)
             ForEach(kids) { k in
                 let sh = g.heirShare(k.id), homes = sh.assets ? P.kept.filter { $0.k == "prop" || $0.k == "home" }.count : 0
-                Row(icon: "baby", title: "\(k.first) \(k.last)", sub: "\(g.relLabel(k)) · age \(k.age) · " + (sh.assets ? "Inherits \(Fmt.money(sh.cash))\(homes > 0 ? " + \(homes) home\(homes == 1 ? "" : "s")" : "")" : "Inherits nothing (not in the will)"), nav: true) { picking = false; store.continueAs(k.id) }
+                Row(portrait: PortraitIdentity(k), icon: "baby", title: "\(k.first) \(k.last)", sub: "\(g.relLabel(k)) · age \(k.age) · " + (sh.assets ? "Inherits \(Fmt.money(sh.cash))\(homes > 0 ? " + \(homes) home\(homes == 1 ? "" : "s")" : "")" : "Inherits nothing (not in the will)"), nav: true) { picking = false; store.continueAs(k.id) }
             }
         }.padding(20)
     }
