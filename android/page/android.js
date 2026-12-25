@@ -20,18 +20,3 @@ window.androidBack = function () {
   if (page) return tap(page, "#pgb");
   return false;
 };
-
-// Small phones and split screen: a popup taller than the screen shrinks until all of its buttons show.
-// The keyboard can leave very little room, so past a point the popup scrolls instead of getting unreadable.
-(function () {
-  const wrap = document.getElementById("modal"), box = document.getElementById("mdl");
-  const fit = () => {
-    box.style.zoom = "";
-    const room = innerHeight - 16, tall = box.offsetHeight;
-    if (!wrap.hidden && tall > room) box.style.zoom = Math.max(.6, room / tall).toFixed(3);
-  };
-  new MutationObserver(fit).observe(wrap, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["class", "hidden"] });
-  addEventListener("resize", fit);
-  document.fonts.ready.then(fit);
-  fit();
-})();

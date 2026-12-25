@@ -153,7 +153,8 @@ function modalBars(m){let h="";
  if(m.bars&&m.bars.length)h+=`<div class="mbars">${m.bars.map(b=>{const good=b.inv?b.d<0:b.d>0;return`<div class="mb"><span>${esc(b.l)}</span><div class="bar"><i style="width:${b.v}%;background:${good?"linear-gradient(90deg,#2FB36B,#5EE6A8)":"linear-gradient(90deg,#D4503A,#FF8068)"}"></i></div><b class="${good?"up":"dn"}">${signed(b.d)}</b></div>`}).join("")}</div>`;
  if(m.money)h+=`<div class="mmoney ${m.money>0?"up":"dn"}">${signedMoney(m.money)}</div>`;return h}
 // Popups never have a website-style X: the close button turns into a "Never mind" option at the bottom.
-function renderModal(){renderModal0();const m=$("mdl"),x=m&&m.querySelector(".pclose");if(!x)return;
+function renderModal(){renderModal1();fitPop()}
+function renderModal1(){renderModal0();const m=$("mdl"),x=m&&m.querySelector(".pclose");if(!x)return;
  const act=x.getAttribute("data-a");if(act==="finclose")return;//Finances keeps its X
  const _a=act,label=act==="caleave"||act==="raceclose"?"Leave":"Never mind";x.remove();
  let o=m.querySelector(".opts");if(!o){o=document.createElement("div");o.className="opts";m.appendChild(o)}
@@ -191,7 +192,7 @@ function renderModal0(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==
  if(ln){const L=ln,am=loanAmounts();if(!am.includes(L.amt))L.amt=am[am.length-1]||500;const q=loanQuote(L.amt,L.yrs),sc=creditScore();$("mdl").className="mdl ev ask buy";
   $("mdl").innerHTML=`<button class="pclose" data-a="loanclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Bank</span></div><div class="ttl"><span class="evi">${svg("wallet")}</span><h2 id="mdt">Apply for a Loan</h2></div><p id="mdb">Credit score ${sc} (${creditWord(sc)}). You can borrow up to ${money(loanAvail())} right now.</p><div class="pform"><label>How much?</label>${dd("lnamt",am.map(x=>[x,money(x)]),L.amt)}<label>Repay over</label>${dd("lnterm",LOAN_TERMS.map(y=>[y,y+(y===1?" year":" years")]),L.yrs)}</div><div class="ptab"><div><b>Interest rate:</b> ${(q.rate*100).toFixed(1)}%</div><div><b>Yearly payment:</b> ${money(q.pay)}</div><div><b>Total repaid:</b> ${money(q.total)}</div></div><div class="opts"><button class="opt" data-a="loando">Take the loan</button></div>`;el.hidden=false;return}
  if(rc){$("mdl").className="mdl ev ask buy race";$("mdl").innerHTML=raceHtml(rc);el.hidden=false;raceAnim();return}
- if(ca){$("mdl").className="mdl ev ask buy casino";$("mdl").innerHTML=casinoHtml(ca);el.hidden=false;rollFaces();fitCasino();shufAnim();return}
+ if(ca){$("mdl").className="mdl ev ask buy casino";$("mdl").innerHTML=casinoHtml(ca);el.hidden=false;rollFaces();shufAnim();return}
  if(up){const q=upgradeQuote(up.ref);$("mdl").className="mdl ev ask buy";
   $("mdl").innerHTML=`<button class="pclose" data-a="upgclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Property</span></div><div class="ttl"><span class="evi">${svg("wrench")}</span><h2 id="mdt">Home Improvement</h2></div><p id="mdb">Get a quote for a home improvement project for your ${esc(propWord(q.p))}${q.p.addr?" at "+esc(q.p.addr):""} today!</p><div class="ptab">${propRows(q.p).map(([l,v])=>`<div><b>${esc(l)}:</b> ${esc(v)}</div>`).join("")}</div><div class="pform"><label>Pick your project:</label>${dd("upgsel",q.list.map(a=>[a.id,a.name+" · "+money(a.cost)]),q.list[0].id)}</div><div class="opts"><button class="opt" data-a="upgdo">Start the project</button></div>`;el.hidden=false;return}
  if(ex){const q=ex.qs[ex.i],ic={driver:"car",boat:"vehicle",pilot:"plane",law:"scale"}[ex.lic];$("mdl").className="mdl ev ask buy";
@@ -681,9 +682,9 @@ function casinoHtml(cs){const c=C(),seen=ui.caSeen||(ui.caSeen=new Set()),mark=[
 const CARD_SUITS=["♠","♥","♦","♣"];
 const r14=r=>({11:"J",12:"Q",13:"K",14:"A"})[r]||r;
 function mcard(r,_d,cls,s){const su=s==null?(r*3)%4:s;return`<span class="pc ${"♥♦".includes(CARD_SUITS[su])?"red":""} ${cls||""}">${r14(r)}<i>${CARD_SUITS[su]}</i></span>`}
-/** Shrink the casino box just enough that it always fits the screen. */
-function fitCasino(){const m=$("mdl");if(!m)return;m.style.zoom="";const room=innerHeight-16,h=m.offsetHeight;if(h>room)m.style.zoom=Math.max(.45,room/h).toFixed(3)}
-window.addEventListener("resize",()=>{if(ui.casino)fitCasino()});
+/** Shrink a popup just enough that all of it fits the visible screen (short phones, browser bars, split screen). Past the limit it scrolls instead. */
+function fitPop(){const m=$("mdl");if(!m||$("modal").hidden)return;m.style.zoom="";const room=innerHeight-16,h=m.offsetHeight;if(h>room)m.style.zoom=Math.max(ui.casino&&m.classList.contains("casino")?.45:.6,room/h).toFixed(3)}
+window.addEventListener("resize",fitPop);document.fonts?.ready.then(fitPop);
 /** Three-card shuffle: show the queen, flip the cards, then swap slots while the player watches. */
 function shufAnim(){const cs=ui.casino;if(!cs||cs.game!=="shuffle"||cs.phase!=="pick"||cs.shufStarted)return;const w=$("shuf");if(!w)return;cs.shufStarted=true;ui.caBusy=true;
  const cards=[...w.querySelectorAll(".sc")],slot=[0,1,2],lbl=$("shlbl");

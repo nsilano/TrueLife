@@ -5,7 +5,7 @@
 
 Runs web/build.py's own steps on the current web/src, then changes only what a phone app needs:
 fonts come from the app instead of the internet, page/saves.js runs before the game (saves go to app files)
-and page/android.js after it (Back button, popup size).
+and page/android.js after it (Back button).
 --players also hides the DEV console; the release build uses it."""
 import json, pathlib, shutil, sys
 
@@ -30,7 +30,7 @@ def page(players=False):
         f'@font-face{{font-family:"Baloo 2";font-weight:{w};src:url(fonts/Baloo2-{n}.ttf)}}\n' for w, n in WEIGHTS.items()
     )
     # A tap shows the game's own pressed look, not the browser's blue box, and holding a button doesn't select its text.
-    faces += "*{-webkit-tap-highlight-color:transparent}\nbody{-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}\n#modal{align-items:safe center;overflow-y:auto}\n"
+    faces += "*{-webkit-tap-highlight-color:transparent}\nbody{-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}\n"
     if players:
         faces += "#dev,#devtab{display:none!important}\n"
     html = "\n".join(lines) + "\n<style>\n" + faces + body

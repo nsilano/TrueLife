@@ -182,6 +182,24 @@ _Last updated: 2026-12-25 by Claude · branch `claude/project-thread-1oapj4` (An
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Changed (Android app uses the web game's own popup fit) – 2026-12-25, Claude
+**What the owner asked for:** the Android port, passively and in batches.
+
+**What changed for the player:**
+- Nothing. Tall popups still shrink to fit on Android; the web game now does it itself (`fitPop`, commit `fac0f50`), so the Android copy is gone.
+
+**How it works (code):**
+- Android: the popup block in `android/page/android.js` and the `#modal` CSS in `android/tools/build_page.py` are removed. The dev branch is merged in.
+- Web and Swift: None.
+
+**Web ↔ Swift parity:** Not affected.
+
+**Tests:** `node android/test/page.js` and `node android/test/screens.js` pass with the web fix alone.
+
+**Files touched:** `android/page/android.js`, `android/tools/build_page.py`, `android/README.md`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the rest of batch 5 in `android/README.md`.
+
 ### Added (Android app, batch 4 and the start of batch 5: speed check and release build) – 2026-12-25, Claude
 **What the owner asked for:** the Android port, passively and in batches.
 
@@ -264,6 +282,26 @@ _Last updated: 2026-12-25 by Claude · branch `claude/project-thread-1oapj4` (An
 **Files touched:** `android/` (new), `.github/workflows/android-build.yml` (new), `web/build.py`, `CHANGELOG.md`, `AGENTS.md`.
 
 **Not done / follow-ups:** batches 2 to 5 in `android/README.md`. Before Google Play: a permanent app ID (still `com.example.truelife`), signing, and hiding the DEV console.
+### Fixed (tall popups cut off on short screens) – 2026-12-25, Claude
+**What the owner asked for:** bugs can be fixed and pushed as they are found. The Android work found that 29 kinds of popup were taller than a short phone screen.
+
+**What changed for the player:**
+- A popup taller than the visible screen (browser bars showing, small phone, split screen) now shrinks until all of it fits, down to 60% size. Before, its top and bottom were cut off and the last button could not be reached (tallest: Someone Caught Your Eye 648 px, Rent Markup 643, Emigrate 633, car purchase 599).
+- On a screen too short even for that, the popup scrolls.
+- Popups that already fit look exactly the same. The casino still shrinks down to 45%.
+
+**How it works (code):**
+- Web: `web/src/ui.js` → `fitPop` replaces `fitCasino` and runs after every popup draw (`renderModal`), on resize and when the fonts load. `web/src/shell.html` → `.mdlwrap` uses `align-items:safe center;overflow-y:auto`.
+- Swift: no change.
+- New data: None.
+
+**Web ↔ Swift parity:** web only (the layout is specific to the web page).
+
+**Tests:** new `web/test/popup_fit.js` (Emigrate at 360 wide and 560, 600, 640, 300 and 812 high) passes. Casino, roulette, caanim, exam, moveout, prompt_consistency, rental, meet and actor_path_ui pass.
+
+**Files touched:** `web/src/ui.js`, `web/src/shell.html`, `web/dist/index.html`, `web/test/popup_fit.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the Android page can drop its own copy of this fix.
 
 ### Fixed (The iPhone app compiles for the first time) – 2026-12-25, Claude
 **What the owner asked for:** "Tackle all of that now", which included the iPhone version: its screens had never been built or tested.
