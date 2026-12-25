@@ -9,6 +9,7 @@ enum Route: Hashable {
     case person(String), lifestyle, conditions, relocate, factors(String), skills
     case job, coworkers, hours, hr, vehicle, giftCar, classmates, faculty, schoolClubs, schoolCliques
     case loans
+    case menu, lives, pastLives, pastLife(String), settings
     case property(String), propInfo(String), amenities(String), giftProp(String), propMgr, propList(String), employees, staff(String)
 }
 
@@ -19,15 +20,18 @@ struct RootView: View {
         let _ = store.rev
         ZStack {
             Theme.background.ignoresSafeArea()
+            Group {
             if let err = store.contentError {
                 Text("Could not load game content:\n\(err)").foregroundStyle(Theme.coral).padding()
             } else if store.needsSetup {
                 NewLifeView().transition(.opacity)
             } else {
                 MainView().modifier(HurtShake())
-                if store.isDead && store.game.s.pending == nil { DeathView().transition(.opacity) }
+                if store.isDead && store.game.s.pending == nil && !store.menuOverGrave { DeathView().transition(.opacity) }
                 PopupHost()
             }
+            }
+            .transaction { t in if !store.settings.animations { t.animation = nil; t.disablesAnimations = true } }
             HurtFlash()
         }
         .animation(.easeOut(duration: 0.3), value: store.needsSetup)

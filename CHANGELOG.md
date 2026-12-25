@@ -7,7 +7,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ### State of the game right now
 - Turn back the clock (web only, newest entry): the minus button opens a prompt that returns a life to 1, 3, 5, 10, 15 or 20 years ago.
-- **Main menu, saved lives, past lives and settings (web only, newest entry):** opened from the ☰ in the new bar at the top. The Swift twin is written on branch `claude/project-thread-emwuxz` (engine tests pass) and waits there until its Mac build passes.
+- **Main menu, saved lives, past lives and settings (web + Swift):** opened from the ☰ in the new bar at the top. The Swift screens were built on a GitHub Mac and their pictures checked by eye.
 - **Android app, batches 1 to 4 of 5 (newest entries).** `android/` holds a small app that packs the current web game and runs it offline. A web change reaches Android with no porting. GitHub builds and plays it on every push (`.github/workflows/android-build.yml`).
 - Motion (web + Swift, newest entry): prompts, pages, stat bars and log lines ease in and out. Timings live in `MOTION` (`web/src/ui.js`) and `Motion` (`TrueLife/Theme/Theme.swift`); keep them the same.
 - **Button icons (web + Swift, newest entry):** a picture belongs to one feature only, and a button with no fitting picture is blank. Older lines below about distinct art for all jobs, clubs and gigs are out of date.
@@ -183,12 +183,31 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - Only make changes explicitly requested by the owner. No unsolicited decorative UI, features, text or layout changes.
 - Players should never tap something and have it just happen. Risky or targeted actions open a prompt that explains the outcome and lets the player choose.
 - Prompts must fit a phone screen without scrolling. Menus can scroll.
-- No main menu screen.
 - Screenshots the owner shares from other games are layout references only. Make original versions.
 - Crying in prison must cost a lot of respect.
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Added (Main menu, saved lives, past lives and settings on iPhone) – 2026-12-25, Claude
+**What the owner asked for:** the main menu and settings page, approved after the owner saw the pictures; iPhone kept up with the web version.
+
+**What changed for the player:**
+- iPhone only: the same menu as the web version. The ☰ in the TRUELIFE bar opens New Life, Saved Lives (up to 20), Past Lives (newest 100) and Settings (Bigger Text, Animations, Undo Button, Vibration). The web entry below has the full behavior.
+- Nothing changes on the web or Android.
+
+**How it works (code):**
+- Web: None.
+- Swift: `Core/Library.swift` → `GameLibrary`, `SavedLife`, `PastLife`, `GameSettings`. `Views/MenuScreens.swift` → the pages. `App/GameStore.swift` → `keepLife`, `openLife`, `lifeAct`, `freshLife`. `Theme.swift` → `Motion.off`, set by the Animations switch.
+- New data: file `truelife-library-v1.json`; settings in UserDefaults; optional save field `lid`. Old saves still load.
+
+**Web ↔ Swift parity:** the menu is done in both. Turn back the clock is still web only.
+
+**Tests:** new `testLibraryKeepsLives` in `CoreTests.swift`. On GitHub (run 51841837204, commit 1ba4e45): engine tests passed, the app built, and the screen tour finished its 200 screens; the menu and gravestone pictures were checked by eye. The Swift code here is the same as in that run. Not run on a real iPhone.
+
+**Files touched:** `TrueLife/Core/Library.swift`, `TrueLife/Core/Models.swift`, `TrueLife/Core/Art.swift`, `TrueLife/App/GameStore.swift`, `TrueLife/Theme/Theme.swift`, `TrueLife/Views/MenuScreens.swift`, `TrueLife/Views/MainView.swift`, `TrueLife/Views/RootView.swift`, `TrueLife/Views/Screens.swift`, `TrueLife/Views/PeopleScreens.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `Tests/ScreenTour/ScreenTour.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the Swift port of Turn back the clock was written before saved lives existed. It must keep its past years per life (`lid`).
+
 ### Added (turn back the clock: choose how many years to go back) – 2026-12-25, Claude
 **What the owner asked for:** "Add a pop up when someone wants to de-age and basically just mirror this picture", with a screenshot of a panel of checkbox rows and one big button.
 
@@ -234,7 +253,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The Animations switch turns off the prompt, bar and page motion too: `calmMotion()` (web) and `Motion.calm` (Swift) are also true when it is off. New motion code should check those.
 - Icons: `new_life_identity` (New Life) and `tombstone` (Past Lives), both drawn for this earlier and unused until now. Saved Lives and Settings are blank.
 
-**Web ↔ Swift parity:** web only (Swift TODO: merge `claude/project-thread-emwuxz` once the iPhone app build passes there; the owner wants iPhone updates in batches). Android gets it from the web game.
+**Web ↔ Swift parity:** web here; Swift followed in the entry above dated the same day. Android gets it from the web game.
 
 **Tests:** new `web/test/main_menu.js` (29 checks: taps through every page, restarts, deleting, dying, continuing as a child, a full list, full storage, two phone sizes): pass. `web/test/grave_shot.js` follows the new Main Menu button: pass. The other web tests passed before the last small edits and the merge of the motion work; the ones closest to it were run again after and pass. The long playtest simulations were not run. No Swift changed in this push.
 
