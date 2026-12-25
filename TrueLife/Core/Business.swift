@@ -416,13 +416,13 @@ extension Game {
         let was = bizBars(b); verdict = nil
         let good = bizResolve0(p, i)
         if verdict != nil || ["lawyer","trial","plea"].contains(s.pending?.kind ?? "") || !c.alive { return }
-        guard let after = c.biz else { setVerdict(p.title, good == false ? "no" : "yes", nil, kicker: "Business", art: "briefcase"); return }
+        guard let after = c.biz else { setVerdict(p.title, good == false ? "no" : "yes", nil, kicker: "Business", art: "-"); return }
         var rows: [[String]] = [], sum = 0
         for (x, y) in zip(was, bizBars(after)) { if let n = y.1, let o = x.1, n != o { rows.append([y.0, Fmt.signed(n - o)]); sum += n - o } }
         if after.staff.count != b.staff.count { rows.append(["Employees", Fmt.signed(after.staff.count - b.staff.count)]) }
         let d = after.capital - b.capital
         if d != 0 { rows.append(["Company capital", (d > 0 ? "+" : MINUS) + Fmt.money(abs(d))]) }
-        setVerdict(p.title, good ?? (sum >= 0) ? "yes" : "no", rows.isEmpty ? nil : rows, kicker: "Business", art: "briefcase")
+        setVerdict(p.title, good ?? (sum >= 0) ? "yes" : "no", rows.isEmpty ? nil : rows, kicker: "Business", art: "-")
     }
     // MARK: A company somebody else owns
     /// Leaving a hired job: severance is a share of your yearly pay.
@@ -456,7 +456,7 @@ extension Game {
         var pay = Int(x["salary"] ?? "") ?? 0
         if i == 1 {
             if ch(ceoPush) { pay = jsRound(Double(pay) * 1.2) }
-            else if ch(0.4) { write("\(own) didn't like the counter-offer and hired somebody else."); setVerdict("No deal", "no", nil, kicker: "Business", art: "briefcase"); return }
+            else if ch(0.4) { write("\(own) didn't like the counter-offer and hired somebody else."); setVerdict("No deal", "no", nil, kicker: "Business", art: "-"); return }
         }
         let locs = max(1, Int(x["locs"] ?? "") ?? 1), net = Int(x["net"] ?? "") ?? 0
         bizCreate(ind, name, locs, jsRound(Double(bizCost(ind)) * 0.25 * Double(locs)), 0)
@@ -464,7 +464,7 @@ extension Game {
         b.hired = true; b.own = 0; b.holders = [.init(name: own, pct: 100)]; b.salary = pay; b.board = 60; b.net = net; b.rev = jsRound(Double(net) * 2.9); b.track = 4
         c.biz = b; add("mood", 10)
         write("You became CEO of \(name) on \(Fmt.money(pay)) a year.", "+10 Mood")
-        setVerdict("You got the corner office", "yes", [["Company", name], ["Salary", Fmt.money(pay)], ["Board confidence", "60"]], kicker: "Business", art: "briefcase")
+        setVerdict("You got the corner office", "yes", [["Company", name], ["Salary", Fmt.money(pay)], ["Board confidence", "60"]], kicker: "Business", art: "-")
     }
     // MARK: Cooking the books
     func bizCaught(heat: Int, pub: Bool) -> Double { min(0.6, 0.1 + 0.08 * Double(heat) + (pub ? 0.1 : 0)) }

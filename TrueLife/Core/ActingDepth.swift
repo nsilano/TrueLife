@@ -613,7 +613,7 @@ extension Game {
             if var lg = a.legacy, let ix = lg.firstIndex(where: { $0.k == p.mode }) { lg[ix].done = true; a.legacy = lg; c.actor = a }
             buzz(b); repAdd(4); add("mood", 8)
             write("You were honored with \(t). Your family and fans were moved.")
-            setVerdict(t, "yes", nil, kicker: "Legacy", art: p.mode == "star" ? "fame_star" : "award_trophy")
+            setVerdict(t, "yes", nil, kicker: "Legacy", art: Art.legacy(p.mode) ?? "-")
         } else { repAdd(2); add("mood", 2); write("You politely declined \(t). People admired your humility.") }
     }
     /// Sets the speech sliders and gives the speech (called by the speech popup).

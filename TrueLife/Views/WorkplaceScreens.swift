@@ -10,7 +10,7 @@ struct JobScreen: View {
         let g = store.game, c = store.c
         Page(title: "Job") {
             if let j = c.job {
-                Row(icon: "briefcase", title: g.jobTitle(j), sub: "Performance", bar: j.perf)
+                Row(icon: "briefcase", art: "-", title: g.jobTitle(j), sub: "Performance", bar: j.perf)
                 Note("Employer: \(j.emp)\nSalary: \(Fmt.money(j.salary)) a year · \(j.years) year(s) here\nHours: \(g.T("HOURS")[j.hours ?? "normal"]["name"].string)")
                 SectionTitle("Activities")
                 NavigationLink(value: Route.coworkers) { Row(icon: "people", title: "Co-Workers", sub: "Popularity", bar: g.popularity, nav: true) }.buttonStyle(.plain)
@@ -39,12 +39,7 @@ struct MemberRow: View {
                 Text(p.first.prefix(1)).font(Theme.font(16, .bold)).foregroundStyle(Theme.background).frame(width: 38, height: 38).background(p.g == "male" ? Theme.sky : Theme.pink, in: Circle())
                 VStack(alignment: .leading, spacing: 3) {
                     Text("\(p.first) \(p.last) (\(p.rel == "boss" ? "Supervisor" : (p.occ ?? g.relLabel(p))))").font(Theme.font(15, .semibold)).foregroundStyle(Theme.text)
-                    GeometryReader { geo in
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(Theme.divider)
-                            Capsule().fill(Theme.barColor(p.close)).frame(width: geo.size.width * CGFloat(p.close) / 100)
-                        }
-                    }.frame(height: 7)
+                    LiveBar(value: p.close).frame(height: 7)
                 }
                 Image(systemName: "chevron.right").font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.muted)
             }.padding(12).background(Theme.panel, in: RoundedRectangle(cornerRadius: 14))
@@ -154,7 +149,7 @@ struct VehicleScreen: View {
                 Row(icon: "wrench", title: "Maintenance", sub: "\(Fmt.money(g.carMaintCost(k))) · schedule maintenance") { store.run { store.game.maintainCar() } }
                 if !k.isStolen { Row(icon: "coin", title: "Pay Off", sub: (k.loan ?? 0) > 0 ? "Pay off your loan (\(Fmt.money(k.loan ?? 0)))" : "Pay off your loan", off: (k.loan ?? 0) <= 0) { store.run { store.game.payOffCar() } } }
                 Row(icon: "hammer", title: "Repair", sub: "\(Fmt.money(g.carRepairCost(k))) · back to top shape") { store.run { store.game.moneyAct { store.game.repairCar() } } }
-                Row(icon: "wave", title: "Sell", sub: k.isStolen ? "To a chop shop · about \(Fmt.money(Game.fenceValue(k))) · small risk of a sting" : "You'd get \(Fmt.money(k.value - (k.loan ?? 0)))", warn: k.isStolen) { ask = .sell }
+                Row(icon: "wave", art: k.isStolen ? "chop_shop" : "-", title: "Sell", sub: k.isStolen ? "To a chop shop · about \(Fmt.money(Game.fenceValue(k))) · small risk of a sting" : "You'd get \(Fmt.money(k.value - (k.loan ?? 0)))", warn: k.isStolen) { ask = .sell }
                 Row(icon: "trash", title: "Scrap", sub: "Sell it for parts · \(Fmt.money(jsRound(Double(k.value) * 0.1) + 150))") { ask = .scrap }
             } else { Note("You don't have a car.") }
         }

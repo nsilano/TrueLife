@@ -7,7 +7,10 @@ _Last updated: 2026-12-25 by Claude · branch `claude/project-thread-1oapj4` (An
 
 ### State of the game right now
 - **Android app, batches 1 to 4 of 5 (newest entries).** `android/` holds a small app that packs the current web game and runs it offline. A web change reaches Android with no porting. GitHub builds and plays it on every push (`.github/workflows/android-build.yml`).
-- **The iPhone app compiles (Swift, newest entry).** Built with Xcode 26.6 on a GitHub Mac on 2026-12-25, and an automatic tour opened 190 screens and popups in the iPhone simulator with 0 crashes. Nobody has looked at the pictures yet, so layout is unchecked. Older lines below that say "SwiftUI views not compiled" or "native build pending" are out of date on compiling only.
+- Motion (web + Swift, newest entry): prompts, pages, stat bars and log lines ease in and out. Timings live in `MOTION` (`web/src/ui.js`) and `Motion` (`TrueLife/Theme/Theme.swift`); keep them the same.
+- **Button icons (web + Swift, newest entry):** a picture belongs to one feature only, and a button with no fitting picture is blank. Older lines below about distinct art for all jobs, clubs and gigs are out of date.
+- Tall popups shrink to fit short screens (web), so the last button is always reachable.
+- **The iPhone app builds, and its screens have been checked by eye (Swift, newest entry).** Built with Xcode 26.6 on a GitHub Mac on 2026-12-25. An automatic tour opened 189 screens and popups in the simulator with 0 crashes, on a normal iPhone and on an iPhone SE, and the layout bugs in the pictures are fixed. Not run on a real iPhone. The tour ran before the button icon cleanup was merged, so blank icons have not been looked at on iPhone. Older lines below that say "SwiftUI views not compiled" or "native build pending" are out of date on compiling only.
 - Deeper actor path (web + Swift, newest entry; SwiftUI views not compiled): stat-based casting with age brackets, safe or risky auditions, new casting lists every year, flops and cold streaks, slower and fading fame, set events, one awards season a year with a rival, and long franchise contracts with contract talks, a final film and spoiler prompts. Running a company yourself while under a franchise contract now costs stress and company performance. Pushed 2026-12-25 with the owner's approval.
 - Quarterly earnings and activist investors for public companies, stats and karma shaping a CEO's results and odds, and ten CEO stress-test fixes (web + Swift, newest entry; SwiftUI views only parse-checked).
 - Deeper CEO path (web + Swift, newest entry; SwiftUI views not compiled): 90 industries in 13 groups, private vs public growth, IPO roadshow, insider trading, yearly checks, drug trials, succession, health effects, 20% tax on gains.
@@ -153,7 +156,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/project-thread-1oapj4` (An
 - See the build and test status above.
 
 ### Next steps (in priority order)
-0. Look at the simulator pictures (the `screens` download on the GitHub run, kept 7 days) and fix any layout problems; the app builds, but no one has checked how it looks. Producing and directing will be a separate special career (owner asked for it to start on 2026-12-25); burnout and sabbaticals are not wanted.
+0. Run the iPhone tour again (`[tour]` in a commit message, `[tour small]` for an iPhone SE) after the next big screen change. A real iPhone or TestFlight needs an Apple developer account, signing and a real bundle id. Producing and directing will be a separate special career (owner asked for it to start on 2026-12-25); burnout and sabbaticals are not wanted.
 - Owner decides two balance questions from the 20,000-life playtest: acting pays far more than any other path, and some prompts repeat a lot ("Fit to film?", prison contraband).
 - Owner picks the next Acting/Business ideas from the list Claude sends in chat (new features, not fixes). Then build the owner's own version of the Business career.
 - The 100,000-life playtest was stopped by the owner; the two career playtests replaced it.
@@ -166,6 +169,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/project-thread-1oapj4` (An
 5. ChatGPT reviews `claude/youthful-edison-smj6nu`. Merge it into `main` only after that review and the owner's approval: a normal merge, with no squash or rebase.
 
 ### Owner's standing requests and preferences
+- Icons (2026-12-25): leave a new button blank unless a picture really fits it, and never use one picture for two features.
 - 2026-12-24: Franchises must cover many kinds, not only superheroes, and use invented names. Nothing in the game is answered for the player. Casting lists refresh every year. The player decides which castmates to keep.
 - Private companies have no size limit; they just grow slowly. Going public is the way to get really big.
 - Stats and karma should affect choices and odds across the game. Strong stats help clearly; weak ones must not make a job hopeless.
@@ -182,6 +186,23 @@ _Last updated: 2026-12-25 by Claude · branch `claude/project-thread-1oapj4` (An
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Changed (Dev branch merged into the Android branch: new animations and icons) – 2026-12-25, Claude
+**What the owner asked for:** the Android port, passively and in batches.
+
+**What changed for the player:**
+- Android: the new popup and stat bar animations and the button icon cleanup, straight from the web game.
+
+**How it works (code):**
+- Merge only. Back ignores the fading copies in `#ghosts`, which have no ids or `data-a`.
+
+**Web ↔ Swift parity:** Not affected.
+
+**Tests:** `android/test/page.js` passes; `android/test/screens.js` looked at 11,355 screens and popups with 0 problems.
+
+**Files touched:** `CHANGELOG.md`.
+
+**Not done / follow-ups:** None.
+
 ### Changed (Android app uses the web game's own popup fit) – 2026-12-25, Claude
 **What the owner asked for:** the Android port, passively and in batches.
 
@@ -282,6 +303,84 @@ _Last updated: 2026-12-25 by Claude · branch `claude/project-thread-1oapj4` (An
 **Files touched:** `android/` (new), `.github/workflows/android-build.yml` (new), `web/build.py`, `CHANGELOG.md`, `AGENTS.md`.
 
 **Not done / follow-ups:** batches 2 to 5 in `android/README.md`. Before Google Play: a permanent app ID (still `com.example.truelife`), signing, and hiding the DEV console.
+### Added (smooth motion for prompts and stat bars) – 2026-12-25, Claude
+**What the owner asked for:** more animations for popups "and stuff", nothing snappy, cool animations of the stat bars going up or down and of the prompt boxes themselves.
+
+**What changed for the player:**
+- Prompt boxes arrive by mood, in about 0.44 s: good news springs up from below, bad news drops in from above and settles, love interests pop in with a beat, everything else rises. The ribbon wipes in from the right, the picture pops, and the lines and buttons follow one by one (45 ms apart; on iPhone the content follows as one block).
+- One prompt after another: the old box lifts away (0.2 s) as the next arrives. Closing fades and sinks the box (0.24 s). Before, both were instant.
+- Stat bars: a gain shows a pale green strip first, then the bar runs into it (0.75 s). A loss drops the bar, leaves a red strip for 0.35 s, then drains it. The number counts along and the +/− hops in.
+- While a prompt or page covers the stats they keep the old value and move once it closes (0.22 s later), so the change is seen. Bars in result popups run from the old value to the new one, and other bars in popups fill from empty. On web the bars in result popups are also longer.
+- All stat bars now line up: a stat that had just changed used to get a shorter bar and a shifted number, because only its row made room for the +/−. Every row keeps that room now (main screen, and popup meters when any of them changed).
+- Pages and the new-life screen fade out when closed, new log lines rise in, and dropdowns unfold.
+- Buttons work from the first moment and nothing closing blocks a tap. Reduce Motion turns the movement off.
+
+**How it works (code):**
+- Web: `web/src/ui.js` → `MOTION` (all timings, ms), `motionBefore`/`motionAfter` around `drawMain` (the old `renderMain` body), `popEnter`, `barMove`, `barsAfter`, `countTo`, `ghostOf`/`ghostOut` (a closing box is a copy in `#ghosts`; the real one is hidden at once). `web/src/shell.html` → `#ghosts`, `.trail`, `ddOpen`; the old `pop` keyframes are gone; `#pgb`/`#cover` styles became classes; `.mbars` is one grid. `#stats .sr` has four fixed columns (`.sr.changed` is gone).
+- Swift: `Theme.swift` → `Motion` (same timings, seconds). `Components.swift` → `LiveBar`, `LiveNumber`, `DeltaChip`, `RiseIn`, `barsHeld`/`barsFill` environment values. `StatBarRow.deltaColumn` keeps the +/− room. `GameStore.popupKey` names the prompt on screen; `PopupHost` animates on it, which also fixes result popups vanishing at once when closed.
+- New data: None.
+
+**Web ↔ Swift parity:** Done in both. The Swift springs are chosen to match and have not been seen running.
+
+**Tests:** new `web/test/motion.js` (bars wait behind a prompt, swap once, taps go through, every bar lines up before, during and after a move, quick taps end on true values, reduced motion). All 159 other web tests in the suite pass, plus a 40-life playtest. `swift test` 168/168 and the iPhone app compiles on a GitHub Mac.
+
+**Files touched:** `web/src/ui.js`, `web/src/shell.html`, `web/dist/index.html`, `web/test/motion.js`, `TrueLife/Theme/Theme.swift`, `TrueLife/App/GameStore.swift`, `TrueLife/Views/Components.swift`, `TrueLife/Views/MainView.swift`, `TrueLife/Views/RootView.swift`, `TrueLife/Views/WorkplaceScreens.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** check the feel on a real iPhone. The merge with the newest iPhone popup fixes was still compiling on GitHub when this was pushed (run 51841170056); before that merge the app compiled and opened 190 screens in the simulator with 0 crashes.
+
+### Fixed (iPhone popups and lists that looked wrong, and a blank line in the life log) – 2026-12-25, Claude
+**What the owner asked for:** "Tackle all of that now", which included the iPhone version, then "Try it now I added that" to let the simulator pictures be reviewed.
+
+**What changed for the player:**
+- iPhone: popups are only as tall as what's in them. Finances, casino, race track, license tests, loans, proposals, home improvement and every purchase or lottery popup used to stretch to the full screen with a big empty area.
+- iPhone: a popup taller than the screen now scrolls, so its last button can always be reached (Emigrate on an iPhone SE).
+- iPhone: Cruise, Fantasy Vacation and Vacation are listed once, not twice.
+- iPhone: the Emigrate requirement "A degree or a job (they only take skilled workers)" wraps instead of being cut off.
+- iPhone: the casino shows one way to leave ("Leave the table"), and its rules only while you are betting, as on the web. Adoption has a "Never mind" button. "Never mind" is as wide as the button above it. The Grades and Popularity bars line up. Home listings no longer repeat the address under the title.
+- Web and iPhone: opening the lottery no longer leaves a blank line in the life log. Endorsements say "1 year", not "1 years".
+
+**How it works (code):**
+- Web: `engine.js` `write` ignores empty text. `screens2.js` `endorsementsScreen` picks "year" or "years".
+- Swift: `Core/Game.swift` `write` ignores empty text. `Views/Components.swift` adds `PopupScroll`, which measures its content, and `PopupBox` uses it for everything inside; pass `scrolls: false` when the content has its own swipes (the prison riot). `Views/Screens.swift` `GroupScreen` had a missing `else` block around the second row.
+- Tooling: `[tour small]` in a commit message runs the screen tour on an iPhone SE. The tour now opens the loan popup.
+- New data, save fields or migrations: None.
+
+**Web ↔ Swift parity:** The life log and endorsement fixes are in both. The rest were iPhone-only bugs.
+
+**Tests:** `swift test` 168/168 pass on GitHub before the icon cleanup was merged in. New checks in `testLotteryOncePerYear` and `web/test/lottery.js`: opening the lottery adds nothing to the life log. The simulator build passed and the tour had 0 crashes on both sizes; the changed screens were checked in the pictures. The `scrolls: false` riot change and the merge with the icon cleanup were made after those runs.
+
+**Files touched:** `.github/workflows/ios-build.yml`, `Tests/ScreenTour/ScreenTour.swift`, `Tests/ScreenTour/run.sh`, `Tests/LifeSimCoreTests/CoreTests.swift`, `TrueLife/Core/Game.swift`, `TrueLife/Views/AdoptPopup.swift`, `TrueLife/Views/AssetsScreens.swift`, `TrueLife/Views/Components.swift`, `TrueLife/Views/CrimeViews.swift`, `TrueLife/Views/EmigrateViews.swift`, `TrueLife/Views/FinancesPopup.swift`, `TrueLife/Views/LoansScreens.swift`, `TrueLife/Views/PropertyScreens.swift`, `TrueLife/Views/RaceViews.swift`, `TrueLife/Views/RootView.swift`, `TrueLife/Views/Screens.swift`, `TrueLife/Views/WorkScreens.swift`, `web/src/engine.js`, `web/src/screens2.js`, `web/dist/index.html`, `web/test/lottery.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Not run on a real iPhone; that needs Apple signing and a real bundle id.
+
+### Changed (Button icons: only pictures that fit, one feature per picture, blank otherwise) – 2026-12-25, Claude
+**What the owner asked for:** "If there are new features that don't have icons leave them blank right now there are loads of icons that don't make sense for the button." and "Also no repeats I don't want repeated icons".
+
+**What changed for the player:**
+- A button without its own picture now has a blank space where the icon goes. The line symbols (sparkle, heart, coin and so on) that stood in for missing art are gone from every row. Text still lines up.
+- Each picture belongs to one feature. Where several buttons shared one, the best match kept it and the rest are blank. Near-identical drawings of the same thing (two guitars, two red hearts, two shields) count as repeats.
+- Blank now, business: every company type except Bowling Alley and Solar Power, all industry groups, company actions, products and staff.
+- Blank now, work and school: Freelance Gigs, Special Careers, the Marines, Starter/Tech/Public service/Arts job groups, Community College, Graduate, Business, Law, Nursing and Pharmacy programs, Faculty, school Activities, Cliques, House Party, high school, 8 clubs (Drama, Cooking, Honor Society, Tutoring, Art, Coding, Journalism, Business), 12 of 15 gigs, and jobs that borrowed another feature's picture (for example Mechanic, Nurse, Teacher's Aide, Chef, Truck Driver, Waiter).
+- Blank now, acting: current show or film, Voice Roles, Other Acting Work and its three jobs, Screen Test, franchise terms, brand offers, Lawyer, individual agents and advisers, Repair Your Image, Relationships, Legacy, award list, Teach Acting, Stop Acting.
+- Blank now, assets: all car, home, jewelry, music, aircraft and boat dealers (Spoke & Sprocket Cycles keeps its shop), Garage, Dock, Hangar, Owned Properties, Employees and the five staff roles, Belongings, selling a car, boat or plane, Recommission, Make daily driver, and on a property: tenant, Maintenance, Upgrade, Amenities, Party, Rent a Room, End Lease, Make This My Home.
+- Blank now, activities: Accessories, Hobbies, Gamble, Lifestyle, At Home, Lottery, Sweepstakes, Volunteer, Specialist, See a Doctor, Play Outside, Play with Friends, Quit Smoking, Bag, Fine jewelry, Ask for a Bike. Prison: Sentence, Gangs' three gangs, Mind & Body menu, Work out, Kitchen, Groundskeeping.
+- Earrings, studs and bracelets no longer show a ring or a necklace, a Racing Bike no longer shows a Road Bike, and a drum kit no longer shows a guitar.
+- Kept on purpose: goods for sale show what they are, so two sedans or two condos can share a picture, and genre pictures appear on every title of that genre.
+- Popups keep their header symbols. Business result popups use the briefcase line symbol instead of the Jobs picture.
+
+**How it works (code):**
+- Web: `art_fn.js` → repeats and mismatches removed from every map, `STORE_ART` and `ENDORSE_ART` deleted. `menuArt`: a row's own `art` always wins, even `null` (blank). `VARIANT_ART` can hold `null`, so a child's version of a row doesn't show the adult picture. `ui.js` → `icoHtml` returns an empty `.ic.none`; `shell.html` styles it with no tile. `work.js` → `bizRow` is blank unless given art; `BIZ_IND` art column emptied.
+- Swift: `Art.swift` → same maps, `store` and `endorsement` deleted, `legacy` returns an optional. `Components.swift` → `Row` draws a clear space when there is no picture; pass `art: "-"` to force a blank. `EmployeeRole.art` is optional. Screens updated to match the web.
+- `world.json` re-exported; only the `BIZ_IND` art values changed. No save changes.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `art_unique.js` rewritten: it fails if a picture is on two features or a row without art isn't blank. `icon_audit.js`, `icon_audit_ui.js`, `icon_audit_render.js`, `audition_icons.js` and `testApprovedIconMappings` updated for the blanks. All web tests except the long playtest, fuzz and perf runs pass. The iPhone app compiles and the Swift engine tests pass (`iPhone app build` run 51836625513). `ceo_deep.js` and `moveout_shot.js` now wait for the popup's opening animation before measuring it; they failed at random when the computer was busy.
+
+**Files touched:** `Tests/LifeSimCoreTests/CoreTests.swift`, `TrueLife/Core/ActingDepth.swift`, `TrueLife/Core/Art.swift`, `TrueLife/Core/Business.swift`, `TrueLife/Core/Employees.swift`, `TrueLife/Core/Market.swift`, `TrueLife/Resources/Content/world.json`, `TrueLife/Views/AssetsScreens.swift`, `TrueLife/Views/BusinessScreens.swift`, `TrueLife/Views/Components.swift`, `TrueLife/Views/CrimeViews.swift`, `TrueLife/Views/PropertyScreens.swift`, `TrueLife/Views/RootView.swift`, `TrueLife/Views/WorkScreens.swift`, `TrueLife/Views/WorkplaceScreens.swift`, `web/dist/index.html`, `web/src/art_fn.js`, `web/src/market.js`, `web/src/screens2.js`, `web/src/shell.html`, `web/src/ui.js`, `web/src/work.js`, `web/test/art_unique.js`, `web/test/audition_icons.js`, `web/test/icon_audit.js`, `web/test/icon_audit_render.js`, `web/test/icon_audit_ui.js`, `web/test/ceo_deep.js`, `web/test/moveout_shot.js`, `AGENTS.md`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** The blank buttons need new art if the owner wants pictures there later.
+
 ### Fixed (tall popups cut off on short screens) – 2026-12-25, Claude
 **What the owner asked for:** bugs can be fixed and pushed as they are found. The Android work found that 29 kinds of popup were taller than a short phone screen.
 

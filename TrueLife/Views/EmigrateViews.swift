@@ -21,7 +21,7 @@ struct EmigratePopup: View {
                     .font(Theme.font(15)).foregroundStyle(Theme.text).multilineTextAlignment(.center)
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(Array(rq.enumerated()), id: \.offset) { (_, r) in
-                        Text("\(r.1 ? "✓" : "✗") \(r.0)").font(Theme.font(15)).foregroundStyle(r.1 ? Theme.text : Theme.coral)
+                        Text("\(r.1 ? "✓" : "✗") \(r.0)").font(Theme.font(15)).foregroundStyle(r.1 ? Theme.text : Theme.coral).fixedSize(horizontal: false, vertical: true)
                     }
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 Text("Pick your country").font(Theme.font(14, .bold)).foregroundStyle(Theme.blue).frame(maxWidth: .infinity, alignment: .leading)

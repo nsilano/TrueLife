@@ -64,14 +64,14 @@ const ICONS={
  id:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-2 5.5-2 6 0M14 10h4M14 13h3"/>',
  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]||ICONS.spark}</svg>`;
-const icoHtml=o=>{const k=o.noart?null:menuArt(o);return k&&ART[k]?{cls:" art",html:artImg(k)}:{cls:"",html:svg(o.icon)}};
+const icoHtml=o=>{const k=o.noart?null:menuArt(o);return k&&ART[k]?{cls:" art",html:artImg(k)}:{cls:" none",html:""}};
 const barColor=v=>v>=50?"var(--green)":v>=25?"var(--yellow)":"var(--coral)";
 const barColorInv=v=>v<=40?"var(--green)":v<=65?"var(--yellow)":"var(--coral)";
 const HUE={Health:"#FF5C7A",Mood:"#FFC857",Smarts:"#59C2FF",Charm:"#FF7AB6",Fitness:"#4FE0A0",Energy:"#B48CFF",Karma:"#9AA9FF",Bond:"#FF7AB6",Fame:"#FFC857"};
 const fillFor=(l,v,inv)=>HUE[l]&&!inv?`linear-gradient(90deg,${HUE[l]}88,${HUE[l]});box-shadow:0 0 8px ${HUE[l]}66`:(inv?barColorInv:barColor)(v);
 const lab=l=>{const m=/^@([a-z_]+)\|(.*)$/.exec(String(l));return m?(ART[m[1]]?`<img class="mi" src="${ART[m[1]]}" alt="">`:"")+esc(m[2]):esc(l)};
 const nolab=l=>String(l).replace(/^@[a-z_]+\|/,"");
-const statRow=(l,v,o={})=>`<${o.a?`button data-a="${o.a}" data-x="${esc(o.x)}"`:"div"} class="sr${o.d==null?"":" changed"}${o.a?" tap":""}${nolab(l).length>8?" wide":""}${/^@/.test(String(l))?" mic":""}"><span>${lab(l)}</span><div class="bar"><i style="width:${v}%;background:${fillFor(nolab(l),v,o.inv)}"></i></div><b>${v}</b>${o.d==null?"":`<b class="delta ${o.d>0?"up":"dn"}">${signed(o.d)}</b>`}</${o.a?"button":"div"}>`;
+const statRow=(l,v,o={})=>`<${o.a?`button data-a="${o.a}" data-x="${esc(o.x)}"`:"div"} class="sr${o.a?" tap":""}${nolab(l).length>8?" wide":""}${/^@/.test(String(l))?" mic":""}"><span>${lab(l)}</span><div class="bar"><i style="width:${v}%;background:${fillFor(nolab(l),v,o.inv)}"></i></div><b>${v}</b>${o.d==null?"":`<b class="delta ${o.d>0?"up":"dn"}">${signed(o.d)}</b>`}</${o.a?"button":"div"}>`;
 const avatar=(ini,size,color)=>`<div class="av" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.38)}px;background:${color||"var(--coral)"}">${esc(ini)}</div>`;
 const relColor={mother:"#6C8CFF",father:"#6C8CFF",sibling:"#4FB5C8",partner:"#FF6FA5",spouse:"#FF6FA5",child:"#FFC857",friend:"#58C98B",cast:"#8B9AF3",pet:"#B48CFF"};
 const petAv=(p,size)=>{const k=petArt(p.species,p.breed);return`<div class="av" style="width:${size}px;height:${size}px;background:${relColor.pet}">${ART[k]?`<img src="${ART[k]}" alt="" style="width:${Math.round(size*.72)}px;height:${Math.round(size*.72)}px;object-fit:contain">`:esc(p.first[0])}</div>`};
@@ -94,6 +94,72 @@ const money0=v=>money(Math.round(v));
 
 let ui={stack:[],confirm:null,out:null,menu:null,modal:null,favEdit:false,why:null,setup:false,gender:null,lastLogLen:-1,busy:false,sample:undefined,draft:""};
 
+// ---------- Motion ----------
+// Everything eases in and out instead of snapping. Swift twin: `Motion` in Theme.swift; keep the numbers the same (ms here).
+// Motion only decorates: a new prompt's buttons work the moment it opens, and a closed one never blocks a tap.
+const MOTION={open:440,close:240,swap:200,swapWait:80,row:260,rowGap:45,rowMax:6,bar:750,barFast:300,barHold:350,barWait:220,log:380};
+const EASE={out:"cubic-bezier(.2,.8,.25,1)",in:"cubic-bezier(.5,0,.8,.4)",spring:"cubic-bezier(.34,1.45,.5,1)"};
+const calmMotion=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+const BARS=".bar>i,.li .mb>i,.rbar>i>u";
+// Prompts that redraw themselves on every move (tables, races, fights) count as the same prompt while the title stays.
+const popSame=m=>/\b(casino|race|riot|fight)\b/.test(m.className);
+const popKey=m=>[m.querySelector("h2"),...(popSame(m)?[]:[m.querySelector(".band,.kick"),m.querySelector("#mdb")])].map(e=>e?e.textContent:"").join("|");
+const popKind=m=>/\b(yes|no|love)\b/.exec(m.className)?.[1]||"ask";
+const barRow=f=>f.closest(".sr,.li,.mbars .mb,.rbar,.tb")||f.parentElement;
+/** Every bar in a box with its row and a key that survives a redraw (label plus how many times it came up). */
+function barList(root){const n={};return[...root.querySelectorAll(BARS)].map(f=>{const r=barRow(f),l=(r.querySelector(".tx b")||r.querySelector("span"))?.textContent||"";n[l]=(n[l]||0)+1;return{f,r,k:l+"#"+n[l]}})}
+/** What every bar in a box shows right now in percent, even halfway through an animation (now), and what to show if a prompt covers it (rest). */
+function barSnap(root){const o=new Map();for(const{f,k}of barList(root)){const w=f.parentElement.clientWidth;if(!w)continue;const now=parseFloat(getComputedStyle(f).width)/w*100;o.set(k,{now,rest:f._held?now:parseFloat(f.style.width)||0})}return o}
+/** Moves one bar from a to b. The gain or loss is marked first by a green or red strip, then the bar follows. */
+function barMove(f,a,b,wait,good){const tr=f.parentElement,up=b>a,pc=v=>({width:Math.max(0,Math.min(100,v))+"%"});
+ if(getComputedStyle(tr).position==="static")tr.style.position="relative";f.style.position="relative";
+ if(good!=null&&Math.abs(b-a)>=1){const t=document.createElement("s"),at=Math.max(0,Math.min(a,b)-3),len=v=>pc(v-at);t.className="trail "+(good?"up":"dn");t.style.left=at+"%";tr.insertBefore(t,f);
+  t.animate([len(a),len(b)],{duration:up?MOTION.barFast:MOTION.bar,delay:up?wait:wait+MOTION.barHold,easing:EASE.out,fill:"both"}).finished.then(()=>up?setTimeout(()=>t.remove(),MOTION.bar):t.remove(),()=>{})}
+ f.animate([pc(a),pc(b)],up?{duration:MOTION.bar,delay:wait+(good==null?0:MOTION.barFast*.6),easing:EASE.out,fill:"backwards"}:{duration:MOTION.barFast*1.4,delay:wait,easing:EASE.out,fill:"backwards"})}
+/** Counts a number up or down in step with its bar. */
+function countTo(el,a,b,wait){const t0=performance.now()+wait,d=MOTION.bar;el.textContent=a;
+ const f=t=>{if(!el.isConnected)return;const k=Math.max(0,Math.min(1,(t-t0)/d)),e=1-Math.pow(1-k,3);el.textContent=k<1?Math.round(a+(b-a)*e):b;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+/** After a redraw, moves every bar in root from what it showed before. While a prompt covers them the old values stay up, so the change plays when you can see it. */
+function barsAfter(root,was,covered,wait,fresh){if(!was)return;const L=[];
+ for(const{f,r,k}of barList(root)){const b=parseFloat(f.style.width)||0,p=was.get(k),a=p?(covered?p.rest:p.now):fresh&&!covered?0:b;if(Math.abs(a-b)>=.6)L.push([f,r,a,b])}
+ for(const[f,r,a,b]of L){const num=r.classList.contains("sr")?r.querySelector(":scope>b:not(.delta)"):null,chip=r.querySelector(":scope>.delta"),v=num&&+num.textContent;
+  if(covered){f._held=true;f.animate([{width:a+"%"},{width:a+"%"}],{duration:1,fill:"forwards"});if(num)num.textContent=Math.round(a);if(chip)chip.animate([{opacity:0},{opacity:0}],{duration:1,fill:"forwards"});continue}
+  barMove(f,a,b,wait,was.size?b>a:null);if(num)countTo(num,Math.round(a),v,wait+(b>a&&was.size?MOTION.barFast*.6:0));
+  if(chip)chip.animate([{transform:`translateY(${b>a?12:-12}px) scale(.6)`,opacity:0},{transform:"translateY(0) scale(1.25)",opacity:1,offset:.6},{transform:"none",opacity:1}],{duration:460,delay:wait+120,easing:EASE.out,fill:"backwards"})}}
+/** The prompt box arrives: good news springs up, bad news drops in, love beats once, everything else rises. Then its lines and buttons follow one by one. */
+function popEnter(m,swap){const w=swap?MOTION.swapWait:0,k=popKind(m),o=(d,easing)=>({duration:d,delay:w,easing,fill:"backwards"});
+ if(k==="yes")m.animate([{transform:"translateY(34px) scale(.78)",opacity:0},{opacity:1,offset:.45},{transform:"none",opacity:1}],o(MOTION.open+60,EASE.spring));
+ else if(k==="no")m.animate([{transform:"translateY(-46px) scale(.96)",opacity:0,easing:"cubic-bezier(.4,0,.7,1)"},{transform:"translateY(7px)",opacity:1,offset:.55,easing:"ease-out"},{transform:"translateY(-3px)",offset:.78},{transform:"none",opacity:1}],o(MOTION.open+40,"linear"));
+ else if(k==="love")m.animate([{transform:"scale(.8)",opacity:0},{transform:"scale(1.04)",opacity:1,offset:.4},{transform:"scale(.99)",offset:.6},{transform:"scale(1.025)",offset:.78},{transform:"none",opacity:1}],o(MOTION.open+160,"ease-in-out"));
+ else m.animate([{transform:"translateY(30px) scale(.9)",opacity:0},{opacity:1,offset:.5},{transform:"none",opacity:1}],o(MOTION.open,"cubic-bezier(.25,1.2,.4,1)"));
+ if(popSame(m))return;
+ const band=m.querySelector(":scope>.band"),pic=m.querySelector(".ttl .evi,:scope>.hero img");
+ if(band)band.animate([{clipPath:"inset(0 0 0 100%)"},{clipPath:"inset(0 0 0 0)"}],o(MOTION.open,EASE.out));
+ if(pic)pic.animate([{transform:"scale(.3) rotate(-14deg)",opacity:0},{transform:"none",opacity:1}],{...o(MOTION.open,EASE.spring),delay:w+120});
+ [...m.children].filter(e=>!e.matches(".band,.ttl,.hero,.kick,h2,.pclose")).flatMap(e=>e.classList.contains("opts")?[...e.children]:[e]).forEach((e,i)=>e.animate([{transform:"translateY(12px)",opacity:0},{transform:"none",opacity:1}],{duration:MOTION.row,delay:w+110+Math.min(i,MOTION.rowMax)*MOTION.rowGap,easing:EASE.out,fill:"backwards"}));
+ // Bars inside a prompt run from the old value when the change is known, otherwise they fill up from empty.
+ for(const f of m.querySelectorAll(BARS)){const r=barRow(f),d=r.querySelector(":scope>.up,:scope>.dn"),b=parseFloat(f.style.width)||0,n=d?parseInt(d.textContent.replace("\u2212","-")):0;barMove(f,d?b-n:0,b,w+300,d&&n?d.classList.contains("up"):null)}}
+/** A picture of something that is closing or being replaced. It fades out in its own layer, so the real one is truly closed: it takes no taps and nothing can read it. */
+function ghostOf(el){const g=el.cloneNode(true);for(const e of[g,...g.querySelectorAll("*")]){for(const a of["id","data-a","data-x"])e.removeAttribute(a)}g.hidden=false;g.inert=true;return g}
+function ghostOut(g,frames,dur,scroll){$("ghosts").appendChild(g);if(scroll)scroll(g);g.animate(frames,{duration:dur,easing:"ease-in",fill:"forwards"}).finished.then(()=>g.remove(),()=>g.remove())}
+function shutModal(){const g=ghostOf($("modal"));ghostOut(g,[{opacity:1},{opacity:0}],MOTION.close);g.querySelector(".mdl").animate([{transform:"none"},{transform:"translateY(18px) scale(.93)"}],{duration:MOTION.close,easing:"ease-in",fill:"forwards"})}
+function shutPage(){const top=$("pgbody").scrollTop;ghostOut(ghostOf($("page")),[{transform:"none",opacity:1},{transform:"translateY(34px)",opacity:0}],MOTION.close,g=>g.querySelector(".pgbody").scrollTop=top)}
+function shutCover(){const top=$("cover").scrollTop;ghostOut(ghostOf($("cover")),[{opacity:1},{opacity:0}],MOTION.close,g=>g.scrollTop=top)}
+const MOVERS=[["page",shutPage],["modal",shutModal],["cover",shutCover]];
+function motionBefore(){if(calmMotion())return null;const m=$("mdl"),open=!$("modal").hidden,c=S.c,o={open,shut:MOVERS.map(([k])=>$(k).hidden),stats:barSnap($("stats")),who:ui.barWho,pgKey:ui.pgKey,page:$("page").hidden?null:barSnap($("pgbody")),out:ui.bannerFor,log:$("log").querySelectorAll(".en").length};
+ ui.barWho=c?`${c.first}|${c.last}|${S.gen||1}`:null;
+ if(open){o.key=popKey(m);o.bars=barSnap(m);o.ghost=ghostOf(m)}return o}
+function motionAfter(o){if(!o)return;const m=$("mdl"),open=!$("modal").hidden;let shutting=false;
+ MOVERS.forEach(([k,shut],i)=>{if($(k).hidden&&!o.shut[i]){shut();shutting=true}});
+ if(open){const key=popKey(m);if(!o.open||key!==o.key){m.getAnimations().forEach(a=>a.cancel());
+   if(o.open){const g=document.createElement("div");g.className="popghost";g.appendChild(o.ghost);ghostOut(g,[{transform:"none",opacity:1},{transform:"translateY(-22px) scale(.95)",opacity:0}],MOTION.swap)}
+   popEnter(m,o.open)}else barsAfter(m,o.bars,false,0)}
+ const pageUp=!$("page").hidden,wait=shutting?MOTION.barWait:60,same=o.who===ui.barWho;
+ barsAfter($("stats"),same?o.stats:new Map(),open||pageUp||!$("cover").hidden,wait,true);
+ if(pageUp&&o.page&&o.pgKey===ui.pgKey)barsAfter($("pgbody"),o.page,open,wait);
+ const bn=$("pgbody").querySelector(":scope>.banner");if(bn&&o.out!==ui.out)bn.animate([{transform:"translateY(-14px)",opacity:0},{transform:"none",opacity:1}],{duration:MOTION.row+60,easing:EASE.out});ui.bannerFor=ui.out;
+ const en=[...$("log").querySelectorAll(".en")],add=en.length-o.log;if(same&&add>0&&add<=40)en.slice(-add).forEach((e,i)=>{const h=e.previousElementSibling;for(const x of h&&h.tagName==="H3"?[h,e]:[e])x.animate([{transform:"translateY(14px)",opacity:0},{transform:"none",opacity:1}],{duration:MOTION.log,delay:80+Math.min(i,8)*70,easing:EASE.out,fill:"backwards"})})}
+
 // ---------- Main screen ----------
 function headerHtml(clickable){const c=C();
  return`${avatar(initials(c.first,c.last),54)}<div class="hn"><b>${flagOf(c.country)} ${esc(c.first+" "+c.last)}</b><span>${esc(c.country)} · Age ${c.age} · ${esc(occupation())}${c.fugitive?" · Wanted":""}</span></div><div class="bank"><b class="${c.money<0?"neg":""}${Math.abs(c.money)>=1e7?" lg":""}">${money(c.money)}</b><span>${esc(wealthTier())}</span></div>`}
@@ -109,7 +175,8 @@ function hurtCheck(){if(S.hits){ui.hits=S.hits;delete S.hits}const c=C(),h=c.st.
  if(was&&was.id===ui.hpAt.id&&was.age===c.age&&h<was.h-1)hurtFx(was.h-h>=15?2:1)}
 // In prison the Occupation, Assets and Relationships tabs lock and read "Inmate"; Activities becomes the Prison menu.
 const JAIL_TABS=["work","assets","people"],TAB_NAMES={work:"Occupation",assets:"Assets",people:"Relationships",activities:"Activities"};
-function renderMain(){const c=C();
+function renderMain(){const mo=motionBefore();drawMain();motionAfter(mo)}
+function drawMain(){const c=C();
  if(c.prison&&top()&&["crime","jobs","sector","group","relocate","lifestyle","properties"].includes(top().id))ui.stack=[];
  if(c.prison&&ui.stack.length&&JAIL_TABS.includes(ui.stack[0].id))ui.stack=[];
  document.querySelectorAll("nav .tab").forEach(b=>{const k=b.dataset.x,jail=!!c.prison&&c.alive,locked=jail&&JAIL_TABS.includes(k);b.classList.toggle("jail",locked);b.classList.toggle("cell",jail&&k==="activities");
@@ -148,7 +215,7 @@ const traitBar=(l,v,col)=>`<div class="tb"><span>${l}</span><div class="bar"><i 
 function personCard(p){traitsOf(p);const ic=p.g==="male"?"♂":"♀";
  return`<div class="mp">${avatar(initials(p.first,p.last),64,relColor[p.rel])}<div class="mpn"><b>${esc(p.first+" "+p.last)}</b><span>${ic} · Age ${p.age}</span><span>${esc(p.occ||"")}</span>${p.actorFame?`<span>Fame: ${esc(fameWord(p.actorFame))}</span>`:""}</div></div>
  <div class="tbs">${traitBar("Looks",p.looks,"#FF7AB6")}${traitBar("Smarts",p.smarts,"#59C2FF")}${traitBar("Money",p.wealth,"#5EE6A8")}${traitBar("Wild",p.crazy,"#FFC857")}</div>`}
-const rbars=L=>{const w=Math.min(150,Math.round(Math.max(...L.map(x=>String(x[0]).length))*7.4+4));return L.map(([l,v,tone,d,inv])=>`<div class="rbar"><span style="width:${w}px">${esc(l)}</span><i><u style="width:${Math.max(0,v)}%;background:${tone==="yes"?"var(--green)":tone==="no"?"var(--coral)":tone==="intensity"?"#59C2FF":barColor(l==="Craziness"?100-v:v)}"></u></i>${d==null?"":`<b class="delta ${d===0?"":(d>0)!==!!inv?"up":"dn"}">${signed(d)}</b>`}</div>`).join("")};
+const rbars=L=>{const w=Math.min(150,Math.round(Math.max(...L.map(x=>String(x[0]).length))*7.4+4));return L.map(([l,v,tone,d,inv])=>`<div class="rbar"><span style="width:${w}px">${esc(l)}</span><i><u style="width:${Math.max(0,v)}%;background:${tone==="yes"?"var(--green)":tone==="no"?"var(--coral)":tone==="intensity"?"#59C2FF":barColor(l==="Craziness"?100-v:v)}"></u></i>${d==null?(L.some(x=>x[3]!=null)?`<b class="delta none">+0</b>`:""):`<b class="delta ${d===0?"":(d>0)!==!!inv?"up":"dn"}">${signed(d)}</b>`}</div>`).join("")};
 function modalBars(m){let h="";
  if(m.bars&&m.bars.length)h+=`<div class="mbars">${m.bars.map(b=>{const good=b.inv?b.d<0:b.d>0;return`<div class="mb"><span>${esc(b.l)}</span><div class="bar"><i style="width:${b.v}%;background:${good?"linear-gradient(90deg,#2FB36B,#5EE6A8)":"linear-gradient(90deg,#D4503A,#FF8068)"}"></i></div><b class="${good?"up":"dn"}">${signed(b.d)}</b></div>`}).join("")}</div>`;
  if(m.money)h+=`<div class="mmoney ${m.money>0?"up":"dn"}">${signedMoney(m.money)}</div>`;return h}
@@ -160,7 +227,7 @@ function renderModal1(){renderModal0();const m=$("mdl"),x=m&&m.querySelector(".p
  let o=m.querySelector(".opts");if(!o){o=document.createElement("div");o.className="opts";m.appendChild(o)}
  const b=document.createElement("button");b.className="opt nm";b.setAttribute("data-a",act);b.textContent=label;o.appendChild(b)}
 const pendingArt=p=>p.kind==="legacy"?legacyArt(p.k):p.kind==="fan"?(p.type==="mail"?"actor_fan_mail":"actor_private_security"):JUST_ART[p.kind];
-const JUST_ART={trial:"gavel",arrest:"police_badge",lawyer:"lawyer",plea:"plea",riot:"riot",nolicense:"pulled_over",carpet:"red_carpet",award:"award_trophy",scandal:"paparazzi",fan:"fame_star",legacy:"award_trophy"};
+const JUST_ART={trial:"gavel",arrest:"police_badge",lawyer:"lawyer",plea:"plea",riot:"riot",nolicense:"pulled_over",carpet:"red_carpet",award:"award_trophy",scandal:"paparazzi",fan:"fame_star"};
 function renderModal0(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null,b=!m&&!p?ui.buy:null,pr=!m&&!p&&!b?ui.pro:null,ex=!m&&!p&&!b&&!pr?ui.exam:null,up=!m&&!p&&!b&&!pr&&!ex?ui.upg:null,ca=!m&&!p&&!b&&!pr&&!ex&&!up?ui.casino:null,ln=!m&&!p&&!b&&!pr&&!ex&&!up&&!ca?ui.loan:null,rc=!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln?ui.race:null;
  if(ui.riot&&!m&&!p){if(!$("rboard")){$("mdl").className="mdl ev riot";$("mdl").innerHTML=riotHtml(ui.riot)}el.hidden=false;return}
  if(ui.cf&&!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln&&!rc){const f=ui.cf;$("mdl").className="mdl ev ask buy crimef";
@@ -273,7 +340,7 @@ function workScreen(){const c=C();let h="";
  if(c.prison){const p=c.prison;return{title:"Prison",html:card("Prison",`<div class="big">Inmate</div>`+il("Crime",p.crime)+il("Sentence",`${p.total} years`)+il("Served",`${p.served} years`)+il("Left",`${p.left} years`)+statRow("Behavior",p.behave)+`<div class="muted">Prison activities are in the Activities tab.</div>`)}}
  if(c.age<5)h+=card(null,`<div class="muted">You're too young for school or work. Enjoy naptime.</div>`);
  if(childActorActive())h+=li({a:"go",x:"actor",nav:true,icon:"film",art:"actor_career",title:"Child Actor",sub:"Parent-managed career · Acting skill",bar:c.actor.skill});
- for(const[k,p]of[["tv",c.actor?.show],["film",c.actor?.film]])if(p)h+=li({a:"go",x:"project|"+k,nav:true,icon:k==="tv"?"tv":"film",art:k==="tv"?"tv_season":"film_reel",title:p.title,sub:p.part+" · Performance",bar:p.perf});
+ for(const[k,p]of[["tv",c.actor?.show],["film",c.actor?.film]])if(p)h+=li({a:"go",x:"project|"+k,nav:true,icon:k==="tv"?"tv":"film",art:null,title:p.title,sub:p.part+" · Performance",bar:p.perf});
  if(!childActorActive()&&c.actor&&(c.actor.show||c.actor.film||(!c.job&&!c.retired&&c.actor.credits.some(x=>x.age>=c.age-2))))h+=li({a:"go",x:"actor",nav:true,icon:"mask",art:"actor_career",title:"Actor",sub:"Your acting career"});
  if(c.biz)h+=li({a:"go",x:"biz",nav:true,icon:"briefcase",title:(c.biz.run?"Owner of ":"CEO of ")+c.biz.name,sub:"Performance",bar:c.biz.perf});
  if(c.job){const j=c.job;teamOf();
@@ -347,7 +414,7 @@ function propertiesScreen(){const c=C(),hi=homeInfo();
 function buycarScreen(){const c=C();
  return{title:"Cars",html:(c.age<driveAge()?card(null,`<div class="muted">You must be ${driveAge()} to drive in ${c.country}.</div>`):!c.license?card(null,`<div class="muted">You need a driver's license first.</div>`)+li({a:"go",x:"licenses",nav:true,icon:"id",title:"Licenses"}):Object.entries(CARS).map(([k,K])=>li({a:"car",x:k,icon:"car",title:K.name,sub:money(K.price)+(c.car?` · trade-in ${money(c.car.value)}`:""),off:c.car&&c.car.id===k})).join(""))}}
 function belongingsScreen(){const c=C();
- return{title:"Belongings",html:c.items.length?c.items.map((it,i)=>li({a:"sellitem",x:i,icon:"bag",art:/wardrobe|cloth/i.test(it.name)?"shirt_blue":/gadget|tech|laptop|phone/i.test(it.name)?"laptop":/jewel|ring|watch|chain|necklace|tiara/i.test(it.name)?itemArt("jewel",it.name):/guitar|piano|keyboard|ukulele/i.test(it.name)?itemArt("instr",it.name):null,title:it.name,sub:`Worth about ${money(itemValue(it))} · tap to sell`})).join(""):card(null,`<div class="muted">You don't own anything notable. Try some shopping.</div>`)+li({a:"go",x:"shopping",nav:true,icon:"bag",title:"Go Shopping"})}}
+ return{title:"Belongings",html:c.items.length?c.items.map((it,i)=>li({a:"sellitem",x:i,icon:"bag",art:/jewel|ring|watch|chain|necklace|tiara/i.test(it.name)?itemArt("jewel",it.name):/guitar|piano|keyboard|ukulele/i.test(it.name)?itemArt("instr",it.name):null,title:it.name,sub:`Worth about ${money(itemValue(it))} · tap to sell`})).join(""):card(null,`<div class="muted">You don't own anything notable. Try some shopping.</div>`)+li({a:"go",x:"shopping",nav:true,icon:"bag",title:"Go Shopping"})}}
 function licensesScreen(){const c=C();
  const rowL=(k,owned,sub,act,label)=>li({a:owned?"noop":act?"do":"noop",x:act||"",art:LIC_ART[k],icon:k==="boat"?"vehicle":k==="pilot"?"plane":k==="law"?"scale":k==="medical"?"cross":"car",title:LICENSES[k].name,sub:owned?"You have this license":sub,tag:owned?"Owned":null,end:owned?"✓":"•••",off:!owned&&!act});
  return{title:"Licenses",html:rowL("driver",c.license,c.age<driveAge()?`You must be ${driveAge()} in ${c.country}`:`${money(px(50))} · driving test`,c.age>=driveAge()?"license":null)
@@ -378,12 +445,12 @@ if(it.lock>C().age)return li({a:"noop",off:true,key:it.key,icon:it.icon,title:it
  return it.nav?li({a:"go",x:it.go,nav:true,key:it.key,icon:it.icon,title:it.t,sub:it.s}):li({a:"do",x:it.act,key:it.key,icon:it.icon,title:it.t,sub:it.s,tag:energyTag(it.e)})}
 // ----- Prison menu (the Activities tab while you're locked up) -----
 function prisonMenu(){const c=C(),pr=prisonOf(),A=PRISON_ACTS,row=(k,ic,art,tint)=>li({a:"prison",x:k,icon:ic,art,title:A[k].name,sub:A[k].sub,tint:tint||""});
- let h=li({a:"psent",icon:"lock",art:"handcuffs",title:"Sentence",sub:`Behavior · ${pr.left>=60?"life":pr.left+" year"+(pr.left===1?"":"s")+" left"}`,bar:pr.behave,nav:false})
+ let h=li({a:"psent",icon:"lock",art:null,title:"Sentence",sub:`Behavior · ${pr.left>=60?"life":pr.left+" year"+(pr.left===1?"":"s")+" left"}`,bar:pr.behave,nav:false})
   +sec("Activities")+row("appeal","scale","prison_appeal")+row("bribe","coin","bribe_guard","y")+row("cry","moon","prison_cry")+row("escape","exit","prison_escape","y")
   +li({a:"go",x:"pgangs",nav:true,icon:"shield",art:"prison_gang",title:"Gangs",sub:pr.gang!=null?PRISON_GANGS[pr.gang].n:"Join a gang"})
   +row("infirmary","cross","prison_infirmary")
   +li({a:"go",x:"pletter",nav:true,icon:"pencil",art:"prison_letter",title:"Letter",sub:"Write to someone"})
-  +li({a:"go",x:"pmind",nav:true,icon:"leaf",art:"prison_meditate",title:"Mind & Body",sub:"Pass the time productively"})
+  +li({a:"go",x:"pmind",nav:true,icon:"leaf",art:null,title:"Mind & Body",sub:"Pass the time productively"})
   +li({a:"go",x:"pjobs",nav:true,icon:"wrench",art:"prison_job",title:"Prison Jobs",sub:pr.job!=null?`Working: ${PRISON_JOBS[pr.job].n}`:"Get a prison job"})
   +li({a:"go",x:"pyard",nav:true,icon:"run",art:"prison_yard",title:"Prison Yard",sub:"Respect",bar:pr.respect})
   +li({a:"riot",icon:"bolt",art:"riot",title:"Riot",sub:"Start a riot",tint:"y"})+row("behave","leaf","head_down");
@@ -392,7 +459,7 @@ function sentenceModal(){const c=C(),pr=prisonOf();return{kicker:`${c.first} ${c
  rows:[["Sentence",pr.total>=60?"Life":`${pr.total} year${pr.total>1?"s":""}`],["Years left",pr.total>=60?"Life":String(pr.left)],["Prison",pr.name],["Security",SEC_WORD[pr.sec]],["Crimes",cap(pr.crime)]].concat(pr.gang!=null?[["Gang",PRISON_GANGS[pr.gang].n]]:[]),
  meters:[["Behavior",pr.behave],["Respect",pr.respect]]}}
 function pmindScreen(){const A=PRISON_ACTS,row=(k,ic,art)=>li({a:"prison",x:k,icon:ic,art,title:A[k].name,sub:A[k].sub});
- return{title:"Mind & Body",html:row("yard","run","prison_yard")+row("library","book","prison_library")+row("meditate","leaf","prison_meditate")+(C().ed.diploma?"":row("ged","doc","diploma"))}}
+ return{title:"Mind & Body",html:row("yard","run",null)+row("library","book","prison_library")+row("meditate","leaf","prison_meditate")+(C().ed.diploma?"":row("ged","doc","diploma"))}}
 function pjobsScreen(){const pr=prisonOf();if(!pr)return{title:"Prison Jobs",html:""};
  return{title:"Prison Jobs",html:PRISON_JOBS.map((J,i)=>li({a:"pjob",x:i,icon:"wrench",title:J.n,sub:pr.job===i?"Your job":`Pays ${money(px(J.pay))} a year`,end:pr.job===i?"✓":undefined})).join("")+(pr.job!=null?li({a:"pquit",icon:"x",title:"Quit your job",sub:PRISON_JOBS[pr.job].n,tint:"y"}):"")}}
 function pgangsScreen(){const pr=prisonOf();if(!pr)return{title:"Gangs",html:""};
@@ -721,7 +788,7 @@ const H={
  surprise:()=>{const p=S.pending;if(!p)return;const ok=p.choices.filter(x=>x.ok);if(ok.length)H.choose(String(ok[Math.floor(Math.random()*ok.length)].i))},
  choose:x=>{if(S.pending&&S.pending.kind==="grad"){const to=(S.pending.id==="gradc"?["education","jobs",null]:["education","jobs","military",null])[+x];choose(+x);ui.modal=null;save();renderMain();if(to)push(to);return}
   const dr=S.pending&&S.pending.kind==="drive"&&+x===0;if(dr){S.pending=null;ui.modal=null;save();out(runAct("license"));return}const b=clone(C()),f=fame(),n=logCount();choose(+x);const changes=statChanges(b,C(),f);setStatDelta(changes);const t=newLogText(n);
-  if(t&&C().alive){const m=outcomeModal({m:t},b,"Age "+C().age,changes);if(m.title==="Age "+C().age)m.title="Moving on";if(S.verdict){m.kicker=S.verdict.kicker||"Justice";m.title=S.verdict.title;m.tone=S.verdict.tone;if(S.verdict.rows)m.rows=S.verdict.rows;if(S.verdict.meters)m.meters=S.verdict.meters;m.art=S.verdict.art}if(S.verdict||!S.pending||!["lawyer","plea","carpet","award","pressTour"].includes(S.pending.kind))ui.modal=m}S.verdict=null;
+  if(t&&C().alive){const m=outcomeModal({m:t},b,"Age "+C().age,changes);if(m.title==="Age "+C().age)m.title="Moving on";if(S.verdict){m.kicker=S.verdict.kicker||"Justice";m.title=S.verdict.title;m.tone=S.verdict.tone;if(S.verdict.rows)m.rows=S.verdict.rows;if(S.verdict.meters)m.meters=S.verdict.meters;m.art=S.verdict.art;if(S.verdict.icon)m.icon=S.verdict.icon}if(S.verdict||!S.pending||!["lawyer","plea","carpet","award","pressTour"].includes(S.pending.kind))ui.modal=m}S.verdict=null;
   save();renderMain()},
  tab:x=>{const c=C();if(c.prison&&c.alive&&JAIL_TABS.includes(x)){ui.modal={kicker:"Inmate",title:"You're in prison",tone:"no",art:"handcuffs",
   body:`Your ${TAB_NAMES[x].toLowerCase()} will have to wait until you're out. ${c.prison.left>=60?"You're serving life.":`${c.prison.left} year${c.prison.left===1?"":"s"} left.`} Everything you can do inside is under Prison.`};renderMain();return}

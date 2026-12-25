@@ -38,7 +38,7 @@ struct PrisonSection: View {
     @Environment(GameStore.self) private var store
     var body: some View {
         let g = store.game, pr = g.prisonOf() ?? store.c.prison!
-        Row(icon: "lock", art: "handcuffs", title: "Sentence", sub: "Behavior · \(pr.left >= 60 ? "life" : "\(pr.left) year\(pr.left == 1 ? "" : "s") left")", bar: pr.behave) {
+        Row(icon: "lock", art: "-", title: "Sentence", sub: "Behavior · \(pr.left >= 60 ? "life" : "\(pr.left) year\(pr.left == 1 ? "" : "s") left")", bar: pr.behave) {
             if let m = g.sentenceModal() { store.modal = m }
         }
         SectionTitle("Activities")
@@ -49,7 +49,7 @@ struct PrisonSection: View {
         NavigationLink(value: Route.pgangs) { Row(icon: "shield", art: "prison_gang", title: "Gangs", sub: pr.gang.map { g.T("PRISON_GANGS")[$0]["n"].string } ?? "Join a gang", nav: true) }.buttonStyle(.plain)
         act("infirmary", "Infirmary", "See the prison doctor", "cross", art: "prison_infirmary")
         NavigationLink(value: Route.pletter) { Row(icon: "pencil", art: "prison_letter", title: "Letter", sub: "Write to someone", nav: true) }.buttonStyle(.plain)
-        NavigationLink(value: Route.pmind) { Row(icon: "leaf", art: "prison_meditate", title: "Mind & Body", sub: "Pass the time productively", nav: true) }.buttonStyle(.plain)
+        NavigationLink(value: Route.pmind) { Row(icon: "leaf", art: "-", title: "Mind & Body", sub: "Pass the time productively", nav: true) }.buttonStyle(.plain)
         NavigationLink(value: Route.pjobs) { Row(icon: "wrench", art: "prison_job", title: "Prison Jobs", sub: pr.job.map { "Working: \(g.T("PRISON_JOBS")[$0]["n"].string)" } ?? "Get a prison job", nav: true) }.buttonStyle(.plain)
         NavigationLink(value: Route.pyard) { Row(icon: "run", art: "prison_yard", title: "Prison Yard", sub: "Respect", bar: pr.respect ?? 20, nav: true) }.buttonStyle(.plain)
         Row(icon: "bolt", art: "riot", title: "Riot", sub: "Start a riot", warn: true) { store.startRiot() }
@@ -66,7 +66,7 @@ struct PrisonMindScreen: View {
     var body: some View {
         let _ = store.rev
         Page(title: "Mind & Body") {
-            row("yard", "Work out", "Work out in the yard", "run", "prison_yard")
+            row("yard", "Work out", "Work out in the yard", "run", "-")
             row("library", "Library", "Visit the prison library", "book", "prison_library")
             row("meditate", "Meditate", "Meditate in your cell", "leaf", "prison_meditate")
             if !store.c.ed.diploma { row("ged", "Earn a diploma", "Study for your diploma", "doc", "diploma") }
@@ -192,7 +192,7 @@ struct RiotPopup: View {
     let timer = Timer.publish(every: 0.24, on: .main, in: .common).autoconnect()
 
     var body: some View {
-        PopupBox(banner: "Prison", title: "Prison Riot", icon: "bolt") {
+        PopupBox(banner: "Prison", title: "Prison Riot", icon: "bolt", scrolls: false) {
             VStack(spacing: 10) {
                 Text("Round up \(RiotGame.goal) inmates. Don't hit the walls, the guards (blue) or your own crowd. Swipe or use the arrows.")
                     .font(Theme.font(13)).foregroundStyle(Theme.text).multilineTextAlignment(.center)

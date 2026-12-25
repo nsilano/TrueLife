@@ -9,9 +9,9 @@ const tap=(a,x)=>p.locator('#pgbody [data-a="'+a+'"][data-x="'+x+'"]').first().c
 const art=async(sel,key)=>{const im=p.locator(sel+" img").first();assert(await im.count(),sel+" missing image");assert.equal(await im.getAttribute("src"),await p.evaluate(k=>T.ART[k],key),key);assert(await im.evaluate(x=>x.complete&&x.naturalWidth>0),"image decode "+key);const r=await im.boundingBox();assert(r.width<=65&&r.height<=65,"oversized "+key)};
 const menu=async(id,arg)=>p.evaluate(([id,arg])=>{T.ui.stack=[{id,arg}];T.renderMain()},[id,arg]);
 await p.locator('nav [data-x="work"]').click();
-await art('#pgbody [data-x="project|tv"]','tv_season');await art('#pgbody [data-x="actor"]','actor_career');
+await art('#pgbody [data-x="actor"]','actor_career');
 await tap("go","actor");await tap("go","actorteam");
-for(const [k,v] of Object.entries({agent:"talent_agent",manager:"actor_manager",publicist:"actor_publicist",lawyer:"lawyer"}))await art('#pgbody [data-x="teamrole|'+k+'"]',v);
+for(const [k,v] of Object.entries({agent:"talent_agent",manager:"actor_manager",publicist:"actor_publicist"}))await art('#pgbody [data-x="teamrole|'+k+'"]',v);
 await tap("go","teamrole|manager");assert(await p.locator("#pgbody .li").count()>=3);
 await menu("activities");await art('#pgbody [data-x="fame"]','fame_star');await art('#pgbody [data-x="love"]','heart_pink');
 await tap("go","love");await art('#pgbody [data-x="app"]','dating_app');await art('#pgbody [data-x="lgbt"]','dating_lgbt');await art('#pgbody [data-x="celebrity"]','dating_celebrity');
@@ -19,7 +19,7 @@ await menu("group","mindbody");await art('#pgbody [data-x="meditate"]','yoga');a
 await p.screenshot({path:"/tmp/truelife-icon-mindbody.png"});
 await menu("roles","tv");const genres=await p.locator("#pgbody .genre img").evaluateAll(es=>es.map(e=>({src:e.src,ok:e.complete&&e.naturalWidth>0})));assert(genres.length>2&&genres.every(x=>x.ok));assert(new Set(genres.map(x=>x.src)).size>1);assert.equal(await p.locator("#pgbody .hero").count(),0);
 await p.screenshot({path:"/tmp/truelife-icon-tv.png"});
-await p.evaluate(()=>{T.C().age=13;T.C().ed.stage="middle";T.C().actor=null});await menu("schoolclubs");assert.equal(await p.locator("#pgbody .li .ic img").count(),41);await art('#pgbody [data-x="club|drama"]','acting_mask');await tap("schoolask","club|anime");assert(await p.locator("#modal").isVisible(),"club choice opens prompt");
+await p.evaluate(()=>{T.C().age=13;T.C().ed.stage="middle";T.C().actor=null});await menu("schoolclubs");assert.equal(await p.locator("#pgbody .li .ic img").count(),33);assert.equal(await p.locator('#pgbody .li').count(),41);assert.equal(await p.locator('#pgbody [data-x="club|drama"] .ic').innerHTML(),"");await tap("schoolask","club|anime");assert(await p.locator("#modal").isVisible(),"club choice opens prompt");
 assert.equal(errors.length,0,errors.join("\n"));
-console.log("PASS actual 375x667 menu taps, existing fallback fixes, acting team, TV genres, all 41 school club images, no giant header icons");
+console.log("PASS actual 375x667 menu taps, existing fallback fixes, acting team, TV genres, 33 school club images and 8 blanks, no giant header icons");
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});

@@ -57,27 +57,25 @@ struct LoanPopup: View {
         let a = Int(amt) ?? draft.amt, y = Int(yrs) ?? draft.yrs
         let q = g.loanQuote(a, y)
         PopupBox(banner: "Bank", title: "Take a Loan", icon: "wallet") {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Your credit score is \(g.creditScore) (\(Game.creditWord(g.creditScore))). You can borrow up to \(Fmt.money(g.loanAvail)).")
-                        .font(Theme.font(15)).foregroundStyle(Theme.text).multilineTextAlignment(.center).frame(maxWidth: .infinity)
-                    Text("How much?").font(Theme.font(14, .bold)).foregroundStyle(Theme.blue)
-                    Dropdown(selection: $amt, options: g.loanAmounts.map { (String($0), Fmt.money($0)) }, boxed: true)
-                    Text("For how long?").font(Theme.font(14, .bold)).foregroundStyle(Theme.blue)
-                    Dropdown(selection: $yrs, options: Game.loanTerms.map { (String($0), "\($0) \($0 == 1 ? "year" : "years")") }, boxed: true)
-                    VStack(spacing: 0) {
-                        ForEach(Array([("Interest rate", String(format: "%.1f%%", q.rate * 100)), ("Yearly payment", Fmt.money(q.pay)), ("Total repaid", Fmt.money(q.total))].enumerated()), id: \.offset) { (i, r) in
-                            (Text("\(r.0): ").bold() + Text(r.1)).font(Theme.font(17)).foregroundStyle(Theme.text)
-                                .frame(maxWidth: .infinity).padding(.vertical, 9)
-                                .background(i % 2 == 0 ? Color(hex: 0x1D1F21) : Color(hex: 0x26292B))
-                        }
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Your credit score is \(g.creditScore) (\(Game.creditWord(g.creditScore))). You can borrow up to \(Fmt.money(g.loanAvail)).")
+                    .font(Theme.font(15)).foregroundStyle(Theme.text).multilineTextAlignment(.center).frame(maxWidth: .infinity)
+                Text("How much?").font(Theme.font(14, .bold)).foregroundStyle(Theme.blue)
+                Dropdown(selection: $amt, options: g.loanAmounts.map { (String($0), Fmt.money($0)) }, boxed: true)
+                Text("For how long?").font(Theme.font(14, .bold)).foregroundStyle(Theme.blue)
+                Dropdown(selection: $yrs, options: Game.loanTerms.map { (String($0), "\($0) \($0 == 1 ? "year" : "years")") }, boxed: true)
+                VStack(spacing: 0) {
+                    ForEach(Array([("Interest rate", String(format: "%.1f%%", q.rate * 100)), ("Yearly payment", Fmt.money(q.pay)), ("Total repaid", Fmt.money(q.total))].enumerated()), id: \.offset) { (i, r) in
+                        (Text("\(r.0): ").bold() + Text(r.1)).font(Theme.font(17)).foregroundStyle(Theme.text)
+                            .frame(maxWidth: .infinity).padding(.vertical, 9)
+                            .background(i % 2 == 0 ? Color(hex: 0x1D1F21) : Color(hex: 0x26292B))
                     }
-                    BlueButton(text: "Take the loan") {
-                        store.loanDraft = LoanDraft(amt: a, yrs: y)
-                        store.confirmLoan()
-                    }
-                }.padding(.horizontal, 22)
-            }.scrollBounceBehavior(.basedOnSize)
+                }
+                BlueButton(text: "Take the loan") {
+                    store.loanDraft = LoanDraft(amt: a, yrs: y)
+                    store.confirmLoan()
+                }
+            }.padding(.horizontal, 22)
         }
         .environment(\.popupClose, { store.loanDraft = nil })
         .onAppear { amt = String(draft.amt); yrs = String(draft.yrs) }
