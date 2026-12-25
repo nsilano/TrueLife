@@ -19,7 +19,7 @@ await menu("group","mindbody");await art('#pgbody [data-x="meditate"]','yoga');a
 await p.screenshot({path:"/tmp/truelife-icon-mindbody.png"});
 await menu("roles","tv");const genres=await p.locator("#pgbody .genre img").evaluateAll(es=>es.map(e=>({src:e.src,ok:e.complete&&e.naturalWidth>0})));assert(genres.length>2&&genres.every(x=>x.ok));assert(new Set(genres.map(x=>x.src)).size>1);assert.equal(await p.locator("#pgbody .hero").count(),0);
 await p.screenshot({path:"/tmp/truelife-icon-tv.png"});
-await p.evaluate(()=>{T.C().age=13;T.C().ed.stage="middle";T.C().actor=null});await menu("schoolclubs");assert.equal(await p.locator("#pgbody .li .ic img").count(),33);assert.equal(await p.locator('#pgbody .li').count(),41);assert.equal(await p.locator('#pgbody [data-x="club|drama"] .ic').innerHTML(),"");await tap("schoolask","club|anime");assert(await p.locator("#modal").isVisible(),"club choice opens prompt");
+await p.evaluate(()=>{T.C().age=13;T.C().ed.stage="middle";T.C().actor=null});await menu("schoolclubs");assert.equal(await p.locator("#pgbody .li .ic img").count(),41);assert.equal(await p.locator('#pgbody .li').count(),41);await tap("schoolask","club|anime");assert(await p.locator("#modal").isVisible(),"club choice opens prompt");
 assert.equal(errors.length,0,errors.join("\n"));
-console.log("PASS actual 375x667 menu taps, existing fallback fixes, acting team, TV genres, 33 school club images and 8 blanks, no giant header icons");
+console.log("PASS actual 375x667 menu taps, existing fallback fixes, acting team, TV genres, 41 school club images, no giant header icons");
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});

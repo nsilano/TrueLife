@@ -20,7 +20,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **Main menu, saved lives, past lives and settings (web + Swift):** opened from the ☰ in the new bar at the top. The Swift screens were built on a GitHub Mac and their pictures checked by eye.
 - **Android app, batches 1 to 4 of 5 (newest entries).** `android/` holds a small app that packs the current web game and runs it offline. A web change reaches Android with no porting. GitHub builds and plays it on every push (`.github/workflows/android-build.yml`).
 - Motion (web + Swift, newest entry): prompts, pages, stat bars and log lines ease in and out. Timings live in `MOTION` (`web/src/ui.js`) and `Motion` (`TrueLife/Theme/Theme.swift`); keep them the same.
-- **Button icons (web + Swift, newest entry):** a picture belongs to one feature only, and a button with no fitting picture is blank. Older lines below about distinct art for all jobs, clubs and gigs are out of date.
+- **Button icons (web, newest entry):** every row has a picture and repeats are allowed. The iPhone app still has the blank rows (see Next steps).
 - Tall popups shrink to fit short screens (web), so the last button is always reachable.
 - **The iPhone app builds, and its screens have been checked by eye (Swift, newest entry).** Built with Xcode 26.6 on a GitHub Mac on 2026-12-25. An automatic tour opened 189 screens and popups in the simulator with 0 crashes, on a normal iPhone and on an iPhone SE, and the layout bugs in the pictures are fixed. Not run on a real iPhone. The tour ran before the button icon cleanup was merged, so blank icons have not been looked at on iPhone. Older lines below that say "SwiftUI views not compiled" or "native build pending" are out of date on compiling only.
 - Deeper actor path (web + Swift, newest entry; SwiftUI views not compiled): stat-based casting with age brackets, safe or risky auditions, new casting lists every year, flops and cold streaks, slower and fading fame, set events, one awards season a year with a rival, and long franchise contracts with contract talks, a final film and spoiler prompts. Running a company yourself while under a franchise contract now costs stress and company performance. Pushed 2026-12-25 with the owner's approval.
@@ -172,6 +172,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - See the build and test status above.
 
 ### Next steps (in priority order)
+- iPhone backlog: fill the blank icons. Copy the added entries in the maps of `web/src/art_fn.js` to `TrueLife/Core/Art.swift`, port `STORE_ART`, `ENDORSE_ART`, `WORD_ART` and `SYM_ART`, drop the `art: "-"` blanks, and re-export `world.json` for the company pictures. Then make `web/test/icon_audit.js` compare the maps exactly again.
 0. Run the iPhone tour again (`[tour]` in a commit message, `[tour small]` for an iPhone SE) after the next big screen change. A real iPhone or TestFlight needs an Apple developer account, signing and a real bundle id. Producing and directing will be a separate special career (owner asked for it to start on 2026-12-25); burnout and sabbaticals are not wanted.
 - Owner decides two balance questions from the 20,000-life playtest: acting pays far more than any other path, and some prompts repeat a lot ("Fit to film?", prison contraband).
 - Owner picks the next Acting/Business ideas from the list Claude sends in chat (new features, not fixes). Then build the owner's own version of the Business career.
@@ -186,7 +187,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ### Owner's standing requests and preferences
 - Owner, 2026-12-25: nothing major happens in the background. A big life story line comes from a prompt the player saw. Use `tell(topic, line, options)` for it, not `write`. Don't flood the player: group and spread prompts.
-- Icons (2026-12-25): leave a new button blank unless a picture really fits it, and never use one picture for two features.
+- Icons (2026-12-25, newest): never leave a button blank. Use the closest picture from the icon bank; repeats are fine.
 - 2026-12-24: Franchises must cover many kinds, not only superheroes, and use invented names. Nothing in the game is answered for the player. Casting lists refresh every year. The player decides which castmates to keep.
 - Private companies have no size limit; they just grow slowly. Going public is the way to get really big.
 - Stats and karma should affect choices and odds across the game. Strong stats help clearly; weak ones must not make a job hopeless.
@@ -202,6 +203,27 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Changed (No blank icons: every row has a picture) – 2026-12-25, Claude
+**What the owner asked for:** "can you fill these in from our Icon bank? Forget dupes for no I don't care just fill it in, I'd rather dupes then it just be blank".
+
+**What changed for the player:**
+- Every row on every screen shows a picture again: shops and dealers, company types and company actions, jobs, gigs, clubs, school programs, acting, employees, assets, prison and settings. People keep their portraits.
+- Pictures come from the existing icon bank. Some repeat. No new art was made.
+- Better fits than before the cleanup, for example: Bargain Bob's has the car lot, Harborview Realty the property chart, Volunteer the hands with a heart, Doctor the stethoscope, Voice Roles the voice training picture, Rocket Company the rocket, Drum Kit a drum.
+
+**How it works (code):**
+- Web: `web/src/art_fn.js` → entries added to the art maps; `STORE_ART` and `ENDORSE_ART` are back. `menuArt` now always returns a picture: the row's own art, its name in the maps (`mapArt`), a word in its name (`WORD_ART`), its line symbol (`SYM_ART`), then the star. `itemArt` covers earrings, bracelets, drums, DJ rigs and other instruments.
+- Web: `ui.js`, `screens2.js`, `work.js` → `art:null` and `noart` removed, `BIZ_IND` and `EMPLOYEES` pictures filled.
+- Swift: no change. No save changes.
+
+**Web ↔ Swift parity:** web only (Swift TODO: in Next steps). Android packs the web version, so it gets this too.
+
+**Tests:** `web/test/art_filled.js` replaces `art_unique.js`: it checks that every mapped picture exists and walks the screens as a child, teen, adult, actor and CEO, and fails on any row without a picture. `icon_audit.js`, `icon_audit_ui.js` and `icon_audit_render.js` updated; `icon_audit.js` now only checks that the Swift maps agree where they have an entry. RESULT Swift was not touched or compiled.
+
+**Files touched:** `web/src/art_fn.js`, `web/src/ui.js`, `web/src/screens2.js`, `web/src/work.js`, `web/dist/index.html`, `web/test/art_filled.js`, `web/test/art_unique.js` (removed), `web/test/icon_audit.js`, `web/test/icon_audit_ui.js`, `web/test/icon_audit_render.js`, `AGENTS.md`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the iPhone app.
+
 
 ### Added (Name your own baby) – 2026-12-25, Claude
 **What the owner asked for:** "When a partner of yours has a baby, I want you to be able to name the baby. That makes the most sense."
