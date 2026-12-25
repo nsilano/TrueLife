@@ -226,6 +226,9 @@ function settleFaces(c){if(!c?.people)return;const line=S?.tree||[],last=line[li
  if(redo&&c.preg?.dna&&other)c.preg.dna=other.dna;
  for(const p of [...(c.ed?.mates||[]),...(c.ed?.staff||[]),...(c.job?.team||[]),...(c.props||[]).map(x=>x.tn),...(c.prison?.inmates||[]),...Object.values(c.staff||{}),c.pm])if(p&&!p.dna)p.dna=cultureDna(p);
  if(last&&!last.dna)for(let i=line.length-1,k=c;i>=0&&!line[i].dna;k=line[i--])line[i].dna=(k===c&&c.people.find(played)?.dna)||parentDna(line[i],k,line[i].g==="male")}
+// The player's own face picks go into dna before the family is worked out from it, so everyone matches the chosen face.
+const LOOK_SLOT={eyes:1,brows:2,skin:9,tone:10,eye:11};
+function lookDna(p,look){const out=cultureDna(p);for(const k in LOOK_SLOT)if(look?.[k]!=null)out[LOOK_SLOT[k]]=look[k];return out}
 // Older saves only say in the life story that a child was adopted.
 function wasAdopted(p){const said=["You adopted "+p.first+",","adopted a baby son, "+p.first+"!","adopted a baby daughter, "+p.first+"!"];return S.log.some(y=>y.e.some(e=>{const t=Array.isArray(e)?e[0]:e;return typeof t==="string"&&said.some(s=>t.includes(s))}))}
 const dnaOf=p=>{if(p&&!p.dna)settleFaces(C());return p?.dna};
@@ -244,6 +247,9 @@ function blankCharacter(){return{first:"",last:"",g:"male",city:"",born:"",age:0
  home:{type:"parents",value:0,mortgage:0,pay:0},car:null,license:false,invest:0,skills:{music:0,art:0,coding:0,cooking:0,sports:0,writing:0},
  prison:null,fugitive:false,finance:null,why:null,lic:{},exp:{},loan:0,loans:[],cred:{ok:0,miss:0},fresh:0,items:[]}}
 
+// Stats the player can choose for a new life: [key, name, lowest, set]. Anything not chosen is left to chance.
+const START_STATS=[["health","Health",10,(c,v)=>c.st.health=v],["mood","Mood",0,(c,v)=>c.st.mood=v],["smarts","Smarts",0,(c,v)=>c.iq=c.st.smarts=v],
+ ["charm","Charm",0,(c,v)=>c.looks=c.st.charm=v],["fit","Fitness",0,(c,v)=>c.fit=v],["karma","Karma",0,(c,v)=>c.karma=v]];
 function newLife(first,last,gender,opts){opts=opts||{};
  const keepFav=S&&S.fav;S=freshState();if(keepFav)S.fav=keepFav;
  const clean=s=>(s||"").trim().slice(0,20)||null;
@@ -252,6 +258,8 @@ function newLife(first,last,gender,opts){opts=opts||{};
  c.country=COUNTRIES[opts.country]?opts.country:pick(Object.keys(COUNTRIES));NK=c.country;c.cit=[c.country];c.last=clean(last)||lname(c.country);c.first=clean(first)||fname(c.g,c.country);c.city=c.born=(COUNTRIES[c.country].includes(opts.city)?opts.city:pick(COUNTRIES[c.country]));
  c.iq=ri(20,85);c.looks=ri(20,90);c.wealth=["poor","middle","rich"].includes(opts.wealth)?opts.wealth:wpick(["poor","middle","rich"],w=>({poor:30,middle:55,rich:15})[w]);
  c.st={health:ri(75,100),mood:ri(60,90),smarts:c.iq,charm:c.looks,energy:100};
+ for(const [k,,lo,set] of START_STATS){const v=opts.stats?.[k];if(Number.isFinite(v))set(c,Math.max(lo,clamp(v)))}
+ if(opts.look?.hair!=null)c.look={hair:opts.look.hair};
  if(ch(.04)){c.conds.push("asthma")}
  const momAge=ri(19,40);
  const mom=mkPerson("mother","female",momAge,c.last,ri(65,95)),dad=mkPerson("father","male",Math.max(19,momAge+ri(-3,7)),c.last,ri(55,92));
@@ -265,7 +273,7 @@ function newLife(first,last,gender,opts){opts=opts||{};
  const sibs=ppl("sibling").map(p=>`${relLabel(p).toLowerCase()} ${p.first} (${p.age})`);
  if(sibs.length)write(`You have an older ${list(sibs)}.`);
  if(hasCond("asthma"))write("You were born with asthma.");
- c.dna=cultureDna(c);settleFaces(c);c.why=factors();NK=null;
+ c.dna=lookDna(c,opts.look);settleFaces(c);c.why=factors();NK=null;
 }
 
 // Fill in any fields a saved game is missing (older versions).

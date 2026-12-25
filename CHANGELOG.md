@@ -7,6 +7,8 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ### State of the game right now
 - News cards (web only, newest entry): major things that happen at a birthday show a card, one per topic, three at most. Tuition loans, moving out and leaving the streets are now the player's choice, and the player names their babies.
+- **New life: choose attributes and appearance (web only, newest entry).** The CUSTOMIZE row on the new-life screen. Approved by the owner on 2026-12-25.
+- Inside a menu, result popups keep their bars still; the total plays once on the main bars when the player leaves (web only, newest entry).
 - Looks fit names, countries and gender (web only, newest entry): `COUNTRY_LOOKS` and `LOOKS_OF` in `web/src/engine.js`. A new country needs a line in `COUNTRY_LOOKS`.
 - Family portraits look related (web only): faces are saved as `dna` on the player and everyone in Relationships, and children inherit from both parents.
 - Stat bars always move the way their +/- says (web only). The +/- is the total since the player last saw the bars.
@@ -100,6 +102,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ### In progress / half-done
 - News cards and baby naming: live on web with the owner's approval. Swift not started. The movie director career must use `tell("act",…)` for its yearly results.
+- New-life attributes and appearance on iPhone: waits for the next iPhone batch.
 - Turn back the clock on iPhone: waits for the next iPhone batch (owner, 2026-12-25: web first, iPhone in batches). The iPhone app still goes back one year per tap, ten at most. There, past years must also be kept per saved life (`lid`), as on the web.
 - 2026-12-25 Claude: Android port. Batches 1 (app shell), 2 (saves), 3 (every screen) and 4 (speed) are done and batch 5 (Google Play) is started; what is left is listed in `android/README.md`.
 - 2026-12-24 Claude: the deeper actor and CEO paths are combined in one commit on top of the live playtest fixes. The code is finished in web and Swift; a stress test with odd play and the owner's approval come before the push.
@@ -250,6 +253,54 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 **Files touched:** `web/src/engine.js`, `web/src/work.js`, `web/src/activities.js`, `web/src/actions.js`, `web/src/ui.js`, `web/dist/index.html`, `web/test/news_cards.js`, `CHANGELOG.md`
 
 **Not done / follow-ups:** Swift port in the next iPhone batch. The movie director career is on its own branch and needs the same cards. "Drifted apart" and other small lines stay life-story only on purpose.
+
+### Added (choose attributes and appearance for a new life) – 2026-12-25, Claude
+**What the owner asked for:** When creating a character, let the player set percentages for certain attributes, plus character portrait customization. Bare bones for now, just the framework. "Keep the screen the same I like it but just add those features." Appearance was first to stay locked until portraits existed; they arrived the same day and the owner approved unlocking it.
+
+**What changed for the player:**
+- Create a New Life keeps its look and gains one row, CUSTOMIZE, under BIRTHPLACE: Attributes (reads "Random" or "3 chosen") and Appearance ("Random" or "Custom").
+- Appearance opens a page with a large face and six tabs: Eyes, Eye color, Skin, Brows, Hair, Hair color. Each choice is a small picture of the same face with that part. Faces are shown as an adult there, because babies have baby hair. Buttons: Done, Leave It to Chance. Parents and siblings are matched to the chosen face.
+- Attributes opens a page with six sliders, in the stat colors: Health (10 to 100), Mood, Smarts, Charm, Fitness and Karma (0 to 100). Each reads "Random" until it is moved. Buttons: Done, Set All to Random. The ‹ at the top also returns.
+- Left alone, a stat starts as before: Health 75-100, Mood 60-90, Smarts 20-85, Charm 20-90. Fitness and Karma are not rolled: they start at 55 and 50.
+- Smarts and Charm also set the natural level those stats return to for life. The others move with the years as they always have. Health stops at 10 because 0 is fatal.
+- Randomize Details changes name, gender and place, and keeps chosen attributes and appearance.
+- The line at the bottom now reads "Your parents, siblings and anything set to Random are left to chance."
+- Pressing Enter starts the life only from the name boxes, not from a slider.
+
+**How it works (code):**
+- Web: `engine.js` `START_STATS` is the list of choosable stats (key, name, lowest, setter); a new stat is one more line. `newLife` takes `opts.stats` and `opts.look`; random draws are unchanged and chosen values replace them after.
+- Web: `ui.js` `setupPage` draws both pages; `ui.form` holds `stats`, `look`, `page`, `part`. Actions `nlpage`, `nlreset`, `nlpart`, `nllook`. New line icons `sliders` and `face`.
+- Web: `LOOKS` (`ui.js`) lists the Appearance parts: eyes 24, eye color 6, skin 6, brows 16, hair 7, hair color 7 (the seventh is blond), all from the v4 kit. `lookDna` (`engine.js`, slots in `LOOK_SLOT`) writes the picks into the player's `dna` before `settleFaces`, so the family matches the chosen face. The hairstyle is an index into the hair art, not a `dna` slot, so it stays in `look.hair` and `faceModel` lets it win.
+- Swift: none.
+- New save field: `c.look` (`{hair}`), only present when a hairstyle was chosen; copied to saved lives, past lives and the family line. Old saves need nothing.
+- Android: Back leaves the two new pages (`android/page/android.js`).
+
+**Web ↔ Swift parity:** web only (Swift TODO: `newLife` stats and look, the CUSTOMIZE row, the Attributes page, `look` in LifePortrait).
+
+**Tests:** new `web/test/new_life_setup.js` (sliders, limits, random ranges over 400 lives, small screens, the Appearance page, and 300 families matched to a chosen face). `portraits.js`, `main_menu.js`, `motion.js`, `art_unique.js`, `popup_fit.js`, `undo.js`, `generations.js` and `android/test/page.js` pass. No Swift change.
+
+**Files touched:** CHANGELOG.md, web/src/engine.js, web/src/extras.js, web/src/ui.js, web/src/shell.html, web/dist/index.html, web/test/new_life_setup.js, android/page/android.js, android/test/page.js.
+
+**Not done / follow-ups:** A chosen hairstyle is not passed on to children; the other choices are, like any face. On a 375×667 screen the new-life page now scrolls a little.
+
+### Changed (stat animations wait until you leave a menu) – 2026-12-25, Claude
+**What the owner asked for:** while the player is in any menu, not just Activities, hold the stat increase or decrease animation until they leave, then add up everything they did and change the stats. Approved to go live on 2026-12-25.
+
+**What changed for the player:**
+- A result popup opened inside a menu still shows the new value and its +/-, but its stat bars stand still. The movement plays once, as a total, on the main bars after leaving (the total itself is in the entry below).
+- Popups on the main screen (yearly events) move as before. Bars that exist only inside a menu (a person's relationship, grades) still move there.
+
+**How it works (code):**
+- Web: `web/src/ui.js` → `popEnter` skips bars with a known change while `ui.stack` is not empty.
+- Swift: none yet. No new save fields.
+
+**Web ↔ Swift parity:** web only (Swift TODO: still bars in popups over a menu, and the total from the entry below). Android gets it from the web game.
+
+**Tests:** new `web/test/menu_stats.js` (three actions across two pages, all four tabs, a menu that closes itself, a name change, cancelling out, Reduce Motion): pass. `motion.js`, `bar_direction.js`, `grave_shot.js`: pass.
+
+**Files touched:** `web/src/ui.js`, `web/dist/index.html`, `web/test/menu_stats.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** iPhone port, in the next batch.
 
 ### Fixed (Android emulator check fails since the portraits) – 2026-12-25, Claude
 **What the owner asked for:** the Android port; its automatic check has failed since the character portraits went in.
