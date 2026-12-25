@@ -1,7 +1,7 @@
 // Turn back the clock: the prompt offers only years this life still has, really restores the chosen one, survives a reload, and fits small phones.
 const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=require("fs");
 (async()=>{const b=await chromium.launch();try{const dir=process.env.SHOT_DIR||"/tmp",path=dir+"/undo.html",h=fs.readFileSync(__dirname+"/../dist/index.html","utf8"),i=h.lastIndexOf("}");
- fs.writeFileSync(path,h.slice(0,i)+";window.T={C,ui,H,renderMain,undoPack,undoUnpack,undoWrite,undoRead,S:()=>S};"+h.slice(i));const p=await b.newPage({viewport:{width:390,height:844}}),errs=[];p.on("pageerror",e=>errs.push(e.message));
+ fs.writeFileSync(path,h.slice(0,i)+";window.T={C,ui,H,renderMain,undoPack,undoUnpack,undoWrite,undoRead,lives:()=>LIVES,S:()=>S};"+h.slice(i));const p=await b.newPage({viewport:{width:390,height:844}}),errs=[];p.on("pageerror",e=>errs.push(e.message));
  await p.goto("file://"+path);await p.click('[data-a="born"]');assert(await p.locator("#undo").isHidden());console.log("PASS no way back at birth");
  // Live to an age with no accidents, keeping a copy of every year as it was just before ageing up
  const live=n=>p.evaluate(n=>{const K=window.K||(window.K={});while(T.C().age<n){const s=T.S(),c=T.C();s.pending=null;s.pq=[];s.rent=null;s.fight=null;c.st.health=95;c.alive=true;c.prison=null;c.money=1000+c.age;K[c.age]=JSON.stringify(T.undoUnpack(T.undoPack(s)));T.H.age()}const s=T.S();s.pending=null;s.pq=[];s.rent=null;s.fight=null;T.C().alive=true;T.C().st.health=95;T.ui.modal=null;T.ui.mq=[];T.renderMain()},n);
@@ -22,6 +22,18 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
  await p.reload();assert.equal(await p.evaluate(()=>T.C().age),36);console.log("PASS life, story and older years restored and saved");
  // After death, from the headstone
  await p.evaluate(()=>{const s=T.S();s.pending=null;s.pq=[];T.C().alive=false;T.C().cause="old age";T.ui.modal=null;T.renderMain()});await p.click('#cover [data-a="undo"]');await p.waitForTimeout(700);assert.equal((await rows()).length,4);await p.click("#mdl .tgo");assert.deepEqual(await p.evaluate(()=>[T.C().alive,T.C().age]),[true,35]);console.log("PASS works from the headstone");
+ // Saved lives: each keeps its own past years through a switch and a restart; deleting a life drops them
+ const quiet=()=>p.evaluate(()=>{const s=T.S();s.pending=null;s.pq=[];s.rent=null;s.fight=null;T.ui.modal=null;T.ui.mq=[];T.renderMain()}),tap=async s=>{await p.click(s);await p.waitForTimeout(120)},who=()=>p.evaluate(()=>[T.S().lid,T.C().age]),years=()=>p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith("truelife.years.")).sort());
+ const fresh=async()=>{await quiet();await tap("#menub");await tap('.li[data-a="newlife"]');await tap('[data-a="born"]');await quiet()},play=async(id,b)=>{await quiet();await tap("#menub");await tap('.li[data-x="lives"]');await tap(`.li[data-x="${id}"]`);await tap(`.opt:has-text("${b||"Play this life"}")`)};
+ await fresh();assert(await p.locator("#undo").isHidden());const first=(await p.evaluate(()=>T.lives()[0].id));assert.deepEqual(await years(),["truelife.years."+first]);
+ await live(6);await quiet();const second=await p.evaluate(()=>T.ui.undoStack.map(e=>e.a));assert.deepEqual(second,[0,1,2,3,4,5]);
+ await p.reload();await play(first);assert.equal((await who())[0],first);await quiet();await open();assert.deepEqual(await rows(),["1 year ago (Age 34)","3 years ago (Age 32)","5 years ago (Age 30)"]);
+ await p.click('.ck[data-x="3"]');await p.click("#mdl .tgo");assert.deepEqual(await who(),[first,32]);const other=await p.evaluate(()=>T.lives()[0].id);assert.deepEqual(await years(),["truelife.years."+other]);
+ await play(other);await quiet();await open();assert.deepEqual(await rows(),["1 year ago (Age 5)","3 years ago (Age 3)","5 years ago (Age 1)"]);await p.click("#mdl .tgo");assert.deepEqual(await who(),[other,5]);console.log("PASS each saved life goes back through its own years");
+ await play(first);await play(other,"Delete this life");await tap('.opt:has-text("Delete for good")');assert.deepEqual(await years(),[]);await tap("#pgb");await tap("#pgb");console.log("PASS deleting a life drops its years");
+ // Full storage: a saved life gives up its years before the one being played does
+ await fresh();await live(3);await quiet();const room=await p.evaluate(()=>{let n=0;try{for(;;n++)localStorage.setItem("fill"+n,"x".repeat(5000))}catch(e){}const had=T.ui.undoStack.length;T.S().note="z".repeat(8000);T.H.age();const r=[had,T.ui.undoStack.length,JSON.parse(localStorage.getItem("truelife.save.v2")).c.age===T.C().age,Object.keys(localStorage).filter(k=>k.startsWith("truelife.years.")).length];for(let j=0;j<n;j++)localStorage.removeItem("fill"+j);delete T.S().note;return r});assert.deepEqual(room,[3,4,true,0]);console.log("PASS saved lives make room first");
+ await live(35);await quiet();
  // Saves from before this prompt held a plain list of whole states
  await p.evaluate(()=>{const L=T.ui.undoStack.slice(-3).map(e=>JSON.stringify(T.undoUnpack(e)));localStorage.setItem("truelife.undo.v3",JSON.stringify(L))});await p.reload();assert.deepEqual(await p.evaluate(()=>T.ui.undoStack.map(e=>e.a)),[32,33,34]);console.log("PASS older saves keep their years");
  // Full storage: the life is still saved, old years make room

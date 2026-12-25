@@ -432,3 +432,33 @@ Object.assign(H,{schoolask:x=>out(schoolAsk(x)),schoolact:x=>{ui.buy=null;if(x==
 function actorContactsScreen(){const list=alive().filter(p=>p.actorContact);return{title:"Industry Relationships",html:list.length?list.map(p=>li({a:"go",x:"castperson|"+p.id,title:nameOf(p),sub:p.actorRelation||p.occ,bar:p.close,icon:"people",nav:true})).join(""):card(null,"Meet cast and crew through a production.")}}
 
 function actorLegacyScreen(){const a=C().actor||{credits:[]},sp=speakingCredits(a),c=C(),honors=a.legacy||[],teach=c.age>=40&&sp>=10&&a.skill>=70&&!yrCount("legacyTeach"),tour=c.age>=60&&sp>=20&&!a.farewell;return{title:"Legacy",html:card("Career",actorCareerFacts().map(([k,v])=>il(k,v)).join(""))+sec("Honors")+card(null,honors.length?honors.map(h=>il(h.t,h.done?"Received · age "+h.age:"Declined")).join(""):il("Lifetime Achievement","Age 60 · 25 speaking credits · standing 80"))+sec("Activities")+li({a:"casting",x:"legacyTeach",icon:"book",title:"Teach Acting",sub:teach?"Host a paid masterclass":yrCount("legacyTeach")?"Completed this year":"Age 40 · 10 speaking credits · skill 70",off:!teach})+li({a:"casting",x:"legacyFarewell",icon:"star",title:"Farewell Tour",sub:a.farewell?"Completed":tour?"Celebrate your career":"Age 60 · 20 speaking credits",off:!tour})}}
+
+// ----- Main menu: lives and settings -----
+const MENU_PAGES=["menu","lives","past","pastlife","settings"],inMenu=()=>!!top()&&MENU_PAGES.includes(ui.stack[0].id);
+const lifeRow=(a,x,L,sub)=>`<button class="li" data-a="${a}" data-x="${esc(x)}">${avatar(initials(L.first,L.last),42,L.g==="male"?"#6C8CFF":"#FF6FA5")}<span class="tx"><b>${flagOf(L.country)} ${esc(L.first+" "+L.last)}</b><span>${esc(sub)}</span></span><span class="end">›</span></button>`;
+function menuScreen(){const n=LIVES.length,d=pastLives().length;
+ return{title:"Main Menu",html:sec("My lives")
+  +li({a:"newlife",art:MENU_ART["menu:new"],title:"New Life",sub:C().alive?"The life you're playing is saved":"Start over as someone new",nav:true})
+  +li({a:"go",x:"lives",art:null,title:"Saved Lives",t2:n?`(${n})`:"",sub:"Pick up a life where you left it",nav:true})
+  +li({a:"go",x:"past",art:MENU_ART["menu:past"],title:"Past Lives",t2:d?`(${d})`:"",sub:"Look back at the lives you finished",nav:true})
+  +sec("Game")+li({a:"go",x:"settings",art:null,title:"Settings",sub:"Text size, animations and buttons",nav:true})}}
+function livesScreen(){return{title:"Saved Lives",html:LIVES.length?LIVES.map(L=>lifeRow("lifeopen",L.id,L,`Age ${L.age} · ${L.occ} · ${money(L.money)}`)).join("")
+  :card(null,`<div class="muted">No saved lives yet. When you start a new life, the one you're playing is kept here.</div>`)}}
+function pastScreen(){const P=pastLives();return{title:"Past Lives",html:P.length?P.map(L=>lifeRow("go","pastlife|"+L.id,L,`Lived to ${L.age} · ${L.occ} · ${money(L.net)}`)).join("")
+  :card(null,`<div class="muted">Nobody here yet. Lives you finish are remembered on this page.</div>`)}}
+function pastLifeScreen(id){const L=pastLives().find(x=>x.id===id);if(!L)return{title:"Past Life",html:""};
+ return{title:"Past Life",html:card(null,`<div style="display:flex;gap:14px;align-items:center">${avatar(initials(L.first,L.last),64,L.g==="male"?"#6C8CFF":"#FF6FA5")}<div><div class="big">${esc(L.first+" "+L.last)}</div><div class="muted">Lived to ${L.age}</div>${L.gen>1?`<div class="muted">${genOrd(L.gen)} generation</div>`:""}</div></div>`)
+  +card("Life",il("Born in",`${L.born}, ${L.country}`)+(L.cause?il("Died of",L.cause):"")+il("Career",L.occ)+il("Net worth",money(L.net)))
+  +card("Their life",`<p class="gsum">${esc(L.sum)}</p>`)+(L.acc.length?card("Accomplishments",L.acc.map(x=>`<div class="gacc">★ ${esc(x)}</div>`).join("")):"")}}
+const SETTINGS=[["big","Bigger Text","Makes your life story easier to read"],["anim","Animations","Pages, popups and bars move"],["undo","Undo Button","Show the red minus next to Age"],["buzz","Vibration","Buzz when you get hurt"]];
+function settingsScreen(){return{title:"Settings",html:SETTINGS.filter(([k])=>k!=="buzz"||navigator.vibrate).map(([k,title,sub])=>li({a:"set_"+k,art:null,title,sub,checked:SET[k]})).join("")}}
+Object.assign(SCREENS,{menu:menuScreen,lives:livesScreen,past:pastScreen,pastlife:pastLifeScreen,settings:settingsScreen});
+for(const[k]of SETTINGS)H["set_"+k]=()=>{SET[k]=!SET[k];writeKey(SET_KEY,SET);applySettings();renderMain()};
+Object.assign(H,{mainmenu:()=>{ui.stack=[];push("menu")},
+ lifeopen:id=>{const L=LIVES.find(x=>x.id===id);if(!L)return;
+  ui.buy={a:"lifeact",cat:"My Lives",icon:"id",title:L.first+" "+L.last,desc:C().alive?"Pick up where you left off? The life you're playing now is saved.":"Pick up where you left off?",rows:[["Age",L.age],["Occupation",L.occ],["Cash",money(L.money)]],buttons:[["Play this life","play|"+id],["Delete this life","ask|"+id]]};renderMain()},
+ lifeact:x=>{const[k,id]=split(x),L=LIVES.find(x=>x.id===id);ui.buy=null;if(!L)return renderMain();
+  if(k==="ask")ui.buy={a:"lifeact",cat:"My Lives",icon:"x",title:"Delete this life?",desc:`${L.first} ${L.last}, age ${L.age}, will be gone for good.`,buttons:[["Delete for good","del|"+id]]};
+  else if(k==="del"){LIVES=LIVES.filter(x=>x!==L);yearsDrop(id);writeKey(LIVES_KEY,LIVES)}
+  else{const e=playLife(id);if(e)return noRoom(e)}
+  renderMain()}});

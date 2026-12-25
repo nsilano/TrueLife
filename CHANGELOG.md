@@ -7,6 +7,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ### State of the game right now
 - Turn back the clock (web only, newest entry): the minus button opens a prompt that returns a life to 1, 3, 5, 10, 15 or 20 years ago.
+- **Main menu, saved lives, past lives and settings (web + Swift, newest entry):** opened from the ☰ in the new bar at the top. On branch `claude/project-thread-emwuxz` until the owner approves it.
 - Motion (web + Swift, newest entry): prompts, pages, stat bars and log lines ease in and out. Timings live in `MOTION` (`web/src/ui.js`) and `Motion` (`TrueLife/Theme/Theme.swift`); keep them the same.
 - **Button icons (web + Swift, newest entry):** a picture belongs to one feature only, and a button with no fitting picture is blank. Older lines below about distinct art for all jobs, clubs and gigs are out of date.
 - Tall popups shrink to fit short screens (web), so the last button is always reachable.
@@ -89,7 +90,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - Dev console for testing (web + Swift), including a dedicated maximum acting skill command that does not alter fame, credits or representation.
 
 ### In progress / half-done
-- Turn back the clock on iPhone: waits for the next iPhone batch (owner, 2026-12-25: web first, iPhone in batches). The iPhone app still goes back one year per tap, ten at most. When the main menu with saved lives lands, past years need to be kept per life.
+- Turn back the clock on iPhone: waits for the next iPhone batch (owner, 2026-12-25: web first, iPhone in batches). The iPhone app still goes back one year per tap, ten at most. There, past years must also be kept per saved life (`lid`), as on the web.
 - 2026-12-24 Claude: the deeper actor and CEO paths are combined in one commit on top of the live playtest fixes. The code is finished in web and Swift; a stress test with odd play and the owner's approval come before the push.
 - 2026-12-20 Claude: playtest bugs fixed in web + Swift (Swift uncompiled); `node web/test/playtest.js 200 <seed>` is the 200-life stress test (see newest entry). Balance (lung cancer deaths, long prison years) not tuned.
 - **Character portraits:** the owner is generating layered, shoulders-up avatar art in ChatGPT. Parts: base face in 10 skin tones, eyes, brows, nose, mouth, facial hair, 30+ hairstyles in front and back layers, 20+ shirts and accessories, all on one 1024×1024 transparent canvas. When the PNGs arrive, build a random portrait composer (web first, then Swift) and show the portraits on people and inmates.
@@ -193,6 +194,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The red minus button no longer undoes a year at once. It opens "Turn Back the Clock": "Everything since then will be undone.", then one row each for 1, 3, 5, 10, 15 and 20 years ago with the age then, a green "Go Back" button and a round X at the top left.
 - 1 year is ticked at first. A row shows only when this life still has that year, so a 4-year-old sees 1 and 3 years ago. A child you continue as starts with no past years, as before.
 - Going back returns the whole life to how it was at the end of that age: money, stats, people, job and life story. The years after it are gone, and what happens next is rolled again, as before.
+- Each saved life keeps its own past years: switch lives in the Main Menu and you can still go back in each. Deleting a life deletes them.
 - The game now remembers 20 years (was 10). Lives already under way offer the longer choices once enough years have passed.
 - The headstone link now reads "Turn back the clock" and the death summary button "Turn Back the Clock"; both open the same prompt.
 - New original picture: an hourglass with a back arrow, used only here.
@@ -200,17 +202,43 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 **How it works (code):**
 - Web: `web/src/ui.js` → `undoPack`/`undoUnpack` (one year as state plus log years), `undoWrite`/`undoRead` (disk format), `undoLoad`, `undoClear` (was `undoSet(null)`), `undoPush`, `backChoices`, `clockHtml`; handlers `undo` (opens the prompt), `backpick`, `backclose`, `backgo`. `ui.back` holds the ticked choice while it is open. `web/src/shell.html` → `.ov.deep`, `.mdl.clock`, `.ck*`.
 - Same save key, `truelife.undo.v3`. Each log year is written once and shared between the past years, because the log is most of a save. The old plain list of whole states still loads.
-- `save()` now drops the oldest past years when browser storage is full. Before, the life itself silently stopped being saved.
+- Saved lives: `yearsKeep`, `yearsTake`, `yearsDrop` hold a life's past years under `truelife.years.<lid>` while another life is played; `keepLife`, `playLife` and the delete button call them.
+- When browser storage is full, `dropYears` first removes the past years of the saved life left longest ago, then `save()` drops the oldest years of the life being played.
 - Swift: no code change. The new picture is copied to `TrueLife/Resources/Icons` because `icon_audit.js` checks that both inventories match (851 each).
 
 **Web ↔ Swift parity:** web only (Swift TODO: the prompt, 20 kept years and the new labels).
 
-**Tests:** `web/test/undo.js` rewritten: choices by age, X and Escape, reload, five screen sizes from 320×520 to 430×932, a full restore ten years back, the headstone, old saves and full storage. PASS. motion, popup_fit, art_unique, icon_audit, icon_audit_ui, grave_shot, generations and playtest_fixes also pass.
+**Tests:** `web/test/undo.js` rewritten: choices by age, X and Escape, reload, five screen sizes from 320×520 to 430×932, a full restore ten years back, the headstone, switching and deleting saved lives, old saves and full storage. `web/test/main_menu.js`: its full-storage check uses the new past-year format. Both PASS. motion, popup_fit, art_unique, icon_audit, icon_audit_ui, grave_shot, generations and playtest_fixes also pass.
 
-**Files touched:** `web/src/ui.js`, `web/src/shell.html`, `web/src/art.js`, `web/dist/index.html`, `web/test/undo.js`, `web/assets/icons/turn_back_clock.png`, `TrueLife/Resources/Icons/turn_back_clock.png`, `CHANGELOG.md`.
+**Files touched:** `web/src/ui.js`, `web/src/screens2.js`, `web/src/shell.html`, `web/src/art.js`, `web/dist/index.html`, `web/test/undo.js`, `web/test/main_menu.js`, `web/assets/icons/turn_back_clock.png`, `TrueLife/Resources/Icons/turn_back_clock.png`, `CHANGELOG.md`.
 
 **Not done / follow-ups:** the iPhone version, in the next iPhone batch.
 
+### Added (Main menu, saved lives, past lives and settings) – 2026-12-25, Claude
+**What the owner asked for:** "a fully retrofitted menu. Keep it basic for now … just some kind of menu/setting page would be sweet." The owner's screenshots of another game were references only.
+
+**What changed for the player:**
+- A slim TRUELIFE bar at the top of the main screen with a ☰ button that opens the Main Menu.
+- New Life keeps the life you're playing instead of losing it. The profile page's "Start a New Life" does the same, so its "Abandon this life" question is gone. The setup screen's X always goes back, also at age 0 and from the gravestone, and closing it no longer clears your undo steps.
+- Saved Lives (up to 20): tap one to play it or delete it. Switching keeps the life you leave.
+- Past Lives (newest 100): finished lives with birthplace, cause of death, career, net worth, story and accomplishments. Counts lives finished from now on, including a parent when you continue as their child.
+- Settings: Bigger Text (life story 14 → 18, small print 12 → 15), Animations, Undo Button (the red minus), Vibration (web shows it only where the browser can vibrate, so not on iPhone Safari).
+- The gravestone's "Main Menu" button opens the Main Menu; closing it returns to the gravestone.
+
+**How it works (code):**
+- Web: `ui.js` → `SET`, `LIVES`, `PAST`, `lifeId`, `lifeInfo`, `pastInfo`, `pastLives`, `keepLife`, `playLife`, `freshUi`; `save()` now drops old undo steps when the browser's storage is full instead of losing the save, and returns false if it still can't. `screens2.js` → `menuScreen`, `livesScreen`, `pastScreen`, `pastLifeScreen`, `settingsScreen`. `shell.html` → `#topbar`, `.bigtext`, `.still`. Keys: `truelife.settings.v1`, `truelife.lives.v1`, `truelife.past.v1`.
+- Swift: `Core/Library.swift` (`GameLibrary`, `SavedLife`, `PastLife`, `GameSettings`), `Views/MenuScreens.swift`, `App/GameStore.swift` (`keepLife`, `openLife`, `lifeAct`, `freshLife`). File: `truelife-library-v1.json`; settings in UserDefaults.
+- New save field `lid` (optional): the life's own id. Old saves get one when first needed. The save format is otherwise unchanged.
+- The Animations switch turns off the prompt, bar and page motion too: `calmMotion()` (web) and `Motion.calm` (Swift) are also true when it is off. New motion code should check those.
+- Icons: `new_life_identity` (New Life) and `tombstone` (Past Lives), both drawn for this earlier and unused until now. Saved Lives and Settings are blank.
+
+**Web ↔ Swift parity:** Done in both. Android gets it from the web game.
+
+**Tests:** new `web/test/main_menu.js`; `web/test/grave_shot.js` follows the new Main Menu button; `testLibraryKeepsLives` in `CoreTests.swift`; the screen tour opens the new pages. Results are in the commit's GitHub run.
+
+**Files touched:** `web/src/ui.js`, `web/src/screens2.js`, `web/src/shell.html`, `web/src/art.js`, `web/src/art_fn.js`, `web/dist/index.html`, `web/test/main_menu.js`, `web/test/grave_shot.js`, `TrueLife/Core/Library.swift`, `TrueLife/Core/Models.swift`, `TrueLife/Core/Art.swift`, `TrueLife/App/GameStore.swift`, `TrueLife/Views/MenuScreens.swift`, `TrueLife/Views/MainView.swift`, `TrueLife/Views/RootView.swift`, `TrueLife/Views/Screens.swift`, `TrueLife/Views/PeopleScreens.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `Tests/ScreenTour/ScreenTour.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the game has no sound, so there is no sound setting.
 ### Added (smooth motion for prompts and stat bars) – 2026-12-25, Claude
 **What the owner asked for:** more animations for popups "and stuff", nothing snappy, cool animations of the stat bars going up or down and of the prompt boxes themselves.
 

@@ -91,7 +91,8 @@ public enum Art {
     }
 
     /// One picture per menu (no two menus share an icon). Keys: "g:" group, "a:" activity, "s:" screen item, "sec:" sector, "prog:" program, "trip:" trip type, or a menu title.
-    public static let menu: [String: String] = ["g:mindbody": "heartbeat",
+    public static let menu: [String: String] = ["menu:new": "new_life_identity", "menu:past": "tombstone",
+        "g:mindbody": "heartbeat",
         "a:gym": "dumbbell",
         "a:run": "sneaker",
         "a:study": "books",
