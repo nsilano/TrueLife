@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Motion (web + Swift, newest entry): prompts, pages, stat bars and log lines ease in and out. Timings live in `MOTION` (`web/src/ui.js`) and `Motion` (`TrueLife/Theme/Theme.swift`); keep them the same.
 - Tall popups shrink to fit short screens (web, newest entry), so the last button is always reachable.
 - **The iPhone app compiles (Swift, newest entry).** Built with Xcode 26.6 on a GitHub Mac on 2026-12-25, and an automatic tour opened 190 screens and popups in the iPhone simulator with 0 crashes. Nobody has looked at the pictures yet, so layout is unchecked. Older lines below that say "SwiftUI views not compiled" or "native build pending" are out of date on compiling only.
 - Deeper actor path (web + Swift, newest entry; SwiftUI views not compiled): stat-based casting with age brackets, safe or risky auditions, new casting lists every year, flops and cold streaks, slower and fading fame, set events, one awards season a year with a rival, and long franchise contracts with contract talks, a final film and spoiler prompts. Running a company yourself while under a franchise contract now costs stress and company performance. Pushed 2026-12-25 with the owner's approval.
@@ -181,6 +182,30 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Added (smooth motion for prompts and stat bars) – 2026-12-25, Claude
+**What the owner asked for:** more animations for popups "and stuff", nothing snappy, cool animations of the stat bars going up or down and of the prompt boxes themselves.
+
+**What changed for the player:**
+- Prompt boxes arrive by mood, in about 0.44 s: good news springs up from below, bad news drops in from above and settles, love interests pop in with a beat, everything else rises. The ribbon wipes in from the right, the picture pops, and the lines and buttons follow one by one (45 ms apart; on iPhone the content follows as one block).
+- One prompt after another: the old box lifts away (0.2 s) as the next arrives. Closing fades and sinks the box (0.24 s). Before, both were instant.
+- Stat bars: a gain shows a pale green strip first, then the bar runs into it (0.75 s). A loss drops the bar, leaves a red strip for 0.35 s, then drains it. The number counts along and the +/− hops in.
+- While a prompt or page covers the stats they keep the old value and move once it closes (0.22 s later), so the change is seen. Bars in result popups run from the old value to the new one, and other bars in popups fill from empty. On web the bars in result popups are also longer.
+- Pages and the new-life screen fade out when closed, new log lines rise in, and dropdowns unfold.
+- Buttons work from the first moment and nothing closing blocks a tap. Reduce Motion turns the movement off.
+
+**How it works (code):**
+- Web: `web/src/ui.js` → `MOTION` (all timings, ms), `motionBefore`/`motionAfter` around `drawMain` (the old `renderMain` body), `popEnter`, `barMove`, `barsAfter`, `countTo`, `ghostOf`/`ghostOut` (a closing box is a copy in `#ghosts`; the real one is hidden at once). `web/src/shell.html` → `#ghosts`, `.trail`, `ddOpen`; the old `pop` keyframes are gone; `#pgb`/`#cover` styles became classes; `.mbars` is one grid.
+- Swift: `Theme.swift` → `Motion` (same timings, seconds). `Components.swift` → `LiveBar`, `LiveNumber`, `DeltaChip`, `RiseIn`, `barsHeld`/`barsFill` environment values. `GameStore.popupKey` names the prompt on screen; `PopupHost` animates on it, which also fixes result popups vanishing at once when closed.
+- New data: None.
+
+**Web ↔ Swift parity:** Done in both. The Swift springs are chosen to match and have not been seen running.
+
+**Tests:** new `web/test/motion.js` (bars wait behind a prompt, swap once, taps go through, quick taps end on true values, reduced motion). All 159 other web tests in the suite pass, plus a 40-life playtest. `swift test` 168/168 and the iPhone app compiles on a GitHub Mac.
+
+**Files touched:** `web/src/ui.js`, `web/src/shell.html`, `web/dist/index.html`, `web/test/motion.js`, `TrueLife/Theme/Theme.swift`, `TrueLife/App/GameStore.swift`, `TrueLife/Views/Components.swift`, `TrueLife/Views/MainView.swift`, `TrueLife/Views/RootView.swift`, `TrueLife/Views/WorkplaceScreens.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** check the feel on a real iPhone.
+
 ### Fixed (tall popups cut off on short screens) – 2026-12-25, Claude
 **What the owner asked for:** bugs can be fixed and pushed as they are found. The Android work found that 29 kinds of popup were taller than a short phone screen.
 
