@@ -55,6 +55,7 @@ struct TenantPersonView: View {
         let sat = g.c.props.compactMap { $0.tn }.first { $0.p.id == p.id }?.sat ?? 0
         Page(title: "Tenant") {
             VStack(alignment: .leading, spacing: 8) {
+                LifePortrait(PortraitIdentity(p), 56)
                 Text("\(p.first) \(p.last)").font(Theme.font(22, .heavy)).foregroundStyle(Theme.text)
                 Text("Tenant · Age \(p.age)").font(Theme.font(14)).foregroundStyle(Theme.muted)
                 StatBarRow(label: "Relationship", value: p.close)
@@ -75,7 +76,7 @@ struct ApplicantPopup: View {
     var d: RentState
     var body: some View {
         let t = d.c, he = t.p.g == "male" ? "him" : "her", nm = "\(t.p.first) \(t.p.last)", p = store.game.propOf(d.form.ref)
-        PopupBox(banner: "Tenant", title: d.checked ? "Background Check" : "Applicant", icon: d.checked ? "doc" : "people") {
+        PopupBox(banner: "Tenant", portrait: PortraitIdentity(t.p), title: d.checked ? "Background Check" : "Applicant", icon: d.checked ? "doc" : "people") {
             VStack(spacing: 10) {
                 Text(nm).font(Theme.font(13, .bold)).foregroundStyle(Theme.text)
                 if d.checked {

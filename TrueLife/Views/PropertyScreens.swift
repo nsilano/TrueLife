@@ -15,7 +15,7 @@ struct PropertyScreen: View {
                     Row(icon: "home", art: Art.home(p.type), title: p.addr ?? g.homeName, sub: "View your \(p.beds.map { "\($0)br/\(p.baths ?? 1)ba " } ?? "")\(g.propWord(p))", nav: true)
                 }.buttonStyle(.plain)
                 if ref != "home", let t = p.tn {
-                    NavigationLink(value: Route.person(t.p.id)) { Row(icon: "people", art: "-", title: "\(t.p.first) \(t.p.last)", title2: "(Tenant)", sub: "Satisfaction", bar: t.sat, nav: true) }.buttonStyle(.plain)
+                    NavigationLink(value: Route.person(t.p.id)) { Row(portrait: PortraitIdentity(t.p), icon: "people", art: "-", title: "\(t.p.first) \(t.p.last)", title2: "(Tenant)", sub: "Satisfaction", bar: t.sat, nav: true) }.buttonStyle(.plain)
                 }
                 SectionTitle("Property Management")
                 if p.mortgage > 0 { Row(icon:"coin",title:"Pay Off Mortgage",sub:Fmt.money(p.mortgage) + " remaining") { store.run { g.propAsk("payoff",ref) } } }
@@ -91,7 +91,7 @@ struct GiftPropScreen: View {
         Page(title: "Gift") {
             let list = g.alive.filter { $0.rel != "pet" && $0.age >= 18 }
             if list.isEmpty { Note("There's nobody old enough to give it to.") }
-            ForEach(list) { p in Row(icon: "gift", title: "\(p.first) \(p.last)", sub: g.relLabel(p)) { store.run { g.giftProp(ref, p.id) } } }
+            ForEach(list) { p in Row(portrait: PortraitIdentity(p), icon: "gift", title: "\(p.first) \(p.last)", sub: g.relLabel(p)) { store.run { g.giftProp(ref, p.id) } } }
         }
         .onChange(of: store.rev) { _, _ in if g.propOf(ref) == nil { dismiss() } }
     }

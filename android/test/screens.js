@@ -6,7 +6,7 @@ const {chromium}=require("playwright"),{execFileSync}=require("child_process"),f
 const SIZES=[[320,520],[360,592],[412,843],[600,912],[412,480]];
 const LIVES={
  child:{age:9},teen:{age:16},grown:{age:27,money:4e5},
- rich:{age:45,money:9e8,fame:90,houses:2},prisoner:{age:33,money:5e4,prison:1},old:{age:82,money:2e6}};
+ rich:{age:45,money:9e8,fame:90,houses:2},prisoner:{age:33,money:5e4,prison:1},old:{age:82,money:2e6},bigText:{age:27,money:4e5,big:true}};
 (async()=>{
  const seed=+process.argv[2]||7,dir=fs.mkdtempSync(path.join(os.tmpdir(),"truelife-screens-"));
  execFileSync("python3",[path.join(__dirname,"../tools/build_page.py"),dir]);
@@ -21,7 +21,7 @@ const LIVES={
   const r=await p.evaluate(async({want,life})=>{
    const T=__T,$=id=>document.getElementById(id),bad=[],tick=()=>new Promise(r=>setTimeout(r,0));let count=0,where="start";
    window.onerror=m=>{bad.push([where,"error: "+m])};const ce=console.error;console.error=(...a)=>{ce(...a)};
-   T.H.quicklife();T.devJump(want.age,true);
+   T.H.quicklife();if(want.big)T.H.set_big();T.devJump(want.age,true);
    const c=T.C();if(want.money)c.money=want.money;if(want.fame)T.devFame(want.fame);if(want.prison)c.prison={left:6,years:8,crime:"Burglary",sec:"medium",respect:40};
    const clear=()=>{T.S().pending=null;T.S().hits=0;for(const k of["modal","buy","pro","exam","upg","casino","loan","race","riot","cf","trip","fin","rel","emi","ls","adopt","confirm","out","menu","why"])T.ui[k]=null;T.ui.mq=[];T.ui.setup=false};
    clear();try{T.renderMain()}catch(e){bad.push(["setup",e.message]);return{bad,count}}

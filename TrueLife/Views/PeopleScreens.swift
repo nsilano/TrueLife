@@ -20,7 +20,7 @@ struct PeopleScreen: View {
                         NavigationLink(value: Route.person(p.id)) {
                             HStack(spacing: 12) {
                                 if p.rel == "pet" { PetAvatar(p: p, size: 38) } else
-                                { Text(p.first.prefix(1)).font(Theme.font(16, .bold)).foregroundStyle(Theme.background).frame(width: 38, height: 38).background(p.g == "male" ? Theme.sky : Theme.pink, in: Circle()) }
+                                { LifePortrait(PortraitIdentity(p), 38) }
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text("\(p.first) \(p.last)").font(Theme.font(16, .semibold)).foregroundStyle(Theme.text)
                                     Text("\(g.relLabel(p)) · \(p.rel == "pet" ? g.petAgeLabel(p) : "\(p.age)")").font(Theme.font(12)).foregroundStyle(Theme.muted)
@@ -45,7 +45,7 @@ struct LoveScreen: View {
         Page(title:"Love") {
             if let p = g.partner {
                 SectionTitle("Your partner")
-                NavigationLink(value: Route.person(p.id)) { Row(icon:"heart",title:p.first + " " + p.last,sub:g.relLabel(p),bar:p.close,nav:true) }.buttonStyle(.plain)
+                NavigationLink(value: Route.person(p.id)) { Row(portrait: PortraitIdentity(p), icon:"heart",title:p.first + " " + p.last,sub:g.relLabel(p),bar:p.close,nav:true) }.buttonStyle(.plain)
             } else {
                 SectionTitle("Meet someone")
                 match("date","Find a Date","Meet someone in person", !g.canMeetLove)
@@ -84,7 +84,7 @@ struct PersonScreen: View {
             Page(title: "\(p.first) \(p.last)") {
                 VStack(alignment: .leading, spacing: 8) {
                     if p.rel == "pet" { HStack(spacing: 12) { PetAvatar(p: p, size: 54); Text(g.petAgeLabel(p)).font(Theme.font(14)).foregroundStyle(Theme.muted) } }
-                    else { Text("\(g.relLabel(p)) · Age \(p.age)\(p.occ.map { " · \($0)" } ?? "")").font(Theme.font(14)).foregroundStyle(Theme.muted) }
+                    else { LifePortrait(PortraitIdentity(p), 56); Text("\(g.relLabel(p)) · Age \(p.age)\(p.occ.map { " · \($0)" } ?? "")").font(Theme.font(14)).foregroundStyle(Theme.muted) }
                     StatBarRow(label: "Bond", value: p.close)
                     if p.rel == "pet" {
                         StatBarRow(label: "Health", value: p.hl ?? 70, color: Theme.green)
@@ -118,6 +118,7 @@ struct MeScreen: View {
         let _ = store.rev
         let g = store.game, c = store.c
         Page(title: "Me") {
+            LifePortrait(PortraitIdentity(c.first + " " + c.last, c.g, c.age), 60)
             Note("\(c.first) \(c.last) · Age \(c.age)\nBorn in \(c.born), \(c.country) · Lives in \(c.city), \(c.country)\n\(g.occupation) · \(g.eduSummary)\nNet worth \(Fmt.money(g.netWorth)) · \(g.wealthTier)")
             SectionTitle("Why your stats are what they are")
             ForEach([("health", "Health"), ("mood", "Mood"), ("smarts", "Smarts"), ("charm", "Charm"), ("fitness", "Fitness"), ("stress", "Stress")], id: \.0) { (k, t) in

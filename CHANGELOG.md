@@ -6,7 +6,10 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- **Movie director career (newest entries): waiting for the owner to look at it. It is on `claude/project-thread-1yfdym`, not live.** Web has round two: your own scripts, five big studios, paying for films yourself, five rated budget sliders, and one awards season shared with acting. The iPhone has round one only (scripts, casting, four sliders, releases, awards); its screens build but have not been looked at. Older lines below that say producing/directing is not started are out of date.
+- **Movie director career (newest entries): waiting for the owner to look at it. It is on `claude/project-thread-1yfdym`, not live.** Web has round two: your own scripts, five big studios, paying for films yourself, five rated budget sliders, one awards season shared with acting, and a writing talent built in Activities > Mind & Body > Writing. The iPhone has round one only (scripts, casting, four sliders, releases, awards); its screens build but have not been looked at. Older lines below that say producing/directing is not started are out of date.
+- Garage sales log once (web and Android source). Swift already called sellGarage directly.
+- Web + Swift source: newborns have one of four short styles and Adult previews show age 25.
+- Web + Swift source: Style C portraits in the header, relationships, person cards and prompts. Android packs the web version. Native build needs verification.
 - Turn back the clock (web only, newest entry): the minus button opens a prompt that returns a life to 1, 3, 5, 10, 15 or 20 years ago.
 - **Main menu, saved lives, past lives and settings (web + Swift):** opened from the ☰ in the new bar at the top. The Swift screens were built on a GitHub Mac and their pictures checked by eye.
 - **Android app, batches 1 to 4 of 5 (newest entries).** `android/` holds a small app that packs the current web game and runs it offline. A web change reaches Android with no porting. GitHub builds and plays it on every push (`.github/workflows/android-build.yml`).
@@ -92,12 +95,12 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - Dev console for testing (web + Swift), including a dedicated maximum acting skill command that does not alter fame, credits or representation.
 
 ### In progress / half-done
-- Movie director round two on iPhone: not started; the entry "Movie director, round two" lists what to port. Do not remove `DIR.spend` or `DIR.mix` until then.
+- Movie director round two on iPhone: not started; the entries "Movie director, round two" and "Writing talent" list what to port. Do not remove `DIR.spend` or `DIR.mix` until then.
 - Turn back the clock on iPhone: waits for the next iPhone batch (owner, 2026-12-25: web first, iPhone in batches). The iPhone app still goes back one year per tap, ten at most. There, past years must also be kept per saved life (`lid`), as on the web.
 - 2026-12-25 Claude: Android port. Batches 1 (app shell), 2 (saves), 3 (every screen) and 4 (speed) are done and batch 5 (Google Play) is started; what is left is listed in `android/README.md`.
 - 2026-12-24 Claude: the deeper actor and CEO paths are combined in one commit on top of the live playtest fixes. The code is finished in web and Swift; a stress test with odd play and the owner's approval come before the push.
 - 2026-12-20 Claude: playtest bugs fixed in web + Swift (Swift uncompiled); `node web/test/playtest.js 200 <seed>` is the 200-life stress test (see newest entry). Balance (lung cancer deaths, long prison years) not tuned.
-- **Character portraits:** the owner is generating layered, shoulders-up avatar art in ChatGPT. Parts: base face in 10 skin tones, eyes, brows, nose, mouth, facial hair, 30+ hairstyles in front and back layers, 20+ shirts and accessories, all on one 1024×1024 transparent canvas. When the PNGs arrive, build a random portrait composer (web first, then Swift) and show the portraits on people and inmates.
+- Character portraits: standalone studio remains at /TrueLife/portraits/. In-game faces use the v4 layers. Unstructured narrative mentions may lack a face or match the wrong person. No full eight-stage aging, ancestry or inheritance system yet.
 - **Riot mini-game:** planned as a snake-style game where you gather 10 inmates and then the riot happens (injuries, deaths, extended sentence). For now it is a prompt (`riotPrompt`/`resolveRiot` in `web/src/actions.js`; `Core/PrisonLife.swift`). Build the game once portraits exist.
 - Icon work: approved 180 designs integrated; remaining artwork checklist is historical and should be reconciled against the actual 850-file inventory. Do not redraw `prison_cell` (already present). Dynamic named-person selectors intentionally retain generic symbols pending portrait system.
 - Icon UI Playwright and Swift build remain unverified due to missing browser executable and Swift toolchain in this executor.
@@ -147,6 +150,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ### Known bugs and failing tests
 - Swift `testDevConsole` fails now and then: it uses a random life, which can die before 30. Seen once on 2026-12-25, then 12 passes in a row. Not caused by the director work.
+- Before the newborn hair change, Android emulator disconnected at GameTest.backStepsOutOfAMenuThenLeavesTheApp twice on 43d046b. The five-size screen test passed. iPhone build was cancelled, 169 Swift engine tests passed.
 - 2026-12-25 Claude: `swift test` 168/168 on Linux, now also run by GitHub on every Swift push (`.github/workflows/ios-build.yml`). Two harmless "will never be executed" compiler warnings: `Acting.swift:642`, `Market.swift:122`.
 - 2026-12-25 Claude: `swift test` 168/168 on Linux (SwiftUI views only parse-checked). Web suite: 161 files, no known permanent failures. The tests that used to fail at random (work, casino, roul, race, jet_vacation_ui, celebrity, promo, caanim, stolen_car, traits, lottery, nolicense, visa, career_life) now start from a fixed setup. Older lines below are history.
 - 2026-12-24 Claude: `swift test` 142/142 on Linux (SwiftUI views not built). These tests fail at random, and also did before this change: web `work.js` (`yrs0` of null), `race.js`, `jet_vacation_ui.js` (depends on the birth country), `celebrity.js`; Swift `testVisasAndDualCitizenship` (about 1 in 200).
@@ -169,7 +173,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - Test the icon refresh on deployed web and native: Occupation active TV, Activities → Love/Fame/Mind & Body, school clubs, actor team and TV casting, then Employees and properties. Run the new native and browser icon tests in a usable environment.
 0. On deployment, test Actor → Auditions while filming/working on a TV season, both projects' preparation and cast, and Activities → Love → dating, marriage, family actions in a mobile browser. Compile and run the Swift tests and native UI in Xcode. The screenshots' unrelated disabled spying, cult recruitment, character editing, mail-order and group intimacy options were not implemented; no new systems outside dating/parenting.
 1. Run updated Playwright actor test and Swift actor tests when their toolchains are available. Verify the new Filmography list and credit detail page, active production, cast/contact interactions and persistent relationships; film release and payment, contract/share prompts, agent and three season notice layouts at 375×667 and on iPhone. Play-test fame and earnings balance over a full career (especially progression from background jobs to independent films and major studios); check actor/fame menus on iPhone in Xcode. Investigate the Swift tests listed above.
-2. Character portrait system, once the art exists.
+2. Test portrait layout on phone and native builds. Prefer explicit person references over text matching for additional prompt types.
 3. Riot snake mini-game, using the portraits.
 4. Replace the placeholder car names and social app names with original ones before release.
 5. ChatGPT reviews `claude/youthful-edison-smj6nu`. Merge it into `main` only after that review and the owner's approval: a normal merge, with no squash or rebase.
@@ -194,6 +198,33 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ## [Unreleased]
 
+### Added (Writing talent, and a budget screen that explains itself) – 2026-12-25, Claude
+**What the owner asked for:** "add features in activities mind and body that can make you be a better writer such as reading, writing and other activities that will make the character become a better natural writer and that gives them a higher chance of making it hit as a director/writor". About the budget screen: "What do these numbers on the side mean?"
+
+**What changed for the player (web only):**
+- **Activities > Mind & Body > Writing** (from age 6). It shows the writing skill, a natural talent you are born with (Words don't come easily / Average / A natural ear / Born storyteller) and how much you can still learn this year. The journal moved here from the Mind & Body list.
+- **Read a Book** (age 6, twice a year): a great novel (writing +2, maybe smarts +1), a famous movie script (+3, stress +1) or something trashy (+1, mood +4, stress −4).
+- **Write a Short Story** (10, twice a year, +3): send it to a magazine for a small payment, with the odds shown (3 to 80%), or keep it. A rejection costs mood 3.
+- **Writers' Group** (16, once a year): read out loud (+4, mood +5 or −4), listen (+2), or bring a script from your drawer (script +2 to +5, once per script, and writing +2).
+- **Writing Workshop** (16, once a year, $600): +5, stress +2.
+- **Yearly limit:** all practice, including the journal (now +2, was +3) and the Writing hobby, shares one limit of 7 to 12 points a year, by talent. From skill 70 it is 4 to 9. Full skill takes about 10 to 18 years. School clubs still add their own yearly points.
+- **What it does:** scripts score higher (about 52 / 60 / 69 at skill 0 / 50 / 100 in the same setup), reworks and on-set rewrites work more often, and your own finished films gain −4 to +6 quality (hired jobs 0 to +2). Memoirs sell 70% to 130% of what they did, and the prompt shows the skill. Jobs that need writing skill use the same number.
+- **Your Scripts** shows your writing skill and links to Writing.
+- Children of a writer inherit about half their talent.
+- **Budget screen:** each badge now reads "Rating 87/100". Cast pay has its own line, then "Left to split". The dots are now words: Matters a lot, Matters, Matters a little, Barely matters. Marketing says "Fills seats", festival entries say "Gets it seen".
+
+**How it works (code):**
+- Web: `activities.js` → `knack`, `knackWord`, `writeTalent` (skill × .85 + knack × .2), `writeRoom`, `writeGain`, `writeOdds`, `writeAct`, `writingScreen`, `WRITE_ACTS`, group `writing`; `journal` uses `writeGain`. `actions.js` → `hobby("writing")` uses `writeGain`. `work.js` → `dirPen`, `dirCares` (replaces `dirDots`), talent in `dirWrite`, sequels, reworks and `writeDo`. `extras.js` → memoir sales, and talent passed to heirs. `ui.js` → `H.wr`, notes and rating text in `splitHtml` / `splitMove`. `shell.html` → two-line slider labels.
+- New optional save fields: `c.knack` (old saves get one worked out from their name and city) and `group` on a script. Yearly use is in `yr.uses` (`writeUp`, `wr:*`).
+
+**Web ↔ Swift parity:** web only. Swift TODO (next iPhone batch): all of the above. Swift's journal still gives +3 with no yearly limit.
+
+**Tests:** new `web/test/writing.js` taps every activity and choice at 375×667 and checks the yearly limit, talent speed, script quality, the group's one-time script help and the memoir: pass. `director.js` checks the budget text. After merging the portraits, 20 web tests rerun: pass. Simulated careers, 30 each: a hired director with average stats goes from 54% hits (no writing) to 62% (skilled); one who mostly directs their own scripts from 48% to 70%. Flops stay at 11 to 20%. Paying for your own films with stats of 90 returns 3% with no writing and 18% as a top writer. Swift was not changed.
+
+**Files touched:** `web/src/{activities,actions,work,extras,ui}.js`, `web/src/shell.html`, `web/dist/index.html`, `web/test/{writing,director}.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the owner has not approved the release. New Writing buttons have no pictures because none of the existing ones fit.
+
 ### Added (Movie director, round two: own scripts, big studios, budget ratings, a real awards season) – 2026-12-25, Claude
 **What the owner asked for:** "I want the person to be able to generate they're own script that either appeals to the studio or doesn't and if it doesn't they have a choice to independently produce it and spend they're own money... direct movies for big studios that are already established and they can make millions... The budget should reflect different aspects of filming if they spend more money on VFX then that should get a higher rating... more options and routes". Then: "I want awards just like they do in real [life]", "make sure it splits it up so it doesn't overload the player", and "no major things should happen in the background" (a life story line should come from a prompt the player saw).
 
@@ -203,7 +234,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **Pay for it yourself** (films only): $100,000 to $150M of your own money. From reputation 12, investors can match you and keep 60% of what comes back. When it's finished you see a test screening and choose: sell it for a fixed price, share it with a distributor (35% of tickets to you), or release it yourself (50%, but in 30 to 95% of theaters). Money left over comes back. Only profit is taxed. **Sell the script** instead, and someone else directs it one or two years later.
 - **Big Studios:** a relationship bar for each, one opening a year in a running film series, about $800K to $22M in fees plus 25% if it's a hit. Needs reputation 42 / craft 36 / 1 feature, or 62 / 52 / 2 for the largest. Lunch once a year. They can phone you with an offer (reputation 50+, at most every three years). A three-film deal (relationship 55, reputation 50) pays 25% more and blocks other work.
 - **Your idea:** every pitch asks for a tone and a theme. You've heard one thing they want. The right idea adds up to 20%, a tone that doesn't suit the genre costs 14%.
-- **Budget:** five sliders now (visual effects, sets and costumes, camera and lighting, music and sound, marketing). Each shows its own rating, live. Dots show what the genre's fans care about. The ratings drive reviews and audience, the release card names the best or worst part, and past films keep all five.
+- **Budget:** five sliders now (visual effects, sets and costumes, camera and lighting, music and sound, marketing). Each shows its own rating, live. Notes show what the genre's fans care about. The ratings drive reviews and audience, the release card names the best or worst part, and past films keep all five.
 - **Awards:** six ceremonies for films (Harbor Lights Festival, Critics' Table, Compass, Crowd Choice, Royal Crest, Golden Lantern) and four for shows (Critics' Table, Compass, Crowd Choice, Prime Beacon). Categories: picture, director, screenplay, actor, actress, supporting actor and actress, visual effects, production design, cinematography, score, drama / comedy / limited series, series direction and writing. Acting and directing share the season: **one card with all nominations, one card with all results, once a year**, then a speech at most every three years. Early wins raise the odds on the big night. A campaign costs $60,000 and adds 5%. A big win adds 20% to directing fees for three years.
 - **The Burnt Popcorns:** a flop with poor reviews can be up for Worst Director. Go or stay home, and choose a speech. In a year with real nominations it is a line on the same card.
 - **Also new:** sequels to your own hits, Quick Jobs (commercial, music video, TV episode; two a year), Past Cast, Your Awards, four more kinds of trouble on set, age ratings, and a fuller release card.
@@ -254,6 +285,97 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 **Files touched:** `web/src/{work,engine,extras,actions,loans,screens2,ui,dev}.js`, `web/src/shell.html`, `web/tools/export_world.js`, `web/test/director.js`, `web/dist/index.html`, `TrueLife/Core/{Directing,ActingDepth,Actions,Aging,CareerLife,Dev,Events,Factors,Fame,FinanceSummary,Game,Generations,Grave,Loans,Market,Models}.swift`, `TrueLife/Views/{DirectorScreens,DevConsole,MainView,RootView,Screens,WorkScreens}.swift`, `TrueLife/App/GameStore.swift`, `TrueLife/Resources/Content/world.json`, `Tests/LifeSimCoreTests/CoreTests.swift`, `Tests/ScreenTour/ScreenTour.swift`, `CHANGELOG.md`.
 
 **Not done / follow-ups:** The owner has not approved the release. iPhone batch: build in Xcode, run the 13 new screen-tour steps, and check the look, above all the budget sliders. New buttons have no pictures yet because none of the existing ones fit. Producing and owning a studio are not built.
+### Fixed (Gulfstream sale appeared twice) – 2026-12-25, ChatGPT
+**What the owner asked for:** A Gulfstream G500 sale appeared twice in the life summary.
+
+**What changed for the player:**
+- Selling a plane or boat now adds one timeline entry per sale. Cash was already credited once.
+
+**How it works (code):**
+- Web: screens2.js H.sellgar calls sellGarage directly. market.js already wraps the sale in act, so the extra moneyAct wrote another log line. No save changes.
+- Swift: AssetsScreens.swift already calls sellGarage directly.
+
+**Web ↔ Swift parity:** Web fix only. Android packs the web code.
+
+**Tests:** web/test/garage_sale.js reproduced two entries before the fix. Passed after rebuilding for two separate $37,346,786 Gulfstream sales, a boat sale and stale requests. web/test/portraits.js passed. Swift not compiled locally.
+
+**Files touched:** CHANGELOG.md, web/src/screens2.js, web/dist/index.html, web/test/garage_sale.js.
+
+**Not done / follow-ups:** Existing saved timeline entries remain unchanged to avoid removing legitimate repeated sales.
+
+### Fixed (random newborns always bald and Adult preview stuck at birth) – 2026-12-25, ChatGPT
+**What the owner asked for:** Fix bald portraits on every random life.
+
+**What changed for the player:**
+- Birth and age one show a short sweep, wave, curl or coils. The tuft grows at one. The usual hairstyle appears at two. Adult previews show age 25 without changing the birth age.
+
+**How it works (code):**
+- Web: faceModel maps the existing style to a baby variant. portrait anchors it to the crown. previewPortrait respects the toggle on redraw and when editing names.
+- Swift: LifePortrait uses matching vector layers and NewLifeView reads adultPreview. No new random draws, save changes or migration.
+
+**Web ↔ Swift parity:** Both implemented. Android uses the web source.
+
+**Tests:** Rebuilt web. node web/test/portraits.js passed for 300 randomized preview pairs and 50 births. Rendered all four variants for visual inspection. Swift was not compiled locally.
+
+**Files touched:** CHANGELOG.md, web/src/ui.js, web/test/portraits.js, web/dist/index.html, TrueLife/Views/NewLifeView.swift, TrueLife/Views/LifePortrait.swift, TrueLife/Resources/PortraitVectors.json.
+
+**Not done / follow-ups:** Full lifetime aging remains separate.
+
+### Added (portraits in the game) – 2026-12-25, ChatGPT
+**What the owner asked for:** Show the player beside their name, the family in Relationships and characters wherever they appear, including new people in prompts.
+
+**What changed for the player:**
+- The header, profiles, relationship lists, first meetings, selected prompt subjects, adoption, saved lives, school, coworkers, tenants, staff, actors and inmates use v4 portraits. Pets retain their art. The web header uses 54 pixels and relationship rows use 40. Native sizes are 48 and 38.
+- Babies under 2 have no hair, children have adjusted feature placement, some adult men have beards and gray builds gradually. No changes to gameplay odds, money or saves.
+
+**How it works (code):**
+- Web: ui.js embeds the kit for offline play. faceModel uses a private name-based generator with an ID tie-break for duplicate relationships. portrait stacks and caches isolated SVG images. promptPeople and drawPromptFaces resolve people from records, names and role descriptions. screens2.js adds portraits to secondary lists and profiles.
+- Swift: LifePortrait paints converted vector paths in Canvas using PortraitVectors.json. PortraitIdentity supplies a matching seed. Row and PopupBox accept portraits and individual views pass through their subjects.
+
+**Web ↔ Swift parity:** Both implemented. Swift uses simplified flat fills and shows one subject in event headers. Text matching and same-name handling differ.
+
+**Tests:** Rebuilt web with build.py after reproducing the prior committed build byte for byte. node web/test/portraits.js passed for header, family, coworker and school rows, first meetings, prompt selection, duplicate names and 300 deterministic redraws. Node syntax checks passed. Validated 1042 native shape command streams. No working Chromium or Swift compiler locally. No Playwright or native build run.
+
+**Files touched:** CHANGELOG.md, TrueLife/Views/NewLifeView.swift, TrueLife/Views/WorkScreens.swift, TrueLife/Views/PeopleScreens.swift, TrueLife/Views/CrimeViews.swift, TrueLife/Views/WorkplaceScreens.swift, TrueLife/Views/AdoptPopup.swift, TrueLife/Views/Components.swift, TrueLife/Views/RentalViews.swift, TrueLife/Views/RootView.swift, TrueLife/Views/FightViews.swift, TrueLife/Views/LifePortrait.swift, TrueLife/Views/AssetsScreens.swift, TrueLife/Views/PropertyScreens.swift, TrueLife/Views/MenuScreens.swift, TrueLife/Views/MainView.swift, TrueLife/Resources/PortraitVectors.json, web/src/ui.js, web/src/screens2.js, web/dist/index.html, web/test/portraits.js.
+
+**Not done / follow-ups:** Verify layouts on devices. Mentions without structured person data are best effort. A name change can change a face. Full aging and inherited traits are separate work.
+
+### Added (standalone portrait creator v4) – 2026-12-25, ChatGPT
+**What the owner asked for:** Push the approved creator as it is.
+
+**What changed for the player:**
+- Open /TrueLife/portraits/ directly. Choose among 16 face shapes, 24 eyes, 16 brows, 8 ear pairs, 16 noses, 16 mouths, 6 hairstyles or bald, 2 tops and an optional beard. Try 6 examples, shuffle or save SVG.
+
+**How it works (code):**
+- Web only. index.html uses draw() and preset() to stack SVG layers with palette variables and masks for the beard and buzz cut. Pages publishes this standalone directory alongside the unchanged game. No save changes.
+- Swift changes are pending.
+
+**Web ↔ Swift parity:** Web only. Swift TODO when integrated.
+
+**Tests:** Local preset and face/hair selector checks passed. ZIP contents matched staged files. No new test files. Game build unchanged. Swift was not compiled.
+
+**Files touched:** CHANGELOG.md and web/dist/portraits/ containing README.txt, index.html, manifest.json, parts/nose_05_bridge.svg, parts/nose_10_bridge.svg, parts/eyes_23_low_lid.svg, parts/ears_07_pair.svg, parts/hair_04_quiff_front.svg, parts/nose_13_bridge.svg, parts/eyes_17_sleepy.svg, parts/brows_11_pair.svg, parts/ears_05_pair.svg, parts/face_02_Heart.svg, parts/top_02_collar.svg, parts/mouth_16_smile.svg, parts/ears_01_pair.svg, parts/nose_12_bridge.svg, parts/ears_04_pair.svg, parts/mouth_07_smile.svg, parts/hair_21_puffs_back.svg, parts/brows_07_pair.svg, parts/nose_04_bridge.svg, parts/eyes_14_open.svg, parts/mouth_10_smile.svg, parts/nose_07_bridge.svg, parts/hair_12_bob_back.svg, parts/brows_12_pair.svg, parts/brows_15_pair.svg, parts/mouth_13_smile.svg, parts/mouth_06_smile.svg, parts/nose_16_bridge.svg, parts/brows_10_pair.svg, parts/nose_03_bridge.svg, parts/nose_11_bridge.svg, parts/eyes_15_slanted.svg, parts/brows_14_pair.svg, parts/ears_08_pair.svg, parts/brows_04_pair.svg, parts/hair_21_puffs_front.svg, parts/eyes_06_upturned.svg, parts/eyes_01_round.svg, parts/eyes_08_wide.svg, parts/mouth_01_smile.svg, parts/mouth_08_smile.svg, parts/hair_06_curly_front.svg, parts/eyes_19_compact.svg, parts/nose_15_bridge.svg, parts/face_05_Diamond.svg, parts/mouth_11_smile.svg, parts/brows_16_pair.svg, parts/face_01_Round.svg, parts/eyes_11_arched.svg, parts/eyes_12_bright.svg, parts/face_07_Broad.svg, parts/top_01_crew.svg, parts/face_06_Oval.svg, parts/face_12_Short.svg, parts/mouth_12_smile.svg, parts/brows_03_pair.svg, parts/brows_13_pair.svg, parts/mouth_02_smile.svg, parts/eyes_20_swept.svg, parts/face_14_Rectangular.svg, parts/eyes_18_gentle.svg, parts/eyes_02_almond.svg, parts/nose_14_bridge.svg, parts/mouth_09_smile.svg, parts/eyes_21_level.svg, parts/ears_02_pair.svg, parts/eyes_10_narrow.svg, parts/eyes_07_downturned.svg, parts/eyes_03_monolid.svg, parts/hair_01_buzz_front.svg, parts/neck.svg, parts/ears_03_pair.svg, parts/mouth_04_smile.svg, parts/eyes_22_full.svg, parts/face_13_Angular.svg, parts/brows_01_pair.svg, parts/eyes_13_relaxed.svg, parts/mouth_05_smile.svg, parts/face_03_Square.svg, parts/ears_06_pair.svg, parts/hair_12_bob_front.svg, parts/mouth_15_smile.svg, parts/hair_08_straight_back.svg, parts/face_09_Soft_square.svg, parts/nose_01_bridge.svg, parts/eyes_09_soft.svg, parts/face_15_Full.svg, parts/face_11_Pear.svg, parts/face_16_Fine.svg, parts/nose_08_bridge.svg, parts/eyes_24_leaf.svg, parts/brows_02_pair.svg, parts/brows_09_pair.svg, parts/nose_06_bridge.svg, parts/face_08_Tapered.svg, parts/eyes_05_deep_set.svg, parts/brows_05_pair.svg, parts/brows_06_pair.svg, parts/nose_02_bridge.svg, parts/beard_01_trim.svg, parts/brows_08_pair.svg, parts/nose_09_bridge.svg, parts/face_10_Narrow.svg, parts/mouth_14_smile.svg, parts/hair_08_straight_front.svg, parts/mouth_03_smile.svg, parts/eyes_16_petal.svg, parts/face_04_Long.svg, parts/eyes_04_hooded.svg, examples/0.svg, examples/2.svg, examples/1.svg, examples/5.svg, examples/3.svg, examples/4.svg.
+
+**Not done / follow-ups:** In-game character creation, NPCs, aging, inheritance, expanded art and native support.
+
+### Changed (Android keeps every saved life and its past years) – 2026-12-25, Claude
+**What the owner asked for:** the Android port; the main menu and the go-back popup must work there too.
+
+**What changed for the player:**
+- Nothing in the web or iPhone game.
+- Android gets the main menu, saved lives, past lives, settings and the go-back popup from the web game. All of them are kept in the app's own files and included in Android's backup. Back closes the menu one page at a time.
+
+**How it works (code):**
+- Android: `SaveStore.kt` accepts any save key (characters that don't belong in a file name are escaped) and compresses each file. Twenty past years of a rich, famous 80-year-old shrink from 181,610 to about 11,000 bytes, so 20 saved lives stay far below the 25 MB that Android backs up.
+- Web and Swift: None. A life saved by an earlier test build of the Android app won't open; the app has not been released.
+
+**Web ↔ Swift parity:** Not affected.
+
+**Tests:** `android/test/page.js` plays two lives and a finished one through the main menu at four sizes: reopening, playing the first life again, going back a year in it, Back on every page: pass. `android/test/screens.js` adds a life with Bigger Text on: 13,885 screens and popups, 0 problems. `GameTest.savedLivesSurviveReopening` reopens the app and plays the saved life in the emulator. GitHub run 51845058076: all 7 emulator tests pass.
+
+**Files touched:** `SaveStore.kt`, `GameTest.kt`, `android/test/page.js`, `android/test/screens.js`, `android/README.md`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** moving a life to a second phone through Android's backup has not been tried.
 
 ### Added (Main menu, saved lives, past lives and settings on iPhone) – 2026-12-25, Claude
 **What the owner asked for:** the main menu and settings page, approved after the owner saw the pictures; iPhone kept up with the web version.
@@ -274,6 +396,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 **Files touched:** `TrueLife/Core/Library.swift`, `TrueLife/Core/Models.swift`, `TrueLife/Core/Art.swift`, `TrueLife/App/GameStore.swift`, `TrueLife/Theme/Theme.swift`, `TrueLife/Views/MenuScreens.swift`, `TrueLife/Views/MainView.swift`, `TrueLife/Views/RootView.swift`, `TrueLife/Views/Screens.swift`, `TrueLife/Views/PeopleScreens.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `Tests/ScreenTour/ScreenTour.swift`, `CHANGELOG.md`.
 
 **Not done / follow-ups:** the Swift port of Turn back the clock was written before saved lives existed. It must keep its past years per life (`lid`).
+
 
 ### Added (turn back the clock: choose how many years to go back) – 2026-12-25, Claude
 **What the owner asked for:** "Add a pop up when someone wants to de-age and basically just mirror this picture", with a screenshot of a panel of checkbox rows and one big button.

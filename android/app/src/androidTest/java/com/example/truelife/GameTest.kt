@@ -111,12 +111,40 @@ class GameTest {
         val name = js("document.querySelector('#hdr b').textContent")
         app.moveToState(Lifecycle.State.CREATED)
         val saved = File(instrumentation.targetContext.filesDir, "saves/truelife.save.v2")
-        assertTrue("the life was not on disk when the app left the screen", saved.length() > 1000)
+        assertTrue("the life was not on disk when the app left the screen", saved.length() > 200)
         app.close()
         instrumentation.runOnMainSync { WebStorage.getInstance().deleteAllData() }
         app = ActivityScenario.launch(MainActivity::class.java)
         waitFor("document.querySelectorAll('#log .yr').length > 0 && document.getElementById('cover').hidden")
         assertEquals(name, js("document.querySelector('#hdr b').textContent"))
+    }
+
+    /** Starts a second life from the main menu; after reopening, the first must be under Saved Lives and playable. */
+    @Test fun savedLivesSurviveReopening() {
+        val name = "document.querySelector('#hdr b').textContent"
+        startLife()
+        val first = js(name)
+        js("(() => { let b; while (!document.getElementById('modal').hidden && (b = document.querySelector('#modal [data-a]:not(:disabled)'))) b.click(); document.getElementById('age').click() })()")
+        waitFor("document.querySelectorAll('#log .yr').length > 1")
+        js("(() => { let b; while (!document.getElementById('modal').hidden && (b = document.querySelector('#modal [data-a]:not(:disabled)'))) b.click() })()")
+        tap("#menub")
+        tap("""#pgbody [data-a="newlife"]""")
+        startLife()
+        val second = js(name)
+        app.moveToState(Lifecycle.State.CREATED)
+        val kept = File(instrumentation.targetContext.filesDir, "saves").list().orEmpty()
+        assertTrue("no past years kept for the first life: ${kept.toList()}", kept.any { it.startsWith("truelife.years.") })
+        app.close()
+        instrumentation.runOnMainSync { WebStorage.getInstance().deleteAllData() }
+        app = ActivityScenario.launch(MainActivity::class.java)
+        waitFor("document.querySelectorAll('#log .yr').length > 0 && document.getElementById('cover').hidden")
+        assertEquals(second, js(name))
+        tap("#menub")
+        tap("""#pgbody [data-x="lives"]""")
+        picture("saved-lives")
+        tap("""[data-a="lifeopen"]""")
+        tap("""#modal [data-x^="play|"]""")
+        waitFor("$name === $first")
     }
 
     @Test fun saveStoreKeepsTheNewestValue() {
@@ -126,6 +154,9 @@ class GameTest {
         assertEquals("é200", store.load("truelife.test"))
         store.flush()
         assertEquals("é200", SaveStore(folder).load("truelife.test"))
+        store.save("truelife.life:Ab_1/2", "another life")
+        store.flush()
+        assertEquals("another life", SaveStore(folder).load("truelife.life:Ab_1/2"))
         store.remove("truelife.test")
         assertEquals(null, store.load("truelife.test"))
         store.flush()

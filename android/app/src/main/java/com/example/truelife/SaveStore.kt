@@ -6,8 +6,11 @@ import android.webkit.JavascriptInterface
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.net.URLEncoder
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.zip.GZIPInputStream
+import java.util.zip.GZIPOutputStream
 
 /**
  * The player's saved life, one file per key. page/saves.js sends the game's saves here.
@@ -25,8 +28,11 @@ class SaveStore(private val folder: File) {
     fun load(key: String): String? {
         synchronized(waiting) { if (key in waiting) return waiting[key] }
         return try {
-            file(key).readFully().decodeToString()
+            GZIPInputStream(file(key).openRead()).use { it.readBytes().decodeToString() }
         } catch (e: FileNotFoundException) {
+            null
+        } catch (e: IOException) {
+            Log.e("TrueLife", "could not read $key", e)
             null
         }
     }
@@ -38,7 +44,6 @@ class SaveStore(private val folder: File) {
     fun remove(key: String) = put(key, null)
 
     private fun put(key: String, value: String?) {
-        file(key) // reject a bad key now, on the page's side
         synchronized(waiting) { waiting[key] = value }
         writer.execute { write(key) }
     }
@@ -56,7 +61,10 @@ class SaveStore(private val folder: File) {
                 return // stays in waiting, so the next save tries again
             }
             try {
-                stream.write(value.toByteArray())
+                // Many saved lives with their past years must stay under the 25 MB that Android backs up.
+                val zip = GZIPOutputStream(stream)
+                zip.write(value.toByteArray())
+                zip.finish()
                 file.finishWrite(stream)
             } catch (e: IOException) {
                 file.failWrite(stream)
@@ -77,8 +85,6 @@ class SaveStore(private val folder: File) {
         }
     }
 
-    private fun file(key: String): AtomicFile {
-        require(key.matches(Regex("[a-z0-9]+(\\.[a-z0-9]+)*"))) { "bad save key: $key" }
-        return AtomicFile(File(folder, key))
-    }
+    /** Any key is allowed; characters that don't belong in a file name are escaped. */
+    private fun file(key: String) = AtomicFile(File(folder, URLEncoder.encode(key, "UTF-8").replace("*", "%2A")))
 }

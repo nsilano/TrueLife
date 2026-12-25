@@ -8,7 +8,7 @@ struct FightPopup: View {
 
     var body: some View {
         let opts = store.game.allMoves().map { ($0.key, store.game.fightMoveLabel($0)) }
-        PopupBox(banner: "Fight!", title: "Throw down", icon: "bolt") {
+        PopupBox(banner: "Fight!", portrait: PortraitIdentity(f.foe), title: "Throw down", icon: "bolt") {
             VStack(spacing: 12) {
                 Text("You're in a fight with \(f.foe). Pick your move.").font(Theme.font(15)).foregroundStyle(Theme.text).multilineTextAlignment(.center)
                 Text("Your move").font(Theme.font(14, .bold)).foregroundStyle(Theme.blue).frame(maxWidth: .infinity, alignment: .leading)
