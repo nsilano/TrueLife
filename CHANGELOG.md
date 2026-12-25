@@ -3,9 +3,10 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-25 by Claude, before that by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
+_Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Stat bars always move the way their +/- says (web only, newest entry). The +/- is the total since the player last saw the bars.
 - Family portraits look related (web only, newest entry): faces are saved as `dna` on the player and everyone in Relationships, and children inherit from both parents.
 - Headstone screen: Continue and Turn back the clock stay on screen on every phone size (web only, newest entry).
 - Garage sales log once (web and Android source). Swift already called sellGarage directly.
@@ -194,6 +195,27 @@ _Last updated: 2026-12-25 by Claude, before that by ChatGPT · branch `claude/yo
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Fixed (a stat bar went down in red beside a "+") – 2026-12-25, Claude
+**What the owner asked for:** "when I gain a stat, like if my mood goes up, the bar will go down ... It'll say plus whatever, but then the bar will go down and red. So fix that."
+
+**What changed for the player:**
+- The +/- beside a main stat bar is now the total change since the bars were last in view, so it always matches the bar. Before, the bar moved by everything that had happened, but the number was only from the last action or choice (lose 20, then gain 5: "+5" beside a red falling bar).
+- Tapping quickly while a bar was still dropping no longer makes the next gain look like a loss. The bar starts from the true value.
+- Changes that cancel out show no number. Looking around without doing anything keeps the numbers that were there.
+- On pages with bars where lower is better (stress, addictions, temper), a drop now shows green and a rise red.
+
+**How it works (code):**
+- Web: `web/src/ui.js` → `statNet()` runs in `drawMain` after the page, prompt and cover are drawn. It compares the stats with `ui.statSeen`, the values at the last redraw with nothing covering the bars, and writes `ui.statDelta`. `setStatDelta(L)` now only marks that something was done; `resetStatDelta()` clears it (new life, switched life, heir, turning back the clock). `barsAfter` starts from the real old value when the halfway position would make the bar run backwards. `statRow` marks inverted rows with `inv`. `ui.barWho` uses the life id, so a name change no longer loses held bars.
+- Swift: unchanged. No new save fields.
+
+**Web ↔ Swift parity:** web only (Swift TODO: check `StatBarRow`/`LiveBar` for the same mismatch). Android gets it from the web game.
+
+**Tests:** new `web/test/bar_direction.js`: pass. A random player over three seeds found 12 wrong-way bars in about 340 taps before the fix and 0 after. `motion`, `undo`, `main_menu`, `menus`, `generations`, `popup_fit`, `portraits`: pass.
+
+**Files touched:** `web/src/ui.js`, `web/dist/index.html`, `web/test/bar_direction.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** iPhone check, in the next batch.
+
 ### Fixed (family portraits did not look related) – 2026-12-25, Claude
 **What the owner asked for:** "Im white but my entire family is black. That needs to be fixed please."
 
