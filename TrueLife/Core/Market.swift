@@ -263,6 +263,9 @@ public struct PurchaseInfo: Equatable {
     public var formLabel2 = ""
     public var options2: [String] = []
     public var rangeMin = 0, rangeMax = 0, rangeVal = 0
+    /// Sliders that share one pot of money: (name, starting percent). `formLabel` names what is left over.
+    public var split: [(String, Int)] = []
+    public var splitTotal = 0
     public var docs: [(String, Int)] = []
     public var movie = ""
     /// Non-nil for property prompts: confirming runs `propAct(mode)` instead of buying a listing.

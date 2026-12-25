@@ -46,6 +46,8 @@ extension Game {
         if L.actor { a.append("Acted in \(L.sp) productions") }
         if L.wins > 0 { a.append("Won \(L.wins) acting award\(L.wins == 1 ? "" : "s")") }
         if L.actor, let t = L.best { a.append("Best known for \(t)") }
+        if let d = c.dir, d.features > 0, let k = d.credits.max(by: { dirMerit($0) < dirMerit($1) }) { a.append("Directed \(d.features) \(d.features == 1 ? "title" : "titles"), including \(k.title)") }
+        if let n = c.dir?.awards.filter({ $0.won }).count, n > 0 { a.append("Won \(n) directing award\(n == 1 ? "" : "s")") }
         if let co = L.co { a.append("Ran \(co.name)\(co.years > 1 ? " for \(co.years) years" : "")") }
         if c.social.acc != nil, socReal >= 100_000 { a.append("\(creatorTitle) with \(Game.fmtK(socReal)) followers") }
         if let d = highestDegree { a.append(degLabel(d)) } else if c.ed.diploma { a.append("High school graduate") }
@@ -62,7 +64,7 @@ extension Game {
         let g = s.gen ?? 1, kids = c.people.filter { $0.rel == "child" }.count, he = c.g == "male" ? "He" : "She"
         let kidT = "raised \(kids) \(kids == 1 ? "child" : "children")"
         var t = "\(c.first) was born in \(c.born.isEmpty ? c.city : c.born), \(c.country)\(g > 1 ? ", the \(Game.genOrd(g)) generation of the \(c.last) family" : "")."
-        let L = lifeCareers, occ: String? = c.retired ? "retired" : c.job.map { jobTitle($0).lowercased() } ?? (L.co != nil ? "business owner" : L.actor ? "professional actor" : nil)
+        let L = lifeCareers, occ: String? = c.retired ? "retired" : c.job.map { jobTitle($0).lowercased() } ?? (L.co != nil ? "business owner" : (c.dir?.features ?? 0) * 2 > L.sp ? "film director" : L.actor ? "professional actor" : nil)
         if let occ { t += " \(he) \(c.retired ? "was retired" : "worked as \("aeiouAEIOU".contains(occ.prefix(1)) ? "an" : "a") \(occ)")\(kids > 0 ? " and \(kidT)" : "")." } else if kids > 0 { t += " \(he) \(kidT)." }
         if c.record > 0 { t += " \(he) had \(c.record) criminal conviction\(c.record == 1 ? "" : "s")\(s.yearsInPrison > 0 ? " and spent \(s.yearsInPrison) year\(s.yearsInPrison == 1 ? "" : "s") in prison" : "")." }
         return t + " \(he) died of \(c.cause ?? "natural causes") at \(c.age)."

@@ -102,7 +102,7 @@ function volunteer(){const c=C();add("karma",ri(4,8));add("mood",ri(2,4));glow(2
  return R(pick(["You volunteered at a soup kitchen.","You spent a weekend cleaning up the beach.","You helped build a house for a family in need.","You read to kids at the library."]))}
 function hobby(k){const c=C(),H=HOBBIES[k];if(!H)return R("Pick a hobby.",false);
  const talent=k==="coding"||k==="writing"?c.st.smarts:k==="sports"?c.fit:k==="music"?(c.st.smarts+c.st.charm)/2:60;
- const gain=Math.max(2,Math.round(4+talent/15-c.skills[k]/20+ri(-1,2)));c.skills[k]=Math.min(100,c.skills[k]+gain);
+ const gain=Math.max(2,Math.round(4+talent/15-c.skills[k]/20+ri(-1,2)));if(k==="writing")writeGain(gain);else c.skills[k]=Math.min(100,c.skills[k]+gain);
  if(k==="music"&&c.items.some(i=>i.instr))c.skills.music=Math.min(100,c.skills.music+2);
  add("mood",H.mood||1);calm(5);if(H.charm&&ch(.4))add("charm",H.charm);if(H.learn)c.learn=Math.min(40,c.learn+H.learn);if(H.fitness)add("fitness",H.fitness);if(H.health)add("health",H.health);
  let m=pick(H.lines);const s=c.skills[k];
@@ -606,6 +606,7 @@ function promo(bonus){const j=C().job;if(!j)return R("You don't have a job.",fal
   j.perf=clamp(j.perf-3);add("mood",-4);return R(`You asked for a promotion. Your boss said "not this year."`)})}
 function quit(){const j=C().job;if(!j)return R("You don't have a job.",false);return act(0,()=>{endJob();calm(8);return R(`You quit your job as ${jobTitle(j).toLowerCase()}.`)})}
 function retire(){const c=C();if(c.age<55)return R("You can retire at 55.",false);if(c.retired)return R("You're already retired.",false);if(c.biz&&!c.biz.run)return R(c.biz.hired?`You still run ${c.biz.name}. Step down first, then retire.`:c.biz.pub?`You still run ${c.biz.name}. Hand it over or step down first, then retire.`:`You still run ${c.biz.name}. Hand it over or sell it first, then retire.`,false);
+ if(c.dir?.proj?.tier)return R(`You're still directing ${c.dir.proj.title}. Finish it or resign first, then retire.`,false);
  return act(0,()=>{const sal=c.job?c.job.salary:0;c.pension=tr(sal*40/100);endJob();c.retired=true;add("mood",10);
   return R(sal>0?`You retired! Your pension pays ${money(c.pension)} a year.`:"You retired. No pension, but plenty of free time.")})}
 

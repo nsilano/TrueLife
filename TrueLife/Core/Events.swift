@@ -196,6 +196,7 @@ extension Game {
             let r = e.requires
             return (e.prison ?? false) != jailed || (r?.hasJob == true && c.job == nil) || (r?.hasPartner == true && partner == nil) || (r?.hasCar == true && c.car == nil)
         }
+        if p.kind == "dirp" { return jailed || c.fugitive || (p.id == "set" && !dirShooting) }
         if p.kind == "bizev" { return c.biz == nil || (jailed && p.id != "bank") }
         if p.id == "ceo" && (c.biz != nil || jailed || c.fugitive || c.retired) { return true }
         if p.kind == "link" {
@@ -216,6 +217,7 @@ extension Game {
         if p.kind == "childactor" { resolveChildActor(i); return }
         if p.kind == "visa" { resolveVisa(p, i); return }
         if p.kind == "bizev" { bizResolve(p, i); return }
+        if p.kind == "dirp" { dirResolve(p, i); return }
         if p.kind == "link" { resolveLink(p, i); return }
         if ["carpet","award","scandal","fan","legacy","reboot","universe","tvraise","industry","pressTour"].contains(p.kind) { resolveActing(p, i); return }
         if p.kind == "drive" { if i == 1 { write("You put off the driving test for now. You can take it any time from Licenses.") }; return }

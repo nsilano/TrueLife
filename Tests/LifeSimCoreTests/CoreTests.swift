@@ -3488,4 +3488,96 @@ extension CoreTests {
             g.rebootPrompt(fr); let p = try XCTUnwrap(g.s.pending ?? g.s.pq?.first); XCTAssertEqual(p.choices[0].ok, !on); XCTAssertEqual(p.text.contains("can't sign yet"), on)
         }
     }
+    // MARK: Movie director
+    private func director(_ g: Game, tier: Int = 2, tv: Bool = false, genre: String = "Western", fee: Int = 1_000_000) {
+        adult(g); g.c.st = Stats(health: 70, mood: 70, smarts: 70, charm: 70, energy: 70); g.c.karma = 60; g.c.stress = 30; g.c.fameDev = nil; g.c.dirPay = nil; g.notices = []
+        var d = g.dirNew(); d.rep = 70; d.skill = 55
+        d.credits = (0..<3).map { DirCredit(title: "Old \($0)", genre: "Drama", tv: false, season: 0, tier: 2, age: 27, q: 70, pop: 70, box: 90_000_000, budget: 30_000_000, take: 15_000_000, pay: 1_000_000, hit: true) }
+        g.c.dir = d; g.dirOffers()
+        g.dirStart(DirScript(id: "", title: "Test Picture", line: "A test.", genre: genre, tv: tv, tier: tier, eps: tv ? 10 : 0, budget: 40_000_000, script: 70, est: 70, fee: fee, share: 0, studio: "Test"))
+    }
+    private func castAll(_ g: Game) { for i in g.c.dir!.proj!.cast.indices where g.c.dir!.proj!.cast[i].a == nil { let x = g.dirMakePool(i)[4]; g.dirSign(i, x, x.ask) } }
+    private func roll(_ g: Game, due: Int = 30) { castAll(g); _ = g.dirAction("budgetDo", [20, 25, 20, 20]); g.c.dir?.proj?.stage = "shoot"; g.c.dir?.proj?.due = due }
+    func testDirectorTablesAndOffers() throws {
+        let g = try makeGame(); XCTAssertEqual(g.dirGenres.count, 14)
+        for k in g.dirGenres { XCTAssertEqual(g.T("DIR")["film"][k].array.count, 7); XCTAssertEqual(g.T("DIR")["show"][k].array.count, 3) }
+        director(g); let L = g.dirOffers(); XCTAssertEqual(L.count, 6); XCTAssertEqual(Set(L.map { $0.title }).count, 6); XCTAssertEqual(L.filter { $0.tv }.count, 2)
+        XCTAssertEqual(g.dirOffers(), L); g.c.age += 1; XCTAssertNotEqual(g.dirOffers(), L)
+    }
+    func testDirectorBudgetMustBeFollowed() throws {
+        let g = try makeGame(); director(g); XCTAssertFalse(g.dirAction("filmDo|0").ok); castAll(g); XCTAssertFalse(g.dirAction("filmDo|0").ok)
+        for v in [[60, 60, 60, 60], [-5, 900, 3, 4], [], [100, 100, 100, 100]] { XCTAssertTrue(g.dirAction("budgetDo", v).ok); let p = g.c.dir!.proj!; XCTAssertLessThanOrEqual(g.dirSpent(p), g.dirLeft(p)); XCTAssertTrue(p.alloc!.allSatisfy { $0 >= 0 }) }
+        let ask = try XCTUnwrap(g.dirAction("budget").ask); XCTAssertEqual(ask.split.count, 4); XCTAssertEqual(ask.splitTotal, g.dirLeft(g.c.dir!.proj!)); XCTAssertEqual(ask.pact, "dir")
+        let left = g.dirLeft(g.c.dir!.proj!), pay = g.c.dir!.proj!.cast[0].a!.pay; XCTAssertTrue(g.dirAction("fireDo|0").ok); XCTAssertNil(g.c.dir?.proj?.alloc); XCTAssertEqual(g.dirLeft(g.c.dir!.proj!), left + pay - jsRound(Double(pay) / 2))
+        castAll(g); _ = g.dirAction("budgetDo", [20, 25, 20, 20]); XCTAssertTrue(g.dirAction("filmDo|0").ok); quiet(g); XCTAssertEqual(g.c.dir?.proj?.stage, "shoot"); XCTAssertFalse(g.dirAction("fireDo|0").ok); XCTAssertFalse(g.dirAction("budgetDo", [1, 1, 1, 1]).ok)
+    }
+    func testDirectorGenreMoneyAndStatsMatter() throws {
+        let g = try makeGame(); director(g, genre: "Action"); castAll(g); _ = g.dirAction("budgetDo", [26, 14, 20, 24]); let good = g.dirFit(g.c.dir!.proj!); _ = g.dirAction("budgetDo", [2, 45, 20, 24]); XCTAssertGreaterThan(good, g.dirFit(g.c.dir!.proj!) + 10)
+        let d = g.c.dir!, mid = g.dirPitch(d, 2); g.c.st.charm = 100; g.c.st.smarts = 100; let high = g.dirPitch(d, 2); XCTAssertGreaterThan(high, mid); g.c.karma = 5; g.c.stress = 100; XCTAssertLessThan(g.dirPitch(d, 2), high); XCTAssertGreaterThan(g.dirPitch(d, 2), 10)
+        let x = DirActor(n: "A B", g: "male", age: 30, skill: 80, fame: 90, quirk: "pro", ask: 1_000_000), yes = g.dirYes(x, 1); XCTAssertGreaterThan(g.dirYes(x, 2), yes); XCTAssertLessThan(g.dirYes(x, 0), yes); g.c.dir?.rep = 5; XCTAssertLessThan(g.dirYes(x, 1), yes - 20)
+    }
+    func testDirectorIsPaidAndTaxedOnce() throws {
+        let g = try makeGame(); director(g); roll(g); let m = g.c.money, n = g.c.dir!.credits.count; g.dirRelease()
+        XCTAssertEqual(g.c.money, m + 1_000_000); XCTAssertEqual(g.c.dirPay, 1_000_000); XCTAssertEqual(g.c.dir?.credits.count, n + 1); XCTAssertNil(g.c.dir?.proj); XCTAssertEqual(g.notices.count, 1)
+        g.c.invest = 0; let before = g.c.money; g.yMoney(); XCTAssertNil(g.c.dirPay); XCTAssertLessThan(g.c.money, before - 100_000)
+    }
+    func testDirectorLinksToTheRestOfLife() throws {
+        let g = try makeGame(); director(g); g.c.dir?.renown = 60; XCTAssertEqual(g.occupation, "Famous Movie Director"); XCTAssertTrue(g.hasWork); XCTAssertGreaterThanOrEqual(g.fame, 55)
+        roll(g); g.c.age = 60; XCTAssertFalse(g.retire().ok); g.c.age = 30; let rep = g.c.dir!.rep; g.sendToPrison(3, "fraud"); XCTAssertNil(g.c.dir?.proj); XCTAssertLessThan(g.c.dir!.rep, rep); XCTAssertFalse(g.dirAction("short").ok)
+        director(g); roll(g); let m = g.c.money; g.die("a test"); XCTAssertEqual(g.c.money, m + 500_000); XCTAssertTrue(g.obituary().joined().contains("directed 3 titles")); XCTAssertEqual(g.graveCareer, "Movie Director")
+        director(g); g.c.age += 2; g.dirYear(); XCTAssertNil(g.c.dir?.proj)
+        director(g); castAll(g); let id = g.c.dir!.proj!.cast[0].a!.id!; g.yPeople(); XCTAssertNotNil(g.person(id))
+    }
+    func testDirectorStarsInOwnFilm() throws {
+        let g = try makeGame(); director(g); XCTAssertFalse(g.dirAction("self|0|1").ok); star(g); XCTAssertTrue(g.dirAction("self|0|1").ok); roll(g); g.dirRelease()
+        let k = try XCTUnwrap(g.c.actor?.credits.first); XCTAssertEqual(k.title, "Test Picture"); XCTAssertEqual(k.role, "Lead"); XCTAssertGreaterThan(k.net, 0); XCTAssertGreaterThan(g.c.actor!.skill, 80)
+        director(g); star(g); g.c.actor?.film = film(g); XCTAssertFalse(g.dirAction("self|0|1").ok)
+    }
+    func testEverySetEventAndAnswer() throws {
+        let g = try makeGame()
+        for e in g.T("DIR")["ev"].array { for i in 0..<3 { for _ in 0..<4 {
+            let tags = e["g"].strings; director(g, tv: tags.contains("tv"), genre: g.dirGenres.contains(tags[0]) ? tags[0] : "Drama"); roll(g, due: 31); quiet(g); g.verdict = nil
+            g.dirResolve(Pending(kind: "dirp", id: "set", text: "", choices: []).with(["ev": e["id"].string]), i); XCTAssertNotNil(g.verdict, e["id"].string); XCTAssertFalse((g.verdictRows ?? []).isEmpty)
+        } } }
+        director(g); roll(g, due: 31); quiet(g); g.dirSetEvent(); let p = try XCTUnwrap(g.s.pending); XCTAssertEqual(p.kind, "dirp"); XCTAssertEqual(p.rows?.count, 3); XCTAssertFalse(p.text.contains("{")); g.choose(0); XCTAssertNil(g.s.pending)
+    }
+    func testDirectorAwardsAndRenewals() throws {
+        let g = try makeGame(); var noms = 0, wins = 0, renewed = 0, shows = 0
+        for n in 0..<120 {
+            director(g, tv: n % 2 == 0); castAll(g); for i in g.c.dir!.proj!.cast.indices { g.c.dir?.proj?.cast[i].a?.perf = 95 }; g.c.dir?.skill = 100; g.c.dir?.proj?.script = 98; roll(g); quiet(g); g.dirRelease()
+            if n % 2 == 0 { shows += 1; if let p = g.c.dir?.proj { renewed += 1; XCTAssertEqual(p.season, 2); XCTAssertEqual(p.stage, "prep"); XCTAssertNil(p.alloc); XCTAssertTrue(p.cast.allSatisfy { $0.a != nil }) } }
+            if g.s.pending?.id == "award" { noms += 1; g.choose(n % 3); wins += g.c.dir!.awards.filter { $0.won }.count }
+        }
+        XCTAssertGreaterThan(noms, 20); XCTAssertGreaterThan(wins, 3); XCTAssertGreaterThan(renewed, shows / 2)
+    }
+    func testDirectorSaves() throws {
+        let g = try makeGame(); director(g); castAll(g); g.dirMakePool(0); let c2 = try JSONDecoder().decode(Character.self, from: JSONEncoder().encode(g.c)); XCTAssertEqual(c2.dir, g.c.dir)
+    }
+    /// The same careful player as the web balance check: a clear climb, plenty of hits, flops never the rule.
+    func testDirectorCareerBalance() throws {
+        let g = try makeGame(); var rel = 0, flops = 0, hits = 0, rep = 0, top = 0; let lives = 25
+        for _ in 0..<lives {
+            adult(g); g.c.age = 18; g.c.dir = nil
+            for _ in 18..<60 {
+                quiet(g); g.c.st = Stats(health: 60, mood: 60, smarts: 60, charm: 60, energy: 80); g.c.karma = 60; g.c.looks = 60; g.c.fit = 60; g.c.stress = 30; g.c.money = 1_000_000; g.c.yr = YearFlags(); g.c.age += 1; g.dirYear(); quiet(g)
+                if g.dirView.proj == nil {
+                    for x in ["class", "class", "assist"] { _ = g.dirAction(x) }
+                    for r in g.dirOffers().filter({ g.dirGap(g.c.dir!, $0.tier).isEmpty }).sorted(by: { $0.tier != $1.tier ? $0.tier > $1.tier : $0.est > $1.est }) where g.c.dir?.proj == nil { if g.dirAction("pitch|" + r.id).ask != nil { _ = g.dirAction("take|" + r.id) } }
+                    if g.dirView.proj == nil && g.dirView.features == 0 { _ = g.dirAction("shortDo|\(g.ri(0, 13))", [8000]) }
+                }
+                guard let p = g.c.dir?.proj, p.stage == "prep" else { continue }
+                _ = g.dirAction("writeDo"); _ = g.dirAction("pressDo")
+                for i in p.cast.indices { for _ in 0..<12 where g.c.dir!.proj!.cast[i].a == nil {
+                    let cap = Double(g.dirLeft(g.c.dir!.proj!)) * (i == 0 ? 0.3 : 0.18), L = g.dirPool(i)
+                    if let k = L.indices.filter({ Double(L[$0].ask) <= cap }).max(by: { L[$0].skill + L[$0].fame < L[$1].skill + L[$1].fame }) { _ = g.dirAction("offer|\(i)|\(k)|1") } else { _ = g.dirAction("more|\(i)|1") }
+                } }
+                let q = g.c.dir!.proj!, left = Double(max(1, g.dirLeft(q)))
+                _ = g.dirAction("budgetDo", g.T("DIR")["mix"][q.genre].array.map { Int(min(24, $0.double * Double(q.budget) / left * 100)) }); _ = g.dirAction("filmDo|0"); quiet(g)
+            }
+            let k = g.dirView.credits.filter { $0.tier > 0 }; rel += k.count; flops += k.filter { $0.flop }.count; hits += k.filter { $0.hit }.count; rep += g.dirView.rep; top += k.contains { $0.tier == 3 } ? 1 : 0
+        }
+        print("director lives: releases \(rel / lives), flops \(100 * flops / max(1, rel))%, hits \(100 * hits / max(1, rel))%, rep \(rep / lives), reached blockbusters \(top)/\(lives)")
+        XCTAssertGreaterThan(rel / lives, 12); XCTAssertLessThan(flops * 3, rel); XCTAssertGreaterThan(hits * 3, rel); XCTAssertGreaterThan(top, lives / 3)
+    }
 }
+private extension Pending { func with(_ x: [String: String]) -> Pending { var p = self; p.ctx = x; return p } }

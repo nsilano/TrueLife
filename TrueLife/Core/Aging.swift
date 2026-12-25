@@ -12,6 +12,7 @@ extension Game {
         if c.age >= 16, var h = c.held, !h.isEmpty { c.held = nil; if c.car == nil, let i = h.firstIndex(where: { !$0.isStored }) { c.car = h.remove(at: i) }; c.parked = (c.parked ?? []) + h; write("The cars your parent left you are finally yours to drive.") }
         // Career prompts are held back so ordinary life still happens in the same year.
         var held: [Pending] = []
+        dirYear(); held += takePrompts()
         actorAnnual(); held += takePrompts()
         bizYear(); held += takePrompts()
         if c.prison != nil { yPrison() } else { yFugitive() }
@@ -178,7 +179,7 @@ extension Game {
         if c.people.contains(where: { $0.rel == "cast" }) {
             let a = c.actor
             let members = (a?.film?.cast ?? []) + (a?.show?.cast ?? []) + (a?.fr ?? []).flatMap { $0.cast }
-            let keep = Set(members.compactMap { $0.id })
+            let keep = Set(members.compactMap { $0.id } + (c.dir?.proj?.cast ?? []).compactMap { $0.a?.id })
             for i in c.people.indices where c.people[i].rel == "cast" {
                 if keep.contains(c.people[i].id) { c.people[i].wrapAge = nil } else if c.people[i].wrapAge == nil { c.people[i].wrapAge = c.age }
             }
@@ -363,10 +364,10 @@ extension Game {
         if acting > 0 { inc.append(FinRow(name: "Acting income (after commission)", amount: acting)) }
         // These were deposited when they were earned; here they are listed and taxed.
         let ceo = c.bizPay ?? 0
-        let early: [(String, Int)] = [("Residuals", c.actor?.residLast ?? 0), ("Endorsements", c.actor?.endorsementLast ?? 0), ("Teaching and tours", c.actor?.legacyPay ?? 0), ("CEO salary", ceo), ("Dividends and bonuses", c.bizDiv ?? 0)].filter { $0.1 > 0 }
+        let early: [(String, Int)] = [("Residuals", c.actor?.residLast ?? 0), ("Endorsements", c.actor?.endorsementLast ?? 0), ("Teaching and tours", c.actor?.legacyPay ?? 0), ("Directing", c.dirPay ?? 0), ("CEO salary", ceo), ("Dividends and bonuses", c.bizDiv ?? 0)].filter { $0.1 > 0 }
         let paid = acting + early.reduce(0) { $0 + $1.1 }
         for x in early { inc.append(FinRow(name: x.0, amount: x.1)) }
-        c.bizPay = nil; c.bizDiv = nil; c.actor?.legacyPay = nil
+        c.bizPay = nil; c.bizDiv = nil; c.dirPay = nil; c.actor?.legacyPay = nil
         var royal = 0
         if var y = c.royal { royal = y.pay; inc.append(FinRow(name: "Residuals from " + y.from, amount: royal)); y.left -= 1; c.royal = y.left <= 0 ? nil : y }
         if c.retired && c.pension > 0 { inc.append(FinRow(name: "Pension", amount: c.pension)) }
@@ -528,7 +529,7 @@ extension Game {
 
     func bankrupt() {
         if c.age < 18 || c.money >= 0 { return }
-        let income = (c.job?.salary ?? 0) + (c.retired ? c.pension : 0) + (c.biz.map { bizTake($0) } ?? 0) + actingIncome
+        let income = (c.job?.salary ?? 0) + (c.retired ? c.pension : 0) + (c.biz.map { bizTake($0) } ?? 0) + actingIncome + dirIncome
         if Double(-c.money) < max(40000, Double(income) * 1.5) { return }
         c.money += c.invest; c.invest = 0
         // A healthy company covers its owner: shares are sold if it's public, otherwise it borrows. Only a debt it can't carry costs you the company.
@@ -674,6 +675,10 @@ extension Game {
             c.money += n; write("The studio paid your estate \(Fmt.money(n)), half the fee for \(title), which you didn't finish.")
         }
         c.actor?.film = nil; c.actor?.show = nil
+        if let p = c.dir?.proj {
+            if p.tier > 0 && p.stage == "shoot" { let n = jsRound(Double(p.fee) / 2); c.money += n; write("\(p.studio) paid your estate \(Fmt.money(n)), half your fee for \(p.title). Another director will finish it.") }
+            c.dir?.proj = nil
+        }
         write("You died of \(cause) at age \(c.age).")
     }
 }

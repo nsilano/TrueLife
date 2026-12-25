@@ -76,6 +76,7 @@ struct DevConsole: View {
                 FlowRow {
                     chip("Max stats") { go { g.devMaxStats() } }
                     chip("Max company bars") { go { g.devMaxBiz() } }
+                    chip("Max director bars") { go { g.devMaxDir() } }
                     chip("Get license") { go { g.devLicense() } }
                     chip("Diploma") { go { g.devDiploma() } }
                     chip("Clear record") { go { g.devClearRecord() } }

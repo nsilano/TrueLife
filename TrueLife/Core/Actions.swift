@@ -840,6 +840,7 @@ extension Game {
         if c.age < 55 { return NO("You can retire at 55.") }
         if c.retired { return NO("You're already retired.") }
         if let b = c.biz, b.run != true { return NO(b.hired == true ? "You still run \(b.name). Step down first, then retire." : b.pub != nil ? "You still run \(b.name). Hand it over or step down first, then retire." : "You still run \(b.name). Hand it over or sell it first, then retire.") }
+        if let p = c.dir?.proj, p.tier > 0 { return NO("You're still directing \(p.title). Finish it or resign first, then retire.") }
         return act(0) {
             let sal = c.job?.salary ?? 0; c.pension = sal * 40 / 100; endJob(); c.retired = true; add("mood", 10)
             return R(sal > 0 ? "You retired! Your pension pays \(Fmt.money(c.pension)) a year." : "You retired. No pension, but plenty of free time.")

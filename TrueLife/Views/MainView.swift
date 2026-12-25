@@ -318,6 +318,10 @@ struct TombView: View {
                     SectionTitle("Acting career")
                     ForEach(g.actorCareerFacts,id:\.0) { f in Note(f.0+": "+f.1) }
                 }
+                if !g.dirFacts.isEmpty {
+                    SectionTitle("Directing career")
+                    ForEach(g.dirFacts, id: \.0) { f in Note(f.0 + ": " + f.1) }
+                }
                 Button(action: onContinue) {
                     Text("Continue").font(Theme.font(21, .black)).foregroundStyle(.white).frame(maxWidth: 360, minHeight: 54)
                         .background(LinearGradient(colors: [Color(hex: 0x2FB24B), Color(hex: 0x1E9638)], startPoint: .top, endPoint: .bottom), in: Capsule())

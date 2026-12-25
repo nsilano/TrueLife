@@ -41,7 +41,7 @@ assert(awardWinChance(44,"mine",10,true)<.47);
 S=JSON.parse(JSON.stringify(S));const d=C(),saved=d.actor.film;d.age++;d.yr=newYear();assert.equal(awardTeamwork(saved,100,100),1);
 rnd=()=>.27;const credit={title:saved.title,age:d.age,critical:100,audience:100};awardCheck(saved,false,credit);awardSeason();
 assert.equal(S.pending.ctx.noms.find(x=>x.kind==="mine").odds,44);
-S.pending=null;S.pq=[];awardCheck({...saved,cast:[],teamRehearsals:0,awardPrep:0},false,credit);awardSeason();assert.equal(S.pending,null);
+S.pending=null;S.pq=[];awardCheck({...saved,cast:[],teamRehearsals:0,awardPrep:0},false,credit);awardSeason();assert(!S.pending?.ctx.noms.some(n=>n.kind==="mine")); // the film may still be nominated without you
 rnd=realRng;
 // On renewal the just-completed season's progress does not leak into a new season.
 d.actor.film=null;d.actor.show={title:"Series",genre:"Drama",studio:"Studio",part:"River",role:"Lead",year:d.age-1,season:1,rate:1000,episodes:10,cut:0,pop:100,script:100,perf:100,cast:saved.cast,teamRehearsals:6,awardPrep:4};

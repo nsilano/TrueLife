@@ -746,6 +746,7 @@ extension Game {
     func legalHeat(_ a: ActorCareer) -> Int { a.crimeAge.map { max(0, 6 - (c.age - $0)) } ?? 0 }
     func actorArrestFallout(_ prison: Bool) {
         bizFallout(prison ? -15 : -8, prison ? -20 : -10, "Your arrest made headlines and hurt ")
+        dirArrest(prison)
         guard var a = c.actor, !a.credits.isEmpty || a.film != nil || a.show != nil else { return }
         a.crimeAge = c.age
         if prison {

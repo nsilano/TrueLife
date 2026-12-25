@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum Route: Hashable {
-    case casting(String), biz(String), fame, love
+    case casting(String), biz(String), director(String), fame, love
     case work, assets, people, activities, me
     case group(String), options(String), petshop(String)
     case schoolinfo, sector(String), partTime, military, special, programs, program(String), gigs, fight, social, socAcct(String), fast, licenses, recruiter
@@ -323,6 +323,7 @@ struct BuyPopup: View {
     @State private var pick = 0
     @State private var pick2 = 0
     @State private var amount: Double? = nil
+    @State private var shares: [Int] = []
 
     var body: some View {
         PopupBox(banner: info.who?.1 ?? info.cat, bannerName: info.who?.0, portrait: PortraitIdentity.speaker(info.who?.0, info.title + " " + info.desc, store.c.people), title: info.title, icon: info.icon, art: info.art) {
@@ -365,12 +366,13 @@ struct BuyPopup: View {
                         }
                     }.padding(.horizontal, 18)
                 }
+                if !info.split.isEmpty { SplitSliders(info: info, shares: $shares) }
                 if !info.warn.isEmpty { Text(info.warn).font(Theme.font(14, .bold)).foregroundStyle(Theme.yellow).multilineTextAlignment(.center).padding(.horizontal, 18) }
                 if !info.note.isEmpty { Text(info.note).font(Theme.font(14, .bold)).foregroundStyle(Theme.yellow).multilineTextAlignment(.center).padding(.horizontal, 18) }
                 VStack(spacing: 12) {
                     ForEach(Array(info.displayButtons.enumerated()), id: \.offset) { (_, b) in
                         BlueButton(text: b.0, enabled: info.note.isEmpty || info.isDismissal(b)) {
-                            if info.pact != nil { store.confirmPerson(b.1, info.rangeMax > info.rangeMin ? Int(amount ?? Double(info.rangeVal)) : pick + 100 * pick2) }
+                            if info.pact != nil { store.confirmPerson(b.1, info.rangeMax > info.rangeMin ? Int(amount ?? Double(info.rangeVal)) : pick + 100 * pick2, split: info.split.isEmpty ? [] : (shares.count == info.split.count ? shares : info.split.map { $0.1 })) }
                             else { store.confirmBuy(b.1) }
                         }
                     }
@@ -378,8 +380,34 @@ struct BuyPopup: View {
             }
         }
         .environment(\.popupClose, info.allowsAutomaticDismissal ? Optional<() -> Void>({ store.buy = nil }) : nil)
-        .onAppear { pick = info.pickVal; pick2 = info.pick2Val }
-        .onChange(of: info) { _, n in pick = n.pickVal; pick2 = n.pick2Val; amount = nil }
+        .onAppear { pick = info.pickVal; pick2 = info.pick2Val; shares = info.split.map { $0.1 } }
+        .onChange(of: info) { _, n in pick = n.pickVal; pick2 = n.pick2Val; amount = nil; shares = n.split.map { $0.1 } }
+    }
+}
+
+/// Sliders that share one pot of money: pushing one up can never take more than what is left.
+struct SplitSliders: View {
+    var info: PurchaseInfo
+    @Binding var shares: [Int]
+    private func share(_ i: Int) -> Int { i < shares.count ? shares[i] : info.split[i].1 }
+    private func part(_ i: Int) -> Int { info.splitTotal * share(i) / 100 }
+    private func set(_ i: Int, _ v: Int) {
+        var a = info.split.indices.map { share($0) }
+        a[i] = min(max(0, v), 100 - a.indices.filter { $0 != i }.reduce(0) { $0 + a[$1] })
+        shares = a
+    }
+    private func line(_ name: String, _ n: Int) -> some View {
+        HStack { Text(name).font(Theme.font(15, .bold)).foregroundStyle(Theme.sky); Spacer(); Text(Fmt.money(n)).font(Theme.font(15, .bold)).foregroundStyle(Theme.text) }
+    }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(info.split.indices, id: \.self) { i in
+                line(info.split[i].0, part(i))
+                Slider(value: Binding(get: { Double(share(i)) }, set: { set(i, Int($0.rounded())) }), in: 0...100).accessibilityLabel(info.split[i].0)
+            }
+            Divider().overlay(Theme.muted)
+            line(info.formLabel, info.splitTotal - info.split.indices.reduce(0) { $0 + part($1) })
+        }.padding(.horizontal, 18)
     }
 }
 

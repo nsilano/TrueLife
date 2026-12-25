@@ -32,6 +32,8 @@ public struct Person: Codable, Identifiable, Equatable {
     public var wrapAge: Int? = nil
     public var actorRelation: String? = nil
     public var actorFame: Int? = nil
+    /// How well they act, once a director has seen them.
+    public var actSkill: Int? = nil
     public var birthControl: Bool? = nil
     public var occ: String? = nil
     public var income: Int? = nil
@@ -371,6 +373,9 @@ public struct Character: Codable, Equatable {
     public var fameRep: Int? = nil
     public var actor: ActorCareer? = nil
     public var biz: Business? = nil
+    /// Movie director career, and directing pay already deposited this year, still to be listed and taxed.
+    public var dir: Directing? = nil
+    public var dirPay: Int? = nil
     /// Company pay already deposited this year, still to be listed and taxed.
     public var bizPay: Int? = nil
     public var bizDiv: Int? = nil

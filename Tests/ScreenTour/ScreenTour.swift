@@ -110,6 +110,18 @@ struct Tour {
         add("biz_company") { g.c.money = 90_000_000; g.c.job = nil; _ = g.bizAction("found|coffee"); _ = g.bizAction("foundDo|coffee"); clean(); store.navRequest = .biz("company"); store.changed() }
         open("biz_staff", .biz("staff"))
         for i in 0..<3 { add("biz_year_\(i)") { g.c.st.health = 90; store.ageUp() } }
+        // Movie director
+        add("dir_home") { life(32); g.c.dir = nil; g.c.biz = nil; g.c.job = nil; _ = g.devMaxDir(); store.navRequest = .director("home"); store.changed() }
+        open("dir_scripts", .director("scripts")); open("dir_films", .director("films"))
+        add("dir_pitch") { store.run { g.dirAction("view|" + g.dirOffers()[0].id) } }
+        add("dir_project") { if let r = g.dirOffers().first(where: { !$0.tv }) { g.dirStart(r) }; store.navRequest = .director("home"); store.changed() }
+        open("dir_cast", .director("cast")); open("dir_part", .director("part|0"))
+        add("dir_offer") { store.run { g.dirAction("pick|0|4") } }
+        add("dir_member") { if let n = g.c.dir?.proj?.cast.count { for i in 0..<n { let x = g.dirMakePool(i)[4]; g.dirSign(i, x, x.ask) } }; store.navRequest = .director("part|0"); store.changed() }
+        add("dir_budget") { store.run { g.dirAction("budget") } }
+        add("dir_film") { _ = g.dirAction("budgetDo", [10, 20, 20, 20]); store.run { g.dirAction("film") } }
+        add("dir_event") { _ = g.dirAction("filmDo|0"); if g.s.pending == nil { g.dirSetEvent() }; store.changed() }
+        add("dir_release") { clean(); g.dirRelease(); store.changed() }
         // Prison and death
         add("prison_main") { life(32); g.c.prison = Prison(total: 9, left: 7, crime: "burglary"); store.changed() }
         for (n, r) in [("activities", Route.activities), ("prison", .prison), ("mind", .pmind), ("jobs", .pjobs), ("gangs", .pgangs), ("letter", .pletter), ("yard", .pyard)] { open("prison_" + n, r) }

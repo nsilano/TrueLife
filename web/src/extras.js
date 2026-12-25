@@ -236,11 +236,11 @@ const genOrd=n=>n+(n%100>=11&&n%100<=13?"th":["th","st","nd","rd"][n%10]||"th");
 // Careers outside the regular job list, for the gravestone and obituary.
 function lifeCareers(){const c=C(),sp=speakingCredits(),out=[];const co=[...(c.bizPast||[]),...(c.biz?[{name:c.biz.name,years:c.biz.years}]:[])].sort((a,b)=>b.years-a.years)[0];
  const best=[...(c.actor?.credits||[])].filter(x=>!SKIP_G.includes(x.role)).sort((x,y)=>(y.perf||0)-(x.perf||0))[0];
- return{sp,co:co&&(co.years>=1||c.biz)?co:null,actor:sp>=5,best,wins:(c.actor?.awards||[]).filter(w=>w.won&&w.mine).length}}
+ return{sp,dir:dirFeatures(c.dir),dirBest:[...(c.dir?.credits||[])].sort((x,y)=>dirMerit(y)-dirMerit(x))[0],dirWins:(c.dir?.awards||[]).filter(w=>w.won).length,co:co&&(co.years>=1||c.biz)?co:null,actor:sp>=5,best,wins:(c.actor?.awards||[]).filter(w=>w.won&&w.mine).length}}
 function lifeAccomplishments(){const c=C(),a=[],d=highestDegree(),sp=c.people.find(p=>p.rel==="spouse"&&p.alive),kids=c.people.filter(p=>p.rel==="child").length;
  if(S.peakNet>=1e9)a.push("Became a billionaire");else if(S.peakNet>=1e6)a.push("Became a millionaire");
  if(c.job)a.push(`${c.retired?"Retired as":"Worked as"} ${jobTitle(c.job)}`);else if(c.retired)a.push("Retired");
- {const L=lifeCareers();if(L.actor)a.push(`Acted in ${L.sp} productions`);if(L.wins)a.push(`Won ${L.wins} acting award${L.wins===1?"":"s"}`);if(L.actor&&L.best)a.push(`Best known for ${L.best.title}`);if(L.co)a.push(`Ran ${L.co.name}${L.co.years>1?` for ${L.co.years} years`:""}`)}
+ {const L=lifeCareers();if(L.actor)a.push(`Acted in ${L.sp} productions`);if(L.wins)a.push(`Won ${L.wins} acting award${L.wins===1?"":"s"}`);if(L.actor&&L.best)a.push(`Best known for ${L.best.title}`);if(L.dir)a.push(`Directed ${L.dir} ${L.dir===1?"title":"titles"}, including ${L.dirBest.title}`);if(L.dirWins)a.push(`Won ${L.dirWins} directing award${L.dirWins===1?"":"s"}`);if(L.co)a.push(`Ran ${L.co.name}${L.co.years>1?` for ${L.co.years} years`:""}`)}
  if(c.social&&c.social.acc){const r=socReal();if(r>=1e5)a.push(`${creatorTitle()} with ${fmtK(r)} followers`)}
  if(d)a.push(degLabel(d));else if(c.ed.diploma)a.push("High school graduate");
  if(sp)a.push(`Married to ${sp.first} ${sp.last}`);if(kids)a.push(`Raised ${kids} ${kids===1?"child":"children"}`);
@@ -248,7 +248,7 @@ function lifeAccomplishments(){const c=C(),a=[],d=highestDegree(),sp=c.people.fi
  if(c.fight&&c.fight.w)a.push(`Won ${c.fight.w} fight${c.fight.w===1?"":"s"}`);
  if(c.age>=100)a.push("Lived to 100");if(c.karma>=80)a.push("Known for their kindness");
  return a}
-function lifeSummary(){const c=C(),g=S.gen||1,kids=c.people.filter(p=>p.rel==="child").length,occ=c.retired?"retired":c.job?jobTitle(c.job).toLowerCase():lifeCareers().co?"business owner":lifeCareers().actor?"professional actor":null;
+function lifeSummary(){const c=C(),g=S.gen||1,kids=c.people.filter(p=>p.rel==="child").length,occ=c.retired?"retired":c.job?jobTitle(c.job).toLowerCase():lifeCareers().co?"business owner":lifeCareers().dir>lifeCareers().sp/2?"film director":lifeCareers().actor?"professional actor":null;
  let t=`${c.first} was born in ${c.born||c.city}, ${c.country}${g>1?`, the ${genOrd(g)} generation of the ${c.last} family`:""}.`;
  if(occ)t+=` ${c.g==="male"?"He":"She"} ${c.retired?"was retired":`worked as ${/^[aeiou]/i.test(occ)?"an":"a"} ${occ}`}${kids?` and raised ${kids} ${kids===1?"child":"children"}`:""}.`;else if(kids)t+=` ${c.g==="male"?"He":"She"} raised ${kids} ${kids===1?"child":"children"}.`;
  if(c.record)t+=` ${c.g==="male"?"He":"She"} had ${c.record} criminal conviction${c.record===1?"":"s"}${S.yearsInPrison?` and spent ${S.yearsInPrison} year${S.yearsInPrison===1?"":"s"} in prison`:""}.`;
@@ -259,7 +259,7 @@ function gpick(a,salt){const c=C();return a[graveHash(`${c.first}|${c.last}|${c.
 const GRAVE_BADGES={famous:["Famous","#C9472F","star"],billionaire:["Billionaire","#2E8B57","coin"],millionaire:["Millionaire","#3A9D64","coin"],inmate:["Inmate","#5B6270","lock"],outlaw:["Outlaw","#7A3B2E","mask"],centenarian:["Centenarian","#7B5EA7","clock"],young:["Gone Too Soon","#3F6FA8","heart"],saint:["Kind Soul","#C58A1D","heart"]};
 function graveBadge(){const c=C();const k=fame()>=50?"famous":S.peakNet>=1e9?"billionaire":c.prison?"inmate":S.peakNet>=1e6?"millionaire":c.record>=3?"outlaw":c.age>=100?"centenarian":c.age<18?"young":c.karma>=85?"saint":null;
  return k?{k,n:GRAVE_BADGES[k][0],col:GRAVE_BADGES[k][1],icon:GRAVE_BADGES[k][2]}:null}
-function graveCareer(){const c=C();if(c.prison)return"Inmate";const L=lifeCareers();if(c.biz&&!c.biz.run)return"CEO of "+c.biz.name;if(L.actor)return"Actor";if(c.job)return jobTitle(c.job);if(L.co&&L.co.years>=3)return(L.co.hired?"Former CEO of ":"Founder of ")+L.co.name;if(L.sp)return"Actor";if(c.retired)return"Retired";if(c.age<18)return inSchool()?"Student":"None";const q=(c.bizPast||[]).at(-1);return q?"Former CEO of "+q.name:"Unemployed"}
+function graveCareer(){const c=C();if(c.prison)return"Inmate";const L=lifeCareers();if(c.biz&&!c.biz.run)return"CEO of "+c.biz.name;if(L.dir>L.sp/2)return"Movie Director";if(L.actor)return"Actor";if(c.job)return jobTitle(c.job);if(L.co&&L.co.years>=3)return(L.co.hired?"Former CEO of ":"Founder of ")+L.co.name;if(L.sp)return"Actor";if(c.retired)return"Retired";if(c.age<18)return inSchool()?"Student":"None";const q=(c.bizPast||[]).at(-1);return q?"Former CEO of "+q.name:"Unemployed"}
 function graveEdu(){const c=C(),d=highestDegree();if(d)return({associate:"Community college",bachelor:"University",master:"Graduate school"})[d.id]||d.name;
  if(c.ed.stage==="college")return"College (unfinished)";if(c.ed.diploma)return"High school";if(c.ed.dropped)return"Dropped out";return c.age<6?"None":"Some school"}
 function graveFacts(){const c=C();return[["Net worth",money(netWorth())],["Residence",c.prison?(c.prison.name||"Prison"):`${c.city}, ${c.country}`],["Career",graveCareer()],["Education",graveEdu()],["Lovers",String((c.loves||[]).length)]]}
@@ -274,7 +274,7 @@ function obituary(){const c=C(),he=c.g==="male"?"he":"she",his=c.g==="male"?"his
   :`So many people came that the service spilled out onto the street.`);
  const adj=c.karma<=15?"ruthless":c.st.smarts>=80?"brilliant":c.looks>=85?"striking":c.st.charm>=80?"charming":c.karma>=80?"big-hearted":c.fit>=80?"tireless":gpick(["quiet","stubborn","curious","restless","easygoing"],"adj");
  const d=highestDegree(),edu=d?`studied ${(d.field||d.name).toLowerCase()} at ${d.id==="associate"?"community college":"university"}`:c.ed.diploma?"finished high school":c.ed.dropped?"dropped out of school":"never finished school";
- const job=c.prison?`spent ${his} final days behind bars at ${c.prison.name||"prison"}`:c.job?`${c.retired?"retired":"worked"} as ${/^[aeiou]/i.test(jobTitle(c.job))?"an":"a"} ${jobTitle(c.job).toLowerCase()}`:lifeCareers().actor?`acted in ${lifeCareers().sp} productions${lifeCareers().best?`, most famously ${lifeCareers().best.title}`:""}`:lifeCareers().co?`built ${lifeCareers().co.name} ${lifeCareers().co.years>1?`over ${lifeCareers().co.years} years`:"from nothing"}`:c.retired?"enjoyed a long retirement":c.age<18?"had a whole life ahead of "+(c.g==="male"?"him":"her"):"never held a steady job";
+ const job=c.prison?`spent ${his} final days behind bars at ${c.prison.name||"prison"}`:c.job?`${c.retired?"retired":"worked"} as ${/^[aeiou]/i.test(jobTitle(c.job))?"an":"a"} ${jobTitle(c.job).toLowerCase()}`:lifeCareers().dir>lifeCareers().sp/2?`directed ${lifeCareers().dir} ${lifeCareers().dir===1?"title":"titles"}, most famously ${lifeCareers().dirBest.title}`:lifeCareers().actor?`acted in ${lifeCareers().sp} productions${lifeCareers().best?`, most famously ${lifeCareers().best.title}`:""}`:lifeCareers().co?`built ${lifeCareers().co.name} ${lifeCareers().co.years>1?`over ${lifeCareers().co.years} years`:"from nothing"}`:c.retired?"enjoyed a long retirement":c.age<18?"had a whole life ahead of "+(c.g==="male"?"him":"her"):"never held a steady job";
  let b=`${/^[aeiou]/.test(adj)?"An":"A"} ${adj} ${c.g==="male"?"man":"woman"}${c.age<18?` (well, ${c.g==="male"?"boy":"girl"})`:""}, ${he} ${edu} and ${job}.`;
  const L=[];const kids=c.people.filter(p=>p.rel==="child").length,sp=c.people.find(p=>p.rel==="spouse"&&p.alive),pets=c.people.filter(p=>p.rel==="pet"&&p.alive);
  if(S.yearsInPrison)L.push(`${He} never liked to talk about the ${S.yearsInPrison} year${S.yearsInPrison===1?"":"s"} ${he} spent locked up.`);
@@ -308,6 +308,7 @@ function continueAs(id){const old=C();if(old.alive)return R("You're still alive.
  // The company passes to an adult heir; a child's shares are sold and held for them.
  let extra=0,firm=null,groomed=false;if(sh.assets&&old.biz&&!old.biz.hired&&!sold.has(old.biz)){if(a>=18){firm=n.biz=old.biz;{const h=firm.heir,own=h?.id===k.id;firm.perf=own?40+Math.round(h.ready*.4):40;groomed=own&&h.ready>=50;firm.heir=null;firm.run=null;firm.road=null;firm.qr=null;firm.pull=null;firm.bad=0;firm.out=null;firm.actAt=null;firm.based=firm.invest-bizStake(firm);if(firm.pub){firm.pub.tip=null;firm.pub.ban=null;firm.pub.lock=null}}firm.care=null;firm.wed=null;firm.salary=0;firm.heat=0;firm.fudge=0;firm.at=firm.at||old.country;{const d=n.age-old.age;if(firm.pub)firm.pub.year+=d;for(const p of [...(firm.pat||[]),...(firm.rx?[firm.rx]:[])])if(p.hid)p.old=1;for(const p of firm.pat||[])p.until+=d;if(firm.rx)firm.rx.age+=d;if(firm.openAge!=null)firm.openAge+=d;if(firm.seat)firm.seat+=d;for(const k in firm.seen||{})firm.seen[k]+=d}if(!groomed)for(const s of firm.staff)s.morale=clamp(s.morale-10);got.push("control of "+firm.name)}else{extra=Math.round(bizStake(old.biz)*.9);got.push(money(extra)+" from the sale of "+old.biz.name)}}
  if(speakingCredits(old.actor)>=5){const pay=Math.round((old.actor.residLast||0)*.5);if(sh.assets&&pay>=100)n.royal={pay,left:5,from:old.first+"'s old films"};n.famName={from:old.first,fame:Math.round(Math.max(old.actor.peakFame||0,old.actor.renown||0)*.15)}}
+ if(old.knack!=null)n.knack=clamp(Math.round(old.knack*.5)+ri(0,50));
  if(n.home.type==="parents"&&a>=18)n.home={type:"studio",value:0,mortgage:0,pay:0};
  n.money=sh.cash+extra;const tot=n.money+(sh.assets?P.kept.reduce((s,x)=>s+Math.max(0,x.v),0):0);n.wealth=tot>=1e6?"rich":tot>=5e4?"middle":old.wealth==="rich"?"middle":old.wealth;
  // New life, same save: keep the family line and favorites, reset per-life stats.
@@ -323,7 +324,7 @@ function continueAs(id){const old=C();if(old.alive)return R("You're still alive.
 // ===== Fame: how well-known you are (0-100), from any source. Famous people get fame events (fans, paparazzi, tabloids). =====
 const FAME_WORDS=[[90,"Superstar"],[70,"Very famous"],[50,"Famous"],[30,"Locally known"],[0,"Unknown"]];
 function fameParts(){const c=C(),out=[];const lg=x=>Math.log10(Math.max(1,x));
- if(c.actor?.renown)out.push(["Acting",c.actor.renown]);
+ if(c.actor?.renown)out.push(["Acting",c.actor.renown]);if(c.dir?.renown)out.push(["Directing",c.dir.renown]);
  const f=c.social&&c.social.acc?socReal():0;if(f>=1e4)out.push(["Social media",Math.round(12+17*(lg(f)-4))]);
  const j=c.job;if(j&&(j.sector==="special"||/^sp_/.test(j.id||""))&&j.titles.length>1){const lv=Math.min(j.level,j.titles.length-1)/(j.titles.length-1);if(lv>=.4)out.push([jobTitle(j),Math.round(10+lv*80)])}
  if(c.biz){const v=Math.round(12*(lg(bizCap(c.biz)/px(10000)*10000)-7)+(c.biz.pub?6:0));if(v>=1)out.push(["Business",v])}
@@ -359,9 +360,9 @@ function fameAction(cmd){return act(0,()=>{
  const c=C();if(childActorActive())return R("Your parents manage your public appearances until adulthood.",false);const [k,mode]=cmd.split("|"),row=FAME_ACTS.find(x=>x[0]===k),v=fame();
  if(!row||!fameAvailable())return R("You need at least 10% fame to do that.",false);
  if(yrCount("fame:"+k))return R("You've already done this activity this year.",false);
- const cost=px(1000),copies=1000+v*v*2,royalty=px(3000),quote=fameQuote(k,v);
- if(!mode){const desc=k==="book"?"Publish a memoir. Sales depend on your reputation.":k==="crash"?"Start a public rant on a livestream? Fans might rally behind you or turn against you.":row[2]+".";
- const rows=k==="book"?[["Publishing cost",money(cost)],["Royalty per 1,000 copies",money(royalty)]]:k==="crash"?[]:[["Appearance fee",money(quote)]];
+ const cost=px(1000),copies=Math.round((1000+v*v*2)*(.7+writeTalent()*.006)),royalty=px(3000),quote=fameQuote(k,v);
+ if(!mode){const desc=k==="book"?"Publish a memoir. Sales depend on your fame and how well you write.":k==="crash"?"Start a public rant on a livestream? Fans might rally behind you or turn against you.":row[2]+".";
+ const rows=k==="book"?[["Writing skill",c.skills.writing],["Publishing cost",money(cost)],["Royalty per 1,000 copies",money(royalty)]]:k==="crash"?[]:[["Appearance fee",money(quote)]];
  return R("",false,null,{ask:{a:"fameact",icon:row[3],title:row[1],cat:"Fame",desc,rows,buttons:[[k==="book"?"Publish":k==="crash"?"Go live":"Accept",""+k+"|confirm"],["Cancel","cancel"]]}})}
  if(mode!=="confirm")return R("Cancelled.",false);
  if(k==="book"&&c.money<cost)return R("You need "+money(cost)+" to publish.",false);

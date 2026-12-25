@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Movie director career and writing talent (newest entries): live on the web.** Your own scripts, five big studios, paying for films yourself, five rated budget sliders, one awards season shared with acting, and writing skill built in Activities > Mind & Body > Writing. The iPhone source has round one only (scripts, casting, four sliders, releases, awards); it builds but its screens have not been looked at. Older lines below that say producing/directing is not started are out of date.
 - News cards (web only, newest entry): major things that happen at a birthday show a card, one per topic, three at most. Tuition loans, moving out and leaving the streets are now the player's choice, and the player names their babies.
 - **New life: choose attributes and appearance (web only, newest entry).** The CUSTOMIZE row on the new-life screen. Approved by the owner on 2026-12-25.
 - Inside a menu, result popups keep their bars still; the total plays once on the main bars when the player leaves (web only, newest entry).
@@ -101,6 +102,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - Dev console for testing (web + Swift), including a dedicated maximum acting skill command that does not alter fame, credits or representation.
 
 ### In progress / half-done
+- Movie director round two and writing on iPhone: not started; the entries "Movie director, round two" and "Writing talent" list what to port. Do not remove `DIR.spend` or `DIR.mix` until then.
 - News cards and baby naming: live on web with the owner's approval. Swift not started. The movie director career must use `tell("act",…)` for its yearly results.
 - New-life attributes and appearance on iPhone: waits for the next iPhone batch.
 - Turn back the clock on iPhone: waits for the next iPhone batch (owner, 2026-12-25: web first, iPhone in batches). The iPhone app still goes back one year per tap, ten at most. There, past years must also be kept per saved life (`lid`), as on the web.
@@ -156,6 +158,8 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **Playable build:** GitHub Pages, https://nsilano.github.io/TrueLife/ (deployed by `.github/workflows/deploy-pages.yml` on every push to the dev branch). The claude.ai artifact is retired and frozen at commit `7029537`.
 
 ### Known bugs and failing tests
+- Swift `testZeroHealthIsFatal` failed once on 2026-12-25 (the random life had asthma, so the cause of death read differently). 178 of 179 passed in that run.
+- Swift `testDevConsole` fails now and then: it uses a random life, which can die before 30. Not caused by the director work.
 - Before the newborn hair change, Android emulator disconnected at GameTest.backStepsOutOfAMenuThenLeavesTheApp twice on 43d046b. The five-size screen test passed. iPhone build was cancelled, 169 Swift engine tests passed.
 - 2026-12-25 Claude: `swift test` 168/168 on Linux, now also run by GitHub on every Swift push (`.github/workflows/ios-build.yml`). Two harmless "will never be executed" compiler warnings: `Acting.swift:642`, `Market.swift:122`.
 - 2026-12-25 Claude: `swift test` 168/168 on Linux (SwiftUI views only parse-checked). Web suite: 161 files, no known permanent failures. The tests that used to fail at random (work, casino, roul, race, jet_vacation_ui, celebrity, promo, caanim, stolen_car, traits, lottery, nolicense, visa, career_life) now start from a fixed setup. Older lines below are history.
@@ -173,7 +177,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ### Next steps (in priority order)
 - iPhone backlog: fill the blank icons. Copy the added entries in the maps of `web/src/art_fn.js` to `TrueLife/Core/Art.swift`, port `STORE_ART`, `ENDORSE_ART`, `WORD_ART` and `SYM_ART`, drop the `art: "-"` blanks, and re-export `world.json` for the company pictures. Then make `web/test/icon_audit.js` compare the maps exactly again.
-0. Run the iPhone tour again (`[tour]` in a commit message, `[tour small]` for an iPhone SE) after the next big screen change. A real iPhone or TestFlight needs an Apple developer account, signing and a real bundle id. Producing and directing will be a separate special career (owner asked for it to start on 2026-12-25); burnout and sabbaticals are not wanted.
+0. Run the iPhone tour again (`[tour]` in a commit message, `[tour small]` for an iPhone SE) after the next big screen change. A real iPhone or TestFlight needs an Apple developer account, signing and a real bundle id.; burnout and sabbaticals are not wanted.
 - Owner decides two balance questions from the 20,000-life playtest: acting pays far more than any other path, and some prompts repeat a lot ("Fit to film?", prison contraband).
 - Owner picks the next Acting/Business ideas from the list Claude sends in chat (new features, not fixes). Then build the owner's own version of the Business career.
 - The 100,000-life playtest was stopped by the owner; the two career playtests replaced it.
@@ -186,6 +190,8 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 5. ChatGPT reviews `claude/youthful-edison-smj6nu`. Merge it into `main` only after that review and the owner's approval: a normal merge, with no squash or rebase.
 
 ### Owner's standing requests and preferences
+- 2026-12-25: nothing major happens in the background. A life story line should come from a prompt the player saw, with small exceptions. Keep prompts few by putting related news on one card, and label every number in a prompt.
+- 2026-12-25: build on web first; bring the iPhone up to date in batches.
 - Owner, 2026-12-25: nothing major happens in the background. A big life story line comes from a prompt the player saw. Use `tell(topic, line, options)` for it, not `write`. Don't flood the player: group and spread prompts.
 - Icons (2026-12-25, newest): never leave a button blank. Use the closest picture from the icon bank; repeats are fine.
 - 2026-12-24: Franchises must cover many kinds, not only superheroes, and use invented names. Nothing in the game is answered for the player. Casting lists refresh every year. The player decides which castmates to keep.
@@ -209,7 +215,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 **What changed for the player:**
 - Every row on every screen shows a picture again: shops and dealers, company types and company actions, jobs, gigs, clubs, school programs, acting, employees, assets, prison and settings. People keep their portraits.
 - Pictures come from the existing icon bank. Some repeat. No new art was made.
-- Better fits than before the cleanup, for example: Bargain Bob's has the car lot, Harborview Realty the property chart, Volunteer the hands with a heart, Doctor the stethoscope, Voice Roles the voice training picture, Rocket Company the rocket, Drum Kit a drum.
+- Better fits than before the cleanup, for example: Bargain Bob's has the car lot, Harborview Realty the property chart, Volunteer the hands with a heart, Doctor the stethoscope, Voice Roles the voice training picture, Rocket Company the rocket, Drum Kit a drum. The new director and writing screens have pictures too.
 
 **How it works (code):**
 - Web: `web/src/art_fn.js` → entries added to the art maps; `STORE_ART` and `ENDORSE_ART` are back. `menuArt` now always returns a picture: the row's own art, its name in the maps (`mapArt`), a word in its name (`WORD_ART`), its line symbol (`SYM_ART`), then the star. `itemArt` covers earrings, bracelets, drums, DJ rigs and other instruments.
@@ -218,12 +224,121 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 **Web ↔ Swift parity:** web only (Swift TODO: in Next steps). Android packs the web version, so it gets this too.
 
-**Tests:** `web/test/art_filled.js` replaces `art_unique.js`: it checks that every mapped picture exists and walks the screens as a child, teen, adult, actor and CEO, and fails on any row without a picture. `icon_audit.js`, `icon_audit_ui.js` and `icon_audit_render.js` updated; `icon_audit.js` now only checks that the Swift maps agree where they have an entry. RESULT Swift was not touched or compiled.
+**Tests:** `web/test/art_filled.js` replaces `art_unique.js`: it checks that every mapped picture exists and walks the screens as a child, teen, adult, actor, CEO and director, and fails on any row without a picture. `icon_audit.js`, `icon_audit_ui.js` and `icon_audit_render.js` updated; `icon_audit.js` now only checks that the Swift maps agree where they have an entry. All 170 web tests in the batch pass after merging the director career (the long playtest, fuzz, stress and perf runs were not run). Swift was not touched or compiled.
 
 **Files touched:** `web/src/art_fn.js`, `web/src/ui.js`, `web/src/screens2.js`, `web/src/work.js`, `web/dist/index.html`, `web/test/art_filled.js`, `web/test/art_unique.js` (removed), `web/test/icon_audit.js`, `web/test/icon_audit_ui.js`, `web/test/icon_audit_render.js`, `AGENTS.md`, `CHANGELOG.md`.
 
 **Not done / follow-ups:** the iPhone app.
 
+
+### Changed (Movie director and writing go live, with director news on the prompt cards) – 2026-12-25, Claude
+**What the owner asked for:** "Yeah, push all that live", answering whether to release the director career with writing.
+
+**What changed for the player:**
+- The movie director career and Activities > Mind & Body > Writing (the entries below) are in the live web game.
+- Director news at a birthday uses the same cards as other yearly news: a release, a lost project, a sold script coming out, a film deal ending, a part opening up because an actor died. A film you directed and one you acted in share one card, with one line each.
+
+**How it works (code):**
+- Web: `work.js` → `dirRelease` uses `tell("act", …)` during the year and shows its own card only when you just chose how to sell a film. `dirYear` and `dirDropProj` use `tell` instead of `write` plus a separate popup. `engine.js` → a news item can set its own card label with `k` ("Cinema", "Television", "Directing").
+- Awards stay on their own nominations and results prompts, so they are not told twice.
+
+**Web ↔ Swift parity:** web only. Swift has round one of the director career. Swift TODO: round two, writing and the cards.
+
+**Tests:** after merging the dev branch, all 173 web tests in the batch passed (`play` and `playtest` were not run). Then the birthday cards and new-life attributes were merged, and the tests they touch were rerun: pass. `director_studios.js` now also checks shared cards.
+
+**Files touched:** `web/src/{work,engine,ui}.js`, `web/dist/index.html`, `web/test/director_studios.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** iPhone port of round two and writing.
+
+### Added (Writing talent, and a budget screen that explains itself) – 2026-12-25, Claude
+**What the owner asked for:** "add features in activities mind and body that can make you be a better writer such as reading, writing and other activities that will make the character become a better natural writer and that gives them a higher chance of making it hit as a director/writor". About the budget screen: "What do these numbers on the side mean?"
+
+**What changed for the player (web only):**
+- **Activities > Mind & Body > Writing** (from age 6). It shows the writing skill, a natural talent you are born with (Words don't come easily / Average / A natural ear / Born storyteller) and how much you can still learn this year. The journal moved here from the Mind & Body list.
+- **Read a Book** (age 6, twice a year): a great novel (writing +2, maybe smarts +1), a famous movie script (+3, stress +1) or something trashy (+1, mood +4, stress −4).
+- **Write a Short Story** (10, twice a year, +3): send it to a magazine for a small payment, with the odds shown (3 to 80%), or keep it. A rejection costs mood 3.
+- **Writers' Group** (16, once a year): read out loud (+4, mood +5 or −4), listen (+2), or bring a script from your drawer (script +2 to +5, once per script, and writing +2).
+- **Writing Workshop** (16, once a year, $600): +5, stress +2.
+- **Yearly limit:** all practice, including the journal (now +2, was +3) and the Writing hobby, shares one limit of 7 to 12 points a year, by talent. From skill 70 it is 4 to 9. Full skill takes about 10 to 18 years. School clubs still add their own yearly points.
+- **What it does:** scripts score higher (about 52 / 60 / 69 at skill 0 / 50 / 100 in the same setup), reworks and on-set rewrites work more often, and your own finished films gain −4 to +6 quality (hired jobs 0 to +2). Memoirs sell 70% to 130% of what they did, and the prompt shows the skill. Jobs that need writing skill use the same number.
+- **Your Scripts** shows your writing skill and links to Writing.
+- Children of a writer inherit about half their talent.
+- **Budget screen:** each badge now reads "Rating 87/100". Cast pay has its own line, then "Left to split". The dots are now words: Matters a lot, Matters, Matters a little, Barely matters. Marketing says "Fills seats", festival entries say "Gets it seen".
+
+**How it works (code):**
+- Web: `activities.js` → `knack`, `knackWord`, `writeTalent` (skill × .85 + knack × .2), `writeRoom`, `writeGain`, `writeOdds`, `writeAct`, `writingScreen`, `WRITE_ACTS`, group `writing`; `journal` uses `writeGain`. `actions.js` → `hobby("writing")` uses `writeGain`. `work.js` → `dirPen`, `dirCares` (replaces `dirDots`), talent in `dirWrite`, sequels, reworks and `writeDo`. `extras.js` → memoir sales, and talent passed to heirs. `ui.js` → `H.wr`, notes and rating text in `splitHtml` / `splitMove`. `shell.html` → two-line slider labels.
+- New optional save fields: `c.knack` (old saves get one worked out from their name and city) and `group` on a script. Yearly use is in `yr.uses` (`writeUp`, `wr:*`).
+
+**Web ↔ Swift parity:** web only. Swift TODO (next iPhone batch): all of the above. Swift's journal still gives +3 with no yearly limit.
+
+**Tests:** new `web/test/writing.js` taps every activity and choice at 375×667 and checks the yearly limit, talent speed, script quality, the group's one-time script help and the memoir: pass. `director.js` checks the budget text. After merging the portraits, 20 web tests rerun: pass. Simulated careers, 30 each: a hired director with average stats goes from 54% hits (no writing) to 62% (skilled); one who mostly directs their own scripts from 48% to 70%. Flops stay at 11 to 20%. Paying for your own films with stats of 90 returns 3% with no writing and 18% as a top writer. Swift was not changed.
+
+**Files touched:** `web/src/{activities,actions,work,extras,ui}.js`, `web/src/shell.html`, `web/dist/index.html`, `web/test/{writing,director}.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** none on the web. New Writing buttons have no pictures because none of the existing ones fit.
+**Not done / follow-ups:** Swift port. Approved by the owner on 2026-12-25 and merged into the dev branch.
+
+### Added (Movie director, round two: own scripts, big studios, budget ratings, a real awards season) – 2026-12-25, Claude
+**What the owner asked for:** "I want the person to be able to generate they're own script that either appeals to the studio or doesn't and if it doesn't they have a choice to independently produce it and spend they're own money... direct movies for big studios that are already established and they can make millions... The budget should reflect different aspects of filming if they spend more money on VFX then that should get a higher rating... more options and routes". Then: "I want awards just like they do in real [life]", "make sure it splits it up so it doesn't overload the player", and "no major things should happen in the background" (a life story line should come from a prompt the player saw).
+
+**What changed for the player (web only):**
+- **Your Scripts:** one new script a year, up to five in the drawer, from age 14. Choose film or show, genre, size, audience, main character, theme, tone and ending. The game gives it a title and a story line, a script score and a separate studio-appeal score. Rework it once a year (up to draft 4): better (usually +7) or easier to sell (appeal +12, script −4). Selling, pitching and paying for it need age 18.
+- **Pitch it** to five made-up studios (Titan Harbor, Lantern & Lark, Obsidian Row, Whitmore Royal, Juniper Nine). Each has genres and a tone it likes and looks at a draft once. They say yes, say yes if you change it (script −6), or pass and say why. Pitches share the four-a-year limit.
+- **Pay for it yourself** (films only): $100,000 to $150M of your own money. From reputation 12, investors can match you and keep 60% of what comes back. When it's finished you see a test screening and choose: sell it for a fixed price, share it with a distributor (35% of tickets to you), or release it yourself (50%, but in 30 to 95% of theaters). Money left over comes back. Only profit is taxed. **Sell the script** instead, and someone else directs it one or two years later.
+- **Big Studios:** a relationship bar for each, one opening a year in a running film series, about $800K to $22M in fees plus 25% if it's a hit. Needs reputation 42 / craft 36 / 1 feature, or 62 / 52 / 2 for the largest. Lunch once a year. They can phone you with an offer (reputation 50+, at most every three years). A three-film deal (relationship 55, reputation 50) pays 25% more and blocks other work.
+- **Your idea:** every pitch asks for a tone and a theme. You've heard one thing they want. The right idea adds up to 20%, a tone that doesn't suit the genre costs 14%.
+- **Budget:** five sliders now (visual effects, sets and costumes, camera and lighting, music and sound, marketing). Each shows its own rating, live. Notes show what the genre's fans care about. The ratings drive reviews and audience, the release card names the best or worst part, and past films keep all five.
+- **Awards:** six ceremonies for films (Harbor Lights Festival, Critics' Table, Compass, Crowd Choice, Royal Crest, Golden Lantern) and four for shows (Critics' Table, Compass, Crowd Choice, Prime Beacon). Categories: picture, director, screenplay, actor, actress, supporting actor and actress, visual effects, production design, cinematography, score, drama / comedy / limited series, series direction and writing. Acting and directing share the season: **one card with all nominations, one card with all results, once a year**, then a speech at most every three years. Early wins raise the odds on the big night. A campaign costs $60,000 and adds 5%. A big win adds 20% to directing fees for three years.
+- **The Burnt Popcorns:** a flop with poor reviews can be up for Worst Director. Go or stay home, and choose a speech. In a year with real nominations it is a line on the same card.
+- **Also new:** sequels to your own hits, Quick Jobs (commercial, music video, TV episode; two a year), Past Cast, Your Awards, four more kinds of trouble on set, age ratings, and a fuller release card.
+- **Nothing major happens in the background:** releases, lost projects, a sold script coming out, a film deal ending and a cast member's death each show a card. Acting: a film you were in can now be nominated without you, and that shows on the season card too (it used to happen silently).
+- Acting award names changed from "Best Lead Performance" to Best Actor / Best Actress, and "Best Series" to drama or comedy.
+
+**How it works (code):**
+- Web: `work.js` → new `DIR` tables (`part`, `scale`, `want`, `praise`, `pan`, `tone`, `theme`, `hero`, `plot`, `word`, `end`, `rated`, `majors`); `dirRate`, `dirFit`, `dirWrite`, `dirAppeal`, `dirBuyOdds`, `dirGreen`, `dirFinish`, `dirSellResolve`, `dirBig`, `dirCall`, `dirJob`, `dirRefund`, `dirVerdict`; `dirRelease(route)`; screens `dirDrawerScreen`, `dirScriptPage`, `dirStudiosScreen`, `dirStudioScreen`, `dirAwardsScreen`, `dirPalsScreen`. Awards: `AWARD_BODIES`, `awardBodies`, `awardAdd`, `awardSeason`, `awardRows`, `awardResolve`, `dirNominate`, `dirAwardWon`. `ui.js` → ratings in `splitHtml` / `splitMove`, `H.dir` opens a new script's page. `screens2.js` → screen ids `dirscripts2`, `dirscript`, `dirstudios`, `dirstudio`, `dirawards`, `dirpals`.
+- `awardSeason` runs once a year from `actorAnnual`, after `dirYear`. Small ceremonies are marked `minor` on `a.awards` and `d.awards`; they don't count toward pay, legacy honors or the career win taper.
+- New optional save fields on `c.dir`: `scripts`, `wrote`, `sid`, `sold`, `stu`, `big`, `fr`, `deal`, `hot`, `noms`, `worst`, `rang`; `c.spoke`. Old saves load without them.
+- `DIR.spend` and `DIR.mix` are kept only because the iPhone version still reads them.
+
+**Web ↔ Swift parity:** round two is web only. **Swift TODO (next iPhone batch):** everything in this entry. The iPhone has round one, which built on a GitHub Mac (run 51843220199, commit 9a430b9), but its screens have not been looked at.
+
+**Tests:** `web/test/director.js` updated, new `web/test/director_studios.js` (taps every new row and popup, checks each fits 375×667, a year with more than 20 nominations on one card, money rules): pass. `award_balance.js` and `award_teamwork.js` updated because a film can now be nominated without you: pass. The other older web tests pass; `play.js` needs about three minutes and only ran out of time in the batch. 70,000 random commands: no crashes, broken numbers or free money. Simulated careers, 40 each: average stats played carefully 14% flops, 52% hits, median 3 Best Director wins; stats of 90 give 13% and 72%, 7 wins; careless play 38% flops and a small career. Paying for your own films with a large fortune loses 14% on average with average stats and breaks even with stats of 90; small films ($5M or less) gave a skilled director about 50% back on average in an earlier run, mostly from rare breakouts. Swift, after merging the main menu work: 178 of 179 engine tests passed; `testDevConsole` failed once and then passed 12 times (random life, see Known bugs).
+
+**Files touched:** `web/src/{work,engine,screens2,ui}.js`, `web/src/shell.html`, `web/dist/index.html`, `web/test/{director,director_studios,award_balance,award_teamwork}.js`, `TrueLife/Resources/Content/world.json`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** owning a studio is not built. New buttons have no pictures because none of the existing ones fit.
+
+### Added (Movie director career) – 2026-12-25, Claude
+**What the owner asked for:** "Let's start with the movie director career. Lets link this into the actor career in areas that make the most sense... let's build our own twist on it. We find our own cast that have they're own reputation and pay needs. You allocate the budget with sliders but obv there's a budget that needs to be followed. You win awards for having high performing titles and shows. I think it would be cool to manage budgets as well."
+
+**What changed for the player:**
+- Occupation → Special Careers → **Movie Director** (age 14). The page shows You (reputation), the current project, and Your career (Learn the Craft, Your Films).
+- **Make a Short Film** (from 14): pick a genre, pay $2,000 to $25,000 of your own money. Can win a festival prize of $1,000 to $7,000. Shorts lift reputation to 22 at most (24 with a prize).
+- **Find a Project** (from 18): six scripts a year (four films, two shows), four pitches a year. Sizes: indie film $300K to $5M, studio film $12M to $60M, blockbuster $90M to $240M; shows $2M to $8M, $20M to $60M, $80M to $180M a season. Needs [reputation, craft, features released]: 8/15/0, 35/35/1, 65/55/3. One script is usually out of reach and says why. The script bar is an estimate; smarter directors read scripts more accurately.
+- **Pay:** indie 4% of the budget (at least $15K); studio film $225K up to about $2.5M; blockbuster $1M up to $20M (never over 10% of the budget); shows $30K, $75K, or $100K to $225K an episode. One push for better terms: 20% more, or a share of ticket sales (3%, 2%, 1 to 8%). A refusal has a 15% chance of losing the job.
+- **Cast:** five actors a part, each with a reputation, acting skill, price and habit (8 kinds). Offer their price, 20% less or 25% more, with the odds shown. Kept contacts and friends from acting show up at a discount. New auditions cost 1% of the budget. Coach once a year, spend time together, or fire them (half their pay, crew morale −6, karma −4).
+- **Budget:** four sliders (visual effects, sets and costumes, crew, marketing) share what is left after the cast is paid. A slider stops when the money runs out. What you keep back pays for surprises. Each genre wants a different mix. Going over budget costs up to 10 reputation.
+- **Work on the Script** (once), **Talk to the Press** (once a year), **Start Filming** on schedule, chasing the perfect shot (quality +6, morale −8, stress +8, costs 4%) or fast (quality −5, morale +6, saves 4%).
+- **On set:** 15 kinds of trouble that fit the genre, three answers each, with odds and effects shown.
+- **Release** next birthday (blockbusters take two years): reviews, audience, ticket sales, studio profit or loss, your pay and reputation. Flops are about 20% before quality helps, and each flop in a row cuts the chance by 40%. Shows can be renewed, and you plan the next season with the same cast.
+- **Awards:** Best Director, Best Picture or Series, and your actors, with a recurring rival. Go, take your lead as a guest, or stay home.
+- **Links to acting:** acting fame and skill give a head start; acting contacts are easier to hire; play the lead in your own film for a real acting credit, skill, fame and nominations; a hit lifts your acting standing by 2.
+- **Links to the rest of life:** charm, smarts, looks, mood, health, fitness, karma and stress change odds or quality. Directing adds stress and uses energy, counts as work and fame, is taxed once, counts for loans, and appears on the gravestone. Prison and going on the run end the project. You can't retire mid-film. Your estate gets half the fee.
+- Developer console: "Max director bars".
+
+**How it works (code):**
+- Web: `work.js` → `DIR` tables, `dirAction` (all buttons), `dirYear`, `dirRelease`, `dirResolve`, `dirNominate`, and the screens `dirScreen`, `dirScriptsScreen`, `dirCastScreen`, `dirPartScreen`, `dirFilmsScreen`. `ui.js` → `H.dir`, and a new popup form type `split` (`splitHtml`, `splitMove`) for sliders that share one pot. `engine.js`, `extras.js`, `loans.js`, `actions.js` → hooks for age-up, stress, mood, energy, tax, fame, death and retirement. `dirYear` runs before `actorAnnual` so a role in your own film reaches the same awards season.
+- Swift: `Directing.swift` (same names), `DirectorScreens.swift`, `PurchaseInfo.split` with `SplitSliders` in `RootView.swift`, `Route.director`, and the matching hooks.
+- New save fields, all optional: `c.dir`, `c.dirPay`, and `actSkill` on people. `DIR` is exported to `world.json`.
+
+**Web ↔ Swift parity:** Rules done in both. The iPhone screens are written but have not been compiled in Xcode or looked at; the owner asked on 2026-12-25 for iPhone updates in batches, so they wait for the next one. 150 simulated careers each with the same careful player and average stats: web 34.9 releases, 13% flops, 45% hits, reputation 90; Swift 34, 13%, 47%, 90.
+
+**Tests:** new `web/test/director.js` (taps every new row and button, checks popups fit 375×667, and checks the rules): pass. Rerun after merging the motion work: 140 older web tests pass. 12 others stop at once because they write to a folder from an old session, and the screenshot-only scripts were not rerun. Ten new Swift tests; all 178 engine tests pass on Linux. Random play, 106,000 commands: no crashes, broken numbers or free money. Screen tour has 13 new director steps.
+
+**Files touched:** `web/src/{work,engine,extras,actions,loans,screens2,ui,dev}.js`, `web/src/shell.html`, `web/tools/export_world.js`, `web/test/director.js`, `web/dist/index.html`, `TrueLife/Core/{Directing,ActingDepth,Actions,Aging,CareerLife,Dev,Events,Factors,Fame,FinanceSummary,Game,Generations,Grave,Loans,Market,Models}.swift`, `TrueLife/Views/{DirectorScreens,DevConsole,MainView,RootView,Screens,WorkScreens}.swift`, `TrueLife/App/GameStore.swift`, `TrueLife/Resources/Content/world.json`, `Tests/LifeSimCoreTests/CoreTests.swift`, `Tests/ScreenTour/ScreenTour.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** The owner has not approved the release. iPhone batch: build in Xcode, run the 13 new screen-tour steps, and check the look, above all the budget sliders. New buttons have no pictures yet because none of the existing ones fit. Producing and owning a studio are not built.
+**Not done / follow-ups:** Swift port in the next iPhone batch. The movie director career is on its own branch and needs the same cards. "Drifted apart" and other small lines stay life-story only on purpose.
 
 ### Added (Name your own baby) – 2026-12-25, Claude
 **What the owner asked for:** "When a partner of yours has a baby, I want you to be able to name the baby. That makes the most sense."
