@@ -94,6 +94,72 @@ const money0=v=>money(Math.round(v));
 
 let ui={stack:[],confirm:null,out:null,menu:null,modal:null,favEdit:false,why:null,setup:false,gender:null,lastLogLen:-1,busy:false,sample:undefined,draft:""};
 
+// ---------- Motion ----------
+// Everything eases in and out instead of snapping. Swift twin: `Motion` in Theme.swift; keep the numbers the same (ms here).
+// Motion only decorates: a new prompt's buttons work the moment it opens, and a closed one never blocks a tap.
+const MOTION={open:440,close:240,swap:200,swapWait:80,row:260,rowGap:45,rowMax:6,bar:750,barFast:300,barHold:350,barWait:220,log:380};
+const EASE={out:"cubic-bezier(.2,.8,.25,1)",in:"cubic-bezier(.5,0,.8,.4)",spring:"cubic-bezier(.34,1.45,.5,1)"};
+const calmMotion=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+const BARS=".bar>i,.li .mb>i,.rbar>i>u";
+// Prompts that redraw themselves on every move (tables, races, fights) count as the same prompt while the title stays.
+const popSame=m=>/\b(casino|race|riot|fight)\b/.test(m.className);
+const popKey=m=>[m.querySelector("h2"),...(popSame(m)?[]:[m.querySelector(".band,.kick"),m.querySelector("#mdb")])].map(e=>e?e.textContent:"").join("|");
+const popKind=m=>/\b(yes|no|love)\b/.exec(m.className)?.[1]||"ask";
+const barRow=f=>f.closest(".sr,.li,.mbars .mb,.rbar,.tb")||f.parentElement;
+/** Every bar in a box with its row and a key that survives a redraw (label plus how many times it came up). */
+function barList(root){const n={};return[...root.querySelectorAll(BARS)].map(f=>{const r=barRow(f),l=(r.querySelector(".tx b")||r.querySelector("span"))?.textContent||"";n[l]=(n[l]||0)+1;return{f,r,k:l+"#"+n[l]}})}
+/** What every bar in a box shows right now in percent, even halfway through an animation (now), and what to show if a prompt covers it (rest). */
+function barSnap(root){const o=new Map();for(const{f,k}of barList(root)){const w=f.parentElement.clientWidth;if(!w)continue;const now=parseFloat(getComputedStyle(f).width)/w*100;o.set(k,{now,rest:f._held?now:parseFloat(f.style.width)||0})}return o}
+/** Moves one bar from a to b. The gain or loss is marked first by a green or red strip, then the bar follows. */
+function barMove(f,a,b,wait,good){const tr=f.parentElement,up=b>a,pc=v=>({width:Math.max(0,Math.min(100,v))+"%"});
+ if(getComputedStyle(tr).position==="static")tr.style.position="relative";f.style.position="relative";
+ if(good!=null&&Math.abs(b-a)>=1){const t=document.createElement("s"),at=Math.max(0,Math.min(a,b)-3),len=v=>pc(v-at);t.className="trail "+(good?"up":"dn");t.style.left=at+"%";tr.insertBefore(t,f);
+  t.animate([len(a),len(b)],{duration:up?MOTION.barFast:MOTION.bar,delay:up?wait:wait+MOTION.barHold,easing:EASE.out,fill:"both"}).finished.then(()=>up?setTimeout(()=>t.remove(),MOTION.bar):t.remove(),()=>{})}
+ f.animate([pc(a),pc(b)],up?{duration:MOTION.bar,delay:wait+(good==null?0:MOTION.barFast*.6),easing:EASE.out,fill:"backwards"}:{duration:MOTION.barFast*1.4,delay:wait,easing:EASE.out,fill:"backwards"})}
+/** Counts a number up or down in step with its bar. */
+function countTo(el,a,b,wait){const t0=performance.now()+wait,d=MOTION.bar;el.textContent=a;
+ const f=t=>{if(!el.isConnected)return;const k=Math.max(0,Math.min(1,(t-t0)/d)),e=1-Math.pow(1-k,3);el.textContent=k<1?Math.round(a+(b-a)*e):b;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+/** After a redraw, moves every bar in root from what it showed before. While a prompt covers them the old values stay up, so the change plays when you can see it. */
+function barsAfter(root,was,covered,wait,fresh){if(!was)return;const L=[];
+ for(const{f,r,k}of barList(root)){const b=parseFloat(f.style.width)||0,p=was.get(k),a=p?(covered?p.rest:p.now):fresh&&!covered?0:b;if(Math.abs(a-b)>=.6)L.push([f,r,a,b])}
+ for(const[f,r,a,b]of L){const num=r.classList.contains("sr")?r.querySelector(":scope>b:not(.delta)"):null,chip=r.querySelector(":scope>.delta"),v=num&&+num.textContent;
+  if(covered){f._held=true;f.animate([{width:a+"%"},{width:a+"%"}],{duration:1,fill:"forwards"});if(num)num.textContent=Math.round(a);if(chip)chip.animate([{opacity:0},{opacity:0}],{duration:1,fill:"forwards"});continue}
+  barMove(f,a,b,wait,was.size?b>a:null);if(num)countTo(num,Math.round(a),v,wait+(b>a&&was.size?MOTION.barFast*.6:0));
+  if(chip)chip.animate([{transform:`translateY(${b>a?12:-12}px) scale(.6)`,opacity:0},{transform:"translateY(0) scale(1.25)",opacity:1,offset:.6},{transform:"none",opacity:1}],{duration:460,delay:wait+120,easing:EASE.out,fill:"backwards"})}}
+/** The prompt box arrives: good news springs up, bad news drops in, love beats once, everything else rises. Then its lines and buttons follow one by one. */
+function popEnter(m,swap){const w=swap?MOTION.swapWait:0,k=popKind(m),o=(d,easing)=>({duration:d,delay:w,easing,fill:"backwards"});
+ if(k==="yes")m.animate([{transform:"translateY(34px) scale(.78)",opacity:0},{opacity:1,offset:.45},{transform:"none",opacity:1}],o(MOTION.open+60,EASE.spring));
+ else if(k==="no")m.animate([{transform:"translateY(-46px) scale(.96)",opacity:0,easing:"cubic-bezier(.4,0,.7,1)"},{transform:"translateY(7px)",opacity:1,offset:.55,easing:"ease-out"},{transform:"translateY(-3px)",offset:.78},{transform:"none",opacity:1}],o(MOTION.open+40,"linear"));
+ else if(k==="love")m.animate([{transform:"scale(.8)",opacity:0},{transform:"scale(1.04)",opacity:1,offset:.4},{transform:"scale(.99)",offset:.6},{transform:"scale(1.025)",offset:.78},{transform:"none",opacity:1}],o(MOTION.open+160,"ease-in-out"));
+ else m.animate([{transform:"translateY(30px) scale(.9)",opacity:0},{opacity:1,offset:.5},{transform:"none",opacity:1}],o(MOTION.open,"cubic-bezier(.25,1.2,.4,1)"));
+ if(popSame(m))return;
+ const band=m.querySelector(":scope>.band"),pic=m.querySelector(".ttl .evi,:scope>.hero img");
+ if(band)band.animate([{clipPath:"inset(0 0 0 100%)"},{clipPath:"inset(0 0 0 0)"}],o(MOTION.open,EASE.out));
+ if(pic)pic.animate([{transform:"scale(.3) rotate(-14deg)",opacity:0},{transform:"none",opacity:1}],{...o(MOTION.open,EASE.spring),delay:w+120});
+ [...m.children].filter(e=>!e.matches(".band,.ttl,.hero,.kick,h2,.pclose")).flatMap(e=>e.classList.contains("opts")?[...e.children]:[e]).forEach((e,i)=>e.animate([{transform:"translateY(12px)",opacity:0},{transform:"none",opacity:1}],{duration:MOTION.row,delay:w+110+Math.min(i,MOTION.rowMax)*MOTION.rowGap,easing:EASE.out,fill:"backwards"}));
+ // Bars inside a prompt run from the old value when the change is known, otherwise they fill up from empty.
+ for(const f of m.querySelectorAll(BARS)){const r=barRow(f),d=r.querySelector(":scope>.up,:scope>.dn"),b=parseFloat(f.style.width)||0,n=d?parseInt(d.textContent.replace("\u2212","-")):0;barMove(f,d?b-n:0,b,w+300,d&&n?d.classList.contains("up"):null)}}
+/** A picture of something that is closing or being replaced. It fades out in its own layer, so the real one is truly closed: it takes no taps and nothing can read it. */
+function ghostOf(el){const g=el.cloneNode(true);for(const e of[g,...g.querySelectorAll("*")]){for(const a of["id","data-a","data-x"])e.removeAttribute(a)}g.hidden=false;g.inert=true;return g}
+function ghostOut(g,frames,dur,scroll){$("ghosts").appendChild(g);if(scroll)scroll(g);g.animate(frames,{duration:dur,easing:"ease-in",fill:"forwards"}).finished.then(()=>g.remove(),()=>g.remove())}
+function shutModal(){const g=ghostOf($("modal"));ghostOut(g,[{opacity:1},{opacity:0}],MOTION.close);g.querySelector(".mdl").animate([{transform:"none"},{transform:"translateY(18px) scale(.93)"}],{duration:MOTION.close,easing:"ease-in",fill:"forwards"})}
+function shutPage(){const top=$("pgbody").scrollTop;ghostOut(ghostOf($("page")),[{transform:"none",opacity:1},{transform:"translateY(34px)",opacity:0}],MOTION.close,g=>g.querySelector(".pgbody").scrollTop=top)}
+function shutCover(){const top=$("cover").scrollTop;ghostOut(ghostOf($("cover")),[{opacity:1},{opacity:0}],MOTION.close,g=>g.scrollTop=top)}
+const MOVERS=[["page",shutPage],["modal",shutModal],["cover",shutCover]];
+function motionBefore(){if(calmMotion())return null;const m=$("mdl"),open=!$("modal").hidden,c=S.c,o={open,shut:MOVERS.map(([k])=>$(k).hidden),stats:barSnap($("stats")),who:ui.barWho,pgKey:ui.pgKey,page:$("page").hidden?null:barSnap($("pgbody")),out:ui.bannerFor,log:$("log").querySelectorAll(".en").length};
+ ui.barWho=c?`${c.first}|${c.last}|${S.gen||1}`:null;
+ if(open){o.key=popKey(m);o.bars=barSnap(m);o.ghost=ghostOf(m)}return o}
+function motionAfter(o){if(!o)return;const m=$("mdl"),open=!$("modal").hidden;let shutting=false;
+ MOVERS.forEach(([k,shut],i)=>{if($(k).hidden&&!o.shut[i]){shut();shutting=true}});
+ if(open){const key=popKey(m);if(!o.open||key!==o.key){m.getAnimations().forEach(a=>a.cancel());
+   if(o.open){const g=document.createElement("div");g.className="popghost";g.appendChild(o.ghost);ghostOut(g,[{transform:"none",opacity:1},{transform:"translateY(-22px) scale(.95)",opacity:0}],MOTION.swap)}
+   popEnter(m,o.open)}else barsAfter(m,o.bars,false,0)}
+ const pageUp=!$("page").hidden,wait=shutting?MOTION.barWait:60,same=o.who===ui.barWho;
+ barsAfter($("stats"),same?o.stats:new Map(),open||pageUp||!$("cover").hidden,wait,true);
+ if(pageUp&&o.page&&o.pgKey===ui.pgKey)barsAfter($("pgbody"),o.page,open,wait);
+ const bn=$("pgbody").querySelector(":scope>.banner");if(bn&&o.out!==ui.out)bn.animate([{transform:"translateY(-14px)",opacity:0},{transform:"none",opacity:1}],{duration:MOTION.row+60,easing:EASE.out});ui.bannerFor=ui.out;
+ const en=[...$("log").querySelectorAll(".en")],add=en.length-o.log;if(same&&add>0&&add<=40)en.slice(-add).forEach((e,i)=>{const h=e.previousElementSibling;for(const x of h&&h.tagName==="H3"?[h,e]:[e])x.animate([{transform:"translateY(14px)",opacity:0},{transform:"none",opacity:1}],{duration:MOTION.log,delay:80+Math.min(i,8)*70,easing:EASE.out,fill:"backwards"})})}
+
 // ---------- Main screen ----------
 function headerHtml(clickable){const c=C();
  return`${avatar(initials(c.first,c.last),54)}<div class="hn"><b>${flagOf(c.country)} ${esc(c.first+" "+c.last)}</b><span>${esc(c.country)} · Age ${c.age} · ${esc(occupation())}${c.fugitive?" · Wanted":""}</span></div><div class="bank"><b class="${c.money<0?"neg":""}${Math.abs(c.money)>=1e7?" lg":""}">${money(c.money)}</b><span>${esc(wealthTier())}</span></div>`}
@@ -109,7 +175,8 @@ function hurtCheck(){if(S.hits){ui.hits=S.hits;delete S.hits}const c=C(),h=c.st.
  if(was&&was.id===ui.hpAt.id&&was.age===c.age&&h<was.h-1)hurtFx(was.h-h>=15?2:1)}
 // In prison the Occupation, Assets and Relationships tabs lock and read "Inmate"; Activities becomes the Prison menu.
 const JAIL_TABS=["work","assets","people"],TAB_NAMES={work:"Occupation",assets:"Assets",people:"Relationships",activities:"Activities"};
-function renderMain(){const c=C();
+function renderMain(){const mo=motionBefore();drawMain();motionAfter(mo)}
+function drawMain(){const c=C();
  if(c.prison&&top()&&["crime","jobs","sector","group","relocate","lifestyle","properties"].includes(top().id))ui.stack=[];
  if(c.prison&&ui.stack.length&&JAIL_TABS.includes(ui.stack[0].id))ui.stack=[];
  document.querySelectorAll("nav .tab").forEach(b=>{const k=b.dataset.x,jail=!!c.prison&&c.alive,locked=jail&&JAIL_TABS.includes(k);b.classList.toggle("jail",locked);b.classList.toggle("cell",jail&&k==="activities");
