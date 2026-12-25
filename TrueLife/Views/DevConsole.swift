@@ -36,7 +36,7 @@ struct DevConsole: View {
                 if !status.isEmpty { Text(status).font(Theme.font(13)).foregroundStyle(Theme.green) }
 
                 head("Money")
-                FlowRow { for (t, v) in [("+$1K", 1_000), ("+$10K", 10_000), ("+$100K", 100_000), ("+$1M", 1_000_000), ("+$100M", 100_000_000)] { chip(t) { go { g.devMoney(v) } } }
+                FlowRow { ForEach([("+$1K", 1_000), ("+$10K", 10_000), ("+$100K", 100_000), ("+$1M", 1_000_000), ("+$100M", 100_000_000)], id: \.0) { (t, v) in chip(t) { go { g.devMoney(v) } } }
                     chip("Zero it") { go { g.devSetMoney(0) } } }
                 HStack {
                     TextField("Amount", text: $amount).keyboardType(.numberPad).textFieldStyle(.roundedBorder)
@@ -45,7 +45,7 @@ struct DevConsole: View {
                 }
 
                 head("Jump to age")
-                FlowRow { for a in [5, 13, 16, 18, 22, 30, 45, 55, 65, 80] { chip("\(a)") { go { g.devJump(a, safe: safe) } } } }
+                FlowRow { ForEach([5, 13, 16, 18, 22, 30, 45, 55, 65, 80], id: \.self) { a in chip("\(a)") { go { g.devJump(a, safe: safe) } } } }
                 HStack {
                     TextField("Age", text: $age).keyboardType(.numberPad).textFieldStyle(.roundedBorder)
                     chip("Go") { go { g.devJump(Int(age) ?? 0, safe: safe) } }
@@ -56,7 +56,7 @@ struct DevConsole: View {
                 head("Fame")
                 Text("Now: \(g.fameWord) (\(g.fame)/100)\(store.c.fameDev != nil ? " · forced" : "")").font(Theme.font(12)).foregroundStyle(Theme.muted)
                 FlowRow {
-                    for (t, v) in [("Unknown", 0), ("Famous", 55), ("Very famous", 75), ("Superstar", 95)] { chip(t) { go { g.devFame(v) } } }
+                    ForEach([("Unknown", 0), ("Famous", 55), ("Very famous", 75), ("Superstar", 95)], id: \.0) { (t, v) in chip(t) { go { g.devFame(v) } } }
                     chip("Real fame") { go { g.devFame(nil) } }
                     chip("Fame event now") { go { g.devFameEvent() } }
                 }
@@ -68,7 +68,7 @@ struct DevConsole: View {
                 head("Social media potential")
                 Text("Now: \(store.c.social.tier.flatMap { Game.socTiers[$0]?.name } ?? "Not rolled yet")\(store.c.social.broke == true ? " · big break used" : "")").font(Theme.font(12)).foregroundStyle(Theme.muted)
                 FlowRow {
-                    for k in Game.socTierOrder { chip(Game.socTiers[k]!.name) { go { g.devSocTier(k) } } }
+                    ForEach(Game.socTierOrder, id: \.self) { k in chip(Game.socTiers[k]!.name) { go { g.devSocTier(k) } } }
                     chip("Blow up next post") { go { g.devSocBreak() } }
                 }
 

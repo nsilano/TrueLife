@@ -769,7 +769,7 @@ struct CasinoPopup: View {
         }.padding(.horizontal, 20)
     }
     /// The felt layout: 0, three rows of numbers, dozens, and the outside bets.
-    @ViewBuilder private func rouletteTable(live: Bool, win: Int?) -> some View {
+    private func rouletteTable(live: Bool, win: Int?) -> some View {
         let reds = Game.redNums
         func fill(_ n: Int) -> Color { n == 0 ? Color(hex: 0x1F8A4C) : reds.contains(n) ? Color(hex: 0xC9302C) : Color(hex: 0x1A1A1A) }
         func cell(_ key: String, _ text: String, _ bg: Color, h: CGFloat = 30) -> some View {
@@ -782,7 +782,7 @@ struct CasinoPopup: View {
             }.buttonStyle(.plain)
         }
         let felt = Color(hex: 0x14633A)
-        VStack(spacing: 2) {
+        return VStack(spacing: 2) {
             HStack(alignment: .top, spacing: 2) {
                 cell("n0", "0", fill(0), h: 94).frame(width: 28)
                 VStack(spacing: 2) {
