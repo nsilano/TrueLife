@@ -46,8 +46,9 @@ jobs:
           xcodebuild -version
           xcodebuild -project TrueLife.xcodeproj -scheme TrueLife -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build > build.log 2>&1 \
-            || { grep -E "(error|warning: unre)" build.log | sort -u | head -200; tail -30 build.log; exit 1; }
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO ARCHS=arm64 \
+            OTHER_SWIFT_FLAGS='-continue-building-after-errors -Xfrontend -warn-long-expression-type-checking=1500' build > build.log 2>&1 \
+            || { grep -E "(error:|warning: expression took)" build.log | sort -u | head -200; tail -30 build.log; exit 1; }
           grep -E "warning:" build.log | sort -u | head -40 || true
 
       # Opens every screen in the simulator and keeps a picture of each one.
@@ -59,7 +60,8 @@ jobs:
           Tests/ScreenTour/run.sh prepare
           xcodebuild -project TrueLife.xcodeproj -scheme TrueLife -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build > tour.log 2>&1 \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO ARCHS=arm64 \
+            OTHER_SWIFT_FLAGS='-continue-building-after-errors -Xfrontend -warn-long-expression-type-checking=1500' build > tour.log 2>&1 \
             || { grep "error:" tour.log | sort -u | head -80; tail -30 tour.log; exit 1; }
           Tests/ScreenTour/run.sh tour build/Build/Products/Debug-iphonesimulator/TrueLife.app shots
 

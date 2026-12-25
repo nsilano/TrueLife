@@ -177,7 +177,11 @@ public final class Game {
         if let i = c.ed.staff?.firstIndex(where: { $0.id == id }) { f(&c.ed.staff![i]) }
     }
     func closer(_ id: String, _ d: Int) { mutate(id) { $0.close = clamp($0.close + d) } }
-    public func person(_ id: String) -> Person? { c.people.first { $0.id == id } ?? c.job?.team?.first { $0.id == id } ?? c.props.compactMap { $0.tn?.p }.first { $0.id == id } ?? c.ed.mates?.first { $0.id == id } ?? c.ed.staff?.first { $0.id == id } }
+    public func person(_ id: String) -> Person? {
+        if let p = c.people.first(where: { $0.id == id }) ?? c.job?.team?.first(where: { $0.id == id }) { return p }
+        if let p = c.props.compactMap({ $0.tn?.p }).first(where: { $0.id == id }) { return p }
+        return c.ed.mates?.first(where: { $0.id == id }) ?? c.ed.staff?.first(where: { $0.id == id })
+    }
     func glow(_ n: Int) { c.glow = min(15, c.glow + n) }
     func calm(_ n: Int) { c.calm = min(25, c.calm + n) }
     func learn(_ n: Double) { c.learn = min(40, c.learn + n) }
