@@ -32,6 +32,34 @@ enum Theme {
     }
 }
 
+/// Everything eases in and out instead of snapping. Web twin: `MOTION` in web/src/ui.js; keep the numbers the same (seconds here).
+@MainActor
+enum Motion {
+    static let open = 0.44, close = 0.24, swapWait = 0.08, row = 0.26
+    static let bar = 0.75, barFast = 0.3, barHold = 0.35, barWait = 0.22, log = 0.38
+    /// Settings → Accessibility → Reduce Motion: things only fade, and bars go straight to their value.
+    static var calm: Bool { off || UIAccessibility.isReduceMotionEnabled }
+    /// The game's own switch: Main Menu → Settings → Animations.
+    static var off = false
+    static func ease(_ d: Double) -> Animation { .timingCurve(0.2, 0.8, 0.25, 1, duration: d) }
+
+    /// How a prompt arrives and leaves. Good news springs up, bad news drops in, love beats, everything else rises.
+    static func popup(_ kind: String = "") -> AnyTransition {
+        if calm { return .opacity }
+        let arrive: AnyTransition
+        switch kind {
+        case "yes": arrive = move(34, 0.78, .spring(response: 0.42, dampingFraction: 0.62))
+        case "no": arrive = move(-46, 0.96, .spring(response: 0.4, dampingFraction: 0.66))
+        case "love": arrive = move(0, 0.8, .spring(response: 0.36, dampingFraction: 0.45))
+        default: arrive = move(30, 0.9, .spring(response: 0.42, dampingFraction: 0.78))
+        }
+        return .asymmetric(insertion: arrive, removal: AnyTransition.offset(y: 18).combined(with: .scale(scale: 0.93)).combined(with: .opacity).animation(.easeIn(duration: close)))
+    }
+    private static func move(_ y: CGFloat, _ scale: CGFloat, _ a: Animation) -> AnyTransition {
+        AnyTransition.offset(y: y).combined(with: .scale(scale: scale)).combined(with: .opacity).animation(a.delay(swapWait))
+    }
+}
+
 /// Registers the bundled Baloo 2 font files at launch (no Info.plist entry needed).
 enum FontLoader {
     private static let files = ["Baloo2-Medium", "Baloo2-SemiBold", "Baloo2-Bold", "Baloo2-ExtraBold"]

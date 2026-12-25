@@ -64,7 +64,7 @@ final class GameStore {
 
     // Main menu: kept lives and settings
     private(set) var library = GameLibrary()
-    var settings = GameSettings() { didSet { if let d = try? JSONEncoder().encode(settings) { UserDefaults.standard.set(d, forKey: GameStore.settingsKey) } } }
+    var settings = GameSettings() { didSet { Motion.off = !settings.animations; if let d = try? JSONEncoder().encode(settings) { UserDefaults.standard.set(d, forKey: GameStore.settingsKey) } } }
     private static let settingsKey = "truelife-settings-v1"
     private let libraryURL: URL
     /// The gravestone already read to the end, so coming back from the menu doesn't start it over.
@@ -87,7 +87,7 @@ final class GameStore {
         undoURL = dir.appendingPathComponent("truelife-undo-v3.json")
         libraryURL = dir.appendingPathComponent("truelife-library-v1.json")
         if let d = try? Data(contentsOf: libraryURL), let l = try? JSONDecoder().decode(GameLibrary.self, from: d) { library = l }
-        if let d = UserDefaults.standard.data(forKey: GameStore.settingsKey), let x = try? JSONDecoder().decode(GameSettings.self, from: d) { settings = x }
+        if let d = UserDefaults.standard.data(forKey: GameStore.settingsKey), let x = try? JSONDecoder().decode(GameSettings.self, from: d) { settings = x; Motion.off = !x.animations }
         if let d = try? Data(contentsOf: undoURL), let st = try? JSONDecoder().decode([Data].self, from: d) { undoStack = st }
         let g = Game(catalog: catalog)
         if let data = try? Data(contentsOf: saveURL), let st = try? JSONDecoder().decode(GameState.self, from: data), st.v == GameState.version {
@@ -95,6 +95,32 @@ final class GameStore {
         } else { needsSetup = true }
         game = g
         form = g.rollSetup()
+    }
+
+    /// Which prompt is on screen (nil = none), in the order `PopupHost` shows them. A new key means a new prompt, so it animates in;
+    /// tables, races and fights keep one key while they play.
+    var popupKey: String? {
+        _ = rev
+        if let p = game.s.pending { return "event|\(p.kind)|\(p.title)|\(p.text)" }
+        if game.race != nil { return "race" }
+        if game.casino != nil { return "casino" }
+        if riotOpen { return "riot" }
+        if let f = crimeForm { return "crime|" + f.id }
+        if game.s.fight != nil { return "fight" }
+        if game.s.rent != nil { return "applicant" }
+        if listing != nil { return "listing" }
+        if adoptOpen, game.c.adoptPool != nil { return "adopt" }
+        if financesOpen { return "finances" }
+        if let m = modal { return "result|\(m.title)|\(m.body)" }
+        if let b = buy { return "buy|\(b.sid)|\(b.lid)|\(b.title)|\(b.desc)" }
+        if exam != nil { return "exam" }
+        if upgradeFor != nil { return "upgrade" }
+        if loanDraft != nil { return "loan" }
+        if tripKind != nil { return "trip" }
+        if relocateOpen { return "relocate" }
+        if emigrateOpen { return "emigrate" }
+        if proposeFor != nil { return "propose" }
+        return nil
     }
 
     var c: Character { game.c }

@@ -59,7 +59,7 @@ nav{position:relative;z-index:2;height:74px;display:grid;grid-template-columns:r
 .sr>b{font-size:14px;text-align:right}
 .bar{height:12px;border-radius:9px;background:var(--div);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:9px;transition:width .35s}
-.ov{position:absolute;inset:0;z-index:5;background:#0009;display:flex;align-items:flex-end;animation:fade .2s}
+.ov{position:absolute;inset:0;z-index:5;background:#0009;display:flex;align-items:flex-end;animation:fade .3s}
 .ov[hidden]{display:none}
 .pan{width:100%;max-height:92%;display:flex;flex-direction:column;background:var(--bg);border-radius:20px 20px 0 0;animation:up .25s ease-out}
 .ph{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--panel);border-radius:20px 20px 0 0;border-bottom:1px solid var(--div)}
@@ -108,8 +108,8 @@ hr{border:0;border-top:1px solid var(--div);margin:0}
 .choice p{margin:0;font-size:22px;font-weight:700;line-height:1.25}
 .opt{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:var(--panel);border:1px solid var(--div);border-radius:14px;padding:16px;font-size:17px;font-weight:700;min-height:52px}
 .opt:hover:not(:disabled){border-color:var(--coral)}
-#cover{position:absolute;inset:0;z-index:8;background:var(--bg);overflow-y:auto;padding:20px;animation:fade .3s}
-#cover[hidden]{display:none}
+.cover{position:absolute;inset:0;z-index:8;background:var(--bg);overflow-y:auto;padding:20px;animation:fade .3s}
+.cover[hidden]{display:none}
 .cv{display:flex;flex-direction:column;gap:16px;max-width:440px;margin:0 auto}
 .cv h1{margin:0;font-size:34px;font-weight:800;line-height:1.05}
 .cv .hero{text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:24px}
@@ -189,6 +189,11 @@ nav .tab{font-size:11px}
 #hdr{cursor:pointer}
 .pg{position:absolute;inset:0;z-index:5;background:var(--bg);display:flex;flex-direction:column}
 .pg[hidden]{display:none}
+/* Things that are closing fade out in this layer; taps go through it. Popup, bar and log motion is in ui.js (MOTION). */
+#ghosts{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden}#ghosts *{pointer-events:none!important}#ghosts>*{animation:none}
+.popghost{position:absolute;inset:0;padding:16px;display:flex;align-items:center;justify-content:center}
+.trail{position:absolute;top:0;height:100%;border-radius:inherit;text-decoration:none}.trail.up{background:#D6FFE9;box-shadow:0 0 10px #5EE6A8}.trail.dn{background:#C81E1E}
+@keyframes ddOpen{from{transform:translateY(-8px) scaleY(.85);opacity:0}}
 .pg.a-rise{animation:pgRise .38s cubic-bezier(.2,.8,.25,1) both}
 .pg.a-fwd{animation:pgFwd .34s cubic-bezier(.2,.8,.25,1) both}
 .pg.a-back{animation:pgBack .3s cubic-bezier(.2,.8,.25,1) both}
@@ -202,8 +207,8 @@ nav .tab{font-size:11px}
 .pgh .hn b{font-size:20px}
 .pgt{display:grid;grid-template-columns:56px minmax(0,1fr) 72px;align-items:center;background:#0A1F3D;min-height:58px;border-bottom:1px solid var(--div)}
 .pgt>b{text-align:center;font-size:21px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
-#pgb{width:38px;height:38px;margin-left:14px;border:2px solid #ffffffb0;border-radius:50%;display:grid;place-items:center}
-#pgb svg{width:20px;height:20px}
+.pgb{width:38px;height:38px;margin-left:14px;border:2px solid #ffffffb0;border-radius:50%;display:grid;place-items:center}
+.pgb svg{width:20px;height:20px}
 .pgt .edit{color:var(--coral);font-weight:800;font-size:16px;min-height:44px;padding:0 14px 0 0;text-align:right;width:100%}
 .pgbody{flex:1;overflow-y:auto;padding:0 0 28px;display:flex;flex-direction:column}
 .pgbody>.card,.pgbody>.banner,.pgbody>.confirm,.pgbody>.prim{margin:12px 16px 0}
@@ -255,8 +260,8 @@ nav .tab{font-size:11px}
 .rq.ok i{background:var(--green)}.rq.no i{background:var(--coral);color:#fff}.rq.soft i{background:var(--yellow)}
 .plist{display:flex;flex-direction:column;padding:4px 16px}
 .plist .pr{padding:10px 0;border-bottom:1px solid #ffffff12}
-.mdlwrap{align-items:safe center;overflow-y:auto;justify-content:center;padding:24px;z-index:9}
-.mdl{width:100%;background:#202224;border:4px solid #1478D4;border-radius:26px;padding:26px 22px 22px;display:flex;flex-direction:column;gap:14px;text-align:center;animation:pop .34s cubic-bezier(.2,.8,.25,1) both}
+.mdlwrap{align-items:safe center;overflow-y:auto;scrollbar-width:none;justify-content:center;padding:24px;z-index:9}
+.mdl{width:100%;background:#202224;border:4px solid #1478D4;border-radius:26px;padding:26px 22px 22px;display:flex;flex-direction:column;gap:14px;text-align:center}
 .mdl.no{border-color:#D4503A}.mdl.yes{border-color:#2FB36B}
 .mdl h2{margin:0;font-size:30px;font-weight:800;color:#59C2FF}
 .mdl.no h2{color:#FF8068}.mdl.yes h2{color:var(--green)}
@@ -267,7 +272,6 @@ nav .tab{font-size:11px}
 .tbs,.mbars{display:flex;flex-direction:column;gap:8px;text-align:left}.tb,.mb{display:grid;grid-template-columns:62px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:14px;font-weight:700}.tb{grid-template-columns:62px minmax(0,1fr)}
 .tb span,.mb span{color:var(--mut)}.mb b{text-align:right}.mb b.up,.mmoney.up{color:var(--green)}.mb b.dn,.mmoney.dn{color:var(--coral)}.mmoney{font-weight:800;font-size:20px}
 .mdl p{margin:0;font-size:18px;line-height:1.35;font-weight:500}
-@keyframes pop{0%{transform:scale(.86) translateY(18px);opacity:0}60%{transform:scale(1.02);opacity:1}100%{transform:none}}
 
 /* ---- v4 polish ---- */
 .prim.alt{background:linear-gradient(145deg,#2f6fd0,#1f4fa0)}
@@ -322,7 +326,7 @@ select option{background:#13233A;color:#E6EDF7}select:disabled{opacity:.5}
 .seg.four{grid-template-columns:repeat(4,minmax(0,1fr))}.seg.four button{font-size:13px;padding:6px 2px}
 
 /* new-life screen */
-#cover:has(.nl){padding:0;overflow:hidden}#cover .cv.nl{max-width:480px;padding:0;gap:0;height:100%}
+.cover:has(.nl){padding:0;overflow:hidden}.cover .cv.nl{max-width:480px;padding:0;gap:0;height:100%}
 .nlh{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 12px) 14px 12px;background:var(--panel);border-bottom:1px solid var(--div)}
 .nlh h1{font-size:24px;line-height:1.05}.nlh>div{flex:1;min-width:0}
 .nli{width:50px;height:50px;border-radius:12px;background:#0b1626;border:1px solid var(--div);display:grid;place-items:center;color:var(--coral)}.nli svg{width:30px;height:30px}
@@ -353,11 +357,11 @@ select option{background:#13233A;color:#E6EDF7}select:disabled{opacity:.5}
 .nl .sel{display:flex;flex-direction:column;gap:6px}.nl .sel>span{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px}.nl .sel>span svg{width:22px;height:22px;color:#59A5FF}
 .dd{position:relative}.ddb{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;background:#0b1626;border:2px solid var(--div);border-radius:10px;padding:0 14px;min-height:46px;font:600 17px "Baloo 2",system-ui,sans-serif;color:var(--ink)}.nl .ddb{min-height:54px;font-size:19px}
 .ddb i{width:8px;height:8px;border-right:2.5px solid #9fb4d0;border-bottom:2.5px solid #9fb4d0;transform:rotate(45deg) translateY(-2px);flex:none;transition:transform .15s}.dd.open .ddb i{transform:rotate(-135deg) translateY(-2px)}.dd.open .ddb{border-color:#59A5FF}
-.ddl{margin-top:6px;max-height:220px;overflow-y:auto;background:#0b1626;border:2px solid var(--div);border-radius:10px;-webkit-overflow-scrolling:touch}.ddl[hidden]{display:none}
+.ddl{margin-top:6px;max-height:220px;overflow-y:auto;background:#0b1626;border:2px solid var(--div);border-radius:10px;-webkit-overflow-scrolling:touch}.ddl[hidden]{display:none}.ddl{transform-origin:top;animation:ddOpen .22s cubic-bezier(.2,.8,.25,1)}
 .ddo{display:block;width:100%;text-align:left;padding:11px 14px;font:600 16px "Baloo 2",system-ui,sans-serif;color:var(--ink);background:transparent;border-bottom:1px solid #16263c}.ddo:last-child{border-bottom:0}.ddo.on{background:#12355f;color:#9fd0ff}.ddo:active{background:#183a66}
 .frs{padding:4px 14px 14px;text-align:left}.fr{padding:10px 14px;font-size:17px;line-height:1.25}.fr:nth-child(odd){background:rgba(255,255,255,.04)}.fr b{font-weight:800}
 .pform{padding:0 18px 6px;text-align:left}.pform label{display:block;font-weight:700;color:#9fb4d0;margin:10px 0 4px;font-size:14px}.pform select{background:#0b1626;border:2px solid var(--div);border-radius:10px;padding:0 12px;min-height:46px;font-size:16px}.pclose{position:absolute;left:10px;top:10px;width:40px;height:40px;border-radius:50%;background:#fff;color:#E63312;display:grid;place-items:center;box-shadow:0 2px 6px #0006;z-index:2}.pclose svg{width:22px;height:22px}
-.rbar .delta.up,.sr .delta.up{color:var(--green)}.rbar .delta.dn,.sr .delta.dn{color:var(--coral)}.rbar .delta,.sr .delta{flex:none;min-width:30px;text-align:right;font-variant-numeric:tabular-nums}.sr.changed{grid-template-columns:62px minmax(0,1fr) 30px 34px}.mbars .mb{grid-template-columns:minmax(62px,112px) minmax(0,1fr) 40px}.mbars .mb span{overflow-wrap:anywhere}
+.rbar .delta.up,.sr .delta.up{color:var(--green)}.rbar .delta.dn,.sr .delta.dn{color:var(--coral)}.rbar .delta,.sr .delta{flex:none;min-width:30px;text-align:right;font-variant-numeric:tabular-nums}#stats .sr{grid-template-columns:62px minmax(0,1fr) 30px 34px}.rbar .delta.none{visibility:hidden}.mbars{display:grid;grid-template-columns:fit-content(112px) minmax(0,1fr) auto;gap:8px 10px;align-items:center}.mbars .mb{display:contents}.mbars .mb span{overflow-wrap:anywhere}
 .rbar{display:flex;align-items:center;gap:12px;margin:14px 18px 6px;font-weight:800;font-size:16px}.rbar span{white-space:nowrap}.rbar i{flex:1;height:22px;background:#26292b;display:block}.rbar u{display:block;height:100%}
 .ptab{background:#1a1c1e;margin-inline:18px;text-align:center}.ptab div{padding:9px 10px;font-size:18px;background:#1d1f21}.ptab div:nth-child(even){background:#26292b}.ptab b{font-weight:800}
 .pnote{color:var(--yellow);text-align:center;font-weight:700}
@@ -553,13 +557,14 @@ select option{background:#13233A;color:#E6EDF7}select:disabled{opacity:.5}
   <section id="stats" aria-label="Stats"></section>
   <div id="page" class="pg" hidden>
     <div class="pgh" id="pgh"></div>
-    <div class="pgt"><button id="pgb" data-a="back" aria-label="Back"></button><b id="pgtitle"></b><span id="pgr"></span></div>
+    <div class="pgt"><button id="pgb" class="pgb" data-a="back" aria-label="Back"></button><b id="pgtitle"></b><span id="pgr"></span></div>
     <div class="pgbody" id="pgbody"></div>
   </div>
   <div id="choice" class="ov choice" hidden><div class="pan" id="chb"></div></div>
-  <div id="cover" hidden></div>
+  <div id="cover" class="cover" hidden></div>
   <div id="hurt" aria-hidden="true"></div>
   <div id="modal" class="ov mdlwrap" hidden><div id="mdl" class="mdl"><h2 id="mdt"></h2><p id="mdb"></p><button class="prim" data-a="okmodal">OK</button></div></div>
+  <div id="ghosts" aria-hidden="true"></div>
 </div>
 <script>
 {
@@ -1788,7 +1793,7 @@ const STAGE={none:"Not in school",elementary:"Elementary School",middle:"Middle 
 
 // Everyone you've ever dated or married, for the gravestone's "Lovers" count.
 function noteLovers(){const c=C();if(!c||!c.people)return;const L=c.loves||(c.loves=[]);c.people.forEach(p=>{if((p.rel==="partner"||p.rel==="spouse")&&!L.includes(p.id))L.push(p.id)})}
-function write(text,detail,age){noteLovers();const a=age??C().age;let y=S.log[S.log.length-1];if(!y||y.age!==a){y={age:a,e:[]};S.log.push(y)}y.e.push(detail?[text,detail]:[text])}
+function write(text,detail,age){noteLovers();if(!text)return;const a=age??C().age;let y=S.log[S.log.length-1];if(!y||y.age!==a){y={age:a,e:[]};S.log.push(y)}y.e.push(detail?[text,detail]:[text])}
 // ----- Personality: traits shaped by how you react in prompts, and memories that echo later -----
 const TRAITS={calm:"Calm",temper:"Temper",bravery:"Bravery",kindness:"Kindness",honesty:"Honesty"};
 const TRAIT_WORDS={calm:["Hot-wired","Jumpy","Steady","Calm","Zen"],temper:["Placid","Easygoing","Average","Short fuse","Explosive"],bravery:["Timid","Cautious","Average","Bold","Fearless"],kindness:["Selfish","Reserved","Average","Kind","Generous"],honesty:["Fibber","Bends the truth","Average","Honest","Painfully honest"]};
@@ -7609,7 +7614,7 @@ const HUE={Health:"#FF5C7A",Mood:"#FFC857",Smarts:"#59C2FF",Charm:"#FF7AB6",Fitn
 const fillFor=(l,v,inv)=>HUE[l]&&!inv?`linear-gradient(90deg,${HUE[l]}88,${HUE[l]});box-shadow:0 0 8px ${HUE[l]}66`:(inv?barColorInv:barColor)(v);
 const lab=l=>{const m=/^@([a-z_]+)\|(.*)$/.exec(String(l));return m?(ART[m[1]]?`<img class="mi" src="${ART[m[1]]}" alt="">`:"")+esc(m[2]):esc(l)};
 const nolab=l=>String(l).replace(/^@[a-z_]+\|/,"");
-const statRow=(l,v,o={})=>`<${o.a?`button data-a="${o.a}" data-x="${esc(o.x)}"`:"div"} class="sr${o.d==null?"":" changed"}${o.a?" tap":""}${nolab(l).length>8?" wide":""}${/^@/.test(String(l))?" mic":""}"><span>${lab(l)}</span><div class="bar"><i style="width:${v}%;background:${fillFor(nolab(l),v,o.inv)}"></i></div><b>${v}</b>${o.d==null?"":`<b class="delta ${o.d>0?"up":"dn"}">${signed(o.d)}</b>`}</${o.a?"button":"div"}>`;
+const statRow=(l,v,o={})=>`<${o.a?`button data-a="${o.a}" data-x="${esc(o.x)}"`:"div"} class="sr${o.a?" tap":""}${nolab(l).length>8?" wide":""}${/^@/.test(String(l))?" mic":""}"><span>${lab(l)}</span><div class="bar"><i style="width:${v}%;background:${fillFor(nolab(l),v,o.inv)}"></i></div><b>${v}</b>${o.d==null?"":`<b class="delta ${o.d>0?"up":"dn"}">${signed(o.d)}</b>`}</${o.a?"button":"div"}>`;
 const avatar=(ini,size,color)=>`<div class="av" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.38)}px;background:${color||"var(--coral)"}">${esc(ini)}</div>`;
 const relColor={mother:"#6C8CFF",father:"#6C8CFF",sibling:"#4FB5C8",partner:"#FF6FA5",spouse:"#FF6FA5",child:"#FFC857",friend:"#58C98B",cast:"#8B9AF3",pet:"#B48CFF"};
 const petAv=(p,size)=>{const k=petArt(p.species,p.breed);return`<div class="av" style="width:${size}px;height:${size}px;background:${relColor.pet}">${ART[k]?`<img src="${ART[k]}" alt="" style="width:${Math.round(size*.72)}px;height:${Math.round(size*.72)}px;object-fit:contain">`:esc(p.first[0])}</div>`};
@@ -7632,6 +7637,72 @@ const money0=v=>money(Math.round(v));
 
 let ui={stack:[],confirm:null,out:null,menu:null,modal:null,favEdit:false,why:null,setup:false,gender:null,lastLogLen:-1,busy:false,sample:undefined,draft:""};
 
+// ---------- Motion ----------
+// Everything eases in and out instead of snapping. Swift twin: `Motion` in Theme.swift; keep the numbers the same (ms here).
+// Motion only decorates: a new prompt's buttons work the moment it opens, and a closed one never blocks a tap.
+const MOTION={open:440,close:240,swap:200,swapWait:80,row:260,rowGap:45,rowMax:6,bar:750,barFast:300,barHold:350,barWait:220,log:380};
+const EASE={out:"cubic-bezier(.2,.8,.25,1)",in:"cubic-bezier(.5,0,.8,.4)",spring:"cubic-bezier(.34,1.45,.5,1)"};
+const calmMotion=()=>!SET.anim||matchMedia("(prefers-reduced-motion:reduce)").matches;
+const BARS=".bar>i,.li .mb>i,.rbar>i>u";
+// Prompts that redraw themselves on every move (tables, races, fights) count as the same prompt while the title stays.
+const popSame=m=>/\b(casino|race|riot|fight)\b/.test(m.className);
+const popKey=m=>[m.querySelector("h2"),...(popSame(m)?[]:[m.querySelector(".band,.kick"),m.querySelector("#mdb")])].map(e=>e?e.textContent:"").join("|");
+const popKind=m=>/\b(yes|no|love)\b/.exec(m.className)?.[1]||"ask";
+const barRow=f=>f.closest(".sr,.li,.mbars .mb,.rbar,.tb")||f.parentElement;
+/** Every bar in a box with its row and a key that survives a redraw (label plus how many times it came up). */
+function barList(root){const n={};return[...root.querySelectorAll(BARS)].map(f=>{const r=barRow(f),l=(r.querySelector(".tx b")||r.querySelector("span"))?.textContent||"";n[l]=(n[l]||0)+1;return{f,r,k:l+"#"+n[l]}})}
+/** What every bar in a box shows right now in percent, even halfway through an animation (now), and what to show if a prompt covers it (rest). */
+function barSnap(root){const o=new Map();for(const{f,k}of barList(root)){const w=f.parentElement.clientWidth;if(!w)continue;const now=parseFloat(getComputedStyle(f).width)/w*100;o.set(k,{now,rest:f._held?now:parseFloat(f.style.width)||0})}return o}
+/** Moves one bar from a to b. The gain or loss is marked first by a green or red strip, then the bar follows. */
+function barMove(f,a,b,wait,good){const tr=f.parentElement,up=b>a,pc=v=>({width:Math.max(0,Math.min(100,v))+"%"});
+ if(getComputedStyle(tr).position==="static")tr.style.position="relative";f.style.position="relative";
+ if(good!=null&&Math.abs(b-a)>=1){const t=document.createElement("s"),at=Math.max(0,Math.min(a,b)-3),len=v=>pc(v-at);t.className="trail "+(good?"up":"dn");t.style.left=at+"%";tr.insertBefore(t,f);
+  t.animate([len(a),len(b)],{duration:up?MOTION.barFast:MOTION.bar,delay:up?wait:wait+MOTION.barHold,easing:EASE.out,fill:"both"}).finished.then(()=>up?setTimeout(()=>t.remove(),MOTION.bar):t.remove(),()=>{})}
+ f.animate([pc(a),pc(b)],up?{duration:MOTION.bar,delay:wait+(good==null?0:MOTION.barFast*.6),easing:EASE.out,fill:"backwards"}:{duration:MOTION.barFast*1.4,delay:wait,easing:EASE.out,fill:"backwards"})}
+/** Counts a number up or down in step with its bar. */
+function countTo(el,a,b,wait){const t0=performance.now()+wait,d=MOTION.bar;el.textContent=a;
+ const f=t=>{if(!el.isConnected)return;const k=Math.max(0,Math.min(1,(t-t0)/d)),e=1-Math.pow(1-k,3);el.textContent=k<1?Math.round(a+(b-a)*e):b;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+/** After a redraw, moves every bar in root from what it showed before. While a prompt covers them the old values stay up, so the change plays when you can see it. */
+function barsAfter(root,was,covered,wait,fresh){if(!was)return;const L=[];
+ for(const{f,r,k}of barList(root)){const b=parseFloat(f.style.width)||0,p=was.get(k),a=p?(covered?p.rest:p.now):fresh&&!covered?0:b;if(Math.abs(a-b)>=.6)L.push([f,r,a,b])}
+ for(const[f,r,a,b]of L){const num=r.classList.contains("sr")?r.querySelector(":scope>b:not(.delta)"):null,chip=r.querySelector(":scope>.delta"),v=num&&+num.textContent;
+  if(covered){f._held=true;f.animate([{width:a+"%"},{width:a+"%"}],{duration:1,fill:"forwards"});if(num)num.textContent=Math.round(a);if(chip)chip.animate([{opacity:0},{opacity:0}],{duration:1,fill:"forwards"});continue}
+  barMove(f,a,b,wait,was.size?b>a:null);if(num)countTo(num,Math.round(a),v,wait+(b>a&&was.size?MOTION.barFast*.6:0));
+  if(chip)chip.animate([{transform:`translateY(${b>a?12:-12}px) scale(.6)`,opacity:0},{transform:"translateY(0) scale(1.25)",opacity:1,offset:.6},{transform:"none",opacity:1}],{duration:460,delay:wait+120,easing:EASE.out,fill:"backwards"})}}
+/** The prompt box arrives: good news springs up, bad news drops in, love beats once, everything else rises. Then its lines and buttons follow one by one. */
+function popEnter(m,swap){const w=swap?MOTION.swapWait:0,k=popKind(m),o=(d,easing)=>({duration:d,delay:w,easing,fill:"backwards"});
+ if(k==="yes")m.animate([{transform:"translateY(34px) scale(.78)",opacity:0},{opacity:1,offset:.45},{transform:"none",opacity:1}],o(MOTION.open+60,EASE.spring));
+ else if(k==="no")m.animate([{transform:"translateY(-46px) scale(.96)",opacity:0,easing:"cubic-bezier(.4,0,.7,1)"},{transform:"translateY(7px)",opacity:1,offset:.55,easing:"ease-out"},{transform:"translateY(-3px)",offset:.78},{transform:"none",opacity:1}],o(MOTION.open+40,"linear"));
+ else if(k==="love")m.animate([{transform:"scale(.8)",opacity:0},{transform:"scale(1.04)",opacity:1,offset:.4},{transform:"scale(.99)",offset:.6},{transform:"scale(1.025)",offset:.78},{transform:"none",opacity:1}],o(MOTION.open+160,"ease-in-out"));
+ else m.animate([{transform:"translateY(30px) scale(.9)",opacity:0},{opacity:1,offset:.5},{transform:"none",opacity:1}],o(MOTION.open,"cubic-bezier(.25,1.2,.4,1)"));
+ if(popSame(m))return;
+ const band=m.querySelector(":scope>.band"),pic=m.querySelector(".ttl .evi,:scope>.hero img");
+ if(band)band.animate([{clipPath:"inset(0 0 0 100%)"},{clipPath:"inset(0 0 0 0)"}],o(MOTION.open,EASE.out));
+ if(pic)pic.animate([{transform:"scale(.3) rotate(-14deg)",opacity:0},{transform:"none",opacity:1}],{...o(MOTION.open,EASE.spring),delay:w+120});
+ [...m.children].filter(e=>!e.matches(".band,.ttl,.hero,.kick,h2,.pclose")).flatMap(e=>e.classList.contains("opts")?[...e.children]:[e]).forEach((e,i)=>e.animate([{transform:"translateY(12px)",opacity:0},{transform:"none",opacity:1}],{duration:MOTION.row,delay:w+110+Math.min(i,MOTION.rowMax)*MOTION.rowGap,easing:EASE.out,fill:"backwards"}));
+ // Bars inside a prompt run from the old value when the change is known, otherwise they fill up from empty.
+ for(const f of m.querySelectorAll(BARS)){const r=barRow(f),d=r.querySelector(":scope>.up,:scope>.dn"),b=parseFloat(f.style.width)||0,n=d?parseInt(d.textContent.replace("\u2212","-")):0;barMove(f,d?b-n:0,b,w+300,d&&n?d.classList.contains("up"):null)}}
+/** A picture of something that is closing or being replaced. It fades out in its own layer, so the real one is truly closed: it takes no taps and nothing can read it. */
+function ghostOf(el){const g=el.cloneNode(true);for(const e of[g,...g.querySelectorAll("*")]){for(const a of["id","data-a","data-x"])e.removeAttribute(a)}g.hidden=false;g.inert=true;return g}
+function ghostOut(g,frames,dur,scroll){$("ghosts").appendChild(g);if(scroll)scroll(g);g.animate(frames,{duration:dur,easing:"ease-in",fill:"forwards"}).finished.then(()=>g.remove(),()=>g.remove())}
+function shutModal(){const g=ghostOf($("modal"));ghostOut(g,[{opacity:1},{opacity:0}],MOTION.close);g.querySelector(".mdl").animate([{transform:"none"},{transform:"translateY(18px) scale(.93)"}],{duration:MOTION.close,easing:"ease-in",fill:"forwards"})}
+function shutPage(){const top=$("pgbody").scrollTop;ghostOut(ghostOf($("page")),[{transform:"none",opacity:1},{transform:"translateY(34px)",opacity:0}],MOTION.close,g=>g.querySelector(".pgbody").scrollTop=top)}
+function shutCover(){const top=$("cover").scrollTop;ghostOut(ghostOf($("cover")),[{opacity:1},{opacity:0}],MOTION.close,g=>g.scrollTop=top)}
+const MOVERS=[["page",shutPage],["modal",shutModal],["cover",shutCover]];
+function motionBefore(){if(calmMotion())return null;const m=$("mdl"),open=!$("modal").hidden,c=S.c,o={open,shut:MOVERS.map(([k])=>$(k).hidden),stats:barSnap($("stats")),who:ui.barWho,pgKey:ui.pgKey,page:$("page").hidden?null:barSnap($("pgbody")),out:ui.bannerFor,log:$("log").querySelectorAll(".en").length};
+ ui.barWho=c?`${c.first}|${c.last}|${S.gen||1}`:null;
+ if(open){o.key=popKey(m);o.bars=barSnap(m);o.ghost=ghostOf(m)}return o}
+function motionAfter(o){if(!o)return;const m=$("mdl"),open=!$("modal").hidden;let shutting=false;
+ MOVERS.forEach(([k,shut],i)=>{if($(k).hidden&&!o.shut[i]){shut();shutting=true}});
+ if(open){const key=popKey(m);if(!o.open||key!==o.key){m.getAnimations().forEach(a=>a.cancel());
+   if(o.open){const g=document.createElement("div");g.className="popghost";g.appendChild(o.ghost);ghostOut(g,[{transform:"none",opacity:1},{transform:"translateY(-22px) scale(.95)",opacity:0}],MOTION.swap)}
+   popEnter(m,o.open)}else barsAfter(m,o.bars,false,0)}
+ const pageUp=!$("page").hidden,wait=shutting?MOTION.barWait:60,same=o.who===ui.barWho;
+ barsAfter($("stats"),same?o.stats:new Map(),open||pageUp||!$("cover").hidden,wait,true);
+ if(pageUp&&o.page&&o.pgKey===ui.pgKey)barsAfter($("pgbody"),o.page,open,wait);
+ const bn=$("pgbody").querySelector(":scope>.banner");if(bn&&o.out!==ui.out)bn.animate([{transform:"translateY(-14px)",opacity:0},{transform:"none",opacity:1}],{duration:MOTION.row+60,easing:EASE.out});ui.bannerFor=ui.out;
+ const en=[...$("log").querySelectorAll(".en")],add=en.length-o.log;if(same&&add>0&&add<=40)en.slice(-add).forEach((e,i)=>{const h=e.previousElementSibling;for(const x of h&&h.tagName==="H3"?[h,e]:[e])x.animate([{transform:"translateY(14px)",opacity:0},{transform:"none",opacity:1}],{duration:MOTION.log,delay:80+Math.min(i,8)*70,easing:EASE.out,fill:"backwards"})})}
+
 // ---------- Main screen ----------
 function headerHtml(clickable){const c=C();
  return`${avatar(initials(c.first,c.last),54)}<div class="hn"><b>${flagOf(c.country)} ${esc(c.first+" "+c.last)}</b><span>${esc(c.country)} · Age ${c.age} · ${esc(occupation())}${c.fugitive?" · Wanted":""}</span></div><div class="bank"><b class="${c.money<0?"neg":""}${Math.abs(c.money)>=1e7?" lg":""}">${money(c.money)}</b><span>${esc(wealthTier())}</span></div>`}
@@ -7647,7 +7718,8 @@ function hurtCheck(){if(S.hits){ui.hits=S.hits;delete S.hits}const c=C(),h=c.st.
  if(was&&was.id===ui.hpAt.id&&was.age===c.age&&h<was.h-1)hurtFx(was.h-h>=15?2:1)}
 // In prison the Occupation, Assets and Relationships tabs lock and read "Inmate"; Activities becomes the Prison menu.
 const JAIL_TABS=["work","assets","people"],TAB_NAMES={work:"Occupation",assets:"Assets",people:"Relationships",activities:"Activities"};
-function renderMain(){const c=C();
+function renderMain(){const mo=motionBefore();drawMain();motionAfter(mo)}
+function drawMain(){const c=C();
  if(c.prison&&top()&&["crime","jobs","sector","group","relocate","lifestyle","properties"].includes(top().id))ui.stack=[];
  if(c.prison&&ui.stack.length&&JAIL_TABS.includes(ui.stack[0].id))ui.stack=[];
  document.querySelectorAll("nav .tab").forEach(b=>{const k=b.dataset.x,jail=!!c.prison&&c.alive,locked=jail&&JAIL_TABS.includes(k);b.classList.toggle("jail",locked);b.classList.toggle("cell",jail&&k==="activities");
@@ -7686,7 +7758,7 @@ const traitBar=(l,v,col)=>`<div class="tb"><span>${l}</span><div class="bar"><i 
 function personCard(p){traitsOf(p);const ic=p.g==="male"?"♂":"♀";
  return`<div class="mp">${avatar(initials(p.first,p.last),64,relColor[p.rel])}<div class="mpn"><b>${esc(p.first+" "+p.last)}</b><span>${ic} · Age ${p.age}</span><span>${esc(p.occ||"")}</span>${p.actorFame?`<span>Fame: ${esc(fameWord(p.actorFame))}</span>`:""}</div></div>
  <div class="tbs">${traitBar("Looks",p.looks,"#FF7AB6")}${traitBar("Smarts",p.smarts,"#59C2FF")}${traitBar("Money",p.wealth,"#5EE6A8")}${traitBar("Wild",p.crazy,"#FFC857")}</div>`}
-const rbars=L=>{const w=Math.min(150,Math.round(Math.max(...L.map(x=>String(x[0]).length))*7.4+4));return L.map(([l,v,tone,d,inv])=>`<div class="rbar"><span style="width:${w}px">${esc(l)}</span><i><u style="width:${Math.max(0,v)}%;background:${tone==="yes"?"var(--green)":tone==="no"?"var(--coral)":tone==="intensity"?"#59C2FF":barColor(l==="Craziness"?100-v:v)}"></u></i>${d==null?"":`<b class="delta ${d===0?"":(d>0)!==!!inv?"up":"dn"}">${signed(d)}</b>`}</div>`).join("")};
+const rbars=L=>{const w=Math.min(150,Math.round(Math.max(...L.map(x=>String(x[0]).length))*7.4+4));return L.map(([l,v,tone,d,inv])=>`<div class="rbar"><span style="width:${w}px">${esc(l)}</span><i><u style="width:${Math.max(0,v)}%;background:${tone==="yes"?"var(--green)":tone==="no"?"var(--coral)":tone==="intensity"?"#59C2FF":barColor(l==="Craziness"?100-v:v)}"></u></i>${d==null?(L.some(x=>x[3]!=null)?`<b class="delta none">+0</b>`:""):`<b class="delta ${d===0?"":(d>0)!==!!inv?"up":"dn"}">${signed(d)}</b>`}</div>`).join("")};
 function modalBars(m){let h="";
  if(m.bars&&m.bars.length)h+=`<div class="mbars">${m.bars.map(b=>{const good=b.inv?b.d<0:b.d>0;return`<div class="mb"><span>${esc(b.l)}</span><div class="bar"><i style="width:${b.v}%;background:${good?"linear-gradient(90deg,#2FB36B,#5EE6A8)":"linear-gradient(90deg,#D4503A,#FF8068)"}"></i></div><b class="${good?"up":"dn"}">${signed(b.d)}</b></div>`}).join("")}</div>`;
  if(m.money)h+=`<div class="mmoney ${m.money>0?"up":"dn"}">${signedMoney(m.money)}</div>`;return h}
@@ -8534,7 +8606,7 @@ function actorScreen(){
  +sec("My team")+li({a:"go",x:"actorteam",nav:true,icon:"id",art:"actor_team",title:"My Team",sub:"Representation and advisers"})
  +sec("Business")+li({a:"go",x:"endorsements",nav:true,icon:"wallet",art:"brand_deal",title:"Endorsements",sub:fame()<30?"Requires fame 30":"Brand offers and active deals",off:fame()<30&&!(a?.endorsements||[]).length})+sec("Your career")+li({a:"go",x:"credits",nav:true,icon:"film",art:"film_reel",title:"Filmography",sub:(a?.credits.length||0)+" credits · Honors · Acting skill",bar:a?.skill||0})+li({a:"go",x:"actorcontacts",nav:true,icon:"people",title:"Relationships",sub:"Your industry contacts"})+li({a:"go",x:"actorlegacy",nav:true,icon:"star",title:"Legacy",sub:"Honors, teaching and farewell tour"});
  return{title:"Actor",html}}
-function endorsementsScreen(){const a=C().actor||{},active=a.endorsements||[],row=(e,on)=>li({a:"casting",x:"endorseView|"+e.i,title:e.brand,sub:on?money(e.pay)+"/yr · "+e.left+" yr left":endorsementStop(a,e.i)||money(e.pay)+"/yr · "+e.left+" years · Morals clause",icon:"wallet",art:null,off:!on&&!!endorsementStop(a,e.i)});return{title:"Endorsements",html:(active.length?sec("Active deals")+active.map(e=>row(e,true)).join(""):"")+sec("Offers")+ACTOR_BRANDS.map((b,i)=>endorsementOffer(i)).filter(e=>!active.some(x=>x.i===e.i)).map(e=>row(e,false)).join("")}}
+function endorsementsScreen(){const a=C().actor||{},active=a.endorsements||[],row=(e,on)=>li({a:"casting",x:"endorseView|"+e.i,title:e.brand,sub:on?money(e.pay)+"/yr · "+e.left+" yr left":endorsementStop(a,e.i)||money(e.pay)+"/yr · "+e.left+(e.left===1?" year":" years")+" · Morals clause",icon:"wallet",art:null,off:!on&&!!endorsementStop(a,e.i)});return{title:"Endorsements",html:(active.length?sec("Active deals")+active.map(e=>row(e,true)).join(""):"")+sec("Offers")+ACTOR_BRANDS.map((b,i)=>endorsementOffer(i)).filter(e=>!active.some(x=>x.i===e.i)).map(e=>row(e,false)).join("")}}
 function actorTeamScreen(){const a=C().actor||{},keys=["agent",...Object.keys(ACTOR_TEAM)];return {title:"My Team",html:keys.map(k=>{const i=k==="agent"?a.agent:a.team?.[k],d=ACTOR_TEAM[k];return li({a:"go",x:"teamrole|"+k,title:k==="agent"?"Agent":d[0],sub:i==null?"Not hired":k==="agent"?CASTING.agent[i][0]+" · "+CASTING.agent[i][2]+"%":d[1][i]+" · "+money(teamFee(i))+"/yr",icon:"id",art:TEAM_ART[k],nav:true})}).join("")+li({a:"casting",x:"guild",title:"Stage & Screen Guild",icon:"id",art:"actor_guild",sub:a.guild?"Member":"Join the actors' union"})+(actRep(a)<60?li({a:"casting",x:"prRep",title:"Repair Your Image",icon:"star",art:null,sub:"Industry standing "+actRep(a)}):"")}}
 function actorTeamRole(k){const a=C().actor||{},d=ACTOR_TEAM[k],agent=k==="agent";if(!agent&&!d)return{title:"My Team",html:""};const hired=agent?a.agent:a.team?.[k];return{title:agent?"Agent":d[0],html:[0,1,2].map(i=>li({a:"casting",x:"teamCandidate|"+k+":"+i,title:agent?CASTING.agent[i][0]:d[1][i],sub:(hired===i?"Hired · ":"")+(agent?CASTING.agent[i][2]+"% commission":money(teamFee(i))+"/yr")+" · "+(agent?"Callbacks":d[2]),bar:agent?CASTING.agent[i][4]:teamSkill(i),icon:"id",art:null,off:hired!=null&&hired!==i})).join("")}}
 function actorSlots(){const a=C().actor;return "TV: "+(a?.show||yrCount("screenRoleTV")?"booked":"available")+" · Film/voice: "+(a?.film||yrCount("screenRole")?"booked":"available")}

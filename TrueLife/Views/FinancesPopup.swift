@@ -22,15 +22,13 @@ struct FinancesPopup: View {
         rows.append(("Liabilities", Fmt.money(F.liab)))
         rows.append(("Net Worth", Fmt.money(F.net)))
         return PopupBox(banner: "You", title: "Finances", icon: "wallet") {
-            ScrollView {
-                VStack(spacing: 0) {
-                    ForEach(Array(rows.enumerated()), id: \.offset) { (i, r) in
-                        (Text("\(r.0): ").bold() + Text(r.1)).font(Theme.font(15)).foregroundStyle(Theme.text)
-                            .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 14).padding(.vertical, 6)
-                            .background(i % 2 == 0 ? Color.white.opacity(0.04) : Color.clear)
-                    }
-                }.padding(.horizontal, 22)
-            }.scrollBounceBehavior(.basedOnSize)
+            VStack(spacing: 0) {
+                ForEach(Array(rows.enumerated()), id: \.offset) { (i, r) in
+                    (Text("\(r.0): ").bold() + Text(r.1)).font(Theme.font(15)).foregroundStyle(Theme.text)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 14).padding(.vertical, 6)
+                        .background(i % 2 == 0 ? Color.white.opacity(0.04) : Color.clear)
+                }
+            }.padding(.horizontal, 22)
         }
         .overlay(alignment: .topLeading) {
             Button { store.financesOpen = false } label: {

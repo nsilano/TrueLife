@@ -40,6 +40,7 @@ await tap('[data-a="set_undo"]');await tap('[data-a="set_anim"]');await tap("#pg
 await pg.evaluate(()=>{__T.C().st.health=95});await tap("#age");
 const st=()=>pg.evaluate(()=>({size:getComputedStyle(document.querySelector(".en")).fontSize,undo:document.getElementById("undo").hidden,anim:getComputedStyle(document.getElementById("age")).animationName}));
 ok("bigger text, no undo button, no animations",JSON.stringify(await st())==='{"size":"18px","undo":true,"anim":"none"}',await st());
+await pg.evaluate(()=>{__T.S().pending=null;__T.ui.modal=null;__T.ui.mq=[];__T.renderMain()});await tap("#menub");ok("animations off covers prompts and pages too",await pg.evaluate(()=>document.getAnimations().filter(a=>a.playState==="running").length===0));await tap("#pgb");
 await pg.reload();await pg.waitForTimeout(300);ok("settings survive a restart",JSON.stringify(await st())==='{"size":"18px","undo":true,"anim":"none"}',await st());
 await pg.evaluate(()=>{for(const k of["big","undo","anim"])__T.H["set_"+k]()});ok("settings switch back",(await st()).size==="14px"&&!(await st()).undo,await st());
 // Death

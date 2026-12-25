@@ -151,10 +151,11 @@ struct GroupScreen: View {
                     if age >= A.minAge { NavigationLink(value: Route.group(l)) { Row(icon: A.icon, key: "g:" + l, title: A.title(age), sub: A.sub(age), nav: true) }.buttonStyle(.plain) }
                 } else if A.rows != nil {
                     ForEach(g.optionRows(A), id: \.key) { o in
-                        if A.trip { Row(icon: g.T("TRIPS")[o.key]["icon"].string, key: "trip:" + o.key, title: o.title, sub: o.sub, nav: true) { store.tripKind = o.key } } else
+                        if A.trip { Row(icon: g.T("TRIPS")[o.key]["icon"].string, key: "trip:" + o.key, title: o.title, sub: o.sub, nav: true) { store.tripKind = o.key } } else {
                         if A.bets && g.T("GAMES")[o.key]["prem"].int == 1 && g.optionRows(A).first(where: { g.T("GAMES")[$0.key]["prem"].int == 1 })?.key == o.key { SectionTitle("Premium Casino Games") }
                         Row(icon: A.icon, art: Art.row[A.id + "|" + o.key] ?? Art.menuIcon(nil, o.title), key: "-", title: o.title, sub: o.sub, tag: energyTag(A.energy), nav: A.bets) {
                             if A.bets && g.T("GAMES")[o.key]["table"].int == 1 { store.casinoOpen(o.key) } else if A.bets { game = o.key } else { store.run { store.game.runActivity(A.id, o.key) } }
+                        }
                         }
                     }
                 } else if age >= A.minAge {

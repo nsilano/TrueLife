@@ -39,12 +39,7 @@ struct MemberRow: View {
                 Text(p.first.prefix(1)).font(Theme.font(16, .bold)).foregroundStyle(Theme.background).frame(width: 38, height: 38).background(p.g == "male" ? Theme.sky : Theme.pink, in: Circle())
                 VStack(alignment: .leading, spacing: 3) {
                     Text("\(p.first) \(p.last) (\(p.rel == "boss" ? "Supervisor" : (p.occ ?? g.relLabel(p))))").font(Theme.font(15, .semibold)).foregroundStyle(Theme.text)
-                    GeometryReader { geo in
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(Theme.divider)
-                            Capsule().fill(Theme.barColor(p.close)).frame(width: geo.size.width * CGFloat(p.close) / 100)
-                        }
-                    }.frame(height: 7)
+                    LiveBar(value: p.close).frame(height: 7)
                 }
                 Image(systemName: "chevron.right").font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.muted)
             }.padding(12).background(Theme.panel, in: RoundedRectangle(cornerRadius: 14))
