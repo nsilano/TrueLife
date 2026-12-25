@@ -3,7 +3,7 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-25 by Claude · branch `claude/project-thread-1oapj4` (Android work, based on `claude/youthful-edison-smj6nu`) · commit after this push: see `git log -1`_
+_Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
 - **Android app, batches 1 to 4 of 5 (newest entries).** `android/` holds a small app that packs the current web game and runs it offline. A web change reaches Android with no porting. GitHub builds and plays it on every push (`.github/workflows/android-build.yml`).
@@ -186,18 +186,18 @@ _Last updated: 2026-12-25 by Claude · branch `claude/project-thread-1oapj4` (An
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
-### Changed (Dev branch merged into the Android branch: new animations and icons) – 2026-12-25, Claude
+### Added (Android app joins the dev branch, with the new animations and icons) – 2026-12-25, Claude
 **What the owner asked for:** the Android port, passively and in batches.
 
 **What changed for the player:**
 - Android: the new popup and stat bar animations and the button icon cleanup, straight from the web game.
 
 **How it works (code):**
-- Merge only. Back ignores the fading copies in `#ghosts`, which have no ids or `data-a`.
+- The Android work (five entries below) moves from its own branch to the dev branch, approved by the owner on 2026-12-25. Back ignores the fading copies in `#ghosts`, which have no ids or `data-a`.
 
 **Web ↔ Swift parity:** Not affected.
 
-**Tests:** `android/test/page.js` passes; `android/test/screens.js` looked at 11,355 screens and popups with 0 problems.
+**Tests:** `android/test/page.js` passes; `android/test/screens.js` looked at 11,355 screens and popups with 0 problems. GitHub run 51841589535: all 6 emulator tests pass.
 
 **Files touched:** `CHANGELOG.md`.
 
