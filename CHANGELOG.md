@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Headstone screen: Continue and Turn back the clock stay on screen on every phone size (web only, newest entry).
 - Garage sales log once (web and Android source). Swift already called sellGarage directly.
 - Web + Swift source: newborns have one of four short styles and Adult previews show age 25.
 - Web + Swift source: Style C portraits in the header, relationships, person cards and prompts. Android packs the web version. Native build needs verification.
@@ -192,6 +193,25 @@ _Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Fixed (Continue cut off on the headstone on small phones) – 2026-12-25, Claude
+**What the owner asked for:** bugs that are found can be fixed and pushed without asking. The headstone's Continue button ran off the bottom of a 375x667 screen after portraits were added to it.
+
+**What changed for the player:**
+- Continue and Turn back the clock stay fixed at the bottom of the headstone screen. A long obituary or acting career scrolls behind them.
+- On screens up to 740 tall the stone is tighter: smaller candle and grass, closer lines.
+
+**How it works (code):**
+- Web: `web/src/ui.js` → `tombHtml` wraps the two buttons in `.tfoot`; `web/src/shell.html` → `.tfoot` is sticky, plus a `max-height:740px` rule.
+- Swift: unchanged.
+
+**Web ↔ Swift parity:** web only. The iPhone headstone was not checked for this. Android gets it from the web game.
+
+**Tests:** `web/test/grave_shot.js` now checks both buttons at five sizes from 320x568 to 430x932, with a normal and a very long obituary: pass. `undo`, `main_menu`, `generations`, `actor_legacy`: pass.
+
+**Files touched:** `web/src/ui.js`, `web/src/shell.html`, `web/dist/index.html`, `web/test/grave_shot.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** check the iPhone headstone with a portrait on an iPhone SE in the next batch.
+
 ### Fixed (Gulfstream sale appeared twice) – 2026-12-25, ChatGPT
 **What the owner asked for:** A Gulfstream G500 sale appeared twice in the life summary.
 
