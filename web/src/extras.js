@@ -291,7 +291,7 @@ function graveOf(){const c=C();return{first:c.first,last:c.last,g:c.g,look:c.loo
 function continueAs(id){const old=C();if(old.alive)return R("You're still alive.",false);const k=heirKids().find(p=>p.id===id);if(!k)return R("Pick one of your children.",false);
  const sh=heirShare(id),P=sh.P,sold=new Set(P.sold.map(a=>a.o)),gen=(S.gen||1)+1,parentRel=old.g==="male"?"father":"mother";
  S.tree=(S.tree||[]).concat([graveOf()]);
- const n=blankCharacter();Object.assign(n,{first:k.first,last:k.last||old.last,g:k.g,dna:dnaOf(k),age:k.age,country:old.country,cit:[old.country],city:old.city,born:old.city,orient:rnd()<.86?"straight":rnd()<.5?"gay":"bi"});
+ const n=blankCharacter();Object.assign(n,{first:k.first,last:k.last||old.last,g:k.g,dna:dnaOf(k),looksV:2,age:k.age,country:old.country,cit:[old.country],city:old.city,born:old.city,orient:rnd()<.86?"straight":rnd()<.5?"gay":"bi"});
  n.iq=k.smarts??ri(20,85);n.looks=k.looks??ri(20,90);n.st={health:ri(75,100),mood:ri(40,65),smarts:n.iq,charm:n.looks,energy:100};
  const a=k.age,e=n.ed;if(a>=18){e.stage="finished";e.diploma=true}else if(a>=5){e.stage=a>=14?"high":a>=11?"middle":"elementary";e.grades=Math.min(95,Math.max(35,n.iq+ri(-10,15)))}
  // Family: the parent you played is gone, your spouse is now the child's other parent, your other children are their siblings, and the pets come along.

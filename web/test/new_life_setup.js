@@ -38,7 +38,7 @@ for(const[w,hh]of[[375,667],[320,568]]){await pg.setViewportSize({width:w,height
  await tap('[data-x="stats"]');f=await fits();ok(`attributes page the same at ${w}`,f.x&&f.y,f);console.log("  scroll",f.over);if(w===375)await shot("6_small_attributes")}
 // The hidden Appearance page, unlocked
 await pg.setViewportSize({width:390,height:844});await pg.goto("file://"+G);await pg.waitForTimeout(300);await pg.evaluate(()=>__T.H.newlife());
-ok("every part has the count the kit has",await pg.evaluate(()=>{const g=__T.FACE_KIT.groups,n=Object.fromEntries(__T.LOOKS.map(x=>[x[0],x[2]]));return n.eyes===g.eyes.length&&n.brows===g.brows.length&&n.hair===g.hair.filter(x=>!x.startsWith("baby_")).length&&["skin","tone","eye"].every(k=>n[k]===__T.FACE_KIT.palettes.length)}));
+ok("every part has the count the kit has",await pg.evaluate(()=>{const g=__T.FACE_KIT.groups,n=Object.fromEntries(__T.LOOKS.map(x=>[x[0],x[2]]));return n.eyes===g.eyes.length&&n.brows===g.brows.length&&n.hair===g.hair.filter(x=>!x.startsWith("baby_")).length&&n.tone===__T.FACE_KIT.palettes.length&&n.skin===n.tone-1&&n.eye===n.tone-1}));
 await tap('[data-a="view"][data-x="adult"]');await tap('[data-x="look"]');for(const[k,x]of[["skin",3],["hair",2],["tone",2],["eye",4]]){await tap(`[data-a="nlpart"][data-x="${k}"]`);await tap(`[data-a="nllook"][data-x="${x}"]`)}
 await shot("7_appearance_unlocked");const face=()=>pg.evaluate(()=>{const m=__T.faceModel({...__T.C(),age:25});return[m.skin,m.hair,m.tone,m.eye]});
 await tap(".nlx");await tap('[data-a="born"]');ok("a chosen face stays with the character",(await face()).join()==="3,2,2,4",await face());

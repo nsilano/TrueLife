@@ -3,11 +3,14 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-25 by Claude, before that by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
+_Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
 - **New life: choose attributes (web only, newest entry, NOT live).** On branch `claude/project-thread-mao0r8`, waiting for the owner's OK. The Appearance page is built but locked by `LOOK_LOCKED` in `web/src/ui.js`.
 - Family portraits look related (web only, newest entry): faces are saved as `dna` on the player and everyone in Relationships, and children inherit from both parents.
+- Looks fit names, countries and gender (web only, newest entry): `COUNTRY_LOOKS` and `LOOKS_OF` in `web/src/engine.js`. A new country needs a line in `COUNTRY_LOOKS`.
+- Family portraits look related (web only): faces are saved as `dna` on the player and everyone in Relationships, and children inherit from both parents.
+- Stat bars always move the way their +/- says (web only). The +/- is the total since the player last saw the bars.
 - Headstone screen: Continue and Turn back the clock stay on screen on every phone size (web only, newest entry).
 - Garage sales log once (web and Android source). Swift already called sellGarage directly.
 - Web + Swift source: newborns have one of four short styles and Adult previews show age 25.
@@ -102,7 +105,7 @@ _Last updated: 2026-12-25 by Claude, before that by ChatGPT · branch `claude/yo
 - 2026-12-25 Claude: Android port. Batches 1 (app shell), 2 (saves), 3 (every screen) and 4 (speed) are done and batch 5 (Google Play) is started; what is left is listed in `android/README.md`.
 - 2026-12-24 Claude: the deeper actor and CEO paths are combined in one commit on top of the live playtest fixes. The code is finished in web and Swift; a stress test with odd play and the owner's approval come before the push.
 - 2026-12-20 Claude: playtest bugs fixed in web + Swift (Swift uncompiled); `node web/test/playtest.js 200 <seed>` is the 200-life stress test (see newest entry). Balance (lung cancer deaths, long prison years) not tuned.
-- Character portraits: standalone studio remains at /TrueLife/portraits/. In-game faces use the v4 layers. Unstructured narrative mentions may lack a face or match the wrong person. Family faces are inherited on the web (Swift still draws every face from the name). No full eight-stage aging or country-based looks yet.
+- Character portraits: standalone studio remains at /TrueLife/portraits/. In-game faces use the v4 layers. Unstructured narrative mentions may lack a face or match the wrong person. Family faces are inherited on the web (Swift still draws every face from the name). Looks follow names and countries on the web only. No full eight-stage aging yet. Only six hairstyles exist: there are no long styles for men, no braids or locs, no wavy or tied-back hair, no headscarves and no gray-haired styles.
 - **Riot mini-game:** planned as a snake-style game where you gather 10 inmates and then the riot happens (injuries, deaths, extended sentence). For now it is a prompt (`riotPrompt`/`resolveRiot` in `web/src/actions.js`; `Core/PrisonLife.swift`). Build the game once portraits exist.
 - Icon work: approved 180 designs integrated; remaining artwork checklist is historical and should be reconciled against the actual 850-file inventory. Do not redraw `prison_cell` (already present). Dynamic named-person selectors intentionally retain generic symbols pending portrait system.
 - Icon UI Playwright and Swift build remain unverified due to missing browser executable and Swift toolchain in this executor.
@@ -211,7 +214,7 @@ _Last updated: 2026-12-25 by Claude, before that by ChatGPT · branch `claude/yo
 **How it works (code):**
 - Web: `engine.js` `START_STATS` is the list of choosable stats (key, name, lowest, setter); a new stat is one more line. `newLife` takes `opts.stats` and `opts.look`; random draws are unchanged and chosen values replace them after.
 - Web: `ui.js` `setupPage` draws both pages; `ui.form` holds `stats`, `look`, `page`, `part`. Actions `nlpage`, `nlreset`, `nlpart`, `nllook`. New line icons `sliders` and `face`.
-- Web: Appearance is finished behind `LOOK_LOCKED` (`ui.js`). `LOOKS` lists the parts: eyes 24, eye color 6, skin 6, brows 16, hair 7, hair color 6, all from the v4 kit. `lookDna` (`engine.js`, slots in `LOOK_SLOT`) writes the picks into the player's `dna` before `settleFaces`, so the family matches the chosen face. The hairstyle is an index into the hair art, not a `dna` slot, so it stays in `look.hair` and `faceModel` lets it win. Set `LOOK_LOCKED=false` to open it.
+- Web: Appearance is finished behind `LOOK_LOCKED` (`ui.js`). `LOOKS` lists the parts: eyes 24, eye color 6, skin 6, brows 16, hair 7, hair color 7 (the seventh is blond), all from the v4 kit. `lookDna` (`engine.js`, slots in `LOOK_SLOT`) writes the picks into the player's `dna` before `settleFaces`, so the family matches the chosen face. The hairstyle is an index into the hair art, not a `dna` slot, so it stays in `look.hair` and `faceModel` lets it win. Set `LOOK_LOCKED=false` to open it.
 - Swift: none.
 - New save field: `c.look` (`{hair}`), only present when a hairstyle was chosen; copied to saved lives, past lives and the family line. Old saves need nothing.
 - Android: Back leaves the two new pages (`android/page/android.js`).
@@ -223,6 +226,49 @@ _Last updated: 2026-12-25 by Claude, before that by ChatGPT · branch `claude/yo
 **Files touched:** CHANGELOG.md, web/src/engine.js, web/src/extras.js, web/src/ui.js, web/src/shell.html, web/dist/index.html, web/test/new_life_setup.js, android/page/android.js, android/test/page.js.
 
 **Not done / follow-ups:** The owner decides when Appearance unlocks (portraits arrived the same day). A chosen hairstyle is not passed on to children; the other choices are, like any face. On a 375×667 screen the new-life page now scrolls a little.
+
+### Changed (looks fit each character's name, culture and gender) – 2026-12-25, Claude
+**What the owner asked for:** "Make sure the hairstyles match the gender, the culture, the race, all of that stuff. It should make sense. I want the characters' looks and feels and everything to match their names and their cultures and where they live."
+
+**What changed for the player:**
+- Skin, hair color, eye color, hair type and hairstyle now fit the character's surname and country. The surname decides first (Chioma Okafor looks Nigerian wherever you live); an unknown surname uses the country the player lives in. Some countries have more than one background, split by surname (South Africa, Singapore, Canada, New Zealand, Australia, United Arab Emirates) or by chance (United States: 1 in 4 people Black; United Kingdom: 1 in 8).
+- Long hair, the bob and the puffs are only for women. Men get the buzz cut, the quiff or curls. Women get long hair, the bob, curls or puffs. Straight hair never gets curls or puffs, and men with coily hair never get the quiff.
+- New blond hair color. Red and blond hair and blue and green eyes no longer appear on friends and strangers with dark skin.
+- People known only by name (staff, tenants, strangers in prompts) are drawn as the gender their first name or role suggests.
+- New lives get a face that fits the chosen country. In existing saves the player's own face stays; only a man or boy with long hair or a bob gets a short style. Friends, partners and coloring in the family are drawn once more. Parents and siblings keep the skin tone from the first family fix. Children are blended again if the partner changed.
+
+**How it works (code):**
+- Web: `engine.js` → `LOOKS_OF` (weights per background), `COUNTRY_LOOKS` (backgrounds per country and surname exceptions), `lookOf`, `cultureDna` (replaces `ownDna` for everyone but old players), `sexOf`, `hairOf` with `DAUGHTER_HAIR` / `SON_HAIR`, `faceText`; `childDna` and `parentDna` also pass on hair type; `settleFaces` redraws old saves once and also covers classmates, teachers, coworkers, tenants, inmates and staff. `newLife` uses `cultureDna`. `ui.js` → `faceModel`, `previewPortrait`, roles in `promptPeople`, a seventh palette (used only for blond hair). `activities.js` → adoption offers carry their face. `actions.js` → adopted baby. `extras.js` → `continueAs`.
+- Swift: nothing yet.
+- Save: `dna` has a 15th number (0 straight, 1 wavy, 2 coily); `c.looksV` = 2 marks a save whose faces were redrawn. No draw uses the simulation RNG.
+
+**Web ↔ Swift parity:** web only (Swift TODO: all of the above, together with the family fix, plus the blond palette in `PortraitVectors.json`).
+
+**Tests:** `web/test/portraits.js` adds looks per country, name lookups, hairstyles for each gender in all 26 countries, gender from names, and saves from the first family fix: pass. The other web test files pass (`business` and `social_shot` ran out of time in the big run and passed when run again). `play.js` and `playtest.js` were not run. A page of 12 countries was checked by eye.
+
+**Files touched:** CHANGELOG.md, web/src/engine.js, web/src/actions.js, web/src/activities.js, web/src/extras.js, web/src/ui.js, web/dist/index.html, web/test/portraits.js.
+
+**Not done / follow-ups:** Swift port. Art still missing: more men's styles, braids, locs, afro, wavy and tied-back hair, older styles, headscarves and turbans, more skin tones.
+### Fixed (a stat bar went down in red beside a "+") – 2026-12-25, Claude
+**What the owner asked for:** "when I gain a stat, like if my mood goes up, the bar will go down ... It'll say plus whatever, but then the bar will go down and red. So fix that."
+
+**What changed for the player:**
+- The +/- beside a main stat bar is now the total change since the bars were last in view, so it always matches the bar. Before, the bar moved by everything that had happened, but the number was only from the last action or choice (lose 20, then gain 5: "+5" beside a red falling bar).
+- Tapping quickly while a bar was still dropping no longer makes the next gain look like a loss. The bar starts from the true value.
+- Changes that cancel out show no number. Looking around without doing anything keeps the numbers that were there.
+- On pages with bars where lower is better (stress, addictions, temper), a drop now shows green and a rise red.
+
+**How it works (code):**
+- Web: `web/src/ui.js` → `statNet()` runs in `drawMain` after the page, prompt and cover are drawn. It compares the stats with `ui.statSeen`, the values at the last redraw with nothing covering the bars, and writes `ui.statDelta`. `setStatDelta(L)` now only marks that something was done; `resetStatDelta()` clears it (new life, switched life, heir, turning back the clock). `barsAfter` starts from the real old value when the halfway position would make the bar run backwards. `statRow` marks inverted rows with `inv`. `ui.barWho` uses the life id, so a name change no longer loses held bars.
+- Swift: unchanged. No new save fields.
+
+**Web ↔ Swift parity:** web only (Swift TODO: check `StatBarRow`/`LiveBar` for the same mismatch). Android gets it from the web game.
+
+**Tests:** new `web/test/bar_direction.js`: pass. A random player over three seeds found 12 wrong-way bars in about 340 taps before the fix and 0 after. `motion`, `undo`, `main_menu`, `menus`, `generations`, `popup_fit`, `portraits`: pass.
+
+**Files touched:** `web/src/ui.js`, `web/dist/index.html`, `web/test/bar_direction.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** iPhone check, in the next batch.
 
 ### Fixed (family portraits did not look related) – 2026-12-25, Claude
 **What the owner asked for:** "Im white but my entire family is black. That needs to be fixed please."
