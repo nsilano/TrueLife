@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Turn back the clock (web only, newest entry): the minus button opens a prompt that returns a life to 1, 3, 5, 10, 15 or 20 years ago.
 - Motion (web + Swift, newest entry): prompts, pages, stat bars and log lines ease in and out. Timings live in `MOTION` (`web/src/ui.js`) and `Motion` (`TrueLife/Theme/Theme.swift`); keep them the same.
 - **Button icons (web + Swift, newest entry):** a picture belongs to one feature only, and a button with no fitting picture is blank. Older lines below about distinct art for all jobs, clubs and gigs are out of date.
 - Tall popups shrink to fit short screens (web), so the last button is always reachable.
@@ -88,6 +89,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - Dev console for testing (web + Swift), including a dedicated maximum acting skill command that does not alter fame, credits or representation.
 
 ### In progress / half-done
+- Turn back the clock on iPhone: waits for the next iPhone batch (owner, 2026-12-25: web first, iPhone in batches). The iPhone app still goes back one year per tap, ten at most. When the main menu with saved lives lands, past years need to be kept per life.
 - 2026-12-24 Claude: the deeper actor and CEO paths are combined in one commit on top of the live playtest fixes. The code is finished in web and Swift; a stress test with odd play and the owner's approval come before the push.
 - 2026-12-20 Claude: playtest bugs fixed in web + Swift (Swift uncompiled); `node web/test/playtest.js 200 <seed>` is the 200-life stress test (see newest entry). Balance (lung cancer deaths, long prison years) not tuned.
 - **Character portraits:** the owner is generating layered, shoulders-up avatar art in ChatGPT. Parts: base face in 10 skin tones, eyes, brows, nose, mouth, facial hair, 30+ hairstyles in front and back layers, 20+ shirts and accessories, all on one 1024×1024 transparent canvas. When the PNGs arrive, build a random portrait composer (web first, then Swift) and show the portraits on people and inmates.
@@ -184,6 +186,31 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Added (turn back the clock: choose how many years to go back) – 2026-12-25, Claude
+**What the owner asked for:** "Add a pop up when someone wants to de-age and basically just mirror this picture", with a screenshot of a panel of checkbox rows and one big button.
+
+**What changed for the player:**
+- The red minus button no longer undoes a year at once. It opens "Turn Back the Clock": "Everything since then will be undone.", then one row each for 1, 3, 5, 10, 15 and 20 years ago with the age then, a green "Go Back" button and a round X at the top left.
+- 1 year is ticked at first. A row shows only when this life still has that year, so a 4-year-old sees 1 and 3 years ago. A child you continue as starts with no past years, as before.
+- Going back returns the whole life to how it was at the end of that age: money, stats, people, job and life story. The years after it are gone, and what happens next is rolled again, as before.
+- The game now remembers 20 years (was 10). Lives already under way offer the longer choices once enough years have passed.
+- The headstone link now reads "Turn back the clock" and the death summary button "Turn Back the Clock"; both open the same prompt.
+- New original picture: an hourglass with a back arrow, used only here.
+
+**How it works (code):**
+- Web: `web/src/ui.js` → `undoPack`/`undoUnpack` (one year as state plus log years), `undoWrite`/`undoRead` (disk format), `undoLoad`, `undoClear` (was `undoSet(null)`), `undoPush`, `backChoices`, `clockHtml`; handlers `undo` (opens the prompt), `backpick`, `backclose`, `backgo`. `ui.back` holds the ticked choice while it is open. `web/src/shell.html` → `.ov.deep`, `.mdl.clock`, `.ck*`.
+- Same save key, `truelife.undo.v3`. Each log year is written once and shared between the past years, because the log is most of a save. The old plain list of whole states still loads.
+- `save()` now drops the oldest past years when browser storage is full. Before, the life itself silently stopped being saved.
+- Swift: no code change. The new picture is copied to `TrueLife/Resources/Icons` because `icon_audit.js` checks that both inventories match (851 each).
+
+**Web ↔ Swift parity:** web only (Swift TODO: the prompt, 20 kept years and the new labels).
+
+**Tests:** `web/test/undo.js` rewritten: choices by age, X and Escape, reload, five screen sizes from 320×520 to 430×932, a full restore ten years back, the headstone, old saves and full storage. PASS. motion, popup_fit, art_unique, icon_audit, icon_audit_ui, grave_shot, generations and playtest_fixes also pass.
+
+**Files touched:** `web/src/ui.js`, `web/src/shell.html`, `web/src/art.js`, `web/dist/index.html`, `web/test/undo.js`, `web/assets/icons/turn_back_clock.png`, `TrueLife/Resources/Icons/turn_back_clock.png`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the iPhone version, in the next iPhone batch.
+
 ### Added (smooth motion for prompts and stat bars) – 2026-12-25, Claude
 **What the owner asked for:** more animations for popups "and stuff", nothing snappy, cool animations of the stat bars going up or down and of the prompt boxes themselves.
 

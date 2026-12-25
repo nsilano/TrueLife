@@ -1,13 +1,23 @@
 // ---------- Save ----------
 const SAVE_KEY="truelife.save.v2",OLD_KEY="truelife.save.v1";
-const UNDO_KEY="truelife.undo.v3",UNDO_MAX=10;
-// A stack of whole-game snapshots, one per age-up (oldest dropped past UNDO_MAX). ui.undo is true while there is something to undo.
+const UNDO_KEY="truelife.undo.v3",UNDO_MAX=20,BACK_YEARS=[1,3,5,10,15,20];
+// One whole-game snapshot per age-up, oldest first, for the last UNDO_MAX years: {a:age, r:the state without its log, y:[each log year]}, all JSON text.
+// The log is most of a save and past years never change, so on disk each log year is written once and shared: {y:[years],st:[[age,state,[year numbers]]]}.
+// ui.undo is true while there is a year to go back to. Older saves hold a plain list of whole states.
+function undoPack(s){const{log,...r}=s;return{a:s.c.age,r:JSON.stringify(r),y:log.map(y=>JSON.stringify(y))}}
+function undoUnpack(e){const s=JSON.parse(e.r);s.log=e.y.map(y=>JSON.parse(y));return s}
+function undoWrite(st){const y=[],at=new Map();return JSON.stringify({y,st:st.map(e=>[e.a,e.r,e.y.map(t=>{if(!at.has(t)){at.set(t,y.length);y.push(t)}return at.get(t)})])})}
+function undoRead(t){const d=JSON.parse(t||"[]");return Array.isArray(d)?d.map(x=>undoPack(JSON.parse(x))):d.st.map(([a,r,k])=>({a,r,y:k.map(i=>d.y[i])}))}
 function undoSave(){const st=ui.undoStack||[];ui.undo=st.length>0;
  try{if(!st.length){localStorage.removeItem(UNDO_KEY);return}
-  while(st.length){try{localStorage.setItem(UNDO_KEY,JSON.stringify(st));return}catch(e){if(st.length<=1)return;st.shift()}}}catch(e){}}
-function undoSet(v){ui.undoStack=v?[v]:[];undoSave()}
-function undoPush(v){const st=ui.undoStack||(ui.undoStack=[]);st.push(v);while(st.length>UNDO_MAX)st.shift();undoSave()}
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
+  while(st.length){try{localStorage.setItem(UNDO_KEY,undoWrite(st));return}catch(e){if(st.length<=1)return;st.shift()}}}catch(e){}}
+function undoLoad(){try{ui.undoStack=undoRead(localStorage.getItem(UNDO_KEY))}catch(e){ui.undoStack=[]}ui.undo=ui.undoStack.length>0}
+function undoClear(){ui.undoStack=[];undoSave()}
+function undoPush(){const st=ui.undoStack||(ui.undoStack=[]);st.push(undoPack(S));while(st.length>UNDO_MAX)st.shift();undoSave()}
+/** The choices of the turn-back-the-clock prompt: [years ago, age then], only for years this life still has. */
+function backChoices(){const now=C().age,st=ui.undoStack||[];return BACK_YEARS.filter(n=>st.some(e=>e.a===now-n)).map(n=>[n,now-n])}
+// The life itself comes first: when storage is full, the oldest past years make room for it.
+function save(){const t=JSON.stringify(S);for(;;){try{localStorage.setItem(SAVE_KEY,t);return}catch(e){if(!ui.undoStack||!ui.undoStack.length)return;ui.undoStack.shift();undoSave()}}}
 function load(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.c&&s.v===2){S=s;normalize(s);S.c.why=S.c.why||factors();return s}}catch(e){}
  try{const s=JSON.parse(localStorage.getItem(OLD_KEY));if(s&&s.c)return migrate(s)}catch(e){}return null}
 
@@ -220,15 +230,16 @@ function modalBars(m){let h="";
  if(m.bars&&m.bars.length)h+=`<div class="mbars">${m.bars.map(b=>{const good=b.inv?b.d<0:b.d>0;return`<div class="mb"><span>${esc(b.l)}</span><div class="bar"><i style="width:${b.v}%;background:${good?"linear-gradient(90deg,#2FB36B,#5EE6A8)":"linear-gradient(90deg,#D4503A,#FF8068)"}"></i></div><b class="${good?"up":"dn"}">${signed(b.d)}</b></div>`}).join("")}</div>`;
  if(m.money)h+=`<div class="mmoney ${m.money>0?"up":"dn"}">${signedMoney(m.money)}</div>`;return h}
 // Popups never have a website-style X: the close button turns into a "Never mind" option at the bottom.
-function renderModal(){renderModal1();fitPop()}
+function renderModal(){renderModal1();$("modal").classList.toggle("deep",!!ui.back);fitPop()}
 function renderModal1(){renderModal0();const m=$("mdl"),x=m&&m.querySelector(".pclose");if(!x)return;
- const act=x.getAttribute("data-a");if(act==="finclose")return;//Finances keeps its X
+ const act=x.getAttribute("data-a");if(act==="finclose"||act==="backclose")return;//Finances and the clock keep their X
  const _a=act,label=act==="caleave"||act==="raceclose"?"Leave":"Never mind";x.remove();
  let o=m.querySelector(".opts");if(!o){o=document.createElement("div");o.className="opts";m.appendChild(o)}
  const b=document.createElement("button");b.className="opt nm";b.setAttribute("data-a",act);b.textContent=label;o.appendChild(b)}
 const pendingArt=p=>p.kind==="legacy"?legacyArt(p.k):p.kind==="fan"?(p.type==="mail"?"actor_fan_mail":"actor_private_security"):JUST_ART[p.kind];
 const JUST_ART={trial:"gavel",arrest:"police_badge",lawyer:"lawyer",plea:"plea",riot:"riot",nolicense:"pulled_over",carpet:"red_carpet",award:"award_trophy",scandal:"paparazzi",fan:"fame_star"};
 function renderModal0(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==false?S.pending:null,b=!m&&!p?ui.buy:null,pr=!m&&!p&&!b?ui.pro:null,ex=!m&&!p&&!b&&!pr?ui.exam:null,up=!m&&!p&&!b&&!pr&&!ex?ui.upg:null,ca=!m&&!p&&!b&&!pr&&!ex&&!up?ui.casino:null,ln=!m&&!p&&!b&&!pr&&!ex&&!up&&!ca?ui.loan:null,rc=!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln?ui.race:null;
+ if(ui.back){$("mdl").className="mdl clock";$("mdl").innerHTML=clockHtml();el.hidden=false;return}
  if(ui.riot&&!m&&!p){if(!$("rboard")){$("mdl").className="mdl ev riot";$("mdl").innerHTML=riotHtml(ui.riot)}el.hidden=false;return}
  if(ui.cf&&!m&&!p&&!b&&!pr&&!ex&&!up&&!ca&&!ln&&!rc){const f=ui.cf;$("mdl").className="mdl ev ask buy crimef";
   $("mdl").innerHTML=`<button class="pclose" data-a="cfclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Crime</span></div><div class="ttl"><span class="evi${ART[f.art]?" art":""}">${ART[f.art]?artImg(f.art):svg("mask2")}</span><h2 id="mdt">${esc(f.title)}</h2></div><p id="mdb">${esc(f.intro)}</p><div class="pform"><label>${esc(f.label)}</label>${dd("cft",f.T.map((t,i)=>[i,t.label]),0)}${f.extra.map(x=>`<label>${esc(x.label)}</label>${dd("cfx_"+x.key,x.opts.map((o,i)=>[i,o]),0)}`).join("")}</div><div class="opts"><button class="opt" data-a="cfgo">${esc(f.btn)}</button></div>`;el.hidden=false;return}
@@ -605,7 +616,13 @@ function renderCover(){const cv=$("cover"),c=C();const show=ui.setup||!c.alive;c
   ${tail.length?card("Final year",tail.map(e=>`<div>${esc(e[0])}</div>`).join("")):""}
   <div class="gbtns"><button class="prim" data-a="heirs"${kids.length?"":" disabled"}>Continue as a Child${kids.length?` (${kids.length})`:""}</button>${kids.length?"":`<div class="muted gnote">No living children to continue as.</div>`}
   <button class="prim alt" data-a="quicklife">Start a New Life</button><button class="prim alt" data-a="newlife">Main Menu</button>
-  ${ui.undo?`<button class="prim alt" data-a="undo">Undo last year${ui.undoStack.length>1?" ("+ui.undoStack.length+")":""}</button>`:""}</div></div>`}
+  ${ui.undo?`<button class="prim alt" data-a="undo">Turn Back the Clock</button>`:""}</div></div>`}
+
+// Turn back the clock: pick how many years to go back; the life returns to exactly how it was at that age.
+function clockHtml(){return`<button class="pclose" data-a="backclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+ <div class="ckbox"><div class="ckt">${artImg("turn_back_clock")}<h2 id="mdt">Turn Back the Clock</h2></div><p id="mdb">Everything since then will be undone.</p>
+ <div class="cks" role="radiogroup" aria-labelledby="mdt">${backChoices().map(([n,a])=>`<button class="ck" role="radio" aria-checked="${n===ui.back}" data-a="backpick" data-x="${n}"><i>${n===ui.back?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5L19.5 7"/></svg>':""}</i><span><b>${n} year${n===1?"":"s"} ago</b> (Age ${a})</span></button>`).join("")}</div></div>
+ <button class="tgo" data-a="backgo">Go Back</button>`}
 
 // The headstone shown first when you die: badge sash, life facts, obituary, then Continue to the full summary.
 function graveKey(){const c=C();return`${c.first}|${c.last}|${c.age}|${S.gen||1}`}
@@ -620,7 +637,7 @@ function tombHtml(){const c=C(),b=graveBadge(),ob=obituary();
   <h1 class="tname">${esc(c.first)} ${esc(c.last)}</h1><div class="tage">Aged ${c.age} year${c.age===1?"":"s"}</div>
   <div class="tfacts">${graveFacts().map(([k,v])=>`<div><b>${esc(k)}:</b> ${esc(v)}</div>`).join("")}</div>
   ${ob.map(t=>`<p class="tobit">${esc(t)}</p>`).join("")}${tombGrass()}</div>
-  ${actorCareerFacts().length?card("Acting career",actorCareerFacts().map(([k,v])=>il(k,v)).join("")):""}<button class="tgo" data-a="graveok">Continue</button>${ui.undo?`<button class="tundo" data-a="undo">Turn back the clock one year</button>`:""}</div>`}
+  ${actorCareerFacts().length?card("Acting career",actorCareerFacts().map(([k,v])=>il(k,v)).join("")):""}<button class="tgo" data-a="graveok">Continue</button>${ui.undo?`<button class="tundo" data-a="undo">Turn back the clock</button>`:""}</div>`}
 
 // ----- Handlers -----
 // In-game dropdown (replaces the native <select>): a hidden input keeps the value, the list opens inline.
@@ -781,7 +798,7 @@ function newLogText(n){const all=[];S.log.forEach(y=>y.e.forEach(e=>all.push(e[0
 const split=x=>{const i=String(x).indexOf("|");return i<0?[x,""]:[x.slice(0,i),x.slice(i+1)]};
 const H={
  lovesearch:x=>out(loveSearch(x)),
- age:()=>{if(!S.pending&&C().alive)undoPush(JSON.stringify(S));const before=clone(C()),oldFame=fame();NOTICES.length=0;ageUp();setStatDelta(statChanges(before,C(),oldFame));ui.out=null;ui.why=null;ui.mq=C().alive?NOTICES.splice(0):[];ui.modal=ui.mq.shift()||null;save();renderMain()},
+ age:()=>{if(!S.pending&&C().alive)undoPush();const before=clone(C()),oldFame=fame();NOTICES.length=0;ageUp();setStatDelta(statChanges(before,C(),oldFame));ui.out=null;ui.why=null;ui.mq=C().alive?NOTICES.splice(0):[];ui.modal=ui.mq.shift()||null;save();renderMain()},
  mopick:x=>{const p=S.pending;if(!p||p.kind!=="moveout"||p.sel===+x)return;p.sel=+x;renderMain()},
  moconfirm:()=>{const p=S.pending;if(!p||p.kind!=="moveout")return;const k=p.choices.some(o=>o.i===p.sel)?p.sel:0;H.choose(String(k))},
  speechgo:()=>{const p=S.pending;if(!p||p.kind!=="award"||p.step!==2)return;p.sl=[0,1,2].map(i=>+$("sp"+i).value);H.choose("0")},
@@ -830,7 +847,7 @@ const H={
  studyHard:()=>out(studyHard()),skip:()=>out(skipClass()),enroll:x=>{const[k,m]=split(x);out(enrollProgram(k,m))},exam:()=>out(exam()),
  harder:()=>out(workHarder()),promo:()=>out(promo()),retire:()=>out(retire()),apply:x=>out(applyJob(x)),
  ask:x=>{ui.confirm=x;renderMain()},cancel:()=>{ui.confirm=null;ui.menu=null;renderMain()},
- yes:x=>{if(x==="restart"){ui.confirm=null;undoSet(null);openSetup();renderMain();return}
+ yes:x=>{if(x==="restart"){ui.confirm=null;undoClear();openSetup();renderMain();return}
   if(x==="quit")return out(quit());if(x==="dropout")return out(dropOut());if(x==="breakup")return out(interact("breakup",top().arg));if(x==="evict"){ui.confirm=null;return out(interact("evict",top().arg))}if(x==="sellhome")return out(moneyAct(sellHome))},
  interact:x=>{if(x==="propose"){ui.pro={id:top().arg};renderMain();return}if(FORM_ACTS.includes(x)){const r=personForm(x,top().arg);if(r){out(r);return}}out(interact(x,top().arg))},
  pact:x=>{const b=ui.buy;if(!b||!b.ctx)return;const v={};for(const f of b.form||[]){const e=document.getElementById(f.id);v[f.id]=e?(e.dataset&&e.dataset.mn?betFromPos(e.value,+e.dataset.mn,+e.dataset.mx):e.value):null}ui.buy=null;out(personDo(b.ctx.act,b.ctx.id,x,v,b.ctx))},
@@ -860,22 +877,25 @@ const H={
  emiclose:()=>{ui.emi=null;renderMain()},emiopen:()=>{ui.emi={};renderMain()},emigo:()=>{const k=$("emc")?$("emc").value:null,kd=$("emk")?$("emk").value:"perm";ui.emi=null;out(emigrate(k,kd));renderMain()},
  doprop:()=>{const id=ui.pro.id,r=+$("prg").value,v=$("pvn").value;const res=proposeTo(id,r,v);out(res)},
  view:x=>{readForm();ui.form.view=x;renderMain()},rerollform:()=>{ui.form=rollForm();renderMain()},
- born:()=>{undoSet(null);readForm();const F=ui.form;setStatDelta([]);newLife(F.first.trim(),F.last.trim(),F.gender,{country:F.country,city:F.city,wealth:F.wealth||null});ui.form=null;ui.setup=false;ui.stack=[];ui.out=null;ui.lastLogLen=-1;save();renderMain()},
- newlife:()=>{undoSet(null);ui.heirPick=false;openSetup();renderMain()},
- undo:()=>{if(!(ui.undoStack&&ui.undoStack.length))return;try{const s=JSON.parse(ui.undoStack[ui.undoStack.length-1]);S=s;setStatDelta([]);normalize(s);S.rng=(Math.random()*4294967296)|0;S.c.why=factors()}catch(e){return}
-  ui.undoStack.pop();undoSave();Object.assign(ui,{modal:null,out:null,why:null,buy:null,exam:null,trip:null,rel:null,emi:null,loan:null,race:null,casino:null,pro:null,upg:null,confirm:null,stack:[]});NOTICES.length=0;save();renderMain()},
+ born:()=>{undoClear();readForm();const F=ui.form;setStatDelta([]);newLife(F.first.trim(),F.last.trim(),F.gender,{country:F.country,city:F.city,wealth:F.wealth||null});ui.form=null;ui.setup=false;ui.stack=[];ui.out=null;ui.lastLogLen=-1;save();renderMain()},
+ newlife:()=>{undoClear();ui.heirPick=false;openSetup();renderMain()},
+ undo:()=>{const L=backChoices();if(!L.length)return;ui.back=L[0][0];renderMain()},
+ backpick:x=>{ui.back=+x;renderMain()},backclose:()=>{ui.back=null;renderMain()},
+ backgo:()=>{const age=C().age-ui.back,st=ui.undoStack||[],i=st.findIndex(e=>e.a===age);if(!ui.back||i<0)return;
+  let s;try{s=undoUnpack(st[i])}catch(e){return}S=s;setStatDelta([]);normalize(s);S.rng=(Math.random()*4294967296)|0;S.c.why=factors();
+  st.length=i;undoSave();Object.assign(ui,{back:null,modal:null,mq:[],out:null,why:null,buy:null,exam:null,trip:null,rel:null,emi:null,loan:null,race:null,casino:null,pro:null,upg:null,confirm:null,cf:null,ls:null,adopt:false,fin:false,heirPick:false,stack:[],lastLogLen:-1});NOTICES.length=0;save();renderMain()},
  cancelSetup:()=>{ui.setup=false;renderMain()},
  graveok:()=>{ui.graveFor=graveKey();renderMain();$("cover").scrollTop=0},
  heirs:()=>{ui.heirPick=true;renderMain();$("cover").scrollTop=0},heirback:()=>{ui.heirPick=false;renderMain()},
- heir:x=>{const r=continueAs(x);if(!r.ok)return out(r);setStatDelta([]);undoSet(null);ui.heirPick=false;ui.stack=[];ui.out=null;ui.modal=null;ui.lastLogLen=-1;save();renderMain();$("cover").scrollTop=0},
- quicklife:()=>{undoSet(null);ui.heirPick=false;setStatDelta([]);newLife(null,null,null,{});ui.setup=false;ui.stack=[];ui.out=null;ui.lastLogLen=-1;save();renderMain()}};
+ heir:x=>{const r=continueAs(x);if(!r.ok)return out(r);setStatDelta([]);undoClear();ui.heirPick=false;ui.stack=[];ui.out=null;ui.modal=null;ui.lastLogLen=-1;save();renderMain();$("cover").scrollTop=0},
+ quicklife:()=>{undoClear();ui.heirPick=false;setStatDelta([]);newLife(null,null,null,{});ui.setup=false;ui.stack=[];ui.out=null;ui.lastLogLen=-1;save();renderMain()}};
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;const f=H[b.dataset.a];if(f)f(b.dataset.x)});
 document.addEventListener("input",ev=>{const t=ev.target;if(t.id==="pf1"&&t.type==="range"){const e=$("pfamt");if(e)e.textContent=money(t.dataset.mn?betFromPos(t.value,+t.dataset.mn,+t.dataset.mx):+t.value)}if(t.id==="lsrent"&&ui.ls){ui.ls.rent=+t.value;$("lsamt").textContent=money(ui.ls.rent);lsNote();return}if(t.id==="rbsl"&&ui.race){const v=betFromPos(t.value,+t.dataset.mn,+t.dataset.mx);ui.race.bet=v;$("rbamt").textContent=money(v);return}if(t.id==="betsl"&&ui.casino){const v=betFromPos(t.value,+t.dataset.mn,+t.dataset.mx);ui.caBet=v;$("bamt").textContent=money(v);$("bplace").textContent="Place bet · "+money(v)}});
 document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="emc"&&ui.emi){ui.emi.country=t.value;ui.emi.kind="perm";renderMain();return}if(t.id==="emk"&&ui.emi){ui.emi.kind=t.value;renderMain();return}if(t.id==="fmv"){ui.fmv=t.value;return}if(ui.ls&&/^ls(feat|loc|pet|dep)$/.test(t.id)){ui.ls[t.id.slice(2)]=t.value;lsNote();return}if((t.id==="tp1"||t.id==="tp2")&&ui.trip){tripCostLine();return}if(t.id==="rhorse"&&ui.race){ui.race.pick=+t.value;return}if(t.id==="lnamt"&&ui.loan){ui.loan.amt=+t.value;renderMain()}else if(t.id==="lnterm"&&ui.loan){ui.loan.yrs=+t.value;renderMain()}else if(t.id==="cty"){readForm();ui.form.country=t.value;ui.form.city=pick(COUNTRIES[t.value]);if(ui.form.auto){ui.form.first=fname(ui.form.gender,t.value);ui.form.last=lname(t.value)}renderMain()}else if(t.id==="cit")ui.form.city=t.value;else if(t.id==="gen"){readForm();ui.form.gender=t.value;if(ui.form.auto)ui.form.first=fname(t.value,ui.form.country);renderMain()}else if(t.id==="wlt")ui.form.wealth=t.value;else if(t.id==="fn"||t.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("input",ev=>{if(ev.target.id==="anyin")ui.draft=ev.target.value;else if(ev.target.id==="fn"||ev.target.id==="ln"){readForm();const n=document.querySelector(".nlname");if(n)n.textContent=((ui.form.first||"")+" "+(ui.form.last||"")).trim()||"Unnamed"}});
 document.addEventListener("keydown",ev=>{
  if(ui.riot){const d={ArrowUp:"u",ArrowDown:"d",ArrowLeft:"l",ArrowRight:"r",w:"u",s:"d",a:"l",d:"r"}[ev.key];if(d){ev.preventDefault();riotDir(d);return}}
- if(ev.key==="Escape"){if(ui.loan&&!ui.modal){ui.loan=null;renderMain()}else if(ui.casino&&ui.casino.phase!=="play"&&ui.casino.phase!=="pick"&&!ui.modal){H.caleave()}else if((ui.buy||ui.pro||ui.exam||ui.upg)&&!ui.modal){ui.buy=null;ui.pro=null;ui.exam=null;ui.upg=null;renderMain()}else if(ui.modal)H.okmodal();else if(ui.stack.length)H.back()}
+ if(ev.key==="Escape"){if(ui.back)H.backclose();else if(ui.loan&&!ui.modal){ui.loan=null;renderMain()}else if(ui.casino&&ui.casino.phase!=="play"&&ui.casino.phase!=="pick"&&!ui.modal){H.caleave()}else if((ui.buy||ui.pro||ui.exam||ui.upg)&&!ui.modal){ui.buy=null;ui.pro=null;ui.exam=null;ui.upg=null;renderMain()}else if(ui.modal)H.okmodal();else if(ui.stack.length)H.back()}
  if((ev.key===" "||ev.key==="Enter")&&ev.target===document.body&&!ui.stack.length&&!ui.modal&&!S.pending&&!ui.setup&&!ui.busy&&C().alive){ev.preventDefault();H.age()}
  if(ev.key==="Enter"&&ev.target.tagName==="INPUT")H.born();
  if(ev.key==="Enter"&&ev.target.id==="anyin"&&!ev.shiftKey){ev.preventDefault();doAnything()}});
@@ -891,7 +911,7 @@ function locNode(n){if(n.nodeType===3){if(!LOCSEEN.has(n)){LOCSEEN.add(n);if(n.n
 if(typeof MutationObserver!=="undefined"){new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData")locNode(m.target);else m.addedNodes.forEach(locNode)}}).observe(document.body,{childList:true,subtree:true,characterData:true});locNode(document.body)}
 // ---- EXTRA_SCREENS ----
 try{
- S=load();try{ui.undoStack=JSON.parse(localStorage.getItem(UNDO_KEY)||"[]");ui.undo=ui.undoStack.length>0}catch(e){ui.undoStack=[];ui.undo=false}
+ S=load();undoLoad();
  if(!S){newLife();openSetup()}
  renderMain();
 }catch(err){const d=document.createElement("div");d.className="err";d.textContent="Something went wrong: "+err.message;$("app").appendChild(d);console.error(err)}
