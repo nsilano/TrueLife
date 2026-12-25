@@ -6,7 +6,8 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-25 by Claude, before that by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- Family portraits look related (web only, newest entry): faces are saved as `dna` on the player and everyone in Relationships, and children inherit from both parents.
+- Looks fit names, countries and gender (web only, newest entry): `COUNTRY_LOOKS` and `LOOKS_OF` in `web/src/engine.js`. A new country needs a line in `COUNTRY_LOOKS`.
+- Family portraits look related (web only): faces are saved as `dna` on the player and everyone in Relationships, and children inherit from both parents.
 - Headstone screen: Continue and Turn back the clock stay on screen on every phone size (web only, newest entry).
 - Garage sales log once (web and Android source). Swift already called sellGarage directly.
 - Web + Swift source: newborns have one of four short styles and Adult previews show age 25.
@@ -100,7 +101,7 @@ _Last updated: 2026-12-25 by Claude, before that by ChatGPT · branch `claude/yo
 - 2026-12-25 Claude: Android port. Batches 1 (app shell), 2 (saves), 3 (every screen) and 4 (speed) are done and batch 5 (Google Play) is started; what is left is listed in `android/README.md`.
 - 2026-12-24 Claude: the deeper actor and CEO paths are combined in one commit on top of the live playtest fixes. The code is finished in web and Swift; a stress test with odd play and the owner's approval come before the push.
 - 2026-12-20 Claude: playtest bugs fixed in web + Swift (Swift uncompiled); `node web/test/playtest.js 200 <seed>` is the 200-life stress test (see newest entry). Balance (lung cancer deaths, long prison years) not tuned.
-- Character portraits: standalone studio remains at /TrueLife/portraits/. In-game faces use the v4 layers. Unstructured narrative mentions may lack a face or match the wrong person. Family faces are inherited on the web (Swift still draws every face from the name). No full eight-stage aging or country-based looks yet.
+- Character portraits: standalone studio remains at /TrueLife/portraits/. In-game faces use the v4 layers. Unstructured narrative mentions may lack a face or match the wrong person. Family faces are inherited on the web (Swift still draws every face from the name). Looks follow names and countries on the web only. No full eight-stage aging yet. Only six hairstyles exist: there are no long styles for men, no braids or locs, no wavy or tied-back hair, no headscarves and no gray-haired styles.
 - **Riot mini-game:** planned as a snake-style game where you gather 10 inmates and then the riot happens (injuries, deaths, extended sentence). For now it is a prompt (`riotPrompt`/`resolveRiot` in `web/src/actions.js`; `Core/PrisonLife.swift`). Build the game once portraits exist.
 - Icon work: approved 180 designs integrated; remaining artwork checklist is historical and should be reconciled against the actual 850-file inventory. Do not redraw `prison_cell` (already present). Dynamic named-person selectors intentionally retain generic symbols pending portrait system.
 - Icon UI Playwright and Swift build remain unverified due to missing browser executable and Swift toolchain in this executor.
@@ -194,6 +195,29 @@ _Last updated: 2026-12-25 by Claude, before that by ChatGPT · branch `claude/yo
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Changed (looks fit each character's name, culture and gender) – 2026-12-25, Claude
+**What the owner asked for:** "Make sure the hairstyles match the gender, the culture, the race, all of that stuff. It should make sense. I want the characters' looks and feels and everything to match their names and their cultures and where they live."
+
+**What changed for the player:**
+- Skin, hair color, eye color, hair type and hairstyle now fit the character's surname and country. The surname decides first (Chioma Okafor looks Nigerian wherever you live); an unknown surname uses the country the player lives in. Some countries have more than one background, split by surname (South Africa, Singapore, Canada, New Zealand, Australia, United Arab Emirates) or by chance (United States: 1 in 4 people Black; United Kingdom: 1 in 8).
+- Long hair, the bob and the puffs are only for women. Men get the buzz cut, the quiff or curls. Women get long hair, the bob, curls or puffs. Straight hair never gets curls or puffs, and men with coily hair never get the quiff.
+- New blond hair color. Red and blond hair and blue and green eyes no longer appear on friends and strangers with dark skin.
+- People known only by name (staff, tenants, strangers in prompts) are drawn as the gender their first name or role suggests.
+- New lives get a face that fits the chosen country. In existing saves the player's own face stays; only a man or boy with long hair or a bob gets a short style. Friends, partners and coloring in the family are drawn once more. Parents and siblings keep the skin tone from the first family fix. Children are blended again if the partner changed.
+
+**How it works (code):**
+- Web: `engine.js` → `LOOKS_OF` (weights per background), `COUNTRY_LOOKS` (backgrounds per country and surname exceptions), `lookOf`, `cultureDna` (replaces `ownDna` for everyone but old players), `sexOf`, `hairOf` with `DAUGHTER_HAIR` / `SON_HAIR`, `faceText`; `childDna` and `parentDna` also pass on hair type; `settleFaces` redraws old saves once and also covers classmates, teachers, coworkers, tenants, inmates and staff. `newLife` uses `cultureDna`. `ui.js` → `faceModel`, `previewPortrait`, roles in `promptPeople`, a seventh palette (used only for blond hair). `activities.js` → adoption offers carry their face. `actions.js` → adopted baby. `extras.js` → `continueAs`.
+- Swift: nothing yet.
+- Save: `dna` has a 15th number (0 straight, 1 wavy, 2 coily); `c.looksV` = 2 marks a save whose faces were redrawn. No draw uses the simulation RNG.
+
+**Web ↔ Swift parity:** web only (Swift TODO: all of the above, together with the family fix, plus the blond palette in `PortraitVectors.json`).
+
+**Tests:** TESTLINE
+
+**Files touched:** CHANGELOG.md, web/src/engine.js, web/src/actions.js, web/src/activities.js, web/src/extras.js, web/src/ui.js, web/dist/index.html, web/test/portraits.js.
+
+**Not done / follow-ups:** Swift port. Art still missing: more men's styles, braids, locs, afro, wavy and tied-back hair, older styles, headscarves and turbans, more skin tones.
+
 ### Fixed (family portraits did not look related) – 2026-12-25, Claude
 **What the owner asked for:** "Im white but my entire family is black. That needs to be fixed please."
 
