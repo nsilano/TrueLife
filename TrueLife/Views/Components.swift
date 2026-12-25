@@ -187,7 +187,7 @@ struct PopupBox<Inner: View>: View {
                 Text(title).font(Theme.font(18, .bold)).foregroundStyle(Theme.sky).multilineTextAlignment(.center)
             }.padding(.horizontal, 14).padding(.top, banner == nil ? 24 : 2)
             content()
-            if let popupClose { BlueButton(text: popupCloseLabel, action: popupClose).padding(.horizontal, 28) }
+            if let popupClose { BlueButton(text: popupCloseLabel, action: popupClose).padding(.horizontal, 22) }
         }
         .padding(.bottom, 16)
         .frame(maxWidth: 320)
@@ -197,6 +197,24 @@ struct PopupBox<Inner: View>: View {
         .padding(.horizontal, 36)
         .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
     }
+}
+
+/// Popup body that is only as tall as its content, and scrolls when the content is taller than the screen.
+struct PopupScroll<Content: View>: View {
+    @ViewBuilder var content: () -> Content
+    @State private var height: CGFloat? = nil
+    var body: some View {
+        ScrollView {
+            content().frame(maxWidth: .infinity).background(GeometryReader { g in Color.clear.preference(key: PopupHeightKey.self, value: g.size.height) })
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(maxHeight: height)
+        .onPreferenceChange(PopupHeightKey.self) { height = $0 }
+    }
+}
+private struct PopupHeightKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
 struct BlueButton: View {

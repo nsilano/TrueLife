@@ -20,7 +20,7 @@ struct RacePopup: View {
 
     var body: some View {
         PopupBox(banner: rc.stage == "gate" ? "Leisure" : "Track", title: rc.track, icon: "dice") {
-            ScrollView {
+            PopupScroll {
                 VStack(spacing: 12) {
                     switch rc.stage {
                     case "gate": gate
@@ -28,7 +28,7 @@ struct RacePopup: View {
                     default: track
                     }
                 }.padding(.horizontal, 22)
-            }.scrollBounceBehavior(.basedOnSize)
+            }
         }
         .environment(\.popupClose, (rc.stage == "gate" || rc.stage == "bet") ? Optional<() -> Void>({ store.casinoDo { store.game.raceLeave() } }) : nil)
         .environment(\.popupCloseLabel, "Leave")

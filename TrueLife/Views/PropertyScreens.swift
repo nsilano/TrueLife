@@ -106,7 +106,7 @@ struct UpgradePopup: View {
         let g = store.game
         if let q = g.upgradeQuote(ref) {
             PopupBox(banner: "Property", title: "Home Improvement", icon: "wrench") {
-                ScrollView {
+                PopupScroll {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Get a quote for a home improvement project for your \(g.propWord(q.p))\(q.p.addr.map { " at " + $0 } ?? "") today!")
                             .font(Theme.font(16)).foregroundStyle(Theme.text).multilineTextAlignment(.center).frame(maxWidth: .infinity)
@@ -126,7 +126,7 @@ struct UpgradePopup: View {
                             store.run { r }
                         }
                     }.padding(.horizontal, 22)
-                }.scrollBounceBehavior(.basedOnSize)
+                }
             }
             .environment(\.popupClose, { store.upgradeFor = nil })
             .onAppear { pick = q.list.first?.id ?? "" }

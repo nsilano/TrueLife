@@ -311,7 +311,7 @@ struct BuyPopup: View {
 
     var body: some View {
         PopupBox(banner: info.who?.1 ?? info.cat, bannerName: info.who?.0, title: info.title, icon: info.icon, art: info.art) {
-            ScrollView {
+            PopupScroll {
                 VStack(spacing: 12) {
                     Text(info.desc).font(Theme.font(16)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 18)
                     VStack(spacing: 0) {
@@ -360,9 +360,9 @@ struct BuyPopup: View {
                                 else { store.confirmBuy(b.1) }
                             }
                         }
-                    }.padding(.horizontal, 28)
+                    }.padding(.horizontal, 22)
                 }
-            }.scrollBounceBehavior(.basedOnSize)
+            }
         }
         .environment(\.popupClose, info.allowsAutomaticDismissal ? Optional<() -> Void>({ store.buy = nil }) : nil)
         .onAppear { pick = info.pickVal; pick2 = info.pick2Val }
@@ -381,7 +381,7 @@ struct ProposePopup: View {
         let g = store.game, rings = g.proposalRings(), venues = g.venues()
         let name = g.person(personID)?.first ?? "them"
         PopupBox(banner: "Proposal", title: "Pop the Question", icon: "ring") {
-            ScrollView {
+            PopupScroll {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Choose a ring and a place to propose to \(name). Where you do it matters.")
                         .font(Theme.font(16)).foregroundStyle(Theme.text).multilineTextAlignment(.center).frame(maxWidth: .infinity)
@@ -396,7 +396,7 @@ struct ProposePopup: View {
                     Dropdown(selection: $venue, options: venues.map { ($0.id, $0.name + ($0.cost > 0 ? " · \(Fmt.money($0.cost))" : "")) }, boxed: true)
                     BlueButton(text: "Propose") { store.confirmPropose(ring: rings.contains { $0.idx == ring } ? ring : rings[0].idx, venue: venue.isEmpty ? venues[0].id : venue) }
                 }.padding(.horizontal, 22)
-            }.scrollBounceBehavior(.basedOnSize)
+            }
         }
         .environment(\.popupClose, { store.proposeFor = nil })
         .onAppear { ring = g.proposalRings()[0].idx; venue = g.venues().first?.id ?? "" }
@@ -412,15 +412,15 @@ struct ExamPopup: View {
         let q = exam.qs[exam.i]
         let icon = ["driver": "car", "boat": "vehicle", "pilot": "plane", "law": "scale"][exam.lic] ?? "car"
         PopupBox(banner: "License", title: exam.title, icon: icon) {
-            ScrollView {
+            PopupScroll {
                 VStack(spacing: 14) {
                     Text("Question \(exam.i + 1) of \(exam.qs.count)").font(Theme.font(14, .bold)).foregroundStyle(Theme.muted)
                     Text(q.q).font(Theme.font(18)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 18)
                     VStack(spacing: 12) {
                         ForEach(Array(q.o.enumerated()), id: \.offset) { (i, t) in BlueButton(text: t) { store.answerExam(i) } }
-                    }.padding(.horizontal, 28)
+                    }.padding(.horizontal, 22)
                 }
-            }.scrollBounceBehavior(.basedOnSize)
+            }
         }
         .environment(\.popupClose, { store.exam = nil })
     }
@@ -479,13 +479,13 @@ struct CasinoPopup: View {
     private func label(_ t: String) -> some View { Text(t).font(Theme.font(13, .bold)).foregroundStyle(Theme.muted) }
 
     var body: some View {
-        let g = store.game, c = store.c, playing = cs.phase == "play" || cs.phase == "pick" || cs.phase == "ready"
+        let g = store.game, c = store.c
         PopupBox(banner: "Casino", title: cs.name, icon: "dice") {
-            ScrollView {
+            PopupScroll {
                 VStack(spacing: 8) {
                     (Text("Cash ") + Text(Fmt.money(c.money)).bold() + Text(" · Session ") + Text((cs.net >= 0 ? "+" : "−") + Fmt.money(abs(cs.net))).bold().foregroundColor(cs.net >= 0 ? Theme.green : Theme.coral))
                         .font(Theme.font(14)).foregroundStyle(Theme.muted)
-                    Text(Game.casinoHelp(cs.game)).font(Theme.font(12)).foregroundStyle(Color(hex: 0x8FA6C4)).multilineTextAlignment(.center).padding(.horizontal, 16)
+                    if cs.phase == "bet" { Text(Game.casinoHelp(cs.game)).font(Theme.font(12)).foregroundStyle(Color(hex: 0x8FA6C4)).multilineTextAlignment(.center).padding(.horizontal, 16) }
                     table
                     if !cs.msg.isEmpty {
                         Text(cs.msg).font(Theme.font(16, .bold)).multilineTextAlignment(.center).padding(.horizontal, 16)
@@ -500,10 +500,8 @@ struct CasinoPopup: View {
                     if t > 0 { try? await Task.sleep(nanoseconds: UInt64(t * 1_000_000_000)) }
                     if !Task.isCancelled { settledKey = key }
                 }
-            }.scrollBounceBehavior(.basedOnSize)
+            }
         }
-        .environment(\.popupClose, (!playing) ? Optional<() -> Void>({ store.casinoDo { g.casinoLeave() } }) : nil)
-        .environment(\.popupCloseLabel, "Leave")
     }
 
     @ViewBuilder private var table: some View {

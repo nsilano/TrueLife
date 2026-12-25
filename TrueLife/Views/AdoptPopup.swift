@@ -16,6 +16,7 @@ struct AdoptPopup: View {
                 BlueButton(text: "Adopt") { let v = pick.isEmpty ? (opts.first?.0 ?? "0") : pick; store.adoptOpen = false; store.run { store.game.runActivity("adopt", v) } }
             }.padding(.horizontal, 22)
         }
+        .environment(\.popupClose, { store.adoptOpen = false })
         .onAppear { if pick.isEmpty { pick = opts.first?.0 ?? "" } }
     }
 }

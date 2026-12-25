@@ -57,7 +57,7 @@ struct LoanPopup: View {
         let a = Int(amt) ?? draft.amt, y = Int(yrs) ?? draft.yrs
         let q = g.loanQuote(a, y)
         PopupBox(banner: "Bank", title: "Take a Loan", icon: "wallet") {
-            ScrollView {
+            PopupScroll {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Your credit score is \(g.creditScore) (\(Game.creditWord(g.creditScore))). You can borrow up to \(Fmt.money(g.loanAvail)).")
                         .font(Theme.font(15)).foregroundStyle(Theme.text).multilineTextAlignment(.center).frame(maxWidth: .infinity)
@@ -77,7 +77,7 @@ struct LoanPopup: View {
                         store.confirmLoan()
                     }
                 }.padding(.horizontal, 22)
-            }.scrollBounceBehavior(.basedOnSize)
+            }
         }
         .environment(\.popupClose, { store.loanDraft = nil })
         .onAppear { amt = String(draft.amt); yrs = String(draft.yrs) }

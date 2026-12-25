@@ -1685,6 +1685,7 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(g.lotteryBuy(10).ok)   // the balance afterwards depends on whether a ticket wins
         XCTAssertFalse(g.lottery().ok); XCTAssertFalse(g.lotteryBuy(1).ok)
         XCTAssertFalse(g.lotteryBuy(5).ok)
+        g.c.yr = YearFlags(); let n = g.s.log.reduce(0) { $0 + $1.e.count }; _ = g.act(0) { g.lottery() }; XCTAssertEqual(g.s.log.reduce(0) { $0 + $1.e.count }, n)   // a prompt adds no blank line to the life log
         g.c.yr = YearFlags(); g.c.country = "Egypt"; XCTAssertFalse(g.lottery().ok)
     }
 
