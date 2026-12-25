@@ -150,6 +150,36 @@ function lname(k){const N=NAMES[nameKey(k)];return N?pick(N.l):pick(LAST)}
 // No two living brothers or sisters share a first name.
 function kidName(g,taken=[]){const used=[...taken,...C().people.filter(p=>p.rel==="child"&&p.alive).map(p=>p.first)];let n=fname(g);for(let i=0;i<40&&used.includes(n);i++)n=fname(g);return n}
 function mkPerson(rel,g,age,last,close){g=g||(ch(.5)?"male":"female");return{id:"p"+(S.nid++),first:rel==="child"&&C()?.people?kidName(g):fname(g),last:last||lname(),g,rel,age:Math.max(0,age),close,alive:true,looks:ri(15,95),smarts:ri(15,95),wealth:ri(10,90),crazy:ri(5,95)}}
+// ---------- Inherited faces ----------
+// dna is a person's 14 portrait picks: face, eyes, brows, ears, nose, mouth, hairstyle, shirt, beard, skin, hair color, eye color, cloth, graying.
+// It is saved on the player and on everyone in Relationships, so a face never changes afterward. These draws never touch the simulation RNG.
+const DNA_MAX=[16,24,16,8,16,16,6,2,4,6,6,6,6,24],SKIN_ORDER=[2,4,0,5,1,3];//palette numbers from lightest to darkest
+function faceName(p){return p.first?[p.first,p.last].filter(Boolean).join(" "):p.name||p.nick||"Unknown"}
+function faceDraws(text){let seed=2166136261;for(const b of unescape(encodeURIComponent(text.trim().normalize("NFC").replace(/[\ud800-\udfff]/gu,"\ufffd"))))seed=Math.imul(seed^b.charCodeAt(0),16777619);//UTF-8 bytes
+ return n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n)}}
+/** The face a name gives, for anyone who is not blood family. A second person with the same name gets a different one. */
+function ownDna(p){const name=faceName(p),same=S?.c?.people?.filter(x=>x.rel!=="pet"&&faceName(x)===name)||[],draw=faceDraws(p.id&&same.length>1&&same[0].id!==p.id?name+"|"+p.id:name);return DNA_MAX.map(n=>draw(n))}
+/** A child of a and b: features from either parent or new ones, a skin tone between theirs, hair and eye color from one of them. With one known parent, coloring follows that parent. */
+function childDna(p,a,b){const own=ownDna(p),draw=faceDraws(faceName(p)+"|kin"),out=own.map((v,i)=>{if(i>5)return v;const r=draw(5);return r<2?a[i]:r<4&&b?b[i]:v}),o=b||a;
+ const [lo,hi]=[SKIN_ORDER.indexOf(a[9]),SKIN_ORDER.indexOf(o[9])].sort((x,y)=>x-y);out[9]=SKIN_ORDER[(hi-lo)%2?lo+(hi-lo-1)/2+draw(2):(lo+hi)/2];
+ for(const i of [10,11])out[i]=(draw(2)?a:o)[i];return out}
+/** A parent worked out from their child k: the two parents split the child's features, and their skin tones sit evenly around the child's. */
+function parentDna(p,k,father){const own=ownDna(p),draw=faceDraws(faceName(k)+"|parents"),out=own.map((v,i)=>i<6||i===10||i===11?(draw(2)===+father?k.dna[i]:v):v);
+ const r=SKIN_ORDER.indexOf(k.dna[9]),gap=draw(4)===0&&r>0&&r<5?(draw(2)===+father?1:-1):0;out[9]=SKIN_ORDER[r+gap];return out}
+/** Gives a face to the player and everyone in Relationships who has none yet: new people, and saves from before faces were inherited. */
+function settleFaces(c){if(!c?.people)return;if(!c.dna)c.dna=ownDna(c);
+ const need=c.people.filter(p=>!p.dna&&p.rel!=="pet"),line=S?.tree||[],last=line[line.length-1];
+ for(const p of need)if(p.rel==="mother"||p.rel==="father")p.dna=parentDna(p,c,p.rel==="father");else if(p.rel!=="sibling"&&p.rel!=="child")p.dna=ownDna(p);
+ const par=father=>c.people.find(p=>p.rel===(father?"father":"mother"))?.dna||parentDna({name:faceName(c)+(father?"|father":"|mother")},c,father);
+ const other=c.people.find(p=>p.rel==="spouse"&&p.alive)||c.people.find(p=>isRomantic(p.rel));
+ for(const p of need)if(p.rel==="sibling")p.dna=childDna(p,par(false),par(true));else if(p.rel==="child")p.dna=wasAdopted(p)?ownDna(p):childDna(p,c.dna,other?.dna);
+ if(last&&!last.dna)for(let i=line.length-1,k=c;i>=0&&!line[i].dna;k=line[i--])line[i].dna=c.people.find(p=>k===c&&/^(mother|father)$/.test(p.rel)&&faceName(p)===faceName(line[i]))?.dna||parentDna(line[i],k,line[i].g==="male")}
+// The player's own face picks go into dna before the family is worked out from it, so everyone matches the chosen face.
+const LOOK_SLOT={eyes:1,brows:2,skin:9,tone:10,eye:11};
+function lookDna(p,look){const out=ownDna(p);for(const k in LOOK_SLOT)if(look?.[k]!=null)out[LOOK_SLOT[k]]=look[k];return out}
+// Older saves only say in the life story that a child was adopted.
+function wasAdopted(p){const said=["You adopted "+p.first+",","adopted a baby son, "+p.first+"!","adopted a baby daughter, "+p.first+"!"];return S.log.some(y=>y.e.some(e=>{const t=Array.isArray(e)?e[0]:e;return typeof t==="string"&&said.some(s=>t.includes(s))}))}
+const dnaOf=p=>{if(p&&!p.dna)settleFaces(C());return p?.dna};
 function traitsOf(p){if(p.looks==null){p.looks=ri(20,90);p.smarts=ri(20,90);p.wealth=ri(10,80);p.crazy=ri(5,90)}return p}
 function mkPet(species,o){o=o||{};const P=PETS[species];const br=o.breed||(PET_BREEDS[species]?pick(PET_BREEDS[species]):P.noun);
  return{id:"p"+(S.nid++),first:o.first||pick(PET_NAMES),last:"",g:o.g||(ch(.5)?"male":"female"),rel:"pet",species,breed:br,color:o.color||pick(PET_COLORS[species]||PET_COLORS.other),age:o.age||0,life:o.life||ri(P.life[0],P.life[1]),mo:o.mo||P.mo,pk:o.pk||null,close:ri(70,90),hl:o.hl??ri(55,95),hp:o.hp??ri(55,95),sm:o.sm??ri(20,90),cz:o.cz??ri(10,80),alive:true}}
@@ -177,7 +207,7 @@ function newLife(first,last,gender,opts){opts=opts||{};
  c.iq=ri(20,85);c.looks=ri(20,90);c.wealth=["poor","middle","rich"].includes(opts.wealth)?opts.wealth:wpick(["poor","middle","rich"],w=>({poor:30,middle:55,rich:15})[w]);
  c.st={health:ri(75,100),mood:ri(60,90),smarts:c.iq,charm:c.looks,energy:100};
  for(const [k,,lo,set] of START_STATS){const v=opts.stats?.[k];if(Number.isFinite(v))set(c,Math.max(lo,clamp(v)))}
- if(opts.look&&Object.keys(opts.look).length)c.look={...opts.look};
+ c.dna=lookDna(c,opts.look);if(opts.look?.hair!=null)c.look={hair:opts.look.hair};
  if(ch(.04)){c.conds.push("asthma")}
  const momAge=ri(19,40);
  const mom=mkPerson("mother","female",momAge,c.last,ri(65,95)),dad=mkPerson("father","male",Math.max(19,momAge+ri(-3,7)),c.last,ri(55,92));
@@ -191,7 +221,7 @@ function newLife(first,last,gender,opts){opts=opts||{};
  const sibs=ppl("sibling").map(p=>`${relLabel(p).toLowerCase()} ${p.first} (${p.age})`);
  if(sibs.length)write(`You have an older ${list(sibs)}.`);
  if(hasCond("asthma"))write("You were born with asthma.");
- c.why=factors();NK=null;
+ settleFaces(c);c.why=factors();NK=null;
 }
 
 // Fill in any fields a saved game is missing (older versions).
@@ -202,7 +232,7 @@ function normalize(s){const c=s.c,b=blankCharacter();if(!c.country)c.country="Un
  if(c.ed.stage==="college"&&!c.ed.program){c.ed.program="university";c.ed.years=4}
  if(c.car&&c.car.cond==null)c.car.cond=70;if(!c.cars)c.cars=[];
  if(!s.fav)s.fav=DEFAULT_FAV.slice();
- repairActorNames(c.actor);
+ repairActorNames(c.actor);settleFaces(c);
  return s}
 // Old saves (v1) get the new fields with sensible defaults.
 function migrate(s){

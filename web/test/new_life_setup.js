@@ -1,7 +1,7 @@
 // New-life screen: chosen attributes start the life, the rest stay random, and Appearance is locked but works once unlocked.
 const {chromium}=require("playwright");const fs=require("fs"),os=require("os"),path=require("path");
 (async()=>{let h=fs.readFileSync(__dirname+"/../dist/index.html","utf8");const i=h.lastIndexOf("}");
-h=h.slice(0,i)+";window.__T={C,S:()=>S,ui,H,renderMain,newLife,ageUp,faceModel,lifeInfo,START_STATS,LOOKS,FACE_KIT};}"+h.slice(i+1);const P=process.env.SHOT_DIR||os.tmpdir(),F=path.join(P,"setup.html"),G=path.join(P,"setup_open.html");
+h=h.slice(0,i)+";window.__T={C,S:()=>S,ui,H,renderMain,newLife,ageUp,faceModel,lifeInfo,START_STATS,LOOKS,FACE_KIT,SKIN_ORDER};}"+h.slice(i+1);const P=process.env.SHOT_DIR||os.tmpdir(),F=path.join(P,"setup.html"),G=path.join(P,"setup_open.html");
 fs.writeFileSync(F,h);fs.writeFileSync(G,h.replace("const LOOK_LOCKED=true","const LOOK_LOCKED=false"));
 const font=w=>`@font-face{font-family:"Baloo 2";font-weight:${w[1]};src:url(data:font/ttf;base64,${fs.readFileSync(`${__dirname}/../../TrueLife/Resources/Fonts/Baloo2-${w[0]}.ttf`).toString("base64")})}`;
 const css=[["Medium",500],["SemiBold",600],["Bold",700],["ExtraBold",800]].map(font).join("");
@@ -42,5 +42,6 @@ ok("every part has the count the kit has",await pg.evaluate(()=>{const g=__T.FAC
 await tap('[data-a="view"][data-x="adult"]');await tap('[data-x="look"]');for(const[k,x]of[["skin",3],["hair",2],["tone",2],["eye",4]]){await tap(`[data-a="nlpart"][data-x="${k}"]`);await tap(`[data-a="nllook"][data-x="${x}"]`)}
 await shot("7_appearance_unlocked");const face=()=>pg.evaluate(()=>{const m=__T.faceModel({...__T.C(),age:25});return[m.skin,m.hair,m.tone,m.eye]});
 await tap(".nlx");await tap('[data-a="born"]');ok("a chosen face stays with the character",(await face()).join()==="3,2,2,4",await face());
-ok("saved-life lists show it too",await pg.evaluate(()=>__T.lifeInfo().look.skin===3));
+ok("saved-life lists show it too",await pg.evaluate(()=>__T.lifeInfo().dna[9]===3&&__T.lifeInfo().look.hair===2));
+ok("the family matches the chosen face, not the drawn one",await pg.evaluate(()=>{const o=__T.SKIN_ORDER;for(let i=0;i<300;i++){const skin=i%6;__T.newLife(null,null,null,{look:{skin,eye:4}});const c=__T.C();if(c.dna[9]!==skin||c.dna[11]!==4)return false;const par=c.people.filter(p=>/mother|father/.test(p.rel));if(par.length!==2||!par.some(p=>p.dna[11]===4)||par.some(p=>Math.abs(o.indexOf(p.dna[9])-o.indexOf(skin))>1))return false}return true}));
 ok("no page errors",!errs.length,errs);await b.close();console.log(bad?bad+" FAILED":"ALL PASS");process.exit(bad?1:0)})();
