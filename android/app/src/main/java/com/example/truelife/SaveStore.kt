@@ -6,6 +6,7 @@ import android.webkit.JavascriptInterface
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.net.URLEncoder
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
@@ -38,7 +39,6 @@ class SaveStore(private val folder: File) {
     fun remove(key: String) = put(key, null)
 
     private fun put(key: String, value: String?) {
-        file(key) // reject a bad key now, on the page's side
         synchronized(waiting) { waiting[key] = value }
         writer.execute { write(key) }
     }
@@ -77,8 +77,6 @@ class SaveStore(private val folder: File) {
         }
     }
 
-    private fun file(key: String): AtomicFile {
-        require(key.matches(Regex("[a-z0-9]+(\\.[a-z0-9]+)*"))) { "bad save key: $key" }
-        return AtomicFile(File(folder, key))
-    }
+    /** Any key is allowed; characters that don't belong in a file name are escaped. */
+    private fun file(key: String) = AtomicFile(File(folder, URLEncoder.encode(key, "UTF-8").replace("*", "%2A")))
 }

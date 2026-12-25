@@ -186,6 +186,24 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Changed (Android saves accept any key name) – 2026-12-25, Claude
+**What the owner asked for:** the Android port; saved lives and past years must be safe there too.
+
+**What changed for the player:**
+- Nothing yet. This makes room for several saved lives on Android.
+
+**How it works (code):**
+- Android: `SaveStore.kt` accepts any save key and escapes characters that don't belong in a file name. Before, a key with a capital letter, colon or dash was refused and that save was lost.
+- Web and Swift: None.
+
+**Web ↔ Swift parity:** Not affected.
+
+**Tests:** `GameTest.saveStoreKeepsTheNewestValue` also saves under the key `truelife.life:Ab_1/2`; see the "Android app build" run for this commit.
+
+**Files touched:** `SaveStore.kt`, `GameTest.kt`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** check Android saves and the Back button with the main menu and the go-back-in-age popup once both are on the dev branch.
+
 ### Added (Android app joins the dev branch, with the new animations and icons) – 2026-12-25, Claude
 **What the owner asked for:** the Android port, passively and in batches.
 
