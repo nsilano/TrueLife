@@ -3,9 +3,10 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
+_Last updated: 2026-12-25 by Claude · branch `claude/project-thread-txomn3` (not live) · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- News cards (web only, newest entry, on `claude/project-thread-txomn3` until the owner approves): major things that happen at a birthday show a card, one per topic, three at most. Tuition loans, moving out and leaving the streets are now the player's choice.
 - Headstone screen: Continue and Turn back the clock stay on screen on every phone size (web only, newest entry).
 - Garage sales log once (web and Android source). Swift already called sellGarage directly.
 - Web + Swift source: newborns have one of four short styles and Adult previews show age 25.
@@ -95,6 +96,7 @@ _Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - Dev console for testing (web + Swift), including a dedicated maximum acting skill command that does not alter fame, credits or representation.
 
 ### In progress / half-done
+- News cards: built and tested on web, waiting for the owner to see the screenshots before merging into the dev branch. Swift not started. The movie director career (its own branch) must use `tell("act",…)` for its yearly results once both are merged.
 - Turn back the clock on iPhone: waits for the next iPhone batch (owner, 2026-12-25: web first, iPhone in batches). The iPhone app still goes back one year per tap, ten at most. There, past years must also be kept per saved life (`lid`), as on the web.
 - 2026-12-25 Claude: Android port. Batches 1 (app shell), 2 (saves), 3 (every screen) and 4 (speed) are done and batch 5 (Google Play) is started; what is left is listed in `android/README.md`.
 - 2026-12-24 Claude: the deeper actor and CEO paths are combined in one commit on top of the live playtest fixes. The code is finished in web and Swift; a stress test with odd play and the owner's approval come before the push.
@@ -177,6 +179,7 @@ _Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 5. ChatGPT reviews `claude/youthful-edison-smj6nu`. Merge it into `main` only after that review and the owner's approval: a normal merge, with no squash or rebase.
 
 ### Owner's standing requests and preferences
+- Owner, 2026-12-25: nothing major happens in the background. A big life story line comes from a prompt the player saw. Use `tell(topic, line, options)` for it, not `write`. Don't flood the player: group and spread prompts.
 - Icons (2026-12-25): leave a new button blank unless a picture really fits it, and never use one picture for two features.
 - 2026-12-24: Franchises must cover many kinds, not only superheroes, and use invented names. Nothing in the game is answered for the player. Casting lists refresh every year. The player decides which castmates to keep.
 - Private companies have no size limit; they just grow slowly. Going public is the way to get really big.
@@ -193,6 +196,34 @@ _Last updated: 2026-12-25 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (Cards for major things that used to happen without a prompt) – 2026-12-25, Claude
+**What the owner asked for:** "Just build any prompt cards that are missing." The rule behind it: nothing major happens in the background and then just turns up in the life story, and the player isn't overloaded with prompts.
+
+**What changed for the player:**
+- After a birthday, major news is shown on a card before (and besides) its life story line. Topics: Family, Health, Work, School, Money & home, Justice, Acting, Business.
+- One card per topic. Two cards at most plus one shared "Also this year" card for the rest; one plus the shared card if the year already has two or more prompts.
+- Family: deaths (with faces and inheritance), breakups, divorce, births and twins, children moving out, new sibling, grandchild. Health: diagnoses with their Health, Mood and Energy effect, recoveries, relapses, accidents, duty injuries. Work and school: firing, military discipline, kicked out, no diploma. Money and home: bankruptcy, forced sales, eviction, foreclosure, homelessness, break-in, storm damage, burst pipe, bad investment. Justice: caught while on the run, sentence, release.
+- Acting: film, voice and season results (role, budget, sales, your pay, three bars), awards for the show, franchise misses and endings, offers on the casting board, ruined reputation, team and brand losses, guild lapse, child-actor bookings. If the film or show has its own premiere or press tour prompt, the results are rows on that prompt instead.
+- Business: one yearly report (profit, salary, demand, share price, dividends, forecast, quits, performance and reputation bars), bankruptcy as a hired CEO, being fired by the board.
+- New choice "Tuition Is Due": take out the loan (covers the rest of that program without asking again) or leave school (the loan is undone and this year's tuition refunded; Mood −4).
+- New choice "Time to Move Out": rent a studio, rent an apartment (needs cash of half a year's rent, or a salary of twice the rent) or sleep rough.
+- New choice "A Roof Again" when homeless with over $6,000 or a $22,000 salary: studio, apartment or keep saving. Asked every 3 years at most.
+- Both graduation prompts now wait their turn instead of being lost when another prompt is open.
+- Popups per year, before and now: ordinary adult 0.7–0.9 → 1.16, actor 1.53 → 2.13, company owner 1.26 → 2.48.
+
+**How it works (code):**
+- Web: `engine.js` → `tell`, `newsCard`, `newsCards`, `NEWS`, `NEWS_CAT`, `NEWS_ICON`, `NEWS_EV` (choice-less events), `housePrompt`, `resolveHouse`, `resolveTuition`; `ageUp` collects and shows; `stalePrompt` and `choose0` know the two new kinds. `work.js`, `activities.js` (`yBirth`) and `actions.js` (`yFugitive`) use `tell` in place of `write` for major lines. `ui.js` → `unreadCards`, `promptPeople` (faces on cards), `briefcase` icon, prompts may set `icon`.
+- Swift: none.
+- New save fields, all optional: `S.mq` (unread cards, kept over a reload), `c.ed.loanOk`, `c.roofAsk`. No migration needed.
+
+**Web ↔ Swift parity:** web only (Swift TODO: all of the above). Android packs the web version.
+
+**Tests:** new `web/test/news_cards.js` (grouping, limits, reload, taps on all three choices, fit at 375×667) passes. All web test files outside the fuzz, perf, playtest and `_shot` ones were run: `audition_icons`, `icon_batches` and `love_children` fail and fail the same without this change; `social` failed once and passed on the rerun (random). After the last merge and icon tweak, `business`, `popup_fit`, `motion`, `prompt_consistency`, `grad`, `promo` and `child_actor` passed again. `play` passes but needs over 100 seconds. `android/test/screens.js`: 13,885 screens and popups, 0 problems. 350 simulated lives without an error. Swift not touched.
+
+**Files touched:** `web/src/engine.js`, `web/src/work.js`, `web/src/activities.js`, `web/src/actions.js`, `web/src/ui.js`, `web/dist/index.html`, `web/test/news_cards.js`, `CHANGELOG.md`
+
+**Not done / follow-ups:** Swift port in the next iPhone batch. The movie director career is on its own branch and needs the same cards. "Drifted apart" and other small lines stay life-story only on purpose.
 ### Fixed (Continue cut off on the headstone on small phones) – 2026-12-25, Claude
 **What the owner asked for:** bugs that are found can be fixed and pushed without asking. The headstone's Continue button ran off the bottom of a 375x667 screen after portraits were added to it.
 

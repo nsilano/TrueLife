@@ -54,7 +54,9 @@ function freshUi(){undoClear();setStatDelta([]);NOTICES.length=0;
 function playLife(id){const L=LIVES.find(x=>x.id===id);if(!L)return"";const old=S,had=LIVES,e=keepLife(true);if(e)return e;
  S=clone(L.s);S.lid=id;normalize(S);S.c.why=factors();
  if(!save()){S=old;LIVES=had;writeKey(LIVES_KEY,had);yearsTake(lifeId());return"There is no room left to switch lives. Delete a saved life first."}
- LIVES=LIVES.filter(x=>x.id!==id);writeKey(LIVES_KEY,LIVES);freshUi();yearsTake(id);return""}
+ LIVES=LIVES.filter(x=>x.id!==id);writeKey(LIVES_KEY,LIVES);freshUi();unreadCards();yearsTake(id);return""}
+/** Cards from the last birthday that were still unread when the game closed. */
+function unreadCards(){ui.mq=C().alive&&S.mq?[...S.mq]:[];ui.modal=ui.mq.shift()||null}
 const noRoom=m=>{ui.modal={kicker:"My Lives",title:"No room",body:m,tone:"no"};renderMain()};
 
 // ---------- Icons & small components ----------
@@ -106,6 +108,7 @@ const ICONS={
  wrench:'<path d="M14 6a4 4 0 0 0 5 5l-9 9a2.5 2.5 0 0 1-3.5-3.5l9-9a4 4 0 0 0-1.5-1.5z"/>',
  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
  scissors:'<circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5L20 18M8 15.5L20 6"/>',
+ briefcase:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/>',
  wallet:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14h2"/>',
  id:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-2 5.5-2 6 0M14 10h4M14 13h3"/>',
  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'};
@@ -163,7 +166,7 @@ function portrait(p,size){
  return '<img class="av portrait" alt="" width="'+size+'" height="'+size+'" style="width:'+size+'px;height:'+size+'px;background:#192e49;object-fit:contain;flex:none" src="'+src+'">'
 }
 function promptPeople(q){
- if(!q||q.kind==="meet")return [];
+ if(!q||q.kind==="meet")return [];if(q.folks)return q.folks;
  const c=S.c;if(!c)return [];
  const pool=[...c.people,...(c.ed?.mates||[]),...(c.ed?.staff||[]),...(c.job?.team||[]),...(c.props||[]).map(v=>v.tn),...(c.prison?.inmates||[]),...Object.values(c.staff||{}),...(S.mstr?.list||[]),...(c.home?.tenant?[{name:c.home.tenant}]:[]),c.pm,...(c.pmc?.list||[])].filter(x=>x&&x.rel!=="pet"&&(x.first||x.name));
  const out=[],add=p=>{if(p&&p.rel!=="pet"&&!out.some(x=>faceName(x)===faceName(p)))out.push(p)};
@@ -414,7 +417,7 @@ function renderModal0(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==
  const meet=p.kind==="meet",band=meet?(p.type==="love"?"Love Interest":"New Friend"):(p.kind==="trial"?"Court":p.cat||"Life"),
   title=meet?(p.type==="love"?"Someone Caught Your Eye":"Meet Someone New"):(p.kind==="trial"?"Your Day in Court":p.title||"Something Happened");
  $("mdl").className="mdl ev "+(meet?(p.type==="love"?"love":"friend"):(p.tone||"ask"));
- $("mdl").innerHTML=`${p.who?`<div class="band" style="justify-content:space-between;margin-left:60px!important"><b style="color:#fff;font-weight:700;font-size:15px;padding-left:16px">${esc(p.who.name)}</b><span>${esc(p.who.rel)}</span></div>`:`<div class="band"><span>${esc(band)}</span></div>`}<div class="ttl"><span class="evi${pendingArt(p)||meet&&p.type==="love"?" art":""}" data-icon="${esc(p.id||p.kind||"event")}">${pendingArt(p)?artImg(pendingArt(p)):meet&&p.type==="love"?artImg("heart"):svg("spark")}</span><h2 id="mdt">${esc(title)}</h2></div><p id="mdb">${esc(p.text).replace(/\n/g,"<br>")}</p>${p.rows?`<div class="frs" style="text-align:center">${p.rows.map(r=>`<div class="fr"><b>${esc(r[0])}:</b> ${esc(r[1])}</div>`).join("")}</div>`:""}${p.meters?rbars(p.meters):""}${meet?personCard(p.person):""}${p.choices.length>1?'<p class="wd">What will you do?</p>':""}<div class="opts">${p.choices.map(o=>`<button class="opt" data-a="choose" data-x="${o.i}"${o.ok?"":" disabled"}>${esc(o.text)}</button>`).join("")}</div>${p.kind==="event"?`<button class="dice" data-a="surprise">${svg("dice")}<span>Surprise me!</span></button>`:""}`}
+ $("mdl").innerHTML=`${p.who?`<div class="band" style="justify-content:space-between;margin-left:60px!important"><b style="color:#fff;font-weight:700;font-size:15px;padding-left:16px">${esc(p.who.name)}</b><span>${esc(p.who.rel)}</span></div>`:`<div class="band"><span>${esc(band)}</span></div>`}<div class="ttl"><span class="evi${pendingArt(p)||meet&&p.type==="love"?" art":""}" data-icon="${esc(p.id||p.kind||"event")}">${pendingArt(p)?artImg(pendingArt(p)):meet&&p.type==="love"?artImg("heart"):svg(p.icon||"spark")}</span><h2 id="mdt">${esc(title)}</h2></div><p id="mdb">${esc(p.text).replace(/\n/g,"<br>")}</p>${p.rows?`<div class="frs" style="text-align:center">${p.rows.map(r=>`<div class="fr"><b>${esc(r[0])}:</b> ${esc(r[1])}</div>`).join("")}</div>`:""}${p.meters?rbars(p.meters):""}${meet?personCard(p.person):""}${p.choices.length>1?'<p class="wd">What will you do?</p>':""}<div class="opts">${p.choices.map(o=>`<button class="opt" data-a="choose" data-x="${o.i}"${o.ok?"":" disabled"}>${esc(o.text)}</button>`).join("")}</div>${p.kind==="event"?`<button class="dice" data-a="surprise">${svg("dice")}<span>Surprise me!</span></button>`:""}`}
 
 // ----- Tenant move-out: a flat option list. Each row says what it does; one Confirm at the bottom. -----
 const nob=x=>String(x).replace(/\u200b/g,"\u2060");
@@ -923,7 +926,7 @@ function newLogText(n){const all=[];S.log.forEach(y=>y.e.forEach(e=>all.push(e[0
 const split=x=>{const i=String(x).indexOf("|");return i<0?[x,""]:[x.slice(0,i),x.slice(i+1)]};
 const H={
  lovesearch:x=>out(loveSearch(x)),
- age:()=>{if(!S.pending&&C().alive)undoPush();const before=clone(C()),oldFame=fame();NOTICES.length=0;ageUp();setStatDelta(statChanges(before,C(),oldFame));ui.out=null;ui.why=null;ui.mq=C().alive?NOTICES.splice(0):[];ui.modal=ui.mq.shift()||null;save();renderMain()},
+ age:()=>{if(!S.pending&&C().alive)undoPush();const before=clone(C()),oldFame=fame();NOTICES.length=0;ageUp();setStatDelta(statChanges(before,C(),oldFame));ui.out=null;ui.why=null;ui.mq=C().alive?NOTICES.splice(0):[];S.mq=ui.mq.length?[...ui.mq]:null;ui.modal=ui.mq.shift()||null;save();renderMain()},
  mopick:x=>{const p=S.pending;if(!p||p.kind!=="moveout"||p.sel===+x)return;p.sel=+x;renderMain()},
  moconfirm:()=>{const p=S.pending;if(!p||p.kind!=="moveout")return;const k=p.choices.some(o=>o.i===p.sel)?p.sel:0;H.choose(String(k))},
  speechgo:()=>{const p=S.pending;if(!p||p.kind!=="award"||p.step!==2)return;p.sl=[0,1,2].map(i=>+$("sp"+i).value);H.choose("0")},
@@ -945,7 +948,7 @@ const H={
  back:()=>{ui.stack.pop();ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain()},
  whyopen:x=>{ui.stack=[{id:"me"}];ui.out=null;ui.why=x;renderMain()},
  why:x=>{ui.why=ui.why===x?null:x;renderMain()},
- okmodal:()=>{ui.modal=(ui.mq&&ui.mq.shift())||null;renderMain()},
+ okmodal:()=>{const m=ui.modal;ui.modal=(ui.mq&&ui.mq.shift())||null;if(S.mq?.includes(m)){S.mq=ui.modal?[ui.modal,...ui.mq]:null;save()}renderMain()},
  noop:()=>{},
  favedit:()=>{ui.favEdit=!ui.favEdit;renderMain()},
  fav:x=>{const i=S.fav.indexOf(x);if(i>=0)S.fav.splice(i,1);else if(S.fav.length<8)S.fav.push(x);save();renderMain()},
@@ -1036,7 +1039,7 @@ if(typeof MutationObserver!=="undefined"){new MutationObserver(ms=>{for(const m 
 // ---- EXTRA_SCREENS ----
 try{
  S=load();applySettings();undoLoad();
- if(!S){newLife();ui.blank=true;openSetup()}
+ if(!S){newLife();ui.blank=true;openSetup()}else unreadCards();
  renderMain();
 }catch(err){const d=document.createElement("div");d.className="err";d.textContent="Something went wrong: "+err.message;$("app").appendChild(d);console.error(err)}
 (async()=>{try{const cl=window.claude;const s=cl&&cl.use?await cl.use("sample"):null;ui.sample=s||null}catch(e){ui.sample=null}

@@ -278,7 +278,7 @@ function fertility(kind){const c=C();kind=kind||"treat";
  c.preg={text:kind==="surrogate"?"A surrogate carried your child to term.":kind==="ivf"?"The IVF cycle worked.":"The clinic's treatment worked.",twins:kind==="ivf"};
  return R(kind==="surrogate"?"A surrogate is carrying your child. The baby is due in about nine months.":kind==="ivf"?"The IVF cycle worked! The baby is due in about nine months.":"The treatment worked! The baby is due in about nine months.")}
 /** Births happen at the next birthday: conception takes the rest of this year, the baby arrives with the new one. */
-function yBirth(){const c=C(),p=c.preg;if(!p||!c.alive)return;c.preg=null;c.yr.baby=true;const r=birth(c,p.text,p.twins);write(r.m)}
+function yBirth(){const c=C(),p=c.preg;if(!p||!c.alive)return;c.preg=null;c.yr.baby=true;const n=c.people.length,r=birth(c,p.text,p.twins);tell("family",r.m,{h:c.people.length-n>1?"Twins!":"A new baby!",p:85,tone:"yes",ic:"baby",who:c.people.slice(n).map(clone)})}
 
 function pray(){const c=C();add("mood",ri(2,4));calm(6);add("karma",2);return R(ch(.05)?"You prayed, and for a moment felt certain someone was listening.":pick(["You said a quiet prayer and felt lighter.","You sat in silence and asked for guidance.","You prayed for the people you love."]))}
 function zoo(){const c=C();const cost=c.age>=18?px(40):0;if(c.money<cost)return R(`Tickets cost ${money(px(40))}.`,false);c.money-=cost;add("mood",ri(4,7));calm(4);if(c.age<12)c.learn=Math.min(40,c.learn+1);return R(pick(["You watched the penguins waddle around for an hour.","You fed a giraffe. It was enormous and delighted.","A monkey stole a stranger's hat. Best day ever."]))}
