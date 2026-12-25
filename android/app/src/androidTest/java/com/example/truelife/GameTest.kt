@@ -111,7 +111,7 @@ class GameTest {
         val name = js("document.querySelector('#hdr b').textContent")
         app.moveToState(Lifecycle.State.CREATED)
         val saved = File(instrumentation.targetContext.filesDir, "saves/truelife.save.v2")
-        assertTrue("the life was not on disk when the app left the screen", saved.length() > 1000)
+        assertTrue("the life was not on disk when the app left the screen", saved.length() > 200)
         app.close()
         instrumentation.runOnMainSync { WebStorage.getInstance().deleteAllData() }
         app = ActivityScenario.launch(MainActivity::class.java)
@@ -124,11 +124,16 @@ class GameTest {
         val name = "document.querySelector('#hdr b').textContent"
         startLife()
         val first = js(name)
+        js("(() => { let b; while (!document.getElementById('modal').hidden && (b = document.querySelector('#modal [data-a]:not(:disabled)'))) b.click(); document.getElementById('age').click() })()")
+        waitFor("document.querySelectorAll('#log .yr').length > 1")
+        js("(() => { let b; while (!document.getElementById('modal').hidden && (b = document.querySelector('#modal [data-a]:not(:disabled)'))) b.click() })()")
         tap("#menub")
         tap("""#pgbody [data-a="newlife"]""")
         startLife()
         val second = js(name)
         app.moveToState(Lifecycle.State.CREATED)
+        val kept = File(instrumentation.targetContext.filesDir, "saves").list().orEmpty()
+        assertTrue("no past years kept for the first life: ${kept.toList()}", kept.any { it.startsWith("truelife.years.") })
         app.close()
         instrumentation.runOnMainSync { WebStorage.getInstance().deleteAllData() }
         app = ActivityScenario.launch(MainActivity::class.java)

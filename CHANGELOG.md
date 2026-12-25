@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Turn back the clock (web only, newest entry): the minus button opens a prompt that returns a life to 1, 3, 5, 10, 15 or 20 years ago.
 - **Main menu, saved lives, past lives and settings (web only, newest entry):** opened from the ☰ in the new bar at the top. The Swift twin is written on branch `claude/project-thread-emwuxz` (engine tests pass) and waits there until its Mac build passes.
 - **Android app, batches 1 to 4 of 5 (newest entries).** `android/` holds a small app that packs the current web game and runs it offline. A web change reaches Android with no porting. GitHub builds and plays it on every push (`.github/workflows/android-build.yml`).
 - Motion (web + Swift, newest entry): prompts, pages, stat bars and log lines ease in and out. Timings live in `MOTION` (`web/src/ui.js`) and `Motion` (`TrueLife/Theme/Theme.swift`); keep them the same.
@@ -90,6 +91,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - Dev console for testing (web + Swift), including a dedicated maximum acting skill command that does not alter fame, credits or representation.
 
 ### In progress / half-done
+- Turn back the clock on iPhone: waits for the next iPhone batch (owner, 2026-12-25: web first, iPhone in batches). The iPhone app still goes back one year per tap, ten at most. There, past years must also be kept per saved life (`lid`), as on the web.
 - 2026-12-25 Claude: Android port. Batches 1 (app shell), 2 (saves), 3 (every screen) and 4 (speed) are done and batch 5 (Google Play) is started; what is left is listed in `android/README.md`.
 - 2026-12-24 Claude: the deeper actor and CEO paths are combined in one commit on top of the live playtest fixes. The code is finished in web and Swift; a stress test with odd play and the owner's approval come before the push.
 - 2026-12-20 Claude: playtest bugs fixed in web + Swift (Swift uncompiled); `node web/test/playtest.js 200 <seed>` is the 200-life stress test (see newest entry). Balance (lung cancer deaths, long prison years) not tuned.
@@ -187,23 +189,52 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
-### Changed (Android saves accept any key name) – 2026-12-25, Claude
-**What the owner asked for:** the Android port; saved lives and past years must be safe there too.
+### Changed (Android keeps every saved life and its past years) – 2026-12-25, Claude
+**What the owner asked for:** the Android port; the main menu and the go-back popup must work there too.
 
 **What changed for the player:**
-- Nothing yet. This makes room for several saved lives on Android.
+- Nothing in the web or iPhone game.
+- Android gets the main menu, saved lives, past lives, settings and the go-back popup from the web game. All of them are kept in the app's own files and included in Android's backup. Back closes the menu one page at a time.
 
 **How it works (code):**
-- Android: `SaveStore.kt` accepts any save key and escapes characters that don't belong in a file name. Before, a key with a capital letter, colon or dash was refused and that save was lost.
-- Web and Swift: None.
+- Android: `SaveStore.kt` accepts any save key (characters that don't belong in a file name are escaped) and compresses each file. Twenty past years of a rich, famous 80-year-old shrink from 181,610 to about 11,000 bytes, so 20 saved lives stay far below the 25 MB that Android backs up.
+- Web and Swift: None. A life saved by an earlier test build of the Android app won't open; the app has not been released.
 
 **Web ↔ Swift parity:** Not affected.
 
-**Tests:** `GameTest.saveStoreKeepsTheNewestValue` also saves under the key `truelife.life:Ab_1/2`; see the "Android app build" run for this commit.
+**Tests:** `android/test/page.js` plays two lives and a finished one through the main menu at four sizes: reopening, playing the first life again, going back a year in it, Back on every page: pass. `android/test/screens.js` adds a life with Bigger Text on: 13,885 screens and popups, 0 problems. `GameTest.savedLivesSurviveReopening` does the same in the emulator; see the "Android app build" run for this commit.
 
-**Files touched:** `SaveStore.kt`, `GameTest.kt`, `CHANGELOG.md`.
+**Files touched:** `SaveStore.kt`, `GameTest.kt`, `android/test/page.js`, `android/test/screens.js`, `android/README.md`, `CHANGELOG.md`.
 
-**Not done / follow-ups:** check Android saves and the Back button with the main menu and the go-back-in-age popup once both are on the dev branch.
+**Not done / follow-ups:** moving a life to a second phone through Android's backup has not been tried.
+
+### Added (turn back the clock: choose how many years to go back) – 2026-12-25, Claude
+**What the owner asked for:** "Add a pop up when someone wants to de-age and basically just mirror this picture", with a screenshot of a panel of checkbox rows and one big button.
+
+**What changed for the player:**
+- The red minus button no longer undoes a year at once. It opens "Turn Back the Clock": "Everything since then will be undone.", then one row each for 1, 3, 5, 10, 15 and 20 years ago with the age then, a green "Go Back" button and a round X at the top left.
+- 1 year is ticked at first. A row shows only when this life still has that year, so a 4-year-old sees 1 and 3 years ago. A child you continue as starts with no past years, as before.
+- Going back returns the whole life to how it was at the end of that age: money, stats, people, job and life story. The years after it are gone, and what happens next is rolled again, as before.
+- Each saved life keeps its own past years: switch lives in the Main Menu and you can still go back in each. Deleting a life deletes them.
+- The game now remembers 20 years (was 10). Lives already under way offer the longer choices once enough years have passed.
+- The headstone link now reads "Turn back the clock" and the death summary button "Turn Back the Clock"; both open the same prompt.
+- New original picture: an hourglass with a back arrow, used only here.
+
+**How it works (code):**
+- Web: `web/src/ui.js` → `undoPack`/`undoUnpack` (one year as state plus log years), `undoWrite`/`undoRead` (disk format), `undoLoad`, `undoClear` (was `undoSet(null)`), `undoPush`, `backChoices`, `clockHtml`; handlers `undo` (opens the prompt), `backpick`, `backclose`, `backgo`. `ui.back` holds the ticked choice while it is open. `web/src/shell.html` → `.ov.deep`, `.mdl.clock`, `.ck*`.
+- Same save key, `truelife.undo.v3`. Each log year is written once and shared between the past years, because the log is most of a save. The old plain list of whole states still loads.
+- Saved lives: `yearsKeep`, `yearsTake`, `yearsDrop` hold a life's past years under `truelife.years.<lid>` while another life is played; `keepLife`, `playLife` and the delete button call them.
+- When browser storage is full, `dropYears` first removes the past years of the saved life left longest ago, then `save()` drops the oldest years of the life being played.
+- Swift: no code change. The new picture is copied to `TrueLife/Resources/Icons` because `icon_audit.js` checks that both inventories match (851 each).
+
+**Web ↔ Swift parity:** web only (Swift TODO: the prompt, 20 kept years and the new labels).
+
+**Tests:** `web/test/undo.js` rewritten: choices by age, X and Escape, reload, five screen sizes from 320×520 to 430×932, a full restore ten years back, the headstone, switching and deleting saved lives, old saves and full storage. `web/test/main_menu.js`: its full-storage check uses the new past-year format. `android/test/page.js`: the phone's Back button closes the prompt, and going back works from the app's own files. All PASS. motion, popup_fit, art_unique, icon_audit, icon_audit_ui, grave_shot, generations and playtest_fixes also pass.
+
+**Files touched:** `web/src/ui.js`, `web/src/screens2.js`, `web/src/shell.html`, `web/src/art.js`, `web/dist/index.html`, `web/test/undo.js`, `web/test/main_menu.js`, `android/test/page.js`, `web/assets/icons/turn_back_clock.png`, `TrueLife/Resources/Icons/turn_back_clock.png`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the iPhone version, in the next iPhone batch.
+
 ### Added (Main menu, saved lives, past lives and settings) – 2026-12-25, Claude
 **What the owner asked for:** "a fully retrofitted menu. Keep it basic for now … just some kind of menu/setting page would be sweet." The owner's screenshots of another game were references only.
 

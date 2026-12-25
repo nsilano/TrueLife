@@ -9,6 +9,8 @@ import java.io.IOException
 import java.net.URLEncoder
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.zip.GZIPInputStream
+import java.util.zip.GZIPOutputStream
 
 /**
  * The player's saved life, one file per key. page/saves.js sends the game's saves here.
@@ -26,8 +28,11 @@ class SaveStore(private val folder: File) {
     fun load(key: String): String? {
         synchronized(waiting) { if (key in waiting) return waiting[key] }
         return try {
-            file(key).readFully().decodeToString()
+            GZIPInputStream(file(key).openRead()).use { it.readBytes().decodeToString() }
         } catch (e: FileNotFoundException) {
+            null
+        } catch (e: IOException) {
+            Log.e("TrueLife", "could not read $key", e)
             null
         }
     }
@@ -56,7 +61,10 @@ class SaveStore(private val folder: File) {
                 return // stays in waiting, so the next save tries again
             }
             try {
-                stream.write(value.toByteArray())
+                // Many saved lives with their past years must stay under the 25 MB that Android backs up.
+                val zip = GZIPOutputStream(stream)
+                zip.write(value.toByteArray())
+                zip.finish()
                 file.finishWrite(stream)
             } catch (e: IOException) {
                 file.failWrite(stream)

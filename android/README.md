@@ -18,7 +18,7 @@ Build: `cd android && ./gradlew assembleDebug` (needs Python 3, Java 17 and the 
 
 ## Batches
 1. **App shell** (done): packed game, fonts, icon, Back, system bars, build and emulator check.
-2. **Saves** (done): kept in the app's own files instead of browser storage, safe if the app is killed; included in Android's backup.
+2. **Saves** (done): kept in the app's own files instead of browser storage, compressed, safe if the app is killed; new save data must use `localStorage` getItem, setItem or removeItem with a key that starts with `truelife.`; included in Android's backup.
 3. **Screens** (done): every menu and popup opened at five sizes from 320×520 to 600×912; popups taller than the screen shrink to fit (`fitPop` in `web/src/ui.js`); phones with an old WebView are asked to update it. Text size follows the game, not the phone's large-text setting.
 4. **Feel and speed** (done): slowed to a sixth of desktop speed, to stand in for a cheap phone, the game starts in 1.1 to 2.4 seconds, a year takes 0.1 to 0.2 seconds even at age 95, and menus open in 0.05 to 0.2 seconds. The game's own vibration when you get hit works. Still to do on a real phone: how it feels in the hand.
 5. **Google Play** (started): the release build is made on every push, unsigned, with the DEV console hidden. Left: permanent app ID (still `com.example.truelife`), signing, placeholder car, plane and social app names replaced, store page, privacy form.

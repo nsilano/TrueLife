@@ -37,9 +37,9 @@ const {chromium}=require("playwright"),{execFileSync}=require("child_process"),f
   T("Back cancels a new life"+s,await back()===true&&await st(()=>!__T.ui.setup));
   await st(()=>{__T.C().money=4321;__T.H.tab("activities")});await pg.tap("#age",{timeout:1500}).catch(()=>{});await st(()=>{__T.H.back();__T.H.age()});
   const m=await st(()=>__T.C().age);T("saves go to the app's files, not the browser"+s,!!files["truelife.save.v2"]&&!!files["truelife.undo.v3"]&&await st(()=>!Object.keys(localStorage).length));await pg.reload();await pg.waitForSelector("#age");T("the life is still there after reopening"+s,await st(()=>__T.C().age)===m&&m===31,String(m));
-  await st(()=>{localStorage.clear()});await st(()=>__T.H.undo());T("undo still works after reopening"+s,await st(()=>__T.C().age)===m-1);
+  await st(()=>{localStorage.clear()});await st(()=>{const S=__T.S();S.pending=null;S.pq=[];S.rent=null;__T.ui.modal=null;__T.ui.mq=[];__T.H.undo()});T("Back closes the go-back prompt"+s,await st(()=>!document.getElementById("modal").hidden&&window.androidBack()&&document.getElementById("modal").hidden&&__T.C().age===31));await st(()=>{__T.H.undo();__T.H.backgo()});T("going back a year still works after reopening"+s,await st(()=>__T.C().age)===m-1);
   // The main menu: two lives and a finished one must all come back, and Back must step out of every page.
-  await st(()=>{const T=__T;T.ui.modal=null;T.S().pending=null;T.renderMain()});const one=await st(()=>__T.C().first+" "+__T.C().age);
+  await st(()=>{const T=__T,calm=()=>{const S=T.S();S.pending=null;S.pq=[];S.rent=null;T.ui.modal=null;T.ui.mq=[]};calm();T.H.age();calm();T.C().st.health=90;T.renderMain()});const one=await st(()=>__T.C().first+" "+__T.C().age);
   await pg.tap("#menub");await pg.tap('[data-x="lives"]');
   T("Back steps from Saved Lives to the menu"+s,await back()===true&&await st(()=>__T.ui.stack.length===1&&__T.ui.stack[0].id==="menu"));
   T("then closes the menu"+s,await back()===true&&await st(()=>!__T.ui.stack.length));T("then leaves the app"+s,await back()===false);
@@ -47,8 +47,10 @@ const {chromium}=require("playwright"),{execFileSync}=require("child_process"),f
   await pg.tap("#menub");await pg.tap('[data-x="settings"]');await pg.waitForTimeout(500);await pg.tap('[data-a="set_big"]');await back();await back();
   T("lives and settings go to the app's files"+s,JSON.parse(files["truelife.lives.v1"]||"[]").length===1&&JSON.parse(files["truelife.settings.v1"]||"{}").big===true&&await st(()=>!Object.keys(localStorage).length));
   await pg.reload();await pg.waitForSelector("#menub");T("the new life and the setting are back after reopening"+s,await st(()=>__T.C().first+" "+__T.C().age)===two&&await st(()=>document.getElementById("app").classList.contains("bigtext")));
+  const years=Object.keys(files).filter(k=>k.startsWith("truelife.years."));T("the kept life has its past years"+s,years.length===1&&files[years[0]].length>1000,years.join());
   await pg.tap("#menub");await pg.tap('[data-x="lives"]');await pg.waitForTimeout(500);await pg.tap('[data-a="lifeopen"]');T("Back closes the saved life popup"+s,await back()===true&&await st(()=>!__T.ui.buy));
   await pg.waitForTimeout(500);await pg.tap('[data-a="lifeopen"]');await pg.waitForTimeout(500);await pg.tap('#modal [data-x^="play|"]');T("the first life can be played again"+s,await st(()=>__T.C().first+" "+__T.C().age)===one);
+  await st(()=>{const S=__T.S();S.pending=null;S.pq=[];S.rent=null;__T.ui.modal=null;__T.ui.mq=[];__T.renderMain()});const was=await st(()=>__T.C().age);T("and can still go back a year"+s,await st(()=>{if(!__T.ui.undoStack.length)return"no years";__T.H.undo();__T.H.backgo();return __T.C().age})<was);
   await st(()=>{__T.C().alive=false;__T.C().cause="old age";__T.H.quicklife()});await pg.reload();await pg.waitForSelector("#menub");
   T("a finished life is remembered after reopening"+s,JSON.parse(files["truelife.past.v1"]||"[]").length===1&&JSON.parse(files["truelife.lives.v1"]).length===1);
   T("nothing is asked from the internet"+s,!outside.length,outside.join(" "));T("no script errors"+s,!errs.length,errs.join(" | "));await cx.close()}
