@@ -15,7 +15,7 @@ ok("student visa moved us",c.country==="Germany"&&c.visa&&c.visa.kind==="student
 ok("visa keeps India citizenship",citizens().join()==="India");
 ok("student visa 4 years",c.visa.left===4);
 // countdown to prompt
-c.alive=true;ageUp();S.pending=null;ageUp();S.pending=null;ageUp();
+for(let y=0;y<3;y++){S.pending=null;S.pq=[];c.alive=true;c.st.health=90;c.conds=[];c.prison=null;ageUp()}
 ok("prompt one year before the end",(S.pending&&S.pending.kind==="visa"&&S.pending.id==="citizen")||c.visa===null,S.pending&&S.pending.id);
 // apply: force success
 if(S.pending&&S.pending.id==="citizen"){c.money=500000;const r0=rnd;rnd=()=>0;choose(0);rnd=r0}

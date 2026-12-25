@@ -359,14 +359,14 @@ function fameAction(cmd){return act(0,()=>{
  const c=C();if(childActorActive())return R("Your parents manage your public appearances until adulthood.",false);const [k,mode]=cmd.split("|"),row=FAME_ACTS.find(x=>x[0]===k),v=fame();
  if(!row||!fameAvailable())return R("You need at least 10% fame to do that.",false);
  if(yrCount("fame:"+k))return R("You've already done this activity this year.",false);
- const cost=px(1000),copies=1000+v*v*2,royalty=px(3),quote=fameQuote(k,v);
+ const cost=px(1000),copies=1000+v*v*2,royalty=px(3000),quote=fameQuote(k,v);
  if(!mode){const desc=k==="book"?"Publish a memoir. Sales depend on your reputation.":k==="crash"?"Start a public rant on a livestream? Fans might rally behind you or turn against you.":row[2]+".";
- const rows=k==="book"?[["Publishing cost",money(cost)],["Royalty per copy",money(royalty)]]:k==="crash"?[]:[["Appearance fee",money(quote)]];
+ const rows=k==="book"?[["Publishing cost",money(cost)],["Royalty per 1,000 copies",money(royalty)]]:k==="crash"?[]:[["Appearance fee",money(quote)]];
  return R("",false,null,{ask:{a:"fameact",icon:row[3],title:row[1],cat:"Fame",desc,rows,buttons:[[k==="book"?"Publish":k==="crash"?"Go live":"Accept",""+k+"|confirm"],["Cancel","cancel"]]}})}
  if(mode!=="confirm")return R("Cancelled.",false);
  if(k==="book"&&c.money<cost)return R("You need "+money(cost)+" to publish.",false);
  yrBump("fame:"+k);let delta=2,msg,tone="yes";
- if(k==="book"){const sold=Math.round(copies*ri(50,150)/100),profit=sold*royalty-cost;c.money+=profit;msg="Your memoir sold "+sold.toLocaleString("en-US")+" copies. Profit after publishing: "+money(profit)+"."}
+ if(k==="book"){const sold=Math.round(copies*ri(50,150)/100),profit=Math.round(sold*royalty/1000)-cost;c.money+=profit;msg="Your memoir sold "+sold.toLocaleString("en-US")+" copies. Profit after publishing: "+money(profit)+"."}
  else if(k==="crash"){const good=ch(.45);delta=good?6:-10;tone=good?"yes":"no";fameFollowers(good?.12:-.15);msg=good?"Fans backed your unfiltered rant.":"The livestream backfired. Fans unfollowed you."}
  else{c.money+=quote;msg=({commercial:"Your commercial aired",photo:"Your magazine feature hit newsstands",talk:"Your late-night interview aired"})[k]+". You earned "+money(quote)+".";delta=k==="commercial"?1:3}
  if(k!=="crash")actorFans(v*20);delta=publicFameChange(delta,v);

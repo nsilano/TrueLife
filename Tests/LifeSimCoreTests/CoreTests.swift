@@ -1626,8 +1626,11 @@ final class CoreTests: XCTestCase {
         for _ in 0..<40 where !moved { g.s.pending = nil; g.c.prison = nil; g.c.fugitive = false; g.c.money = 500_000; moved = g.emigrate("Germany", "student").ok }
         XCTAssertTrue(moved); XCTAssertEqual(g.c.country, "Germany"); XCTAssertEqual(g.c.visa?.kind, "student"); XCTAssertEqual(g.c.visa?.left, 4)
         XCTAssertEqual(g.citizens, ["India"])
-        for _ in 0..<3 { g.s.pending = nil; g.c.alive = true; g.ageUp() }
-        XCTAssertEqual(g.s.pending?.id, "citizen")
+        for _ in 0..<3 { g.s.pending = nil; g.s.pq = []; g.c.alive = true; g.c.prison = nil; g.c.st["health"] = 90; g.c.conds = []; g.ageUp() }
+        XCTAssertTrue(([g.s.pending].compactMap { $0 } + (g.s.pq ?? [])).contains { $0.id == "citizen" })
+        // Another prompt in the same year can't swallow the warning.
+        g.c.visa?.left = 2; g.c.visa?.asked = false; g.s.pq = []; g.s.pending = Pending(kind: "x", id: "x", title: "", cat: "", text: "", choices: []); g.yVisa()
+        XCTAssertEqual(g.s.pq?.first?.id, "citizen"); g.s.pending = g.s.pq?.first; g.s.pq = []
         g.c.money = 500_000
         var tries = 0
         while g.c.visa != nil && tries < 30 { tries += 1; if g.s.pending == nil { g.s.pending = Pending(kind: "visa", id: "citizen", title: "", cat: "", text: "", choices: []) }; g.c.money = 500_000; g.choose(0); if g.c.visa != nil { g.c.visa!.left = 1 } }
@@ -3364,6 +3367,12 @@ extension CoreTests {
         g.spoilerResolve(["t": "x"], 1); XCTAssertEqual(g.actRep(g.c.actor), 64)
         let cash = g.c.money; g.spoilerResolve(["t": "x"], 0); XCTAssertEqual(g.c.actor?.universe?.leaks, 2); XCTAssertLessThanOrEqual(g.c.money, cash)
         var out = false; for _ in 0..<60 where !out { g.spoilerResolve(["t": "x"], 0); out = g.c.actor?.universe?.stage == "recast" }; XCTAssertTrue(out)
+    }
+    /// The royalty used to round to nothing where prices are low, so every memoir lost money.
+    func testMemoirPaysInCheapCountries() throws {
+        let g = try makeGame(); defer { Pr.col = 1 }
+        g.c.age = 30; g.c.fameDev = 60; Pr.col = 0.1
+        for _ in 0..<50 { g.c.yr = YearFlags(); let before = g.c.money; g.c.money = max(before, 10_000); let m = g.c.money; XCTAssertTrue(g.fameAction("book|confirm").ok); XCTAssertGreaterThan(g.c.money, m) }
     }
     func testEverySpoilerPromptInEveryFranchise() throws {
         let g = try makeGame(); let all = g.T("CASTING")["spoilers"].array.count; var n = 0, tries = 0, won = 0, outs = 0, want = 0.0

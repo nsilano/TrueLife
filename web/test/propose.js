@@ -1,9 +1,9 @@
 const {chromium}=require("playwright");const fs=require("fs");
 (async()=>{let h=fs.readFileSync(__dirname+"/../dist/index.html","utf8");const i=h.lastIndexOf("}");
 h=h.slice(0,i)+";window.__T={S:()=>S,C,proposeTo,proposalRings,VENUES,person,mkPerson,ui,H,renderMain,interact};"+h.slice(i);
-fs.writeFileSync("/tmp/claude-0/s/982147823756/scratchpad/p.html",h);
+fs.writeFileSync("/tmp/claude-0/s/982147823756/scratchpad/propose.html",h);
 const b=await chromium.launch(),pg=await b.newPage({viewport:{width:420,height:860}}),errs=[];pg.on("pageerror",e=>errs.push(e.message));
-await pg.goto("file:///tmp/claude-0/s/982147823756/scratchpad/p.html");await pg.waitForTimeout(300);
+await pg.goto("file:///tmp/claude-0/s/982147823756/scratchpad/propose.html");await pg.waitForTimeout(300);
 await pg.click('[data-a="born"]');await pg.waitForTimeout(200);
 const r=await pg.evaluate(()=>{const T=__T,c=T.C();c.age=28;c.money=100000;const p=T.mkPerson("partner",null,28,"X",80);c.people.push(p);
  const o={};
