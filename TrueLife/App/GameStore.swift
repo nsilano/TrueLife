@@ -79,6 +79,32 @@ final class GameStore {
         form = g.rollSetup()
     }
 
+    /// Which prompt is on screen (nil = none), in the order `PopupHost` shows them. A new key means a new prompt, so it animates in;
+    /// tables, races and fights keep one key while they play.
+    var popupKey: String? {
+        _ = rev
+        if let p = game.s.pending { return "event|\(p.kind)|\(p.title)|\(p.text)" }
+        if game.race != nil { return "race" }
+        if game.casino != nil { return "casino" }
+        if riotOpen { return "riot" }
+        if let f = crimeForm { return "crime|" + f.id }
+        if game.s.fight != nil { return "fight" }
+        if game.s.rent != nil { return "applicant" }
+        if listing != nil { return "listing" }
+        if adoptOpen, game.c.adoptPool != nil { return "adopt" }
+        if financesOpen { return "finances" }
+        if let m = modal { return "result|\(m.title)|\(m.body)" }
+        if let b = buy { return "buy|\(b.sid)|\(b.lid)|\(b.title)|\(b.desc)" }
+        if exam != nil { return "exam" }
+        if upgradeFor != nil { return "upgrade" }
+        if loanDraft != nil { return "loan" }
+        if tripKind != nil { return "trip" }
+        if relocateOpen { return "relocate" }
+        if emigrateOpen { return "emigrate" }
+        if proposeFor != nil { return "propose" }
+        return nil
+    }
+
     var c: Character { game.c }
     var isDead: Bool { !game.c.alive }
 

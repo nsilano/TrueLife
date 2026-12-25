@@ -1,0 +1,9 @@
+// Popups fit short screens: shrunk to fit, or scrollable when the screen is tiny, so the last button can always be reached.
+const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=require("fs");
+(async()=>{const b=await chromium.launch();try{const dir=process.env.SHOT_DIR||"/tmp",path=dir+"/popup_fit.html",h=fs.readFileSync(__dirname+"/../dist/index.html","utf8"),i=h.lastIndexOf("}");
+ fs.writeFileSync(path,h.slice(0,i)+";window.T={C,ui,renderMain,S:()=>S};"+h.slice(i));const p=await b.newPage({viewport:{width:360,height:560},reducedMotion:"reduce"}),errs=[];p.on("pageerror",e=>errs.push(e.message));
+ await p.goto("file://"+path);await p.click('[data-a="born"]');await p.evaluate(()=>{T.C().age=30;T.S().pending=null;T.S().pq=[];T.ui.mq=[];T.ui.modal=null;T.ui.emi={};T.renderMain()});
+ const box=()=>p.evaluate(()=>{const m=document.getElementById("mdl"),r=m.getBoundingClientRect(),w=document.getElementById("modal");return{top:r.top,bottom:r.bottom,h:innerHeight,zoom:+m.style.zoom||1,scroll:w.scrollHeight-w.clientHeight}});
+ for(const height of[560,600,640]){await p.setViewportSize({width:360,height});await p.waitForTimeout(60);const o=await box();assert(o.top>=0&&o.bottom<=o.h,"cut off at "+height+" "+JSON.stringify(o));console.log("PASS fits",height,"zoom",o.zoom)}
+ await p.setViewportSize({width:360,height:300});await p.waitForTimeout(60);const t=await box();assert(t.top>=0&&t.zoom===.6,"tiny "+JSON.stringify(t));await p.locator("#mdl button").last().click({trial:true});console.log("PASS tiny screen scrolls to the last button");
+ await p.setViewportSize({width:375,height:812});await p.waitForTimeout(60);assert.equal((await box()).zoom,1);console.log("PASS full size on a tall screen");assert.deepEqual(errs,[])}finally{await b.close()}})().catch(e=>{console.error("FAIL",e.message);process.exit(1)});

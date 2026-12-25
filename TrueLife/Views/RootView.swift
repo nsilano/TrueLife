@@ -22,7 +22,7 @@ struct RootView: View {
             if let err = store.contentError {
                 Text("Could not load game content:\n\(err)").foregroundStyle(Theme.coral).padding()
             } else if store.needsSetup {
-                NewLifeView()
+                NewLifeView().transition(.opacity)
             } else {
                 MainView().modifier(HurtShake())
                 if store.isDead && store.game.s.pending == nil { DeathView().transition(.opacity) }
@@ -30,6 +30,8 @@ struct RootView: View {
             }
             HurtFlash()
         }
+        .animation(.easeOut(duration: 0.3), value: store.needsSetup)
+        .animation(.easeOut(duration: 0.3), value: store.isDead && store.game.s.pending == nil)
     }
 }
 
@@ -75,66 +77,68 @@ struct PopupHost: View {
         ZStack {
             if let p = store.game.s.pending {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity)
-                if p.kind == "moveout", p.mo != nil { MoveOutPopup(p: p).id(p.text).transition(Theme.popupIn) }
-                else if p.kind == "award", p.step == 2 { SpeechPopup(p: p).transition(Theme.popupIn) }
-                else { EventPopup(p: p).transition(Theme.popupIn) }
+                if p.kind == "moveout", p.mo != nil { MoveOutPopup(p: p).id(p.text).transition(Motion.popup()) }
+                else if p.kind == "award", p.step == 2 { SpeechPopup(p: p).transition(Motion.popup()) }
+                else { EventPopup(p: p).id(store.popupKey).transition(Motion.popup(p.type == "love" ? "love" : p.tone ?? "")) }
             } else if let rc = store.game.race {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity)
-                RacePopup(rc: rc).transition(Theme.popupIn)
+                RacePopup(rc: rc).transition(Motion.popup())
             } else if let cs = store.game.casino {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity)
-                CasinoPopup(cs: cs).transition(Theme.popupIn)
+                CasinoPopup(cs: cs).transition(Motion.popup())
             } else if store.riotOpen {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity)
-                RiotPopup().transition(Theme.popupIn)
+                RiotPopup().transition(Motion.popup())
             } else if let cf = store.crimeForm {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.crimeForm = nil }
-                CrimeFormPopup(form: cf).id(cf.id).transition(Theme.popupIn)
+                CrimeFormPopup(form: cf).id(cf.id).transition(Motion.popup())
             } else if let ft = store.game.s.fight {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity)
-                FightPopup(f: ft).transition(Theme.popupIn)
+                FightPopup(f: ft).transition(Motion.popup())
             } else if let rs = store.game.s.rent {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity)
-                ApplicantPopup(d: rs).transition(Theme.popupIn)
+                ApplicantPopup(d: rs).transition(Motion.popup())
             } else if let lf = store.listing {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.listing = nil }
-                ListingPopup(form: lf).transition(Theme.popupIn)
+                ListingPopup(form: lf).transition(Motion.popup())
             } else if store.adoptOpen, let pool = store.c.adoptPool {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.adoptOpen = false }
-                AdoptPopup(pool: pool).transition(Theme.popupIn)
+                AdoptPopup(pool: pool).transition(Motion.popup())
             } else if store.financesOpen {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.financesOpen = false }
-                FinancesPopup().transition(Theme.popupIn)
+                FinancesPopup().transition(Motion.popup())
             } else if let m = store.modal {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.modal = nil }
-                ResultPopup(m: m).transition(Theme.popupIn)
+                ResultPopup(m: m).id(store.popupKey).transition(Motion.popup(m.tone))
             } else if let b = store.buy {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.buy = nil }
-                BuyPopup(info: b).transition(Theme.popupIn)
+                BuyPopup(info: b).id(store.popupKey).transition(Motion.popup())
             } else if let e = store.exam {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity)
-                ExamPopup(exam: e).transition(Theme.popupIn)
+                ExamPopup(exam: e).transition(Motion.popup())
             } else if let ref = store.upgradeFor {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.upgradeFor = nil }
-                UpgradePopup(ref: ref).transition(Theme.popupIn)
+                UpgradePopup(ref: ref).transition(Motion.popup())
             } else if let d = store.loanDraft {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.loanDraft = nil }
-                LoanPopup(draft: d).transition(Theme.popupIn)
+                LoanPopup(draft: d).transition(Motion.popup())
             } else if let tk = store.tripKind {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.tripKind = nil }
-                TripPopup(kind: tk).transition(Theme.popupIn)
+                TripPopup(kind: tk).transition(Motion.popup())
             } else if store.relocateOpen {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.relocateOpen = false }
-                RelocatePopup().transition(Theme.popupIn)
+                RelocatePopup().transition(Motion.popup())
             } else if store.emigrateOpen {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.emigrateOpen = false }
-                EmigratePopup().transition(Theme.popupIn)
+                EmigratePopup().transition(Motion.popup())
             } else if let pid = store.proposeFor {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.proposeFor = nil }
-                ProposePopup(personID: pid).transition(Theme.popupIn)
+                ProposePopup(personID: pid).transition(Motion.popup())
             }
         }
         .animation(.easeOut(duration: 0.28), value: store.rev)
+        // Closing a result doesn't bump `rev`, so without this it vanished at once.
+        .animation(.easeOut(duration: 0.3), value: store.popupKey)
     }
 }
 
@@ -288,7 +292,7 @@ struct ResultPopup: View {
                 Text(m.body).font(Theme.font(16)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 18)
                 ForEach(m.bars) { b in
                     HStack {
-                        StatBarRow(label: b.label, value: b.value, color: b.inverted ? Theme.coral : nil)
+                        StatBarRow(label: b.label, value: b.value, color: b.inverted ? Theme.coral : nil, from: b.value - b.delta, good: (b.delta > 0) != b.inverted)
                         Text(Fmt.signed(b.delta)).font(Theme.font(12, .bold)).foregroundStyle((b.delta > 0) != b.inverted ? Theme.green : Theme.coral)
                     }.padding(.horizontal, 18)
                 }

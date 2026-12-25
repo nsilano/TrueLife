@@ -11,10 +11,11 @@ struct MainView: View {
             VStack(spacing: 0) {
                 Header(onTap: { path.append(.me) })
                 LifeLog()
-                if let t = store.toast { Toast(text: t) }
-                StatsPanel()
+                if let t = store.toast { Toast(text: t).transition(.move(edge: .bottom).combined(with: .opacity)) }
+                StatsPanel().environment(\.barsHeld, store.popupKey != nil || !path.isEmpty)
                 BottomBar(path: $path)
             }
+            .animation(.easeOut(duration: 0.3), value: store.toast)
             .background(Theme.background.ignoresSafeArea())
             .navigationBarHidden(true)
             .navigationDestination(for: Route.self) { Screens.destination($0) }
@@ -23,6 +24,7 @@ struct MainView: View {
             }
         }
         .tint(Theme.yellow)
+        .environment(\.barsHeld, store.popupKey != nil)
         .overlay(alignment: .leading) {
             if devOpen {
                 HStack(spacing: 0) {
@@ -106,12 +108,13 @@ struct LifeLog: View {
                         if !y.e.isEmpty {
                             Text("Age \(y.age)").font(Theme.font(16, .heavy)).foregroundStyle(Theme.coral).padding(.top, 8)
                             ForEach(y.e) { e in
-                                LogEntryRow(e: e)
+                                LogEntryRow(e: e).transition(.opacity.combined(with: .offset(y: 14)))
                             }
                         }
                     }
                     Color.clear.frame(height: 1).id("end")
                 }.padding(.horizontal, 16).padding(.bottom, 8)
+                    .animation(Motion.calm ? nil : Motion.ease(Motion.log), value: store.rev)
             }
             .onChange(of: store.rev) { _, _ in withAnimation { proxy.scrollTo("end", anchor: .bottom) } }
             .onAppear { proxy.scrollTo("end", anchor: .bottom) }
@@ -122,6 +125,7 @@ struct LifeLog: View {
 struct StatsPanel: View {
     @Environment(GameStore.self) private var store
     var body: some View {
+        let _ = store.rev
         let c = store.c
         VStack(spacing: 6) {
             StatBarRow(label: "Health", value: c.st.health, delta: store.statDelta["Health"])

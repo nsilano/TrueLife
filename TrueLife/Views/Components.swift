@@ -1,8 +1,6 @@
 import SwiftUI
 
 extension Theme {
-    /// Popups spring up from slightly smaller instead of appearing instantly.
-    static let popupIn = AnyTransition.scale(scale: 0.9).combined(with: .opacity)
     static let blue = Color(hex: 0x0078D4)
     static let ember = Color(hex: 0xE63312)
     static let sky = Color(hex: 0x59C2FF)
@@ -60,12 +58,7 @@ struct Row: View {
                     .foregroundStyle(Theme.text)
                 if let sub, !sub.isEmpty { Text(sub).font(Theme.font(12)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true) }
                 if let bar {
-                    GeometryReader { g in
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(Theme.divider)
-                            Capsule().fill(Theme.barColor(bar)).frame(width: g.size.width * CGFloat(max(0, min(100, bar))) / 100)
-                        }
-                    }.frame(height: 7).padding(.top, 3)
+                    LiveBar(value: bar).frame(height: 7).padding(.top, 3)
                 }
             }
             Spacer(minLength: 4)
@@ -109,6 +102,120 @@ struct Note: View {
     var body: some View { Text(text).font(Theme.font(13)).foregroundStyle(Theme.muted).padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Theme.panel, in: RoundedRectangle(cornerRadius: 14)) }
 }
 
+private struct BarsHeldKey: EnvironmentKey { static let defaultValue = false }
+private struct BarsFillKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    /// True while a prompt or page covers the bars: they keep the old value, and move once you can see them again.
+    var barsHeld: Bool { get { self[BarsHeldKey.self] } set { self[BarsHeldKey.self] = newValue } }
+    /// True inside prompts: bars run up from empty (or from the old value) as the prompt opens.
+    var barsFill: Bool { get { self[BarsFillKey.self] } set { self[BarsFillKey.self] = newValue } }
+}
+
+/// A bar that moves to its new value. A green or red strip marks the gain or loss first, then the bar follows.
+struct LiveBar: View {
+    @Environment(\.barsHeld) private var held
+    @Environment(\.barsFill) private var fills
+    var value: Int
+    var color: Color? = nil
+    var from: Int? = nil
+    var good: Bool? = nil
+    var track: Color = Theme.divider
+    var square = false
+    @State private var fill: Double?
+    @State private var strip = 0.0
+    @State private var stripGood: Bool?
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: square ? 0 : 20), at = fill ?? Double(start)
+        GeometryReader { g in
+            ZStack(alignment: .leading) {
+                shape.fill(track)
+                if let stripGood { shape.fill(stripGood ? Color(hex: 0xD6FFE9) : Color(hex: 0xC81E1E)).frame(width: width(strip, g.size.width)) }
+                shape.fill(color ?? Theme.barColor(Int(at))).frame(width: width(at, g.size.width))
+            }
+        }
+        .onAppear {
+            guard fill == nil else { return }
+            fill = Double(start)
+            if start != value { move(0.3, marked: from != nil) }
+        }
+        .onChange(of: value) { _, _ in if !held { move(0.06) } }
+        .onChange(of: held) { _, h in if !h { move(Motion.barWait) } }
+    }
+
+    private var start: Int { fills && !Motion.calm ? max(0, min(100, from ?? 0)) : value }
+    private func width(_ v: Double, _ w: CGFloat) -> CGFloat { w * CGFloat(max(0, min(100, v))) / 100 }
+    private func move(_ wait: Double, marked: Bool = true) {
+        let a = fill ?? Double(value), b = Double(value), up = b > a
+        guard a != b else { return }
+        if Motion.calm { stripGood = nil; fill = b; return }
+        stripGood = marked ? (good ?? up) : nil; strip = a
+        withAnimation(Motion.ease(up ? Motion.barFast : Motion.bar).delay(up ? wait : wait + Motion.barHold)) { strip = b }
+        withAnimation(Motion.ease(up ? Motion.bar : Motion.barFast * 1.4).delay(up && marked ? wait + Motion.barFast * 0.6 : wait)) { fill = b }
+    }
+}
+
+/// A whole number that counts through the values in between while it animates.
+private struct CountingText: View, Animatable {
+    var n: Double
+    var animatableData: Double { get { n } set { n = newValue } }
+    var body: some View { Text("\(Int(n.rounded()))") }
+}
+
+/// The number beside a bar, counting in step with it.
+struct LiveNumber: View {
+    @Environment(\.barsHeld) private var held
+    @Environment(\.barsFill) private var fills
+    var value: Int
+    var from: Int? = nil
+    @State private var n: Double?
+    var body: some View {
+        CountingText(n: n ?? Double(start))
+            .accessibilityLabel("\(value)")
+            .onAppear { guard n == nil else { return }; n = Double(start); if start != value { move(0.3) } }
+            .onChange(of: value) { _, _ in if !held { move(0.06) } }
+            .onChange(of: held) { _, h in if !h { move(Motion.barWait) } }
+    }
+    private var start: Int { fills && !Motion.calm ? max(0, min(100, from ?? 0)) : value }
+    private func move(_ wait: Double) {
+        guard n != Double(value) else { return }
+        if Motion.calm { n = Double(value); return }
+        let up = Double(value) > (n ?? 0)
+        withAnimation(Motion.ease(Motion.bar).delay(up ? wait + Motion.barFast * 0.6 : wait)) { n = Double(value) }
+    }
+}
+
+/// The +3 or −5 beside a stat: hidden while the bars are held, then it hops in from the side the bar moved to.
+struct DeltaChip: View {
+    @Environment(\.barsHeld) private var held
+    var value: Int
+    var delta: Int
+    @State private var shownFor: Int?
+    var body: some View {
+        let on = Motion.calm || shownFor == value
+        Text(Fmt.signed(delta)).font(Theme.font(12, .bold)).foregroundStyle(delta == 0 ? Theme.muted : delta > 0 ? Theme.green : Theme.coral)
+            .scaleEffect(on ? 1 : 0.6).offset(y: on ? 0 : (delta > 0 ? 12 : -12)).opacity(on ? 1 : 0)
+            .onAppear { if !held { show(0.06) } }
+            .onChange(of: value) { _, _ in if !held { show(0.06) } }
+            .onChange(of: held) { _, h in if !h { show(Motion.barWait) } }
+    }
+    private func show(_ wait: Double) {
+        guard shownFor != value else { return }
+        withAnimation(.spring(response: 0.36, dampingFraction: 0.5).delay(wait + 0.12)) { shownFor = value }
+    }
+}
+
+/// Part of a prompt that fades and rises into place just after the box itself.
+struct RiseIn: ViewModifier {
+    var delay: Double
+    @State private var on = false
+    func body(content: Content) -> some View {
+        let show = on || Motion.calm
+        content.opacity(show ? 1 : 0).offset(y: show ? 0 : 12)
+            .onAppear { withAnimation(Motion.ease(Motion.row).delay(Motion.swapWait + delay)) { on = true } }
+    }
+}
+
 struct StatBarRow: View {
     var label: String
     var value: Int
@@ -116,18 +223,16 @@ struct StatBarRow: View {
     var color: Color? = nil
     var delta: Int? = nil
     var labelWidth: CGFloat? = nil
+    /// Prompts that know what changed: where the bar starts, and whether the change is good news.
+    var from: Int? = nil
+    var good: Bool? = nil
     var body: some View {
         HStack {
             if let art, let ui = ArtImage.image(art) { Image(uiImage: ui).resizable().scaledToFit().frame(width: 20, height: 20) }
             Text(label).font(Theme.font(14, .semibold)).foregroundStyle(Theme.text).lineLimit(labelWidth == nil ? 1 : 2).minimumScaleFactor(0.8).frame(width: labelWidth ?? (label.count > 8 ? 100 : 72), alignment: .leading)
-            GeometryReader { g in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Theme.divider)
-                    Capsule().fill(color ?? Theme.barColor(value)).frame(width: g.size.width * CGFloat(value) / 100)
-                }
-            }.frame(height: 10)
-            Text("\(value)").font(Theme.font(14, .bold)).foregroundStyle(Theme.text).frame(width: 34, alignment: .trailing)
-            if let delta { Text(Fmt.signed(delta)).font(Theme.font(12, .bold)).foregroundStyle(delta == 0 ? Theme.muted : delta > 0 ? Theme.green : Theme.coral).frame(width: 34, alignment: .trailing) }
+            LiveBar(value: value, color: color, from: from, good: good).frame(height: 10)
+            LiveNumber(value: value, from: from).font(Theme.font(14, .bold)).foregroundStyle(Theme.text).frame(width: 34, alignment: .trailing)
+            if let delta { DeltaChip(value: value, delta: delta).frame(width: 34, alignment: .trailing) }
         }
     }
 }
@@ -171,24 +276,32 @@ struct PopupBox<Inner: View>: View {
     var icon: String = "sparkles"
     var art: String? = nil
     @ViewBuilder var content: () -> Inner
+    /// The ribbon and the picture come in after the box.
+    @State private var opened = false
 
     var body: some View {
+        let on = opened || Motion.calm
         VStack(spacing: 12) {
             if let banner {
                 HStack { if let bn = bannerName { Text(bn).font(Theme.font(15, .bold)).foregroundStyle(.white).padding(.leading, 40) }; Spacer()
                     Text(banner).font(Theme.font(20, .heavy)).italic().foregroundStyle(.white).padding(.trailing, 20).padding(.leading, 40).frame(height: 36)
                         .background(LinearGradient(colors: [bannerColor.opacity(0), bannerColor.opacity(0.55), bannerColor], startPoint: .leading, endPoint: .trailing))
+                        .mask(alignment: .trailing) { Rectangle().scaleEffect(x: on ? 1 : 0, anchor: .trailing).animation(Motion.ease(Motion.open).delay(Motion.swapWait), value: opened) }
                 }.padding(.top, 34).padding(.leading, 70).padding(.trailing, -5)
             }
             HStack(spacing: 10) {
-                if art != nil { IconTile(icon: icon, art: art, size: 34) } else {
+                Group { if art != nil { IconTile(icon: icon, art: art, size: 34) } else {
                 Image(systemName: Row.symbol(icon)).font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.yellow)
-                    .frame(width: 30, height: 30).background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 9)) }
+                    .frame(width: 30, height: 30).background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 9)) } }
+                    .scaleEffect(on ? 1 : 0.3).rotationEffect(.degrees(on ? 0 : -14)).opacity(on ? 1 : 0)
+                    .animation(.spring(response: 0.4, dampingFraction: 0.55).delay(Motion.swapWait + 0.12), value: opened)
                 Text(title).font(Theme.font(18, .bold)).foregroundStyle(Theme.sky).multilineTextAlignment(.center)
             }.padding(.horizontal, 14).padding(.top, banner == nil ? 24 : 2)
-            content()
-            if let popupClose { BlueButton(text: popupCloseLabel, action: popupClose).padding(.horizontal, 28) }
+            content().modifier(RiseIn(delay: 0.11))
+            if let popupClose { BlueButton(text: popupCloseLabel, action: popupClose).padding(.horizontal, 28).modifier(RiseIn(delay: 0.2)) }
         }
+        .environment(\.barsFill, true)
+        .onAppear { opened = true }
         .padding(.bottom, 16)
         .frame(maxWidth: 320)
         .background(Color(hex: 0x202224), in: RoundedRectangle(cornerRadius: 24))
@@ -230,7 +343,7 @@ struct Dropdown: View {
 
     var body: some View {
         let inner = VStack(spacing: 0) {
-            Button { withAnimation(.easeOut(duration: 0.15)) { open.toggle() } } label: {
+            Button { withAnimation(.easeOut(duration: 0.22)) { open.toggle() } } label: {
                 HStack(spacing: 8) {
                     Text(current).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: "chevron.down").font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.muted)
@@ -243,7 +356,7 @@ struct Dropdown: View {
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 0) {
                             ForEach(options, id: \.value) { o in
-                                Button { selection = o.value; withAnimation(.easeOut(duration: 0.15)) { open = false } } label: {
+                                Button { selection = o.value; withAnimation(.easeOut(duration: 0.22)) { open = false } } label: {
                                     Text(o.label).font(Theme.font(14, .semibold)).foregroundStyle(o.value == selection ? Color(hex: 0x9FD0FF) : Theme.text)
                                         .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 7).padding(.horizontal, 6)
                                         .background(o.value == selection ? Color(hex: 0x12355F) : Color.clear).contentShape(Rectangle())
@@ -275,13 +388,10 @@ struct PopupMeters: View {
             ForEach(Array(items.enumerated()), id: \.offset) { (_, m) in
                 HStack(spacing: 10) {
                     Text(m.0).font(Theme.font(14, .bold)).foregroundStyle(Theme.text).frame(width: w, alignment: .trailing)
-                    GeometryReader { geo in
-                        ZStack(alignment: .leading) {
-                            Rectangle().fill(Color(hex: 0x26292B))
-                            Rectangle().fill(tones[m.0] == "yes" ? Theme.green : tones[m.0] == "no" ? Theme.coral : tones[m.0] == "intensity" ? Color(hex: 0x59C2FF) : Theme.barColor(m.0 == "Craziness" ? 100 - m.1 : m.1)).frame(width: max(0, geo.size.width * CGFloat(m.1) / 100))
-                        }
-                    }.frame(height: 14)
-                    if let d = deltas[m.0] { Text(Fmt.signed(d)).font(Theme.font(12, .bold)).foregroundStyle(d == 0 ? Theme.muted : (d > 0) != inverted.contains(m.0) ? Theme.green : Theme.coral).frame(width: 34, alignment: .trailing) }
+                    let d = deltas[m.0]
+                    LiveBar(value: m.1, color: tones[m.0] == "yes" ? Theme.green : tones[m.0] == "no" ? Theme.coral : tones[m.0] == "intensity" ? Color(hex: 0x59C2FF) : Theme.barColor(m.0 == "Craziness" ? 100 - m.1 : m.1),
+                            from: d.map { m.1 - $0 }, good: d.map { ($0 > 0) != inverted.contains(m.0) }, track: Color(hex: 0x26292B), square: true).frame(height: 14)
+                    if let d { Text(Fmt.signed(d)).font(Theme.font(12, .bold)).foregroundStyle(d == 0 ? Theme.muted : (d > 0) != inverted.contains(m.0) ? Theme.green : Theme.coral).frame(width: 34, alignment: .trailing) }
                 }
             }
         }.padding(.horizontal, 18)
