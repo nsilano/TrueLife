@@ -70,6 +70,7 @@ Also log tooling, process and documentation changes (like this file) the same wa
   - Static tables are exported with `node web/tools/export_world.js TrueLife/Resources/Content/world.json`. The path argument is required.
   - The web file order is fixed in `web/build.py` (`ENGINE` list), and many tests hard-code it, so put new code in an existing file rather than adding a new `.js` file.
 - `web/test/*.js` are Playwright tests. Run one with `cd web && SHOT_DIR=/tmp node test/<name>.js`. Each prints PASS/FAIL lines.
+- `android/` is the **Android app**: a shell that packs the current web game at build time, so web changes need no Android port. Read `android/README.md` before adding a new kind of popup.
 - `ICONS_NEEDED.md` and `ICON_LIST.md` track icon art that still needs drawing.
 
 ## 4. Workflow rule: web first, then Swift

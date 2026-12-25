@@ -25,7 +25,7 @@ function itemArt(kind,name){const n=String(name||"");
 function listArt(X,L){if(X.kind==="bike")return BIKE_ART[L.name]||null;if(X.kind==="car")return carArt(L);if(X.kind==="home")return homeArt(L.type);if(["plane","heli","boat"].includes(X.kind))return rideArt(X.kind,L.name,L.cls);return itemArt(X.kind,L.name)}
 // One picture per menu: no two menus share an icon (test/art.js checks it). Keys are "g:" group, "a:" activity, "s:" screen item,
 // "sec:" career sector, "prog:" school program, "trip:" trip type, "mil:" military branch, or a plain menu title.
-const MENU_ART={"g:martial":"martial_arts","g:salon":"salon_spa","a:pray":"praying_hands","a:zoo":"zoo_elephant","s:buycar":"car_key","Fight":"boxing_gloves","mil:coast_guard":"coast_guard",
+const MENU_ART={"menu:new":"new_life_identity","menu:past":"tombstone","g:martial":"martial_arts","g:salon":"salon_spa","a:pray":"praying_hands","a:zoo":"zoo_elephant","s:buycar":"car_key","Fight":"boxing_gloves","mil:coast_guard":"coast_guard",
  "g:mindbody":"heartbeat","a:gym":"dumbbell","a:run":"sneaker","a:study":"books","a:rest":"sleeping",
  "g:vacation":"beach_chair","trip:cruise":"cruise_ship","trip:fantasy":"island","trip:vacation":"plane_white",
  "g:outdoor":"mountains","g:night":"wine","a:goOut":"beer","a:party":"party_popper","a:concert":"microphone",

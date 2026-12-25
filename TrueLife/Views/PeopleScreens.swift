@@ -139,7 +139,7 @@ struct MeScreen: View {
             ForEach(Array(g.countryFacts.enumerated()), id: \.offset) { _, x in Row(icon: "globe", title: x.0, sub: x.1) }
             Note("Taxes, prices, wages and laws are approximations of real life in each country.")
             SectionTitle("Game")
-            Row(icon: "exit", title: "Start a New Life", sub: "Your current life will be lost", warn: true) { store.startOver() }
+            Row(icon: "exit", title: "Start a New Life", sub: "This one is kept in Saved Lives") { store.startOver() }
         }
     }
     func value(_ k: String) -> Int {

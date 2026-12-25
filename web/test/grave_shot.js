@@ -43,7 +43,7 @@ await pg.evaluate(()=>{const c=__T.C();c.fameDev=80;__T.renderMain()});await pg.
 const fm=await pg.evaluate(()=>document.querySelector(".sash").innerText);ok("famous sash",/Famous/.test(fm),fm);
 await pg.screenshot({path:path.join(P,"tomb_famous.png")});
 await pg.click('[data-a="graveok"]');await pg.waitForTimeout(150);
-await pg.click('[data-a="newlife"]');await pg.waitForTimeout(150);ok("Main Menu opens Create a New Life",await pg.evaluate(()=>!!document.querySelector(".cv.nl")));
+await pg.click('#cover [data-a="mainmenu"]');await pg.waitForTimeout(150);await pg.click('.li[data-a="newlife"]');await pg.waitForTimeout(150);ok("Main Menu leads to Create a New Life",await pg.evaluate(()=>!!document.querySelector(".cv.nl")));
 await pg.evaluate(()=>{__T.ui.setup=false;__T.renderMain()});await pg.waitForTimeout(100);
 await pg.click('[data-a="quicklife"]');await pg.waitForTimeout(150);
 ok("Start a New Life starts a fresh life",await pg.evaluate(()=>__T.C().alive&&__T.C().age===0&&!__T.S().gen&&document.getElementById("cover").hidden));

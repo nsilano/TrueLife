@@ -23,6 +23,21 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(g.s.log[0].e[0].text.contains("Kyoto, Japan"))
     }
 
+    func testLibraryKeepsLives() throws {
+        let g = try makeGame(); var lib = GameLibrary()
+        g.newLife("Ana", "Reed", "female"); g.c.age = 31; g.c.money = 500
+        XCTAssertNil(lib.keep(g)); XCTAssertEqual(lib.lives.first?.info.name, "Ana Reed"); XCTAssertEqual(lib.lives.first?.info.money, 500)
+        g.newLife("Ben", "Cole", "male"); g.c.age = 70; g.c.alive = false; g.c.cause = "old age"
+        XCTAssertNil(lib.keep(g)); XCTAssertEqual(lib.lives.count, 1); XCTAssertEqual(lib.past.first?.info.first, "Ben"); XCTAssertEqual(lib.past.first?.cause, "old age")
+        let back = try JSONDecoder().decode(GameLibrary.self, from: JSONEncoder().encode(lib))
+        XCTAssertEqual(back.lives.first?.s, lib.lives.first?.s); XCTAssertEqual(back.past, lib.past)
+        g.c.alive = true
+        while lib.lives.count < GameLibrary.maxLives { XCTAssertNil(lib.keep(g)) }
+        XCTAssertNotNil(lib.keep(g)); XCTAssertEqual(lib.lives.count, GameLibrary.maxLives)
+        XCTAssertNil(lib.keep(g, swapping: true))
+        for _ in 0..<120 { lib.remember(g.pastInfo) }; XCTAssertEqual(lib.past.count, GameLibrary.maxPast)
+    }
+
     func testSaveRoundTrip() throws {
         let g = try makeGame()
         for _ in 0..<20 { g.s.pending = nil; g.ageUp() }

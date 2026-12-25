@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the saved life goes to the backup, not the browser's own files. -->
+<full-backup-content>
+    <include domain="file" path="saves" />
+</full-backup-content>

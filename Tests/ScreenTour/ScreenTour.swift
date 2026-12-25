@@ -42,7 +42,7 @@ struct Tour {
         g.s.pending = nil; g.s.pq = nil; g.s.fight = nil; g.s.rent = nil; g.casino = nil; g.race = nil; g.notices = []; g.verdict = nil
         store.modalQueue = []; store.modal = nil; store.buy = nil; store.exam = nil; store.loanDraft = nil; store.tripKind = nil
         store.relocateOpen = false; store.emigrateOpen = false; store.proposeFor = nil; store.upgradeFor = nil; store.toast = nil
-        store.financesOpen = false; store.adoptOpen = false; store.listing = nil; store.crimeForm = nil; store.navRequest = nil
+        store.menuOverGrave = false; store.financesOpen = false; store.adoptOpen = false; store.listing = nil; store.crimeForm = nil; store.navRequest = nil
     }
     private func life(_ age: Int, money: Int = 90_000_000) {
         clean(); store.form.country = "United States"; store.form.city = "New York"; store.startLife()
@@ -80,6 +80,11 @@ struct Tour {
         for k in ["instagram", "tiktok"] { open("account_" + k, .socAcct(k)) }
         if let p = g.T("PROGRAMS").pairs.first?.0 { open("program", .program(p)) }
         add("person") { if let p = store.c.people.first { store.navRequest = .person(p.id); store.changed() } }
+        // Main menu: by now the lives started earlier in the tour are saved
+        for (n, r) in [("menu", Route.menu), ("lives", .lives), ("past_none", .pastLives), ("settings", .settings)] { open("menu_" + n, r) }
+        add("menu_life_prompt") { if let l = store.library.lives.first { store.openLife(l.id) } }
+        add("menu_big_text") { store.settings.bigText = true; store.changed() }
+        add("menu_settings_off") { store.settings.bigText = false }
         // Popups
         add("pop_finances") { store.financesOpen = true; store.changed() }
         add("pop_relocate") { store.relocateOpen = true; store.changed() }
@@ -121,6 +126,10 @@ struct Tour {
         add("prison_main") { life(32); g.c.prison = Prison(total: 9, left: 7, crime: "burglary"); store.changed() }
         for (n, r) in [("activities", Route.activities), ("prison", .prison), ("mind", .pmind), ("jobs", .pjobs), ("gangs", .pgangs), ("letter", .pletter), ("yard", .pyard)] { open("prison_" + n, r) }
         add("death_stone") { life(70); g.c.alive = false; g.c.cause = "old age"; store.changed() }
+        add("death_menu") { store.openMenuFromGrave() }
+        add("death_past") { store.menuOverGrave = true; store.navRequest = .pastLives; store.changed() }
+        add("death_past_life") { store.menuOverGrave = true; store.navRequest = .pastLife("now"); store.changed() }
+        add("death_play_saved") { if let l = store.library.lives.first { store.lifeAct(l.id, "play") } }
         return L
     }
 

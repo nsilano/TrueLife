@@ -6,7 +6,10 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- **Movie director career (web + Swift engine, newest entry): waiting for the owner to look at it. It is on `claude/project-thread-1yfdym`, not live.** The iPhone screens are written but not built in Xcode; they wait for the next iPhone batch. Scripts, casting with pay talks, four budget sliders, set trouble, releases, awards, TV seasons, and links to acting. Older lines below that say producing/directing is not started are out of date.
+- **Movie director career (newest entries): waiting for the owner to look at it. It is on `claude/project-thread-1yfdym`, not live.** Web has round two: your own scripts, five big studios, paying for films yourself, five rated budget sliders, and one awards season shared with acting. The iPhone has round one only (scripts, casting, four sliders, releases, awards); its screens build but have not been looked at. Older lines below that say producing/directing is not started are out of date.
+- Turn back the clock (web only, newest entry): the minus button opens a prompt that returns a life to 1, 3, 5, 10, 15 or 20 years ago.
+- **Main menu, saved lives, past lives and settings (web + Swift):** opened from the ☰ in the new bar at the top. The Swift screens were built on a GitHub Mac and their pictures checked by eye.
+- **Android app, batches 1 to 4 of 5 (newest entries).** `android/` holds a small app that packs the current web game and runs it offline. A web change reaches Android with no porting. GitHub builds and plays it on every push (`.github/workflows/android-build.yml`).
 - Motion (web + Swift, newest entry): prompts, pages, stat bars and log lines ease in and out. Timings live in `MOTION` (`web/src/ui.js`) and `Motion` (`TrueLife/Theme/Theme.swift`); keep them the same.
 - **Button icons (web + Swift, newest entry):** a picture belongs to one feature only, and a button with no fitting picture is blank. Older lines below about distinct art for all jobs, clubs and gigs are out of date.
 - Tall popups shrink to fit short screens (web), so the last button is always reachable.
@@ -89,6 +92,9 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - Dev console for testing (web + Swift), including a dedicated maximum acting skill command that does not alter fame, credits or representation.
 
 ### In progress / half-done
+- Movie director round two on iPhone: not started; the entry "Movie director, round two" lists what to port. Do not remove `DIR.spend` or `DIR.mix` until then.
+- Turn back the clock on iPhone: waits for the next iPhone batch (owner, 2026-12-25: web first, iPhone in batches). The iPhone app still goes back one year per tap, ten at most. There, past years must also be kept per saved life (`lid`), as on the web.
+- 2026-12-25 Claude: Android port. Batches 1 (app shell), 2 (saves), 3 (every screen) and 4 (speed) are done and batch 5 (Google Play) is started; what is left is listed in `android/README.md`.
 - 2026-12-24 Claude: the deeper actor and CEO paths are combined in one commit on top of the live playtest fixes. The code is finished in web and Swift; a stress test with odd play and the owner's approval come before the push.
 - 2026-12-20 Claude: playtest bugs fixed in web + Swift (Swift uncompiled); `node web/test/playtest.js 200 <seed>` is the 200-life stress test (see newest entry). Balance (lung cancer deaths, long prison years) not tuned.
 - **Character portraits:** the owner is generating layered, shoulders-up avatar art in ChatGPT. Parts: base face in 10 skin tones, eyes, brows, nose, mouth, facial hair, 30+ hairstyles in front and back layers, 20+ shirts and accessories, all on one 1024×1024 transparent canvas. When the PNGs arrive, build a random portrait composer (web first, then Swift) and show the portraits on people and inmates.
@@ -140,6 +146,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **Playable build:** GitHub Pages, https://nsilano.github.io/TrueLife/ (deployed by `.github/workflows/deploy-pages.yml` on every push to the dev branch). The claude.ai artifact is retired and frozen at commit `7029537`.
 
 ### Known bugs and failing tests
+- Swift `testDevConsole` fails now and then: it uses a random life, which can die before 30. Seen once on 2026-12-25, then 12 passes in a row. Not caused by the director work.
 - 2026-12-25 Claude: `swift test` 168/168 on Linux, now also run by GitHub on every Swift push (`.github/workflows/ios-build.yml`). Two harmless "will never be executed" compiler warnings: `Acting.swift:642`, `Market.swift:122`.
 - 2026-12-25 Claude: `swift test` 168/168 on Linux (SwiftUI views only parse-checked). Web suite: 161 files, no known permanent failures. The tests that used to fail at random (work, casino, roul, race, jet_vacation_ui, celebrity, promo, caanim, stolen_car, traits, lottery, nolicense, visa, career_life) now start from a fixed setup. Older lines below are history.
 - 2026-12-24 Claude: `swift test` 142/142 on Linux (SwiftUI views not built). These tests fail at random, and also did before this change: web `work.js` (`yrs0` of null), `race.js`, `jet_vacation_ui.js` (depends on the birth country), `celebrity.js`; Swift `testVisasAndDualCitizenship` (about 1 in 200).
@@ -155,7 +162,7 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - See the build and test status above.
 
 ### Next steps (in priority order)
-0. Run the iPhone tour again (`[tour]` in a commit message, `[tour small]` for an iPhone SE) after the next big screen change. A real iPhone or TestFlight needs an Apple developer account, signing and a real bundle id. Producing and directing will be a separate special career (owner asked for it to start on 2026-12-25); burnout and sabbaticals are not wanted.
+0. Run the iPhone tour again (`[tour]` in a commit message, `[tour small]` for an iPhone SE) after the next big screen change. A real iPhone or TestFlight needs an Apple developer account, signing and a real bundle id. Burnout and sabbaticals are not wanted.
 - Owner decides two balance questions from the 20,000-life playtest: acting pays far more than any other path, and some prompts repeat a lot ("Fit to film?", prison contraband).
 - Owner picks the next Acting/Business ideas from the list Claude sends in chat (new features, not fixes). Then build the owner's own version of the Business career.
 - The 100,000-life playtest was stopped by the owner; the two career playtests replaced it.
@@ -168,6 +175,8 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 5. ChatGPT reviews `claude/youthful-edison-smj6nu`. Merge it into `main` only after that review and the owner's approval: a normal merge, with no squash or rebase.
 
 ### Owner's standing requests and preferences
+- 2026-12-25: nothing major happens in the background. A life story line should come from a prompt the player saw, with small exceptions. Keep prompts few by putting related news on one card.
+- 2026-12-25: build on web first; bring the iPhone up to date in batches.
 - Icons (2026-12-25): leave a new button blank unless a picture really fits it, and never use one picture for two features.
 - 2026-12-24: Franchises must cover many kinds, not only superheroes, and use invented names. Nothing in the game is answered for the player. Casting lists refresh every year. The player decides which castmates to keep.
 - Private companies have no size limit; they just grow slowly. Going public is the way to get really big.
@@ -179,12 +188,41 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - Only make changes explicitly requested by the owner. No unsolicited decorative UI, features, text or layout changes.
 - Players should never tap something and have it just happen. Risky or targeted actions open a prompt that explains the outcome and lets the player choose.
 - Prompts must fit a phone screen without scrolling. Menus can scroll.
-- No main menu screen.
 - Screenshots the owner shares from other games are layout references only. Make original versions.
 - Crying in prison must cost a lot of respect.
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (Movie director, round two: own scripts, big studios, budget ratings, a real awards season) – 2026-12-25, Claude
+**What the owner asked for:** "I want the person to be able to generate they're own script that either appeals to the studio or doesn't and if it doesn't they have a choice to independently produce it and spend they're own money... direct movies for big studios that are already established and they can make millions... The budget should reflect different aspects of filming if they spend more money on VFX then that should get a higher rating... more options and routes". Then: "I want awards just like they do in real [life]", "make sure it splits it up so it doesn't overload the player", and "no major things should happen in the background" (a life story line should come from a prompt the player saw).
+
+**What changed for the player (web only):**
+- **Your Scripts:** one new script a year, up to five in the drawer, from age 14. Choose film or show, genre, size, audience, main character, theme, tone and ending. The game gives it a title and a story line, a script score and a separate studio-appeal score. Rework it once a year (up to draft 4): better (usually +7) or easier to sell (appeal +12, script −4). Selling, pitching and paying for it need age 18.
+- **Pitch it** to five made-up studios (Titan Harbor, Lantern & Lark, Obsidian Row, Whitmore Royal, Juniper Nine). Each has genres and a tone it likes and looks at a draft once. They say yes, say yes if you change it (script −6), or pass and say why. Pitches share the four-a-year limit.
+- **Pay for it yourself** (films only): $100,000 to $150M of your own money. From reputation 12, investors can match you and keep 60% of what comes back. When it's finished you see a test screening and choose: sell it for a fixed price, share it with a distributor (35% of tickets to you), or release it yourself (50%, but in 30 to 95% of theaters). Money left over comes back. Only profit is taxed. **Sell the script** instead, and someone else directs it one or two years later.
+- **Big Studios:** a relationship bar for each, one opening a year in a running film series, about $800K to $22M in fees plus 25% if it's a hit. Needs reputation 42 / craft 36 / 1 feature, or 62 / 52 / 2 for the largest. Lunch once a year. They can phone you with an offer (reputation 50+, at most every three years). A three-film deal (relationship 55, reputation 50) pays 25% more and blocks other work.
+- **Your idea:** every pitch asks for a tone and a theme. You've heard one thing they want. The right idea adds up to 20%, a tone that doesn't suit the genre costs 14%.
+- **Budget:** five sliders now (visual effects, sets and costumes, camera and lighting, music and sound, marketing). Each shows its own rating, live. Dots show what the genre's fans care about. The ratings drive reviews and audience, the release card names the best or worst part, and past films keep all five.
+- **Awards:** six ceremonies for films (Harbor Lights Festival, Critics' Table, Compass, Crowd Choice, Royal Crest, Golden Lantern) and four for shows (Critics' Table, Compass, Crowd Choice, Prime Beacon). Categories: picture, director, screenplay, actor, actress, supporting actor and actress, visual effects, production design, cinematography, score, drama / comedy / limited series, series direction and writing. Acting and directing share the season: **one card with all nominations, one card with all results, once a year**, then a speech at most every three years. Early wins raise the odds on the big night. A campaign costs $60,000 and adds 5%. A big win adds 20% to directing fees for three years.
+- **The Burnt Popcorns:** a flop with poor reviews can be up for Worst Director. Go or stay home, and choose a speech. In a year with real nominations it is a line on the same card.
+- **Also new:** sequels to your own hits, Quick Jobs (commercial, music video, TV episode; two a year), Past Cast, Your Awards, four more kinds of trouble on set, age ratings, and a fuller release card.
+- **Nothing major happens in the background:** releases, lost projects, a sold script coming out, a film deal ending and a cast member's death each show a card. Acting: a film you were in can now be nominated without you, and that shows on the season card too (it used to happen silently).
+- Acting award names changed from "Best Lead Performance" to Best Actor / Best Actress, and "Best Series" to drama or comedy.
+
+**How it works (code):**
+- Web: `work.js` → new `DIR` tables (`part`, `scale`, `want`, `praise`, `pan`, `tone`, `theme`, `hero`, `plot`, `word`, `end`, `rated`, `majors`); `dirRate`, `dirFit`, `dirWrite`, `dirAppeal`, `dirBuyOdds`, `dirGreen`, `dirFinish`, `dirSellResolve`, `dirBig`, `dirCall`, `dirJob`, `dirRefund`, `dirVerdict`; `dirRelease(route)`; screens `dirDrawerScreen`, `dirScriptPage`, `dirStudiosScreen`, `dirStudioScreen`, `dirAwardsScreen`, `dirPalsScreen`. Awards: `AWARD_BODIES`, `awardBodies`, `awardAdd`, `awardSeason`, `awardRows`, `awardResolve`, `dirNominate`, `dirAwardWon`. `ui.js` → ratings in `splitHtml` / `splitMove`, `H.dir` opens a new script's page. `screens2.js` → screen ids `dirscripts2`, `dirscript`, `dirstudios`, `dirstudio`, `dirawards`, `dirpals`.
+- `awardSeason` runs once a year from `actorAnnual`, after `dirYear`. Small ceremonies are marked `minor` on `a.awards` and `d.awards`; they don't count toward pay, legacy honors or the career win taper.
+- New optional save fields on `c.dir`: `scripts`, `wrote`, `sid`, `sold`, `stu`, `big`, `fr`, `deal`, `hot`, `noms`, `worst`, `rang`; `c.spoke`. Old saves load without them.
+- `DIR.spend` and `DIR.mix` are kept only because the iPhone version still reads them.
+
+**Web ↔ Swift parity:** round two is web only. **Swift TODO (next iPhone batch):** everything in this entry. The iPhone has round one, which built on a GitHub Mac (run 51843220199, commit 9a430b9), but its screens have not been looked at.
+
+**Tests:** `web/test/director.js` updated, new `web/test/director_studios.js` (taps every new row and popup, checks each fits 375×667, a year with more than 20 nominations on one card, money rules): pass. `award_balance.js` and `award_teamwork.js` updated because a film can now be nominated without you: pass. The other older web tests pass; `play.js` needs about three minutes and only ran out of time in the batch. 70,000 random commands: no crashes, broken numbers or free money. Simulated careers, 40 each: average stats played carefully 14% flops, 52% hits, median 3 Best Director wins; stats of 90 give 13% and 72%, 7 wins; careless play 38% flops and a small career. Paying for your own films with a large fortune loses 14% on average with average stats and breaks even with stats of 90; small films ($5M or less) gave a skilled director about 50% back on average in an earlier run, mostly from rare breakouts. Swift, after merging the main menu work: 178 of 179 engine tests passed; `testDevConsole` failed once and then passed 12 times (random life, see Known bugs).
+
+**Files touched:** `web/src/{work,engine,screens2,ui}.js`, `web/src/shell.html`, `web/dist/index.html`, `web/test/{director,director_studios,award_balance,award_teamwork}.js`, `TrueLife/Resources/Content/world.json`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the owner has not approved the release. Owning a studio is not built. New buttons have no pictures because none of the existing ones fit.
 
 ### Added (Movie director career) – 2026-12-25, Claude
 **What the owner asked for:** "Let's start with the movie director career. Lets link this into the actor career in areas that make the most sense... let's build our own twist on it. We find our own cast that have they're own reputation and pay needs. You allocate the budget with sliders but obv there's a budget that needs to be followed. You win awards for having high performing titles and shows. I think it would be cool to manage budgets as well."
@@ -217,6 +255,196 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 **Not done / follow-ups:** The owner has not approved the release. iPhone batch: build in Xcode, run the 13 new screen-tour steps, and check the look, above all the budget sliders. New buttons have no pictures yet because none of the existing ones fit. Producing and owning a studio are not built.
 
+### Added (Main menu, saved lives, past lives and settings on iPhone) – 2026-12-25, Claude
+**What the owner asked for:** the main menu and settings page, approved after the owner saw the pictures; iPhone kept up with the web version.
+
+**What changed for the player:**
+- iPhone only: the same menu as the web version. The ☰ in the TRUELIFE bar opens New Life, Saved Lives (up to 20), Past Lives (newest 100) and Settings (Bigger Text, Animations, Undo Button, Vibration). The web entry below has the full behavior.
+- Nothing changes on the web or Android.
+
+**How it works (code):**
+- Web: None.
+- Swift: `Core/Library.swift` → `GameLibrary`, `SavedLife`, `PastLife`, `GameSettings`. `Views/MenuScreens.swift` → the pages. `App/GameStore.swift` → `keepLife`, `openLife`, `lifeAct`, `freshLife`. `Theme.swift` → `Motion.off`, set by the Animations switch.
+- New data: file `truelife-library-v1.json`; settings in UserDefaults; optional save field `lid`. Old saves still load.
+
+**Web ↔ Swift parity:** the menu is done in both. Turn back the clock is still web only.
+
+**Tests:** new `testLibraryKeepsLives` in `CoreTests.swift`. On GitHub (run 51841837204, commit 1ba4e45): engine tests passed, the app built, and the screen tour finished its 200 screens; the menu and gravestone pictures were checked by eye. The Swift code here is the same as in that run. Not run on a real iPhone.
+
+**Files touched:** `TrueLife/Core/Library.swift`, `TrueLife/Core/Models.swift`, `TrueLife/Core/Art.swift`, `TrueLife/App/GameStore.swift`, `TrueLife/Theme/Theme.swift`, `TrueLife/Views/MenuScreens.swift`, `TrueLife/Views/MainView.swift`, `TrueLife/Views/RootView.swift`, `TrueLife/Views/Screens.swift`, `TrueLife/Views/PeopleScreens.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `Tests/ScreenTour/ScreenTour.swift`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the Swift port of Turn back the clock was written before saved lives existed. It must keep its past years per life (`lid`).
+
+### Added (turn back the clock: choose how many years to go back) – 2026-12-25, Claude
+**What the owner asked for:** "Add a pop up when someone wants to de-age and basically just mirror this picture", with a screenshot of a panel of checkbox rows and one big button.
+
+**What changed for the player:**
+- The red minus button no longer undoes a year at once. It opens "Turn Back the Clock": "Everything since then will be undone.", then one row each for 1, 3, 5, 10, 15 and 20 years ago with the age then, a green "Go Back" button and a round X at the top left.
+- 1 year is ticked at first. A row shows only when this life still has that year, so a 4-year-old sees 1 and 3 years ago. A child you continue as starts with no past years, as before.
+- Going back returns the whole life to how it was at the end of that age: money, stats, people, job and life story. The years after it are gone, and what happens next is rolled again, as before.
+- Each saved life keeps its own past years: switch lives in the Main Menu and you can still go back in each. Deleting a life deletes them.
+- The game now remembers 20 years (was 10). Lives already under way offer the longer choices once enough years have passed.
+- The headstone link now reads "Turn back the clock" and the death summary button "Turn Back the Clock"; both open the same prompt.
+- New original picture: an hourglass with a back arrow, used only here.
+
+**How it works (code):**
+- Web: `web/src/ui.js` → `undoPack`/`undoUnpack` (one year as state plus log years), `undoWrite`/`undoRead` (disk format), `undoLoad`, `undoClear` (was `undoSet(null)`), `undoPush`, `backChoices`, `clockHtml`; handlers `undo` (opens the prompt), `backpick`, `backclose`, `backgo`. `ui.back` holds the ticked choice while it is open. `web/src/shell.html` → `.ov.deep`, `.mdl.clock`, `.ck*`.
+- Same save key, `truelife.undo.v3`. Each log year is written once and shared between the past years, because the log is most of a save. The old plain list of whole states still loads.
+- Saved lives: `yearsKeep`, `yearsTake`, `yearsDrop` hold a life's past years under `truelife.years.<lid>` while another life is played; `keepLife`, `playLife` and the delete button call them.
+- When browser storage is full, `dropYears` first removes the past years of the saved life left longest ago, then `save()` drops the oldest years of the life being played.
+- Swift: no code change. The new picture is copied to `TrueLife/Resources/Icons` because `icon_audit.js` checks that both inventories match (851 each).
+
+**Web ↔ Swift parity:** web only (Swift TODO: the prompt, 20 kept years and the new labels).
+
+**Tests:** `web/test/undo.js` rewritten: choices by age, X and Escape, reload, five screen sizes from 320×520 to 430×932, a full restore ten years back, the headstone, switching and deleting saved lives, old saves and full storage. `web/test/main_menu.js`: its full-storage check uses the new past-year format. `android/test/page.js`: the phone's Back button closes the prompt, and going back works from the app's own files. All PASS. motion, popup_fit, art_unique, icon_audit, icon_audit_ui, grave_shot, generations and playtest_fixes also pass.
+
+**Files touched:** `web/src/ui.js`, `web/src/screens2.js`, `web/src/shell.html`, `web/src/art.js`, `web/dist/index.html`, `web/test/undo.js`, `web/test/main_menu.js`, `android/test/page.js`, `web/assets/icons/turn_back_clock.png`, `TrueLife/Resources/Icons/turn_back_clock.png`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the iPhone version, in the next iPhone batch.
+
+### Added (Main menu, saved lives, past lives and settings) – 2026-12-25, Claude
+**What the owner asked for:** "a fully retrofitted menu. Keep it basic for now … just some kind of menu/setting page would be sweet." The owner's screenshots of another game were references only.
+
+**What changed for the player:**
+- A slim TRUELIFE bar at the top of the main screen with a ☰ button that opens the Main Menu.
+- New Life keeps the life you're playing instead of losing it. The profile page's "Start a New Life" does the same, so its "Abandon this life" question is gone. The setup screen's X always goes back, also at age 0 and from the gravestone, and closing it no longer clears your undo steps.
+- Saved Lives (up to 20): tap one to play it or delete it. Switching keeps the life you leave.
+- Past Lives (newest 100): finished lives with birthplace, cause of death, career, net worth, story and accomplishments. Counts lives finished from now on, including a parent when you continue as their child.
+- Settings: Bigger Text (life story 14 → 18, small print 12 → 15), Animations, Undo Button (the red minus), Vibration (web shows it only where the browser can vibrate, so not on iPhone Safari).
+- The gravestone's "Main Menu" button opens the Main Menu; closing it returns to the gravestone.
+
+**How it works (code):**
+- Web: `ui.js` → `SET`, `LIVES`, `PAST`, `lifeId`, `lifeInfo`, `pastInfo`, `pastLives`, `keepLife`, `playLife`, `freshUi`; `save()` now drops old undo steps when the browser's storage is full instead of losing the save, and returns false if it still can't. `screens2.js` → `menuScreen`, `livesScreen`, `pastScreen`, `pastLifeScreen`, `settingsScreen`. `shell.html` → `#topbar`, `.bigtext`, `.still`. Keys: `truelife.settings.v1`, `truelife.lives.v1`, `truelife.past.v1`.
+- Swift (not in this push, on `claude/project-thread-emwuxz`): `Core/Library.swift` (`GameLibrary`, `SavedLife`, `PastLife`, `GameSettings`), `Views/MenuScreens.swift`, `App/GameStore.swift` (`keepLife`, `openLife`, `lifeAct`, `freshLife`). File: `truelife-library-v1.json`; settings in UserDefaults.
+- New save field `lid` (optional, `S.lid`): the life's own id. Old saves get one when first needed. The save format is otherwise unchanged.
+- The Animations switch turns off the prompt, bar and page motion too: `calmMotion()` (web) and `Motion.calm` (Swift) are also true when it is off. New motion code should check those.
+- Icons: `new_life_identity` (New Life) and `tombstone` (Past Lives), both drawn for this earlier and unused until now. Saved Lives and Settings are blank.
+
+**Web ↔ Swift parity:** web here; Swift followed in the entry above dated the same day. Android gets it from the web game.
+
+**Tests:** new `web/test/main_menu.js` (29 checks: taps through every page, restarts, deleting, dying, continuing as a child, a full list, full storage, two phone sizes): pass. `web/test/grave_shot.js` follows the new Main Menu button: pass. The other web tests passed before the last small edits and the merge of the motion work; the ones closest to it were run again after and pass. The long playtest simulations were not run. No Swift changed in this push.
+
+**Files touched:** `web/src/ui.js`, `web/src/screens2.js`, `web/src/shell.html`, `web/src/art.js`, `web/src/art_fn.js`, `web/dist/index.html`, `web/test/main_menu.js`, `web/test/grave_shot.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the game has no sound, so there is no sound setting.
+
+### Added (Android app joins the dev branch, with the new animations and icons) – 2026-12-25, Claude
+**What the owner asked for:** the Android port, passively and in batches.
+
+**What changed for the player:**
+- Android: the new popup and stat bar animations and the button icon cleanup, straight from the web game.
+
+**How it works (code):**
+- The Android work (five entries below) moves from its own branch to the dev branch, approved by the owner on 2026-12-25. Back ignores the fading copies in `#ghosts`, which have no ids or `data-a`.
+
+**Web ↔ Swift parity:** Not affected.
+
+**Tests:** `android/test/page.js` passes; `android/test/screens.js` looked at 11,355 screens and popups with 0 problems. GitHub run 51841589535: all 6 emulator tests pass.
+
+**Files touched:** `CHANGELOG.md`.
+
+**Not done / follow-ups:** None.
+
+### Changed (Android app uses the web game's own popup fit) – 2026-12-25, Claude
+**What the owner asked for:** the Android port, passively and in batches.
+
+**What changed for the player:**
+- Nothing. Tall popups still shrink to fit on Android; the web game now does it itself (`fitPop`, commit `fac0f50`), so the Android copy is gone.
+
+**How it works (code):**
+- Android: the popup block in `android/page/android.js` and the `#modal` CSS in `android/tools/build_page.py` are removed. The dev branch is merged in.
+- Web and Swift: None.
+
+**Web ↔ Swift parity:** Not affected.
+
+**Tests:** `node android/test/page.js` and `node android/test/screens.js` pass with the web fix alone.
+
+**Files touched:** `android/page/android.js`, `android/tools/build_page.py`, `android/README.md`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the rest of batch 5 in `android/README.md`.
+
+### Added (Android app, batch 4 and the start of batch 5: speed check and release build) – 2026-12-25, Claude
+**What the owner asked for:** the Android port, passively and in batches.
+
+**What changed for the player:**
+- Nothing in the web or iPhone game.
+- Android release version only: the DEV tab and console are hidden. The test version keeps them.
+
+**How it works (code):**
+- Android: `build_page.py --players` hides the console. `app/build.gradle.kts` packs the page once per build type (`packDebugGame`, `packReleaseGame`) and shrinks the release build. GitHub makes the unsigned release build on every push.
+- Web and Swift: None.
+
+**Web ↔ Swift parity:** Not affected.
+
+**Tests:** desktop Chromium slowed six times: start 1.1 to 2.4 s, ageing up 0.14 to 0.20 s from age 25 to 95, opening a menu 0.05 to 0.21 s. No speed change was needed. `page.js` and `screens.js` pass. Not measured on a real phone.
+
+**Files touched:** `android/app/build.gradle.kts`, `android/tools/build_page.py`, `android/README.md`, `.github/workflows/android-build.yml`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the rest of batch 5 in `android/README.md`. The owner needs a Google Play developer account and must choose the permanent app ID.
+
+### Added (Android app, batch 3: every screen fits every phone) – 2026-12-25, Claude
+**What the owner asked for:** the Android port, passively and in batches.
+
+**What changed for the player:**
+- Nothing in the web or iPhone game.
+- Android only: a popup taller than the screen shrinks until all of its buttons show (down to 60%, then it scrolls). Before this, 29 kinds of popup (cars, homes, businesses for sale, Emigrate, dating, Rent Markup and others) were cut off on small phones or in split screen.
+- Android only: a phone whose Android System WebView is older than version 108 gets an "Update needed" message with an "Open Play Store" button.
+
+**How it works (code):**
+- Android: `android/page/android.js` measures the popup after each change and sets its zoom. `MainActivity.askForUpdateIfTooOld()` shows the update message.
+- Web and Swift: None.
+
+**Web ↔ Swift parity:** Not affected. The web page in a browser still has the tall popups on screens shorter than about 660, which is outside the 375×667 rule.
+
+**Tests:** new `android/test/screens.js` opens about 11,350 menus and popups across six kinds of life (child, teen, grown, rich and famous, prisoner, old) at 320×520, 360×592, 412×843, 600×912 and 412×480. It fails on anything cut off, a button with no handler or a script error. Seeds 7 and 11: 0 problems. It now runs on GitHub too. Batches 1 and 2 passed all 6 emulator tests on GitHub (run 51835211795). The "Update needed" message has not been seen on an old phone.
+
+**Files touched:** `android/` (`page/android.js`, `tools/build_page.py`, `test/screens.js`, `MainActivity.kt`, `strings.xml`, `GameTest.kt`, `README.md`, `.gitignore`), `.github/workflows/android-build.yml`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** batches 4 and 5 in `android/README.md`.
+
+### Added (Android app, batch 2: safer saves) – 2026-12-25, Claude
+**What the owner asked for:** the Android port, passively and in batches.
+
+**What changed for the player:**
+- Nothing in the web or iPhone game.
+- Android only: a life is kept in the app's own files, so it is still there after the app is closed, killed or updated. Android's own backup includes it, so it can move to a new phone. Undo is kept the same way.
+
+**How it works (code):**
+- Android: `android/page/saves.js` runs before the game and sends `localStorage` calls for `truelife.` keys to `SaveStore.kt`, which writes one file per key under `files/saves` in order, on its own thread, and keeps the previous save if a write is cut short. `MainActivity.onStop` waits for writes to finish. `backup_rules.xml` and `data_extraction_rules.xml` back up only that folder.
+- `theme.xml`: a comment that stopped the first build is fixed.
+- Web and Swift: None. Save format unchanged.
+
+**Web ↔ Swift parity:** Not affected.
+
+**Tests:** `android/test/page.js` also checks that saves reach the app's files, and that the life and Undo work after reopening: all pass. `GameTest.kt` adds `lifeSurvivesReopening` (wipes the browser storage first) and `saveStoreKeepsTheNewestValue`; see the "Android app build" run for this commit. Restoring a backup on a second phone has not been tried.
+
+**Files touched:** `android/` (`page/saves.js`, `SaveStore.kt`, `MainActivity.kt`, `AndroidManifest.xml`, `res/xml/`, `res/values/theme.xml`, `tools/build_page.py`, `test/page.js`, `GameTest.kt`, `README.md`), `CHANGELOG.md`.
+
+**Not done / follow-ups:** batches 3 to 5 in `android/README.md`.
+
+### Added (Android app, batch 1: the game runs in an Android app) – 2026-12-25, Claude
+**What the owner asked for:** "start porting over an Android version as well ... passively port an Android version so when it comes to it we don't have to do it all at once", in batches, with Claude taking the lead.
+
+**What changed for the player:**
+- Nothing in the web or iPhone game.
+- New Android app (Android 8 and later): the same game and look as the web version, fully offline, with the iPhone app's icon and the game's own font inside the app.
+- The phone's Back button closes the open popup, then steps back one menu at a time, then puts the app in the background. An event that needs an answer stays on screen.
+- The game sits clear of the status bar, camera cutout, navigation bar and keyboard. Portrait only on phones, like the iPhone app.
+
+**How it works (code):**
+- Approach: a WebView shell, not a Kotlin rewrite, so new features never need a third port.
+- Web: `web/build.py` → the page-making steps moved into `page()`, which the Android build also calls. `web/dist/index.html` is unchanged.
+- Android: `MainActivity.kt` opens the packed page, pads for the system bars, passes Back to the page, and reopens the game if Android stops the page to free memory. `android/tools/build_page.py` swaps the Google font links for `TrueLife/Resources/Fonts`, turns off the browser's blue tap box and text selection, and adds `android/page/android.js` (`androidBack()`). The Gradle task `packGame` runs it on every build.
+- Swift: None.
+- No save changes. Saves use the same browser storage as the web game until batch 2.
+
+**Web ↔ Swift parity:** Not affected. Popups added to the web game need a way out that Back can find; see `android/README.md`.
+
+**Tests:** `node android/test/page.js` plays the packed page at 360×592, 360×752, 412×843 and 600×912: all pass. `GameTest.kt` plays the real app in an Android 15 emulator on GitHub (offline start and fonts, ten years of life, Back, system bars); see the "Android app build" run for this commit. The app can't be compiled in Claude's container, only on GitHub.
+
+**Files touched:** `android/` (new), `.github/workflows/android-build.yml` (new), `web/build.py`, `CHANGELOG.md`, `AGENTS.md`.
+
+**Not done / follow-ups:** batches 2 to 5 in `android/README.md`. Before Google Play: a permanent app ID (still `com.example.truelife`), signing, and hiding the DEV console.
 ### Added (smooth motion for prompts and stat bars) – 2026-12-25, Claude
 **What the owner asked for:** more animations for popups "and stuff", nothing snappy, cool animations of the stat bars going up or down and of the prompt boxes themselves.
 

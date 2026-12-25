@@ -38,7 +38,9 @@ enum Motion {
     static let open = 0.44, close = 0.24, swapWait = 0.08, row = 0.26
     static let bar = 0.75, barFast = 0.3, barHold = 0.35, barWait = 0.22, log = 0.38
     /// Settings → Accessibility → Reduce Motion: things only fade, and bars go straight to their value.
-    static var calm: Bool { UIAccessibility.isReduceMotionEnabled }
+    static var calm: Bool { off || UIAccessibility.isReduceMotionEnabled }
+    /// The game's own switch: Main Menu → Settings → Animations.
+    static var off = false
     static func ease(_ d: Double) -> Animation { .timingCurve(0.2, 0.8, 0.25, 1, duration: d) }
 
     /// How a prompt arrives and leaves. Good news springs up, bad news drops in, love beats, everything else rises.

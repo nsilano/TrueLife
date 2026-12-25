@@ -9,6 +9,7 @@ struct MainView: View {
         let _ = store.rev
         NavigationStack(path: $path) {
             VStack(spacing: 0) {
+                TopBar { path.append(.menu) }
                 Header(onTap: { path.append(.me) })
                 LifeLog()
                 if let t = store.toast { Toast(text: t).transition(.move(edge: .bottom).combined(with: .opacity)) }
@@ -22,6 +23,8 @@ struct MainView: View {
             .onChange(of: store.rev) { _, _ in
                 if let r = store.navRequest { store.navRequest = nil; path.append(r) }
             }
+            .onChange(of: store.homeTick) { _, _ in path = [] }
+            .onChange(of: path) { _, p in if p.isEmpty { store.menuOverGrave = false } }
         }
         .tint(Theme.yellow)
         .environment(\.barsHeld, store.popupKey != nil)
@@ -80,17 +83,19 @@ struct Header: View {
 }
 
 struct LogEntryRow: View {
+    @Environment(GameStore.self) private var store
     let e: LogEntry
     @State private var open = false
     var body: some View {
         let parts = (e.detail ?? "").components(separatedBy: "\u{1}")
+        let big = store.settings.bigText, small: CGFloat = big ? 15 : 11
         VStack(alignment: .leading, spacing: 2) {
-            Text(e.text).font(Theme.font(14)).foregroundStyle(Theme.text)
-            if let d = parts.first, !d.isEmpty { Text(d).font(Theme.font(11)).foregroundStyle(Theme.muted) }
+            Text(e.text).font(Theme.font(big ? 18 : 14)).foregroundStyle(Theme.text)
+            if let d = parts.first, !d.isEmpty { Text(d).font(Theme.font(small)).foregroundStyle(Theme.muted) }
             if parts.count > 1 {
                 Button(open ? "Hide details" : "Show all \(parts[1].split(separator: "\n").count) actions") { open.toggle() }
                     .font(Theme.font(12, .semibold)).foregroundStyle(Theme.coral).buttonStyle(.plain)
-                if open { Text(parts[1]).font(Theme.font(11)).foregroundStyle(Theme.muted) }
+                if open { Text(parts[1]).font(Theme.font(small)).foregroundStyle(Theme.muted) }
             }
         }
         .padding(.leading, 10).overlay(alignment: .leading) { Rectangle().fill(Theme.divider).frame(width: 3) }
@@ -106,7 +111,7 @@ struct LifeLog: View {
                 LazyVStack(alignment: .leading, spacing: 6) {
                     ForEach(log) { y in
                         if !y.e.isEmpty {
-                            Text("Age \(y.age)").font(Theme.font(16, .heavy)).foregroundStyle(Theme.coral).padding(.top, 8)
+                            Text("Age \(y.age)").font(Theme.font(store.settings.bigText ? 20 : 16, .heavy)).foregroundStyle(Theme.coral).padding(.top, 8)
                             ForEach(y.e) { e in
                                 LogEntryRow(e: e).transition(.opacity.combined(with: .offset(y: 14)))
                             }
@@ -153,7 +158,7 @@ struct BottomBar: View {
                 .shadow(color: Theme.coral.opacity(0.5), radius: 10).offset(y: -12)
             }.disabled(store.game.s.pending != nil || !store.c.alive)
             .overlay(alignment: .topLeading) {
-                if store.canUndo && store.c.alive {
+                if store.canUndo && store.c.alive && store.settings.undoButton {
                     Button { store.undo() } label: {
                         VStack(spacing: -1) {
                             Image(systemName: "minus").font(.system(size: 15, weight: .heavy))
@@ -196,12 +201,11 @@ struct BottomBar: View {
 struct DeathView: View {
     @Environment(GameStore.self) private var store
     @State private var picking = false
-    @State private var tomb = true
     var body: some View {
-        let c = store.c, g = store.game
+        let c = store.c, g = store.game, tomb = store.graveSeen != store.graveKey
         ZStack {
             Theme.background.opacity(0.98).ignoresSafeArea()
-            if tomb { TombView { withAnimation(.easeOut(duration: 0.25)) { tomb = false } }.transition(.opacity) } else {
+            if tomb { TombView { withAnimation(.easeOut(duration: 0.25)) { store.graveSeen = store.graveKey } }.transition(.opacity) } else {
             ScrollView {
                 if picking { heirPicker(g) } else {
                     VStack(spacing: 14) {
@@ -234,7 +238,7 @@ struct DeathView: View {
                         }.buttonStyle(.plain).disabled(kids.isEmpty).opacity(kids.isEmpty ? 0.4 : 1)
                         if kids.isEmpty { Text("No living children to continue as.").font(Theme.font(13)).foregroundStyle(Theme.muted) }
                         BlueButton(text: "Start a New Life") { store.quickLife() }
-                        BlueButton(text: "Main Menu") { store.startOver() }
+                        BlueButton(text: "Main Menu") { store.openMenuFromGrave() }
                         if store.canUndo { BlueButton(text: store.undoCount > 1 ? "Undo last year (\(store.undoCount))" : "Undo last year") { store.undo() } }
                     }.padding(20)
                 }
