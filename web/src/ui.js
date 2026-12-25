@@ -268,8 +268,8 @@ function modalBars(m){let h="";
 const splitTone=x=>"background:"+barColor(x);
 // Sliders that share one pot of money: pushing one up can never take more than what is left.
 const splitRate=(j,m)=>{const p=C().dir?.proj;return p?dirRate(p,j,{[j]:m}):0};
-function splitHtml(f){let used=0;return f.items.map(([n,v],j)=>{used+=v;return`<label class="rbl spl"><span>${esc(n)}</span><b id="${f.id}m${j}">${money(Math.floor(f.total*v/100))}</b>${f.rate?`<em id="${f.id}q${j}" style="${splitTone(splitRate(j,Math.floor(f.total*v/100)))}">${splitRate(j,Math.floor(f.total*v/100))}</em>`:""}</label><input type="range" id="${f.id}${j}" class="rsl" min="0" max="100" step="1" value="${v}" data-split="${f.id}" data-tot="${f.total}" data-n="${f.items.length}" aria-label="${esc(n)}">`}).join("")+`<label class="rbl spl sum"><span>${esc(f.label)}</span><b id="${f.id}r">${money(f.total-f.items.reduce((n,x)=>n+Math.floor(f.total*x[1]/100),0))}</b></label>`}
-function splitMove(t){const id=t.dataset.split,n=+t.dataset.n,tot=+t.dataset.tot,L=[...Array(n)].map((_,j)=>$(id+j)),rest=L.reduce((s,e)=>s+(e===t?0:+e.value),0);if(+t.value>100-rest)t.value=100-rest;let sum=0;L.forEach((e,j)=>{const m=Math.floor(tot*+e.value/100);sum+=m;$(id+"m"+j).textContent=money(m);const q=$(id+"q"+j);if(q){const x=splitRate(j,m);q.textContent=x;q.style.cssText=splitTone(x)}});$(id+"r").textContent=money(tot-sum)}
+function splitHtml(f){let used=0;return f.items.map(([n,v,w],j)=>{used+=v;return`<label class="rbl spl"><span>${esc(n)}${w?`<small>${esc(w)}</small>`:""}</span><b id="${f.id}m${j}">${money(Math.floor(f.total*v/100))}</b>${f.rate?`<em id="${f.id}q${j}" style="${splitTone(splitRate(j,Math.floor(f.total*v/100)))}">Rating ${splitRate(j,Math.floor(f.total*v/100))}/100</em>`:""}</label><input type="range" id="${f.id}${j}" class="rsl" min="0" max="100" step="1" value="${v}" data-split="${f.id}" data-tot="${f.total}" data-n="${f.items.length}" aria-label="${esc(n)}">`}).join("")+`<label class="rbl spl sum"><span>${esc(f.label)}</span><b id="${f.id}r">${money(f.total-f.items.reduce((n,x)=>n+Math.floor(f.total*x[1]/100),0))}</b></label>`}
+function splitMove(t){const id=t.dataset.split,n=+t.dataset.n,tot=+t.dataset.tot,L=[...Array(n)].map((_,j)=>$(id+j)),rest=L.reduce((s,e)=>s+(e===t?0:+e.value),0);if(+t.value>100-rest)t.value=100-rest;let sum=0;L.forEach((e,j)=>{const m=Math.floor(tot*+e.value/100);sum+=m;$(id+"m"+j).textContent=money(m);const q=$(id+"q"+j);if(q){const x=splitRate(j,m);q.textContent="Rating "+x+"/100";q.style.cssText=splitTone(x)}});$(id+"r").textContent=money(tot-sum)}
 // Popups never have a website-style X: the close button turns into a "Never mind" option at the bottom.
 function renderModal(){renderModal1();$("modal").classList.toggle("deep",!!ui.back);fitPop()}
 function renderModal1(){renderModal0();const m=$("mdl"),x=m&&m.querySelector(".pclose");if(!x)return;
@@ -557,7 +557,7 @@ function personalityCard(){const c=C();if(c.age<3)return"";const bits=Object.key
  return card("Personality",bits+`<div class="muted" style="font-size:14px;margin-top:6px"><b>${esc(words)}</b></div>`)}
 function groupScreen(id){const c=C(),G=GRPS[id];if(!G)return{title:"Activities",html:""};let h="";ui._ph=0;
  if(id==="mindbody"&&c.age>=8)h+=li({a:"casting",x:"lesson",title:"Acting Classes",icon:"mask",art:"acting_mask",sub:"Acting skill "+(c.actor?.skill||0)+"/100 · "+money(px(150))+(c.age<18?" · Parents pay":""),bar:c.actor?.skill||0});
- if(id==="pets")return{title:G.t,html:petsMenu()};
+ if(id==="pets")return{title:G.t,html:petsMenu()};if(id==="writing")return writingScreen();
  for(const A of ACTS.filter(a=>a.grp===id)){
   if(A.link){if(c.age>=A.min)h+=li({a:"go",x:"group|"+A.link,nav:true,key:"g:"+A.link,icon:A.icon,title:A.t(c.age),sub:A.s(c.age)});continue}
   if(A.rows){let rows=A.rows();if(id==="rehab")rows=rows.filter(r=>c.addict[r[0]]>=20);
@@ -853,6 +853,7 @@ const H={
   body:`Your ${TAB_NAMES[x].toLowerCase()} will have to wait until you're out. ${c.prison.left>=60?"You're serving life.":`${c.prison.left} year${c.prison.left===1?"":"s"} left.`} Everything you can do inside is under Prison.`};renderMain();return}
   ui.stack=[{id:x}];ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain();$("pgbody").scrollTop=0},
  go:x=>{const[id,arg]=split(x);push(id,arg||undefined)},
+ wr:x=>{ui.buy=null;if(x==="cancel"){renderMain();return}const r=writeAct(x);if(r.ok||r.ask)save();out(r)},
  fameact:x=>{ui.buy=null;if(x==="cancel"){renderMain();return}out(fameAction(x))},
  dir:x=>{const f=ui.buy?.form||[],v={};for(const q of f)for(let j=0;j<(q.type==="split"?q.items.length:1);j++){const k=q.type==="split"?q.id+j:q.id,e=document.getElementById(k);if(e)v[k]=e.dataset&&e.dataset.mn?betFromPos(e.value,+e.dataset.mn,+e.dataset.mx):e.value}ui.buy=null;if(x==="cancel"){renderMain();return}const r=dirAction(x,v),t=top();
   if(r.page){ui.stack=[{id:"work"},{id:"director"},{id:"dirscripts2"},{id:r.page,arg:r.arg}];$("pgbody").scrollTop=0}else if(t?.id==="dirscript"&&!C().dir?.proj&&!dirScript(t.arg)){ui.stack.pop();$("pgbody").scrollTop=0}

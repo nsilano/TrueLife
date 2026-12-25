@@ -102,7 +102,7 @@ function volunteer(){const c=C();add("karma",ri(4,8));add("mood",ri(2,4));glow(2
  return R(pick(["You volunteered at a soup kitchen.","You spent a weekend cleaning up the beach.","You helped build a house for a family in need.","You read to kids at the library."]))}
 function hobby(k){const c=C(),H=HOBBIES[k];if(!H)return R("Pick a hobby.",false);
  const talent=k==="coding"||k==="writing"?c.st.smarts:k==="sports"?c.fit:k==="music"?(c.st.smarts+c.st.charm)/2:60;
- const gain=Math.max(2,Math.round(4+talent/15-c.skills[k]/20+ri(-1,2)));c.skills[k]=Math.min(100,c.skills[k]+gain);
+ const gain=Math.max(2,Math.round(4+talent/15-c.skills[k]/20+ri(-1,2)));if(k==="writing")writeGain(gain);else c.skills[k]=Math.min(100,c.skills[k]+gain);
  if(k==="music"&&c.items.some(i=>i.instr))c.skills.music=Math.min(100,c.skills.music+2);
  add("mood",H.mood||1);calm(5);if(H.charm&&ch(.4))add("charm",H.charm);if(H.learn)c.learn=Math.min(40,c.learn+H.learn);if(H.fitness)add("fitness",H.fitness);if(H.health)add("health",H.health);
  let m=pick(H.lines);const s=c.skills[k];

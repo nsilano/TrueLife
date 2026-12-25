@@ -463,7 +463,7 @@ select option{background:#13233A;color:#E6EDF7}select:disabled{opacity:.5}
 
 /* horse races */
 .race .rrow{text-align:center;background:#1b1d20;margin:6px 18px;padding:9px;border-radius:6px;font-size:16px}
-.mdl .rbl.spl{display:flex;justify-content:space-between;margin:2px 0 0}.mdl .rbl.sum{border-top:1px solid #ffffff22;padding-top:6px;margin-top:4px}.mdl .spl+.rsl{margin:0;height:26px}.mdl .spl{align-items:center;gap:8px}.mdl .spl span{flex:1;text-align:left}.mdl .spl em{min-width:30px;padding:0 6px;border-radius:8px;color:#0b1626;font:800 13px/20px "Baloo 2",system-ui,sans-serif;text-align:center}
+.mdl .rbl.spl{display:flex;justify-content:space-between;margin:2px 0 0}.mdl .rbl.sum{border-top:1px solid #ffffff22;padding-top:6px;margin-top:4px}.mdl .spl+.rsl{margin:0;height:26px}.mdl .spl{align-items:center;gap:8px}.mdl .spl span{flex:1;text-align:left}.mdl .rbl.spl:has(small){display:grid;grid-template-columns:1fr auto;gap:0 8px;line-height:18px}.mdl .rbl.spl:has(small) span{display:contents}.mdl .spl small{grid-row:2;text-align:left;font-size:12px;font-weight:600;color:#9aa4b2}.mdl .rbl.spl:has(small) b{grid-row:1;grid-column:2;text-align:right}.mdl .rbl.spl:has(small) em{grid-row:2;grid-column:2;justify-self:end;font-size:12px;line-height:18px;white-space:nowrap}.mdl .spl em{min-width:30px;padding:0 6px;border-radius:8px;color:#0b1626;font:800 13px/20px "Baloo 2",system-ui,sans-serif;text-align:center}
 .race .rbl{display:flex;justify-content:space-between;align-items:baseline}.race .rbl b{font-size:20px;color:#e6edf7}.race .rsl{width:100%;accent-color:#0078D4;height:30px}
 .rtrk{position:relative;margin:6px 22px 8px;height:248px;background:#a2dfb2;border-top:6px double #8c5a2b;border-bottom:6px double #8c5a2b;overflow:hidden}
 .rtrk .rst,.rtrk .rfn{position:absolute;top:0;bottom:0;width:11%;background:#62d587;color:#c8f1d3;font:800 13px "Baloo 2";display:grid;place-items:center;writing-mode:vertical-rl;letter-spacing:.12em}.rtrk .rst{left:0;transform:rotate(180deg)}.rtrk .rfn{right:0;border-left:3px solid #fff}
@@ -2583,7 +2583,7 @@ function volunteer(){const c=C();add("karma",ri(4,8));add("mood",ri(2,4));glow(2
  return R(pick(["You volunteered at a soup kitchen.","You spent a weekend cleaning up the beach.","You helped build a house for a family in need.","You read to kids at the library."]))}
 function hobby(k){const c=C(),H=HOBBIES[k];if(!H)return R("Pick a hobby.",false);
  const talent=k==="coding"||k==="writing"?c.st.smarts:k==="sports"?c.fit:k==="music"?(c.st.smarts+c.st.charm)/2:60;
- const gain=Math.max(2,Math.round(4+talent/15-c.skills[k]/20+ri(-1,2)));c.skills[k]=Math.min(100,c.skills[k]+gain);
+ const gain=Math.max(2,Math.round(4+talent/15-c.skills[k]/20+ri(-1,2)));if(k==="writing")writeGain(gain);else c.skills[k]=Math.min(100,c.skills[k]+gain);
  if(k==="music"&&c.items.some(i=>i.instr))c.skills.music=Math.min(100,c.skills.music+2);
  add("mood",H.mood||1);calm(5);if(H.charm&&ch(.4))add("charm",H.charm);if(H.learn)c.learn=Math.min(40,c.learn+H.learn);if(H.fitness)add("fitness",H.fitness);if(H.health)add("health",H.health);
  let m=pick(H.lines);const s=c.skills[k];
@@ -3585,7 +3585,43 @@ function pilotLicense(arg){const c=C();if(c.age<18)return R("You must be 18.",fa
  add("mood",-4);return R("You flunked your flight test. The instructor looked pale."+examTag(r,n),true,null,{title:"You failed",tone:"no"})}
 
 // ----- Extra activities -----
-function journal(){const c=C();calm(8);add("mood",ri(1,3));c.skills.writing=Math.min(100,c.skills.writing+3);return R(pick(["You wrote in your journal until your hand cramped.","You wrote down everything on your mind and felt lighter.","You looked back at old entries and laughed at yourself."]))}
+function journal(){calm(8);add("mood",ri(1,3));const t=writeGain(2);return R(pick(["You wrote in your journal until your hand cramped.","You wrote down everything on your mind and felt lighter.","You looked back at old entries and laughed at yourself."])+t)}
+// ----- Writing: a natural knack you're born with, plus practice that adds up over years -----
+/** Natural talent, 0 to 100. Set once per character and never changes. */
+function knack(){const c=C();if(c.knack==null){let h=7;for(const x of c.first+c.last+c.city)h=(h*31+x.charCodeAt(0))>>>0;c.knack=h%61+(h>>>9)%41}return c.knack}
+const knackWord=()=>{const k=knack();return k>=80?"Born storyteller":k>=58?"A natural ear":k>=30?"Average":"Words don't come easily"};
+/** What your pages are worth: mostly practice, with a head start for natural writers. */
+const writeTalent=()=>clamp(Math.round(C().skills.writing*.85+knack()*.2));
+/** How much writing skill practice can still add this year. Natural writers learn faster, and it slows down near the top. */
+const writeRoom=()=>Math.max(0,Math.min(100-C().skills.writing,(C().skills.writing>=70?4:7)+Math.round(knack()/20)-yrCount("writeUp")));
+/** Adds practice within the yearly limit and says what happened. */
+function writeGain(n){const c=C(),g=Math.min(writeRoom(),n);for(let i=0;i<g;i++)yrBump("writeUp");c.skills.writing+=g;return g?` Writing skill +${g}.`:c.skills.writing>=100?"":" You've learned all you can about writing this year."}
+const WRITE_ACTS=[["read","Read a Book","Learn from other writers",6,5,2],["story","Write a Short Story","Practice, and maybe get published",10,10,2],["circle","Writers' Group","Share your pages with other writers",16,5,1],["class","Writing Workshop","A weekend with a published author",16,10,1]];
+const writeOdds=()=>Math.max(3,Math.min(80,Math.round(writeTalent()*.8-4)));
+function writeAct(x){const c=C(),[op,arg]=String(x).split("|"),A=WRITE_ACTS.find(a=>a[0]===op);if(!A)return R("Pick an activity.",false);
+ const [,title,,min,e,lim]=A,cost=px(600),used=yrCount("wr:"+op),s=(c.dir?.scripts||[]).filter(s=>!s.group).slice(-1)[0],bar=()=>[["Writing skill",c.skills.writing]];
+ if(c.age<min)return R(`You must be ${min}.`,false);if(used>=lim)return R("You've done that enough this year. Try again next year.",false);
+ const ask=(desc,rows,buttons)=>R("",false,null,{ask:{a:"wr",title,cat:"Writing",icon:"pencil",art:null,desc,rows,meters:bar(),buttons:[...buttons.map(([l,k])=>[l,op+"|"+k]),["Never mind","cancel"]]}});
+ if(!arg){if(op==="read")return ask("What are you in the mood for?",[],[["A great novel","novel"],["A famous movie script","script"],["Something trashy","trash"]]);
+  if(op==="story")return ask("You have an idea and a free weekend. A magazine might want it.",[["Chance it gets published",writeOdds()+"%"]],[["Write it and send it out","send"],["Write it for yourself","keep"]]);
+  if(op==="circle")return ask("Six writers, one table, too many opinions.",[],[["Read your pages out loud","loud"],["Sit back and listen","listen"],...(s?[["Bring "+s.title,"script"]]:[])]);
+  return ask("Two days of classes with someone who has done it for a living.",[["Cost",money(cost)]],[["Pay and go","go"]])}
+ if(op==="class"&&c.money<cost)return R(`You need ${money(cost)} for the workshop.`,false);
+ return act(e,()=>{yrBump("wr:"+op);let m,t="yes",head=title;
+  if(op==="read"){if(arg==="novel"){if(ch(.5))add("smarts",1);m="You finished it at two in the morning and went back to read the first page again."+writeGain(2)}
+   else if(arg==="script"){add("stress",1);m="You read it with a pencil and marked every line that did two jobs at once."+writeGain(3)}
+   else{add("mood",4);calm(4);m="It was terrible. You read it in one sitting."+writeGain(1)}}
+  else if(op==="story"){const n=writeOdds(),up=writeGain(3);if(arg!=="send"){add("mood",2);calm(3);m="You wrote it, read it back, and only winced twice."+up}
+   else if(ch(n/100)){const pay=px(60+writeTalent()*ri(4,9));c.money+=pay;add("mood",6);glow(5);head="Published";m=`A magazine bought your story for ${money(pay)}.`+up}
+   else{add("mood",-3);t="no";head="Rejected";m="The editor sent back a form letter with one kind word written in the corner."+up}}
+  else if(op==="circle"){if(arg==="script"&&s){s.group=1;const g=Math.min(97-s.q,ri(2,5));s.q+=Math.max(0,g);m=`They argued about ${s.title} for two hours. By the end you knew what to fix. Script +${Math.max(0,g)}.`+writeGain(2)}
+   else if(arg==="loud"){if(ch(.3+writeTalent()/160+c.st.charm/500)){add("mood",5);m="The room went quiet, and then everyone talked at once. They loved it."+writeGain(4)}else{add("mood",-4);t="no";m="Someone asked if it was meant to be funny. It wasn't."+writeGain(4)}}
+   else m="You learned more from other people's mistakes than you expected."+writeGain(2)}
+  else{c.money-=cost;add("stress",2);m="The author crossed out half your page, and they were right about all of it."+writeGain(5)}
+  return R(m,true,{kicker:"Writing",title:head,body:m,tone:t,art:null,icon:"pencil",meters:bar()},{title:head,tone:t})})}
+function writingScreen(){const c=C(),room=writeRoom();return{title:"Writing",html:card(null,statRow("Writing skill",c.skills.writing)+il("Natural talent",knackWord())+il("Left to learn this year",room?"+"+room:"Nothing more")+`<div class="muted">Good writers make better scripts, films and shows, and sell more books.</div>`)
+ +WRITE_ACTS.map(([k,t,s,min,e,lim])=>{const done=yrCount("wr:"+k)>=lim;return li({a:"wr",x:k,icon:"pencil",art:null,title:t,sub:c.age<min?`Age ${min}+`:done?"Done this year":k==="class"?s+" · "+money(px(600)):s,tag:energyTag(e),off:c.age<min||done})}).join("")
+ +(c.age>=10?li({a:"do",x:"journal",key:"a:journal",icon:"pencil",title:"Write in a Journal",sub:"Calm and writing skill",tag:energyTag(5)}):"")}}
 const SALON={
  cut:{name:"Barber",cost:60,fresh:3,calm:0,mood:2,sub:"fresh look",text:"You got a fresh cut and the mirror approved."},
  dye:{name:"Dye Job",cost:140,fresh:4,calm:0,mood:3,charm:1,sub:"try a new color",text:"You walked out with a brand new color. Heads turned."},
@@ -3742,6 +3778,7 @@ function setWill(id){const c=C(),p=c.people.find(x=>x.id===id);if(!p)return R("P
 // ----- Activities registry -----
 // grp: submenu it belongs to (null = top level). rows: expands into one row per option, called with the option key.
 const GRPS={
+ writing:{t:"Writing",s:"Become a better writer",icon:"pencil",min:6,hidden:1},
  mindbody:{t:"Mind & Body",s:"Work on self-improvement",icon:"leaf",min:3},
  home:{t:"At Home",s:"Chores, allowance and family",icon:"home",min:5,max:17},
  salon:{t:"Salon & Spa",s:"Take time for yourself",icon:"spark",min:13},
@@ -3771,6 +3808,7 @@ const ACTS=[
  {id:"martial",lim:3,grp:"martial",rows:martialRows,e:15,min:8,icon:"bolt",fn:martialClass},
  {id:"meditate",lim:2,grp:"mindbody",t:a=>a<13?"Quiet Time":"Yoga & Meditation",s:()=>"Lowers stress",e:10,min:6,icon:"leaf",fn:meditate},
  {id:"journal",lim:2,grp:"mindbody",t:()=>"Write in a Journal",s:()=>"Calm and writing skill",e:5,min:10,icon:"pencil",fn:journal},
+ {id:"writelink",grp:"mindbody",link:"writing",t:()=>"Writing",s:()=>"Become a better writer",e:0,min:6,icon:"pencil"},
  {id:"study",lim:2,grp:"mindbody",t:a=>a<13?"Read Books":"Study on Your Own",s:()=>"Smarts over time",e:15,min:4,icon:"book",fn:study},
  {id:"rest",grp:"mindbody",t:()=>"Take It Easy",s:()=>"Calm and mood, once a year",e:0,min:0,icon:"moon",fn:rest},
  {id:"salon",lim:1,grp:"salon",rows:()=>Object.entries(SALON).map(([k,x])=>[k,x.name,C().age>=18?`${money(x.cost)} · ${x.sub}`:"Free"]),e:5,min:13,icon:"spark",fn:salon},
@@ -4361,6 +4399,7 @@ function continueAs(id){const old=C();if(old.alive)return R("You're still alive.
  // The company passes to an adult heir; a child's shares are sold and held for them.
  let extra=0,firm=null,groomed=false;if(sh.assets&&old.biz&&!old.biz.hired&&!sold.has(old.biz)){if(a>=18){firm=n.biz=old.biz;{const h=firm.heir,own=h?.id===k.id;firm.perf=own?40+Math.round(h.ready*.4):40;groomed=own&&h.ready>=50;firm.heir=null;firm.run=null;firm.road=null;firm.qr=null;firm.pull=null;firm.bad=0;firm.out=null;firm.actAt=null;firm.based=firm.invest-bizStake(firm);if(firm.pub){firm.pub.tip=null;firm.pub.ban=null;firm.pub.lock=null}}firm.care=null;firm.wed=null;firm.salary=0;firm.heat=0;firm.fudge=0;firm.at=firm.at||old.country;{const d=n.age-old.age;if(firm.pub)firm.pub.year+=d;for(const p of [...(firm.pat||[]),...(firm.rx?[firm.rx]:[])])if(p.hid)p.old=1;for(const p of firm.pat||[])p.until+=d;if(firm.rx)firm.rx.age+=d;if(firm.openAge!=null)firm.openAge+=d;if(firm.seat)firm.seat+=d;for(const k in firm.seen||{})firm.seen[k]+=d}if(!groomed)for(const s of firm.staff)s.morale=clamp(s.morale-10);got.push("control of "+firm.name)}else{extra=Math.round(bizStake(old.biz)*.9);got.push(money(extra)+" from the sale of "+old.biz.name)}}
  if(speakingCredits(old.actor)>=5){const pay=Math.round((old.actor.residLast||0)*.5);if(sh.assets&&pay>=100)n.royal={pay,left:5,from:old.first+"'s old films"};n.famName={from:old.first,fame:Math.round(Math.max(old.actor.peakFame||0,old.actor.renown||0)*.15)}}
+ if(old.knack!=null)n.knack=clamp(Math.round(old.knack*.5)+ri(0,50));
  if(n.home.type==="parents"&&a>=18)n.home={type:"studio",value:0,mortgage:0,pay:0};
  n.money=sh.cash+extra;const tot=n.money+(sh.assets?P.kept.reduce((s,x)=>s+Math.max(0,x.v),0):0);n.wealth=tot>=1e6?"rich":tot>=5e4?"middle":old.wealth==="rich"?"middle":old.wealth;
  // New life, same save: keep the family line and favorites, reset per-life stats.
@@ -4412,9 +4451,9 @@ function fameAction(cmd){return act(0,()=>{
  const c=C();if(childActorActive())return R("Your parents manage your public appearances until adulthood.",false);const [k,mode]=cmd.split("|"),row=FAME_ACTS.find(x=>x[0]===k),v=fame();
  if(!row||!fameAvailable())return R("You need at least 10% fame to do that.",false);
  if(yrCount("fame:"+k))return R("You've already done this activity this year.",false);
- const cost=px(1000),copies=1000+v*v*2,royalty=px(3000),quote=fameQuote(k,v);
- if(!mode){const desc=k==="book"?"Publish a memoir. Sales depend on your reputation.":k==="crash"?"Start a public rant on a livestream? Fans might rally behind you or turn against you.":row[2]+".";
- const rows=k==="book"?[["Publishing cost",money(cost)],["Royalty per 1,000 copies",money(royalty)]]:k==="crash"?[]:[["Appearance fee",money(quote)]];
+ const cost=px(1000),copies=Math.round((1000+v*v*2)*(.7+writeTalent()*.006)),royalty=px(3000),quote=fameQuote(k,v);
+ if(!mode){const desc=k==="book"?"Publish a memoir. Sales depend on your fame and how well you write.":k==="crash"?"Start a public rant on a livestream? Fans might rally behind you or turn against you.":row[2]+".";
+ const rows=k==="book"?[["Writing skill",c.skills.writing],["Publishing cost",money(cost)],["Royalty per 1,000 copies",money(royalty)]]:k==="crash"?[]:[["Appearance fee",money(quote)]];
  return R("",false,null,{ask:{a:"fameact",icon:row[3],title:row[1],cat:"Fame",desc,rows,buttons:[[k==="book"?"Publish":k==="crash"?"Go live":"Accept",""+k+"|confirm"],["Cancel","cancel"]]}})}
  if(mode!=="confirm")return R("Cancelled.",false);
  if(k==="book"&&c.money<cost)return R("You need "+money(cost)+" to publish.",false);
@@ -7334,8 +7373,8 @@ const dirRate=(p,j,al=p.alloc)=>al?clamp(Math.round(100*(1-Math.exp(-(al[j]||0)/
 /** The whole look and sound of it: the four ratings on screen, weighted by what the genre's fans care about. */
 const dirFit=(p,al=p.alloc)=>al?Math.round(DIR.want[p.genre].reduce((n,w,j)=>n+w*dirRate(p,j,al),0)/100):0;
 const dirMarket=(p,al=p.alloc)=>dirRate(p,4,al);
-/** One to three dots for how much a genre cares about a part. */
-const dirDots=(g,j)=>{const w=j<4?DIR.want[g][j]:0;return w>=33?" •••":w>=20?" ••":w>=10?" •":""};
+/** How much a genre's fans care about a part, in words. */
+const dirCares=(p,j)=>{if(j>3)return p.tier?"Fills seats":"Gets it seen";const w=DIR.want[p.genre][j];return w>=33?"Matters a lot":w>=20?"Matters":w>=10?"Matters a little":"Barely matters"};
 const dirPerfOf=m=>clamp(m.a.perf);
 function dirCastScore(p){const L=p.cast.filter(m=>m.a);if(!L.length)return 0;const r=L.slice(1);return Math.round(r.length?dirPerfOf(L[0])*.55+r.reduce((n,m)=>n+dirPerfOf(m),0)/r.length*.45:dirPerfOf(L[0]))}
 function dirStar(p){const L=p.cast.filter(m=>m.a),f=m=>clamp(m.a.fame+(DIR.quirk.find(q=>q[0]===m.a.quirk)?.[4]||0));if(!L.length)return 0;const r=L.slice(1);return Math.round(r.length?f(L[0])*.65+r.reduce((n,m)=>n+f(m),0)/r.length*.35:f(L[0]))}
@@ -7390,7 +7429,7 @@ function dirWrite(v){const c=C(),d=dirD();dirOffers();d.scripts=d.scripts||[];co
  // A twist only works if you're clever enough to hide it, and the same trick twice gets old.
  const twist=end===2?ch(c.st.smarts/110)?7:-4:0,last=d.scripts.concat(d.wrote||[]).slice(-2),stale=last.filter(x=>x.tone===tone&&x.hero===hero||x.theme===theme).length*5;
  const s={id:(d.sid=(d.sid||0)+1),title:dirTitle2(d,genre),line:DIR.hero[hero][1]+" "+pick(DIR.plot[genre]),genre,tv,tier,rated,hero,theme,tone,end,age:c.age,draft:1,tried:{},twist:end===2?twist>0:null,stale:stale>0,
-  q:Math.max(5,Math.min(97,Math.round(17+c.st.smarts*.28+d.skill*.24+c.st.mood*.05+DIR.tone[tone][2]+(dirSuits(tone,genre)?6:-5)+(DIR.hero[hero][2].includes(genre)?4:-2)+E[2]+twist-stale)+ri(-12,14))),
+  q:Math.max(5,Math.min(97,Math.round(13+c.st.smarts*.22+d.skill*.18+writeTalent()*.22+c.st.mood*.05+DIR.tone[tone][2]+(dirSuits(tone,genre)?6:-5)+(DIR.hero[hero][2].includes(genre)?4:-2)+E[2]+twist-stale)+ri(-12,14))),
   budget:dirPay([0,ri(20,60)/10,ri(18,55),ri(100,210)][tier]*(tv&&tier>1?.8:1)*1e6),eps:tv?pick([6,8,8,10,10]):0};
  d.scripts.push(s);d.wrote=(d.wrote||[]).concat({tone,hero,theme}).slice(-3);return s}
 const dirScript=id=>(C().dir?.scripts||[]).find(s=>s.id===+id);
@@ -7484,7 +7523,9 @@ function dirResolve(p,i){const d=dirD(),s=d.proj,x=p.ctx;
 // ---- Release ----
 const DIR_FLOP=["It opened against a bigger title and nobody noticed.","The trailers gave away the ending.","Critics called it two films stitched together.","Word got around that it was long. It was very long.","Audiences liked the poster more."];
 const dirFlopChance=(q,cold)=>Math.max(.03,(.2+(q<45?.15:q>=75?-.08:q>=62?-.04:0))*Math.pow(.6,cold));
-function dirResult(d,p){const q=clamp(Math.round(.25*p.script+.24*dirCastScore(p)+.23*dirYou(d,p.genre)+.34*dirFit(p)+p.q+(p.mor-50)/8+(p.tier?0:Math.min(8,p.budget/px(3000))))-9+ri(-10,10)),flopped=p.tier>0&&ch(dirFlopChance(q,d.cold)),lucky=!flopped&&ch(.07);
+/** A good writer lifts any script on set, and one they wrote themselves most of all. */
+const dirPen=p=>Math.round(p.story?(writeTalent()-40)/10:writeTalent()/45);
+function dirResult(d,p){const q=clamp(Math.round(.25*p.script+.24*dirCastScore(p)+.23*dirYou(d,p.genre)+.34*dirFit(p)+dirPen(p)+p.q+(p.mor-50)/8+(p.tier?0:Math.min(8,p.budget/px(3000))))-9+ri(-10,10)),flopped=p.tier>0&&ch(dirFlopChance(q,d.cold)),lucky=!flopped&&ch(.07);
  let pop=Math.round(.4*q+.2*dirMarket(p)+.18*dirStar(p)+.12*(d.heat?.[p.genre]??50)+.1*d.rep+p.buzz+(p.brand||0)/10+(p.tier?(dirRate(p,DIR.want[p.genre].indexOf(Math.max(...DIR.want[p.genre])))-58)/6:0))-4+ri(-14,14);if(flopped)pop=Math.min(pop-ri(20,35),ri(14,32));else if(lucky)pop+=ri(10,20);pop=clamp(pop);
  const mult=p.tv||flopped?1:p.tier===1&&pop>=68&&ch(.14)?ri(30,110)/10:pop>=80&&ch(.08)?ri(20,30)/10:1;
  return{q,pop,box:p.tv||!p.tier?0:Math.round(p.budget*Math.max(5,3.4*pop-15+ri(-40,40))/100*mult),mult,why:flopped?pick(DIR_FLOP):mult>1?"It became a phenomenon, and people went back to see it three and four times.":lucky?"Word of mouth turned it into a surprise hit.":""}}
@@ -7619,7 +7660,7 @@ function dirAction(cmd,v){v=v||{};return act(0,()=>{
  // ---- Your own scripts ----
  const full=(d.scripts||[]).length>=5,wrote=!!yrCount("dirWrite");
  if(op==="sequel"){const k=d.credits[+arg];if(!k||!k.story||!k.hit||k.tv)return dirNo("You can't write a sequel to that.");if(full)return dirNo("Your drawer is full. Get rid of a script first.");if(wrote)return dirNo("You've already written a script this year.");if((d.scripts||[]).some(x=>dirCanon(x.title)===dirCanon(k.title)))return dirNo("You've already written that sequel.");yrBump("dirWrite");dirOffers();const n=(+(k.title.match(/ (\d+)$/)||[])[1]||1)+1,seq=(k.seq||0)+1,tier=Math.min(3,k.tier+1);
-  const s={id:(d.sid=(d.sid||0)+1),title:dirCanon(k.title)+" "+n,line:k.line||"The story isn't over.",genre:k.genre,tv:false,tier,rated:k.rated??1,hero:0,theme:k.theme||DIR.theme[k.genre][0],tone:k.tone??0,end:0,age:c.age,draft:1,tried:{},seq,q:Math.max(10,Math.min(92,Math.round((k.script||50)*.45+c.st.smarts*.2+d.skill*.15+8-seq*4)+ri(-8,8))),eps:0,budget:dirPay([0,ri(30,70)/10,ri(25,65),ri(110,220)][tier]*1e6)};(d.scripts||(d.scripts=[])).push(s);return dirDone(s.title,"People already know the name, so studios will like it more. The story is harder the second time.","yes",{page:"dirscript",arg:s.id})}
+  const s={id:(d.sid=(d.sid||0)+1),title:dirCanon(k.title)+" "+n,line:k.line||"The story isn't over.",genre:k.genre,tv:false,tier,rated:k.rated??1,hero:0,theme:k.theme||DIR.theme[k.genre][0],tone:k.tone??0,end:0,age:c.age,draft:1,tried:{},seq,q:Math.max(10,Math.min(92,Math.round((k.script||50)*.45+c.st.smarts*.15+d.skill*.1+writeTalent()*.15+8-seq*4)+ri(-8,8))),eps:0,budget:dirPay([0,ri(30,70)/10,ri(25,65),ri(110,220)][tier]*1e6)};(d.scripts||(d.scripts=[])).push(s);return dirDone(s.title,"People already know the name, so studios will like it more. The story is harder the second time.","yes",{page:"dirscript",arg:s.id})}
  if(op==="new"||op==="new2"||op==="newDo"){if(full)return dirNo("Your drawer is full. Get rid of a script first.");if(wrote)return dirNo("You've already written a script this year.");dirOffers();const N=(k,hi)=>Math.max(0,Math.min(hi,Math.round(+v[k])||0));
   if(op==="new")return dirAsk("Write a Script","What do you want to make? Bigger films are harder to sell.",[],[["Next","new2"],["Never mind","cancel"]],{cat:"Writing",form:[{type:"select",id:"w0",label:"Format",opts:[[0,"Film"],[1,"TV show"]],val:0},{type:"select",id:"w1",label:"Genre",opts:DIR_GENRES.map((g,i)=>[i,g+(d.heat[g]>=70?" (in demand)":d.heat[g]<=30?" (out of fashion)":"")]),val:0},{type:"select",id:"w2",label:"Size",opts:[[1,"Small"],[2,"Medium"],[3,"Epic"]],val:1},{type:"select",id:"w3",label:"Audience",opts:DIR.rated.map((x,i)=>[i,x[0]]),val:1}]});
   if(op==="new2"){const a=[N("w0",1),N("w1",DIR_GENRES.length-1),Math.max(1,N("w2",3)),N("w3",2)],g=DIR_GENRES[a[1]];return dirAsk("Your Story","People can't get enough of \""+dirHotTheme(d,g).toLowerCase()+"\" this year.",[],[["Write it","newDo|"+a.join(",")],["Never mind","cancel"]],{cat:g+(a[0]?" show":" film"),form:[{type:"select",id:"w4",label:"Who is it about?",opts:DIR.hero.map((h,i)=>[i,h[0]]),val:0},{type:"select",id:"w5",label:"Theme",opts:DIR.theme[g].map((t,i)=>[i,t]),val:0},{type:"select",id:"w6",label:"Tone",opts:DIR.tone.map((t,i)=>[i,t[0]]),val:0},{type:"select",id:"w7",label:"How does it end?",opts:DIR.end.map((t,i)=>[i,t[0]]),val:0}]})}
@@ -7630,7 +7671,7 @@ function dirAction(cmd,v){v=v||{};return act(0,()=>{
   if(op==="tossDo"){dirDrop(d,s);return dirDone("Gone","You threw out "+s.title+". The bin liked it.","")}
   if(op==="rework"){if(s.age===c.age&&s.draft>1||s.worked===c.age)return dirNo("You've worked on it enough this year.");if(s.draft>=4)return dirNo("There's nothing left to fix. It's as good as it will get.");
    return dirAsk("Rework "+s.title,"Every studio will look at a new draft again, even the ones that passed.",[["Make it better","Usually script +7"],["Make it easier to sell","Appeal +10, script −4"],["Stress","+3"]],[["Make it better","reworkDo|"+s.id+"|0"],["Make it easier to sell","reworkDo|"+s.id+"|1"],["Never mind","cancel"]],{cat:"Writing",meters:[["Script",s.q],["Studio appeal",dirAppeal(s,d)]]})}
-  if(op==="reworkDo"){if(s.worked===c.age||s.draft>=4)return dirNo("You've worked on it enough this year.");s.worked=c.age;s.draft++;s.tried={};s.deal=null;add("stress",3);let good=true;if(arg2==="1"){s.sweet=(s.sweet||0)+12;s.q=Math.max(5,s.q-4)}else{good=ch(Math.max(.2,Math.min(.92,.62+(c.st.smarts-50)/140+d.skill/500)));s.q=Math.max(5,Math.min(97,s.q+(good?7:-2)))}
+  if(op==="reworkDo"){if(s.worked===c.age||s.draft>=4)return dirNo("You've worked on it enough this year.");s.worked=c.age;s.draft++;s.tried={};s.deal=null;add("stress",3);let good=true;if(arg2==="1"){s.sweet=(s.sweet||0)+12;s.q=Math.max(5,s.q-4)}else{good=ch(Math.max(.2,Math.min(.92,.56+(c.st.smarts-50)/160+d.skill/600+writeTalent()/350)));s.q=Math.max(5,Math.min(97,s.q+(good?7:-2)))}
    return dirDone("Draft "+s.draft,arg2==="1"?"You cut the slow parts and added a dog. Studios will like it more.":good?"You found the scene the whole story was missing.":"You moved everything around and then moved most of it back.",good?"yes":"no",{meters:[["Script",s.q],["Studio appeal",dirAppeal(s,d)]]})}
   if(c.age<18)return dirNo("You need to be 18 to sign a contract. Keep writing until then.");
   // Selling the pages and walking away.
@@ -7673,18 +7714,18 @@ function dirAction(cmd,v){v=v||{};return act(0,()=>{
  const prep=p.stage==="prep",m=p.cast[+arg];
  // ---- The project ----
  if(op==="project")return dirAsk(p.title,p.line,[["Type",dirKind(p)+" · "+p.genre+(p.tv?" · season "+p.season:"")],...(p.tone!=null?[["Style",DIR.tone[p.tone][0]+(p.theme?" · "+p.theme:"")]]:[]),["Budget",money(p.budget)],["Your fee",p.fee?money(p.fee)+(p.share?" + "+p.share+"% of tickets":""):p.mine<1?"40% of what it makes":p.tier?"Everything it makes":"None, it's your own film"],...(p.bonus?[["If it's a hit","+"+money(p.bonus)]]:[]),["Stage",prep?"Getting ready":"Filming, out "+(p.due-c.age>1?"in "+(p.due-c.age)+" years":"next year")]],[["Back","cancel"]],{cat:p.own?"Your film":p.studio,meters:[["Script",p.script],["Crew morale",p.mor],["Demand for "+p.genre.toLowerCase(),d.heat?.[p.genre]??50]]});
- if(op==="write"||op==="writeDo"){if(p.wrote||!prep)return dirNo(prep?"The script is as good as you can make it.":"You're already filming it.");const n=Math.max(15,Math.min(95,Math.round(50+(c.st.smarts-50)*.6+d.skill*.2)));
+ if(op==="write"||op==="writeDo"){if(p.wrote||!prep)return dirNo(prep?"The script is as good as you can make it.":"You're already filming it.");const n=Math.max(15,Math.min(95,Math.round(44+(c.st.smarts-50)*.5+d.skill*.15+writeTalent()*.3)));
   if(op==="write")return dirAsk("Work on the Script","Lock the door and rewrite the weak scenes. You can do it once.",[["If it works",n+"% · script +8"],["If not","Script −3"],["Stress","+4"]],[["Rewrite it","writeDo"],["Never mind","cancel"]],{meters:[["Script",p.script]]});
   p.wrote=1;add("stress",4);const ok=ch(n/100);p.script=Math.max(5,Math.min(100,p.script+(ok?8:-3)));return dirDone(ok?"A better script":"Too many cooks",(ok?"The second act finally works.":"You cut the best joke by mistake.")+" Script quality is now "+p.script+"/100.",ok?"yes":"no")}
  if(op==="press"||op==="pressDo"){if(p.pressed===c.age)return dirNo("You've talked to the press this year.");const n=Math.max(15,Math.min(92,Math.round(50+(c.st.charm-50)*.45+(c.looks-50)*.3)));
   if(op==="press")return dirAsk("Talk to the Press","Give an interview about "+p.title+". Charm and looks help.",[["If it goes well",n+"% · buzz +6"],["If not","Buzz −3"]],[["Do the interview","pressDo"],["Never mind","cancel"]]);
   p.pressed=c.age;const ok=ch(n/100);p.buzz+=ok?6:-3;return dirDone(ok?"People are talking":"A bad quote",ok?pick(["You told one good story and everyone printed it.","The photo alone was worth it."]):pick(["You called your own film \"fine\". That was the headline.","You talked for an hour. They printed one word."]),ok?"yes":"no")}
- if(op==="budget"||op==="budgetDo"){if(!prep)return dirNo("You're already filming. The money is spent.");const left=dirLeft(p),names=DIR.part.map((s,j)=>(j===4&&!p.tier?"Festival entries":s)+dirDots(p.genre,j));
+ if(op==="budget"||op==="budgetDo"){if(!prep)return dirNo("You're already filming. The money is spent.");const left=dirLeft(p),names=DIR.part.map((s,j)=>j===4&&!p.tier?"Festival entries":s),paid=p.budget-p.sunk-left;
   if(op==="budgetDo"){const u=[0,1,2,3,4].map(j=>Math.max(0,Math.min(100,Math.round(+v["sp"+j]||0))));let t=0;p.alloc=u.map(x=>{x=Math.min(x,100-t);t+=x;return Math.floor(left*x/100)});
-   return dirDone("Budget approved","The money for "+p.title+" is split up, with "+money(dirReserve(p))+" kept back for surprises.","yes",{meters:DIR.part.map((s,j)=>[["Effects","Sets","Camera","Music",p.tier?"Marketing":"Entries"][j],dirRate(p,j)])})}
+   return dirDone("Budget approved","The money for "+p.title+" is split up, with "+money(dirReserve(p))+" kept back for surprises. Ratings are out of 100.","yes",{meters:DIR.part.map((s,j)=>[["Effects","Sets","Camera","Music",p.tier?"Marketing":"Entries"][j],dirRate(p,j)])})}
   // Start from what you chose last time, or an even split that leaves a little spare.
   const cur=p.alloc?p.alloc.map(x=>left?Math.round(x/left*100):0):[18,18,18,18,18];
-  return dirAsk("Budget","Each part earns its own rating. Dots show what "+p.genre.toLowerCase()+" fans care about. What you keep back pays for surprises"+(p.own?", and you get the rest back.":"."),[["Budget",money(p.budget)+(p.budget-left?", "+money(p.budget-left)+" spent":"")]],[["Approve the budget","budgetDo"],["Never mind","cancel"]],{warn:p.cast.some(m=>!m.a)?"You still have parts to cast. Their pay comes out of this.":"",form:[{type:"split",id:"sp",rate:1,total:left,items:names.map((n,j)=>[n,cur[j]]),label:"Kept for surprises"}]})}
+  return dirAsk("Budget","More money gives a part a better rating. The notes show what "+p.genre.toLowerCase()+" fans care about."+(p.own?" You get back what you don't use.":""),[["Budget",money(p.budget)],...(paid?[["Cast pay","−"+money(paid)]]:[]),...(p.sunk?[["Casting calls","−"+money(p.sunk)]]:[]),...(left<p.budget?[["Left to split",money(left)]]:[])],[["Approve the budget","budgetDo"],["Never mind","cancel"]],{warn:p.cast.some(m=>!m.a)?"You still have parts to cast. Their pay comes out of this.":"",form:[{type:"split",id:"sp",rate:1,total:left,items:names.map((n,j)=>[n,cur[j],dirCares(p,j)]),label:"Kept for surprises"}]})}
  // ---- Cast ----
  if(op==="pick"){const x=dirPool(p,+arg)[+arg2];if(!prep||!m||m.a||!x)return dirNo("They're not available.");const Q=DIR.quirk.find(q=>q[0]===x.quirk),left=dirLeft(p),b=[1,0,2].filter(k=>dirOfferPay(x,k)<=left&&!(k===2&&dirYes(p,x,1)>=90));
   return dirAsk(x.n,(x.pid?"You two know each other. ":"")+m.role+" role in "+p.title+".",[["Age",x.age],["Wants",money(x.ask)],["Known for",Q[1]],["Left in the budget",money(left)]],[...b.map(k=>[["Offer 20% less","Offer "+money(dirOfferPay(x,1)),"Offer 25% more"][k]+" · "+dirYes(p,x,k)+"%","offer|"+arg+"|"+arg2+"|"+k]),["Never mind","cancel"]],{cat:"Casting",warn:b.length?"":"You can't afford them.",meters:[["Reputation",x.fame],["Acting",x.skill]]})}
@@ -7743,7 +7784,7 @@ function dirPalsScreen(){const d=C().dir,L=d?dirPals(d):[];if(!L.length)return d
 function dirAwardsScreen(){const d=C().dir;if(!d?.awards.length)return dirScreen();const nights={};for(const w of d.awards)(nights[w.nm]=nights[w.nm]||[]).push(w);const L=Object.entries(nights).sort((x,y)=>awardRank(y[0])-awardRank(x[0]));
  return{title:"Your Awards",html:card(null,il("Won",d.awards.filter(w=>w.won).length)+il("Nominations",d.awards.filter(w=>w.kind!=="worst").length))+L.map(([nm,A])=>sec(nm)+A.slice().reverse().map(w=>li({a:"noop",off:true,icon:"star",art:null,title:(w.won||w.worst?"Won: ":"Nominated: ")+w.cat,sub:w.title+" · age "+w.age})).join("")).join("")}}
 function dirDrawerScreen(){const c=C();if(dirStop())return dirScreen();const d=dirD(),L=d.scripts||[],done=!!yrCount("dirWrite");
- return{title:"Your Scripts",html:dirRow("new","Write a Script",L.length>=5?"Your drawer is full":done?"Done this year":"Choose the story and how you tell it",{off:done||L.length>=5})+(L.length?sec("In the drawer")+L.map(s=>li({a:"go",x:"dirscript|"+s.id,nav:true,icon:"film",art:(s.tv?TV_GENRE_ART:GENRE_ART)[s.genre]||null,title:s.title,t2:"("+s.genre+")",sub:s.deal?.age===c.age&&s.deal.st==="won"?s.deal.studio+" wants it":"Script",bar:s.q})).join(""):card(null,'<div class="muted">You can write one script a year and keep up to five.</div>'))}}
+ return{title:"Your Scripts",html:card(null,statRow("Writing skill",c.skills.writing)+il("Natural talent",knackWord()))+li({a:"go",x:"group|writing",nav:true,icon:"pencil",art:null,title:"Get Better at Writing",sub:"Better writers make better scripts and more hits"})+dirRow("new","Write a Script",L.length>=5?"Your drawer is full":done?"Done this year":"Choose the story and how you tell it",{off:done||L.length>=5})+(L.length?sec("In the drawer")+L.map(s=>li({a:"go",x:"dirscript|"+s.id,nav:true,icon:"film",art:(s.tv?TV_GENRE_ART:GENRE_ART)[s.genre]||null,title:s.title,t2:"("+s.genre+")",sub:s.deal?.age===c.age&&s.deal.st==="won"?s.deal.studio+" wants it":"Script",bar:s.q})).join(""):card(null,'<div class="muted">You can write one script a year and keep up to five.</div>'))}}
 function dirScriptPage(id){const c=C(),d=c.dir,s=dirScript(id);if(!s||dirStop())return dirDrawerScreen();const fresh=!d.off||d.off.age!==c.age;dirOffers();if(fresh)save();const p=d.proj,won=s.deal?.age===c.age&&s.deal.st==="won",passed=Object.keys(s.tried).filter(k=>s.tried[k]===s.draft).length-(won?1:0),kid=c.age<18,busy=p?"Finish "+p.title+" first":"";
  return{title:"Script",html:card(null,`<div class="big">${esc(s.title)}</div><div class="muted">${esc(s.line)}</div>`+il("Type",(s.tv?"TV show":"Film")+" · "+s.genre)+il("Style",DIR.tone[s.tone][0]+" · "+s.theme)+il("Ending",DIR.end[s.end][0].replace(/^(A|An) (.)/,(_,a,b)=>b.toUpperCase()))+il("Audience",DIR.rated[s.rated][0])+il("Asking for",moneyShort(s.budget)+(s.tv?" a season":""))+il("Draft",s.draft)+(passed>0?il("Passed on by",passed+(passed===1?" studio":" studios")):"")+statRow("Script",s.q)+statRow("Studio appeal",dirAppeal(s,d)))+sec("What next?")
   +(won?dirRow("view|o"+s.id,"Open the Offer",s.deal.studio+" wants to make it",{off:!!busy}):dirRow("shop|"+s.id,"Pitch It to a Studio",kid?"Unlocks at age 18":busy||4-yrCount("dirPitch")+" pitches left this year",{off:kid||!!busy}))
@@ -8372,8 +8413,8 @@ function modalBars(m){let h="";
 const splitTone=x=>"background:"+barColor(x);
 // Sliders that share one pot of money: pushing one up can never take more than what is left.
 const splitRate=(j,m)=>{const p=C().dir?.proj;return p?dirRate(p,j,{[j]:m}):0};
-function splitHtml(f){let used=0;return f.items.map(([n,v],j)=>{used+=v;return`<label class="rbl spl"><span>${esc(n)}</span><b id="${f.id}m${j}">${money(Math.floor(f.total*v/100))}</b>${f.rate?`<em id="${f.id}q${j}" style="${splitTone(splitRate(j,Math.floor(f.total*v/100)))}">${splitRate(j,Math.floor(f.total*v/100))}</em>`:""}</label><input type="range" id="${f.id}${j}" class="rsl" min="0" max="100" step="1" value="${v}" data-split="${f.id}" data-tot="${f.total}" data-n="${f.items.length}" aria-label="${esc(n)}">`}).join("")+`<label class="rbl spl sum"><span>${esc(f.label)}</span><b id="${f.id}r">${money(f.total-f.items.reduce((n,x)=>n+Math.floor(f.total*x[1]/100),0))}</b></label>`}
-function splitMove(t){const id=t.dataset.split,n=+t.dataset.n,tot=+t.dataset.tot,L=[...Array(n)].map((_,j)=>$(id+j)),rest=L.reduce((s,e)=>s+(e===t?0:+e.value),0);if(+t.value>100-rest)t.value=100-rest;let sum=0;L.forEach((e,j)=>{const m=Math.floor(tot*+e.value/100);sum+=m;$(id+"m"+j).textContent=money(m);const q=$(id+"q"+j);if(q){const x=splitRate(j,m);q.textContent=x;q.style.cssText=splitTone(x)}});$(id+"r").textContent=money(tot-sum)}
+function splitHtml(f){let used=0;return f.items.map(([n,v,w],j)=>{used+=v;return`<label class="rbl spl"><span>${esc(n)}${w?`<small>${esc(w)}</small>`:""}</span><b id="${f.id}m${j}">${money(Math.floor(f.total*v/100))}</b>${f.rate?`<em id="${f.id}q${j}" style="${splitTone(splitRate(j,Math.floor(f.total*v/100)))}">Rating ${splitRate(j,Math.floor(f.total*v/100))}/100</em>`:""}</label><input type="range" id="${f.id}${j}" class="rsl" min="0" max="100" step="1" value="${v}" data-split="${f.id}" data-tot="${f.total}" data-n="${f.items.length}" aria-label="${esc(n)}">`}).join("")+`<label class="rbl spl sum"><span>${esc(f.label)}</span><b id="${f.id}r">${money(f.total-f.items.reduce((n,x)=>n+Math.floor(f.total*x[1]/100),0))}</b></label>`}
+function splitMove(t){const id=t.dataset.split,n=+t.dataset.n,tot=+t.dataset.tot,L=[...Array(n)].map((_,j)=>$(id+j)),rest=L.reduce((s,e)=>s+(e===t?0:+e.value),0);if(+t.value>100-rest)t.value=100-rest;let sum=0;L.forEach((e,j)=>{const m=Math.floor(tot*+e.value/100);sum+=m;$(id+"m"+j).textContent=money(m);const q=$(id+"q"+j);if(q){const x=splitRate(j,m);q.textContent="Rating "+x+"/100";q.style.cssText=splitTone(x)}});$(id+"r").textContent=money(tot-sum)}
 // Popups never have a website-style X: the close button turns into a "Never mind" option at the bottom.
 function renderModal(){renderModal1();$("modal").classList.toggle("deep",!!ui.back);fitPop()}
 function renderModal1(){renderModal0();const m=$("mdl"),x=m&&m.querySelector(".pclose");if(!x)return;
@@ -8661,7 +8702,7 @@ function personalityCard(){const c=C();if(c.age<3)return"";const bits=Object.key
  return card("Personality",bits+`<div class="muted" style="font-size:14px;margin-top:6px"><b>${esc(words)}</b></div>`)}
 function groupScreen(id){const c=C(),G=GRPS[id];if(!G)return{title:"Activities",html:""};let h="";ui._ph=0;
  if(id==="mindbody"&&c.age>=8)h+=li({a:"casting",x:"lesson",title:"Acting Classes",icon:"mask",art:"acting_mask",sub:"Acting skill "+(c.actor?.skill||0)+"/100 · "+money(px(150))+(c.age<18?" · Parents pay":""),bar:c.actor?.skill||0});
- if(id==="pets")return{title:G.t,html:petsMenu()};
+ if(id==="pets")return{title:G.t,html:petsMenu()};if(id==="writing")return writingScreen();
  for(const A of ACTS.filter(a=>a.grp===id)){
   if(A.link){if(c.age>=A.min)h+=li({a:"go",x:"group|"+A.link,nav:true,key:"g:"+A.link,icon:A.icon,title:A.t(c.age),sub:A.s(c.age)});continue}
   if(A.rows){let rows=A.rows();if(id==="rehab")rows=rows.filter(r=>c.addict[r[0]]>=20);
@@ -8957,6 +8998,7 @@ const H={
   body:`Your ${TAB_NAMES[x].toLowerCase()} will have to wait until you're out. ${c.prison.left>=60?"You're serving life.":`${c.prison.left} year${c.prison.left===1?"":"s"} left.`} Everything you can do inside is under Prison.`};renderMain();return}
   ui.stack=[{id:x}];ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain();$("pgbody").scrollTop=0},
  go:x=>{const[id,arg]=split(x);push(id,arg||undefined)},
+ wr:x=>{ui.buy=null;if(x==="cancel"){renderMain();return}const r=writeAct(x);if(r.ok||r.ask)save();out(r)},
  fameact:x=>{ui.buy=null;if(x==="cancel"){renderMain();return}out(fameAction(x))},
  dir:x=>{const f=ui.buy?.form||[],v={};for(const q of f)for(let j=0;j<(q.type==="split"?q.items.length:1);j++){const k=q.type==="split"?q.id+j:q.id,e=document.getElementById(k);if(e)v[k]=e.dataset&&e.dataset.mn?betFromPos(e.value,+e.dataset.mn,+e.dataset.mx):e.value}ui.buy=null;if(x==="cancel"){renderMain();return}const r=dirAction(x,v),t=top();
   if(r.page){ui.stack=[{id:"work"},{id:"director"},{id:"dirscripts2"},{id:r.page,arg:r.arg}];$("pgbody").scrollTop=0}else if(t?.id==="dirscript"&&!C().dir?.proj&&!dirScript(t.arg)){ui.stack.pop();$("pgbody").scrollTop=0}

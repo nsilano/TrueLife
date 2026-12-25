@@ -308,6 +308,7 @@ function continueAs(id){const old=C();if(old.alive)return R("You're still alive.
  // The company passes to an adult heir; a child's shares are sold and held for them.
  let extra=0,firm=null,groomed=false;if(sh.assets&&old.biz&&!old.biz.hired&&!sold.has(old.biz)){if(a>=18){firm=n.biz=old.biz;{const h=firm.heir,own=h?.id===k.id;firm.perf=own?40+Math.round(h.ready*.4):40;groomed=own&&h.ready>=50;firm.heir=null;firm.run=null;firm.road=null;firm.qr=null;firm.pull=null;firm.bad=0;firm.out=null;firm.actAt=null;firm.based=firm.invest-bizStake(firm);if(firm.pub){firm.pub.tip=null;firm.pub.ban=null;firm.pub.lock=null}}firm.care=null;firm.wed=null;firm.salary=0;firm.heat=0;firm.fudge=0;firm.at=firm.at||old.country;{const d=n.age-old.age;if(firm.pub)firm.pub.year+=d;for(const p of [...(firm.pat||[]),...(firm.rx?[firm.rx]:[])])if(p.hid)p.old=1;for(const p of firm.pat||[])p.until+=d;if(firm.rx)firm.rx.age+=d;if(firm.openAge!=null)firm.openAge+=d;if(firm.seat)firm.seat+=d;for(const k in firm.seen||{})firm.seen[k]+=d}if(!groomed)for(const s of firm.staff)s.morale=clamp(s.morale-10);got.push("control of "+firm.name)}else{extra=Math.round(bizStake(old.biz)*.9);got.push(money(extra)+" from the sale of "+old.biz.name)}}
  if(speakingCredits(old.actor)>=5){const pay=Math.round((old.actor.residLast||0)*.5);if(sh.assets&&pay>=100)n.royal={pay,left:5,from:old.first+"'s old films"};n.famName={from:old.first,fame:Math.round(Math.max(old.actor.peakFame||0,old.actor.renown||0)*.15)}}
+ if(old.knack!=null)n.knack=clamp(Math.round(old.knack*.5)+ri(0,50));
  if(n.home.type==="parents"&&a>=18)n.home={type:"studio",value:0,mortgage:0,pay:0};
  n.money=sh.cash+extra;const tot=n.money+(sh.assets?P.kept.reduce((s,x)=>s+Math.max(0,x.v),0):0);n.wealth=tot>=1e6?"rich":tot>=5e4?"middle":old.wealth==="rich"?"middle":old.wealth;
  // New life, same save: keep the family line and favorites, reset per-life stats.
@@ -359,9 +360,9 @@ function fameAction(cmd){return act(0,()=>{
  const c=C();if(childActorActive())return R("Your parents manage your public appearances until adulthood.",false);const [k,mode]=cmd.split("|"),row=FAME_ACTS.find(x=>x[0]===k),v=fame();
  if(!row||!fameAvailable())return R("You need at least 10% fame to do that.",false);
  if(yrCount("fame:"+k))return R("You've already done this activity this year.",false);
- const cost=px(1000),copies=1000+v*v*2,royalty=px(3000),quote=fameQuote(k,v);
- if(!mode){const desc=k==="book"?"Publish a memoir. Sales depend on your reputation.":k==="crash"?"Start a public rant on a livestream? Fans might rally behind you or turn against you.":row[2]+".";
- const rows=k==="book"?[["Publishing cost",money(cost)],["Royalty per 1,000 copies",money(royalty)]]:k==="crash"?[]:[["Appearance fee",money(quote)]];
+ const cost=px(1000),copies=Math.round((1000+v*v*2)*(.7+writeTalent()*.006)),royalty=px(3000),quote=fameQuote(k,v);
+ if(!mode){const desc=k==="book"?"Publish a memoir. Sales depend on your fame and how well you write.":k==="crash"?"Start a public rant on a livestream? Fans might rally behind you or turn against you.":row[2]+".";
+ const rows=k==="book"?[["Writing skill",c.skills.writing],["Publishing cost",money(cost)],["Royalty per 1,000 copies",money(royalty)]]:k==="crash"?[]:[["Appearance fee",money(quote)]];
  return R("",false,null,{ask:{a:"fameact",icon:row[3],title:row[1],cat:"Fame",desc,rows,buttons:[[k==="book"?"Publish":k==="crash"?"Go live":"Accept",""+k+"|confirm"],["Cancel","cancel"]]}})}
  if(mode!=="confirm")return R("Cancelled.",false);
  if(k==="book"&&c.money<cost)return R("You need "+money(cost)+" to publish.",false);

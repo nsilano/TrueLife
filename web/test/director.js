@@ -24,6 +24,7 @@ ok("taking a job returns to the director page",await ev(`top().id==="director"&&
 await tap("project");await fits("project");await press("cancel");
 await tap("dircast");await shot("cast open");await tap("dirpart|0");await shot("actors");await tap("pick|0|4");await fits("offer");await press("offer|0|4|1");await fits("signed");await okay();ok("signing goes back to the cast list",await ev(`top().id==="dircast"`));
 await ev(`castAll(dirD().proj);show()`);await tap("budget");await fits("budget");
+ok("the budget explains itself",await ev(`(()=>{const t=$("mdl").innerText,p=dirD().proj;return t.includes("Cast pay: −"+money(p.budget-p.sunk-dirLeft(p)))&&t.includes("Left to split: "+money(dirLeft(p)))&&t.includes("Matters a lot")&&/Rating \\d+\\/100/.test(t)&&!t.includes("•")})()`),await ev(`$("mdl").innerText`));
 ok("a slider can't go past what's left",await ev(`(()=>{const e=$("sp0");e.value=100;e.dispatchEvent(new Event("input",{bubbles:true}));return +e.value===28&&[0,1,2,3,4].reduce((n,j)=>n+ +$("sp"+j).value,0)===100})()`),await ev(`[0,1,2,3,4].map(j=>$("sp"+j).value)`));
 await ev(`(()=>{for(const[j,v]of[[0,5],[1,24],[2,22],[3,12],[4,18]]){const e=$("sp"+j);e.value=v;e.dispatchEvent(new Event("input",{bubbles:true}))}})()`);
 ok("the live total matches",await ev(`$("spr").textContent===money(dirLeft(dirD().proj)-[5,24,22,12,18].reduce((n,x)=>n+Math.floor(dirLeft(dirD().proj)*x/100),0))`));await shot("budget set");

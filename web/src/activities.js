@@ -129,7 +129,43 @@ function pilotLicense(arg){const c=C();if(c.age<18)return R("You must be 18.",fa
  add("mood",-4);return R("You flunked your flight test. The instructor looked pale."+examTag(r,n),true,null,{title:"You failed",tone:"no"})}
 
 // ----- Extra activities -----
-function journal(){const c=C();calm(8);add("mood",ri(1,3));c.skills.writing=Math.min(100,c.skills.writing+3);return R(pick(["You wrote in your journal until your hand cramped.","You wrote down everything on your mind and felt lighter.","You looked back at old entries and laughed at yourself."]))}
+function journal(){calm(8);add("mood",ri(1,3));const t=writeGain(2);return R(pick(["You wrote in your journal until your hand cramped.","You wrote down everything on your mind and felt lighter.","You looked back at old entries and laughed at yourself."])+t)}
+// ----- Writing: a natural knack you're born with, plus practice that adds up over years -----
+/** Natural talent, 0 to 100. Set once per character and never changes. */
+function knack(){const c=C();if(c.knack==null){let h=7;for(const x of c.first+c.last+c.city)h=(h*31+x.charCodeAt(0))>>>0;c.knack=h%61+(h>>>9)%41}return c.knack}
+const knackWord=()=>{const k=knack();return k>=80?"Born storyteller":k>=58?"A natural ear":k>=30?"Average":"Words don't come easily"};
+/** What your pages are worth: mostly practice, with a head start for natural writers. */
+const writeTalent=()=>clamp(Math.round(C().skills.writing*.85+knack()*.2));
+/** How much writing skill practice can still add this year. Natural writers learn faster, and it slows down near the top. */
+const writeRoom=()=>Math.max(0,Math.min(100-C().skills.writing,(C().skills.writing>=70?4:7)+Math.round(knack()/20)-yrCount("writeUp")));
+/** Adds practice within the yearly limit and says what happened. */
+function writeGain(n){const c=C(),g=Math.min(writeRoom(),n);for(let i=0;i<g;i++)yrBump("writeUp");c.skills.writing+=g;return g?` Writing skill +${g}.`:c.skills.writing>=100?"":" You've learned all you can about writing this year."}
+const WRITE_ACTS=[["read","Read a Book","Learn from other writers",6,5,2],["story","Write a Short Story","Practice, and maybe get published",10,10,2],["circle","Writers' Group","Share your pages with other writers",16,5,1],["class","Writing Workshop","A weekend with a published author",16,10,1]];
+const writeOdds=()=>Math.max(3,Math.min(80,Math.round(writeTalent()*.8-4)));
+function writeAct(x){const c=C(),[op,arg]=String(x).split("|"),A=WRITE_ACTS.find(a=>a[0]===op);if(!A)return R("Pick an activity.",false);
+ const [,title,,min,e,lim]=A,cost=px(600),used=yrCount("wr:"+op),s=(c.dir?.scripts||[]).filter(s=>!s.group).slice(-1)[0],bar=()=>[["Writing skill",c.skills.writing]];
+ if(c.age<min)return R(`You must be ${min}.`,false);if(used>=lim)return R("You've done that enough this year. Try again next year.",false);
+ const ask=(desc,rows,buttons)=>R("",false,null,{ask:{a:"wr",title,cat:"Writing",icon:"pencil",art:null,desc,rows,meters:bar(),buttons:[...buttons.map(([l,k])=>[l,op+"|"+k]),["Never mind","cancel"]]}});
+ if(!arg){if(op==="read")return ask("What are you in the mood for?",[],[["A great novel","novel"],["A famous movie script","script"],["Something trashy","trash"]]);
+  if(op==="story")return ask("You have an idea and a free weekend. A magazine might want it.",[["Chance it gets published",writeOdds()+"%"]],[["Write it and send it out","send"],["Write it for yourself","keep"]]);
+  if(op==="circle")return ask("Six writers, one table, too many opinions.",[],[["Read your pages out loud","loud"],["Sit back and listen","listen"],...(s?[["Bring "+s.title,"script"]]:[])]);
+  return ask("Two days of classes with someone who has done it for a living.",[["Cost",money(cost)]],[["Pay and go","go"]])}
+ if(op==="class"&&c.money<cost)return R(`You need ${money(cost)} for the workshop.`,false);
+ return act(e,()=>{yrBump("wr:"+op);let m,t="yes",head=title;
+  if(op==="read"){if(arg==="novel"){if(ch(.5))add("smarts",1);m="You finished it at two in the morning and went back to read the first page again."+writeGain(2)}
+   else if(arg==="script"){add("stress",1);m="You read it with a pencil and marked every line that did two jobs at once."+writeGain(3)}
+   else{add("mood",4);calm(4);m="It was terrible. You read it in one sitting."+writeGain(1)}}
+  else if(op==="story"){const n=writeOdds(),up=writeGain(3);if(arg!=="send"){add("mood",2);calm(3);m="You wrote it, read it back, and only winced twice."+up}
+   else if(ch(n/100)){const pay=px(60+writeTalent()*ri(4,9));c.money+=pay;add("mood",6);glow(5);head="Published";m=`A magazine bought your story for ${money(pay)}.`+up}
+   else{add("mood",-3);t="no";head="Rejected";m="The editor sent back a form letter with one kind word written in the corner."+up}}
+  else if(op==="circle"){if(arg==="script"&&s){s.group=1;const g=Math.min(97-s.q,ri(2,5));s.q+=Math.max(0,g);m=`They argued about ${s.title} for two hours. By the end you knew what to fix. Script +${Math.max(0,g)}.`+writeGain(2)}
+   else if(arg==="loud"){if(ch(.3+writeTalent()/160+c.st.charm/500)){add("mood",5);m="The room went quiet, and then everyone talked at once. They loved it."+writeGain(4)}else{add("mood",-4);t="no";m="Someone asked if it was meant to be funny. It wasn't."+writeGain(4)}}
+   else m="You learned more from other people's mistakes than you expected."+writeGain(2)}
+  else{c.money-=cost;add("stress",2);m="The author crossed out half your page, and they were right about all of it."+writeGain(5)}
+  return R(m,true,{kicker:"Writing",title:head,body:m,tone:t,art:null,icon:"pencil",meters:bar()},{title:head,tone:t})})}
+function writingScreen(){const c=C(),room=writeRoom();return{title:"Writing",html:card(null,statRow("Writing skill",c.skills.writing)+il("Natural talent",knackWord())+il("Left to learn this year",room?"+"+room:"Nothing more")+`<div class="muted">Good writers make better scripts, films and shows, and sell more books.</div>`)
+ +WRITE_ACTS.map(([k,t,s,min,e,lim])=>{const done=yrCount("wr:"+k)>=lim;return li({a:"wr",x:k,icon:"pencil",art:null,title:t,sub:c.age<min?`Age ${min}+`:done?"Done this year":k==="class"?s+" · "+money(px(600)):s,tag:energyTag(e),off:c.age<min||done})}).join("")
+ +(c.age>=10?li({a:"do",x:"journal",key:"a:journal",icon:"pencil",title:"Write in a Journal",sub:"Calm and writing skill",tag:energyTag(5)}):"")}}
 const SALON={
  cut:{name:"Barber",cost:60,fresh:3,calm:0,mood:2,sub:"fresh look",text:"You got a fresh cut and the mirror approved."},
  dye:{name:"Dye Job",cost:140,fresh:4,calm:0,mood:3,charm:1,sub:"try a new color",text:"You walked out with a brand new color. Heads turned."},
@@ -286,6 +322,7 @@ function setWill(id){const c=C(),p=c.people.find(x=>x.id===id);if(!p)return R("P
 // ----- Activities registry -----
 // grp: submenu it belongs to (null = top level). rows: expands into one row per option, called with the option key.
 const GRPS={
+ writing:{t:"Writing",s:"Become a better writer",icon:"pencil",min:6,hidden:1},
  mindbody:{t:"Mind & Body",s:"Work on self-improvement",icon:"leaf",min:3},
  home:{t:"At Home",s:"Chores, allowance and family",icon:"home",min:5,max:17},
  salon:{t:"Salon & Spa",s:"Take time for yourself",icon:"spark",min:13},
@@ -315,6 +352,7 @@ const ACTS=[
  {id:"martial",lim:3,grp:"martial",rows:martialRows,e:15,min:8,icon:"bolt",fn:martialClass},
  {id:"meditate",lim:2,grp:"mindbody",t:a=>a<13?"Quiet Time":"Yoga & Meditation",s:()=>"Lowers stress",e:10,min:6,icon:"leaf",fn:meditate},
  {id:"journal",lim:2,grp:"mindbody",t:()=>"Write in a Journal",s:()=>"Calm and writing skill",e:5,min:10,icon:"pencil",fn:journal},
+ {id:"writelink",grp:"mindbody",link:"writing",t:()=>"Writing",s:()=>"Become a better writer",e:0,min:6,icon:"pencil"},
  {id:"study",lim:2,grp:"mindbody",t:a=>a<13?"Read Books":"Study on Your Own",s:()=>"Smarts over time",e:15,min:4,icon:"book",fn:study},
  {id:"rest",grp:"mindbody",t:()=>"Take It Easy",s:()=>"Calm and mood, once a year",e:0,min:0,icon:"moon",fn:rest},
  {id:"salon",lim:1,grp:"salon",rows:()=>Object.entries(SALON).map(([k,x])=>[k,x.name,C().age>=18?`${money(x.cost)} · ${x.sub}`:"Free"]),e:5,min:13,icon:"spark",fn:salon},
