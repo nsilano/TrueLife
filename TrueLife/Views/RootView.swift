@@ -171,7 +171,9 @@ struct EventPopup: View {
 struct SpeechPopup: View {
     @Environment(GameStore.self) private var store
     var p: Pending
-    @State private var grat = 50.0, len = 50.0, smug = 50.0
+    @State private var grat = 50.0
+    @State private var len = 50.0
+    @State private var smug = 50.0
 
     var body: some View {
         PopupBox(border: Color(hex: 0x2FB36B), banner: p.cat, title: "Acceptance Speech", icon: "star.fill", art: "award_trophy") {
@@ -835,32 +837,6 @@ struct Tumble: View {
                 shown = final
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.45)) { spinning = false }
             }
-    }
-}
-
-/// Spinning roulette wheel with a ball; the winning number fades in as it stops.
-struct RouletteWheel: View {
-    var n: Int, red: Bool, key: String
-    @State private var rot = 0.0
-    @State private var show = false
-    var body: some View {
-        ZStack {
-            Circle().fill(AngularGradient(colors: [Color(hex: 0xC9302C), Color(hex: 0x1A1A1A), Color(hex: 0xC9302C), Color(hex: 0x1A1A1A), Color(hex: 0x1F8A4C), Color(hex: 0xC9302C), Color(hex: 0x1A1A1A), Color(hex: 0xC9302C)], center: .center))
-                .overlay(Circle().stroke(Color(hex: 0xF4F1EA), lineWidth: 4))
-                .overlay(alignment: .top) { Circle().fill(.white).frame(width: 12, height: 12).padding(.top, 5) }
-                .rotationEffect(.degrees(rot))
-                .opacity(show ? 0 : 1)
-            Text("\(n)").font(Theme.font(32, .bold)).foregroundStyle(.white).frame(width: 84, height: 84)
-                .background(n == 0 ? Color(hex: 0x1F8A4C) : red ? Color(hex: 0xC9302C) : Color(hex: 0x1A1A1A), in: Circle()).overlay(Circle().stroke(Color(hex: 0xF4F1EA), lineWidth: 4))
-                .scaleEffect(show ? 1 : 0.8).opacity(show ? 1 : 0)
-        }.frame(width: 84, height: 84)
-        .task(id: key) {
-            show = false; rot = 0
-            try? await Task.sleep(nanoseconds: 50_000_000)
-            withAnimation(.timingCurve(0.12, 0.7, 0.2, 1, duration: 1.9)) { rot = 1260 }
-            try? await Task.sleep(nanoseconds: 1_800_000_000)
-            if !Task.isCancelled { withAnimation(.easeOut(duration: 0.35)) { show = true } }
-        }
     }
 }
 

@@ -335,6 +335,13 @@ struct CastingScreen: View {
     private func link(_ dest: String, _ icon: String, _ title: String, _ sub: String, art: String? = nil) -> some View {
         NavigationLink(value: Route.casting(dest)) { Row(icon: icon, art: art, title: title, sub: sub, nav: true) }.buttonStyle(.plain)
     }
+    private func teamDesc(_ k: String, _ i: Int?) -> String {
+        guard let i else { return "Not hired" }
+        let g = store.game
+        if k == "agent" { let x = g.T("CASTING")["agent"][i]; return x[0].string + " · " + String(x[2].int) + "%" }
+        guard let d = Game.actorTeam[k] else { return "Not hired" }
+        return d.1[i] + " · " + Fmt.money(g.teamFee(i)) + "/yr"
+    }
     private func choose(_ command: String) { focusProject(); store.run { store.game.actorAction(command) } }
     private func focusProject() { if page.hasPrefix("project|") { store.game.projFocus = page == "project|tv" ? "show" : "film" } }
     var body: some View {
@@ -429,8 +436,7 @@ struct CastingScreen: View {
                 ForEach(["agent","manager","publicist","lawyer"],id:\.self) { k in
                     let i = k == "agent" ? a.agent : a.team?[k]
                     let d = Game.actorTeam[k]
-                    let candidate = g.T("CASTING")["agent"][i ?? -1]
-                    let desc = i.map { k == "agent" ? candidate[0].string+" · "+String(candidate[2].int)+"%":d!.1[$0]+" · "+Fmt.money(g.teamFee($0))+"/yr" } ?? "Not hired"
+                    let desc = teamDesc(k, i)
                     link("teamrole|"+k,"id",k == "agent" ? "Agent":d!.0,desc,art:Art.team[k])
                 }
                 Row(icon:"id",art:"actor_guild",title:"Stage & Screen Guild",sub:a.guild == true ? "Member":"Join the actors' union") { choose("guild") }
