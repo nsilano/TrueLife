@@ -82,6 +82,9 @@ struct PopupHost: View {
             if store.backYears != nil {
                 Color(hex: 0x050B14).opacity(0.88).ignoresSafeArea().transition(.opacity)
                 ClockPopup().transition(Motion.popup())
+            } else if let m = store.modal {
+                Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.modal = nil }
+                ResultPopup(m: m).id(store.popupKey).transition(Motion.popup(m.tone))
             } else if let p = store.game.s.pending {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity)
                 if p.kind == "babyname" { BabyNamePopup(p: p).id(p.text).transition(Motion.popup("yes")) }
@@ -115,9 +118,6 @@ struct PopupHost: View {
             } else if store.financesOpen {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.financesOpen = false }
                 FinancesPopup().transition(Motion.popup())
-            } else if let m = store.modal {
-                Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.modal = nil }
-                ResultPopup(m: m).id(store.popupKey).transition(Motion.popup(m.tone))
             } else if let b = store.buy {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity).onTapGesture { store.buy = nil }
                 BuyPopup(info: b).id(store.popupKey).transition(Motion.popup())
@@ -162,7 +162,7 @@ struct EventPopup: View {
     var body: some View {
         let isLove = p.type == "love", isMeet = p.kind == "meet"
         let border = isMeet ? (isLove ? Theme.pink : Theme.yellow) : (p.tone == "friend" ? Theme.yellow : p.tone == "yes" ? Color(hex: 0x2FB36B) : Theme.ember)
-        PopupBox(border: border, banner: p.who != nil ? (p.whoRel ?? "") : (p.cat.isEmpty ? "Life" : p.cat), bannerName: p.who, faces: eventFaces, bannerColor: border, title: p.title.isEmpty ? "Something happened" : p.title, icon: isMeet ? (isLove ? "heart" : "chat") : "spark",
+        PopupBox(border: border, banner: p.who != nil ? (p.whoRel ?? "") : (p.cat.isEmpty ? "Life" : p.cat), bannerName: p.who, faces: eventFaces, bannerColor: border, title: p.title.isEmpty ? "Something happened" : p.title, icon: isMeet ? (isLove ? "heart" : "chat") : p.kind == "house" ? "home" : p.kind == "tuition" ? "school" : "spark",
                  art: p.kind == "legacy" ? Art.legacy(p.mode) : p.kind == "fan" ? (p.mode == "mail" ? "actor_fan_mail" : "actor_private_security") : ["trial": "gavel", "arrest": "police_badge", "lawyer": "lawyer", "plea": "plea", "riot": "riot", "nolicense": "pulled_over", "carpet": "red_carpet", "award": "award_trophy", "scandal": "paparazzi", "fan": "fame_star"][p.kind]) {
             VStack(spacing: 9) {
                     Text(p.text).font(Theme.font(14)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 14)

@@ -7,7 +7,7 @@ extension Game {
     public func ageUp() {
         guard c.alive, s.pending == nil else { return }
         if zeroHealth() { return }
-        let oldFame = fame
+        let oldFame = fame; news = []
         c.age += 1; c.yr = YearFlags(); s.log.append(LogYear(age: c.age))
         if c.age >= 16, var h = c.held, !h.isEmpty { c.held = nil; if c.car == nil, let i = h.firstIndex(where: { !$0.isStored }) { c.car = h.remove(at: i) }; c.parked = (c.parked ?? []) + h; write("The cars your parent left you are finally yours to drive.") }
         // Career prompts are held back so ordinary life still happens in the same year.
@@ -16,9 +16,9 @@ extension Game {
         actorAnnual(); held += takePrompts()
         bizYear(); held += takePrompts()
         if c.prison != nil { yPrison() } else { yFugitive() }
-        yPeople(); childActorYear(); yBirth()
+        yPeople(); childActorYear()
         if c.prison == nil { ySchool(); yWork() }
-        yHabits(); yDisease(); yConditions(); yMoney(); ySocial(); yHome()
+        yBirth(); yHabits(); yDisease(); yConditions(); yMoney(); ySocial(); yHome()
         yStats()
         yVisa()
         childActorOffer(); drivePrompt(); ceoOffer()
@@ -32,7 +32,7 @@ extension Game {
             while let p = held.first, stalePrompt(p) { held.removeFirst() }
             if !held.isEmpty { s.pending = held.removeFirst(); s.pq = held.isEmpty ? nil : held }
         }
-        checkDeath(); fameMood(oldFame)
+        checkDeath(); newsCards(); fameMood(oldFame)
         s.peak = max(s.peak, c.money); s.peakNet = max(s.peakNet, netWorth)
     }
 
@@ -68,11 +68,11 @@ extension Game {
                 c.ed.diploma = true; add("mood", 8); c.glow += 4
                 write(c.ed.grades >= 85 ? "You graduated from high school with honors!" : "You graduated from high school!", "+8 Mood")
                 if c.prison == nil {
-                    s.pending = Pending(kind: "grad", id: "grad", title: "You Graduated!", cat: "School",
+                    queueP(Pending(kind: "grad", id: "grad", title: "You Graduated!", cat: "School",
                         text: "You graduated from high school\(c.ed.grades >= 85 ? " with honors" : "")! What's next for you?",
-                        choices: [PChoice(id: 0, text: "Go to college"), PChoice(id: 1, text: "Join the workforce"), PChoice(id: 2, text: "Join the military"), PChoice(id: 3, text: "Take some time off")])
+                        choices: [PChoice(id: 0, text: "Go to college"), PChoice(id: 1, text: "Join the workforce"), PChoice(id: 2, text: "Join the military"), PChoice(id: 3, text: "Take some time off")]))
                 }
-            } else { write("Your grades weren't good enough to graduate high school.") }
+            } else { tell("school", "Your grades weren't good enough to graduate high school.", h: "No diploma", p: 75, tone: "no") }
             return
         }
         if inSchool || inCollege {
@@ -85,7 +85,7 @@ extension Game {
         tickSchool()
         if c.ed.stage == "college" {
             c.ed.year += 1
-            if c.ed.grades < 12 && ch(0.5) { c.ed.stage = "finished"; c.ed.program = nil; write("You were kicked out of school for failing grades.") }
+            if c.ed.grades < 12 && ch(0.5) { c.ed.stage = "finished"; c.ed.program = nil; tell("school", "You were kicked out of school for failing grades.", h: "Kicked out", p: 75, tone: "no") }
             else if c.ed.year >= c.ed.years { finishProgram() }
         }
     }
@@ -108,10 +108,10 @@ extension Game {
         add("mood", 10); c.glow += 5
         let degLine = "\(degText(deg))\(["associate", "bachelor", "master"].contains(deg) ? " in " + field : "")"
         write("You graduated from \(c.ed.school ?? "school") with \(degLine)!", "+10 Mood")
-        if c.prison == nil && s.pending == nil {
-            s.pending = Pending(kind: "grad", id: "gradc", title: "You Graduated!", cat: "School",
+        if c.prison == nil {
+            queueP(Pending(kind: "grad", id: "gradc", title: "You Graduated!", cat: "School",
                 text: "You graduated from \(c.ed.school ?? "school") and earned \(degLine)! What's next for you?",
-                choices: [PChoice(id: 0, text: "Study even more"), PChoice(id: 1, text: "Start job hunting"), PChoice(id: 2, text: "Take some time off")])
+                choices: [PChoice(id: 0, text: "Study even more"), PChoice(id: 1, text: "Start job hunting"), PChoice(id: 2, text: "Take some time off")]))
         }
         if deg == "jd" { write("To practice law you still need to pass the bar exam. You'll find it under Licenses in Activities.") }
         if deg == "md" { write("Next step: a residency at a hospital. Look under Medical jobs.") }
@@ -131,7 +131,7 @@ extension Game {
         if let d = j.danger, ch(d * 6) {
             if ch(0.1) { die("injuries sustained in the line of duty"); return }
             add("health", -ri(6, 14)); add("mood", -6)
-            write(pickS(["You were hurt during a training exercise.", "A deployment left you with scars you can't see and a few you can.", "You took a hard hit on duty and spent weeks recovering."]), "Health down")
+            tell("health", pickS(["You were hurt during a training exercise.", "A deployment left you with scars you can't see and a few you can.", "You took a hard hit on duty and spent weeks recovering."]), "Health down", h: "Hurt on duty", p: 60, tone: "no")
         }
         var d = ri(-8, 5) + (c.st.smarts - 50) / 15
         if c.st.mood < 30 { d -= 4 }; if c.st.energy < 25 { d -= 4 }; if c.addict.alcohol > 60 { d -= 6 }
@@ -154,13 +154,13 @@ extension Game {
             j.low = (j.low ?? 0) + 1; let low = j.low!, mil = j.sector == "military"
             if mil {
                 if low == 1 { add("stress", 8); add("mood", -6); j.perf = clamp(j.perf + 8); c.job = j; write("Your commanding officer gave you extra duty for poor performance.", "Stress up · " + MINUS + "6 Mood") }
-                else if low == 2 { j.salary = j.salary * 92 / 100; c.job = j; add("mood", -8); write("You were disciplined and lost part of your pay. You now earn \(Fmt.money(j.salary)) a year.", MINUS + "8 Mood") }
-                else if j.level > 0 { j.level -= 1; j.salary = Int(Double(j.salary) / j.mult); j.low = 1; c.job = j; add("mood", -12); write("You were demoted to \(jobTitle(j)) for repeated poor performance.", MINUS + "12 Mood") }
-                else { endJob(); add("mood", -15); write("Your contract was ended with an administrative discharge for poor performance.", MINUS + "15 Mood"); return }
+                else if low == 2 { j.salary = j.salary * 92 / 100; c.job = j; add("mood", -8); tell("work", "You were disciplined and lost part of your pay. You now earn \(Fmt.money(j.salary)) a year.", MINUS + "8 Mood", h: "Pay cut", p: 60, tone: "no") }
+                else if j.level > 0 { j.level -= 1; j.salary = Int(Double(j.salary) / j.mult); j.low = 1; c.job = j; add("mood", -12); tell("work", "You were demoted to \(jobTitle(j)) for repeated poor performance.", MINUS + "12 Mood", h: "Demoted", p: 65, tone: "no", row: ["New salary", Fmt.money(j.salary)]) }
+                else { endJob(); add("mood", -15); tell("work", "Your contract was ended with an administrative discharge for poor performance.", MINUS + "15 Mood", h: "Discharged", p: 75, tone: "no"); return }
             } else if low == 1 && j.perf >= 15 {
                 c.job = j; add("stress", 6); write("Your boss gave you a written warning about your performance. Improve or risk losing your job as \(jobTitle(j).lowercased()).", "Stress up")
             } else if ch(min(0.85, 0.12 + Double(35 - j.perf) / 50 + 0.2 * Double(low - 1))) {
-                endJob(); add("mood", -12); write("You were fired from your job as \(jobTitle(j).lowercased()) for poor performance.", MINUS + "12 Mood"); return
+                endJob(); add("mood", -12); tell("work", "You were fired from your job as \(jobTitle(j).lowercased()) for poor performance.", MINUS + "12 Mood", h: "You're fired", p: 75, tone: "no"); return
             } else { c.job = j; write("Your boss is watching your performance closely. Your job is on the line.") }
         } else { j.low = 0; c.job = j }
         if j.perf >= 75 && j.yal >= 2 && canPromote(j) && ch(min(0.9, j.promo * (j.perf >= 90 ? 1.4 : 1) * (c.ed.diploma ? 1 : 0.7) * (c.ed.degree != nil || c.ed.grades >= 85 ? 1.15 : 1))) {
@@ -174,7 +174,7 @@ extension Game {
 
     // MARK: People
     func yPeople() {
-        var notes: [String] = []; var hit = 0
+        var notes: [News] = []; var hit = 0
         // Castmates drift away a year after the project wraps, unless you chose to stay in touch.
         if c.people.contains(where: { $0.rel == "cast" }) {
             let a = c.actor
@@ -194,25 +194,27 @@ extension Game {
                 c.people[i].alive = false
                 if p.rel == "cast" && p.kept != true && p.actorRelation == nil { continue }
                 hit += p.rel == "cast" ? (p.close >= 60 ? 5 : 0) : p.rel == "friend" ? 5 : p.rel == "pet" ? 8 : 12
-                notes.append(p.rel == "pet" ? "Your \(p.species ?? "pet") \(p.first) passed away at \(p.age)." : "Your \(relLabel(p).lowercased()) \(p.first) passed away at \(p.age).")
+                let pet = p.rel == "pet", pal = p.rel == "friend" || p.rel == "cast"
+                notes.append(News(g: "family", t: pet ? "Your \(p.species ?? "pet") \(p.first) passed away at \(p.age)." : "Your \(relLabel(p).lowercased()) \(p.first) passed away at \(p.age).", p: pet || pal ? 60 : 90,
+                                  h: pet ? "Goodbye, \(p.first)" : pal ? "You lost a friend" : isRomantic(p.rel) || p.rel == "child" ? "You lost \(p.first)" : "A death in the family", tone: "no", ic: pet ? "paw" : "heartx", who: [c.people[i]]))
                 if p.rel == "mother" || p.rel == "father" { inherit(p, &notes) }
                 continue
             }
             let dec: (Int, Int) = ["mother": (0, 3), "father": (0, 3), "sibling": (0, 3), "friend": (1, 5), "cast": (0, 4), "partner": (0, 4), "spouse": (0, 4), "child": (0, 2), "pet": (0, 2)][p.rel] ?? (0, 2)
             c.people[i].close = clamp(p.close - ri(dec.0, dec.1) - (c.prison != nil ? ri(2, 6) : 0))
-            if p.rel == "child" && p.age == 18 { notes.append("Your \(relLabel(p).lowercased()) \(p.first) turned 18 and moved out.") }
+            if p.rel == "child" && p.age == 18 { notes.append(News(g: "family", t: "Your \(relLabel(p).lowercased()) \(p.first) turned 18 and moved out.", h: "All grown up", ic: "home", who: [c.people[i]])) }
         }
         var leaving = Set<String>()
         for p in alive {
-            if p.rel == "friend" && p.close <= 5 { leaving.insert(p.id); notes.append("You and \(p.first) drifted apart.") }
+            if p.rel == "friend" && p.close <= 5 { leaving.insert(p.id); write("You and \(p.first) drifted apart.") }
             else if isRomantic(p.rel) && (p.close <= 12 || (c.prison != nil && ch(0.25))) && ch(0.5) {
                 leaving.insert(p.id); hit += 10
-                notes.append(p.rel == "spouse" ? "\(p.first) filed for divorce." : "\(p.first) broke up with you.")
+                notes.append(News(g: "family", t: p.rel == "spouse" ? "\(p.first) filed for divorce." : "\(p.first) broke up with you.", p: 80, h: p.rel == "spouse" ? "Divorce papers" : "It's over", tone: "no", ic: "heartx", who: [p]))
                 if p.rel == "spouse" { splitCompany(p) }
             }
         }
         c.people.removeAll { leaving.contains($0.id) }
-        add("mood", -hit); notes.forEach { write($0) }
+        add("mood", -hit); for n in notes { tell(n.g, n.t, h: n.h, p: n.p, tone: n.tone, ic: n.ic, who: n.who) }
         for i in c.people.indices where c.people[i].alive && c.people[i].grudge == true { c.people[i].close = clamp(c.people[i].close - 3); if ch(0.25) { c.people[i].grudge = nil } }
         yHeat()
         yFamily()
@@ -269,15 +271,15 @@ extension Game {
         }
     }
 
-    func inherit(_ p: Person, _ notes: inout [String]) {
+    func inherit(_ p: Person, _ notes: inout [News]) {
         if c.wealth == "poor" { return }
-        if c.age < 18 { notes.append("\(p.first)'s estate was left in the care of your family until you grow up."); return }
+        if c.age < 18 { notes.append(News(g: "family", t: "\(p.first)'s estate was left in the care of your family until you grow up.", p: 55, h: "An inheritance", ic: "wallet")); return }
         let otherParent = !parents.isEmpty, sibs = ppl("sibling").count + 1
         var estate = c.wealth == "rich" ? ri(400_000, 4_000_000) : ri(20_000, 150_000)
         if otherParent { estate = Int(Double(estate) * 0.3) }
         let share = estate / sibs
         if share < 1000 { return }
-        c.money += share; notes.append("You inherited \(Fmt.money(share)) from \(p.first).")
+        c.money += share; notes.append(News(g: "family", t: "You inherited \(Fmt.money(share)) from \(p.first).", p: 55, h: "An inheritance", ic: "wallet"))
     }
 
     // MARK: Habits & health
@@ -287,8 +289,8 @@ extension Game {
         else if c.habits.drink == "social" { c.addict.alcohol = max(0, min(100, c.addict.alcohol + (c.addict.alcohol > 40 ? 2 : -3))) }
         else { c.addict.alcohol = max(0, c.addict.alcohol - 15) }
         c.addict.gambling = max(0, c.addict.gambling - 6)
-        if !c.habits.smoke && c.addict.nicotine > 70 && ch(0.3) { c.habits.smoke = true; write("The cravings won. You started smoking again.") }
-        if c.habits.drink != "heavy" && c.addict.alcohol > 70 && ch(0.3) { c.habits.drink = "heavy"; write("You slipped back into heavy drinking.") }
+        if !c.habits.smoke && c.addict.nicotine > 70 && ch(0.3) { c.habits.smoke = true; tell("health", "The cravings won. You started smoking again.", h: "Old habits", tone: "no") }
+        if c.habits.drink != "heavy" && c.addict.alcohol > 70 && ch(0.3) { c.habits.drink = "heavy"; tell("health", "You slipped back into heavy drinking.", h: "Old habits", tone: "no") }
         if c.addict.alcohol >= 60 && c.age >= 18 && ch(0.12) {
             let before = c; add("health", -5); c.st.mood = clamp(c.st.mood - 5)
             write(pickS(["You blacked out at a party and woke up somewhere unfamiliar.", "You missed a family event because you were drunk.", "Your drinking scared someone close to you."]), diff(before, c))
@@ -323,9 +325,11 @@ extension Game {
         for (id, p) in diseaseRisks() {
             if hasCond(id) || !ch(p) { continue }
             c.conds.append(id)
-            let n = T("CONDS")[id]["name"].string.lowercased()
+            let K = T("CONDS")[id], n = K["name"].string.lowercased(), h = K["h"].int
             let why: String = ["lung_cancer": " Years of smoking caught up with you.", "liver_disease": " The drinking took its toll.", "obesity": " Junk food and the couch caught up with you.", "heart_disease": c.habits.diet == "junk" ? " Your diet didn't help." : ""][id] ?? ""
-            write(id == "depression" ? "A heavy fog settled over you. You were diagnosed with depression." : id == "obesity" ? "Your doctor told you that you're now medically obese." + why : "You were diagnosed with \(n)." + why, "Got " + n)
+            tell("health", id == "depression" ? "A heavy fog settled over you. You were diagnosed with depression." : id == "obesity" ? "Your doctor told you that you're now medically obese." + why : "You were diagnosed with \(n)." + why, "Got " + n, h: h >= 5 ? "Bad news from the doctor" : "A diagnosis", p: h >= 5 ? 80 : ["depression", "anxiety"].contains(id) ? 60 : 45, tone: "no",
+                 row: [K["name"].string, [("Health", h * 4), ("Mood", K["m"].int), ("Energy", K["e"].int)].filter { $0.1 != 0 }.map { "\($0.0) \(MINUS)\($0.1)" }.joined(separator: " · ")],
+                 foot: K["dc"].double <= 0 ? nil : "A doctor may be able to treat it. You'll find one under Activities.")
         }
         if c.age >= 2 && ch(0.07) {
             let id = ch(0.6) ? "cold" : "flu"
@@ -340,10 +344,13 @@ extension Game {
             if id == "obesity" && (c.habits.diet == "healthy" || c.habits.exercise == "regular" || c.habits.exercise == "intense") { p = 0.5 }
             if id == "depression" && c.st.mood > 60 { p += 0.25 }
             if id == "anxiety" && c.stress < 35 { p += 0.3 }
-            if ch(p) { cleared.append(T("CONDS")[id]["name"].string.lowercased()); return false }
+            if ch(p) { cleared.append(id); return false }
             return true
         }
-        cleared.forEach { write("Your \($0) cleared up.") }
+        for id in cleared {
+            let K = T("CONDS")[id], t = "Your \(K["name"].string.lowercased()) cleared up."
+            if K["h"].int >= 5 || ["depression", "diabetes"].contains(id) { tell("health", t, h: "You got better", p: 42, tone: "yes") } else { write(t) }
+        }
     }
 
     // MARK: Money
@@ -493,7 +500,14 @@ extension Game {
         loanAfterYear(exp)
         if tuition > 0 && c.money < 0 {
             let b = min(-c.money, tuition); c.loan += b; c.money += b
-            write("You took out a \(Fmt.money(b)) student loan to cover tuition.")
+            // The first shortfall is the player's call; saying yes covers the rest of that program.
+            let pg = c.ed.program ?? "university"
+            if c.ed.loanOk == pg { write("You took out a \(Fmt.money(b)) student loan to cover tuition.") }
+            else {
+                var p = Pending(kind: "tuition", id: "tuition", title: "Tuition Is Due", cat: "School", text: "You can't cover this year's tuition at \(c.ed.school ?? "school"). A student loan would pay the rest, this year and until you finish.", choices: opts(["Take out the loan", "Leave school"]))
+                p.ctx = ["b": String(b), "tuition": String(tuition), "pg": pg]; p.rows = [["Tuition", Fmt.money(tuition)], ["You're short", Fmt.money(b)], ["Student debt after", Fmt.money(c.loan)]]
+                queueP(p)
+            }
         }
         var ret = 0
         if c.invest > 0 {
@@ -544,29 +558,29 @@ extension Game {
                     var list = b.holders ?? []
                     if let j = list.firstIndex(where: { $0.name == "Public shareholders" }) { list[j].pct += pct } else { list.append(.init(name: "Public shareholders", pct: pct)) }
                     b.holders = list; c.biz = b
-                    write("You were \(Fmt.money(n)) in debt, so shares in \(b.name) worth that much were sold to cover it. If it happens again and your stake can't cover it, you lose the company.")
+                    tell("home", "You were \(Fmt.money(n)) in debt, so shares in \(b.name) worth that much were sold to cover it. If it happens again and your stake can't cover it, you lose the company.", h: "Shares sold", p: 80, tone: "no", ic: "wallet")
                 } else {
                     b.loan = (b.loan ?? 0) + n; b.salary = min(b.salary, bizPayMax(b)); c.biz = b
-                    write("You were \(Fmt.money(n)) in debt, so \(b.name) took out a loan to cover it. If the company can't carry the next one, it will be sold.")
+                    tell("home", "You were \(Fmt.money(n)) in debt, so \(b.name) took out a loan to cover it. If the company can't carry the next one, it will be sold.", h: "Your company paid your debts", p: 80, tone: "no", ic: "wallet")
                 }
                 return
             }
         }
         if c.money < 0, let b = c.biz, b.hired != true {
             let n = bizStake(b) - bizGainTax(bizStake(b), bizBasis(b)); c.money += n; bizGone("sold to pay your debts")
-            write("Your share of \(b.name) was sold for \(Fmt.money(n)) to pay your debts.")
+            tell("home", "Your share of \(b.name) was sold for \(Fmt.money(n)) to pay your debts.", h: "You lost the company", p: 85, tone: "no", ic: "wallet")
         }
-        for car in allCars { c.money += car.value - (car.loan ?? 0) }; c.car = nil; c.parked = nil
+        for car in allCars where !car.isStolen { c.money += car.value - (car.loan ?? 0) }; c.car = nil; c.parked = nil
         c.money += propsEquity + garageValue; c.props = []; c.garage = []
         if homeKind == "own" { c.money += homeEquity; c.home = Home.simple(canGoHome ? "parents" : "studio") }
         if c.money < 0 {
             c.money = 0; c.bankrupt += 1; c.loans = nil; c.brAge = c.age; add("mood", -10); c.stress = clamp(c.stress + 15)
-            write(c.loan > 0 ? "Buried in debt, you declared bankruptcy. Everything except your student loan was wiped out, along with your credit." : "Buried in debt, you declared bankruptcy. Your debts were wiped out, along with your credit.", MINUS + "10 Mood · Assets sold")
+            tell("home", c.loan > 0 ? "Buried in debt, you declared bankruptcy. Everything except your student loan was wiped out, along with your credit." : "Buried in debt, you declared bankruptcy. Your debts were wiped out, along with your credit.", MINUS + "10 Mood · Assets sold", h: "Bankruptcy", p: 86, tone: "no", ic: "wallet")
         }
     }
 
     func yHome() {
-        let a = c.age, kind = homeKind
+        let a = c.age, home = homeJSON, kind = homeKind
         if c.prison != nil { return }
         if a < 18 { if kind != "parents" { c.home = Home.simple("parents") }; return }
         if kind == "parents" {
@@ -574,22 +588,22 @@ extension Game {
             if par.isEmpty || best < 25 || (a >= 30 && ch(0.15)) {
                 let can = Double(c.money) >= Double(T("HOMES")["studio"]["rent"].int) * 0.5 || (c.job?.salary ?? 0) >= 20000
                 c.home = Home.simple(can ? "studio" : "homeless")
-                write(par.isEmpty ? "With no family home to stay in, you had to find your own place." : "Your family told you it was time to move out.")
-                write(can ? "You rented a small studio apartment." : "You couldn't afford a place. You're homeless.")
+                let why = par.isEmpty ? "With no family home to stay in, you had to find your own place." : "Your family told you it was time to move out."
+                if can { write(why); housePrompt("out", why) }
+                else { tell("home", why, h: "Nowhere to live", p: 82, tone: "no"); tell("home", "You couldn't afford a place. You're homeless.", h: "Nowhere to live", p: 81, tone: "no") }
             }
         }
-        let home = homeJSON
-        if home["kind"].string == "rent" && c.money < -home["rent"].int {
+        if kind == "rent" && c.money < -home["rent"].int {
             c.home = Home.simple(canGoHome ? "parents" : "homeless")
-            write("You fell too far behind on rent and were evicted." + (c.home.type == "parents" ? " You moved back in with family." : " You're living on the streets."))
+            tell("home", "You fell too far behind on rent and were evicted." + (c.home.type == "parents" ? " You moved back in with family." : " You're living on the streets."), h: "Evicted", p: 82, tone: "no")
         }
-        if home["kind"].string == "own" && c.money < -60000 {
+        if kind == "own" && c.money < -60000 {
             let eq = homeEquity; c.money += eq; let t = (c.home.name ?? home["name"].string).lowercased()
             c.home = Home.simple(canGoHome ? "parents" : "studio")
-            write("The bank foreclosed on your \(t). You got \(Fmt.money(max(0, eq))) back after the mortgage.")
+            tell("home", "The bank foreclosed on your \(t). You got \(Fmt.money(max(0, eq))) back after the mortgage.", h: "The bank took your home", p: 84, tone: "no")
         }
-        if home["kind"].string == "none" && (c.money > 6000 || (c.job?.salary ?? 0) >= 22000) {
-            c.home = Home.simple("studio"); write("You saved up enough to rent a studio apartment. You have a roof again.")
+        if kind == "none" && (c.money > 6000 || (c.job?.salary ?? 0) >= 22000) && !(c.roofAsk.map { $0 > a - 3 } ?? false) {
+            c.roofAsk = a; housePrompt("roof", "You have enough to rent a place of your own again. Where do you want to live?")
         }
     }
 
@@ -606,9 +620,9 @@ extension Game {
         c.prison = pr
         if pr.left <= 0 || (pr.served >= pr.total / 2 && pr.behave >= 70 && ch(0.4)) {
             let early = pr.left > 0; c.prison = nil
-            write(early ? "You were granted parole after \(pr.served) year\(pr.served > 1 ? "s" : "") for good behavior." : "You were released from prison after serving \(pr.served) year\(pr.served > 1 ? "s" : "").")
+            tell("law", early ? "You were granted parole after \(pr.served) year\(pr.served > 1 ? "s" : "") for good behavior." : "You were released from prison after serving \(pr.served) year\(pr.served > 1 ? "s" : "").", h: "You're free", p: 88, tone: "yes")
             c.home = Home.simple(homeAfterJail)
-            if c.home.type == "homeless" { write("With nowhere to go, you ended up on the streets.") }
+            if c.home.type == "homeless" { tell("law", "With nowhere to go, you ended up on the streets.", p: 87) }
             return
         }
         write("You're serving time for \(pr.crime). \(pr.left) year\(pr.left > 1 ? "s" : "") to go.")
@@ -620,17 +634,17 @@ extension Game {
         let name = "\(pickS(T("PRISON_PLACES").strings)) \(T("PRISON_KINDS")[sec].string)"
         var pr = Prison(total: years, left: years, served: 0, crime: crime, behave: 50); pr.respect = ri(10, 30); pr.sec = sec; pr.name = name
         c.prison = pr; c.fugitive = false
-        if let j = c.job { write("You lost your job as \(jobTitle(j).lowercased())."); endJob() }
+        if let j = c.job { tell("law", "You lost your job as \(jobTitle(j).lowercased()).", p: 86); endJob() }
         actorArrestFallout(true)
         if inSchool || inCollege { c.ed.stage = "finished"; c.ed.dropped = true }
         if homeKind == "rent" { c.home = Home.simple("parents") }
-        write("You were sentenced to \(years >= 60 ? "life" : "\(years) year\(years > 1 ? "s" : "")") in prison for \(crime). They sent you to \(name).")
+        tell("law", "You were sentenced to \(years >= 60 ? "life" : "\(years) year\(years > 1 ? "s" : "")") in prison for \(crime). They sent you to \(name).", h: "Back behind bars", p: 87, tone: "no")
     }
 
     func yFugitive() {
         if !c.fugitive || c.prison != nil { return }
         if ch(0.25) {
-            write("The police finally tracked you down."); _ = recapture(ri(2, 4))
+            tell("law", "The police finally tracked you down.", h: "Caught!", p: 89, tone: "no"); _ = recapture(ri(2, 4))
         }
     }
 

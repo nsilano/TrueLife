@@ -134,7 +134,7 @@ extension Game {
         if c.job?.team != nil { c.job!.team!.removeAll { $0.id == id } }
         c.ed.mates?.removeAll { $0.id == id }; c.ed.staff?.removeAll { $0.id == id }
         for i in c.props.indices where c.props[i].tn?.p.id == id { c.props[i].tn = nil; c.props[i].tenant = nil; c.props[i].rented = false }
-        if p.rel == "mother" || p.rel == "father" { var notes: [String] = []; inherit(p, &notes); notes.forEach { write($0) } }
+        if p.rel == "mother" || p.rel == "father" { var notes: [News] = []; inherit(p, &notes); notes.forEach { write($0.t) } }
     }
     func murder(_ id: String, _ o: CrimeMods) -> Result {
         if !c.alive { return NO("You're no longer with us.") }

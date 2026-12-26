@@ -8,7 +8,7 @@ final class GameStore {
     private(set) var game: Game
     /// Bumped after every change so views refresh (the engine itself is plain Foundation).
     private(set) var rev = 0
-    var modal: Modal? { didSet { if modal == nil && oldValue != nil && !modalQueue.isEmpty { modal = modalQueue.removeFirst() } } }
+    var modal: Modal? { didSet { if modal == nil, let was = oldValue { readCard(was); if !modalQueue.isEmpty { modal = modalQueue.removeFirst() } } } }
     var modalQueue: [Modal] = []
     var statDelta: [String: Int] = [:]
     /// The +/- next to the main stat bars. Everything done while a menu or prompt covers the bars is added up from what the player last saw,
@@ -111,6 +111,7 @@ final class GameStore {
         } else { needsSetup = true }
         game = g
         form = g.rollSetup()
+        unreadCards()
     }
 
     /// Which prompt is on screen (nil = none), in the order `PopupHost` shows them. A new key means a new prompt, so it animates in;
@@ -118,6 +119,7 @@ final class GameStore {
     var popupKey: String? {
         _ = rev
         if backYears != nil { return "clock" }
+        if let m = modal { return "result|\(m.title)|\(m.body)" }
         if let p = game.s.pending { return "event|\(p.kind)|\(p.title)|\(p.text)" }
         if game.race != nil { return "race" }
         if game.casino != nil { return "casino" }
@@ -128,7 +130,6 @@ final class GameStore {
         if listing != nil { return "listing" }
         if adoptOpen, game.c.adoptPool != nil { return "adopt" }
         if financesOpen { return "finances" }
-        if let m = modal { return "result|\(m.title)|\(m.body)" }
         if let b = buy { return "buy|\(b.sid)|\(b.lid)|\(b.title)|\(b.desc)" }
         if exam != nil { return "exam" }
         if upgradeFor != nil { return "upgrade" }
@@ -241,8 +242,15 @@ final class GameStore {
     func ageUp() {
         if game.s.pending == nil && game.c.alive { past.add(game.s); savePast() }
         game.notices = []; game.ageUp(); statActed = true
-        modalQueue = game.c.alive ? Array(game.notices.dropFirst()) : []
-        modal = game.c.alive ? game.notices.first : nil; game.notices = []; changed()
+        game.s.mq = game.c.alive && !game.notices.isEmpty ? game.notices : nil; game.notices = []
+        unreadCards(); changed()
+    }
+    /// Birthday cards are saved until you close them, so quitting the app doesn't lose any.
+    private func unreadCards() { modalQueue = game.c.alive ? game.s.mq ?? [] : []; modal = modalQueue.isEmpty ? nil : modalQueue.removeFirst() }
+    private func readCard(_ m: Modal) {
+        guard let i = game.s.mq?.firstIndex(of: m) else { return }
+        game.s.mq!.removeFirst(i + 1); if game.s.mq!.isEmpty { game.s.mq = nil }
+        if let data = try? JSONEncoder().encode(game.s) { try? data.write(to: saveURL, options: .atomic) }
     }
     private func savePast() {
         if past.isEmpty { try? FileManager.default.removeItem(at: undoURL) }
@@ -407,7 +415,7 @@ extension GameStore {
             library.lives.removeAll { $0.id == id }; saveLibrary(); yearsDrop(id)
         case "play":
             guard keepLife(swapping: true) else { return }
-            game.s = l.s; game.s.lid = id; game.repairActorNames(); freshLife(); yearsTake(id); changed()
+            game.s = l.s; game.s.lid = id; game.repairActorNames(); freshLife(); yearsTake(id); unreadCards(); changed()
             library.lives.removeAll { $0.id == id }; saveLibrary()
         default: break
         }

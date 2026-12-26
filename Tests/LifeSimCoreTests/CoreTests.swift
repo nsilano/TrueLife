@@ -97,6 +97,52 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(g.person("k1")?.first, "B mary ann"); XCTAssertEqual(g.person("k2")?.first, "Lia"); XCTAssertEqual(g.s.log.last?.e.last?.text, "You named the twins B mary ann and Lia.")
     }
 
+    /// The same checks as web/test/news_cards.js.
+    func testNewsCards() throws {
+        let g = try makeGame(); g.newLife("Ana", "Reed", "female"); g.c.age = 30
+        func cards(_ L: [(String, Int)], prompts: Int = 0) -> [Modal] {
+            g.news = []; g.notices = []; g.s.pending = nil; g.s.pq = nil
+            for (i, x) in L.enumerated() { g.tell(x.0, "Line \(i) about \(x.0).", h: "Title \(i)", p: x.1) }
+            for _ in 0..<prompts { g.queueP(Pending(kind: "x", text: "", choices: [])) }
+            g.newsCards(); XCTAssertNil(g.news); XCTAssertEqual([g.s.pending].compactMap { $0 }.count + (g.s.pq?.count ?? 0), prompts); return g.notices
+        }
+        var L = cards([("health", 50), ("health", 70), ("family", 90)])
+        XCTAssertEqual(L.map { $0.title }, ["Title 2", "Title 1"]); XCTAssertEqual(L[1].body, "Line 1 about health.\n\nLine 0 about health.")
+        L = cards([("health", 50), ("work", 60), ("family", 90), ("law", 80), ("home", 40)])
+        XCTAssertEqual(L.map { $0.title }, ["Title 2", "Title 3", "Also this year"]); for i in [0, 1, 4] { XCTAssertTrue(L[2].body.contains("Line \(i)")) }
+        L = cards([("health", 50), ("work", 60), ("family", 90), ("law", 80)], prompts: 2); XCTAssertEqual(L.map { $0.title }, ["Title 2", "Also this year"])
+        XCTAssertTrue(cards([]).isEmpty)
+        // A film's results join its press tour prompt; two films share one card.
+        var tour = Pending(kind: "pressTour", text: "", choices: []); tour.ctx = ["t": "Low Tide"]
+        g.news = []; g.notices = []; g.s.pending = tour; g.tell("act", "Low Tide opened.", h: "In cinemas", film: "Low Tide", brief: [["Worldwide box office", "$5"]]); g.newsCards()
+        XCTAssertTrue(g.notices.isEmpty); XCTAssertEqual(g.s.pending?.rows, [["Worldwide box office", "$5"]])
+        g.news = []; g.s.pending = nil; for t in ["A", "B"] { g.tell("act", t, h: t, rows: [["Role", t]], meters: [ModalMeter(label: "Popularity", value: 5)], film: t, sum: "Hit " + t) }; g.newsCards()
+        XCTAssertEqual(g.notices.map { $0.rows }, [[["A", "Hit A"], ["B", "Hit B"]]]); XCTAssertEqual(g.notices[0].meters, [])
+        // Outside a birthday the line is only written.
+        g.notices = []; g.tell("home", "Quiet.", h: "No card"); XCTAssertTrue(g.notices.isEmpty); XCTAssertEqual(g.s.log.last?.e.last?.text, "Quiet.")
+        g.s.mq = cards([("health", 50)]); XCTAssertEqual(try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(g.s)).mq, g.s.mq)
+    }
+
+    func testTuitionMovingOutAndARoofAreChoices() throws {
+        let g = try makeGame()
+        func fresh(_ age: Int) { g.newLife("Ana", "Reed", "female", country: "us", wealth: "poor"); g.c.age = age; g.c.ed.stage = "finished"; g.s.pending = nil; g.s.pq = nil }
+        fresh(19); g.c.ed.stage = "college"; g.c.ed.program = "university"; g.c.ed.school = "Harbor State"; g.c.money = 0; g.yMoney()
+        var p = try XCTUnwrap(g.s.pending); XCTAssertEqual(p.kind, "tuition"); XCTAssertFalse(g.stalePrompt(p)); XCTAssertGreaterThan(g.c.loan, 0)
+        let was = g.s
+        g.choose(1); XCTAssertFalse(g.inCollege); XCTAssertEqual(g.c.loan, 0); XCTAssertTrue(g.c.ed.dropped); XCTAssertTrue(g.stalePrompt(p))
+        g.s = was; g.choose(0); XCTAssertEqual(g.c.ed.loanOk, "university"); XCTAssertTrue(g.inCollege)
+        g.c.money = 0; g.yMoney(); XCTAssertNil(g.s.pending); XCTAssertGreaterThan(g.c.loan, was.c.loan)
+        for (i, home) in [(0, "studio"), (1, "apartment"), (2, "homeless")] {
+            fresh(22); for k in g.c.people.indices { g.c.people[k].close = 5 }; g.c.home = Home.simple("parents"); g.c.money = 60000; g.yHome()
+            p = try XCTUnwrap(g.s.pending); XCTAssertEqual(p.title, "Time to Move Out"); XCTAssertEqual(g.c.home.type, "studio")
+            g.choose(i); XCTAssertEqual(g.c.home.type, home)
+        }
+        g.yHome(); XCTAssertNil(g.s.pending, "asked again too soon"); g.c.age += 3; g.yHome(); XCTAssertEqual(g.s.pending?.title, "A Roof Again")
+        g.choose(0); XCTAssertEqual(g.c.home.type, "studio"); XCTAssertEqual(g.s.log.last?.e.last?.text, "You rented a studio apartment. You have a roof again.")
+        // Evicted at a birthday: a line in the story and a card.
+        fresh(40); g.c.people = []; g.c.home = Home.simple("apartment"); g.c.money = -20000; g.news = []; g.yHome(); g.newsCards(); XCTAssertEqual(g.notices.first?.title, "Evicted")
+    }
+
     func testNewLifeStatsAndLook() throws {
         let g = try makeGame()
         g.newLife("Ana", "Reed", "female", stats: ["health": 0, "smarts": 91, "charm": 12, "fit": 80, "karma": 7, "mood": 33], look: ["skin": 3, "eye": 4, "tone": 6, "eyes": 11, "brows": 5, "hair": 6])

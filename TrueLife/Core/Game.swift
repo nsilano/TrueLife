@@ -73,6 +73,8 @@ public final class Game {
     var actionDepth = 0
     /// Prompts queued by the yearly update (for example a promotion); the store shows the first one after aging.
     public var notices: [Modal] = []
+    /// Major things that happened so far while a year is passing (nil outside a birthday).
+    var news: [News]? = nil
     var employeeActions: [String]? = nil
     /// The last court verdict (title, tone), read once by the result popup.
     public var verdict: (String, String)? = nil

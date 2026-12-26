@@ -15,7 +15,7 @@ extension Game {
         guard var a = c.actor else { return }
         let was = actRep(a) < 20
         a.rep = clamp(actRep(a) + n); c.actor = a
-        if !was && a.rep! < 20 { write("Your reputation is in ruins. Studios have stopped returning your calls.") }
+        if !was && a.rep! < 20 { tell("act", "Your reputation is in ruins. Studios have stopped returning your calls.", h: "Shut out", p: 72, tone: "no") }
     }
     func genreCounts(_ a: ActorCareer?) -> [String: Int] {
         var g: [String: Int] = [:]
@@ -316,7 +316,7 @@ extension Game {
         if role == "Supporting" || role == "Recurring", fr.count < 2, ch(0.2) { fr.append(make("spinoff", root + ": " + capFirst(cleanPart(part)), tv ? "Regular" : "Lead", comebackRate(Double(rate) * 1.8, "Lead", tv), 1)) }
         let fresh = fr.filter { $0.ln == ln && $0.exp == c.age }
         a.fr = fr; c.actor = a
-        if !fresh.isEmpty { write("Studio buzz: " + fresh.map { $0.title }.joined(separator: " and ") + (fresh.count > 1 ? " are" : " is") + " in development, and they want you back. The part goes to someone else if you don't sign this year.") }
+        if !fresh.isEmpty { tell("act", "Studio buzz: " + fresh.map { $0.title }.joined(separator: " and ") + (fresh.count > 1 ? " are" : " is") + " in development, and they want you back. The part goes to someone else if you don't sign this year.", h: "They want you back", p: 55, tone: "yes", offer: true) }
     }
     /// Studios bringing you back pay close to what you are worth today, not what you earned years ago.
     func comebackRate(_ old: Double, _ role: String, _ tv: Bool) -> Int {
@@ -371,7 +371,7 @@ extension Game {
         var fr = a.fr ?? []
         fr.append(.init(id: uid6(), kind: kind, title: title, genre: x.genre ?? "Drama", studio: x.studio ?? "Kite & Key", part: x.part ?? "a returning veteran", role: kind == "spinoff" ? "Regular" : x.role, root: root, ln: x.lin?.ln ?? uid6(), tv: true, n: (x.lin?.n ?? 1) + 1, score: 85, script: 60 + ri(0,30), exp: c.age, rate: rate, budget: Pr.px(ri(40,120) * 1_500_000), eps: [8,10,12][ri(0,2)], cast: []))
         a.fr = fr; c.actor = a
-        write("Studio buzz: " + title + " is in development, and they want you back. The part goes to someone else if you don't sign this year.")
+        tell("act", "Studio buzz: " + title + " is in development, and they want you back. The part goes to someone else if you don't sign this year.", h: "They want you back", p: 55, tone: "yes", offer: true)
         if let f = (c.actor?.fr ?? []).last { rebootPrompt(f) }
     }
     /// A studio approaches a free actor like a casting offer: studio, role, pay and commission, with Accept / Review / Decline.
@@ -402,7 +402,7 @@ extension Game {
     func resolveReboot(_ p: Pending, _ i: Int) {
         guard var a = c.actor, let id = p.ctx?["id"], let f = (a.fr ?? []).first(where: { $0.id == id }) else { return }
         if i == 2 { a.fr = (a.fr ?? []).filter { $0.id != id }; c.actor = a; write("You turned down " + f.title + "."); return }
-        if i == 1 { write((p.mode == "auto" ? f.title + " is waiting" : "You asked to see the contract for " + f.title + ". It is") + " on your casting board this year."); return }
+        if i == 1 { tell("act", (p.mode == "auto" ? f.title + " is waiting" : "You asked to see the contract for " + f.title + ". It is") + " on your casting board this year.", h: "They want you back", p: 55, tone: "yes"); return }
         let key = (f.tv ? "tv" : f.voice == true ? "voice" : "film") + String(c.age) + "-fr" + f.id
         _ = actorAction("view|" + key)
         let r = actorAction("take|" + key)
@@ -461,19 +461,19 @@ extension Game {
     }
     func childActorYear() {
         guard var a = c.actor, a.childStarted == true else { return }
-        if c.age == 16 { write("Your parents handed over your social media accounts. You now manage your own following.") }
+        if c.age == 16 { tell("act", "Your parents handed over your social media accounts. You now manage your own following.", h: "Your accounts, your call", p: 52) }
         if c.age >= 18 {
             if a.childActive == true {
                 a.childActive = false
                 if speakingCredits(a) >= 3 && a.agent == nil { a.agent = 0 }
                 c.actor = a
-                write("Your childhood acting career is complete. Your credits, acting skill, recognition and fans carry over to professional auditions." + (a.agent != nil ? " A starter talent agency agreed to represent you." : ""))
+                tell("act", "Your childhood acting career is complete. Your credits, acting skill, recognition and fans carry over to professional auditions." + (a.agent != nil ? " A starter talent agency agreed to represent you." : ""), h: "No longer a child star", p: 60, tone: "yes")
             }
             return
         }
         if c.prison != nil { return }
         if parents.isEmpty {
-            if a.childActive == true { a.childActive = false; c.actor = a; write("Without a parent to manage auditions, your childhood acting career has ended.") }
+            if a.childActive == true { a.childActive = false; c.actor = a; tell("act", "Without a parent to manage auditions, your childhood acting career has ended.", h: "The auditions stop", p: 60, tone: "no") }
             return
         }
         var booked = false
@@ -490,7 +490,7 @@ extension Game {
                 credit.child = true; credit.parentShare = share; a.credits.append(credit); c.money += net
                 a.renown = max(a.renown,min(40,a.renown+ri(1,4))); c.actor = a
                 actorFans(ri(100,450)+a.renown*ri(8,25))
-                write("Your parents booked \(roles[type]) (“\(title)”). You earned \(Fmt.money(gross)); your parents kept \(Fmt.money(share)) and you received \(Fmt.money(net)).","+\(gain) Acting skill")
+                tell("act", "Your parents booked \(roles[type]) (“\(title)”). You earned \(Fmt.money(gross)); your parents kept \(Fmt.money(share)) and you received \(Fmt.money(net)).","+\(gain) Acting skill", h: "You booked a part!", tone: "yes")
                 if ch(0.25) { c.ed.grades = clamp(c.ed.grades-ri(1,4)); add("stress",ri(2,5)); write("Balancing schoolwork with rehearsals was exhausting this year.") }
             } else { write("Your parents took you to auditions, but you didn't book a role this year. You kept training.","+\(gain) Acting skill") }
             c.actor = a
@@ -523,7 +523,7 @@ extension Game {
             if resid >= 100 { c.money += resid; write("Residuals from your past work paid \(Fmt.money(resid)) this year.") }
             if a.guild == true {
                 let due = Pr.px(400)
-                if c.money >= due { c.money -= due } else { a.guild = false; write("You couldn't pay your guild dues, so your membership lapsed.") }
+                if c.money >= due { c.money -= due } else { a.guild = false; tell("act", "You couldn't pay your guild dues, so your membership lapsed.", h: "Out of the guild", tone: "no") }
                 if c.age >= 60 && speakingCredits(a) >= 10 { let pn = Pr.px(15000); c.money += pn; write("Your guild pension paid \(Fmt.money(pn)).") }
             }
             if actRep(a) < 60 { a.rep = clamp(actRep(a) + 2) }

@@ -291,7 +291,7 @@ extension Game {
     func bizCollapse(_ b: Business) {
         let n = jsRound(Double(bizWage(b) * b.staff.count) * 0.1)
         bizGone("went under"); add("mood", -20); add("stress", 20)
-        if b.hired == true { write(b.name + " went bankrupt while you were in charge. You're out of a job.", "−20 Mood · +20 Stress"); return }
+        if b.hired == true { tell("biz", b.name + " went bankrupt while you were in charge. You're out of a job.", "−20 Mood · +20 Stress", h: "Bankrupt", p: 86, tone: "no"); return }
         var cr = creditRecord(); cr.misses = (cr.misses ?? []) + [c.age]; cr.miss = cr.misses?.count ?? 0; c.cred = cr
         write(b.name + " went bankrupt and closed its doors. Your credit took a hit.", "−20 Mood · +20 Stress")
         linkP("wages", "Business", "The last payroll", "\(b.name) is gone and the staff never got their final checks. The law says you don't have to pay them yourself.",
@@ -431,7 +431,7 @@ extension Game {
         let n = jsRound(Double(b.salary) * part)
         c.money += n; bizGone(how)
         if how == "fired" { add("mood", -12) }
-        write((how == "fired" ? "The board of \(b.name) fired you." : "You stepped down as CEO of \(b.name).") + (n > 0 ? " You left with \(Fmt.money(n)) in severance." : ""))
+        tell("biz", (how == "fired" ? "The board of \(b.name) fired you." : "You stepped down as CEO of \(b.name).") + (n > 0 ? " You left with \(Fmt.money(n)) in severance." : ""), h: how == "fired" ? "The board fired you" : "You stepped down", p: 80, tone: "no")
         return n
     }
     var ceoPush: Double { min(0.85, max(0.15, 0.45 + Double(c.st.charm - 50) / 150)) }
@@ -598,23 +598,23 @@ extension Game {
             let g = Game.bizGuides[k], hit = b.net >= P.target
             price *= hit ? 1 + g.2 : 1 - g.2
             P.conf = clamp(P.conf + (hit ? g.3 : -g.4))
-            write((hit ? "You beat your " : "You missed your ") + g.0.lowercased() + " forecast.")
+            tell("biz", (hit ? "You beat your " : "You missed your ") + g.0.lowercased() + " forecast.", b: "", row: ["Your \(g.0.lowercased()) forecast", hit ? "Beaten" : "Missed"], rep: true)
             P.guide = nil
         } else { P.conf = clamp(P.conf - 3) }
-        if let n = b.good, n >= 3 { price *= 1.04; P.conf = clamp(P.conf + 3); write("\(n) good years in a row. Investors now expect more from \(b.name).") }
+        if let n = b.good, n >= 3 { price *= 1.04; P.conf = clamp(P.conf + 3); tell("biz", "\(n) good years in a row. Investors now expect more from \(b.name).", rep: true) }
         if net < 0 { P.conf = clamp(P.conf - 15) }
         if net > 0 && P.payout > 0 {
             let total = jsRound(Double(net) * Double(P.payout) / 100), mine = jsRound(Double(total) * b.stake / 100)
             b.capital -= total; c.money += mine; c.bizDiv = (c.bizDiv ?? 0) + mine; P.conf = clamp(P.conf + jsRound(Double(P.payout) / 5) - 2)
-            write("Dividends paid. Your share: \(Fmt.money(mine)).")
+            tell("biz", "Dividends paid. Your share: \(Fmt.money(mine)).", b: "", row: ["Your dividends", Fmt.money(mine)], rep: true)
         }
-        if let t = P.tip { price *= 1 + t.d; write("The news about \(b.name) is out. \(t.out)"); P.tip = nil }
+        if let t = P.tip { price *= 1 + t.d; tell("biz", "The news about \(b.name) is out. \(t.out)", rep: true); P.tip = nil }
         P.price = max(0.01, price); P.change = jsRound((P.price / old - 1) * 100)
         P.hist = Array((P.hist + [Double(jsRound(P.price * 100)) / 100]).suffix(8))
-        write("\(b.name) shares \(P.change >= 0 ? "rose" : "fell") \(abs(P.change))% to \(bizSharePrice(P.price)).")
+        tell("biz", "\(b.name) shares \(P.change >= 0 ? "rose" : "fell") \(abs(P.change))% to \(bizSharePrice(P.price)).", p: 55, b: "", row: ["Share price", "\(bizSharePrice(P.price)) (\(P.change >= 0 ? "+" : "−")\(abs(P.change))%)"], rep: true)
         if b.run != true, ch(0.35), let t = pick(T("BIZ_TIPS").array) {
             let x = t.array; P.tip = BizTip(t: x[0].string, out: x[1].string, d: Double(ri(x[2].int, x[3].int)) / 100)
-            write("You heard something about \(b.name) that the market doesn't know yet. Your trading window is closed.")
+            tell("biz", "You heard something about \(b.name) that the market doesn't know yet. Your trading window is closed.", p: 45, rep: true)
         }
         b.pub = P
     }
@@ -696,18 +696,18 @@ extension Game {
         let drift = (b.comp - 2) * 4 + (c.st.charm >= 70 ? 1 : 0) + jsRound(Double(c.karma - 50) / 15)
         for k in b.staff.indices { b.staff[k].morale = clamp(b.staff[k].morale + drift + ri(-8,6)) }
         let quit = b.staff.filter { $0.morale < 20 && ch(0.5) }
-        if !quit.isEmpty { b.staff.removeAll { w in quit.contains { $0.id == w.id } }; write(quit.map { $0.name }.joined(separator: ", ") + " quit " + b.name + ".") }
+        if !quit.isEmpty { b.staff.removeAll { w in quit.contains { $0.id == w.id } }; let who = quit.map { $0.name }.joined(separator: ", "); tell("biz", who + " quit " + b.name + ".", b: "", row: ["Quit", who], rep: true) }
         // How well you run it depends on you: sharp, trained and rested leaders slip less.
         let away = c.prison != nil || c.fugitive
         if b.run == true, let h = b.heir {
             b.perf = clamp(jsRound(Double(b.perf + bizRunFit(h)) / 2) + ri(-4,4)); b.heir?.ready = clamp(h.ready + 2)
             let fee = jsRound(Double(max(0, net)) * bizRunCut(h)); b.capital -= fee
-            if fee > 0 { write("\(h.name) was paid \(Fmt.money(fee)) for running \(b.name).") }
+            if fee > 0 { tell("biz", "\(h.name) was paid \(Fmt.money(fee)) for running \(b.name).", b: "", row: ["Paid to \(h.name)", Fmt.money(fee)], rep: true) }
         }
         else if !away {
             b.care = nil
             if !bothJobs { b.both = nil }
-            else if b.both != true { b.both = true; write("You ran \(b.name) from a trailer between takes this year. You're worn out, and the company feels it.", "Stress up") }
+            else if b.both != true { b.both = true; tell("biz", "You ran \(b.name) from a trailer between takes this year. You're worn out, and the company feels it.", "Stress up", p: 46, rep: true) }
             b.perf = clamp(b.perf + jsRound(Double(bizLevel - b.perf) * 0.3) + ri(-2,2) - 6 + bizDrive(b).reduce(0) { $0 + $1.1 })
             if b.perf >= 60 && net > 0 && ch(0.3) { add("smarts", 1) }
         }
@@ -715,9 +715,11 @@ extension Game {
         else if b.care == "hire" {
             b.perf = clamp(jsRound(Double(b.perf + 45) / 2))
             let fee = jsRound(Double(max(0, net)) * 0.1); b.capital -= fee
-            if fee > 0 { write("The caretaker running \(b.name) was paid \(Fmt.money(fee)).") }
+            if fee > 0 { tell("biz", "The caretaker running \(b.name) was paid \(Fmt.money(fee)).", b: "", row: ["Paid to the caretaker", Fmt.money(fee)], rep: true) }
         } else { b.perf = clamp(b.perf - 20) }
-        write(b.name + (net >= 0 ? " made \(Fmt.money(net)) after costs" : " lost \(Fmt.money(-net))") + " this year." + (salary > 0 ? " You drew a \(Fmt.money(salary)) salary." : ""))
+        tell("biz", b.name + (net >= 0 ? " made \(Fmt.money(net)) after costs" : " lost \(Fmt.money(-net))") + " this year." + (salary > 0 ? " You drew a \(Fmt.money(salary)) salary." : ""), h: "Yearly report", p: 62, tone: net >= 0 ? "yes" : "no", b: "The numbers for \(b.name) are in.",
+             rows: [[net >= 0 ? "Profit" : "Loss", Fmt.money(abs(net))]] + (salary > 0 ? [["Your salary", Fmt.money(salary)]] : []),
+             meters: [.init(label: "Performance", value: b.perf)] + (b.hired == true ? [] : [.init(label: "Reputation", value: b.brand ?? 0)]), rep: true)
         if b.hired == true {
             let slip = b.reports.count > 1 && Double(b.reports[0].net) < Double(b.reports[1].net) * 0.9
             b.board = clamp((b.board ?? 60) + (net < 0 ? -15 : slip ? -4 : 5) + (b.perf >= 65 ? 4 : b.perf < 35 ? -8 : 0))
@@ -725,7 +727,7 @@ extension Game {
         bizQuarters(&b)
         if b.pub != nil { bizPublicYear(&b, net) }
         let now = bizMarket().d[b.ind] ?? 50
-        if abs(now - was) >= 10 { write("Demand for \(bizInd(b.ind).name.lowercased()) is \(now > was ? "up" : "down") to \(now)/100. Check your production plan.") }
+        if abs(now - was) >= 10 { tell("biz", "Demand for \(bizInd(b.ind).name.lowercased()) is \(now > was ? "up" : "down") to \(now)/100. Check your production plan.", b: "", row: ["Demand", "\(now > was ? "Up" : "Down") to \(now)/100"], rep: true) }
         if b.capital < 0 {
             let deep = Double(b.capital) < -Double(bizCost(b.ind)) * 0.25 * Double(b.locs), stuck = (b.owed ?? 0) > 0 && -b.capital >= (b.owed ?? 0)
             if b.warned == true && (deep || stuck) { c.biz = b; bizCollapse(b); return }

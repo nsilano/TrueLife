@@ -165,7 +165,9 @@ extension Game {
         s.seen[e.id] = true; s.lastAge[e.id] = c.age
         let b = bind(tokensOf(e), eventId: e.id); let before = c
         if let fx = e.effects { apply(fx, b.ids) }
-        write(render(e.text, b.words, b.roles, label: true), diff(before, c), age: before.age)
+        let t = render(e.text, b.words, b.roles, label: true), d = diff(before, c)
+        if news != nil, let N = Game.newsEvents[e.id] { tell(N.0, t, d, h: N.1, p: N.2, tone: N.3, ic: N.4, who: e.effects?.addSibling == true ? [c.people.last].compactMap { $0 } : b.ids.values.sorted().compactMap { person($0) }) }
+        else { write(t, d, age: before.age) }
         if let d = e.effects?.death { die(d) }
     }
 
@@ -196,7 +198,9 @@ extension Game {
             let r = e.requires
             return (e.prison ?? false) != jailed || (r?.hasJob == true && c.job == nil) || (r?.hasPartner == true && partner == nil) || (r?.hasCar == true && c.car == nil)
         }
-        if p.kind == "dirp" { return jailed || c.fugitive || (p.id == "set" && !dirShooting) }
+        if p.kind == "dirp" { return jailed || c.fugitive || (p.id == "set" && !dirShooting) || (p.id == "call" && c.dir?.proj != nil) }
+        if p.kind == "house" { return jailed || (x["why"] == "out" ? c.home.type != "studio" : homeKind != "none") }
+        if p.kind == "tuition" { return jailed || !inCollege }
         if p.kind == "bizev" { return c.biz == nil || (jailed && p.id != "bank") }
         if p.id == "ceo" && (c.biz != nil || jailed || c.fugitive || c.retired) { return true }
         if p.kind == "link" {
@@ -215,6 +219,8 @@ extension Game {
         guard let p = s.pending else { return }
         s.pending = nil
         if p.kind == "babyname" { resolveBabyName(p); return }
+        if p.kind == "house" { resolveHouse(p, i); return }
+        if p.kind == "tuition" { resolveTuition(p, i); return }
         if p.kind == "childactor" { resolveChildActor(i); return }
         if p.kind == "visa" { resolveVisa(p, i); return }
         if p.kind == "bizev" { bizResolve(p, i); return }

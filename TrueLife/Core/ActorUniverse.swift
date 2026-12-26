@@ -82,7 +82,7 @@ extension Game {
     func resolveUniverse(_ i: Int) {
         guard c.actor?.universe?.stage == "offered" else { return }
         if i == 1 { c.actor?.universe?.stage = "declined"; c.actor?.universe?.last = c.age; write("You declined the studio's franchise offer.") }
-        else { write("The franchise offer is under Actor → Franchise until your next birthday.") }
+        else { tell("act", "The franchise offer is under Actor → Franchise until your next birthday.", h: "A franchise wants you", p: 66, tone: "yes", b: "A studio wants to talk to you about a franchise. The offer is under Actor → Franchise until your next birthday.") }
     }
     /// The deal opens up after every third film you make, so asking again and again gets you nowhere.
     public func universeCanHold(_ a: ActorCareer) -> Bool { guard let u = a.universe else { return false }; return u.stage == "signed" && !uFilming(a) && u.history.count - (u.talk ?? 0) >= 3 && u.n < u.total }
@@ -96,7 +96,7 @@ extension Game {
     /// The studio shoots on schedule. Skip a year and somebody else plays the part in that film.
     func universeMiss() {
         guard let a = c.actor, var u = a.universe, c.prison == nil else { return }
-        if ["offered","tested"].contains(u.stage) && c.age > u.last { u.stage = "declined"; u.last = c.age; c.actor?.universe = u; write("The studio cast someone else in \(uDef(u)["world"].string)."); return }
+        if ["offered","tested"].contains(u.stage) && c.age > u.last { u.stage = "declined"; u.last = c.age; c.actor?.universe = u; tell("act", "The studio cast someone else in \(uDef(u)["world"].string).", h: "The offer is gone", p: 52); return }
         if u.stage != "signed" || uFilming(a) { return }
         if u.due == nil { u.due = c.age; c.actor?.universe = u }
         if c.age <= u.due! { return }
@@ -104,7 +104,7 @@ extension Game {
         u.n += 1; u.due = c.age; u.missed = (u.missed ?? 0) + 1; u.pop = clamp(u.pop - 8)
         let left = u.total - u.n, fired = u.missed! >= 2 && left > 0, back = fired ? all : all - uOwed(u)
         c.money -= back; repAdd(-6)
-        write("You didn't film \(t), so the studio shot it with another actor. " + (end ? "\(uHero(u)[0].string) was killed off without you." : fired ? "That's two in a row, so they ended your contract." : left > 0 ? uPlural(u, left) + " left on your contract. Miss another and they'll end it." : "Your contract is over.") + (back > 0 ? " They took back \(Fmt.money(back)) of your signing bonus." : ""), "Standing −6")
+        tell("act", "You didn't film \(t), so the studio shot it with another actor. " + (end ? "\(uHero(u)[0].string) was killed off without you." : fired ? "That's two in a row, so they ended your contract." : left > 0 ? uPlural(u, left) + " left on your contract. Miss another and they'll end it." : "Your contract is over.") + (back > 0 ? " They took back \(Fmt.money(back)) of your signing bonus." : ""), "Standing −6", h: left <= 0 || fired ? "Your contract is over" : "They filmed without you", p: 72, tone: "no")
         if left <= 0 || fired { u.stage = "recast"; u.last = c.age; if end { u.dead = true } }
         c.actor?.universe = u
     }
@@ -230,15 +230,15 @@ extension Game {
             u.stage = "completed"; u.dead = true
             if var a = c.actor { a.renown = min(100, a.renown + renownGain(a, 6)); c.actor = a }
             repAdd(5); buzz(8); add("mood", 5)
-            write("\(hero) died a hero, and audiences everywhere went quiet. \(u.history.count) \(W)s as one character made you part of \(world) for good.")
+            tell("act", "\(hero) died a hero, and audiences everywhere went quiet. \(u.history.count) \(W)s as one character made you part of \(world) for good.", h: "The end of \(hero)", p: 70, tone: "yes")
         } else if u.n >= u.total {
             u.stage = "completed"; if finale != nil { repAdd(3) }
-            write(finale != nil ? "\(hero) handed the fight to someone younger and walked away. The door is open if you ever want to return." : "You completed your contract for \(world). The studio may call again.")
+            tell("act", finale != nil ? "\(hero) handed the fight to someone younger and walked away. The door is open if you ever want to return." : "You completed your contract for \(world). The studio may call again.", h: "Contract complete", p: 70, tone: "yes")
         } else if (u.weak ?? 0) >= 2 {
-            u.stage = "recast"; write("After two weak \(W)s in a row, the studio didn't pick up your option and wrote \(hero) out.")
+            u.stage = "recast"; tell("act", "After two weak \(W)s in a row, the studio didn't pick up your option and wrote \(hero) out.", h: "Written out", p: 72, tone: "no")
         } else {
             let now = universeArc(u).name, talks = u.history.count - (u.talk ?? 0) >= 3
-            write("Franchise: \(W) \(u.n) of \(u.total) done. \(hero)'s popularity is \(u.pop)/100." + (bad ? " One more like that and the studio may drop you." : "") + (now != was && now == "At their peak" ? " \(hero) is at the height of their fame." : "") + (talks ? " Your contract is open for talks." : ""))
+            tell("act", "Franchise: \(W) \(u.n) of \(u.total) done. \(hero)'s popularity is \(u.pop)/100." + (bad ? " One more like that and the studio may drop you." : "") + (now != was && now == "At their peak" ? " \(hero) is at the height of their fame." : "") + (talks ? " Your contract is open for talks." : ""), soft: true)
         }
     }
 }

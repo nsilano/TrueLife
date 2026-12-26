@@ -174,14 +174,14 @@ extension Game {
         if let id = b.heir?.id, person(id)?.alive != true { b.heir = nil }
         if b.heir == nil {
             let name = pickS(Game.actorFirst) + " " + pickS(Game.actorLast)
-            b.heir = BizHeir(name: name, smarts: 60, ready: 45); write("\(name) stepped in to run \(b.name).")
+            b.heir = BizHeir(name: name, smarts: 60, ready: 45); tell("biz", "\(name) stepped in to run \(b.name).", rep: true)
         }
         guard let h = b.heir else { return }
         let i = bizInd(b.ind), need = bizCore(b) * 4
         if b.staff.count < need { b.staff += bizStaff(b.ind, need - b.staff.count) }
         b.up = max(bizUp(b), jsRound(45 + Double(h.ready) * 0.35))
         let cost = bizOpenCost(b), n = h.ready >= 50 && b.net > 0 ? min(bizOpenLeft(b), max(0, b.capital) / 2 / max(1, cost)) : 0
-        if n > 0 { bizOpen(&b, n, cost); write("\(h.name) opened \(Fmt.grp(n)) new \(n == 1 ? i.place : bizPlaces(i)).") }
+        if n > 0 { bizOpen(&b, n, cost); tell("biz", "\(h.name) opened \(Fmt.grp(n)) new \(n == 1 ? i.place : bizPlaces(i)).", b: "", row: ["Opened", "\(Fmt.grp(n)) new \(n == 1 ? i.place : bizPlaces(i))"], rep: true) }
         for k in b.products.indices { b.products[k].units = jsRound(Double(bizDemandUnits(b, b.products[k])) * 0.95) }
     }
 
@@ -423,7 +423,7 @@ extension Game {
         let m = p.filter { $0 < -3 }.count
         b.qr = BizQuarterly(age: c.age, p: p, w: w, m: m)
         b.bad = m >= 2 ? (b.bad ?? 0) + 1 : 0; b.good = m < 2 && b.net > 0 ? (b.good ?? 0) + 1 : 0
-        write("Quarter by quarter, \(b.name): " + p.map { bizQtrWord($0) }.joined(separator: ", ") + ".")
+        tell("biz", "Quarter by quarter, \(b.name): " + p.map { bizQtrWord($0) }.joined(separator: ", ") + ".", p: 54, b: "", row: ["Quarters", capFirst(p.map { bizQtrWord($0) }.joined(separator: ", "))], rep: true, qtr: true)
     }
     func bizStatName(_ k: String) -> String { k == "perf" ? "performance" : k == "ready" ? "their readiness" : k }
     /// Where your performance settles when nothing else pushes it: a mix of everything about you.
@@ -594,23 +594,23 @@ extension Game {
     func bizRunLate() {
         guard var b = c.biz, let h = b.heir else { return }
         let pay = min(b.loan ?? 0, max(0, b.capital) / 2)
-        if pay > 0 { b.loan = (b.loan ?? 0) - pay; b.capital -= pay; write("\(h.name) repaid \(Fmt.money(pay)) of the company loan.") }
+        if pay > 0 { b.loan = (b.loan ?? 0) - pay; b.capital -= pay; tell("biz", "\(h.name) repaid \(Fmt.money(pay)) of the company loan.", b: "", row: ["Loan repaid", Fmt.money(pay)], rep: true) }
         guard let x = b.rx, x.age < c.age else { c.biz = b; return }
         let w = x.w, lift = T("BIZ_RX")[x.k]["b"].double, ok = ch(bizRxOdds(b, x.k, x.ph))
         b.rx?.age = c.age
         defer { c.biz = b }
-        if !ok { b.rx = nil; write("\(h.name) stopped the \(w) trial after phase \(x.ph) failed."); return }
+        if !ok { b.rx = nil; tell("biz", "\(h.name) stopped the \(w) trial after phase \(x.ph) failed.", rep: true); return }
         if x.ph >= 3 {
             let p = BizPatent(w: w, b: lift, until: c.age + 8, hid: x.hid, old: x.old)
             bizReplan(&b) { $0.pat = ($0.pat ?? []) + [p] }; b.rx = nil
-            write("The treatment for \(w) was approved, and \(h.name) set a fair price."); return
+            tell("biz", "The treatment for \(w) was approved, and \(h.name) set a fair price.", rep: true); return
         }
         let n = bizRxCost(b, x.k, x.ph + 1)
         if b.capital < n {
             let sell = jsRound(bizK(b) * lift * Double(x.ph) * 0.35)
-            b.rx = nil; b.capital += sell; write("\(h.name) sold the \(w) research for \(Fmt.money(sell))."); return
+            b.rx = nil; b.capital += sell; tell("biz", "\(h.name) sold the \(w) research for \(Fmt.money(sell)).", rep: true); return
         }
         b.capital -= n; b.rx?.ph += 1
-        write("The \(w) trial passed phase \(x.ph), and \(h.name) paid for the next one.")
+        tell("biz", "The \(w) trial passed phase \(x.ph), and \(h.name) paid for the next one.", rep: true)
     }
 }

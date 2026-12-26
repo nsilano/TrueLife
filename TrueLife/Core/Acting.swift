@@ -355,7 +355,12 @@ extension Game {
         if uni { universeRelease(show.title, show.season, show.finale, &credit) } else { franchiseCheck(&credit, title: show.title, role: show.role, part: show.part, genre: show.genre, studio: show.studio, rate: show.rate, budget: 0, cast: show.cast, lin: show.lin, tv: true) }
         a = c.actor ?? a; if !a.credits.isEmpty { a.credits[0] = credit }
         let outcome = (uni ? "" : renewed ? " Renewed for season \(show.season + 1)!" : " The show ended." + (cancelReason.isEmpty ? "" : " " + cancelReason)) + (luck.why.isEmpty ? "" : " " + luck.why) + after
-        write("\(show.title) season \(show.season) paid you \(Fmt.money(net)) after \(Fmt.money(fee)) commission for \(show.episodes) episodes. Audience impact \(impact)/100, retention \(retention)%.\(outcome)")
+        let role = ["Role", "\(show.part) (\(show.role))"], earned = ["You earned", Fmt.money(net)], next = "Season \(show.season + 1)", why = luck.why.isEmpty ? "" : " " + luck.why
+        tell("act", "\(show.title) season \(show.season) paid you \(Fmt.money(net)) after \(Fmt.money(fee)) commission for \(show.episodes) episodes. Audience impact \(impact)/100, retention \(retention)%.\(outcome)",
+             h: uni ? "Season results" : renewed ? "Renewed!" : "Series canceled", p: 65, tone: uni || renewed ? "yes" : "no",
+             b: "\(show.title) has finished season \(show.season)." + (uni ? "" : renewed ? " It will return for another." : " It won't be back." + (cancelReason.isEmpty ? "" : " " + cancelReason)) + why + after,
+             rows: [role, earned], meters: [.init(label: "Popularity", value: retention), .init(label: "Critical reception", value: critical), .init(label: "Your performance", value: show.perf)],
+             film: show.title, sum: (uni ? "Season \(show.season) aired" : renewed ? "Renewed for season \(show.season + 1)" : "Canceled") + " · you earned " + Fmt.money(net), brief: (renewed ? [["Renewed", next]] : []) + [earned])
         let showRows = [["Series","\(show.title) · \(show.genre)"],["Role","\(show.part) (\(show.role))"],["Studio",show.studio]]
         notices.append(Modal(kicker:"Television",title:"Season results",body:"\(show.title) has finished airing.",tone:"yes",
             art:"season_finale",rows:showRows + [["Season",String(show.season)],["Episodes",String(show.episodes)]],
@@ -406,7 +411,14 @@ extension Game {
         if m.universe == true { universeRelease(m.title, nil, m.finale, &credit) } else { franchiseCheck(&credit, title: m.title, role: m.role, part: m.part, genre: m.genre, studio: m.studio, rate: m.rate, budget: m.budget, cast: m.cast ?? [], lin: m.lin, tv: false, voice: m.voice == true, fmt: m.fmt ?? "") }
         if var a2 = c.actor, !a2.credits.isEmpty { a2.credits[0] = credit; c.actor = a2 }
         let isVoice = m.voice == true, fmtName = m.fmt ?? "Film"
-        write((isVoice ? "\(m.title) (\(fmtName.lowercased())) was released and earned \(Fmt.money(box)). You received \(Fmt.money(net)) after commission." : "\(m.title) opened in cinemas with \(Fmt.money(box)) worldwide box office\(flop ? ", less than it cost to make" : ""). You received \(Fmt.money(net)) after commission.") + after)
+        let life = isVoice && fmtName != "Animated feature", earned = ["You earned", Fmt.money(net)]
+        let title: String = flop ? "A flop" : smash > 1 ? "A phenomenon!" : isVoice ? "It's out!" : "In cinemas"
+        let body: String = m.title + (isVoice ? " has been released." : " has finished its run in cinemas.") + (flop && !isVoice ? " It didn't earn back its budget." : "") + after
+        let line: String = (isVoice ? "\(m.title) (\(fmtName.lowercased())) was released and earned \(Fmt.money(box)). You received \(Fmt.money(net)) after commission." : "\(m.title) opened in cinemas with \(Fmt.money(box)) worldwide box office\(flop ? ", less than it cost to make" : ""). You received \(Fmt.money(net)) after commission.") + after
+        tell("act", line, h: title, p: 65, tone: flop ? "no" : "yes", b: body,
+             rows: [["Role", m.part + " (" + m.role + ")"], ["Budget", Fmt.money(m.budget)], [life ? "Lifetime sales" : "Worldwide box office", Fmt.money(box)], earned],
+             meters: [.init(label: "Popularity", value: pop), .init(label: "Critical reception", value: critical), .init(label: "Your performance", value: m.perf)],
+             film: m.title, sum: Fmt.money(box) + (isVoice ? " earned" : " box office") + " · you earned " + Fmt.money(net), brief: [["Worldwide box office", Fmt.money(box)], earned])
         notices.append(Modal(kicker:isVoice ? "Voice acting" : "Cinema",title:isVoice ? "Release" : "Film release",body:isVoice ? "\(m.title) has been released." : "\(m.title) has completed its theatrical run.",tone:"yes",
             art:"film_premiere",rows:[[isVoice ? fmtName : "Film",m.title + " · " + m.genre],["Role",m.part + " (" + m.role + ")"],["Studio",m.studio],["Production budget",Fmt.money(m.budget)],[isVoice && fmtName != "Animated feature" ? "Lifetime sales" : "Worldwide box office",Fmt.money(box)]],
             meters:[.init(label:"Popularity",value:pop),.init(label:"Critical reception",value:critical),.init(label:"Your performance",value:m.perf)],icon:"film"))

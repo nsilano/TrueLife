@@ -89,6 +89,8 @@ public struct Education: Codable, Equatable {
     public var clubYears: [String: Int]? = nil
     public var clique: String? = nil
     public var priv: Bool? = nil
+    /// The program you agreed to pay for with student loans.
+    public var loanOk: String? = nil
 }
 
 public struct Grant: Codable, Equatable {
@@ -395,6 +397,8 @@ public struct Character: Codable, Equatable {
     /// Ages: last "home or the set" prompt, and last bankruptcy.
     public var setAge: Int? = nil
     public var brAge: Int? = nil
+    /// The age you were last asked about renting a place while homeless.
+    public var roofAsk: Int? = nil
     /// Last gift picker, to avoid repeating ordinary gifts between openings.
     public var giftLast: [Int]? = nil
     public var social = SocialStats()
@@ -579,6 +583,8 @@ public struct GameState: Codable, Equatable {
     public var pending: Pending? = nil
     /// Prompts waiting for the current one to be answered (for example two tenants leaving in one year).
     public var pq: [Pending]? = nil
+    /// Birthday cards you haven't closed yet.
+    public var mq: [Modal]? = nil
     /// A street fight in progress (nil when not fighting).
     public var fight: FightState? = nil
     public var bizM: BizMarket? = nil
@@ -604,7 +610,7 @@ public struct GameState: Codable, Equatable {
 
 // MARK: - Action results
 
-public struct ModalBar: Equatable, Identifiable {
+public struct ModalBar: Codable, Equatable, Identifiable {
     public var id: String { label }
     public var label: String
     public var value: Int
@@ -612,7 +618,7 @@ public struct ModalBar: Equatable, Identifiable {
     public var inverted = false
 }
 
-public struct Modal: Equatable {
+public struct Modal: Codable, Equatable {
     public var kicker: String?
     public var title: String
     public var body: String
@@ -627,7 +633,7 @@ public struct Modal: Equatable {
     public var folks: [Person]? = nil
 }
 
-public struct ModalMeter: Equatable, Identifiable {
+public struct ModalMeter: Codable, Equatable, Identifiable {
     public var id: String { label }
     public var label: String
     public var value: Int

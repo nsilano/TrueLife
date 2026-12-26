@@ -30,7 +30,7 @@ extension Game {
         for (k,i) in (a.team ?? [:]).sorted(by: { $0.key < $1.key }) {
             guard let d = Game.actorTeam[k], (0...2).contains(i) else { continue }; let fee = teamFee(i)
             if c.money >= fee { c.money -= fee; write(d.1[i]+" received "+Fmt.money(fee)+" in annual fees.") }
-            else { a.team?.removeValue(forKey:k); write(d.1[i]+" left because you could not pay their fees.") }
+            else { a.team?.removeValue(forKey:k); tell("act", d.1[i]+" left because you could not pay their fees.", h: "Your team is shrinking", tone: "no") }
         }
         c.actor = a
     }
@@ -69,6 +69,6 @@ extension Game {
     }
     func endorsementScandal(_ d: Int) {
         guard d <= -7, var a = c.actor else { return }
-        a.endorsements = (a.endorsements ?? []).filter { e in if ch(d <= -15 ? 0.95:0.65) { write(e.brand+" dropped your endorsement under its morals clause."); return false }; return true }; c.actor = a
+        a.endorsements = (a.endorsements ?? []).filter { e in if ch(d <= -15 ? 0.95:0.65) { tell("act", e.brand+" dropped your endorsement under its morals clause.", h: "Dropped by a brand", p: 60, tone: "no"); return false }; return true }; c.actor = a
     }
 }
