@@ -7424,9 +7424,6 @@ const DIR={
  tier:["Short film","Indie film","Studio film","Blockbuster"],
  // What a project of each size asks for: [reputation, film craft, features released]
  need:[[0,0,0],[8,15,0],[35,35,1],[65,55,3]],
- spend:["Visual effects","Sets and costumes","Crew","Marketing"],
- // Share of the whole budget each part of the film wants, by genre, in the order above.
- mix:{Action:[.22,.12,.18,.2],"Sci-fi":[.26,.14,.13,.18],Fantasy:[.24,.18,.12,.18],Adventure:[.18,.16,.16,.2],Horror:[.16,.14,.16,.22],Thriller:[.08,.14,.22,.2],Mystery:[.04,.2,.22,.18],Crime:[.06,.18,.22,.18],Western:[.07,.24,.18,.17],Drama:[.02,.2,.26,.16],Romance:[.02,.2,.22,.2],Comedy:[.04,.13,.22,.24],Family:[.16,.16,.14,.22],Medical:[.05,.2,.22,.17]},
  // What an actor is like: [id, known for, crew morale, performance, star power]
  quirk:[["pro","Always on time",4,2,0],["star","Wants the biggest trailer",-7,0,8],["method","Never breaks character",-4,6,0],["fan","A huge online following",0,0,6],["wild","Late most mornings",-4,4,2],["kind","The crew adores them",8,0,0],["shy","Hates interviews",2,4,-6],["steady","Never needs a second take",0,3,0]],
  film:{
@@ -7459,7 +7456,6 @@ const DIR={
   Comedy:[["Night Desk","The worst hotel in town has the best staff."],["Parents of the Year","They lost the trophy, and the kid."],["Mildly Haunted","The ghost would like fewer roommates."]],
   Family:[["Puddle Street","The smallest detectives on the block."],["The Bumble Bakery","Every cake has a problem to solve."],["Captain Cardboard","The box is a spaceship. Obviously."]],
   Medical:[["St. Alder's","The night shift holds the hospital together."],["Rural Route Clinic","One doctor, 900 square miles."],["Triage","The first ten minutes decide everything."]]},
- // ----- Round two. The keys above that nothing here reads any more (spend, mix) stay for the iPhone version until its next batch. -----
  // The five budget sliders. scale: how much of the budget it takes to look good.
  part:["Visual effects","Sets and costumes","Camera and lighting","Music and sound","Marketing"],scale:[.2,.17,.17,.1,.16],
  // What each genre's audience cares about, in the order above, without marketing. Each row adds up to 100.
@@ -7507,7 +7503,7 @@ const DIR={
   {id:"exec",g:["big"],t:"The studio has notes",x:"The head of {s} has seen the first week of {t}. They want a sidekick. A funny one.",c:[["Add the sidekick",null,100,{buzz:6,q:-5,rel:5},"There's already a plush toy."],["Talk them out of it","charm",50,{q:5,rel:2},"You showed them the scene again. They got it.",{q:-2,rel:-6},"They stopped smiling and added two."],["Pretend you didn't hear","karma",35,{q:6},"They forgot by Thursday.",{rel:-12,rep:-2},"They did not forget."]]},
   {id:"toys",g:["big"],t:"The toys come first",x:"The toys for {t} are already in the shops, and they don't match the costumes.",c:[["Change the costumes",null,100,{cost:3,rel:5,q:-1},"The hero wears orange now."],["Work the toys into the plot","smarts",50,{buzz:8,rel:4},"Somehow it was the best joke in the film.",{q:-6,rel:2},"It was a long scene about a toy."],["Refuse",null,100,{q:3,rel:-7},"The film looks right. The meeting didn't."]]}]
 };
-const DIR_GENRES=Object.keys(DIR.mix);
+const DIR_GENRES=Object.keys(DIR.want);
 const dirNew=()=>{const a=C().actor;return{skill:Math.min(25,Math.floor((a?.skill||0)/5)+Math.min(8,(C().ed.clubYears?.drama||0)*2)),rep:Math.max(5,Math.min(45,Math.round((a?.renown||0)*.45))),renown:0,credits:[],awards:[],cold:0,seen:[],proj:null,off:null}};
 const dirD=()=>C().dir||(C().dir=dirNew());
 const dirFeatures=d=>(d?.credits||[]).filter(x=>x.tier>0).length;

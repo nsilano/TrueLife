@@ -182,32 +182,98 @@ extension Game {
         let r = ActorCareer.Rival(name: pickS(Game.actorFirst) + " " + pickS(Game.actorLast), w: 0, l: 0, since: c.age)
         a.rival = r; return r
     }
-    /// One awards season a year for all your releases, and a prompt only when you're nominated yourself.
-    func awardSeason() {
-        guard var a = c.actor, let all = a.noms else { return }
-        a.noms = nil; c.actor = a
-        if all.isEmpty || c.prison != nil || c.fugitive || c.retired { return }
-        let mine = all.filter { $0.kind == "mine" }
-        func show(_ tv: Bool) -> String { tv ? "Prime Beacon Awards" : "Golden Lantern Awards" }
-        if mine.isEmpty {
-            let nm = show(all[0].tv)
-            for n in all where n.kind == "show" {
-                let win = ch(awardWinChance(n.odds, n.kind, 0, false))
-                c.actor?.awards = (c.actor?.awards ?? []) + [.init(title: n.title, cat: n.cat, nm: nm, age: c.age, won: win, mine: false)]
-                if let ix = c.actor?.credits.firstIndex(where: { $0.title == n.title && $0.age == c.age }) { c.actor?.credits[ix].noms = 1; c.actor?.credits[ix].wins = win ? 1 : 0 }
-                if win { repAdd(2); write("\(n.title) won \(n.cat) at the \(nm).") }
-            }
-            return
+    func dirRival() -> ActorCareer.Rival {
+        if let r = c.dir?.rival, c.age - r.since <= 25 { return r }
+        let r = ActorCareer.Rival(name: pickS(Game.actorFirst) + " " + pickS(Game.actorLast), w: 0, l: 0, since: c.age)
+        c.dir?.rival = r; return r
+    }
+    /// The season in the order it happens: name, films, shows, what it judges, how picky it is. The big night comes last, and winning early makes you the favorite.
+    static let awardBodyList: [(nm: String, film: Bool, show: Bool, by: String, picky: Int)] = [("Harbor Lights Festival", true, false, "festival", 10), ("Critics' Table Awards", true, true, "critics", 2), ("Compass Awards", true, true, "both", 0), ("Crowd Choice Awards", true, true, "crowd", 4), ("Royal Crest Awards", true, false, "both", 5)]
+    func awardMain(_ tv: Bool) -> String { tv ? "Prime Beacon Awards" : "Golden Lantern Awards" }
+    public func awardRank(_ nm: String) -> Int { Game.awardBodyList.firstIndex { $0.nm == nm } ?? 9 }
+    /// Which prizes each body gives out.
+    func awardGives(_ nm: String, _ cat: String, _ kind: String) -> Bool {
+        nm == "Harbor Lights Festival" ? ["mine", "show"].contains(kind) && ["Picture", "Director", "Actor", "Actress"].contains { cat.contains($0) } : nm == "Crowd Choice Awards" ? kind == "show" || cat.contains("Best Act") : true
+    }
+    func actCat(_ lead: Bool, _ g: String, _ tv: Bool) -> String { (lead ? "Best " : "Best Supporting ") + (g == "female" ? "Actress" : "Actor") + (tv ? " in a Series" : "") }
+    func seriesCat(_ genre: String, _ limited: Bool) -> String { limited ? "Best Limited Series" : ["Comedy", "Family"].contains(genre) ? "Best Comedy Series" : "Best Drama Series" }
+    /// Every body that nominates a release you directed. One lucky or unlucky year carries across all of them.
+    func awardBodies(_ tv: Bool, _ cat: String, _ kind: String, _ score: Int, _ k: DirCredit) -> [(nm: String, odds: Int, minor: Bool)] {
+        var L: [(nm: String, odds: Int, minor: Bool)] = []; let mood = ri(0, 99)
+        if Double(mood) < dirNomOdds(score) { L.append((awardMain(tv), score, false)) }
+        for b in Game.awardBodyList where (tv ? b.show : b.film) && awardGives(b.nm, cat, kind) {
+            let s = jsRound(["critics", "festival"].contains(b.by) ? Double(score) * 0.6 + Double(k.q) * 0.4 : b.by == "crowd" ? Double(score) * 0.3 + Double(k.pop) * 0.7 : Double(score)) - b.picky
+            if Double(mood + ri(-14, 14)) < dirNomOdds(s) { L.append((b.nm, s, true)) }
         }
-        let noms = Array((mine + all.filter { $0.kind == "show" } + all.filter { $0.kind == "co" }).prefix(4)), nm = show(mine[0].tv), r = awardRival(&a), met = r.w + r.l
-        c.actor = a
-        var p = Pending(kind: "award", title: "Nominated!", cat: "Awards season",
-            text: "You're up for \(mine.count > 1 ? "\(mine.count) prizes" : "a prize") at the \(nm). " + (met > 0 ? "So is your old rival, \(r.name). Between you, it's \(r.l) to \(r.w)." : "So is \(r.name), and the press is already calling you rivals."),
-            choices: opts(["Attend the ceremony", "Watch from home", "Take a shot at " + (r.name.components(separatedBy: " ").first ?? r.name)]))
-        p.tone = "yes"; p.step = 0
-        p.rows = noms.map { [$0.cat, $0.kind == "show" ? $0.title : $0.kind == "mine" ? "You, " + $0.title : $0.who] }
-        p.ctx = ["t": mine[0].title, "nm": nm, "rival": r.name, "tv": mine[0].tv ? "1" : "0", "season": String(mine[0].season), "age": String(c.age), "cast": mine[0].cast,
-                 "noms": noms.map { [$0.cat, $0.kind, $0.who, String($0.odds), $0.title, $0.id].joined(separator: "|") }.joined(separator: ";")]
+        return L
+    }
+    /// The smaller ceremonies mostly agree with the big one. Few actors are noticed by them alone.
+    func awardAdd(_ a: inout ActorCareer, _ noms: [ActorCareer.Nom]) {
+        var L = a.noms ?? []
+        for n in noms {
+            L.append(n)
+            if n.kind == "co" { continue }
+            for b in Game.awardBodyList where (n.tv ? b.show : b.film) && awardGives(b.nm, n.cat, n.kind) && ch(0.5) { var x = n; x.nm = b.nm; x.minor = true; L.append(x) }
+        }
+        a.noms = L
+    }
+    /// A prompt carries its nominations as text, so an old save's prompt still opens.
+    func nomText(_ L: [ActorCareer.Nom]) -> String { L.map { [$0.cat, $0.kind, $0.who, String($0.odds), $0.title, $0.id, $0.nm ?? "", $0.minor == true ? "1" : "", $0.side ?? ""].joined(separator: "|") }.joined(separator: ";") }
+    func nomsIn(_ x: [String: String]) -> [ActorCareer.Nom] {
+        (x["noms"] ?? "").components(separatedBy: ";").compactMap { line in
+            let f = line.components(separatedBy: "|"); guard f.count >= 4 else { return nil }
+            func at(_ i: Int) -> String { i < f.count ? f[i] : "" }
+            var n = ActorCareer.Nom(cat: f[0], kind: f[1], who: f[2], odds: Int(f[3]) ?? 20, title: f.count > 4 ? f[4] : x["t"] ?? "", tv: false, id: at(5), season: 0, cast: "")
+            n.nm = at(6).isEmpty ? x["nm"] ?? "" : at(6); n.minor = at(7) == "1" ? true : nil; n.side = at(8).isEmpty ? nil : at(8)
+            return n
+        }
+    }
+    /// A short list names every prize. A long one gets a line per ceremony, in the order they happen.
+    func awardShort(_ L: [ActorCareer.Nom]) -> Bool { L.count <= 4 && Set(L.map { $0.nm ?? "" }).count == 1 }
+    func awardNights(_ L: [ActorCareer.Nom]) -> [(String, [ActorCareer.Nom])] {
+        var names: [String] = []
+        for n in L where !names.contains(n.nm ?? "") { names.append(n.nm ?? "") }
+        return names.enumerated().sorted { (awardRank($0.element), $0.offset) < (awardRank($1.element), $1.offset) }.map { x in (x.element, L.filter { ($0.nm ?? "") == x.element }) }
+    }
+    func awardName(_ nm: String) -> String { nm.hasSuffix(" Awards") ? String(nm.dropLast(7)) : nm }
+    func awardList(_ L: [ActorCareer.Nom]) -> String {
+        var u: [String] = []
+        for n in L {
+            var t = n.cat; if t.hasPrefix("Best ") { t = String(t.dropFirst(5)) }; if t.hasSuffix(" in a Series") { t = String(t.dropLast(12)) }
+            if !u.contains(t) { u.append(t) }
+        }
+        return u.count > 2 ? "\(u[0]) and \(u.count - 1) more" : u.joined(separator: ", ")
+    }
+    func awardRows(_ L: [ActorCareer.Nom]) -> [[String]] {
+        awardShort(L) ? L.map { [$0.cat, $0.kind == "mine" ? "You, " + $0.title : $0.kind == "co" ? $0.who : $0.title] } : awardNights(L).map { [awardName($0.0), awardList($0.1)] }
+    }
+    /// One awards season a year for everything you acted in or directed: one card with every nomination, then one card with every result. Nothing is won or lost out of sight.
+    func awardSeason() {
+        let act = c.actor?.noms ?? [], dir = c.dir?.noms ?? [], worst = c.dir?.worst
+        c.actor?.noms = nil; c.dir?.noms = nil; c.dir?.worst = nil
+        if c.prison != nil || c.fugitive || c.retired { return }
+        // A co-star's nomination alone isn't your season.
+        if !act.contains(where: { $0.kind != "co" }) && dir.isEmpty {
+            guard let worst else { return }
+            var q = Pending(kind: "dirp", id: "worst", title: "The Burnt Popcorns", cat: "Awards season", text: "Every winter, the Burnt Popcorns honor the worst of the year. \(worst) is up for Worst Film, and you're up for Worst Director.", choices: opts(["Go and face them", "Stay home"]))
+            q.tone = "ask"; q.ctx = ["t": worst]; queueP(q); return
+        }
+        let mine = act.filter { $0.kind == "mine" }, led = dir.filter { $0.kind != "co" }
+        // If you also starred in your own film, its Best Picture isn't listed twice.
+        let shows = act.filter { n in n.kind == "show" && !led.contains { $0.title == n.title && $0.kind == "show" } }, co = (act + dir).filter { $0.kind == "co" }
+        var noms = (mine + led + shows + co).map { n -> ActorCareer.Nom in var x = n; x.nm = n.nm ?? awardMain(n.tv); return x }
+        noms = noms.filter { $0.minor != true } + noms.filter { $0.minor == true }
+        guard let top = noms.first, let nm = top.nm else { return }
+        if let worst { var w = ActorCareer.Nom(cat: "Worst Director", kind: "worst", who: "", odds: 55, title: worst, tv: false, id: "", season: 0, cast: ""); w.nm = "Burnt Popcorns"; w.minor = true; w.side = "dir"; noms.append(w) }
+        let nights = Set(noms.map { $0.nm ?? "" }).count, r: ActorCareer.Rival
+        if !dir.isEmpty && mine.isEmpty { r = dirRival() } else { guard var a = c.actor else { return }; r = awardRival(&a); c.actor = a }
+        let met = r.w + r.l, fee = dir.isEmpty ? 0 : Pr.px(60000), yours = noms.contains { $0.kind == "mine" }
+        var ch0: [(String, Bool)] = [("Attend the ceremon" + (nights > 1 ? "ies" : "y"), true), ("Watch from home", true), ("Take a shot at " + (r.name.components(separatedBy: " ").first ?? r.name), true)]
+        if !dir.isEmpty { ch0.append(("Campaign first (\(Fmt.moneyShort(fee)))", c.money >= fee)) }
+        var p = Pending(kind: "award", title: yours ? "Nominated!" : "Your \(top.tv ? "show" : "film") is nominated!", cat: "Awards season",
+            text: "\(noms.count > 1 ? "\(noms.count) nominations" : "One nomination") \(nights > 1 ? "across \(nights) ceremonies this season" : "at the \(nm)"). " + (met > 0 ? "Your old rival, \(r.name), is up too. Between you, it's \(r.l) to \(r.w)." : "\(r.name) is up too, and the press is already calling you rivals."), choices: opts(ch0))
+        p.tone = "yes"; p.step = 0; p.rows = awardRows(noms)
+        p.ctx = ["t": top.title, "nm": nm, "rival": r.name, "fee": String(fee), "tv": top.tv ? "1" : "0", "season": String(top.season), "age": String(c.age), "cast": top.cast, "noms": nomText(noms)]
         queueP(p)
     }
     /// A co-star can die between the nomination and the ceremony.
@@ -218,7 +284,7 @@ extension Game {
             return f.count < 6 || f[1] != "co" || f[5].isEmpty || person(f[5])?.alive == true
         }
         if keep.count == L.count { return p }
-        var q = p; q.rows = keep.compactMap { p.rows?.indices.contains($0) == true ? p.rows![$0] : nil }; q.ctx?["noms"] = keep.map { L[$0] }.joined(separator: ";")
+        var q = p; q.ctx?["noms"] = keep.map { L[$0] }.joined(separator: ";"); q.rows = awardRows(nomsIn(q.ctx ?? [:]))
         return q
     }
 }

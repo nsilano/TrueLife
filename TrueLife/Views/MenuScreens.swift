@@ -25,10 +25,10 @@ struct MenuScreen: View {
         Page(title: "Main Menu") {
             SectionTitle("My lives")
             Row(art: Art.menu["menu:new"], title: "New Life", sub: store.c.alive ? "The life you're playing is saved" : "Start over as someone new", nav: true) { store.startOver() }
-            NavigationLink(value: Route.lives) { Row(art: "-", title: "Saved Lives", title2: saved > 0 ? "(\(saved))" : nil, sub: "Pick up a life where you left it", nav: true) }.buttonStyle(.plain)
+            NavigationLink(value: Route.lives) { Row(title: "Saved Lives", title2: saved > 0 ? "(\(saved))" : nil, sub: "Pick up a life where you left it", nav: true) }.buttonStyle(.plain)
             NavigationLink(value: Route.pastLives) { Row(art: Art.menu["menu:past"], title: "Past Lives", title2: past > 0 ? "(\(past))" : nil, sub: "Look back at the lives you finished", nav: true) }.buttonStyle(.plain)
             SectionTitle("Game")
-            NavigationLink(value: Route.settings) { Row(art: "-", title: "Settings", sub: "Text size, animations and buttons", nav: true) }.buttonStyle(.plain)
+            NavigationLink(value: Route.settings) { Row(title: "Settings", sub: "Text size, animations and buttons", nav: true) }.buttonStyle(.plain)
         }
     }
 }

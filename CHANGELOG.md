@@ -3,25 +3,26 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
+_Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- **Movie director career and writing talent (newest entries): live on the web.** Your own scripts, five big studios, paying for films yourself, five rated budget sliders, one awards season shared with acting, and writing skill built in Activities > Mind & Body > Writing. The iPhone source has round one only (scripts, casting, four sliders, releases, awards); it builds but its screens have not been looked at. Older lines below that say producing/directing is not started are out of date.
-- News cards (web only, newest entry): major things that happen at a birthday show a card, one per topic, three at most. Tuition loans, moving out and leaving the streets are now the player's choice, and the player names their babies.
-- **New life: choose attributes and appearance (web only, newest entry).** The CUSTOMIZE row on the new-life screen. Approved by the owner on 2026-12-25.
-- Inside a menu, result popups keep their bars still; the total plays once on the main bars when the player leaves (web only, newest entry).
-- Looks fit names, countries and gender (web only, newest entry): `COUNTRY_LOOKS` and `LOOKS_OF` in `web/src/engine.js`. A new country needs a line in `COUNTRY_LOOKS`.
-- Family portraits look related (web only): faces are saved as `dna` on the player and everyone in Relationships, and children inherit from both parents.
-- Stat bars always move the way their +/- says (web only). The +/- is the total since the player last saw the bars.
-- Headstone screen: Continue and Turn back the clock stay on screen on every phone size (web only, newest entry).
+- **The iPhone app is level with the web game as of 2026-12-26 (newest entry).** That covers the director career round two, writing talent, news cards, naming babies, new-life attributes and appearance, family faces, Turn back the clock and the filled-in icons. Older lines below that call these "web only" or "Swift pending" are out of date.
+- **Movie director career and writing talent (web + Swift).** Your own scripts, five big studios, paying for films yourself, five rated budget sliders, one awards season shared with acting, and writing skill built in Activities > Mind & Body > Writing.
+- News cards (web + Swift): major things that happen at a birthday show a card, one per topic, three at most. Tuition loans, moving out and leaving the streets are now the player's choice, and the player names their babies.
+- **New life: choose attributes and appearance (web + Swift).** The CUSTOMIZE row on the new-life screen. Approved by the owner on 2026-12-25.
+- Inside a menu, result popups keep their bars still; the total plays once on the main bars when the player leaves (web + Swift).
+- Looks fit names, countries and gender (web + Swift): `COUNTRY_LOOKS` and `LOOKS_OF` in `web/src/engine.js`. A new country needs a line in `COUNTRY_LOOKS`, then a new export of `world.json`.
+- Family portraits look related (web + Swift): faces are saved as `dna` on the player and everyone in Relationships, and children inherit from both parents.
+- Stat bars always move the way their +/- says (web + Swift). The +/- is the total since the player last saw the bars.
+- Headstone screen: Continue and Turn back the clock stay on screen on every phone size (web + Swift).
 - Garage sales log once (web and Android source). Swift already called sellGarage directly.
 - Web + Swift source: newborns have one of four short styles and Adult previews show age 25.
 - Web + Swift source: Style C portraits in the header, relationships, person cards and prompts. Android packs the web version. Native build needs verification.
-- Turn back the clock (web only, newest entry): the minus button opens a prompt that returns a life to 1, 3, 5, 10, 15 or 20 years ago.
+- Turn back the clock (web + Swift): the minus button opens a prompt that returns a life to 1, 3, 5, 10, 15 or 20 years ago.
 - **Main menu, saved lives, past lives and settings (web + Swift):** opened from the ☰ in the new bar at the top. The Swift screens were built on a GitHub Mac and their pictures checked by eye.
 - **Android app, batches 1 to 4 of 5 (newest entries).** `android/` holds a small app that packs the current web game and runs it offline. A web change reaches Android with no porting. GitHub builds and plays it on every push (`.github/workflows/android-build.yml`).
 - Motion (web + Swift, newest entry): prompts, pages, stat bars and log lines ease in and out. Timings live in `MOTION` (`web/src/ui.js`) and `Motion` (`TrueLife/Theme/Theme.swift`); keep them the same.
-- **Button icons (web, newest entry):** every row has a picture and repeats are allowed. The iPhone app still has the blank rows (see Next steps).
+- **Button icons (web + Swift):** every row has a picture and repeats are allowed. Swift maps are in `TrueLife/Core/Art.swift`; `web/test/icon_audit.js` checks they equal the web maps.
 - Tall popups shrink to fit short screens (web), so the last button is always reachable.
 - **The iPhone app builds, and its screens have been checked by eye (Swift, newest entry).** Built with Xcode 26.6 on a GitHub Mac on 2026-12-25. An automatic tour opened 189 screens and popups in the simulator with 0 crashes, on a normal iPhone and on an iPhone SE, and the layout bugs in the pictures are fixed. Not run on a real iPhone. The tour ran before the button icon cleanup was merged, so blank icons have not been looked at on iPhone. Older lines below that say "SwiftUI views not compiled" or "native build pending" are out of date on compiling only.
 - Deeper actor path (web + Swift, newest entry; SwiftUI views not compiled): stat-based casting with age brackets, safe or risky auditions, new casting lists every year, flops and cold streaks, slower and fading fame, set events, one awards season a year with a rival, and long franchise contracts with contract talks, a final film and spoiler prompts. Running a company yourself while under a franchise contract now costs stress and company performance. Pushed 2026-12-25 with the owner's approval.
@@ -102,14 +103,10 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - Dev console for testing (web + Swift), including a dedicated maximum acting skill command that does not alter fame, credits or representation.
 
 ### In progress / half-done
-- Movie director round two and writing on iPhone: not started; the entries "Movie director, round two" and "Writing talent" list what to port. Do not remove `DIR.spend` or `DIR.mix` until then.
-- News cards and baby naming: live on web with the owner's approval. Swift not started. The movie director career must use `tell("act",…)` for its yearly results.
-- New-life attributes and appearance on iPhone: waits for the next iPhone batch.
-- Turn back the clock on iPhone: waits for the next iPhone batch (owner, 2026-12-25: web first, iPhone in batches). The iPhone app still goes back one year per tap, ten at most. There, past years must also be kept per saved life (`lid`), as on the web.
 - 2026-12-25 Claude: Android port. Batches 1 (app shell), 2 (saves), 3 (every screen) and 4 (speed) are done and batch 5 (Google Play) is started; what is left is listed in `android/README.md`.
 - 2026-12-24 Claude: the deeper actor and CEO paths are combined in one commit on top of the live playtest fixes. The code is finished in web and Swift; a stress test with odd play and the owner's approval come before the push.
 - 2026-12-20 Claude: playtest bugs fixed in web + Swift (Swift uncompiled); `node web/test/playtest.js 200 <seed>` is the 200-life stress test (see newest entry). Balance (lung cancer deaths, long prison years) not tuned.
-- Character portraits: standalone studio remains at /TrueLife/portraits/. In-game faces use the v4 layers. Unstructured narrative mentions may lack a face or match the wrong person. Family faces are inherited on the web (Swift still draws every face from the name). Looks follow names and countries on the web only. No full eight-stage aging yet. Only six hairstyles exist: there are no long styles for men, no braids or locs, no wavy or tied-back hair, no headscarves and no gray-haired styles.
+- Character portraits: standalone studio remains at /TrueLife/portraits/. In-game faces use the v4 layers. Unstructured narrative mentions may lack a face or match the wrong person. Family faces are inherited on the web (so are they in Swift; it no longer draws every face from the name). Looks follow names and countries on the web only. No full eight-stage aging yet. Only six hairstyles exist: there are no long styles for men, no braids or locs, no wavy or tied-back hair, no headscarves and no gray-haired styles.
 - **Riot mini-game:** planned as a snake-style game where you gather 10 inmates and then the riot happens (injuries, deaths, extended sentence). For now it is a prompt (`riotPrompt`/`resolveRiot` in `web/src/actions.js`; `Core/PrisonLife.swift`). Build the game once portraits exist.
 - Icon work: approved 180 designs integrated; remaining artwork checklist is historical and should be reconciled against the actual 850-file inventory. Do not redraw `prison_cell` (already present). Dynamic named-person selectors intentionally retain generic symbols pending portrait system.
 - Icon UI Playwright and Swift build remain unverified due to missing browser executable and Swift toolchain in this executor.
@@ -176,7 +173,6 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - See the build and test status above.
 
 ### Next steps (in priority order)
-- iPhone backlog: fill the blank icons. Copy the added entries in the maps of `web/src/art_fn.js` to `TrueLife/Core/Art.swift`, port `STORE_ART`, `ENDORSE_ART`, `WORD_ART` and `SYM_ART`, drop the `art: "-"` blanks, and re-export `world.json` for the company pictures. Then make `web/test/icon_audit.js` compare the maps exactly again.
 0. Run the iPhone tour again (`[tour]` in a commit message, `[tour small]` for an iPhone SE) after the next big screen change. A real iPhone or TestFlight needs an Apple developer account, signing and a real bundle id.; burnout and sabbaticals are not wanted.
 - Owner decides two balance questions from the 20,000-life playtest: acting pays far more than any other path, and some prompts repeat a lot ("Fit to film?", prison contraband).
 - Owner picks the next Acting/Business ideas from the list Claude sends in chat (new features, not fixes). Then build the owner's own version of the Business career.
@@ -232,29 +228,36 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 
 ### Added (iPhone catch-up with the web game) – 2026-12-26, Claude
-**What the owner asked for:** build features on the web first and bring the iPhone app up to date in batches.
+**What the owner asked for:** "let's build features and fixes and do iPhone updates in batches". This batch brings the iPhone app level with the approved web game.
 
-**What changed for the player (iPhone):**
+**What changed for the player (iPhone):** rules, numbers and text are those of the web entries below.
 - Turn back the clock: 1, 3, 5, 10, 15 or 20 years ago, from the minus button and the headstone. A saved life keeps its own past years.
 - Faces are the same as on the web: they fit the name, country and gender, families look related, and a face never changes once saved. The family line shows faces.
 - New life: the CUSTOMIZE row with the Attributes and Appearance pages.
 - "A New Baby!" and "Twins!": name your own baby.
 - The +/- beside the main bars is the total since you last saw them; result popups over a menu keep their bars still.
 - Headstone: portrait added; Continue and Turn back the clock stay on screen.
-- Prompts show the face of everyone they name (several faces stand in a row).
+- Prompts show the face of everyone they name (several faces stand in a row). A result shows before the next prompt opens.
+- News cards for major things at a birthday. Tuition, moving out and leaving the streets are your choice.
+- Movie director, round two: write, rework, pitch and sell your own scripts; pay for a film alone or with investors; five big studios with deals and lunches; quick jobs; sequels; five budget sliders that say what the money buys; past cast; your awards by ceremony.
+- One awards season a year for acting and directing together, with four choices (attend, stay home, take a shot, campaign), and the Burnt Popcorns.
+- Activities > Mind & Body > Writing, natural talent, and one yearly limit for all practice.
+- Every row has a picture, the same one as on the web.
 
 **How it works (code):**
-- Swift: `Core/Faces.swift` (twin of "Inherited faces" in `web/src/engine.js`, plus `faceModel` and `promptPeople`), `Core/PastYears.swift`, `Views/ClockPopup.swift`, `Views/BabyNamePopup.swift`, `Views/LifePortrait.swift`, `Views/NewLifeView.swift`, `App/GameStore.swift` (`statNet`, `nameBabies`, `yearsKeep/Take/Drop`), `Core/Game.swift` (`newLife` stats and look), `Core/Careers.swift` (`birth`, `yBirth`, `babyNameStop`, `resolveBabyName`).
-- Web: `web/tools/export_world.js` also exports `LOOKS_OF`, `COUNTRY_LOOKS`, `NAMED_WOMEN`, `NAMED_MEN`; new `web/tools/face_fixture.js`. The game itself is unchanged.
-- New optional save fields: `dna` on the player, people, inmates, staff, manager, pregnancy, adoption list, family line and saved lives; `look`; `Pending.names`.
+- Swift, new files: `Core/Faces.swift` (twin of "Inherited faces" in `web/src/engine.js`, plus `faceModel` and `promptPeople`), `Core/PastYears.swift`, `Core/News.swift` (`tell`, `newsCards`, `housePrompt`, tuition), `Core/Writing.swift` (`knack`, `writeGain`, `writeAct`), `Core/DirectorScripts.swift` (scripts, studios, deals, funding, sequels, quick jobs), `Views/ClockPopup.swift`, `Views/BabyNamePopup.swift`.
+- Swift, changed: `Core/Directing.swift` (five sliders from `DIR.want`, `dirRelease(route)`, `dirNominate`), `Core/ActorPath.swift` and `Core/ActingDepth.swift` (`awardSeason`, `awardResolve`), `Core/Art.swift` (all maps equal the web's; new `store`, `endorse`, `variant`, `word`, `symbol`; `menuIcon` never returns nil), `Core/Market.swift` (`FormPick`, `PurchaseInfo.forms` and `splitNotes`), `Views/RootView.swift` (dropdowns and rated sliders in `BuyPopup`), `Views/DirectorScreens.swift` (drawer, script, studios, studio, awards, past cast), `Views/Screens.swift` (`WritingRows`), `App/GameStore.swift` (`statNet`, `nameBabies`, `yearsKeep/Take/Drop`, writing asks, a new script opens its page), `Core/Game.swift` (`newLife` stats and look), `Core/Careers.swift` (`birth`, `yBirth`, `resolveBabyName`).
+- `Row` no longer has blanks: without `art` it uses `Art.menuIcon(key, title, icon)`. Do not pass `art: "-"` to a row.
+- Web: `DIR.spend` and `DIR.mix` are gone (only the old iPhone version read them) and `DIR_GENRES` comes from `DIR.want`. `web/tools/export_world.js` also exports `LOOKS_OF`, `COUNTRY_LOOKS`, `NAMED_WOMEN`, `NAMED_MEN`; new `web/tools/face_fixture.js`. Nothing changes for web players.
+- New optional save fields: `dna` on the player, people, inmates, staff, manager, pregnancy, adoption list, family line and saved lives; `look`; `Pending.names`; `Character.knack` and `spoke`; `news`; and in `Directing`: `scripts`, `sid`, `rel`, `deal`, `big`, `sold`, `noms`, `worst`, `rival` and the matching project and credit fields. Old saves load.
 
-**Web ↔ Swift parity:** in progress on the side branch; see the backlog.
+**Web ↔ Swift parity:** done in both for everything above.
 
-**Tests:** `testFacesMatchTheWeb` compares Swift faces with `Tests/Fixtures/faces.json` made by the web game (exact match); `testFacesStayAndPassOn`, `testNameYourBaby`, `testNewLifeStatsAndLook`, `testTurnBackTheClock` and all others pass (184).
+**Tests:** `swift test` on Linux: 191 tests, 0 failures. New ones cover faces (`testFacesMatchTheWeb` compares with `Tests/Fixtures/faces.json` made by the web game), naming babies, new-life attributes, the clock, news cards, scripts, paying for a film, big studios, the shared awards season, writing talent and icons (every mapped picture is a file). Web: `icon_audit.js` compares all sixteen icon maps with Swift again; it, `director.js`, `director_studios.js` and `writing.js` pass. MACRESULT
 
-**Files touched:** see the commit.
+**Files touched:** `TrueLife/App/GameStore.swift`; `TrueLife/Core/{Acting,ActingDepth,Actions,ActorPath,ActorTeam,ActorUniverse,Aging,Art,Business,BusinessDepth,Careers,CrimeForms,Directing,DirectorScripts,Employees,Events,Faces,Fame,Game,Generations,Library,Market,Menu,Models,News,PastYears,People,PropManager,Work,Writing}.swift`; `TrueLife/Views/{AdoptPopup,AssetsScreens,BabyNamePopup,BusinessScreens,ClockPopup,Components,CrimeViews,DirectorScreens,LifePortrait,MainView,MenuScreens,NewLifeView,PeopleScreens,PetScreens,PropertyScreens,RootView,Screens,WorkScreens,WorkplaceScreens}.swift`; `TrueLife/Resources/Content/world.json`, `TrueLife/Resources/PortraitVectors.json`; `Tests/LifeSimCoreTests/CoreTests.swift`, `Tests/Fixtures/faces.json`, `Tests/ScreenTour/ScreenTour.swift`; `web/src/work.js`, `web/dist/index.html`, `web/tools/{export_world,face_fixture}.js`, `web/test/icon_audit.js`, `CHANGELOG.md`.
 
-**Not done / follow-ups:** news cards, director round two and writing talent are next.
+**Not done / follow-ups:** the app has still never run on a real iPhone; that needs a paid Apple developer account, signing and a real bundle id.
 
 ### Changed (Movie director and writing go live, with director news on the prompt cards) – 2026-12-25, Claude
 **What the owner asked for:** "Yeah, push all that live", answering whether to release the director career with writing.

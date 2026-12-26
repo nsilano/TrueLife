@@ -44,6 +44,7 @@ extension Game {
             rows("martial", "martial", 15, 8, "bolt", lim: 3) { g in g.martialRows() },
             A("meditate", "mindbody", { $0 < 13 ? "Quiet Time" : "Yoga & Meditation" }, { _ in "Lowers stress" }, 10, 6, "leaf", lim: 2),
             A("journal", "mindbody", { _ in "Write in a Journal" }, { _ in "Calm and writing skill" }, 5, 10, "pencil", lim: 2),
+            A("writelink", "mindbody", { _ in "Writing" }, { _ in "Become a better writer" }, 0, 6, "pencil", link: "writing"),
             A("study", "mindbody", { $0 < 13 ? "Read Books" : "Study on Your Own" }, { _ in "Smarts over time" }, 15, 4, "book", lim: 2),
             A("rest", "mindbody", { _ in "Take It Easy" }, { _ in "Calm and mood, once a year" }, 0, 0, "moon"),
             rows("salon", "salon", 5, 13, "spark", lim: 1) { g in g.T("SALON").pairs.map { ($0.0, $0.1["name"].string, adult(g) ? "\(Fmt.money($0.1["cost"].int)) · \($0.1["sub"].string)" : "Free") } },

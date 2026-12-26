@@ -54,8 +54,8 @@ struct Row: View {
 
     var body: some View {
         let content = HStack(spacing: 12) {
-            // A row shows its own picture or a blank space, never a stand-in symbol. Pass art "-" to force a blank.
-            if let portrait { LifePortrait(portrait, 36) } else if let k = art ?? (key == "-" ? nil : Art.menuIcon(key, title)), ArtImage.image(k) != nil { IconTile(icon: icon, art: k, warn: warn) } else { Color.clear.frame(width: 34, height: 34) }
+            // Every row has a picture: its own, or the one that fits its name best.
+            if let portrait { LifePortrait(portrait, 36) } else { IconTile(icon: icon, art: art ?? Art.menuIcon(key, title, icon), warn: warn) }
             VStack(alignment: .leading, spacing: 1) {
                 (Text(title).font(Theme.font(16, .semibold)) + Text(title2.map { " \($0)" } ?? "").font(Theme.font(14)))
                     .foregroundStyle(Theme.text)

@@ -182,9 +182,11 @@ final class GameStore {
             run {
                 let r = game.dirAction(mode, split.isEmpty ? [value] : split)
                 if !had && game.c.dir?.proj != nil { navRequest = .director("home") }
+                else if r.ok, mode.hasPrefix("newDo") || mode.hasPrefix("sequel"), let id = game.c.dir?.sid { navRequest = .director("script|\(id)") }
                 return r
             }; return
         }
+        if b.sid == "wr" { if mode == "cancel" { changed() } else { run { game.writeAct(mode) } }; return }
         if b.sid == "social" { run { game.socDo(b, mode, value) }; return }
         if b.sid == "staffterm" { run { game.staffTermConfirm(b, value) }; return }
         run { game.personDo(b, mode, value) }

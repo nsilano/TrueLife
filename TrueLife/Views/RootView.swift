@@ -325,6 +325,22 @@ struct BuyPopup: View {
     @State private var pick2 = 0
     @State private var amount: Double? = nil
     @State private var shares: [Int] = []
+    @State private var picks: [Int] = []
+
+    private func formRow(_ i: Int) -> some View {
+        let f = info.forms[i]
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(f.label).font(Theme.font(15, .bold)).foregroundStyle(Theme.sky)
+            Picker(f.label, selection: Binding(get: { i < picks.count ? picks[i] : f.val }, set: { v in if i < picks.count { picks[i] = v } })) {
+                ForEach(f.values.indices, id: \.self) { k in Text(f.names[k]).tag(f.values[k]) }
+            }.pickerStyle(.menu).tint(.white).frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 10).background(Color.black, in: RoundedRectangle(cornerRadius: 6))
+        }.padding(.horizontal, 18)
+    }
+    private var answers: [Int] {
+        if !info.forms.isEmpty { return picks.count == info.forms.count ? picks : info.forms.map { $0.val } }
+        return info.split.isEmpty ? [] : shares.count == info.split.count ? shares : info.split.map { $0.1 }
+    }
 
     var body: some View {
         PopupBox(banner: info.who?.1 ?? info.cat, bannerName: info.who?.0, faces: store.game.promptPeople(info.title + " " + info.desc, who: info.who?.0).map { PortraitIdentity($0) }, title: info.title, icon: info.icon, art: info.art) {
@@ -367,13 +383,14 @@ struct BuyPopup: View {
                         }
                     }.padding(.horizontal, 18)
                 }
+                ForEach(info.forms.indices, id: \.self) { formRow($0) }
                 if !info.split.isEmpty { SplitSliders(info: info, shares: $shares) }
                 if !info.warn.isEmpty { Text(info.warn).font(Theme.font(14, .bold)).foregroundStyle(Theme.yellow).multilineTextAlignment(.center).padding(.horizontal, 18) }
                 if !info.note.isEmpty { Text(info.note).font(Theme.font(14, .bold)).foregroundStyle(Theme.yellow).multilineTextAlignment(.center).padding(.horizontal, 18) }
                 VStack(spacing: 12) {
                     ForEach(Array(info.displayButtons.enumerated()), id: \.offset) { (_, b) in
                         BlueButton(text: b.0, enabled: info.note.isEmpty || info.isDismissal(b)) {
-                            if info.pact != nil { store.confirmPerson(b.1, info.rangeMax > info.rangeMin ? Int(amount ?? Double(info.rangeVal)) : pick + 100 * pick2, split: info.split.isEmpty ? [] : (shares.count == info.split.count ? shares : info.split.map { $0.1 })) }
+                            if info.pact != nil { store.confirmPerson(b.1, info.rangeMax > info.rangeMin ? Int(amount ?? Double(info.rangeVal)) : pick + 100 * pick2, split: answers) }
                             else { store.confirmBuy(b.1) }
                         }
                     }
@@ -381,13 +398,14 @@ struct BuyPopup: View {
             }
         }
         .environment(\.popupClose, info.allowsAutomaticDismissal ? Optional<() -> Void>({ store.buy = nil }) : nil)
-        .onAppear { pick = info.pickVal; pick2 = info.pick2Val; shares = info.split.map { $0.1 } }
-        .onChange(of: info) { _, n in pick = n.pickVal; pick2 = n.pick2Val; amount = nil; shares = n.split.map { $0.1 } }
+        .onAppear { pick = info.pickVal; pick2 = info.pick2Val; shares = info.split.map { $0.1 }; picks = info.forms.map { $0.val } }
+        .onChange(of: info) { _, n in pick = n.pickVal; pick2 = n.pick2Val; amount = nil; shares = n.split.map { $0.1 }; picks = n.forms.map { $0.val } }
     }
 }
 
 /// Sliders that share one pot of money: pushing one up can never take more than what is left.
 struct SplitSliders: View {
+    @Environment(GameStore.self) private var store
     var info: PurchaseInfo
     @Binding var shares: [Int]
     private func share(_ i: Int) -> Int { i < shares.count ? shares[i] : info.split[i].1 }
@@ -397,13 +415,28 @@ struct SplitSliders: View {
         a[i] = min(max(0, v), 100 - a.indices.filter { $0 != i }.reduce(0) { $0 + a[$1] })
         shares = a
     }
+    /// With notes, each part says how much it matters and what the money buys, as you move it.
+    @ViewBuilder private func rated(_ i: Int) -> some View {
+        let n = store.game.c.dir?.proj.map { store.game.dirRate($0, i, part(i)) } ?? 0
+        HStack(alignment: .firstTextBaseline) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(info.split[i].0).font(Theme.font(15, .bold)).foregroundStyle(Theme.sky)
+                Text(info.splitNotes[i]).font(Theme.font(12)).foregroundStyle(Theme.muted)
+            }
+            Spacer()
+            VStack(alignment: .trailing, spacing: 0) {
+                Text(Fmt.money(part(i))).font(Theme.font(15, .bold)).foregroundStyle(Theme.text)
+                Text("Rating \(n)/100").font(Theme.font(12, .bold)).foregroundStyle(Theme.barColor(n))
+            }
+        }
+    }
     private func line(_ name: String, _ n: Int) -> some View {
         HStack { Text(name).font(Theme.font(15, .bold)).foregroundStyle(Theme.sky); Spacer(); Text(Fmt.money(n)).font(Theme.font(15, .bold)).foregroundStyle(Theme.text) }
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             ForEach(info.split.indices, id: \.self) { i in
-                line(info.split[i].0, part(i))
+                if i < info.splitNotes.count { rated(i) } else { line(info.split[i].0, part(i)) }
                 Slider(value: Binding(get: { Double(share(i)) }, set: { set(i, Int($0.rounded())) }), in: 0...100).accessibilityLabel(info.split[i].0)
             }
             Divider().overlay(Theme.muted)

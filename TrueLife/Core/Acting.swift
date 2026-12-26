@@ -51,7 +51,7 @@ public struct ActorCareer: Codable, Equatable {
         public var voice: Bool? = nil
         public var fmt: String? = nil
     }
-    public struct Award: Codable, Equatable { public var title, cat, nm: String; public var age: Int; public var won, mine: Bool }
+    public struct Award: Codable, Equatable { public var title, cat, nm: String; public var age: Int; public var won, mine: Bool; public var minor: Bool? = nil }
     public struct Honor: Codable, Equatable { public var k, t: String; public var age: Int; public var done: Bool }
     public struct Universe: Codable, Equatable {
         public var i: Int
@@ -75,7 +75,9 @@ public struct ActorCareer: Codable, Equatable {
     public struct Saga: Codable, Equatable { public var world, hero: String; public var n: Int; public var dead: Bool }
     public struct Rival: Codable, Equatable { public var name: String; public var w, l, since: Int }
     /// A nomination waiting for the one ceremony of the year.
-    public struct Nom: Codable, Equatable { public var cat, kind, who: String; public var odds: Int; public var title: String; public var tv: Bool; public var id: String; public var season: Int; public var cast: String }
+    public struct Nom: Codable, Equatable { public var cat, kind, who: String; public var odds: Int; public var title: String; public var tv: Bool; public var id: String; public var season: Int; public var cast: String
+        /// The ceremony, if not the big one, and "dir" for a prize you won as a director.
+        public var nm: String? = nil, minor: Bool? = nil, side: String? = nil }
     public var sagas: [Saga]?
     public var rival: Rival?
     public var noms: [Nom]?
@@ -182,7 +184,7 @@ extension Game {
     var actorRatePercent: Int {
         let a = c.actor ?? ActorCareer()
         let skill = Double(a.skill) / 100, f = Double(fame) / 100, xp = min(1.0, Double(speakingCredits(a)) / 25)
-        let wins = (a.awards ?? []).filter { $0.won && $0.mine }.count
+        let wins = (a.awards ?? []).filter { $0.won && $0.mine && $0.minor != true }.count
         let craft: Double = 0.25 + 0.35 * skill
         let star: Double = 1 + 24 * f * f * (0.4 + 0.6 * xp)
         let aList: Double = 1 + 0.5 * f * f * f * f * xp

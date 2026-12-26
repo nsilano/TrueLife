@@ -690,7 +690,11 @@ extension Game {
         }
         c.actor?.film = nil; c.actor?.show = nil
         if let p = c.dir?.proj {
-            if p.tier > 0 && p.stage == "shoot" { let n = jsRound(Double(p.fee) / 2); c.money += n; write("\(p.studio) paid your estate \(Fmt.money(n)), half your fee for \(p.title). Another director will finish it.") }
+            if p.own == true && p.tier > 0 {
+                let cut = p.stage == "cut", n = cut ? jsRound(Double(p.sale ?? 0) * ((p.mine ?? 1) < 1 ? 0.4 : 1)) : dirRefund(p)
+                if cut { c.money += n }
+                if n > 0 { write("Your estate got \(Fmt.money(n)) for \(p.title), the film you were paying for.") }
+            } else if p.tier > 0 && p.stage == "shoot" { let n = jsRound(Double(p.fee) / 2); c.money += n; write("\(p.studio) paid your estate \(Fmt.money(n)), half your fee for \(p.title). Another director will finish it.") }
             c.dir?.proj = nil
         }
         write("You died of \(cause) at age \(c.age).")

@@ -382,6 +382,8 @@ public struct Character: Codable, Equatable {
     /// Movie director career, and directing pay already deposited this year, still to be listed and taxed.
     public var dir: Directing? = nil
     public var dirPay: Int? = nil
+    /// Natural writing talent, and when you last gave an awards speech.
+    public var knack: Int? = nil, spoke: Int? = nil
     /// Company pay already deposited this year, still to be listed and taxed.
     public var bizPay: Int? = nil
     public var bizDiv: Int? = nil

@@ -132,6 +132,24 @@ struct ActivitiesScreen: View {
 }
 
 
+/// Mind & Body > Writing: your skill, your talent and the ways to practice.
+struct WritingRows: View {
+    @Environment(GameStore.self) private var store
+    var body: some View {
+        let _ = store.rev
+        let g = store.game, age = store.c.age, room = g.writeRoom
+        StatBarRow(label: "Writing skill", value: g.writeSkill, labelWidth: 132)
+        Note("Natural talent: \(g.knackWord)")
+        Note("Left to learn this year: " + (room > 0 ? "+\(room)" : "Nothing more"))
+        Note("Good writers make better scripts, films and shows, and sell more books.")
+        ForEach(Game.writeActs, id: \.id) { a in
+            let done = g.writeDone(a.id), young = age < a.min
+            Row(icon: "pencil", title: a.title, sub: young ? "Age \(a.min)+" : done ? "Done this year" : a.id == "class" ? a.sub + " · " + Fmt.money(Pr.px(600)) : a.sub, tag: energyTag(a.energy), off: young || done) { store.run { g.writeAct(a.id) } }
+        }
+        if age >= 10 { Row(icon: "pencil", key: "a:journal", title: "Write in a Journal", sub: "Calm and writing skill", tag: energyTag(5)) { store.run { g.runActivity("journal") } } }
+    }
+}
+
 struct GroupScreen: View {
     @Environment(GameStore.self) private var store
     var id: String
@@ -147,6 +165,7 @@ struct GroupScreen: View {
                 }
             }
             if id == "pets" { PetsMenu() }
+            if id == "writing" { WritingRows() }
             ForEach(g.activities.filter { $0.grp == id && id != "pets" }, id: \.id) { A in
                 if let l = A.link {
                     if age >= A.minAge { NavigationLink(value: Route.group(l)) { Row(icon: A.icon, key: "g:" + l, title: A.title(age), sub: A.sub(age), nav: true) }.buttonStyle(.plain) }
@@ -154,7 +173,7 @@ struct GroupScreen: View {
                     ForEach(g.optionRows(A), id: \.key) { o in
                         if A.trip { Row(icon: g.T("TRIPS")[o.key]["icon"].string, key: "trip:" + o.key, title: o.title, sub: o.sub, nav: true) { store.tripKind = o.key } } else {
                         if A.bets && g.T("GAMES")[o.key]["prem"].int == 1 && g.optionRows(A).first(where: { g.T("GAMES")[$0.key]["prem"].int == 1 })?.key == o.key { SectionTitle("Premium Casino Games") }
-                        Row(icon: A.icon, art: Art.row[A.id + "|" + o.key] ?? Art.menuIcon(nil, o.title), key: "-", title: o.title, sub: o.sub, tag: energyTag(A.energy), nav: A.bets) {
+                        Row(icon: A.icon, art: Art.row[A.id + "|" + o.key], title: o.title, sub: o.sub, tag: energyTag(A.energy), nav: A.bets) {
                             if A.bets && g.T("GAMES")[o.key]["table"].int == 1 { store.casinoOpen(o.key) } else if A.bets { game = o.key } else { store.run { store.game.runActivity(A.id, o.key) } }
                         }
                         }

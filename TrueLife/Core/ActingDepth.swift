@@ -183,50 +183,81 @@ extension Game {
         let teamwork = awardTeamwork(cast, perf, crit, aud, teamRehearsals, awardPrep)
         func nominate(_ kind: String) -> Bool { ch(awardNominationChance(kind, perf, crit, aud, rep0, publicFame, teamwork)) }
         func odds(_ kind: String) -> Int { awardBaseOdds(kind, perf, crit, aud, rep0, publicFame, teamwork) }
-        if nominate("show") { noms.append(nom(tv ? "Best Series" : "Best Picture", "show")) }
+        if nominate("show") { noms.append(nom(tv ? seriesCat(credit.genre ?? "", false) : "Best Picture", "show")) }
         if Game.mainRoles.contains(role) && perf >= 75 && crit >= 75 && nominate("mine") {
             let lead: Bool = role == "Lead" || role == "Regular"
-            let cat: String = (lead ? "Best Lead Performance" : "Best Supporting Performance") + (tv ? " in a Series" : "")
-            noms.append(nom(cat, "mine"))
+            noms.append(nom(actCat(lead, c.g, tv), "mine"))
         }
         let co: [ActorCareer.Member] = Array(cast.filter { Game.mainRoles.contains($0.role) && !$0.name.isEmpty && $0.role != role && person($0.id ?? "")?.alive == true }.prefix(2))
         for m in co where nominate("co") {
             let lead: Bool = m.role == "Lead" || m.role == "Regular"
-            noms.append(nom((lead ? "Best Lead Performance" : "Best Supporting Performance") + (tv ? " in a Series" : ""), "co", m.name, m.id ?? ""))
+            noms.append(nom(actCat(lead, person(m.id ?? "")?.g ?? "", tv), "co", m.name, m.id ?? ""))
         }
         // Everything waits for the one ceremony of the year.
-        if !noms.isEmpty { c.actor?.noms = (c.actor?.noms ?? []) + noms }
+        if !noms.isEmpty, var a = c.actor { awardAdd(&a, noms); c.actor = a }
     }
-    func awardResolve(_ p: Pending, attend: Bool, shot: Bool = false) {
-        guard c.actor != nil, let x = p.ctx else { return }
-        let priorWins = (c.actor?.awards ?? []).filter { $0.won }.count, nm = x["nm"] ?? "", rival = c.actor?.rival
-        let noms = (x["noms"] ?? "").components(separatedBy: ";").map { $0.components(separatedBy: "|") }.filter { $0.count >= 4 }
-        var wins = 0, myWin = false, toRival = false, lines: [[String]] = []
-        for f in noms {
-            let t = f.count > 4 ? f[4] : x["t"] ?? "", win = ch(awardWinChance(Int(f[3]) ?? 20, f[1], priorWins, attend))
-            if win { wins += 1 }
-            var who = f[1] == "show" ? t : f[1] == "mine" ? "you" : f[2]
-            if f[1] == "mine" {
-                c.actor?.awards = (c.actor?.awards ?? []) + [.init(title: t, cat: f[0], nm: nm, age: c.age, won: win, mine: true)]
-                repAdd(win ? 6 : 2)
-                if var a = c.actor { a.renown = min(100, a.renown + renownGain(a, win ? 5 : 2)); c.actor = a }
-                if win { myWin = true; buzz(8); c.actor?.rival?.l += 1 }
-                else if let r = rival, !toRival, ch(0.6) { toRival = true; c.actor?.rival?.w += 1; who += ", to " + r.name }
-            } else if f[1] == "show" {
-                c.actor?.awards = (c.actor?.awards ?? []) + [.init(title: t, cat: f[0], nm: nm, age: c.age, won: win, mine: false)]
-                if win { repAdd(2); buzz(4) }
+    func awardResolve(_ p: Pending, attend: Bool, shot: Bool = false, camp: Bool = false) {
+        guard let x = p.ctx else { return }
+        let noms = nomsIn(x), priorWins = (c.actor?.awards ?? []).filter { $0.won && $0.minor != true }.count
+        // The rival is the one from the career you're nominated for.
+        let byDir = c.dir?.rival != nil && !noms.contains { $0.side != "dir" }, rival = byDir ? c.dir?.rival : c.actor?.rival
+        func score(_ yours: Bool) { if byDir { if yours { c.dir?.rival?.l += 1 } else { c.dir?.rival?.w += 1 } } else if yours { c.actor?.rival?.l += 1 } else { c.actor?.rival?.w += 1 } }
+        var wins = 0, myWin = false, toRival = false, lines: [[String]] = [], hot: [String: Int] = [:], res: [(n: ActorCareer.Nom, win: Bool)] = []
+        if camp { c.money -= Int(x["fee"] ?? "") ?? 0 }
+        // The nights run in order, and winning early makes you the favorite later.
+        for n in awardNights(noms).flatMap({ $0.1 }) {
+            let t = n.title, nm = n.nm ?? "", minor = n.minor == true, dir = n.side == "dir" && c.dir != nil, key = n.cat + t
+            if n.kind == "worst" {
+                let win = ch(0.55)
+                c.dir?.awards.append(DirAward(title: t, cat: n.cat, age: c.age, won: false, kind: "worst", nm: nm, minor: true, worst: win))
+                res.append((n, win)); lines.append([win ? "WON" : "Lost", n.cat + " (you)"]); continue
             }
-            if let ix = c.actor?.credits.firstIndex(where: { $0.title == t && $0.age == c.age }), var cr = c.actor?.credits[ix] { cr.noms = (cr.noms ?? 0) + 1; cr.wins = (cr.wins ?? 0) + (win ? 1 : 0); c.actor?.credits[ix] = cr }
-            lines.append([(win ? "WON" : "Lost") + ": " + f[0], who])
+            let edge = Double(n.kind == "co" ? 0 : min(8, (hot[key] ?? 0) * 3) + (camp ? 5 : 0)), odds: Double
+            if dir {
+                let prior = (c.dir?.awards ?? []).filter { $0.won && $0.minor != true && $0.kind == n.kind }.count
+                odds = min(0.5, (dirWinOdds(n.odds, prior) + edge + (attend && n.kind == "mine" ? 3 : 0)) / 100)
+            } else { odds = awardWinChance(n.odds, n.kind, priorWins, attend) + edge / 100 }
+            let win = ch(odds)
+            if win { wins += 1; hot[key, default: 0] += 1 }
+            var who = n.kind == "show" || dir && ["write", "tech"].contains(n.kind) ? t : n.kind == "mine" ? "you" : n.who
+            func lose(_ p: Double) { if let r = rival, !toRival, ch(p) { toRival = true; score(false); who += ", to " + r.name } }
+            if dir {
+                dirAwardWon(n, win)
+                if n.kind == "mine" && !minor { if win { myWin = true } else { lose(0.5) } }
+            } else if n.kind == "mine" {
+                c.actor?.awards = (c.actor?.awards ?? []) + [.init(title: t, cat: n.cat, nm: nm, age: c.age, won: win, mine: true, minor: minor ? true : nil)]
+                repAdd(minor ? (win ? 1 : 0) : win ? 6 : 2)
+                if var a = c.actor { a.renown = min(100, a.renown + renownGain(a, minor ? (win ? 1 : 0) : win ? 5 : 2)); c.actor = a }
+                if win && !minor { myWin = true; buzz(8); score(true) } else if !win && !minor { lose(0.6) }
+            } else if n.kind == "show" {
+                c.actor?.awards = (c.actor?.awards ?? []) + [.init(title: t, cat: n.cat, nm: nm, age: c.age, won: win, mine: false, minor: minor ? true : nil)]
+                if win && !minor { repAdd(2); buzz(4) }
+            }
+            if !dir, let ix = c.actor?.credits.firstIndex(where: { $0.title == t && $0.age == c.age }), var cr = c.actor?.credits[ix] { cr.noms = (cr.noms ?? 0) + 1; cr.wins = (cr.wins ?? 0) + (win ? 1 : 0); c.actor?.credits[ix] = cr }
+            res.append((n, win)); lines.append([win ? "WON" : "Lost", n.cat + " (" + who + ")"])
         }
-        write("The \(nm): \(noms.count) nomination\(noms.count > 1 ? "s" : ""), \(wins) win\(wins == 1 ? "" : "s"). " + lines.map { $0[0] + " (" + $0[1] + ")" }.joined(separator: ". ") + ".")
+        let short = awardShort(noms), big = res.filter { $0.win && $0.n.minor != true }, count = noms.filter { $0.kind != "worst" }.count, won = "\(wins) win\(wins == 1 ? "" : "s")"
+        if short { write("The \(noms.first?.nm ?? "awards"): \(noms.count) nomination\(noms.count > 1 ? "s" : ""), \(won). " + lines.map { $0[0] + ": " + $0[1] }.joined(separator: ". ") + ".") }
+        else {
+            let names: [String] = big.prefix(3).map { $0.n.cat + ($0.n.kind == "co" ? " for " + $0.n.who : "") }
+            let best = big.isEmpty ? "" : " The \(big[0].n.nm ?? "") went well: " + names.joined(separator: ", ") + "."
+            let beaten = toRival ? " \(rival?.name ?? "Your rival") beat you to the big one." : ""
+            write("Awards season: \(count) nominations, \(won)." + best + beaten)
+        }
+        if attend { for id in Set(res.filter { $0.n.side == "dir" && !$0.n.id.isEmpty }.map { $0.n.id }) where person(id) != nil { closer(id, 4) } }
+        if res.contains(where: { $0.n.side == "dir" }) { add("mood", myWin ? 8 : wins > 0 ? 4 : -2) }
         if shot {
             add("mood", myWin ? 6 : -8)
-            if !myWin { let r = x["rival"] ?? "your rival"; write(toRival ? r + " thanked you by name from the stage." : "Your remark about \(r) aged badly.") }
+            if !myWin { write(toRival ? (rival?.name ?? "Your rival") + " thanked you by name from the stage." : "Your remark about \(x["rival"] ?? "your rival") aged badly.") }
         }
-        let rows: [[String]] = lines.map { l -> [String] in let p = l[0].components(separatedBy: ": "); return [p[0], p.dropFirst().joined(separator: ": ") + " (" + l[1] + ")"] }
+        let rows: [[String]] = short ? lines : awardNights(noms).map { nm, L in
+            let w = res.filter { r in r.win && r.n.nm == nm }.map { $0.n }
+            return [awardName(nm), w.isEmpty ? "No wins" : "WON " + awardList(w)]
+        }
         setVerdict(wins > 0 ? "And the winner is..." : toRival ? "Your rival won" : "Not this time", wins > 0 ? "yes" : "no", rows, kicker: "Awards", art: "award_trophy")
-        if myWin && attend {
+        // A speech is a treat, not a chore: never two years running.
+        if myWin && attend && (c.spoke == nil || c.age - c.spoke! >= 3) {
+            c.spoke = c.age
             verdict = nil; verdictRows = nil; verdictMeters = []; verdictArt = nil; verdictKicker = nil
             var q = Pending(kind: "award", title: "Acceptance Speech", cat: "Awards", text: carpetPick("speech"),
                 choices: opts(["Give the speech"]))
@@ -236,15 +267,8 @@ extension Game {
     }
     func resolveAward(_ p: Pending, _ i: Int) {
         if (p.step ?? 0) == 0 {
-            if i == 0 {
-                var q = Pending(kind: "carpet", title: "Awards Red Carpet", cat: "Awards", text: carpetText(carpetPick("arriveAward", ["nm": p.ctx?["nm"] ?? "awards"]), "qAward"),
-                    choices: opts(carpetLabels("ansLabels")))
-                q.tone = "yes"; q.step = 1; q.mode = "awards"; q.ctx = p.ctx; q.ctx?["auto"] = "1"
-                s.pending = q
-            } else {
-                if i == 2 { publicFameChange(4); repAdd(-4) }
-                awardResolve(p, attend: i == 2, shot: i == 2)
-            }
+            if i == 2 { publicFameChange(4); repAdd(-4); if c.actor == nil { dirRep(-4) } }
+            awardResolve(p, attend: i != 1, shot: i == 2, camp: i == 3)
             return
         }
         let before = fame
@@ -257,7 +281,7 @@ extension Game {
         let gw: String = g >= 70 ? "thanked everyone from your agent to the caterers" : g <= 30 ? "barely thanked anyone" : "thanked the people who mattered"
         let lw: String = l >= 80 ? "rambled until the orchestra played you off" : l <= 15 ? "kept it to a single sentence" : (l >= 30 && l <= 70 ? "kept it a perfect length" : (l > 70 ? "ran a little long" : "kept it brief"))
         let sw: String = sm >= 70 ? "swaggered and reminded the room you deserved it" : sm <= 25 ? "stayed modest" : "sounded confident"
-        buzz(max(1, b)); repAdd(rp); publicFameChange(rp < 0 ? -min(10, 2 - rp) : min(6, rp + 1), before: before)
+        buzz(max(1, b)); repAdd(rp); if c.actor == nil { dirRep(Double(rp)) }; publicFameChange(rp < 0 ? -min(10, 2 - rp) : min(6, rp + 1), before: before)
         write("You \(gw), \(lw) and \(sw)." + (viral ? " Clips of your speech went viral, and not everyone loved it." : rp >= 2 ? " The room loved it." : rp <= -2 ? " It landed badly." : ""))
         setVerdict(rp >= 0 ? "Standing ovation" : "Mixed reviews", rp >= 0 ? "yes" : "no", nil, kicker: "Awards", art: "award_trophy", meters: [ModalMeter(label: "Gratitude", value: g, tone: "intensity"), ModalMeter(label: "Length", value: l, tone: "intensity"), ModalMeter(label: "Smugness", value: sm, tone: "intensity")])
     }
@@ -594,7 +618,7 @@ extension Game {
     func legacyCheck() {
         guard var a = c.actor, c.age >= 40, !c.fugitive else { return }
         var lg: [ActorCareer.Honor] = a.legacy ?? []
-        let sp = speakingCredits(a), wins = (a.awards ?? []).filter { $0.won && $0.mine }.count, rep = actRep(a)
+        let sp = speakingCredits(a), wins = (a.awards ?? []).filter { $0.won && $0.mine && $0.minor != true }.count, rep = actRep(a)
         let L: [(String, String, String, Bool, Int)] = [
             ("star", "A Star on the Boulevard", "The Boulevard of Stars committee has chosen you for a star in the pavement outside the old cinema.", rep >= 75 && a.renown >= 75 && sp >= 8, 6),
             ("hall", "Screen Hall of Fame", "The Screen Hall of Fame wants to induct you for a career of unforgettable performances.", c.age >= 50 && rep >= 85 && a.renown >= 85 && (sp >= 15 || wins >= 2), 10),
@@ -780,13 +804,13 @@ extension Game {
                 }
             }
         }
-        if c.prison == nil { finishFilm(annual:true); finishSeries(annual:true); awardSeason() } else { c.actor?.noms = nil }
+        if c.prison == nil { finishFilm(annual:true); finishSeries(annual:true); awardSeason() } else { c.actor?.noms = nil; c.dir?.noms = nil }
         fameFade()
         actorYear()
         notices.removeSubrange(start..<notices.count)
         // One career prompt a year, the biggest first, plus any that need your answer. The rest simply don't come up; nothing is answered for you.
         let order = ["industry","legacy","award","scandal","tvraise","universe","reboot","fan","carpet","pressTour"]
-        func must(_ p: Pending) -> Bool { ["industry","legacy","award","scandal","tvraise"].contains(p.kind) || p.id == "spoil" }
+        func must(_ p: Pending) -> Bool { ["industry","legacy","award","scandal","tvraise","dirp"].contains(p.kind) || p.id == "spoil" }
         func rank(_ p: Pending) -> Int { p.kind == "fan" && p.mode == "mail" ? 20 : order.firstIndex(of: p.kind) ?? 15 }
         let all = takePrompts().enumerated().sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }.map { $0.element }
         var keep: [Pending] = []

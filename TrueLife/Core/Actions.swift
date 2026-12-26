@@ -206,8 +206,8 @@ extension Game {
         return R("You went to rehab for \(name), but checked yourself out early.")
     }
     func journal() -> Result {
-        calm(8); add("mood", ri(1, 3)); c.skills["writing"] = min(100, (c.skills["writing"] ?? 0) + 3)
-        return R(pickS(["You wrote in your journal until your hand cramped.", "You wrote down everything on your mind and felt lighter.", "You looked back at old entries and laughed at yourself."]))
+        calm(8); add("mood", ri(1, 3)); let up = writeGain(2)
+        return R(pickS(["You wrote in your journal until your hand cramped.", "You wrote down everything on your mind and felt lighter.", "You looked back at old entries and laughed at yourself."]) + up)
     }
     func study() -> Result {
         let a = c.age; learn(Double(ri(1, 2))); add("smarts", ri(0, 2))
@@ -261,7 +261,7 @@ extension Game {
         let skill = c.skills[k] ?? 0
         let talent: Double = k == "coding" || k == "writing" ? Double(c.st.smarts) : k == "sports" ? Double(c.fit) : k == "music" ? Double(c.st.smarts + c.st.charm) / 2 : 60
         let gain = max(2, jsRound(4 + talent / 15 - Double(skill) / 20 + Double(ri(-1, 2))))
-        c.skills[k] = min(100, skill + gain)
+        if k == "writing" { writeGain(gain) } else { c.skills[k] = min(100, skill + gain) }
         if k == "music" && c.items.contains(where: { $0.instr == true }) { c.skills["music"] = min(100, c.skills["music"]! + 2) }
         add("mood", H["mood"].intOpt ?? 1); calm(5)
         if H["charm"].int > 0 && ch(0.4) { add("charm", H["charm"].int) }

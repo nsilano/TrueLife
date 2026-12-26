@@ -242,6 +242,11 @@ extension Game {
 
 // MARK: - Purchase prompt: everything you buy shows this popup first
 
+/// One dropdown in a prompt: each option is a value and its name.
+public struct FormPick: Equatable {
+    public var label: String, values: [Int], names: [String], val: Int
+    init(_ label: String, _ names: [String], values: [Int]? = nil, val: Int? = nil) { self.label = label; self.names = names; self.values = values ?? Array(names.indices); self.val = val ?? self.values.first ?? 0 }
+}
 public struct PurchaseInfo: Equatable {
     public var sid: String, lid: String, icon: String, title: String, cat: String, desc: String
     public var rows: [(String, String)] = []
@@ -266,6 +271,10 @@ public struct PurchaseInfo: Equatable {
     /// Sliders that share one pot of money: (name, starting percent). `formLabel` names what is left over.
     public var split: [(String, Int)] = []
     public var splitTotal = 0
+    /// A small note beside each slider's name. With notes, each slider also shows how that part will rate.
+    public var splitNotes: [String] = []
+    /// Any number of dropdowns, answered in order.
+    public var forms: [FormPick] = []
     public var docs: [(String, Int)] = []
     public var movie = ""
     /// Non-nil for property prompts: confirming runs `propAct(mode)` instead of buying a listing.

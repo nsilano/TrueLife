@@ -22,21 +22,48 @@ public struct DirProject: Codable, Equatable {
     public var cast: [DirPart]
     public var pool: [Int: [DirActor]] = [:]
     public var wrote: Bool? = nil, pressed: Int? = nil
+    /// How it's told, and the big studio or the script of yours behind it.
+    public var tone: Int? = nil, theme: String? = nil, rated: Int? = nil, major: String? = nil, brand: Int? = nil, bonus: Int? = nil, story: Int? = nil, seq: Int? = nil
+    /// A film you pay for: how much of the money is yours, then how the finished film did ("cut" until you choose how to release it).
+    public var own: Bool? = nil, mine: Double? = nil, res: DirOutcome? = nil, spent: Int? = nil, test: Int? = nil, sale: Int? = nil, reach: Double? = nil, buyer: String? = nil
 }
+public struct DirOutcome: Codable, Equatable { public var q: Int, pop: Int, box: Int, why: String }
+/// A job you could take. `DirDraft` is a script you wrote.
 public struct DirScript: Codable, Equatable, Identifiable {
     public var id: String, title: String, line: String, genre: String, tv: Bool, tier: Int, eps: Int, budget: Int, script: Int, est: Int, fee: Int, share: Int, studio: String
     /// open, won or closed
     public var st = "open"
     public var bid: Bool? = nil, said: String? = nil
+    public var tone: Int? = nil, theme: String? = nil, rated: Int? = nil, story: Int? = nil, seq: Int? = nil, major: String? = nil, need: [Int]? = nil, brand: Int? = nil, bonus: Int? = nil, back: Bool? = nil, age: Int? = nil
+    /// What your choices add to the finished film: quality and buzz.
+    public var vq: Int? = nil, vb: Int? = nil
+    /// The tone and theme they hope to hear, and which of the two you've heard about.
+    public var like: [Int]? = nil, hint: Int? = nil
 }
-public struct DirCast: Codable, Equatable { public var role: String, n: String, perf: Int }
+/// A script of yours, in the drawer.
+public struct DirDraft: Codable, Equatable, Identifiable {
+    public var id: Int, title: String, line: String, genre: String, tv: Bool, tier: Int, rated: Int, hero: Int, theme: String, tone: Int, end: Int, age: Int
+    /// `tried`: which draft each studio has already seen.
+    public var draft = 1, tried: [String: Int] = [:]
+    public var twist: Bool? = nil, stale: Bool? = nil
+    public var q: Int, budget: Int, eps: Int
+    public var seq: Int? = nil, sweet: Int? = nil, deal: DirScript? = nil, worked: Int? = nil, offered: Int? = nil, group: Bool? = nil
+}
+public struct DirIdea: Codable, Equatable { public var tone: Int, hero: Int, theme: String }
+public struct DirSold: Codable, Equatable { public var title: String, q: Int, app: Int, due: Int }
+public struct DirBig: Codable, Equatable { public var age: Int, list: [DirScript] }
+public struct DirDeal: Codable, Equatable { public var studio: String, left: Int, age: Int }
+public struct DirCast: Codable, Equatable { public var role: String, n: String, perf: Int, id: String? = nil }
 public struct DirCredit: Codable, Equatable {
     public var title: String, genre: String, tv: Bool, season: Int, tier: Int, age: Int, q: Int, pop: Int, box: Int, budget: Int
     public var take: Int? = nil
     public var fee = 0, share = 0, pay = 0, flop = false, hit = false, cast: [DirCast] = [], prize = ""
     public var noms: Int? = nil, wins: Int? = nil
+    public var line: String? = nil, bonus: Int? = nil, over: Int? = nil, studio: String? = nil, renewed: Bool? = nil, rates: [Int]? = nil, tone: Int? = nil, theme: String? = nil, rated: Int? = nil, script: Int? = nil, story: Bool? = nil, seq: Int? = nil
+    /// A film you paid for: what you put in and got back, and who bought it.
+    public var own: Bool? = nil, put: Int? = nil, got: Int? = nil, net: Int? = nil, sold: String? = nil
 }
-public struct DirAward: Codable, Equatable { public var title: String, cat: String, age: Int, won: Bool, kind: String, nm: String }
+public struct DirAward: Codable, Equatable { public var title: String, cat: String, age: Int, won: Bool, kind: String, nm: String, minor: Bool? = nil, worst: Bool? = nil }
 public struct Directing: Codable, Equatable {
     public var skill: Int, rep: Int, renown = 0
     public var credits: [DirCredit] = [], awards: [DirAward] = []
@@ -46,14 +73,20 @@ public struct Directing: Codable, Equatable {
     public var off: [DirScript]? = nil, offAge: Int? = nil
     public var heat: [String: Int]? = nil
     public var rival: ActorCareer.Rival? = nil
+    /// Your scripts, what you wrote lately, the last script number, and scripts you sold that aren't out yet.
+    public var scripts: [DirDraft]? = nil, wrote: [DirIdea]? = nil, sid: Int? = nil, sold: [DirSold]? = nil
+    /// The big studios: relationships, this year's openings, the next number of each film series, your deal, and when one last called.
+    public var stu: [String: Int]? = nil, big: DirBig? = nil, fr: [String: Int]? = nil, deal: DirDeal? = nil, rang: Int? = nil
+    /// Each genre's popular theme this year, and what is waiting for the awards season.
+    public var hot: [String: Int]? = nil, noms: [ActorCareer.Nom]? = nil, worst: String? = nil
     public var features: Int { credits.filter { $0.tier > 0 }.count }
 }
 
 extension Game {
     // MARK: Basics
-    public var dirGenres: [String] { T("DIR")["mix"].keys }
-    private func dirMix(_ g: String) -> [Double] { T("DIR")["mix"][g].array.map { $0.double } }
-    private func dirQuirk(_ id: String) -> JSON { T("DIR")["quirk"].array.first { $0[0].string == id } ?? .null }
+    public var dirGenres: [String] { T("DIR")["want"].keys }
+    func dirWant(_ g: String) -> [Int] { T("DIR")["want"][g].ints }
+    func dirQuirk(_ id: String) -> JSON { T("DIR")["quirk"].array.first { $0[0].string == id } ?? .null }
     public func dirKnown(_ id: String) -> String { dirQuirk(id)[1].string }
     func dirNew() -> Directing {
         let a = c.actor
@@ -63,7 +96,7 @@ extension Game {
     func dirD() -> Directing { if c.dir == nil { c.dir = dirNew() }; return c.dir! }
     /// What the pages show before you have done anything.
     public var dirView: Directing { c.dir ?? dirNew() }
-    private func dirPx(_ n: Double) -> Int { Pr.px(jsRound(n)) }
+    func dirPx(_ n: Double) -> Int { Pr.px(jsRound(n)) }
     public var dirWorking: Bool {
         guard let d = c.dir, !c.retired else { return false }
         return d.proj != nil || d.credits.contains { $0.age >= c.age - 1 }
@@ -98,17 +131,23 @@ extension Game {
     func dirSpent(_ p: DirProject) -> Int { (p.alloc ?? []).reduce(0, +) }
     /// Money kept back for trouble on set.
     public func dirReserve(_ p: DirProject) -> Int { dirLeft(p) - dirSpent(p) }
-    /// How well the money fits the genre: 100 when every part gets what it needs. Clever directors stretch it further.
-    public func dirFit(_ p: DirProject) -> Int {
-        guard let al = p.alloc, al.count == 4 else { return 0 }
-        let mix = dirMix(p.genre), w = mix.prefix(3).reduce(0, +), eff = 1 + Double(c.st.smarts - 50) / 400
-        var n = 0.0
-        for j in 0..<3 { n += mix[j] * pow(min(1, Double(al[j]) * eff / Double(p.budget) / mix[j]), 0.7) }
-        return jsRound(100 * n / w)
+    /// How good one part of the film looks for the money it got, 1 to 100. Clever directors stretch it further, and big effects need a big film.
+    public func dirRate(_ p: DirProject, _ j: Int, _ money: Int? = nil) -> Int {
+        guard let m = money ?? p.alloc.map({ j < $0.count ? $0[j] : 0 }) else { return 0 }
+        let k = (1 + Double(c.st.smarts - 50) / 400) * (j == 0 ? [0.6, 0.75, 1, 1.15][p.tier] : 1) * 1.1 / T("DIR")["scale"][j].double
+        return clamp(100 * (1 - exp(-Double(m) / Double(max(1, p.budget)) * k)))
     }
-    func dirMarket(_ p: DirProject) -> Int {
-        guard let al = p.alloc, al.count == 4 else { return 0 }
-        return jsRound(80 * min(1.25, Double(al[3]) / Double(p.budget) / dirMix(p.genre)[3]))
+    /// The whole look and sound of it: the four ratings on screen, weighted by what the genre's fans care about.
+    public func dirFit(_ p: DirProject) -> Int {
+        if p.alloc == nil { return 0 }
+        return jsRound(Double(dirWant(p.genre).enumerated().reduce(0) { $0 + $1.element * dirRate(p, $1.offset) }) / 100)
+    }
+    func dirMarket(_ p: DirProject) -> Int { dirRate(p, 4) }
+    /// How much a genre's fans care about a part, in words.
+    func dirCares(_ p: DirProject, _ j: Int) -> String {
+        if j > 3 { return p.tier > 0 ? "Fills seats" : "Gets it seen" }
+        let w = dirWant(p.genre)[j]
+        return w >= 33 ? "Matters a lot" : w >= 20 ? "Matters" : w >= 10 ? "Matters a little" : "Barely matters"
     }
     private func dirBlend(_ v: [Int], _ lead: Double) -> Int {
         guard let f = v.first else { return 0 }
@@ -119,16 +158,18 @@ extension Game {
     func dirStar(_ p: DirProject) -> Int { dirBlend(p.cast.compactMap { $0.a.map { clamp($0.fame + dirQuirk($0.quirk)[4].int) } }, 0.65) }
 
     // MARK: Finding work
-    private func dirNeed(_ t: Int) -> [Int] { T("DIR")["need"][t].ints }
-    public func dirGap(_ d: Directing, _ t: Int) -> String {
-        let n = dirNeed(t)
+    func dirNeed(_ t: Int) -> [Int] { T("DIR")["need"][t].ints }
+    public func dirGap(_ d: Directing, _ t: Int, _ need: [Int]? = nil) -> String {
+        let n = need ?? dirNeed(t)
         if d.rep < n[0] { return "They want reputation \(n[0]). Yours is \(d.rep)." }
         if d.skill < n[1] { return "They want film craft \(n[1]). Yours is \(d.skill)." }
         if d.features < n[2] { return "They want someone who has released \(n[2]) feature\(n[2] > 1 ? "s" : ""). You have \(d.features)." }
         return ""
     }
+    /// Flops in a row cut your fee, and a recent big award lifts it.
+    func dirCold(_ d: Directing) -> Double { (d.cold >= 2 ? max(0.55, 1 - 0.15 * Double(d.cold - 1)) : 1) * (dirLaurel(d) ? 1.2 : 1) }
     func dirFee(_ d: Directing, _ t: Int, _ tv: Bool, _ budget: Int, _ eps: Int) -> Int {
-        let k = Double(d.rep) / 100, cold = d.cold >= 2 ? max(0.55, 1 - 0.15 * Double(d.cold - 1)) : 1.0
+        let k = Double(d.rep) / 100, cold = dirCold(d)
         if tv { return jsRound(Double(dirPx([0, 30000, 75000, 100000 + 125000 * k][t])) * cold) * eps }
         let base: Double = t == 1 ? max(Double(dirPx(15000)), Double(budget) * 0.04) : t == 2 ? Double(dirPx(225000 + 2300000 * k * k)) : min(Double(budget) * 0.1, Double(dirPx(1000000 + 19000000 * k * k * k * k)))
         return jsRound(base * cold)
@@ -140,33 +181,39 @@ extension Game {
         let old = d.heat ?? [:]; var heat: [String: Int] = [:]
         for g in dirGenres { heat[g] = old[g].map { max(10, min(98, jsRound(Double($0) + Double(50 - $0) * 0.15) + ri(-18, 18))) } ?? ri(25, 90) }
         d.heat = heat
+        let hot = d.hot ?? [:]; var now: [String: Int] = [:]
+        for g in dirGenres { let was = hot[g]; now[g] = was != nil && ch(0.4) ? was : ri(0, max(0, dirThemes(g).count - 1)) }
+        d.hot = now
         let top = [3, 2, 1].first { dirGap(d, $0).isEmpty } ?? 1, t0 = T("DIR"), studios = T("CASTING")["studios"].strings
         var used = Set(d.credits.map { $0.title }), list: [DirScript] = []
         for i in 0..<6 {
             let tv = i == 2 || i == 4, t = i == 5 ? min(3, top + 1) : i == 1 || i == 4 ? max(1, top - 1) : top
-            var genre = "", x = JSON.null
-            for _ in 0..<40 { genre = pickS(dirGenres); x = pick(t0[tv ? "show" : "film"][genre].array) ?? .null; if !used.contains(x[0].string) { break } }
-            used.insert(x[0].string)
+            var genre = "", y = JSON.null
+            for _ in 0..<40 { genre = pickS(dirGenres); y = pick(t0[tv ? "show" : "film"][genre].array) ?? .null; if !used.contains(y[0].string) { break } }
+            used.insert(y[0].string)
             let eps = tv ? pick([6, 8, 8, 10, 10, 13])! : 0
             let m: Double = tv ? (t == 1 ? Double(ri(20, 80)) / 10 : t == 2 ? Double(ri(20, 60)) : Double(ri(80, 180))) : (t == 1 ? Double(ri(3, 50)) / 10 : t == 2 ? Double(ri(12, 60)) : Double(ri(90, 240)))
             let budget = dirPx(m * 1_000_000), script = min(97, ri(28, 88) + (t == top ? d.rep / 12 : 0))
-            list.append(DirScript(id: "\(c.age)-\(i)", title: x[0].string, line: x[1].string, genre: genre, tv: tv, tier: t, eps: eps, budget: budget, script: script,
-                est: clamp(script + jsRound(Double(ri(-100, 100) * (105 - c.st.smarts)) / 500)), fee: dirFee(d, t, tv, budget, eps), share: !tv && t == 3 && d.rep >= 75 ? 2 : 0, studio: pickS(studios)))
+            var x = DirScript(id: "\(c.age)-\(i)", title: y[0].string, line: y[1].string, genre: genre, tv: tv, tier: t, eps: eps, budget: budget, script: script,
+                est: clamp(script + jsRound(Double(ri(-100, 100) * (105 - c.st.smarts)) / 500)), fee: dirFee(d, t, tv, budget, eps), share: !tv && t == 3 && d.rep >= 75 ? 2 : 0, studio: pickS(studios))
+            dirTaste(&x); list.append(x)
         }
         d.off = list; d.offAge = c.age; c.dir = d
         return list
     }
     var dirTrouble: Int { c.dir?.crimeAge.map { max(0, 6 - (c.age - $0)) } ?? 0 }
-    func dirPitch(_ d: Directing, _ tier: Int) -> Int {
-        let n = dirNeed(tier)
+    func dirPitch(_ d: Directing, _ r: DirScript) -> Int {
+        let n = r.need ?? dirNeed(r.tier)
         var v = 48 + Double(d.rep - n[0]) * 0.5 + Double(d.skill - n[1]) * 0.25
         v += Double(c.st.charm - 50) * 0.3 + Double(c.st.smarts - 50) * 0.12 + Double(c.looks - 50) * 0.06
         v += Double(c.karma - 50) * 0.08 + Double(c.st.mood - 50) * 0.06
         v -= Double(max(0, c.stress - 70)) * 0.3 + Double(d.cold * 5) + Double(dirTrouble * 4)
+        if let m = r.major { v += Double(dirRel(d, m) - 30) * 0.4 + (r.back == true ? 12 : 0) }
+        if dirLaurel(d) { v += 6 }
         return max(5, min(92, jsRound(v)))
     }
     /// What is holding your pitch back, in words.
-    private func dirDrags(_ d: Directing) -> [String] {
+    func dirDrags(_ d: Directing) -> [String] {
         var L: [String] = []
         if c.st.charm < 40 { L.append("charm") }; if c.st.smarts < 40 { L.append("smarts") }; if c.karma < 35 { L.append("karma") }; if c.st.mood < 35 { L.append("mood") }
         if c.stress > 75 { L.append("stress") }; if d.cold >= 2 { L.append("your last flops") }; if dirTrouble > 0 { L.append("your arrest") }
@@ -175,12 +222,15 @@ extension Game {
     public var dirStop: String? {
         c.age < 14 ? "You need to be 14 to make films." : c.prison != nil ? "You can't direct from prison." : c.fugitive ? "You can't run a film set while you're on the run." : c.retired ? "You're retired." : nil
     }
-    func dirStart(_ r: DirScript) {
+    func dirStart(_ r: DirScript, own: Bool = false, mine: Double = 1) {
         var d = dirD()
         let slots = r.tier == 0 ? ["Lead"] : r.tier == 1 ? ["Lead", "Supporting"] : ["Lead", "Co-lead", "Supporting"]
-        d.proj = DirProject(title: r.title, line: r.line, genre: r.genre, tv: r.tv, tier: r.tier, eps: r.eps, season: r.tv ? 1 : 0, budget: r.budget, script: r.script, fee: r.fee, share: r.share, studio: r.studio,
+        var p = DirProject(title: r.title, line: r.line, genre: r.genre, tv: r.tv, tier: r.tier, eps: r.eps, season: r.tv ? 1 : 0, budget: r.budget, script: r.script, fee: r.fee, share: r.share, studio: r.studio,
             made: c.age, mor: clamp(55 + jsRound(Double(c.karma - 50) / 5)), cast: slots.map { DirPart(role: $0) })
-        c.dir = d
+        p.tone = r.tone; p.theme = r.theme; p.rated = r.rated; p.major = r.major; p.brand = r.brand; p.bonus = r.bonus; p.story = r.story; p.seq = r.seq
+        p.q = r.vq ?? 0; p.buzz = r.vb ?? 0
+        if own { p.own = true; p.mine = mine }
+        d.proj = p; c.dir = d
     }
 
     // MARK: Casting
@@ -221,7 +271,7 @@ extension Game {
         return max(3, min(97, jsRound(v + [-30, 0, 16][k])))
     }
     private func dirOfferPay(_ x: DirActor, _ k: Int) -> Int { jsRound(Double(x.ask) * [0.8, 1, 1.25][k]) }
-    private func dirSelfPay(_ p: DirProject) -> Int { p.tier == 0 ? 0 : min(jsRound(Double(p.budget) * 0.08), dirPrice(fame, p.tier, "Lead")) }
+    func dirSelfPay(_ p: DirProject) -> Int { p.tier == 0 || p.own == true ? 0 : min(jsRound(Double(p.budget) * 0.08), dirPrice(fame, p.tier, "Lead")) }
     public func dirSelfStop(_ p: DirProject) -> String {
         guard let a = c.actor, a.skill >= 25 || speakingCredits(a) > 0 else { return "Needs acting skill 25 or a speaking credit" }
         if childActorActive { return "Your parents still manage your acting" }
@@ -245,7 +295,7 @@ extension Game {
         dirSet(p)
     }
     /// Saves the project. Hiring after the budget is set can break it, so an impossible budget is cleared.
-    private func dirSet(_ p0: DirProject) {
+    func dirSet(_ p0: DirProject) {
         var p = p0
         if p.stage == "prep", p.alloc != nil, dirSpent(p) > dirLeft(p) { p.alloc = nil }
         c.dir?.proj = p
@@ -253,8 +303,8 @@ extension Game {
     public func dirReady(_ p: DirProject) -> String { p.cast.contains { $0.a == nil } ? "Fill every part first" : p.alloc == nil ? "Set the budget first" : "" }
 
     // MARK: On set
-    private static let dirFxName = ["q": "quality", "mor": "crew morale", "rep": "reputation"]
-    private func dirSigned(_ n: Int) -> String { (n < 0 ? "−" : "+") + String(abs(n)) }
+    private static let dirFxName = ["q": "quality", "mor": "crew morale", "rep": "reputation", "rel": "studio relationship"]
+    func dirSigned(_ n: Int) -> String { (n < 0 ? "−" : "+") + String(abs(n)) }
     private func dirFx(_ o: JSON) -> String {
         o.pairs.filter { $0.1.int != 0 }.map { k, v in
             k == "cost" ? (v.int < 0 ? "budget +\(-v.int)%" : "costs \(v.int)% of budget") : (Game.dirFxName[k] ?? k) + " " + dirSigned(v.int)
@@ -265,12 +315,12 @@ extension Game {
         return max(5, min(95, x[2].int + (x[1].stringOpt.map { (($0 == "looks" ? c.looks : castStat($0)) - 50) / 3 } ?? 0)))
     }
     private func dirFill(_ s: String, _ p: DirProject) -> String {
-        s.replacingOccurrences(of: "{t}", with: p.title).replacingOccurrences(of: "{l}", with: p.cast.first?.a.map { $0.me == true ? "your co-star" : $0.n } ?? "Your lead")
+        s.replacingOccurrences(of: "{t}", with: p.title).replacingOccurrences(of: "{s}", with: p.studio).replacingOccurrences(of: "{l}", with: p.cast.first?.a.map { $0.me == true ? "your co-star" : $0.n } ?? "Your lead")
     }
     func dirSetEvent() {
         guard var d = c.dir, let p = d.proj else { return }
         let all = T("DIR")["ev"].array
-        func fits(_ e: JSON) -> Bool { let g = e["g"].strings; return !d.seen.contains(e["id"].string) && (g.contains("tv") ? p.tv : g.contains("any") || g.contains(p.genre)) }
+        func fits(_ e: JSON) -> Bool { let g = e["g"].strings; return !d.seen.contains(e["id"].string) && (g.contains("tv") ? p.tv : g.contains("own") ? p.own == true : g.contains("big") ? p.major != nil : g.contains("any") || g.contains(p.genre)) }
         var L = all.filter(fits)
         if L.isEmpty { d.seen = []; L = all.filter(fits) }
         let own = L.filter { !$0["g"].strings.contains("any") }
@@ -286,7 +336,12 @@ extension Game {
         queueP(q)
     }
     func dirResolve(_ p: Pending, _ i: Int) {
-        if p.id == "award" { dirAwardResolve(p, i); return }
+        switch p.id ?? "" {
+        case "sell": dirSellResolve(i); return
+        case "call": dirCallResolve(p.ctx?["k"] ?? "", i); return
+        case "worst", "speech": dirWorstResolve(p, i); return
+        default: break
+        }
         guard var s = c.dir?.proj, s.stage == "shoot", let e = T("DIR")["ev"].array.first(where: { $0["id"].string == p.ctx?["ev"] }), i >= 0, i < e["c"].array.count else { return }
         let o = e["c"][i], n = dirOdds(o), ok = ch(Double(n) / 100), fx = ok ? o[3] : o[5]
         var rows: [[String]] = []
@@ -298,6 +353,7 @@ extension Game {
             case "buzz": s.buzz += x
             case "mor": s.mor = clamp(s.mor + x)
             case "rep": dirRep(Double(x))
+            case "rel": dirBond(s.major, x)
             case "cost":
                 let m = jsRound(Double(s.budget * x) / 100)
                 if x < 0 { s.budget -= m } else { s.sunk += m }
@@ -319,62 +375,103 @@ extension Game {
 
     // MARK: Release
     func dirFlopChance(_ q: Int, _ cold: Int) -> Double { max(0.03, (0.2 + (q < 45 ? 0.15 : q >= 75 ? -0.08 : q >= 62 ? -0.04 : 0)) * pow(0.6, Double(cold))) }
-    func dirResult(_ d: Directing, _ p: DirProject) -> (q: Int, pop: Int, box: Int, why: String) {
-        var v = 0.27 * Double(p.script) + 0.27 * Double(dirCastScore(p)) + 0.26 * Double(dirYou(d, p.genre)) + 0.2 * Double(dirFit(p))
-        v += Double(p.q) + Double(p.mor - 50) / 8 + (p.tier > 0 ? 0 : min(8, Double(p.budget) / Double(Pr.px(3000))))
-        let q = clamp(jsRound(v) - 4 + ri(-10, 10)), flopped = p.tier > 0 && ch(dirFlopChance(q, d.cold)), lucky = !flopped && ch(0.07)
+    /// A good writer lifts any script on set, and one they wrote themselves most of all.
+    func dirPen(_ p: DirProject) -> Int { p.story != nil ? jsRound(Double(writeTalent - 40) / 10) : jsRound(Double(writeTalent) / 45) }
+    func dirResult(_ d: Directing, _ p: DirProject) -> DirOutcome {
+        var v = 0.25 * Double(p.script) + 0.24 * Double(dirCastScore(p)) + 0.23 * Double(dirYou(d, p.genre)) + 0.34 * Double(dirFit(p))
+        v += Double(dirPen(p) + p.q) + Double(p.mor - 50) / 8 + (p.tier > 0 ? 0 : min(8, Double(p.budget) / Double(Pr.px(3000))))
+        let q = clamp(jsRound(v) - 9 + ri(-10, 10)), flopped = p.tier > 0 && ch(dirFlopChance(q, d.cold)), lucky = !flopped && ch(0.07)
         var u = 0.4 * Double(q) + 0.2 * Double(dirMarket(p)) + 0.18 * Double(dirStar(p))
-        u += 0.12 * Double(d.heat?[p.genre] ?? 50) + 0.1 * Double(d.rep) + Double(p.buzz)
-        var pop = jsRound(u) - 2 + ri(-14, 14)
+        u += 0.12 * Double(d.heat?[p.genre] ?? 50) + 0.1 * Double(d.rep) + Double(p.buzz) + Double(p.brand ?? 0) / 10
+        // The part this genre's fans came for.
+        let want = dirWant(p.genre), best = want.firstIndex(of: want.max() ?? 0) ?? 0
+        if p.tier > 0 { u += Double(dirRate(p, best) - 58) / 6 }
+        var pop = jsRound(u) - 4 + ri(-14, 14)
         if flopped { pop = min(pop - ri(20, 35), ri(14, 32)) } else if lucky { pop += ri(10, 20) }
         pop = clamp(pop)
         let mult: Double = p.tv || flopped ? 1 : p.tier == 1 && pop >= 68 && ch(0.14) ? Double(ri(30, 110)) / 10 : pop >= 80 && ch(0.08) ? Double(ri(20, 30)) / 10 : 1
         let box = p.tv || p.tier == 0 ? 0 : jsRound(Double(p.budget) * max(5, 3.4 * Double(pop) - 15 + Double(ri(-40, 40))) / 100 * mult)
         let why = flopped ? pickS(["It opened against a bigger title and nobody noticed.", "The trailers gave away the ending.", "Critics called it two films stitched together.", "Word got around that it was long. It was very long.", "Audiences liked the poster more."])
             : mult > 1 ? "It became a phenomenon, and people went back to see it three and four times." : lucky ? "Word of mouth turned it into a surprise hit." : ""
-        return (q, pop, box, why)
+        return DirOutcome(q: q, pop: pop, box: box, why: why)
     }
-    private func dirFame(_ g: Int) { if let r = c.dir?.renown { var a = ActorCareer(); a.renown = r; c.dir?.renown = min(100, r + renownGain(a, g)) } }
-    func dirRelease() {
+    /// Critics always mention the best and the worst thing on screen.
+    func dirVerdict(_ p: DirProject, _ rates: [Int]) -> String {
+        let W = dirWant(p.genre), L = (0..<4).filter { W[$0] >= 14 }, t = T("DIR")
+        let good = L.filter { rates[$0] >= 72 }.max { rates[$0] * W[$0] < rates[$1] * W[$1] }, bad = L.filter { rates[$0] < 42 }.max { (100 - rates[$0]) * W[$0] < (100 - rates[$1]) * W[$1] }
+        return [good.map { pickS(t["praise"][$0].strings) }, bad.map { pickS(t["pan"][$0].strings) }].compactMap { $0 }.joined(separator: " ")
+    }
+    func dirFame(_ g: Int) { if let r = c.dir?.renown { var a = ActorCareer(); a.renown = r; c.dir?.renown = min(100, r + renownGain(a, g)) } }
+    /// `route` is only for a film you paid for: 0 sell it, 1 share it with a distributor, 2 release it yourself.
+    func dirRelease(_ route: Int = 0) {
         guard let d0 = c.dir, var p = d0.proj else { return }
-        let r = dirResult(d0, p), q = r.q, pop = r.pop, box = r.box, over = dirOverPct(p), you = p.cast.compactMap { $0.a }.first { $0.me == true }
-        let share = jsRound(Double(box * p.share) / 100), pay = p.fee + share, take: Int? = p.tv || p.tier == 0 ? nil : jsRound(Double(box) * 0.5) - p.budget
-        let flop = p.tier > 0 && (p.tv ? pop < 35 : Double(box) < Double(p.budget) * 0.9), hit = p.tier > 0 && !flop && (p.tv ? pop >= 70 : (take ?? 0) > 0)
-        c.money += pay; c.dirPay = (c.dirPay ?? 0) + pay
+        let own = p.own == true && p.tier > 0, r = p.res ?? dirResult(d0, p), q = r.q, pop = r.pop, over = dirOverPct(p), you = p.cast.compactMap { $0.a }.first { $0.me == true }, rates = (0..<5).map { dirRate(p, $0) }
+        let spent = own ? p.spent ?? max(1, p.budget - dirReserve(p)) : p.budget, sale = own && route == 0, mine = p.mine ?? 1
+        // A film you paid for earns on what was really spent, so money you never used can't sell tickets.
+        let box = own ? (sale ? 0 : jsRound(Double(r.box) * Double(spent) / Double(p.budget) * (route == 2 ? p.reach ?? 1 : 1))) : r.box
+        let whole = own ? (sale ? p.sale ?? 0 : jsRound(Double(box) * (route == 2 ? 0.5 : 0.35))) : 0, got = jsRound(Double(whole) * (mine < 1 ? 0.4 : 1)), put = own ? jsRound(Double(spent) * mine) : 0, net = got - put
+        let share = jsRound(Double(box * p.share) / 100), take: Int? = own ? whole - spent : p.tv || p.tier == 0 ? nil : jsRound(Double(box) * 0.5) - p.budget, profit = take ?? 0
+        let flop = p.tier > 0 && (p.tv ? pop < 35 : own ? Double(profit) < -0.4 * Double(spent) : Double(box) < Double(p.budget) * 0.9), hit = p.tier > 0 && !flop && (p.tv ? pop >= 70 : profit > 0 && (!own || pop >= 50))
+        let bonus = hit ? p.bonus ?? 0 : 0, pay = own ? max(0, net) : p.fee + share + bonus
+        // Only profit is income: getting your own money back isn't taxed.
+        if own { c.money = max(0, c.money + got + jsRound(Double(p.budget - spent) * mine)) } else { c.money += pay }
+        c.dirPay = (c.dirPay ?? 0) + pay
         c.dir?.skill = clamp(d0.skill + max(1, jsRound(Double(p.tier > 0 ? 6 : 4) * (1 - Double(d0.skill) / 125))))
         // Reputation follows the reviews and whether the backers got their money back.
-        let ratio = Double(take ?? 0) / Double(p.budget)
-        let back: Double = p.tier == 0 ? 0 : p.tv ? Double(pop - 50) / 9 : (take ?? 0) > 0 ? min(7, 2 + ratio * 3) : max(-7, -2 + ratio * 6)
-        dirRep(Double(q - (p.tier > 0 ? 52 : 38)) / 6 + back - Double(min(10, over)), [22, 68, 90, 100][p.tier])
+        let ratio = Double(profit) / Double(spent)
+        let back: Double = p.tier == 0 ? 0 : p.tv ? Double(pop - 50) / 9 : profit > 0 ? min(7, 2 + ratio * 3) : max(-7, -2 + ratio * 6)
+        dirRep(Double(q - (p.tier > 0 ? 52 : 38)) / 6 + back - (own ? 0 : Double(min(10, over))), [22, 68, 90, 100][p.tier])
         if p.tier > 0 { c.dir?.cold = flop ? d0.cold + 1 : 0 }
+        dirBond(p.major, (hit ? 14 : flop ? -14 : 3) - min(8, over))
         if p.tier > 0 && !flop { dirFame(jsRound((Double(p.tier * 3) + Double(pop) / 15 + (hit ? 4 : 0)) * 2)) }
         var prize = "", won = 0
         if p.tier == 0 && ch(Double(q - 38) * 0.014) {
             won = Pr.px(ri(2, 14) * 500); c.money += won; c.dirPay = (c.dirPay ?? 0) + won
             prize = pickS(["Brass Heron Festival", "Lowlight Shorts Week", "Tin Roof Film Festival"]); dirRep(3, 24)
         }
-        let renewed = p.tv && !c.retired && ch(min(0.95, (Double(pop) * 0.7 + Double(q) * 0.3 + 6) / 100) * pow(0.95, Double(max(0, p.season - 5))))
-        let k = DirCredit(title: p.title, genre: p.genre, tv: p.tv, season: p.season, tier: p.tier, age: c.age, q: q, pop: pop, box: box, budget: p.budget, take: take, fee: p.fee, share: p.share, pay: pay + won, flop: flop, hit: hit,
-            cast: p.cast.compactMap { m in m.a.map { DirCast(role: m.role, n: $0.n, perf: clamp($0.perf)) } }, prize: prize)
+        let renewed = p.tv && !c.retired && ch(min(0.95, (Double(pop) * 0.7 + Double(q) * 0.3 + 6) / 100) * pow(0.95, Double(max(0, p.season - 5)))), said = p.tier > 0 ? dirVerdict(p, rates) : ""
+        var k = DirCredit(title: p.title, genre: p.genre, tv: p.tv, season: p.season, tier: p.tier, age: c.age, q: q, pop: pop, box: box, budget: spent, take: take, fee: p.fee, share: p.share, pay: pay + won, flop: flop, hit: hit,
+            cast: p.cast.compactMap { m in m.a.map { DirCast(role: m.role, n: $0.n, perf: clamp($0.perf), id: $0.id) } }, prize: prize)
+        k.line = p.line; k.bonus = bonus; k.over = own ? 0 : over; k.studio = p.studio; k.rates = rates; k.tone = p.tone; k.theme = p.theme; k.rated = p.rated; k.script = p.script; k.story = p.story != nil; k.seq = p.seq
+        if p.tv { k.renewed = renewed }
+        if own { k.own = true; k.put = put; k.got = got; k.net = net; if sale { k.sold = p.buyer } }
         c.dir?.credits.insert(k, at: 0); add("mood", hit ? 6 : flop ? -8 : !prize.isEmpty ? 5 : 1)
+        let canon = dirCanon(p.title)
+        if let m = p.major, dirMajor(m)[4].array.contains(where: { $0[0].string == canon }) { var fr = c.dir?.fr ?? [:]; fr[canon] = (dirNum(p.title) ?? 2) + 1; c.dir?.fr = fr }
+        var free = ""
+        if var deal = c.dir?.deal, deal.studio == p.major {
+            deal.left -= 1; c.dir?.deal = deal.left > 0 ? deal : nil
+            if deal.left <= 0 { free = " That was your last film for \(deal.studio). You're free to work with anyone." }
+        }
         for id in p.cast.compactMap({ $0.a?.id }) where person(id)?.alive == true {
             closer(id, hit ? 6 : flop ? -3 : 2); let up = hit ? ri(3, 8) : 0; mutate(id) { $0.actorFame = clamp(($0.actorFame ?? 0) + up) }
         }
         if hit, let a = c.actor, speakingCredits(a) > 0 { repAdd(2) }
         if let you { dirActed(p, k, renewed, you) }
-        let why = r.why.isEmpty ? "" : " " + r.why
-        if p.tv { write("\(p.title) season \(p.season) aired. Audience \(pop)/100, reviews \(q)/100. You were paid \(Fmt.money(pay))." + (renewed ? " It's coming back for season \(p.season + 1)." : " It won't be back.") + why) }
-        else if let take { write("\(p.title), directed by you, sold \(Fmt.money(box)) in tickets. The studio \(take > 0 ? "made" : "lost") \(Fmt.money(abs(take))), and you were paid \(Fmt.money(pay))." + why) }
-        else { write("Your short film \(p.title) was shown " + (prize.isEmpty ? "to a small room. Some of them stayed for the end." : "at the \(prize) and won \(Fmt.money(won)).")) }
-        var rows: [[String]] = []
-        if let take { rows += [["Ticket sales", Fmt.money(box)], ["Budget", Fmt.money(p.budget)], [take > 0 ? "Studio's profit" : "Studio's loss", Fmt.money(abs(take))]] }
+        let why = r.why.isEmpty ? "" : " " + r.why, log: String
+        if p.tv { log = "\(p.title) season \(p.season) aired. Audience \(pop)/100, critics \(q)/100. You were paid \(Fmt.money(pay))." + (renewed ? " It's coming back for season \(p.season + 1)." : " It won't be back.") + why }
+        else if own { log = "\(p.title), which you paid for yourself, " + (sale ? "was sold to \(p.buyer ?? "a studio") for \(Fmt.money(whole))" : "sold \(Fmt.money(box)) in tickets") + ". You put in \(Fmt.money(put)) and got back \(Fmt.money(got))." + (sale ? "" : why) }
+        else if p.tier > 0 { log = "\(p.title), directed by you, sold \(Fmt.money(box)) in tickets. The studio \(profit > 0 ? "made" : "lost") \(Fmt.money(abs(profit))), and you were paid \(Fmt.money(pay))." + why }
+        else { log = "Your short film \(p.title) was shown " + (prize.isEmpty ? "to a small room. Some of them stayed for the end." : "at the \(prize) and won \(Fmt.money(won)).") }
+        var rows: [[String]] = [["Genre", p.genre + (p.tone.map { " · " + dirTone($0) } ?? "")]]
+        if let t = p.theme { rows.append(["Theme", t]) }
+        rows.append(["Starring", k.cast.prefix(2).map { $0.n }.joined(separator: ", ")])
+        if p.tier > 0 && !p.tv {
+            rows += [["Budget", Fmt.money(k.budget)], sale ? ["Sold for", Fmt.money(whole)] : ["Ticket sales", Fmt.money(box)]]
+            if !own { rows.append([profit > 0 ? "Studio's profit" : "Studio's loss", Fmt.money(abs(profit))]) }
+        }
         if p.tv { rows.append(["Next season", renewed ? "Renewed" : "Canceled"]) }
-        if over > 0 { rows.append(["Over budget", "\(over)%"]) }
-        if pay + won > 0 { rows.append(["Your pay", Fmt.money(pay + won) + (share > 0 ? " (\(Fmt.money(share)) from tickets)" : "")]) }
+        if (k.over ?? 0) > 0 { rows.append(["Over budget", "\(over)%"]) }
+        if own { rows += [["You put in", Fmt.money(put)], ["You got back", Fmt.money(got)]] }
+        else if pay + won > 0 { rows.append(["Your pay", Fmt.money(pay + won) + (bonus > 0 ? " with the hit bonus" : share > 0 ? " (\(Fmt.money(share)) from tickets)" : "")]) }
         rows.append(["Reputation", dirSigned((c.dir?.rep ?? 0) - d0.rep)])
-        notices.append(Modal(kicker: p.tv ? "Television" : "Cinema", title: !prize.isEmpty ? "Festival winner" : flop ? "A flop" : hit ? "A hit" : p.tier > 0 ? "Your film is out" : "Your short is out",
-            body: (p.tv ? "\(p.title), season \(p.season)." : p.title + ".") + why + (prize.isEmpty ? "" : " It won a prize at the \(prize)."), tone: flop ? "no" : "yes", rows: rows,
-            meters: [ModalMeter(label: "Reviews", value: q), ModalMeter(label: "Audience", value: pop), ModalMeter(label: "Cast", value: dirCastScore(p))], icon: "film"))
+        let body = (p.tv ? "\(p.title), season \(p.season)." : p.title + ".") + why + (said.isEmpty ? "" : " " + said) + (prize.isEmpty ? "" : " It won a prize at the \(prize).") + free
+        let card = Modal(kicker: p.tv ? "Television" : "Cinema", title: !prize.isEmpty ? "Festival winner" : flop ? "A flop" : hit ? "A hit" : p.tier > 0 ? "Your film is out" : "Your short is out",
+            body: body, tone: flop ? "no" : "yes", rows: rows, meters: [ModalMeter(label: "Critics", value: q), ModalMeter(label: "Audience", value: pop)], icon: "film")
+        // During the year it joins the news cards. Otherwise (you just chose how to sell it) the card comes straight up.
+        if news != nil {
+            tell("act", log, h: card.title, p: 68, tone: card.tone, b: body, rows: rows, meters: card.meters, film: p.title, k: card.kicker, sum: (hit ? "A hit" : flop ? "A flop" : "Released") + " · you earned " + Fmt.money(pay + won), brief: [["Your pay as director", Fmt.money(pay + won)]])
+        } else { write(log); notices.append(card) }
         dirNominate(p, k)
         guard renewed, let d = c.dir else { c.dir?.proj = nil; return }
         p.season += 1; p.stage = "prep"; p.made = c.age; p.q = 0; p.buzz = jsRound(Double(pop - 50) / 8); p.mor = clamp(jsRound(Double(p.mor + 60) / 2)); p.alloc = nil; p.sunk = 0
@@ -399,7 +496,7 @@ extension Game {
         if p.tier > 0 {
             if k.flop { a.renown = max(0, a.renown - 1) } else { actorRecognition(&a, role: cr.role, impact: k.pop, net: max(1, m.pay)) }
             if m.perf >= 75, k.q >= 75, k.pop >= 65, ch(awardNominationChance("mine", m.perf, k.q, aud, actRep(a), fame)) {
-                a.noms = (a.noms ?? []) + [.init(cat: "Best Lead Performance" + (p.tv ? " in a Series" : ""), kind: "mine", who: "", odds: awardBaseOdds("mine", m.perf, k.q, aud, actRep(a), fame), title: p.title, tv: p.tv, id: "", season: p.season, cast: "")]
+                awardAdd(&a, [.init(cat: actCat(true, c.g, p.tv), kind: "mine", who: "", odds: awardBaseOdds("mine", m.perf, k.q, aud, actRep(a), fame), title: p.title, tv: p.tv, id: "", season: p.season, cast: "")])
             }
         }
         c.actor = a
@@ -408,79 +505,109 @@ extension Game {
     // MARK: Awards
     /// Strong reviews and a strong audience both count. Shorts have festivals instead.
     func dirMerit(_ k: DirCredit) -> Int { jsRound(Double(k.q) * 0.65 + Double(k.pop) * 0.35) }
-    func dirWinOdds(_ h: Int, _ prior: Int) -> Double { max(4, min(48, 12 + Double(h - 70) * 1.5)) * max(0.35, pow(0.88, Double(max(0, prior - 2)))) }
+    func dirNomOdds(_ h: Int) -> Double { max(0, min(55, Double(h - 69) * 2.5)) }
+    func dirWinOdds(_ h: Int, _ prior: Int) -> Double { max(4, min(42, 9 + Double(h - 72) * 1.3)) * max(0.2, pow(0.8, Double(max(0, prior - 1)))) }
+    /// Everything a release is in the running for this year. It all waits for the one awards season, shared with acting.
     func dirNominate(_ p: DirProject, _ k: DirCredit) {
         guard p.tier > 0 else { return }
-        let h = dirMerit(k), n = Double(max(0, min(65, (h - 64) * 3))) / 100, tail = p.tv ? " in a Series" : ""
-        var L: [(cat: String, kind: String, who: String, id: String)] = []
-        if ch(n) { L.append((p.tv ? "Best Direction in a Series" : "Best Director", "mine", "", "")) }
-        if ch(n) { L.append((p.tv ? "Best Series" : "Best Picture", "show", "", "")) }
-        for m in p.cast { if let a = m.a, let id = a.id, clamp(a.perf) >= 80, k.q >= 68, ch(0.25) { L.append(((m.role == "Supporting" ? "Best Supporting Performance" : "Best Lead Performance") + tail, "co", a.n, id)); break } }
-        if L.isEmpty { return }
-        if c.dir?.rival == nil || c.age - (c.dir?.rival?.since ?? 0) > 25 { c.dir?.rival = .init(name: pickS(Game.actorFirst) + " " + pickS(Game.actorLast), w: 0, l: 0, since: c.age) }
-        guard let rv = c.dir?.rival else { return }
-        let nm = p.tv ? "Prime Beacon Awards" : "Golden Lantern Awards", mine = L.contains { $0.kind == "mine" }, lead = p.cast.compactMap { $0.a }.first { a in a.id.flatMap { person($0) }?.alive == true }
-        let text = "\(p.title) is up for \(L.count > 1 ? "\(L.count) prizes" : "a prize") at the \(nm)." + (mine ? " \(rv.name)" + (rv.w + rv.l > 0 ? " is up against you again. It's \(rv.l) to \(rv.w) between you." : " is the favorite, and doesn't mind saying so.") : "")
-        var q = Pending(kind: "dirp", id: "award", title: mine ? "You're nominated!" : "Your \(p.tv ? "show" : "film") is nominated!", cat: "Awards season", text: text,
-            choices: opts([("Go to the ceremony", true), ("Take \(lead.map { $0.n.components(separatedBy: " ")[0] } ?? "your lead") as your guest", lead != nil), ("Stay home and work", true)]))
-        q.tone = "yes"; q.rows = L.map { [$0.cat, $0.kind == "mine" ? "You" : $0.kind == "show" ? p.title : $0.who] }
-        q.ctx = ["t": p.title, "tv": p.tv ? "1" : "", "nm": nm, "h": String(h), "lead": lead?.id ?? "", "noms": L.map { [$0.cat, $0.kind, $0.who, $0.id].joined(separator: "|") }.joined(separator: ";")]
-        queueP(q)
-    }
-    private func dirAwardResolve(_ p: Pending, _ i: Int) {
-        guard let x = p.ctx, c.dir != nil else { return }
-        let t = x["t"] ?? "", nm = x["nm"] ?? "", h = Int(x["h"] ?? "") ?? 70, noms = (x["noms"] ?? "").components(separatedBy: ";").map { $0.components(separatedBy: "|") }.filter { $0.count == 4 }
-        var rows: [[String]] = [], mine = false, wins = 0
-        if i == 1, let l = x["lead"], !l.isEmpty { closer(l, 10) }
-        for n in noms {
-            let kind = n[1], prior = (c.dir?.awards ?? []).filter { $0.won && $0.kind == kind }.count
-            let win = ch(min(0.5, (dirWinOdds(h, prior) + (i == 0 && kind == "mine" ? 3 : 0)) / 100))
-            if win { wins += 1 }
-            if kind != "co" { c.dir?.awards.append(DirAward(title: t, cat: n[0], age: c.age, won: win, kind: kind, nm: nm)) }
-            if kind == "mine" {
-                mine = win
-                if win { c.dir?.rival?.l += 1 } else if let r = c.dir?.rival, ch(0.5) { c.dir?.rival?.w += 1; rows.append(["Went to", r.name]) }
-            }
-            if let j = c.dir?.credits.firstIndex(where: { $0.title == t }), var cr = c.dir?.credits[j] { cr.noms = (cr.noms ?? 0) + 1; cr.wins = (cr.wins ?? 0) + (win ? 1 : 0); c.dir?.credits[j] = cr }
-            if win {
-                dirRep(kind == "mine" ? 6 : kind == "show" ? 4 : 1)
-                if kind != "co" { dirFame(kind == "mine" ? 24 : 14) } else if person(n[3]) != nil { closer(n[3], 6) }
-            }
-            rows.insert([win ? "WON" : "Lost", n[0] + (kind == "co" ? " (\(n[2]))" : "")], at: 0)
+        let h = dirMerit(k); var L = c.dir?.noms ?? []
+        func put(_ cat: String, _ kind: String, _ score: Int, _ who: String = "", _ id: String = "") {
+            for b in awardBodies(p.tv, cat, kind, score, k) { var n = ActorCareer.Nom(cat: cat, kind: kind, who: who, odds: b.odds, title: k.title, tv: p.tv, id: id, season: p.season, cast: ""); n.nm = b.nm; n.minor = b.minor ? true : nil; n.side = "dir"; L.append(n) }
         }
-        add("mood", mine ? 8 : wins > 0 ? 4 : -2); if i == 2 { add("stress", -3) }
-        write("The \(nm): \(t) was up for \(noms.count) and won \(wins)." + (mine ? " You are this year's \(x["tv"] == "1" ? "best series director." : "Best Director.")" : ""))
-        plainVerdict(mine ? "You won!" : wins > 0 ? "A good night" : "Not this time", wins > 0, "Awards", rows)
+        put(p.tv ? "Best Direction" : "Best Director", "mine", h)
+        put(p.tv ? seriesCat(k.genre, p.season == 1 && k.renewed != true) : "Best Picture", "show", h)
+        if k.story == true { put(p.tv ? "Best Writing" : "Best Screenplay", "write", jsRound(Double(h) * 0.5 + Double(k.script ?? 50) * 0.5)) }
+        let want = dirWant(k.genre), rates = k.rates ?? []
+        if let j = (0..<min(4, rates.count)).filter({ want[$0] >= 14 }).max(by: { rates[$0] < rates[$1] }), rates[j] >= 70 {
+            put(["Best Visual Effects", "Best Production Design", "Best Cinematography", "Best Score"][j], "tech", min(h + 6, jsRound(Double(rates[j]) * 0.6 + Double(h) * 0.4)))
+        }
+        var n = 0
+        for m in p.cast { if let a = m.a, let id = a.id, clamp(a.perf) >= 74, k.q >= 66, n < 2 { n += 1; put(actCat(m.role != "Supporting", person(id)?.g ?? "", p.tv), "co", jsRound(Double(clamp(a.perf)) * 0.6 + Double(h) * 0.4) - 6, a.n, id) } }
+        // The other kind of prize.
+        if k.flop && k.q < 50 && ch(0.55) { c.dir?.worst = k.title }
+        c.dir?.noms = L.isEmpty ? nil : L
+    }
+    func dirWorstResolve(_ p: Pending, _ i: Int) {
+        guard c.dir != nil else { return }
+        let t = p.ctx?["t"] ?? ""
+        if p.id == "worst" {
+            let win = ch(0.55)
+            c.dir?.awards.append(DirAward(title: t, cat: "Worst Director", age: c.age, won: false, kind: "worst", nm: "Burnt Popcorns", minor: true, worst: win))
+            if i == 1 {
+                if win { add("mood", -3) }
+                write(win ? "You were named Worst Director for \(t). A courier brought the trophy. It's a small, black, sticky bag." : "Someone else was named Worst Director. You slept fine.")
+                plainVerdict(win ? "You won, sadly" : "You lost, happily", !win, "Burnt Popcorns", []); return
+            }
+            if !win { add("mood", 3); dirRep(1); write("You sat through the Burnt Popcorns and lost Worst Director to someone worse. The room cheered for you anyway."); plainVerdict("You lost, happily", true, "Burnt Popcorns", []); return }
+            var q = Pending(kind: "dirp", id: "speech", title: "Worst Director is...", cat: "Burnt Popcorns", text: "It's you. They hand you a trophy that is still warm, and point at the microphone.", choices: opts(["Give a serious speech", "Thank the popcorn", "Read out your worst review"]))
+            q.tone = "no"; q.ctx = ["t": t]; queueP(q); return
+        }
+        let L: [(Double, String, String)] = [
+            (0.35 + Double(c.st.charm - 50) / 200, "You talked about how hard it is to make anything at all. The laughing stopped, and then they stood up.", "You talked for nine minutes. They played the fire alarm."),
+            (0.6 + Double(c.st.charm - 50) / 200, "You thanked every kernel by name. It was the most watched clip of the week.", "Nobody laughed. Somewhere, a kernel popped."),
+            (0.5 + Double(c.st.smarts - 50) / 200, "You read it in the critic's voice. The critic laughed the hardest.", "You got to the second line and it hurt more than you expected.")]
+        let x = L[max(0, min(2, i))], ok = ch(x.0)
+        dirRep(ok ? (i == 0 ? 4 : 3) : -2); if ok, let r = c.dir?.renown { c.dir?.renown = min(100, r + 2) }
+        add("mood", ok ? 5 : -5); write(ok ? x.1 : x.2)
+        plainVerdict(ok ? "A good sport" : "Tough crowd", ok, "Burnt Popcorns", [["Reputation", ok ? (i == 0 ? "+4" : "+3") : "−2"]])
+    }
+    /// Ceremony results for the films you directed. `awardResolve` runs the night itself.
+    func dirAwardWon(_ n: ActorCareer.Nom, _ win: Bool) {
+        let minor = n.minor == true
+        if n.kind != "co" { c.dir?.awards.append(DirAward(title: n.title, cat: n.cat, age: c.age, won: win, kind: n.kind, nm: n.nm ?? "", minor: minor ? true : nil)) }
+        if n.kind == "mine" && !minor && win { c.dir?.rival?.l += 1 }
+        if let j = c.dir?.credits.firstIndex(where: { $0.title == n.title }), var cr = c.dir?.credits[j] { cr.noms = (cr.noms ?? 0) + 1; cr.wins = (cr.wins ?? 0) + (win ? 1 : 0); c.dir?.credits[j] = cr }
+        if !win { return }
+        dirRep(minor ? 1 : n.kind == "mine" ? 6 : ["show", "write"].contains(n.kind) ? 4 : 1)
+        if n.kind != "co" { dirFame(minor ? 4 : n.kind == "mine" ? 24 : n.kind == "tech" ? 5 : 14) } else if person(n.id) != nil { closer(n.id, minor ? 2 : 6) }
     }
 
     // MARK: The year
-    private func dirLose(_ why: String, _ rep: Int) { guard c.dir?.proj != nil else { return }; write(why); if rep != 0 { dirRep(Double(rep)) }; c.dir?.proj = nil }
+    func dirDropProj(_ why: String, _ rep: Int) {
+        guard let p = c.dir?.proj else { return }
+        if p.stage == "cut" { dirRelease(); return }
+        let n = dirRefund(p)
+        tell("act", why + (n > 0 ? " You got \(Fmt.money(n)) of your money back." : ""), h: "You lost the project", p: 72, tone: "no", k: "Directing")
+        if rep != 0 { dirRep(Double(rep)) }
+        c.dir?.proj = nil
+    }
     /// Runs before the acting year, so a role in your own film reaches the same awards season.
     func dirYear() {
         guard let d = c.dir else { return }
+        func note(_ h: String, _ t: String, _ tone: String = "no", meters: [ModalMeter] = [], k: String = "Directing") { tell("act", t, h: h, p: 60, tone: tone, meters: meters, k: k) }
         if let p = d.proj {
-            if c.prison != nil { dirLose(p.tier > 0 ? "The studio gave \(p.title) to another director while you were locked up." : "Your short film \(p.title) was never finished.", 0); return }
-            if c.fugitive { dirLose("\(p.title) went ahead without you. You can't run a set while you're on the run.", -8); return }
+            let yours = p.own == true || p.tier == 0
+            if c.prison != nil { dirDropProj(!yours ? "The studio gave \(p.title) to another director while you were locked up." : "Your \(p.tier > 0 ? "" : "short ")film \(p.title) was never finished.", 0); return }
+            if c.fugitive { dirDropProj(yours ? "\(p.title) was never finished. You can't run a set while you're on the run." : "\(p.title) went ahead without you. You can't run a set while you're on the run.", yours ? 0 : -8); return }
         }
+        if let deal = d.deal, c.age - deal.age > 7 || c.retired { note("The deal is over", "Your three-film deal with \(deal.studio) ran out. You're free to work with anyone.", ""); c.dir?.deal = nil }
+        for s in (d.sold ?? []).filter({ $0.due <= c.age }) {
+            let pop = clamp(Double(s.q) * 0.6 + Double(s.app) * 0.25 + Double(ri(-15, 30)))
+            note(s.title, "\(s.title), the script you sold, came out with another director. " + (pop >= 70 ? "It was a hit, and your name is on it." : pop < 40 ? "It flopped. They changed everything but the title." : "It did fine without you."), pop >= 70 ? "yes" : pop < 40 ? "no" : "", meters: [ModalMeter(label: "Audience", value: pop)], k: "Cinema")
+            dirRep(pop >= 70 ? 2 : 0, 45); if pop >= 70 { add("mood", -1) }
+        }
+        c.dir?.sold?.removeAll { $0.due <= c.age }
         if c.prison != nil || c.retired { return }
         guard var p = d.proj else {
+            dirCall()
             guard let last = d.credits.first?.age else { return }
-            if c.age - last > 4 && d.rep > 40 { c.dir?.rep -= 1 }
+            if c.age - last > 4, let r = c.dir?.rep, r > 40 { c.dir?.rep = r - 1 }
             if c.age - last > 2 && d.renown > 0 && ch(0.5) { c.dir?.renown -= 1 }
             return
         }
         if p.stage == "prep" {
-            for i in p.cast.indices { if let id = p.cast[i].a?.id, person(id)?.alive != true { p.cast[i].a = nil; p.alloc = nil } }
+            for i in p.cast.indices { if let a = p.cast[i].a, let id = a.id, person(id)?.alive != true { note("A part is open", "\(a.n) has died. You need to recast the \(p.cast[i].role.lowercased()) in \(p.title)."); p.cast[i].a = nil; p.alloc = nil } }
             c.dir?.proj = p
-            if c.age - p.made >= 2 { dirLose(p.tier > 0 ? "You took too long to start filming, so \(p.studio) gave \(p.title) to someone else." : "You never got around to filming \(p.title).", p.tier > 0 ? -5 : 0) }
+            if c.age - p.made >= 2 { let boss = p.tier > 0 && p.own != true; dirDropProj(boss ? "You took too long to start filming, so \(p.studio) gave \(p.title) to someone else." : "You never got around to filming \(p.title).", boss ? -5 : 0) }
             return
         }
-        if c.age >= p.due { dirRelease() } else { dirSetEvent() }
+        if p.stage == "cut" { dirRelease(); return }
+        if c.age >= p.due { if p.own == true && p.tier > 0 { dirFinish() } else { dirRelease() } } else { dirSetEvent() }
     }
     func dirArrest(_ prison: Bool) {
         guard let d = c.dir, !d.credits.isEmpty || d.proj != nil else { return }
         c.dir?.crimeAge = c.age; dirRep(prison ? -20 : -6)
-        if prison, let p = d.proj { dirLose(p.tier > 0 ? "The studio gave \(p.title) to another director." : "Your short film was never finished.", 0) }
+        if prison, let p = d.proj { dirDropProj(p.tier > 0 && p.own != true ? "The studio gave \(p.title) to another director." : "Your film was never finished.", 0) }
     }
     /// For the obituary and the career summary.
     public var dirFacts: [(String, String)] {
@@ -493,17 +620,20 @@ extension Game {
     }
 
     // MARK: Popups
-    private func dirAsk(_ title: String, _ desc: String, _ rows: [(String, String)], _ buttons: [(String, String)], cat: String = "Directing", meters: [(String, Int)] = [], warn: String = "") -> Result {
+    func dirAsk(_ title: String, _ desc: String, _ rows: [(String, String)], _ buttons: [(String, String)], cat: String = "Directing", meters: [(String, Int)] = [], warn: String = "", forms: [FormPick] = []) -> Result {
         var i = PurchaseInfo(sid: "dir", lid: "", icon: "film", title: title, cat: cat, desc: desc, rows: rows, buttons: buttons)
-        i.pact = "dir"; i.meters = meters; i.warn = warn
+        i.pact = "dir"; i.meters = meters; i.warn = warn; i.forms = forms
         return Result(m: "", ok: false, ask: i)
     }
-    private func dirDone(_ title: String, _ msg: String, _ tone: String = "yes") -> Result { R(msg, title: title, tone: tone) }
-    private func dirNo(_ msg: String) -> Result { Result(m: msg, ok: false, modal: Modal(kicker: "Directing", title: "Not right now", body: msg, tone: "no", icon: "film")) }
+    func dirDone(_ title: String, _ msg: String, _ tone: String = "yes", rows: [[String]] = [], meters: [(String, Int)] = []) -> Result {
+        let m = rows.isEmpty && meters.isEmpty ? nil : Modal(kicker: "Directing", title: title, body: msg, tone: tone, rows: rows, meters: meters.map { ModalMeter(label: $0.0, value: $0.1) }, icon: "film")
+        return R(msg, modal: m, title: title, tone: tone)
+    }
+    func dirNo(_ msg: String) -> Result { Result(m: msg, ok: false, modal: Modal(kicker: "Directing", title: "Not right now", body: msg, tone: "no", icon: "film")) }
     /// `v` carries what the popup's form held: one number, or the four budget percentages.
     public func dirAction(_ cmd: String, _ v: [Int] = []) -> Result { act(0) { self.dir(cmd, v) } }
 
-    private func dir(_ cmd: String, _ v: [Int]) -> Result {
+    func dir(_ cmd: String, _ v: [Int]) -> Result {
         let w = cmd.components(separatedBy: "|"), op = w[0], arg = w.count > 1 ? w[1] : "", arg2 = w.count > 2 ? w[2] : ""
         if let stop = dirStop { return dirNo(stop) }
         let d = dirD(), back = ("Back", "cancel"), never = ("Never mind", "cancel")
@@ -514,6 +644,8 @@ extension Game {
             var rows = [("Released", "\(d.credits.count) (\(d.credits.filter { $0.tv }.count) for TV)"), ("Hits / flops", "\(d.credits.filter { $0.hit }.count) / \(d.credits.filter { $0.flop }.count)"),
                 ("Directing earnings", Fmt.money(d.credits.reduce(0) { $0 + $1.pay })), ("Awards won", won.isEmpty ? "None yet" : "\(won.count) · " + names.prefix(2).joined(separator: ", "))]
             if let r = d.rival, r.w + r.l > 0 { rows.append(("Rival", "\(r.name) · you lead \(r.l) to \(r.w)")) }
+            if let x = d.deal { rows.append(("Film deal", "\(x.studio) · \(x.left) left")) }
+            if dirLaurel(d) { rows.append(("Recent winner", "Pay +20%")) }
             if d.cold >= 2 { rows.append(("Cold streak", "\(d.cold) flops in a row")) }
             return dirAsk(c.first + " " + c.last, dirRank(d) + (d.proj.map { ", working on " + $0.title } ?? "") + ".", rows, [back], cat: "You", meters: [("Reputation", d.rep), ("Film craft", d.skill)])
         case "learn":
@@ -553,77 +685,31 @@ extension Game {
             c.money -= n; dirOffers()
             dirStart(DirScript(id: "", title: x[0].string, line: x[1].string, genre: g, tv: false, tier: 0, eps: 0, budget: n, script: clamp(jsRound(25 + Double(c.st.smarts) * 0.35 + Double(d.skill) * 0.2) + ri(-8, 14)), est: 0, fee: 0, share: 0, studio: "You"))
             return dirDone("Your own film", "You wrote \(x[0].string). \(x[1].string) Now find a lead and split up the \(Fmt.money(n)).")
-        case "view", "pitch", "bid", "take": return dirScriptOp(op, arg, arg2)
-        case "credit":
-            guard let i = Int(arg), i >= 0, i < d.credits.count else { return dirNo("That title is unavailable.") }
-            let k = d.credits[i]
-            var rows = [("Type", dirKind(k.tv, k.tier)), ("Starring", k.cast.prefix(2).map { $0.n }.joined(separator: ", "))]
-            if let t = k.take { rows += [("Ticket sales", Fmt.money(k.box)), ("Budget", Fmt.money(k.budget)), (t > 0 ? "Studio's profit" : "Studio's loss", Fmt.money(abs(t)))] } else { rows.append(("Budget", Fmt.money(k.budget))) }
-            rows.append(("You earned", Fmt.money(k.pay)))
-            if let n = k.noms { rows.append(("Awards", "\(k.wins ?? 0) won of \(n)")) } else if !k.prize.isEmpty { rows.append(("Festival prize", k.prize)) }
-            return dirAsk(k.title, (k.tv ? "Season \(k.season), " : "") + "\(k.genre). Released when you were \(k.age).", rows, [back], cat: k.flop ? "Flop" : k.hit ? "Hit" : "Your films", meters: [("Reviews", k.q), ("Audience", k.pop)])
+        case "view", "pitch", "pitchDo", "bid", "take": return dirScriptOp(op, arg, arg2, v)
+        case "credit": return dirCreditCard(Int(arg) ?? -1)
+        case "sequel": return dirSequel(Int(arg) ?? -1)
+        case "new", "new2", "newDo": return dirWriteOp(op, arg, v)
+        case "title", "shop", "shopAsk", "shopDo", "notes", "sell", "sellDo", "rework", "reworkDo", "toss", "tossDo", "fund", "fund2", "fundDo": return dirDraftOp(op, Int(arg) ?? -1, arg2, w.count > 3 ? w[3] : "", v)
+        case "deal", "dealDo", "undeal", "undealDo", "lunch", "lunchDo": return dirStudioOp(op, Int(arg) ?? -1)
+        case "gig", "gigDo": return dirGig(op, Int(arg) ?? -1)
         default: return dirProjectOp(op, arg, arg2, w.count > 3 ? w[3] : "", v)
         }
     }
 
-    private func dirScriptOp(_ op: String, _ id: String, _ arg2: String) -> Result {
-        if let p = c.dir?.proj { return dirNo("Finish \(p.title) first.") }
-        guard dirOffers().contains(where: { $0.id == id }), let d = c.dir, let i = d.off?.firstIndex(where: { $0.id == id }), var r = d.off?[i] else { return dirNo("That script is gone.") }
-        if c.age < 18 { return dirNo("Studios only hire adults. Make short films until you're 18.") }
-        if r.st == "closed" { return dirNo("They hired someone else.") }
-        let left = 4 - yrCount("dirPitch"), gap = dirGap(d, r.tier), odds = dirPitch(d, r.tier), drags = dirDrags(d)
-        func fee() -> String { r.tv ? "\(r.eps) × \(Fmt.money(jsRound(Double(r.fee) / Double(max(1, r.eps)))))" : Fmt.money(r.fee) }
-        let never = ("Never mind", "cancel")
-        if r.st == "open" {
-            if op == "pitch" {
-                if !gap.isEmpty { return dirNo(gap) }
-                if left <= 0 { return dirNo("You've pitched four times this year. New scripts arrive on your birthday.") }
-                yrBump("dirPitch")
-                if !ch(Double(odds) / 100) {
-                    c.dir?.off?[i].st = "closed"
-                    let to = d.rival != nil && ch(0.4) ? d.rival!.name + ", your rival" : "another director"
-                    return dirDone("They passed", pickS(["You talked for 20 minutes. They looked at their phones for 15.", "They loved your ideas and hired someone else.", "They said they'd call. They called someone else."]) + " \(r.title) went to \(to).", "no")
-                }
-                r.st = "won"; c.dir?.off?[i] = r
-            } else {
-                var rows = [("Type", "\(dirKind(r.tv, r.tier)) · \(r.genre)"), ("Studio", r.studio), ("Budget", Fmt.money(r.budget) + (r.tv ? " a season" : "")), ("Your fee", fee())]
-                if r.share > 0 { rows.append(("Ticket sales", "\(r.share)% to you")) }
-                if gap.isEmpty { rows.append(("Your pitch", "\(odds)% chance" + (drags.isEmpty ? "" : " · held back by " + drags.joined(separator: ", ")))) }
-                return dirAsk(r.title, r.line + (gap.isEmpty ? "" : " " + gap), rows, !gap.isEmpty || left <= 0 ? [("Back", "cancel")] : [("Pitch for it", "pitch|" + r.id), never], cat: r.tv ? "Television" : "Film",
-                    meters: [("Script", r.est), ("Demand for \(r.genre.lowercased())", d.heat?[r.genre] ?? 50)], warn: gap.isEmpty && left <= 0 ? "You've used all four pitches this year." : "")
-            }
-        }
-        let pts = r.tv ? 0 : r.tier == 1 ? 3 : r.tier == 2 ? 2 : d.rep >= 90 ? 8 : d.rep >= 75 ? 4 : 1
-        if op == "bid" && r.bid != true {
-            let points = arg2 == "1" && !r.tv, n = max(5, min(85, jsRound(30 + Double(d.rep - dirNeed(r.tier)[0]) * 0.8 + Double(c.st.charm - 50) * 0.3 - (points ? 8 : 0))))
-            r.bid = true
-            if ch(Double(n) / 100) { if points { r.share += pts } else { r.fee = jsRound(Double(r.fee) * 1.2 / Double(max(1, r.eps))) * max(1, r.eps) }; r.said = "They agreed." }
-            else if ch(0.15) { r.st = "closed"; c.dir?.off?[i] = r; return dirDone("Offer withdrawn", "They didn't like being pushed, so they hired someone cheaper.", "no") }
-            else { r.said = "They wouldn't move." }
-            c.dir?.off?[i] = r
-        }
-        if op == "take" {
-            dirStart(r); c.dir?.off?[i].st = "closed"
-            return dirDone("You're the director", "\(r.title) is yours. Find your cast, split up the budget, then start filming.")
-        }
-        var rows = [("Your fee", fee())]
-        if !r.tv { rows.append(("Ticket sales", r.share > 0 ? "\(r.share)% to you" : "None")) }
-        rows.append(("Budget to work with", Fmt.money(r.budget)))
-        var b = [("Take the job", "take|" + r.id)]
-        if r.bid != true { b.append(("Ask for 20% more", "bid|\(r.id)|0")); if !r.tv { b.append(("Ask for \(pts)% of ticket sales", "bid|\(r.id)|1")) } }
-        return dirAsk("You got the job!", (r.said.map { $0 + " " } ?? "") + "\(r.studio) wants you for \(r.title)." + (r.bid == true ? "" : " You can push once for better terms. They might walk away."), rows, b + [never], cat: "Contract")
-    }
-
-    private func dirProjectOp(_ op: String, _ arg: String, _ arg2: String, _ arg3: String, _ v: [Int]) -> Result {
+    func dirProjectOp(_ op: String, _ arg: String, _ arg2: String, _ arg3: String, _ v: [Int]) -> Result {
         guard let d = c.dir, var p = d.proj else { return dirNo("You don't have a project right now.") }
         let prep = p.stage == "prep", never = ("Never mind", "cancel"), slot = Int(arg) ?? -1, m: DirPart? = slot >= 0 && slot < p.cast.count ? p.cast[slot] : nil
         switch op {
         case "project":
-            return dirAsk(p.title, p.line, [("Type", "\(dirKind(p.tv, p.tier)) · \(p.genre)" + (p.tv ? " · season \(p.season)" : "")), ("Budget", Fmt.money(p.budget)), ("Your fee", p.fee > 0 ? Fmt.money(p.fee) + (p.share > 0 ? " + \(p.share)% of tickets" : "") : "None, it's your own film"),
-                ("Stage", prep ? "Getting ready" : "Filming, out " + (p.due - c.age > 1 ? "in \(p.due - c.age) years" : "next year"))], [("Back", "cancel")], cat: p.studio, meters: [("Script", p.script), ("Crew morale", p.mor), ("Demand for \(p.genre.lowercased())", d.heat?[p.genre] ?? 50)])
+            var rows = [("Type", "\(dirKind(p.tv, p.tier)) · \(p.genre)" + (p.tv ? " · season \(p.season)" : ""))]
+            if let t = p.tone { rows.append(("Style", dirTone(t) + (p.theme.map { " · " + $0 } ?? ""))) }
+            rows += [("Budget", Fmt.money(p.budget)), ("Your fee", p.fee > 0 ? Fmt.money(p.fee) + (p.share > 0 ? " + \(p.share)% of tickets" : "") : (p.mine ?? 1) < 1 ? "40% of what it makes" : p.tier > 0 ? "Everything it makes" : "None, it's your own film")]
+            if let b = p.bonus, b > 0 { rows.append(("If it's a hit", "+" + Fmt.money(b))) }
+            rows.append(("Stage", prep ? "Getting ready" : "Filming, out " + (p.due - c.age > 1 ? "in \(p.due - c.age) years" : "next year")))
+            return dirAsk(p.title, p.line, rows, [("Back", "cancel")], cat: p.own == true ? "Your film" : p.studio, meters: [("Script", p.script), ("Crew morale", p.mor), ("Demand for \(p.genre.lowercased())", d.heat?[p.genre] ?? 50)])
         case "write", "writeDo":
             if p.wrote == true || !prep { return dirNo(prep ? "The script is as good as you can make it." : "You're already filming it.") }
-            let n = max(15, min(95, jsRound(50 + Double(c.st.smarts - 50) * 0.6 + Double(d.skill) * 0.2)))
+            let n = max(15, min(95, jsRound(44 + Double(c.st.smarts - 50) * 0.5 + Double(d.skill) * 0.15 + Double(writeTalent) * 0.3)))
             if op == "write" { return dirAsk("Work on the Script", "Lock the door and rewrite the weak scenes. You can do it once.", [("If it works", "\(n)% · script +8"), ("If not", "Script −3"), ("Stress", "+4")], [("Rewrite it", "writeDo"), never], meters: [("Script", p.script)]) }
             let ok = ch(Double(n) / 100); p.wrote = true; p.script = max(5, min(100, p.script + (ok ? 8 : -3))); dirSet(p); add("stress", 4)
             return dirDone(ok ? "A better script" : "Too many cooks", (ok ? "The second act finally works." : "You cut the best joke by mistake.") + " Script quality is now \(p.script)/100.", ok ? "yes" : "no")
@@ -635,17 +721,23 @@ extension Game {
             return dirDone(ok ? "People are talking" : "A bad quote", ok ? pickS(["You told one good story and everyone printed it.", "The photo alone was worth it."]) : pickS(["You called your own film \"fine\". That was the headline.", "You talked for an hour. They printed one word."]), ok ? "yes" : "no")
         case "budget", "budgetDo":
             if !prep { return dirNo("You're already filming. The money is spent.") }
-            let left = dirLeft(p), mix = dirMix(p.genre)
+            let left = dirLeft(p), paid = p.budget - p.sunk - left, short = p.tier == 0
             if op == "budgetDo" {
-                var t = 0; p.alloc = (0..<4).map { j in let x = min(max(0, min(100, j < v.count ? v[j] : 0)), 100 - t); t += x; return left * x / 100 }; dirSet(p)
-                return dirDone("Budget approved", "The money for \(p.title) is split up, with \(Fmt.money(dirReserve(p))) kept back for surprises.")
+                var t = 0; p.alloc = (0..<5).map { j in let x = min(max(0, min(100, j < v.count ? v[j] : 0)), 100 - t); t += x; return left * x / 100 }; dirSet(p)
+                return dirDone("Budget approved", "The money for \(p.title) is split up, with \(Fmt.money(dirReserve(p))) kept back for surprises. Ratings are out of 100.",
+                    meters: ["Effects", "Sets", "Camera", "Music", short ? "Entries" : "Marketing"].enumerated().map { ($0.element, dirRate(p, $0.offset)) })
             }
-            let names = T("DIR")["spend"].strings.enumerated().map { $0.offset == 3 && p.tier == 0 ? "Festival entries" : $0.element }, top = (0..<3).max { mix[$0] < mix[$1] } ?? 0
+            let names = T("DIR")["part"].strings.enumerated().map { $0.offset == 4 && short ? "Festival entries" : $0.element }
             // Start from what you chose last time, or an even split that leaves a little spare.
-            let cur = p.alloc.map { $0.map { left > 0 ? jsRound(Double($0) / Double(left) * 100) : 0 } } ?? [22, 22, 22, 22]
-            var r = dirAsk("Budget", "\(p.genre) leans on \(names[top].lowercased()). What you keep back pays for surprises on set.", [("Total", Fmt.money(p.budget)), ("Cast" + (p.sunk != 0 ? " and costs" : ""), Fmt.money(p.budget - left))],
+            var cur = p.alloc.map { $0.map { left > 0 ? jsRound(Double($0) / Double(left) * 100) : 0 } } ?? []
+            if cur.count != 5 { cur = [18, 18, 18, 18, 18] }
+            var rows = [("Budget", Fmt.money(p.budget))]
+            if paid > 0 { rows.append(("Cast pay", "−" + Fmt.money(paid))) }
+            if p.sunk != 0 { rows.append(("Casting calls", "−" + Fmt.money(p.sunk))) }
+            if left < p.budget { rows.append(("Left to split", Fmt.money(left))) }
+            var r = dirAsk("Budget", "More money gives a part a better rating. The notes show what \(p.genre.lowercased()) fans care about." + (p.own == true ? " You get back what you don't use." : ""), rows,
                 [("Approve the budget", "budgetDo"), never], warn: p.cast.contains { $0.a == nil } ? "You still have parts to cast. Their pay comes out of this." : "")
-            r.ask?.formLabel = "Kept for surprises"; r.ask?.splitTotal = left; r.ask?.split = Array(zip(names, cur))
+            r.ask?.formLabel = "Kept for surprises"; r.ask?.splitTotal = left; r.ask?.split = Array(zip(names, cur)); r.ask?.splitNotes = names.indices.map { dirCares(p, $0) }
             return r
         case "pick":
             let L = dirPool(slot), k = Int(arg2) ?? -1
@@ -703,7 +795,7 @@ extension Game {
             if op == "film" {
                 return dirAsk("Start Filming", "Once the cameras roll, the cast and the budget are locked. How will you run the set?", [("Stay on schedule", "No surprises from you"), ("Chase the perfect shot", "Quality +6, morale −8, stress +8, costs 4%"), ("Shoot fast", "Quality −5, morale +6, saves 4%"),
                     ("Kept for surprises", Fmt.money(dirReserve(p))), ("In " + (p.tv ? "living rooms" : "theaters"), yrs > 1 ? "In two years" : "Next year")], [("Stay on schedule", "filmDo|0"), ("Chase the perfect shot", "filmDo|1"), ("Shoot fast", "filmDo|2"), never], cat: "Filming",
-                    meters: [("Script", p.script), ("Cast", dirCastScore(p)), ("Budget fit", dirFit(p)), ("Crew morale", p.mor)])
+                    meters: [("Script", p.script), ("Cast", dirCastScore(p)), ("Look and sound", dirFit(p)), ("Crew morale", p.mor)])
             }
             let cut = jsRound(Double(p.budget) * 0.04)
             if arg == "1" { p.q += 6; p.mor = clamp(p.mor - 8); p.sunk += cut; add("stress", 8) } else if arg == "2" { p.q -= 5; p.mor = clamp(p.mor + 6); p.sunk -= cut }
@@ -714,10 +806,11 @@ extension Game {
             if p.tier > 0 && ch(0.75) { dirSetEvent() }
             return r
         case "quit", "quitDo":
-            let loss = p.tier == 0 ? 0 : prep ? 4 : 12
-            if op == "quit" { return dirAsk(p.tier > 0 ? "Resign" : "Abandon Your Film", p.tier > 0 ? "Walk away from \(p.title). You won't be paid." : "Stop making \(p.title). The money you've spent is gone.", loss > 0 ? [("Reputation", "−\(loss)")] : [], [(p.tier > 0 ? "Resign" : "Abandon it", "quitDo"), never]) }
-            dirRep(Double(-loss)); c.dir?.proj = nil
-            return dirDone(p.tier > 0 ? "You resigned" : "Abandoned", p.tier > 0 ? "\(p.studio) is looking for a new director for \(p.title)." : "You put \(p.title) in a drawer.", "")
+            let boss = p.tier > 0 && p.own != true, loss = !boss ? 0 : prep ? 4 : 12
+            if op == "quit" { return dirAsk(boss ? "Resign" : "Abandon Your Film", boss ? "Walk away from \(p.title). You won't be paid." : "Stop making \(p.title). The money you've spent is gone" + (p.own == true ? ", but you get back what's left." : "."), loss > 0 ? [("Reputation", "−\(loss)")] : [], [(boss ? "Resign" : "Abandon it", "quitDo"), never]) }
+            dirRep(Double(-loss)); dirBond(p.major, -12)
+            let n = dirRefund(p); c.dir?.proj = nil
+            return dirDone(boss ? "You resigned" : "Abandoned", boss ? "\(p.studio) is looking for a new director for \(p.title)." : "You put \(p.title) in a drawer." + (n > 0 ? " You got \(Fmt.money(n)) back." : ""), "")
         default: return dirNo("That isn't available.")
         }
     }

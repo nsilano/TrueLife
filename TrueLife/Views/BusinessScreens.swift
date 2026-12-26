@@ -66,7 +66,7 @@ struct BizScreen: View {
             Row(icon: "wallet", title: "Buy Shares", sub: "Own more of it") { act("buyShares") }
             Row(icon: "lock", title: "Take Private", sub: "Buy everyone out") { act("private") }
             Row(icon: "exit", title: "Sell Out", sub: "Sell all your shares") { act("resign") }
-        } else { Row(icon: "exit", art: "-", title: "Sell", sub: "Sell the company") { act("sell") } }
+        } else { Row(icon: "exit", title: "Sell", sub: "Sell the company") { act("sell") } }
     }
     @ViewBuilder private func upkeep(_ g: Game, _ b: Business) -> some View {
         let S = g.bizSect(b.ind)
@@ -85,7 +85,7 @@ struct BizScreen: View {
             if page == "industries" {
                 ForEach(g.bizSectorList) { x in
                     let list = g.bizIndustries.filter { $0.sect == x.id }
-                    link("industries|" + x.id, list.first?.icon ?? "briefcase", x.name, "\(list.count) kinds, from \(Fmt.money(list.map { g.bizPx($0.cost) }.min() ?? 0))", art: "-")
+                    link("industries|" + x.id, list.first?.icon ?? "briefcase", x.name, "\(list.count) kinds, from \(Fmt.money(list.map { g.bizPx($0.cost) }.min() ?? 0))")
                 }
             } else if page.hasPrefix("industries|") {
                 let m = g.bizMarket()
@@ -95,7 +95,7 @@ struct BizScreen: View {
             } else if page == "sale" {
                 let list = g.bizMarket().sale.filter { !$0.sold }.sorted { $0.price > $1.price }
                 if list.isEmpty { Note("Nothing on the market this year.") }
-                ForEach(list) { L in Row(icon: g.bizInd(L.ind).icon, art: "-", title: L.name, sub: "\(g.bizInd(L.ind).name) · \(Fmt.money(L.price))") { act("buyView|\(L.id)") } }
+                ForEach(list) { L in Row(icon: g.bizInd(L.ind).icon, title: L.name, sub: "\(g.bizInd(L.ind).name) · \(Fmt.money(L.price))") { act("buyView|\(L.id)") } }
             } else if let b = store.c.biz {
                 let i = g.bizInd(b.ind)
                 if page == "staff" {
@@ -107,16 +107,16 @@ struct BizScreen: View {
                     StatBarRow(label: "Morale", value: w.morale, labelWidth: 132)
                     SectionTitle("Activities")
                     ForEach([("compliment","Compliment","Say something kind","heart"),("recognize","Recognize","Employee of the year","star"),("bonus","Bonus","Ten percent of a wage","coin"),("spy","Spy","See what they're up to","camera"),("warn","Warn","Put them on notice","bolt"),("yell","Yell","Lose your temper","chat"),("fire","Fire","Let them go","exit")], id: \.0) { x in
-                        Row(icon: x.3, art: "-", title: x.1, sub: x.2, off: x.0 != "fire" && g.yrCount("bize" + x.0 + w.id) > 0) { act("emp_\(x.0)|\(w.id)") }
+                        Row(icon: x.3, title: x.1, sub: x.2, off: x.0 != "fire" && g.yrCount("bize" + x.0 + w.id) > 0) { act("emp_\(x.0)|\(w.id)") }
                     }
                 } else if page.hasPrefix("product|"), let p = b.products.first(where: { $0.id == id }) {
-                    Row(icon: i.icon, art: "-", title: p.name, sub: p.rating == nil ? "No customer rating yet" : "Customer rating", bar: p.rating) { act("rating|" + p.id) }
+                    Row(icon: i.icon, title: p.name, sub: p.rating == nil ? "No customer rating yet" : "Customer rating", bar: p.rating) { act("rating|" + p.id) }
                     Row(icon: "home", title: "\(p.sup.name) (\(g.bizUnit(p.sup.cost))/unit)", sub: "Supplier quality", bar: p.sup.q) { act("rating|" + p.id) }
                     SectionTitle("Activities")
                     Row(icon: "spark", title: "New Supplier", sub: "Look for a new supplier") { act("supplier|" + p.id) }
                     Row(icon: "doc", title: "Production Plan", sub: "\(p.units) units at \(g.bizUnit(p.price))") { act("plan|" + p.id) }
                     Row(icon: "pencil", title: "Rebrand", sub: "Give it a new name") { act("rebrand|" + p.id) }
-                    Row(icon: "exit", art: "-", title: "Retire", sub: "Stop making it") { act("retire|" + p.id) }
+                    Row(icon: "exit", title: "Retire", sub: "Stop making it") { act("retire|" + p.id) }
                 } else if b.run == true {
                     ownerPage(g, b)
                 } else {
@@ -141,7 +141,7 @@ struct BizScreen: View {
                     Row(icon: "party", title: "Team Building", sub: "Sponsor an activity") { act("team") }
                     Row(icon: "scale", title: "Valuation", sub: "What is it worth?") { act("valuation") }
                     if b.pub != nil || b.hired == true { Row(icon: "exit", title: "Step Down", sub: b.hired == true ? "Leave the company" : "Sell out and leave") { act("resign") } }
-                    else { Row(icon: "exit", art: "-", title: "Sell", sub: "Sell the company") { act("sell") } }
+                    else { Row(icon: "exit", title: "Sell", sub: "Sell the company") { act("sell") } }
                     Row(icon: "spark", title: "Add New Product…", sub: "Develop something new") { act("newProduct") }
                     SectionTitle("Growth")
                     Row(icon: "party", title: "Marketing", sub: (b.brand ?? 0) < 0 ? "Your name is mud right now" : "Brand", bar: max(0, b.brand ?? 0)) { act("market") }

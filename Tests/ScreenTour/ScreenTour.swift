@@ -127,9 +127,21 @@ struct Tour {
         add("dir_offer") { store.run { g.dirAction("pick|0|4") } }
         add("dir_member") { if let n = g.c.dir?.proj?.cast.count { for i in 0..<n { let x = g.dirMakePool(i)[4]; g.dirSign(i, x, x.ask) } }; store.navRequest = .director("part|0"); store.changed() }
         add("dir_budget") { store.run { g.dirAction("budget") } }
-        add("dir_film") { _ = g.dirAction("budgetDo", [10, 20, 20, 20]); store.run { g.dirAction("film") } }
+        add("dir_film") { _ = g.dirAction("budgetDo", [18, 18, 18, 18, 18]); store.run { g.dirAction("film") } }
         add("dir_event") { _ = g.dirAction("filmDo|0"); if g.s.pending == nil { g.dirSetEvent() }; store.changed() }
         add("dir_release") { clean(); g.dirRelease(); store.changed() }
+        open("dir_awards", .director("awards")); open("dir_pals", .director("pals")); open("dir_studios", .director("studios")); open("dir_studio", .director("studio|0"))
+        add("dir_new") { g.c.yr = YearFlags(); store.navRequest = .director("drawer"); store.run { g.dirAction("new") } }
+        add("dir_new2") { clean(); store.run { g.dirAction("new2", [0, 9, 1, 1]) } }
+        add("dir_script") { clean(); g.dirWrite([0, 9, 1, 1, 0, 1, 2, 0]); store.navRequest = .director("script|\(g.c.dir?.sid ?? 0)"); store.changed() }
+        open("dir_drawer", .director("drawer"))
+        add("dir_shop") { store.run { g.dirAction("shop|\(g.c.dir?.sid ?? 0)") } }
+        add("dir_offer_studio") { clean(); store.run { g.dirAction("view|" + g.dirBig()[2].id) } }
+        add("dir_fund") { clean(); store.run { g.dirAction("fund|\(g.c.dir?.sid ?? 0)") } }
+        add("dir_sell") { clean(); g.c.money = 60_000_000; _ = g.dirAction("fundDo|\(g.c.dir?.sid ?? 0)|0|10000000"); if let n = g.c.dir?.proj?.cast.count { for i in 0..<n { let x = g.dirMakePool(i)[4]; g.dirSign(i, x, x.ask) } }; _ = g.dirAction("budgetDo", [18, 18, 18, 18, 18]); _ = g.dirAction("filmDo|0"); clean(); g.c.dir?.proj?.due = g.c.age; g.dirYear(); store.changed() }
+        open("writing", .group("writing")); add("writing_ask") { clean(); store.run { g.writeAct("read") } }
+        // Cards and choices that used to happen without a prompt
+        add("news_card") { clean(); g.news = nil; g.tell("money", "Your landlord sold the building.", t: "New owner", b: "Your landlord sold the building."); g.newsCards(); store.changed() }
         // Prison and death
         add("prison_main") { life(32); g.c.prison = Prison(total: 9, left: 7, crime: "burglary"); store.changed() }
         for (n, r) in [("activities", Route.activities), ("prison", .prison), ("mind", .pmind), ("jobs", .pjobs), ("gangs", .pgangs), ("letter", .pletter), ("yard", .pyard)] { open("prison_" + n, r) }

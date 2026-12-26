@@ -84,6 +84,8 @@ extension Game {
         n.orient = rnd() < 0.86 ? "straight" : rnd() < 0.5 ? "gay" : "bi"
         n.iq = k.smarts ?? ri(20, 85); n.looks = k.looks ?? ri(20, 90)
         n.st = Stats(health: ri(75, 100), mood: ri(40, 65), smarts: n.iq, charm: n.looks, energy: 100)
+        // A writer's child often has the ear for it too.
+        if let w = old.knack { n.knack = clamp(jsRound(Double(w) * 0.5) + ri(0, 50)) }
         let a = k.age
         if a >= 18 { n.ed.stage = "finished"; n.ed.diploma = true }
         else if a >= 5 { n.ed.stage = a >= 14 ? "high" : a >= 11 ? "middle" : "elementary"; n.ed.grades = min(95, max(35, n.iq + ri(-10, 15))) }

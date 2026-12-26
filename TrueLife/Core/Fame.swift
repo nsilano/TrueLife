@@ -83,10 +83,10 @@ extension Game {
             let parts = cmd.components(separatedBy:"|"), k = parts[0], mode = parts.count > 1 ? parts[1] : "", v = fame
             guard let row = Self.fameActs.first(where: { $0.0 == k }), fameAvailable else { return NO("You need at least 10% fame to do that.") }
             guard yrCount("fame:" + k) == 0 else { return NO("You've already done this activity this year.") }
-            let cost = Pr.px(1000), copies = 1000 + v*v*2, royalty = Pr.px(3000), quote = fameQuote(k,v)
+            let cost = Pr.px(1000), copies = jsRound(Double(1000 + v*v*2) * (0.7 + Double(writeTalent) * 0.006)), royalty = Pr.px(3000), quote = fameQuote(k,v)
             if mode.isEmpty {
-                let desc = k == "book" ? "Publish a memoir. Sales depend on your reputation." : k == "crash" ? "Start a public rant on a livestream? Fans might rally behind you or turn against you." : row.2 + "."
-                let rows: [(String,String)] = k == "book" ? [("Publishing cost",Fmt.money(cost)),("Royalty per 1,000 copies",Fmt.money(royalty))] : k == "crash" ? [] : [("Appearance fee",Fmt.money(quote))]
+                let desc = k == "book" ? "Publish a memoir. Sales depend on your fame and how well you write." : k == "crash" ? "Start a public rant on a livestream? Fans might rally behind you or turn against you." : row.2 + "."
+                let rows: [(String,String)] = k == "book" ? [("Writing skill",String(writeSkill)),("Publishing cost",Fmt.money(cost)),("Royalty per 1,000 copies",Fmt.money(royalty))] : k == "crash" ? [] : [("Appearance fee",Fmt.money(quote))]
                 let info = PurchaseInfo(sid:"fame",lid:"",icon:row.3,title:row.1,cat:"Fame",desc:desc,rows:rows,buttons:[(k == "book" ? "Publish" : k == "crash" ? "Go live" : "Accept",k + "|confirm"),("Cancel","cancel")])
                 return Result(m:"",ok:false,ask:info)
             }
