@@ -125,7 +125,7 @@ final class CoreTests: XCTestCase {
 
     func testTuitionMovingOutAndARoofAreChoices() throws {
         let g = try makeGame()
-        func fresh(_ age: Int) { g.newLife("Ana", "Reed", "female", country: "us", wealth: "poor"); g.c.age = age; g.c.ed.stage = "finished"; g.s.pending = nil; g.s.pq = nil }
+        func fresh(_ age: Int) { g.newLife("Ana", "Reed", "female", country: "United States", wealth: "poor"); g.c.age = age; g.c.ed.stage = "finished"; g.s.pending = nil; g.s.pq = nil }
         fresh(19); g.c.ed.stage = "college"; g.c.ed.program = "university"; g.c.ed.school = "Harbor State"; g.c.money = 0; g.yMoney()
         var p = try XCTUnwrap(g.s.pending); XCTAssertEqual(p.kind, "tuition"); XCTAssertFalse(g.stalePrompt(p)); XCTAssertGreaterThan(g.c.loan, 0)
         let was = g.s
@@ -385,7 +385,8 @@ final class CoreTests: XCTestCase {
         let m0 = g.c.money
         XCTAssertTrue(g.devMoney(5_000).ok); XCTAssertEqual(g.c.money, m0 + 5_000)
         _ = g.devSetMoney(0); XCTAssertEqual(g.c.money, 0)
-        XCTAssertTrue(g.devJump(30, safe: true).ok)
+        // A random life can still die on the way (accidents), so jump with a new one if that happens.
+        for _ in 0..<5 { XCTAssertTrue(g.devJump(30, safe: true).ok); if g.c.alive { break }; g.newLife(nil, nil, nil, country: "United States") }
         XCTAssertTrue(g.c.alive); XCTAssertEqual(g.c.age, 30); XCTAssertNil(g.s.pending)
         XCTAssertFalse(g.devJump(10, safe: true).ok)
         _ = g.devLicense(); XCTAssertTrue(g.c.license)

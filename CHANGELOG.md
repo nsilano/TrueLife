@@ -209,6 +209,23 @@ _Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Fixed (two engine tests that failed by chance) – 2026-12-26, Claude
+**What the owner asked for:** Nothing directly. Bugs that are found can be fixed and pushed without asking.
+
+**What changed for the player:** None.
+
+**How it works (code):**
+- Swift tests: `testTuitionMovingOutAndARoofAreChoices` used the country "us", which does not exist, so the game picked one at random and the test failed in Sweden and Norway, where tuition is free. It now uses "United States".
+- Swift tests: `testDevConsole` jumps a random life to 30, and that life could die on the way. It now tries again with a new life, up to five times.
+
+**Web ↔ Swift parity:** Swift tests only.
+
+**Tests:** Not compiled locally; GitHub runs the suite on push.
+
+**Files touched:** CHANGELOG.md, Tests/LifeSimCoreTests/CoreTests.swift.
+
+**Not done / follow-ups:** `testDirectorCareerBalance` also fails now and then: its hit rate sits right at the limit (891 against 920 in run 51989140276).
+
 ### Fixed (illnesses and events at impossible ages, and six stress-test bugs) – 2026-12-26, Claude
 **What the owner asked for:** "Run a playtest stress testing all the new features", and "I was diagnosed with anxiety at age 1 lol look into that please, that shouldn't be possible".
 
