@@ -115,7 +115,7 @@ const ICONS={
 ICONS.sliders='<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>';
 ICONS.face='<circle cx="12" cy="12" r="9"/><path d="M9 9.5v.5M15 9.5v.5M8.5 14.5c1.8 2.3 5.2 2.3 7 0"/>';
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]||ICONS.spark}</svg>`;
-const icoHtml=o=>{const k=o.noart?null:menuArt(o);return k&&ART[k]?{cls:" art",html:artImg(k)}:{cls:" none",html:""}};
+const icoHtml=o=>{const k=menuArt(o);return k&&ART[k]?{cls:" art",html:artImg(k)}:{cls:" none",html:""}};
 const barColor=v=>v>=50?"var(--green)":v>=25?"var(--yellow)":"var(--coral)";
 const barColorInv=v=>v<=40?"var(--green)":v<=65?"var(--yellow)":"var(--coral)";
 const HUE={Health:"#FF5C7A",Mood:"#FFC857",Smarts:"#59C2FF",Charm:"#FF7AB6",Fitness:"#4FE0A0",Energy:"#B48CFF",Karma:"#9AA9FF",Bond:"#FF7AB6",Fame:"#FFC857"};
@@ -487,7 +487,7 @@ function workScreen(){const c=C();let h="";
  if(c.prison){const p=c.prison;return{title:"Prison",html:card("Prison",`<div class="big">Inmate</div>`+il("Crime",p.crime)+il("Sentence",`${p.total} years`)+il("Served",`${p.served} years`)+il("Left",`${p.left} years`)+statRow("Behavior",p.behave)+`<div class="muted">Prison activities are in the Activities tab.</div>`)}}
  if(c.age<5)h+=card(null,`<div class="muted">You're too young for school or work. Enjoy naptime.</div>`);
  if(childActorActive())h+=li({a:"go",x:"actor",nav:true,icon:"film",art:"actor_career",title:"Child Actor",sub:"Parent-managed career · Acting skill",bar:c.actor.skill});
- for(const[k,p]of[["tv",c.actor?.show],["film",c.actor?.film]])if(p)h+=li({a:"go",x:"project|"+k,nav:true,icon:k==="tv"?"tv":"film",art:null,title:p.title,sub:p.part+" · Performance",bar:p.perf});
+ for(const[k,p]of[["tv",c.actor?.show],["film",c.actor?.film]])if(p)h+=li({a:"go",x:"project|"+k,nav:true,icon:k==="tv"?"tv":"film",art:k==="tv"?"tv_season":"film_reel",title:p.title,sub:p.part+" · Performance",bar:p.perf});
  if(!childActorActive()&&c.actor&&(c.actor.show||c.actor.film||(!c.job&&!c.retired&&c.actor.credits.some(x=>x.age>=c.age-2))))h+=li({a:"go",x:"actor",nav:true,icon:"mask",art:"actor_career",title:"Actor",sub:"Your acting career"});
  if(c.dir&&!c.retired&&(c.dir.proj||!c.job&&c.dir.credits.some(x=>x.age>=c.age-2)))h+=li({a:"go",x:"director",nav:true,icon:"film",art:null,title:c.dir.proj?c.dir.proj.title:"Movie Director",sub:c.dir.proj?(c.dir.proj.stage==="prep"?"Directing · Getting ready":"Directing · Filming"):"Your directing career"});
  if(c.biz)h+=li({a:"go",x:"biz",nav:true,icon:"briefcase",title:(c.biz.run?"Owner of ":"CEO of ")+c.biz.name,sub:"Performance",bar:c.biz.perf});
@@ -593,12 +593,12 @@ if(it.lock>C().age)return li({a:"noop",off:true,key:it.key,icon:it.icon,title:it
  return it.nav?li({a:"go",x:it.go,nav:true,key:it.key,icon:it.icon,title:it.t,sub:it.s}):li({a:"do",x:it.act,key:it.key,icon:it.icon,title:it.t,sub:it.s,tag:energyTag(it.e)})}
 // ----- Prison menu (the Activities tab while you're locked up) -----
 function prisonMenu(){const c=C(),pr=prisonOf(),A=PRISON_ACTS,row=(k,ic,art,tint)=>li({a:"prison",x:k,icon:ic,art,title:A[k].name,sub:A[k].sub,tint:tint||""});
- let h=li({a:"psent",icon:"lock",art:null,title:"Sentence",sub:`Behavior · ${pr.left>=60?"life":pr.left+" year"+(pr.left===1?"":"s")+" left"}`,bar:pr.behave,nav:false})
+ let h=li({a:"psent",icon:"lock",title:"Sentence",sub:`Behavior · ${pr.left>=60?"life":pr.left+" year"+(pr.left===1?"":"s")+" left"}`,bar:pr.behave,nav:false})
   +sec("Activities")+row("appeal","scale","prison_appeal")+row("bribe","coin","bribe_guard","y")+row("cry","moon","prison_cry")+row("escape","exit","prison_escape","y")
   +li({a:"go",x:"pgangs",nav:true,icon:"shield",art:"prison_gang",title:"Gangs",sub:pr.gang!=null?PRISON_GANGS[pr.gang].n:"Join a gang"})
   +row("infirmary","cross","prison_infirmary")
   +li({a:"go",x:"pletter",nav:true,icon:"pencil",art:"prison_letter",title:"Letter",sub:"Write to someone"})
-  +li({a:"go",x:"pmind",nav:true,icon:"leaf",art:null,title:"Mind & Body",sub:"Pass the time productively"})
+  +li({a:"go",x:"pmind",nav:true,icon:"leaf",title:"Mind & Body",sub:"Pass the time productively"})
   +li({a:"go",x:"pjobs",nav:true,icon:"wrench",art:"prison_job",title:"Prison Jobs",sub:pr.job!=null?`Working: ${PRISON_JOBS[pr.job].n}`:"Get a prison job"})
   +li({a:"go",x:"pyard",nav:true,icon:"run",art:"prison_yard",title:"Prison Yard",sub:"Respect",bar:pr.respect})
   +li({a:"riot",icon:"bolt",art:"riot",title:"Riot",sub:"Start a riot",tint:"y"})+row("behave","leaf","head_down");
@@ -663,7 +663,7 @@ function groupScreen(id){const c=C(),G=GRPS[id];if(!G)return{title:"Activities",
     if(A.bets&&GAMES[k]&&GAMES[k].table){h+=li({a:"casino",x:k,art:ROW_ART["gamble|"+k],icon:A.icon,title:t,sub:"Take a seat at the table",tag:energyTag(A.e),nav:true});continue}
     if(A.bets){h+=li({a:"menu",x:k,art:ROW_ART["gamble|"+k],icon:A.icon,title:t,sub:s,tag:energyTag(A.e)});if(ui.menu===k)h+=card(null,chips([["100","$100"],["1000","$1,000"],["10000","$10,000"],["all","Everything"]].map(([v,l])=>[`${A.id}|${k}|${v}`,l]),"bet")+ghost("cancel",null,"Cancel"));continue}
     const bar=id==="hobbies"?c.skills[k]:null;
-    const ra=ROW_ART[A.id+"|"+k]||menuArt({title:t});h+=li({a:"do",x:`${A.id}|${k}`,art:ra,noart:ra?0:1,icon:A.icon,title:t,sub:bar!=null?"Tap to practice":s,bar,tag:energyTag(A.e),off:c.age<A.min})}}
+    const ra=ROW_ART[A.id+"|"+k]||menuArt({title:t});h+=li({a:"do",x:`${A.id}|${k}`,art:ra,icon:A.icon,title:t,sub:bar!=null?"Tap to practice":s,bar,tag:energyTag(A.e),off:c.age<A.min})}}
   else h+=li({a:"do",x:A.id,key:"a:"+A.id,icon:A.icon,title:A.t(c.age),sub:c.age<A.min?`Age ${A.min}+`:A.s(c.age),tag:energyTag(A.e),off:c.age<A.min})}
  return{title:G.t,html:h}}
 function lifestyleScreen(){const c=C(),h=c.habits;

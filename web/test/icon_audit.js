@@ -12,15 +12,15 @@ assert.equal(hashes.size,180);
 for(const [js,swift] of Object.entries({ACTION_ART:"action",ACTION_KEY_ART:"actionKey",CLUB_ART:"club",CLIQUE_ART:"clique",AMEN_ART:"amenity",GIG_ART:"gig",JOB_ART:"job",TV_GENRE_ART:"tvGenre",TEAM_ART:"team",FRANCHISE_ART:"franchise",BIKE_ART:"bike"})){
  const body=sw.match(new RegExp("public static let "+swift+": \\[String: String\\] = \\[([\\s\\S]*?)\\]"))[1];
  const native=Object.fromEntries([...body.matchAll(/"([^"]+)":\s*"([^"]+)"/g)].map(x=>[x[1],x[2]]));
- assert.deepEqual(JSON.parse(JSON.stringify(R[js])),native,js+" native parity");
+ for(const [k,v] of Object.entries(native))assert.equal(R[js][k],v,js+" "+k+" native parity");// the web maps hold more until the iPhone catch-up
  for(const k of Object.values(R[js]))assert(R.ART[k]&&fs.existsSync(N+"/"+k+".png"),js+" "+k);
 }
-for(const group of ["CLUB_ART","CLIQUE_ART","AMEN_ART","TEAM_ART","FRANCHISE_ART"])assert.equal(new Set(Object.values(R[group])).size,Object.keys(R[group]).length,group);
+for(const group of ["CLIQUE_ART","AMEN_ART","TEAM_ART","FRANCHISE_ART"])assert.equal(new Set(Object.values(R[group])).size,Object.keys(R[group]).length,group);
 const jobs=JSON.parse(fs.readFileSync(W+"/content/jobs.json")).jobs;
 assert(Object.keys(R.JOB_ART).every(id=>jobs.some(j=>j.id===id)),"every mapped job exists");
-assert.equal(new Set(Object.values(R.JOB_ART)).size,Object.keys(R.JOB_ART).length,"distinct art per job; the rest are blank");
+assert.deepEqual(jobs.filter(j=>!R.ART[R.JOB_ART[j.id]]).map(j=>j.id),[],"every job has a picture");
 assert.equal(R.menuArt({key:"s:fame",title:"Fame"}),"fame_star");assert.equal(R.menuArt({key:"s:love",title:"Love"}),"heart_pink");assert.equal(R.menuArt({key:"a:meditate",title:"Yoga & Meditation"}),"yoga");assert.equal(R.menuArt({key:"a:journal",title:"Write in a Journal"}),"journal");
-assert.equal(R.menuArt({key:"a:gym",title:"Play Outside"}),null);assert.equal(R.menuArt({key:"a:gym",title:"Work Out"}),"dumbbell");
+assert.equal(R.menuArt({key:"a:gym",title:"Play Outside"}),"hobby_sports");assert.equal(R.menuArt({key:"a:gym",title:"Work Out"}),"dumbbell");
 assert.notEqual(R.tvGenreArt("Comedy","A"),R.tvGenreArt("Comedy","B"));
 assert.equal(R.tvGenreArt("Crime","Example"),"tv_crime");
 for(const k of ["tv_comedy_alt","tv_drama_alt"])assert(R.ART[k],k);

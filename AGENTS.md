@@ -106,7 +106,7 @@ Two agents write here, so consistency matters more than personal taste. Copy the
 - **Owner exception (2026-12-21):** movie, TV and voice-acting titles in `CASTING` (`web/src/work.js`, `world.json`) are deliberate parodies of real titles (pun names such as "Top Gum"). Never use the real title itself, and keep character/cast names original.
 - **Owner exception (2026-12-21):** aircraft in `PLANES` / `PLANES_LUX` (`web/src/market.js`, `world.json`) use real models (Cessna, Piper, Cirrus, Gulfstream, Boeing and so on). Same temporary placeholder status as the real car names; replace before release. Dealer names stay original.
 - Sponsor brands, icons and art stay original.
-- **Icons (owner, 2026-12-25):** never put a picture on a button it does not fit, and never use one picture for two features. A new feature without its own art stays blank (web `art:null`, Swift `art: "-"`). `web/test/art_unique.js` checks this.
+- **Icons (owner, 2026-12-25, newest rule):** no button may be blank. Use the picture from the icon bank that fits best. Prefer one that is not used yet, but repeats are fine. This replaces the earlier "leave it blank" and "no repeats" rules. `web/test/art_filled.js` checks it.
 - Players should never tap something and have it "just happen". Actions with a target or a risk open a prompt that explains what's about to happen and lets the player choose.
 
 ## 7. Git
