@@ -38,6 +38,98 @@ final class CoreTests: XCTestCase {
         for _ in 0..<120 { lib.remember(g.pastInfo) }; XCTAssertEqual(lib.past.count, GameLibrary.maxPast)
     }
 
+    /// The same people get the same faces as in the web game (Tests/Fixtures/faces.json, made by web/tools/face_fixture.js).
+    func testFacesMatchTheWeb() throws {
+        let g = try makeGame(), url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures/faces.json")
+        let F = try JSONParser.parse(Data(contentsOf: url))
+        g.c.people = []
+        for x in F["names"].array {
+            g.c.country = x[2].string; let p = FaceRef(first: x[0].string, last: x[1].string)
+            XCTAssertEqual(g.sexOf(p), x[3].string, p.name); XCTAssertEqual(g.cultureDna(p), x[4].ints, p.name)
+            XCTAssertEqual(g.cultureDna(p, adopted: true), x[5].ints, p.name); XCTAssertEqual(g.ownDna(p), x[6].ints, p.name)
+        }
+        g.c.country = "Canada"
+        for (i, x) in F["kids"].array.enumerated() {
+            let a = F["names"][i][4].ints, b = F["names"][i + 1][4].ints, p = FaceRef(first: x[0].string, last: "Lee", g: "male")
+            XCTAssertEqual(g.childDna(p, a, b), x[1].ints); XCTAssertEqual(g.childDna(p, a, nil), x[2].ints)
+            XCTAssertEqual(g.parentDna(p, "Zed Q", a, father: true), x[3].ints); XCTAssertEqual(g.parentDna(p, "Zed Q", a, father: false), x[4].ints)
+        }
+        for x in F["models"].array {
+            let m = g.faceModel(FaceRef(first: "X", g: x[1].string), age: x[2].int, dna: F["names"][x[0].int][4].ints), w = x[3]
+            XCTAssertEqual([m.face, m.eyes, m.brows, m.ears, m.nose, m.mouth, m.hair, m.shirt, m.skin, m.tone, m.eye, m.cloth, m.young], ["face", "eyes", "brows", "ears", "nose", "mouth", "hair", "shirt", "skin", "tone", "eye", "cloth", "young"].map { w[$0].int })
+            XCTAssertEqual(m.beard, w["beard"].bool); XCTAssertEqual(m.gray, w["gray"].double, accuracy: 1e-9); XCTAssertEqual(m.babyScale, w["babyScale"].double)
+        }
+        // A whole family from a save without faces.
+        var c = Character(); c.first = "Ana"; c.last = "Reed"; c.g = "female"; c.country = "Brazil"
+        func P(_ id: String, _ f: String, _ l: String, _ s: String, _ rel: String, _ alive: Bool = true) -> Person { Person(id: id, first: f, last: l, g: s, rel: rel, age: 30, close: 50, alive: alive) }
+        c.people = [P("p1", "Mia", "Reed", "female", "mother"), P("p2", "Tom", "Reed", "male", "father", false), P("p3", "Sam", "Reed", "male", "sibling"), P("p4", "Li", "Wong", "male", "spouse"),
+                    P("p5", "Bo", "Reed", "male", "child"), P("p6", "Fay", "Reed", "female", "child"), P("p7", "Sam", "Reed", "male", "friend")]
+        g.s.c = c; g.s.log = [LogYear(age: 3, e: [LogEntry(text: "You adopted Bo, a 3-year-old boy!")])]
+        g.s.tree = [("Old", 80), ("Tom", 70)].map { Grave(first: $0.0, last: "Reed", g: "male", born: "", country: "Brazil", age: $0.1, cause: nil, net: 0, gen: 1) }
+        g.settleFaces()
+        XCTAssertEqual(g.c.dna, F["fam"]["me"].ints); XCTAssertEqual(g.c.people.map { $0.dna ?? [] }, F["fam"]["people"].array.map { $0.ints }); XCTAssertEqual(g.s.tree?.map { $0.dna ?? [] }, F["fam"]["tree"].array.map { $0.ints })
+    }
+
+    func testFacesStayAndPassOn() throws {
+        let g = try makeGame()
+        for i in 0..<40 {
+            g.newLife(nil, nil, nil); XCTAssertTrue(g.c.people.allSatisfy { $0.dna?.count == 15 })
+            let sp = g.mkPerson("spouse", g.c.g == "male" ? "female" : "male", 30, nil, 90); g.c.people.append(sp); g.settleFaces()
+            let spDna = try XCTUnwrap(g.person(sp.id)?.dna)
+            g.c.age = 30; g.c.preg = Pregnancy(text: "The baby arrived.", twins: i % 2 == 0, dna: spDna); g.s.pending = nil; g.s.pq = nil; g.yBirth()
+            let kid = try XCTUnwrap(g.ppl("child").first), r = { Game.skinRank($0) }, me = try XCTUnwrap(g.c.dna)
+            XCTAssertTrue((min(r(me), r(spDna))...max(r(me), r(spDna))).contains(r(kid.dna!)))
+            let q = try XCTUnwrap(g.s.pending); XCTAssertEqual(q.kind, "babyname"); XCTAssertEqual(q.names?.first, kid.first)
+            g.choose(0); XCTAssertEqual(g.person(kid.id)?.dna, kid.dna)
+            g.c.alive = false; g.c.cause = "old age"; XCTAssertTrue(g.continueAs(kid.id).ok)
+            XCTAssertEqual(g.c.dna, kid.dna); XCTAssertEqual(g.s.tree?.last?.dna, me); XCTAssertEqual(g.c.people[0].dna, me); XCTAssertEqual(g.c.people[1].dna, spDna)
+        }
+    }
+
+    func testNameYourBaby() throws {
+        let g = try makeGame(); g.newLife("Ana", "Reed", "female"); g.c.age = 30; g.c.people = []
+        for (f, id) in [("Max", "k1"), ("Lia", "k2"), ("Noa", "k3")] { g.c.people.append(Person(id: id, first: f, last: "Reed", g: "male", rel: "child", age: 0, close: 90)) }
+        var p = Pending(kind: "babyname", text: "", choices: [PChoice(id: 0, text: "Name them")]); p.ids = ["b0": "k1", "b1": "k2"]
+        p.names = ["Kai", "kai "]; XCTAssertEqual(g.babyNameStop(p), "Give each baby a different name.")
+        p.names = ["noa", "Lia"]; XCTAssertEqual(g.babyNameStop(p), "You already have a child named Noa.")
+        p.names = ["  <b>  mary   ann ", ""]; XCTAssertNil(g.babyNameStop(p))
+        g.s.pending = p; g.choose(0)
+        XCTAssertEqual(g.person("k1")?.first, "B mary ann"); XCTAssertEqual(g.person("k2")?.first, "Lia"); XCTAssertEqual(g.s.log.last?.e.last?.text, "You named the twins B mary ann and Lia.")
+    }
+
+    func testNewLifeStatsAndLook() throws {
+        let g = try makeGame()
+        g.newLife("Ana", "Reed", "female", stats: ["health": 0, "smarts": 91, "charm": 12, "fit": 80, "karma": 7, "mood": 33], look: ["skin": 3, "eye": 4, "tone": 6, "eyes": 11, "brows": 5, "hair": 6])
+        XCTAssertEqual([g.c.st.health, g.c.st.smarts, g.c.iq, g.c.st.charm, g.c.looks, g.c.fit, g.c.karma, g.c.st.mood], [10, 91, 91, 12, 12, 80, 7, 33])
+        let d = try XCTUnwrap(g.c.dna); XCTAssertEqual([d[9], d[11], d[10], d[1], d[2]], [3, 4, 6, 11, 5])
+        XCTAssertEqual(g.faceModel(FaceRef(g.c), age: 25, dna: d, look: g.c.look).hair, 6)
+        g.newLife(nil, nil, nil); XCTAssertNil(g.c.look); XCTAssertEqual(g.c.fit, 55); XCTAssertGreaterThanOrEqual(g.c.st.health, 75)
+    }
+
+    func testTurnBackTheClock() throws {
+        let g = try makeGame()
+        var past = PastYears(), kept: [Int: GameState] = [:]
+        func live(to age: Int) {
+            while g.c.age < age {
+                g.s.pending = nil; g.s.pq = nil; g.c.alive = true; g.c.prison = nil; g.c.st.health = 95; g.c.money = 1000 + g.c.age
+                kept[g.c.age] = g.s; past.add(g.s); g.ageUp()
+            }
+        }
+        live(to: 4)
+        XCTAssertEqual(past.choices(at: 4).map { $0.ago }, [1, 3])
+        live(to: 46)
+        XCTAssertEqual(past.years.count, PastYears.keep)
+        XCTAssertEqual(past.choices(at: 46).map { $0.age }, [45, 43, 41, 36, 31, 26])
+        past = PastYears.read(try JSONEncoder().encode(past)) // through the file
+        XCTAssertNil(past.goBack(to: 12))
+        let back = try XCTUnwrap(past.goBack(to: 36))
+        XCTAssertEqual(back, kept[36]); XCTAssertEqual(back.c.money, 1036)
+        XCTAssertEqual(past.choices(at: 36).map { $0.age }, [35, 33, 31, 26])
+        // Files from before the prompt hold a plain list of whole games.
+        let old = try JSONEncoder().encode([try JSONEncoder().encode(kept[40]!), try JSONEncoder().encode(kept[41]!)])
+        XCTAssertEqual(PastYears.read(old).years.map { $0.age }, [40, 41])
+    }
+
     func testSaveRoundTrip() throws {
         let g = try makeGame()
         for _ in 0..<20 { g.s.pending = nil; g.ageUp() }

@@ -77,9 +77,9 @@ extension Game {
         let sh = heirShare(id), P = sh.plan, gen = (s.gen ?? 1) + 1
         func soldIdx(_ kind: String) -> Set<Int> { Set(P.sold.filter { $0.k == kind }.map { $0.idx }) }
         let ownHome = homeKind == "own", hName = homeName, cars = allCars
-        s.tree = (s.tree ?? []) + [Grave(first: old.first, last: old.last, g: old.g, born: old.born.isEmpty ? old.city : old.born, country: old.country, age: old.age, cause: old.cause, net: netWorth, gen: s.gen ?? 1)]
+        s.tree = (s.tree ?? []) + [Grave(first: old.first, last: old.last, g: old.g, born: old.born.isEmpty ? old.city : old.born, country: old.country, age: old.age, cause: old.cause, net: netWorth, gen: s.gen ?? 1, dna: myDna, look: old.look)]
         var n = Character()
-        n.first = k.first; n.last = k.last.isEmpty ? old.last : k.last; n.g = k.g; n.age = k.age
+        n.first = k.first; n.last = k.last.isEmpty ? old.last : k.last; n.g = k.g; n.age = k.age; n.dna = dnaOf(k)
         n.country = old.country; n.cit = [old.country]; n.city = old.city; n.born = old.city
         n.orient = rnd() < 0.86 ? "straight" : rnd() < 0.5 ? "gay" : "bi"
         n.iq = k.smarts ?? ri(20, 85); n.looks = k.looks ?? ri(20, 90)
@@ -89,7 +89,7 @@ extension Game {
         else if a >= 5 { n.ed.stage = a >= 14 ? "high" : a >= 11 ? "middle" : "elementary"; n.ed.grades = min(95, max(35, n.iq + ri(-10, 15))) }
         // Family: the parent you played is gone, your spouse is now the child's other parent, your other children are their siblings, and the pets come along.
         var par = mkPerson(old.g == "male" ? "father" : "mother", old.g, old.age, old.last, max(50, k.close))
-        par.first = old.first; par.alive = false; par.looks = old.looks; par.smarts = old.st.smarts
+        par.first = old.first; par.alive = false; par.looks = old.looks; par.smarts = old.st.smarts; par.dna = myDna; par.look = old.look
         var fam = [par]
         if var sp = old.people.first(where: { $0.rel == "spouse" && $0.alive }) { sp.rel = sp.g == "male" ? "father" : "mother"; sp.close = ri(55, 90); sp.liveIn = false; fam.append(sp) }
         for p in old.people where p.alive && p.id != k.id {

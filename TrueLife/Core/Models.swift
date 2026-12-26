@@ -47,6 +47,9 @@ public struct Person: Codable, Identifiable, Equatable {
     public var movied: Int? = nil
     public var spent: Int? = nil
     public var played: Int? = nil
+    /// The saved face (see Core/Faces.swift), and a hairstyle picked for a new life.
+    public var dna: [Int]? = nil
+    public var look: [String: Int]? = nil
 }
 
 // MARK: - Character parts
@@ -238,6 +241,7 @@ public struct Inmate: Codable, Equatable, Identifiable {
     public var close: Int
     public var tough: Int
     public var gang: Int? = nil
+    public var dna: [Int]? = nil
 }
 
 /// A case in progress: police → lawyer → plea → verdict.
@@ -447,6 +451,9 @@ public struct Character: Codable, Equatable {
     public var cred: Cred? = nil
     /// True once the "time to drive?" prompt has been shown.
     public var drvAsked: Bool? = nil
+    /// The saved face (see Core/Faces.swift), and a hairstyle picked for this life.
+    public var dna: [Int]? = nil
+    public var look: [String: Int]? = nil
 }
 
 // MARK: - Log
@@ -532,6 +539,8 @@ public struct Pending: Codable, Equatable {
     public var ctx: [String: String]? = nil
     /// Acceptance speech sliders: gratitude, length, smugness (0-100).
     public var sl: [Int]? = nil
+    /// The names typed for new babies.
+    public var names: [String]? = nil
 }
 
 // MARK: - Market (shop stock, regenerated every year)
@@ -614,6 +623,8 @@ public struct Modal: Equatable {
     public var rows: [[String]] = []
     public var meters: [ModalMeter] = []
     public var icon: String? = nil
+    /// The faces on a news card.
+    public var folks: [Person]? = nil
 }
 
 public struct ModalMeter: Equatable, Identifiable {
@@ -626,7 +637,7 @@ public struct ModalMeter: Equatable, Identifiable {
 }
 
 /// What an action returns. `ok == false` means nothing happened.
-public struct Pregnancy: Codable, Equatable { public var text: String; public var twins: Bool }
+public struct Pregnancy: Codable, Equatable { public var text: String; public var twins: Bool; public var dna: [Int]? = nil }
 
 public struct Result: Equatable {
     public var m: String
@@ -685,6 +696,7 @@ public struct AdoptKid: Codable, Equatable, Identifiable {
     public var g: String
     public var age: Int
     public var close: Int
+    public var dna: [Int]? = nil
     public var label: String { "\(first) · \(age > 0 ? "\(age)-year-old" : "baby") \(g == "male" ? "boy" : "girl")" }
 }
 
@@ -725,4 +737,4 @@ public struct RentState: Codable, Equatable {
 }
 
 /// One finished life in the family line.
-public struct Grave: Codable, Equatable { public var first: String, last: String, g: String, born: String, country: String, age: Int, cause: String?, net: Int, gen: Int }
+public struct Grave: Codable, Equatable { public var first: String, last: String, g: String, born: String, country: String, age: Int, cause: String?, net: Int, gen: Int; public var dna: [Int]? = nil, look: [String: Int]? = nil }

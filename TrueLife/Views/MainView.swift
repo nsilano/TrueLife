@@ -24,7 +24,9 @@ struct MainView: View {
                 if let r = store.navRequest { store.navRequest = nil; path.append(r) }
             }
             .onChange(of: store.homeTick) { _, _ in path = [] }
-            .onChange(of: path) { _, p in if p.isEmpty { store.menuOverGrave = false } }
+            .onChange(of: path) { _, p in if p.isEmpty { store.menuOverGrave = false }; store.pagesOpen = !p.isEmpty; store.statNet() }
+            .onChange(of: store.popupKey) { _, _ in store.statNet() }
+            .onAppear { store.pagesOpen = !path.isEmpty; store.statNet() }
         }
         .tint(Theme.yellow)
         .environment(\.barsHeld, store.popupKey != nil)
@@ -66,7 +68,7 @@ struct Header: View {
         let c = store.c, g = store.game
         Button(action: onTap) {
             HStack(spacing: 12) {
-                LifePortrait(PortraitIdentity(c.first + " " + c.last, c.g, c.age), 48)
+                LifePortrait(PortraitIdentity(c), 48)
                 VStack(alignment: .leading, spacing: 0) {
                     Text("\(g.flag(c.country)) \(c.first) \(c.last)").font(Theme.font(20, .bold)).foregroundStyle(Theme.text)
                     Text("\(c.country) · Age \(c.age) · \(g.occupation)").font(Theme.font(13)).foregroundStyle(Theme.muted)
@@ -158,7 +160,7 @@ struct BottomBar: View {
             }.disabled(store.game.s.pending != nil || !store.c.alive)
             .overlay(alignment: .topLeading) {
                 if store.canUndo && store.c.alive && store.settings.undoButton {
-                    Button { store.undo() } label: {
+                    Button { store.openBack() } label: {
                         VStack(spacing: -1) {
                             Image(systemName: "minus").font(.system(size: 15, weight: .heavy))
                             Text("Age").font(Theme.font(10, .heavy))
@@ -166,7 +168,7 @@ struct BottomBar: View {
                             .background(Color(hex: 0xD62F3A), in: Circle())
                             .overlay(Circle().stroke(Theme.panel, lineWidth: 3))
                             .shadow(color: .black.opacity(0.4), radius: 4)
-                    }.buttonStyle(.plain).accessibilityLabel("Undo last year").offset(x: 44, y: 32)
+                    }.buttonStyle(.plain).accessibilityLabel("Turn back the clock").offset(x: 44, y: 32)
                 }
             }
             tab("Relationships", "heart.fill", .people)
@@ -229,7 +231,7 @@ struct DeathView: View {
                             }
                         }
                         if let tree = g.s.tree, !tree.isEmpty {
-                            card("Family line") { ForEach(Array(tree.enumerated()), id: \.offset) { _, t in line("\(Game.genOrd(t.gen)) · \(t.first) \(t.last)", "\(t.age) yrs · \(Fmt.money(t.net))") } }
+                            card("Family line") { ForEach(Array(tree.enumerated()), id: \.offset) { _, t in HStack(spacing: 10) { LifePortrait(PortraitIdentity(t), 38); line("\(Game.genOrd(t.gen)) · \(t.first) \(t.last)", "\(t.age) yrs · \(Fmt.money(t.net))") } } }
                         }
                         Button { picking = true } label: {
                             Text(kids.isEmpty ? "Continue as a Child" : "Continue as a Child (\(kids.count))").font(Theme.font(17, .bold)).foregroundStyle(.white)
@@ -238,7 +240,7 @@ struct DeathView: View {
                         if kids.isEmpty { Text("No living children to continue as.").font(Theme.font(13)).foregroundStyle(Theme.muted) }
                         BlueButton(text: "Start a New Life") { store.quickLife() }
                         BlueButton(text: "Main Menu") { store.openMenuFromGrave() }
-                        if store.canUndo { BlueButton(text: store.undoCount > 1 ? "Undo last year (\(store.undoCount))" : "Undo last year") { store.undo() } }
+                        if store.canUndo { BlueButton(text: "Turn Back the Clock") { store.openBack() } }
                     }.padding(20)
                 }
             }
@@ -292,11 +294,12 @@ struct TombView: View {
     @Environment(GameStore.self) private var store
     var onContinue: () -> Void
     var body: some View {
-        let g = store.game, c = store.c
+        let g = store.game, c = store.c, small = UIScreen.main.bounds.height <= 740
         ScrollView {
             VStack(spacing: 14) {
-                VStack(spacing: 6) {
-                    TombCandle().frame(width: 54, height: 62).padding(.top, 6)
+                VStack(spacing: small ? 4 : 6) {
+                    TombCandle().frame(width: small ? 40 : 54, height: small ? 46 : 62).padding(.top, small ? 0 : 6)
+                    LifePortrait(PortraitIdentity(c), 54)
                     Text("\(c.first) \(c.last)".uppercased()).font(Theme.font(28, .black)).tracking(1.5).foregroundStyle(Color(hex: 0xF4F4F0))
                         .multilineTextAlignment(.center).shadow(color: Color(hex: 0x4A4F50), radius: 0, y: 2)
                     Text("AGED \(c.age) YEAR\(c.age == 1 ? "" : "S")").font(Theme.font(16, .black)).tracking(1.6).foregroundStyle(Color(hex: 0xEDEDE8)).shadow(color: Color(hex: 0x4A4F50), radius: 0, y: 2)
@@ -306,9 +309,9 @@ struct TombView: View {
                     ForEach(g.obituary(), id: \.self) { t in
                         Text(t).font(Theme.font(15)).foregroundStyle(Color(hex: 0xE7E9E6)).multilineTextAlignment(.center).padding(.top, 4)
                     }
-                    TombGrass().frame(height: 52).padding(.horizontal, -22).padding(.top, 10)
+                    TombGrass().frame(height: small ? 38 : 52).padding(.horizontal, -22).padding(.top, 10)
                 }
-                .padding(.horizontal, 22).padding(.top, 26)
+                .padding(.horizontal, 22).padding(.top, small ? 14 : 26)
                 .frame(maxWidth: 360)
                 .background(LinearGradient(colors: [Color(hex: 0x9AA0A0), Color(hex: 0x7E8586), Color(hex: 0x6C7374)], startPoint: .top, endPoint: .bottom))
                 .overlay(alignment: .topLeading) { if let b = g.graveBadge { TombSash(badge: b) } }
@@ -322,15 +325,21 @@ struct TombView: View {
                     SectionTitle("Directing career")
                     ForEach(g.dirFacts, id: \.0) { f in Note(f.0 + ": " + f.1) }
                 }
+            }.padding(20).frame(maxWidth: .infinity)
+        }
+        // Continue stays on screen; a long obituary or career scrolls behind it.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 8) {
                 Button(action: onContinue) {
                     Text("Continue").font(Theme.font(21, .black)).foregroundStyle(.white).frame(maxWidth: 360, minHeight: 54)
                         .background(LinearGradient(colors: [Color(hex: 0x2FB24B), Color(hex: 0x1E9638)], startPoint: .top, endPoint: .bottom), in: Capsule())
                         .overlay(Capsule().stroke(.white, lineWidth: 4)).overlay(Capsule().stroke(Color(hex: 0x1E9638), lineWidth: 3).padding(-3))
                 }.buttonStyle(.plain)
                 if store.canUndo {
-                    Button { store.undo() } label: { Text("Turn back the clock one year").font(Theme.font(16, .bold)).underline().foregroundStyle(Color(hex: 0xF6D24A)) }.buttonStyle(.plain)
+                    Button { store.openBack() } label: { Text("Turn back the clock").font(Theme.font(16, .bold)).underline().foregroundStyle(Color(hex: 0xF6D24A)) }.buttonStyle(.plain)
                 }
-            }.padding(20).frame(maxWidth: .infinity)
+            }.padding(.horizontal, 24).padding(.top, 16).padding(.bottom, 8).frame(maxWidth: .infinity)
+                .background(LinearGradient(stops: [.init(color: Theme.background.opacity(0), location: 0), .init(color: Theme.background, location: 0.14)], startPoint: .top, endPoint: .bottom).ignoresSafeArea())
         }
     }
 }

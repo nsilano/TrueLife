@@ -309,6 +309,8 @@ extension Game {
 public struct SetupForm: Equatable {
     public var first = "", last = "", gender = "male", country = "United States", city = "New York", wealth = ""
     public var adultPreview = false
+    /// Chosen starting stats and face parts; anything missing is left to chance.
+    public var stats: [String: Int] = [:], look: [String: Int] = [:]
     /// The names the game rolled; while they are untouched, changing country/gender re-rolls them to match.
     public var autoFirst = "", autoLast = ""
 }

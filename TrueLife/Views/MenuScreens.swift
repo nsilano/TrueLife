@@ -33,7 +33,7 @@ struct MenuScreen: View {
     }
 }
 
-/// One kept life: initials, name and a line about them.
+/// One kept life: face, name and a line about them.
 struct LifeRow: View {
     @Environment(GameStore.self) private var store
     var life: LifeInfo
@@ -58,7 +58,7 @@ struct LifeAvatar: View {
     var life: LifeInfo
     var size: CGFloat
     var body: some View {
-        LifePortrait(PortraitIdentity(life.first + " " + life.last, life.g, life.age), size)
+        LifePortrait(PortraitIdentity(life), size)
     }
 }
 

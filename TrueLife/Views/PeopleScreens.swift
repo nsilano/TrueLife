@@ -118,7 +118,7 @@ struct MeScreen: View {
         let _ = store.rev
         let g = store.game, c = store.c
         Page(title: "Me") {
-            LifePortrait(PortraitIdentity(c.first + " " + c.last, c.g, c.age), 60)
+            LifePortrait(PortraitIdentity(c), 60)
             Note("\(c.first) \(c.last) · Age \(c.age)\nBorn in \(c.born), \(c.country) · Lives in \(c.city), \(c.country)\n\(g.occupation) · \(g.eduSummary)\nNet worth \(Fmt.money(g.netWorth)) · \(g.wealthTier)")
             SectionTitle("Why your stats are what they are")
             ForEach([("health", "Health"), ("mood", "Mood"), ("smarts", "Smarts"), ("charm", "Charm"), ("fitness", "Fitness"), ("stress", "Stress")], id: \.0) { (k, t) in

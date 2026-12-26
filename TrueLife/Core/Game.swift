@@ -89,6 +89,8 @@ public final class Game {
     var nameKey: String? = nil
     var dealArt: String? = nil
     var quiet = false
+    /// Faces of people known only by name, so the portrait view doesn't work them out on every redraw.
+    var faceCache: [String: ([Int], String)] = [:]
     /// The casino table you're sitting at (not saved).
     public var casino: CasinoSession?
     /// A visit to the race track (not saved).
@@ -368,14 +370,16 @@ public final class Game {
     }
 
     // MARK: New life
-    public func newLife(_ first: String?, _ last: String?, _ gender: String?, country: String? = nil, city: String? = nil, wealth: String? = nil) {
+    /// Stats the player can choose for a new life: key, name, lowest. Anything not chosen is left to chance.
+    public static let startStats: [(key: String, name: String, lo: Int)] = [("health", "Health", 10), ("mood", "Mood", 0), ("smarts", "Smarts", 0), ("charm", "Charm", 0), ("fit", "Fitness", 0), ("karma", "Karma", 0)]
+    public func newLife(_ first: String?, _ last: String?, _ gender: String?, country: String? = nil, city: String? = nil, wealth: String? = nil, stats: [String: Int] = [:], look: [String: Int] = [:]) {
         let fav = s.fav
         s = GameState(rng: Mulberry(seed: UInt32.random(in: 1...UInt32.max)))
         s.fav = fav
-        newLifeSeeded(first, last, gender, country: country, city: city, wealth: wealth)
+        newLifeSeeded(first, last, gender, country: country, city: city, wealth: wealth, stats: stats, look: look)
     }
 
-    func newLifeSeeded(_ first: String?, _ last: String?, _ gender: String?, country: String?, city: String?, wealth: String?) {
+    func newLifeSeeded(_ first: String?, _ last: String?, _ gender: String?, country: String?, city: String?, wealth: String?, stats: [String: Int] = [:], look: [String: Int] = [:]) {
         func clean(_ x: String?) -> String? { let t = String((x ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(20)); return t.isEmpty ? nil : t }
         var c = Character()
         c.g = gender ?? (ch(0.5) ? "male" : "female")
@@ -392,6 +396,17 @@ public final class Game {
         c.iq = ri(20, 85); c.looks = ri(20, 90)
         c.wealth = ["poor", "middle", "rich"].contains(wealth ?? "") ? wealth! : (wpick(["poor", "middle", "rich"]) { ["poor": 30.0, "middle": 55.0, "rich": 15.0][$0]! } ?? "middle")
         c.st = Stats(health: ri(75, 100), mood: ri(60, 90), smarts: c.iq, charm: c.looks, energy: 100)
+        for x in Game.startStats {
+            guard let v = stats[x.key].map({ max(x.lo, clamp($0)) }) else { continue }
+            switch x.key {
+            case "smarts": c.iq = v; c.st.smarts = v
+            case "charm": c.looks = v; c.st.charm = v
+            case "fit": c.fit = v
+            case "karma": c.karma = v
+            default: c.st[x.key] = v
+            }
+        }
+        if let h = look["hair"] { c.look = ["hair": h] }
         if ch(0.04) { c.conds.append("asthma") }
         let momAge = ri(19, 40)
         let mom = mkPerson("mother", "female", momAge, c.last, ri(65, 95))
@@ -408,5 +423,6 @@ public final class Game {
         let sibs = ppl("sibling").map { "\(relLabel($0).lowercased()) \($0.first) (\($0.age))" }
         if !sibs.isEmpty { write("You have an older \(Fmt.list(sibs)).") }
         if hasCond("asthma") { write("You were born with asthma.") }
+        self.c.dna = lookDna(FaceRef(self.c), look); settleFaces()
     }
 }

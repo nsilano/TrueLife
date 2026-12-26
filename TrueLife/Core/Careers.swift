@@ -304,7 +304,7 @@ extension Game {
         var L: [AdoptKid] = []
         for _ in 0..<ri(4, 5) { let g = ch(0.5) ? "male" : "female"; L.append(AdoptKid(id: 0, first: kidName(g, L.map { $0.first }), g: g, age: ri(0, 12), close: ri(60, 90))) }
         L.sort { $0.age < $1.age }
-        for i in L.indices { L[i].id = i }
+        for i in L.indices { L[i].id = i; L[i].dna = cultureDna(FaceRef(first: L[i].first, last: c.last, g: L[i].g), adopted: true) }
         c.adoptPool = L; return L
     }
     func adoptChild(_ arg: String) -> Result {
@@ -312,7 +312,7 @@ extension Game {
         guard let i = Int(arg), let x = c.adoptPool?.first(where: { $0.id == i }) else { return NO("Pick a child to adopt.") }
         c.yr.baby = true; c.money -= Pr.px(15000); c.adoptPool = nil
         if !ch(0.65) { return R("Your adoption application is still pending. The agency said to check back.") }
-        var b = mkPerson("child", x.g, x.age, c.last, x.close); b.first = x.first; c.people.append(b); add("mood", 12); glow(8)
+        var b = mkPerson("child", x.g, x.age, c.last, x.close); b.first = x.first; b.dna = x.dna ?? cultureDna(FaceRef(b), adopted: true); c.people.append(b); add("mood", 12); glow(8)
         return R("You adopted \(b.first), a \(b.age > 0 ? "\(b.age)-year-old" : "baby") \(b.g == "male" ? "boy" : "girl")!")
     }
     func babyBlocked() -> Result? {
@@ -321,10 +321,11 @@ extension Game {
         if ppl("child").count >= 6 { return NO("Your house is full!") }
         return nil
     }
-    func birth(_ text: String, twins: Bool) -> Result {
-        let b = mkPerson("child", nil, 0, c.last, ri(80, 100)); c.people.append(b)
-        var t = "\(text) You welcomed a baby \(b.g == "male" ? "son" : "daughter"), \(b.first)!"
-        if twins && ch(0.12) && ppl("child").count < 6 { let b2 = mkPerson("child", nil, 0, c.last, ri(80, 100)); c.people.append(b2); t += " And a surprise: twins! Meet \(b2.first), your \(b2.g == "male" ? "son" : "daughter")." }
+    func birth(_ text: String, twins: Bool, dna: [Int]? = nil) -> Result {
+        func baby() -> Person { var b = mkPerson("child", nil, 0, c.last, ri(80, 100)); b.dna = childDna(FaceRef(b), myDna, dna ?? dnaOf(partner)); c.people.append(b); return b }
+        let b = baby()
+        var t = "\(text) You welcomed a baby \(b.g == "male" ? "son" : "daughter")!"
+        if twins && ch(0.12) && ppl("child").count < 6 { let b2 = baby(); t += " And a surprise: twins! You also have a \(b.g == b2.g ? "second " : "")\(b2.g == "male" ? "son" : "daughter")." }
         add("mood", 12); glow(8)
         return R(t)
     }
@@ -332,7 +333,33 @@ extension Game {
     func yBirth() {
         guard let p = c.preg, c.alive else { return }
         c.preg = nil; c.yr.baby = true
-        write(birth(p.text, twins: p.twins).m)
+        let n = c.people.count, r = birth(p.text, twins: p.twins, dna: p.dna), L = Array(c.people[n...]), two = L.count > 1, it = L[0].g == "male" ? "him" : "her"
+        write(r.m)
+        var q = Pending(kind: "babyname", id: "babyname", title: two ? "Twins!" : "A New Baby!", cat: "Family", text: r.m + (two ? " What will you name them?" : " What will you name \(it)?"), choices: [PChoice(id: 0, text: two ? "Name them" : "Name \(it)")])
+        for (i, b) in L.enumerated() { q.ids["b\(i)"] = b.id }
+        q.tone = "yes"; q.names = L.map { $0.first }
+        queueP(q)
+    }
+    /// The babies a naming prompt is about.
+    public func babies(_ p: Pending) -> [Person] { p.ids.keys.sorted().compactMap { person(p.ids[$0]!) } }
+    /// The names as they will be used: tidied, up to 20 characters. An empty box means the suggested name.
+    func babyNames(_ p: Pending) -> [String] {
+        babies(p).enumerated().map { i, b in
+            let t = (p.names?[safeIdx: i] ?? "").split { $0.isWhitespace || "<>{}".contains($0) }.joined(separator: " "), s = String(t.prefix(20))
+            return s.isEmpty ? b.first : s.prefix(1).uppercased() + s.dropFirst()
+        }
+    }
+    /// Why these baby names can't be used, or nil.
+    public func babyNameStop(_ p: Pending) -> String? {
+        let n = babyNames(p).map { $0.lowercased() }, ids = Set(p.ids.values)
+        if Set(n).count < n.count { return "Give each baby a different name." }
+        return ppl("child").first { !ids.contains($0.id) && n.contains($0.first.lowercased()) }.map { "You already have a child named \($0.first)." }
+    }
+    public func newBabyNames(_ p: Pending) -> [String] { babies(p).reduce(into: []) { $0.append(kidName($1.g, $0)) } }
+    func resolveBabyName(_ p: Pending) {
+        let n = babyNames(p), L = babies(p); guard !L.isEmpty else { return }
+        for (i, b) in L.enumerated() { if let k = c.people.firstIndex(where: { $0.id == b.id }) { c.people[k].first = n[i] } }
+        write(L.count > 1 ? "You named the twins \(n.joined(separator: " and "))." : "You named your \(L[0].g == "male" ? "son" : "daughter") \(n[0]).")
     }
     func fertility(_ kindIn: String = "treat") -> Result {
         let kind = kindIn.isEmpty ? "treat" : kindIn
@@ -359,7 +386,7 @@ extension Game {
         let over = Double(max(0, c.age - 33))
         let p = kind == "surrogate" ? 0.92 : kind == "ivf" ? max(0.25, 0.8 - over * 0.03) : max(0.15, 0.65 - over * 0.03)
         if !ch(p) { return R(kind == "ivf" ? "The IVF cycle didn't take this time. The doctors say to try again." : "The treatment didn't work this time. The doctors say to keep trying.") }
-        c.preg = Pregnancy(text: kind == "surrogate" ? "A surrogate carried your child to term." : kind == "ivf" ? "The IVF cycle worked." : "The clinic's treatment worked.", twins: kind == "ivf")
+        c.preg = Pregnancy(text: kind == "surrogate" ? "A surrogate carried your child to term." : kind == "ivf" ? "The IVF cycle worked." : "The clinic's treatment worked.", twins: kind == "ivf", dna: dnaOf(partner))
         return R(kind == "surrogate" ? "A surrogate is carrying your child. The baby is due in about nine months." : kind == "ivf" ? "The IVF cycle worked! The baby is due in about nine months." : "The treatment worked! The baby is due in about nine months.")
     }
     func pray() -> Result {

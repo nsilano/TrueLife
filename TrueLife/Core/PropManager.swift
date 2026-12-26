@@ -4,6 +4,7 @@ public struct PropManager: Codable, Equatable {
     public var name: String, tag: String
     public var lvl: Int, pct: Int, skill: Int, since: Int
     public var found = 0, out = 0, insp = 0, repairs = 0, fee = 0, raised = 0, held = 0, care = 0
+    public var dna: [Int]? = nil
 }
 public struct PMSet: Codable, Equatable { public var minCr = 600, markup = 0; public var auto = false }
 public struct PMCand: Codable, Equatable { public var name: String, tag: String, does: String; public var lvl: Int, pct: Int, skill: Int }

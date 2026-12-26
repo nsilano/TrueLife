@@ -214,6 +214,7 @@ extension Game {
     func choose0(_ i: Int) {
         guard let p = s.pending else { return }
         s.pending = nil
+        if p.kind == "babyname" { resolveBabyName(p); return }
         if p.kind == "childactor" { resolveChildActor(i); return }
         if p.kind == "visa" { resolveVisa(p, i); return }
         if p.kind == "bizev" { bizResolve(p, i); return }

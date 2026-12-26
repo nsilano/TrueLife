@@ -518,7 +518,7 @@ struct CastingScreen: View {
                     if agent || data != nil {
                         ForEach(0..<3,id:\.self) { i in
                             let c = g.T("CASTING")["agent"][i]
-                            let face = PortraitIdentity(agent ? c[0].string : data!.1[i], "", agent ? c[5].int : 30)
+                            let face = PortraitIdentity(agent ? c[0].string : data!.1[i], agent ? c[5].int : 30)
                             Row(portrait: face, icon:"id",art:"-",title:agent ? c[0].string:data!.1[i],sub:(hired == i ? "Hired · ":"")+(agent ? String(c[2].int)+"% commission":Fmt.money(g.teamFee(i))+"/yr")+" · "+(agent ? "Callbacks":data!.2),bar:agent ? c[4].int:g.teamSkill(i),off:hired != nil && hired != i) { choose("teamCandidate|"+k+":"+String(i)) }
                         }
                     }

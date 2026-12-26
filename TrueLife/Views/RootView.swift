@@ -79,9 +79,13 @@ struct PopupHost: View {
     var body: some View {
         let _ = store.rev
         ZStack {
-            if let p = store.game.s.pending {
+            if store.backYears != nil {
+                Color(hex: 0x050B14).opacity(0.88).ignoresSafeArea().transition(.opacity)
+                ClockPopup().transition(Motion.popup())
+            } else if let p = store.game.s.pending {
                 Color.black.opacity(0.6).ignoresSafeArea().transition(.opacity)
-                if p.kind == "moveout", p.mo != nil { MoveOutPopup(p: p).id(p.text).transition(Motion.popup()) }
+                if p.kind == "babyname" { BabyNamePopup(p: p).id(p.text).transition(Motion.popup("yes")) }
+                else if p.kind == "moveout", p.mo != nil { MoveOutPopup(p: p).id(p.text).transition(Motion.popup()) }
                 else if p.kind == "award", p.step == 2 { SpeechPopup(p: p).transition(Motion.popup()) }
                 else { EventPopup(p: p).id(store.popupKey).transition(Motion.popup(p.type == "love" ? "love" : p.tone ?? "")) }
             } else if let rc = store.game.race {
@@ -149,19 +153,16 @@ struct PopupHost: View {
 struct EventPopup: View {
     @Environment(GameStore.self) private var store
     var p: Pending
-    private var eventFace: PortraitIdentity? {
-        if p.person != nil { return nil }
-        for key in p.ids.keys.sorted() {
-            if let id = p.ids[key], let person = store.game.person(id), person.rel != "pet" { return PortraitIdentity(person) }
-        }
-        if let stranger = p.words["stranger"] { return PortraitIdentity(stranger) }
-        return PortraitIdentity.speaker(p.who, p.text, store.c.people)
+    private var eventFaces: [PortraitIdentity] {
+        if p.person != nil { return [] }
+        let names = [p.words["stranger"] ?? "", p.ctx?["rival"] ?? ""] + (p.rows ?? []).filter { $0.count > 1 && ["tenant", "applicant", "director", "agent", "co-star", "employee", "friend", "partner", "child"].contains($0[0].lowercased()) && $0[1].contains(" ") && !$0[1].contains { $0.isNumber || $0 == "$" } }.map { $0[1] }
+        return store.game.promptPeople(p.title + " " + p.text, who: p.who, ids: p.ids.keys.sorted().compactMap { p.ids[$0] } + [p.cid].compactMap { $0 }, names: names).map { PortraitIdentity($0) }
     }
 
     var body: some View {
         let isLove = p.type == "love", isMeet = p.kind == "meet"
         let border = isMeet ? (isLove ? Theme.pink : Theme.yellow) : (p.tone == "friend" ? Theme.yellow : p.tone == "yes" ? Color(hex: 0x2FB36B) : Theme.ember)
-        PopupBox(border: border, banner: p.who != nil ? (p.whoRel ?? "") : (p.cat.isEmpty ? "Life" : p.cat), bannerName: p.who, portrait: eventFace, bannerColor: border, title: p.title.isEmpty ? "Something happened" : p.title, icon: isMeet ? (isLove ? "heart" : "chat") : "spark",
+        PopupBox(border: border, banner: p.who != nil ? (p.whoRel ?? "") : (p.cat.isEmpty ? "Life" : p.cat), bannerName: p.who, faces: eventFaces, bannerColor: border, title: p.title.isEmpty ? "Something happened" : p.title, icon: isMeet ? (isLove ? "heart" : "chat") : "spark",
                  art: p.kind == "legacy" ? Art.legacy(p.mode) : p.kind == "fan" ? (p.mode == "mail" ? "actor_fan_mail" : "actor_private_security") : ["trial": "gavel", "arrest": "police_badge", "lawyer": "lawyer", "plea": "plea", "riot": "riot", "nolicense": "pulled_over", "carpet": "red_carpet", "award": "award_trophy", "scandal": "paparazzi", "fan": "fame_star"][p.kind]) {
             VStack(spacing: 9) {
                     Text(p.text).font(Theme.font(14)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 14)
@@ -218,7 +219,7 @@ struct MoveOutPopup: View {
     @State private var sel = 0
 
     var body: some View {
-        PopupBox(border: Theme.ember, banner: p.whoRel ?? "Tenant", bannerName: p.who, portrait: PortraitIdentity.speaker(p.who, p.text, store.c.people), bannerColor: Theme.ember, title: p.title.isEmpty ? "Tenant Moved Out" : p.title, icon: "house.fill") {
+        PopupBox(border: Theme.ember, banner: p.whoRel ?? "Tenant", bannerName: p.who, faces: store.game.promptPeople(p.text, who: p.who).map { PortraitIdentity($0) }, bannerColor: Theme.ember, title: p.title.isEmpty ? "Tenant Moved Out" : p.title, icon: "house.fill") {
             VStack(spacing: 9) {
                 Text(p.text).font(Theme.font(14)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 14)
                 if let rows = p.rows { PopupRows(rows: rows) }
@@ -298,12 +299,12 @@ struct ResultPopup: View {
 
     var body: some View {
         let border = m.tone == "yes" ? Color(hex: 0x2FB36B) : m.tone == "no" ? Theme.ember : Theme.ember
-        PopupBox(border: border, banner: m.kicker, portrait: PortraitIdentity.speaker(nil, m.body, store.c.people), bannerColor: border, title: m.title, icon: m.icon ?? (m.tone == "no" ? "x" : "spark"), art: m.art) {
+        PopupBox(border: border, banner: m.kicker, faces: (m.folks ?? store.game.promptPeople(m.title + " " + m.body)).map { PortraitIdentity($0) }, bannerColor: border, title: m.title, icon: m.icon ?? (m.tone == "no" ? "x" : "spark"), art: m.art) {
             VStack(spacing: 12) {
                 Text(m.body).font(Theme.font(16)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 18)
                 ForEach(m.bars) { b in
                     HStack {
-                        StatBarRow(label: b.label, value: b.value, color: b.inverted ? Theme.coral : nil, from: b.value - b.delta, good: (b.delta > 0) != b.inverted)
+                        StatBarRow(label: b.label, value: b.value, color: b.inverted ? Theme.coral : nil, from: store.pagesOpen ? b.value : b.value - b.delta, good: (b.delta > 0) != b.inverted)
                         Text(Fmt.signed(b.delta)).font(Theme.font(12, .bold)).foregroundStyle((b.delta > 0) != b.inverted ? Theme.green : Theme.coral).frame(width: 34, alignment: .trailing)
                     }.padding(.horizontal, 18)
                 }
@@ -326,7 +327,7 @@ struct BuyPopup: View {
     @State private var shares: [Int] = []
 
     var body: some View {
-        PopupBox(banner: info.who?.1 ?? info.cat, bannerName: info.who?.0, portrait: PortraitIdentity.speaker(info.who?.0, info.title + " " + info.desc, store.c.people), title: info.title, icon: info.icon, art: info.art) {
+        PopupBox(banner: info.who?.1 ?? info.cat, bannerName: info.who?.0, faces: store.game.promptPeople(info.title + " " + info.desc, who: info.who?.0).map { PortraitIdentity($0) }, title: info.title, icon: info.icon, art: info.art) {
             VStack(spacing: 12) {
                 Text(info.desc).font(Theme.font(16)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 18)
                 VStack(spacing: 0) {

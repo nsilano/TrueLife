@@ -182,7 +182,7 @@ struct PropMgrScreen: View {
         Page(title: "Property Manager") {
             if let m = c.pm {
                 let rev = c.props.reduce(0) { $0 + g.rentOf($1) }
-                LifePortrait(PortraitIdentity(m.name), 56)
+                LifePortrait(PortraitIdentity(m), 56)
                 Note("Manager: \(m.name) · \(m.tag)\nCut of the rent: \(m.pct)% · Fee per property: up to \(Fmt.money(g.pmRetainer(m.lvl)))/yr (0.1% value cap)\nProperties: \(c.props.count) · Estimated yearly cost: \(Fmt.money(g.pmFee(rev, m)))")
                 SectionTitle("Last year")
                 Note("Tenants found: \(m.found) · Move-outs handled: \(m.out)\nInspections: \(m.insp) · Repairs: \(m.repairs) · Rents raised: \(m.raised) · Held back: \(m.held)\nTenant care visits: \(m.care) · Fees paid: \(Fmt.money(m.fee))")
@@ -386,13 +386,13 @@ struct EmployeesScreen: View {
                     SectionTitle(hired ? "Hired" : "Available to Hire")
                     if property {
                         NavigationLink(value: Route.propMgr) {
-                            Row(portrait: store.c.pm.map { PortraitIdentity($0.name) }, icon: "id", title: "Property Manager", sub: store.c.pm.map { $0.name + " · " + $0.tag } ?? "Hire someone to run your rentals", nav: true)
+                            Row(portrait: store.c.pm.map { PortraitIdentity($0) }, icon: "id", title: "Property Manager", sub: store.c.pm.map { $0.name + " · " + $0.tag } ?? "Hire someone to run your rentals", nav: true)
                         }.buttonStyle(.plain)
                     }
                     ForEach(roles, id: \.self) { k in
                         if let d = Game.staffCatalog[k] {
                             NavigationLink(value: Route.staff(k)) {
-                                Row(portrait: g.employee(k).map { PortraitIdentity($0.name) }, icon: d.icon, art: "-", title: d.title, sub: (g.employee(k)?.name ?? "Hire") + " · " + Fmt.money(g.staffSalary(k)) + "/yr", nav: true)
+                                Row(portrait: g.employee(k).map { PortraitIdentity($0) }, icon: d.icon, art: "-", title: d.title, sub: (g.employee(k)?.name ?? "Hire") + " · " + Fmt.money(g.staffSalary(k)) + "/yr", nav: true)
                             }.buttonStyle(.plain)
                         }
                     }
@@ -411,7 +411,7 @@ struct EmployeeScreen: View {
         if let d = Game.staffCatalog[k] {
             Page(title: d.title) {
                 let m = g.employee(k)
-                if let m { LifePortrait(PortraitIdentity(m.name), 56) }
+                if let m { LifePortrait(PortraitIdentity(m), 56) }
                 Note((m?.name ?? "Not hired") + " · " + Fmt.money(g.staffSalary(k)) + "/yr" + (d.fee > 0 ? " · " + Fmt.money(g.staffFee(k)) + "/trip" : "") + "\n" + d.desc)
                 if let m = m {
                     SectionTitle("Activity")

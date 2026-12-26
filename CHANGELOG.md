@@ -209,6 +209,31 @@ _Last updated: 2026-12-25 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ## [Unreleased]
 
+### Added (iPhone catch-up with the web game) – 2026-12-26, Claude
+**What the owner asked for:** build features on the web first and bring the iPhone app up to date in batches.
+
+**What changed for the player (iPhone):**
+- Turn back the clock: 1, 3, 5, 10, 15 or 20 years ago, from the minus button and the headstone. A saved life keeps its own past years.
+- Faces are the same as on the web: they fit the name, country and gender, families look related, and a face never changes once saved. The family line shows faces.
+- New life: the CUSTOMIZE row with the Attributes and Appearance pages.
+- "A New Baby!" and "Twins!": name your own baby.
+- The +/- beside the main bars is the total since you last saw them; result popups over a menu keep their bars still.
+- Headstone: portrait added; Continue and Turn back the clock stay on screen.
+- Prompts show the face of everyone they name (several faces stand in a row).
+
+**How it works (code):**
+- Swift: `Core/Faces.swift` (twin of "Inherited faces" in `web/src/engine.js`, plus `faceModel` and `promptPeople`), `Core/PastYears.swift`, `Views/ClockPopup.swift`, `Views/BabyNamePopup.swift`, `Views/LifePortrait.swift`, `Views/NewLifeView.swift`, `App/GameStore.swift` (`statNet`, `nameBabies`, `yearsKeep/Take/Drop`), `Core/Game.swift` (`newLife` stats and look), `Core/Careers.swift` (`birth`, `yBirth`, `babyNameStop`, `resolveBabyName`).
+- Web: `web/tools/export_world.js` also exports `LOOKS_OF`, `COUNTRY_LOOKS`, `NAMED_WOMEN`, `NAMED_MEN`; new `web/tools/face_fixture.js`. The game itself is unchanged.
+- New optional save fields: `dna` on the player, people, inmates, staff, manager, pregnancy, adoption list, family line and saved lives; `look`; `Pending.names`.
+
+**Web ↔ Swift parity:** in progress on the side branch; see the backlog.
+
+**Tests:** `testFacesMatchTheWeb` compares Swift faces with `Tests/Fixtures/faces.json` made by the web game (exact match); `testFacesStayAndPassOn`, `testNameYourBaby`, `testNewLifeStatsAndLook`, `testTurnBackTheClock` and all others pass (184).
+
+**Files touched:** see the commit.
+
+**Not done / follow-ups:** news cards, director round two and writing talent are next.
+
 ### Changed (Movie director and writing go live, with director news on the prompt cards) – 2026-12-25, Claude
 **What the owner asked for:** "Yeah, push all that live", answering whether to release the director career with writing.
 

@@ -3,6 +3,7 @@ import Foundation
 /// Who a kept life belongs to, for the lists in the main menu. Web twin: `lifeInfo` in web/src/ui.js.
 public struct LifeInfo: Codable, Equatable, Identifiable {
     public var id: String, first: String, last: String, g: String, country: String, age: Int, occ: String, money: Int
+    public var dna: [Int]? = nil, look: [String: Int]? = nil
     public var name: String { "\(first) \(last)" }
 }
 
@@ -51,7 +52,7 @@ extension Game {
         let l = UUID().uuidString; s.lid = l; return l
     }
     public var lifeInfo: LifeInfo {
-        LifeInfo(id: lifeId, first: c.first, last: c.last, g: c.g, country: c.country, age: c.age, occ: occupation, money: c.money)
+        LifeInfo(id: lifeId, first: c.first, last: c.last, g: c.g, country: c.country, age: c.age, occ: occupation, money: c.money, dna: myDna, look: c.look)
     }
     public var pastInfo: PastLife {
         var i = lifeInfo; i.occ = graveCareer

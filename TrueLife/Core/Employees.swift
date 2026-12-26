@@ -9,6 +9,7 @@ public struct Employee: Codable, Equatable {
     public var certs: [String]? = nil
     public var paidSalary: Int? = nil
     public var socialAge: Int? = nil, investAge: Int? = nil
+    public var dna: [Int]? = nil
 }
 
 public struct PilotProfile {

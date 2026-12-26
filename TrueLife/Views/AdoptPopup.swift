@@ -9,7 +9,7 @@ struct AdoptPopup: View {
     var body: some View {
         let opts = pool.map { (String($0.id), $0.label) }
         let kid = pool.first { String($0.id) == pick } ?? pool.first
-        PopupBox(banner: "Adoption", portrait: kid.map { PortraitIdentity($0.first + " " + store.c.last, $0.g, $0.age) }, title: "Choose a Child", icon: "baby") {
+        PopupBox(banner: "Adoption", portrait: kid.map { PortraitIdentity($0, last: store.c.last) }, title: "Choose a Child", icon: "baby") {
             VStack(spacing: 12) {
                 Text("The agency introduced you to \(pool.count) children. Adoption costs \(Fmt.money(Pr.px(15000))).").font(Theme.font(13)).foregroundStyle(Theme.text).multilineTextAlignment(.center)
                 Text("Which child?").font(Theme.font(12, .bold)).foregroundStyle(Theme.blue).frame(maxWidth: .infinity, alignment: .leading)

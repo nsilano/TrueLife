@@ -277,6 +277,8 @@ struct PopupBox<Inner: View>: View {
     var banner: String? = nil
     var bannerName: String? = nil
     var portrait: PortraitIdentity? = nil
+    /// The people a prompt is about: one takes the picture's place, more stand in a row under the title.
+    var faces: [PortraitIdentity] = []
     var bannerColor: Color = Theme.ember
     var title: String
     var icon: String = "sparkles"
@@ -298,13 +300,16 @@ struct PopupBox<Inner: View>: View {
                 }.padding(.top, 34).padding(.leading, 70).padding(.trailing, -5)
             }
             HStack(spacing: 10) {
-                Group { if let portrait { LifePortrait(portrait, 38) } else if art != nil { IconTile(icon: icon, art: art, size: 34) } else {
+                Group { if let portrait = portrait ?? (faces.count == 1 ? faces[0] : nil) { LifePortrait(portrait, 38) } else if art != nil { IconTile(icon: icon, art: art, size: 34) } else {
                 Image(systemName: Row.symbol(icon)).font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.yellow)
                     .frame(width: 30, height: 30).background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 9)) } }
                     .scaleEffect(on ? 1 : 0.3).rotationEffect(.degrees(on ? 0 : -14)).opacity(on ? 1 : 0)
                     .animation(.spring(response: 0.4, dampingFraction: 0.55).delay(Motion.swapWait + 0.12), value: opened)
                 Text(title).font(Theme.font(18, .bold)).foregroundStyle(Theme.sky).multilineTextAlignment(.center)
             }.padding(.horizontal, 14).padding(.top, banner == nil ? 24 : 2)
+            if portrait == nil && faces.count > 1 {
+                HStack(spacing: 4) { ForEach(Array(faces.prefix(7).enumerated()), id: \.offset) { LifePortrait($0.element, 36) } }.modifier(RiseIn(delay: 0.05))
+            }
             Group { if scrolls { PopupScroll { VStack(spacing: 12) { content() }.padding(.bottom, 4) } } else { content() } }.modifier(RiseIn(delay: 0.11))
             if let popupClose { BlueButton(text: popupCloseLabel, action: popupClose).padding(.horizontal, 22).modifier(RiseIn(delay: 0.2)) }
         }
@@ -408,6 +413,7 @@ struct Dropdown: View {
 
 /// Popup meters: labels share one width so every bar starts at the same spot, with tight spacing.
 struct PopupMeters: View {
+    @Environment(GameStore.self) private var store
     var items: [(String, Int)]
     var tones: [String: String] = [:]
     var deltas: [String: Int] = [:]
@@ -420,7 +426,7 @@ struct PopupMeters: View {
                     Text(m.0).font(Theme.font(14, .bold)).foregroundStyle(Theme.text).frame(width: w, alignment: .trailing)
                     let d = deltas[m.0]
                     LiveBar(value: m.1, color: tones[m.0] == "yes" ? Theme.green : tones[m.0] == "no" ? Theme.coral : tones[m.0] == "intensity" ? Color(hex: 0x59C2FF) : Theme.barColor(m.0 == "Craziness" ? 100 - m.1 : m.1),
-                            from: d.map { m.1 - $0 }, good: d.map { ($0 > 0) != inverted.contains(m.0) }, track: Color(hex: 0x26292B), square: true).frame(height: 14)
+                            from: d.map { store.pagesOpen ? m.1 : m.1 - $0 }, good: d.map { ($0 > 0) != inverted.contains(m.0) }, track: Color(hex: 0x26292B), square: true).frame(height: 14)
                     if let d { Text(Fmt.signed(d)).font(Theme.font(12, .bold)).foregroundStyle(d == 0 ? Theme.muted : (d > 0) != inverted.contains(m.0) ? Theme.green : Theme.coral).frame(width: 34, alignment: .trailing) } else if !deltas.isEmpty { Color.clear.frame(width: 34, height: 1) }
                 }
             }

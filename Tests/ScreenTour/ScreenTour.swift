@@ -40,14 +40,14 @@ struct Tour {
     private func clean() {
         let g = store.game
         g.s.pending = nil; g.s.pq = nil; g.s.fight = nil; g.s.rent = nil; g.casino = nil; g.race = nil; g.notices = []; g.verdict = nil
-        store.modalQueue = []; store.modal = nil; store.buy = nil; store.exam = nil; store.loanDraft = nil; store.tripKind = nil
+        store.backYears = nil; store.modalQueue = []; store.modal = nil; store.buy = nil; store.exam = nil; store.loanDraft = nil; store.tripKind = nil
         store.relocateOpen = false; store.emigrateOpen = false; store.proposeFor = nil; store.upgradeFor = nil; store.toast = nil
         store.menuOverGrave = false; store.financesOpen = false; store.adoptOpen = false; store.listing = nil; store.crimeForm = nil; store.navRequest = nil
     }
     private func life(_ age: Int, money: Int = 90_000_000) {
         clean(); store.form.country = "United States"; store.form.city = "New York"; store.startLife()
         let g = store.game
-        while g.c.alive && g.c.age < age { g.s.pending = nil; g.c.st.health = 90; g.ageUp() }
+        while g.c.alive && g.c.age < age { g.s.pending = nil; g.c.st.health = 90; store.ageUp() }
         g.c.alive = true; g.c.cause = nil; g.c.prison = nil; g.c.fugitive = false; g.c.retired = false; g.c.money = money; g.c.st.health = 90; g.c.yr = YearFlags()
         clean(); store.changed()
     }
@@ -58,8 +58,14 @@ struct Tour {
         func open(_ n: String, _ r: Route) { L.append((n, { store.navRequest = r; store.changed() })) }
         let g = store.game
         add("setup") { store.startOver() }
+        add("setup_picked") { store.startOver(); store.form.country = "Norway"; store.form.adultPreview = true; store.form.stats = ["smarts": 80, "karma": 20]; store.form.look = ["tone": 6]; store.form.first = "Ingrid"; store.form.last = "Hansen"; store.form.gender = "female" }
+        add("setup_stats") { store.setupPage = "stats" }
+        add("setup_look") { store.setupPage = "look" }
         add("child_main") { life(8, money: 40) }
         for (n, r) in [("work", Route.work), ("activities", .activities), ("people", .people), ("schoolinfo", .schoolinfo), ("classmates", .classmates), ("faculty", .faculty)] { open("child_" + n, r) }
+        add("norway_people") { store.startOver(); store.form.country = "Norway"; store.form.city = "Oslo"; store.startLife(); store.navRequest = .people; store.changed() }
+        add("nigeria_people") { store.startOver(); store.form.country = "Nigeria"; store.form.city = "Lagos"; store.startLife(); store.navRequest = .people; store.changed() }
+        add("japan_people") { store.startOver(); store.form.country = "Japan"; store.form.city = "Tokyo"; store.startLife(); store.navRequest = .people; store.changed() }
         add("teen_main") { life(15, money: 400) }
         for (n, r) in [("work", Route.work), ("clubs", .schoolClubs), ("cliques", .schoolCliques), ("parttime", .partTime), ("gigs", .gigs)] { open("teen_" + n, r) }
         add("adult_main") {
@@ -101,6 +107,8 @@ struct Tour {
         for i in 0..<10 { add("event_\(i)") { let e = g.events.filter { !($0.choices ?? []).isEmpty && $0.minAge <= 30 && $0.maxAge >= 30 }; if let x = e[safe: (i * 37) % max(1, e.count)] { g.present(x) }; store.changed() } }
         for i in 0..<6 { add("ageup_\(i)") { g.c.st.health = 90; store.ageUp() } }
         add("choose") { if let x = g.events.first(where: { !($0.choices ?? []).isEmpty && $0.minAge <= 30 && $0.maxAge >= 30 }) { g.present(x); store.choose(0) } }
+        add("pop_babyname") { life(30); g.c.preg = Pregnancy(text: "The baby you were expecting arrived.", twins: false); g.yBirth(); store.changed() }
+        add("pop_babyname_stop") { g.c.preg = Pregnancy(text: "The IVF cycle worked.", twins: true); while g.s.pending == nil || g.s.pending!.ids.count < 2 { g.s.pending = nil; g.c.people.removeAll { $0.rel == "child" }; g.c.preg = Pregnancy(text: "The IVF cycle worked.", twins: true); g.yBirth() }; store.changed() }
         // Actor
         for p in ["actor", "audition", "tv", "film", "voice", "actorteam", "universe", "endorsements", "actorcontacts", "actorlegacy", "honors", "genres", "credits", "otherwork"] {
             add("actor_" + p) { g.c.job = nil; if g.c.actor == nil { _ = g.devActorSkill(); _ = g.devSaga() }; store.navRequest = .casting(p); store.changed() }
@@ -125,7 +133,11 @@ struct Tour {
         // Prison and death
         add("prison_main") { life(32); g.c.prison = Prison(total: 9, left: 7, crime: "burglary"); store.changed() }
         for (n, r) in [("activities", Route.activities), ("prison", .prison), ("mind", .pmind), ("jobs", .pjobs), ("gangs", .pgangs), ("letter", .pletter), ("yard", .pyard)] { open("prison_" + n, r) }
+        add("pop_clock") { life(46); store.openBack() }
+        add("pop_clock_went_back") { store.openBack(); store.backYears = 10; store.goBack() }
+        add("pop_clock_young") { life(4); store.openBack() }
         add("death_stone") { life(70); g.c.alive = false; g.c.cause = "old age"; store.changed() }
+        add("death_clock") { store.openBack() }
         add("death_menu") { store.openMenuFromGrave() }
         add("death_past") { store.menuOverGrave = true; store.navRequest = .pastLives; store.changed() }
         add("death_past_life") { store.menuOverGrave = true; store.navRequest = .pastLife("now"); store.changed() }
