@@ -3,9 +3,10 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
+_Last updated: 2026-12-26 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Web + Swift source: 535 approved menu icons added, including all 270 business products. See the latest entry for verification limits.
 - Stress test of the newest features (2026-12-26, newest entry): six small bugs fixed on web, plus illnesses and events that came at impossible ages (anxiety at 1). Minimum ages live in `COND_AGE`, `EV_WHO` and `EV_NOPET` in `web/src/engine.js`. The iPhone app still needs the debt, currency and age fixes.
 - Portraits (web + Swift source) grow from newborn proportions into inherited adult contours, then develop age lines.
 - **The iPhone app is level with the web game as of 2026-12-26 (newest entry).** That covers the director career round two, writing talent, news cards, naming babies, new-life attributes and appearance, family faces, Turn back the clock and the filled-in icons. Older lines below that call these "web only" or "Swift pending" are out of date.
@@ -209,6 +210,24 @@ _Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Added (business, director and menu icon sheets) – 2026-12-26, ChatGPT
+**What the owner asked for:** Push the approved artwork for missing and repeated menu icons, especially Business.
+
+**What changed for the player:**
+- Individual pictures for 13 business sectors, 90 industries, 270 product types, company management and employee actions. New art for directing, writing, TV work, school, staff and activities. No gameplay, odds, layout or save changes.
+
+**How it works (code):**
+- Web: art_fn.js maps stable industry IDs, product types and action titles. work.js supplies context for company and staff rows. ui.js and screens2.js distinguish active TV work. Rebuilt art.js and index.html.
+- Swift: Art.swift mirrors lookup tables. BusinessScreens and WorkScreens use the matching pictures. The 535 transparent 256px assets are tl26_000 through tl26_534. Some art is reserved for matching titles that may appear only in prompts or future rows.
+
+**Web ↔ Swift parity:** Both sources updated. Identical PNG files.
+
+**Tests:** icon_audit.js passed for 1,386 matching assets. Updated icon_audit_render.js passed for all 535 distinct embedded images, sector, industry and product coverage, and coffee company, product and staff rows. Swift not compiled. Chromium unavailable for mobile taps.
+
+**Files touched:** CHANGELOG.md, web/assets/icons/tl26_*.png, TrueLife/Resources/Icons/tl26_*.png, web/src/{art,art_fn,work,ui,screens2}.js, web/dist/index.html, web/test/icon_audit_render.js, TrueLife/Core/Art.swift, TrueLife/Views/{BusinessScreens,WorkScreens}.swift.
+
+**Not done / follow-ups:** Check Business and Movie Director on device. Dynamic rows can still reuse artwork.
+
 ### Fixed (two engine tests that failed by chance) – 2026-12-26, Claude
 **What the owner asked for:** Nothing directly. Bugs that are found can be fixed and pushed without asking.
 
@@ -3820,6 +3839,24 @@ _Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` ·
 **Not done / follow-ups:** Wait for the first GitHub Actions run to complete. The expected site URL is `https://nsilano.github.io/TrueLife/`. The claude.ai artifact is not updated by this workflow.
 
 ## [Unreleased] – Social media: six apps, post types, verification, sponsorships (web + Swift)
+### Added (business, director and menu icon sheets) – 2026-12-26, ChatGPT
+**What the owner asked for:** Push the approved artwork for missing and repeated menu icons, especially Business.
+
+**What changed for the player:**
+- Individual pictures for 13 business sectors, 90 industries, 270 product types, company management and employee actions. New art for directing, writing, TV work, school, staff and activities. No gameplay, odds, layout or save changes.
+
+**How it works (code):**
+- Web: art_fn.js maps stable industry IDs, product types and action titles. work.js supplies context for company and staff rows. ui.js and screens2.js distinguish active TV work. Rebuilt art.js and index.html.
+- Swift: Art.swift mirrors lookup tables. BusinessScreens and WorkScreens use the matching pictures. The 535 transparent 256px assets are tl26_000 through tl26_534. Some art is reserved for matching titles that may appear only in prompts or future rows.
+
+**Web ↔ Swift parity:** Both sources updated. Identical PNG files.
+
+**Tests:** icon_audit.js passed for 1,386 matching assets. Updated icon_audit_render.js passed for all 535 distinct embedded images, sector, industry and product coverage, and coffee company, product and staff rows. Swift not compiled. Chromium unavailable for mobile taps.
+
+**Files touched:** CHANGELOG.md, web/assets/icons/tl26_*.png, TrueLife/Resources/Icons/tl26_*.png, web/src/{art,art_fn,work,ui,screens2}.js, web/dist/index.html, web/test/icon_audit_render.js, TrueLife/Core/Art.swift, TrueLife/Views/{BusinessScreens,WorkScreens}.swift.
+
+**Not done / follow-ups:** Check Business and Movie Director on device. Dynamic rows can still reuse artwork.
+
 
 ### Changed (remove stale artifact wording from the rules) – 2026-12-18, Claude
 **What the owner asked for:** make sure Claude's standing workflow reflects the ChatGPT + GitHub Pages setup.
@@ -4664,6 +4701,24 @@ _Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - Swift: new `title2` on `Row`, `JobRow` and `WorkScreen` rewritten to match; Core `makeStock` removes duplicates; new test `testStoresHaveNoDuplicateListings` (12 tests pass).
 
 ## [Unreleased] – Purchase popups and real car names as placeholders (web v8 + Swift)
+### Added (business, director and menu icon sheets) – 2026-12-26, ChatGPT
+**What the owner asked for:** Push the approved artwork for missing and repeated menu icons, especially Business.
+
+**What changed for the player:**
+- Individual pictures for 13 business sectors, 90 industries, 270 product types, company management and employee actions. New art for directing, writing, TV work, school, staff and activities. No gameplay, odds, layout or save changes.
+
+**How it works (code):**
+- Web: art_fn.js maps stable industry IDs, product types and action titles. work.js supplies context for company and staff rows. ui.js and screens2.js distinguish active TV work. Rebuilt art.js and index.html.
+- Swift: Art.swift mirrors lookup tables. BusinessScreens and WorkScreens use the matching pictures. The 535 transparent 256px assets are tl26_000 through tl26_534. Some art is reserved for matching titles that may appear only in prompts or future rows.
+
+**Web ↔ Swift parity:** Both sources updated. Identical PNG files.
+
+**Tests:** icon_audit.js passed for 1,386 matching assets. Updated icon_audit_render.js passed for all 535 distinct embedded images, sector, industry and product coverage, and coffee company, product and staff rows. Swift not compiled. Chromium unavailable for mobile taps.
+
+**Files touched:** CHANGELOG.md, web/assets/icons/tl26_*.png, TrueLife/Resources/Icons/tl26_*.png, web/src/{art,art_fn,work,ui,screens2}.js, web/dist/index.html, web/test/icon_audit_render.js, TrueLife/Core/Art.swift, TrueLife/Views/{BusinessScreens,WorkScreens}.swift.
+
+**Not done / follow-ups:** Check Business and Movie Director on device. Dynamic rows can still reuse artwork.
+
 
 - **Every purchase now shows a popup first** instead of a separate listing page, matching the reference: coloured category banner (Car, Property, Aircraft, Boat, Jewelry, Instrument, Bicycle), icon and title, "Buy this brand new … today!" line, a striped details table, blue buttons and a round close X (Esc and tapping outside also close it). Menus still use full pages for navigation; only the act of buying uses a popup.
   - **Cars:** Price, Status (New/Used), Color, Type, Racing Class (D–S), Mileage (used), Condition, Yearly Expense, Trade-in value; buttons "Apply for a car loan" and "Buy it with cash".

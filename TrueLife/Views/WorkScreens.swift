@@ -8,7 +8,7 @@ struct WorkScreen: View {
         Page(title: "Occupation") {
             if g.childActorActive { NavigationLink(value: Route.casting("actor")) { Row(icon:"film",art:"actor_career",title:"Child Actor",sub:"Parent-managed career · Acting skill",bar:c.actor?.skill ?? 0,nav:true) }.buttonStyle(.plain) }
             if let p = c.actor?.show {
-                NavigationLink(value: Route.casting("project|tv")) { Row(icon:"tv",art:"tv_season",title:p.title,sub:p.part + " · Performance",bar:p.perf,nav:true) }.buttonStyle(.plain)
+                NavigationLink(value: Route.casting("project|tv")) { Row(icon:"tv",art:"tl26_168",title:p.title,sub:p.part + " · Performance",bar:p.perf,nav:true) }.buttonStyle(.plain)
             }
             if let p = c.actor?.film {
                 NavigationLink(value: Route.casting("project|film")) { Row(icon:"film",art:"film_reel",title:p.title,sub:p.part + " · Performance",bar:p.perf,nav:true) }.buttonStyle(.plain)
@@ -383,7 +383,7 @@ struct CastingScreen: View {
                     if let r = a.rival { Note("Rival: \(r.name) · you lead \(r.l) to \(r.w)") }
                     if a.show != nil || a.film != nil {
                         SectionTitle("Current work")
-                        if let sh = a.show { link("project|tv","tv",sh.title,"\(sh.part) (\(sh.role)) · Season \(sh.season)",art:"tv_season") }
+                        if let sh = a.show { link("project|tv","tv",sh.title,"\(sh.part) (\(sh.role)) · Season \(sh.season)",art:"tl26_168") }
                         if let fl = a.film { link("project|film","film",fl.title,"\(fl.part) (\(fl.role)) · " + (fl.voice == true ? "Recording" : "In production"),art:"film_reel") }
                     }
                     if let u = a.universe { SectionTitle("Franchise"); link("universe","star",u.stage == "offered" && u.comeback != true ? "\"" + g.uDef(u)["code"].string + "\"" : g.uDef(u)["world"].string,u.stage == "signed" ? g.uHero(u)[0].string + " · \(g.uPlural(u,u.n)) of \(u.total)" : u.stage == "offered" ? "Offer closes on your birthday" : g.uStage(u),art:"franchise_shield") }
@@ -405,7 +405,7 @@ struct CastingScreen: View {
                     let tv = page == "project|tv"
                     let members = (tv ? a.show?.cast : a.film?.cast) ?? []
                     Row(icon:"id",art:"acting_part",title:(tv ? a.show?.part : a.film?.part) ?? "",sub:((tv ? a.show?.role : a.film?.role) ?? "") + " · Performance",bar:tv ? a.show?.perf : a.film?.perf) { choose("details") }
-                    Row(icon:tv ? "tv":"film",art:tv ? "tv_season":"film_reel",title:(tv ? a.show?.title : a.film?.title) ?? "",sub:tv ? "Season \(a.show?.season ?? 1) · Popularity" : "In production · releases next year",bar:tv ? a.show?.pop : (a.film?.pop ?? a.film?.score)) { choose("details") }
+                    Row(icon:tv ? "tv":"film",art:tv ? "tl26_168":"film_reel",title:(tv ? a.show?.title : a.film?.title) ?? "",sub:tv ? "Season \(a.show?.season ?? 1) · Popularity" : "In production · releases next year",bar:tv ? a.show?.pop : (a.film?.pop ?? a.film?.score)) { choose("details") }
                     SectionTitle("On set", art: "on_set_section")
                     NavigationLink(value: Route.casting("cast")) { Row(icon:"people",art:"cast_member",title:"Cast & Crew",sub:"Relationships",bar:g.actorCastBond(members),nav:true) }.buttonStyle(.plain)
                     Row(icon:"book",art:"develop_character",title:"Develop Character",sub:"Explore your character’s motivations",off:g.yrCount(g.projectUseKey("developTV", tv)) > 0) { choose("developPrompt") }
