@@ -449,7 +449,7 @@ function pleaPrompt(){const k=S.case;
 // Guilty: a sure, light sentence. No contest: a little heavier. Not guilty: a trial, where your lawyer's skill decides, but losing costs more.
 function resolvePlea(p,i){const k=S.case,c=C();if(!k)return;S.case=null;const L=k.law||0,D=TRIAL_DEF[L],[lo,hi]=k.years,fr=fineRange(),cr=chargeList(k);let pos;
  if(i===1){write(`You pleaded not guilty to ${cr}, and the case went to trial.`);
-  const sevHit=hi<=0?-.05:hi<=1?0:hi<=8?.04:hi<=20?.1:.16,chance=D.chance-sevHit+(c.st.smarts-50)/400+(c.st.charm-50)/600-.05*Math.min(4,c.record-1)-.04*(k.charges.length-1);
+  const sevHit=hi<=0?-.05:hi<=1?0:hi<=8?.04:hi<=20?.1:.16,chance=D.chance-sevHit+(c.st.smarts-50)/400+(c.st.charm-50)/600+(c.karma-50)/600-.05*Math.min(4,c.record-1)-.04*(k.charges.length-1);
   if(ch(Math.max(.03,chance))){write(L===2?"Your lawyers tore the prosecution apart. Not guilty!":L===1?"Your lawyer found holes in the case. The jury found you not guilty.":"Against the odds, the jury found you not guilty!");add("mood",10);c.record=Math.max(0,c.record-1);crimeResult("Not guilty");return verdict("Not Guilty!","yes")}
   pos=Math.min(1,D.pos[0]+rnd()*(D.pos[1]-D.pos[0])+.05);write("The jury found you guilty.")}
  else{pos=Math.max(0,(i===0?PLEA_POS[0]+rnd()*(PLEA_POS[1]-PLEA_POS[0]):.25+rnd()*.2)-.05*L);write(i===0?`You pleaded guilty to ${cr}.`:`You pleaded no contest to ${cr}.`)}
@@ -473,7 +473,7 @@ function resolveTrial(p,i){const c=C();if(!p.v2)i=i+1;const[lo,hi]=p.years,fr=fi
  else write("You were assigned a public defender.");
  // Bigger crimes are harder to get dismissed.
  const sevHit=hi<=0?-.05:hi<=1?0:hi<=8?.04:hi<=20?.1:.16;
- const chance=D.chance-sevHit+(c.st.smarts-50)/400+(c.st.charm-50)/600-.05*Math.min(4,c.record-1);
+ const chance=D.chance-sevHit+(c.st.smarts-50)/400+(c.st.charm-50)/600+(c.karma-50)/600-.05*Math.min(4,c.record-1);
  if(ch(Math.max(.03,chance))){write(k===2?"Your lawyer tore the prosecution apart. The charges were dismissed!":k===1?"Your lawyer found a hole in the case. The charges were dropped.":"Against the odds, the jury found you not guilty!");add("mood",10);c.record=Math.max(0,c.record-1);crimeResult("Charges dismissed");return verdict(k===0?"Not Guilty!":"Charges Dismissed!","yes")}
  const pos=D.pos[0]+rnd()*(D.pos[1]-D.pos[0]);
  if(p.fine){const amt=Math.round((fr[0]+(fr[1]-fr[0])*pos)*repeatMult());c.money-=amt;crimeResult("Fined "+money(amt));write(`You were found guilty and fined ${money(amt)}.`);return verdict("Guilty","no")}
@@ -601,7 +601,7 @@ function payModal(kind,j,oldTitle,oldSalary){const pct=Math.round((j.salary/oldS
  return kind==="raise"?{kicker:"Raise",art:"cash",title:"Raise approved!",tone:"yes",bars:[],body:`Your title: ${jobTitle(j)}\n\nSalary: ${money(oldSalary)} → ${money(j.salary)} a year\nRaise: +${pct}%`}
  :{kicker:"Promotion",art:"medal",title:"You were promoted!",tone:"yes",bars:[],body:`New title: ${jobTitle(j)}\nPrevious title: ${oldTitle}\nEmployer: ${j.emp||"your company"}\n\nSalary: ${money(oldSalary)} → ${money(j.salary)} a year\nRaise: +${pct}%`}}
 function promo(bonus){const j=C().job;if(!j)return R("You don't have a job.",false);if(!canPromote(j))return R("You're already at the top here.",false);if(j.asked)return R("You already asked this year.",false);
- return act(0,()=>{j.asked=true;const p=(j.perf>=60?.2+(j.perf-60)/80+j.yal*.05:.04)+(bonus||0);
+ return act(0,()=>{j.asked=true;const p=((j.perf>=60?.2+(j.perf-60)/80+j.yal*.05:.04)+(bonus||0))*swing("promo",.6);
   if(ch(p)){const ot=jobTitle(j),os=j.salary;j.level++;j.yal=0;j.salary=tr(j.salary*130/100);add("mood",8);glow(3);return R(`You asked for a promotion and got it! You're now a ${jobTitle(j).toLowerCase()}.`,true,payModal("promo",j,ot,os))}
   j.perf=clamp(j.perf-3);add("mood",-4);return R(`You asked for a promotion. Your boss said "not this year."`)})}
 function quit(){const j=C().job;if(!j)return R("You don't have a job.",false);return act(0,()=>{endJob();calm(8);return R(`You quit your job as ${jobTitle(j).toLowerCase()}.`)})}

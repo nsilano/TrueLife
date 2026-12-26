@@ -54,7 +54,11 @@
       "fame": -2
      }
     }
-   ]
+   ],
+   "lean": {
+    "charm": 0.4,
+    "karma": 0.4
+   }
   },
   {
    "id": "f_paparazzi",
@@ -106,7 +110,8 @@
        "charm": -2
       },
       "fame": -4
-     }
+     },
+     "stat": "charm"
     }
    ]
   },
@@ -163,7 +168,10 @@
       "fame": -1
      }
     }
-   ]
+   ],
+   "lean": {
+    "karma": -0.6
+   }
   },
   {
    "id": "f_stalker",
@@ -261,7 +269,11 @@
      "text": "Decline",
      "result": "You said you were busy that night."
     }
-   ]
+   ],
+   "lean": {
+    "charm": 0.4,
+    "karma": 0.4
+   }
   },
   {
    "id": "f_young_fan",
@@ -307,7 +319,11 @@
       "fame": -2
      }
     }
-   ]
+   ],
+   "lean": {
+    "charm": 0.4,
+    "karma": 0.4
+   }
   },
   {
    "id": "f_scam_brand",
@@ -357,7 +373,10 @@
       "fame": -12
      }
     }
-   ]
+   ],
+   "lean": {
+    "karma": -0.6
+   }
   },
   {
    "id": "f_talk_show",
@@ -391,7 +410,8 @@
        "mood": -6
       },
       "fame": -5
-     }
+     },
+     "stat": "charm"
     },
     {
      "text": "Decline",
@@ -475,7 +495,8 @@
        "health": -6,
        "mood": -3
       }
-     }
+     },
+     "stat": "charm"
     },
     {
      "text": "Step away from the fight",
@@ -678,9 +699,13 @@
      },
      "effects": {
       "fame": 1
-     }
+     },
+     "stat": "charm"
     }
-   ]
+   ],
+   "lean": {
+    "karma": -0.6
+   }
   },
   {
    "id": "f_award",
@@ -710,7 +735,8 @@
       "stats": {
        "mood": -3
       }
-     }
+     },
+     "stat": "charm"
     },
     {
      "text": "Skip it",
@@ -758,7 +784,11 @@
       "karma": -2
      }
     }
-   ]
+   ],
+   "lean": {
+    "charm": 0.4,
+    "karma": 0.4
+   }
   },
   {
    "id": "f_fan_tattoo",

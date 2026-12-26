@@ -418,6 +418,55 @@ function factors(){
  return{F,T};
 }
 
+// ---------- Stats shape the life ----------
+// LINKS is the one place that says what each stat does. Each part of life lists the stats behind it and how strongly each one counts,
+// from -1 to 1. The Me screen reads the same table to show the player. Third entry: true when more of it is bad.
+const STAT_MID={health:80,mood:60,smarts:50,charm:50,fitness:45,stress:35,energy:75,karma:50,popularity:35};
+const LINKS={
+ friends:["Making friends",{charm:.35,smarts:.1,karma:.15,mood:.15,energy:.1,stress:-.1}],
+ keep:["Keeping friends and family close",{karma:.25,mood:.2,charm:.15,stress:-.3}],
+ popular:["Popularity at school and work",{charm:.45,smarts:.2,fitness:.15,mood:.15,karma:.1,stress:-.05}],
+ love:["Dates and romance",{charm:.4,fitness:.2,mood:.15,smarts:.1,karma:.1,health:.05}],
+ grades:["School grades",{smarts:.6,mood:.15,health:.1,energy:.1,stress:-.2}],
+ hired:["Getting hired",{smarts:.35,charm:.25,mood:.1,karma:.1,fitness:.05,health:.05}],
+ promo:["Raises and promotions",{charm:.25,smarts:.15,karma:.1,mood:.1,stress:-.1}],
+ work:["Doing well at work",{health:.2,mood:.15,energy:.15,stress:-.25}],
+ ill:["Getting sick",{health:-.35,fitness:-.2,mood:-.1,stress:.25},true],
+ death:["Risk of dying",{health:-.25,fitness:-.15,stress:.1},true],
+ trouble:["Bad luck",{karma:-.35,energy:-.1,smarts:-.1,stress:.1},true],
+ court:["Luck in court",{smarts:.25,charm:.2,karma:.2}],
+ invest:["Investment returns",{smarts:.3,stress:-.1}]};
+const statNow=k=>{const c=C();return k==="fitness"?c.fit:k==="stress"?c.stress:k==="karma"?c.karma:k==="popularity"?crowd():c.st[k]};
+/** What is ordinary at this age: a fit and healthy 80-year-old is judged against other 80-year-olds. */
+const statMid=k=>{const a=C().age;return k==="health"?Math.min(80,healthBase(a)-8):k==="energy"?Math.min(75,energyBase(a)-25):k==="fitness"?Math.max(15,45-Math.max(0,a-30)*.6):STAT_MID[k]};
+/** How far a stat is from ordinary: 0 is average, 1 is as high as it goes, -1 as low. */
+const edge=k=>{const v=statNow(k),m=statMid(k);return v>=m?(v-m)/(100-m):(v-m)/m};
+/** What actually drives the job: strong backs for hands-on work, charm for dealing with people, smarts for the rest. */
+const JOB_STATS={military:{fitness:.2,smarts:.1},public:{fitness:.15,smarts:.15},trades:{fitness:.15,smarts:.15},retail:{charm:.2,smarts:.1},office:{charm:.15,smarts:.15},arts:{charm:.2,smarts:.1},special:{charm:.2,fitness:.1},starter:{charm:.15,smarts:.15},education:{smarts:.2,charm:.1},legal:{smarts:.2,charm:.1}};
+const linkStats=k=>k==="work"?{...LINKS.work[1],...(JOB_STATS[C().job?.sector]||{smarts:.3})}:LINKS[k][1];
+/** The pull of all the stats on one part of life, about -1 to 1. Being both good-looking and bright counts for more than either alone. */
+function pull(k){let n=0;const L=linkStats(k);for(const s in L)n+=L[s]*edge(s);if(k==="popular"||k==="friends")n+=.2*Math.max(0,Math.min(edge("charm"),edge("smarts")));return Math.max(-1,Math.min(1,n))}
+/** 1 for an ordinary person, up to 1+size for the best stats and 1-size for the worst. */
+const swing=(k,size=1)=>1+size*pull(k);
+/** Rounds a small number up or down at random, so a tenth of a point still counts over the years. */
+const drift=n=>Math.floor(n+rnd());
+/** How liked you are where you spend your days, 0 to 100. */
+const crowd=()=>inSchool()||inCollege()?schoolPop():C().job?popularity():STAT_MID.popularity;
+/** Whether a part of life matters yet: no job worries for a six-year-old. */
+const linkOn=id=>{const c=C(),s=inSchool()||inCollege();return id==="grades"?s:id==="popular"?s||!!c.job:id==="work"||id==="promo"?!!c.job:id==="hired"||id==="love"?c.age>=14:id==="invest"||id==="court"?c.age>=18:true};
+/** What one stat is doing for the player right now, for the Me screen: [part of life, words, good or bad]. */
+function statDoes(k){const e=edge(k),out=[];
+ for(const id in LINKS){const w=linkStats(id)[k];if(!w||!linkOn(id))continue;
+  const n=w*e,a=Math.abs(n),good=(n>0)!==!!LINKS[id][2];out.push([LINKS[id][0],a<.03?"No effect":(LINKS[id][2]?(n>0?"More likely":"Less likely"):(n>0?"Helps":"Hurts"))+(a>=.15?LINKS[id][2]?", a lot":" a lot":a<.07?", a little":""),a<.03?0:good?1:-1])}
+ return out}
+// An event's "lean" says which stats make it come up more (or, below 0, less) often.
+function leanMul(e){let m=1;for(const k in e.lean||{})m*=Math.max(.15,1+e.lean[k]*edge(k));return Math.min(3,m)}
+/** The odds of a risky choice: a choice's "stat" moves them by up to 25 points either way. */
+const choiceOdds=x=>x.chance==null?1:x.stat?Math.max(.05,Math.min(.97,x.chance+.25*edge(x.stat))):x.chance;
+/** The small line on a choice button when one of your stats opened it up or changes its odds. */
+function choiceNote(x){const r=x.only&&x.requires?.minStats;if(r)return"Thanks to your "+Object.keys(r).join(" and ");
+ if(x.chance==null||!x.stat)return"";const e=edge(x.stat);return Math.abs(e)<.3?"":`Your ${x.stat} ${e>0?"help":"hurt"}${x.stat==="smarts"?"":"s"} here`}
+
 // ---------- Aging ----------
 function mortality(a){if(a<1)return.002;if(a<50)return.0006;return.0012*Math.exp((a-50)/9.5)}
 
@@ -476,6 +525,7 @@ function yStats(){const c=C(),{T}=factors();
  c.st.charm=clamp(c.st.charm+(t2.charm-c.st.charm)*.25);
  c.st.smarts=clamp(c.st.smarts+(t2.smarts-c.st.smarts)*.3);
  c.st.energy=factors().T.energy;
+ if(c.statDev)for(const k in c.statDev)devPut(k,c.statDev[k]);// held by the developer console
  c.calm=Math.max(0,tr(c.calm/2));c.glow=Math.max(0,tr(c.glow/2));
  c.surgery=Math.max(0,c.surgery-1);c.fresh=Math.max(0,tr(c.fresh/2));
  if(c.age>25&&c.learn>0)c.learn=Math.max(0,c.learn-.5)}
@@ -488,7 +538,7 @@ function ySchool(){const c=C(),a=c.age,e=c.ed;
  else if(a===18&&e.stage==="high"){e.stage="finished";
   if(e.grades>=22){e.diploma=true;add("mood",8);c.glow+=4;write(e.grades>=85?"You graduated from high school with honors!":"You graduated from high school!","+8 Mood");if(!c.prison)queueP({kind:"grad",id:"grad",title:"You Graduated!",cat:"School",text:`You graduated from high school${e.grades>=85?" with honors":""}! What's next for you?`,choices:[{i:0,text:"Go to college",ok:true},{i:1,text:"Join the workforce",ok:true},{i:2,text:"Join the military",ok:true},{i:3,text:"Take some time off",ok:true}]})}
   else tell("school","Your grades weren't good enough to graduate high school.",{h:"No diploma",p:75,tone:"no"});return}
- if(inSchool()||inCollege()){const t=Math.min(95,c.st.smarts+6);e.grades=clamp(e.grades+tr((t-e.grades)/4)+ri(-5,5)-(c.st.energy<25?4:0)-(c.habits.drink==="heavy"?6:0));
+ if(inSchool()||inCollege()){const t=Math.min(97,c.st.smarts+6+Math.round((pull("grades")-.6*edge("smarts"))*20));e.grades=clamp(e.grades+tr((t-e.grades)/4)+ri(-5,5)-(c.st.energy<25?4:0)-(c.habits.drink==="heavy"?6:0));
   c.learn=Math.min(40,c.learn+(e.grades>=50?3:1.5));
   if(e.grades<25&&ch(.4))write("Your report card was rough this year.")}
  tickSchool();
@@ -510,7 +560,7 @@ function yWork(){const c=C(),j=c.job;if(!j)return;
  if(j.sector)c.exp[j.sector]=(c.exp[j.sector]||0)+(j.partTime?.5:1);
  if(j.grants&&j.years>=j.grants.years&&!c.lic[j.grants.lic]){c.lic[j.grants.lic]=true;write(j.grants.text||"You earned a license!","+"+LICENSES[j.grants.lic].name)}
  if(j.danger&&ch(j.danger*6)){if(ch(.1)){die("injuries sustained in the line of duty");return}add("health",-ri(6,14));add("mood",-6);tell("health",pick(["You were hurt during a training exercise.","A deployment left you with scars you can't see and a few you can.","You took a hard hit on duty and spent weeks recovering."]),{d:"Health down",h:"Hurt on duty",p:60,tone:"no"})}
- let d=ri(-8,5)+tr((c.st.smarts-50)/15);if(c.st.mood<30)d-=4;if(c.st.energy<25)d-=4;if(c.addict.alcohol>60)d-=6;
+ let d=ri(-8,5)+drift(pull("work")*10);if(c.st.mood<30)d-=4;if(c.st.energy<25)d-=4;if(c.addict.alcohol>60)d-=6;
  if(j.hours==="heavy"){add("stress",4);d+=2}else if(j.hours==="light")add("stress",-2);
  if(c.ed.degree||c.ed.grades>=85)d+=1;
  const mate=alive().find(p=>p.rel==="spouse"||p.rel==="partner");if(mate){if(mate.close>=70)d+=2;else if(mate.close<35)d-=3}
@@ -531,7 +581,7 @@ function yWork(){const c=C(),j=c.job;if(!j)return;
   else if(ch(Math.min(.85,.12+(35-j.perf)/50+.2*(j.low-1)))){endJob();add("mood",-12);tell("work",`You were fired from your job as ${jobTitle(j).toLowerCase()} for poor performance.`,{d:MINUS+"12 Mood",h:"You're fired",p:75,tone:"no"});return}
   else write("Your boss is watching your performance closely. Your job is on the line.")
  }else j.low=0;
- if(j.perf>=75&&j.yal>=2&&canPromote(j)&&ch(Math.min(.9,(j.promo??.35)*(j.perf>=90?1.4:1)*(c.ed.diploma?1:.7)*(c.ed.degree||c.ed.grades>=85?1.15:1)))){const ot=jobTitle(j),os=j.salary;j.level++;j.yal=0;j.salary=tr(j.salary*(j.mult||1.3));NOTICES.push(payModal("promo",j,ot,os));add("mood",8);c.glow+=3;write(`You were promoted to ${jobTitle(j)}!`,`Salary ${money(j.salary)} · +8 Mood`)}
+ if(j.perf>=75&&j.yal>=2&&canPromote(j)&&ch(Math.min(.9,(j.promo??.35)*swing("promo",.6)*(j.perf>=90?1.4:1)*(c.ed.diploma?1:.7)*(c.ed.degree||c.ed.grades>=85?1.15:1)))){const ot=jobTitle(j),os=j.salary;j.level++;j.yal=0;j.salary=tr(j.salary*(j.mult||1.3));NOTICES.push(payModal("promo",j,ot,os));add("mood",8);c.glow+=3;write(`You were promoted to ${jobTitle(j)}!`,`Salary ${money(j.salary)} · +8 Mood`)}
 }
 
 // Family and partners carry weight every year: a good home steadies you, a bad one or nobody at all wears you down.
@@ -552,7 +602,7 @@ function yPeople(){const c=C(),notes=[];let hit=0;
    if((p.rel==="mother"||p.rel==="father"))inherit(p,notes);
    continue}
   const dec={mother:[0,3],father:[0,3],sibling:[0,3],friend:[1,5],cast:[0,4],partner:[0,4],spouse:[0,4],child:[0,2],pet:[0,2]}[p.rel];
-  p.close=clamp(p.close-ri(dec[0],dec[1])-(c.prison?ri(2,6):0));
+  p.close=clamp(p.close-Math.max(0,ri(dec[0],dec[1])-(p.rel==="pet"?0:drift(pull("keep")*2)))-(c.prison?ri(2,6):0));
   if(p.rel==="child"&&p.age===18)notes.push([`Your ${relLabel(p).toLowerCase()} ${p.first} turned 18 and moved out.`,{h:"All grown up",ic:"home",who:[clone(p)]}])}
  const leaving=new Set();
  for(const p of alive()){
@@ -601,11 +651,11 @@ function diseaseRisks(){const c=C(),a=c.age,h=c.habits;
  R.migraines=a>=10&&a<60?.006*(c.stress>60?2:1):0;
  return R}
 function yDisease(){const c=C(),R=diseaseRisks();
- for(const id in R){if(hasCond(id)||!condAge(id)||!ch(R[id]))continue;c.conds.push(id);
+ for(const id in R){if(hasCond(id)||!condAge(id)||!ch(R[id]*swing("ill",.5)))continue;c.conds.push(id);
   const n=CONDS[id].name.toLowerCase();
   const why={lung_cancer:" Years of smoking caught up with you.",liver_disease:" The drinking took its toll.",obesity:" Junk food and the couch caught up with you.",heart_disease:c.habits.diet==="junk"?" Your diet didn't help.":"",depression:"",anxiety:""}[id]||"";
   const k=CONDS[id];tell("health",id==="depression"?"A heavy fog settled over you. You were diagnosed with depression.":id==="obesity"?"Your doctor told you that you're now medically obese."+why:`You were diagnosed with ${n}.`+why,{d:"Got "+n,h:k.h>=5?"Bad news from the doctor":"A diagnosis",p:k.h>=5?80:["depression","anxiety"].includes(id)?60:45,tone:"no",row:[k.name,[["Health",k.h*4],["Mood",k.m],["Energy",k.e]].filter(x=>x[1]).map(x=>x[0]+" "+MINUS+x[1]).join(" · ")],foot:k.dc?"A doctor may be able to treat it. You'll find one under Activities.":""})}
- if(c.age>=2&&ch(.07)){const id=ch(.6)?"cold":"flu";if(!hasCond(id)){c.conds.push(id);write(id==="cold"?"You caught a nasty cold.":"You came down with the flu.","Got "+CONDS[id].name.toLowerCase())}}}
+ if(c.age>=2&&ch(.07*swing("ill",.8))){const id=ch(.6)?"cold":"flu";if(!hasCond(id)){c.conds.push(id);write(id==="cold"?"You caught a nasty cold.":"You came down with the flu.","Got "+CONDS[id].name.toLowerCase())}}}
 function yConditions(){const c=C(),h=c.habits;const cleared=[];
  c.conds=c.conds.filter(id=>{let p=CONDS[id].nc;
   if(id==="obesity"&&(h.diet==="healthy"||h.exercise==="regular"||h.exercise==="intense"))p=.5;
@@ -702,7 +752,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];employeeActions=[];staffRene
   if(c.ed.loanOk===pg)write(`You took out a ${money(b)} student loan to cover tuition.`);
   else queueP({kind:"tuition",id:"tuition",cat:"School",icon:"school",title:"Tuition Is Due",text:`You can't cover this year's tuition at ${c.ed.school||"school"}. A student loan would pay the rest, this year and until you finish.`,ctx:{b,tuition,pg},rows:[["Tuition",money(tuition)],["You're short",money(b)],["Student debt after",money(c.loan)]],choices:[{i:0,text:"Take out the loan",ok:true},{i:1,text:"Leave school",ok:true}]})}
  // Investments
- let ret=0;if(c.invest>0){const r=.07+(rnd()+rnd()+rnd()-1.5)*.28;ret=Math.round(c.invest*r);c.invest=Math.max(0,c.invest+ret)}
+ let ret=0;if(c.invest>0){const r=.07+.05*pull("invest")+(rnd()+rnd()+rnd()-1.5)*.28;ret=Math.round(c.invest*r);c.invest=Math.max(0,c.invest+ret)}
  staffInvest();
  if(c.home.value){if(c.home.cond!=null)c.home.cond=Math.max(5,c.home.cond-ri(1,4));appreciate(c.home,hmkt)}
  c.finance={inc,exp,ret,gross,spent};
@@ -788,7 +838,7 @@ function zeroHealth(){const c=C();if(!c.alive||c.st.health>0)return false;const 
 function checkDeath(){const c=C();if(!c.alive)return;
  const worst=worstCond();
  if(zeroHealth())return;
- let p=mortality(c.age);if(c.st.health<25)p+=(25-c.st.health)*.007;
+ let p=mortality(c.age)*swing("death",.5);if(c.st.health<25)p+=(25-c.st.health)*.007;
  if(c.habits.drink==="heavy"&&c.car&&c.age>=16)p+=.004;
  if(c.home.type==="homeless")p+=.01;
  if(!ch(p))return;
@@ -805,10 +855,10 @@ function die(cause){const c=C();if(!c.alive)return;c.alive=false;c.cause=cause;c
 function drivePrompt(){const c=C();if(c.license||c.drvAsked||c.prison||c.age<driveAge()||S.pending)return;c.drvAsked=true;const D=DRIVE[c.country]||[18,""];
  S.pending={kind:"drive",id:"drive",title:"Time to Drive?",cat:"Driving",text:`You're ${c.age}, old enough to get a driver's license in ${c.country}. ${D[1]} Ready to take the driving test?`,choices:[{i:0,text:"Take the driving test",ok:true},{i:1,text:"Maybe later",ok:true}]}}
 // Curveballs come more often when life is going too well: high mood or a rich family doubles their weight at most.
-function curveMul(){const c=C();return 1+Math.max(0,c.st.mood-60)/40+(c.wealth==="rich"?.3:0)}
+function curveMul(){const c=C();return(1+Math.max(0,c.st.mood-60)/40+(c.wealth==="rich"?.3:0))*swing("trouble")}
 function rollEvents(){const count=wpick([1,2,3,4],n=>[30,40,20,10][n-1]);let pool=EVENTS.filter(eligible);
  for(let i=0;i<count;i++){if(!C().alive)return;
-  const e=wpick([...pool,null],x=>x?(x.weight??1)*(x.cat==="Curveball"?curveMul():1):3);if(!e)continue;
+  const e=wpick([...pool,null],x=>x?(x.weight??1)*(x.cat==="Curveball"?curveMul():1)*leanMul(x):3);if(!e)continue;
   pool=pool.filter(x=>x.id!==e.id);
   if(e.choices&&e.choices.length){if(S.pending)continue;present(e)}else happen(e)}
  rollFameEvent()}
@@ -871,7 +921,7 @@ const NEWS_EV={c_new_sibling:["family","A new baby at home",70,"yes","baby"],s_g
 function happen(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf(e),e.id),before=clone(C());
  if(e.effects)apply(e.effects,b.ids);const N=NEWS_EV[e.id],t=render(e.text,b.words,true),d=diff(before,C());if(N&&NEWS)tell(N[0],t,{d,h:N[1],p:N[2],tone:N[3],ic:N[4],who:e.effects?.addSibling?[clone(C().people.at(-1))]:Object.values(b.ids).map(person).filter(Boolean).map(clone)});else write(t,d,before.age);if(e.effects?.death)die(e.effects.death)}
 function present(e){S.seen[e.id]=1;S.lastAge[e.id]=C().age;const b=bind(tokensOf(e),e.id);
- S.pending={kind:"event",id:e.id,title:cap(render(e.title||"Something happened",b.words)),cat:e.cat||"Life",text:render(e.text,b.words,true),choices:e.choices.map((x,i)=>({i,text:render(x.text,b.words),ok:meets(x.requires)})),ids:b.ids,words:b.words}}
+ S.pending={kind:"event",id:e.id,title:cap(render(e.title||"Something happened",b.words)),cat:e.cat||"Life",text:render(e.text,b.words,true),choices:e.choices.map((x,i)=>({i,text:render(x.text,b.words),ok:meets(x.requires),hide:x.only&&!meets(x.requires),note:choiceNote(x)})).filter(x=>!x.hide),ids:b.ids,words:b.words}}
 function choose(i){const oldFame=fame();choose0(i);fameMood(oldFame);if(zeroHealth())return;while(!S.pending&&S.pq&&S.pq.length){const p=S.pq.shift();if(!stalePrompt(p))S.pending=p}}
 // An earlier answer this year can make a waiting prompt pointless: you quit the job, lost the person or went to prison.
 function stalePrompt(p){const c=C(),x=p.ctx||{};
@@ -894,9 +944,9 @@ function choose0(i){const p=S.pending;if(!p)return;S.pending=null;
  if(p.kind==="visa")return resolveVisa(p,i);if(p.kind==="bizev")return bizResolve(p,i);if(p.kind==="dirp")return dirResolve(p,i);if(p.kind==="link")return resolveLink(p,i);if(["carpet","award","scandal","fan","legacy","reboot","universe","tvraise","industry","pressTour"].includes(p.kind))return resolveActing(p,i);
  if(p.kind==="meet")return resolveMeet(p,i);
  const e=EVENTS.find(x=>x.id===p.id);
- if(!e||!e.choices[i]||!p.choices[i].ok)return;
+ if(!e||!e.choices[i]||!p.choices.find(q=>q.i===i)?.ok)return;
  const x=e.choices[i];if(x.fight){startFight(x.fight);for(const k in x.effects?.traits||{})addTrait(k,x.effects.traits[k]);return}
- const worked=ch(x.chance??1),fx=worked?x.effects:x.failEffects,text=worked?x.result:(x.failResult||x.result);
+ const worked=ch(choiceOdds(x)),fx=worked?x.effects:x.failEffects,text=worked?x.result:(x.failResult||x.result);
  const before=clone(C());if(fx)apply(fx,p.ids);write(render(text,p.words),diff(before,C()));if(fx?.death)die(fx.death)}
 function apply(fx,ids){const c=C(),oldFame=fx.fame!=null?fame():0;
  for(const k in fx.stats||{})add(k,fx.stats[k]);

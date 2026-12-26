@@ -97,7 +97,11 @@
     }
    },
    "title": "Break-Room Buddy",
-   "cat": "Work"
+   "cat": "Work",
+   "lean": {
+    "charm": 0.7,
+    "mood": 0.3
+   }
   },
   {
    "id": "a_boss_praise",
@@ -114,7 +118,11 @@
     }
    },
    "title": "Boss's Praise",
-   "cat": "Work"
+   "cat": "Work",
+   "lean": {
+    "smarts": 0.6,
+    "mood": 0.3
+   }
   },
   {
    "id": "a_work_mistake",
@@ -131,7 +139,12 @@
     }
    },
    "title": "Reply All",
-   "cat": "Work"
+   "cat": "Work",
+   "lean": {
+    "smarts": -0.5,
+    "stress": 0.7,
+    "energy": -0.3
+   }
   },
   {
    "id": "a_layoffs",
@@ -158,7 +171,8 @@
       "stats": {
        "mood": -10
       }
-     }
+     },
+     "stat": "smarts"
     },
     {
      "text": "Take the buyout",
@@ -168,6 +182,31 @@
       "fired": true,
       "stats": {
        "mood": 2
+      }
+     }
+    },
+    {
+     "text": "Show them what you bring in",
+     "result": "You laid out what your work earned them last year. Your name came off the list.",
+     "effects": {
+      "stats": {
+       "mood": 6
+      },
+      "performance": 8
+     },
+     "chance": 0.85,
+     "stat": "smarts",
+     "failResult": "They nodded politely and let you go anyway.",
+     "failEffects": {
+      "stats": {
+       "mood": -12
+      },
+      "fired": true
+     },
+     "only": true,
+     "requires": {
+      "minStats": {
+       "smarts": 70
       }
      }
     }
@@ -291,7 +330,12 @@
     }
    },
    "title": "Date Night",
-   "cat": "Love"
+   "cat": "Love",
+   "lean": {
+    "mood": 0.6,
+    "charm": 0.4,
+    "karma": 0.2
+   }
   },
   {
    "id": "a_partner_fight",
@@ -307,7 +351,12 @@
     }
    },
    "title": "Chore War",
-   "cat": "Love"
+   "cat": "Love",
+   "lean": {
+    "stress": 0.7,
+    "mood": -0.5,
+    "charm": -0.3
+   }
   },
   {
    "id": "a_partner_cheat",
@@ -334,7 +383,8 @@
       "stats": {
        "mood": 4
       }
-     }
+     },
+     "stat": "charm"
     },
     {
      "text": "Let it go",
@@ -350,7 +400,11 @@
     }
    ],
    "title": "Suspicious Messages",
-   "cat": "Love"
+   "cat": "Love",
+   "lean": {
+    "karma": -0.6,
+    "mood": -0.3
+   }
   },
   {
    "id": "a_meet_cute",
@@ -367,7 +421,11 @@
     }
    },
    "title": "Meet-Cute",
-   "cat": "Love"
+   "cat": "Love",
+   "lean": {
+    "charm": 0.7,
+    "mood": 0.3
+   }
   },
   {
    "id": "a_parent_sick",
@@ -518,7 +576,11 @@
     }
    },
    "title": "Thrown Back",
-   "cat": "Health"
+   "cat": "Health",
+   "lean": {
+    "fitness": -0.8,
+    "health": -0.3
+   }
   },
   {
    "id": "a_insomnia",
@@ -533,7 +595,10 @@
     }
    },
    "title": "Sleepless Nights",
-   "cat": "Health"
+   "cat": "Health",
+   "lean": {
+    "stress": 1
+   }
   },
   {
    "id": "a_burnout",
@@ -585,7 +650,10 @@
     }
    ],
    "title": "Burnout",
-   "cat": "Health"
+   "cat": "Health",
+   "lean": {
+    "stress": 1
+   }
   },
   {
    "id": "a_marathon",
@@ -604,7 +672,10 @@
     }
    },
    "title": "Half Marathon",
-   "cat": "Fitness"
+   "cat": "Fitness",
+   "lean": {
+    "fitness": 1
+   }
   },
   {
    "id": "a_cooking",
@@ -646,7 +717,8 @@
       "stats": {
        "mood": -8
       }
-     }
+     },
+     "stat": "smarts"
     },
     {
      "text": "Pass",
@@ -656,10 +728,29 @@
        "smarts": 1
       }
      }
+    },
+    {
+     "text": "Ask for the paperwork",
+     "result": "You read all forty pages overnight. Page 31 admitted there was no company.",
+     "effects": {
+      "stats": {
+       "mood": 5,
+       "smarts": 1
+      }
+     },
+     "only": true,
+     "requires": {
+      "minStats": {
+       "smarts": 70
+      }
+     }
     }
    ],
    "title": "Can't-Lose Investment",
-   "cat": "Money"
+   "cat": "Money",
+   "lean": {
+    "smarts": -0.7
+   }
   },
   {
    "id": "a_inheritance",
@@ -675,7 +766,10 @@
     }
    },
    "title": "Surprise Inheritance",
-   "cat": "Money"
+   "cat": "Money",
+   "lean": {
+    "karma": 0.9
+   }
   },
   {
    "id": "a_house",
@@ -739,7 +833,11 @@
     "hasCar": true
    },
    "title": "Road Rage",
-   "cat": "Vehicle"
+   "cat": "Vehicle",
+   "lean": {
+    "stress": 0.8,
+    "mood": -0.5
+   }
   },
   {
    "id": "a_found_hobby",
@@ -753,7 +851,11 @@
     }
    },
    "title": "New Hobby",
-   "cat": "Life"
+   "cat": "Life",
+   "lean": {
+    "energy": 0.4,
+    "mood": 0.4
+   }
   },
   {
    "id": "a_neighbor_dispute",
@@ -776,7 +878,8 @@
       "stats": {
        "mood": -3
       }
-     }
+     },
+     "stat": "charm"
     },
     {
      "text": "Key their car",
@@ -799,13 +902,32 @@
     {
      "text": "Ignore it",
      "result": "You let the parking thing go and found another spot."
+    },
+    {
+     "text": "Knock and make a friend of them",
+     "result": "They had no idea it was your spot. You swapped numbers and they moved the car for good.",
+     "effects": {
+      "stats": {
+       "mood": 5
+      },
+      "karma": 3
+     },
+     "only": true,
+     "requires": {
+      "minStats": {
+       "charm": 65
+      }
+     }
     }
    ],
    "requires": {
     "hasCar": true
    },
    "title": "Parking War",
-   "cat": "Neighbors"
+   "cat": "Neighbors",
+   "lean": {
+    "karma": -0.6
+   }
   },
   {
    "id": "a_accident",
@@ -878,6 +1000,32 @@
        "mood": -5,
        "health": -3
       }
+     },
+     "stat": "fitness"
+    },
+    {
+     "text": "Talk your way out of it",
+     "result": "You kept your voice level and asked about their day. They sighed, told you, and walked off.",
+     "effects": {
+      "stats": {
+       "mood": 5
+      }
+     },
+     "chance": 0.65,
+     "stat": "charm",
+     "failResult": "They were not in the mood to chat. They took your cash and ran.",
+     "failEffects": {
+      "stats": {
+       "mood": -6
+      },
+      "money": -150,
+      "stress": 6
+     },
+     "only": true,
+     "requires": {
+      "minStats": {
+       "charm": 70
+      }
      }
     }
    ]
@@ -903,6 +1051,21 @@
      "effects": {
       "stats": {
        "mood": -1
+      }
+     }
+    },
+    {
+     "text": "Stand tall and say nothing",
+     "result": "They looked you up and down, thought about it, and found somewhere else to be.",
+     "effects": {
+      "stats": {
+       "mood": 5
+      }
+     },
+     "only": true,
+     "requires": {
+      "minStats": {
+       "fitness": 75
       }
      }
     }
@@ -971,6 +1134,10 @@
    "cat": "Work",
    "requires": {
     "hasJob": true
+   },
+   "lean": {
+    "energy": -0.7,
+    "stress": 0.3
    }
   },
   {
@@ -1004,6 +1171,10 @@
    "cat": "Life",
    "requires": {
     "hasCar": true
+   },
+   "lean": {
+    "energy": -0.7,
+    "stress": 0.3
    }
   },
   {
@@ -1017,7 +1188,10 @@
     }
    },
    "title": "Neighborly",
-   "cat": "Home"
+   "cat": "Home",
+   "lean": {
+    "karma": 0.9
+   }
   },
   {
    "id": "a_friend_dinner",
@@ -1031,7 +1205,11 @@
     }
    },
    "title": "Dinner Guest",
-   "cat": "Friends"
+   "cat": "Friends",
+   "lean": {
+    "charm": 0.6,
+    "mood": 0.5
+   }
   },
   {
    "id": "a_free_coffee",
@@ -1044,7 +1222,10 @@
     }
    },
    "title": "Free Coffee",
-   "cat": "Life"
+   "cat": "Life",
+   "lean": {
+    "karma": 0.9
+   }
   },
   {
    "id": "a_gym_streak",
@@ -1060,7 +1241,10 @@
     "fitness": 2
    },
    "title": "Gym Streak",
-   "cat": "Fitness"
+   "cat": "Fitness",
+   "lean": {
+    "fitness": 1
+   }
   },
   {
    "id": "a_lottery_small",
@@ -1075,7 +1259,10 @@
    },
    "title": "Small Win",
    "cat": "Money",
-   "weight": 0.7
+   "weight": 0.7,
+   "lean": {
+    "karma": 0.9
+   }
   },
   {
    "id": "a_bad_haircut",
@@ -1106,6 +1293,10 @@
    "cat": "Work",
    "requires": {
     "hasJob": true
+   },
+   "lean": {
+    "charm": 0.6,
+    "mood": 0.5
    }
   },
   {
@@ -1120,7 +1311,11 @@
     "money": -60
    },
    "title": "Cracked Screen",
-   "cat": "Life"
+   "cat": "Life",
+   "lean": {
+    "energy": -0.7,
+    "stress": 0.3
+   }
   },
   {
    "id": "a_weekend_hike",
@@ -1136,7 +1331,10 @@
     "fitness": 1
    },
    "title": "Weekend Hike",
-   "cat": "Fitness"
+   "cat": "Fitness",
+   "lean": {
+    "fitness": 1
+   }
   },
   {
    "id": "a_old_friend",
@@ -1149,7 +1347,11 @@
     }
    },
    "title": "Old Friend",
-   "cat": "Friends"
+   "cat": "Friends",
+   "lean": {
+    "charm": 0.7,
+    "mood": 0.3
+   }
   },
   {
    "id": "a_burnt_dinner",
@@ -1180,6 +1382,9 @@
    "cat": "Money",
    "requires": {
     "minMoney": 2000
+   },
+   "lean": {
+    "smarts": 0.5
    }
   },
   {
@@ -1213,6 +1418,9 @@
    "cat": "Work",
    "requires": {
     "hasJob": true
+   },
+   "lean": {
+    "stress": 1
    }
   },
   {
@@ -1230,6 +1438,10 @@
    "cat": "Work",
    "requires": {
     "hasJob": true
+   },
+   "lean": {
+    "smarts": 0.6,
+    "mood": 0.3
    }
   },
   {
@@ -1249,6 +1461,11 @@
    "cat": "Love",
    "requires": {
     "hasPartner": true
+   },
+   "lean": {
+    "mood": 0.6,
+    "charm": 0.4,
+    "karma": 0.2
    }
   },
   {
@@ -1268,6 +1485,11 @@
    "cat": "Love",
    "requires": {
     "hasPartner": true
+   },
+   "lean": {
+    "mood": 0.6,
+    "charm": 0.4,
+    "karma": 0.2
    }
   },
   {
@@ -1287,6 +1509,11 @@
    "cat": "Love",
    "requires": {
     "hasPartner": true
+   },
+   "lean": {
+    "stress": 0.7,
+    "mood": -0.5,
+    "charm": -0.3
    }
   },
   {
@@ -1426,7 +1653,10 @@
     }
    },
    "title": "Great Sleep",
-   "cat": "Health"
+   "cat": "Health",
+   "lean": {
+    "stress": -0.8
+   }
   },
   {
    "id": "a_cold",
@@ -1441,7 +1671,11 @@
     }
    },
    "title": "Common Cold",
-   "cat": "Health"
+   "cat": "Health",
+   "lean": {
+    "health": -0.9,
+    "fitness": -0.2
+   }
   },
   {
    "id": "a_bookstore",
@@ -1456,7 +1690,10 @@
     "money": -30
    },
    "title": "Bookstore Trip",
-   "cat": "Life"
+   "cat": "Life",
+   "lean": {
+    "smarts": 1
+   }
   },
   {
    "id": "a_charity_run",
@@ -1471,7 +1708,10 @@
     "karma": 3
    },
    "title": "Charity Run",
-   "cat": "Fitness"
+   "cat": "Fitness",
+   "lean": {
+    "fitness": 1
+   }
   },
   {
    "id": "a_dinner_party",
@@ -1486,7 +1726,11 @@
     "money": -60
    },
    "title": "Dinner Party",
-   "cat": "Friends"
+   "cat": "Friends",
+   "lean": {
+    "charm": 0.6,
+    "mood": 0.5
+   }
   },
   {
    "id": "a_taxes_refund",
@@ -1517,7 +1761,11 @@
     }
    },
    "title": "Wrong Number",
-   "cat": "Life"
+   "cat": "Life",
+   "lean": {
+    "charm": 0.7,
+    "mood": 0.3
+   }
   },
   {
    "id": "a_calm_head",
@@ -1664,6 +1912,894 @@
     }
    },
    "weight": 1.6
+  },
+  {
+   "id": "sx_model_scout",
+   "title": "The Scout",
+   "cat": "Life",
+   "text": "A woman in enormous sunglasses hands you her card and says you have the face she has been looking for.",
+   "minAge": 18,
+   "maxAge": 34,
+   "requires": {
+    "minStats": {
+     "charm": 78
+    }
+   },
+   "choices": [
+    {
+     "text": "Do the photo shoot",
+     "result": "Your face sold sweaters for a whole season.",
+     "effects": {
+      "stats": {
+       "mood": 8,
+       "charm": 2
+      },
+      "money": 3500
+     },
+     "chance": 0.7,
+     "stat": "charm",
+     "failResult": "The shoot was in a garage and the check never came.",
+     "failEffects": {
+      "stats": {
+       "mood": -6
+      },
+      "stress": 3
+     }
+    },
+    {
+     "text": "Keep the card, skip the shoot",
+     "result": "You kept the card. It makes a good story.",
+     "effects": {
+      "stats": {
+       "mood": 3
+      }
+     }
+    }
+   ],
+   "weight": 3,
+   "once": true
+  },
+  {
+   "id": "sx_client_pitch",
+   "title": "The Big Pitch",
+   "cat": "Work",
+   "text": "{boss} wants you to lead the pitch to the biggest client the company has ever chased.",
+   "minAge": 20,
+   "maxAge": 64,
+   "requires": {
+    "hasJob": true,
+    "minStats": {
+     "charm": 70
+    }
+   },
+   "choices": [
+    {
+     "text": "Win them over",
+     "result": "They signed before dessert.",
+     "effects": {
+      "stats": {
+       "mood": 10
+      },
+      "money": 1500,
+      "performance": 14
+     },
+     "chance": 0.6,
+     "stat": "charm",
+     "failResult": "You called the client by the wrong name. Twice.",
+     "failEffects": {
+      "stats": {
+       "mood": -6
+      },
+      "performance": -6
+     }
+    },
+    {
+     "text": "Bring a coworker along",
+     "result": "You did it together, and the credit was shared.",
+     "effects": {
+      "stats": {
+       "mood": 5
+      },
+      "karma": 3,
+      "performance": 6
+     }
+    },
+    {
+     "text": "Pass on it",
+     "result": "You passed, and {boss} looked a little let down.",
+     "effects": {
+      "performance": -3
+     }
+    }
+   ],
+   "weight": 3,
+   "cooldown": 8
+  },
+  {
+   "id": "sx_left_out",
+   "title": "Not on the Invite",
+   "cat": "Work",
+   "text": "Your coworkers are talking about a dinner last night. Nobody mentioned it to you.",
+   "minAge": 18,
+   "maxAge": 64,
+   "requires": {
+    "hasJob": true,
+    "maxStats": {
+     "charm": 32
+    }
+   },
+   "choices": [
+    {
+     "text": "Ask to come next time",
+     "result": "They felt awful about it and saved you a seat the next week.",
+     "effects": {
+      "stats": {
+       "mood": 6,
+       "charm": 3
+      }
+     },
+     "chance": 0.5,
+     "stat": "mood",
+     "failResult": "They said \"sure\" in a way that meant no.",
+     "failEffects": {
+      "stats": {
+       "mood": -5
+      }
+     }
+    },
+    {
+     "text": "Bring in something you baked",
+     "result": "It is hard to forget the person who brings the good cookies.",
+     "effects": {
+      "stats": {
+       "mood": 4,
+       "charm": 2
+      },
+      "karma": 2
+     }
+    },
+    {
+     "text": "Keep your head down",
+     "result": "You got a lot of work done that week.",
+     "effects": {
+      "stats": {
+       "mood": -4
+      },
+      "performance": 4
+     }
+    }
+   ],
+   "weight": 3,
+   "cooldown": 6
+  },
+  {
+   "id": "sx_clever_fix",
+   "title": "The Fix Nobody Saw",
+   "cat": "Work",
+   "text": "You found a way to save the company a great deal of money. Nobody else has noticed.",
+   "minAge": 20,
+   "maxAge": 64,
+   "requires": {
+    "hasJob": true,
+    "minStats": {
+     "smarts": 74
+    }
+   },
+   "choices": [
+    {
+     "text": "Present it yourself",
+     "result": "The room went quiet, then somebody whistled. You got a bonus.",
+     "effects": {
+      "stats": {
+       "mood": 9
+      },
+      "money": 2500,
+      "performance": 14
+     },
+     "chance": 0.65,
+     "stat": "charm",
+     "failResult": "Your slides were right and nobody followed them.",
+     "failEffects": {
+      "stats": {
+       "mood": -4
+      },
+      "performance": 2
+     }
+    },
+    {
+     "text": "Hand it to {boss}",
+     "result": "{boss} took it upstairs and made sure your name was on it.",
+     "effects": {
+      "performance": 8,
+      "relationship": {
+       "boss": 10
+      }
+     }
+    },
+    {
+     "text": "Keep it to yourself",
+     "result": "You finished at noon every day for a year.",
+     "effects": {
+      "stats": {
+       "mood": 5
+      },
+      "karma": -2,
+      "stress": -8
+     }
+    }
+   ],
+   "weight": 3,
+   "once": true
+  },
+  {
+   "id": "sx_fine_print",
+   "title": "The Fine Print",
+   "cat": "Money",
+   "text": "The contract is eleven pages long, and the salesman keeps saying it is standard.",
+   "minAge": 18,
+   "maxAge": 75,
+   "requires": {
+    "maxStats": {
+     "smarts": 38
+    },
+    "minMoney": 900
+   },
+   "choices": [
+    {
+     "text": "Sign it",
+     "result": "It was not standard. Getting out of it cost you $800.",
+     "effects": {
+      "stats": {
+       "mood": -7
+      },
+      "money": -800
+     }
+    },
+    {
+     "text": "Ask someone to read it with you",
+     "result": "They found the catch on page nine. You learned what to look for.",
+     "effects": {
+      "stats": {
+       "smarts": 2,
+       "mood": 3
+      }
+     }
+    }
+   ],
+   "weight": 3,
+   "cooldown": 8
+  },
+  {
+   "id": "sx_quiz_night",
+   "title": "Quiz Night",
+   "cat": "Friends",
+   "text": "A team at the bar is one brain short, and somebody points at you.",
+   "minAge": 21,
+   "maxAge": 70,
+   "requires": {
+    "minStats": {
+     "smarts": 70
+    }
+   },
+   "choices": [
+    {
+     "text": "Join them",
+     "result": "You knew the capital of everywhere. You split the prize and swapped numbers.",
+     "effects": {
+      "stats": {
+       "mood": 8
+      },
+      "money": 60,
+      "addFriend": true
+     },
+     "chance": 0.7,
+     "stat": "smarts",
+     "failResult": "You talked them out of the right answer in the final round.",
+     "failEffects": {
+      "stats": {
+       "mood": -3
+      }
+     }
+    },
+    {
+     "text": "Watch from the bar",
+     "result": "You whispered every answer to your drink.",
+     "effects": {
+      "stats": {
+       "mood": 2
+      }
+     }
+    }
+   ],
+   "weight": 3,
+   "cooldown": 8
+  },
+  {
+   "id": "sx_river",
+   "title": "Someone in the Water",
+   "cat": "Life",
+   "text": "A child has fallen into the river, and you are the closest person to them.",
+   "minAge": 18,
+   "maxAge": 60,
+   "requires": {
+    "minStats": {
+     "fitness": 68
+    }
+   },
+   "choices": [
+    {
+     "text": "Jump in",
+     "result": "You got them to the bank. Their mother would not let go of your hands.",
+     "effects": {
+      "stats": {
+       "mood": 12,
+       "charm": 2
+      },
+      "karma": 12
+     },
+     "chance": 0.8,
+     "stat": "fitness",
+     "failResult": "You both got out, but the cold and the rocks put you in bed for a week.",
+     "failEffects": {
+      "stats": {
+       "health": -12,
+       "mood": 4
+      },
+      "karma": 12
+     }
+    },
+    {
+     "text": "Shout for help",
+     "result": "You got everyone's attention, and a boat reached them in time.",
+     "effects": {
+      "stats": {
+       "mood": 3
+      },
+      "karma": 4
+     }
+    }
+   ],
+   "weight": 3,
+   "once": true
+  },
+  {
+   "id": "sx_nine_floors",
+   "title": "Nine Floors",
+   "cat": "Health",
+   "text": "The elevator is broken, and you are expected on the ninth floor in five minutes.",
+   "minAge": 28,
+   "maxAge": 75,
+   "requires": {
+    "maxStats": {
+     "fitness": 22
+    }
+   },
+   "choices": [
+    {
+     "text": "Take the stairs",
+     "result": "You arrived purple, but you arrived. It got you thinking.",
+     "effects": {
+      "stats": {
+       "mood": 2
+      },
+      "fitness": 4
+     },
+     "chance": 0.55,
+     "stat": "health",
+     "failResult": "You had to sit down on six and someone called a nurse.",
+     "failEffects": {
+      "stats": {
+       "health": -5,
+       "mood": -5
+      }
+     }
+    },
+    {
+     "text": "Call and say you will be late",
+     "result": "They came down to you instead. You felt a bit silly.",
+     "effects": {
+      "stats": {
+       "mood": -2
+      }
+     }
+    },
+    {
+     "text": "Join a gym on the way home",
+     "result": "You signed up while you were still annoyed, and you kept going.",
+     "effects": {
+      "stats": {
+       "mood": 3
+      },
+      "money": -300,
+      "fitness": 9
+     }
+    }
+   ],
+   "weight": 3,
+   "cooldown": 8
+  },
+  {
+   "id": "sx_warning",
+   "title": "A Quiet Warning",
+   "cat": "Health",
+   "text": "The doctor closes your file, takes off her glasses, and says something has to change.",
+   "minAge": 25,
+   "maxAge": 90,
+   "requires": {
+    "maxStats": {
+     "health": 48
+    }
+   },
+   "choices": [
+    {
+     "text": "Change how you live",
+     "result": "You walked more, slept more and complained the whole time.",
+     "effects": {
+      "stats": {
+       "health": 8,
+       "mood": -2
+      },
+      "fitness": 5
+     }
+    },
+    {
+     "text": "Cut your worries first",
+     "result": "You said no to half of what you were carrying.",
+     "effects": {
+      "stats": {
+       "health": 4,
+       "mood": 2
+      },
+      "stress": -12
+     }
+    },
+    {
+     "text": "Say you will think about it",
+     "result": "You thought about it in the parking lot, then stopped.",
+     "effects": {
+      "stats": {
+       "health": -2
+      },
+      "stress": 5
+     }
+    }
+   ],
+   "weight": 3,
+   "cooldown": 6
+  },
+  {
+   "id": "sx_snapped",
+   "title": "That Came Out Wrong",
+   "cat": "Love",
+   "text": "You have been wound so tight that you snapped at {partner} over a spoon.",
+   "minAge": 18,
+   "maxAge": 80,
+   "requires": {
+    "hasPartner": true,
+    "minStats": {
+     "stress": 62
+    }
+   },
+   "choices": [
+    {
+     "text": "Say sorry and slow down",
+     "result": "You talked it through and turned your phone off for the weekend.",
+     "effects": {
+      "stats": {
+       "mood": 4
+      },
+      "stress": -10,
+      "relationship": {
+       "partner": 6
+      }
+     }
+    },
+    {
+     "text": "Insist it was about the spoon",
+     "result": "It was not about the spoon.",
+     "effects": {
+      "stats": {
+       "mood": -4
+      },
+      "stress": 5,
+      "relationship": {
+       "partner": -10
+      }
+     }
+    }
+   ],
+   "weight": 3,
+   "cooldown": 5
+  },
+  {
+   "id": "sx_blank",
+   "title": "Blank",
+   "cat": "Work",
+   "text": "In the middle of a presentation, every word you know leaves your head.",
+   "minAge": 18,
+   "maxAge": 65,
+   "requires": {
+    "hasJob": true,
+    "minStats": {
+     "stress": 66
+    }
+   },
+   "choices": [
+    {
+     "text": "Make a joke of it",
+     "result": "They laughed, you breathed, and the words came back.",
+     "effects": {
+      "stats": {
+       "mood": 5
+      },
+      "performance": 5
+     },
+     "chance": 0.5,
+     "stat": "charm",
+     "failResult": "The joke went blank too.",
+     "failEffects": {
+      "stats": {
+       "mood": -7
+      },
+      "performance": -5
+     }
+    },
+    {
+     "text": "Let {coworker} finish",
+     "result": "{coworker} picked it up without missing a beat.",
+     "effects": {
+      "stats": {
+       "mood": -2
+      },
+      "performance": -1,
+      "relationship": {
+       "coworker": 6
+      }
+     }
+    }
+   ],
+   "weight": 3,
+   "cooldown": 6
+  },
+  {
+   "id": "sx_calm_friend",
+   "title": "The Calm One",
+   "cat": "Friends",
+   "text": "{friend} is falling apart and says you are the only steady person they know.",
+   "minAge": 18,
+   "maxAge": 85,
+   "requires": {
+    "maxStats": {
+     "stress": 16
+    }
+   },
+   "choices": [
+    {
+     "text": "Give them the whole evening",
+     "result": "You mostly listened. It was what they needed.",
+     "effects": {
+      "stats": {
+       "mood": 4
+      },
+      "karma": 5,
+      "relationship": {
+       "friend": 12
+      }
+     }
+    },
+    {
+     "text": "Point them to a professional",
+     "result": "They called the next day and thanked you a month later.",
+     "effects": {
+      "karma": 3,
+      "relationship": {
+       "friend": 5
+      }
+     }
+    }
+   ],
+   "weight": 3,
+   "cooldown": 6
+  },
+  {
+   "id": "sx_comes_around",
+   "title": "What Goes Around",
+   "cat": "Life",
+   "text": "You reach the counter and find out your bill has been paid. A person you helped years ago is waving from the door.",
+   "minAge": 20,
+   "maxAge": 90,
+   "requires": {
+    "minStats": {
+     "karma": 74
+    }
+   },
+   "choices": [
+    {
+     "text": "Go and thank them",
+     "result": "They said you had once changed their whole year. They would not take the money back.",
+     "effects": {
+      "stats": {
+       "mood": 10
+      },
+      "money": 600
+     }
+    },
+    {
+     "text": "Pay for the next person",
+     "result": "The next person paid for the one after that. It went on for an hour.",
+     "effects": {
+      "stats": {
+       "mood": 8
+      },
+      "money": -60,
+      "karma": 6
+     }
+    }
+   ],
+   "weight": 3,
+   "cooldown": 10
+  },
+  {
+   "id": "sx_nominated",
+   "title": "Good Neighbor Award",
+   "cat": "Life",
+   "text": "The town wants to give you an award for everything you do for other people.",
+   "minAge": 28,
+   "maxAge": 90,
+   "requires": {
+    "minStats": {
+     "karma": 80
+    }
+   },
+   "choices": [
+    {
+     "text": "Accept it",
+     "result": "Your speech was short and people cried anyway.",
+     "effects": {
+      "stats": {
+       "mood": 10,
+       "charm": 3
+      }
+     }
+    },
+    {
+     "text": "Give the credit to the others",
+     "result": "You read out forty names. It took a while, and it was perfect.",
+     "effects": {
+      "stats": {
+       "mood": 8
+      },
+      "karma": 6
+     }
+    }
+   ],
+   "weight": 3,
+   "once": true
+  },
+  {
+   "id": "sx_note",
+   "title": "A Note Under the Door",
+   "cat": "Life",
+   "text": "The note has no name on it. It lists, in order, everyone you have ever let down.",
+   "minAge": 18,
+   "maxAge": 90,
+   "requires": {
+    "maxStats": {
+     "karma": 25
+    }
+   },
+   "choices": [
+    {
+     "text": "Start making it right",
+     "result": "You went down the list, one door at a time. Not everyone opened.",
+     "effects": {
+      "stats": {
+       "mood": 3
+      },
+      "karma": 12,
+      "stress": 4
+     }
+    },
+    {
+     "text": "Tear it up",
+     "result": "You tore it up. You still know it by heart.",
+     "effects": {
+      "stats": {
+       "mood": -6
+      },
+      "karma": -2,
+      "stress": 5
+     }
+    }
+   ],
+   "weight": 3,
+   "cooldown": 8
+  },
+  {
+   "id": "sx_soup",
+   "title": "Soup",
+   "cat": "Friends",
+   "text": "{friend} has noticed you going quiet and is at your door with soup.",
+   "minAge": 18,
+   "maxAge": 95,
+   "requires": {
+    "maxStats": {
+     "mood": 30
+    }
+   },
+   "choices": [
+    {
+     "text": "Let them in",
+     "result": "You ate, you talked, and they did the dishes.",
+     "effects": {
+      "stats": {
+       "mood": 14
+      },
+      "stress": -6,
+      "relationship": {
+       "friend": 10
+      }
+     }
+    },
+    {
+     "text": "Pretend you are out",
+     "result": "The soup was still warm when you brought it in from the step.",
+     "effects": {
+      "stats": {
+       "mood": 3
+      },
+      "relationship": {
+       "friend": -3
+      }
+     }
+    }
+   ],
+   "weight": 4,
+   "cooldown": 4
+  },
+  {
+   "id": "sx_contagious",
+   "title": "Good Company",
+   "cat": "Friends",
+   "text": "You have been in such a good mood that strangers keep starting conversations with you.",
+   "minAge": 18,
+   "maxAge": 80,
+   "requires": {
+    "minStats": {
+     "mood": 85
+    }
+   },
+   "choices": [
+    {
+     "text": "Talk to all of them",
+     "result": "One of them turned out to be great company.",
+     "effects": {
+      "stats": {
+       "charm": 2,
+       "mood": 3
+      },
+      "addFriend": true
+     }
+    },
+    {
+     "text": "Smile and keep walking",
+     "result": "You smiled at a whole street and most of it smiled back.",
+     "effects": {
+      "stats": {
+       "mood": 2
+      },
+      "karma": 2
+     }
+    }
+   ],
+   "weight": 2,
+   "cooldown": 8
+  },
+  {
+   "id": "sx_red_light",
+   "title": "Asleep at the Light",
+   "cat": "Health",
+   "text": "A horn wakes you up. You had fallen asleep at a red light in your {car}.",
+   "minAge": 18,
+   "maxAge": 80,
+   "requires": {
+    "hasCar": true,
+    "maxStats": {
+     "energy": 38
+    }
+   },
+   "choices": [
+    {
+     "text": "Pull over and rest",
+     "result": "You slept for two hours behind a bakery and woke up to the smell of bread.",
+     "effects": {
+      "stats": {
+       "health": 2,
+       "mood": 2
+      },
+      "stress": -4
+     }
+    },
+    {
+     "text": "Open the window and drive on",
+     "result": "You made it home and remember none of it.",
+     "effects": {
+      "stress": 4
+     },
+     "chance": 0.7,
+     "stat": "health",
+     "failResult": "You drifted into a parked van.",
+     "failEffects": {
+      "stats": {
+       "health": -8,
+       "mood": -8
+      },
+      "money": -900
+     }
+    }
+   ],
+   "weight": 3,
+   "cooldown": 6
+  },
+  {
+   "id": "sx_council",
+   "title": "Your Name on a Sign",
+   "cat": "Life",
+   "text": "People in {city} keep telling you to run for the town council.",
+   "minAge": 28,
+   "maxAge": 68,
+   "requires": {
+    "minStats": {
+     "charm": 66,
+     "smarts": 66
+    }
+   },
+   "choices": [
+    {
+     "text": "Run for it ($1,500)",
+     "result": "You won by a few hundred votes and fixed the crossing outside the school.",
+     "effects": {
+      "stats": {
+       "mood": 12,
+       "charm": 3
+      },
+      "money": -1500,
+      "karma": 6
+     },
+     "chance": 0.5,
+     "stat": "charm",
+     "failResult": "You came second. People still honk when they see you.",
+     "failEffects": {
+      "stats": {
+       "mood": -4,
+       "charm": 1
+      },
+      "money": -1500
+     },
+     "requires": {
+      "minMoney": 1500
+     }
+    },
+    {
+     "text": "Back someone else",
+     "result": "Your word carried them over the line.",
+     "effects": {
+      "stats": {
+       "mood": 3
+      },
+      "karma": 3
+     }
+    },
+    {
+     "text": "Say no",
+     "result": "You like your evenings the way they are.",
+     "effects": {
+      "stress": -3
+     }
+    }
+   ],
+   "weight": 3,
+   "once": true
   }
  ]
 }

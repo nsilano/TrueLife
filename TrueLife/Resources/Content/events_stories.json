@@ -63,7 +63,8 @@
        "health": -18
       },
       "money": -1500
-     }
+     },
+     "stat": "fitness"
     },
     {
      "text": "Stay on the ground",
@@ -227,7 +228,10 @@
     }
    ],
    "once": true,
-   "weight": 3
+   "weight": 3,
+   "lean": {
+    "karma": -0.7
+   }
   },
   {
    "id": "st_vape_back",
@@ -531,7 +535,10 @@
     }
    ],
    "once": true,
-   "weight": 2
+   "weight": 2,
+   "lean": {
+    "karma": -0.7
+   }
   },
   {
    "id": "st_cheat_back",
@@ -907,7 +914,8 @@
        "coworker": -15
       },
       "performance": -6
-     }
+     },
+     "stat": "charm"
     },
     {
      "text": "Let it go",
@@ -929,6 +937,22 @@
       },
       "relationship": {
        "coworker": 5
+      }
+     }
+    },
+    {
+     "text": "Show the file history",
+     "result": "You opened the file, dated two weeks before the meeting. Nobody needed to say anything.",
+     "effects": {
+      "stats": {
+       "mood": 6
+      },
+      "performance": 8
+     },
+     "only": true,
+     "requires": {
+      "minStats": {
+       "smarts": 70
       }
      }
     }
@@ -961,7 +985,8 @@
        "mood": -10
       },
       "stress": 8
-     }
+     },
+     "stat": "smarts"
     },
     {
      "text": "Team up instead",
@@ -1073,7 +1098,11 @@
     "hasJob": true
    },
    "once": true,
-   "weight": 2
+   "weight": 2,
+   "lean": {
+    "smarts": 0.6,
+    "mood": 0.3
+   }
   },
   {
    "id": "jb_mentor_back",
@@ -1148,7 +1177,8 @@
        "mood": -12
       },
       "stress": 15
-     }
+     },
+     "stat": "charm"
     }
    ],
    "requires": {
@@ -1248,7 +1278,8 @@
        "mood": -15
       },
       "stress": 20
-     }
+     },
+     "stat": "smarts"
     },
     {
      "text": "Back out",

@@ -153,7 +153,11 @@
     }
    },
    "title": "Birthday Party",
-   "cat": "Family"
+   "cat": "Family",
+   "lean": {
+    "charm": 0.8,
+    "popularity": 0.4
+   }
   },
   {
    "id": "c_chickenpox",
@@ -168,7 +172,11 @@
     }
    },
    "title": "Chickenpox",
-   "cat": "Health"
+   "cat": "Health",
+   "lean": {
+    "health": -0.9,
+    "fitness": -0.2
+   }
   },
   {
    "id": "c_spelling_bee",
@@ -186,7 +194,10 @@
     }
    },
    "title": "Spelling Bee",
-   "cat": "School"
+   "cat": "School",
+   "lean": {
+    "smarts": 1
+   }
   },
   {
    "id": "c_new_friend_school",
@@ -203,7 +214,11 @@
     }
    },
    "title": "Lunchtime Trade",
-   "cat": "School"
+   "cat": "School",
+   "lean": {
+    "charm": 0.8,
+    "popularity": 0.4
+   }
   },
   {
    "id": "c_friend_sleepover",
@@ -220,7 +235,11 @@
     }
    },
    "title": "Sleepover",
-   "cat": "Friends"
+   "cat": "Friends",
+   "lean": {
+    "charm": 0.8,
+    "popularity": 0.4
+   }
   },
   {
    "id": "c_broken_arm",
@@ -270,7 +289,10 @@
     }
    },
    "title": "Science Fair",
-   "cat": "School"
+   "cat": "School",
+   "lean": {
+    "smarts": 1
+   }
   },
   {
    "id": "c_bully",
@@ -302,7 +324,8 @@
        "mood": -4
       }
      },
-     "fight": "bully"
+     "fight": "bully",
+     "stat": "charm"
     },
     {
      "text": "Tell a teacher",
@@ -321,10 +344,31 @@
        "mood": -4
       }
      }
+    },
+    {
+     "text": "Make the whole table laugh",
+     "result": "You took a bow and thanked them for the free floor pizza. Even the bully laughed.",
+     "effects": {
+      "stats": {
+       "mood": 7,
+       "charm": 2
+      }
+     },
+     "only": true,
+     "requires": {
+      "minStats": {
+       "charm": 70
+      }
+     }
     }
    ],
    "title": "Lunch Tray Bully",
-   "cat": "School"
+   "cat": "School",
+   "lean": {
+    "charm": -0.6,
+    "popularity": -0.6,
+    "fitness": -0.3
+   }
   },
   {
    "id": "c_found_wallet",
@@ -381,7 +425,8 @@
       "stats": {
        "mood": -5
       }
-     }
+     },
+     "stat": "charm"
     },
     {
      "text": "Ask for a goldfish instead",
@@ -446,7 +491,10 @@
     }
    },
    "title": "Detention",
-   "cat": "School"
+   "cat": "School",
+   "lean": {
+    "karma": -0.6
+   }
   },
   {
    "id": "c_family_trip",
@@ -515,7 +563,10 @@
     }
    },
    "title": "Honor Roll",
-   "cat": "School"
+   "cat": "School",
+   "lean": {
+    "smarts": 1
+   }
   },
   {
    "id": "c_lemonade",
@@ -548,6 +599,10 @@
    "cat": "Health",
    "requires": {
     "inSchool": true
+   },
+   "lean": {
+    "health": -0.9,
+    "fitness": -0.2
    }
   },
   {
@@ -578,7 +633,8 @@
       "stats": {
        "mood": -5
       }
-     }
+     },
+     "stat": "smarts"
     },
     {
      "text": "Do your best",
@@ -592,7 +648,10 @@
     }
    ],
    "title": "Peeking Neighbor",
-   "cat": "School"
+   "cat": "School",
+   "lean": {
+    "karma": -0.7
+   }
   },
   {
    "id": "c_bike",
@@ -639,7 +698,12 @@
       }
      }
     }
-   ]
+   ],
+   "lean": {
+    "charm": -0.6,
+    "popularity": -0.6,
+    "fitness": -0.3
+   }
   },
   {
    "id": "c_puddle",
@@ -713,6 +777,9 @@
    "cat": "School",
    "requires": {
     "inSchool": true
+   },
+   "lean": {
+    "smarts": 1
    }
   },
   {
@@ -741,7 +808,10 @@
     "fitness": 1
    },
    "title": "Swim Badge",
-   "cat": "Health"
+   "cat": "Health",
+   "lean": {
+    "fitness": 1
+   }
   },
   {
    "id": "c_nightmare",
@@ -837,6 +907,10 @@
    "cat": "Friends",
    "requires": {
     "inSchool": true
+   },
+   "lean": {
+    "charm": 0.8,
+    "popularity": 0.4
    }
   },
   {
@@ -894,6 +968,10 @@
    "cat": "School",
    "requires": {
     "inSchool": true
+   },
+   "lean": {
+    "charm": 0.8,
+    "popularity": 0.4
    }
   },
   {
@@ -922,7 +1000,10 @@
     }
    },
    "title": "Library Card",
-   "cat": "School"
+   "cat": "School",
+   "lean": {
+    "smarts": 1
+   }
   },
   {
    "id": "c_snow_day",
@@ -952,7 +1033,10 @@
     }
    },
    "title": "Cookie Day",
-   "cat": "Family"
+   "cat": "Family",
+   "lean": {
+    "karma": 0.9
+   }
   },
   {
    "id": "c_talent_show",
@@ -969,6 +1053,10 @@
    "cat": "School",
    "requires": {
     "inSchool": true
+   },
+   "lean": {
+    "charm": 0.8,
+    "popularity": 0.4
    }
   },
   {
@@ -1000,6 +1088,9 @@
    "cat": "School",
    "requires": {
     "inSchool": true
+   },
+   "lean": {
+    "smarts": 1
    }
   },
   {
@@ -1434,7 +1525,8 @@
       "traits": {
        "honesty": -6
       }
-     }
+     },
+     "stat": "charm"
     },
     {
      "text": "Blame someone else",
@@ -2149,7 +2241,8 @@
       "traits": {
        "bravery": 2
       }
-     }
+     },
+     "stat": "fitness"
     },
     {
      "text": "Say no and walk away",
@@ -2239,12 +2332,32 @@
        "kindness": -2
       }
      }
+    },
+    {
+     "text": "Invite the kid to sit with your friends",
+     "result": "Your friends made room, and the teasing stopped that day.",
+     "effects": {
+      "stats": {
+       "mood": 5
+      },
+      "karma": 8,
+      "addFriend": true
+     },
+     "only": true,
+     "requires": {
+      "minStats": {
+       "charm": 65
+      }
+     }
     }
    ],
    "title": "Teasing",
    "cat": "School",
    "requires": {
     "inSchool": true
+   },
+   "lean": {
+    "karma": 0.6
    }
   },
   {
@@ -2474,6 +2587,307 @@
    ],
    "title": "Sore Loser?",
    "cat": "Friends"
+  },
+  {
+   "id": "sx_advanced",
+   "title": "The Advanced Class",
+   "cat": "School",
+   "text": "Your teacher says the class is too easy for you and offers you a seat with the older kids.",
+   "minAge": 7,
+   "maxAge": 12,
+   "requires": {
+    "inSchool": true,
+    "minStats": {
+     "smarts": 75
+    }
+   },
+   "choices": [
+    {
+     "text": "Take the seat",
+     "result": "The work was hard and you loved it. You did miss your friends at recess.",
+     "effects": {
+      "stats": {
+       "smarts": 2,
+       "mood": -1
+      },
+      "stress": 5,
+      "grades": 6,
+      "learn": 3
+     }
+    },
+    {
+     "text": "Stay with your friends",
+     "result": "You stayed put and became the one everybody asks for help.",
+     "effects": {
+      "stats": {
+       "mood": 5,
+       "charm": 2
+      }
+     }
+    }
+   ],
+   "weight": 3,
+   "once": true
+  },
+  {
+   "id": "sx_extra_help",
+   "title": "Extra Help",
+   "cat": "School",
+   "text": "Your teacher noticed you struggling and offers to stay after class with you twice a week.",
+   "minAge": 7,
+   "maxAge": 15,
+   "requires": {
+    "inSchool": true,
+    "maxStats": {
+     "smarts": 38
+    }
+   },
+   "choices": [
+    {
+     "text": "Say yes",
+     "result": "It was slow going, but one day it clicked.",
+     "effects": {
+      "stats": {
+       "smarts": 3,
+       "mood": 1
+      },
+      "grades": 8,
+      "learn": 4
+     }
+    },
+    {
+     "text": "Say you are fine",
+     "result": "You said you had it handled. You did not have it handled.",
+     "effects": {
+      "stats": {
+       "mood": 1
+      },
+      "grades": -4
+     }
+    }
+   ],
+   "weight": 3,
+   "cooldown": 4
+  },
+  {
+   "id": "sx_three_parties",
+   "title": "Three Parties, One Saturday",
+   "cat": "Friends",
+   "text": "Three different classmates invited you to their birthday party, and all of them are on the same day.",
+   "minAge": 6,
+   "maxAge": 12,
+   "requires": {
+    "inSchool": true,
+    "minStats": {
+     "charm": 70
+    }
+   },
+   "choices": [
+    {
+     "text": "Go to the biggest one",
+     "result": "There was a bouncy castle and you ran the whole thing.",
+     "effects": {
+      "stats": {
+       "mood": 8,
+       "charm": 1
+      }
+     }
+    },
+    {
+     "text": "Go to the quiet kid's party",
+     "result": "You were one of two guests. They have never forgotten it.",
+     "effects": {
+      "stats": {
+       "mood": 4
+      },
+      "karma": 6,
+      "addFriend": true
+     }
+    },
+    {
+     "text": "Try to make all three",
+     "result": "You had three slices of cake in three hours. Nobody noticed you leaving.",
+     "effects": {
+      "stats": {
+       "mood": 9,
+       "charm": 2
+      }
+     },
+     "chance": 0.6,
+     "stat": "smarts",
+     "failResult": "You mixed up the presents and all three of them found out.",
+     "failEffects": {
+      "stats": {
+       "mood": -4
+      },
+      "karma": -2
+     }
+    }
+   ],
+   "weight": 3
+  },
+  {
+   "id": "sx_empty_seat",
+   "title": "The Empty Seat",
+   "cat": "Friends",
+   "text": "The lunch tables are full of people who already know each other, and nobody waves you over.",
+   "minAge": 8,
+   "maxAge": 16,
+   "requires": {
+    "inSchool": true,
+    "maxStats": {
+     "charm": 32
+    }
+   },
+   "choices": [
+    {
+     "text": "Sit with the other kid eating alone",
+     "result": "You both liked the same strange cartoon. That was enough.",
+     "effects": {
+      "stats": {
+       "mood": 5
+      },
+      "karma": 3,
+      "addFriend": true
+     }
+    },
+    {
+     "text": "Read a book instead",
+     "result": "You read a whole series that year, one lunch at a time.",
+     "effects": {
+      "stats": {
+       "smarts": 3,
+       "mood": -2
+      },
+      "learn": 2
+     }
+    },
+    {
+     "text": "Join the loudest table",
+     "result": "You cracked one good joke and kept the seat.",
+     "effects": {
+      "stats": {
+       "mood": 7,
+       "charm": 4
+      }
+     },
+     "chance": 0.45,
+     "stat": "mood",
+     "failResult": "The table went quiet until you left.",
+     "failEffects": {
+      "stats": {
+       "mood": -6
+      }
+     }
+    }
+   ],
+   "weight": 3,
+   "cooldown": 3
+  },
+  {
+   "id": "sx_blamed_first",
+   "title": "Blamed First",
+   "cat": "School",
+   "text": "The class cash box is missing, and every head in the room turns toward you.",
+   "minAge": 9,
+   "maxAge": 17,
+   "requires": {
+    "inSchool": true,
+    "maxStats": {
+     "karma": 28
+    }
+   },
+   "choices": [
+    {
+     "text": "Swear it was not you",
+     "result": "You looked the teacher in the eye, and this time they believed you.",
+     "effects": {
+      "stats": {
+       "mood": 3
+      }
+     },
+     "chance": 0.45,
+     "stat": "charm",
+     "failResult": "Nobody believed you. You got a week of detention for something you did not do.",
+     "failEffects": {
+      "stats": {
+       "mood": -7
+      },
+      "grades": -3
+     }
+    },
+    {
+     "text": "Work out who did it",
+     "result": "You found it in the wrong cupboard. The teacher had put it there.",
+     "effects": {
+      "stats": {
+       "mood": 6,
+       "smarts": 1
+      },
+      "karma": 4
+     },
+     "chance": 0.5,
+     "stat": "smarts",
+     "failResult": "You accused the wrong person and made it worse.",
+     "failEffects": {
+      "stats": {
+       "mood": -5
+      },
+      "karma": -3
+     }
+    },
+    {
+     "text": "Shrug",
+     "result": "You shrugged. It did not help.",
+     "effects": {
+      "stats": {
+       "mood": -3
+      },
+      "karma": -1
+     }
+    }
+   ],
+   "weight": 3
+  },
+  {
+   "id": "sx_trusted_kid",
+   "title": "The One They Trust",
+   "cat": "School",
+   "text": "Your teacher has to step out and leaves you in charge of the class.",
+   "minAge": 8,
+   "maxAge": 14,
+   "requires": {
+    "inSchool": true,
+    "minStats": {
+     "karma": 70
+    }
+   },
+   "choices": [
+    {
+     "text": "Keep it fair and calm",
+     "result": "The room was quieter than when the teacher was in it.",
+     "effects": {
+      "stats": {
+       "mood": 4,
+       "charm": 2
+      },
+      "karma": 2
+     }
+    },
+    {
+     "text": "Declare a ten-minute party",
+     "result": "You were a hero for ten minutes, and got a very long talk afterward.",
+     "effects": {
+      "stats": {
+       "mood": 7,
+       "charm": 2
+      },
+      "karma": -3
+     }
+    }
+   ],
+   "weight": 3,
+   "once": true
   }
  ]
 }

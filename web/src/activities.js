@@ -74,7 +74,7 @@ function applyJob(id){const j=JOBS.find(x=>x.id===id);if(!j)return R("Pick a job
   if(miss.length)return reject(rejectLine(j,miss,emp),miss.map(r=>r.t).join("; "));
   let p=.4+(c.st.smarts-j.minSmarts)/100+(c.st.charm-j.minCharm)/150;
   if(c.st.smarts<j.minSmarts||c.st.charm<j.minCharm)p*=.3;if(c.record>0)p-=.08*Math.min(3,c.record);
-  if(homeInfo().kind==="none")p-=.15;if(c.addict.alcohol>60)p-=.1;if((c.yr.rec||[]).includes(j.id))p+=.2;p+=clubCareerBonus(j)/100+schoolEdge().odds;p=Math.min(.95,Math.max(.03,p));
+  if(homeInfo().kind==="none")p-=.15;if(c.addict.alcohol>60)p-=.1;if((c.yr.rec||[]).includes(j.id))p+=.2;p*=1+.6*(pull("hired")-.35*edge("smarts")-.25*edge("charm"));p+=clubCareerBonus(j)/100+schoolEdge().odds;p=Math.min(.95,Math.max(.03,p));
   if(!ch(p))return reject(rejectLine(j,null,emp));
   const old=c.job;recordJob(old);c.job={since:c.age,id:j.id,titles:j.titles,partTime:j.partTime,level:0,salary:tr(j.salary*ri(92,108)/100*(100+schoolEdge().pay)/100),perf:55,years:0,yal:0,asked:false,emp,sector:j.sector,grants:j.grants||null,vol:!!j.vol,mult:j.mult||1.3,promo:j.promo??.35};
   c.job.hours="normal";c.job.team=makeTeam(c.job);c.retired=false;S.jobsHeld++;add("mood",6);glow(3);
@@ -300,7 +300,7 @@ function adoptChild(i){const c=C(),stop=adoptStop();if(stop)return R(stop,false)
  c.yr.baby=true;c.money-=px(15000);c.adoptPool=null;if(!ch(.65))return R("Your adoption application is still pending. The agency said to check back.");
  const b=mkPerson("child",x.g,x.age,c.last,x.close);b.first=x.first;b.dna=x.dna||cultureDna(b,true);c.people.push(b);add("mood",12);glow(8);return R(`You adopted ${b.first}, a ${b.age?b.age+"-year-old":"baby"} ${b.g==="male"?"boy":"girl"}!`)}
 function babyOk(){const c=C();if(c.preg)return R("A baby is already on the way.",false);if(c.yr.baby)return R("Give it a year.",false);if(ppl("child").length>=6)return R("Your house is full!",false);return null}
-function birth(c,text,twins,dna){const b=mkPerson("child",null,0,c.last,ri(80,100)),face=p=>{const d=dna||dnaOf(partner());p.dna=childDna(p,dnaOf(c),d)};face(b);c.people.push(b);let t=`${text} You welcomed a baby ${b.g==="male"?"son":"daughter"}!`;
+function birth(c,text,twins,dna){const b=mkPerson("child",null,0,c.last,ri(80,100)),q=partner(),mix=(mine,theirs)=>clamp((mine+(theirs??50))/2*.6+ri(10,95)*.4),face=p=>{const d=dna||dnaOf(partner());p.dna=childDna(p,dnaOf(c),d);p.smarts=mix(c.iq,q?.smarts);p.looks=mix(c.looks,q?.looks)};face(b);c.people.push(b);let t=`${text} You welcomed a baby ${b.g==="male"?"son":"daughter"}!`;
  if(twins&&ch(.12)&&ppl("child").length<6){const b2=mkPerson("child",null,0,c.last,ri(80,100));face(b2);c.people.push(b2);t+=` And a surprise: twins! You also have a ${b.g===b2.g?"second ":""}${b2.g==="male"?"son":"daughter"}.`}
  add("mood",12);glow(8);return R(t)}
 function fertility(kind){const c=C();kind=kind||"treat";
