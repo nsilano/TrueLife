@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Record labels and publishers play their own way (web only):** find unknowns, sign them, pay for their work, build buzz, tours or film rights, contracts that run out. `TAL`, the `tal...` functions and `BIZ_PLAY.recordlabel` / `.publishing` in `web/src/work.js`. Test: `web/test/talent.js`.
 - **Eight food businesses play their own way (web only):** menu, chef, food rating, critics, spot, and one special thing each. `KITCH`, the `kit...` functions and the shared `BIZ_PLAY` entry in `web/src/work.js`. Test: `web/test/kitchens.js`. Chocolate and soft drinks still play the ordinary way.
 - **Skills are easier to learn young (web only, 2026-12-26):** `LEARN` in `web/src/engine.js` is the one curve. Anything that teaches a skill must go through `learnTo`/`learnGain`, and any prompt that promises a gain uses `learnText`. Test: `web/test/learning_age.js`.
 - **Judge career (web only, 2026-12-26):** law school, bar, four courts, 57 trials, hearings, appeals and Supreme Court questions, all in Work > Special Careers > Judge. Tables `JUD` and `JUD_CASES`, functions `jud...` in `web/src/work.js`. Test: `web/test/judge.js`.
@@ -186,7 +187,7 @@ _Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - See the build and test status above.
 
 ### Next steps (in priority order)
-0b. Give the other businesses their own way to play, in batches the owner approves: talent (record label, publisher) next, then the rest of the plan. Swift: port `KITCH` and the kitchens in a later iPhone batch.
+0b. Give the other businesses their own way to play, in batches the owner approves: the rest of the plan. Swift: port `KITCH` (kitchens) and `TAL` (talent) in a later iPhone batch.
 0a. Swift: port the learning-by-age curve (`LEARN`, `learnTo`, `learnText`, `learnWord`) and its uses in the next iPhone batch.
 0. iPhone, next batch: `Directing.swift` still wipes a debt when a film you paid for comes out (`max(0, c.money + got ...)`), and `MenuScreens.swift` shows saved and past lives in the current life's currency. Port the age rules too: `COND_AGE` (`Aging.swift`), `EV_WHO` and `EV_NOPET` (`Events.swift`), small-child texts (`Actions.swift`) and no "Swap numbers" under 10 (`Meet.swift`).
 0. Run the iPhone tour again (`[tour]` in a commit message, `[tour small]` for an iPhone SE) after the next big screen change. A real iPhone or TestFlight needs an Apple developer account, signing and a real bundle id.; burnout and sabbaticals are not wanted.
@@ -221,6 +222,34 @@ _Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (Record labels and publishers play their own way) – 2026-12-26, Claude
+**What the owner asked for:** every kind of business should play differently, "so players are more inclined to try different business paths". This is the talent batch of the plan.
+
+**What changed for the player:**
+- Record Label and Publisher no longer use products and production plans. You start with two artists or authors, and pick the kind of music or book you're known for (10% more sales).
+- **Demo Tapes / The Slush Pile:** five strangers a year. You see a guess at their talent. Know-how and your scouts or editors make the guess better; meeting them (0.3% of the company's size) shows the truth.
+- **Signing:** stingy, fair or generous (0.4%, 1.2%, 2.8% up front; 8%, 16%, 26% of sales; base odds 30%, 62%, 88%) for 2, 4 or 6 years. Charm and reputation help. One try each.
+- **Albums and books:** one a year each, on a shoestring, a proper budget or no limits (0.6%, 1.7%, 4.5%), made their way, chasing the craze or playing it safe. Rushing two years in a row makes it worse. Results run from a flop to a sensation (88+), which brings fame. Old work keeps selling, 28% less each year.
+- **Buzz:** four ways each, such as a music video, an invented feud, or getting a book banned somewhere.
+- **Tours** (labels, 25 fans or more) pay now, add 6 fans and cost 14 mood. **Film rights** (publishers, a book rated 60 or more): take the check, or hold out for 60% more.
+- **Look after them:** listen, a gift, or 4% more of sales, once a year.
+- **Your own album or book** every three years, from your Music or Writing skill. It can bring fame, and it teaches the skill.
+- Upgrades in three levels (7%, 12%, 18%): room for 3, 5, 7 or 9 people, and reach (+7% sales each). A head of talent or senior editor keeps everyone busy unless you let them go.
+- Ten new prompts. When a contract ends they come to your desk first. Someone with a mood under 18 locks the bathroom door.
+- DEV console, Business: Sign a superstar, Hear everyone, Everyone is brilliant or terrible, A new pile, Max upgrades, End a contract.
+
+**How it works (code):**
+- Web: `web/src/work.js` → table `TAL`; `talGuess`, `talHope`, `talPull`, `talSales`, `talSettle`, `talBoss`, `talSign`, `talExtra`, `talAction`, `talFirst`, `talFx`; screens `bizPoolScreen` and `bizActScreen`. New `BIZ_PLAY` hook `fx(b,e,w)` lets a prompt choice change what a business keeps. Prompt need `tal`.
+- `web/src/screens2.js`: screens `bizpool`, `bizact`. Everything is saved in `biz.play`; old companies switch over by themselves.
+
+**Web ↔ Swift parity:** web only (Swift TODO: all of it).
+
+**Tests:** new `web/test/talent.js` (112 checks, through taps), passes, and 17 other business, prompt, icon and achievement test files pass. Simulated yearly profit against startup cost, middle of 80 lives over ten years: doing nothing 0.13 to 0.16, casual play 0.5, good play 0.84 to 0.92, with a wide spread (0.27 to 1.6). Before this change 0.33 to 0.38. Swift not touched.
+
+**Files touched:** `web/src/work.js`, `web/src/screens2.js`, `web/dist/index.html`, `web/test/talent.js`, `CHANGELOG.md`
+
+**Not done / follow-ups:** the iPhone version, and the other business types in the plan.
 
 ### Added (Restaurants and food businesses play their own way) – 2026-12-26, Claude
 **What the owner asked for:** "I want business to operate differently based on the kind of business they start [...] I don't want it to be like BitLife in that case where every business operates the same exact way." Restaurants are the next batch after the movie theater, streaming and cars.
