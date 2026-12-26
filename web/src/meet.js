@@ -24,7 +24,7 @@ function offerMeet(type,where,scene,mode){const c=C();
   text=type==="love"?(scene||`You noticed someone ${where}. ${cap(he)} noticed you right back.`):(scene||`You got to talking with someone ${where}.`);
  const him=p.g==="male"?"him":"her",kid=c.age<18,cash=kid||c.money>=15;
  const L=mode==="casual"?[["casual","Meet for a casual date"],["pass","No, not my type"]]:type==="love"?[["date",`Ask ${him} on a date`],["chat","Strike up a friendly chat"],["treat",kid?"Share your snacks":`Buy them a coffee (${money(px(15))})`,cash],["show","Try to impress them"],["pass","No, not my type"]]
-  :[["friend","Become friends"],["hang",kid?"Invite them to hang out":`Invite them out (${money(px(15))})`,cash],["nums","Swap numbers"],["pass","Maybe later"]];
+  :[["friend","Become friends"],["hang",kid?"Invite them to hang out":`Invite them out (${money(px(15))})`,cash],...(c.age<10?[]:[["nums","Swap numbers"]]),["pass","Maybe later"]];
  S.pending={kind:"meet",type,person:p,text,choices:L.map((x,i)=>({i,k:x[0],text:x[1],ok:x[2]!==false}))}}
 function loveSearch(mode){
  const c=C(),places={date:"around town",app:"on a dating app",lgbt:"on an LGBTQ dating app",celebrity:"on a celebrity dating app",casual:"looking for a casual date"};

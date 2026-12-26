@@ -64,6 +64,17 @@ const q=await pg.evaluate(()=>{__T.lives().length=1;localStorage.removeItem("tru
  let n=1e6;let pad="";while(n>50){try{localStorage.setItem("pad",pad+"y".repeat(n));pad+="y".repeat(n)}catch(e){n=n>>1}}
  __T.C().money=1234567;__T.S().note="z".repeat(5e4);const r=__T.save();const o={r,left:__T.ui.undoStack.length,saved:JSON.parse(localStorage["truelife.save.v2"]).c.money};localStorage.removeItem("pad");return o});
 ok("full storage drops old undo steps instead of losing the save",q.r&&q.left<3&&q.saved===1234567,q);
+// Each saved life keeps its own currency, and money never pushes the name off the top bar
+await pg.evaluate(()=>{const L=__T.lives()[0];Object.assign(L,{country:"Kenya",money:1e6});__T.past()[0].country="Kenya";Object.assign(__T.past()[0],{net:2e6,sum:"Left $1,000 behind."});__T.C().country="Egypt";__T.ui.modal=null;__T.H.mainmenu();__T.H.go("lives")});
+ok("a saved life shows its own currency",/KSh/.test(await text())&&!/E£/.test(await text()),await text());await tap('.li[data-a="lifeopen"]');ok("so does its prompt",/KSh/.test(await pg.innerText("#mdl"))&&!/E£/.test(await pg.innerText("#mdl")));await tap('[data-a="closebuy"]');
+await tap("#pgb");await tap('.li[data-x="past"]');await tap('.li >> nth=0');ok("and a past life",(await text()).match(/KSh/g)?.length===2&&!/E£/.test(await text()),await text());
+await pg.evaluate(()=>{const c=__T.C();c.country="Kenya";c.money=123456789;c.first="Maximiliano";__T.ui.stack=[];__T.renderMain()});ok("a fortune leaves room for the name",await pg.evaluate(()=>document.querySelector("#hdr .hn b").clientWidth>=120),await pg.evaluate(()=>document.querySelector("#hdr .hn b").clientWidth));
+// The name box has no errors when Enter starts the life, and the space bar can't age behind an open prompt
+await pg.evaluate(()=>__T.H.newlife());await pg.fill("#fn","");await pg.type("#fn","Zed");await pg.keyboard.press("Enter");await pg.waitForTimeout(300);ok("Enter starts the life",await name()==="Zed "+await pg.evaluate(()=>__T.C().last)+" 0");
+for(let i=0;i<2;i++)await pg.evaluate(()=>{__T.H.age();__T.S().pending=null;__T.S().pq=[];__T.ui.modal=null;__T.ui.mq=[];__T.renderMain()});
+await pg.evaluate(()=>{document.activeElement?.blur();__T.H.undo()});const was=await name();await pg.keyboard.press("Space");ok("the space bar doesn't age behind the clock",await name()===was,await name());await pg.evaluate(()=>__T.H.backclose());
+// A refused action can still cost something, so it is saved too
+ok("a refused action is saved as well",await pg.evaluate(()=>{const c=__T.C();c.money=0;c.st.mood=33;__T.H.invest("1000");return JSON.parse(localStorage["truelife.save.v2"]).c.st.mood===33}));await pg.evaluate(()=>{__T.ui.modal=null;__T.renderMain()});
 // Fits small and wide phones
 for(const[w,hh]of[[320,520],[412,915]]){await pg.setViewportSize({width:w,height:hh});await pg.evaluate(()=>{__T.ui.stack=[];__T.renderMain()});const f=await pg.evaluate(()=>{const o=[];document.getElementById("app").classList.add("still");const chk=n=>{for(const e of document.querySelectorAll("#hdr *,#pgbody *"))if(e.getBoundingClientRect().right>document.getElementById("app").getBoundingClientRect().right+1)o.push(n+":"+e.className)};chk("main");__T.H.mainmenu();for(const p of["menu","lives","past","settings"]){__T.ui.stack=[{id:p}];__T.renderMain();chk(p)}return o});ok(`nothing runs off a ${w}px screen`,!f.length,f)}
 console.log("errors",errs);await b.close();process.exit(bad||errs.length?1:0)})();

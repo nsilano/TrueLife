@@ -443,21 +443,21 @@ function menuScreen(){const n=LIVES.length,d=pastLives().length;
   +li({a:"go",x:"lives",title:"Saved Lives",t2:n?`(${n})`:"",sub:"Pick up a life where you left it",nav:true})
   +li({a:"go",x:"past",art:MENU_ART["menu:past"],title:"Past Lives",t2:d?`(${d})`:"",sub:"Look back at the lives you finished",nav:true})
   +sec("Game")+li({a:"go",x:"settings",title:"Settings",sub:"Text size, animations and buttons",nav:true})}}
-function livesScreen(){return{title:"Saved Lives",html:LIVES.length?LIVES.map(L=>lifeRow("lifeopen",L.id,L,`Age ${L.age} · ${L.occ} · ${money(L.money)}`)).join("")
+function livesScreen(){return{title:"Saved Lives",html:LIVES.length?LIVES.map(L=>lifeRow("lifeopen",L.id,L,`Age ${L.age} · ${L.occ} · ${locOf(L,money(L.money))}`)).join("")
   :card(null,`<div class="muted">No saved lives yet. When you start a new life, the one you're playing is kept here.</div>`)}}
-function pastScreen(){const P=pastLives();return{title:"Past Lives",html:P.length?P.map(L=>lifeRow("go","pastlife|"+L.id,L,`Lived to ${L.age} · ${L.occ} · ${money(L.net)}`)).join("")
+function pastScreen(){const P=pastLives();return{title:"Past Lives",html:P.length?P.map(L=>lifeRow("go","pastlife|"+L.id,L,`Lived to ${L.age} · ${L.occ} · ${locOf(L,money(L.net))}`)).join("")
   :card(null,`<div class="muted">Nobody here yet. Lives you finish are remembered on this page.</div>`)}}
 function pastLifeScreen(id){const L=pastLives().find(x=>x.id===id);if(!L)return{title:"Past Life",html:""};
  return{title:"Past Life",html:card(null,`<div style="display:flex;gap:14px;align-items:center">${portrait(L,64)}<div><div class="big">${esc(L.first+" "+L.last)}</div><div class="muted">Lived to ${L.age}</div>${L.gen>1?`<div class="muted">${genOrd(L.gen)} generation</div>`:""}</div></div>`)
-  +card("Life",il("Born in",`${L.born}, ${L.country}`)+(L.cause?il("Died of",L.cause):"")+il("Career",L.occ)+il("Net worth",money(L.net)))
-  +card("Their life",`<p class="gsum">${esc(L.sum)}</p>`)+(L.acc.length?card("Accomplishments",L.acc.map(x=>`<div class="gacc">★ ${esc(x)}</div>`).join("")):"")}}
+  +card("Life",il("Born in",`${L.born}, ${L.country}`)+(L.cause?il("Died of",L.cause):"")+il("Career",L.occ)+il("Net worth",locOf(L,money(L.net))))
+  +card("Their life",`<p class="gsum">${esc(locOf(L,L.sum))}</p>`)+(L.acc.length?card("Accomplishments",L.acc.map(x=>`<div class="gacc">★ ${esc(locOf(L,x))}</div>`).join("")):"")}}
 const SETTINGS=[["big","Bigger Text","Makes your life story easier to read"],["anim","Animations","Pages, popups and bars move"],["undo","Undo Button","Show the red minus next to Age"],["buzz","Vibration","Buzz when you get hurt"]];
 function settingsScreen(){return{title:"Settings",html:SETTINGS.filter(([k])=>k!=="buzz"||navigator.vibrate).map(([k,title,sub])=>li({a:"set_"+k,title,sub,checked:SET[k]})).join("")}}
 Object.assign(SCREENS,{menu:menuScreen,lives:livesScreen,past:pastScreen,pastlife:pastLifeScreen,settings:settingsScreen});
 for(const[k]of SETTINGS)H["set_"+k]=()=>{SET[k]=!SET[k];writeKey(SET_KEY,SET);applySettings();renderMain()};
 Object.assign(H,{mainmenu:()=>{ui.stack=[];push("menu")},
  lifeopen:id=>{const L=LIVES.find(x=>x.id===id);if(!L)return;
-  ui.buy={a:"lifeact",cat:"My Lives",icon:"id",title:L.first+" "+L.last,desc:C().alive?"Pick up where you left off? The life you're playing now is saved.":"Pick up where you left off?",rows:[["Age",L.age],["Occupation",L.occ],["Cash",money(L.money)]],buttons:[["Play this life","play|"+id],["Delete this life","ask|"+id]]};renderMain()},
+  ui.buy={a:"lifeact",cat:"My Lives",icon:"id",title:L.first+" "+L.last,desc:C().alive?"Pick up where you left off? The life you're playing now is saved.":"Pick up where you left off?",rows:[["Age",L.age],["Occupation",L.occ],["Cash",locOf(L,money(L.money))]],buttons:[["Play this life","play|"+id],["Delete this life","ask|"+id]]};renderMain()},
  lifeact:x=>{const[k,id]=split(x),L=LIVES.find(x=>x.id===id);ui.buy=null;if(!L)return renderMain();
   if(k==="ask")ui.buy={a:"lifeact",cat:"My Lives",icon:"x",title:"Delete this life?",desc:`${L.first} ${L.last}, age ${L.age}, will be gone for good.`,buttons:[["Delete for good","del|"+id]]};
   else if(k==="del"){LIVES=LIVES.filter(x=>x!==L);yearsDrop(id);writeKey(LIVES_KEY,LIVES)}

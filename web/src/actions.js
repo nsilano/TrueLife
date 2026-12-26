@@ -56,7 +56,7 @@ function gym(){const c=C(),a=c.age;
 function run(){const c=C();if(c.st.health<30)return R("You're not well enough to go running.",false);
  add("fitness",ri(2,4));calm(6);glow(1);if(c.habits.smoke&&ch(.5)){add("health",-1);return R("You went for a run and spent half of it coughing. The cigarettes aren't helping.")}
  return R(pick(["You went for a long run at sunrise.","You ran five miles without stopping.","You jogged around the park listening to podcasts."]))}
-function meditate(){calm(ri(10,16));glow(2);add("mood",ri(1,3));return R(pick(["You meditated for an hour and felt your shoulders drop.","You went to a yoga class and stretched out the stress.","You sat quietly by the water and cleared your head."]))}
+function meditate(){calm(ri(10,16));glow(2);add("mood",ri(1,3));return R(pick(C().age<13?["You lay in the grass and watched the clouds go by.","You took slow, deep breaths until your body felt calm.","You curled up in a quiet corner with a blanket."]:["You meditated for an hour and felt your shoulders drop.","You went to a yoga class and stretched out the stress.","You sat quietly by the water and cleared your head."]))}
 function rest(){const c=C();if(c.yr.rested)return R("You've already taken it easy this year.",false);c.yr.rested=true;
  calm(6);add("mood",ri(1,3));return R("You took a lazy weekend off. No plans, no alarms.")}
 function doctor(){const c=C();
@@ -99,7 +99,7 @@ function party(){const c=C(),a=c.age;
 function concert(){const c=C();if(c.money<px(80))return R(`Concert tickets cost ${money(px(80))}.`,false);c.money-=px(80);add("mood",ri(5,8));glow(3);calm(5);
  return R(pick(["You screamed every lyric at a sold-out concert.","You saw your favorite band live and lost your voice.","You went to an outdoor music festival."]))}
 function volunteer(){const c=C();add("karma",ri(4,8));add("mood",ri(2,4));glow(2);if(ch(.3))add("charm",1);
- return R(pick(["You volunteered at a soup kitchen.","You spent a weekend cleaning up the beach.","You helped build a house for a family in need.","You read to kids at the library."]))}
+ return R(pick(["You volunteered at a soup kitchen.","You spent a weekend cleaning up the beach.",c.age<16?"You packed food boxes for families in need.":"You helped build a house for a family in need.","You read to kids at the library."]))}
 function hobby(k){const c=C(),H=HOBBIES[k];if(!H)return R("Pick a hobby.",false);
  const talent=k==="coding"||k==="writing"?c.st.smarts:k==="sports"?c.fit:k==="music"?(c.st.smarts+c.st.charm)/2:60;
  const gain=Math.max(2,Math.round(4+talent/15-c.skills[k]/20+ri(-1,2)));if(k==="writing")writeGain(gain);else c.skills[k]=Math.min(100,c.skills[k]+gain);
@@ -577,7 +577,7 @@ function surrender(){const c=C();if(!c.fugitive)return R("You're not on the run.
 function studyHard(){if(!inSchool()&&!inCollege())return R("You're not in school.",false);{const L=yrLimit("studyHard",2);if(L)return L}
  return act(15,()=>{C().ed.grades=clamp(C().ed.grades+ri(6,12));C().learn=Math.min(40,C().learn+1);add("stress",4);return R(pick(["You studied hard and aced a test.","You turned in every assignment on time.","You stayed after class for extra help."]))})}
 function study(){const c=C(),a=c.age;c.learn=Math.min(40,c.learn+ri(1,2));add("smarts",ri(0,2));const sch=inSchool()||inCollege();if(sch)c.ed.grades=clamp(c.ed.grades+ri(2,6));
- return R(pick(a<13?["You read a whole chapter book by yourself.","You practiced your times tables.","You read about dinosaurs for hours."]:sch?["You hit the books hard.","You studied at the library until closing.","You made flashcards for everything."]:["You took an online course.","You read a thick book on history.","You learned some basics of a new language."]))}
+ return R(pick(a<7?["You looked through a big picture book and named every animal.","You practiced writing your own name.","You counted all the way to twenty."]:a<13?["You read a whole chapter book by yourself.","You practiced your times tables.","You read about dinosaurs for hours."]:sch?["You hit the books hard.","You studied at the library until closing.","You made flashcards for everything."]:["You took an online course.","You read a thick book on history.","You learned some basics of a new language."]))}
 function skipClass(){if(!inSchool()&&!inCollege())return R("You're not in school.",false);
  return act(0,()=>{C().ed.grades=clamp(C().ed.grades-ri(4,8));add("mood",ri(2,4));calm(4);
   if(inSchool()&&ch(.3)){parents().forEach(p=>closer(p.id,-8));return R("You skipped class and the school called your parents.")}
@@ -960,7 +960,7 @@ function applyAnything(res,action){const c=C(),before=clone(c);
  let m=n(res.money);const gainCap=Math.max(2000,(c.job?c.job.salary*.5:0),netWorth()*.05);
  m=Math.max(-Math.max(5000,Math.abs(c.money)+c.invest+50000),Math.min(gainCap,m));c.money+=m;
  for(const x of Array.isArray(res.closeness)?res.closeness.slice(0,6):[]){const p=alive().find(q=>q.first.toLowerCase()===String(x.name||"").toLowerCase());if(p)closer(p.id,lim(x.delta,30))}
- if(res.condition&&CONDS[res.condition]&&!hasCond(res.condition)&&res.condition!=="dementia")c.conds.push(res.condition);
+ if(res.condition&&CONDS[res.condition]&&!hasCond(res.condition)&&condAge(res.condition)&&res.condition!=="dementia")c.conds.push(res.condition);
  let extra="";
  if(res.crime&&typeof res.crime==="object"&&!c.prison){add("karma",-5);
   const sev=["minor","serious","major"].includes(res.crime.severity)?res.crime.severity:"minor";

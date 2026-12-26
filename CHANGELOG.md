@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Stress test of the newest features (2026-12-26, newest entry): six small bugs fixed on web. Two of them are also in the iPhone app and wait for its next batch.
 - **The iPhone app is level with the web game as of 2026-12-26 (newest entry).** That covers the director career round two, writing talent, news cards, naming babies, new-life attributes and appearance, family faces, Turn back the clock and the filled-in icons. Older lines below that call these "web only" or "Swift pending" are out of date.
 - **Movie director career and writing talent (web + Swift).** Your own scripts, five big studios, paying for films yourself, five rated budget sliders, one awards season shared with acting, and writing skill built in Activities > Mind & Body > Writing.
 - News cards (web + Swift): major things that happen at a birthday show a card, one per topic, three at most. Tuition loans, moving out and leaving the streets are now the player's choice, and the player names their babies.
@@ -173,6 +174,7 @@ _Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - See the build and test status above.
 
 ### Next steps (in priority order)
+0. iPhone, next batch: `Directing.swift` still wipes a debt when a film you paid for comes out (`max(0, c.money + got ...)`), and `MenuScreens.swift` shows saved and past lives in the current life's currency.
 0. Run the iPhone tour again (`[tour]` in a commit message, `[tour small]` for an iPhone SE) after the next big screen change. A real iPhone or TestFlight needs an Apple developer account, signing and a real bundle id.; burnout and sabbaticals are not wanted.
 - Owner decides two balance questions from the 20,000-life playtest: acting pays far more than any other path, and some prompts repeat a lot ("Fit to film?", prison contraband).
 - Owner picks the next Acting/Business ideas from the list Claude sends in chat (new features, not fixes). Then build the owner's own version of the Business career.
@@ -205,6 +207,28 @@ _Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Fixed (six bugs from a stress test of the newest features) – 2026-12-26, Claude
+**What the owner asked for:** "Run a playtest stress testing all the new features".
+
+**What changed for the player:**
+- Releasing a film you paid for yourself no longer wipes out a debt. Before, any debt became exactly $0 on release. Now the film's money goes toward the debt. Going over budget still can't put you into debt.
+- Saved Lives and Past Lives show each life's money in that life's own currency. Before, everything used the currency of the life being played, so a Kenyan life showed Egyptian pounds.
+- Your name stays readable in the top bar when you have a fortune in a currency with big numbers. From 1 billion in local money, the amount is drawn smaller (15px).
+- A refused action that still cost you something (a parent getting annoyed, an apology that failed, a visit to the race track) is saved at once. Before, closing the game right after undid it.
+- Keyboard only: pressing Enter in the name box no longer causes a hidden error, and Space or Enter can't age you while a prompt is open, such as Turn back the clock.
+
+**How it works (code):**
+- Web: `work.js` → `dirRelease` keeps a negative balance. `ui.js` → `out` always saves; `locFmt` and `locText` take an optional country; new `locOf(life, text)`; `headerHtml` adds `xl`; the name-box and keydown listeners check that their screen is really open. `screens2.js` → `livesScreen`, `pastScreen`, `pastLifeScreen`, `lifeopen` use `locOf`. `shell.html` → `.bank b.xl`.
+- Swift: no change. No save changes.
+
+**Web ↔ Swift parity:** web only (Swift TODO: the debt and the currency, see Next steps). Android packs the web version, so it gets this too.
+
+**Tests:** @@TESTS@@
+
+**Files touched:** `web/src/{ui,work,screens2}.js`, `web/src/shell.html`, `web/dist/index.html`, `web/test/main_menu.js`, `web/test/director_studios.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the two iPhone fixes above.
+
 ### Changed (No blank icons: every row has a picture) – 2026-12-25, Claude
 **What the owner asked for:** "can you fill these in from our Icon bank? Forget dupes for no I don't care just fill it in, I'd rather dupes then it just be blank".
 

@@ -241,7 +241,7 @@
   {
    "id": "c_asthma",
    "text": "You were diagnosed with asthma after a coughing fit at recess.",
-   "minAge": 3,
+   "minAge": 6,
    "maxAge": 12,
    "weight": 0.3,
    "once": true,

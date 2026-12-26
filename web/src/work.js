@@ -3072,7 +3072,7 @@ function dirRelease(route){const c=C(),d=c.dir,p=d.proj,own=!!p.own&&p.tier>0,r=
  const box=own?sale?0:Math.round(r.box*spent/p.budget*(route===2?p.reach:1)):r.box,whole=own?sale?p.sale||0:Math.round(box*(route===2?.5:.35)):0,got=Math.round(whole*(p.mine<1?.4:1)),put=own?Math.round(spent*p.mine):0,net=got-put;
  const share=Math.round(box*p.share/100),take=own?whole-spent:p.tv||!p.tier?null:Math.round(box*.5)-p.budget,flop=p.tier>0&&(p.tv?pop<35:own?take<-.4*spent:box<p.budget*.9),hit=p.tier>0&&!flop&&(p.tv?pop>=70:take>0&&(!own||pop>=50)),bonus=hit?p.bonus||0:0,pay=own?Math.max(0,net):p.fee+share+bonus;
  // Only profit is income: getting your own money back isn't taxed.
- if(own)c.money=Math.max(0,c.money+got+Math.round((p.budget-spent)*p.mine));else c.money+=pay;
+ if(own)c.money=Math.max(Math.min(0,c.money),c.money+got+Math.round((p.budget-spent)*p.mine));else c.money+=pay;
  c.dirPay=(c.dirPay||0)+pay;d.skill=clamp(d.skill+Math.max(1,Math.round((p.tier?6:4)*(1-d.skill/125))));
  // Reputation follows the reviews and whether the backers got their money back.
  const back=!p.tier?0:p.tv?(pop-50)/9:take>0?Math.min(7,2+take/spent*3):Math.max(-7,-2+take/spent*6),was=d.rep;dirRep(d,(q-(p.tier?52:38))/6+back-(own?0:Math.min(10,over)),[22,68,90,100][p.tier]);

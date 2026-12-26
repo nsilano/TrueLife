@@ -285,6 +285,7 @@ function normalize(s){const c=s.c,b=blankCharacter();if(!c.country)c.country="Un
  if(c.ed.stage==="college"&&!c.ed.program){c.ed.program="university";c.ed.years=4}
  if(c.car&&c.car.cond==null)c.car.cond=70;if(!c.cars)c.cars=[];
  if(!s.fav)s.fav=DEFAULT_FAV.slice();
+ c.conds=c.conds.filter(id=>condAge(id,c.age)); // small children used to be able to get anxiety or depression
  repairActorNames(c.actor);settleFaces(c);
  return s}
 // Old saves (v1) get the new fields with sensible defaults.
@@ -577,6 +578,9 @@ function yHabits(){const c=C(),h=c.habits,ad=c.addict;
  if(ad.alcohol>=60&&c.age>=18&&ch(.12)){const before=clone(c);add("health",-5);c.st.mood=clamp(c.st.mood-5);write(pick(["You blacked out at a party and woke up somewhere unfamiliar.","You missed a family event because you were drunk.","Your drinking scared someone close to you."]),diff(before,c))}
 }
 
+// Youngest age each illness can be diagnosed. Illnesses that aren't listed can come at any age.
+const COND_AGE={anxiety:8,depression:10,migraines:10,acne:10,insomnia:13,back_pain:18,obesity:12,high_blood_pressure:25,liver_disease:25,lung_cancer:30,heart_disease:30,arthritis:45,dementia:65};
+const condAge=(id,a=C().age)=>a>=(COND_AGE[id]||0);
 // Serious diseases come from age and lifestyle, not luck alone.
 function diseaseRisks(){const c=C(),a=c.age,h=c.habits;
  const sed=h.exercise==="none"&&a>=18,junk=h.diet==="junk",obese=hasCond("obesity"),smk=h.smoke||c.smokeYears>10,heavy=h.drink==="heavy";
@@ -597,7 +601,7 @@ function diseaseRisks(){const c=C(),a=c.age,h=c.habits;
  R.migraines=a>=10&&a<60?.006*(c.stress>60?2:1):0;
  return R}
 function yDisease(){const c=C(),R=diseaseRisks();
- for(const id in R){if(hasCond(id)||!ch(R[id]))continue;c.conds.push(id);
+ for(const id in R){if(hasCond(id)||!condAge(id)||!ch(R[id]))continue;c.conds.push(id);
   const n=CONDS[id].name.toLowerCase();
   const why={lung_cancer:" Years of smoking caught up with you.",liver_disease:" The drinking took its toll.",obesity:" Junk food and the couch caught up with you.",heart_disease:c.habits.diet==="junk"?" Your diet didn't help.":"",depression:"",anxiety:""}[id]||"";
   const k=CONDS[id];tell("health",id==="depression"?"A heavy fog settled over you. You were diagnosed with depression.":id==="obesity"?"Your doctor told you that you're now medically obese."+why:`You were diagnosed with ${n}.`+why,{d:"Got "+n,h:k.h>=5?"Bad news from the doctor":"A diagnosis",p:k.h>=5?80:["depression","anxiety"].includes(id)?60:45,tone:"no",row:[k.name,[["Health",k.h*4],["Mood",k.m],["Energy",k.e]].filter(x=>x[1]).map(x=>x[0]+" "+MINUS+x[1]).join(" · ")],foot:k.dc?"A doctor may be able to treat it. You'll find one under Activities.":""})}
@@ -812,12 +816,11 @@ function eligible(e){const c=C();
  if(c.age<e.minAge||c.age>e.maxAge)return false;
  if((e.id==="t_drivers_test"||e.id==="t_learners_permit")&&c.age<driveAge())return false;
  if(e.id==="p_lawyer_letter"&&c.prison?.left<=1)return false;
- if(e.id==="s_grandkid"&&!ppl("child").some(p=>p.age>=18))return false;
  if(!!e.prison!==!!c.prison)return false;
  if(e.once&&S.seen[e.id])return false;
  const last=S.lastAge[e.id];if(last!=null&&c.age-last<(e.cooldown??6))return false;
  if(!meets(e.requires))return false;
- for(const t of tokensOf(e))if(!canBind(t))return false;
+ for(const t of tokensOf(e))if(!canBind(t,e.id))return false;
  const fx=e.effects||{};
  if(fx.addCondition&&hasCond(fx.addCondition))return false;
  if(fx.addSibling){const m=ppl("mother")[0];if(!m||m.age>44||!ppl("father").length)return false}
@@ -844,14 +847,19 @@ function meets(r){if(!r)return true;const c=C();
  return true}
 function tokensOf(e){const t=[e.text,e.title||""];for(const c of e.choices||[])t.push(c.text,c.result,c.failResult||"");const s=new Set();for(const x of t)for(const m of x.matchAll(/\{(\w+)\}/g))s.add(m[1]);return s}
 const PERSON_TOK={mother:"mother",father:"father",sibling:"sibling",friend:"friend",child:"child",pet:"pet"};
-function canBind(t){switch(t){case"boss":case"coworker":return teamOf().some(p=>p.rel===t);case"name":case"city":case"stranger":return true;case"job":return!!C().job;case"partner":return!!partner();case"parent":return parents().length>0;case"car":return!!C().car}
- return PERSON_TOK[t]?ppl(PERSON_TOK[t]).length>0:false}
+// Who an event can be about: the youngest and oldest a child or sibling can be, or the pets it can't happen to.
+const EV_WHO={s_grandkid:[18],s_tech:[10],s_birthday:[14],a_child_school:[6,17],a_child_trouble:[6,17],a_child_milestone:[2,17],l_kid_pet:[3,16],
+ a_sibling_loan:[18],a_sibling_call:[10],c_sibling_fight:[2,17],c_sibling_fort:[2,17],c_sibling_toy:[1,12],cb_sibling_fight:[6],st_sib_secret:[4,20],st_sib_back:[18],cr_family:[12],t_sibling_borrow:[10,21]};
+const EV_NOPET={a_pet_cuddle:["fish","horse"],l_pet_cuddle:["fish","horse"],a_pet_mess:["fish","horse"],l_pet_chewed:["fish","parrot","horse"],cb_pet_escaped:["fish","horse"],l_pet_sick:["fish"],cb_pet_sick:["fish"]};
+const evPeople=(t,id)=>{const W=EV_WHO[id],N=EV_NOPET[id];return ppl(PERSON_TOK[t]).filter(p=>t==="pet"?!N||!N.includes(p.species):!W||t!=="child"&&t!=="sibling"||p.age>=W[0]&&p.age<=(W[1]??999))};
+function canBind(t,id){switch(t){case"boss":case"coworker":return teamOf().some(p=>p.rel===t);case"name":case"city":case"stranger":return true;case"job":return!!C().job;case"partner":return!!partner();case"parent":return parents().length>0;case"car":return!!C().car}
+ return PERSON_TOK[t]?evPeople(t,id).length>0:false}
 function bind(tokens,eventId){const c=C(),ids={},words={};
  for(const t of [...tokens].sort()){
   if(t==="name")words[t]=c.first;else if(t==="city")words[t]=c.city;else if(t==="job")words[t]=c.job?jobTitle(c.job).toLowerCase():"job";
   else if(t==="car")words[t]=c.car?carInfo(c.car).name.toLowerCase():"car";
   else if(t==="stranger")words[t]=fname(ch(.5)?"male":"female");
-  else{const cand=t==="boss"||t==="coworker"?teamOf().filter(p=>p.rel===t):t==="partner"?(partner()?[partner()]:[]):t==="parent"?parents():PERSON_TOK[t]?ppl(PERSON_TOK[t]):[];const p=pick(eventId==="s_grandkid"&&t==="child"?cand.filter(p=>p.age>=18):cand);if(p){ids[t]=p.id;words[t]=p.first;(words.__role=words.__role||{})[t]=(p.rel==="pet"?p.species:relLabel(p)).toLowerCase()}}}
+  else{const cand=t==="boss"||t==="coworker"?teamOf().filter(p=>p.rel===t):t==="partner"?(partner()?[partner()]:[]):t==="parent"?parents():PERSON_TOK[t]?evPeople(t,eventId):[];const p=pick(cand);if(p){ids[t]=p.id;words[t]=p.first;(words.__role=words.__role||{})[t]=(p.rel==="pet"?p.species:relLabel(p)).toLowerCase()}}}
  return{ids,words}}
 const render=(s,w,label)=>{const used=new Set();return s.replace(/\{(\w+)\}/g,(m,k,off,str)=>{const n=w[k];if(n==null)return m;
  const role=label&&w.__role&&w.__role[k];if(!role||used.has(k))return n;used.add(k);
