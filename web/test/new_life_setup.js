@@ -38,12 +38,14 @@ for(const[w,hh]of[[375,667],[320,568]]){await pg.setViewportSize({width:w,height
  await tap('[data-x="stats"]');f=await fits();ok(`attributes page the same at ${w}`,f.x&&f.y,f);console.log("  scroll",f.over);if(w===375)await shot("6_small_attributes")}
 // Appearance
 await pg.setViewportSize({width:390,height:844});await pg.evaluate(()=>__T.H.newlife());
-ok("every part has the count the kit has",await pg.evaluate(()=>{const g=__T.FACE_KIT.groups,n=Object.fromEntries(__T.LOOKS.map(x=>[x[0],x[2]]));return n.eyes===g.eyes.length&&n.brows===g.brows.length&&n.hair===g.hair.filter(x=>!x.startsWith("baby_")).length&&n.tone===__T.FACE_KIT.palettes.length&&n.skin===n.tone-1&&n.eye===n.tone-1}));
+ok("every part has the count the kit has",await pg.evaluate(()=>{const g=__T.FACE_KIT.groups,n=Object.fromEntries(__T.LOOKS.map(x=>[x[0],x[2]]));return n.face===g.face.length&&n.eyes===g.eyes.length&&n.brows===g.brows.length&&n.hair===g.hair.filter(x=>!x.startsWith("baby_")).length&&n.tone===__T.FACE_KIT.palettes.length&&n.skin===n.tone-1&&n.eye===n.tone-1}));
 await tap('[data-x="look"]');await tap('[data-a="nlpart"][data-x="hair"]');
+await tap('[data-a="nlpart"][data-x="face"]');ok("all 16 face shapes look different",await pg.evaluate(()=>new Set([...document.querySelectorAll(".lkgrid img")].map(i=>i.src)).size===16));
+await tap('[data-a="nllook"][data-x="10"]');await shot("9_face_shape");await tap('[data-a="nlpart"][data-x="hair"]');
 ok("every hairstyle looks different, also from the Baby view",await pg.evaluate(()=>new Set([...document.querySelectorAll(".lkgrid img")].map(i=>i.src)).size===7));
 for(const[k,x]of[["skin",3],["hair",2],["tone",2],["eye",4]]){await tap(`[data-a="nlpart"][data-x="${k}"]`);await tap(`[data-a="nllook"][data-x="${x}"]`)}
 await shot("7_appearance");const face=()=>pg.evaluate(()=>{const m=__T.faceModel({...__T.C(),age:25});return[m.skin,m.hair,m.tone,m.eye]});
-await tap(".nlx");ok("the main page says Custom",/Custom/.test(await pg.innerText('[data-x="look"]')));await shot("8_main_custom");await tap('[data-a="born"]');ok("a chosen face stays with the character",(await face()).join()==="3,2,2,4",await face());
+await tap(".nlx");ok("the main page says Custom",/Custom/.test(await pg.innerText('[data-x="look"]')));await shot("8_main_custom");await tap('[data-a="born"]');ok("the chosen face shape stays too",await pg.evaluate(()=>__T.faceModel(__T.C()).face===10));ok("a chosen face stays with the character",(await face()).join()==="3,2,2,4",await face());
 ok("saved-life lists show it too",await pg.evaluate(()=>__T.lifeInfo().dna[9]===3&&__T.lifeInfo().look.hair===2));
 ok("the family matches the chosen face, not the drawn one",await pg.evaluate(()=>{const o=__T.SKIN_ORDER;for(let i=0;i<300;i++){const skin=i%6;__T.newLife(null,null,null,{look:{skin,eye:4}});const c=__T.C();if(c.dna[9]!==skin||c.dna[11]!==4)return false;const par=c.people.filter(p=>/mother|father/.test(p.rel));if(par.length!==2||!par.some(p=>p.dna[11]===4)||par.some(p=>Math.abs(o.indexOf(p.dna[9])-o.indexOf(skin))>1))return false}return true}));
 ok("no page errors",!errs.length,errs);await b.close();console.log(bad?bad+" FAILED":"ALL PASS");process.exit(bad?1:0)})();

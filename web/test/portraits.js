@@ -32,6 +32,24 @@ S.pending={kind:"event",ids:{mother:mother.id}};drawPromptFaces();assert.equal(i
 S.pending=null;
 assert.ok(image(memberRow(testFriend)));assert.ok(image(schoolRow(testFriend)));
 assert.ok(image(lifeRow("load","0",lifeInfo(),"Saved")));
+for(const base of FACE_KIT.chinMasks){
+ const ages=Array.from({length:22},(_,i)=>portraitGrowth(i,base));
+ assert.equal(new Set(ages.map(x=>x.head)).size,22);
+ assert.ok(ages.every(x=>!x.head.includes("NaN")));
+ assert.equal(ages[21].head,base);
+ assert.equal(ages[0].head.match(/[0-9.]+/g).length,INFANT_HEAD.length)
+}
+for(let face=0;face<16;face++){
+ const f=rollForm(),dna=cultureDna(f);dna[0]=face;
+ const at=age=>decodeURIComponent(image(portrait({...f,dna,age},54)));
+ const baby=at(0);
+ assert.ok(baby.includes(portraitGrowth(0,FACE_KIT.chinMasks[face]).head));
+ assert.ok(!baby.includes(FACE_KIT.chinMasks[face]));
+ assert.ok(at(25).includes(FACE_KIT.chinMasks[face]));
+ assert.notEqual(at(4),at(10));assert.notEqual(at(13),at(18));
+ assert.ok(at(85).includes("M156 267"));assert.equal(baby,at(0))
+}
+console.log("PASS: 16 inherited face shapes, growth through 21, senior lines and rewind");
 const babies=new Set(),grown=new Set();
 for(let i=0;i<300;i++){
  const form=rollForm(),adult={...form,view:"adult"},baby={...form,dna:cultureDna(form),age:0};
@@ -44,7 +62,7 @@ for(let i=0;i<300;i++){
  assert.equal(image(previewPortrait(form)),image(portrait(baby,54)));
  assert.equal(image(previewPortrait(adult)),image(portrait({...baby,age:25},54)));
  assert.notEqual(image(previewPortrait(form)),image(previewPortrait(adult)));
- assert.ok(decodeURIComponent(image(previewPortrait(form))).includes("translate(256 "+FACE_KIT.crowns[model.face]+") scale(0.78)"));
+ assert.ok(decodeURIComponent(image(previewPortrait(form))).includes("translate(256 "+portraitGrowth(0,FACE_KIT.chinMasks[model.face]).crown+") scale(0.78)"));
 }
 assert.equal(babies.size,4);assert.equal(grown.size,6);
 for(let i=0;i<50;i++){newLife();assert.ok(faceModel(C()).hair>=7);assert.equal(image(headerHtml()),image(portrait(C(),54)))}

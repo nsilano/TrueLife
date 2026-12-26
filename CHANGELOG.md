@@ -6,11 +6,12 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- Stress test of the newest features (2026-12-26, newest entry): six small bugs fixed on web. Two of them are also in the iPhone app and wait for its next batch.
+- Stress test of the newest features (2026-12-26, newest entry): six small bugs fixed on web, plus illnesses and events that came at impossible ages (anxiety at 1). Minimum ages live in `COND_AGE`, `EV_WHO` and `EV_NOPET` in `web/src/engine.js`. The iPhone app still needs the debt, currency and age fixes.
+- Portraits (web + Swift source) grow from newborn proportions into inherited adult contours, then develop age lines.
 - **The iPhone app is level with the web game as of 2026-12-26 (newest entry).** That covers the director career round two, writing talent, news cards, naming babies, new-life attributes and appearance, family faces, Turn back the clock and the filled-in icons. Older lines below that call these "web only" or "Swift pending" are out of date.
 - **Movie director career and writing talent (web + Swift).** Your own scripts, five big studios, paying for films yourself, five rated budget sliders, one awards season shared with acting, and writing skill built in Activities > Mind & Body > Writing.
 - News cards (web + Swift): major things that happen at a birthday show a card, one per topic, three at most. Tuition loans, moving out and leaving the streets are now the player's choice, and the player names their babies.
-- **New life: choose attributes and appearance (web + Swift).** The CUSTOMIZE row on the new-life screen. Approved by the owner on 2026-12-25.
+- **New life: choose attributes and appearance (web + Swift).** The CUSTOMIZE row on the new-life screen. Face shape was added on 2026-12-26. Approved by the owner on 2026-12-25.
 - Inside a menu, result popups keep their bars still; the total plays once on the main bars when the player leaves (web + Swift).
 - Looks fit names, countries and gender (web + Swift): `COUNTRY_LOOKS` and `LOOKS_OF` in `web/src/engine.js`. A new country needs a line in `COUNTRY_LOOKS`, then a new export of `world.json`.
 - Family portraits look related (web + Swift): faces are saved as `dna` on the player and everyone in Relationships, and children inherit from both parents.
@@ -107,7 +108,7 @@ _Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - 2026-12-25 Claude: Android port. Batches 1 (app shell), 2 (saves), 3 (every screen) and 4 (speed) are done and batch 5 (Google Play) is started; what is left is listed in `android/README.md`.
 - 2026-12-24 Claude: the deeper actor and CEO paths are combined in one commit on top of the live playtest fixes. The code is finished in web and Swift; a stress test with odd play and the owner's approval come before the push.
 - 2026-12-20 Claude: playtest bugs fixed in web + Swift (Swift uncompiled); `node web/test/playtest.js 200 <seed>` is the 200-life stress test (see newest entry). Balance (lung cancer deaths, long prison years) not tuned.
-- Character portraits: standalone studio remains at /TrueLife/portraits/. In-game faces use the v4 layers. Unstructured narrative mentions may lack a face or match the wrong person. Family faces are inherited on the web (so are they in Swift; it no longer draws every face from the name). Looks follow names and countries on the web only. No full eight-stage aging yet. Only six hairstyles exist: there are no long styles for men, no braids or locs, no wavy or tied-back hair, no headscarves and no gray-haired styles.
+- Character portraits: standalone studio remains at /TrueLife/portraits/. In-game faces use the v4 layers. Unstructured narrative mentions may lack a face or match the wrong person. Family faces are inherited on the web (so are they in Swift; it no longer draws every face from the name). Looks follow names and countries on the web only. Structural aging and line overlays implemented. Lifestyle modifiers and detailed hair loss remain separate. Only six hairstyles exist: there are no long styles for men, no braids or locs, no wavy or tied-back hair, no headscarves and no gray-haired styles.
 - **Riot mini-game:** planned as a snake-style game where you gather 10 inmates and then the riot happens (injuries, deaths, extended sentence). For now it is a prompt (`riotPrompt`/`resolveRiot` in `web/src/actions.js`; `Core/PrisonLife.swift`). Build the game once portraits exist.
 - Icon work: approved 180 designs integrated; remaining artwork checklist is historical and should be reconciled against the actual 850-file inventory. Do not redraw `prison_cell` (already present). Dynamic named-person selectors intentionally retain generic symbols pending portrait system.
 - Icon UI Playwright and Swift build remain unverified due to missing browser executable and Swift toolchain in this executor.
@@ -156,6 +157,7 @@ _Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **Playable build:** GitHub Pages, https://nsilano.github.io/TrueLife/ (deployed by `.github/workflows/deploy-pages.yml` on every push to the dev branch). The claude.ai artifact is retired and frozen at commit `7029537`.
 
 ### Known bugs and failing tests
+- `web/test/meet.js` fails now and then (4 of 20 runs, also before 2026-12-26) with a timeout on `#cover [data-a="newlife"]`: when the test character happens to die, it looks for a button that the headstone screen no longer shows that way. The game itself is fine.
 - Swift `testZeroHealthIsFatal` failed once on 2026-12-25 (the random life had asthma, so the cause of death read differently). 178 of 179 passed in that run.
 - Swift `testDevConsole` fails now and then: it uses a random life, which can die before 30. Not caused by the director work.
 - Before the newborn hair change, Android emulator disconnected at GameTest.backStepsOutOfAMenuThenLeavesTheApp twice on 43d046b. The five-size screen test passed. iPhone build was cancelled, 169 Swift engine tests passed.
@@ -174,7 +176,7 @@ _Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - See the build and test status above.
 
 ### Next steps (in priority order)
-0. iPhone, next batch: `Directing.swift` still wipes a debt when a film you paid for comes out (`max(0, c.money + got ...)`), and `MenuScreens.swift` shows saved and past lives in the current life's currency.
+0. iPhone, next batch: `Directing.swift` still wipes a debt when a film you paid for comes out (`max(0, c.money + got ...)`), and `MenuScreens.swift` shows saved and past lives in the current life's currency. Port the age rules too: `COND_AGE` (`Aging.swift`), `EV_WHO` and `EV_NOPET` (`Events.swift`), small-child texts (`Actions.swift`) and no "Swap numbers" under 10 (`Meet.swift`).
 0. Run the iPhone tour again (`[tour]` in a commit message, `[tour small]` for an iPhone SE) after the next big screen change. A real iPhone or TestFlight needs an Apple developer account, signing and a real bundle id.; burnout and sabbaticals are not wanted.
 - Owner decides two balance questions from the 20,000-life playtest: acting pays far more than any other path, and some prompts repeat a lot ("Fit to film?", prison contraband).
 - Owner picks the next Acting/Business ideas from the list Claude sends in chat (new features, not fixes). Then build the owner's own version of the Business career.
@@ -207,10 +209,16 @@ _Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
-### Fixed (six bugs from a stress test of the newest features) – 2026-12-26, Claude
-**What the owner asked for:** "Run a playtest stress testing all the new features".
+### Fixed (illnesses and events at impossible ages, and six stress-test bugs) – 2026-12-26, Claude
+**What the owner asked for:** "Run a playtest stress testing all the new features", and "I was diagnosed with anxiety at age 1 lol look into that please, that shouldn't be possible".
 
 **What changed for the player:**
+- Illnesses have a youngest age: anxiety 8, depression 10, migraines 10, obesity 12, high blood pressure and liver disease 25, lung cancer and heart disease 30, arthritis 45, dementia 65. Anxiety, depression and obesity had none before. Pneumonia, diabetes, cancer, colds and flu can still come to children, as in real life; the odds are unchanged.
+- A small child in an old save who already has anxiety or depression is well again when the save loads.
+- The random asthma diagnosis ("after a coughing fit at recess") comes from age 6, was 3. 4% of babies are still born with asthma.
+- Family events pick someone of a fitting age. Examples: a hoodie is borrowed by a sibling of 10 to 21, a loan is asked by a sibling of 18 or older, the principal's office and report cards are for children of 6 to 17, a child begging for a puppy is 3 to 16, a surprise party is thrown by a child of 14 or older. Before, a baby could borrow your hoodie and a grown child could be sent to the principal.
+- Fish and horses no longer curl up on your lap, chew shoes or slip out of the door. Fish don't need an emergency vet, and parrots don't chew shoes.
+- Under 7, Read Books talks about picture books instead of chapter books and times tables. Under 13, Quiet Time no longer mentions a yoga class or an hour of meditation. Under 16, volunteering means packing food boxes instead of building a house. Under 10 there is no "Swap numbers" when meeting a friend.
 - Releasing a film you paid for yourself no longer wipes out a debt. Before, any debt became exactly $0 on release. Now the film's money goes toward the debt. Going over budget still can't put you into debt.
 - Saved Lives and Past Lives show each life's money in that life's own currency. Before, everything used the currency of the life being played, so a Kenyan life showed Egyptian pounds.
 - Your name stays readable in the top bar when you have a fortune in a currency with big numbers. From 1 billion in local money, the amount is drawn smaller (15px).
@@ -218,16 +226,54 @@ _Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - Keyboard only: pressing Enter in the name box no longer causes a hidden error, and Space or Enter can't age you while a prompt is open, such as Turn back the clock.
 
 **How it works (code):**
+- Web, ages: `engine.js` → new `COND_AGE` and `condAge(id, age)`, used in `yDisease`, `normalize` and the free-text action in `actions.js`; new `EV_WHO`, `EV_NOPET` and `evPeople(token, eventId)`, used by `canBind` and `bind` (replaces the special case for `s_grandkid`). `actions.js` → `study`, `meditate`, `volunteer`. `meet.js` → `offerMeet`. `events_child.json` → `c_asthma` minAge 6, copied to Swift.
 - Web: `work.js` → `dirRelease` keeps a negative balance. `ui.js` → `out` always saves; `locFmt` and `locText` take an optional country; new `locOf(life, text)`; `headerHtml` adds `xl`; the name-box and keydown listeners check that their screen is really open. `screens2.js` → `livesScreen`, `pastScreen`, `pastLifeScreen`, `lifeopen` use `locOf`. `shell.html` → `.bank b.xl`.
-- Swift: no change. No save changes.
+- Swift: only the shared `events_child.json`. No new save fields.
 
-**Web ↔ Swift parity:** web only (Swift TODO: the debt and the currency, see Next steps). Android packs the web version, so it gets this too.
+**Web ↔ Swift parity:** web only (Swift TODO: the debt, the currency and the age rules, see Next steps). Android packs the web version, so it gets this too.
 
-**Tests:** @@TESTS@@
+**Tests:** new `web/test/ages.js` tries every illness 4,000 times at every age from 1 to 100 and checks old saves, family and pet events and small-child texts. `main_menu.js` and `director_studios.js` have new checks for the other fixes. All 172 web tests in the batch passed during this work, but only the affected ones were run again on the final build. Also played: about 60,000 random taps, 750 whole lives of directors and families after the first fixes, 1,500 childhoods and 200 full lives read for things that don't fit the age. Android: `page.js` and `screens.js` passed before the age fixes. Swift not compiled or changed. Not run: playtest, fuzz, play, perf.
 
-**Files touched:** `web/src/{ui,work,screens2}.js`, `web/src/shell.html`, `web/dist/index.html`, `web/test/main_menu.js`, `web/test/director_studios.js`, `CHANGELOG.md`.
+**Files touched:** `web/src/{ui,work,screens2,engine,actions,meet}.js`, `web/src/shell.html`, `web/content/events_child.json`, `TrueLife/Resources/Content/events_child.json`, `web/dist/index.html`, `web/test/ages.js` (new), `web/test/main_menu.js`, `web/test/director_studios.js`, `CHANGELOG.md`.
 
-**Not done / follow-ups:** the two iPhone fixes above.
+**Not done / follow-ups:** the iPhone fixes above.
+
+### Added (choose the face shape for a new life) – 2026-12-26, Claude
+**What the owner asked for:** "I also want to be able to change face shape too right now that seems to be forced."
+
+**What changed for the player:**
+- New Life → Customize → Appearance has a new first tab, Face shape, with 16 choices. It works like the other tabs. Parents and siblings can share the chosen shape, as with any feature.
+
+**How it works (code):**
+- Web: `ui.js` → `LOOKS` gains `face` (16); `engine.js` → `LOOK_SLOT` gains `face:0`.
+- Swift: `Core/Faces.swift` → `Game.looks` gains the same entry with slot 0; the page reads the list.
+- No new save fields: the shape was already slot 0 of `dna`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `web/test/new_life_setup.js` (16 different faces, the choice stays with the character), `portraits.js`, `generations.js`, `main_menu.js`: pass. `testNewLifeStatsAndLook` in `CoreTests.swift` now also checks the shape; Swift was not run locally, GitHub runs it on push.
+
+**Files touched:** CHANGELOG.md, web/src/ui.js, web/src/engine.js, web/dist/index.html, web/test/new_life_setup.js, TrueLife/Core/Faces.swift, Tests/LifeSimCoreTests/CoreTests.swift.
+
+**Not done / follow-ups:** None.
+
+### Fixed (newborn proportions and gradual portrait aging) – 2026-12-26, ChatGPT
+**What the owner asked for:** The baby preview looked like an adult with baby hair. Show the same character growing up and aging.
+
+**What changed for the player:**
+- Fuller cheeks and forehead, larger eyes, smaller nose and mouth, shorter neck and narrower shoulders at birth. Features move into adult proportions over 21 years. Forehead, eye, smile and neck lines build from 35 through 90. Brows, lids, ears, nose and lips change later too.
+
+**How it works (code):**
+- Web: faceModel includes age in the cache key. portraitGrowth blends the 12 curved head segments and transforms individual layers. The preview and in-game portraits share portrait().
+- Swift: LifePortrait passes age to PortraitArt.paint and applies matching changes in Canvas. No save fields or random draws changed.
+
+**Web ↔ Swift parity:** Implemented in both. Android packs web.
+
+**Tests:** Rebuilt web. node web/test/portraits.js passed for all 16 face shapes, age reversal, 300 previews, births, inheritance and saved faces. Rendered 12 sample ages. Verified all native outline command sequences. Swift not compiled locally.
+
+**Files touched:** CHANGELOG.md, web/src/ui.js, web/test/portraits.js, TrueLife/Views/LifePortrait.swift, web/dist/index.html.
+
+**Not done / follow-ups:** Lifestyle effects and hair-loss progression remain separate.
 
 ### Changed (No blank icons: every row has a picture) – 2026-12-25, Claude
 **What the owner asked for:** "can you fill these in from our Icon bank? Forget dupes for no I don't care just fill it in, I'd rather dupes then it just be blank".

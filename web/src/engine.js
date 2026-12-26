@@ -228,7 +228,7 @@ function settleFaces(c){if(!c?.people)return;const line=S?.tree||[],last=line[li
  for(const p of [...(c.ed?.mates||[]),...(c.ed?.staff||[]),...(c.job?.team||[]),...(c.props||[]).map(x=>x.tn),...(c.prison?.inmates||[]),...Object.values(c.staff||{}),c.pm])if(p&&!p.dna)p.dna=cultureDna(p);
  if(last&&!last.dna)for(let i=line.length-1,k=c;i>=0&&!line[i].dna;k=line[i--])line[i].dna=(k===c&&c.people.find(played)?.dna)||parentDna(line[i],k,line[i].g==="male")}
 // The player's own face picks go into dna before the family is worked out from it, so everyone matches the chosen face.
-const LOOK_SLOT={eyes:1,brows:2,skin:9,tone:10,eye:11};
+const LOOK_SLOT={face:0,eyes:1,brows:2,skin:9,tone:10,eye:11};
 function lookDna(p,look){const out=cultureDna(p);for(const k in LOOK_SLOT)if(look?.[k]!=null)out[LOOK_SLOT[k]]=look[k];return out}
 // Older saves only say in the life story that a child was adopted.
 function wasAdopted(p){const said=["You adopted "+p.first+",","adopted a baby son, "+p.first+"!","adopted a baby daughter, "+p.first+"!"];return S.log.some(y=>y.e.some(e=>{const t=Array.isArray(e)?e[0]:e;return typeof t==="string"&&said.some(s=>t.includes(s))}))}
