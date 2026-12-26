@@ -7,6 +7,7 @@ struct EmigratePopup: View {
     @State private var kind = "perm"
 
     var body: some View {
+        let _ = store.rev
         let g = store.game
         let list = g.T("COUNTRIES").keys.filter { $0 != g.c.country }
         let dst = country.isEmpty ? (list.first ?? "") : country
@@ -52,6 +53,7 @@ struct RelocatePopup: View {
     @State private var city = ""
 
     var body: some View {
+        let _ = store.rev
         let g = store.game
         let list = g.T("COUNTRIES")[g.c.country].strings.filter { $0 != g.c.city }
         PopupBox(banner: "Moving", title: "Relocate", icon: "home") {
@@ -83,6 +85,7 @@ struct TripPopup: View {
     @State private var opts: [String] = []
 
     var body: some View {
+        let _ = store.rev
         let g = store.game, K = g.T("TRIPS")[kind]
         let o1 = kind == "vacation" ? opts.map { ($0, g.tripName(kind, $0)) } : K["opts"].pairs.map { ($0.0, $0.1["name"].string) }, o2 = K["tiers"].pairs.map { ($0.0, $0.1["name"].string) } + (kind == "vacation" ? g.jetTrips.map { ("jet\($0.i)", "Private jet · " + $0.g.name) } : [])
         let cost = g.tripCost(kind, opt, tier), afford = g.c.money >= cost

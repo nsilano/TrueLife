@@ -7,6 +7,7 @@ struct AdoptPopup: View {
     @State private var pick = ""
 
     var body: some View {
+        let _ = store.rev
         let opts = pool.map { (String($0.id), $0.label) }
         let kid = pool.first { String($0.id) == pick } ?? pool.first
         PopupBox(banner: "Adoption", portrait: kid.map { PortraitIdentity($0, last: store.c.last) }, title: "Choose a Child", icon: "baby") {

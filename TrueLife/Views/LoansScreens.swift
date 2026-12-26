@@ -53,6 +53,7 @@ struct LoanPopup: View {
     @State private var amt = ""
     @State private var yrs = ""
     var body: some View {
+        let _ = store.rev
         let g = store.game
         let a = Int(amt) ?? draft.amt, y = Int(yrs) ?? draft.yrs
         let q = g.loanQuote(a, y)

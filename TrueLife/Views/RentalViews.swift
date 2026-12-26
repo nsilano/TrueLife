@@ -7,6 +7,7 @@ struct ListingPopup: View {
     @State private var rent: Double = 0
 
     var body: some View {
+        let _ = store.rev
         let g = store.game
         if let p = g.propOf(form.ref) {
             let r = g.rentRange(p)
@@ -51,6 +52,7 @@ struct TenantPersonView: View {
     @Environment(GameStore.self) private var store
     var p: Person
     var body: some View {
+        let _ = store.rev
         let g = store.game
         let sat = g.c.props.compactMap { $0.tn }.first { $0.p.id == p.id }?.sat ?? 0
         Page(title: "Tenant") {
@@ -75,6 +77,7 @@ struct ApplicantPopup: View {
     @Environment(GameStore.self) private var store
     var d: RentState
     var body: some View {
+        let _ = store.rev
         let t = d.c, he = t.p.g == "male" ? "him" : "her", nm = "\(t.p.first) \(t.p.last)", p = store.game.propOf(d.form.ref)
         PopupBox(banner: "Tenant", portrait: PortraitIdentity(t.p), title: d.checked ? "Background Check" : "Applicant", icon: d.checked ? "doc" : "people") {
             VStack(spacing: 10) {

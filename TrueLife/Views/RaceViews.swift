@@ -19,6 +19,7 @@ struct RacePopup: View {
     private func color(_ i: Int) -> Color { Color(hex: Game.horseColors[i % 5]) }
 
     var body: some View {
+        let _ = store.rev
         PopupBox(banner: rc.stage == "gate" ? "Leisure" : "Track", title: rc.track, icon: "dice") {
             VStack(spacing: 12) {
                 switch rc.stage {

@@ -5,6 +5,7 @@ struct FinancesPopup: View {
     @Environment(GameStore.self) private var store
 
     var body: some View {
+        let _ = store.rev
         let g = store.game, c = store.c, F = g.finSummary()
         var rows: [(String, String)] = []
         if let sp = F.spouse { rows.append(("Marriage", "\(c.first) \(c.last) and \(sp.first) \(sp.last)")) }

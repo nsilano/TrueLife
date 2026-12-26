@@ -103,6 +103,7 @@ struct UpgradePopup: View {
     var ref: String
     @State private var pick = ""
     var body: some View {
+        let _ = store.rev
         let g = store.game
         if let q = g.upgradeQuote(ref) {
             PopupBox(banner: "Property", title: "Home Improvement", icon: "wrench") {

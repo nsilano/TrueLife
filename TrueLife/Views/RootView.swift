@@ -160,6 +160,7 @@ struct EventPopup: View {
     }
 
     var body: some View {
+        let _ = store.rev
         let isLove = p.type == "love", isMeet = p.kind == "meet"
         let border = isMeet ? (isLove ? Theme.pink : Theme.yellow) : (p.tone == "friend" ? Theme.yellow : p.tone == "yes" ? Color(hex: 0x2FB36B) : Theme.ember)
         PopupBox(border: border, banner: p.who != nil ? (p.whoRel ?? "") : (p.cat.isEmpty ? "Life" : p.cat), bannerName: p.who, faces: eventFaces, bannerColor: border, title: p.title.isEmpty ? "Something happened" : p.title, icon: isMeet ? (isLove ? "heart" : "chat") : p.kind == "house" ? "home" : p.kind == "tuition" ? "school" : "spark",
@@ -219,6 +220,7 @@ struct MoveOutPopup: View {
     @State private var sel = 0
 
     var body: some View {
+        let _ = store.rev
         PopupBox(border: Theme.ember, banner: p.whoRel ?? "Tenant", bannerName: p.who, faces: store.game.promptPeople(p.text, who: p.who).map { PortraitIdentity($0) }, bannerColor: Theme.ember, title: p.title.isEmpty ? "Tenant Moved Out" : p.title, icon: "house.fill") {
             VStack(spacing: 9) {
                 Text(p.text).font(Theme.font(14)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 14)
@@ -298,6 +300,7 @@ struct ResultPopup: View {
     var m: Modal
 
     var body: some View {
+        let _ = store.rev
         let border = m.tone == "yes" ? Color(hex: 0x2FB36B) : m.tone == "no" ? Theme.ember : Theme.ember
         PopupBox(border: border, banner: m.kicker, faces: (m.folks ?? store.game.promptPeople(m.title + " " + m.body)).map { PortraitIdentity($0) }, bannerColor: border, title: m.title, icon: m.icon ?? (m.tone == "no" ? "x" : "spark"), art: m.art) {
             VStack(spacing: 12) {
@@ -331,25 +334,26 @@ struct BuyPopup: View {
         let f = info.forms[i]
         return VStack(alignment: .leading, spacing: 4) {
             Text(f.label).font(Theme.font(15, .bold)).foregroundStyle(Theme.sky)
-            Picker(f.label, selection: Binding(get: { i < picks.count ? picks[i] : f.val }, set: { v in if i < picks.count { picks[i] = v } })) {
-                ForEach(f.values.indices, id: \.self) { k in Text(f.names[k]).tag(f.values[k]) }
-            }.pickerStyle(.menu).tint(.white).frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 10).background(Color.black, in: RoundedRectangle(cornerRadius: 6))
+            Dropdown(selection: Binding(get: { String(i < picks.count ? picks[i] : f.val) }, set: { v in if i < picks.count { picks[i] = Int(v) ?? f.val } }),
+                     options: f.values.indices.map { (String(f.values[$0]), f.names[$0]) }, boxed: true)
         }.padding(.horizontal, 18)
     }
+    /// A long prompt sits closer together, so its last button is on screen.
+    private var tight: Bool { info.rows.count + info.meters.count + info.split.count * 2 + info.displayButtons.count >= 11 }
     private var answers: [Int] {
         if !info.forms.isEmpty { return picks.count == info.forms.count ? picks : info.forms.map { $0.val } }
         return info.split.isEmpty ? [] : shares.count == info.split.count ? shares : info.split.map { $0.1 }
     }
 
     var body: some View {
+        let _ = store.rev
         PopupBox(banner: info.who?.1 ?? info.cat, bannerName: info.who?.0, faces: store.game.promptPeople(info.title + " " + info.desc, who: info.who?.0).map { PortraitIdentity($0) }, title: info.title, icon: info.icon, art: info.art) {
-            VStack(spacing: 12) {
-                Text(info.desc).font(Theme.font(16)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 18)
+            VStack(spacing: tight ? 8 : 12) {
+                Text(info.desc).font(Theme.font(tight ? 15 : 16)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 18)
                 VStack(spacing: 0) {
                     ForEach(Array(info.rows.enumerated()), id: \.offset) { (i, r) in
-                        (Text("\(r.0): ").bold() + Text(r.1)).font(Theme.font(17)).foregroundStyle(Theme.text)
-                            .frame(maxWidth: .infinity).padding(.vertical, 9)
+                        (Text("\(r.0): ").bold() + Text(r.1)).font(Theme.font(tight ? 14 : 17)).foregroundStyle(Theme.text).multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity).padding(.vertical, tight ? 4 : 9)
                             .background(i % 2 == 0 ? Color(hex: 0x1D1F21) : Color(hex: 0x26292B))
                     }
                 }.padding(.horizontal, 18)
@@ -387,7 +391,7 @@ struct BuyPopup: View {
                 if !info.split.isEmpty { SplitSliders(info: info, shares: $shares) }
                 if !info.warn.isEmpty { Text(info.warn).font(Theme.font(14, .bold)).foregroundStyle(Theme.yellow).multilineTextAlignment(.center).padding(.horizontal, 18) }
                 if !info.note.isEmpty { Text(info.note).font(Theme.font(14, .bold)).foregroundStyle(Theme.yellow).multilineTextAlignment(.center).padding(.horizontal, 18) }
-                VStack(spacing: 12) {
+                VStack(spacing: tight ? 9 : 12) {
                     ForEach(Array(info.displayButtons.enumerated()), id: \.offset) { (_, b) in
                         BlueButton(text: b.0, enabled: info.note.isEmpty || info.isDismissal(b)) {
                             if info.pact != nil { store.confirmPerson(b.1, info.rangeMax > info.rangeMin ? Int(amount ?? Double(info.rangeVal)) : pick + 100 * pick2, split: answers) }
@@ -434,10 +438,11 @@ struct SplitSliders: View {
         HStack { Text(name).font(Theme.font(15, .bold)).foregroundStyle(Theme.sky); Spacer(); Text(Fmt.money(n)).font(Theme.font(15, .bold)).foregroundStyle(Theme.text) }
     }
     var body: some View {
+        let _ = store.rev
         VStack(alignment: .leading, spacing: 4) {
             ForEach(info.split.indices, id: \.self) { i in
                 if i < info.splitNotes.count { rated(i) } else { line(info.split[i].0, part(i)) }
-                Slider(value: Binding(get: { Double(share(i)) }, set: { set(i, Int($0.rounded())) }), in: 0...100).accessibilityLabel(info.split[i].0)
+                Slider(value: Binding(get: { Double(share(i)) }, set: { set(i, Int($0.rounded())) }), in: 0...100).frame(height: 26).accessibilityLabel(info.split[i].0)
             }
             Divider().overlay(Theme.muted)
             line(info.formLabel, info.splitTotal - info.split.indices.reduce(0) { $0 + part($1) })
@@ -453,6 +458,7 @@ struct ProposePopup: View {
     @State private var venue = ""
 
     var body: some View {
+        let _ = store.rev
         let g = store.game, rings = g.proposalRings(), venues = g.venues()
         let name = g.person(personID)?.first ?? "them"
         PopupBox(banner: "Proposal", title: "Pop the Question", icon: "ring") {
@@ -550,6 +556,7 @@ struct CasinoPopup: View {
     private func label(_ t: String) -> some View { Text(t).font(Theme.font(13, .bold)).foregroundStyle(Theme.muted) }
 
     var body: some View {
+        let _ = store.rev
         let g = store.game, c = store.c
         PopupBox(banner: "Casino", title: cs.name, icon: "dice") {
             VStack(spacing: 8) {

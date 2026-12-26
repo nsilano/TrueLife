@@ -130,6 +130,8 @@ struct Tour {
         add("dir_film") { _ = g.dirAction("budgetDo", [18, 18, 18, 18, 18]); store.run { g.dirAction("film") } }
         add("dir_event") { _ = g.dirAction("filmDo|0"); if g.s.pending == nil { g.dirSetEvent() }; store.changed() }
         add("dir_release") { clean(); g.dirRelease(); store.changed() }
+        add("award_season") { clean(); g.c.dir?.worst = "The Ferry Job"; nominate(); g.awardSeason(); store.changed() }
+        add("award_result") { g.s.pending = nil; nominate(); g.awardSeason(); if g.s.pending != nil { store.choose(3) } }
         open("dir_awards", .director("awards")); open("dir_pals", .director("pals")); open("dir_studios", .director("studios")); open("dir_studio", .director("studio|0"))
         add("dir_new") { g.c.yr = YearFlags(); store.navRequest = .director("drawer"); store.run { g.dirAction("new") } }
         add("dir_new2") { clean(); store.run { g.dirAction("new2", [0, 9, 1, 1]) } }
@@ -141,7 +143,7 @@ struct Tour {
         add("dir_sell") { clean(); g.c.money = 60_000_000; _ = g.dirAction("fundDo|\(g.c.dir?.sid ?? 0)|0|10000000"); if let n = g.c.dir?.proj?.cast.count { for i in 0..<n { let x = g.dirMakePool(i)[4]; g.dirSign(i, x, x.ask) } }; _ = g.dirAction("budgetDo", [18, 18, 18, 18, 18]); _ = g.dirAction("filmDo|0"); clean(); g.c.dir?.proj?.due = g.c.age; g.dirYear(); store.changed() }
         open("writing", .group("writing")); add("writing_ask") { clean(); store.run { g.writeAct("read") } }
         // Cards and choices that used to happen without a prompt
-        add("news_card") { clean(); g.news = nil; g.tell("money", "Your landlord sold the building.", h: "New owner", b: "Your landlord sold the building."); g.newsCards(); store.changed() }
+        add("news_card") { clean(); g.news = nil; g.tell("money", "Your landlord sold the building.", h: "New owner", b: "Your landlord sold the building."); g.newsCards(); if !g.notices.isEmpty { store.modal = g.notices.removeFirst() }; store.changed() }
         // Prison and death
         add("prison_main") { life(32); g.c.prison = Prison(total: 9, left: 7, crime: "burglary"); store.changed() }
         for (n, r) in [("activities", Route.activities), ("prison", .prison), ("mind", .pmind), ("jobs", .pjobs), ("gangs", .pgangs), ("letter", .pletter), ("yard", .pyard)] { open("prison_" + n, r) }
@@ -175,6 +177,11 @@ struct Tour {
             }
         }
         note("DONE \(L.count)")
+    }
+    /// Three nominations at two ceremonies, so the season prompt has something to show.
+    private func nominate() {
+        store.game.c.dir?.noms = [("Golden Lantern Awards", "Best Director", "mine"), ("Golden Lantern Awards", "Best Picture", "show"), ("Harbor Lights Festival", "Best Director", "mine")].map { x in
+            var n = ActorCareer.Nom(cat: x.1, kind: x.2, who: "", odds: 60, title: "The Ferry Job", tv: false, id: "", season: 0, cast: ""); n.nm = x.0; n.minor = x.0 == "Golden Lantern Awards" ? nil : true; n.side = "dir"; return n }
     }
     private func g30() { store.game.c.ed.diploma = true; store.game.c.fameDev = 70 }
 }

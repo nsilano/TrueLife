@@ -7,6 +7,7 @@ struct FightPopup: View {
     @State private var move = ""
 
     var body: some View {
+        let _ = store.rev
         let opts = store.game.allMoves().map { ($0.key, store.game.fightMoveLabel($0)) }
         PopupBox(banner: "Fight!", portrait: PortraitIdentity(f.foe), title: "Throw down", icon: "bolt") {
             VStack(spacing: 12) {

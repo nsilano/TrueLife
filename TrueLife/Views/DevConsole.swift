@@ -24,6 +24,7 @@ struct DevConsole: View {
     }
 
     var body: some View {
+        let _ = store.rev
         let g = store.game
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {

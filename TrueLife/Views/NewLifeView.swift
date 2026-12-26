@@ -7,6 +7,7 @@ struct NewLifeView: View {
     @State private var part = "eyes"
 
     var body: some View {
+        let _ = store.rev
         @Bindable var s = store
         let g = store.game
         if let page = store.setupPage { setupPage(page, g).background(Theme.background.ignoresSafeArea()).transition(.opacity) } else {

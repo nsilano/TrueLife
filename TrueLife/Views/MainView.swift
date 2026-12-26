@@ -65,6 +65,7 @@ struct Header: View {
     @Environment(GameStore.self) private var store
     var onTap: () -> Void
     var body: some View {
+        let _ = store.rev
         let c = store.c, g = store.game
         Button(action: onTap) {
             HStack(spacing: 12) {
@@ -106,6 +107,7 @@ struct LogEntryRow: View {
 struct LifeLog: View {
     @Environment(GameStore.self) private var store
     var body: some View {
+        let _ = store.rev
         let log = store.game.s.log
         ScrollViewReader { proxy in
             ScrollView {
@@ -148,6 +150,7 @@ struct BottomBar: View {
     @Environment(GameStore.self) private var store
     @Binding var path: [Route]
     var body: some View {
+        let _ = store.rev
         HStack(alignment: .bottom) {
             tab("Occupation", "briefcase.fill", .work)
             tab("Assets", "dollarsign.circle.fill", .assets)
@@ -203,6 +206,7 @@ struct DeathView: View {
     @Environment(GameStore.self) private var store
     @State private var picking = false
     var body: some View {
+        let _ = store.rev
         let c = store.c, g = store.game, tomb = store.graveSeen != store.graveKey
         ZStack {
             Theme.background.opacity(0.98).ignoresSafeArea()
@@ -294,6 +298,7 @@ struct TombView: View {
     @Environment(GameStore.self) private var store
     var onContinue: () -> Void
     var body: some View {
+        let _ = store.rev
         let g = store.game, c = store.c, small = UIScreen.main.bounds.height <= 740
         ScrollView {
             VStack(spacing: 14) {

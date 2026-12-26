@@ -39,6 +39,7 @@ struct LifeRow: View {
     var life: LifeInfo
     var sub: String
     var body: some View {
+        let _ = store.rev
         HStack(spacing: 12) {
             LifeAvatar(life: life, size: 40)
             VStack(alignment: .leading, spacing: 1) {

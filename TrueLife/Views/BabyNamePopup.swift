@@ -8,6 +8,7 @@ struct BabyNamePopup: View {
     @State private var note: String?
 
     var body: some View {
+        let _ = store.rev
         let L = store.game.babies(p)
         PopupBox(border: Color(hex: 0x2FB36B), banner: "Family", faces: L.map { PortraitIdentity($0) }, bannerColor: Color(hex: 0x2FB36B), title: p.title, icon: "baby") {
             VStack(spacing: 10) {

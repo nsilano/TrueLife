@@ -152,7 +152,7 @@ struct DirectorScreen: View {
         Note(L.isEmpty ? "Nobody yet." : "Actors you stay close to are easier to hire and ask for less.")
         ForEach(L) { q in
             let film = d.credits.first { $0.cast.contains { $0.id == q.id } }?.title
-            NavigationLink(value: Route.person(q.id)) { Row(icon: "people", title: q.first + " " + q.last, title2: film.map { "(\($0))" }, sub: "Relationship", bar: q.close, nav: true) }.buttonStyle(.plain)
+            NavigationLink(value: Route.person(q.id)) { Row(portrait: PortraitIdentity(q), icon: "people", title: q.first + " " + q.last, title2: film.map { "(\($0))" }, sub: "Relationship", bar: q.close, nav: true) }.buttonStyle(.plain)
         }
     }
 
@@ -196,7 +196,7 @@ struct DirectorScreen: View {
             if let q { StatBarRow(label: "Relationship", value: q.close, labelWidth: 132) }
             SectionTitle("Activities")
             Row(icon: "film", title: me ? "Rehearse Alone" : "Coach", sub: done ? "Done this year" : "Work on the hard scenes", off: done) { act("coach|\(i)") }
-            if let q, q.alive { NavigationLink(value: Route.person(q.id)) { Row(icon: "people", title: "Spend Time Together", sub: "Friendship, dates, gifts and more", nav: true) }.buttonStyle(.plain) }
+            if let q, q.alive { NavigationLink(value: Route.person(q.id)) { Row(portrait: PortraitIdentity(q), icon: "people", title: "Spend Time Together", sub: "Friendship, dates, gifts and more", nav: true) }.buttonStyle(.plain) }
             if prep { Row(icon: "film", title: me ? "Give Up the Part" : "Fire", sub: me ? "Stay on as director" : "Let them go") { act("fire|\(i)") } }
         } else if prep {
             let list = g.dirPool(i), left = g.dirLeft(p), stop = g.dirSelfStop(p)

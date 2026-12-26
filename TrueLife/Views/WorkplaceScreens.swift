@@ -33,6 +33,7 @@ struct MemberRow: View {
     @Environment(GameStore.self) private var store
     var p: Person
     var body: some View {
+        let _ = store.rev
         let g = store.game
         NavigationLink(value: Route.person(p.id)) {
             HStack(spacing: 12) {
@@ -101,6 +102,7 @@ struct TeamPersonView: View {
     @Environment(GameStore.self) private var store
     var p: Person
     var body: some View {
+        let _ = store.rev
         let g = store.game
         Page(title: p.rel == "boss" ? "Supervisor" : p.first) {
             VStack(alignment: .leading, spacing: 8) {
