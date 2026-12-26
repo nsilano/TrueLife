@@ -13,7 +13,8 @@ final class GameStore {
     var statDelta: [String: Int] = [:]
     /// The +/- next to the main stat bars. Everything done while a menu or prompt covers the bars is added up from what the player last saw,
     /// so leaving shows one net change. A turn that changed nothing clears the old numbers; only looking around keeps them. Web twin: `statNet`.
-    private var statSeen: [String: Int]?, statActed = false
+    private var statSeen: [String: Int]?
+    private var statActed = false
     /// True while a menu page is open over the main screen (set by MainView).
     var pagesOpen = false
     private func resetStatDelta() { statDelta = [:]; statSeen = nil; statActed = false }
