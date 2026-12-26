@@ -31,20 +31,14 @@ function devMaxDir(){const d=dirD();d.skill=100;d.rep=100;d.renown=Math.max(d.re
 function devActorSkill(){const c=C();const a=c.actor??={skill:0,renown:0,credits:[],agent:null};a.skill=100;return R("Acting skill set to 100/100.")}
 function devFameEvent(){const c=C();if(S.pending)return R("Answer the event that's waiting first.",false);if(fame()<30)return R("You need to be at least locally known (30). Set fame first.",false);
  const pool=EVENTS.filter(e=>e.requires&&e.requires.minFame!=null&&e.choices&&C().age>=e.minAge&&C().age<=e.maxAge&&meets(e.requires)&&[...tokensOf(e)].every(canBind));if(!pool.length)return R("No fame events fit right now.",false);present(pick(pool));return R("A fame event is waiting.")}
-// Streaming service: start one, make it any size, and force the things that normally take years.
-const DEV_STREAM={start:"Start a service",cash:"+$1B company money",s1:"1M subscribers",s50:"50M subscribers",top:"Make it number 1",world:"Open every country",offers:"New shows to license",hit:"Release a hit now",expire:"Licenses end this year",war:"Rival price war",crash:"Crash next year",event:"Next streaming event"};
-function devStream(k){const c=C();let b=c.biz;
- if(k==="start"){if(b)return R("You already run a company. Sell it or step down first.",false);const stop=bizStop();if(stop)return R(stop,false);b=bizCreate("streaming",bizName("streaming"),1,stM({at:c.country},100),0,null,null,"all");return R(b.name+" is open, with "+money(b.capital)+" to spend. Find it under Occupation.")}
- if(b?.ind!=="streaming"||b.run)return R("Start a streaming service first.",false);bizPlayOn(b);const p=b.play,all=()=>{for(const n of stNew(b))p.mk[n]={s:[0,0,0],a:.3}},opened=()=>Object.keys(p.mk);
- if(k==="cash"){b.capital+=stM(b,1000);return R("Company money is now "+money(b.capital)+".")}
- if(k==="world"){all();return R("Open in all "+opened().length+" countries.")}
- if(k==="offers"){stOffers(b);return R(p.offers.length+" new shows are up for license.")}
- if(k==="hit"){const x={t:stOwnName(b,"Drama",0),g:"Drama",film:0,bud:2,star:1,sn:1,cost:0};stRelease(b,x);const t=p.titles.at(-1);t.q=92;t.pop=95;return R(t.t+" is out, with a quality of 92.")}
- if(k==="expire"){const L=p.titles.filter(t=>!t.mine);if(!L.length)return R("You have no licensed shows.",false);for(const t of L)t.left=1;return R(L.length+" licenses end when this year does.")}
- if(k==="war"){for(const r of p.riv)r.lv=.7;return R("Every rival cut its prices by 30%.")}
- if(k==="crash"){p.boom=1;return R("The servers will crash next year.")}
- if(k==="event"){if(S.pending)return R("Answer the event that's waiting first.",false);const L=bizPrompts().filter(x=>BIZ_PLAY.streaming.prompts.includes(x)||x.id.startsWith("own_streaming"));dev.stream=((dev.stream??-1)+1)%L.length;bizPrompt(L[dev.stream]);return R("Event "+(dev.stream+1)+" of "+L.length+" is waiting.")}
- // Sizes. A service that is too big for its countries opens the rest, and rivals make room.
- const want=k==="top"?Math.max(0,...p.riv.map(stRivalSubs))*1.1:k==="s50"?5e7:1e6,room=()=>stSum(opened().map(n=>stRoom(b,n)));if(want>room()*.4)all();const share=want/room();
- for(const n of opened()){const x=stRoom(b,n)*share,riv=stSum(p.riv.map(r=>stRivalIn(r,n))),left=stRoom(b,n)-x;p.mk[n]={...p.mk[n],s:[x*.4,x*.45,x*.15],a:Math.max(p.mk[n].a,Math.min(.9,.2+share*2))};delete p.mk[n].w;if(riv>left)for(const r of p.riv)if(r.s[n])r.s[n]*=left/riv}
- b.rev=stYear(b,bizMarket(),false).sales;b.capital=Math.max(b.capital,Math.round(b.rev*.3));return R(b.name+" has "+stN(stSubs(b))+" subscribers and is number "+stRank(b)+" in the world.")}
+// Business testing. A business with its own way to play can add buttons through `dev` in BIZ_PLAY: {key:[label,b=>message]}.
+function devBizOpen(id){const c=C(),i=bizInd(id);if(!i)return R("Pick a business.",false);if(c.age<18)return R("Jump to age 18 or older first.",false);if(!c.alive)return R("This life is over.",false);
+ if(c.job)endJob();c.prison=null;c.fugitive=false;c.retired=false;c.biz=null;const b=bizCreate(i.id,bizName(i.id),1,Math.round(bizK({ind:i.id,locs:1})*3),bizPx(i.cost));b.years=1;S.pending=null;S.pq=[];return R("You now run "+b.name+", "+bizKind(i)+", for free. Capital: "+money(b.capital)+".")}
+function devBizCash(){const b=C().biz;if(!b)return R("You don't run a company.",false);const n=Math.round(bizK(b)*3);b.capital+=n;return R("Company capital +"+money(n)+".")}
+const devBizList=()=>{const b=C().biz;if(!b)return[];const own=bizPrompts().filter(x=>x.need==="p:"+b.ind||x.need?.startsWith("food:")&&foodQ(b)!=null),any=BIZ_PROMPTS.filter(x=>!own.includes(x)&&bizFits(x,b));return[...own,...any].filter(x=>!x.crew||b.staff.length)};
+function devBizEvent(id){const b=C().biz;if(!b)return R("Open a business first.",false);const L=devBizList(),x=id==="next"?L[(L.findIndex(q=>q.id===dev.evt)+1)%L.length]:L.find(q=>q.id===id);if(!x)return R("Pick an event.",false);dev.evt=x.id;S.pending=null;S.pq=[];bizPrompt(x);return R("Showing \""+x.t+"\".")}
+function devBizFood(k){const b=C().biz,F=FOOD_SUP[k];if(!b||!F||foodQ(b)==null)return R("This company doesn't sell food.",false);if(b.play?.snacks)b.play.sup=k;else for(const p of b.products)p.sup=foodSup(b,p.type,k);return R("Food now comes from "+F[0]+".")}
+function devDegree(k){const c=C(),e=c.ed,i=c.biz&&bizInd(c.biz.ind),add_=(id,name,field,level)=>{if(!e.degrees.some(d=>d.id===id&&d.field===field))e.degrees.push({id,name,field,level})};
+ if(k==="none"){e.degrees=[];e.degree=null}else{e.diploma=true;if(k==="field"){if(!i)return R("Open a business first.",false);add_("bachelor","Bachelor's degree",bizStudy(i)[0],3)}else add_("bachelor","Bachelor's degree","Business",3);if(k==="mba")add_("mba","MBA","Business",4);e.degree=e.degrees.at(-1).field}
+ return R((k==="none"?"All degrees removed.":"Degree added.")+(i?" Know-how is now "+bizKnow(i)+"/100.":""))}
+function devBizPlay(k){const b=C().biz,x=b&&bizPlayOn(b)?.dev?.[k];return x?R(x[1](b)):R("That isn't available.",false)}

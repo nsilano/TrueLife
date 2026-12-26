@@ -213,6 +213,28 @@ _Last updated: 2026-12-26 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Added (dev console shortcuts for businesses) – 2026-12-26, Claude
+**What the owner asked for:** "Also make sure we add this stuff into the dev console so that it's able to be tested easily."
+
+**What changed for the player:** nothing in normal play. The DEV console has a new Business section:
+- Pick any of the 90 businesses and open it free (needs age 18; it replaces the company or job you have).
+- Pick any event that company can get and show it now, or step through them with Next event. Fill company bank, Max company bars.
+- Movie theater: max studio ties, max upgrades, fill the screens, make booked films hits or flops, new films.
+- Food businesses and theaters: switch supplier. Degrees: Business degree, MBA, the degree that fits the business, or none. Know-how is shown.
+
+**How it works (code):**
+- Web: `web/src/dev.js` → `devBizOpen`, `devBizCash`, `devBizList`, `devBizEvent`, `devBizFood`, `devDegree`, `devBizPlay`. `web/src/screens2.js` → `devBizHtml` and new keys in the `dev` handler. `web/src/shell.html` → `.dvsel`.
+- A business with its own way to play adds its buttons with `dev:{key:[label,b=>message]}` in `BIZ_PLAY`.
+- Swift: nothing yet.
+
+**Web ↔ Swift parity:** web only (Swift TODO: `Dev.swift`, together with the features themselves).
+
+**Tests:** new `web/test/dev_business.js` (18 checks, including all 90 opening and showing their own event) passes; `dev.js` passes. Swift was not changed or compiled.
+
+**Files touched:** `web/src/dev.js`, `web/src/screens2.js`, `web/src/shell.html`, `web/src/work.js`, `web/test/dev_business.js`, `web/dist/index.html`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** iPhone version.
+
 ### Added (streaming service with its own way to play) – 2026-12-26, Claude
 **What the owner asked for:** "Borrow some code from our stream life game and make building a streaming service just like that but fit it into truelife. I want the logic to be just like stream life but better." It should let you expand to different countries and lower churn.
 
@@ -226,7 +248,7 @@ _Last updated: 2026-12-26 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - Ten rivals with parody names (Netflux first with about 440M). They grow, cut prices when you win too much, and people switch both ways. You can buy a rival if you're not too big together.
 - Three plans (ads, standard, premium), six price levels, own data centers, and crashes that make people cancel.
 - Eight yearly prompts of its own, besides the two in `BIZ_OWN`.
-- Developer console: a Streaming service section with 12 shortcuts (start one, company money, 1M or 50M subscribers, number 1, every country, new licenses, a hit, licenses ending, price war, crash, and stepping through all ten streaming events).
+- Developer console, under Business: 1M or 50M subscribers, number 1, every country, new licenses, a hit, licenses ending, a price war and a crash.
 - Smarts, charm, degrees and staff change quality, prices, growth and how many people leave. Subscribers, countries and rank show in the yearly report.
 - In 16 simulated lives each, a player who uses every tool well has about 0.5M subscribers after a year, 19M after four and is number 1 around year 8 to 10. Somebody who only buys a few shows reaches 1M to 2M. Outside the US the first year loses money.
 
