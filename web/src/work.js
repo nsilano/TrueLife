@@ -3398,7 +3398,7 @@ function stManager(b){const p=b.play,M=STREAM.mgr[p.mgr];if(!p.mgr)return;let le
  for(const x of p.offers.slice().sort((x,y)=>stWorth(b,y)/stFee(b,y,2)-stWorth(b,x)/stFee(b,x,2))){const f=Math.round(stFee(b,x,2)*1.1);if(f>left||x.q<50)continue;left-=f;stBuy(b,x,2,0,f);got.push(x.t)}
  if(got.length)tell("biz","Your licensing manager at "+b.name+" signed "+list(got.slice(0,3))+(got.length>3?" and "+(got.length-3)+" more":"")+".",{b:"",rep:1,p:49,row:["New shows",got.slice(0,2).join(", ")+(got.length>2?" +"+(got.length-2):"")]})}
 function stSettle(b,m){
- const c=C(),p=b.play,U=stU(b);if(b.run)stAuto(b);stManager(b);p.down=ch(stCrash(b))?1:0;const y=stYear(b,m,true),paid=p.spent||0,tot0=stSum(Object.values(y.land).map(x=>x.was));p.spent=0;
+ const c=C(),p=b.play,U=stU(b);if(b.run)stAuto(b);stManager(b);p.down=p.boom||ch(stCrash(b))?1:0;delete p.boom;const y=stYear(b,m,true),paid=p.spent||0,tot0=stSum(Object.values(y.land).map(x=>x.was));p.spent=0;
  let lost=0;if(p.down){const cut=.03+ri(0,5)/100;for(const n in p.mk)p.mk[n].s=p.mk[n].s.map(x=>{lost+=x*cut;return x*(1-cut)})}
  const end=stSubs(b),mean=(tot0+end)/2||1,rate=stLimit(0,stMonth(Math.min(.2,y.left/52/mean)),.6),top=p.titles.slice().sort((x,z)=>(y.earn[z.id]||0)-(y.earn[x.id]||0))[0];
  for(const t of p.titles)t.earn=y.earn[t.id]||0;for(const n in p.mk){const k=p.mk[n];k.rate=y.land[n].rate;k.rev=Math.round(y.land[n].rev*U);delete k.w}

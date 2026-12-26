@@ -226,6 +226,7 @@ _Last updated: 2026-12-26 by ChatGPT Â· branch `claude/youthful-edison-smj6nu` Â
 - Ten rivals with parody names (Netflux first with about 440M). They grow, cut prices when you win too much, and people switch both ways. You can buy a rival if you're not too big together.
 - Three plans (ads, standard, premium), six price levels, own data centers, and crashes that make people cancel.
 - Eight yearly prompts of its own, besides the two in `BIZ_OWN`.
+- Developer console: a Streaming service section with 12 shortcuts (start one, company money, 1M or 50M subscribers, number 1, every country, new licenses, a hit, licenses ending, price war, crash, and stepping through all ten streaming events).
 - Smarts, charm, degrees and staff change quality, prices, growth and how many people leave. Subscribers, countries and rank show in the yearly report.
 - In 16 simulated lives each, a player who uses every tool well has about 0.5M subscribers after a year, 19M after four and is number 1 around year 8 to 10. Somebody who only buys a few shows reaches 1M to 2M. Outside the US the first year loses money.
 
@@ -238,9 +239,9 @@ _Last updated: 2026-12-26 by ChatGPT Â· branch `claude/youthful-edison-smj6nu` Â
 
 **Web â†” Swift parity:** Web only. Swift TODO: all of it.
 
-**Tests:** `web/test/streaming.js` (new, 53 checks: taps every row on every page with a small and a big service, everything fits 375x667, each way to keep people lowers churn, every home country, 40 services for 25 years, old saves, heirs, hired bosses, all prompt outcomes) passes. `web/test/ceo_paths.js` now opens its streaming service in the US, because the first year loses money elsewhere. movie_theater, business_events, business, ceo_paths, ceo_deep, art_filled, popup_fit, news_cards, playtest_fixes and playtest25k_fixes pass. No Swift changes.
+**Tests:** `web/test/streaming.js` (new, 58 checks: taps every row on every page with a small and a big service, everything fits 375x667, each way to keep people lowers churn, every home country, 40 services for 25 years, old saves, heirs, hired bosses, all prompt outcomes) passes. `web/test/ceo_paths.js` now opens its streaming service in the US, because the first year loses money elsewhere. movie_theater, business_events, business, ceo_paths, ceo_deep, art_filled, popup_fit, news_cards, playtest_fixes and playtest25k_fixes pass. No Swift changes.
 
-**Files touched:** CHANGELOG.md, web/src/work.js, web/src/screens2.js, web/src/ui.js, web/dist/index.html, web/test/streaming.js, web/test/ceo_paths.js.
+**Files touched:** CHANGELOG.md, web/src/work.js, web/src/dev.js, web/src/screens2.js, web/src/ui.js, web/dist/index.html, web/test/streaming.js, web/test/ceo_paths.js.
 
 **Not done / follow-ups:** iPhone version. Show and rival names are parodies, like the ones in the owner's streaming game.
 
@@ -4171,7 +4172,7 @@ _Last updated: 2026-12-26 by ChatGPT Â· branch `claude/youthful-edison-smj6nu` Â
 - **Money amounts no longer break after the "$"** in any popup (for example "$ 150,000" on two lines). Every amount now uses a word joiner instead of a zero-width space.
 - Fixed "a expensive lawyer" to "an expensive lawyer".
 - Web and Swift (`Core/Actions.swift`, new court fields on `Pending`, the verdict popup in `GameStore`). Swift has not been compiled yet. Tests:
-  - `web/test/court.js` (new, 17 checks: severity names, sentences stay in range, better lawyer means a shorter sentence, worse crime means a longer one, repeat offenders, the plea deal, life sentences, petty fines, teens in court with parents paying, a 16-year-old tried as an adult, old saves).
+  - `web/test/court.js` (new, 58 checks: severity names, sentences stay in range, better lawyer means a shorter sentence, worse crime means a longer one, repeat offenders, the plea deal, life sentences, petty fines, teens in court with parents paying, a 16-year-old tried as an adult, old saves).
   - `web/test/court_shot.js` (new: the court prompt with four choices fits a 375Ã—667 phone without scrolling for murder, shoplifting, a teen burglary and a contract killing; the verdict popup).
   - Swift `testArrestPromptsForLawyer` (updated for four choices, severity floor and juvenile court).
 

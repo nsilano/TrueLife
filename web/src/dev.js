@@ -31,3 +31,20 @@ function devMaxDir(){const d=dirD();d.skill=100;d.rep=100;d.renown=Math.max(d.re
 function devActorSkill(){const c=C();const a=c.actor??={skill:0,renown:0,credits:[],agent:null};a.skill=100;return R("Acting skill set to 100/100.")}
 function devFameEvent(){const c=C();if(S.pending)return R("Answer the event that's waiting first.",false);if(fame()<30)return R("You need to be at least locally known (30). Set fame first.",false);
  const pool=EVENTS.filter(e=>e.requires&&e.requires.minFame!=null&&e.choices&&C().age>=e.minAge&&C().age<=e.maxAge&&meets(e.requires)&&[...tokensOf(e)].every(canBind));if(!pool.length)return R("No fame events fit right now.",false);present(pick(pool));return R("A fame event is waiting.")}
+// Streaming service: start one, make it any size, and force the things that normally take years.
+const DEV_STREAM={start:"Start a service",cash:"+$1B company money",s1:"1M subscribers",s50:"50M subscribers",top:"Make it number 1",world:"Open every country",offers:"New shows to license",hit:"Release a hit now",expire:"Licenses end this year",war:"Rival price war",crash:"Crash next year",event:"Next streaming event"};
+function devStream(k){const c=C();let b=c.biz;
+ if(k==="start"){if(b)return R("You already run a company. Sell it or step down first.",false);const stop=bizStop();if(stop)return R(stop,false);b=bizCreate("streaming",bizName("streaming"),1,stM({at:c.country},100),0,null,null,"all");return R(b.name+" is open, with "+money(b.capital)+" to spend. Find it under Occupation.")}
+ if(b?.ind!=="streaming"||b.run)return R("Start a streaming service first.",false);bizPlayOn(b);const p=b.play,all=()=>{for(const n of stNew(b))p.mk[n]={s:[0,0,0],a:.3}},opened=()=>Object.keys(p.mk);
+ if(k==="cash"){b.capital+=stM(b,1000);return R("Company money is now "+money(b.capital)+".")}
+ if(k==="world"){all();return R("Open in all "+opened().length+" countries.")}
+ if(k==="offers"){stOffers(b);return R(p.offers.length+" new shows are up for license.")}
+ if(k==="hit"){const x={t:stOwnName(b,"Drama",0),g:"Drama",film:0,bud:2,star:1,sn:1,cost:0};stRelease(b,x);const t=p.titles.at(-1);t.q=92;t.pop=95;return R(t.t+" is out, with a quality of 92.")}
+ if(k==="expire"){const L=p.titles.filter(t=>!t.mine);if(!L.length)return R("You have no licensed shows.",false);for(const t of L)t.left=1;return R(L.length+" licenses end when this year does.")}
+ if(k==="war"){for(const r of p.riv)r.lv=.7;return R("Every rival cut its prices by 30%.")}
+ if(k==="crash"){p.boom=1;return R("The servers will crash next year.")}
+ if(k==="event"){if(S.pending)return R("Answer the event that's waiting first.",false);const L=bizPrompts().filter(x=>BIZ_PLAY.streaming.prompts.includes(x)||x.id.startsWith("own_streaming"));dev.stream=((dev.stream??-1)+1)%L.length;bizPrompt(L[dev.stream]);return R("Event "+(dev.stream+1)+" of "+L.length+" is waiting.")}
+ // Sizes. A service that is too big for its countries opens the rest, and rivals make room.
+ const want=k==="top"?Math.max(0,...p.riv.map(stRivalSubs))*1.1:k==="s50"?5e7:1e6,room=()=>stSum(opened().map(n=>stRoom(b,n)));if(want>room()*.4)all();const share=want/room();
+ for(const n of opened()){const x=stRoom(b,n)*share,riv=stSum(p.riv.map(r=>stRivalIn(r,n))),left=stRoom(b,n)-x;p.mk[n]={...p.mk[n],s:[x*.4,x*.45,x*.15],a:Math.max(p.mk[n].a,Math.min(.9,.2+share*2))};delete p.mk[n].w;if(riv>left)for(const r of p.riv)if(r.s[n])r.s[n]*=left/riv}
+ b.rev=stYear(b,bizMarket(),false).sales;b.capital=Math.max(b.capital,Math.round(b.rev*.3));return R(b.name+" has "+stN(stSubs(b))+" subscribers and is number "+stRank(b)+" in the world.")}
