@@ -3,9 +3,10 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
+_Last updated: 2026-12-26 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Portraits (web + Swift source) grow from newborn proportions into inherited adult contours, then develop age lines.
 - **The iPhone app is level with the web game as of 2026-12-26 (newest entry).** That covers the director career round two, writing talent, news cards, naming babies, new-life attributes and appearance, family faces, Turn back the clock and the filled-in icons. Older lines below that call these "web only" or "Swift pending" are out of date.
 - **Movie director career and writing talent (web + Swift).** Your own scripts, five big studios, paying for films yourself, five rated budget sliders, one awards season shared with acting, and writing skill built in Activities > Mind & Body > Writing.
 - News cards (web + Swift): major things that happen at a birthday show a card, one per topic, three at most. Tuition loans, moving out and leaving the streets are now the player's choice, and the player names their babies.
@@ -106,7 +107,7 @@ _Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - 2026-12-25 Claude: Android port. Batches 1 (app shell), 2 (saves), 3 (every screen) and 4 (speed) are done and batch 5 (Google Play) is started; what is left is listed in `android/README.md`.
 - 2026-12-24 Claude: the deeper actor and CEO paths are combined in one commit on top of the live playtest fixes. The code is finished in web and Swift; a stress test with odd play and the owner's approval come before the push.
 - 2026-12-20 Claude: playtest bugs fixed in web + Swift (Swift uncompiled); `node web/test/playtest.js 200 <seed>` is the 200-life stress test (see newest entry). Balance (lung cancer deaths, long prison years) not tuned.
-- Character portraits: standalone studio remains at /TrueLife/portraits/. In-game faces use the v4 layers. Unstructured narrative mentions may lack a face or match the wrong person. Family faces are inherited on the web (so are they in Swift; it no longer draws every face from the name). Looks follow names and countries on the web only. No full eight-stage aging yet. Only six hairstyles exist: there are no long styles for men, no braids or locs, no wavy or tied-back hair, no headscarves and no gray-haired styles.
+- Character portraits: standalone studio remains at /TrueLife/portraits/. In-game faces use the v4 layers. Unstructured narrative mentions may lack a face or match the wrong person. Family faces are inherited on the web (so are they in Swift; it no longer draws every face from the name). Looks follow names and countries on the web only. Structural aging and line overlays implemented. Lifestyle modifiers and detailed hair loss remain separate. Only six hairstyles exist: there are no long styles for men, no braids or locs, no wavy or tied-back hair, no headscarves and no gray-haired styles.
 - **Riot mini-game:** planned as a snake-style game where you gather 10 inmates and then the riot happens (injuries, deaths, extended sentence). For now it is a prompt (`riotPrompt`/`resolveRiot` in `web/src/actions.js`; `Core/PrisonLife.swift`). Build the game once portraits exist.
 - Icon work: approved 180 designs integrated; remaining artwork checklist is historical and should be reconciled against the actual 850-file inventory. Do not redraw `prison_cell` (already present). Dynamic named-person selectors intentionally retain generic symbols pending portrait system.
 - Icon UI Playwright and Swift build remain unverified due to missing browser executable and Swift toolchain in this executor.
@@ -205,6 +206,24 @@ _Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Fixed (newborn proportions and gradual portrait aging) – 2026-12-26, ChatGPT
+**What the owner asked for:** The baby preview looked like an adult with baby hair. Show the same character growing up and aging.
+
+**What changed for the player:**
+- Fuller cheeks and forehead, larger eyes, smaller nose and mouth, shorter neck and narrower shoulders at birth. Features move into adult proportions over 21 years. Forehead, eye, smile and neck lines build from 35 through 90. Brows, lids, ears, nose and lips change later too.
+
+**How it works (code):**
+- Web: faceModel includes age in the cache key. portraitGrowth blends the 12 curved head segments and transforms individual layers. The preview and in-game portraits share portrait().
+- Swift: LifePortrait passes age to PortraitArt.paint and applies matching changes in Canvas. No save fields or random draws changed.
+
+**Web ↔ Swift parity:** Implemented in both. Android packs web.
+
+**Tests:** Rebuilt web. node web/test/portraits.js passed for all 16 face shapes, age reversal, 300 previews, births, inheritance and saved faces. Rendered 12 sample ages. Verified all native outline command sequences. Swift not compiled locally.
+
+**Files touched:** CHANGELOG.md, web/src/ui.js, web/test/portraits.js, TrueLife/Views/LifePortrait.swift, web/dist/index.html.
+
+**Not done / follow-ups:** Lifestyle effects and hair-loss progression remain separate.
+
 ### Changed (No blank icons: every row has a picture) – 2026-12-25, Claude
 **What the owner asked for:** "can you fill these in from our Icon bank? Forget dupes for no I don't care just fill it in, I'd rather dupes then it just be blank".
 

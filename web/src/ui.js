@@ -135,9 +135,39 @@ function faceModel(p){
  const [face,eyes,brows,ears,nose,mouth,,shirt,stubble,skin,tone,eye,cloth,grays]=dna,hair=p.look?.hair??hairOf(dna,sex),beard=stubble===0&&sex==="male"&&age>=18;
  const gray=Math.min(1,Math.max(0,(age-34-grays)/32));
  // Each grown style maps to a short sweep, wave, coils or curl without drawing a new identity.
- return {face,eyes,brows,ears,nose,mouth,hair:age<2?[10,7,9,10,8,9,6][hair]:hair,babyScale:age<1?0.78:1,shirt,beard,skin,tone,eye,cloth,gray,young:age<3?2:age<13?1:0}
+ return {face,eyes,brows,ears,nose,mouth,hair:age<2?[10,7,9,10,8,9,6][hair]:hair,babyScale:age<1?0.78:1,shirt,beard,skin,tone,eye,cloth,gray,age}
 }
 function previewPortrait(form,size=84){return portrait({...form,dna:lookDna(form,form.look),age:form.view==="adult"?25:0},size)}
+// All 16 heads use the same twelve cubic segments. Grow from full cheeks
+// into the saved family contour, without replacing any inherited feature.
+const INFANT_HEAD=[256,52,363,52,420,116,421,201,422,219,420,236,420,253,420,276,429,285,427,310,425,337,409,359,387,372,370,383,348,390,322,394,300,398,278,400,256,400,234,400,212,398,190,394,164,390,142,383,125,372,103,359,87,337,85,310,83,285,92,276,92,253,92,236,90,219,91,201,92,116,149,52,256,52];
+function portraitGrowth(age,base){
+ const ramp=(lo,hi)=>Math.max(0,Math.min(1,(age-lo)/(hi-lo)));
+ const child=.55*(1-ramp(0,5))+.45*(1-ramp(0,21)),baby=1-ramp(0,4),elder=ramp(50,90);
+ let i=0;
+ const head=child?base.replace(/[\d.]+/g,v=>+(+v*(1-child*.88)+INFANT_HEAD[i++]*child*.88).toFixed(2)):base;
+ const crown=+head.split(" ")[1].split("C")[0];
+ function layer(k,s){
+  const move=(x,y,sx,sy)=>'<g transform="translate(256 '+y+') scale('+sx+' '+sy+') translate(-256 '+(-x)+')">'+s+'</g>';
+  if(k.startsWith("face_"))return s.split(base).join(head);
+  if(k.startsWith("top_"))return move(512,512,1-.30*child,1+.11*child);
+  if(k==="neck")return move(410,410-21*child,1-.31*child,1-.29*child);
+  if(k.startsWith("ears"))return move(274,274+26*child,1+.08*child,1-.22*child+.08*elder);
+  if(k.startsWith("eyes"))return move(239,239+45*child,1+.11*child,1+.24*child-.14*elder);
+  if(k.startsWith("brows"))return move(194,194+34*child-5*baby+4*elder,1+.06*child,1-.38*child-.25*elder);
+  if(k.startsWith("nose"))return move(292,292+32*child+3*elder,1-.34*child,1-.59*child+.08*elder);
+  if(k.startsWith("mouth"))return move(332,332+19*child,1-.36*child,1-.28*child-.23*elder);
+  if(k.startsWith("hair_")&&child)return move(145,145+14*child,1+.11*child,1);
+  return s
+ }
+ const line=(d,alpha)=>alpha?'<path d="'+d+'" fill="none" stroke="var(--skin-shadow)" stroke-width="4" stroke-linecap="round" opacity="'+alpha+'"/>':"";
+ const lines=line("M207 159Q256 166 305 159M225 144Q256 147 287 144",ramp(35,78)*.72)+
+ line("M145 251l-10 6M367 251l10 6M144 244l-10 1M368 244l10 1",ramp(38,72)*.86)+
+ line("M156 267Q180 279 206 267M306 267Q332 279 356 267",ramp(46,77)*.84)+
+ line("M218 304Q196 316 195 344M294 304Q316 316 317 344",ramp(43,81)*.9)+
+ line("M166 278q16 7 30 0M316 278q14 7 30 0M229 359q27 7 54 0M225 416q31 10 62 0",ramp(65,90)*.83);
+ return {head,crown,layer,lines}
+}
 function portrait(p,size){
  if(!p)return "";
  if(p.rel==="pet")return petAv(p,size);
@@ -145,19 +175,19 @@ function portrait(p,size){
  let src=faceCache.get(key);
  if(!src){
   const {groups:g,colors,palettes,chinMasks,parts}=FACE_KIT,idx=[a.face,a.eyes,a.brows,a.ears,a.nose,a.mouth,a.hair,a.shirt,+a.beard];
+  const growth=portraitGrowth(a.age,chinMasks[a.face]);
   const list=["neck",...Object.values(g).map((v,i)=>v[idx[i]]).filter(Boolean)];
   if([3,4].includes(a.hair))list.splice(list.indexOf(g.ears[a.ears]),1);
   for(const k of list.slice())if(k.endsWith("_front")&&parts[k.replace("_front","_back")])list.push(k.replace("_front","_back"));
   const layers=list.sort((x,y)=>parts[x][0]-parts[y][0]).map(k=>{
-   const s=parts[k][1];
-   if(k.startsWith("baby_"))return '<g transform="translate(256 '+FACE_KIT.crowns[a.face]+') scale('+a.babyScale+')">'+s+'</g>';
+   const s=growth.layer(k,parts[k][1]);
+   if(k.startsWith("baby_"))return '<g transform="translate(256 '+growth.crown+') scale('+a.babyScale+')">'+s+'</g>';
    if(k.startsWith("beard")||k.startsWith("hair_01"))return '<g clip-path="url(#outline)">'+s+'</g>';
-   if(a.young&&/^(eyes|nose|mouth|brows)/.test(k))return '<g transform="translate(0 '+a.young*7+')">'+s+'</g>';
-   return s
+   return k.startsWith("face_")?s+growth.lines:s
   }).join("");
   const tint=(s,t)=>"#"+[1,3,5].map(i=>Math.round(parseInt(s.slice(i,i+2),16)*(1-a.gray)+t*a.gray).toString(16).padStart(2,"0")).join("");
   const style=colors.map((k,i)=>{const v=palettes[[a.skin,a.tone,a.eye,a.cloth][Math.floor(i/3)]][i];return "--"+k+":"+(i>=3&&i<6?tint(v,[199,135,238][i-3]):v)}).join(";");
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" stroke-linejoin="round" style="'+style+'"><defs><clipPath id="outline"><path d="'+chinMasks[a.face]+'"/></clipPath></defs>'+layers+'</svg>';
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" stroke-linejoin="round" style="'+style+'"><defs><clipPath id="outline"><path d="'+growth.head+'"/></clipPath></defs>'+layers+'</svg>';
   src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
   if(faceCache.size>=100)faceCache.delete(faceCache.keys().next().value);
   faceCache.set(key,src)
