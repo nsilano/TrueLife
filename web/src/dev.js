@@ -15,6 +15,11 @@ function devMaxBiz(){const c=C(),b=c.biz;if(!b)return R("You don't run a company
 function devLicense(){const c=C();c.license=true;return R("You now have a driver's license.")}
 function devClearRecord(){const c=C();c.record=0;c.hist={};c.fugitive=false;return R("Criminal record cleared.")}
 function devDiploma(){const c=C();c.ed.diploma=true;if(c.ed.stage!=="college")c.ed.stage="finished";return R("High school diploma granted.")}
+/** Earns achievements for testing: one by id, "next" for the next locked one, "three" for a grouped card, "all". The cards show after the redraw. */
+function devAch(k){const c=C(),L=ach().filter(a=>!ACHV.got[a.id]),pickd=k==="next"?L.slice(0,1):k==="three"?L.slice(0,3):k==="all"?L:L.filter(a=>a.id===k);
+ if(!pickd.length)return R("Already earned.",false);
+ for(const a of pickd){ACHV.got[a.id]={w:c.first+" "+c.last,a:c.age,l:lifeId()};achGiven.push(a)}return R(pickd.length+" earned.")}
+function devAchClear(){ACHV={got:{},n:{}};delete C().ach;achQ=[];return R("All achievements cleared. Any that this life already meets come straight back.")}
 function devClearEvent(){if(!S.pending)return R("No event is waiting.",false);S.pending=null;return R("Event dismissed.")}
 function devSocTier(k){if(!SOC_TIERS[k])return R("Pick a level.",false);const s=soc();s.tier=k;return R(`Social media potential set to ${SOC_TIERS[k].name}.`)}
 function devSocBreak(){const s=soc();s.broke=false;s.forceBreak=true;return R("Your next post will blow up.")}

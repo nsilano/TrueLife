@@ -24,7 +24,7 @@ function doGig(id){const g=GIGS.find(x=>x.id===id),c=C();if(!g)return R("Pick a 
  if((c.yr.gigs||0)>=GIGS_PER_YEAR)return R("You've done enough gigs this year. Time to rest.",false);
  KICK=g.name;try{return act(8,()=>{c.yr.gigs=(c.yr.gigs||0)+1;
   const miss=gigMiss(g);if(miss.length){add("mood",-2);return R(pick(GIG_NO),true,{kicker:g.name,title:"No luck",tone:"no",body:pick(GIG_NO)+`\n\nYou were missing: ${miss.join(", ")}.`,bars:[],money:0})}
-  const stat=g.smarts?c.st.smarts:g.charm?c.st.charm:g.fit?c.fit:g.skill?c.skills[g.skill[0]]:50;
+  tally("gig");const stat=g.smarts?c.st.smarts:g.charm?c.st.charm:g.fit?c.fit:g.skill?c.skills[g.skill[0]]:50;
   let pay=Math.round(ri(g.pay[0],g.pay[1])*(.8+stat/160));if(ch(.12)){pay=Math.round(pay*1.8);c.money+=pay;return R(`${pick(g.txt)} A happy customer left a big tip.`)}
   if(ch(.06)){add("mood",-3);return R(`${pick(g.txt)} The client stiffed you on the last hour.`)}
   c.money+=pay;if(g.fit||g.id==="lawn")add("fitness",1);return R(pick(g.txt))})}finally{KICK=null}}

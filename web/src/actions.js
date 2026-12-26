@@ -147,8 +147,8 @@ function lotteryBuy(n){const c=C();n=+n;if(!(n===1||n===10))return R("",false);{
  c.yr.lottery=1;c.money-=cost;c.addict.gambling=clamp(c.addict.gambling+(n>1?2:1));let won=0,jack=0,hits=0;
  for(let i=0;i<n;i++){if(ch(1/500000)){jack+=ri(5,60)*1e6}else if(ch(1/60)){won+=px(ri(20,800));hits++}}
  c.money+=won+jack;
- if(jack){add("mood",30);return R(`You won the lottery jackpot: ${money(jack)}!`)}
- if(won){add("mood",4);return R(`You bought ${n} ticket${n>1?"s":""} for ${money(cost)}. ${hits>1?hits+" of them won":"One won"}, for ${money(won)} in all.`)}
+ if(jack){tally("lotto");add("mood",30);return R(`You won the lottery jackpot: ${money(jack)}!`)}
+ if(won){tally("lotto");add("mood",4);return R(`You bought ${n} ticket${n>1?"s":""} for ${money(cost)}. ${hits>1?hits+" of them won":"One won"}, for ${money(won)} in all.`)}
  return R(`You bought ${n} ticket${n>1?"s":""} for ${money(cost)}. No winners this year.`)}
 // ----- Lifestyle -----
 function setHabit(k,v){const c=C(),h=c.habits;const OK={diet:DIETS,exercise:EXERCISE,sleep:SLEEP,drink:DRINK,smoke:{yes:1,no:1}};if(!OK[k]||!(v in OK[k]))return R("Pick an option.",false);if(c.age<12)return R("Your parents decide that for now.",false);
@@ -281,7 +281,7 @@ function crime(id,v,o){o=o||{};const c=C(),K=CRIMES.find(x=>x.id===id);if(!K)ret
   if(c.age<18)parents().forEach(p=>closer(p.id,-15));
   c.record++;if(K.needJob&&c.job){const t=jobTitle(c.job).toLowerCase();endJob();write(`You were fired from your job as ${t}.`)}
   const w=K.years[1]<=0?"got caught":"got arrested";startTrial(K.charge,K.years,`You tried to ${verb} and ${w}.`);return R(`You tried to ${verb} and ${w}.`)}
- if(K.guilt){add("karma",-K.guilt);add("mood",-ri(10,20));add("stress",20)}
+ tally("crime|"+id);if(K.guilt){add("karma",-K.guilt);add("mood",-ri(10,20));add("stress",20)}
  if(K.needJob){const t2=ri(Math.round(c.job.salary*.08),Math.round(c.job.salary*.6));c.money+=t2;add("mood",ri(0,3));return R(`You managed to ${verb} and got away with ${money(t2)}.`)}
  if(!K.take[1]){add("mood",ri(1,4));return R(K.guilt?`You managed to ${verb}. Nobody has connected it to you. Yet.`:`You managed to ${verb} and got away with it.`)}
  if(id==="cartheft"&&v&&v.car)return keepStolenCar(v,verb);
@@ -540,7 +540,7 @@ function resolveRiot(p,k){const c=C(),pr=prisonOf();if(!pr||k>=3){write("You tho
  if(n<RIOT_NEED){const extra=ch(.5)?1:0;if(extra){pr.left+=1;pr.total+=1}pr.respect=clamp(pr.respect-5);
   write(`${W[3]}, but only ${n} inmate${n===1?"":"s"} joined in. The guards had it shut down in minutes.${extra?" A year was added to your sentence for inciting a riot.":""}`);
   return verdict("Sound the Alarm","no",[["Inmates who joined",`${n}/${RIOT_NEED}`],["Years added",String(extra)]],"Riot","handcuffs")}
- // The riot breaks out
+ tally("riot"); // The riot breaks out
  const hurt=ri(3,9)+k*2,dead=ch(W[2])?ri(1,k+1):0,guard=ch(.04+k*.04);let you="";
  if(ch(.35+k*.1)){const h=ri(1,3);add("health",-Math.min(7*h,Math.max(0,c.st.health-5)));S.hits=h;you=` You took ${["a hit","two hits","three hits"][h-1]} in the chaos.`}
  const victims=shuffled(L.filter(m=>m.id!==pr.foe)).slice(0,dead);victims.forEach(m=>replaceInmate(pr,m));
@@ -562,7 +562,7 @@ const PRISON_ACTS={
  yard:{name:"Work out",sub:"Work out in the yard",fn:()=>{add("fitness",ri(3,6));add("health",ri(1,3));return R("You did push-ups in the yard until your arms gave out.")}},
  library:{name:"Library",sub:"Visit the prison library",fn:()=>{const c=C();c.learn=Math.min(40,c.learn+2);add("smarts",1);calm(4);return R(pick(["You read a dusty history book cover to cover.","You studied law books in the prison library."]))}},
  behave:{name:"Keep your head down",sub:"Follow every rule",fn:()=>{C().prison.behave=clamp(C().prison.behave+12);add("mood",-1);return R("You kept your head down and followed every rule.")}},
- ged:{name:"Earn a diploma",sub:"Study for your diploma",fn:()=>{const c=C();if(c.ed.diploma)return R("You already have a diploma.",false);if(ch(.3+c.st.smarts/150)){c.ed.diploma=true;c.prison.behave=clamp(c.prison.behave+10);return R("You earned your high school diploma in prison!")}return R("You studied for the diploma exam but failed it.")}},
+ ged:{name:"Earn a diploma",sub:"Study for your diploma",fn:()=>{const c=C();if(c.ed.diploma)return R("You already have a diploma.",false);if(ch(.3+c.st.smarts/150)){c.ed.diploma=true;tally("ged");c.prison.behave=clamp(c.prison.behave+10);return R("You earned your high school diploma in prison!")}return R("You studied for the diploma exam but failed it.")}},
  fight:{name:"Pick a fight",sub:"With whoever's closest",fn:()=>{const c=C();c.prison.behave=clamp(c.prison.behave-20);startFight("inmate");return R("You squared up to someone in the yard.")}},
  escape:{name:"Escape",sub:"Attempt to escape",fn:()=>{const c=C();{const L=yrLimit("escape",1,"tried to escape");if(L)return L}const tries=c.prison.tries||0;const p=Math.max(.02,.05+c.st.smarts/600+c.fit/600-.02*tries);
   if(ch(p)){const crimeName=c.prison.crime;c.esc={left:c.prison.left,crime:crimeName};c.prison=null;c.fugitive=true;c.home={type:c.age<18?"parents":"homeless",value:0,mortgage:0,pay:0};return R(`You escaped from prison! You're a fugitive now, wanted for ${crimeName}.`)}
@@ -846,7 +846,7 @@ function interact2(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They
   return act(0,()=>{c.yr.baby=true;if(!ch(Math.min(.98,.35+p.close/150)))return R(n+" isn’t ready for a child yet.");const adopt=p.g===c.g;
    const fert=adopt?.6:Math.max(.1,.6-Math.max(0,Math.min(c.age,p.age)-35)*.04);
    if(!ch(fert))return R(adopt?`You and ${n} applied to adopt. Still waiting to be matched.`:`You and ${n} tried for a baby. No luck yet.`);
-   if(adopt){const b=mkPerson("child",null,0,c.last,ri(80,100));b.dna=cultureDna(b,true);c.people.push(b);add("mood",12);glow(8);const w=b.g==="male"?"son":"daughter";return R(`You and ${n} adopted a baby ${w}, ${b.first}!`)}
+   if(adopt){const b=mkPerson("child",null,0,c.last,ri(80,100));b.dna=cultureDna(b,true);c.people.push(b);tally("adopt");add("mood",12);glow(8);const w=b.g==="male"?"son":"daughter";return R(`You and ${n} adopted a baby ${w}, ${b.first}!`)}
    c.preg={text:`The baby you and ${n} were expecting arrived.`,twins:false,dna:dnaOf(p)};
    return R(`You and ${n} are expecting a baby! The baby is due in about nine months.`)});
  case"breakup":return act(0,()=>{c.people=c.people.filter(x=>x.id!==id);add("mood",p.rel==="spouse"?-12:-6);add("stress",10);
@@ -871,7 +871,7 @@ function blockedByLife(id,arg){const c=C();
 function runAct(id,arg){const A=ACTS.find(x=>x.id===id);if(!A||!A.fn)return R("Unknown activity.",false);const c=C();
  if(c.prison)return R("You can't do that from prison.",false);if(c.age<A.min)return R("You're too young for that.",false);
  const blk=blockedByLife(id,arg);if(blk)return R(blk,false);
- KICK=A.t?A.t(c.age):null;const lk=A.id+(arg&&A.rows?"|"+arg:"");try{if(A.lim&&yrCount(lk)>=A.lim)return R(A.lim===1?"You've already done that this year. Try again next year.":"You've done that enough this year. Try again next year.",false);if(A.exam&&arg===undefined){if(!c.alive)return R("You're no longer with us.",false);if(S.pending)return R("Decide on the event first.",false);return A.fn()}const kp=kidPayGate(A,arg);if(kp&&kp.stop)return kp.stop;const r=act(A.e,()=>A.fn(arg));kidPaySettle(kp,r);if(r.ok){maybeMeet(A.id);if(A.lim)yrBump(lk)}return r}finally{KICK=null;KIDPAY=null}}
+ KICK=A.t?A.t(c.age):null;const lk=A.id+(arg&&A.rows?"|"+arg:"");try{if(A.lim&&yrCount(lk)>=A.lim)return R(A.lim===1?"You've already done that this year. Try again next year.":"You've done that enough this year. Try again next year.",false);if(A.exam&&arg===undefined){if(!c.alive)return R("You're no longer with us.",false);if(S.pending)return R("Decide on the event first.",false);return A.fn()}const kp=kidPayGate(A,arg);if(kp&&kp.stop)return kp.stop;const r=act(A.e,()=>A.fn(arg));kidPaySettle(kp,r);if(r.ok){maybeMeet(A.id);if(A.lim)yrBump(lk);if(A.id==="blood")tally("blood");if(A.id==="vacation"){tally("trip");tally("trip|"+String(arg).split("|").slice(0,2).join("|"))}}return r}finally{KICK=null;KIDPAY=null}}
 // ----- Under 18: paid outings ask "pay it yourself or ask your parents" -----
 let KIDPAY=null;
 const KID_SELF_CHARGED=new Set(["concert","shop","accs"]);

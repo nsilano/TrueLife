@@ -1510,7 +1510,8 @@
        "mood": 10,
        "charm": 3
       },
-      "grades": 2
+      "grades": 2,
+      "mem": "class_president"
      },
      "chance": 0.6,
      "stat": "smarts",
@@ -1529,7 +1530,8 @@
       "stats": {
        "mood": 10,
        "charm": 4
-      }
+      },
+      "mem": "class_president"
      },
      "chance": 0.6,
      "stat": "charm",

@@ -21,6 +21,6 @@ const racePos=(rc,i,ms)=>{const t=ms/1000,T=rc.T[i];if(t>=T)return 1;const s=rc.
 function raceFinish(rc){const c=C(),won=rc.pick>=0&&rc.pick===rc.order[0],H=rc.horses[rc.order[0]];rc.stage="done";rc.won=won;rc.payout=0;
  const before=clone(c);
  if(rc.pick<0){add("mood",2);write(`You watched the races at ${rc.track}. ${H.n} won.`,diff(before,c))}
- else if(won){rc.payout=Math.round(rc.bet*rc.horses[rc.pick].mult);c.money+=rc.payout;add("mood",6);glow(2);write(`You put ${money(rc.bet)} on ${rc.horses[rc.pick].n} at ${rc.track} and won ${money(rc.payout-rc.bet)}!`,diff(before,c))}
+ else if(won){rc.payout=Math.round(rc.bet*rc.horses[rc.pick].mult);c.money+=rc.payout;tally("horse");add("mood",6);glow(2);write(`You put ${money(rc.bet)} on ${rc.horses[rc.pick].n} at ${rc.track} and won ${money(rc.payout-rc.bet)}!`,diff(before,c))}
  else{add("mood",-2);write(`You bet ${money(rc.bet)} on ${rc.horses[rc.pick].n} at ${rc.track}. ${H.n} won. You lost it all.`,diff(before,c))}
  if(rc.pick>=0)c.addict.gambling=Math.min(100,c.addict.gambling+(rc.bet>=(c.money+rc.bet)*.3?4:1));S.peak=Math.max(S.peak,c.money)}

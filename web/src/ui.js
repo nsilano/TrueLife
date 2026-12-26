@@ -345,7 +345,7 @@ function hurtCheck(){if(S.hits){ui.hits=S.hits;delete S.hits}const c=C(),h=c.st.
  if(was&&was.id===ui.hpAt.id&&was.age===c.age&&h<was.h-1)hurtFx(was.h-h>=15?2:1)}
 // In prison the Occupation, Assets and Relationships tabs lock and read "Inmate"; Activities becomes the Prison menu.
 const JAIL_TABS=["work","assets","people"],TAB_NAMES={work:"Occupation",assets:"Assets",people:"Relationships",activities:"Activities"};
-function renderMain(){const mo=motionBefore();drawMain();motionAfter(mo)}
+function renderMain(){const mo=motionBefore();drawMain();motionAfter(mo);achTick()}
 function drawMain(){const c=C();
  if(c.prison&&top()&&["crime","jobs","sector","group","relocate","lifestyle","properties"].includes(top().id))ui.stack=[];
  if(c.prison&&ui.stack.length&&JAIL_TABS.includes(ui.stack[0].id))ui.stack=[];
@@ -793,6 +793,7 @@ function renderCover(){const cv=$("cover"),c=C();const show=ui.setup||!c.alive&&
    <div class="snet"><span>Net worth</span><b style="color:${net<0?"var(--coral)":"var(--green)"}">${money(net)}</b></div>${gen>1?`<div class="sgen">${genOrd(gen)} generation</div>`:""}</div>
   ${card("Their life",`<p class="gsum">${esc(lifeSummary())}</p>`)}
   ${acc.length?card("Accomplishments",acc.map(x=>`<div class="gacc">★ ${esc(x)}</div>`).join("")):""}
+  ${achGrave()}
   ${card("Life in numbers",il("Peak net worth",money(S.peakNet))+il("Occupation",c.retired?"Retired":(c.job?jobTitle(c.job):"None"))+il("Education",eduSummary())+il("Children",String(c.people.filter(p=>p.rel==="child").length))+il("Friends made",String(S.friendsMade))+il("Jobs held",String(S.jobsHeld))+(c.record?il("Criminal record",String(c.record)):"")+(S.yearsInPrison?il("Years in prison",String(S.yearsInPrison)):""))}
   ${P?card("Estate",il("Estate value",money(P.gross))+il("Estate tax",P.tax?money(P.tax):"None")+il("Left to heirs",money(P.cash+P.kept.reduce((s,x)=>s+Math.max(0,x.v),0)))+`<div class="muted" style="font-size:13px;padding-top:6px">${esc(estateWord())}.</div>`):""}
   ${(S.tree||[]).length?card("Family line",S.tree.map(t=>portrait(t,38)+il(`${genOrd(t.gen)} · ${t.first} ${t.last}`,`${t.age} yrs · ${money(t.net)}`)).join("")):""}

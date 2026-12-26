@@ -156,7 +156,7 @@ function writeAct(x){const c=C(),[op,arg]=String(x).split("|"),A=WRITE_ACTS.find
    else if(arg==="script"){add("stress",1);m="You read it with a pencil and marked every line that did two jobs at once."+writeGain(3)}
    else{add("mood",4);calm(4);m="It was terrible. You read it in one sitting."+writeGain(1)}}
   else if(op==="story"){const n=writeOdds(),up=writeGain(3);if(arg!=="send"){add("mood",2);calm(3);m="You wrote it, read it back, and only winced twice."+up}
-   else if(ch(n/100)){const pay=px(60+writeTalent()*ri(4,9));c.money+=pay;add("mood",6);glow(5);head="Published";m=`A magazine bought your story for ${money(pay)}.`+up}
+   else if(ch(n/100)){const pay=px(60+writeTalent()*ri(4,9));c.money+=pay;tally("story");add("mood",6);glow(5);head="Published";m=`A magazine bought your story for ${money(pay)}.`+up}
    else{add("mood",-3);t="no";head="Rejected";m="The editor sent back a form letter with one kind word written in the corner."+up}}
   else if(op==="circle"){if(arg==="script"&&s){s.group=1;const g=Math.min(97-s.q,ri(2,5));s.q+=Math.max(0,g);m=`They argued about ${s.title} for two hours. By the end you knew what to fix. Script +${Math.max(0,g)}.`+writeGain(2)}
    else if(arg==="loud"){if(ch(.3+writeTalent()/160+c.st.charm/500)){add("mood",5);m="The room went quiet, and then everyone talked at once. They loved it."+writeGain(4)}else{add("mood",-4);t="no";m="Someone asked if it was meant to be funny. It wasn't."+writeGain(4)}}
@@ -298,7 +298,7 @@ function adoptOffers(){const c=C(),n=ri(4,5),L=[];for(let i=0;i<n;i++){const g=c
 const adoptLabel=x=>`${x.first} · ${x.age?x.age+"-year-old":"baby"} ${x.g==="male"?"boy":"girl"}`;
 function adoptChild(i){const c=C(),stop=adoptStop();if(stop)return R(stop,false);const x=(c.adoptPool||[])[+i];if(!x)return R("Pick a child to adopt.",false);
  c.yr.baby=true;c.money-=px(15000);c.adoptPool=null;if(!ch(.65))return R("Your adoption application is still pending. The agency said to check back.");
- const b=mkPerson("child",x.g,x.age,c.last,x.close);b.first=x.first;b.dna=x.dna||cultureDna(b,true);c.people.push(b);add("mood",12);glow(8);return R(`You adopted ${b.first}, a ${b.age?b.age+"-year-old":"baby"} ${b.g==="male"?"boy":"girl"}!`)}
+ const b=mkPerson("child",x.g,x.age,c.last,x.close);b.first=x.first;b.dna=x.dna||cultureDna(b,true);c.people.push(b);tally("adopt");add("mood",12);glow(8);return R(`You adopted ${b.first}, a ${b.age?b.age+"-year-old":"baby"} ${b.g==="male"?"boy":"girl"}!`)}
 function babyOk(){const c=C();if(c.preg)return R("A baby is already on the way.",false);if(c.yr.baby)return R("Give it a year.",false);if(ppl("child").length>=6)return R("Your house is full!",false);return null}
 function birth(c,text,twins,dna){const b=mkPerson("child",null,0,c.last,ri(80,100)),q=partner(),mix=(mine,theirs)=>clamp((mine+(theirs??50))/2*.6+ri(10,95)*.4),face=p=>{const d=dna||dnaOf(partner());p.dna=childDna(p,dnaOf(c),d);p.smarts=mix(c.iq,q?.smarts);p.looks=mix(c.looks,q?.looks)};face(b);c.people.push(b);let t=`${text} You welcomed a baby ${b.g==="male"?"son":"daughter"}!`;
  if(twins&&ch(.12)&&ppl("child").length<6){const b2=mkPerson("child",null,0,c.last,ri(80,100));face(b2);c.people.push(b2);t+=` And a surprise: twins! You also have a ${b.g===b2.g?"second ":""}${b2.g==="male"?"son":"daughter"}.`}

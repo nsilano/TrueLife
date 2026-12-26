@@ -373,3 +373,156 @@ function fameAction(cmd){return act(0,()=>{
  if(k!=="crash")actorFans(v*20);delta=publicFameChange(delta,v);
  return R(msg+" Fame "+(delta>0?"+":"")+delta+" points.",true,null,{title:row[1],tone});
 })}
+
+// ===== Achievements: a collection that belongs to the player, not to one life. Undo, death and new lives never take one away. =====
+// ACHV is what is saved: got = {id:{w:who, a:age, l:life id}} in the order earned, n = counts of things a life doesn't record itself.
+let ACHV={got:{},n:{}};
+/** Counts something that leaves no trace in the life itself (a trip, a lottery win). */
+function tally(k){ACHV.n[k]=(ACHV.n[k]||0)+1}
+const tallied=k=>ACHV.n[k]||0,tallyKinds=k=>Object.keys(ACHV.n).filter(x=>x.startsWith(k+"|")).length;
+const ACH_CATS=[["school","School Days","gradcap_black"],["work","Work","briefcase"],["money","Money","coins_stack"],["home","Homes and Wheels","house"],["family","Love and Family","heart"],["pets","Pets","paw"],["self","Body and Mind","brain"],["travel","Travel","globe"],["crime","Crime","handcuffs"],["fame","Fame","fame_star"],["biz","Business","chart_arrow"],["legacy","Legacy","crown"]];
+const ACH_TIER={b:["Bronze","#D08B52"],s:["Silver","#C3D0E0"],g:["Gold","#FFC857"]};
+// Facts about the life on screen that several achievements share. past = lives already finished, passed in by the screen code.
+function achFacts(past=[]){
+ const c=C(),all=c.alive?past:[{country:c.country},...past],W=c.ach,A=c.actor,D=c.dir,L=alive();
+ return{c,W,net:netWorth(),homes:[...(homeInfo().kind==="own"?[c.home]:[]),...(c.props||[])],kids:L.filter(p=>p.rel==="child"),fam:L.filter(p=>isFamily(p.rel)||p.rel==="spouse"),pals:L.filter(p=>p.rel==="friend"),pets:L.filter(p=>p.rel==="pet"),
+  accs:Object.values(c.social?.acc||{}),parts:(A?.credits||[]).filter(x=>!SKIP_G.includes(x.role)),wins:(A?.awards||[]).filter(w=>w.won&&w.mine&&!w.minor),dirs:dirFeatures(D),dirWins:(D?.awards||[]).filter(w=>w.won&&!w.minor),dirWorst:(D?.awards||[]).filter(w=>w.worst),
+  own:c.biz&&!c.biz.hired?c.biz:null,lives:all.length,lands:new Set(all.map(l=>l.country)).size}}
+// One line each: [id, category, tier, name, how to earn it, picture, test, goal, options].
+// test(f) gives true or a number; with a goal the number is shown as progress. m: money. from: where everybody starts, so the bar begins there. secret: hidden until earned. need(): the feature is in this build.
+const ACH=[
+ ["start","school","b","New Backpack","Start school.","school",f=>inSchool()],
+ ["club","school","b","Sign-Up Sheet","Join a school club or team.","club_robotics",f=>inSchool()&&(f.c.ed.clubs||[]).length>0],
+ ["teacher","school","b","Extra Credit","Get a teacher to really like you (80 or more).","chalkboard",f=>Math.max(0,...(f.c.ed.staff||[]).map(p=>p.close)),80],
+ ["diploma","school","b","Caps in the Air","Finish high school.","diploma",f=>f.c.ed.diploma],
+ ["grades","school","s","Straight A's","Reach 95 in school grades.","certificate",f=>inSchool()?f.c.ed.grades:0,95],
+ ["popular","school","s","Hallway Famous","Have your classmates like you 70 or more on average.","clique_popular",f=>{const m=f.c.ed.mates||[];return inSchool()&&m.length?Math.round(m.reduce((t,p)=>t+p.close,0)/m.length):0},70],
+ ["degree","school","s","Framed on the Wall","Earn a bachelor's degree.","diploma_scroll",f=>hasDeg("bachelor")],
+ ["doctor","school","g","Doctor on Board","Finish medical school.","stethoscope",f=>hasDeg("md")],
+ ["degrees","school","g","Professional Student","Earn 4 degrees or certificates in one life.","university_hall",f=>f.c.ed.degrees.length,4],
+
+ ["job","work","b","First Paycheck","Get a job.","payday",f=>!!f.c.job],
+ ["gigs","work","b","Side Hustle","Finish 10 freelance gigs, across all your lives.","headset",f=>tallied("gig"),10],
+ ["uniform","work","b","In Uniform","Serve in the military.","helmet",f=>f.c.job?.sector==="military"],
+ ["retire","work","b","Out of Office","Retire.","beach_chair",f=>f.c.retired],
+ ["ladder","work","s","Top of the Ladder","Climb to the highest title of a job with at least 3 ranks.","job_executive",f=>!!f.c.job&&f.c.job.titles.length>2&&!canPromote(f.c.job)],
+ ["salary","work","s","Name Your Price","Earn a salary of $250,000 a year.","take_home_pay",f=>f.c.job?.salary||0,250000,{m:1}],
+ ["watch","work","s","The Gold Watch","Stay in the same job for 25 years.","watch_gold",f=>f.c.job?.years||0,25],
+ ["space","work","g","Office with a View","Become an astronaut.","tl26_070",f=>f.c.job?.id==="sp_astronaut"],
+ ["president","work","g","Leader of the Nation","Be elected president.","bank_columns",f=>f.c.job?.id==="sp_politician"&&!canPromote(f.c.job)],
+
+ ["rainy","money","b","Rainy Day Fund","Have $10,000 in cash.","piggy_bank",f=>f.c.money,10000,{m:1}],
+ ["invest","money","b","Skin in the Game","Have $50,000 invested.","stocks_up",f=>f.c.invest,50000,{m:1}],
+ ["lotto","money","b","Lucky Numbers","Win any lottery prize.","dice",f=>tallied("lotto")>0],
+ ["horse","money","b","Photo Finish","Bet on the winning horse at the track.","thoroughbred_horse",f=>tallied("horse")>0],
+ ["credit","money","s","Good for It","Reach a credit score of 800.","credit_score",f=>f.c.age>=18?creditScore():0,800,{from:620}],
+ ["comeback","money","s","Comeback Story","Sink to a net worth of −$10,000, then climb to $100,000.","growth_green",f=>f.W.low?Math.max(0,f.net):0,100000,{m:1}],
+ ["table","money","s","High Roller","Win $10,000 or more on a single casino bet.","craps_dice",f=>tallied("table")>0],
+ ["million","money","s","Seven Digits","Reach a net worth of $1,000,000.","cash",f=>f.net,1e6,{m:1}],
+ ["rags","money","g","From Nothing","Be born into a struggling family and reach a net worth of $1,000,000.","house_coins",f=>f.c.wealth==="poor"?f.net:0,1e6,{m:1}],
+ ["billion","money","g","Ten Digits","Reach a net worth of $1,000,000,000.","crown",f=>f.net,1e9,{m:1}],
+
+ ["ownhome","home","b","Keys in Hand","Own a home.","house_red_roof",f=>f.homes.length>0],
+ ["tenant","home","b","Landlord","Rent a property out to a tenant.","tenant",f=>(f.c.props||[]).some(p=>p.tn)],
+ ["party","home","b","The Neighbors Called","Throw a house party at a place you own.","party_popper",f=>f.homes.some(p=>p.partyYr!=null)],
+ ["licenses","home","s","Land, Sea and Sky","Hold a driver's, boating and pilot's license at the same time.","license_pilot",f=>["driver","boat","pilot"].filter(hasLic).length,3],
+ ["garage","home","s","Full Garage","Own 5 cars at once.","sport_red",f=>allCars().length,5],
+ ["amenities","home","s","Never Leave the House","Build 5 amenities at one property.","amen_pool",f=>Math.max(0,...f.homes.map(p=>(p.amen||[]).length)),5],
+ ["mansion","home","s","Room for Everyone","Own a home worth $2,500,000.","mansion",f=>Math.max(0,...f.homes.map(p=>p.value)),2.5e6,{m:1}],
+ ["aircraft","home","s","Own the Sky","Own a plane or a helicopter.","helicopter",f=>(f.c.garage||[]).some(g=>g.kind==="plane"||g.kind==="heli")],
+ ["street","home","g","The Whole Street","Own 10 investment properties at once.","real_estate_portfolio",f=>(f.c.props||[]).length,10],
+ ["yacht","home","g","A Bigger Boat","Own a superyacht.","boat_superyacht",f=>(f.c.garage||[]).some(g=>g.kind==="boat"&&g.name==="Superyacht")],
+
+ ["love","family","b","Butterflies","Fall in love.","heart_pink",f=>!!partner()],
+ ["wed","family","b","I Do","Get married.","wedding_rings",f=>f.W.wed.length>0],
+ ["child","family","b","Tiny Hands","Have a child.","baby",f=>f.kids.length>0],
+ ["grand","family","b","Spoil Them Rotten","Become a grandparent.","grandma",f=>!!f.c.mem?.became_grandparent],
+ ["bestie","family","b","Ride or Die","Get a friendship all the way to 100.","handshake",f=>Math.max(0,...f.pals.map(p=>p.close)),100],
+ ["friends","family","b","The Group Chat","Have 5 friends at once.","friends",f=>f.pals.length,5],
+ ["split","family","b","Two Moving Vans","Get divorced.","heart_broken",f=>f.W.wed.some(id=>!f.c.people.some(p=>p.id===id)),0,{secret:1}],
+ ["adopt","family","s","Chosen Family","Adopt a child.","parent_child",f=>tallied("adopt")>0],
+ ["wed3","family","s","Third Time's the Charm","Marry 3 different people in one life.","ring2",f=>f.W.wed.length,3],
+ ["family5","family","s","Full Minivan","Have 5 children.","minivan",f=>f.kids.length,5],
+ ["close","family","s","Nobody Left Out","From age 10, have at least 4 living family members and be close to every one of them (80 or more).","play_together",f=>f.c.age>=10&&f.fam.length>=4&&f.fam.every(p=>p.close>=80)],
+ ["rocking","family","g","Two Rocking Chairs","Be 75 or older and still close to your spouse (90 or more).","anniversary",f=>f.c.age>=75&&f.fam.some(p=>p.rel==="spouse"&&p.close>=90)],
+
+ ["pet","pets","b","Good Company","Bring home a pet.","dog",f=>f.pets.length>0],
+ ["petlove","pets","s","Unconditional","Get your bond with a pet all the way to 100.","paw",f=>Math.max(0,...f.pets.map(p=>p.close)),100],
+ ["zoo","pets","s","Small Zoo","Have 4 pets at once.","pets_menu",f=>f.pets.length,4],
+ ["exotic","pets","s","Not in the Lease","Own an exotic pet.","bengal_tiger",f=>f.pets.some(p=>p.species==="exotic")],
+
+ ["blood","self","b","Pint-Sized Hero","Donate blood 5 times, across all your lives.","heart_plus",f=>tallied("blood"),5],
+ ["belt","self","s","Nothing Left to Learn","Reach the top rank in a martial art.","martial_arts",f=>martialBest(),6],
+ ["skill","self","s","Ten Thousand Hours","Raise any hobby skill to 100.","guitar_acoustic",f=>Math.max(...Object.values(f.c.skills)),100],
+ ["skills","self","s","A Bit of Everything","Have all 6 hobby skills at 50 or more.","palette",f=>Object.values(f.c.skills).filter(v=>v>=50).length,6],
+ ["cured","self","s","Not Today","Beat cancer.","ribbon",f=>f.c.alive&&!!f.W.sick&&!achSick()],
+ ["clean","self","s","One Day at a Time","Beat a serious addiction.","quit_drinking",f=>f.W.hook.some(k=>f.c.addict[k]<=5)],
+ ["saint","self","s","Heart of Gold","Reach 100 karma.","heart",f=>f.c.karma,100],
+ ["ring","self","g","Title Fight","Become a champion in the ring.","boxing_gloves",f=>f.c.fight.rank,4],
+ ["whole","self","g","The Whole Package","Have health, mood, smarts, charm and fitness at 90 or more at the same time.","dumbbell",f=>["health","mood","smarts","charm"].filter(k=>f.c.st[k]>=90).length+(f.c.fit>=90?1:0),5],
+ ["hundred","self","g","Triple Digits","Live to 100.","clock",f=>f.c.age,100],
+
+ ["trip","travel","b","Wish You Were Here","Go on a trip.","suitcase",f=>tallied("trip")>0],
+ ["trips","travel","s","Window Seat","Visit 10 different places, across all your lives.","plane_white",f=>tallyKinds("trip"),10],
+ ["passport","travel","s","Second Passport","Become a citizen of another country.","passport",f=>citizens().length,2,{from:1}],
+ ["lands","travel","s","Always Unpacking","Live in 3 countries in one life.","globe",f=>f.W.lived.length,3],
+ ["orbit","travel","g","Weightless","Take a flight to the edge of space.","sun",f=>tallied("trip|fantasy|orbit")>0],
+
+ ["crime","crime","b","Sticky Fingers","Get away with a crime.","balaclava",f=>tallyKinds("crime")>0],
+ ["prison","crime","b","Top Bunk or Bottom","Go to prison.","prison_plate",f=>!!f.c.prison],
+ ["crimes","crime","s","Wide Skill Set","Get away with 6 different kinds of crime, across all your lives.","burglar",f=>tallyKinds("crime"),6],
+ ["ged","crime","s","Cell Block Scholar","Earn your diploma in prison.","prison_library",f=>tallied("ged")>0],
+ ["riot","crime","s","Uproar","Start a prison riot that takes over the block.","riot",f=>tallied("riot")>0],
+ ["straight","crime","s","Straight and Narrow","Serve time, get out and reach 80 karma.","prison_parole",f=>f.W.jail&&!f.c.prison&&!f.c.fugitive?f.c.karma:0,80],
+ ["bank","crime","g","Inside the Vault","Rob a bank and get away with it.","bank_robbery",f=>tallied("crime|bank")>0],
+ ["escape","crime","g","Over the Fence","Escape from prison.","prison_escape",f=>!!(f.c.fugitive&&f.c.esc)],
+ ["secret","crime","s","Skeletons in the Closet","Die with a killing nobody ever charged you for.","skull",f=>!f.c.alive&&!!f.c.mem?.killer&&!(f.c.crimeLog||[]).some(x=>/murder/.test(x.n)),0,{secret:1}],
+
+ ["story","fame","b","In Print","Get a short story published.","hobby_writing",f=>tallied("story")>0],
+ ["part","fame","b","One Line, Nailed It","Land a speaking part in a film or show.","script",f=>f.parts.length>0],
+ ["film","fame","s","Directed By","Direct a film or a show.","clapperboard",f=>f.dirs>0],
+ ["lead","fame","s","Top Billing","Play the lead in a film or show.","role_lead",f=>f.parts.some(x=>x.role==="Lead")],
+ ["verified","fame","s","It's Really You","Get a social media account verified.","verified_badge",f=>f.accs.some(a=>a.ver)],
+ ["followers","fame","s","A Million Strangers","Reach 1,000,000 real followers.","followers",f=>f.accs.reduce((t,a)=>t+a.f,0),1e6],
+ ["worst","fame","b","Burnt Popcorn","Be named worst director of the year.","popcorn",f=>f.dirWorst.length>0,0,{secret:1}],
+ ["award","fame","g","Golden Night","Win a major acting award.","award_trophy",f=>f.wins.length>0],
+ ["dirAward","fame","g","The Final Cut","Win a major award for a film or show you directed.","film_reel",f=>f.dirWins.length>0],
+ ["saga","fame","g","The Last Chapter","Finish a whole franchise contract.","franchise_shield",f=>f.c.actor?.universe?.stage==="completed"],
+ ["hall","fame","g","Set in Stone","Accept a star on the Boulevard of Stars.","actor_walk_of_fame",f=>(f.c.actor?.legacy||[]).some(x=>x.k==="star"&&x.done)],
+ ["superstar","fame","g","Household Name","Reach 90 fame.","fame_star",f=>fame(),90],
+
+ ["founder","biz","b","Open for Business","Own a company.","shop",f=>!!f.own],
+ ["ceo","biz","s","Corner Office","Get hired to run someone else's company.","contract_offer",f=>!!f.c.biz?.hired],
+ ["sold","biz","s","Cashing Out","Sell your company.","sign_sold",f=>(f.c.bizPast||[]).some(b=>b.how==="sold"&&!b.hired)],
+ ["years","biz","s","Built to Last","Own the same company for 20 years.","medal",f=>f.own?.years||0,20],
+ ["ipo","biz","g","Ring the Bell","Take your company public.","chart_arrow",f=>!!f.own?.pub],
+ ["unicorn","biz","g","Unicorn","Build a company worth $1,000,000,000.","tower",f=>f.own?bizCap(f.own):0,1e9,{m:1}],
+
+ ["born5","legacy","s","Citizen of the World","Finish lives in 5 different countries.","map_pin",f=>f.lands,5],
+ ["lives10","legacy","s","Ten Stories","Finish 10 lives.","books",f=>f.lives,10],
+ ["gen4","legacy","g","The Family Name","Reach the 4th generation of one family.","castle",f=>S.gen||1,4],
+ ["all","legacy","g","The Whole Shelf","Earn every other achievement.","medal_gold",f=>ach().filter(a=>a.id!=="all"&&ACHV.got[a.id]).length,()=>ach().length-1],
+
+ // These wait for features that are not in every build yet and show up by themselves once those are in.
+ // Another new career or business only needs a line here. `need` keeps it out of builds without the feature.
+ ["cinema","biz","b","Now Showing","Own a movie theater.","movie_comedy",f=>!!f.own?.play?.films,0,{need:()=>typeof CINE!=="undefined"}],
+ ["screens","biz","s","Something for Everyone","Own a movie theater with 8 screens.","tv",f=>f.own?.play?.films?f.own.play.screens:0,8,{need:()=>typeof CINE!=="undefined"}],
+ ["gourmet","biz","s","Every Egg Has a Name","Serve only the finest food at your own company (quality 88 or more).","chef_hat",f=>f.own&&foodQ(f.own)||0,88,{need:()=>typeof FOOD_SUP!=="undefined"}],
+ ["viewers","biz","s","Are You Still Watching?","Have 10 million subscribers at your own streaming service.","live_stream",f=>f.own?.play?.mk?stSubs(f.own):0,1e7,{need:()=>typeof STREAM!=="undefined"}],
+ ["numberone","biz","g","Every Couch on Earth","Own the biggest streaming service in the world.","viewership",f=>!!f.own?.play?.mk&&!!f.own.play.first,0,{need:()=>typeof STREAM!=="undefined"}],
+ ["class","school","s","Longer Lunches for All","Be elected class president.","microphone",f=>!!f.c.mem?.class_president,0,{need:()=>EVENTS.some(e=>JSON.stringify(e).includes('"class_president"'))}]
+].map(([id,cat,tier,name,how,art,test,goal,o])=>({id,cat,tier,name,how,art,test,goal:goal||0,...o}));
+/** The achievements this build of the game can award. */
+let ACH_ON=null;const ach=()=>ACH_ON||(ACH_ON=ACH.filter(a=>!a.need||a.need()));
+const achGoal=a=>typeof a.goal==="function"?a.goal():a.goal;
+const achSick=()=>hasCond("cancer")||hasCond("lung_cancer");
+/** Notes things that pass, so they still count later: who you married, where you lived, how low you got. */
+function achWatch(){const c=C(),W=c.ach||(c.ach={wed:[],lived:[],hook:[]}),put=(L,x)=>{if(!L.includes(x))L.push(x)};
+ for(const p of ppl("spouse"))put(W.wed,p.id);put(W.lived,c.country);for(const k in c.addict)if(c.addict[k]>=50)put(W.hook,k);
+ if(c.prison)W.jail=1;if(achSick())W.sick=1;if(netWorth()<=-10000)W.low=1}
+/** How far along you are, 0 to 1. */
+function achPart(a,f){const g=achGoal(a),v=a.test(f),b=a.from||0;return g?Math.max(0,Math.min(1,(v-b)/(g-b))):v?1:0}
+/** Awards everything that has just been earned and returns it. */
+function achCheck(past){achWatch();const f=achFacts(past),c=C(),won=[];
+ for(const a of ach())if(!ACHV.got[a.id]&&achPart(a,f)>=1){ACHV.got[a.id]={w:c.first+" "+c.last,a:c.age,l:S.lid};won.push(a)}
+ return won}

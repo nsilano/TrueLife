@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-26 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Achievements (web only, 2026-12-26):** 100 to collect in 12 groups, kept across every life. One table, `ACH` in `web/src/extras.js`. Six more appear by themselves when the movie theater, food suppliers, streaming service and class president prompt are in the build.
 - **Every stat shapes the life (web; iPhone has the new prompts but not the rules).** `LINKS` in `web/src/engine.js` is the one table of what each stat does. Events can carry `lean`, risky choices `stat`, and stat-only choices `only`. New events should use them.
 - **Movie theater plays its own way, and know-how from smarts and degrees matters in every business (web only, waiting for the owner's OK).** New ways to play go in `BIZ_PLAY` in `web/src/work.js`; see the newest entry.
 - **The streaming service plays its own way: hit shows, originals, 36 countries, ten rivals and keeping subscribers (web only, waiting for the owner's OK).** Data in `STREAM`, code in the `st...` functions and `BIZ_PLAY.streaming`, all in `web/src/work.js`; see the newest entry.
@@ -214,6 +215,31 @@ _Last updated: 2026-12-26 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Added (100 achievements to collect) – 2026-12-26, Claude
+**What the owner asked for:** "Can we also implement like 100 different achievements for the game for the player to collect?" and "make sure we add this stuff into the dev console so that it's able to be tested easily".
+
+**What changed for the player:**
+- 100 achievements (31 bronze, 45 silver, 24 gold) in 12 groups: school, work, money, home, family and so on. Three are secret until earned.
+- Earning one slides a card in at the top for 3.8 seconds. It waits while a prompt is open, and three or more at once share one card. Tapping it opens the collection.
+- Main Menu > Game > Achievements shows the total, the medals, up to a few you are close to, the latest ones, and each group with progress bars and who earned what at which age.
+- The gravestone page lists what that life earned.
+- They belong to the player, not to one life. Death, a new life and Turn back the clock keep them.
+- Developer console > Achievements: earn the next one, three at once, all, or any one by name; clear all; open the collection.
+- Extra ones when those features are in the build: Now Showing and Something for Everyone (movie theater), Every Egg Has a Name (food suppliers), Are You Still Watching? (10 million subscribers), Every Couch on Earth (number one streaming service), Longer Lunches for All (class president).
+
+**How it works (code):**
+- Web: `extras.js` → `ACH` (one line each, format explained above it), `achFacts`, `achCheck`, `achWatch`, `tally` for one-off things a life keeps no record of. `screens2.js` → `achievementsScreen`, `achGroupScreen`, `achGrave`, `achTick` (runs after every `renderMain`), `achShow`. `dev.js` → `devAch`, `devAchClear`. `tally(...)` calls in `actions.js`, `activities.js`, `casino.js`, `gigs.js`, `races.js`.
+- To add one: add a line to `ACH`. Use `need` when it depends on a feature that may be missing, and add how to earn it to `web/test/achievements.js`.
+- New save: localStorage `truelife.achievements.v1` = `{got:{id:{w,a,l}},n:{counts}}`. New optional field `c.ach`. Old saves need no migration, and things already true in an old life are awarded the first time it opens.
+
+**Web ↔ Swift parity:** web only (Swift TODO: all of it). Android packs the web version.
+
+**Tests:** new `web/test/achievements.js` earns every achievement one at a time (never early), through the real action where the life keeps no record, and checks 300 newborns earn nothing, undo, restart, card timing, every page, the gravestone and the console. Passes. The rest of the web tests were run once: the only failures also happen by chance or on the untouched code (`play.js`, `moveout_shot.js`), except `menu_stats.js`, which failed once under load and then passed five times.
+
+**Files touched:** `web/src/{extras,screens2,ui,dev,actions,activities,casino,gigs,races}.js`, `web/src/shell.html`, `web/dist/index.html`, `web/test/achievements.js` (new), `CHANGELOG.md`.
+
+**Not done / follow-ups:** Swift. The judge career can add its own lines to `ACH`.
+
 ### Added (Every stat shapes the life) – 2026-12-26, Claude
 **What the owner asked for:** "I want every stat to connect to other aspects of the game and I want it all interconnected so based on whatever your stats are will change the way the life plays and the prompts that appear."
 

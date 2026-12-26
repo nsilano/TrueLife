@@ -333,13 +333,15 @@ function renderDev(){let el=document.getElementById("dev");const app=$("app");
   <h5>Fame</h5><div class="dvm">Now: ${esc(fameWord())} (${fame()}/100)${c.fameDev!=null?" · forced":""}</div><div class="dvg">${[["0","Unknown"],["55","Famous"],["75","Very famous"],["95","Superstar"],["off","Real fame"]].map(([v,l])=>btn("dev","fame|"+v,l)).join("")}${btn("dev","fameev","Fame event now")}</div>
   <h5>Acting</h5><div class="dvm">Acting skill: ${c.actor?.skill||0}/100</div><div class="dvg">${btn("dev","actorskill","Max acting skill (100%)")}${btn("dev","saga","Franchise offer")}${btn("dev","cast|all","Max all casting bars")}${btn("dev","cast|none","Zero casting bars")}${Object.entries(DEV_BARS).map(([k,l])=>btn("dev","cast|"+k,l)).join("")}${btn("dev","childactor","Force child actor event")}</div>
   <h5>Social media potential</h5><div class="dvm">Now: ${esc(c.social&&SOC_TIERS[c.social.tier]?SOC_TIERS[c.social.tier].name:"Not rolled yet")}${c.social&&c.social.broke?" · big break used":""}</div><div class="dvg">${Object.keys(SOC_TIERS).map(k=>btn("dev","soctier|"+k,SOC_TIERS[k].name)).join("")}${btn("dev","socbreak","Blow up next post")}</div>
+  <h5>Achievements</h5><div class="dvm">Earned: ${ach().filter(a=>ACHV.got[a.id]).length} of ${ach().length}</div><div class="dvg">${btn("dev","ach|next","Earn the next one")}${btn("dev","ach|three","Earn 3 at once")}${btn("dev","ach|all","Earn all")}${btn("dev","achclear","Clear all")}${btn("achopen","","Open collection")}</div>
+  <div class="dvr"><select id="devach" aria-label="Achievement">${ACH_CATS.map(([k,t])=>`<optgroup label="${esc(t)}">${ach().filter(a=>a.cat===k).map(a=>`<option value="${a.id}">${ACHV.got[a.id]?"✓ ":""}${esc(a.name)}</option>`).join("")}</optgroup>`).join("")}</select><button class="dv" data-a="dev" data-x="achin">Earn</button></div>
   ${devBizHtml(btn)}
   <h5>Quick fixes</h5><div class="dvg">${btn("dev","stats","Max stats")}${btn("dev","dir","Max director bars")}${btn("dev","license","Get license")}${btn("dev","diploma","Diploma")}${btn("dev","record","Clear record")}${btn("dev","event","Dismiss event")}</div>`}
 Object.assign(H,{devtoggle:()=>{dev.open=!dev.open;renderDev()},
  dev:x=>{const[k,v]=split(x);let r;const cb=document.getElementById("devsafe");if(cb)dev.safe=cb.checked;for(const[id,q]of[["devind","ind"],["devevt","evt"]]){const e=document.getElementById(id);if(e?.value)dev[q]=e.value}
   if(k==="money")r=devMoney(+v);else if(k==="moneyin")r=devMoney(+document.getElementById("devmoney").value);else if(k==="setmoney")r=devSetMoney(document.getElementById("devmoney").value);
   else if(k==="age")r=devJump(+v,dev.safe);else if(k==="agein")r=devJump(+document.getElementById("devage").value,dev.safe);
-  else if(k==="stats")r=devMaxStats();else if(k==="biz")r=devMaxBiz();else if(k==="dir")r=devMaxDir();else if(k==="license")r=devLicense();else if(k==="diploma")r=devDiploma();else if(k==="record")r=devClearRecord();else if(k==="event")r=devClearEvent();else if(k==="soctier")r=devSocTier(v);else if(k==="socbreak")r=devSocBreak();else if(k==="fame")r=devFame(v);else if(k==="fameev")r=devFameEvent();else if(k==="saga")r=devSaga();else if(k==="cast")r=devCastBar(v);else if(k==="stat")r=devStat(...v.split(":"));else if(k==="hold")r=devHold();else if(k==="crowd")r=devCrowd();else if(k==="statev"){const id=v||(dev.ev=document.getElementById("devstatev").value);r=devStatEvent(id);if(r.ok)dev.open=false}else if(k==="actorskill")r=devActorSkill();else if(k==="childactor"){r=devChildActor();if(r.ok)dev.open=false;}
+  else if(k==="stats")r=devMaxStats();else if(k==="biz")r=devMaxBiz();else if(k==="dir")r=devMaxDir();else if(k==="license")r=devLicense();else if(k==="diploma")r=devDiploma();else if(k==="record")r=devClearRecord();else if(k==="event")r=devClearEvent();else if(k==="soctier")r=devSocTier(v);else if(k==="socbreak")r=devSocBreak();else if(k==="fame")r=devFame(v);else if(k==="fameev")r=devFameEvent();else if(k==="saga")r=devSaga();else if(k==="cast")r=devCastBar(v);else if(k==="stat")r=devStat(...v.split(":"));else if(k==="hold")r=devHold();else if(k==="crowd")r=devCrowd();else if(k==="statev"){const id=v||(dev.ev=document.getElementById("devstatev").value);r=devStatEvent(id);if(r.ok)dev.open=false}else if(k==="actorskill")r=devActorSkill();else if(k==="ach"||k==="achin"){r=devAch(v||document.getElementById("devach").value);if(r.ok)dev.open=false}else if(k==="achclear")r=devAchClear();else if(k==="childactor"){r=devChildActor();if(r.ok)dev.open=false;}
   else if(k==="bizopen"){r=devBizOpen(dev.ind);if(r.ok){dev.evt="";ui.buy=null;ui.stack=[{id:"work"},{id:"biz"}]}}else if(k==="bizev"){r=devBizEvent(v||dev.evt);if(r.ok){dev.open=false;ui.buy=null;ui.stack=[]}}else if(k==="bizcash")r=devBizCash();else if(k==="food")r=devBizFood(v);else if(k==="degree")r=devDegree(v);else if(k==="bizplay")r=devBizPlay(v);
   if(!r)return;ui.out=null;ui.modal=null;save();renderMain();renderDev();const s=document.querySelector("#dev .dvs");if(s){const m=document.createElement("div");m.className="dvm "+(r.ok?"ok":"no");m.textContent=r.m;s.after(m)}}});
 {const _rm=renderMain;renderMain=function(){_rm.apply(this,arguments);renderDev()}}
@@ -447,14 +449,15 @@ function actorContactsScreen(){const list=alive().filter(p=>p.actorContact);retu
 function actorLegacyScreen(){const a=C().actor||{credits:[]},sp=speakingCredits(a),c=C(),honors=a.legacy||[],teach=c.age>=40&&sp>=10&&a.skill>=70&&!yrCount("legacyTeach"),tour=c.age>=60&&sp>=20&&!a.farewell;return{title:"Legacy",html:card("Career",actorCareerFacts().map(([k,v])=>il(k,v)).join(""))+sec("Honors")+card(null,honors.length?honors.map(h=>il(h.t,h.done?"Received · age "+h.age:"Declined")).join(""):il("Lifetime Achievement","Age 60 · 25 speaking credits · standing 80"))+sec("Activities")+li({a:"casting",x:"legacyTeach",icon:"book",title:"Teach Acting",sub:teach?"Host a paid masterclass":yrCount("legacyTeach")?"Completed this year":"Age 40 · 10 speaking credits · skill 70",off:!teach})+li({a:"casting",x:"legacyFarewell",icon:"star",title:"Farewell Tour",sub:a.farewell?"Completed":tour?"Celebrate your career":"Age 60 · 20 speaking credits",off:!tour})}}
 
 // ----- Main menu: lives and settings -----
-const MENU_PAGES=["menu","lives","past","pastlife","settings"],inMenu=()=>!!top()&&MENU_PAGES.includes(ui.stack[0].id);
+const MENU_PAGES=["menu","lives","past","pastlife","settings","achievements","achgroup"],inMenu=()=>!!top()&&MENU_PAGES.includes(ui.stack[0].id);
 const lifeRow=(a,x,L,sub)=>`<button class="li" data-a="${a}" data-x="${esc(x)}">${portrait(L,42)}<span class="tx"><b>${flagOf(L.country)} ${esc(L.first+" "+L.last)}</b><span>${esc(sub)}</span></span><span class="end">›</span></button>`;
 function menuScreen(){const n=LIVES.length,d=pastLives().length;
  return{title:"Main Menu",html:sec("My lives")
   +li({a:"newlife",art:MENU_ART["menu:new"],title:"New Life",sub:C().alive?"The life you're playing is saved":"Start over as someone new",nav:true})
   +li({a:"go",x:"lives",title:"Saved Lives",t2:n?`(${n})`:"",sub:"Pick up a life where you left it",nav:true})
   +li({a:"go",x:"past",art:MENU_ART["menu:past"],title:"Past Lives",t2:d?`(${d})`:"",sub:"Look back at the lives you finished",nav:true})
-  +sec("Game")+li({a:"go",x:"settings",title:"Settings",sub:"Text size, animations and buttons",nav:true})}}
+  +sec("Game")+li({a:"go",x:"achievements",art:"award_trophy",title:"Achievements",t2:`(${achWon().length} of ${ach().length})`,sub:"Everything you've earned, in every life",nav:true})
+  +li({a:"go",x:"settings",title:"Settings",sub:"Text size, animations and buttons",nav:true})}}
 function livesScreen(){return{title:"Saved Lives",html:LIVES.length?LIVES.map(L=>lifeRow("lifeopen",L.id,L,`Age ${L.age} · ${L.occ} · ${locOf(L,money(L.money))}`)).join("")
   :card(null,`<div class="muted">No saved lives yet. When you start a new life, the one you're playing is kept here.</div>`)}}
 function pastScreen(){const P=pastLives();return{title:"Past Lives",html:P.length?P.map(L=>lifeRow("go","pastlife|"+L.id,L,`Lived to ${L.age} · ${L.occ} · ${locOf(L,money(L.net))}`)).join("")
@@ -475,3 +478,32 @@ Object.assign(H,{mainmenu:()=>{ui.stack=[];push("menu")},
   else if(k==="del"){LIVES=LIVES.filter(x=>x!==L);yearsDrop(id);writeKey(LIVES_KEY,LIVES)}
   else{const e=playLife(id);if(e)return noRoom(e)}
   renderMain()}});
+
+// ----- Achievements: the collection and the card that slides in when one is earned. The rules are in extras.js (ACH). -----
+const ACH_KEY="truelife.achievements.v1",ACH_SHOW=3800;
+ACHV={got:{},n:{},...readKey(ACH_KEY,{})};
+const achWon=()=>ach().filter(a=>ACHV.got[a.id]),achNow=()=>achFacts(PAST),achNum=(a,v)=>a.m?moneyShort(v):grp(Math.floor(v));
+/** One achievement: a trophy with who earned it, or a grey picture with how to get it and how far along you are. */
+function achRow(a,f){const g=ACHV.got[a.id],hide=a.secret&&!g,goal=achGoal(a),v=g||hide||!goal?0:Math.max(0,Math.min(goal,a.test(f)||0));
+ return`<div class="li ach${g?" won":""}" data-id="${a.id}" style="--medal:${ACH_TIER[a.tier][1]}"><span class="ic art">${artImg(hide?"eye":a.art)}</span><span class="tx"><b>${hide?"Secret":esc(a.name)}</b><span>${hide?"You'll know it when it happens.":esc(a.how)}</span>${g?`<span class="who">${esc(g.w)}, age ${g.a}</span>`:""}${v?`<span class="mb"><i style="width:${achPart(a,f)*100}%;background:var(--medal)"></i></span><span class="who">${achNum(a,v)} of ${achNum(a,goal)}</span>`:""}</span><span class="medal">${ACH_TIER[a.tier][0]}</span></div>`}
+function achievementsScreen(){const L=ach(),W=achWon(),f=achNow(),got=Object.keys(ACHV.got),last=got.slice(-3).reverse().map(id=>L.find(a=>a.id===id)).filter(Boolean);
+ const near=L.filter(a=>!ACHV.got[a.id]&&!a.secret&&a.id!=="all"&&a.goal).map(a=>[a,achPart(a,f)]).filter(x=>x[1]>=.5).sort((x,y)=>y[1]-x[1]).slice(0,3);
+ return{title:"Achievements",html:card(null,`<div class="achtop"><b>${W.length}</b><span>of ${L.length} earned</span></div><div class="bar"><i style="width:${W.length/L.length*100}%;background:var(--yellow)"></i></div><div class="achmed">${Object.entries(ACH_TIER).map(([k,[n,col]])=>`<span style="--medal:${col}"><i></i>${n} ${W.filter(a=>a.tier===k).length}/${L.filter(a=>a.tier===k).length}</span>`).join("")}</div>`)
+  +(near.length?sec("Almost there")+near.map(([a])=>achRow(a,f)).join(""):"")+(last.length?sec("Latest")+last.map(a=>achRow(a,f)).join(""):"")
+  +sec("Collection")+ACH_CATS.map(([k,t,art])=>{const A=L.filter(a=>a.cat===k),n=A.filter(a=>ACHV.got[a.id]).length;return`<button class="li" data-a="go" data-x="achgroup|${k}"><span class="ic art">${artImg(art)}</span><span class="tx"><b>${t} <span class="t2">(${n} of ${A.length})</span></b><span class="mb"><i style="width:${n/A.length*100}%;background:var(--yellow)"></i></span></span><span class="end">›</span></button>`}).join("")}}
+function achGroupScreen(k=ACH_CATS[0][0]){const f=achNow(),t=ACH_CATS.find(x=>x[0]===k),A=ach().filter(a=>a.cat===k),R_="bsg";
+ return{title:t[1],html:A.sort((x,y)=>!!ACHV.got[y.id]-!!ACHV.got[x.id]||R_.indexOf(x.tier)-R_.indexOf(y.tier)).map(a=>achRow(a,f)).join("")}}
+Object.assign(SCREENS,{achievements:achievementsScreen,achgroup:achGroupScreen});
+/** For the gravestone: what this life added to the collection. */
+function achGrave(){const L=ach().filter(a=>ACHV.got[a.id]?.l===S.lid);return L.length?card("Achievements earned",L.map(a=>`<div class="gach">${artImg(a.art)}<span>${esc(a.name)}</span></div>`).join("")):""}
+// After every redraw: award what was earned, save it, and show the cards one at a time once no prompt is in the way.
+let achSaved=JSON.stringify(ACHV),achQ=[],achGiven=[],achT=0;
+function achTick(){if(ui.setup||ui.blank||!S?.c)return;lifeId();const won=achGiven.splice(0).concat(achCheck(PAST));
+ if(won.length>2)achQ.push({art:"award_trophy",col:ACH_TIER.g[1],top:"Achievements earned",name:won.length+" at once!",sub:won.slice(0,2).map(a=>a.name).join(", ")+" and more"});
+ else for(const a of won)achQ.push({art:a.art,col:ACH_TIER[a.tier][1],top:"Achievement earned",name:a.name,sub:a.how});
+ const d=JSON.stringify(ACHV);if(d!==achSaved){achSaved=d;writeKey(ACH_KEY,ACHV)}if(won.length)save();achShow()}
+function achShow(){const e=$("achpop");if(achT||!achQ.length||!$("modal").hidden)return;const q=achQ.shift(),calm=calmMotion();
+ e.style.setProperty("--medal",q.col);e.classList.toggle("low",$("page").hidden&&$("cover").hidden);e.innerHTML=`${artImg(q.art)}<span><small>${q.top}</small><b>${esc(q.name)}</b><i>${esc(locText(q.sub))}</i></span>`;e.hidden=false;
+ if(!calm)e.animate([{transform:"translateY(-130%)",opacity:0},{transform:"none",opacity:1}],{duration:MOTION.open,easing:EASE.spring});
+ achT=setTimeout(()=>{const done=()=>{e.hidden=true;achT=0;achShow()};if(calmMotion())return done();e.animate([{transform:"none",opacity:1},{transform:"translateY(-130%)",opacity:0}],{duration:MOTION.close,easing:EASE.in}).finished.then(done,done)},ACH_SHOW)}
+H.achopen=()=>{if(dev.open){dev.open=false;renderDev()}clearTimeout(achT);achT=0;$("achpop").hidden=true;achQ=[];if(!$("modal").hidden)return;if(top()?.id!=="achievements")push("achievements")};
