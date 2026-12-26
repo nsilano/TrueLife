@@ -11,9 +11,9 @@ const fits=async n=>{const r=await p.evaluate(()=>{const m=document.getElementBy
 await p.evaluate(()=>{const c=T.C();c.age=30;c.money=5e7;c.job=null;T.S().pending=null;T.S().pq=[]});
 await stack([{id:"work"},{id:"special"}]);await tap("business");await tap("bizindustries");
 ok("kinds of business",await p.locator('#pgbody [data-x^="bizindustries|"]').count()===13);await p.screenshot({path:dir+"/b_ind.png"});await tap("bizindustries|food");ok("food businesses",await p.locator('#pgbody [data-a="biz"]').count()===10);await p.screenshot({path:dir+"/b_food.png"});
-await tap("found|coffee");await fits("start");await p.screenshot({path:dir+"/b_start.png"});
-await p.click('#mdl [data-x="foundDo|coffee"]');await p.waitForTimeout(200);await fits("salary");await p.click('#mdl [data-x="salaryDo"]');await clear();
-ok("company created",await p.evaluate(()=>!!T.C().biz&&T.C().biz.ind==="coffee"&&T.ui.stack.at(-1).id==="biz"));await p.screenshot({path:dir+"/b_company.png"});
+await tap("found|chocolate");await fits("start");await p.screenshot({path:dir+"/b_start.png"});
+await p.click('#mdl [data-x="foundDo|chocolate"]');await p.waitForTimeout(200);await fits("salary");await p.click('#mdl [data-x="salaryDo"]');await clear();
+ok("company created",await p.evaluate(()=>!!T.C().biz&&T.C().biz.ind==="chocolate"&&T.ui.stack.at(-1).id==="biz"));await p.screenshot({path:dir+"/b_company.png"});
 for(const x of ["me","industry","sheet","bonus","consult","facilities","invest","payroll","salary","team","valuation","sell","newProduct"]){await stack([{id:"work"},{id:"biz"}]);await tap(x);ok(x+" opens a prompt",await p.isVisible("#modal"));await fits(x);
  if(["consult","payroll","team","newProduct"].includes(x)){await p.locator("#mdl .opts button").first().click();await p.waitForTimeout(150);await clear()}}
 await stack([{id:"work"},{id:"biz"}]);await p.locator('#pgbody [data-x^="bizproduct|"]').first().click();const pid=await p.evaluate(()=>T.C().biz.products[0].id);

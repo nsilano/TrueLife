@@ -5,7 +5,7 @@ const engine=h.slice(h.indexOf("const CONTENT = "),h.indexOf("// ---------- Save
 vm.runInNewContext(engine+`
 var ui={};
 const fresh=()=>{newLife("Test","Person","female",{country:"United States"});S.pending=null;S.pq=[];S.verdict=null;S.bizM=null;ui={};const c=C();c.age=30;c.money=5e7;c.ed.stage="finished";c.job=null;c.people=[];c.home={type:"studio",value:0,mortgage:0,pay:0};c.drvAsked=true;return c};
-const firm=(id="coffee")=>{bizAction("foundDo|"+id);return C().biz};
+const firm=(id="chocolate")=>{bizAction("foundDo|"+id);return C().biz};
 const star=c=>{c.actor={skill:80,renown:60,rep:80,credits:[],agent:null};return c.actor};
 const film=(o={})=>({title:"Glass Harbor",role:"Lead",part:"Mara Vale",genre:"Drama",studio:"Test",year:C().age,rate:1e6,cut:0,score:80,script:80,perf:50,cast:[],pop:60,fame:50,budget:4e7,share:0,...o});
 let c,b;
@@ -27,7 +27,7 @@ c=fresh();b=firm();b.capital=1e6;bizAction("loanDo",{pf1:1e5});assert(b.loan>0);
 b.loan=0;b.net=1e9;b.capital=1e12;bizAction("salaryDo",{pf1:5e11});assert.equal(b.salary,5e11,"no limit without debt");
 c=fresh();b=firm();c.money=-5e8;c.loans=[{id:"L1",name:"x",orig:1,bal:5e6,rate:.1,pay:1,left:3}];bankrupt();assert.equal(c.biz,null);assert.equal(c.loans.length,0);assert.equal(loanLimit(),0);c.age+=8;c.money=1e6;assert(loanLimit()>0);
 // Demand drifts
-{let big=0,n=0;c=fresh();let was=bizMarket().d.coffee;for(let i=0;i<300;i++){c.age++;const d=bizMarket().d.coffee;if(Math.abs(d-was)>30)big++;was=d}assert.equal(big,0)}
+{let big=0,n=0;c=fresh();let was=bizMarket().d.chocolate;for(let i=0;i<300;i++){c.age++;const d=bizMarket().d.chocolate;if(Math.abs(d-was)>30)big++;was=d}assert.equal(big,0)}
 // Overpricing ordinary goods costs the brand, cheap prices build it
 const brandAfter=k=>{let t=0;for(let n=0;n<40;n++){c=fresh();b=firm();b.capital=1e9;for(const p of b.products){p.sup.q=60;p.price*=k}b.brand=0;c.age++;bizYear();t+=b.brand}return t/40};assert(brandAfter(1.6)<-8);assert(brandAfter(.85)>2);
 // Bank meeting before collapse, then collapse with consequences
@@ -57,7 +57,7 @@ const dir=process.env.SHOT_DIR||"/tmp",i=h.lastIndexOf("}"),pa=dir+"/career_life
 await p.goto("file://"+pa);await p.click('[data-a="born"]');await p.waitForTimeout(300);
 const make={fit:'c.stress=95;while(!S.pending)actorLink(f,false)',clash:'c.stress=20;c.job={id:"x",titles:["Clerk"],level:0,salary:50000,perf:60,sector:"office"};while(!S.pending){f.clash=0;actorLink(f,false)}',clashBiz:'c.stress=20;c.job=null;while(!S.pending){f.clash=0;actorLink(f,false)}',set:'c.stress=20;c.biz=null;c.setAge=null;while(!S.pending){c.setAge=null;actorLink(f,false)}',wed:'c.biz.years=3;while(!S.pending){c.biz.wed=null;lifeLink(0)}',name:'c.famName={from:"Ada",fame:12};lifeLink(0)',care:'c.prison={total:3,left:3,served:0,crime:"x",behave:50};bizCareAsk(c.biz)',split:'splitCompany(c.people[0])',wages:'bizCollapse(c.biz)',bank:'c.biz.capital=-500000;c.biz.locs=6;bizBank(c.biz)'};
 for(const [k,code] of Object.entries(make)){let n=3;for(let x=0;x<n;x++){
- await p.evaluate(code=>T.run('{const c=C();S.pending=null;S.pq=[];S.verdict=null;S.case=null;c.prison=null;c.age=30;c.st.health=90;c.addict.alcohol=0;c.money=5e7;c.people=[mkPerson("spouse",null,30,null,70),mkPerson("child",null,6,null,70)];c.job=null;c.biz=null;bizCreate("coffee","Harbor Lane",3,200000,380000);const f={title:"Glass Harbor and the Long Night",role:"Lead",part:"Mara Vale",genre:"Drama",studio:"Test",year:30,rate:1e6,cut:0,score:80,script:80,perf:50,cast:[],pop:60,fame:50,budget:4e7,share:0};c.actor={skill:80,renown:60,rep:80,credits:[],agent:null,film:f};'+code+';ui.modal=null;ui.buy=null;renderMain()}'),code);
+ await p.evaluate(code=>T.run('{const c=C();S.pending=null;S.pq=[];S.verdict=null;S.case=null;c.prison=null;c.age=30;c.st.health=90;c.addict.alcohol=0;c.money=5e7;c.people=[mkPerson("spouse",null,30,null,70),mkPerson("child",null,6,null,70)];c.job=null;c.biz=null;bizCreate("chocolate","Harbor Lane",3,200000,640000);const f={title:"Glass Harbor and the Long Night",role:"Lead",part:"Mara Vale",genre:"Drama",studio:"Test",year:30,rate:1e6,cut:0,score:80,script:80,perf:50,cast:[],pop:60,fame:50,budget:4e7,share:0};c.actor={skill:80,renown:60,rep:80,credits:[],agent:null,film:f};'+code+';ui.modal=null;ui.buy=null;renderMain()}'),code);
  await p.waitForTimeout(60);const btn=p.locator('#mdl [data-a="choose"]');n=await btn.count();assert(n>=2,k+" buttons");
  if(!x){const r=await p.evaluate(()=>{const m=document.getElementById("mdl");return[m.scrollHeight,m.clientHeight,m.getBoundingClientRect().top,m.getBoundingClientRect().bottom]});assert(r[0]<=r[1]+2&&r[2]>=0&&r[3]<=668,k+" fits "+r);await p.screenshot({path:dir+"/link_"+k+".png"})}
  if(await btn.nth(x).isDisabled())continue;const before=await p.evaluate(()=>T.S().pending.ctx.id);await btn.nth(x).click();await p.waitForTimeout(60);assert(await p.evaluate(b=>T.S().pending?.ctx?.id!==b,before),k+" "+x+" resolves")}}

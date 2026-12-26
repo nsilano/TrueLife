@@ -35,7 +35,7 @@ assert.equal(yearsWord(1),"1 year");assert.equal(yearsWord(3),"3 years");
 c=fresh("male");c.age=80;assert.equal(castPart("a clever kid"),"a clever inventor");assert.equal(castPart("a maid of honor"),"a best man");c=fresh();c.age=20;assert.equal(castPart("a farm boy"),"a farm girl");assert.equal(castPart("a clever kid"),"a clever kid");c.age=40;assert.equal(castPart("a farm boy"),"a farm hand");
 for(const m of Object.values(CASTING.swap))for(const k in m)assert([...CASTING.film,...CASTING.tv].some(x=>x[2]===k),k);
 // ---- Companies ----
-const firm=(o={})=>{const c=fresh();bizAction("foundDo|coffee");Object.assign(c.biz,{staff:bizStaff("coffee",4)},o);clear();return c};
+const firm=(o={})=>{const c=fresh();bizAction("foundDo|chocolate");Object.assign(c.biz,{staff:bizStaff("chocolate",4)},o);clear();return c};
 const goPublic=c=>{Object.assign(c.biz,{locs:10,capital:2e6,years:5,net:4e6});c.yr=newYear();bizAction("roadGo",{bzfloat:25});c.biz.road.dem=100;c.biz.road.i=3;while(!c.biz.pub){c.yr=newYear();if(!c.biz.road)bizAction("roadGo",{bzfloat:25});c.biz.road.dem=100;c.biz.road.i=3;bizAction("offerDo",{bzoffer:1})}clear()};
 // A small personal debt no longer sells a big company
 c=firm({locs:50,capital:3e7,net:2e7,years:9});c.money=-45000;bankrupt();assert(c.biz);assert.equal(c.money,0);assert.equal(c.biz.loan,45000);assert(!c.bankrupt);
@@ -48,11 +48,11 @@ c=firm();goPublic(c);c.biz.pub.year=69;c.biz.seen={strike:68};c.biz.heat=3;c.biz
 // Prompts about a company you just lost never show
 c=firm();S.pq=[];c.biz=null;assert(stalePrompt({kind:"bizev",ctx:{id:"strike"}}));
 // Moving abroad doesn't reprice the company
-c=firm({capital:8e6});const cost=bizPx(380000);b=c.biz;assert.equal(b.at,"United States");c.country="Nigeria";assert.equal(bizPx(380000),cost);assert(px(380000)<cost);c.biz=null;assert.equal(bizPx(380000),px(380000));
+c=firm({capital:8e6});const cost=bizPx(640000);b=c.biz;assert.equal(b.at,"United States");c.country="Nigeria";assert.equal(bizPx(640000),cost);assert(px(640000)<cost);c.biz=null;assert.equal(bizPx(640000),px(640000));
 // Companies for sale cost about what they're worth
 {let t=0,n=0;for(let i=0;i<150;i++){c=fresh();c.money=1e12;for(const L of bizMarket().sale){c.biz=null;const q=bizCreate(L.ind,L.name,L.locs,L.capital,1);q.net=L.net;q.track=4;t+=bizValue(q)/L.price;n++}c.biz=null}assert(t/n<1&&t/n>.85,"value/price "+t/n)}
 // A hired CEO who faked the books can still be caught after quitting
-c=fresh();ceoAnswer({ind:"coffee",name:"X",own:"Y",locs:8,net:1e6,salary:3e5},0);clear();c.biz.reports=[{age:34,net:1e6}];c.biz.years=1;bizAction("cookDo");bizAction("resignDo");assert(c.bizHeat&&c.bizHeat.hired);
+c=fresh();ceoAnswer({ind:"chocolate",name:"X",own:"Y",locs:8,net:1e6,salary:3e5},0);clear();c.biz.reports=[{age:34,net:1e6}];c.biz.years=1;bizAction("cookDo");bizAction("resignDo");assert(c.bizHeat&&c.bizHeat.hired);
 c=firm({heat:0});bizGone("sold");assert(!c.bizHeat);
 // The plan follows the price you pick
 c=firm();b=c.biz;for(const k of [.7,1.6]){const p=b.products[0];bizAction("planDo|"+p.id,{bzshare:1,bzprice:px(bizPrice(p.type))*k});assert.equal(p.units,bizDemandUnits(b,p))}

@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Eight food businesses play their own way (web only):** menu, chef, food rating, critics, spot, and one special thing each. `KITCH`, the `kit...` functions and the shared `BIZ_PLAY` entry in `web/src/work.js`. Test: `web/test/kitchens.js`. Chocolate and soft drinks still play the ordinary way.
 - **Skills are easier to learn young (web only, 2026-12-26):** `LEARN` in `web/src/engine.js` is the one curve. Anything that teaches a skill must go through `learnTo`/`learnGain`, and any prompt that promises a gain uses `learnText`. Test: `web/test/learning_age.js`.
 - **Judge career (web only, 2026-12-26):** law school, bar, four courts, 57 trials, hearings, appeals and Supreme Court questions, all in Work > Special Careers > Judge. Tables `JUD` and `JUD_CASES`, functions `jud...` in `web/src/work.js`. Test: `web/test/judge.js`.
 - **Achievements (web only, 2026-12-26):** 100 to collect in 12 groups, kept across every life. One table, `ACH` in `web/src/extras.js`. Six more appear by themselves when the movie theater, food suppliers, streaming service and class president prompt are in the build.
@@ -185,6 +186,7 @@ _Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - See the build and test status above.
 
 ### Next steps (in priority order)
+0b. Give the other businesses their own way to play, in batches the owner approves: talent (record label, publisher) next, then the rest of the plan. Swift: port `KITCH` and the kitchens in a later iPhone batch.
 0a. Swift: port the learning-by-age curve (`LEARN`, `learnTo`, `learnText`, `learnWord`) and its uses in the next iPhone batch.
 0. iPhone, next batch: `Directing.swift` still wipes a debt when a film you paid for comes out (`max(0, c.money + got ...)`), and `MenuScreens.swift` shows saved and past lives in the current life's currency. Port the age rules too: `COND_AGE` (`Aging.swift`), `EV_WHO` and `EV_NOPET` (`Events.swift`), small-child texts (`Actions.swift`) and no "Swap numbers" under 10 (`Meet.swift`).
 0. Run the iPhone tour again (`[tour]` in a commit message, `[tour small]` for an iPhone SE) after the next big screen change. A real iPhone or TestFlight needs an Apple developer account, signing and a real bundle id.; burnout and sabbaticals are not wanted.
@@ -219,6 +221,34 @@ _Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (Restaurants and food businesses play their own way) – 2026-12-26, Claude
+**What the owner asked for:** "I want business to operate differently based on the kind of business they start [...] I don't want it to be like BitLife in that case where every business operates the same exact way." Restaurants are the next batch after the movie theater, streaming and cars.
+
+**What changed for the player:**
+- Food Truck, Bakery, Ice Cream Parlor, Health Food Store, Pizzeria, Coffee House, Steakhouse and Fast Food Chain no longer use products and production plans.
+- **The Menu:** eight dishes per business, 64 in all. A new dish costs 0.6% of the company's size. The kitchen holds 4, 5, 7 or 8 dishes by upgrade. Dishes need a cook of 15, 37, 59 or 80. A cook handles 3 dishes plus one for every 22 skill; each extra dish costs every dish 6 points. One signature dish sells 30% more and counts double for the food rating.
+- **The chef:** skill, mood, ego, a favorite kind of food and pay. Once a year: kind words, a raise (+15% pay, mood +28) or training (1%, cooking +4 to +8). Three new chefs a year; charm above 50 cuts pay by up to 12%. An unhappy chef (mood under 25) throws a pan, or simply quits if that happened in the last five years.
+- **Cook it yourself:** your cooking comes from the Cooking skill, culinary school (+22) and smarts. It teaches Cooking and adds 6 stress a year (10 with more than two locations, where you cook at half skill).
+- **Food rating 0 to 100**, from food, chef and hygiene. It brings guests and lets you charge more. Prices: cheap 80%, normal, steep 120%, outrageous 145%.
+- **Where you trade:** three spots each (five for the truck) with their own rent, crowd and taste. Moving costs 5%, and is free for the truck, once a year. One food craze a year, with a hint about the next.
+- **Upgrades:** kitchen and room, three levels each, 5%, 10% and 17%.
+- **One special thing each:** festivals (truck), wedding orders (bakery), flavor of the year (ice cream), superfood of the year (health store), delivery promise (pizzeria), house blend with regulars (coffee), aging beef (steakhouse), kids' meal toy (fast food). Know-how of 50 or more gives a hint, and one tasting night a year tells you how your idea lands.
+- Nine new prompts, including a critic (at most every five years) and a chef who throws a pan. Food suppliers now supply the whole kitchen.
+- DEV console, Business: Perfect food rating, A great chef, Max upgrades, Send a critic, Upset the chef, New craze, and the winning special.
+
+**How it works (code):**
+- Web: `web/src/work.js` → table `KITCH`; `kitQ` (taste), `kitPull`, `kitWorth`, `kitFlow`, `kitYear`, `kitSettle`, `kitTwist`, `kitAct`, `kitScreen`, `kitFirst`, `kitAuto`; screens `bizMenuScreen` and `bizChefsScreen`; one loop adds all eight to `BIZ_PLAY`. `foodShop(b)` says whether one supplier serves the whole company. Prompt needs `kitch` and `kitchef`; prompt effects `food`, `chef`, `pay`, `quit`; prompt stats `food`, `cook`, `cookhand`.
+- `web/src/screens2.js`: screens `bizmenu`, `bizchefs`. `web/src/dev.js`: `devBizFood` uses `foodShop`.
+- Saves: everything is in `biz.play`. Old food companies switch over the first time they are opened and keep money, staff and locations.
+
+**Web ↔ Swift parity:** web only (Swift TODO: all of it).
+
+**Tests:** new `web/test/kitchens.js` (148 checks, through taps). Eight older tests used the coffee house as an ordinary company, so they now use the chocolate maker. All 25 web test files run for this change pass. Simulated yearly profit against startup cost over eight years, 40 lives each: doing nothing 0.14 to 0.29, played well 0.62 to 0.87, before this change 0.31 to 0.41. Cheap suppliers with low prices 0.37 to 0.53. Swift not touched.
+
+**Files touched:** `web/src/work.js`, `web/src/screens2.js`, `web/src/dev.js`, `web/dist/index.html`, `web/test/kitchens.js`, `web/test/achievements.js`, `web/test/business.js`, `web/test/business_events.js`, `web/test/career_life.js`, `web/test/ceo_deep.js`, `web/test/ceo_paths.js`, `web/test/icon_audit_render.js`, `web/test/playtest25k_fixes.js`, `CHANGELOG.md`
+
+**Not done / follow-ups:** the iPhone version, and the other business types in the plan.
 ### Changed (skills are easier to learn young) – 2026-12-26, Claude
 **What the owner asked for:** "I also want learning new skills to require more work as you get older when your young acting classes can really increase skill but once your old it tapers off."
 
