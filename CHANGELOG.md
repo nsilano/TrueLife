@@ -228,9 +228,9 @@ _Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 **Web ↔ Swift parity:** web only, except the event JSON files, which are the same in both. Swift TODO: everything above.
 
-**Tests:** RESULT
+**Tests:** all 186 web test files run on the combined game: 185 passed. `actor_path_ui.js` failed because its made-up company had no staff or products; the test now uses a complete one and passes. `work.js` failed now and then by chance (a gift car for somebody who can't drive). `ddshot.js` and `actor.js` also failed once on the version before this push. Swift was not compiled here.
 
-**Files touched:** see the entries below, plus `web/src/engine.js`, `web/src/work.js` and `CHANGELOG.md`.
+**Files touched:** see the entries below, plus `web/src/engine.js`, `web/src/work.js`, `web/test/actor_path_ui.js`, `web/dist/index.html` and `CHANGELOG.md`.
 
 **Not done / follow-ups:** the iPhone version of all of it.
 
