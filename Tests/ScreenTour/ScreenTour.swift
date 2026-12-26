@@ -141,7 +141,7 @@ struct Tour {
         add("dir_sell") { clean(); g.c.money = 60_000_000; _ = g.dirAction("fundDo|\(g.c.dir?.sid ?? 0)|0|10000000"); if let n = g.c.dir?.proj?.cast.count { for i in 0..<n { let x = g.dirMakePool(i)[4]; g.dirSign(i, x, x.ask) } }; _ = g.dirAction("budgetDo", [18, 18, 18, 18, 18]); _ = g.dirAction("filmDo|0"); clean(); g.c.dir?.proj?.due = g.c.age; g.dirYear(); store.changed() }
         open("writing", .group("writing")); add("writing_ask") { clean(); store.run { g.writeAct("read") } }
         // Cards and choices that used to happen without a prompt
-        add("news_card") { clean(); g.news = nil; g.tell("money", "Your landlord sold the building.", t: "New owner", b: "Your landlord sold the building."); g.newsCards(); store.changed() }
+        add("news_card") { clean(); g.news = nil; g.tell("money", "Your landlord sold the building.", h: "New owner", b: "Your landlord sold the building."); g.newsCards(); store.changed() }
         // Prison and death
         add("prison_main") { life(32); g.c.prison = Prison(total: 9, left: 7, crime: "burglary"); store.changed() }
         for (n, r) in [("activities", Route.activities), ("prison", .prison), ("mind", .pmind), ("jobs", .pjobs), ("gangs", .pgangs), ("letter", .pletter), ("yard", .pyard)] { open("prison_" + n, r) }
