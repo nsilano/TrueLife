@@ -3,14 +3,14 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-26 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
+_Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
 - Portraits (web + Swift source) grow from newborn proportions into inherited adult contours, then develop age lines.
 - **The iPhone app is level with the web game as of 2026-12-26 (newest entry).** That covers the director career round two, writing talent, news cards, naming babies, new-life attributes and appearance, family faces, Turn back the clock and the filled-in icons. Older lines below that call these "web only" or "Swift pending" are out of date.
 - **Movie director career and writing talent (web + Swift).** Your own scripts, five big studios, paying for films yourself, five rated budget sliders, one awards season shared with acting, and writing skill built in Activities > Mind & Body > Writing.
 - News cards (web + Swift): major things that happen at a birthday show a card, one per topic, three at most. Tuition loans, moving out and leaving the streets are now the player's choice, and the player names their babies.
-- **New life: choose attributes and appearance (web + Swift).** The CUSTOMIZE row on the new-life screen. Approved by the owner on 2026-12-25.
+- **New life: choose attributes and appearance (web + Swift).** The CUSTOMIZE row on the new-life screen. Face shape was added on 2026-12-26. Approved by the owner on 2026-12-25.
 - Inside a menu, result popups keep their bars still; the total plays once on the main bars when the player leaves (web + Swift).
 - Looks fit names, countries and gender (web + Swift): `COUNTRY_LOOKS` and `LOOKS_OF` in `web/src/engine.js`. A new country needs a line in `COUNTRY_LOOKS`, then a new export of `world.json`.
 - Family portraits look related (web + Swift): faces are saved as `dna` on the player and everyone in Relationships, and children inherit from both parents.
@@ -206,6 +206,25 @@ _Last updated: 2026-12-26 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Added (choose the face shape for a new life) – 2026-12-26, Claude
+**What the owner asked for:** "I also want to be able to change face shape too right now that seems to be forced."
+
+**What changed for the player:**
+- New Life → Customize → Appearance has a new first tab, Face shape, with 16 choices. It works like the other tabs. Parents and siblings can share the chosen shape, as with any feature.
+
+**How it works (code):**
+- Web: `ui.js` → `LOOKS` gains `face` (16); `engine.js` → `LOOK_SLOT` gains `face:0`.
+- Swift: `Core/Faces.swift` → `Game.looks` gains the same entry with slot 0; the page reads the list.
+- No new save fields: the shape was already slot 0 of `dna`.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** `web/test/new_life_setup.js` (16 different faces, the choice stays with the character), `portraits.js`, `generations.js`, `main_menu.js`: pass. `testNewLifeStatsAndLook` in `CoreTests.swift` now also checks the shape; Swift was not run locally, GitHub runs it on push.
+
+**Files touched:** CHANGELOG.md, web/src/ui.js, web/src/engine.js, web/dist/index.html, web/test/new_life_setup.js, TrueLife/Core/Faces.swift, Tests/LifeSimCoreTests/CoreTests.swift.
+
+**Not done / follow-ups:** None.
+
 ### Fixed (newborn proportions and gradual portrait aging) – 2026-12-26, ChatGPT
 **What the owner asked for:** The baby preview looked like an adult with baby hair. Show the same character growing up and aging.
 

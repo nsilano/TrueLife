@@ -145,9 +145,9 @@ final class CoreTests: XCTestCase {
 
     func testNewLifeStatsAndLook() throws {
         let g = try makeGame()
-        g.newLife("Ana", "Reed", "female", stats: ["health": 0, "smarts": 91, "charm": 12, "fit": 80, "karma": 7, "mood": 33], look: ["skin": 3, "eye": 4, "tone": 6, "eyes": 11, "brows": 5, "hair": 6])
+        g.newLife("Ana", "Reed", "female", stats: ["health": 0, "smarts": 91, "charm": 12, "fit": 80, "karma": 7, "mood": 33], look: ["face": 10, "skin": 3, "eye": 4, "tone": 6, "eyes": 11, "brows": 5, "hair": 6])
         XCTAssertEqual([g.c.st.health, g.c.st.smarts, g.c.iq, g.c.st.charm, g.c.looks, g.c.fit, g.c.karma, g.c.st.mood], [10, 91, 91, 12, 12, 80, 7, 33])
-        let d = try XCTUnwrap(g.c.dna); XCTAssertEqual([d[9], d[11], d[10], d[1], d[2]], [3, 4, 6, 11, 5])
+        let d = try XCTUnwrap(g.c.dna); XCTAssertEqual([d[0], d[9], d[11], d[10], d[1], d[2]], [10, 3, 4, 6, 11, 5])
         XCTAssertEqual(g.faceModel(FaceRef(g.c), age: 25, dna: d, look: g.c.look).hair, 6)
         g.newLife(nil, nil, nil); XCTAssertNil(g.c.look); XCTAssertEqual(g.c.fit, 55); XCTAssertGreaterThanOrEqual(g.c.st.health, 75)
     }

@@ -36,7 +36,7 @@ extension Game {
     static let skinOrder = [2, 4, 0, 5, 1, 3]
     static let daughterHair = [[3, 4, 3, 4, 3, 3], [3, 4, 3, 2, 3, 4], [2, 5, 2, 5, 4, 3]], sonHair = [[0, 1, 1, 1, 0, 1], [1, 1, 2, 0, 1, 2], [0, 2, 0, 2, 2, 0]]
     /// Face parts the player can choose for a new life: key, name, how many, and the slot in the dna (hair picks the art itself and is kept in `look`).
-    public static let looks: [(key: String, name: String, n: Int, slot: Int?)] = [("eyes", "Eyes", 24, 1), ("eye", "Eye color", 6, 11), ("skin", "Skin", 6, 9), ("brows", "Brows", 16, 2), ("hair", "Hair", 7, nil), ("tone", "Hair color", 7, 10)]
+    public static let looks: [(key: String, name: String, n: Int, slot: Int?)] = [("face", "Face shape", 16, 0), ("eyes", "Eyes", 24, 1), ("eye", "Eye color", 6, 11), ("skin", "Skin", 6, 9), ("brows", "Brows", 16, 2), ("hair", "Hair", 7, nil), ("tone", "Hair color", 7, 10)]
 
     /// The hair art for a hairstyle pick. A face from before hair types keeps its old style, except that long hair and the bob are for women.
     static func hairOf(_ d: [Int], _ sex: String) -> Int {
