@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-26 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Every stat shapes the life (web; iPhone has the new prompts but not the rules).** `LINKS` in `web/src/engine.js` is the one table of what each stat does. Events can carry `lean`, risky choices `stat`, and stat-only choices `only`. New events should use them.
 - **Movie theater plays its own way, and know-how from smarts and degrees matters in every business (web only, waiting for the owner's OK).** New ways to play go in `BIZ_PLAY` in `web/src/work.js`; see the newest entry.
 - **The streaming service plays its own way: hit shows, originals, 36 countries, ten rivals and keeping subscribers (web only, waiting for the owner's OK).** Data in `STREAM`, code in the `st...` functions and `BIZ_PLAY.streaming`, all in `web/src/work.js`; see the newest entry.
 - **Each of the 90 businesses has its own strange days, and food businesses choose their supplier (web only, waiting for the owner's OK).** Events are one line each in `BIZ_OWN`, suppliers are in `FOOD_SUP`, both in `web/src/work.js`.
@@ -213,6 +214,32 @@ _Last updated: 2026-12-26 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Added (Every stat shapes the life) – 2026-12-26, Claude
+**What the owner asked for:** "I want every stat to connect to other aspects of the game and I want it all interconnected so based on whatever your stats are will change the way the life plays and the prompts that appear."
+
+**What changed for the player:**
+- Health, Mood, Smarts, Charm, Fitness, Stress, Energy and Karma now each feed several parts of life: making and keeping friends, popularity at school and work, romance, grades, getting hired, raises and promotions, work performance, illness, risk of dying, bad luck, court and investment returns. Health, Fitness and Energy are compared with other people the same age. Someone average on everything gets no bonus and no penalty. High Charm and high Smarts together add an extra bonus to friends and popularity.
+- Jobs reward the stat they need: fitness in the military, public service and trades, charm in retail, office, arts and special careers, smarts elsewhere.
+- 35 new prompts appear only for people whose stats stand out (class president, scholarship letter, last picked, a quiet warning from the doctor and so on). 156 existing prompts come up more or less often depending on stats.
+- 38 older risky choices and 21 in the new prompts have odds that move by up to 25 points with a stat. When a stat is far from average the button says so ("Your charm helps here").
+- 11 older prompts have an extra choice only people with the stat see ("Thanks to your charm").
+- Classmates who come over at lunch have different reasons depending on who you are. Children take after both parents' smarts and looks.
+- Me screen: tapping a stat also shows what it does for you now. Karma can be tapped too.
+- Developer console, new section "Stats shape the life": Low, Avg and High for each stat or for all of them, Hold stats every year, New classmates or coworkers (popularity starts again from your stats), Stat prompt that fits me, and a list that opens any of the 46 stat prompts at any age. It sets the stats the prompt needs and adds the friend, partner, job or car it mentions.
+
+**How it works (code):**
+- Web: `engine.js` → `STAT_MID` and `statMid` (average values, by age), `LINKS` (weights), `JOB_STATS`, `edge`, `pull`, `swing`, `drift`, `statDoes`, `leanMul`, `choiceOdds`, `choiceNote`; used in `ySchool`, `yWork`, `yPeople`, `yDisease`, `yMoney`, `checkDeath`, `curveMul`, `rollEvents`, `present`, `choose0`. `meet.js` → `schoolHello` and meeting odds. `work.js` → classmates and coworkers start and drift by popularity, raises. `actions.js` → promotions, karma in court. `activities.js` → hiring, `birth`. `ui.js` → `whyList`, choice buttons. `shell.html` → the small line on buttons. `dev.js` → `devStat`, `devHold`, `devStatEvents`, `devStatEvent`, `devCrowd`; `screens2.js` → the console section.
+- Swift: only the shared event files changed. No Swift code.
+- New data: `lean` on events, `stat` and `only` on choices. The only new save field is `c.statDev`, set by the console's Hold button; old saves need nothing.
+
+**Web ↔ Swift parity:** web only (Swift TODO: all the functions above; until then iPhone shows stat-only choices greyed out and ignores `lean` and `stat`).
+
+**Tests:** new `web/test/stats_life.js` (links, odds, popularity over school years, every new prompt and answer, screens at 375×667, every console shortcut): pass. `playtest.js`, 1,500 lives without the change and 1,500 with it: no crashes, average age at death 63.4 and 62.7, median net worth $74,000 and $94,000. Swift was not compiled.
+
+**Files touched:** `web/src/engine.js`, `meet.js`, `work.js`, `actions.js`, `activities.js`, `ui.js`, `screens2.js`, `dev.js`, `shell.html`, `web/content/events_*.json`, `TrueLife/Resources/Content/events_*.json`, `web/test/stats_life.js`, `web/dist/index.html`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the Swift port, in the next iPhone batch.
+
 ### Added (dev console shortcuts for businesses) – 2026-12-26, Claude
 **What the owner asked for:** "Also make sure we add this stuff into the dev console so that it's able to be tested easily."
 

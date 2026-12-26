@@ -181,7 +181,10 @@
     }
    ],
    "title": "Behind the School",
-   "cat": "Peer Pressure"
+   "cat": "Peer Pressure",
+   "lean": {
+    "karma": -0.7
+   }
   },
   {
    "id": "l_offered_drink",
@@ -221,7 +224,10 @@
     }
    ],
    "title": "Underage Drink",
-   "cat": "Peer Pressure"
+   "cat": "Peer Pressure",
+   "lean": {
+    "karma": -0.7
+   }
   },
   {
    "id": "l_gym_buddy",
@@ -241,7 +247,10 @@
     }
    },
    "title": "Workout Partner",
-   "cat": "Fitness"
+   "cat": "Fitness",
+   "lean": {
+    "fitness": 1
+   }
   },
   {
    "id": "l_marathon",
@@ -272,7 +281,8 @@
        "mood": -4,
        "health": -3
       }
-     }
+     },
+     "stat": "fitness"
     },
     {
      "text": "Watch from the sidelines",
@@ -513,7 +523,8 @@
        "mood": -3
       },
       "stress": 5
-     }
+     },
+     "stat": "charm"
     },
     {
      "text": "Bang on the ceiling",
@@ -613,7 +624,10 @@
     }
    },
    "title": "Stranger's Kindness",
-   "cat": "Hard Times"
+   "cat": "Hard Times",
+   "lean": {
+    "karma": 0.9
+   }
   },
   {
    "id": "l_debt_collector",
@@ -647,7 +661,10 @@
     }
    },
    "title": "Found Cash",
-   "cat": "Money"
+   "cat": "Money",
+   "lean": {
+    "karma": 0.9
+   }
   },
   {
    "id": "l_scam_call",
@@ -680,7 +697,10 @@
     }
    ],
    "title": "Suspicious Call",
-   "cat": "Money"
+   "cat": "Money",
+   "lean": {
+    "smarts": -0.7
+   }
   },
   {
    "id": "l_market_tip",
@@ -708,15 +728,35 @@
       "stats": {
        "mood": -5
       }
-     }
+     },
+     "stat": "smarts"
     },
     {
      "text": "Pass",
      "result": "You passed. You'll never know."
+    },
+    {
+     "text": "Look up the numbers first",
+     "result": "The company had two employees and no product. You kept your money and warned a friend.",
+     "effects": {
+      "stats": {
+       "mood": 3
+      },
+      "karma": 2
+     },
+     "only": true,
+     "requires": {
+      "minStats": {
+       "smarts": 70
+      }
+     }
     }
    ],
    "title": "Hot Stock Tip",
-   "cat": "Money"
+   "cat": "Money",
+   "lean": {
+    "smarts": -0.7
+   }
   },
   {
    "id": "l_record_job",
@@ -933,7 +973,8 @@
        "health": -15
       },
       "behave": -5
-     }
+     },
+     "stat": "fitness"
     }
    ],
    "title": "Protection Racket",
@@ -1031,7 +1072,8 @@
        "mood": 2
       },
       "karma": 3
-     }
+     },
+     "stat": "smarts"
     }
    ],
    "title": "Found Cash",
@@ -1138,7 +1180,11 @@
     }
    ],
    "title": "Street Music",
-   "cat": "Life"
+   "cat": "Life",
+   "lean": {
+    "energy": 0.4,
+    "mood": 0.4
+   }
   },
   {
    "id": "p_group_trip",
@@ -1169,7 +1215,11 @@
     }
    ],
    "title": "Weekend Getaway",
-   "cat": "Friends"
+   "cat": "Friends",
+   "lean": {
+    "charm": 0.6,
+    "mood": 0.5
+   }
   },
   {
    "id": "p_late_work",
@@ -1339,7 +1389,8 @@
        "mood": 2,
        "charm": 1
       }
-     }
+     },
+     "stat": "charm"
     },
     {
      "text": "Cheer from the sidelines",
@@ -1377,7 +1428,8 @@
        "mood": -4,
        "energy": -10
       }
-     }
+     },
+     "stat": "charm"
     },
     {
      "text": "Use earplugs",
@@ -1451,7 +1503,8 @@
        "charm": -1
       },
       "money": -60
-     }
+     },
+     "stat": "charm"
     },
     {
      "text": "Stay classic",
@@ -1497,7 +1550,10 @@
     }
    ],
    "title": "Workout Invite",
-   "cat": "Fitness"
+   "cat": "Fitness",
+   "lean": {
+    "fitness": 1
+   }
   },
   {
    "id": "p_charity",
@@ -1527,6 +1583,9 @@
    "cat": "Life",
    "requires": {
     "minMoney": 50
+   },
+   "lean": {
+    "karma": 0.6
    }
   },
   {
@@ -1621,7 +1680,11 @@
     }
    ],
    "title": "Museum Day",
-   "cat": "Life"
+   "cat": "Life",
+   "lean": {
+    "energy": 0.4,
+    "mood": 0.4
+   }
   },
   {
    "id": "p_cooking_class",
@@ -1654,7 +1717,11 @@
     }
    ],
    "title": "Cooking Class",
-   "cat": "Life"
+   "cat": "Life",
+   "lean": {
+    "energy": 0.4,
+    "mood": 0.4
+   }
   },
   {
    "id": "p_blind_date",
@@ -1679,7 +1746,8 @@
        "mood": -2
       },
       "money": -30
-     }
+     },
+     "stat": "charm"
     },
     {
      "text": "Politely decline",
@@ -1691,6 +1759,10 @@
    "cat": "Love",
    "requires": {
     "hasPartner": false
+   },
+   "lean": {
+    "charm": 0.7,
+    "mood": 0.3
    }
   },
   {
@@ -1822,7 +1894,8 @@
       "stats": {
        "mood": -1
       }
-     }
+     },
+     "stat": "smarts"
     }
    ],
    "title": "Closet Clean-Out",
@@ -1856,7 +1929,11 @@
     }
    ],
    "title": "Town Festival",
-   "cat": "Life"
+   "cat": "Life",
+   "lean": {
+    "energy": 0.4,
+    "mood": 0.4
+   }
   },
   {
    "id": "p_lost_tourist",
@@ -2013,7 +2090,11 @@
     }
    ],
    "title": "Party Hint",
-   "cat": "Friends"
+   "cat": "Friends",
+   "lean": {
+    "charm": 0.6,
+    "mood": 0.5
+   }
   },
   {
    "id": "p_bakery",
@@ -2109,7 +2190,10 @@
     }
    ],
    "title": "Volunteer Day",
-   "cat": "Life"
+   "cat": "Life",
+   "lean": {
+    "karma": 0.6
+   }
   },
   {
    "id": "p_old_friend_msg",

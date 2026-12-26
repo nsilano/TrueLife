@@ -31,7 +31,11 @@
     }
    },
    "title": "Bathroom Fall",
-   "cat": "Health"
+   "cat": "Health",
+   "lean": {
+    "fitness": -0.8,
+    "health": -0.3
+   }
   },
   {
    "id": "s_book_club",
@@ -60,7 +64,10 @@
     }
    },
    "title": "Tomato Harvest",
-   "cat": "Life"
+   "cat": "Life",
+   "lean": {
+    "health": 1
+   }
   },
   {
    "id": "s_scam_call",
@@ -93,7 +100,10 @@
     }
    ],
    "title": "Bank Impersonator",
-   "cat": "Money"
+   "cat": "Money",
+   "lean": {
+    "smarts": -0.7
+   }
   },
   {
    "id": "s_cruise",
@@ -152,7 +162,10 @@
     }
    },
    "title": "Forgetful",
-   "cat": "Health"
+   "cat": "Health",
+   "lean": {
+    "smarts": -0.7
+   }
   },
   {
    "id": "s_old_friend",
@@ -165,7 +178,11 @@
     }
    },
    "title": "Old Friend Calls",
-   "cat": "Friends"
+   "cat": "Friends",
+   "lean": {
+    "charm": 0.7,
+    "mood": 0.3
+   }
   },
   {
    "id": "s_volunteer",
@@ -182,7 +199,10 @@
     }
    },
    "title": "Library Volunteer",
-   "cat": "Life"
+   "cat": "Life",
+   "lean": {
+    "karma": 0.6
+   }
   },
   {
    "id": "s_birthday",
@@ -254,7 +274,10 @@
     }
    },
    "title": "Crossword Champion",
-   "cat": "Life"
+   "cat": "Life",
+   "lean": {
+    "smarts": 1
+   }
   },
   {
    "id": "s_old_photos",
@@ -281,7 +304,11 @@
     }
    },
    "title": "Creaky Knee",
-   "cat": "Health"
+   "cat": "Health",
+   "lean": {
+    "fitness": -0.8,
+    "health": -0.3
+   }
   },
   {
    "id": "s_grandkid_visit",
@@ -326,7 +353,11 @@
     }
    },
    "title": "Community Class",
-   "cat": "Friends"
+   "cat": "Friends",
+   "lean": {
+    "charm": 0.7,
+    "mood": 0.3
+   }
   },
   {
    "id": "s_afternoon_nap",
@@ -340,7 +371,10 @@
     }
    },
    "title": "Perfect Nap",
-   "cat": "Health"
+   "cat": "Health",
+   "lean": {
+    "stress": -0.8
+   }
   },
   {
    "id": "s_memory_slip",
@@ -353,7 +387,10 @@
     }
    },
    "title": "Senior Moment",
-   "cat": "Health"
+   "cat": "Health",
+   "lean": {
+    "smarts": -0.7
+   }
   },
   {
    "id": "s_old_song",
@@ -380,7 +417,125 @@
     }
    },
    "title": "Clean Checkup",
-   "cat": "Health"
+   "cat": "Health",
+   "lean": {
+    "health": 1
+   }
+  },
+  {
+   "id": "sx_still_got_it",
+   "title": "Still Got It",
+   "cat": "Life",
+   "text": "At the community dance, three people are politely waiting for a turn with you.",
+   "minAge": 60,
+   "maxAge": 92,
+   "requires": {
+    "minStats": {
+     "charm": 62
+    }
+   },
+   "choices": [
+    {
+     "text": "Dance with all three",
+     "result": "Your feet hurt for a week. It was worth it.",
+     "effects": {
+      "stats": {
+       "mood": 10,
+       "health": 1
+      },
+      "fitness": 2
+     }
+    },
+    {
+     "text": "Dance with the shyest one",
+     "result": "They had not danced in ten years.",
+     "effects": {
+      "stats": {
+       "mood": 7
+      },
+      "karma": 4,
+      "addFriend": true
+     }
+    }
+   ],
+   "weight": 3,
+   "cooldown": 6
+  },
+  {
+   "id": "sx_guest_lecture",
+   "title": "Guest of Honor",
+   "cat": "Life",
+   "text": "A local school asks if you would come and tell the students what you know.",
+   "minAge": 58,
+   "maxAge": 92,
+   "requires": {
+    "minStats": {
+     "smarts": 70
+    }
+   },
+   "choices": [
+    {
+     "text": "Tell them the useful parts",
+     "result": "They asked questions for an hour past the bell.",
+     "effects": {
+      "stats": {
+       "mood": 9
+      },
+      "karma": 4
+     }
+    },
+    {
+     "text": "Tell them the funny parts",
+     "result": "The teachers laughed harder than the kids did.",
+     "effects": {
+      "stats": {
+       "mood": 9,
+       "charm": 3
+      }
+     }
+    }
+   ],
+   "weight": 3,
+   "cooldown": 8
+  },
+  {
+   "id": "sx_morning_swim",
+   "title": "The Morning Swimmers",
+   "cat": "Health",
+   "text": "A group of people your age swims in the cold lake at dawn, and they want you to join.",
+   "minAge": 58,
+   "maxAge": 85,
+   "requires": {
+    "minStats": {
+     "fitness": 48,
+     "health": 60
+    }
+   },
+   "choices": [
+    {
+     "text": "Get in",
+     "result": "You screamed, then you laughed, then you came back every week.",
+     "effects": {
+      "stats": {
+       "health": 5,
+       "mood": 8
+      },
+      "addFriend": true
+     }
+    },
+    {
+     "text": "Hold the towels",
+     "result": "You held the towels and brought the coffee. They made you a member anyway.",
+     "effects": {
+      "stats": {
+       "mood": 5,
+       "charm": 2
+      }
+     }
+    }
+   ],
+   "weight": 3,
+   "cooldown": 8
   }
  ]
 }

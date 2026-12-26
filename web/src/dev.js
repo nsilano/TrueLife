@@ -42,3 +42,25 @@ function devDegree(k){const c=C(),e=c.ed,i=c.biz&&bizInd(c.biz.ind),add_=(id,nam
  if(k==="none"){e.degrees=[];e.degree=null}else{e.diploma=true;if(k==="field"){if(!i)return R("Open a business first.",false);add_("bachelor","Bachelor's degree",bizStudy(i)[0],3)}else add_("bachelor","Bachelor's degree","Business",3);if(k==="mba")add_("mba","MBA","Business",4);e.degree=e.degrees.at(-1).field}
  return R((k==="none"?"All degrees removed.":"Degree added.")+(i?" Know-how is now "+bizKnow(i)+"/100.":""))}
 function devBizPlay(k){const b=C().biz,x=b&&bizPlayOn(b)?.dev?.[k];return x?R(x[1](b)):R("That isn't available.",false)}
+// ----- Stats: set any of them low, average or high, hold them there, and open any prompt that depends on them -----
+const DEV_STATS={health:"Health",mood:"Mood",smarts:"Smarts",charm:"Charm",fitness:"Fitness",energy:"Energy",stress:"Stress",karma:"Karma"};
+function devPut(k,v){const c=C();if(k==="fitness")c.fit=v;else if(k==="stress"||k==="karma")c[k]=v;else{c.st[k]=v;if(k==="smarts")c.iq=v;if(k==="charm")c.looks=v}if(c.statDev&&k in c.statDev)c.statDev[k]=v}
+function devStat(k,lv){if(k!=="all"&&!DEV_STATS[k])return R("Pick a stat.",false);const L=k==="all"?Object.keys(DEV_STATS):[k];
+ for(const s of L)devPut(s,lv==="mid"?Math.round(statMid(s)):lv==="hi"?95:s==="health"?20:10);C().why=factors();
+ return R((k==="all"?"Every stat":DEV_STATS[k])+" is now "+{lo:"low",mid:"average",hi:"high"}[lv]+(k==="all"?".":` (${statNow(k)}).`))}
+/** Holding keeps every stat where it is now, year after year, to see how a whole life plays with it. */
+function devHold(){const c=C();if(c.statDev){delete c.statDev;return R("Stats move on their own again.")}c.statDev={};for(const k in DEV_STATS)c.statDev[k]=statNow(k);return R("Stats will stay where they are every year.")}
+const devStatEvents=()=>EVENTS.filter(e=>e.id.startsWith("sx_")||(e.choices||[]).some(x=>x.only)).sort((a,b)=>a.minAge-b.minAge||(a.title||"").localeCompare(b.title||""));
+/** Opens one stat prompt at any age. It sets the stats it needs and adds the friend, partner, job or car it talks about. */
+function devStatEvent(id){const c=C(),fit=devStatEvents().filter(e=>eligible(e)&&(e.id.startsWith("sx_")||e.choices.some(x=>x.only&&meets(x.requires)))),e=id==="fit"?pick(fit):devStatEvents().find(x=>x.id===id);if(!c.alive)return R("This life is over.",false);if(c.prison)return R("Not from prison.",false);if(S.pending)return R("Answer the event that's waiting first.",false);
+ if(!e)return R(id==="fit"?"No stat prompt fits this life right now. Set a stat high or low first.":"Pick a prompt.",false);
+ const T=tokensOf(e),r=e.requires||{},adult=(r.hasJob||T.has("boss")||T.has("coworker"))&&!c.job||(r.hasPartner||T.has("partner"))&&!partner()||(r.hasCar||T.has("car"))&&!c.car;if(adult&&c.age<18)return R("This one needs you to be 18.",false);
+ for(const q of [r,...e.choices.filter(x=>x.only).map(x=>x.requires)]){for(const k in q.minStats||{})if(statNow(k)<q.minStats[k])devPut(k,Math.min(100,q.minStats[k]+10));for(const k in q.maxStats||{})if(statNow(k)>q.maxStats[k])devPut(k,Math.max(0,q.maxStats[k]-10))}
+ if(T.has("friend")&&!ppl("friend").length)addFriend();if((r.hasPartner||T.has("partner"))&&!partner())c.people.push(mkPartner(loveGender()));
+ if((r.hasJob||T.has("boss")||T.has("coworker"))&&!c.job){const j=JOBS.find(x=>x.id==="cashier");c.job={since:c.age,id:j.id,titles:j.titles,partTime:false,level:0,salary:j.salary,perf:55,years:0,yal:0,asked:false,emp:pick(EMP[j.emp]),sector:j.sector,grants:null,vol:false,mult:j.mult||1.3,promo:j.promo??.35,hours:"normal"};c.job.team=makeTeam(c.job)}
+ if((r.hasCar||T.has("car"))&&!c.car){const k=Object.keys(CARS)[0];c.car={id:k,name:CARS[k].name,mood:CARS[k].mood,value:CARS[k].price,cond:90,miles:0}}
+ settleFaces(c);const miss=[...T].find(t=>!canBind(t,e.id));if(miss)return R("This one needs a living "+miss+".",false);
+ c.why=factors();present(e);return R("The prompt is open.")}
+/** New classmates or coworkers, so popularity starts again from the stats you have now. */
+function devCrowd(){const c=C();if(inSchool()||inCollege()){c.ed.mates=null;schoolPeople();return R("New classmates. Popularity is now "+schoolPop()+".")}
+ if(c.job){c.job.team=makeTeam(c.job);return R("New coworkers. Popularity is now "+popularity()+".")}return R("You need to be in school or have a job.",false)}

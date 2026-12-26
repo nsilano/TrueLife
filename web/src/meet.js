@@ -37,21 +37,30 @@ function loveSearch(mode){
 // called after an activity succeeds
 function maybeMeet(id){const c=C(),X=SPOTS[id];if(!X||S.pending||c.prison||!c.alive)return;
  const wantLove=canMeetLove(),wantFriend=canMeetFriend();
- if(wantLove&&ch(X.love))return offerMeet("love",X.at);
- if(wantFriend&&ch(X.friend))offerMeet("friend",X.at)}
+ if(wantLove&&ch(X.love*swing("love")))return offerMeet("love",X.at);
+ if(wantFriend&&ch(X.friend*swing("friends")))offerMeet("friend",X.at)}
+// Why a classmate comes over depends on who you are.
+function schoolHello(){const c=C(),who=cap(pick(SCHOOL_FRIEND)),L=[`${who} started sitting with you at lunch.`],old=c.age>=11;
+ if(edge("charm")>=.4)L.push(`${who} saved you a seat, and half the table moved over to make room.`,old?`${who} wants to be seen walking in with you.`:`${who} picked you first for their team.`);
+ if(edge("smarts")>=.4)L.push(`${who} asked for help with homework, then stayed to talk.`);
+ if(edge("fitness")>=.5)L.push(`${who} watched you win a race at recess and came over to say so.`);
+ if(edge("karma")>=.4)L.push(`${who} remembers the time you were kind to them.`);
+ if(edge("karma")<=-.4&&old)L.push(`${who} heard about the trouble you get into and thinks it's funny.`);
+ if(edge("charm")<=-.4)L.push(`${who} noticed you eating alone and sat down without asking.`);
+ return L.length>1?pick(L.slice(1)):L[0]}
 // called once a year at the end of age-up
 function yearMeet(ctx){const c=C();if(!ctx||S.pending)return;
  const place={school:"at school",work:"at work",town:"around town"}[ctx];
- if(canMeetFriend()&&ch(ctx==="school"?(ppl("friend").length<4?.5:.22):.1))return offerMeet("friend",place,ctx==="school"?`${cap(pick(SCHOOL_FRIEND))} started sitting with you at lunch.`:ctx==="work"?"A coworker keeps stopping by your desk to chat.":null);
- if(canMeetLove()&&ch(c.age<18?.1:.12))offerMeet("love",place,ctx==="work"?"Someone from the office keeps finding excuses to talk to you.":ctx==="school"?"Someone in your class keeps stealing glances at you.":null)}
+ if(canMeetFriend()&&ch((ctx==="school"?(ppl("friend").length<4?.5:.22):.1)*swing("friends")))return offerMeet("friend",place,ctx==="school"?schoolHello():ctx==="work"?"A coworker keeps stopping by your desk to chat.":null);
+ if(canMeetLove()&&ch((c.age<18?.1:.12)*swing("love")))offerMeet("love",place,ctx==="work"?"Someone from the office keeps finding excuses to talk to you.":ctx==="school"?"Someone in your class keeps stealing glances at you.":null)}
 const DENY=["said they were flattered, but they're not looking right now.","laughed nervously and said they had to be somewhere.","said they only see you as a friend.","said they were already seeing someone.","gave you a polite smile and walked away."];
 function resolveMeet(p,i){const c=C(),x=p.person,k=(p.choices[i]||{}).k,he=x.g==="male"?"He":"She",kid=c.age<18;
  const pay=()=>{if(!kid)c.money-=px(15)};
- const join=(rel,close)=>{x.rel=rel;x.close=close;x.met=c.age;c.people.push(x)};
+ const join=(rel,close)=>{x.rel=rel;x.close=clamp(close+Math.round(8*pull(rel==="friend"?"friends":"love")));x.met=c.age;c.people.push(x)};
  if(k==="pass"){write(p.type==="love"?`You decided ${x.first} wasn't your type.`:`You told ${x.first} maybe another time.`);return}
  if(p.type==="love"){
   if(partner()){write(`You were already seeing someone, so you kept your distance from ${x.first}.`);return}
-  const base=(x.actorFame?Math.max(-.2,(fame()-x.actorFame)/250):0)+.42+(c.st.charm-x.looks)/220+(c.st.mood-50)/300+(c.job||c.age<22?.04:0)-(homeInfo().kind==="none"?.12:0);
+  const base=.12*(pull("love")-.4*edge("charm"))+(x.actorFame?Math.max(-.2,(fame()-x.actorFame)/250):0)+.42+(c.st.charm-x.looks)/220+(c.st.mood-50)/300+(c.job||c.age<22?.04:0)-(homeInfo().kind==="none"?.12:0);
   const date=(odds,how)=>{if(!ch(Math.min(.9,Math.max(.1,odds)))){add("mood",-4);add("charm",-1);write(`${how} ${he} ${pick(DENY)}`);return}
    join("partner",ri(50,70));add("mood",ri(6,10));glow(4);write(`${how} ${he} said yes! You're officially dating ${x.first}.`)};
   if(k==="casual"){if(c.age<18||x.age<18)return;if(ch(Math.min(.9,Math.max(.1,base+.1)))){add("mood",5);write("You and "+x.first+" enjoyed a casual date and parted on good terms.")}else write(x.first+" wasn’t interested in meeting up.");return}
@@ -62,5 +71,5 @@ function resolveMeet(p,i){const c=C(),x=p.person,k=(p.choices[i]||{}).k,he=x.g==
   return}
  if(k==="hang"){pay();if(ch(.92)){join("friend",ri(58,74));S.friendsMade++;add("mood",ri(3,5));write(`You and ${x.first} spent the afternoon together and clicked. You're friends now.`)}else write(`${x.first} was busy, so the hangout never happened.`);return}
  if(k==="nums"){if(ch(.95)){join("friend",ri(35,50));S.friendsMade++;write(`You and ${x.first} swapped numbers. It's a start.`)}else write(`You and ${x.first} never got around to swapping numbers.`);return}
- if(!ch(.8+(c.st.charm-50)/300)){write(`You tried to befriend ${x.first}, but it never really clicked.`);return}
+ if(!ch(Math.min(.97,.8+.25*pull("friends")))){write(`You tried to befriend ${x.first}, but it never really clicked.`);return}
  join("friend",ri(45,65));S.friendsMade++;add("mood",ri(2,4));write(`You and ${x.first} hit it off. You're friends now.`)}
