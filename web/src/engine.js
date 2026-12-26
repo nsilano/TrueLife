@@ -450,6 +450,18 @@ function pull(k){let n=0;const L=linkStats(k);for(const s in L)n+=L[s]*edge(s);i
 const swing=(k,size=1)=>1+size*pull(k);
 /** Rounds a small number up or down at random, so a tenth of a point still counts over the years. */
 const drift=n=>Math.floor(n+rnd());
+/** How fast a new skill sinks in, by age: half as fast again for a child, normal at 28, then slower every year. It never reaches zero. */
+const LEARN=[[0,1.5],[14,1.5],[20,1.25],[28,1],[40,.75],[55,.5],[70,.3],[85,.2]];
+const learnMul=(a=C().age)=>{const i=LEARN.findIndex(x=>x[0]>a);if(i<0)return .2;const[p,q]=LEARN[i-1],[r,s]=LEARN[i];return q+(s-q)*(a-p)/(r-p)};
+/** What n points of practice really teach at this age. */
+const learnGain=n=>{const x=n*learnMul();return Number.isInteger(x)?x:drift(x)};
+/** Practice on anything with a skill (acting, directing, fighting), up to a cap. Returns the points gained. */
+function learnTo(o,n,top=100,key="skill"){const was=o[key]||0;if(was<top)o[key]=Math.min(top,was+learnGain(n));return(o[key]||0)-was}
+/** The gain to promise on a prompt, such as "+9" or "+4 to +5". */
+const learnText=n=>{const x=Math.round(n*learnMul()*100)/100,a=Math.floor(x),b=Math.ceil(x);return a===b?"+"+a:a?"+"+a+" to +"+b:"Up to +"+b};
+const learnWord=(a=C().age)=>{const m=learnMul(a);return m>=1.35?"Very fast":m>1.05?"Fast":m>=.9?"Normal":m>=.6?"A little slow":m>=.35?"Slow":"Very slow"};
+/** Said after a class that taught nothing. */
+const LEARN_NONE="Nothing new stuck this time. It takes more practice at your age.";
 /** How liked you are where you spend your days, 0 to 100. */
 const crowd=()=>inSchool()||inCollege()?schoolPop():C().job?popularity():STAT_MID.popularity;
 /** Whether a part of life matters yet: no job worries for a six-year-old. */

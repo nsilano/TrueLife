@@ -136,10 +136,10 @@ function knack(){const c=C();if(c.knack==null){let h=7;for(const x of c.first+c.
 const knackWord=()=>{const k=knack();return k>=80?"Born storyteller":k>=58?"A natural ear":k>=30?"Average":"Words don't come easily"};
 /** What your pages are worth: mostly practice, with a head start for natural writers. */
 const writeTalent=()=>clamp(Math.round(C().skills.writing*.85+knack()*.2));
-/** How much writing skill practice can still add this year. Natural writers learn faster, and it slows down near the top. */
-const writeRoom=()=>Math.max(0,Math.min(100-C().skills.writing,(C().skills.writing>=70?4:7)+Math.round(knack()/20)-yrCount("writeUp")));
+/** How much writing skill practice can still add this year. Natural writers and the young learn faster, and it slows down near the top. */
+const writeRoom=()=>Math.max(0,Math.min(100-C().skills.writing,Math.max(1,Math.round(((C().skills.writing>=70?4:7)+Math.round(knack()/20))*learnMul()))-yrCount("writeUp")));
 /** Adds practice within the yearly limit and says what happened. */
-function writeGain(n){const c=C(),g=Math.min(writeRoom(),n);for(let i=0;i<g;i++)yrBump("writeUp");c.skills.writing+=g;return g?` Writing skill +${g}.`:c.skills.writing>=100?"":" You've learned all you can about writing this year."}
+function writeGain(n){const c=C(),room=writeRoom(),g=Math.min(room,learnGain(n));for(let i=0;i<g;i++)yrBump("writeUp");c.skills.writing+=g;return g?` Writing skill +${g}.`:c.skills.writing>=100?"":room?" "+LEARN_NONE:" You've learned all you can about writing this year."}
 const WRITE_ACTS=[["read","Read a Book","Learn from other writers",6,5,2],["story","Write a Short Story","Practice, and maybe get published",10,10,2],["circle","Writers' Group","Share your pages with other writers",16,5,1],["class","Writing Workshop","A weekend with a published author",16,10,1]];
 const writeOdds=()=>Math.max(3,Math.min(80,Math.round(writeTalent()*.8-4)));
 function writeAct(x){const c=C(),[op,arg]=String(x).split("|"),A=WRITE_ACTS.find(a=>a[0]===op);if(!A)return R("Pick an activity.",false);
@@ -163,7 +163,7 @@ function writeAct(x){const c=C(),[op,arg]=String(x).split("|"),A=WRITE_ACTS.find
    else m="You learned more from other people's mistakes than you expected."+writeGain(2)}
   else{c.money-=cost;add("stress",2);m="The author crossed out half your page, and they were right about all of it."+writeGain(5)}
   return R(m,true,{kicker:"Writing",title:head,body:m,tone:t,art:null,icon:"pencil",meters:bar()},{title:head,tone:t})})}
-function writingScreen(){const c=C(),room=writeRoom();return{title:"Writing",html:card(null,statRow("Writing skill",c.skills.writing)+il("Natural talent",knackWord())+il("Left to learn this year",room?"+"+room:"Nothing more")+`<div class="muted">Good writers make better scripts, films and shows, and sell more books.</div>`)
+function writingScreen(){const c=C(),room=writeRoom();return{title:"Writing",html:card(null,statRow("Writing skill",c.skills.writing)+il("Natural talent",knackWord())+il("Learning speed at "+c.age,learnWord())+il("Left to learn this year",room?"+"+room:"Nothing more")+`<div class="muted">Good writers make better scripts, films and shows, and sell more books.</div>`)
  +WRITE_ACTS.map(([k,t,s,min,e,lim])=>{const done=yrCount("wr:"+k)>=lim;return li({a:"wr",x:k,icon:"pencil",art:null,title:t,sub:c.age<min?`Age ${min}+`:done?"Done this year":k==="class"?s+" · "+money(px(600)):s,tag:energyTag(e),off:c.age<min||done})}).join("")
  +(c.age>=10?li({a:"do",x:"journal",key:"a:journal",icon:"pencil",title:"Write in a Journal",sub:"Calm and writing skill",tag:energyTag(5)}):"")}}
 const SALON={

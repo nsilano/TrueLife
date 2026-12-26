@@ -15,7 +15,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
  assert(await p.isDisabled('[data-x="special"]'));await tap("back");
  await tap("tab","activities");await go("group|mindbody");
  const child=await state();await cast("lesson");await fit();await p.evaluate(()=>T.S().rng=910);await cast("train");await tap("okmodal");
- assert.equal((await state()).money,child.money);assert.equal((await state()).actor.skill,6);
+ assert.equal((await state()).money,child.money);assert.equal((await state()).actor.skill,9);
  await p.evaluate(()=>{T.C().age=18;T.C().money=100000;T.renderMain()});
  await cast("lesson");await cast("train");await tap("okmodal");
  assert.equal((await state()).money,100000-await p.evaluate(()=>T.px(150)));

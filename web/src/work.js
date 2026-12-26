@@ -1004,7 +1004,7 @@ function finishSeries(annual=false){
  const eligible=!c.prison&&!c.retired&&!uni,qualityRenewal=eligible&&ch(seriesRenewalChance(s.season,impact,retention,critical));
  const external=eligible&&ch(.15),renewed=qualityRenewal&&!external;
  const cancelReason=external?pick(["The network cut its programming budget.","The studio lost its financing.","The distributor pulled out of the next season.","New network leadership dropped the show."]):"";
- c.money+=net;a.skill=clamp(a.skill+4);actorProfessional(a,s.perf,bond);
+ c.money+=net;learnTo(a,4);actorProfessional(a,s.perf,bond);
  const credit={title:s.title,role:s.role,age:c.age,net,perf:s.perf,season:s.season,impact,retention,critical,renewed:uni?null:renewed,episodes:s.episodes,rate:s.rate,fee,genre:s.genre,part:s.part,studio:s.studio,cut:s.cut};
  credit.audience=creditAudience(credit);credit.viewers=creditViewers(credit);credit.lin=s.lin;const after=settleResult(a,s,credit,flop,impact,net);a.credits.unshift(credit);repAdd(Math.round((s.perf-50)/12));if(renewed)releasePrompt(s,true,annual);awardCheck(s,true,credit);if(uni)universeRelease(a,s,credit);else franchiseCheck(credit,s,true);
  tell("act",s.title+" season "+s.season+" paid you "+money(net)+" after "+money(fee)+" commission for "+s.episodes+" episodes. Audience impact "+impact+"/100, retention "+retention+"%."+(uni?"":renewed?" Renewed for season "+(s.season+1)+"!":" The show ended."+(cancelReason?" "+cancelReason:""))+(luck.why?" "+luck.why:"")+after,
@@ -1043,7 +1043,7 @@ function finishFilm(annual=false){
  const smash=!luck.cap&&!m.voice&&pop>=80&&ch(.06)?ri(20,30)/10:1;
  const box=Math.round(m.budget*Math.max(5,3.4*pop-15+ri(-40,40))/100*(luck.cap?1:m.arc||1)*smash),flop=box<m.budget*.9;
  const share=Math.round(box*m.share/100),gross=m.rate+share,fee=Math.round(gross*m.cut/100),net=gross-fee;
- a.film=null;c.money+=net;a.skill=clamp(a.skill+4);actorProfessional(a,m.perf,bond);
+ a.film=null;c.money+=net;learnTo(a,4);actorProfessional(a,m.perf,bond);
  const credit={voice:m.voice,fmt:m.fmt,title:m.title,role:m.role,age:c.age,net,perf:m.perf,critical,pop,box,budget:m.budget,genre:m.genre,rate:m.rate,share:m.share,sharePay:share,fee,part:m.part,studio:m.studio,cut:m.cut};
  credit.audience=creditAudience(credit);credit.lin=m.lin;const after=(smash>1?" It became a phenomenon, and people went back to see it three and four times.":luck.why?" "+luck.why:"")+settleResult(a,m,credit,flop,pop,net);a.credits.unshift(credit);repAdd(Math.round((m.perf-50)/12));if(!m.voice)releasePrompt(m,false,annual);awardCheck(m,false,credit);if(m.universe)universeRelease(a,m,credit);else franchiseCheck(credit,m,false);
  tell("act",(m.voice?m.title+" ("+m.fmt.toLowerCase()+") was released and earned "+money(box)+". You received "+money(net)+" after commission.":m.title+" opened in cinemas with "+money(box)+" worldwide box office"+(flop?", less than it cost to make":"")+". You received "+money(net)+" after commission.")+after,
@@ -1121,7 +1121,7 @@ function actorAction(command){return act(0,()=>{
    if(f<25)return done("Not famous enough","Studios only offer cameos to recognizable faces. Reach fame 25.","");
    if(yrCount("cameo"))return done("Cameo done","You already did a cameo this year.","");
    if(op==="cameo")return ask("Cameo request","A production wants you to drop in for a one-day cameo as yourself.",[["Film",pr[0]+" · "+pr[1]],["Pay",money(pay)],["Effect","Buzz and recognition"]],[["Accept the cameo","cameoDo"],["Decline","cancel"]],"Acting",[["Fame",f]]);
-   yrBump("cameo");const fee=Math.round(pay*cut/100),net=pay-fee;c.money+=net;buzz(3);repAdd(1);a.skill=clamp(a.skill+1);
+   yrBump("cameo");const fee=Math.round(pay*cut/100),net=pay-fee;c.money+=net;buzz(3);repAdd(1);learnTo(a,1);
    addCredit({title:pr[0],role:"Cameo",net,rate:pay,fee,genre:pr[1],part:"Yourself",studio:pick(CASTING.studios)});
    return done("Cameo wrapped","Audiences cheered when you appeared in "+pr[0]+". You took home "+money(net)+".")}
   if(op.startsWith("reality")){
@@ -1137,8 +1137,8 @@ function actorAction(command){return act(0,()=>{
   const plays=["Ashes at Dawn","The Salt Road","A Quiet Fire"],pay=px(2500+a.skill*80);
   if(a.skill<25||c.age<16)return done("Not ready","Stage companies want acting skill 25 or higher.","");
   if(yrCount("stage"))return done("Season over","You already did a stage run this year.","");
-  if(op==="stage")return ask("Theatre","Spend a season on stage. It pays modestly, but the live audience sharpens your craft.",[["Play",plays[c.age%3]],["Pay",money(pay)],["Skill gain","+5"]],[["Take the stage","stageDo"],["Back","cancel"]],"Acting",[["Acting skill",a.skill]]);
-  yrBump("stage");const fee=Math.round(pay*cut/100),net=pay-fee,crit=clamp(a.skill+ri(-10,15));c.money+=net;a.skill=clamp(a.skill+5);if(crit>=75)repAdd(2);
+  if(op==="stage")return ask("Theatre","Spend a season on stage. It pays modestly, but the live audience sharpens your craft.",[["Play",plays[c.age%3]],["Pay",money(pay)],["Skill gain",learnText(5)]],[["Take the stage","stageDo"],["Back","cancel"]],"Acting",[["Acting skill",a.skill]]);
+  yrBump("stage");const fee=Math.round(pay*cut/100),net=pay-fee,crit=clamp(a.skill+ri(-10,15));c.money+=net;learnTo(a,5);if(crit>=75)repAdd(2);
   addCredit({title:plays[c.age%3]+" (Stage)",role:"Stage",net,rate:pay,fee,genre:"Drama",part:"The lead",studio:"Riverside Playhouse",critical:crit});
   return done("Curtain call",(crit>=75?"Critics raved. ":"The run was solid. ")+"You took home "+money(net)+" and your skill is now "+a.skill+"/100.")}
  if(["lesson","train","paylesson"].includes(op)){
@@ -1147,7 +1147,7 @@ function actorAction(command){return act(0,()=>{
   const par=parents(),approved=(a.familyPaid||0)>0,declined=!approved&&yrCount("actingParentNo")>=2,parentPay=kid&&op==="train";
   if(op==="lesson"){
    const desc=!kid?"Build your acting skill with a scene coach.":!par.length?"No parent is available to help pay.":approved?"Your parents support your acting career and will pay for up to three lessons each year until you turn 18.":declined?"Your parents have declined to fund more lessons this year.":c.money<cost?"Ask your parents to support your acting training until you turn 18. They may say no.":"Pay yourself or ask your parents to support your acting training.";
-   return ask("Acting Classes",desc,[["Session",money(cost)],["Your money",money(Math.max(0,c.money))],["Remaining",3-yrCount("actingClass")],...(kid?[["Family spending",money(a.familyPaid||0)]]:[])],
+   return ask("Acting Classes",desc,[["Session",money(cost)],...(a.skill<100?[["Skill gain at "+c.age,learnText(6)]]:[]),["Your money",money(Math.max(0,c.money))],["Remaining",3-yrCount("actingClass")],...(kid?[["Family spending",money(a.familyPaid||0)]]:[])],
     [...(kid?(c.money>=cost?[["Pay for it yourself","paylesson"]]:[]):[["Pay and train","train"]]),...(kid&&par.length&&!declined?[[approved?"Attend lesson":"Ask your parents","train"]]:[]),["Back","cancel"]],"Mind & Body",[["Acting skill",a.skill]])}
   if(parentPay){
    if(!par.length)return done("No sponsor","You have no parent available to pay for lessons.","no");
@@ -1155,8 +1155,8 @@ function actorAction(command){return act(0,()=>{
    if(!approved&&!ch(actingParentOdds()/100)){yrBump("actingParentNo");return done("Parents said no",(c.wealth==="poor"?"Your parents said money is tight.":"Your parents decided not to pay for this class.")+(yrCount("actingParentNo")<2?" You can ask again once this year.":" They will not fund more lessons this year."),"no")}
    yrBump("actingParentPaid");a.familyPaid=(a.familyPaid||0)+cost;
   }else{if(c.money<cost)return done("Too expensive","You need "+money(cost)+" to attend.","no");c.money-=cost}
-  yrBump("actingClass");a.skill=clamp(a.skill+6);
-  return done("Acting class",(parentPay?(approved?"Your parents paid ":"Your parents agreed to support your acting training until you turn 18 and paid "):"You paid ")+money(cost)+" for scene study. Acting skill is now "+a.skill+"/100.")}
+  yrBump("actingClass");const up=learnTo(a,6);
+  return done("Acting class",(parentPay?(approved?"Your parents paid ":"Your parents agreed to support your acting training until you turn 18 and paid "):"You paid ")+money(cost)+" for scene study. "+(up?"Acting skill +"+up+", now "+a.skill+"/100.":LEARN_NONE))}
 
  if(op==="keep"){const p=person(key);if(!p?.alive||p.rel!=="cast")return R("That person is unavailable.",false);p.kept=!p.kept;if(!p.kept)p.actorRelation=null;delete p.wrapAge;return done(p.kept?"Staying in touch":"Out of touch",p.kept?"You and "+p.first+" will stay in touch after the project ends.":"You and "+p.first+" will drift apart once you're not working together.",p.kept?"yes":"")}
  const s=activeProduction();
@@ -1173,13 +1173,13 @@ function actorAction(command){return act(0,()=>{
   const accepted=["insult","rival"].includes(action)?true:ch(Math.min(.98,.3+p.close/115+(action==="rehearse"?.22:0)));
   if(!accepted){p.close=clamp(p.close-3);return done("Not this time",p.first+" wasn't interested today.","no")}
   const delta={mentor:10,rival:-15,askout:12,befriend:12,compliment:7,talk:6,gift:9,hookup:7,insult:-15,rehearse:8,spend:10}[action];
-  p.close=clamp(p.close+delta);
+  p.close=clamp(p.close+delta);let up=0;
   if(["mentor","rival","befriend","askout"].includes(action))p.kept=true;
-  if(action==="mentor"){p.actorRelation="Mentor";a.skill=clamp(a.skill+4);repAdd(2)}if(action==="rival"){p.actorRelation="Rival";repAdd(-2)}
+  if(action==="mentor"){p.actorRelation="Mentor";up=learnTo(a,4);repAdd(2)}if(action==="rival"){p.actorRelation="Rival";repAdd(-2)}
   if(action==="befriend"){p.rel="friend";S.friendsMade=(S.friendsMade||0)+1}
   if(action==="askout"){p.rel="partner";p.met=c.age;p.income=px(25000+ri(0,45000));}
-  if(action==="rehearse"){s.perf=clamp(s.perf+(p.close>=50?7:4));a.skill=clamp(a.skill+1);s.teamRehearsals=Math.min(6,(s.teamRehearsals||0)+1)}
-  const msg={mentor:"You gained a mentor in "+p.first+". Acting skill +4, standing +2",rival:"You started a rivalry with "+p.first+". Standing −2",askout:"You started dating "+p.first,befriend:"You became friends with "+p.first,compliment:"You complimented "+p.first,talk:"You caught up with "+p.first,gift:"You gave "+p.first+" a present",hookup:"You spent the night with "+p.first,insult:"You insulted "+p.first,rehearse:"You ran lines with "+p.first,spend:"You hung out with "+p.first}[action];
+  if(action==="rehearse"){s.perf=clamp(s.perf+(p.close>=50?7:4));learnTo(a,1);s.teamRehearsals=Math.min(6,(s.teamRehearsals||0)+1)}
+  const msg={mentor:"You gained a mentor in "+p.first+". "+(up?"Acting skill +"+up+", standing":"Standing")+" +2",rival:"You started a rivalry with "+p.first+". Standing −2",askout:"You started dating "+p.first,befriend:"You became friends with "+p.first,compliment:"You complimented "+p.first,talk:"You caught up with "+p.first,gift:"You gave "+p.first+" a present",hookup:"You spent the night with "+p.first,insult:"You insulted "+p.first,rehearse:"You ran lines with "+p.first,spend:"You hung out with "+p.first}[action];
   return done(info[1],msg+". Relationship "+p.close+"/100."+(action==="rehearse"?" Performance "+s.perf+"/100.":""),["insult","rival"].includes(action)?"no":"yes")
  }
  if(s&&!(op==="extra"||key&&["view","read","readRisk","negotiate","take","pass","roll","shareMenu","share1","share3","share5","share10","terms","termPay","termExclusive"].includes(op))){
@@ -1207,9 +1207,9 @@ function actorAction(command){return act(0,()=>{
    publicFameChange((good?1:-1)*Math.max(1,Math.round(intensity*(good?6:8)/100)));
    return R(body,true,{kicker:"Acting",title:"Publicity stunt",body,tone,icon:"star",meters:[[good?"Positive publicity":"Negative publicity",intensity,tone]]})}
   if(op==="vlessonPrompt"&&s.voice){const cost=px(300);return ask("Voice lessons","Work with a vocal coach on range, accents and breath control for "+s.title+".",[["Cost",money(cost)],["Lessons left",2-yrCount("vlesson")]],yrCount("vlesson")<2?[["Take a lesson · "+money(cost),"vlesson"],["Back","cancel"]]:[["Back","cancel"]],"Mind & Body",[["Performance",s.perf]])}
-  if(op==="vlesson"&&s.voice){const cost=px(300);if(yrCount("vlesson")>=2)return R("No voice lessons left this year.",false);if(c.money<cost)return done("Too expensive","You need "+money(cost)+" for a lesson.","no");c.money-=cost;yrBump("vlesson");s.awardPrep=Math.min(4,(s.awardPrep||0)+1);s.perf=clamp(s.perf+7);a.skill=clamp(a.skill+1);return done("Voice lesson","Your coach worked on your range. Performance is now "+s.perf+"/100.")}
+  if(op==="vlesson"&&s.voice){const cost=px(300);if(yrCount("vlesson")>=2)return R("No voice lessons left this year.",false);if(c.money<cost)return done("Too expensive","You need "+money(cost)+" for a lesson.","no");c.money-=cost;yrBump("vlesson");s.awardPrep=Math.min(4,(s.awardPrep||0)+1);s.perf=clamp(s.perf+7);learnTo(a,1);return done("Voice lesson","Your coach worked on your range. Performance is now "+s.perf+"/100.")}
   if(op==="practicePrompt"||op==="developPrompt")return ask(op==="practicePrompt"?"Practice lines":"Develop your character",op==="practicePrompt"?"Set aside time to work through your scenes.":"Study your character's motivations and try a new approach.",[],[["Start",op==="practicePrompt"?"practice":"develop"],["Cancel","cancel"]],"On set",[["Performance",s.perf]]);
-  if(op==="practice"&&yrCount(projectUseKey("lines",s))<3){yrBump(projectUseKey("lines",s));s.awardPrep=Math.min(4,(s.awardPrep||0)+1);s.perf=clamp(s.perf+9);a.skill=clamp(a.skill+1);add("stress",3);return done("Lines rehearsed","You practiced as "+s.part+". Performance is now "+s.perf+"/100. Stress +3.")}
+  if(op==="practice"&&yrCount(projectUseKey("lines",s))<3){yrBump(projectUseKey("lines",s));s.awardPrep=Math.min(4,(s.awardPrep||0)+1);s.perf=clamp(s.perf+9);learnTo(a,1);add("stress",3);return done("Lines rehearsed","You practiced as "+s.part+". Performance is now "+s.perf+"/100. Stress +3.")}
   if(op==="develop"&&!yrCount(projectUseKey("developTV",s))){yrBump(projectUseKey("developTV",s));s.awardPrep=Math.min(4,(s.awardPrep||0)+1);s.perf=clamp(s.perf+8);add("stress",3);return done("In character","You explored "+s.part+"'s motivations. Performance is now "+s.perf+"/100. Stress +3.")}
   return R("That activity is unavailable or already completed this year.",false)}
  if(op==="extra"){const next=nextExtra();return !next||yrCount("background")>=3?R("No more background calls this year.",false):ask("Extra","Find a paid background part on a local film set. Each completed shoot builds your portfolio.",[["Calls left",castingBoard("extra").filter(r=>!yrCount("closed"+r.key)).length]],[["Search for work","view|"+next.key]])}
@@ -1281,7 +1281,7 @@ if(r.fr&&!yrCount("offer"+key)&&!yrCount("closed"+key)){c.yr.uses["offer"+key]=(
   const fo=r.fr&&a.fr.find(x=>x.id===r.fr);if(fo){seedCast(a.film,fo);a.fr=a.fr.filter(x=>x!==fo)}
   ensureCast(a.film);actorLink(a.film,false);return done("Contract signed","You joined "+r.title+". Develop your role and rehearse before aging up. The film releases and pays next year.")
  }
- c.money+=net;a.skill=clamp(a.skill+3);actorRecognition(a,r.role,Math.floor((r.score+a.skill)/2),net);
+ c.money+=net;learnTo(a,3);actorRecognition(a,r.role,Math.floor((r.score+a.skill)/2),net);
  a.credits.unshift({title:r.title,role:r.role,age:c.age,net,perf:a.skill,rate:r.rate,fee,genre:r.genre,studio:r.studio,part:r.job,cut});
  return done("That's a wrap!","You played "+r.job+" in "+r.title+(tv?" for "+r.episodes+" episodes":"")+"."+(fee?" Your agent earned "+money(fee)+".":"")+" You took home "+money(net)+".")
 })}
@@ -1726,7 +1726,7 @@ function actorYear(){
   if(a.guild){const due=px(400);if(c.money>=due){c.money-=due}else{a.guild=0;tell("act","You couldn't pay your guild dues, so your membership lapsed.",{h:"Out of the guild",tone:"no"})}
    if(c.age>=60&&speakingCredits(a)>=10){const pn=px(15000);c.money+=pn;write("Your guild pension paid "+money(pn)+".")}}
   if(actRep(a)<60)a.rep=clamp(actRep(a)+2);
-  if(alive().some(p=>p.actorRelation==="Mentor"&&p.close>=60)){a.skill=clamp(a.skill+2);write("Your mentor helped you refine your acting skills. +2 acting skill.")}
+  if(alive().some(p=>p.actorRelation==="Mentor"&&p.close>=60)){const up=learnTo(a,2);if(up)write("Your mentor helped you refine your acting skills. +"+up+" acting skill.")}
   if(a.fr)a.fr=a.fr.filter(f=>{if(c.age<=f.exp)return true;write(f.title+" went ahead with another actor.");return false});
   actorTeamYear(a);endorsementYear(a);universeMiss(a);universeOffer(a);spoilerPrompt(a);if(!c.retired)scandalCheck();tvFranchiseCheck();rebootCheck();if(!a.film&&!yrCount("screenRole")&&!c.retired&&!c.prison)rebootPrompt((a.fr||[]).find(f=>!f.tv&&!f.notified&&f.exp>=c.age));
   legacyCheck()}
@@ -4184,7 +4184,7 @@ const judVisit=(c,who)=>who==="p"?c.t.PROS:c.t.DEF;
 const judTag=n=>n>=4?"Strong":n===3?"Solid":n===2?"Fair":"Thin";
 function judAction(cmd,v){v=v||{};return act(0,()=>{const c=C(),d=judD(),[op,a,b]=String(cmd).split("|"),stop=judStop();if(stop&&op!=="you")return judNo(stop);const x=a&&judItem(a),tired=n=>c.st.energy<n;
  if(op==="you"){const r=judRank(),y=(d.yrs||[]).reduce((n,q)=>n+q,0);return judAsk(r<0?"Your Legal Career":"Judge "+c.last,r<0?"What people in the law know about you so far.":"How the courthouse and the public see you.",[...(r>=0?[["Seat",JUD.rank[r]],["Salary",money(c.job.salary)+" a year"],...(d.end?[["Term ends","Age "+d.end]]:[["Term","Until you retire"]])]:[["Legal work",judLegal()+(judLegal()===1?" year":" years")]]),...(y?[["Years on the bench",String(y)]]:[]),["Instinct","Right "+judSure()+"% of the time"]],[["Back","cancel"]],{art:"job_judge",meters:[["Legal knowledge",d.know],["Reputation",d.rep],["Public trust",d.trust],["Clear head",judCalm()]]})}
- if(op==="read"){const q=JUD.law[+a];if(!q)return judNo("That book is missing.");const nw=!d.read.includes(+a),can=yrCount("judRead")<4;if(nw&&can){yrBump("judRead");d.read.push(+a);judKnow(1.5)}return judAsk(q[1],q[2],nw&&can?[["Legal knowledge","Now "+d.know+" of 100"]]:[],[["Back","cancel"]],{art:"books",cat:q[0]})}
+ if(op==="read"){const q=JUD.law[+a];if(!q)return judNo("That book is missing.");const nw=!d.read.includes(+a),can=yrCount("judRead")<4;if(nw&&can){yrBump("judRead");d.read.push(+a);judKnow(1.5*learnMul())}return judAsk(q[1],q[2],nw&&can?[["Legal knowledge","Now "+d.know+" of 100"]]:[],[["Back","cancel"]],{art:"books",cat:q[0]})}
  // ---- Getting ready for the bench ----
  if(op==="study"){const n=yrCount("judStudy");if(n>=2)return judNo("You've read all the cases you can take in this year.");if(tired(8))return judNo("You're too tired to read another page.");yrBump("judStudy");add("energy",-8);const g=c.st.smarts>=70?3:2;judKnow(g);if(ch(.4))add("smarts",1);return judDone("An Evening with the Books",pick(["You read two hundred pages about a boundary fence. By the end you cared deeply about the fence.","You worked through a stack of old rulings and began to see where judges go wrong.","You read until the library lights went off, and then a little longer by the window."]),"yes",{art:"books",meters:[["Legal knowledge",d.know]]})}
  if(op==="watch"){if(yrCount("judWatch")>=3&&a!=="go")return judNo("You've spent enough days in the public seats this year.");
@@ -4411,6 +4411,9 @@ function dirStar(p){const L=p.cast.filter(m=>m.a),f=m=>clamp(m.a.fame+(DIR.quirk
 
 // ---- Finding work ----
 function dirHeat(d){const old=d.heat||{};d.heat={};for(const g of DIR_GENRES)d.heat[g]=old[g]==null?ri(25,90):Math.max(10,Math.min(98,Math.round(old[g]+(50-old[g])*.15)+ri(-18,18)));const hot=d.hot||{};d.hot={};for(const g of DIR_GENRES)d.hot[g]=hot[g]!=null&&ch(.4)?hot[g]:ri(0,DIR.theme[g].length-1)}
+/** What a workshop teaches before age counts: sharp minds take in more. */
+const dirClassUp=()=>C().st.smarts>=70?6:C().st.smarts<35?4:5;
+const dirUp=(d,up,top=101)=>up?" Film craft +"+up+", now "+d.skill+"/100.":d.skill>=top?" Film craft stays at "+d.skill+"/100.":" "+LEARN_NONE;
 const dirGap=(d,t,need=DIR.need[t])=>{const[r,s,n]=need;return d.rep<r?"They want reputation "+r+". Yours is "+d.rep+".":d.skill<s?"They want film craft "+s+". Yours is "+d.skill+".":dirFeatures(d)<n?"They want someone who has released "+n+(n>1?" features":" feature")+". You have "+dirFeatures(d)+".":""};
 const dirTop=d=>[3,2,1].find(t=>!dirGap(d,t))||1;
 function dirFee(d,t,tv,budget,eps){const k=d.rep/100,cold=(d.cold>=2?Math.max(.55,1-.15*(d.cold-1)):1)*(dirLaurel(d)?1.2:1);
@@ -4568,7 +4571,7 @@ function dirRelease(route){const c=C(),d=c.dir,p=d.proj,own=!!p.own&&p.tier>0,r=
  const share=Math.round(box*p.share/100),take=own?whole-spent:p.tv||!p.tier?null:Math.round(box*.5)-p.budget,flop=p.tier>0&&(p.tv?pop<35:own?take<-.4*spent:box<p.budget*.9),hit=p.tier>0&&!flop&&(p.tv?pop>=70:take>0&&(!own||pop>=50)),bonus=hit?p.bonus||0:0,pay=own?Math.max(0,net):p.fee+share+bonus;
  // Only profit is income: getting your own money back isn't taxed.
  if(own)c.money=Math.max(Math.min(0,c.money),c.money+got+Math.round((p.budget-spent)*p.mine));else c.money+=pay;
- c.dirPay=(c.dirPay||0)+pay;d.skill=clamp(d.skill+Math.max(1,Math.round((p.tier?6:4)*(1-d.skill/125))));
+ c.dirPay=(c.dirPay||0)+pay;learnTo(d,Math.max(1,(p.tier?6:4)*(1-d.skill/125)));
  // Reputation follows the reviews and whether the backers got their money back.
  const back=!p.tier?0:p.tv?(pop-50)/9:take>0?Math.min(7,2+take/spent*3):Math.max(-7,-2+take/spent*6),was=d.rep;dirRep(d,(q-(p.tier?52:38))/6+back-(own?0:Math.min(10,over)),[22,68,90,100][p.tier]);
  d.cold=flop?d.cold+1:p.tier?0:d.cold;
@@ -4597,7 +4600,7 @@ function dirRelease(route){const c=C(),d=c.dir,p=d.proj,own=!!p.own&&p.tier>0,r=
  for(const m of next.cast){if(m.a.self){m.a=null;continue}m.a.pay=Math.round(m.a.pay*1.08);m.a.perf=clamp(Math.round(m.a.skill*.72)+ri(6,16))}}
 /** Starring in your own film counts as a real acting credit. */
 function dirActed(p,k,m){const a=C().actor;if(!a)return;const cr={title:p.title,role:p.tv?"Regular":"Lead",age:C().age,net:m.pay,perf:m.perf,critical:k.q,pop:k.pop,genre:p.genre,rate:p.tv?Math.round(m.pay/p.eps):m.pay,cut:0,fee:0,part:"Your own lead",studio:p.studio,own:1,...(p.tv?{season:p.season,episodes:p.eps,retention:k.pop,impact:k.q,renewed:k.renewed}:{box:k.box,budget:p.budget,share:0,sharePay:0})};
- cr.audience=creditAudience(cr);if(p.tv)cr.viewers=creditViewers(cr);if(k.flop)cr.flop=true;C().money+=m.pay;a.skill=clamp(a.skill+3);a.credits.unshift(cr);
+ cr.audience=creditAudience(cr);if(p.tv)cr.viewers=creditViewers(cr);if(k.flop)cr.flop=true;C().money+=m.pay;learnTo(a,3);a.credits.unshift(cr);
  if(p.tier){if(k.flop)a.renown=Math.max(0,a.renown-1);else actorRecognition(a,cr.role,k.pop,Math.max(1,m.pay));if(m.perf>=75&&k.q>=75&&k.pop>=65&&ch(awardNominationChance("mine",m.perf,k.q,cr.audience,actRep(a),fame(),0)))awardAdd(a,[{cat:actCat(true,C().g,p.tv),kind:"mine",odds:awardBaseOdds("mine",m.perf,k.q,cr.audience,actRep(a),fame(),0)}],p.title,p.tv,{})}}
 
 // ---- Awards ----
@@ -4659,10 +4662,10 @@ function dirAction(cmd,v){v=v||{};return act(0,()=>{
  if(op==="me"){const w=d.awards.filter(x=>x.won);
   return dirAsk(c.first+" "+c.last,dirRank(d)+(p?", working on "+p.title:"")+".",[["Released",d.credits.length+" ("+d.credits.filter(x=>x.tv).length+" for TV)"],["Hits / flops",d.credits.filter(x=>x.hit).length+" / "+d.credits.filter(x=>x.flop).length],["Directing earnings",money(d.credits.reduce((n,x)=>n+x.pay,0))],["Awards won",w.length?w.length+" · "+[...new Set(w.map(x=>x.title))].slice(0,2).join(", "):"None yet"],...(d.rival&&d.rival.w+d.rival.l?[["Rival",d.rival.name+" · you lead "+d.rival.l+" to "+d.rival.w]]:[]),...(d.deal?[["Film deal",d.deal.studio+" · "+d.deal.left+" left"]]:[]),...(dirLaurel(d)?[["Recent winner","Pay +20%"]]:[]),...(d.cold>=2?[["Cold streak",d.cold+" flops in a row"]]:[])],[["Back","cancel"]],{cat:"You",meters:[["Reputation",d.rep],["Film craft",d.skill]]})}
  // ---- Learning ----
- if(op==="learn"){const cost=px(600),pay=px(9000);return dirAsk("Learn the Craft","Study it in a classroom, or carry coffee and watch how it's really done.",[["Workshop",money(cost)+" · craft +5"],["Assist on a set","Earn "+money(pay)+" · craft +6"],["Workshops left",Math.max(0,2-yrCount("dirClass"))+" this year"]],[...(yrCount("dirClass")<2&&d.skill<60?[["Take a workshop","class"]]:[]),...(!yrCount("dirAssist")&&!dirShooting()&&c.age>=16?[["Assist on a set","assist"]]:[]),["Back","cancel"]],{note:"",warn:d.skill>=60?"Workshops can't teach you any more. Only making films will.":"",meters:[["Film craft",d.skill]]})}
- if(op==="class"){const cost=px(600);if(yrCount("dirClass")>=2||d.skill>=60)return dirNo("There's no workshop left for you this year.");if(c.money<cost)return dirNo("You need "+money(cost)+" for a workshop.");c.money-=cost;yrBump("dirClass");d.skill=Math.min(60,d.skill+(c.st.smarts>=70?6:c.st.smarts<35?4:5));return dirDone("Workshop",pick(["You spent a week learning where to put the camera.","You learned to edit, mostly by ruining things.","You took apart a famous scene, shot by shot."])+" Film craft is now "+d.skill+"/100.")}
- if(op==="assist"){if(yrCount("dirAssist")||dirShooting()||c.age<16)return dirNo("You can't take a set job right now.");yrBump("dirAssist");const pay=px(9000),good=ch(.5+(c.st.charm-50)/200);c.money+=pay;c.dirPay=(c.dirPay||0)+pay;d.skill=Math.max(d.skill,Math.min(70,d.skill+6));add("stress",4);if(good)dirRep(d,2,20);
-  return dirDone("Assistant on set",pick(["You fetched coffee for four months and watched everything.","You held a light until your arm shook, and learned why it was there.","You kept the call sheet, the peace and a list of every mistake."])+" You earned "+money(pay)+"."+(good?" The director remembered your name.":"")+" Film craft is now "+d.skill+"/100.")}
+ if(op==="learn"){const cost=px(600),pay=px(9000);return dirAsk("Learn the Craft","Study it in a classroom, or carry coffee and watch how it's really done.",[["Workshop",money(cost)+" · craft "+learnText(dirClassUp()).toLowerCase()],["Assist on a set","Earn "+money(pay)+" · craft "+(d.skill>=70?"+0":learnText(6).toLowerCase())],["Workshops left",Math.max(0,2-yrCount("dirClass"))+" this year"]],[...(yrCount("dirClass")<2&&d.skill<60?[["Take a workshop","class"]]:[]),...(!yrCount("dirAssist")&&!dirShooting()&&c.age>=16?[["Assist on a set","assist"]]:[]),["Back","cancel"]],{note:"",warn:d.skill>=60?"Workshops can't teach you any more. Only making films will.":"",meters:[["Film craft",d.skill]]})}
+ if(op==="class"){const cost=px(600);if(yrCount("dirClass")>=2||d.skill>=60)return dirNo("There's no workshop left for you this year.");if(c.money<cost)return dirNo("You need "+money(cost)+" for a workshop.");c.money-=cost;yrBump("dirClass");const up=learnTo(d,dirClassUp(),60);return dirDone("Workshop",pick(["You spent a week learning where to put the camera.","You learned to edit, mostly by ruining things.","You took apart a famous scene, shot by shot."])+dirUp(d,up))}
+ if(op==="assist"){if(yrCount("dirAssist")||dirShooting()||c.age<16)return dirNo("You can't take a set job right now.");yrBump("dirAssist");const pay=px(9000),good=ch(.5+(c.st.charm-50)/200);c.money+=pay;c.dirPay=(c.dirPay||0)+pay;const up=learnTo(d,6,70);add("stress",4);if(good)dirRep(d,2,20);
+  return dirDone("Assistant on set",pick(["You fetched coffee for four months and watched everything.","You held a light until your arm shook, and learned why it was there.","You kept the call sheet, the peace and a list of every mistake."])+" You earned "+money(pay)+"."+(good?" The director remembered your name.":"")+dirUp(d,up,70))}
  // ---- Finding a project ----
  if(op==="short"){if(p)return dirNo("Finish "+p.title+" first.");if(c.money<px(2000))return dirNo("Even a short film costs "+money(px(2000))+".");
   return dirAsk("Make a Short Film","It's your story and your money. A good one gets you noticed at festivals.",[["Costs from",money(px(2000))],["Can lift reputation to","22"]],[["Next","shortCost"],["Never mind","cancel"]],{form:[{type:"select",id:"dg",label:"What kind of story?",opts:DIR_GENRES.map((g,i)=>[i,g]),val:0}]})}
@@ -4739,8 +4742,8 @@ function dirAction(cmd,v){v=v||{};return act(0,()=>{
   d.deal={studio:m[0],left:3,age:c.age};const r=dirBig()[+arg];if(r.st==="open"){r.st="won";r.fee=Math.round(r.fee*1.25);r.bonus=Math.round(r.fee*.25)}return dirDone("Signed","Your next three films belong to "+m[0]+". There's a parking space with your name on it.")}
  // ---- Quick jobs ----
  if(op==="gig"||op==="gigDo"){if(c.age<18)return dirNo("You need to be 18 for paid directing work.");const left=2-yrCount("dirGig"),J=[["Commercial",dirPay(8000+d.rep*900),2,.75+(c.st.charm-50)/250],["Music video",dirPay(4000+d.rep*350),3,.55+(c.st.mood-50)/300+d.skill/400],["TV episode",dirPay(42000+d.rep*400),4,.5+d.skill/250+(c.st.smarts-50)/300]],can=i=>i<2||d.rep>=20&&d.skill>=25;if(left<=0)return dirNo("You've taken two quick jobs this year. That's plenty.");
-  if(op==="gig")return dirAsk("Quick Jobs","A few days of work between bigger things. Do it well and people hear about it.",J.map((j,i)=>[j[0],can(i)?money(j[1])+" · craft +"+j[2]:"Needs reputation 20, craft 25"]),[...J.map((j,i)=>[j[0],"gigDo|"+i]).filter((_,i)=>can(i)),["Never mind","cancel"]],{cat:"Work",note:"",meters:[["Film craft",d.skill]]});
-  const i=+arg,j=J[i];if(!j||!can(i))return dirNo("That job isn't open to you.");yrBump("dirGig");c.money+=j[1];c.dirPay=(c.dirPay||0)+j[1];const ok=ch(Math.max(.15,Math.min(.92,j[3])));d.skill=Math.max(d.skill,Math.min(75,d.skill+j[2]));dirRep(d,ok?2:-1,[20,30,45][i]);add("stress",2);
+  if(op==="gig")return dirAsk("Quick Jobs","A few days of work between bigger things. Do it well and people hear about it.",J.map((j,i)=>[j[0],can(i)?money(j[1])+" · craft "+(d.skill>=75?"+0":learnText(j[2]).toLowerCase()):"Needs reputation 20, craft 25"]),[...J.map((j,i)=>[j[0],"gigDo|"+i]).filter((_,i)=>can(i)),["Never mind","cancel"]],{cat:"Work",note:"",meters:[["Film craft",d.skill]]});
+  const i=+arg,j=J[i];if(!j||!can(i))return dirNo("That job isn't open to you.");yrBump("dirGig");c.money+=j[1];c.dirPay=(c.dirPay||0)+j[1];const ok=ch(Math.max(.15,Math.min(.92,j[3])));learnTo(d,j[2],75);dirRep(d,ok?2:-1,[20,30,45][i]);add("stress",2);
   return dirDone(j[0],(ok?["You made a mop look heroic. The mop company cried.","The band hated it. The fans watched it nine million times.","You directed episode six. It's the one everybody talks about."]:["You filmed a sandwich for 14 hours. It wilted.","The singer walked out, so you filmed the drummer.","You directed episode six. The network showed episode seven instead."])[i]+" You were paid "+money(j[1])+".",ok?"yes":"no",{meters:[["Film craft",d.skill],["Reputation",d.rep]]})}
  if(!p)return dirNo("You don't have a project right now.");
  const prep=p.stage==="prep",m=p.cast[+arg];

@@ -509,7 +509,7 @@ function meScreen(){const c=C(),h=c.habits;
  const ad=Object.entries(c.addict).filter(([,v])=>v>=15);
  const addict=ad.length?card("Addictions",ad.map(([k,v])=>statRow({nicotine:"Nicotine",alcohol:"Alcohol",gambling:"Gambling"}[k],v,{inv:true})).join("")):"";
  const sk=Object.entries(c.skills).filter(([,v])=>v>0);
- const skills=sk.length?card("Skills",sk.map(([k,v])=>statRow(HOBBIES[k].name,v)).join("")):"";
+ const skills=sk.length?card("Skills",il("Learning speed at "+c.age,learnWord())+sk.map(([k,v])=>statRow(HOBBIES[k].name,v)).join("")):"";
  const health=card("Health",c.conds.length?c.conds.map(id=>{const k=CONDS[id];return`<div class="il"><b style="color:${k.h>=5?"var(--coral)":"var(--yellow)"}">${esc(k.name)}</b><span>${k.h?`${MINUS}${k.h*4} health target`:"mood"}</span></div>`}).join("")+`<div class="muted">A doctor can treat some conditions. Lifestyle changes help others.</div>`:`<div class="muted">No health conditions.</div>`);
  return{title:"Me",html:card(null,`<div style="display:flex;gap:14px;align-items:center">${portrait(c,64)}<div><div class="big">${esc(c.first+" "+c.last)}</div><div class="muted">${c.g==="male"?"Male":"Female"} · Age ${c.age}</div><div class="muted">Born in ${esc(c.born||c.city)}</div></div></div>`)
   +statsCard+personalityCard()+life+card("Living in "+c.country,countryFacts().map(([a,b])=>il(a,b)).join(""))+resumeCards()+lifestyle+health+addict+skills
@@ -685,6 +685,7 @@ function activitiesScreen(){const c=C();
 function personalityCard(){const c=C();if(c.age<3)return"";const bits=Object.keys(TRAITS).map(k=>{const v=trait(k);return statRow(TRAITS[k],v,{inv:k==="temper"})}).join("");const words=Object.keys(TRAITS).map(k=>traitWord(k,trait(k))).join(" · ");
  return card("Personality",bits+`<div class="muted" style="font-size:14px;margin-top:6px"><b>${esc(words)}</b></div>`)}
 function groupScreen(id){const c=C(),G=GRPS[id];if(!G)return{title:"Activities",html:""};let h="";ui._ph=0;
+ if(id==="hobbies")h+=`<div class="muted" style="padding:10px 14px">Learning speed at ${c.age}: <b>${learnWord()}</b>. New skills come easiest when you're young.</div>`;
  if(id==="mindbody"&&c.age>=8)h+=li({a:"casting",x:"lesson",title:"Acting Classes",icon:"mask",art:"acting_mask",sub:"Acting skill "+(c.actor?.skill||0)+"/100 · "+money(px(150))+(c.age<18?" · Parents pay":""),bar:c.actor?.skill||0});
  if(id==="pets")return{title:G.t,html:petsMenu()};if(id==="writing")return writingScreen();
  for(const A of ACTS.filter(a=>a.grp===id)){

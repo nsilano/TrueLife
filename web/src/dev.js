@@ -20,6 +20,9 @@ function devAch(k){const c=C(),L=ach().filter(a=>!ACHV.got[a.id]),pickd=k==="nex
  if(!pickd.length)return R("Already earned.",false);
  for(const a of pickd){ACHV.got[a.id]={w:c.first+" "+c.last,a:c.age,l:lifeId()};achGiven.push(a)}return R(pickd.length+" earned.")}
 function devAchClear(){ACHV={got:{},n:{}};delete C().ach;achQ=[];return R("All achievements cleared. Any that this life already meets come straight back.")}
+/** For testing how age slows learning: put every skill at the same level, and give this year's classes back. */
+function devSkills(n){const c=C();for(const k in c.skills)c.skills[k]=n;(c.actor??={skill:0,renown:0,credits:[],agent:null}).skill=n;fightF().skill=n;if(c.dir)c.dir.skill=n;if(!n)c.mart={};return R(`Every skill is now ${n}.`)}
+function devClasses(){const c=C();c.yr.uses={};c.st.energy=100;return R("Classes, hobbies and energy are back for this year.")}
 function devClearEvent(){if(!S.pending)return R("No event is waiting.",false);S.pending=null;return R("Event dismissed.")}
 function devSocTier(k){if(!SOC_TIERS[k])return R("Pick a level.",false);const s=soc();s.tier=k;return R(`Social media potential set to ${SOC_TIERS[k].name}.`)}
 function devSocBreak(){const s=soc();s.broke=false;s.forceBreak=true;return R("Your next post will blow up.")}

@@ -102,12 +102,11 @@ function volunteer(){const c=C();add("karma",ri(4,8));add("mood",ri(2,4));glow(2
  return R(pick(["You volunteered at a soup kitchen.","You spent a weekend cleaning up the beach.",c.age<16?"You packed food boxes for families in need.":"You helped build a house for a family in need.","You read to kids at the library."]))}
 function hobby(k){const c=C(),H=HOBBIES[k];if(!H)return R("Pick a hobby.",false);
  const talent=k==="coding"||k==="writing"?c.st.smarts:k==="sports"?c.fit:k==="music"?(c.st.smarts+c.st.charm)/2:60;
- const gain=Math.max(2,Math.round(4+talent/15-c.skills[k]/20+ri(-1,2)));if(k==="writing")writeGain(gain);else c.skills[k]=Math.min(100,c.skills[k]+gain);
- if(k==="music"&&c.items.some(i=>i.instr))c.skills.music=Math.min(100,c.skills.music+2);
+ const gain=Math.max(2,Math.round(4+talent/15-c.skills[k]/20+ri(-1,2)))+(k==="music"&&c.items.some(i=>i.instr)?2:0),was=c.skills[k];if(k==="writing")writeGain(gain);else learnTo(c.skills,gain,100,k);
  add("mood",H.mood||1);calm(5);if(H.charm&&ch(.4))add("charm",H.charm);if(H.learn)c.learn=Math.min(40,c.learn+H.learn);if(H.fitness)add("fitness",H.fitness);if(H.health)add("health",H.health);
  let m=pick(H.lines);const s=c.skills[k];
  if(s>=80&&ch(.2))m+=` People say you're genuinely gifted at ${H.name.toLowerCase()}.`;
- return R(m+` (${H.name} skill ${s})`)}
+ return R(m+(s>was?` (${H.name} skill +${s-was}, now ${s})`:s>=100||k==="writing"&&!writeRoom()?` (${H.name} skill ${s})`:` ${LEARN_NONE} (${H.name} skill ${s})`))}
 // Vacation destinations come from the DEST bank and cost scales with distance from home: lodging by level and class + flight by distance and class.
 const geoHome=()=>{const c=C(),d=DEST.find(x=>x[1].split(",")[0]===c.city);return d?[d[2],d[3]]:(HOMEGEO[c.country]||[40,-90])};
 const kmBetween=(a,b)=>{const r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return Math.round(12742*Math.asin(Math.sqrt(x)))};

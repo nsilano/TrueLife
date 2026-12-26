@@ -14,7 +14,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
    const extras=castingBoard("extra");
    const startCash=c.money, results=[];
    for(const x of extras){S().rng=910;const blocked=!actorAction("take|"+x.key).ok, offered=!!actorAction("read|"+x.key).ask, accepted=actorAction("take|"+x.key).ok;results.push(blocked&&offered&&accepted&&x.rate>=px(100)&&x.rate<=px(250))}
-   const extrasOK=results.length===3&&results.every(Boolean)&&a.credits.length===3&&a.skill===9&&c.money-startCash===extras.reduce((v,x)=>v+x.rate,0)&&!actorAction("extra").ask;
+   const extrasOK=results.length===3&&results.every(Boolean)&&a.credits.length===3&&a.skill>=6&&a.skill<=9&&c.money-startCash===extras.reduce((v,x)=>v+x.rate,0)&&!actorAction("extra").ask;
    c.yr.uses={};a.credits=[];a.skill=0;a.renown=0;
    const r=()=>castingBoard("film").find(x=>x.tier===1&&x.score<45);
    const out={extrasOK,zero:castingOdds(a,r()).book,novice:actorRatePercent(),baseCalls:castingBoard("film").length,baseLimit:actorAuditionLimit()};

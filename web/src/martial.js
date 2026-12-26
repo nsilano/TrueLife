@@ -36,9 +36,9 @@ function martialRows(){return Object.entries(MARTIAL).map(([k,m])=>{const x=mart
  const s=x>0?`${martialRank(k)} · ${martialKnown().filter(y=>y.style===k).length} moves`:(C().age>=18?`Start training · ${money(px(80))}`:"Start training");return[k,t,s]})}
 function martialClass(k){const c=C(),m=MARTIAL[k];if(!m)return R("Pick a style.",false);if(c.age<8)return R("You're too young.",false);
  if(c.age>=18&&c.money<px(80))return R(`Classes cost ${money(px(80))}.`,false);
- return act(15,()=>{if(c.age>=18)c.money-=px(80);const mp=martialMap(),was=martialLevel(k),wk=martialKnown().filter(y=>y.style===k).length;
-  mp[k]=(mp[k]||0)+ri(115,130);const now=martialLevel(k);
-  add("fitness",ri(1,3));calm(5);c.skills.sports=Math.min(100,c.skills.sports+2);add("mood",2);
+ return act(15,()=>{if(c.age>=18)c.money-=px(80);const pace=Math.min(1,learnMul()),mp=martialMap(),was=martialLevel(k),wk=martialKnown().filter(y=>y.style===k).length;
+  mp[k]=(mp[k]||0)+Math.round(ri(115,130)*pace);const now=martialLevel(k);
+  add("fitness",ri(1,3));calm(5);learnTo(c.skills,2,100,"sports");add("mood",2);
   if(ch(.04)){add("health",-3);add("mood",-1)}
   if(now>was){const nm=martialKnown().filter(y=>y.style===k).slice(wk).map(y=>y.name);
    const txt=`You earned your ${m.ranks[now]} in ${m.name}!`+(nm.length?` You learned ${nm.join(" and ")}.`:"");

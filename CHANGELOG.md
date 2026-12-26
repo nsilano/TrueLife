@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Skills are easier to learn young (web only, 2026-12-26):** `LEARN` in `web/src/engine.js` is the one curve. Anything that teaches a skill must go through `learnTo`/`learnGain`, and any prompt that promises a gain uses `learnText`. Test: `web/test/learning_age.js`.
 - **Judge career (web only, 2026-12-26):** law school, bar, four courts, 57 trials, hearings, appeals and Supreme Court questions, all in Work > Special Careers > Judge. Tables `JUD` and `JUD_CASES`, functions `jud...` in `web/src/work.js`. Test: `web/test/judge.js`.
 - **Achievements (web only, 2026-12-26):** 100 to collect in 12 groups, kept across every life. One table, `ACH` in `web/src/extras.js`. Six more appear by themselves when the movie theater, food suppliers, streaming service and class president prompt are in the build.
 - **Every stat shapes the life (web; iPhone has the new prompts but not the rules).** `LINKS` in `web/src/engine.js` is the one table of what each stat does. Events can carry `lean`, risky choices `stat`, and stat-only choices `only`. New events should use them.
@@ -184,6 +185,7 @@ _Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - See the build and test status above.
 
 ### Next steps (in priority order)
+0a. Swift: port the learning-by-age curve (`LEARN`, `learnTo`, `learnText`, `learnWord`) and its uses in the next iPhone batch.
 0. iPhone, next batch: `Directing.swift` still wipes a debt when a film you paid for comes out (`max(0, c.money + got ...)`), and `MenuScreens.swift` shows saved and past lives in the current life's currency. Port the age rules too: `COND_AGE` (`Aging.swift`), `EV_WHO` and `EV_NOPET` (`Events.swift`), small-child texts (`Actions.swift`) and no "Swap numbers" under 10 (`Meet.swift`).
 0. Run the iPhone tour again (`[tour]` in a commit message, `[tour small]` for an iPhone SE) after the next big screen change. A real iPhone or TestFlight needs an Apple developer account, signing and a real bundle id.; burnout and sabbaticals are not wanted.
 - Owner decides two balance questions from the 20,000-life playtest: acting pays far more than any other path, and some prompts repeat a lot ("Fit to film?", prison contraband).
@@ -217,6 +219,33 @@ _Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Changed (skills are easier to learn young) – 2026-12-26, Claude
+**What the owner asked for:** "I also want learning new skills to require more work as you get older when your young acting classes can really increase skill but once your old it tapers off."
+
+**What changed for the player:**
+- Learning speed by age, straight lines between these points: 150% up to 14, 125% at 20, 100% at 28, 75% at 40, 50% at 55, 30% at 70, 20% at 85 and later. It never reaches zero.
+- One acting class (was always +6): about +9 up to 14, +7.5 at 20, +6 at 28, +4.5 at 40, +3 at 55, +1.8 at 70, +1.2 at 85. Fractions are rounded up or down at random. Three classes a year as before.
+- The same speed applies to hobbies (music, painting, coding, cooking, sports), writing (both each gain and the yearly limit, at least 1 a year), fight training and fight wins, stage plays, film and TV roles, cameos, rehearsals, voice lessons, acting mentors, directing workshops, set assistant work, quick directing jobs, finished films, and the judge's law books.
+- Martial arts classes never teach faster than before, but slow down after 28: rank points × 100% at 28, 75% at 40, 50% at 55, 30% at 70.
+- Unchanged on purpose: school club gains and the yearly gains of child actors (only the young get them, so they already count as fast), school grades and Smarts, and employee training.
+- Prompts promise the real number: acting classes have a new row "Skill gain at 60: +2 to +3"; the stage, directing workshop, set assistant and quick job prompts do the same. Results say "Acting skill +3, now 33/100."
+- When nothing sticks: "Nothing new stuck this time. It takes more practice at your age."
+- Learning speed (Very fast, Fast, Normal, A little slow, Slow, Very slow) shows on the Hobbies page, the Writing page and under Skills on the Me screen.
+- Dev console: "Learning by age" shows the current speed and what a class gives at each age, with buttons All skills to 0, All skills to 50, and Classes back this year.
+
+**How it works (code):**
+- Web: `engine.js` → `LEARN`, `learnMul`, `learnGain`, `learnTo`, `learnText`, `learnWord`, `LEARN_NONE`. Used in `actions.js` (`hobby`), `activities.js` (`writeRoom`, `writeGain`, `writingScreen`), `extras.js` (`trainFight`, `fightMatch`), `martial.js` (`martialClass`), `work.js` (acting, directing with new `dirClassUp` and `dirUp`, `judRead`), `ui.js` (Hobbies, Me), `screens2.js` and `dev.js` (`devSkills`, `devClasses`).
+- Swift: None.
+- No new save fields. Old saves keep the skills they have.
+
+**Web ↔ Swift parity:** web only (Swift TODO: all of the above, in the next iPhone batch). Android packs the web game.
+
+**Tests:** new `learning_age.js` passes: the curve, every skill slower each decade, prompts that match what you get, caps, screens at 375×667 and the dev buttons. The web suite passes (166 files; the slow playtests ran separately). `acting_parent_balance`, `actor`, `actingparents` and `actor_market` expected the old flat gains and were updated. Actors played for 15 years taking every class, before → after: starting at 18, skill after 5 years 96 → 100; at 30, 96 → 88; at 50, 96 → 49 (98 after 15 years); at 65, 93 → 29 (75 after 15 years). 500 random lives each way: age at death about the same (61.6 vs 61.5). Swift was not changed or compiled.
+
+**Files touched:** `web/src/engine.js`, `actions.js`, `activities.js`, `extras.js`, `martial.js`, `work.js`, `ui.js`, `screens2.js`, `dev.js`, `web/dist/index.html`, `web/test/learning_age.js`, `acting_parent_balance.js`, `actor.js`, `actingparents.js`, `actor_market.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Swift port.
+
 ### Changed (nine pieces of work combined into one push) – 2026-12-26, Claude
 **What the owner asked for:** "Push it all at once when it's all completed", with developer console shortcuts for everything.
 
