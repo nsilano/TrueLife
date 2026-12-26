@@ -240,7 +240,7 @@ function lifeCareers(){const c=C(),sp=speakingCredits(),out=[];const co=[...(c.b
 function lifeAccomplishments(){const c=C(),a=[],d=highestDegree(),sp=c.people.find(p=>p.rel==="spouse"&&p.alive),kids=c.people.filter(p=>p.rel==="child").length;
  if(S.peakNet>=1e9)a.push("Became a billionaire");else if(S.peakNet>=1e6)a.push("Became a millionaire");
  if(c.job)a.push(`${c.retired?"Retired as":"Worked as"} ${jobTitle(c.job)}`);else if(c.retired)a.push("Retired");
- {const L=lifeCareers();if(L.actor)a.push(`Acted in ${L.sp} productions`);if(L.wins)a.push(`Won ${L.wins} acting award${L.wins===1?"":"s"}`);if(L.actor&&L.best)a.push(`Best known for ${L.best.title}`);if(L.dir)a.push(`Directed ${L.dir} ${L.dir===1?"title":"titles"}, including ${L.dirBest.title}`);if(L.dirWins)a.push(`Won ${L.dirWins} directing award${L.dirWins===1?"":"s"}`);if(L.co)a.push(`Ran ${L.co.name}${L.co.years>1?` for ${L.co.years} years`:""}`)}
+ {const L=lifeCareers();if(L.actor)a.push(`Acted in ${L.sp} productions`);if(L.wins)a.push(`Won ${L.wins} acting award${L.wins===1?"":"s"}`);if(L.actor&&L.best)a.push(`Best known for ${L.best.title}`);if(L.dir)a.push(`Directed ${L.dir} ${L.dir===1?"title":"titles"}, including ${L.dirBest.title}`);if(c.jud?.top!=null){const y=(c.jud.yrs||[]).reduce((n,q)=>n+q,0);a.push(`Served ${y?y+(y===1?" year":" years"):""} on the bench, rising to ${JUD.rank[c.jud.top]}`.replace("  "," "))}if(L.dirWins)a.push(`Won ${L.dirWins} directing award${L.dirWins===1?"":"s"}`);if(L.co)a.push(`Ran ${L.co.name}${L.co.years>1?` for ${L.co.years} years`:""}`)}
  if(c.social&&c.social.acc){const r=socReal();if(r>=1e5)a.push(`${creatorTitle()} with ${fmtK(r)} followers`)}
  if(d)a.push(degLabel(d));else if(c.ed.diploma)a.push("High school graduate");
  if(sp)a.push(`Married to ${sp.first} ${sp.last}`);if(kids)a.push(`Raised ${kids} ${kids===1?"child":"children"}`);
@@ -259,7 +259,7 @@ function gpick(a,salt){const c=C();return a[graveHash(`${c.first}|${c.last}|${c.
 const GRAVE_BADGES={famous:["Famous","#C9472F","star"],billionaire:["Billionaire","#2E8B57","coin"],millionaire:["Millionaire","#3A9D64","coin"],inmate:["Inmate","#5B6270","lock"],outlaw:["Outlaw","#7A3B2E","mask"],centenarian:["Centenarian","#7B5EA7","clock"],young:["Gone Too Soon","#3F6FA8","heart"],saint:["Kind Soul","#C58A1D","heart"]};
 function graveBadge(){const c=C();const k=fame()>=50?"famous":S.peakNet>=1e9?"billionaire":c.prison?"inmate":S.peakNet>=1e6?"millionaire":c.record>=3?"outlaw":c.age>=100?"centenarian":c.age<18?"young":c.karma>=85?"saint":null;
  return k?{k,n:GRAVE_BADGES[k][0],col:GRAVE_BADGES[k][1],icon:GRAVE_BADGES[k][2]}:null}
-function graveCareer(){const c=C();if(c.prison)return"Inmate";const L=lifeCareers();if(c.biz&&!c.biz.run)return"CEO of "+c.biz.name;if(L.dir>L.sp/2)return"Movie Director";if(L.actor)return"Actor";if(c.job)return jobTitle(c.job);if(L.co&&L.co.years>=3)return(L.co.hired?"Former CEO of ":"Founder of ")+L.co.name;if(L.sp)return"Actor";if(c.retired)return"Retired";if(c.age<18)return inSchool()?"Student":"None";const q=(c.bizPast||[]).at(-1);return q?"Former CEO of "+q.name:"Unemployed"}
+function graveCareer(){const c=C();if(c.prison)return"Inmate";const L=lifeCareers();if(c.biz&&!c.biz.run)return"CEO of "+c.biz.name;if(L.dir>L.sp/2)return"Movie Director";if(L.actor)return"Actor";if(c.job)return jobTitle(c.job);if(c.jud?.top!=null&&c.retired)return"Retired "+JUD.rank[c.jud.top];if(L.co&&L.co.years>=3)return(L.co.hired?"Former CEO of ":"Founder of ")+L.co.name;if(L.sp)return"Actor";if(c.retired)return"Retired";if(c.age<18)return inSchool()?"Student":"None";const q=(c.bizPast||[]).at(-1);return q?"Former CEO of "+q.name:"Unemployed"}
 function graveEdu(){const c=C(),d=highestDegree();if(d)return({associate:"Community college",bachelor:"University",master:"Graduate school"})[d.id]||d.name;
  if(c.ed.stage==="college")return"College (unfinished)";if(c.ed.diploma)return"High school";if(c.ed.dropped)return"Dropped out";return c.age<6?"None":"Some school"}
 function graveFacts(){const c=C();return[["Net worth",money(netWorth())],["Residence",c.prison?(c.prison.name||"Prison"):`${c.city}, ${c.country}`],["Career",graveCareer()],["Education",graveEdu()],["Lovers",String((c.loves||[]).length)]]}
@@ -505,6 +505,11 @@ const ACH=[
 
  // These wait for features that are not in every build yet and show up by themselves once those are in.
  // Another new career or business only needs a line here. `need` keeps it out of builds without the feature.
+ ["robe","work","s","All Rise","Become a judge.","job_judge",f=>!!f.c.job?.bench,0,{need:()=>typeof JUD!=="undefined"}],
+ ["docket","work","b","Next Case, Please","Decide 25 cases or hearings as a judge.","clipboard",f=>{const n=f.c.jud?.n;return n?n.G+n.L+n.N+n.P+n.X+n.h:0},25,{need:()=>typeof JUD!=="undefined"}],
+ ["sound","work","g","Fair and Square","Have 90% sound rulings after at least 100 of them.","scales",f=>{const n=f.c.jud?.n;return !!n&&n.all>=100&&n.sound/n.all>=.9},0,{need:()=>typeof JUD!=="undefined"}],
+ ["supreme","work","g","The Biggest Chair","Reach the Supreme Court.","courthouse",f=>!!f.c.job?.bench&&f.c.job.level===3,0,{need:()=>typeof JUD!=="undefined"}],
+ ["dissent","work","g","Told You So","Write a dissent that becomes the law years later.","hobby_writing",f=>(f.c.jud?.legacy||[]).some(x=>x.back),0,{need:()=>typeof JUD!=="undefined"}],
  ["cinema","biz","b","Now Showing","Own a movie theater.","movie_comedy",f=>!!f.own?.play?.films,0,{need:()=>typeof CINE!=="undefined"}],
  ["screens","biz","s","Something for Everyone","Own a movie theater with 8 screens.","tv",f=>f.own?.play?.films?f.own.play.screens:0,8,{need:()=>typeof CINE!=="undefined"}],
  ["gourmet","biz","s","Every Egg Has a Name","Serve only the finest food at your own company (quality 88 or more).","chef_hat",f=>f.own&&foodQ(f.own)||0,88,{need:()=>typeof FOOD_SUP!=="undefined"}],

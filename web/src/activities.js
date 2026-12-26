@@ -44,7 +44,7 @@ function studyFits(j){const c=C(),e=c.ed,qs=(j.req&&j.req.qual)||[];if(!qs.lengt
  if(e.degree)fields.add(e.degree);
  return qs.some(q=>q.deg?ids.has(q.deg):(q.fields&&q.fields.some(f=>fields.has(f))))}
 function listings(pt){const c=C(),key=pt?"ptl":"list";if(!c.yr[key]){
-  const open=JOBS.filter(j=>(!j.req?.exp||jobQualified(j))&&j.minAge<=c.age&&j.id!==c.job?.id&&!!j.partTime===!!pt&&j.sector!=="military"&&j.sector!=="special").slice();
+  const open=JOBS.filter(j=>j.id!=="judge"&&(!j.req?.exp||jobQualified(j))&&j.minAge<=c.age&&j.id!==c.job?.id&&!!j.partTime===!!pt&&j.sector!=="military"&&j.sector!=="special").slice();
   for(let i=open.length-1;i>0;i--){const k=ri(0,i);[open[i],open[k]]=[open[k],open[i]]}
   const n=pt?12:10,fit=open.filter(studyFits).sort((a,b)=>jobQualified(b)-jobQualified(a)),rest=open.filter(j=>!studyFits(j));
   const pick6=fit.slice(0,Math.min(fit.length,Math.ceil(n*.7)));
@@ -67,7 +67,7 @@ function schoolEdge(){const c=C(),e=c.ed;let pay=0,odds=0,why=[];
  if(e.degree||e.degrees?.length){pay+=10;odds+=.06;why.push("your degree")}
  if(c.age>=18&&!e.diploma){pay-=15;odds-=.12;why.push("no diploma")}
  return{pay,odds,why}}
-function applyJob(id){const j=JOBS.find(x=>x.id===id);if(!j)return R("Pick a job.",false);const stop=jobStop(j);if(stop)return R(stop,false);
+function applyJob(id){const j=JOBS.find(x=>x.id===id);if(!j)return R("Pick a job.",false);if(id==="judge")return R("Nobody applies for the bench like that. Look under Special Careers, Judge.",false);const stop=jobStop(j);if(stop)return R(stop,false);
  return act(0,()=>{const c=C();c.yr.applied.push(j.id);
   const emp=pick(EMP[j.emp]||["the company"]),title=j.titles[0],miss=jobReqs(j).filter(r=>r.hard&&!r.ok);
   const reject=(text,why)=>{add("mood",-3);const m=`You applied to be ${aOrAn(title)} ${title.toLowerCase()} at ${emp}. ${text}`;return R(m,true,{title:"Rejected",tone:"no",body:`You applied for the position of ${title}.\n\n${text}`+(why?`\n\nYou were missing: ${why}.`:"")})};

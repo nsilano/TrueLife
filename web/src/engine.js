@@ -500,7 +500,7 @@ function newsCards(prompts){const all=NEWS||[],c=C();NEWS=null;if(!all.length||!
 function ageUp(){const c=C();if(!c.alive||S.pending)return;if(zeroHealth())return;const oldFame=fame();NEWS=[];
  c.age++;c.yr=newYear();if(c.age>=16&&c.held&&c.held.length){const h=c.held;c.held=[];if(!c.car){const i=h.findIndex(k=>!k.stored);if(i>=0)c.car=h.splice(i,1)[0]}c.cars=(c.cars||[]).concat(h);write("The cars your parent left you are finally yours to drive.")}S.log.push({age:c.age,e:[]});
  // Career prompts are held back so ordinary life still happens in the same year.
- const held=[];dirYear();held.push(...takePrompts());actorAnnual();held.push(...takePrompts());bizYear();held.push(...takePrompts());
+ const held=[];dirYear();held.push(...takePrompts());actorAnnual();held.push(...takePrompts());bizYear();held.push(...takePrompts());judYear();held.push(...takePrompts());
  if(c.prison)yPrison();else yFugitive();
  yPeople();childActorYear();
  if(!c.prison){ySchool();yWork()}
@@ -555,7 +555,7 @@ function finishProgram(){const c=C(),e=c.ed,P=PROGRAMS[e.program||"university"];
  if(P.degree==="jd")write("To practice law you still need to pass the bar exam. You'll find it under Licenses in Activities.");
  if(P.degree==="md")write("Next step: a residency at a hospital. Look under Medical jobs.");
  if(P.degree==="rn")write("You can now work as a nurse.")}
-function yWork(){const c=C(),j=c.job;if(!j)return;
+function yWork(){const c=C(),j=c.job;if(!j)return;if(j.bench)return judWork(j);
  j.years++;j.yal++;j.asked=false;j.raised=false;tickTeam();
  if(j.sector)c.exp[j.sector]=(c.exp[j.sector]||0)+(j.partTime?.5:1);
  if(j.grants&&j.years>=j.grants.years&&!c.lic[j.grants.lic]){c.lic[j.grants.lic]=true;write(j.grants.text||"You earned a license!","+"+LICENSES[j.grants.lic].name)}
@@ -927,6 +927,7 @@ function choose(i){const oldFame=fame();choose0(i);fameMood(oldFame);if(zeroHeal
 function stalePrompt(p){const c=C(),x=p.ctx||{};
  if(Object.values(p.ids||{}).some(id=>{const q=person(id);return!q||!q.alive}))return true;
  if(p.kind==="event"){const e=EVENTS.find(q=>q.id===p.id),r=e?.requires||{};return!e||!!e.prison!==!!c.prison||!!r.hasJob&&!c.job||!!r.hasPartner&&!partner()||!!r.hasCar&&!c.car}
+ if(p.kind==="judp")return!!c.prison||!onBench();
  if(p.kind==="dirp")return!!c.prison||!!c.fugitive||x.id==="set"&&!dirShooting()||x.id==="call"&&!!C().dir?.proj;
  if(p.kind==="house")return!!c.prison||(x.why==="out"?c.home.type!=="studio":homeInfo().kind!=="none");if(p.kind==="tuition")return!!c.prison||!inCollege();
  if(p.kind==="bizev")return!c.biz||!!c.prison&&x.id!=="bank";if(x.id==="ceo"&&(c.biz||c.prison||c.fugitive||c.retired))return true;
@@ -941,7 +942,7 @@ function choose0(i){const p=S.pending;if(!p)return;S.pending=null;
  if(p.kind==="grad"){if(p.id==="gradc"){write(["You decided to keep studying.","You started looking for a job in your field.","You decided to take some time off and enjoy it."][i]||"You took a breath.");if(i===2)add("mood",3);return}write(["You decided to go to college.","You decided to join the workforce and start earning.","You decided to join the military.","You decided to take some time off and figure things out."][i]||"You took a breath.");if(i===3)add("mood",3);return}
  if(p.kind==="babyname")return resolveBabyName(p);if(p.kind==="house")return resolveHouse(p,i);if(p.kind==="tuition")return resolveTuition(p,i);if(p.kind==="party")return resolveParty(p,i);if(p.kind==="tenant")return resolveTenant(p,i);if(p.kind==="moveout")return resolveMoveOut(p,i);if(p.kind==="inspdmg")return resolveInspDmg(p,i);if(p.kind==="cargift")return resolveCarGift(p,i);if(p.kind==="kid")return resolveKid(p,i);
  if(p.kind==="trial")return resolveTrial(p,i);if(p.kind==="arrest")return resolveArrest(p,i);if(p.kind==="riot")return resolveRiot(p,i);if(p.kind==="nolicense")return resolveNoLicense(p,i);if(p.kind==="lawyer")return resolveLawyer(p,i);if(p.kind==="plea")return resolvePlea(p,i);
- if(p.kind==="visa")return resolveVisa(p,i);if(p.kind==="bizev")return bizResolve(p,i);if(p.kind==="dirp")return dirResolve(p,i);if(p.kind==="link")return resolveLink(p,i);if(["carpet","award","scandal","fan","legacy","reboot","universe","tvraise","industry","pressTour"].includes(p.kind))return resolveActing(p,i);
+ if(p.kind==="visa")return resolveVisa(p,i);if(p.kind==="bizev")return bizResolve(p,i);if(p.kind==="dirp")return dirResolve(p,i);if(p.kind==="judp")return judResolve(p,i);if(p.kind==="link")return resolveLink(p,i);if(["carpet","award","scandal","fan","legacy","reboot","universe","tvraise","industry","pressTour"].includes(p.kind))return resolveActing(p,i);
  if(p.kind==="meet")return resolveMeet(p,i);
  const e=EVENTS.find(x=>x.id===p.id);
  if(!e||!e.choices[i]||!p.choices.find(q=>q.i===i)?.ok)return;

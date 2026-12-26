@@ -3,15 +3,16 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-26 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
+_Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Judge career (web only, 2026-12-26):** law school, bar, four courts, 57 trials, hearings, appeals and Supreme Court questions, all in Work > Special Careers > Judge. Tables `JUD` and `JUD_CASES`, functions `jud...` in `web/src/work.js`. Test: `web/test/judge.js`.
 - **Achievements (web only, 2026-12-26):** 100 to collect in 12 groups, kept across every life. One table, `ACH` in `web/src/extras.js`. Six more appear by themselves when the movie theater, food suppliers, streaming service and class president prompt are in the build.
 - **Every stat shapes the life (web; iPhone has the new prompts but not the rules).** `LINKS` in `web/src/engine.js` is the one table of what each stat does. Events can carry `lean`, risky choices `stat`, and stat-only choices `only`. New events should use them.
 - **Car maker plays its own way (web only).** `MOTOR` and `BIZ_PLAY.cars` in `web/src/work.js`.
-- **Movie theater plays its own way, and know-how from smarts and degrees matters in every business (web only, waiting for the owner's OK).** New ways to play go in `BIZ_PLAY` in `web/src/work.js`; see the newest entry.
-- **The streaming service plays its own way: hit shows, originals, 36 countries, ten rivals and keeping subscribers (web only, waiting for the owner's OK).** Data in `STREAM`, code in the `st...` functions and `BIZ_PLAY.streaming`, all in `web/src/work.js`; see the newest entry.
-- **Each of the 90 businesses has its own strange days, and food businesses choose their supplier (web only, waiting for the owner's OK).** Events are one line each in `BIZ_OWN`, suppliers are in `FOOD_SUP`, both in `web/src/work.js`.
+- **Movie theater plays its own way, and know-how from smarts and degrees matters in every business (web only).** New ways to play go in `BIZ_PLAY` in `web/src/work.js`; see the newest entry.
+- **The streaming service plays its own way: hit shows, originals, 36 countries, ten rivals and keeping subscribers (web only).** Data in `STREAM`, code in the `st...` functions and `BIZ_PLAY.streaming`, all in `web/src/work.js`; see the newest entry.
+- **Each of the 90 businesses has its own strange days, and food businesses choose their supplier (web only).** Events are one line each in `BIZ_OWN`, suppliers are in `FOOD_SUP`, both in `web/src/work.js`.
 - Web + Swift source: 535 approved menu icons added, including all 270 business products. See the latest entry for verification limits.
 - Stress test of the newest features (2026-12-26, newest entry): six small bugs fixed on web, plus illnesses and events that came at impossible ages (anxiety at 1). Minimum ages live in `COND_AGE`, `EV_WHO` and `EV_NOPET` in `web/src/engine.js`. The iPhone app still needs the debt, currency and age fixes.
 - Portraits (web + Swift source) grow from newborn proportions into inherited adult contours, then develop age lines.
@@ -216,6 +217,49 @@ _Last updated: 2026-12-26 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Changed (nine pieces of work combined into one push) – 2026-12-26, Claude
+**What the owner asked for:** "Push it all at once when it's all completed", with developer console shortcuts for everything.
+
+**What changed for the player:** everything in the entries dated 2026-12-26 below, down to the movie theater: judge career, achievements, stats that shape the life, car maker, location slider, console shortcuts, streaming service, events for all 90 businesses with food suppliers, and the movie theater with business know-how.
+
+**How it works (code):**
+- Each piece was built on its own and merged here, keeping both sides wherever they met (`dev.js`, `screens2.js`, `work.js`, `ui.js`, `engine.js`).
+- Two fixes made while combining: stats held by the console are now applied at the very end of the year (`ageUp` in `engine.js`), and `foodQ` no longer breaks on a company without a product list.
+
+**Web ↔ Swift parity:** web only, except the event JSON files, which are the same in both. Swift TODO: everything above.
+
+**Tests:** RESULT
+
+**Files touched:** see the entries below, plus `web/src/engine.js`, `web/src/work.js` and `CHANGELOG.md`.
+
+**Not done / follow-ups:** the iPhone version of all of it.
+
+### Added (judge career) – 2026-12-26, Claude
+**What the owner asked for:** "Let's add a judge special career in there that the player can go to law school for", taking "all the aspects from judge sim" and putting them "into 1 menu where all the judge things reside". Also: "make sure we add this stuff into the dev console so that it's able to be tested easily".
+
+**What changed for the player:**
+- Work > Special Careers > Judge holds everything. Before the bench it lists what is needed, links to the next step (university, law school, bar, legal job) and offers case law, trials to watch, a 31-topic law library, and ways to make a name (moot court, law review, clinic, taking cases, free work, writing, teaching).
+- Four seats: Local Court (age 28, 5 legal years, knowledge 32), Trial Court (33, 8, 3 years as a judge, 45, reputation 45), Court of Appeals (40, 12, 6 years on the trial court, 60, 60), Supreme Court (46, 16, 5 years on appeals, 72, 74). By selection panel, or by election for the first two in the United States ($0, $15,000, $60,000 or $200,000 campaign).
+- Pay $162,000, $187,000, $202,000, $217,000, scaled by country (estimates from a 2019 pay table plus growth). Terms of 6, 6 and 8 years, then for life. Judges step down at 75. Retiring from 55 pays half the salary.
+- Trials: read the file, question both lawyers (3 questions), rule on a plea deal, motions, objections and a motion to dismiss, hear the witnesses, give a verdict (often with a lesser crime), then choose a sentence and conditions from a chart by crime and record. "Your instinct" suggests a ruling and is right as often as the percentage shown says.
+- Hearings: 20 kinds, such as bail, probation, warrants, small claims, eviction and treatment court. Appeals and national questions are voted on with colleagues, with opinions and dissents.
+- Later: sentences are served, people come back, appeals and the truth come out years on, tests of character (gifts, private emails, bribes), conduct board, term reviews, newspaper headlines, a full record of past cases.
+- Smarts, stress, energy, mood, charm, karma, fame and looks all matter, and a matching degree sharpens the instinct in its kind of case. Arrest costs trust, prison costs the seat.
+- The old "Judge" job is no longer in the job list. A saved judge moves onto the new bench with the same pay or better.
+- Dev console > Judge career: law degree and bar, each seat, max bars, new docket, one of every hearing, any case by name, any test of character, term review, appeal, truth, conduct board.
+- Five achievements: Next Case, Please; All Rise; Fair and Square; The Biggest Chair; Told You So.
+
+**How it works (code):**
+- Web: `web/src/work.js` → `JUD` (rules, motions, objections, sentencing, texts), `JUD_CASES` (57 cases) and the `jud...` functions and screens. `engine.js` → `judYear` in `ageUp`, `judWork` in `yWork`, prompt kind `judp`. `activities.js` → `applyJob("judge")` points to Special Careers. `screens2.js` → screens and dev console. `dev.js` → `devLaw`, `devJudge`. `ui.js` → `H.jud`, Work tab row, gravestone card. `extras.js` → life accomplishments. `shell.html` → `.jp`, `.jev`, `.jx`, `.jhead`.
+- New save field `c.jud`, made on first use. `judAdopt` converts old saves.
+
+**Web ↔ Swift parity:** Web only. Swift TODO: all of it. `JUD` and `JUD_CASES` are not in `world.json` yet.
+
+**Tests:** `web/test/judge.js` taps every new row and popup at 375x667, measures every case, hearing, appeal and question popup, and checks the rules, old saves and dev console: pass. Swift not touched or compiled.
+
+**Files touched:** web/src/work.js, web/src/engine.js, web/src/activities.js, web/src/screens2.js, web/src/dev.js, web/src/ui.js, web/src/extras.js, web/src/shell.html, web/test/judge.js, web/test/achievements.js, web/dist/index.html, CHANGELOG.md
+
+**Not done / follow-ups:** Swift.
 ### Added (100 achievements to collect) – 2026-12-26, Claude
 **What the owner asked for:** "Can we also implement like 100 different achievements for the game for the player to collect?" and "make sure we add this stuff into the dev console so that it's able to be tested easily".
 
@@ -226,7 +270,7 @@ _Last updated: 2026-12-26 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The gravestone page lists what that life earned.
 - They belong to the player, not to one life. Death, a new life and Turn back the clock keep them.
 - Developer console > Achievements: earn the next one, three at once, all, or any one by name; clear all; open the collection.
-- Extra ones when those features are in the build: Now Showing and Something for Everyone (movie theater), Every Egg Has a Name (food suppliers), Are You Still Watching? (10 million subscribers), Every Couch on Earth (number one streaming service), Longer Lunches for All (class president).
+- Extra ones when those features are in the build: five for judges, Now Showing and Something for Everyone (movie theater), Every Egg Has a Name (food suppliers), Are You Still Watching? (10 million subscribers), Every Couch on Earth (number one streaming service), Longer Lunches for All (class president).
 
 **How it works (code):**
 - Web: `extras.js` → `ACH` (one line each, format explained above it), `achFacts`, `achCheck`, `achWatch`, `tally` for one-off things a life keeps no record of. `screens2.js` → `achievementsScreen`, `achGroupScreen`, `achGrave`, `achTick` (runs after every `renderMain`), `achShow`. `dev.js` → `devAch`, `devAchClear`. `tally(...)` calls in `actions.js`, `activities.js`, `casino.js`, `gigs.js`, `races.js`.
