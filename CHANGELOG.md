@@ -6,6 +6,9 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-26 by ChatGPT · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Movie theater plays its own way, and know-how from smarts and degrees matters in every business (web only, waiting for the owner's OK).** New ways to play go in `BIZ_PLAY` in `web/src/work.js`; see the newest entry.
+- **The streaming service plays its own way: hit shows, originals, 36 countries, ten rivals and keeping subscribers (web only, waiting for the owner's OK).** Data in `STREAM`, code in the `st...` functions and `BIZ_PLAY.streaming`, all in `web/src/work.js`; see the newest entry.
+- **Each of the 90 businesses has its own strange days, and food businesses choose their supplier (web only, waiting for the owner's OK).** Events are one line each in `BIZ_OWN`, suppliers are in `FOOD_SUP`, both in `web/src/work.js`.
 - Web + Swift source: 535 approved menu icons added, including all 270 business products. See the latest entry for verification limits.
 - Stress test of the newest features (2026-12-26, newest entry): six small bugs fixed on web, plus illnesses and events that came at impossible ages (anxiety at 1). Minimum ages live in `COND_AGE`, `EV_WHO` and `EV_NOPET` in `web/src/engine.js`. The iPhone app still needs the debt, currency and age fixes.
 - Portraits (web + Swift source) grow from newborn proportions into inherited adult contours, then develop age lines.
@@ -210,6 +213,88 @@ _Last updated: 2026-12-26 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+### Added (streaming service with its own way to play) – 2026-12-26, Claude
+**What the owner asked for:** "Borrow some code from our stream life game and make building a streaming service just like that but fit it into truelife. I want the logic to be just like stream life but better." It should let you expand to different countries and lower churn.
+
+**What changed for the player:**
+- Starting one ($24M in the US, 60% of it stays as company money) asks what it's known for: everything, or one kind of show, which fits some countries better. Streaming companies get streaming names (PopcornBox, Couch+).
+- The company page has no products or branches. It has Subscribers, World, Rivals, Keep People, Shows and Films, License a Hit, Originals, The Shelf, Licensing Manager, Live Sports, Plans and Prices, Yearly Advertising, Campaign, and App and Servers.
+- World: 36 countries with their own number of homes, fair price, language, favorite genres, launch cost and rivals. Big ones stay locked until you have enough subscribers. You can open 3 a year, plus 1 for every 5 you're already in, one at a time or a region at once. Each opens after 16 weeks. Prices can be set per country, and you can leave a country. Subtitles or dubs help everywhere English isn't spoken.
+- Keep People: shows how many leave each month and five bars that say why (shows, prices, buffering, rivals, perks). Ways to lower it: yearly plan (−20%), support team (−12%), smart suggestions, offline downloads, house rules, a win-back campaign, lower prices, a better streaming supplier, live sports, weekly episodes, and better shows.
+- Shows: nine licenses on offer every year for 1 to 3 years, or 3 years only on yours. Licenses run out, and can be renewed by hand, by rule or never. Prices follow the size of your audience.
+- Originals: series or film in every genre, four budgets, three levels of stars, all at once or weekly. The player can star or direct with an acting or directing career. New seasons and sequels, a studio with five levels, awards, and renting a show to a rival.
+- Ten rivals with parody names (Netflux first with about 440M). They grow, cut prices when you win too much, and people switch both ways. You can buy a rival if you're not too big together.
+- Three plans (ads, standard, premium), six price levels, own data centers, and crashes that make people cancel.
+- Eight yearly prompts of its own, besides the two in `BIZ_OWN`.
+- Smarts, charm, degrees and staff change quality, prices, growth and how many people leave. Subscribers, countries and rank show in the yearly report.
+- In 16 simulated lives each, a player who uses every tool well has about 0.5M subscribers after a year, 19M after four and is number 1 around year 8 to 10. Somebody who only buys a few shows reaches 1M to 2M. Outside the US the first year loses money.
+
+**How it works (code):**
+- Web: `web/src/work.js` → `STREAM` (data), `stYear` (52 weeks of sign-ups, leaving and switching per country; also gives next year's guess without changing anything), `stLeave` (every reason to leave), `stAppeal`, `stSettle` and `stNext` (year end), `stAct` (buttons), `stScreen` and the seven `biz...Screen` pages, `BIZ_PLAY.streaming`.
+- New `BIZ_PLAY` hooks, listed above it: `size`, `pay`, `rent`, `fixed`, `seed`, `sale`, `assets`, `names`. New prompt effect `subs`.
+- `web/src/screens2.js`: seven new screens. `web/src/ui.js`: `promptPeople` ignores show titles.
+- Save data: `biz.play`. Streaming companies from old saves switch over the first time they're touched and keep their money.
+- The logic follows Streamer-Sim's `Formulas`, `Switching`, `Promotions` and `Renewals`, moved from weekly turns to yearly ones.
+
+**Web ↔ Swift parity:** Web only. Swift TODO: all of it.
+
+**Tests:** `web/test/streaming.js` (new, 53 checks: taps every row on every page with a small and a big service, everything fits 375x667, each way to keep people lowers churn, every home country, 40 services for 25 years, old saves, heirs, hired bosses, all prompt outcomes) passes. `web/test/ceo_paths.js` now opens its streaming service in the US, because the first year loses money elsewhere. movie_theater, business_events, business, ceo_paths, ceo_deep, art_filled, popup_fit, news_cards, playtest_fixes and playtest25k_fixes pass. No Swift changes.
+
+**Files touched:** CHANGELOG.md, web/src/work.js, web/src/screens2.js, web/src/ui.js, web/dist/index.html, web/test/streaming.js, web/test/ceo_paths.js.
+
+**Not done / follow-ups:** iPhone version. Show and rival names are parodies, like the ones in the owner's streaming game.
+
+### Added (strange days for all 90 businesses, and food suppliers) – 2026-12-26, Claude
+**What the owner asked for:** "Add random events for every single business. Like for movie theatre it would be funny if a rich guy came up and offered money to rent the entire theatre out to play video games. Stuff like that. Also let the player get foods from different suppliers some cheap and crappy quality some good quality but a bit more pricey."
+
+**What changed for the player:**
+- 181 new prompts: two for each of the 90 businesses and three for the movie theater (on top of its seven). Each has three choices. One movie theater prompt is the rich guy in slippers who rents the whole place to play video games.
+- A business's own prompts come first 60% of the time a yearly business prompt appears. The same one never returns within 12 years. How often prompts appear did not change.
+- Gambles show their odds and the stat that helps. Sure choices show what goes up or down, or the cost.
+- Food Supplier, for the ten food and drink businesses, the grocery store and the theater's snack counter. Four to compare, with price and quality: Dented Can Discount (quality 20, unit cost 20% of the usual price), Everyday Kitchen Supply (52, 33%), Morning Market Farms (76, 42%), Silver Ladle Provisions (96, 53%). It can be set for one product or for everything. This replaces the random New Supplier search for those businesses; the others keep it.
+- Theater snacks, same order: food cost ×0.6 / ×1 / ×1.35 / ×1.9, guests spend ×0.85 / ×1 / ×1.1 / ×1.18, reputation a year −5 / 0 / +3 / +6.
+- Haggle once a year for 10% off one supplier, for good. Odds 40% at charm 50, plus charm, between 10% and 85%.
+- Three food prompts: two when the food is bad (average quality under 35), one when it is excellent (88 or more).
+- Fixed: small prices keep their cents outside the United States ("$3.53", not "$4").
+
+**How it works (code):**
+- Web: `web/src/work.js` → `BIZ_OWN` (one line per event; the format is explained above it), read by `bizPrompts()`; `bizFits` (`food:low`, `food:high`, and `crew` for prompts that name a worker); `bizRollEvent` (60% own, 12 years); `FOOD_SUP`, `foodInd`, `foodType`, `foodCost`, `foodSup`, `foodQ`, `bizFoodScreen`, `foodAct`; `bizSupplier` starts food products with a named supplier; `cineSnack` and `cineSettle` read `b.play.sup`.
+- Web: `web/src/screens2.js` → screen `bizfoods`. `web/src/ui.js` → `locText` keeps cents under 100.
+- Swift: nothing yet.
+- New save fields, all optional: `products[].sup.tier`, `b.play.sup`, `b.deal`. Old saves keep the suppliers they have until the player picks another.
+
+**Web ↔ Swift parity:** web only (Swift TODO: `BIZ_OWN`, `FOOD_SUP` and their uses). `BIZ_OWN` is deliberately not in `BIZ_PROMPTS`, because Swift would show every prompt to every business.
+
+**Tests:** new `web/test/business_events.js` (25 checks: all 795 outcomes, all prompts at 375×667, how often they come up, suppliers tapped through) passes. `business.js` (110), `ceo_paths.js` (24), `ceo_deep.js` (131), `movie_theater.js` (60), `art_filled.js`, `news_cards.js`, `popup_fit.js`, `portraits.js`, `country.js` and `main_menu.js` pass. `business.js` no longer taps New Supplier on a coffee house, because that row is now Food Supplier; the new test covers both. Simulated profit: every supplier can pay off, and cheap food does best with low prices. Swift was not changed or compiled.
+
+**Files touched:** `web/src/work.js`, `web/src/screens2.js`, `web/src/ui.js`, `web/test/business_events.js`, `web/test/business.js`, `web/dist/index.html`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** iPhone version.
+
+### Added (movie theater with its own way to play, and business know-how) – 2026-12-26, Claude
+**What the owner asked for:** every kind of business should play differently, not like one screen with other names. Movie theaters should license films, some before they come out, and offer snacks, seats, screens, projectors and staff. Smarts and degrees (a master's in business) should make running a business much easier.
+
+**What changed for the player:**
+- Starting a movie theater asks what kind: neighborhood theater (3 screens), art house (2, dramas and romances), big-screen hall (2, action and sci-fi) or drive-in (2, cheap rent, 30% chance of a wet summer that costs 18% of the crowd).
+- Films replace products. Each has a genre, size (small, mid-size, big, event), buzz and a hidden quality. This year's films are paid for when the year ends. Next year's cost 20% less and are paid now. Films two years out cost 35% less and need studio ties of 45. Each year an unreleased film has a 7% chance of a delay and a 3% chance of being cancelled (half the money back). Films nobody licensed early can go to a rival (up to about 60% for event films).
+- Studio ties (0 to 100) grow by showing films in a good theater and by a yearly dinner. At 30 you can watch two films a year early; know-how makes your verdict more accurate.
+- Upgrades with four levels each: seats, screen size, projectors, sound. Each genre cares about different ones. Better gear raises the crowd and the fair ticket price, and it can wear out. Up to 10 screens.
+- Ten snacks, four snack price levels, ticket price, one special night a year, and a film booker who fills empty screens for 15% extra. Seven new yearly prompts.
+- Know-how (0 to 100) in every business: smarts × 0.4, MBA 36, other master's in business 31, bachelor's in business 22, a degree in the company's own field 9 to 24, experience up to 10. 24 is neutral. Sales change by 0.5% a point (−12% at worst, +38% at best), choices in prompts get better odds (+1% per 4 points), company loans cost 9% down to 5%, performance settles higher. An MBA also adds +6 performance a year and more CEO offers (35% instead of 22%). The start popup shows it, and the CEO row explains it.
+
+**How it works (code):**
+- `web/src/work.js`: `BIZ_PLAY` holds one entry per industry with its own way to play (hooks are listed above it). `CINE` and the `cine*` functions are the movie theater. `bizPlayOn` switches older companies over when first touched. `bizPool` and `bizRunWell` were split out of `bizDemandUnits`. `bizKnowRows`, `bizKnow`, `bizBrain`, `bizKnowLift`, `bizRate` and `BIZ_STUDY` are know-how.
+- `web/src/screens2.js`: screens `bizfilms`, `bizsnacks`. `web/src/ui.js`: `promptPeople` ignores film titles.
+- Save fields: `biz.play` (made when missing). Theater companies have an empty `products` list.
+
+**Web ↔ Swift parity:** web only. Swift TODO: all of it. The theater prompts are in `BIZ_PLAY.cinema.prompts`, not `BIZ_PROMPTS`, so an export of `world.json` doesn't bring them to Swift by accident.
+
+**Tests:** new `web/test/movie_theater.js` (60 checks, pass). `ceo_paths.js` now allows companies without products. Also passed: business, ceo_deep, actor_path, actor_path_ui, career_life, playtest25k_fixes, playtest_fixes, news_cards, art_filled, popup_fit, portraits.
+
+**Files touched:** `web/src/work.js`, `web/src/screens2.js`, `web/src/ui.js`, `web/dist/index.html`, `web/test/movie_theater.js`, `web/test/ceo_paths.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the other 20 ways to play in the plan, starting with cars.
+
 ### Added (business, director and menu icon sheets) – 2026-12-26, ChatGPT
 **What the owner asked for:** Push the approved artwork for missing and repeated menu icons, especially Business.
 

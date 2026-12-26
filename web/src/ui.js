@@ -206,7 +206,9 @@ function promptPeople(q){
  if(q.who?.name&&!out.length&&!c.people.some(x=>x.rel==="pet"&&faceName(x)===q.who.name))named(q.who.name);
  if(q.words?.stranger)named(q.words.stranger);
  for(const [label,value] of (Array.isArray(q.rows)?q.rows.filter(Array.isArray):[]))if(/^(name|tenant|applicant|director|agent|co-star|employee|friend|partner|child)$/i.test(label)&&typeof value==="string"&&/^(?!None$|N\/A$|Unknown$).+ .+/.test(value)&&!/[0-9$]/.test(value)&&(!/^name$/i.test(label)||/adopt|tenant|applicant|agent|friend|employee|person/i.test(q.title+" "+q.cat)))named(value);
- const words=[q.title,q.body,q.desc,q.text,q.kicker].filter(Boolean).join(" ");
+ let words=[q.title,q.body,q.desc,q.text,q.kicker].filter(Boolean).join(" ");
+ // A film called "The Missing Neighbor" isn't about a neighbor.
+ for(const f of [...(c.biz?.play?.films||[]),...(c.biz?.play?.titles||[]),...(c.biz?.play?.offers||[])])words=words.split(f.t).join("");
  const fighter=words.match(/[\p{L}’'-]+ "[^"]+" [\p{L}’'-]+/u);
  if(fighter&&!pool.some(x=>x.nick&&fighter[0].includes(x.nick)))named(fighter[0]);
  for(const x of pool)if(!out.some(y=>faceName(x)===faceName(y))&&words.includes(faceName(x))&&(x.last||x.name))add(x);
@@ -1096,12 +1098,13 @@ document.addEventListener("keydown",ev=>{
  if(ev.key==="Enter"&&ev.target.className==="bname")H.namego();else if(ev.key==="Enter"&&["fn","ln"].includes(ev.target.id))H.born();
  if(ev.key==="Enter"&&ev.target.id==="anyin"&&!ev.shiftKey){ev.preventDefault();doAnything()}});
 
+// Small prices such as $2.35 keep their cents.
 // ---- Currency: the engine writes base dollars; every "$1,234" shown on screen is converted to the country's currency here. ----
 const LOCRE=/\$(\d[\d,]*(?:\.\d+)?)([KMB]?)/g,LOCSEEN=new WeakSet();
 function locFmt(v,short,I=CI()){const a=Math.abs(v),t=(x,p)=>String(+x.toFixed(p));let b;
  if(short&&a>=1e9)b=t(a/1e9,2)+"B";else if(short&&a>=1e6)b=t(a/1e6,2)+"M";else if(short&&a>=1e5)b=t(a/1e3,0)+"K";else if(short&&a>=1e4)b=t(a/1e3,1)+"K";else b=grp(Math.round(a));
  return I.sym+(/[A-Za-z]$/.test(I.sym)?"\u00A0":I.sym==="$"?"\u2060":"")+b}
-function locText(s,J){const I=J||CI();if(!J&&I.fx===1&&I.sym==="$")return s;return s.replace(LOCRE,(m,n,suf)=>locFmt(parseFloat(n.replace(/,/g,""))*({K:1e3,M:1e6,B:1e9}[suf]||1)*I.fx,!!suf,I))}
+function locText(s,J){const I=J||CI();if(!J&&I.fx===1&&I.sym==="$")return s;return s.replace(LOCRE,(m,n,suf)=>{const v=parseFloat(n.replace(/,/g,""))*({K:1e3,M:1e6,B:1e9}[suf]||1)*I.fx;return!suf&&n.includes(".")&&v<100?locFmt(0,false,I).replace("0",v.toFixed(2)):locFmt(v,!!suf,I)})}
 /** Money in the text of a saved or past life stays in that life's own currency, whoever is being played now. */
 const locOf=(L,s)=>locText(String(s),COUNTRY_INFO[L.country]||COUNTRY_INFO["United States"]);
 function locNode(n){if(n.nodeType===3){if(!LOCSEEN.has(n)){LOCSEEN.add(n);if(n.nodeValue.indexOf("$")>=0){const v=locText(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}}}
