@@ -8,6 +8,7 @@ _Last updated: 2026-12-26 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 ### State of the game right now
 - **Achievements (web only, 2026-12-26):** 100 to collect in 12 groups, kept across every life. One table, `ACH` in `web/src/extras.js`. Six more appear by themselves when the movie theater, food suppliers, streaming service and class president prompt are in the build.
 - **Every stat shapes the life (web; iPhone has the new prompts but not the rules).** `LINKS` in `web/src/engine.js` is the one table of what each stat does. Events can carry `lean`, risky choices `stat`, and stat-only choices `only`. New events should use them.
+- **Car maker plays its own way (web only).** `MOTOR` and `BIZ_PLAY.cars` in `web/src/work.js`.
 - **Movie theater plays its own way, and know-how from smarts and degrees matters in every business (web only, waiting for the owner's OK).** New ways to play go in `BIZ_PLAY` in `web/src/work.js`; see the newest entry.
 - **The streaming service plays its own way: hit shows, originals, 36 countries, ten rivals and keeping subscribers (web only, waiting for the owner's OK).** Data in `STREAM`, code in the `st...` functions and `BIZ_PLAY.streaming`, all in `web/src/work.js`; see the newest entry.
 - **Each of the 90 businesses has its own strange days, and food businesses choose their supplier (web only, waiting for the owner's OK).** Events are one line each in `BIZ_OWN`, suppliers are in `FOOD_SUP`, both in `web/src/work.js`.
@@ -265,6 +266,52 @@ _Last updated: 2026-12-26 by ChatGPT · branch `claude/youthful-edison-smj6nu` �
 **Files touched:** `web/src/engine.js`, `meet.js`, `work.js`, `actions.js`, `activities.js`, `ui.js`, `screens2.js`, `dev.js`, `shell.html`, `web/content/events_*.json`, `TrueLife/Resources/Content/events_*.json`, `web/test/stats_life.js`, `web/dist/index.html`, `CHANGELOG.md`.
 
 **Not done / follow-ups:** the Swift port, in the next iPhone batch.
+### Added (car maker with its own way to play) – 2026-12-26, Claude
+**What the owner asked for:** "Car manufacturer is another example they can build a car upgrade certain aspects they want that either increase or decrease demand, market the car." Part of making every business type play differently.
+
+**What changed for the player:**
+- The car maker no longer has products and production plans. You pick a first car when you start, then design more: kind (city, family, pickup, SUV, sports, luxury), fuel (gas, hybrid, electric) and five parts with five levels each (engine, safety, comfort, looks, gadgets).
+- Every kind of buyer wants different levels. Too little of what they care about hurts most, too much puts them off a little and costs more to build. One part is in demand each year (+1 level wanted), one kind sells 25% better, and next year's part is shown early.
+- Know-how of 50 or more (smarts, degrees, experience) shows what buyers think. Otherwise a focus group costs 0.4% of the company's size.
+- A new car costs about 5% of the company's size and goes on sale next year with a magazine review. Testing: once around the block (cheap, about 40% faulty), normal (18%), a year of crash tests (5%). A score of 88 or more can win Car of the Year (brand +12, fame +2).
+- On sale: price from 80% to 135% of fair, one ad campaign a year (billboards, TV, a famous driver, a race, a helicopter drop), one part change a year that also makes the car feel two years newer. Cars fade after two years, buzz fades by a third a year.
+- Factory: 2 to 8 assembly lines (one model each), three stages of robots (each −6% cost, morale −6), and a chief designer who replaces tired cars for you.
+- Seven car prompts. A faulty car brings up a recall choice first.
+- DEV console: finish cars in development, find a fault, perfect parts, max buzz, max factory, electric boom, new tastes.
+
+**How it works (code):**
+- Web: `web/src/work.js` → `MOTOR` table, `motor*` functions, `bizCarScreen`, `BIZ_PLAY.cars`. New `BIZ_PLAY` hooks: `first(b)` (urgent prompt), `words(b)` (extra words for prompts, here `{car}`). `web/src/screens2.js` → screen `bizcar`.
+- State in `b.play` {models[], draft, lines, bots, hot, next, want, green, boss, used, last, alarm}. Companies from old saves switch over the first time they are opened.
+- Swift: nothing yet.
+
+**Web ↔ Swift parity:** web only (Swift TODO: all of it).
+
+**Tests:** new `web/test/car_maker.js` (86 checks) passes, and so do `ceo_paths.js`, `ceo_deep.js`, `business_events.js`, `dev_business.js`, `movie_theater.js`, `art_filled.js`, `news_cards.js` and `open_slider.js`. Simulated yearly profit as a share of the startup cost: does nothing 0.05, leaves it to the chief designer 0.26, random designs 0.23, good designs with ads and more lines 0.67, an ordinary factory 0.45. Swift was not changed or compiled.
+
+**Files touched:** `web/src/work.js`, `web/src/screens2.js`, `web/test/car_maker.js`, `web/dist/index.html`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** motorcycles, boats, planes, bicycles and electronics still play the ordinary way. iPhone version.
+
+### Changed (a slider for how many locations to open or close) – 2026-12-26, Claude
+**What the owner asked for:** "Make this slider cause right now the only 2 options are 1 or as many as possible" (the Facilities popup).
+
+**What changed for the player:**
+- How many to open is a slider. It shows the number and the total cost while you drag ("2 · $10,400,000"), and it stops at what this year's limit and the company's money allow.
+- If the company can't pay for one, or can't pay for the whole yearly limit, the popup says so.
+- With three or more locations, Close one is now Close some, with its own slider and the money you get back. You always keep one.
+- No other picker in the game offered only 1 or the maximum.
+
+**How it works (code):**
+- Web: `web/src/ui.js` → range fields take `each` (value of one) and show `countText`; the input listener updates it. `web/src/work.js` → `facilities`, `openDo` (any number; "max" still works), new `close`, `closeDo` (`bzclose`).
+- Swift: nothing yet.
+
+**Web ↔ Swift parity:** web only (Swift TODO: the Facilities popup).
+
+**Tests:** new `web/test/open_slider.js` (15 checks) passes; `ceo_deep.js` (131) and `business.js` pass. Swift was not changed or compiled.
+
+**Files touched:** `web/src/ui.js`, `web/src/work.js`, `web/test/open_slider.js`, `web/test/business.js`, `web/dist/index.html`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** iPhone version.
 
 ### Added (dev console shortcuts for businesses) – 2026-12-26, Claude
 **What the owner asked for:** "Also make sure we add this stuff into the dev console so that it's able to be tested easily."
