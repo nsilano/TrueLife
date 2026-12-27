@@ -32,7 +32,7 @@ public struct Achievement: Identifiable {
 
 extension Game {
     public static let achCats: [(id: String, name: String, art: String)] = [("school", "School Days", "gradcap_black"), ("work", "Work", "briefcase"), ("money", "Money", "coins_stack"), ("home", "Homes and Wheels", "house"), ("family", "Love and Family", "heart"), ("pets", "Pets", "paw"), ("self", "Body and Mind", "brain"), ("travel", "Travel", "globe"), ("crime", "Crime", "handcuffs"), ("fame", "Fame", "fame_star"), ("biz", "Business", "chart_arrow"), ("legacy", "Legacy", "crown")]
-    public static let achTiers: [(id: String, name: String, hex: UInt)] = [("g", "Gold", 0xFFC857), ("s", "Silver", 0xC3D0E0), ("b", "Bronze", 0xD08B52)]
+    public static let achTiers: [(id: String, name: String, hex: UInt32)] = [("g", "Gold", 0xFFC857), ("s", "Silver", 0xC3D0E0), ("b", "Bronze", 0xD08B52)]
     /// Another new career or business only needs a line here: `y` for a yes or no, `n` for a number with a goal.
     static let achAll: [Achievement] = {
         var L: [Achievement] = []
