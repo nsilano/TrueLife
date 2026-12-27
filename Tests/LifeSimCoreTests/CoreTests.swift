@@ -6,7 +6,12 @@ final class CoreTests: XCTestCase {
         URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("TrueLife/Resources/Content")
     }
-    func makeGame() throws -> Game { Game(catalog: try Catalog.load(folder: contentFolder())) }
+    func makeGame() throws -> Game {
+        let g = Game(catalog: try Catalog.load(folder: contentFolder()))
+        // Most company tests are about what every company shares, so they use a plain one. Tests of the ways to play set this back to [].
+        g.plainBiz = Set(Game.bizPlays.keys).subtracting(["cinema", "cars", "foodtruck", "bakery", "icecream", "health", "pizzeria", "coffee", "steakhouse", "fastfood", "recordlabel", "publishing", "streaming"])
+        return g
+    }
 
     func testContentLoads() throws {
         let cat = try Catalog.load(folder: contentFolder())
@@ -3915,7 +3920,7 @@ extension CoreTests {
 
     /// Every business with its own way to play, walked page by page, button by button and year by year with fixed luck, against the web game (Tests/Fixtures/business.txt, made by web/tools/biz_fixture.js).
     func testBusinessesMatchTheWeb() throws {
-        let g = try makeGame(), url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures/business.txt")
+        let g = try makeGame(); g.plainBiz = []; let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures/business.txt")
         let web = try String(contentsOf: url, encoding: .utf8).split(separator: "\n", omittingEmptySubsequences: true).map { String($0).trimmingCharacters(in: .whitespaces) }
         var out: [String] = [], n = 0; let luck = [0.5, 0.12, 0.88, 0.31, 0.67, 0.02, 0.97]
         func say(_ x: String) { for l in x.components(separatedBy: "\n") { let t = l.trimmingCharacters(in: .whitespaces); if !t.isEmpty { out.append(t) } } }
@@ -4002,7 +4007,7 @@ extension CoreTests {
     }
     /// Every business opened from the test drawer, with every shortcut and every prompt it can get.
     func testBusinessShortcuts() throws {
-        let g = try makeGame(); adult(g); XCTAssertFalse(g.devBizCash().ok); XCTAssertEqual(g.bizIndustries.count, g.T("BIZ_IND").array.count)
+        let g = try makeGame(); g.plainBiz = []; adult(g); XCTAssertFalse(g.devBizCash().ok); XCTAssertEqual(g.bizIndustries.count, g.T("BIZ_IND").array.count)
         for i in g.bizIndustries {
             XCTAssertTrue(g.devBizOpen(i.id).ok, i.id); XCTAssertEqual(g.c.biz?.ind, i.id); XCTAssertTrue(g.devBizCash().ok); XCTAssertFalse(g.devBizList.isEmpty)
             for (k, _) in g.devBizSites { XCTAssertFalse(g.devBizSite(k).m.isEmpty) }

@@ -75,8 +75,8 @@ extension Game {
         let all: [BizPlay] = [BizCinema("cinema"), BizTalent("recordlabel"), BizTalent("publishing"), BizStreaming("streaming")] + food + make + ways
         return Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
     }()
-    func bizPlay(_ ind: String) -> BizPlay? { Game.bizPlays[ind] }
-    func bizPlay(_ b: Business?) -> BizPlay? { b.flatMap { x in Game.bizPlays[x.ind] } }
+    func bizPlay(_ ind: String) -> BizPlay? { plainBiz.contains(ind) ? nil : Game.bizPlays[ind] }
+    func bizPlay(_ b: Business?) -> BizPlay? { b.flatMap { bizPlay($0.ind) } }
     /// The way to play, once the company has switched over to it.
     func bizOwn(_ b: Business) -> BizPlay? { bizPlay(b).flatMap { $0.has(b) ? $0 : nil } }
     func bizJ(_ ind: String) -> JSON { bizPlay(ind) == nil ? .null : T("BIZ_PLAY")[ind] }
