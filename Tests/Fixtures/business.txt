@@ -10220,7 +10220,7 @@ b Build it / Never mind
 > appDo
 no Not right now|The company needs $1,000,000.
 capital 163200 value 0 tip You're missing an app that half of your customers would use.
-plan 79338311 69999535
+plan 79338311 112293938
 rates 1.0200 1.0000 0.4662 1.1570
 turn 79338311 112293938 23266800 -10.467
 - Subscribers=1.2M (+1.2M)
@@ -11386,7 +11386,7 @@ b Build it / Never mind
 > appDo
 no Not right now|The company needs $1,000,000.
 capital -9525627 value 3218079 tip You charge more than people think it's worth.
-plan 19424075 31819003
+plan 19424075 33299051
 rates 1.2645 1.0000 1.0303 2.8140
 turn 19424075 33299051 0 -7.867
 - Subscribers=151K (+59K)
@@ -12408,7 +12408,7 @@ b Build it / Never mind
 > appDo
 yes Launched|Watch Together: friends bring friends.
 capital 24551600 value 0 tip Hardly anybody knows your name yet. Advertise more.
-plan 9030768 14700810
+plan 9030768 23461786
 rates 1.1667 1.0000 0.8046 2.1917
 turn 9030768 23461786 7592000 -10.467
 - Subscribers=2.0M (+2.0M)
@@ -13430,7 +13430,7 @@ b Build it / Never mind
 > appDo
 no Not right now|The company needs $1,000,000.
 capital 163200 value 0 tip You're missing an app that half of your customers would use.
-plan 79338311 69999535
+plan 79338311 112293938
 rates 1.0200 1.0000 0.4662 1.1570
 turn 79338311 112293938 23266800 -10.467
 - Subscribers=1.2M (+1.2M)
@@ -14596,7 +14596,7 @@ b Build it / Never mind
 > appDo
 no Not right now|The company needs $1,000,000.
 capital -9525627 value 3218079 tip You charge more than people think it's worth.
-plan 19424075 31819003
+plan 19424075 33299051
 rates 1.2645 1.0000 1.0303 2.8140
 turn 19424075 33299051 0 -7.867
 - Subscribers=151K (+59K)
@@ -15713,7 +15713,7 @@ b Build it / Never mind
 > appDo
 no Not right now|The company needs $1,000,000.
 capital -23400603 value 4137794 tip You charge more than people think it's worth.
-plan 25692140 106549320
+plan 25692140 119086459
 rates 1.0647 1.0000 0.5694 1.4909
 turn 26358970 120699508 0 -13.767
 - Subscribers=214K (+96K)
@@ -16760,7 +16760,7 @@ b Build it / Never mind
 > appDo
 no Not right now|The company needs $1,000,000.
 capital -117741141 value 6577001 tip You're missing an app that half of your customers would use.
-plan 31920012 678655714
+plan 31920012 1006848115
 rates 1.0879 1.0000 0.6228 1.6560
 turn 28682538 932618511 0 -6.567
 - Subscribers=440K (+252K)

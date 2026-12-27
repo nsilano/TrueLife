@@ -9351,8 +9351,8 @@ const stLandWorth=n=>STREAM.land[n].hh*STREAM.land[n].tol;
 // Can a year be run without touching anything? Yes: real=false gives next year's guess.
 function stYear(b,m,real){
  const p=b.play,U=stU(b),run=stRun(b),demand=(.65+m.d.streaming/100*.7)*(1.2-m.c.streaming/100*.4),down=real&&p.down?1:0,svc=stService(b,down),reach=stReach(b),pr=p.promo&&STREAM.promo[p.promo],share=STREAM.share[p.share],names=Object.keys(p.mk),worth=stSum(names.map(stLandWorth)),adv=stAdMoney(b)/U;
- const out={rev:0,ads:0,join:0,left:0,swap:0,land:{},earn:{},bill:0,ops:0,sales:0},riv=real?p.riv:p.riv.map(r=>({...r,s:{...r.s}}));
- for(const n of names){const k=real?p.mk[n]:{...p.mk[n],s:[...p.mk[n].s]},L=STREAM.land[n],A=stAppeal(b,n),room=stRoom(b,n),tol=stTol(b,n),P=stPlans(b,n),split=stSplit(b,P),price=stBlend(b,P),R=riv.filter(r=>stRivalIn(r,n)>0),spend=adv*stLandWorth(n)/worth,x=spend/(L.hh*3.12e6);
+ const out={rev:0,ads:0,join:0,left:0,swap:0,land:{},earn:{},bill:0,ops:0,sales:0},riv=real?p.riv:p.riv.map(r=>({...r,s:{...r.s}})),mk=real?p.mk:Object.fromEntries(names.map(n=>[n,{...p.mk[n],s:[...p.mk[n].s]}]));
+ for(const n of names){const k=mk[n],L=STREAM.land[n],A=stAppeal(b,n),room=stRoom(b,n),tol=stTol(b,n),P=stPlans(b,n),split=stSplit(b,P),price=stBlend(b,P),R=riv.filter(r=>stRivalIn(r,n)>0),spend=adv*stLandWorth(n)/worth,x=spend/(L.hh*3.12e6);
   const eff=stSum(R.map(r=>stRivalIn(r,n)/room*(.7+.6*r.st/100))),rf=Math.max(.2,1-.6*eff),pf=Math.min(1.6,2/(1+Math.pow(price/tol,2.5))),base=.2*Math.min(1,Math.pow(20/L.hh,.7)),fresh=1+Math.min(.4,p.titles.filter(t=>t.age<1).reduce((t,x)=>t+x.q/1000,0));
   const adsUp=(p.app.party?1.06:1)*share[1]*(stLive(b,n)?1.1:1)*(1+(b.brand||0)/400),go=.0027*Math.min(1,Math.pow(20/L.hh,.3))*A.a*pf*(1+.6*(1-Math.exp(-x)))*rf*reach*svc*run*demand*fresh*adsUp,lose=stRate(stLeave(b,n,A.a,svc)),sw=R.map(r=>A.a*reach-r.st/100+.6*stLimit(-.5,(tol*STREAM.rival[r.id][3]*r.lv-P[1])/Math.max(1,tol*STREAM.rival[r.id][3]*r.lv),.5)+.5*(svc-1)+(run-1)*.4);
   let rev=0,ads=0,join=0,left=0,swap=0;const own0=stIn(k);
@@ -9366,8 +9366,9 @@ function stYear(b,m,real){
    join+=add_+inn;left+=gone+outs;swap+=inn-outs;const e=Math.exp(-x);k.a=stLimit(0,k.a+(1-k.a)*((1-e)*.16*(.8+stCrew(b,"Support Rep")/250)+own/room*.05+(on&&p.promo==="blitz"?.03:0))-k.a*.015,1)}
   out.rev+=rev;out.ads+=ads;out.join+=join;out.left+=left;out.swap+=swap;out.ops+=(208e3+Math.min(L.hh*312e3,1.2e6+rev*.06))*(1-(k.w||0)/52);out.land[n]={rev:rev+ads,join,left,end:stIn(k),was:own0,rate:lose};
   for(const [t,v] of A.own)out.earn[t.id]=(out.earn[t.id]||0)+(rev+ads)*v/A.sum}
- out.sales=(out.rev+out.ads)*U;const o=stOwnShare(b),host=STREAM.host[p.host][1],apps=Object.keys(p.app).length,langs=new Set(names.map(n=>STREAM.land[n].lang).filter(x=>x!=="English")).size;
- out.cost={Shelf:stLibCost(b),"Shows and films":p.spent||0,Streaming:out.bill*U*(host*(1-o)+.45*o),Countries:out.ops*U,Advertising:stAdMoney(b),"App and office":out.sales*.1+(p.app.phone?out.rev*U*.08:0)+stM(b,.35)*apps+stM(b,2)*p.dc,"Subtitles and dubs":Math.round(stM(b,.35)*STREAM.dub[p.dub][1]*langs*(1+STREAM.size[p.lib][1]/300)),"Keeping people":out.sales*(p.help?.02:0),"Star shares":stSum(p.titles.filter(t=>t.cut).map(t=>(out.earn[t.id]||0)*U*t.cut))};
+ // Bills follow the audience at the end of the year, so the forecast uses the one it expects by then.
+ const end=real?b:{...b,play:{...p,mk}};out.sales=(out.rev+out.ads)*U;const o=stOwnShare(end),host=STREAM.host[p.host][1],apps=Object.keys(p.app).length,langs=new Set(names.map(n=>STREAM.land[n].lang).filter(x=>x!=="English")).size;
+ out.cost={Shelf:stLibCost(end),"Shows and films":p.spent||0,Streaming:out.bill*U*(host*(1-o)+.45*o),Countries:out.ops*U,Advertising:stAdMoney(b),"App and office":out.sales*.1+(p.app.phone?out.rev*U*.08:0)+stM(b,.35)*apps+stM(b,2)*p.dc,"Subtitles and dubs":Math.round(stM(b,.35)*STREAM.dub[p.dub][1]*langs*(1+STREAM.size[p.lib][1]/300)),"Keeping people":out.sales*(p.help?.02:0),"Star shares":stSum(p.titles.filter(t=>t.cut).map(t=>(out.earn[t.id]||0)*U*t.cut))};
  for(const k in out.earn)out.earn[k]=Math.round(out.earn[k]*U);out.costs=Math.round(stSum(Object.values(out.cost)));out.sales=Math.round(out.sales);return out}
 // ---- Titles ----
 function stTitle(p,g,pool){const all=pool||STREAM.names[g].split(";"),left=all.filter(x=>!p.used.includes(x));const x=pick(left.length?left:all);p.used.push(x);if(p.used.length>160)p.used.shift();return x}
@@ -14574,7 +14575,7 @@ document.addEventListener("touchend",ev=>{if(!ui.riot||!riotTouch)return;const t
 
 // A phone can keep an old copy of the game open for days. Coming back to it asks the website for the newest build and reloads if there is one.
 // BUILD is filled in by build.py. The life is saved first, and nothing happens in the middle of a game, an exam or setting up a new life.
-const BUILD="0e84abad5cb5";
+const BUILD="efcc8ccdd5f3";
 async function freshen(){if(!BUILD||!/^http/.test(location.protocol)||document.hidden||ui.freshing)return;ui.freshing=true;
  try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"}),v=r.ok?(await r.text()).trim():"",busy=ui.setup||ui.blank||ui.casino||ui.race||ui.riot||ui.exam||ui.emi||ui.busy||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||"");
   // One try per version, so a half-finished deploy can never cause a loop.

@@ -199,10 +199,9 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ### Next steps (in priority order)
 0e. Swift: Investments (entry "Investments"). Nothing done yet; the tables are plain data.
-0d. Swift: port `BIZ_PAY`, the pay slider, `payFix` for old saves, and the `bizrun` page (entry "Real wages"). `Tests/Fixtures/business.txt` still holds the web numbers from before the real wages (web f024539). Make it again with `node web/tools/biz_fixture.js` in the push that ports them, not before, or `testBusinessesMatchTheWeb` fails.
+0d. Swift: port `BIZ_PAY`, the pay slider, `payFix` for old saves, and the `bizrun` page (entry "Real wages"). `Tests/Fixtures/business.txt` still holds the web numbers from before the real wages (web f024539, plus the streaming forecast fix). Make it again with `node web/tools/biz_fixture.js` in the push that ports them, not before, or `testBusinessesMatchTheWeb` fails.
 0c. Swift: port Sell Locations, warehouses and plants, online shops and the country rules (`SITE`, `WEB_LAW`, `WEB_LVL`, `bizFlow`, `siteAct`), then the last 77 businesses: `MAKE`, `WAY`, the `wayAdd` data and the `bizway` page. Until then they keep products and production plans on iPhone. `world.json` was deliberately NOT exported again after they landed, because the tables would name ways to play that Swift doesn't have; export it in the push that adds them. Add their ids to `DONE` in `web/tools/biz_fixture.js` one by one as they are ported.
 0b. Give the other businesses their own way to play, in batches the owner approves. Every new one also needs a `BizPlay` subclass in Swift (`TrueLife/Core/BizPlay.swift` explains the parts).
-0. Streaming service (web + Swift, the same in both): the forecast prices the shelf by today's audience, but the year's bill uses the audience at the end of the year, so a fast-growing service pays far more than it was told (18.4 million forecast, 60.6 million billed in one test). Changing it changes the balance, so ask the owner.
 0. Run the iPhone tour again (`[tour]` in a commit message, `[tour small]` for an iPhone SE) after the next big screen change. A real iPhone or TestFlight needs an Apple developer account, signing and a real bundle id.; burnout and sabbaticals are not wanted.
 - Owner decides two balance questions from the 20,000-life playtest: acting pays far more than any other path, and some prompts repeat a lot ("Fit to film?", prison contraband).
 - Owner picks the next Acting/Business ideas from the list Claude sends in chat (new features, not fixes). Then build the owner's own version of the Business career.
@@ -237,6 +236,25 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ## [Unreleased]
 
+### Fixed (Streaming forecast bills the audience it expects) – 2026-12-27, Claude
+**What the owner asked for:** known bugs can be fixed and pushed without asking. Found while porting the streaming service to iPhone.
+
+**What changed for the player:**
+- The yearly forecast of a streaming service now works out the shelf and the server bill with the audience it expects at the end of the year. Before, it used today's audience, so a fast-growing service was billed far more than it was told (18.4 million forecast, 60.6 million billed in one test).
+- What a year really costs has not changed.
+
+**How it works (code):**
+- Web: `web/src/work.js` → `stYear` keeps its guess per country in `mk` and bills `end`, a copy of the company with that audience.
+- Swift: `TrueLife/Core/Streaming.swift` → `stYear` puts the year-end audience in `end` for a forecast too.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** new check in `web/test/streaming.js` (all pass) and in `testBusinessShortcuts`. `Tests/Fixtures/business.txt` was made again from the web code before the real wages plus this fix; only 7 forecast lines changed, and `testBusinessesMatchTheWeb` passes. Checked on Linux; not built on a Mac yet (no screens changed).
+
+**Files touched:** `web/src/work.js`, `web/dist/index.html`, `web/dist/version.txt`, `web/test/streaming.js`, `TrueLife/Core/Streaming.swift`, `Tests/LifeSimCoreTests/CoreTests.swift`, `Tests/Fixtures/business.txt`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** None.
+
 ### Added (iPhone catch-up, batch 2: everything up to the first 13 businesses) – 2026-12-27, Claude
 **What the owner asked for:** "I also want you to match the iPhone game to the web game because, again, that's a priority."
 
@@ -263,7 +281,7 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 **Files touched:** `TrueLife/Core/` (new: `Achievements`, `BizPlay`, `CarMaker`, `Cinema`, `Judge`, `JudgeCourt`, `Kitchen`, `Links`, `Pages`, `Streaming`, `StreamingActs`, `Talent`; changed: `Acting`, `ActingDepth`, `Actions`, `Aging`, `Business`, `BusinessDepth`, `Careers`, `Casino`, `Content`, `Country`, `Dev`, `Directing`, `DirectorScripts`, `Events`, `Extras`, `Game`, `Generations`, `Grave`, `Justice`, `Market`, `Martial`, `Meet`, `Menu`, `Models`, `People`, `PrisonLife`, `Races`, `School`, `Work`, `Writing`), `TrueLife/Views/` (`BlockPage` new; `BusinessScreens`, `Components`, `DevConsole`, `MainView`, `MenuScreens`, `PeopleScreens`, `RaceViews`, `RootView`, `Screens`, `WorkScreens`), `TrueLife/App/GameStore.swift`, `TrueLife/Resources/Content/world.json`, `Tests/LifeSimCoreTests/CoreTests.swift`, `Tests/ScreenTour/ScreenTour.swift`, `Tests/Fixtures/business.txt`, `web/src/work.js`, `web/dist/index.html`, `web/tools/export_world.js`, `web/tools/biz_fixture.js`, `CHANGELOG.md`.
 
-**Not done / follow-ups:** The last 77 businesses still play the ordinary way on iPhone, and it has no warehouses, online shops or Sell Locations row yet (Next steps 0c), nor the real wages and pay slider (0d). The streaming shelf bill in Next steps 0. On an iPhone SE the director's Budget and Start Filming prompts still scroll to reach the last buttons. Not run on a real iPhone.
+**Not done / follow-ups:** The last 77 businesses still play the ordinary way on iPhone, and it has no warehouses, online shops or Sell Locations row yet (Next steps 0c), nor the real wages and pay slider (0d). On an iPhone SE the director's Budget and Start Filming prompts still scroll to reach the last buttons. Not run on a real iPhone.
 
 ### Added (Investments) – 2026-12-27, Claude
 **What the owner asked for:** implement investments, roughly matching the structure of the ten reference screenshots, in our own theme, with room to go deeper later.

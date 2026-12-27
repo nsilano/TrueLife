@@ -3993,6 +3993,8 @@ extension CoreTests {
         }
         _ = g.devBizOpen("cinema"); g.c.ach = nil; _ = g.achCheck(); XCTAssertTrue(g.ach.has("cinema")); XCTAssertFalse(g.ach.has("numberone"))
         _ = g.devBizOpen("streaming"); _ = g.devBizPlay("s50"); _ = g.achCheck(); XCTAssertTrue(g.ach.has("viewers"))
+        // The forecast bills the audience it expects by the end of the year, like the real year does.
+        do { let b = g.c.biz!, y = g.stYear(b, g.bizMarket(), false); var end = b; end.stream?.mk = y.mk; XCTAssertNotEqual(g.stSubs(end), g.stSubs(b)); XCTAssertEqual(y.cost[0].1, Double(g.stLibCost(end)), accuracy: 1); XCTAssertNotEqual(y.cost[0].1, Double(g.stLibCost(b))) }
         _ = g.devBizOpen("coffee"); _ = g.devBizFood("best"); _ = g.achCheck(); XCTAssertTrue(g.ach.has("gourmet"))
         for (k, d) in [("none", 0), ("biz", 1), ("mba", 2), ("field", 3)] { XCTAssertTrue(g.devDegree(k).ok); XCTAssertEqual(g.c.ed.degrees.count, d) }
         // A bakery from before bakeries had menus switches over when its page is opened.

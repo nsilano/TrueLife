@@ -165,8 +165,8 @@ extension Game {
             k.w = nil; k.rev = jsRound((rev + ads) * U); out.mk[i] = k; for (j, r) in who.enumerated() { out.riv[r].s[n] = rs[j] }
         }
         out.sales = (out.rev + out.ads) * U; for k in out.earn.keys { out.earn[k]! *= U }
-        // The bill is for the audience you have when the year ends.
-        var end = b; if real { end.stream?.mk = out.mk }
+        // Bills follow the audience at the end of the year, so the forecast uses the one it expects by then.
+        var end = b; end.stream?.mk = out.mk
         let o = stOwnShare(end), host: Double = out.bill * U * (stHost(b)[1].double * (1 - o) + 0.45 * o), phone: Double = p.app.contains("phone") ? out.rev * U * 0.08 : 0
         let office: Double = out.sales * 0.1 + phone + Double(stM(b, 0.35) * p.app.count + stM(b, 2) * p.dc), stars = p.titles.reduce(0.0) { $0 + (out.earn[$1.id] ?? 0) * ($1.cut ?? 0) }
         out.cost = [("Shelf", Double(stLibCost(end))), ("Shows and films", Double(p.spent)), ("Streaming", host), ("Countries", out.ops * U), ("Advertising", Double(stAdMoney(b))), ("App and office", office),
