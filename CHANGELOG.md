@@ -275,9 +275,9 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 **Tests:** The whole web suite (172 test files) passed on the live version before the fixes, apart from three that could not find repository files in the copied folder they ran in and `work.js` (gift car, fails by chance); all four pass now. After the fixes, 19 test files were run, all passing except `news_cards.js`, which failed once by chance and then passed three times in a row. Three new checks, in `talent.js` and `judge.js`. Stress runs: engine-only play of all 90 businesses and the judge, including hired CEOs, public companies, up to 200 locations, prison and heirs, plus random taps on the real screens for business, judge, acting, directing, crime and family. High against low for each of the 8 stats: high is better for average wealth in every one.
 
-**Files touched:** CHANGELOG.md, web/src/work.js, web/src/ui.js, web/dist/index.html, web/test/talent.js, web/test/judge.js.
+**Files touched:** CHANGELOG.md, web/src/work.js, web/src/ui.js, web/dist/index.html, web/test/talent.js, web/test/judge.js, android/app/src/androidTest/java/com/example/truelife/GameTest.kt.
 
-**Not done / follow-ups:** None.
+**Not done / follow-ups:** the Android check on GitHub had been failing at random since 54ce16d. Its ten-year tapper (`GameTest.kt`, `livesTenYears`) got stuck picking from the move list in a school fight, about 1 life in 10, or when the child died young. It now skips the list and starts another life after a death; checked in desktop Chromium on forced deaths and ordinary lives. The game itself was fine.
 
 ### Added (Record labels and publishers play their own way) – 2026-12-26, Claude
 **What the owner asked for:** every kind of business should play differently, "so players are more inclined to try different business paths". This is the talent batch of the plan.

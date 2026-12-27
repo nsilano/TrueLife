@@ -78,12 +78,15 @@ class GameTest {
         startLife()
         val years = "document.querySelectorAll('#log .yr').length"
         val before = js(years).toInt()
-        // Answer whatever comes up (a "ddt" button only opens a dropdown, so tapping it would never finish), then press Age, until ten more years are in the timeline.
+        // Answer whatever comes up, then press Age, until ten more years are in the timeline. "ddt" and "ddp" only open a list and pick from it
+        // (a school fight has one), so tapping them would never finish. About 1 child in 100 dies before ten: then start another life.
         val end = SystemClock.uptimeMillis() + 400_000 // the emulator is slow; this takes about three minutes
         while (js(years).toInt() < before + 10) {
             assertTrue("stuck: ${js("document.body.innerText.slice(0,600)")}", SystemClock.uptimeMillis() < end)
-            js("""(() => { const m = document.getElementById('modal');
-                const b = m.hidden ? document.getElementById('age') : m.querySelector('[data-a]:not(:disabled):not([data-a="ddt"])'); if (b && !b.disabled) b.click() })()""")
+            js("""(() => { const m = document.getElementById('modal'), c = document.getElementById('cover'), age = document.getElementById('age');
+                const b = !m.hidden ? m.querySelector('[data-a]:not(:disabled):not([data-a="ddt"]):not([data-a="ddp"])')
+                    : c.hidden ? age : c.querySelector('[data-a="born"]') || c.querySelector('[data-a="quicklife"]') || c.querySelector('[data-a="graveok"]');
+                if (b && !b.disabled) b.click() })()""")
             SystemClock.sleep(120)
         }
         assertEquals("null", js("document.querySelector('.err')"))
@@ -128,7 +131,7 @@ class GameTest {
         waitFor("document.querySelectorAll('#log .yr').length > 1")
         js("(() => { let b; while (!document.getElementById('modal').hidden && (b = document.querySelector('#modal [data-a]:not(:disabled):not([data-a=ddt])'))) b.click() })()")
         tap("#menub")
-        tap("""#pgbody [data-a="newlife"]""")
+        tap("""#pgbody [data-a="quicklife"]""")
         startLife()
         val second = js(name)
         app.moveToState(Lifecycle.State.CREATED)
