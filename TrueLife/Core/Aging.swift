@@ -372,6 +372,7 @@ extension Game {
         let a = c.age
         var inc: [FinRow] = [], exp: [FinRow] = []
         employeeActions = []; staffRenew(&exp); staffSocial()
+        let iv = invYear()
         if let j = c.job { inc.append(FinRow(name: jobTitle(j), amount: j.vol ? jsRound(Double(j.salary) * (0.35 + rnd() * 1.5)) : j.salary)) }
         let acting = actingUntaxed()
         if acting > 0 { inc.append(FinRow(name: "Acting income (after commission)", amount: acting)) }
@@ -383,6 +384,7 @@ extension Game {
         c.bizPay = nil; c.bizDiv = nil; c.dirPay = nil; c.actor?.legacyPay = nil
         var royal = 0
         if var y = c.royal { royal = y.pay; inc.append(FinRow(name: "Residuals from " + y.from, amount: royal)); y.left -= 1; c.royal = y.left <= 0 ? nil : y }
+        if iv.cash > 0 { inc.append(FinRow(name: "Dividends and interest", amount: iv.cash)) }
         if c.retired && c.pension > 0 { inc.append(FinRow(name: "Pension", amount: c.pension)) }
         if statePension > 0 { inc.append(FinRow(name: a >= 65 ? "Senior benefits" : "State pension", amount: statePension)) }
         else if a >= 18 && ci["un"].int > 0 && !hasWork && c.biz == nil && !c.retired && !inCollege && c.prison == nil && homeKind != "parents" && a < ci["pen"][0].int { inc.append(FinRow(name: "Unemployment assistance", amount: ci["un"].int)) }
@@ -515,11 +517,7 @@ extension Game {
                 queueP(p)
             }
         }
-        var ret = 0
-        if c.invest > 0 {
-            let r = 0.07 + 0.05 * pull("invest") + (rnd() + rnd() + rnd() - 1.5) * 0.28
-            ret = jsRound(Double(c.invest) * r); c.invest = max(0, c.invest + ret)
-        }
+        let ret = iv.ret
         staffInvest()
         if c.home.value > 0 {
             if c.home.cond != nil { c.home.cond = max(5, c.home.cond! - ri(1, 4)) }
@@ -543,7 +541,7 @@ extension Game {
         }
         let actions = employeeActions ?? []; employeeActions = nil
         if !actions.isEmpty { write("Employee Actions · \(actions.count) action\(actions.count > 1 ? "s" : "")", summarizeEmployeeActions(actions)) }
-        if ret != 0 { write(ret > 0 ? "Your investments grew by \(Fmt.money(ret))." : "Your investments lost \(Fmt.money(-ret)) in a rough market.") }
+        if ret != 0 { write(ret > 0 ? "Your investments grew by \(Fmt.money(ret))." : "Your investments lost \(Fmt.money(-ret)) in a rough market.", iv.rows.count > 1 ? iv.rows.map { "• \($0.0): \(Fmt.signedMoney(jsRound($0.1)))" }.joined(separator: "\n") : nil) }
         bankrupt()
     }
 
@@ -551,7 +549,7 @@ extension Game {
         if c.age < 18 || c.money >= 0 { return }
         let income = (c.job?.salary ?? 0) + (c.retired ? c.pension : 0) + (c.biz.map { bizTake($0) } ?? 0) + actingIncome + dirIncome
         if Double(-c.money) < max(40000, Double(income) * 1.5) { return }
-        c.money += c.invest; c.invest = 0
+        invCashOut()
         // A healthy company covers its owner: shares are sold if it's public, otherwise it borrows. Only a debt it can't carry costs you the company.
         if c.money < 0, var b = c.biz, b.hired != true {
             let n = -c.money, cap = bizCapValue(b)

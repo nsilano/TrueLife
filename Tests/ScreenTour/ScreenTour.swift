@@ -118,6 +118,22 @@ struct Tour {
         add("biz_company") { g.c.money = 90_000_000; g.c.job = nil; _ = g.bizAction("found|coffee"); _ = g.bizAction("foundDo|coffee"); clean(); store.navRequest = .biz("company"); store.changed() }
         open("biz_staff", .biz("staff"))
         for i in 0..<3 { add("biz_year_\(i)") { g.c.st.health = 90; store.ageUp() } }
+        // Investments: every page, one prompt of each kind, the newspaper, the advisor and a sale
+        add("inv_empty") { life(34, money: 2_500_000); g.c.job = nil; g.c.biz = nil; g.c.inv = nil; g.s.mkt = nil; clean(); g.c.money = 2_500_000; store.navRequest = .invest; store.changed() }
+        for k in ["stock", "coin", "penny", "fund"] {
+            open("inv_list_" + k, .page("invlist|" + k))
+            add("inv_buy_" + k) { if let a = g.mkt().L.first(where: { $0.k == k }) { store.run { g.pageAct("inv:view|\(a.i)") } } }
+        }
+        open("inv_bonds", .page("invbonds")); add("inv_buy_bond") { store.run { g.pageAct("inv:bond|b2") } }
+        for (n, x) in [("news", "news"), ("opinion", "opinion"), ("answer", "ask|"), ("advisor", "adv")] { add("inv_" + n) { store.run { g.pageAct("inv:" + x, [0]) } } }
+        add("inv_advisor_hired") { _ = g.devInv("honest"); store.run { g.pageAct("inv:adv") } }
+        add("inv_put") { store.run { g.pageAct("inv:advPut") } }
+        add("inv_mine") { _ = g.devInv("some"); _ = g.devInv("next"); g.notices = []; clean(); store.navRequest = .page("invmine"); store.changed() }
+        add("inv_sell") { if let a = g.invHoldings.first { store.run { g.pageAct("inv:sell|\(a.0.i)") } } }
+        add("inv_sold") { if let a = g.invHoldings.first { store.run { g.pageAct("inv:sellDo|\(a.0.i)", [10]) } } }
+        add("inv_mine_bond") { if let b = g.c.inv?.bonds.first { store.run { g.pageAct("inv:mine|" + b.i) } } }
+        add("inv_yen") { g.c.country = "Japan"; g.mkt(); store.navRequest = .page("invlist|penny"); store.changed() }
+        add("inv_yen_done") { g.c.country = "United States"; g.mkt(); store.changed() }
         // Businesses with their own way to play: the company page, each page of theirs and a few prompts
         for (id, cheat, pages, asks) in [("cinema", "", 3, 5), ("cars", "", 2, 5), ("coffee", "", 2, 5), ("recordlabel", "star", 3, 5), ("streaming", "s50", 7, 8), ("drones", "", 2, 3)] + ["brewery", "softdrinks", "nightclub", "casino", "flowers", "clothing", "salon", "construction", "hotel", "airline", "apps", "games", "pharma", "mining", "solar", "farm", "themepark", "rockets"].map({ ($0, "", 2, 4) }) {
             func rows() -> [PageRow] { (g.bizPlayBlocks ?? []).compactMap { if case .row(let r) = $0 { return r }; return nil } }

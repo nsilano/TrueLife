@@ -116,6 +116,14 @@ struct DevConsole: View {
                     pickMenu("Test of character", g.devTests.enumerated().map { ("\($0.offset)", $0.element) }) { k in go { g.devJudge("test|" + k) }; if g.s.pending != nil { open = false } }
                 }
 
+                head("Investments")
+                Text(g.devInvLine).font(Theme.font(12)).foregroundStyle(Theme.muted)
+                FlowRow {
+                    ForEach(Game.devInvs, id: \.0) { x in
+                        chip(x.1) { go { g.devInv(x.0) }; if !g.notices.isEmpty { store.modalQueue = g.notices; g.notices = []; store.modal = store.modalQueue.removeFirst(); open = false } }
+                    }
+                }
+
                 head("Business")
                 Text(store.c.biz.map { "\($0.name) · \(g.bizInd($0.ind).name) · know-how \(g.bizKnow(g.bizInd($0.ind)))/100" } ?? "No company yet").font(Theme.font(12)).foregroundStyle(Theme.muted)
                 pickMenu("Open one free", g.bizIndustries.map { ($0.id, $0.name) }.sorted { $0.1 < $1.1 }) { k in go { g.devBizOpen(k) } }

@@ -270,13 +270,17 @@ public struct PurchaseInfo: Equatable {
     public var rangeMin = 0, rangeMax = 0, rangeVal = 0
     /// A slider that counts things instead of money: what each one costs. `rangeLines` are the lines under it for a number: name, value, and whether it is bad news.
     public var rangeEach: Int? = nil
+    /// The same for shares and coins, whose price can have cents.
+    public var rangePrice: Double? = nil
+    /// Drawn picture, price chart and newspaper headlines (investments).
+    public var pic: RowPic? = nil, chart: InvAsset? = nil, paper: [String] = [], paperName = ""
     public var rangeLines: ((Int) -> [(String, String, Bool)])? = nil
     /// The number is an amount of money even though it has lines under it, and it moves in these steps.
     public var rangeMoney = false, rangeStep = 1
     /// The largest number that can be typed in, when it is more than the slider's end shows.
     public var rangeCap: Int? = nil
     /// Big ranges use the gentle curve.
-    public var rangeCurved: Bool { rangeEach != nil ? rangeMax > 150 : rangeMax > rangeMin * 50 }
+    public var rangeCurved: Bool { rangeEach != nil || rangePrice != nil ? rangeMax > 150 : rangeMax > rangeMin * 50 }
     /// Sliders that share one pot of money: (name, starting percent). `formLabel` names what is left over.
     public var split: [(String, Int)] = []
     public var splitTotal = 0

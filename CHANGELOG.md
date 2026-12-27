@@ -6,9 +6,9 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- **The iPhone app is level with the web game as of 2026-12-27 except for Investments (Next steps 0e).** `Tests/Fixtures/business.txt` (made by `python3 web/build.py` and then `node web/tools/biz_fixture.js`) holds what the web game shows for all 90 businesses; `testBusinessesMatchTheWeb` must get the same lines. Run the tool again after changing anything in the businesses, then fix Swift until the test passes.
+- **The iPhone app is level with the web game as of 2026-12-27, Investments included.** `Tests/Fixtures/business.txt` (made by `python3 web/build.py` and then `node web/tools/biz_fixture.js`) holds what the web game shows for all 90 businesses; `testBusinessesMatchTheWeb` must get the same lines. Run the tool again after changing anything in the businesses, then fix Swift until the test passes.
 - **Opening locations hires nobody (web + Swift):** the Facilities popup shows the cost to open and to keep them each year (`bizKeep`, `SLIDE_SUM`, `sumRows`), and staff is hired only under Hire Staff, which says how many people you are short (`bizHeadsText`). Test: `web/test/open_slider.js`.
-- **Investments (web only, 2026-12-27):** bonds, crypto, funds, penny stocks, stocks, a financial advisor, a newspaper and opinions, in Assets > Investments (no longer locked). Market, prompts and pictures are at the end of `web/src/loans.js` (`mkt`, `mktStep`, `invYear`, `invAction`), screens in `web/src/ui.js`. The market is `S.mkt`, holdings are `c.inv`, and Whole Market Fund money is still `c.invest`. Count invested money with `invAll()`, never `c.invest` alone. Test: `web/test/investments.js`.
+- **Investments (web + Swift):** bonds, crypto, funds, penny stocks, stocks, a financial advisor, a newspaper and opinions, in Assets > Investments (no longer locked). Market, prompts and pictures are at the end of `web/src/loans.js` (`mkt`, `mktStep`, `invYear`, `invAction`), screens in `web/src/ui.js`. The market is `S.mkt`, holdings are `c.inv`, and Whole Market Fund money is still `c.invest`. Count invested money with `invAll()`, never `c.invest` alone. In Swift: `Core/Invest.swift` (market, year), `Core/InvestMenu.swift` (prompts, pages), `Views/InvestViews.swift` (coin and bond pictures, chart, newspaper, price strip), saves `s.mkt` and `c.inv`, count with `invAll`. After any change on web: `python3 web/build.py`, `node web/tools/invest_fixture.js`, then fix Swift until `testInvestmentsMatchTheWeb` passes. Test: `web/test/investments.js`.
 - **Real wages, pay as a slider, and a short company page (web + Swift):** `BIZ_PAY` in `web/src/work.js` holds each business's US average pay and the fewest people a location needs; read wages through `bizWage`/`payLevel`, crews through `bizPer`/`bizMost` (never a fixed 4 or 6). The company page shows only products and one "new" row (`BIZ_MAIN`); every other row of a business goes to the "Run the ..." page by itself (`bizSplit`, screen `bizrun`). A new way to play needs a line in `BIZ_MAIN`. Test: `web/test/payroll.js`.
 - **Warehouses, plants, online shops and selling locations (web + Swift):** `SITE` says which businesses have a warehouse or plant and how far they can sell online, `WEB_LAW` holds the real rules by country. Sales go through `bizFlow` (never `b.locs`), size through `bizReach`. `b.wh`, `b.web` and `b.over` are the new save fields; a company without `b.wh` starts with as many as it needs. Test: `web/test/business_sites.js`.
 - **The website's copy updates itself (web only, 2026-12-27):** `build.py` writes `web/dist/version.txt` and fills in `BUILD`; `freshen()` at the end of `web/src/ui.js` checks it when the player comes back. Commit `version.txt` with `index.html`. Test: `web/test/fresh_copy.js`.
@@ -199,7 +199,6 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ### Next steps (in priority order)
 0f. Look at the `bizplay_*` pictures of the next `[tour]` Mac build (batch 3 was pushed before a Mac was free).
-0e. Swift: Investments (entry "Investments"). Nothing done yet; the tables are plain data.
 0. Run the iPhone tour again (`[tour]` in a commit message, `[tour small]` for an iPhone SE) after the next big screen change. A real iPhone or TestFlight needs an Apple developer account, signing and a real bundle id.; burnout and sabbaticals are not wanted.
 - Owner decides two balance questions from the 20,000-life playtest: acting pays far more than any other path, and some prompts repeat a lot ("Fit to film?", prison contraband).
 - Owner picks the next Acting/Business ideas from the list Claude sends in chat (new features, not fixes). Then build the owner's own version of the Business career.
@@ -233,6 +232,30 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (Investments on iPhone) – 2026-12-27, Claude
+**What the owner asked for:** "I also want you to match the iPhone game to the web game because, again, that's a priority."
+
+**What changed for the player:**
+- iPhone: Assets > Investments is open. Stocks in eight sectors, penny stocks, crypto, funds, government and company bonds, a financial advisor (honest or not), a newspaper, opinions from people you know, five-year price charts, Your Portfolio, taxes on profits by country, yearly dividends and interest, and cards for big news. All numbers, odds and words are the ones in the web entry "Investments".
+- iPhone: divorce, bankruptcy, inheritance, net worth, the Finances popup and the "Skin in the Game" achievement now count everything invested. Four new achievements: Mailbox Money; Every Egg, Every Basket; Ten Times Over; It Was Worth Something Yesterday (secret).
+- Web, small fix: when a listed company goes bankrupt, its replacement could get half a name ("Acorn Pawn & Boats", "Nutmeg Pet Vitamins"). It now gets a whole one. After a divorce the Whole Market Fund stays in whole dollars.
+
+**How it works (code):**
+- Swift: `Core/Invest.swift` → `InvAsset`, `InvBond`, `InvMarket` (`GameState.mkt`), `InvBook` (`Character.inv`), `mkt`, `mktStep`, `invYear`, `invAll`, `invTake`, `invCashOut`, `invAdd`, `invTax`, `invKnow`, `advNew`, `advYear`. `Core/InvestMenu.swift` → `invAction` (commands as on web: `view|id`, `buy|id`, `bond|id`, `opinion`, `adv` ...), `invPage` (pages `invest`, `invmine`, `invbonds`, `invlist|stock`), `invChart`, `devInv`.
+- Swift: the pages use the shared `BlockPage`. `PageRow` got `tone` (green or red line) and `pic` (a drawn coin or bond, `RowPic`), `Block` got `.ticker`, `PurchaseInfo` got `rangePrice` (a slider with a price that has cents), `pic`, `chart`, `paper`. `Views/InvestViews.swift` draws them. The old `InvestScreen` is gone. The developer console has an Investments part.
+- Swift: `yMoney` calls `invYear` first and lists "Dividends and interest" as income, as on web.
+- `web/src/loans.js` → `mktStep` (whole names), `invTake` (whole dollars). `web/tools/export_world.js` exports the `INV_...` tables. New `web/tools/invest_fixture.js`.
+- Swift: a formula in `WayGuests.swift` and two in `Actions.swift` were split up, because Xcode gave up on the first one. That was why the Mac build of 7783e66 failed.
+- Save fields: `mkt` and `inv` are optional. Old saves keep `invest` as their Whole Market Fund.
+
+**Web ↔ Swift parity:** Done in both.
+
+**Tests:** new `testInvestmentsMatchTheWeb` plays five lives of 24 years with the same random numbers as the web game (`Tests/Fixtures/invest.txt`, made by `node web/tools/invest_fixture.js`) and must get the same 26,274 lines: prices, headlines, pages, prompts, buttons, news and yearly results. New `testInvestmentsAroundTheGame` (tax, divorce, bankruptcy, death, old saves, minors, prison, saving, developer buttons, local money) and `testEveryInvestmentHasAPicture`. `swift test`: all 204 pass on Linux. Web: `investments` passes. Mac: the build and the pictures are being checked; see Next steps 0f.
+
+**Files touched:** `TrueLife/Core/` (`Invest`, `InvestMenu`, `Achievements`, `Actions`, `Aging`, `Employees`, `FinanceSummary`, `Game`, `Generations`, `Links`, `Market`, `Models`, `News`, `Pages`, `People`, `WayGuests`), `TrueLife/Views/` (`InvestViews`, `AssetsScreens`, `BlockPage`, `Components`, `DevConsole`, `RootView`, `Screens`), `TrueLife/Resources/Content/world.json`, `Tests/LifeSimCoreTests/CoreTests.swift`, `Tests/ScreenTour/ScreenTour.swift`, `Tests/Fixtures/invest.txt`, `web/src/loans.js`, `web/tools/export_world.js`, `web/tools/invest_fixture.js`, `web/dist/index.html`, `web/dist/version.txt`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** The iPhone SE tour has not been run since batch 1.
 
 ### Added (iPhone catch-up, batch 3: real wages, selling locations, online shops and all 90 businesses) – 2026-12-27, Claude
 **What the owner asked for:** "I also want you to match the iPhone game to the web game because, again, that's a priority."

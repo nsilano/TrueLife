@@ -380,6 +380,7 @@ struct BuyPopup: View {
     private func rangeText(_ n: Int) -> String {
         if info.rangeMoney { return Fmt.money(n) }
         if info.rangeLines != nil { return Fmt.grp(n) }
+        if let p = info.rangePrice { return Fmt.grp(n) + " · " + Fmt.big(jsRound(Double(n) * p)) }
         return info.rangeEach.map { Fmt.count(n, each: $0) } ?? Fmt.money(n)
     }
     /// What the slider's number means: what it costs, and every year after. Bad news is red.
@@ -389,7 +390,7 @@ struct BuyPopup: View {
         }.font(Theme.font(15)).padding(.horizontal, 18)
     }
     /// A long prompt sits closer together, so its last button is on screen.
-    private var tight: Bool { info.rows.count + info.meters.count + info.split.count * 2 + info.displayButtons.count >= 11 }
+    private var tight: Bool { info.rows.count + info.meters.count + info.split.count * 2 + info.displayButtons.count + (info.chart != nil ? 4 : 0) >= 11 }
     private var answers: [Int] {
         if !info.forms.isEmpty { return picks.count == info.forms.count ? picks : info.forms.map { $0.val } }
         return info.split.isEmpty ? [] : shares.count == info.split.count ? shares : info.split.map { $0.1 }
@@ -397,7 +398,7 @@ struct BuyPopup: View {
 
     var body: some View {
         let _ = store.rev
-        PopupBox(banner: info.who?.1 ?? info.cat, bannerName: info.who?.0, faces: store.game.promptPeople(info.title + " " + info.desc, who: info.who?.0).map { PortraitIdentity($0) }, title: info.title, icon: info.icon, art: info.art) {
+        PopupBox(banner: info.who?.1 ?? info.cat, bannerName: info.who?.0, faces: store.game.promptPeople(info.title + " " + info.desc, who: info.who?.0).map { PortraitIdentity($0) }, title: info.title, icon: info.icon, art: info.art, pic: info.pic) {
             VStack(spacing: tight ? 8 : 12) {
                 Text(info.desc).font(Theme.font(tight ? 15 : 16)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 18)
                 VStack(spacing: 0) {
@@ -408,6 +409,8 @@ struct BuyPopup: View {
                     }
                 }.padding(.horizontal, 18)
                 PopupMeters(items: info.meters.map { ($0.0, $0.1) })
+                if let a = info.chart { PriceChart(asset: a).padding(.horizontal, 14) }
+                if !info.paper.isEmpty { Newspaper(name: info.paperName, lines: info.paper) }
                 if !info.options.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(info.formLabel).font(Theme.font(15, .bold)).foregroundStyle(Theme.sky)
@@ -427,10 +430,11 @@ struct BuyPopup: View {
                     }.padding(.horizontal, 18)
                 }
                 if info.rangeMax > info.rangeMin {
-                    ExactSlider(label: info.formLabel, lo: info.rangeMin, hi: info.rangeMax, curved: info.rangeCurved, cap: info.rangeEach != nil || info.rangeLines != nil ? info.rangeCap ?? info.rangeMax : nil, text: rangeText,
+                    ExactSlider(label: info.formLabel, lo: info.rangeMin, hi: info.rangeMax, curved: info.rangeCurved, cap: info.rangeEach != nil || info.rangePrice != nil || info.rangeLines != nil ? info.rangeCap ?? info.rangeMax : nil, text: rangeText,
                                 value: Binding(get: { amount ?? info.rangeVal }, set: { amount = min(info.rangeCap ?? info.rangeMax, info.rangeMin + jsRound(Double($0 - info.rangeMin) / Double(info.rangeStep)) * info.rangeStep) })).padding(.horizontal, 18)
                     if let f = info.rangeLines { sumRows(f(amount ?? info.rangeVal)) }
                 }
+                else if info.rangePrice != nil, info.rangeMax > 0 { Text("\(info.formLabel): \(rangeText(info.rangeMax))").font(Theme.font(15, .bold)).foregroundStyle(Theme.text) }
                 ForEach(info.forms.indices, id: \.self) { formRow($0) }
                 if !info.split.isEmpty { SplitSliders(info: info, shares: $shares) }
                 if !info.warn.isEmpty { Text(info.warn).font(Theme.font(14, .bold)).foregroundStyle(Theme.yellow).multilineTextAlignment(.center).padding(.horizontal, 18) }
@@ -438,7 +442,7 @@ struct BuyPopup: View {
                 VStack(spacing: tight ? 9 : 12) {
                     ForEach(Array(info.displayButtons.enumerated()), id: \.offset) { (_, b) in
                         BlueButton(text: b.0, enabled: info.note.isEmpty || info.isDismissal(b)) {
-                            if info.pact != nil { store.confirmPerson(b.1, info.rangeMax > info.rangeMin ? amount ?? info.rangeVal : pick + 100 * pick2, split: answers) }
+                            if info.pact != nil { store.confirmPerson(b.1, info.rangeMax > info.rangeMin ? amount ?? info.rangeVal : info.rangePrice != nil || info.lid == "inv:" && info.rangeMax > 0 ? info.rangeMax : pick + 100 * pick2, split: answers) }
                             else { store.confirmBuy(b.1) }
                         }
                     }

@@ -44,7 +44,7 @@ enum Screens {
         case .fleetCars: FleetCarsScreen()
         case .parked(let i): ParkedCarScreen(i: i)
         case .items: ItemsScreen()
-        case .invest: InvestScreen()
+        case .invest: BlockPage(id: "invest")
         case .shopping: ShoppingScreen()
         case .store(let id): StoreScreen(id: id)
         case .crime: CrimeScreen()

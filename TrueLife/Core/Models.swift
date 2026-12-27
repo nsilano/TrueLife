@@ -444,6 +444,8 @@ public struct Character: Codable, Equatable {
     public var held: [Car]? = nil   // cars an heir under 16 will get at 16
     public var license = false
     public var invest = 0
+    /// Everything else you invested in (see Core/Invest.swift). `invest` is the Whole Market Fund.
+    public var inv: InvBook? = nil
     public var skills: [String: Int] = ["music": 0, "art": 0, "coding": 0, "cooking": 0, "sports": 0, "writing": 0]
     public var prison: Prison? = nil
     public var fugitive = false
@@ -616,6 +618,8 @@ public struct GameState: Codable, Equatable {
     public var lid: String? = nil
     public var yearsInPrison = 0
     public var market: Market? = nil
+    /// Stocks, bonds and coins: one market for every generation.
+    public var mkt: InvMarket? = nil
     public var c = Character()
 }
 

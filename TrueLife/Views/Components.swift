@@ -25,8 +25,9 @@ struct IconTile: View {
     var art: String? = nil
     var size: CGFloat = 34
     var warn = false
+    var pic: RowPic? = nil
     var body: some View {
-        if let k = art, let ui = ArtImage.image(k) {
+        if let pic { RowPicture(pic: pic).padding(1).frame(width: size, height: size) } else if let k = art, let ui = ArtImage.image(k) {
             Image(uiImage: ui).resizable().scaledToFit().padding(3).frame(width: size, height: size)
                 .background(Theme.divider.opacity(0.7), in: RoundedRectangle(cornerRadius: 10)).shadow(color: .black.opacity(0.25), radius: 1.5, y: 1)
         } else {
@@ -50,16 +51,18 @@ struct Row: View {
     var nav = false
     var warn = false
     var off = false
+    var tone = ""
+    var pic: RowPic? = nil
     var action: (() -> Void)? = nil
 
     var body: some View {
         let content = HStack(spacing: 12) {
             // Every row has a picture: its own, or the one that fits its name best.
-            if let portrait { LifePortrait(portrait, 36) } else { IconTile(icon: icon, art: art ?? Art.menuIcon(key, title, icon), warn: warn) }
+            if let portrait { LifePortrait(portrait, 36) } else { IconTile(icon: icon, art: art ?? Art.menuIcon(key, title, icon), warn: warn, pic: pic) }
             VStack(alignment: .leading, spacing: 1) {
                 (Text(title).font(Theme.font(16, .semibold)) + Text(title2.map { " \($0)" } ?? "").font(Theme.font(14)))
                     .foregroundStyle(Theme.text)
-                if let sub, !sub.isEmpty { Text(sub).font(Theme.font(12)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true) }
+                if let sub, !sub.isEmpty { Text(sub).font(Theme.font(12, tone.isEmpty ? .medium : .bold)).foregroundStyle(tone == "up" ? Theme.green : tone == "dn" ? Theme.coral : Theme.muted).fixedSize(horizontal: false, vertical: true) }
                 if let bar {
                     LiveBar(value: bar).frame(height: 7).padding(.top, 3)
                 }
@@ -283,6 +286,7 @@ struct PopupBox<Inner: View>: View {
     var title: String
     var icon: String = "sparkles"
     var art: String? = nil
+    var pic: RowPic? = nil
     /// Turn off when the content uses its own swipes.
     var scrolls = true
     @ViewBuilder var content: () -> Inner
@@ -300,7 +304,7 @@ struct PopupBox<Inner: View>: View {
                 }.padding(.top, 34).padding(.leading, 70).padding(.trailing, -5)
             }
             HStack(spacing: 10) {
-                Group { if let portrait = portrait ?? (faces.count == 1 ? faces[0] : nil) { LifePortrait(portrait, 38) } else if art != nil { IconTile(icon: icon, art: art, size: 34) } else {
+                Group { if let portrait = portrait ?? (faces.count == 1 ? faces[0] : nil) { LifePortrait(portrait, 38) } else if art != nil || pic != nil { IconTile(icon: icon, art: art, size: 34, pic: pic) } else {
                 Image(systemName: Row.symbol(icon)).font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.yellow)
                     .frame(width: 30, height: 30).background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 9)) } }
                     .scaleEffect(on ? 1 : 0.3).rotationEffect(.degrees(on ? 0 : -14)).opacity(on ? 1 : 0)

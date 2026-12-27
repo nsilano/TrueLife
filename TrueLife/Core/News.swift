@@ -10,8 +10,8 @@ struct News {
 // MARK: - News cards
 // Anything major that happens by itself at a birthday gets a card, so nothing big turns up only in the life story.
 extension Game {
-    static let newsCat = ["family": "Family", "health": "Health", "work": "Work", "school": "School", "home": "Money & home", "law": "Justice", "act": "Acting", "biz": "Business"]
-    static let newsIcon = ["family": "heart", "health": "cross", "work": "briefcase", "school": "school", "home": "home", "law": "lock", "act": "film", "biz": "briefcase"]
+    static let newsCat = ["family": "Family", "health": "Health", "work": "Work", "school": "School", "home": "Money & home", "law": "Justice", "act": "Acting", "biz": "Business", "inv": "Investing"]
+    static let newsIcon = ["family": "heart", "health": "cross", "work": "briefcase", "school": "school", "home": "home", "law": "lock", "act": "film", "biz": "briefcase", "inv": "chart"]
     /// Random events without a choice that are too big to only appear in the life story: topic, card title, how big, tone, icon.
     static let newsEvents: [String: (String, String, Int, String, String?)] = [
         "c_new_sibling": ("family", "A new baby at home", 70, "yes", "baby"), "s_grandkid": ("family", "You're a grandparent!", 70, "yes", "baby"), "c_asthma": ("health", "A diagnosis", 45, "no", nil),

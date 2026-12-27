@@ -329,7 +329,7 @@ extension Game {
         guard let O = tripOpt(kind, opt), J != nil || !X.isNull else { return 0 }
         if kind != "vacation" { return jsRound(O.base * X["mult"].double / 10) * 10 }
         let km = Double(O.km)
-        if let J = J { return jsRound(O.base * 2.2 / 10) * 10 + jsRound(2 * (Double(J.fuel) * max(0.5, km / 2000) + Double(J.fee) * max(1, km / 4000))) }
+        if let J = J { let fuel = Double(J.fuel) * max(0.5, km / 2000), fee = Double(J.fee) * max(1, km / 4000); return jsRound(O.base * 2.2 / 10) * 10 + jsRound(2 * (fuel + fee)) }
         let fm = X["fm"].doubleOpt ?? 1
         return jsRound((O.base * X["mult"].double + (O.legacy ? 0 : (60 + km * 0.14) * fm)) / 10) * 10
     }
@@ -341,7 +341,7 @@ extension Game {
         guard let O = tripOpt(p[0], p[1]), !(X.isNull && J == nil) else { return NO("Pick a trip.") }
         if c.age < 18 { return NO("You'll need to be 18 to plan your own trips.") }
         let cost = tripCost(p[0], p[1], p[2])
-        if let J { let km = Double(O.km), transport = jsRound(2 * (Double(J.fuel) * max(0.5, km / 2000) + Double(J.fee) * max(1, km / 4000))); if let stop = staffTripStop("pilot",transport) { return NO(stop) } }
+        if let J { let km = Double(O.km), fuel = Double(J.fuel) * max(0.5, km / 2000), fee = Double(J.fee) * max(1, km / 4000), transport = jsRound(2 * (fuel + fee)); if let stop = staffTripStop("pilot",transport) { return NO(stop) } }
         if c.money < cost { return NO("This trip costs \(Fmt.money(cost)).") }
         if let e = yrLimit("trip", 2, "gone on enough trips") { return e }
         yrBump("trip")
@@ -521,13 +521,13 @@ extension Game {
         if c.age < 18 { return NO("You must be 18 to invest.") }
         let a = amt ?? max(0, c.money - 2000)
         if a <= 0 || c.money < a { return NO("You don't have that much cash to invest.") }
-        c.money -= a; c.invest += a
-        return R("You put \(Fmt.money(a)) into an index fund.")
+        c.money -= a; invAdd(a)
+        return R("You put \(Fmt.money(a)) into the Whole Market Fund.")
     }
     func withdraw() -> Result {
         if c.invest <= 0 { return NO("You have nothing invested.") }
-        let v = c.invest; c.money += v; c.invest = 0
-        return R("You cashed out \(Fmt.money(v)) from your investments.")
+        let v = c.invest, t = invTax(Double(v), invBase); c.money += v - t; c.invest = 0; inv.base = 0
+        return R("You cashed out \(Fmt.money(v)) from your investments" + (t != 0 ? ", with \(Fmt.money(t)) in tax" : "") + ".")
     }
     func payLoan(_ x: Int?) -> Result {
         if c.loan <= 0 { return NO("You don't owe any student loans.") }

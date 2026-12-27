@@ -11,6 +11,8 @@ public enum Block {
     case row(PageRow)
     case card(String?, [CardLine])
     case ach(AchRow)
+    /// A strip of share prices that slides by: the words, and whether it went up.
+    case ticker([(String, Bool)])
     /// Earned, of how many, and a line per medal.
     case medals(Int, Int, [(String, String)])
 }
@@ -31,18 +33,24 @@ public struct PageRow {
     public var bar: Int? = nil
     public var tag: String? = nil
     public var off = false
+    /// The color of the line under the title: "up" is green, "dn" is red.
+    public var tone = ""
+    /// A drawn picture instead of an icon.
+    public var pic: RowPic? = nil
 }
+/// Pictures the app draws itself: a coin in its color with its ticker, and a bond certificate with a flag.
+public enum RowPic: Equatable { case coin(String, String), bond(String) }
 
 extension Game {
     /// Pages whose names start this way belong to the engine named here.
     public func page(_ id: String) -> GamePage {
         let w = id.components(separatedBy: "|"), arg = w.count > 1 ? w[1] : ""
-        return id.hasPrefix("biz") ? bizPage(w[0], arg) : id.hasPrefix("ach") ? achPage(w[0], arg) : id.hasPrefix("jud") ? judPage(w[0], arg) : GamePage("", [])
+        return id.hasPrefix("biz") ? bizPage(w[0], arg) : id.hasPrefix("ach") ? achPage(w[0], arg) : id.hasPrefix("jud") ? judPage(w[0], arg) : id.hasPrefix("inv") ? invPage(w[0], arg) : GamePage("", [])
     }
     /// A tap on a row of one of those pages: "jud:you".
     public func pageAct(_ cmd: String, _ v: [Int] = []) -> Result {
         let i = cmd.firstIndex(of: ":") ?? cmd.endIndex, who = cmd[..<i], x = String(cmd[i...].dropFirst())
-        return who == "biz" ? bizAction(x, v.first ?? 0, v) : who == "jud" ? judAction(x, v) : NO("Nothing to do here.")
+        return who == "biz" ? bizAction(x, v.first ?? 0, v) : who == "jud" ? judAction(x, v) : who == "inv" ? invAction(x, v) : NO("Nothing to do here.")
     }
     /// Case-insensitive pattern check, for the word lists some careers use.
     static func rx(_ s: String, _ pattern: String) -> Bool { s.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil }

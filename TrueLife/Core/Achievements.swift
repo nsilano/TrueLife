@@ -63,7 +63,11 @@ extension Game {
         y("president", "work", "g", "Leader of the Nation", "Be elected president.", "bank_columns") { g, f in f.c.job.map { $0.id == "sp_politician" && !g.canPromote($0) } ?? false }
 
         n("rainy", "money", "b", "Rainy Day Fund", "Have $10,000 in cash.", "piggy_bank", goal: 10000, money: true) { g, f in f.c.money }
-        n("invest", "money", "b", "Skin in the Game", "Have $50,000 invested.", "stocks_up", goal: 50000, money: true) { g, f in f.c.invest }
+        n("invest", "money", "b", "Skin in the Game", "Have $50,000 invested.", "stocks_up", goal: 50000, money: true) { g, f in g.invAll }
+        n("mailbox", "money", "s", "Mailbox Money", "Collect $10,000 in dividends and interest in one year.", "tl26_144", goal: 10000, money: true) { g, f in f.c.inv?.last?.cash ?? 0 }
+        n("baskets", "money", "s", "Every Egg, Every Basket", "Own a stock, a penny stock, a coin, a fund and a bond at the same time.", "tl26_222", goal: 5) { g, f in Set(g.invHoldings.map { $0.0.k }).count + (f.c.inv?.bonds.isEmpty == false ? 1 : 0) }
+        y("tenbag", "money", "g", "Ten Times Over", "Sell an investment for 10 times what you paid.", "tl26_534") { g, f in g.ach.count("tenbag") > 0 }
+        y("invbust", "money", "b", "It Was Worth Something Yesterday", "Own something that goes to zero.", "crash_out", secret: true) { g, f in g.ach.count("invbust") > 0 }
         y("lotto", "money", "b", "Lucky Numbers", "Win any lottery prize.", "dice") { g, f in g.ach.count("lotto") > 0 }
         y("horse", "money", "b", "Photo Finish", "Bet on the winning horse at the track.", "thoroughbred_horse") { g, f in g.ach.count("horse") > 0 }
         n("credit", "money", "s", "Good for It", "Reach a credit score of 800.", "credit_score", goal: 800, from: 620) { g, f in f.c.age >= 18 ? g.creditScore : 0 }

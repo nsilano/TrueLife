@@ -28,12 +28,13 @@ struct BlockList: View {
         case .section(let t): SectionTitle(t)
         case .row(let r):
             if r.to.isEmpty {
-                Row(icon: r.icon, art: r.art, title: r.title, title2: r.title2, sub: r.sub, tag: r.tag, bar: r.bar, off: r.off) { store.run { store.game.pageAct(r.act) } }
+                Row(icon: r.icon, art: r.art, title: r.title, title2: r.title2, sub: r.sub, tag: r.tag, bar: r.bar, off: r.off, tone: r.tone, pic: r.pic) { store.run { store.game.pageAct(r.act) } }
             } else {
-                NavigationLink(value: Route.to(r.to)) { Row(icon: r.icon, art: r.art, title: r.title, title2: r.title2, sub: r.sub, tag: r.tag, bar: r.bar, nav: true, off: r.off) }.buttonStyle(.plain).disabled(r.off)
+                NavigationLink(value: Route.to(r.to)) { Row(icon: r.icon, art: r.art, title: r.title, title2: r.title2, sub: r.sub, tag: r.tag, bar: r.bar, nav: true, off: r.off, tone: r.tone, pic: r.pic) }.buttonStyle(.plain).disabled(r.off)
             }
         case .card(let title, let lines): card(title, lines)
         case .ach(let a): achRow(a)
+        case .ticker(let L): PriceTicker(items: L)
         case .medals(let n, let all, let list): medals(n, all, list)
         }
     }

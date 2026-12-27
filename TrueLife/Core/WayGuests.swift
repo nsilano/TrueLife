@@ -46,7 +46,8 @@ final class BizGuests: BizWay {
         let to = aim(g, b), was = b.gst.stars; var p = b.gst; p.full = y.full
         p.stars = max(1, min(5, to >= was + 0.35 ? was + 0.5 : to <= was - 0.45 ? was - 0.5 : was))
         if p.stars != was { rows.append(["The inspector", (p.stars > was ? "Up" : "Down") + " to \(num(p.stars)) stars"]) }
-        let nice: Double = 35 + Double(g.bizMorale(b) - 50) * 0.4 + p.stars * 6 + Double(p.fun.count) * 1.5 + Double(g.bizUp(b) - 55) * 0.25 - Double((p.fee[0] + p.fee[1] - 4) * 7)
+        let mood: Double = Double(g.bizMorale(b) - 50) * 0.4, fresh: Double = Double(g.bizUp(b) - 55) * 0.25, extras: Double = Double(p.fun.count) * 1.5, dear = Double((p.fee[0] + p.fee[1] - 4) * 7)
+        let nice: Double = 35 + mood + p.stars * 6 + extras + fresh - dear
         p.rev = clamp(jsRound(Double(p.rev) * 0.6 + 0.4 * nice)); p.hot = g.pickS(kinds(g).keys); p.want = g.pickS(D(g)["fun"].keys); b.gst = p
         return Double(p.rev - 50) / 6 + (p.stars - was) * 6
     }

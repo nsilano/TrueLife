@@ -98,7 +98,7 @@ function mktStep(M){const out=[],m=M.m=M.force!=null?M.force:Math.max(-.5,Math.m
   else if(a.s==="idx")r=m;else if(a.s==="bond")r=was/100-M.dr*.045+gz()*.01;else if(a.ix)r=.065+(m-.07)*.6+sr.estate;
   else r=m*.95+sr[a.s]*.6+a.o*.025+gz()*.05-.012;
   if(ev==="bust"){out.push([a,p,0,"bust"]);const cn=INV_COIN_NEW.filter(d=>!M.L.some(b=>b.n===d[0]));const s=invSmall(M);
-   M.L[j]=a.k==="penny"?s:a.k==="coin"?invCoin(M,cn.length?pick(cn):[a.n+" 2",a.t.slice(0,3)+"2",a.col]):{...s,k:"stock",s:a.s,...(([n,,pic])=>({n:s.n.split(" ").slice(0,s.n.startsWith("Pawn")?1:-1).join(" ")+" "+n,a:pic}))(pick(INV_SMALL.filter(x=>x[1]===a.s))),p:sig(ri(8,40)),d:ri(0,3),v:.2,b:1.05};
+   M.L[j]=a.k==="penny"?s:a.k==="coin"?invCoin(M,cn.length?pick(cn):[a.n+" 2",a.t.slice(0,3)+"2",a.col]):{...s,k:"stock",s:a.s,...(([n,,pic])=>({n:INV_FIRST.find(f=>s.n.startsWith(f+" "))+" "+n,a:pic}))(pick(INV_SMALL.filter(x=>x[1]===a.s))),p:sig(ri(8,40)),d:ri(0,3),v:.2,b:1.05};
    if(a.k==="stock"){const q=M.L[j];q.h=s.h.map(x=>sig(x/s.p*q.p));if(M.L.some(b=>b!==q&&b.n===q.n))q.n+=" Group"}continue}
   a.p=sig(Math.max(1e-4,p*(1+r)));a.h.push(a.p);if(a.h.length>6)a.h.shift();
   if(a.k==="penny"&&a.p>20){a.k="stock";a.v=.28;a.b=1.2;ev="up";M.L.push(invSmall(M))}
@@ -134,7 +134,7 @@ const invHoldings=()=>S.mkt?S.mkt.L.map(a=>[a,invHeld(a)]).filter(x=>x[1]):[];
 /** Everything invested, in every form. */
 function invAll(){const c=C(),i=c.inv;let n=c.invest;if(i&&S.mkt){for(const id in i.own){const a=S.mkt.L.find(q=>q.i===+id);if(a)n+=i.own[id].u*a.p}for(const b of i.bonds)n+=bondVal(b);if(i.adv)n+=i.adv.bal}return Math.round(n)}
 /** Takes money out of the pile without selling by hand (a divorce). */
-function invTake(n){const c=C(),all=invAll();if(all<=0||n<=0)return 0;const k=Math.max(0,1-n/all),i=inv();invBase();c.invest*=k;i.base*=k;for(const id in i.own){i.own[id].u*=k;i.own[id].c*=k}for(const b of i.bonds){b.amt*=k;b.c*=k}if(i.adv){i.adv.bal*=k;i.adv.put*=k}
+function invTake(n){const c=C(),all=invAll();if(all<=0||n<=0)return 0;const k=Math.max(0,1-n/all),i=inv();invBase();c.invest=Math.round(c.invest*k);i.base*=k;for(const id in i.own){i.own[id].u*=k;i.own[id].c*=k}for(const b of i.bonds){b.amt*=k;b.c*=k}if(i.adv){i.adv.bal*=k;i.adv.put*=k}
  if(k<1e-9){c.invest=0;i.base=0;i.own={};i.bonds=[];if(i.adv)i.adv.bal=i.adv.put=0}return Math.min(n,all)}
 /** Turns everything into cash (bankruptcy). */
 function invCashOut(){const n=invAll();invTake(n);C().money+=n;return n}

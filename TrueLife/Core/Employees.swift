@@ -172,7 +172,7 @@ extension Game {
         let cap = staffTermInt("finance","investCap")
         let n = min(cap > 0 ? Pr.px(cap) : Int.max, max(0, Int(floor(Double(c.money - Pr.px(staffTermInt("finance","reserve"))) * (Double(staffTermInt("finance","investPercent")) / 100)))))
         m.investAge = c.age; m.invested = n; c.staff?["finance"] = m
-        if n > 0 { c.money -= n; c.invest += n; employeeLog("\(m.name) invested \(Fmt.money(n)) from your surplus cash.") }
+        if n > 0 { c.money -= n; invAdd(n); employeeLog("\(m.name) invested \(Fmt.money(n)) from your surplus cash.") }
     }
     func staffTargetServiceCost(_ k: Car, _ gain: Int) -> Int {
         min(carRepairCost(k), max(120, Int(ceil(Double(carMaintCost(k)) * Double(gain) / 17))))

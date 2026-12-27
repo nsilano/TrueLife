@@ -19,7 +19,7 @@ extension Game {
         Link(id: "death", name: "Risk of dying", stats: [("health", -0.25), ("fitness", -0.15), ("stress", 0.1)], bad: true),
         Link(id: "trouble", name: "Bad luck", stats: [("karma", -0.35), ("energy", -0.1), ("smarts", -0.1), ("stress", 0.1)], bad: true),
         Link(id: "court", name: "Luck in court", stats: [("smarts", 0.25), ("charm", 0.2), ("karma", 0.2)]),
-        Link(id: "invest", name: "Investment returns", stats: [("smarts", 0.3), ("stress", -0.1)])]
+        Link(id: "invest", name: "Investing", stats: [("smarts", 0.3), ("stress", -0.1)])]
     /// What actually drives the job: strong backs for hands-on work, charm for dealing with people, smarts for the rest.
     static let jobStats: [String: [(String, Double)]] = ["military": [("fitness", 0.2), ("smarts", 0.1)], "public": [("fitness", 0.15), ("smarts", 0.15)], "trades": [("fitness", 0.15), ("smarts", 0.15)], "retail": [("charm", 0.2), ("smarts", 0.1)], "office": [("charm", 0.15), ("smarts", 0.15)], "arts": [("charm", 0.2), ("smarts", 0.1)], "special": [("charm", 0.2), ("fitness", 0.1)], "starter": [("charm", 0.15), ("smarts", 0.15)], "education": [("smarts", 0.2), ("charm", 0.1)], "legal": [("smarts", 0.2), ("charm", 0.1)]]
 

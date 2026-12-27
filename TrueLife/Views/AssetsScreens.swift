@@ -6,7 +6,7 @@ struct AssetsScreen: View {
         let _ = store.rev
         let g = store.game, c = store.c
         Page(title: "Assets") {
-            Note("Net worth \(Fmt.money(g.netWorth)) · Cash \(Fmt.money(c.money)) · Invested \(Fmt.money(c.invest))\(c.loan > 0 ? " · Student loans \(Fmt.money(c.loan))" : "")")
+            Note("Net worth \(Fmt.money(g.netWorth)) · Cash \(Fmt.money(c.money)) · Invested \(Fmt.money(g.invAll))\(c.loan > 0 ? " · Student loans \(Fmt.money(c.loan))" : "")")
             Row(icon: "wallet", title: "Finances", sub: "Net worth \(Fmt.moneyShort(g.netWorth))", nav: true) { store.financesOpen = true }
             if c.prison != nil { lockedRow("home", "Home", sub: "Inmate · you live in prison") }
             else { link(.home, "home", g.homeName, g.homeKind == "own" ? "Worth \(Fmt.money(c.home.value))" : "Where you live", show: true) }
@@ -33,7 +33,7 @@ struct AssetsScreen: View {
             }
             SectionTitle("Misc.")
             if !c.items.isEmpty { link(.items, "gift", "Belongings", "\(c.items.count) item(s)") }
-            if c.age >= 18 { lockedRow("chart", "Investments") }
+            if c.age >= 18 { link(.invest, "chart", "Investments", g.invAll != 0 ? "\(Fmt.moneyShort(g.invAll)) invested" : "Grow your money") }
             if c.age < 13 && !store.game.parentSocial { Row(icon: "chat", key: "s:social", title: "Social Media", sub: "Unlocks at age 13", off: true) }
             else { NavigationLink(value: Route.social) { Row(icon: "chat", key: "s:social", title: "Social Media", sub: g.socTotal() > 0 ? "\(Game.fmtK(g.socTotal())) followers" : "Your accounts and followers", nav: true) }.buttonStyle(.plain) }
             if c.age >= 13 { link(.shopping, "bag", "Shopping", "Cars, homes, jewelry, boats and more") }
@@ -308,20 +308,6 @@ struct ItemsScreen: View {
             ForEach(Array(store.c.items.enumerated()), id: \.offset) { (i, it) in
                 Row(icon: "gift", title: it.name, sub: "Worth \(Fmt.money(g.itemValue(it)))", tag: "Sell") { store.run { store.game.sellItem(i) } }
             }
-        }
-    }
-}
-
-struct InvestScreen: View {
-    @Environment(GameStore.self) private var store
-    var body: some View {
-        let _ = store.rev
-        let c = store.c
-        Page(title: "Investments") {
-            Note("Invested: \(Fmt.money(c.invest))")
-            ForEach([1000, 10000, 100000], id: \.self) { a in Row(icon: "chart", title: "Invest \(Fmt.money(a))") { store.run { store.game.moneyAct { store.game.invest(a) } } } }
-            Row(icon: "chart", title: "Invest Almost Everything", sub: "Keeps $2,000 in cash") { store.run { store.game.moneyAct { store.game.invest(nil) } } }
-            Row(icon: "coin", title: "Cash Out", sub: Fmt.money(c.invest)) { store.run { store.game.moneyAct { store.game.withdraw() } } }
         }
     }
 }

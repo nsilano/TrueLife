@@ -3918,6 +3918,129 @@ extension CoreTests {
         g.c.biz = nil; g.bizCreate("bakery", "Deep", 4, -50_000_000, 0); XCTAssertTrue(g.bizSunk(g.c.biz!)); for _ in 0..<3 where g.c.biz != nil { g.c.age += 1; g.s.pending = nil; g.bizYear() }; XCTAssertNil(g.c.biz)
     }
 
+    /// Whole lives of investing with the same luck as the web game: every price, headline, page, prompt, news card and result (Tests/Fixtures/invest.txt, made by web/tools/invest_fixture.js).
+    func testInvestmentsMatchTheWeb() throws {
+        let g = try makeGame(), url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures/invest.txt")
+        let web = try String(contentsOf: url, encoding: .utf8).split(separator: "\n").map { String($0).trimmingCharacters(in: .whitespaces) }
+        var out: [String] = []; func say(_ x: String) { out.append(x.trimmingCharacters(in: .whitespaces)) }
+        func f2(_ x: Double) -> String { let t = Game.fixed(x, 2); return t }
+        func num(_ x: Double) -> String { Game.jsNum(x) }
+        func prec(_ x: Double, _ n: Int) -> String { let d = max(0, n - 1 - Int(floor(log10(abs(x))))); return String(format: "%.\(d)f", x) }
+        func text(_ L: [Block]) {
+            for b in L {
+                switch b {
+                case .section(let t): say("# " + t)
+                case .ticker(let L): say("tick " + L.map { ($0.1 ? "up " : "dn ") + $0.0 }.joined(separator: " / "))
+                case .row(let r):
+                    let parts: [String] = [r.act.replacingOccurrences(of: "inv:", with: ""), r.to, r.title, r.title2 ?? "", r.sub, r.tone, r.bar.map { "\($0)" } ?? "", r.tag ?? "", r.art ?? "", r.pic != nil ? "drawn" : ""]
+                    say("row " + parts.joined(separator: "|"))
+                case .card(_, let lines): for l in lines { switch l { case .fact(let k, let v): say("fact \(k)=\(v)"); case .quiet(let t): say(t); default: say("?") } }
+                default: say("?")
+                }
+            }
+        }
+        func show(_ r: LifeSimCore.Result) {
+            guard let a = r.ask else { say((r.ok ? "yes " : "no ") + (r.title ?? r.modal?.title ?? "") + "|" + r.m); return }
+            say("ask \(a.title)|\(a.desc)|\(a.art ?? "")|\(a.pic != nil ? "drawn" : "")|" + (a.who.map { $0.0 + "," + $0.1 } ?? "")); for (k, v) in a.rows { say("- \(k)=\(v)") }; for (k, v) in a.meters { say("m \(k)=\(v)") }
+            for f in a.forms { say("f \(f.label): " + f.names.joined(separator: " / ")) }
+            if a.rangeMax > 0 { say("f \(a.formLabel): \(a.rangeMin) \(a.rangeMax) \(a.rangeVal) " + (a.rangePrice.map(num) ?? "")) }
+            if let q = a.chart, q.i % 4 == 0 { say("chart " + g.invChart(q).map { prec($0, 5) }.joined(separator: " ")) }
+            if !a.warn.isEmpty { say("! " + a.warn) }; say("b " + a.buttons.map { $0.0 + ">" + $0.1 }.joined(separator: " / "))
+        }
+        func market() {
+            let M = g.mkt(), order = g.T("INV_SECT").keys
+            say("market \(M.y) \(M.id) \(prec(M.m, 8)) \(f2(M.o)) \(num(M.r)) \(num(M.dr)) \(f2(M.ro)) " + order.map { f2(M.sec[$0]!) }.joined(separator: " "))
+            for a in M.L {
+                let one: [String] = ["\(a.i)", a.k, a.n, a.t ?? "", a.s ?? "", a.a ?? "", num(a.p), a.h.map(num).joined(separator: " "), num(a.d), num(a.v)]
+                let two: [String] = [f2(a.o), a.b.map(num) ?? "", a.col ?? "", a.tr.map { "\($0)" } ?? "", a.ix == true ? "1" : "0"]
+                say("a " + (one + two).joined(separator: "|"))
+            }
+            for b in M.bonds { let one: [String] = [b.i, b.f ?? "", b.n, b.a ?? "", "\(b.left)", "\(b.q)", num(b.cp)]; say("bond " + one.joined(separator: "|")) }; for t in M.news { say("news " + t) }
+        }
+        func mine() {
+            let i = g.inv, own = i.own.keys.sorted().map { "\($0):\(f2(i.own[$0]!.u)),\(f2(i.own[$0]!.c))" }.joined(separator: " "), bonds = i.bonds.map { "\($0.i),\($0.left),\(f2($0.amt))" }.joined(separator: " ")
+            say("own \(g.c.money) \(g.c.invest) \(g.invAll) loss \(f2(i.loss)) mood \(g.c.st.mood) stress \(g.c.stress) \(own) bonds \(bonds)" + (i.adv.map { " adv \($0.name),\($0.p.age),\($0.skill),\($0.cut),\($0.rep),\($0.crook ? 1 : 0),\(f2($0.bal)),\(f2($0.put))" } ?? ""))
+        }
+        @discardableResult func go(_ x: String, _ n: Int? = nil) -> LifeSimCore.Result { say("> \(x) " + (n.map { "\($0)" } ?? "")); let r = g.invAction(x, n.map { [$0] } ?? []); show(r); return r }
+        func year() {
+            g.news = []; let r = g.invYear(), N = g.news!; g.news = nil; g.c.money += r.cash; g.c.yr = YearFlags(); say("year \(r.cash) \(r.ret) " + r.rows.map { "\($0.0)=\(f2($0.1))" }.joined(separator: " / "))
+            for n in N { say("tell \(n.h)|\(n.p)|\(n.tone)|\(n.soft ? 1 : 0)|\(n.t)") }; g.c.st.mood = 60; g.c.stress = 20
+        }
+        func pages() { for x in ["invest", "invmine", "invbonds", "invlist|coin", "invlist|fund", "invlist|penny", "invlist|stock"] { let p = g.page(x); say("page " + p.title); text(p.blocks) } }
+        let lives: [(UInt32, Int, Int, Int, Bool)] = [(11, 80, 2_000_000, 0, true), (12, 50, 30_000, 7000, false), (13, 10, 500_000_000, 0, false), (14, 95, 900, 0, false), (15, 60, 30_000_000_000, 0, false)]
+        for (seed, smarts, money, fund, mba) in lives {
+            g.newLife("Ana", "Reed", "female", country: "United States"); g.c.people = []; g.c.age = 30; g.c.st.smarts = smarts; g.c.st.charm = 60; g.c.st.mood = 60; g.c.st.health = 70; g.c.st.energy = 100; g.c.karma = 50; g.c.stress = 20; g.c.fit = 50
+            g.c.job = nil; g.c.biz = nil; g.c.actor = nil; g.c.dir = nil; g.c.money = money; g.c.invest = fund; g.c.inv = nil; g.c.yr = YearFlags(); g.c.home = Home.simple("studio"); g.c.ed.degrees = mba ? [Degree(id: "mba", name: "MBA", field: "Business", level: 4)] : []
+            g.s.mkt = nil; g.s.pending = nil; g.s.pq = nil; g.s.lid = "same"; g.s.nid = 100; g.s.rng = Mulberry(seed: seed); say("=== life \(seed)")
+            for (rel, age, close, sm, occ) in [("mother", 60, 80, 70, "Bank Teller"), ("friend", 31, 50, 40, ""), ("sibling", 9, 90, 55, ""), ("friend", 33, 10, 99, "")] { var p = g.mkPerson(rel, "female", age, "Reed", close); p.smarts = sm; p.occ = occ; g.c.people.append(p) }
+            market(); pages()
+            for y in 0..<24 {
+                say("--- \(y)"); let M = g.mkt()
+                for (j, k) in ["stock", "coin", "penny", "fund", "stock"].enumerated() {
+                    let L = M.L.filter { $0.k == k }, a = L[(y * 7 + j * 3) % L.count], r = go("view|\(a.i)")
+                    if let f = r.ask, f.rangeMax > 0 { go("buy|\(a.i)", [f.rangeVal, 1, f.rangeMax][(y + j) % 3]) }
+                }
+                for (j, x) in g.invHoldings.enumerated() where (j + y) % 3 == 0 {
+                    let r = go("sell|\(x.0.i)"); guard let q = r.ask else { continue }
+                    go("sellDo|\(x.0.i)", (j + y) % 2 == 1 ? max(1, (q.rangeMax > 0 ? q.rangeMax : 1) / 3) : q.rangeMax)
+                }
+                let b = M.bonds[(y * 5) % M.bonds.count], r = go("bond|" + b.i); if let q = r.ask { go("bondDo|" + b.i, q.rangeVal) }
+                if y % 4 == 3, let q = g.inv.bonds.first?.i { go("mine|" + q); go("mineDo|" + q) }
+                go("opinion"); go("opinion|\(M.L[y % M.L.count].i)"); for k in 0..<5 { go("ask|", k); go("ask|\(M.L[(y + k) % M.L.count].i)", k) }
+                if g.inv.adv == nil { go("adv"); go("advHag"); go("adv|next"); go("advHire") } else { go("adv") }
+                go("advPut"); go("advPutDo", g.c.money / 20); go("advTip")
+                if y % 5 == 2 { go("advOut"); go("advOutDo", Int(floor((g.inv.adv?.bal ?? 0) / 2))) }; if y % 9 == 8 { go("advFire"); go("advFireDo") }
+                mine(); if y == 10 { g.s.mkt!.force = -0.4 }; if y == 12 { g.s.mkt!.force = 0.42 }
+                if y == 20 { say("take \(g.invTake(jsRound(Double(g.invAll) / 3)))"); mine() }
+                year(); mine(); if y % 6 == 0 { pages(); market() }
+            }
+            let n = g.invAll; g.invCashOut(); say("cashout \(n)"); mine()
+        }
+        var bad = 0
+        for (i, l) in web.enumerated() where i >= out.count || out[i] != l { bad += 1; if bad <= 4 { XCTFail("line \(i + 1)\nweb:   \(l.prefix(500))\nswift: \(i < out.count ? String(out[i].prefix(500)) : "nothing")") } }
+        XCTAssertEqual(bad, 0); XCTAssertEqual(out.count, web.count)
+    }
+
+    /// Everything you own counts, everywhere: tax, divorce, bankruptcy, death, old saves, children and prison.
+    func testInvestmentsAroundTheGame() throws {
+        let g = try makeGame()
+        func life(_ country: String = "United States", _ age: Int = 30, _ money: Int = 1_000_000) { g.newLife("Ivy", "Stone", "female", country: country); g.c.age = age; g.c.money = money; g.c.people = []; g.c.home = Home.simple("studio"); g.s.pending = nil; g.s.pq = nil }
+        func rich() {
+            life("United States", 30, 100_000); let M = g.mkt()
+            for k in ["stock", "coin", "penny"] { let a = M.L.first { $0.k == k && $0.p < 5000 }!; g.inv.own[a.i] = InvOwn(u: 20000 / a.p, c: 20000) }
+            g.invAdd(20000); var b = M.bonds[0]; b.i = "h1"; b.left = 5; b.q = 0; b.cp = 4; b.amt = 20000; b.c = 20000; g.inv.bonds = [b]; var a = g.advNew(false); a.bal = 20000; a.put = 20000; g.inv.adv = a
+        }
+        life("Singapore"); XCTAssertEqual(g.invTax(100, 0), 0); for k in g.T("COUNTRIES").keys { XCTAssertTrue(g.T("INV_TAX").has(k), k) }
+        life(); XCTAssertEqual(g.invTax(1000, 0), 150); g.invTax(0, 500); XCTAssertEqual(g.invTax(1000, 0), 75); XCTAssertEqual(g.inv.loss, 0)
+        rich(); XCTAssertEqual(g.invAll, 120_000, accuracy: 2000); let w = g.c.money + g.invAll, sp = g.mkPerson("spouse", nil, 30, nil, 20); g.c.people = [sp]; _ = g.interact("breakup", sp.id); XCTAssertEqual(g.c.money + g.invAll, w / 2, accuracy: 5)
+        rich(); let n = g.invAll; g.c.money = -100_000; g.bankrupt(); XCTAssertEqual(g.c.money, n - 100_000, accuracy: 3); XCTAssertEqual(g.invAll, 0)
+        rich(); XCTAssertEqual(g.netWorth, g.c.money + g.invAll); let P = g.estatePlan(); XCTAssertEqual(P.cash + P.taxPaid, g.c.money + g.invAll, accuracy: 3)
+        let kid = g.mkPerson("child", nil, 30, "Stone", 80); g.c.people = [kid]; let y = g.mkt().y; g.c.alive = false; _ = g.continueAs(kid.id); XCTAssertEqual(g.s.mkt?.y, y); XCTAssertEqual(g.invAll, 0)
+        // Old saves had one number, and children don't start a market.
+        life(); g.c.inv = nil; g.s.mkt = nil; g.c.invest = 7000; XCTAssertEqual(g.invAll, 7000); g.yMoney(); XCTAssertNotNil(g.s.mkt); XCTAssertGreaterThan(g.c.invest, 3000)
+        life("United States", 8); g.s.mkt = nil; g.yMoney(); XCTAssertNil(g.s.mkt); XCTAssertNil(g.invAction("view|1").ask); life(); g.c.prison = Prison(total: 3, left: 3, crime: "Theft"); XCTAssertNil(g.invAction("view|1").ask)
+        // Saving and loading keeps everything.
+        rich(); g.s.mkt = g.mkt(); let back = try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(g.s)); XCTAssertEqual(back.c.inv?.own.count, 3); XCTAssertEqual(back.mkt?.L.count, g.s.mkt?.L.count); XCTAssertEqual(back.c.inv?.adv, g.inv.adv)
+        // The developer console, and local money.
+        for k in ["next", "boom", "next", "crash", "next", "some", "x10", "bust", "honest", "crook", "run", "sell", "fresh"] { let r = g.devInv(k); XCTAssertTrue(r.ok, k + r.m) }
+        life("Japan", 30, 100_000); g.mkt(); XCTAssertTrue(g.invPrice(3.5).contains("¥"), g.invPrice(3.5)); XCTAssertFalse(g.invPrice(420).contains("."), g.invPrice(420))
+        // Your own listed company makes the front page.
+        XCTAssertEqual(g.invAction("news").ask?.paper.count, 4)
+    }
+    /// Every row and prompt has a picture: its own drawing or a file in Resources/Icons.
+    func testEveryInvestmentHasAPicture() throws {
+        let g = try makeGame(), dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("TrueLife/Resources/Icons")
+        func there(_ a: String?) -> Bool { a.map { !$0.isEmpty && FileManager.default.fileExists(atPath: dir.appendingPathComponent($0 + ".png").path) } ?? false }
+        g.c.age = 30; g.c.money = 1_000_000_000; g.s.pending = nil; _ = g.devInv("some"); _ = g.devInv("honest")
+        for id in ["invest", "invmine", "invbonds", "invlist|coin", "invlist|fund", "invlist|penny", "invlist|stock"] {
+            for case .row(let r) in g.page(id).blocks {
+                XCTAssertTrue(r.pic != nil || there(r.art), "\(id) \(r.title) \(r.art ?? "")")
+                if !r.act.isEmpty { let q = g.pageAct(r.act).ask; XCTAssertNotNil(q, r.act); XCTAssertTrue(q?.pic != nil || there(q?.art), "\(r.act) \(q?.art ?? "")") }
+            }
+        }
+        for x in g.T("INV_SMALL").array { XCTAssertTrue(there(x[2].string), x[2].string) }
+    }
+
     /// Every business with its own way to play, walked page by page, button by button and year by year with fixed luck, against the web game (Tests/Fixtures/business.txt, made by web/tools/biz_fixture.js).
     func testBusinessesMatchTheWeb() throws {
         let g = try makeGame(); g.plainBiz = []; let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures/business.txt")

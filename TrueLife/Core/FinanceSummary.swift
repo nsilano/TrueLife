@@ -44,7 +44,7 @@ extension Game {
         if bank > 0 { debts.append(("Bank Loans", Fmt.money(bank))) }
         if c.loan > 0 { debts.append(("Student Loans", Fmt.money(c.loan))) }
         if carLoans > 0 { debts.append(("Car Loans", Fmt.money(carLoans))) }
-        var fs = FinSummary(spouse: sp, cash: c.money, invest: c.invest, mine: mine, hers: hers, combined: mine + hers, tax: tax, outflow: outflow, assets: nw + liab, liab: liab, net: nw)
+        var fs = FinSummary(spouse: sp, cash: c.money, invest: invAll, mine: mine, hers: hers, combined: mine + hers, tax: tax, outflow: outflow, assets: nw + liab, liab: liab, net: nw)
         fs.owned = owned; fs.debts = debts
         if c.age >= 18 { fs.credit = "\(creditScore) (\(Game.creditWord(creditScore)))" }
         return fs
