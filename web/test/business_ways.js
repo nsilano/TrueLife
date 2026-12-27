@@ -2,7 +2,7 @@
 // Usage: node test/business_ways.js [way or business ids]. Checks sizes, pictures, text, saves, heirs, dev buttons and that careless play survives while good play pays.
 const {chromium}=require("playwright"),fs=require("fs");
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:375,height:667},deviceScaleFactor:1,reducedMotion:"reduce"}),errs=[];p.on("pageerror",e=>errs.push(e.message));p.setDefaultTimeout(4000);
-const dir=process.env.SHOT_DIR||"/tmp",h=fs.readFileSync(__dirname+"/../dist/index.html","utf8"),i=h.lastIndexOf("}"),pa=dir+"/ways_"+process.pid+".html";fs.writeFileSync(pa,h.slice(0,i)+";window.T={ev:x=>eval(x)};"+h.slice(i));
+const dir=process.env.SHOT_DIR||"/tmp",h=fs.readFileSync(__dirname+"/../dist/index.html","utf8").replace("const wArt=a=>","const BADART=new Set(),wArt=a=>(a&&!ART[a]&&!productIcon[a]&&BADART.add(a))||"),i=h.lastIndexOf("}"),pa=dir+"/ways_"+process.pid+".html";fs.writeFileSync(pa,h.slice(0,i)+";window.T={ev:x=>eval(x)};"+h.slice(i));
 await p.goto("file://"+pa);await p.click('[data-a="born"]');await p.waitForTimeout(300);
 let f=0;const ok=(n,v,x)=>{console.log((v?"PASS ":"FAIL ")+n+(v||x==null?"":" "+JSON.stringify(x).slice(0,900)));if(!v)f++},ev=x=>p.evaluate(x=>T.ev(x),x),want=process.argv.slice(2);
 await ev(`window.fresh=(ind,sm=60)=>{const c=C();c.age=35;c.country="United States";c.prison=null;c.fugitive=false;c.retired=false;c.alive=true;c.biz=null;c.bizPast=[];c.job=null;c.money=9e12;c.stress=30;c.karma=50;c.ed.degrees=[];for(const k in c.st)c.st[k]=60;c.st.smarts=sm;c.yr.uses={};S.verdict=null;S.pending=null;S.pq=[];S.bizM=null;ui.modal=null;ui.buy=null;bizAction("foundDo|"+ind,{});S.pending=null;S.pq=[];ui.modal=null;ui.buy=null;const b=C().biz;b.capital=bizK(b)*50;return b};
@@ -11,11 +11,11 @@ window.size=()=>{const m=document.getElementById("mdl");return document.getEleme
 // Taps everything a company page and its extra pages offer, and every button behind it.
 window.crawl=ind=>{const bad=[],seen=new Set(),note=(w,x)=>{if(bad.length<12)bad.push([w,x])};let taps=0,tall=0;
  const look=w=>{const z=size(),t=document.getElementById("mdl").textContent;if(!z)return false;tall=Math.max(tall,z[0]);if(z[0]>z[1]+2||z[2]>668)note(w,"too tall "+z[0]);if(odd(t))note(w,odd(t)+" in "+t.slice(0,160));return true};
- const ask=(open,path,depth)=>{open();if(!look(path))return note(path,"nothing opened");
+ const ask=(open,path,depth)=>{const s0=JSON.stringify(C()),t0=ui.stack.slice();open();if(!look(path))return note(path,"nothing opened");
   const L=[...document.querySelectorAll('#mdl [data-x^="pl_"]')].map(e=>e.dataset.x),kinds=[...document.querySelectorAll("#mdl select,#mdl input[type=range]")].length;
   for(const x of [...new Set(L)]){const k=path.replace(/[\\d_]+/g,"")+">"+x.split("|")[0]+(x.split("|")[1]||"").replace(/^[a-z0-9]{6,}/,"");if(seen.has(k)||depth>4)continue;seen.add(k);
    const c0=JSON.stringify(C()),st=ui.stack.slice();ui.buy=null;ui.modal=null;const again=()=>{open();const e=[...document.querySelectorAll('#mdl [data-x]')].find(e=>e.dataset.x===x);if(!e)return note(k,"button vanished");e.click();taps++};
-   ask(again,k,depth+1);restore(c0,st)}};
+   restore(s0,t0);ask(again,k,depth+1);restore(s0,t0)}};
  const restore=(c0,st)=>{S.sims=S.sims;Object.assign(C(),JSON.parse(c0));ui.stack=st;ui.modal=null;ui.buy=null;S.pending=null;S.pq=[];renderMain()};
  const page=(id,arg)=>{const key=id+"|"+(arg||"").replace(/[a-z0-9]{6,}$/,"");if(seen.has(key))return;seen.add(key);const st=[{id:"work"},{id:"biz"},...(id==="biz"?[]:[{id,arg}])],show=()=>{ui.stack=st.slice();ui.modal=null;ui.buy=null;S.pending=null;S.pq=[];renderMain()};show();if(!SCREENS[id]||ui.stack.at(-1)?.id!==id)note(key,"no such page");const B=document.getElementById("pgbody"),t=B.textContent;if(odd(t))note(key,odd(t)+" in page");if(t.length<40)note(key,"empty page");
   for(const e of B.querySelectorAll(".li,[data-a]")){if(e.dataset.a&&!e.querySelector("img,svg.art,.art,[style*=url]")&&/pl_|bizway/.test(e.dataset.x||""))note(e.dataset.x,"no picture")}
@@ -40,4 +40,5 @@ for(const [id,way] of IDS){
  // Money: nobody touches it for six years.
  const m=await ev(`(()=>{const r=[],v=[];let dead=0;for(let k=0;k<40;k++){const b=fresh("${id}",60),K=bizK(b);b.capital=K*.6;b.salary=0;let n=0;for(let y=0;y<6&&C().biz;y++){C().age++;C().yr.uses={};C().stress=30;bizYear();S.pending=null;S.pq=[];n+=(C().biz?.net||0)/K;}if(!C().biz)dead++;r.push(n/6)}r.sort((x,y)=>x-y);return[r[20],r[4],r[36],dead]})()`);console.log("MONEY "+id+" median "+m.slice(0,3).map(x=>Math.round(x*100)+"%").join(" / ")+" a year, "+m[3]+"/40 went under");ok(id+": careless play is survivable and not a gold mine",m[0]>.02&&m[0]<.45&&m[3]<=6,m);
  done.add(way)}
+const art=await ev("[...BADART]");ok("every picture exists",!art.length,art);
 ok("no script errors",!errs.length,errs.slice(0,4));fs.unlinkSync(pa);console.log(f?f+" FAILED":"ALL PASS");await b.close();process.exit(f?1:0)})();
