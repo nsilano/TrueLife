@@ -11069,10 +11069,10 @@ ask Campaign|Three months of noise. One a year, or people stop believing you.
 - Billboards=No price cut
 - Come back=Fewer people leave
 - Company capital=−$16,565,281
-f Which one: *Half-price season · $555,577 / Free month · $1,166,711 / Bring a friend free · $1,055,596 / Billboards everywhere · $3,333,460 / Come back, we miss you · $944,480
+f Which one: *Half-price season · $323,885 / Free month · $680,158 / Bring a friend free · $615,381 / Billboards everywhere · $1,943,309 / Come back, we miss you · $550,604
 b Run it / Never mind
 > promoDo
-no Not right now|The company needs $3,333,460.
+no Not right now|The company needs $1,943,309.
 > price
 ask Plans and prices|Each country's price follows what people there can pay.
 - Standard=$6.30 a month
@@ -11088,7 +11088,7 @@ ask Phineas and Fern|A licensed kids series.
 - Brought in last year=$1,150,535
 - You've spent=$0
 - License ends=When this year ends
-- One more year=$1,151,200
+- One more year=$391,200
 m Quality=68
 m Popularity=56
 m Still fresh=27
@@ -11100,19 +11100,19 @@ ask The Magic School Bass|A licensed kids series.
 - Brought in last year=$1,024,172
 - You've spent=$2,270,000
 - License ends=When this year ends
-- One more year=$972,800
+- One more year=$330,400
 m Quality=62
 m Popularity=53
 m Still fresh=27
 b Renew it now / Never auto-renew / Back
 > renewDo
-no Not right now|The company needs $972,800.
+no Not right now|The company needs $330,400.
 > title
 ask Finding Memo|A licensed kids film.
 - Brought in last year=$1,024,172
 - You've spent=$757,000
 - License ends=When this year ends
-- One more year=$324,000
+- One more year=$110,400
 m Quality=62
 m Popularity=53
 m Still fresh=27
@@ -11124,19 +11124,19 @@ ask The Lyin' King|A licensed kids film. Only you have it.
 - Brought in last year=$3,094,015
 - You've spent=$3,338,000
 - License ends=In 2 years
-- One more year=$1,019,200
+- One more year=$346,400
 m Quality=76
 m Popularity=73
 m Still fresh=60
 b Renew it now / Never auto-renew / Back
 > renewDo
-no Not right now|The company needs $1,019,200.
+no Not right now|The company needs $346,400.
 > title
 ask Toy Storey|A licensed kids film.
 - Brought in last year=$2,690,448
 - You've spent=$2,385,000
 - License ends=In 2 years
-- One more year=$728,000
+- One more year=$247,200
 m Quality=76
 m Popularity=73
 m Still fresh=60
@@ -11148,19 +11148,19 @@ ask Cocomelonade|A licensed kids series. Only you have it.
 - Brought in last year=$1,177,798
 - You've spent=$4,396,000
 - License ends=In 2 years
-- One more year=$1,361,600
+- One more year=$462,400
 m Quality=62
 m Popularity=53
 m Still fresh=27
 b Renew it now / Never auto-renew / Back
 > renewDo
-no Not right now|The company needs $1,361,600.
+no Not right now|The company needs $462,400.
 > title
 ask The Last Hairbender|A licensed kids series.
 - Brought in last year=$1,150,535
 - You've spent=$1,232,800
 - License ends=In 2 years
-- One more year=$1,151,200
+- One more year=$391,200
 m Quality=68
 m Popularity=56
 m Still fresh=27
@@ -11172,19 +11172,19 @@ ask Winnie the Pooch|A licensed kids series.
 - Brought in last year=$1,024,172
 - You've spent=$3,140,000
 - License ends=In 2 years
-- One more year=$972,800
+- One more year=$330,400
 m Quality=62
 m Popularity=53
 m Still fresh=27
 b Renew it now / Never auto-renew / Back
 > renewDo
-no Not right now|The company needs $972,800.
+no Not right now|The company needs $330,400.
 > title
 ask Tween Titans Go!|A licensed kids series.
 - Brought in last year=$1,024,172
 - You've spent=$3,140,000
 - License ends=In 2 years
-- One more year=$972,800
+- One more year=$330,400
 m Quality=62
 m Popularity=53
 m Still fresh=27
@@ -11197,110 +11197,110 @@ ask SpongeBub RoundPants|A legend. Everybody wants it. A kids series, 3 years ol
 - Company capital=−$16,565,281
 m Quality=76
 m Popularity=77
-f For how long: 1 year · $3,289,000 / *2 years · $5,726,000 / 3 years · $7,919,000 / 3 years, only on yours · $11,087,000
+f For how long: 1 year · $1,118,000 / *2 years · $1,946,000 / 3 years · $2,691,000 / 3 years, only on yours · $3,768,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $7,919,000.
+no Not right now|The company needs $2,691,000.
 > offer
 ask Scooby-Don't|A kids series, 2 years old.
 - Loved in=Indonesia
 - Company capital=−$16,565,281
 m Quality=62
 m Popularity=57
-f For how long: 1 year · $1,443,000 / *2 years · $2,513,000 / 3 years · $3,476,000 / 3 years, only on yours · $4,867,000
+f For how long: 1 year · $491,000 / *2 years · $854,000 / 3 years · $1,181,000 / 3 years, only on yours · $1,654,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $4,867,000.
+no Not right now|The company needs $1,654,000.
 > offer
 ask Delectable Me|A kids film, 2 years old.
 - Loved in=Indonesia
 - Company capital=−$16,565,281
 m Quality=62
 m Popularity=57
-f For how long: 1 year · $481,000 / *2 years · $838,000 / 3 years · $1,159,000 / 3 years, only on yours · $1,622,000
+f For how long: 1 year · $164,000 / *2 years · $285,000 / 3 years · $394,000 / 3 years, only on yours · $551,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $481,000.
+no Not right now|The company needs $164,000.
 > offer
 ask Rob the Builder|A kids series, 2 years old.
 - Loved in=Indonesia
 - Company capital=−$16,565,281
 m Quality=62
 m Popularity=57
-f For how long: 1 year · $1,443,000 / *2 years · $2,513,000 / 3 years · $3,476,000 / 3 years, only on yours · $4,867,000
+f For how long: 1 year · $491,000 / *2 years · $854,000 / 3 years · $1,181,000 / 3 years, only on yours · $1,654,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $2,513,000.
+no Not right now|The company needs $854,000.
 > offer
 ask Mini-Onions|A kids film, 2 years old.
 - Loved in=Indonesia
 - Company capital=−$16,565,281
 m Quality=62
 m Popularity=57
-f For how long: 1 year · $481,000 / *2 years · $838,000 / 3 years · $1,159,000 / 3 years, only on yours · $1,622,000
+f For how long: 1 year · $164,000 / *2 years · $285,000 / 3 years · $394,000 / 3 years, only on yours · $551,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $1,159,000.
+no Not right now|The company needs $394,000.
 > offer
 ask Thomas the Think Engine|A kids series, 2 years old.
 - Loved in=Indonesia
 - Company capital=−$16,565,281
 m Quality=62
 m Popularity=57
-f For how long: 1 year · $1,443,000 / *2 years · $2,513,000 / 3 years · $3,476,000 / 3 years, only on yours · $4,867,000
+f For how long: 1 year · $491,000 / *2 years · $854,000 / 3 years · $1,181,000 / 3 years, only on yours · $1,654,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $4,867,000.
+no Not right now|The company needs $1,654,000.
 > offer
 ask Rat-a-Tooey|A kids film, 2 years old.
 - Loved in=Indonesia
 - Company capital=−$16,565,281
 m Quality=62
 m Popularity=57
-f For how long: 1 year · $481,000 / *2 years · $838,000 / 3 years · $1,159,000 / 3 years, only on yours · $1,622,000
+f For how long: 1 year · $164,000 / *2 years · $285,000 / 3 years · $394,000 / 3 years, only on yours · $551,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $481,000.
+no Not right now|The company needs $164,000.
 > offer
 ask Adventure Dime|A kids series, 2 years old.
 - Loved in=Indonesia
 - Company capital=−$16,565,281
 m Quality=62
 m Popularity=57
-f For how long: 1 year · $1,443,000 / *2 years · $2,513,000 / 3 years · $3,476,000 / 3 years, only on yours · $4,867,000
+f For how long: 1 year · $491,000 / *2 years · $854,000 / 3 years · $1,181,000 / 3 years, only on yours · $1,654,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $2,513,000.
+no Not right now|The company needs $854,000.
 > offer
 ask Wall-F|A kids film, 2 years old.
 - Loved in=Indonesia
 - Company capital=−$16,565,281
 m Quality=62
 m Popularity=57
-f For how long: 1 year · $481,000 / *2 years · $838,000 / 3 years · $1,159,000 / 3 years, only on yours · $1,622,000
+f For how long: 1 year · $164,000 / *2 years · $285,000 / 3 years · $394,000 / 3 years, only on yours · $551,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $1,159,000.
+no Not right now|The company needs $394,000.
 > offer
 ask Kim Impossible|A kids series, 3 years old.
 - Loved in=Indonesia
 - Company capital=−$16,565,281
 m Quality=62
 m Popularity=53
-f For how long: 1 year · $1,216,000 / *2 years · $2,117,000 / 3 years · $2,928,000 / 3 years, only on yours · $4,099,000
+f For how long: 1 year · $413,000 / *2 years · $719,000 / 3 years · $995,000 / 3 years, only on yours · $1,393,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $4,099,000.
+no Not right now|The company needs $1,393,000.
 > offer
 ask Ben 11|A kids series, 3 years old.
 - Loved in=Indonesia
 - Company capital=−$16,565,281
 m Quality=62
 m Popularity=53
-f For how long: 1 year · $1,216,000 / *2 years · $2,117,000 / 3 years · $2,928,000 / 3 years, only on yours · $4,099,000
+f For how long: 1 year · $413,000 / *2 years · $719,000 / 3 years · $995,000 / 3 years, only on yours · $1,393,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $1,216,000.
+no Not right now|The company needs $413,000.
 > make
 ask Make an original|Yours forever, everywhere. It comes out next year. Money helps, but nobody can promise a hit.
 - You can make=3 more this year
@@ -11385,9 +11385,9 @@ b Build it / Never mind
 > appDo
 no Not right now|The company needs $1,000,000.
 capital -16565281 value 1872933 tip You charge more than people think it's worth.
-plan 8880787 24295138
+plan 8880787 14982816
 rates 1.1329 1.0000 0.7268 1.9669
-turn 8880787 24295138 0 -7.867
+turn 8880787 14982816 0 -7.867
 - Subscribers=59K (+5,376)
 - Leaving each month=6.8%
 - Most watched=The Lyin' King
@@ -11402,7 +11402,7 @@ row Keep People||7.1% leave each month|||
 row Shows and Films||2 big titles|||
 row License a Hit||9 on the market|||
 row Originals||Make your own|||
-row The Shelf||25 decent shows · $534,887 a year|||
+row The Shelf||25 decent shows · $268,201 a year|||
 row Licensing Manager||Not hired · renewals: the ones worth it|||
 row Live Sports||Grand Slam Tennis Tour · Asia Pacific|||
 # Money and people
@@ -11495,15 +11495,15 @@ page License a Hit
 fact Company capital=$40,000,000
 New shows come up every year. The bigger your audience, the more they ask.
 # On the market
-row Toy Storey|(Kids)|$119,000 a year · a legend|76||
-row The Lyin' King|(Kids)|$119,000 a year · a legend|76||
-row Kim Impossible|(Kids)|$156,000 a year|62||
-row The Magic School Bass|(Kids)|$156,000 a year|62||
-row Winnie the Pooch|(Kids)|$156,000 a year|62||
-row Cocomelonade|(Kids)|$156,000 a year|62||
-row Ben 11|(Kids)|$156,000 a year|62||
-row Finding Memo|(Kids)|$52,000 a year|62||
-row Tween Titans Go!|(Kids)|$156,000 a year|62||
+row Toy Storey|(Kids)|$60,000 a year · a legend|76||
+row The Lyin' King|(Kids)|$60,000 a year · a legend|76||
+row Kim Impossible|(Kids)|$78,000 a year|62||
+row The Magic School Bass|(Kids)|$78,000 a year|62||
+row Winnie the Pooch|(Kids)|$78,000 a year|62||
+row Cocomelonade|(Kids)|$78,000 a year|62||
+row Ben 11|(Kids)|$78,000 a year|62||
+row Finding Memo|(Kids)|$26,000 a year|62||
+row Tween Titans Go!|(Kids)|$78,000 a year|62||
 page Originals
 row Make an Original||2 more this year|||
 row Build a Studio||Better shows for less|||
@@ -11528,12 +11528,12 @@ b Back
 > shelf
 ask The shelf|Older shows and films that fill the pages behind your hits. You pay for it every year, and it costs more as you grow.
 - Now=25 decent shows
-- Costs a year=$534,887
-f How much: 10 titles · $213,955 / *25 titles · $534,887 / 60 titles · $1,283,729 / 150 titles · $3,209,322 / 400 titles · $8,773,164 / 1,000 titles · $33,486,944
+- Costs a year=$268,201
+f How much: 10 titles · $107,280 / *25 titles · $268,201 / 60 titles · $643,682 / 150 titles · $1,609,204 / 400 titles · $4,399,000 / 1,000 titles · $16,790,873
 f How good: Old reruns · quality 35 / *Decent shows · quality 55 / Good shows · quality 72
 b Change it / Never mind
 > shelfDo
-yes Shelf changed|60 good shows, for $2,202,552 a year.
+yes Shelf changed|60 good shows, for $1,104,393 a year.
 > mgr
 ask Licensing manager|Signs shows for you when the year ends, and follows your rule for licenses that run out.
 - Their cut=10% on top of what they sign
@@ -11545,9 +11545,9 @@ b Save / Never mind
 yes Saved|A bold manager signs shows for you. Renewals: never.
 > sport
 ask Live sports|Grand Slam Tennis Tour is up for auction: every game in Asia Pacific for a year. Fans join, and they don't leave mid-season.
-- Asking price=$360,000
+- Asking price=$180,510
 - Company capital=$40,000,000
-f Your bid: $360,000 · 43% you win / *$450,000 · 65% you win / $540,000 · 88% you win
+f Your bid: $180,510 · 43% you win / *$225,638 · 65% you win / $270,765 · 88% you win
 b Send the bid / Skip it
 > sportDo
 no Not right now|Somebody bid more for Grand Slam Tennis Tour. You paid nothing.
@@ -11575,14 +11575,14 @@ ask Campaign|Three months of noise. One a year, or people stop believing you.
 - Billboards=No price cut
 - Come back=Fewer people leave
 - Company capital=$40,000,000
-f Which one: *Half-price season · $36,000 / Free month · $75,600 / Bring a friend free · $68,400 / Billboards everywhere · $216,000 / Come back, we miss you · $61,200
+f Which one: *Half-price season · $25,492 / Free month · $53,533 / Bring a friend free · $48,435 / Billboards everywhere · $152,951 / Come back, we miss you · $43,336
 b Run it / Never mind
 > promoDo
 yes Campaign booked|Bring a friend free runs in spring.
 > many
 ask Open several at once|One big launch party, many time zones.
 - Your team can open=3 more this year
-- Company capital=$39,931,600
+- Company capital=$39,951,565
 f Where: *Latin America · 3 for $1,716,000 / Europe · 3 for $3,480,000 / Asia Pacific · 3 for $1,680,000 / Middle East and Africa · 3 for $900,000 / The whole world · 3 for $2,880,000
 b Launch / Never mind
 > manyDo
@@ -11615,7 +11615,7 @@ ask United States|Take Test Co to United States. It opens about four months from
 - They love=action and reality
 - Biggest rival=Netflux · 82M
 - Launch cost=$3,600,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 ! You need 2.0M subscribers before partners in United States will talk to you.
 b Back
 > land
@@ -11626,7 +11626,7 @@ ask Canada|Take Test Co to Canada. It opens about four months from now.
 - They love=comedy and documentary
 - Biggest rival=Netflux · 9.8M
 - Launch cost=$480,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 b Launch here / Back
 > landDo
 no Not right now|Your team can't open another country this year.
@@ -11638,7 +11638,7 @@ ask Brazil|Take Test Co to Brazil. It opens about four months from now.
 - They love=drama and reality
 - Biggest rival=Netflux · 24M
 - Launch cost=$960,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 b Launch here / Back
 > landDo
 no Not right now|Your team can't open another country this year.
@@ -11650,7 +11650,7 @@ ask Mexico|Take Test Co to Mexico. It opens about four months from now.
 - They love=drama and comedy
 - Biggest rival=Netflux · 13M
 - Launch cost=$600,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 b Launch here / Back
 > landDo
 no Not right now|Your team can't open another country this year.
@@ -11662,7 +11662,7 @@ ask Colombia|Take Test Co to Colombia. It opens about four months from now.
 - They love=drama
 - Biggest rival=Netflux · 4.1M
 - Launch cost=$216,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 b Launch here / Back
 > landDo
 no Not right now|Your team can't open another country this year.
@@ -11674,7 +11674,7 @@ ask Argentina|Take Test Co to Argentina. It opens about four months from now.
 - They love=drama
 - Biggest rival=Netflux · 4.4M
 - Launch cost=$240,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 b Launch here / Back
 > landDo
 no Not right now|Your team can't open another country this year.
@@ -11686,7 +11686,7 @@ ask Chile|Take Test Co to Chile. It opens about four months from now.
 - They love=comedy
 - Biggest rival=Netflux · 2.6M
 - Launch cost=$156,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 b Launch here / Back
 > landDo
 no Not right now|Your team can't open another country this year.
@@ -11698,7 +11698,7 @@ ask Germany|Take Test Co to Germany. It opens about four months from now.
 - They love=documentary and action
 - Biggest rival=Netflux · 29M
 - Launch cost=$1,320,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 b Launch here / Back
 > landDo
 no Not right now|Your team can't open another country this year.
@@ -11710,7 +11710,7 @@ ask United Kingdom|Take Test Co to United Kingdom. It opens about four months fr
 - They love=comedy and reality
 - Biggest rival=Netflux · 21M
 - Launch cost=$1,080,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 b Launch here / Back
 > landDo
 no Not right now|Your team can't open another country this year.
@@ -11722,7 +11722,7 @@ ask France|Take Test Co to France. It opens about four months from now.
 - They love=drama and anime
 - Biggest rival=Netflux · 20M
 - Launch cost=$1,080,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 b Launch here / Back
 > landDo
 no Not right now|Your team can't open another country this year.
@@ -11734,7 +11734,7 @@ ask Italy|Take Test Co to Italy. It opens about four months from now.
 - They love=drama and comedy
 - Biggest rival=Netflux · 13M
 - Launch cost=$720,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 b Launch here / Back
 > landDo
 no Not right now|Your team can't open another country this year.
@@ -11746,7 +11746,7 @@ ask Spain|Take Test Co to Spain. It opens about four months from now.
 - They love=drama
 - Biggest rival=Netflux · 11M
 - Launch cost=$600,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 b Launch here / Back
 > landDo
 no Not right now|Your team can't open another country this year.
@@ -11758,7 +11758,7 @@ ask Turkey|Take Test Co to Turkey. It opens about four months from now.
 - They love=drama
 - Biggest rival=Netflux · 8.9M
 - Launch cost=$480,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 b Launch here / Back
 > landDo
 no Not right now|Your team can't open another country this year.
@@ -11770,7 +11770,7 @@ ask Poland|Take Test Co to Poland. It opens about four months from now.
 - They love=action
 - Biggest rival=Netflux · 7.0M
 - Launch cost=$360,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 b Launch here / Back
 > landDo
 no Not right now|Your team can't open another country this year.
@@ -11782,7 +11782,7 @@ ask Netherlands|Take Test Co to Netherlands. It opens about four months from now
 - They love=documentary
 - Biggest rival=Netflux · 5.3M
 - Launch cost=$300,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 b Launch here / Back
 > landDo
 no Not right now|Your team can't open another country this year.
@@ -11794,7 +11794,7 @@ ask Sweden|Take Test Co to Sweden. It opens about four months from now.
 - They love=drama
 - Biggest rival=Netflux · 3.6M
 - Launch cost=$240,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 b Launch here / Back
 > landDo
 no Not right now|Your team can't open another country this year.
@@ -11806,7 +11806,7 @@ ask Portugal|Take Test Co to Portugal. It opens about four months from now.
 - They love=drama
 - Biggest rival=Netflux · 2.5M
 - Launch cost=$192,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 b Launch here / Back
 > landDo
 no Not right now|Your team can't open another country this year.
@@ -11818,7 +11818,7 @@ ask Norway|Take Test Co to Norway. It opens about four months from now.
 - They love=documentary
 - Biggest rival=Netflux · 2.0M
 - Launch cost=$192,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 b Launch here / Back
 > landDo
 no Not right now|Your team can't open another country this year.
@@ -11830,7 +11830,7 @@ ask Ireland|Take Test Co to Ireland. It opens about four months from now.
 - They love=comedy
 - Biggest rival=Netflux · 1.1M
 - Launch cost=$144,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 b Launch here / Back
 > landDo
 no Not right now|Your team can't open another country this year.
@@ -11842,7 +11842,7 @@ ask China|Take Test Co to China. It opens about four months from now.
 - They love=drama and action
 - Biggest rival=Nobody
 - Launch cost=$4,800,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 ! You need 10M subscribers before partners in China will talk to you.
 b Back
 > land
@@ -11853,7 +11853,7 @@ ask Japan|Take Test Co to Japan. It opens about four months from now.
 - They love=anime
 - Biggest rival=Netflux · 36M
 - Launch cost=$2,400,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 ! You need 1.5M subscribers before partners in Japan will talk to you.
 b Back
 > land
@@ -11864,7 +11864,7 @@ ask South Korea|Take Test Co to South Korea. It opens about four months from now
 - They love=drama and anime
 - Biggest rival=Netflux · 15M
 - Launch cost=$840,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 b Launch here / Back
 > landDo
 no Not right now|Your team can't open another country this year.
@@ -11876,7 +11876,7 @@ ask Australia|Take Test Co to Australia. It opens about four months from now.
 - They love=reality
 - Biggest rival=Netflux · 8.0M
 - Launch cost=$480,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 b Launch here / Back
 > landDo
 no Not right now|Your team can't open another country this year.
@@ -11888,7 +11888,7 @@ ask Indonesia|Take Test Co to Indonesia. It opens about four months from now.
 - They love=kids and anime
 - Biggest rival=Netflux · 12M
 - Launch cost=$480,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 b Launch here / Back
 > landDo
 no Not right now|Your team can't open another country this year.
@@ -11900,7 +11900,7 @@ ask Thailand|Take Test Co to Thailand. It opens about four months from now.
 - They love=drama
 - Biggest rival=Netflux · 8.2M
 - Launch cost=$360,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 b Launch here / Back
 > landDo
 no Not right now|Your team can't open another country this year.
@@ -11912,7 +11912,7 @@ ask Vietnam|Take Test Co to Vietnam. It opens about four months from now.
 - They love=drama
 - Biggest rival=Netflux · 9.4M
 - Launch cost=$360,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 b Launch here / Back
 > landDo
 no Not right now|Your team can't open another country this year.
@@ -11924,7 +11924,7 @@ ask Philippines|Take Test Co to Philippines. It opens about four months from now
 - They love=reality and comedy
 - Biggest rival=Netflux · 6.6M
 - Launch cost=$300,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 b Launch here / Back
 > landDo
 no Not right now|Your team can't open another country this year.
@@ -11936,7 +11936,7 @@ ask New Zealand|Take Test Co to New Zealand. It opens about four months from now
 - They love=reality and documentary
 - Biggest rival=Netflux · 1.3M
 - Launch cost=$120,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 b Launch here / Back
 > landDo
 no Not right now|Your team can't open another country this year.
@@ -11948,7 +11948,7 @@ ask Singapore|Take Test Co to Singapore. It opens about four months from now.
 - They love=drama
 - Biggest rival=Netflux · 1.1M
 - Launch cost=$144,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 b Launch here / Back
 > landDo
 no Not right now|Your team can't open another country this year.
@@ -12003,7 +12003,7 @@ ask United Arab Emirates|Take Test Co to United Arab Emirates. It opens about fo
 - They love=action
 - Biggest rival=Netflux · 2.3M
 - Launch cost=$240,000
-- Company capital=$39,031,600
+- Company capital=$39,051,565
 b Launch here / Back
 > landDo
 yes Hello, United Arab Emirates|Test Co opens in United Arab Emirates this year. You're now in 4 countries.
@@ -12015,7 +12015,7 @@ ask Nigeria|Take Test Co to Nigeria. It opens about four months from now.
 - They love=comedy
 - Biggest rival=Netflux · 3.0M
 - Launch cost=$180,000
-- Company capital=$38,791,600
+- Company capital=$38,811,565
 b Launch here / Back
 > landDo
 no Not right now|Your team can't open another country this year.
@@ -12027,7 +12027,7 @@ ask Kenya|Take Test Co to Kenya. It opens about four months from now.
 - They love=documentary
 - Biggest rival=Netflux · 1.2M
 - Launch cost=$96,000
-- Company capital=$38,791,600
+- Company capital=$38,811,565
 b Launch here / Back
 > landDo
 no Not right now|Your team can't open another country this year.
@@ -12038,7 +12038,7 @@ ask Netflux|One of the services you're up against.
 - Prices=High
 - To buy them=$16,625,837,363
 - Chance they sell=51% (charm, know-how)
-- Company capital=$38,791,600
+- Company capital=$38,811,565
 m Their shows=85
 b Make an offer / Back
 > rivalDo
@@ -12050,7 +12050,7 @@ ask PrimeStream|One of the services you're up against.
 - Prices=Normal
 - To buy them=$10,327,693,813
 - Chance they sell=51% (charm, know-how)
-- Company capital=$38,791,600
+- Company capital=$38,811,565
 m Their shows=78
 b Make an offer / Back
 > rivalDo
@@ -12062,7 +12062,7 @@ ask Disnay+|One of the services you're up against.
 - Prices=Normal
 - To buy them=$6,271,488,250
 - Chance they sell=51% (charm, know-how)
-- Company capital=$38,791,600
+- Company capital=$38,811,565
 m Their shows=80
 b Make an offer / Back
 > rivalDo
@@ -12074,7 +12074,7 @@ ask MaxStream|One of the services you're up against.
 - Prices=Normal
 - To buy them=$5,639,255,678
 - Chance they sell=51% (charm, know-how)
-- Company capital=$38,791,600
+- Company capital=$38,811,565
 m Their shows=72
 b Make an offer / Back
 > rivalDo
@@ -12086,7 +12086,7 @@ ask Parallax+|One of the services you're up against.
 - Prices=Normal
 - To buy them=$3,381,318,265
 - Chance they sell=51% (charm, know-how)
-- Company capital=$38,791,600
+- Company capital=$38,811,565
 m Their shows=65
 b Make an offer / Back
 > rivalDo
@@ -12098,7 +12098,7 @@ ask Spark Bharat|One of the services you're up against.
 - Prices=Low
 - To buy them=$2,202,981,298
 - Chance they sell=51% (charm, know-how)
-- Company capital=$38,791,600
+- Company capital=$38,811,565
 m Their shows=60
 b Make an offer / Back
 > rivalDo
@@ -12110,7 +12110,7 @@ ask Orchard TV|One of the services you're up against.
 - Prices=High
 - To buy them=$2,238,546,818
 - Chance they sell=51% (charm, know-how)
-- Company capital=$38,791,600
+- Company capital=$38,811,565
 m Their shows=82
 b Make an offer / Back
 > rivalDo
@@ -12122,7 +12122,7 @@ ask Hulo|One of the services you're up against.
 - Prices=Low
 - To buy them=$1,789,136,955
 - Chance they sell=51% (charm, know-how)
-- Company capital=$38,791,600
+- Company capital=$38,811,565
 m Their shows=55
 b Make an offer / Back
 > rivalDo
@@ -12134,7 +12134,7 @@ ask Mundo Play|One of the services you're up against.
 - Prices=Low
 - To buy them=$762,464,155
 - Chance they sell=51% (charm, know-how)
-- Company capital=$38,791,600
+- Company capital=$38,811,565
 m Their shows=48
 b Make an offer / Back
 > rivalDo
@@ -12146,7 +12146,7 @@ ask Kaiju Plus|One of the services you're up against.
 - Prices=Low
 - To buy them=$765,472,001
 - Chance they sell=51% (charm, know-how)
-- Company capital=$38,791,600
+- Company capital=$38,811,565
 m Their shows=60
 b Make an offer / Back
 > rivalDo
@@ -12184,7 +12184,7 @@ ask Smart Suggestions|Your engineers would build it this year.
 - What it does=People find more to watch
 - Cost=$240,000
 - To keep it going=$42,000 a year
-- Company capital=$38,791,600
+- Company capital=$38,811,565
 b Build it / Never mind
 > appDo
 yes Launched|Smart Suggestions: people find more to watch.
@@ -12193,7 +12193,7 @@ ask Offline Downloads|Your engineers would build it this year.
 - What it does=Fewer people leave
 - Cost=$180,000
 - To keep it going=$42,000 a year
-- Company capital=$38,551,600
+- Company capital=$38,571,565
 b Build it / Never mind
 > appDo
 yes Launched|Offline Downloads: fewer people leave.
@@ -12214,19 +12214,19 @@ ask The Last Hairbender|A licensed kids series.
 - Brought in last year=Nothing yet
 - You've spent=$0
 - License ends=In 2 years
-- One more year=$148,000
+- One more year=$84,800
 m Quality=68
 m Popularity=60
 m Still fresh=41
 b Renew it now / Never auto-renew / Back
 > renewDo
-yes Renewed|The Last Hairbender stays another year for $148,000.
+yes Renewed|The Last Hairbender stays another year for $84,800.
 > title
 ask Phineas and Fern|A licensed kids series.
 - Brought in last year=Nothing yet
 - You've spent=$0
 - License ends=In 2 years
-- One more year=$148,000
+- One more year=$84,800
 m Quality=68
 m Popularity=60
 m Still fresh=41
@@ -12236,97 +12236,97 @@ yes No auto-renew|Phineas and Fern leaves when its license ends, unless you rene
 > offer
 ask Toy Storey|A legend. Everybody wants it. A kids film, 3 years old.
 - Loved in=Indonesia
-- Company capital=$38,223,600
+- Company capital=$38,306,765
 m Quality=76
 m Popularity=77
-f For how long: 1 year · $119,000 / *2 years · $207,000 / 3 years · $286,000 / 3 years, only on yours · $401,000
+f For how long: 1 year · $68,000 / *2 years · $119,000 / 3 years · $165,000 / 3 years, only on yours · $230,000
 b License it / Never mind
 > offerDo
 yes Signed|Toy Storey is on Test Co for 3 years.
 > offer
 ask The Lyin' King|A legend. Everybody wants it. A kids film, 3 years old.
 - Loved in=Indonesia
-- Company capital=$37,937,600
+- Company capital=$38,141,765
 m Quality=76
 m Popularity=77
-f For how long: 1 year · $119,000 / *2 years · $207,000 / 3 years · $286,000 / 3 years, only on yours · $401,000
+f For how long: 1 year · $68,000 / *2 years · $119,000 / 3 years · $165,000 / 3 years, only on yours · $230,000
 b License it / Never mind
 > offerDo
 yes Signed|The Lyin' King is on Test Co for 3 years, and nowhere else.
 > offer
 ask Kim Impossible|A kids series, 2 years old.
 - Loved in=Indonesia
-- Company capital=$37,536,600
+- Company capital=$37,911,765
 m Quality=62
 m Popularity=57
-f For how long: 1 year · $156,000 / *2 years · $272,000 / 3 years · $377,000 / 3 years, only on yours · $528,000
+f For how long: 1 year · $90,000 / *2 years · $157,000 / 3 years · $217,000 / 3 years, only on yours · $303,000
 b License it / Never mind
 > offerDo
 yes Signed|Kim Impossible is on Test Co for 1 year.
 > offer
 ask The Magic School Bass|A kids series, 2 years old.
 - Loved in=Indonesia
-- Company capital=$37,380,600
+- Company capital=$37,821,765
 m Quality=62
 m Popularity=57
-f For how long: 1 year · $156,000 / *2 years · $272,000 / 3 years · $377,000 / 3 years, only on yours · $528,000
+f For how long: 1 year · $90,000 / *2 years · $157,000 / 3 years · $217,000 / 3 years, only on yours · $303,000
 b License it / Never mind
 > offerDo
 yes Signed|The Magic School Bass is on Test Co for 2 years.
 > offer
 ask Winnie the Pooch|A kids series, 2 years old.
 - Loved in=Indonesia
-- Company capital=$37,108,600
+- Company capital=$37,664,765
 m Quality=62
 m Popularity=57
-f For how long: 1 year · $156,000 / *2 years · $272,000 / 3 years · $377,000 / 3 years, only on yours · $528,000
+f For how long: 1 year · $90,000 / *2 years · $157,000 / 3 years · $217,000 / 3 years, only on yours · $303,000
 b License it / Never mind
 > offerDo
 yes Signed|Winnie the Pooch is on Test Co for 3 years.
 > offer
 ask Cocomelonade|A kids series, 2 years old.
 - Loved in=Indonesia
-- Company capital=$36,731,600
+- Company capital=$37,447,765
 m Quality=62
 m Popularity=57
-f For how long: 1 year · $156,000 / *2 years · $272,000 / 3 years · $377,000 / 3 years, only on yours · $528,000
+f For how long: 1 year · $90,000 / *2 years · $157,000 / 3 years · $217,000 / 3 years, only on yours · $303,000
 b License it / Never mind
 > offerDo
 yes Signed|Cocomelonade is on Test Co for 3 years, and nowhere else.
 > offer
 ask Ben 11|A kids series, 2 years old.
 - Loved in=Indonesia
-- Company capital=$36,203,600
+- Company capital=$37,144,765
 m Quality=62
 m Popularity=57
-f For how long: 1 year · $156,000 / *2 years · $272,000 / 3 years · $377,000 / 3 years, only on yours · $528,000
+f For how long: 1 year · $90,000 / *2 years · $157,000 / 3 years · $217,000 / 3 years, only on yours · $303,000
 b License it / Never mind
 > offerDo
 yes Signed|Ben 11 is on Test Co for 1 year.
 > offer
 ask Finding Memo|A kids film, 2 years old.
 - Loved in=Indonesia
-- Company capital=$36,047,600
+- Company capital=$37,054,765
 m Quality=62
 m Popularity=57
-f For how long: 1 year · $52,000 / *2 years · $91,000 / 3 years · $126,000 / 3 years, only on yours · $176,000
+f For how long: 1 year · $30,000 / *2 years · $52,000 / 3 years · $72,000 / 3 years, only on yours · $101,000
 b License it / Never mind
 > offerDo
 yes Signed|Finding Memo is on Test Co for 2 years.
 > offer
 ask Tween Titans Go!|A kids series, 2 years old.
 - Loved in=Indonesia
-- Company capital=$35,956,600
+- Company capital=$37,002,765
 m Quality=62
 m Popularity=57
-f For how long: 1 year · $156,000 / *2 years · $272,000 / 3 years · $377,000 / 3 years, only on yours · $528,000
+f For how long: 1 year · $90,000 / *2 years · $157,000 / 3 years · $217,000 / 3 years, only on yours · $303,000
 b License it / Never mind
 > offerDo
 yes Signed|Tween Titans Go! is on Test Co for 3 years.
 > make
 ask Make an original|Yours forever, everywhere. It comes out next year. Money helps, but nobody can promise a hit.
 - You can make=2 more this year
-- Company capital=$35,579,600
+- Company capital=$36,785,765
 f What: Drama series / Drama film / Comedy series / Comedy film / Action series / Action film / Kids series / Kids film / Anime series / Anime film / *Reality series / Reality film / Documentary series / Documentary film
 f Budget: Shoestring · $720,000 series, $240,000 film / *Solid · $3,600,000 series, $960,000 film / Big · $7,200,000 series, $2,400,000 film / Blockbuster · $14,400,000 series, $4,800,000 film
 f Who's in it: *Unknowns / A familiar face · cost +20% / A huge star · cost +50%
@@ -12339,7 +12339,7 @@ ask Build a studio|Your own stages make your shows better and cheaper.
 - Level=0 of 5
 - You'd get=Quality +3, costs −19%, one more at a time
 - Cost=$360,000
-- Company capital=$30,779,600
+- Company capital=$31,985,765
 b Build it / Never mind
 > studioDo
 yes Studio ready|Your studio is now level 1.
@@ -12358,7 +12358,7 @@ ask Data centers|Your own machines carry 5 million people each, for less than ha
 - They carry=0% of your people
 - Cost=$5,400,000
 - To run=$240,000 a year each
-- Company capital=$30,419,600
+- Company capital=$31,625,765
 b Build one / Never mind
 > dcDo
 yes Digging|It opens next year.
@@ -12367,7 +12367,7 @@ ask Phone Apps|Your engineers would build it this year.
 - What it does=Reach +15%, for 8% of sales
 - Cost=$96,000
 - To keep it going=$42,000 a year
-- Company capital=$25,019,600
+- Company capital=$26,225,765
 b Build it / Never mind
 > appDo
 yes Launched|Phone Apps: reach +15%, for 8% of sales.
@@ -12376,7 +12376,7 @@ ask Smart TV App|Your engineers would build it this year.
 - What it does=Reach +10%
 - Cost=$108,000
 - To keep it going=$42,000 a year
-- Company capital=$24,923,600
+- Company capital=$26,129,765
 b Build it / Never mind
 > appDo
 yes Launched|Smart TV App: reach +10%.
@@ -12385,7 +12385,7 @@ ask Game Console App|Your engineers would build it this year.
 - What it does=Reach +5%
 - Cost=$144,000
 - To keep it going=$42,000 a year
-- Company capital=$24,815,600
+- Company capital=$26,021,765
 b Build it / Never mind
 > appDo
 yes Launched|Game Console App: reach +5%.
@@ -12402,14 +12402,14 @@ ask Watch Together|Your engineers would build it this year.
 - What it does=Friends bring friends
 - Cost=$120,000
 - To keep it going=$42,000 a year
-- Company capital=$24,671,600
+- Company capital=$25,877,765
 b Build it / Never mind
 > appDo
 yes Launched|Watch Together: friends bring friends.
-capital 24551600 value 0 tip Hardly anybody knows your name yet. Advertise more.
-plan 3045823 14965411
+capital 25757765 value 0 tip Hardly anybody knows your name yet. Advertise more.
+plan 3045823 11641148
 rates 1.1667 1.0000 0.8046 2.1917
-turn 3045823 14965411 7592000 -10.467
+turn 3045823 11641148 6405800 -10.467
 - Subscribers=642K (+642K)
 - Leaving each month=4.0%
 - Most watched=The Lyin' King
@@ -35847,28 +35847,28 @@ row Last Year||Ready after your first year||off|
 page Jobs to Bid On
 fact Crews free=0 of 3
 One bid for each job. If you promise more than your crews can do, something will be late.
-row The Opera House||2 crews · 3 years · 3 rivals · $353,095|||
-row The Gym Showers||2 crews · 3 years · 3 rivals · $353,095|||
-row The Trampoline Park||2 crews · 3 years · 3 rivals · $353,095|||
+row The Opera House||2 crews · 3 years · 3 rivals · $409,913|||
+row The Gym Showers||2 crews · 3 years · 3 rivals · $409,913|||
+row The Trampoline Park||2 crews · 3 years · 3 rivals · $409,913|||
 > job
 ask A Movie Set|It's fake blood. Mostly.
 - Client=The airport
-- Pays about=$168,083 a year
+- Pays about=$195,130 a year
 - Needs=1 crew
 - Time left=3 years
 m How happy they are=60
 b Take them to lunch · $795 / Walk away from it / Back
 > quit
 ask Walk away?|It frees the crews. It also gets around.
-- Fine=$50,425
+- Fine=$58,539
 - Good name=−9
 b Walk away / Stay
 > quitDo
-yes You left|You paid $50,425 and drove away without looking back. One of your ladders is still there. Good name −9.
+yes You left|You paid $58,539 and drove away without looking back. One of your ladders is still there. Good name −9.
 > job
 ask The Aquarium Glass|The octopus will watch you, and remember.
 - Client=The airport
-- Pays about=$353,095 a year
+- Pays about=$409,913 a year
 - Needs=2 crews
 - Time left=3 years
 m How happy they are=60
@@ -35880,7 +35880,7 @@ ask Hire another crew|Four people, nine mops and a very strong radio.
 - Crews now=3
 - To set up=$13,245
 - Every year=$6,358
-- Company capital=$39,948,780
+- Company capital=$39,940,666
 b Hire them / Let a crew go / Never mind
 > crewOff
 yes One crew less|They took it well. They also took the good drill. Morale −4.
@@ -35905,7 +35905,7 @@ ask Equipment|You have: mops.
 - Next=Machines that hum
 - What it does=Each crew gets 7% more done
 - Cost=$13,245
-- Company capital=$39,948,780
+- Company capital=$39,940,666
 b Upgrade / Never mind
 > gearDo
 yes Upgraded|You now have: machines that hum.
@@ -35914,7 +35914,7 @@ ask Supplies|You have: from the supermarket.
 - Next=From a wholesaler
 - What it does=Supplies cost less
 - Cost=$13,245
-- Company capital=$39,935,535
+- Company capital=$39,927,421
 b Upgrade / Never mind
 > gearDo
 yes Upgraded|You now have: from a wholesaler.
@@ -35929,39 +35929,39 @@ yes Gone|Every decision is yours now.
 ask The Opera House|Four thousand crystals, one ladder.
 - Client=The airport
 - Needs=2 crews for 3 years
-- Fair price=About $348,993 a year
+- Fair price=About $405,151 a year
 - Rivals=3
-f Your bid: Low · $279,194 · 78% / *Fair · $348,993 · 48% / High · $425,771 · 22% / Cheeky · $523,489 · 4%
+f Your bid: Low · $324,121 · 78% / *Fair · $405,151 · 48% / High · $494,284 · 22% / Cheeky · $607,726 · 4%
 ! You don't have enough free crews for this one.
 b Send the bid / Never mind
 > bidDo
-yes You got it|The Opera House is yours for 3 years, at $348,993 a year. You don't have the crews for it yet.
+yes You got it|The Opera House is yours for 3 years, at $405,151 a year. You don't have the crews for it yet.
 > bid
 ask The Gym Showers|Bring boots.
 - Client=The airport
 - Needs=2 crews for 3 years
-- Fair price=About $348,993 a year
+- Fair price=About $405,151 a year
 - Rivals=3
-f Your bid: Low · $279,194 · 78% / *Fair · $348,993 · 48% / High · $425,771 · 22% / Cheeky · $523,489 · 4%
+f Your bid: Low · $324,121 · 78% / *Fair · $405,151 · 48% / High · $494,284 · 22% / Cheeky · $607,726 · 4%
 ! You don't have enough free crews for this one.
 b Send the bid / Never mind
 > bidDo
-yes You got it|The Gym Showers is yours for 3 years, at $425,771 a year. You don't have the crews for it yet.
+yes You got it|The Gym Showers is yours for 3 years, at $494,284 a year. You don't have the crews for it yet.
 > bid
 ask The Trampoline Park|Socks. So many socks.
 - Client=The airport
 - Needs=2 crews for 3 years
-- Fair price=About $348,993 a year
+- Fair price=About $405,151 a year
 - Rivals=3
-f Your bid: Low · $279,194 · 78% / *Fair · $348,993 · 48% / High · $425,771 · 22% / Cheeky · $523,489 · 4%
+f Your bid: Low · $324,121 · 78% / *Fair · $405,151 · 48% / High · $494,284 · 22% / Cheeky · $607,726 · 4%
 ! You don't have enough free crews for this one.
 b Send the bid / Never mind
 > bidDo
 no Not right now|"Yours was the best one," they said, and picked another.
-capital 39922290 value 119525 tip You promised more than you can do. Hire a crew, work faster or walk away from something.
-plan 1054311 202200
+capital 39914176 value 119525 tip You promised more than you can do. Hire a crew, work faster or walk away from something.
+plan 1223964 233586
 rates 1.0000 1.1000 1.0000 1.0000
-turn 776425 150791 795 -9.000
+turn 901362 173905 795 -9.000
 - Jobs=3 · 3 ran late
 --- year 1
 # Jobs you have
@@ -35981,15 +35981,15 @@ row Last Year||Where the money came from|||
 page Jobs to Bid On
 fact Crews free=0 of 2.1
 One bid for each job. If you promise more than your crews can do, something will be late.
-row The Dinosaur Hall||1 crew · 2 years · 1 rival · $118,428|||
-row Nine Apartments||1 crew · 2 years · 1 rival · $118,428|||
-row The Airport Bathrooms||1 crew · 2 years · 1 rival · $118,428|||
-row The Gym Showers||1 crew · 2 years · 1 rival · $118,428|||
-row The Law Offices||1 crew · 2 years · 1 rival · $118,428|||
+row The Dinosaur Hall||1 crew · 2 years · 1 rival · $135,598|||
+row Nine Apartments||1 crew · 2 years · 1 rival · $135,598|||
+row The Airport Bathrooms||1 crew · 2 years · 1 rival · $135,598|||
+row The Gym Showers||1 crew · 2 years · 1 rival · $135,598|||
+row The Law Offices||1 crew · 2 years · 1 rival · $135,598|||
 > job
 ask The Aquarium Glass|The octopus will watch you, and remember.
 - Client=The airport
-- Pays about=$290,597 a year
+- Pays about=$332,728 a year
 - Needs=2 crews
 - Time left=2 years
 - Last year=It ran late
@@ -36000,7 +36000,7 @@ yes A long lunch|They talked about their boat. You nodded at the right times. Ha
 > job
 ask The Opera House|Four thousand crystals, one ladder.
 - Client=The airport
-- Pays about=$290,597 a year
+- Pays about=$332,728 a year
 - Needs=2 crews
 - Time left=2 years
 - Last year=It ran late
@@ -36008,15 +36008,15 @@ m How happy they are=41
 b Take them to lunch · $795 / Walk away from it / Back
 > quit
 ask Walk away?|It frees the crews. It also gets around.
-- Fine=$87,179
+- Fine=$99,818
 - Good name=−9
 b Walk away / Stay
 > quitDo
-yes You left|You paid $87,179 and drove away without looking back. One of your ladders is still there. Good name −9.
+yes You left|You paid $99,818 and drove away without looking back. One of your ladders is still there. Good name −9.
 > job
 ask The Gym Showers|Bring boots.
 - Client=The airport
-- Pays about=$354,290 a year
+- Pays about=$405,654 a year
 - Needs=2 crews
 - Time left=2 years
 - Last year=It ran late
@@ -36029,7 +36029,7 @@ ask Hire another crew|Four people, nine mops and a very strong radio.
 - Crews now=2
 - To set up=$13,245
 - Every year=$6,358
-- Company capital=$40,459,950
+- Company capital=$40,541,020
 b Hire them / Let a crew go / Never mind
 > crewOff
 yes One crew less|They took it well. They also took the good drill. Morale −4.
@@ -36054,7 +36054,7 @@ ask Equipment|You have: machines that hum.
 - Next=Robots for the floors
 - What it does=Each crew gets 7% more done
 - Cost=$26,490
-- Company capital=$40,459,950
+- Company capital=$40,541,020
 b Upgrade / Never mind
 > gearDo
 yes Upgraded|You now have: robots for the floors.
@@ -36063,7 +36063,7 @@ ask Supplies|You have: from a wholesaler.
 - Next=By the barrel
 - What it does=Supplies cost less
 - Cost=$26,490
-- Company capital=$40,433,460
+- Company capital=$40,514,530
 b Upgrade / Never mind
 > gearDo
 yes Upgraded|You now have: by the barrel.
@@ -36076,50 +36076,50 @@ b Hire them / Never mind
 yes Hired|They'll take care of whatever you leave open.
 > last
 ask Last year|Where the money came from, and where it went.
-- Sales=$776,425
-- Crews, materials and fines=$150,791
+- Sales=$901,362
+- Crews, materials and fines=$173,905
 - Jobs=3 · 3 ran late
 b Back
 > bid
 ask The Dinosaur Hall|Dust the skeleton. Don't sneeze.
 - Client=A law firm
 - Needs=1 crew for 2 years
-- Fair price=About $117,036 a year
+- Fair price=About $134,004 a year
 - Rivals=1
-f Your bid: Low · $93,629 · 76% / *Fair · $117,036 · 46% / High · $142,784 · 20% / Cheeky · $175,555 · 4%
+f Your bid: Low · $107,203 · 76% / *Fair · $134,004 · 46% / High · $163,485 · 20% / Cheeky · $201,006 · 4%
 ! You don't have enough free crews for this one.
 b Send the bid / Never mind
 > bidDo
-yes You got it|The Dinosaur Hall is yours for 2 years, at $93,629 a year. You don't have the crews for it yet.
+yes You got it|The Dinosaur Hall is yours for 2 years, at $107,203 a year. You don't have the crews for it yet.
 > bid
 ask Nine Apartments|One of them has a goat.
 - Client=A law firm
 - Needs=1 crew for 2 years
-- Fair price=About $117,036 a year
+- Fair price=About $134,004 a year
 - Rivals=1
-f Your bid: Low · $93,629 · 76% / *Fair · $117,036 · 46% / High · $142,784 · 20% / Cheeky · $175,555 · 4%
+f Your bid: Low · $107,203 · 76% / *Fair · $134,004 · 46% / High · $163,485 · 20% / Cheeky · $201,006 · 4%
 ! You don't have enough free crews for this one.
 b Send the bid / Never mind
 > bidDo
-yes You got it|Nine Apartments is yours for 2 years, at $117,036 a year. You don't have the crews for it yet.
+yes You got it|Nine Apartments is yours for 2 years, at $134,004 a year. You don't have the crews for it yet.
 > bid
 ask The Airport Bathrooms|You've seen war films. This is like that.
 - Client=A law firm
 - Needs=1 crew for 2 years
-- Fair price=About $117,036 a year
+- Fair price=About $134,004 a year
 - Rivals=1
-f Your bid: Low · $93,629 · 76% / *Fair · $117,036 · 46% / High · $142,784 · 20% / Cheeky · $175,555 · 4%
+f Your bid: Low · $107,203 · 76% / *Fair · $134,004 · 46% / High · $163,485 · 20% / Cheeky · $201,006 · 4%
 ! You don't have enough free crews for this one.
 b Send the bid / Never mind
 > bidDo
-yes You got it|The Airport Bathrooms is yours for 2 years, at $142,784 a year. You don't have the crews for it yet.
+yes You got it|The Airport Bathrooms is yours for 2 years, at $163,485 a year. You don't have the crews for it yet.
 > bid
 ask The Gym Showers|Bring boots.
 - Client=A law firm
 - Needs=1 crew for 2 years
-- Fair price=About $117,036 a year
+- Fair price=About $134,004 a year
 - Rivals=1
-f Your bid: Low · $93,629 · 76% / *Fair · $117,036 · 46% / High · $142,784 · 20% / Cheeky · $175,555 · 4%
+f Your bid: Low · $107,203 · 76% / *Fair · $134,004 · 46% / High · $163,485 · 20% / Cheeky · $201,006 · 4%
 ! You don't have enough free crews for this one.
 b Send the bid / Never mind
 > bidDo
@@ -36128,17 +36128,17 @@ no Not right now|"Yours was the best one," they said, and picked another.
 ask The Law Offices|Coffee on everything. They'll sue the coffee.
 - Client=A law firm
 - Needs=1 crew for 2 years
-- Fair price=About $117,036 a year
+- Fair price=About $134,004 a year
 - Rivals=1
-f Your bid: Low · $93,629 · 76% / *Fair · $117,036 · 46% / High · $142,784 · 20% / Cheeky · $175,555 · 4%
+f Your bid: Low · $107,203 · 76% / *Fair · $134,004 · 46% / High · $163,485 · 20% / Cheeky · $201,006 · 4%
 ! You don't have enough free crews for this one.
 b Send the bid / Never mind
 > bidDo
 no Not right now|They chose the bid written on a napkin. It was a very cheap napkin.
-capital 40406970 value 64022 tip You promised more than you can do. Hire a crew, work faster or walk away from something.
-plan 906663 155723
+capital 40488040 value 64022 tip You promised more than you can do. Hire a crew, work faster or walk away from something.
+plan 1038110 178069
 rates 1.0000 1.3000 1.0000 1.0000
-turn 667692 115098 1590 -15.000
+turn 764494 131554 1590 -15.000
 - Jobs=5 · 5 ran late
 === cleaning - India
 --- year 0
@@ -36158,28 +36158,28 @@ row Last Year||Ready after your first year||off|
 page Jobs to Bid On
 fact Crews free=0 of 3
 One bid for each job. If you promise more than your crews can do, something will be late.
-row The Opera House||2 crews · 3 years · 3 rivals · $42,371|||
-row The Gym Showers||2 crews · 3 years · 3 rivals · $42,371|||
-row The Trampoline Park||2 crews · 3 years · 3 rivals · $42,371|||
+row The Opera House||2 crews · 3 years · 3 rivals · $49,190|||
+row The Gym Showers||2 crews · 3 years · 3 rivals · $49,190|||
+row The Trampoline Park||2 crews · 3 years · 3 rivals · $49,190|||
 > job
 ask A Movie Set|It's fake blood. Mostly.
 - Client=The airport
-- Pays about=$20,170 a year
+- Pays about=$23,416 a year
 - Needs=1 crew
 - Time left=3 years
 m How happy they are=60
 b Take them to lunch · $95 / Walk away from it / Back
 > quit
 ask Walk away?|It frees the crews. It also gets around.
-- Fine=$6,051
+- Fine=$7,025
 - Good name=−9
 b Walk away / Stay
 > quitDo
-yes You left|You paid $6,051 and drove away without looking back. One of your ladders is still there. Good name −9.
+yes You left|You paid $7,025 and drove away without looking back. One of your ladders is still there. Good name −9.
 > job
 ask The Aquarium Glass|The octopus will watch you, and remember.
 - Client=The airport
-- Pays about=$42,371 a year
+- Pays about=$49,190 a year
 - Needs=2 crews
 - Time left=3 years
 m How happy they are=60
@@ -36191,7 +36191,7 @@ ask Hire another crew|Four people, nine mops and a very strong radio.
 - Crews now=3
 - To set up=$1,589
 - Every year=$763
-- Company capital=$39,993,854
+- Company capital=$39,992,880
 b Hire them / Let a crew go / Never mind
 > crewOff
 yes One crew less|They took it well. They also took the good drill. Morale −4.
@@ -36216,7 +36216,7 @@ ask Equipment|You have: mops.
 - Next=Machines that hum
 - What it does=Each crew gets 7% more done
 - Cost=$1,589
-- Company capital=$39,993,854
+- Company capital=$39,992,880
 b Upgrade / Never mind
 > gearDo
 yes Upgraded|You now have: machines that hum.
@@ -36225,7 +36225,7 @@ ask Supplies|You have: from the supermarket.
 - Next=From a wholesaler
 - What it does=Supplies cost less
 - Cost=$1,589
-- Company capital=$39,992,265
+- Company capital=$39,991,291
 b Upgrade / Never mind
 > gearDo
 yes Upgraded|You now have: from a wholesaler.
@@ -36240,39 +36240,39 @@ yes Gone|Every decision is yours now.
 ask The Opera House|Four thousand crystals, one ladder.
 - Client=The airport
 - Needs=2 crews for 3 years
-- Fair price=About $41,879 a year
+- Fair price=About $48,618 a year
 - Rivals=3
-f Your bid: Low · $33,503 · 78% / *Fair · $41,879 · 48% / High · $51,093 · 22% / Cheeky · $62,819 · 4%
+f Your bid: Low · $38,894 · 78% / *Fair · $48,618 · 48% / High · $59,314 · 22% / Cheeky · $72,927 · 4%
 ! You don't have enough free crews for this one.
 b Send the bid / Never mind
 > bidDo
-yes You got it|The Opera House is yours for 3 years, at $41,879 a year. You don't have the crews for it yet.
+yes You got it|The Opera House is yours for 3 years, at $48,618 a year. You don't have the crews for it yet.
 > bid
 ask The Gym Showers|Bring boots.
 - Client=The airport
 - Needs=2 crews for 3 years
-- Fair price=About $41,879 a year
+- Fair price=About $48,618 a year
 - Rivals=3
-f Your bid: Low · $33,503 · 78% / *Fair · $41,879 · 48% / High · $51,093 · 22% / Cheeky · $62,819 · 4%
+f Your bid: Low · $38,894 · 78% / *Fair · $48,618 · 48% / High · $59,314 · 22% / Cheeky · $72,927 · 4%
 ! You don't have enough free crews for this one.
 b Send the bid / Never mind
 > bidDo
-yes You got it|The Gym Showers is yours for 3 years, at $51,093 a year. You don't have the crews for it yet.
+yes You got it|The Gym Showers is yours for 3 years, at $59,314 a year. You don't have the crews for it yet.
 > bid
 ask The Trampoline Park|Socks. So many socks.
 - Client=The airport
 - Needs=2 crews for 3 years
-- Fair price=About $41,879 a year
+- Fair price=About $48,618 a year
 - Rivals=3
-f Your bid: Low · $33,503 · 78% / *Fair · $41,879 · 48% / High · $51,093 · 22% / Cheeky · $62,819 · 4%
+f Your bid: Low · $38,894 · 78% / *Fair · $48,618 · 48% / High · $59,314 · 22% / Cheeky · $72,927 · 4%
 ! You don't have enough free crews for this one.
 b Send the bid / Never mind
 > bidDo
 no Not right now|"Yours was the best one," they said, and picked another.
-capital 39990676 value 14343 tip You promised more than you can do. Hire a crew, work faster or walk away from something.
-plan 126517 24264
+capital 39989702 value 14343 tip You promised more than you can do. Hire a crew, work faster or walk away from something.
+plan 146876 28030
 rates 1.0000 1.1000 1.0000 1.0000
-turn 93171 18095 95 -9.000
+turn 108163 20868 95 -9.000
 - Jobs=3 · 3 ran late
 === security - United States
 --- year 0
@@ -51288,10 +51288,10 @@ ask Campaign|Three months of noise. One a year, or people stop believing you.
 - Billboards=No price cut
 - Come back=Fewer people leave
 - Company capital=−$16,565,281
-f Which one: *Half-price season · $555,577 / Free month · $1,166,711 / Bring a friend free · $1,055,596 / Billboards everywhere · $3,333,460 / Come back, we miss you · $944,480
+f Which one: *Half-price season · $323,885 / Free month · $680,158 / Bring a friend free · $615,381 / Billboards everywhere · $1,943,309 / Come back, we miss you · $550,604
 b Run it / Never mind
 > promoDo
-no Not right now|The company needs $3,333,460.
+no Not right now|The company needs $1,943,309.
 > price
 ask Plans and prices|Each country's price follows what people there can pay.
 - Standard=$6.30 a month
@@ -51307,7 +51307,7 @@ ask Phineas and Fern|A licensed kids series.
 - Brought in last year=$1,150,535
 - You've spent=$0
 - License ends=When this year ends
-- One more year=$1,151,200
+- One more year=$391,200
 m Quality=68
 m Popularity=56
 m Still fresh=27
@@ -51319,19 +51319,19 @@ ask The Magic School Bass|A licensed kids series.
 - Brought in last year=$1,024,172
 - You've spent=$2,270,000
 - License ends=When this year ends
-- One more year=$972,800
+- One more year=$330,400
 m Quality=62
 m Popularity=53
 m Still fresh=27
 b Renew it now / Never auto-renew / Back
 > renewDo
-no Not right now|The company needs $972,800.
+no Not right now|The company needs $330,400.
 > title
 ask Finding Memo|A licensed kids film.
 - Brought in last year=$1,024,172
 - You've spent=$757,000
 - License ends=When this year ends
-- One more year=$324,000
+- One more year=$110,400
 m Quality=62
 m Popularity=53
 m Still fresh=27
@@ -51343,19 +51343,19 @@ ask The Lyin' King|A licensed kids film. Only you have it.
 - Brought in last year=$3,094,015
 - You've spent=$3,338,000
 - License ends=In 2 years
-- One more year=$1,019,200
+- One more year=$346,400
 m Quality=76
 m Popularity=73
 m Still fresh=60
 b Renew it now / Never auto-renew / Back
 > renewDo
-no Not right now|The company needs $1,019,200.
+no Not right now|The company needs $346,400.
 > title
 ask Toy Storey|A licensed kids film.
 - Brought in last year=$2,690,448
 - You've spent=$2,385,000
 - License ends=In 2 years
-- One more year=$728,000
+- One more year=$247,200
 m Quality=76
 m Popularity=73
 m Still fresh=60
@@ -51367,19 +51367,19 @@ ask Cocomelonade|A licensed kids series. Only you have it.
 - Brought in last year=$1,177,798
 - You've spent=$4,396,000
 - License ends=In 2 years
-- One more year=$1,361,600
+- One more year=$462,400
 m Quality=62
 m Popularity=53
 m Still fresh=27
 b Renew it now / Never auto-renew / Back
 > renewDo
-no Not right now|The company needs $1,361,600.
+no Not right now|The company needs $462,400.
 > title
 ask The Last Hairbender|A licensed kids series.
 - Brought in last year=$1,150,535
 - You've spent=$1,232,800
 - License ends=In 2 years
-- One more year=$1,151,200
+- One more year=$391,200
 m Quality=68
 m Popularity=56
 m Still fresh=27
@@ -51391,19 +51391,19 @@ ask Winnie the Pooch|A licensed kids series.
 - Brought in last year=$1,024,172
 - You've spent=$3,140,000
 - License ends=In 2 years
-- One more year=$972,800
+- One more year=$330,400
 m Quality=62
 m Popularity=53
 m Still fresh=27
 b Renew it now / Never auto-renew / Back
 > renewDo
-no Not right now|The company needs $972,800.
+no Not right now|The company needs $330,400.
 > title
 ask Tween Titans Go!|A licensed kids series.
 - Brought in last year=$1,024,172
 - You've spent=$3,140,000
 - License ends=In 2 years
-- One more year=$972,800
+- One more year=$330,400
 m Quality=62
 m Popularity=53
 m Still fresh=27
@@ -51416,110 +51416,110 @@ ask SpongeBub RoundPants|A legend. Everybody wants it. A kids series, 3 years ol
 - Company capital=−$16,565,281
 m Quality=76
 m Popularity=77
-f For how long: 1 year · $3,289,000 / *2 years · $5,726,000 / 3 years · $7,919,000 / 3 years, only on yours · $11,087,000
+f For how long: 1 year · $1,118,000 / *2 years · $1,946,000 / 3 years · $2,691,000 / 3 years, only on yours · $3,768,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $7,919,000.
+no Not right now|The company needs $2,691,000.
 > offer
 ask Scooby-Don't|A kids series, 2 years old.
 - Loved in=Indonesia
 - Company capital=−$16,565,281
 m Quality=62
 m Popularity=57
-f For how long: 1 year · $1,443,000 / *2 years · $2,513,000 / 3 years · $3,476,000 / 3 years, only on yours · $4,867,000
+f For how long: 1 year · $491,000 / *2 years · $854,000 / 3 years · $1,181,000 / 3 years, only on yours · $1,654,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $4,867,000.
+no Not right now|The company needs $1,654,000.
 > offer
 ask Delectable Me|A kids film, 2 years old.
 - Loved in=Indonesia
 - Company capital=−$16,565,281
 m Quality=62
 m Popularity=57
-f For how long: 1 year · $481,000 / *2 years · $838,000 / 3 years · $1,159,000 / 3 years, only on yours · $1,622,000
+f For how long: 1 year · $164,000 / *2 years · $285,000 / 3 years · $394,000 / 3 years, only on yours · $551,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $481,000.
+no Not right now|The company needs $164,000.
 > offer
 ask Rob the Builder|A kids series, 2 years old.
 - Loved in=Indonesia
 - Company capital=−$16,565,281
 m Quality=62
 m Popularity=57
-f For how long: 1 year · $1,443,000 / *2 years · $2,513,000 / 3 years · $3,476,000 / 3 years, only on yours · $4,867,000
+f For how long: 1 year · $491,000 / *2 years · $854,000 / 3 years · $1,181,000 / 3 years, only on yours · $1,654,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $2,513,000.
+no Not right now|The company needs $854,000.
 > offer
 ask Mini-Onions|A kids film, 2 years old.
 - Loved in=Indonesia
 - Company capital=−$16,565,281
 m Quality=62
 m Popularity=57
-f For how long: 1 year · $481,000 / *2 years · $838,000 / 3 years · $1,159,000 / 3 years, only on yours · $1,622,000
+f For how long: 1 year · $164,000 / *2 years · $285,000 / 3 years · $394,000 / 3 years, only on yours · $551,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $1,159,000.
+no Not right now|The company needs $394,000.
 > offer
 ask Thomas the Think Engine|A kids series, 2 years old.
 - Loved in=Indonesia
 - Company capital=−$16,565,281
 m Quality=62
 m Popularity=57
-f For how long: 1 year · $1,443,000 / *2 years · $2,513,000 / 3 years · $3,476,000 / 3 years, only on yours · $4,867,000
+f For how long: 1 year · $491,000 / *2 years · $854,000 / 3 years · $1,181,000 / 3 years, only on yours · $1,654,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $4,867,000.
+no Not right now|The company needs $1,654,000.
 > offer
 ask Rat-a-Tooey|A kids film, 2 years old.
 - Loved in=Indonesia
 - Company capital=−$16,565,281
 m Quality=62
 m Popularity=57
-f For how long: 1 year · $481,000 / *2 years · $838,000 / 3 years · $1,159,000 / 3 years, only on yours · $1,622,000
+f For how long: 1 year · $164,000 / *2 years · $285,000 / 3 years · $394,000 / 3 years, only on yours · $551,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $481,000.
+no Not right now|The company needs $164,000.
 > offer
 ask Adventure Dime|A kids series, 2 years old.
 - Loved in=Indonesia
 - Company capital=−$16,565,281
 m Quality=62
 m Popularity=57
-f For how long: 1 year · $1,443,000 / *2 years · $2,513,000 / 3 years · $3,476,000 / 3 years, only on yours · $4,867,000
+f For how long: 1 year · $491,000 / *2 years · $854,000 / 3 years · $1,181,000 / 3 years, only on yours · $1,654,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $2,513,000.
+no Not right now|The company needs $854,000.
 > offer
 ask Wall-F|A kids film, 2 years old.
 - Loved in=Indonesia
 - Company capital=−$16,565,281
 m Quality=62
 m Popularity=57
-f For how long: 1 year · $481,000 / *2 years · $838,000 / 3 years · $1,159,000 / 3 years, only on yours · $1,622,000
+f For how long: 1 year · $164,000 / *2 years · $285,000 / 3 years · $394,000 / 3 years, only on yours · $551,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $1,159,000.
+no Not right now|The company needs $394,000.
 > offer
 ask Kim Impossible|A kids series, 3 years old.
 - Loved in=Indonesia
 - Company capital=−$16,565,281
 m Quality=62
 m Popularity=53
-f For how long: 1 year · $1,216,000 / *2 years · $2,117,000 / 3 years · $2,928,000 / 3 years, only on yours · $4,099,000
+f For how long: 1 year · $413,000 / *2 years · $719,000 / 3 years · $995,000 / 3 years, only on yours · $1,393,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $4,099,000.
+no Not right now|The company needs $1,393,000.
 > offer
 ask Ben 11|A kids series, 3 years old.
 - Loved in=Indonesia
 - Company capital=−$16,565,281
 m Quality=62
 m Popularity=53
-f For how long: 1 year · $1,216,000 / *2 years · $2,117,000 / 3 years · $2,928,000 / 3 years, only on yours · $4,099,000
+f For how long: 1 year · $413,000 / *2 years · $719,000 / 3 years · $995,000 / 3 years, only on yours · $1,393,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $1,216,000.
+no Not right now|The company needs $413,000.
 > make
 ask Make an original|Yours forever, everywhere. It comes out next year. Money helps, but nobody can promise a hit.
 - You can make=3 more this year
@@ -51604,9 +51604,9 @@ b Build it / Never mind
 > appDo
 no Not right now|The company needs $1,000,000.
 capital -16565281 value 1872933 tip You charge more than people think it's worth.
-plan 8880787 24295138
+plan 8880787 14982816
 rates 1.1329 1.0000 0.7268 1.9669
-turn 8880787 24295138 0 -7.867
+turn 8880787 14982816 0 -7.867
 - Subscribers=59K (+5,376)
 - Leaving each month=6.8%
 - Most watched=The Lyin' King
@@ -51620,12 +51620,12 @@ row Keep People||5.6% leave each month|||
 row Shows and Films||6 big titles · 6 about to run out|||
 row License a Hit||11 on the market|||
 row Originals||Make your own|||
-row The Shelf||150 old reruns · $14,106,473 a year|||
+row The Shelf||150 old reruns · $4,794,151 a year|||
 row Licensing Manager||Not hired · renewals: the ones worth it|||
 row Live Sports||Grand Slam Tennis Tour · Middle East and Africa|||
 # Money and people
 row Plans and Prices||Expensive · standard $11.70|||
-row Yearly Advertising||$2,400,000|||
+row Yearly Advertising||$1,065,694|||
 row Campaign||One a year|||
 row App and Servers||Bargain Bytes|65||
 page World
@@ -51715,20 +51715,20 @@ row The Last Hairbender|(Kids)|Runs out this year · $204,888 last year|17||
 row Winnie the Pooch|(Kids)|Runs out this year · $182,241 last year|16||
 row Tween Titans Go!|(Kids)|Runs out this year · $182,241 last year|16||
 page License a Hit
-fact Company capital=−$31,979,632
+fact Company capital=−$22,667,310
 New shows come up every year. The bigger your audience, the more they ask.
 # On the market
-row Blooey|(Kids)|$3,320,000 a year · a legend|76||
-row Pepa Pug|(Kids)|$3,320,000 a year · a legend|76||
-row Phineas and Fern|(Kids)|$1,198,000 a year|68||
-row Kung Fu Pasta|(Kids)|$486,000 a year|62||
-row Sesame Seed Street|(Kids)|$1,458,000 a year|62||
-row How to Train Your Pigeon|(Kids)|$486,000 a year|62||
-row Rice Age|(Kids)|$486,000 a year|62||
-row Paw Parole|(Kids)|$1,458,000 a year|62||
-row Monsters, Ink.|(Kids)|$486,000 a year|62||
-row The Magic School Bass|(Kids)|$1,011,000 a year|62||
-row Finding Memo|(Kids)|$337,000 a year|62||
+row Blooey|(Kids)|$1,128,000 a year · a legend|76||
+row Pepa Pug|(Kids)|$1,128,000 a year · a legend|76||
+row Phineas and Fern|(Kids)|$407,000 a year|68||
+row Kung Fu Pasta|(Kids)|$165,000 a year|62||
+row Sesame Seed Street|(Kids)|$495,000 a year|62||
+row How to Train Your Pigeon|(Kids)|$165,000 a year|62||
+row Rice Age|(Kids)|$165,000 a year|62||
+row Paw Parole|(Kids)|$495,000 a year|62||
+row Monsters, Ink.|(Kids)|$165,000 a year|62||
+row The Magic School Bass|(Kids)|$344,000 a year|62||
+row Finding Memo|(Kids)|$115,000 a year|62||
 page Originals
 row Make an Original||3 more this year|||
 row Your Studio||Level 1 of 5|20||
@@ -51756,7 +51756,7 @@ ask Subscribers|How last year went.
 b Where the money went / Back
 > costs
 ask Where the money went|$8,880,787 came in last year. Wages, rent and tax come on top of this.
-- Shelf=$14,106,473
+- Shelf=$4,794,151
 - Advertising=$4,785,625
 - Countries=$2,774,193
 - App and office=$1,588,079
@@ -51766,12 +51766,12 @@ b Back
 > shelf
 ask The shelf|Older shows and films that fill the pages behind your hits. You pay for it every year, and it costs more as you grow.
 - Now=150 old reruns
-- Costs a year=$14,106,473
-f How much: 10 titles · $940,432 / 25 titles · $2,351,079 / 60 titles · $5,642,589 / *150 titles · $14,106,473 / 400 titles · $38,562,164 / 1,000 titles · $147,190,802
+- Costs a year=$4,794,151
+f How much: 10 titles · $319,610 / 25 titles · $799,025 / 60 titles · $1,917,661 / *150 titles · $4,794,151 / 400 titles · $13,105,533 / 1,000 titles · $50,023,488
 f How good: *Old reruns · quality 35 / Decent shows · quality 55 / Good shows · quality 72
 b Change it / Never mind
 > shelfDo
-yes Shelf changed|400 decent shows, for $81,720,302 a year.
+yes Shelf changed|400 decent shows, for $27,773,030 a year.
 > mgr
 ask Licensing manager|Signs shows for you when the year ends, and follows your rule for licenses that run out.
 - Their cut=10% on top of what they sign
@@ -51783,12 +51783,12 @@ b Save / Never mind
 yes Saved|A careful manager signs shows for you. Renewals: everything.
 > sport
 ask Live sports|Grand Slam Tennis Tour is up for auction: every game in Middle East and Africa for a year. Fans join, and they don't leave mid-season.
-- Asking price=$3,353,329
-- Company capital=−$31,979,632
-f Your bid: $3,353,329 · 43% you win / *$4,191,661 · 65% you win / $5,029,994 · 88% you win
+- Asking price=$1,139,645
+- Company capital=−$22,667,310
+f Your bid: $1,139,645 · 43% you win / *$1,424,556 · 65% you win / $1,709,468 · 88% you win
 b Send the bid / Skip it
 > sportDo
-no Not right now|The company needs $3,353,329.
+no Not right now|The company needs $1,139,645.
 > price
 ask Plans and prices|Each country's price follows what people there can pay.
 - Standard=$11.70 a month
@@ -51801,26 +51801,26 @@ b Save / Never mind
 yes Prices set|The standard plan is now $7.65 at home.
 > ads
 ask Yearly advertising|The more people know your name, the faster they join. It follows your income.
-- This year=$2,400,000
+- This year=$1,065,694
 m People at home know you=57
-f How loud: None / A little · $1,000,000 / *Normal · $2,400,000 / Heavy · $5,000,000 / Everywhere · $8,000,000
+f How loud: None / A little · $444,039 / *Normal · $1,065,694 / Heavy · $2,220,197 / Everywhere · $3,552,315
 b Save / Never mind
 > adsDo
-yes Saved|You'll spend about $5,000,000 on ads this year.
+yes Saved|You'll spend about $2,220,197 on ads this year.
 > promo
 ask Campaign|Three months of noise. One a year, or people stop believing you.
 - Deals=Lots join, some leave when it ends
 - Billboards=No price cut
 - Come back=Fewer people leave
-- Company capital=−$31,979,632
-f Which one: *Half-price season · $552,233 / Free month · $1,159,690 / Bring a friend free · $1,049,244 / Billboards everywhere · $3,313,401 / Come back, we miss you · $938,797
+- Company capital=−$22,667,310
+f Which one: *Half-price season · $321,936 / Free month · $676,065 / Bring a friend free · $611,678 / Billboards everywhere · $1,931,615 / Come back, we miss you · $547,291
 b Run it / Never mind
 > promoDo
-no Not right now|The company needs $938,797.
+no Not right now|The company needs $547,291.
 > many
 ask Open several at once|One big launch party, many time zones.
 - Your team can open=3 more this year
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 f Where: *Latin America · 3 for $14,300,000 / Europe · 3 for $29,000,000 / Asia Pacific · 3 for $14,000,000 / Middle East and Africa · 3 for $6,000,000 / The whole world · 3 for $24,000,000
 b Launch / Never mind
 > manyDo
@@ -51870,7 +51870,7 @@ ask United States|Take Test Co to United States. It opens about four months from
 - They love=action and reality
 - Biggest rival=Netflux · 94M
 - Launch cost=$30,000,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 ! You need 2.0M subscribers before partners in United States will talk to you.
 b Back
 > land
@@ -51881,7 +51881,7 @@ ask Canada|Take Test Co to Canada. It opens about four months from now.
 - They love=comedy and documentary
 - Biggest rival=Netflux · 11M
 - Launch cost=$4,000,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $4,000,000.
@@ -51893,7 +51893,7 @@ ask Brazil|Take Test Co to Brazil. It opens about four months from now.
 - They love=drama and reality
 - Biggest rival=Netflux · 27M
 - Launch cost=$8,000,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $8,000,000.
@@ -51905,7 +51905,7 @@ ask Mexico|Take Test Co to Mexico. It opens about four months from now.
 - They love=drama and comedy
 - Biggest rival=Netflux · 15M
 - Launch cost=$5,000,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $5,000,000.
@@ -51917,7 +51917,7 @@ ask Colombia|Take Test Co to Colombia. It opens about four months from now.
 - They love=drama
 - Biggest rival=Netflux · 4.7M
 - Launch cost=$1,800,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $1,800,000.
@@ -51929,7 +51929,7 @@ ask Argentina|Take Test Co to Argentina. It opens about four months from now.
 - They love=drama
 - Biggest rival=Netflux · 5.0M
 - Launch cost=$2,000,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $2,000,000.
@@ -51941,7 +51941,7 @@ ask Chile|Take Test Co to Chile. It opens about four months from now.
 - They love=comedy
 - Biggest rival=Netflux · 3.0M
 - Launch cost=$1,300,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $1,300,000.
@@ -51953,7 +51953,7 @@ ask Germany|Take Test Co to Germany. It opens about four months from now.
 - They love=documentary and action
 - Biggest rival=Netflux · 33M
 - Launch cost=$11,000,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $11,000,000.
@@ -51965,7 +51965,7 @@ ask United Kingdom|Take Test Co to United Kingdom. It opens about four months fr
 - They love=comedy and reality
 - Biggest rival=Netflux · 24M
 - Launch cost=$9,000,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $9,000,000.
@@ -51977,7 +51977,7 @@ ask France|Take Test Co to France. It opens about four months from now.
 - They love=drama and anime
 - Biggest rival=Netflux · 23M
 - Launch cost=$9,000,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $9,000,000.
@@ -51989,7 +51989,7 @@ ask Italy|Take Test Co to Italy. It opens about four months from now.
 - They love=drama and comedy
 - Biggest rival=Netflux · 15M
 - Launch cost=$6,000,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $6,000,000.
@@ -52001,7 +52001,7 @@ ask Spain|Take Test Co to Spain. It opens about four months from now.
 - They love=drama
 - Biggest rival=Netflux · 12M
 - Launch cost=$5,000,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $5,000,000.
@@ -52013,7 +52013,7 @@ ask Turkey|Take Test Co to Turkey. It opens about four months from now.
 - They love=drama
 - Biggest rival=Netflux · 10M
 - Launch cost=$4,000,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $4,000,000.
@@ -52025,7 +52025,7 @@ ask Poland|Take Test Co to Poland. It opens about four months from now.
 - They love=action
 - Biggest rival=Netflux · 7.9M
 - Launch cost=$3,000,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $3,000,000.
@@ -52037,7 +52037,7 @@ ask Netherlands|Take Test Co to Netherlands. It opens about four months from now
 - They love=documentary
 - Biggest rival=Netflux · 6.0M
 - Launch cost=$2,500,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $2,500,000.
@@ -52049,7 +52049,7 @@ ask Sweden|Take Test Co to Sweden. It opens about four months from now.
 - They love=drama
 - Biggest rival=Netflux · 4.1M
 - Launch cost=$2,000,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $2,000,000.
@@ -52061,7 +52061,7 @@ ask Portugal|Take Test Co to Portugal. It opens about four months from now.
 - They love=drama
 - Biggest rival=Netflux · 2.8M
 - Launch cost=$1,600,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $1,600,000.
@@ -52073,7 +52073,7 @@ ask Norway|Take Test Co to Norway. It opens about four months from now.
 - They love=documentary
 - Biggest rival=Netflux · 2.3M
 - Launch cost=$1,600,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $1,600,000.
@@ -52085,7 +52085,7 @@ ask Ireland|Take Test Co to Ireland. It opens about four months from now.
 - They love=comedy
 - Biggest rival=Netflux · 1.3M
 - Launch cost=$1,200,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $1,200,000.
@@ -52097,7 +52097,7 @@ ask China|Take Test Co to China. It opens about four months from now.
 - They love=drama and action
 - Biggest rival=Nobody
 - Launch cost=$40,000,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 ! You need 10M subscribers before partners in China will talk to you.
 b Back
 > land
@@ -52108,7 +52108,7 @@ ask Japan|Take Test Co to Japan. It opens about four months from now.
 - They love=anime
 - Biggest rival=Netflux · 41M
 - Launch cost=$20,000,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 ! You need 1.5M subscribers before partners in Japan will talk to you.
 b Back
 > land
@@ -52119,7 +52119,7 @@ ask India|Take Test Co to India. It opens about four months from now.
 - They love=action and drama
 - Biggest rival=Spark Bharat · 60M
 - Launch cost=$15,000,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 ! You need 1.0M subscribers before partners in India will talk to you.
 b Back
 > land
@@ -52130,7 +52130,7 @@ ask South Korea|Take Test Co to South Korea. It opens about four months from now
 - They love=drama and anime
 - Biggest rival=Netflux · 17M
 - Launch cost=$7,000,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $7,000,000.
@@ -52142,7 +52142,7 @@ ask Australia|Take Test Co to Australia. It opens about four months from now.
 - They love=reality
 - Biggest rival=Netflux · 9.0M
 - Launch cost=$4,000,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $4,000,000.
@@ -52154,7 +52154,7 @@ ask Indonesia|Take Test Co to Indonesia. It opens about four months from now.
 - They love=kids and anime
 - Biggest rival=Netflux · 13M
 - Launch cost=$4,000,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $4,000,000.
@@ -52166,7 +52166,7 @@ ask Thailand|Take Test Co to Thailand. It opens about four months from now.
 - They love=drama
 - Biggest rival=Netflux · 9.2M
 - Launch cost=$3,000,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $3,000,000.
@@ -52178,7 +52178,7 @@ ask Vietnam|Take Test Co to Vietnam. It opens about four months from now.
 - They love=drama
 - Biggest rival=Netflux · 11M
 - Launch cost=$3,000,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $3,000,000.
@@ -52190,7 +52190,7 @@ ask Philippines|Take Test Co to Philippines. It opens about four months from now
 - They love=reality and comedy
 - Biggest rival=Netflux · 7.4M
 - Launch cost=$2,500,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $2,500,000.
@@ -52202,7 +52202,7 @@ ask New Zealand|Take Test Co to New Zealand. It opens about four months from now
 - They love=reality and documentary
 - Biggest rival=Netflux · 1.5M
 - Launch cost=$1,000,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $1,000,000.
@@ -52214,7 +52214,7 @@ ask Singapore|Take Test Co to Singapore. It opens about four months from now.
 - They love=drama
 - Biggest rival=Netflux · 1.2M
 - Launch cost=$1,200,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $1,200,000.
@@ -52226,7 +52226,7 @@ ask South Africa|Take Test Co to South Africa. It opens about four months from n
 - They love=reality
 - Biggest rival=Netflux · 5.4M
 - Launch cost=$2,000,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $2,000,000.
@@ -52238,7 +52238,7 @@ ask Egypt|Take Test Co to Egypt. It opens about four months from now.
 - They love=drama
 - Biggest rival=Netflux · 8.1M
 - Launch cost=$2,500,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $2,500,000.
@@ -52250,7 +52250,7 @@ ask Nigeria|Take Test Co to Nigeria. It opens about four months from now.
 - They love=comedy
 - Biggest rival=Netflux · 3.4M
 - Launch cost=$1,500,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $1,500,000.
@@ -52262,7 +52262,7 @@ ask Kenya|Take Test Co to Kenya. It opens about four months from now.
 - They love=documentary
 - Biggest rival=Netflux · 1.4M
 - Launch cost=$800,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $800,000.
@@ -52273,7 +52273,7 @@ ask Netflux|One of the services you're up against.
 - Prices=High
 - To buy them=$150,893,545,634
 - Chance they sell=52% (charm, know-how)
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 m Their shows=85
 b Make an offer / Back
 > rivalDo
@@ -52285,7 +52285,7 @@ ask PrimeStream|One of the services you're up against.
 - Prices=Normal
 - To buy them=$93,679,452,439
 - Chance they sell=52% (charm, know-how)
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 m Their shows=78
 b Make an offer / Back
 > rivalDo
@@ -52297,7 +52297,7 @@ ask Disnay+|One of the services you're up against.
 - Prices=Normal
 - To buy them=$57,224,901,904
 - Chance they sell=52% (charm, know-how)
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 m Their shows=80
 b Make an offer / Back
 > rivalDo
@@ -52309,7 +52309,7 @@ ask MaxStream|One of the services you're up against.
 - Prices=Normal
 - To buy them=$50,952,380,102
 - Chance they sell=52% (charm, know-how)
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 m Their shows=72
 b Make an offer / Back
 > rivalDo
@@ -52321,7 +52321,7 @@ ask Parallax+|One of the services you're up against.
 - Prices=Normal
 - To buy them=$30,669,045,492
 - Chance they sell=52% (charm, know-how)
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 m Their shows=65
 b Make an offer / Back
 > rivalDo
@@ -52333,7 +52333,7 @@ ask Spark Bharat|One of the services you're up against.
 - Prices=Low
 - To buy them=$18,511,622,174
 - Chance they sell=52% (charm, know-how)
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 m Their shows=60
 b Make an offer / Back
 > rivalDo
@@ -52345,7 +52345,7 @@ ask Orchard TV|One of the services you're up against.
 - Prices=High
 - To buy them=$20,430,373,336
 - Chance they sell=52% (charm, know-how)
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 m Their shows=82
 b Make an offer / Back
 > rivalDo
@@ -52357,7 +52357,7 @@ ask Hulo|One of the services you're up against.
 - Prices=Low
 - To buy them=$16,234,812,232
 - Chance they sell=52% (charm, know-how)
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 m Their shows=55
 b Make an offer / Back
 > rivalDo
@@ -52369,7 +52369,7 @@ ask Mundo Play|One of the services you're up against.
 - Prices=Low
 - To buy them=$6,962,000,441
 - Chance they sell=52% (charm, know-how)
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 m Their shows=48
 b Make an offer / Back
 > rivalDo
@@ -52381,7 +52381,7 @@ ask Kaiju Plus|One of the services you're up against.
 - Prices=Low
 - To buy them=$7,159,259,129
 - Chance they sell=52% (charm, know-how)
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 m Their shows=60
 b Make an offer / Back
 > rivalDo
@@ -52397,7 +52397,7 @@ ask Subscribers|How last year went.
 b Where the money went / Back
 > costs
 ask Where the money went|$8,880,787 came in last year. Wages, rent and tax come on top of this.
-- Shelf=$14,106,473
+- Shelf=$4,794,151
 - Advertising=$4,785,625
 - Countries=$2,774,193
 - App and office=$1,588,079
@@ -52440,11 +52440,11 @@ ask Campaign|Three months of noise. One a year, or people stop believing you.
 - Deals=Lots join, some leave when it ends
 - Billboards=No price cut
 - Come back=Fewer people leave
-- Company capital=−$31,979,632
-f Which one: *Half-price season · $313,570 / Free month · $658,497 / Bring a friend free · $595,783 / Billboards everywhere · $1,881,419 / Come back, we miss you · $533,069
+- Company capital=−$22,667,310
+f Which one: *Half-price season · $171,027 / Free month · $359,157 / Bring a friend free · $324,952 / Billboards everywhere · $1,026,163 / Come back, we miss you · $290,746
 b Run it / Never mind
 > promoDo
-no Not right now|The company needs $533,069.
+no Not right now|The company needs $290,746.
 > price
 ask Plans and prices|Each country's price follows what people there can pay.
 - Standard=$7.65 a month
@@ -52460,19 +52460,19 @@ ask The Lyin' King|A licensed kids film. Only you have it.
 - Brought in last year=$825,143
 - You've spent=$3,338,000
 - License ends=When this year ends
-- One more year=$811,200
+- One more year=$241,600
 m Quality=76
 m Popularity=69
 m Still fresh=60
 b Renew it now / Never auto-renew / Back
 > renewDo
-no Not right now|The company needs $811,200.
+no Not right now|The company needs $241,600.
 > title
 ask Toy Storey|A licensed kids film.
 - Brought in last year=$717,516
 - You've spent=$2,385,000
 - License ends=When this year ends
-- One more year=$579,200
+- One more year=$172,000
 m Quality=76
 m Popularity=69
 m Still fresh=60
@@ -52484,19 +52484,19 @@ ask Cocomelonade|A licensed kids series. Only you have it.
 - Brought in last year=$209,577
 - You've spent=$4,396,000
 - License ends=When this year ends
-- One more year=$1,107,200
+- One more year=$329,600
 m Quality=62
 m Popularity=49
 m Still fresh=25
 b Renew it now / Never auto-renew / Back
 > renewDo
-no Not right now|The company needs $1,107,200.
+no Not right now|The company needs $329,600.
 > title
 ask The Last Hairbender|A licensed kids series.
 - Brought in last year=$204,888
 - You've spent=$1,232,800
 - License ends=When this year ends
-- One more year=$936,800
+- One more year=$278,400
 m Quality=68
 m Popularity=52
 m Still fresh=25
@@ -52508,19 +52508,19 @@ ask Winnie the Pooch|A licensed kids series.
 - Brought in last year=$182,241
 - You've spent=$3,140,000
 - License ends=When this year ends
-- One more year=$791,200
+- One more year=$235,200
 m Quality=62
 m Popularity=49
 m Still fresh=25
 b Renew it now / Never auto-renew / Back
 > renewDo
-no Not right now|The company needs $791,200.
+no Not right now|The company needs $235,200.
 > title
 ask Tween Titans Go!|A licensed kids series.
 - Brought in last year=$182,241
 - You've spent=$3,140,000
 - License ends=When this year ends
-- One more year=$791,200
+- One more year=$235,200
 m Quality=62
 m Popularity=49
 m Still fresh=25
@@ -52530,117 +52530,117 @@ yes Auto-renew allowed|Tween Titans Go! follows your renewal rule again.
 > offer
 ask Blooey|A legend. Everybody wants it. A kids series, 3 years old.
 - Loved in=Indonesia
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 m Quality=76
 m Popularity=77
-f For how long: 1 year · $3,245,000 / *2 years · $5,651,000 / 3 years · $7,816,000 / 3 years, only on yours · $10,942,000
+f For how long: 1 year · $965,000 / *2 years · $1,681,000 / 3 years · $2,325,000 / 3 years, only on yours · $3,255,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $3,245,000.
+no Not right now|The company needs $965,000.
 > offer
 ask Pepa Pug|A legend. Everybody wants it. A kids series, 3 years old.
 - Loved in=Indonesia
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 m Quality=76
 m Popularity=77
-f For how long: 1 year · $3,245,000 / *2 years · $5,651,000 / 3 years · $7,816,000 / 3 years, only on yours · $10,942,000
+f For how long: 1 year · $965,000 / *2 years · $1,681,000 / 3 years · $2,325,000 / 3 years, only on yours · $3,255,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $5,651,000.
+no Not right now|The company needs $1,681,000.
 > offer
 ask Phineas and Fern|A kids series, 4 years old.
 - Loved in=Indonesia
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 m Quality=68
 m Popularity=52
-f For how long: 1 year · $1,171,000 / *2 years · $2,039,000 / 3 years · $2,820,000 / 3 years, only on yours · $3,948,000
+f For how long: 1 year · $348,000 / *2 years · $607,000 / 3 years · $839,000 / 3 years, only on yours · $1,175,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $2,820,000.
+no Not right now|The company needs $839,000.
 > offer
 ask Kung Fu Pasta|A kids film, 2 years old.
 - Loved in=Indonesia
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 m Quality=62
 m Popularity=57
-f For how long: 1 year · $475,000 / *2 years · $827,000 / 3 years · $1,144,000 / 3 years, only on yours · $1,601,000
+f For how long: 1 year · $141,000 / *2 years · $246,000 / 3 years · $340,000 / 3 years, only on yours · $476,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $1,601,000.
+no Not right now|The company needs $476,000.
 > offer
 ask Sesame Seed Street|A kids series, 2 years old.
 - Loved in=Indonesia
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 m Quality=62
 m Popularity=57
-f For how long: 1 year · $1,425,000 / *2 years · $2,480,000 / 3 years · $3,431,000 / 3 years, only on yours · $4,803,000
+f For how long: 1 year · $424,000 / *2 years · $738,000 / 3 years · $1,021,000 / 3 years, only on yours · $1,429,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $1,425,000.
+no Not right now|The company needs $424,000.
 > offer
 ask How to Train Your Pigeon|A kids film, 2 years old.
 - Loved in=Indonesia
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 m Quality=62
 m Popularity=57
-f For how long: 1 year · $475,000 / *2 years · $827,000 / 3 years · $1,144,000 / 3 years, only on yours · $1,601,000
+f For how long: 1 year · $141,000 / *2 years · $246,000 / 3 years · $340,000 / 3 years, only on yours · $476,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $827,000.
+no Not right now|The company needs $246,000.
 > offer
 ask Rice Age|A kids film, 2 years old.
 - Loved in=Indonesia
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 m Quality=62
 m Popularity=57
-f For how long: 1 year · $475,000 / *2 years · $827,000 / 3 years · $1,144,000 / 3 years, only on yours · $1,601,000
+f For how long: 1 year · $141,000 / *2 years · $246,000 / 3 years · $340,000 / 3 years, only on yours · $476,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $1,144,000.
+no Not right now|The company needs $340,000.
 > offer
 ask Paw Parole|A kids series, 2 years old.
 - Loved in=Indonesia
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 m Quality=62
 m Popularity=57
-f For how long: 1 year · $1,425,000 / *2 years · $2,480,000 / 3 years · $3,431,000 / 3 years, only on yours · $4,803,000
+f For how long: 1 year · $424,000 / *2 years · $738,000 / 3 years · $1,021,000 / 3 years, only on yours · $1,429,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $4,803,000.
+no Not right now|The company needs $1,429,000.
 > offer
 ask Monsters, Ink.|A kids film, 2 years old.
 - Loved in=Indonesia
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 m Quality=62
 m Popularity=57
-f For how long: 1 year · $475,000 / *2 years · $827,000 / 3 years · $1,144,000 / 3 years, only on yours · $1,601,000
+f For how long: 1 year · $141,000 / *2 years · $246,000 / 3 years · $340,000 / 3 years, only on yours · $476,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $475,000.
+no Not right now|The company needs $141,000.
 > offer
 ask The Magic School Bass|A kids series, 4 years old.
 - Loved in=Indonesia
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 m Quality=62
 m Popularity=49
-f For how long: 1 year · $989,000 / *2 years · $1,721,000 / 3 years · $2,381,000 / 3 years, only on yours · $3,333,000
+f For how long: 1 year · $294,000 / *2 years · $512,000 / 3 years · $708,000 / 3 years, only on yours · $991,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $1,721,000.
+no Not right now|The company needs $512,000.
 > offer
 ask Finding Memo|A kids film, 4 years old.
 - Loved in=Indonesia
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 m Quality=62
 m Popularity=49
-f For how long: 1 year · $330,000 / *2 years · $574,000 / 3 years · $794,000 / 3 years, only on yours · $1,111,000
+f For how long: 1 year · $98,000 / *2 years · $171,000 / 3 years · $236,000 / 3 years, only on yours · $330,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $794,000.
+no Not right now|The company needs $236,000.
 > make
 ask Make an original|Yours forever, everywhere. It comes out next year. Money helps, but nobody can promise a hit.
 - You can make=3 more this year
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 f What: *Drama series / Drama film / Comedy series / Comedy film / Action series / Action film / Kids series / Kids film / Anime series / Anime film / Reality series / Reality film / Documentary series / Documentary film
 f Budget: Shoestring · $4,860,000 series, $1,620,000 film / *Solid · $24,300,000 series, $6,480,000 film / Big · $48,600,000 series, $16,200,000 film / Blockbuster · $97,200,000 series, $32,400,000 film
 f Who's in it: *Unknowns / A familiar face · cost +20% / A huge star · cost +50%
@@ -52653,7 +52653,7 @@ ask Grow your studio|Your own stages make your shows better and cheaper.
 - Level=1 of 5
 - You'd get=Quality +6, costs −23%, one more at a time
 - Cost=$4,000,000
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Grow it / Never mind
 > studioDo
 no Not right now|The company needs $4,000,000.
@@ -52672,7 +52672,7 @@ ask Data centers|Your own machines carry 5 million people each, for less than ha
 - They carry=0% of your people
 - Cost=$45,000,000
 - To run=$2,000,000 a year each
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Build one / Never mind
 > dcDo
 no Not right now|The company needs $45,000,000.
@@ -52681,7 +52681,7 @@ ask Phone Apps|Your engineers would build it this year.
 - What it does=Reach +15%, for 8% of sales
 - Cost=$800,000
 - To keep it going=$350,000 a year
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Build it / Never mind
 > appDo
 no Not right now|The company needs $800,000.
@@ -52690,7 +52690,7 @@ ask Smart TV App|Your engineers would build it this year.
 - What it does=Reach +10%
 - Cost=$900,000
 - To keep it going=$350,000 a year
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Build it / Never mind
 > appDo
 no Not right now|The company needs $900,000.
@@ -52699,7 +52699,7 @@ ask Game Console App|Your engineers would build it this year.
 - What it does=Reach +5%
 - Cost=$1,200,000
 - To keep it going=$350,000 a year
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Build it / Never mind
 > appDo
 no Not right now|The company needs $1,200,000.
@@ -52716,20 +52716,20 @@ ask Watch Together|Your engineers would build it this year.
 - What it does=Friends bring friends
 - Cost=$1,000,000
 - To keep it going=$350,000 a year
-- Company capital=−$31,979,632
+- Company capital=−$22,667,310
 b Build it / Never mind
 > appDo
 no Not right now|The company needs $1,000,000.
-capital -31979632 value 1618949 tip You charge more than people think it's worth.
-plan 11032022 100648699
+capital -22667310 value 1618949 tip You charge more than people think it's worth.
+plan 10309303 35693825
 rates 1.0296 1.0000 0.4883 1.2305
-turn 11393669 101562114 0 -13.767
-- Subscribers=103K (+57K)
-- Leaving each month=4.2%
+turn 10613745 35974745 0 -13.767
+- Subscribers=89K (+43K)
+- Leaving each month=4.3%
 - Most watched=The Lyin' King
 --- year 3
 # Your service
-row Subscribers||103K · number 11 in the world|||
+row Subscribers||89K · number 11 in the world|||
 row World||1 country · 35 left to open|||
 row Rivals||Who you're up against|||
 row Keep People||3.0% leave each month|||
@@ -52737,22 +52737,22 @@ row Keep People||3.0% leave each month|||
 row Shows and Films||0 big titles|||
 row License a Hit||12 on the market|||
 row Originals||Make your own|||
-row The Shelf||400 decent shows · $88,229,997 a year|||
+row The Shelf||400 decent shows · $25,635,613 a year|||
 row Licensing Manager||Careful, signs shows for you|||
 row Live Sports||Diamond League Baseball · Middle East and Africa|||
 # Money and people
 row Plans and Prices||Outrageous · standard $14.40|||
-row Yearly Advertising||$5,000,000|||
+row Yearly Advertising||$2,653,436|||
 row Campaign||One a year|||
 row App and Servers||Northline Hosting|90||
 page World
 fact Your countries=1 of 36
-fact Subscribers=103K
+fact Subscribers=89K
 fact You can open=3 more this year
 row Open Several at Once||A whole region in one go|||
 row Subtitles and Dubs||Dubbed voices|||
 # You're in
-row Saudi Arabia||103K · 0.6% of the market|1||
+row Saudi Arabia||89K · 0.5% of the market|1||
 # North America
 row United States||Needs 2.0M subscribers|||🔒
 row Canada||$4,000,000 · 14 million homes|||
@@ -52804,10 +52804,10 @@ row 7. Spark Bharat||66M subscribers|14||
 row 8. Hulo||60M subscribers|12||
 row 9. Mundo Play||27M subscribers|6||
 row 10. Kaiju Plus||26M subscribers|5||
-row 11. Test Co||103K subscribers|2||
+row 11. Test Co||89K subscribers|2||
 page Keep People
 fact Leave each month=3.0%
-fact Left last year=39K
+fact Left last year=36K
 stat Your shows=92
 stat Your prices=57
 stat No buffering=85
@@ -52826,21 +52826,21 @@ page Shows and Films
 The bar is how strong a title still is. Everything fades with age, so keep new things coming.
 Nothing but the shelf. License a hit or make your own.
 page License a Hit
-fact Company capital=−$122,148,077
+fact Company capital=−$48,028,310
 New shows come up every year. The bigger your audience, the more they ask.
 # On the market
-row Hoop Schemes|(Documentary)|$1,281,000 a year|96||
-row Searching for Sugar Cane|(Documentary)|$1,281,000 a year|96||
-row An Inconvenient Tooth|(Documentary)|$1,281,000 a year|96||
-row March of the Pigeons|(Documentary)|$1,281,000 a year|96||
-row Exit Through the Gift Card|(Documentary)|$1,281,000 a year|96||
-row Jiro Dreams of Sashimi|(Documentary)|$1,281,000 a year|96||
-row Super Size Us|(Documentary)|$1,281,000 a year|96||
-row My Octopus Preacher|(Documentary)|$1,281,000 a year|96||
-row Free Polo|(Documentary)|$1,281,000 a year|96||
-row Toy Storey|(Kids)|$608,000 a year · a legend|76||
-row The Lyin' King|(Kids)|$608,000 a year · a legend|76||
-row The Last Hairbender|(Kids)|$1,015,000 a year|68||
+row Hoop Schemes|(Documentary)|$372,000 a year|96||
+row Searching for Sugar Cane|(Documentary)|$372,000 a year|96||
+row An Inconvenient Tooth|(Documentary)|$372,000 a year|96||
+row March of the Pigeons|(Documentary)|$372,000 a year|96||
+row Exit Through the Gift Card|(Documentary)|$372,000 a year|96||
+row Jiro Dreams of Sashimi|(Documentary)|$372,000 a year|96||
+row Super Size Us|(Documentary)|$372,000 a year|96||
+row My Octopus Preacher|(Documentary)|$372,000 a year|96||
+row Free Polo|(Documentary)|$372,000 a year|96||
+row Toy Storey|(Kids)|$177,000 a year · a legend|76||
+row The Lyin' King|(Kids)|$177,000 a year · a legend|76||
+row The Last Hairbender|(Kids)|$295,000 a year|68||
 page Originals
 row Make an Original||3 more this year|||
 row Your Studio||Level 1 of 5|20||
@@ -52859,32 +52859,32 @@ row Offline Downloads||Built · fewer people leave|||✓
 row Watch Together||$1,000,000 · friends bring friends|||
 > subs
 ask Subscribers|How last year went.
-- Joined=96K
-- Left=39K
-- Won from rivals=−12K
-- Income=$11,393,669
-- From ads=$466,205
+- Joined=79K
+- Left=36K
+- Won from rivals=−11K
+- Income=$10,613,745
+- From ads=$392,081
 - In the world=Number 11
 b Where the money went / Back
 > costs
-ask Where the money went|$11,393,669 came in last year. Wages, rent and tax come on top of this.
-- Shelf=$88,229,997
-- Advertising=$5,000,000
+ask Where the money went|$10,613,745 came in last year. Wages, rent and tax come on top of this.
+- Shelf=$25,635,613
 - Subtitles and dubs=$3,266,667
-- Countries=$2,063,648
-- App and office=$1,839,367
-- Streaming=$934,562
-- Keeping people=$227,873
+- Advertising=$2,220,197
+- Countries=$2,021,300
+- App and office=$1,761,374
+- Streaming=$857,319
+- Keeping people=$212,275
 b Back
 > shelf
 ask The shelf|Older shows and films that fill the pages behind your hits. You pay for it every year, and it costs more as you grow.
 - Now=400 decent shows
-- Costs a year=$88,229,997
-f How much: 10 titles · $2,151,702 / 25 titles · $5,379,254 / 60 titles · $12,910,210 / 150 titles · $32,275,524 / *400 titles · $88,229,997 / 1,000 titles · $336,771,656
+- Costs a year=$25,635,613
+f How much: 10 titles · $625,186 / 25 titles · $1,562,966 / 60 titles · $3,751,118 / 150 titles · $9,377,795 / *400 titles · $25,635,613 / 1,000 titles · $97,850,483
 f How good: Old reruns · quality 35 / *Decent shows · quality 55 / Good shows · quality 72
 b Change it / Never mind
 > shelfDo
-yes Shelf changed|1,000 good shows, for $577,814,356 a year.
+yes Shelf changed|1,000 good shows, for $167,886,498 a year.
 > mgr
 ask Licensing manager|Signs shows for you when the year ends, and follows your rule for licenses that run out.
 - Their cut=10% on top of what they sign
@@ -52896,12 +52896,12 @@ b Save / Never mind
 yes Saved|A balanced manager signs shows for you. Renewals: never.
 > sport
 ask Live sports|Diamond League Baseball is up for auction: every game in Middle East and Africa for a year. Fans join, and they don't leave mid-season.
-- Asking price=$3,620,450
-- Company capital=−$122,148,077
-f Your bid: $3,620,450 · 43% you win / *$4,525,563 · 65% you win / $5,430,675 · 88% you win
+- Asking price=$1,051,938
+- Company capital=−$48,028,310
+f Your bid: $1,051,938 · 43% you win / *$1,314,923 · 65% you win / $1,577,907 · 88% you win
 b Send the bid / Skip it
 > sportDo
-no Not right now|The company needs $4,525,563.
+no Not right now|The company needs $1,314,923.
 > price
 ask Plans and prices|Each country's price follows what people there can pay.
 - Standard=$14.40 a month
@@ -52914,26 +52914,26 @@ b Save / Never mind
 yes Prices set|The standard plan is now $9 at home.
 > ads
 ask Yearly advertising|The more people know your name, the faster they join. It follows your income.
-- This year=$5,000,000
-m People at home know you=71
-f How loud: None / A little · $1,000,000 / Normal · $2,400,000 / *Heavy · $5,000,000 / Everywhere · $8,000,000
+- This year=$2,653,436
+m People at home know you=56
+f How loud: None / A little · $530,687 / Normal · $1,273,649 / *Heavy · $2,653,436 / Everywhere · $4,245,498
 b Save / Never mind
 > adsDo
-yes Saved|You'll spend about $8,000,000 on ads this year.
+yes Saved|You'll spend about $4,245,498 on ads this year.
 > promo
 ask Campaign|Three months of noise. One a year, or people stop believing you.
 - Deals=Lots join, some leave when it ends
 - Billboards=No price cut
 - Come back=Fewer people leave
-- Company capital=−$122,148,077
-f Which one: *Half-price season · $325,612 / Free month · $683,786 / Bring a friend free · $618,664 / Billboards everywhere · $1,953,674 / Come back, we miss you · $553,541
+- Company capital=−$48,028,310
+f Which one: *Half-price season · $175,871 / Free month · $369,329 / Bring a friend free · $334,155 / Billboards everywhere · $1,055,225 / Come back, we miss you · $298,980
 b Run it / Never mind
 > promoDo
-no Not right now|The company needs $325,612.
+no Not right now|The company needs $175,871.
 > many
 ask Open several at once|One big launch party, many time zones.
 - Your team can open=3 more this year
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 f Where: *Latin America · 3 for $14,300,000 / Europe · 3 for $29,000,000 / Asia Pacific · 3 for $14,000,000 / Middle East and Africa · 3 for $6,500,000 / The whole world · 3 for $24,000,000
 b Launch / Never mind
 > manyDo
@@ -52946,13 +52946,13 @@ b Save / Never mind
 > dubDo
 yes Saved|Everyone reads lips now.
 > land
-ask Saudi Arabia|89K subscribers, 0.5% of all subscriptions.
-- Income last year=$11,393,669
+ask Saudi Arabia|78K subscribers, 0.4% of all subscriptions.
+- Income last year=$10,613,745
 - Leaving each month=2.5%
 - Standard plan=$9 · fair is $9
 - They love=anime and action
 - Biggest rival=Netflux · 7.1M
-m People know you=71
+m People know you=56
 m Your pull here=98
 f Price here: 30% lower / 15% lower / *Like everywhere else / 15% higher / 30% higher
 b Save the price / Back
@@ -52966,7 +52966,7 @@ ask United States|Take Test Co to United States. It opens about four months from
 - They love=action and reality
 - Biggest rival=Netflux · 97M
 - Launch cost=$30,000,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 ! You need 2.0M subscribers before partners in United States will talk to you.
 b Back
 > land
@@ -52977,7 +52977,7 @@ ask Canada|Take Test Co to Canada. It opens about four months from now.
 - They love=comedy and documentary
 - Biggest rival=Netflux · 12M
 - Launch cost=$4,000,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $4,000,000.
@@ -52989,7 +52989,7 @@ ask Brazil|Take Test Co to Brazil. It opens about four months from now.
 - They love=drama and reality
 - Biggest rival=Netflux · 29M
 - Launch cost=$8,000,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $8,000,000.
@@ -53001,7 +53001,7 @@ ask Mexico|Take Test Co to Mexico. It opens about four months from now.
 - They love=drama and comedy
 - Biggest rival=Netflux · 16M
 - Launch cost=$5,000,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $5,000,000.
@@ -53013,7 +53013,7 @@ ask Colombia|Take Test Co to Colombia. It opens about four months from now.
 - They love=drama
 - Biggest rival=Netflux · 4.9M
 - Launch cost=$1,800,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $1,800,000.
@@ -53025,7 +53025,7 @@ ask Argentina|Take Test Co to Argentina. It opens about four months from now.
 - They love=drama
 - Biggest rival=Netflux · 5.2M
 - Launch cost=$2,000,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $2,000,000.
@@ -53037,7 +53037,7 @@ ask Chile|Take Test Co to Chile. It opens about four months from now.
 - They love=comedy
 - Biggest rival=Netflux · 3.1M
 - Launch cost=$1,300,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $1,300,000.
@@ -53049,7 +53049,7 @@ ask Germany|Take Test Co to Germany. It opens about four months from now.
 - They love=documentary and action
 - Biggest rival=Netflux · 34M
 - Launch cost=$11,000,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $11,000,000.
@@ -53061,7 +53061,7 @@ ask United Kingdom|Take Test Co to United Kingdom. It opens about four months fr
 - They love=comedy and reality
 - Biggest rival=Netflux · 25M
 - Launch cost=$9,000,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $9,000,000.
@@ -53073,7 +53073,7 @@ ask France|Take Test Co to France. It opens about four months from now.
 - They love=drama and anime
 - Biggest rival=Netflux · 24M
 - Launch cost=$9,000,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $9,000,000.
@@ -53085,7 +53085,7 @@ ask Italy|Take Test Co to Italy. It opens about four months from now.
 - They love=drama and comedy
 - Biggest rival=Netflux · 16M
 - Launch cost=$6,000,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $6,000,000.
@@ -53097,7 +53097,7 @@ ask Spain|Take Test Co to Spain. It opens about four months from now.
 - They love=drama
 - Biggest rival=Netflux · 13M
 - Launch cost=$5,000,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $5,000,000.
@@ -53109,7 +53109,7 @@ ask Turkey|Take Test Co to Turkey. It opens about four months from now.
 - They love=drama
 - Biggest rival=Netflux · 11M
 - Launch cost=$4,000,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $4,000,000.
@@ -53121,7 +53121,7 @@ ask Poland|Take Test Co to Poland. It opens about four months from now.
 - They love=action
 - Biggest rival=Netflux · 8.3M
 - Launch cost=$3,000,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $3,000,000.
@@ -53133,7 +53133,7 @@ ask Netherlands|Take Test Co to Netherlands. It opens about four months from now
 - They love=documentary
 - Biggest rival=Netflux · 6.3M
 - Launch cost=$2,500,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $2,500,000.
@@ -53145,7 +53145,7 @@ ask Sweden|Take Test Co to Sweden. It opens about four months from now.
 - They love=drama
 - Biggest rival=Netflux · 4.3M
 - Launch cost=$2,000,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $2,000,000.
@@ -53157,7 +53157,7 @@ ask Portugal|Take Test Co to Portugal. It opens about four months from now.
 - They love=drama
 - Biggest rival=Netflux · 3.0M
 - Launch cost=$1,600,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $1,600,000.
@@ -53169,7 +53169,7 @@ ask Norway|Take Test Co to Norway. It opens about four months from now.
 - They love=documentary
 - Biggest rival=Netflux · 2.4M
 - Launch cost=$1,600,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $1,600,000.
@@ -53181,7 +53181,7 @@ ask Ireland|Take Test Co to Ireland. It opens about four months from now.
 - They love=comedy
 - Biggest rival=Netflux · 1.4M
 - Launch cost=$1,200,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $1,200,000.
@@ -53193,7 +53193,7 @@ ask China|Take Test Co to China. It opens about four months from now.
 - They love=drama and action
 - Biggest rival=Nobody
 - Launch cost=$40,000,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 ! You need 10M subscribers before partners in China will talk to you.
 b Back
 > land
@@ -53204,7 +53204,7 @@ ask Japan|Take Test Co to Japan. It opens about four months from now.
 - They love=anime
 - Biggest rival=Netflux · 43M
 - Launch cost=$20,000,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 ! You need 1.5M subscribers before partners in Japan will talk to you.
 b Back
 > land
@@ -53215,7 +53215,7 @@ ask India|Take Test Co to India. It opens about four months from now.
 - They love=action and drama
 - Biggest rival=Spark Bharat · 61M
 - Launch cost=$15,000,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 ! You need 1.0M subscribers before partners in India will talk to you.
 b Back
 > land
@@ -53226,7 +53226,7 @@ ask South Korea|Take Test Co to South Korea. It opens about four months from now
 - They love=drama and anime
 - Biggest rival=Netflux · 18M
 - Launch cost=$7,000,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $7,000,000.
@@ -53238,7 +53238,7 @@ ask Australia|Take Test Co to Australia. It opens about four months from now.
 - They love=reality
 - Biggest rival=Netflux · 9.5M
 - Launch cost=$4,000,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $4,000,000.
@@ -53250,7 +53250,7 @@ ask Indonesia|Take Test Co to Indonesia. It opens about four months from now.
 - They love=kids and anime
 - Biggest rival=Netflux · 14M
 - Launch cost=$4,000,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $4,000,000.
@@ -53262,7 +53262,7 @@ ask Thailand|Take Test Co to Thailand. It opens about four months from now.
 - They love=drama
 - Biggest rival=Netflux · 9.7M
 - Launch cost=$3,000,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $3,000,000.
@@ -53274,7 +53274,7 @@ ask Vietnam|Take Test Co to Vietnam. It opens about four months from now.
 - They love=drama
 - Biggest rival=Netflux · 11M
 - Launch cost=$3,000,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $3,000,000.
@@ -53286,7 +53286,7 @@ ask Philippines|Take Test Co to Philippines. It opens about four months from now
 - They love=reality and comedy
 - Biggest rival=Netflux · 7.8M
 - Launch cost=$2,500,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $2,500,000.
@@ -53298,7 +53298,7 @@ ask New Zealand|Take Test Co to New Zealand. It opens about four months from now
 - They love=reality and documentary
 - Biggest rival=Netflux · 1.6M
 - Launch cost=$1,000,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $1,000,000.
@@ -53310,7 +53310,7 @@ ask Singapore|Take Test Co to Singapore. It opens about four months from now.
 - They love=drama
 - Biggest rival=Netflux · 1.3M
 - Launch cost=$1,200,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $1,200,000.
@@ -53322,7 +53322,7 @@ ask South Africa|Take Test Co to South Africa. It opens about four months from n
 - They love=reality
 - Biggest rival=Netflux · 5.7M
 - Launch cost=$2,000,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $2,000,000.
@@ -53334,7 +53334,7 @@ ask Egypt|Take Test Co to Egypt. It opens about four months from now.
 - They love=drama
 - Biggest rival=Netflux · 8.6M
 - Launch cost=$2,500,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $2,500,000.
@@ -53346,7 +53346,7 @@ ask United Arab Emirates|Take Test Co to United Arab Emirates. It opens about fo
 - They love=action
 - Biggest rival=Netflux · 2.6M
 - Launch cost=$2,000,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $2,000,000.
@@ -53358,7 +53358,7 @@ ask Nigeria|Take Test Co to Nigeria. It opens about four months from now.
 - They love=comedy
 - Biggest rival=Netflux · 3.6M
 - Launch cost=$1,500,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $1,500,000.
@@ -53370,7 +53370,7 @@ ask Kenya|Take Test Co to Kenya. It opens about four months from now.
 - They love=documentary
 - Biggest rival=Netflux · 1.4M
 - Launch cost=$800,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Launch here / Back
 > landDo
 no Not right now|The company needs $800,000.
@@ -53379,73 +53379,73 @@ ask Netflux|One of the services you're up against.
 - Subscribers=481M
 - In your countries=7.1M
 - Prices=High
-- To buy them=$160,996,516,595
+- To buy them=$160,997,172,830
 - Chance they sell=52% (charm, know-how)
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 m Their shows=89
 b Make an offer / Back
 > rivalDo
-no Not right now|The company needs $160,996,516,595.
+no Not right now|The company needs $160,997,172,830.
 > rival
 ask PrimeStream|One of the services you're up against.
 - Subscribers=309M
 - In your countries=2.4M
 - Prices=Normal
-- To buy them=$99,974,021,218
+- To buy them=$99,974,203,500
 - Chance they sell=52% (charm, know-how)
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 m Their shows=82
 b Make an offer / Back
 > rivalDo
-no Not right now|The company needs $99,974,021,218.
+no Not right now|The company needs $99,974,203,500.
 > rival
 ask Disnay+|One of the services you're up against.
 - Subscribers=188M
 - In your countries=1.6M
 - Prices=Normal
-- To buy them=$61,208,748,300
+- To buy them=$61,208,859,031
 - Chance they sell=52% (charm, know-how)
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 m Their shows=84
 b Make an offer / Back
 > rivalDo
-no Not right now|The company needs $61,208,748,300.
+no Not right now|The company needs $61,208,859,031.
 > rival
 ask MaxStream|One of the services you're up against.
 - Subscribers=173M
 - In your countries=1.2M
 - Prices=Normal
-- To buy them=$54,379,621,511
+- To buy them=$54,379,681,514
 - Chance they sell=52% (charm, know-how)
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 m Their shows=76
 b Make an offer / Back
 > rivalDo
-no Not right now|The company needs $54,379,621,511.
+no Not right now|The company needs $54,379,681,514.
 > rival
 ask Parallax+|One of the services you're up against.
 - Subscribers=108M
 - In your countries=861K
 - Prices=Normal
-- To buy them=$32,765,637,518
+- To buy them=$32,765,670,474
 - Chance they sell=52% (charm, know-how)
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 m Their shows=69
 b Make an offer / Back
 > rivalDo
-no Not right now|The company needs $32,765,637,518.
+no Not right now|The company needs $32,765,670,474.
 > rival
 ask Orchard TV|One of the services you're up against.
 - Subscribers=66M
 - In your countries=589K
 - Prices=High
-- To buy them=$21,843,080,449
+- To buy them=$21,843,092,626
 - Chance they sell=52% (charm, know-how)
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 m Their shows=86
 b Make an offer / Back
 > rivalDo
-no Not right now|The company needs $21,843,080,449.
+no Not right now|The company needs $21,843,092,626.
 > rival
 ask Spark Bharat|One of the services you're up against.
 - Subscribers=66M
@@ -53453,7 +53453,7 @@ ask Spark Bharat|One of the services you're up against.
 - Prices=Low
 - To buy them=$19,320,951,757
 - Chance they sell=52% (charm, know-how)
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 m Their shows=64
 b Make an offer / Back
 > rivalDo
@@ -53465,7 +53465,7 @@ ask Hulo|One of the services you're up against.
 - Prices=Low
 - To buy them=$17,231,748,013
 - Chance they sell=52% (charm, know-how)
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 m Their shows=59
 b Make an offer / Back
 > rivalDo
@@ -53477,7 +53477,7 @@ ask Mundo Play|One of the services you're up against.
 - Prices=Low
 - To buy them=$7,501,233,846
 - Chance they sell=52% (charm, know-how)
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 m Their shows=52
 b Make an offer / Back
 > rivalDo
@@ -53487,31 +53487,31 @@ ask Kaiju Plus|One of the services you're up against.
 - Subscribers=26M
 - In your countries=148K
 - Prices=Low
-- To buy them=$7,742,598,366
+- To buy them=$7,742,570,898
 - Chance they sell=52% (charm, know-how)
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 m Their shows=64
 b Make an offer / Back
 > rivalDo
-no Not right now|The company needs $7,742,598,366.
+no Not right now|The company needs $7,742,570,898.
 > subs
 ask Subscribers|How last year went.
-- Joined=96K
-- Left=39K
-- Won from rivals=−12K
-- Income=$11,393,669
-- From ads=$466,205
+- Joined=79K
+- Left=36K
+- Won from rivals=−11K
+- Income=$10,613,745
+- From ads=$392,081
 - In the world=Number 11
 b Where the money went / Back
 > costs
-ask Where the money went|$11,393,669 came in last year. Wages, rent and tax come on top of this.
-- Shelf=$88,229,997
-- Advertising=$5,000,000
+ask Where the money went|$10,613,745 came in last year. Wages, rent and tax come on top of this.
+- Shelf=$25,635,613
 - Subtitles and dubs=$3,266,667
-- Countries=$2,063,648
-- App and office=$1,839,367
-- Streaming=$934,562
-- Keeping people=$227,873
+- Advertising=$2,220,197
+- Countries=$2,021,300
+- App and office=$1,761,374
+- Streaming=$857,319
+- Keeping people=$212,275
 b Back
 > loyal
 ask Yearly plan|Pay for a year and save. People who paid ahead rarely leave.
@@ -53549,11 +53549,11 @@ ask Campaign|Three months of noise. One a year, or people stop believing you.
 - Deals=Lots join, some leave when it ends
 - Billboards=No price cut
 - Come back=Fewer people leave
-- Company capital=−$122,148,077
-f Which one: *Half-price season · $325,612 / Free month · $683,786 / Bring a friend free · $618,664 / Billboards everywhere · $1,953,674 / Come back, we miss you · $553,541
+- Company capital=−$48,028,310
+f Which one: *Half-price season · $175,871 / Free month · $369,329 / Bring a friend free · $334,155 / Billboards everywhere · $1,055,225 / Come back, we miss you · $298,980
 b Run it / Never mind
 > promoDo
-no Not right now|The company needs $325,612.
+no Not right now|The company needs $175,871.
 > price
 ask Plans and prices|Each country's price follows what people there can pay.
 - Standard=$10.35 a month
@@ -53567,127 +53567,127 @@ yes Prices set|The standard plan is now $7.24 at home.
 > offer
 ask Hoop Schemes|A documentary film, 3 years old.
 - Loved in=Canada, Germany and Netherlands
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 m Quality=96
 m Popularity=97
-f For how long: 1 year · $1,250,000 / *2 years · $2,177,000 / 3 years · $3,011,000 / 3 years, only on yours · $4,216,000
+f For how long: 1 year · $365,000 / *2 years · $635,000 / 3 years · $879,000 / 3 years, only on yours · $1,230,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $4,216,000.
+no Not right now|The company needs $1,230,000.
 > offer
 ask Searching for Sugar Cane|A documentary film, 3 years old.
 - Loved in=Canada, Germany and Netherlands
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 m Quality=96
 m Popularity=97
-f For how long: 1 year · $1,250,000 / *2 years · $2,177,000 / 3 years · $3,011,000 / 3 years, only on yours · $4,216,000
+f For how long: 1 year · $365,000 / *2 years · $635,000 / 3 years · $879,000 / 3 years, only on yours · $1,230,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $1,250,000.
+no Not right now|The company needs $365,000.
 > offer
 ask An Inconvenient Tooth|A documentary film, 3 years old.
 - Loved in=Canada, Germany and Netherlands
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 m Quality=96
 m Popularity=97
-f For how long: 1 year · $1,250,000 / *2 years · $2,177,000 / 3 years · $3,011,000 / 3 years, only on yours · $4,216,000
+f For how long: 1 year · $365,000 / *2 years · $635,000 / 3 years · $879,000 / 3 years, only on yours · $1,230,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $2,177,000.
+no Not right now|The company needs $635,000.
 > offer
 ask March of the Pigeons|A documentary film, 3 years old.
 - Loved in=Canada, Germany and Netherlands
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 m Quality=96
 m Popularity=97
-f For how long: 1 year · $1,250,000 / *2 years · $2,177,000 / 3 years · $3,011,000 / 3 years, only on yours · $4,216,000
+f For how long: 1 year · $365,000 / *2 years · $635,000 / 3 years · $879,000 / 3 years, only on yours · $1,230,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $3,011,000.
+no Not right now|The company needs $879,000.
 > offer
 ask Exit Through the Gift Card|A documentary film, 3 years old.
 - Loved in=Canada, Germany and Netherlands
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 m Quality=96
 m Popularity=97
-f For how long: 1 year · $1,250,000 / *2 years · $2,177,000 / 3 years · $3,011,000 / 3 years, only on yours · $4,216,000
+f For how long: 1 year · $365,000 / *2 years · $635,000 / 3 years · $879,000 / 3 years, only on yours · $1,230,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $4,216,000.
+no Not right now|The company needs $1,230,000.
 > offer
 ask Jiro Dreams of Sashimi|A documentary film, 3 years old.
 - Loved in=Canada, Germany and Netherlands
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 m Quality=96
 m Popularity=97
-f For how long: 1 year · $1,250,000 / *2 years · $2,177,000 / 3 years · $3,011,000 / 3 years, only on yours · $4,216,000
+f For how long: 1 year · $365,000 / *2 years · $635,000 / 3 years · $879,000 / 3 years, only on yours · $1,230,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $1,250,000.
+no Not right now|The company needs $365,000.
 > offer
 ask Super Size Us|A documentary film, 3 years old.
 - Loved in=Canada, Germany and Netherlands
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 m Quality=96
 m Popularity=97
-f For how long: 1 year · $1,250,000 / *2 years · $2,177,000 / 3 years · $3,011,000 / 3 years, only on yours · $4,216,000
+f For how long: 1 year · $365,000 / *2 years · $635,000 / 3 years · $879,000 / 3 years, only on yours · $1,230,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $2,177,000.
+no Not right now|The company needs $635,000.
 > offer
 ask My Octopus Preacher|A documentary film, 3 years old.
 - Loved in=Canada, Germany and Netherlands
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 m Quality=96
 m Popularity=97
-f For how long: 1 year · $1,250,000 / *2 years · $2,177,000 / 3 years · $3,011,000 / 3 years, only on yours · $4,216,000
+f For how long: 1 year · $365,000 / *2 years · $635,000 / 3 years · $879,000 / 3 years, only on yours · $1,230,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $3,011,000.
+no Not right now|The company needs $879,000.
 > offer
 ask Free Polo|A documentary film, 3 years old.
 - Loved in=Canada, Germany and Netherlands
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 m Quality=96
 m Popularity=97
-f For how long: 1 year · $1,250,000 / *2 years · $2,177,000 / 3 years · $3,011,000 / 3 years, only on yours · $4,216,000
+f For how long: 1 year · $365,000 / *2 years · $635,000 / 3 years · $879,000 / 3 years, only on yours · $1,230,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $4,216,000.
+no Not right now|The company needs $1,230,000.
 > offer
 ask Toy Storey|A legend. Everybody wants it. A kids film, 6 years old.
 - Loved in=Indonesia
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 m Quality=76
 m Popularity=63
-f For how long: 1 year · $593,000 / *2 years · $1,033,000 / 3 years · $1,428,000 / 3 years, only on yours · $2,000,000
+f For how long: 1 year · $173,000 / *2 years · $301,000 / 3 years · $417,000 / 3 years, only on yours · $583,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $593,000.
+no Not right now|The company needs $173,000.
 > offer
 ask The Lyin' King|A legend. Everybody wants it. A kids film, 6 years old.
 - Loved in=Indonesia
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 m Quality=76
 m Popularity=63
-f For how long: 1 year · $593,000 / *2 years · $1,033,000 / 3 years · $1,428,000 / 3 years, only on yours · $2,000,000
+f For how long: 1 year · $173,000 / *2 years · $301,000 / 3 years · $417,000 / 3 years, only on yours · $583,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $1,033,000.
+no Not right now|The company needs $301,000.
 > offer
 ask The Last Hairbender|A kids series, 5 years old.
 - Loved in=Indonesia
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 m Quality=68
 m Popularity=46
-f For how long: 1 year · $990,000 / *2 years · $1,724,000 / 3 years · $2,385,000 / 3 years, only on yours · $3,339,000
+f For how long: 1 year · $289,000 / *2 years · $503,000 / 3 years · $696,000 / 3 years, only on yours · $974,000
 b License it / Never mind
 > offerDo
-no Not right now|The company needs $2,385,000.
+no Not right now|The company needs $696,000.
 > make
 ask Make an original|Yours forever, everywhere. It comes out next year. Money helps, but nobody can promise a hit.
 - You can make=3 more this year
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 f What: *Drama series / Drama film / Comedy series / Comedy film / Action series / Action film / Kids series / Kids film / Anime series / Anime film / Reality series / Reality film / Documentary series / Documentary film
 f Budget: Shoestring · $4,860,000 series, $1,620,000 film / *Solid · $24,300,000 series, $6,480,000 film / Big · $48,600,000 series, $16,200,000 film / Blockbuster · $97,200,000 series, $32,400,000 film
 f Who's in it: *Unknowns / A familiar face · cost +20% / A huge star · cost +50%
@@ -53700,7 +53700,7 @@ ask Grow your studio|Your own stages make your shows better and cheaper.
 - Level=1 of 5
 - You'd get=Quality +6, costs −23%, one more at a time
 - Cost=$4,000,000
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Grow it / Never mind
 > studioDo
 no Not right now|The company needs $4,000,000.
@@ -53719,7 +53719,7 @@ ask Data centers|Your own machines carry 5 million people each, for less than ha
 - They carry=0% of your people
 - Cost=$45,000,000
 - To run=$2,000,000 a year each
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Build one / Never mind
 > dcDo
 no Not right now|The company needs $45,000,000.
@@ -53728,7 +53728,7 @@ ask Phone Apps|Your engineers would build it this year.
 - What it does=Reach +15%, for 8% of sales
 - Cost=$800,000
 - To keep it going=$350,000 a year
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Build it / Never mind
 > appDo
 no Not right now|The company needs $800,000.
@@ -53737,7 +53737,7 @@ ask Smart TV App|Your engineers would build it this year.
 - What it does=Reach +10%
 - Cost=$900,000
 - To keep it going=$350,000 a year
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Build it / Never mind
 > appDo
 no Not right now|The company needs $900,000.
@@ -53746,7 +53746,7 @@ ask Game Console App|Your engineers would build it this year.
 - What it does=Reach +5%
 - Cost=$1,200,000
 - To keep it going=$350,000 a year
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Build it / Never mind
 > appDo
 no Not right now|The company needs $1,200,000.
@@ -53763,15 +53763,15 @@ ask Watch Together|Your engineers would build it this year.
 - What it does=Friends bring friends
 - Cost=$1,000,000
 - To keep it going=$350,000 a year
-- Company capital=−$122,148,077
+- Company capital=−$48,028,310
 b Build it / Never mind
 > appDo
 no Not right now|The company needs $1,000,000.
-capital -122148077 value 3115668 tip You're missing an app that half of your customers would use.
-plan 14689924 723194281
-rates 1.0380 1.0000 0.5076 1.2937
-turn 13527532 697128038 0 -6.567
-- Subscribers=207K (+118K)
+capital -48028310 value 2717224 tip You're missing an app that half of your customers would use.
+plan 12216330 208502319
+rates 1.0354 1.0000 0.5016 1.2742
+turn 11274115 201958989 0 -6.567
+- Subscribers=171K (+93K)
 - Leaving each month=5.4%
 === company cinema United States
 size 3 11 17 33 33 17
@@ -58878,7 +58878,7 @@ ask Balance sheet|Money in the company and what a year costs at today's settings
 - Capital=$400,000,000
 - Payroll=$2,259,900
 - Rent=$410,400
-- Shows, servers and ads=$9,827,752
+- Shows, servers and ads=$4,208,679
 - Your salary=$0
 b Back
 size 1 18 27 18 27 0
@@ -82589,8 +82589,8 @@ row Sell Locations|About $1,211,250 each|
 === company cleaning United States
 size 3 3 5 9 9 5
 pay 35000 24500 50800 315000 111600 19800
-flow 3.0000 3.0000 0.0000 0.0000 0.0000 2.3204
-sums 621787 0 46750 264905 82500 0
+flow 3.0000 3.0000 0.0000 0.0000 0.0000 1.9683
+sums 721842 0 46750 264905 82500 0
 row Sell Locations|About $46,750 each|
 > payroll
 ask Payroll|Better pay lifts morale every year. Low pay saves money until people leave.
@@ -82607,8 +82607,8 @@ yes Payroll saved|Everyone now earns about $27,100 a year. For this work that's 
 yes Payroll saved|Everyone now earns about $27,100 a year. For this work that's very low. All together: $243,900 a year.
 size 3 3 5 9 9 5
 pay 27100 24500 50800 243900 87900 19800
-flow 3.0000 3.0000 0.0000 0.0000 0.0000 2.3204
-sums 621787 0 46750 264905 82500 0
+flow 3.0000 3.0000 0.0000 0.0000 0.0000 1.9683
+sums 721842 0 46750 264905 82500 0
 row Sell Locations|About $46,750 each|
 > facilities
 ask Facilities|Each new office costs more until you go public.
@@ -82644,8 +82644,8 @@ no Not right now|This kind of business doesn't need one.
 yes Now open|14 new locations are open. You need 42 more people. Hire them under Hire Staff.
 size 17 3 5 51 9 68
 pay 27100 24500 50800 243900 87900 112200
-flow 17.0000 17.0000 0.0000 0.0000 0.0000 2.3204
-sums 3523462 0 46750 1061089 467500 0
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.9683
+sums 4090437 0 46750 1061089 467500 0
 row Sell Locations|About $46,750 each|
 > hire
 ask Hire Staff|Every office needs 3 people and has room for 5. Short-staffed places lose customers.
@@ -82665,8 +82665,8 @@ no Not right now|This kind of business doesn't need one.
 no Not right now|This kind of business doesn't need one.
 size 17 3 5 51 18 59
 pay 27100 24500 50800 487800 87900 112200
-flow 17.0000 17.0000 0.0000 0.0000 0.0000 2.3204
-sums 3523462 0 46750 1061089 467500 0
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.9683
+sums 4090437 0 46750 1061089 467500 0
 row Sell Locations|About $46,750 each|
 > siteOver
 no Not right now|This kind of business doesn't need one.
@@ -82684,18 +82684,18 @@ no Not right now|This kind of business doesn't need one.
 no Not right now|This kind of business doesn't need one.
 size 17 3 5 51 18 59
 pay 27100 24500 50800 487800 87900 112200
-flow 17.0000 17.0000 0.0000 0.0000 0.0000 2.3204
-sums 3523462 0 46750 1061089 467500 0
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.9683
+sums 4090437 0 46750 1061089 467500 0
 row Sell Locations|About $46,750 each|
 size 17 3 5 51 18 59
 pay 27100 24500 50800 487800 87900 112200
-flow 17.0000 17.0000 0.0000 0.0000 0.0000 2.3204
-sums 3523462 0 46750 1061089 467500 0
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.9683
+sums 4090437 0 46750 1061089 467500 0
 row Sell Locations|About $46,750 each|
 size 17 3 5 51 18 59
 pay 27100 24500 50800 487800 87900 112200
-flow 17.0000 17.0000 0.0000 0.0000 0.0000 2.3204
-sums 3523462 0 46750 1061089 467500 0
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.9683
+sums 4090437 0 46750 1061089 467500 0
 row Sell Locations|About $46,750 each|
 > close
 ask Sell locations|The money goes to the company, and the staff there go with it. You keep at least one.
@@ -82740,26 +82740,26 @@ ask Balance sheet|Money in the company and what a year costs at today's settings
 - Capital=$400,187,000
 - Payroll=$487,800
 - Rent=$85,800
-- Materials and fuel=$438,381
+- Materials and fuel=$502,310
 - Your salary=$0
 b Back
 size 13 3 5 39 18 41
 pay 27100 24500 50800 487800 87900 85800
-flow 13.0000 13.0000 0.0000 0.0000 0.0000 2.3204
-sums 2694412 0 46750 856145 357500 0
+flow 13.0000 13.0000 0.0000 0.0000 0.0000 1.9683
+sums 3127981 0 46750 856145 357500 0
 row Sell Locations|About $46,750 each|
 > openDo
 yes Now open|2 new locations are open. You need 27 more people. Hire them under Hire Staff.
 size 15 3 5 45 18 50
 pay 27100 24500 50800 487800 87900 99000
-flow 15.0000 15.0000 0.0000 0.0000 0.0000 2.3204
-sums 3108937 0 46750 959988 412500 0
+flow 15.0000 15.0000 0.0000 0.0000 0.0000 1.9683
+sums 3609209 0 46750 959988 412500 0
 row Sell Locations|About $46,750 each|
 === company cleaning Sweden
 size 3 3 5 9 9 5
 pay 31500 22100 45700 283500 100770 18810
-flow 3.0000 3.0000 0.0000 0.0000 0.0000 2.3204
-sums 590698 0 44413 251659 78375 0
+flow 3.0000 3.0000 0.0000 0.0000 0.0000 1.9683
+sums 685750 0 44413 251659 78375 0
 row Sell Locations|About $44,413 each|
 > payroll
 ask Payroll|Better pay lifts morale every year. Low pay saves money until people leave.
@@ -82776,8 +82776,8 @@ yes Payroll saved|Everyone now earns about $24,400 a year. For this work that's 
 yes Payroll saved|Everyone now earns about $24,400 a year. For this work that's very low. All together: $219,600 a year.
 size 3 3 5 9 9 5
 pay 24400 22100 45700 219600 79470 18810
-flow 3.0000 3.0000 0.0000 0.0000 0.0000 2.3204
-sums 590698 0 44413 251659 78375 0
+flow 3.0000 3.0000 0.0000 0.0000 0.0000 1.9683
+sums 685750 0 44413 251659 78375 0
 row Sell Locations|About $44,413 each|
 > facilities
 ask Facilities|Each new office costs more until you go public.
@@ -82813,8 +82813,8 @@ no Not right now|This kind of business doesn't need one.
 yes Now open|14 new locations are open. You need 42 more people. Hire them under Hire Staff.
 size 17 3 5 51 9 68
 pay 24400 22100 45700 219600 79470 106590
-flow 17.0000 17.0000 0.0000 0.0000 0.0000 2.3204
-sums 3347289 0 44413 1008035 444125 0
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.9683
+sums 3885915 0 44413 1008035 444125 0
 row Sell Locations|About $44,413 each|
 > hire
 ask Hire Staff|Every office needs 3 people and has room for 5. Short-staffed places lose customers.
@@ -82834,8 +82834,8 @@ no Not right now|This kind of business doesn't need one.
 no Not right now|This kind of business doesn't need one.
 size 17 3 5 51 18 59
 pay 24400 22100 45700 439200 79470 106590
-flow 17.0000 17.0000 0.0000 0.0000 0.0000 2.3204
-sums 3347289 0 44413 1008035 444125 0
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.9683
+sums 3885915 0 44413 1008035 444125 0
 row Sell Locations|About $44,413 each|
 > siteOver
 no Not right now|This kind of business doesn't need one.
@@ -82853,18 +82853,18 @@ no Not right now|This kind of business doesn't need one.
 no Not right now|This kind of business doesn't need one.
 size 17 3 5 51 18 59
 pay 24400 22100 45700 439200 79470 106590
-flow 17.0000 17.0000 0.0000 0.0000 0.0000 2.3204
-sums 3347289 0 44413 1008035 444125 0
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.9683
+sums 3885915 0 44413 1008035 444125 0
 row Sell Locations|About $44,413 each|
 size 17 3 5 51 18 59
 pay 24400 22100 45700 439200 79470 106590
-flow 17.0000 17.0000 0.0000 0.0000 0.0000 2.3204
-sums 3347289 0 44413 1008035 444125 0
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.9683
+sums 3885915 0 44413 1008035 444125 0
 row Sell Locations|About $44,413 each|
 size 17 3 5 51 18 59
 pay 24400 22100 45700 439200 79470 106590
-flow 17.0000 17.0000 0.0000 0.0000 0.0000 2.3204
-sums 3347289 0 44413 1008035 444125 0
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.9683
+sums 3885915 0 44413 1008035 444125 0
 row Sell Locations|About $44,413 each|
 > close
 ask Sell locations|The money goes to the company, and the staff there go with it. You keep at least one.
@@ -82909,20 +82909,20 @@ ask Balance sheet|Money in the company and what a year costs at today's settings
 - Capital=$400,177,652
 - Payroll=$439,200
 - Rent=$81,510
-- Materials and fuel=$416,462
+- Materials and fuel=$477,195
 - Your salary=$0
 b Back
 size 13 3 5 39 18 41
 pay 24400 22100 45700 439200 79470 81510
-flow 13.0000 13.0000 0.0000 0.0000 0.0000 2.3204
-sums 2559692 0 44413 813338 339625 0
+flow 13.0000 13.0000 0.0000 0.0000 0.0000 1.9683
+sums 2971582 0 44413 813338 339625 0
 row Sell Locations|About $44,413 each|
 > openDo
 yes Now open|2 new locations are open. You need 27 more people. Hire them under Hire Staff.
 size 15 3 5 45 18 50
 pay 24400 22100 45700 439200 79470 94050
-flow 15.0000 15.0000 0.0000 0.0000 0.0000 2.3204
-sums 2953490 0 44413 911988 391875 0
+flow 15.0000 15.0000 0.0000 0.0000 0.0000 1.9683
+sums 3428749 0 44413 911988 391875 0
 row Sell Locations|About $44,413 each|
 === company security United States
 size 3 4 6 12 12 6

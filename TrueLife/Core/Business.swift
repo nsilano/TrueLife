@@ -636,7 +636,7 @@ extension Game {
         } else { P.conf = clamp(P.conf - 3) }
         if let n = b.good, n >= 3 { price *= 1.04; P.conf = clamp(P.conf + 3); tell("biz", "\(n) good years in a row. Investors now expect more from \(b.name).", rep: true) }
         if net < 0 { P.conf = clamp(P.conf - 15) }
-        if sunk { P.conf = clamp(P.conf - 20); tell("biz", "Investors are selling \(b.name). It owes \(Fmt.money(-b.capital)) and they don't think it can pay.", "Investor confidence −20", p: 70, tone: "no", rep: true) }
+        if sunk { P.conf = clamp(P.conf - 20); tell("biz", "Investors are selling \(b.name). It owes \(Fmt.money(-b.capital)) and they don't think it can pay.", "Investor confidence −20", h: "Investors are getting out", p: 70, tone: "no", rep: true) }
         if net > 0 && P.payout > 0 && b.capital > 0 {
             let total = jsRound(Double(net) * Double(P.payout) / 100), mine = jsRound(Double(total) * b.stake / 100)
             b.capital -= total; c.money += mine; c.bizDiv = (c.bizDiv ?? 0) + mine; P.conf = clamp(P.conf + jsRound(Double(P.payout) / 5) - 2)
@@ -920,7 +920,8 @@ extension Game {
         case "sheet":
             let g = play?.plan(self, b), sells = Double(g?.rev ?? 0) + b.products.reduce(0.0) { $0 + Double(min($1.units, bizDemandUnits(b, $1))) * $1.price }, out = bizOut(b, sells)
             let cogs = g?.cogs ?? jsRound(b.products.reduce(0.0) { $0 + Double($1.units) * $1.sup.cost })
-            return bizAsk("Balance sheet", "Money in the company and what a year costs at today's settings.", [("Capital", Fmt.money(b.capital))] + (b.capital < 0 ? [("Interest on the debt", Fmt.money(jsRound(Double(-b.capital) * Game.bizOD)))] : []) + [("Payroll", Fmt.money(bizPayroll(b))), ("Rent", Fmt.money(bizRent(b)))] + (out > 0 ? [("Shipping and " + siteNames(b), Fmt.money(out))] : []) + [(play != nil ? bizJ(b.ind)["goods"].string : "Cost of goods", Fmt.money(cogs)), ("Your salary", Fmt.money(b.salary))], [("Back","cancel")])
+            let owed: [(String, String)] = (b.loan ?? 0) > 0 ? [("Interest on the loan", Fmt.money(jsRound(Double(b.loan ?? 0) * bizRate(b))))] : []
+            return bizAsk("Balance sheet", "Money in the company and what a year costs at today's settings.", [("Capital", Fmt.money(b.capital))] + (b.capital < 0 ? [("Interest on the debt", Fmt.money(jsRound(Double(-b.capital) * Game.bizOD)))] : []) + owed + [("Payroll", Fmt.money(bizPayroll(b))), ("Rent", Fmt.money(bizRent(b)))] + (out > 0 ? [("Shipping and " + siteNames(b), Fmt.money(out))] : []) + [(play != nil ? bizJ(b.ind)["goods"].string : "Cost of goods", Fmt.money(cogs)), ("Your salary", Fmt.money(b.salary))], [("Back","cancel")])
         case "bonus":
             let top = bizBonusCap(b)
             if top < 1 { return bizNo(bizOutside(b) ? "The board only pays bonuses out of profit." : "There's no spare money for a bonus.") }

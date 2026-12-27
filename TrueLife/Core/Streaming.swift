@@ -57,7 +57,9 @@ extension Game {
     func stWorld(_ b: Business) -> Double { stSubs(b) + stRunOf(b).riv.reduce(0.0) { $0 + stRivalSubs($1) } }
     func stRank(_ b: Business) -> Int { let n = stSubs(b); return 1 + stRunOf(b).riv.filter { stRivalSubs($0) > n }.count }
     /// Rights holders charge by the size of your audience, and a very large library gets harder to fill.
-    func stAud(_ b: Business) -> Double { let n = stSubs(b); return n < 5e7 ? 1 + n / 5e5 : 101 * (n / 5e7).squareRoot() }
+    /// Rights and advertising are priced for the countries you're in: a service that only shows in Norway doesn't pay American prices. 1 = the United States.
+    func stHome(_ b: Business) -> Double { let all = (b.stream?.mk ?? []).reduce(0.0) { $0 + stL($1.n).hh * stL($1.n).tol }; return stLimit(0.2, pow(all / 1725, 0.35), 1) }
+    func stAud(_ b: Business) -> Double { let n = stSubs(b); return stHome(b) * (n < 5e7 ? 1 + n / 5e5 : 101 * (n / 5e7).squareRoot()) }
     func stDeal(_ b: Business) -> Double { 1 - cineCrew(b, "Curator") / 1000 - Double(c.st.charm - 50) / 600 }
     func stSize(_ k: Int) -> Double { stJ["size"][k][1].double }
     func stShelfName(_ b: Business) -> String { let p = stRunOf(b); return "\(Fmt.grp(Int(stSize(p.lib)))) \(stJ["shelf"][p.shelf][0].string.lowercased())" }
@@ -115,7 +117,7 @@ extension Game {
     func stRate(_ x: StLeave) -> Double { min(0.12, 0.009 * x.all) }
     func stMonth(_ x: Double) -> Double { 1 - pow(1 - x, 52.0 / 12) }
     /// The ad money follows your income and is spread over your countries by what they're worth.
-    func stAdCost(_ b: Business, _ k: Int) -> Int { jsRound(Double(max(stM(b, 20), b.rev)) * stJ["ads"][k][1].double) }
+    func stAdCost(_ b: Business, _ k: Int) -> Int { jsRound(max(Double(stM(b, 20)) * stHome(b), Double(b.rev)) * stJ["ads"][k][1].double) }
     func stAdMoney(_ b: Business) -> Int { stAdCost(b, b.stream?.mkt ?? 0) }
     func stLandWorth(_ n: String) -> Double { stL(n).hh * stL(n).tol }
     func stLangs(_ b: Business) -> Int { Set((b.stream?.mk ?? []).map { stL($0.n).lang }.filter { $0 != "English" }).count }
