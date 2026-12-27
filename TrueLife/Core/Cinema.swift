@@ -328,6 +328,7 @@ extension Game {
 }
 
 final class BizCinema: BizPlay {
+    override var way: String { "cinema" }
     override func has(_ b: Business) -> Bool { b.cine != nil }
     override func start(_ g: Game, _ b: inout Business, _ kind: Int) { g.cineStart(&b, kind) }
     override func form(_ g: Game) -> (String, [String])? { ("What kind of theater?", g.cineT["kind"].values.map { "\($0[0].string) · \($0[1].int) screens" }) }

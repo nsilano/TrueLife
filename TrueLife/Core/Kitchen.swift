@@ -139,6 +139,8 @@ extension Game {
 
     // MARK: Buttons
     func kitDeal() -> Double { 1 - min(0.12, max(0, Double(c.st.charm - 50) / 400)) }
+    /// A chef earns an ordinary wage on the payroll, and `kitPay` on top.
+    func kitAll(_ b: Business, _ h: KitChef) -> Int { bizWage(b) + kitPay(b, h) }
     func kitPay(_ b: Business, _ h: KitChef) -> Int { jsRound(bizK(b) * h.cut * (h == b.kit?.chef ? 1 : kitDeal())) }
     func kitEgo(_ n: Int) -> String { n >= 70 ? "Enormous" : n >= 45 ? "Healthy" : "Hardly any" }
     func kitArt(_ n: String) -> String { Art.productIcon[n] ?? n }
@@ -189,7 +191,7 @@ extension Game {
             guard let h else {
                 return bizAsk("You're cooking", "Every plate at \(b.name) is yours. It saves a chef's pay and wears you out.", [("Your cooking", "\(mine)/100"), ("Comes from", "Cooking skill, culinary school, smarts"), ("Each year", "Cooking \(learnText(4)), stress \(tired)")] + (b.locs > 2 ? [("You're spread thin", "Half your skill, over \(Fmt.grp(b.locs)) places")] : []), [("Back", "cancel")])
             }
-            return bizAsk(h.name, "\(kitK(b)["chef"].string) at \(b.name).", [("Pay", Fmt.money(kitPay(b, h)) + " a year"), ("Loves to make", kitNoun(h.fav)), ("Ego", kitEgo(h.ego)), ("Can handle", "\(kitCan(b)) dishes")],
+            return bizAsk(h.name, "\(kitK(b)["chef"].string) at \(b.name).", [("Pay", Fmt.money(kitAll(b, h)) + " a year"), ("Loves to make", kitNoun(h.fav)), ("Ego", kitEgo(h.ego)), ("Can handle", "\(kitCan(b)) dishes")],
                           (yrCount("bizchef") > 0 ? [] : [("Treat them well…", "pl_care")]) + [("Cook it yourself (\(mine)/100)", "pl_self"), ("Back", "cancel")], meters: [("Cooking", h.skill), ("Mood", h.mood)])
         case "self":
             return bizAsk("Cook it yourself?", (h.map { "\($0.name) leaves today, and you" } ?? "You") + " put on the apron.", [("Your cooking", "\(mine)/100")] + (h.map { [("Theirs", "\($0.skill)/100"), ("You save", Fmt.money(kitPay(b, $0)) + " a year")] } ?? []) + [("Stress", tired + " a year")], [("Take over the kitchen", "pl_selfDo"), ("Never mind", "cancel")])
@@ -209,7 +211,7 @@ extension Game {
             h.mood = clamp(h.mood + kind); return bizDone("Well said", "You told \(h.name) the soup changed your life. Mood +\(kind).")
         default:
             guard let i = Int(arg), var x = p.chefs[safeIdx: i] else { return bizNo("They found another kitchen.") }
-            if op == "hire" { return bizAsk(x.name, h.map { "\($0.name) would have to go." } ?? "You could finally sit down.", [("Pay", Fmt.money(kitPay(b, x)) + " a year" + (kitDeal() < 1 ? " (your charm helped)" : ""))] + (h.map { [("You pay now", Fmt.money(kitPay(b, $0)) + " a year")] } ?? []) + [("Loves to make", kitNoun(x.fav)), ("Ego", kitEgo(x.ego))],
+            if op == "hire" { return bizAsk(x.name, h.map { "\($0.name) would have to go." } ?? "You could finally sit down.", [("Pay", Fmt.money(kitAll(b, x)) + " a year" + (kitDeal() < 1 ? " (your charm helped)" : ""))] + (h.map { [("You pay now", Fmt.money(kitAll(b, $0)) + " a year")] } ?? []) + [("Loves to make", kitNoun(x.fav)), ("Ego", kitEgo(x.ego))],
                 [("Hire them", "pl_hireDo|" + arg), ("Never mind", "cancel")], meters: [("Cooking", x.skill), h.map { ("Your chef now", $0.skill) } ?? ("Your cooking", mine)], art: "chef_hat") }
             x.cut *= kitDeal(); b.kit?.chef = x; b.kit?.chefs.remove(at: i); return bizDone("Hired", "\(x.name) tasted everything, sighed, and got to work.")
         }
@@ -286,6 +288,7 @@ extension Game {
 }
 
 final class BizKitchen: BizPlay {
+    override var way: String { "kitchen" }
     override func has(_ b: Business) -> Bool { b.kit != nil }
     override func start(_ g: Game, _ b: inout Business, _ kind: Int) { g.kitStart(&b, kind) }
     override func form(_ g: Game) -> (String, [String])? { ("Where will you trade?", g.kitT["kind"][id]["spots"].values.map { "\($0[0].string) · rent \(g.kitPct($0[1].double))" }) }
@@ -371,7 +374,7 @@ final class BizKitchen: BizPlay {
         if id == "bizchefs" {
             let now = p.chef.map { "\($0.name) · \($0.skill)/100" } ?? "You · \(g.kitSelf(b))/100"
             return GamePage("Find a Chef", [.card(nil, [.fact("In the kitchen now", now), .quiet("New people look for work every year. Great chefs cost more and get upset more easily.")]), .section("Looking for Work")]
-                + p.chefs.enumerated().map { k, h in row("hire|\(k)", h.name, Fmt.money(g.kitPay(b, h)) + " a year · skill", "id", "chef_hat", bar: h.skill) })
+                + p.chefs.enumerated().map { k, h in row("hire|\(k)", h.name, Fmt.money(g.kitAll(b, h)) + " a year · skill", "id", "chef_hat", bar: h.skill) })
         }
         return nil
     }

@@ -27,6 +27,7 @@ extension Game {
     func motorKind(_ m: MotorCar) -> JSON { motorT["kind"][m.kind] }
     func motorBase(_ m: MotorCar) -> Double { Double(bizPx(motorKind(m)[1].int)) }
     func motorSum(_ m: MotorCar, _ table: String) -> Double { let t = motorT[table]; return m.parts.values.sorted().reduce(0.0) { $0 + t[$1].double } }
+    func bizOnlyElectric(_ b: Business) -> Bool { let L = motorOn(b); return !L.isEmpty && L.allSatisfy { $0.fuel == "electric" } }
     func motorFuel(_ m: MotorCar) -> JSON { motorT["fuel"][m.fuel] }
     func motorIdeal(_ b: Business, _ m: MotorCar, _ k: String) -> Int { min(4, motorKind(m)[4][k].int + (b.motor?.hot == k ? 1 : 0)) }
     /// How much buyers like the car itself, 0 to 100. Too little of what they care about hurts most; too much of anything puts them off.
@@ -265,6 +266,7 @@ extension Game {
 }
 
 final class BizCars: BizPlay {
+    override var way: String { "make" }
     override var usual: Int { 1 }
     override func has(_ b: Business) -> Bool { b.motor != nil }
     override func start(_ g: Game, _ b: inout Business, _ kind: Int) { g.motorStart(&b, kind) }

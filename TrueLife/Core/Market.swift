@@ -268,11 +268,11 @@ public struct PurchaseInfo: Equatable {
     public var formLabel2 = ""
     public var options2: [String] = []
     public var rangeMin = 0, rangeMax = 0, rangeVal = 0
-    /// A slider that counts things instead of money: what each one costs. `rangeSum` works out totals that don't cost the same each and says whether you can pay.
+    /// A slider that counts things instead of money: what each one costs. `rangeLines` are the lines under it for a number: name, value, and whether it is bad news.
     public var rangeEach: Int? = nil
-    public var rangeSum: ((Int) -> (Int, Bool))? = nil
-    /// What each one costs every year after, shown under the slider with the total.
-    public var rangeKeep: Int? = nil
+    public var rangeLines: ((Int) -> [(String, String, Bool)])? = nil
+    /// The number is an amount of money even though it has lines under it, and it moves in these steps.
+    public var rangeMoney = false, rangeStep = 1
     /// The largest number that can be typed in, when it is more than the slider's end shows.
     public var rangeCap: Int? = nil
     /// Big ranges use the gentle curve.

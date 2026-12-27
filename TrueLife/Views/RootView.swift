@@ -378,15 +378,14 @@ struct BuyPopup: View {
         }.padding(.horizontal, 18)
     }
     private func rangeText(_ n: Int) -> String {
-        if info.rangeSum != nil { return Fmt.grp(n) }
+        if info.rangeMoney { return Fmt.money(n) }
+        if info.rangeLines != nil { return Fmt.grp(n) }
         return info.rangeEach.map { Fmt.count(n, each: $0) } ?? Fmt.money(n)
     }
-    /// What the slider's number costs, red when it's more than there is, and what it costs every year after.
-    private func sumRows(_ n: Int, _ f: (Int) -> (Int, Bool)) -> some View {
-        let t = f(n), them = n > 1 ? "them" : "it"
-        return VStack(spacing: 6) {
-            HStack { Text("To open \(them)").foregroundStyle(Theme.muted); Spacer(); Text(Fmt.big(t.0)).bold().foregroundStyle(t.1 ? Theme.text : Theme.coral) }
-            if let k = info.rangeKeep { HStack { Text("To keep \(them)").foregroundStyle(Theme.muted); Spacer(); Text(Fmt.big(k * n) + " a year").bold().foregroundStyle(Theme.text) } }
+    /// What the slider's number means: what it costs, and every year after. Bad news is red.
+    private func sumRows(_ L: [(String, String, Bool)]) -> some View {
+        VStack(spacing: 6) {
+            ForEach(L.indices, id: \.self) { i in HStack { Text(L[i].0).foregroundStyle(Theme.muted); Spacer(); Text(L[i].1).bold().foregroundStyle(L[i].2 ? Theme.coral : Theme.text) } }
         }.font(Theme.font(15)).padding(.horizontal, 18)
     }
     /// A long prompt sits closer together, so its last button is on screen.
@@ -428,9 +427,9 @@ struct BuyPopup: View {
                     }.padding(.horizontal, 18)
                 }
                 if info.rangeMax > info.rangeMin {
-                    ExactSlider(label: info.formLabel, lo: info.rangeMin, hi: info.rangeMax, curved: info.rangeCurved, cap: info.rangeEach != nil || info.rangeSum != nil ? info.rangeCap ?? info.rangeMax : nil, text: rangeText,
-                                value: Binding(get: { amount ?? info.rangeVal }, set: { amount = $0 })).padding(.horizontal, 18)
-                    if let f = info.rangeSum { sumRows(amount ?? info.rangeVal, f) }
+                    ExactSlider(label: info.formLabel, lo: info.rangeMin, hi: info.rangeMax, curved: info.rangeCurved, cap: info.rangeEach != nil || info.rangeLines != nil ? info.rangeCap ?? info.rangeMax : nil, text: rangeText,
+                                value: Binding(get: { amount ?? info.rangeVal }, set: { amount = min(info.rangeCap ?? info.rangeMax, info.rangeMin + jsRound(Double($0 - info.rangeMin) / Double(info.rangeStep)) * info.rangeStep) })).padding(.horizontal, 18)
+                    if let f = info.rangeLines { sumRows(f(amount ?? info.rangeVal)) }
                 }
                 ForEach(info.forms.indices, id: \.self) { formRow($0) }
                 if !info.split.isEmpty { SplitSliders(info: info, shares: $shares) }

@@ -126,11 +126,12 @@ struct BizScreen: View {
                     if let p = b.pub { stock(p) }
                     if b.hired == true { Row(icon: "people", art: Art.businessIcon["Owned by "], title: "Owned by \(b.holders?.first?.name ?? "investors")", sub: "Board confidence", bar: b.board ?? 60) { act("me") } }
                     Row(icon: i.icon, art: Art.industryIcon[i.id], title: "\(i.name) (Industry)", sub: "Demand", bar: g.bizMarket().d[i.id]) { act("industry") }
-                    if let L = g.bizPlayBlocks { BlockList(blocks: L) } else {
+                    if let L = g.bizPlayMain { BlockList(blocks: L.blocks) } else {
                     SectionTitle("Products")
                     ForEach(b.products) { p in link("product|" + p.id, i.icon, "\(p.name) (\(p.type))", "\(Fmt.money(p.sales)) annual sales" + (p.short == true ? " · sold out" : (p.left ?? 0) > 0 ? " · \(p.left ?? 0) unsold" : ""), art: Art.productIcon[p.type]) }
                     }
                     SectionTitle("Activities")
+                    if let r = g.bizPlayMain?.run { BlockList(blocks: [.row(r)]) }
                     Row(icon: "doc", art: Art.businessIcon["Annual Reports"], title: "Annual Reports", sub: b.reports.isEmpty ? "Ready after your first year" : "Last year's numbers", off: b.reports.isEmpty) { act("reports") }
                     Row(icon: "chart", art: Art.businessIcon["Balance Sheet ("], title: "Balance Sheet (\(Fmt.money(b.capital)))", sub: "Company money and costs") { act("sheet") }
                     Row(icon: "coin", art: Art.businessIcon["Bonus"], title: "Bonus", sub: "For you or the staff") { act("bonus") }
@@ -138,7 +139,7 @@ struct BizScreen: View {
                     Row(icon: "chat", art: Art.businessIcon["Consultant"], title: "Consultant", sub: "Get expert advice") { act("consult") }
                     link("staff", "id", "Employees", "Morale", bar: g.bizMorale(b))
                     upkeep(g, b)
-                    if g.bizMovable(b) { Row(icon: "home", art: Art.businessIcon["Facilities ("], title: "Facilities (\(Fmt.grp(b.locs)) \(b.locs > 1 ? g.bizPlaces(i) : i.place))", sub: "Open or close locations") { act("facilities") } }
+                    if g.bizMovable(b) { Row(icon: "home", art: Art.businessIcon["Facilities ("], title: b.web?.only == true ? "Facilities (online only)" : "Facilities (\(Fmt.grp(b.locs)) \(b.locs > 1 ? g.bizPlaces(i) : i.place))", sub: b.web?.only == true ? "Open \(g.bizPlaces(i)) again" : "Open more locations") { act("facilities") }; BlockList(blocks: g.bizSiteRows) }
                     if b.hired != true { Row(icon: "wallet", art: Art.businessIcon["Invest"], title: "Invest", sub: "Put more money in") { act("invest") } }
                     Row(icon: "people", art: "tl26_160", title: "Hire Staff", sub: g.bizCrewLine(b), bar: min(100, jsRound(Double(g.bizHeads(b)) / Double(g.bizNeed(b)) * 100))) { act("hire") }
                     Row(icon: "id", art: Art.businessIcon["Payroll ("], title: "Payroll (\(Fmt.grp(g.bizHeads(b))) employees)", sub: "Manage pay") { act("payroll") }

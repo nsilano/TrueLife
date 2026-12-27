@@ -3890,11 +3890,11 @@ extension CoreTests {
             XCTAssertEqual(Double(g.bizOpenSum(b, 12)), Double(sum), accuracy: Double(sum) * 0.004)
             let can = g.bizOpenCan(b, 9_000_000); XCTAssertLessThanOrEqual(g.bizOpenSum(b, can), 9_000_000); XCTAssertGreaterThan(g.bizOpenSum(b, can + 1), 9_000_000)
         }
-        XCTAssertNotNil(g.bizAction("facilities").ask?.rangeSum); XCTAssertEqual(g.bizAction("facilities").ask?.forms.count, 0); XCTAssertEqual(g.bizAction("facilities").ask?.rangeKeep, g.bizKeep(g.c.biz!))
+        XCTAssertEqual(g.bizAction("facilities").ask?.rangeLines?(2).count, 2); XCTAssertEqual(g.bizAction("facilities").ask?.forms.count, 0); XCTAssertEqual(g.bizAction("payroll").ask?.rangeLines?(g.bizWage(g.c.biz!)).first?.1, "Average")
         XCTAssertTrue(g.bizAction("openDo", 30).ok); XCTAssertEqual(g.c.biz?.locs, 31); XCTAssertLessThan(g.c.biz!.capital, 0)
         let short = g.bizNeed(g.c.biz!) - g.bizHeads(g.c.biz!); XCTAssertEqual(g.bizAction("hire").ask?.rangeVal, short)
-        XCTAssertTrue(g.bizAction("hireDo", short).ok); XCTAssertEqual(g.bizHeads(g.c.biz!), 124); XCTAssertEqual(g.c.biz!.staff.count, 24)
-        let mood = g.bizMorale(g.c.biz!); XCTAssertTrue(g.bizAction("layoffDo", 110).ok); XCTAssertEqual(g.bizHeads(g.c.biz!), 14); XCTAssertLessThan(g.bizMorale(g.c.biz!), mood)
+        XCTAssertTrue(g.bizAction("hireDo", short).ok); XCTAssertEqual(g.bizHeads(g.c.biz!), 31 * g.bizPer(g.c.biz!)); XCTAssertEqual(g.c.biz!.staff.count, 24)
+        let mood = g.bizMorale(g.c.biz!); XCTAssertTrue(g.bizAction("layoffDo", 80).ok); XCTAssertEqual(g.bizHeads(g.c.biz!), 13); XCTAssertLessThan(g.bizMorale(g.c.biz!), mood)
         XCTAssertTrue(g.bizAction("closeDo", 20).ok); XCTAssertEqual(g.c.biz?.locs, 11)
         // Know-how: an ordinary person changes nothing, an MBA helps.
         let i = g.bizInd("bakery"); g.c.st.smarts = 60; g.c.ed.degrees = []; g.c.bizPast = nil; g.c.biz?.years = 0; XCTAssertEqual(g.bizKnow(i), 24); XCTAssertEqual(g.bizKnowLift(24), 1); XCTAssertEqual(g.bizRate(g.c.biz!), 0.09)
@@ -3967,14 +3967,34 @@ extension CoreTests {
                     }
                 }
                 roll(); var b = g.c.biz!; say("capital \(b.capital) value \(P.assets(g, b)) tip " + P.tip(g, b)); let m = P.plan(g, b); say("plan \(m.rev) \(m.cogs)")
-                say("rates " + [P.rent(g, b), P.open(g, b), P.pay(g, b), P.size(g, b)].map(fix).joined(separator: " "))
+                say("rates " + [P.rent(g, b), P.open(g, b), P.crew(g, b), P.size(g, b)].map(fix).joined(separator: " "))
                 let Y = P.year(g, &b, g.s.bizM!); say("turn \(Y.rev) \(Y.cogs) \(Y.paid) " + String(format: "%.3f", Y.word)); for r in Y.rows { say("- " + r.joined(separator: "=")) }
                 b.capital += Y.rev - Y.cogs + Y.paid; b.rev = Y.rev; b.years += 1; b.up = 60; b.perf = 55; g.c.biz = b; g.c.age += 1; g.c.yr = YearFlags(); g.s.pending = nil; g.s.pq = nil; market(y % 4)
             }
         }
         func webKind(_ id: String, _ k: Int) -> String { web.filter { $0.hasPrefix("=== \(id) ") }.map { $0.components(separatedBy: " ")[2] }[k == 0 ? 0 : 1] }
-        for id in g.T("BIZ_PLAY").keys { let n = g.bizPlay(id)!.form(g)!.1.count; run(id, 0, "United States", 2); run(id, n - 1, "India", 1) }
+        for id in g.T("BIZ_PLAY").keys where web.contains(where: { $0.hasPrefix("=== \(id) ") }) { let n = g.bizPlay(id)!.form(g)!.1.count; run(id, 0, "United States", 2); run(id, n - 1, "India", 1) }
         run("streaming", 0, "United States", 4)
+        /// The parts every company shares: wages, crews, opening and selling locations, warehouses, online shops and the rules by country.
+        func co(_ id: String, _ at: String) {
+            g.flat = nil; g.newLife("Ana", "Reed", "female", country: "United States"); g.c.people = []; g.c.age = 40; g.c.money = 100_000_000
+            g.c.st.smarts = 70; g.c.st.charm = 60; g.c.st.mood = 60; g.c.st.health = 70; g.c.st.energy = 100; g.c.karma = 50; g.c.stress = 20; g.c.fit = 50; g.c.job = nil; g.s.pending = nil; g.s.pq = nil; g.c.biz = nil
+            say("=== company \(id) \(at)"); market(1); n = 0; g.flat = 0.5; g.bizCreate(id, "Test Co", g.T("BIZ_PLAY")[id]["fixed"].isNull ? 3 : 1, 40_000_000, 1000, at: at, kind: 0); g.c.biz!.perf = 60; g.c.biz!.brand = 20
+            func facts() {
+                let b = g.c.biz!; say("size \(b.locs) \(g.bizPer(b)) \(g.bizMost(b)) \(g.bizNeed(b)) \(g.bizHeads(b)) \(g.bizRoom(b))"); say("pay \(g.bizWage(b)) \(g.bizWage(b, 0)) \(g.bizWage(b, 4)) \(g.bizPayroll(b)) \(g.bizKeep(b)) \(g.bizRent(b))")
+                say("flow " + [g.bizReach(b), g.bizFlow(b), g.siteLost(b), g.bizWebShare(b), g.bizWebMax(b), g.bizLift(g.bizInd(id))].map(fix).joined(separator: " "))
+                say("sums \(jsRound(g.bizPool(b, g.bizMarket()))) \(g.bizOut(b, 1e7)) \(g.bizSpotPay(b)) \(jsRound(g.bizK(b))) \(jsRound(g.bizDebtLine(b))) \(g.siteHave(b))")
+                for case .row(let r) in g.bizSiteRows { say("row \(r.title)|\(r.sub)|" + (r.bar.map { "\($0)" } ?? "")) }
+            }
+            func go(_ op: String, _ v: Int = 0) { say("> " + op); g.c.biz!.capital = max(g.c.biz!.capital, 400_000_000); g.c.yr = YearFlags(); show(g.bizAction(op, v)) }
+            func online() { var b = g.c.biz!; if g.bizSite(b) != nil { for r in g.bizWebYear(&b) { say("- " + r.joined(separator: "=")) } }; g.c.biz = b }
+            facts(); go("payroll"); go("payrollDo", g.bizWage(g.c.biz!, 3)); go("payrollDo", g.bizWage(g.c.biz!, 0.5)); go("payrollDo", g.bizWage(g.c.biz!) + 1); facts()
+            for op in ["facilities", "hire", "close", "site", "web"] { go(op) }; go("openDo", 14); facts(); go("hire"); go("hireDo", 9); go("site"); go("siteDo", 1); go("siteOver"); facts(); go("siteOver"); go("webDo"); go("web"); for _ in 0..<4 { go("webDo") }
+            for y in 0..<12 { online(); if y % 4 == 3 { facts() } }
+            for op in ["close", "closeDo", "siteSell", "siteSold", "webOnly", "webOnlyDo", "hire", "web", "facilities", "sheet"] { go(op, 4) }
+            for _ in 0..<3 { online() }; facts(); go("openDo", 2); facts()
+        }
+        let ids = web.filter { $0.hasPrefix("=== company ") }.map { String($0.dropFirst(12)) }; for x in ids { let i = x.firstIndex(of: " ")!; co(String(x[..<i]), String(x[x.index(after: i)...])) }
         // A bar may land on either side of a half.
         func near(_ a: String, _ b: String) -> Bool { let x = a.components(separatedBy: "="), y = b.components(separatedBy: "="); return a.hasPrefix("stat ") && x[0] == y[0] && abs((Int(x.last!) ?? 0) - (Int(y.last!) ?? 9)) < 2 }
         var bad = 0; for (i, x) in web.enumerated() where bad < 5 && out[safeIdx: i] != x && !near(x, out[safeIdx: i] ?? "") { bad += 1; XCTFail("line \(i + 1): web \"\(x)\", iPhone \"\(out[safeIdx: i] ?? "nothing")\"") }
@@ -3985,6 +4005,12 @@ extension CoreTests {
         let g = try makeGame(); adult(g); XCTAssertFalse(g.devBizCash().ok); XCTAssertEqual(g.bizIndustries.count, g.T("BIZ_IND").array.count)
         for i in g.bizIndustries {
             XCTAssertTrue(g.devBizOpen(i.id).ok, i.id); XCTAssertEqual(g.c.biz?.ind, i.id); XCTAssertTrue(g.devBizCash().ok); XCTAssertFalse(g.devBizList.isEmpty)
+            for (k, _) in g.devBizSites { XCTAssertFalse(g.devBizSite(k).m.isEmpty) }
+            // The company page and the "Run the ..." page together hold every row of its way to play.
+            if let b = g.c.biz, let P = g.bizPlay(b) {
+                func rows(_ L: [Block]) -> [String] { L.compactMap { if case .row(let r) = $0 { return r.title + r.act + r.to }; return nil } }
+                let x = g.bizSplit(b); XCTAssertEqual((rows(x.main) + rows(x.rest)).sorted(), rows(P.screen(g, b)).sorted(), i.id); XCTAssertFalse(x.main.isEmpty, i.id); XCTAssertFalse(rows(x.rest).isEmpty, i.id); XCTAssertEqual(g.page("bizrun").blocks.count, x.rest.count)
+            }
             for (k, t) in g.devBizPlays { let r = g.devBizPlay(k); XCTAssertNotEqual(r.m, "That isn't available.", "\(i.id) \(t)"); XCTAssertFalse(r.m.isEmpty); if g.c.biz == nil { _ = g.devBizOpen(i.id) } }
             for (k, _) in g.devFoods { XCTAssertTrue(g.devBizFood(k).ok) }
             XCTAssertTrue(g.devBizEvent("next").ok); XCTAssertNotNil(g.s.pending); g.choose(0); if g.c.biz == nil { continue }

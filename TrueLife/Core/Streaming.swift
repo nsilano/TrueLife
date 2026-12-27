@@ -229,7 +229,7 @@ extension Game {
         let kinds = stJ["kind"].keys, new = kinds.indices.contains(pick), size = b.locs, home = stT.land[b.at ?? c.country] != nil ? b.at ?? c.country : "United States"
         var p = StreamRun(kind: new ? kinds[pick] : "all", home: home); p.lib = new ? 1 : 2; p.app = new ? [] : ["phone", "tv"]
         // One head office. The world is on its own page.
-        b.locs = 1; b.crew = 0; b.staff = Array(b.staff.prefix(4)); b.stream = p
+        b.locs = 1; b.stream = p; b.staff = Array(b.staff.prefix(bizPer(b)))
         for (id, D) in stJ["rival"].pairs {
             func share(_ k: String) -> Double { k == "China" ? 0 : D[5].array.isEmpty ? D[5][k].double : D[5][stJ["regs"].strings.firstIndex(of: stL(k).reg) ?? 0].double }
             let all = stT.all.reduce(0.0) { $0 + stRoom(b, $1) * share($1) }; var r = StRival(id: id, st: D[2].double)
