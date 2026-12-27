@@ -6,6 +6,8 @@ await p.goto("file://"+pa);await p.click('[data-a="born"]');await p.waitForTimeo
 let f=0;const ok=(n,v,x)=>{console.log((v?"PASS ":"FAIL ")+n+(v||x==null?"":" "+JSON.stringify(x)));if(!v)f++},ev=x=>p.evaluate(x=>T.ev(x),x),shot=n=>p.screenshot({path:dir+"/bizev_"+n+".png"});
 const size=()=>p.evaluate(()=>{const m=document.getElementById("mdl");return[m.scrollHeight,m.clientHeight,m.getBoundingClientRect().bottom]}),fits=async n=>{const m=await size();ok(n+" fits 375x667",m[0]<=m[1]+2&&m[2]<=668,m)};
 const go=async s=>{await ev(`ui.modal=null;ui.buy=null;S.pending=null;S.pq=[];ui.stack=${JSON.stringify(s)};renderMain()`)},tap=async x=>{await p.click(`#pgbody [data-x="${x}"]`);await p.waitForTimeout(80)},press=async x=>{await p.click(`#mdl [data-x="${x}"]`);await p.waitForTimeout(80)};
+// Every business plays its own way now, so chocolate and shoes are made ordinary here to test what all companies share.
+await ev("delete BIZ_PLAY.chocolate;delete BIZ_PLAY.shoes");
 await ev(`window.fresh=(ind="chocolate")=>{const c=C();c.age=40;c.prison=null;c.fugitive=false;c.retired=false;c.biz=null;c.job=null;c.record=0;c.alive=true;c.money=5e10;c.stress=30;c.karma=50;c.fit=60;for(const k in c.st)c.st[k]=60;c.yr=newYear();S.pending=null;S.pq=[];S.verdict=null;ui.modal=null;ui.buy=null;S.bizM=null;bizAction("foundDo|"+ind,{bzkind:"local"});S.pending=null;S.pq=[];const b=c.biz;b.name="Bluebird Collective";b.capital=bizK(b)*3;b.years=3;b.brand=10;b.up=50;return b};0`);
 // 1. Every business has its own days, and every choice does something.
 const own=await ev(`BIZ_IND.map(i=>[i.id,BIZ_OWN.filter(x=>x.need==="p:"+i.id).length]).filter(x=>x[1]<2)`);ok("all 90 businesses have at least two of their own",!own.length,own);

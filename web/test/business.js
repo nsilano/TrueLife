@@ -1,7 +1,7 @@
 // Business career: start, buy, run and sell a company through real taps.
 const {chromium}=require("playwright"),fs=require("fs");
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:375,height:667},deviceScaleFactor:1}),errs=[];p.on("pageerror",e=>errs.push(e.message));p.setDefaultTimeout(4000);
-const dir=process.env.SHOT_DIR||"/tmp",h=fs.readFileSync(__dirname+"/../dist/index.html","utf8"),i=h.lastIndexOf("}"),pa=dir+"/biz.html";fs.writeFileSync(pa,h.slice(0,i)+";window.T={C,ui,bizHeads,S:()=>S,renderMain,ageUp,netWorth,bizValue,bizForecast,BIZ_IND,bizAction,bizMarket};"+h.slice(i));
+const dir=process.env.SHOT_DIR||"/tmp",h=fs.readFileSync(__dirname+"/../dist/index.html","utf8"),i=h.lastIndexOf("}"),pa=dir+"/biz.html";fs.writeFileSync(pa,h.slice(0,i)+";window.T={C,ui,bizHeads,S:()=>S,renderMain,BIZ_PLAY,ageUp,netWorth,bizValue,bizForecast,BIZ_IND,bizAction,bizMarket};"+h.slice(i));
 await p.goto("file://"+pa);await p.click('[data-a="born"]');await p.waitForTimeout(300);
 let f=0;const ok=(n,v)=>{console.log((v?"PASS ":"FAIL ")+n);if(!v)f++};
 const clear=async()=>{for(let k=0;k<6&&await p.isVisible("#modal");k++){const x=p.locator('#modal [data-a="okmodal"]:visible,#modal .opts button:visible,#modal [data-a="closebuy"]:visible');if(!await x.count())break;await x.last().click();await p.waitForTimeout(120)}};
@@ -11,6 +11,8 @@ const fits=async n=>{const r=await p.evaluate(()=>{const m=document.getElementBy
 await p.evaluate(()=>{const c=T.C();c.age=30;c.money=5e7;c.job=null;T.S().pending=null;T.S().pq=[]});
 await stack([{id:"work"},{id:"special"}]);await tap("business");await tap("bizindustries");
 ok("kinds of business",await p.locator('#pgbody [data-x^="bizindustries|"]').count()===13);await p.screenshot({path:dir+"/b_ind.png"});await tap("bizindustries|food");ok("food businesses",await p.locator('#pgbody [data-a="biz"]').count()===10);await p.screenshot({path:dir+"/b_food.png"});
+// Every business plays its own way now, so all of them are made ordinary here to test what all companies share.
+await p.evaluate(()=>{for(const k in T.BIZ_PLAY)delete T.BIZ_PLAY[k]});
 await tap("found|chocolate");await fits("start");await p.screenshot({path:dir+"/b_start.png"});
 await p.click('#mdl [data-x="foundDo|chocolate"]');await p.waitForTimeout(200);await fits("salary");await p.click('#mdl [data-x="salaryDo"]');await clear();
 ok("company created",await p.evaluate(()=>!!T.C().biz&&T.C().biz.ind==="chocolate"&&T.ui.stack.at(-1).id==="biz"));await p.screenshot({path:dir+"/b_company.png"});

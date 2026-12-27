@@ -35,6 +35,8 @@ assert.equal(yearsWord(1),"1 year");assert.equal(yearsWord(3),"3 years");
 c=fresh("male");c.age=80;assert.equal(castPart("a clever kid"),"a clever inventor");assert.equal(castPart("a maid of honor"),"a best man");c=fresh();c.age=20;assert.equal(castPart("a farm boy"),"a farm girl");assert.equal(castPart("a clever kid"),"a clever kid");c.age=40;assert.equal(castPart("a farm boy"),"a farm hand");
 for(const m of Object.values(CASTING.swap))for(const k in m)assert([...CASTING.film,...CASTING.tv].some(x=>x[2]===k),k);
 // ---- Companies ----
+// Every business plays its own way now, so chocolate is made ordinary here to test what all companies share.
+delete BIZ_PLAY.chocolate;
 const firm=(o={})=>{const c=fresh();bizAction("foundDo|chocolate");Object.assign(c.biz,{staff:bizStaff("chocolate",4)},o);clear();return c};
 const goPublic=c=>{Object.assign(c.biz,{locs:10,capital:2e6,years:5,net:4e6});c.yr=newYear();bizAction("roadGo",{bzfloat:25});c.biz.road.dem=100;c.biz.road.i=3;while(!c.biz.pub){c.yr=newYear();if(!c.biz.road)bizAction("roadGo",{bzfloat:25});c.biz.road.dem=100;c.biz.road.i=3;bizAction("offerDo",{bzoffer:1})}clear()};
 // A small personal debt no longer sells a big company

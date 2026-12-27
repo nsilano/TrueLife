@@ -5,6 +5,8 @@ const engine=h.slice(h.indexOf("const CONTENT = "),h.indexOf("// ---------- Save
 vm.runInNewContext(engine+`
 var ui={};
 const fresh=()=>{newLife("Test","Person","female",{country:"United States"});S.pending=null;S.pq=[];S.verdict=null;S.bizM=null;ui={};const c=C();c.age=30;c.money=5e7;c.ed.stage="finished";c.job=null;c.people=[];c.home={type:"studio",value:0,mortgage:0,pay:0};c.drvAsked=true;return c};
+// Every business plays its own way now, so chocolate is made ordinary here to test what all companies share.
+delete BIZ_PLAY.chocolate;
 const firm=(id="chocolate")=>{bizAction("foundDo|"+id);return C().biz};
 const star=c=>{c.actor={skill:80,renown:60,rep:80,credits:[],agent:null};return c.actor};
 const film=(o={})=>({title:"Glass Harbor",role:"Lead",part:"Mara Vale",genre:"Drama",studio:"Test",year:C().age,rate:1e6,cut:0,score:80,script:80,perf:50,cast:[],pop:60,fame:50,budget:4e7,share:0,...o});

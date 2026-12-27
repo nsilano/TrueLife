@@ -4,6 +4,8 @@ const {chromium}=require("playwright"),fs=require("fs");
 const dir=process.env.SHOT_DIR||"/tmp",h=fs.readFileSync(__dirname+"/../dist/index.html","utf8"),i=h.lastIndexOf("}"),pa=dir+"/ceo.html";fs.writeFileSync(pa,h.slice(0,i)+";window.T={ev:x=>eval(x)};"+h.slice(i));
 await p.goto("file://"+pa);await p.click('[data-a="born"]');await p.waitForTimeout(300);
 let f=0;const ok=(n,v,x)=>{console.log((v?"PASS ":"FAIL ")+n+(v||x==null?"":" "+JSON.stringify(x)));if(!v)f++},ev=x=>p.evaluate(x=>T.ev(x),x);
+// Every business plays its own way now, so all of them are made ordinary here to test what all companies share.
+await ev("for(const k in BIZ_PLAY)delete BIZ_PLAY[k]");
 await ev(`window.fresh=(ind="chocolate")=>{const c=C();c.age=40;c.prison=null;c.fugitive=false;c.retired=false;c.biz=null;c.bizPast=[];c.bizHeat=null;c.job=null;c.record=0;c.alive=true;c.money=5e8;c.stress=30;c.karma=50;c.fit=60;for(const k in c.st)c.st[k]=60;c.ed.stage="finished";c.addict.alcohol=0;c.people=[mkPerson("sibling",null,35,c.last,70)];c.yr=newYear();S.pending=null;S.pq=[];S.verdict=null;ui.modal=null;ui.buy=null;S.bizM=null;if(ind){bizAction("foundDo|"+ind);c.biz.capital=1e7;c.biz.years=3}return c.biz};0`);
 // 1. Every prompt, every choice, both outcomes.
 const r=await ev(`(()=>{const bad=[],dead=[];let n=0;for(const x of BIZ_PROMPTS)for(let i=0;i<x.c.length;i++)for(const good of [1,0]){if(!good&&!x.c[i].bad)continue;const b=fresh(),c=C();if(x.need==="hired"){b.hired=1;b.board=60;b.own=0}b.rev=5e6;b.up=50;b.heir={name:"Ada Finch",ready:40,smarts:60};if(x.need==="tip")b.pub={shares:1e6,price:50,conf:60,payout:0,hist:[],year:30,tip:{t:"A secret.",out:"News.",d:.2}};if(x.need?.startsWith("s:"))b.ind=BIZ_IND.find(i=>i.sect===x.need.slice(2)).id;S.case=null;
