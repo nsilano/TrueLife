@@ -86,7 +86,7 @@ const garageValue=()=>(C().garage||[]).reduce((s,g)=>s+g.value,0);
 const upkeepOf=p=>Math.round(p.value*(.0008+(100-clamp(p.cond??60))*.000012));
 const propertyTax=p=>Math.round(p.value*CI().ptax);
 const rentOf=p=>p.tn?p.tn.rent*12:(p.rented===false?0:Math.round(p.value*.10*Math.sqrt(Math.max(25,p.cond??60)/100)));
-const netWorth=()=>{const c=C();return Math.round(c.money+c.invest+bizStake(c.biz||null)+homeEquity()+propsEquity()+garageValue()+allCars().reduce((s,k)=>s+(k.stolen?fenceValue(k):k.value-(k.loan||0)),0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0))};
+const netWorth=()=>{const c=C();return Math.round(c.money+invAll()+bizStake(c.biz||null)+homeEquity()+propsEquity()+garageValue()+allCars().reduce((s,k)=>s+(k.stolen?fenceValue(k):k.value-(k.loan||0)),0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0))};
 const highestDegree=()=>C().ed.degrees.reduce((b,d)=>!b||d.level>=b.level?d:b,null);
 const degLabel=d=>["associate","bachelor","master"].includes(d.id)?`${d.name} in ${d.field}`:d.name;
 const eduLevel=()=>{const c=C(),t=highestDegree();return t?t.level:c.ed.diploma?1:0};
@@ -435,7 +435,7 @@ const LINKS={
  death:["Risk of dying",{health:-.25,fitness:-.15,stress:.1},true],
  trouble:["Bad luck",{karma:-.35,energy:-.1,smarts:-.1,stress:.1},true],
  court:["Luck in court",{smarts:.25,charm:.2,karma:.2}],
- invest:["Investment returns",{smarts:.3,stress:-.1}]};
+ invest:["Investing",{smarts:.3,stress:-.1}]};
 const statNow=k=>{const c=C();return k==="fitness"?c.fit:k==="stress"?c.stress:k==="karma"?c.karma:k==="popularity"?crowd():c.st[k]};
 /** What is ordinary at this age: a fit and healthy 80-year-old is judged against other 80-year-olds. */
 const statMid=k=>{const a=C().age;return k==="health"?Math.min(80,healthBase(a)-8):k==="energy"?Math.min(75,energyBase(a)-25):k==="fitness"?Math.max(15,45-Math.max(0,a-30)*.6):STAT_MID[k]};
@@ -489,8 +489,8 @@ const takePrompts=()=>{const r=[S.pending,...(S.pq||[])].filter(Boolean);S.pendi
 // Options: d: the small detail line, h: card title, p: how big the news is (the biggest leads), tone, ic: icon, who: people to show,
 // b: words for the card if they differ from the line ("" for none), row/rows/meters: facts to list, soft: only shown if the topic has a card anyway.
 let NEWS=null;
-const NEWS_CAT={family:"Family",health:"Health",work:"Work",school:"School",home:"Money & home",law:"Justice",act:"Acting",biz:"Business"};
-const NEWS_ICON={family:"heart",health:"cross",work:"briefcase",school:"school",home:"home",law:"lock",act:"film",biz:"briefcase"};
+const NEWS_CAT={family:"Family",health:"Health",work:"Work",school:"School",home:"Money & home",law:"Justice",act:"Acting",biz:"Business",inv:"Investing"};
+const NEWS_ICON={family:"heart",health:"cross",work:"briefcase",school:"school",home:"home",law:"lock",act:"film",biz:"briefcase",inv:"chart"};
 function tell(g,t,o={}){write(t,o.d);if(NEWS)NEWS.push({g,t,p:50,...o})}
 function newsCard(L){const top=L[0],works=L.filter(n=>n.film),many=works.length>1,words=L.map(n=>n.b??n.t).filter(Boolean);
  return{kicker:top.k||NEWS_CAT[top.g],icon:top.ic||NEWS_ICON[top.g],title:top.h,tone:top.tone||"",body:[...words,...new Set(L.map(n=>n.foot).filter(Boolean))].join("\n\n"),
@@ -700,14 +700,16 @@ function finSummary(){const c=C(),sp=ppl("spouse")[0],f=c.finance;
  if(homeV+propV)owned.push(["Real Estate",money(homeV+propV)]);if(rentY)owned.push(["Rental Income",money(rentY)+"/yr"]);if(veh)owned.push(["Vehicles",money(veh)]);
  if(mort)debts.push(["Mortgages",money(mort)]);if(bank)debts.push(["Bank Loans",money(bank)]);if(c.loan>0)debts.push(["Student Loans",money(c.loan)]);if(carL)debts.push(["Car Loans",money(carL)]);
  const credit=c.age>=18?creditScore()+" ("+creditWord(creditScore())+")":null;
- return{owned,debts,credit,spouse:sp||null,cash:c.money,invest:c.invest,mine,hers,combined:mine+hers,tax:mine>0?Math.round(taxOn(mine)/mine*1000)/10:0,
+ return{owned,debts,credit,spouse:sp||null,cash:c.money,invest:invAll(),mine,hers,combined:mine+hers,tax:mine>0?Math.round(taxOn(mine)/mine*1000)/10:0,
   outflow:f?Math.round(f.spent/12):Math.round(((homeInfo().kind==="rent"?homeInfo().rent:homeInfo().kind==="own"?(c.home.pay||0):0)+taxOn(mine))/12),assets:nw+liab,liab,net:nw}}
 function yMoney(){const c=C(),a=c.age,inc=[],exp=[];employeeActions=[];staffRenew(exp);staffSocial();
+ const iv=invYear();
  if(c.job)inc.push([jobTitle(c.job),c.job.vol?Math.round(c.job.salary*(.35+rnd()*1.5)):c.job.salary]);
  const acting=actingUntaxed();if(acting)inc.push(["Acting income (after commission)",acting]);
  // These were deposited when they were earned; here they are listed and taxed.
  const A=c.actor||{},early=[["Residuals",A.residLast||0],["Endorsements",A.endorsementLast||0],["Teaching and tours",A.legacyPay||0],["Directing",c.dirPay||0],["CEO salary",c.bizPay||0],["Dividends and bonuses",c.bizDiv||0]].filter(x=>x[1]>0),paid=acting+early.reduce((n,x)=>n+x[1],0),ceo=c.bizPay||0;for(const x of early)inc.push(x);c.bizPay=0;c.bizDiv=0;c.dirPay=0;if(A.legacyPay)A.legacyPay=0;
  let royal=0;if(c.royal){royal=c.royal.pay;inc.push(["Residuals from "+c.royal.from,royal]);if(--c.royal.left<=0)c.royal=null}
+ if(iv.cash)inc.push(["Dividends and interest",iv.cash]);
  if(c.retired&&c.pension)inc.push(["Pension",c.pension]);
  if(statePension()>0)inc.push([a>=65?"Senior benefits":"State pension",statePension()]);
  else if(a>=18&&CI().un>0&&!hasWork()&&!c.biz&&!c.retired&&!inCollege()&&!c.prison&&homeInfo().kind!=="parents"&&a<CI().pen[0])inc.push(["Unemployment assistance",CI().un]);
@@ -764,7 +766,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];employeeActions=[];staffRene
   if(c.ed.loanOk===pg)write(`You took out a ${money(b)} student loan to cover tuition.`);
   else queueP({kind:"tuition",id:"tuition",cat:"School",icon:"school",title:"Tuition Is Due",text:`You can't cover this year's tuition at ${c.ed.school||"school"}. A student loan would pay the rest, this year and until you finish.`,ctx:{b,tuition,pg},rows:[["Tuition",money(tuition)],["You're short",money(b)],["Student debt after",money(c.loan)]],choices:[{i:0,text:"Take out the loan",ok:true},{i:1,text:"Leave school",ok:true}]})}
  // Investments
- let ret=0;if(c.invest>0){const r=.07+.05*pull("invest")+(rnd()+rnd()+rnd()-1.5)*.28;ret=Math.round(c.invest*r);c.invest=Math.max(0,c.invest+ret)}
+ const ret=iv.ret; // see invYear in loans.js
  staffInvest();
  if(c.home.value){if(c.home.cond!=null)c.home.cond=Math.max(5,c.home.cond-ri(1,4));appreciate(c.home,hmkt)}
  c.finance={inc,exp,ret,gross,spent};
@@ -776,13 +778,13 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];employeeActions=[];staffRene
   if(top.length&&spent)L.push("Biggest costs:",...top.map(line));
   write(!gross?`Living costs came to ${money(spent)} this year.`:(a<18&&!c.job&&!spent)?`Your parents gave you ${money(gross)} in allowance this year.`:`You brought in ${money(gross)} and spent ${money(spent)}.`,L.join("\n"))}
  const actions=employeeActions;employeeActions=null;if(actions.length)write("Employee Actions · "+actions.length+" action"+(actions.length>1?"s":""),summarizeEmployeeActions(actions));
- if(ret)write(ret>0?`Your investments grew by ${money(ret)}.`:`Your investments lost ${money(-ret)} in a rough market.`)
+ if(ret)write(ret>0?`Your investments grew by ${money(ret)}.`:`Your investments lost ${money(-ret)} in a rough market.`,iv.rows.length>1?iv.rows.map(r=>"• "+r[0]+": "+signedMoney(r[1])).join("\n"):undefined)
  bankrupt()}
 function bankrupt(){const c=C();if(c.age<18||c.money>=0)return;
  const income=(c.job?c.job.salary:0)+(c.retired?c.pension:0)+(c.biz?bizTake(c.biz):0)+actingIncome()+dirIncome();
  if(-c.money<Math.max(40000,income*1.5))return;
  // Assets go first, then whatever is left is discharged.
- c.money+=c.invest;c.invest=0;
+ invCashOut();
  // A healthy company covers its owner: shares are sold if it's public, otherwise it borrows. Only a debt it can't carry costs you the company.
  if(c.money<0&&c.biz&&!c.biz.hired){const b=c.biz,n=-c.money,cap_=bizCap(b);
   if(b.pub?n<=bizStake(b)*.5:n<=bizStake(b)*.5&&(b.loan||0)+n<=bizValue(b)*.6){c.money=0;

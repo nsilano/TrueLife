@@ -219,7 +219,7 @@ const willHeir=()=>{const c=C();return c.heir&&c.people.find(p=>p.id===c.heir&&p
 const estRule=()=>CI().est||[0,0];
 // What's left after debts and estate tax. Assets are sold (cars and toys first, homes last) when the cash can't cover the tax.
 function estatePlan(){const c=C(),E=estRule(),gross=netWorth(),tax=Math.max(0,Math.round((gross-E[0])*E[1]));
- let cash=c.money+c.invest-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0);
+ let cash=c.money+invAll()-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0);
  const home=homeInfo().kind==="own"?[{k:"home",o:c.home,v:Math.round(c.home.value-c.home.mortgage),n:homeName()}]:[];
  const sell=[...allCars().map(o=>({k:"car",o,v:Math.round(o.value-(o.loan||0)),n:carInfo(o).name})),...(c.garage||[]).map(o=>({k:"garage",o,v:o.value,n:o.name})),...c.items.map(o=>({k:"item",o,v:itemValue(o),n:o.name})),
   ...(c.props||[]).map(o=>({k:"prop",o,v:Math.round(o.value-o.mortgage),n:o.addr||o.name})).sort((a,b)=>a.v-b.v),...(c.biz&&!c.biz.hired?[{k:"biz",o:c.biz,v:bizStake(c.biz),n:"your shares in "+c.biz.name}]:[]),...home];
@@ -412,7 +412,11 @@ const ACH=[
  ["president","work","g","Leader of the Nation","Be elected president.","bank_columns",f=>f.c.job?.id==="sp_politician"&&!canPromote(f.c.job)],
 
  ["rainy","money","b","Rainy Day Fund","Have $10,000 in cash.","piggy_bank",f=>f.c.money,10000,{m:1}],
- ["invest","money","b","Skin in the Game","Have $50,000 invested.","stocks_up",f=>f.c.invest,50000,{m:1}],
+ ["invest","money","b","Skin in the Game","Have $50,000 invested.","stocks_up",f=>invAll(),50000,{m:1}],
+ ["mailbox","money","s","Mailbox Money","Collect $10,000 in dividends and interest in one year.","tl26_144",f=>f.c.inv?.last?.cash||0,10000,{m:1}],
+ ["baskets","money","s","Every Egg, Every Basket","Own a stock, a penny stock, a coin, a fund and a bond at the same time.","tl26_222",f=>new Set(invHoldings().map(x=>x[0].k)).size+(f.c.inv?.bonds.length?1:0),5],
+ ["tenbag","money","g","Ten Times Over","Sell an investment for 10 times what you paid.","tl26_534",f=>tallied("tenbag")>0],
+ ["invbust","money","b","It Was Worth Something Yesterday","Own something that goes to zero.","crash_out",f=>tallied("invbust")>0,0,{secret:1}],
  ["lotto","money","b","Lucky Numbers","Win any lottery prize.","dice",f=>tallied("lotto")>0],
  ["horse","money","b","Photo Finish","Bet on the winning horse at the track.","thoroughbred_horse",f=>tallied("horse")>0],
  ["credit","money","s","Good for It","Reach a credit score of 800.","credit_score",f=>f.c.age>=18?creditScore():0,800,{from:620}],

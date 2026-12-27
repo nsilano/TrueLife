@@ -579,6 +579,17 @@ select option{background:#13233A;color:#E6EDF7}select:disabled{opacity:.5}
 .ck{display:flex;align-items:center;gap:20px;min-height:50px;padding:7px 18px;background:#8fa6c433;text-align:left;font-size:18px;transition:background .15s}.ck:active{background:#8fa6c455}
 .ck i{flex:none;width:36px;height:36px;border-radius:5px;background:#03070d;display:grid;place-items:center;color:#fff}.ck i svg{width:27px;height:27px}.ck b{color:var(--yellow);font-weight:800}
 .mdl.clock .tgo{width:100%;min-height:58px}
+
+/* ---- investments ---- */
+.li .tx span.up{color:var(--green)}.li .tx span.dn{color:var(--coral)}
+.tick{overflow:hidden;background:#0b0d10;border-bottom:1px solid var(--div);height:30px;flex:none;white-space:nowrap}
+.tick>div{display:inline-block;animation:tick 80s linear infinite;will-change:transform}.tick i{display:inline-block;font:800 14px/30px "Baloo 2",system-ui;letter-spacing:.06em;margin-right:22px}.tick .up{color:var(--green)}.tick .dn{color:var(--coral)}
+@keyframes tick{to{transform:translateX(-50%)}}.still .tick>div{animation:none}@media(prefers-reduced-motion:reduce){.tick>div{animation:none}}
+.ichart{margin:2px 12px 0;text-align:center}.ichart b{font-size:12px;color:var(--mut)}.ichart svg{display:block;width:100%}.ichart text{font:600 10px "Baloo 2",system-ui;fill:#9fb4d0}
+.mdl.inv .ptab div{padding:3px 8px;font-size:13px}
+.paper{margin:0 auto;width:min(250px,80%);background:#F3DCC8;color:#3a2620;padding:12px 14px 8px;text-align:center;font-family:Georgia,"Times New Roman",serif;box-shadow:0 6px 16px #0007;transform:rotate(-1deg)}
+.paper .pn{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;background:#E3A78F;padding:2px}.paper .pt{font-size:17px;font-weight:700;border-bottom:3px double #3a2620;padding:6px 0 4px;margin-bottom:2px}
+.paper p{margin:0!important;padding:9px 0;font-size:15px;font-weight:700;line-height:1.2;border-bottom:1px solid #3a262055;color:inherit}.paper .p0{color:#8f2a1d}.paper .p1{color:#2a4470}.paper .p2{color:#45306b}.paper .p3{color:#34603d}.paper svg{width:100%;margin-top:8px;display:block}
 </style>
 </head>
 <body>
@@ -2348,7 +2359,7 @@ const garageValue=()=>(C().garage||[]).reduce((s,g)=>s+g.value,0);
 const upkeepOf=p=>Math.round(p.value*(.0008+(100-clamp(p.cond??60))*.000012));
 const propertyTax=p=>Math.round(p.value*CI().ptax);
 const rentOf=p=>p.tn?p.tn.rent*12:(p.rented===false?0:Math.round(p.value*.10*Math.sqrt(Math.max(25,p.cond??60)/100)));
-const netWorth=()=>{const c=C();return Math.round(c.money+c.invest+bizStake(c.biz||null)+homeEquity()+propsEquity()+garageValue()+allCars().reduce((s,k)=>s+(k.stolen?fenceValue(k):k.value-(k.loan||0)),0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0))};
+const netWorth=()=>{const c=C();return Math.round(c.money+invAll()+bizStake(c.biz||null)+homeEquity()+propsEquity()+garageValue()+allCars().reduce((s,k)=>s+(k.stolen?fenceValue(k):k.value-(k.loan||0)),0)+c.items.reduce((s,i)=>s+itemValue(i),0)-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0))};
 const highestDegree=()=>C().ed.degrees.reduce((b,d)=>!b||d.level>=b.level?d:b,null);
 const degLabel=d=>["associate","bachelor","master"].includes(d.id)?`${d.name} in ${d.field}`:d.name;
 const eduLevel=()=>{const c=C(),t=highestDegree();return t?t.level:c.ed.diploma?1:0};
@@ -2697,7 +2708,7 @@ const LINKS={
  death:["Risk of dying",{health:-.25,fitness:-.15,stress:.1},true],
  trouble:["Bad luck",{karma:-.35,energy:-.1,smarts:-.1,stress:.1},true],
  court:["Luck in court",{smarts:.25,charm:.2,karma:.2}],
- invest:["Investment returns",{smarts:.3,stress:-.1}]};
+ invest:["Investing",{smarts:.3,stress:-.1}]};
 const statNow=k=>{const c=C();return k==="fitness"?c.fit:k==="stress"?c.stress:k==="karma"?c.karma:k==="popularity"?crowd():c.st[k]};
 /** What is ordinary at this age: a fit and healthy 80-year-old is judged against other 80-year-olds. */
 const statMid=k=>{const a=C().age;return k==="health"?Math.min(80,healthBase(a)-8):k==="energy"?Math.min(75,energyBase(a)-25):k==="fitness"?Math.max(15,45-Math.max(0,a-30)*.6):STAT_MID[k]};
@@ -2751,8 +2762,8 @@ const takePrompts=()=>{const r=[S.pending,...(S.pq||[])].filter(Boolean);S.pendi
 // Options: d: the small detail line, h: card title, p: how big the news is (the biggest leads), tone, ic: icon, who: people to show,
 // b: words for the card if they differ from the line ("" for none), row/rows/meters: facts to list, soft: only shown if the topic has a card anyway.
 let NEWS=null;
-const NEWS_CAT={family:"Family",health:"Health",work:"Work",school:"School",home:"Money & home",law:"Justice",act:"Acting",biz:"Business"};
-const NEWS_ICON={family:"heart",health:"cross",work:"briefcase",school:"school",home:"home",law:"lock",act:"film",biz:"briefcase"};
+const NEWS_CAT={family:"Family",health:"Health",work:"Work",school:"School",home:"Money & home",law:"Justice",act:"Acting",biz:"Business",inv:"Investing"};
+const NEWS_ICON={family:"heart",health:"cross",work:"briefcase",school:"school",home:"home",law:"lock",act:"film",biz:"briefcase",inv:"chart"};
 function tell(g,t,o={}){write(t,o.d);if(NEWS)NEWS.push({g,t,p:50,...o})}
 function newsCard(L){const top=L[0],works=L.filter(n=>n.film),many=works.length>1,words=L.map(n=>n.b??n.t).filter(Boolean);
  return{kicker:top.k||NEWS_CAT[top.g],icon:top.ic||NEWS_ICON[top.g],title:top.h,tone:top.tone||"",body:[...words,...new Set(L.map(n=>n.foot).filter(Boolean))].join("\n\n"),
@@ -2962,14 +2973,16 @@ function finSummary(){const c=C(),sp=ppl("spouse")[0],f=c.finance;
  if(homeV+propV)owned.push(["Real Estate",money(homeV+propV)]);if(rentY)owned.push(["Rental Income",money(rentY)+"/yr"]);if(veh)owned.push(["Vehicles",money(veh)]);
  if(mort)debts.push(["Mortgages",money(mort)]);if(bank)debts.push(["Bank Loans",money(bank)]);if(c.loan>0)debts.push(["Student Loans",money(c.loan)]);if(carL)debts.push(["Car Loans",money(carL)]);
  const credit=c.age>=18?creditScore()+" ("+creditWord(creditScore())+")":null;
- return{owned,debts,credit,spouse:sp||null,cash:c.money,invest:c.invest,mine,hers,combined:mine+hers,tax:mine>0?Math.round(taxOn(mine)/mine*1000)/10:0,
+ return{owned,debts,credit,spouse:sp||null,cash:c.money,invest:invAll(),mine,hers,combined:mine+hers,tax:mine>0?Math.round(taxOn(mine)/mine*1000)/10:0,
   outflow:f?Math.round(f.spent/12):Math.round(((homeInfo().kind==="rent"?homeInfo().rent:homeInfo().kind==="own"?(c.home.pay||0):0)+taxOn(mine))/12),assets:nw+liab,liab,net:nw}}
 function yMoney(){const c=C(),a=c.age,inc=[],exp=[];employeeActions=[];staffRenew(exp);staffSocial();
+ const iv=invYear();
  if(c.job)inc.push([jobTitle(c.job),c.job.vol?Math.round(c.job.salary*(.35+rnd()*1.5)):c.job.salary]);
  const acting=actingUntaxed();if(acting)inc.push(["Acting income (after commission)",acting]);
  // These were deposited when they were earned; here they are listed and taxed.
  const A=c.actor||{},early=[["Residuals",A.residLast||0],["Endorsements",A.endorsementLast||0],["Teaching and tours",A.legacyPay||0],["Directing",c.dirPay||0],["CEO salary",c.bizPay||0],["Dividends and bonuses",c.bizDiv||0]].filter(x=>x[1]>0),paid=acting+early.reduce((n,x)=>n+x[1],0),ceo=c.bizPay||0;for(const x of early)inc.push(x);c.bizPay=0;c.bizDiv=0;c.dirPay=0;if(A.legacyPay)A.legacyPay=0;
  let royal=0;if(c.royal){royal=c.royal.pay;inc.push(["Residuals from "+c.royal.from,royal]);if(--c.royal.left<=0)c.royal=null}
+ if(iv.cash)inc.push(["Dividends and interest",iv.cash]);
  if(c.retired&&c.pension)inc.push(["Pension",c.pension]);
  if(statePension()>0)inc.push([a>=65?"Senior benefits":"State pension",statePension()]);
  else if(a>=18&&CI().un>0&&!hasWork()&&!c.biz&&!c.retired&&!inCollege()&&!c.prison&&homeInfo().kind!=="parents"&&a<CI().pen[0])inc.push(["Unemployment assistance",CI().un]);
@@ -3026,7 +3039,7 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];employeeActions=[];staffRene
   if(c.ed.loanOk===pg)write(`You took out a ${money(b)} student loan to cover tuition.`);
   else queueP({kind:"tuition",id:"tuition",cat:"School",icon:"school",title:"Tuition Is Due",text:`You can't cover this year's tuition at ${c.ed.school||"school"}. A student loan would pay the rest, this year and until you finish.`,ctx:{b,tuition,pg},rows:[["Tuition",money(tuition)],["You're short",money(b)],["Student debt after",money(c.loan)]],choices:[{i:0,text:"Take out the loan",ok:true},{i:1,text:"Leave school",ok:true}]})}
  // Investments
- let ret=0;if(c.invest>0){const r=.07+.05*pull("invest")+(rnd()+rnd()+rnd()-1.5)*.28;ret=Math.round(c.invest*r);c.invest=Math.max(0,c.invest+ret)}
+ const ret=iv.ret; // see invYear in loans.js
  staffInvest();
  if(c.home.value){if(c.home.cond!=null)c.home.cond=Math.max(5,c.home.cond-ri(1,4));appreciate(c.home,hmkt)}
  c.finance={inc,exp,ret,gross,spent};
@@ -3038,13 +3051,13 @@ function yMoney(){const c=C(),a=c.age,inc=[],exp=[];employeeActions=[];staffRene
   if(top.length&&spent)L.push("Biggest costs:",...top.map(line));
   write(!gross?`Living costs came to ${money(spent)} this year.`:(a<18&&!c.job&&!spent)?`Your parents gave you ${money(gross)} in allowance this year.`:`You brought in ${money(gross)} and spent ${money(spent)}.`,L.join("\n"))}
  const actions=employeeActions;employeeActions=null;if(actions.length)write("Employee Actions · "+actions.length+" action"+(actions.length>1?"s":""),summarizeEmployeeActions(actions));
- if(ret)write(ret>0?`Your investments grew by ${money(ret)}.`:`Your investments lost ${money(-ret)} in a rough market.`)
+ if(ret)write(ret>0?`Your investments grew by ${money(ret)}.`:`Your investments lost ${money(-ret)} in a rough market.`,iv.rows.length>1?iv.rows.map(r=>"• "+r[0]+": "+signedMoney(r[1])).join("\n"):undefined)
  bankrupt()}
 function bankrupt(){const c=C();if(c.age<18||c.money>=0)return;
  const income=(c.job?c.job.salary:0)+(c.retired?c.pension:0)+(c.biz?bizTake(c.biz):0)+actingIncome()+dirIncome();
  if(-c.money<Math.max(40000,income*1.5))return;
  // Assets go first, then whatever is left is discharged.
- c.money+=c.invest;c.invest=0;
+ invCashOut();
  // A healthy company covers its owner: shares are sold if it's public, otherwise it borrows. Only a debt it can't carry costs you the company.
  if(c.money<0&&c.biz&&!c.biz.hired){const b=c.biz,n=-c.money,cap_=bizCap(b);
   if(b.pub?n<=bizStake(b)*.5:n<=bizStake(b)*.5&&(b.loan||0)+n<=bizValue(b)*.6){c.money=0;
@@ -3476,8 +3489,8 @@ function boatingTest(arg){const c=C();if(c.age<16)return R("You must be 16.",fal
  if(r>=EXAMS.boat.need){c.lic.boat=true;add("mood",4);glow(2);return R("You passed your boating test! You can now buy a boat."+examTag(r,n),true,null,{title:"You passed!",tone:"yes"})}
  add("mood",-3);return R("You failed the boating test. The examiner suggested a kayak."+examTag(r,n),true,null,{title:"You failed",tone:"no"})}
 function invest(amt){const c=C();if(amt!=="all"&&!(+amt>0))return R("Pick an amount.",false);if(c.age<18)return R("You must be 18 to invest.",false);amt=amt==="all"?Math.max(0,c.money-2000):+amt;
- if(amt<=0||c.money<amt)return R("You don't have that much cash to invest.",false);c.money-=amt;c.invest+=amt;return R(`You put ${money(amt)} into an index fund.`)}
-function withdraw(){const c=C();if(c.invest<=0)return R("You have nothing invested.",false);const v=Math.round(c.invest);c.money+=v;c.invest=0;return R(`You cashed out ${money(v)} from your investments.`)}
+ if(amt<=0||c.money<amt)return R("You don't have that much cash to invest.",false);c.money-=amt;invAdd(amt);return R(`You put ${money(amt)} into the Whole Market Fund.`)}
+function withdraw(){const c=C();if(c.invest<=0)return R("You have nothing invested.",false);const v=Math.round(c.invest),t=invTax(v,invBase());c.money+=v-t;c.invest=0;inv().base=0;return R(`You cashed out ${money(v)} from your investments${t?`, with ${money(t)} in tax`:""}.`)}
 function leaveJobForMove(){const c=C();if(!c.job)return"";const t=jobTitle(c.job).toLowerCase();endJob();return` You left your job as ${t} to move.`}
 function moveCity(city){const c=C();if(c.prison)return R("Not from in here.",false);if(!(COUNTRIES[c.country]||CITIES).includes(city))return R("Pick a city.",false);if(c.age<18)return R("You can't move on your own yet.",false);if(city===c.city)return R("You already live there.",false);if(c.money<px(3000))return R(`Moving costs about ${money(px(3000))}.`,false);
  if(homeInfo().kind==="own")return R("Sell your home first.",false);
@@ -4109,7 +4122,7 @@ function interact2(a,id){const p=person(id),c=C();if(!p||!p.alive)return R("They
    c.preg={text:`The baby you and ${n} were expecting arrived.`,twins:false,dna:dnaOf(p)};
    return R(`You and ${n} are expecting a baby! The baby is due in about nine months.`)});
  case"breakup":return act(0,()=>{c.people=c.people.filter(x=>x.id!==id);add("mood",p.rel==="spouse"?-12:-6);add("stress",10);
-  if(p.rel==="spouse"){const half=Math.max(0,tr((c.money+c.invest)/2));const fromInv=Math.min(c.invest,half);c.invest-=fromInv;c.money-=half-fromInv;splitCompany(p);return R(`You divorced ${n}.`+(half>0?` They got ${money(half)} in the settlement.`:""))}
+  if(p.rel==="spouse"){const half=Math.max(0,tr((c.money+invAll())/2));const fromInv=Math.round(invTake(half));c.money-=half-fromInv;splitCompany(p);return R(`You divorced ${n}.`+(half>0?` They got ${money(half)} in the settlement.`:""))}
   return R(`You broke up with ${n}.`)});
  case"play":if(p.played===c.age)return R(`You already played with ${n} this year.`,false);return act(5,()=>{p.played=c.age;
   if(ch(.15)){const k=ri(0,2);closer(id,-2);add("mood",-ri(1,3));
@@ -4217,7 +4230,7 @@ function applyAnything(res,action){const c=C(),before=clone(c);
  const st=res.stats||{};for(const k of ["health","mood","smarts","charm","fitness","stress","karma"])if(st[k])add(k,lim(st[k],20));
  // Money: losses are capped at what you could realistically lose, gains at a sane amount for your situation.
  let m=n(res.money);const gainCap=Math.max(2000,(c.job?c.job.salary*.5:0),netWorth()*.05);
- m=Math.max(-Math.max(5000,Math.abs(c.money)+c.invest+50000),Math.min(gainCap,m));c.money+=m;
+ m=Math.max(-Math.max(5000,Math.abs(c.money)+invAll()+50000),Math.min(gainCap,m));c.money+=m;
  for(const x of Array.isArray(res.closeness)?res.closeness.slice(0,6):[]){const p=alive().find(q=>q.first.toLowerCase()===String(x.name||"").toLowerCase());if(p)closer(p.id,lim(x.delta,30))}
  if(res.condition&&CONDS[res.condition]&&!hasCond(res.condition)&&condAge(res.condition)&&res.condition!=="dementia")c.conds.push(res.condition);
  let extra="";
@@ -5103,7 +5116,7 @@ const willHeir=()=>{const c=C();return c.heir&&c.people.find(p=>p.id===c.heir&&p
 const estRule=()=>CI().est||[0,0];
 // What's left after debts and estate tax. Assets are sold (cars and toys first, homes last) when the cash can't cover the tax.
 function estatePlan(){const c=C(),E=estRule(),gross=netWorth(),tax=Math.max(0,Math.round((gross-E[0])*E[1]));
- let cash=c.money+c.invest-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0);
+ let cash=c.money+invAll()-c.loan-(c.loans||[]).reduce((s,l)=>s+l.bal,0);
  const home=homeInfo().kind==="own"?[{k:"home",o:c.home,v:Math.round(c.home.value-c.home.mortgage),n:homeName()}]:[];
  const sell=[...allCars().map(o=>({k:"car",o,v:Math.round(o.value-(o.loan||0)),n:carInfo(o).name})),...(c.garage||[]).map(o=>({k:"garage",o,v:o.value,n:o.name})),...c.items.map(o=>({k:"item",o,v:itemValue(o),n:o.name})),
   ...(c.props||[]).map(o=>({k:"prop",o,v:Math.round(o.value-o.mortgage),n:o.addr||o.name})).sort((a,b)=>a.v-b.v),...(c.biz&&!c.biz.hired?[{k:"biz",o:c.biz,v:bizStake(c.biz),n:"your shares in "+c.biz.name}]:[]),...home];
@@ -5296,7 +5309,11 @@ const ACH=[
  ["president","work","g","Leader of the Nation","Be elected president.","bank_columns",f=>f.c.job?.id==="sp_politician"&&!canPromote(f.c.job)],
 
  ["rainy","money","b","Rainy Day Fund","Have $10,000 in cash.","piggy_bank",f=>f.c.money,10000,{m:1}],
- ["invest","money","b","Skin in the Game","Have $50,000 invested.","stocks_up",f=>f.c.invest,50000,{m:1}],
+ ["invest","money","b","Skin in the Game","Have $50,000 invested.","stocks_up",f=>invAll(),50000,{m:1}],
+ ["mailbox","money","s","Mailbox Money","Collect $10,000 in dividends and interest in one year.","tl26_144",f=>f.c.inv?.last?.cash||0,10000,{m:1}],
+ ["baskets","money","s","Every Egg, Every Basket","Own a stock, a penny stock, a coin, a fund and a bond at the same time.","tl26_222",f=>new Set(invHoldings().map(x=>x[0].k)).size+(f.c.inv?.bonds.length?1:0),5],
+ ["tenbag","money","g","Ten Times Over","Sell an investment for 10 times what you paid.","tl26_534",f=>tallied("tenbag")>0],
+ ["invbust","money","b","It Was Worth Something Yesterday","Own something that goes to zero.","crash_out",f=>tallied("invbust")>0,0,{secret:1}],
  ["lotto","money","b","Lucky Numbers","Win any lottery prize.","dice",f=>tallied("lotto")>0],
  ["horse","money","b","Photo Finish","Bet on the winning horse at the track.","thoroughbred_horse",f=>tallied("horse")>0],
  ["credit","money","s","Good for It","Reach a credit score of 800.","credit_score",f=>f.c.age>=18?creditScore():0,800,{from:620}],
@@ -7277,7 +7294,7 @@ function staffAsk(k,fire,cert){const D=EMPLOYEES[k],m=employee(k);if(!D||fire&&!
  return R("",true,null,{ask:{cat:"Employees",icon:D.icon,art:D.art,title:fire?"Let "+m.name+" go?":"Hire "+D.title,desc:fire?"Their services will stop immediately. Salary already paid is not refunded.":cert?"Recruit a crew already certified on the "+cert+".":D.desc,rows:fire?[]:cert?pilotHireRows(cert):[["Yearly salary",money(staffSalary(k))],...(D.fee?[["Per trip",money(staffFee(k))]]:[])],buttons:[[fire?"Let them go":"Hire",k+"|"+(fire?"fire":cert?"hire|"+cert:"hire")]],a:"staffact"}})}
 function staffRenew(exp){const c=C();let cash=c.money;for(const k of Object.keys(EMPLOYEES)){const m=employee(k);if(!m||m.paidAge===c.age)continue;const salary=staffSalary(k);if(cash<salary){employeeLog(`${m.name} left because you couldn't pay their salary.`);delete c.staff[k];continue}cash-=salary;exp.push([EMPLOYEES[k].title+" salary",salary]);m.paidAge=c.age;if(k==="pilot")m.paidSalary=pilotRawSalary();m.trips=0;m.posts=0;m.invested=0;m.services=0;m.serviceSpent=0;}}
 function staffSocial(){const c=C(),m=employee("social");if(!m||c.prison||m.socialAge===c.age)return;m.socialAge=c.age;const s=soc();let n=0;for(const pid of PLAT_ORDER){const a=s.acc[pid];if(!a||(staffTerm("social","scope")!=="all"&&staffTerm("social","scope")!==pid)||(a.f||0)<+staffTerm("social","minFollowers"))continue;const count=Math.min(+staffTerm("social","posts"),Math.max(0,postsLeft(pid)));a.yp=(a.yp||0)+count;a.posts=(a.posts||0)+count;n+=count}s.posts=(s.posts||0)+n;m.posts=n;if(n)employeeLog(`${m.name} scheduled ${n} posts across your social media accounts.`)}
-function staffInvest(){const c=C(),m=employee("finance");if(!m||m.investAge===c.age)return;m.investAge=c.age;const cap=+staffTerm("finance","investCap"),n=Math.min(cap?px(cap):Infinity,Math.max(0,Math.floor((c.money-px(+staffTerm("finance","reserve")))*(+staffTerm("finance","investPercent")/100))));if(n){c.money-=n;c.invest+=n;m.invested=n;employeeLog(`${m.name} invested ${money(n)} from your surplus cash.`)}}
+function staffInvest(){const c=C(),m=employee("finance");if(!m||m.investAge===c.age)return;m.investAge=c.age;const cap=+staffTerm("finance","investCap"),n=Math.min(cap?px(cap):Infinity,Math.max(0,Math.floor((c.money-px(+staffTerm("finance","reserve")))*(+staffTerm("finance","investPercent")/100))));if(n){c.money-=n;invAdd(n);m.invested=n;employeeLog(`${m.name} invested ${money(n)} from your surplus cash.`)}}
 function staffTargetServiceCost(k,gain){return Math.min(carRepairCost(k),Math.max(120,Math.ceil(carMaintCost(k)*gain/17)))}
 function staffService(k,exp){const m=employee("mechanic");if(!m||k.stolen||(k.stored&&staffTerm("mechanic","stored")==="no"))return;
  const target=+staffTerm("mechanic","target"),before=k.cond;
@@ -12348,6 +12365,212 @@ function loanAfterYear(exp){const c=C(),reported=exp.some(([n,v])=>v>0&&(/^(Mort
  if(!reported||c.age<18)return;const before=creditScore(),cr=creditRecord();cr.misses=cr.misses.filter(y=>c.age-y<7);cr.inquiries=cr.inquiries.filter(y=>c.age-y<2);
  if(c.money<0){cr.misses.push(c.age);cr.miss=cr.misses.length;write("You fell behind on reported payments."+creditDelta(before))}else{cr.ok=Math.min(20,(cr.ok||0)+1);write("Your on-time payments built your credit history."+creditDelta(before))}}
 
+// ===== Investments: bonds, crypto, funds, penny stocks, stocks and a financial advisor =====
+// The market (S.mkt) belongs to the save, so prices carry on for the next generation. What you own is in c.inv; money in the Whole Market Fund stays in c.invest.
+// Every year each investment gets a hidden lean for the year ahead (o, about -2 to 2). News, opinions, the advisor and your own read are all guesses at it.
+const INV_SECT={comm:"Communication",consumer:"Consumer",energy:"Energy",finance:"Finance",health:"Health",industry:"Industry",estate:"Real Estate",tech:"Technology"};
+// [name, ticker, sector, picture, first price, dividend % a year, how much the price jumps around]
+const INV_STOCKS=[["Larkspur Telecom","LKSP","comm","headset",38,4,.13],["Signal Harbor","SHBR","comm","phone",12,2,.2],["Paper Plane Media","PPLN","comm","tl26_058",64,0,.28],["Nightjar Broadcasting","NJAR","comm","tv",7,3,.24],
+ ["Pocket Pretzel","PKTZ","consumer","tl26_402",46,2,.15],["Honking Goose Stores","HONK","consumer","tl26_026",88,1.5,.14],["Marmalade Shoes","MRMD","consumer","tl26_352",29,1,.22],["Daybreak Cereal","DAYB","consumer","tl26_395",55,3.5,.1],["Velvet Sofa","VSOF","consumer","tl26_337",18,2,.21],
+ ["Copperline Power","CPRL","energy","job_electrician",41,4.5,.09],["Old Derrick Oil","ODRK","energy","tl26_074",72,4,.22],["Sunpatch Solar","SPCH","energy","tl26_072",16,0,.32],["Deep Lantern Gas","DLGS","energy","tl26_218",24,3.5,.2],
+ ["Granite & Finch Bank","GFNB","finance","bank",95,3,.16],["Second Cousin Credit","COUZ","finance","credit_card",33,1.5,.24],["Tin Whistle Insurance","TWIN","finance","tl26_100",51,2.5,.12],["Quillpenny Payments","QLPY","finance","tl26_152",140,0,.27],
+ ["Willowmend Hospitals","WMND","health","hospital_bed",62,1.5,.14],["Bright Molar Dental","BMLR","health","tl26_045",21,1,.18],["Pillbox Labs","PLBX","health","tl26_062",118,2,.2],["Helix & Thorn","HXTN","health","tl26_063",9,0,.38],
+ ["Ironbark Machines","IBRK","industry","tl26_048",77,2,.16],["Yellow Crane Builders","YCRN","industry","tl26_071",35,1.5,.2],["Long Road Freight","LRFR","industry","tl26_081",48,2,.17],["Puddle Hopper Air","PHOP","industry","tl26_083",11,0,.3],["Rivet & Daughters","RVTD","industry","tl26_178",26,2.5,.15],
+ ["Corner Lot Homes","CLOT","estate","tl26_209",58,2,.21],["Skylark Towers","SKLT","estate","tl26_514",84,4,.14],["Motel Magnolia","MMAG","estate","tl26_046",13,2,.25],["Storage Goblin","GOBL","estate","tl26_531",44,3.5,.12],
+ ["Moonbyte Computers","MBYT","tech","tl26_049",165,.5,.24],["Tinfoil Security","TFOL","tech","tl26_056",39,0,.29],["Chipmunk Chips","CHMK","tech","tl26_053",112,.5,.32],["Robot Cousin","RBCN","tech","tl26_472",27,0,.36],["Marshcloud Software","MRSH","tech","tl26_057",91,1,.2]];
+const INV_COINS=[["Waffle Coin","WAFL","#E8A33D",41000],["Gremlin","GRML","#6BBF59",2300],["PigeonPay","COO","#8FA3BF",310],["Yolk","YOLK","#F2C230",74],["Nanacoin","NANA","#E9D44C",12],["Zorp","ZORP","#9B6BE0",3.4],["Hog Token","HOGG","#F08FA8",.62],["Ctrl","CTRL","#4FB5E8",.08]];
+const INV_COIN_NEW=[["Noodle","NOOD","#E0B070"],["Bongo Coin","BONG","#D9663F"],["Mothcoin","MOTH","#A79C8E"],["Sock Dollar","SOCK","#5F8FE0"],["Turbo Snail","SNLX","#5CC7A6"],["Crumb","CRMB","#C98B4B"],["Vibecoin","VIBE","#E06BC4"],["Pickle","PCKL","#79B53C"],["Goblin Gold","GGLD","#D8A21B"],["Lampcoin","LAMP","#F5E08A"],["Wizbit","WZBT","#7C6CF0"],["Ghost Token","BOOO","#B9C6DA"]];
+const INV_FUNDS=[["Whole Market Fund","idx","globe",1],["Big Bond Fund","bond","tl26_148",1],["Property Fund","estate","tl26_517",1],
+ ["Lantern Growth Fund","tech","tl26_518",0],["Old Oak Income Fund","consumer","tl26_144",0],["Bold Badger Fund","energy","tl26_534",0],["Paper Crane Technology Fund","tech","tl26_059",0],["Blue Heron Balanced Fund","finance","tl26_123",0],["Kind Harvest Fund","consumer","tl26_075",0],["Compass Health Fund","health","tl26_128",0],["Slow Tortoise Fund","industry","piggy_bank",0]];
+// Small companies are made up as they come and go: a first word, then what they do.
+const INV_FIRST="Acorn,Bluebell,Crooked Creek,Dusty Boot,Elbow Room,Foxglove,Gooseberry,Hilltop,Inkwell,Juniper Lane,Kettle Hill,Lopsided,Mudlark,Nutmeg,Otter Bay,Peppercorn,Quarry Street,Rusty Gate,Snowdrift,Thistledown,Upside,Wobbly Table,Yonder,Zigzag".split(",");
+const INV_SMALL=[["Films","comm","film_reel"],["Radio","comm","microphone"],["Burgers","consumer","tl26_386"],["Pet Food","consumer","tl26_328"],["Toys","consumer","tl26_019"],["Breweries","consumer","tl26_011"],["Batteries","energy","tl26_050"],["Drilling","energy","tl26_217"],["Pawn & Loan","finance","coins_stack"],["Vitamins","health","tl26_060"],["Hearing Aids","health","tl26_359"],["Mining","industry","tl26_073"],["Boats","industry","tl26_066"],["Parking","estate","tl26_210"],["Drones","tech","tl26_047"],["Apps","tech","tl26_054"]];
+/** Tax on profits when you sell, rounded from each country's usual rate for small investors. */
+const INV_TAX={"United States":.15,"Canada":.2,"United Kingdom":.24,"Ireland":.33,"Australia":.2,"New Zealand":0,"Germany":.26,"France":.3,"Spain":.21,"Italy":.26,"Netherlands":.3,"Sweden":.3,"Norway":.35,"Mexico":.1,"Brazil":.15,"Argentina":.05,"Japan":.2,"South Korea":0,"China":0,"India":.125,"Singapore":0,"United Arab Emirates":0,"South Africa":.18,"Nigeria":.1,"Egypt":.1,"Kenya":.15};
+const INV_SPREAD=[0,.7,2.2,4.2,6.5],INV_FAIL=[.0002,.002,.008,.02,.045],INV_RATE=["Very safe","Safe","Some risk","Risky","Very risky"];
+/** The most one person can put into a single investment. Nobody can buy a penny company many times over. */
+const INV_CAP={stock:2e10,coin:1e9,penny:3e6,fund:1e11};
+const gz=()=>(rnd()+rnd()+rnd()+rnd()-2)*Math.sqrt(3),invLean=()=>Math.max(-2.2,Math.min(2.2,Math.round(gz()*100)/100)),sig=v=>+v.toPrecision(5);
+const inv=()=>{const c=C();return c.inv||(c.inv={own:{},bonds:[],loss:0,adv:null,last:null})};
+const invPrice=v=>v<1000?"$"+(v<.1?v.toFixed(3):v.toFixed(2)):money(v);
+
+// ----- The market -----
+// A newcomer arrives with five years of prices behind it, so every chart has something to show.
+function invNew(M,k,d){const[n,t,s,a,p,div,v,x]=d,h=[sig(p)];if(k!=="fund")for(let j=0;j<5;j++)h.unshift(sig(Math.max(.001,h[0]/Math.exp(gz()*v*.8+.03))));return{i:M.id++,k,n,t,s,a,p:sig(p),h,d:div||0,v,o:invLean(),...(x||{})}}
+function invSmall(M){const used=new Set(M.L.map(a=>a.n));for(let j=0;j<60;j++){const[w,s,a]=pick(INV_SMALL),f=pick(INV_FIRST),n=f+" "+w;if(used.has(n)&&j<59)continue;
+  const L=(f+w).toUpperCase().replace(/[^A-Z]/g,""),raw=L[0]+L.slice(1).replace(/[AEIOU]/g,"");let t=raw.slice(0,4);for(let q=4;M.L.some(b=>b.t===t)&&q<raw.length;q++)t=raw.slice(0,3)+raw[q];
+  return invNew(M,"penny",[n,t,s,a,.15+rnd()*rnd()*4.5,0,.7])}}
+function invCoin(M,d){return invNew(M,"coin",[d[0],d[1],null,null,d[3]??.01*Math.pow(10,rnd()*3),0,.6,{col:d[2],tr:d[3]?ri(25,90):ri(45,85)}])}
+function mkt(){if(S.mkt)return S.mkt;const M=S.mkt={y:0,id:1,m:.07,o:0,r:3.8,dr:0,ro:0,sec:{},L:[],bonds:[],news:[]};
+ for(const k in INV_SECT)M.sec[k]=invLean();
+ for(const d of INV_STOCKS)M.L.push(invNew(M,"stock",[...d.slice(0,4),d[4]*(.6+rnd()*.7),d[5],d[6],{b:Math.round((.5+d[6]*2.6)*100)/100}]));
+ for(const d of INV_COINS)M.L.push(invCoin(M,[...d.slice(0,3),d[3]*(.4+rnd()*1.2)]));for(let i=0;i<6;i++)M.L.push(invSmall(M));
+ for(const d of INV_FUNDS)M.L.push(invNew(M,"fund",[d[0],null,d[1],d[2],100,d[1]==="bond"?0:0,.05,{ix:d[3]}]));
+ for(let i=0;i<5;i++)mktStep(M);return M}
+/** One year of prices. Returns what happened, so the holder can be told: [asset, last price, new price, event]. */
+function mktStep(M){const out=[],m=M.m=M.force!=null?M.force:Math.max(-.5,Math.min(.55,.07+.07*M.o+(rnd()+rnd()+rnd()-1.5)*.23));delete M.force;M.y++;
+ const was=M.r;M.r=Math.max(.5,Math.min(9,Math.round((M.r+(3.8-M.r)*.2+M.ro*.5+gz()*.35)*10)/10));M.dr=Math.round((M.r-was)*10)/10;
+ const sr={};for(const k in M.sec)sr[k]=M.sec[k]*.035+gz()*.05;
+ for(let j=0;j<M.L.length;j++){const a=M.L[j],p=a.p;let r=0,ev=null;
+  if(a.k==="stock"){r=a.b*m+sr[a.s]+a.o*.08+gz()*a.v-a.d/100;r=Math.max(-.85,r);if(ch(.0015+(r<-.5?.12:0))||p*(1+r)<.5)ev="bust"}
+  else if(a.k==="penny"){r=Math.exp(gz()*.7-.245)*(1.03+a.o*.14+(m-.07)*.5)-1;if(ch(Math.max(.02,.09-.03*a.o)))ev="bust"}
+  else if(a.k==="coin"){const old=a.tr;r=Math.exp(gz()*.55-.15)*(1.07+(old-50)*.003+a.o*.13+(m-.07)*.6)-1;a.tr=clamp(old+a.o*13+gz()*11+(50-old)*.18);if(old>=88&&ch(.3)){r=-ri(55,85)/100;a.tr=ri(20,45);ev="crash"}if(a.tr<6&&ch(.5)||ch(.012))ev="bust"}
+  else if(a.s==="idx")r=m;else if(a.s==="bond")r=was/100-M.dr*.045+gz()*.01;else if(a.ix)r=.065+(m-.07)*.6+sr.estate;
+  else r=m*.95+sr[a.s]*.6+a.o*.025+gz()*.05-.012;
+  if(ev==="bust"){out.push([a,p,0,"bust"]);const cn=INV_COIN_NEW.filter(d=>!M.L.some(b=>b.n===d[0]));const s=invSmall(M);
+   M.L[j]=a.k==="penny"?s:a.k==="coin"?invCoin(M,cn.length?pick(cn):[a.n+" 2",a.t.slice(0,3)+"2",a.col]):{...s,k:"stock",s:a.s,...(([n,,pic])=>({n:s.n.split(" ").slice(0,s.n.startsWith("Pawn")?1:-1).join(" ")+" "+n,a:pic}))(pick(INV_SMALL.filter(x=>x[1]===a.s))),p:sig(ri(8,40)),d:ri(0,3),v:.2,b:1.05};
+   if(a.k==="stock"){const q=M.L[j];q.h=s.h.map(x=>sig(x/s.p*q.p));if(M.L.some(b=>b!==q&&b.n===q.n))q.n+=" Group"}continue}
+  a.p=sig(Math.max(1e-4,p*(1+r)));a.h.push(a.p);if(a.h.length>6)a.h.shift();
+  if(a.k==="penny"&&a.p>20){a.k="stock";a.v=.28;a.b=1.2;ev="up";M.L.push(invSmall(M))}
+  out.push([a,p,a.p,ev]);
+  // Shares that get too expensive to buy are split, ten for one. Nobody gains or loses.
+  if((a.k==="stock"||a.k==="penny")&&a.p>900){a.p=sig(a.p/10);a.h=a.h.map(x=>sig(x/10));out.at(-1).push(10)}}
+ M.o=invLean();M.ro=invLean();for(const k in M.sec)M.sec[k]=invLean();for(const a of M.L)a.o=invLean();
+ mktBonds(M);mktNews(M,out);return out}
+/** This year's bonds: seven countries at two lengths, and a few companies that need to borrow. */
+function mktBonds(M){const L=[],spread=q=>INV_SPREAD[q],rate=(q,y)=>Math.round((M.r+spread(q)+y*.06+(rnd()-.5)*.4)*10)/10;
+ for(const k of shuffled(Object.keys(COUNTRIES)).slice(0,7).sort()){const n=COUNTRY_INFO[k].inc,q=n>=.7?0:n>=.5?1:n>=.1?2:3;for(const y of [ri(7,10),ri(2,5)])L.push({i:"b"+L.length,f:k,n:k,left:y,q,cp:Math.max(.5,rate(q,y))})}
+ for(let i=0;i<6;i++){const q=[1,2,2,3,3,4][i],y=ri(2,8),s=invSmall(M);L.push({i:"b"+L.length,n:s.n,a:s.a,left:y,q,cp:rate(q,y)})}
+ M.bonds=L}
+/** Four headlines: the biggest move of the year, which is a fact, and three tips about the year ahead, right about three times in four. */
+function mktNews(M,out){const good=o=>ch(.76)?o>0:o<0,L=[],mv=out.filter(x=>x[0].k!=="fund").map(x=>[x[0],x[2]/x[1]-1,x[3]]).sort((x,y)=>Math.abs(y[1])*(y[0].k==="stock"?2:1)-Math.abs(x[1])*(x[0].k==="stock"?2:1))[0];
+ if(mv){const[a,r,e]=mv,n=a.k==="coin"?a.n:a.n;L.push(e==="bust"?n+(a.k==="coin"?" Vanishes, and So Does the Money":" Goes Bankrupt"):r>0?n+" Up "+Math.round(r*100)+"% in a Wild Year":n+" Sinks "+Math.round(-r*100)+"%, Owners in Shock")}
+ const sc=Object.entries(M.sec).sort((x,y)=>Math.abs(y[1])-Math.abs(x[1]))[0],st=pick(M.L.filter(a=>a.k==="stock"&&Math.abs(a.o)>.9))||M.L[0],wild=pick(M.L.filter(a=>(a.k==="coin"||a.k==="penny")&&Math.abs(a.o)>.7))||M.L.find(a=>a.k==="coin");
+ L.push(ch(.5)&&Math.abs(M.ro)>.8?(good(M.ro)?"Interest Rates Likely to Climb, Bond Owners Nervous":"Rate Cuts on the Way, Good News for Bonds"):good(M.o)?pick(["Economists Expect a Strong Year for Markets","Shoppers Are Spending and Markets Like It"]):pick(["Economists Warn of a Rough Year Ahead","Big Investors Quietly Move Into Cash"]));
+ L.push(good(sc[1])?pick([INV_SECT[sc[0]]+" Companies Set to Shine, Experts Say","Bright Outlook for the "+INV_SECT[sc[0]]+" Sector"]):pick(["Trouble Brewing in the "+INV_SECT[sc[0]]+" Sector",INV_SECT[sc[0]]+" Companies Brace for a Lean Year"]));
+ const a=ch(.5)?st:wild;L.push(good(a.o)?pick([a.n+" Is Gaining Fans on Trading Floors","Insiders at "+a.n+" Are All Smiles"]):pick(["Is the Party Over for "+a.n+"?","Quiet Worries About "+a.n+" Get Louder"]));M.news=L}
+// Bars on the menu. They mix how last year went with what people expect.
+const invStockBar=()=>{const M=mkt();return clamp(48+(M.m-.05)*150+M.o*9)},invBondBar=()=>{const M=mkt();return clamp(58-M.dr*16-M.ro*9)};
+const invAsset=id=>mkt().L.find(a=>a.i===+id),invBond=id=>mkt().bonds.find(b=>b.i===id);
+/** What a bond is worth if it's sold today: the payments left, at today's rate. */
+const bondYield=(q,left)=>(mkt().r+INV_SPREAD[q]+left*.06)/100,bondVal=b=>{const y=bondYield(b.q,b.left),k=Math.pow(1+y,-b.left);return Math.round(b.amt*(b.cp/100*(1-k)/y+k))};
+const invYr=a=>a.h.length>1?a.p/a.h.at(-2)-1:0;
+
+// ----- What you own -----
+const invBase=()=>{const c=C(),i=inv();return i.base==null?i.base=c.invest:i.base};
+/** What you hold of one investment: units, what it's worth, and what you paid. */
+function invHeld(a){const c=C();if(a.s==="idx")return c.invest>0?{u:c.invest/a.p,v:Math.round(c.invest),c:invBase()}:null;const h=c.inv?.own[a.i];return h?{u:h.u,v:Math.round(h.u*a.p),c:h.c}:null}
+const invHoldings=()=>S.mkt?S.mkt.L.map(a=>[a,invHeld(a)]).filter(x=>x[1]):[];
+/** Everything invested, in every form. */
+function invAll(){const c=C(),i=c.inv;let n=c.invest;if(i&&S.mkt){for(const id in i.own){const a=S.mkt.L.find(q=>q.i===+id);if(a)n+=i.own[id].u*a.p}for(const b of i.bonds)n+=bondVal(b);if(i.adv)n+=i.adv.bal}return Math.round(n)}
+/** Takes money out of the pile without selling by hand (a divorce). */
+function invTake(n){const c=C(),all=invAll();if(all<=0||n<=0)return 0;const k=Math.max(0,1-n/all),i=inv();invBase();c.invest*=k;i.base*=k;for(const id in i.own){i.own[id].u*=k;i.own[id].c*=k}for(const b of i.bonds){b.amt*=k;b.c*=k}if(i.adv){i.adv.bal*=k;i.adv.put*=k}
+ if(k<1e-9){c.invest=0;i.base=0;i.own={};i.bonds=[];if(i.adv)i.adv.bal=i.adv.put=0}return Math.min(n,all)}
+/** Turns everything into cash (bankruptcy). */
+function invCashOut(){const n=invAll();invTake(n);C().money+=n;return n}
+function invAdd(n){const c=C(),i=inv();i.base=invBase()+n;c.invest+=n}
+/** Tax on a sale. Losses are remembered and cancel later profits. Returns the tax; "peek" only looks. */
+function invTax(got,paid,peek){const i=inv(),g=got-paid;if(g<=0){if(!peek)i.loss+=-g;return 0}const use=Math.min(i.loss,g),t=Math.round((g-use)*(INV_TAX[C().country]??.15));if(!peek)i.loss-=use;return t}
+
+// ----- Reading the market -----
+const INV_MAJOR=/^(Accounting|Business|Economics)$/;
+/** How well you read the market, 0 to 100: smarts and a calm head, plus studying or working in finance. */
+function invKnow(){const c=C(),study=c.ed.degrees.some(d=>d.id==="mba"||INV_MAJOR.test(d.field||""))?12:0,work=c.job?.sector==="finance"?15:c.exp?.finance?8:0;return clamp(40+100*pull("invest")+study+work)}
+const INV_VIEW=["Looks weak","Could go either way","Looks strong"],invTrue=o=>o>.55?2:o<-.55?0:1;
+/** A steady number from 0 to 1 for a piece of text. */
+const invHash=t=>{let h=graveHash(t);h=Math.imul(h^h>>>15,2246822519);h=Math.imul(h^h>>>13,3266489917);return((h^h>>>16)>>>0)/4294967296};
+/** Somebody's honest guess at a lean. The same person says the same thing all year. */
+function invGuess(o,acc,who){const h=invHash(who+"|"+mkt().y+"|"+(S.lid||"")),t=invTrue(o);return h<acc?t:[0,1,2].filter(x=>x!==t)[h*9973%2|0]}
+const invRead=a=>invKnow()<25?null:invGuess(a.o,.34+.52*invKnow()/100,"me|"+a.i);
+
+// ----- The financial advisor -----
+function advNew(kind){const p=mkPerson("advisor",null,ri(27,66),null,50),yrs=Math.max(1,p.age-ri(22,30)),skill=clamp(ri(15,80)+yrs*.6),crook=kind?kind==="crook":ch(.09);
+ return{p:{first:p.first,last:p.last,g:p.g,age:p.age,looks:p.looks,rel:"advisor",id:p.id},yrs,skill,crook,rep:clamp(skill+ri(-18,18)+(crook?12:0)),cut:Math.max(4,Math.round(6+skill*.13+ri(-3,3)-(crook?5:0))),
+  past:shuffled(["a retired dentist","two soccer players","a soap opera star","the owner of a carpet store","a famous chef","a lottery winner","a small-town mayor","a drummer","an airline pilot","a best-selling author"]).slice(0,ri(2,3)),bal:0,put:0}}
+const advName=a=>a.p.first+" "+a.p.last,advShe=a=>a.p.g==="male"?"he":"she",advHer=a=>a.p.g==="male"?"him":"her";
+/** A year with an advisor. An honest one earns what the market gives plus a little skill, and takes a cut of the profit. A crook invents steady numbers until the day it's all gone. */
+function advYear(a,m){a.p.age++;a.yrs++;if(!a.bal)return{g:0};if(a.crook){if(ch(.16)){const n=a.bal;a.bal=0;return{gone:n,g:-n}}const g=Math.round(a.bal*.11);a.bal+=g;return{g}}
+ let g=a.bal*(m*.8+.015+(a.skill-50)*.0007+gz()*.035);if(g>0)g*=1-a.cut/100;g=Math.round(Math.max(-a.bal*.6,g));a.bal+=g;return{g}}
+
+// ----- The year -----
+/** Moves the market on and settles what you own. Returns dividends and interest (cash) and the change in value (ret). */
+function invYear(){const c=C(),i=c.inv,none={cash:0,ret:0,rows:[]};if(!S.mkt&&!(c.invest>0)&&!i)return none;
+ const M=mkt(),start=invAll(),before={};for(const b of i?.bonds||[])before[b.i]=1;const rows=[];let cash=0,ret=0;const steps=mktStep(M);
+ for(const[a,p,q,ev,split]of steps){if(a.s==="idx"){if(c.invest>0){const had=Math.round(c.invest),r=Math.max(-.6,M.m+.05*pull("invest"));invBase();c.invest=Math.max(0,Math.round(c.invest*(1+r)));ret+=c.invest-had;rows.push([a.n,c.invest-had])}continue}
+  const h=i?.own[a.i];if(!h)continue;
+  if(ev==="bust"){ret-=h.u*p;rows.push([a.n,-h.u*p]);i.loss+=h.c;delete i.own[a.i];tally("invbust");tell("inv",a.k==="coin"?`${a.n} collapsed overnight. Your ${money(h.u*p)} in it is gone.`:`${a.n} went bankrupt. Your ${money(h.u*p)} in it is worth nothing.`,{h:a.k==="coin"?"A coin collapsed":"A company went bankrupt",p:60,tone:"no"});continue}
+  const g=h.u*(q-p);ret+=g;rows.push([a.n,g]);if(a.d)cash+=h.u*p*a.d/100;if(split)h.u*=split;
+  if(ev==="up")tell("inv",`${a.n} outgrew the penny stocks and moved to the main stock market. Your shares are worth ${money(h.u*a.p)}.`,{h:"From pennies to the big board",p:58,tone:"yes"});
+  else if(q>=p*2&&g>px(5000))tell("inv",`${a.n} more than doubled this year. Your ${a.k==="coin"?"coins are":"shares are"} up ${money(g)}.`,{h:"What a year!",p:45,tone:"yes"});
+  else if(ev==="crash"&&-g>px(1000))tell("inv",`Everyone fell out of love with ${a.n} at once. You lost ${money(-g)}.`,{h:"The bubble popped",p:50,tone:"no"})}
+ if(i){const keep=[];for(const b of i.bonds){const n=b.amt*b.cp/100;
+   if(ch(INV_FAIL[b.q])){const back=Math.round(b.amt*.4);c.money+=back;ret-=b.amt-back;i.loss+=Math.max(0,b.c-back);rows.push([b.n+" bond",back-b.amt]);tell("inv",`${b.n} couldn't pay its debts. You got ${money(back)} back of the ${money(b.amt)} you lent.`,{h:"A bond wasn't paid",p:57,tone:"no"});continue}
+   cash+=n;if(--b.left<=0){c.money+=Math.round(b.amt);tell("inv",`Your ${b.n} bond ran its course and paid back ${money(b.amt)}.`,{h:"A bond paid you back",p:20,tone:"yes",soft:1});continue}keep.push(b)}i.bonds=keep;
+  if(i.adv){const a=i.adv,r=advYear(a,M.m);ret+=r.g;if(r.g)rows.push([advName(a),r.g]);
+   if(r.gone){i.adv=null;i.loss+=a.put;add("mood",-8);add("stress",12);tell("inv",`${advName(a)} disappeared, and so did your ${money(r.gone)}. The steady profits were made up all along.`,{h:"Your advisor was a fraud",p:88,tone:"no"})}
+   else if(a.p.age>=71){c.money+=a.bal;i.adv=null;tell("inv",`${advName(a)} retired${a.bal?` and gave you back your ${money(a.bal)}`:""}.`,{h:"Your advisor retired",p:30})}}}
+ ret=Math.round(ret);cash=Math.round(cash);if(start>0){inv().last={ret,cash};const f=ret/Math.max(px(20000),netWorth()+Math.max(0,-ret));if(Math.abs(f)>=.04)add("mood",Math.max(-7,Math.min(6,Math.round(f*25))));if(f<=-.08)add("stress",Math.min(10,Math.round(-f*30)));
+  if(M.m<=-.18&&ret<0)tell("inv",`Stock markets fell ${Math.round(-M.m*100)}% this year. Your investments lost ${money(-ret)}. Markets have always come back before, given time.`,{h:"The market crashed",p:65,tone:"no"})}
+ return{cash,ret,rows:rows.filter(r=>Math.abs(r[1])>=1).sort((x,y)=>Math.abs(y[1])-Math.abs(x[1])).slice(0,4)}}
+
+// ----- Buying, selling and asking =====
+const invAsk=(title,desc,rows,buttons,x)=>R("",false,null,{ask:Object.assign({a:"inv",title,cat:"Investing",icon:"chart",art:"stocks_up",desc,rows,buttons},x||{})});
+const invNo=msg=>R(msg,false,{kicker:"Investing",title:"Not right now",body:msg,tone:"no"}),invDone=(title,msg,tone="yes")=>R(msg,true,null,{title,tone});
+const INV_KIND={stock:"share",penny:"share",coin:"coin",fund:"unit"},unitsOf=(a,n)=>{const w=INV_KIND[a.k];return Math.floor(n).toLocaleString("en-US")+" "+w+(Math.floor(n)===1?"":"s")};
+const pctS=r=>(r>=0?"+":MINUS)+Math.abs(r*100).toFixed(1)+"%";
+/** People who will talk money with you, closest first. The advisor comes before everyone. */
+function invPeople(){const c=C(),L=alive().filter(p=>p.rel!=="pet"&&p.age>=6&&(isFamily(p.rel)||isRomantic(p.rel)||p.rel==="friend"));for(const p of (c.job?.team||[]).filter(p=>p.alive!==false).slice(0,8))if(!L.includes(p))L.push(p);return L.sort((x,y)=>y.close-x.close).slice(0,30)}
+function invSay(p,v,what){const m=what==="the market";if(p.age<13)return pick2(p,[`"Buy the one with the best name!"`,`"Is it like trading cards? Then trade it."`,`"You should buy ice cream instead."`]);
+ return[[`"Honestly? I'd stay away from ${what} this year."`,`"I've got a bad feeling about ${what}."`,`"If I had money in ${what}, I'd take it out."`],[`"No idea. ${m?"The market":cap(what)} could go anywhere."`,`"I wouldn't bet the house on it, but I wouldn't run either."`,`"Flip a coin. That's what the experts do."`],[`"I'd put money in ${what} right now if I were you."`,`"This is going to be a good year for ${what}."`,`"Everything I hear about ${what} is good."`]][v][graveHash(p.id+mkt().y+what)%3]}
+const pick2=(p,L)=>L[graveHash(p.id+"|"+mkt().y)%L.length];
+function invAction(x,v={}){const c=C(),[op,id,z]=String(x).split("|"),i=inv(),M=mkt();
+ if(!c.alive)return R("You're no longer with us.",false);if(c.age<18)return invNo("You must be 18 to invest.");if(c.prison)return invNo("You can't trade from prison.");if(S.pending)return R("Decide on the event first.",false);
+ const amt=Math.floor(+v.pf1||0),cash=Math.floor(c.money);
+ // Stocks, coins and funds
+ if(["view","buy","sell","sellDo"].includes(op)){const a=invAsset(id);if(!a)return invNo("This one isn't traded any more.");const h=invHeld(a),fund=a.k==="fund",room=Math.max(0,INV_CAP[a.k]-(h?.v||0)),can=Math.min(cash,room),most=fund?Math.floor(can):Math.floor(can/a.p+1e-9),rd=invRead(a),w=INV_KIND[a.k];
+  const facts=[...(fund?[]:[[a.k==="coin"?"Coin":"Company",a.t+(a.k==="coin"?"":" · "+INV_SECT[a.s])]]),...(fund?[]:[["Price",invPrice(a.p)]]),["Last year",pctS(invYr(a))],...(a.d?[["Dividend",a.d+"% a year"]]:[]),...(fund&&!a.ix?[["Yearly fee","1.2%"]]:[]),...(rd==null?[]:[["Your read",INV_VIEW[rd]]]),...(h?[["You own",(fund?"":unitsOf(a,h.u)+", ")+money(h.v)]]:[])],
+   desc=a.s==="idx"?"A small piece of every company on the market. Cheap, simple and hard to beat.":a.s==="bond"?"A mix of safe bonds. Slow and steady.":fund&&a.ix?"Homes, offices and malls, all in one fund.":fund?"A manager picks the investments for you, mostly in "+INV_SECT[a.s].toLowerCase()+".":a.k==="coin"?"Prices follow the hype, up and down.":a.k==="penny"?"A tiny company. It could take off, and it could be gone next year.":"Buy a small piece of "+a.n+".",
+   meters=a.k==="coin"?[["Trendiness",a.tr]]:fund?[["Performance",clamp(45+invYr(a)*180)]]:null,look={pic:invPic(a),art:a.a,chart:a.i,meters};
+  if(op==="view"){const form=most>=1?[{id:"pf1",type:"range",label:fund?"Amount":cap(w)+"s to buy",min:1,max:most,log:true,val:Math.max(1,Math.round(most*.1)),...(fund?{}:{each:a.p})}]:null;
+   return invAsk(a.n,desc,facts,[...(most>=1?[["Buy","buy|"+a.i]]:[]),...(h?[["Sell","sell|"+a.i]]:[]),["Ask for an opinion","opinion|"+a.i],["Never mind","cancel"]],{...look,form,warn:most>=1?null:room<(fund?1:a.p)?"You own as much as anyone may buy.":`You can't afford ${fund?"this":"a single "+w} right now.`})}
+  if(op==="buy"){const n=Math.min(amt,most);if(n<1)return invNo(most<1?"You can't afford this right now.":"Choose how much to buy.");const cost=fund?n:Math.min(cash,Math.round(n*a.p)||1);
+   return act(0,()=>{c.money-=cost;if(a.s==="idx")invAdd(cost);else{const o=i.own[a.i]||(i.own[a.i]={u:0,c:0});o.u+=fund?cost/a.p:n;o.c+=cost}return invDone("Bought",fund?`You put ${money(cost)} into the ${a.n}.`:`You bought ${unitsOf(a,n)} ${a.k==="coin"?"of":"in"} ${a.n} for ${money(cost)}.`)})}
+  if(!h)return invNo("You don't own any.");const top=fund?h.v:Math.floor(h.u+1e-9),part=top<1;
+  if(op==="sell")return invAsk("Sell "+a.n,`You own ${fund?money(h.v):unitsOf(a,h.u)+" worth "+money(h.v)}.`,[["You paid",money(h.c)],[h.v>=h.c?"Profit":"Loss",money(Math.abs(h.v-h.c))],["Tax if you sell it all",money(invTax(h.v,h.c,1))],...(rd==null?[]:[["Your read",INV_VIEW[rd]]])],[["Sell","sellDo|"+a.i],["Never mind","cancel"]],{...look,form:part?null:[{id:"pf1",type:"range",label:fund?"Amount":cap(w)+"s to sell",min:1,max:top,log:true,val:top,...(fund?{}:{each:a.p})}]});
+  const n=part?top:Math.min(amt,top);if(!part&&n<1)return invNo("Choose how much to sell.");const all=part||n>=top,k=all?1:fund?n/h.v:n/h.u,got=Math.round(h.v*k),paid=h.c*k,tax=invTax(got,paid);
+  return act(0,()=>{c.money+=got-tax;if(a.s==="idx"){c.invest=all?0:Math.max(0,c.invest-got);i.base=all?0:i.base-paid}else if(all)delete i.own[a.i];else{i.own[a.i].u*=1-k;i.own[a.i].c-=paid}
+   if(got>=paid*10&&got>=px(1000))tally("tenbag");const g=Math.round(got-paid);return invDone(g>=0?"Sold":"Sold at a loss",`You sold ${fund?money(got)+" of the "+a.n:(part?"the last":unitsOf(a,n))+" "+(a.k==="coin"?"of":"in")+" "+a.n+" for "+money(got)}. That's a ${g>=0?"profit":"loss"} of ${money(Math.abs(g))}${tax?`, with ${money(tax)} in tax`:""}.`,g>=0?"yes":"no")})}
+ // Bonds
+ if(op==="bond"||op==="bondDo"){const b=invBond(id);if(!b)return invNo("That bond is no longer on offer.");const min=100,max=Math.min(cash,1e10);if(max<min)return invNo("Bonds start at "+money(min)+".");
+  if(op==="bond")return invAsk(bondName(b),"You lend them money. They pay interest every year and give it all back at the end, unless they go broke first.",[["Length",b.left+" years"],["Interest",b.cp.toFixed(1)+"% a year"],["Safety",INV_RATE[b.q]]],[["Buy","bondDo|"+b.i],["Never mind","cancel"]],{pic:bondPic(b),art:b.a,form:[{id:"pf1",type:"range",label:"Amount",min,max,log:true,val:Math.max(min,Math.round(max*.1))}]});
+  if(amt<min)return invNo("Bonds start at "+money(min)+".");const n=Math.min(amt,max);return act(0,()=>{c.money-=n;i.bonds.push({i:"h"+M.id++,n:b.n,f:b.f,a:b.a,left:b.left,q:b.q,cp:b.cp,amt:n,c:n,len:b.left});return invDone("Bought",`You lent ${money(n)} to ${bondWho(b)} for ${b.left} years at ${b.cp.toFixed(1)}%.`)})}
+ if(op==="mine"||op==="mineDo"){const b=i.bonds.find(q=>q.i===id);if(!b)return invNo("That bond is already gone.");const val=bondVal(b);
+  if(op==="mine")return invAsk(bondName(b),"Keep it and you get everything back at the end. Sell early and you get today's price, which falls when interest rates rise.",[["You lent",money(b.amt)],["Interest",money(b.amt*b.cp/100)+" a year"],["Years left",b.left],["Safety",INV_RATE[b.q]],["Today's price",money(val)]],[["Sell now","mineDo|"+b.i],["Keep it","cancel"]],{pic:bondPic(b),art:b.a});
+  const tax=invTax(val,b.c);return act(0,()=>{c.money+=val-tax;i.bonds=i.bonds.filter(q=>q!==b);return invDone("Sold",`You sold your ${b.n} bond for ${money(val)}${tax?`, with ${money(tax)} in tax`:""}.`)})}
+ // Somebody else's opinion
+ if(op==="opinion"){const a=id?invAsset(id):null,L=invPeople(),A=i.adv;if(!L.length&&!A)return invNo("There's nobody around to ask.");return invAsk("Opinion",`Whose opinion will you ask about ${a?a.n:"the market"}?`,[],[["Ask them","ask|"+(a?a.i:"")],...(a?[["Back","view|"+a.i]]:[["Never mind","cancel"]])],{art:"chat_bubbles",form:[{type:"select",id:"who",label:"Pick your person",opts:[...(A?[["adv",advName(A)+" (Advisor)"]]:[]),...L.map(p=>[p.id,p.first+" ("+relLabel(p)+")"])],val:A?"adv":L[0].id}]})}
+ if(op==="ask"){const a=id?invAsset(id):null,A=v.who==="adv"?i.adv:null,p=A?{...A.p,close:60,smarts:A.skill}:invPeople().find(q=>q.id===v.who);if(!p)return invNo("They're not around.");const back=a?[["Back to "+a.n,"view|"+a.i]]:[["OK","cancel"]],who={name:p.first+" "+(p.last||""),rel:A?"Advisor":relLabel(p)};
+  if(p.close<20)return invAsk("Opinion",`${p.first} doesn't want to talk to you, let alone about money.`,[],back,{who,art:"chat_bubbles"});
+  const acc=A?.45+A.skill*.0045:p.age<13?.34:.34+(p.smarts??50)*.0035+(/bank|broker|econom|account|financ/i.test(p.occ||"")?.2:0),g=invGuess(a?a.o:M.o,acc,p.id+"|"+(a?a.i:"all"));
+  if(!A&&!yrCount("invask"+p.id)){yrBump("invask"+p.id);closer(p.id,1)}
+  return invAsk("Opinion",`${p.first} thinks about it. ${invSay(p,g,a?a.n:"the market")}`,[[A?"Experience":"Smarts",A?A.yrs+" years":Math.round(p.smarts??50)+"/100"]],back,{who,art:"chat_bubbles"})}
+ // The advisor
+ if(op==="adv"){const A=i.adv;if(A)return invAsk("Financial Advisor",A.bal?`${advName(A)} looks after ${money(A.bal)} for you.`:`${advName(A)} is waiting for you to hand over some money to invest.`,[["Experience",A.yrs+" years"],["Commission",A.cut+"% of profits"],["You put in",money(A.put)],[A.bal>=A.put?"Profit":"Loss",money(Math.abs(A.bal-A.put))]],[...(cash>=1?[["Hand over money","advPut"]]:[]),...(A.bal?[["Take money out","advOut"]]:[]),["What should I buy?","advTip"],["Let "+advHer(A)+" go","advFire"],["Never mind","cancel"]],{who:{name:advName(A),rel:"Advisor"},art:"job_financial_advisor",meters:[["Reputation",A.rep]]});
+  if(id==="next"||!i.cand){if(yrCount("advlook")>=6)return invNo("You've met every advisor in town this year. Try again next year.");yrBump("advlook");i.cand=advNew(z);save_()}
+  const A2=i.cand,sus=A2.crook&&invKnow()>=60;return invAsk("Financial Advisor",`${advName(A2)} would like to invest your money for you. ${cap(advShe(A2))} says ${A2.crook?`${advShe(A2)} has never had a losing year`:pick2(A2.p,[`good investing is mostly patience`,`${advShe(A2)} treats every client's money like ${advShe(A2)==="he"?"his":"her"} own`,`${advShe(A2)} always beats a savings account`])}.`,[["Age",A2.p.age],["Experience",A2.yrs+(A2.yrs===1?" year":" years")],["Commission",A2.cut+"% of profits"],["Past clients",list(A2.past)]],[["Hire "+advHer(A2),"advHire"],...(A2.hag?[]:[["Haggle","advHag"]]),["Look for someone else","adv|next"],["Never mind","cancel"]],{who:{name:advName(A2),rel:"Advisor"},art:"job_financial_advisor",meters:[["Reputation",A2.rep]],warn:sus?"No honest advisor wins every single year.":null})}
+ if(op==="advHag"){const a=i.cand;if(!a||a.hag)return invAction("adv");a.hag=1;const n=ch(Math.max(.15,Math.min(.85,.45+.4*edge("charm"))))?Math.max(1,Math.round(a.cut*.25)):0;a.cut=Math.max(3,a.cut-n);return invAsk("Financial Advisor",n?`${a.p.first} laughs and agrees to ${a.cut}%.`:`${a.p.first} smiles politely. The commission stays at ${a.cut}%.`,[],[["Back","adv"]],{who:{name:advName(a),rel:"Advisor"},art:"handshake"})}
+ if(op==="advHire"){if(!i.cand||i.adv)return invNo("There's nobody to hire.");return act(0,()=>{i.adv=i.cand;i.cand=null;return invDone("Hired",`${advName(i.adv)} is now your financial advisor. Hand over some money when you're ready.`)})}
+ const A=i.adv;if(!A)return invNo("You don't have an advisor.");const whoA={who:{name:advName(A),rel:"Advisor"},art:"job_financial_advisor"};
+ if(op==="advPut")return cash<1?invNo("You have no cash to hand over."):invAsk("Hand Over Money",`How much should ${A.p.first} invest for you?`,[["With "+A.p.first+" now",money(A.bal)]],[["Hand it over","advPutDo"],["Never mind","cancel"]],{...whoA,form:[{id:"pf1",type:"range",label:"Amount",min:1,max:cash,log:true,val:Math.max(1,Math.round(cash*.1))}]});
+ if(op==="advPutDo"){const n=Math.min(cash,amt);if(n<1)return invNo("Choose an amount.");return act(0,()=>{c.money-=n;A.bal+=n;A.put+=n;return invDone("Money handed over",`You gave ${advName(A)} ${money(n)} to invest.`)})}
+ if(op==="advOut")return A.bal<1?invNo("There's nothing to take out."):invAsk("Take Money Out",`${A.p.first} has ${money(A.bal)} of yours.`,[["Tax if you take it all",money(invTax(A.bal,A.put,1))]],[["Take it","advOutDo"],["Never mind","cancel"]],{...whoA,form:[{id:"pf1",type:"range",label:"Amount",min:1,max:Math.floor(A.bal),log:true,val:Math.floor(A.bal)}]});
+ if(op==="advOutDo"||op==="advFireDo"){const n=op==="advFireDo"?A.bal:Math.min(Math.floor(A.bal),amt);if(op==="advOutDo"&&n<1)return invNo("Choose an amount.");return act(0,()=>{const k=A.bal?n/A.bal:0,paid=A.put*k,tax=invTax(n,paid);c.money+=n-tax;A.bal-=n;A.put-=paid;if(op==="advFireDo")i.adv=null;const m=n?`${op==="advFireDo"?`You let ${advName(A)} go and got back`:`${advName(A)} paid you`} ${money(n)}${tax?`, with ${money(tax)} in tax`:""}.`:`You let ${advName(A)} go.`;return invDone(op==="advFireDo"?"Let go":"Paid out",m)})}
+ if(op==="advFire")return invAsk("Let "+advHer(A)+" go?",A.bal?`${advName(A)} will pay back your ${money(A.bal)}.`:`${advName(A)} has none of your money right now.`,A.bal?[["Tax on the profit",money(invTax(A.bal,A.put,1))]]:[],[["Let "+advHer(A)+" go","advFireDo"],["Never mind","cancel"]],whoA);
+ if(op==="advTip"){if(i.tipY!==M.y){const L=shuffled(M.L.filter(a=>a.k!=="fund")).slice(0,2+Math.round(A.skill/18));i.tip=L.sort((x,y)=>y.o-x.o)[0].i;i.tipY=M.y}const a=invAsset(i.tip);if(!a)return invNo(A.p.first+" has nothing for you this year.");return invAsk("A Tip",`"If it were my money, I'd look at ${a.n}." Tips are guesses, even good ones.`,[["Type",{stock:"Stock",penny:"Penny stock",coin:"Crypto"}[a.k]],["Price",invPrice(a.p)]],[["Look at "+a.n,"view|"+a.i],["Never mind","cancel"]],whoA)}
+ return invNo("Pick something from the list.")}
+const save_=()=>{if(typeof save==="function")save()};
+const bondWho=b=>b.f?(/^(United|Netherlands)/.test(b.f)?"the ":"")+b.f:b.n,bondName=b=>b.f?b.f+" Bond":b.n+" Bond";
+
+// ----- Pictures: a coin with the ticker on it, and a bond certificate with the flag -----
+const svgUrl=s=>"data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 88">'+s+"</svg>");
+const coinPic=a=>svgUrl(`<circle cx="44" cy="46" r="40" fill="#0005"/><circle cx="44" cy="43" r="40" fill="${a.col}"/><circle cx="44" cy="43" r="40" fill="none" stroke="#0004" stroke-width="3"/><circle cx="44" cy="43" r="31" fill="#fff3" stroke="#0003" stroke-width="2.5"/><path d="M18 30a30 30 0 0 1 24-17" stroke="#fffa" stroke-width="5" fill="none" stroke-linecap="round"/><text x="44" y="51" text-anchor="middle" font-family="Baloo 2,Arial,sans-serif" font-weight="800" font-size="${a.t.length>3?20:24}" fill="#1c2430">${a.t}</text>`);
+const flagPic=f=>svgUrl(`<rect x="6" y="12" width="76" height="64" rx="7" fill="#F6E7C1" stroke="#B98A3C" stroke-width="4"/><rect x="13" y="19" width="62" height="50" rx="3" fill="none" stroke="#D9B86A" stroke-width="2"/><text x="44" y="53" text-anchor="middle" font-size="32">${flagOf(f)}</text><path d="M24 62h28" stroke="#B98A3C" stroke-width="3" stroke-linecap="round"/><circle cx="65" cy="63" r="8" fill="#D94F3D"/>`);
+const invPic=a=>a.k==="coin"?coinPic(a):null,bondPic=b=>b.f?flagPic(b.f):null;
+/** Five years of prices as a shaded line. Years are real; the wiggle between them is drawn from the investment's own number, so it never changes. */
+function invChart(a){const H=a.h,n=8,P=[];for(let y=0;y<H.length-1;y++){let w=0;for(let s=0;s<n;s++){const f=s/n,e=(invHash(a.i+"|"+H[y]+"|"+s)-.5)*Math.min(.5,(a.v||.1)*.9)*(s?Math.sin(Math.PI*f):0);P.push(Math.max(0,H[y]+(H[y+1]-H[y])*f)*(1+e))}}P.push(H.at(-1));
+ const W=300,h=92,L=52,mx=Math.max(...P)*1.06,x=j=>L+j/(P.length-1||1)*(W-L-4),y=v=>6+(1-v/mx)*(h-14),up=H.at(-1)>=H[0],col=up?"#3FB573":"#F0604A",lab=v=>!v?"$0":v>=1000?moneyShort(v):v>=10?"$"+Math.round(v):"$"+v.toFixed(v<.1?3:2),line=P.map((v,j)=>x(j).toFixed(1)+" "+y(v).toFixed(1)).join("L");
+ return`<div class="ichart"><b>${H.length-1}-Year Performance</b><svg viewBox="0 0 ${W} ${h+4}" role="img" aria-label="${up?"Up":"Down"} over ${H.length-1} years">${[1,.5,0].map(k=>`<line x1="${L}" x2="${W-4}" y1="${y(mx/1.06*k)}" y2="${y(mx/1.06*k)}" stroke="#ffffff1f"/><text x="${L-5}" y="${y(mx/1.06*k)+3.5}" text-anchor="end">${lab(mx/1.06*k)}</text>`).join("")}<path d="M${line}L${x(P.length-1)} ${y(0)}L${L} ${y(0)}Z" fill="${col}55"/><path d="M${line}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round"/>${H.map((_,j)=>`<line x1="${x(j*n)}" x2="${x(j*n)}" y1="${y(0)}" y2="${y(0)+4}" stroke="#fff9"/>`).join("")}</svg></div>`}
+
 // ----- Martial arts: styles, ranks, moves and the turn-based fight -----
 const MXP=[0,30,70,120,180,250,330];
 const BELTS=["White Belt","Yellow Belt","Orange Belt","Green Belt","Blue Belt","Brown Belt","Black Belt"];
@@ -12617,6 +12840,16 @@ function devStatEvent(id){const c=C(),fit=devStatEvents().filter(e=>eligible(e)&
 /** New classmates or coworkers, so popularity starts again from the stats you have now. */
 function devCrowd(){const c=C();if(inSchool()||inCollege()){c.ed.mates=null;schoolPeople();return R("New classmates. Popularity is now "+schoolPop()+".")}
  if(c.job){c.job.team=makeTeam(c.job);return R("New coworkers. Popularity is now "+popularity()+".")}return R("You need to be in school or have a job.",false)}
+/** Investment shortcuts. Market years run without aging the character; the news cards show once the console closes. */
+function devInv(k){const c=C(),i=inv();if(c.age<18)return R("Jump to age 18 or older first.",false);const M=mkt(),year=f=>{const o=NEWS;NEWS=[];NOTICES.length=0;try{const r=f();newsCards([]);return r}finally{NEWS=o;devCards=NOTICES.splice(0)}},step=()=>{const r=year(invYear);c.money+=r.cash;return R(`A market year passed: stocks ${pctS(mkt().m)}, you ${signedMoney(r.ret)}, dividends and interest ${money(r.cash)}.`)};
+ if(k==="next")return step();if(k==="boom"||k==="crash"){M.force=k==="boom"?.42:-.4;return R(k==="boom"?"Stocks will jump 42% next year.":"Stocks will fall 40% next year.")}
+ if(k==="some"){for(const t of ["stock","stock","stock","penny","coin","fund"]){const a=pick(M.L.filter(a=>a.k===t&&a.s!=="idx"&&!i.own[a.i]));if(a){const o=i.own[a.i]={u:Math.max(1,Math.round(20000/a.p)),c:0};o.c=Math.round(o.u*a.p)}}invAdd(20000);const b=pick(M.bonds);i.bonds.push({i:"h"+M.id++,n:b.n,f:b.f,a:b.a,left:b.left,q:b.q,cp:b.cp,amt:20000,c:20000,len:b.left});return R("You now own a bit of everything.")}
+ if(k==="x10"){for(const id in i.own){const a=invAsset(id);if(a){a.p=sig(a.p*10);a.h.push(a.p);if(a.h.length>6)a.h.shift()}}return R("Every stock, coin and fund you own is worth 10 times more.")}
+ if(k==="bust"){const id=Object.keys(i.own)[0];if(!id)return R("You own nothing that can go to zero.",false);const h=i.own[id],a=invAsset(id);year(()=>{tell("inv",`${a.n} went to zero. Your ${money(h.u*a.p)} in it is gone.`,{h:"Down to nothing",p:60,tone:"no"})});i.loss+=h.c;delete i.own[id];tally("invbust");return R(a.n+" went to zero.")}
+ if(k==="honest"||k==="crook"){i.adv=advNew(k);i.adv.bal=i.adv.put=50000;return R(advName(i.adv)+" now looks after $50,000 for you. "+(k==="crook"?"It's a scam.":"Skill "+i.adv.skill+"."))}
+ if(k==="run"){const a=i.adv;if(!a)return R("Get an advisor first.",false);const n=a.bal;i.adv=null;year(()=>tell("inv",`${advName(a)} disappeared, and so did your ${money(n)}.`,{h:"Your advisor was a fraud",p:88,tone:"no"}));return R("The advisor is gone.")}
+ if(k==="sell"){invTake(invAll());i.own={};i.bonds=[];i.adv=null;i.loss=0;return R("Your investments are gone, without any cash back.")}
+ invTake(invAll());i.own={};i.bonds=[];S.mkt=null;mkt();return R("A brand new market. Your old investments are gone.")}
 
 // ---------- Save ----------
 const SAVE_KEY="truelife.save.v2",OLD_KEY="truelife.save.v1";
@@ -12735,7 +12968,7 @@ const ICONS={
 ICONS.sliders='<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>';
 ICONS.face='<circle cx="12" cy="12" r="9"/><path d="M9 9.5v.5M15 9.5v.5M8.5 14.5c1.8 2.3 5.2 2.3 7 0"/>';
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]||ICONS.spark}</svg>`;
-const icoHtml=o=>{const k=menuArt(o);return k&&ART[k]?{cls:" art",html:artImg(k)}:{cls:" none",html:""}};
+const icoHtml=o=>{if(o.pic)return{cls:" art",html:`<img src="${o.pic}" alt="">`};const k=menuArt(o);return k&&ART[k]?{cls:" art",html:artImg(k)}:{cls:" none",html:""}};
 const barColor=v=>v>=50?"var(--green)":v>=25?"var(--yellow)":"var(--coral)";
 const barColorInv=v=>v<=40?"var(--green)":v<=65?"var(--yellow)":"var(--coral)";
 const HUE={Health:"#FF5C7A",Mood:"#FFC857",Smarts:"#59C2FF",Charm:"#FF7AB6",Fitness:"#4FE0A0",Energy:"#B48CFF",Karma:"#9AA9FF",Bond:"#FF7AB6",Fame:"#FFC857"};
@@ -12870,12 +13103,12 @@ const chips=(items,a,on)=>`<div class="chips">${items.map(([v,l])=>`<button clas
 const ghost=(a,x,t)=>`<button class="ghost" style="align-self:flex-start;padding-left:0" data-a="${a}"${x!=null?` data-x="${esc(x)}"`:""}>${esc(t)}</button>`;
 const sec=t=>`<div class="sec">${lab(t)}</div>`;
 // Menu row. nav rows open another screen (›); action rows do something right away (•••).
-const LOCKED=new Set(["fight","investments","fast","anything"]);
+const LOCKED=new Set(["fight","fast","anything"]);
 function li(o){if(o.a==="go"&&LOCKED.has(String(o.x||"").split("|")[0]))o={...o,a:"noop",off:true,nav:false,end:"🔒",sub:"Locked · coming soon",warn:false,bar:null};
  const face=o.face||(/^(person|castperson)\|/.test(o.x)?person(o.x.split("|")[1]):null);
  const isSwitch=typeof o.checked==="boolean";
  const semantics=isSwitch?` role="switch" aria-checked="${o.checked}" aria-label="${esc(o.title)}"${o.sub?` aria-describedby="${esc(o.a)}-description"`:""}`:"";
- return`<button class="li${isSwitch?" switch-row":""}"${semantics} data-a="${o.a}" data-x="${esc(o.x??"")}"${o.off?" disabled":""}>${face?portrait(face,40):`<span class="ic ${o.tint||""}${icoHtml(o).cls}">${icoHtml(o).html}</span>`}<span class="tx"><b>${esc(o.title)}${o.t2?` <span class="t2">${esc(o.t2)}</span>`:""}</b>${o.sub?`<span${isSwitch?` id="${esc(o.a)}-description"`:""} class="${o.warn?"w":""}">${esc(o.sub)}</span>`:""}${o.bar!=null?`<span class="mb"><i style="width:${o.bar}%;background:${barColor(o.bar)}"></i></span>`:""}</span>${o.tag?`<span class="tag${o.tagc?" "+o.tagc:""}">${esc(o.tag)}</span>`:""}${isSwitch?'<span class="switch-track" aria-hidden="true"></span>':`<span class="end${o.nav?"":" dots"}">${esc(o.end??(o.nav?"›":"•••"))}</span>`}</button>`}
+ return`<button class="li${isSwitch?" switch-row":""}"${semantics} data-a="${o.a}" data-x="${esc(o.x??"")}"${o.off?" disabled":""}>${face?portrait(face,40):`<span class="ic ${o.tint||""}${icoHtml(o).cls}">${icoHtml(o).html}</span>`}<span class="tx"><b>${esc(o.title)}${o.t2?` <span class="t2">${esc(o.t2)}</span>`:""}</b>${o.sub?`<span${isSwitch?` id="${esc(o.a)}-description"`:""} class="${o.warn?"w":o.subc||""}">${esc(o.sub)}</span>`:""}${o.bar!=null?`<span class="mb"><i style="width:${o.bar}%;background:${barColor(o.bar)}"></i></span>`:""}</span>${o.tag?`<span class="tag${o.tagc?" "+o.tagc:""}">${esc(o.tag)}</span>`:""}${isSwitch?'<span class="switch-track" aria-hidden="true"></span>':`<span class="end${o.nav?"":" dots"}">${esc(o.end??(o.nav?"›":"•••"))}</span>`}</button>`}
 const confirmBox=(key,q,yes)=>ui.confirm===key?`<div class="confirm"><b>${esc(q)}</b><div><button data-a="cancel">Cancel</button><button class="d" data-a="yes" data-x="${key}">${esc(yes)}</button></div></div>`:"";
 const STAT_LABEL={health:"Health",mood:"Mood",smarts:"Smarts",charm:"Charm",energy:"Energy",fitness:"Fitness",stress:"Stress"};
 const statVal=k=>k==="fitness"?C().fit:k==="stress"?C().stress:C().st[k];
@@ -13064,8 +13297,8 @@ function renderModal0(){const m=ui.modal,el=$("modal"),p=!ui.setup&&C().alive!==
  if(pr){const rs=proposalRings(),pp=person(pr.id);$("mdl").className="mdl ev ask buy";
   $("mdl").innerHTML=`<button class="pclose" data-a="closepro" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="band"><span>Proposal</span></div><div class="ttl">${portrait(pp,40)}<h2 id="mdt">Pop the Question</h2></div><p id="mdb">Choose a ring and a place to propose to ${esc(pp?pp.first:"them")}. Where you do it matters.</p><div class="pform"><label>Ring</label>${dd("prg",rs.map(r=>[r.i,r.name+(r.cost?" · "+money(r.cost):"")+(r.fake?" (costume)":"")]),rs[0].i)}${rs[0].onion?`<p class="pnote">You don't own any jewelry. Go to a jeweler and buy a ring first, or... improvise.</p>`:""}<label>Venue</label>${dd("pvn",VENUES.map(v=>[v.id,v.name+(v.cost?" · "+money(v.cost):"")]),VENUES[0].id)}</div><div class="opts"><button class="opt" data-a="doprop">Propose</button></div>`;el.hidden=false;return}
  if(!m&&!p&&!b){el.hidden=true;return}el.hidden=false;
- if(b){const buttons=promptButtons(b);$("mdl").className="mdl ev ask buy"+(b.a==="casting"||b.a==="biz"||b.a==="dir"||b.a==="jud"?" casting":"");
-  $("mdl").innerHTML=`${!promptAutoClose(b)?"":`<button class="pclose" data-a="closebuy" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`}${b.who?`<div class="band" style="justify-content:space-between;margin-left:60px!important"><b style="color:#fff;font-weight:700;font-size:15px;padding-left:16px">${esc(b.who.name)}</b><span>${esc(b.who.rel)}</span></div>`:`<div class="band"><span>${esc(b.cat)}</span></div>`}<div class="ttl"><span class="evi${b.art?" art":""}">${b.art&&ART[b.art]?artImg(b.art):svg(b.icon)}</span><h2 id="mdt">${esc(b.title)}</h2></div><p id="mdb">${esc(b.desc)}</p>${(b.rows||[]).length?`<div class="ptab">${(b.rows||[]).map(([l,v])=>`<div><b>${esc(l)}:</b> ${esc(v)}</div>`).join("")}</div>`:""}${b.meters&&b.meters.length?rbars(b.meters):""}${b.form?`<div class="pform">${b.form.map(f=>f.type==="split"?splitHtml(f):f.type==="range"?`${nudgeRow(f.id,f.label,"pfamt",f.sum?f.val.toLocaleString("en-US"):f.each!=null?countText(f.val,f.each):money(f.val),f.each!=null)}<input type="range" id="${f.id}" class="rsl"${f.each!=null?` data-each="${f.each}"`:""}${f.sum?` data-sum="${f.sum}"`:""}${f.cap?` data-cap="${f.cap}"`:""} ${f.log?curveAttrs(f.val,f.min,f.max):`min="${f.min}" max="${f.max}" step="${f.step||1}" value="${f.val}"`}>${f.sum?`<div class="pfsum" id="pfsum">${sumRows(f.sum,f.val)}</div>`:""}`:`<label>${esc(f.label)}</label>${dd(f.id,f.opts,f.val)}`).join("")}</div>`:""}${b.note?`<p class="pnote">${esc(b.note)}</p>`:""}${b.warn?`<p class="pnote" style="color:#FFC857">${esc(b.warn)}</p>`:""}<div class="opts">${buttons.map(([l,mode])=>`<button class="opt" data-a="${b.a||"buyl"}" data-x="${b.a?mode:b.sid+"|"+b.lid+"|"+mode}"${b.note&&!promptDismissal([l,mode])?" disabled":""}>${/^Dr\. /.test(l)?portrait({name:l},28):""}${esc(l)}</button>`).join("")}</div>`;return}
+ if(b){const buttons=promptButtons(b);$("mdl").className="mdl ev ask buy"+(b.a==="casting"||b.a==="biz"||b.a==="dir"||b.a==="jud"||b.a==="inv"?" casting":"")+(b.a==="inv"?" inv":"");
+  $("mdl").innerHTML=`${!promptAutoClose(b)?"":`<button class="pclose" data-a="closebuy" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`}${b.who?`<div class="band" style="justify-content:space-between;margin-left:60px!important"><b style="color:#fff;font-weight:700;font-size:15px;padding-left:16px">${esc(b.who.name)}</b><span>${esc(b.who.rel)}</span></div>`:`<div class="band"><span>${esc(b.cat)}</span></div>`}<div class="ttl"><span class="evi${b.art||b.pic?" art":""}">${b.pic?`<img src="${b.pic}" alt="">`:b.art&&ART[b.art]?artImg(b.art):svg(b.icon)}</span><h2 id="mdt">${esc(b.title)}</h2></div><p id="mdb">${esc(b.desc)}</p>${(b.rows||[]).length?`<div class="ptab">${(b.rows||[]).map(([l,v])=>`<div><b>${esc(l)}:</b> ${esc(v)}</div>`).join("")}</div>`:""}${b.meters&&b.meters.length?rbars(b.meters):""}${b.chart&&invAsset(b.chart)?invChart(invAsset(b.chart)):""}${b.paper?paperHtml():""}${b.form?`<div class="pform">${b.form.map(f=>f.type==="split"?splitHtml(f):f.type==="range"?`${nudgeRow(f.id,f.label,"pfamt",f.sum?f.val.toLocaleString("en-US"):f.each!=null?countText(f.val,f.each):money(f.val),f.each!=null)}<input type="range" id="${f.id}" class="rsl"${f.each!=null?` data-each="${f.each}"`:""}${f.sum?` data-sum="${f.sum}"`:""}${f.cap?` data-cap="${f.cap}"`:""} ${f.log?curveAttrs(f.val,f.min,f.max):`min="${f.min}" max="${f.max}" step="${f.step||1}" value="${f.val}"`}>${f.sum?`<div class="pfsum" id="pfsum">${sumRows(f.sum,f.val)}</div>`:""}`:`<label>${esc(f.label)}</label>${dd(f.id,f.opts,f.val)}`).join("")}</div>`:""}${b.note?`<p class="pnote">${esc(b.note)}</p>`:""}${b.warn?`<p class="pnote" style="color:#FFC857">${esc(b.warn)}</p>`:""}<div class="opts">${buttons.map(([l,mode])=>`<button class="opt" data-a="${b.a||"buyl"}" data-x="${b.a?mode:b.sid+"|"+b.lid+"|"+mode}"${b.note&&!promptDismissal([l,mode])?" disabled":""}>${/^Dr\. /.test(l)?portrait({name:l},28):""}${esc(l)}</button>`).join("")}</div>`;return}
  if(m&&(m.rows||m.meters)){$("mdl").className="mdl ev "+(m.tone||"");$("mdl").innerHTML=`<div class="band"><span>${esc(m.kicker||"")}</span></div><div class="ttl"><span class="evi${m.art?" art":""}">${m.art&&ART[m.art]?artImg(m.art):svg(m.icon||"spark")}</span><h2 id="mdt">${esc(m.title)}</h2></div><p id="mdb">${esc(m.body).replace(/\n/g,"<br>")}</p>${m.rows?.length?`<div class="frs" style="text-align:center">${m.rows.map(r=>`<div class="fr"><b>${esc(r[0])}:</b> ${esc(r[1])}</div>`).join("")}</div>`:""}${(m.meters&&m.meters.length?rbars(m.meters):"")}${modalBars(m)}<button class="prim" data-a="okmodal">OK</button>`;return}
  if(m){$("mdl").className="mdl "+(m.tone||"");
   $("mdl").innerHTML=`${m.art&&ART[m.art]?`<div class="hero">${artImg(m.art)}</div>`:""}${m.kicker?`<div class="kick">${esc(m.kicker)}</div>`:""}<h2 id="mdt">${esc(m.title)}</h2><p id="mdb">${esc(m.body).replace(/\n/g,"<br>")}</p>${modalBars(m)}<button class="prim" data-a="okmodal">OK</button>`;return}
@@ -13191,21 +13424,45 @@ function programScreen(k){const P=PROGRAMS[k],stop=progStop(k);
 // ----- Assets -----
 function assetsScreen(){const c=C(),hi=homeInfo();let h=sec("Finances")
  +li({a:"finopen",nav:true,icon:"wallet",title:"Finances",sub:`Net worth ${moneyShort(netWorth())}`})
- +(c.age>=18?li({a:"go",x:"investments",nav:true,icon:"chart",title:"Investments",sub:c.invest?`${moneyShort(c.invest)} invested`:"Grow your money"}):"")
+ +(c.age>=18?li({a:"go",x:"investments",nav:true,icon:"chart",title:"Investments",sub:invAll()?`${moneyShort(invAll())} invested`:"Grow your money"}):"")
  +sec("Real Estate")+li({a:"go",x:"properties",nav:true,icon:"home",title:"Properties",sub:hi.name+(hi.kind==="own"?` · ${moneyShort(c.home.value)}`:hi.kind==="rent"?` · ${moneyShort(hi.rent)}/yr`:"")})
  +vehiclesBlock()
  +sec("Collectibles")+li({a:"go",x:"belongings",nav:true,icon:"bag",title:"Belongings",sub:c.items.length?`${c.items.length} item${c.items.length>1?"s":""}`:"View your possessions"})
  +`<div style="padding:16px"><button class="shopbtn" data-a="go" data-x="shopping">${svg("bag")}<span>Go Shopping…</span></button></div>`;
  return{title:"Assets",html:h}}
 function financesScreen(){const c=C(),f=c.finance;
- let h=card(null,il("Cash",money(c.money),c.money<0?"var(--coral)":"var(--green)")+(c.invest?il("Investments",money(c.invest)):"")+(homeInfo().kind==="own"?il("Home equity",money(homeEquity())):"")+(allCars().length?il(allCars().length>1?"Vehicles":"Vehicle",money(allCars().reduce((s,k)=>s+k.value,0))):"")
+ let h=card(null,il("Cash",money(c.money),c.money<0?"var(--coral)":"var(--green)")+(invAll()?il("Investments",money(invAll())):"")+(homeInfo().kind==="own"?il("Home equity",money(homeEquity())):"")+(allCars().length?il(allCars().length>1?"Vehicles":"Vehicle",money(allCars().reduce((s,k)=>s+k.value,0))):"")
   +(c.loan?il("Student loans",MINUS+money(c.loan),"var(--coral)"):"")+`<hr>`+il("Net worth",money(netWorth()),netWorth()<0?"var(--coral)":"var(--green)")+il("Wealth",wealthTier()));
  if(f&&(f.inc.length||f.exp.length))h+=card("Last year",f.inc.map(([l,v])=>il(l,"+"+money(v),"var(--green)")).join("")+f.exp.map(([l,v])=>il(l,MINUS+money(v),"var(--coral)")).join("")+(f.ret?il("Investment returns",signedMoney(f.ret)):"")+`<hr>`+il("Net",signedMoney(f.gross-f.spent)));
  if(c.loan>0)h+=card("Pay off student loans",`<div class="chips">${[["1000","$1K"],["5000","$5K"],["all","As much as I can"]].map(([v,l])=>`<button class="chip" data-a="payloan" data-x="${v}">${l}</button>`).join("")}</div>`);
  if(homeInfo().kind==="own"&&c.home.mortgage)h+=card("Mortgage",il("Owed",money(c.home.mortgage))+il("Payment",money(c.home.pay)+"/yr"));
  return{title:"Finances",html:h}}
-function investmentsScreen(){const c=C();
- return{title:"Investments",html:card(null,il("Invested",money(c.invest))+`<div class="chips">${[["1000","$1K"],["10000","$10K"],["100000","$100K"],["all","All but $2K"]].map(([v,l])=>`<button class="chip" data-a="invest" data-x="${v}">${l}</button>`).join("")}${c.invest>0?`<button class="chip" data-a="withdraw">Cash out</button>`:""}</div>`)}}
+// Investments. The market, the prompts and the pictures are in loans.js.
+const invRow=(a,x={})=>{const h=invHeld(a),d=a.h.length>1?a.p-a.h.at(-2):0,by=Math.abs(d),px_=a.k==="stock"||a.k==="penny";return li({a:"inv",x:"view|"+a.i,pic:invPic(a),art:a.a,icon:"chart",title:a.n,t2:a.t?"("+a.t+")":null,sub:px_?`${invPrice(a.p)} (${d>=0?"▲":"▼"}${invPrice(by)})`:a.k==="coin"?"Trendiness":"Performance",subc:px_?(d>=0?"up":"dn"):"",bar:a.k==="coin"?a.tr:a.k==="fund"?clamp(45+invYr(a)*180):null,tag:h?"Own":null,...x})};
+function investmentsScreen(){const c=C(),i=inv(),all=invAll(),A=i.adv,L=i.last,n=invHoldings().length+i.bonds.length;mkt();
+ return{title:"Investments",html:sec("Your Money")+li({a:"go",x:"invmine",nav:true,art:"tl26_506",icon:"wallet",title:"Your Portfolio",sub:all?money(all)+(L&&L.ret?` (${L.ret>0?"▲":"▼"}${moneyShort(Math.abs(L.ret))} last year)`:""):"You haven't invested anything yet",subc:all&&L?.ret?(L.ret>0?"up":"dn"):""})
+  +sec("Tools")+li({a:"inv",x:"adv",art:"job_financial_advisor",icon:"people",title:"Financial Advisor",sub:A?advName(A)+(A.bal?" · "+moneyShort(A.bal):""):"Look for a financial advisor"})+li({a:"inv",x:"news",art:"job_reporter",icon:"doc",title:"Financial News",sub:"Pick up a newspaper"})+li({a:"inv",x:"opinion",art:"chat_bubbles",icon:"chat",title:"Opinion",sub:"See what someone else has to say"})
+  +sec("Investment Types")+li({a:"go",x:"invbonds",nav:true,art:"tl26_107",icon:"doc",title:"Bonds",sub:"Market health",bar:invBondBar()})+li({a:"go",x:"invlist|coin",nav:true,art:"tl26_277",icon:"coin",title:"Crypto",sub:"Invest in cryptocurrency"})+li({a:"go",x:"invlist|fund",nav:true,art:"tl26_519",icon:"chart",title:"Funds",sub:"Let someone else do the picking"})+li({a:"go",x:"invlist|penny",nav:true,art:"tl26_131",icon:"chart",title:"Penny Stocks",sub:"Tiny companies, big risks"})+li({a:"go",x:"invlist|stock",nav:true,art:"tl26_120",icon:"chart",title:"Stocks",sub:"Market health",bar:invStockBar()})}}
+function invListScreen(k){const L=mkt().L.filter(a=>a.k===k),by=(x,y)=>x.n<y.n?-1:1;
+ if(k==="coin")return{title:"Cryptocurrencies",html:L.sort((x,y)=>y.tr-x.tr).map(a=>invRow(a)).join("")};
+ if(k==="penny")return{title:"Penny Stocks",html:L.sort(by).map(a=>invRow(a)).join("")};
+ if(k==="fund")return{title:"Funds",html:sec("Simple and Cheap")+L.filter(a=>a.ix).map(a=>invRow(a)).join("")+sec("Active")+L.filter(a=>!a.ix).sort((x,y)=>invYr(y)-invYr(x)).map(a=>invRow(a)).join("")};
+ const t=L.map(a=>{const r=Math.round(invYr(a)*100);return`<i class="${r>=0?"up":"dn"}">${a.t} (${r>=0?"▲":"▼"}${Math.abs(r)}%)</i>`}).join("");
+ return{title:"Stock Market",html:`<div class="tick" aria-hidden="true"><div>${t}${t}</div></div>`+Object.entries(INV_SECT).map(([s,n])=>{const Q=L.filter(a=>a.s===s).sort(by);return Q.length?sec(n+" Sector")+Q.map(a=>invRow(a)).join(""):""}).join("")}}
+const bondRow=(b,mine)=>li({a:"inv",x:(mine?"mine|":"bond|")+b.i,pic:bondPic(b),art:b.a,icon:"doc",title:bondName(b),t2:`(${b.left}-Yr${mine?" left":""})`,sub:mine?`${money(b.amt)} at ${b.cp.toFixed(1)}%`:`${b.cp.toFixed(1)}% a year · ${INV_RATE[b.q]}`});
+function invBondsScreen(){const L=mkt().bonds;return{title:"Bond Market",html:sec("Government")+L.filter(b=>b.f).map(b=>bondRow(b)).join("")+sec("Corporate")+L.filter(b=>!b.f).map(b=>bondRow(b)).join("")}}
+function invMineScreen(){const c=C(),i=inv(),L=i.last,H=invHoldings(),A=i.adv,k=invKnow();
+ let h=card(null,il("Total",money(invAll()))+(L?il("Last year",signedMoney(L.ret),L.ret<0?"var(--coral)":"var(--green)")+(L.cash?il("Dividends and interest","+"+money(L.cash),"var(--green)"):""):"")+(i.loss>=1?il("Losses that cut your next tax",money(i.loss)):"")+il("Your eye for the market",k>=75?"Sharp":k>=50?"Good":k>=25?"Shaky":"None yet"));
+ const row=([a,x])=>invRow(a,{sub:`${money(x.v)} (${x.v>=x.c?"▲":"▼"}${moneyShort(Math.abs(x.v-x.c))})`,subc:x.v>=x.c?"up":"dn",bar:null,tag:null});
+ for(const[q,t]of[["stock","Stocks"],["penny","Penny Stocks"],["coin","Crypto"],["fund","Funds"]]){const Q=H.filter(x=>x[0].k===q).sort((x,y)=>y[1].v-x[1].v);if(Q.length)h+=sec(t)+Q.map(row).join("")}
+ if(i.bonds.length)h+=sec("Bonds")+i.bonds.map(b=>bondRow(b,true)).join("");
+ if(A)h+=sec("Advisor")+li({a:"inv",x:"adv",art:"job_financial_advisor",icon:"people",title:advName(A),sub:A.bal?`${money(A.bal)} (${A.bal>=A.put?"▲":"▼"}${moneyShort(Math.abs(A.bal-A.put))})`:"No money handed over yet",subc:A.bal?A.bal>=A.put?"up":"dn":""});
+ if(!H.length&&!i.bonds.length)h+=card(null,`<div class="muted">You don't own any investments yet. The Whole Market Fund is a gentle place to start.</div>`);
+ return{title:"Your Portfolio",html:h}}
+/** The newspaper. If your own company is on the stock market, it makes the front page. */
+function paperHtml(){const c=C(),b=c.biz,L=mkt().news.slice();if(b?.pub&&!b.hired)L[0]=b.name+" Shares "+(b.pub.change>=0?"Climb ":"Slip ")+Math.abs(b.pub.change)+"%";
+ const bars=q=>q.map((v,i)=>`<rect x="${i*9}" y="${30-v}" width="6" height="${v}"/>`).join("");
+ return`<div class="paper"><div class="pn">Money &amp; Markets</div><div class="pt">The ${esc(c.city)} Ledger</div>${L.map((t,i)=>`<p class="p${i}">${esc(t)}</p>`).join("")}<svg viewBox="0 0 200 32" aria-hidden="true"><g fill="#8a5a44">${bars([8,13,10,18,15,22,19,27,24])}</g><g fill="#5d7a5a" transform="translate(112)">${bars([24,20,25,17,19,12,15,9,14])}</g></svg></div>`}
 function propertiesScreen(){const c=C(),hi=homeInfo();
  let h=card("Where you live",il("Home",hi.name)+(hi.kind==="rent"?il("Rent",money(hi.rent)+"/yr"):"")+(hi.kind==="own"?il("Value",money(c.home.value))+il("Mortgage",money(c.home.mortgage))+il("Equity",money(homeEquity()),"var(--green)"):"")+il("City",c.city));
  if(c.age<18)return{title:"Properties",html:h+card(null,`<div class="muted">You live with your family until you're 18.</div>`)};
@@ -13654,6 +13911,8 @@ const H={
   if(r.page){ui.stack=[{id:"work"},{id:"director"},{id:"dirscripts2"},{id:r.page,arg:r.arg}];$("pgbody").scrollTop=0}else if(t?.id==="dirscript"&&!C().dir?.proj&&!dirScript(t.arg)){ui.stack.pop();$("pgbody").scrollTop=0}
   if(r.started||t?.id==="dirscripts"&&C().dir?.proj){ui.stack=[{id:"work"},{id:"director"}];$("pgbody").scrollTop=0}else if(t?.id==="dirpart"&&/^(offer|self|fire)/.test(x)&&!r.ask&&r.ok&&/^(offer|self\|\d\|1|fireDo)/.test(x)&&(x.startsWith("fire")||C().dir?.proj?.cast[+t.arg]?.a)){ui.stack.pop();$("pgbody").scrollTop=0}
   if(r.ok||r.ask)save();out(r)},
+ inv:x=>{const v={};for(const q of ui.buy?.form||[]){const e=document.getElementById(q.id);if(e)v[q.id]=sliderVal(e)}ui.buy=null;if(x==="cancel"){renderMain();return}
+  const r=x==="news"?(mkt(),R("",false,null,{ask:{a:"inv",title:"Headlines",cat:"Investing",icon:"doc",art:"job_reporter",desc:"The top money stories this year.",rows:[],buttons:[["Put it down","cancel"]],paper:true}})):invAction(x,v);if(r.ok||r.ask)save();out(r)},
  biz:x=>{const f=ui.buy?.form||[],v={};for(const q of f){const e=document.getElementById(q.id);if(e)v[q.id]=sliderVal(e)}ui.buy=null;if(x==="cancel"){renderMain();return}const had=!!C().biz,r=bizAction(x,v);if(had!==!!C().biz){ui.stack=C().biz?[{id:"work"},{id:"biz"}]:[{id:"work"}];$("pgbody").scrollTop=0}if(r.ok||r.ask)save();out(r)},
  casting:x=>{ui.buy=null;if(x==="cancel"){renderMain();return}const was=activeProduction(),r=actorAction(x);const top=ui.stack[ui.stack.length-1];if(top?.id==="project"&&!(top.arg==="tv"?C().actor?.show:C().actor?.film))ui.stack.pop();if(r.ok&&!was&&activeProduction()){ui.stack=[{id:"work"},{id:"actor"}];$("pgbody").scrollTop=0}if(r.ask)save();out(r)},
  erchoice:x=>{ui.buy=null;if(x==="cancel")renderMain();else out(runAct("er",x))},
@@ -13868,7 +14127,7 @@ function pilotScreen(){const m=employee("pilot"),models=pilotModels(),D=EMPLOYEE
 function staffScreen(k){if(k==="pilot")return pilotScreen();const D=EMPLOYEES[k],m=employee(k);if(!D)return{title:"Employees",html:""};return{title:D.title,html:card(null,(m?portrait(m,56):"")+il("Status",m?m.name:"Not hired")+il("Yearly salary",money(staffSalary(k)))+(D.fee?il("Per trip",money(staffFee(k))):"")+'<div class="muted">'+esc(D.desc)+'</div>',"employee-card")+(m?card("Activity",k==="social"?il("Posts scheduled",String(m.posts||0)):k==="finance"?il("Invested this year",money(m.invested||0)):k==="mechanic"?il("Cars serviced",String(m.services||0))+il("Maintenance this year",money(m.serviceSpent||0)):il("Trips this year",String(m.trips||0))+il("Maintenance this year",money(m.serviceSpent||0)),"employee-card"):"")+staffTermsScreen(k)+sec("Employment")+li({a:"staffask",x:k+"|"+(m?"fire":"hire"),icon:m?"x":"id",title:m?"Let them go":"Hire",sub:m?"End employment":"Pay first year's salary"})}}
 function assetsScreen(){const c=C(),hi=homeInfo();
  let h=sec("Finances")+li({a:"finopen",nav:true,icon:"wallet",title:"Finances",sub:`Net worth ${moneyShort(netWorth())}`})
- +(c.age>=18?li({a:"go",x:"investments",nav:true,icon:"chart",title:"Investments",sub:c.invest?`${moneyShort(c.invest)} invested`:"Grow your money"}):"")
+ +(c.age>=18?li({a:"go",x:"investments",nav:true,icon:"chart",title:"Investments",sub:invAll()?`${moneyShort(invAll())} invested`:"Grow your money"}):"")
  +sec("Real Estate")+(c.prison?li({a:"noop",icon:"home",title:"Properties",sub:"Inmate · you live in prison"+(c.props.length||hi.kind==="own"?` · ${c.props.length+(hi.kind==="own"?1:0)} owned`:""),off:true,end:"🔒"}):li({a:"go",x:"properties",nav:true,icon:"home",title:"Properties",sub:homeName()+(hi.kind==="own"?` · ${moneyShort(c.home.value)}`:hi.kind==="rent"?` · ${moneyShort(hi.rent)}/yr`:"")+(c.props.length?` · +${c.props.length} owned`:"")}))
  +vehiclesBlock()
  +(c.age>=18&&!c.prison?sec("Employees")+li({a:"go",x:"employees",nav:true,icon:"people",title:"Employees",sub:staffCount()?staffCount()+" employed":"Hire and manage staff"}):"")
@@ -14052,7 +14311,7 @@ function loansScreen(){const c=C(),sc=creditScore(),L=loanList();
  if(L.length)h+=sec("Your loans")+L.map((l,i)=>li({a:"loanpay",x:i,nav:true,icon:"wallet",title:l.name,sub:`${money(l.bal)} left · ${(l.rate*100).toFixed(1)}% · ${money(l.pay)}/yr · ${l.left} yr left`})).join("");
  if(c.loan>0)h+=sec("Student loans")+li({a:"go",x:"finances",nav:true,icon:"cap",title:"Student loans",sub:`${money(c.loan)} · manage in Finances`});
  return{title:"Loans",html:h}}
-Object.assign(SCREENS,{loans:loansScreen});
+Object.assign(SCREENS,{loans:loansScreen,invlist:invListScreen,invbonds:invBondsScreen,invmine:invMineScreen});
 Object.assign(SCREENS,{proplist:proplistScreen,employees:employeesScreen,staff:staffScreen,propmgr:propmgrScreen,property:propertyScreen,propinfo:propinfoScreen,amenities:amenitiesScreen,giftprop:giftpropScreen});
 Object.assign(SCREENS,{judge:judScreen,judprep:judPrepScreen,judlaw:judLawScreen,judcases:judCasesScreen,judhears:judHearsScreen,judcase:judCaseScreen,judstaff:judStaffScreen,judseat:judSeatScreen,judlog:judLogScreen,judfile:judFileScreen,judpeople:judPeopleScreen,judnews:judNewsScreen,director:dirScreen,dirscripts:dirScriptsScreen,dircast:dirCastScreen,dirpart:dirPartScreen,dirfilms:dirFilmsScreen,dirscripts2:dirDrawerScreen,dirscript:dirScriptPage,dirstudios:dirStudiosScreen,dirstudio:dirStudioScreen,dirawards:dirAwardsScreen,dirpals:dirPalsScreen});
 Object.assign(SCREENS,{fleetcars:fleetCarsScreen,dock:dockScreen,hangar:hangarScreen,pcar:pcarScreen,relocate:relocateScreen,fight:fightScreen,special:specialScreen,actor:actorScreen,business:bizHomeScreen,bizindustries:bizIndustriesScreen,bizsale:bizSaleScreen,biz:bizScreen,bizproduct:bizProductScreen,bizfilms:bizFilmsScreen,bizsnacks:bizSnacksScreen,bizfoods:bizFoodScreen,bizshows:bizShowsScreen,bizoffers:bizOffersScreen,bizorig:bizOrigScreen,bizworld:bizWorldScreen,bizrivals:bizRivalsScreen,bizchurn:bizChurnScreen,bizapp:bizAppScreen,bizcar:bizCarScreen,bizway:bizWayScreen,bizmenu:bizMenuScreen,bizchefs:bizChefsScreen,bizpool:bizPoolScreen,bizact:bizActScreen,bizstaff:bizStaffScreen,bizemp:bizEmpScreen,castcrew:castCrewScreen,castperson:castPersonScreen,audition:auditionsScreen,roles:castingScreen,credits:creditsScreen,credit:creditScreen,otherwork:otherWorkScreen,honors:honorsScreen,genres:genresScreen,spec:specScreen,social:socialScreen,socacct:socAcctScreen,fast:fastScreen,shopping:shoppingScreen,store:storeScreen,listing:listingScreen,properties:propertiesScreen,buycar:buycarScreen,garage:garageScreen,assets:assetsScreen,fields:fieldsScreen,jobs:jobsScreen,ptjobs:ptjobsScreen,recruiter:recruiterScreen,military:militaryScreen,gigs:gigsScreen});
@@ -14100,13 +14359,14 @@ function renderDev(){let el=document.getElementById("dev");const app=$("app");
   <h5>Achievements</h5><div class="dvm">Earned: ${ach().filter(a=>ACHV.got[a.id]).length} of ${ach().length}</div><div class="dvg">${btn("dev","ach|next","Earn the next one")}${btn("dev","ach|three","Earn 3 at once")}${btn("dev","ach|all","Earn all")}${btn("dev","achclear","Clear all")}${btn("achopen","","Open collection")}</div>
   <div class="dvr"><select id="devach" aria-label="Achievement">${ACH_CATS.map(([k,t])=>`<optgroup label="${esc(t)}">${ach().filter(a=>a.cat===k).map(a=>`<option value="${a.id}">${ACHV.got[a.id]?"✓ ":""}${esc(a.name)}</option>`).join("")}</optgroup>`).join("")}</select><button class="dv" data-a="dev" data-x="achin">Earn</button></div>
   ${devBizHtml(btn)}
+  <h5>Investments</h5><div class="dvm">${S.mkt?`Market last year ${pctS(S.mkt.m)} · interest rate ${S.mkt.r}% · invested ${money(invAll())}${c.inv?.adv?` · advisor ${c.inv.adv.crook?"is a crook":"is honest"}, skill ${c.inv.adv.skill}`:""}`:"No market yet"}</div><div class="dvg">${btn("dev","inv|next","Next market year")}${btn("dev","inv|boom","Boom next year")}${btn("dev","inv|crash","Crash next year")}${btn("dev","inv|some","A bit of everything")}${btn("dev","inv|x10","Everything ×10")}${btn("dev","inv|bust","A holding goes to zero")}${btn("dev","inv|honest","Honest advisor")}${btn("dev","inv|crook","Crooked advisor")}${btn("dev","inv|run","Advisor runs off")}${btn("dev","inv|sell","Clear my investments")}${btn("dev","inv|fresh","New market")}</div>
   <h5>Quick fixes</h5><div class="dvg">${btn("dev","stats","Max stats")}${btn("dev","dir","Max director bars")}${btn("dev","license","Get license")}${btn("dev","diploma","Diploma")}${btn("dev","record","Clear record")}${btn("dev","event","Dismiss event")}</div>`}
 Object.assign(H,{devtoggle:()=>{dev.open=!dev.open;renderDev()},
  dev:x=>{const[k,v]=split(x);let r;const cb=document.getElementById("devsafe");if(cb)dev.safe=cb.checked;for(const[id,q]of[["devind","ind"],["devevt","evt"]]){const e=document.getElementById(id);if(e?.value)dev[q]=e.value}
   if(k==="money")r=devMoney(+v);else if(k==="moneyin")r=devMoney(+document.getElementById("devmoney").value);else if(k==="setmoney")r=devSetMoney(document.getElementById("devmoney").value);
   else if(k==="age")r=devJump(+v,dev.safe);else if(k==="agein")r=devJump(+document.getElementById("devage").value,dev.safe);
   else if(k==="stats")r=devMaxStats();else if(k==="biz")r=devMaxBiz();else if(k==="skills")r=devSkills(+v);else if(k==="classes")r=devClasses();else if(k==="dir")r=devMaxDir();else if(k==="judge")r=devJudge(x.slice(6));else if(k==="license")r=devLicense();else if(k==="diploma")r=devDiploma();else if(k==="record")r=devClearRecord();else if(k==="event")r=devClearEvent();else if(k==="soctier")r=devSocTier(v);else if(k==="socbreak")r=devSocBreak();else if(k==="fame")r=devFame(v);else if(k==="fameev")r=devFameEvent();else if(k==="saga")r=devSaga();else if(k==="cast")r=devCastBar(v);else if(k==="stat")r=devStat(...v.split(":"));else if(k==="hold")r=devHold();else if(k==="crowd")r=devCrowd();else if(k==="statev"){const id=v||(dev.ev=document.getElementById("devstatev").value);r=devStatEvent(id);if(r.ok)dev.open=false}else if(k==="actorskill")r=devActorSkill();else if(k==="ach"||k==="achin"){r=devAch(v||document.getElementById("devach").value);if(r.ok)dev.open=false}else if(k==="achclear")r=devAchClear();else if(k==="childactor"){r=devChildActor();if(r.ok)dev.open=false;}
-  else if(k==="bizopen"){r=devBizOpen(dev.ind);if(r.ok){dev.evt="";ui.buy=null;ui.stack=[{id:"work"},{id:"biz"}]}}else if(k==="bizev"){r=devBizEvent(v||dev.evt);if(r.ok){dev.open=false;ui.buy=null;ui.stack=[]}}else if(k==="bizcash")r=devBizCash();else if(k==="food")r=devBizFood(v);else if(k==="degree")r=devDegree(v);else if(k==="bizplay")r=devBizPlay(v);else if(k==="bizsite")r=devBizSite(v);
+  else if(k==="bizopen"){r=devBizOpen(dev.ind);if(r.ok){dev.evt="";ui.buy=null;ui.stack=[{id:"work"},{id:"biz"}]}}else if(k==="bizev"){r=devBizEvent(v||dev.evt);if(r.ok){dev.open=false;ui.buy=null;ui.stack=[]}}else if(k==="bizcash")r=devBizCash();else if(k==="food")r=devBizFood(v);else if(k==="degree")r=devDegree(v);else if(k==="bizplay")r=devBizPlay(v);else if(k==="bizsite")r=devBizSite(v);else if(k==="inv")r=devInv(v);
   if(!r)return;ui.out=null;ui.modal=null;if(devCards?.length){ui.mq=devCards;ui.modal=ui.mq.shift()}devCards=null;save();renderMain();renderDev();const s=document.querySelector("#dev .dvs");if(s){const m=document.createElement("div");m.className="dvm "+(r.ok?"ok":"no");m.textContent=r.m;s.after(m)}}});
 {const _rm=renderMain;renderMain=function(){_rm.apply(this,arguments);renderDev()}}
 // ----- Job menu, coworkers, vehicle menu -----
@@ -14288,7 +14548,7 @@ document.addEventListener("touchend",ev=>{if(!ui.riot||!riotTouch)return;const t
 
 // A phone can keep an old copy of the game open for days. Coming back to it asks the website for the newest build and reloads if there is one.
 // BUILD is filled in by build.py. The life is saved first, and nothing happens in the middle of a game, an exam or setting up a new life.
-const BUILD="da68b2a7bc23";
+const BUILD="ba32aa6dbcc8";
 async function freshen(){if(!BUILD||!/^http/.test(location.protocol)||document.hidden||ui.freshing)return;ui.freshing=true;
  try{const r=await fetch("version.txt?"+Date.now(),{cache:"no-store"}),v=r.ok?(await r.text()).trim():"",busy=ui.setup||ui.blank||ui.casino||ui.race||ui.riot||ui.exam||ui.emi||ui.busy||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||"");
   // One try per version, so a half-finished deploy can never cause a loop.

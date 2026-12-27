@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Investments (web only, 2026-12-27):** bonds, crypto, funds, penny stocks, stocks, a financial advisor, a newspaper and opinions, in Assets > Investments (no longer locked). Market, prompts and pictures are at the end of `web/src/loans.js` (`mkt`, `mktStep`, `invYear`, `invAction`), screens in `web/src/ui.js`. The market is `S.mkt`, holdings are `c.inv`, and Whole Market Fund money is still `c.invest`. Count invested money with `invAll()`, never `c.invest` alone. Test: `web/test/investments.js`.
 - **Warehouses, plants, online shops and selling locations (web only, 2026-12-27):** `SITE` says which businesses have a warehouse or plant and how far they can sell online, `WEB_LAW` holds the real rules by country. Sales go through `bizFlow` (never `b.locs`), size through `bizReach`. `b.wh`, `b.web` and `b.over` are the new save fields; a company without `b.wh` starts with as many as it needs. Test: `web/test/business_sites.js`.
 - **Opening locations hires nobody (web only, 2026-12-27):** the Facilities popup shows the cost to open and to keep them each year (`bizKeep`, `SLIDE_SUM`, `sumRows`), and staff is hired only under Hire Staff, which says how many people you are short (`bizHeadsText`). Test: `web/test/open_slider.js`.
 - **The website's copy updates itself (web only, 2026-12-27):** `build.py` writes `web/dist/version.txt` and fills in `BUILD`; `freshen()` at the end of `web/src/ui.js` checks it when the player comes back. Commit `version.txt` with `index.html`. Test: `web/test/fresh_copy.js`.
@@ -195,6 +196,7 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - See the build and test status above.
 
 ### Next steps (in priority order)
+0d. Swift: Investments (newest entry). Nothing done yet; the tables are plain data.
 0c. Swift: when `TAL` and `JUD` are ported, bring the contract and full-stop fixes of 2026-12-27 along (newest entry).
 0b. Swift: no business has its own way to play on iPhone from this push yet. Port `MAKE`, `WAY`, `wayAdd` data and the `bizway` page, together with `KITCH` (kitchens) and `TAL` (talent) if they are not in yet. The tables are plain data and can go through `web/tools/export_world.js`.
 0a. Swift: port the learning-by-age curve (`LEARN`, `learnTo`, `learnText`, `learnWord`) and its uses in the next iPhone batch.
@@ -231,6 +233,36 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (Investments) – 2026-12-27, Claude
+**What the owner asked for:** implement investments, roughly matching the structure of the ten reference screenshots, in our own theme, with room to go deeper later.
+
+**What changed for the player:**
+- **Assets > Investments** is open from age 18: Your Portfolio, Financial Advisor, Financial News, Opinion, then Bonds, Crypto, Funds, Penny Stocks and Stocks. Bonds and Stocks show a market health bar.
+- **Stocks:** 35 made-up companies in 8 sectors with a moving ticker, own price, dividend (0 to 4.5% a year) and swings. **Penny stocks:** 6 tiny companies at a time; about 9% go bankrupt each year, and one that passes $20 a share moves to the main market. **Crypto:** 8 coins with a Trendiness bar; very trendy ones can crash 55 to 85%. **Funds:** Whole Market, Big Bond and Property (cheap), and 8 active funds with a 1.2% yearly fee. **Bonds:** seven countries at two lengths and six companies, new every year, from Very safe to Very risky; keep them to the end or sell early at today's price.
+- Every prompt shows the price, last year, dividend, a five-year chart and a slider with minus and plus. Shares over $900 split ten for one.
+- **Average yearly results** (measured over 1,800 market years): whole market 6.9%, stocks 7%, property 6.5%, active funds 5.3%, bond fund 3.8%, crypto 3% (median −12%), penny stocks −7% (median −27%).
+- **Advisor:** six candidates a year at most, commission 4 to about 20% of profits, a reputation bar and haggling (charm). About 9% are frauds: steady 11% on paper, a 16% chance each year that everything is gone. Someone who reads the market well gets a warning first. An advisor also tips one investment a year.
+- **News:** four headlines a year. One is the biggest move of last year; the others are tips, right about three times in four. An owner's public company is on the front page. **Opinions:** family, friends, partners and coworkers guess according to their smarts; under 20 closeness they won't talk.
+- **Stats:** smarts and low stress give "Your read" on every investment, better with an accounting, business or economics degree, an MBA or a finance job. Below 25 there is no read. Charm helps haggling. A big gain or loss (4% of net worth or more) moves mood by up to +6 or −7, and a heavy loss adds stress.
+- **Tax on profits** when selling, by country (15% in the United States, 0% in Singapore and others, 35% at most). Losses are remembered and cancel later profits. The index fund had no tax before.
+- Dividends and interest arrive as yearly income. Bankruptcies, crashes, unpaid bonds, frauds and doubled money show as news cards.
+- Divorce, bankruptcy, net worth and inheritance count every investment. An heir gets the value as cash, and the market carries on.
+- Four achievements: Mailbox Money, Every Egg Every Basket, Ten Times Over, and a secret one.
+- Dev console > Investments: next market year, boom, crash, a bit of everything, ×10, a holding goes to zero, honest or crooked advisor, advisor runs off, clear, new market.
+
+**How it works (code):**
+- Web: `loans.js` holds the tables (`INV_STOCKS`, `INV_COINS`, `INV_FUNDS`, `INV_TAX`, ...), `mkt`/`mktStep`/`mktBonds`/`mktNews` (the market; each investment has a hidden lean `o` for the coming year), `invYear` (called from `yMoney`, replaces the old index-fund line), `invHeld`, `invAll`, `invTake`, `invCashOut`, `invTax`, `invKnow`, `invRead`, `advNew`, `advYear`, `invAction` and `invChart`. `ui.js`: `investmentsScreen`, `invListScreen`, `invBondsScreen`, `invMineScreen`, `paperHtml`, handler `inv`; rows take `pic` and `subc`, prompts take `pic`, `chart` and `paper`. `dev.js`: `devInv`.
+- Save: `S.mkt` (about 10 KB) and `c.inv`. Both are made when first needed. Old savings in `c.invest` become the Whole Market Fund, with today's value as what was paid.
+- Swift: none.
+
+**Web ↔ Swift parity:** web only (Swift TODO: all of it). Android packs the web game.
+
+**Tests:** new `web/test/investments.js` (money balances, tax, divorce, debt, inheritance, old saves, long-run returns, every row and prompt on a 375x667 screen), four new cases in `achievements.js`: pass. All other web tests were run: pass, except that `business.js` sometimes fails "facilities prompt fits the screen". The popup measures the same before and after this change in six countries; the test looks while the popup is still sliding in. 100 more whole lives with 80,000 random trades: no crash and no free money. Swift was not compiled.
+
+**Files touched:** web/src/loans.js, engine.js, actions.js, extras.js, work.js, ui.js, screens2.js, dev.js, shell.html, web/dist, web/test/investments.js, web/test/achievements.js, CHANGELOG.md.
+
+**Not done / follow-ups:** going deeper than the reference (ideas go to the owner first); tax rates are rounded.
 
 ### Added (Warehouses, plants, online shops and selling locations) – 2026-12-27, Claude
 **What the owner asked for:** be able to sell locations and manage warehouses and manufacturing plants, open an online shop and even go completely online, available at all times, but only for the business types where it makes sense, with real rules such as US car makers not being allowed to sell directly to buyers. The owner accepted the plan with "Yes do it".
