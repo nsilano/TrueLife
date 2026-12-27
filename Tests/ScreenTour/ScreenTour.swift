@@ -128,6 +128,9 @@ struct Tour {
         add("biz_event") { _ = g.devBizEvent("next"); store.changed() }
         add("biz_facilities") { _ = g.devBizOpen("grocery"); clean(); store.run { g.bizAction("facilities") } }
         add("biz_hire") { store.run { g.bizAction("hire") } }
+        for id in ["coffee", "cinema"] { add("biz_run_" + id) { _ = g.devBizOpen(id); clean(); store.navRequest = .page("bizrun"); store.changed() } }
+        add("biz_payroll") { _ = g.devBizOpen("health"); clean(); store.navRequest = .biz("company"); store.changed(); store.run { g.bizAction("payroll") } }
+        for (k, op) in [("web", "site"), ("web", "web"), ("web", "webOnly"), ("full", "close"), ("full", "site")] { add("biz_\(op)_\(k)") { _ = g.devBizSite(k); clean(); store.run { g.bizAction(op) } } }
         // Movie director
         add("dir_home") { life(32); g.c.dir = nil; g.c.biz = nil; g.c.job = nil; _ = g.devMaxDir(); store.navRequest = .director("home"); store.changed() }
         open("dir_scripts", .director("scripts")); open("dir_films", .director("films"))
