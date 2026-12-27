@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Warehouses, plants, online shops and selling locations (web only, 2026-12-27):** `SITE` says which businesses have a warehouse or plant and how far they can sell online, `WEB_LAW` holds the real rules by country. Sales go through `bizFlow` (never `b.locs`), size through `bizReach`. `b.wh`, `b.web` and `b.over` are the new save fields; a company without `b.wh` starts with as many as it needs. Test: `web/test/business_sites.js`.
 - **Opening locations hires nobody (web only, 2026-12-27):** the Facilities popup shows the cost to open and to keep them each year (`bizKeep`, `SLIDE_SUM`, `sumRows`), and staff is hired only under Hire Staff, which says how many people you are short (`bizHeadsText`). Test: `web/test/open_slider.js`.
 - **The website's copy updates itself (web only, 2026-12-27):** `build.py` writes `web/dist/version.txt` and fills in `BUILD`; `freshen()` at the end of `web/src/ui.js` checks it when the player comes back. Commit `version.txt` with `index.html`. Test: `web/test/fresh_copy.js`.
 - **All 90 businesses play their own way (web only, 2026-12-27):** the last 77 were added in this push. The rules of each way are in `WAY`, one entry per business through `wayAdd`, and the factories in `MAKE`, all at the end of `web/src/work.js`. No business uses the old ordinary products page any more; that code stays for the shared parts and as a fallback. Test: `node web/test/business_ways.js [business or way ids]`.
@@ -230,6 +231,33 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (Warehouses, plants, online shops and selling locations) – 2026-12-27, Claude
+**What the owner asked for:** be able to sell locations and manage warehouses and manufacturing plants, open an online shop and even go completely online, available at all times, but only for the business types where it makes sense, with real rules such as US car makers not being allowed to sell directly to buyers. The owner accepted the plan with "Yes do it".
+
+**What changed for the player:**
+- **Sell Locations** is its own row on the company page, at any time. A location sells for 25% to 55% of its normal price (38% in an ordinary market with ordinary performance; demand and performance move it). The popup shows the price, the yearly saving and why. You keep at least one; its staff leave with it.
+- **Warehouses and plants** (50 of 90 businesses, the ones that make or ship things): book warehouse, sneaker factory, distribution center, refinery and so on. Room for 5 locations is free, each building adds room for 10. It costs the same as one normal location and 10% of that a year to keep, and sells for half. Orders that don't fit are turned away and the page says how many. "Let others ship the extra" sells them anyway for a 20% cut. The buying slider starts at the number you need.
+- **Online shop** (43 businesses in the United States): four steps, from "A page your cousin made" to "An app people actually keep", for 12%, 25%, 45% and 70% of company size. They win 35%, 60%, 85% and 100% of the online share that kind of business can reach. Orders build up over years, faster with a good brand and performance. Shipping costs 15% of online sales, and online orders need two people per store's worth of sales and room in the warehouses.
+- **Online only** (16 kinds of shops and brands, such as books, clothes, sneakers, gifts, pets, furniture): once half the sales are online, sell every store but one, which becomes the office. 3 in 10 store customers follow. After that the online business grows or shrinks with the brand, performance, demand and the shop's step. Stores can be opened again. A news line tells the player once when this becomes possible.
+- **Real rules:** car makers sell through dealers in the United States and Brazil (a US maker with only electric cars on sale may reach 15% online), motorcycle makers the same in both without the exception. Beer and spirits reach 10% online in the US, wine 40%. In Sweden and Norway only state shops sell alcohol, and most of India doesn't allow online sales. Cannabis is delivered locally only (20%). US drug makers may sell to paying patients with a prescription (15%), elsewhere it goes through pharmacies. Restaurants, hotels, casinos, clinics, salons, gyms, theaters and transport of people have none of this.
+- The yearly report shows online sales, shipping and warehouse costs and orders turned away. The balance sheet has the same cost line.
+- Dev console > Business > Locations and online: Max online shop, No room to ship, Enough warehouses, Move to another country.
+
+**How it works (code):**
+- `web/src/work.js`: tables `SITE`, `WEB_LAW`, `WEB_LVL`; `bizFlow` (sales in locations, capped), `bizReach`, `bizWebMax`, `bizCanDrop`, `siteNeed`, `siteFix`, `siteLost`, `bizOut` (yearly cost), `bizSpotPay` (sale price), `bizWebYear`, `bizGoWeb`, `siteRows` (company page), `siteAct` (popups). `bizPool`, `bizK`, `bizNeed`, `bizRoom`, `bizDebtLine`, `bizForecast`, `bizOpen`, `bizShut`, `bizYear`, `bizRunYear` use them. An heir who runs the company buys the warehouses it needs.
+- `web/src/ui.js`: `SLIDE_SUM.site`. `web/src/dev.js`: `devBizSite`. `web/src/screens2.js`: the console buttons.
+- New save fields on a company: `wh`, `web {lvl,n,only,told}`, `over`. All optional; old companies start with as many warehouses as they need.
+
+**Rules checked 2026-12-27:** US dealer franchise laws and exceptions for electric-only makers (Wikipedia, CBS News, CBT News), Brazil's Lei 6.729/1979, US direct shipping by state (Sovos: wine 49 states, beer 11, spirits 10), online alcohol in OECD countries (2021 review), direct-to-patient drug sites. Laws vary by state and change; the game keeps them simple.
+
+**Web ↔ Swift parity:** Web only. Swift TODO: everything above.
+
+**Tests:** new `web/test/business_sites.js` (47 pass; taps the rows of all 90 businesses, checks that popups fit 375×667, the cap, going online and back, the rules, old saves, heirs, dev buttons). `open_slider.js` updated (52 pass). `business_ways.js` passes for all 77 businesses, and every other business, icon and playtest suite passes. Swift was not changed.
+
+**Files touched:** `web/src/work.js`, `web/src/ui.js`, `web/src/dev.js`, `web/src/screens2.js`, `web/test/business_sites.js`, `web/test/open_slider.js`, `web/dist/index.html`, `web/dist/version.txt`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the iPhone version.
 
 ### Changed (Opening locations shows both costs, and staff is hired on the staff screen) – 2026-12-27, Claude
 **What the owner asked for:** "When opening new locations it should tell me the cost to open them initially and then the cost to maintain them yearly and remove the staff for them option when opening new locations. Staff need to stay on the staff screen and I'll hire more as more locations open. As I open more locations I should have to hire more staff it should scale."
