@@ -297,10 +297,10 @@ struct PopupBox<Inner: View>: View {
         let on = opened || Motion.calm
         VStack(spacing: 12) {
             if let banner {
-                HStack { if let bn = bannerName { Text(bn).font(Theme.font(15, .bold)).foregroundStyle(.white).padding(.leading, 40) }; Spacer()
-                    Text(banner).font(Theme.font(20, .heavy)).italic().foregroundStyle(.white).padding(.trailing, 20).padding(.leading, 40).frame(height: 36)
+                HStack { if let bn = bannerName { Text(bn).font(Theme.font(15, .bold)).foregroundStyle(.white).lineLimit(2).minimumScaleFactor(0.8).padding(.leading, 40) }; Spacer(minLength: 0)
+                    Text(banner).font(Theme.font(20, .heavy)).italic().foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7).padding(.trailing, 20).padding(.leading, 40).frame(height: 36)
                         .background(LinearGradient(colors: [bannerColor.opacity(0), bannerColor.opacity(0.55), bannerColor], startPoint: .leading, endPoint: .trailing))
-                        .mask(alignment: .trailing) { Rectangle().scaleEffect(x: on ? 1 : 0, anchor: .trailing).animation(Motion.ease(Motion.open).delay(Motion.swapWait), value: opened) }
+                        .mask(alignment: .trailing) { Rectangle().scaleEffect(x: on ? 1 : 0, anchor: .trailing).animation(Motion.ease(Motion.open).delay(Motion.swapWait), value: opened) }.layoutPriority(1)
                 }.padding(.top, 34).padding(.leading, 70).padding(.trailing, -5)
             }
             HStack(spacing: 10) {
@@ -482,7 +482,7 @@ struct PopupMeters: View {
         VStack(spacing: 5) {
             ForEach(Array(items.enumerated()), id: \.offset) { (_, m) in
                 HStack(spacing: 10) {
-                    Text(m.0).font(Theme.font(14, .bold)).foregroundStyle(Theme.text).frame(width: w, alignment: .trailing)
+                    Text(m.0).font(Theme.font(14, .bold)).foregroundStyle(Theme.text).lineLimit(1).minimumScaleFactor(0.7).frame(width: max(w, 58), alignment: .trailing)
                     let d = deltas[m.0]
                     LiveBar(value: m.1, color: tones[m.0] == "yes" ? Theme.green : tones[m.0] == "no" ? Theme.coral : tones[m.0] == "intensity" ? Color(hex: 0x59C2FF) : Theme.barColor(m.0 == "Craziness" ? 100 - m.1 : m.1),
                             from: d.map { store.pagesOpen ? m.1 : m.1 - $0 }, good: d.map { ($0 > 0) != inverted.contains(m.0) }, track: Color(hex: 0x26292B), square: true).frame(height: 14)

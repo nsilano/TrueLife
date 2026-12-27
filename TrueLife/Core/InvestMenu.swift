@@ -277,7 +277,7 @@ extension Game {
         }
         return P + [H.last ?? 0]
     }
-    public func invAxis(_ v: Double) -> String { v == 0 ? invPrice(0).replacingOccurrences(of: ".00", with: "").replacingOccurrences(of: ".000", with: "") : v >= 1000 ? Fmt.moneyShort(jsRound(v)) : v >= 10 ? Fmt.money(v) : invPrice(v) }
+    public func invAxis(_ v: Double) -> String { v == 0 ? Fmt.money(0) : v >= 1000 ? Fmt.moneyShort(jsRound(v)) : v >= 10 ? Fmt.money(v) : invPrice(v) }
 
     // MARK: Developer console
     public var devInvLine: String {

@@ -93,7 +93,7 @@ final class BizGuests: BizWay {
         case "room" where !r.isNull:
             let free = [0, 1].map { num(Double(jsRound(want(g, b, a, $0) * 10)) / 10) }, x = D["rooms"][a]
             return g.bizAsk(x[0].string, x[2].string, [("Now", "\(now) of \(all) floors"), ("People would fill", "\(free[0]) in \(season(g, 0).lowercased()), \(free[1]) in \(season(g, 1).lowercased())"), ("Earns", a == "basic" ? "The least for each floor" : a == "family" ? "Half as much again" : "Three times as much, if you have the stars"), ("Changing one floor", Fmt.money(jsRound(K * 0.012)))],
-                [("Rebuild", "pl_roomDo|" + a), no], forms: [FormPick("Floors with these rooms", (0...all).map { "\($0)" + ($0 == now ? " (now)" : "") }, val: min(all, now + 1))], warn: "The floors come from, or go to, your \(low(name(g, swap(g, b, a)))).", art: art(x[1].string))
+                [("Rebuild", "pl_roomDo|" + a), no], forms: [FormPick("Floors with these rooms", (0...all).map { "\($0)" + ($0 == now ? " (now)" : "") }, val: min(all, now + 1))], warn: "The floors come from, or go to, your \(name(g, swap(g, b, a)).lowercased()).", art: art(x[1].string))
         case "roomDo" where !r.isNull:
             let to = max(0, min(all, v.first ?? now)); var d = to - now; if d == 0 { return g.bizNo("Nothing changed.") }
             if let r = buy(g, &b, jsRound(K * 0.012 * Double(abs(d)))) { return r }

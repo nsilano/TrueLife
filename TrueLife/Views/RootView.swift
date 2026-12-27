@@ -398,7 +398,7 @@ struct BuyPopup: View {
 
     var body: some View {
         let _ = store.rev
-        PopupBox(banner: info.who?.1 ?? info.cat, bannerName: info.who?.0, faces: store.game.promptPeople(info.title + " " + info.desc, who: info.who?.0).map { PortraitIdentity($0) }, title: info.title, icon: info.icon, art: info.art, pic: info.pic) {
+        PopupBox(banner: info.who?.1 ?? info.cat, bannerName: info.who?.0, faces: store.game.promptPeople(info.title + " " + info.desc, who: info.who?.0, guess: !(info.pact == "biz" && info.cat == "Business")).map { PortraitIdentity($0) }, title: info.title, icon: info.icon, art: info.art, pic: info.pic) {
             VStack(spacing: tight ? 8 : 12) {
                 Text(info.desc).font(Theme.font(tight ? 15 : 16)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 18)
                 VStack(spacing: 0) {

@@ -188,7 +188,7 @@ extension Game {
     }
     private static let femaleRoles: Set<String> = ["waitress", "girl", "woman", "sister", "aunt", "grandmother"], maleRoles: Set<String> = ["waiter", "boy", "man", "brother", "uncle", "grandfather"], kidRoles: Set<String> = ["boy", "girl", "kid", "child"]
     /// The people a prompt is about: those it names, then your parents, boss or partner, then an unnamed neighbor or stranger. Web twin: `promptPeople` in web/src/ui.js.
-    public func promptPeople(_ words: String, who: String? = nil, ids: [String] = [], names: [String] = []) -> [Person] {
+    public func promptPeople(_ words: String, who: String? = nil, ids: [String] = [], names: [String] = [], guess: Bool = true) -> [Person] {
         let pool = facePool.filter { $0.rel != "pet" }
         var out: [Person] = []
         func add(_ p: Person?) { if let p, p.rel != "pet", !out.contains(where: { FaceRef($0).name == FaceRef(p).name }) { out.append(p) } }
@@ -203,13 +203,14 @@ extension Game {
         }
         for x in T("CASTING")["agent"].array where words.contains(x[0].string) { named(x[0].string, x[5].int) }
         func said(_ re: String) -> Range<String.Index>? { words.range(of: "(?i)" + re, options: .regularExpression) }
-        if out.isEmpty {
+        // "Older than your parents" about a soda isn't about your parents: `guess` is off for company prompts.
+        if out.isEmpty, guess {
             if said(#"\b(?:your (?:mom|mother|parents)|both parents)\b"#) != nil { add(pool.first { $0.rel == "mother" && $0.alive }) }
             if said(#"\b(?:your (?:dad|father|parents)|both parents)\b"#) != nil { add(pool.first { $0.rel == "father" && $0.alive }) }
             if said(#"\byour boss\b"#) != nil { add(pool.first { $0.rel == "boss" && $0.alive }) }
             if said(#"\byour (?:partner|spouse|wife|husband|girlfriend|boyfriend)\b"#) != nil { add(partner) }
         }
-        if out.isEmpty, let r = said(#"\b(?:a|an|the|your) (?:\w+ ){0,2}(neighbor|neighbour|stranger|classmate|teacher|professor|coach|doctor|nurse|friend|coworker|colleague|supervisor|boss|landlord|tenant|applicant|pilot|manager|agent|director|producer|co-star|reporter|journalist|photographer|fan|officer|cop|judge|lawyer|guard|inmate|thief|mugger|bully|barista|waiter|waitress|boy|girl|kid|man|woman|baby|child|cousin|brother|sister|uncle|aunt|grandmother|grandfather)\b"#) {
+        if out.isEmpty, guess, let r = said(#"\b(?:a|an|the|your) (?:\w+ ){0,2}(neighbor|neighbour|stranger|classmate|teacher|professor|coach|doctor|nurse|friend|coworker|colleague|supervisor|boss|landlord|tenant|applicant|pilot|manager|agent|director|producer|co-star|reporter|journalist|photographer|fan|officer|cop|judge|lawyer|guard|inmate|thief|mugger|bully|barista|waiter|waitress|boy|girl|kid|man|woman|baby|child|cousin|brother|sister|uncle|aunt|grandmother|grandfather)\b"#) {
             let role = words[r].split(separator: " ").last.map { $0.lowercased() } ?? ""
             add(Person(id: "", first: [c.first, c.last, "\(c.age)", words, role].joined(separator: "|"), last: "", g: Game.femaleRoles.contains(role) ? "female" : Game.maleRoles.contains(role) ? "male" : "", rel: "", age: role == "baby" ? 0 : Game.kidRoles.contains(role) ? 8 : role == "classmate" ? c.age : 30, close: 0))
         }

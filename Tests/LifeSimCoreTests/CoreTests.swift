@@ -3715,7 +3715,7 @@ extension CoreTests {
         }
         XCTAssertGreaterThan(made, 5); XCTAssertGreaterThan(passed + notes, 3)
         director(g); g.c.dir?.proj = nil; g.c.yr = YearFlags(); var sold = 0
-        for _ in 0..<20 { let x = g.dirWrite([0, 9, 1, 1, 0, 1, 2, 0]), m = g.c.money; if g.dirAction("sellDo|\(x.id)").tone == "yes" { sold += 1; XCTAssertGreaterThan(g.c.money, m); XCTAssertNil(g.dirDraft(x.id)) } }
+        for _ in 0..<20 { var x = g.dirWrite([0, 9, 1, 1, 0, 1, 2, 0]); x.q = 80; g.dirPutDraft(x); g.c.dir?.heat?[x.genre] = 60; let m = g.c.money; if g.dirAction("sellDo|\(x.id)").tone == "yes" { sold += 1; XCTAssertGreaterThan(g.c.money, m); XCTAssertNil(g.dirDraft(x.id)) } }
         XCTAssertGreaterThan(sold, 2); g.c.age += 3; g.news = []; g.dirYear(); XCTAssertEqual(g.c.dir?.sold?.count, 0); XCTAssertGreaterThanOrEqual(g.news?.count ?? 0, sold)
     }
     func testDirectorPaysForAFilm() throws {

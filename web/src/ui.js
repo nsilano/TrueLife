@@ -215,13 +215,14 @@ function promptPeople(q){
  if(!out.length&&words&&!q.who){for(const x of pool)if(x.nick&&words.includes(x.nick))add(x);const tokens=new Set(words.split(/[^\p{L}'’-]+/u));for(const x of pool)if(x.first?.length>=2&&tokens.has(x.first)&&pool.filter(y=>y.first===x.first).length===1)add(x)}
  if(typeof CASTING!=="undefined")for(const [name,,,,,age] of CASTING.agent||[])if(words.includes(name))add({name,age});
  if(typeof ACTOR_TEAM!=="undefined")for(const d of Object.values(ACTOR_TEAM))for(const name of d[1])if(words.includes(name))named(name);
- if(!out.length){
+ // "Older than your parents" about a soda isn't about your parents.
+ if(!out.length&&!(q.a==="biz"&&q.cat==="Business")){
   for(const [role,re] of [["mother",/\b(?:your (?:mom|mother|parents)|both parents)\b/i],["father",/\b(?:your (?:dad|father|parents)|both parents)\b/i],["boss",/\byour boss\b/i]]){
    if(re.test(words))add(pool.find(x=>x.rel===role&&x.alive!==false))
   }
   if(/\byour (?:partner|spouse|wife|husband|girlfriend|boyfriend)\b/i.test(words))add(pool.find(x=>isRomantic(x.rel)&&x.alive))
  }
- if(!out.length){
+ if(!out.length&&!(q.a==="biz"&&q.cat==="Business")){
   const role=words.match(/\b(?:a|an|the|your) (?:\w+ ){0,2}(neighbor|neighbour|stranger|classmate|teacher|professor|coach|doctor|nurse|friend|coworker|colleague|supervisor|boss|landlord|tenant|applicant|pilot|manager|agent|director|producer|co-star|reporter|journalist|photographer|fan|officer|cop|judge|lawyer|guard|inmate|thief|mugger|bully|barista|waiter|waitress|date|boy|girl|kid|man|woman|baby|child|cousin|brother|sister|uncle|aunt|grandmother|grandfather)\b/i)?.[1]?.toLowerCase();
   if(role&&!(role==="date"&&/find a date|on a date/i.test(words)))add({name:[c.first,c.last,c.age,q.id||q.title,role].join("|"),g:/^(waitress|girl|woman|sister|aunt|grandmother)$/.test(role)?"female":/^(waiter|boy|man|brother|uncle|grandfather)$/.test(role)?"male":undefined,age:role==="baby"?0:/^(boy|girl|kid|child)$/.test(role)?8:role==="classmate"?c.age:30})
  }

@@ -199,7 +199,7 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - See the build and test status above.
 
 ### Next steps (in priority order)
-0f. Look at the `bizplay_*` pictures of the next `[tour]` Mac build (batch 3 was pushed before a Mac was free).
+0f. Run the small iPhone tour (`[tour small]`): it has not been run since batch 1, so batches 2 to 4 were only looked at on a normal iPhone.
 0. Run the iPhone tour again (`[tour]` in a commit message, `[tour small]` for an iPhone SE) after the next big screen change. A real iPhone or TestFlight needs an Apple developer account, signing and a real bundle id.; burnout and sabbaticals are not wanted.
 - Owner decides two balance questions from the 20,000-life playtest: acting pays far more than any other path, and some prompts repeat a lot ("Fit to film?", prison contraband).
 - Owner picks the next Acting/Business ideas from the list Claude sends in chat (new features, not fixes). Then build the owner's own version of the Business career.
@@ -241,6 +241,8 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - iPhone: Assets > Investments is open. Stocks in eight sectors, penny stocks, crypto, funds, government and company bonds, a financial advisor (honest or not), a newspaper, opinions from people you know, five-year price charts, Your Portfolio, taxes on profits by country, yearly dividends and interest, and cards for big news. All numbers, odds and words are the ones in the web entry "Investments".
 - iPhone: divorce, bankruptcy, inheritance, net worth, the Finances popup and the "Skin in the Game" achievement now count everything invested. Four new achievements: Mailbox Money; Every Egg, Every Basket; Ten Times Over; It Was Worth Something Yesterday (secret).
 - iPhone: the fixes from the web entry "Stress test of all 90 businesses": streaming costs priced for your countries, cleaning demand 1.5, "Interest on the loan" on the Balance Sheet, and the title "Investors are getting out". The nightclub year already worked on iPhone.
+- iPhone, seen on the pictures: the ribbon with a person's name on it is no longer cut off ("Advi..."), the word before a bar no longer breaks in two ("Deman/d"), and the bottom of a price chart says $0, not $00.
+- Both games: company prompts no longer show the face of somebody who is only part of a joke (a soda "older than your parents" showed your parents). The hotel prompt says "your family rooms", not "your family Rooms".
 - Web, small fix: when a listed company goes bankrupt, its replacement could get half a name ("Acorn Pawn & Boats", "Nutmeg Pet Vitamins"). It now gets a whole one. After a divorce the Whole Market Fund stays in whole dollars.
 
 **How it works (code):**
@@ -250,13 +252,15 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - `web/src/loans.js` → `mktStep` (whole names), `invTake` (whole dollars). `web/tools/export_world.js` exports the `INV_...` tables. New `web/tools/invest_fixture.js`.
 - Swift: a formula in `WayGuests.swift` and two in `Actions.swift` were split up, because Xcode gave up on the first one. That was why the Mac build of 7783e66 failed.
 - Swift: `stHome` in `Streaming.swift` (used by `stAud` and `stAdCost`), `sheet` in `Business.swift`.
+- Faces: `promptPeople` skips guessing for prompts with `a:"biz"` and the category Business (web `ui.js`; Swift `Faces.swift`, new argument `guess`). People named in the prompt still get their face.
+- Swift test `testDirectorWritesAndSellsScripts` depended on luck (a life with little talent sold no scripts). It now sets the quality of the scripts and the demand.
 - Save fields: `mkt` and `inv` are optional. Old saves keep `invest` as their Whole Market Fund.
 
 **Web ↔ Swift parity:** Done in both.
 
-**Tests:** new `testInvestmentsMatchTheWeb` plays five lives of 24 years with the same random numbers as the web game (`Tests/Fixtures/invest.txt`, made by `node web/tools/invest_fixture.js`) and must get the same 26,274 lines: prices, headlines, pages, prompts, buttons, news and yearly results. New `testInvestmentsAroundTheGame` (tax, divorce, bankruptcy, death, old saves, minors, prison, saving, developer buttons, local money) and `testEveryInvestmentHasAPicture`. `swift test`: all 204 pass on Linux. Web: `investments` passes. Mac: the build and the pictures are being checked; see Next steps 0f.
+**Tests:** new `testInvestmentsMatchTheWeb` plays five lives of 24 years with the same random numbers as the web game (`Tests/Fixtures/invest.txt`, made by `node web/tools/invest_fixture.js`) and must get the same 26,274 lines: prices, headlines, pages, prompts, buttons, news and yearly results. New `testInvestmentsAroundTheGame` (tax, divorce, bankruptcy, death, old saves, minors, prison, saving, developer buttons, local money) and `testEveryInvestmentHasAPicture`. `swift test`: all 204 pass on Linux. Web: `investments` passes. Mac: the app builds and the tour opened 474 screens and prompts with 0 crashes. All Investments pictures were looked at, and those of 18 kinds of business (one for each new way of playing). The small fixes below came after that tour.
 
-**Files touched:** `TrueLife/Core/` (`Invest`, `InvestMenu`, `Business`, `Streaming`, `Achievements`, `Actions`, `Aging`, `Employees`, `FinanceSummary`, `Game`, `Generations`, `Links`, `Market`, `Models`, `News`, `Pages`, `People`, `WayGuests`), `TrueLife/Views/` (`InvestViews`, `AssetsScreens`, `BlockPage`, `Components`, `DevConsole`, `RootView`, `Screens`), `TrueLife/Resources/Content/world.json`, `Tests/LifeSimCoreTests/CoreTests.swift`, `Tests/ScreenTour/ScreenTour.swift`, `Tests/Fixtures/invest.txt`, `Tests/Fixtures/business.txt`, `web/src/loans.js`, `web/tools/export_world.js`, `web/tools/invest_fixture.js`, `web/dist/index.html`, `web/dist/version.txt`, `CHANGELOG.md`.
+**Files touched:** `TrueLife/Core/` (`Invest`, `InvestMenu`, `Business`, `Streaming`, `Achievements`, `Actions`, `Aging`, `Employees`, `FinanceSummary`, `Game`, `Faces`, `Generations`, `Links`, `Market`, `Models`, `News`, `Pages`, `People`, `WayGuests`), `TrueLife/Views/` (`InvestViews`, `AssetsScreens`, `BlockPage`, `Components`, `DevConsole`, `RootView`, `Screens`), `TrueLife/Resources/Content/world.json`, `Tests/LifeSimCoreTests/CoreTests.swift`, `Tests/ScreenTour/ScreenTour.swift`, `Tests/Fixtures/invest.txt`, `Tests/Fixtures/business.txt`, `web/src/loans.js`, `web/src/ui.js`, `web/src/work.js`, `web/tools/export_world.js`, `web/tools/invest_fixture.js`, `web/dist/index.html`, `web/dist/version.txt`, `CHANGELOG.md`.
 
 **Not done / follow-ups:** The iPhone SE tour has not been run since batch 1.
 
@@ -303,7 +307,7 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 **Web ↔ Swift parity:** Done in both. Still web only: Investments.
 
-**Tests:** `swift test`: all 201 pass on Linux. `testBusinessesMatchTheWeb` compares 93,090 lines (every row, popup, page and year of all 90 businesses with fixed luck) with the web game. New `testEveryBusinessRowHasAPicture`. `testFameIsSlowerAndFades` had a limit that failed by pure luck; it went from 115 to 100. Mac: the last build that ran (commit e5bd351: wages, warehouses, online shops) had 502 screens and 0 crashes, and its pictures were checked. The new businesses have NOT been built on a Mac or looked at yet: GitHub had no free Mac. No SwiftUI file changed after that build. Web: `payroll`, `business_sites`, `open_slider`, `business`, `business_events`, `dev_business`, `art_filled` and `business_ways` (77 businesses, in groups) pass.
+**Tests:** `swift test`: all 201 pass on Linux. `testBusinessesMatchTheWeb` compares 93,090 lines (every row, popup, page and year of all 90 businesses with fixed luck) with the web game. New `testEveryBusinessRowHasAPicture`. `testFameIsSlowerAndFades` had a limit that failed by pure luck; it went from 115 to 100. Mac: the last build that ran (commit e5bd351: wages, warehouses, online shops) had 502 screens and 0 crashes, and its pictures were checked. The new businesses were built and looked at on a Mac later the same day (see the entry "Investments on iPhone"). No SwiftUI file changed after that build. Web: `payroll`, `business_sites`, `open_slider`, `business`, `business_events`, `dev_business`, `art_filled` and `business_ways` (77 businesses, in groups) pass.
 
 **Files touched:** `TrueLife/Core/` (`BizSites`, `BizWay`, the 17 `Way*` files, `BizPlay`, `Business`, `BusinessDepth`, `CarMaker`, `Cinema`, `Kitchen`, `Talent`, `Streaming`, `StreamingActs`, `Market`, `Acting`, `Dev`, `Game`), `TrueLife/Views/` (`BusinessScreens`, `DevConsole`, `RootView`), `TrueLife/Resources/Content/world.json`, `Tests/LifeSimCoreTests/CoreTests.swift`, `Tests/ScreenTour/ScreenTour.swift`, `Tests/Fixtures/business.txt`, `web/src/work.js`, `web/tools/export_world.js`, `web/tools/biz_fixture.js`, `web/dist/index.html`, `web/dist/version.txt`, `CHANGELOG.md`.
 

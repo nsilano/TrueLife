@@ -37215,7 +37215,7 @@ ask Simple Rooms|A bed, a lamp and a painting of a boat.
 - Earns=The least for each floor
 - Changing one floor=$216,740
 f Floors with these rooms: 0 / 1 / 2 / 3 / 4 / 5 / 6 (now) / *7 / 8 / 9 / 10
-! The floors come from, or go to, your family Rooms.
+! The floors come from, or go to, your family rooms.
 b Rebuild / Never mind
 > roomDo
 yes Dust and hammers|Simple Rooms: 3 of 10 floors. One guest slept through all of it.
@@ -37226,7 +37226,7 @@ ask Family Rooms|Two beds, bunk beds, and one crying at any time.
 - Earns=Half as much again
 - Changing one floor=$216,740
 f Floors with these rooms: 0 / 1 / 2 / 3 / 4 / 5 / 6 (now) / *7 / 8 / 9 / 10
-! The floors come from, or go to, your simple Rooms.
+! The floors come from, or go to, your simple rooms.
 b Rebuild / Never mind
 > roomDo
 yes Dust and hammers|Family Rooms: 4 of 10 floors. One guest slept through all of it.
@@ -37237,7 +37237,7 @@ ask Suites|A bath with feet. A robe with weight. A minibar with a mortgage.
 - Earns=Three times as much, if you have the stars
 - Changing one floor=$216,740
 f Floors with these rooms: 0 / 1 (now) / *2 / 3 / 4 / 5 / 6 / 7 / 8 / 9 / 10
-! The floors come from, or go to, your simple Rooms.
+! The floors come from, or go to, your simple rooms.
 b Rebuild / Never mind
 > roomDo
 yes Dust and hammers|Suites: 5 of 10 floors. One guest slept through all of it.
@@ -37431,7 +37431,7 @@ ask Family Rooms|Two beds, bunk beds, and one crying at any time.
 - Earns=Half as much again
 - Changing one floor=$216,740
 f Floors with these rooms: 0 / 1 / 2 / 3 / 4 (now) / *5 / 6 / 7 / 8 / 9 / 10 / 11
-! The floors come from, or go to, your simple Rooms.
+! The floors come from, or go to, your simple rooms.
 b Rebuild / Never mind
 > roomDo
 yes Dust and hammers|Family Rooms: 5 of 11 floors. One guest slept through all of it.
@@ -37442,7 +37442,7 @@ ask Suites|A bath with feet. A robe with weight. A minibar with a mortgage.
 - Earns=Three times as much, if you have the stars
 - Changing one floor=$216,740
 f Floors with these rooms: 0 / 1 / 2 / 3 (now) / *4 / 5 / 6 / 7 / 8 / 9 / 10 / 11
-! The floors come from, or go to, your family Rooms.
+! The floors come from, or go to, your family rooms.
 b Rebuild / Never mind
 > roomDo
 yes Dust and hammers|Suites: 6 of 11 floors. One guest slept through all of it.
@@ -37618,7 +37618,7 @@ ask Simple Rooms|A bed, a lamp and a painting of a boat.
 - Earns=The least for each floor
 - Changing one floor=$26,009
 f Floors with these rooms: 0 / 1 / 2 / 3 / 4 / 5 / 6 (now) / *7 / 8 / 9 / 10
-! The floors come from, or go to, your family Rooms.
+! The floors come from, or go to, your family rooms.
 b Rebuild / Never mind
 > roomDo
 yes Dust and hammers|Simple Rooms: 3 of 10 floors. One guest slept through all of it.
@@ -37629,7 +37629,7 @@ ask Family Rooms|Two beds, bunk beds, and one crying at any time.
 - Earns=Half as much again
 - Changing one floor=$26,009
 f Floors with these rooms: 0 / 1 / 2 / 3 / 4 / 5 / 6 (now) / *7 / 8 / 9 / 10
-! The floors come from, or go to, your simple Rooms.
+! The floors come from, or go to, your simple rooms.
 b Rebuild / Never mind
 > roomDo
 yes Dust and hammers|Family Rooms: 4 of 10 floors. One guest slept through all of it.
@@ -37640,7 +37640,7 @@ ask Suites|A bath with feet. A robe with weight. A minibar with a mortgage.
 - Earns=Three times as much, if you have the stars
 - Changing one floor=$26,009
 f Floors with these rooms: 0 / 1 (now) / *2 / 3 / 4 / 5 / 6 / 7 / 8 / 9 / 10
-! The floors come from, or go to, your simple Rooms.
+! The floors come from, or go to, your simple rooms.
 b Rebuild / Never mind
 > roomDo
 yes Dust and hammers|Suites: 5 of 10 floors. One guest slept through all of it.
@@ -37824,7 +37824,7 @@ ask Inside Cabins|No window. You learn a lot about yourself.
 - Earns=The least for each floor
 - Changing one floor=$1,589,428
 f Floors with these rooms: 0 / 1 / 2 / 3 / 4 / 5 / 6 (now) / *7 / 8 / 9 / 10
-! The floors come from, or go to, your sea-View Cabins.
+! The floors come from, or go to, your sea-view cabins.
 b Rebuild / Never mind
 > roomDo
 yes Dust and hammers|Inside Cabins: 3 of 10 floors. One guest slept through all of it.
@@ -37835,7 +37835,7 @@ ask Sea-View Cabins|A round window full of gray, then suddenly a dolphin.
 - Earns=Half as much again
 - Changing one floor=$1,589,428
 f Floors with these rooms: 0 / 1 / 2 / 3 / 4 / 5 / 6 (now) / *7 / 8 / 9 / 10
-! The floors come from, or go to, your inside Cabins.
+! The floors come from, or go to, your inside cabins.
 b Rebuild / Never mind
 > roomDo
 yes Dust and hammers|Sea-View Cabins: 4 of 10 floors. One guest slept through all of it.
@@ -37846,7 +37846,7 @@ ask Balcony Suites|A butler, a balcony and a small, private seagull.
 - Earns=Three times as much, if you have the stars
 - Changing one floor=$1,589,428
 f Floors with these rooms: 0 / 1 (now) / *2 / 3 / 4 / 5 / 6 / 7 / 8 / 9 / 10
-! The floors come from, or go to, your inside Cabins.
+! The floors come from, or go to, your inside cabins.
 b Rebuild / Never mind
 > roomDo
 yes Dust and hammers|Balcony Suites: 5 of 10 floors. One guest slept through all of it.
@@ -38028,7 +38028,7 @@ ask Inside Cabins|No window. You learn a lot about yourself.
 - Earns=The least for each floor
 - Changing one floor=$1,589,428
 f Floors with these rooms: 0 / 1 / 2 (now) / *3 / 4 / 5 / 6 / 7 / 8 / 9 / 10 / 11
-! The floors come from, or go to, your balcony Suites.
+! The floors come from, or go to, your balcony suites.
 b Rebuild / Never mind
 > roomDo
 yes Dust and hammers|Inside Cabins: 4 of 11 floors. One guest slept through all of it.
@@ -38039,7 +38039,7 @@ ask Sea-View Cabins|A round window full of gray, then suddenly a dolphin.
 - Earns=Half as much again
 - Changing one floor=$1,589,428
 f Floors with these rooms: 0 / 1 / 2 / 3 / 4 (now) / *5 / 6 / 7 / 8 / 9 / 10 / 11
-! The floors come from, or go to, your inside Cabins.
+! The floors come from, or go to, your inside cabins.
 b Rebuild / Never mind
 > roomDo
 yes Dust and hammers|Sea-View Cabins: 5 of 11 floors. One guest slept through all of it.
@@ -38050,7 +38050,7 @@ ask Balcony Suites|A butler, a balcony and a small, private seagull.
 - Earns=Three times as much, if you have the stars
 - Changing one floor=$1,589,428
 f Floors with these rooms: 0 / 1 / 2 / 3 (now) / *4 / 5 / 6 / 7 / 8 / 9 / 10 / 11
-! The floors come from, or go to, your sea-View Cabins.
+! The floors come from, or go to, your sea-view cabins.
 b Rebuild / Never mind
 > roomDo
 yes Dust and hammers|Balcony Suites: 6 of 11 floors. One guest slept through all of it.
@@ -38239,7 +38239,7 @@ ask Inside Cabins|No window. You learn a lot about yourself.
 - Earns=The least for each floor
 - Changing one floor=$190,731
 f Floors with these rooms: 0 / 1 / 2 / 3 / 4 / 5 / 6 (now) / *7 / 8 / 9 / 10
-! The floors come from, or go to, your sea-View Cabins.
+! The floors come from, or go to, your sea-view cabins.
 b Rebuild / Never mind
 > roomDo
 yes Dust and hammers|Inside Cabins: 3 of 10 floors. One guest slept through all of it.
@@ -38250,7 +38250,7 @@ ask Sea-View Cabins|A round window full of gray, then suddenly a dolphin.
 - Earns=Half as much again
 - Changing one floor=$190,731
 f Floors with these rooms: 0 / 1 / 2 / 3 / 4 / 5 / 6 (now) / *7 / 8 / 9 / 10
-! The floors come from, or go to, your inside Cabins.
+! The floors come from, or go to, your inside cabins.
 b Rebuild / Never mind
 > roomDo
 yes Dust and hammers|Sea-View Cabins: 4 of 10 floors. One guest slept through all of it.
@@ -38261,7 +38261,7 @@ ask Balcony Suites|A butler, a balcony and a small, private seagull.
 - Earns=Three times as much, if you have the stars
 - Changing one floor=$190,731
 f Floors with these rooms: 0 / 1 (now) / *2 / 3 / 4 / 5 / 6 / 7 / 8 / 9 / 10
-! The floors come from, or go to, your inside Cabins.
+! The floors come from, or go to, your inside cabins.
 b Rebuild / Never mind
 > roomDo
 yes Dust and hammers|Balcony Suites: 5 of 10 floors. One guest slept through all of it.
