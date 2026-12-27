@@ -1007,7 +1007,8 @@ const H={
  tab:x=>{const c=C();if(c.prison&&c.alive&&JAIL_TABS.includes(x)){ui.modal={kicker:"Inmate",title:"You're in prison",tone:"no",art:"handcuffs",
   body:`Your ${TAB_NAMES[x].toLowerCase()} will have to wait until you're out. ${c.prison.left>=60?"You're serving life.":`${c.prison.left} year${c.prison.left===1?"":"s"} left.`} Everything you can do inside is under Prison.`};renderMain();return}
   ui.stack=[{id:x}];ui.out=null;ui.confirm=null;ui.menu=null;ui.favEdit=false;renderMain();$("pgbody").scrollTop=0},
- go:x=>{const[id,arg]=split(x);push(id,arg||undefined)},
+ // Some pages roll something the first time they open (companies for sale, seats on a higher court, inmates). Saving keeps a restart from rolling it again.
+ go:x=>{const[id,arg]=split(x);push(id,arg||undefined);if(!ui.blank&&!ui.setup)save()},
  wr:x=>{ui.buy=null;if(x==="cancel"){renderMain();return}const r=writeAct(x);if(r.ok||r.ask)save();out(r)},
  fameact:x=>{ui.buy=null;if(x==="cancel"){renderMain();return}out(fameAction(x))},
  jud:x=>{const f=ui.buy?.form||[],v={};for(const q of f){const e=document.getElementById(q.id);if(e)v[q.id]=e.value}ui.buy=null;if(x==="cancel"){renderMain();return}const r=judAction(x,v),t=top();

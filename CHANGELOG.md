@@ -3,9 +3,10 @@
 Everything that has changed in TrueLife, newest first. **Rule:** every push to GitHub adds an entry here covering everything changed in the whole conversation since the previous entry (see `CLAUDE.md`).
 
 ## Handoff (keep this block current; rewrite it on every push)
-_Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
+_Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- Stress test of the whole game (2026-12-27, newest entry): no crash in over 700,000 business and judge actions. Four small bugs fixed on web.
 - **Record labels and publishers play their own way (web only):** find unknowns, sign them, pay for their work, build buzz, tours or film rights, contracts that run out. `TAL`, the `tal...` functions and `BIZ_PLAY.recordlabel` / `.publishing` in `web/src/work.js`. Test: `web/test/talent.js`.
 - **Eight food businesses play their own way (web only):** menu, chef, food rating, critics, spot, and one special thing each. `KITCH`, the `kit...` functions and the shared `BIZ_PLAY` entry in `web/src/work.js`. Test: `web/test/kitchens.js`. Chocolate and soft drinks still play the ordinary way.
 - **Skills are easier to learn young (web only, 2026-12-26):** `LEARN` in `web/src/engine.js` is the one curve. Anything that teaches a skill must go through `learnTo`/`learnGain`, and any prompt that promises a gain uses `learnText`. Test: `web/test/learning_age.js`.
@@ -187,6 +188,7 @@ _Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - See the build and test status above.
 
 ### Next steps (in priority order)
+0c. Swift: when `TAL` and `JUD` are ported, bring the contract and full-stop fixes of 2026-12-27 along (newest entry).
 0b. Give the other businesses their own way to play, in batches the owner approves: the rest of the plan. Swift: port `KITCH` (kitchens) and `TAL` (talent) in a later iPhone batch.
 0a. Swift: port the learning-by-age curve (`LEARN`, `learnTo`, `learnText`, `learnWord`) and its uses in the next iPhone batch.
 0. iPhone, next batch: `Directing.swift` still wipes a debt when a film you paid for comes out (`max(0, c.money + got ...)`), and `MenuScreens.swift` shows saved and past lives in the current life's currency. Port the age rules too: `COND_AGE` (`Aging.swift`), `EV_WHO` and `EV_NOPET` (`Events.swift`), small-child texts (`Actions.swift`) and no "Swap numbers" under 10 (`Meet.swift`).
@@ -222,6 +224,28 @@ _Last updated: 2026-12-26 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Fixed (stress test of every path, 2026-12-27) – 2026-12-27, Claude
+**What the owner asked for:** "Push all of that live and run stressful playtests and test all paths and logic please."
+
+**What changed for the player:**
+- Record labels and publishers: when several contracts ended in the same year, only one person came to talk and the rest sat unable to work, sometimes for years. Now up to three come to your desk that year. Anyone beyond that agrees to one more year on the same terms, with one line in the life story. If nobody could talk (prison, a board vote), the old contract runs one more year.
+- Judge cases no longer read "at 6:05 p.m.. Reddy".
+- The streaming manager's news no longer ends in two full stops when a show's title ends in one.
+- Closing the game right after opening a page can no longer reroll what it showed: companies for sale, industry demand, an open seat on a higher court, prison inmates.
+
+**How it works (code):**
+- Web: `web/src/work.js` → `talFirst` (three talks, the rest get `left=1`), `talSettle` (contracts nobody settled run on), `judFill` (drops a doubled full stop), `stManager` news line. `web/src/ui.js` → `go` saves after opening a page, unless no life has been started.
+- Swift: none.
+- No new save fields.
+
+**Web ↔ Swift parity:** web only (Swift TODO: with `TAL` and `JUD`).
+
+**Tests:** The whole web suite (172 test files) passed on the live version before the fixes, apart from three that could not find repository files in the copied folder they ran in and `work.js` (gift car, fails by chance); all four pass now. After the fixes, 19 test files were run, all passing except `news_cards.js`, which failed once by chance and then passed three times in a row. Three new checks, in `talent.js` and `judge.js`. Stress runs: engine-only play of all 90 businesses and the judge, including hired CEOs, public companies, up to 200 locations, prison and heirs, plus random taps on the real screens for business, judge, acting, directing, crime and family. High against low for each of the 8 stats: high is better for average wealth in every one.
+
+**Files touched:** CHANGELOG.md, web/src/work.js, web/src/ui.js, web/dist/index.html, web/test/talent.js, web/test/judge.js.
+
+**Not done / follow-ups:** None.
 
 ### Added (Record labels and publishers play their own way) – 2026-12-26, Claude
 **What the owner asked for:** every kind of business should play differently, "so players are more inclined to try different business paths". This is the talent batch of the plan.

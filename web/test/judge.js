@@ -95,4 +95,5 @@ for(const k of["appeal","truth"]){await dev("judge|back|"+k);await fits("dev "+k
 await dev("judge|board");await fits("dev board");await okay();
 await ev(`dev.open=true;renderDev()`);await p.selectOption("#devtest","1");await p.click('#dev [data-x="judge|test"]');await fits("dev test");ok("dev: test of character",await ev(`S.pending?.kind==="judp"`));await ev(`S.pending=null;0`);
 await dev("judge|seat|1");await dev("judge|term");await fits("dev term");await ev(`S.pending=null;fresh({age:10});show()`);await dev("judge|papers");ok("dev: too young says so",await ev(`!C().jud?.top&&/Jump to age/.test($("dev").textContent)`));
+ok("no double full stop after p.m.",await ev(`judFill("Stopped at {TIME}. {D} left.",{TIME:"6:05 p.m.",D:"Ana"})==="Stopped at 6:05 p.m. Ana left."`));
 ok("no page errors",errs.length===0,errs.slice(0,5));console.log(f?f+" FAILED":"ALL PASS");await b.close();process.exit(f?1:0)})().catch(e=>{console.error((e.stack||'').match(/judge\.js:\d+:\d+/)?.[0],e.message.slice(0,600));process.exit(1)});
