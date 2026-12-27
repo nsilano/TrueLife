@@ -122,7 +122,10 @@ public final class Game {
 
     // MARK: Random
     var kidPay: String? = nil
-    func rnd() -> Double { s.rng.next() }
+    var devBizLast = ""
+    /// Set only by tests: every roll gives this instead of chance.
+    var flat: Double? = nil
+    func rnd() -> Double { flat ?? s.rng.next() }
     func ri(_ a: Int, _ b: Int) -> Int { a + Int(floor(rnd() * Double(b - a + 1))) }
     func ch(_ p: Double) -> Bool { rnd() < p }
     func pick<T>(_ a: [T]) -> T? { a.isEmpty ? nil : a[Int(floor(rnd() * Double(a.count)))] }

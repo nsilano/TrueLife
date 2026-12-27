@@ -118,6 +118,16 @@ struct Tour {
         add("biz_company") { g.c.money = 90_000_000; g.c.job = nil; _ = g.bizAction("found|coffee"); _ = g.bizAction("foundDo|coffee"); clean(); store.navRequest = .biz("company"); store.changed() }
         open("biz_staff", .biz("staff"))
         for i in 0..<3 { add("biz_year_\(i)") { g.c.st.health = 90; store.ageUp() } }
+        // Businesses with their own way to play: the company page, each page of theirs and a few prompts
+        for (id, cheat, pages, asks) in [("cinema", "", 3, 5), ("cars", "", 2, 5), ("coffee", "", 2, 5), ("recordlabel", "star", 3, 5), ("streaming", "s50", 7, 8)] {
+            func rows() -> [PageRow] { (g.bizPlayBlocks ?? []).compactMap { if case .row(let r) = $0 { return r }; return nil } }
+            add("bizplay_" + id) { g.c.age = 35; _ = g.devBizOpen(id); if !cheat.isEmpty { _ = g.devBizPlay(cheat) }; clean(); store.navRequest = .biz("company"); store.changed() }
+            for k in 0..<pages { add("bizplay_\(id)_page_\(k)") { if let r = rows().filter({ !$0.to.isEmpty })[safe: k] { store.navRequest = .page(r.to); store.changed() } } }
+            for k in 0..<asks { add("bizplay_\(id)_ask_\(k)") { if let r = rows().filter({ $0.act.hasPrefix("biz:pl_") && !$0.off })[safe: k] { store.run { g.pageAct(r.act) } } } }
+        }
+        add("biz_event") { _ = g.devBizEvent("next"); store.changed() }
+        add("biz_facilities") { _ = g.devBizOpen("grocery"); clean(); store.run { g.bizAction("facilities") } }
+        add("biz_hire") { store.run { g.bizAction("hire") } }
         // Movie director
         add("dir_home") { life(32); g.c.dir = nil; g.c.biz = nil; g.c.job = nil; _ = g.devMaxDir(); store.navRequest = .director("home"); store.changed() }
         open("dir_scripts", .director("scripts")); open("dir_films", .director("films"))

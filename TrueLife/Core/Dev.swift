@@ -128,6 +128,61 @@ extension Game {
         for k in b.staff.indices { b.staff[k].morale = 100; b.staff[k].skill = 100 }
         c.biz = b; return R("Company bars maxed out.")
     }
+    /// Any business for free, with money in the bank.
+    public func devBizOpen(_ id: String) -> Result {
+        guard let i = bizIndustries.first(where: { $0.id == id }) else { return NO("Pick a business.") }
+        if c.age < 18 { return NO("Jump to age 18 or older first.") }
+        if !c.alive { return NO("This life is over.") }
+        if c.job != nil { endJob() }
+        c.prison = nil; c.fugitive = false; c.retired = false; c.biz = nil
+        bizCreate(i.id, bizName(i.id), 1, jsRound(bizK(Business(ind: i.id, name: "", locs: 1, capital: 0, invest: 0)) * 3), bizPx(i.cost), kind: 0)
+        c.biz?.years = 1; s.pending = nil; s.pq = []
+        return R("You now run \(c.biz!.name), \(bizKind(i)), for free. Capital: \(Fmt.money(c.biz!.capital)).")
+    }
+    public func devBizCash() -> Result {
+        guard let b = c.biz else { return NO("You don't run a company.") }
+        let n = jsRound(bizK(b) * 3); c.biz?.capital += n; return R("Company capital +\(Fmt.money(n)).")
+    }
+    /// The yearly prompts this company can get, its own first.
+    private var devBizPrompts: [JSON] {
+        guard let b = c.biz else { return [] }
+        let own = bizPrompts.filter { let need = $0["need"].string; return need == "p:" + b.ind || need.hasPrefix("food:") && foodQ(b) != nil }, ids = Set(own.map { $0["id"].string })
+        return (own + T("BIZ_PROMPTS").array.filter { !ids.contains($0["id"].string) && bizFits($0, b) }).filter { !$0["crew"].bool || !b.staff.isEmpty }
+    }
+    public var devBizList: [(String, String)] { devBizPrompts.map { ($0["id"].string, $0["t"].string) } }
+    /// `id` "next" steps through the list.
+    public func devBizEvent(_ id: String) -> Result {
+        if c.biz == nil { return NO("Open a business first.") }
+        let L = devBizPrompts; guard !L.isEmpty, let x = id == "next" ? L[((L.firstIndex { $0["id"].string == devBizLast } ?? -1) + 1) % L.count] : L.first(where: { $0["id"].string == id }) else { return NO("Pick an event.") }
+        devBizLast = x["id"].string; s.pending = nil; s.pq = []; bizPrompt(x); return R("Showing \"\(x["t"].string)\".")
+    }
+    public var devFoods: [(String, String)] { c.biz.flatMap { foodQ($0) } == nil ? [] : T("FOOD_SUP").pairs.map { ($0.0, $0.1[0].string) } }
+    public func devBizFood(_ k: String) -> Result {
+        let F = T("FOOD_SUP")[k]; guard var b = c.biz, !F.isNull, foodQ(b) != nil else { return NO("This company doesn't sell food.") }
+        if foodShop(b) { b.sup = k } else { for i in b.products.indices { b.products[i].sup = foodSup(b, b.products[i].type, k) } }
+        c.biz = b; return R("Food now comes from \(F[0].string).")
+    }
+    /// "biz", "mba", "field" (what this company needs) or "none".
+    public func devDegree(_ k: String) -> Result {
+        let i = c.biz.map { bizInd($0.ind) }
+        func have(_ id: String, _ name: String, _ field: String, _ level: Int) { if !c.ed.degrees.contains(where: { $0.id == id && $0.field == field }) { c.ed.degrees.append(Degree(id: id, name: name, field: field, level: level)) } }
+        if k == "none" { c.ed.degrees = []; c.ed.degree = nil }
+        else {
+            if k == "field" && i == nil { return NO("Open a business first.") }
+            c.ed.diploma = true; have("bachelor", "Bachelor's degree", k == "field" ? bizStudy(i!).first ?? "Business" : "Business", 3)
+            if k == "mba" { have("mba", "MBA", "Business", 4) }
+            c.ed.degree = c.ed.degrees.last?.field
+        }
+        return R((k == "none" ? "All degrees removed." : "Degree added.") + (i.map { " Know-how is now \(bizKnow($0))/100." } ?? ""))
+    }
+    public var devField: String? { c.biz.flatMap { bizStudy(bizInd($0.ind)).first } }
+    public var devDegrees: String { c.ed.degrees.isEmpty ? "none" : c.ed.degrees.map { $0.name + ($0.id == "mba" ? "" : " in " + $0.field) }.joined(separator: ", ") }
+    /// Shortcuts a business with its own way to play adds.
+    public var devBizPlays: [(String, String)] { c.biz.map { T("BIZ_PLAY")[$0.ind]["dev"].pairs.map { ($0.0, $0.1[0].string) } } ?? [] }
+    public func devBizPlay(_ k: String) -> Result {
+        guard var b = c.biz, let P = bizPlayOn(&b) else { return NO("That isn't available.") }
+        let t = P.dev(self, &b, k); c.biz = b; return R(t)
+    }
     public func devLicense() -> Result { c.license = true; return R("You now have a driver's license.") }
     public func devClearRecord() -> Result { c.record = 0; c.hist = nil; c.fugitive = false; return R("Criminal record cleared.") }
     public func devDiploma() -> Result {

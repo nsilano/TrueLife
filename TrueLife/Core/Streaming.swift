@@ -8,9 +8,10 @@ import Foundation
 public struct StTitle: Codable, Equatable {
     public var id: String, t: String, g: String, q: Int, pop: Int, age = 0
     public var film: Bool? = nil, star: Bool? = nil, own: Bool? = nil, mine: Bool? = nil, ex: Bool? = nil, wk: Bool? = nil, out: Bool? = nil, keep: Bool? = nil
-    public var left: Int? = nil, was: Int? = nil, spent: Int? = nil, earn: Int? = nil, cast: Int? = nil, sn: Int? = nil, won: Int? = nil, cut: Double? = nil
+    public var left: Int? = nil, was: Int? = nil, spent: Int? = nil, earn: Int? = nil, cast: Int? = nil, sn: Int? = nil, won: Int? = nil
+    public var cut: Double? = nil
 }
-public struct StProd: Codable, Equatable { public var t = "", g: String, film: Bool, bud: Int, star: Int, sn = 1, cost = 0, wk = false, of: String? = nil, q: Int? = nil }
+public struct StProd: Codable, Equatable { public var g: String, film: Bool, bud: Int, star: Int, t = "", sn = 1, cost = 0, wk = false, of: String? = nil, q: Int? = nil }
 /// A country you're in: subscribers per plan, how known you are, the week it opened this year, and its own price.
 public struct StLand: Codable, Equatable { public var n: String, s: [Double], a: Double, w: Int? = nil, pm: Double? = nil, rev: Int? = nil }
 public struct StRival: Codable, Equatable { public var id: String, st: Double, lv = 1.0, s: [String: Double] = [:] }
@@ -33,7 +34,7 @@ final class StTables {
         land = Dictionary(uniqueKeysWithValues: j["land"].pairs.map { n, x in (n, StPlace(n: n, hh: x["hh"].double, tol: x["tol"].double, ad: x["ad"].double, lang: x["lang"].string, reg: x["reg"].string, cost: x["cost"].double, love: x["love"].strings, need: x["need"].double)) })
     }
 }
-struct StYear { var sales = 0.0, rev = 0.0, ads = 0.0, join = 0.0, left = 0.0, swap = 0.0, bill = 0.0, ops = 0.0, earn: [String: Double] = [:], cost: [(String, Double)] = [], costs = 0, mk: [StLand], riv: [StRival] }
+struct StYear { var mk: [StLand], riv: [StRival], sales = 0.0, rev = 0.0, ads = 0.0, join = 0.0, left = 0.0, swap = 0.0, bill = 0.0, ops = 0.0, earn: [String: Double] = [:], cost: [(String, Double)] = [], costs = 0 }
 struct StLeave { var shows: Double, price: Double, service: Double, rivals: Double, you: Double; var all: Double { shows * price * service * rivals * you } }
 
 extension Game {
@@ -164,9 +165,11 @@ extension Game {
             k.w = nil; k.rev = jsRound((rev + ads) * U); out.mk[i] = k; for (j, r) in who.enumerated() { out.riv[r].s[n] = rs[j] }
         }
         out.sales = (out.rev + out.ads) * U; for k in out.earn.keys { out.earn[k]! *= U }
-        let o = stOwnShare(b), host: Double = out.bill * U * (stHost(b)[1].double * (1 - o) + 0.45 * o), phone: Double = p.app.contains("phone") ? out.rev * U * 0.08 : 0
+        // The bill is for the audience you have when the year ends.
+        var end = b; if real { end.stream?.mk = out.mk }
+        let o = stOwnShare(end), host: Double = out.bill * U * (stHost(b)[1].double * (1 - o) + 0.45 * o), phone: Double = p.app.contains("phone") ? out.rev * U * 0.08 : 0
         let office: Double = out.sales * 0.1 + phone + Double(stM(b, 0.35) * p.app.count + stM(b, 2) * p.dc), stars = p.titles.reduce(0.0) { $0 + (out.earn[$1.id] ?? 0) * ($1.cut ?? 0) }
-        out.cost = [("Shelf", Double(stLibCost(b))), ("Shows and films", Double(p.spent)), ("Streaming", host), ("Countries", out.ops * U), ("Advertising", Double(stAdMoney(b))), ("App and office", office),
+        out.cost = [("Shelf", Double(stLibCost(end))), ("Shows and films", Double(p.spent)), ("Streaming", host), ("Countries", out.ops * U), ("Advertising", Double(stAdMoney(b))), ("App and office", office),
                     ("Subtitles and dubs", Double(stDubCost(b, p.dub))), ("Keeping people", p.help == true ? out.sales * 0.02 : 0), ("Star shares", stars)]
         out.costs = jsRound(out.cost.reduce(0.0) { $0 + $1.1 }); return out
     }
@@ -347,7 +350,7 @@ extension Game {
     /// What an heir does with it: keeps the shows fresh, makes one of their own, and opens a country when there's money.
     func stAuto(_ b: inout Business) {
         guard let h = b.heir else { return }
-        b.stream?.renew = 1; b.stream?.price = 2; b.stream?.mgr = max(b.stream?.mgr ?? 0, 1); b.stream?.host = max(1, b.stream?.host ?? 1)
+        var p = stRunOf(b); p.renew = 1; p.price = 2; p.mgr = max(p.mgr, 1); p.host = max(1, p.host); b.stream = p
         if h.ready < 50 || b.capital < stM(b, 8) { return }
         var x = StProd(g: pickS(stJ["genre"].keys), film: ch(0.5), bud: 1, star: 0); x.cost = stOrigCost(b, x)
         if stRunOf(b).prod.isEmpty && b.capital > x.cost * 4 { x.t = stOwnName(&b, x.g, x.film); b.capital -= x.cost; b.stream?.spent += x.cost; b.stream?.prod.append(x) }

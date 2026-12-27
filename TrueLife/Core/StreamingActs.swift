@@ -354,7 +354,7 @@ final class BizStreaming: BizPlay {
         case "world": for n in g.stNew(b) { b.stream?.mk.append(StLand(n: n, s: [0, 0, 0], a: 0.3)) }; return "Open in all \(g.stRunOf(b).mk.count) countries."
         case "offers": var p = g.stRunOf(b); g.stOffers(&p); b.stream = p; return "\(p.offers.count) new shows are up for license."
         case "hit":
-            let t = g.stOwnName(&b, "Drama", false); g.stRelease(&b, StProd(t: t, g: "Drama", film: false, bud: 2, star: 1)); let i = g.stRunOf(b).titles.count - 1
+            let t = g.stOwnName(&b, "Drama", false); g.stRelease(&b, StProd(g: "Drama", film: false, bud: 2, star: 1, t: t)); let i = g.stRunOf(b).titles.count - 1
             b.stream?.titles[i].q = 92; b.stream?.titles[i].pop = 95; return "\(t) is out, with a quality of 92."
         case "expire": var n = 0; for i in g.stRunOf(b).titles.indices where b.stream?.titles[i].mine != true { b.stream?.titles[i].left = 1; n += 1 }; return "\(n) licenses end when this year does."
         case "war": for i in g.stRunOf(b).riv.indices { b.stream?.riv[i].lv = 0.7 }; return "Every rival cut its prices by 30%."

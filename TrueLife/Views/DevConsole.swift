@@ -116,6 +116,30 @@ struct DevConsole: View {
                     pickMenu("Test of character", g.devTests.enumerated().map { ("\($0.offset)", $0.element) }) { k in go { g.devJudge("test|" + k) }; if g.s.pending != nil { open = false } }
                 }
 
+                head("Business")
+                Text(store.c.biz.map { "\($0.name) · \(g.bizInd($0.ind).name) · know-how \(g.bizKnow(g.bizInd($0.ind)))/100" } ?? "No company yet").font(Theme.font(12)).foregroundStyle(Theme.muted)
+                pickMenu("Open one free", g.bizIndustries.map { ($0.id, $0.name) }.sorted { $0.1 < $1.1 }) { k in go { g.devBizOpen(k) } }
+                if store.c.biz != nil {
+                    FlowRow {
+                        pickMenu("Show event", g.devBizList) { k in go { g.devBizEvent(k) }; if g.s.pending != nil { open = false } }
+                        chip("Next event") { go { g.devBizEvent("next") }; if g.s.pending != nil { open = false } }
+                        chip("Fill company bank") { go { g.devBizCash() } }
+                        chip("Max company bars") { go { g.devMaxBiz() } }
+                        ForEach(g.devBizPlays, id: \.0) { x in chip(x.1) { go { g.devBizPlay(x.0) }; if g.s.pending != nil { open = false } } }
+                    }
+                }
+                if !g.devFoods.isEmpty {
+                    Text("Food supplier").font(Theme.font(12)).foregroundStyle(Theme.muted)
+                    FlowRow { ForEach(g.devFoods, id: \.0) { x in chip(x.1) { go { g.devBizFood(x.0) } } } }
+                }
+                Text("Degrees: \(g.devDegrees)").font(Theme.font(12)).foregroundStyle(Theme.muted)
+                FlowRow {
+                    chip("Business degree") { go { g.devDegree("biz") } }
+                    chip("MBA") { go { g.devDegree("mba") } }
+                    if let f = g.devField { chip("Degree in \(f)") { go { g.devDegree("field") } } }
+                    chip("No degrees") { go { g.devDegree("none") } }
+                }
+
                 head("Social media potential")
                 Text("Now: \(store.c.social.tier.flatMap { Game.socTiers[$0]?.name } ?? "Not rolled yet")\(store.c.social.broke == true ? " · big break used" : "")").font(Theme.font(12)).foregroundStyle(Theme.muted)
                 FlowRow {
@@ -126,7 +150,6 @@ struct DevConsole: View {
                 head("Quick fixes")
                 FlowRow {
                     chip("Max stats") { go { g.devMaxStats() } }
-                    chip("Max company bars") { go { g.devMaxBiz() } }
                     chip("Max director bars") { go { g.devMaxDir() } }
                     chip("Get license") { go { g.devLicense() } }
                     chip("Diploma") { go { g.devDiploma() } }

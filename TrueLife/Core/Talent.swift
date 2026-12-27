@@ -163,7 +163,7 @@ extension Game {
             b.capital += r - n; b.tal?.mine = c.age; b.tal?.back += jsRound(Double(r) * 0.16); bizBrand(&b, Double(jsRound(Double(q - 45) / 5)))
             if q >= 60 { _ = publicFameChange(jsRound(Double(q - 50) / 10)) }
             add("mood", q >= 50 ? 6 : -4); var x = s; learnTo(&x, 4); c.skills[key] = x; let (h, l) = talTell(q)
-            return q >= 45 ? bizDone(h, "\"\(t)\" by you: \(q)/100. \(l) It brought in \(Fmt.money(r)).") : R("\"\(t)\" by you: \(q)/100. \(l) It brought in \(Fmt.money(r)).", title: h, tone: "no")
+            return q >= 45 ? bizDone(h, "\"\(t)\" by you: \(q)/100. \(l) It brought in \(Fmt.money(r)).") : Result(m: "\"\(t)\" by you: \(q)/100. \(l) It brought in \(Fmt.money(r)).", ok: false, title: h, tone: "no")
         case "gear", "gearDo":
             let G = K["gear"][arg], l = talGear(b, arg), n = jsRound(k * talT["up"][l].double); if G.isNull { return bizNo("That isn't available.") }
             let now = G[1][l].string
@@ -264,7 +264,7 @@ final class BizTalent: BizPlay {
     override func year(_ g: Game, _ b: inout Business, _ m: BizMarket) -> BizTurn { g.talSettle(&b, m) }
     override func plan(_ g: Game, _ b: Business) -> (rev: Int, cogs: Int) {
         let p = g.talRun(b)
-        var L = p.acts.filter { $0.left > 0 && ($0.proj != nil || p.boss) }.map { a in let w = a.proj ?? TalPlan(t: "", money: "mid", how: "safe"); return TalRow(a: a, w: w, q: 0, d: g.talPull(b, a, w, max(0, min(100, g.talHope(b, a, w)))), fee: g.talFee(b, w) * (a.proj != nil ? 1 : 1.15)) }
+        var L = p.acts.filter { $0.left > 0 && ($0.proj != nil || p.boss) }.map { a in let w = a.proj ?? TalPlan(t: "", money: "mid", how: "safe"); return TalRow(a: a, w: w, q: 0, d: g.talPull(b, a, w, Double(clamp(g.talHope(b, a, w)))), fee: g.talFee(b, w) * (a.proj != nil ? 1 : 1.15)) }
         g.talSales(b, g.bizMarket(), &L); let m = g.talMoney(L); return (jsRound(m.rev) + p.back, jsRound(m.cost))
     }
     override func auto(_ g: Game, _ b: inout Business) {

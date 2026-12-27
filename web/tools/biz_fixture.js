@@ -1,0 +1,41 @@
+// Writes Tests/Fixtures/business.txt: every business with its own way to play, run for a few years with fixed luck: its pages, prompts, buttons and yearly results.
+// The Swift tests walk the same path and must get the same lines. Run after changing BIZ_PLAY or its functions: node web/tools/biz_fixture.js
+const fs=require("node:fs"),path=require("node:path"),root=path.join(__dirname,"../..");
+const page=fs.readFileSync(root+"/web/dist/index.html","utf8"),code=page.slice(page.indexOf("const CONTENT ="),page.lastIndexOf("try{\n S=load();"));
+const ids=/Object\.assign\(SCREENS,\{fleetcars[^}]*\}/.exec(code)[0].match(/biz\w+:biz\w+Screen/g).map(x=>x.split(":"));
+const swap=code
+ .replace(/^function rnd\(\)\{.*$/m,"let FLAT=.5,ROWS=[];function rnd(){return FLAT}")
+ .replace(/^const esc=.*$/m,"const esc=s=>String(s);")
+ .replace(/^const statRow=.*$/m,'const statRow=(l,v)=>"\\nstat "+l+"="+v+"\\n";')
+ .replace(/^const il=.*$/m,'const il=(l,v)=>"\\nfact "+l+"="+v+"\\n";')
+ .replace(/^const sec=.*$/m,'const sec=t=>"\\n# "+t+"\\n";')
+ .replace(/^function li\(o\)\{/m,'function li(o){ROWS.push(o);return"\\nrow "+[o.title,o.t2||"",o.sub||"",o.bar??"",o.off?"off":"",o.end||""].join("|")+"\\n"}function liOld(o){')
+ .replace(/^const card=\(title.*$/m,'const card=(t,x)=>(t?"\\n## "+t+"\\n":"")+x;');
+const make=`
+{const OUT=[],say=x=>OUT.push(x),PAGES={${ids.map(([a,b])=>a+":"+b).join(",")}};
+const text=h=>{for(const x of String(h).replace(/<\\/(div|p|h4)>/g,"\\n").replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").split("\\n"))if(x.trim())say(x.trim())};
+let n=0;const LUCK=[.5,.12,.88,.31,.67,.02,.97];const luck=()=>{FLAT=LUCK[n++%LUCK.length]};
+const market=k=>{const c=C();S.bizM={age:c.age,who:c.first+c.last,at:c.biz?.at||c.country,sale:[],d:{},c:{},n:{}};for(const i of BIZ_IND){S.bizM.d[i.id]=40+k*15;S.bizM.c[i.id]=60-k*12;S.bizM.n[i.id]=0}};
+const show=r=>{const a=r.ask;if(!a)return say((r.ok?"yes ":"no ")+(r.title||r.modal?.title||"")+"|"+r.m);
+ say("ask "+a.title+"|"+a.desc);for(const [k,v] of a.rows||[])say("- "+k+"="+v);for(const [k,v] of a.meters||[])say("m "+k+"="+v);for(const f of a.form||[])say("f "+f.label+": "+(f.opts?f.opts.map(o=>(String(o[0])===String(f.val)?"*":"")+o[1]).join(" / "):f.val));if(a.warn)say("! "+a.warn);say("b "+a.buttons.map(x=>x[0]).join(" / "))};
+const run=(id,kind,at,years)=>{
+ newLife("Ana","Reed","female",{country:"United States"});const c=C();c.people=[];c.age=40;c.money=1e8;c.st={...c.st,smarts:70,charm:60,mood:60,health:70,energy:100};c.karma=50;c.stress=20;c.fit=50;c.job=null;S.pending=null;S.pq=[];c.actor=null;c.dir=null;c.biz=null;
+ say("=== "+id+" "+kind+" "+at);market(1);n=0;FLAT=.5;const P=BIZ_PLAY[id];bizCreate(id,"Test Co",P.fixed?1:3,40000000,1000,null,at,kind);const b=c.biz;
+ b.perf=55;b.staff=[0,1,2,3,4,5,6,7].map(k=>({id:"w"+k,name:"Kim Lee",role:bizInd(id).roles[k%3],morale:50+k,skill:40+k*5}));b.crew=0;b.rev=6000000;b.brand=20;b.up=60;market(1);
+ for(let y=0;y<years;y++){
+  say("--- year "+y);const todo=[];ROWS=[];text(P.screen(b));todo.push(...ROWS);
+  for(const t of ROWS.filter(o=>o.a==="go"&&PAGES[o.x.split("|")[0]]&&o.x!=="bizfoods")){ROWS=[];const [p,x]=t.x.split("|"),s=PAGES[p](x);say("page "+s.title);text(s.html);todo.push(...ROWS)}
+  let k=y;for(const o of todo.filter(o=>o.a==="biz"&&o.x.startsWith("pl_")&&!o.off)){k++;luck();let [op,x]=o.x.slice(3).split("|");say("> "+op);let r=P.act(b,op,x,{});
+   for(let d=0;d<3;d++){show(r);const L=(r.ask?.buttons||[]).filter(x=>String(x[1]).startsWith("pl_"));if(!L.length)break;const go=L[k%L.length],v={};for(const f of r.ask.form||[])v[f.id]=f.opts?String(f.opts[k%f.opts.length][0]):f.val;[op,x]=go[1].slice(3).split("|");say("> "+op);luck();r=P.act(b,op,x,v)}}
+  luck();say("capital "+b.capital+" value "+(P.assets?P.assets(b):0)+" tip "+(P.tip?P.tip(b):""));const g=P.plan(b);say("plan "+Math.round(g.rev)+" "+Math.round(g.cogs));
+  say("rates "+[P.rent,P.open,P.pay,P.size].map(f=>f?f(b).toFixed(4):"1.0000").join(" "));
+  const Y=P.year(b,S.bizM);say("turn "+Math.round(Y.rev)+" "+Math.round(Y.cogs)+" "+Math.round(Y.paid||0)+" "+(Y.word||0).toFixed(3));for(const r of Y.rows||[])say("- "+r.join("="));
+  b.capital+=Math.round(Y.rev)-Math.round(Y.cogs)+Math.round(Y.paid||0);b.rev=Math.round(Y.rev);b.years++;b.up=60;c.age++;c.yr={};S.pending=null;S.pq=[];market(y%4);b.perf=55}
+ };
+for(const id in BIZ_PLAY){const L=BIZ_PLAY[id].form({})[0].opts.map(o=>o[0]);run(id,L[0],"United States",2);run(id,L[L.length-1],"India",1)}
+run("streaming","all","United States",4);
+return OUT}
+`;
+const elements={},document={getElementById(id){return elements[id]??={}},addEventListener(){},querySelectorAll(){return []}};
+const out=new Function("document","window","localStorage",swap+"\n"+make)(document,{addEventListener(){}},{getItem(){return null},setItem(){}});
+fs.mkdirSync(root+"/Tests/Fixtures",{recursive:true});fs.writeFileSync(process.argv[2]||root+"/Tests/Fixtures/business.txt",out.join("\n")+"\n");console.log("lines",out.length);

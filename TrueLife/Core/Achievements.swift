@@ -159,6 +159,11 @@ extension Game {
         y("sound", "work", "g", "Fair and Square", "Have 90% sound rulings after at least 100 of them.", "scales") { g, f in (f.c.jud?.n["all"] ?? 0) >= 100 && Double(f.c.jud?.n["sound"] ?? 0) >= Double(f.c.jud?.n["all"] ?? 0) * 0.9 }
         y("supreme", "work", "g", "The Biggest Chair", "Reach the Supreme Court.", "courthouse") { g, f in f.c.job?.bench == true && f.c.job?.level == 3 }
         y("dissent", "work", "g", "Told You So", "Write a dissent that becomes the law years later.", "hobby_writing") { g, f in (f.c.jud?.legacy ?? []).contains { $0.back != nil } }
+        y("cinema", "biz", "b", "Now Showing", "Own a movie theater.", "movie_comedy") { g, f in f.own?.cine != nil }
+        n("screens", "biz", "s", "Something for Everyone", "Own a movie theater with 8 screens.", "tv", goal: 8) { g, f in f.own?.cine?.screens ?? 0 }
+        n("gourmet", "biz", "s", "Every Egg Has a Name", "Serve only the finest food at your own company (quality 88 or more).", "chef_hat", goal: 88) { g, f in Int(f.own.flatMap { g.foodQ($0) } ?? 0) }
+        n("viewers", "biz", "s", "Are You Still Watching?", "Have 10 million subscribers at your own streaming service.", "live_stream", goal: 10_000_000) { g, f in f.own.map { Int(g.stSubs($0)) } ?? 0 }
+        y("numberone", "biz", "g", "Every Couch on Earth", "Own the biggest streaming service in the world.", "viewership") { g, f in f.own?.stream?.first != nil }
         y("class", "school", "s", "Longer Lunches for All", "Be elected class president.", "microphone") { g, f in f.c.mem?["class_president"] == true }
         return L
     }()
