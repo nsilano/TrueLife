@@ -66,6 +66,7 @@ public final class Game {
     var bizDraftFor = ""
     var bizDraftName: String? = nil, bizDraftOffer: Int? = nil, bizDraftHire: BizWorker? = nil, bizDraftSupplier: (String, BizSupplier)? = nil, bizDraftNames: [String] = [], bizDraftDeal: (Int, Int, String)? = nil, bizDraftCook: (String, Int, Int)? = nil
     /// Kinds of business and industries, read once from world.json.
+    lazy var stT = StTables(T("STREAM"))
     lazy var bizSectors: [BizSector] = bizLoadSectors()
     public lazy var bizIndustries: [BizIndustry] = bizLoadIndustries()
     lazy var bizPrices: [String: Int] = Dictionary(bizIndustries.flatMap { zip($0.types, $0.prices) }) { a, _ in a }

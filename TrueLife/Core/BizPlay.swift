@@ -50,7 +50,11 @@ class BizPlay {
 }
 
 extension Game {
-    static let bizPlays: [String: BizPlay] = Dictionary(uniqueKeysWithValues: [BizCinema("cinema"), BizCars("cars")].map { ($0.id, $0) })
+    static let bizPlays: [String: BizPlay] = {
+        let food: [BizPlay] = ["foodtruck", "bakery", "icecream", "health", "pizzeria", "coffee", "steakhouse", "fastfood"].map { BizKitchen($0) }
+        let all: [BizPlay] = [BizCinema("cinema"), BizCars("cars"), BizTalent("recordlabel"), BizTalent("publishing"), BizStreaming("streaming")] + food
+        return Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
+    }()
     func bizPlay(_ ind: String) -> BizPlay? { Game.bizPlays[ind] }
     func bizPlay(_ b: Business?) -> BizPlay? { b.flatMap { x in Game.bizPlays[x.ind] } }
     /// The way to play, once the company has switched over to it.

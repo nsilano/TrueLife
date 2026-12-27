@@ -56,7 +56,7 @@ public struct Business: Codable, Equatable {
     /// Everyone past the named team, haggled discounts per food supplier, and who a kitchen or snack counter buys from.
     public var crew: Int? = nil, deal: [String: Int]? = nil, sup: String? = nil
     /// What a business with its own way to play keeps.
-    public var cine: CineRun? = nil, motor: MotorRun? = nil
+    public var cine: CineRun? = nil, motor: MotorRun? = nil, kit: KitRun? = nil, tal: TalRun? = nil, stream: StreamRun? = nil
     public var reports: [BizReport] = []
     public var stake: Double { own ?? 100 }
     public var staff: [BizWorker] = []
@@ -79,6 +79,7 @@ extension Game {
     public func bizPlaces(_ i: BizIndustry) -> String { i.place.hasSuffix("y") ? String(i.place.dropLast()) + "ies" : i.place + "s" }
     /// A company keeps the prices of the country it was started in, wherever its owner lives now.
     public func bizPx(_ v: Int) -> Int { guard let at = c.biz?.at, at != c.country else { return Pr.px(v) }; return jsRound(Double(v) * T("COUNTRY_INFO")[at]["col"].double) }
+    func bizPxD(_ v: Double) -> Int { jsRound(v * T("COUNTRY_INFO")[c.biz?.at ?? c.country]["col"].double) }
     func bizCost(_ ind: String) -> Int { bizPx(bizInd(ind).cost) }
     func bizBasePrice(_ type: String) -> Double { Double(max(1, bizPx(bizPrices[type] ?? 20))) }
 

@@ -40,7 +40,7 @@ extension Game {
         }
     }
     public var bizSectorList: [BizSector] { bizSectors }
-    public func bizSect(_ ind: String) -> BizSector { let own = bizJ(ind)["sect"], id = bizInd(ind).sect; if !own.isNull { return bizSector(id, bizInd(ind).name, own) }; return bizSectors.first { $0.id == id } ?? bizSectors[0] }
+    public func bizSect(_ ind: String) -> BizSector { let own = bizJ(ind)["sect"], id = bizInd(ind).sect, s = bizSectors.first { $0.id == id } ?? bizSectors[0]; return own.isNull ? s : bizSector(id, s.name, own) }
     public func bizUp(_ b: Business) -> Int { b.up ?? 60 }
     /// The two or three things that make this industry different, in words.
     func bizMatters(_ i: BizIndustry) -> String {
