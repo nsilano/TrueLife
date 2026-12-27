@@ -60,7 +60,7 @@ final class BizShelf: BizWay {
         if b.run == true && b.shp.win == nil { b.shp.win = fav(g, b).first }
     }
     override func assets(_ g: Game, _ b: Business) -> Int { jsRound(b.shp.left.values.reduce(0, +) * g.bizK(b) * 0.03) }
-    override func bars(_ b: Business) -> [(String, Int?)] { [("Window appeal", b.way?.shelf?.show)] }
+    override func bars(_ g: Game, _ b: Business) -> [(String, Int?)] { [("Window appeal", b.way?.shelf?.show)] }
     override func nudge(_ b: inout Business, _ n: Int) { b.shp.show = clamp(b.shp.show + n) }
     override func moreWords(_ g: Game, _ b: Business) -> [String: String] { guard let k = b.shp.on.top({ b.shp.left[$0] ?? 0 }) else { return ["cat": "stock"] }; return ["cat": low(name(g, k)), "ck": k] }
     override func also(_ g: Game, _ b: inout Business, _ e: JSON, _ w: [String: String]) {

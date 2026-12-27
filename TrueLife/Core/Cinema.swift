@@ -343,7 +343,7 @@ final class BizCinema: BizPlay {
         g.tell("biz", "\(h.name) put in \(g.cineGear(b, k).lowercased()) at \(b.name).", b: "", row: ["Upgraded", g.cineGear(b, k)], rep: true)
     }
     override func fx(_ g: Game, _ b: inout Business, _ e: JSON, _ w: [String: String]) { if e.has("ties") { let was = b.cine?.ties ?? 0; b.cine?.ties = clamp(was + e["ties"].int) } }
-    override func bars(_ b: Business) -> [(String, Int?)] { [("Studio ties", b.cine?.ties)] }
+    override func bars(_ g: Game, _ b: Business) -> [(String, Int?)] { [("Studio ties", b.cine?.ties)] }
     override func rent(_ g: Game, _ b: Business) -> Double { (1 + 0.1 * Double((b.cine?.screens ?? 3) - 3)) * (b.cine?.kind == "drive" ? 0.75 : 1) }
     override func open(_ g: Game, _ b: Business) -> Double { g.cineOpen(b) }
     override func assets(_ g: Game, _ b: Business) -> Int { jsRound((b.cine?.films ?? []).reduce(0.0) { $0 + ($1.book?.paid == true ? Double($1.book!.fee) * 0.8 : 0) }) }

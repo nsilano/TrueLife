@@ -60,7 +60,7 @@ final class BizClients: BizWay {
             b.cli.pool.removeAll { $0.id == x.id }; x.cut = x100(x.cut * 105); b.cli.team.append(x); rows.append(["Your manager hired", x.n])
         }
     }
-    override func bars(_ b: Business) -> [(String, Int?)] { [("Regulars", b.way?.clients.map { jsRound(Double($0.team.reduce(0) { $0 + $1.regs }) / Double(max(1, $0.team.count))) })] }
+    override func bars(_ g: Game, _ b: Business) -> [(String, Int?)] { [("Regulars", b.way?.clients.map { jsRound(Double($0.team.reduce(0) { $0 + $1.regs }) / Double(max(1, $0.team.count))) })] }
     func star(_ b: Business) -> ClientStar? { let p = b.cli; return p.team.first { $0.id == p.star } ?? p.team.top { Double($0.regs) } }
     override func moreWords(_ g: Game, _ b: Business) -> [String: String] { let x = star(b); return ["star": x?.n ?? "your best " + who(g), "sid_": x?.id ?? "", "who": who(g), "seat": seat(g)] }
     override func fx(_ g: Game, _ b: inout Business, _ e: JSON, _ w: [String: String]) {

@@ -441,7 +441,7 @@ extension Game {
             b.staff.append(.init(id: uid6(), name: p.first + " " + p.last, role: pickS(bizInd(b.ind).roles), morale: 80, skill: clamp(jsRound(Double(p.smarts ?? 50) * 0.6 + 20)), kin: p.id))
         }
     }
-    func bizBars(_ b: Business) -> [(String, Int?)] { [(bizSect(b.ind).gauge, bizUp(b))] + (bizOwn(b)?.bars(b) ?? []) + [("Readiness", b.heir?.ready), ("Performance", b.perf), ("Brand", b.brand ?? 0), ("Morale", bizMorale(b)), ("Confidence", b.pub?.conf ?? (b.hired == true ? b.board : nil))] }
+    func bizBars(_ b: Business) -> [(String, Int?)] { [(bizSect(b.ind).gauge, bizUp(b))] + (bizOwn(b)?.bars(self, b) ?? []) + [("Readiness", b.heir?.ready), ("Performance", b.perf), ("Brand", b.brand ?? 0), ("Morale", bizMorale(b)), ("Confidence", b.pub?.conf ?? (b.hired == true ? b.board : nil))] }
     /// Shows what the choice did to the company; your own bars are shown by the normal result popup.
     func bizResolve(_ p: Pending, _ i: Int) {
         guard let b = c.biz else { return }

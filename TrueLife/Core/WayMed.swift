@@ -74,7 +74,7 @@ final class BizMed: BizWay {
     }
     func enlist(_ b: inout Business, _ x: MedTrial) { b.med.ideas.removeAll { $0.id == x.id }; b.med.used = Array((b.med.used + [x.w]).suffix(8)); b.med.pipe.append(x) }
     func sell(_ g: Game, _ b: inout Business, _ x: MedTrial, _ price: Int) { b.med.meds.append(MedDrug(id: x.id, n: x.n, w: x.w, size: x.size, pat: W(g)["years"].int, price: price)) }
-    override func bars(_ b: Business) -> [(String, Int?)] { [("Public trust", b.way?.med?.trust)] }
+    override func bars(_ g: Game, _ b: Business) -> [(String, Int?)] { [("Public trust", b.way?.med?.trust)] }
     override func nudge(_ b: inout Business, _ n: Int) { b.med.trust = clamp(b.med.trust + n) }
     override func moreWords(_ g: Game, _ b: Business) -> [String: String] { let p = b.med; return ["med": p.star?.n ?? p.meds.first?.n ?? "the new one", "ill": p.star?.w ?? p.meds.first?.w ?? "it", "patient": D(g)["who"].string] }
     override func assets(_ g: Game, _ b: Business) -> Int { jsRound(b.med.pipe.reduce(0.0) { $0 + [0.02, 0.06, 0.14][$1.ph] * $1.size } * g.bizK(b)) }

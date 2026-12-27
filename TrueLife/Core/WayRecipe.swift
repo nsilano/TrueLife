@@ -60,7 +60,7 @@ final class BizRecipe: BizWay {
         p.faces = faces(g); b.rec = p; let all = Double(p.items.count)
         return p.items.reduce(0.0) { $0 + Double(fit(g, b, $1) - 58) / 8 } / all + (p.face.map { Double($0.pull) / 12 } ?? 0)
     }
-    override func bars(_ b: Business) -> [(String, Int?)] { [("Shelf power", b.way?.recipe?.force)] }
+    override func bars(_ g: Game, _ b: Business) -> [(String, Int?)] { [("Shelf power", b.way?.recipe?.force)] }
     override func nudge(_ b: inout Business, _ n: Int) { b.rec.force = clamp(b.rec.force + n) }
     override func also(_ g: Game, _ b: inout Business, _ e: JSON, _ w: [String: String]) { if e["drop"].bool { b.rec.face = nil } }
     override func moreWords(_ g: Game, _ b: Business) -> [String: String] { ["face": b.rec.face.map { low($0.who) } ?? "your famous face", "mix": b.rec.items.first?.n ?? "your best seller"] }

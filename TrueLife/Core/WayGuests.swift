@@ -54,7 +54,7 @@ final class BizGuests: BizWay {
         guard let full = b.gst.full else { return }
         for s in 0...1 { if full[s] < 62 && b.gst.fee[s] > 0 { b.gst.fee[s] -= 1 } else if full[s] >= 97 && b.gst.fee[s] < 3 { b.gst.fee[s] += 1 } }
     }
-    override func bars(_ b: Business) -> [(String, Int?)] { [("Guest reviews", b.way?.guests?.rev)] }
+    override func bars(_ g: Game, _ b: Business) -> [(String, Int?)] { [("Guest reviews", b.way?.guests?.rev)] }
     override func nudge(_ b: inout Business, _ n: Int) { b.gst.rev = clamp(b.gst.rev + n) }
     override func moreWords(_ g: Game, _ b: Business) -> [String: String] { ["fun": b.gst.fun.first.map { low(fun(g, $0)[0].string) } ?? "the lobby", "ship": D(g)["place"].string] }
     override func moreOpen(_ g: Game, _ b: Business) -> Double { 0.05 * Double(max(0, total(b) - 10)) }

@@ -75,7 +75,7 @@ final class BizJobs: BizWay {
     }
     override func assets(_ g: Game, _ b: Business) -> Int { jsRound(b.job.jobs.reduce(0.0) { $0 + $1.f * Double(max(0, $1.left - 1)) } * g.bizK(b) * 0.12) }
     override func moreOpen(_ g: Game, _ b: Business) -> Double { 0.045 * Double(max(0, b.job.crews - 3)) }
-    override func bars(_ b: Business) -> [(String, Int?)] { [("Good name", b.way?.jobs?.rep)] }
+    override func bars(_ g: Game, _ b: Business) -> [(String, Int?)] { [("Good name", b.way?.jobs?.rep)] }
     override func nudge(_ b: inout Business, _ n: Int) { b.job.rep = clamp(b.job.rep + n) }
     override func moreWords(_ g: Game, _ b: Business) -> [String: String] { let p = b.job, j = p.jobs.first { $0.id == p.star } ?? p.jobs.first; return ["job": j?.t ?? "your next job", "client": j?.who ?? "The client", "jid": j?.id ?? ""] }
     override func also(_ g: Game, _ b: inout Business, _ e: JSON, _ w: [String: String]) {

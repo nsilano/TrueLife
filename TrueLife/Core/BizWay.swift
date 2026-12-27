@@ -8,9 +8,10 @@ public struct WayRun: Codable, Equatable {
     public var gear: [String: Int] = [:], boss = true, last: [[String]]? = nil, spent: Int? = nil
     public var cellar: CellarRun? = nil, recipe: RecipeRun? = nil, club: ClubRun? = nil, casino: CasinoRun? = nil, shelf: ShelfRun? = nil, runway: RunwayRun? = nil, clients: ClientsRun? = nil, jobs: JobsRun? = nil, guests: GuestsRun? = nil
     public var fleet: FleetRun? = nil, soft: SoftRun? = nil, game: GameRun? = nil, med: MedRun? = nil
+    public var dig: DigRun? = nil, sun: SunRun? = nil, land: LandRun? = nil, park: ParkRun? = nil, rocket: RocketRun? = nil
 }
 /// A year's money before anything changes.
-struct WaySum { var rev: Double, cogs: Double, rows: [[String]] = [], shelf: [ShelfLine] = [], late: [String] = [], full: [Int] = [], u = 0.0 }
+struct WaySum { var rev: Double, cogs: Double, rows: [[String]] = [], shelf: [ShelfLine] = [], late: [String] = [], full: [Int] = [], u = 0.0, w = "", n: [Double] = [], after: Business? = nil }
 
 extension Array {
     /// The first one with the highest score.

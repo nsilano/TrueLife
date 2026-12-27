@@ -33,7 +33,7 @@ class BizPlay {
     func first(_ g: Game) -> Bool { false }
     func words(_ g: Game, _ b: Business) -> [String: String] { [:] }
     /// Bars the result of a prompt can show, stats a choice can lean on, and extra rules for when a prompt fits.
-    func bars(_ b: Business) -> [(String, Int?)] { [] }
+    func bars(_ g: Game, _ b: Business) -> [(String, Int?)] { [] }
     func stat(_ g: Game, _ b: Business, _ k: String) -> Int? { nil }
     func fits(_ g: Game, _ b: Business, _ need: String) -> Bool { false }
     func rent(_ g: Game, _ b: Business) -> Double { 1 }
@@ -68,6 +68,10 @@ extension Game {
         ways += ["apps", "software", "cyber", "ai"].map { BizSoft($0) }
         ways += [BizGames("games")]
         ways += ["pharma", "biotech", "meddev"].map { BizMed($0) }
+        ways += ["mining", "oil"].map { BizDig($0) }
+        ways += [BizSun("solar"), BizRocket("rockets")]
+        ways += ["farm", "ranch", "fishing"].map { BizLand($0) }
+        ways += ["themepark", "arcade", "bowling"].map { BizPark($0) }
         let all: [BizPlay] = [BizCinema("cinema"), BizTalent("recordlabel"), BizTalent("publishing"), BizStreaming("streaming")] + food + make + ways
         return Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
     }()

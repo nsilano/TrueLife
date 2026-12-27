@@ -63,7 +63,7 @@ final class BizCellar: BizWay {
             var x = batch(g, &b, s, 1); x.sell = style(g, s)["peak"].int <= 1; b.cel.cask.append(x)
         }
     }
-    override func bars(_ b: Business) -> [(String, Int?)] { [("Tasting fame", b.way?.cellar?.fame)] }
+    override func bars(_ g: Game, _ b: Business) -> [(String, Int?)] { [("Tasting fame", b.way?.cellar?.fame)] }
     override func nudge(_ b: inout Business, _ n: Int) { b.cel.fame = clamp(b.cel.fame + n) }
     override func moreWords(_ g: Game, _ b: Business) -> [String: String] { let x = b.cel.cask.top { Double($0.age) }; return ["old": x?.n ?? "the oldest barrel", "cask": x?.id ?? ""] }
     override func also(_ g: Game, _ b: inout Business, _ e: JSON, _ w: [String: String]) { if e["lose"].bool { b.cel.cask.removeAll { $0.id == w["cask"] } } }

@@ -54,7 +54,7 @@ final class BizSoft: BizWay {
         let n = jsRound(Double(cost(g, b, p.l(k))) * 1.1); if b.capital < n * 2 { return }
         _ = buy(g, &b, n); b.sft.build = k
     }
-    override func bars(_ b: Business) -> [(String, Int?)] { [("Users", b.way?.soft?.users)] }
+    override func bars(_ g: Game, _ b: Business) -> [(String, Int?)] { [("Users", b.way?.soft?.users)] }
     override func nudge(_ b: inout Business, _ n: Int) { b.sft.users = clamp(b.sft.users + n) }
     override func moreWords(_ g: Game, _ b: Business) -> [String: String] { ["app": D(g)["app"].stringOpt ?? b.name, "feat": b.sft.feat.first.map { fname(g, $0.k).lowercased() } ?? "it", "count": count(g, b)] }
     override func also(_ g: Game, _ b: inout Business, _ e: JSON, _ w: [String: String]) {

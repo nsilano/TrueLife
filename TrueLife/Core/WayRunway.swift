@@ -46,7 +46,7 @@ final class BizRunway: BizWay {
         var x = RunwayLook(t: g.ch(0.45) ? p.now : g.pickS(themes(g).keys), m: 1, r: 2, n: fresh(g, D(g)["names"].strings, [p.cur.n]), hit: 0)
         x.hit = clamp(hope(g, b, x) + g.ri(-12,8)); b.rwy.cur = x; b.rwy.made = true
     }
-    override func bars(_ b: Business) -> [(String, Int?)] { [("Status", b.way?.runway?.fame)] }
+    override func bars(_ g: Game, _ b: Business) -> [(String, Int?)] { [("Status", b.way?.runway?.fame)] }
     override func nudge(_ b: inout Business, _ n: Int) { b.rwy.fame = clamp(b.rwy.fame + n) }
     override func moreWords(_ g: Game, _ b: Business) -> [String: String] { ["look": b.rwy.cur.n, "place": g.pickS(W(g)["place"].strings), "star": g.pickS(["A famous singer", "A film star", "A young queen", "The president's daughter"])] }
     override func also(_ g: Game, _ b: inout Business, _ e: JSON, _ w: [String: String]) { if e["hit"].bool { b.rwy.cur.hit = clamp(b.rwy.cur.hit + 20) }; if e["miss"].bool { b.rwy.cur.hit = clamp(b.rwy.cur.hit - 15) } }

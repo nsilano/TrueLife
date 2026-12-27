@@ -318,7 +318,7 @@ final class BizKitchen: BizPlay {
         return false
     }
     override func words(_ g: Game, _ b: Business) -> [String: String] { let p = g.kitRun(b); return ["prod": g.pickS(p.menu.map { $0.n }).lowercased(), "dish": p.star.lowercased(), "chef": p.chef?.name ?? "The chef"] }
-    override func bars(_ b: Business) -> [(String, Int?)] { [("Food rating", b.kit?.stars), ("Chef's mood", b.kit?.chef?.mood)] }
+    override func bars(_ g: Game, _ b: Business) -> [(String, Int?)] { [("Food rating", b.kit?.stars), ("Chef's mood", b.kit?.chef?.mood)] }
     override func stat(_ g: Game, _ b: Business, _ k: String) -> Int? { k == "food" ? b.kit?.stars : k == "cook" ? g.kitSelf(b) : k == "cookhand" ? g.kitCook(b) : nil }
     override func fits(_ g: Game, _ b: Business, _ need: String) -> Bool { need == "kitch" || need == "kitchef" && b.kit?.chef != nil && (b.kit?.stars ?? 0) >= 60 }
     override func fx(_ g: Game, _ b: inout Business, _ e: JSON, _ w: [String: String]) {

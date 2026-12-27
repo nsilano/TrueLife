@@ -74,7 +74,7 @@ final class BizFleet: BizWay {
         var b = b; let M = g.bizMarket()
         return routes(g).keys.top { r in b.flt.v[i].r = r; let y = sum(g, b, M, false); return y.rev - y.cogs }
     }
-    override func bars(_ b: Business) -> [(String, Int?)] { [("On-time record", b.way?.fleet?.time)] }
+    override func bars(_ g: Game, _ b: Business) -> [(String, Int?)] { [("On-time record", b.way?.fleet?.time)] }
     override func nudge(_ b: inout Business, _ n: Int) { b.flt.time = clamp(b.flt.time + n) }
     override func moreWords(_ g: Game, _ b: Business) -> [String: String] {
         let x = b.flt.v.top { Double($0.wear) }

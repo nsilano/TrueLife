@@ -66,7 +66,7 @@ final class BizGames: BizWay {
         b.gam.lib.insert(y, at: 0); b.gam.proj = nil; if !b.gam.know.contains(x.g + x.h) { b.gam.know.append(x.g + x.h) }
         b.gam.fans = clamp(b.gam.fans + jsRound(Double(sc - 52) / 3) + x.s * 2); return y
     }
-    override func bars(_ b: Business) -> [(String, Int?)] { [("Fans", b.way?.game?.fans)] }
+    override func bars(_ g: Game, _ b: Business) -> [(String, Int?)] { [("Fans", b.way?.game?.fans)] }
     override func nudge(_ b: inout Business, _ n: Int) { b.gam.fans = clamp(b.gam.fans + n) }
     override func moreWords(_ g: Game, _ b: Business) -> [String: String] { let p = b.gam; return ["game": p.proj?.t ?? p.lib.first?.t ?? "your next game", "hook": p.proj.map { hooks(g)[$0.h][0].string.lowercased() } ?? "there's a duck"] }
     override func also(_ g: Game, _ b: inout Business, _ e: JSON, _ w: [String: String]) {

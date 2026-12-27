@@ -64,7 +64,7 @@ final class BizClub: BizWay {
         }
         if b.run == true && b.clb.stale >= 3 && Double(b.capital) > g.bizK(b) * 0.3 { b.capital -= share(g, b, 0.06); let now = b.clb.theme; b.clb.theme = g.pickS(W(g)["theme"].keys.filter { $0 != now }); b.clb.stale = 0 }
     }
-    override func bars(_ b: Business) -> [(String, Int?)] { [("Heat", b.way?.club?.heat)] }
+    override func bars(_ g: Game, _ b: Business) -> [(String, Int?)] { [("Heat", b.way?.club?.heat)] }
     override func nudge(_ b: inout Business, _ n: Int) { b.clb.heat = clamp(b.clb.heat + n) }
     override func moreWords(_ g: Game, _ b: Business) -> [String: String] { ["dj": b.clb.dj.compactMap { $0 }.first?.n ?? "Your DJ", "theme": W(g)["theme"][b.clb.theme][0].string.lowercased()] }
     override func first(_ g: Game) -> Bool { guard g.c.biz?.clb.cold == true else { return false }; g.c.biz?.clb.cold = nil; return show(g, 0) }
@@ -204,7 +204,7 @@ final class BizCasino: BizWay {
         if p.trust < 28 && g.ch(0.6) { p.raid = true }
         b.csn = p; return (O[2].double - 1) * 32 + gearD(b, "show") + (b.locs > 1 ? 0 : 1)
     }
-    override func bars(_ b: Business) -> [(String, Int?)] { [("Regulators' trust", b.way?.casino?.trust)] }
+    override func bars(_ g: Game, _ b: Business) -> [(String, Int?)] { [("Regulators' trust", b.way?.casino?.trust)] }
     override func nudge(_ b: inout Business, _ n: Int) { b.csn.trust = clamp(b.csn.trust + n) }
     override func moreWords(_ g: Game, _ b: Business) -> [String: String] { ["game": floor(g, b).top { Double(b.csn.floor[$0] ?? 0) }.map { games(g)[$0][0].string.lowercased() } ?? "slot machines"] }
     override func first(_ g: Game) -> Bool { guard g.c.biz?.csn.raid == true else { return false }; g.c.biz?.csn.raid = nil; return show(g, 0) }

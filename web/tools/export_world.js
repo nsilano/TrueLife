@@ -7,5 +7,6 @@ const out=`const __o={};for(const n of ${JSON.stringify(names)}){try{__o[n]=eval
 const ctx=vm.createContext({console,Math,JSON,Object,Array,Date});
 const o=vm.runInContext(src+"\n"+out,ctx);
 for(const k in o)if(typeof o[k]==="string"&&o[k].startsWith("ERR"))console.error(k,o[k]);
-fs.writeFileSync(process.argv[2],JSON.stringify(o,(k,v)=>typeof v==="function"?undefined:v));
+// Lists that also have named parts (crops, rides) keep them as one last object.
+fs.writeFileSync(process.argv[2],JSON.stringify(o,(k,v)=>typeof v==="function"?undefined:Array.isArray(v)&&Object.keys(v).some(x=>isNaN(x))?[...v,Object.fromEntries(Object.entries(v).filter(([x])=>isNaN(x)))]:v));
 console.log("keys",Object.keys(o).length);
