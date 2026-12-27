@@ -64,6 +64,10 @@ extension Game {
         ways += ["salon", "tattoo", "spa", "gym", "daycare", "vet", "dental", "funeral", "carwash"].map { BizClients($0) }
         ways += ["construction", "cleaning", "security", "paper"].map { BizJobs($0) }
         ways += ["hotel", "cruise"].map { BizGuests($0) }
+        ways += ["taxi", "delivery", "trucking", "airline"].map { BizFleet($0) }
+        ways += ["apps", "software", "cyber", "ai"].map { BizSoft($0) }
+        ways += [BizGames("games")]
+        ways += ["pharma", "biotech", "meddev"].map { BizMed($0) }
         let all: [BizPlay] = [BizCinema("cinema"), BizTalent("recordlabel"), BizTalent("publishing"), BizStreaming("streaming")] + food + make + ways
         return Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
     }()

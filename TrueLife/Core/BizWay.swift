@@ -7,9 +7,10 @@ import Foundation
 public struct WayRun: Codable, Equatable {
     public var gear: [String: Int] = [:], boss = true, last: [[String]]? = nil, spent: Int? = nil
     public var cellar: CellarRun? = nil, recipe: RecipeRun? = nil, club: ClubRun? = nil, casino: CasinoRun? = nil, shelf: ShelfRun? = nil, runway: RunwayRun? = nil, clients: ClientsRun? = nil, jobs: JobsRun? = nil, guests: GuestsRun? = nil
+    public var fleet: FleetRun? = nil, soft: SoftRun? = nil, game: GameRun? = nil, med: MedRun? = nil
 }
 /// A year's money before anything changes.
-struct WaySum { var rev: Double, cogs: Double, rows: [[String]] = [], shelf: [ShelfLine] = [], late: [String] = [], full: [Int] = [] }
+struct WaySum { var rev: Double, cogs: Double, rows: [[String]] = [], shelf: [ShelfLine] = [], late: [String] = [], full: [Int] = [], u = 0.0 }
 
 extension Array {
     /// The first one with the highest score.
@@ -70,12 +71,15 @@ class BizWay: BizPlay {
     func art(_ a: String?) -> String? { a.flatMap { $0.isEmpty ? nil : Art.productIcon[$0] ?? $0 } }
     /// 3 or 3.5, never 3.0.
     func num(_ x: Double) -> String { x == x.rounded() ? "\(Int(x))" : "\(x)" }
+    /// A number from a table, also when it was written as text.
+    func dbl(_ x: JSON) -> Double { x.doubleOpt ?? Double(x.string) ?? 0 }
+    func r2(_ x: Double) -> Double { Double(jsRound(x * 100)) / 100 }
     func s(_ n: Int) -> String { n == 1 ? "" : "s" }
     func years(_ n: Int) -> String { "\(n) year" + (n > 1 ? "s" : "") }
     var no: (String, String) { ("Never mind", "cancel") }
     var back: (String, String) { ("Back", "cancel") }
     func row(_ x: String, _ t: String, _ sub: String, _ icon: String, _ a: String?, t2: String? = nil, bar: Int? = nil, off: Bool = false) -> Block { .row(PageRow(act: "biz:pl_" + x, title: t, sub: sub, title2: t2, icon: icon, art: art(a), bar: bar, off: off)) }
-    func go(_ x: String, _ t: String, _ sub: String, _ icon: String, _ a: String?, t2: String? = nil, bar: Int? = nil) -> Block { .row(PageRow(to: "bizway|" + x, title: t, sub: sub, title2: t2, icon: icon, art: art(a), bar: bar)) }
+    func go(_ x: String, _ t: String, _ sub: String, _ icon: String, _ a: String?, t2: String? = nil, bar: Int? = nil, off: Bool = false) -> Block { .row(PageRow(to: "bizway|" + x, title: t, sub: sub, title2: t2, icon: icon, art: art(a), bar: bar, off: off)) }
     static let people = ["A soap opera villain", "A retired boxer", "A pop star", "A weather presenter", "A chess champion", "Somebody's famous dog", "A royal cousin", "A TV chef", "A stand-up comic", "A gold medal swimmer", "A magician", "The nation's favorite grandma"]
     /// Famous people looking for a contract this year.
     func faces(_ g: Game) -> [RecipeFace] {
