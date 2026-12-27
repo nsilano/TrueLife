@@ -15,7 +15,7 @@ class BizPlay {
     /// The choice in the start popup.
     func form(_ g: Game) -> (String, [String])? { nil }
     /// Which of them is picked at first, and used for companies you buy.
-    var usual: Int { 0 }
+    func usual(_ g: Game) -> Int { 0 }
     func names(_ g: Game) -> String? { nil }
     /// Its part of the company page, and its own pages ("biz..." ids).
     func screen(_ g: Game, _ b: Business) -> [Block] { [] }
@@ -55,7 +55,8 @@ class BizPlay {
 extension Game {
     static let bizPlays: [String: BizPlay] = {
         let food: [BizPlay] = ["foodtruck", "bakery", "icecream", "health", "pizzeria", "coffee", "steakhouse", "fastfood"].map { BizKitchen($0) }
-        let all: [BizPlay] = [BizCinema("cinema"), BizCars("cars"), BizTalent("recordlabel"), BizTalent("publishing"), BizStreaming("streaming")] + food
+        let make: [BizPlay] = ["cars", "motorcycles", "bikes", "boats", "planes", "drones", "robotics", "electronics", "batteries", "consoles", "phones", "chips", "toys"].map { BizMake($0) }
+        let all: [BizPlay] = [BizCinema("cinema"), BizTalent("recordlabel"), BizTalent("publishing"), BizStreaming("streaming")] + food + make
         return Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
     }()
     func bizPlay(_ ind: String) -> BizPlay? { Game.bizPlays[ind] }
@@ -66,7 +67,7 @@ extension Game {
     /// Companies from before their industry had its own way to play switch over the first time they're touched.
     @discardableResult func bizPlayOn(_ b: inout Business) -> BizPlay? {
         guard let P = bizPlay(b) else { return nil }
-        if !P.has(b) { b.products = []; P.start(self, &b, P.usual) }
+        if !P.has(b) { b.products = []; P.start(self, &b, P.usual(self)) }
         return P
     }
     public func bizSwitch() { bizPayFix(); if var b = c.biz, let P = bizPlay(b), !P.has(b) { bizPlayOn(&b); c.biz = b } }

@@ -45,7 +45,7 @@ const co=(id,at)=>{
  for(const op of ["close","closeDo","siteSell","siteSold","webOnly","webOnlyDo","hire","web","facilities","sheet"])go(op,{bzclose:4});
  for(let y=0;y<3;y++){const L=[];if(bizSite(b))bizWebYear(b,L);for(const r of L)say("- "+r.join("="))}facts();go("openDo",{bzn:2});facts();S.pending=null;S.pq=[]};
 // The businesses iPhone has. Add an id here when it is ported.
-const DONE="cinema cars foodtruck bakery icecream health pizzeria coffee steakhouse fastfood recordlabel publishing streaming".split(" ");
+const DONE="cinema cars foodtruck bakery icecream health pizzeria coffee steakhouse fastfood recordlabel publishing streaming motorcycles bikes boats planes drones robotics electronics batteries consoles phones chips toys".split(" ");
 for(const id of DONE){const L=BIZ_PLAY[id].form({})[0].opts.map(o=>o[0]);run(id,L[0],"United States",2);run(id,L[L.length-1],"India",1)}
 run("streaming","all","United States",4);
 for(const id of DONE)for(const at of ["United States","Sweden",...(id==="cars"||id==="winery"?["Brazil"]:[])])co(id,at);

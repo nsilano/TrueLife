@@ -250,7 +250,7 @@ extension Game {
 final class BizStreaming: BizPlay {
     override var way: String { "streaming" }
     /// A company you buy, or one from before this existed, was already running.
-    override var usual: Int { -1 }
+    override func usual(_ g: Game) -> Int { -1 }
     override func has(_ b: Business) -> Bool { b.stream != nil }
     override func start(_ g: Game, _ b: inout Business, _ kind: Int) { g.stStart(&b, kind) }
     override func form(_ g: Game) -> (String, [String])? { ("Known for", g.stJ["kind"].values.map { x in let L = x[1].strings; return x[0].string + (L.isEmpty ? "" : " · " + L.joined(separator: ", ").lowercased()) }) }

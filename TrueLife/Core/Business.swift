@@ -351,10 +351,11 @@ extension Game {
         if x["crew"].int == 1 && b.staff.isEmpty { return false }
         if need.hasPrefix("food:") { return foodQ(b).map { need == "food:low" ? $0 < 35 : $0 >= 88 } ?? false }
         if need.hasPrefix("p:") { return b.ind == String(need.dropFirst(2)) }
+        if need.hasPrefix("w:") { return bizOwn(b) != nil && T("BIZ_PLAY")[b.ind]["way"].string == String(need.dropFirst(2)) }
         switch need {
         case "never": return false
         case "big": return b.locs > 1
-        case "tal", "kitch", "kitchef": return bizOwn(b)?.fits(self, b, need) ?? false
+        case "tal", "kitch", "kitchef", "mk": return bizOwn(b)?.fits(self, b, need) ?? false
         case "staff": return b.staff.count > 1
         case "unhappy": return b.staff.count > 1 && bizMorale(b) < 55
         case "family": return bizKin(b) != nil
@@ -654,7 +655,7 @@ extension Game {
         b.perf = ri(30,55); b.up = 60; b.pay = 1
         b.staff = bizStaff(ind, min(24, bizCrew1(bizInd(ind)) * locs))
         let types = bizInd(ind).types, lead = types[max(0, min(types.count - 1, first))]
-        if let P = bizPlay(ind) { P.start(self, &b, kind ?? P.usual); if P.crew(self, b) != 1 { b.crew = max(0, bizNeed(b) - b.staff.count) } }
+        if let P = bizPlay(ind) { P.start(self, &b, kind ?? P.usual(self)); if P.crew(self, b) != 1 { b.crew = max(0, bizNeed(b) - b.staff.count) } }
         else { for t in ([lead] + types.filter { $0 != lead }).prefix(2) { b.products.append(bizProduct(t, &used)) } }
         for k in b.products.indices { b.products[k].units = max(1, jsRound(Double(bizDemandUnits(b, b.products[k])) * 0.9)) }
         if c.job != nil { endJob() }
@@ -816,7 +817,7 @@ extension Game {
             return bizAsk("Start " + bizKind(i), i.line + " Open \"\(bizDraftName ?? "")\"." + (c.job != nil ? " You'll leave your job." : "") + bothWarn,
                 [("Startup cost", Fmt.money(cost)), ("Includes", "1 \(i.place), 4 staff, \(Fmt.money(jsRound(Double(cost) * bizSeed(i.id)))) capital"), ("What matters", bizMatters(i))],
                 [("Start the company","foundDo|"+i.id),("Another name","foundName|"+i.id),("Never mind","cancel")],
-                meters: [("Demand", m.d[i.id] ?? 0), ("Competition", m.c[i.id] ?? 0), ("Your know-how", bizKnow(i))], options: kinds.map { ($0.0, $0.1, max(0, min($0.1.count - 1, op == "found" ? bizPlay(i.id)!.usual : value))) } ?? ("Main product", i.types.map { "\($0) · \(bizUnit(bizBasePrice($0)))" }, max(0, min(i.types.count - 1, value))))
+                meters: [("Demand", m.d[i.id] ?? 0), ("Competition", m.c[i.id] ?? 0), ("Your know-how", bizKnow(i))], options: kinds.map { ($0.0, $0.1, max(0, min($0.1.count - 1, op == "found" ? bizPlay(i.id)!.usual(self) : value))) } ?? ("Main product", i.types.map { "\($0) · \(bizUnit(bizBasePrice($0)))" }, max(0, min(i.types.count - 1, value))))
         }
         if op == "foundDo" {
             let i = bizInd(arg), cost = bizPx(i.cost)
