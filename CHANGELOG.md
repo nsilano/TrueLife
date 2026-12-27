@@ -237,7 +237,7 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - "Meet people one by one" keeps the old way of hiring. "Let people go" is a slider too. It lowers everyone's morale by 2 to 20, depending on the share let go, and the weakest leave first.
 - Facilities: the open slider now also shows when the company can pay for only one location. "Staff for them" hires four people for each new location (the default) or leaves it to you. Closing locations sends their share of the unnamed crew home.
 - Existing companies with more than six locations count as staffed there, so nobody loses out.
-- Every big slider (Invest, Give Money, race bets, casino bets, paying for your own film, hiring, opening and closing past 150): the old scale multiplied the amount with every bit of finger movement, so $7,400 and $170,000 were a finger's width apart. Now halfway is a quarter of the maximum, and no step of the slider is more than 0.2% of it.
+- Every big slider (Invest, Give Money, race bets, casino bets, paying for your own film, hiring, opening and closing past 150): the old scale multiplied the amount with every bit of finger movement, so $7,400 and $170,000 were a finger's width apart. Now halfway is a quarter of the maximum, and one step of the slider is always less than 1% of it.
 - Round minus and plus buttons beside the amount on every popup slider. They step in round numbers: 1 below 100, then a tenth of the leading digit's size ($10,000s for hundreds of thousands).
 - The amount shown is now exactly what you pay. Before, an untouched slider could charge a slightly different amount.
 - Casino quarter and half buttons bet exactly a quarter or half.
