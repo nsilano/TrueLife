@@ -198,6 +198,7 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - See the build and test status above.
 
 ### Next steps (in priority order)
+0f. Look at the `bizplay_*` pictures of the next `[tour]` Mac build (batch 3 was pushed before a Mac was free).
 0e. Swift: Investments (entry "Investments"). Nothing done yet; the tables are plain data.
 0. Run the iPhone tour again (`[tour]` in a commit message, `[tour small]` for an iPhone SE) after the next big screen change. A real iPhone or TestFlight needs an Apple developer account, signing and a real bundle id.; burnout and sabbaticals are not wanted.
 - Owner decides two balance questions from the 20,000-life playtest: acting pays far more than any other path, and some prompts repeat a lot ("Fit to film?", prison contraband).
@@ -251,11 +252,11 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 **Web ↔ Swift parity:** Done in both. Still web only: Investments.
 
-**Tests:** `swift test`: all 201 pass on Linux. `testBusinessesMatchTheWeb` compares 93,090 lines (every row, popup, page and year of all 90 businesses with fixed luck) with the web game. New `testEveryBusinessRowHasAPicture`. `testFameIsSlowerAndFades` had a limit that failed by pure luck; it went from 115 to 100. @@MAC@@ Web: `payroll`, `business_sites`, `open_slider`, `business`, `business_events`, `dev_business`, `art_filled` and `business_ways` (77 businesses, in groups) pass.
+**Tests:** `swift test`: all 201 pass on Linux. `testBusinessesMatchTheWeb` compares 93,090 lines (every row, popup, page and year of all 90 businesses with fixed luck) with the web game. New `testEveryBusinessRowHasAPicture`. `testFameIsSlowerAndFades` had a limit that failed by pure luck; it went from 115 to 100. Mac: the last build that ran (commit e5bd351: wages, warehouses, online shops) had 502 screens and 0 crashes, and its pictures were checked. The new businesses have NOT been built on a Mac or looked at yet: GitHub had no free Mac. No SwiftUI file changed after that build. Web: `payroll`, `business_sites`, `open_slider`, `business`, `business_events`, `dev_business`, `art_filled` and `business_ways` (77 businesses, in groups) pass.
 
 **Files touched:** `TrueLife/Core/` (`BizSites`, `BizWay`, the 17 `Way*` files, `BizPlay`, `Business`, `BusinessDepth`, `CarMaker`, `Cinema`, `Kitchen`, `Talent`, `Streaming`, `StreamingActs`, `Market`, `Acting`, `Dev`, `Game`), `TrueLife/Views/` (`BusinessScreens`, `DevConsole`, `RootView`), `TrueLife/Resources/Content/world.json`, `Tests/LifeSimCoreTests/CoreTests.swift`, `Tests/ScreenTour/ScreenTour.swift`, `Tests/Fixtures/business.txt`, `web/src/work.js`, `web/tools/export_world.js`, `web/tools/biz_fixture.js`, `web/dist/index.html`, `web/dist/version.txt`, `CHANGELOG.md`.
 
-**Not done / follow-ups:** Investments on iPhone. The iPhone SE tour has not been run since batch 1.
+**Not done / follow-ups:** Investments on iPhone. Mac build and pictures of the new businesses (the tour has steps for one business of each kind). The iPhone SE tour has not been run since batch 1.
 
 ### Fixed (Streaming forecast bills the audience it expects) – 2026-12-27, Claude
 **What the owner asked for:** known bugs can be fixed and pushed without asking. Found while porting the streaming service to iPhone.
