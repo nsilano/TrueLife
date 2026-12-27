@@ -1,6 +1,20 @@
-// Give Money slider is logarithmic: endpoints exact, and the default $100 maps to a slider position that maps back to ~$100.
-const {chromium}=require("playwright");
-(async()=>{const b=await chromium.launch(),pg=await b.newPage();
-await pg.goto("file://"+require("path").resolve(__dirname,"../dist/index.html"));
-const r=await pg.evaluate(()=>{const mn=20,mx=24815993,pos=Math.round((Math.log(100)-Math.log(mn))/(Math.log(mx)-Math.log(mn))*1000);return[betFromPos(0,mn,mx),betFromPos(1000,mn,mx),betFromPos(pos,mn,mx)]});
-console.log(r[0]===20&&r[1]===24815993&&r[2]>=90&&r[2]<=120?"PASS give-money slider is log-scaled and shows the amount it gives":"FAIL "+r);await b.close()})()
+// Big sliders move gently: no leap from hundreds to millions, the label is what you pay, and minus/plus set the exact number.
+const {chromium}=require("playwright"),fs=require("fs");let bad=0;const ok=(n,c,d)=>{if(!c)bad++;console.log((c?"PASS ":"FAIL ")+n+(c||d===undefined?"":" "+JSON.stringify(d)))};
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:375,height:667},hasTouch:true}),errs=[];p.on("pageerror",e=>errs.push(e.message));
+const h=fs.readFileSync(__dirname+"/../dist/index.html","utf8"),i=h.lastIndexOf("}"),pa=(process.env.SHOT_DIR||"/tmp")+"/gentle.html";fs.writeFileSync(pa,h.slice(0,i)+";window.T={ev:x=>eval(x)};"+h.slice(i));await p.goto("file://"+pa);await p.click('[data-a="born"]');await p.waitForTimeout(300);
+const ev=x=>p.evaluate(x=>T.ev(x),typeof x==="function"?"("+x+")()":x);
+const r=await ev(()=>[[20,24815993],[1,15410378],[1,14],[10,10],[1,5999999]].map(([mn,mx])=>{const v=[...Array(1001)].map((_,i)=>betFromPos(i,mn,mx));return{ends:v[0]===mn&&v[1000]===mx,up:v.every((x,i)=>!i||x>=v[i-1]),jump:Math.max(...v.map((x,i)=>i?(x-v[i-1])/mx:0)),mid:v[500]/mx,back:v.every(x=>Math.abs(betFromPos(betPos(x,mn,mx),mn,mx)-x)<=mx*.005)}}));
+ok("both ends are exact and it only goes up",r.every(x=>x.ends&&x.up),r);ok("no step is bigger than 1% of a large slider",[0,1,4].every(i=>r[i].jump<.01),r);ok("halfway is about a quarter",[0,1,4].every(i=>Math.abs(r[i].mid-.25)<.01),r);ok("an amount goes back to its own spot",r.every(x=>x.back),r);
+await ev(`newLife("Nic","Moss","male",{country:"United States"});C().age=30;C().ed.stage="finished";C().job=null;C().money=15410378;devBizOpen("chocolate");C().money=15410378;ui.stack=[{id:"work"},{id:"biz"}];ui.modal=null;renderMain()`);
+const invest=async()=>{await ev("ui.buy=null;ui.modal=null;renderMain()");await p.click('#pgbody [data-x="invest"]');await p.waitForSelector("#pf1")},lab=()=>p.textContent("#pfamt"),fits=()=>ev(()=>{const m=document.querySelector("#mdl"),r=m.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&m.scrollHeight<=m.clientHeight+1}),tap=(d,n=1)=>(async()=>{for(;n--;)await p.tap(`#mdl [data-a="nudge"][data-x="pf1|${d}"]`)})();
+await invest();ok("starts at a tenth of your cash, exactly",await lab()==="$1,541,038",await lab());ok("fits a small phone",await fits());await p.waitForTimeout(500);if(process.env.SHOT_DIR)await p.screenshot({path:process.env.SHOT_DIR+"/invest.png"});
+await tap(1);ok("plus goes to the next round number",await lab()==="$1,600,000",await lab());await tap(-1,2);ok("minus comes back down",await lab()==="$1,400,000",await lab());
+// Drag the thumb slowly with a finger's worth of pixels.
+const bx=await p.locator("#pf1").boundingBox();await p.mouse.move(bx.x+3,bx.y+bx.height/2);await p.mouse.down();const seen=[];for(let x=3;x<bx.width;x+=2){await p.mouse.move(bx.x+x,bx.y+bx.height/2);seen.push(+(await lab()).replace(/\D/g,""))}await p.mouse.up();
+ok("two pixels never move more than 5% of the slider",seen.every((v,i)=>!i||Math.abs(v-seen[i-1])<15410378*.05),seen);
+const said=+(await lab()).replace(/\D/g,""),cap=await ev("C().biz.capital");await p.click('#mdl [data-x="investDo"]');ok("what it says is what you pay",await ev("C().biz.capital")-cap===said&&said>0,said);
+await ev("C().money=250");await invest();await tap(-1,7);ok("small amounts step by one",await lab()==="$18",await lab());await tap(-1,20);ok("never below the least",await lab()==="$1",await lab());
+await ev("C().money=0;const b=C().biz;b.capital=1e9;b.locs=400;b.crew=0;b.pub={shares:1e6,price:50,change:1,conf:60,payout:0,hist:[],year:30};ui.buy=null;ui.modal=null;renderMain()");
+for(const[k,id]of[["facilities","bzn"],["hire","bzhire"]]){await ev("ui.buy=null;ui.modal=null;renderMain()");await p.click(`#pgbody [data-x="${k}"]`);const a=await lab();await p.tap(`#mdl [data-x="${id}|1"]`);ok(k+" has the gentle slider and both buttons",await p.getAttribute("#"+id,"data-mx")>150&&a!==await lab()&&await p.locator('#mdl [data-a="nudge"]').count()===2);ok(k+" fits",await fits())}
+await ev("C().money=50000;ui.buy=null;ui.modal=null;ui.race={stage:'bet',track:'Moss Park',bet:100,pick:0,horses:[{n:'Oat Milk',mult:3},{n:'Late Again',mult:5}]};renderMain()");await p.waitForTimeout(400);if(process.env.SHOT_DIR)await p.screenshot({path:process.env.SHOT_DIR+"/race.png"});if(await p.locator("#rbsl").count()){await p.tap('[data-x="rbsl|1"]');ok("race bets step too",await p.textContent("#rbamt")==="$110",await p.textContent("#rbamt"))}else ok("race popup opens",false);
+ok("no script errors",!errs.length,errs);console.log(bad?bad+" FAILED":"ALL PASS");await b.close();process.exit(bad?1:0)})()

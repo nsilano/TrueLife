@@ -1,13 +1,13 @@
 // Business career: start, buy, run and sell a company through real taps.
 const {chromium}=require("playwright"),fs=require("fs");
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:375,height:667},deviceScaleFactor:1}),errs=[];p.on("pageerror",e=>errs.push(e.message));p.setDefaultTimeout(4000);
-const dir=process.env.SHOT_DIR||"/tmp",h=fs.readFileSync(__dirname+"/../dist/index.html","utf8"),i=h.lastIndexOf("}"),pa=dir+"/biz.html";fs.writeFileSync(pa,h.slice(0,i)+";window.T={C,ui,S:()=>S,renderMain,ageUp,netWorth,bizValue,bizForecast,BIZ_IND,bizAction,bizMarket};"+h.slice(i));
+const dir=process.env.SHOT_DIR||"/tmp",h=fs.readFileSync(__dirname+"/../dist/index.html","utf8"),i=h.lastIndexOf("}"),pa=dir+"/biz.html";fs.writeFileSync(pa,h.slice(0,i)+";window.T={C,ui,bizHeads,S:()=>S,renderMain,ageUp,netWorth,bizValue,bizForecast,BIZ_IND,bizAction,bizMarket};"+h.slice(i));
 await p.goto("file://"+pa);await p.click('[data-a="born"]');await p.waitForTimeout(300);
 let f=0;const ok=(n,v)=>{console.log((v?"PASS ":"FAIL ")+n);if(!v)f++};
 const clear=async()=>{for(let k=0;k<6&&await p.isVisible("#modal");k++){const x=p.locator('#modal [data-a="okmodal"]:visible,#modal .opts button:visible,#modal [data-a="closebuy"]:visible');if(!await x.count())break;await x.last().click();await p.waitForTimeout(120)}};
 const stack=s=>p.evaluate(s=>{T.ui.modal=null;T.ui.buy=null;T.ui.stack=s;T.renderMain()},s);
 const tap=async x=>{await p.click(`#pgbody [data-x="${x}"]`);await p.waitForTimeout(120)};
-const fits=async n=>{const r=await p.evaluate(()=>{const m=document.getElementById("mdl");return{h:m.scrollHeight,c:m.clientHeight,b:m.getBoundingClientRect().bottom}});ok(n+" prompt fits the screen",r.h<=r.c+2&&r.b<=668)};
+const fits=async n=>{const r=await p.evaluate(()=>{const m=document.getElementById("mdl");return{h:m.scrollHeight,c:m.clientHeight,b:m.getBoundingClientRect().bottom}});ok(n+" prompt fits the screen",r.h<=r.c+2&&r.b<=668);if(!(r.h<=r.c+2&&r.b<=668)){console.log("  "+JSON.stringify(r));await p.screenshot({path:dir+"/b_toobig.png"})}};
 await p.evaluate(()=>{const c=T.C();c.age=30;c.money=5e7;c.job=null;T.S().pending=null;T.S().pq=[]});
 await stack([{id:"work"},{id:"special"}]);await tap("business");await tap("bizindustries");
 ok("kinds of business",await p.locator('#pgbody [data-x^="bizindustries|"]').count()===13);await p.screenshot({path:dir+"/b_ind.png"});await tap("bizindustries|food");ok("food businesses",await p.locator('#pgbody [data-a="biz"]').count()===10);await p.screenshot({path:dir+"/b_food.png"});
@@ -18,7 +18,7 @@ for(const x of ["me","industry","sheet","bonus","consult","facilities","invest",
  if(["consult","payroll","team","newProduct"].includes(x)){await p.locator("#mdl .opts button").first().click();await p.waitForTimeout(150);await clear()}}
 await stack([{id:"work"},{id:"biz"}]);await p.locator('#pgbody [data-x^="bizproduct|"]').first().click();const pid=await p.evaluate(()=>T.C().biz.products[0].id);
 for(const x of ["rating","plan","rebrand","retire"]){await stack([{id:"work"},{id:"biz"},{id:"bizproduct",arg:pid}]);await p.locator(`#pgbody [data-x="${x}|${pid}"]`).first().click();await p.waitForTimeout(120);ok(x+" opens",await p.isVisible("#modal"));await fits(x);if(x==="plan"){await p.click(`#mdl [data-x="planDo|${pid}"]`);await clear()}}
-await stack([{id:"work"},{id:"biz"},{id:"bizstaff"}]);await tap("hire");await fits("hire");await p.click('#mdl [data-x="hireDo"]');await clear();ok("hired",await p.evaluate(()=>T.C().biz.staff.length===5));
+await stack([{id:"work"},{id:"biz"},{id:"bizstaff"}]);await tap("hire");await fits("hire");await p.locator("#bzhire").fill("1");await p.click('#mdl [data-x="hireDo"]');await clear();ok("hired",await p.evaluate(()=>T.C().biz.staff.length===5));
 const sid=await p.evaluate(()=>T.C().biz.staff[0].id);
 for(const k of ["compliment","recognize","bonus","spy","warn","yell"]){await stack([{id:"work"},{id:"biz"},{id:"bizemp",arg:sid}]);await tap(`emp_${k}|${sid}`);ok(k+" gives a result",await p.isVisible("#modal"));await clear()}
 await stack([{id:"work"},{id:"biz"},{id:"bizemp",arg:sid}]);await tap(`emp_fire|${sid}`);await p.click(`#mdl [data-x="fireDo|${sid}"]`);await clear();ok("fired",await p.evaluate(()=>T.C().biz.staff.length===4));
@@ -68,5 +68,5 @@ ok("15 public years run cleanly "+JSON.stringify(yrs),typeof yrs==="object");
 await fresh();await p.evaluate(()=>{T.C().biz.capital=1e11});await run("facilities");await p.evaluate(()=>{document.querySelector("#mdl #bzn").value="2"});await go("openDo");ok("private: two new locations a year",await p.evaluate(()=>T.C().biz.locs===3&&!T.bizAction("openDo",{bzn:"max"}).ok));
 await p.evaluate(()=>{const b=T.C().biz;b.locs=101;b.openN=0;b.pub={shares:1e6,price:50,change:1,conf:60,payout:0,hist:[],year:30}});await run("facilities");await p.evaluate(()=>{document.querySelector("#mdl #bzn").value="100"});await go("openDo");ok("public: 100 locations at once",await p.evaluate(()=>T.C().biz.locs===201));await p.evaluate(()=>{T.C().biz.locs=101;T.C().biz.pub=null});
 ok("no product cap",await p.evaluate(()=>{for(let k=0;k<14;k++)T.bizAction("newDo",{});const n=T.C().biz.products.length;T.ui.modal=null;return n===16}));
-ok("payroll counts every crew",await p.evaluate(()=>{const b=T.C().biz;T.renderMain();return document.querySelector("#pgbody").textContent.includes("Payroll ("+(b.staff.length+4*95)+" employees)")}));
+ok("payroll counts every crew",await p.evaluate(()=>{const b=T.C().biz;T.renderMain();return document.querySelector("#pgbody").textContent.includes("Payroll ("+(T.bizHeads(b))+" employees)")}));
 ok("no page errors",!errs.length);if(errs.length)console.log(errs.slice(0,3));await b.close();process.exit(f?1:0)})();

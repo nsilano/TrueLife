@@ -6,6 +6,8 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Hiring and opening are sliders, and staff grows with your locations (web only, 2026-12-27):** `bizNeed`, `bizRoom`, `bizCrew`, `bizHire`, `bizShut` in `web/src/work.js`. Anything that adds or removes locations must keep `b.crew` right (use `bizOpen` or `bizShut`). Test: `web/test/open_slider.js`.
+- **Big sliders use a gentle curve with minus and plus buttons (web only, 2026-12-27):** `betFromPos`, `betPos`, `sliderVal`, `nudge` in `web/src/ui.js`. Read a slider only through `sliderVal`. Test: `web/test/give_money_slider.js`.
 - Stress test of the whole game (2026-12-27, newest entry): no crash in over 700,000 business and judge actions. Four small bugs fixed on web.
 - **Record labels and publishers play their own way (web only):** find unknowns, sign them, pay for their work, build buzz, tours or film rights, contracts that run out. `TAL`, the `tal...` functions and `BIZ_PLAY.recordlabel` / `.publishing` in `web/src/work.js`. Test: `web/test/talent.js`.
 - **Eight food businesses play their own way (web only):** menu, chef, food rating, critics, spot, and one special thing each. `KITCH`, the `kit...` functions and the shared `BIZ_PLAY` entry in `web/src/work.js`. Test: `web/test/kitchens.js`. Chocolate and soft drinks still play the ordinary way.
@@ -224,6 +226,36 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (Hiring slider that grows with your locations, and sliders that no longer jump) – 2026-12-27, Claude
+**What the owner asked for:** "across the board hiring new employees should scale with the amount of locations and make it a slider to hire more people and open more locations", and "This slider is really finicky. It jumps up to massive amount out of nowhere can we adjust that please" (a recording of Company > Invest).
+
+**What changed for the player:**
+- Company page: new "Hire Staff" row with "X of Y needed" and a bar. It opens a slider, "How many to hire", with the yearly wages it adds. It starts at exactly the number you are short.
+- Every location needs 4 people and has room for 6, however many locations you have. Before, only the first six counted: hiring stopped at 36 and later locations staffed themselves.
+- Too few people anywhere now hurts how well the company runs, in proportion (staff divided by staff needed).
+- "Meet people one by one" keeps the old way of hiring. "Let people go" is a slider too. It lowers everyone's morale by 2 to 20, depending on the share let go, and the weakest leave first.
+- Facilities: the open slider now also shows when the company can pay for only one location. "Staff for them" hires four people for each new location (the default) or leaves it to you. Closing locations sends their share of the unnamed crew home.
+- Existing companies with more than six locations count as staffed there, so nobody loses out.
+- Every big slider (Invest, Give Money, race bets, casino bets, paying for your own film, hiring, opening and closing past 150): the old scale multiplied the amount with every bit of finger movement, so $7,400 and $170,000 were a finger's width apart. Now halfway is a quarter of the maximum, and no step of the slider is more than 0.2% of it.
+- Round minus and plus buttons beside the amount on every popup slider. They step in round numbers: 1 below 100, then a tenth of the leading digit's size ($10,000s for hundreds of thousands).
+- The amount shown is now exactly what you pay. Before, an untouched slider could charge a slightly different amount.
+- Casino quarter and half buttons bet exactly a quarter or half.
+- Unchanged: a private company may still open 2 locations or 25% more a year, whichever is higher.
+
+**How it works (code):**
+- Web: `web/src/work.js` → `bizCrew` (unnamed staff, `b.crew`), `bizHeads`, `bizNeed` (4 a location), `bizRoom` (6 a location), `bizNamed` (named people, at most 24), `bizHire`, `bizShut`; `bizRunWell` uses all staff; `bizAction` ops `hire`, `hireDo` (now takes `bzhire`), `meet`, `meetDo`, `layoff`, `layoffDo`, `facilities` and `openDo` (`bzteam`).
+- Web: `web/src/ui.js` → `betFromPos` and `betPos` (square curve, three digits), `curveAttrs`, `sliderVal`, `nudgeRow`, `nudge`, handler `nudge`. `web/src/shell.html` → `.rgs`, `.rgb`.
+- Swift: nothing yet.
+- New save field: `b.crew`, optional. Without it, a company counts four people for each location past six.
+
+**Web ↔ Swift parity:** web only (Swift TODO: everything above, including the slider curve in `Casino.swift` and the views that use it).
+
+**Tests:** `open_slider.js` (35 checks: hiring at 3 and 60 locations, letting go, closing, old saves, both sliders on all 90 businesses), `give_money_slider.js` rewritten (18 checks: a slow drag, minus and plus, amount paid equals amount shown), `business.js` updated. 26 test files run, all pass. Swift was not touched or compiled.
+
+**Files touched:** `web/src/work.js`, `web/src/ui.js`, `web/src/shell.html`, `web/dist/index.html`, `web/test/open_slider.js`, `web/test/give_money_slider.js`, `web/test/business.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the owner may want a higher yearly limit for private companies, which keeps their open slider short (1 to 2). Swift port.
 
 ### Fixed (stress test of every path, 2026-12-27) – 2026-12-27, Claude
 **What the owner asked for:** "Push all of that live and run stressful playtests and test all paths and logic please."
