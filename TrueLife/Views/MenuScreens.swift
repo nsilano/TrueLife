@@ -28,6 +28,7 @@ struct MenuScreen: View {
             NavigationLink(value: Route.lives) { Row(title: "Saved Lives", title2: saved > 0 ? "(\(saved))" : nil, sub: "Pick up a life where you left it", nav: true) }.buttonStyle(.plain)
             NavigationLink(value: Route.pastLives) { Row(art: Art.menu["menu:past"], title: "Past Lives", title2: past > 0 ? "(\(past))" : nil, sub: "Look back at the lives you finished", nav: true) }.buttonStyle(.plain)
             SectionTitle("Game")
+            NavigationLink(value: Route.page("achievements")) { Row(art: "award_trophy", title: "Achievements", title2: "(\(store.game.achCount))", sub: "Everything you've earned, in every life", nav: true) }.buttonStyle(.plain)
             NavigationLink(value: Route.settings) { Row(title: "Settings", sub: "Text size, animations and buttons", nav: true) }.buttonStyle(.plain)
         }
     }

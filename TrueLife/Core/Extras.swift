@@ -27,6 +27,7 @@ extension Game {
                 add("mood", -2); let t = pickS(T("GIG_NO").strings)
                 return R(t, modal: Modal(kicker: g["name"].string, title: "No luck", body: t + "\n\nYou were missing: \(miss.joined(separator: ", ")).", tone: "no", bars: [], money: 0))
             }
+            tally("gig")
             let stat: Int = g.has("smarts") ? c.st.smarts : g.has("charm") ? c.st.charm : g.has("fit") ? c.fit : g.has("skill") ? (c.skills[g["skill"][0].string] ?? 0) : 50
             let pay0 = g["pay"].ints
             var pay = jsRound(Double(ri(pay0[0], pay0[1])) * (0.8 + Double(stat) / 160))

@@ -104,6 +104,8 @@ public final class Game {
     /// The casino table you're sitting at (not saved).
     public var casino: CasinoSession?
     /// A visit to the race track (not saved).
+    /// The player's achievements, kept apart from the life (see Core/Achievements.swift), the countries of finished lives, and test awards waiting for their card.
+    public var ach = AchStore(), achPast: [String] = [], achGiven: [Achievement] = []
     public var race: RaceSession?
 
     public init(catalog: Catalog, seed: UInt32? = nil) {

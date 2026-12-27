@@ -178,7 +178,11 @@ extension Game {
             }
         }
         kidPaySettle(kp, &r)
-        if r.ok { if A.lim != nil { yrBump(lk) }; maybeMeet(id) }
+        if r.ok {
+            if A.lim != nil { yrBump(lk) }; maybeMeet(id)
+            if id == "blood" { tally("blood") }
+            if id == "vacation" { tally("trip"); tally("trip|" + a.components(separatedBy: "|").prefix(2).joined(separator: "|")) }
+        }
         return r
     }
 

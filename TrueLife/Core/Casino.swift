@@ -117,7 +117,7 @@ extension Game {
     func casinoSettle(_ profit: Int, _ text: String) {
         guard var cs = casino else { return }
         let heavy = Double(cs.bet) >= Double(c.money - profit) * 0.5
-        c.money += profit; cs.net += profit; cs.hands += 1; cs.last = profit; cs.msg = text; cs.phase = "done"
+        c.money += profit; if profit >= 10000 { tally("table") }; cs.net += profit; cs.hands += 1; cs.last = profit; cs.msg = text; cs.phase = "done"
         c.addict.gambling = clamp(c.addict.gambling + (heavy ? 5 : 2))
         add("mood", profit > 0 ? 1 : profit < 0 ? -1 : 0)
         if c.addict.gambling > 60 { add("stress", 1) }

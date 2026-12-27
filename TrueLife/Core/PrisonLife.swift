@@ -168,6 +168,7 @@ extension Game {
             write("\(W.line), but only \(n) inmate\(n == 1 ? "" : "s") joined in. The guards had it shut down in minutes.\(extra > 0 ? " A year was added to your sentence for inciting a riot." : "")")
             return setVerdict("Sound the Alarm", "no", [["Inmates who joined", "\(n)/\(Game.riotNeed)"], ["Years added", "\(extra)"]], kicker: "Riot", art: "handcuffs")
         }
+        tally("riot")
         let hurt = ri(3, 9) + k * 2, dead = ch(W.kill) ? ri(1, k + 1) : 0, guardDied = ch(0.04 + Double(k) * 0.04)
         var you = ""
         if ch(0.35 + Double(k) * 0.1) { let h = ri(1, 3); hurtBy(h, 7); you = " You took \(["a hit", "two hits", "three hits"][h - 1]) in the chaos." }

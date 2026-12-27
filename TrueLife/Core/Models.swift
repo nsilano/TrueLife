@@ -390,6 +390,7 @@ public struct Character: Codable, Equatable {
     public var knack: Int? = nil, spoke: Int? = nil
     /// The judge career.
     public var jud: Judge? = nil
+    public var ach: AchWatch? = nil
     /// Company pay already deposited this year, still to be listed and taxed.
     public var bizPay: Int? = nil
     public var bizDiv: Int? = nil

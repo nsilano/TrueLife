@@ -3853,6 +3853,31 @@ extension CoreTests {
         for i in g.devTests.indices { for ch in 0..<4 { bench(g, 1); quiet(g); _ = g.devJudge("test|\(i)"); guard let p = g.s.pending, ch < p.choices.count else { continue }; XCTAssertFalse(p.text.contains("{")); XCTAssertNotNil(p.ctx?["art"]); g.choose(ch); XCTAssertNil(g.s.pending) } }
     }
     /// The road there, elections, the clerk's shortcut, trouble with the law, and old saves.
+    /// Achievements: every picture exists, passing things count later, and a collection outlives undo and new lives.
+    func testAchievements() throws {
+        let icons = Set(try FileManager.default.contentsOfDirectory(atPath: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("TrueLife/Resources/Icons").path).map { ($0 as NSString).deletingPathExtension })
+        let g = try makeGame(); g.newLife("Mara", "Quill", "female")
+        XCTAssertEqual(Set(g.achList.map(\.id)).count, g.achList.count); XCTAssertGreaterThanOrEqual(g.achList.count, 106)
+        for a in g.achList { XCTAssertTrue(icons.contains(a.art), "\(a.id): \(a.art)"); XCTAssertTrue(Game.achCats.contains { $0.id == a.cat }, a.id) }
+        _ = g.achCheck(); g.ach = AchStore()
+        g.c.age = 30; g.c.money = 0; g.c.invest = 0
+        g.c.money = 10_000; XCTAssertTrue(g.achCheck().contains { $0.id == "rainy" })
+        XCTAssertFalse(g.achCheck().contains { $0.id == "rainy" })
+        g.c.money = -500_000; _ = g.achCheck(); XCTAssertEqual(g.c.ach?.low, true); XCTAssertFalse(g.ach.has("comeback"))
+        g.c.money = 900_000; XCTAssertTrue(g.achCheck().contains { $0.id == "comeback" })
+        // Progress starts where everybody starts.
+        let f = g.achFacts(), pass = try XCTUnwrap(g.achList.first { $0.id == "passport" })
+        XCTAssertEqual(g.achPart(pass, f), 0)
+        // Counted across lives.
+        for _ in 0..<10 { g.tally("gig") }; XCTAssertTrue(g.achCheck().contains { $0.id == "gigs" })
+        for k in ["a", "b", "c", "d", "e", "f"] { g.tally("crime|" + k) }; XCTAssertTrue(g.achCheck().contains { $0.id == "crimes" })
+        let n = g.ach.got.count; g.newLife("Bo", "Tern", "male"); g.s.lid = nil; XCTAssertEqual(g.ach.got.count, n); XCTAssertTrue(g.achHere.allSatisfy { g.ach.won($0.id)?.w == "Bo Tern" })
+        // Secrets stay hidden, and earning them all fills the shelf.
+        let row = g.achRow(try XCTUnwrap(g.achList.first { $0.id == "split" }), g.achFacts()); XCTAssertEqual(row.name, "Secret")
+        XCTAssertFalse(g.page("achievements").blocks.isEmpty); for c in Game.achCats { XCTAssertFalse(g.page("achgroup|" + c.id).blocks.isEmpty) }
+        _ = g.devAch("all"); XCTAssertEqual(g.achCount, "\(g.achList.count) of \(g.achList.count)")
+    }
+
     func testJudgeCareer() throws {
         let g = try makeGame(); adult(g); g.c.jud = nil; g.c.job = nil; XCTAssertEqual(g.page("judge").title, "Judge"); XCTAssertFalse(g.judCan(0)); XCTAssertFalse(g.applyJob("judge").ok)
         for _ in 0..<2 { XCTAssertTrue(g.judAction("study").ok) }; XCTAssertFalse(g.judAction("study").ok); XCTAssertNotNil(g.judAction("watch").ask); let k = g.jd.know; XCTAssertTrue(g.judAction("watch|go|1").ok); XCTAssertGreaterThan(g.jd.know, k); XCTAssertNotNil(g.judAction("read|0").ask)

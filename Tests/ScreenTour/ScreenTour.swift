@@ -144,6 +144,16 @@ struct Tour {
         open("writing", .group("writing")); add("writing_ask") { clean(); store.run { g.writeAct("read") } }
         // Cards and choices that used to happen without a prompt
         add("news_card") { clean(); g.news = nil; g.tell("money", "Your landlord sold the building.", h: "New owner", b: "Your landlord sold the building."); g.newsCards(); if !g.notices.isEmpty { store.modal = g.notices.removeFirst() }; store.changed() }
+        // Achievements
+        add("ach_card") { clean(); store.run { g.devAch("next") }; store.modal = nil; store.changed() }
+        add("ach_page") { _ = g.devAch("three"); store.navRequest = .page("achievements"); store.changed() }
+        open("ach_group", .page("achgroup|money")); open("ach_group_secret", .page("achgroup|family"))
+        // Judge
+        add("judge_before") { life(40); g.c.job = nil; g.c.jud = nil; store.navRequest = .page("judge"); store.changed() }
+        add("judge_bench") { _ = g.devJudge("papers"); _ = g.devJudge("seat|1"); g.s.pending = nil; store.navRequest = .page("judge"); store.changed() }
+        for n in ["judcases", "judhears", "judstaff", "judseat", "judlog", "judprep", "judlaw"] { open("judge_" + n, .page(n)) }
+        add("judge_case") { if let x = g.judToday.first(where: { $0.kind == "c" }) { store.navRequest = .page("judcase|" + x.id); store.changed() } }
+        add("judge_test") { _ = g.devJudge("test|0"); store.changed() }
         // Prison and death
         add("prison_main") { life(32); g.c.prison = Prison(total: 9, left: 7, crime: "burglary"); store.changed() }
         for (n, r) in [("activities", Route.activities), ("prison", .prison), ("mind", .pmind), ("jobs", .pjobs), ("gangs", .pgangs), ("letter", .pletter), ("yard", .pyard)] { open("prison_" + n, r) }

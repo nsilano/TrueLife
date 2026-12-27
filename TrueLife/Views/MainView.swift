@@ -220,6 +220,8 @@ struct DeathView: View {
                         card("Their life") { Text(g.lifeSummary()).font(Theme.font(15)).foregroundStyle(Theme.text) }
                         let acc = g.lifeAccomplishments()
                         if !acc.isEmpty { card("Accomplishments") { ForEach(acc, id: \.self) { Text("★ \($0)").font(Theme.font(15)).foregroundStyle(Theme.text) } } }
+                        let won = g.achHere
+                        if !won.isEmpty { card("Achievements earned") { ForEach(won) { a in HStack(spacing: 8) { if let ui = ArtImage.image(a.art) { Image(uiImage: ui).resizable().scaledToFit().frame(width: 24, height: 24) }; Text(a.name).font(Theme.font(15)).foregroundStyle(Theme.text) } } } }
                         card("Life in numbers") {
                             line("Peak net worth", Fmt.money(g.s.peakNet)); line("Occupation", c.retired ? "Retired" : c.job.map { g.jobTitle($0) } ?? "None")
                             line("Education", g.eduSummary); line("Children", "\(c.people.filter { $0.rel == "child" }.count)")

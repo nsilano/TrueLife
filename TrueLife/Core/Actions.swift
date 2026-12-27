@@ -390,8 +390,8 @@ extension Game {
         var won = 0, jack = 0, hits = 0
         for _ in 0..<n { if ch(1.0 / 500000) { jack += ri(5, 60) * 1_000_000 } else if ch(1.0 / 60) { won += Pr.px(ri(20, 800)); hits += 1 } }
         c.money += won + jack
-        if jack > 0 { add("mood", 30); return R("You won the lottery jackpot: \(Fmt.money(jack))!") }
-        if won > 0 { add("mood", 4); return R("You bought \(n) ticket\(n > 1 ? "s" : "") for \(Fmt.money(cost)). \(hits > 1 ? "\(hits) of them won" : "One won"), for \(Fmt.money(won)) in all.") }
+        if jack > 0 { tally("lotto"); add("mood", 30); return R("You won the lottery jackpot: \(Fmt.money(jack))!") }
+        if won > 0 { tally("lotto"); add("mood", 4); return R("You bought \(n) ticket\(n > 1 ? "s" : "") for \(Fmt.money(cost)). \(hits > 1 ? "\(hits) of them won" : "One won"), for \(Fmt.money(won)) in all.") }
         return R("You bought \(n) ticket\(n > 1 ? "s" : "") for \(Fmt.money(cost)). No winners this year.")
     }
     // MARK: Lifestyle
@@ -629,6 +629,7 @@ extension Game {
             startTrial(K["charge"].string, yrs, "You tried to \(verb) and \(w).")
             return R("You tried to \(verb) and \(w).")
         }
+        tally("crime|" + id)
         if K["guilt"].int > 0 { add("karma", -K["guilt"].int); add("mood", -ri(10, 20)); add("stress", 20) }
         if K["needJob"].bool, let j = c.job { let t2 = ri(jsRound(Double(j.salary) * 0.08), jsRound(Double(j.salary) * 0.6)); c.money += t2; add("mood", ri(0, 3)); return R("You managed to \(verb) and got away with \(Fmt.money(t2)).") }
         if v == nil && take[1] == 0 { add("mood", ri(1, 4)); return R(K["guilt"].int > 0 ? "You managed to \(verb). Nobody has connected it to you. Yet." : "You managed to \(verb) and got away with it.") }
@@ -739,7 +740,7 @@ extension Game {
         case "behave": fn = { self.c.prison!.behave = clamp(self.c.prison!.behave + 12); self.add("mood", -1); return self.R("You kept your head down and followed every rule.") }
         case "ged": fn = {
             if self.c.ed.diploma { return self.NO("You already have a diploma.") }
-            if self.ch(0.3 + Double(self.c.st.smarts) / 150) { self.c.ed.diploma = true; self.c.prison!.behave = clamp(self.c.prison!.behave + 10); return self.R("You earned your high school diploma in prison!") }
+            if self.ch(0.3 + Double(self.c.st.smarts) / 150) { self.c.ed.diploma = true; self.tally("ged"); self.c.prison!.behave = clamp(self.c.prison!.behave + 10); return self.R("You earned your high school diploma in prison!") }
             return self.R("You studied for the diploma exam but failed it.") }
         case "fight": fn = {
             self.c.prison!.behave = clamp(self.c.prison!.behave - 20)

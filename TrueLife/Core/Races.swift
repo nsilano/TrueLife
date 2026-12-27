@@ -87,7 +87,7 @@ extension Game {
         rc.stage = "done"; rc.won = won; rc.payout = 0
         if rc.pick < 0 { add("mood", 2); write("You watched the races at \(rc.track). \(H.name) won.", diff(before, c)) }
         else if won {
-            rc.payout = jsRound(Double(rc.bet) * rc.horses[rc.pick].mult); c.money += rc.payout; add("mood", 6); glow(2)
+            rc.payout = jsRound(Double(rc.bet) * rc.horses[rc.pick].mult); c.money += rc.payout; tally("horse"); add("mood", 6); glow(2)
             write("You put \(Fmt.money(rc.bet)) on \(rc.horses[rc.pick].name) at \(rc.track) and won \(Fmt.money(rc.payout - rc.bet))!", diff(before, c))
         } else { add("mood", -2); write("You bet \(Fmt.money(rc.bet)) on \(rc.horses[rc.pick].name) at \(rc.track). \(H.name) won. You lost it all.", diff(before, c)) }
         if rc.pick >= 0 { c.addict.gambling = clamp(c.addict.gambling + (Double(rc.bet) >= Double(c.money + rc.bet) * 0.3 ? 4 : 1)) }

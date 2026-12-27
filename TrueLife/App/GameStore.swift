@@ -84,6 +84,11 @@ final class GameStore {
     var settings = GameSettings() { didSet { Motion.off = !settings.animations; if let d = try? JSONEncoder().encode(settings) { UserDefaults.standard.set(d, forKey: GameStore.settingsKey) } } }
     private static let settingsKey = "truelife-settings-v1"
     private let libraryURL: URL
+    /// Achievement cards waiting to slide in, the one showing, and what was last saved (see Core/Achievements.swift).
+    private(set) var achShown: AchCard?
+    private var achQueue: [AchCard] = []
+    private var achSaved = AchStore()
+    private let achURL: URL
     /// The gravestone already read to the end, so coming back from the menu doesn't start it over.
     var graveSeen = ""
     var graveKey: String { "\(c.first)|\(c.last)|\(c.age)|\(game.s.gen ?? 1)" }
@@ -103,6 +108,7 @@ final class GameStore {
         saveURL = dir.appendingPathComponent("truelife-save-v3.json")
         undoURL = dir.appendingPathComponent("truelife-undo-v3.json")
         libraryURL = dir.appendingPathComponent("truelife-library-v1.json")
+        achURL = dir.appendingPathComponent("truelife-achievements-v1.json")
         if let d = try? Data(contentsOf: libraryURL), let l = try? JSONDecoder().decode(GameLibrary.self, from: d) { library = l }
         if let d = UserDefaults.standard.data(forKey: GameStore.settingsKey), let x = try? JSONDecoder().decode(GameSettings.self, from: d) { settings = x; Motion.off = !x.animations }
         if let d = try? Data(contentsOf: undoURL) { past = PastYears.read(d) }
@@ -110,6 +116,7 @@ final class GameStore {
         if let data = try? Data(contentsOf: saveURL), let st = try? JSONDecoder().decode(GameState.self, from: data), st.v == GameState.version {
             g.s = st; g.tidyOldSave(); g.settleFaces(); needsSetup = false; blank = false
         } else { needsSetup = true }
+        if let d = try? Data(contentsOf: achURL), let a = try? JSONDecoder().decode(AchStore.self, from: d) { g.ach = a; achSaved = a }
         game = g
         form = g.rollSetup()
         unreadCards()
@@ -366,10 +373,37 @@ final class GameStore {
     func cancelSetup() { needsSetup = false; menuOverGrave = false; rev += 1 }
     func changed() {
         game.settleFaces()
+        achTick()
         rev += 1
         statNet(); hurtCheck()
         if let data = try? JSONEncoder().encode(game.s) { try? data.write(to: saveURL, options: .atomic) }
     }
+}
+
+/// The card that slides in from the top when an achievement is earned.
+struct AchCard: Equatable { let id = UUID(); var art: String, tier: String, top: String, name: String, sub: String }
+
+extension GameStore {
+    /// After every change: awards what was earned, saves it, and lines up the cards.
+    private func achTick() {
+        guard !needsSetup, !blank else { return }
+        game.achPast = library.past.map { $0.info.country }
+        let won = game.achGiven + game.achCheck(); game.achGiven = []
+        if won.count > 2 { achQueue.append(AchCard(art: "award_trophy", tier: "g", top: "Achievements earned", name: "\(won.count) at once!", sub: won.prefix(2).map(\.name).joined(separator: ", ") + " and more")) }
+        else { achQueue += won.map { AchCard(art: $0.art, tier: $0.tier, top: "Achievement earned", name: $0.name, sub: game.achHow($0)) } }
+        if game.ach != achSaved, let d = try? JSONEncoder().encode(game.ach) { achSaved = game.ach; try? d.write(to: achURL, options: .atomic) }
+    }
+    /// Shows the next card once no prompt is in the way. `AchHost` asks for it whenever a prompt closes.
+    func achNext() {
+        guard achShown == nil, popupKey == nil, !achQueue.isEmpty else { return }
+        achShown = achQueue.removeFirst(); let id = achShown?.id
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3.8) { [weak self] in
+            guard let self, self.achShown?.id == id else { return }
+            self.achShown = nil
+            DispatchQueue.main.asyncAfter(deadline: .now() + Motion.close) { self.achNext() }
+        }
+    }
+    func achOpen() { achShown = nil; achQueue = []; guard popupKey == nil else { return }; if isDead { openMenuFromGrave() }; navRequest = .page("achievements"); rev += 1 }
 }
 
 // MARK: - Main menu: saved lives and past lives

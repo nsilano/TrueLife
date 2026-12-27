@@ -315,6 +315,7 @@ extension Game {
         c.yr.baby = true; c.money -= Pr.px(15000); c.adoptPool = nil
         if !ch(0.65) { return R("Your adoption application is still pending. The agency said to check back.") }
         var b = mkPerson("child", x.g, x.age, c.last, x.close); b.first = x.first; b.dna = x.dna ?? cultureDna(FaceRef(b), adopted: true); c.people.append(b); add("mood", 12); glow(8)
+        tally("adopt")
         return R("You adopted \(b.first), a \(b.age > 0 ? "\(b.age)-year-old" : "baby") \(b.g == "male" ? "boy" : "girl")!")
     }
     func babyBlocked() -> Result? {

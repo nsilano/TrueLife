@@ -95,6 +95,13 @@ struct DevConsole: View {
                 Text("Acting skill: \(store.c.actor?.skill ?? 0)/100").font(Theme.font(12)).foregroundStyle(Theme.muted)
                 FlowRow { chip("Max acting skill (100%)") { go { g.devActorSkill() } }; chip("Franchise offer") { go { g.devSaga() } }; chip("Max all casting bars") { go { g.devCastBar("all") } }; chip("Zero casting bars") { go { g.devCastBar("none") } }; ForEach(Game.devBars, id: \.0) { b in chip(b.1) { go { g.devCastBar(b.0) } } }; chip("Force child actor event") { go { g.devChildActor(); }; if g.s.pending?.kind == "childactor" { open = false } } }
 
+                head("Achievements")
+                FlowRow {
+                    ForEach([("next", "Earn the next one"), ("three", "Earn three at once"), ("all", "Earn them all")], id: \.0) { x in chip(x.1) { go { g.devAch(x.0) } } }
+                    pickMenu("Earn one", g.achList.map { ($0.id, $0.name) }) { k in go { g.devAch(k) } }
+                    chip("Clear them all") { go { g.devAchClear() } }
+                }
+
                 head("Judge career")
                 Text(store.c.jud.map { "\(g.onBench ? g.jobTitle(store.c.job!) : "Not on the bench") · knowledge \($0.know) · reputation \($0.rep) · trust \($0.trust)" } ?? "Not started").font(Theme.font(12)).foregroundStyle(Theme.muted)
                 FlowRow {

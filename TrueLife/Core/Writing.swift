@@ -64,7 +64,7 @@ extension Game {
             case "story":
                 let n = writeOdds, up = writeGain(3)
                 if arg != "send" { add("mood", 2); calm(3); m = "You wrote it, read it back, and only winced twice." + up }
-                else if ch(Double(n) / 100) { let pay = Pr.px(60 + writeTalent * ri(4, 9)); c.money += pay; add("mood", 6); glow(5); head = "Published"; m = "A magazine bought your story for \(Fmt.money(pay))." + up }
+                else if ch(Double(n) / 100) { let pay = Pr.px(60 + writeTalent * ri(4, 9)); c.money += pay; tally("story"); add("mood", 6); glow(5); head = "Published"; m = "A magazine bought your story for \(Fmt.money(pay))." + up }
                 else { add("mood", -3); tone = "no"; head = "Rejected"; m = "The editor sent back a form letter with one kind word written in the corner." + up }
             case "circle":
                 if arg == "script", let si, var x = c.dir?.scripts?[si] {

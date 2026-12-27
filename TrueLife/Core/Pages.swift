@@ -10,6 +10,9 @@ public enum Block {
     case section(String)
     case row(PageRow)
     case card(String?, [CardLine])
+    case ach(AchRow)
+    /// Earned, of how many, and a line per medal.
+    case medals(Int, Int, [(String, String)])
 }
 public enum CardLine {
     case big(String), quiet(String), text(String), sub(String)
@@ -34,7 +37,7 @@ extension Game {
     /// Pages whose names start this way belong to the engine named here.
     public func page(_ id: String) -> GamePage {
         let w = id.components(separatedBy: "|"), arg = w.count > 1 ? w[1] : ""
-        return id.hasPrefix("jud") ? judPage(w[0], arg) : GamePage("", [])
+        return id.hasPrefix("ach") ? achPage(w[0], arg) : id.hasPrefix("jud") ? judPage(w[0], arg) : GamePage("", [])
     }
     /// A tap on a row of one of those pages: "jud:you".
     public func pageAct(_ cmd: String, _ v: [Int] = []) -> Result {

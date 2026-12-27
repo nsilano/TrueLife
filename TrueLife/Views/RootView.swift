@@ -29,6 +29,7 @@ struct RootView: View {
                 MainView().modifier(HurtShake())
                 if store.isDead && store.game.s.pending == nil && !store.menuOverGrave { DeathView().transition(.opacity) }
                 PopupHost()
+                AchHost()
             }
             }
             .transaction { t in if !store.settings.animations { t.animation = nil; t.disablesAnimations = true } }
@@ -36,6 +37,44 @@ struct RootView: View {
         }
         .animation(.easeOut(duration: 0.3), value: store.needsSetup)
         .animation(.easeOut(duration: 0.3), value: store.isDead && store.game.s.pending == nil)
+    }
+}
+
+/// Slides an earned achievement in from the top. Tap it to see the collection.
+struct AchHost: View {
+    @Environment(GameStore.self) private var store
+    var body: some View {
+        let _ = store.rev
+        VStack {
+            if let a = store.achShown {
+                Button { store.achOpen() } label: { card(a) }.buttonStyle(.plain)
+                    .transition(Motion.calm ? .opacity : .asymmetric(insertion: .move(edge: .top).combined(with: .opacity).animation(.spring(response: 0.42, dampingFraction: 0.7)),
+                                                                    removal: .move(edge: .top).combined(with: .opacity).animation(.easeIn(duration: Motion.close))))
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 12).padding(.top, store.isDead ? 6 : 46)
+        .animation(.easeOut(duration: Motion.close), value: store.achShown)
+        .onAppear { store.achNext() }
+        .onChange(of: store.rev) { _, _ in store.achNext() }
+        .onChange(of: store.popupKey) { _, _ in store.achNext() }
+    }
+    private func card(_ a: AchCard) -> some View {
+        let col = BlockPage.medal(a.tier)
+        return HStack(spacing: 12) {
+            if let ui = ArtImage.image(a.art) { Image(uiImage: ui).resizable().scaledToFit().frame(width: 44, height: 44) }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(a.top).font(Theme.font(12, .bold)).italic().foregroundStyle(col)
+                Text(a.name).font(Theme.font(18, .bold)).foregroundStyle(.white)
+                Text(a.sub).font(Theme.font(13)).foregroundStyle(Color(hex: 0xC3CEDE)).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 14).padding(.vertical, 9)
+        .background(Color(hex: 0x22262B), in: RoundedRectangle(cornerRadius: 20))
+        .overlay(RoundedRectangle(cornerRadius: 20).stroke(col, lineWidth: 4))
+        .shadow(color: .black.opacity(0.6), radius: 14, y: 8)
+        .accessibilityElement(children: .combine)
     }
 }
 

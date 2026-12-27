@@ -163,7 +163,7 @@ extension Game {
                 let fert = adopt ? 0.6 : max(0.1, 0.6 - Double(max(0, min(c.age, p.age) - 35)) * 0.04)
                 if !ch(fert) { return R(adopt ? "You and \(n) applied to adopt. Still waiting to be matched." : "You and \(n) tried for a baby. No luck yet.") }
                 if !adopt { c.preg = Pregnancy(text: "The baby you and \(n) were expecting arrived.", twins: false, dna: dnaOf(p)); return R("You and \(n) are expecting a baby! The baby is due in about nine months.") }
-                var b = mkPerson("child", nil, 0, c.last, ri(80, 100)); b.dna = cultureDna(FaceRef(b), adopted: true); c.people.append(b); add("mood", 12); glow(8)
+                var b = mkPerson("child", nil, 0, c.last, ri(80, 100)); b.dna = cultureDna(FaceRef(b), adopted: true); c.people.append(b); tally("adopt"); add("mood", 12); glow(8)
                 let w = b.g == "male" ? "son" : "daughter"
                 return R("You and \(n) adopted a baby \(w), \(b.first)!")
             }
