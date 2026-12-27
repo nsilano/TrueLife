@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Real wages, pay as a slider, and a short company page (web only, 2026-12-27):** `BIZ_PAY` in `web/src/work.js` holds each business's US average pay and the fewest people a location needs; read wages through `bizWage`/`payLevel`, crews through `bizPer`/`bizMost` (never a fixed 4 or 6). The company page shows only products and one "new" row (`BIZ_MAIN`); every other row of a business goes to the "Run the ..." page by itself (`bizSplit`, screen `bizrun`). A new way to play needs a line in `BIZ_MAIN`. Test: `web/test/payroll.js`.
 - **Warehouses, plants, online shops and selling locations (web only, 2026-12-27):** `SITE` says which businesses have a warehouse or plant and how far they can sell online, `WEB_LAW` holds the real rules by country. Sales go through `bizFlow` (never `b.locs`), size through `bizReach`. `b.wh`, `b.web` and `b.over` are the new save fields; a company without `b.wh` starts with as many as it needs. Test: `web/test/business_sites.js`.
 - **Opening locations hires nobody (web only, 2026-12-27):** the Facilities popup shows the cost to open and to keep them each year (`bizKeep`, `SLIDE_SUM`, `sumRows`), and staff is hired only under Hire Staff, which says how many people you are short (`bizHeadsText`). Test: `web/test/open_slider.js`.
 - **The website's copy updates itself (web only, 2026-12-27):** `build.py` writes `web/dist/version.txt` and fills in `BUILD`; `freshen()` at the end of `web/src/ui.js` checks it when the player comes back. Commit `version.txt` with `index.html`. Test: `web/test/fresh_copy.js`.
@@ -195,6 +196,7 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - See the build and test status above.
 
 ### Next steps (in priority order)
+0d. Swift: port `BIZ_PAY`, the pay slider, `payFix` for old saves, and the `bizrun` page (newest entry).
 0c. Swift: when `TAL` and `JUD` are ported, bring the contract and full-stop fixes of 2026-12-27 along (newest entry).
 0b. Swift: no business has its own way to play on iPhone from this push yet. Port `MAKE`, `WAY`, `wayAdd` data and the `bizway` page, together with `KITCH` (kitchens) and `TAL` (talent) if they are not in yet. The tables are plain data and can go through `web/tools/export_world.js`.
 0a. Swift: port the learning-by-age curve (`LEARN`, `learnTo`, `learnText`, `learnWord`) and its uses in the next iPhone batch.
@@ -212,6 +214,7 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 5. ChatGPT reviews `claude/youthful-edison-smj6nu`. Merge it into `main` only after that review and the owner's approval: a normal merge, with no squash or rebase.
 
 ### Owner's standing requests and preferences
+- 2026-12-27: the company page holds the products and one row to add a new one, no other menus among them. Pay must match real life for that kind of work and that country.
 - 2026-12-25: nothing major happens in the background. A life story line should come from a prompt the player saw, with small exceptions. Keep prompts few by putting related news on one card, and label every number in a prompt.
 - 2026-12-25: build on web first; bring the iPhone up to date in batches.
 - Owner, 2026-12-25: nothing major happens in the background. A big life story line comes from a prompt the player saw. Use `tell(topic, line, options)` for it, not `write`. Don't flood the player: group and spread prompts.
@@ -231,6 +234,32 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (Real wages, a pay slider and a company page with only products) – 2026-12-27, Claude
+**What the owner asked for:** "This should also be a slider, plus how is six figures a very low salary? That makes zero sense" (Payroll) and "why did you cram menus into the products screen? ... the only menu should be an add make new product menu or something" (company page).
+
+**What changed for the player:**
+- Payroll is a slider with minus and plus buttons, from very low (70% of average) to excellent (145%). Under it: the word for that wage, everyone's pay together, and morale each year (−8 to +8). Any wage in between counts.
+- Every business pays what the work pays in real life, adjusted by country. Average in the US: grocery $34,000, bakery $35,000, steakhouse $41,000, cars $78,000, drones $98,000, AI $140,000. Very low is now $23,800, $24,500, $28,700, $54,600, $68,600 and $98,000. No business has a six-figure "very low".
+- The number of people a location needs now fits the business instead of always being 4: small shops 2 to 4, steakhouse 8, hotel 34, car maker 148. There is room for half as many again. Total payroll stays in line with what the business earns.
+- Hire Staff, Facilities and the yearly cost to keep a location use the same wages and crews.
+- Small shops and services sell a bit more, so they can afford real wages.
+- Chefs and signed artists show an ordinary wage plus their extra.
+- The company page shows only what you make or sell, and at most one row for a new one ("Design a New Drone...", "Start a Trial..."). Everything else moved to one page, the first row under Activities: "Run the Lab", "Run the Clinic", "Run the Kitchen" and so on. Nothing was removed.
+
+**How it works (code):**
+- Web `web/src/work.js`: `BIZ_PAY`, `payOld`, `bizCrew1`, `bizLift` (in `bizPool`), `payMul`, `payWord`, `payInc`, `payRound`, `bizWage`, `payLevel`, `payMorale`, `bizPer`, `bizMost`, `payFix`; `payroll`/`payrollDo` use the range field `bzcomp`; `b.comp` can be a fraction from 0 to 4. `BIZ_MAIN`, `bizMainOf`, `bizSplit`, `bizRunName`, `bizRunRow`, `bizRunScreen` split a business's own `screen` into main and rest.
+- Web `web/src/ui.js`: `sumRows` and `slideText` know `sum:"pay"`. `web/src/screens2.js`: screen `bizrun`. `web/src/engine.js`: `normalize` calls `payFix`.
+- Old saves: `payFix` scales the crew once to the new size, so a fully staffed company stays fully staffed, and sets `b.pay=1`.
+- Pay figures are anchored on US Bureau of Labor Statistics averages (May 2024 and 2025, read through search results because bls.gov is blocked here). Businesses without a direct match are estimates.
+
+**Web ↔ Swift parity:** web only (Swift TODO: everything above).
+
+**Tests:** new `web/test/payroll.js` (24 checks: wages in all 90, countries, the slider by tapping, old saves, and all 90 company pages compared row by row so nothing is lost). `business_ways.js` now also walks the "Run the ..." page: all 77 pass, median profit 11% to 36% a year, at most 1 in 40 bankrupt. All other business tests, achievements, undo, popup size and icon tests pass. Swift not touched or compiled.
+
+**Files touched:** `web/src/work.js`, `web/src/ui.js`, `web/src/screens2.js`, `web/src/engine.js`, `web/dist/index.html`, `web/dist/version.txt`, `web/test/payroll.js`, `business_ways.js`, `business_events.js`, `car_maker.js`, `kitchens.js`, `movie_theater.js`, `open_slider.js`, `streaming.js`, `talent.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** iPhone port.
 
 ### Added (Warehouses, plants, online shops and selling locations) – 2026-12-27, Claude
 **What the owner asked for:** be able to sell locations and manage warehouses and manufacturing plants, open an online shop and even go completely online, available at all times, but only for the business types where it makes sense, with real rules such as US car makers not being allowed to sell directly to buyers. The owner accepted the plan with "Yes do it".

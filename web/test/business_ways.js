@@ -19,9 +19,9 @@ window.crawl=ind=>{const bad=[],seen=new Set(),note=(w,x)=>{if(bad.length<12)bad
  const restore=(c0,st)=>{S.sims=S.sims;Object.assign(C(),JSON.parse(c0));ui.stack=st;ui.modal=null;ui.buy=null;S.pending=null;S.pq=[];renderMain()};
  const page=(id,arg)=>{const key=id+"|"+(arg||"").replace(/[a-z0-9]{6,}$/,"");if(seen.has(key))return;seen.add(key);const st=[{id:"work"},{id:"biz"},...(id==="biz"?[]:[{id,arg}])],show=()=>{ui.stack=st.slice();ui.modal=null;ui.buy=null;S.pending=null;S.pq=[];renderMain()};show();if(!SCREENS[id]||ui.stack.at(-1)?.id!==id)note(key,"no such page");const B=document.getElementById("pgbody"),t=B.textContent;if(odd(t))note(key,odd(t)+" in page");if(t.length<40)note(key,"empty page");
   for(const e of B.querySelectorAll(".li,[data-a]")){if(e.dataset.a&&!e.querySelector("img,svg.art,.art,[style*=url]")&&/pl_|bizway/.test(e.dataset.x||""))note(e.dataset.x,"no picture")}
-  const rows=[...B.querySelectorAll('[data-a="biz"][data-x^="pl_"]')].filter(e=>!e.disabled&&!e.classList.contains("off")).map(e=>e.dataset.x),links=[...B.querySelectorAll('[data-a="go"]')].map(e=>e.dataset.x).filter(x=>/^(bizway|bizcar)/.test(x));
+  const rows=[...B.querySelectorAll('[data-a="biz"][data-x^="pl_"]')].filter(e=>!e.disabled&&!e.classList.contains("off")).map(e=>e.dataset.x),links=[...B.querySelectorAll('[data-a="go"]')].map(e=>e.dataset.x).filter(x=>/^(bizway|bizcar|bizrun)/.test(x));
   for(const x of rows){const k=key+">"+x.split("|")[0]+(x.split("|")[1]||"").replace(/[a-z0-9]{6,}/g,"");if(seen.has(k))continue;seen.add(k);const c0=JSON.stringify(C());ask(()=>{show();[...document.querySelectorAll("#pgbody [data-x]")].find(e=>e.dataset.x===x)?.click();taps++},k,0);restore(c0,st)}
-  for(const x of links){const i=x.indexOf("|");page(x.slice(0,i),x.slice(i+1))}};
+  for(const x of links){const i=x.indexOf("|");i<0?page(x):page(x.slice(0,i),x.slice(i+1))}};
  page("biz");return{bad,taps,tall}};0`);
 const IDS=(await ev(`Object.keys(BIZ_PLAY).filter(id=>BIZ_PLAY[id].way||BIZ_PLAY[id].make).map(id=>[id,BIZ_PLAY[id].way||"make"])`)).filter(([id,w])=>!want.length||want.includes(id)||want.includes(w));
 ok("there is something to test",IDS.length>0);const done=new Set();
