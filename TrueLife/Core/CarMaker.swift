@@ -156,7 +156,7 @@ extension Game {
             return bizAsk("Last year's sales", "\(Fmt.grp(L.sold)) cars sold.", L.cars.prefix(5).map { ($0.t, "\(Fmt.grp($0.n)) sold · \(Fmt.money($0.rev))") } + [("Cost to build them", Fmt.money(L.cogs))], [("Back", "cancel")])
         case "line", "lineDo":
             let n = jsRound(K * T["line"].double); if p.lines >= T["maxLines"].int { return bizNo("There's no room for another line.") }
-            if op == "line" { return bizAsk("Add an assembly line", "Each one builds a single model. More models reach more buyers, and the rent goes up.", [("Lines now", "\(p.lines)"), ("Cost", Fmt.money(n)), bank], [("Build it", "pl_lineDo"), ("Never mind", "cancel")]) }
+            if op == "line" { return bizAsk("Add an assembly line", "Each one builds a single model. More models reach more buyers, and the rent goes up.", [("Assembly lines now", "\(p.lines)"), ("Cost", Fmt.money(n)), bank], [("Build it", "pl_lineDo"), ("Never mind", "cancel")]) }
             if let r = short(n) { return r }
             b.capital -= n; b.motor?.lines += 1; return bizDone("More room", "You now have \(p.lines + 1) assembly lines. Design something for the new one.")
         case "bots", "botsDo":
@@ -166,7 +166,7 @@ extension Game {
             b.capital -= n; b.motor?.bots += 1; for i in b.staff.indices { b.staff[i].morale = clamp(b.staff[i].morale - 6) }
             return bizDone("Robots installed", "Every car now costs 6% less to build. Morale −6.")
         case "boss":
-            return bizAsk("Chief designer", "When there is room for another model or an old one is badly out of date, your chief designer starts a decent, unexciting replacement.", [("Their cut", "15% on top of each design"), ("Without one", "Old cars stay until you act"), ("Right now", p.boss ? "Working for you" : "Not hired")], [(p.boss ? "Let them go" : "Hire them", "pl_bossDo"), ("Never mind", "cancel")])
+            return bizAsk("Chief designer", "When there is room for another model or an old one is badly out of date, your chief designer starts a decent, unexciting replacement.", [("Their cut", "15% on top of each design"), ("Without one", "Old models stay until you act"), ("Right now", p.boss ? "Working for you" : "Not hired")], [(p.boss ? "Let them go" : "Hire them", "pl_bossDo"), ("Never mind", "cancel")])
         case "bossDo": b.motor?.boss = !p.boss; return bizDone(p.boss ? "Designer gone" : "Designer hired", p.boss ? "Every car is up to you now." : "Tired models will be replaced for you.")
         default: return motorCarAct(&b, op, arg, v)
         }
