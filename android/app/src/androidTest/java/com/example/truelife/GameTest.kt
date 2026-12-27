@@ -131,7 +131,7 @@ class GameTest {
         waitFor("document.querySelectorAll('#log .yr').length > 1")
         js("(() => { let b; while (!document.getElementById('modal').hidden && (b = document.querySelector('#modal [data-a]:not(:disabled):not([data-a=ddt])'))) b.click() })()")
         tap("#menub")
-        tap("""#pgbody [data-a="quicklife"]""")
+        tap("""#pgbody [data-a="newlife"]""")
         startLife()
         val second = js(name)
         app.moveToState(Lifecycle.State.CREATED)

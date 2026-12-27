@@ -305,7 +305,7 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 **Files touched:** CHANGELOG.md, web/src/work.js, web/src/ui.js, web/dist/index.html, web/test/talent.js, web/test/judge.js, android/app/src/androidTest/java/com/example/truelife/GameTest.kt.
 
-**Not done / follow-ups:** the Android check on GitHub had been failing at random since 54ce16d. Its ten-year tapper (`GameTest.kt`, `livesTenYears`) got stuck picking from the move list in a school fight, about 1 life in 10, or when the child died young. It now skips the list and starts another life after a death; checked in desktop Chromium on forced deaths and ordinary lives. The game itself was fine.
+**Not done / follow-ups:** the Android check on GitHub had been failing at random since 54ce16d. Its ten-year tapper (`GameTest.kt`, `livesTenYears`) got stuck picking from the move list in a school fight, about 1 life in 10, or when the child died young. It now skips the list and starts another life after a death; checked in desktop Chromium on forced deaths and ordinary lives. The first version of this fix (dc3957c) also changed the menu button that `savedLivesSurviveReopening` taps by mistake; put back in the commit after it. The game itself was fine.
 
 ### Added (Record labels and publishers play their own way) – 2026-12-26, Claude
 **What the owner asked for:** every kind of business should play differently, "so players are more inclined to try different business paths". This is the talent batch of the plan.
