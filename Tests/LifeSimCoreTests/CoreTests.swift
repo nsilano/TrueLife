@@ -4006,6 +4006,17 @@ extension CoreTests {
         XCTAssertEqual(out.count, web.count)
     }
     /// Every business opened from the test drawer, with every shortcut and every prompt it can get.
+    /// Every row of every business has a picture that exists, on the company page and on the pages behind it.
+    func testEveryBusinessRowHasAPicture() throws {
+        let g = try makeGame(); g.plainBiz = []; adult(g)
+        let icons = contentFolder().deletingLastPathComponent().appendingPathComponent("Icons"), files = Set(try FileManager.default.contentsOfDirectory(atPath: icons.path))
+        func look(_ L: [Block], _ id: String) -> [String] {
+            var to: [String] = []
+            for case .row(let r) in L { XCTAssertTrue(files.contains((r.art ?? "") + ".png"), "\(id): \(r.title) has no picture (\(r.art ?? "none"))"); if !r.to.isEmpty { to.append(r.to) } }
+            return to
+        }
+        for i in g.bizIndustries { XCTAssertTrue(g.devBizOpen(i.id).ok); for p in look(g.bizPlayBlocks ?? [], i.id) { _ = look(g.page(p).blocks, i.id + " " + p) } }
+    }
     func testBusinessShortcuts() throws {
         let g = try makeGame(); g.plainBiz = []; adult(g); XCTAssertFalse(g.devBizCash().ok); XCTAssertEqual(g.bizIndustries.count, g.T("BIZ_IND").array.count)
         for i in g.bizIndustries {
