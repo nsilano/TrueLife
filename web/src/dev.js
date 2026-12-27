@@ -59,6 +59,13 @@ function devFameEvent(){const c=C();if(S.pending)return R("Answer the event that
 function devBizOpen(id){const c=C(),i=bizInd(id);if(!i)return R("Pick a business.",false);if(c.age<18)return R("Jump to age 18 or older first.",false);if(!c.alive)return R("This life is over.",false);
  if(c.job)endJob();c.prison=null;c.fugitive=false;c.retired=false;c.biz=null;const b=bizCreate(i.id,bizName(i.id),1,Math.round(bizK({ind:i.id,locs:1})*3),bizPx(i.cost));b.years=1;S.pending=null;S.pq=[];return R("You now run "+b.name+", "+bizKind(i)+", for free. Capital: "+money(b.capital)+".")}
 function devBizCash(){const b=C().biz;if(!b)return R("You don't run a company.",false);const n=Math.round(bizK(b)*3);b.capital+=n;return R("Company capital +"+money(n)+".")}
+// Warehouses, online shops and the rules by country.
+const DEV_LAND=["United States","Germany","Brazil","Sweden","India","Canada"];
+function devBizSite(k){const b=C().biz;if(!b||!bizSite(b))return R("This business has no warehouse or online shop.",false);siteFix(b);
+ if(k==="land"){b.at=DEV_LAND[(DEV_LAND.indexOf(b.at)+1)%DEV_LAND.length];const l=bizLaw(b);return R(b.name+" is now based in "+b.at+". Online shop: "+(bizWebMax(b)?"up to "+pctOf(bizWebMax(b))+" of sales":"not allowed")+"."+(l?" "+l[1]:""))}
+ if(k==="room"){b.wh=siteNeed(b);return R("You have "+b.wh+" "+siteNames(b,b.wh)+", exactly enough.")}
+ if(k==="full"){b.wh=0;b.locs=Math.max(b.locs,12);return R(b.locs+" locations and no "+siteNames(b)+".")}
+ if(!bizWebMax(b))return R("This company can't sell online here.",false);const s=bizWebMax(b);if(b.web?.only)return R("Already online only.",false);b.web={lvl:4,n:b.locs*s/(1-s)};return R("The best online shop: "+pctOf(bizWebShare(b))+" of sales."+(bizCanDrop(b)?" You can go online only.":""))}
 const devBizList=()=>{const b=C().biz;if(!b)return[];const own=bizPrompts().filter(x=>x.need==="p:"+b.ind||x.need?.startsWith("food:")&&foodQ(b)!=null),any=BIZ_PROMPTS.filter(x=>!own.includes(x)&&bizFits(x,b));return[...own,...any].filter(x=>!x.crew||b.staff.length)};
 function devBizEvent(id){const b=C().biz;if(!b)return R("Open a business first.",false);const L=devBizList(),x=id==="next"?L[(L.findIndex(q=>q.id===dev.evt)+1)%L.length]:L.find(q=>q.id===id);if(!x)return R("Pick an event.",false);dev.evt=x.id;S.pending=null;S.pq=[];bizPrompt(x);return R("Showing \""+x.t+"\".")}
 function devBizFood(k){const b=C().biz,F=FOOD_SUP[k];if(!b||!F||foodQ(b)==null)return R("This company doesn't sell food.",false);if(foodShop(b))b.play.sup=k;else for(const p of b.products)p.sup=foodSup(b,p.type,k);return R("Food now comes from "+F[0]+".")}

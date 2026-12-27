@@ -843,7 +843,7 @@ const rLabel=k=>!k?"…":k[0]==="n"?"number "+k.slice(1):ROUL_BETS[k][0].toLower
 const countText=(n,each)=>(+n).toLocaleString("en-US")+(each?" · "+bigMoney(n*each):""),bigMoney=v=>Math.abs(v)<1e12?money(v):"$"+(+(v/1e12).toFixed(1)).toLocaleString("en-US")+" trillion";
 // Some counts don't cost the same each. A "sum" slider asks the game for the total, and turns red past what you can pay for.
 // What a slider's number costs, what there is to pay it with, and (if any) what it costs every year after.
-const SLIDE_SUM={open:n=>[bizOpenSum(C().biz,n),C().biz.capital,bizKeep(C().biz)*n]};
+const SLIDE_SUM={site:n=>[siteCost(C().biz)*n,C().biz.capital,siteKeep(C().biz)*n],open:n=>[bizOpenSum(C().biz,n),C().biz.capital,bizKeep(C().biz)*n]};
 const sumRows=(k,n)=>{const[t,have,keep]=SLIDE_SUM[k](n);return`<div><span>To open ${n>1?"them":"it"}</span><b${t>have?' class="red"':""}>${bigMoney(t)}</b></div><div><span>To keep ${n>1?"them":"it"}</span><b>${bigMoney(keep)} a year</b></div>`};
 function slideText(e){const n=+sliderVal(e),d=e.dataset;if(!d.sum)return d.each!=null?countText(n,+d.each):money(n);const x=$("pfsum");if(x)x.innerHTML=sumRows(d.sum,n);return n.toLocaleString("en-US")}
 // Big sliders use a gentle curve: fine steps at the low end, and never a leap from hundreds to millions. Halfway is a quarter of the top.
