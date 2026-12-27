@@ -15,7 +15,7 @@ class BizPlay {
     /// The choice in the start popup.
     func form(_ g: Game) -> (String, [String])? { nil }
     /// Which of them is picked at first, and used for companies you buy.
-    var usual: Int { 0 }
+    func usual(_ g: Game) -> Int { 0 }
     func names(_ g: Game) -> String? { nil }
     /// Its part of the company page, and its own pages ("biz..." ids).
     func screen(_ g: Game, _ b: Business) -> [Block] { [] }
@@ -33,12 +33,15 @@ class BizPlay {
     func first(_ g: Game) -> Bool { false }
     func words(_ g: Game, _ b: Business) -> [String: String] { [:] }
     /// Bars the result of a prompt can show, stats a choice can lean on, and extra rules for when a prompt fits.
-    func bars(_ b: Business) -> [(String, Int?)] { [] }
+    func bars(_ g: Game, _ b: Business) -> [(String, Int?)] { [] }
     func stat(_ g: Game, _ b: Business, _ k: String) -> Int? { nil }
     func fits(_ g: Game, _ b: Business, _ need: String) -> Bool { false }
     func rent(_ g: Game, _ b: Business) -> Double { 1 }
     func open(_ g: Game, _ b: Business) -> Double { 1 }
-    func pay(_ g: Game, _ b: Business) -> Double { 1 }
+    /// How many people a location needs, next to an ordinary one.
+    func crew(_ g: Game, _ b: Business) -> Double { 1 }
+    /// Which of its rows are products (see Game.bizMain).
+    var way: String { "" }
     /// How big prompts and debts are.
     func size(_ g: Game, _ b: Business) -> Double { 1 }
     func sale(_ g: Game, _ L: BizListing) -> (String, String)? { nil }
@@ -52,21 +55,38 @@ class BizPlay {
 extension Game {
     static let bizPlays: [String: BizPlay] = {
         let food: [BizPlay] = ["foodtruck", "bakery", "icecream", "health", "pizzeria", "coffee", "steakhouse", "fastfood"].map { BizKitchen($0) }
-        let all: [BizPlay] = [BizCinema("cinema"), BizCars("cars"), BizTalent("recordlabel"), BizTalent("publishing"), BizStreaming("streaming")] + food
+        let make: [BizPlay] = ["cars", "motorcycles", "bikes", "boats", "planes", "drones", "robotics", "electronics", "batteries", "consoles", "phones", "chips", "toys"].map { BizMake($0) }
+        var ways: [BizPlay] = ["brewery", "distillery", "winery"].map { BizCellar($0) }
+        ways += ["softdrinks", "chocolate", "vitamins", "perfume", "beauty"].map { BizRecipe($0) }
+        ways += [BizClub("nightclub"), BizCasino("casino")]
+        ways += ["flowers", "gift", "novelty", "books", "romance", "pets", "sports", "music", "furniture", "kitchen", "grocery", "cannabis"].map { BizShelf($0) }
+        ways += ["clothing", "shoes", "lingerie", "eyewear", "jewelry", "watches"].map { BizRunway($0) }
+        ways += ["salon", "tattoo", "spa", "gym", "daycare", "vet", "dental", "funeral", "carwash"].map { BizClients($0) }
+        ways += ["construction", "cleaning", "security", "paper"].map { BizJobs($0) }
+        ways += ["hotel", "cruise"].map { BizGuests($0) }
+        ways += ["taxi", "delivery", "trucking", "airline"].map { BizFleet($0) }
+        ways += ["apps", "software", "cyber", "ai"].map { BizSoft($0) }
+        ways += [BizGames("games")]
+        ways += ["pharma", "biotech", "meddev"].map { BizMed($0) }
+        ways += ["mining", "oil"].map { BizDig($0) }
+        ways += [BizSun("solar"), BizRocket("rockets")]
+        ways += ["farm", "ranch", "fishing"].map { BizLand($0) }
+        ways += ["themepark", "arcade", "bowling"].map { BizPark($0) }
+        let all: [BizPlay] = [BizCinema("cinema"), BizTalent("recordlabel"), BizTalent("publishing"), BizStreaming("streaming")] + food + make + ways
         return Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
     }()
-    func bizPlay(_ ind: String) -> BizPlay? { Game.bizPlays[ind] }
-    func bizPlay(_ b: Business?) -> BizPlay? { b.flatMap { x in Game.bizPlays[x.ind] } }
+    func bizPlay(_ ind: String) -> BizPlay? { plainBiz.contains(ind) ? nil : Game.bizPlays[ind] }
+    func bizPlay(_ b: Business?) -> BizPlay? { b.flatMap { bizPlay($0.ind) } }
     /// The way to play, once the company has switched over to it.
     func bizOwn(_ b: Business) -> BizPlay? { bizPlay(b).flatMap { $0.has(b) ? $0 : nil } }
     func bizJ(_ ind: String) -> JSON { bizPlay(ind) == nil ? .null : T("BIZ_PLAY")[ind] }
     /// Companies from before their industry had its own way to play switch over the first time they're touched.
     @discardableResult func bizPlayOn(_ b: inout Business) -> BizPlay? {
         guard let P = bizPlay(b) else { return nil }
-        if !P.has(b) { b.products = []; P.start(self, &b, P.usual) }
+        if !P.has(b) { b.products = []; P.start(self, &b, P.usual(self)) }
         return P
     }
-    public func bizSwitch() { if var b = c.biz, let P = bizPlay(b), !P.has(b) { bizPlayOn(&b); c.biz = b } }
+    public func bizSwitch() { bizPayFix(); if var b = c.biz, let P = bizPlay(b), !P.has(b) { bizPlayOn(&b); c.biz = b } }
     /// The share of the startup cost that is left as company money on the first day.
     func bizSeed(_ ind: String) -> Double { bizJ(ind)["seed"].doubleOpt ?? 0.25 }
     func bizFixed(_ b: Business) -> Bool { bizJ(b.ind)["fixed"].int == 1 }
@@ -105,32 +125,8 @@ extension Game {
                       [("Back", "cancel")], meters: [("Total", n)])
     }
 
-    // MARK: Crew. Every location needs four people and has room for six
-    // The first few dozen have names and moods; b.crew counts everyone after that. Companies from before hiring grew with the company count as fully staffed past six locations.
-    func bizCrew(_ b: Business) -> Int { b.crew ?? 4 * max(0, b.locs - 6) }
-    public func bizHeads(_ b: Business) -> Int { b.staff.count + bizCrew(b) }
-    public func bizNeed(_ b: Business) -> Int { b.locs * 4 }
     /// Whether it can open and close locations at all.
     public func bizMovable(_ b: Business) -> Bool { !bizFixed(b) }
-    public func bizUnnamed(_ b: Business) -> Int { bizCrew(b) }
-    public func bizCrewLine(_ b: Business) -> String {
-        let n = bizNeed(b) - bizHeads(b)
-        return (n > 0 ? "Short \(Fmt.grp(n)) \(n == 1 ? "person" : "people") · " : "Fully staffed · ") + "\(Fmt.grp(bizHeads(b))) of \(Fmt.grp(bizNeed(b)))"
-    }
-    /// What one location costs every year: its rent and its four people.
-    func bizKeep(_ b: Business) -> Int { jsRound(Double(bizRent(b)) / Double(max(1, b.locs))) + 4 * bizWage(b) }
-    func bizRoom(_ b: Business) -> Int { max(0, b.locs * 6 - bizHeads(b)) }
-    @discardableResult func bizHire(_ b: inout Business, _ want: Int) -> Int {
-        let n = min(want, bizRoom(b)); b.crew = bizCrew(b)
-        let k = min(n, max(0, (b.locs > 6 ? 24 : b.locs * 6) - b.staff.count)), roles = bizInd(b.ind).roles
-        if k > 0 { b.staff += bizStaff(b.ind, k).map { var s = $0; s.role = pickS(roles); return s } }
-        b.crew = (b.crew ?? 0) + n - k; return n
-    }
-    /// Closing a location sends its share of the unnamed crew home too.
-    func bizShut(_ b: inout Business, _ n: Int) {
-        let was = b.locs, crew = bizCrew(b)
-        b.locs = max(1, b.locs - n); b.crew = min(jsRound(Double(crew) * Double(b.locs) / Double(was)), max(0, b.locs * 6 - b.staff.count))
-    }
 
     // MARK: Opening locations, on the bank's money if need be
     static let bizOD = 0.12
@@ -151,12 +147,14 @@ extension Game {
         return lo
     }
     @discardableResult func bizOpen(_ b: inout Business, _ n: Int) -> Int {
-        let cost = bizOpenSum(b, n)
+        siteFix(&b); let cost = bizOpenSum(b, n)
         b.openN = bizOpened(b) + n; b.openAge = c.age; b.crew = bizCrew(b)
-        b.capital -= cost; b.locs += n; return cost
+        b.capital -= cost
+        if b.web?.only == true { b.web?.only = nil; b.locs = 0 }
+        b.locs += n; return cost
     }
     /// Money the company doesn't have comes from the bank, at a price. Past the line, the bank and the buyers stop believing in it.
-    func bizDebtLine(_ b: Business) -> Double { Double(bizCost(b.ind)) * 0.25 * Double(b.locs) * bizSize(b) }
+    func bizDebtLine(_ b: Business) -> Double { Double(bizCost(b.ind)) * 0.25 * max(1, bizReach(b)) * bizSize(b) }
     func bizSunk(_ b: Business) -> Bool { Double(b.capital) < -bizDebtLine(b) }
     func bizSize(_ b: Business) -> Double { bizOwn(b)?.size(self, b) ?? 1 }
 
@@ -235,6 +233,7 @@ extension Game {
     func bizPage(_ id: String, _ arg: String) -> GamePage {
         if id == "bizfoods" { return foodPage(arg) }
         guard let b = c.biz, b.run != true, let P = bizOwn(b) else { return GamePage("", []) }
+        if id == "bizrun" { return GamePage(bizRunName(b), bizSplit(b).rest) }
         return P.page(self, b, id, arg) ?? GamePage("", [])
     }
     /// The part of the company page that a way to play fills in.

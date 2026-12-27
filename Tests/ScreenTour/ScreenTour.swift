@@ -119,7 +119,7 @@ struct Tour {
         open("biz_staff", .biz("staff"))
         for i in 0..<3 { add("biz_year_\(i)") { g.c.st.health = 90; store.ageUp() } }
         // Businesses with their own way to play: the company page, each page of theirs and a few prompts
-        for (id, cheat, pages, asks) in [("cinema", "", 3, 5), ("cars", "", 2, 5), ("coffee", "", 2, 5), ("recordlabel", "star", 3, 5), ("streaming", "s50", 7, 8)] {
+        for (id, cheat, pages, asks) in [("cinema", "", 3, 5), ("cars", "", 2, 5), ("coffee", "", 2, 5), ("recordlabel", "star", 3, 5), ("streaming", "s50", 7, 8), ("drones", "", 2, 3)] + ["brewery", "softdrinks", "nightclub", "casino", "flowers", "clothing", "salon", "construction", "hotel", "airline", "apps", "games", "pharma", "mining", "solar", "farm", "themepark", "rockets"].map({ ($0, "", 2, 4) }) {
             func rows() -> [PageRow] { (g.bizPlayBlocks ?? []).compactMap { if case .row(let r) = $0 { return r }; return nil } }
             add("bizplay_" + id) { g.c.age = 35; _ = g.devBizOpen(id); if !cheat.isEmpty { _ = g.devBizPlay(cheat) }; clean(); store.navRequest = .biz("company"); store.changed() }
             for k in 0..<pages { add("bizplay_\(id)_page_\(k)") { if let r = rows().filter({ !$0.to.isEmpty })[safe: k] { store.navRequest = .page(r.to); store.changed() } } }
@@ -128,6 +128,9 @@ struct Tour {
         add("biz_event") { _ = g.devBizEvent("next"); store.changed() }
         add("biz_facilities") { _ = g.devBizOpen("grocery"); clean(); store.run { g.bizAction("facilities") } }
         add("biz_hire") { store.run { g.bizAction("hire") } }
+        for id in ["coffee", "cinema"] { add("biz_run_" + id) { _ = g.devBizOpen(id); clean(); store.navRequest = .page("bizrun"); store.changed() } }
+        add("biz_payroll") { _ = g.devBizOpen("health"); clean(); store.navRequest = .biz("company"); store.changed(); store.run { g.bizAction("payroll") } }
+        for (k, op) in [("web", "site"), ("web", "web"), ("web", "webOnly"), ("full", "close"), ("full", "site")] { add("biz_\(op)_\(k)") { _ = g.devBizSite(k); clean(); store.run { g.bizAction(op) } } }
         // Movie director
         add("dir_home") { life(32); g.c.dir = nil; g.c.biz = nil; g.c.job = nil; _ = g.devMaxDir(); store.navRequest = .director("home"); store.changed() }
         open("dir_scripts", .director("scripts")); open("dir_films", .director("films"))

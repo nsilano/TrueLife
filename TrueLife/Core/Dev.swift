@@ -183,6 +183,23 @@ extension Game {
         guard var b = c.biz, let P = bizPlayOn(&b) else { return NO("That isn't available.") }
         let t = P.dev(self, &b, k); c.biz = b; return R(t)
     }
+    /// Warehouses, online shops and the rules by country.
+    public var devBizSites: [(String, String)] { c.biz.map { bizSite($0) == nil ? [] : [("web", "Max online shop"), ("full", "No room to ship"), ("room", "Enough " + siteNames($0)), ("land", "Move to another country")] } ?? [] }
+    public func devBizSite(_ k: String) -> Result {
+        guard var b = c.biz, bizSite(b) != nil else { return NO("This business has no warehouse or online shop.") }
+        siteFix(&b); defer { c.biz = b }
+        let lands = ["United States", "Germany", "Brazil", "Sweden", "India", "Canada"], top = bizWebMax(b)
+        if k == "land" {
+            b.at = lands[((lands.firstIndex(of: b.at ?? "") ?? -1) + 1) % lands.count]; let n = bizWebMax(b)
+            return R("\(b.name) is now based in \(b.at!). Online shop: " + (n > 0 ? "up to \(pctOf(n)) of sales" : "not allowed") + "." + (bizLaw(b).map { " " + $0.1 } ?? ""))
+        }
+        if k == "room" { b.wh = siteNeed(b); return R("You have \(b.wh!) \(siteNames(b, b.wh!)), exactly enough.") }
+        if k == "full" { b.wh = 0; b.locs = max(b.locs, 12); return R("\(b.locs) locations and no \(siteNames(b)).") }
+        if top == 0 { return NO("This company can't sell online here.") }
+        if b.web?.only == true { return NO("Already online only.") }
+        b.web = BizWeb(lvl: webTop, n: Double(b.locs) * top / (1 - top))
+        return R("The best online shop: \(pctOf(bizWebShare(b))) of sales." + (bizCanDrop(b) ? " You can go online only." : ""))
+    }
     public func devLicense() -> Result { c.license = true; return R("You now have a driver's license.") }
     public func devClearRecord() -> Result { c.record = 0; c.hist = nil; c.fugitive = false; return R("Criminal record cleared.") }
     public func devDiploma() -> Result {

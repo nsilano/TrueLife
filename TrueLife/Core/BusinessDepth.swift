@@ -175,6 +175,7 @@ extension Game {
         if need > 0 { bizHire(&b, need) }
         b.up = max(bizUp(b), jsRound(45 + Double(h.ready) * 0.35))
         let n = h.ready >= 50 && b.net > 0 ? min(bizOpenLeft(b), bizOpenCan(b, b.capital / 2)) : 0
+        if bizSite(b) != nil { siteFix(&b); let one = bizCost(b.ind); while siteLost(b) > 0.005 && b.capital > one * 2 { b.wh! += 1; b.capital -= one } }
         if n > 0 { bizOpen(&b, n); tell("biz", "\(h.name) opened \(Fmt.grp(n)) new \(n == 1 ? i.place : bizPlaces(i)).", b: "", row: ["Opened", "\(Fmt.grp(n)) new \(n == 1 ? i.place : bizPlaces(i))"], rep: true) }
         for k in b.products.indices { b.products[k].units = jsRound(Double(bizDemandUnits(b, b.products[k])) * 0.95) }
         bizOwn(b)?.auto(self, &b)

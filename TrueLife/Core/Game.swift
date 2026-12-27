@@ -125,6 +125,8 @@ public final class Game {
     var devBizLast = ""
     /// Set only by tests: every roll gives this instead of chance.
     var flat: Double? = nil
+    /// Tests only: business types that are played the plain way, as old saves were.
+    var plainBiz: Set<String> = []
     func rnd() -> Double { flat ?? s.rng.next() }
     func ri(_ a: Int, _ b: Int) -> Int { a + Int(floor(rnd() * Double(b - a + 1))) }
     func ch(_ p: Double) -> Bool { rnd() < p }

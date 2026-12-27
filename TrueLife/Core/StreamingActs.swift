@@ -248,8 +248,9 @@ extension Game {
 }
 
 final class BizStreaming: BizPlay {
+    override var way: String { "streaming" }
     /// A company you buy, or one from before this existed, was already running.
-    override var usual: Int { -1 }
+    override func usual(_ g: Game) -> Int { -1 }
     override func has(_ b: Business) -> Bool { b.stream != nil }
     override func start(_ g: Game, _ b: inout Business, _ kind: Int) { g.stStart(&b, kind) }
     override func form(_ g: Game) -> (String, [String])? { ("Known for", g.stJ["kind"].values.map { x in let L = x[1].strings; return x[0].string + (L.isEmpty ? "" : " · " + L.joined(separator: ", ").lowercased()) }) }
@@ -260,7 +261,7 @@ final class BizStreaming: BizPlay {
     override func rent(_ g: Game, _ b: Business) -> Double { 1 + Double(b.rev) / Double(g.stM(b, 300)) }
     // Bigger prompts, costs and debts for a bigger service. Wages follow income too.
     override func size(_ g: Game, _ b: Business) -> Double { pow(1 + Double(max(0, b.rev)) / Double(g.stM(b, 30)), 0.8) }
-    override func pay(_ g: Game, _ b: Business) -> Double { 0.42 + Double(b.rev) / Double(g.stM(b, 130)) }
+    override func crew(_ g: Game, _ b: Business) -> Double { 0.42 + Double(b.rev) / Double(g.stM(b, 130)) }
     override func sale(_ g: Game, _ L: BizListing) -> (String, String)? { ("Subscribers / countries", "About \(g.stN(Double(L.locs) * 190_000)) / 1") }
     override func assets(_ g: Game, _ b: Business) -> Int {
         let p = g.stRunOf(b), own = p.titles.reduce(0.0) { $0 + ($1.mine == true ? Double($1.spent ?? 0) * 0.25 * g.stFresh($1) : 0) }

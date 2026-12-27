@@ -128,6 +128,10 @@ struct DevConsole: View {
                         ForEach(g.devBizPlays, id: \.0) { x in chip(x.1) { go { g.devBizPlay(x.0) }; if g.s.pending != nil { open = false } } }
                     }
                 }
+                if !g.devBizSites.isEmpty {
+                    Text("Locations and online").font(Theme.font(12)).foregroundStyle(Theme.muted)
+                    FlowRow { ForEach(g.devBizSites, id: \.0) { x in chip(x.1) { go { g.devBizSite(x.0) } } } }
+                }
                 if !g.devFoods.isEmpty {
                     Text("Food supplier").font(Theme.font(12)).foregroundStyle(Theme.muted)
                     FlowRow { ForEach(g.devFoods, id: \.0) { x in chip(x.1) { go { g.devBizFood(x.0) } } } }

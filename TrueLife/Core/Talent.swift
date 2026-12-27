@@ -257,6 +257,7 @@ extension Game {
 }
 
 final class BizTalent: BizPlay {
+    override var way: String { "talent" }
     override func has(_ b: Business) -> Bool { b.tal != nil }
     override func start(_ g: Game, _ b: inout Business, _ kind: Int) { g.talStart(&b, kind) }
     override func form(_ g: Game) -> (String, [String])? { ("What will you be known for?", g.talT["kind"][id]["genres"].values.map { $0[0].string }) }
