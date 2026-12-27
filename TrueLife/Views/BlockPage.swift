@@ -9,8 +9,19 @@ struct BlockPage: View {
         let _ = store.rev
         let p = store.game.page(id)
         Page(title: p.title) {
-            ForEach(p.blocks.indices, id: \.self) { block(p.blocks[$0]) }
+            BlockList(blocks: p.blocks)
         }
+    }
+}
+
+/// The rows and cards themselves, for pages that mix them with their own.
+struct BlockList: View {
+    @Environment(GameStore.self) private var store
+    let blocks: [Block]
+
+    var body: some View {
+        let _ = store.rev
+        ForEach(blocks.indices, id: \.self) { block(blocks[$0]) }
     }
     @ViewBuilder private func block(_ b: Block) -> some View {
         switch b {
@@ -31,7 +42,7 @@ struct BlockPage: View {
         GeometryReader { g in Capsule().fill(Theme.divider).overlay(alignment: .leading) { Capsule().fill(col).frame(width: g.size.width * part) } }.frame(height: 7)
     }
     private func achRow(_ a: AchRow) -> some View {
-        let won = !a.who.isEmpty, col = BlockPage.medal(a.tier)
+        let won = !a.who.isEmpty, col = BlockList.medal(a.tier)
         return HStack(spacing: 12) {
             IconTile(icon: "star", art: a.art).saturation(won ? 1 : 0).opacity(won ? 1 : 0.55)
             VStack(alignment: .leading, spacing: 2) {
@@ -50,7 +61,7 @@ struct BlockPage: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 6) { Text("\(n)").font(Theme.font(34, .bold)).foregroundStyle(Theme.text); Text("of \(all) earned").font(Theme.font(14)).foregroundStyle(Theme.muted) }
             thin(all > 0 ? Double(n) / Double(all) : 0, Theme.yellow)
-            HStack(spacing: 14) { ForEach(list, id: \.0) { m in HStack(spacing: 5) { Circle().fill(BlockPage.medal(m.0)).frame(width: 10, height: 10); Text(m.1).font(Theme.font(12, .bold)).foregroundStyle(Theme.muted) } } }
+            HStack(spacing: 14) { ForEach(list, id: \.0) { m in HStack(spacing: 5) { Circle().fill(BlockList.medal(m.0)).frame(width: 10, height: 10); Text(m.1).font(Theme.font(12, .bold)).foregroundStyle(Theme.muted) } } }
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Theme.panel, in: RoundedRectangle(cornerRadius: 14))
     }

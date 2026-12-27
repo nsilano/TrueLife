@@ -24,10 +24,11 @@ public struct BizSector: Identifiable {
 
 extension Game {
     func bizLoadSectors() -> [BizSector] {
-        W0["BIZ_SECT"].array.map { x in
-            let g = x["g"].array, k = x["k"].array
-            return .init(id: x["id"].string, name: x["name"].string, gauge: g[0].string, tend: g[1].string, why: g[2].string, share: g[3].double, check: k[0].string, ends: Array(k.dropFirst()))
-        }
+        W0["BIZ_SECT"].array.map { x in bizSector(x["id"].string, x["name"].string, x) }
+    }
+    func bizSector(_ id: String, _ name: String, _ x: JSON) -> BizSector {
+        let g = x["g"].array, k = x["k"].array
+        return .init(id: id, name: name, gauge: g[0].string, tend: g[1].string, why: g[2].string, share: g[3].double, check: k[0].string, ends: Array(k.dropFirst()))
     }
     func bizLoadIndustries() -> [BizIndustry] {
         let kinds = W0["BIZ_SECT"].array
@@ -39,10 +40,11 @@ extension Game {
         }
     }
     public var bizSectorList: [BizSector] { bizSectors }
-    public func bizSect(_ ind: String) -> BizSector { let id = bizInd(ind).sect; return bizSectors.first { $0.id == id } ?? bizSectors[0] }
+    public func bizSect(_ ind: String) -> BizSector { let own = bizJ(ind)["sect"], id = bizInd(ind).sect; if !own.isNull { return bizSector(id, bizInd(ind).name, own) }; return bizSectors.first { $0.id == id } ?? bizSectors[0] }
     public func bizUp(_ b: Business) -> Int { b.up ?? 60 }
     /// The two or three things that make this industry different, in words.
     func bizMatters(_ i: BizIndustry) -> String {
+        if bizPlay(i.id) != nil { return bizJ(i.id)["matters"].string }
         let all = [i.ql >= 1.3 ? "quality" : "", i.bw >= 1.3 ? "brand" : "", i.rn >= 1.3 ? "high rent" : "", i.wg >= 1.3 ? "high wages" : "", i.vol >= 1.5 ? "wild swings" : i.vol <= 0.6 ? "steady demand" : "", i.rx ? "drug trials" : ""].filter { !$0.isEmpty }
         return all.isEmpty ? "a bit of everything" : all.prefix(3).joined(separator: ", ")
     }
@@ -59,17 +61,9 @@ extension Game {
     static let bizPubX = 1.35
     /// A private company grows on its own money: every new location costs more than the last, and only so many can open in a year.
     /// The stock market pays for speed, and only the very biggest pay more for the last good spots.
-    public func bizOpenCost(_ b: Business) -> Int {
-        jsRound(Double(bizCost(b.ind)) * (b.pub != nil ? max(1, pow(Double(b.locs) / 10, 0.25)) : 1 + 0.08 * Double(b.locs - 1)))
-    }
-    /// Opened so far this year. The pace counts from where the year started, so opening some never makes room for more.
     func bizOpened(_ b: Business) -> Int { b.openAge == c.age ? b.openN ?? 0 : 0 }
     func bizPace(_ b: Business) -> Int { let n = b.locs - bizOpened(b); return b.pub != nil ? max(10, n) : max(2, Int((Double(n) * 0.25).rounded(.up))) }
-    public func bizOpenLeft(_ b: Business) -> Int { max(0, bizPace(b) - bizOpened(b)) }
-    func bizOpen(_ b: inout Business, _ n: Int, _ cost: Int) {
-        b.openN = bizOpened(b) + n; b.openAge = c.age
-        b.capital -= cost * n; b.locs += n
-    }
+    public func bizOpenLeft(_ b: Business) -> Int { bizFixed(b) ? 0 : max(0, bizPace(b) - bizOpened(b)) }
     /// Drugs still under patent lift demand for everything the company sells.
     public func bizPat(_ b: Business) -> Double { (b.pat ?? []).reduce(0) { $0 + ($1.until > c.age ? $1.b : 0) } }
 
@@ -177,12 +171,13 @@ extension Game {
             b.heir = BizHeir(name: name, smarts: 60, ready: 45); tell("biz", "\(name) stepped in to run \(b.name).", rep: true)
         }
         guard let h = b.heir else { return }
-        let i = bizInd(b.ind), need = bizCore(b) * 4
-        if b.staff.count < need { b.staff += bizStaff(b.ind, need - b.staff.count) }
+        let i = bizInd(b.ind), need = bizNeed(b) - bizHeads(b)
+        if need > 0 { bizHire(&b, need) }
         b.up = max(bizUp(b), jsRound(45 + Double(h.ready) * 0.35))
-        let cost = bizOpenCost(b), n = h.ready >= 50 && b.net > 0 ? min(bizOpenLeft(b), max(0, b.capital) / 2 / max(1, cost)) : 0
-        if n > 0 { bizOpen(&b, n, cost); tell("biz", "\(h.name) opened \(Fmt.grp(n)) new \(n == 1 ? i.place : bizPlaces(i)).", b: "", row: ["Opened", "\(Fmt.grp(n)) new \(n == 1 ? i.place : bizPlaces(i))"], rep: true) }
+        let n = h.ready >= 50 && b.net > 0 ? min(bizOpenLeft(b), bizOpenCan(b, b.capital / 2)) : 0
+        if n > 0 { bizOpen(&b, n); tell("biz", "\(h.name) opened \(Fmt.grp(n)) new \(n == 1 ? i.place : bizPlaces(i)).", b: "", row: ["Opened", "\(Fmt.grp(n)) new \(n == 1 ? i.place : bizPlaces(i))"], rep: true) }
         for k in b.products.indices { b.products[k].units = jsRound(Double(bizDemandUnits(b, b.products[k])) * 0.95) }
+        bizOwn(b)?.auto(self, &b)
     }
 
     // MARK: Trading on what you know
@@ -209,7 +204,7 @@ extension Game {
     // MARK: The roadshow: three rooms, then you name a price
     func bizSellOdds(_ dem: Int, _ k: Int) -> Double { min(0.98, max(0.03, (Double(dem) - T("BIZ_OFFER")[k][2].double) / 50 + 0.5)) }
     /// The market pays extra for the business, never for the cash sitting in it.
-    func bizHype(_ b: Business) -> Double { bizPart(b) * Game.bizPubX * (0.9 + Double(bizMood()) / 100 * 0.4) }
+    func bizHype(_ b: Business) -> Double { bizPart(b) * (bizSunk(b) ? 1 : Game.bizPubX) * (0.9 + Double(bizMood()) / 100 * 0.4) }
     func bizFair(_ b: Business, _ ask: Double = 1) -> Int { max(1, jsRound(bizCash(b) + bizHype(b) * ask)) }
     private func bizRoadAsk(_ b: Business, _ lead: String = "") -> Result {
         guard let r = b.road else { return bizNo("The roadshow is over.") }
@@ -425,12 +420,12 @@ extension Game {
         b.bad = m >= 2 ? (b.bad ?? 0) + 1 : 0; b.good = m < 2 && b.net > 0 ? (b.good ?? 0) + 1 : 0
         tell("biz", "Quarter by quarter, \(b.name): " + p.map { bizQtrWord($0) }.joined(separator: ", ") + ".", p: 54, b: "", row: ["Quarters", capFirst(p.map { bizQtrWord($0) }.joined(separator: ", "))], rep: true, qtr: true)
     }
-    func bizStatName(_ k: String) -> String { k == "perf" ? "performance" : k == "ready" ? "their readiness" : k }
+    func bizStatName(_ k: String) -> String { ["perf": "performance", "ready": "their readiness", "food": "food rating", "cook": "your cooking", "cookhand": "whoever cooks"][k] ?? k }
     /// Where your performance settles when nothing else pushes it: a mix of everything about you.
     public var bizLevel: Int {
         let mind = Double(c.st.smarts) * 0.3 + Double(c.st.charm) * 0.2 + Double(c.st.mood) * 0.15
         let body = Double(c.st.health) * 0.15 + Double(c.karma) * 0.1 + Double(c.st.energy) * 0.1
-        return jsRound(10 + 0.8 * (mind + body))
+        return jsRound(10 + 0.8 * (mind + body) + (c.biz.map { Double(bizBrain($0) - 24) * 0.15 } ?? 0))
     }
     /// Late nights count for more when you're sharp and rested.
     var bizHours: (Int, Int) {
@@ -468,6 +463,7 @@ extension Game {
             b.capital += n; bizConf(&b, 3)
             for k in b.staff.indices { b.staff[k].morale = clamp(b.staff[k].morale - 12) }
             for k in b.products.indices { b.products[k].sup.q = max(5, b.products[k].sup.q - 6) }
+            bizOwn(b)?.cut(self, &b)
             c.biz = b; add("stress", 4)
             write("You cut \(Fmt.money(n)) from the budget at \(b.name). Everyone felt it."); return true
         }
@@ -545,7 +541,7 @@ extension Game {
         }
         if d == "close" {
             let n = bizActShut(b), i = bizInd(b.ind)
-            bizReplan(&b) { $0.locs = max(1, $0.locs - n); $0.perf = min(100, $0.perf + 8) }
+            bizReplan(&b) { bizShut(&$0, n); $0.perf = min(100, $0.perf + 8) }
             b.capital += jsRound(Double(bizCost(b.ind)) * 0.35) * n
             for k in b.staff.indices { b.staff[k].morale = clamp(b.staff[k].morale - 8) }
             return "\(Fmt.grp(n)) \(n == 1 ? i.place : bizPlaces(i)) closed"

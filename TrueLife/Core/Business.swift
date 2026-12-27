@@ -2,7 +2,7 @@ import Foundation
 
 // Business career: start or buy a company and run it as CEO. Mirrors the business section of web/src/work.js.
 
-public struct BizSupplier: Codable, Equatable { public var name: String, q: Int, cost: Double }
+public struct BizSupplier: Codable, Equatable { public var name: String, q: Int, cost: Double; public var tier: String? = nil }
 public struct BizProduct: Codable, Equatable, Identifiable {
     public var id: String, name: String, type: String, price: Double, sup: BizSupplier
     public var units = 0, sales = 0
@@ -53,6 +53,10 @@ public struct Business: Codable, Equatable {
     public var qr: BizQuarterly? = nil, bad: Int? = nil, good: Int? = nil, pull: Bool? = nil
     // Activist investors: board seat and lost control (both end at that age), when the next one may come, and whether the last was paid to leave.
     public var seat: Int? = nil, out: Int? = nil, actAt: Int? = nil, lure: Bool? = nil
+    /// Everyone past the named team, haggled discounts per food supplier, and who a kitchen or snack counter buys from.
+    public var crew: Int? = nil, deal: [String: Int]? = nil, sup: String? = nil
+    /// What a business with its own way to play keeps.
+    public var cine: CineRun? = nil, motor: MotorRun? = nil
     public var reports: [BizReport] = []
     public var stake: Double { own ?? 100 }
     public var staff: [BizWorker] = []
@@ -67,7 +71,7 @@ extension Game {
     static let bizBrands = "Original Classic Daydream Midnight Sunrise Deluxe Homestyle Signature Big-Time Little".components(separatedBy: " ")
 
     public func bizInd(_ id: String) -> BizIndustry { bizIndustries.first { $0.id == id } ?? bizIndustries[0] }
-    func bizName() -> String { pickS("Copper Bluebird Harbor Lucky Maple Sunny North Velvet Iron Wild Golden Juniper".components(separatedBy: " ")) + " " + pickS("Lane Yard Collective Works Supply Corner Brothers House Depot Company".components(separatedBy: " ")) }
+    func bizName(_ ind: String = "") -> String { bizPlay(ind)?.names(self) ?? pickS("Copper Bluebird Harbor Lucky Maple Sunny North Velvet Iron Wild Golden Juniper".components(separatedBy: " ")) + " " + pickS("Lane Yard Collective Works Supply Corner Brothers House Depot Company".components(separatedBy: " ")) }
     /// "a Brewery", but "a Pharmaceuticals company"; "factories", not "factorys".
     public func bizKind(_ i: BizIndustry) -> String {
         ("AEIO".contains(i.name.prefix(1)) ? "an " : "a ") + i.name + (["pets","sports","kitchen","beauty","electronics","pharma","chips","robotics","softdrinks","eyewear","watches","drones","consoles","phones","cyber","software","ai","vitamins","meddev","biotech","motorcycles","construction","solar","mining","oil","trucking"].contains(i.id) ? " company" : "")
@@ -109,7 +113,7 @@ extension Game {
             let net = jsRound(Double(bizTypical(i, m) * locs) * (Double(ri(90,110)) / 100))
             let rev = jsRound(Double(net) * (Double(ri(24,34)) / 10))
             let price = jsRound((Double(net) * 5 + base * Double(locs) * 0.55) * Double(ri(105,122)) / 100_000) * 1000
-            m.sale.append(.init(id: n, ind: i.id, name: bizName(), locs: locs, net: net, rev: rev, price: price, capital: jsRound(base * 0.25 * Double(locs)), sold: false))
+            m.sale.append(.init(id: n, ind: i.id, name: bizName(i.id), locs: locs, net: net, rev: rev, price: price, capital: jsRound(base * 0.25 * Double(locs)), sold: false))
         }
         s.bizM = m
         return m
@@ -123,6 +127,7 @@ extension Game {
         return nil
     }
     func bizSupplier(_ type: String) -> BizSupplier {
+        if foodType(type) { return foodSup(nil, type, pickS(["basic","basic","fresh"])) }
         let q = ri(25,98), base = bizBasePrice(type)
         let cost = Double(jsRound(base * (0.27 + Double(q) / 100 * 0.2 + Double(ri(-4,4)) / 100) * 100)) / 100
         return .init(name: pickS("Northfield Kettleman Orchard Bright&Co Palmetto Ridgeway Halvorsen Quince".components(separatedBy: " ")) + " " + pickS(["Wholesale","Supply","Makers","Trading"]), q: q, cost: cost)
@@ -138,13 +143,10 @@ extension Game {
         (0..<n).map { k in .init(id: uid6(), name: pickS(Game.actorFirst) + " " + pickS(Game.actorLast), role: bizInd(ind).roles[k % 3], morale: ri(35,75), skill: ri(30,90)) }
     }
     public func bizWage(_ b: Business) -> Int { bizWage(b, b.comp) }
-    func bizWage(_ b: Business, _ k: Int) -> Int { jsRound(Double(bizCost(b.ind)) * 0.03 * bizInd(b.ind).wg * Game.bizComp[k].1) }
-    // Past six locations each new one brings its own crew of four; you only manage the named core team.
+    func bizWage(_ b: Business, _ k: Int) -> Int { jsRound(Double(bizCost(b.ind)) * 0.03 * bizInd(b.ind).wg * Game.bizComp[k].1 * (bizOwn(b)?.pay(self, b) ?? 1)) }
     public static let bizMaxLocations = 1_000_000
-    func bizCore(_ b: Business) -> Int { min(b.locs, 6) }
-    public func bizHeads(_ b: Business) -> Int { b.staff.count + 4 * max(0, b.locs - 6) }
     public func bizPayroll(_ b: Business) -> Int { bizWage(b) * bizHeads(b) }
-    public func bizRent(_ b: Business) -> Int { jsRound(Double(bizCost(b.ind)) * 0.06 * bizInd(b.ind).rn) * b.locs }
+    public func bizRent(_ b: Business) -> Int { jsRound(Double(jsRound(Double(bizCost(b.ind)) * 0.06 * bizInd(b.ind).rn) * b.locs) * (bizOwn(b)?.rent(self, b) ?? 1)) }
     public func bizMorale(_ b: Business) -> Int { b.staff.isEmpty ? 0 : jsRound(Double(b.staff.reduce(0) { $0 + $1.morale }) / Double(b.staff.count)) }
     func bizRoles(_ b: Business) -> Int { Set(b.staff.map { $0.role }).count }
     func bizBrand(_ b: inout Business, _ d: Double) { b.brand = max(-50, min(100, jsRound(Double(b.brand ?? 0) + d))) }
@@ -176,25 +178,33 @@ extension Game {
     }
     /// How many units a year the market will take of one product at its current price.
     public func bizDemandUnits(_ b: Business, _ p: BizProduct, _ given: BizMarket? = nil) -> Int {
-        let m = given ?? bizMarket(), i = bizInd(b.ind), d = Double(m.d[b.ind] ?? 50), comp = Double(m.c[b.ind] ?? 50), n = Double(max(1, b.products.count))
-        let size: Double = Double(bizCost(b.ind)) * 0.7 * i.dm * (1 + bizPat(b))
-        let market: Double = size * (0.3 + d / 100 * 1.4) * (1.3 - comp / 100 * 0.6) * Double(b.locs)
-        let crew: Double = b.staff.isEmpty ? 0 : b.staff.reduce(0.0) { $0 + Double($1.skill) * 0.5 + Double($1.morale) * 0.5 } / Double(b.staff.count) / 100
-        let staffed = min(1.0, Double(b.staff.count) / Double(bizCore(b) * 4))
-        let known: Double = (1 + Double(b.brand ?? 0) / 100 * 0.3 * i.bw) * (b.staff.isEmpty ? 1 : 0.94 + 0.03 * Double(min(3, bizRoles(b))))
-        let run: Double = known * (0.7 + crew * 0.6) * (0.35 + staffed * 0.65) * (0.85 + Double(b.perf) / 100 * 0.3) * (1 + (Double(p.sup.q) / 100 - 0.5) * 0.8 * i.ql)
+        let n = Double(max(1, b.products.count)), ql = bizInd(b.ind).ql
+        let run: Double = bizRunWell(b) * (1 + (Double(p.sup.q) / 100 - 0.5) * 0.8 * ql)
         let price = min(1.8, pow(bizBasePrice(p.type) / p.price, 2))
-        return max(0, jsRound(market * pow(2, 0.25) * pow(n / 2, 0.3) / n * run * price / bizBasePrice(p.type)))
+        return max(0, jsRound(bizPool(b, given ?? bizMarket()) * pow(2, 0.25) * pow(n / 2, 0.3) / n * run * price / bizBasePrice(p.type)))
+    }
+    /// What the market would spend at an ordinary company of this size.
+    func bizPool(_ b: Business, _ m: BizMarket) -> Double {
+        let d = Double(m.d[b.ind] ?? 50), comp = Double(m.c[b.ind] ?? 50)
+        let size: Double = Double(bizCost(b.ind)) * 0.7 * bizInd(b.ind).dm * (1 + bizPat(b))
+        return size * (0.3 + d / 100 * 1.4) * (1.3 - comp / 100 * 0.6) * Double(b.locs)
+    }
+    /// How well this one is run (1 = ordinary).
+    func bizRunWell(_ b: Business) -> Double {
+        let crew: Double = b.staff.isEmpty ? 0 : b.staff.reduce(0.0) { $0 + Double($1.skill) * 0.5 + Double($1.morale) * 0.5 } / Double(b.staff.count) / 100
+        let staffed = min(1.0, Double(bizHeads(b)) / Double(bizNeed(b)))
+        let known: Double = (1 + Double(b.brand ?? 0) / 100 * 0.3 * bizInd(b.ind).bw) * (b.staff.isEmpty ? 1 : 0.94 + 0.03 * Double(min(3, bizRoles(b))))
+        return known * (0.7 + crew * 0.6) * (0.35 + staffed * 0.65) * (0.85 + Double(b.perf) / 100 * 0.3) * bizKnowLift(bizBrain(b))
     }
     /// Buyers pay more for a longer track record, so flipping a new company doesn't pay.
     public func bizValue(_ b: Business?) -> Int {
         guard let b = b else { return 0 }
         return max(0, jsRound(bizCash(b) + bizPart(b)))
     }
-    func bizCash(_ b: Business) -> Double { Double(b.capital - (b.loan ?? 0)) }
+    func bizCash(_ b: Business) -> Double { Double(b.capital - (b.loan ?? 0) + (bizOwn(b)?.assets(self, b) ?? 0)) }
     /// What the company is worth on top of its cash.
     func bizPart(_ b: Business) -> Double {
-        let history = min(5.0, Double(b.years + (b.track ?? 0)) * 1.5)
+        let history = bizSunk(b) ? 1 : min(5.0, Double(b.years + (b.track ?? 0)) * 1.5)
         return Double(max(0, b.net) + (b.fudge ?? 0)) * history + Double(bizCost(b.ind)) * Double(b.locs) * 0.3
     }
     // MARK: Ownership: outside investors, the stock market and your stake
@@ -262,7 +272,7 @@ extension Game {
         "bank": ("The bank wants a meeting","The company account is empty and the bank is worried. If the debt hasn't shrunk in a year, it closes for good.",["Put in your own cash","Close a third of locations","Give the bank 30%","Take your chances"])
     ]
     /// One-off costs grow with the company, but a little slower than it does.
-    func bizK(_ b: Business) -> Double { Double(bizCost(b.ind)) * pow(Double(b.locs), 0.8) }
+    func bizK(_ b: Business) -> Double { Double(bizCost(b.ind)) * pow(Double(b.locs), 0.8) * bizSize(b) }
     func bizDebt(_ n: Double, _ b: Business) -> String { n > Double(max(0, b.capital)) ? " (debt)" : "" }
     /// The known costs and odds behind each choice, shown before you pick.
     func bizOdds(_ id: String, _ b: Business) -> [[String]]? {
@@ -284,12 +294,12 @@ extension Game {
     }
     /// In the red, the bank steps in before anything collapses.
     func bizBank(_ b: Business) {
-        let need = -b.capital, shut = b.locs / 3
-        bizEvent("bank", total: need, rows: [["The company owes", Fmt.money(need)], ["Close a third", shut > 0 ? "\(shut) locations · morale −15" : "Not enough locations"], ["Give the bank 30%", b.stake > 40 ? "They clear the shortfall" : "You own too little"]],
-                 choices: opts([("Put in your own cash", b.hired != true && c.money >= need), ("Close a third of locations", shut > 0), ("Give the bank 30%", b.stake > 40), ("Take your chances", true)]))
+        let need = -b.capital, shut = b.locs / 3, deal = b.stake > 40 && Double(need) <= bizDebtLine(b) * 1.6
+        bizEvent("bank", total: need, rows: [["The company owes", Fmt.money(need)], ["Close a third", shut > 0 ? "\(shut) locations · morale −15" : "Not enough locations"], ["Give the bank 30%", deal ? "They clear the shortfall" : b.stake > 40 ? "The debt is too big for that" : "You own too little"]],
+                 choices: opts([("Put in your own cash", b.hired != true && c.money >= need), ("Close a third of locations", shut > 0), ("Give the bank 30%", deal), ("Take your chances", true)]))
     }
     func bizCollapse(_ b: Business) {
-        let n = jsRound(Double(bizWage(b) * b.staff.count) * 0.1)
+        let n = jsRound(Double(bizWage(b) * bizHeads(b)) * 0.1)
         bizGone("went under"); add("mood", -20); add("stress", 20)
         if b.hired == true { tell("biz", b.name + " went bankrupt while you were in charge. You're out of a job.", "−20 Mood · +20 Stress", h: "Bankrupt", p: 86, tone: "no"); return }
         var cr = creditRecord(); cr.misses = (cr.misses ?? []) + [c.age]; cr.miss = cr.misses?.count ?? 0; c.cred = cr
@@ -308,6 +318,7 @@ extension Game {
         guard let b = c.biz, b.years >= 1, c.prison == nil, b.run != true else { return }
         if b.hired == true, let n = b.board, n < 25, ch(0.7) { bizEvent("vote", rows: [["If you lose", "You're out, with half a year's pay"]], confidence: n); return }
         if let p = b.pub, p.conf < 25, b.stake < 50, b.stake < 20 || ch(0.6) { bizEvent("vote", rows: [["Your stake", "\(jsRound(b.stake))%"]], confidence: p.conf); return }
+        if bizOwn(b)?.first(self) == true { return }
         if bizActTry() { return }
         if let x = b.rx, x.age < c.age { bizRxTurn(); return }
         if let q = b.qr, q.age == c.age, q.m >= 2 { bizQtrAsk(); return }
@@ -321,17 +332,24 @@ extension Game {
         if !b.staff.isEmpty { pool.append("raise") }
         if b.years >= 2 && b.capital >= bizCost(b.ind) { pool.append("abroad") }
         if !b.staff.isEmpty { pool.append("poach") }
-        // The same prompt never comes back within five years.
-        let table = T("BIZ_PROMPTS").array
-        let all = (pool + table.filter { bizFits($0["need"].string, b) }.map { $0["id"].string }).filter { id in b.seen?[id].map { c.age - $0 >= 5 } ?? true }
+        // The same prompt never comes back within five years, or twelve for the strange days written for one business. Those come first more often than not.
+        let table = bizPrompts, own = Set(T("BIZ_OWN").array.map { $0["id"].string }), skip = Set(bizJ(b.ind)["skip"].strings)
+        let all = (pool + table.filter { bizFits($0, b) }.map { $0["id"].string }).filter { id in !skip.contains(id) && (b.seen?[id].map { c.age - $0 >= (own.contains(id) ? 12 : 5) } ?? true) }
         if all.isEmpty { return }
-        let id = pickS(all)
+        let mine = all.filter { own.contains($0) }, id = pickS(!mine.isEmpty && ch(0.6) ? mine : all)
         var seen = b.seen ?? [:]; seen[id] = c.age; c.biz?.seen = seen
         if let x = table.first(where: { $0["id"].string == id }) { bizPrompt(x) } else { bizEvent(id) }
     }
     /// Whether a prompt makes sense for this company and this life.
-    func bizFits(_ need: String, _ b: Business) -> Bool {
+    func bizFits(_ x: JSON, _ b: Business) -> Bool {
+        let need = x["need"].string
+        if x["crew"].int == 1 && b.staff.isEmpty { return false }
+        if need.hasPrefix("food:") { return foodQ(b).map { need == "food:low" ? $0 < 35 : $0 >= 88 } ?? false }
+        if need.hasPrefix("p:") { return b.ind == String(need.dropFirst(2)) }
         switch need {
+        case "never": return false
+        case "big": return b.locs > 1
+        case "tal", "kitch", "kitchef": return bizOwn(b)?.fits(self, b, need) ?? false
         case "staff": return b.staff.count > 1
         case "unhappy": return b.staff.count > 1 && bizMorale(b) < 55
         case "family": return bizKin(b) != nil
@@ -363,16 +381,19 @@ extension Game {
         case "brand": lean = (b.brand ?? 0) / 2
         case "karma": lean = c.karma - 50
         case "ready": lean = (b.heir?.ready ?? 50) - 50
-        default: break
+        case "mood": lean = c.st.mood - 50
+        case "energy": lean = c.st.energy - 50
+        case let k: if let n = bizOwn(b)?.stat(self, b, k) { lean = n - 50 }
         }
-        return min(0.92, max(0.08, o["p"].double + Double(lean) / 250))
+        return min(0.92, max(0.08, o["p"].double + (o.has("ps") ? Double(lean) / 250 : 0) + Double(bizBrain(b) - 24) / 400))
     }
     func bizFill(_ t: String, _ w: [String: String]) -> String { w.reduce(t) { $0.replacingOccurrences(of: "{\($1.key)}", with: $1.value) } }
     func bizPrompt(_ x: JSON) {
         guard let b = c.biz else { return }
         let who = pick(b.staff), kin = ["family","tip"].contains(x["need"].string) ? bizKin(b) : nil, K = bizK(b)
         let heir = b.heir?.name.components(separatedBy: " ").first ?? "", tip = b.pub?.tip?.t ?? ""
-        let w: [String: String] = ["heir": heir, "tip": tip, "co": b.name, "n": who?.name ?? "a worker", "prod": pick(b.products)?.name ?? "your product", "place": bizInd(b.ind).place, "kin": kin?.first ?? "", "kid": kin?.id ?? "", "sid": who?.id ?? ""]
+        var w: [String: String] = ["heir": heir, "tip": tip, "co": b.name, "n": who?.name ?? "a worker", "prod": pick(b.products)?.name ?? pick(bizJ(b.ind)["prod"].strings) ?? "your product", "place": bizInd(b.ind).place, "kin": kin?.first ?? "", "kid": kin?.id ?? "", "sid": who?.id ?? ""]
+        if let more = bizOwn(b)?.words(self, b) { w.merge(more) { _, new in new } }
         var rows: [[String]] = x["c"].array.map { o in
             var bits: [String] = []
             if o.has("cost") { let n = K * o["cost"].double; bits.append(Fmt.money(jsRound(n)) + bizDebt(n, b)) }
@@ -400,6 +421,7 @@ extension Game {
         if e.has("cap") { b.capital += jsRound(K * e["cap"].double) }
         if e.has("rev") { b.capital += jsRound(Double(b.rev) * e["rev"].double) }
         if e.has("up") { b.up = clamp(bizUp(b) + e["up"].int) }
+        bizOwn(b)?.fx(self, &b, e, w)
         if e.has("ready"), let h = b.heir { b.heir?.ready = clamp(h.ready + e["ready"].int) }
         for k in ["mood","stress","karma","smarts","health","charm","fitness"] where e.has(k) { add(k, e[k].int) }
         if e.has("fame") { _ = publicFameChange(e["fame"].int) }
@@ -409,7 +431,7 @@ extension Game {
             b.staff.append(.init(id: uid6(), name: p.first + " " + p.last, role: pickS(bizInd(b.ind).roles), morale: 80, skill: clamp(jsRound(Double(p.smarts ?? 50) * 0.6 + 20)), kin: p.id))
         }
     }
-    func bizBars(_ b: Business) -> [(String, Int?)] { [(bizSect(b.ind).gauge, bizUp(b)), ("Readiness", b.heir?.ready), ("Performance", b.perf), ("Brand", b.brand ?? 0), ("Morale", bizMorale(b)), ("Confidence", b.pub?.conf ?? (b.hired == true ? b.board : nil))] }
+    func bizBars(_ b: Business) -> [(String, Int?)] { [(bizSect(b.ind).gauge, bizUp(b))] + (bizOwn(b)?.bars(b) ?? []) + [("Readiness", b.heir?.ready), ("Performance", b.perf), ("Brand", b.brand ?? 0), ("Morale", bizMorale(b)), ("Confidence", b.pub?.conf ?? (b.hired == true ? b.board : nil))] }
     /// Shows what the choice did to the company; your own bars are shown by the normal result popup.
     func bizResolve(_ p: Pending, _ i: Int) {
         guard let b = c.biz else { return }
@@ -438,14 +460,14 @@ extension Game {
     /// Three roads to the top: start one, buy one, or be asked. Boards want a senior executive or someone who has done it before.
     func ceoOffer() {
         if c.biz != nil || c.prison != nil || c.fugitive || c.retired || !c.alive || c.age < 28 || c.age > 68 || inCollege || c.record > 1 { return }
-        let top = c.job.map { $0.id == "exec" && $0.level >= $0.titles.count - 1 && $0.perf >= 65 && $0.yal >= 1 } ?? false
+        let top = c.job.map { $0.id == "exec" && $0.level >= $0.titles.count - 1 && $0.perf >= 65 && $0.yal >= 1 } ?? false, mba = c.ed.degrees.contains { $0.id == "mba" }
         let past = (c.bizPast ?? []).last { $0.years >= 2 && !["went under","fired"].contains($0.how) }
-        guard (top && ch(0.22)) || (past != nil && c.age - past!.age >= 2 && ch(0.08)) else { return }
+        guard (top && ch(mba ? 0.35 : 0.22)) || (past != nil && c.age - past!.age >= 2 && ch(0.08)) else { return }
         guard let i = pick(bizIndustries) else { return }
         let locs = max(ri(2,8), Int((3_000_000 / Double(i.cost)).rounded(.up))), size = i.cost * locs, m = bizMarket()
         let net = jsRound(Double(bizTypical(i, m) * locs) * Double(ri(75,125)) / 100)
         let salary = jsRound(Double(bizPx(150000)) * (1 + log10(Double(size) / 1_000_000)) / 1000) * 1000
-        let name = bizName(), own = pickS(Game.bizFunds)
+        let name = bizName(i.id), own = pickS(Game.bizFunds)
         linkP("ceo", "Business", "They want you as CEO", "\(own) owns \(name) and is looking for someone to run it." + (c.job.map { " You would leave your job as \(jobTitle($0).lowercased())." } ?? "") + bothWarn,
               [["Industry", i.name], ["Locations", "\(locs)"], ["Last year's profit", Fmt.money(net)], ["Salary", Fmt.money(salary)], ["Ask for more", "\(jsRound(ceoPush * 100))% they agree (charm)"]],
               opts(["Take the job", "Ask for 20% more", "Turn it down"]), ["ind": i.id, "name": name, "own": own, "locs": String(locs), "net": String(net), "salary": String(salary)])
@@ -480,7 +502,7 @@ extension Game {
     func bizResolve0(_ p: Pending, _ i: Int) -> Bool? {
         guard var b = c.biz, let id = p.id else { return nil }
         let K = bizK(b), one = bizCost(b.ind)
-        if let x = T("BIZ_PROMPTS").array.first(where: { $0["id"].string == id }) {
+        if let x = bizPromptOf(id) {
             let o = x["c"].array[i], ok = ch(bizChance(b, o)), w = p.ctx ?? [:]
             if o.has("cost") { b.capital -= jsRound(K * o["cost"].double) }
             let e = ok ? o["ok"] : o["bad"]
@@ -555,7 +577,7 @@ extension Game {
                 else {
                     b.capital -= one
                     if ch(0.3) { msg = "The overseas launch flopped."; conf(-10) }
-                    else { b.locs += 1; brand(10); conf(8); msg = "You're international now. Hire staff to fill the new \(bizInd(b.ind).place)." }
+                    else { b.crew = bizCrew(b); b.locs += 1; brand(10); conf(8); msg = "You're international now. Hire staff to fill the new \(bizInd(b.ind).place)." }
                 }
             } else { msg = "You stayed close to home." }
         case "poach":
@@ -568,7 +590,7 @@ extension Game {
             if i == 0 { let n = min(need, max(0, c.money)); c.money -= n; b.capital += n; b.invest += n; b.paidIn = (b.paidIn ?? 0) + n; msg = "You put in \(Fmt.money(n)) of your own to keep the doors open." }
             else if i == 1 {
                 let n = b.locs / 3, back = jsRound(Double(one) * 0.35) * n
-                bizReplan(&b) { $0.locs -= n }; b.capital += back; mor(-15); msg = "You closed \(n) location\(n == 1 ? "" : "s") and recovered \(Fmt.money(back))."
+                bizReplan(&b) { bizShut(&$0, n) }; b.capital += back; mor(-15); msg = "You closed \(n) location\(n == 1 ? "" : "s") and recovered \(Fmt.money(back))."
             }
             else if i == 2 { bizDilute(&b, 30, "The bank"); b.capital = max(0, b.capital); msg = "The bank cleared the shortfall and now owns 30% of \(b.name)." }
             else { b.owed = need; msg = "You asked the bank for one more year. If the debt hasn't shrunk by then, they close you down." }
@@ -591,8 +613,9 @@ extension Game {
         guard var P = b.pub else { return }
         let mood = bizMood(), old = P.price
         let trust: Double = 1 + Double(P.conf - 50) / 500
-        let hype: Double = bizPart(b) * Game.bizPubX * (0.9 + Double(mood) / 100 * 0.4) * trust
-        let fair: Double = max(Double(bizCost(b.ind)) * 0.2, bizCash(b) + hype) / P.shares
+        let sunk = bizSunk(b)
+        let hype: Double = sunk ? 0 : bizPart(b) * Game.bizPubX * (0.9 + Double(mood) / 100 * 0.4) * trust
+        let fair: Double = max(Double(bizCost(b.ind)) * 0.2, sunk ? 0 : bizCash(b) + hype) / P.shares
         var price = (old * 0.4 + fair * 0.6) * Double(ri(88,112)) / 100
         if let k = P.guide {
             let g = Game.bizGuides[k], hit = b.net >= P.target
@@ -603,7 +626,8 @@ extension Game {
         } else { P.conf = clamp(P.conf - 3) }
         if let n = b.good, n >= 3 { price *= 1.04; P.conf = clamp(P.conf + 3); tell("biz", "\(n) good years in a row. Investors now expect more from \(b.name).", rep: true) }
         if net < 0 { P.conf = clamp(P.conf - 15) }
-        if net > 0 && P.payout > 0 {
+        if sunk { P.conf = clamp(P.conf - 20); tell("biz", "Investors are selling \(b.name). It owes \(Fmt.money(-b.capital)) and they don't think it can pay.", "Investor confidence −20", p: 70, tone: "no", rep: true) }
+        if net > 0 && P.payout > 0 && b.capital > 0 {
             let total = jsRound(Double(net) * Double(P.payout) / 100), mine = jsRound(Double(total) * b.stake / 100)
             b.capital -= total; c.money += mine; c.bizDiv = (c.bizDiv ?? 0) + mine; P.conf = clamp(P.conf + jsRound(Double(P.payout) / 5) - 2)
             tell("biz", "Dividends paid. Your share: \(Fmt.money(mine)).", b: "", row: ["Your dividends", Fmt.money(mine)], rep: true)
@@ -618,14 +642,15 @@ extension Game {
         }
         b.pub = P
     }
-    func bizCreate(_ ind: String, _ name: String, _ locs: Int, _ capital: Int, _ paid: Int, _ first: Int = 0, at: String? = nil) {
+    func bizCreate(_ ind: String, _ name: String, _ locs: Int, _ capital: Int, _ paid: Int, _ first: Int = 0, at: String? = nil, kind: Int? = nil) {
         var used = Set<String>()
         var b = Business(ind: ind, name: name, locs: locs, capital: capital, invest: paid)
         b.at = at ?? c.country; c.biz = b
         b.perf = ri(30,55)
         b.staff = bizStaff(ind, 4 * min(6, locs))
         let types = bizInd(ind).types, lead = types[max(0, min(types.count - 1, first))]
-        for t in ([lead] + types.filter { $0 != lead }).prefix(2) { b.products.append(bizProduct(t, &used)) }
+        if let P = bizPlay(ind) { P.start(self, &b, kind ?? P.usual) }
+        else { for t in ([lead] + types.filter { $0 != lead }).prefix(2) { b.products.append(bizProduct(t, &used)) } }
         for k in b.products.indices { b.products[k].units = max(1, jsRound(Double(bizDemandUnits(b, b.products[k])) * 0.9)) }
         if c.job != nil { endJob() }
         c.biz = b
@@ -636,7 +661,10 @@ extension Game {
         func put(_ k: Bool, _ t: String, _ n: Int) { if k { L.append((t, n)) } }
         let mor = bizMorale(b), r = b.reports
         put(c.st.smarts >= 75, "Smarts", 2)
-        put(c.ed.degrees.contains { d in ["business","mba","economics","accounting"].contains { (d.field + d.name).lowercased().contains($0) } }, "Business degree", 3)
+        let mba = c.ed.degrees.contains { $0.id == "mba" || $0.level >= 4 && $0.field == "Business" }, fit = bizStudy(bizInd(b.ind))
+        put(mba, "Master's in business", 6)
+        put(!mba && c.ed.degrees.contains { d in ["business","economics","accounting"].contains { d.field.lowercased().contains($0) } }, "Business degree", 3)
+        put(c.ed.degrees.contains { fit.contains($0.field) }, "Studied this field", 2)
         put(c.st.charm >= 70, "Charm", 1); put(c.st.mood < 30, "Low mood", -3); put(c.stress > 80, "Stress", -4); put(c.st.health < 35, "Poor health", -4); put(c.st.health >= 35 && c.st.health < 50, "Run-down", -2); put(c.st.health >= 80, "Good health", 1); put(c.fit >= 70, "In great shape", 1); put(c.fit < 25, "Out of shape", -2); put(c.addict.alcohol > 60, "Drinking", -4)
         if let now = r.first {
             put(now.net > 0, "Profit", 3); put(now.net < 0, "Losses", -5); put(r.count > 1 && now.net > 0 && now.net > r[1].net, "Growth", 2)
@@ -656,6 +684,7 @@ extension Game {
         }
         if bizInsideYear() { return }
         guard var b = c.biz else { return }
+        let play = bizPlayOn(&b)
         if b.hired == true && (c.prison != nil || c.fugitive) { bizLeave("fired", 0); return }
         if let h = b.heat, h > 0, c.prison == nil, !c.fugitive, ch(bizCaught(heat: h, pub: b.pub != nil)) { bizAudit(); return }
         if (b.fudge ?? 0) > 0 { b.fudge = nil } else if let h = b.heat, h > 0 { b.heat = h - 1 }
@@ -668,8 +697,9 @@ extension Game {
         b.staff.removeAll { w in w.kin.map { person($0)?.alive != true } ?? false }
         if b.run == true { bizRunYear(&b) }
         b.up = clamp(bizUp(b) - ri(7,14))
-        var rev = 0.0, cogs = 0.0
-        let vol = bizInd(b.ind).vol * (bizSeat(b) ? 0.7 : 1)
+        let Y = play.map { $0.year(self, &b, M) }
+        var rev = Double(Y?.rev ?? 0), cogs = Double(Y?.cogs ?? 0)
+        let paid = Y?.paid ?? 0, vol = bizInd(b.ind).vol * (bizSeat(b) ? 0.7 : 1)
         for k in b.products.indices {
             let p = b.products[k]
             let want = jsRound(Double(bizDemandUnits(b, p, M)) * max(0.3, 1 + Double(ri(-15,15)) * vol / 100)), sold = min(p.units, want)
@@ -679,11 +709,11 @@ extension Game {
             b.products[k].short = want > p.units; b.products[k].left = max(0, p.units - sold)
         }
         let limit = bizOutside(b) || (b.loan ?? 0) > 0 ? bizPayMax(b) : Int.max
-        let salary = c.prison != nil || c.fugitive || b.run == true ? 0 : min(limit, Int(min(Double(b.salary), max(0, Double(b.capital) + rev - cogs))))
+        let salary = c.prison != nil || c.fugitive || b.run == true ? 0 : min(limit, Int(min(Double(b.salary), max(0, Double(b.capital + paid) + rev - cogs))))
         let payroll = bizPayroll(b), rent = bizRent(b)
-        let interest = jsRound(Double(b.loan ?? 0) * 0.09)
+        let red = jsRound(Double(max(0, -b.capital)) * Game.bizOD), interest = jsRound(Double(b.loan ?? 0) * bizRate(b)) + red
         let pre = jsRound(rev - cogs - Double(payroll + rent + salary + interest)), tax = max(0, jsRound(Double(pre) * 0.2)), net = pre - tax
-        b.capital += net; b.net = net + salary; b.brand = jsRound(Double(b.brand ?? 0) * 0.7); b.rev = jsRound(rev); b.years += 1; c.money += salary; c.bizPay = (c.bizPay ?? 0) + salary
+        b.capital += net + paid; b.net = net + salary; b.brand = jsRound(Double(b.brand ?? 0) * 0.7); b.rev = jsRound(rev); b.years += 1; c.money += salary; c.bizPay = (c.bizPay ?? 0) + salary
         b.reports.insert(.init(age: c.age, rev: jsRound(rev), cogs: jsRound(cogs), payroll: payroll, rent: rent, salary: salary, tax: tax, net: net), at: 0)
         b.reports = Array(b.reports.prefix(10))
         // Word of mouth: happy customers build the brand, and overcharging for ordinary quality burns it.
@@ -692,7 +722,7 @@ extension Game {
             let k = p.price / bizBasePrice(p.type)
             talk += Double((p.rating ?? 50) - 50) / 10 + (k >= 1.25 && p.sup.q < 75 ? -20 * (k - 1) : k <= 0.9 ? 4 : 0)
         }
-        bizBrand(&b, talk / Double(max(1, b.products.count)) + (fame > 30 ? Double(fame - 30) / 10 : 0))
+        bizBrand(&b, (Y?.word ?? talk / Double(max(1, b.products.count))) + (fame > 30 ? Double(fame - 30) / 10 : 0))
         let drift = (b.comp - 2) * 4 + (c.st.charm >= 70 ? 1 : 0) + jsRound(Double(c.karma - 50) / 15)
         for k in b.staff.indices { b.staff[k].morale = clamp(b.staff[k].morale + drift + ri(-8,6)) }
         let quit = b.staff.filter { $0.morale < 20 && ch(0.5) }
@@ -718,7 +748,7 @@ extension Game {
             if fee > 0 { tell("biz", "The caretaker running \(b.name) was paid \(Fmt.money(fee)).", b: "", row: ["Paid to the caretaker", Fmt.money(fee)], rep: true) }
         } else { b.perf = clamp(b.perf - 20) }
         tell("biz", b.name + (net >= 0 ? " made \(Fmt.money(net)) after costs" : " lost \(Fmt.money(-net))") + " this year." + (salary > 0 ? " You drew a \(Fmt.money(salary)) salary." : ""), h: "Yearly report", p: 62, tone: net >= 0 ? "yes" : "no", b: "The numbers for \(b.name) are in.",
-             rows: [[net >= 0 ? "Profit" : "Loss", Fmt.money(abs(net))]] + (salary > 0 ? [["Your salary", Fmt.money(salary)]] : []),
+             rows: [[net >= 0 ? "Profit" : "Loss", Fmt.money(abs(net))]] + (salary > 0 ? [["Your salary", Fmt.money(salary)]] : []) + (red > 0 ? [["Interest on the debt", Fmt.money(red)]] : []) + (Y?.rows ?? []),
              meters: [.init(label: "Performance", value: b.perf)] + (b.hired == true ? [] : [.init(label: "Reputation", value: b.brand ?? 0)]), rep: true)
         if b.hired == true {
             let slip = b.reports.count > 1 && Double(b.reports[0].net) < Double(b.reports[1].net) * 0.9
@@ -727,9 +757,9 @@ extension Game {
         bizQuarters(&b)
         if b.pub != nil { bizPublicYear(&b, net) }
         let now = bizMarket().d[b.ind] ?? 50
-        if abs(now - was) >= 10 { tell("biz", "Demand for \(bizInd(b.ind).name.lowercased()) is \(now > was ? "up" : "down") to \(now)/100. Check your production plan.", b: "", row: ["Demand", "\(now > was ? "Up" : "Down") to \(now)/100"], rep: true) }
+        if abs(now - was) >= 10 { tell("biz", "Demand for \(bizInd(b.ind).name.lowercased()) is \(now > was ? "up" : "down") to \(now)/100." + (play != nil ? "" : " Check your production plan."), b: "", row: ["Demand", "\(now > was ? "Up" : "Down") to \(now)/100"], rep: true) }
         if b.capital < 0 {
-            let deep = Double(b.capital) < -Double(bizCost(b.ind)) * 0.25 * Double(b.locs), stuck = (b.owed ?? 0) > 0 && -b.capital >= (b.owed ?? 0)
+            let deep = bizSunk(b), stuck = (b.owed ?? 0) > 0 && -b.capital >= (b.owed ?? 0)
             if b.warned == true && (deep || stuck) { c.biz = b; bizCollapse(b); return }
             b.warned = true; b.owed = nil; c.biz = b; bizBank(b); return
         }
@@ -740,9 +770,9 @@ extension Game {
     }
 
     // MARK: Actions
-    func bizAsk(_ title: String, _ desc: String, _ rows: [(String,String)], _ buttons: [(String,String)], meters: [(String,Int)] = [], range: (String,Int,Int,Int)? = nil, options: (String,[String],Int)? = nil, options2: (String,[String],Int)? = nil) -> Result {
+    func bizAsk(_ title: String, _ desc: String, _ rows: [(String,String)], _ buttons: [(String,String)], meters: [(String,Int)] = [], range: (String,Int,Int,Int)? = nil, options: (String,[String],Int)? = nil, options2: (String,[String],Int)? = nil, forms: [FormPick] = [], warn: String = "", art: String? = nil) -> Result {
         var info = PurchaseInfo(sid: "biz", lid: "", icon: "wallet", title: title, cat: "Business", desc: desc, rows: rows, buttons: buttons)
-        info.meters = meters; info.pact = "biz"
+        info.meters = meters; info.pact = "biz"; info.forms = forms; info.warn = warn; info.art = art
         if let r = range { info.formLabel = r.0; info.rangeMin = r.1; info.rangeMax = max(r.1, r.2); info.rangeVal = r.3 }
         if let o = options { info.formLabel = o.0; info.options = o.1; info.pickVal = o.2 }
         if let o = options2 { info.formLabel2 = o.0; info.options2 = o.1; info.pick2Val = o.2 }
@@ -759,27 +789,29 @@ extension Game {
         let top = bizPayMax(b)
         return bizAsk("Salary", (lead.isEmpty ? "" : lead + " ") + "What will you pay yourself as CEO of \(b.name)?", [("Company capital", Fmt.money(b.capital))] + ((b.loan ?? 0) > 0 ? [("Company loan", Fmt.money(b.loan ?? 0))] : []), [("Select salary","salaryDo")], range: ("Salary", 0, top, min(top, b.salary > 0 ? b.salary : top / 4)))
     }
-    public func bizAction(_ command: String, _ value: Int = 0) -> Result { act(0) { self.biz(command, value) } }
+    /// `value` is the slider or dropdown, `v` the answers of any extra dropdowns.
+    public func bizAction(_ command: String, _ value: Int = 0, _ v: [Int] = []) -> Result { bizSwitch(); return act(0) { self.biz(command, value, v) } }
 
-    private func biz(_ command: String, _ value: Int) -> Result {
+    private func biz(_ command: String, _ value: Int, _ v: [Int]) -> Result {
         let parts = command.components(separatedBy: "|"), op = parts[0], arg = parts.count > 1 ? parts[1] : ""
         let m = bizMarket()
         if op == "found" || op == "foundName" {
             let i = bizInd(arg), cost = bizPx(i.cost)
             if let stop = bizStop() { return bizNo(stop) }
-            if op == "foundName" || bizDraftName == nil { bizDraftName = bizName() }
+            if op == "foundName" || bizDraftName == nil || bizDraftFor != i.id { bizDraftName = bizName(i.id); bizDraftFor = i.id }
+            let kinds = bizPlay(i.id)?.form(self)
             return bizAsk("Start " + bizKind(i), i.line + " Open \"\(bizDraftName ?? "")\"." + (c.job != nil ? " You'll leave your job." : "") + bothWarn,
-                [("Startup cost", Fmt.money(cost)), ("Includes", "1 \(i.place), 4 staff, \(Fmt.money(jsRound(Double(cost) * 0.25))) capital"), ("What matters", bizMatters(i))],
+                [("Startup cost", Fmt.money(cost)), ("Includes", "1 \(i.place), 4 staff, \(Fmt.money(jsRound(Double(cost) * bizSeed(i.id)))) capital"), ("What matters", bizMatters(i))],
                 [("Start the company","foundDo|"+i.id),("Another name","foundName|"+i.id),("Never mind","cancel")],
-                meters: [("Demand", m.d[i.id] ?? 0), ("Competition", m.c[i.id] ?? 0)], options: ("Main product", i.types.map { "\($0) · \(bizUnit(bizBasePrice($0)))" }, max(0, min(i.types.count - 1, value))))
+                meters: [("Demand", m.d[i.id] ?? 0), ("Competition", m.c[i.id] ?? 0), ("Your know-how", bizKnow(i))], options: kinds.map { ($0.0, $0.1, max(0, min($0.1.count - 1, op == "found" ? bizPlay(i.id)!.usual : value))) } ?? ("Main product", i.types.map { "\($0) · \(bizUnit(bizBasePrice($0)))" }, max(0, min(i.types.count - 1, value))))
         }
         if op == "foundDo" {
             let i = bizInd(arg), cost = bizPx(i.cost)
             if let stop = bizStop() { return bizNo(stop) }
             if c.money < cost { return bizNo("You need \(Fmt.money(cost)) to start this company.") }
             c.money -= cost
-            let name = bizDraftName ?? bizName(); bizDraftName = nil
-            bizCreate(i.id, name, 1, jsRound(Double(cost) * 0.25), cost, value)
+            let name = bizDraftFor == i.id ? bizDraftName ?? bizName(i.id) : bizName(i.id); bizDraftName = nil
+            bizCreate(i.id, name, 1, jsRound(Double(cost) * bizSeed(i.id)), cost, value, kind: value)
             write("You opened \(name), \(bizKind(i)).")
             return bizSalaryAsk("You opened \(name)!")
         }
@@ -789,8 +821,8 @@ extension Game {
             if let stop = bizStop() { return bizNo(stop) }
             if op == "buyView" {
                 return bizAsk(L.name, i.name + " business. " + i.line + (c.job != nil ? " You'll leave your job." : "") + bothWarn,
-                    [("Price", Fmt.money(L.price)), ("Owner's claim, revenue / net", Fmt.money(L.rev) + " / " + Fmt.money(L.net)), ("Profit margin", "\(jsRound(Double(L.net) / Double(max(1, L.rev)) * 100))%"), ("Company capital", Fmt.money(L.capital)), ("Staff / \(bizPlaces(i))", "\(L.locs * 4) / \(L.locs)")],
-                    [("Make an offer","buy|\(L.id)"),("Never mind","cancel")], meters: [("Demand", m.d[i.id] ?? 0), ("Competition", m.c[i.id] ?? 0)],
+                    [("Price", Fmt.money(L.price)), ("Owner's claim, revenue / net", Fmt.money(L.rev) + " / " + Fmt.money(L.net)), ("Profit margin", "\(jsRound(Double(L.net) / Double(max(1, L.rev)) * 100))%"), ("Company capital", Fmt.money(L.capital)), bizPlay(L.ind)?.sale(self, L) ?? ("Staff / \(bizPlaces(i))", "\(L.locs * 4) / \(L.locs)")],
+                    [("Make an offer","buy|\(L.id)"),("Never mind","cancel")], meters: [("Demand", m.d[i.id] ?? 0), ("Competition", m.c[i.id] ?? 0), ("Your know-how", bizKnow(i))],
                     range: ("Offer", jsRound(Double(L.price) * 0.7), L.price, L.price))
             }
             let offer = min(L.price, max(0, value > 0 ? value : L.price))
@@ -828,6 +860,15 @@ extension Game {
             default: break
             }
         }
+        if op.hasPrefix("pl_") {
+            guard let P = bizOwn(b) else { return bizNo("That isn't available.") }
+            let r = P.act(self, &b, String(op.dropFirst(3)), arg, v.isEmpty ? [value] : v)
+            if c.biz != nil { save() }
+            return r
+        }
+        if op.hasPrefix("food") { let r = foodAct(&b, op, arg, parts.count > 2 ? parts[2] : ""); save(); return r }
+        let play = bizOwn(b)
+        if play != nil && op == "newDo" || bizFixed(b) && ["facilities","openDo","close","closeDo"].contains(op) { return bizNo("That isn't available.") }
         if let done = bizDepth(op, arg, value, &b) { return done }
         switch op {
         case "salary": return bizSalaryAsk()
@@ -845,7 +886,8 @@ extension Game {
         case "salaryDo":
             b.salary = min(max(0, value), bizPayMax(b)); save(); return bizDone("Salary set", "You'll pay yourself \(Fmt.money(b.salary)) a year from company money.")
         case "me":
-            return bizAsk("CEO", "\(b.name) (\(i.name))", [("Years in position", b.years > 0 ? "\(b.years)" : "<1"), ("Salary", Fmt.money(b.salary))] + (b.hired == true ? [] : [("Total investment", Fmt.money(b.invest))]) + [("Helping you", bizDriveText(b, 1)), ("Holding you back", bizDriveText(b, -1)), ("Settles near", "\(bizLevel)/100, from all your stats"), ("Extra hours", "Performance +\(bizHours.0) to \(bizHours.1)" + (bizWeak ? ", health −4 to −8 (you're run-down)" : ", stress +6") + " (smarts, energy)")], [("Put in extra hours","work"),("Back","cancel")], meters: [("Your performance", b.perf)] + (b.hired == true ? [("Board confidence", b.board ?? 60)] : []))
+            return bizAsk("CEO", "\(b.name) (\(i.name))", [("Years in position", b.years > 0 ? "\(b.years)" : "<1"), ("Salary", Fmt.money(b.salary))] + (b.hired == true ? [] : [("Total investment", Fmt.money(b.invest))]) + [("Helping you", bizDriveText(b, 1)), ("Holding you back", bizDriveText(b, -1)), ("Settles near", "\(bizLevel)/100, from all your stats"), ("Extra hours", "Performance +\(bizHours.0) to \(bizHours.1)" + (bizWeak ? ", health −4 to −8 (you're run-down)" : ", stress +6") + " (smarts, energy)")], [("Put in extra hours","work"),("Know-how","know"),("Back","cancel")], meters: [("Your performance", b.perf)] + (b.hired == true ? [("Board confidence", b.board ?? 60)] : []))
+        case "know": return bizKnowAsk(b)
         case "work":
             if !once("work") { return bizNo("You've already pushed hard this year.") }
             let weak = bizWeak, h = bizHours
@@ -856,10 +898,10 @@ extension Game {
             return bizAsk(i.name, i.line, [("What matters", bizMatters(i)), ("Yearly risk", bizSect(b.ind).check), ("Companies for sale", "\(m.sale.filter { $0.ind == i.id && !$0.sold }.count)")], [("Back","cancel")], meters: [("Demand", m.d[i.id] ?? 0), ("Competition", m.c[i.id] ?? 0)])
         case "reports":
             guard let r = b.reports.first else { return bizNo("Your first annual report arrives after a year.") }
-            return bizAsk("Annual report", "Age \(r.age) at \(b.name).", [("Revenue", Fmt.money(r.rev)), ("Cost of goods", Fmt.money(r.cogs)), ("Payroll", Fmt.money(r.payroll)), ("Rent", Fmt.money(r.rent)), ("Salary and tax", Fmt.money(r.salary + r.tax)), ("Net income", Fmt.money(r.net))] + (b.qr?.age == r.age ? [("By quarter", capFirst(b.qr!.p.map { bizQtrWord($0) }.joined(separator: ", ")))] : []), [("Back","cancel")])
+            return bizAsk("Annual report", "Age \(r.age) at \(b.name).", [("Revenue", Fmt.money(r.rev)), (play != nil ? bizJ(b.ind)["goods"].string : "Cost of goods", Fmt.money(r.cogs)), ("Payroll", Fmt.money(r.payroll)), ("Rent", Fmt.money(r.rent)), ("Salary and tax", Fmt.money(r.salary + r.tax)), ("Net income", Fmt.money(r.net))] + (b.qr?.age == r.age ? [("By quarter", capFirst(b.qr!.p.map { bizQtrWord($0) }.joined(separator: ", ")))] : []), [("Back","cancel")])
         case "sheet":
-            let cogs = jsRound(b.products.reduce(0.0) { $0 + Double($1.units) * $1.sup.cost })
-            return bizAsk("Balance sheet", "Money in the company and what a year costs at today's settings.", [("Capital", Fmt.money(b.capital)), ("Payroll", Fmt.money(bizPayroll(b))), ("Rent", Fmt.money(bizRent(b))), ("Cost of goods", Fmt.money(cogs)), ("Your salary", Fmt.money(b.salary))], [("Back","cancel")])
+            let cogs = play?.plan(self, b).cogs ?? jsRound(b.products.reduce(0.0) { $0 + Double($1.units) * $1.sup.cost })
+            return bizAsk("Balance sheet", "Money in the company and what a year costs at today's settings.", [("Capital", Fmt.money(b.capital))] + (b.capital < 0 ? [("Interest on the debt", Fmt.money(jsRound(Double(-b.capital) * Game.bizOD)))] : []) + [("Payroll", Fmt.money(bizPayroll(b))), ("Rent", Fmt.money(bizRent(b))), (play != nil ? bizJ(b.ind)["goods"].string : "Cost of goods", Fmt.money(cogs)), ("Your salary", Fmt.money(b.salary))], [("Back","cancel")])
         case "bonus":
             let top = bizBonusCap(b)
             if top < 1 { return bizNo(bizOutside(b) ? "The board only pays bonuses out of profit." : "There's no spare money for a bonus.") }
@@ -893,8 +935,9 @@ extension Game {
             let over = b.products.first { Double($0.units) > Double(bizDemandUnits(b, $0)) * 1.2 }
             let bad = b.products.first { $0.sup.q < 45 }
             let tip: String
-            if b.staff.count < bizCore(b) * 4 { tip = "You're short-staffed. Hire until you have four people per \(i.place)." }
+            if bizHeads(b) < bizNeed(b) { tip = "You're short-staffed. Hire \(Fmt.grp(bizNeed(b) - bizHeads(b))) more, so every \(i.place) has four people." }
             else if bizMorale(b) < 45 { tip = "Morale is low. Raise compensation or run a team activity." }
+            else if let P = play { tip = P.tip(self, b) }
             else if let p = bad { tip = "The supplier for \(p.name) is hurting quality. Shop around." }
             else if let p = over { tip = "You make far more \(p.name) than you can sell. Cut production or the price." }
             else if let p = low { tip = "Customers want more \(p.name) than you make. Raise production." }
@@ -903,26 +946,34 @@ extension Game {
             let pull = Double(50 - (m.d[i.id] ?? 50)) * 0.12 + Double(m.n?[i.id] ?? 0)
             return bizDone("Consultant's advice", tip + (pull > 6 ? " Demand should rise next year." : pull < -6 ? " Demand looks set to fall next year." : " Demand should hold next year.") + " Your performance +4.")
         case "facilities":
-            let each = bizOpenCost(b), left = bizOpenLeft(b), counts = [1,5,25,100].filter { $0 <= left }
+            let each = bizOpenCost(b), left = Game.bizMaxLocations - b.locs, can = min(left, bizOpenCan(b, b.capital)), now = b
             var buttons: [(String,String)] = left > 0 ? [("Open","openDo")] : []
-            if b.locs > 1 { buttons.append(("Close one","closeDo")) }
+            if b.locs > 1 { buttons.append(b.locs > 2 ? ("Close some","close") : ("Close one","closeDo")) }
             buttons.append(("Back","cancel"))
-            return bizAsk("Facilities", b.pub != nil ? "Investors pay for speed: locations cost far less than for a private company, and you can double every year." : "Each \(i.place) adds customers and rent. While you're private, every new one costs more. Going public lifts that.",
-                [(capFirst(bizPlaces(i)), Fmt.grp(b.locs)), ("Rent a year", Fmt.money(bizRent(b))), ("Cost to open one", Fmt.money(each) + (Double(each) > Double(cost) * 1.005 ? " (normally \(Fmt.money(cost)))" : "")), ("You can still open", "\(Fmt.grp(left)) this year"), ("Company capital", Fmt.money(b.capital))],
-                buttons, options: left > 0 ? ("How many to open", counts.map { "\($0)" } + ["As many as possible"], 0) : nil)
+            var r = bizAsk("Facilities", b.pub != nil ? "Open as many as you like." : "Each new \(i.place) costs more until you go public.",
+                [(capFirst(bizPlaces(i)), Fmt.grp(b.locs)), ("Rent a year", Fmt.money(bizRent(b))), ("The next one costs", Fmt.money(each) + (Double(each) > Double(cost) * 1.005 ? " (normally \(Fmt.money(cost)))" : "")), ("Company capital", Fmt.money(b.capital))],
+                buttons, range: left > 0 ? ("How many to open", 1, min(left, max(20, can * 3, b.locs)), 1) : nil, forms: left > 0 ? [FormPick("Staff for them", ["Four people each", "I'll hire later"])] : [],
+                warn: left > 0 ? (can > 0 ? "The company can pay for \(Fmt.grp(can)). The rest is debt" : "The company can't pay for any. It would be all debt") + " at \(jsRound(Game.bizOD * 100))% a year." : "")
+            if left > 0 { r.ask?.rangeEach = each; r.ask?.rangeCap = left; r.ask?.rangeSum = { [unowned self] n in let t = self.bizOpenSum(now, n); return (t, t <= now.capital) } }
+            return r
         case "openDo":
-            let each = bizOpenCost(b), left = bizOpenLeft(b), counts = [1,5,25,100].filter { $0 <= left }
-            if left < 1 { return bizNo("That's all you can open this year." + (b.pub != nil ? "" : " A public company can grow much faster.")) }
-            if b.capital < each { return bizNo("The company needs \(Fmt.money(each)) in capital. Invest first.") }
-            let can = min(left, b.capital / max(1, each)), want = counts.indices.contains(value) ? counts[value] : can, n = min(want, Game.bizMaxLocations - b.locs)
-            if n > can { return bizNo("The company needs \(Fmt.money(each * n)) in capital. Invest first.") }
-            if n < 1 { return bizNo("There's nowhere left on Earth to open one.") }
-            bizOpen(&b, n, each); save()
-            return bizDone("Now open", (n == 1 ? "Your new \(i.place) is open." : "\(Fmt.grp(n)) new locations are open.") + " Hire staff and raise production to fill the demand.")
+            let left = Game.bizMaxLocations - b.locs
+            if left < 1 { return bizNo("There's nowhere left on Earth to open one.") }
+            let n = min(left, max(1, value)); bizOpen(&b, n)
+            let team = v.first == 1 ? 0 : bizHire(&b, 4 * n), red = b.capital < 0
+            save()
+            let crew = team > 0 ? " You hired \(Fmt.grp(team)) people for \(n == 1 ? "it" : "them")." + (play != nil ? "" : " Raise production to fill the demand.") : " Hire staff" + (play != nil ? " to run \(n == 1 ? "it" : "them")" : " and raise production to fill the demand") + "."
+            return R((n == 1 ? "Your new \(i.place) is open." : "\(Fmt.grp(n)) new locations are open.") + crew + (red ? " \(b.name) now owes the bank \(Fmt.money(-b.capital)). That costs \(Fmt.money(jsRound(Double(-b.capital) * Game.bizOD))) a year, and the bank can shut you down." : ""),
+                     title: red ? "Open, on borrowed money" : "Now open", tone: red ? "no" : "yes")
+        case "close":
+            if b.locs < 3 { return bizNo("There's only one you could close.") }
+            let back = jsRound(Double(cost) * 0.35)
+            var r = bizAsk("Close \(bizPlaces(i))", "You keep at least one. The money back goes to the company.", [(capFirst(bizPlaces(i)), Fmt.grp(b.locs)), ("Money back for each", Fmt.money(back))], [("Close them","closeDo"),("Never mind","cancel")], range: ("How many to close", 1, b.locs - 1, 1))
+            r.ask?.rangeEach = back; return r
         case "closeDo":
             if b.locs < 2 { return bizNo("That's your only one.") }
-            let back = jsRound(Double(cost) * 0.35)
-            bizReplan(&b) { $0.locs -= 1 }; b.capital += back; save(); return bizDone("Closed", "You closed a \(i.place) and recovered \(Fmt.money(back)).")
+            let n = max(1, min(b.locs - 1, value)), back = jsRound(Double(cost) * 0.35) * n
+            bizReplan(&b) { bizShut(&$0, n) }; b.capital += back; save(); return bizDone("Closed", "You closed \(n == 1 ? "a " + i.place : Fmt.grp(n) + " " + bizPlaces(i)) and recovered \(Fmt.money(back)).")
         case "invest":
             if c.money < 1 { return bizNo("You have nothing to invest.") }
             return bizAsk("Invest", "Put your own money into the company.", [("Company capital", Fmt.money(b.capital)), ("Your cash", Fmt.money(c.money))], [("Invest","investDo"),("Never mind","cancel")], range: ("Amount", 1, c.money, max(1, c.money / 10)))
@@ -932,7 +983,7 @@ extension Game {
             c.money -= n; b.capital += n; b.invest += n; b.paidIn = (b.paidIn ?? 0) + n; save(); return bizDone("Invested", "You put \(Fmt.money(n)) into \(b.name).")
         case "payroll":
             let opts = Game.bizComp.indices.map { "\(Game.bizComp[$0].0) · \(Fmt.money(bizWage(b, $0))) each" }
-            return bizAsk("Payroll", "Set what you pay. Better pay lifts morale each year.", [("Employees", "\(bizHeads(b))"), ("Wage each now", Fmt.money(bizWage(b))), ("Annual payroll", Fmt.money(bizPayroll(b))), ("Company capital", Fmt.money(b.capital))], [("Save","payrollDo"),("Never mind","cancel")], options: ("Compensation", opts, b.comp))
+            return bizAsk("Payroll", "Set what you pay. Better pay lifts morale each year.", [("Employees", Fmt.grp(bizHeads(b))), ("Wage each now", Fmt.money(bizWage(b))), ("Annual payroll", Fmt.money(bizPayroll(b))), ("Company capital", Fmt.money(b.capital))], [("Save","payrollDo"),("Never mind","cancel")], options: ("Compensation", opts, b.comp))
         case "payrollDo":
             let k = max(0, min(4, value)), delta = k - b.comp
             b.comp = k
@@ -940,7 +991,7 @@ extension Game {
             save(); return bizDone("Payroll saved", "Compensation is now \(Game.bizComp[k].0.lowercased()). Annual payroll: \(Fmt.money(bizPayroll(b))).")
         case "team":
             let opts = Game.bizTeam.map { "\($0.0) · \(Fmt.money(bizPx($0.1) * bizHeads(b)))" }
-            return bizAsk("Team building", "Treat the whole crew. The company pays per person.", [("Employees", "\(bizHeads(b))")], [("Book it","teamDo"),("Never mind","cancel")], options: ("Pick your activity", opts, 0))
+            return bizAsk("Team building", "Treat the whole crew. The company pays per person.", [("Employees", Fmt.grp(bizHeads(b)))], [("Book it","teamDo"),("Never mind","cancel")], options: ("Pick your activity", opts, 0))
         case "teamDo":
             let k = max(0, min(Game.bizTeam.count - 1, value)), (name, each) = Game.bizTeam[k], price = bizPx(each) * bizHeads(b)
             if b.capital < price { return bizNo("The company can't afford it.") }
@@ -979,7 +1030,7 @@ extension Game {
             if room >= 1 { buttons.append(("Borrow","loanDo")) }
             if owed > 0 { buttons.append(("Repay what you can","loanPay")) }
             buttons.append(("Back","cancel"))
-            return bizAsk("Company loan", "The bank lends to the company at 9% a year.", [("Owed now", Fmt.money(owed)), ("Company capital", Fmt.money(b.capital))] + (b.run == true ? [] : [("Can borrow", Fmt.money(room))]), buttons, range: room >= 1 ? ("Amount", 1, room, max(1, room / 2)) : nil)
+            return bizAsk("Company loan", "The bank lends to the company at \(Fmt.trim(Double(jsRound(bizRate(b) * 1000)) / 10))% a year. The more you know about business, the less you pay.", [("Owed now", Fmt.money(owed)), ("Company capital", Fmt.money(b.capital))] + (b.run == true ? [] : [("Can borrow", Fmt.money(room))]), buttons, range: room >= 1 ? ("Amount", 1, room, max(1, room / 2)) : nil)
         case "loanDo":
             let owed = b.loan ?? 0, n = min(max(0, jsRound(Double(bizValue(b) + owed) * 0.5) - owed), max(0, value))
             if n < 1 { return bizNo("The bank won't lend more.") }
@@ -994,7 +1045,7 @@ extension Game {
             if b.years < 1 { return bizNo("Investors want to see a year of results first.") }
             if b.stake <= 40 { return bizNo("You've sold as much as you safely can.") }
             if !once("raise") { return bizNo("One pitch a year.") }
-            if !ch(min(0.9, 0.35 + Double(b.perf) / 200 + (b.net > 0 ? 0.2 : 0) + Double(c.st.charm - 50) / 300 + Double(c.karma - 50) / 300 - (c.record > 0 ? 0.1 : 0))) { return bizNo("The investors passed this year.") }
+            if !ch(min(0.9, 0.35 + Double(b.perf) / 200 + (b.net > 0 ? 0.2 : 0) + Double(c.st.charm - 50) / 300 + Double(c.karma - 50) / 300 + Double(bizBrain(b) - 24) / 300 - (c.record > 0 ? 0.1 : 0))) { return bizNo("The investors passed this year.") }
             let pct = ri(10,25), who = pickS(Game.bizFunds)
             let amt = jsRound(max(Double(cost) * 0.3, Double(bizValue(b))) * Double(pct) / Double(100 - pct) * Double(ri(80,130)) / 100)
             bizDraftDeal = (pct, amt, who)
@@ -1121,12 +1172,37 @@ extension Game {
             p.units = jsRound(Double(bizDemandUnits(b, p)) * 0.9); b.products[b.products.count - 1] = p
             save(); return bizDone("Launched", "\(p.name) is on the shelves.")
         case "hire":
-            if b.staff.count >= bizCore(b) * 6 { return bizNo("There's no room for more staff.") }
-            var x = bizStaff(b.ind, 1)[0]; x.role = pickS(i.roles); bizDraftHire = x
-            return bizAsk("Candidate", "\(x.name) wants to work as a \(x.role).", [("Wage", Fmt.money(bizWage(b)) + " a year")], [("Hire","hireDo"),("Look again","hire"),("Never mind","cancel")], meters: [("Competence", x.skill)])
+            let have = bizHeads(b), need = bizNeed(b), room = bizRoom(b), short = need - have, w = bizWage(b)
+            var buttons: [(String,String)] = room > 0 ? [("Hire them","hireDo"),("Meet people one by one","meet")] : []
+            if have > 1 { buttons.append(("Let people go","layoff")) }
+            var r = bizAsk("Hire Staff", "Every \(i.place) needs four people and has room for six. Short-staffed places lose customers.",
+                [("Employees", Fmt.grp(have)), ("Needed", "\(Fmt.grp(need)) for \(Fmt.grp(b.locs)) \(b.locs > 1 ? bizPlaces(i) : i.place)"), ("Short by", short > 0 ? Fmt.grp(short) : "Nobody"), ("Wage each", Fmt.money(w) + " a year")],
+                buttons + [("Back","cancel")], range: room > 0 ? ("How many to hire", 1, room, max(1, short)) : nil, warn: room > 0 ? "" : "Every \(i.place) is full. Open another to hire more.")
+            if room > 0 { r.ask?.rangeEach = w }
+            return r
         case "hireDo":
-            guard let x = bizDraftHire, b.staff.count < bizCore(b) * 6 else { return bizNo("That candidate is gone.") }
-            bizDraftHire = nil; b.staff.append(x); save(); return bizDone("Hired", "\(x.name) joined \(b.name).")
+            if bizRoom(b) < 1 { return bizNo("There's no room for more staff. Open another \(i.place).") }
+            let n = bizHire(&b, max(1, value)), short = bizNeed(b) - bizHeads(b); save()
+            return bizDone("Hired", (n == 1 ? "One new face" : "\(Fmt.grp(n)) new faces") + " at \(b.name). Wages go up by \(Fmt.money(bizWage(b) * n)) a year." + (short > 0 ? " You still need \(Fmt.grp(short)) more." : " Every \(i.place) is fully staffed."))
+        case "meet":
+            if bizRoom(b) < 1 { return bizNo("There's no room for more staff. Open another \(i.place).") }
+            var x = bizStaff(b.ind, 1)[0]; x.role = pickS(i.roles); bizDraftHire = x
+            return bizAsk("Candidate", "\(x.name) wants to work as a \(x.role).", [("Wage", Fmt.money(bizWage(b)) + " a year")], [("Hire","meetDo"),("Look again","meet"),("Never mind","cancel")], meters: [("Competence", x.skill)])
+        case "meetDo":
+            guard let x = bizDraftHire, bizRoom(b) > 0 else { return bizNo("That candidate is gone.") }
+            bizDraftHire = nil; b.crew = bizCrew(b); b.staff.append(x); save(); return bizDone("Hired", "\(x.name) joined \(b.name).")
+        case "layoff", "layoffDo":
+            let have = bizHeads(b), w = bizWage(b)
+            if have < 2 { return bizNo("Someone has to open the door in the morning.") }
+            if op == "layoff" {
+                var r = bizAsk("Let people go", "You save their wages. Everyone who stays will remember it.", [("Employees", Fmt.grp(have)), ("Needed", Fmt.grp(bizNeed(b)))], [("Let them go","layoffDo"),("Never mind","cancel")], range: ("How many to let go", 1, have - 1, 1))
+                r.ask?.rangeEach = w; return r
+            }
+            let n = max(1, min(have - 1, value)), d = max(2, min(20, jsRound(Double(n) / Double(have) * 30))), k = min(n, bizCrew(b))
+            b.crew = bizCrew(b) - k
+            if n > k { b.staff = Array(b.staff.sorted { $0.skill + $0.morale > $1.skill + $1.morale }.prefix(b.staff.count - (n - k))) }
+            for j in b.staff.indices { b.staff[j].morale = clamp(b.staff[j].morale - d) }
+            save(); return bizDone("They're gone", (n == 1 ? "One person" : "\(Fmt.grp(n)) people") + " left with a box each. You save \(Fmt.money(w * n)) a year. Morale −\(d).")
         case "fireDo":
             guard let x = b.staff.first(where: { $0.id == arg }) else { return bizNo("They've already left.") }
             b.capital -= jsRound(Double(bizWage(b)) * 0.15); b.staff.removeAll { $0.id == arg }

@@ -100,7 +100,8 @@ struct BizScreen: View {
                 let i = g.bizInd(b.ind)
                 if page == "staff" {
                     ForEach(b.staff) { w in link("emp|" + w.id, "id", "\(w.name) (\(w.role))", "Morale", bar: w.morale) }
-                    Row(icon: "spark", art: Art.businessIcon["Hire New Employee…"], title: "Hire New Employee…", sub: "\(b.staff.count) on staff") { act("hire") }
+                    if g.bizUnnamed(b) > 0 { Note("And \(Fmt.grp(g.bizUnnamed(b))) more people across your \(g.bizPlaces(i)).") }
+                    Row(icon: "spark", art: Art.businessIcon["Hire New Employee…"], title: "Hire New Employee…", sub: g.bizCrewLine(b)) { act("hire") }
                 } else if page.hasPrefix("emp|"), let w = b.staff.first(where: { $0.id == id }) {
                     Note("\(w.name) · \(w.role)")
                     StatBarRow(label: "Competence", value: w.skill, labelWidth: 132)
@@ -113,7 +114,8 @@ struct BizScreen: View {
                     Row(icon: i.icon, art: Art.businessIcon["Product rating"], title: p.name, sub: p.rating == nil ? "No customer rating yet" : "Customer rating", bar: p.rating) { act("rating|" + p.id) }
                     Row(icon: "home", art: Art.businessIcon["Supplier quality"], title: "\(p.sup.name) (\(g.bizUnit(p.sup.cost))/unit)", sub: "Supplier quality", bar: p.sup.q) { act("rating|" + p.id) }
                     SectionTitle("Activities")
-                    Row(icon: "spark", art: Art.businessIcon["New Supplier"], title: "New Supplier", sub: "Look for a new supplier") { act("supplier|" + p.id) }
+                    if g.foodType(p.type) { NavigationLink(value: Route.page("bizfoods|" + p.id)) { Row(icon: "cup", art: Art.businessIcon["New Supplier"], title: "Food Supplier", sub: "Cheap and grim, or good and pricey", nav: true) }.buttonStyle(.plain) }
+                    else { Row(icon: "spark", art: Art.businessIcon["New Supplier"], title: "New Supplier", sub: "Look for a new supplier") { act("supplier|" + p.id) } }
                     Row(icon: "doc", art: Art.businessIcon["Production Plan"], title: "Production Plan", sub: "\(p.units) units at \(g.bizUnit(p.price))") { act("plan|" + p.id) }
                     Row(icon: "pencil", art: Art.businessIcon["Rebrand"], title: "Rebrand", sub: "Give it a new name") { act("rebrand|" + p.id) }
                     Row(icon: "exit", art: Art.businessIcon["Retire"], title: "Retire", sub: "Stop making it") { act("retire|" + p.id) }
@@ -124,8 +126,10 @@ struct BizScreen: View {
                     if let p = b.pub { stock(p) }
                     if b.hired == true { Row(icon: "people", art: Art.businessIcon["Owned by "], title: "Owned by \(b.holders?.first?.name ?? "investors")", sub: "Board confidence", bar: b.board ?? 60) { act("me") } }
                     Row(icon: i.icon, art: Art.industryIcon[i.id], title: "\(i.name) (Industry)", sub: "Demand", bar: g.bizMarket().d[i.id]) { act("industry") }
+                    if let L = g.bizPlayBlocks { BlockList(blocks: L) } else {
                     SectionTitle("Products")
                     ForEach(b.products) { p in link("product|" + p.id, i.icon, "\(p.name) (\(p.type))", "\(Fmt.money(p.sales)) annual sales" + (p.short == true ? " · sold out" : (p.left ?? 0) > 0 ? " · \(p.left ?? 0) unsold" : ""), art: Art.productIcon[p.type]) }
+                    }
                     SectionTitle("Activities")
                     Row(icon: "doc", art: Art.businessIcon["Annual Reports"], title: "Annual Reports", sub: b.reports.isEmpty ? "Ready after your first year" : "Last year's numbers", off: b.reports.isEmpty) { act("reports") }
                     Row(icon: "chart", art: Art.businessIcon["Balance Sheet ("], title: "Balance Sheet (\(Fmt.money(b.capital)))", sub: "Company money and costs") { act("sheet") }
@@ -134,15 +138,16 @@ struct BizScreen: View {
                     Row(icon: "chat", art: Art.businessIcon["Consultant"], title: "Consultant", sub: "Get expert advice") { act("consult") }
                     link("staff", "id", "Employees", "Morale", bar: g.bizMorale(b))
                     upkeep(g, b)
-                    Row(icon: "home", art: Art.businessIcon["Facilities ("], title: "Facilities (\(b.locs) \(b.locs > 1 ? g.bizPlaces(i) : i.place))", sub: "Open or close locations") { act("facilities") }
+                    if g.bizMovable(b) { Row(icon: "home", art: Art.businessIcon["Facilities ("], title: "Facilities (\(Fmt.grp(b.locs)) \(b.locs > 1 ? g.bizPlaces(i) : i.place))", sub: "Open or close locations") { act("facilities") } }
                     if b.hired != true { Row(icon: "wallet", art: Art.businessIcon["Invest"], title: "Invest", sub: "Put more money in") { act("invest") } }
-                    Row(icon: "id", art: Art.businessIcon["Payroll ("], title: "Payroll (\(g.bizHeads(b)) employees)", sub: "Manage pay") { act("payroll") }
+                    Row(icon: "people", art: "tl26_160", title: "Hire Staff", sub: g.bizCrewLine(b), bar: min(100, jsRound(Double(g.bizHeads(b)) / Double(g.bizNeed(b)) * 100))) { act("hire") }
+                    Row(icon: "id", art: Art.businessIcon["Payroll ("], title: "Payroll (\(Fmt.grp(g.bizHeads(b))) employees)", sub: "Manage pay") { act("payroll") }
                     Row(icon: "coin", art: Art.businessIcon["Salary"], title: "Salary", sub: "\(Fmt.money(b.salary)) a year") { act("salary") }
                     Row(icon: "party", art: Art.businessIcon["Team Building"], title: "Team Building", sub: "Sponsor an activity") { act("team") }
                     Row(icon: "scale", art: Art.businessIcon["Valuation"], title: "Valuation", sub: "What is it worth?") { act("valuation") }
                     if b.pub != nil || b.hired == true { Row(icon: "exit", art: Art.businessIcon["Step Down"], title: "Step Down", sub: b.hired == true ? "Leave the company" : "Sell out and leave") { act("resign") } }
                     else { Row(icon: "exit", art: Art.businessIcon["Sell"], title: "Sell", sub: "Sell the company") { act("sell") } }
-                    Row(icon: "spark", art: Art.businessIcon["Add New Product…"], title: "Add New Product…", sub: "Develop something new") { act("newProduct") }
+                    if g.bizPlayBlocks == nil { Row(icon: "spark", art: Art.businessIcon["Add New Product…"], title: "Add New Product…", sub: "Develop something new") { act("newProduct") } }
                     SectionTitle("Growth")
                     Row(icon: "party", art: Art.businessIcon["Marketing"], title: "Marketing", sub: (b.brand ?? 0) < 0 ? "Your name is mud right now" : "Brand", bar: max(0, b.brand ?? 0)) { act("market") }
                     Row(icon: "wallet", art: Art.businessIcon["Company Loan"], title: "Company Loan", sub: (b.loan ?? 0) > 0 ? "\(Fmt.money(b.loan ?? 0)) owed" : "Borrow to grow") { act("loan") }

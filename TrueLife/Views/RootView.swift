@@ -60,7 +60,7 @@ struct AchHost: View {
         .onChange(of: store.popupKey) { _, _ in store.achNext() }
     }
     private func card(_ a: AchCard) -> some View {
-        let col = BlockPage.medal(a.tier)
+        let col = BlockList.medal(a.tier)
         return HStack(spacing: 12) {
             if let ui = ArtImage.image(a.art) { Image(uiImage: ui).resizable().scaledToFit().frame(width: 44, height: 44) }
             VStack(alignment: .leading, spacing: 1) {

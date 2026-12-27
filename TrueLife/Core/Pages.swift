@@ -37,12 +37,12 @@ extension Game {
     /// Pages whose names start this way belong to the engine named here.
     public func page(_ id: String) -> GamePage {
         let w = id.components(separatedBy: "|"), arg = w.count > 1 ? w[1] : ""
-        return id.hasPrefix("ach") ? achPage(w[0], arg) : id.hasPrefix("jud") ? judPage(w[0], arg) : GamePage("", [])
+        return id.hasPrefix("biz") ? bizPage(w[0], arg) : id.hasPrefix("ach") ? achPage(w[0], arg) : id.hasPrefix("jud") ? judPage(w[0], arg) : GamePage("", [])
     }
     /// A tap on a row of one of those pages: "jud:you".
     public func pageAct(_ cmd: String, _ v: [Int] = []) -> Result {
         let i = cmd.firstIndex(of: ":") ?? cmd.endIndex, who = cmd[..<i], x = String(cmd[i...].dropFirst())
-        return who == "jud" ? judAction(x, v) : NO("Nothing to do here.")
+        return who == "biz" ? bizAction(x, v.first ?? 0, v) : who == "jud" ? judAction(x, v) : NO("Nothing to do here.")
     }
     /// Case-insensitive pattern check, for the word lists some careers use.
     static func rx(_ s: String, _ pattern: String) -> Bool { s.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil }

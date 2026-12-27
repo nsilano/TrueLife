@@ -21,6 +21,8 @@ public enum Fmt {
         let t = (Double(v) * Pr.fx / 1e12 * 10).rounded() / 10
         return Pr.prefix + (t == t.rounded() || abs(t) >= 1000 ? grp(Int(t)) : String(t)) + " trillion"
     }
+    /// 7.5 or 9, never 9.0.
+    static func trim(_ x: Double) -> String { x == x.rounded() ? String(Int(x)) : String(x) }
     /// A slider that counts things shows the number and what it adds up to.
     public static func count(_ n: Int, each: Int) -> String { grp(n) + (each != 0 ? " · " + big(n * each) : "") }
     public static func moneyShort(_ v0: Int) -> String {
@@ -61,6 +63,7 @@ public final class Game {
     /// Which of a film and a TV show the Actor screen manages when both run at once ("film" or "show").
     public var projFocus: String? = nil
     // Business prompts waiting for a yes (not saved).
+    var bizDraftFor = ""
     var bizDraftName: String? = nil, bizDraftOffer: Int? = nil, bizDraftHire: BizWorker? = nil, bizDraftSupplier: (String, BizSupplier)? = nil, bizDraftNames: [String] = [], bizDraftDeal: (Int, Int, String)? = nil, bizDraftCook: (String, Int, Int)? = nil
     /// Kinds of business and industries, read once from world.json.
     lazy var bizSectors: [BizSector] = bizLoadSectors()

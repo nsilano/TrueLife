@@ -182,7 +182,7 @@ final class GameStore {
         buy = nil
         if b.sid == "biz" {
             if mode == "cancel" { changed(); return }
-            run { game.bizAction(mode, value) }; return
+            run { game.bizAction(mode, value, split) }; return
         }
         if b.sid == "dir" {
             if mode == "cancel" { changed(); return }
