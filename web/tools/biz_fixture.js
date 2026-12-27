@@ -32,7 +32,9 @@ const run=(id,kind,at,years)=>{
   const Y=P.year(b,S.bizM);say("turn "+Math.round(Y.rev)+" "+Math.round(Y.cogs)+" "+Math.round(Y.paid||0)+" "+(Y.word||0).toFixed(3));for(const r of Y.rows||[])say("- "+r.join("="));
   b.capital+=Math.round(Y.rev)-Math.round(Y.cogs)+Math.round(Y.paid||0);b.rev=Math.round(Y.rev);b.years++;b.up=60;c.age++;c.yr={};S.pending=null;S.pq=[];market(y%4);b.perf=55}
  };
-for(const id in BIZ_PLAY){const L=BIZ_PLAY[id].form({})[0].opts.map(o=>o[0]);run(id,L[0],"United States",2);run(id,L[L.length-1],"India",1)}
+// The businesses iPhone has. Add an id here when it is ported.
+const DONE="cinema cars foodtruck bakery icecream health pizzeria coffee steakhouse fastfood recordlabel publishing streaming".split(" ");
+for(const id of DONE){const L=BIZ_PLAY[id].form({})[0].opts.map(o=>o[0]);run(id,L[0],"United States",2);run(id,L[L.length-1],"India",1)}
 run("streaming","all","United States",4);
 return OUT}
 `;

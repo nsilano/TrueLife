@@ -150,24 +150,24 @@ extension Game {
         switch op {
         case "new", "rename", "idea", "parts", "plan", "group", "build": return motorDesign(&b, op, v)
         case "want":
-            return bizAsk("What buyers want", "Tastes change every year. A car built for them sells better.", [("Popular now", T["kind"][p.want][0].string + "s"), ("In demand", T["part"][p.hot][0].string.lowercased()), ("Next year may favor", T["part"][p.next][0].string.lowercased()), ("Electric cars", p.green > 65 ? "Everyone wants one" : p.green > 45 ? "More buyers every year" : "Not many buyers yet")], [("Back", "cancel")], meters: [("Demand for cars", bizMarket().d["cars"] ?? 50), ("Going electric", p.green)])
+            return bizAsk("What buyers want", "Tastes change every year. Whatever is built for them sells better.", [("Popular now", T["kind"][p.want][0].string + "s"), ("In demand", T["part"][p.hot][0].string.lowercased()), ("Next year may favor", T["part"][p.next][0].string.lowercased()), ("Electric cars", p.green > 65 ? "Everyone wants one" : p.green > 45 ? "More buyers every year" : "Not many buyers yet")], [("Back", "cancel")], meters: [("Demand for cars", bizMarket().d["cars"] ?? 50), ("Going electric", p.green)])
         case "last":
             guard let L = p.last else { return bizNo("Your first sales report arrives after a year.") }
-            return bizAsk("Last year's sales", "\(Fmt.grp(L.sold)) cars left the factory.", L.cars.prefix(5).map { ($0.t, "\(Fmt.grp($0.n)) sold · \(Fmt.money($0.rev))") } + [("Cost to build them", Fmt.money(L.cogs))], [("Back", "cancel")])
+            return bizAsk("Last year's sales", "\(Fmt.grp(L.sold)) cars sold.", L.cars.prefix(5).map { ($0.t, "\(Fmt.grp($0.n)) sold · \(Fmt.money($0.rev))") } + [("Cost to build them", Fmt.money(L.cogs))], [("Back", "cancel")])
         case "line", "lineDo":
             let n = jsRound(K * T["line"].double); if p.lines >= T["maxLines"].int { return bizNo("There's no room for another line.") }
-            if op == "line" { return bizAsk("Add an assembly line", "Each line builds one car model. More models reach more buyers, and the rent goes up.", [("Lines now", "\(p.lines)"), ("Cost", Fmt.money(n)), bank], [("Build it", "pl_lineDo"), ("Never mind", "cancel")]) }
+            if op == "line" { return bizAsk("Add an assembly line", "Each one builds a single model. More models reach more buyers, and the rent goes up.", [("Lines now", "\(p.lines)"), ("Cost", Fmt.money(n)), bank], [("Build it", "pl_lineDo"), ("Never mind", "cancel")]) }
             if let r = short(n) { return r }
-            b.capital -= n; b.motor?.lines += 1; return bizDone("New line", "You now have \(p.lines + 1) assembly lines. Design a car for the new one.")
+            b.capital -= n; b.motor?.lines += 1; return bizDone("More room", "You now have \(p.lines + 1) assembly lines. Design something for the new one.")
         case "bots", "botsDo":
             let all = T["bots"].array, n = jsRound(K * T["bots"][p.bots].double); if n == 0 { return bizNo("The robots already do everything they can.") }
-            if op == "bots" { return bizAsk("Factory robots", "Robots make every car 6% cheaper to build. The welders are not thrilled.", [("Robots now", "\(p.bots) of \(all.count) stages"), ("Cost", Fmt.money(n)), ("Morale", "−6"), bank], [("Install them", "pl_botsDo"), ("Never mind", "cancel")]) }
+            if op == "bots" { return bizAsk("Factory robots", "Robots make every car 6% cheaper to build. The staff are not thrilled.", [("Robots now", "\(p.bots) of \(all.count) stages"), ("Cost", Fmt.money(n)), ("Morale", "−6"), bank], [("Install them", "pl_botsDo"), ("Never mind", "cancel")]) }
             if let r = short(n) { return r }
             b.capital -= n; b.motor?.bots += 1; for i in b.staff.indices { b.staff[i].morale = clamp(b.staff[i].morale - 6) }
             return bizDone("Robots installed", "Every car now costs 6% less to build. Morale −6.")
         case "boss":
-            return bizAsk("Chief designer", "When a line is empty or a car is badly out of date, your chief designer starts a decent, unexciting replacement.", [("Their cut", "15% on top of each design"), ("Without one", "Old cars stay until you act"), ("Right now", p.boss ? "Working for you" : "Not hired")], [(p.boss ? "Let them go" : "Hire them", "pl_bossDo"), ("Never mind", "cancel")])
-        case "bossDo": b.motor?.boss = !p.boss; return bizDone(p.boss ? "Designer gone" : "Designer hired", p.boss ? "Every car is up to you now." : "Tired cars will be replaced for you.")
+            return bizAsk("Chief designer", "When there is room for another model or an old one is badly out of date, your chief designer starts a decent, unexciting replacement.", [("Their cut", "15% on top of each design"), ("Without one", "Old cars stay until you act"), ("Right now", p.boss ? "Working for you" : "Not hired")], [(p.boss ? "Let them go" : "Hire them", "pl_bossDo"), ("Never mind", "cancel")])
+        case "bossDo": b.motor?.boss = !p.boss; return bizDone(p.boss ? "Designer gone" : "Designer hired", p.boss ? "Every car is up to you now." : "Tired models will be replaced for you.")
         default: return motorCarAct(&b, op, arg, v)
         }
     }
@@ -255,7 +255,7 @@ extension Game {
             let buzz = clamp(m.buzz + x[2].int); b.motor?.models[i].buzz = buzz; if wild { bizBrand(&b, 5) }
             let said = ["board": "You can't drive anywhere without seeing it.", "tv": "The jingle is stuck in the whole country's head.", "star": "They loved it so much that they forgot to act.", "race": "\(name) won by a full lap.", "stunt": "It bounced, started, and drove off."][a] ?? ""
             return bizDone(x[0].string, said + " Buzz +\(buzz - m.buzz)." + (wild ? " Brand +5." : ""))
-        case "stop": return bizAsk("Stop making it?", "\(name) will leave the factory for good.", [("It sold last year", Fmt.grp(m.sold ?? 0))], [("Stop making it", "pl_stopDo|" + m.id), ("Keep it", "cancel")])
+        case "stop": return bizAsk("Stop making it?", "\(name) will be gone for good.", [("It sold last year", Fmt.grp(m.sold ?? 0))], [("Stop making it", "pl_stopDo|" + m.id), ("Keep it", "cancel")])
         case "stopDo":
             if motorOn(b).count < 2 && live { return bizNo("It's the only car you sell. Design another first.") }
             motorGone(&b, m); return bizDone("End of the line", "\(name) is history. One of them will end up in a museum. Probably.")
@@ -289,7 +289,7 @@ final class BizCars: BizPlay {
     override func assets(_ g: Game, _ b: Business) -> Int { jsRound(g.motorDevs(b).reduce(0.0) { $0 + Double($1.dev ?? 0) * 0.7 }) }
     override func tip(_ g: Game, _ b: Business) -> String {
         let L = g.motorOn(b), old = g.motorOld(b), T = g.motorT["part"], bad = L.min { g.motorFit(b, $0) < g.motorFit(b, $1) }
-        if !g.motorFull(b) { return "You have an empty assembly line. Design a car for it." }
+        if !g.motorFull(b) { return "You have room for another model. Design one." }
         if let o = old, (o.age ?? 0) >= 4 { return "The \(o.name) is out of date. Change a part or replace it." }
         if let m = bad, g.motorFit(b, m) < 60 {
             func off(_ k: String) -> Double { Double(abs((m.parts[k] ?? 0) - g.motorIdeal(b, m, k))) * g.motorKind(m)[3][k].double }
@@ -310,9 +310,9 @@ final class BizCars: BizPlay {
             row("new", "Design a New Car…", p.draft.map { "Go on with the \($0.name)" } ?? "\(p.models.count) of \(p.lines) assembly lines in use", "pencil", "tl26_467"),
             row("want", "What Buyers Want", "\(T["kind"][p.want][0].string)s · \(T["part"][p.hot][0].string.lowercased())", "people", "chart_arrow"),
             row("last", "Last Year's Sales", p.last.map { Fmt.grp($0.sold) + " cars" } ?? "Ready after your first year", "chart", "tl26_518", off: p.last == nil),
-            .section("Factory"), row("line", "Add an Assembly Line", "\(p.lines) lines", "wrench", "tl26_114", off: p.lines >= T["maxLines"].int),
-            row("bots", "Factory Robots", p.bots >= bots ? "Fully automated" : "Cheaper cars, grumpier welders", "spark", "tl26_261", bar: jsRound(Double(p.bots) / Double(bots) * 100), off: p.bots >= bots),
-            row("boss", "Chief Designer", p.boss ? "Replaces tired cars for you" : "Not hired", "id", "job_mech_engineer")]
+            .section("Factory"), row("line", "Add an Assembly Line", "\(p.lines) now", "wrench", "tl26_114", off: p.lines >= T["maxLines"].int),
+            row("bots", "Factory Robots", p.bots >= bots ? "Fully automated" : "Cheaper to build, grumpier staff", "spark", "tl26_261", bar: jsRound(Double(p.bots) / Double(bots) * 100), off: p.bots >= bots),
+            row("boss", "Chief Designer", p.boss ? "Replaces tired models for you" : "Not hired", "id", "job_mech_engineer")]
     }
     override func page(_ g: Game, _ b: Business, _ id: String, _ arg: String) -> GamePage? {
         guard id == "bizcar", let m = b.motor?.models.first(where: { $0.id == arg }) else { return nil }
@@ -323,7 +323,7 @@ final class BizCars: BizPlay {
         if live { L.append(row("ad|" + m.id, "Advertise", done ? "Done for this year" : "Make people want it", "spark", "popularity_meter", off: done)) }
         L.append(row("price|" + m.id, "Price", Fmt.money(g.motorPrice(m)) + " · " + Fmt.money(g.motorFair(m)) + " is fair", "coin", "payday"))
         if live { L.append(.section("Parts")); L += g.motorT["part"].pairs.map { k, x in let n = m.parts[k] ?? 0; return row("part|\(m.id):\(k)", x[0].string, x[1][n].string, "wrench", x[2].string, bar: max(5, n * 25)) } }
-        return GamePage(m.name, L + [.section("The end"), row("stop|" + m.id, "Stop Making It", live ? "Free the assembly line" : "Cancel it, and lose what you spent", "exit", "sign_sale")])
+        return GamePage(m.name, L + [.section("The end"), row("stop|" + m.id, "Stop Making It", live ? "Make room for something new" : "Cancel it, and lose what you spent", "exit", "sign_sale")])
     }
     override func dev(_ g: Game, _ b: inout Business, _ k: String) -> String {
         var p = g.motorRun(b)

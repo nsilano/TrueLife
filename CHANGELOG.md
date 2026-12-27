@@ -6,7 +6,10 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- **The iPhone app is level with the web game as of 2026-12-27 (newest entry).** Every business type, the judge career, achievements, stats that shape a life, learning by age and the new sliders are in. `Tests/Fixtures/business.txt` (made by `node web/tools/biz_fixture.js`) holds what the web game shows for all 13 ways to play; `testBusinessesMatchTheWeb` must get the same lines. Run the tool again after changing anything in `BIZ_PLAY`, then fix Swift until the test passes.
+- **The iPhone app is level with the web game as of 2026-12-27 except for the last 77 businesses (newest entry).** The first 13 businesses with their own way to play, the judge career, achievements, stats that shape a life, learning by age and the new sliders are in. `Tests/Fixtures/business.txt` (made by `node web/tools/biz_fixture.js`) holds what the web game shows for all 13 ways to play; `testBusinessesMatchTheWeb` must get the same lines. Run the tool again after changing anything in `BIZ_PLAY`, then fix Swift until the test passes.
+- **Opening locations hires nobody (web + Swift):** the Facilities popup shows the cost to open and to keep them each year (`bizKeep`, `SLIDE_SUM`, `sumRows`), and staff is hired only under Hire Staff, which says how many people you are short (`bizHeadsText`). Test: `web/test/open_slider.js`.
+- **The website's copy updates itself (web only, 2026-12-27):** `build.py` writes `web/dist/version.txt` and fills in `BUILD`; `freshen()` at the end of `web/src/ui.js` checks it when the player comes back. Commit `version.txt` with `index.html`. Test: `web/test/fresh_copy.js`.
+- **All 90 businesses play their own way (web; iPhone has the first 13, the last 77 are web only):** the last 77 were added in this push. The rules of each way are in `WAY`, one entry per business through `wayAdd`, and the factories in `MAKE`, all at the end of `web/src/work.js`. No business uses the old ordinary products page any more; that code stays for the shared parts and as a fallback. Test: `node web/test/business_ways.js [business or way ids]`.
 - **Hiring and opening are sliders, and staff grows with your locations (web + Swift):** `bizNeed`, `bizRoom`, `bizCrew`, `bizHire`, `bizShut` in `web/src/work.js`. Anything that adds or removes locations must keep `b.crew` right (use `bizOpen` or `bizShut`). Test: `web/test/open_slider.js`.
 - **No limit on opening locations, for any company (web + Swift):** the player may open past the company's money and owe the bank 12% a year. `bizOpenSum`, `bizOpenCan`, `BIZ_OD`, `bizDebtLine`, `bizSunk` in `web/src/work.js`. The old pace (`bizPace`) only steers an heir who runs the company. Test: `web/test/open_slider.js`.
 - **Big sliders use a gentle curve with minus and plus buttons (web + Swift):** `betFromPos`, `betPos`, `sliderVal`, `nudge` in `web/src/ui.js`. Read a slider only through `sliderVal`. Test: `web/test/give_money_slider.js`.
@@ -192,6 +195,7 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - See the build and test status above.
 
 ### Next steps (in priority order)
+0c. Swift: port the last 77 businesses: `MAKE`, `WAY`, the `wayAdd` data and the `bizway` page. Until then they keep products and production plans on iPhone. `world.json` was deliberately NOT exported again after they landed, because the tables would name ways to play that Swift doesn't have; export it in the push that adds them. Add their ids to `DONE` in `web/tools/biz_fixture.js` one by one as they are ported.
 0b. Give the other businesses their own way to play, in batches the owner approves. Every new one also needs a `BizPlay` subclass in Swift (`TrueLife/Core/BizPlay.swift` explains the parts).
 0a. Investments: the owner sent reference pictures on 2026-12-27 and will say when to start.
 0. Streaming service (web + Swift, the same in both): the forecast prices the shelf by today's audience, but the year's bill uses the audience at the end of the year, so a fast-growing service pays far more than it was told (18.4 million forecast, 60.6 million billed in one test). Changing it changes the balance, so ask the owner.
@@ -228,7 +232,7 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ## [Unreleased]
 
-### Added (iPhone catch-up, batch 2: everything on the live web game) – 2026-12-27, Claude
+### Added (iPhone catch-up, batch 2: everything up to the first 13 businesses) – 2026-12-27, Claude
 **What the owner asked for:** "I also want you to match the iPhone game to the web game because, again, that's a priority."
 
 **What changed for the player:**
@@ -237,6 +241,7 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - iPhone: the judge career, with its four courts, trials, hearings, appeals, tests of character and conduct board.
 - iPhone: achievements with their collection, medal cards, the list on the gravestone and the five that belong to businesses (111 in all).
 - iPhone: gentle sliders with minus and plus buttons and typed numbers; hiring and opening sliders; no limit on locations; 12% a year on company debt; know-how from smarts and degrees; 184 strange days; four food suppliers.
+- iPhone: the Facilities popup shows the cost to open and to keep locations, opening hires nobody, and the staff rows say how many people you are short.
 - iPhone: the movie theater, car maker, eight food businesses, record label, publisher and streaming service play their own way, with the same numbers, odds and text as the web.
 - iPhone: youngest ages for illnesses, who family and pet events can be about, small-child texts, no "Swap numbers" under 10, a film release no longer wipes a debt, and saved and past lives show their own currency.
 - iPhone test drawer: a Business section (open any business free, fill the bank, show any event, shortcuts per business, food supplier, degrees), judge, learning, stats and achievements.
@@ -253,7 +258,62 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 **Files touched:** `TrueLife/Core/` (new: `Achievements`, `BizPlay`, `CarMaker`, `Cinema`, `Judge`, `JudgeCourt`, `Kitchen`, `Links`, `Pages`, `Streaming`, `StreamingActs`, `Talent`; changed: `Acting`, `ActingDepth`, `Actions`, `Aging`, `Business`, `BusinessDepth`, `Careers`, `Casino`, `Content`, `Country`, `Dev`, `Directing`, `DirectorScripts`, `Events`, `Extras`, `Game`, `Generations`, `Grave`, `Justice`, `Market`, `Martial`, `Meet`, `Menu`, `Models`, `People`, `PrisonLife`, `Races`, `School`, `Work`, `Writing`), `TrueLife/Views/` (`BlockPage` new; `BusinessScreens`, `Components`, `DevConsole`, `MainView`, `MenuScreens`, `PeopleScreens`, `RaceViews`, `RootView`, `Screens`, `WorkScreens`), `TrueLife/App/GameStore.swift`, `TrueLife/Resources/Content/world.json`, `Tests/LifeSimCoreTests/CoreTests.swift`, `Tests/ScreenTour/ScreenTour.swift`, `Tests/Fixtures/business.txt`, `web/src/work.js`, `web/dist/index.html`, `web/tools/export_world.js`, `web/tools/biz_fixture.js`, `CHANGELOG.md`.
 
-**Not done / follow-ups:** The streaming shelf bill in Next steps 0. On an iPhone SE the director's Budget and Start Filming prompts still scroll to reach the last buttons. Not run on a real iPhone.
+**Not done / follow-ups:** The last 77 businesses still play the ordinary way on iPhone (Next steps 0c). The streaming shelf bill in Next steps 0. On an iPhone SE the director's Budget and Start Filming prompts still scroll to reach the last buttons. Not run on a real iPhone.
+
+### Changed (Opening locations shows both costs, and staff is hired on the staff screen) – 2026-12-27, Claude
+**What the owner asked for:** "When opening new locations it should tell me the cost to open them initially and then the cost to maintain them yearly and remove the staff for them option when opening new locations. Staff need to stay on the staff screen and I'll hire more as more locations open. As I open more locations I should have to hire more staff it should scale."
+
+**What changed for the player:**
+- Facilities popup, every business: rows "To open one", "Rent for one, a year" and "Its four people, a year". Under the slider, two totals move with it: "To open them" (red when it's more than the company has) and "To keep them ... a year" (rent plus four wages for each).
+- "Staff for them" is gone. Opening hires nobody. The result popup says how many more people you need and where to hire them.
+- Hire Staff on the company page and on the Employees page says "Short 8 people · 4 of 12", with a bar. It still takes four people for each location, with room for six.
+- An old copy of the game left open on a phone now loads the newest version by itself when the player comes back to it. The life is saved first. It never happens during a casino game, a race, a riot, an exam or the new-life screen. (The owner kept seeing a popup that had been replaced a day earlier.)
+
+**How it works (code):**
+- Web: `web/src/work.js`: new `bizKeep`, `bizHeadsText`; `facilities` and `openDo` changed; `bizStaffScreen`. `web/src/ui.js`: `SLIDE_SUM.open` also returns the yearly cost, `sumRows`, `slideText`, `BUILD`, `freshen`. `web/src/shell.html`: `.pfsum`. `web/build.py`: writes `dist/version.txt`.
+- Swift: nothing yet.
+- No new save fields.
+
+**Web ↔ Swift parity:** Done in both since the entry above. The self-update is for the website only; Android and iPhone don't need it.
+
+**Tests:** `open_slider.js` updated (52 pass), new `fresh_copy.js` (9 pass); `business.js`, `ceo_deep.js`, `dev_business.js`, `give_money_slider.js`, `popup_fit.js` pass. Swift not changed.
+
+**Files touched:** `web/src/work.js`, `web/src/ui.js`, `web/src/shell.html`, `web/build.py`, `web/dist/index.html`, `web/dist/version.txt` (new), `web/test/open_slider.js`, `web/test/fresh_copy.js` (new), `CHANGELOG.md`.
+
+**Not done / follow-ups:** the iPhone version.
+
+### Added (Every remaining business plays its own way) – 2026-12-27, Claude
+**What the owner asked for:** "Okay, well, the rest of the businesses, let's build those out since that's not done yet." It follows the 2026-12-26 request that no two kinds of business should work the same way. Approved to go live on 2026-12-27.
+
+**What changed for the player:**
+- 77 businesses that shared one products page now each have their own pages, choices, upgrades and events. With the 13 done earlier, all 90 are covered.
+- **Design and build** (motorcycles, bikes, boats, planes, drones, robots, electronics, batteries, consoles, phones, chips, toys): design a model part by part, test it, price it, promote it, like the car maker but with their own parts, buyers and words.
+- **Cellars** (brewery, distillery, winery): choose what to make and how long to let it age. **Secret recipes** (soft drinks, chocolate, vitamins, perfume, beauty): mix a formula and find what people love.
+- **Nightclub:** book DJs, the door, the drinks. **Casino:** fill the floor, set the odds, handle big winners.
+- **Shops** (flowers, gifts, novelty, books, romance, pets, sports, music, furniture, kitchen, grocery, cannabis): shelf space, stock and the window. **Fashion** (clothing, shoes, lingerie, eyewear, jewelry, watches): collections and trends.
+- **Clients** (salon, tattoo, spa, gym, daycare, vet, dentist, funeral home, car wash): hire people who bring in clients. **Contracts** (construction, cleaning, security, paper): bid for jobs.
+- **Hotel and cruise line:** room types, summer and winter prices, stars, things to do. **Taxi, delivery, trucking, airline:** vehicles, routes, fuel.
+- **Apps, software, security, AI:** ship a feature now with more bugs (+20) or next year (+3), four ways to charge, outages. **Games:** genre, hook and size, polish, hype, reviews, sequels.
+- **Medicine, biotech, medical devices:** several trials at once, three phases, 10-year patents, three price levels that change trust and karma.
+- **Mining and oil:** survey land or gamble, set the pace, sell now or store until the price is better, the locals. **Solar:** sunny fields, customers, not promising more power than you make, batteries.
+- **Farm, ranch, fishing:** what goes where, next year's weather odds, rotating and resting the land.
+- **Theme park, arcade, bowling:** attractions that get old and unsafe, ticket price. **Rockets:** find a mission, test, wait for the sky, press the button.
+- Every group has its own events with original jokes, some of them only when something goes wrong. Each business has a manager who can take care of things, and upgrades at 5%, 10% and 17% of the business's price.
+- Money, played carelessly for six years: a typical business earns about 10% to 35% of its price a year. Good choices reach about 80% to 140% by year six to ten.
+- Dev console, Business: shortcuts for each way (accident, trial success, storms, perfect rocket and so on).
+
+**How it works (code):**
+- Web: `web/src/work.js`, from the line "The rest of the businesses": `WAY` (hooks `start`, `screen`, `view`, `act`, `sum`, `turn`, `auto`, `first`, `fx`, `tip`, `dev`, explained in the comment), `wayAdd`, `wYear`, `wAct`, `bizWayScreen`. Above it, the car maker's `motor...` functions now read `mkD()`, which picks the current business's table from `MAKE`. `bizLines` reads one-line events; `bizFits` knows `mk` and `w:<way>`. `web/src/screens2.js`: page `bizway`.
+- Swift: nothing yet.
+- Saves: everything is in `biz.play`. Companies from older saves switch to their new way the first time they are opened or a year passes. Field names in `play` that other code already uses (`mk`, `menu`, `films`, `titles`, `offers`) must not be reused.
+
+**Web ↔ Swift parity:** web only (Swift TODO: `MAKE`, `WAY`, `wayAdd` data, the `bizway` page, the events and effects).
+
+**Tests:** new `web/test/business_ways.js` starts every business, taps every row and popup button, plays every event both ways, runs 14 years, checks old saves, pictures, screen fit and careless-play money: all 77 pass. The rest of the web suite (173 files) passes; `actor_contacts.js` failed once by chance and passed on the next run. Tests of what all companies share now switch the own ways off first. Swift was not changed or compiled.
+
+**Files touched:** `web/src/work.js`, `web/src/screens2.js`, `web/dist/index.html`, `web/test/business_ways.js` (new), `web/test/achievements.js`, `business.js`, `business_events.js`, `car_maker.js`, `career_life.js`, `ceo_deep.js`, `ceo_paths.js`, `icon_audit_render.js`, `kitchens.js`, `playtest25k_fixes.js` (all in `web/test/`), `CHANGELOG.md`.
+
+**Not done / follow-ups:** the iPhone version. The old Drug Trials row no longer shows for medicine companies, but a trial already running in an old save still finishes.
 
 ### Changed (Open as many locations as you like, even on borrowed money) – 2026-12-27, Claude
 **What the owner asked for:** "No there shouldn't be a cap, if the person wants to open more then they can afford yet that's they're fault let them make that mistake" (answer to a question about the yearly limit for private companies).

@@ -29,7 +29,8 @@ for(const [table,items] of [[productIcon,BIZ_IND.flatMap(i=>i.types)],[sectorIco
  assert(items.every(k=>ART[table[k]]));
 }
 assert.equal(productIcon.Tacos,"tl26_385");assert.equal(productIcon.Espresso,"tl26_400");
-c.age=35;c.ed.stage="finished";c.actor=null;c.job=null;c.yr.uses={};S.bizM=null;c.money=9e8;bizAction("foundDo|chocolate");
+c.age=35;c.ed.stage="finished";c.actor=null;c.job=null;c.yr.uses={};S.bizM=null;c.money=9e8;delete BIZ_PLAY.chocolate; // an ordinary company, with products
+bizAction("foundDo|chocolate");
 assert(c.biz);const coffee=rows("biz");
 for(const p of c.biz.products)assert(coffee.some(([t,k])=>t===p.name&&k===productIcon[p.type]));
 for(const list of [coffee,rows("bizproduct",c.biz.products[0].id),rows("bizemp",c.biz.staff[0].id)]){

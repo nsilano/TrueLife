@@ -271,6 +271,8 @@ public struct PurchaseInfo: Equatable {
     /// A slider that counts things instead of money: what each one costs. `rangeSum` works out totals that don't cost the same each and says whether you can pay.
     public var rangeEach: Int? = nil
     public var rangeSum: ((Int) -> (Int, Bool))? = nil
+    /// What each one costs every year after, shown under the slider with the total.
+    public var rangeKeep: Int? = nil
     /// The largest number that can be typed in, when it is more than the slider's end shows.
     public var rangeCap: Int? = nil
     /// Big ranges use the gentle curve.

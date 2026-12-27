@@ -2986,12 +2986,12 @@ extension CoreTests {
         _ = g.bizAction("foundDo|carwash"); g.c.biz?.capital = 1_000_000_000
         let p = g.c.biz!.products[0], one = g.bizDemandUnits(g.c.biz!, p)
         // As many as you like: private at a rising price, public far cheaper.
-        XCTAssertTrue(g.bizAction("openDo", 2).ok); XCTAssertEqual(g.c.biz?.locs, 3); XCTAssertEqual(g.bizHeads(g.c.biz!), 12)
+        XCTAssertTrue(g.bizAction("openDo", 2).ok); XCTAssertEqual(g.c.biz?.locs, 3); XCTAssertEqual(g.bizHeads(g.c.biz!), 4); XCTAssertEqual(g.bizCrewLine(g.c.biz!), "Short 8 people · 4 of 12"); _ = g.bizAction("hireDo", 8)
         let dear = g.bizOpenCost(g.c.biz!); XCTAssertEqual(dear, jsRound(Double(g.bizPx(360_000)) * 1.16))
         g.c.biz?.pub = BizPublic(shares: 1_000_000, price: 50, change: 0, conf: 60, payout: 0, hist: [], year: 30); XCTAssertLessThan(g.bizOpenCost(g.c.biz!), dear)
         g.c.biz?.locs = 51; g.c.biz?.crew = 204; XCTAssertTrue(g.bizAction("openDo", 51).ok); XCTAssertEqual(g.c.biz?.locs, 102)
         XCTAssertGreaterThan(g.bizDemandUnits(g.c.biz!, p), one * 40)
-        XCTAssertGreaterThanOrEqual(g.bizHeads(g.c.biz!), 408)
+        XCTAssertGreaterThanOrEqual(g.bizHeads(g.c.biz!), 204)
         for _ in 0..<12 { XCTAssertTrue(g.bizAction("newDo", 0).ok) }
         XCTAssertEqual(g.c.biz?.products.count, 14)
     }
@@ -3890,8 +3890,8 @@ extension CoreTests {
             XCTAssertEqual(Double(g.bizOpenSum(b, 12)), Double(sum), accuracy: Double(sum) * 0.004)
             let can = g.bizOpenCan(b, 9_000_000); XCTAssertLessThanOrEqual(g.bizOpenSum(b, can), 9_000_000); XCTAssertGreaterThan(g.bizOpenSum(b, can + 1), 9_000_000)
         }
-        XCTAssertNotNil(g.bizAction("facilities").ask?.rangeSum); XCTAssertEqual(g.bizAction("facilities").ask?.forms.count, 1)
-        XCTAssertTrue(g.bizAction("openDo", 30, [1]).ok); XCTAssertEqual(g.c.biz?.locs, 31); XCTAssertLessThan(g.c.biz!.capital, 0)
+        XCTAssertNotNil(g.bizAction("facilities").ask?.rangeSum); XCTAssertEqual(g.bizAction("facilities").ask?.forms.count, 0); XCTAssertEqual(g.bizAction("facilities").ask?.rangeKeep, g.bizKeep(g.c.biz!))
+        XCTAssertTrue(g.bizAction("openDo", 30).ok); XCTAssertEqual(g.c.biz?.locs, 31); XCTAssertLessThan(g.c.biz!.capital, 0)
         let short = g.bizNeed(g.c.biz!) - g.bizHeads(g.c.biz!); XCTAssertEqual(g.bizAction("hire").ask?.rangeVal, short)
         XCTAssertTrue(g.bizAction("hireDo", short).ok); XCTAssertEqual(g.bizHeads(g.c.biz!), 124); XCTAssertEqual(g.c.biz!.staff.count, 24)
         let mood = g.bizMorale(g.c.biz!); XCTAssertTrue(g.bizAction("layoffDo", 110).ok); XCTAssertEqual(g.bizHeads(g.c.biz!), 14); XCTAssertLessThan(g.bizMorale(g.c.biz!), mood)

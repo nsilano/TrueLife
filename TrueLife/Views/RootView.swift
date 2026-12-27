@@ -378,8 +378,16 @@ struct BuyPopup: View {
         }.padding(.horizontal, 18)
     }
     private func rangeText(_ n: Int) -> String {
-        if let f = info.rangeSum { return Fmt.grp(n) + " · " + Fmt.big(f(n).0) }
+        if info.rangeSum != nil { return Fmt.grp(n) }
         return info.rangeEach.map { Fmt.count(n, each: $0) } ?? Fmt.money(n)
+    }
+    /// What the slider's number costs, red when it's more than there is, and what it costs every year after.
+    private func sumRows(_ n: Int, _ f: (Int) -> (Int, Bool)) -> some View {
+        let t = f(n), them = n > 1 ? "them" : "it"
+        return VStack(spacing: 6) {
+            HStack { Text("To open \(them)").foregroundStyle(Theme.muted); Spacer(); Text(Fmt.big(t.0)).bold().foregroundStyle(t.1 ? Theme.text : Theme.coral) }
+            if let k = info.rangeKeep { HStack { Text("To keep \(them)").foregroundStyle(Theme.muted); Spacer(); Text(Fmt.big(k * n) + " a year").bold().foregroundStyle(Theme.text) } }
+        }.font(Theme.font(15)).padding(.horizontal, 18)
     }
     /// A long prompt sits closer together, so its last button is on screen.
     private var tight: Bool { info.rows.count + info.meters.count + info.split.count * 2 + info.displayButtons.count >= 11 }
@@ -421,7 +429,8 @@ struct BuyPopup: View {
                 }
                 if info.rangeMax > info.rangeMin {
                     ExactSlider(label: info.formLabel, lo: info.rangeMin, hi: info.rangeMax, curved: info.rangeCurved, cap: info.rangeEach != nil || info.rangeSum != nil ? info.rangeCap ?? info.rangeMax : nil, text: rangeText,
-                                over: { n in info.rangeSum.map { !$0(n).1 } ?? false }, value: Binding(get: { amount ?? info.rangeVal }, set: { amount = $0 })).padding(.horizontal, 18)
+                                value: Binding(get: { amount ?? info.rangeVal }, set: { amount = $0 })).padding(.horizontal, 18)
+                    if let f = info.rangeSum { sumRows(amount ?? info.rangeVal, f) }
                 }
                 ForEach(info.forms.indices, id: \.self) { formRow($0) }
                 if !info.split.isEmpty { SplitSliders(info: info, shares: $shares) }

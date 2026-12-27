@@ -101,7 +101,7 @@ struct BizScreen: View {
                 if page == "staff" {
                     ForEach(b.staff) { w in link("emp|" + w.id, "id", "\(w.name) (\(w.role))", "Morale", bar: w.morale) }
                     if g.bizUnnamed(b) > 0 { Note("And \(Fmt.grp(g.bizUnnamed(b))) more people across your \(g.bizPlaces(i)).") }
-                    Row(icon: "spark", art: Art.businessIcon["Hire New Employee…"], title: "Hire New Employee…", sub: g.bizCrewLine(b)) { act("hire") }
+                    Row(icon: "spark", art: Art.businessIcon["Hire New Employee…"], title: "Hire New Employee…", sub: g.bizCrewLine(b), bar: min(100, jsRound(Double(g.bizHeads(b)) / Double(g.bizNeed(b)) * 100))) { act("hire") }
                 } else if page.hasPrefix("emp|"), let w = b.staff.first(where: { $0.id == id }) {
                     Note("\(w.name) · \(w.role)")
                     StatBarRow(label: "Competence", value: w.skill, labelWidth: 132)

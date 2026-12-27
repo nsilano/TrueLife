@@ -113,7 +113,12 @@ extension Game {
     /// Whether it can open and close locations at all.
     public func bizMovable(_ b: Business) -> Bool { !bizFixed(b) }
     public func bizUnnamed(_ b: Business) -> Int { bizCrew(b) }
-    public func bizCrewLine(_ b: Business) -> String { "\(Fmt.grp(bizHeads(b))) of \(Fmt.grp(bizNeed(b))) needed" }
+    public func bizCrewLine(_ b: Business) -> String {
+        let n = bizNeed(b) - bizHeads(b)
+        return (n > 0 ? "Short \(Fmt.grp(n)) \(n == 1 ? "person" : "people") · " : "Fully staffed · ") + "\(Fmt.grp(bizHeads(b))) of \(Fmt.grp(bizNeed(b)))"
+    }
+    /// What one location costs every year: its rent and its four people.
+    func bizKeep(_ b: Business) -> Int { jsRound(Double(bizRent(b)) / Double(max(1, b.locs))) + 4 * bizWage(b) }
     func bizRoom(_ b: Business) -> Int { max(0, b.locs * 6 - bizHeads(b)) }
     @discardableResult func bizHire(_ b: inout Business, _ want: Int) -> Int {
         let n = min(want, bizRoom(b)); b.crew = bizCrew(b)

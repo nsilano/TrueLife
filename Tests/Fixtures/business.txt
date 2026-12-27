@@ -1697,9 +1697,9 @@ row Design a New Car…||1 of 2 assembly lines in use|||
 row What Buyers Want||SUVs · comfort|||
 row Last Year's Sales||Ready after your first year||off|
 # Factory
-row Add an Assembly Line||2 lines|||
-row Factory Robots||Cheaper cars, grumpier welders|0||
-row Chief Designer||Replaces tired cars for you|||
+row Add an Assembly Line||2 now|||
+row Factory Robots||Cheaper to build, grumpier staff|0||
+row Chief Designer||Replaces tired models for you|||
 page Rascal
 fact City car=Gas · new this year
 fact Sells for=$17,700
@@ -1715,7 +1715,7 @@ row Comfort||Cloth seats|25||
 row Looks||Plain|25||
 row Gadgets||Cameras all round|50||
 # The end
-row Stop Making It||Free the assembly line|||
+row Stop Making It||Make room for something new|||
 > new
 ask Design a new car|What are you building? You can change your mind until it's built.
 - Name=Dumpling
@@ -1739,7 +1739,7 @@ f Runs on: Gas / *Hybrid / Electric
 b Choose the parts / Another name / Never mind
 > rename
 > want
-ask What buyers want|Tastes change every year. A car built for them sells better.
+ask What buyers want|Tastes change every year. Whatever is built for them sells better.
 - Popular now=SUVs
 - In demand=comfort
 - Next year may favor=comfort
@@ -1748,15 +1748,15 @@ m Demand for cars=55
 m Going electric=38
 b Back
 > line
-ask Add an assembly line|Each line builds one car model. More models reach more buyers, and the rent goes up.
-- Lines now=2
+ask Add an assembly line|Each one builds a single model. More models reach more buyers, and the rent goes up.
+- Assembly lines now=2
 - Cost=$28,898,696
 - Company capital=$40,000,000
 b Build it / Never mind
 > lineDo
-yes New line|You now have 3 assembly lines. Design a car for the new one.
+yes More room|You now have 3 assembly lines. Design something for the new one.
 > bots
-ask Factory robots|Robots make every car 6% cheaper to build. The welders are not thrilled.
+ask Factory robots|Robots make every car 6% cheaper to build. The staff are not thrilled.
 - Robots now=0 of 3 stages
 - Cost=$9,632,899
 - Morale=−6
@@ -1765,9 +1765,9 @@ b Install them / Never mind
 > botsDo
 yes Robots installed|Every car now costs 6% less to build. Morale −6.
 > boss
-ask Chief designer|When a line is empty or a car is badly out of date, your chief designer starts a decent, unexciting replacement.
+ask Chief designer|When there is room for another model or an old one is badly out of date, your chief designer starts a decent, unexciting replacement.
 - Their cut=15% on top of each design
-- Without one=Old cars stay until you act
+- Without one=Old models stay until you act
 - Right now=Working for you
 b Let them go / Never mind
 > bossDo
@@ -1849,12 +1849,12 @@ b Change it / Never mind
 > partDo
 no Not right now|The company needs $2,311,896.
 > stop
-ask Stop making it?|The Rascal will leave the factory for good.
+ask Stop making it?|The Rascal will be gone for good.
 - It sold last year=0
 b Stop making it / Keep it
 > stopDo
 no Not right now|It's the only car you sell. Design another first.
-capital 697773 value 0 tip You have an empty assembly line. Design a car for it.
+capital 697773 value 0 tip You have room for another model. Design one.
 plan 147777300 51045786
 rates 1.1000 1.2000 1.0000 1.0000
 turn 139653000 48239460 0 2.714
@@ -1866,8 +1866,8 @@ row Design a New Car…||Go on with the Pronto|||
 row What Buyers Want||City cars · comfort|||
 row Last Year's Sales||7,890 cars|||
 # Factory
-row Add an Assembly Line||3 lines|||
-row Factory Robots||Cheaper cars, grumpier welders|33||
+row Add an Assembly Line||3 now|||
+row Factory Robots||Cheaper to build, grumpier staff|33||
 row Chief Designer||Not hired|||
 page Rascal
 fact City car=Gas · still fresh
@@ -1884,7 +1884,7 @@ row Comfort||Cloth seats|25||
 row Looks||Plain|25||
 row Gadgets||Cameras all round|50||
 # The end
-row Stop Making It||Free the assembly line|||
+row Stop Making It||Make room for something new|||
 > new
 ask Design a new car|What are you building? You can change your mind until it's built.
 - Name=Pronto
@@ -1910,7 +1910,7 @@ f Testing: Once around the block · $7,417,332 · 39% faulty / *A normal test ·
 b Build it / Ask a focus group · $770,632 / Change the parts / Not yet
 > parts
 > want
-ask What buyers want|Tastes change every year. A car built for them sells better.
+ask What buyers want|Tastes change every year. Whatever is built for them sells better.
 - Popular now=City cars
 - In demand=comfort
 - Next year may favor=engine
@@ -1919,20 +1919,20 @@ m Demand for cars=40
 m Going electric=36
 b Back
 > last
-ask Last year's sales|7,890 cars left the factory.
+ask Last year's sales|7,890 cars sold.
 - Rascal=7,890 sold · $139,653,000
 - Cost to build them=$48,239,460
 b Back
 > line
-ask Add an assembly line|Each line builds one car model. More models reach more buyers, and the rent goes up.
-- Lines now=3
+ask Add an assembly line|Each one builds a single model. More models reach more buyers, and the rent goes up.
+- Assembly lines now=3
 - Cost=$28,898,696
 - Company capital=$92,111,313
 b Build it / Never mind
 > lineDo
-yes New line|You now have 4 assembly lines. Design a car for the new one.
+yes More room|You now have 4 assembly lines. Design something for the new one.
 > bots
-ask Factory robots|Robots make every car 6% cheaper to build. The welders are not thrilled.
+ask Factory robots|Robots make every car 6% cheaper to build. The staff are not thrilled.
 - Robots now=1 of 3 stages
 - Cost=$17,339,218
 - Morale=−6
@@ -1941,13 +1941,13 @@ b Install them / Never mind
 > botsDo
 yes Robots installed|Every car now costs 6% less to build. Morale −6.
 > boss
-ask Chief designer|When a line is empty or a car is badly out of date, your chief designer starts a decent, unexciting replacement.
+ask Chief designer|When there is room for another model or an old one is badly out of date, your chief designer starts a decent, unexciting replacement.
 - Their cut=15% on top of each design
-- Without one=Old cars stay until you act
+- Without one=Old models stay until you act
 - Right now=Not hired
 b Hire them / Never mind
 > bossDo
-yes Designer hired|Tired cars will be replaced for you.
+yes Designer hired|Tired models will be replaced for you.
 > like
 ask The Rascal|What buyers say about it.
 - Engine=Just right
@@ -2014,12 +2014,12 @@ ask Gadgets|The Rascal now: cameras all round. Buyers say: a bit more would help
 ! You've already changed this car this year.
 b Back
 > stop
-ask Stop making it?|The Rascal will leave the factory for good.
+ask Stop making it?|The Rascal will be gone for good.
 - It sold last year=7,890
 b Stop making it / Keep it
 > stopDo
 no Not right now|It's the only car you sell. Design another first.
-capital 41249607 value 0 tip You have an empty assembly line. Design a car for it.
+capital 41249607 value 0 tip You have room for another model. Design one.
 plan 101792600 27806422
 rates 1.2000 1.4400 1.0000 1.0000
 turn 101792600 27806422 0 1.381
@@ -2033,9 +2033,9 @@ row Design a New Car…||1 of 2 assembly lines in use|||
 row What Buyers Want||SUVs · comfort|||
 row Last Year's Sales||Ready after your first year||off|
 # Factory
-row Add an Assembly Line||2 lines|||
-row Factory Robots||Cheaper cars, grumpier welders|0||
-row Chief Designer||Replaces tired cars for you|||
+row Add an Assembly Line||2 now|||
+row Factory Robots||Cheaper to build, grumpier staff|0||
+row Chief Designer||Replaces tired models for you|||
 page Rascal
 fact Luxury car=Gas · new this year
 fact Sells for=$12,800
@@ -2051,7 +2051,7 @@ row Comfort||Heated seats|50||
 row Looks||Sharp|50||
 row Gadgets||Cameras all round|50||
 # The end
-row Stop Making It||Free the assembly line|||
+row Stop Making It||Make room for something new|||
 > new
 ask Design a new car|What are you building? You can change your mind until it's built.
 - Name=Dumpling
@@ -2075,7 +2075,7 @@ f Runs on: Gas / *Hybrid / Electric
 b Choose the parts / Another name / Never mind
 > rename
 > want
-ask What buyers want|Tastes change every year. A car built for them sells better.
+ask What buyers want|Tastes change every year. Whatever is built for them sells better.
 - Popular now=SUVs
 - In demand=comfort
 - Next year may favor=comfort
@@ -2084,15 +2084,15 @@ m Demand for cars=55
 m Going electric=38
 b Back
 > line
-ask Add an assembly line|Each line builds one car model. More models reach more buyers, and the rent goes up.
-- Lines now=2
+ask Add an assembly line|Each one builds a single model. More models reach more buyers, and the rent goes up.
+- Assembly lines now=2
 - Cost=$3,467,844
 - Company capital=$40,000,000
 b Build it / Never mind
 > lineDo
-yes New line|You now have 3 assembly lines. Design a car for the new one.
+yes More room|You now have 3 assembly lines. Design something for the new one.
 > bots
-ask Factory robots|Robots make every car 6% cheaper to build. The welders are not thrilled.
+ask Factory robots|Robots make every car 6% cheaper to build. The staff are not thrilled.
 - Robots now=0 of 3 stages
 - Cost=$1,155,948
 - Morale=−6
@@ -2101,9 +2101,9 @@ b Install them / Never mind
 > botsDo
 yes Robots installed|Every car now costs 6% less to build. Morale −6.
 > boss
-ask Chief designer|When a line is empty or a car is badly out of date, your chief designer starts a decent, unexciting replacement.
+ask Chief designer|When there is room for another model or an old one is badly out of date, your chief designer starts a decent, unexciting replacement.
 - Their cut=15% on top of each design
-- Without one=Old cars stay until you act
+- Without one=Old models stay until you act
 - Right now=Working for you
 b Let them go / Never mind
 > bossDo
@@ -2177,12 +2177,12 @@ ask Gadgets|The Rascal now: cameras all round. Buyers say: a bit more would help
 ! You've already changed this car this year.
 b Back
 > stop
-ask Stop making it?|The Rascal will leave the factory for good.
+ask Stop making it?|The Rascal will be gone for good.
 - It sold last year=0
 b Stop making it / Keep it
 > stopDo
 no Not right now|It's the only car you sell. Design another first.
-capital 33688525 value 0 tip You have an empty assembly line. Design a car for it.
+capital 33688525 value 0 tip You have room for another model. Design one.
 plan 19968600 7983099
 rates 1.1000 1.2000 1.0000 1.0000
 turn 20437800 8170677 0 0.571

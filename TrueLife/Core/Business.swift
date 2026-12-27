@@ -952,18 +952,18 @@ extension Game {
             if b.locs > 1 { buttons.append(b.locs > 2 ? ("Close some","close") : ("Close one","closeDo")) }
             buttons.append(("Back","cancel"))
             var r = bizAsk("Facilities", b.pub != nil ? "Open as many as you like." : "Each new \(i.place) costs more until you go public.",
-                [(capFirst(bizPlaces(i)), Fmt.grp(b.locs)), ("Rent a year", Fmt.money(bizRent(b))), ("The next one costs", Fmt.money(each) + (Double(each) > Double(cost) * 1.005 ? " (normally \(Fmt.money(cost)))" : "")), ("Company capital", Fmt.money(b.capital))],
-                buttons, range: left > 0 ? ("How many to open", 1, min(left, max(20, can * 3, b.locs)), 1) : nil, forms: left > 0 ? [FormPick("Staff for them", ["Four people each", "I'll hire later"])] : [],
+                [(capFirst(bizPlaces(i)), Fmt.grp(b.locs)), ("To open one", Fmt.money(each) + (Double(each) > Double(cost) * 1.005 ? " (normally \(Fmt.money(cost)))" : "")), ("Rent for one, a year", Fmt.money(jsRound(Double(bizRent(b)) / Double(b.locs)))), ("Its four people, a year", Fmt.money(4 * bizWage(b))), ("Company capital", Fmt.money(b.capital))],
+                buttons, range: left > 0 ? ("How many to open", 1, min(left, max(20, can * 3, b.locs)), 1) : nil,
                 warn: left > 0 ? (can > 0 ? "The company can pay for \(Fmt.grp(can)). The rest is debt" : "The company can't pay for any. It would be all debt") + " at \(jsRound(Game.bizOD * 100))% a year." : "")
-            if left > 0 { r.ask?.rangeEach = each; r.ask?.rangeCap = left; r.ask?.rangeSum = { [unowned self] n in let t = self.bizOpenSum(now, n); return (t, t <= now.capital) } }
+            if left > 0 { r.ask?.rangeEach = each; r.ask?.rangeCap = left; r.ask?.rangeKeep = bizKeep(b); r.ask?.rangeSum = { [unowned self] n in let t = self.bizOpenSum(now, n); return (t, t <= now.capital) } }
             return r
         case "openDo":
             let left = Game.bizMaxLocations - b.locs
             if left < 1 { return bizNo("There's nowhere left on Earth to open one.") }
             let n = min(left, max(1, value)); bizOpen(&b, n)
-            let team = v.first == 1 ? 0 : bizHire(&b, 4 * n), red = b.capital < 0
+            let red = b.capital < 0, short = bizNeed(b) - bizHeads(b)
             save()
-            let crew = team > 0 ? " You hired \(Fmt.grp(team)) people for \(n == 1 ? "it" : "them")." + (play != nil ? "" : " Raise production to fill the demand.") : " Hire staff" + (play != nil ? " to run \(n == 1 ? "it" : "them")" : " and raise production to fill the demand") + "."
+            let crew = (short > 0 ? " You need \(Fmt.grp(short)) more people. Hire them under Hire Staff." : " You have enough people to run \(n == 1 ? "it" : "them").") + (play != nil ? "" : " Raise production to fill the demand.")
             return R((n == 1 ? "Your new \(i.place) is open." : "\(Fmt.grp(n)) new locations are open.") + crew + (red ? " \(b.name) now owes the bank \(Fmt.money(-b.capital)). That costs \(Fmt.money(jsRound(Double(-b.capital) * Game.bizOD))) a year, and the bank can shut you down." : ""),
                      title: red ? "Open, on borrowed money" : "Now open", tone: red ? "no" : "yes")
         case "close":
