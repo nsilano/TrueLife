@@ -7,6 +7,7 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ### State of the game right now
 - **Hiring and opening are sliders, and staff grows with your locations (web only, 2026-12-27):** `bizNeed`, `bizRoom`, `bizCrew`, `bizHire`, `bizShut` in `web/src/work.js`. Anything that adds or removes locations must keep `b.crew` right (use `bizOpen` or `bizShut`). Test: `web/test/open_slider.js`.
+- **No limit on opening locations, for any company (web only, 2026-12-27):** the player may open past the company's money and owe the bank 12% a year. `bizOpenSum`, `bizOpenCan`, `BIZ_OD`, `bizDebtLine`, `bizSunk` in `web/src/work.js`. The old pace (`bizPace`) only steers an heir who runs the company. Test: `web/test/open_slider.js`.
 - **Big sliders use a gentle curve with minus and plus buttons (web only, 2026-12-27):** `betFromPos`, `betPos`, `sliderVal`, `nudge` in `web/src/ui.js`. Read a slider only through `sliderVal`. Test: `web/test/give_money_slider.js`.
 - Stress test of the whole game (2026-12-27, newest entry): no crash in over 700,000 business and judge actions. Four small bugs fixed on web.
 - **Record labels and publishers play their own way (web only):** find unknowns, sign them, pay for their work, build buzz, tours or film rights, contracts that run out. `TAL`, the `tal...` functions and `BIZ_PLAY.recordlabel` / `.publishing` in `web/src/work.js`. Test: `web/test/talent.js`.
@@ -227,6 +228,33 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ## [Unreleased]
 
+### Changed (Open as many locations as you like, even on borrowed money) – 2026-12-27, Claude
+**What the owner asked for:** "No there shouldn't be a cap, if the person wants to open more then they can afford yet that's they're fault let them make that mistake" (answer to a question about the yearly limit for private companies).
+
+**What changed for the player:**
+- No yearly limit on opening locations, private or public. The only end is 1,000,000 locations in total. Businesses that are one place by design (the streaming service) still can't open more.
+- Facilities: the slider reaches 20, three times what the company can pay for, or as many as you have now, whichever is highest. Tap the number to type any amount up to a million. The minus and plus buttons also go past the end of the slider. Typing works on the hiring and closing sliders too.
+- The total turns red as soon as it is more than the company has, and the popup says how many it can pay for.
+- Opening past the company's money puts it in debt to the bank. The result popup says how much it owes, that it costs 12% a year, and that the bank can shut the company down.
+- Opening many at once now costs the same as opening them one after another. Each new one raises the price of the next: 8% of the base price for a private company, slower for a public one. Before, a whole order was billed at the price of the first.
+- What debt does: 12% interest a year (in the yearly report and the balance sheet). At the year's end the bank asks for its money as before: pay it yourself, close a third, give it 30%, or take your chances. A year later it shuts the company down if the debt is above a quarter of what the locations cost to open.
+- The bank only takes 30% instead of its money when the debt is under 40% of that cost. Otherwise the choice is greyed out: "The debt is too big for that".
+- A company in debt past that quarter is worth far less, its investors sell (confidence −20 a year and a news line), and no dividends are paid from a company in the red.
+- When a company goes under, the last wages now count every employee, not only the named ones.
+
+**How it works (code):**
+- Web: `web/src/work.js` → new `bizOpenSum(b,n)` (price of an order), `bizOpenCan(b,cash)`, `BIZ_OD`, `bizDebtLine`, `bizSunk`; `bizOpen(b,n)` works out the price itself; changed `bizAction` ops `facilities`, `openDo`, `sheet`, and `bizYear`, `bizPart`, `bizHype`, `bizPublicYear`, `bizBank`, `bizCollapse`, `bizRunYear`.
+- Web: `web/src/ui.js` → `setSlider`, `typeNumber`, `slideText`, `SLIDE_SUM`, `bigMoney`, handler `typen`. Range fields take `cap` (the real end, for typing) and `sum` (a total that isn't count times price).
+- Swift: nothing yet. No new save fields.
+
+**Web ↔ Swift parity:** web only (Swift TODO: everything above).
+
+**Tests:** `open_slider.js` (50 checks: typing, a million at once, red total, debt, no yearly limit, 900 on credit ends the company in 20 of 20 tries, a careful one lives in 20 of 20), `ceo_deep.js` and `business.js` updated to the new rule, `playtest.js` no longer trips over companies without products. Simulated four years, 40 companies each for a chocolate maker, a coffee shop and a boat builder: two extra locations are safe, ten on a one-shop company fail in 30 to 95%, 1,000 always fail. 27 test files run, all pass. Swift was not compiled.
+
+**Files touched:** `web/src/work.js`, `web/src/ui.js`, `web/src/shell.html`, `web/dist/index.html`, `web/test/open_slider.js`, `web/test/ceo_deep.js`, `web/test/business.js`, `web/test/playtest.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** Swift port.
+
 ### Changed (Hiring slider that grows with your locations, and sliders that no longer jump) – 2026-12-27, Claude
 **What the owner asked for:** "across the board hiring new employees should scale with the amount of locations and make it a slider to hire more people and open more locations", and "This slider is really finicky. It jumps up to massive amount out of nowhere can we adjust that please" (a recording of Company > Invest).
 
@@ -255,7 +283,7 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 **Files touched:** `web/src/work.js`, `web/src/ui.js`, `web/src/shell.html`, `web/dist/index.html`, `web/test/open_slider.js`, `web/test/give_money_slider.js`, `web/test/business.js`, `CHANGELOG.md`.
 
-**Not done / follow-ups:** the owner may want a higher yearly limit for private companies, which keeps their open slider short (1 to 2). Swift port.
+**Not done / follow-ups:** the yearly limit for private companies was removed in the next entry. Swift port.
 
 ### Fixed (stress test of every path, 2026-12-27) – 2026-12-27, Claude
 **What the owner asked for:** "Push all of that live and run stressful playtests and test all paths and logic please."

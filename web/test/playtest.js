@@ -171,14 +171,14 @@ function bizCheck(op){const b=C().biz;if(!b)return;const own=bizOwn(b),sum=own+(
  for(const x of b.products)if(!(x.units>=0)||!(x.price>0)||!(x.sup.cost>=0))bug("BIZ bad product numbers",op+" "+JSON.stringify(x).slice(0,200));if(b.locs<1)bug("BIZ under one location",op);if((b.loan||0)<0)bug("BIZ negative loan",op);if(b.salary<0)bug("BIZ negative salary",op)}
 function askText(r,op){if(!r)return;const t=[r.text,r.m,r.ask&&JSON.stringify([r.ask.title,r.ask.desc,r.ask.rows,r.ask.buttons])].filter(Boolean).join(" ");if(/undefined|NaN|\\[object|Infinity|\\{\\w+\\}/.test(t))bug("TEXT broken in business "+op,t.slice(0,250))}
 function bizDo(cmd,v){const c=C(),b0=c.biz,n0=netWorth(),m0=c.money,cap0=b0&&b0.capital;const op=cmd.split("|")[0],r=tryDo("biz "+op,()=>bizAction(cmd,v));gain(op,netWorth()-n0);
- if(c.money<0&&c.money<m0)bug("BIZ spent money you don't have: "+op,"before "+m0+" after "+c.money);if(b0&&c.biz===b0&&b0.capital<0&&b0.capital<cap0&&!["emp_yell","fireDo"].includes(op))bug("BIZ company spent money it doesn't have: "+op,cap0+" -> "+b0.capital);
+ if(c.money<0&&c.money<m0)bug("BIZ spent money you don't have: "+op,"before "+m0+" after "+c.money);if(b0&&c.biz===b0&&b0.capital<0&&b0.capital<cap0&&!["emp_yell","fireDo","openDo"].includes(op))bug("BIZ company spent money it doesn't have: "+op,cap0+" -> "+b0.capital);
  askText(r,op);bizCheck(op);AC("biz_"+op);return r}
 function bizFollow(cmd){let r=bizDo(cmd),g=0;while(r&&r.ask&&g++<5){const v={};for(const f of r.ask.form||[]){if(f.opts){if(!f.opts.length){bug("BIZ empty dropdown "+f.id,cmd);continue}v[f.id]=fp(f.opts)[0]}else{if(!(f.max>=f.min))bug("BIZ slider max under min",cmd+" "+JSON.stringify(f));v[f.id]=f.min+Math.round(fr()*(f.max-f.min))}}
   const bt=fp(r.ask.buttons||[]);if(!bt||bt[1]==="cancel")return;r=bizDo(bt[1],v)}}
 const BIZOPS=["salary","work","industry","reports","sheet","bonus","consult","facilities","invest","payroll","team","valuation","newProduct","market","loan","holders","raiseCap","ipo","meeting","stock","divs","sellShares","buyShares","buyback","issue","private","hire","me","cook"];
 function doBiz(){const c=C();if(c.age<18||c.prison||c.fugitive)return;
  if(!c.biz){if(fr()<.5){const m=bizMarket();if(fr()<.5){const af=BIZ_IND.filter(i=>px(i.cost)<=c.money);if(af.length)bizFollow("found|"+fp(af).id)}else{const L=m.sale.filter(x=>!x.sold&&x.price<=c.money);if(L.length)bizFollow("buyView|"+fp(L).id)}pend("")}return}
- for(let i=0;i<6&&C().biz;i++){const b=C().biz,k=fr();bizFollow(k<.25?fp(["plan","supplier","rating","rebrand","retire"])+"|"+fp(b.products).id:k<.4&&b.staff.length?"emp_"+fp(["compliment","recognize","bonus","spy","warn","yell","fire"])+"|"+fp(b.staff).id:fp(BIZOPS));pend("")}
+ for(let i=0;i<6&&C().biz;i++){const b=C().biz,k=fr();bizFollow(k<.25&&b.products.length?fp(["plan","supplier","rating","rebrand","retire"])+"|"+fp(b.products).id:k<.4&&b.staff.length?"emp_"+fp(["compliment","recognize","bonus","spy","warn","yell","fire"])+"|"+fp(b.staff).id:fp(BIZOPS));pend("")}
  if(C().biz&&fr()<.6){const b=C().biz;for(const p of b.products)bizDo("planDo|"+p.id,{bzunits:bizDemandUnits(b,p),bzprice:px(bizPrice(p.type))})}
  if(C().biz&&fr()<.03)bizFollow(C().biz.pub||C().biz.hired?"resign":"sell");pend("")}
 MODS_EXTRA.biz=doBiz;

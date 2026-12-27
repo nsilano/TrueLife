@@ -10,9 +10,9 @@ window.pub=(b=C().biz,o={})=>{b.own=70;b.holders=[{name:"Public shareholders",pc
 window.show=(s=[{id:"work"},{id:"biz"}])=>{ui.modal=null;ui.buy=null;S.pending=null;S.pq=[];ui.stack=s;renderMain()};0`);
 const tap=async x=>{await p.click(`#pgbody [data-x="${x}"]`);await p.waitForTimeout(80)},press=async x=>{await p.click(`#mdl [data-x="${x}"]`);await p.waitForTimeout(120)};
 // ---- Growth ----
-ok("private: each new location costs more and only two can open",await ev(`(()=>{const b=fresh("chocolate",{capital:1e9}),one=bizPx(640000);const a=bizOpenCost(b)===one;bizAction("openDo",{bzn:"max"});return a&&b.locs===3&&b.capital===1e9-one*2&&bizOpenCost(b)===Math.round(one*1.16)&&!bizAction("openDo",{bzn:1}).ok})()`));
-ok("public: cheaper and as fast as doubling",await ev(`(()=>{const b=fresh("chocolate",{capital:1e12,locs:50}),priv=bizOpenCost(b);pub(b);const k=bizOpenCost(b);return priv>k*3&&bizPace(b)===50&&bizAction("openDo",{bzn:"max"}).ok&&b.locs===100})()`));
-ok("the pace resets next year",await ev(`(()=>{const b=fresh("chocolate",{capital:1e9});bizAction("openDo",{bzn:"max"});C().age++;return bizOpenLeft(b)===2})()`));
+ok("private: each new location costs more, also inside one order",await ev(`(()=>{const b=fresh("chocolate",{capital:1e9}),one=bizPx(640000);const a=bizOpenCost(b)===one;bizAction("openDo",{bzn:2});return a&&b.locs===3&&b.capital===1e9-one*2.08&&bizOpenCost(b)===Math.round(one*1.16)&&bizAction("openDo",{bzn:7}).ok&&b.locs===10})()`));
+ok("public: cheaper, and no yearly limit",await ev(`(()=>{const b=fresh("chocolate",{capital:1e12,locs:50}),priv=bizOpenCost(b);pub(b);const k=bizOpenCost(b);return priv>k*3&&bizPace(b)===50&&bizAction("openDo",{bzn:450}).ok&&b.locs===500&&b.capital>0})()`));
+ok("an heir's pace resets next year",await ev(`(()=>{const b=fresh("chocolate",{capital:1e9});bizAction("openDo",{bzn:2});C().age++;return bizOpenLeft(b)===2})()`));
 ok("products and ads cost more in a bigger company",await ev(`(()=>{const go=l=>{const b=fresh("chocolate",{locs:l,capital:1e12});bizAction("newDo",{});return 1e12-b.capital};return go(100)>go(1)*30})()`));
 ok("the market pays more than a private buyer",await ev(`(()=>{const b=fresh("chocolate");S.bizM.mood=50;return bizFair(b)-bizCash(b)>(bizValue(b)-bizCash(b))*1.4})()`));
 await ev(`fresh("chocolate",{locs:12});show()`);await tap("facilities");await fits("facilities");
@@ -76,7 +76,7 @@ ok("every answer resolves",await ev(`(()=>{for(const hired of [0,1])for(const id
  if(i===0&&!(id==="div"?hired?was-b.capital===250000:b.pub.payout===50&&!bizAction("divsDo",{bzdiv:0}).ok:id==="close"?b.locs===8&&b.perf===68:id==="seat"?bizSeat(b):b.run&&b.own===30&&!bizAction("takeback").ask))return w}return true})()`));
 ok("voted out: back after the wait",await ev(`(()=>{const b=listed(30);bizOust(b,3);const no=!bizAction("takeback").ask;C().age+=3;return no&&!!bizAction("takeback").ask&&bizAction("takeDo").ok&&!b.run})()`));
 // ---- Found by the stress test ----
-ok("a year's growth counts from where the year started",await ev(`(()=>{const go=b=>{b.locs=100;b.capital=1e13;for(let i=0;i<60;i++)bizAction("openDo",{bzn:"max"});return b.locs};return go(listed())===200&&go(fresh())===125})()`));
+ok("an heir never opens on credit",await ev(`(()=>{for(let k=0;k<30;k++){const b=fresh();b.locs=20;b.capital=bizOpenCost(b)*4;const n=bizOpenCan(b,b.capital*.5);if(n!==1||bizOpenSum(b,n)>b.capital*.5)return false}return true})()`));
 ok("cash is worth face value on the market",await ev(`(()=>{const b=listed(),was=bizFair(b);b.capital+=1e9;return bizFair(b)-was===1e9})()`));
 ok("an insider fine is owed even with no cash",await ev(`(()=>{let k=0;for(let n=0;n<40;n++){listed();C().money=0;C().bizInside={name:"Q",age:39,p:.9,fine:1e6};bizYear();if(S.case){k++;if(C().money>-1e6+1)return C().money}}return k>20})()`));
 ok("a handed-over company finishes trials and repays its loan",await ev(`(()=>{const b=fresh("pharma",{capital:2e9,loan:5e6,run:1,heir:{name:"Ada Finch",smarts:70,ready:80},rx:{k:0,w:"snoring",ph:1,age:40}});show();const row=!!document.querySelector('#pgbody [data-x="loan"]')&&!!bizAction("loan").ask&&!bizAction("loanDo",{pf1:1000}).ok;for(let y=0;y<4;y++){C().age++;C().yr=newYear();bizYear()}return row&&!b.rx&&b.loan===0})()`));
