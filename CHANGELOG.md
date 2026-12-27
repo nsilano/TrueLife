@@ -16,7 +16,8 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **Hiring and opening are sliders, and staff grows with your locations (web + Swift):** `bizNeed`, `bizRoom`, `bizCrew`, `bizHire`, `bizShut` in `web/src/work.js`. Anything that adds or removes locations must keep `b.crew` right (use `bizOpen` or `bizShut`). Test: `web/test/open_slider.js`.
 - **No limit on opening locations, for any company (web + Swift):** the player may open past the company's money and owe the bank 12% a year. `bizOpenSum`, `bizOpenCan`, `BIZ_OD`, `bizDebtLine`, `bizSunk` in `web/src/work.js`. The old pace (`bizPace`) only steers an heir who runs the company. Test: `web/test/open_slider.js`.
 - **Big sliders use a gentle curve with minus and plus buttons (web + Swift):** `betFromPos`, `betPos`, `sliderVal`, `nudge` in `web/src/ui.js`. Read a slider only through `sliderVal`. Test: `web/test/give_money_slider.js`.
-- Stress test of the whole game (2026-12-27, newest entry): no crash in over 700,000 business and judge actions. Four small bugs fixed on web.
+- **Stress test of all 90 businesses (2026-12-27, newest entry, web only):** seven fixes. Two balance questions wait for the owner: how fast an online-only company grows, and free hiring that makes very low pay the best choice.
+- Stress test of the whole game (2026-12-27, earlier entry): no crash in over 700,000 business and judge actions. Four small bugs fixed on web.
 - **Record labels and publishers play their own way (web + Swift):** find unknowns, sign them, pay for their work, build buzz, tours or film rights, contracts that run out. `TAL`, the `tal...` functions and `BIZ_PLAY.recordlabel` / `.publishing` in `web/src/work.js`. Test: `web/test/talent.js`.
 - **Eight food businesses play their own way (web + Swift):** menu, chef, food rating, critics, spot, and one special thing each. `KITCH`, the `kit...` functions and the shared `BIZ_PLAY` entry in `web/src/work.js`. Test: `web/test/kitchens.js`. Chocolate and soft drinks still play the ordinary way.
 - **Skills are easier to learn young (web + Swift):** `LEARN` in `web/src/engine.js` is the one curve. Anything that teaches a skill must go through `learnTo`/`learnGain`, and any prompt that promises a gain uses `learnText`. Test: `web/test/learning_age.js`.
@@ -235,6 +236,31 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Fixed (Stress test of all 90 businesses) – 2026-12-27, Claude
+**What the owner asked for:** a hard stress test of every single business and business path, making sure it all makes sense and agrees with the other stats in the game.
+
+**What changed for the player:**
+- Nightclub: a year with only a weak DJ booked (one who pulls fewer people than the barman's playlist) could stop the year from finishing. Fixed.
+- Mining and oil: with no land left to dig, "The Locals" turned into a number that didn't exist ("−NaN") and stayed broken. Fixed, and a company that already has the broken number starts again at 55.
+- A public company deep in debt got a news card with an empty title. It now says "Investors are getting out".
+- Hire Staff, online shops: "Of those, online orders" was counted with 4 people per store for every business. It now uses this business's own crew size.
+- Balance Sheet: a new "Interest on the loan" row, so the yearly costs are complete when the company has a loan.
+- Streaming service: licenses, the show library, sports and the smallest advertising budget are priced for the countries you're in. American prices everywhere meant a service started outside the US almost always went broke (a careful bot lasted 12 years in 0% of tries in Norway and 20 to 25% in India, Japan and Brazil; now about 28%, 79%, 56% and 75%). Nothing changes for a service in the United States. The factor is (homes x fair price of your countries / 1,725) to the power 0.35, from 0.2 to 1. Small countries are still harder and need to grow abroad.
+- Cleaning service: customers spend more (demand 1.1 to 1.5), because hiring the crew it asks for lost more money than leaving one person alone, and one in five went under by itself.
+
+**How it works (code):**
+- Web: `web/src/work.js`: `WAY.club.sum` (skips empty nights before sorting), `WAY.dig.turn` (no division by zero sites), `bizPublicYear` card title, `bizAction` `hire` and `sheet` rows, `stHome` (new) inside `stAud`, `stAdBase` (new) inside `stAdMoney` and the advertising popup, `dm:1.5` on the `cleaning` line of `BIZ_IND`.
+- Swift: nothing changed here.
+- No new save fields.
+
+**Web ↔ Swift parity:** web only. Swift TODO: all seven, and `world.json` and `Tests/Fixtures/business.txt` made again for the cleaning and streaming numbers.
+
+**Tests:** `web/test/payroll.js` has 8 new checks, one or more for each fix; all pass. `business_ways.js` (the 78 businesses it covers, a few after the last change), `streaming.js`, `business_sites.js`, `business.js`, `business_events.js`, `open_slider.js`, `dev_business.js`, `ceo_deep.js`, `ceo_paths.js`, `popup_fit.js` pass. Outside the repository: over 1.2 million random business actions in the engine and 4,700 taps on the real page.
+
+**Files touched:** `web/src/work.js`, `web/dist/index.html`, `web/dist/version.txt`, `web/test/payroll.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** two balance questions for the owner: an online-only company grows by itself forever at no cost (a well-run one reaches billions a year), and the lowest pay always earns the most if you refill the crew every year, because hiring is free.
 
 ### Fixed (Streaming forecast bills the audience it expects) – 2026-12-27, Claude
 **What the owner asked for:** known bugs can be fixed and pushed without asking. Found while porting the streaming service to iPhone.
