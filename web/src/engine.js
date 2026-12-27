@@ -286,7 +286,7 @@ function normalize(s){const c=s.c,b=blankCharacter();if(!c.country)c.country="Un
  if(c.car&&c.car.cond==null)c.car.cond=70;if(!c.cars)c.cars=[];
  if(!s.fav)s.fav=DEFAULT_FAV.slice();
  c.conds=c.conds.filter(id=>condAge(id,c.age)); // small children used to be able to get anxiety or depression
- repairActorNames(c.actor);settleFaces(c);
+ repairActorNames(c.actor);settleFaces(c);payFix(c.biz);
  return s}
 // Old saves (v1) get the new fields with sensible defaults.
 function migrate(s){

@@ -6,8 +6,9 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
-- **The iPhone app is level with the web game as of 2026-12-27 except for the last 77 businesses and for warehouses, online shops and Sell Locations (newest entry).** The first 13 businesses with their own way to play, the judge career, achievements, stats that shape a life, learning by age and the new sliders are in. `Tests/Fixtures/business.txt` (made by `node web/tools/biz_fixture.js`) holds what the web game shows for all 13 ways to play; `testBusinessesMatchTheWeb` must get the same lines. Run the tool again after changing anything in `BIZ_PLAY`, then fix Swift until the test passes.
+- **The iPhone app is level with the web game as of 2026-12-27 except for the last 77 businesses, real wages with the pay slider, and warehouses, online shops and Sell Locations (Next steps 0c and 0d).** The first 13 businesses with their own way to play, the judge career, achievements, stats that shape a life, learning by age and the new sliders are in. `Tests/Fixtures/business.txt` (made by `node web/tools/biz_fixture.js`) holds what the web game shows for all 13 ways to play; `testBusinessesMatchTheWeb` must get the same lines. Run the tool again after changing anything in `BIZ_PLAY`, then fix Swift until the test passes.
 - **Opening locations hires nobody (web + Swift):** the Facilities popup shows the cost to open and to keep them each year (`bizKeep`, `SLIDE_SUM`, `sumRows`), and staff is hired only under Hire Staff, which says how many people you are short (`bizHeadsText`). Test: `web/test/open_slider.js`.
+- **Real wages, pay as a slider, and a short company page (web only, 2026-12-27):** `BIZ_PAY` in `web/src/work.js` holds each business's US average pay and the fewest people a location needs; read wages through `bizWage`/`payLevel`, crews through `bizPer`/`bizMost` (never a fixed 4 or 6). The company page shows only products and one "new" row (`BIZ_MAIN`); every other row of a business goes to the "Run the ..." page by itself (`bizSplit`, screen `bizrun`). A new way to play needs a line in `BIZ_MAIN`. Test: `web/test/payroll.js`.
 - **Warehouses, plants, online shops and selling locations (web only, 2026-12-27):** `SITE` says which businesses have a warehouse or plant and how far they can sell online, `WEB_LAW` holds the real rules by country. Sales go through `bizFlow` (never `b.locs`), size through `bizReach`. `b.wh`, `b.web` and `b.over` are the new save fields; a company without `b.wh` starts with as many as it needs. Test: `web/test/business_sites.js`.
 - **The website's copy updates itself (web only, 2026-12-27):** `build.py` writes `web/dist/version.txt` and fills in `BUILD`; `freshen()` at the end of `web/src/ui.js` checks it when the player comes back. Commit `version.txt` with `index.html`. Test: `web/test/fresh_copy.js`.
 - **All 90 businesses play their own way (web; iPhone has the first 13, the last 77 are web only):** the last 77 were added in this push. The rules of each way are in `WAY`, one entry per business through `wayAdd`, and the factories in `MAKE`, all at the end of `web/src/work.js`. No business uses the old ordinary products page any more; that code stays for the shared parts and as a fallback. Test: `node web/test/business_ways.js [business or way ids]`.
@@ -196,6 +197,7 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - See the build and test status above.
 
 ### Next steps (in priority order)
+0d. Swift: port `BIZ_PAY`, the pay slider, `payFix` for old saves, and the `bizrun` page (entry "Real wages"). `Tests/Fixtures/business.txt` still holds the web numbers from before the real wages (web f024539). Make it again with `node web/tools/biz_fixture.js` in the push that ports them, not before, or `testBusinessesMatchTheWeb` fails.
 0c. Swift: port Sell Locations, warehouses and plants, online shops and the country rules (`SITE`, `WEB_LAW`, `WEB_LVL`, `bizFlow`, `siteAct`), then the last 77 businesses: `MAKE`, `WAY`, the `wayAdd` data and the `bizway` page. Until then they keep products and production plans on iPhone. `world.json` was deliberately NOT exported again after they landed, because the tables would name ways to play that Swift doesn't have; export it in the push that adds them. Add their ids to `DONE` in `web/tools/biz_fixture.js` one by one as they are ported.
 0b. Give the other businesses their own way to play, in batches the owner approves. Every new one also needs a `BizPlay` subclass in Swift (`TrueLife/Core/BizPlay.swift` explains the parts).
 0a. Investments: the owner sent reference pictures on 2026-12-27 and will say when to start.
@@ -213,6 +215,7 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 5. ChatGPT reviews `claude/youthful-edison-smj6nu`. Merge it into `main` only after that review and the owner's approval: a normal merge, with no squash or rebase.
 
 ### Owner's standing requests and preferences
+- 2026-12-27: the company page holds the products and one row to add a new one, no other menus among them. Pay must match real life for that kind of work and that country.
 - 2026-12-25: nothing major happens in the background. A life story line should come from a prompt the player saw, with small exceptions. Keep prompts few by putting related news on one card, and label every number in a prompt.
 - 2026-12-25: build on web first; bring the iPhone up to date in batches.
 - Owner, 2026-12-25: nothing major happens in the background. A big life story line comes from a prompt the player saw. Use `tell(topic, line, options)` for it, not `write`. Don't flood the player: group and spread prompts.
@@ -253,13 +256,39 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - Swift: `BizPlay.swift` holds the base class, the registry `Game.bizPlays`, know-how and food suppliers. One file per way to play: `Cinema.swift`, `CarMaker.swift`, `Kitchen.swift`, `Talent.swift`, `Streaming.swift` (the year) and `StreamingActs.swift` (buttons and pages). `Judge.swift`, `JudgeCourt.swift`, `Achievements.swift`, `Links.swift` and `Pages.swift` (pages as data, drawn by `Views/BlockPage.swift`) are new. `Game.flat` fixes every roll and is only for tests.
 - New save fields, all optional: `Business.cine`, `motor`, `kit`, `tal`, `stream`, `sup`, `crew`; `Character.jud`, `ach` and the learning and stat test fields. Companies saved before this switch over the first time they are touched.
 
-**Web ↔ Swift parity:** Done in both. All 13 businesses give the same lines as the web, apart from bars that may land on either side of a half.
+**Web ↔ Swift parity:** Done in both. All 13 businesses give the same lines as the web did at f024539 (before the real wages), apart from bars that may land on either side of a half.
 
-**Tests:** `swift test` 200 of 200 on Linux and on GitHub. New: `testBusinessesMatchTheWeb`, `testBusinessShortcuts`, `testBusinessCrewDebtAndFood`, plus tests for the judge, achievements, stats and sliders. `testDirectorCareerBalance` now uses a fixed seed, because random lives sometimes landed just outside its limits. Web: `talent.js` and `streaming.js` pass. MACRESULT
+**Tests:** `swift test` 200 of 200 on Linux and on GitHub. New: `testBusinessesMatchTheWeb`, `testBusinessShortcuts`, `testBusinessCrewDebtAndFood`, plus tests for the judge, achievements, stats and sliders. `testDirectorCareerBalance` now uses a fixed seed, because random lives sometimes landed just outside its limits. Web: `talent.js` and `streaming.js` pass. The app was built with Xcode on a GitHub Mac, and the screen tour opened 490 screens and popups on a normal iPhone with 0 crashes; the business, judge and achievement pictures were looked at. The Swift engine was not changed after that run.
 
 **Files touched:** `TrueLife/Core/` (new: `Achievements`, `BizPlay`, `CarMaker`, `Cinema`, `Judge`, `JudgeCourt`, `Kitchen`, `Links`, `Pages`, `Streaming`, `StreamingActs`, `Talent`; changed: `Acting`, `ActingDepth`, `Actions`, `Aging`, `Business`, `BusinessDepth`, `Careers`, `Casino`, `Content`, `Country`, `Dev`, `Directing`, `DirectorScripts`, `Events`, `Extras`, `Game`, `Generations`, `Grave`, `Justice`, `Market`, `Martial`, `Meet`, `Menu`, `Models`, `People`, `PrisonLife`, `Races`, `School`, `Work`, `Writing`), `TrueLife/Views/` (`BlockPage` new; `BusinessScreens`, `Components`, `DevConsole`, `MainView`, `MenuScreens`, `PeopleScreens`, `RaceViews`, `RootView`, `Screens`, `WorkScreens`), `TrueLife/App/GameStore.swift`, `TrueLife/Resources/Content/world.json`, `Tests/LifeSimCoreTests/CoreTests.swift`, `Tests/ScreenTour/ScreenTour.swift`, `Tests/Fixtures/business.txt`, `web/src/work.js`, `web/dist/index.html`, `web/tools/export_world.js`, `web/tools/biz_fixture.js`, `CHANGELOG.md`.
 
-**Not done / follow-ups:** The last 77 businesses still play the ordinary way on iPhone, and it has no warehouses, online shops or Sell Locations row yet (Next steps 0c). The streaming shelf bill in Next steps 0. On an iPhone SE the director's Budget and Start Filming prompts still scroll to reach the last buttons. Not run on a real iPhone.
+**Not done / follow-ups:** The last 77 businesses still play the ordinary way on iPhone, and it has no warehouses, online shops or Sell Locations row yet (Next steps 0c), nor the real wages and pay slider (0d). The streaming shelf bill in Next steps 0. On an iPhone SE the director's Budget and Start Filming prompts still scroll to reach the last buttons. Not run on a real iPhone.
+
+### Changed (Real wages, a pay slider and a company page with only products) – 2026-12-27, Claude
+**What the owner asked for:** "This should also be a slider, plus how is six figures a very low salary? That makes zero sense" (Payroll) and "why did you cram menus into the products screen? ... the only menu should be an add make new product menu or something" (company page).
+
+**What changed for the player:**
+- Payroll is a slider with minus and plus buttons, from very low (70% of average) to excellent (145%). Under it: the word for that wage, everyone's pay together, and morale each year (−8 to +8). Any wage in between counts.
+- Every business pays what the work pays in real life, adjusted by country. Average in the US: grocery $34,000, bakery $35,000, steakhouse $41,000, cars $78,000, drones $98,000, AI $140,000. Very low is now $23,800, $24,500, $28,700, $54,600, $68,600 and $98,000. No business has a six-figure "very low".
+- The number of people a location needs now fits the business instead of always being 4: small shops 2 to 4, steakhouse 8, hotel 34, car maker 148. There is room for half as many again. Total payroll stays in line with what the business earns.
+- Hire Staff, Facilities and the yearly cost to keep a location use the same wages and crews.
+- Small shops and services sell a bit more, so they can afford real wages.
+- Chefs and signed artists show an ordinary wage plus their extra.
+- The company page shows only what you make or sell, and at most one row for a new one ("Design a New Drone...", "Start a Trial..."). Everything else moved to one page, the first row under Activities: "Run the Lab", "Run the Clinic", "Run the Kitchen" and so on. Nothing was removed.
+
+**How it works (code):**
+- Web `web/src/work.js`: `BIZ_PAY`, `payOld`, `bizCrew1`, `bizLift` (in `bizPool`), `payMul`, `payWord`, `payInc`, `payRound`, `bizWage`, `payLevel`, `payMorale`, `bizPer`, `bizMost`, `payFix`; `payroll`/`payrollDo` use the range field `bzcomp`; `b.comp` can be a fraction from 0 to 4. `BIZ_MAIN`, `bizMainOf`, `bizSplit`, `bizRunName`, `bizRunRow`, `bizRunScreen` split a business's own `screen` into main and rest.
+- Web `web/src/ui.js`: `sumRows` and `slideText` know `sum:"pay"`. `web/src/screens2.js`: screen `bizrun`. `web/src/engine.js`: `normalize` calls `payFix`.
+- Old saves: `payFix` scales the crew once to the new size, so a fully staffed company stays fully staffed, and sets `b.pay=1`.
+- Pay figures are anchored on US Bureau of Labor Statistics averages (May 2024 and 2025, read through search results because bls.gov is blocked here). Businesses without a direct match are estimates.
+
+**Web ↔ Swift parity:** web only (Swift TODO: everything above).
+
+**Tests:** new `web/test/payroll.js` (24 checks: wages in all 90, countries, the slider by tapping, old saves, and all 90 company pages compared row by row so nothing is lost). `business_ways.js` now also walks the "Run the ..." page: all 77 pass, median profit 11% to 36% a year, at most 1 in 40 bankrupt. All other business tests, achievements, undo, popup size and icon tests pass. Swift not touched or compiled.
+
+**Files touched:** `web/src/work.js`, `web/src/ui.js`, `web/src/screens2.js`, `web/src/engine.js`, `web/dist/index.html`, `web/dist/version.txt`, `web/test/payroll.js`, `business_ways.js`, `business_events.js`, `car_maker.js`, `kitchens.js`, `movie_theater.js`, `open_slider.js`, `streaming.js`, `talent.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** iPhone port.
 
 ### Added (Warehouses, plants, online shops and selling locations) – 2026-12-27, Claude
 **What the owner asked for:** be able to sell locations and manage warehouses and manufacturing plants, open an online shop and even go completely online, available at all times, but only for the business types where it makes sense, with real rules such as US car makers not being allowed to sell directly to buyers. The owner accepted the plan with "Yes do it".
