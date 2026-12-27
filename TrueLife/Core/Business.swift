@@ -60,7 +60,7 @@ public struct Business: Codable, Equatable {
     /// Warehouses or plants (nil on companies from before they existed), the online shop, and whether others ship what doesn't fit.
     public var wh: Int? = nil, web: BizWeb? = nil, over: Bool? = nil
     /// What a business with its own way to play keeps.
-    public var cine: CineRun? = nil, motor: MotorRun? = nil, kit: KitRun? = nil, tal: TalRun? = nil, stream: StreamRun? = nil
+    public var cine: CineRun? = nil, motor: MotorRun? = nil, kit: KitRun? = nil, tal: TalRun? = nil, stream: StreamRun? = nil, way: WayRun? = nil
     public var reports: [BizReport] = []
     public var stake: Double { own ?? 100 }
     public var staff: [BizWorker] = []

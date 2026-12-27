@@ -56,7 +56,11 @@ extension Game {
     static let bizPlays: [String: BizPlay] = {
         let food: [BizPlay] = ["foodtruck", "bakery", "icecream", "health", "pizzeria", "coffee", "steakhouse", "fastfood"].map { BizKitchen($0) }
         let make: [BizPlay] = ["cars", "motorcycles", "bikes", "boats", "planes", "drones", "robotics", "electronics", "batteries", "consoles", "phones", "chips", "toys"].map { BizMake($0) }
-        let all: [BizPlay] = [BizCinema("cinema"), BizTalent("recordlabel"), BizTalent("publishing"), BizStreaming("streaming")] + food + make
+        var ways: [BizPlay] = ["brewery", "distillery", "winery"].map { BizCellar($0) }
+        ways += ["softdrinks", "chocolate", "vitamins", "perfume", "beauty"].map { BizRecipe($0) }
+        ways += [BizClub("nightclub"), BizCasino("casino")]
+        ways += ["flowers", "gift", "novelty", "books", "romance", "pets", "sports", "music", "furniture", "kitchen", "grocery", "cannabis"].map { BizShelf($0) }
+        let all: [BizPlay] = [BizCinema("cinema"), BizTalent("recordlabel"), BizTalent("publishing"), BizStreaming("streaming")] + food + make + ways
         return Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
     }()
     func bizPlay(_ ind: String) -> BizPlay? { Game.bizPlays[ind] }

@@ -3973,7 +3973,7 @@ extension CoreTests {
             }
         }
         func webKind(_ id: String, _ k: Int) -> String { web.filter { $0.hasPrefix("=== \(id) ") }.map { $0.components(separatedBy: " ")[2] }[k == 0 ? 0 : 1] }
-        for id in g.T("BIZ_PLAY").keys where web.contains(where: { $0.hasPrefix("=== \(id) ") }) { let n = g.bizPlay(id)!.form(g)!.1.count; run(id, 0, "United States", 2); run(id, n - 1, "India", 1) }
+        for id in g.T("BIZ_PLAY").keys where web.contains(where: { $0.hasPrefix("=== \(id) ") }) { let n = g.bizPlay(id)!.form(g)?.1.count ?? 1; run(id, 0, "United States", 2); run(id, n - 1, "India", 1) }
         run("streaming", 0, "United States", 4)
         /// The parts every company shares: wages, crews, opening and selling locations, warehouses, online shops and the rules by country.
         func co(_ id: String, _ at: String) {
