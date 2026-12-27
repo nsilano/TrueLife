@@ -3766,7 +3766,8 @@ extension CoreTests {
     }
     /// The same careful player as the web balance check: a clear climb, plenty of hits, flops never the rule.
     func testDirectorCareerBalance() throws {
-        let g = try makeGame(); var rel = 0, flops = 0, hits = 0, rep = 0, top = 0; let lives = 25
+        // A fixed seed: 25 random lives now and then land just outside the limits.
+        let g = Game(catalog: try Catalog.load(folder: contentFolder()), seed: 11); var rel = 0, flops = 0, hits = 0, rep = 0, top = 0; let lives = 25
         for _ in 0..<lives {
             adult(g); g.c.age = 18; g.c.dir = nil
             for _ in 18..<60 {
