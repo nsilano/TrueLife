@@ -350,14 +350,69 @@ private struct PopupHeightKey: PreferenceKey {
 struct BlueButton: View {
     var text: String
     var enabled = true
+    /// Small line under the words, such as what one of your stats does to the odds.
+    var note: String? = nil
     var action: () -> Void
     var body: some View {
         Button(action: action) {
-            Text(text).font(Theme.font(17, .medium)).foregroundStyle(.white).multilineTextAlignment(.center)
+            VStack(spacing: 1) {
+                Text(text).font(Theme.font(17, .medium)).foregroundStyle(.white)
+                if let note { Text(note).font(Theme.font(12)).foregroundStyle(Color(hex: note.contains("hurt") ? 0xFFD9C9 : 0xC9F7D8)) }
+            }.multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, minHeight: 46).padding(.horizontal, 10)
                 .background(Theme.blue, in: RoundedRectangle(cornerRadius: 12))
                 .shadow(color: Color(hex: 0x00417A), radius: 0, y: 3)
         }.disabled(!enabled).opacity(enabled ? 1 : 0.4).buttonStyle(.plain)
+    }
+}
+
+/// A slider for an exact number: minus and plus buttons beside the label, a gentle curve for big ranges, and for counts, a tap on the number to type it.
+struct ExactSlider: View {
+    var label: String
+    var lo: Int
+    var hi: Int
+    var curved = true
+    /// The largest number that can be typed in; nil when typing isn't offered.
+    var cap: Int? = nil
+    var text: (Int) -> String
+    var over: (Int) -> Bool = { _ in false }
+    @Binding var value: Int
+    @State private var typing = false
+    @State private var typed = ""
+    @FocusState private var focus: Bool
+
+    private func set(_ v: Int) { value = max(lo, min(cap ?? hi, v)) }
+    private func bump(_ d: Int) { set(curved ? Game.nudged(value, d) : value + d * max(1, (hi - lo) / 100)) }
+    private func round(_ s: String, _ name: String, _ d: Int) -> some View {
+        Button { bump(d) } label: {
+            Text(s).font(Theme.font(19, .heavy)).foregroundStyle(Theme.text).frame(width: 34, height: 34)
+                .background(Color(hex: 0x0B1626), in: Circle()).overlay(Circle().stroke(Theme.muted.opacity(0.5), lineWidth: 2))
+        }.buttonStyle(.plain).accessibilityLabel(name)
+    }
+    var body: some View {
+        VStack(spacing: 4) {
+            HStack {
+                round("−", "Less", -1)
+                VStack(spacing: 0) {
+                    Text(label).font(Theme.font(13, .bold)).foregroundStyle(Theme.sky)
+                    if typing {
+                        HStack(spacing: 8) {
+                            TextField(String(value), text: $typed).keyboardType(.numberPad).multilineTextAlignment(.center).focused($focus)
+                                .font(Theme.font(16, .bold)).foregroundStyle(Theme.text).frame(width: 110).background(Color(hex: 0x0B1626), in: RoundedRectangle(cornerRadius: 8))
+                                .onChange(of: typed) { _, t in if let n = Int(t.filter(\.isNumber).prefix(9)), n > 0 { set(n) } }
+                                .onChange(of: focus) { _, on in if !on { typing = false } }
+                            Button("Done") { focus = false; typing = false }.font(Theme.font(14, .bold)).foregroundStyle(Theme.sky)
+                        }
+                    } else {
+                        Text(text(value)).font(Theme.font(15, .bold)).foregroundStyle(over(value) ? Theme.coral : Theme.text).underline(cap != nil, pattern: .dot)
+                            .onTapGesture { if cap != nil { typed = ""; typing = true; focus = true } }
+                    }
+                }.frame(maxWidth: .infinity).multilineTextAlignment(.center)
+                round("+", "More", 1)
+            }
+            Slider(value: Binding(get: { curved ? Game.betPos(value, lo, hi) : Double(value - lo) / Double(max(1, hi - lo)) },
+                                  set: { p in set(curved ? Game.betFromPos(p, lo, hi) : lo + Int((p * Double(hi - lo)).rounded())) }), in: 0...1).tint(Theme.blue).accessibilityLabel(label)
+        }
     }
 }
 

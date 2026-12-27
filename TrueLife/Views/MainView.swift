@@ -64,6 +64,8 @@ struct Toast: View {
 struct Header: View {
     @Environment(GameStore.self) private var store
     var onTap: () -> Void
+    /// A fortune in a currency with big numbers is drawn smaller, so your name stays readable.
+    private func bankSize(_ v: Int) -> CGFloat { let local = abs(Double(v) * Pr.fx); return local >= 1e9 ? 15 : local >= 1e7 ? 18 : 22 }
     var body: some View {
         let _ = store.rev
         let c = store.c, g = store.game
@@ -76,7 +78,7 @@ struct Header: View {
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 0) {
-                    Text(Fmt.money(c.money)).font(Theme.font(abs(c.money) >= 10_000_000 ? 18 : 22, .heavy)).minimumScaleFactor(0.6).lineLimit(1).foregroundStyle(c.money < 0 ? Theme.coral : Theme.green)
+                    Text(Fmt.money(c.money)).font(Theme.font(bankSize(c.money), .heavy)).minimumScaleFactor(0.6).lineLimit(1).foregroundStyle(c.money < 0 ? Theme.coral : Theme.green)
                     Text(g.wealthTier).font(Theme.font(12)).foregroundStyle(Theme.muted)
                 }
             }.padding(.horizontal, 16).padding(.vertical, 10).background(Theme.panel)
@@ -329,6 +331,10 @@ struct TombView: View {
                 if !g.dirFacts.isEmpty {
                     SectionTitle("Directing career")
                     ForEach(g.dirFacts, id: \.0) { f in Note(f.0 + ": " + f.1) }
+                }
+                if !g.judFacts.isEmpty {
+                    SectionTitle("On the bench")
+                    ForEach(g.judFacts, id: \.0) { f in Note(f.0 + ": " + f.1) }
                 }
             }.padding(20).frame(maxWidth: .infinity)
         }

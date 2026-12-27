@@ -46,7 +46,7 @@ extension Game {
         if c.money < RECRUIT_FEE { return NO("The recruiter's fee is \(Fmt.money(RECRUIT_FEE)).") }
         return act(0) {
             c.money -= RECRUIT_FEE
-            let ok = jobs.filter { $0.sector != "military" && $0.sector != "special" && jobStop($0) == nil && jobReqs($0).allSatisfy { $0.ok || $0.soft } }.sorted { (studyFits($0) ? 1 : 0) != (studyFits($1) ? 1 : 0) ? studyFits($0) : $0.salary > $1.salary }.prefix(6)
+            let ok = jobs.filter { $0.id != "judge" && $0.sector != "military" && $0.sector != "special" && jobStop($0) == nil && jobReqs($0).allSatisfy { $0.ok || $0.soft } }.sorted { (studyFits($0) ? 1 : 0) != (studyFits($1) ? 1 : 0) ? studyFits($0) : $0.salary > $1.salary }.prefix(6)
             c.yr.rec = ok.map { $0.id }
             return R(ok.isEmpty ? "The recruiter looked at your résumé and sighed. Nothing matches yet." : "The recruiter found \(ok.count) openings that match your résumé. They'll also put in a good word.")
         }
@@ -76,9 +76,9 @@ extension Game {
         return act(15) {
             yrBump("trainf")
             if c.age >= 18 { c.money -= Pr.px(40) }
-            c.fight.skill = min(100, c.fight.skill + ri(3, 6)); add("fitness", ri(1, 3)); calm(3)
+            let up = learnTo(&c.fight.skill, ri(3, 6)); add("fitness", ri(1, 3)); calm(3)
             if ch(0.04) { add("health", -4); return R("You rolled your ankle sparring. Training continues, but slower.") }
-            return R(pickS(["You hit the heavy bag until your knuckles went numb.", "You drilled footwork with an old coach who yells a lot.", "You sparred six rounds and learned something new each time."]))
+            return R(pickS(["You hit the heavy bag until your knuckles went numb.", "You drilled footwork with an old coach who yells a lot.", "You sparred six rounds and went home sore."]) + (up > 0 ? " Fighting skill +\(up)." : c.fight.skill >= 100 ? "" : " " + Game.learnNone))
         }
     }
     public func fightMatch(_ t: Int) -> Result {
@@ -93,7 +93,7 @@ extension Game {
             if ch(p) {
                 var purse = jsRound(Double(Game.purse[c.fight.rank]) * (1 + Double(t) * 0.6) * Double(ri(8, 12)) / 10)
                 if c.age < 18 { purse = jsRound(Double(purse) / 10) }
-                c.money += purse; c.fight.w += 1; c.fight.earn += purse; c.fight.skill = min(100, c.fight.skill + 2); add("mood", 6); glow(2); add("health", -ri(0, 4))
+                c.money += purse; c.fight.w += 1; c.fight.earn += purse; learnTo(&c.fight.skill, 2); add("mood", 6); glow(2); add("health", -ri(0, 4))
                 let m = "You beat \(opp) " + pickS(["by knockout in the second round.", "on a split decision.", "with a vicious body shot in round four.", "after a slugfest that had the crowd on its feet."])
                 var rk = ""
                 while c.fight.rank < 4 && c.fight.w >= Game.winsFor[c.fight.rank + 1] { c.fight.rank += 1; rk = " You've been promoted to \(Game.ranks[c.fight.rank])!"; glow(4) }

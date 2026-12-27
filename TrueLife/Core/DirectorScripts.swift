@@ -440,12 +440,12 @@ extension Game {
         func can(_ i: Int) -> Bool { i < 2 || d.rep >= 20 && d.skill >= 25 }
         if yrCount("dirGig") >= 2 { return dirNo("You've taken two quick jobs this year. That's plenty.") }
         if op == "gig" {
-            return dirAsk("Quick Jobs", "A few days of work between bigger things. Do it well and people hear about it.", J.indices.map { (J[$0].0, can($0) ? "\(Fmt.money(J[$0].1)) · craft +\(J[$0].2)" : "Needs reputation 20, craft 25") },
+            return dirAsk("Quick Jobs", "A few days of work between bigger things. Do it well and people hear about it.", J.indices.map { (J[$0].0, can($0) ? "\(Fmt.money(J[$0].1)) · craft \(d.skill >= 75 ? "+0" : learnText(J[$0].2).lowercased())" : "Needs reputation 20, craft 25") },
                 J.indices.filter(can).map { (J[$0].0, "gigDo|\($0)") } + [never], cat: "Work", meters: [("Film craft", d.skill)])
         }
         guard i >= 0, i < 3, can(i) else { return dirNo("That job isn't open to you.") }
         let j = J[i]; yrBump("dirGig"); c.money += j.1; c.dirPay = (c.dirPay ?? 0) + j.1
-        let ok = ch(max(0.15, min(0.92, j.3))); c.dir?.skill = max(d.skill, min(75, d.skill + j.2)); dirRep(ok ? 2 : -1, [20, 30, 45][i]); add("stress", 2)
+        let ok = ch(max(0.15, min(0.92, j.3))); dirLearn(j.2, 75); dirRep(ok ? 2 : -1, [20, 30, 45][i]); add("stress", 2)
         let good = ["You made a mop look heroic. The mop company cried.", "The band hated it. The fans watched it nine million times.", "You directed episode six. It's the one everybody talks about."], bad = ["You filmed a sandwich for 14 hours. It wilted.", "The singer walked out, so you filmed the drummer.", "You directed episode six. The network showed episode seven instead."]
         return dirDone(j.0, (ok ? good : bad)[i] + " You were paid \(Fmt.money(j.1)).", ok ? "yes" : "no", meters: [("Film craft", c.dir?.skill ?? 0), ("Reputation", c.dir?.rep ?? 0)])
     }

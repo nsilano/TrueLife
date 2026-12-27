@@ -3,7 +3,7 @@ import Foundation
 extension Game {
     // MARK: Rolling events
     /// Curveballs come more often when life is going too well: high mood or a rich family doubles their weight at most.
-    var curveMul: Double { 1 + Double(max(0, c.st.mood - 60)) / 40 + (c.wealth == "rich" ? 0.3 : 0) }
+    var curveMul: Double { (1 + Double(max(0, c.st.mood - 60)) / 40 + (c.wealth == "rich" ? 0.3 : 0)) * swing("trouble") }
     func rollEvents() {
         let count = wpick([1, 2, 3, 4]) { [30.0, 40.0, 20.0, 10.0][$0 - 1] } ?? 1
         var pool = events.filter { eligible($0) }
@@ -14,7 +14,7 @@ extension Game {
             cands.append(nil)
             let e: LifeEvent? = wpick(cands) { (x: LifeEvent?) -> Double in
                 guard let x = x else { return 3 }
-                return (x.weight ?? 1) * (x.cat == "Curveball" ? cm : 1)
+                return (x.weight ?? 1) * (x.cat == "Curveball" ? cm : 1) * leanMul(x)
             } ?? nil
             guard let ev = e else { continue }
             pool.removeAll { $0.id == ev.id }
@@ -27,12 +27,11 @@ extension Game {
         if c.age < e.minAge || c.age > e.maxAge { return false }
         if ["t_drivers_test", "t_learners_permit"].contains(e.id), c.age < driveAge { return false }
         if e.id == "p_lawyer_letter", let left = c.prison?.left, left <= 1 { return false }
-        if e.id == "s_grandkid", !ppl("child").contains(where: { $0.age >= 18 }) { return false }
         if (e.prison ?? false) != (c.prison != nil) { return false }
         if e.once == true && s.seen[e.id] == true { return false }
         if let last = s.lastAge[e.id], c.age - last < (e.cooldown ?? 6) { return false }
         if !meets(e.requires) { return false }
-        for t in tokensOf(e) where !canBind(t) { return false }
+        for t in tokensOf(e) where !canBind(t, e.id) { return false }
         let fx = e.effects
         if let ac = fx?.addCondition, hasCond(ac) { return false }
         // Where homes cost less than the down payment, there is no mortgage to offer.
@@ -46,7 +45,7 @@ extension Game {
 
     func meets(_ r: Requirements?) -> Bool {
         guard let r = r else { return true }
-        func val(_ k: String) -> Int { k == "fitness" ? c.fit : k == "stress" ? c.stress : k == "karma" ? c.karma : c.st[k] }
+        func val(_ k: String) -> Int { statNow(k) }
         for (k, v) in r.minStats ?? [:] where val(k) < v { return false }
         for (k, v) in r.maxStats ?? [:] where val(k) > v { return false }
         for (k, v) in r.minTraits ?? [:] where trait(k) < v { return false }
@@ -86,7 +85,18 @@ extension Game {
         return Set(t.flatMap { tokensIn($0) })
     }
     static let personTok: Set<String> = ["mother", "father", "sibling", "friend", "child", "pet"]
-    func canBind(_ t: String) -> Bool {
+    /// Who an event can be about: the youngest and oldest a child or sibling can be, or the pets it can't happen to.
+    static let evWho: [String: (Int, Int)] = ["s_grandkid": (18, 999), "s_tech": (10, 999), "s_birthday": (14, 999), "a_child_school": (6, 17), "a_child_trouble": (6, 17), "a_child_milestone": (2, 17), "l_kid_pet": (3, 16),
+        "a_sibling_loan": (18, 999), "a_sibling_call": (10, 999), "c_sibling_fight": (2, 17), "c_sibling_fort": (2, 17), "c_sibling_toy": (1, 12), "cb_sibling_fight": (6, 999), "st_sib_secret": (4, 20), "st_sib_back": (18, 999), "cr_family": (12, 999), "t_sibling_borrow": (10, 21)]
+    static let evNoPet: [String: [String]] = ["a_pet_cuddle": ["fish", "horse"], "l_pet_cuddle": ["fish", "horse"], "a_pet_mess": ["fish", "horse"], "l_pet_chewed": ["fish", "parrot", "horse"], "cb_pet_escaped": ["fish", "horse"], "l_pet_sick": ["fish"], "cb_pet_sick": ["fish"]]
+    func evPeople(_ t: String, _ id: String?) -> [Person] {
+        ppl(t).filter { p in
+            if t == "pet" { return !(Game.evNoPet[id ?? ""] ?? []).contains(p.species ?? "") }
+            guard t == "child" || t == "sibling", let w = Game.evWho[id ?? ""] else { return true }
+            return p.age >= w.0 && p.age <= w.1
+        }
+    }
+    func canBind(_ t: String, _ id: String? = nil) -> Bool {
         switch t {
         case "name", "city", "stranger": return true
         case "boss", "coworker": return teamOf().contains { $0.rel == t }
@@ -94,7 +104,7 @@ extension Game {
         case "partner": return partner != nil
         case "parent": return !parents.isEmpty
         case "car": return c.car != nil
-        default: return Game.personTok.contains(t) ? !ppl(t).isEmpty : false
+        default: return Game.personTok.contains(t) ? !evPeople(t, id).isEmpty : false
         }
     }
     func bind(_ tokens: Set<String>, eventId: String? = nil) -> (ids: [String: String], words: [String: String], roles: [String: String]) {
@@ -107,8 +117,8 @@ extension Game {
             case "car": words[t] = c.car?.name.lowercased() ?? "car"
             case "stranger": words[t] = fname(ch(0.5) ? "male" : "female")
             default:
-                let cand: [Person] = t == "boss" || t == "coworker" ? teamOf().filter { $0.rel == t } : t == "partner" ? (partner.map { [$0] } ?? []) : t == "parent" ? parents : Game.personTok.contains(t) ? ppl(t) : []
-                if let p = pick(eventId == "s_grandkid" && t == "child" ? cand.filter { $0.age >= 18 } : cand) {
+                let cand: [Person] = t == "boss" || t == "coworker" ? teamOf().filter { $0.rel == t } : t == "partner" ? (partner.map { [$0] } ?? []) : t == "parent" ? parents : Game.personTok.contains(t) ? evPeople(t, eventId) : []
+                if let p = pick(cand) {
                     ids[t] = p.id; words[t] = p.first
                     roles[t] = (p.rel == "pet" ? (p.species ?? "pet") : relLabel(p)).lowercased()
                 }
@@ -174,7 +184,11 @@ extension Game {
     func present(_ e: LifeEvent) {
         s.seen[e.id] = true; s.lastAge[e.id] = c.age
         let b = bind(tokensOf(e), eventId: e.id)
-        let cs = (e.choices ?? []).enumerated().map { (i, x) in PChoice(id: i, text: render(x.text, b.words), ok: meets(x.requires)) }
+        let cs: [PChoice] = (e.choices ?? []).enumerated().compactMap { (i, x) in
+            let ok = meets(x.requires)
+            if x.only == true && !ok { return nil }
+            var p = PChoice(id: i, text: render(x.text, b.words), ok: ok); p.note = choiceNote(x); return p
+        }
         s.pending = Pending(kind: "event", id: e.id, title: Fmt.cap(render(e.title ?? "Something happened", b.words)), cat: e.cat ?? "Life",
                             text: render(e.text, b.words, b.roles, label: true), choices: cs, ids: b.ids, words: b.words, roles: b.roles)
     }
@@ -201,6 +215,7 @@ extension Game {
         if p.kind == "dirp" { return jailed || c.fugitive || (p.id == "set" && !dirShooting) || (p.id == "call" && c.dir?.proj != nil) }
         if p.kind == "house" { return jailed || (x["why"] == "out" ? c.home.type != "studio" : homeKind != "none") }
         if p.kind == "tuition" { return jailed || !inCollege }
+        if p.kind == "judp" { return jailed || !onBench }
         if p.kind == "bizev" { return c.biz == nil || (jailed && p.id != "bank") }
         if p.id == "ceo" && (c.biz != nil || jailed || c.fugitive || c.retired) { return true }
         if p.kind == "link" {
@@ -225,6 +240,7 @@ extension Game {
         if p.kind == "visa" { resolveVisa(p, i); return }
         if p.kind == "bizev" { bizResolve(p, i); return }
         if p.kind == "dirp" { dirResolve(p, i); return }
+        if p.kind == "judp" { judResolve(p, i); return }
         if p.kind == "link" { resolveLink(p, i); return }
         if ["carpet","award","scandal","fan","legacy","reboot","universe","tvraise","industry","pressTour"].contains(p.kind) { resolveActing(p, i); return }
         if p.kind == "drive" { if i == 1 { write("You put off the driving test for now. You can take it any time from Licenses.") }; return }
@@ -253,10 +269,10 @@ extension Game {
         if p.kind == "lawyer" { resolveLawyer(i); return }
         if p.kind == "plea" { resolvePlea(i); return }
         if p.kind == "meet" { resolveMeet(p, i); return }
-        guard let e = events.first(where: { $0.id == p.id }), let ch0 = e.choices, i < ch0.count, p.choices[i].ok else { return }
+        guard let e = events.first(where: { $0.id == p.id }), let ch0 = e.choices, ch0.indices.contains(i), p.choices.first(where: { $0.id == i })?.ok == true else { return }
         let x = ch0[i]
         if let f = x.fight { startFight(f); for (k, v) in x.effects?.traits ?? [:] { addTrait(k, v) }; return }
-        let worked = ch(x.chance ?? 1)
+        let worked = ch(choiceOdds(x))
         let fx = worked ? x.effects : x.failEffects
         let text = worked ? x.result : (x.failResult ?? x.result)
         let before = c

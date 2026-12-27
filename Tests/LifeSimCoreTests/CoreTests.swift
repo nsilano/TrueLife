@@ -2430,18 +2430,18 @@ extension CoreTests {
         XCTAssertEqual(g.actingParentOdds(),0)
         XCTAssertFalse(g.actorAction("train").ok)
         g.c.money = 1000
-        XCTAssertTrue(g.actorAction("paylesson").ok); XCTAssertEqual(g.c.money,1000-Pr.px(150)); XCTAssertEqual(g.c.actor?.skill,6)
+        XCTAssertTrue(g.actorAction("paylesson").ok); XCTAssertEqual(g.c.money,1000-Pr.px(150)); XCTAssertEqual(g.c.actor?.skill,9)
         g.c.age += 1; g.c.yr = YearFlags(); g.c.wealth = "rich"
         for p in g.parents { g.mutate(p.id) { $0.close = 90 } }
         g.s.rng = Mulberry(seed:910)
-        XCTAssertTrue(g.actorAction("train").ok); XCTAssertEqual(g.c.actor?.skill,12)
+        XCTAssertTrue(g.actorAction("train").ok); XCTAssertEqual(g.c.actor?.skill,18)
         XCTAssertEqual(g.c.actor?.familyPaid,Pr.px(150)); XCTAssertEqual(g.c.money,1000-Pr.px(150))
         XCTAssertEqual(g.actingParentOdds(),100)
         for _ in 0..<2 {
             g.s.rng = Mulberry(seed:4)
             XCTAssertEqual(g.actorAction("train").title,"Acting class")
         }
-        XCTAssertEqual(g.c.actor?.skill,24)
+        XCTAssertEqual(g.c.actor?.skill,36)
         XCTAssertFalse(g.actorAction("train").ok)
         g.c.age += 1; g.c.yr = YearFlags(); g.c.wealth = "poor"
         g.s = try JSONDecoder().decode(GameState.self,from:JSONEncoder().encode(g.s))
@@ -2449,7 +2449,7 @@ extension CoreTests {
         XCTAssertEqual(g.actingParentOdds(),100)
         XCTAssertEqual(g.actorAction("train").title,"Acting class")
         XCTAssertEqual(g.c.actor?.familyPaid,4*Pr.px(150))
-        XCTAssertEqual(g.c.actor?.skill,30)
+        XCTAssertEqual(g.c.actor?.skill,45)
     }
 }
 
@@ -2471,7 +2471,7 @@ extension CoreTests {
             XCTAssertTrue(g.actorAction("take|" + x.key).ok)
         }
         XCTAssertEqual(g.c.actor?.credits.count,3)
-        XCTAssertEqual(g.c.actor?.skill,9)
+        XCTAssertEqual(g.c.actor?.skill,6)
         XCTAssertEqual(g.c.money-cashBefore,extras.reduce(0) { $0 + $1.rate })
         XCTAssertNil(g.actorAction("extra").ask)
         g.c.actor = ActorCareer(); g.c.yr = YearFlags()
@@ -3789,6 +3789,87 @@ extension CoreTests {
         }
         print("director lives: releases \(rel / lives), flops \(100 * flops / max(1, rel))%, hits \(100 * hits / max(1, rel))%, rep \(rep / lives), reached blockbusters \(top)/\(lives)")
         XCTAssertGreaterThan(rel / lives, 12); XCTAssertLessThan(flops * 3, rel); XCTAssertGreaterThan(hits * 3, rel); XCTAssertGreaterThan(top, lives / 3)
+    }
+    // MARK: Batch 2: stats, sliders, judge
+
+    func testGentleSlidersAndMoneyAbroad() throws {
+        XCTAssertEqual(Game.betFromPos(0, 1, 1_000_000), 1); XCTAssertEqual(Game.betFromPos(1, 1, 1_000_000), 1_000_000); XCTAssertEqual(Game.betFromPos(0.5, 0, 1_000_000), 250_000)
+        XCTAssertEqual(Game.nudged(1000, -1), 990); XCTAssertEqual(Game.nudged(990, 1), 1000); XCTAssertEqual(Game.nudged(7, 1), 8); XCTAssertEqual(Game.nudged(12_345, 1), 13_000)
+        XCTAssertEqual(Game.betPos(Game.betFromPos(0.3, 100, 5_000_000), 100, 5_000_000), 0.3, accuracy: 0.01)
+        let g = try makeGame(); adult(g); XCTAssertEqual(g.money(1000, in: "United States"), "$1,000"); let here = Fmt.money(1000); XCTAssertNotEqual(g.money(1000, in: "Japan"), "$1,000"); XCTAssertEqual(Fmt.money(1000), here)
+    }
+    func testStatsShapeLifeAndLearning() throws {
+        let g = try makeGame(); adult(g)
+        XCTAssertGreaterThan(g.learnMul(8), g.learnMul(30)); XCTAssertGreaterThan(g.learnMul(30), g.learnMul(75))
+        for (k, _) in Game.devStats { XCTAssertFalse(g.statDoes(k).isEmpty, k); XCTAssertTrue(g.devStat(k, "hi").ok); XCTAssertTrue(g.statDoes(k).contains { k == "stress" ? $0.tone < 0 : $0.tone > 0 }, k) }
+        XCTAssertTrue(g.devHold().ok); let was = g.statNow("smarts"); g.c.job = nil; quiet(g); g.ageUp(); if g.c.alive { XCTAssertEqual(g.statNow("smarts"), was) }; _ = g.devHold()
+        XCTAssertGreaterThan(g.devStatEvents.count, 30); var opened = 0
+        for e in g.devStatEvents where (e.minAge...e.maxAge).contains(30) { quiet(g); g.c.prison = nil; g.c.alive = true; if g.devStatEvent(e.id).ok { opened += 1; XCTAssertFalse(g.s.pending!.choices.isEmpty); XCTAssertFalse(g.s.pending!.text.contains("{"), e.id) } }
+        XCTAssertGreaterThan(opened, 5)
+        g.c.age = 6; g.c.conds = Array(g.T("CONDS").keys); g.tidyOldSave(); XCTAssertTrue(g.c.conds.allSatisfy { Game.condAge($0, 6) })
+    }
+    private func bench(_ g: Game, _ r: Int) { adult(g); g.c.age = 50; g.c.prison = nil; g.c.record = 0; g.c.jud = nil; quiet(g); XCTAssertTrue(g.devJudge("seat|\(r)").ok); g.c.st.energy = 100 }
+    /// Every story, tried by hand from the file to the sentence. No text may be left with a hole in it.
+    func testJudgeTriesEveryCase() throws {
+        let g = try makeGame(); bench(g, 1); var ends: [String: Int] = [:]
+        func whole(_ r: Result) {
+            var L = [r.m]; if let a = r.ask { L += [a.title, a.desc] + a.rows.map { $0.0 }; L += a.rows.map { $0.1 }; L += a.buttons.map { $0.0 } }; if let m = r.modal { L += [m.title, m.body]; L += Array(m.rows.joined()) }
+            let t = L.joined(separator: " "); XCTAssertFalse(t.contains("{"), t); XCTAssertTrue(r.ok || r.ask != nil, r.m)
+        }
+        func check(_ p: GamePage) { XCTAssertFalse(p.blocks.isEmpty); XCTAssertFalse("\(p)".contains("{"), "\(p)") }
+        for (n, k) in g.devCases.map({ $0.0 }).enumerated() {
+            g.jd.docket = []; XCTAssertTrue(g.devJudge("case|" + k).ok); let id = g.judToday[0].id; g.c.st.energy = 100; check(g.page("judcase|" + id))
+            for q in ["pbest", "pvic", "dclient"] { whole(g.judAction("ask|\(id)|" + q.prefix(1))); whole(g.judAction("askdo|\(id)|" + q)) }
+            var steps = 0
+            while let x = g.judItem(id), steps < 20 {
+                steps += 1; let op = g.judNext(x).0; if op != "trial" { whole(g.judAction(op + "|" + id)) }; g.c.st.energy = 100
+                switch op {
+                case "trial": whole(g.judAction("trial|" + id))
+                case "verdict": whole(g.judAction("verdo|\(id)|" + (n % 3 == 0 ? "N" : n % 3 == 1 && x.t2 != nil ? "L" : "G")))
+                case "sent": whole(g.judAction("sentdo|" + id, [n % g.judTerms(x, x.v == "L").count, 1, 2]))
+                default: whole(g.judAction("\(op)do|\(id)|\(n % 2)"))
+                }
+                check(g.page("judcase|" + id))
+            }
+            XCTAssertNil(g.judItem(id), k); let e = g.jd.log[0]; ends[e.v, default: 0] += 1; XCTAssertFalse((e.R ?? []).isEmpty && e.v != "N" && e.v != "P"); check(g.page("judfile|" + e.id)); _ = try JSONDecoder().decode(Judge.self, from: JSONEncoder().encode(g.jd))
+        }
+        XCTAssertGreaterThan(ends.count, 3); check(g.page("judpeople")); check(g.page("judlog")); check(g.page("judnews"))
+        for p in g.jd.people.prefix(3) { whole(g.judAction("person|" + p.id)) }
+    }
+    func testJudgeHearingsAndHigherCourts() throws {
+        let g = try makeGame(); bench(g, 0); for _ in 0..<25 { _ = g.devJudge("hears") }
+        for (i, x) in g.judToday.filter({ $0.kind == "h" }).enumerated() {
+            XCTAssertFalse((x.q + x.why + x.opts.map { $0.t + $0.after }.joined()).contains("{"), x.q); XCTAssertTrue(x.opts.contains { $0.ok == 2 }, x.type); XCTAssertNotNil(g.judAction("hear|" + x.id).ask); XCTAssertTrue(g.judAction("heardo|\(x.id)|\(i % x.opts.count)").ok); XCTAssertNil(g.judItem(x.id))
+        }
+        for r in [2, 3] {
+            bench(g, r); XCTAssertEqual(g.judToday.count, 4)
+            for x in g.judToday {
+                g.c.st.energy = 100; XCTAssertNotNil(g.judAction((x.kind == "r" ? "review|" : "big|") + x.id).ask); XCTAssertNotNil(g.judAction("sway|" + x.id).ask); XCTAssertTrue(g.judAction("sway|\(x.id)|1", [0]).ok); XCTAssertFalse(g.judAction("sway|\(x.id)|1", [0]).ok)
+                let v = x.kind == "r" ? "up" : "A", ask = g.judAction("vote|\(x.id)|" + v).ask; XCTAssertNotNil(ask); XCTAssertTrue(g.judAction(ask!.buttons[0].1).ok)
+            }
+            XCTAssertTrue(g.judToday.isEmpty)
+        }
+        XCTAssertEqual(g.jd.legacy.count, 2); XCTAssertNotNil(g.judAction("land|0").ask); XCTAssertEqual(g.judFacts.last?.0, "Landmark case")
+        for i in g.devTests.indices { for ch in 0..<4 { bench(g, 1); quiet(g); _ = g.devJudge("test|\(i)"); guard let p = g.s.pending, ch < p.choices.count else { continue }; XCTAssertFalse(p.text.contains("{")); XCTAssertNotNil(p.ctx?["art"]); g.choose(ch); XCTAssertNil(g.s.pending) } }
+    }
+    /// The road there, elections, the clerk's shortcut, trouble with the law, and old saves.
+    func testJudgeCareer() throws {
+        let g = try makeGame(); adult(g); g.c.jud = nil; g.c.job = nil; XCTAssertEqual(g.page("judge").title, "Judge"); XCTAssertFalse(g.judCan(0)); XCTAssertFalse(g.applyJob("judge").ok)
+        for _ in 0..<2 { XCTAssertTrue(g.judAction("study").ok) }; XCTAssertFalse(g.judAction("study").ok); XCTAssertNotNil(g.judAction("watch").ask); let k = g.jd.know; XCTAssertTrue(g.judAction("watch|go|1").ok); XCTAssertGreaterThan(g.jd.know, k); XCTAssertNotNil(g.judAction("read|0").ask)
+        g.c.age = 40; _ = g.devJudge("papers"); g.c.exp["legal"] = 9; g.c.record = 0; g.jd.know = 60; XCTAssertTrue(g.judCan(0)); g.c.money = 1_000_000; XCTAssertNotNil(g.judAction("seat|0").ask); XCTAssertEqual(g.judAction("run|0").ask?.forms.first?.names.count, 4)
+        var tries = 0; while !g.onBench && tries < 60 { tries += 1; g.c.yr = YearFlags(); XCTAssertTrue(g.judAction("apply|0|1", [3]).ok) }
+        XCTAssertTrue(g.onBench); XCTAssertTrue(g.teamOf().isEmpty); XCTAssertEqual(g.popularity, g.judLiked); XCTAssertEqual(g.judToday.count, 7); XCTAssertEqual(g.page("judge").blocks.count > 8, true)
+        g.c.st.energy = 100; XCTAssertTrue(g.judAction("auto|1").ok); XCTAssertTrue(g.judToday.isEmpty)
+        for i in 0..<4 { XCTAssertNotNil(g.judAction("staff|\(i)").ask); XCTAssertTrue(g.judAction("staffdo|\(i)|t").ok); g.jd.staff[i].rel = 80; _ = g.judAction("staffdo|\(i)|h") }
+        XCTAssertNotNil(g.judAction("bar|0").ask); XCTAssertTrue(g.judAction("meet").ok)
+        quiet(g); XCTAssertTrue(g.devJudge("term").ok); XCTAssertEqual(g.s.pending?.choices.count, 4); g.choose(0); XCTAssertNil(g.s.pending)
+        // Old saves: a plain Judge job becomes a seat.
+        bench(g, 0); g.c.job!.bench = nil; g.c.jud = nil; g.judYear(); XCTAssertTrue(g.onBench); XCTAssertGreaterThanOrEqual(g.jd.know, 40)
+        // Ten years of real birthdays.
+        g.s.rng = Mulberry(seed: 77); for _ in 0..<12 where g.c.alive && g.onBench { quiet(g); g.c.st.health = 90; g.c.st.energy = 100; _ = g.judAction("auto|1"); g.ageUp(); while let p = g.s.pending { g.choose(p.choices.first { $0.ok }!.id) }; g.s.courtCase = nil }
+        XCTAssertGreaterThan(g.jd.yrs.reduce(0, +), 0); bench(g, 1); g.c.record = 1; g.judYear(); XCTAssertFalse(g.onBench)
+        bench(g, 1); g.c.age = 74; quiet(g); g.c.age = 75; g.judYear(); XCTAssertTrue(g.c.retired); XCTAssertGreaterThan(g.c.pension, 0); XCTAssertTrue(g.lifeAccomplishments().contains { $0.contains("on the bench") })
+        _ = try JSONDecoder().decode(Character.self, from: JSONEncoder().encode(g.c))
     }
 }
 private extension Result { var buttonsPitch: Bool { ask?.buttons.contains { $0.1.hasPrefix("pitch") } ?? false } }

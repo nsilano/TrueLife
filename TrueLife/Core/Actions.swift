@@ -134,7 +134,7 @@ extension Game {
     }
     func meditate() -> Result {
         calm(ri(10, 16)); glow(2); add("mood", ri(1, 3))
-        return R(pickS(["You meditated for an hour and felt your shoulders drop.", "You went to a yoga class and stretched out the stress.", "You sat quietly by the water and cleared your head."]))
+        return R(pickS(c.age < 13 ? ["You lay in the grass and watched the clouds go by.", "You took slow, deep breaths until your body felt calm.", "You curled up in a quiet corner with a blanket."] : ["You meditated for an hour and felt your shoulders drop.", "You went to a yoga class and stretched out the stress.", "You sat quietly by the water and cleared your head."]))
     }
     func rest() -> Result {
         if c.yr.rested { return NO("You've already taken it easy this year.") }
@@ -212,7 +212,7 @@ extension Game {
     func study() -> Result {
         let a = c.age; learn(Double(ri(1, 2))); add("smarts", ri(0, 2))
         let sch = inSchool || inCollege; if sch { c.ed.grades = clamp(c.ed.grades + ri(2, 6)) }
-        return R(pickS(a < 13 ? ["You read a whole chapter book by yourself.", "You practiced your times tables.", "You read about dinosaurs for hours."] : sch ? ["You hit the books hard.", "You studied at the library until closing.", "You made flashcards for everything."] : ["You took an online course.", "You read a thick book on history.", "You learned some basics of a new language."]))
+        return R(pickS(a < 7 ? ["You looked through a big picture book and named every animal.", "You practiced writing your own name.", "You counted all the way to twenty."] : a < 13 ? ["You read a whole chapter book by yourself.", "You practiced your times tables.", "You read about dinosaurs for hours."] : sch ? ["You hit the books hard.", "You studied at the library until closing.", "You made flashcards for everything."] : ["You took an online course.", "You read a thick book on history.", "You learned some basics of a new language."]))
     }
 
     // MARK: Fun
@@ -254,15 +254,15 @@ extension Game {
     }
     func volunteer() -> Result {
         add("karma", ri(4, 8)); add("mood", ri(2, 4)); glow(2); if ch(0.3) { add("charm", 1) }
-        return R(pickS(["You volunteered at a soup kitchen.", "You spent a weekend cleaning up the beach.", "You helped build a house for a family in need.", "You read to kids at the library."]))
+        return R(pickS(["You volunteered at a soup kitchen.", "You spent a weekend cleaning up the beach.", c.age < 16 ? "You packed food boxes for families in need." : "You helped build a house for a family in need.", "You read to kids at the library."]))
     }
     func hobby(_ k: String) -> Result {
         let H = T("HOBBIES")[k]; if H.isNull { return NO("Pick a hobby.") }
         let skill = c.skills[k] ?? 0
         let talent: Double = k == "coding" || k == "writing" ? Double(c.st.smarts) : k == "sports" ? Double(c.fit) : k == "music" ? Double(c.st.smarts + c.st.charm) / 2 : 60
-        let gain = max(2, jsRound(4 + talent / 15 - Double(skill) / 20 + Double(ri(-1, 2))))
-        if k == "writing" { writeGain(gain) } else { c.skills[k] = min(100, skill + gain) }
-        if k == "music" && c.items.contains(where: { $0.instr == true }) { c.skills["music"] = min(100, c.skills["music"]! + 2) }
+        let own = k == "music" && c.items.contains(where: { $0.instr == true }) ? 2 : 0
+        let gain = max(2, jsRound(4 + talent / 15 - Double(skill) / 20 + Double(ri(-1, 2)))) + own
+        if k == "writing" { writeGain(gain) } else { learnTo(&c.skills[k, default: 0], gain) }
         add("mood", H["mood"].intOpt ?? 1); calm(5)
         if H["charm"].int > 0 && ch(0.4) { add("charm", H["charm"].int) }
         if H["learn"].int > 0 { learn(Double(H["learn"].int)) }
@@ -270,7 +270,9 @@ extension Game {
         if H["health"].int > 0 { add("health", H["health"].int) }
         var m = pickS(H["lines"].strings); let sk = c.skills[k]!
         if sk >= 80 && ch(0.2) { m += " People say you're genuinely gifted at \(H["name"].string.lowercased())." }
-        return R(m + " (\(H["name"].string) skill \(sk))")
+        let name = H["name"].string
+        if sk > skill { return R(m + " (\(name) skill +\(sk - skill), now \(sk))") }
+        return R(m + (sk >= 100 || k == "writing" && writeRoom == 0 ? "" : " " + Game.learnNone) + " (\(name) skill \(sk))")
     }
     /// Private jet option on vacations: an owned jet your hired pilot is certified for. Tier key is "jet<garage index>".
     public var jetTrips: [(g: GarageItem, i: Int)] {
@@ -692,7 +694,7 @@ extension Game {
             else { var q = p; q.v2 = true; return resolveTrial(q, 1) }
         } else { write("You were assigned a public defender.") }
         let sevHit = hi <= 0 ? -0.05 : hi <= 1 ? 0 : hi <= 8 ? 0.04 : hi <= 20 ? 0.1 : 0.16
-        let chance = D.chance - sevHit + Double(c.st.smarts - 50) / 400 + Double(c.st.charm - 50) / 600 - 0.05 * Double(min(4, c.record - 1))
+        let chance = D.chance - sevHit + Double(c.st.smarts - 50) / 400 + Double(c.st.charm - 50) / 600 + Double(c.karma - 50) / 600 - 0.05 * Double(min(4, c.record - 1))
         if ch(max(0.03, chance)) {
             write(k == 2 ? "Your lawyer tore the prosecution apart. The charges were dismissed!" : k == 1 ? "Your lawyer found a hole in the case. The charges were dropped." : "Against the odds, the jury found you not guilty!")
             add("mood", 10); c.record = max(0, c.record - 1); crimeResult("Charges dismissed"); verdict = (k == 0 ? "Not Guilty!" : "Charges Dismissed!", "yes"); return
@@ -822,7 +824,7 @@ extension Game {
         return act(0) {
             c.job!.asked = true
             let p = j.perf >= 60 ? 0.2 + Double(j.perf - 60) / 80 + Double(j.yal) * 0.05 : 0.04
-            let pr = p + bonus
+            let pr = (p + bonus) * swing("promo", 0.6)
             if ch(pr) {
                 let ot = jobTitle(j), os = j.salary
                 c.job!.level += 1; c.job!.yal = 0; c.job!.salary = Int(Double(j.salary) * 1.3); add("mood", 8); glow(3)

@@ -9,7 +9,7 @@ extension Game {
     public static let workActionOrder = ["befriend", "compliment", "convo", "deal", "gift", "insult", "prank", "promotion", "raise", "rumor", "seduce", "spend"]
 
     func mkTeamMember(_ j: Job, boss: Bool) -> Person {
-        var p = mkPerson(boss ? "boss" : "coworker", nil, boss ? ri(30, 58) : ri(19, 62), nil, boss ? ri(30, 55) : ri(25, 62))
+        var p = mkPerson(boss ? "boss" : "coworker", nil, boss ? ri(30, 58) : ri(19, 62), nil, clamp((boss ? ri(30, 55) : ri(25, 62)) + jsRound(12 * pull("popular"))))
         p.occ = boss ? "Supervisor" : j.titles[ri(0, min(j.titles.count - 1, j.level + 1))]
         return p
     }
@@ -21,7 +21,7 @@ extension Game {
     }
     /// The job's team, created on first look (older saves have none).
     @discardableResult public func teamOf() -> [Person] {
-        guard var j = c.job else { return [] }
+        guard var j = c.job, j.bench != true else { return [] }
         if j.team?.isEmpty ?? true { j.team = makeTeam(j); c.job = j }
         if c.job?.hours == nil { c.job?.hours = "normal" }
         return c.job?.team ?? []
@@ -29,6 +29,7 @@ extension Game {
     public var boss: Person? { teamOf().first { $0.rel == "boss" } }
     public func isTeam(_ p: Person?) -> Bool { p?.rel == "boss" || p?.rel == "coworker" }
     public var popularity: Int {
+        if onBench { return judLiked }
         let t = teamOf().filter { $0.rel == "coworker" }
         return t.isEmpty ? 0 : jsRound(Double(t.reduce(0) { $0 + $1.close }) / Double(t.count))
     }
@@ -39,8 +40,9 @@ extension Game {
     }
     func tickTeam() {
         guard c.job != nil else { return }
+        let liked = pull("popular") * 4
         for p in teamOf() {
-            mutate(p.id) { $0.age += 1; $0.close = clamp($0.close + ri(-4, 2) + ($0.close < 40 ? 1 : 0)) }
+            mutate(p.id) { $0.age += 1; $0.close = clamp($0.close + ri(-4, 2) + ($0.close < 40 ? 1 : 0) + drift(liked)) }
             if ch(p.rel == "boss" ? 0.06 : 0.12) { dropMember(p.id) }
         }
     }
@@ -151,7 +153,7 @@ extension Game {
             return act(0) {
                 c.job!.raised = true
                 let pr = c.job!.perf >= 60 ? 0.2 + Double(c.job!.perf - 60) / 120 + Double(p.close - 50) / 300 : 0.05
-                if ch(pr) {
+                if ch(pr * swing("promo", 0.6)) {
                     let k = ri(4, 10), os = c.job!.salary; c.job!.salary = jsRound(Double(c.job!.salary) * Double(100 + k) / 100); add("mood", 6)
                     return R("\(n) approved a \(k)% raise! You now earn \(Fmt.money(c.job!.salary)) a year.", modal: payModal("raise", c.job!, jobTitle(c.job!), os))
                 }

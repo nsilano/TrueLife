@@ -15,14 +15,17 @@ extension Game {
     public var writeSkill: Int { c.skills["writing"] ?? 0 }
     /// What your pages are worth: mostly practice, with a head start for natural writers.
     var writeTalent: Int { clamp(Double(writeSkill) * 0.85 + Double(knack) * 0.2) }
-    /// How much writing skill practice can still add this year. Natural writers learn faster, and it slows down near the top.
-    public var writeRoom: Int { max(0, min(100 - writeSkill, (writeSkill >= 70 ? 4 : 7) + jsRound(Double(knack) / 20) - yrCount("writeUp"))) }
+    /// How much writing skill practice can still add this year. Natural writers and the young learn faster, and it slows down near the top.
+    public var writeRoom: Int {
+        let base = (writeSkill >= 70 ? 4 : 7) + jsRound(Double(knack) / 20)
+        return max(0, min(100 - writeSkill, max(1, jsRound(Double(base) * learnMul())) - yrCount("writeUp")))
+    }
     /// Adds practice within the yearly limit and says what happened.
     @discardableResult func writeGain(_ n: Int) -> String {
-        let g = min(writeRoom, n)
+        let room = writeRoom, g = min(room, learnGain(Double(n)))
         for _ in 0..<max(0, g) { yrBump("writeUp") }
         c.skills["writing"] = writeSkill + g
-        return g > 0 ? " Writing skill +\(g)." : writeSkill >= 100 ? "" : " You've learned all you can about writing this year."
+        return g > 0 ? " Writing skill +\(g)." : writeSkill >= 100 ? "" : room > 0 ? " " + Game.learnNone : " You've learned all you can about writing this year."
     }
     /// id, title, what it's for, youngest age, energy, times a year
     public static let writeActs: [(id: String, title: String, sub: String, min: Int, energy: Int, lim: Int)] = [

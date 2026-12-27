@@ -112,6 +112,17 @@ extension Game {
     }
     public func dirKind(_ tv: Bool, _ tier: Int) -> String { tv ? (tier == 1 ? "Small series" : tier == 2 ? "Network series" : "Flagship series") : T("DIR")["tier"][tier].string }
     var dirTitle: String { ((c.dir?.renown ?? 0) >= 50 || (c.dir?.rep ?? 0) >= 80 ? "Famous " : "") + "Movie Director" }
+    /// What a workshop teaches before age counts: sharp minds take in more.
+    var dirClassUp: Int { c.st.smarts >= 70 ? 6 : c.st.smarts < 35 ? 4 : 5 }
+    /// Practice on film craft, up to a cap. Returns the points gained.
+    @discardableResult func dirLearn(_ n: Int, _ top: Int) -> Int {
+        guard var sk = c.dir?.skill else { return 0 }
+        let up = learnTo(&sk, n, top: top); c.dir?.skill = sk; return up
+    }
+    func dirUp(_ up: Int, _ top: Int = 101) -> String {
+        let sk = c.dir?.skill ?? 0
+        return up > 0 ? " Film craft +\(up), now \(sk)/100." : sk >= top ? " Film craft stays at \(sk)/100." : " " + Game.learnNone
+    }
     func dirRep(_ n0: Double, _ cap: Int = 100) {
         guard let rep = c.dir?.rep else { return }
         var n = n0
@@ -414,9 +425,9 @@ extension Game {
         let flop = p.tier > 0 && (p.tv ? pop < 35 : own ? Double(profit) < -0.4 * Double(spent) : Double(box) < Double(p.budget) * 0.9), hit = p.tier > 0 && !flop && (p.tv ? pop >= 70 : profit > 0 && (!own || pop >= 50))
         let bonus = hit ? p.bonus ?? 0 : 0, pay = own ? max(0, net) : p.fee + share + bonus
         // Only profit is income: getting your own money back isn't taxed.
-        if own { c.money = max(0, c.money + got + jsRound(Double(p.budget - spent) * mine)) } else { c.money += pay }
+        if own { c.money = max(min(0, c.money), c.money + got + jsRound(Double(p.budget - spent) * mine)) } else { c.money += pay }
         c.dirPay = (c.dirPay ?? 0) + pay
-        c.dir?.skill = clamp(d0.skill + max(1, jsRound(Double(p.tier > 0 ? 6 : 4) * (1 - Double(d0.skill) / 125))))
+        var craft = d0.skill; learnTo(&craft, max(1, (p.tier > 0 ? 6 : 4) * (1 - Double(d0.skill) / 125))); c.dir?.skill = craft
         // Reputation follows the reviews and whether the backers got their money back.
         let ratio = Double(profit) / Double(spent)
         let back: Double = p.tier == 0 ? 0 : p.tv ? Double(pop - 50) / 9 : profit > 0 ? min(7, 2 + ratio * 3) : max(-7, -2 + ratio * 6)
@@ -492,7 +503,7 @@ extension Game {
         cr.perf = m.perf; cr.critical = k.q; cr.pop = k.pop; cr.genre = p.genre; cr.rate = p.tv ? jsRound(Double(m.pay) / Double(max(1, p.eps))) : m.pay; cr.cut = 0; cr.fee = 0; cr.part = "Your own lead"; cr.studio = p.studio
         if p.tv { cr.season = p.season; cr.episodes = p.eps; cr.retention = k.pop; cr.impact = k.q; cr.renewed = renewed } else { cr.box = k.box; cr.budget = p.budget; cr.share = 0; cr.sharePay = 0 }
         cr.audience = aud; if p.tv { cr.viewers = 25000 + 2200 * aud * aud }; if k.flop { cr.flop = true }
-        c.money += m.pay; a.skill = clamp(a.skill + 3); a.credits.insert(cr, at: 0)
+        c.money += m.pay; learnTo(&a.skill, 3); a.credits.insert(cr, at: 0)
         if p.tier > 0 {
             if k.flop { a.renown = max(0, a.renown - 1) } else { actorRecognition(&a, role: cr.role, impact: k.pop, net: max(1, m.pay)) }
             if m.perf >= 75, k.q >= 75, k.pop >= 65, ch(awardNominationChance("mine", m.perf, k.q, aud, actRep(a), fame)) {
@@ -653,19 +664,19 @@ extension Game {
             if yrCount("dirClass") < 2 && d.skill < 60 { b.append(("Take a workshop", "class")) }
             if yrCount("dirAssist") == 0 && !dirShooting && c.age >= 16 { b.append(("Assist on a set", "assist")) }
             return dirAsk("Learn the Craft", "Study it in a classroom, or carry coffee and watch how it's really done.",
-                [("Workshop", Fmt.money(Pr.px(600)) + " · craft +5"), ("Assist on a set", "Earn \(Fmt.money(Pr.px(9000))) · craft +6"), ("Workshops left", "\(max(0, 2 - yrCount("dirClass"))) this year")], b + [back],
+                [("Workshop", Fmt.money(Pr.px(600)) + " · craft " + learnText(dirClassUp).lowercased()), ("Assist on a set", "Earn \(Fmt.money(Pr.px(9000))) · craft " + (d.skill >= 70 ? "+0" : learnText(6).lowercased())), ("Workshops left", "\(max(0, 2 - yrCount("dirClass"))) this year")], b + [back],
                 meters: [("Film craft", d.skill)], warn: d.skill >= 60 ? "Workshops can't teach you any more. Only making films will." : "")
         case "class":
             let cost = Pr.px(600)
             if yrCount("dirClass") >= 2 || d.skill >= 60 { return dirNo("There's no workshop left for you this year.") }
             if c.money < cost { return dirNo("You need \(Fmt.money(cost)) for a workshop.") }
-            c.money -= cost; yrBump("dirClass"); let sk = min(60, d.skill + (c.st.smarts >= 70 ? 6 : c.st.smarts < 35 ? 4 : 5)); c.dir?.skill = sk
-            return dirDone("Workshop", pickS(["You spent a week learning where to put the camera.", "You learned to edit, mostly by ruining things.", "You took apart a famous scene, shot by shot."]) + " Film craft is now \(sk)/100.")
+            c.money -= cost; yrBump("dirClass"); let up = dirLearn(dirClassUp, 60)
+            return dirDone("Workshop", pickS(["You spent a week learning where to put the camera.", "You learned to edit, mostly by ruining things.", "You took apart a famous scene, shot by shot."]) + dirUp(up))
         case "assist":
             if yrCount("dirAssist") > 0 || dirShooting || c.age < 16 { return dirNo("You can't take a set job right now.") }
-            yrBump("dirAssist"); let pay = Pr.px(9000), good = ch(0.5 + Double(c.st.charm - 50) / 200), sk = max(d.skill, min(70, d.skill + 6))
-            c.money += pay; c.dirPay = (c.dirPay ?? 0) + pay; c.dir?.skill = sk; add("stress", 4); if good { dirRep(2, 20) }
-            return dirDone("Assistant on set", pickS(["You fetched coffee for four months and watched everything.", "You held a light until your arm shook, and learned why it was there.", "You kept the call sheet, the peace and a list of every mistake."]) + " You earned \(Fmt.money(pay))." + (good ? " The director remembered your name." : "") + " Film craft is now \(sk)/100.")
+            yrBump("dirAssist"); let pay = Pr.px(9000), good = ch(0.5 + Double(c.st.charm - 50) / 200)
+            c.money += pay; c.dirPay = (c.dirPay ?? 0) + pay; let up = dirLearn(6, 70); add("stress", 4); if good { dirRep(2, 20) }
+            return dirDone("Assistant on set", pickS(["You fetched coffee for four months and watched everything.", "You held a light until your arm shook, and learned why it was there.", "You kept the call sheet, the peace and a list of every mistake."]) + " You earned \(Fmt.money(pay))." + (good ? " The director remembered your name." : "") + dirUp(up, 70))
         case "short":
             if let p = d.proj { return dirNo("Finish \(p.title) first.") }
             if c.money < Pr.px(2000) { return dirNo("Even a short film costs \(Fmt.money(Pr.px(2000))).") }

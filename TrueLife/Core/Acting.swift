@@ -346,7 +346,7 @@ extension Game {
         let qualityRenewal = eligible && ch(seriesRenewalChance(show.season, impact, retention, critical))
         let external = eligible && ch(0.15), renewed = qualityRenewal && !external
         let cancelReason = external ? pickS(["The network cut its programming budget.", "The studio lost its financing.", "The distributor pulled out of the next season.", "New network leadership dropped the show."]) : ""
-        c.money += net; a.skill = clamp(a.skill + 4); actorProfessional(&a,show.perf,bond)
+        c.money += net; learnTo(&a.skill, 4); actorProfessional(&a,show.perf,bond)
         var credit = ActorCareer.Credit(title: show.title, role: show.role, age: c.age, net: net, perf: show.perf, season: show.season,
                                impact: impact, retention: retention, episodes: show.episodes, rate: show.rate, fee: fee, renewed: uni ? nil : renewed, critical: critical, genre: show.genre, part: show.part, studio: show.studio, cut: show.cut)
         credit.audience = credit.audienceScore; credit.viewers = credit.averageViewers; credit.lin = show.lin
@@ -401,7 +401,7 @@ extension Game {
         let box = jsRound(Double(m.budget) * mult), flop = Double(box) < Double(m.budget) * 0.9
         let share = (box * m.share + 50) / 100, gross = m.rate + share
         let fee = (gross * m.cut + 50) / 100, net = gross - fee
-        a.film = nil; c.money += net; a.skill = clamp(a.skill + 4); actorProfessional(&a,m.perf,bond)
+        a.film = nil; c.money += net; learnTo(&a.skill, 4); actorProfessional(&a,m.perf,bond)
         var credit = ActorCareer.Credit(title:m.title,role:m.role,age:c.age,net:net,perf:m.perf,rate:m.rate,fee:fee,critical:critical,pop:pop,box:box,budget:m.budget,share:m.share,sharePay:share,genre:m.genre,part:m.part,studio:m.studio,cut:m.cut)
         credit.audience = credit.audienceScore; credit.lin = m.lin
         if m.voice == true { credit.voice = true; credit.fmt = m.fmt }
@@ -445,6 +445,11 @@ extension Game {
         if let x = a.film { records.append((actorNameKey(x.voice == true ? "voice" : "film",x.lin?.root ?? x.title),x.part)) }
         for x in a.fr ?? [] { records.append((actorNameKey(x.tv ? "tv" : x.voice == true ? "voice" : "film",x.root),x.part)) }
         return records
+    }
+    /// Puts an older save right when it is opened.
+    public func tidyOldSave() {
+        repairActorNames()
+        c.conds.removeAll { !Game.condAge($0, c.age) } // small children used to be able to get anxiety or depression
     }
     public func repairActorNames() {
         guard var a = c.actor else { return }
@@ -623,6 +628,7 @@ extension Game {
             if op == "lesson" {
                 let desc = !kid ? "Build your acting skill with a scene coach." : par.isEmpty ? "No parent is available to help pay." : approved ? "Your parents support your acting career and will pay for up to three lessons each year until you turn 18." : declined ? "Your parents have declined to fund more lessons this year." : c.money < cost ? "Ask your parents to support your acting training until you turn 18. They may say no." : "Pay yourself or ask your parents to support your acting training."
                 var rows = [("Session",Fmt.money(cost)),("Your money",Fmt.money(max(0,c.money))),("Remaining",String(3-yrCount("actingClass")))]
+                if a.skill < 100 { rows.insert(("Skill gain at \(c.age)", learnText(6)), at: 1) }
                 if kid { rows.append(("Family spending",Fmt.money(a.familyPaid ?? 0))) }
                 var buttons: [(String,String)] = []
                 if !kid { buttons.append(("Pay and train","train")) }
@@ -643,8 +649,8 @@ extension Game {
                 if c.money < cost { return NO("You need \(Fmt.money(cost)) to attend.") }
                 c.money -= cost
             }
-            yrBump("actingClass"); a.skill = clamp(a.skill + 6)
-            return R((parentPay ? (approved ? "Your parents paid " : "Your parents agreed to support your acting training until you turn 18 and paid ") : "You paid ") + "\(Fmt.money(cost)) for scene study. Acting skill is now \(a.skill)/100.", title: "Acting class")
+            yrBump("actingClass"); let up = learnTo(&a.skill, 6)
+            return R((parentPay ? (approved ? "Your parents paid " : "Your parents agreed to support your acting training until you turn 18 and paid ") : "You paid ") + "\(Fmt.money(cost)) for scene study. " + (up > 0 ? "Acting skill +\(up), now \(a.skill)/100." : Game.learnNone), title: "Acting class")
         }
         if op.hasPrefix("contact:") || op.hasPrefix("contactDo:") {
             let action = String(op.split(separator:":").last ?? "")
@@ -661,7 +667,8 @@ extension Game {
             guard accepted else { p.close = clamp(p.close - 3); c.people[i] = p; return R(p.first + " wasn't interested today.",title:"Not this time",tone:"no") }
             p.close = clamp(p.close + (["mentor":10,"rival":-15,"askout":12,"befriend":12,"compliment":7,"talk":6,"gift":9,"hookup":7,"insult":-15,"rehearse":8,"spend":10][action] ?? 0))
             if ["mentor","rival","befriend","askout"].contains(action) { p.kept = true }
-            if action == "mentor" { p.actorRelation = "Mentor"; a.skill = clamp(a.skill+4); a.rep = clamp(actRep(a)+2) }
+            var taught = 0
+            if action == "mentor" { p.actorRelation = "Mentor"; taught = learnTo(&a.skill, 4); a.rep = clamp(actRep(a)+2) }
             if action == "rival" { p.actorRelation = "Rival"; a.rep = clamp(actRep(a)-2) }
             if action == "befriend" { p.rel = "friend"; s.friendsMade += 1 }
             if action == "askout" { p.rel = "partner"; p.met = c.age; p.income = Pr.px(25000 + ri(0,45000)) }
@@ -669,11 +676,11 @@ extension Game {
                 let increase = p.close >= 50 ? 7 : 4
                 if (a.film == nil || projFocus != "film"), var show = a.show { show.perf = clamp(show.perf + increase); show.teamRehearsals = min(6, (show.teamRehearsals ?? 0) + 1); a.show = show }
                 else if var film = a.film { film.perf = clamp(film.perf + increase); film.teamRehearsals = min(6, (film.teamRehearsals ?? 0) + 1); a.film = film }
-                a.skill = clamp(a.skill + 1)
+                learnTo(&a.skill, 1)
             }
             c.people[i] = p
             let msg = label + " · " + p.first + ". Relationship \(p.close)/100."
-            return R(msg + (action == "rehearse" ? " Performance \((projFocus == "film" && a.film != nil ? a.film?.perf : a.show?.perf ?? a.film?.perf) ?? 0)/100." : ""),title:label,tone:action == "insult" ? "no" : "yes")
+            return R(msg + (action == "mentor" ? (taught > 0 ? " Acting skill +\(taught), standing +2." : " Standing +2.") : "") + (action == "rehearse" ? " Performance \((projFocus == "film" && a.film != nil ? a.film?.perf : a.show?.perf ?? a.film?.perf) ?? 0)/100." : ""),title:label,tone:action == "insult" ? "no" : "yes")
         }
         if op == "keep" {
             guard let i = c.people.firstIndex(where: { $0.id == key && $0.alive && $0.rel == "cast" }) else { return NO("That person is unavailable.") }
@@ -748,7 +755,7 @@ extension Game {
                 let cost = Pr.px(300)
                 if yrCount("vlesson") >= 2 { return NO("No voice lessons left this year.") }
                 if c.money < cost { return R("You need \(Fmt.money(cost)) for a lesson.", title: "Too expensive", tone: "no") }
-                c.money -= cost; yrBump("vlesson"); awardPrep = min(4, awardPrep + 1); perf = clamp(perf + 7); a.skill = clamp(a.skill + 1)
+                c.money -= cost; yrBump("vlesson"); awardPrep = min(4, awardPrep + 1); perf = clamp(perf + 7); learnTo(&a.skill, 1)
                 return R("Your coach worked on your range. Performance is now \(perf)/100.", title: "Voice lesson", tone: "yes")
             }
             if op == "practicePrompt" || op == "developPrompt" {
@@ -756,7 +763,7 @@ extension Game {
                 return ask(practice ? "Practice lines" : "Develop your character",practice ? "Set aside time to work through your scenes." : "Study your character's motivations and try a new approach.",[],[("Start",practice ? "practice" : "develop"),("Cancel","cancel")],"On set",[("Performance",perf)])
             }
             if op == "practice", yrCount(projectUseKey("lines", tv)) < 3 {
-                yrBump(projectUseKey("lines", tv)); awardPrep = min(4, awardPrep + 1); perf = clamp(perf + 9); a.skill = clamp(a.skill + 1); add("stress", 3)
+                yrBump(projectUseKey("lines", tv)); awardPrep = min(4, awardPrep + 1); perf = clamp(perf + 9); learnTo(&a.skill, 1); add("stress", 3)
                 return R("You practiced as \(part). Performance is now \(perf)/100. Stress +3.",title:"Lines rehearsed")
             }
             if op == "develop", yrCount(projectUseKey("developTV", tv)) == 0 {
@@ -909,7 +916,7 @@ extension Game {
             return R("You joined \(r.title). Develop your role and rehearse before aging up. The film releases and pays next year.",title:"Contract signed")
         }
         c.money += net
-        a.skill = clamp(a.skill + 3)
+        learnTo(&a.skill, 3)
         actorRecognition(&a, role:r.role, impact:(r.score + a.skill) / 2, net:net)
         a.credits.insert(.init(title: r.title, role: r.role, age: c.age, net: net, perf:a.skill, rate:r.rate, fee:fee, genre:r.genre, part:r.job, studio:r.studio, cut:cut), at: 0)
         let episodes = tv ? " for \(r.episodes) episodes" : ""

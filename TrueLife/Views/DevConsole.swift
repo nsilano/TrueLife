@@ -19,6 +19,11 @@ struct DevConsole: View {
                 .background(Theme.panel, in: RoundedRectangle(cornerRadius: 8))
         }.buttonStyle(.plain)
     }
+    private func pickMenu(_ t: String, _ items: [(String, String)], _ f: @escaping (String) -> Void) -> some View {
+        Menu { ForEach(items, id: \.0) { x in Button(x.1) { f(x.0) } } } label: {
+            Text(t).font(Theme.font(14, .semibold)).foregroundStyle(Theme.text).padding(.horizontal, 12).padding(.vertical, 8).background(Theme.panel, in: RoundedRectangle(cornerRadius: 8))
+        }
+    }
     private func head(_ t: String) -> some View {
         Text(t.uppercased()).font(Theme.font(12, .bold)).foregroundStyle(Theme.yellow).padding(.top, 8)
     }
@@ -54,6 +59,30 @@ struct DevConsole: View {
                 Toggle("Stay healthy on the way (no dying)", isOn: $safe).font(Theme.font(14)).foregroundStyle(Theme.text)
                 Text("Events on the way are auto-answered with the first available choice.").font(Theme.font(12)).foregroundStyle(Theme.muted)
 
+                head("Stats")
+                Text(Game.devStats.map { "\($0.name) \(g.statNow($0.key))" }.joined(separator: " · ") + (store.c.statDev != nil ? " · held" : "")).font(Theme.font(12)).foregroundStyle(Theme.muted)
+                FlowRow {
+                    ForEach([("lo", "Low"), ("mid", "Average"), ("hi", "High")], id: \.0) { l in chip("All \(l.1.lowercased())") { go { g.devStat("all", l.0) } } }
+                    ForEach(Game.devStats, id: \.key) { x in
+                        chip("\(x.name) low") { go { g.devStat(x.key, "lo") } }
+                        chip("\(x.name) high") { go { g.devStat(x.key, "hi") } }
+                    }
+                    chip(store.c.statDev != nil ? "Let stats move" : "Hold stats here") { go { g.devHold() } }
+                    chip("New classmates or coworkers") { go { g.devCrowd() } }
+                }
+                FlowRow {
+                    chip("Stat prompt that fits") { go { g.devStatEvent("fit") }; if g.s.pending != nil { open = false } }
+                    pickMenu("Pick a stat prompt", g.devStatEvents.map { ($0.id, $0.title ?? $0.id) }) { k in go { g.devStatEvent(k) }; if g.s.pending != nil { open = false } }
+                }
+
+                head("Learning by age")
+                Text("Skill gains at \(g.c.age): \(Int((g.learnMul() * 100).rounded()))% (\(g.learnWord))").font(Theme.font(12)).foregroundStyle(Theme.muted)
+                FlowRow {
+                    chip("Zero every skill") { go { g.devSkills(0) } }
+                    chip("Every skill 50") { go { g.devSkills(50) } }
+                    chip("Classes and energy back") { go { g.devClasses() } }
+                }
+
                 head("Fame")
                 Text("Now: \(g.fameWord) (\(g.fame)/100)\(store.c.fameDev != nil ? " · forced" : "")").font(Theme.font(12)).foregroundStyle(Theme.muted)
                 FlowRow {
@@ -65,6 +94,20 @@ struct DevConsole: View {
                 head("Acting")
                 Text("Acting skill: \(store.c.actor?.skill ?? 0)/100").font(Theme.font(12)).foregroundStyle(Theme.muted)
                 FlowRow { chip("Max acting skill (100%)") { go { g.devActorSkill() } }; chip("Franchise offer") { go { g.devSaga() } }; chip("Max all casting bars") { go { g.devCastBar("all") } }; chip("Zero casting bars") { go { g.devCastBar("none") } }; ForEach(Game.devBars, id: \.0) { b in chip(b.1) { go { g.devCastBar(b.0) } } }; chip("Force child actor event") { go { g.devChildActor(); }; if g.s.pending?.kind == "childactor" { open = false } } }
+
+                head("Judge career")
+                Text(store.c.jud.map { "\(g.onBench ? g.jobTitle(store.c.job!) : "Not on the bench") · knowledge \($0.know) · reputation \($0.rep) · trust \($0.trust)" } ?? "Not started").font(Theme.font(12)).foregroundStyle(Theme.muted)
+                FlowRow {
+                    chip("Law degree and bar") { go { g.devJudge("papers") } }
+                    ForEach(0..<4, id: \.self) { r in chip(g.judSeatName(r)) { go { g.devJudge("seat|\(r)") } } }
+                    ForEach([("max", "Max judge bars"), ("docket", "New docket"), ("hears", "Every kind of hearing"), ("term", "End my term"), ("back|appeal", "An appeal comes back"), ("back|truth", "The truth comes out"), ("back|dissent", "My dissent wins"), ("board", "Conduct board")], id: \.0) { x in
+                        chip(x.1) { go { g.devJudge(x.0) }; if g.s.pending != nil { open = false } }
+                    }
+                }
+                HStack {
+                    pickMenu("Add a case", g.devCases) { k in go { g.devJudge("case|" + k) } }
+                    pickMenu("Test of character", g.devTests.enumerated().map { ("\($0.offset)", $0.element) }) { k in go { g.devJudge("test|" + k) }; if g.s.pending != nil { open = false } }
+                }
 
                 head("Social media potential")
                 Text("Now: \(store.c.social.tier.flatMap { Game.socTiers[$0]?.name } ?? "Not rolled yet")\(store.c.social.broke == true ? " · big break used" : "")").font(Theme.font(12)).foregroundStyle(Theme.muted)

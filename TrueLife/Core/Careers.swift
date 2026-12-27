@@ -82,7 +82,7 @@ extension Game {
     }
     public func listings(partTime pt: Bool) -> [JobDef] {
         if (pt ? c.yr.ptl : c.yr.list) == nil {
-            var open = jobs.filter { ($0.req?.exp == nil || jobQualified($0)) && $0.minAge <= c.age && $0.id != c.job?.id && $0.partTime == pt && $0.sector != "military" && $0.sector != "special" }
+            var open = jobs.filter { $0.id != "judge" && ($0.req?.exp == nil || jobQualified($0)) && $0.minAge <= c.age && $0.id != c.job?.id && $0.partTime == pt && $0.sector != "military" && $0.sector != "special" }
             if open.count > 1 { for i in stride(from: open.count - 1, to: 0, by: -1) { let k = ri(0, i); open.swapAt(i, k) } }
             let n = pt ? 12 : 10
             let fit = open.filter { studyFits($0) }.sorted { (jobQualified($0) ? 1 : 0) > (jobQualified($1) ? 1 : 0) }
@@ -122,6 +122,7 @@ extension Game {
     }
     public func applyJob(_ id: String) -> Result {
         guard let j = jobs.first(where: { $0.id == id }) else { return NO("Pick a job.") }
+        if id == "judge" { return NO("Nobody applies for the bench like that. Look under Special Careers, Judge.") }
         if let stop = jobStop(j) { return NO(stop) }
         return act(0) {
             c.yr.applied.append(j.id)
@@ -137,6 +138,7 @@ extension Game {
             if c.st.smarts < j.minSmarts || c.st.charm < j.minCharm { p *= 0.3 }
             if c.record > 0 { p -= 0.08 * Double(min(3, c.record)) }
             if homeKind == "none" { p -= 0.15 }; if c.addict.alcohol > 60 { p -= 0.1 }; if (c.yr.rec ?? []).contains(j.id) { p += 0.2 }
+            p *= 1 + 0.6 * (pull("hired") - 0.35 * edge("smarts") - 0.25 * edge("charm"))
             p += Double(clubCareerBonus(j)) / 100 + schoolEdge.odds
             p = min(0.95, max(0.03, p))
             if !ch(p) { return reject(rejectLine(j, nil, emp), nil) }
@@ -322,7 +324,9 @@ extension Game {
         return nil
     }
     func birth(_ text: String, twins: Bool, dna: [Int]? = nil) -> Result {
-        func baby() -> Person { var b = mkPerson("child", nil, 0, c.last, ri(80, 100)); b.dna = childDna(FaceRef(b), myDna, dna ?? dnaOf(partner)); c.people.append(b); return b }
+        func baby() -> Person { var b = mkPerson("child", nil, 0, c.last, ri(80, 100)); b.dna = childDna(FaceRef(b), myDna, dna ?? dnaOf(partner))
+            let q = partner; func mix(_ mine: Int, _ theirs: Int?) -> Int { clamp(Double(mine + (theirs ?? 50)) / 2 * 0.6 + Double(ri(10, 95)) * 0.4) }
+            b.smarts = mix(c.iq, q?.smarts); b.looks = mix(c.looks, q?.looks); c.people.append(b); return b }
         let b = baby()
         var t = "\(text) You welcomed a baby \(b.g == "male" ? "son" : "daughter")!"
         if twins && ch(0.12) && ppl("child").count < 6 { let b2 = baby(); t += " And a surprise: twins! You also have a \(b.g == b2.g ? "second " : "")\(b2.g == "male" ? "son" : "daughter")." }

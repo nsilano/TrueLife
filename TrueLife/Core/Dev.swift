@@ -29,6 +29,98 @@ extension Game {
         c.fit = 100; c.stress = 0
         return R("Stats maxed out.")
     }
+    // Stats: set any of them low, average or high, hold them there, and open any prompt that depends on them.
+    public static let devStats: [(key: String, name: String)] = [("health", "Health"), ("mood", "Mood"), ("smarts", "Smarts"), ("charm", "Charm"), ("fitness", "Fitness"), ("energy", "Energy"), ("stress", "Stress"), ("karma", "Karma")]
+    func devPut(_ k: String, _ v: Int) {
+        switch k { case "fitness": c.fit = v; case "stress": c.stress = v; case "karma": c.karma = v
+        default: c.st[k] = v; if k == "smarts" { c.iq = v }; if k == "charm" { c.looks = v } }
+        if c.statDev?[k] != nil { c.statDev![k] = v }
+    }
+    /// `k` is a stat or "all"; `lv` is "lo", "mid" or "hi".
+    public func devStat(_ k: String, _ lv: String) -> Result {
+        for x in Game.devStats where k == "all" || k == x.key { devPut(x.key, lv == "mid" ? jsRound(statMid(x.key)) : lv == "hi" ? 95 : x.key == "health" ? 20 : 10) }
+        let word = ["lo": "low", "mid": "average", "hi": "high"][lv] ?? lv
+        return R(k == "all" ? "Every stat is now \(word)." : "\(Fmt.cap(k)) is now \(word) (\(statNow(k))).")
+    }
+    /// Holding keeps every stat where it is now, year after year, to see how a whole life plays with it.
+    public func devHold() -> Result {
+        if c.statDev != nil { c.statDev = nil; return R("Stats move on their own again.") }
+        c.statDev = Dictionary(uniqueKeysWithValues: Game.devStats.map { ($0.key, statNow($0.key)) }); return R("Stats will stay where they are every year.")
+    }
+    public var devStatEvents: [LifeEvent] { events.filter { $0.id.hasPrefix("sx_") || ($0.choices ?? []).contains { $0.only == true } }.sorted { ($0.minAge, $0.title ?? "") < ($1.minAge, $1.title ?? "") } }
+    /// Opens one stat prompt at any age, or with "fit" one that suits this life. It sets the stats it needs and adds the friend, partner, job or car it talks about.
+    public func devStatEvent(_ id: String) -> Result {
+        if !c.alive { return NO("This life is over.") }
+        if c.prison != nil { return NO("Not from prison.") }
+        if s.pending != nil { return NO("Answer the event that's waiting first.") }
+        let fits = devStatEvents.filter { e in eligible(e) && (e.id.hasPrefix("sx_") || (e.choices ?? []).contains { $0.only == true && meets($0.requires) }) }
+        guard let e = id == "fit" ? fits.randomElement() : devStatEvents.first(where: { $0.id == id }) else { return NO(id == "fit" ? "No stat prompt fits this life right now. Set a stat high or low first." : "Pick a prompt.") }
+        let t = tokensOf(e), r = e.requires, job = (r?.hasJob == true || t.contains("boss") || t.contains("coworker")) && c.job == nil, love = (r?.hasPartner == true || t.contains("partner")) && partner == nil, car = (r?.hasCar == true || t.contains("car")) && c.car == nil
+        if (job || love || car) && c.age < 18 { return NO("This one needs you to be 18.") }
+        for q in [r] + (e.choices ?? []).filter({ $0.only == true }).map({ $0.requires }) {
+            for (k, v) in q?.minStats ?? [:] where statNow(k) < v { devPut(k, min(100, v + 10)) }
+            for (k, v) in q?.maxStats ?? [:] where statNow(k) > v { devPut(k, max(0, v - 10)) }
+        }
+        if t.contains("friend") && ppl("friend").isEmpty { addFriend() }
+        if love { c.people.append(mkPartner(loveGender())) }
+        if job, let j = jobs.first(where: { $0.id == "cashier" }) {
+            c.job = Job(id: j.id, titles: j.titles, partTime: false, salary: j.salary, emp: pickS(T("EMP")[j.emp].strings), sector: j.sector, grants: nil, vol: false, mult: j.mult ?? 1.3, promo: j.promo ?? 0.35, danger: nil)
+            c.job!.hours = "normal"; c.job!.since = c.age; teamOf()
+        }
+        if car, let k = T("CARS").pairs.first { c.car = Car(id: k.0, name: k.1["name"].string, mood: k.1["mood"].int, value: k.1["price"].int, cond: 90) }
+        settleFaces()
+        if let miss = t.sorted().first(where: { !canBind($0, e.id) }) { return NO("This one needs a living \(miss).") }
+        present(e); return R("The prompt is open.")
+    }
+    // Judge career
+    func devLaw() {
+        if !hasDeg("jd") { c.ed.degrees.append(Degree(id: "jd", name: "Law Degree", field: "Law", level: 4)) }
+        c.ed.diploma = true; c.lic["law"] = true; c.exp["legal"] = max(c.exp["legal"] ?? 0, 6); _ = jd
+    }
+    public var devCases: [(String, String)] { T("JUD_CASES").array.map { ($0["k"].string, $0["l"][0].string + ": " + $0["k"].string.map { $0.isUppercase ? " " + $0.lowercased() : String($0) }.joined()) } }
+    public var devTests: [String] { JT["eth"].array.map { $0[0].string } }
+    /// `x` is what to do, with a number or name after a bar: papers, seat|2, max, docket, case|barFight, hears, test|3, term, back|appeal, back|truth, back|dissent, board.
+    public func devJudge(_ x: String) -> Result {
+        let w = x.components(separatedBy: "|"), k = w[0], v = w.count > 1 ? w[1] : ""
+        if c.prison != nil { return NO("Get out of prison first.") }; if c.age < 18 { return NO("Jump to age 30 first.") }
+        if k == "papers" { devLaw(); return R("Law degree, bar exam and 6 years of legal work: done.") }
+        if k == "seat" {
+            let r = max(0, min(3, Int(v) ?? 0)), a = JT["need"][r][0].int
+            if c.age < a { return NO("Jump to age \(a) first.") }; if c.age >= 75 { return NO("Judges must step down at 75.") }
+            devLaw(); c.record = 0; jd.know = max(jd.know, [45, 55, 70, 80][r]); jd.rep = max(jd.rep, [35, 50, 65, 80][r]); judSeatTake(r)
+            return R("You are now \(Fmt.aOrAn(judSeatName(r))) \(judSeatName(r)).")
+        }
+        if k == "max" { judBar(); jd.know = 100; jd.rep = 100; jd.trust = 100; jd.cc = 0; for i in jd.bar.indices { jd.bar[i].rel = 100 }; for i in jd.staff.indices { jd.staff[i].rel = 100 }; return R("Judge bars are maxed out.") }
+        if !onBench { return NO("Take a seat on the bench first.") }
+        let low = NO("Only local and trial judges hear these. Take one of those seats."), busy = NO("Answer the event on screen first.")
+        switch k {
+        case "docket": jd.docket = []; c.yr = YearFlags(); judDocket(); return R("New docket, and every yearly limit is reset.")
+        case "case": if judRank > 1 { return low }; let q = judCase(judRank, v); jd.docket.insert(q, at: 0); return R("Added \(judName(q)) to your trials.")
+        case "hears": if judRank > 1 { return low }; for t in ["bail", "war", "vio", "fta", "cont"] { judHearing(t) }; var n = 0; for _ in 0..<60 where n < 3 { if judHearing("hear") { n += 1 } }; return R("Added one of every kind of hearing.")
+        case "test": if s.pending != nil { return busy }; judTest(max(0, min(JT["eth"].array.count - 1, Int(v) ?? 0))); return R("Test of character sent.")
+        case "term": if s.pending != nil { return busy }; if JT["term"][judRank].int == 0 { return NO("Supreme Court seats have no term.") }; judTerm(); return R("Your term is up.")
+        case "back":
+            var W = jd.wait.first { $0.k == v }
+            if W == nil, v == "dissent", let i = jd.legacy.first(where: { !$0.win })?.i { W = JudWait(k: v, due: 0); W!.i = i }
+            if W == nil, v != "dissent", let e = jd.log.first(where: { ["G", "L"].contains($0.v) }) { W = JudWait(k: v, due: 0, id: e.id, p: jd.people.first { $0.n == e.n }?.id, t: e.t, r: pickS(["new", "sent", "harm", "ok"]), v: e.v, wrong: ch(0.5), g: e.v == "G", x: "A box of old files turned up, and the last page settled it.") }
+            guard var z = W else { return NO(v == "dissent" ? "Lose a vote on the Supreme Court first." : "Convict someone first.") }
+            z.due = c.age; let keep = jd.wait.filter { $0 != W }; jd.wait = [z]; judLater(); jd.wait = keep; return R("It came back. Look at your life story.")
+        default: jd.cc = max(3, jd.cc); jd.ccAge = nil; for _ in 0..<40 where jd.ccAge == nil && onBench { judCommission() }; return R("The conduct board has ruled.")
+        }
+    }
+    /// New classmates or coworkers, so popularity starts again from the stats you have now.
+    public func devCrowd() -> Result {
+        if inSchool || inCollege { c.ed.mates = nil; schoolPeople(); return R("New classmates. Popularity is now \(schoolPopularity).") }
+        if let j = c.job { c.job!.team = makeTeam(j); return R("New coworkers. Popularity is now \(popularity).") }
+        return NO("You need to be in school or have a job.")
+    }
+    /// For testing how age slows learning: put every skill at the same level, and give this year's classes back.
+    public func devSkills(_ n: Int) -> Result {
+        for k in c.skills.keys { c.skills[k] = n }
+        var a = c.actor ?? ActorCareer(); a.skill = n; c.actor = a; c.fight.skill = n; c.dir?.skill = n; if n == 0 { c.mart = [:] }
+        return R("Every skill is now \(n).")
+    }
+    public func devClasses() -> Result { c.yr.uses = [:]; c.st.energy = 100; return R("Classes, hobbies and energy are back for this year.") }
     public func devMaxBiz() -> Result {
         guard var b = c.biz else { return NO("You don't run a company.") }
         b.perf = 100; b.brand = 100; b.up = 100; b.heir?.ready = 100; b.pub?.conf = 100

@@ -4,6 +4,7 @@ enum Screens {
     @ViewBuilder static func destination(_ r: Route) -> some View {
         switch r {
         case .activities: ActivitiesScreen()
+        case .page(let id): BlockPage(id: id)
         case .fame: FameScreen()
         case .love: LoveScreen()
         case .group(let id): GroupScreen(id: id)
@@ -62,7 +63,7 @@ enum Screens {
         case .relocate: RelocateScreen()
         case .factors(let k): FactorsScreen(stat: k)
         case .skills: SkillsScreen()
-        case .job: JobScreen()
+        case .job: JobOrBench()
         case .coworkers: CoworkersScreen()
         case .classmates: SchoolPeopleScreen(staff: false)
         case .faculty: SchoolPeopleScreen(staff: true)
@@ -140,6 +141,7 @@ struct WritingRows: View {
         let g = store.game, age = store.c.age, room = g.writeRoom
         StatBarRow(label: "Writing skill", value: g.writeSkill, labelWidth: 132)
         Note("Natural talent: \(g.knackWord)")
+        Note("Learning speed at \(age): \(g.learnWord)")
         Note("Left to learn this year: " + (room > 0 ? "+\(room)" : "Nothing more"))
         Note("Good writers make better scripts, films and shows, and sell more books.")
         ForEach(Game.writeActs, id: \.id) { a in
@@ -164,6 +166,7 @@ struct GroupScreen: View {
                     store.run { g.actorAction("lesson") }
                 }
             }
+            if id == "hobbies" { Note("Learning speed at \(age): \(g.learnWord). New skills come easiest when you're young.") }
             if id == "pets" { PetsMenu() }
             if id == "writing" { WritingRows() }
             ForEach(g.activities.filter { $0.grp == id && id != "pets" }, id: \.id) { A in

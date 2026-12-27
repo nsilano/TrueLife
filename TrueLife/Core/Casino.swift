@@ -59,16 +59,21 @@ extension Game {
         ("d1", "1st 12", 2), ("d2", "2nd 12", 2), ("d3", "3rd 12", 2)]
     /// European wheel order, clockwise from the top.
     public static let rouletteOrder = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26]
-    /// Bet slider (0...1, logarithmic so small bets stay easy to pick) to a tidy amount.
+    /// Big sliders (0...1) use a gentle curve: fine steps at the low end, and never a leap from hundreds to millions. Halfway is a quarter of the top.
     public static func betFromPos(_ p: Double, _ mn: Int, _ mx: Int) -> Int {
         if p <= 0 || mx <= mn { return mn }
         if p >= 1 { return mx }
-        let v = exp(log(Double(mn)) + (log(Double(mx)) - log(Double(mn))) * p)
-        let pw = pow(10, max(0, floor(log10(v)) - 1))
+        let v = Double(mn) + Double(mx - mn) * p * p
+        let pw = pow(10, max(0, floor(log10(max(1, v))) - 2))
         return max(mn, min(mx, Int((v / pw).rounded() * pw)))
     }
     public static func betPos(_ b: Int, _ mn: Int, _ mx: Int) -> Double {
-        mx <= mn ? 0 : max(0, min(1, (log(Double(max(b, mn))) - log(Double(mn))) / (log(Double(mx)) - log(Double(mn)))))
+        mx <= mn ? 0 : max(0, min(1, Double(b - mn) / Double(mx - mn))).squareRoot()
+    }
+    /// One tap on a big slider's minus or plus: a step that fits the size of the number.
+    public static func nudged(_ v: Int, _ d: Int) -> Int {
+        let st = Int(pow(10, max(0, floor(log10(Double(max(1, d > 0 ? v : v - 1)))) - 1)))
+        return d > 0 ? v / st * st + st : (v + st - 1) / st * st - st
     }
     /// Short "how to play" text shown on each table.
     public static func casinoHelp(_ g: String) -> String {

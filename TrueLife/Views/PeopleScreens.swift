@@ -121,8 +121,8 @@ struct MeScreen: View {
             LifePortrait(PortraitIdentity(c), 60)
             Note("\(c.first) \(c.last) · Age \(c.age)\nBorn in \(c.born), \(c.country) · Lives in \(c.city), \(c.country)\n\(g.occupation) · \(g.eduSummary)\nNet worth \(Fmt.money(g.netWorth)) · \(g.wealthTier)")
             SectionTitle("Why your stats are what they are")
-            ForEach([("health", "Health"), ("mood", "Mood"), ("smarts", "Smarts"), ("charm", "Charm"), ("fitness", "Fitness"), ("stress", "Stress")], id: \.0) { (k, t) in
-                NavigationLink(value: Route.factors(k)) { Row(icon: "chart", title: t, sub: "Tap to see what moves it", tag: "\(value(k))", nav: true) }.buttonStyle(.plain)
+            ForEach([("health", "Health"), ("mood", "Mood"), ("smarts", "Smarts"), ("charm", "Charm"), ("fitness", "Fitness"), ("stress", "Stress"), ("karma", "Karma")], id: \.0) { (k, t) in
+                NavigationLink(value: Route.factors(k)) { Row(icon: "chart", title: t, sub: "What moves it and what it does for you", tag: "\(value(k))", nav: true) }.buttonStyle(.plain)
             }
             if c.age >= 3 {
                 SectionTitle("Personality")
@@ -145,7 +145,7 @@ struct MeScreen: View {
     }
     func value(_ k: String) -> Int {
         let c = store.c
-        switch k { case "fitness": return c.fit; case "stress": return c.stress; default: return c.st[k] }
+        switch k { case "fitness": return c.fit; case "stress": return c.stress; case "karma": return c.karma; default: return c.st[k] }
     }
 }
 
@@ -156,10 +156,16 @@ struct FactorsScreen: View {
         let _ = store.rev
         let (F, T) = store.game.factors()
         Page(title: Fmt.cap(stat)) {
-            Note("Each year this stat drifts toward a target built from these factors. Target: \(T[stat] ?? 0).")
+            Note(stat == "karma" ? "Kind choices raise karma and cruel ones lower it." : "Each year this stat drifts toward a target built from these factors. Target: \(T[stat] ?? 0).")
             ForEach(Array((F[stat] ?? []).enumerated()), id: \.offset) { (_, f) in
                 Row(icon: f.value >= 0 ? "spark" : "x", title: f.name, tag: Fmt.signed(f.value), warn: (f.value < 0) != (stat == "stress"))
             }
+            SectionTitle("What it does for you now")
+            VStack(spacing: 8) {
+                ForEach(store.game.statDoes(stat), id: \.name) { x in
+                    HStack { Text(x.name).foregroundStyle(Theme.muted); Spacer(); Text(x.text).bold().foregroundStyle(x.tone > 0 ? Theme.green : x.tone < 0 ? Theme.coral : Theme.muted) }.font(Theme.font(15))
+                }
+            }.padding(14).background(Theme.panel, in: RoundedRectangle(cornerRadius: 14))
         }
     }
 }
@@ -183,6 +189,7 @@ struct SkillsScreen: View {
         let _ = store.rev
         let g = store.game
         Page(title: "Skills") {
+            Note("Learning speed at \(store.c.age): \(g.learnWord). New skills come easiest when you're young.")
             ForEach(g.T("HOBBIES").pairs, id: \.0) { (k, v) in StatBarRow(label: v["name"].string, value: store.c.skills[k] ?? 0).padding(14).background(Theme.panel, in: RoundedRectangle(cornerRadius: 14)) }
         }
     }

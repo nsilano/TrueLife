@@ -22,7 +22,9 @@ struct WorkScreen: View {
             if let b = c.biz {
                 NavigationLink(value: Route.biz("company")) { Row(icon:"briefcase",title:"\(b.run == true ? "Owner" : "CEO") of \(b.name)",sub:"Performance",bar:b.perf,nav:true) }.buttonStyle(.plain)
             }
-            if let j = c.job {
+            if let j = c.job, j.bench == true || j.id == "judge" {
+                NavigationLink(value: Route.page("judge")) { Row(icon: "scale", art: "gavel", title: g.jobTitle(j), sub: "\(j.emp) · \(Fmt.money(j.salary)) a year", bar: j.bench == true ? g.jd.rep : j.perf, nav: true) }.buttonStyle(.plain)
+            } else if let j = c.job {
                 NavigationLink(value: Route.job) { Row(icon: "briefcase", art: Art.job[j.id], title: g.jobTitle(j), sub: "\(j.emp) · \(Fmt.money(j.salary)) a year", bar: j.perf, nav: true) }.buttonStyle(.plain)
             } else if c.retired { Note("You're retired.") }
             if c.age >= 55 && !c.retired && c.job == nil { Row(icon: "sun", title: "Retire", sub: "Pension is 40% of your last salary") { store.run { store.game.retire() } } }
@@ -44,7 +46,7 @@ struct WorkScreen: View {
             gate(c, 16, "wallet", "Jobs", retired: true) { AnyView(NavigationLink(value: Route.sector("board")) { Row(icon: "wallet", title: "Jobs", sub: c.job != nil && c.job?.partTime == false ? "Look for a different job" : "Browse full-time job listings", nav: true) }.buttonStyle(.plain)) }
             gate(c, 17, "shield", "Military", retired: true) { AnyView(NavigationLink(value: Route.military) { Row(icon: "shield", title: "Military", sub: "Join the military", nav: true) }.buttonStyle(.plain)) }
             gate(c, 14, "clock", "Part-Time Jobs", retired: true) { AnyView(NavigationLink(value: Route.partTime) { Row(icon: "clock", title: "Part-Time Jobs", sub: "Browse hourly job listings", nav: true) }.buttonStyle(.plain)) }
-            gate(c, g.childActorActive ? 6 : 14, "star", "Special Careers", retired: true) { AnyView(NavigationLink(value: Route.special) { Row(icon: "star", title: "Special Careers", sub: "Acting for film and TV", nav: true) }.buttonStyle(.plain)) }
+            gate(c, g.childActorActive ? 6 : 14, "star", "Special Careers", retired: true) { AnyView(NavigationLink(value: Route.special) { Row(icon: "star", title: "Special Careers", sub: "Acting, directing, business and the law", nav: true) }.buttonStyle(.plain)) }
         }
     }
     /// A menu row that is locked until `min` age (or while retired) and otherwise shows what `open` builds.
@@ -62,9 +64,10 @@ struct JobRow: View {
         let _ = store.rev
         let g = store.game
         let icon = j.partTime ? "clock" : g.T("SECTORS")[j.sector]["icon"].string
-        Row(icon: icon, art: Art.job[j.id] ?? (j.sector == "military" ? Art.menu["mil:" + j.id] : nil), title: j.titles[0], title2: "(\(g.T("EMP_LABEL")[j.emp].stringOpt ?? "Company"))", sub: Fmt.money(j.salary)) {
+        if j.id == "judge" { NavigationLink(value: Route.page("judge")) { Row(icon: "scale", art: "gavel", title: g.judSeatName(0), title2: "(Special career)", sub: Fmt.money(g.judPay(0)), nav: true) }.buttonStyle(.plain) }
+        else { Row(icon: icon, art: Art.job[j.id] ?? (j.sector == "military" ? Art.menu["mil:" + j.id] : nil), title: j.titles[0], title2: "(\(g.T("EMP_LABEL")[j.emp].stringOpt ?? "Company"))", sub: Fmt.money(j.salary)) {
             store.run { store.game.applyJob(j.id) }
-        }
+        } }
     }
 }
 
@@ -363,6 +366,7 @@ struct CastingScreen: View {
                 link("actor","mask","Actor","Build a career in movies and television", art: "actor_career")
                 let p = store.c.dir?.proj, young = store.c.age < 14
                 NavigationLink(value: Route.director("home")) { Row(icon: "film", title: "Movie Director", sub: young ? "Unlocks at age 14" : p.map { ($0.stage == "prep" ? "Getting ready: " : "Filming: ") + $0.title } ?? "Cast it, budget it, film it", nav: true, off: young) }.buttonStyle(.plain).disabled(young)
+                NavigationLink(value: Route.page("judge")) { Row(icon: "scale", art: "gavel", title: "Judge", sub: young ? "Unlocks at age 14" : g.onBench ? g.jobTitle(store.c.job!) : "Law school, the bench and beyond", nav: true, off: young) }.buttonStyle(.plain).disabled(young)
                 NavigationLink(value: Route.biz(store.c.biz == nil ? "home" : "company")) { Row(icon:"wallet",title:"Business",sub:store.c.biz.map { ($0.run == true ? "Owner of " : "CEO of ") + $0.name } ?? "Start, buy or run a company",nav:true) }.buttonStyle(.plain)
             case "actor", "production":
                 if g.childActorActive {

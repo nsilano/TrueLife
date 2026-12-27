@@ -8,7 +8,7 @@ extension Game {
     func schoolKey() -> String { c.ed.stage + "|" + (c.ed.program ?? "") + "|" + (c.ed.school ?? "") }
     func mkMate() -> Person {
         let a = c.ed.stage == "college" ? ri(18, 25) : max(5, c.age + ri(-1, 1))
-        var p = mkPerson("classmate", nil, a, nil, ri(5, 35)); p.occ = "Classmate"; return p
+        var p = mkPerson("classmate", nil, a, nil, clamp(ri(5, 35) + jsRound(22 * pull("popular")))); p.occ = "Classmate"; return p
     }
     func mkStaff(_ role: String) -> Person {
         var p = mkPerson("teacher", nil, ri(30, 66), nil, ri(10, 40)); p.occ = role; return p
@@ -32,7 +32,8 @@ extension Game {
     func tickSchool() {
         if !inSchool && !inCollege { c.ed.mates = nil; c.ed.staff = nil; c.ed.pkey = nil; return }
         guard c.ed.mates != nil else { return }
-        for i in c.ed.mates!.indices { c.ed.mates![i].age += 1; c.ed.mates![i].close = clamp(c.ed.mates![i].close + ri(-4, 2) + (c.ed.mates![i].close < 40 ? 1 : 0)) }
+        let liked = pull("popular") * 6
+        for i in c.ed.mates!.indices { let m = c.ed.mates![i].close; c.ed.mates![i].age += 1; c.ed.mates![i].close = clamp(m + ri(-4, 2) + (m < 40 ? 1 : 0) + drift(liked)) }
         for i in (c.ed.staff ?? []).indices { c.ed.staff![i].age += 1; c.ed.staff![i].close = clamp(c.ed.staff![i].close + ri(-3, 2)) }
     }
     func replaceSchoolPerson(_ p: Person) {

@@ -15,6 +15,7 @@ extension Game {
         dirYear(); held += takePrompts()
         actorAnnual(); held += takePrompts()
         bizYear(); held += takePrompts()
+        judYear(); held += takePrompts()
         if c.prison != nil { yPrison() } else { yFugitive() }
         yPeople(); childActorYear()
         if c.prison == nil { ySchool(); yWork() }
@@ -34,6 +35,7 @@ extension Game {
         }
         checkDeath(); newsCards(); fameMood(oldFame)
         s.peak = max(s.peak, c.money); s.peakNet = max(s.peakNet, netWorth)
+        if c.alive, let held = c.statDev { for (k, v) in held { devPut(k, v) } } // held by the developer console, after everything else in the year
     }
 
     func yStats() {
@@ -76,7 +78,7 @@ extension Game {
             return
         }
         if inSchool || inCollege {
-            let t = min(95, c.st.smarts + 6)
+            let t = min(97, c.st.smarts + 6 + jsRound((pull("grades") - 0.6 * edge("smarts")) * 20))
             let g = Double(c.ed.grades) + Double(Int(Double(t - c.ed.grades) / 4)) + Double(ri(-5, 5)) - (c.st.energy < 25 ? 4 : 0) - (c.habits.drink == "heavy" ? 6 : 0)
             c.ed.grades = clamp(g)
             learn(c.ed.grades >= 50 ? 3 : 1.5)
@@ -121,6 +123,7 @@ extension Game {
     // MARK: Work
     func yWork() {
         guard var j = c.job else { return }
+        if j.bench == true { judWork(); return }
         j.years += 1; j.yal += 1; j.asked = false; j.raised = false
         c.job = j; tickTeam()
         c.exp[j.sector, default: 0] += j.partTime ? 0.5 : 1
@@ -133,7 +136,7 @@ extension Game {
             add("health", -ri(6, 14)); add("mood", -6)
             tell("health", pickS(["You were hurt during a training exercise.", "A deployment left you with scars you can't see and a few you can.", "You took a hard hit on duty and spent weeks recovering."]), "Health down", h: "Hurt on duty", p: 60, tone: "no")
         }
-        var d = ri(-8, 5) + (c.st.smarts - 50) / 15
+        var d = ri(-8, 5) + drift(pull("work") * 10)
         if c.st.mood < 30 { d -= 4 }; if c.st.energy < 25 { d -= 4 }; if c.addict.alcohol > 60 { d -= 6 }
         if j.hours == "heavy" { add("stress", 4); d += 2 } else if j.hours == "light" { add("stress", -2) }
         j = c.job!
@@ -163,7 +166,7 @@ extension Game {
                 endJob(); add("mood", -12); tell("work", "You were fired from your job as \(jobTitle(j).lowercased()) for poor performance.", MINUS + "12 Mood", h: "You're fired", p: 75, tone: "no"); return
             } else { c.job = j; write("Your boss is watching your performance closely. Your job is on the line.") }
         } else { j.low = 0; c.job = j }
-        if j.perf >= 75 && j.yal >= 2 && canPromote(j) && ch(min(0.9, j.promo * (j.perf >= 90 ? 1.4 : 1) * (c.ed.diploma ? 1 : 0.7) * (c.ed.degree != nil || c.ed.grades >= 85 ? 1.15 : 1))) {
+        if j.perf >= 75 && j.yal >= 2 && canPromote(j) && ch(min(0.9, j.promo * swing("promo", 0.6) * (j.perf >= 90 ? 1.4 : 1) * (c.ed.diploma ? 1 : 0.7) * (c.ed.degree != nil || c.ed.grades >= 85 ? 1.15 : 1))) {
             let ot = jobTitle(j), os = j.salary
             j.level += 1; j.yal = 0; j.salary = Int(Double(j.salary) * j.mult); c.job = j
             notices.append(payModal("promo", j, ot, os))
@@ -201,7 +204,7 @@ extension Game {
                 continue
             }
             let dec: (Int, Int) = ["mother": (0, 3), "father": (0, 3), "sibling": (0, 3), "friend": (1, 5), "cast": (0, 4), "partner": (0, 4), "spouse": (0, 4), "child": (0, 2), "pet": (0, 2)][p.rel] ?? (0, 2)
-            c.people[i].close = clamp(p.close - ri(dec.0, dec.1) - (c.prison != nil ? ri(2, 6) : 0))
+            c.people[i].close = clamp(p.close - max(0, ri(dec.0, dec.1) - (p.rel == "pet" ? 0 : drift(pull("keep") * 2))) - (c.prison != nil ? ri(2, 6) : 0))
             if p.rel == "child" && p.age == 18 { notes.append(News(g: "family", t: "Your \(relLabel(p).lowercased()) \(p.first) turned 18 and moved out.", h: "All grown up", ic: "home", who: [c.people[i]])) }
         }
         var leaving = Set<String>()
@@ -297,6 +300,9 @@ extension Game {
         }
     }
 
+    /// Youngest age each illness can be diagnosed. Illnesses that aren't listed can come at any age.
+    static let condMin = ["anxiety": 8, "depression": 10, "migraines": 10, "acne": 10, "insomnia": 13, "back_pain": 18, "obesity": 12, "high_blood_pressure": 25, "liver_disease": 25, "lung_cancer": 30, "heart_disease": 30, "arthritis": 45, "dementia": 65]
+    static func condAge(_ id: String, _ age: Int) -> Bool { age >= (condMin[id] ?? 0) }
     /// Serious diseases come from age and lifestyle, not luck alone.
     func diseaseRisks() -> [(String, Double)] {
         let a = Double(c.age), h = c.habits
@@ -323,7 +329,7 @@ extension Game {
 
     func yDisease() {
         for (id, p) in diseaseRisks() {
-            if hasCond(id) || !ch(p) { continue }
+            if hasCond(id) || !Game.condAge(id, c.age) || !ch(p * swing("ill", 0.5)) { continue }
             c.conds.append(id)
             let K = T("CONDS")[id], n = K["name"].string.lowercased(), h = K["h"].int
             let why: String = ["lung_cancer": " Years of smoking caught up with you.", "liver_disease": " The drinking took its toll.", "obesity": " Junk food and the couch caught up with you.", "heart_disease": c.habits.diet == "junk" ? " Your diet didn't help." : ""][id] ?? ""
@@ -331,7 +337,7 @@ extension Game {
                  row: [K["name"].string, [("Health", h * 4), ("Mood", K["m"].int), ("Energy", K["e"].int)].filter { $0.1 != 0 }.map { "\($0.0) \(MINUS)\($0.1)" }.joined(separator: " · ")],
                  foot: K["dc"].double <= 0 ? nil : "A doctor may be able to treat it. You'll find one under Activities.")
         }
-        if c.age >= 2 && ch(0.07) {
+        if c.age >= 2 && ch(0.07 * swing("ill", 0.8)) {
             let id = ch(0.6) ? "cold" : "flu"
             if !hasCond(id) { c.conds.append(id); write(id == "cold" ? "You caught a nasty cold." : "You came down with the flu.", "Got " + T("CONDS")[id]["name"].string.lowercased()) }
         }
@@ -511,7 +517,7 @@ extension Game {
         }
         var ret = 0
         if c.invest > 0 {
-            let r = 0.07 + (rnd() + rnd() + rnd() - 1.5) * 0.28
+            let r = 0.07 + 0.05 * pull("invest") + (rnd() + rnd() + rnd() - 1.5) * 0.28
             ret = jsRound(Double(c.invest) * r); c.invest = max(0, c.invest + ret)
         }
         staffInvest()
@@ -668,7 +674,7 @@ extension Game {
         if !c.alive { return }
         let worst = worstCond
         if zeroHealth() { return }
-        var p = mortality(c.age)
+        var p = mortality(c.age) * swing("death", 0.5)
         if c.st.health < 25 { p += Double(25 - c.st.health) * 0.007 }
         if c.habits.drink == "heavy" && c.car != nil && c.age >= 16 { p += 0.004 }
         if c.home.type == "homeless" { p += 0.01 }

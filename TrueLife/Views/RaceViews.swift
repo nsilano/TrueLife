@@ -4,13 +4,13 @@ import SwiftUI
 struct RacePopup: View {
     @Environment(GameStore.self) private var store
     var rc: RaceSession
-    @State private var pos: Double = -1
+    @State private var stake: Int? = nil
     @State private var horse = "0"
 
     private var minBet: Int { min(10, store.c.money) }
     private var curBet: Int {
         let mx = store.c.money
-        return Game.betFromPos(pos >= 0 ? pos : Game.betPos(max(minBet, min(mx, rc.bet)), minBet, mx), minBet, mx)
+        return max(minBet, min(mx, stake ?? rc.bet))
     }
     private func ordinal(_ n: Int) -> String {
         let s = (n % 100 > 10 && n % 100 < 14) ? "th" : ["th", "st", "nd", "rd"][min(n % 10, 4) % 4]
@@ -52,8 +52,7 @@ struct RacePopup: View {
             infoRow("Bank Balance", Fmt.money(mx))
             Text("Pick your horse:").font(Theme.font(14, .bold)).foregroundStyle(Theme.blue).frame(maxWidth: .infinity, alignment: .leading)
             Dropdown(selection: $horse, options: rc.horses.enumerated().map { (String($0.offset), "\($0.element.name) · " + String(format: "%.1f", $0.element.mult - 1) + ":1") }, boxed: true)
-            HStack { Text("Bet").font(Theme.font(14, .bold)).foregroundStyle(Theme.blue); Spacer(); Text(Fmt.money(curBet)).font(Theme.font(20, .bold)).foregroundStyle(Theme.text) }
-            Slider(value: Binding(get: { pos >= 0 ? pos : Game.betPos(max(minBet, min(mx, rc.bet)), minBet, mx) }, set: { pos = $0 }), in: 0...1).tint(Theme.blue)
+            ExactSlider(label: "Bet", lo: minBet, hi: mx, text: { Fmt.money($0) }, value: Binding(get: { curBet }, set: { stake = $0 }))
             if !rc.msg.isEmpty { Text(rc.msg).font(Theme.font(13)).foregroundStyle(Theme.coral) }
             BlueButton(text: "Place a bet!") { store.casinoDo { if let e = store.game.raceBet(Int(horse) ?? 0, curBet) { store.game.race?.msg = e } } }
             BlueButton(text: "I just want to watch") { store.casinoDo { store.game.raceWatch() } }

@@ -120,7 +120,7 @@ extension Game {
         if i == 1 {
             write("You pleaded not guilty to \(cr), and the case went to trial.")
             let sevHit = hi <= 0 ? -0.05 : hi <= 1 ? 0 : hi <= 8 ? 0.04 : hi <= 20 ? 0.1 : 0.16
-            let chance = D.chance - sevHit + Double(c.st.smarts - 50) / 400 + Double(c.st.charm - 50) / 600 - 0.05 * Double(min(4, c.record - 1)) - 0.04 * Double(k.charges.count - 1)
+            let chance = D.chance - sevHit + Double(c.st.smarts - 50) / 400 + Double(c.st.charm - 50) / 600 + Double(c.karma - 50) / 600 - 0.05 * Double(min(4, c.record - 1)) - 0.04 * Double(k.charges.count - 1)
             if ch(max(0.03, chance)) {
                 write(L == 2 ? "Your lawyers tore the prosecution apart. Not guilty!" : L == 1 ? "Your lawyer found holes in the case. The jury found you not guilty." : "Against the odds, the jury found you not guilty!")
                 add("mood", 10); c.record = max(0, c.record - 1); crimeResult("Not guilty"); return setVerdict("Not Guilty!", "yes")

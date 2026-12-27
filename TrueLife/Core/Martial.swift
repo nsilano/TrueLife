@@ -49,9 +49,9 @@ extension Game {
         if c.age >= 18 && c.money < Pr.px(80) { return NO("Classes cost \(Fmt.money(Pr.px(80))).") }
         if c.age >= 18 { c.money -= Pr.px(80) }
         let was = martialLevel(k), had = martialKnown().filter { $0.key.hasPrefix(k + "|") }.count
-        var mp = martialMap; mp[k, default: 0] += ri(115, 130); c.mart = mp
+        var mp = martialMap; mp[k, default: 0] += jsRound(Double(ri(115, 130)) * min(1, learnMul())); c.mart = mp
         let now = martialLevel(k)
-        add("fitness", ri(1, 3)); calm(5); c.skills["sports"] = min(100, (c.skills["sports"] ?? 0) + 2); add("mood", 2)
+        add("fitness", ri(1, 3)); calm(5); learnTo(&c.skills["sports", default: 0], 2); add("mood", 2)
         if ch(0.04) { add("health", -3); add("mood", -1) }
         if now > was {
             let names = martialKnown().filter { $0.key.hasPrefix(k + "|") }.dropFirst(had).map { $0.name }

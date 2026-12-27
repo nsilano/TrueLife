@@ -47,6 +47,7 @@ extension Game {
         if L.wins > 0 { a.append("Won \(L.wins) acting award\(L.wins == 1 ? "" : "s")") }
         if L.actor, let t = L.best { a.append("Best known for \(t)") }
         if let d = c.dir, d.features > 0, let k = d.credits.max(by: { dirMerit($0) < dirMerit($1) }) { a.append("Directed \(d.features) \(d.features == 1 ? "title" : "titles"), including \(k.title)") }
+        if let top = c.jud?.top { a.append("Served " + (judYears > 0 ? "\(judYears) year\(judYears == 1 ? "" : "s") " : "") + "on the bench, rising to " + judSeatName(top)) }
         if let n = c.dir?.awards.filter({ $0.won }).count, n > 0 { a.append("Won \(n) directing award\(n == 1 ? "" : "s")") }
         if let co = L.co { a.append("Ran \(co.name)\(co.years > 1 ? " for \(co.years) years" : "")") }
         if c.social.acc != nil, socReal >= 100_000 { a.append("\(creatorTitle) with \(Game.fmtK(socReal)) followers") }

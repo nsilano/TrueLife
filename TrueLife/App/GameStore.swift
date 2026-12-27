@@ -108,7 +108,7 @@ final class GameStore {
         if let d = try? Data(contentsOf: undoURL) { past = PastYears.read(d) }
         let g = Game(catalog: catalog)
         if let data = try? Data(contentsOf: saveURL), let st = try? JSONDecoder().decode(GameState.self, from: data), st.v == GameState.version {
-            g.s = st; g.repairActorNames(); g.settleFaces(); needsSetup = false; blank = false
+            g.s = st; g.tidyOldSave(); g.settleFaces(); needsSetup = false; blank = false
         } else { needsSetup = true }
         game = g
         form = g.rollSetup()
@@ -187,6 +187,7 @@ final class GameStore {
                 return r
             }; return
         }
+        if b.sid == "page" { if mode == "cancel" { changed() } else { run { game.pageAct(b.lid + mode, split.isEmpty ? [value] : split) } }; return }
         if b.sid == "wr" { if mode == "cancel" { changed() } else { run { game.writeAct(mode) } }; return }
         if b.sid == "social" { run { game.socDo(b, mode, value) }; return }
         if b.sid == "staffterm" { run { game.staffTermConfirm(b, value) }; return }
@@ -271,7 +272,7 @@ final class GameStore {
     func goBack() {
         guard let n = backYears, let st = past.goBack(to: game.c.age - n) else { return }
         let lid = game.s.lid
-        game.s = st; game.s.lid = st.lid ?? lid; game.repairActorNames(); resetStatDelta()
+        game.s = st; game.s.lid = st.lid ?? lid; game.tidyOldSave(); resetStatDelta()
         game.s.rng = Mulberry(seed: UInt32.random(in: 1...UInt32.max)) // re-roll: the next years can go differently
         savePast(); backYears = nil
         modalQueue = []; modal = nil; buy = nil; exam = nil; loanDraft = nil; tripKind = nil; relocateOpen = false; emigrateOpen = false; proposeFor = nil; upgradeFor = nil; toast = nil
@@ -418,7 +419,7 @@ extension GameStore {
             library.lives.removeAll { $0.id == id }; saveLibrary(); yearsDrop(id)
         case "play":
             guard keepLife(swapping: true) else { return }
-            game.s = l.s; game.s.lid = id; game.repairActorNames(); freshLife(); yearsTake(id); unreadCards(); changed()
+            game.s = l.s; game.s.lid = id; game.tidyOldSave(); freshLife(); yearsTake(id); unreadCards(); changed()
             library.lives.removeAll { $0.id == id }; saveLibrary()
         default: break
         }

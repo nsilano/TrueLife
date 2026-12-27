@@ -5,7 +5,7 @@ public let MINUS = "−"
 // MARK: - Formatting
 
 public enum Fmt {
-    static func grp(_ n: Int) -> String {
+    public static func grp(_ n: Int) -> String {
         let s = String(abs(n)); var out = ""; var cnt = 0
         for ch in s.reversed() { if cnt > 0 && cnt % 3 == 0 { out.append(",") }; out.append(ch); cnt += 1 }
         return String(out.reversed())
@@ -15,6 +15,14 @@ public enum Fmt {
         return (x < 0 ? MINUS : "") + Pr.prefix + grp(x)
     }
     public static func money(_ v: Double) -> String { money(jsRound(v)) }
+    /// Sums too long to read in full, such as opening a hundred thousand locations.
+    public static func big(_ v: Int) -> String {
+        if abs(v) < 1_000_000_000_000 { return money(v) }
+        let t = (Double(v) * Pr.fx / 1e12 * 10).rounded() / 10
+        return Pr.prefix + (t == t.rounded() || abs(t) >= 1000 ? grp(Int(t)) : String(t)) + " trillion"
+    }
+    /// A slider that counts things shows the number and what it adds up to.
+    public static func count(_ n: Int, each: Int) -> String { grp(n) + (each != 0 ? " · " + big(n * each) : "") }
     public static func moneyShort(_ v0: Int) -> String {
         let v = Pr.fx == 1 ? v0 : jsRound(Double(v0) * Pr.fx), P = Pr.prefix
         let a = Double(abs(v)), s = v < 0 ? MINUS : ""

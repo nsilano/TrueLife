@@ -551,7 +551,7 @@ extension Game {
                 if c.age >= 60 && speakingCredits(a) >= 10 { let pn = Pr.px(15000); c.money += pn; write("Your guild pension paid \(Fmt.money(pn)).") }
             }
             if actRep(a) < 60 { a.rep = clamp(actRep(a) + 2) }
-            if alive.contains(where: { $0.actorRelation == "Mentor" && $0.close >= 60 }) { a.skill = clamp(a.skill+2); write("Your mentor helped you refine your acting skills. +2 acting skill.") }
+            if alive.contains(where: { $0.actorRelation == "Mentor" && $0.close >= 60 }) { let up = learnTo(&a.skill, 2); if up > 0 { write("Your mentor helped you refine your acting skills. +\(up) acting skill.") } }
             c.actor = a
             if let fr = a.fr {
                 for f in fr where c.age > f.exp { write(f.title + " went ahead with another actor.") }
@@ -710,7 +710,7 @@ extension Game {
             if op == "cameo" { return askR("Cameo request", "A production wants you to drop in for a one-day cameo as yourself.", [("Film", pr[0].string + " · " + pr[1].string), ("Pay", Fmt.money(pay)), ("Effect", "Buzz and recognition")], [("Accept the cameo", "cameoDo"), ("Decline", "cancel")], "Acting", [("Fame", f)]) }
             yrBump("cameo")
             let fee = (pay * agentCut + 50) / 100, net = pay - fee
-            c.money += net; sync { buzz(3); repAdd(1) }; a.skill = clamp(a.skill + 1)
+            c.money += net; sync { buzz(3); repAdd(1) }; learnTo(&a.skill, 1)
             addCredit(pr[0].string, "Cameo", net, pay, fee, pr[1].string, "Yourself", pickS(studios), agentCut)
             return done("Cameo wrapped", "Audiences cheered when you appeared in \(pr[0].string). You took home \(Fmt.money(net)).")
         }
@@ -734,10 +734,10 @@ extension Game {
         let plays = ["Ashes at Dawn", "The Salt Road", "A Quiet Fire"], pay = Pr.px(2500 + a.skill * 80)
         if a.skill < 25 || c.age < 16 { return done("Not ready", "Stage companies want acting skill 25 or higher.", "") }
         if yrCount("stage") > 0 { return done("Season over", "You already did a stage run this year.", "") }
-        if op == "stage" { return askR("Theatre", "Spend a season on stage. It pays modestly, but the live audience sharpens your craft.", [("Play", plays[c.age % 3]), ("Pay", Fmt.money(pay)), ("Skill gain", "+5")], [("Take the stage", "stageDo"), ("Back", "cancel")], "Acting", [("Acting skill", a.skill)]) }
+        if op == "stage" { return askR("Theatre", "Spend a season on stage. It pays modestly, but the live audience sharpens your craft.", [("Play", plays[c.age % 3]), ("Pay", Fmt.money(pay)), ("Skill gain", learnText(5))], [("Take the stage", "stageDo"), ("Back", "cancel")], "Acting", [("Acting skill", a.skill)]) }
         yrBump("stage")
         let fee = (pay * agentCut + 50) / 100, net = pay - fee, crit = clamp(a.skill + ri(-10, 15))
-        c.money += net; a.skill = clamp(a.skill + 5)
+        c.money += net; learnTo(&a.skill, 5)
         if crit >= 75 { sync { repAdd(2) } }
         addCredit(plays[c.age % 3] + " (Stage)", "Stage", net, pay, fee, "Drama", "The lead", "Riverside Playhouse", agentCut, crit)
         return done("Curtain call", (crit >= 75 ? "Critics raved. " : "The run was solid. ") + "You took home \(Fmt.money(net)) and your skill is now \(a.skill)/100.")
@@ -771,6 +771,7 @@ extension Game {
     func actorArrestFallout(_ prison: Bool) {
         bizFallout(prison ? -15 : -8, prison ? -20 : -10, "Your arrest made headlines and hurt ")
         dirArrest(prison)
+        judArrest(prison)
         guard var a = c.actor, !a.credits.isEmpty || a.film != nil || a.show != nil else { return }
         a.crimeAge = c.age
         if prison {

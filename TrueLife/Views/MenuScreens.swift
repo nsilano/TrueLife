@@ -70,7 +70,7 @@ struct SavedLivesScreen: View {
         Page(title: "Saved Lives") {
             if store.library.lives.isEmpty { Note("No saved lives yet. When you start a new life, the one you're playing is kept here.") }
             ForEach(store.library.lives) { l in
-                Button { store.openLife(l.id) } label: { LifeRow(life: l.info, sub: "Age \(l.info.age) · \(l.info.occ) · \(Fmt.money(l.info.money))") }.buttonStyle(.plain)
+                Button { store.openLife(l.id) } label: { LifeRow(life: l.info, sub: "Age \(l.info.age) · \(l.info.occ) · \(store.game.money(l.info.money, in: l.info.country))") }.buttonStyle(.plain)
             }
         }
     }
@@ -84,7 +84,7 @@ struct PastLivesScreen: View {
         Page(title: "Past Lives") {
             if L.isEmpty { Note("Nobody here yet. Lives you finish are remembered on this page.") }
             ForEach(L) { p in
-                NavigationLink(value: Route.pastLife(p.id)) { LifeRow(life: p.info, sub: "Lived to \(p.info.age) · \(p.info.occ) · \(Fmt.money(p.net))") }.buttonStyle(.plain)
+                NavigationLink(value: Route.pastLife(p.id)) { LifeRow(life: p.info, sub: "Lived to \(p.info.age) · \(p.info.occ) · \(store.game.money(p.net, in: p.info.country))") }.buttonStyle(.plain)
             }
         }
     }
@@ -110,7 +110,7 @@ struct PastLifeScreen: View {
                 VStack(spacing: 8) {
                     line("Born in", "\(p.born), \(p.info.country)")
                     if !p.cause.isEmpty { line("Died of", p.cause) }
-                    line("Career", p.info.occ); line("Net worth", Fmt.money(p.net))
+                    line("Career", p.info.occ); line("Net worth", store.game.money(p.net, in: p.info.country))
                 }.padding(14).background(Theme.panel, in: RoundedRectangle(cornerRadius: 14))
                 SectionTitle("Their life")
                 Note(p.sum)

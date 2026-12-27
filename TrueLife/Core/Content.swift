@@ -82,6 +82,10 @@ public struct EventChoice: Codable, Equatable {
     public var requires: Requirements?
     /// When set, picking this choice starts a fight against this foe (see FOES) instead of resolving at once.
     public var fight: String?
+    /// The stat that moves the odds, by up to 25 points either way.
+    public var stat: String?
+    /// Only shown to players who meet `requires`; everyone else never sees it.
+    public var only: Bool?
 }
 
 public struct LifeEvent: Codable, Equatable, Identifiable {
@@ -96,6 +100,8 @@ public struct LifeEvent: Codable, Equatable, Identifiable {
     public var cooldown: Int?
     public var prison: Bool?
     public var requires: Requirements?
+    /// Which stats make this event come up more (or, below 0, less) often.
+    public var lean: [String: Double]?
     public var effects: Effects?
     public var choices: [EventChoice]?
 }

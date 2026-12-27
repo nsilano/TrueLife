@@ -31,6 +31,12 @@ func rnR(_ v: Double, _ n: Int) -> Int { v <= 0 ? 0 : max(n, jsRound(v / Double(
 extension Game {
     // MARK: Country info
     var ci: JSON { let k = W0["COUNTRY_INFO"][s.c.country]; return k.isNull ? W0["COUNTRY_INFO"]["United States"] : k }
+    /// Money of a saved or past life, in that life's own currency whoever is being played now.
+    public func money(_ v: Int, in country: String) -> String {
+        let fx = Pr.fx, sym = Pr.sym, k = countryInfo(country); defer { Pr.fx = fx; Pr.sym = sym }
+        Pr.fx = k["fx"].double; Pr.sym = k["sym"].string
+        return Fmt.money(v)
+    }
     func countryInfo(_ name: String) -> JSON { let k = W0["COUNTRY_INFO"][name]; return k.isNull ? W0["COUNTRY_INFO"]["United States"] : k }
     var drinkAge: Int { ci["drink"].int }
     var smokeAge: Int { ci["smoke"].int }

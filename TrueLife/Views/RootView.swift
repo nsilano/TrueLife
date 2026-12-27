@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum Route: Hashable {
-    case casting(String), biz(String), director(String), fame, love
+    case page(String), casting(String), biz(String), director(String), fame, love
     case work, assets, people, activities, me
     case group(String), options(String), petshop(String)
     case schoolinfo, sector(String), partTime, military, special, programs, program(String), gigs, fight, social, socAcct(String), fast, licenses, recruiter
@@ -164,7 +164,7 @@ struct EventPopup: View {
         let isLove = p.type == "love", isMeet = p.kind == "meet"
         let border = isMeet ? (isLove ? Theme.pink : Theme.yellow) : (p.tone == "friend" ? Theme.yellow : p.tone == "yes" ? Color(hex: 0x2FB36B) : Theme.ember)
         PopupBox(border: border, banner: p.who != nil ? (p.whoRel ?? "") : (p.cat.isEmpty ? "Life" : p.cat), bannerName: p.who, faces: eventFaces, bannerColor: border, title: p.title.isEmpty ? "Something happened" : p.title, icon: isMeet ? (isLove ? "heart" : "chat") : p.kind == "house" ? "home" : p.kind == "tuition" ? "school" : "spark",
-                 art: p.kind == "legacy" ? Art.legacy(p.mode) : p.kind == "fan" ? (p.mode == "mail" ? "actor_fan_mail" : "actor_private_security") : ["trial": "gavel", "arrest": "police_badge", "lawyer": "lawyer", "plea": "plea", "riot": "riot", "nolicense": "pulled_over", "carpet": "red_carpet", "award": "award_trophy", "scandal": "paparazzi", "fan": "fame_star"][p.kind]) {
+                 art: p.kind == "judp" ? p.ctx?["art"] : p.kind == "legacy" ? Art.legacy(p.mode) : p.kind == "fan" ? (p.mode == "mail" ? "actor_fan_mail" : "actor_private_security") : ["trial": "gavel", "arrest": "police_badge", "lawyer": "lawyer", "plea": "plea", "riot": "riot", "nolicense": "pulled_over", "carpet": "red_carpet", "award": "award_trophy", "scandal": "paparazzi", "fan": "fame_star"][p.kind]) {
             VStack(spacing: 9) {
                     Text(p.text).font(Theme.font(14)).foregroundStyle(Theme.text).multilineTextAlignment(.center).padding(.horizontal, 14)
                     if let rows = p.rows { PopupRows(rows: rows) }
@@ -172,7 +172,7 @@ struct EventPopup: View {
                     if let person = p.person { PersonCard(person: person) }
                     if p.choices.count > 1 { Text("What will you do?").font(Theme.font(14)).foregroundStyle(Theme.text) }
                     VStack(spacing: 12) {
-                        ForEach(p.choices) { c in BlueButton(text: c.text, enabled: c.ok) { store.choose(c.id) } }
+                        ForEach(p.choices) { c in BlueButton(text: c.text, enabled: c.ok, note: c.note) { store.choose(c.id) } }
                     }.padding(.horizontal, 28)
                     if p.kind == "event" {
                         Button { store.surprise() } label: {
@@ -326,7 +326,7 @@ struct BuyPopup: View {
     var info: PurchaseInfo
     @State private var pick = 0
     @State private var pick2 = 0
-    @State private var amount: Double? = nil
+    @State private var amount: Int? = nil
     @State private var shares: [Int] = []
     @State private var picks: [Int] = []
 
@@ -337,6 +337,10 @@ struct BuyPopup: View {
             Dropdown(selection: Binding(get: { String(i < picks.count ? picks[i] : f.val) }, set: { v in if i < picks.count { picks[i] = Int(v) ?? f.val } }),
                      options: f.values.indices.map { (String(f.values[$0]), f.names[$0]) }, boxed: true)
         }.padding(.horizontal, 18)
+    }
+    private func rangeText(_ n: Int) -> String {
+        if let f = info.rangeSum { return Fmt.grp(n) + " · " + Fmt.big(f(n).0) }
+        return info.rangeEach.map { Fmt.count(n, each: $0) } ?? Fmt.money(n)
     }
     /// A long prompt sits closer together, so its last button is on screen.
     private var tight: Bool { info.rows.count + info.meters.count + info.split.count * 2 + info.displayButtons.count >= 11 }
@@ -377,15 +381,8 @@ struct BuyPopup: View {
                     }.padding(.horizontal, 18)
                 }
                 if info.rangeMax > info.rangeMin {
-                    let amt = amount ?? Double(info.rangeVal)
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack { Text(info.formLabel).font(Theme.font(15, .bold)).foregroundStyle(Theme.sky); Spacer(); Text(Fmt.money(Int(amt))).font(Theme.font(15, .bold)).foregroundStyle(Theme.text) }
-                        if info.rangeMax > info.rangeMin * 50 {
-                            Slider(value: Binding(get: { Game.betPos(max(info.rangeMin, min(info.rangeMax, Int(amt))), info.rangeMin, info.rangeMax) }, set: { amount = Double(Game.betFromPos($0, info.rangeMin, info.rangeMax)) }), in: 0...1)
-                        } else {
-                            Slider(value: Binding(get: { amt }, set: { amount = $0 }), in: Double(info.rangeMin)...Double(info.rangeMax))
-                        }
-                    }.padding(.horizontal, 18)
+                    ExactSlider(label: info.formLabel, lo: info.rangeMin, hi: info.rangeMax, curved: info.rangeCurved, cap: info.rangeEach != nil || info.rangeSum != nil ? info.rangeCap ?? info.rangeMax : nil, text: rangeText,
+                                over: { n in info.rangeSum.map { !$0(n).1 } ?? false }, value: Binding(get: { amount ?? info.rangeVal }, set: { amount = $0 })).padding(.horizontal, 18)
                 }
                 ForEach(info.forms.indices, id: \.self) { formRow($0) }
                 if !info.split.isEmpty { SplitSliders(info: info, shares: $shares) }
@@ -394,7 +391,7 @@ struct BuyPopup: View {
                 VStack(spacing: tight ? 9 : 12) {
                     ForEach(Array(info.displayButtons.enumerated()), id: \.offset) { (_, b) in
                         BlueButton(text: b.0, enabled: info.note.isEmpty || info.isDismissal(b)) {
-                            if info.pact != nil { store.confirmPerson(b.1, info.rangeMax > info.rangeMin ? Int(amount ?? Double(info.rangeVal)) : pick + 100 * pick2, split: answers) }
+                            if info.pact != nil { store.confirmPerson(b.1, info.rangeMax > info.rangeMin ? amount ?? info.rangeVal : pick + 100 * pick2, split: answers) }
                             else { store.confirmBuy(b.1) }
                         }
                     }
@@ -805,7 +802,7 @@ struct CasinoPopup: View {
         .background(RadialGradient(colors: [Color(hex: 0x1F7A47), Color(hex: 0x0F5D36)], center: .top, startRadius: 0, endRadius: 260), in: RoundedRectangle(cornerRadius: 16))
         .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color(hex: 0x6B4423), lineWidth: 6))
     }
-    @State private var pos: Double = -1
+    @State private var bet: Int? = nil
     @State private var pick: String? = nil
     @State private var rSpin: RouletteSpin? = nil
     private func rLabel(_ k: String) -> String {
@@ -821,21 +818,19 @@ struct CasinoPopup: View {
     private var minBet: Int { min(10, store.c.money) }
     private var curBet: Int {
         let mx = store.c.money
-        let p = pos >= 0 ? pos : Game.betPos(max(minBet, min(mx, cs.bet > 0 ? cs.bet : 100)), minBet, mx)
-        return Game.betFromPos(p, minBet, mx)
+        return max(minBet, min(mx, bet ?? (cs.bet > 0 ? cs.bet : 100)))
     }
     private var betSlider: some View {
         let mx = store.c.money
         return VStack(spacing: 6) {
             Text("How much do you want to bet?").font(Theme.font(16, .bold)).foregroundStyle(Theme.text)
             Text(Fmt.money(curBet)).font(Theme.font(32, .bold)).foregroundStyle(Color(hex: 0xFFD96A))
-            Slider(value: Binding(get: { pos >= 0 ? pos : Game.betPos(max(minBet, min(mx, cs.bet > 0 ? cs.bet : 100)), minBet, mx) }, set: { pos = $0 }), in: 0...1).tint(Color(hex: 0xFFC857))
+            Slider(value: Binding(get: { Game.betPos(curBet, minBet, mx) }, set: { bet = Game.betFromPos($0, minBet, mx) }), in: 0...1).tint(Color(hex: 0xFFC857))
             HStack { Text(Fmt.money(minBet)); Spacer(); Text(Fmt.money(mx)) }.font(Theme.font(12, .bold)).foregroundStyle(Theme.muted)
             HStack(spacing: 6) {
                 ForEach([("Min", 0.0), ("¼", 0.25), ("½", 0.5), ("All in", 1.0)], id: \.0) { q in
                     Button(q.0) {
-                        let v = q.1 == 0 ? minBet : q.1 == 1 ? mx : max(minBet, Int(Double(mx) * q.1))
-                        pos = Game.betPos(v, minBet, mx)
+                        bet = q.1 == 0 ? minBet : q.1 == 1 ? mx : max(minBet, Int(Double(mx) * q.1))
                     }.font(Theme.font(14, .bold)).foregroundStyle(Theme.text).frame(maxWidth: .infinity).padding(.vertical, 7)
                         .background(Color(hex: 0x0B1626), in: RoundedRectangle(cornerRadius: 10)).overlay(RoundedRectangle(cornerRadius: 10).stroke(Color(hex: 0x3B5780), lineWidth: 2))
                 }

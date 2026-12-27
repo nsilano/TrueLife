@@ -122,6 +122,8 @@ public struct Job: Codable, Equatable {
     public var low: Int? = nil
     public var team: [Person]? = nil
     public var since: Int? = nil
+    /// A seat on the bench: the judge career runs this job.
+    public var bench: Bool? = nil
 }
 
 /// One line of the resume: a job the player used to hold.
@@ -374,6 +376,8 @@ public struct Character: Codable, Equatable {
     public var traits: [String: Int]? = nil
     /// Memories left by childhood choices, e.g. "bit_doctor", that later events can echo.
     public var mem: [String: Bool]? = nil
+    /// Dev console: stats held where they are.
+    public var statDev: [String: Int]? = nil
     /// Dev console fame override (0-100).
     public var fameDev: Int? = nil
     public var fameRep: Int? = nil
@@ -384,6 +388,8 @@ public struct Character: Codable, Equatable {
     public var dirPay: Int? = nil
     /// Natural writing talent, and when you last gave an awards speech.
     public var knack: Int? = nil, spoke: Int? = nil
+    /// The judge career.
+    public var jud: Judge? = nil
     /// Company pay already deposited this year, still to be listed and taxed.
     public var bizPay: Int? = nil
     public var bizDiv: Int? = nil
@@ -484,6 +490,8 @@ public struct PChoice: Codable, Equatable, Identifiable {
     public var k: String? = nil
     /// One-line consequence shown under the choice (move-out prompt).
     public var sub: String? = nil
+    /// Small line on the button when one of your stats opened it up or changes its odds.
+    public var note: String? = nil
 }
 
 /// A temporary work or student visa. When `left` runs out the character is sent back home unless they became a citizen.
