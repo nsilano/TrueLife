@@ -6,10 +6,10 @@ import Foundation
 /// What every way keeps, and the part that belongs to one of them. `spent`: running costs paid during the year.
 public struct WayRun: Codable, Equatable {
     public var gear: [String: Int] = [:], boss = true, last: [[String]]? = nil, spent: Int? = nil
-    public var cellar: CellarRun? = nil, recipe: RecipeRun? = nil, club: ClubRun? = nil, casino: CasinoRun? = nil, shelf: ShelfRun? = nil
+    public var cellar: CellarRun? = nil, recipe: RecipeRun? = nil, club: ClubRun? = nil, casino: CasinoRun? = nil, shelf: ShelfRun? = nil, runway: RunwayRun? = nil, clients: ClientsRun? = nil, jobs: JobsRun? = nil, guests: GuestsRun? = nil
 }
 /// A year's money before anything changes.
-struct WaySum { var rev: Double, cogs: Double, rows: [[String]] = [], shelf: [ShelfLine] = [] }
+struct WaySum { var rev: Double, cogs: Double, rows: [[String]] = [], shelf: [ShelfLine] = [], late: [String] = [], full: [Int] = [] }
 
 extension Array {
     /// The first one with the highest score.
@@ -68,12 +68,21 @@ class BizWay: BizPlay {
     }
     func fresh(_ g: Game, _ L: [String], _ used: [String]) -> String { let F = L.filter { !used.contains($0) }; return F.isEmpty ? g.pickS(L) + " \(g.ri(2,99))" : g.pickS(F) }
     func art(_ a: String?) -> String? { a.flatMap { $0.isEmpty ? nil : Art.productIcon[$0] ?? $0 } }
+    /// 3 or 3.5, never 3.0.
+    func num(_ x: Double) -> String { x == x.rounded() ? "\(Int(x))" : "\(x)" }
     func s(_ n: Int) -> String { n == 1 ? "" : "s" }
     func years(_ n: Int) -> String { "\(n) year" + (n > 1 ? "s" : "") }
     var no: (String, String) { ("Never mind", "cancel") }
     var back: (String, String) { ("Back", "cancel") }
     func row(_ x: String, _ t: String, _ sub: String, _ icon: String, _ a: String?, t2: String? = nil, bar: Int? = nil, off: Bool = false) -> Block { .row(PageRow(act: "biz:pl_" + x, title: t, sub: sub, title2: t2, icon: icon, art: art(a), bar: bar, off: off)) }
     func go(_ x: String, _ t: String, _ sub: String, _ icon: String, _ a: String?, t2: String? = nil, bar: Int? = nil) -> Block { .row(PageRow(to: "bizway|" + x, title: t, sub: sub, title2: t2, icon: icon, art: art(a), bar: bar)) }
+    static let people = ["A soap opera villain", "A retired boxer", "A pop star", "A weather presenter", "A chess champion", "Somebody's famous dog", "A royal cousin", "A TV chef", "A stand-up comic", "A gold medal swimmer", "A magician", "The nation's favorite grandma"]
+    /// Famous people looking for a contract this year.
+    func faces(_ g: Game) -> [RecipeFace] {
+        var L: [RecipeFace] = []
+        while L.count < 3 { let who = g.pickS(BizWay.people.filter { x in !L.contains { $0.who == x } }), pull = g.ri(8,30); L.append(RecipeFace(who: who, pull: pull, fee: Double(jsRound((0.008 + Double(pull) * 0.0014) * 1000)) / 1000, wild: g.ri(5,60))) }
+        return L
+    }
     func icon(_ g: Game) -> String { g.bizInd(id).icon }
     func demand(_ g: Game) -> Int { g.bizMarket().d[id] ?? 50 }
     /// Stops whatever is on screen and shows the way's own emergency.

@@ -18,7 +18,6 @@ extension Business {
 final class BizRecipe: BizWay {
     override var way: String { "recipe" }
     static let levels = ["None", "A drop", "Some", "Plenty", "A shocking amount"]
-    static let people = ["A soap opera villain", "A retired boxer", "A pop star", "A weather presenter", "A chess champion", "Somebody's famous dog", "A royal cousin", "A TV chef", "A stand-up comic", "A gold medal swimmer", "A magician", "The nation's favorite grandma"]
     func types(_ g: Game) -> JSON { D(g)["types"] }
     func labels(_ g: Game) -> [String] { D(g)["labels"].strings }
     func shops(_ g: Game) -> JSON { W(g)["shops"] }
@@ -27,14 +26,9 @@ final class BizRecipe: BizWay {
     override func begin(_ g: Game, _ b: inout Business, _ kind: Int) {
         let T = types(g), k = T.keys[safeIdx: kind] ?? T.keys[0]; var p = RecipeRun()
         for (t, x) in T.pairs { p.want[t] = x["w"].ints.map { level($0 + g.ri(-1,1)) } }
-        p.look = g.ri(0, labels(g).count - 1); p.faces = cast(g)
+        p.look = g.ri(0, labels(g).count - 1); p.faces = faces(g)
         let mix = p.want[k]!.enumerated().map { i, n in i < 2 ? n : level(n + (g.pick([-1, 1]) ?? 1)) }
         p.items = [RecipeItem(k: k, mix: mix, label: g.ri(0, labels(g).count - 1), n: g.pickS(D(g)["names"].strings))]; b.rec = p
-    }
-    func cast(_ g: Game) -> [RecipeFace] {
-        var L: [RecipeFace] = []
-        while L.count < 3 { let who = g.pickS(BizRecipe.people.filter { x in !L.contains { $0.who == x } }), pull = g.ri(8,30); L.append(RecipeFace(who: who, pull: pull, fee: Double(jsRound((0.008 + Double(pull) * 0.0014) * 1000)) / 1000, wild: g.ri(5,60))) }
-        return L
     }
     func fit(_ g: Game, _ b: Business, _ x: RecipeItem) -> Int {
         let w = b.rec.want[x.k] ?? x.mix, off = zip(x.mix, w).reduce(0) { $0 + [0, 11, 26, 42, 58][min(4, abs($1.0 - $1.1))] }
@@ -63,7 +57,7 @@ final class BizRecipe: BizWay {
             f.left -= 1; p.face = f
             if g.ch(Double(f.wild) / 300) { p.oops = true } else if f.left <= 0 { rows.append(["Contract over", f.who + " has moved on"]); p.face = nil }
         }
-        p.faces = cast(g); b.rec = p; let all = Double(p.items.count)
+        p.faces = faces(g); b.rec = p; let all = Double(p.items.count)
         return p.items.reduce(0.0) { $0 + Double(fit(g, b, $1) - 58) / 8 } / all + (p.face.map { Double($0.pull) / 12 } ?? 0)
     }
     override func bars(_ b: Business) -> [(String, Int?)] { [("Shelf power", b.way?.recipe?.force)] }
@@ -197,7 +191,7 @@ final class BizRecipe: BizWay {
         case "know": for x in b.rec.want.keys { b.rec.know[x] = [0, 1, 2, 3] }; return "You know what people want."
         case "perfect": for i in b.rec.items.indices { b.rec.items[i].mix = b.rec.want[b.rec.items[i].k] ?? [] }; return "Exactly right."
         case "shelf": b.rec.shelf = shops(g).keys; b.rec.force = 95; return "Every shop on earth."
-        case "face": var f = cast(g)[0]; f.left = 2; b.rec.face = f; b.rec.oops = true; alarm(g, &b); return "Oh no."
+        case "face": var f = faces(g)[0]; f.left = 2; b.rec.face = f; b.rec.oops = true; alarm(g, &b); return "Oh no."
         default: return "That isn't available."
         }
     }

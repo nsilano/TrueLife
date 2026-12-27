@@ -393,6 +393,10 @@ extension Game {
         }
         return min(0.92, max(0.08, o["p"].double + (o.has("ps") ? Double(lean) / 250 : 0) + Double(bizBrain(b) - 24) / 400))
     }
+    /// One of your stats, or the company's mood.
+    func bizStat(_ b: Business, _ k: String) -> Int {
+        switch k { case "morale": return bizMorale(b); case "charm": return c.st.charm; case "smarts": return c.st.smarts; case "health": return c.st.health; case "perf": return b.perf; case "brand": return 50 + (b.brand ?? 0) / 2; case "karma": return c.karma; default: return 50 }
+    }
     func bizFill(_ t: String, _ w: [String: String]) -> String { w.reduce(t) { $0.replacingOccurrences(of: "{\($1.key)}", with: $1.value) } }
     func bizPrompt(_ x: JSON) {
         guard let b = c.biz else { return }
