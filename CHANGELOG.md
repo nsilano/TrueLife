@@ -244,6 +244,21 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 
 ## [Unreleased]
 
+### Fixed (iPhone app build) – 2026-12-28, Claude
+**What the owner asked for:** confirm the Mac build of the iPhone batch passes.
+
+**What changed for the player:** nothing visible.
+
+**How it works (code):** `GameStore`'s three developer drawer properties are declared one per line, which `@Observable` requires. Linux could not see this.
+
+**Web ↔ Swift parity:** unchanged.
+
+**Tests:** the Mac build and iPhone SE tour run on this push.
+
+**Files touched:** `TrueLife/App/GameStore.swift`.
+
+**Not done / follow-ups:** None.
+
 ### Added (a rival store down the road for the bigger shops) – 2026-12-28, Claude
 **What the owner asked for:** every business type run like the real thing (batch 5: grocery and shops; price against the store down the road).
 
