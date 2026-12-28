@@ -61,7 +61,9 @@ final class GameStore {
     private var hpAt: (h: Int, age: Int, who: String)?
     var needsSetup: Bool
     /// The developer drawer: open or not, its open group and what was typed in its search.
-    var devOpen = false, devSection = "", devQuery = ""
+    var devOpen = false
+    var devSection = ""
+    var devQuery = ""
     let contentError: String?
     private let saveURL: URL
     private let undoURL: URL
