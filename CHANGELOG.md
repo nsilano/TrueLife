@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Soldiers retire at 62 with a pension (web only, 2026-12-28, owner said yes):** `MIL_END`, `milAge` in `web/src/work.js`, test `web/test/military.js`.
 - **Business survival tuned (web only, 2026-12-28):** hotel and cruise eased; neglect costs more for device makers, farms, ranches and fishing.
 - **Grocery, pet, sports, furniture and kitchen shops each have their own main decision (web only, 2026-12-28):** `SHOPW` in `web/src/work.js`, test `web/test/road.js`.
 - **Trucking chooses driver hours; delivery chooses its speed promise and holiday plan (web only, 2026-12-28):** `DUTY`, `PROMISE`, `PEAK` in `web/src/work.js`, test `web/test/fares.js`.
