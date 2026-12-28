@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Farm, ranch, fishing, oil and mining (web only, 2026-12-28):** locked prices, a silo, a herd with a vet, a fishing quota, metals. `landFix`, `WAY.land.extra`, `digFix`, `ORE` in `web/src/work.js`, test `web/test/land_dig.js`.
 - **Device and vehicle makers (web only, 2026-12-28):** "Make the Next One", a rising technology standard, batch sizes, console games, big orders for chips and planes, two-year chip factories. `MK_X`, `mkFix`, `motorSettle` in `web/src/work.js`, test `web/test/devices.js`.
 - **Airline, taxi, trucking, delivery and cruise each decide different things (web only, 2026-12-28):** plane leasing; driver pay, shifts and ride apps; big-client contracts; cruise routes and cleaning. `fltFix`, `extra` in `WAY.fleet`, `SAIL`/`crFix` above `WAY.guests`, test `web/test/fares.js`.
 - **Fares and room rates against rivals (web only, 2026-12-28):** airline, taxi, delivery, trucking, hotel and cruise. `rivFix`, `rivMove`, `fareOf` above `WAY.fleet` in `web/src/work.js`, test `web/test/fares.js`.
@@ -241,6 +242,30 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Added (farm, ranch, fishing, oil and mining each get their own selling and risk decisions) – 2026-12-28, Claude
+**What the owner asked for:** every business type should run by its own means (batch 4: farming and mining; what to grow or dig, then sell now, store or lock a price).
+
+**What changed for the player:**
+- Farm: the price at harvest now lands between 70% and 132% of today's. "Lock In a Price" takes 95% for this harvest. "Silo" stores the harvest instead of selling (8% spoils a year); "Sell What's Stored" at today's prices.
+- Ranch: "This Year's Animals": grow the herd (sales ×0.75, herd +15), sell the calves (×1, +0) or sell down (×1.3, −18). Sales scale with herd size (30 to 200, starts 100). Over 140 wears the ground. Sickness 9% a year (17% crowded), a vet cuts it to 30% of that for about 1.2% of startup cost; it takes 28% of the herd.
+- Fishing: "How Hard to Fish": under (×0.85, sea +6), at (×1, −2), over (×1.3, −14, 30% chance of a fine of 30% of takings, brand −8). Sales scale with fish left (0.5 + stock/140); stock drifts back toward 75.
+- Oil and mining: "Sell This Year's Early" locks 97% of today's price for the year.
+- Mining: each site digs copper, gold or lithium (change for 2% of startup cost), each with its own price (lithium swings most).
+
+**How it works (code):**
+- Web: `web/src/work.js` → `RANCH`, `FISH`, `landFix`, `landMult`, `siloWorth`; `WAY.land` `start`, `sum`, `turn`, `extra`, `screen`, `act`; `ORE`, `digFix`, `oreOf`, `oreAvg`; `WAY.dig` `start`, `sum`, `turn`, `screen`, `act`; `wayAdd` data `silo`, `herd`, `sea`, `ores`.
+- Swift: nothing.
+- Save fields: `play.silo`, `keep`, `lock`, `herd`, `plan`, `vet`, `fish`, `effort`, `orep`, site `ore`. Old saves get defaults.
+
+**Web ↔ Swift parity:** web only (Swift TODO: all of the above).
+
+**Tests:** new `web/test/land_dig.js` (21 pass). business_ways for the five passes (median yearly return 13% to 26%, none of 40 went under). dev_business, popup_fit, business, business_events, art_filled, icon_audit pass. Swift not touched.
+
+**Files touched:** web/src/work.js, web/test/land_dig.js, web/dist/index.html, web/dist/version.txt, CHANGELOG.md.
+
+**Not done / follow-ups:** grocery and shops.
+
 
 ### Added (successors, technology race, batch sizes, games and big orders) – 2026-12-28, Claude
 **What the owner asked for:** other business types each run by their own means, with successors that replace old products (batch 3: phones, consoles, chips and other devices).
