@@ -519,6 +519,8 @@ const ACH=[
  ["gourmet","biz","s","Every Egg Has a Name","Serve only the finest food at your own company (quality 88 or more).","chef_hat",f=>f.own&&foodQ(f.own)||0,88,{need:()=>typeof FOOD_SUP!=="undefined"}],
  ["viewers","biz","s","Are You Still Watching?","Have 10 million subscribers at your own streaming service.","live_stream",f=>f.own?.play?.mk?stSubs(f.own):0,1e7,{need:()=>typeof STREAM!=="undefined"}],
  ["numberone","biz","g","Every Couch on Earth","Own the biggest streaming service in the world.","viewership",f=>!!f.own?.play?.mk&&!!f.own.play.first,0,{need:()=>typeof STREAM!=="undefined"}],
+ ["thinking","biz","s","It Says Hmm","Have 10 million people paying for your AI models.","brain",f=>f.own?.play?.models?f.own.play.subs:0,1e7,{need:()=>typeof AI!=="undefined"}],
+ ["frontier","biz","g","Smartest Thing in the Room","Run a model that beats every rival at all six skills.","brain",f=>{const p=f.own?.play,m=p?.models&&aiTop(p);return!!m&&p.yr>=3&&m.sk.every((x,i)=>x>aiBest(p,i))},0,{need:()=>typeof AI!=="undefined"}],
  ["class","school","s","Longer Lunches for All","Be elected class president.","microphone",f=>!!f.c.mem?.class_president,0,{need:()=>EVENTS.some(e=>JSON.stringify(e).includes('"class_president"'))}]
 ].map(([id,cat,tier,name,how,art,test,goal,o])=>({id,cat,tier,name,how,art,test,goal:goal||0,...o}));
 /** The achievements this build of the game can award. */

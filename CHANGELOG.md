@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **The AI company plays like a real one (web only, 2026-12-28):** models with six skills, successors, breakthroughs, subscriptions, rented or owned computing and rivals. `AI` and `WAY.ai` in `web/src/work.js`, test `web/test/ai_company.js`. More business types get their own cause-and-effect next (not started).
 - **Deep playtest of takeovers and the whole game (2026-12-28, newest entry, web only):** money and logic bugs in buying rivals fixed; old saves from six earlier versions load.
 - **Growth rules by business, and rivals you can buy (web only, live 2026-12-28):** `BIZ_KIND` and `BIZ_TOP` in `web/src/work.js` set how hard each business is to break into and how big it can get before growth gets dearer (`bizDrag`). Rivals: `coList`, `coAct`, `coYear`, screen `bizco`, test `web/test/takeover.js`.
 - **iPhone catching up (2026-12-28):** pay quality, growth rules and rivals are on iPhone too. Still web only: other playtest fixes, the developer console groups and search, the new Hold'em rules.
@@ -236,6 +237,31 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (The AI company is run like a real one) – 2026-12-28, Claude
+**What the owner asked for:** train models that get better, more people subscribe at a price you set and can compare, demand needs data centers, successors replace old models, choose which skills to train, and fall behind (and go under) if you don't keep up.
+
+**What changed for the player:**
+- Six skills per model: reasoning, knowledge, coding, writing, images and video, safety. Each training run splits 12 effort points (most 5 on one). Size Small to Frontier, training time (rush, one year, two), safety testing, cheap-to-run or quality. A successor starts from 95% of the old skills.
+- When a model is ready: replace the old one, run both (each needs computing), or keep it back. A shutdown can be announced (fewer people leave), done at once, or undone. A worse successor causes a backlash. Retired models are listed and can be brought back.
+- Price a month $3 to $80, a free plan, a business plan (pays double, uses more). Four parody rivals train, reprice and stumble.
+- Computing: rented at $55 a user a year, or own data centers in four sizes ($110 to $80 a user to build, $18 a year to power, 1 or 2 years). Too little and people leave. An operations manager can handle renting for 12% extra.
+- The skill ceiling rises 2 a year and jumps 10 to 16 every 2 to 5 years. Adopt a breakthrough for the larger of $11M or 8% of sales, or run a research lab that may get there first.
+- Falling behind loses customers faster the further behind you are, with a warning card at 8 and 18 points. The research team and tools keep costing what they cost at your peak.
+- Two achievements (117 in all), new events, dev console buttons. Old AI companies keep their users.
+
+**How it works (code):**
+- Web `web/src/work.js`: `AI`, `WAY.ai` (replaces the software way for `ai`), `aiTarget`, `aiNext`, `aiAim`, `aiMake`, `aiRelease`, `aiRetire`, `aiTech`; `bizPlayOn` converts old saves through `stale` and `carry`; `bizResolve0` handles the `aiswap` card. `extras.js`: achievements `thinking`, `frontier`.
+- New data in `b.play` only.
+
+**Web ↔ Swift parity:** web only. Swift TODO: all of the above.
+
+**Tests:** new `web/test/ai_company.js` (52 checks, pass). `business_ways.js` and `achievements.js` adjusted for the new screens (an AI company that never trains is meant to lose money). Business tests pass; one `payroll.js` check (cleaning crew) fails about one run in three by chance.
+Simulated owners over 30 years: keeps training, a giant in most runs (about $100B to $170B in yearly sales); trains every fourth year, a hard first decade and about half go under; stops after year 12, loses almost all customers and closes; overspends on frontier models and data centers while ahead, out of cash within two years.
+
+**Files touched:** `web/src/work.js`, `web/src/extras.js`, `web/dist/`, `web/test/ai_company.js`, `business_ways.js`, `achievements.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the iPhone port; the other business types.
 
 ### Changed (iPhone gets pay quality, growth rules and buying rivals) – 2026-12-28, Claude
 **What the owner asked for:** "Yes", to bringing the iPhone app up to date with the playtest fixes, takeovers and the new developer console. This is the first part.
