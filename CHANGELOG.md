@@ -16,7 +16,7 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **Hiring and opening are sliders, and staff grows with your locations (web + Swift):** `bizNeed`, `bizRoom`, `bizCrew`, `bizHire`, `bizShut` in `web/src/work.js`. Anything that adds or removes locations must keep `b.crew` right (use `bizOpen` or `bizShut`). Test: `web/test/open_slider.js`.
 - **No limit on opening locations, for any company (web + Swift):** the player may open past the company's money and owe the bank 12% a year. `bizOpenSum`, `bizOpenCan`, `BIZ_OD`, `bizDebtLine`, `bizSunk` in `web/src/work.js`. The old pace (`bizPace`) only steers an heir who runs the company. Test: `web/test/open_slider.js`.
 - **Big sliders use a gentle curve with minus and plus buttons (web + Swift):** `betFromPos`, `betPos`, `sliderVal`, `nudge` in `web/src/ui.js`. Read a slider only through `sliderVal`. Test: `web/test/give_money_slider.js`.
-- **Stress test of all 90 businesses (2026-12-27, newest entry, web only):** seven fixes. Two balance questions wait for the owner: how fast an online-only company grows, and free hiring that makes very low pay the best choice.
+- **Stress test of all 90 businesses (2026-12-27, newest entry, web only):** seven fixes. The owner answered both balance questions on 2026-12-28: low pay brings worse workers who sell less (`payWork`), and online-only companies past 1,000 stores' worth grow a little slower (`WEB_BIG`). Both are web only; see the newest entry.
 - Stress test of the whole game (2026-12-27, earlier entry): no crash in over 700,000 business and judge actions. Four small bugs fixed on web.
 - **Record labels and publishers play their own way (web + Swift):** find unknowns, sign them, pay for their work, build buzz, tours or film rights, contracts that run out. `TAL`, the `tal...` functions and `BIZ_PLAY.recordlabel` / `.publishing` in `web/src/work.js`. Test: `web/test/talent.js`.
 - **Eight food businesses play their own way (web + Swift):** menu, chef, food rating, critics, spot, and one special thing each. `KITCH`, the `kit...` functions and the shared `BIZ_PLAY` entry in `web/src/work.js`. Test: `web/test/kitchens.js`. Chocolate and soft drinks still play the ordinary way.
@@ -233,6 +233,31 @@ _Last updated: 2026-12-27 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (Low pay gets you worse workers, and huge online shops grow a little slower) – 2026-12-28, Claude
+**What the owner asked for:** a soft limit that slows online growth a little once a size is crossed, without stopping it, since trillion-dollar companies exist. And lower pay should mean worse employees who don't sell or work as hard, making it much harder to grow.
+
+**What changed for the player:**
+- Pay decides who applies: each pay level away from average moves a new hire's skill and mood by 9 points (very low −18, excellent +18). That goes for hiring in bulk and one at a time.
+- Pay decides how much everybody gets done: very low 72%, low 87%, average 100%, good 102%, excellent 103% of sales. The pay slider shows it as "Work done".
+- Pay below average also hurts the brand every year (up to −6) and slows an online-only shop's growth by up to 14 points a year. With an ordinary owner and very low pay it shrinks.
+- Profit a year as a share of the startup cost, average of all 90 businesses with an ordinary owner: very low pay 3%, low 11%, average 20%, good 24%, excellent 23%. Before: 24%, 21%, 20%, 19%, 13%.
+- An online-only company that sells as much as 1,000 stores keeps growing, but slower the bigger it gets: 20% slower at 10,000 stores' worth, 33% slower at 100,000. A card, "Online giant", says so once. A great owner's clothing company makes about $13 billion a year after 40 years (was $19 billion) and can still pass $600 billion a year after 80.
+- Cleaning service: demand 1.5 to 1.4, to keep it from becoming a gold mine by luck.
+- Average pay plays exactly as before.
+
+**How it works (code):**
+- Web: `web/src/work.js`: `bizStaff` takes a pay level, used by `bizHire` and `bizAction` `meet`; `PAY_WORK`/`payWork` (new) inside `bizRunWell`, `bizWebYear` and the yearly brand line in `bizYear`; `WEB_BIG` (1000) in `bizWebYear`: growth / (1 + 0.25 x log10(size / 1000)). `web/src/ui.js`: `sumRows` shows "Work done".
+- Swift: nothing changed here.
+- New save field `b.web.big` (the card was shown). Old saves need nothing.
+
+**Web ↔ Swift parity:** web only. Swift TODO: all of the above, then make `world.json` (cleaning) and `Tests/Fixtures/business.txt` again in the same push.
+
+**Tests:** `web/test/payroll.js` has 7 new checks; all pass. `business_ways.js` (cleaning, mining, clothing, cruise), `business.js`, `business_sites.js`, `open_slider.js`, `kitchens.js`, `talent.js`, `streaming.js` and `dev_business.js` pass. Outside the repository: 170,000 random business actions, no crash.
+
+**Files touched:** `web/src/work.js`, `web/src/ui.js`, `web/dist/index.html`, `web/dist/version.txt`, `web/test/payroll.js`, `CHANGELOG.md`.
+
+**Not done / follow-ups:** the iPhone port.
 
 ### Added (Investments on iPhone) – 2026-12-27, Claude
 **What the owner asked for:** "I also want you to match the iPhone game to the web game because, again, that's a priority."
