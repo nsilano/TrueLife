@@ -28811,6 +28811,1526 @@ plan 710344 147019
 rates 1.0000 1.1000 1.0000 1.0000
 turn 523118 112382 1734 -9.000
 - Jobs=3 · 3 ran late
+=== apps - United States
+--- year 0
+# What you've built
+row Users||3,124,340 people · growing|30||
+row Bugs||A normal amount|22||
+row What It Can Do||2 things · about as good as the others|||
+row Build Something New…||People want splitting the bill|||
+row New Version||Version 1 · 1 year old|||
+# Getting big
+row How It Makes Money||A few ads|||
+row The Others||Tapdance, Swipely, Buzzle|||
+row Get More Users||Make noise|||
+# The place
+row The Team||You and a cousin|8||
+row Servers||A laptop in a closet|8||
+row Head of Product||Builds something if you don't|||
+row Last Year||Ready after your first year||off|
+page What It Can Do
+Rivals add something every year. What was new becomes normal, so keep building.
+row Chat||It exists|33||
+row Dating||It exists|33||
+page Build Something New
+fact What people want now=Splitting the bill
+fact Next year, maybe=Splitting the bill
+row Chat||Make it better · $90,068|||
+row Dating||Make it better · $90,068|||
+row Step counter||New · $61,410|||
+row Funny face filters||New · $61,410|||
+row Splitting the bill||New · $61,410 · wanted|||
+row Find my friends||New · $61,410|||
+row A tiny game inside||New · $61,410|||
+row A daily streak||New · $61,410|||
+page The Others
+People compare the price with what it can do. A better one can charge more.
+## You
+fact Price a month=Free
+fact What it can do=About level
+fact Users=3,124,340
+## Tapdance
+fact Price a month=$7
+fact What it can do=About level
+fact Users=6,224,620
+## Swipely
+fact Price a month=$5
+fact What it can do=About level
+fact Users=6,224,620
+## Buzzle
+fact Price a month=Free
+fact What it can do=About level
+fact Users=6,224,620
+> users
+ask Users|3,124,340 people use it. Some of them on purpose.
+- Next year, about=5,468,690
+- What it can do=Like the others
+- Price=Free, with ads
+- Buzz=0/100
+m Users=30
+m Bugs=22
+b Back
+> bugs
+ask Bugs|One of them has been here longer than you have.
+- Over 58=It may go down for everybody
+- A month of fixing=$28,658, bugs −28
+m Bugs=22
+b Fix them / Back
+> bugsDo
+yes Fixed|They removed one semicolon and everything started working. Nobody will talk about it. Bugs −28.
+> ver
+ask Version 2|Write it again from the start: fewer bugs, a fresh face. Then decide what happens to the old one.
+- Cost=$286,579
+- Ready in=1 year
+- Yours now=1 year old · bugs 0/100
+- Company capital=$39,971,342
+b Write it / Never mind
+> verDo
+yes Started again|The team deleted a folder called "final_really_final". Version 2 comes out next year.
+> plan
+ask How it makes money|Most people won't pay. Somebody has to.
+- Rivals charge=$7, $5, free
+- A few ads=People hardly notice.
+- Ads everywhere=More money per person. Some leave.
+- Sell what they do=Lovely money, until it's in the news.
+- Subscription, app store=The store keeps 15%, or 30% once you're big.
+- Subscription, your own site=You keep it all. Fewer bother, and the store may pull you.
+f Money from: *A few ads / Ads everywhere / Sell what they do / Subscription, app store / Subscription, your own site
+f If subscribing, a month: 5
+b Do that / Never mind
+> planDo
+yes Subscription, your own site|You keep it all. Fewer bother, and the store may pull you. You called it "an exciting update". Users −10.
+> push
+ask Get more users|Buzz brings people in. Good features keep them.
+- Buzz=0/100
+- Company capital=$39,684,763
+f How: *Ads everywhere · $51,175 / Send it to space · $24,564 · 55% / Give it away for a month · $30,705 · 80% / Pay somebody famous · $71,645 · 70%
+b Do it / Never mind
+> pushDo
+yes Send it to space|A small tablet circled the earth, running your app. It got a five-star view. Buzz +40.
+> gear
+ask The Team|You have: you and a cousin.
+- Next=Six people and a dog
+- What it does=Better features, fewer bugs. Two features a year from level three
+- Cost=$102,350
+- Company capital=$39,660,199
+b Upgrade / Never mind
+> gearDo
+yes Upgraded|You now have: six people and a dog.
+> gear
+ask Servers|You have: a laptop in a closet.
+- Next=Rented servers
+- What it does=Cheaper to run, fewer bugs
+- Cost=$102,350
+- Company capital=$39,557,849
+b Upgrade / Never mind
+> gearDo
+yes Upgraded|You now have: rented servers.
+> boss
+ask Head of Product|If nothing new is being built, your head of product picks a feature and takes the time it needs.
+- Their cut=10% more for each feature
+- Right now=Working for you
+b Let them go / Never mind
+> bossDo
+yes Gone|Every decision is yours now.
+> feat
+ask Chat|It says "typing…" for eleven minutes. Then "ok".
+- How good it is=It exists
+b Back
+> feat
+ask Dating|Swipe left on your cousin. Quickly.
+- How good it is=It exists
+b Back
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+capital 39455499 value 0 tip Nobody knows you yet. Be cheap, or free, for a while.
+plan 2672338 1047281
+rates 1.0000 1.1000 1.0000 1.0000
+turn 2710713 1058019 339801 6.583
+- Users=4,732,700
+- Finished=Version 2
+--- year 1
+# What you've built
+row Users||4,669,640 people · growing|38||
+row Bugs||A normal amount|20||
+row What It Can Do||2 things · about as good as the others|||
+row Build Something New…||People want splitting the bill|||
+row New Version||Version 2 · 1 year old|||
+# Getting big
+row How It Makes Money||Subscription, your own site · $5 a month|||
+row The Others||Tapdance, Swipely, Buzzle|||
+row Get More Users||Make noise|||
+# The place
+row The Team||Six people and a dog|39||
+row Servers||Rented servers|39||
+row Head of Product||Not hired|||
+row Last Year||Where the money came from|||
+page What It Can Do
+Rivals add something every year. What was new becomes normal, so keep building.
+row Chat||It exists|33||
+row Dating||It exists|33||
+page Build Something New
+fact What people want now=Splitting the bill
+fact Next year, maybe=Find my friends
+row Chat||Make it better · $90,068|||
+row Dating||Make it better · $90,068|||
+row Step counter||New · $61,410|||
+row Funny face filters||New · $61,410|||
+row Splitting the bill||New · $61,410 · wanted|||
+row Find my friends||New · $61,410|||
+row A tiny game inside||New · $61,410|||
+row A daily streak||New · $61,410|||
+page The Others
+People compare the price with what it can do. A better one can charge more.
+## You
+fact Price a month=$5
+fact What it can do=About level
+fact Users=4,669,640
+## Tapdance
+fact Price a month=$7
+fact What it can do=Ahead
+fact Users=7,445,620
+## Swipely
+fact Price a month=$5
+fact What it can do=Ahead
+fact Users=7,445,620
+## Buzzle
+fact Price a month=Free
+fact What it can do=Ahead
+fact Users=7,445,620
+> users
+ask Users|4,669,640 people use it. Some of them on purpose.
+- Next year, about=5,247,620
+- What it can do=Like the others
+- Price=$5 a month
+- Buzz=28/100
+m Users=38
+m Bugs=20
+b Back
+> bugs
+ask Bugs|It thinks it's 1970.
+- Over 58=It may go down for everybody
+- A month of fixing=$28,658, bugs −28
+m Bugs=20
+b Fix them / Back
+> bugsDo
+yes Fixed|They removed one semicolon and everything started working. Nobody will talk about it. Bugs −28.
+> ver
+ask Version 3|Write it again from the start: fewer bugs, a fresh face. Then decide what happens to the old one.
+- Cost=$286,579
+- Ready in=1 year
+- Yours now=1 year old · bugs 0/100
+- Company capital=$41,419,336
+b Write it / Never mind
+> verDo
+yes Started again|The team deleted a folder called "final_really_final". Version 3 comes out next year.
+> plan
+ask How it makes money|Most people won't pay. Somebody has to.
+- Rivals charge=$7, $5, free
+- A few ads=People hardly notice.
+- Ads everywhere=More money per person. Some leave.
+- Sell what they do=Lovely money, until it's in the news.
+- Subscription, app store=The store keeps 15%, or 30% once you're big.
+- Subscription, your own site=You keep it all. Fewer bother, and the store may pull you.
+f Money from: A few ads / Ads everywhere / Sell what they do / Subscription, app store / *Subscription, your own site
+f If subscribing, a month: 5
+b Do that / Never mind
+> planDo
+yes A few ads|People hardly notice.
+> push
+ask Get more users|Buzz brings people in. Good features keep them.
+- Buzz=28/100
+- Company capital=$41,132,757
+f How: *Ads everywhere · $51,175 / Send it to space · $24,564 · 55% / Give it away for a month · $30,705 · 80% / Pay somebody famous · $71,645 · 70%
+b Do it / Never mind
+> pushDo
+no Not right now|They came, they ate the snacks, they left.
+> gear
+ask The Team|You have: six people and a dog.
+- Next=Two teams
+- What it does=Better features, fewer bugs. Two features a year from level three
+- Cost=$204,699
+- Company capital=$41,102,052
+b Upgrade / Never mind
+> gearDo
+yes Upgraded|You now have: two teams.
+> gear
+ask Servers|You have: rented servers.
+- Next=Servers everywhere
+- What it does=Cheaper to run, fewer bugs
+- Cost=$204,699
+- Company capital=$40,897,353
+b Upgrade / Never mind
+> gearDo
+yes Upgraded|You now have: servers everywhere.
+> boss
+ask Head of Product|If nothing new is being built, your head of product picks a feature and takes the time it needs.
+- Their cut=10% more for each feature
+- Right now=Not hired
+b Hire them / Never mind
+> bossDo
+yes Hired|They'll take care of whatever you leave open.
+> last
+ask Last year|Where the money came from, and where it went.
+- Sales=$2,710,713
+- Servers and support=$1,058,019
+- Users=4,732,700
+b Back
+> feat
+ask Chat|It says "typing…" for eleven minutes. Then "ok".
+- How good it is=It exists
+b Back
+> feat
+ask Dating|Swipe left on your cousin. Quickly.
+- How good it is=It exists
+b Back
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+capital 40692654 value 0 tip Ship slowly, fix quickly, and don't read the comments.
+plan 1972612 921689
+rates 1.0000 1.3000 1.0000 1.0000
+turn 1944126 912867 345942 8.167
+- Users=9,204,780
+- Finished=Version 3
+=== apps - India
+--- year 0
+# What you've built
+row Users||3,124,340 people · growing|30||
+row Bugs||A normal amount|22||
+row What It Can Do||2 things · about as good as the others|||
+row Build Something New…||People want splitting the bill|||
+row New Version||Version 1 · 1 year old|||
+# Getting big
+row How It Makes Money||A few ads|||
+row The Others||Tapdance, Swipely, Buzzle|||
+row Get More Users||Make noise|||
+# The place
+row The Team||You and a cousin|8||
+row Servers||A laptop in a closet|8||
+row Head of Product||Builds something if you don't|||
+row Last Year||Ready after your first year||off|
+page What It Can Do
+Rivals add something every year. What was new becomes normal, so keep building.
+row Chat||It exists|33||
+row Dating||It exists|33||
+page Build Something New
+fact What people want now=Splitting the bill
+fact Next year, maybe=Splitting the bill
+row Chat||Make it better · $10,808|||
+row Dating||Make it better · $10,808|||
+row Step counter||New · $7,369|||
+row Funny face filters||New · $7,369|||
+row Splitting the bill||New · $7,369 · wanted|||
+row Find my friends||New · $7,369|||
+row A tiny game inside||New · $7,369|||
+row A daily streak||New · $7,369|||
+page The Others
+People compare the price with what it can do. A better one can charge more.
+## You
+fact Price a month=Free
+fact What it can do=About level
+fact Users=3,124,340
+## Tapdance
+fact Price a month=$1
+fact What it can do=About level
+fact Users=6,224,620
+## Swipely
+fact Price a month=$1
+fact What it can do=About level
+fact Users=6,224,620
+## Buzzle
+fact Price a month=Free
+fact What it can do=About level
+fact Users=6,224,620
+> users
+ask Users|3,124,340 people use it. Some of them on purpose.
+- Next year, about=5,468,690
+- What it can do=Like the others
+- Price=Free, with ads
+- Buzz=0/100
+m Users=30
+m Bugs=22
+b Back
+> bugs
+ask Bugs|One of them has been here longer than you have.
+- Over 58=It may go down for everybody
+- A month of fixing=$3,439, bugs −28
+m Bugs=22
+b Fix them / Back
+> bugsDo
+yes Fixed|They removed one semicolon and everything started working. Nobody will talk about it. Bugs −28.
+> ver
+ask Version 2|Write it again from the start: fewer bugs, a fresh face. Then decide what happens to the old one.
+- Cost=$34,389
+- Ready in=1 year
+- Yours now=1 year old · bugs 0/100
+- Company capital=$39,996,561
+b Write it / Never mind
+> verDo
+yes Started again|The team deleted a folder called "final_really_final". Version 2 comes out next year.
+> plan
+ask How it makes money|Most people won't pay. Somebody has to.
+- Rivals charge=$1, $1, free
+- A few ads=People hardly notice.
+- Ads everywhere=More money per person. Some leave.
+- Sell what they do=Lovely money, until it's in the news.
+- Subscription, app store=The store keeps 15%, or 30% once you're big.
+- Subscription, your own site=You keep it all. Fewer bother, and the store may pull you.
+f Money from: *A few ads / Ads everywhere / Sell what they do / Subscription, app store / Subscription, your own site
+f If subscribing, a month: 1
+b Do that / Never mind
+> planDo
+yes Subscription, your own site|You keep it all. Fewer bother, and the store may pull you. You called it "an exciting update". Users −10.
+> push
+ask Get more users|Buzz brings people in. Good features keep them.
+- Buzz=0/100
+- Company capital=$39,962,172
+f How: *Ads everywhere · $6,141 / Send it to space · $2,948 · 55% / Give it away for a month · $3,685 · 80% / Pay somebody famous · $8,597 · 70%
+b Do it / Never mind
+> pushDo
+yes Send it to space|A small tablet circled the earth, running your app. It got a five-star view. Buzz +40.
+> gear
+ask The Team|You have: you and a cousin.
+- Next=Six people and a dog
+- What it does=Better features, fewer bugs. Two features a year from level three
+- Cost=$12,282
+- Company capital=$39,959,224
+b Upgrade / Never mind
+> gearDo
+yes Upgraded|You now have: six people and a dog.
+> gear
+ask Servers|You have: a laptop in a closet.
+- Next=Rented servers
+- What it does=Cheaper to run, fewer bugs
+- Cost=$12,282
+- Company capital=$39,946,942
+b Upgrade / Never mind
+> gearDo
+yes Upgraded|You now have: rented servers.
+> boss
+ask Head of Product|If nothing new is being built, your head of product picks a feature and takes the time it needs.
+- Their cut=10% more for each feature
+- Right now=Working for you
+b Let them go / Never mind
+> bossDo
+yes Gone|Every decision is yours now.
+> feat
+ask Chat|It says "typing…" for eleven minutes. Then "ok".
+- How good it is=It exists
+b Back
+> feat
+ask Dating|Swipe left on your cousin. Quickly.
+- How good it is=It exists
+b Back
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+capital 39934660 value 0 tip Nobody knows you yet. Be cheap, or free, for a while.
+plan 320681 125674
+rates 1.0000 1.1000 1.0000 1.0000
+turn 325286 126962 40776 6.583
+- Users=4,732,700
+- Finished=Version 2
+=== software - United States
+--- year 0
+# What you've built
+row Users||312,430 people · growing|30||
+row Bugs||A normal amount|22||
+row What It Can Do||2 things · about as good as the others|||
+row Build Something New…||People want spreadsheets|||
+row New Version||Version 1 · 1 year old|||
+# Getting big
+row Price||$40 a month · rivals about $32|||
+row The Others||Ledgerly, Deskmate, Paperclip Pro|||
+row Big Clients||2 signed|||
+# The place
+row The Team||Three people in a basement|8||
+row Servers||One machine called Steve|8||
+row Head of Product||Builds something if you don't|||
+row Last Year||Ready after your first year||off|
+page What It Can Do
+Rivals add something every year. What was new becomes normal, so keep building.
+row Payroll||It exists|33||
+row Inventory||It exists|33||
+page Build Something New
+fact What people want now=Spreadsheets
+fact Next year, maybe=Spreadsheets
+row Payroll||Make it better · $402,655|||
+row Inventory||Make it better · $402,655|||
+row Invoices||New · $274,538|||
+row Charts||New · $274,538|||
+row Spreadsheets||New · $274,538 · wanted|||
+row Meeting planner||New · $274,538|||
+row Digital signatures||New · $274,538|||
+row A helpful paperclip||New · $274,538|||
+page The Others
+People compare the price with what it can do. A better one can charge more.
+## You
+fact Price a month=$40
+fact What it can do=About level
+fact Users=312,430
+## Ledgerly
+fact Price a month=$56
+fact What it can do=About level
+fact Users=622,460
+## Deskmate
+fact Price a month=$40
+fact What it can do=About level
+fact Users=622,460
+## Paperclip Pro
+fact Price a month=Free
+fact What it can do=About level
+fact Users=622,460
+page Big Clients
+They pay well and want their own things. When a contract runs out, an unhappy one leaves. Bugs annoy them most.
+# Yours
+row Initech||Renews in 3 years · wants spreadsheets|63||
+row Initech||Renews in 2 years · wants spreadsheets|63||
+# Asking about you
+row Grand Hospital||Big · wants spreadsheets|||
+row Grand Hospital||Big · wants spreadsheets|||
+> users
+ask Users|312,430 people use it. Some of them on purpose.
+- Next year, about=396,230
+- What it can do=Like the others
+- Price=$40 a month
+- Buzz=0/100
+m Users=30
+m Bugs=22
+b Back
+> bugs
+ask Bugs|One of them has been here longer than you have.
+- Over 58=It may go down for everybody
+- A month of fixing=$128,118, bugs −28
+m Bugs=22
+b Fix them / Back
+> bugsDo
+yes Fixed|They removed one semicolon and everything started working. Nobody will talk about it. Bugs −28.
+> ver
+ask Version 2|Write it again from the start: fewer bugs, a fresh face. Then decide what happens to the old one.
+- Cost=$1,281,176
+- Ready in=1 year
+- Yours now=1 year old · bugs 0/100
+- Company capital=$39,871,882
+b Write it / Never mind
+> verDo
+yes Started again|The team deleted a folder called "final_really_final". Version 2 comes out next year.
+> plan
+ask Price|What one user pays a month. Zero is free, paid for by ads.
+- Rivals charge=$56, $40, free
+- Worth about=$40 for what yours does
+f Price a month: 40
+! Going up in price loses some users at once.
+b Charge that / Never mind
+> planDo
+no Not right now|The price stays.
+> gear
+ask The Team|You have: three people in a basement.
+- Next=A small office
+- What it does=Better features, fewer bugs. Two features a year from level three
+- Cost=$457,563
+- Company capital=$38,590,706
+b Upgrade / Never mind
+> gearDo
+yes Upgraded|You now have: a small office.
+> gear
+ask Servers|You have: one machine called Steve.
+- Next=Rented servers
+- What it does=Cheaper to run, fewer bugs
+- Cost=$457,563
+- Company capital=$38,133,143
+b Upgrade / Never mind
+> gearDo
+yes Upgraded|You now have: rented servers.
+> boss
+ask Head of Product|If nothing new is being built, your head of product picks a feature and takes the time it needs.
+- Their cut=10% more for each feature
+- Right now=Working for you
+b Let them go / Never mind
+> bossDo
+yes Gone|Every decision is yours now.
+> feat
+ask Payroll|Paid on Friday. Mostly on Friday.
+- How good it is=It exists
+b Back
+> feat
+ask Inventory|You have nine thousand left shoes. Now you know.
+- How good it is=It exists
+b Back
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> cli
+ask Initech|"We'd love spreadsheets, but our way," they said.
+- Contract=Renews in 3 years
+- They stay if=Mood is 50 or more
+- Building it costs=$320,294
+- Company capital=$37,675,580
+m Mood=63
+m Your bugs=0
+b Build it their way / Back
+> custom
+yes Built their way|Initech now has a button nobody else will ever press. Mood goes up at year end. Bugs +5.
+> cli
+ask Initech|"We'd love spreadsheets, but our way," they said.
+- Contract=Renews in 2 years
+- They stay if=Mood is 50 or more
+- Building it costs=$320,294
+- Company capital=$37,355,286
+m Mood=63
+m Your bugs=5
+b Build it their way / Back
+> custom
+yes Built their way|Initech now has a button nobody else will ever press. Mood goes up at year end. Bugs +5.
+> offer
+ask Grand Hospital|A big client is real money every year, and real work.
+- Size=Big
+- Wants=spreadsheets
+- Contract=3 years
+m Your bugs=10
+b Sign them / Never mind
+> sign
+yes Signed|Grand Hospital is yours for 3 years.
+> offer
+ask Grand Hospital|A big client is real money every year, and real work.
+- Size=Big
+- Wants=spreadsheets
+- Contract=3 years
+m Your bugs=10
+b Sign them / Never mind
+> sign
+yes Signed|Grand Hospital is yours for 3 years.
+capital 37034992 value 0 tip Make some noise this year.
+plan 7197235 4247586
+rates 1.0000 1.1000 1.0000 1.0000
+turn 7125691 4225243 2049882 3.750
+- Users=435,170
+- From big clients=$2,242,900
+- Finished=Version 2
+--- year 1
+# What you've built
+row Users||425,960 people · growing|36||
+row Bugs||A normal amount|18||
+row What It Can Do||2 things · about as good as the others|||
+row Build Something New…||People want spreadsheets|||
+row New Version||Version 2 · 1 year old|||
+# Getting big
+row Price||$40 a month · rivals about $32|||
+row The Others||Ledgerly, Deskmate, Paperclip Pro|||
+row Big Clients||4 signed|||
+# The place
+row The Team||A small office|39||
+row Servers||Rented servers|39||
+row Head of Product||Not hired|||
+row Last Year||Where the money came from|||
+page What It Can Do
+Rivals add something every year. What was new becomes normal, so keep building.
+row Payroll||It exists|33||
+row Inventory||It exists|33||
+page Build Something New
+fact What people want now=Spreadsheets
+fact Next year, maybe=Invoices
+row Payroll||Make it better · $402,655|||
+row Inventory||Make it better · $402,655|||
+row Invoices||New · $274,538|||
+row Charts||New · $274,538|||
+row Spreadsheets||New · $274,538 · wanted|||
+row Meeting planner||New · $274,538|||
+row Digital signatures||New · $274,538|||
+row A helpful paperclip||New · $274,538|||
+page The Others
+People compare the price with what it can do. A better one can charge more.
+## You
+fact Price a month=$40
+fact What it can do=About level
+fact Users=425,960
+## Ledgerly
+fact Price a month=$56
+fact What it can do=About level
+fact Users=576,170
+## Deskmate
+fact Price a month=$40
+fact What it can do=About level
+fact Users=576,170
+## Paperclip Pro
+fact Price a month=Free
+fact What it can do=About level
+fact Users=576,170
+page Big Clients
+They pay well and want their own things. When a contract runs out, an unhappy one leaves. Bugs annoy them most.
+# Yours
+row Initech||Renews in 2 years · wants spreadsheets|84||
+row Initech||Renews in 1 year · wants spreadsheets|84||
+row Grand Hospital||Renews in 2 years · wants spreadsheets|57||
+row Grand Hospital||Renews in 2 years · wants spreadsheets|57||
+# Asking about you
+row MegaMart||Middling · wants invoices|||
+row MegaMart||Middling · wants invoices|||
+> users
+ask Users|425,960 people use it. Some of them on purpose.
+- Next year, about=491,240
+- What it can do=Like the others
+- Price=$40 a month
+- Buzz=12/100
+m Users=36
+m Bugs=18
+b Back
+> bugs
+ask Bugs|One of them has been here longer than you have.
+- Over 58=It may go down for everybody
+- A month of fixing=$128,118, bugs −28
+m Bugs=18
+b Fix them / Back
+> bugsDo
+yes Fixed|They removed one semicolon and everything started working. Nobody will talk about it. Bugs −28.
+> ver
+ask Version 3|Write it again from the start: fewer bugs, a fresh face. Then decide what happens to the old one.
+- Cost=$1,281,176
+- Ready in=1 year
+- Yours now=1 year old · bugs 0/100
+- Company capital=$41,857,204
+b Write it / Never mind
+> verDo
+yes Started again|The team deleted a folder called "final_really_final". Version 3 comes out next year.
+> plan
+ask Price|What one user pays a month. Zero is free, paid for by ads.
+- Rivals charge=$56, $40, free
+- Worth about=$39 for what yours does
+f Price a month: 40
+! Going up in price loses some users at once.
+b Charge that / Never mind
+> planDo
+no Not right now|The price stays.
+> gear
+ask The Team|You have: a small office.
+- Next=Two floors
+- What it does=Better features, fewer bugs. Two features a year from level three
+- Cost=$915,125
+- Company capital=$40,576,028
+b Upgrade / Never mind
+> gearDo
+yes Upgraded|You now have: two floors.
+> gear
+ask Servers|You have: rented servers.
+- Next=Servers in three countries
+- What it does=Cheaper to run, fewer bugs
+- Cost=$915,125
+- Company capital=$39,660,903
+b Upgrade / Never mind
+> gearDo
+yes Upgraded|You now have: servers in three countries.
+> boss
+ask Head of Product|If nothing new is being built, your head of product picks a feature and takes the time it needs.
+- Their cut=10% more for each feature
+- Right now=Not hired
+b Hire them / Never mind
+> bossDo
+yes Hired|They'll take care of whatever you leave open.
+> last
+ask Last year|Where the money came from, and where it went.
+- Sales=$7,125,691
+- Servers and support=$4,225,243
+- Users=435,170
+- From big clients=$2,242,900
+b Back
+> feat
+ask Payroll|Paid on Friday. Mostly on Friday.
+- How good it is=It exists
+b Back
+> feat
+ask Inventory|You have nine thousand left shoes. Now you know.
+- How good it is=It exists
+b Back
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> cli
+ask Initech|"We'd love spreadsheets, but our way," they said.
+- Contract=Renews in 2 years
+- They stay if=Mood is 50 or more
+- Building it costs=$320,294
+- Company capital=$38,745,778
+m Mood=84
+m Your bugs=0
+b Build it their way / Back
+> custom
+yes Built their way|Initech now has a button nobody else will ever press. Mood goes up at year end. Bugs +5.
+> cli
+ask Initech|"We'd love spreadsheets, but our way," they said.
+- Contract=Renews in 1 year
+- They stay if=Mood is 50 or more
+- Building it costs=$320,294
+- Company capital=$38,425,484
+m Mood=84
+m Your bugs=5
+b Build it their way / Back
+> custom
+yes Built their way|Initech now has a button nobody else will ever press. Mood goes up at year end. Bugs +5.
+> cli
+ask Grand Hospital|"We'd love spreadsheets, but our way," they said.
+- Contract=Renews in 2 years
+- They stay if=Mood is 50 or more
+- Building it costs=$320,294
+- Company capital=$38,105,190
+m Mood=57
+m Your bugs=10
+b Build it their way / Back
+> custom
+yes Built their way|Grand Hospital now has a button nobody else will ever press. Mood goes up at year end. Bugs +5.
+> cli
+ask Grand Hospital|"We'd love spreadsheets, but our way," they said.
+- Contract=Renews in 2 years
+- They stay if=Mood is 50 or more
+- Building it costs=$320,294
+- Company capital=$37,784,896
+m Mood=57
+m Your bugs=15
+b Build it their way / Back
+> custom
+yes Built their way|Grand Hospital now has a button nobody else will ever press. Mood goes up at year end. Bugs +5.
+> offer
+ask MegaMart|A big client is real money every year, and real work.
+- Size=Middling
+- Wants=invoices
+- Contract=2 years
+m Your bugs=20
+b Sign them / Never mind
+> sign
+no Not right now|Four big clients is all your people can look after.
+> offer
+ask MegaMart|A big client is real money every year, and real work.
+- Size=Middling
+- Wants=invoices
+- Contract=2 years
+m Your bugs=20
+b Sign them / Never mind
+> sign
+no Not right now|Four big clients is all your people can look after.
+capital 37464602 value 0 tip Make some noise this year.
+plan 5861831 4350603
+rates 1.0000 1.3000 1.0000 1.0000
+turn 5679883 4299862 2690470 3.583
+- Users=504,370
+- From big clients=$1,686,083
+- Finished=Version 3
+- Ledgerly=now $42 a month
+- Deskmate=now $30 a month
+=== software - India
+--- year 0
+# What you've built
+row Users||312,430 people · growing|30||
+row Bugs||A normal amount|22||
+row What It Can Do||2 things · about as good as the others|||
+row Build Something New…||People want spreadsheets|||
+row New Version||Version 1 · 1 year old|||
+# Getting big
+row Price||$5 a month · rivals about $4|||
+row The Others||Ledgerly, Deskmate, Paperclip Pro|||
+row Big Clients||2 signed|||
+# The place
+row The Team||Three people in a basement|8||
+row Servers||One machine called Steve|8||
+row Head of Product||Builds something if you don't|||
+row Last Year||Ready after your first year||off|
+page What It Can Do
+Rivals add something every year. What was new becomes normal, so keep building.
+row Payroll||It exists|33||
+row Inventory||It exists|33||
+page Build Something New
+fact What people want now=Spreadsheets
+fact Next year, maybe=Spreadsheets
+row Payroll||Make it better · $48,319|||
+row Inventory||Make it better · $48,319|||
+row Invoices||New · $32,945|||
+row Charts||New · $32,945|||
+row Spreadsheets||New · $32,945 · wanted|||
+row Meeting planner||New · $32,945|||
+row Digital signatures||New · $32,945|||
+row A helpful paperclip||New · $32,945|||
+page The Others
+People compare the price with what it can do. A better one can charge more.
+## You
+fact Price a month=$5
+fact What it can do=About level
+fact Users=312,430
+## Ledgerly
+fact Price a month=$7
+fact What it can do=About level
+fact Users=622,460
+## Deskmate
+fact Price a month=$5
+fact What it can do=About level
+fact Users=622,460
+## Paperclip Pro
+fact Price a month=Free
+fact What it can do=About level
+fact Users=622,460
+page Big Clients
+They pay well and want their own things. When a contract runs out, an unhappy one leaves. Bugs annoy them most.
+# Yours
+row Initech||Renews in 3 years · wants spreadsheets|63||
+row Initech||Renews in 2 years · wants spreadsheets|63||
+# Asking about you
+row Grand Hospital||Big · wants spreadsheets|||
+row Grand Hospital||Big · wants spreadsheets|||
+> users
+ask Users|312,430 people use it. Some of them on purpose.
+- Next year, about=396,230
+- What it can do=Like the others
+- Price=$5 a month
+- Buzz=0/100
+m Users=30
+m Bugs=22
+b Back
+> bugs
+ask Bugs|One of them has been here longer than you have.
+- Over 58=It may go down for everybody
+- A month of fixing=$15,374, bugs −28
+m Bugs=22
+b Fix them / Back
+> bugsDo
+yes Fixed|They removed one semicolon and everything started working. Nobody will talk about it. Bugs −28.
+> ver
+ask Version 2|Write it again from the start: fewer bugs, a fresh face. Then decide what happens to the old one.
+- Cost=$153,741
+- Ready in=1 year
+- Yours now=1 year old · bugs 0/100
+- Company capital=$39,984,626
+b Write it / Never mind
+> verDo
+yes Started again|The team deleted a folder called "final_really_final". Version 2 comes out next year.
+> plan
+ask Price|What one user pays a month. Zero is free, paid for by ads.
+- Rivals charge=$7, $5, free
+- Worth about=$5 for what yours does
+f Price a month: 5
+! Going up in price loses some users at once.
+b Charge that / Never mind
+> planDo
+no Not right now|The price stays.
+> gear
+ask The Team|You have: three people in a basement.
+- Next=A small office
+- What it does=Better features, fewer bugs. Two features a year from level three
+- Cost=$54,908
+- Company capital=$39,830,885
+b Upgrade / Never mind
+> gearDo
+yes Upgraded|You now have: a small office.
+> gear
+ask Servers|You have: one machine called Steve.
+- Next=Rented servers
+- What it does=Cheaper to run, fewer bugs
+- Cost=$54,908
+- Company capital=$39,775,977
+b Upgrade / Never mind
+> gearDo
+yes Upgraded|You now have: rented servers.
+> boss
+ask Head of Product|If nothing new is being built, your head of product picks a feature and takes the time it needs.
+- Their cut=10% more for each feature
+- Right now=Working for you
+b Let them go / Never mind
+> bossDo
+yes Gone|Every decision is yours now.
+> feat
+ask Payroll|Paid on Friday. Mostly on Friday.
+- How good it is=It exists
+b Back
+> feat
+ask Inventory|You have nine thousand left shoes. Now you know.
+- How good it is=It exists
+b Back
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> cli
+ask Initech|"We'd love spreadsheets, but our way," they said.
+- Contract=Renews in 3 years
+- They stay if=Mood is 50 or more
+- Building it costs=$38,435
+- Company capital=$39,721,069
+m Mood=63
+m Your bugs=0
+b Build it their way / Back
+> custom
+yes Built their way|Initech now has a button nobody else will ever press. Mood goes up at year end. Bugs +5.
+> cli
+ask Initech|"We'd love spreadsheets, but our way," they said.
+- Contract=Renews in 2 years
+- They stay if=Mood is 50 or more
+- Building it costs=$38,435
+- Company capital=$39,682,634
+m Mood=63
+m Your bugs=5
+b Build it their way / Back
+> custom
+yes Built their way|Initech now has a button nobody else will ever press. Mood goes up at year end. Bugs +5.
+> offer
+ask Grand Hospital|A big client is real money every year, and real work.
+- Size=Big
+- Wants=spreadsheets
+- Contract=3 years
+m Your bugs=10
+b Sign them / Never mind
+> sign
+yes Signed|Grand Hospital is yours for 3 years.
+> offer
+ask Grand Hospital|A big client is real money every year, and real work.
+- Size=Big
+- Wants=spreadsheets
+- Contract=3 years
+m Your bugs=10
+b Sign them / Never mind
+> sign
+yes Signed|Grand Hospital is yours for 3 years.
+capital 39644199 value 0 tip Make some noise this year.
+plan 863668 509709
+rates 1.0000 1.1000 1.0000 1.0000
+turn 855083 507028 245985 3.750
+- Users=435,170
+- From big clients=$269,148
+- Finished=Version 2
+=== cyber - United States
+--- year 0
+# What you've built
+row Users||208,290 people · growing|30||
+row Bugs||A normal amount|22||
+row What It Can Do||2 things · about as good as the others|||
+row Build Something New…||People want watch the dark corners|||
+row New Version||Version 1 · 1 year old|||
+# Getting big
+row Price||$25 a month · rivals about $20|||
+row The Others||Padlock Bros, Moatworks, Sentinel Sam|||
+row This Year's Threat||Watch the dark corners · your clients are open|||
+# The place
+row The Team||Two teenagers|8||
+row Servers||A locked room|8||
+row Head of Product||Builds something if you don't|||
+row Last Year||Ready after your first year||off|
+page What It Can Do
+Rivals add something every year. What was new becomes normal, so keep building.
+row Firewall||It exists|33||
+row Password vault||It exists|33||
+page Build Something New
+fact What people want now=Watch the dark corners
+fact Next year, maybe=Watch the dark corners
+row Firewall||Make it better · $307,289|||
+row Password vault||Make it better · $307,289|||
+row Fake email catcher||New · $209,516|||
+row Security audits||New · $209,516|||
+row Watch the dark corners||New · $209,516 · wanted|||
+row Backups||New · $209,516|||
+row Face scan||New · $209,516|||
+row Honey traps||New · $209,516|||
+page The Others
+People compare the price with what it can do. A better one can charge more.
+## You
+fact Price a month=$25
+fact What it can do=About level
+fact Users=208,290
+## Padlock Bros
+fact Price a month=$35
+fact What it can do=About level
+fact Users=414,970
+## Moatworks
+fact Price a month=$25
+fact What it can do=About level
+fact Users=414,970
+## Sentinel Sam
+fact Price a month=Free
+fact What it can do=About level
+fact Users=414,970
+> users
+ask Users|208,290 people use it. Some of them on purpose.
+- Next year, about=264,150
+- What it can do=Like the others
+- Price=$25 a month
+- Buzz=0/100
+m Users=30
+m Bugs=22
+b Back
+> bugs
+ask Bugs|One of them has been here longer than you have.
+- Over 58=It may go down for everybody
+- A month of fixing=$97,774, bugs −28
+m Bugs=22
+b Fix them / Back
+> bugsDo
+yes Fixed|They removed one semicolon and everything started working. Nobody will talk about it. Bugs −28.
+> ver
+ask Version 2|Write it again from the start: fewer bugs, a fresh face. Then decide what happens to the old one.
+- Cost=$977,739
+- Ready in=1 year
+- Yours now=1 year old · bugs 0/100
+- Company capital=$39,902,226
+b Write it / Never mind
+> verDo
+yes Started again|The team deleted a folder called "final_really_final". Version 2 comes out next year.
+> plan
+ask Price|What one user pays a month. Zero is free, paid for by ads.
+- Rivals charge=$35, $25, free
+- Worth about=$25 for what yours does
+f Price a month: 25
+! Going up in price loses some users at once.
+b Charge that / Never mind
+> planDo
+no Not right now|The price stays.
+> threat
+ask This year's threat|Somebody new is breaking in, and only good watch the dark corners stops it.
+- Right now=Your clients are open
+- A rushed patch=$244,435, bugs +14
+- Do it properly=$523,789, and watch the dark corners gets better
+- Sit it out=6 in 10 they get hit
+b Rush a patch / Do it properly / Sit it out
+> proper
+yes Done properly|Your clients won't even know it happened. That's the job.
+> gear
+ask The Team|You have: two teenagers.
+- Next=Ex-hackers
+- What it does=Better features, fewer bugs. Two features a year from level three
+- Cost=$349,193
+- Company capital=$38,400,698
+b Upgrade / Never mind
+> gearDo
+yes Upgraded|You now have: ex-hackers.
+> gear
+ask Servers|You have: a locked room.
+- Next=Two locked rooms
+- What it does=Cheaper to run, fewer bugs
+- Cost=$349,193
+- Company capital=$38,051,505
+b Upgrade / Never mind
+> gearDo
+yes Upgraded|You now have: two locked rooms.
+> boss
+ask Head of Product|If nothing new is being built, your head of product picks a feature and takes the time it needs.
+- Their cut=10% more for each feature
+- Right now=Working for you
+b Let them go / Never mind
+> bossDo
+yes Gone|Every decision is yours now.
+> feat
+ask Firewall|It isn't on fire, and it isn't a wall.
+- How good it is=It exists
+b Back
+> feat
+ask Password vault|Nobody has to be "Fluffy123" again.
+- How good it is=It exists
+b Back
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+capital 37702312 value 0 tip Make some noise this year.
+plan 5662918 3206930
+rates 1.0000 1.1000 1.0000 1.0000
+turn 5744237 3231418 1599302 7.833
+- Users=463,780
+- Finished=Version 2
+- This year's threat=You were ready (Watch the dark corners)
+--- year 1
+# What you've built
+row Users||548,060 people · growing|53||
+row Bugs||A normal amount|20||
+row What It Can Do||3 things · ahead of the others|||
+row Build Something New…||People want watch the dark corners|||
+row New Version||Version 2 · 1 year old|||
+# Getting big
+row Price||$25 a month · rivals about $20|||
+row The Others||Padlock Bros, Moatworks, Sentinel Sam|||
+row This Year's Threat||Backups · your clients are open|||
+# The place
+row The Team||Ex-hackers|39||
+row Servers||Two locked rooms|39||
+row Head of Product||Not hired|||
+row Last Year||Where the money came from|||
+page What It Can Do
+Rivals add something every year. What was new becomes normal, so keep building.
+row Firewall||It exists|33||
+row Password vault||It exists|33||
+row Watch the dark corners||It exists · what everybody wants|33||
+page Build Something New
+fact What people want now=Watch the dark corners
+fact Next year, maybe=Backups
+row Firewall||Make it better · $307,289|||
+row Password vault||Make it better · $307,289|||
+row Fake email catcher||New · $209,516|||
+row Security audits||New · $209,516|||
+row Watch the dark corners||Make it better · $307,289 · wanted|||
+row Backups||New · $209,516|||
+row Face scan||New · $209,516|||
+row Honey traps||New · $209,516|||
+page The Others
+People compare the price with what it can do. A better one can charge more.
+## You
+fact Price a month=$25
+fact What it can do=Far ahead
+fact Users=548,060
+## Padlock Bros
+fact Price a month=$35
+fact What it can do=Ahead
+fact Users=496,370
+## Moatworks
+fact Price a month=$25
+fact What it can do=Ahead
+fact Users=496,370
+## Sentinel Sam
+fact Price a month=Free
+fact What it can do=Ahead
+fact Users=496,370
+> users
+ask Users|548,060 people use it. Some of them on purpose.
+- Next year, about=663,370
+- What it can do=Ahead of the others
+- Price=$25 a month
+- Buzz=12/100
+m Users=53
+m Bugs=20
+b Back
+> bugs
+ask Bugs|It thinks it's 1970.
+- Over 58=It may go down for everybody
+- A month of fixing=$97,774, bugs −28
+m Bugs=20
+b Fix them / Back
+> bugsDo
+yes Fixed|They removed one semicolon and everything started working. Nobody will talk about it. Bugs −28.
+> ver
+ask Version 3|Write it again from the start: fewer bugs, a fresh face. Then decide what happens to the old one.
+- Cost=$977,739
+- Ready in=1 year
+- Yours now=1 year old · bugs 0/100
+- Company capital=$41,716,659
+b Write it / Never mind
+> verDo
+yes Started again|The team deleted a folder called "final_really_final". Version 3 comes out next year.
+> plan
+ask Price|What one user pays a month. Zero is free, paid for by ads.
+- Rivals charge=$35, $25, free
+- Worth about=$29 for what yours does
+f Price a month: 25
+! Going up in price loses some users at once.
+b Charge that / Never mind
+> planDo
+no Not right now|The price stays.
+> threat
+ask This year's threat|Somebody new is breaking in, and only good backups stops it.
+- Right now=Your clients are open
+- A rushed patch=$244,435, bugs +14
+- Do it properly=$523,789, and backups gets better
+- Sit it out=6 in 10 they get hit
+b Rush a patch / Do it properly / Sit it out
+> patch
+yes Patched|It's held together with tape, but it holds.
+> gear
+ask The Team|You have: ex-hackers.
+- Next=Very ex-hackers
+- What it does=Better features, fewer bugs. Two features a year from level three
+- Cost=$698,385
+- Company capital=$40,494,485
+b Upgrade / Never mind
+> gearDo
+yes Upgraded|You now have: very ex-hackers.
+> gear
+ask Servers|You have: two locked rooms.
+- Next=A bunker
+- What it does=Cheaper to run, fewer bugs
+- Cost=$698,385
+- Company capital=$39,796,100
+b Upgrade / Never mind
+> gearDo
+yes Upgraded|You now have: a bunker.
+> boss
+ask Head of Product|If nothing new is being built, your head of product picks a feature and takes the time it needs.
+- Their cut=10% more for each feature
+- Right now=Not hired
+b Hire them / Never mind
+> bossDo
+yes Hired|They'll take care of whatever you leave open.
+> last
+ask Last year|Where the money came from, and where it went.
+- Sales=$5,744,237
+- Servers and support=$3,231,418
+- Users=463,780
+b Back
+> feat
+ask Firewall|It isn't on fire, and it isn't a wall.
+- How good it is=It exists
+b Back
+> feat
+ask Password vault|Nobody has to be "Fluffy123" again.
+- How good it is=It exists
+b Back
+> feat
+ask Watch the dark corners|Somebody has to read those forums.
+- How good it is=It exists
+b Back
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+capital 39097715 value 0 tip Make some noise this year.
+plan 5316803 2690140
+rates 1.0000 1.3000 1.0000 1.0000
+turn 5393152 2710908 1319948 6.000
+- Users=730,920
+- Finished=Version 3
+- This year's threat=You were ready (Backups)
+=== cyber - India
+--- year 0
+# What you've built
+row Users||208,290 people · growing|30||
+row Bugs||A normal amount|22||
+row What It Can Do||2 things · about as good as the others|||
+row Build Something New…||People want watch the dark corners|||
+row New Version||Version 1 · 1 year old|||
+# Getting big
+row Price||$3 a month · rivals about $2|||
+row The Others||Padlock Bros, Moatworks, Sentinel Sam|||
+row This Year's Threat||Watch the dark corners · your clients are open|||
+# The place
+row The Team||Two teenagers|8||
+row Servers||A locked room|8||
+row Head of Product||Builds something if you don't|||
+row Last Year||Ready after your first year||off|
+page What It Can Do
+Rivals add something every year. What was new becomes normal, so keep building.
+row Firewall||It exists|33||
+row Password vault||It exists|33||
+page Build Something New
+fact What people want now=Watch the dark corners
+fact Next year, maybe=Watch the dark corners
+row Firewall||Make it better · $36,875|||
+row Password vault||Make it better · $36,875|||
+row Fake email catcher||New · $25,142|||
+row Security audits||New · $25,142|||
+row Watch the dark corners||New · $25,142 · wanted|||
+row Backups||New · $25,142|||
+row Face scan||New · $25,142|||
+row Honey traps||New · $25,142|||
+page The Others
+People compare the price with what it can do. A better one can charge more.
+## You
+fact Price a month=$3
+fact What it can do=About level
+fact Users=208,290
+## Padlock Bros
+fact Price a month=$4
+fact What it can do=About level
+fact Users=414,970
+## Moatworks
+fact Price a month=$3
+fact What it can do=About level
+fact Users=414,970
+## Sentinel Sam
+fact Price a month=Free
+fact What it can do=About level
+fact Users=414,970
+> users
+ask Users|208,290 people use it. Some of them on purpose.
+- Next year, about=264,150
+- What it can do=Like the others
+- Price=$3 a month
+- Buzz=0/100
+m Users=30
+m Bugs=22
+b Back
+> bugs
+ask Bugs|One of them has been here longer than you have.
+- Over 58=It may go down for everybody
+- A month of fixing=$11,733, bugs −28
+m Bugs=22
+b Fix them / Back
+> bugsDo
+yes Fixed|They removed one semicolon and everything started working. Nobody will talk about it. Bugs −28.
+> ver
+ask Version 2|Write it again from the start: fewer bugs, a fresh face. Then decide what happens to the old one.
+- Cost=$117,329
+- Ready in=1 year
+- Yours now=1 year old · bugs 0/100
+- Company capital=$39,988,267
+b Write it / Never mind
+> verDo
+yes Started again|The team deleted a folder called "final_really_final". Version 2 comes out next year.
+> plan
+ask Price|What one user pays a month. Zero is free, paid for by ads.
+- Rivals charge=$4, $3, free
+- Worth about=$3 for what yours does
+f Price a month: 3
+! Going up in price loses some users at once.
+b Charge that / Never mind
+> planDo
+no Not right now|The price stays.
+> threat
+ask This year's threat|Somebody new is breaking in, and only good watch the dark corners stops it.
+- Right now=Your clients are open
+- A rushed patch=$29,332, bugs +14
+- Do it properly=$62,855, and watch the dark corners gets better
+- Sit it out=6 in 10 they get hit
+b Rush a patch / Do it properly / Sit it out
+> proper
+yes Done properly|Your clients won't even know it happened. That's the job.
+> gear
+ask The Team|You have: two teenagers.
+- Next=Ex-hackers
+- What it does=Better features, fewer bugs. Two features a year from level three
+- Cost=$41,903
+- Company capital=$39,808,083
+b Upgrade / Never mind
+> gearDo
+yes Upgraded|You now have: ex-hackers.
+> gear
+ask Servers|You have: a locked room.
+- Next=Two locked rooms
+- What it does=Cheaper to run, fewer bugs
+- Cost=$41,903
+- Company capital=$39,766,180
+b Upgrade / Never mind
+> gearDo
+yes Upgraded|You now have: two locked rooms.
+> boss
+ask Head of Product|If nothing new is being built, your head of product picks a feature and takes the time it needs.
+- Their cut=10% more for each feature
+- Right now=Working for you
+b Let them go / Never mind
+> bossDo
+yes Gone|Every decision is yours now.
+> feat
+ask Firewall|It isn't on fire, and it isn't a wall.
+- How good it is=It exists
+b Back
+> feat
+ask Password vault|Nobody has to be "Fluffy123" again.
+- How good it is=It exists
+b Back
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+> make
+no Not right now|Your team is already building something.
+capital 39724277 value 0 tip Make some noise this year.
+plan 679550 384832
+rates 1.0000 1.1000 1.0000 1.0000
+turn 689308 387771 191917 7.833
+- Users=463,780
+- Finished=Version 2
+- This year's threat=You were ready (Watch the dark corners)
 === ai - United States
 --- year 0
 # Your models
@@ -58706,6 +60226,1020 @@ sums 7361262 626849 807500 25563960 12240151 0
 row Paper mills (0)|Full: 81% of orders turned away|100
 row Online Shop|42% of sales|42
 row Sell Locations|About $807,500 each|
+=== company apps United States
+size 3 2 3 6 6 3
+pay 105000 73500 152300 630000 225300 45900
+flow 3.0000 3.0000 0.0000 0.0000 0.0000 1.0649
+sums 2339845 0 361250 2046991 637500 0
+row Sell Locations|About $361,250 each|
+> payroll
+ask Payroll|Good pay brings in good people. Low pay saves money, but you get the ones who hide in the bathroom.
+- Employees=6
+- Average for this work=$105,000 a year
+- Company capital=$400,000,000
+f Wage each, a year: 105000
+b Save / Never mind
+> payrollDo
+yes Payroll saved|Everyone now earns about $126,000 a year. For this work that's good. All together: $756,000 a year.
+> payrollDo
+yes Payroll saved|Everyone now earns about $81,400 a year. For this work that's low. All together: $488,400 a year.
+> payrollDo
+yes Payroll saved|Everyone now earns about $81,400 a year. For this work that's low. All together: $488,400 a year.
+size 3 2 3 6 6 3
+pay 81400 73500 152300 488400 178100 45900
+flow 3.0000 3.0000 0.0000 0.0000 0.0000 1.0649
+sums 2339845 0 361250 2046991 637500 0
+row Sell Locations|About $361,250 each|
+> facilities
+ask Facilities|Each new office costs more until you go public.
+- Offices=3
+- To open one=$935,000
+- Rent for one, a year=$15,300
+- Its 2 people, a year=$162,800
+- Company capital=$400,000,000
+f How many to open: 1
+! The company can pay for 117. The rest is debt at 12% a year.
+b Open / Sell some / Back
+> hire
+ask Hire Staff|Every office needs 2 people and has room for 3. Short-staffed places lose customers.
+- Employees=6
+- Needed=6 for 3 offices
+- Short by=Nobody
+- Wage each=$81,400 a year
+f How many to hire: 1
+b Hire them / Meet people one by one / Let people go / Back
+> close
+ask Sell locations|The money goes to the company, and the staff there go with it. You keep at least one.
+- Offices=3
+- Each one sells for=$361,250
+- You save on each=$178,100 a year
+- Why that price=Buyers are keen
+f How many to sell: 1
+b Sell / Never mind
+> site
+no Not right now|This kind of business doesn't need one.
+> web
+no Not right now|This kind of business doesn't need one.
+> openDo
+yes Now open|14 new locations are open. You need 28 more people. Hire them under Hire Staff.
+size 17 2 3 34 6 45
+pay 81400 73500 152300 488400 178100 260100
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0649
+sums 13259122 0 361250 8199324 3612500 0
+row Sell Locations|About $361,250 each|
+> hire
+ask Hire Staff|Every office needs 2 people and has room for 3. Short-staffed places lose customers.
+- Employees=6
+- Needed=34 for 17 offices
+- Short by=28
+- Wage each=$81,400 a year
+f How many to hire: 28
+b Hire them / Meet people one by one / Let people go / Back
+> hireDo
+yes Hired|9 new faces at Test Co. Wages go up by $732,600 a year. You still need 19 more.
+> site
+no Not right now|This kind of business doesn't need one.
+> siteDo
+no Not right now|This kind of business doesn't need one.
+> siteOver
+no Not right now|This kind of business doesn't need one.
+size 17 2 3 34 15 36
+pay 81400 73500 152300 1221000 178100 260100
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0649
+sums 13259122 0 361250 8199324 3612500 0
+row Sell Locations|About $361,250 each|
+> siteOver
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+> web
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+size 17 2 3 34 15 36
+pay 81400 73500 152300 1221000 178100 260100
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0649
+sums 13259122 0 361250 8199324 3612500 0
+row Sell Locations|About $361,250 each|
+size 17 2 3 34 15 36
+pay 81400 73500 152300 1221000 178100 260100
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0649
+sums 13259122 0 361250 8199324 3612500 0
+row Sell Locations|About $361,250 each|
+size 17 2 3 34 15 36
+pay 81400 73500 152300 1221000 178100 260100
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0649
+sums 13259122 0 361250 8199324 3612500 0
+row Sell Locations|About $361,250 each|
+> close
+ask Sell locations|The money goes to the company, and the staff there go with it. You keep at least one.
+- Offices=17
+- Each one sells for=$361,250
+- You save on each=$178,100 a year
+- Why that price=Buyers are keen
+f How many to sell: 1
+b Sell / Never mind
+> closeDo
+yes Sold|4 offices are sold. The company got $1,445,000.
+> siteSell
+no Not right now|This kind of business doesn't need one.
+> siteSold
+no Not right now|This kind of business doesn't need one.
+> webOnly
+no Not right now|This kind of business doesn't need one.
+> webOnlyDo
+no Not right now|This kind of business doesn't need one.
+> hire
+ask Hire Staff|Every office needs 2 people and has room for 3. Short-staffed places lose customers.
+- Employees=15
+- Needed=26 for 13 offices
+- Short by=11
+- Wage each=$81,400 a year
+f How many to hire: 11
+b Hire them / Meet people one by one / Let people go / Back
+> web
+no Not right now|This kind of business doesn't need one.
+> facilities
+ask Facilities|Each new office costs more until you go public.
+- Offices=13
+- To open one=$1,360,000
+- Rent for one, a year=$15,300
+- Its 2 people, a year=$162,800
+- Company capital=$401,445,000
+f How many to open: 1
+! The company can pay for 109. The rest is debt at 12% a year.
+b Open / Sell some / Back
+> sheet
+ask Balance sheet|Money in the company and what a year costs at today's settings.
+- Capital=$401,445,000
+- Payroll=$1,221,000
+- Rent=$198,900
+- Servers=$1,784,382
+- Your salary=$0
+b Back
+size 13 2 3 26 15 24
+pay 81400 73500 152300 1221000 178100 198900
+flow 13.0000 13.0000 0.0000 0.0000 0.0000 1.0649
+sums 10139329 0 361250 6615667 2762500 0
+row Sell Locations|About $361,250 each|
+> openDo
+yes Now open|2 new locations are open. You need 15 more people. Hire them under Hire Staff.
+size 15 2 3 30 15 30
+pay 81400 73500 152300 1221000 178100 229500
+flow 15.0000 15.0000 0.0000 0.0000 0.0000 1.0649
+sums 11699225 0 361250 7418087 3187500 0
+row Sell Locations|About $361,250 each|
+=== company apps Sweden
+size 3 2 3 6 6 3
+pay 94500 66200 137000 567000 203535 43605
+flow 3.0000 3.0000 0.0000 0.0000 0.0000 1.0649
+sums 2222853 0 343188 1944641 605625 0
+row Sell Locations|About $343,188 each|
+> payroll
+ask Payroll|Good pay brings in good people. Low pay saves money, but you get the ones who hide in the bathroom.
+- Employees=6
+- Average for this work=$94,500 a year
+- Company capital=$400,000,000
+f Wage each, a year: 94500
+b Save / Never mind
+> payrollDo
+yes Payroll saved|Everyone now earns about $113,400 a year. For this work that's good. All together: $680,400 a year.
+> payrollDo
+yes Payroll saved|Everyone now earns about $73,200 a year. For this work that's very low. All together: $439,200 a year.
+> payrollDo
+yes Payroll saved|Everyone now earns about $73,200 a year. For this work that's very low. All together: $439,200 a year.
+size 3 2 3 6 6 3
+pay 73200 66200 137000 439200 160935 43605
+flow 3.0000 3.0000 0.0000 0.0000 0.0000 1.0649
+sums 2222853 0 343188 1944641 605625 0
+row Sell Locations|About $343,188 each|
+> facilities
+ask Facilities|Each new office costs more until you go public.
+- Offices=3
+- To open one=$888,250
+- Rent for one, a year=$14,535
+- Its 2 people, a year=$146,400
+- Company capital=$400,000,000
+f How many to open: 1
+! The company can pay for 120. The rest is debt at 12% a year.
+b Open / Sell some / Back
+> hire
+ask Hire Staff|Every office needs 2 people and has room for 3. Short-staffed places lose customers.
+- Employees=6
+- Needed=6 for 3 offices
+- Short by=Nobody
+- Wage each=$73,200 a year
+f How many to hire: 1
+b Hire them / Meet people one by one / Let people go / Back
+> close
+ask Sell locations|The money goes to the company, and the staff there go with it. You keep at least one.
+- Offices=3
+- Each one sells for=$343,188
+- You save on each=$160,935 a year
+- Why that price=Buyers are keen
+f How many to sell: 1
+b Sell / Never mind
+> site
+no Not right now|This kind of business doesn't need one.
+> web
+no Not right now|This kind of business doesn't need one.
+> openDo
+yes Now open|14 new locations are open. You need 28 more people. Hire them under Hire Staff.
+size 17 2 3 34 6 45
+pay 73200 66200 137000 439200 160935 247095
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0649
+sums 12596166 0 343188 7789358 3431875 0
+row Sell Locations|About $343,188 each|
+> hire
+ask Hire Staff|Every office needs 2 people and has room for 3. Short-staffed places lose customers.
+- Employees=6
+- Needed=34 for 17 offices
+- Short by=28
+- Wage each=$73,200 a year
+f How many to hire: 28
+b Hire them / Meet people one by one / Let people go / Back
+> hireDo
+yes Hired|9 new faces at Test Co. Wages go up by $658,800 a year. You still need 19 more.
+> site
+no Not right now|This kind of business doesn't need one.
+> siteDo
+no Not right now|This kind of business doesn't need one.
+> siteOver
+no Not right now|This kind of business doesn't need one.
+size 17 2 3 34 15 36
+pay 73200 66200 137000 1098000 160935 247095
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0649
+sums 12596166 0 343188 7789358 3431875 0
+row Sell Locations|About $343,188 each|
+> siteOver
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+> web
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+size 17 2 3 34 15 36
+pay 73200 66200 137000 1098000 160935 247095
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0649
+sums 12596166 0 343188 7789358 3431875 0
+row Sell Locations|About $343,188 each|
+size 17 2 3 34 15 36
+pay 73200 66200 137000 1098000 160935 247095
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0649
+sums 12596166 0 343188 7789358 3431875 0
+row Sell Locations|About $343,188 each|
+size 17 2 3 34 15 36
+pay 73200 66200 137000 1098000 160935 247095
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0649
+sums 12596166 0 343188 7789358 3431875 0
+row Sell Locations|About $343,188 each|
+> close
+ask Sell locations|The money goes to the company, and the staff there go with it. You keep at least one.
+- Offices=17
+- Each one sells for=$343,188
+- You save on each=$160,935 a year
+- Why that price=Buyers are keen
+f How many to sell: 1
+b Sell / Never mind
+> closeDo
+yes Sold|4 offices are sold. The company got $1,372,752.
+> siteSell
+no Not right now|This kind of business doesn't need one.
+> siteSold
+no Not right now|This kind of business doesn't need one.
+> webOnly
+no Not right now|This kind of business doesn't need one.
+> webOnlyDo
+no Not right now|This kind of business doesn't need one.
+> hire
+ask Hire Staff|Every office needs 2 people and has room for 3. Short-staffed places lose customers.
+- Employees=15
+- Needed=26 for 13 offices
+- Short by=11
+- Wage each=$73,200 a year
+f How many to hire: 11
+b Hire them / Meet people one by one / Let people go / Back
+> web
+no Not right now|This kind of business doesn't need one.
+> facilities
+ask Facilities|Each new office costs more until you go public.
+- Offices=13
+- To open one=$1,292,000
+- Rent for one, a year=$14,535
+- Its 2 people, a year=$146,400
+- Company capital=$401,372,752
+f How many to open: 1
+! The company can pay for 112. The rest is debt at 12% a year.
+b Open / Sell some / Back
+> sheet
+ask Balance sheet|Money in the company and what a year costs at today's settings.
+- Capital=$401,372,752
+- Payroll=$1,098,000
+- Rent=$188,955
+- Servers=$1,685,565
+- Your salary=$0
+b Back
+size 13 2 3 26 15 24
+pay 73200 66200 137000 1098000 160935 188955
+flow 13.0000 13.0000 0.0000 0.0000 0.0000 1.0649
+sums 9632362 0 343188 6284883 2624375 0
+row Sell Locations|About $343,188 each|
+> openDo
+yes Now open|2 new locations are open. You need 15 more people. Hire them under Hire Staff.
+size 15 2 3 30 15 30
+pay 73200 66200 137000 1098000 160935 218025
+flow 15.0000 15.0000 0.0000 0.0000 0.0000 1.0649
+sums 11114264 0 343188 7047183 3028125 0
+row Sell Locations|About $343,188 each|
+=== company software United States
+size 3 8 12 24 24 12
+pay 105000 73500 152300 2520000 908400 205200
+flow 3.0000 3.0000 0.0000 0.0000 0.0000 1.0109
+sums 9604351 0 1615000 9151254 2850000 0
+row Sell Locations|About $1,615,000 each|
+> payroll
+ask Payroll|Good pay brings in good people. Low pay saves money, but you get the ones who hide in the bathroom.
+- Employees=24
+- Average for this work=$105,000 a year
+- Company capital=$400,000,000
+f Wage each, a year: 105000
+b Save / Never mind
+> payrollDo
+yes Payroll saved|Everyone now earns about $126,000 a year. For this work that's good. All together: $3,024,000 a year.
+> payrollDo
+yes Payroll saved|Everyone now earns about $81,400 a year. For this work that's low. All together: $1,953,600 a year.
+> payrollDo
+yes Payroll saved|Everyone now earns about $81,400 a year. For this work that's low. All together: $1,953,600 a year.
+size 3 8 12 24 24 12
+pay 81400 73500 152300 1953600 719600 205200
+flow 3.0000 3.0000 0.0000 0.0000 0.0000 1.0109
+sums 9604351 0 1615000 9151254 2850000 0
+row Sell Locations|About $1,615,000 each|
+> facilities
+ask Facilities|Each new office costs more until you go public.
+- Offices=3
+- To open one=$4,180,000
+- Rent for one, a year=$68,400
+- Its 8 people, a year=$651,200
+- Company capital=$400,000,000
+f How many to open: 1
+! The company can pay for 46. The rest is debt at 12% a year.
+b Open / Sell some / Back
+> hire
+ask Hire Staff|Every office needs 8 people and has room for 12. Short-staffed places lose customers.
+- Employees=24
+- Needed=24 for 3 offices
+- Short by=Nobody
+- Wage each=$81,400 a year
+f How many to hire: 1
+b Hire them / Meet people one by one / Let people go / Back
+> close
+ask Sell locations|The money goes to the company, and the staff there go with it. You keep at least one.
+- Offices=3
+- Each one sells for=$1,615,000
+- You save on each=$719,600 a year
+- Why that price=Buyers are keen
+f How many to sell: 1
+b Sell / Never mind
+> site
+no Not right now|This kind of business doesn't need one.
+> web
+no Not right now|This kind of business doesn't need one.
+> openDo
+yes Now open|14 new locations are open. You need 112 more people. Hire them under Hire Staff.
+size 17 8 12 136 24 180
+pay 81400 73500 152300 1953600 719600 1162800
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0109
+sums 54424653 0 1615000 36655803 16150000 0
+row Sell Locations|About $1,615,000 each|
+> hire
+ask Hire Staff|Every office needs 8 people and has room for 12. Short-staffed places lose customers.
+- Employees=24
+- Needed=136 for 17 offices
+- Short by=112
+- Wage each=$81,400 a year
+f How many to hire: 112
+b Hire them / Meet people one by one / Let people go / Back
+> hireDo
+yes Hired|9 new faces at Test Co. Wages go up by $732,600 a year. You still need 103 more.
+> site
+no Not right now|This kind of business doesn't need one.
+> siteDo
+no Not right now|This kind of business doesn't need one.
+> siteOver
+no Not right now|This kind of business doesn't need one.
+size 17 8 12 136 33 171
+pay 81400 73500 152300 2686200 719600 1162800
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0109
+sums 54424653 0 1615000 36655803 16150000 0
+row Sell Locations|About $1,615,000 each|
+> siteOver
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+> web
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+size 17 8 12 136 33 171
+pay 81400 73500 152300 2686200 719600 1162800
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0109
+sums 54424653 0 1615000 36655803 16150000 0
+row Sell Locations|About $1,615,000 each|
+size 17 8 12 136 33 171
+pay 81400 73500 152300 2686200 719600 1162800
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0109
+sums 54424653 0 1615000 36655803 16150000 0
+row Sell Locations|About $1,615,000 each|
+size 17 8 12 136 33 171
+pay 81400 73500 152300 2686200 719600 1162800
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0109
+sums 54424653 0 1615000 36655803 16150000 0
+row Sell Locations|About $1,615,000 each|
+> close
+ask Sell locations|The money goes to the company, and the staff there go with it. You keep at least one.
+- Offices=17
+- Each one sells for=$1,615,000
+- You save on each=$719,600 a year
+- Why that price=Buyers are keen
+f How many to sell: 1
+b Sell / Never mind
+> closeDo
+yes Sold|4 offices are sold. The company got $6,460,000.
+> siteSell
+no Not right now|This kind of business doesn't need one.
+> siteSold
+no Not right now|This kind of business doesn't need one.
+> webOnly
+no Not right now|This kind of business doesn't need one.
+> webOnlyDo
+no Not right now|This kind of business doesn't need one.
+> hire
+ask Hire Staff|Every office needs 8 people and has room for 12. Short-staffed places lose customers.
+- Employees=31
+- Needed=104 for 13 offices
+- Short by=73
+- Wage each=$81,400 a year
+f How many to hire: 73
+b Hire them / Meet people one by one / Let people go / Back
+> web
+no Not right now|This kind of business doesn't need one.
+> facilities
+ask Facilities|Each new office costs more until you go public.
+- Offices=13
+- To open one=$6,080,000
+- Rent for one, a year=$68,400
+- Its 8 people, a year=$651,200
+- Company capital=$406,460,000
+f How many to open: 1
+! The company can pay for 41. The rest is debt at 12% a year.
+b Open / Sell some / Back
+> sheet
+ask Balance sheet|Money in the company and what a year costs at today's settings.
+- Capital=$406,460,000
+- Payroll=$2,523,400
+- Rent=$889,200
+- Servers=$6,292,915
+- Your salary=$0
+b Back
+size 13 8 12 104 31 125
+pay 81400 73500 152300 2523400 719600 889200
+flow 13.0000 13.0000 0.0000 0.0000 0.0000 1.0109
+sums 41618852 0 1615000 29575921 12350000 0
+row Sell Locations|About $1,615,000 each|
+> openDo
+yes Now open|2 new locations are open. You need 89 more people. Hire them under Hire Staff.
+size 15 8 12 120 31 149
+pay 81400 73500 152300 2523400 719600 1026000
+flow 15.0000 15.0000 0.0000 0.0000 0.0000 1.0109
+sums 48021753 0 1615000 33163213 14250000 0
+row Sell Locations|About $1,615,000 each|
+=== company software Sweden
+size 3 8 12 24 24 12
+pay 94500 66200 137000 2268000 820980 194940
+flow 3.0000 3.0000 0.0000 0.0000 0.0000 1.0109
+sums 9124133 0 1534250 8693691 2707500 0
+row Sell Locations|About $1,534,250 each|
+> payroll
+ask Payroll|Good pay brings in good people. Low pay saves money, but you get the ones who hide in the bathroom.
+- Employees=24
+- Average for this work=$94,500 a year
+- Company capital=$400,000,000
+f Wage each, a year: 94500
+b Save / Never mind
+> payrollDo
+yes Payroll saved|Everyone now earns about $113,400 a year. For this work that's good. All together: $2,721,600 a year.
+> payrollDo
+yes Payroll saved|Everyone now earns about $73,200 a year. For this work that's very low. All together: $1,756,800 a year.
+> payrollDo
+yes Payroll saved|Everyone now earns about $73,200 a year. For this work that's very low. All together: $1,756,800 a year.
+size 3 8 12 24 24 12
+pay 73200 66200 137000 1756800 650580 194940
+flow 3.0000 3.0000 0.0000 0.0000 0.0000 1.0109
+sums 9124133 0 1534250 8693691 2707500 0
+row Sell Locations|About $1,534,250 each|
+> facilities
+ask Facilities|Each new office costs more until you go public.
+- Offices=3
+- To open one=$3,971,000
+- Rent for one, a year=$64,980
+- Its 8 people, a year=$585,600
+- Company capital=$400,000,000
+f How many to open: 1
+! The company can pay for 48. The rest is debt at 12% a year.
+b Open / Sell some / Back
+> hire
+ask Hire Staff|Every office needs 8 people and has room for 12. Short-staffed places lose customers.
+- Employees=24
+- Needed=24 for 3 offices
+- Short by=Nobody
+- Wage each=$73,200 a year
+f How many to hire: 1
+b Hire them / Meet people one by one / Let people go / Back
+> close
+ask Sell locations|The money goes to the company, and the staff there go with it. You keep at least one.
+- Offices=3
+- Each one sells for=$1,534,250
+- You save on each=$650,580 a year
+- Why that price=Buyers are keen
+f How many to sell: 1
+b Sell / Never mind
+> site
+no Not right now|This kind of business doesn't need one.
+> web
+no Not right now|This kind of business doesn't need one.
+> openDo
+yes Now open|14 new locations are open. You need 112 more people. Hire them under Hire Staff.
+size 17 8 12 136 24 180
+pay 73200 66200 137000 1756800 650580 1104660
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0109
+sums 51703421 0 1534250 34823013 15342500 0
+row Sell Locations|About $1,534,250 each|
+> hire
+ask Hire Staff|Every office needs 8 people and has room for 12. Short-staffed places lose customers.
+- Employees=24
+- Needed=136 for 17 offices
+- Short by=112
+- Wage each=$73,200 a year
+f How many to hire: 112
+b Hire them / Meet people one by one / Let people go / Back
+> hireDo
+yes Hired|9 new faces at Test Co. Wages go up by $658,800 a year. You still need 103 more.
+> site
+no Not right now|This kind of business doesn't need one.
+> siteDo
+no Not right now|This kind of business doesn't need one.
+> siteOver
+no Not right now|This kind of business doesn't need one.
+size 17 8 12 136 33 171
+pay 73200 66200 137000 2415600 650580 1104660
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0109
+sums 51703421 0 1534250 34823013 15342500 0
+row Sell Locations|About $1,534,250 each|
+> siteOver
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+> web
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+size 17 8 12 136 33 171
+pay 73200 66200 137000 2415600 650580 1104660
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0109
+sums 51703421 0 1534250 34823013 15342500 0
+row Sell Locations|About $1,534,250 each|
+size 17 8 12 136 33 171
+pay 73200 66200 137000 2415600 650580 1104660
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0109
+sums 51703421 0 1534250 34823013 15342500 0
+row Sell Locations|About $1,534,250 each|
+size 17 8 12 136 33 171
+pay 73200 66200 137000 2415600 650580 1104660
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0109
+sums 51703421 0 1534250 34823013 15342500 0
+row Sell Locations|About $1,534,250 each|
+> close
+ask Sell locations|The money goes to the company, and the staff there go with it. You keep at least one.
+- Offices=17
+- Each one sells for=$1,534,250
+- You save on each=$650,580 a year
+- Why that price=Buyers are keen
+f How many to sell: 1
+b Sell / Never mind
+> closeDo
+yes Sold|4 offices are sold. The company got $6,137,000.
+> siteSell
+no Not right now|This kind of business doesn't need one.
+> siteSold
+no Not right now|This kind of business doesn't need one.
+> webOnly
+no Not right now|This kind of business doesn't need one.
+> webOnlyDo
+no Not right now|This kind of business doesn't need one.
+> hire
+ask Hire Staff|Every office needs 8 people and has room for 12. Short-staffed places lose customers.
+- Employees=31
+- Needed=104 for 13 offices
+- Short by=73
+- Wage each=$73,200 a year
+f How many to hire: 73
+b Hire them / Meet people one by one / Let people go / Back
+> web
+no Not right now|This kind of business doesn't need one.
+> facilities
+ask Facilities|Each new office costs more until you go public.
+- Offices=13
+- To open one=$5,776,000
+- Rent for one, a year=$64,980
+- Its 8 people, a year=$585,600
+- Company capital=$406,137,000
+f How many to open: 1
+! The company can pay for 42. The rest is debt at 12% a year.
+b Open / Sell some / Back
+> sheet
+ask Balance sheet|Money in the company and what a year costs at today's settings.
+- Capital=$406,137,000
+- Payroll=$2,269,200
+- Rent=$844,740
+- Servers=$5,955,841
+- Your salary=$0
+b Back
+size 13 8 12 104 31 125
+pay 73200 66200 137000 2269200 650580 844740
+flow 13.0000 13.0000 0.0000 0.0000 0.0000 1.0109
+sums 39537910 0 1534250 28097125 11732500 0
+row Sell Locations|About $1,534,250 each|
+> openDo
+yes Now open|2 new locations are open. You need 89 more people. Hire them under Hire Staff.
+size 15 8 12 120 31 149
+pay 73200 66200 137000 2269200 650580 974700
+flow 15.0000 15.0000 0.0000 0.0000 0.0000 1.0109
+sums 45620665 0 1534250 31505053 13537500 0
+row Sell Locations|About $1,534,250 each|
+=== company cyber United States
+size 3 6 9 18 18 9
+pay 110000 77000 159500 1980000 712200 156600
+flow 3.0000 3.0000 0.0000 0.0000 0.0000 1.0251
+sums 7427512 0 1232500 6983852 2175000 0
+row Sell Locations|About $1,232,500 each|
+> payroll
+ask Payroll|Good pay brings in good people. Low pay saves money, but you get the ones who hide in the bathroom.
+- Employees=18
+- Average for this work=$110,000 a year
+- Company capital=$400,000,000
+f Wage each, a year: 110000
+b Save / Never mind
+> payrollDo
+yes Payroll saved|Everyone now earns about $132,000 a year. For this work that's good. All together: $2,376,000 a year.
+> payrollDo
+yes Payroll saved|Everyone now earns about $85,200 a year. For this work that's very low. All together: $1,533,600 a year.
+> payrollDo
+yes Payroll saved|Everyone now earns about $85,200 a year. For this work that's very low. All together: $1,533,600 a year.
+size 3 6 9 18 18 9
+pay 85200 77000 159500 1533600 563400 156600
+flow 3.0000 3.0000 0.0000 0.0000 0.0000 1.0251
+sums 7427512 0 1232500 6983852 2175000 0
+row Sell Locations|About $1,232,500 each|
+> facilities
+ask Facilities|Each new office costs more until you go public.
+- Offices=3
+- To open one=$3,190,000
+- Rent for one, a year=$52,200
+- Its 6 people, a year=$511,200
+- Company capital=$400,000,000
+f How many to open: 1
+! The company can pay for 55. The rest is debt at 12% a year.
+b Open / Sell some / Back
+> hire
+ask Hire Staff|Every office needs 6 people and has room for 9. Short-staffed places lose customers.
+- Employees=18
+- Needed=18 for 3 offices
+- Short by=Nobody
+- Wage each=$85,200 a year
+f How many to hire: 1
+b Hire them / Meet people one by one / Let people go / Back
+> close
+ask Sell locations|The money goes to the company, and the staff there go with it. You keep at least one.
+- Offices=3
+- Each one sells for=$1,232,500
+- You save on each=$563,400 a year
+- Why that price=Buyers are keen
+f How many to sell: 1
+b Sell / Never mind
+> site
+no Not right now|This kind of business doesn't need one.
+> web
+no Not right now|This kind of business doesn't need one.
+> openDo
+yes Now open|14 new locations are open. You need 84 more people. Hire them under Hire Staff.
+size 17 6 9 102 18 135
+pay 85200 77000 159500 1533600 563400 887400
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0251
+sums 42089235 0 1232500 27974165 12325000 0
+row Sell Locations|About $1,232,500 each|
+> hire
+ask Hire Staff|Every office needs 6 people and has room for 9. Short-staffed places lose customers.
+- Employees=18
+- Needed=102 for 17 offices
+- Short by=84
+- Wage each=$85,200 a year
+f How many to hire: 84
+b Hire them / Meet people one by one / Let people go / Back
+> hireDo
+yes Hired|9 new faces at Test Co. Wages go up by $766,800 a year. You still need 75 more.
+> site
+no Not right now|This kind of business doesn't need one.
+> siteDo
+no Not right now|This kind of business doesn't need one.
+> siteOver
+no Not right now|This kind of business doesn't need one.
+size 17 6 9 102 27 126
+pay 85200 77000 159500 2300400 563400 887400
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0251
+sums 42089235 0 1232500 27974165 12325000 0
+row Sell Locations|About $1,232,500 each|
+> siteOver
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+> web
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+size 17 6 9 102 27 126
+pay 85200 77000 159500 2300400 563400 887400
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0251
+sums 42089235 0 1232500 27974165 12325000 0
+row Sell Locations|About $1,232,500 each|
+size 17 6 9 102 27 126
+pay 85200 77000 159500 2300400 563400 887400
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0251
+sums 42089235 0 1232500 27974165 12325000 0
+row Sell Locations|About $1,232,500 each|
+size 17 6 9 102 27 126
+pay 85200 77000 159500 2300400 563400 887400
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0251
+sums 42089235 0 1232500 27974165 12325000 0
+row Sell Locations|About $1,232,500 each|
+> close
+ask Sell locations|The money goes to the company, and the staff there go with it. You keep at least one.
+- Offices=17
+- Each one sells for=$1,232,500
+- You save on each=$563,400 a year
+- Why that price=Buyers are keen
+f How many to sell: 1
+b Sell / Never mind
+> closeDo
+yes Sold|4 offices are sold. The company got $4,930,000.
+> siteSell
+no Not right now|This kind of business doesn't need one.
+> siteSold
+no Not right now|This kind of business doesn't need one.
+> webOnly
+no Not right now|This kind of business doesn't need one.
+> webOnlyDo
+no Not right now|This kind of business doesn't need one.
+> hire
+ask Hire Staff|Every office needs 6 people and has room for 9. Short-staffed places lose customers.
+- Employees=26
+- Needed=78 for 13 offices
+- Short by=52
+- Wage each=$85,200 a year
+f How many to hire: 52
+b Hire them / Meet people one by one / Let people go / Back
+> web
+no Not right now|This kind of business doesn't need one.
+> facilities
+ask Facilities|Each new office costs more until you go public.
+- Offices=13
+- To open one=$4,640,000
+- Rent for one, a year=$52,200
+- Its 6 people, a year=$511,200
+- Company capital=$404,930,000
+f How many to open: 1
+! The company can pay for 49. The rest is debt at 12% a year.
+b Open / Sell some / Back
+> sheet
+ask Balance sheet|Money in the company and what a year costs at today's settings.
+- Capital=$404,930,000
+- Payroll=$2,215,200
+- Rent=$678,600
+- Servers=$4,459,296
+- Your salary=$0
+b Back
+size 13 6 9 78 26 91
+pay 85200 77000 159500 2215200 563400 678600
+flow 13.0000 13.0000 0.0000 0.0000 0.0000 1.0251
+sums 32185885 0 1232500 22571098 9425000 0
+row Sell Locations|About $1,232,500 each|
+> openDo
+yes Now open|2 new locations are open. You need 64 more people. Hire them under Hire Staff.
+size 15 6 9 90 26 109
+pay 85200 77000 159500 2215200 563400 783000
+flow 15.0000 15.0000 0.0000 0.0000 0.0000 1.0251
+sums 37137560 0 1232500 25308768 10875000 0
+row Sell Locations|About $1,232,500 each|
+=== company cyber Sweden
+size 3 6 9 18 18 9
+pay 99000 69300 143600 1782000 643590 148770
+flow 3.0000 3.0000 0.0000 0.0000 0.0000 1.0251
+sums 7056136 0 1170875 6634659 2066250 0
+row Sell Locations|About $1,170,875 each|
+> payroll
+ask Payroll|Good pay brings in good people. Low pay saves money, but you get the ones who hide in the bathroom.
+- Employees=18
+- Average for this work=$99,000 a year
+- Company capital=$400,000,000
+f Wage each, a year: 99000
+b Save / Never mind
+> payrollDo
+yes Payroll saved|Everyone now earns about $118,800 a year. For this work that's good. All together: $2,138,400 a year.
+> payrollDo
+yes Payroll saved|Everyone now earns about $76,700 a year. For this work that's very low. All together: $1,380,600 a year.
+> payrollDo
+yes Payroll saved|Everyone now earns about $76,700 a year. For this work that's very low. All together: $1,380,600 a year.
+size 3 6 9 18 18 9
+pay 76700 69300 143600 1380600 509790 148770
+flow 3.0000 3.0000 0.0000 0.0000 0.0000 1.0251
+sums 7056136 0 1170875 6634659 2066250 0
+row Sell Locations|About $1,170,875 each|
+> facilities
+ask Facilities|Each new office costs more until you go public.
+- Offices=3
+- To open one=$3,030,500
+- Rent for one, a year=$49,590
+- Its 6 people, a year=$460,200
+- Company capital=$400,000,000
+f How many to open: 1
+! The company can pay for 57. The rest is debt at 12% a year.
+b Open / Sell some / Back
+> hire
+ask Hire Staff|Every office needs 6 people and has room for 9. Short-staffed places lose customers.
+- Employees=18
+- Needed=18 for 3 offices
+- Short by=Nobody
+- Wage each=$76,700 a year
+f How many to hire: 1
+b Hire them / Meet people one by one / Let people go / Back
+> close
+ask Sell locations|The money goes to the company, and the staff there go with it. You keep at least one.
+- Offices=3
+- Each one sells for=$1,170,875
+- You save on each=$509,790 a year
+- Why that price=Buyers are keen
+f How many to sell: 1
+b Sell / Never mind
+> site
+no Not right now|This kind of business doesn't need one.
+> web
+no Not right now|This kind of business doesn't need one.
+> openDo
+yes Now open|14 new locations are open. You need 84 more people. Hire them under Hire Staff.
+size 17 6 9 102 18 135
+pay 76700 69300 143600 1380600 509790 843030
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0251
+sums 39984773 0 1170875 26575457 11708750 0
+row Sell Locations|About $1,170,875 each|
+> hire
+ask Hire Staff|Every office needs 6 people and has room for 9. Short-staffed places lose customers.
+- Employees=18
+- Needed=102 for 17 offices
+- Short by=84
+- Wage each=$76,700 a year
+f How many to hire: 84
+b Hire them / Meet people one by one / Let people go / Back
+> hireDo
+yes Hired|9 new faces at Test Co. Wages go up by $690,300 a year. You still need 75 more.
+> site
+no Not right now|This kind of business doesn't need one.
+> siteDo
+no Not right now|This kind of business doesn't need one.
+> siteOver
+no Not right now|This kind of business doesn't need one.
+size 17 6 9 102 27 126
+pay 76700 69300 143600 2070900 509790 843030
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0251
+sums 39984773 0 1170875 26575457 11708750 0
+row Sell Locations|About $1,170,875 each|
+> siteOver
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+> web
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+> webDo
+no Not right now|This kind of business doesn't need one.
+size 17 6 9 102 27 126
+pay 76700 69300 143600 2070900 509790 843030
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0251
+sums 39984773 0 1170875 26575457 11708750 0
+row Sell Locations|About $1,170,875 each|
+size 17 6 9 102 27 126
+pay 76700 69300 143600 2070900 509790 843030
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0251
+sums 39984773 0 1170875 26575457 11708750 0
+row Sell Locations|About $1,170,875 each|
+size 17 6 9 102 27 126
+pay 76700 69300 143600 2070900 509790 843030
+flow 17.0000 17.0000 0.0000 0.0000 0.0000 1.0251
+sums 39984773 0 1170875 26575457 11708750 0
+row Sell Locations|About $1,170,875 each|
+> close
+ask Sell locations|The money goes to the company, and the staff there go with it. You keep at least one.
+- Offices=17
+- Each one sells for=$1,170,875
+- You save on each=$509,790 a year
+- Why that price=Buyers are keen
+f How many to sell: 1
+b Sell / Never mind
+> closeDo
+yes Sold|4 offices are sold. The company got $4,683,500.
+> siteSell
+no Not right now|This kind of business doesn't need one.
+> siteSold
+no Not right now|This kind of business doesn't need one.
+> webOnly
+no Not right now|This kind of business doesn't need one.
+> webOnlyDo
+no Not right now|This kind of business doesn't need one.
+> hire
+ask Hire Staff|Every office needs 6 people and has room for 9. Short-staffed places lose customers.
+- Employees=26
+- Needed=78 for 13 offices
+- Short by=52
+- Wage each=$76,700 a year
+f How many to hire: 52
+b Hire them / Meet people one by one / Let people go / Back
+> web
+no Not right now|This kind of business doesn't need one.
+> facilities
+ask Facilities|Each new office costs more until you go public.
+- Offices=13
+- To open one=$4,408,000
+- Rent for one, a year=$49,590
+- Its 6 people, a year=$460,200
+- Company capital=$404,683,500
+f How many to open: 1
+! The company can pay for 51. The rest is debt at 12% a year.
+b Open / Sell some / Back
+> sheet
+ask Balance sheet|Money in the company and what a year costs at today's settings.
+- Capital=$404,683,500
+- Payroll=$1,994,200
+- Rent=$644,670
+- Servers=$4,237,408
+- Your salary=$0
+b Back
+size 13 6 9 78 26 91
+pay 76700 69300 143600 1994200 509790 644670
+flow 13.0000 13.0000 0.0000 0.0000 0.0000 1.0251
+sums 30576591 0 1170875 21442543 8953750 0
+row Sell Locations|About $1,170,875 each|
+> openDo
+yes Now open|2 new locations are open. You need 64 more people. Hire them under Hire Staff.
+size 15 6 9 90 26 109
+pay 76700 69300 143600 1994200 509790 743850
+flow 15.0000 15.0000 0.0000 0.0000 0.0000 1.0251
+sums 35280682 0 1170875 24043330 10331250 0
+row Sell Locations|About $1,170,875 each|
 === company ai United States
 size 1 69 104 69 69 35
 pay 140000 98000 203000 9660000 10470000 810000
@@ -62885,6 +65419,301 @@ co Redwood & Co|6.9000|49|0|0|
 co Redwood & Co|884.3000|54|0|0|
 co Redwood & Co|5895.4000|54|0|0|
 co Redwood & Co|66322.9000|54|0|0|
+=== rivals software United States
+page Rivals
+Buy a slice of a rival, or all of it. A company you control pays you its profit. Your share of the trade: Under 1%.
+# Other names
+row Redwood & Co||Worth $20,026,843|55||
+row Redwood & Co||Worth $3,779,259,120|55||
+row Redwood & Co||Worth $25,194,737,786|55||
+row Redwood & Co||Worth $283,439,588,796|55||
+page Rival
+Redwood & Co
+fact Worth=$20,026,843
+fact Sales a year=$19,073,184
+fact Profit a year=$2,288,782
+fact You hold=0%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Buy Shares||A slice, on the market|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+page Rival
+Redwood & Co
+fact Worth=$3,779,259,120
+fact Sales a year=$3,599,294,400
+fact Profit a year=$431,915,328
+fact You hold=0%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Buy Shares||A slice, on the market|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+page Rival
+Redwood & Co
+fact Worth=$25,194,737,786
+fact Sales a year=$23,994,988,368
+fact Profit a year=$2,879,398,604
+fact You hold=0%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Buy Shares||A slice, on the market|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+page Rival
+Redwood & Co
+fact Worth=$283,439,588,796
+fact Sales a year=$269,942,465,520
+fact Profit a year=$32,393,095,862
+fact You hold=0%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Buy Shares||A slice, on the market|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_buy|co0
+ask Buy shares|Buy part of Redwood & Co on the stock market. Over 5% and their board finds out.
+- Whole company=$20,026,843
+- You hold=0%
+- Company capital=$5,000,000,000
+f Percent to buy: 5
+b Buy / Never mind
+> co_buyDo|co0
+yes Shares bought|Test Co now owns 7% of Redwood & Co. Their board noticed, and hired a very expensive law firm.
+> co_buy|co1
+ask Buy shares|Buy part of Redwood & Co on the stock market. Over 5% and their board finds out.
+- Whole company=$3,779,259,120
+- You hold=0%
+- Company capital=$4,998,549,055
+f Percent to buy: 5
+b Buy / Never mind
+> co_buyDo|co1
+yes Shares bought|Test Co now owns 7% of Redwood & Co. Their board noticed, and hired a very expensive law firm.
+> co_buy|co2
+ask Buy shares|Buy part of Redwood & Co on the stock market. Over 5% and their board finds out.
+- Whole company=$25,194,737,786
+- You hold=0%
+- Company capital=$4,724,741,732
+f Percent to buy: 5
+b Buy / Never mind
+> co_buyDo|co2
+yes Shares bought|Test Co now owns 7% of Redwood & Co. Their board noticed, and hired a very expensive law firm.
+> co_buy|co3
+ask Buy shares|Buy part of Redwood & Co on the stock market. Over 5% and their board finds out.
+- Whole company=$283,439,588,796
+- You hold=0%
+- Company capital=$2,899,382,979
+f Percent to buy: 1
+b Buy / Never mind
+> co_buyDo|co3
+yes Shares bought|Test Co now owns 1% of Redwood & Co.
+> co_friend|co1
+no Not right now|You can't raise the money. Even a low offer is $4,217,653,178, and the bank lends half at most.
+> sell
+no Not right now|Buyers want to see a full year under your ownership first.
+> co_buyDo|co1
+yes Shares bought|Test Co now owns 8% of Redwood & Co.
+money 10188076 0 4425201204 9604351 4411593128
+co Redwood & Co|6.2000|55|7|1450945|
+co Redwood & Co|1170.0000|55|8|314434359|
+co Redwood & Co|7799.9000|55|7|1825358753|
+co Redwood & Co|87748.5000|55|1|2848567867|
+page Rivals
+Buy a slice of a rival, or all of it. A company you control pays you its profit. Your share of the trade: Under 1%.
+# Other names
+row Redwood & Co||You hold 7% · $20,026,843|55||
+row Redwood & Co||You hold 8% · $3,779,259,120|55||
+row Redwood & Co||You hold 7% · $25,194,737,786|55||
+row Redwood & Co||You hold 1% · $283,439,588,796|55||
+page Rival
+Redwood & Co
+fact Worth=$3,779,259,120
+fact Sales a year=$3,599,294,400
+fact Profit a year=$431,915,328
+fact You hold=8%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_sell|co1
+ask Sell shares|Sell your piece of Redwood & Co back to the market. It takes 3% for the trouble.
+- You hold=8%
+- All of it fetches=$293,270,508
+- You paid=$314,434,359
+f Percent to sell: 8
+b Sell / Keep them
+> co_sellDo|co1
+yes Sold|You sold 8% of Redwood & Co for $293,270,508. You lost $21,163,851.
+> co_fund|co1
+no Not right now|You don't control it.
+> co_friend|co0
+ask Offer to buy it|Ask Redwood & Co's board to sell. Politely, with a number.
+- Whole company=$20,026,843
+- You hold=7% · buying the other 93%
+- Company capital=$303,458,584
+- Bank will lend=$10,013,422
+f Your price: 20% over: $22,349,957 · 20% / *35% over: $25,143,701 · 35% / 50% over: $27,937,446 · 50% / 75% over: $32,593,687 · 75%
+b Make the offer / Never mind
+> co_offer|co0
+no Not right now|Redwood & Co's board said no, thank you, and then no again. A hostile bid goes around them.
+> co_offer|co0
+no Not right now|Not this year.
+> co_offer|co0
+yes Deal signed|Redwood & Co now belongs to Test Co. You paid $32,593,687. Their boss stays on to run it.
+page Your Company
+Redwood & Co
+fact Worth=$20,026,843
+fact Sales a year=$19,073,184
+fact Profit a year=$2,288,782
+fact You hold=100%
+stat How well it's run=55
+# Running it
+row Put Money In||$2,002,684 · better and bigger|||
+row Send Your People||$600,805 · teach them your way|||
+row Cut Costs||Cash now, worse later|||
+row Sell It||Part or all of it|||
+money 270864897 0 4430533836 9892481 4156248939
+co Redwood & Co|6.2000|55|100|34044632|
+co Redwood & Co|1170.0000|55|0|0|
+co Redwood & Co|7799.9000|55|7|1825358753|
+co Redwood & Co|87748.5000|55|1|2848567867|
+> co_fund|co0
+yes Money in|Redwood & Co got $2,002,684 for new everything. It's run better (+6) and a bit bigger.
+> co_send|co0
+yes Your people arrive|Your team showed theirs how it's done. It's run better (+6).
+> co_send|co0
+yes Your people arrive|Your team showed theirs how it's done. It's run better (+6).
+> co_cut|co0
+yes Costs cut|$1,521,117 came out of Redwood & Co. So did a lot of chairs.
+> co_cut|co0
+yes Costs cut|$1,372,716 came out of Redwood & Co. So did a lot of chairs.
+page Your Company
+Redwood & Co
+fact Worth=$20,405,231
+fact Sales a year=$20,611,344
+fact Profit a year=$1,978,689
+fact You hold=100%
+stat How well it's run=49
+# Running it
+row Put Money In||$2,040,523 · better and bigger|||
+row Send Your People||$612,157 · teach them your way|||
+row Cut Costs||Cash now, worse later|||
+row Sell It||Part or all of it|||
+> co_hostile|co1
+no Not right now|You can't raise the money. Even a low offer is $4,535,110,944, and the bank lends half at most.
+> co_bid|co1
+no Not right now|You can't raise $5,101,999,812.
+> co_hostile|co1
+no Not right now|You can't raise the money. Even a low offer is $4,535,110,944, and the bank lends half at most.
+> co_bid|co1
+no Not right now|You can't raise $5,101,999,812.
+> co_hostile|co1
+no Not right now|You can't raise the money. Even a low offer is $4,535,110,944, and the bank lends half at most.
+> co_bid|co1
+no Not right now|You can't raise $5,101,999,812.
+> co_hostile|co1
+no Not right now|You can't raise the money. Even a low offer is $4,535,110,944, and the bank lends half at most.
+> co_bid|co1
+no Not right now|You can't raise $5,101,999,812.
+> co_hostile|co1
+no Not right now|You can't raise the money. Even a low offer is $4,535,110,944, and the bank lends half at most.
+> co_bid|co1
+no Not right now|You can't raise $5,101,999,812.
+> co_hostile|co1
+no Not right now|You can't raise the money. Even a low offer is $4,535,110,944, and the bank lends half at most.
+> co_bid|co1
+no Not right now|You can't raise $5,101,999,812.
+> co_hostile|co1
+no Not right now|You can't raise the money. Even a low offer is $4,535,110,944, and the bank lends half at most.
+> co_bid|co1
+no Not right now|You can't raise $5,101,999,812.
+money 270346230 0 4430355718 9892481 4156589488
+co Redwood & Co|6.7000|49|100|34044632|
+co Redwood & Co|1170.0000|55|0|0|
+co Redwood & Co|7799.9000|55|7|1825358753|
+co Redwood & Co|87748.5000|55|1|2848567867|
+page Rivals
+Buy a slice of a rival, or all of it. A company you control pays you its profit. Your share of the trade: Under 1%.
+# Your companies
+row Redwood & Co||Yours · $1,978,689 profit a year|49||
+# Other names
+row Redwood & Co||Worth $3,779,259,120|55||
+row Redwood & Co||You hold 7% · $25,194,737,786|55||
+row Redwood & Co||You hold 1% · $283,439,588,796|55||
+> co_hostile|co3
+no Not right now|You can't raise the money. Even a low offer is $336,726,231,490, and the bank lends half at most.
+> co_bid|co3
+no Not right now|You can't raise $420,907,789,362.
+> co_court|co3|hostile
+no Not right now|The company can't afford the lawyers.
+> co_bid|co3
+no Not right now|You can't raise $420,907,789,362.
+> co_split|co3|hostile
+ask Cut down to size|The regulator is happy once part of Redwood & Co is sold off first, so there is less of it to buy. The deal can go ahead.
+- Price now=$367,741,118,280
+f Your price: 20% over: $326,880,994,026 · 30% / *35% over: $367,741,118,280 · 45% / 50% over: $408,601,242,533 · 60% / 75% over: $476,701,449,622 · 85%
+b Go ahead / Drop it
+> co_bid|co3
+no Not right now|You can't raise $408,601,242,533.
+money 270346230 0 4430355718 9892481 4156589488
+co Redwood & Co|6.7000|49|100|34044632|
+co Redwood & Co|1170.0000|55|0|0|
+co Redwood & Co|7799.9000|55|7|1825358753|
+co Redwood & Co|87748.5000|55|1|2848567867|
+page Rivals
+Buy a slice of a rival, or all of it. A company you control pays you its profit. Your share of the trade: Under 1%.
+# Your companies
+row Redwood & Co||Yours · $1,978,689 profit a year|49||
+# Other names
+row Redwood & Co||Worth $3,779,259,120|55||
+row Redwood & Co||You hold 7% · $25,194,737,786|55||
+row Redwood & Co||You hold 1% · $283,439,588,796|55||
+> co_offer|co2
+no Not right now|You can't raise $41,004,435,747.
+> co_court|co2|friend
+no Not right now|The company can't afford the lawyers.
+> co_offer|co2
+no Not right now|You can't raise $41,004,435,747.
+money 270346230 0 4430355718 9892481 4156589488
+co Redwood & Co|6.7000|49|100|34044632|
+co Redwood & Co|1170.0000|55|0|0|
+co Redwood & Co|7799.9000|55|7|1825358753|
+co Redwood & Co|87748.5000|55|1|2848567867|
+year 214305754
+money 484651984 0 4686318458 9892481 4198246474
+co Redwood & Co|6.8000|49|100|34044632|
+co Redwood & Co|1181.7000|55|0|0|
+co Redwood & Co|7877.9000|55|7|1825358753|
+co Redwood & Co|88626.0000|55|1|2848567867|
+year 270115978
+money 754767962 0 5418194117 9892481 4660006155
+co Redwood & Co|7.1000|55|100|34044632|
+co Redwood & Co|1240.8000|61|0|0|
+co Redwood & Co|8271.8000|61|7|1825358753|
+co Redwood & Co|93057.3000|61|1|2848567867|
+year 211054905
+money 965822867 0 5204536243 9892481 4235293376
+co Redwood & Co|6.9000|49|100|34044632|
+co Redwood & Co|1203.6000|54|0|0|
+co Redwood & Co|8023.6000|54|7|1825358753|
+co Redwood & Co|90265.6000|54|1|2848567867|
+money 2790787892 0 4430361519 9892481 1636153627
+co Redwood & Co|6.9000|49|100|34044632|
+co Redwood & Co|1203.6000|54|0|0|
+co Redwood & Co|8023.6000|54|7|1825358753|
+co Redwood & Co|90265.6000|54|0|0|
+money -9998236589980 0 0 9604351 0
+co Redwood & Co|6.9000|49|0|0|
+co Redwood & Co|1203.6000|54|0|0|
+co Redwood & Co|8023.6000|54|0|0|
+co Redwood & Co|90265.6000|54|0|0|
 === rivals bakery India
 page Rivals
 Buy a slice of a rival, or all of it. A company you control pays you its profit. Your share of the trade: Under 1%.
@@ -63417,3 +66246,517 @@ co Redwood & Co|6.9000|49|0|0|
 co Redwood & Co|884.3000|54|0|0|
 co Redwood & Co|5895.4000|54|0|0|
 co Redwood & Co|63497.0000|54|0|0|
+=== rivals software India
+page Rivals
+Buy a slice of a rival, or all of it. A company you control pays you its profit. Your share of the trade: Under 1%.
+# Other names
+row Redwood & Co||Worth $2,403,221|55||
+row Redwood & Co||Worth $453,511,094|55||
+row Redwood & Co||Worth $3,023,368,534|55||
+row Redwood & Co||Worth $34,012,750,655|55||
+page Rival
+Redwood & Co
+fact Worth=$2,403,221
+fact Sales a year=$2,288,782
+fact Profit a year=$274,654
+fact You hold=0%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Buy Shares||A slice, on the market|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+page Rival
+Redwood & Co
+fact Worth=$453,511,094
+fact Sales a year=$431,915,328
+fact Profit a year=$51,829,839
+fact You hold=0%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Buy Shares||A slice, on the market|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+page Rival
+Redwood & Co
+fact Worth=$3,023,368,534
+fact Sales a year=$2,879,398,604
+fact Profit a year=$345,527,832
+fact You hold=0%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Buy Shares||A slice, on the market|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+page Rival
+Redwood & Co
+fact Worth=$34,012,750,655
+fact Sales a year=$32,393,095,862
+fact Profit a year=$3,887,171,503
+fact You hold=0%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Buy Shares||A slice, on the market|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_buy|co0
+ask Buy shares|Buy part of Redwood & Co on the stock market. Over 5% and their board finds out.
+- Whole company=$2,403,221
+- You hold=0%
+- Company capital=$5,000,000,000
+f Percent to buy: 5
+b Buy / Never mind
+> co_buyDo|co0
+yes Shares bought|Test Co now owns 7% of Redwood & Co. Their board noticed, and hired a very expensive law firm.
+> co_buy|co1
+ask Buy shares|Buy part of Redwood & Co on the stock market. Over 5% and their board finds out.
+- Whole company=$453,511,094
+- You hold=0%
+- Company capital=$4,999,825,887
+f Percent to buy: 5
+b Buy / Never mind
+> co_buyDo|co1
+yes Shares bought|Test Co now owns 7% of Redwood & Co. Their board noticed, and hired a very expensive law firm.
+> co_buy|co2
+ask Buy shares|Buy part of Redwood & Co on the stock market. Over 5% and their board finds out.
+- Whole company=$3,023,368,534
+- You hold=0%
+- Company capital=$4,966,969,008
+f Percent to buy: 5
+b Buy / Never mind
+> co_buyDo|co2
+yes Shares bought|Test Co now owns 7% of Redwood & Co. Their board noticed, and hired a very expensive law firm.
+> co_buy|co3
+ask Buy shares|Buy part of Redwood & Co on the stock market. Over 5% and their board finds out.
+- Whole company=$34,012,750,655
+- You hold=0%
+- Company capital=$4,747,925,958
+f Percent to buy: 5
+b Buy / Never mind
+> co_buyDo|co3
+yes Shares bought|Test Co now owns 7% of Redwood & Co. Their board noticed, and hired a very expensive law firm.
+> co_friend|co1
+ask Offer to buy it|Ask Redwood & Co's board to sell. Politely, with a number.
+- Whole company=$453,511,094
+- You hold=7% · buying the other 93%
+- Company capital=$2,283,702,173
+- Bank will lend=$226,755,547
+f Your price: 20% over: $506,118,381 · 20% / *35% over: $569,383,179 · 35% / 50% over: $632,647,976 · 50% / 75% over: $738,089,305 · 75%
+b Make the offer / Never mind
+> sell
+no Not right now|Buyers want to see a full year under your ownership first.
+> co_buyDo|co1
+yes Shares bought|Test Co now owns 49% of Redwood & Co.
+money 2039894609 0 4573730313 1152522 2533425304
+co Redwood & Co|6.2000|55|7|174113|
+co Redwood & Co|1170.0000|55|49|276664443|
+co Redwood & Co|7799.9000|55|7|219043050|
+co Redwood & Co|87748.5000|55|7|2464223785|
+page Rivals
+Buy a slice of a rival, or all of it. A company you control pays you its profit. Your share of the trade: Under 1%.
+# Other names
+row Redwood & Co||You hold 7% · $2,403,221|55||
+row Redwood & Co||You hold 49% · $453,511,094|55||
+row Redwood & Co||You hold 7% · $3,023,368,534|55||
+row Redwood & Co||You hold 7% · $34,012,750,655|55||
+page Rival
+Redwood & Co
+fact Worth=$453,511,094
+fact Sales a year=$431,915,328
+fact Profit a year=$51,829,839
+fact You hold=49%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_sell|co1
+ask Sell shares|Sell your piece of Redwood & Co back to the market. It takes 3% for the trouble.
+- You hold=49%
+- All of it fetches=$215,553,823
+- You paid=$276,664,443
+f Percent to sell: 49
+b Sell / Keep them
+> co_sellDo|co1
+yes Sold|You sold 9% of Redwood & Co for $39,591,519. You lost $11,224,399.
+> co_fund|co1
+no Not right now|You don't control it.
+> co_friend|co0
+ask Offer to buy it|Ask Redwood & Co's board to sell. Politely, with a number.
+- Whole company=$2,403,221
+- You hold=7% · buying the other 93%
+- Company capital=$2,079,486,128
+- Bank will lend=$1,201,611
+f Your price: 20% over: $2,681,995 · 20% / *35% over: $3,017,244 · 35% / 50% over: $3,352,493 · 50% / 75% over: $3,911,242 · 75%
+b Make the offer / Never mind
+> co_offer|co0
+no Not right now|Redwood & Co's board said no, thank you, and then no again. A hostile bid goes around them.
+> co_offer|co0
+no Not right now|Not this year.
+> co_offer|co0
+yes Deal signed|Redwood & Co now belongs to Test Co. You paid $3,911,242. Their boss stays on to run it.
+page Your Company
+Redwood & Co
+fact Worth=$2,403,221
+fact Sales a year=$2,288,782
+fact Profit a year=$274,654
+fact You hold=100%
+stat How well it's run=55
+# Running it
+row Put Money In||$240,322 · better and bigger|||
+row Send Your People||$72,097 · teach them your way|||
+row Cut Costs||Cash now, worse later|||
+row Sell It||Part or all of it|||
+money 2075574886 0 4574687688 1187098 2498702402
+co Redwood & Co|6.2000|55|100|4085355|
+co Redwood & Co|1170.0000|55|40|225848525|
+co Redwood & Co|7799.9000|55|7|219043050|
+co Redwood & Co|87748.5000|55|7|2464223785|
+> co_fund|co0
+yes Money in|Redwood & Co got $240,322 for new everything. It's run better (+6) and a bit bigger.
+> co_send|co0
+yes Your people arrive|Your team showed theirs how it's done. It's run better (+6).
+> co_send|co0
+yes Your people arrive|Your team showed theirs how it's done. It's run better (+6).
+> co_cut|co0
+yes Costs cut|$182,534 came out of Redwood & Co. So did a lot of chairs.
+> co_cut|co0
+yes Costs cut|$164,726 came out of Redwood & Co. So did a lot of chairs.
+page Your Company
+Redwood & Co
+fact Worth=$2,448,627
+fact Sales a year=$2,473,361
+fact Profit a year=$237,443
+fact You hold=100%
+stat How well it's run=49
+# Running it
+row Put Money In||$244,863 · better and bigger|||
+row Send Your People||$73,459 · teach them your way|||
+row Cut Costs||Cash now, worse later|||
+row Sell It||Part or all of it|||
+> co_hostile|co1
+ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
+- Whole company=$453,511,094
+- You hold=40% · buying the other 60%
+- Company capital=$2,075,512,646
+- Bank will lend=$226,755,547
+f Your price: 20% over: $326,527,988 · 56% / *35% over: $367,343,986 · 71% / 50% over: $408,159,985 · 86% / 75% over: $476,186,649 · 95%
+b Make the bid / Never mind
+> co_bid|co1
+ask The staff revolt|Their people say they'll walk out the day you walk in.
+- Your offer=$367,343,986
+- Promise no layoffs=48% it works
+- Ask the shareholders to fire the board=68% they do
+b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$453,511,094
+fact Sales a year=$431,915,328
+fact Profit a year=$51,829,839
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||Poison pill · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$367,343,986
+- Take them to court=Can't pay $13,605,333
+- Ask the shareholders to fire the board=68% they do
+b Fire their board / Walk away
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$367,343,986
+- Take them to court=51% it works · $13,605,333
+- Ask the shareholders to fire the board=68% they do
+b Take them to court / Fire their board / Walk away
+> co_sue|co1
+no Not right now|The judge liked their pill. The bid is dead.
+> co_hostile|co1
+ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
+- Whole company=$453,511,094
+- You hold=40% · buying the other 60%
+- Company capital=$2,061,907,313
+- Bank will lend=$226,755,547
+f Your price: 20% over: $326,527,988 · 56% / *35% over: $367,343,986 · 71% / 50% over: $408,159,985 · 86% / 75% over: $476,186,649 · 95%
+b Make the bid / Never mind
+> co_bid|co1
+ask The staff revolt|Their people say they'll walk out the day you walk in.
+- Your offer=$367,343,986
+- Promise no layoffs=48% it works
+- Ask the shareholders to fire the board=68% they do
+b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$453,511,094
+fact Sales a year=$431,915,328
+fact Profit a year=$51,829,839
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||A white knight · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
+ask A white knight|A company friendlier to them has offered to buy Redwood & Co instead.
+- Your offer=$367,343,986
+- Outbid them=85% it works · $408,159,985
+- Ask the shareholders to fire the board=68% they do
+b Outbid them / Fire their board / Walk away
+> co_raise|co1
+no Not right now|Their white knight had deeper pockets after all.
+> co_hostile|co1
+ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
+- Whole company=$453,511,094
+- You hold=40% · buying the other 60%
+- Company capital=$2,061,907,313
+- Bank will lend=$226,755,547
+f Your price: 20% over: $326,527,988 · 56% / *35% over: $367,343,986 · 71% / 50% over: $408,159,985 · 86% / 75% over: $476,186,649 · 95%
+b Make the bid / Never mind
+> co_bid|co1
+ask The staff revolt|Their people say they'll walk out the day you walk in.
+- Your offer=$367,343,986
+- Promise no layoffs=48% it works
+- Ask the shareholders to fire the board=68% they do
+b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$453,511,094
+fact Sales a year=$431,915,328
+fact Profit a year=$51,829,839
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||The staff revolt · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
+ask The staff revolt|Their people say they'll walk out the day you walk in.
+- Your offer=$367,343,986
+- Promise no layoffs=48% it works
+- Ask the shareholders to fire the board=68% they do
+b Promise no layoffs / Fire their board / Walk away
+> co_promise|co1
+no Not right now|The staff didn't believe a word. The bid fell apart.
+> co_hostile|co1
+ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
+- Whole company=$453,511,094
+- You hold=40% · buying the other 60%
+- Company capital=$2,061,907,313
+- Bank will lend=$226,755,547
+f Your price: 20% over: $326,527,988 · 56% / *35% over: $367,343,986 · 71% / 50% over: $408,159,985 · 86% / 75% over: $476,186,649 · 95%
+b Make the bid / Never mind
+> co_bid|co1
+ask The staff revolt|Their people say they'll walk out the day you walk in.
+- Your offer=$367,343,986
+- Promise no layoffs=49% it works
+- Ask the shareholders to fire the board=68% they do
+b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$453,511,094
+fact Sales a year=$431,915,328
+fact Profit a year=$51,829,839
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||Poison pill · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$367,343,986
+- Take them to court=Can't pay $13,605,333
+- Ask the shareholders to fire the board=68% they do
+b Fire their board / Walk away
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$367,343,986
+- Take them to court=51% it works · $13,605,333
+- Ask the shareholders to fire the board=68% they do
+b Take them to court / Fire their board / Walk away
+> co_vote|co1
+no Not right now|The shareholders kept their board.
+> co_hostile|co1
+ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
+- Whole company=$453,511,094
+- You hold=40% · buying the other 60%
+- Company capital=$2,061,907,313
+- Bank will lend=$226,755,547
+f Your price: 20% over: $326,527,988 · 56% / *35% over: $367,343,986 · 71% / 50% over: $408,159,985 · 86% / 75% over: $476,186,649 · 95%
+b Make the bid / Never mind
+> co_bid|co1
+ask The staff revolt|Their people say they'll walk out the day you walk in.
+- Your offer=$367,343,986
+- Promise no layoffs=49% it works
+- Ask the shareholders to fire the board=68% they do
+b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$453,511,094
+fact Sales a year=$431,915,328
+fact Profit a year=$51,829,839
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||The staff revolt · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
+ask The staff revolt|Their people say they'll walk out the day you walk in.
+- Your offer=$367,343,986
+- Promise no layoffs=49% it works
+- Ask the shareholders to fire the board=68% they do
+b Promise no layoffs / Fire their board / Walk away
+> co_walk|co1
+no Not right now|You walked away. Redwood & Co threw a small party.
+> co_hostile|co1
+ask Hostile takeover|Go over their board's head and offer every shareholder a price. The board will fight.
+- Whole company=$453,511,094
+- You hold=40% · buying the other 60%
+- Company capital=$2,061,907,313
+- Bank will lend=$226,755,547
+f Your price: 20% over: $326,527,988 · 56% / *35% over: $367,343,986 · 71% / 50% over: $408,159,985 · 86% / 75% over: $476,186,649 · 95%
+b Make the bid / Never mind
+> co_bid|co1
+ask The staff revolt|Their people say they'll walk out the day you walk in.
+- Your offer=$367,343,986
+- Promise no layoffs=49% it works
+- Ask the shareholders to fire the board=68% they do
+b Promise no layoffs / Fire their board / Walk away
+page Rival
+Redwood & Co
+fact Worth=$453,511,094
+fact Sales a year=$431,915,328
+fact Profit a year=$51,829,839
+fact You hold=40%
+stat How well it's run=55
+Under half of it pays you a small dividend. Over half, it's yours: you get all your share of its profit, or its losses.
+# Activities
+row Finish the Fight||Poison pill · their board is waiting|||
+row Buy Shares||A slice, on the market|||
+row Sell Shares||Cash out|||
+row Offer to Buy It||Ask their board nicely|||
+row Hostile Takeover||Go over their board's head|||
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$367,343,986
+- Take them to court=Can't pay $13,605,333
+- Ask the shareholders to fire the board=68% they do
+b Fire their board / Walk away
+> co_resume|co1
+ask Poison pill|Their board is letting every other shareholder buy new shares half price, to water yours down.
+- Your offer=$367,343,986
+- Take them to court=51% it works · $13,605,333
+- Ask the shareholders to fire the board=68% they do
+b Take them to court / Fire their board / Walk away
+> co_sue|co1
+yes It's yours|Redwood & Co now belongs to Test Co. You paid $367,343,986. Their old boss left with a box and a very long look.
+> co_hostile|co1
+no Not right now|It's already yours.
+> co_bid|co1
+no Not right now|Not this year.
+money 1680957994 0 4425007652 1221673 2743639258
+co Redwood & Co|6.7000|49|100|4085355|
+co Redwood & Co|1170.0000|55|100|593192511|
+co Redwood & Co|7799.9000|55|7|219043050|
+co Redwood & Co|87748.5000|55|7|2464223785|
+page Rivals
+Buy a slice of a rival, or all of it. A company you control pays you its profit. Your share of the trade: Under 1%.
+# Your companies
+row Redwood & Co||Yours · $237,443 profit a year|49||
+row Redwood & Co||Yours · $51,829,839 profit a year|55||
+# Other names
+row Redwood & Co||You hold 7% · $3,023,368,534|55||
+row Redwood & Co||You hold 7% · $34,012,750,655|55||
+> co_hostile|co3
+no Not right now|You can't raise the money. Even a low offer is $37,958,229,731, and the bank lends half at most.
+> co_bid|co3
+no Not right now|You can't raise $47,447,787,164.
+> co_court|co3|hostile
+no Not right now|The court sided with the government. The lawyers kept $680,255,013.
+> co_bid|co3
+no Not right now|You can't raise $47,447,787,164.
+> co_split|co3|hostile
+ask Cut down to size|The regulator is happy once part of Redwood & Co is sold off first, so there is less of it to buy. The deal can go ahead.
+- Price now=$40,885,070,154
+f Your price: 20% over: $36,342,284,581 · 34% / *35% over: $40,885,070,154 · 49% / 50% over: $45,427,855,726 · 64% / 75% over: $52,999,165,014 · 89%
+b Go ahead / Drop it
+> co_bid|co3
+no Not right now|You can't raise $45,427,855,726.
+money 1000702981 0 3744752639 1221673 2743639258
+co Redwood & Co|6.7000|49|100|4085355|
+co Redwood & Co|1170.0000|55|100|593192511|
+co Redwood & Co|7799.9000|55|7|219043050|
+co Redwood & Co|87748.5000|55|7|2464223785|
+page Rivals
+Buy a slice of a rival, or all of it. A company you control pays you its profit. Your share of the trade: Under 1%.
+# Your companies
+row Redwood & Co||Yours · $237,443 profit a year|49||
+row Redwood & Co||Yours · $51,829,839 profit a year|55||
+# Other names
+row Redwood & Co||You hold 7% · $3,023,368,534|55||
+row Redwood & Co||You hold 7% · $34,012,750,655|55||
+> co_offer|co2
+no Not right now|You can't raise $4,920,532,289.
+> co_court|co2|friend
+ask Cleared|You won in court. The deal can go ahead.
+- Price now=$3,795,839,194
+f Your price: 20% over: $3,374,079,284 · 17% / *35% over: $3,795,839,194 · 32% / 50% over: $4,217,599,105 · 47% / 75% over: $4,920,532,289 · 72%
+b Go ahead / Drop it
+> co_offer|co2
+no Not right now|You can't raise $4,920,532,289.
+money 940235610 0 3684285268 1221673 2743639258
+co Redwood & Co|6.7000|49|100|4085355|
+co Redwood & Co|1170.0000|55|100|593192511|
+co Redwood & Co|7799.9000|55|7|219043050|
+co Redwood & Co|87748.5000|55|7|2464223785|
+year 172289882
+money 1112525492 0 3884022788 1221673 2771086896
+co Redwood & Co|6.8000|49|100|4085355|
+co Redwood & Co|1181.7000|55|100|593192511|
+co Redwood & Co|7877.9000|55|7|219043050|
+co Redwood & Co|88626.0000|55|7|2464223785|
+year 217096935
+money 1329622427 0 4405939122 1221673 3075906295
+co Redwood & Co|7.1000|55|100|4085355|
+co Redwood & Co|1240.8000|61|100|593192511|
+co Redwood & Co|8271.8000|61|7|219043050|
+co Redwood & Co|93057.3000|61|7|2464223785|
+year 169636895
+money 1499259322 0 4295168177 1221673 2795498455
+co Redwood & Co|6.9000|49|100|4085355|
+co Redwood & Co|1203.6000|54|100|593192511|
+co Redwood & Co|8023.6000|54|7|219043050|
+co Redwood & Co|90265.6000|54|7|2464223785|
+money 28619587 0 2796804316 1221673 2767774329
+co Redwood & Co|6.9000|49|100|4085355|
+co Redwood & Co|1203.6000|54|100|593192511|
+co Redwood & Co|8023.6000|54|6|187751186|
+co Redwood & Co|90265.6000|54|7|2464223785|
+money -9997016954335 0 0 1152522 0
+co Redwood & Co|6.9000|49|0|0|
+co Redwood & Co|1203.6000|54|0|0|
+co Redwood & Co|8023.6000|54|0|0|
+co Redwood & Co|90265.6000|54|0|0|

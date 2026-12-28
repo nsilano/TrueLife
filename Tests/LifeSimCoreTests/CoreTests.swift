@@ -4049,6 +4049,21 @@ extension CoreTests {
         for x in g.T("INV_SMALL").array { XCTAssertTrue(there(x[2].string), x[2].string) }
     }
 
+    /// Saves from before the monthly price keep their users, and get a price, rivals and their own worry.
+    func testOldSoftwareSaveGetsAPrice() throws {
+        for id in ["apps", "software", "cyber"] {
+            let g = try makeGame(); g.plainBiz = []; g.newLife("Ana", "Reed", "female", country: "United States"); g.c.age = 40; g.c.money = 100_000_000
+            g.bizCreate(id, "Test Co", 1, 40_000_000, 1000, at: "United States", kind: 0)
+            var old = g.c.biz!.way!.soft!; old.ver = nil; old.price = nil; old.riv = nil; old.old = nil; old.mode = nil; old.cli = nil; old.offers = nil; old.threat = nil; old.plan = 2; old.users = 61
+            g.c.biz!.way!.soft = try JSONDecoder().decode(SoftRun.self, from: JSONEncoder().encode(old))
+            g.tidyOldSave()
+            let now = g.c.biz!.way!.soft!
+            XCTAssertEqual(now.users, 61); XCTAssertEqual(now.ver, 1); XCTAssertGreaterThan(now.price ?? 0, 0); XCTAssertEqual(now.riv?.count, 3)
+            if id == "apps" { XCTAssertEqual(now.mode, "sub") }
+            if id == "software" { XCTAssertEqual(now.cli?.count, 2) }
+            if id == "cyber" { XCTAssertNotNil(now.threat) }
+        }
+    }
     /// Every business with its own way to play, walked page by page, button by button and year by year with fixed luck, against the web game (Tests/Fixtures/business.txt, made by web/tools/biz_fixture.js).
     func testBusinessesMatchTheWeb() throws {
         let g = try makeGame(); g.plainBiz = []; let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures/business.txt")

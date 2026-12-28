@@ -186,7 +186,8 @@ final class GameStore {
         buy = nil
         if b.sid == "biz" {
             if mode == "cancel" { changed(); return }
-            run { game.bizAction(mode, value, split) }; return
+            // A card with both dropdowns and a slider sends the slider after the dropdowns.
+            run { game.bizAction(mode, value, b.rangeMax > 0 && !split.isEmpty ? split + [value] : split) }; return
         }
         if b.sid == "dir" {
             if mode == "cancel" { changed(); return }

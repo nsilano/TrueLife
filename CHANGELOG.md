@@ -6,6 +6,7 @@ Everything that has changed in TrueLife, newest first. **Rule:** every push to G
 _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` · commit after this push: see `git log -1`_
 
 ### State of the game right now
+- **Apps, software and security on iPhone (web + Swift, 2026-12-28):** level with the web, including monthly price against rivals, New Version and break-ins. `TrueLife/Core/WaySoft.swift`.
 - **AI companies on iPhone (web + Swift, 2026-12-28):** level with the web. `TrueLife/Core/WayAI.swift`. `web/tools/biz_fixture.js` leaves out the businesses iPhone hasn't caught up on yet (listed at its end).
 - **Military on iPhone (web + Swift, 2026-12-28):** ranks, promotions, deployments, the minefield, medals and retirement at 62 are level with the web. `TrueLife/Core/Military.swift`, `TrueLife/Views/MilitaryViews.swift`, `Tests/Fixtures/military.txt` (from `node web/tools/mil_fixture.js`). The newer business decisions are still web only and being ported next.
 - **Soldiers retire at 62 with a pension (web only, 2026-12-28, owner said yes):** `MIL_END`, `milAge` in `web/src/work.js`, test `web/test/military.js`.
@@ -14,7 +15,7 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - **Trucking chooses driver hours; delivery chooses its speed promise and holiday plan (web only, 2026-12-28):** `DUTY`, `PROMISE`, `PEAK` in `web/src/work.js`, test `web/test/fares.js`.
 - **Phones, drones, robots, batteries, toys and electronics each have their own main decision (web only, 2026-12-28):** `DEVW` in `web/src/work.js`, test `web/test/devices.js`.
 - **Oil has an output club; mines choose depth and safety (web only, 2026-12-28):** `SAFETY`, `caveOdds` above `WAY.dig`, test `web/test/kinds.js`.
-- **Apps, business software and security each have their own main decision (web only, 2026-12-28):** money model; big clients; yearly threat. `APPMODE`, `softMore` above `WAY.soft`, test `web/test/kinds.js`.
+- **Apps, business software and security each have their own main decision (web + Swift, 2026-12-28):** money model; big clients; yearly threat. `APPMODE`, `softMore` above `WAY.soft`, test `web/test/kinds.js`.
 - **A store down the road for big shops (web only, 2026-12-28):** grocery, pet, sports, furniture and kitchen stores. `roadFix`, `roadPull` above `WAY.shelf`, test `web/test/road.js`.
 - **Farm, ranch, fishing, oil and mining (web only, 2026-12-28):** locked prices, a silo, a herd with a vet, a fishing quota, metals. `landFix`, `WAY.land.extra`, `digFix`, `ORE` in `web/src/work.js`, test `web/test/land_dig.js`.
 - **Device and vehicle makers (web only, 2026-12-28):** "Make the Next One", a rising technology standard, batch sizes, console games, big orders for chips and planes, two-year chip factories. `MK_X`, `mkFix`, `motorSettle` in `web/src/work.js`, test `web/test/devices.js`.
@@ -252,6 +253,25 @@ _Last updated: 2026-12-28 by Claude · branch `claude/youthful-edison-smj6nu` ·
 - The owner is on a tight usage budget. Be efficient, and keep chat replies short.
 
 ## [Unreleased]
+
+### Changed (iPhone: apps, software and security match the web) – 2026-12-28, Claude
+**What the owner asked for:** "Yes do it all": bring today's web work to iPhone.
+
+**What changed for the player:**
+- iPhone apps, business software and security companies now play like the web: a monthly price against three rivals, New Version with the choice to keep the old one running, break-ins, and their own main decision (how an app makes money; big clients; this year's threat). Same numbers and words as the web.
+- Old iPhone saves keep their users and get a price from their old plan, rivals, and their kind's own decision when opened.
+
+**How it works (code):**
+- Swift: `Core/WaySoft.swift` rewritten to mirror `WAY.soft` (`SoftRun` has new optional fields; `softFix` runs from `tidyOldSave`). `bizResolve0` answers the `swbreach` and `swver` cards. `GameStore` now sends the slider with the dropdowns when a company card has both.
+- Web tools: `export_world.js` exports `APPMODE`; `biz_fixture.js` includes apps, software, cyber and software's rivals.
+
+**Web ↔ Swift parity:** level for these three.
+
+**Tests:** `testOldSoftwareSaveGetsAPrice` (new); `testBusinessesMatchTheWeb` with the three added. All 210 pass on Linux. SwiftUI change waits for the Mac build.
+
+**Files touched:** `TrueLife/Core/WaySoft.swift`, `Business.swift`, `Acting.swift`, `WayAI.swift`, `TrueLife/App/GameStore.swift`, `TrueLife/Resources/Content/world.json`, `web/tools/export_world.js`, `web/tools/biz_fixture.js`, `Tests/`.
+
+**Not done:** transport, hotels and cruises, device and vehicle makers, farming, oil and mining, shops.
 
 ### Added (AI companies rebuilt on iPhone) – 2026-12-28, Claude
 **What the owner asked for:** "Yes do it all" (military, AI companies and new business decisions on iPhone). This is the second part.

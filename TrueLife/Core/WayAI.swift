@@ -604,12 +604,15 @@ final class BizAI: BizWay {
     }
     /// The answer to the card about a finished model.
     func swap(_ g: Game, _ b: inout Business, _ id: String, _ i: Int) -> Bool? {
-        guard let m = b.aiRun.models.first(where: { $0.id == id }), m.st == "ready" else { return nil }
-        let had = top(b.aiRun) != nil, keep = had ? 2 : 1
-        if i >= keep { setSt(&b, id, "off"); g.write("You kept \(name(m)) back at \(b.name)."); return nil }
-        release(g, &b, id, had && i == 1)
-        g.write(had && i == 1 ? "\(b.name) launched \(name(m)) alongside the old one." : "\(b.name) launched \(name(m)).")
-        return !m.flop
+        guard let m = b.aiRun.models.first(where: { $0.id == id }), m.st == "ready" else { return false }
+        let had = top(b.aiRun) != nil
+        if i < (had ? 2 : 1) {
+            release(g, &b, id, had && i == 1)
+            g.write("You released \(name(m)) at \(b.name)" + (had && i == 1 ? ", and kept the old one running." : "."))
+            return true
+        }
+        g.write("You kept \(name(m)) back for now.")
+        return nil
     }
     override func moreWords(_ g: Game, _ b: Business) -> [String: String] { ["model": b.aiRun.star ?? top(b.aiRun).map { name($0) } ?? "your model"] }
     override func also(_ g: Game, _ b: inout Business, _ e: JSON, _ w: [String: String]) {
